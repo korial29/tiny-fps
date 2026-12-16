@@ -28,6 +28,15 @@ export interface Session {
   poseAt: [number, number] | undefined;
   /** The WebGL context is lost, until it is restored. */
   lost: boolean;
+  /**
+   * What the switch distances of the levels of detail (runners' near level, rovers, ships, a map's
+   * fine detail) are multiplied by: 1, or in the pixel mode its drawn rows over the canvas's, so that
+   * a piece changes level where it spans as many drawn pixels as it does in the classic picture.
+   * Not the runners' close level (CLOSE): five runners within 4 m dropped from it cost Landfall's
+   * forest spot 2 ms more GPU in the pixel mode though 40 % fewer vertices (2026-12-16, unexplained,
+   * the user suspects the forest and ferns).
+   */
+  reach: number;
 }
 
 export const createSession = (): Session => ({
@@ -44,4 +53,5 @@ export const createSession = (): Session => ({
   poseDt: 0,
   poseAt: undefined,
   lost: false,
+  reach: 1,
 });

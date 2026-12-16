@@ -165,6 +165,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       const [look, tilt, tan] = T.art?.lens?.(yaw, pitch, fx.roll, fov, h) ?? [yaw, pitch, fov];
       vp = viewProj(eye, look, tilt, w / h, fx.roll, tan);
       sight = T.art?.lens ? viewProj(eye, yaw, pitch, css.width / css.height, fx.roll, fov) : vp;
+      // The levels of detail switch where a piece spans as many drawn pixels as in the classic picture.
+      S.reach = T.art && !S.posing ? Math.min(1, h / ch) : 1;
       // What glows a pixel mode's pixel wide at least (beams/floor.ts): half of one, a metre off.
       FLOOR.k = T.art ? (T.art.trace * tan) / h : 0;
       // How far the eye is under the sea's sheet (the map's water, drawn a LIFT over it), over a hand's breadth.
@@ -349,7 +351,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       if (heavensN) {
         // The Earth goes with the eye, so it is as far as the stars, and never fades into the globe.
         const sky0 = first - heavensN;
-        map(vp, eye);
+        map(vp, eye, false, S.reach);
         const [x, y, z] = d.heavens ?? [0, 0, 0];
         uni('uniform4fv', 'R', [0, 0, 0, 1, eye[0] - x, eye[1] - y, eye[2] - z, 1]);
         uni('uniform4f', 'Ob', globe, fade, edge, 1);
@@ -357,7 +359,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         uni('uniform4fv', 'R', STILL);
         uni('uniform4f', 'Ob', globe, fade, edge, 0);
       } else {
-        map(vp, eye);
+        map(vp, eye, false, S.reach);
       }
       // What moves, with the code of its own materials and none of the map's (fragOf()).
       if (bodyAt || pieces.length) {

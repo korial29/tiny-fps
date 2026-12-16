@@ -311,7 +311,9 @@ export class BotMove extends BotState {
           : leg.sprint && next?.k !== 'leap'
             ? this.dash(this.world!, p, run.yaw, flat(p.x, p.z, ...leg.to) - LEG_ROOM)
             : 0;
-        return { ...run, keys: run.keys | dash, free: !this.leapNext() };
+        // A generated map's route run (Leg.rush) is run without a fight, as a run-up (the user,
+        // 2026-12-16: generated conquest maps only; hand-made legs carry no rush).
+        return { ...run, keys: run.keys | dash, free: !this.leapNext() && !leg.rush };
       }
       if (!p.ground) {
         return { keys: 0, yaw: p.yaw, free: false, exact: true };

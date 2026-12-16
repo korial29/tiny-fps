@@ -55,6 +55,8 @@ export type ServerText =
       map?: string;
       host?: number;
       next?: string;
+      /** The seed of the generated map played (Rules.seed); absent, the hand-made map. */
+      seed?: number;
       /** The game played (Rules.mode); absent, capture the flag. */
       mode?: GameMode;
       /** Survival's wave, from 1; 0 before the first. */

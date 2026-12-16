@@ -1,11 +1,13 @@
 // A conquest's moves: the player's turn, its fight, the enemy phase. Pure: every move returns a
 // new Conquest, and the page saves it (store.ts).
+import { hash } from '../../shared/maths/hash';
 import type { Rules } from '../../shared/types';
 import { won } from './outcome';
 import {
   BOTS,
   CAPITAL,
   FACTIONS,
+  MAIN,
   NEIGHBOURS,
   NEUTRAL,
   OFFERS,
@@ -166,12 +168,26 @@ export const tierOf = (c: Conquest): number => {
 /** The faction played against in the pending match (a rival's class), undefined for the others. */
 export const enemyOf = (c: Conquest): number | undefined => c.pending?.enemy;
 
+/**
+ * The seed of a lesser territory's map: drawn from the conquest's, the turn and the territory, so
+ * each match has its own and a reloaded page plays the same one.
+ */
+const seedOf = (c: Conquest, p: Pending): number =>
+  Math.floor(
+    hash(
+      c.turn,
+      TERRITORIES.findIndex(t => t.id == p.territory),
+      c.seed,
+    ) * 4294967296,
+  );
+
 /** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */
 export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
   const p = c.phase == 'fight' ? c.pending : undefined;
   return (
     p && {
       map: regionOf(p.territory),
+      ...(MAIN.has(p.territory) ? {} : { seed: seedOf(c, p) }),
       lockMap: true,
       mode: p.mode,
       bots: BOTS[p.mode][tierOf(c)],

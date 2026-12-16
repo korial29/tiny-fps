@@ -616,6 +616,11 @@ export interface Rules {
   /** The map's key in MAPS (maps.ts); an unknown one plays 'highline'. */
   map?: string;
   /**
+   * A generated variant of the map, drawn from this seed (gen/, mapOf()): the conquest's lesser
+   * territories (the user, 2026-12-16). Absent, or a map with no generator: the hand-made map.
+   */
+  seed?: number;
+  /**
    * The map stays rules.map for the room's life: the host's { t: 'map' } picks are ignored. For a
    * page that picks the map itself (an embedding app's admin), not the players.
    */

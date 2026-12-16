@@ -66,8 +66,9 @@ export default defineConfig({
     include: ['src/**/*.test.ts', 'demo/**/*.test.ts', 'scripts/**/*.test.mjs'],
     environment: 'node',
     // The classes' models, the weapons' code and survival's in their registries before every file
-    // (test/classes.ts, test/weapons.ts, test/survival.ts): the game loads them on demand.
-    setupFiles: ['test/classes.ts', 'test/weapons.ts', 'test/survival.ts'],
+    // (test/classes.ts, test/weapons.ts, test/survival.ts) and the maps' generators (test/gen.ts):
+    // the game loads them on demand.
+    setupFiles: ['test/classes.ts', 'test/weapons.ts', 'test/survival.ts', 'test/gen.ts'],
     // The moon's scenery is built whole in several tests: seconds each on a CI runner, past the default 5 s.
     // A runner's four workers share its four vCPUs: a 20 s test there took 32 s on a busy run.
     testTimeout: 60_000,

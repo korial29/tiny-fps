@@ -3,6 +3,10 @@
 // whose state holds `camp`, so the browser's Back works; the saved conquest is the store's
 // (client/conquest/store.ts).
 import { localSocket } from '../../src/local';
+import { mapKey, mapOf } from '../../src/shared/maps';
+import { modeOf } from '../../src/shared/mode';
+import { generator } from '../../src/shared/gen/registry';
+import { loadGenerators } from '../../src/shared/gen/load';
 import { roleKey } from '../../src/client/catalog';
 import { END_SCREEN } from '../../src/shared/constants/core';
 import { attack, begin, lastLog, rulesOf, targets } from '../../src/client/conquest/state';
@@ -120,7 +124,18 @@ export const createConquest = (page: Page) => {
     swap('level');
   };
 
-  const fight = (c: Conquest) => {
+  /** The generators' chunk was asked for: a lesser territory's map is drawn once it is in (or played hand-made if it failed). */
+  let generating = false;
+  const fight = (c: Conquest): void => {
+    // A lesser territory plays a map drawn from a seed: its chunk first, for the host's room and
+    // the character screen alike (shared/gen/registry.ts).
+    if (rulesOf(c)?.seed !== undefined && !generator() && !generating) {
+      generating = true;
+      void loadGenerators()
+        .catch(() => {})
+        .then(() => fight(c));
+      return;
+    }
     // Saved at once, the attack too: a page reloaded mid-match comes back to this fight's
     // briefing, not to a fresh pick (which would skip the enemy phase).
     current = c;
@@ -149,12 +164,21 @@ export const createConquest = (page: Page) => {
     cinema(false);
     const game = page.launch({
       map: rules.map,
+      seed: rules.seed,
       mode: rules.mode,
       role: roleKey(c.role),
       lockRole: true,
       cast: true,
       quitNote: quitNoteOf(c.pending!),
-      socket: localSocket(roomOf(c, page.build), rules),
+      // The host's room plays the map the page drew from the seed, the very object the client
+      // builds from: the local host's library carries no generator (shared/gen/registry.ts).
+      socket: localSocket(
+        roomOf(c, page.build),
+        rules,
+        rules.seed === undefined
+          ? undefined
+          : mapOf(mapKey(rules.map), modeOf(rules.mode), rules.seed),
+      ),
     });
     live = {
       quit: () => {

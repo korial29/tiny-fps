@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
-import { CAPITAL, FACTIONS, NEIGHBOURS, NEUTRAL, TERRITORIES, UPRISING_TURNS } from './data';
+import { CAPITAL, FACTIONS, MAIN, NEIGHBOURS, NEUTRAL, TERRITORIES, UPRISING_TURNS } from './data';
 import {
   attack,
   begin,
@@ -119,6 +119,32 @@ describe('conquest attack', () => {
     }
     expect(neutral ?? rival).toBeDefined();
     expect(targets(attack(c, targets(c)[0]))).toEqual([]);
+  });
+
+  it('plays the hand-made map on a capital and Dust Basin, a map drawn afresh each match elsewhere', () => {
+    expect([...MAIN]).toEqual(['cinder-roof', 'driftwood-cove', 'dust-basin', 'ash-chapel']);
+    const c = begin(ROLE.MARINE, 3, 5);
+    const seeds = new Set<number>();
+    for (const t of TERRITORIES) {
+      // Every territory attacked, as a test: the seed is the territory's and the turn's.
+      const f: Conquest = {
+        ...c,
+        phase: 'fight',
+        pending: { territory: t.id, kind: 'attack', mode: 'ctf' },
+      };
+      const r = rulesOf(f)!;
+      expect(r.map).toBe(t.region);
+      if (MAIN.has(t.id)) {
+        expect(r.seed, t.id).toBeUndefined();
+      } else {
+        expect(r.seed, t.id).toBeDefined();
+        // The briefing and the room ask for it apart: the same seed both times.
+        expect(rulesOf(f)!.seed).toBe(r.seed);
+        expect(rulesOf({ ...f, turn: f.turn + 1 })!.seed).not.toBe(r.seed);
+        seeds.add(r.seed!);
+      }
+    }
+    expect(seeds.size).toBe(TERRITORIES.length - MAIN.size);
   });
 
   it('gives the territory on a win and keeps everything on a defeat', () => {

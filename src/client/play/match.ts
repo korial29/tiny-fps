@@ -57,6 +57,8 @@ export const play = (
   lock?: number,
   /** Under the pause menu's Quit (TinyFpsOptions.quitNote). */
   quitNote?: string,
+  /** The seed of the generated map played (TinyFpsOptions.seed). */
+  seed?: number,
 ): { destroy(): void; setRole(role: number): void } => {
   const wrap = document.createElement('div');
   const root = wrap.attachShadow({ mode: 'open' });
@@ -84,7 +86,7 @@ export const play = (
     quitNote,
   );
 
-  const world = build(looked(mapOf(key, lookMode())));
+  const world = build(looked(mapOf(key, lookMode(), seed)));
   if (world.def.rovers?.length || world.def.ships?.length) {
     import('../vehicle/targeting')
       .then(

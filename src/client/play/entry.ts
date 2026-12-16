@@ -1,4 +1,6 @@
 import { mapKey, mapOf } from '../../shared/maps';
+import { generator } from '../../shared/gen/registry';
+import { loadGenerators } from '../../shared/gen/load';
 import { modeOf } from '../../shared/mode';
 import { isSurvival, looked, setLook } from '../survival/look';
 import { brood, loadBrood, withBrood } from '../survival/kit';
@@ -56,6 +58,12 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   const ws = opts.socket ?? (new WebSocket(opts.url!) as unknown as SocketLike);
   ws.binaryType = 'arraybuffer';
   let map = mapKey(opts.map);
+  /** The seed of the generated map played (TinyFpsOptions.seed); none for the hand-made one. */
+  let seed = opts.seed;
+  if (seed !== undefined) {
+    // The generators' chunk, on its way while the character screen shows (mount() waits for it).
+    loadGenerators().catch(() => {});
+  }
   /** The game played: survival draws the scene neutral (survival/look.ts), so a change mounts it afresh as a new map does. */
   let mode = modeOf(opts.mode);
   setLook(mode);
@@ -88,7 +96,23 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         ...(picked!.body || Object.keys(picked!).length > 1 ? picked : {}),
       } satisfies ClientText),
     );
-  const mount = () => {
+  /** Each mount() asked for: one put off for the generators' chunk goes ahead only if no later one was asked. */
+  let mounts = 0;
+  /** The generators' chunk failed to load: a seed's match plays the hand-made map (mapOf()). */
+  let ungenerated = false;
+  const mount = (): void => {
+    const n = ++mounts;
+    // A map drawn from a seed waits for the generators' chunk (shared/gen/registry.ts), the
+    // previous scene's port shut meanwhile.
+    if (seed !== undefined && !generator() && !ungenerated) {
+      port = undefined;
+      void loadGenerators()
+        .catch(() => {
+          ungenerated = true;
+        })
+        .then(() => n === mounts && !dead && mount());
+      return;
+    }
     const p: SocketLike = {
       binaryType: 'arraybuffer',
       onopen: null,
@@ -101,7 +125,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     port = p;
     const key = map;
     const played = mode;
-    const loader = createLoader(container, looked(mapOf(key, played)));
+    const drawn = seed;
+    const loader = createLoader(container, looked(mapOf(key, played, drawn)));
     let live: { destroy(): void; setRole(role: number): void } | undefined;
     /** What the scene is told before it starts: the last roster, then all that comes meanwhile. */
     const early: { data: string | ArrayBuffer }[] = told ? [{ data: told }] : [];
@@ -137,7 +162,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         () => !live,
       );
     };
-    const came = decor(looked(mapOf(key, played)));
+    const came = decor(looked(mapOf(key, played, drawn)));
     if (came instanceof Promise) {
       void came.then(got, () => got(BARE));
     } else {
@@ -151,7 +176,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         armed = true;
         // Survival's crawlers and zombies too, before its first wave.
         withMode(() => {
-          const def = looked(mapOf(key, played));
+          const def = looked(mapOf(key, played, drawn));
           stepwise(
             [
               ...warmSteps(buildOf(picked ?? {}, def)),
@@ -187,6 +212,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         overture,
         opts.lockRole ? first : undefined,
         opts.quitNote,
+        drawn,
       );
       // The game first in its container, the loading screen over it.
       container.append(loader.el);
@@ -241,9 +267,10 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     const said = tally.take(m);
     if (m?.t == 'roster') {
       [told, roster] = [ev.data as string, m.players];
-      if (mapKey(m.map) != map || modeOf(m.mode) != mode) {
+      if (mapKey(m.map) != map || modeOf(m.mode) != mode || m.seed !== seed) {
         map = mapKey(m.map);
         mode = modeOf(m.mode);
+        seed = m.seed;
         setLook(mode);
         scene?.destroy();
         mount();
@@ -262,7 +289,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   const lobby = opts.cast
     ? createLobby(
         container,
-        looked(mapOf(map, mode)),
+        looked(mapOf(map, mode, seed)),
         c => {
           picked = c;
           // Start goes straight into the game, not to the pause menu: its click (or Enter) is the

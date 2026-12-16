@@ -91,16 +91,29 @@ export const ladder = (
     ),
   );
 
+/**
+ * The twin of a brush across the line z = `zed` / 2 of a map `zed` long (a generated one's, gen/),
+ * a red accent turned blue.
+ */
+export const flipAcross =
+  (zed: number) =>
+  (b: Brush): Brush => ({
+    ...b,
+    min: [b.min[0], b.min[1], zed - b.max[2]],
+    max: [b.max[0], b.max[1], zed - b.min[2]],
+    tint: b.tint === RED ? BLUE : b.tint,
+  });
+
+/** The twin of a point across the line z = `zed` / 2. */
+export const twinAcross =
+  (zed: number) =>
+  ([x, y, z]: Vec3): Vec3 => [x, y, zed - z];
+
 /** The twin of a brush across the centre line. */
-export const flip = (b: Brush): Brush => ({
-  ...b,
-  min: [b.min[0], b.min[1], ZED - b.max[2]],
-  max: [b.max[0], b.max[1], ZED - b.min[2]],
-  tint: b.tint === RED ? BLUE : b.tint,
-});
+export const flip = (b: Brush): Brush => flipAcross(ZED)(b);
 
 /** The twin of a point across the centre line. */
-export const twin = ([x, y, z]: Vec3): Vec3 => [x, y, ZED - z];
+export const twin = (p: Vec3): Vec3 => twinAcross(ZED)(p);
 
 /** Where a team starts: two rows at height `y` facing the other end, the front row at the x of `front`, z, the back one at those of `back`, z2. */
 export const row = (

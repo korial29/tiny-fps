@@ -26,8 +26,9 @@ export const STAGES: readonly Stage[] = [
 /**
  * The classes a campaign can pick. The astronaut is not one: on the moon the marine and the ninja
  * become the astronaut, with the marine's kit (the user, 2026-12-16), as roleOf() already does.
+ * Nor is the xenomorph: an animal makes no sense as a tournament fighter (the user, 2026-12-16).
  */
-export const CLASSES: readonly number[] = [ROLE.MARINE, ROLE.NINJA, ROLE.XENO, ROLE.HUNTER];
+export const CLASSES: readonly number[] = [ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER];
 
 /** Defeats a campaign survives: at none left it starts again from the first map, class picked again. */
 export const LIVES = 3;

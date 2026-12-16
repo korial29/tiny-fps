@@ -380,6 +380,15 @@ describe('createHud', () => {
       // But the host's map buttons.
     });
 
+    it('shows a note under Quit only when it is given', () => {
+      expect(screen.querySelector('.qn')).toBeNull();
+      const noted = document.createElement('div');
+      createHud(noted, undefined, undefined, undefined, 'You will lose a life.');
+      expect(noted.querySelector('.pm button:last-of-type + .qn')!.textContent).toBe(
+        'You will lose a life.',
+      );
+    });
+
     it('styles the title screen under its own tag, the key caps too: the weapon slots keep theirs', () => {
       expect(HUD_CSS).toContain('aside kbd{');
       expect(HUD_CSS).not.toMatch(/[}`]kbd\{/);

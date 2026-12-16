@@ -179,6 +179,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         opts.voices !== false,
         look,
         overture,
+        opts.lockRole ? first : undefined,
+        opts.quitNote,
       );
       // The game first in its container, the loading screen over it.
       container.append(loader.el);
@@ -269,6 +271,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         },
         undefined,
         first,
+        !!opts.lockRole,
       )
     : (mount(), undefined);
   return {

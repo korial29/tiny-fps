@@ -69,6 +69,17 @@ describe('the character screen', () => {
     expect([...q('.in').children].map(e => e.className)).toEqual(['look', 'tr']);
   });
 
+  it('offers only the locked class: its tile alone, the astronaut on the moon, and every class by default', () => {
+    createLobby(host, HIGHLINE, () => {}, undefined, ROLE.NINJA, true);
+    expect(group('Class').map(b => b.querySelector('b')!.textContent)).toEqual(['Ninja']);
+    host.replaceChildren();
+    createLobby(host, MOON, () => {}, undefined, ROLE.NINJA, true);
+    expect(group('Class').map(b => b.querySelector('b')!.textContent)).toEqual(['Astronaut']);
+    host.replaceChildren();
+    createLobby(host, HIGHLINE, () => {}, undefined, ROLE.NINJA);
+    expect(group('Class')).toHaveLength(rolesOf(HIGHLINE).length);
+  });
+
   it('titles the screen "Select your character"', () => {
     createLobby(host, HIGHLINE, () => {});
     expect(q('h2').textContent).toBe('Select your character');

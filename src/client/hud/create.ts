@@ -52,15 +52,23 @@ const LABEL = { flag: '', base: 'Base ', station: 'Station ', post: 'Command pos
  * Appends the HUD to `screen`, whose stylesheet has HUD_CSS. `play` is the title screen's button:
  * the click that starts the game (the panel takes its other clicks, the view round it plays too).
  * `recast`: what the pause menu's Character opens instead of the panel's part (the whole-page screen).
+ * `quitNote`: a line shown under the pause menu's Quit.
  */
 export const createHud = (
   screen: HTMLElement,
   play = () => {},
   quit = () => {},
   recast?: () => void,
+  quitNote?: string,
 ): Hud => {
   screen.insertAdjacentHTML('beforeend', MARKUP);
-  const { menu, muted, picked, pick, ...menuHud } = createMenu(screen, play, quit, recast);
+  const { menu, muted, picked, pick, ...menuHud } = createMenu(
+    screen,
+    play,
+    quit,
+    recast,
+    quitNote,
+  );
   const one = <T extends HTMLElement>(sel: string) => screen.querySelector<T>(sel)!;
   let lastVitals: Parameters<Hud['vitals']> | undefined;
   let lastRole = -1;

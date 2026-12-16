@@ -52,6 +52,10 @@ export const play = (
   voices = true,
   look = BARE,
   overture?: Overture,
+  /** The one class the player may be (TinyFpsOptions.lockRole). */
+  lock?: number,
+  /** Under the pause menu's Quit (TinyFpsOptions.quitNote). */
+  quitNote?: string,
 ): { destroy(): void; setRole(role: number): void } => {
   const wrap = document.createElement('div');
   const root = wrap.attachShadow({ mode: 'open' });
@@ -73,9 +77,10 @@ export const play = (
     cast
       ? () => {
           s.recast?.destroy();
-          s.recast = createLobby(screen, world.def, pick, s.worn);
+          s.recast = createLobby(screen, world.def, pick, s.worn, lock, lock !== undefined);
         }
       : undefined,
+    quitNote,
   );
 
   const world = build(looked(mapOf(key, lookMode())));
@@ -215,6 +220,7 @@ export const play = (
     vision,
     targeting: undefined,
     recast: undefined,
+    lock,
     started: cast,
     played: false,
     seen: new Set<number>(),

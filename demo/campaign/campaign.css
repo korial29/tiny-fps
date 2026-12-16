@@ -1,0 +1,330 @@
+/* The campaign's screens (demo/campaign/): the page's own tokens, the mode cards' look. */
+#campaign {
+  display: block;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+}
+#campaign[hidden] {
+  display: none;
+}
+#campaign .screen {
+  display: grid;
+  gap: 18px;
+}
+#campaign .lead,
+#campaign .note,
+#campaign .feel {
+  margin: 0;
+  color: var(--muted);
+}
+#campaign .feel {
+  color: var(--hot);
+  font-weight: 700;
+  min-height: 1.4em;
+}
+#campaign button {
+  font: inherit;
+  color: var(--fg);
+  cursor: pointer;
+}
+#campaign .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+#campaign .actions button,
+#campaign .confirm button {
+  width: auto;
+  padding: 12px 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--field);
+  font-weight: 800;
+}
+#campaign .actions .primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #1a0d03;
+  font-size: 18px;
+}
+#campaign .actions .primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#campaign .actions button:hover:not(:disabled),
+#campaign .confirm button:hover {
+  border-color: var(--hot);
+}
+#campaign .danger {
+  border-color: #b3402a;
+  background: #5a1d12;
+}
+/* The picture's place: PR 4 draws pixel art in it. */
+#campaign .frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 6;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  background: repeating-linear-gradient(135deg, #0e151d 0 14px, #111a24 14px 28px);
+  color: #4a5866;
+  font:
+    700 13px ui-monospace,
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+#campaign .story {
+  display: grid;
+  gap: 10px;
+  padding: 14px 18px;
+  border-left: 3px solid #f7782a66;
+  border-radius: 0 12px 12px 0;
+  background: #0b1016;
+  line-height: 1.55;
+}
+#campaign .story p {
+  margin: 0;
+}
+/* Level */
+#campaign .levels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+#campaign .levels button {
+  padding: 14px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  font-weight: 800;
+}
+#campaign [role='radio'][aria-checked='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  background: #1d150f;
+}
+/* Class */
+#campaign .classes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+#campaign .classes button {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: left;
+}
+#campaign .classes canvas {
+  width: 100%;
+  max-width: 128px;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  border-radius: 8px;
+  background: #0b1016;
+}
+#campaign .classes strong {
+  font-size: 20px;
+}
+#campaign .classes em {
+  margin-top: -4px;
+  font-style: normal;
+  color: var(--hot);
+  font-weight: 700;
+  font-size: 13px;
+}
+#campaign .classes ul {
+  margin: 0;
+  padding-left: 16px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+#campaign .final {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #f7782a66;
+  border-radius: 10px;
+  background: #1d150f;
+  font-size: 14px;
+}
+#campaign .final b {
+  color: var(--hot);
+}
+/* Stage */
+#campaign .stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+}
+#campaign .stage-head h3 {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1;
+}
+#campaign .badge,
+#campaign .mode {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--field);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#campaign .mode {
+  color: var(--hot);
+}
+#campaign .stage-head .lives {
+  margin-left: auto;
+}
+#campaign .goal {
+  margin: 0;
+}
+#campaign .goal b {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b7884;
+}
+/* Lives */
+#campaign .lives i {
+  font-style: normal;
+  font-size: 24px;
+  color: #33404c;
+  margin-right: 2px;
+}
+#campaign .lives i.on {
+  color: #e8483a;
+}
+/* Progress */
+#campaign .who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 700;
+}
+#campaign .stages {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#campaign .stages li {
+  display: grid;
+  grid-template-columns: 40px 1fr auto auto;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+#campaign .stages li > b {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--field);
+  font-size: 16px;
+}
+#campaign .stages strong {
+  display: block;
+  font-size: 20px;
+}
+#campaign .stages small {
+  color: var(--muted);
+}
+#campaign .stages em {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6b7884;
+}
+#campaign .stages .tally {
+  min-width: 130px;
+  text-align: right;
+  color: var(--muted);
+  font-size: 13px;
+}
+#campaign .stages .won > b {
+  background: #1f4d2c;
+  color: #9be3a8;
+}
+#campaign .stages .won em {
+  color: #9be3a8;
+}
+#campaign .stages .now {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+#campaign .stages .now > b {
+  background: var(--accent);
+  color: #1a0d03;
+}
+#campaign .stages .now em {
+  color: var(--hot);
+}
+#campaign .stages .todo,
+#campaign .stages .boss {
+  opacity: 0.6;
+}
+#campaign .confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid #b3402a;
+  border-radius: 12px;
+  background: #1f0f0b;
+}
+#campaign .confirm[hidden] {
+  display: none;
+}
+#campaign .confirm p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+@media (max-width: 720px) {
+  #campaign .levels {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #campaign .classes {
+    grid-template-columns: 1fr;
+  }
+  #campaign .stages li {
+    grid-template-columns: 36px 1fr auto;
+  }
+  #campaign .stages .tally {
+    grid-column: 2 / -1;
+    min-width: 0;
+    text-align: left;
+  }
+  #campaign .stage-head h3 {
+    font-size: 28px;
+  }
+}
+.campaign-card[hidden] {
+  display: none;
+}
+.campaign-card .pic {
+  font-size: clamp(44px, 5.4vw, 70px);
+}

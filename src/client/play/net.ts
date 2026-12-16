@@ -61,6 +61,8 @@ export interface NetState {
   colors: Map<number, string>;
   names: Map<number, string>;
   teams: Map<number, number>;
+  /** The one class he may be, when it is locked. */
+  lock: number | undefined;
   /** What the own player picked, as last told or answered. */
   picked: Choice & { body: number };
   /** What he wears, the parts he never picked as his id gives them. */
@@ -294,7 +296,7 @@ export const createNet = (
         hair: own?.hair ?? (build ? styleOf(m.you) : shaved(m.you) ? 0 : undefined),
         role: roleOf(own?.role, world.def),
       };
-      hud.wear(build, st.worn, offered(world.def));
+      hud.wear(build, st.worn, offered(world.def, st.lock));
       predictor.you(st.you.id, st.you.team, own?.role, st.teams);
       const kit = kitOf(own?.role, world.def);
       st.rackSet = rackSetOf(kit);

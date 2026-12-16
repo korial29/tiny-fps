@@ -6,12 +6,16 @@ import { MODES as MODE_KEYS, modeOf } from '../src/shared/mode';
 import { serverBrowser } from './lobby/browser';
 import { playCards } from './lobby/cards';
 import { ALLIES, BOTS, FEEL, FFA_BOTS, LEVELS, VERSUS } from './lobby/labels';
-import { PATHS, labelOf, titleOf } from './lobby/path';
+import { CAMPAIGN_PATH, PATHS, labelOf, titleOf } from './lobby/path';
 import type { Kind } from './lobby/path';
 import { chooseServer, createUrl, defaultTitle, joinUrl, roomId } from './lobby/rooms';
 import type { RoomRow } from './lobby/rooms';
 import { load, save } from './lobby/saved';
 import { MODES, modeCards } from './modes';
+import { campaignCard } from './campaign/card';
+import { createCampaign } from './campaign';
+import type { View } from './campaign/view';
+import './campaign/campaign.css';
 import { createTheme } from './theme';
 
 /** When this page was built or served (vite.config.ts): tabs of another build do not share a local room. */
@@ -226,20 +230,28 @@ const step = (n: number, way: Kind) => {
     kind = way;
     apply(kind);
   }
-  const path = PATHS[kind];
-  const id = path[n];
+  // A campaign screen is the campaign's own step, past the modes (campaign/index.ts).
+  const camp: View | undefined = history.state?.camp;
+  const path = camp ? CAMPAIGN_PATH : PATHS[kind];
+  const here = camp ? 2 : n;
+  const id = path[here];
   $('play').hidden = id != 'play';
   $('lobby').hidden = id != 'games';
   $('modes').hidden = id != 'mode';
   form.hidden = id != 'map' && id != 'setup';
   form.dataset.step = id;
   $('keys').hidden = id != 'setup';
-  $('step-title').textContent = titleOf(kind, id);
+  $('step-title').textContent = camp ? campaign.show(camp) : titleOf(kind, id);
+  if (!camp) {
+    campaign.hide();
+  }
+  // The campaign is solo's alone.
+  campaignCardEl.hidden = kind != 'solo';
   form.dataset.way = kind;
   $('steps').replaceChildren(
     ...path.map((s, i) => {
       const li = document.createElement('li');
-      li.classList.toggle('on', i == n);
+      li.classList.toggle('on', i == here);
       const label = document.createElement('button');
       label.type = 'button';
       label.textContent = labelOf(kind, s);
@@ -250,8 +262,8 @@ const step = (n: number, way: Kind) => {
     }),
   );
   // The buttons say the steps they go to, as the breadcrumb names them.
-  $('back').textContent = `← ${path[n - 1] ? labelOf(kind, path[n - 1]) : ''}`;
-  $('next').textContent = `${path[n + 1] ? labelOf(kind, path[n + 1]) : ''} →`;
+  $('back').textContent = `← ${path[here - 1] ? labelOf(kind, path[here - 1]) : ''}`;
+  $('next').textContent = `${path[here + 1] ? labelOf(kind, path[here + 1]) : ''} →`;
   for (const card of document.querySelectorAll<HTMLElement>('.mode-card[data-game]')) {
     card.classList.toggle('last', card.dataset.game == fields.game.value);
   }
@@ -285,6 +297,24 @@ const pickMode = (key: string) => {
 // The way picked brings its own last choices (step() applies them); the name stays.
 playCards($('play'), way => ahead(1, way));
 modeCards($('modes'), pickMode);
+const campaign = createCampaign({
+  root: $('campaign'),
+  at,
+  change: () => step(at(), 'solo'),
+  build: __BUILD__,
+  // The class is the campaign's to lock, and the pause menu's Quit warns of the life it costs.
+  launch: options => {
+    playing(true);
+    game = tinyFps($('game'), { ...options, name: fields.name.value.trim(), body: 0 });
+    status.textContent = 'Campaign';
+    const bar = $('bar');
+    bar.classList.add('cast');
+    game.on('start', () => bar.classList.remove('cast'));
+    return game;
+  },
+  leave: () => leave(),
+});
+const campaignCardEl = campaignCard($('modes'), campaign.open);
 $('back').addEventListener('click', () => back(at() - 1));
 $('next').addEventListener('click', () => ahead(at() + 1));
 $('create').addEventListener('click', () => ahead(at() + 1));
@@ -336,7 +366,8 @@ form.addEventListener('submit', e => {
   e.preventDefault();
   submit();
 });
-$('leave').addEventListener('click', leave);
+// Leaving a campaign match is a defeat, as the pause menu's Quit.
+$('leave').addEventListener('click', () => (campaign.live() ? campaign.quit() : leave()));
 // In play the frags and the radio's screen are top left: the bar goes to the bottom left then, and
 // back up on the title screen and the pause menu (no pointer lock), whose panel covers that corner.
 document.addEventListener('pointerlockchange', () =>
@@ -366,6 +397,10 @@ fields.title.value = defaultTitle(fields.name.value);
 first = q.has('game') || q.has('name') ? PATHS[way].indexOf('map') : 0;
 history.replaceState({ n: first, kind: way }, '');
 step(first, way);
+// ?campaign=level|class|intro|stage|progress|over|won shows that screen on a sample campaign (dev server only).
+if (import.meta.env.DEV && q.has('campaign')) {
+  campaign.debug(q.get('campaign') as View);
+}
 if (q.has('name')) {
   if (direct) {
     start({ url: direct }, `Playing on ${direct}`);

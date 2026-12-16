@@ -45,6 +45,7 @@ import { createRenderer, decor } from '../src/client/render';
 import { warmHunter } from '../src/client/soldier/hunter';
 import { MAPS, mapOf } from '../src/shared/maps';
 import { build } from '../src/shared/world';
+import { park } from '../src/shared/rover/park';
 import { spawn, STILL } from '../src/shared/physics';
 import { KITS, ROLE } from '../src/shared/kit';
 import type { PlayerState } from '../src/shared/types';
@@ -594,7 +595,7 @@ const step = (cam: Cam & Fly) => {
     first && !('fp' in cam && cam.fp.bare) ? own : undefined,
     undefined,
     cam.fly && me ? (flying(cam.fly) as never) : cfg.zap ? tracer : sparks,
-    undefined,
+    cfg.park ? park(world) : undefined,
     undefined,
     undefined,
     { width: w, height: h, now },

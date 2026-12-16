@@ -8,6 +8,8 @@ export default {
   kind: 'map',
   page: { map: 'landfall' },
   cams: {
+    // The demo's map card (720x405, --pixel): red's camp between its awnings, the wreck behind, the lagoon left, palms right.
+    card: free([60, 6, 236], [58, 1.5, 205], 70),
     // Wading at 0.4 m deep, looking down into the water a few metres ahead: the seabed close.
     wade: free([26, 1.2, 60], [21, -0.7, 56]),
     // On the wet sand at the shore line, looking down along the waterline and the first shallows.

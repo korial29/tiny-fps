@@ -43,6 +43,8 @@ export type Fly = {
 };
 export type Config = {
   map?: string;
+  /** The map's rovers and ships parked on their spawns and pads, as a match starts (rover/park.ts). */
+  park?: boolean;
   mode?: GameMode;
   role?: string;
   body?: number;

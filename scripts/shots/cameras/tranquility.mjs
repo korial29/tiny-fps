@@ -10,8 +10,10 @@ const blue = free(mirror(red.eye), mirror(red.at));
 
 export default {
   kind: 'map',
-  page: { map: 'tranquility' },
+  page: { map: 'tranquility', park: true },
   cams: {
+    // The demo's map card (720x405, --pixel): red's two ships on their pads, the dome to the right, the starry sky.
+    card: free([8, 5, 200], [32, 2.5, 222], 70),
     // The whole crater from a high point over the west rim, looking along the field.
     wide: free([-30, 60, 140], [80, 4, 140], 80),
     // Red's spawns, looking at the dome and the tubes.

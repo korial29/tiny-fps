@@ -581,7 +581,7 @@ Key / `WorldDef` / Entry file (its pieces) / Client scenery (`WorldDef.scenery`,
   `SERAPHFALL`, `dirge()`: `SERAPH.md`
 
 The demo's join page has a card per map (`demo/index.html`, its picture in
-`demo/maps/<key>.jpg`, its words the def's `tag`, `name` and `lore`), and the
+`demo/maps/<key>.png`, its words the def's `tag`, `name` and `lore`), and the
 server takes `MAP=<key>` (`src/server/cli.ts`). The host is the player in the
 room the longest (`Player.since`); only his `{ t: 'map', map }` counts, kept as
 `next` and loaded (`Room.load()`: new world, `Ctf`, packs, history) at the next

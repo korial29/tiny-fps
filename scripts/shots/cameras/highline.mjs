@@ -13,6 +13,8 @@ export default {
   kind: 'map',
   page: { map: 'highline' },
   cams: {
+    // The demo's map card (720x405, --pixel): red's flag pad from behind and above, the city haze beyond.
+    card: free([32, 30, 236], [32, 25.5, 205], 70),
     // The whole map from a high point over the west edge, looking along the plaza.
     wide: free([-45, 90, 120], [47, 12, 120], 80),
     camp_red: red,

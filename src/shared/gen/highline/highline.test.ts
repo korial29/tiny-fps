@@ -6,7 +6,7 @@ import { PLAYER_R } from '../../constants/core';
 import { BASE } from '../../highline/constants';
 import { TEAM_TINT, HIGHLINE } from '../../map';
 import { mapOf } from '../../maps';
-import { BEACH } from '../../beach';
+import { SERAPH } from '../../seraph';
 import { Room } from '../../room';
 import { TEX } from '../../types';
 import { build } from '../../world';
@@ -202,7 +202,7 @@ describe('mapOf with a seed', () => {
     const s = SEEDS[5];
     expect(mapOf('highline', 'ctf', s)).toBe(generated('highline', s));
     expect(mapOf('highline', 'ctf')).toBe(HIGHLINE);
-    expect(mapOf('landfall', 'ctf', s)).toBe(BEACH);
+    expect(mapOf('seraphfall', 'ctf', s)).toBe(SERAPH);
   });
 
   it("builds a room on the seed's map, and tells the seed in the roster", () => {

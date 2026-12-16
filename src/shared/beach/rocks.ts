@@ -105,23 +105,25 @@ export const TRUNKS = Array.from({ length: 28 }, (_, i) => [
  * where a body only meets the rock climbing it, layers `tall` high, each cut across x in strips
  * `wide` wide inside what blockOf() draws: fitted() all the way up doubled the bots' mesh. Those
  * wholly behind `back` are left out and the rest cut there: the headland's wall closes the beach.
+ * `on` is the ground it stands on: the hand-made map's, or a generated one's (gen/beach/).
  */
-const massed = (
+export const massed = (
   x: number,
   z: number,
   R: number,
   H: number,
   s: number,
   back: number,
+  on: (x: number, z: number) => number = walked,
 ): number[][] => {
   const rock = blockOf(s, R, H);
   const { reach } = rock;
-  const g = walked(x, z);
+  const g = on(x, z);
   const mid = g + rockMid(H);
   const top = mid + reach([0, 1, 0]) - 0.1;
   // The ground round it: a body meets the rock from the lowest of it to its height over the highest.
   const span = [-3, -2, -1, 0, 1, 2, 3].map(k => 0.4 * R * k);
-  const round = span.flatMap(u => span.map(v => walked(x + u, z + v)));
+  const round = span.flatMap(u => span.map(v => on(x + u, z + v)));
   // Not under the rock itself, which goes on down under its middle's ground.
   const lo = Math.max(Math.min(...round), g - 0.55 * H);
   const band = Math.max(...round) + PLAYER_H;

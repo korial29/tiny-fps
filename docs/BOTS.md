@@ -101,6 +101,10 @@ to 66 a match: mostly a carrier waiting at home for his own flag with his escort
 chasers walking at the foot of the tower the enemy carrier waits on (a stall of the way to a
 player up a tower, left for later).
 
+Since 2026-12-16 the maps lay no weapon racks: a bot spawns with the weapons of its rank
+(`botRank()` of `Rules.botSkill`, `src/shared/rank/`), and the rack detours below (`RACK_WAY`,
+`onWay()`, the `… rack` goals) are gone; a lone bot goes for a pack, a power-up or a hunt.
+
 ## What is left, by cost
 
 1. **Defence points** (cheap). Several guards over points chosen per base, with a view of the

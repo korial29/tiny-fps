@@ -21,7 +21,7 @@ Numbers live in `src/shared/seraph/frame.ts` and `constants.ts`; this section sa
   lies along x on the centre line z = 100 (`MID`); the wings spread along z. Red's wing is z > 100,
   written once and flipped across z = 100 for blue. The torso, the heart, the halo and the sword are
   on the line and written once.
-- Each camp is the perch at a wing tip (y 16): the flag, 8 spawns, the racks.
+- Each camp is the perch at a wing tip (y 16): the flag, 8 spawns (the racks are gone since 2026-12-16: the ranks give the weapons).
 - Gravity is normal (no `gravity`). Hell's crust (y -14, `hell.ts`) catches every fall but into
   the river of lava along the centre line, whose kill floor is a metre under its surface (y -16.5;
   the walls and the blade still end at `LEVEL.hell`, -30). `fires` are geysers of embers on the low
@@ -233,8 +233,7 @@ without armour. A second jump or a dash late in a fall still breaks it.
 | forge  | 8 m, y -6.5  | x 17, z 146     | the flak shotgun | a sprint jump and a second jump off the anchor, 5 m; back so     |
 | brand  | 4 m, y -12.5 | x 54, z 111.5   | health           | a jump and a second jump off the crust, 1.5 m up; over the lava  |
 
-The flak shotgun had no rack on this map: the forge's is each team's (`TeamDef.flak`), and serves
-both. 38 pickups of 48.
+The forge carried the flak shotgun's rack until 2026-12-16; it is bare since the ranks. 38 pickups of 48.
 
 ### Routes and bots
 

@@ -8,6 +8,25 @@ over the map and give 2 HP each. A hit plays a hit sound to the shooter, as in
 Quake 3. Everything stays procedural, with no assets. The client budget is
 raised to 48 KB (the user, 2026-11-06).
 
+## Ranks (the user, 2026-12-16)
+
+The weapon racks are gone from every map. A player has a permanent rank from 1 (Recruit) to 10
+(General), sent with the join (`{ t: 'join', rank }`, clamped, 1 by default) and carried in the
+roster for everyone (`PlayerInfo.rank`; a bot's comes from `Rules.botSkill`, `botRank()`). Every
+spawn and respawn gives the rank's weapons full, its health and, from rank 9, one armour
+(`grant()` in `src/shared/rank/index.ts`; the numbers in `src/shared/rank/data.ts`):
+
+- Marine and astronaut: pistol 1, laser rifle 2, katana 3, flak shotgun 5, rail gun 6, rocket launcher 7.
+- Ninja: katana 1, shuriken 2, yumi 3, bombs and smoke bombs 5, kusarigama 6.
+- Hunter: wrist blades 1, pistol 2, harpoon 3, disc 5, wrist laser 6, shoulder cannon 7.
+- Xenomorph: claws only.
+- Health: +2 at rank 4 and +2 at rank 8 (`hpMaxOf()`), the kit's `hp`, which the HUD and the
+  predictor read from the roster's rank.
+
+The class is kept for a whole match: the room takes a new one on the end screen only, the looks at
+any time. Packs still top weapons and health up to the kit's most. Where this file says a weapon is
+"taken at its rack", read "given at the spawn from its unlock rank".
+
 ## Rules
 
 Rule / Value

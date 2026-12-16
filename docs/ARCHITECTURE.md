@@ -601,8 +601,11 @@ scene of one map behind a socket of its own, and a roster with another map
 destroys it and mounts the new map on the same connection (no second join). The
 game's menu offers no map (the user, 2026-11-13): the HUD has no map picker, the
 map is the join page's choice (the room still takes a host's `{ t: 'map' }`).
-There is no level progression. Health, the gun, the racks and the packs are the
-weapon (`WEAPON.md`, below).
+Health, the guns and the packs are the weapon (`WEAPON.md`, below). Since
+2026-12-16 a player's permanent rank (`src/shared/rank/`, the join's `rank`,
+`PlayerInfo.rank` in the roster) gives his weapons and health at each spawn;
+the maps lay no racks, and the class is kept for a whole match
+([ranks](WEAPON.md#ranks-the-user-2026-12-16)).
 
 ### Bots
 
@@ -1295,10 +1298,10 @@ and a grunt; everyone else an impact at the spot; the runner staggers
 
 (`gun.ts`, `plasma.ts`, `Room.shoot()`, `Room.heal()`, `WEAPON.md`): `step()`
 runs with every input on the host and in the predictor, so the own `ammo`,
-`cool` and `shots` are predicted exactly; the team's rack (`TeamDef.rack`,
-within `RACK_R`) is predicted too: it fills the gun on arrival only, and
-`PlayerState.rack` (in the snapshot) tells the step whether the player was
-already inside. A respawn clears it. A shot (`FIRE` held, `cool` 0, `ammo` > 0,
+`cool` and `shots` are predicted exactly. The weapons come with each spawn,
+from the rank's kit (`kitOf(role, def, rank)`, `grant()`), which the host and
+the predictor build alike (the racks and `PlayerState.rack` are gone,
+2026-12-16). A shot (`FIRE` held, `cool` 0, `ammo` > 0,
 not hanging or climbing, match not over) is a plasma ball (`plasma.ts`) from the
 eye of the mode along the input's yaw and pitch, no spread, at `PLASMA_SPEED`
 (80 m/s; the laser rifle's rounds at `RIFLE_SPEED`, 400, `speedOf()`; the user

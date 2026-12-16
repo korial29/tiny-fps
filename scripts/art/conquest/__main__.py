@@ -1,8 +1,8 @@
 """python -m conquest --export writes the intros into demo/conquest/story-art.ts.
 python -m conquest <folder> [names]: the pictures named (all without names) as PNG in the folder,
 at 1x and enlarged (the Dictator 3x, the intros 2x, so both are about 360 px tall); then sheet.png
-(the Dictator beside the Terran intro), intros.png and advisors.png (each set at 2x, stacked) from
-what is there.
+(the Dictator beside the Terran intro), intros.png, advisors.png and endings.png (each set at 2x,
+stacked) from what is there.
 Prints each picture's colours and the gzip size of its palette and one character a pixel, as
 modes.py would write it."""
 import gzip
@@ -20,13 +20,17 @@ from .arena import IH, IW
 from .dictator import dictator
 from .hyoko import intro_hyoko
 from .krigare import intro_krigare
+from .lost import conquest_lost
+from .palace import the_palace
 from .terran import intro_terran
 
 PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyoko', intro_hyoko), ('intro-krigare', intro_krigare),
-            ('advisor-terran', advisor_terran), ('advisor-hyoko', advisor_hyoko), ('advisor-krigare', advisor_krigare))
+            ('advisor-terran', advisor_terran), ('advisor-hyoko', advisor_hyoko), ('advisor-krigare', advisor_krigare),
+            ('conquest-lost', conquest_lost), ('the-palace', the_palace))
 
 ZOOM = {'dictator': 3, 'intro-terran': 2, 'intro-hyoko': 2, 'intro-krigare': 2, 'advisor-terran': 2, 'advisor-hyoko': 2,
-        'advisor-krigare': 2}
+        'advisor-krigare': 2,
+        'conquest-lost': 2, 'the-palace': 2}
 
 # The pictures the game shows, in demo/conquest/story-art.ts: the intros. The Dictator's sheet stays
 # here until a screen shows it.
@@ -74,7 +78,8 @@ def save(folder, names=()):
         im.resize((im.width * k, im.height * k), Image.NEAREST).save(os.path.join(folder, f'{name}@{k}.png'))
     pad = 16
     for out, row, parts in (('sheet.png', True, ('dictator', 'intro-terran')), ('intros.png', False, ('intro-terran', 'intro-hyoko', 'intro-krigare')),
-                             ('advisors.png', False, ('advisor-terran', 'advisor-hyoko', 'advisor-krigare'))):
+                             ('advisors.png', False, ('advisor-terran', 'advisor-hyoko', 'advisor-krigare')),
+                             ('endings.png', False, ('conquest-lost', 'the-palace'))):
         paths = [os.path.join(folder, f'{n}@{ZOOM[n]}.png') for n in parts]
         if not all(os.path.exists(q) for q in paths):
             continue

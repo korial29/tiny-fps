@@ -2,6 +2,7 @@
 // bunkers in the dunes, landing craft beached in the shallows with their wakes.
 import { hash, raise, rect, set, shade, tone } from './pixels';
 import type { Pixels } from './pixels';
+import { prism } from './relief';
 import { coastY } from './terrain';
 import type { Land } from './world';
 
@@ -21,14 +22,16 @@ const hedgehog = (p: Pixels, x: number, y: number) => {
 
 /** A bunker: a squat concrete block with a dark slit facing the sea. */
 const bunker = (p: Pixels, x: number, y: number) => {
-  for (let j = 0; j < 5; j++) {
-    for (let i = 0; i < 8; i++) {
-      const edge = i == 0 || j == 0 ? 2 : i == 7 || j == 4 ? -1 : 0;
-      set(p, x + i, y + j, 'concrete', 3 + edge);
-      raise(p, x + i, y + j, 2);
-    }
+  // A low concrete casemate: a rounded roof lit from the top left, a firing slit in its face.
+  prism(p, x, y, 10, 5, 3, 'concrete');
+  for (let i = 1; i < 9; i++) {
+    tone(p, x + i, y - 3, 'concrete', 0.98);
   }
-  rect(p, x + 2, y + 4, 4, 1, 'asphalt', 0);
+  for (let j = 0; j < 5; j++) {
+    tone(p, x + 9, y - 3 + j, 'concrete', 0.5);
+  }
+  rect(p, x + 2, y + 3, 6, 1, 'asphalt', 0);
+  set(p, x + 1, y + 3, 'concrete', 1);
 };
 
 /** A landing craft beached bow first, its ramp down, a wake of foam behind it. */

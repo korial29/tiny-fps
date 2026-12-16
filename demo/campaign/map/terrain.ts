@@ -28,7 +28,7 @@ export const PAD_RECT = { x: PAD.x - 22, y: PAD.y - 15, w: 45, h: 30 };
 /** The volcano under the palace. */
 export const VOLCANO = { x: 92, y: 60, rx: 80, ry: 50 };
 /** Seraphfall's paving round its ruins. */
-export const RUINS = { x: 262, y: 78, rx: 56, ry: 27 };
+export const RUINS = { x: 264, y: 68, rx: 64, ry: 36 };
 /** The hills' crest, across the middle of the land. */
 export const CREST: readonly Pt[] = [
   { x: 168, y: 126 },

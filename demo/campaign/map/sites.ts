@@ -120,6 +120,11 @@ const roads = ({ p, at }: Land) => {
           if (m == 'water') {
             set(p, q.x + i, q.y + j, 'concrete', Math.abs(i) + Math.abs(j) > 0 ? 2 : 4);
             raise(p, q.x + i, q.y + j, 1);
+          } else if (g == 'sand') {
+            // A duckboard track over the sand: dark planks, so the path's light dots read on it.
+            const edge = Math.abs(j) == 1 || Math.abs(i) == 1;
+            const seam = (q.x + i) % 3 == 0;
+            tone(p, q.x + i, q.y + j, 'brick', edge ? 0.12 : seam ? 0.2 : 0.38);
           } else if (m != 'concrete') {
             const edge = Math.abs(i) + Math.abs(j) > 0;
             const mat = g == 'ash' ? 'rock' : 'soil';

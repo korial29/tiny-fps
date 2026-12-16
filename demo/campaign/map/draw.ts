@@ -35,6 +35,9 @@ const dot = (g: CanvasRenderingContext2D, d: Dot) => {
   g.fillStyle = PAL.halo;
   g.fillRect(d.x - 2, d.y - 1, 4, 2);
   g.fillRect(d.x - 1, d.y - 2, 2, 4);
+  g.fillStyle = PAL.shadow;
+  g.fillRect(d.x - 1, d.y + 2, 3, 1);
+  g.fillRect(d.x + 2, d.y - 1, 1, 3);
   g.fillStyle = PAL.dot;
   g.fillRect(d.x - 1, d.y - 1, 2, 2);
 };

@@ -73,7 +73,7 @@ const build = (): World => {
   const hAt = (x: number, y: number) => heights[clampY(y) * W + clampX(x)];
   // Ground rising towards the bottom right faces the light.
   const light = (x: number, y: number) =>
-    0.5 + 7 * (hAt(x + 1, y) - hAt(x - 1, y) + hAt(x, y + 1) - hAt(x, y - 1));
+    0.55 + 10 * (hAt(x + 1, y) - hAt(x - 1, y) + hAt(x, y + 1) - hAt(x, y - 1));
   const glints: Pt[] = [];
   const stars: Pt[] = [];
   for (let y = 0; y < H; y++) {

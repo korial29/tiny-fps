@@ -180,34 +180,42 @@ def head_(p, body):
     for x0 in (346, 352):  # loose strands over the brow
         p.pxs([(x0 - j // 3, 30 + j) for j in range(7)], HAIR[1])
     # The eyes' band: skin lit from the left, the brows level and severe, the eyes narrowed.
-    band = {(x, y) for x, y in body if (x, y) in face and brow(x) <= y <= 47}
+    band = {(x, y) for x, y in body if (x, y) in face and brow(x) <= y <= 50}
     p.tone(band, SKIN7[1:6], lambda x, y: 0.9 - (x - 340) / 30 - (y - 36) / 40 - (0.25 if x > 365 else 0), 0.25)
     p.pxs([(x, y) for x, y in band if (x, y - 1) not in band], SKIN7[1])  # the hairline's shade
-    p.pxs([(x, 37 + (x > 348)) for x in range(343, 353)], HAIR[1])
-    p.pxs([(x, 38 - (x > 362)) for x in range(358, 367)], HAIR[1])
-    p.pxs([(366, 41), (366, 42), (367, 43), (366, 44)], SKIN7[2])  # the far cheekbone's turn
-    for ex, w in ((348, 5), (362, 4)):  # the near eye larger, the far one foreshortened
-        p.line([(ex - w // 2, 40), (ex + w - w // 2 - 1, 40)], INK)
-        p.pxs([(ex - w // 2 + i, 41) for i in range(w)], '#d8ccc4')
-        p.pxs([(ex - 1, 41), (ex, 41)], '#3a6c7c')
-        p.px(ex - 1, 41, INK)
-        p.px(ex + w - w // 2, 40, INK)
-    p.pxs([(355, 39), (355, 40), (355, 42), (356, 43)], SKIN7[2])  # the nose's bridge into the mask
-    # The menpo: lacquer from below the eyes to the chin, its rim in ice, a ridge down the nose.
-    hood = {(x, y) for x, y in body if 336 <= x <= 376 and 46 <= y <= 76}
+    # Her head turns three quarters to the scroll on her right (our left): the face's middle line at
+    # x 350, the far half (left of it) foreshortened, the eyes on one line that dips a little toward
+    # the far side, both looking down and left at the map.
+    mid = 350
+    eye = lambda x: 41 + (mid - x) // 8  # the eyes' line, following the turn
+    for x0, x1 in ((343, 347), (354, 364)):  # the brows: the far one short, the near one long
+        p.pxs([(x, eye(x) - 4 + (x in (x0, x1))) for x in range(x0, x1 + 1)], HAIR[1])
+    p.pxs([(367, 41), (367, 42), (368, 43), (367, 44)], SKIN7[2])  # the near cheekbone's turn
+    for x0, w in ((344, 3), (355, 6)):  # the far eye narrow by the bridge, the near one full
+        y = eye(x0)
+        p.pxs([(x0 + i, y - 1) for i in range(w)], INK)  # the upper lid
+        p.px(x0 + w, y if x0 > mid else y - 1, INK)  # the outer corner
+        p.pxs([(x0 + i, y) for i in range(w)], '#d8ccc4')
+        iris = [(x0, y), (x0 + 1, y)] if w > 3 else [(x0, y)]  # the gaze: down and toward the scroll
+        p.pxs(iris, '#3a6c7c')
+        p.px(*iris[0], INK)
+    p.pxs([(mid, 39), (mid, 40), (mid - 1, 42), (mid - 1, 43)], SKIN7[2])  # the bridge into the mask
+    # The menpo wraps the face in the same turn: its ridge on the middle line, the far cheek a narrow
+    # plane, the near one broad and following the jaw back toward the ear.
+    hood = {(x, y) for x, y in body if 336 <= x <= 376 and 51 <= y <= 76}
     p.tone(hood, SUIT, lambda x, y: 0.55 - (x - 340) / 50 - (y - 46) / 60, 0.2)  # the collar under the mask
-    menpo = poly((340, 47), (369, 47), (370, 54), (366, 64), (359, 71), (352, 71), (344, 64), (340, 55))
-    nose = 357
-    p.tone(menpo, PLATE[1:6], lambda x, y: (0.8 if x < nose else 0.35) - abs(x - nose) / 40 - (y - 47) / 45
-           + (0.15 if 349 <= y <= 56 and abs(x - 350) < 5 else 0), 0.2)  # the near cheek's plane lit
+    menpo = poly((341, 48), (mid, 45), (360, 47), (371, 50), (372, 55), (368, 62), (361, 70), (352, 73), (346, 70), (342, 62), (340, 54))
+    p.tone(menpo, PLATE[1:6], lambda x, y: (0.78 if x < mid else 0.55 - (x - mid) / 45) - (y - 47) / 50
+           + (0.12 if x > mid and 49 <= y <= 56 and x < 362 else 0), 0.2)  # the far plane lit, the near one turning away
     edge = {(x, y) for x, y in menpo if any(q not in menpo for q in ((x - 1, y), (x + 1, y), (x, y + 1)))}
     p.pxs(edge, INK)
     p.pxs([(x, y) for x, y in menpo if (x, y - 1) not in menpo], ICE[3])  # its rim
-    p.pxs([(nose, y) for y in range(48, 58)], PLATE[5])  # the nose's ridge, its shadow side
-    p.pxs([(nose + 1, y) for y in range(48, 59)], PLATE[1])
-    for k in range(3):
-        p.line([(351 + k, 61 + k * 2), (362 - k, 61 + k * 2)], INK)
-    p.line([(342, 66), (350, 76)], ICE[2])  # the cord that ties it
+    p.pxs([(mid - 1 + (y - 46) // 9, y) for y in range(46, 60)], PLATE[5])  # the nose's ridge, lit
+    p.pxs([(mid + (y - 46) // 9, y) for y in range(46, 61)], PLATE[1])
+    for k in range(3):  # the slits over the mouth, shorter on the far side
+        y = 62 + k * 2
+        p.line([(mid - 3 + k, y), (mid + 8 - k, y)], INK)
+    p.line([(368, 58), (372, 70)], ICE[2])  # the cord that ties it
 
 
 def hand_(p):

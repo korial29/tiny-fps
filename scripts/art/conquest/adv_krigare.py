@@ -177,17 +177,12 @@ def pauldron(p):
 def mask_(p):
     """The mask's face: eye slits lit raspberry from within, a grille at the mouth, tusks from its
     jaw, old scratches across the dome."""
-    front = poly((282, 40), (300, 37), (318, 35), (323, 48), (317, 66), (305, 78), (291, 78), (283, 66))
-    nose = 302
-    p.tone(front, BONE, lambda x, y: (0.62 if x >= nose else 0.4) + (x - nose) / 90 - max(0, y - 58) / 50
-           + (0.18 if 42 <= y <= 46 else 0))  # two planes either side of the ridge, the brow's ledge lit
-    p.pxs([(nose, y) for y in range(40, 72)], BONE[4])
-    p.pxs([(nose - 1, y) for y in range(40, 72)], BONE[1])
-    p.pxs([(x, y) for x, y in front if (x, y + 1) not in front or (x - 1, y) not in front], INK)
-    for slit in (poly((286, 51), (298, 48), (300, 52), (289, 55)), poly((305, 48), (312, 46), (313, 49), (306, 51))):
-        p.fill(slit, INK)
-        p.pxs([(x, y) for x, y in slit if (x, y - 1) in slit and (x, y + 1) in slit], RASP[4])
-    p.px(293, 51, RASP[5])
+    slope = -0.36  # the eyes' line, square to the mask's 3/4 turn
+    for x0, n, tall in ((285, 11, 3), (303, 6, 2)):  # the near slit, the far one narrower
+        slit = {(x, round(54 + (x - 285) * slope) + j) for x in range(x0, x0 + n) for j in range(tall)}
+        p.pxs({(x, y + d) for x, y in slit for d in (-1, 1)} - slit, INK)
+        p.pxs(slit, RASP[4])
+        p.pxs([(x, y) for x, y in slit if (x, y - 1) not in slit and x0 + 2 <= x < x0 + n - 2], RASP[5])
     for k in range(3):
         p.line([(290 + k, 63 + k * 3), (301 - k, 62 + k * 3)], INK)
     for a, b in (((286, 70), (279, 86)), ((300, 72), (303, 88))):

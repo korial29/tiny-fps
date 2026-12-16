@@ -16,6 +16,7 @@ export const createMenu = (
   play: () => void,
   quit: () => void,
   recast?: () => void,
+  quitNote?: string,
 ) => {
   if (isSurvival() || isFfa()) {
     // The title screen's game: survival or deathmatch in place of capture the flag.
@@ -87,6 +88,14 @@ export const createMenu = (
   character.onclick = recast ?? (() => view('character'));
   sound.onclick = () => view('audio');
   leave.onclick = quit;
+  if (quitNote) {
+    // What quitting costs (the campaign: a life), read before the click.
+    const note = document.createElement('small');
+    note.className = 'qn';
+    note.style.cssText = 'display:block;margin-top:6px;color:#e0a458';
+    note.textContent = quitNote;
+    leave.after(note);
+  }
   // The Audio panel: each slider sets its bus live; Reset gives back the mix as made.
   const sliders = all('.mx input') as HTMLInputElement[];
   const levels = () =>

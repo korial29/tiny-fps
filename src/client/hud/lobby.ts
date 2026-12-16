@@ -186,8 +186,10 @@ export const createLobby = (
   now?: Partial<Cast>,
   /** The class the screen opens on, over the saved one (TinyFpsOptions.role). */
   role?: number,
+  /** Offers only `role`'s tile (TinyFpsOptions.lockRole), as the map plays it. */
+  lock = false,
 ): Lobby => {
-  const roles = offered(def);
+  const roles = offered(def, lock ? role : undefined);
   const again = !!now;
   // A part the player never picked is undefined in a match (JSON drops it): the default stays.
   const was = JSON.parse(JSON.stringify(now ?? load())) as Partial<Cast>;

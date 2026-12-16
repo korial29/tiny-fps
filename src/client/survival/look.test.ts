@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { TEAM_COLOR } from '../../shared/constants/core';
 import { ROLE, rolesOf } from '../../shared/kit';
 import { HIGHLINE, TEAM_TINT } from '../../shared/map';
+import { MOON } from '../../shared/moon';
 import { NEUTRAL_COLOR, XENO_COLOR } from '../../shared/survival';
 import { TEX } from '../../shared/types';
 import type { WorldDef } from '../../shared/world';
@@ -60,6 +61,13 @@ describe('survival look', () => {
     expect(offered(HIGHLINE)).toEqual(rolesOf(HIGHLINE));
     setLook('survival');
     expect(offered(HIGHLINE)).toEqual(rolesOf(HIGHLINE).filter(r => r != ROLE.XENO));
+  });
+
+  it('offers a locked class alone, as the map plays it, the map default where the mode keeps it out', () => {
+    expect(offered(HIGHLINE, ROLE.NINJA)).toEqual([ROLE.NINJA]);
+    expect(offered(MOON, ROLE.NINJA)).toEqual([ROLE.ASTRONAUT]);
+    setLook('survival');
+    expect(offered(HIGHLINE, ROLE.XENO)).toEqual([offered(HIGHLINE)[0]]);
   });
 
   it('gives deathmatch the neutral look of the bases but none of survival, and every class', () => {

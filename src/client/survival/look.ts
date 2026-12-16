@@ -1,7 +1,7 @@
 // The neutral look of survival (the user, 2026-11-29): no red, no blue. The scene of a survival room
 // draws the runners, the bases, their lights and the HUD in white; the room's teams stay as they are.
 import { TEAM_COLOR } from '../../shared/constants/core';
-import { ROLE, rolesOf } from '../../shared/kit';
+import { ROLE, roleOf, rolesOf } from '../../shared/kit';
 import { TEAM_TINT } from '../../shared/map';
 import { FFA, playerColor } from '../../shared/deathmatch';
 import type { GameMode } from '../../shared/mode';
@@ -39,9 +39,20 @@ export const setWave = (n: number): void => {
 
 export const waveOf = (): number => wave;
 
-/** The classes a person may pick on the map: in survival the xenomorph is the bots' alone. */
-export const offered = (def: WorldDef): number[] =>
-  rolesOf(def).filter(r => !isSurvival() || r != ROLE.XENO);
+/**
+ * The classes a person may pick on the map: in survival the xenomorph is the bots' alone. With
+ * `lock`, the one class he plays.
+ */
+export const offered = (def: WorldDef, lock?: number): number[] => {
+  const all = rolesOf(def).filter(r => !isSurvival() || r != ROLE.XENO);
+  if (lock === undefined) {
+    return all;
+  }
+  // Locked (TinyFpsOptions.lockRole): the one class, as the map plays it (the moon's astronaut), or
+  // the map's default where the mode keeps the class out (the xenomorph in survival).
+  const own = roleOf(lock, def);
+  return [all.includes(own) ? own : all[0]];
+};
 
 /** A team's CSS colour: in survival white for the humans, red for the xenomorphs, in deathmatch the player's own. */
 export const teamColor = (team: number): string =>

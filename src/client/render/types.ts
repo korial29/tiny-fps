@@ -58,6 +58,8 @@ export interface Art {
    * left over.
    */
   lens?: (yaw: number, pitch: number, roll: number, tan: number, h: number) => Vec3;
+  /** Called at the start of each frame the match draws (not a picture's): the Auto grain's measure (pixel/auto.ts). */
+  begin?: () => void;
 }
 
 /** The step that turns the scene's target into the picture on the canvas (Offscreen.resolve). */

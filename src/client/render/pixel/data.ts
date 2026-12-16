@@ -213,3 +213,18 @@ export const MARGIN = 1;
  * would turn the picture about its centre by many pixels at its edges.
  */
 export const PITCH_COS = 0.5;
+
+/**
+ * The Auto grain (auto.ts, options/pixel.ts AUTO; the user, 2026-12-16): the GPU's time a frame,
+ * timed from AUTO_WARM frames into a match (the programs linked, the textures up) over AUTO_FRAMES
+ * frames, its AUTO_SHARE quantile taken. A grain's cost is that time scaled by its pixels against
+ * the measured grain's (Fine at 4 times Coarse's pixels went from 4.6 to 19 ms up close on
+ * Landfall, 2026-12-16: nearly all of it scales); the finest grain whose cost stays under
+ * AUTO_BUDGET ms is kept, room left at 60 frames a second for the CPU and a heavier map. A later
+ * match at Auto's grain over AUTO_DOWN ms steps it one grain coarser, from the next match.
+ */
+export const AUTO_WARM = 180;
+export const AUTO_FRAMES = 300;
+export const AUTO_SHARE = 0.75;
+export const AUTO_BUDGET = 8;
+export const AUTO_DOWN = 12;

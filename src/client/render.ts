@@ -159,6 +159,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       if (T.made[0] != w || T.made[1] != h) {
         T.build(w, h);
       }
+      if (!S.posing) {
+        T.art?.begin?.();
+      }
       const fov = Math.tan(((FOV_DEG + fx.fov) * Math.PI) / 360);
       // The pixel mode draws at its look snapped to whole art pixels, through a lens widened to its
       // target's margins (Art.lens); project() keeps the true view, the canvas's.

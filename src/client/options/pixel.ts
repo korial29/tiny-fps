@@ -54,7 +54,7 @@ export const onPixel = (watch: (on: boolean) => void) => {
  * The pixel-art mode's grain (the user, 2026-12-16): CSS pixels to an art pixel, along each side,
  * one of PIXEL_SIZES, the Options tab's choice kept for the next visit; `?art=` forces one for the
  * visit. Each is a whole number of device pixels on a 2x screen (2, 3 and 4): another (0.75) gives
- * art pixels of two sizes, which crawl as the view turns. Coarse by default (PIXEL_SIZE): Fine read
+ * art pixels of two sizes, which crawl as the view turns. Coarse is the safe grain (PIXEL_SIZE): Fine read
  * a foe at 70 m as a figure, not a blob, but cost +15 ms of GPU up close on Landfall and
  * Seraphfall (20 ms a frame against 5, measured 2026-12-16); the user kept Coarse and left the
  * finer grains as options, named heavier.
@@ -65,40 +65,94 @@ export const PIXEL_SIZES: readonly (readonly [size: number, name: string])[] = [
   [1, 'Fine (much heavier)'],
 ];
 export const PIXEL_SIZE = 2;
+/**
+ * The Options tab's choice: one of PIXEL_SIZES, or AUTO (the default since 2026-12-16, the user:
+ * "detect the machine's power and set the right option"): the finest grain the GPU holds, which
+ * the pixel mode measures in a match (render/pixel/auto.ts) and keeps under AUTO_STORE. Coarse until
+ * it has.
+ */
+export const AUTO = 'auto';
+export type Grain = number | typeof AUTO;
 const SIZE_STORE = 'tiny-fps:pixel-size';
+const AUTO_STORE = 'tiny-fps:pixel-auto';
 const known = (v: string | null) => PIXEL_SIZES.find(([s]) => `${s}` === v)?.[0];
-
-let size = (() => {
-  let k: string | null = null;
+const read = (key: string) => {
   try {
-    k = localStorage.getItem(SIZE_STORE);
+    return localStorage.getItem(key);
   } catch {
-    // None kept.
+    return null;
   }
+};
+const keep = (key: string, v: string) => {
+  try {
+    localStorage.setItem(key, v);
+  } catch {
+    // Not kept.
+  }
+};
+
+let choice: Grain = (() => {
+  const kept = read(SIZE_STORE);
   return (
-    known(new URLSearchParams(globalThis.location?.search).get('art')) ?? known(k) ?? PIXEL_SIZE
+    known(new URLSearchParams(globalThis.location?.search).get('art')) ??
+    (kept === AUTO ? AUTO : known(kept)) ??
+    AUTO
   );
 })();
+/** The Auto grain found so far, kept from visit to visit; none before the first measure. */
+let found = known(read(AUTO_STORE));
+/** The grain drawn: the choice, or Auto's as it stood at the match's start (armPixelSize()). */
+let size = typeof choice === 'number' ? choice : (found ?? PIXEL_SIZE);
 const sizeWatchers = new Set<(size: number) => void>();
+
+const apply = (next: number) => {
+  size = next;
+  sizeWatchers.forEach(w => w(next));
+};
 
 /** CSS pixels to an art pixel in the mode, one of PIXEL_SIZES. */
 export const pixelSize = () => size;
 
-/** Sets the grain (one of PIXEL_SIZES; another is ignored), keeps the choice and tells the watchers. */
-export const setPixelSize = (next: number) => {
-  if (known(`${next}`) === undefined) {
+/** The Options tab's choice: a size or AUTO. */
+export const pixelChoice = (): Grain => choice;
+
+/** The grain Auto has found, none before its first measure. */
+export const autoSize = () => found;
+
+/**
+ * Sets the choice (one of PIXEL_SIZES or AUTO; another is ignored), keeps it, and draws at it from
+ * the next frame: a size as it is, Auto at what it has found.
+ */
+export const setPixelSize = (next: Grain) => {
+  if (next !== AUTO && known(`${next}`) === undefined) {
     return;
   }
-  size = next;
-  try {
-    localStorage.setItem(SIZE_STORE, `${next}`);
-  } catch {
-    // Not kept.
-  }
-  sizeWatchers.forEach(w => w(next));
+  choice = next;
+  keep(SIZE_STORE, `${next}`);
+  apply(next === AUTO ? (found ?? PIXEL_SIZE) : next);
 };
 
-/** Calls `watch` on every change of the grain; returns the way to stop. */
+/**
+ * What Auto has measured (render/pixel/auto.ts): kept, and drawn from the next match on
+ * (armPixelSize()), never in the middle of one (the user, 2026-12-16).
+ */
+export const setAutoSize = (next: number) => {
+  if (known(`${next}`) !== undefined) {
+    found = next;
+    keep(AUTO_STORE, `${next}`);
+    // The size drawn stays; the menu names the new finding.
+    sizeWatchers.forEach(w => w(size));
+  }
+};
+
+/** At a match's start: Auto's latest finding becomes the grain drawn. */
+export const armPixelSize = () => {
+  if (choice === AUTO && size !== (found ?? PIXEL_SIZE)) {
+    apply(found ?? PIXEL_SIZE);
+  }
+};
+
+/** Calls `watch` on every change of the grain drawn; returns the way to stop. */
 export const onPixelSize = (watch: (size: number) => void) => {
   sizeWatchers.add(watch);
   return () => void sizeWatchers.delete(watch);

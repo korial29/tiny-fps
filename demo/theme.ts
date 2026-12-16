@@ -13,17 +13,33 @@ const FADE = 0.3;
 export interface Theme {
   /** Plays the theme (true) or fades it out (false). */
   on(play: boolean): void;
+  /** Holds the theme silent (true) while the conquest plays its own music, lets it back (false). */
+  hold(on: boolean): void;
 }
 
 export const createTheme = (page: EventTarget): Theme => {
   let ctx: AudioContext | undefined;
   let bus: GainNode | undefined;
   let want = true;
-  const level = () => (want && !savedMute() ? MUSIC * gain(LEVELS[6]) : 0);
+  let held = false;
+  const level = () => (want && !held && !savedMute() ? MUSIC * gain(LEVELS[6]) : 0);
+  /** Fades to the level; a silent theme's context sleeps once faded out. */
+  const apply = () => {
+    if (ctx && bus) {
+      const audible = level() > 0;
+      if (audible) {
+        void ctx.resume();
+      }
+      bus.gain.setTargetAtTime(level(), ctx.currentTime, FADE);
+      if (!audible) {
+        setTimeout(() => !(level() > 0) && void ctx?.suspend(), FADE * 5000);
+      }
+    }
+  };
   const start = () => {
     if (ctx) {
       // A context made before the browser allowed sound waits suspended: a later gesture wakes it.
-      if (ctx.state == 'suspended') {
+      if (ctx.state == 'suspended' && level() > 0) {
         void ctx.resume();
       }
       return;
@@ -43,24 +59,20 @@ export const createTheme = (page: EventTarget): Theme => {
     bus.gain.value = 0;
     src.connect(bus).connect(ctx.destination);
     src.start();
-    bus.gain.setTargetAtTime(level(), ctx.currentTime, FADE);
+    apply();
   };
   for (const e of ['pointerdown', 'keydown']) {
     page.addEventListener(e, () => want && start(), { passive: true });
   }
   return {
+    // The game has its own AudioContext, and so has the conquest's music: this one sleeps then.
     on(play) {
       want = play;
-      if (ctx && bus) {
-        // The game has its own AudioContext: this one sleeps while it plays.
-        if (play) {
-          void ctx.resume();
-        }
-        bus.gain.setTargetAtTime(level(), ctx.currentTime, FADE);
-        if (!play) {
-          setTimeout(() => !want && void ctx?.suspend(), FADE * 5000);
-        }
-      }
+      apply();
+    },
+    hold(on) {
+      held = on;
+      apply();
     },
   };
 };

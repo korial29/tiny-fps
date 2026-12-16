@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { ROLE } from '../../../src/shared/kit';
+import { SONGS } from '../../../src/client/sfx/conquest/themes';
+import { ONCE } from '../../../src/client/sfx/conquest/ids';
+import { FACTIONS } from '../../../src/client/conquest/data';
+import { NEXT, loopOf, scored, stingOf } from './tracks';
+import type { SceneId } from './scene';
+
+describe('the conquest’s scenes and their themes (the user, 2026-12-16)', () => {
+  it('give each faction its intro, the map, the briefing and the two endings their own', () => {
+    expect(FACTIONS.map(f => loopOf({ scene: 'intro', faction: f }))).toEqual([
+      'intro-terran',
+      'intro-hyoko',
+      'intro-krigare',
+    ]);
+    expect(loopOf({ scene: 'intro', faction: ROLE.MARINE })).toBe('intro-terran');
+    const scenes: SceneId[] = ['map', 'briefing', 'lost', 'palace'];
+    expect(scenes.map(scene => loopOf({ scene, faction: ROLE.MARINE }))).toEqual([
+      'map',
+      'briefing',
+      'fallen',
+      'palace',
+    ]);
+  });
+
+  it('keep the title page’s theme at the pick, and stop in a match', () => {
+    expect(loopOf({ scene: 'pick' })).toBeUndefined();
+    expect(scored({ scene: 'pick' })).toBe(false);
+    expect(loopOf(undefined)).toBeUndefined();
+    expect(scored(undefined)).toBe(false);
+    expect(scored({ scene: 'map', faction: ROLE.MARINE })).toBe(true);
+  });
+
+  it('play the fanfare or the defeat once after a match, then the scene’s own', () => {
+    expect(stingOf({ scene: 'map', after: true })).toBe('won');
+    expect(stingOf({ scene: 'lost', after: false })).toBe('lost');
+    expect(stingOf({ scene: 'map' })).toBeUndefined();
+    expect([...ONCE].sort()).toEqual(['lost', 'won']);
+  });
+
+  it('name only themes that exist', () => {
+    const named = [...Object.keys(NEXT), ...Object.values(NEXT).flat()];
+    expect(named.every(id => id in SONGS)).toBe(true);
+  });
+});

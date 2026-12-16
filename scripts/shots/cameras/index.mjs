@@ -6,6 +6,7 @@ import effects from './effects.mjs';
 import { farfoe40, farfoe70 } from './farfoe.mjs';
 import feast from './feast.mjs';
 import highline from './highline.mjs';
+import highlineGen from './highline-gen.mjs';
 import hunter from './hunter.mjs';
 import landfall from './landfall.mjs';
 import latch from './latch.mjs';
@@ -34,6 +35,7 @@ export const TARGETS = {
   hunter,
   xeno,
   highline,
+  'highline-gen': highlineGen,
   landfall,
   tranquility,
   seraphfall,

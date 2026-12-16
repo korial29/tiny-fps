@@ -43,6 +43,8 @@ export type Fly = {
 };
 export type Config = {
   map?: string;
+  /** A generated variant of the map, drawn from this seed (shared/gen/, mapOf()). */
+  seed?: number;
   /** The map's rovers and ships parked on their spawns and pads, as a match starts (rover/park.ts). */
   park?: boolean;
   mode?: GameMode;

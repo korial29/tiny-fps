@@ -1,0 +1,19 @@
+// The generated Highline's fixed cameras (src/shared/gen/highline/, `--seed <n>`): a map 70 to 90 m
+// wide and 150 to 210 m long, its centre line between z 75 and 105, blue's tower always at z 0 to
+// 26 over the middle column (x 22 to 52), its deck at 24 m. Never moved to flatter a result; add a
+// camera under a new name instead.
+const free = (eye, at, fov = 75) => ({ eye, at, fov });
+
+export default {
+  kind: 'map',
+  page: { map: 'highline', seed: 1 },
+  cams: {
+    // The whole map from high over the west edge, looking across its middle.
+    wide: free([-55, 95, 90], [45, 10, 90], 80),
+    // From high behind blue's tower, down the length of the map.
+    along: free([40, 70, -45], [40, 12, 80], 70),
+    // Blue's camp: from the back of its deck, looking down the map at eye height.
+    camp_blue: free([40, 25.7, 3], [40, 21, 50], 75),
+  },
+  defaults: ['wide', 'along', 'camp_blue'],
+};

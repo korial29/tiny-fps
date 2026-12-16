@@ -1,7 +1,8 @@
 """python -m conquest --export writes the intros into demo/conquest/story-art.ts.
 python -m conquest <folder> [names]: the pictures named (all without names) as PNG in the folder,
 at 1x and enlarged (the Dictator 3x, the intros 2x, so both are about 360 px tall); then sheet.png
-(the Dictator beside the Terran intro) and intros.png (the intros at 2x, stacked) from what is there.
+(the Dictator beside the Terran intro), intros.png and advisors.png (each set at 2x, stacked) from
+what is there.
 Prints each picture's colours and the gzip size of its palette and one character a pixel, as
 modes.py would write it."""
 import gzip
@@ -12,15 +13,20 @@ from PIL import Image
 
 from scene import KEYS, coded
 
+from .adv_hyoko import advisor_hyoko
+from .adv_krigare import advisor_krigare
+from .adv_terran import advisor_terran
 from .arena import IH, IW
 from .dictator import dictator
 from .hyoko import intro_hyoko
 from .krigare import intro_krigare
 from .terran import intro_terran
 
-PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyoko', intro_hyoko), ('intro-krigare', intro_krigare))
+PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyoko', intro_hyoko), ('intro-krigare', intro_krigare),
+            ('advisor-terran', advisor_terran), ('advisor-hyoko', advisor_hyoko), ('advisor-krigare', advisor_krigare))
 
-ZOOM = {'dictator': 3, 'intro-terran': 2, 'intro-hyoko': 2, 'intro-krigare': 2}
+ZOOM = {'dictator': 3, 'intro-terran': 2, 'intro-hyoko': 2, 'intro-krigare': 2, 'advisor-terran': 2, 'advisor-hyoko': 2,
+        'advisor-krigare': 2}
 
 # The pictures the game shows, in demo/conquest/story-art.ts: the intros. The Dictator's sheet stays
 # here until a screen shows it.
@@ -67,16 +73,17 @@ def save(folder, names=()):
         k = ZOOM[name]
         im.resize((im.width * k, im.height * k), Image.NEAREST).save(os.path.join(folder, f'{name}@{k}.png'))
     pad = 16
-    for out, row, parts in (('sheet.png', True, ('dictator', 'intro-terran')), ('intros.png', False, ('intro-terran', 'intro-hyoko', 'intro-krigare'))):
+    for out, row, parts in (('sheet.png', True, ('dictator', 'intro-terran')), ('intros.png', False, ('intro-terran', 'intro-hyoko', 'intro-krigare')),
+                             ('advisors.png', False, ('advisor-terran', 'advisor-hyoko', 'advisor-krigare'))):
         paths = [os.path.join(folder, f'{n}@{ZOOM[n]}.png') for n in parts]
         if not all(os.path.exists(q) for q in paths):
             continue
         big = [Image.open(q) for q in paths]
         if row:
-            size = (sum(b.width for b in big) + pad * (len(big) + 1), max(b.height for b in big) + 2 * pad)
+            dims = (sum(b.width for b in big) + pad * (len(big) + 1), max(b.height for b in big) + 2 * pad)
         else:
-            size = (max(b.width for b in big) + 2 * pad, sum(b.height for b in big) + pad * (len(big) + 1))
-        sheet = Image.new('RGB', size, (14, 12, 20))
+            dims = (max(b.width for b in big) + 2 * pad, sum(b.height for b in big) + pad * (len(big) + 1))
+        sheet = Image.new('RGB', dims, (14, 12, 20))
         at = pad
         for b in big:
             sheet.paste(b, (at, pad) if row else (pad, at))

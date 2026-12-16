@@ -5,6 +5,8 @@ import { respawn } from '../physics';
 import { FRAG } from '../protocol/text';
 import { Room } from '../room';
 import { BOT_ROLES } from './shared';
+import { HUMANS, XENOS } from '../survival';
+import { ROLE } from '../kit';
 import { FLAG, KEY, TEAM, TEX } from '../types';
 import type { Snapshot } from '../types';
 import type { WorldDef } from '../world';
@@ -48,6 +50,61 @@ describe('Room: teams', () => {
         expect([...roles].sort(), `${people} people, team ${team}`).toEqual([...BOT_ROLES].sort());
       }
     }
+  });
+
+  describe('Rules.botRoles', () => {
+    const bots = (room: Room, c: Peer) => {
+      room.tick();
+      const r = roster(c).players;
+      return {
+        me: r.find(p => !p.name.endsWith('(bot)'))!,
+        bots: r.filter(p => p.name.endsWith('(bot)')),
+      };
+    };
+
+    it('gives the human’s team bots the mates class and the other team the foes class', () => {
+      const room = new Room({ bots: 9, botRoles: { mates: ROLE.NINJA, foes: ROLE.HUNTER } }, ARENA);
+      const { me, bots: bs } = bots(room, join(room, 'me'));
+      expect(bs).toHaveLength(8);
+      expect(bs.filter(p => p.team === me.team).map(p => p.role)).toEqual(
+        Array(4).fill(ROLE.NINJA),
+      );
+      expect(bs.filter(p => p.team !== me.team).map(p => p.role)).toEqual(
+        Array(4).fill(ROLE.HUNTER),
+      );
+    });
+
+    it('gives every deathmatch bot the foes class', () => {
+      const room = new Room({ mode: 'deathmatch', bots: 5, botRoles: { foes: ROLE.NINJA } }, ARENA);
+      const { bots: bs } = bots(room, join(room, 'me'));
+      expect(bs.length).toBeGreaterThan(0);
+      expect(bs.map(p => p.role)).toEqual(Array(bs.length).fill(ROLE.NINJA));
+    });
+
+    it('gives survival’s allied bots the mates class and leaves the xenomorphs alone', () => {
+      const room = new Room({ mode: 'survival', bots: 5, botRoles: { mates: ROLE.HUNTER } }, ARENA);
+      const c = join(room, 'me');
+      room.tick();
+      const bs = roster(c).players.filter(p => p.name.endsWith('(bot)'));
+      const allies = bs.filter(p => p.team === HUMANS);
+      expect(allies.length).toBeGreaterThan(0);
+      expect(allies.every(p => p.role === ROLE.HUNTER)).toBe(true);
+      for (const x of bs.filter(p => p.team === XENOS)) {
+        expect(x.role).toBe(ROLE.XENO);
+      }
+    });
+
+    it('leaves the choice as it was for a field the rule leaves out', () => {
+      const room = new Room({ bots: 9, botRoles: { foes: ROLE.HUNTER } }, ARENA);
+      const { me, bots: bs } = bots(room, join(room, 'me'));
+      expect(
+        bs
+          .filter(p => p.team === me.team)
+          .map(p => p.role)
+          .sort(),
+      ).toEqual([...BOT_ROLES].sort());
+      expect(bs.filter(p => p.team !== me.team).every(p => p.role === ROLE.HUNTER)).toBe(true);
+    });
   });
 
   it('fills the smaller team after players leave, and leaves the others where they are', () => {

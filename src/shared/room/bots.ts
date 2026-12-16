@@ -290,6 +290,29 @@ export const thinking = {
     }
   },
 
+  /**
+   * The class Rules.botRoles fixes for a bot about to join, or undefined to choose as usual: `mates`
+   * when a human is on the bot's team (survival: the humans' side), `foes` on a team with none and
+   * in deathmatch. The xenomorphs of survival keep their own class. A bot never changes team once
+   * in (fill() only adds and removes bots), so its class stays coherent.
+   */
+  fixedRole(
+    this: Room,
+    players: Player[],
+    side: number | undefined,
+    ctf: boolean,
+  ): number | undefined {
+    const roles = this.rules.botRoles;
+    if (!roles || side === XENOS) {
+      return undefined;
+    }
+    if (!ctf) {
+      return isSurvival(this.rules) ? roles.mates : roles.foes;
+    }
+    const team = smallerTeam(players);
+    return players.some(p => !p.bot && p.info.team === team) ? roles.mates : roles.foes;
+  },
+
   /** One bot in, on survival's `side` or capture the flag's smaller team, named after those here. */
   enlist(this: Room, players: Player[], side?: number): void {
     // What the room sends a bot is of no use: it reads the room itself.
@@ -302,9 +325,12 @@ export const thinking = {
     // Capture the flag's bots even out the classes of the team they join; the others take them in
     // turn by their name.
     const ctf = side === undefined && !isDeathmatch(this.rules) && !isSurvival(this.rules);
-    const role = ctf
-      ? evenRole(players, smallerTeam(players))
-      : BOT_ROLES[Math.max(n, 0) % BOT_ROLES.length];
+    const fixed = this.fixedRole(players, side, ctf);
+    const role =
+      fixed ??
+      (ctf
+        ? evenRole(players, smallerTeam(players))
+        : BOT_ROLES[Math.max(n, 0) % BOT_ROLES.length]);
     this.join(conn, name, { role }, true, side);
   },
 

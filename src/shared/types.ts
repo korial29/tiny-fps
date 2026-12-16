@@ -624,6 +624,14 @@ export interface Rules {
   bots?: number;
   /** The bots' skill, 0 (novice) to 7 (godlike) as in UT2004 (bot.ts's SKILL when absent). */
   botSkill?: number;
+  /**
+   * The class (a ROLE number) the room's bots play, for the solo conquest (the user, 2026-12-16).
+   * `mates`: a bot that joins a team with a human on it (survival: the humans' side). `foes`: a
+   * bot on a team with no human, and every bot in deathmatch. Survival's xenomorphs keep theirs. A
+   * missing field leaves that choice as it was (even classes in capture the flag, by name
+   * elsewhere); the class still goes through the map's roleOf() fallback.
+   */
+  botRoles?: { mates?: number; foes?: number };
   /** The game: capture the flag (the default), survival (survival/) or deathmatch (deathmatch/). */
   mode?: GameMode;
   /**

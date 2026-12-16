@@ -5,7 +5,11 @@
 //  - the first WebGL2 context: draw calls and the vertices they submit, and GPU time per frame with
 //    EXT_disjoint_timer_query_webgl2 (read back later, the frames the GPU disturbed left out);
 //  - requestAnimationFrame: each game callback is one frame, timed on the CPU and between a timer
-//    query's begin and end. Headless Chrome never resolves the queries: the harness runs headed.
+//    query's begin and end. One query a frame (consecutive ones split the render pass on a tiled GPU):
+//    on even frames it ends at a blit into the canvas (the pixel mode's final copy) when no draw
+//    came first, so the wait for the display is not counted as work; a draw into the canvas (the classic
+//    post pass) is work and keeps the query running to the frame's end. On odd frames it runs from the
+//    first touch of the canvas (the default framebuffer) to the frame's end and gives that tail apart (docs/PERFORMANCE.md, 2026-12-16). Headless Chrome never resolves the queries: the harness runs headed.
 
 /** The frames of one recording, a column each (index = frame). */
 export interface Rec {
@@ -13,6 +17,11 @@ export interface Rec {
   cpu: number[];
   /** The GPU's time for the frame, ms; null while pending or when the GPU was disturbed. */
   gpu: (number | null)[];
+  /**
+   * The canvas step's GPU time, ms: from the frame's first touch of the default framebuffer (the final
+   * blit or post pass) to its end. Read on the odd frames only, where `gpu` is null: queries cannot nest.
+   */
+  canvas: (number | null)[];
   /** Frame to frame, ms (the browser's rAF timestamps). */
   dt: number[];
   draws: number[];
@@ -29,6 +38,7 @@ export interface Rec {
 export const newRec = (): Rec => ({
   cpu: [],
   gpu: [],
+  canvas: [],
   dt: [],
   draws: [],
   verts: [],
@@ -77,8 +87,37 @@ let verts = 0;
 let gl: WebGL2RenderingContext | undefined;
 let ext: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null = null;
 
+/** The frame's query while one runs (the main one on even frames, the canvas step's on odd ones). */
+let active: WebGLQuery | undefined;
+let touched = false;
+let onTouch: (() => void) | undefined;
+/** The default framebuffer is bound and nothing drew into it yet: a blit ends the main query, a draw cancels that. */
+let bare = false;
+let onBlit: (() => void) | undefined;
+
 const wrap = (g: WebGL2RenderingContext) => {
   gl = g;
+  const bind = g.bindFramebuffer.bind(g);
+  g.bindFramebuffer = (target: number, f: WebGLFramebuffer | null) => {
+    if (!f && target !== g.READ_FRAMEBUFFER) {
+      bare = true;
+      if (!touched) {
+        touched = true;
+        onTouch?.();
+      }
+    } else if (f && target !== g.READ_FRAMEBUFFER) {
+      bare = false;
+    }
+    bind(target, f);
+  };
+  const blit = g.blitFramebuffer.bind(g);
+  g.blitFramebuffer = (...a: Parameters<typeof blit>) => {
+    if (bare) {
+      bare = false;
+      onBlit?.();
+    }
+    blit(...a);
+  };
   ext = g.getExtension('EXT_disjoint_timer_query_webgl2');
   probe.timer = !!ext;
   const count = (name: 'drawArrays' | 'drawElements', instanced: boolean) => {
@@ -86,10 +125,16 @@ const wrap = (g: WebGL2RenderingContext) => {
     const original = (g[key] as (...a: number[]) => void).bind(g);
     (g as unknown as Record<string, unknown>)[key] = (...a: number[]) => {
       draws++;
+      const canvas = bare;
+      bare = false;
       // drawArrays(mode, first, count), drawElements(mode, count, type, offset); then, instanced, the copies.
       verts +=
         (name === 'drawArrays' ? a[2] : a[1]) * (instanced ? a[name === 'drawArrays' ? 3 : 4] : 1);
-      return original(...a);
+      original(...a);
+      if (canvas) {
+        // The classic post pass is real work: the query ends after it, not at the frame's end.
+        onBlit?.();
+      }
     };
   };
   count('drawArrays', false);
@@ -115,6 +160,7 @@ interface Pending {
   q: WebGLQuery;
   rec: Rec;
   i: number;
+  canvas: boolean;
 }
 const pending: Pending[] = [];
 const spare: WebGLQuery[] = [];
@@ -128,31 +174,56 @@ const collect = () => {
     }
     pending.shift();
     const disturbed = gl.getParameter(ext.GPU_DISJOINT_EXT);
-    p.rec.gpu[p.i] = disturbed
-      ? null
-      : (gl.getQueryParameter(p.q, gl.QUERY_RESULT) as number) / 1e6;
+    const ms = disturbed ? null : (gl.getQueryParameter(p.q, gl.QUERY_RESULT) as number) / 1e6;
+    (p.canvas ? p.rec.canvas : p.rec.gpu)[p.i] = ms;
     spare.push(p.q);
   }
 };
 
 const raf = window.requestAnimationFrame.bind(window);
 let last = 0;
+let frame = 0;
 window.requestAnimationFrame = cb =>
   raf(t => {
     const rec = probe.rec;
     const d0 = draws;
     const v0 = verts;
     let q: WebGLQuery | undefined;
+    const odd = (frame++ & 1) === 1;
+    touched = false;
+    onTouch = undefined;
+    onBlit = undefined;
+    bare = false;
     if (gl && ext && rec) {
       q = spare.pop() ?? gl.createQuery()!;
-      gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+      active = q;
+      if (odd) {
+        // The canvas step: the query opens at the first touch of the canvas.
+        active = undefined;
+        onTouch = () => {
+          active = q;
+          gl!.beginQuery(ext!.TIME_ELAPSED_EXT, q!);
+        };
+      } else {
+        gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+        onBlit = () => {
+          if (active) {
+            gl!.endQuery(ext!.TIME_ELAPSED_EXT);
+            active = undefined;
+          }
+        };
+      }
     }
     const t0 = performance.now();
     cb(t);
     const cpu = performance.now() - t0;
-    if (q) {
+    if (active) {
       gl!.endQuery(ext!.TIME_ELAPSED_EXT);
     }
+    const ran = !!active || (q !== undefined && !odd);
+    active = undefined;
+    onTouch = undefined;
+    onBlit = undefined;
     const dt = last ? t - last : 0;
     last = t;
     const drew = draws - d0;
@@ -165,10 +236,15 @@ window.requestAnimationFrame = cb =>
       if (probe.lock && drew) {
         const i = rec.cpu.push(cpu) - 1;
         rec.gpu.push(null);
+        rec.canvas.push(null);
         rec.dt.push(dt);
         rec.draws.push(drew);
         rec.verts.push(verts - v0);
-        pending.push({ q, rec, i });
+        if (ran) {
+          pending.push({ q, rec, i, canvas: odd });
+        } else {
+          spare.push(q);
+        }
       } else {
         rec.paused++;
         spare.push(q);
@@ -178,6 +254,7 @@ window.requestAnimationFrame = cb =>
       if (probe.lock && drew) {
         rec.cpu.push(cpu);
         rec.gpu.push(null);
+        rec.canvas.push(null);
         rec.dt.push(dt);
         rec.draws.push(drew);
         rec.verts.push(verts - v0);

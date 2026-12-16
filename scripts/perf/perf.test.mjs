@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { MAP_NAMES, SPOT_NAMES, parseArgs, settle, vec } from './args.mjs';
+import { CHROME_ARGS } from './run.mjs';
 import { cacheFile, readCache, writeCache } from './cache.mjs';
 import {
   DETAIL_REACH,
@@ -51,6 +52,7 @@ describe('stats', () => {
     const rec = {
       cpu: Array.from({ length: n }, (_, i) => (i < 20 ? 90 : 4 + (i % 2))),
       gpu: Array.from({ length: n }, (_, i) => (i % 3 ? 10 : null)),
+      canvas: Array.from({ length: n }, (_, i) => (i % 3 ? null : 3)),
       dt: Array.from({ length: n }, (_, i) => (i === 50 ? 40 : 16.7)),
       draws: Array(n).fill(300),
       verts: Array(n).fill(100000),
@@ -61,6 +63,8 @@ describe('stats', () => {
     expect(s.cpu.med).toBe(4.5);
     expect(s.gpu.med).toBe(10);
     expect(s.gpu.n).toBeLessThan(100);
+    expect(s.canvas.med).toBe(3);
+    expect(s.frame).toBe(16.7);
     expect(s.long).toBe(1);
     expect(s.stuck).toBe(false);
     expect(summarize({ ...rec, dt: Array(n).fill(33.4) }).stuck).toBe(true);
@@ -117,22 +121,30 @@ describe('stats', () => {
   });
 });
 
+describe('chrome', () => {
+  it('runs uncapped, so the GPU does not clock down between frames (2026-12-16)', () => {
+    expect(CHROME_ARGS).toContain('--disable-gpu-vsync');
+    expect(CHROME_ARGS).toContain('--disable-frame-rate-limit');
+    expect(CHROME_ARGS).toContain('--mute-audio');
+  });
+});
+
 describe('cache', () => {
   const key = (target, secs = 10, spot = 'highline.base') =>
     cacheFile('/c', 'abcdef0123456789', 'apple-m2', target, spot, secs);
   it('names a base spot by sha, machine, target, spot and length', () => {
-    expect(key('xeno')).toBe('/c/abcdef012345-apple-m2-xeno-highline.base-10.json');
+    expect(key('xeno')).toBe('/c/abcdef012345-apple-m2-xeno-highline.base-10-v2.json');
     expect(key('xeno', 5)).not.toBe(key('xeno', 10));
   });
   it('gives each target, and no target, its own file', () => {
     const files = [key('xeno'), key('ninja'), key(undefined)];
     expect(new Set(files).size).toBe(3);
-    expect(key(undefined)).toBe('/c/abcdef012345-apple-m2-none-highline.base-10.json');
+    expect(key(undefined)).toBe('/c/abcdef012345-apple-m2-none-highline.base-10-v2.json');
   });
   it('keeps pixel-mode numbers apart', () => {
     const at = pixel =>
       cacheFile('/c', 'abcdef0123456789', 'm', undefined, 'highline.base', 10, pixel);
-    expect(at(true)).toBe('/c/abcdef012345-m-none-highline.base-10-pixel.json');
+    expect(at(true)).toBe('/c/abcdef012345-m-none-highline.base-10-v2-pixel.json');
     expect(at(true)).not.toBe(at(false));
     expect(at(false)).toBe(at(undefined));
     expect(settle(parseArgs(['--pixel'])).pixel).toBe(true);
@@ -144,7 +156,7 @@ describe('cache', () => {
     writeCache(at('xeno'), { rounds: [1] });
     expect(readCache(at('xeno'))).toEqual({ rounds: [1] });
     expect(readCache(at('ninja'))).toBeUndefined();
-    writeFileSync(join(dir, 'abcdef012345-m-highline.base-10.json'), '{"rounds":[9]}');
+    writeFileSync(join(dir, 'abcdef012345-m-highline.base-10-v2.json'), '{"rounds":[9]}');
     expect(readCache(at(undefined))).toBeUndefined();
   });
 });
@@ -378,6 +390,8 @@ describe('report', () => {
       'lod 3 (d<4)',
       '5.00/7.00',
       '10.00',
+      '-',
+      '-',
       '300',
       '250.0k',
       '0',

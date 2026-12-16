@@ -1,0 +1,40 @@
+// Which 8-bit theme each conquest scene plays (the user, 2026-12-16): the intro its faction's, the
+// world map, the briefing and the two endings their own; after a match, the fanfare or the defeat
+// first, once. The pick of the level and the faction keeps the title page's theme.
+import type { ThemeId } from '../../../src/client/sfx/conquest/ids';
+import { factionKey } from '../start';
+import type { SceneCue } from './scene';
+
+/** The theme a scene loops; undefined in a match, on the title page and at the pick. */
+export const loopOf = (cue: SceneCue | undefined): ThemeId | undefined => {
+  switch (cue?.scene) {
+    case 'intro':
+      return cue.faction === undefined
+        ? undefined
+        : (`intro-${factionKey(cue.faction)}` as ThemeId);
+    case 'map':
+    case 'briefing':
+    case 'palace':
+      return cue.scene;
+    case 'lost':
+      return 'fallen';
+    default:
+      return undefined;
+  }
+};
+
+/** The theme played once before the loop: the match just won or lost. */
+export const stingOf = (cue: SceneCue | undefined): ThemeId | undefined =>
+  cue?.after === undefined ? undefined : cue.after ? 'won' : 'lost';
+
+/** Whether the conquest plays its own music over the scene: the title page's theme waits then. */
+export const scored = (cue: SceneCue | undefined): boolean => !!(loopOf(cue) || stingOf(cue));
+
+/** The theme likely to come after `id`: rendered ahead, while the page is idle. */
+export const NEXT: Readonly<Partial<Record<ThemeId, readonly ThemeId[]>>> = {
+  'intro-terran': ['map'],
+  'intro-hyoko': ['map'],
+  'intro-krigare': ['map'],
+  map: ['briefing'],
+  briefing: ['won', 'lost'],
+};

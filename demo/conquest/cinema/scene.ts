@@ -16,10 +16,14 @@ export const SCENE: Readonly<Record<View, SceneId>> = {
   done: 'palace',
 };
 
-/** What a scene listener hears: the scene, and the player's faction once picked (its class). */
+/**
+ * What a scene listener hears: the scene, the player's faction once picked (its class), and on
+ * the first scene after a match whether it was won (true) or lost (false).
+ */
 export interface SceneCue {
   scene: SceneId;
   faction?: number;
+  after?: boolean;
 }
 
 export type SceneListener = (cue: SceneCue | undefined) => void;
@@ -33,7 +37,7 @@ export const createScenes = () => {
       return now;
     },
     set(cue: SceneCue | undefined) {
-      if (cue?.scene == now?.scene && cue?.faction == now?.faction) {
+      if (cue?.scene == now?.scene && cue?.faction == now?.faction && cue?.after == now?.after) {
         return;
       }
       now = cue;

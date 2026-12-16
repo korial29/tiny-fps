@@ -17,6 +17,7 @@ import { sample } from './sample';
 import { factionScreen, introScreen, levelScreen } from './start';
 import { createBlip } from './cinema/blip';
 import { createPause } from './cinema/pause';
+import { createScore } from './cinema/score';
 import { SCENE, createScenes } from './cinema/scene';
 import { createStage } from './cinema/stage';
 import type { Stage } from './cinema/stage';
@@ -63,10 +64,15 @@ export const createConquest = (page: Page) => {
   let token = 0;
   /** The scene on show (cinema/stage.ts): full screen, the menu out of sight. */
   let stage: Stage | undefined;
-  /** The scene's id for its music (PR 6b): undefined in a match and on the title page. */
+  /** The scene's id for its music: undefined in a match and on the title page. */
   const scenes = createScenes();
+  /** Each scene's 8-bit theme (cinema/score.ts), lowered under the pause menu. */
+  const score = createScore();
+  scenes.on(score.cue);
+  /** The match just over, won or lost, for the next scene's fanfare or defeat theme. */
+  let ended: boolean | undefined;
   const blip = createBlip();
-  const pause = createPause({ quit: () => page.title() });
+  const pause = createPause({ quit: () => page.title(), toggled: score.duck });
   /** Takes the scene down: a new one, a match or the title page. */
   const drop = () => {
     stage?.destroy();
@@ -128,6 +134,7 @@ export const createConquest = (page: Page) => {
       keep(next.c);
       current = next.c;
       view = next.view;
+      ended = won;
       replay = view == 'map';
     });
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -215,7 +222,8 @@ export const createConquest = (page: Page) => {
     // The scene goes under the pause menu.
     page.root.append(pause.el);
     cinema(true);
-    scenes.set({ scene: SCENE[v], faction: current?.role });
+    scenes.set({ scene: SCENE[v], faction: current?.role, after: ended });
+    ended = undefined;
     if (v == 'level') {
       levelScreen(screen, s => {
         skill = s;
@@ -257,7 +265,7 @@ export const createConquest = (page: Page) => {
       cinema(false);
       page.root.hidden = true;
     },
-    /** Hears the scene on show, for its music (PR 6b); returns the removal. */
+    /** Hears the scene on show (the title page's theme waits under the conquest's); returns the removal. */
     onScene: scenes.on,
     /** A match is on. */
     live: () => !!live,

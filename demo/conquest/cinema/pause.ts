@@ -11,7 +11,8 @@ export interface Pause {
   toggle(): void;
 }
 
-export const createPause = (on: { quit(): void }): Pause => {
+/** `toggled` hears the menu open and close (the music goes lower under it). */
+export const createPause = (on: { quit(): void; toggled?(open: boolean): void }): Pause => {
   const el = document.createElement('div');
   el.className = 'cine-pause';
   el.hidden = true;
@@ -35,6 +36,7 @@ export const createPause = (on: { quit(): void }): Pause => {
       }
       before = document.activeElement;
       el.hidden = false;
+      on.toggled?.(true);
       el.querySelector<HTMLButtonElement>('[data-resume]')!.focus();
     },
     hide() {
@@ -42,6 +44,7 @@ export const createPause = (on: { quit(): void }): Pause => {
         return;
       }
       el.hidden = true;
+      on.toggled?.(false);
       if (before instanceof HTMLElement && before.isConnected) {
         before.focus();
       }
@@ -53,6 +56,7 @@ export const createPause = (on: { quit(): void }): Pause => {
   el.querySelector('[data-quit]')!.addEventListener('click', () => {
     el.hidden = true;
     before = null;
+    on.toggled?.(false);
     on.quit();
   });
   // A click on the dimmed scene around the box resumes too.

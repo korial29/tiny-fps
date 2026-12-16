@@ -14,6 +14,7 @@ import { load, save } from './lobby/saved';
 import { MODES, modeCards } from './modes';
 import { conquestCard } from './conquest/card';
 import { createConquest } from './conquest';
+import { scored } from './conquest/cinema/tracks';
 import type { View } from './conquest/view';
 import './conquest/screens.css';
 import './conquest/cinema/cinema.css';
@@ -324,6 +325,8 @@ const conquest = createConquest({
     }
   },
 });
+// The conquest's scenes play their own themes: the title page's waits under them.
+conquest.onScene(cue => theme.hold(scored(cue)));
 const conquestCardEl = conquestCard($('modes'), conquest.open);
 $('back').addEventListener('click', () => back(at() - 1));
 $('next').addEventListener('click', () => ahead(at() + 1));

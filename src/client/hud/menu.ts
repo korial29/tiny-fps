@@ -1,6 +1,6 @@
 import type { Choice } from '../../shared/types';
 import { LEVELS, mix } from '../sfx/audio';
-import { onPixel, pixelOn, setPixel } from '../options/pixel';
+import { onPixel, onPixelSize, pixelOn, pixelSize, setPixel, setPixelSize } from '../options/pixel';
 import { ROLE } from '../../shared/kit';
 import { isFfa, isSurvival } from '../survival/look';
 import { DEATHMATCH_GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL } from './text';
@@ -116,7 +116,7 @@ export const createMenu = (
     levels();
   };
   levels();
-  // The Display part: the pixel-art switch, kept in step with the P key (options/pixel.ts).
+  // The Display part: the pixel-art switch, kept in step with the P key, and its grain (options/pixel.ts).
   const art = one<HTMLInputElement>('.mx input[type=checkbox]');
   const shown = (on: boolean) => {
     art.checked = on;
@@ -125,6 +125,12 @@ export const createMenu = (
   shown(pixelOn());
   onPixel(shown);
   art.onchange = () => setPixel(art.checked);
+  // The pixel-art mode's grain (options/pixel.ts), applied from the next frame.
+  const grain = one<HTMLSelectElement>('.mx select');
+  const grained = (size: number) => (grain.value = `${size}`);
+  grained(pixelSize());
+  onPixelSize(grained);
+  grain.onchange = () => setPixelSize(+grain.value);
   one('.bk').onclick = () => view('pause');
   // The character's choice, in the order of its groups: body, skin, haircut, class.
   const KEYS = ['body', 'tone', 'hair', 'role'] as const;

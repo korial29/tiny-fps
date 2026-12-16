@@ -5,6 +5,7 @@ import type { PlayerState } from '../../../shared/types';
 import { createEffects } from '../../play/effects';
 import { createRenderer } from '../../render';
 import { K, ROOM, fakeGl, hooks, rig } from '../../renderer.moon.setup';
+import { setPixelSize } from '../../options/pixel';
 
 describe('Renderer.portrait in the pixel mode', () => {
   hooks();
@@ -15,6 +16,7 @@ describe('Renderer.portrait in the pixel mode', () => {
   /** A renderer on a 2x screen of 320 x 200 CSS pixels (a canvas of 640 x 400), and a 2D card that records its copy. */
   const screen = () => {
     vi.stubGlobal('devicePixelRatio', 2);
+    setPixelSize(2);
     const card = { drawImage: vi.fn(), imageSmoothingEnabled: true };
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((kind: string) =>
       kind == 'webgl2' ? fakeGl(rig.calls, () => rig.float) : card) as never);
@@ -84,9 +86,7 @@ describe('Renderer.portrait in the pixel mode', () => {
     rig.calls.length = 0;
     frame(rd);
     expect(named('createFramebuffer')).toEqual([]);
-    expect(named('blitFramebuffer').at(-1)!.slice(1, 9)).toEqual([
-      0, 0, 162, 102, -4, -4, 644, 404,
-    ]);
+    expect(named('viewport').at(-1)).toEqual(['viewport', -4, -4, 648, 408]);
   });
 
   it('draws at the classic size again once the mode is off, its pixel sets freed', async () => {

@@ -47,7 +47,8 @@ Vite's dev server on the worktree. Targets and their fixed cameras are in `scrip
 (`ninja`, `marine`, `astro`, `hunter`, `xeno`: far, near, close at 14, 7 and 3.2 m, plus front, side and
 back; `highline`: wide, both camps, Spine, Midtown, plaza). Never move a camera to flatter a result:
 add one under a new name. The `marine` cameras `fpturn` and `fpturnstill` play a fixed mouse
-script in first person, with and without the weapon sway. The cameras `tilel` and `tiler` frame a
+script in first person, with and without the weapon sway; `fpturnbare` plays it without his own
+body, and `highline`'s `spineturn` plays it on the Spine's view. The cameras `tilel` and `tiler` frame a
 class's portrait from each side: the class tiles (`scripts/art/`) are traced from their captures.
 
 ```
@@ -55,6 +56,8 @@ npm run shots -- --target hunter --cams far,near,close --ref master      # sheet
 npm run shots -- --target hunter --cams near --frames 60 --ref master    # GIFs (1x, 0.25x) + strip
 npm run shots -- --target highline --diff <earlier run dir>              # % of pixels changed per camera
 npm run shots -- --target highline --cams spine --ref master --pixel     # the pixel-art mode (render/pixel/) on
+npm run shots -- --target highline --cams spineturn --pixel --frames 180 --ref master
+node scripts/shots/pops.mjs <run dir> [--hands fpturn:fpturnbare]       # % of pixels popping a frame, after the best shift
 npm run shots -- --sheet-only <run dir>                                  # rebuild a sheet (stale renders refused)
 ```
 

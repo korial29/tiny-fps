@@ -10,7 +10,7 @@ import { record } from '../../test/draws';
 export type Call = [name: string, ...args: unknown[]];
 
 // A GL that records its calls. Each constant answers with a number of its own (K says which), an
-// extension with `ext`, and everything else with a new object.
+// extension with `ext`, the drawing buffer's size with the canvas's, and everything else with a new object.
 const consts = new Map<string, number>();
 export const K = (name: string) => {
   if (!consts.has(name)) {
@@ -23,14 +23,16 @@ export const fakeGl = (calls: Call[], ext: () => unknown) =>
     get: (_, name: string) =>
       /^[A-Z_\d]+$/.test(name)
         ? K(name)
-        : (...args: unknown[]) => {
-            record(calls, [name, ...args], FLOOR_VERTS);
-            return name == 'getExtension'
-              ? ext()
-              : name == 'getUniformLocation'
-                ? { u: args[1] }
-                : {};
-          },
+        : name == 'drawingBufferWidth' || name == 'drawingBufferHeight'
+          ? rig.canvas[name == 'drawingBufferWidth' ? 'width' : 'height']
+          : (...args: unknown[]) => {
+              record(calls, [name, ...args], FLOOR_VERTS);
+              return name == 'getExtension'
+                ? ext()
+                : name == 'getUniformLocation'
+                  ? { u: args[1] }
+                  : {};
+            },
   });
 
 export const SUN = {

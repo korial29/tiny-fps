@@ -27,12 +27,14 @@
 //   cam is { orbit: { away, fov, deg, eye, at, zoom, level, aside } } round the runner (as the
 //   turntable's views; `level` keeps the height of a played move's start; `aside` moves it and its
 //   aim that many metres to his right),
-//   or { eye: [x, y, z], at: [x, y, z], fov } anywhere in the map; fov in degrees;
+//   or { eye: [x, y, z], at: [x, y, z], fov, turn } anywhere in the map; fov in degrees; `turn` plays
+//   the first person's mouse script (TURNS) on that look;
 //   or { fp: { pitch, fov, turn, sway, aim } }: his own eyes, his own body drawn as in a match (pitch in
 //   radians). `turn` plays a fixed mouse script from the reset (TURNS: a flick left, one right, one
 //   up, one down, each followed by a stop); `sway: false` draws the hands with no inertia on it;
 //   `aim: [yaw, pitch]` (degrees, yaw positive to the left) turns the eye alone, his body posed on
 //   the look still: a close-up on his hands as his own eyes see them.
+//   `bare` leaves his own body out: the world alone, as a mask of the hands (scripts/shots/pops.mjs).
 //   Any camera may add `fly: [right, up, ahead]`: a bomb tumbling in flight there, metres from the
 //   runner's feet in his frame (as a ninja's in the air, beams/tracer.ts solids()), and
 //   `then: [seconds, set]`: PlayerState fields set that long after the reset (a weapon switched),
@@ -149,6 +151,15 @@ const TURNS = [
 ];
 /** The look turned by the script so far, the seconds since the reset, and the hands' inertia on it. */
 let [turnedYaw, turnedPitch, since] = [0, 0, 0];
+/** One frame of the mouse script (TURNS): the look turned by it so far, in turnedYaw and turnedPitch. */
+const turning = () => {
+  since += dt;
+  for (const [a, b, yr, pr] of TURNS) {
+    const on = Math.max(0, Math.min(since, b) - Math.max(since - dt, a));
+    turnedYaw += yr * on;
+    turnedPitch += pr * on;
+  }
+};
 /** Seconds since the reset, for a camera's `then`. */
 let elapsed = 0;
 let sway = createSway();
@@ -490,12 +501,7 @@ const step = (cam: Cam & Fly) => {
     own.update(me, dt, feel.kick, w / h);
     eye = [me.x, me.y + eyeHeight(me), me.z];
     if (cam.fp.turn) {
-      since += dt;
-      for (const [a, b, yr, pr] of TURNS) {
-        const on = Math.max(0, Math.min(since, b) - Math.max(since - dt, a));
-        turnedYaw += yr * on;
-        turnedPitch += pr * on;
-      }
+      turning();
     }
     look = me.yaw + turnedYaw;
     pitch = cam.fp.pitch + turnedPitch;
@@ -553,6 +559,10 @@ const step = (cam: Cam & Fly) => {
     look = Math.atan2(-dx, -dz);
     pitch = Math.atan2(dy, Math.hypot(dx, dz));
     fov = cam.fov;
+    if (cam.turn) {
+      turning();
+      [look, pitch] = [look + turnedYaw, pitch + turnedPitch];
+    }
   }
   const first = 'fp' in cam || ('victim' in cam && !outside);
   if (cfg.zap && me) {
@@ -581,7 +591,7 @@ const step = (cam: Cam & Fly) => {
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
     cfg.zap ? tracer.lights() : [],
-    first ? own : undefined,
+    first && !('fp' in cam && cam.fp.bare) ? own : undefined,
     undefined,
     cam.fly && me ? (flying(cam.fly) as never) : cfg.zap ? tracer : sparks,
     undefined,

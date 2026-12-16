@@ -230,7 +230,7 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
     'Game',
     [
       ['M', 'mute', 'KeyM'],
-      ['P', 'pixel-art mode (experimental), on or off', 'KeyP'],
+      ['P', 'pixel-art mode, on or off', 'KeyP'],
       ['B', 'see through a bot’s eyes: its way, its goal; again for the next'],
       ['Esc', 'this screen'],
     ],

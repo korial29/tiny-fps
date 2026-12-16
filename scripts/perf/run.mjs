@@ -33,7 +33,7 @@ export const visit = async ({ tmp, url, group, secs, events, headless, port, sho
   });
   try {
     await b.load(
-      `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}${pixel ? '&pixel=1' : ''}`,
+      `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}&pixel=${pixel ? 1 : 0}`,
       240_000,
     );
     const begun = await b.eval('perf.begin()', 240_000);

@@ -12,6 +12,7 @@ import { stepwise } from '../render/tasks';
 import { loadClasses, withClasses } from '../classes/kit';
 import { arms, loadWeapons, withWeapons } from '../weapons/kit';
 import { createLoader } from '../hud/loading';
+import { pixelOn } from '../options/pixel';
 import { createLobby } from '../hud/lobby';
 import { createOverture } from '../overture/overture';
 import { createTally } from '../deathmatch/tally';
@@ -45,6 +46,11 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   void loadClasses();
   // The weapons' and vehicles' drawing code too (weapons/kit.ts).
   void loadWeapons();
+  // The pixel-art mode's chunk (render/pixel/), the default since V3: on its way when the mode is
+  // on, so the match's first frame does not wait for it (Renderer.pixel() imports the same chunk).
+  if (pixelOn()) {
+    import('../render/pixel/pixel').catch(() => {});
+  }
   const tally = createTally();
   const emit = (ev: TinyFpsEvent) => listeners[ev].forEach(cb => cb());
   const ws = opts.socket ?? (new WebSocket(opts.url!) as unknown as SocketLike);

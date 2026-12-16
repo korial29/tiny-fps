@@ -167,55 +167,6 @@ export const PLATE: readonly string[] = [
   '..kkkkk..',
 ];
 
-/** A palm of Landfall's beach, 9 x 11. */
-export const PALM: Sprite = {
-  legend: { k: OUTLINE, l: '#3f8a3a', L: '#6cb84e', t: '#8a5a32', T: '#b07a44' },
-  rows: [
-    '..lll.ll.',
-    '.lLLLlLLl',
-    'lLl.lLLl.',
-    'l..llTll.',
-    '...l.tl.l',
-    '.....t...',
-    '....tT...',
-    '....tT...',
-    '...tT....',
-    '...tT....',
-    '..kkkk...',
-  ],
-};
-
-/** The rocket on the launch pad, 7 x 18. */
-export const ROCKET: Sprite = {
-  legend: { k: OUTLINE, w: '#eef1f4', W: '#b4bcc8', r: '#d0392a', R: '#ff6a4a', v: '#3a6ea8' },
-  rows: [
-    '...k...',
-    '..krk..',
-    '..kRk..',
-    '.krrrk.',
-    '.kwwWk.',
-    '.kwvWk.',
-    '.kwwWk.',
-    '.kwwWk.',
-    '.kwwWk.',
-    '.kwrWk.',
-    '.kwwWk.',
-    '.kwwWk.',
-    'krwwWrk',
-    'krwwWrk',
-    'krkkkrk',
-    'kk...kk',
-    '.......',
-    '.......',
-  ],
-};
-
-/** The padlock on the palace's gate, 5 x 6. */
-export const PADLOCK: Sprite = {
-  legend: { k: OUTLINE, g: '#f2b632', G: '#a87a1a' },
-  rows: ['.kkk.', 'k...k', 'kgggk', 'kgkgk', 'kGGGk', '.kkk.'],
-};
-
 /** Checks that every row of every sprite has the same width; a typo shows at once. */
 export const widthOf = (rows: readonly string[]): number => {
   const w = rows[0].length;

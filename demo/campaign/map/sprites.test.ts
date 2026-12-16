@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CLASSES } from '../../../src/client/campaign/data';
 import { ROLE } from '../../../src/shared/kit';
-import { heroOf, heroRows, LEGS, PADLOCK, PALM, PLATE, ROCKET, widthOf } from './sprites';
+import { heroOf, heroRows, LEGS, PLATE, widthOf } from './sprites';
 import type { Sprite } from './sprites';
 
 const letters = (s: Sprite, rows: readonly string[]) =>
@@ -28,11 +28,7 @@ describe('sprites', () => {
     expect(heroOf(ROLE.HUNTER, true)).toBe(heroOf(ROLE.HUNTER, false));
   });
 
-  it('gives the props even rows and known letters', () => {
+  it('gives the plate even rows', () => {
     expect(widthOf(PLATE)).toBe(9);
-    for (const s of [PALM, ROCKET, PADLOCK]) {
-      widthOf(s.rows);
-      expect(letters(s, s.rows)).toEqual([]);
-    }
   });
 });

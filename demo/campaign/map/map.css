@@ -1,8 +1,16 @@
 /* The progress screen's overworld map (demo/campaign/map/): the map, then its panel beside it,
    under it on narrow screens. */
+/* The map takes the width: the progress screen is wider than the others, room enough for the
+   map at two device pixels a map pixel (960) and the panel on a 1280 wide window. */
+main:has(#campaign[data-view='progress']:not([hidden])) {
+  max-width: 1300px;
+}
+#campaign[data-view='progress'] {
+  max-width: 1240px;
+}
 #campaign .overworld {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 248px;
+  grid-template-columns: minmax(0, 1fr) 260px;
   gap: 18px;
   align-items: start;
 }

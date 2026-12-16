@@ -1,178 +1,136 @@
-// The planet's ground, painted once per page: each pixel's ground in its colours, the edges
-// between grounds, and the spots the ambient animation lights (sea glints, stars). The landmarks
-// go on top (landmarks.ts).
-import { H, PAL, RIM_GLOW, SPACE, W } from './data';
+// The planet, painted once per page: each pixel's ground lit by the relief from the top left, the
+// sea by its depth, the stars and the air along the rim; then the sites and the woods on top
+// (sites.ts), their cast shadows, and the spots the ambient animation lights.
+import { H, RIM_GLOW, SPACE, W } from './data';
 import type { Pt } from './data';
-import { hash, pixels, rect, set } from './pixels';
+import { dither, fbm, hash, noise, pixels, set, shadows, tone } from './pixels';
 import type { Pixels } from './pixels';
-import { coastY, groundAt, STREET, STREETS_X, STREETS_Y, VOLCANO } from './terrain';
+import { coastY, groundAt, heightAt } from './terrain';
 import type { Ground } from './terrain';
-import { landmarks } from './landmarks';
+import { sites } from './sites';
 
 export interface World {
-  /** The still map: ground and landmarks, no path, node or hero. */
+  /** The still map: ground and sites, no path, node or hero. */
   base: Pixels;
   /** Spots of open sea that glint in turn. */
   glints: Pt[];
   /** Stars that twinkle. */
   stars: Pt[];
-  /** Highline's windows, lit in turn. */
+  /** Highline's lit windows, going on and off. */
   windows: Pt[];
   /** Lava pixels that flicker. */
   lava: Pt[];
 }
 
-const inStreet = (v: number, centres: readonly number[]) =>
-  centres.some(c => v >= c - STREET / 2 && v < c + STREET / 2);
+/** What the painters share: the buffer, each pixel's ground and height, its light. */
+export interface Land {
+  p: Pixels;
+  at: (x: number, y: number) => Ground;
+  /** The relief's light at a pixel, about 0 to 1, 0.5 on the flat. */
+  light: (x: number, y: number) => number;
+}
 
 const paintSea = (p: Pixels, x: number, y: number) => {
   const depth = y - coastY(x);
-  const checker = (x + y) & 1;
-  let c: string = depth < 1 ? PAL.foam : depth < 3 ? PAL.seaLight : PAL.sea;
-  if (depth >= 3 && depth < 5 && checker) {
-    c = PAL.seaLight;
-  } else if (depth >= 12 && (depth >= 15 || checker)) {
-    c = PAL.seaDeep;
-  }
-  set(p, x, y, c);
-};
-
-const paintGrass = (p: Pixels, x: number, y: number) => {
-  // Broad patches, light and dark, dithered at their edges.
-  const n = Math.sin(x / 13 + Math.sin(y / 17)) + Math.sin(y / 9 + x / 23);
-  const checker = (x + y) & 1;
-  let c: string = PAL.grass;
-  if (n > 1.25 || (n > 1.05 && checker)) {
-    c = PAL.grassLight;
-  } else if (n < -1.3 || (n < -1.1 && checker)) {
-    c = PAL.grassDark;
-  }
-  set(p, x, y, c);
-};
-
-const paintRuin = (p: Pixels, x: number, y: number) => {
-  const row = Math.floor(y / 4);
-  const joint = y % 4 == 0 || (x + (row & 1) * 3) % 6 == 0;
-  set(
-    p,
-    x,
-    y,
-    joint
-      ? PAL.stoneDark
-      : hash(x, y, 5) < 0.05
-        ? PAL.moss
-        : hash(x, y, 6) < 0.06
-          ? PAL.stoneLight
-          : PAL.stone,
-  );
-};
-
-const paintCity = (p: Pixels, x: number, y: number) => {
-  if (inStreet(x, STREETS_X) || inStreet(y, STREETS_Y)) {
-    // A dashed centre line along each street, none at the crossings.
-    const alongX = inStreet(y, STREETS_Y) && !inStreet(x, STREETS_X);
-    const alongY = inStreet(x, STREETS_X) && !inStreet(y, STREETS_Y);
-    const line =
-      (alongX && STREETS_Y.some(c => y == c) && x % 4 < 2) ||
-      (alongY && STREETS_X.some(c => x == c) && y % 4 < 2);
-    set(p, x, y, line ? PAL.streetLine : PAL.street);
+  // Long swells, broken by noise: a faint wave texture over the depth bands.
+  const swell = 0.12 * Math.sin(x / 3.1 + y * 1.3 + noise(x, y, 9, 21) * 5);
+  if (depth < 1.2 + noise(x, y, 4, 22) * 1.5) {
+    tone(p, x, y, 'foam', 0.4 + swell * 2 + noise(x, y, 3, 23) * 0.5);
+  } else if (depth < 8) {
+    tone(p, x, y, 'shallow', 0.85 - depth / 10 + swell);
+  } else if (depth < 18) {
+    tone(p, x, y, 'sea', 0.9 - (depth - 8) / 14 + swell);
   } else {
-    set(p, x, y, PAL.towerDark);
+    tone(p, x, y, 'deep', 0.75 - (depth - 18) / 30 + swell);
   }
 };
 
-const paintPad = (p: Pixels, x: number, y: number, edge: boolean) =>
-  set(p, x, y, edge ? PAL.concreteDark : (x >> 2) % 2 == (y >> 2) % 2 ? PAL.concrete : '#7f8186');
+const paintLand = (p: Pixels, x: number, y: number, h: number, light: number) => {
+  const grain = (hash(x, y, 31) - 0.5) * 0.18 + (noise(x, y, 3, 32) - 0.5) * 0.2;
+  const moist = fbm(x, y, 46, 7, 3);
+  if (h > 0.72 + noise(x, y, 6, 33) * 0.1) {
+    tone(p, x, y, 'rock', light + grain);
+  } else if (moist < 0.4 + noise(x, y, 5, 34) * 0.05) {
+    tone(p, x, y, 'dry', light * 0.9 + grain);
+  } else {
+    tone(p, x, y, 'grass', light * 0.95 + grain);
+  }
+};
 
 const build = (): World => {
   const p = pixels(W, H);
-  const glints: Pt[] = [];
-  const stars: Pt[] = [];
+  const heights = new Float32Array(W * H);
   const grounds: Ground[] = [];
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       grounds.push(groundAt(x, y));
+      heights[y * W + x] = heightAt(x, y);
     }
   }
-  const at = (x: number, y: number): Ground =>
-    grounds[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))];
+  const clampX = (x: number) => Math.min(W - 1, Math.max(0, Math.round(x)));
+  const clampY = (y: number) => Math.min(H - 1, Math.max(0, Math.round(y)));
+  const at = (x: number, y: number): Ground => grounds[clampY(y) * W + clampX(x)];
+  const hAt = (x: number, y: number) => heights[clampY(y) * W + clampX(x)];
+  // Ground rising towards the bottom right faces the light.
+  const light = (x: number, y: number) =>
+    0.5 + 7 * (hAt(x + 1, y) - hAt(x - 1, y) + hAt(x, y + 1) - hAt(x, y - 1));
+  const glints: Pt[] = [];
+  const stars: Pt[] = [];
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const g = at(x, y);
       if (g == 'space') {
+        // A faint band of the galaxy behind the stars.
+        tone(p, x, y, 'space', fbm(x + y * 0.6, y - x * 0.3, 40, 41) * 1.1 - 0.15);
         const r = hash(x, y, 1);
-        set(p, x, y, r < 0.006 ? PAL.star : r < 0.02 ? PAL.starDim : PAL.space);
-        if (r < 0.006) {
+        if (r < 0.004) {
           stars.push({ x, y });
         }
       } else if (g == 'sea') {
         paintSea(p, x, y);
-        if (y - coastY(x) > 6 && hash(x, y, 2) < 0.012) {
+        if (y - coastY(x) > 8 && hash(x, y, 2) < 0.005) {
           glints.push({ x, y });
         }
       } else if (g == 'sand') {
-        // The beach's top is the shade under the grass's lip.
-        const lip = at(x, y - 1) != 'sand' && at(x, y - 1) != 'sea';
-        set(p, x, y, lip ? PAL.sandDark : hash(x, y, 3) < 0.07 ? PAL.sandDark : PAL.sand);
+        const fromSea = coastY(x) - y;
+        // Wet sand by the water, dry sand above it with wind ripples.
+        if (fromSea < 3 + noise(x, y, 5, 24) * 2) {
+          tone(p, x, y, 'wet', 0.4 + noise(x, y, 3, 25) * 0.5);
+        } else {
+          const ripple = 0.08 * Math.sin(x / 2 + noise(x, y, 8, 26) * 6);
+          tone(
+            p,
+            x,
+            y,
+            'sand',
+            0.25 + Math.min(1, fromSea / 10) * 0.45 + ripple + (hash(x, y, 27) - 0.5) * 0.15,
+          );
+        }
       } else if (g == 'ash') {
-        // Ridges running down from the palace, a few loose stones.
-        const a = Math.atan2(y - VOLCANO.y, x - VOLCANO.x);
-        const r = Math.hypot((x - VOLCANO.x) / VOLCANO.rx, (y - VOLCANO.y) / VOLCANO.ry);
-        const ridge = Math.sin(a * 9 + r * 4) > 0.75 - ((x + y) & 1) * 0.12;
-        set(
-          p,
-          x,
-          y,
-          ridge && r > 0.35 ? PAL.ashLight : hash(x, y, 4) < 0.04 ? PAL.ashLight : PAL.ash,
-        );
-      } else if (g == 'ruin') {
-        paintRuin(p, x, y);
-      } else if (g == 'city') {
-        paintCity(p, x, y);
-      } else if (g == 'pad') {
-        paintPad(
-          p,
-          x,
-          y,
-          at(x - 1, y) != 'pad' ||
-            at(x + 1, y) != 'pad' ||
-            at(x, y - 1) != 'pad' ||
-            at(x, y + 1) != 'pad',
-        );
+        tone(p, x, y, 'ash', light(x, y) * 1.05 - 0.05 + (hash(x, y, 4) - 0.5) * 0.2);
+      } else if (g == 'land') {
+        paintLand(p, x, y, hAt(x, y), light(x, y));
       } else {
-        paintGrass(p, x, y);
-        // A dark lip where grass meets another ground.
-        const n = [at(x, y + 1), at(x, y - 1), at(x + 1, y), at(x - 1, y)];
-        if (n.some(o => o == 'sand' || o == 'ash' || o == 'ruin' || o == 'city')) {
-          set(p, x, y, PAL.grassDark);
+        // The sites lay their own ground (sites.ts); a dark base till then.
+        set(p, x, y, 'asphalt', 1);
+      }
+    }
+  }
+  const lit = sites({ p, at, light });
+  shadows(p);
+  // The air along the planet's rim: bright at the edge, fading onto the ground and into space.
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const d = Math.hypot(x - SPACE.x, y - SPACE.y) - SPACE.r;
+      if (d >= -3 && d < RIM_GLOW) {
+        const v = d < 0 ? 0.35 + d * 0.1 : 1 - d / RIM_GLOW;
+        if (dither(v * 0.9 + 0.1, 8, x, y) > (d < 0 ? 2 : 3)) {
+          tone(p, x, y, 'air', v);
         }
       }
     }
   }
-  // The planet's limb: a bright edge, then a dithered glow onto the ground.
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const d = Math.hypot(x - SPACE.x, y - SPACE.y) - SPACE.r;
-      if (d >= 0 && d < 1) {
-        set(p, x, y, PAL.rimHi);
-      } else if (d >= 1 && d < 2) {
-        set(p, x, y, PAL.rim);
-      } else if (d >= 2 && d < RIM_GLOW && (x + y) & 1) {
-        set(p, x, y, PAL.rim);
-      }
-    }
-  }
-  // Waves: short light dashes on the open sea.
-  for (let y = 0; y < H; y += 3) {
-    for (let x = 0; x < W; x += 7) {
-      const wx = x + Math.floor(hash(x, y, 7) * 5);
-      if (at(wx, y) == 'sea' && y - coastY(wx) > 5 && hash(x, y, 8) < 0.45) {
-        rect(p, wx, y, 3, 1, PAL.seaLight);
-      }
-    }
-  }
-  const { windows, lava } = landmarks(p, at);
-  return { base: p, glints, stars, windows, lava };
+  return { base: p, glints, stars, ...lit };
 };
 
 let built: World | undefined;

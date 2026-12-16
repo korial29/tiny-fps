@@ -38,11 +38,16 @@ export interface MapOptions {
   abandon: () => void;
 }
 
-/** The size the map shows at: a whole number of device pixels a map pixel, as wide as fits. */
+/**
+ * The size the map shows at: a whole number of device pixels a map pixel, as wide as fits. Where
+ * that leaves a quarter of the room empty (a phone), it fills the room: on a phone's dense screen
+ * every map pixel still gets one device pixel or more.
+ */
 const fit = (canvas: HTMLCanvasElement, room: number) => {
   const dpr = devicePixelRatio || 1;
   const k = Math.floor((room * dpr) / W);
-  const width = k >= 1 ? (k * W) / dpr : room;
+  const whole = (k * W) / dpr;
+  const width = k >= 1 && whole >= room * 0.75 ? whole : room;
   canvas.style.width = `${width}px`;
   canvas.style.height = `${(width * H) / W}px`;
 };

@@ -1,148 +1,269 @@
-// The north of the map: Seraphfall's gothic ruins, and the dictator's palace on its volcano with
-// its rivers of lava.
-import { NODES, PAL } from './data';
-import type { Pt } from './data';
-import { hash, rect, set, stamp } from './pixels';
+// The north of the map: Seraphfall's ruined cathedral seen from above, and the dictator's palace
+// on its volcano, lava running down the gullies away from the roads.
+import { NODES } from './data';
+import type { Material, Pt } from './data';
+import { hash, matAt, noise, raise, set, shade, tone } from './pixels';
 import type { Pixels } from './pixels';
-import { box, line, roof } from './shapes';
-import { PADLOCK } from './sprites';
-import { clearance } from './terrain';
+import { blob, heightAt, offPath, RUINS, VOLCANO } from './terrain';
+import type { Land } from './world';
 
-const OPENING = '#221e2c';
-
-/** A pointed gothic arch over [a, b], its tip at `top`, its sides down to `base`: dark inside. */
-const arch = (p: Pixels, a: number, b: number, top: number, base: number) => {
-  const mid = (a + b) / 2;
-  const half = (b - a) / 2;
-  for (let x = a; x <= b; x++) {
-    // A pointed top: the sides rise straight and meet at the tip.
-    const y = Math.round(top + 2 * half * (Math.abs(x - mid) / half) ** 1.5);
-    set(p, x, y - 1, PAL.stoneLight);
-    for (let j = y; j < base; j++) {
-      set(p, x, j, OPENING);
+/** A wall or a pillar's top, `tall` high: lit on its top left edge, shaded on its bottom right. */
+const block = (
+  p: Pixels,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  m: Material,
+  base: number,
+  tall: number,
+) => {
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      const edge = i == 0 || j == 0 ? 0.25 : i == w - 1 || j == h - 1 ? -0.2 : 0;
+      tone(p, x + i, y + j, m, base + edge + (hash(x + i, y + j, 9) - 0.5) * 0.12);
+      raise(p, x + i, y + j, tall);
     }
   }
 };
 
-/** Seraphfall: a ruined nave of lancet arches, a broken spire, columns fallen round it. */
-const ruins = (p: Pixels) => {
-  const n = NODES[3];
-  const base = n.y - 6;
-  // The wall: four bays, the third one fallen to a stump.
-  const x0 = n.x - 20;
-  const tops = [10, 12, 5, 11];
-  for (let i = 0; i < 4; i++) {
-    const x = x0 + i * 10;
-    const h = tops[i];
-    box(p, x, base - h, 9, h, PAL.stone, PAL.stoneLight, PAL.stoneDark);
-    if (h > 8) {
-      arch(p, x + 2, x + 6, base - h + 3, base);
-    }
-    // Broken tops: a jagged edge.
-    for (let j = 0; j < 9; j++) {
-      if (hash(x + j, h, 3) < 0.35) {
-        set(p, x + j, base - h - 1, PAL.stoneDark);
+/** Seraphfall: worn paving, then a cathedral's broken walls, its pillars, apse and west tower. */
+const ruins = ({ p }: Land) => {
+  for (let y = RUINS.y - RUINS.ry - 3; y <= RUINS.y + RUINS.ry + 3; y++) {
+    for (let x = RUINS.x - RUINS.rx - 3; x <= RUINS.x + RUINS.rx + 3; x++) {
+      const b = blob(x, y, RUINS, 4);
+      if (b >= 1) {
+        continue;
+      }
+      // Flagstones in courses, grass in the joints, worn to soil towards the edge.
+      const row = Math.floor(y / 4);
+      const joint = (y % 4 == 0 || (x + (row % 2) * 3) % 6 == 0) && hash(x, y, 7) < 0.6;
+      const worn = noise(x, y, 7, 3) + b * 0.6 > 0.92;
+      if (worn) {
+        tone(p, x, y, noise(x, y, 4, 8) < 0.5 ? 'grass' : 'soil', 0.35 + hash(x, y, 2) * 0.3);
+      } else if (joint) {
+        set(p, x, y, hash(x, y, 4) < 0.5 ? 'moss' : 'stone', hash(x, y, 4) < 0.5 ? 1 : 3);
+      } else {
+        tone(
+          p,
+          x,
+          y,
+          'stone',
+          0.55 + (noise(x, y, 5, 5) - 0.5) * 0.25 + (hash(x, y, 6) - 0.5) * 0.08,
+        );
       }
     }
   }
-  // The spire over the middle bay, its tip broken off.
-  const sx = n.x - 2;
-  box(p, sx, base - 20, 5, 9, PAL.stone, PAL.stoneLight, PAL.stoneDark);
-  roof(p, sx, 5, base - 20, 6, PAL.stone, PAL.stoneLight);
-  rect(p, sx + 3, base - 26, 2, 3, OPENING);
-  set(p, sx + 2, base - 16, OPENING);
-  set(p, sx + 2, base - 15, OPENING);
-  // Fallen columns, clear of the paths.
-  for (const [x, y] of [
-    [146, 46],
-    [204, 46],
-    [198, 66],
-    [156, 66],
-    [140, 60],
-  ]) {
-    if (clearance({ x: x + 1, y: y + 2 }).path > 4) {
-      box(p, x, y, 2, 4, PAL.stone, PAL.stoneLight, PAL.stoneDark);
-      set(p, x + 2, y + 4, PAL.moss);
+  const cx = NODES[3].x;
+  const cy = RUINS.y - 8;
+  const broken = (x: number, y: number) => noise(x, y, 6, 12) < 0.33;
+  // The nave's walls, west to east, and the transept's, broken in places.
+  for (let x = cx - 30; x <= cx + 26; x++) {
+    for (const y of [cy - 9, cy + 7]) {
+      if (!broken(x, y) && (x < cx - 6 || x > cx + 6)) {
+        block(
+          p,
+          x,
+          y,
+          1,
+          3,
+          'stone',
+          0.6 + hash(x, y, 16) * 0.2,
+          3 + Math.floor(noise(x, y, 5, 17) * 5),
+        );
+      }
+    }
+  }
+  for (let y = cy - 18; y <= cy + 16; y++) {
+    for (const x of [cx - 7, cx + 5]) {
+      if (!broken(x, y) && (y < cy - 9 || y > cy + 9)) {
+        block(
+          p,
+          x,
+          y,
+          3,
+          1,
+          'stone',
+          0.6 + hash(x, y, 16) * 0.2,
+          3 + Math.floor(noise(x, y, 5, 17) * 5),
+        );
+      }
+    }
+  }
+  // The apse: a half ring at the east end.
+  for (let a = -Math.PI / 2; a <= Math.PI / 2; a += 0.06) {
+    const x = cx + 26 + Math.cos(a) * 8;
+    const y = cy + Math.sin(a) * 7.5;
+    if (!broken(x, y)) {
+      block(p, Math.round(x), Math.round(y), 2, 2, 'stone', 0.65, 4);
+    }
+  }
+  // Pillars in two rows down the nave, some fallen and lying across it.
+  for (let x = cx - 26; x <= cx + 20; x += 6) {
+    for (const y of [cy - 4, cy + 3]) {
+      if (hash(x, y, 13) < 0.25) {
+        for (let k = 0; k < 5; k++) {
+          set(p, x + k, y + (k >> 1) * (y < cy ? 1 : -1), 'stone', 5);
+          raise(p, x + k, y + (k >> 1) * (y < cy ? 1 : -1), 1);
+        }
+      } else if (Math.abs(x - cx) > 6) {
+        block(p, x, y, 2, 2, 'stone', 0.75, 3 + Math.floor(hash(x, y, 14) * 4));
+      }
+    }
+  }
+  // The west tower, still standing: its long shadow falls across the paving.
+  block(p, cx - 38, cy - 4, 7, 7, 'stone', 0.9, 16);
+  set(p, cx - 34, cy - 2, 'stone', 1);
+  // Rubble.
+  for (let k = 0; k < 40; k++) {
+    const x = cx - 40 + Math.floor(hash(k, 1, 15) * 84);
+    const y = cy - 20 + Math.floor(hash(k, 2, 15) * 40);
+    if (matAt(p, x, y) == 'stone' && offPath({ x, y }, 3)) {
+      set(p, x, y, 'stone', 6);
+      raise(p, x, y, 1);
     }
   }
 };
 
-/** The palace's lava rivers, flowing away from the paths. */
-const RIVERS: readonly (readonly Pt[])[] = [
-  [
-    { x: 44, y: 34 },
-    { x: 32, y: 28 },
-    { x: 18, y: 24 },
-  ],
-  [
-    { x: 46, y: 44 },
-    { x: 38, y: 54 },
-    { x: 30, y: 61 },
-  ],
-  [
-    { x: 84, y: 30 },
-    { x: 92, y: 24 },
-    { x: 98, y: 22 },
-  ],
-];
+/** Lava from a vent down the steepest way, till the slope eases: the lit core and its glow. */
+const flow = (p: Pixels, start: Pt, seed: number, lava: Pt[]) => {
+  let { x, y } = start;
+  for (let step = 0; step < 160; step++) {
+    const gx = heightAt(x + 1, y) - heightAt(x - 1, y);
+    const gy = heightAt(x, y + 1) - heightAt(x, y - 1);
+    const g = Math.hypot(gx, gy);
+    if (g < 0.002 || blob(x, y, VOLCANO, 1) > 0.92) {
+      break;
+    }
+    const wob = (noise(x, y, 8, seed) - 0.5) * 1.2;
+    x -= (gx / g) * 0.7 + wob * (gy / g) * 0.7;
+    y -= (gy / g) * 0.7 - wob * (gx / g) * 0.7;
+    for (let j = -2; j <= 2; j++) {
+      for (let i = -2; i <= 2; i++) {
+        const d = Math.hypot(i, j);
+        const m = matAt(p, x + i, y + j);
+        if (d < 0.6) {
+          tone(p, x + i, y + j, 'lava', 0.5 + hash(Math.round(x), Math.round(y), 3) * 0.35);
+          lava.push({ x: Math.round(x + i), y: Math.round(y + j) });
+        } else if (d < 1.5 && m != 'lava') {
+          set(
+            p,
+            x + i,
+            y + j,
+            'ember',
+            1 + (hash(Math.round(x + i), Math.round(y + j), 4) < 0.5 ? 1 : 0),
+          );
+        } else if (d < 2.3 && m != 'lava' && m != 'ember') {
+          shade(p, x + i, y + j, -1);
+        }
+      }
+    }
+  }
+};
 
-/** The dictator's palace: towers with red banners, a keep under a gold dome, the gate locked. */
+/** The dictator's palace from above: a curtain wall with round towers, the keep under a bronze dome. */
 const palace = (p: Pixels) => {
   const n = NODES[4];
-  const base = n.y - 4;
   const cx = n.x;
-  // The keep and its dome.
-  box(p, cx - 8, base - 24, 17, 16, PAL.palace, PAL.palaceLight, PAL.palaceDark);
-  for (let y = -6; y <= 0; y++) {
-    for (let x = -6; x <= 6; x++) {
-      const d = Math.hypot(x, y);
-      if (d <= 6) {
-        set(p, cx + x, base - 25 + y, d > 5.2 ? PAL.outline : x < -1 ? '#ffe08a' : PAL.gold);
-      }
+  const cy = n.y - 18;
+  // The courtyard: dark paving, a parade ground lit by braziers.
+  block(p, cx - 19, cy - 12, 38, 26, 'stone', 0.28, 0);
+  for (const [bx, by] of [
+    [cx - 14, cy + 9],
+    [cx + 13, cy + 9],
+    [cx - 14, cy - 8],
+    [cx + 13, cy - 8],
+  ]) {
+    set(p, bx, by, 'lava', 4);
+    set(p, bx + 1, by, 'ember', 2);
+    set(p, bx, by + 1, 'ember', 2);
+  }
+  // The curtain wall, open at the gate on the south side.
+  for (let x = cx - 20; x <= cx + 19; x++) {
+    block(p, x, cy - 13, 1, 2, 'basalt', 0.75, 5);
+    if (Math.abs(x - cx) > 3) {
+      block(p, x, cy + 13, 1, 2, 'basalt', 0.6, 5);
     }
   }
-  rect(p, cx, base - 36, 1, 5, PAL.gold);
-  set(p, cx, base - 37, PAL.lavaHi);
-  for (const x of [cx - 4, cx + 3]) {
-    rect(p, x, base - 21, 2, 4, PAL.lava);
+  for (let y = cy - 13; y <= cy + 14; y++) {
+    block(p, cx - 21, y, 2, 1, 'basalt', 0.75, 5);
+    block(p, cx + 19, y, 2, 1, 'basalt', 0.55, 5);
   }
-  // The towers, their roofs and banners.
-  for (const tx of [cx - 21, cx + 14]) {
-    box(p, tx, base - 22, 8, 22, PAL.palace, PAL.palaceLight, PAL.palaceDark);
-    roof(p, tx - 1, 10, base - 22, 8, PAL.palaceDark, PAL.palaceLight);
-    rect(p, tx + 3, base - 21, 2, 6, PAL.banner);
-    set(p, tx + 3, base - 15, PAL.banner);
-    set(p, tx + 4, base - 19, PAL.gold);
-    rect(p, tx + 3, base - 11, 2, 2, PAL.lava);
+  // The gate: bronze doors, banners either side.
+  for (let i = -3; i <= 3; i++) {
+    tone(p, cx + i, cy + 14, 'bronze', 0.35 + (i < 0 ? 0.2 : 0));
   }
-  // The front wall, its battlements, and the gate.
-  box(p, cx - 13, base - 10, 27, 10, PAL.palace, PAL.palaceLight, PAL.palaceDark);
-  for (let x = cx - 13; x < cx + 14; x += 3) {
-    rect(p, x, base - 12, 2, 2, PAL.palace);
-    rect(p, x, base - 13, 2, 1, PAL.outline);
-    set(p, x + 2, base - 12, PAL.outline);
-    set(p, x + 2, base - 11, PAL.outline);
+  for (const bx of [cx - 7, cx + 6]) {
+    for (let j = 0; j < 5; j++) {
+      set(p, bx, cy + 15 + j, 'steel', j == 0 ? 3 : 2);
+      set(p, bx + 1, cy + 15 + j, 'steel', 1);
+    }
   }
-  rect(p, cx - 13, base - 10, 27, 1, PAL.palaceLight);
-  rect(p, cx - 4, base - 7, 9, 7, PAL.gold);
-  rect(p, cx - 3, base - 6, 7, 6, PAL.palaceDark);
-  stamp(p, PADLOCK, PADLOCK.rows, cx - 2, base - 6);
+  // Round towers at the corners, bronze cones on top.
+  for (const [tx, ty] of [
+    [cx - 20, cy - 12],
+    [cx + 19, cy - 12],
+    [cx - 20, cy + 14],
+    [cx + 19, cy + 14],
+  ]) {
+    cone(p, tx, ty, 3, 9, false, 'basalt');
+  }
+  // The keep and its dome, the tallest thing on the planet.
+  block(p, cx - 9, cy - 7, 18, 14, 'basalt', 0.6, 12);
+  // Battlements round the keep's roof.
+  for (let i = 0; i < 18; i += 2) {
+    set(p, cx - 9 + i, cy - 7, 'basalt', 6);
+    set(p, cx - 9 + i, cy + 6, 'basalt', 2);
+  }
+  for (let j = 0; j < 14; j += 2) {
+    set(p, cx - 9, cy - 7 + j, 'basalt', 6);
+    set(p, cx + 8, cy - 7 + j, 'basalt', 2);
+  }
+  cone(p, cx, cy - 1, 5, 16, true, 'bronze');
 };
 
-/** Paints the ruins, the lava and the palace; returns the lava's pixels, which flicker. */
-export const north = (p: Pixels): Pt[] => {
-  ruins(p);
+/** A round tower's roof or the keep's dome: a disc shaded as a cone or a sphere. */
+const cone = (
+  p: Pixels,
+  cx: number,
+  cy: number,
+  r: number,
+  tall: number,
+  dome: boolean,
+  m: Material,
+) => {
+  for (let y = -r; y <= r; y++) {
+    for (let x = -r; x <= r; x++) {
+      const d = Math.hypot(x, y) / (r + 0.3);
+      if (d > 1) {
+        continue;
+      }
+      const z = dome ? Math.sqrt(1 - d * d) : 1 - d;
+      const v = d == 0 ? 1 : ((-x - y) / (Math.hypot(x, y) * 1.414)) * (dome ? d : 0.8) + z * 0.6;
+      tone(p, cx + x, cy + y, m, v * 0.8 + 0.15);
+      raise(p, cx + x, cy + y, Math.round(tall * (dome ? z : 1 - d * 0.5)));
+    }
+  }
+};
+
+/** Paints the ruins, the lava and the palace; returns the lava's core pixels, which flicker. */
+export const north = (land: Land): Pt[] => {
+  ruins(land);
+  const p = land.p;
   const lava: Pt[] = [];
-  for (const river of RIVERS) {
-    line(p, river, PAL.outline, 4);
-    line(
-      p,
-      river.map(q => ({ x: q.x + 1, y: q.y })),
-      PAL.lava,
-      2,
-      lava,
-    );
+  // Vents round the palace's west, north and south west, so the lava runs clear of the roads.
+  for (const a of [-2.75, -1.6, 2.35]) {
+    const start = { x: VOLCANO.x + 4 + Math.cos(a) * 26, y: VOLCANO.y - 6 + Math.sin(a) * 18 };
+    flow(p, start, Math.round(a * 100), lava);
   }
   palace(p);
-  return lava.filter((_, i) => hash(i, 11) < 0.5);
+  // A dark scar of old flows on the slopes.
+  for (let k = 0; k < 400; k++) {
+    const x = VOLCANO.x - 70 + hash(k, 1, 77) * 140;
+    const y = VOLCANO.y - 45 + hash(k, 2, 77) * 90;
+    if (matAt(p, x, y) == 'ash' && noise(x, y, 5, 78) > 0.7) {
+      shade(p, x, y, -1);
+    }
+  }
+  return lava.filter((_, i) => hash(i, 11) < 0.4);
 };

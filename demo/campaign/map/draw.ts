@@ -30,9 +30,11 @@ const canvasOf = (w: number, h: number) => {
   return c;
 };
 
+/** A dot of the path: light, in a dark rounded halo so it reads over any ground. */
 const dot = (g: CanvasRenderingContext2D, d: Dot) => {
-  g.fillStyle = PAL.dotShadow;
-  g.fillRect(d.x, d.y, 2, 2);
+  g.fillStyle = PAL.halo;
+  g.fillRect(d.x - 2, d.y - 1, 4, 2);
+  g.fillRect(d.x - 1, d.y - 2, 2, 4);
   g.fillStyle = PAL.dot;
   g.fillRect(d.x - 1, d.y - 1, 2, 2);
 };
@@ -59,7 +61,10 @@ export const sceneOf = (c: Campaign, walk?: number): Scene => {
 
 const sprites = new Map<string, HTMLCanvasElement>();
 
-/** A hero's frame as a canvas, made once. */
+/**
+ * A hero's frame as a canvas, made once: 18 x 18, the sprite in the middle with a faint light
+ * rim round it, so a dark hero still stands out on dark streets.
+ */
 const heroCanvas = (
   role: number,
   moon: boolean,
@@ -71,26 +76,38 @@ const heroCanvas = (
   if (!c) {
     const s = heroOf(role, moon);
     const rows = heroRows(s, step);
-    c = canvasOf(16, 16);
+    c = canvasOf(18, 18);
     const g = c.getContext('2d')!;
-    rows.forEach((row, y) => {
-      for (let x = 0; x < 16; x++) {
-        const ch = row[flip ? 15 - x : x];
-        if (ch != '.') {
-          g.fillStyle = s.legend[ch];
-          g.fillRect(x, y, 1, 1);
+    const paint = (dx: number, dy: number, colour?: string) =>
+      rows.forEach((row, y) => {
+        for (let x = 0; x < 16; x++) {
+          const ch = row[flip ? 15 - x : x];
+          if (ch != '.') {
+            g.fillStyle = colour ?? s.legend[ch];
+            g.fillRect(x + 1 + dx, y + 1 + dy, 1, 1);
+          }
         }
-      }
-    });
+      });
+    g.globalAlpha = 0.5;
+    for (const [dx, dy] of [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1],
+    ]) {
+      paint(dx, dy, PAL.rim);
+    }
+    g.globalAlpha = 1;
+    paint(0, 0);
     sprites.set(key, c);
   }
   return c;
 };
 
 const PLATES: Record<NodeState | 'lit', [rim: string, face: string, shade: string]> = {
-  won: [PAL.grassLight, PAL.wonPlate, PAL.wonPlateDark],
-  current: [PAL.nowPlateHi, PAL.nowPlate, '#a8481a'],
-  lit: ['#ffffff', PAL.nowPlateHi, PAL.nowPlate],
+  won: [PAL.wonPlateHi, PAL.wonPlate, PAL.wonPlateDark],
+  current: [PAL.nowPlateHi, PAL.nowPlate, PAL.nowPlateDark],
+  lit: [PAL.lit, PAL.nowPlateHi, PAL.nowPlate],
   locked: [PAL.lockPlate, PAL.lockPlateDark, PAL.lockPlateShade],
 };
 
@@ -118,7 +135,7 @@ const flag = (g: CanvasRenderingContext2D, x: number, y: number, k: number) => {
   g.fillRect(x + 7, top - 1, 6, 5);
   g.fillStyle = PAL.flag;
   g.fillRect(x + 7, top, 5, 3);
-  g.fillStyle = PAL.nowPlateHi;
+  g.fillStyle = PAL.flagHi;
   g.fillRect(x + 7, top, 5, 1);
 };
 
@@ -185,11 +202,12 @@ export const drawScene = (g: CanvasRenderingContext2D, s: Scene, t: number, stil
   const bob = !moving && !still && Math.floor(t * BLINK_RATE) % 2 == 1 ? 1 : 0;
   const y = Math.round(at ? at.y : home.y) - bob;
   const moon = inSpace(x, y);
-  if (!moon) {
-    g.fillStyle = PAL.dotShadow;
-    g.fillRect(x - 3, Math.round(at ? at.y : home.y) - 1, 7, 1);
-  }
+  // A soft shadow under his feet.
+  const feet = Math.round(at ? at.y : home.y) - 1;
+  g.fillStyle = PAL.shadow;
+  g.fillRect(x - 4, feet - 1, 9, 3);
+  g.fillRect(x - 5, feet, 11, 1);
   const step = moving ? 1 + (Math.floor(t * STEP_RATE) % 2) : 0;
   // His feet on the back half of the plate, its front showing.
-  g.drawImage(heroCanvas(s.role, moon, step, !!at?.left), x - 8, y - 16);
+  g.drawImage(heroCanvas(s.role, moon, step, !!at?.left), x - 9, y - 17);
 };

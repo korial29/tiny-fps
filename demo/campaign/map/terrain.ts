@@ -1,51 +1,56 @@
-// What lies under each pixel of the map: space past the planet's rim, the southern sea and its
-// beach, the volcano round the palace, the ruins' paving, Highline's streets, the launch pad, and
-// grass everywhere else. Pure maths on the map's numbers.
+// What lies under each pixel of the map, and how high: space past the planet's rim, the southern
+// sea and its beach, the volcano round the palace, the ruins' paving, Highline's streets, the
+// launch pad, and wild land everywhere else, with hills in the middle. Pure maths.
 import { LEGS, NODES, PAD, SPACE } from './data';
 import type { Pt } from './data';
+import { fbm } from './pixels';
 
-export type Ground = 'space' | 'sea' | 'sand' | 'ash' | 'ruin' | 'city' | 'pad' | 'grass';
+export type Ground = 'space' | 'sea' | 'sand' | 'ash' | 'ruin' | 'city' | 'pad' | 'land';
 
 /** The sea's edge: the beach ends here and the sea begins below. A bay opens under the launch pad. */
 export const coastY = (x: number): number =>
-  157 +
-  2.5 * Math.sin(x / 9) +
-  1.5 * Math.sin(x / 3.7 + 2) -
-  14 * Math.exp(-(((x - 224) / 20) ** 2));
+  236 +
+  3.5 * Math.sin(x / 13.5) +
+  2 * Math.sin(x / 5.5 + 2) -
+  20 * Math.exp(-(((x - 336) / 30) ** 2));
 
 /** The beach's depth above the sea. */
-export const BEACH = 9;
+export const BEACH = 14;
 
-/** Highline's blocks: its streets' centres, across and down; the city spans the outer ones. */
-export const STREETS_X = [12, 34, 54, 74, 96];
-export const STREETS_Y = [98, 112, 126, 140];
+/** Highline's streets: their centres, across and down; the city spans the outer ones. */
+export const STREETS_X = [22, 50, 81, 112, 144];
+export const STREETS_Y = [144, 165, 186, 207];
 export const STREET = 4;
 
 /** The launch pad's concrete. */
-export const PAD_RECT = { x: PAD.x - 14, y: PAD.y - 10, w: 30, h: 20 };
-
-/** An ellipse whose edge wobbles: inside when below 1. */
-const blob = (
-  x: number,
-  y: number,
-  cx: number,
-  cy: number,
-  rx: number,
-  ry: number,
-  seed: number,
-) => {
-  const a = Math.atan2(y - cy, x - cx);
-  const wobble = 1 + 0.08 * Math.sin(5 * a + seed) + 0.05 * Math.sin(11 * a + 2 * seed);
-  return Math.hypot((x - cx) / rx, (y - cy) / ry) / wobble;
-};
+export const PAD_RECT = { x: PAD.x - 22, y: PAD.y - 15, w: 45, h: 30 };
 
 /** The volcano under the palace. */
-export const VOLCANO = { x: 60, y: 38, rx: 52, ry: 32 };
+export const VOLCANO = { x: 92, y: 60, rx: 80, ry: 50 };
 /** Seraphfall's paving round its ruins. */
-export const RUINS = { x: 176, y: 50, rx: 40, ry: 19 };
+export const RUINS = { x: 262, y: 78, rx: 56, ry: 27 };
+/** The hills' crest, across the middle of the land. */
+export const CREST: readonly Pt[] = [
+  { x: 168, y: 126 },
+  { x: 214, y: 120 },
+  { x: 250, y: 134 },
+];
+
+/** An ellipse whose edge wobbles: inside when below 1. */
+export const blob = (x: number, y: number, e: typeof VOLCANO, seed: number) => {
+  const a = Math.atan2(y - e.y, x - e.x);
+  const wobble = 1 + 0.07 * Math.sin(5 * a + seed) + 0.04 * Math.sin(11 * a + 2 * seed);
+  return Math.hypot((x - e.x) / e.rx, (y - e.y) / e.ry) / wobble;
+};
 
 export const inSpace = (x: number, y: number): boolean =>
   Math.hypot(x - SPACE.x, y - SPACE.y) < SPACE.r;
+
+export const inCity = (x: number, y: number): boolean =>
+  x >= STREETS_X[0] - 2 &&
+  x <= STREETS_X[STREETS_X.length - 1] + 1 &&
+  y >= STREETS_Y[0] - 2 &&
+  y <= STREETS_Y[STREETS_Y.length - 1] + 1;
 
 export const groundAt = (x: number, y: number): Ground => {
   if (inSpace(x, y)) {
@@ -55,30 +60,23 @@ export const groundAt = (x: number, y: number): Ground => {
   if (y >= coast) {
     return 'sea';
   }
-  if (y >= coast - BEACH) {
+  if (y >= coast - BEACH + 3 * Math.sin(x / 23)) {
     return 'sand';
   }
-  if (blob(x, y, VOLCANO.x, VOLCANO.y, VOLCANO.rx, VOLCANO.ry, 1) < 1) {
+  if (blob(x, y, VOLCANO, 1) < 1) {
     return 'ash';
   }
-  if (blob(x, y, RUINS.x, RUINS.y, RUINS.rx, RUINS.ry, 4) < 1) {
+  if (blob(x, y, RUINS, 4) < 1) {
     return 'ruin';
   }
-  const sx = STREETS_X;
-  const sy = STREETS_Y;
-  if (
-    x >= sx[0] - 2 &&
-    x <= sx[sx.length - 1] + 1 &&
-    y >= sy[0] - 2 &&
-    y <= sy[sy.length - 1] + 1
-  ) {
+  if (inCity(x, y)) {
     return 'city';
   }
   const r = PAD_RECT;
   if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) {
     return 'pad';
   }
-  return 'grass';
+  return 'land';
 };
 
 /** The distance from a point to a segment. */
@@ -92,14 +90,38 @@ const toSegment = (p: Pt, a: Pt, b: Pt): number => {
   return Math.hypot(p.x - a.x - k * dx, p.y - a.y - k * dy);
 };
 
-/** How far a point is from the nearest path and the nearest node: scenery keeps clear of both. */
-export const clearance = (p: Pt): { path: number; node: number } => {
-  let path = Infinity;
-  for (const leg of LEGS) {
-    for (let i = 1; i < leg.length; i++) {
-      path = Math.min(path, toSegment(p, leg[i - 1], leg[i]));
-    }
+/** The distance from a point to a polyline. */
+export const toPath = (p: Pt, path: readonly Pt[]): number => {
+  let d = Infinity;
+  for (let i = 1; i < path.length; i++) {
+    d = Math.min(d, toSegment(p, path[i - 1], path[i]));
   }
-  const node = Math.min(...NODES.map(n => Math.hypot(p.x - n.x, p.y - n.y)));
-  return { path, node };
+  return d;
 };
+
+/** How far a point is from the nearest path and the nearest node: scenery keeps clear of both. */
+export const clearance = (p: Pt): { path: number; node: number } => ({
+  path: Math.min(...LEGS.map(leg => toPath(p, leg))),
+  node: Math.min(...NODES.map(n => Math.hypot(p.x - n.x, p.y - n.y))),
+});
+
+/**
+ * The land's height, about 0 to 1: rolling ground, the volcano's cone, the hills' crest; it
+ * sinks to the shore. The light reads it for relief.
+ */
+export const heightAt = (x: number, y: number): number => {
+  let h = fbm(x, y, 72, 3) * 0.5;
+  const v = 1 - blob(x, y, VOLCANO, 1);
+  if (v > 0) {
+    // The cone, ribbed by gullies running down from the top.
+    const a = Math.atan2(y - VOLCANO.y, x - VOLCANO.x);
+    h += 0.9 * v ** 1.2 + 0.06 * v * Math.sin(a * 13 + fbm(x, y, 20, 9) * 6);
+  }
+  const crest = toPath({ x, y }, CREST);
+  h += 0.55 * Math.exp(-((crest / 18) ** 2)) * (0.5 + fbm(x, y, 14, 5));
+  const shore = coastY(x) - y;
+  return h * Math.min(1, Math.max(0, shore / 40));
+};
+
+/** Whether a point keeps clear of every path by `d` pixels. */
+export const offPath = (q: Pt, d: number) => LEGS.every(leg => toPath(q, leg) > d);

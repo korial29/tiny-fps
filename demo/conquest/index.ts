@@ -84,9 +84,11 @@ export const createConquest = (page: Page) => {
   };
 
   const fight = (c: Conquest) => {
-    // An attack is kept in memory only: a page closed mid-match goes back to the pick.
+    // Saved at once, the attack too: a page reloaded mid-match comes back to this fight's
+    // briefing, not to a fresh pick (which would skip the enemy phase).
     current = c;
     draft = undefined;
+    keep(c);
     const rules = rulesOf(c)!;
     let view: View = 'map';
     const settle = once(won => {
@@ -144,9 +146,11 @@ export const createConquest = (page: Page) => {
     const mine = ++token;
     const defending = c.phase == 'fight';
     me.say(
-      defending
-        ? `Under attack at ${nameOf(c.pending!.territory)}!`
-        : 'Pick a flashing territory to attack.',
+      !defending
+        ? 'Pick a flashing territory to attack.'
+        : c.pending!.kind == 'attack'
+          ? `A fight is waiting at ${nameOf(c.pending!.territory)}.`
+          : `Under attack at ${nameOf(c.pending!.territory)}!`,
     );
     me.brief(defending);
     if (replay) {

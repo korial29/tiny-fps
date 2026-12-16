@@ -9,6 +9,8 @@ import os
 from PIL import Image, ImageDraw
 
 W, H = 240, 135
+# The masks below cover MW x MH: room for the widest canvas (the conquest's 480 x 180 story pictures).
+MW, MH = 480, 180
 REFS = os.environ.get('ART_REFS', os.path.expanduser('~/dev/tiny-fps-refs'))
 BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
 SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -20,10 +22,13 @@ def rgb(c):
 
 def mask(draw):
     """A mask (a set of pixels) of what draw(d) paints in 1 on a PIL drawing."""
-    im = Image.new('L', (W, H), 0)
+    im = Image.new('L', (MW, MH), 0)
     draw(ImageDraw.Draw(im))
-    a = im.load()
-    return {(x, y) for y in range(H) for x in range(W) if a[x, y]}
+    a, at = im.load(), im.getbbox()
+    if not at:
+        return set()
+    x0, y0, x1, y1 = at
+    return {(x, y) for y in range(y0, y1) for x in range(x0, x1) if a[x, y]}
 
 
 def poly(*pts):
@@ -39,16 +44,18 @@ def stroke(pts, w=1):
 
 
 def box(x0, y0, x1, y1):
-    return {(x, y) for y in range(max(0, y0), min(H, y1 + 1)) for x in range(max(0, x0), min(W, x1 + 1))}
+    return {(x, y) for y in range(max(0, y0), min(MH, y1 + 1)) for x in range(max(0, x0), min(MW, x1 + 1))}
 
 
 class Scene:
-    def __init__(self):
-        self.im = Image.new('RGB', (W, H))
+    """A canvas, W x H by default. The masks above cover MW x MH, so a canvas is at most that big."""
+    def __init__(self, w=W, h=H):
+        self.w, self.h = w, h
+        self.im = Image.new('RGB', (w, h))
         self.a = self.im.load()
 
     def px(self, x, y, c):
-        if 0 <= x < W and 0 <= y < H:
+        if 0 <= x < self.w and 0 <= y < self.h:
             self.a[x, y] = rgb(c)
 
     def fill(self, m, c):
@@ -90,11 +97,13 @@ class Scene:
                 if ch in keys:
                     self.px(x + i, y + j, keys[ch])
 
-    def figure(self, ref, x, y, h, kinds, flip=False, o='#07060a', rim=None, side=(1, 0), crop=None, clip=None, over=False):
+    def figure(self, ref, x, y, h, kinds, flip=False, o='#07060a', rim=None, side=(1, 0), crop=None, clip=None, over=False, stable=False):
         """The capture `ref` h pixels high, its top left corner at (x, y). `kinds` is a list of
         (test(r, g, b, u, v), ramp, lo, hi): the first whose test passes paints the pixel along its
         ramp, light lo to hi; u and v are its place in the figure, 0 to 1. `rim` lights the edges
-        facing `side` but the feet's; `over` hangs it upside down. Returns the figure's mask."""
+        facing `side` but the feet's; `over` hangs it upside down. `stable` breaks the ties of the
+        stray pixels' cleaning in a fixed order: without it they follow the run's string hashing,
+        so a picture can change between runs (kept for the pictures made before). Returns the figure's mask."""
         src = Image.open(os.path.join(REFS, ref + '.png'))
         if crop:
             src = src.crop(crop)
@@ -117,7 +126,10 @@ class Scene:
             for (i, j), c in was.items():
                 near = [was.get((i + dx, j + dy)) for dx, dy in SIDES]
                 if c not in near:
-                    best = max(set(near), key=near.count)
+                    seen = set(near)
+                    if stable:
+                        seen = sorted(seen, key=lambda c: (c is None, c or ''))
+                    best = max(seen, key=near.count)
                     if best and near.count(best) > 1:
                         ink[(i, j)] = best
         at = {(x + (w - 1 - i if flip else i), y + (h - 1 - j if over else j)): c for (i, j), c in ink.items()}
@@ -135,3 +147,17 @@ class Scene:
                 if (i + side[0], j + side[1]) not in at and j < y + h * 0.7:
                     self.px(i, j, rim)
         return set(at)
+
+
+# The characters a picture's pixel is written with in the game's data (demo/mode-art.ts,
+# demo/conquest/story-art.ts): printable, no quote, no backslash.
+KEYS = ''.join(chr(c) for c in range(35, 127) if chr(c) not in "'\\")
+
+
+def coded(im):
+    """A picture as its palette and a character a pixel, its rarest colours merged into their nearest past KEYS' length."""
+    seen = sorted(im.getcolors(im.width * im.height), reverse=True)
+    kept = [c for _, c in seen[:len(KEYS)]]
+    near = {c: min(range(len(kept)), key=lambda k: sum((a - b) ** 2 for a, b in zip(c, kept[k]))) for _, c in seen}
+    a = im.load()
+    return ''.join('%02x%02x%02x' % c for c in kept), ''.join(KEYS[near[a[x, y]]] for y in range(im.height) for x in range(im.width))

@@ -18,6 +18,7 @@ import { TONES } from '../face/features';
 import { CAST, HAIR_NAMES, swatch } from './text';
 import { BARE, PORTRAIT, backing, createRenderer, decor, warmSteps } from '../render';
 import { stepwise } from '../render/tasks';
+import { onPixel, pixelOn, setPixel } from '../options/pixel';
 import { withClasses } from '../classes/kit';
 import { withWeapons } from '../weapons/kit';
 import type { Decor, Renderer, Shot } from '../render';
@@ -416,6 +417,10 @@ export const createLobby = (
                   }
                   try {
                     rd = createRenderer(gl, studio, d);
+                    // The picture in the pixel-art mode when it is on (options/pixel.ts), as in a match.
+                    if (pixelOn()) {
+                      void rd.pixel(true);
+                    }
                   } catch {
                     loader.textContent = 'WebGL2 is not available';
                   }
@@ -437,6 +442,12 @@ export const createLobby = (
     raf = requestAnimationFrame(tick);
   }
 
+  // The mode switched (P below, or the Options tab): the picture drawn again in it at once. A match's
+  // renderer switches itself (play/match.ts); the screen's own is switched here.
+  const unpixel = onPixel(on => {
+    next = 0;
+    void rd?.pixel(on).then(() => (next = 0));
+  });
   let gone = false;
   const destroy = () => {
     if (gone) {
@@ -447,6 +458,7 @@ export const createLobby = (
     cancelAnimationFrame(raf);
     seen.disconnect();
     document.removeEventListener('keydown', onKey);
+    unpixel();
     rd?.destroy();
     host.remove();
   };
@@ -465,6 +477,9 @@ export const createLobby = (
       go();
     } else if (e.code == 'Escape' && again) {
       destroy();
+    } else if (e.code == 'KeyP' && !e.repeat) {
+      // P flips the pixel-art mode, as in a match (play/input.ts), whose keys sleep under the screen.
+      setPixel(!pixelOn());
     }
   };
   document.addEventListener('keydown', onKey);

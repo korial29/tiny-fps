@@ -1,5 +1,5 @@
 // How a generated Highline's buildings look, with Highline's kit (highline/brushes.ts): glass,
-// painted or concrete faces and roofs drawn a building, the high route in glass and steel under TEAL trims,
+// painted or concrete faces and roofs drawn a building, the high route painted as the Spine,
 // and the camp's tower in its team's colour, banners down its free faces as the Red Spire's.
 // No DOM, no Node API.
 import { pad, roof } from '../../highline/brushes';
@@ -22,10 +22,10 @@ export const building = (d: Draw, b: Block, palette: Palette): Brush => {
   if (b.kind === 'tower') {
     return looks(TEX.GLASS, TEX.CONCRETE, palette.glass);
   }
-  // The high route: glass faces under a steel deck (glass underfoot mirrors the sky), seen from
-  // afar against the concrete below.
+  // The high route: painted whole in the palette's `high`, as Highline's teal Spine, over a steel
+  // deck (glass underfoot mirrors the sky): seen from afar against the glass and concrete below.
   if (b.h >= HIGH) {
-    return looks(TEX.GLASS, TEX.STEEL, palette.glass);
+    return looks(TEX.PAINT, TEX.STEEL, palette.high);
   }
   const kind = d.pick(['glass', 'paint', 'paint', 'concrete'] as const);
   return kind === 'glass'

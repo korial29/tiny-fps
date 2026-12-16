@@ -77,6 +77,17 @@ describe('a generated Highline', () => {
     }
   });
 
+  it("paints every team-coloured brush on blue's half blue, and red's red", () => {
+    const [RED, BLUE] = TEAM_TINT;
+    for (const [s, def] of maps) {
+      const zed = lengthOf(def) / 2;
+      for (const b of def.brushes.filter(b => b.tint === RED || b.tint === BLUE)) {
+        const blue = b.max[2] <= zed;
+        expect(b.tint, `seed ${s}: ${JSON.stringify([b.min, b.max])}`).toBe(blue ? BLUE : RED);
+      }
+    }
+  });
+
   it('mirrors every brush, base, spawn, rack and pack across its centre line', () => {
     for (const [s, def] of maps) {
       const zed = lengthOf(def);

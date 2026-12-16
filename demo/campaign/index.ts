@@ -11,7 +11,7 @@ import { clear, load, save } from '../../src/client/campaign/store';
 import type { TinyFps, TinyFpsOptions } from '../../src/client';
 import { introScreen, classScreen, levelScreen } from './start';
 import { overScreen, stageScreen, wonScreen } from './play';
-import { mapScreen } from './map/screen';
+import { mapScreen } from '../conquest/map/screen';
 import { after, once, roomOf, wonBy } from './run';
 import { sample } from './sample';
 import { TITLE, viewOf } from './view';

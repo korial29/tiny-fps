@@ -4,7 +4,8 @@ import { FACTION_COLOURS, FACTION_NAMES, FACTIONS, SKILLS } from '../../src/clie
 import { drawCrest } from './crest';
 import { TRAITS } from '../../src/client/hud/lobby';
 import { FACTION_INTRO } from './story';
-import { esc, frame } from './frame';
+import { esc } from './frame';
+import { paint } from '../art';
 
 /** The default level: a fight, not a wall. */
 export const DEFAULT_SKILL = 2;
@@ -90,11 +91,22 @@ export const factionScreen = (root: HTMLElement, lock: (role: number) => void) =
   go.addEventListener('click', () => role !== undefined && lock(role));
 };
 
+/** A faction's intro picture (scripts/art/conquest), loaded on demand: the three are 46 KB gzip. */
+const paintIntro = (canvas: HTMLCanvasElement, role: number) =>
+  void import('./story-art').then(art => {
+    const g = canvas.getContext('2d');
+    const picture = [art.TERRAN, art.HYOKO, art.KRIGARE][FACTIONS.indexOf(role)];
+    if (g && picture) {
+      paint(g, picture, art.STORY_W, art.STORY_H, art.STORY_KEYS);
+    }
+  });
+
 /** The opening of the story, by faction, over its picture. */
 export const introScreen = (root: HTMLElement, role: number, next: () => void) => {
   root.innerHTML =
-    frame(`intro-${FACTION_NAMES[role].toLowerCase()}`) +
+    `<canvas class="picture" width="480" height="180" role="img" aria-label="The ${FACTION_NAMES[role]} brought before the Dictator"></canvas>` +
     `<div class="story">${FACTION_INTRO[role].map(p => `<p>${esc(p)}</p>`).join('')}</div>` +
     `<div class="actions"><button type="button" class="primary" data-go>To the map →</button></div>`;
+  paintIntro(root.querySelector<HTMLCanvasElement>('.picture')!, role);
   root.querySelector('[data-go]')!.addEventListener('click', next);
 };

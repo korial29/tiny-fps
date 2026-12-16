@@ -18,6 +18,11 @@ export interface TinyFpsOptions {
    */
   map?: string;
   /**
+   * The seed of a generated variant of the map (Rules.seed, gen/): the conquest's lesser
+   * territories. The roster's word wins, as for the map.
+   */
+  seed?: number;
+  /**
    * The game the room plays: 'ctf' (the default), 'survival' or 'deathmatch' (everyone for himself,
    * no flag, first to 20 frags). The roster's word wins, as for the map.
    */

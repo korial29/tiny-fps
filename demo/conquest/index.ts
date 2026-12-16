@@ -149,6 +149,7 @@ export const createConquest = (page: Page) => {
     cinema(false);
     const game = page.launch({
       map: rules.map,
+      seed: rules.seed,
       mode: rules.mode,
       role: roleKey(c.role),
       lockRole: true,

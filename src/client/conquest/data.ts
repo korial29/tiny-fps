@@ -159,6 +159,17 @@ export const CAPITAL: Readonly<Record<number, string>> = {
   [ROLE.NINJA]: 'ash-chapel',
 };
 
+/**
+ * The territories that play their region's hand-made map, the first of each region: the three
+ * capitals and Dust Basin. The others play a variant drawn afresh each match where the region's
+ * map has a generator (shared/gen/), the hand-made one until then (the user, 2026-12-16).
+ */
+export const MAIN: ReadonlySet<string> = new Set(
+  TERRITORIES.filter((t, i) => TERRITORIES.findIndex(u => u.region == t.region) == i).map(
+    t => t.id,
+  ),
+);
+
 /** The dictator's palace: locked until the player holds every territory (the boss comes later). */
 export const PALACE = 'palace';
 

@@ -16,6 +16,7 @@ import { conquestCard } from './conquest/card';
 import { createConquest } from './conquest';
 import type { View } from './conquest/view';
 import './conquest/screens.css';
+import './conquest/cinema/cinema.css';
 import { createTheme } from './theme';
 
 /** When this page was built or served (vite.config.ts): tabs of another build do not share a local room. */
@@ -313,6 +314,15 @@ const conquest = createConquest({
     return game;
   },
   leave: () => leave(),
+  // The modes step, entry 1: back through the history when it holds it, else in its place.
+  title: () => {
+    if (at() > 1 && first <= 1) {
+      history.go(1 - at());
+    } else {
+      history.replaceState({ n: 1, kind: 'solo' }, '');
+      step(1, 'solo');
+    }
+  },
 });
 const conquestCardEl = conquestCard($('modes'), conquest.open);
 $('back').addEventListener('click', () => back(at() - 1));
@@ -398,12 +408,13 @@ first = q.has('game') || q.has('name') ? PATHS[way].indexOf('map') : 0;
 history.replaceState({ n: first, kind: way }, '');
 step(first, way);
 // ?conquest=level|faction|intro|map|briefing|defence|over|done shows that screen on a sample conquest
-// (dev server only); ?conquest=map&state=start|mid|replay|won is the map alone (conquest/map/preview.ts).
+// (dev server only), &faction=terran|hyoko|krigare picks the intro's and the briefing's faction;
+// ?conquest=map&state=start|mid|replay|won is the map alone (conquest/map/preview.ts).
 if (import.meta.env.DEV && q.has('conquest')) {
   if (q.get('conquest') == 'map' && q.has('state')) {
     void import('./conquest/map/preview').then(m => m.preview(q));
   } else {
-    conquest.debug(q.get('conquest') as View | 'defence');
+    conquest.debug(q.get('conquest') as View | 'defence', q.get('faction') ?? undefined);
   }
 }
 if (q.has('name')) {

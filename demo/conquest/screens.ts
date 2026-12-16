@@ -7,12 +7,14 @@ import {
   TERRITORIES,
 } from '../../src/client/conquest/data';
 import { held } from '../../src/client/conquest/enemy';
-import type { ModePicture } from '../mode-art';
 import type { Conquest } from '../../src/client/conquest/types';
 import { LEVELS } from '../lobby/labels';
 import { briefingOf } from './briefing';
 import { drawCrest } from './crest';
-import { paint } from '../art';
+import { showPicture } from './cinema/picture';
+import type { StoryArt } from './cinema/picture';
+import type { Stage } from './cinema/stage';
+import { factionKey } from './start';
 import { esc } from './frame';
 import { createConquestMap } from './map';
 import type { ConquestMap } from './map';
@@ -30,12 +32,11 @@ export interface MapScreen {
   say(text: string): void;
   /** Shows or hides the way to a waiting match's briefing. */
   brief(show: boolean): void;
-  destroy(): void;
 }
 
-/** The map and its panel: the turn, who holds what, the level, the way on and Abandon (asked twice). */
+/** The map, its counts in the band (the turn, who holds what, the level), the way on and Abandon (asked twice). */
 export const mapScreen = (
-  root: HTMLElement,
+  stage: Stage,
   c: Conquest,
   on: { pick(id: string): void; brief(): void; abandon(): void },
 ): MapScreen => {
@@ -47,100 +48,109 @@ export const mapScreen = (
         `<span>${faction == NEUTRAL ? 'Neutral' : FACTION_NAMES[faction]}${faction == c.role ? ' (you)' : ''}</span><b>${n}</b></li>`,
     )
     .join('');
-  root.innerHTML =
-    `<div class="mapbox"></div><aside class="panel"><h3>Turn ${c.turn + 1}</h3>` +
+  stage.frame.innerHTML = `<div class="mapbox"></div>`;
+  stage.head.innerHTML =
+    `<div class="panel"><b class="turn">Turn ${c.turn + 1}</b>` +
     `<ul class="held" aria-label="Territories held">${rows}</ul>` +
-    `<p class="who">${esc(LEVELS[c.skill])} bots</p><p class="say" aria-live="polite"></p>` +
+    `<span class="who">${esc(LEVELS[c.skill])} bots</span></div>`;
+  stage.actions.innerHTML =
     `<button type="button" class="primary" data-brief hidden>Briefing</button>` +
     `<button type="button" data-abandon>Abandon…</button>` +
     `<div class="confirm" hidden role="alertdialog" aria-label="Abandon the conquest"><p>Abandon this conquest? The territories, your faction and the turns are lost.</p>` +
-    `<button type="button" class="danger" data-yes>Yes, abandon</button><button type="button" data-no>Keep playing</button></div></aside>`;
+    `<button type="button" class="danger" data-yes>Yes, abandon</button><button type="button" data-no>Keep playing</button></div>`;
   FACTIONS.forEach((f, i) =>
-    drawCrest(root.querySelectorAll<HTMLCanvasElement>('.held canvas')[i], f),
+    drawCrest(stage.head.querySelectorAll<HTMLCanvasElement>('.held canvas')[i], f),
   );
-  const map = createConquestMap(root.querySelector<HTMLElement>('.mapbox')!, c, {
+  const map = createConquestMap(stage.frame.querySelector<HTMLElement>('.mapbox')!, c, {
     onPick: on.pick,
   });
-  const ask = root.querySelector<HTMLElement>('.confirm')!;
-  const brief = root.querySelector<HTMLButtonElement>('[data-brief]')!;
+  const ask = stage.actions.querySelector<HTMLElement>('.confirm')!;
+  const brief = stage.actions.querySelector<HTMLButtonElement>('[data-brief]')!;
   brief.addEventListener('click', on.brief);
-  root.querySelector('[data-abandon]')!.addEventListener('click', () => (ask.hidden = false));
-  root.querySelector('[data-no]')!.addEventListener('click', () => (ask.hidden = true));
-  root.querySelector('[data-yes]')!.addEventListener('click', on.abandon);
-  const say = root.querySelector('.say')!;
+  stage.actions
+    .querySelector('[data-abandon]')!
+    .addEventListener('click', () => (ask.hidden = false));
+  stage.actions.querySelector('[data-no]')!.addEventListener('click', () => (ask.hidden = true));
+  stage.actions.querySelector('[data-yes]')!.addEventListener('click', on.abandon);
+  stage.own(() => map.destroy());
   return {
     map,
-    say: text => (say.textContent = text),
-    brief: show => (brief.hidden = !show),
-    destroy: () => map.destroy(),
+    say: text => stage.say([text]),
+    brief: show => {
+      brief.hidden = !show;
+      stage.next = show ? on.brief : undefined;
+    },
   };
 };
 
-/** Paints a story picture on a canvas, the data loaded on demand (scripts/art/conquest). */
-const paintStory = (
-  root: HTMLElement,
-  load: () => Promise<{
-    STORY_W: number;
-    STORY_H: number;
-    STORY_KEYS: string;
-    pick: ModePicture | undefined;
-  }>,
-) =>
-  void load().then(art => {
-    const g = root.querySelector<HTMLCanvasElement>('.picture')?.getContext('2d');
-    if (g && art.pick) {
-      paint(g, art.pick, art.STORY_W, art.STORY_H, art.STORY_KEYS);
-    }
-  });
-
-const picture = (label: string) =>
-  `<canvas class="picture" width="480" height="180" role="img" aria-label="${label}"></canvas>`;
+/** A story picture: the advisors' and the endings' (scripts/art/conquest), loaded on demand. */
+const story = (stage: Stage, label: string, load: () => Promise<StoryArt>, motion: string) =>
+  stage.own(showPicture(stage.frame, label, load, motion));
 
 /** The match waiting: the advisor, the territory, the mode, the goal, the foe, and Fight (and Back for an attack). */
-export const briefingScreen = (
-  root: HTMLElement,
-  c: Conquest,
-  fight: () => void,
-  back?: () => void,
-) => {
+export const briefingScreen = (stage: Stage, c: Conquest, fight: () => void, back?: () => void) => {
   const b = briefingOf(c);
-  root.innerHTML =
-    picture(`The ${FACTION_NAMES[c.role]} advisor`) +
+  story(
+    stage,
+    `The ${FACTION_NAMES[c.role]} advisor`,
+    () =>
+      import('./story-advisors').then(a => ({
+        ...a,
+        pick: [a.TERRAN, a.HYOKO, a.KRIGARE][FACTIONS.indexOf(c.role)],
+      })),
+    `advisor-${factionKey(c.role)}`,
+  );
+  stage.head.innerHTML =
     `<div class="stage-head"><span class="badge">${esc(b.headline)}</span><h3>${esc(b.territory)}</h3>` +
     `<span class="mode">${esc(b.mode)}</span></div>` +
-    `<div class="story"><p>${esc(b.advice)}</p></div>` +
     `<dl class="facts"><div><dt>Region</dt><dd>${esc(b.region)}</dd></div><div><dt>Foe</dt><dd>${esc(b.foe)}</dd></div>` +
-    `<div><dt>Bots</dt><dd>${esc(b.bots)}</dd></div></dl>` +
-    `<p class="goal"><b>The challenge</b> ${esc(b.objective)}</p>` +
-    `<p class="note">${esc(b.stake)} Quitting a match counts as a defeat.</p>` +
-    `<div class="actions"><button type="button" class="primary" data-go>Fight</button>` +
-    `${back ? '<button type="button" data-back>Back</button>' : ''}</div>`;
-  paintStory(root, () =>
-    import('./story-advisors').then(a => ({
-      ...a,
-      pick: [a.TERRAN, a.HYOKO, a.KRIGARE][FACTIONS.indexOf(c.role)],
-    })),
-  );
-  root.querySelector('[data-go]')!.addEventListener('click', fight);
-  root.querySelector('[data-back]')?.addEventListener('click', () => back?.());
+    `<div><dt>Bots</dt><dd>${esc(b.bots)}</dd></div></dl>`;
+  stage.say([
+    b.advice,
+    `The challenge: ${b.objective}`,
+    `${b.stake} Quitting a match counts as a defeat.`,
+  ]);
+  stage.actions.innerHTML =
+    `<button type="button" class="primary" data-go>Fight</button>` +
+    `${back ? '<button type="button" data-back>Back</button>' : ''}`;
+  stage.next = fight;
+  stage.actions.querySelector('[data-go]')!.addEventListener('click', fight);
+  stage.actions.querySelector('[data-back]')?.addEventListener('click', () => back?.());
+};
+
+/** An ending: its picture, its words and a new conquest (on its button alone: a press does not wipe the save). */
+const ending = (
+  stage: Stage,
+  label: string,
+  text: readonly string[],
+  load: () => Promise<StoryArt>,
+  motion: string,
+  again: () => void,
+) => {
+  story(stage, label, load, motion);
+  stage.say(text);
+  stage.actions.innerHTML = `<button type="button" class="primary" data-go>Start a new conquest</button>`;
+  stage.actions.querySelector('[data-go]')!.addEventListener('click', again);
 };
 
 /** The capital has fallen. */
-export const overScreen = (root: HTMLElement, again: () => void) => {
-  root.innerHTML =
-    picture('The capital has fallen') +
-    `<div class="story">${OVER_TEXT.map(p => `<p>${esc(p)}</p>`).join('')}</div>` +
-    `<div class="actions"><button type="button" class="primary" data-go>Start a new conquest</button></div>`;
-  paintStory(root, () => import('./story-ends').then(a => ({ ...a, pick: a.CONQUEST_LOST })));
-  root.querySelector('[data-go]')!.addEventListener('click', again);
-};
+export const overScreen = (stage: Stage, again: () => void) =>
+  ending(
+    stage,
+    'The capital has fallen',
+    OVER_TEXT,
+    () => import('./story-ends').then(a => ({ ...a, pick: a.CONQUEST_LOST })),
+    'lost',
+    again,
+  );
 
 /** Every territory held: the palace opens, the Dictator is to come. */
-export const doneScreen = (root: HTMLElement, again: () => void) => {
-  root.innerHTML =
-    picture('The palace opens') +
-    `<div class="story">${DONE_TEXT.map(p => `<p>${esc(p)}</p>`).join('')}</div>` +
-    `<div class="actions"><button type="button" class="primary" data-go>Start a new conquest</button></div>`;
-  paintStory(root, () => import('./story-ends').then(a => ({ ...a, pick: a.THE_PALACE })));
-  root.querySelector('[data-go]')!.addEventListener('click', again);
-};
+export const doneScreen = (stage: Stage, again: () => void) =>
+  ending(
+    stage,
+    'The palace opens',
+    DONE_TEXT,
+    () => import('./story-ends').then(a => ({ ...a, pick: a.THE_PALACE })),
+    'palace',
+    again,
+  );

@@ -5,25 +5,27 @@ import { drawCrest } from './crest';
 import { TRAITS } from '../../src/client/hud/lobby';
 import { FACTION_INTRO } from './story';
 import { esc } from './frame';
-import { paint } from '../art';
+import { showPicture } from './cinema/picture';
+import type { Stage } from './cinema/stage';
 
 /** The default level: a fight, not a wall. */
 export const DEFAULT_SKILL = 2;
 
 /** The bots' level: 8 choices, one text for the pair next to it (FEEL), and the way on. */
-export const levelScreen = (root: HTMLElement, pick: (skill: number) => void) => {
+export const levelScreen = (stage: Stage, pick: (skill: number) => void) => {
   let skill = DEFAULT_SKILL;
-  root.innerHTML =
-    `<p class="lead">Every bot you meet, ally or foe, plays at this level for the whole conquest. You cannot change it later.</p>` +
-    `<div class="levels" role="radiogroup" aria-label="Bot level">${LEVELS.map(
+  stage.frame.innerHTML =
+    `<div class="cine-panel"><div class="levels" role="radiogroup" aria-label="Bot level">${LEVELS.map(
       (n, i) => `<button type="button" role="radio" data-i="${i}">${n}</button>`,
-    ).join('')}</div>` +
-    `<p class="feel" aria-live="polite"></p>` +
-    `<div class="actions"><button type="button" class="primary" data-go>Choose a faction →</button></div>`;
-  const buttons = [...root.querySelectorAll<HTMLButtonElement>('[role=radio]')];
+    ).join('')}</div>` + `<p class="feel" aria-live="polite"></p></div>`;
+  stage.say([
+    'Every bot you meet, ally or foe, plays at this level for the whole conquest. You cannot change it later.',
+  ]);
+  stage.actions.innerHTML = `<button type="button" class="primary" data-go>Choose a faction →</button>`;
+  const buttons = [...stage.frame.querySelectorAll<HTMLButtonElement>('[role=radio]')];
   const show = () => {
     buttons.forEach((b, i) => b.setAttribute('aria-checked', `${i == skill}`));
-    root.querySelector('.feel')!.textContent = `${LEVELS[skill]}. ${FEEL[skill >> 1]}`;
+    stage.frame.querySelector('.feel')!.textContent = `${LEVELS[skill]}. ${FEEL[skill >> 1]}`;
   };
   buttons.forEach((b, i) =>
     b.addEventListener('click', () => {
@@ -31,7 +33,8 @@ export const levelScreen = (root: HTMLElement, pick: (skill: number) => void) =>
       show();
     }),
   );
-  root.querySelector('[data-go]')!.addEventListener('click', () => pick(skill));
+  stage.next = () => pick(skill);
+  stage.actions.querySelector('[data-go]')!.addEventListener('click', () => pick(skill));
   show();
   if (buttons.length != SKILLS) {
     throw new Error('the levels and the labels differ');
@@ -60,23 +63,24 @@ const paintTile = (canvas: HTMLCanvasElement, role: number) =>
   });
 
 /** The faction, picked once for the whole conquest: its class's picture, crest, colour and traits. */
-export const factionScreen = (root: HTMLElement, lock: (role: number) => void) => {
+export const factionScreen = (stage: Stage, lock: (role: number) => void) => {
   let role: number | undefined;
-  root.innerHTML =
-    `<div class="factions" role="radiogroup" aria-label="Faction">${FACTIONS.map(
-      r =>
-        `<button type="button" role="radio" data-role="${r}" style="--faction:${FACTION_COLOURS[r].main};--light:${FACTION_COLOURS[r].light}">` +
-        `<span class="head"><canvas class="tile" width="64" height="64"></canvas><canvas class="crest"></canvas></span>` +
-        `<strong>${FACTION_NAMES[r]}</strong><em>${TRAITS[r].name} · ${TRAITS[r].tag}</em>` +
-        `<ul>${TRAITS[r].pros
-          .slice(0, 3)
-          .map(p => `<li>${esc(p)}</li>`)
-          .join('')}</ul></button>`,
-    ).join('')}</div>` +
-    `<p class="final"><b>This choice is final.</b> Your faction fights with its class for the whole conquest and cannot be changed. On the moon, a Terran or a Hyōkō wears the astronaut’s suit and fights with the marine’s kit.</p>` +
-    `<div class="actions"><button type="button" class="primary" data-go disabled>Pick a faction</button></div>`;
-  const tiles = [...root.querySelectorAll<HTMLButtonElement>('[role=radio]')];
-  const go = root.querySelector<HTMLButtonElement>('[data-go]')!;
+  stage.frame.innerHTML = `<div class="cine-panel"><div class="factions" role="radiogroup" aria-label="Faction">${FACTIONS.map(
+    r =>
+      `<button type="button" role="radio" data-role="${r}" style="--faction:${FACTION_COLOURS[r].main};--light:${FACTION_COLOURS[r].light}">` +
+      `<span class="head"><canvas class="tile" width="64" height="64"></canvas><canvas class="crest"></canvas></span>` +
+      `<strong>${FACTION_NAMES[r]}</strong><em>${TRAITS[r].name} · ${TRAITS[r].tag}</em>` +
+      `<ul>${TRAITS[r].pros
+        .slice(0, 3)
+        .map(p => `<li>${esc(p)}</li>`)
+        .join('')}</ul></button>`,
+  ).join('')}</div></div>`;
+  stage.say([
+    'This choice is final. Your faction fights with its class for the whole conquest and cannot be changed. On the moon, a Terran or a Hyōkō wears the astronaut’s suit and fights with the marine’s kit.',
+  ]);
+  stage.actions.innerHTML = `<button type="button" class="primary" data-go disabled>Pick a faction</button>`;
+  const tiles = [...stage.frame.querySelectorAll<HTMLButtonElement>('[role=radio]')];
+  const go = stage.actions.querySelector<HTMLButtonElement>('[data-go]')!;
   tiles.forEach(t => {
     const r = +t.dataset.role!;
     paintTile(t.querySelector<HTMLCanvasElement>('.tile')!, r);
@@ -88,25 +92,31 @@ export const factionScreen = (root: HTMLElement, lock: (role: number) => void) =
       go.textContent = `Lead the ${FACTION_NAMES[r]}`;
     });
   });
-  go.addEventListener('click', () => role !== undefined && lock(role));
+  const lockIn = () => role !== undefined && lock(role);
+  stage.next = lockIn;
+  go.addEventListener('click', lockIn);
 };
 
-/** A faction's intro picture (scripts/art/conquest), loaded on demand: the three are 46 KB gzip. */
-const paintIntro = (canvas: HTMLCanvasElement, role: number) =>
-  void import('./story-art').then(art => {
-    const g = canvas.getContext('2d');
-    const picture = [art.TERRAN, art.HYOKO, art.KRIGARE][FACTIONS.indexOf(role)];
-    if (g && picture) {
-      paint(g, picture, art.STORY_W, art.STORY_H, art.STORY_KEYS);
-    }
-  });
+/** A faction's picture key in the motion data (cinema/data.ts), by its class. */
+export const factionKey = (role: number): string =>
+  ['terran', 'hyoko', 'krigare'][FACTIONS.indexOf(role)];
 
-/** The opening of the story, by faction, over its picture. */
-export const introScreen = (root: HTMLElement, role: number, next: () => void) => {
-  root.innerHTML =
-    `<canvas class="picture" width="480" height="180" role="img" aria-label="The ${FACTION_NAMES[role]} brought before the Dictator"></canvas>` +
-    `<div class="story">${FACTION_INTRO[role].map(p => `<p>${esc(p)}</p>`).join('')}</div>` +
-    `<div class="actions"><button type="button" class="primary" data-go>To the map →</button></div>`;
-  paintIntro(root.querySelector<HTMLCanvasElement>('.picture')!, role);
-  root.querySelector('[data-go]')!.addEventListener('click', next);
+/** The opening of the story, by faction, over its picture (scripts/art/conquest; the three are 46 KB gzip, loaded on demand). */
+export const introScreen = (stage: Stage, role: number, next: () => void) => {
+  stage.own(
+    showPicture(
+      stage.frame,
+      `The ${FACTION_NAMES[role]} brought before the Dictator`,
+      () =>
+        import('./story-art').then(a => ({
+          ...a,
+          pick: [a.TERRAN, a.HYOKO, a.KRIGARE][FACTIONS.indexOf(role)],
+        })),
+      `intro-${factionKey(role)}`,
+    ),
+  );
+  stage.say(FACTION_INTRO[role]);
+  stage.actions.innerHTML = `<button type="button" class="primary" data-go>To the map →</button>`;
+  stage.next = next;
+  stage.actions.querySelector('[data-go]')!.addEventListener('click', next);
 };

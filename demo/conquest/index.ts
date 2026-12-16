@@ -12,10 +12,14 @@ import type { Conquest } from '../../src/client/conquest/types';
 import type { TinyFps, TinyFpsOptions } from '../../src/client';
 import { quitNoteOf } from './briefing';
 import { briefingScreen, doneScreen, mapScreen, overScreen } from './screens';
-import type { MapScreen } from './screens';
 import { after, once, roomOf, wonBy } from './run';
 import { sample } from './sample';
 import { factionScreen, introScreen, levelScreen } from './start';
+import { createBlip } from './cinema/blip';
+import { createPause } from './cinema/pause';
+import { SCENE, createScenes } from './cinema/scene';
+import { createStage } from './cinema/stage';
+import type { Stage } from './cinema/stage';
 import { TITLE, viewOf } from './view';
 import type { View } from './view';
 
@@ -29,6 +33,8 @@ export interface Page {
   launch(options: Omit<TinyFpsOptions, 'name'>): TinyFps;
   /** Destroys the game and shows the title page again. */
   leave(): void;
+  /** Back to the title page's modes, the conquest saved as it stands (the pause menu's Quit). */
+  title(): void;
   /** The page's build stamp, for a room of its own. */
   build: string;
 }
@@ -53,9 +59,34 @@ export const createConquest = (page: Page) => {
   let live: { quit: () => void } | undefined;
   /** The map to replay a turn on once it shows: set when a match has just ended. */
   let replay = false;
-  let shown: MapScreen | undefined;
   /** Bumped at each screen: a replay that outlives its screen does nothing more. */
   let token = 0;
+  /** The scene on show (cinema/stage.ts): full screen, the menu out of sight. */
+  let stage: Stage | undefined;
+  /** The scene's id for its music (PR 6b): undefined in a match and on the title page. */
+  const scenes = createScenes();
+  const blip = createBlip();
+  const pause = createPause({ quit: () => page.title() });
+  /** Takes the scene down: a new one, a match or the title page. */
+  const drop = () => {
+    stage?.destroy();
+    stage = undefined;
+    token++;
+    pause.hide();
+  };
+  const cinema = (on: boolean) => {
+    document.documentElement.classList.toggle('cinema', on);
+    if (!on) {
+      scenes.set(undefined);
+    }
+  };
+  // Escape opens the pause menu over a scene, and closes it; a match has its own.
+  addEventListener('keydown', e => {
+    if (e.code == 'Escape' && stage && !live && !page.root.hidden) {
+      e.preventDefault();
+      pause.toggle();
+    }
+  });
 
   const push = (camp: View) => {
     history.pushState({ n: page.at() + 1, kind: 'solo', camp }, '');
@@ -107,6 +138,8 @@ export const createConquest = (page: Page) => {
       history.replaceState({ n: page.at(), kind: 'solo', camp: view }, '');
       page.leave();
     };
+    drop();
+    cinema(false);
     const game = page.launch({
       map: rules.map,
       mode: rules.mode,
@@ -130,9 +163,9 @@ export const createConquest = (page: Page) => {
   };
 
   /** The map: the turn replayed first after a match, then the way on to a defence waiting. */
-  const showMap = (screen: HTMLElement, c: Conquest) => {
+  const showMap = (screen: Stage, c: Conquest) => {
     let busy = false;
-    const me = (shown = mapScreen(screen, c, {
+    const me = mapScreen(screen, c, {
       pick: id => {
         if (busy || !targets(c).includes(id)) {
           return;
@@ -142,7 +175,7 @@ export const createConquest = (page: Page) => {
       },
       brief: () => push('briefing'),
       abandon: fresh,
-    }));
+    });
     const mine = ++token;
     const defending = c.phase == 'fight';
     me.say(
@@ -167,16 +200,22 @@ export const createConquest = (page: Page) => {
 
   /** Fills the page's #conquest with `want`, or the screen the saved conquest needs; returns its title. */
   const show = (want: View): string => {
-    shown?.destroy();
-    shown = undefined;
-    token++;
+    drop();
     const v = viewOf(want, current, { skill: skill !== undefined, attack: !!draft });
     const c = current!;
     page.root.hidden = false;
     page.root.dataset.view = v;
-    const screen = document.createElement('div');
-    screen.className = 'screen';
-    page.root.replaceChildren(screen);
+    page.root.replaceChildren(pause.el);
+    const screen = (stage = createStage(page.root, {
+      caption: TITLE[v],
+      scene: SCENE[v],
+      held: () => pause.open,
+      blip: blip.play,
+    }));
+    // The scene goes under the pause menu.
+    page.root.append(pause.el);
+    cinema(true);
+    scenes.set({ scene: SCENE[v], faction: current?.role });
     if (v == 'level') {
       levelScreen(screen, s => {
         skill = s;
@@ -214,18 +253,19 @@ export const createConquest = (page: Page) => {
     open: () => push(current ? 'map' : 'level'),
     show,
     hide: () => {
-      shown?.destroy();
-      shown = undefined;
-      token++;
+      drop();
+      cinema(false);
       page.root.hidden = true;
     },
+    /** Hears the scene on show, for its music (PR 6b); returns the removal. */
+    onScene: scenes.on,
     /** A match is on. */
     live: () => !!live,
     /** The page's Leave during a match: a defeat. */
     quit: () => live?.quit(),
     /** ?conquest=<screen> (dev server only): a sample conquest to see a screen; not saved. */
-    debug: (want: View | 'defence') => {
-      const s = sample(want);
+    debug: (want: View | 'defence', faction?: string) => {
+      const s = sample(want, faction);
       current = s.c;
       draft = s.target && s.c ? attack(s.c, s.target) : undefined;
       skill = want == 'faction' ? 2 : undefined;

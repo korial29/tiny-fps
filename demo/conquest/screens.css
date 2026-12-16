@@ -1,86 +1,14 @@
-/* The conquest screens (demo/conquest/): the page's own tokens, the mode cards' look. */
-#conquest {
-  display: block;
-  width: 100%;
-  max-width: 920px;
-  margin: 0 auto;
-}
-#conquest[hidden] {
-  display: none;
-}
-#conquest .screen {
-  display: grid;
-  gap: 18px;
-}
-#conquest .lead,
-#conquest .note,
+/* The conquest's choices and counts inside its scenes (cinema/cinema.css lays the scenes out). */
 #conquest .feel {
-  margin: 0;
-  color: var(--muted);
-}
-#conquest .feel {
+  margin: 12px 0 0;
   color: var(--hot);
   font-weight: 700;
   min-height: 1.4em;
-}
-#conquest button {
-  font: inherit;
-  color: var(--fg);
-  cursor: pointer;
-}
-#conquest .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-#conquest .actions button,
-#conquest .confirm button {
-  width: auto;
-  padding: 12px 22px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--field);
-  font-weight: 800;
-}
-#conquest .actions .primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #1a0d03;
-  font-size: 18px;
-}
-#conquest .actions .primary:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-#conquest .actions button:hover:not(:disabled),
-#conquest .confirm button:hover {
-  border-color: var(--hot);
+  text-align: center;
 }
 #conquest .danger {
   border-color: #b3402a;
   background: #5a1d12;
-}
-/* A story picture, 480 x 180 pixel art scaled to the frame's width (8:3). */
-#conquest .picture {
-  display: block;
-  width: 100%;
-  aspect-ratio: 8 / 3;
-  border-radius: 14px;
-  background: #0e0c14;
-  image-rendering: pixelated;
-}
-#conquest .story {
-  display: grid;
-  gap: 10px;
-  padding: 14px 18px;
-  border-left: 3px solid #f7782a66;
-  border-radius: 0 12px 12px 0;
-  background: #0b1016;
-  line-height: 1.55;
-}
-#conquest .story p {
-  margin: 0;
 }
 /* Level */
 #conquest .levels {
@@ -95,21 +23,10 @@
   background: var(--card);
   font-weight: 800;
 }
-#conquest [role='radio'][aria-checked='true'] {
+#conquest .levels [role='radio'][aria-checked='true'] {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
   background: #1d150f;
-}
-#conquest .final {
-  margin: 0;
-  padding: 10px 14px;
-  border: 1px solid #f7782a66;
-  border-radius: 10px;
-  background: #1d150f;
-  font-size: 14px;
-}
-#conquest .final b {
-  color: var(--hot);
 }
 /* Stage */
 #conquest .stage-head {
@@ -120,7 +37,7 @@
 }
 #conquest .stage-head h3 {
   margin: 0;
-  font-size: 34px;
+  font-size: 26px;
   line-height: 1;
 }
 #conquest .badge,
@@ -136,16 +53,6 @@
 }
 #conquest .mode {
   color: var(--hot);
-}
-#conquest .goal {
-  margin: 0;
-}
-#conquest .goal b {
-  display: block;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #6b7884;
 }
 #conquest .confirm {
   display: flex;
@@ -179,82 +86,95 @@
   font-size: clamp(28px, 3.4vw, 46px);
 }
 
-/* Faction tiles */
+/* Faction tiles: the pick's scene, three large cards centred in the frame, each in its colour. */
+#conquest .cine-panel:has(.factions) {
+  display: grid;
+  align-content: center;
+  height: 100%;
+}
 #conquest .factions {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 340px));
+  justify-content: center;
+  gap: clamp(14px, 2.4vw, 32px);
 }
 #conquest .factions button {
   display: grid;
   align-content: start;
-  justify-items: start;
-  gap: 6px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-top: 4px solid var(--faction);
-  border-radius: 14px;
-  background: var(--card);
-  text-align: left;
+  justify-items: center;
+  gap: 8px;
+  padding: 22px 20px 20px;
+  border: 2px solid color-mix(in srgb, var(--faction) 45%, #000);
+  border-radius: 4px;
+  background:
+    radial-gradient(
+      120% 70% at 50% 0%,
+      color-mix(in srgb, var(--faction) 28%, transparent),
+      transparent 70%
+    ),
+    #0b0a12;
+  text-align: center;
+  transition:
+    box-shadow 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
 }
 #conquest .factions .head {
   display: flex;
-  align-items: flex-end;
-  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
 }
 #conquest .factions canvas.tile {
-  width: 128px;
-  height: 128px;
+  width: clamp(112px, 12vw, 168px);
+  height: auto;
+  aspect-ratio: 1;
   image-rendering: pixelated;
-  border-radius: 8px;
-  background: #0b1016;
+  border: 2px solid color-mix(in srgb, var(--faction) 60%, #000);
+  background: #05060a;
 }
 #conquest .factions canvas.crest {
-  width: 44px;
+  width: clamp(66px, 7vw, 99px);
   image-rendering: pixelated;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--faction) 60%, transparent));
 }
 #conquest .factions strong {
-  font-size: 24px;
+  margin-top: 6px;
+  font-size: clamp(24px, 2.6vw, 34px);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--light);
 }
 #conquest .factions em {
-  margin-top: -4px;
+  margin-top: -6px;
   font-style: normal;
   color: var(--hot);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
 }
 #conquest .factions ul {
-  margin: 0;
-  padding-left: 16px;
-  color: var(--muted);
-  font-size: 12.5px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #b9c2cc;
+  font-size: 13.5px;
+  line-height: 1.55;
 }
+#conquest .factions button:hover,
+#conquest .factions button:focus-visible,
 #conquest .factions [role='radio'][aria-checked='true'] {
+  outline: none;
   border-color: var(--faction);
-  box-shadow: 0 0 0 2px var(--faction);
+  box-shadow:
+    0 0 0 2px var(--faction),
+    0 0 36px color-mix(in srgb, var(--faction) 55%, transparent);
+  transform: translateY(-3px);
 }
-/* Map and panel: the map takes the content's whole width (up to 1200 px, twice its world), the
-   panel is one compact row under it. */
-#conquest[data-view='map'] {
-  max-width: 1200px;
-}
-#conquest .mapbox {
-  min-width: 0;
-}
-#conquest .panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--card);
-}
-#conquest .panel h3 {
-  margin: 0;
-  font-size: 22px;
+@media (prefers-reduced-motion: reduce) {
+  #conquest .factions button {
+    transition: none;
+    transform: none !important;
+  }
 }
 #conquest .panel .held {
   display: flex;
@@ -287,47 +207,17 @@
   border: 2px solid var(--faction);
   border-radius: 50%;
 }
-#conquest .panel .who,
-#conquest .panel .say {
-  margin: 0;
-  color: var(--muted);
-}
-#conquest .panel .say {
-  flex: 1 1 220px;
-  color: var(--hot);
-  font-weight: 700;
-}
-#conquest .panel button {
-  width: auto;
-  padding: 10px 18px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--field);
-  font-weight: 800;
-}
-#conquest .panel button.primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #1a0d03;
-}
-#conquest .panel button[hidden] {
-  display: none;
-}
-#conquest .panel .confirm {
-  flex: 1 1 100%;
-}
 /* Briefing facts */
 #conquest dl.facts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 8px 0 0;
 }
 #conquest dl.facts div {
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--field);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 }
 #conquest dl.facts dt {
   font-size: 11px;
@@ -336,16 +226,11 @@
   color: #6b7884;
 }
 #conquest dl.facts dd {
-  margin: 2px 0 0;
+  margin: 0;
   font-weight: 800;
 }
 @media (max-width: 860px) {
-  #conquest .factions,
-  #conquest dl.facts {
-    grid-template-columns: 1fr;
+  #conquest .factions {
+    grid-template-columns: minmax(0, 420px);
   }
-}
-/* The map gives the page up to 1200 px: 1232 with the page's side padding. */
-#menu:has(#conquest[data-view='map']:not([hidden])) {
-  max-width: 1232px;
 }

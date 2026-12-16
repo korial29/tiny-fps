@@ -15,6 +15,7 @@ import {
   FADE_FAR,
   FADE_NEAR,
   FOES,
+  FOE_WIDE,
   LEAF_FADE_FAR,
   LEAF_FADE_NEAR,
   OUTLINE_DARK,
@@ -27,7 +28,9 @@ import { KIND, NOTHING, OCT } from './gbuffer';
 
 /**
  * S: the picture, G: the G-buffer, Pc: the foes' colours. First the foes' team line: a pixel next
- * to a foe standing well in front of it takes his team's colour (tm()), outside his dark outline.
+ * to a foe standing well in front of it takes his team's colour (tm()), outside his dark outline,
+ * at any distance; beyond FOE_WIDE, a pixel two steps off or diagonal to him too (nw()), so the
+ * line is two pixels wide. A foe's own outline does not fade either.
  * Then each pixel against its four neighbours: the neighbour's distance against where the pixel's
  * own surface, carried on from the opposite neighbour, would put it (linear in the inverse
  * distance), so a floor seen at a grazing angle draws no line; across two kinds of thing, against
@@ -47,13 +50,14 @@ ${OCT}vec4 gr(ivec2 q){return texelFetch(G,clamp(q,ivec2(0),textureSize(G,0)-1),
 vec4 g(ivec2 q){vec4 v=gr(q);v.zw=abs(v.zw);return v.w<${NOTHING}?vec4(0,0,1e4,0):v;}
 float gb(ivec2 q){vec4 v=gr(q);return (v.z<0.?1.:0.)+(v.w<0.?2.:0.);}
 ivec2 nb(int i){return ivec2(i==0?1:i==1?-1:0,i==2?1:i==3?-1:0);}
+ivec2 nw(int i){return i<4?nb(i):i<8?2*nb(i-4):ivec2(i<10?1:-1,i==8||i==10?1:-1);}
 vec3 tm(vec3 t){t/=max(max(t.r,t.g),max(t.b,.001));return clamp(mix(vec3(dot(t,vec3(.3,.59,.11))),t,${TEAM_SAT.toFixed(2)}),0.,1.);}
 void main(){
 ivec2 q=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(S,q,0).rgb;vec4 a=g(q);
 float d=a.z,k=floor(a.w),tk=-1.,td=1e4;
-for(int i=0;i<4;i++){vec4 b=g(q+nb(i));float kb=floor(b.w);if(kb>=${KIND.FOE}.&&kb!=k&&d-b.z>${OUTLINE_STEP}+${OUTLINE_REL}*b.z&&b.z<td){td=b.z;tk=kb;}}
-if(tk>=0.){o=vec4(mix(c,tm(Pc[int(tk)-${KIND.FOE}]),1.-smoothstep(${FADE_NEAR}.,${FADE_FAR}.,td)),1);return;}
-bool lf=k==${KIND.LEAF}.;float f=1.-(lf?smoothstep(${LEAF_FADE_NEAR}.,${LEAF_FADE_FAR}.,d):smoothstep(${FADE_NEAR}.,${FADE_FAR}.,d));
+for(int i=0;i<12;i++){vec4 b=g(q+nw(i));float kb=floor(b.w);if(kb>=${KIND.FOE}.&&kb!=k&&(i<4||b.z>${FOE_WIDE}.)&&d-b.z>${OUTLINE_STEP}+${OUTLINE_REL}*b.z&&b.z<td){td=b.z;tk=kb;}}
+if(tk>=0.){o=vec4(tm(Pc[int(tk)-${KIND.FOE}]),1);return;}
+bool lf=k==${KIND.LEAF}.;float f=k>=${KIND.FOE}.?1.:1.-(lf?smoothstep(${LEAF_FADE_NEAR}.,${LEAF_FADE_FAR}.,d):smoothstep(${FADE_NEAR}.,${FADE_FAR}.,d));
 if(a.w<${NOTHING}||k==${KIND.REST}.||f<=0.){o=vec4(c,1);return;}
 float gap=${OUTLINE_STEP}+${OUTLINE_REL}*d,edge=0.,cr=0.,fa=fract(a.w);vec3 n=od(a.xy);
 if(!lf){float bq=gb(q),sm=0.,ot=0.,su=0.;for(int i=0;i<4;i++){ivec2 o=q+nb(i);vec4 b=g(o);if(floor(b.w)!=k||abs(b.z-d)>gap)continue;float bb=gb(o);sm+=float(bb==bq);ot+=1.;su+=bb;}

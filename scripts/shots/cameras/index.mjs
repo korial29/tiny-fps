@@ -3,6 +3,7 @@ import astro from './astro.mjs';
 import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
 import effects from './effects.mjs';
+import { farfoe40, farfoe70 } from './farfoe.mjs';
 import feast from './feast.mjs';
 import highline from './highline.mjs';
 import hunter from './hunter.mjs';
@@ -25,6 +26,8 @@ import rise, { riseHunter, riseNinja } from './rise.mjs';
 import { zombieHunter } from './zombie-roles.mjs';
 
 export const TARGETS = {
+  farfoe40,
+  farfoe70,
   astro,
   ninja,
   marine,

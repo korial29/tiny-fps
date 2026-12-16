@@ -58,6 +58,14 @@ export const LEAF_FADE_FAR = 35;
  * full value, its saturation times TEAM_SAT.
  */
 export const TEAM_SAT = 1.5;
+/**
+ * Far foes (the user, 2026-12-16: an enemy far off must stay readable, it is an FPS): his team
+ * line and his dark outline never fade with the distance (FADE_* is for the scenery); beyond
+ * FOE_WIDE metres, where he is about a dozen art pixels tall, the team line is two pixels wide
+ * (edges.ts); and the haze takes FOE_HAZE of its share on him (bands.ts FOG_BANDS).
+ */
+export const FOE_WIDE = 45;
+export const FOE_HAZE = 0.4;
 
 // The light, the haze and the sky cut into bands (bands.ts), the numbers tuned on demo/pixel, the
 // look the user chose (2026-12-15); the demo reads them from here (demo/pixel/data.ts).

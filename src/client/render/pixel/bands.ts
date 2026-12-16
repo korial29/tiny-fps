@@ -46,6 +46,9 @@ import {
   FILL_BANDS,
   FILL_SIDE,
   FILL_UP,
+  FOES,
+  FOE_HAZE,
+  FOE_REACH,
   FOG_STEPS,
   HUE_COOL,
   HUE_WARM,
@@ -185,8 +188,16 @@ ${FILL_LIGHT}pxt=pt*${BANDS - 1}.;c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),
 const GLOW_BANDS = `if(g>.05&&C.z>-1.5)c=exp2(floor(log2(max(c,1e-4))*${GLOW_STEPS}.+.5)/${GLOW_STEPS}.);
 `;
 
-/** At PIXEL_OUT: the haze's share in steps, but on the multiplying pass (Z 2), whose o is no colour. */
-const FOG_BANDS = `if(Z<1.5){float pk=${HAZE_K};o.rgb+=(fc-c)*(pxf(pk)-pk);}
+/**
+ * At PIXEL_OUT: the haze's share in steps, but on the multiplying pass (Z 2), whose o is no colour.
+ * On a foe (in the bodies' program, inside his cylinder as gbuffer.ts WRITE; Fe and Fn are the
+ * twin's), FOE_HAZE of it.
+ */
+const FOG_BANDS = `if(Z<1.5){float pk=${HAZE_K},pq=pk;
+#ifdef FLESH
+for(int i=0;i<${FOES};i++){if(i>=Fn)break;vec4 e=Fe[i];vec2 q=P.xz-e.xz;if(dot(q,q)<${(FOE_REACH * FOE_REACH).toFixed(2)}&&P.y>e.y-.2&&P.y<e.y+e.w)pq=pk*${f(FOE_HAZE)};}
+#endif
+o.rgb+=(fc-c)*(pxf(pq)-pk);}
 `;
 
 /** At PIXEL_SKY: the gradient at the band's height (pxq()) for the one at the pixel's, where the sky is drawn (fa). */

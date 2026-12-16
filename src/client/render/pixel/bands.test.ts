@@ -13,6 +13,7 @@ import { PLUME, WATER, WET } from '../../landfall/water';
 import { CAUSTIC_TINT } from '../../landfall/data';
 import { PUFF_FRAG } from '../../rocket/glsl';
 import { EDGES_FRAG } from './edges';
+import { FOE_HAZE, FOE_WIDE } from './data';
 import { frag } from '../shader/frag';
 import { FLAT_PIECES } from '../shader/flat';
 import { flatFrag } from '../detail/flat';
@@ -145,11 +146,11 @@ describe('the bands in the twins', () => {
     for (const f of sources) {
       const b = bands(f, MAPS.highline);
       expect(b).toContain('pxb(pn)');
-      expect(b).toContain('pxf(pk)');
+      expect(b).toContain('pxf(pq)');
       expect(b.includes('pxq(kd)')).toBe(f.includes(PIXEL_SKY));
       // Light at its seam, before the haze; the haze's step before the G-buffer's write.
       expect(b.indexOf('pxb(pn)')).toBeLessThan(b.indexOf(PIXEL_LIGHT));
-      expect(b.indexOf('pxf(pk)')).toBeLessThan(b.indexOf(PIXEL_OUT));
+      expect(b.indexOf('pxf(pq)')).toBeLessThan(b.indexOf(PIXEL_OUT));
       expect(() => twin(b)).not.toThrow();
     }
     expect(bands(sources[0], MAPS.seraphfall)).not.toContain('pxq(kd)');
@@ -222,6 +223,20 @@ describe('the bands in the twins', () => {
     expect(EDGES_FRAG).toMatch(/float gb\(ivec2 q\)/);
     // A REST pixel (the smoke's screen door) carries no surface on: no line on the floor by it.
     expect(EDGES_FRAG).toContain(`p=floor(r.w)==k&&z>0.?1./z:floor(r.w)==${KIND.REST}.?b.z:d`);
+  });
+
+  it('keeps a foe readable far off: no fade on his lines, a wide team line, a light haze', () => {
+    // The team line and the dark outline of a foe do not fade with distance.
+    expect(EDGES_FRAG).toContain(`k>=${KIND.FOE}.?1.:1.-`);
+    expect(EDGES_FRAG).not.toMatch(/tk>=0\.[^\n]*smoothstep/);
+    // Twelve offsets (ring 1, radius 2, diagonals); the outer ones beyond FOE_WIDE.
+    expect(EDGES_FRAG).toContain('for(int i=0;i<12;i++){vec4 b=g(q+nw(i))');
+    expect(EDGES_FRAG).toContain(`b.z>${FOE_WIDE}.`);
+    // Inside a body's cylinder the haze takes FOE_HAZE of its share, before the output.
+    const b = bands(sources[0], MAPS.highline);
+    const i = b.indexOf(`pq=pk*${FOE_HAZE}`);
+    expect(i).toBeGreaterThan(b.indexOf('#ifdef FLESH'));
+    expect(i).toBeLessThan(b.indexOf(PIXEL_OUT));
   });
 
   it('dithers the smoke: an ordered pattern that keeps the opacity on average', () => {

@@ -8,6 +8,7 @@ import { MAPS } from '../../src/shared/maps';
 import { MODES } from '../modes';
 import { SURVIVE_WAVES } from '../../src/client/conquest/data';
 import { ADVICE, FOE, HEADLINE } from './story';
+import type { SCENE_LABELS } from './story';
 
 export interface Briefing {
   headline: string;
@@ -22,6 +23,19 @@ export interface Briefing {
   /** What a defeat costs. */
   stake: string;
 }
+
+/** The briefing's picture (the user, 2026-12-16): one scene a kind of match, shared by the factions. */
+export type BriefingScene = keyof typeof SCENE_LABELS;
+
+/** The scene of a pending match: an attack on a rival or on neutral land, a defence, an uprising, a raid. */
+export const sceneOf = (p: Pending): BriefingScene =>
+  p.kind == 'attack'
+    ? p.enemy === undefined
+      ? 'frontier'
+      : 'assault'
+    : p.kind == 'counter'
+      ? 'defence'
+      : p.kind;
 
 /** The advisor's line for a pending match. */
 const adviceOf = (p: Pending): string =>

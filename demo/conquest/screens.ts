@@ -9,16 +9,16 @@ import {
 import { held } from '../../src/client/conquest/enemy';
 import type { Conquest } from '../../src/client/conquest/types';
 import { LEVELS } from '../lobby/labels';
-import { briefingOf } from './briefing';
+import { briefingOf, sceneOf } from './briefing';
 import { drawCrest } from './crest';
 import { showPicture } from './cinema/picture';
 import type { StoryArt } from './cinema/picture';
 import type { Stage } from './cinema/stage';
-import { factionKey } from './start';
 import { esc } from './frame';
 import { createConquestMap } from './map';
 import type { ConquestMap } from './map';
-import { DONE_TEXT, OVER_TEXT } from './story';
+import { recolour } from './recolour';
+import { DONE_TEXT, OVER_TEXT, SCENE_LABELS } from './story';
 
 /** Territories held by each faction and by none. */
 export const countsOf = (c: Conquest): { faction: number; n: number }[] => [
@@ -83,22 +83,30 @@ export const mapScreen = (
   };
 };
 
-/** A story picture: the advisors' and the endings' (scripts/art/conquest), loaded on demand. */
+/** A story picture: the briefings' and the endings' (scripts/art/conquest), loaded on demand. */
 const story = (stage: Stage, label: string, load: () => Promise<StoryArt>, motion: string) =>
   stage.own(showPicture(stage.frame, label, load, motion));
 
-/** The match waiting: the advisor, the territory, the mode, the goal, the foe, and Fight (and Back for an attack). */
+/** The match waiting: its scene in the player's colours (and the rival's), the territory, the mode, the goal, the foe, and Fight (and Back for an attack). */
 export const briefingScreen = (stage: Stage, c: Conquest, fight: () => void, back?: () => void) => {
   const b = briefingOf(c);
+  const p = c.pending!;
+  const scene = sceneOf(p);
   story(
     stage,
-    `The ${FACTION_NAMES[c.role]} advisor`,
+    SCENE_LABELS[scene],
     () =>
-      import('./story-advisors').then(a => ({
-        ...a,
-        pick: [a.TERRAN, a.HYOKO, a.KRIGARE][FACTIONS.indexOf(c.role)],
-      })),
-    `advisor-${factionKey(c.role)}`,
+      import('./story-briefings').then(a => {
+        const painted = {
+          assault: a.ASSAULT,
+          frontier: a.FRONTIER,
+          defence: a.DEFENCE,
+          uprising: a.UPRISING,
+          raid: a.RAID,
+        }[scene];
+        return { ...a, pick: recolour(painted, c.role, p.enemy) };
+      }),
+    `briefing-${scene}`,
   );
   stage.head.innerHTML =
     `<div class="stage-head"><span class="badge">${esc(b.headline)}</span><h3>${esc(b.territory)}</h3>` +

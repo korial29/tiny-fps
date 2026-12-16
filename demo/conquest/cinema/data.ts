@@ -29,6 +29,25 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
   'advisor-terran': [{ kind: 'scan', x: 163, y: 90, w: 62, h: 80 }],
   // The candle by the scroll.
   'advisor-hyoko': [{ kind: 'flicker', x: 196, y: 100, w: 16, h: 30 }],
+  // The briefings' scenes (scripts/art/conquest/assault.py and the others): their fires, the low
+  // sun, the flare, the rift.
+  'briefing-assault': [
+    { kind: 'flicker', x: 336, y: 130, w: 30, h: 24 },
+    { kind: 'flicker', x: 246, y: 92, w: 32, h: 30 },
+  ],
+  'briefing-frontier': [{ kind: 'pulse', x: 380, y: 32, w: 48, h: 48 }],
+  'briefing-defence': [
+    { kind: 'flicker', x: 294, y: 2, w: 48, h: 48 },
+    { kind: 'flicker', x: 198, y: 88, w: 26, h: 20 },
+    { kind: 'flicker', x: 454, y: 92, w: 26, h: 20 },
+    { kind: 'flicker', x: 124, y: 104, w: 32, h: 30 },
+  ],
+  // The burning banner on the hall, the torches and the fires on the barricade.
+  'briefing-uprising': [
+    { kind: 'flicker', x: 244, y: 58, w: 24, h: 34 },
+    { kind: 'flicker', x: 0, y: 100, w: 480, h: 80 },
+  ],
+  'briefing-raid': [{ kind: 'pulse', x: 70, y: 100, w: 170, h: 44 }],
   lost: [STANDS],
   // The light through the gates, and the throne room beyond.
   palace: [{ kind: 'pulse', x: 150, y: 0, w: 180, h: 180 }],

@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { decode } from '../art';
 import * as advisors from './story-advisors';
+import * as briefings from './story-briefings';
+import { PAINTED_OURS, PAINTED_THEIRS } from './recolour';
 import * as ends from './story-ends';
 import { HYOKO, KRIGARE, STORY_H, STORY_KEYS, STORY_W, TERRAN } from './story-art';
 
 describe("the conquest's story pictures", () => {
   it('are 480 x 180, the size of every story scene (the user, 2026-12-16)', () => {
     expect([STORY_W, STORY_H]).toEqual([480, 180]);
-    for (const f of [advisors, ends]) {
+    for (const f of [advisors, briefings, ends]) {
       expect([f.STORY_W, f.STORY_H, f.STORY_KEYS]).toEqual([480, 180, STORY_KEYS]);
     }
   });
@@ -19,6 +21,11 @@ describe("the conquest's story pictures", () => {
     ['advisor terran', advisors.TERRAN],
     ['advisor hyoko', advisors.HYOKO],
     ['advisor krigare', advisors.KRIGARE],
+    ['briefing assault', briefings.ASSAULT],
+    ['briefing frontier', briefings.FRONTIER],
+    ['briefing defence', briefings.DEFENCE],
+    ['briefing uprising', briefings.UPRISING],
+    ['briefing raid', briefings.RAID],
     ['conquest lost', ends.CONQUEST_LOST],
     ['the palace', ends.THE_PALACE],
   ])('%s fills its size, every pixel in its palette', (_, picture) => {
@@ -40,4 +47,19 @@ describe("the conquest's story pictures", () => {
     const all = [advisors.TERRAN, advisors.HYOKO, advisors.KRIGARE].map(p => p[1]);
     expect(new Set(all).size).toBe(3);
   });
+
+  it.each([
+    ['assault', briefings.ASSAULT, true],
+    ['frontier', briefings.FRONTIER, false],
+    ['defence', briefings.DEFENCE, true],
+    ['uprising', briefings.UPRISING, false],
+    ['raid', briefings.RAID, false],
+  ] as const)(
+    'paint the %s scene’s banners in the colours the game swaps',
+    (_, [palette], rival) => {
+      const colours = palette.match(/.{6}/g)!;
+      expect(colours).toContain(PAINTED_OURS[2]);
+      expect(colours.some(c => PAINTED_THEIRS.includes(c))).toBe(rival);
+    },
+  );
 });

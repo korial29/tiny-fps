@@ -72,7 +72,7 @@ export const serverBrowser = (parts: BrowserParts) => {
   };
   const fail = (server: string) => {
     parts.list.replaceChildren();
-    parts.text.textContent = 'No game server found. Ask whoever runs one for a link, or play Solo.';
+    parts.text.textContent = 'No game server found. Ask whoever runs one for a link, or play a Battle.';
     parts.note.classList.add('bad');
     parts.detail.textContent = server;
     parts.reachable?.(false);

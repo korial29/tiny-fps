@@ -9,8 +9,8 @@ import os
 from PIL import Image, ImageDraw
 
 W, H = 240, 135
-# The masks below cover MW x MH: room for the widest canvas (conquest.py's 320 x 120 intros).
-MW, MH = 320, 135
+# The masks below cover MW x MH: room for the widest canvas (the conquest's 480 x 180 story pictures).
+MW, MH = 480, 180
 REFS = os.environ.get('ART_REFS', os.path.expanduser('~/dev/tiny-fps-refs'))
 BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
 SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -24,8 +24,11 @@ def mask(draw):
     """A mask (a set of pixels) of what draw(d) paints in 1 on a PIL drawing."""
     im = Image.new('L', (MW, MH), 0)
     draw(ImageDraw.Draw(im))
-    a = im.load()
-    return {(x, y) for y in range(MH) for x in range(MW) if a[x, y]}
+    a, at = im.load(), im.getbbox()
+    if not at:
+        return set()
+    x0, y0, x1, y1 = at
+    return {(x, y) for y in range(y0, y1) for x in range(x0, x1) if a[x, y]}
 
 
 def poly(*pts):

@@ -4,9 +4,9 @@ const CARDS: { kind: Kind; tag: string; name: string; pitch: string; pic: string
   {
     kind: 'solo',
     tag: 'OFFLINE',
-    name: 'Solo',
+    name: 'Battle',
     pitch: 'Play against bots, offline.',
-    pic: 'SOLO',
+    pic: 'BATTLE',
   },
   {
     kind: 'multi',
@@ -17,7 +17,7 @@ const CARDS: { kind: Kind; tag: string; name: string; pitch: string; pic: string
   },
 ];
 
-/** The first step's two cards, in the look of the mode cards; `pick` runs with the way chosen. */
+/** The first step's cards (Battle, Multiplayer), in the look of the mode cards; `pick` runs with the way chosen. */
 export const playCards = (root: HTMLElement, pick: (kind: Kind) => void) => {
   for (const c of CARDS) {
     const card = document.createElement('button');

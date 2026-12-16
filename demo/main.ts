@@ -235,7 +235,7 @@ const step = (n: number, way: Kind) => {
   // A conquest screen is the conquest's own step, past the modes (conquest/index.ts).
   const camp: View | undefined = history.state?.camp;
   const path = camp ? CONQUEST_PATH : PATHS[kind];
-  const here = camp ? 2 : n;
+  const here = camp ? 1 : n;
   const id = path[here];
   $('play').hidden = id != 'play';
   $('lobby').hidden = id != 'games';
@@ -247,8 +247,6 @@ const step = (n: number, way: Kind) => {
   if (!camp) {
     conquest.hide();
   }
-  // The conquest is solo's alone.
-  conquestCardEl.hidden = kind != 'solo';
   form.dataset.way = kind;
   $('steps').replaceChildren(
     ...path.map((s, i) => {
@@ -315,19 +313,19 @@ const conquest = createConquest({
     return game;
   },
   leave: () => leave(),
-  // The modes step, entry 1: back through the history when it holds it, else in its place.
+  // The first step, entry 0: back through the history when it holds it, else in its place.
   title: () => {
-    if (at() > 1 && first <= 1) {
-      history.go(1 - at());
+    if (at() > 0 && first == 0) {
+      history.go(-at());
     } else {
-      history.replaceState({ n: 1, kind: 'solo' }, '');
-      step(1, 'solo');
+      history.replaceState({ n: 0, kind: 'solo' }, '');
+      step(0, 'solo');
     }
   },
 });
 // The conquest's scenes play their own themes: the title page's waits under them.
 conquest.onScene(cue => theme.hold(scored(cue)));
-const conquestCardEl = conquestCard($('modes'), conquest.open);
+conquestCard($('play'), conquest.open);
 $('back').addEventListener('click', () => back(at() - 1));
 $('next').addEventListener('click', () => ahead(at() + 1));
 $('create').addEventListener('click', () => ahead(at() + 1));

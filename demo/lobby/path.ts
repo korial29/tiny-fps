@@ -1,10 +1,10 @@
-// The title page's steps. Solo goes mode, map, settings; multiplayer first lists the games on a
+// The title page's steps (the first one offers Conquest, Battle = 'solo', and Multiplayer). Battle goes mode, map, settings; multiplayer first lists the games on a
 // server, and creating one then goes through the same three steps. Each step is a history entry.
 export type Kind = 'solo' | 'multi';
 export type StepId = 'play' | 'games' | 'mode' | 'map' | 'setup' | 'conquest';
 
-/** The conquest's screens come after the mode step, as one step with its own history entries (conquest/index.ts). */
-export const CONQUEST_PATH: StepId[] = ['play', 'mode', 'conquest'];
+/** The conquest's screens come straight after the first step's Conquest card, as one step with its own history entries (conquest/index.ts). */
+export const CONQUEST_PATH: StepId[] = ['play', 'conquest'];
 
 export const PATHS: Record<Kind, StepId[]> = {
   solo: ['play', 'mode', 'map', 'setup'],

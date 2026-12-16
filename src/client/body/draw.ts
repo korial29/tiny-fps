@@ -161,8 +161,8 @@ export const drawOf =
       }
       if (st.hunter) {
         for (const part of hunterView(st.build)) {
-          // The hip's disc is in his hand while it is the weapon, and not on him until his rank
-          // gives it (the user, 2026-11-26; ranks 2026-12-16).
+          // The hip's disc is in his hand while it is the weapon, and not on him until he finds
+          // it on a rack (the user, 2026-11-26).
           // Chosen, it stays on the belt until the hand has it (DISC_DRAW.grab).
           const noDisc =
             (!!st.me?.rifled && st.discHeld >= DISC_DRAW.grab) ||
@@ -436,7 +436,7 @@ export const drawOf =
         // (the user, 2026-11-24: not only the first), once the arm is up, in time with their
         // sound (combat.ts, shing()), and back in.
         wristHousing(out, s.pos[J.HAND_R], s.rot[J.FOREARM_R], 1, pieces);
-        // The wrist laser beside it, once his rank gives it.
+        // The wrist laser beside it, once found on a rack.
         if ((st.me?.flak ?? -1) >= 0) {
           for (const [key, vertices, at, q] of kit.hunter.repeaterPieces(
             s.pos[J.HAND_R],

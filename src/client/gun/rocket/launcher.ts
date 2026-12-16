@@ -46,7 +46,7 @@ export const drumFull = (lod: number): number[] => {
 };
 
 const whole: number[][] = [];
-/** The whole gun at rest at `lod`, its model's budget and muzzle measured on it. Made once a level. */
+/** The whole gun at rest at `lod`: as a rack shows it. Made once a level. */
 export const launcherWhole = (lod: number): number[] => {
   if (!whole[lod]) {
     const out = launcher(lod).slice();

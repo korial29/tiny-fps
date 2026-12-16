@@ -6,7 +6,7 @@ import type { ClientText } from '../../shared/protocol/text';
 import type { Choice, SocketLike } from '../../shared/types';
 import { AIRS } from '../sfx/air';
 import { SONGS } from '../sfx/songs/songs';
-import { build } from '../../shared/world';
+import { build, racksOf } from '../../shared/world';
 import { armPixelSize, onPixel, pixelOn, setPixel } from '../options/pixel';
 import { createAudio, savedMute, toggleMute } from '../sfx/audio';
 import { createHud } from '../hud/create';
@@ -16,6 +16,7 @@ import { createPredictor } from './predict';
 import { createPacing } from './pacing';
 import { BARE, createRenderer } from '../render';
 import { STEPS } from '../hud/loading';
+import { createLobby } from '../hud/lobby';
 import { createXpEvents } from '../profile/events';
 import { createXpBar } from '../profile/bar';
 import { createRun } from '../profile/run';
@@ -62,6 +63,11 @@ export const play = (
   quitNote?: string,
   /** The seed of the generated map played (TinyFpsOptions.seed). */
   seed?: number,
+  /**
+   * The room plays conquest's progression (Rules.ranked, the roster's word): the rank's kit, no
+   * racks, the XP bar and the insignia, and the class kept for the match.
+   */
+  ranked = false,
 ): { destroy(): void; setRole(role: number): void } => {
   const wrap = document.createElement('div');
   const root = wrap.attachShadow({ mode: 'open' });
@@ -78,10 +84,23 @@ export const play = (
       document.exitPointerLock?.();
       quit();
     },
+    // After the character screen, the pause menu's Character opens that screen again (the user,
+    // 2026-11-25), over the paused game, on what the player wears. Not in a ranked room
+    // (conquest): the class is kept for the match (the user, 2026-12-16).
+    cast && !ranked
+      ? () => {
+          s.recast?.destroy();
+          s.recast = createLobby(screen, world.def, pick, s.worn, lock, lock !== undefined);
+        }
+      : undefined,
     quitNote,
+    ranked,
   );
 
   const world = build(looked(mapOf(key, lookMode(), seed)));
+  if (ranked) {
+    world.ranked = true;
+  }
   if (world.def.rovers?.length || world.def.ships?.length) {
     import('../vehicle/targeting')
       .then(
@@ -150,15 +169,25 @@ export const play = (
   } catch {
     // No WebGL2: stay connected, say so on the title screen.
   }
-  // The profile's XP bar over the match, and the XP of each of the own deeds (profile/).
-  const profile = createProfile();
-  const xpHud = createXpBar(screen, profile);
-  const xp = createXpEvents(
-    createRun(profile, g => xpHud.gain(g)),
-    profile,
-  );
+  // The profile's XP bar over the match, and the XP of each of the own deeds (profile/): in a
+  // ranked room alone (conquest, the user, 2026-12-16).
+  const profile = ranked ? createProfile() : undefined;
+  const xpHud = profile && createXpBar(screen, profile);
+  const xp =
+    profile &&
+    createXpEvents(
+      createRun(profile, g => xpHud!.gain(g)),
+      profile,
+    );
   const bases = world.def.teams.map(t => t.base);
-  const lists = { bases };
+  // No rack in a ranked room (racksOf()).
+  const racks = racksOf(world).map(t => t.rack);
+  const blades = racksOf(world).map(t => t.blade);
+  const rails = racksOf(world).map(t => t.rail);
+  const rifles = racksOf(world).map(t => t.rifle);
+  const flaks = racksOf(world).map(t => t.flak);
+  const rockets = racksOf(world).map(t => t.rocket);
+  const lists = { bases, racks, blades, rails, rifles, flaks, rockets };
   /** What the own player picked, as last told or answered: drawn at once, and sent to the host, whose roster dresses everyone. */
   const picked: Choice & { body: number } = { body: 0 };
   const pick = (c: Choice & { body: number }) => {
@@ -228,6 +257,7 @@ export const play = (
     hunt,
     vision,
     targeting: undefined,
+    recast: undefined,
     lock,
     started: cast,
     played: false,
@@ -333,7 +363,8 @@ export const play = (
       preview.clear();
       document.removeEventListener('keydown', onKey);
       botcam.destroy();
-      xpHud.destroy();
+      xpHud?.destroy();
+      s.recast?.destroy();
       ctl.destroy();
       audio.destroy();
       unpixel();

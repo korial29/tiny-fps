@@ -1,3 +1,4 @@
+import { buildOf } from '../../../shared/kit';
 import { PHASE, armable } from '../../../shared/station';
 import { lookMode } from '../../survival/look';
 import { gather } from '../../render/lights';
@@ -43,6 +44,10 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     // A new look's first picture and the haircut samples render one at a time between frames;
     // the selectors stay responsive while they warm up. Then the picture moves on in the frame.
     preview.frame(now, rd, me);
+    // The character screen open in the match: its picture by this renderer, before the view too.
+    s.recast?.paint(now, (into, c, shot) =>
+      rd!.portrait(into, me, buildOf(c, world.def), s.colors.get(s.you.id) ?? '', c, shot),
+    );
     if (s.step == 2) {
       progress((s.step = 3));
       return true;

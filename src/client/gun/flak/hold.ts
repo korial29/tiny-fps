@@ -1,6 +1,8 @@
 // How the flak shotgun is held and broken open (the user, 2026-12-01): the point taken for its butt,
 // its muzzles, where its barrels and its shells are, opened, and the left hand on its fore-end. No DOM.
 import type { Vec3 } from '../../mesh';
+import { flakBarrels } from './barrels';
+import { flak } from './fixed';
 import { FLAK_BREECH, FLAK_GRIP, FLAK_HINGE, FLAK_MUZZLES, hinged } from './constants';
 import { opening, shellsOut } from './steps';
 import { FLAK_CRADLE } from './data';
@@ -81,4 +83,22 @@ export const flakCradle = (at: Vec3, ax: Vec3[], s0: number): [Vec3, Vec3, Vec3]
     fw,
     fing,
   ];
+};
+
+const whole: number[][] = [];
+/** The whole gun shut, its barrels on its hinge, at `lod`: as a rack shows it. Made once a level. */
+export const flakShut = (lod: number): number[] => {
+  if (whole[lod]) {
+    return whole[lod];
+  }
+  const out = [...flak(lod)];
+  const b = flakBarrels(lod);
+  for (let i = 0; i < b.length; i += 10) {
+    out.push(...b.slice(i, i + 10));
+    const k = out.length - 10;
+    for (let j = 0; j < 3; j++) {
+      out[k + j] += FLAK_HINGE[j];
+    }
+  }
+  return (whole[lod] = out);
 };

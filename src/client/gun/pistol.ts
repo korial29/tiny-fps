@@ -1,6 +1,6 @@
 // The Hunter's pistol (the user, 2026-11-26: angular with rounded edges, after his shoulder
 // cannon, tribal and dirty, its screen set into the body without a lit outline). It takes the
-// place of the plasma gun's model in his hand, in the gun's model space and on its
+// place of the plasma gun's model in his hand and on his rack, in the gun's model space and on its
 // marks: the grip round the origin, the muzzle at HUNTER_MUZZLE (raised level with the screen), the screen on the back face through BACK
 // facing BACK_N, where readout() draws its count. x is to the right, y up, -z forward.
 import { glow, tri } from '../flag/flag';

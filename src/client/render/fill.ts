@@ -11,7 +11,7 @@ import type { CtfScene } from '../flag/flag';
 import type { Vec3 } from '../mesh';
 import { hookIn } from '../ninja/wind';
 import type { Prints } from './prints';
-import { battery, cell, kit, vest } from './props';
+import { battery, cell, kit, racks, vest } from './props';
 import { JOINT, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Pieces } from './store';
@@ -138,6 +138,18 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       arms.drawDrops(v);
       // A deathmatch has no flag base either.
       (isFfa() ? [] : (ctf?.bases ?? [])).forEach((at, team) => base(v, at, teamRgb(team), now));
+      racks(
+        v,
+        ctf?.racks,
+        ctf?.blades,
+        now,
+        ctf?.rails,
+        ctf?.rifles,
+        pieces,
+        ctf?.rackSet,
+        ctf?.flaks,
+        ctf?.rockets,
+      );
       ctf?.packs?.forEach(at => kit(v, at, now));
       ctf?.ammo?.forEach(at => cell(v, at, now, ctf.rackSet));
       ctf?.cells?.forEach(at => battery(v, at, now, ctf.rackSet));

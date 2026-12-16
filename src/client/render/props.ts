@@ -1,12 +1,16 @@
-// The things lying on the roofs: the health packs (a white box with a glowing green cross, bobbing) and the armour. Pure functions of the
+// The things lying on the roofs: a gun rack (a yellow stand with a gun turning over
+// it), the health packs (a white box with a glowing green cross, bobbing) and the armour. Pure functions of the
 // place and the clock, in the renderer's vertex format. Lit and shadowed, but the glow parts.
-import { tri } from '../flag/flag';
-import { GILT, GLOSS, STRIDE, basis, dim, place, solid } from '../mesh';
+import { RACK_R } from '../../shared/constants/guns';
+import { GLOW, glow, ring, tri } from '../flag/flag';
+import { GILT, GLOSS, STRIDE, basis, dim, place, segment, solid } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { mesh } from './store';
 import type { Pieces } from './store';
+import { kit as models } from '../classes/kit';
+import { arms } from '../weapons/kit';
 
 /**
  * The packs of `all` whose bit is set in `mask`, if any: the ones that are there to take. The bits
@@ -16,16 +20,237 @@ export const packsOf = (all: readonly Vec3[] = [], mask = 0, from = 0): Vec3[] =
   all.filter((_, n) => Math.floor(mask / 2 ** (from + n)) % 2 === 1);
 
 /**
- * How a class sees the ammo and cell packs (cell(), battery()): the standard look (marine,
- * astronaut), the Hunter's, the ninja's, or none for a class that takes nothing from them (the
- * xenomorph). Named after the weapon racks that showed each class its own weapons before the
- * ranks gave them (the user, 2026-12-16).
+ * Which weapons a player's racks show: the standard ones (marine, astronaut), the Hunter's own (his
+ * pistol, harpoon, shoulder cannon and disc on the gun, katana, rail gun and rifle points), the
+ * ninja's (his shuriken, yumi, kusarigama and bombs on the same points, the user, 2026-11-30), or none
+ * for a class that takes nothing from them (the xenomorph). The flak shotgun's rack is shown to
+ * the standard set ('gear': the marine's kit, the astronaut's too), and to the Hunter with his wrist
+ * laser on it.
  */
 export type RackSet = 'gear' | 'hunter' | 'ninja' | 'none';
 
-/** The pack look of a class: by its kit's `hunter`, `ninja` and `gear`. */
+/** The rack set of a class: by its kit's `hunter`, `ninja` and `gear`. */
 export const rackSetOf = (kit: { gear: boolean; hunter?: boolean; ninja?: boolean }): RackSet =>
   kit.hunter ? 'hunter' : kit.ninja ? 'ninja' : kit.gear ? 'gear' : 'none';
+
+/**
+ * `v` (vertices in the renderer's format) moved so its box is centred on the origin and scaled so
+ * its longest side is `length` metres: the Hunter's pieces come in his model's frame and size.
+ */
+const fit = (v: readonly number[], length: number): number[] => {
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < v.length; i += STRIDE) {
+    for (let k = 0; k < 3; k++) {
+      lo[k] = Math.min(lo[k], v[i + k]);
+      hi[k] = Math.max(hi[k], v[i + k]);
+    }
+  }
+  const s = length / Math.max(...hi.map((h, k) => h - lo[k]), 1e-6);
+  const out = v.slice();
+  for (let i = 0; i < out.length; i += STRIDE) {
+    for (let k = 0; k < 3; k++) {
+      out[i + k] = (v[i + k] - (lo[k] + hi[k]) / 2) * s;
+    }
+  }
+  return out;
+};
+
+/**
+ * The Hunter's weapon over a rack of `kind`, centred, at its size on the rack (scale 1): his
+ * pistol (the gun in his bronze), the harpoon, the shoulder cannon, the disc and the wrist laser.
+ */
+const hunterWeapon = (kind: number): number[] =>
+  (hunterBuilt[kind] ??=
+    kind == 0
+      ? fit(arms.hunterGun(1), 0.42)
+      : kind == 1
+        ? fit(models.hunter.hunterHarpoon(0), 0.8)
+        : kind == 2
+          ? fit(models.hunter.hunter(0)['Shoulder laser'], 0.6)
+          : kind == 3
+            ? fit(models.hunter.discVertices(0), 0.45)
+            : fit(upright(models.hunter.repeaterWhole(1)), 0.5));
+const hunterBuilt: number[][] = [];
+
+/**
+ * The ninja's weapon over a rack of `kind`, centred: the shuriken standing on its edge, the yumi
+ * laid level, the kusarigama's sickle standing and the bomb, each at a size that reads from the roof.
+ */
+const ninjaWeapon = (kind: number): number[] =>
+  (ninjaBuilt[kind] ??=
+    kind == 0
+      ? fit(upright(models.ninja.shuriken(1)), 0.36)
+      : kind == 1
+        ? fit(level(models.ninja.yumi(1)), 1.1)
+        : kind == 2
+          ? fit(hung(), 0.6)
+          : fit(models.ninja.bomb(2), 0.36));
+const ninjaBuilt: number[][] = [];
+
+/**
+ * The kusarigama over its rack: the sickle standing, its blade out to the side, and its chain hung from
+ * the head, off the blade's plane: seen edge on, as it turns, it is still no stick.
+ */
+const hung = (): number[] => {
+  const out = fit(upright(models.ninja.sickle(1)), 0.5);
+  const end: Vec3 = [-0.06, -0.06, 0.1];
+  models.ninja.chain(out, [-0.1, 0.22, 0.015], end, 0.02, 1);
+  models.ninja.plumb(out, end, [0, -1, 0], 1);
+  return turned(out, 2, 0);
+};
+
+/** Vertices turned a quarter about x: what lay flat stands on its edge, facing forward. */
+const upright = (v: readonly number[]): number[] => turned(v, 1, 2);
+/** Vertices turned a quarter about z: what stood up lies level, along x. */
+const level = (v: readonly number[]): number[] => turned(v, 0, 1);
+/** `v` turned a quarter from axis `a` to axis `b` (positions and normals). */
+const turned = (v: readonly number[], a: number, b: number): number[] => {
+  const out = v.slice();
+  for (let i = 0; i < out.length; i += STRIDE) {
+    for (const o of [0, 3]) {
+      [out[i + o + a], out[i + o + b]] = [-v[i + o + b], v[i + o + a]];
+    }
+  }
+  return out;
+};
+
+/** The rocket launcher over its rack, centred, at its size there. */
+const rocketRack = () => (rocketBuilt ??= fit(arms.launcherWhole(1), 0.9));
+let rocketBuilt: number[] | undefined;
+
+/** The vertices over a rack of `kind` in `set`. */
+const weaponOf = (kind: number, set: RackSet): number[] =>
+  set == 'hunter'
+    ? hunterWeapon(kind)
+    : set == 'ninja'
+      ? ninjaWeapon(kind)
+      : [arms.gun, arms.gun, arms.railgun, arms.rifle, arms.flakShut, rocketRack][kind](0);
+
+/** The scale a rack's weapon is drawn at: the Hunter's and the ninja's come fitted. */
+const scaleOf = (kind: number, set: RackSet) =>
+  set == 'hunter' || set == 'ninja' || kind == 5 ? 1 : kind == 3 ? 1.2 : kind == 4 ? 1.3 : 1.5;
+
+/** A rack's rotating rigid weapon, made once in model space. */
+export const rackWeapon = (kind: number, set: RackSet = 'gear') =>
+  mesh(set == 'gear' ? `rack-weapon-${kind}` : `rack-weapon-${set}-${kind}`, out => {
+    const v = weaponOf(kind, set);
+    const a = room(out, v.length);
+    for (let i = 0; i < v.length; i++) {
+      a[i] = v[i];
+    }
+    out.length = v.length;
+  });
+
+/** A rack's stand: its post's shade of the stand's colour, height and thickness, the dish's height. */
+const STAND_DARK = 0.45;
+const POST_HIGH = 0.72;
+const POST_K = 0.06;
+const DISH_Y = 0.74;
+/** Its ring on the roof: its height and width, its glow and how fast that pulses (radians a second). */
+const RING_Y = 0.045;
+const RING_W = 0.07;
+const RING_GLOW = 1.2;
+const PULSE = 2.5;
+/** The weapon over it: how high it floats, how far and fast it bobs, how fast it turns (radians a second). */
+const HOVER = 1.05;
+const BOB = 0.04;
+const BOB_RATE = 2;
+const SPIN = 0.8;
+
+/**
+ * A rack at `at` (a point on a top): a post and a dish, a ring on the roof of the radius that gives
+ * the weapon, and the weapon over it: the gun, or by `kind` the katana (1), crackling, the rail
+ * gun (2), the laser rifle (3), the flak shotgun (4) or the rocket launcher (5); the Hunter's own weapon on those points
+ * when `set` is 'hunter'.
+ */
+export const rack = (
+  out: Out,
+  at: Vec3,
+  rgb: number[],
+  t: number,
+  kind = 0,
+  pieces?: Pieces,
+  set: RackSet = 'gear',
+) => {
+  const dark = rgb.map(c => c * STAND_DARK);
+  segment(
+    out,
+    solid(1, 1, [1, 1], [0, 0]),
+    at,
+    [at[0], at[1] + POST_HIGH, at[2]],
+    [1, 0, 0],
+    1,
+    POST_K,
+    dark,
+  );
+  const [x, y, z] = at;
+  place(
+    out,
+    solid(1, 0, [1, 1]),
+    [x, y + DISH_Y, z],
+    basis(0, 0),
+    [0, 0, 0],
+    [0.3, 0.035, 0.3],
+    rgb,
+  );
+  const from = out.length;
+  ring(out, [x, y + RING_Y, z], RACK_R - RING_W, RACK_R, rgb);
+  glow(out, from, RING_GLOW * GLOW * (0.7 + 0.3 * Math.sin(t * PULSE)));
+  const over: Vec3 = [x, y + HOVER + BOB * Math.sin(t * BOB_RATE), z];
+  const ax = basis(t * SPIN, 0);
+  if (kind == 1 && set == 'gear') {
+    // Lying level, turning about its middle, 42 cm ahead of the grip.
+    arms.sword(out, over.map((v, i) => v - ax[2][i] * 0.42) as Vec3, ax, 0, t);
+  } else if (pieces) {
+    const half = t * 0.4;
+    pieces.push({
+      m: rackWeapon(kind, set),
+      q: [0, Math.sin(half), 0, Math.cos(half)],
+      t: over,
+      k: scaleOf(kind, set),
+      // The Hunter's pistol, scuffed as in his hand.
+      w: kind == 5 || (set == 'hunter' && kind == 0 && 3),
+    });
+  } else {
+    place(out, weaponOf(kind, set), over, ax, [0, 0, 0], scaleOf(kind, set));
+  }
+};
+
+/**
+ * The stand's colour: every rack serves both teams, so it is a neutral yellow rather than a team's
+ * red or blue.
+ */
+export const RACK_RGB = [1, 0.78, 0.12];
+
+/**
+ * Each team's gun rack, katana rack, rail gun rack, laser rifle rack, flak shotgun rack and rocket
+ * launcher rack, where it has them, as the own class sees them (`set`): none at all for a class that
+ * takes nothing from them, the last two only for a class that takes them (`set` 'gear'), and the
+ * rocket launcher's for the Hunter too, whose wrist laser (his kind 4) is on it.
+ */
+export const racks = (
+  out: Out,
+  guns: readonly (Vec3 | undefined)[] = [],
+  blades: readonly (Vec3 | undefined)[] = [],
+  t = 0,
+  rails: readonly (Vec3 | undefined)[] = [],
+  rifles: readonly (Vec3 | undefined)[] = [],
+  pieces?: Pieces,
+  set: RackSet = 'gear',
+  flaks: readonly (Vec3 | undefined)[] = [],
+  rockets: readonly (Vec3 | undefined)[] = [],
+) =>
+  set != 'none' &&
+  [
+    guns,
+    blades,
+    rails,
+    rifles,
+    ...(set == 'gear' ? [flaks, rockets] : set == 'hunter' ? [rockets] : []),
+  ].forEach((list, kind) =>
+    list.forEach(at => at && rack(out, at, RACK_RGB, t, kind, pieces, set)),
+  );
 
 /** The faces of a cube: the normal and the two edges. */
 const FACES: Vec3[][] = [

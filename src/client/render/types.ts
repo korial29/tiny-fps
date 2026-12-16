@@ -100,7 +100,7 @@ export interface Renderer {
     /** gather() in lights.ts: at most MAX_LIGHTS, the first MAX_SHADOWS shadowed spots mapped, besides the sun. */
     lights: Light[],
     body?: Body,
-    /** The bases, the flags and the health packs: drawn lit, casting shadows, with the other players. */
+    /** The bases, the flags, the racks and the health packs: drawn lit, casting shadows, with the other players. */
     ctf?: CtfScene,
     /** The plasma balls, the flashes and the sparks: they glow and cast no shadow. */
     tracer?: Tracer,

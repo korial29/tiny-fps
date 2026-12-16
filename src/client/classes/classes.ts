@@ -48,7 +48,12 @@ import { drawHarpoon, harpoonFeed, hunterHarpoon } from '../hunter/harpoon/draw'
 import { stubs } from '../hunter/marine';
 import { hunter } from '../hunter/model';
 import { settle, supple, swing } from '../hunter/motion';
-import { repeaterAll, repeaterMuzzle, repeaterPieces } from '../hunter/repeater/draw';
+import {
+  repeaterAll,
+  repeaterMuzzle,
+  repeaterPieces,
+  repeaterWhole,
+} from '../hunter/repeater/draw';
 import { READY } from '../hunter/repeater/data';
 import { aimArm, aimRunner, raise as raiseLaser } from '../hunter/repeater/view';
 import { absOf } from '../xeno/abs';
@@ -211,6 +216,7 @@ export const classes = {
     repeaterAll,
     repeaterMuzzle,
     repeaterPieces,
+    repeaterWhole,
     wristComputer,
     // Posed each frame: his rig and its guard, the cannon folded and unfolded, the repeater raised
     // (and its READY, which the entry reads, so that its data file leaves the entry).

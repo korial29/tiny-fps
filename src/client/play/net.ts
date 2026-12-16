@@ -70,7 +70,7 @@ export interface NetState {
   picked: Choice & { body: number };
   /** What he wears, the parts he never picked as his id gives them. */
   worn: Choice & { body: number };
-  /** How the own class sees the ammo and cell packs (rackSetOf()). */
+  /** Which weapons the own class sees on the racks. */
   rackSet: RackSet;
   /** The own class's health at most (Kit.hp), for the face. */
   hpMax: number;
@@ -108,8 +108,8 @@ export interface NetDeps {
   label: (id: number, el: HTMLElement) => void;
   count: HTMLElement;
   beast: (id: number) => boolean;
-  /** The own deeds' XP (profile/events.ts). */
-  xp: XpEvents;
+  /** The own deeds' XP (profile/events.ts): a ranked room's alone (conquest), absent elsewhere. */
+  xp?: XpEvents;
   /** Sends a message to the host. */
   send: (m: ClientText) => void;
   /** A hit-stop of the drawn clock only, seconds (Melee.hold). */
@@ -117,6 +117,9 @@ export interface NetDeps {
 }
 
 /** The socket's `onmessage`: the snapshots and the text messages of the host, applied to the match. */
+/** The roster with each player's rank as the HUD shows it: a ranked room's alone (NetState.ranks). */
+const ranked = (st: NetState) => st.roster.map(p => ({ ...p, rank: st.ranks.get(p.id) }));
+
 export const createNet = (
   st: NetState,
   {
@@ -205,7 +208,7 @@ export const createNet = (
           if (line) {
             hud.banner(line.text, line.team);
           }
-          xp.beat(beat, st.match, s, st.you);
+          xp?.beat(beat, st.match, s, st.you);
           if (beat.kind == 'start') {
             hud.frags(0);
             hud.hurtArcs(0, 0, 0, 0, false);
@@ -274,12 +277,13 @@ export const createNet = (
     if (m?.t == 'roster') {
       st.roster = m.players;
       setWave(m.wave ?? 0);
-      xp.wave(m.wave ?? 0);
+      xp?.wave(m.wave ?? 0);
       setKin(m.players);
       st.colors = new Map(st.roster.map(p => [p.id, p.color]));
       st.names = new Map(st.roster.map(p => [p.id, p.name]));
       st.teams = new Map(st.roster.map(p => [p.id, p.team]));
-      st.ranks = new Map(st.roster.map(p => [p.id, p.rank ?? 1]));
+      // Ranks show in a ranked room alone (conquest, the user, 2026-12-16): no insignia elsewhere.
+      st.ranks = new Map(world.ranked ? st.roster.map(p => [p.id, p.rank ?? 1]) : []);
       tags.forEach((el, id) => label(id, el));
       rd?.wear(
         new Map(st.roster.map(p => [p.id, buildOf(p, world.def)])),
@@ -309,9 +313,11 @@ export const createNet = (
         role: roleOf(own?.role, world.def),
       };
       hud.wear(build, st.worn, offered(world.def, st.lock));
-      // His rank, as the host has it (the roster's): his health at most and his weapons (rank/).
-      predictor.you(st.you.id, st.you.team, own?.role, st.teams, own?.rank ?? 1);
-      const kit = kitOf(own?.role, world.def, own?.rank ?? 1);
+      // In a ranked room (conquest) his rank, as the host has it (the roster's): his health at most
+      // and his weapons (rank/). Elsewhere the class's own kit, as the host's.
+      const grade = world.ranked ? (own?.rank ?? 1) : undefined;
+      predictor.you(st.you.id, st.you.team, own?.role, st.teams, grade);
+      const kit = kitOf(own?.role, world.def, grade);
       st.rackSet = rackSetOf(kit);
       const weapon = kit.katana ? WEAPON.BLADE : WEAPON.GUN;
       if (weapon !== st.defaultWeapon) {
@@ -319,7 +325,7 @@ export const createNet = (
       }
       if (isFfa()) {
         st.frags.set(m.frags);
-        hud.ranking(rank(st.roster, st.frags.map), st.you.id);
+        hud.ranking(rank(ranked(st), st.frags.map), st.you.id);
       }
       hud.magazines([kit.mag, kit.cap, kit.clip]);
       hud.life(kit.hp);
@@ -339,7 +345,7 @@ export const createNet = (
         st.roster.find(p => p.id == id)?.team ?? 0,
       ];
       hud.feed(who(m.by), who(m.who), m.how, m.arm);
-      xp.frag(m, st.you, id => st.teams.get(id));
+      xp?.frag(m, st.you, id => st.teams.get(id));
       // The weapon that put him down throws his limp body its own way (ragdoll/blows.ts).
       tell(m.who, m.how, !!st.match?.players.find(q => q.id == m.by)?.rifled);
       // A glory kill: heard where the victim lies (the user, 2026-11-16).
@@ -363,7 +369,7 @@ export const createNet = (
       }
       if (isFfa()) {
         st.frags.add(m.by, m.n);
-        hud.ranking(rank(st.roster, st.frags.map), st.you.id);
+        hud.ranking(rank(ranked(st), st.frags.map), st.you.id);
       }
       if (m.by == st.you.id) {
         // A gun's kill: its own marker and sound, apart from a plain hit's.
@@ -394,11 +400,13 @@ export const createNet = (
         lost: m.lost,
         top: m.top,
         // The own XP of the match and every player's rank, for the end screen.
-        xp: xp.end(m, st.you),
+        xp: xp?.end(m, st.you),
         ranks: st.ranks,
       };
       // The match is over: the host takes the profile's rank now (a promotion), for the next spawn.
-      send({ t: 'body', ...st.picked, rank: xp.rank() });
+      if (xp) {
+        send({ t: 'body', ...st.picked, rank: xp.rank() });
+      }
       if (m.top) {
         // Deathmatch: the line follows the ids at the top.
         audio.say(endLine(m.top, st.you.id));

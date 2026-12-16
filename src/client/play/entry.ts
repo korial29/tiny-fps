@@ -68,6 +68,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   }
   /** The game played: survival draws the scene neutral (survival/look.ts), so a change mounts it afresh as a new map does. */
   let mode = modeOf(opts.mode);
+  /** The room plays conquest's progression (TinyFpsOptions.ranked): the roster's word wins. */
+  let ranked = !!opts.ranked;
   setLook(mode);
   if (isSurvival()) {
     // Survival's crawlers and zombies too: on their way while the character screen shows.
@@ -130,6 +132,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     const key = map;
     const played = mode;
     const drawn = seed;
+    const progress = ranked;
     const loader = createLoader(container, looked(mapOf(key, played, drawn)));
     let live: { destroy(): void; setRole(role: number): void } | undefined;
     /** What the scene is told before it starts: the last roster, then all that comes meanwhile. */
@@ -217,6 +220,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         opts.lockRole ? first : undefined,
         opts.quitNote,
         drawn,
+        progress,
       );
       // The game first in its container, the loading screen over it.
       container.append(loader.el);
@@ -271,10 +275,16 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     const said = tally.take(m);
     if (m?.t == 'roster') {
       [told, roster] = [ev.data as string, m.players];
-      if (mapKey(m.map) != map || modeOf(m.mode) != mode || m.seed !== seed) {
+      if (
+        mapKey(m.map) != map ||
+        modeOf(m.mode) != mode ||
+        m.seed !== seed ||
+        !!m.ranked != ranked
+      ) {
         map = mapKey(m.map);
         mode = modeOf(m.mode);
         seed = m.seed;
+        ranked = !!m.ranked;
         setLook(mode);
         scene?.destroy();
         mount();
@@ -306,8 +316,10 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
           mount();
           emit('start');
         },
+        undefined,
         first,
         !!opts.lockRole,
+        ranked,
       )
     : (mount(), undefined);
   return {

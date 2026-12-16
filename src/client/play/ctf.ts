@@ -1,4 +1,5 @@
 import type { PlayerState, Snapshot } from '../../shared/types';
+import { platesOf } from '../../shared/world';
 import type { build } from '../../shared/world';
 import { flagDraws } from '../flag/flag';
 import { packsOf } from '../render/props';
@@ -7,18 +8,32 @@ import type { RackSet } from '../render/props';
 /** What each team has by its base: the same lists in the order of the map's teams. */
 export interface TeamLists {
   bases: ReturnType<typeof build>['def']['teams'][number]['base'][];
+  racks: ReturnType<typeof build>['def']['teams'][number]['rack'][];
+  blades: ReturnType<typeof build>['def']['teams'][number]['blade'][];
+  rails: ReturnType<typeof build>['def']['teams'][number]['rail'][];
+  rifles: ReturnType<typeof build>['def']['teams'][number]['rifle'][];
+  /** The flak shotgun's racks (absent in older lists: none). */
+  flaks?: ReturnType<typeof build>['def']['teams'][number]['flak'][];
+  /** The rocket launcher's racks (absent in older lists: none). */
+  rockets?: ReturnType<typeof build>['def']['teams'][number]['rocket'][];
 }
 
-/** The flags, bases and packs the renderer and the lights draw, from the latest snapshot. */
+/** The flags, bases, racks and packs the renderer and the lights draw, from the latest snapshot. */
 export const ctfOf = (
   world: ReturnType<typeof build>,
   match: Snapshot,
   who: (id: number) => PlayerState | undefined,
-  { bases }: TeamLists,
+  { bases, racks, blades, rails, rifles, flaks, rockets }: TeamLists,
   rackSet: RackSet,
 ) => ({
   bases,
   flags: flagDraws(match.flags, bases, who),
+  racks,
+  blades,
+  rails,
+  rifles,
+  flaks,
+  rockets,
   rackSet,
   packs: packsOf(world.def.packs, match.packs),
   ammo: packsOf(world.def.ammo, match.packs, world.def.packs?.length),
@@ -41,7 +56,7 @@ export const ctfOf = (
       (world.def.vests?.length ?? 0),
   ),
   plates: packsOf(
-    world.def.plates,
+    platesOf(world),
     match.packs,
     (world.def.packs?.length ?? 0) +
       (world.def.ammo?.length ?? 0) +

@@ -10,6 +10,7 @@ import type { Brush, TeamDef, WorldDef } from '../../world';
 import { draws } from '../random';
 import type { Draw } from '../random';
 import { connect } from './connect';
+import { banners, building } from './dress';
 import { ATTEMPTS, PALETTES, SLAB } from './data';
 import type { Palette } from './data';
 import { parapets } from './edges';
@@ -17,9 +18,6 @@ import { place, reserve } from './place';
 import { plan } from './plan';
 import { walls } from './walls';
 import type { Vec3 } from './types';
-
-/** The sides a roof's facade takes, drawn a building. */
-const FACADES = [TEX.CONCRETE, TEX.GLASS, TEX.STEEL, TEX.CONCRETE];
 
 /**
  * A brush in the palette's colours where it has none of its own: glass and steel in theirs, the
@@ -76,26 +74,23 @@ export const highlineOf = (seed: number, look?: number): WorldDef | undefined =>
   const flip = flipAcross(length);
   const twin = twinAcross(length);
   const plaza = blocks[p.plaza];
-  const half = [
-    ...blocks
-      .filter(b => b.kind !== 'plaza')
-      .map(({ q: [x0, z0, x1, z1], h, kind }) => ({
-        ...roof(x0, z0, x1, z1, h, kind === 'tower' ? TEX.GLASS : d.pick(FACADES)),
-        tint: kind === 'tower' ? palette.glass : d.pick(palette.facades),
-      })),
+  const built = [
+    ...blocks.filter(b => b.kind !== 'plaza').map(b => building(d, b, palette)),
     ...c.brushes,
     ...o.brushes,
     ...v.half,
-    ...blocks.filter(b => b.kind !== 'plaza').flatMap(parapets),
+    ...blocks.filter(b => b.kind !== 'plaza').flatMap(b => parapets(b, palette.trim)),
   ];
+  // The tower's own brush comes first: its banners hang on it.
+  const half = [...built, ...banners(blocks[0], built.slice(1))];
   const [px0, , px1, pz1] = plaza.q;
   // The bridge is a steel deck over the street; the other plazas a building's roof.
   const centre = [
     p.shape === 'bridge'
       ? box([px0, plaza.h - SLAB, length - pz1], [px1, plaza.h, pz1], TEX.STEEL)
       : roof(px0, length - pz1, px1, pz1, plaza.h, TEX.CONCRETE),
-    ...parapets(plaza),
-    ...parapets(plaza).map(flip),
+    ...parapets(plaza, palette.trim),
+    ...parapets(plaza, palette.trim).map(flip),
     ...o.plaza,
     ...o.plaza.map(flip),
     ...v.centre,

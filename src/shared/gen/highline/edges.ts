@@ -1,12 +1,11 @@
 // The parapets round a generated Highline half's roofs (plan.ts): a low wall along every edge but
 // where a crossing meets it (Block.open), so that a fight on a roof does not end in the street.
 // A runner is stopped by one, never thrown over it (VAULT_DROP). No DOM, no Node API.
-import { box, pad } from '../../highline/brushes';
-import { RED } from '../../highline/constants';
-import { TEX } from '../../types';
+import { pad } from '../../highline/brushes';
+import { RED, TEAL } from '../../highline/constants';
 import type { Brush } from '../../world';
-import { PARAPET_H, RAIL } from './data';
-import type { Block } from './types';
+import { HIGH, PARAPET_H, RAIL } from './data';
+import type { Block, Vec3 } from './types';
 
 /** The stretches of [a, b] left once the openings are taken out, in order. */
 const cut = (a: number, b: number, holes: [number, number][]): [number, number][] => {
@@ -24,12 +23,15 @@ const cut = (a: number, b: number, holes: [number, number][]): [number, number][
   return out.filter(([p, q]) => q - p > 0.05);
 };
 
-/** The parapets of one roof: the tower's in its team's colour; none on the plaza's centre line. */
-export const parapets = (b: Block): Brush[] => {
+/**
+ * The parapets of one roof as painted trims: the tower's in its team's colour, the high route's
+ * TEAL (dress.ts HIGH), the others in `trim`; none on the plaza's centre line.
+ */
+export const parapets = (b: Block, trim: Vec3): Brush[] => {
   const [x0, z0, x1, z1] = b.q;
   const [y0, y1] = [b.h, b.h + PARAPET_H];
-  const wall = (p: [number, number, number], q: [number, number, number]) =>
-    b.kind === 'tower' ? pad(p[0], p[1], p[2], q[0], q[1], q[2], RED) : box(p, q, TEX.CONCRETE);
+  const tint = b.kind === 'tower' ? RED : b.kind === 'cell' && b.h >= HIGH ? TEAL : trim;
+  const wall = (p: Vec3, q: Vec3) => pad(p[0], p[1], p[2], q[0], q[1], q[2], tint);
   const holes = (edge: number) =>
     b.open.filter(([e]) => e === edge).map(([, p, q]): [number, number] => [p, q]);
   const out: Brush[] = [];

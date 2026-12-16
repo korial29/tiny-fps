@@ -156,6 +156,12 @@ export const JIB = 10;
 export const PYLON_HALF = 3;
 export const PYLON_WIDER = 2;
 export const PYLON_RISE: Range = [5, 9];
+/** A roof this high or higher is on the high route: glass faces, a steel deck, TEAL trims (dress.ts). */
+export const HIGH = 22;
+/** The camp's banners down the tower's faces: wide, long, and proud of the face. */
+export const BANNER_W = 6;
+export const BANNER_L = 12;
+export const BANNER_T = 0.3;
 /** Metres a crate or a pick-up keeps from its roof's edges. */
 export const INSET = 2.5;
 /** Metres a crate keeps from a crossing's lane and a pick-up, either way. */
@@ -174,6 +180,9 @@ export interface Palette {
   facades: Vec3[];
   glass: Vec3;
   steel: Vec3;
+  /** The painted façades and roofs, drawn a building, and the paint of the parapets' trims. */
+  paints: Vec3[];
+  trim: Vec3;
   sun: WorldDef['sun'];
   sky: WorldDef['sky'];
   fog: NonNullable<WorldDef['fog']>;
@@ -196,6 +205,12 @@ export const PALETTES: Palette[] = [
     ],
     glass: [1, 1, 1],
     steel: [1, 1, 1],
+    paints: [
+      [0.86, 0.78, 0.66],
+      [0.62, 0.68, 0.76],
+      [0.78, 0.56, 0.48],
+    ],
+    trim: [0.96, 0.96, 0.93],
     sun: { dir: [0.8, 0.6, 0], color: [2.6, 2.3, 1.8] },
     sky: [
       [0.04, 0.2, 0.72],
@@ -212,6 +227,12 @@ export const PALETTES: Palette[] = [
     ],
     glass: [1, 0.78, 0.62],
     steel: [1, 0.9, 0.8],
+    paints: [
+      [0.84, 0.6, 0.46],
+      [0.56, 0.5, 0.6],
+      [0.9, 0.74, 0.56],
+    ],
+    trim: [1, 0.9, 0.78],
     sun: { dir: [0.9, 0.3, 0], color: [3, 1.8, 1] },
     sky: [
       [0.14, 0.12, 0.36],
@@ -228,6 +249,12 @@ export const PALETTES: Palette[] = [
     ],
     glass: [0.85, 0.9, 0.95],
     steel: [0.9, 0.9, 0.92],
+    paints: [
+      [0.6, 0.64, 0.66],
+      [0.72, 0.66, 0.58],
+      [0.5, 0.56, 0.62],
+    ],
+    trim: [0.92, 0.92, 0.9],
     sun: { dir: [0.3, 0.95, 0], color: [1.9, 1.9, 1.95] },
     sky: [
       [0.42, 0.46, 0.52],
@@ -236,15 +263,23 @@ export const PALETTES: Palette[] = [
     fog: [0.72, 0.74, 0.76, 0.0032],
   },
   {
+    // A low sun from +x, as noon's: from -x it lit the faces seen across the map head on, near
+    // white (the user, 2026-12-16); darker, warmer façades.
     name: 'dawn',
     facades: [
-      [0.86, 0.9, 1],
-      [0.92, 0.88, 0.96],
-      [0.8, 0.86, 0.94],
+      [0.76, 0.74, 0.78],
+      [0.8, 0.74, 0.72],
+      [0.7, 0.72, 0.78],
     ],
     glass: [0.8, 0.9, 1],
     steel: [0.88, 0.92, 1],
-    sun: { dir: [-0.88, 0.32, 0], color: [1.7, 1.35, 1.45] },
+    paints: [
+      [0.66, 0.58, 0.66],
+      [0.56, 0.62, 0.74],
+      [0.78, 0.64, 0.58],
+    ],
+    trim: [0.92, 0.86, 0.84],
+    sun: { dir: [0.88, 0.32, 0], color: [1.5, 1.2, 1.1] },
     sky: [
       [0.1, 0.2, 0.5],
       [0.96, 0.76, 0.7],
@@ -260,6 +295,12 @@ export const PALETTES: Palette[] = [
     ],
     glass: [1, 0.82, 0.55],
     steel: [0.95, 0.85, 0.7],
+    paints: [
+      [0.76, 0.62, 0.44],
+      [0.6, 0.56, 0.5],
+      [0.82, 0.7, 0.5],
+    ],
+    trim: [0.98, 0.9, 0.74],
     sun: { dir: [0.6, 0.8, 0], color: [2.6, 1.9, 1.1] },
     sky: [
       [0.5, 0.4, 0.28],
@@ -276,6 +317,12 @@ export const PALETTES: Palette[] = [
     ],
     glass: [0.65, 0.85, 1],
     steel: [0.8, 0.88, 1],
+    paints: [
+      [0.42, 0.5, 0.7],
+      [0.56, 0.6, 0.76],
+      [0.36, 0.42, 0.58],
+    ],
+    trim: [0.86, 0.92, 1],
     sun: { dir: [0.5, 0.86, 0], color: [1.3, 1.5, 2.1] },
     sky: [
       [0.02, 0.04, 0.12],

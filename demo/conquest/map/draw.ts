@@ -8,11 +8,11 @@ import {
   FACTIONS,
 } from '../../../src/client/conquest/data';
 import type { Cause } from '../../../src/client/conquest/types';
-import { H, PAL, W } from './data';
+import { CREST_CELL, CREST_PAD, H, PAL, W } from './data';
 import type { Pt } from './data';
 import { CAUSE_COLOURS, ICONS } from './icons';
 import { imageOf } from './pixels';
-import { areas, IDS, indexOf, links } from './territories';
+import { areas, IDS, links } from './territories';
 import { overlay, paint } from './tint';
 import { world } from './world';
 
@@ -105,24 +105,72 @@ const figure = (
   });
 };
 
-/** A faction's crest at a point, with a soft shadow; dimmed when its capital is held by another. */
-const crest = (g: CanvasRenderingContext2D, f: number, at: Pt, dim: boolean) => {
-  const c = FACTION_COLOURS[f];
-  const rows = FACTION_CRESTS[f];
-  g.globalAlpha = 0.45;
-  figure(g, rows, at.x + 1, at.y + 1, { k: '#000', M: '#000', L: '#000', D: '#000' });
-  g.globalAlpha = dim ? 0.55 : 1;
-  figure(g, rows, at.x, at.y, { k: PAL.outline, M: c.main, L: c.light, D: c.dark });
-  g.globalAlpha = 1;
+const crests = new Map<string, HTMLCanvasElement>();
+
+/**
+ * A faction's crest on its plate, made once: the shield at CREST_CELL map pixels a cell on a dark
+ * plate with cut corners, a capital's plate framed in light and a little larger.
+ */
+const crestCanvas = (f: number, capital: boolean): HTMLCanvasElement => {
+  const key = `${f}${capital}`;
+  let c = crests.get(key);
+  if (!c) {
+    const rows = FACTION_CRESTS[f];
+    const col = FACTION_COLOURS[f];
+    const pad = capital ? CREST_PAD + 2 : CREST_PAD;
+    const w = rows[0].length * CREST_CELL + 2 * pad;
+    const h = rows.length * CREST_CELL + 2 * pad;
+    c = canvasOf(w + 1, h + 1);
+    const g = c.getContext('2d')!;
+    const plate = (x: number, y: number, ww: number, hh: number, fill: string) => {
+      g.fillStyle = fill;
+      g.fillRect(x + 1, y, ww - 2, hh);
+      g.fillRect(x, y + 1, ww, hh - 2);
+    };
+    plate(1, 1, w, h, PAL.shadow);
+    if (capital) {
+      plate(0, 0, w, h, PAL.outline);
+      plate(1, 1, w - 2, h - 2, PAL.frame);
+      plate(2, 2, w - 4, h - 4, PAL.plate);
+    } else {
+      plate(0, 0, w, h, PAL.plate);
+    }
+    const colours: Record<string, string> = {
+      k: PAL.outline,
+      M: col.main,
+      L: col.light,
+      D: col.dark,
+    };
+    rows.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) {
+        if (colours[row[i]]) {
+          g.fillStyle = colours[row[i]];
+          g.fillRect(pad + i * CREST_CELL, pad + j * CREST_CELL, CREST_CELL, CREST_CELL);
+        }
+      }
+    });
+    crests.set(key, c);
+  }
+  return c;
 };
 
-/** Each faction's crest on its capital. */
+/** The height of a crest's plate above its centre: a cause's icon goes above it. */
+export const crestTop = (capital: boolean): number =>
+  Math.ceil((12 * CREST_CELL) / 2) + CREST_PAD + (capital ? 2 : 0);
+
+/** The crest of each territory's owner on it, the capitals' framed; none on neutral ground. */
 export const drawCrests = (g: CanvasRenderingContext2D, owners: Record<string, number>) => {
   const a = areas();
-  for (const f of FACTIONS) {
-    const id = CAPITAL[f];
-    crest(g, f, a.anchors[indexOf(id)], owners[id] != f);
-  }
+  const capitals = new Set(FACTIONS.map(f => CAPITAL[f]));
+  IDS.forEach((id, i) => {
+    const f = owners[id];
+    if (!FACTION_CRESTS[f]) {
+      return;
+    }
+    const c = crestCanvas(f, capitals.has(id));
+    const p = a.anchors[i];
+    g.drawImage(c, Math.round(p.x - (c.width - 1) / 2), Math.round(p.y - (c.height - 1) / 2));
+  });
 };
 
 /** A cause's icon on its badge: dark, rimmed in the cause's colour, 11 x 11. */

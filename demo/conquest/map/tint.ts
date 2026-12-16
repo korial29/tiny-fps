@@ -26,21 +26,25 @@ const OUTLINE = rgb(TINT.outline);
 
 /**
  * The overlay at a pixel of a territory held by `owner` (a faction or NEUTRAL), `depth` pixels
- * in from its edge: the border line, the shade under it, the dithered wash; undefined where the
- * world shows through untouched.
+ * in from its edge: an owned one's 2-pixel border in its colour, the shade inside it, then a wash
+ * over the whole territory, dithered between two strengths so the art reads through; a neutral
+ * one only a grey dashed line, no tint. Undefined where the world shows untouched.
  */
 export const tintAt = (owner: number, depth: number, x: number, y: number): Rgba | undefined => {
   const f = FACTION_COLOURS[owner];
   if (owner == NEUTRAL || !f) {
-    return depth == 0 ? [...OUTLINE, TINT.neutralLine] : undefined;
+    if (depth > 0) {
+      return undefined;
+    }
+    const dash = ((x + y) >> 1) % 3 != 0;
+    return dash ? [...rgb(TINT.neutral), TINT.neutralLine] : [...OUTLINE, TINT.neutralGap];
   }
-  if (depth == 0) {
+  if (depth < TINT.border) {
     return [...rgb(f.main), 255];
   }
-  if (depth == 1) {
+  if (depth == TINT.border) {
     return [...rgb(f.dark), TINT.shade];
   }
-  // Ordered dithering: a dense band along the border, a light veil inside so the land shows.
   const t = BAYER[(y & 3) * 4 + (x & 3)];
   const [hi, lo, share] = depth < TINT.band ? TINT.edgeWash : TINT.veil;
   return [...rgb(f.main), t < share ? hi : lo];
@@ -49,9 +53,11 @@ export const tintAt = (owner: number, depth: number, x: number, y: number): Rgba
 /** A blank overlay: the whole map, every pixel clear. */
 export const overlay = (): ImageData => new ImageData(W, H);
 
-/** The depth classes the tint tells apart: the edge, the shade under it, the band, the veil. */
-const classOf = (depth: number) => (depth < 2 ? depth : depth < TINT.band ? 2 : 3);
-const DEPTHS = [0, 1, 2, TINT.band];
+/** The depth classes the tint tells apart: the border's pixels, the shade, the band, the veil. */
+const CLASSES = TINT.border + 3;
+const classOf = (depth: number) =>
+  depth <= TINT.border ? depth : depth < TINT.band ? TINT.border + 1 : TINT.border + 2;
+const DEPTHS = [...Array.from({ length: TINT.border + 2 }, (_, i) => i), TINT.band];
 
 const tables = new Map<number, Uint32Array>();
 
@@ -59,8 +65,8 @@ const tables = new Map<number, Uint32Array>();
 const tableOf = (owner: number): Uint32Array => {
   let t = tables.get(owner);
   if (!t) {
-    t = new Uint32Array(4 * 16);
-    for (let c = 0; c < 4; c++) {
+    t = new Uint32Array(CLASSES * 16);
+    for (let c = 0; c < CLASSES; c++) {
       for (let k = 0; k < 16; k++) {
         const v = tintAt(owner, DEPTHS[c], k & 3, k >> 2);
         // ImageData's bytes are R, G, B, A: little-endian words hold them backwards.

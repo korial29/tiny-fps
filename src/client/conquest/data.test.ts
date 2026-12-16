@@ -80,4 +80,35 @@ describe('conquest world', () => {
     }
     expect(new Set(FACTIONS.map(f => FACTION_CRESTS[f].join())).size).toBe(3);
   });
+
+  it('keeps the factions apart for a deuteranope too', () => {
+    // Linear RGB through Machado et al.'s deuteranopia matrix (severity 1), then CIELAB.
+    const lin = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const M = [
+      [0.367322, 0.860646, -0.227968],
+      [0.280085, 0.672501, 0.047413],
+      [-0.01182, 0.04294, 0.968881],
+    ];
+    const lab = (hex: string, deut: boolean) => {
+      let c = [1, 3, 5].map(i => lin(parseInt(hex.slice(i, i + 2), 16)));
+      if (deut) {
+        c = M.map(row => row[0] * c[0] + row[1] * c[1] + row[2] * c[2]);
+      }
+      const [r, g, b] = c;
+      const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+      const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
+      const y = f(0.2126 * r + 0.7152 * g + 0.0722 * b);
+      const z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+      return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+    };
+    const mains = FACTIONS.map(f => FACTION_COLOURS[f].main);
+    for (const deut of [false, true]) {
+      for (let i = 0; i < 3; i++) {
+        for (let j = i + 1; j < 3; j++) {
+          const [a, b] = [lab(mains[i], deut), lab(mains[j], deut)];
+          expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])).toBeGreaterThan(50);
+        }
+      }
+    }
+  });
 });

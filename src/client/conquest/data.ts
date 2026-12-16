@@ -23,20 +23,21 @@ export interface FactionColours {
 }
 
 /**
- * Each faction's colours by its class (proposed 2026-12-16): Terran gold over Highline's grey
- * towers, Hyōkō ice cyan (ice-light) against Seraphfall's fire, Krigare crimson (warrior) on
- * Landfall's sand and grass. Apart from one another and from the planet's own colours.
+ * Each faction's colours by its class (the user, 2026-12-16): three hues far apart and apart
+ * from the planet's sand, grass, grey city, sea, moon and lava, told apart under deuteranopia
+ * too (no red-green pair): Terran cobalt, Hyōkō ice cyan (ice-light), Krigare raspberry
+ * (warrior). The gold and crimson first chosen read as the beach and Seraphfall's lava.
  */
 export const FACTION_COLOURS: Readonly<Record<number, FactionColours>> = {
-  [ROLE.MARINE]: { main: '#e0a422', light: '#fff1b0', dark: '#6e4a0c' },
-  [ROLE.NINJA]: { main: '#2fc4dc', light: '#e6fdff', dark: '#0b4f62' },
-  [ROLE.HUNTER]: { main: '#d8322a', light: '#ffd2b4', dark: '#661010' },
+  [ROLE.MARINE]: { main: '#3a5cff', light: '#d4ddff', dark: '#0c1a66' },
+  [ROLE.NINJA]: { main: '#4fe6ff', light: '#eafcff', dark: '#0a4f60' },
+  [ROLE.HUNTER]: { main: '#ff2f6e', light: '#ffd0de', dark: '#6a0a28' },
 };
 
 /**
- * Each faction's crest, 11 x 12 map pixels, shown on its capital: a shield in its main colour
- * (M) bearing its sign in its light colour (L), shaded (D), outlined (k); '.' is clear. Original
- * signs: Terran a star, Hyōkō an ice crystal, Krigare a horned helm.
+ * Each faction's crest, 11 x 12 cells, shown on every territory it holds: a shield in its main
+ * colour (M) bearing its sign in its light colour (L), shaded (D), outlined (k); '.' is clear.
+ * Original signs: Terran a star, Hyōkō an ice crystal, Krigare a horned helm.
  */
 export const FACTION_CRESTS: Readonly<Record<number, readonly string[]>> = {
   [ROLE.MARINE]: [

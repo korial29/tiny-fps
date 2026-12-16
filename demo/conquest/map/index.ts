@@ -15,6 +15,7 @@ import type { Change, Conquest } from '../../../src/client/conquest/types';
 import { ambient } from './ambient';
 import { FLASH_RATE, H, W } from './data';
 import {
+  crestTop,
   drawArrow,
   drawCrests,
   drawHighlight,
@@ -47,8 +48,8 @@ export interface MapOptions {
 const nameOf = (id: string): string =>
   id == PALACE ? "The dictator's palace" : (TERRITORIES.find(t => t.id == id)?.name ?? id);
 
-/** The capitals, where the crests stand: a cause's icon there goes above the crest. */
-const CAPITALS = new Set(Object.values(CAPITAL).map(indexOf));
+/** The capitals: their crests are framed and larger. */
+const CAPITALS = new Set(Object.values(CAPITAL));
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -227,7 +228,10 @@ export const createConquestMap = (
         drawArrow(g, s.arrow.from, s.arrow.to, p.arrow, by?.main ?? CAUSE_COLOURS[s.change.cause]);
       }
       const at = a.anchors[s.index];
-      drawIcon(g, s.change.cause, { x: at.x, y: at.y - (CAPITALS.has(s.index) ? 12 : 0) });
+      // Over the owner's crest, if any: above it.
+      const crested = s.change.to != NEUTRAL || s.change.from != NEUTRAL;
+      const capital = CAPITALS.has(s.change.territory);
+      drawIcon(g, s.change.cause, { x: at.x, y: at.y - (crested ? crestTop(capital) + 6 : 0) });
     }
   };
 

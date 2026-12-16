@@ -110,7 +110,15 @@ export const PAL = {
   lit: '#ffffff',
   target: '#f7782a',
   hatch: '#ffd08a',
+  /** The crests' plates: dark, a capital's framed in light; their shadow. */
+  plate: 'rgba(11, 10, 13, 0.78)',
+  frame: '#f4ead0',
+  shadow: 'rgba(0, 0, 0, 0.4)',
 } as const;
+
+/** A crest's cell, in map pixels (its 11 x 12 cells make a 22 x 24 shield), and its plate's margin. */
+export const CREST_CELL = 2;
+export const CREST_PAD = 2;
 
 // The conquest's territories drawn on the world (src/client/conquest/data.ts names them): Highline
 // splits the megacity, Landfall the coast, Tranquility the moon's disc, Seraphfall the rift and its
@@ -187,18 +195,25 @@ export const LINKS: readonly { a: string; b: string; from: Pt; to: Pt }[] = [
   { a: 'silent-ridge', b: 'bell-ruins', from: { x: 503, y: 76 }, to: { x: 410, y: 132 } },
 ];
 
-/** The territories' overlay: line and wash strengths (alpha out of 255) and colours. */
+/**
+ * The territories' overlay: alphas out of 255 and colours. Ownership reads at a glance from
+ * anywhere in a territory (the user, 2026-12-16, after Dune's campaign map): a wash of about 40 %
+ * over the whole of it, a 2-pixel border; a neutral one untinted inside a grey dashed line.
+ */
 export const TINT = {
   outline: '#0b0a0d',
-  /** A neutral territory's border line. */
-  neutralLine: 150,
-  /** The shade line inside an owned territory's border. */
-  shade: 150,
+  /** A neutral territory's dashed line: the dashes, the gaps between them. */
+  neutral: '#c9ccd2',
+  neutralLine: 230,
+  neutralGap: 150,
+  /** An owned territory's border, in pixels, and the shade line inside it. */
+  border: 2,
+  shade: 170,
   /** The wash along the border and inside: its two dither levels' alpha, the share (of 16) at the first. */
-  edgeWash: [150, 80, 8],
-  veil: [92, 30, 4],
+  edgeWash: [140, 108, 8],
+  veil: [108, 80, 8],
   /** Pixels in from the border where the wash is denser. */
-  band: 6,
+  band: 7,
 } as const;
 
 /**

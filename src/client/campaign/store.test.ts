@@ -57,7 +57,7 @@ describe('campaign store', () => {
       },
     };
     expect(load(none)).toBeUndefined();
-    expect(() => save(begin(ROLE.XENO, 1), none)).not.toThrow();
+    expect(() => save(begin(ROLE.HUNTER, 1), none)).not.toThrow();
     expect(() => clear(none)).not.toThrow();
   });
 });

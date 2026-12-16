@@ -13,9 +13,10 @@ describe('campaign', () => {
     ]);
   });
 
-  it('offers every class but the astronaut', () => {
-    expect([...CLASSES].sort()).toEqual([ROLE.MARINE, ROLE.NINJA, ROLE.XENO, ROLE.HUNTER].sort());
+  it('offers every class but the astronaut and the xenomorph', () => {
+    expect([...CLASSES].sort()).toEqual([ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER].sort());
     expect(() => begin(ROLE.ASTRONAUT, 4)).toThrow();
+    expect(() => begin(ROLE.XENO, 4)).toThrow();
     expect(() => begin(ROLE.NINJA, 8)).toThrow();
   });
 
@@ -33,7 +34,7 @@ describe('campaign', () => {
   });
 
   it('is over at the last life and ignores matches after', () => {
-    let c = begin(ROLE.XENO, 0);
+    let c = begin(ROLE.NINJA, 0);
     for (let i = 0; i < LIVES; i++) {
       c = record(c, false);
     }

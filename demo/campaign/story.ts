@@ -17,11 +17,6 @@ export const INTRO: Readonly<Record<number, string[]>> = {
     'The Dictator watches from his throne, laughing. He gathered warriors from a hundred worlds with his quantum teleporter, to see them bleed for his amusement.',
     'You bow, once. Not to him: to the fight. The blade is already in your hand.',
   ],
-  [ROLE.XENO]: [
-    'The hive was dark and warm, and then it was not. A cage, a roar of lights, a thousand screaming faces: the Dictator has taken you from your nest for his games.',
-    'He thinks you a monster to put on display. He is right, and he will learn what that costs him.',
-    'The crowd wants a show. You will give them one.',
-  ],
   [ROLE.HUNTER]: [
     'You were tracking prey across a dead moon when the teleporter snared you, trophy and all. A cheering crowd now fills the stands you were never meant to see.',
     'The Dictator calls it a tournament. You call it a hunt, and he does not yet know he is on the list.',

@@ -7,15 +7,22 @@ import type { SocketLike } from '../../shared/types';
 import { tinyFps } from '..';
 import { TRAITS, createLobby } from './lobby';
 import type { Cast } from './lobby';
-import { decor } from '../render';
+import { createRenderer, decor } from '../render';
+import { setPixel } from '../options/pixel';
 import type * as Render from '../render';
 
 // The renderer's builds (warmSteps()) are left out: the scene waits for none. Run for real, the
 // first test's hook spent them, over 10 s on a loaded runner.
-vi.mock('../render', async importOriginal => ({
-  ...(await importOriginal<typeof Render>()),
-  warmSteps: () => [],
-}));
+vi.mock('../render', async importOriginal => {
+  const actual = await importOriginal<typeof Render>();
+  return {
+    ...actual,
+    warmSteps: () => [],
+    createRenderer: vi.fn((...a: Parameters<typeof Render.createRenderer>) =>
+      actual.createRenderer(...a),
+    ),
+  };
+});
 
 /** The character screen with no WebGL (jsdom has none): the tiles, the words and Start still work. */
 describe('the character screen', () => {
@@ -241,5 +248,41 @@ describe('the character screen', () => {
     game.destroy();
     delete (document as { pointerLockElement?: Element | null }).pointerLockElement;
     delete (Element.prototype as { requestPointerLock?: unknown }).requestPointerLock;
+  });
+
+  it('keeps the loader and draws no portrait until the pixel-art mode is loaded', async () => {
+    setPixel(true);
+    let loaded!: () => void;
+    const portrait = vi.fn(() => true);
+    const fake = {
+      pixel: vi.fn(() => new Promise<void>(r => (loaded = r))),
+      portrait,
+      frame: vi.fn(),
+      wear: vi.fn(),
+      destroy: vi.fn(),
+    };
+    vi.mocked(createRenderer).mockReturnValueOnce(
+      fake as unknown as ReturnType<typeof createRenderer>,
+    );
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(((kind: string) =>
+      kind == '2d'
+        ? {
+            createImageData: () => ({ data: new Uint8ClampedArray(64 * 64 * 4) }),
+            putImageData() {},
+          }
+        : {}) as never);
+    createLobby(host, HIGHLINE, () => {});
+    await vi.advanceTimersByTimeAsync(200);
+    // jsdom lays nothing out: the picture's size is set by hand once the screen has fitted it.
+    q<HTMLCanvasElement>('figure canvas').height = 90;
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(fake.pixel).toHaveBeenCalledWith(true);
+    // Classic pictures would have been drawn here before the fix.
+    expect(portrait).not.toHaveBeenCalled();
+    expect(q('figure span').hidden).toBe(false);
+    loaded();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(portrait).toHaveBeenCalled();
+    setPixel(false);
   });
 });

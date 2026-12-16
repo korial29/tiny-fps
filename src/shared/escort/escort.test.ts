@@ -10,7 +10,12 @@ import type { Rules } from '../types';
 import { ARENA, peer } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { escortName, escortsOn } from '.';
-import { ESCORT_LEVEL } from './data';
+import { Bot } from '../bot';
+import { TICK_HZ } from '../constants/core';
+import { catchUp } from '../room/escort';
+import { spawn } from '../physics';
+import { build } from '../world';
+import { CATCH_UP_AFTER, ESCORT_LEVEL } from './data';
 
 const setup = (rules: Partial<Rules>, def = ARENA) => {
   const room = new Room(rules, def);
@@ -88,5 +93,52 @@ describe('the escort', () => {
     expect(escorts()[0].state.down).toBe(0);
     room.tick();
     expect(room.ctf.over).toBe(true);
+  });
+
+  it("catches up out of its owner's sight after CATCH_UP_AFTER seconds, never in it or sooner", () => {
+    const { room, join, player, escorts } = setup({ mode: 'ctf', bots: 0, ranked: true });
+    const owner = player(join('major', ESCORT_RANK));
+    const [e] = escorts();
+    // The owner at the middle of the slab looking at -z (yaw 0): 30 m ahead he sees it, behind not.
+    Object.assign(owner.state, { x: 0, y: 1, z: 0, yaw: 0, vx: 0, vz: 0, ground: true });
+    const wait = (z: number, ticks: number) => {
+      Object.assign(e.state, { x: 0, y: 1, z, vx: 0, vz: 0 });
+      e.lost = 0;
+      for (let k = 0; k < ticks; k++) {
+        catchUp(room, e);
+      }
+      return Math.hypot(e.state.x - owner.state.x, e.state.z - owner.state.z);
+    };
+    const after = CATCH_UP_AFTER * TICK_HZ;
+    // In his sight, it stays where it is.
+    expect(wait(-30, after + 60)).toBeCloseTo(30);
+    // Behind him, not before the delay…
+    expect(wait(30, after - 1)).toBeCloseTo(30);
+    // …then beside him, behind his look where he does not see it.
+    expect(wait(30, after)).toBeLessThan(6);
+    expect(e.state.z).toBeGreaterThan(owner.state.z);
+  });
+
+  it('fights only the enemies near its owner', () => {
+    const world = build(ARENA);
+    const foeAt = (z: number): number => {
+      const bot = new Bot(5, 7);
+      const me = { id: 5, team: 0, state: { ...spawn(5, world, 0, 0), x: 0, y: 1, z: 0, yaw: 0 } };
+      const lead = {
+        id: 1,
+        team: 0,
+        state: { ...spawn(1, world, 0, 0), x: 0, y: 1, z: 5, yaw: 0 },
+      };
+      const foe = { id: 9, team: 1, state: { ...spawn(9, world, 0, 1), x: 0, y: 1, z } };
+      const home = { state: 0, by: 0, x: 0, y: 0, z: 0, left: 0 };
+      for (let k = 0; k < 10; k++) {
+        Object.assign(me.state, { x: 0, z: 0, yaw: 0, vx: 0, vz: 0, ground: true });
+        bot.think({ me, others: [lead, foe], flags: [home, home], world, lead });
+      }
+      return bot.view().foe;
+    };
+    // 13 m from its owner: its to fight; 17 m: not, though it sees him as well.
+    expect(foeAt(-8)).toBe(9);
+    expect(foeAt(-12)).toBe(-1);
   });
 });

@@ -3,8 +3,9 @@
 // while the rules allow (escortsOn(): the conquest's matches), comes when its owner is here, goes when he goes or loses the
 // rank (checked at each fill() and each match's start), and never leaves to make room for anyone.
 import { escortName, owed } from '../escort';
-import { ESCORT_LEVEL } from '../escort/data';
-import { flank, slotOf } from '../escort/slot';
+import { TICK_HZ } from '../constants/core';
+import { CATCH_UP, CATCH_UP_AFTER, ESCORT_LEVEL } from '../escort/data';
+import { flank, sees, slotOf } from '../escort/slot';
 import { ROLE } from '../kit';
 import type { Conn, PlayerState } from '../types';
 import type { Player } from './shared';
@@ -76,4 +77,23 @@ export const besideOwner = (
 export const rejoin = (room: Room, p: Player): void => {
   const owner = room.players().find(q => q.info.id === p.escort);
   Object.assign(p.state, besideOwner(room, owner, flank(p.info.id)));
+};
+
+/**
+ * An escort left far behind (escort/data.ts CATCH_UP) for CATCH_UP_AFTER seconds, where its owner
+ * cannot see it, comes back beside him, at a spot he cannot see either. Both up; nothing else moves.
+ */
+export const catchUp = (room: Room, p: Player): void => {
+  const owner = room.players().find(q => q.info.id === p.escort);
+  const [o, e] = [owner?.state, p.state];
+  const far = !!o && !o.down && !e.down && Math.hypot(o.x - e.x, o.z - e.z) > CATCH_UP;
+  p.lost = far ? (p.lost ?? 0) + 1 : 0;
+  if (!far || p.lost < CATCH_UP_AFTER * TICK_HZ || sees(room.world, o!, [e.x, e.y, e.z])) {
+    return;
+  }
+  const spot = besideOwner(room, owner, flank(p.info.id));
+  if (spot && !sees(room.world, o!, [spot.x, spot.y, spot.z])) {
+    Object.assign(e, spot, { vx: 0, vy: 0, vz: 0 });
+    p.lost = 0;
+  }
 };

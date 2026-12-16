@@ -30,6 +30,19 @@ export const LEAD = 0.5;
 /** Metres round its fallen owner within which it stands guard over him. */
 export const GUARD = 5;
 
+/**
+ * The catch-up (the user, 2026-12-16): an escort farther than CATCH_UP metres from its owner for
+ * CATCH_UP_AFTER seconds, where he cannot see it, comes back beside him, out of his sight. The bots'
+ * ways cannot always follow a run of chained leaps (it fell 60 % within 10 m on Highline, 23 % on
+ * Seraphfall).
+ */
+export const CATCH_UP = 25;
+export const CATCH_UP_AFTER = 4;
+/** Radians either side of an owner's look that he sees: a 16:9 screen's half width at 70° high, and a margin. */
+export const VIEW_HALF = 1.1;
+/** Metres from its owner within which an enemy is the escort's to fight (the user, 2026-12-16). */
+export const ENGAGE = 15;
+
 /** The longest part of its owner's name its own takes ("Ludovic's escort" fits MAX_NAME). */
 export const OWNER_CHARS = 7;
 export const SUFFIX = "'s escort";

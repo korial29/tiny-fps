@@ -9,7 +9,7 @@ import { homeOf } from '../rover/park';
 import { SHIP } from '../ship/constants';
 import type { Errand } from '../sortie';
 import { bunkerErrands } from './bunker';
-import { dismiss, enlistEscort, isEscort, owners, unescorted } from './escort';
+import { catchUp, dismiss, enlistEscort, isEscort, owners, unescorted } from './escort';
 import { RIDE } from '../valet';
 import { modeOf } from '../mode';
 import { PHASE, STATION, armable, inside, presses } from '../station';
@@ -72,8 +72,11 @@ export const thinking = {
     const survival = isSurvival(this.rules);
     for (const [index, p] of players.entries()) {
       if (p.bot) {
-        const me = others[index];
         const escort = isEscort(p);
+        if (escort) {
+          catchUp(this, p);
+        }
+        const me = others[index];
         const i = p.bot.think({
           me,
           others: others.filter(o => o !== me),

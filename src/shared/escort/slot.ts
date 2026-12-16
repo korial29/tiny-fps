@@ -2,13 +2,13 @@
 // of his line of fire, on a floor at his level that a body fits on and that he can see.
 import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
 import type { Vec3 } from '../nav';
-import { floorAt } from '../physics';
+import { eyeHeight, floorAt } from '../physics';
 import { clear } from '../physics/collision';
 import { forward } from '../physics/maths';
 import type { PlayerState } from '../types';
-import { ray } from '../world';
+import { hidden, ray } from '../world';
 import type { World } from '../world';
-import { ASIDE, BEHIND, SLOT_STEP } from './data';
+import { ASIDE, BEHIND, SLOT_STEP, VIEW_HALF } from './data';
 
 /** The side an escort keeps of its owner, from its id: 1 left, -1 right. */
 export const flank = (id: number): number => (id & 1 ? -1 : 1);
@@ -57,4 +57,15 @@ export const slotOf = (w: World, owner: PlayerState, side: number): Vec3 | undef
     }
   }
   return undefined;
+};
+
+/** Whether `owner` sees the point `at` (a body's feet): within his view cone and no wall between. */
+export const sees = (w: World, owner: PlayerState, at: Vec3): boolean => {
+  const [dx, dz] = [at[0] - owner.x, at[2] - owner.z];
+  const [fx, fz] = forward(owner.yaw);
+  const d = Math.hypot(dx, dz);
+  if (d > 0 && (dx * fx + dz * fz) / d < Math.cos(VIEW_HALF)) {
+    return false;
+  }
+  return !hidden(w, [owner.x, owner.y + eyeHeight(owner), owner.z], [at[0], at[1] + WAIST, at[2]]);
 };

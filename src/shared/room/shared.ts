@@ -13,6 +13,8 @@ export interface Player {
   bot?: Bot;
   /** An escort bot: the id of the human it follows (room/escort.ts). */
   escort?: number;
+  /** An escort's ticks in a row farther than CATCH_UP from its owner (room/escort.ts catchUp()). */
+  lost?: number;
   /** A bot's last seq. */
   seq?: number;
   /** The bot this player watches, told what it is up to (the 'bot' text). */

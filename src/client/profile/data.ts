@@ -46,3 +46,21 @@ export const FLOAT = {
 
 /** The centred "rank up" banner: how long it stays, ms. */
 export const BANNER_MS = 3200;
+
+/** The rank interface's text, in the language of the in-game HUD. */
+export const WORDS = {
+  PROMOTED: 'PROMOTED',
+  /** The XP breakdown's lines on the end screen, by deed (run.ts). */
+  DEEDS: {
+    frag: 'Frags',
+    capture: 'Captures',
+    return: 'Returns',
+    wave: 'Waves held',
+    match: 'Match played',
+    win: 'Victory',
+    loss: 'Defeat',
+  },
+} as const;
+
+/** How far apart the floaters of one burst start, ms (a match's end adds three at once). */
+export const FLOAT_GAP = 180;

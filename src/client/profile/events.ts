@@ -1,0 +1,109 @@
+// What the client knows of its own deeds, turned into XP (the user, 2026-12-16): a frag message
+// from the own player, a flag he carried home, a flag he sent home, a wave held, the match's end.
+// The wire carries states, not events, so a capture and a return are read off two snapshots
+// (play/beats.ts). No DOM.
+import type { Beat } from '../play/beats';
+import type { ServerText } from '../../shared/protocol/text';
+import { FLAG } from '../../shared/types';
+import type { Snapshot } from '../../shared/types';
+import { standing } from './store';
+import type { Standing } from './store';
+import { DEEDS } from './run';
+import type { Deed, Outcome, Run } from './run';
+import type { LiveProfile } from './store';
+
+/** Within this many metres of a dropped flag, the own player is taken for the one who sent it home. */
+export const RETURN_REACH = 4;
+
+/** The match's XP as the end screen lists it: a line a deed that earned or cost something, the total and the bar. */
+export interface XpSummary {
+  lines: { deed: Deed; times: number; xp: number }[];
+  total: number;
+  /** Where the profile stood before the match and stands now: the bar's two ends. */
+  before: Standing;
+  after: Standing;
+}
+
+type End = Extract<ServerText, { t: 'end' }>;
+type Frag = Extract<ServerText, { t: 'frag' }>;
+
+/** How the match ended for the own player: deathmatch by the ids at the top, survival by holding out, flags by the score. */
+export const outcomeOf = (m: End, you: { id: number; team: number }): Outcome => {
+  if (m.top) {
+    return !m.top.includes(you.id) ? 'loss' : m.top.length > 1 ? 'draw' : 'win';
+  }
+  if (m.lost !== undefined) {
+    return m.lost ? 'loss' : 'win';
+  }
+  const [mine, theirs] = [m.score[you.team] ?? 0, m.score[1 - you.team] ?? 0];
+  return mine > theirs ? 'win' : mine < theirs ? 'loss' : 'draw';
+};
+
+export const createXpEvents = (run: Run, profile: LiveProfile) => {
+  let wave = 0;
+  let before = standing(profile.xp());
+  return {
+    /** A frag message: the own player's frag on an enemy is worth XP. */
+    frag(m: Frag, you: { id: number; team: number }, teamOf: (id: number) => number | undefined) {
+      if (m.by === you.id && m.who !== you.id && teamOf(m.who) !== you.team) {
+        run.deed('frag');
+      }
+    },
+    /**
+     * A beat of snapshot `prev` to `cur`: a capture while the own player carried the other team's
+     * flag, a return while he stood by the dropped flag of his own team.
+     */
+    beat(beat: Beat, prev: Snapshot | undefined, cur: Snapshot, you: { id: number; team: number }) {
+      if (beat.kind == 'start') {
+        run.reset();
+        before = standing(profile.xp());
+        wave = 0;
+      } else if (beat.kind == 'capture' && beat.team === you.team) {
+        const carried = prev?.flags[1 - beat.team];
+        if (carried?.state === FLAG.CARRIED && carried.by === you.id) {
+          run.deed('capture');
+        }
+      } else if (beat.kind == 'return' && beat.flag === you.team) {
+        const flag = prev?.flags[beat.flag];
+        const me = cur.players.find(p => p.id === you.id);
+        if (
+          flag?.state === FLAG.DROPPED &&
+          me &&
+          Math.hypot(me.x - flag.x, me.z - flag.z) <= RETURN_REACH
+        ) {
+          run.deed('return');
+        }
+      }
+    },
+    /** The roster's wave: each one past is a wave held. */
+    wave(n: number) {
+      if (n > wave && wave >= 1) {
+        run.deed('wave', n - wave);
+      }
+      wave = n;
+    },
+    /** The host's end message: settles the match and returns what the end screen shows. */
+    end(m: End, you: { id: number; team: number }): XpSummary {
+      if (m.lost === false) {
+        // Survival held to the end: the last wave counts too.
+        run.deed('wave');
+      }
+      run.end(
+        outcomeOf(m, you),
+        m.players.find(p => p.id === you.id),
+      );
+      return {
+        lines: DEEDS.filter(d => run.count(d)).map(deed => ({
+          deed,
+          times: run.count(deed),
+          xp: run.xp(deed),
+        })),
+        total: run.total(),
+        before,
+        after: standing(profile.xp()),
+      };
+    },
+  };
+};
+
+export type XpEvents = ReturnType<typeof createXpEvents>;

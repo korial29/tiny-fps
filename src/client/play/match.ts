@@ -17,6 +17,10 @@ import { createPacing } from './pacing';
 import { BARE, createRenderer } from '../render';
 import { STEPS } from '../hud/loading';
 import { createLobby } from '../hud/lobby';
+import { createXpEvents } from '../profile/events';
+import { createXpHud } from '../profile/hud';
+import { createRun } from '../profile/run';
+import { createProfile } from '../profile/store';
 import type { Overture } from '../overture/overture';
 import type { Renderer } from '../render';
 import { targetingPhysics } from '../vehicle/targeting-physics';
@@ -155,6 +159,14 @@ export const play = (
   } catch {
     // No WebGL2: stay connected, say so on the title screen.
   }
+  // The profile's XP bar over the match, and the XP of each of the own deeds (profile/).
+  const profile = createProfile();
+  const xpHud = createXpHud(screen, profile);
+  xpHud.show(true);
+  const xp = createXpEvents(
+    createRun(profile, g => xpHud.gain(g)),
+    profile,
+  );
   const bases = world.def.teams.map(t => t.base);
   const lists = { bases };
   /** What the own player picked, as last told or answered: drawn at once, and sent to the host, whose roster dresses everyone. */
@@ -289,6 +301,7 @@ export const play = (
     label,
     count,
     beast,
+    xp,
     // The own gun kill's hit-stop: the melee's drawn clock, never the steps.
     stop: t => parts.melee.hold(t),
   });
@@ -328,6 +341,7 @@ export const play = (
       preview.clear();
       document.removeEventListener('keydown', onKey);
       botcam.destroy();
+      xpHud.destroy();
       s.recast?.destroy();
       ctl.destroy();
       audio.destroy();

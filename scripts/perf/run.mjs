@@ -14,6 +14,11 @@ export const CHROME_ARGS = [
   '--disable-backgrounding-occluded-windows',
   '--disable-renderer-backgrounding',
   '--disable-background-timer-throttling',
+  // Uncapped: under vsync the Apple GPU clocks down when a frame leaves it idle, and a change that
+  // removes work then reads slower (2026-12-16). Frames come as fast as the GPU allows; the CPU columns
+  // are per frame callback so they stay comparable, and the frame interval is its own column.
+  '--disable-gpu-vsync',
+  '--disable-frame-rate-limit',
 ];
 
 /**

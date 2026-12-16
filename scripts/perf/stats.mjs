@@ -35,11 +35,13 @@ export const summarize = (rec, skip = 20) => {
   const cut = a => a.slice(skip);
   const [cpu, dt, draws, verts] = [rec.cpu, rec.dt, rec.draws, rec.verts].map(cut);
   const gpu = present(cut(rec.gpu));
+  const canvas = present(cut(rec.canvas ?? []));
   const gaps = dt.filter(v => v > 0);
   return {
     n: cpu.length,
     cpu: { med: median(cpu), p95: percentile(cpu, 95), p99: percentile(cpu, 99) },
     gpu: { med: median(gpu), p95: percentile(gpu, 95), n: gpu.length },
+    canvas: { med: median(canvas), n: canvas.length },
     frame: median(gaps),
     stuck: stuck(median(gaps)),
     draws: median(draws),
@@ -77,6 +79,8 @@ export const aggregate = rounds => {
     cpuMed: field(r => r.cpu.med),
     cpuP99: field(r => r.cpu.p99),
     gpuMed: field(r => r.gpu.med),
+    canvasMed: field(r => r.canvas?.med ?? NaN),
+    frame: field(r => r.frame),
     draws: field(r => r.draws),
     verts: field(r => r.verts),
     long: field(r => r.long),

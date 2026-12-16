@@ -731,9 +731,34 @@ earlier sessions wrote each time.
   a run that sat at 30 fps is redone once.
 - **Base.** `--ref <sha>` builds that commit's page once (a cached worktree build, like `npm run shots`)
   and alternates it with the branch. Its numbers are kept in
-  `.perf/cache/<sha>-<machine>-<target>-<map.spot>-<secs>.json` (git-ignored; `none` without `--target`)
+  `.perf/cache/<sha>-<machine>-<target>-<map.spot>-<secs>-v<version>.json` (git-ignored; `none` without `--target`;
+  `CACHE_VERSION` in `scripts/perf/cache.mjs` is bumped when the numbers change meaning, v2 for the uncapped run)
   and reused while the sha, the target and the run length do not change; `--no-cache` measures it again.
-- **Report.** `.perf/<stamp>/report.json` and a table, a row a spot: CPU median and p99, GPU median, draws,
+  The cache goes stale between sessions (the Mac, its heat, Chrome): for a decision, use `--no-cache`, so
+  base and branch alternate in the same run (2026-12-16: classic pixel-identical code read +1.25 ms
+  against a cached base).
+- **Uncapped, and the GPU query (2026-12-16).** Chrome runs with `--disable-gpu-vsync
+  --disable-frame-rate-limit`. Under vsync the Apple GPU clocks down when a frame leaves it idle, so
+  a change that removes work reads *longer*: on `landfall.close` in pixel mode, runners at level 1
+  instead of 3 (-40 % vertices) read +2.4 ms of GPU, and the runners' shadows off read +3.5 ms. Uncapped
+  the sign is right (level 1: -0.95 ms GPU, frame interval 9.0 to 8.0 ms). Never trust the sign of a
+  GPU delta from a vsynced run; the frame interval column is the check. The CPU columns are the
+  callback's own time, so more frames a second leave them comparable; the `frame` column is the
+  interval between two drawn frames. The single `TIME_ELAPSED` query of a frame ends at the frame's
+  first touch of the canvas (the default framebuffer: the pixel mode's final `blitFramebuffer`, the
+  post pass), so the wait for the display is not counted as work. On odd frames the one query runs
+  from that touch to the end of the frame and fills the `canvas` column (GPU med then comes from the
+  even frames). The canvas step is not work: a 1-pixel blit cost the same 3-4 ms, and frames were
+  not faster without it.
+- **Traps for the next measure (2026-12-16).**
+  - A change that removes work can read slower under vsync: trust a sign only from an uncapped run or
+    the frame interval.
+  - Do not add timer queries per pass: consecutive `TIME_ELAPSED` queries in one frame split the render
+    pass on the Apple tiled GPU and inflate the times (15 to 24 ms with 3 sections, 64 ms with 11).
+    One query a frame; measure a pass by ablation (toggle it off, alternated A/B).
+  - Check `pmset -g batt` (AC) before any GPU run: on battery the GPU is throttled (two runs of that
+    day found the Mac on battery).
+- **Report.** `.perf/<stamp>/report.json` and a table, a row a spot: CPU median and p99, GPU median, the canvas step, the frame interval, draws,
   vertices, long frames, the change against the base, and `!` when the change is more than twice the
   spread of the rounds (or 0.05 ms). `--quick` keeps the map the diff touches and its two worst spots.
 

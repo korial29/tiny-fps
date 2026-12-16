@@ -5,7 +5,10 @@
 //  - the first WebGL2 context: draw calls and the vertices they submit, and GPU time per frame with
 //    EXT_disjoint_timer_query_webgl2 (read back later, the frames the GPU disturbed left out);
 //  - requestAnimationFrame: each game callback is one frame, timed on the CPU and between a timer
-//    query's begin and end. Headless Chrome never resolves the queries: the harness runs headed.
+//    query's begin and end. One query a frame (consecutive ones split the render pass on a tiled GPU):
+//    on even frames it ends at the frame's first touch of the canvas (the default framebuffer), so the
+//    wait for the display is not counted as work; on odd frames it runs from that touch to the frame's end
+//    and gives the canvas step apart (docs/PERFORMANCE.md, 2026-12-16). Headless Chrome never resolves the queries: the harness runs headed.
 
 /** The frames of one recording, a column each (index = frame). */
 export interface Rec {
@@ -13,6 +16,11 @@ export interface Rec {
   cpu: number[];
   /** The GPU's time for the frame, ms; null while pending or when the GPU was disturbed. */
   gpu: (number | null)[];
+  /**
+   * The canvas step's GPU time, ms: from the frame's first touch of the default framebuffer (the final
+   * blit or post pass) to its end. Read on the odd frames only, where `gpu` is null: queries cannot nest.
+   */
+  canvas: (number | null)[];
   /** Frame to frame, ms (the browser's rAF timestamps). */
   dt: number[];
   draws: number[];
@@ -29,6 +37,7 @@ export interface Rec {
 export const newRec = (): Rec => ({
   cpu: [],
   gpu: [],
+  canvas: [],
   dt: [],
   draws: [],
   verts: [],
@@ -77,8 +86,21 @@ let verts = 0;
 let gl: WebGL2RenderingContext | undefined;
 let ext: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null = null;
 
+/** The frame's query while one runs (the main one on even frames, the canvas step's on odd ones). */
+let active: WebGLQuery | undefined;
+let touched = false;
+let onTouch: (() => void) | undefined;
+
 const wrap = (g: WebGL2RenderingContext) => {
   gl = g;
+  const bind = g.bindFramebuffer.bind(g);
+  g.bindFramebuffer = (target: number, f: WebGLFramebuffer | null) => {
+    if (!f && target !== g.READ_FRAMEBUFFER && !touched) {
+      touched = true;
+      onTouch?.();
+    }
+    bind(target, f);
+  };
   ext = g.getExtension('EXT_disjoint_timer_query_webgl2');
   probe.timer = !!ext;
   const count = (name: 'drawArrays' | 'drawElements', instanced: boolean) => {
@@ -115,6 +137,7 @@ interface Pending {
   q: WebGLQuery;
   rec: Rec;
   i: number;
+  canvas: boolean;
 }
 const pending: Pending[] = [];
 const spare: WebGLQuery[] = [];
@@ -128,31 +151,53 @@ const collect = () => {
     }
     pending.shift();
     const disturbed = gl.getParameter(ext.GPU_DISJOINT_EXT);
-    p.rec.gpu[p.i] = disturbed
-      ? null
-      : (gl.getQueryParameter(p.q, gl.QUERY_RESULT) as number) / 1e6;
+    const ms = disturbed ? null : (gl.getQueryParameter(p.q, gl.QUERY_RESULT) as number) / 1e6;
+    (p.canvas ? p.rec.canvas : p.rec.gpu)[p.i] = ms;
     spare.push(p.q);
   }
 };
 
 const raf = window.requestAnimationFrame.bind(window);
 let last = 0;
+let frame = 0;
 window.requestAnimationFrame = cb =>
   raf(t => {
     const rec = probe.rec;
     const d0 = draws;
     const v0 = verts;
     let q: WebGLQuery | undefined;
+    const odd = (frame++ & 1) === 1;
+    touched = false;
+    onTouch = undefined;
     if (gl && ext && rec) {
       q = spare.pop() ?? gl.createQuery()!;
-      gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+      active = q;
+      if (odd) {
+        // The canvas step: the query opens at the first touch of the canvas.
+        active = undefined;
+        onTouch = () => {
+          active = q;
+          gl!.beginQuery(ext!.TIME_ELAPSED_EXT, q!);
+        };
+      } else {
+        gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+        onTouch = () => {
+          if (active) {
+            gl!.endQuery(ext!.TIME_ELAPSED_EXT);
+            active = undefined;
+          }
+        };
+      }
     }
     const t0 = performance.now();
     cb(t);
     const cpu = performance.now() - t0;
-    if (q) {
+    if (active) {
       gl!.endQuery(ext!.TIME_ELAPSED_EXT);
     }
+    const ran = !!active || (q !== undefined && !odd);
+    active = undefined;
+    onTouch = undefined;
     const dt = last ? t - last : 0;
     last = t;
     const drew = draws - d0;
@@ -165,10 +210,15 @@ window.requestAnimationFrame = cb =>
       if (probe.lock && drew) {
         const i = rec.cpu.push(cpu) - 1;
         rec.gpu.push(null);
+        rec.canvas.push(null);
         rec.dt.push(dt);
         rec.draws.push(drew);
         rec.verts.push(verts - v0);
-        pending.push({ q, rec, i });
+        if (ran) {
+          pending.push({ q, rec, i, canvas: odd });
+        } else {
+          spare.push(q);
+        }
       } else {
         rec.paused++;
         spare.push(q);
@@ -178,6 +228,7 @@ window.requestAnimationFrame = cb =>
       if (probe.lock && drew) {
         rec.cpu.push(cpu);
         rec.gpu.push(null);
+        rec.canvas.push(null);
         rec.dt.push(dt);
         rec.draws.push(drew);
         rec.verts.push(verts - v0);

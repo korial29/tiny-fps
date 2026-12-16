@@ -22,7 +22,7 @@ harness: no scratch benchmark scripts, no hand-driven Chrome.
    (headed Chrome is the only way to read GPU time).
 
 `npm run perf` wraps itself in `caffeinate -dimsu`, builds the base for
-`--ref`, caches the base's numbers by sha, machine, target, spot and run length, and closes Chrome and Vite at the
+`--ref`, runs Chrome uncapped (`--disable-gpu-vsync --disable-frame-rate-limit`), caches the base's numbers by sha, machine, target, spot, run length and cache version, and closes Chrome and Vite at the
 end. Do not add your own `caffeinate` or servers.
 
 ## Pick the shortest run that answers the brief
@@ -47,6 +47,21 @@ end. Do not add your own `caffeinate` or servers.
 - `npm run perf -- --list` names every map, spot and target. `--shots` saves a
   picture of each spot, to check a new camera shows the scene.
 
+## What the numbers mean (2026-12-16)
+
+- Chrome runs uncapped. Under vsync the Apple GPU clocks down when a frame leaves it idle, so a
+  change that removes work read *slower* (-40 % vertices read +2.4 ms). Trust a sign only from an
+  uncapped run or the frame interval (`frame ms` column).
+- The GPU query ends before the frame's first touch of the canvas; the `canvas ms` column is the
+  final blit/present, measured apart on alternate frames. It is not work (a 1-pixel blit cost the
+  same): ignore it in a delta.
+- Never add timer queries per pass: consecutive queries in one frame split the render pass on the
+  tiled GPU and inflate times (15 to 24 ms with 3 sections, 64 ms with 11). Measure a pass by
+  ablation (toggle it off, alternated A/B), one query a frame.
+- The cached base goes stale between sessions: for a decision, pass `--no-cache` so base and branch
+  alternate in the same run (classic pixel-identical code read +1.25 ms against a cached base).
+- Check `pmset -g batt` (AC) before every GPU run.
+
 ## When a delta is flagged
 
 The harness flags a delta larger than twice the round spread. Run the flagged
@@ -56,7 +71,7 @@ A run stuck at 30 fps means the Mac slept or throttled: redo it, do not report i
 ## Report (under 200 words)
 
 - The command(s) run and their wall time; what you skipped and why.
-- The harness table as printed: spot, distance and LOD, CPU med/p99, GPU med,
+- The harness table as printed: spot, distance and LOD, CPU med/p99, GPU med, canvas, frame interval,
   draws, vertices, events, delta against the base.
 - Each confirmed flag in one line, with its spot and size. No guesses at the
   cause unless the brief asks; the main session decides.

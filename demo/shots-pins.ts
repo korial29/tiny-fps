@@ -30,11 +30,12 @@ const PINS: Record<string, Partial<Record<number, Quat>>> = {
     [J.HAND_L]: turns(),
   },
   // The Terran advisor (scripts/art/conquest/adv_terran.py, 2026-12-16): the gait's bust, but the
-  // right arm reaching ahead, the elbow bent, the fist planted knuckles down on the war table.
+  // right arm out from his side, the elbow bent above the table's edge, the forearm down at a
+  // slant to a vertical fist planted on the table, little finger down, thumb on top.
   terran: {
-    [J.ARM_R]: turns(['x', 60], ['z', -11.5]),
-    [J.FOREARM_R]: turns(['x', 62]),
-    [J.HAND_R]: turns(['y', 90], ['z', -20]),
+    [J.ARM_R]: turns(['x', -30], ['z', 65], ['y', 70]),
+    [J.FOREARM_R]: turns(['z', 125]),
+    [J.HAND_R]: turns(),
   },
   // The Hyoko advisor (scripts/art/conquest/adv_hyoko.py, 2026-12-16): the gait's bust, but the
   // right arm reaching ahead and down, the fist round the scroll's near roller.

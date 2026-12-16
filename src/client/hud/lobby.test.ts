@@ -217,6 +217,7 @@ describe('the character screen', () => {
         ? {
             createImageData: () => ({ data: new Uint8ClampedArray(64 * 64 * 4) }),
             putImageData() {},
+            fillRect() {},
           }
         : {}) as never);
     createLobby(host, HIGHLINE, () => {});

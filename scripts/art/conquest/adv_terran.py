@@ -134,19 +134,25 @@ def officer(p):
 
 
 def reach(p):
-    """His gloved hand, opened and laid on the globe's side as if to turn it: the wrist out of the
-    vambrace, the back of the hand, four fingers along the light, the thumb under."""
+    """His gloved hand laid on the globe's side as if to turn it: the wrist out of the vambrace, the
+    back of the hand with its knuckles, four fingers apart and curled round the sphere, the thumb
+    under it. Drawn over the hologram: the fingers rest on its near face, lit by it."""
     r = Relief(IW, IH)
-    glove = Material(['#04050a', '#0c0e1a', '#1a1e30', '#2c3250', '#4a5478'], gloss=0.4, shine=16, amb=0.15,
+    glove = Material(['#04050a', '#0c0e1a', '#1a1e30', '#2c3250', '#4a5478', '#7a86b0'], gloss=0.5, shine=18, amb=0.15,
                      glow=HOLO[1:4])
     cuff = Material(NAVY, gloss=0.8, shine=28, amb=0.1, glow=HOLO[1:])
-    r.limb([(258, 146), (240, 143)], [7, 6.5], cuff)
-    r.slab(poly((241, 136), (232, 133), (225, 137), (226, 148), (234, 151), (242, 149)), glove, hgt=6, bevel=2, bulge=2)
-    for k, (a, b) in enumerate((((228, 135), (220, 124)), ((226, 139), (217, 130)), ((226, 143), (217, 137)), ((227, 147), (219, 145)))):
-        mid = ((a[0] + b[0]) / 2 - 1, (a[1] + b[1]) / 2 - 0.5)
-        r.limb([a, mid, b], [2.2, 2.0, 1.7], glove, flat=0.8)
-    r.limb([(236, 150), (229, 154), (223, 152)], [2.6, 2.2, 1.9], glove, flat=0.8)  # the thumb
-    r.draw(p, key=(-0.5, -0.7, 0.5), second=((-0.9, -0.1, 0.45), lambda x, y: 1.0), expo=0.9, crease=True)
+    r.limb([(258, 146), (243, 142)], [7, 5.5], cuff)
+    r.limb([(245, 142), (238, 139)], [4.5, 4], glove)  # the wrist
+    r.limb([(239, 139), (233, 137), (229, 136)], [4.2, 5.4, 6.2], glove, flat=0.55)  # the back of the hand, widening to the knuckles
+    # The fingers, from the little one (furthest) to the index, each bent at two joints round the sphere.
+    for pts in (((226, 142), (220, 144), (215, 146)), ((225, 139), (218, 139), (212, 141)),
+                ((225, 135), (218, 134), (211, 135)), ((226, 131), (219, 129), (213, 129))):
+        r.limb(list(pts), [1.8, 1.6, 1.3], glove, flat=0.7)
+    r.limb([(233, 146), (227, 151), (220, 152)], [1.9, 1.6, 1.3], glove, flat=0.7)  # the thumb, under the sphere
+    r.draw(p, key=(-0.5, -0.7, 0.5), second=((-0.9, -0.1, 0.45), lambda x, y: 1.0), expo=0.95, crease=True)
+    for y in (131, 135, 139):  # the knuckles: a lit bump on each, a crease between
+        p.px(226, y, '#7a86b0')
+        p.px(225, y + 2, '#0c0e1a')
 
 
 class Shifted:
@@ -199,6 +205,6 @@ def advisor_terran():
     bridge(p)
     table(p)
     face(p, officer(p))
-    reach(p)
     hologram(p)
+    reach(p)
     return reduce(p)

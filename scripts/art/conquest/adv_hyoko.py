@@ -219,17 +219,23 @@ def head_(p, body):
 
 
 def hand_(p):
-    """Her bare hand laid flat on the scroll's end, fingers spread over the map, the sleeve's ice
-    cuff at the wrist."""
+    """Her right hand laid flat on the scroll, palm down: the sleeve's lacquered guard down to the
+    wrist, rimmed in ice; the back of the hand widening to the knuckles; the fingers together and
+    foreshortened as they point away along her arm, the middle one longest; the thumb on the near
+    side, along the paper."""
     r = Relief(IW, IH)
     skin = Material(SKIN7, gloss=0.25, shine=10, amb=0.2)
     cuff = Material(PLATE, gloss=0.8, shine=24, amb=0.15)
-    r.limb([(266, 148), (250, 155)], [8, 6.5], cuff)
-    r.slab(poly((249, 152), (241, 153), (235, 157), (236, 162), (243, 165), (250, 160)), skin, hgt=4, bevel=2, bulge=1.5)
-    for a, b in (((236, 155), (228, 154)), ((235, 158), (226, 158)), ((236, 161), (227, 162)), ((238, 164), (231, 166))):
-        r.limb([a, b], [1.6, 1.3], skin, flat=0.8)
-    r.limb([(244, 152), (239, 149), (234, 150)], [1.8, 1.5, 1.3], skin, flat=0.8)  # the thumb
+    r.limb([(266, 148), (245, 155)], [8, 5.6], cuff)
+    r.limb([(244, 156), (238, 156), (234, 156)], [3.4, 4.4, 4.8], skin, flat=0.55)  # the back of the hand
+    for pts in (((233, 160), (228, 162), (224, 163)), ((232, 157), (226, 158), (221, 159)),
+                ((232, 154), (225, 154), (219, 155)), ((233, 151), (227, 150), (222, 151))):  # the little finger first
+        r.limb(list(pts), [1.6, 1.4, 1.1], skin, flat=0.7)
+    r.limb([(240, 159), (236, 163), (231, 165)], [1.9, 1.6, 1.3], skin, flat=0.7)  # the thumb
     r.draw(p, key=(-0.4, -0.7, 0.55), expo=0.8, crease=True)
+    p.pxs([(246, y) for y in range(150, 161)], ICE[3])  # the guard's ice rim at the wrist
+    for y in (152, 155, 158):  # the knuckles' light
+        p.px(233, y, SKIN7[5])
 
 
 def advisor_hyoko():

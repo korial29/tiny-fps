@@ -260,8 +260,8 @@ export const ravine = (o: number[], def: WorldDef) => {
 export const rims = (o: number[], def: WorldDef) => {
   const { at } = def.relief!;
   const land = { relief: raise(def.relief!) } as World;
-  craterOf(def).bowls.forEach(([bx, bz, br], n) => {
-    const count = br < 12 ? 0 : Math.round((TAU * br) / 1.5);
+  craterOf(def).bowls.forEach(([bx, bz, br, , ringed], n) => {
+    const count = br < 12 && !ringed ? 0 : Math.round((TAU * br) / 1.5);
     // The crest on each bearing, then eased over five: a flat rim's highest point jumps about.
     const found = Array.from({ length: count }, (_, i) => {
       const [c, s] = [Math.cos((TAU * i) / count), Math.sin((TAU * i) / count)];

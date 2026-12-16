@@ -16,10 +16,21 @@ import { cragOn, ghosts, lump } from '../../moon/rocks';
 import { DISHES, SITES } from '../../moon/sites';
 import type { Brush, WorldDef } from '../../world';
 import { draws } from '../random';
-import { ATTEMPTS, BASE_PICKUPS, LIP_CAP, LIP_DEEP, LIP_WAVE, PALETTES, SPIRE_TOPS } from './data';
-import { field, hollowOf } from './field';
+import {
+  ATTEMPTS,
+  BASE_PICKUPS,
+  RELIEF_FLOOR,
+  FIELDS,
+  LIP_CAP,
+  LIP_DEEP,
+  LIP_WAVE,
+  PALETTES,
+  SPIRE_TOPS,
+} from './data';
+import { crackLength, field, hollowOf } from './field';
 import { groundOf } from './ground';
 import { rille } from './rille';
+import type { Field } from './types';
 import { routes } from './routes';
 
 type Vec3 = [number, number, number];
@@ -40,6 +51,12 @@ const pillar = ([x0, z0, x1, z1, y]: number[]): Brush => ({
   ghost: true,
 });
 
+/** A field's relief's score, red's: 4 m a metre of its craters' radii, 1 a metre of its cracks. */
+export const relief = (f: Field) =>
+  4 * f.bowls.reduce((t, b) => t + b.r, 0) + crackLength(f.cracks);
+/** Its score, a field without a crater put last. */
+const fullness = (f: Field) => relief(f) - (f.bowls.length ? 0 : 1000);
+
 /** The rille and the field drawn, ATTEMPTS times at most, until the rille finds room. */
 const lay = (seed: number) => {
   const d = draws(seed);
@@ -50,10 +67,12 @@ const lay = (seed: number) => {
       // The lip's meander first: how deep its bays cut sets where the field starts.
       const meander = [d.int([1, 4000]), d.step(LIP_DEEP), d.step(LIP_WAVE), d.step(LIP_CAP, 0.5)];
       const lips = 140 + 8 + meander[3];
-      // A field with a crater and a crack at least: drawn again when its lanes crowded them out.
+      // A full field: drawn again until it has a crater and its relief scores RELIEF_FLOOR, the
+      // fullest of FIELDS draws kept when none does.
       let f = field(d, r, lips);
-      for (let n = 1; (!f.bowls.length || !f.cracks.length) && n < 2 * ATTEMPTS; n++) {
-        f = field(d, r, lips);
+      for (let n = 1; fullness(f) < RELIEF_FLOOR && n < FIELDS; n++) {
+        const g = field(d, r, lips);
+        f = fullness(g) > fullness(f) ? g : f;
       }
       return { d, drawn, r, f, meander };
     }
@@ -134,7 +153,7 @@ export const moonOf = (seed: number, look?: number): WorldDef | undefined => {
       ...LAYOUT.bowls.filter(
         ([x, z, r]) => Math.max(Math.abs(x - 80) - 80, Math.abs(z - 140) - 140) > 0.5 * r,
       ),
-      ...f.bowls.flatMap(b => [b.z, 280 - b.z].map(z => [b.x, z, b.r, b.deep / b.r])),
+      ...f.bowls.flatMap(b => [b.z, 280 - b.z].map(z => [b.x, z, b.r, b.deep / b.r, 1])),
     ],
     pillars: stones,
     spires,

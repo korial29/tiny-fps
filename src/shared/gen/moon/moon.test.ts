@@ -11,7 +11,8 @@ import { TEX } from '../../types';
 import type { Brush } from '../../world';
 import { generated } from '..';
 import { faults } from '../validate';
-import { PALETTES } from './data';
+import { DOOR, PALETTES, RELIEF_FLOOR, ROCK_HOME } from './data';
+import { crackLength } from './field';
 import { moonOf } from '.';
 
 /** The seeds the tests draw: a hundred of them. */
@@ -45,13 +46,28 @@ describe('a generated Tranquility', () => {
     expect(heights.size).toBeGreaterThan(50);
   });
 
-  it('gives every seed a crater and a crack in its field, the scenery its own scatter', () => {
-    for (const [s, def] of maps) {
-      expect(def.crater!.rift.spec.hollows.length, `seed ${s}`).toBeGreaterThan(0);
+  it('gives no seed an empty field: a crater and a relief score of 100 or nearly, the scenery its own scatter', () => {
+    // The score (gen/moon/index.ts relief()): 4 a metre of the field's craters' radii, 1 a metre of its cracks, red's half.
+    const scores = maps.map(([s, def]) => {
+      const radii = def.crater!.bowls.filter(b => b[4]).reduce((t, b) => t + b[2], 0) / 2;
+      expect(radii, `seed ${s}`).toBeGreaterThanOrEqual(8);
       expect(def.crater!.rift.spec.cracks.length, `seed ${s}`).toBeGreaterThan(0);
-    }
+      return 4 * radii + crackLength(def.crater!.rift.spec.cracks);
+    });
+    expect(Math.min(...scores)).toBeGreaterThanOrEqual(0.9 * RELIEF_FLOOR);
+    expect(scores.filter(v => v >= RELIEF_FLOOR).length).toBeGreaterThanOrEqual(98);
     const scatters = new Set(maps.map(([, d]) => d.crater!.scatter));
     expect(scatters.size).toBeGreaterThan(90);
+  });
+
+  it("keeps the boulders off the domes' doors, where the spawns and flags are", () => {
+    for (const [s, def] of maps) {
+      for (const k of def.crater!.crags) {
+        expect(Math.hypot(k.at[0] - DOOR[0], k.at[2] - DOOR[1]), `seed ${s}`).toBeGreaterThan(
+          ROCK_HOME,
+        );
+      }
+    }
   });
 
   it('passes nearly every seed as drawn: a failing one gives way to the next', () => {

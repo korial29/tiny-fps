@@ -83,9 +83,9 @@ export const LANE_CLEAR = 3;
 export const CRATERS: Range = [2, 4];
 /** The level ground a crater keeps off past its rim's reach (its outer slope is gentle already), m. */
 export const BOWL_LEVEL = 1;
-export const CRATER_R: Range = [6.5, 11];
-export const CRATER_DEEP: Range = [1.4, 2.6];
-export const CRATER_RIM: Range = [0.7, 1.4];
+export const CRATER_R: Range = [8, 12];
+export const CRATER_DEEP: Range = [2, 3.2];
+export const CRATER_RIM: Range = [1, 1.8];
 /** The rim falls to the field at this many radii. */
 export const CRATER_OUT = 1.45;
 /** Between two features, past their reaches. */
@@ -94,7 +94,7 @@ export const GAP = 3;
 /** The mounds: smooth humps, radius and height, one to three. */
 export const MOUNDS: Range = [1, 3];
 export const MOUND_R: Range = [7, 12];
-export const MOUND_H: Range = [1.2, 2.6];
+export const MOUND_H: Range = [1.8, 3.2];
 
 /**
  * The boulders, cover by the lanes: radius and height as the hand-made map's (none under 1.8 m: a
@@ -103,13 +103,30 @@ export const MOUND_H: Range = [1.2, 2.6];
 export const ROCKS: Range = [4, 8];
 export const ROCK_R: Range = [1.8, 3.4];
 export const ROCK_H: Range = [1.9, 3.7];
+/** How far a boulder keeps from the dome's door, m: no cover by the spawns and the flag. */
+export const ROCK_HOME = 16;
 export const ROCK_NEAR = 9;
 
 /**
  * The cracks: from the rille's lip into the field, winding, a dead end (the field stays one
  * piece): their count, length, half width and the step between their points.
  */
-export const CRACKS: Range = [3, 5];
+export const CRACKS: Range = [4, 6];
+/** How near a lane a crack's edge comes, m (a crater's keeps LANE_CLEAR): a hazard to the careless. */
+export const CRACK_CLEAR = 1.5;
+/**
+ * The least a field is drawn with (the user, 2026-12-16: no seed an empty field), red's half: its
+ * relief's score, 4 m for each metre of its craters' radii and a metre for each of its cracks
+ * (two craters of 8 m and 36 m of cracks; one of 12 and 52 m). The field drawn again until it
+ * scores that, the fullest kept; craters, then cracks, topped up round its lanes to their own
+ * shares (field.ts).
+ */
+export const RELIEF_FLOOR = 100;
+/** A field's craters' radii, then its cracks' metres, topped up to these after its lanes. */
+export const RADII_FLOOR = 16;
+export const CRACK_FLOOR = 50;
+/** The fields drawn at most for one rille. */
+export const FIELDS = 20;
 export const CRACK_LONG: Range = [30, 60];
 export const CRACK_WIDE: Range = [2.2, 4.2];
 /** The chance a crack forks, its branch's bearing off the crack's (radians) and its length, m. */

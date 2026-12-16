@@ -11,7 +11,7 @@ export interface Crater {
   crags: Crag[];
   /** Where boulders stood, red's (x, z, radius): the pebbles lie thickest there. */
   sites: number[][];
-  /** The craters of the relief, both sides: x, z, radius, depth as a share of it. */
+  /** The craters of the relief, both sides: x, z, radius, depth as a share of it, and 1 to draw its rim's ring under 12 m (a generated field's: the hand-made map rings those of 12 m and more). */
   bowls: number[][];
   /** The stepping stones in the rille, x0, z0, x1, z1 and the top: a rock pillar each. */
   pillars: number[][];

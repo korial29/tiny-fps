@@ -15,6 +15,7 @@ import { ATTEMPTS, PALETTES, SLAB } from './data';
 import type { Palette } from './data';
 import { parapets } from './edges';
 import { place, reserve } from './place';
+import { routes } from './routes';
 import { plan } from './plan';
 import { walls } from './walls';
 import type { Vec3 } from './types';
@@ -128,6 +129,7 @@ export const highlineOf = (seed: number, look?: number): WorldDef | undefined =>
     vests: o.line.vests,
     furies: [],
     plates: [],
+    routes: routes(p, c.passes, o.base),
     jumps: [
       ...c.jumps,
       ...c.jumps.map(({ from, legs }) => ({

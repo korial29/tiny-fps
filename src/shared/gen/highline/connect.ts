@@ -29,8 +29,21 @@ export interface Jump {
   legs: Leg[];
 }
 
+/**
+ * A crossing as the routes take it (routes.ts): a point on each roof at the end of its lane, the
+ * low side's (along the axis) first, and for a jump its leaps, low side to high then back.
+ */
+export interface Pass {
+  link: Link;
+  ends: [Vec3, Vec3];
+  jumps?: [Jump, Jump];
+}
+
 /** Metres of roof kept clear past a bridge's or a stair's end, and before a stair's foot. */
 const APRON = 3;
+/** Metres inside the far end of a crossing's kept roof where its route's point stands, and how far a walk's points stand off its edge. */
+const SHORT = 0.6;
+const STEP_OFF = 2;
 
 /** Whether two footprints overlap. */
 export const overlaps = (a: Rect, b: Rect): boolean =>
@@ -119,18 +132,38 @@ const crossing = (l: Link, blocks: Block[], o: number): [Brush[], Jump[]] => {
   ];
 };
 
+/** The points of a crossing's lane from `o` at `u0` on its low side and `u1` on its high side, each on its roof. */
+const ends = (l: Link, blocks: Block[], o: number, u0: number, u1: number): [Vec3, Vec3] => {
+  const m = o + WAY / 2;
+  const [x0, z0] = at(l.axis, u0, m);
+  const [x1, z1] = at(l.axis, u1, m);
+  return [
+    [x0, blocks[l.low].h, z0],
+    [x1, blocks[l.low === l.a ? l.b : l.a].h, z1],
+  ];
+};
+
 /** Every crossing of the plan as brushes and jumps, each on a lane clear of the others; none when one finds no room. */
-export const connect = (d: Draw, p: Plan): { brushes: Brush[]; jumps: Jump[] } | undefined => {
+export const connect = (
+  d: Draw,
+  p: Plan,
+): { brushes: Brush[]; jumps: Jump[]; passes: Pass[] } | undefined => {
   const brushes: Brush[] = [];
   const jumps: Jump[] = [];
+  const passes: Pass[] = [];
   const built: Link[] = [];
   for (const l of p.links) {
     const hi = l.low === l.a ? l.b : l.a;
     const [s0, s1] = l.span;
     if (l.kind === 'walk') {
-      // Two wings of one building: no parapet between them, nothing built.
+      // Two wings of one building: no parapet between them, nothing built; a lane kept across.
       p.blocks[l.low].open.push([l.axis === 2 ? 3 : 2, s0, s1]);
       p.blocks[hi].open.push([l.axis === 2 ? 1 : 0, s0, s1]);
+      const o = (s0 + s1 - WAY) / 2;
+      const [e0, e1] = l.e;
+      p.blocks[l.low].kept.push(zone(l.axis, o, e0 - STEP_OFF - 1, e0));
+      p.blocks[hi].kept.push(zone(l.axis, o, e1, e1 + STEP_OFF + 1));
+      passes.push({ link: l, ends: ends(l, p.blocks, o, e0 - STEP_OFF, e1 + STEP_OFF) });
       built.push(l);
       continue;
     }
@@ -153,6 +186,13 @@ export const connect = (d: Draw, p: Plan): { brushes: Brush[]; jumps: Jump[] } |
       const [b, j] = crossing(l, p.blocks, o);
       brushes.push(...b);
       jumps.push(...j);
+      // The routes' points: near the far end of each side's kept roof, on the lane's middle.
+      const [u0, u1] = l.axis === 2 ? [zl[1], zh[3]] : [zl[0], zh[2]];
+      passes.push({
+        link: l,
+        ends: ends(l, p.blocks, o, u0 + SHORT, u1 - SHORT),
+        ...(j.length ? { jumps: [j[0], j[1]] as [Jump, Jump] } : {}),
+      });
       placed = true;
     }
     if (placed) {
@@ -166,5 +206,5 @@ export const connect = (d: Draw, p: Plan): { brushes: Brush[]; jumps: Jump[] } |
     return undefined;
   }
   p.links = built;
-  return { brushes, jumps };
+  return { brushes, jumps, passes };
 };

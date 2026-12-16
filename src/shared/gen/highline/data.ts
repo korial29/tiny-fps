@@ -184,6 +184,13 @@ export const INSET = 2.5;
 export const CLEAR = 1.5;
 /** Metres a pick-up keeps round itself for the next one (test/pickups.ts: four pack radii). */
 export const SPOT = 2;
+/**
+ * The routes (routes.ts): a roof entered costs 1, and up to ROUTE_HEIGHT more the farther its height
+ * is from the route's (the high one's the tallest, the low one's the lowest); the low one pays
+ * ROUTE_REUSE more for each crossing the high one takes, so it goes its own way where it can.
+ */
+export const ROUTE_HEIGHT = 2;
+export const ROUTE_REUSE = 3;
 /** Layouts a seed draws, one after the other, until one is joined and dressed (index.ts). */
 export const ATTEMPTS = 4;
 /** Draws a crate or a pick-up gets to find a free place before the seed is given up. */

@@ -143,6 +143,12 @@ export interface WorldDef {
    * them (nav/build.ts) as it links a hand-made map's routes, and the tests fly them. Absent: none.
    */
   jumps?: { from: Vec3; legs: Leg[] }[];
+  /**
+   * The routes of a generated map (gen/), as Highline's (routes/highline.ts): by route, chains of
+   * legs from a point, both teams' and both ways. The bots' mesh links each as its route's
+   * (nav/build.ts), so a team's bots spread over them. Absent: none.
+   */
+  routes?: { from: Vec3; legs: Leg[] }[][];
 }
 
 /** A world ready for physics and drawing: the definition and a grid of brushes on the floor plane. */

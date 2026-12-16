@@ -76,6 +76,10 @@ describe('Renderer.portrait in the pixel mode', () => {
       300,
     );
     expect(card.imageSmoothingEnabled).toBe(false);
+    // No foe marked: a picture gets the plain lines, not an enemy's team outline.
+    const fn = named('uniform1i').filter(c => (c[1] as { u: string }).u == 'Fn');
+    expect(fn.length).toBeGreaterThan(0);
+    expect(fn.every(c => c[2] === 0)).toBe(true);
     // The frame after keeps its own set: built at the screen's art size, blown up over the whole canvas.
     rig.calls.length = 0;
     frame(rd);

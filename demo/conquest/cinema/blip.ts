@@ -42,7 +42,8 @@ export const keystroke = (seed: number): Float32Array => {
     const body = Math.sin(phase) * Math.exp(-t / thud.decay) * Math.min(1, t / 0.0015) * thud.amp;
     const tb = i >= backAt ? (i - backAt) / RATE : -1;
     const env =
-      Math.exp(-t / click.decay) * click.amp + (tb >= 0 ? Math.exp(-tb / click.decay) * back.amp : 0);
+      Math.exp(-t / click.decay) * click.amp +
+      (tb >= 0 ? Math.exp(-tb / click.decay) * back.amp : 0);
     l1 += a * (noise() * env - l1);
     l2 += a * (l1 - l2);
     out[i] = body + l2 * 3;

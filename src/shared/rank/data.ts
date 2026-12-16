@@ -1,0 +1,78 @@
+// The rank progression (the user, 2026-12-16): a permanent profile climbs ten ranks with the XP of
+// its matches, one rank common to every class. A rank unlocks the weapons of each class and more
+// health; the weapons are no longer on the maps' racks, a player spawns with all he has unlocked.
+// Numbers only: rank/index.ts and kit.ts read them. No DOM, no Node API.
+
+/** The ranks, from 1: an id and the name the French menus show. */
+export const RANKS = [
+  { id: 'Recruit', fr: 'Recrue' },
+  { id: 'Private', fr: 'Soldat' },
+  { id: 'Corporal', fr: 'Caporal' },
+  { id: 'Sergeant', fr: 'Sergent' },
+  { id: 'Warrant officer', fr: 'Adjudant' },
+  { id: 'Lieutenant', fr: 'Lieutenant' },
+  { id: 'Captain', fr: 'Capitaine' },
+  { id: 'Major', fr: 'Commandant' },
+  { id: 'Colonel', fr: 'Colonel' },
+  { id: 'General', fr: 'Général' },
+] as const;
+
+/** The highest rank. */
+export const RANK_MAX = RANKS.length;
+
+/** The XP a profile needs to reach each rank, cumulative, rank 1 first (the user, 2026-12-16). */
+export const XP_RANKS = [0, 150, 400, 750, 1200, 1800, 2500, 3400, 4500, 6000] as const;
+
+/** The XP each deed earns (the user, 2026-12-16), counted by the client's profile. */
+export const XP = {
+  FRAG: 10,
+  RETURN: 20,
+  CAPTURE: 50,
+  /** A survival wave held to its end. */
+  WAVE: 20,
+  /** A match played to its end. */
+  MATCH: 25,
+  /** On top of MATCH for the winning side. */
+  WIN: 50,
+  /**
+   * On top of MATCH for the losing side: a defeat takes a little back (the user, 2026-12-16), never
+   * below the rank already reached (addXp()).
+   */
+  LOSS: -20,
+} as const;
+
+/**
+ * The rank at which each weapon of a class is given (the user, 2026-12-16). The astronaut is the
+ * marine's class on the moon; the xenomorph has his claws alone and nothing to unlock. The keys
+ * name the weapon; rank/index.ts says which PlayerState fields carry it.
+ * The marine's katana is not in the user's list: it took a rack of its own before (it was the
+ * katana rack's for him), so it gets rank 3, where the marine unlocks nothing else. To confirm.
+ */
+export const UNLOCKS = {
+  marine: { pistol: 1, rifle: 2, katana: 3, flak: 5, rail: 6, rocket: 7 },
+  ninja: { katana: 1, shuriken: 2, yumi: 3, bombs: 5, kusarigama: 6 },
+  hunter: { blades: 1, pistol: 2, harpoon: 3, disc: 5, laser: 6, cannon: 7 },
+  xeno: {},
+} as const;
+
+/** The health added at a rank, on top of the class's (HP_MAX, XENO_HP): +2 at 4, +2 more at 8 (the user, 2026-12-16). */
+export const HP_STEPS: readonly (readonly [rank: number, hp: number])[] = [
+  [4, 2],
+  [8, 2],
+];
+
+/** From this rank a class that wears armour (Kit.gear) spawns with SPAWN_ARMOR of it (the user, 2026-12-16). */
+export const ARMOR_RANK = 9;
+export const SPAWN_ARMOR = 1;
+
+/**
+ * A bot's rank from its skill (Rules.botSkill, 0 to SKILL_TOP): 1 at 0, RANK_MAX at the top
+ * (the user, 2026-12-16).
+ */
+export const SKILL_TOP = 7;
+
+/**
+ * A basic rank-1 marine bot follows the player from this rank, survival and conquest only (the
+ * user, 2026-12-16). Data only: a later change brings the escort.
+ */
+export const ESCORT_RANK = 8;

@@ -22,7 +22,8 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --list                print the spots and exit
   --out <dir>           reports go to <dir>/<stamp>/ (default .perf/)
   --port <n>            port of the server (default 5198)
-  --pixel               play in the pixel-art mode (?pixel=1) on both builds; its base numbers are cached apart
+  --pixel               play in the pixel-art mode (?pixel=1) on both builds; its base numbers are cached apart;
+                        without it the classic render (?pixel=0), the game's default being pixel art since V3
   --headless            check the flow only, in headless Chrome: no GPU numbers; allowed on battery`;
 
 const FLAGS = new Set([

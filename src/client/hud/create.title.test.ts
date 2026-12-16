@@ -210,18 +210,18 @@ describe('createHud', () => {
       expect(LEVELS[7]).toBe(0);
     });
 
-    it('has a pixel-art switch under Display, off by default, kept in step with setPixel() and its storage', () => {
+    it('has a pixel-art switch under Display, on by default since V3, kept in step with setPixel() and its storage', () => {
       show();
       const sw = q<HTMLInputElement>('.mx input[type=checkbox]');
       expect(sw.getAttribute('role')).toBe('switch');
-      expect(sw.checked).toBe(false);
-      sw.checked = true;
+      expect(sw.checked).toBe(true);
+      sw.checked = false;
       sw.dispatchEvent(new Event('change'));
-      expect(pixelOn()).toBe(true);
-      expect(localStorage.getItem('tiny-fps:pixel')).toBe('1');
-      setPixel(false);
-      expect(sw.checked).toBe(false);
-      expect(sw.nextElementSibling!.textContent).toBe('Off');
+      expect(pixelOn()).toBe(false);
+      expect(localStorage.getItem('tiny-fps:pixel')).toBe('0');
+      setPixel(true);
+      expect(sw.checked).toBe(true);
+      expect(sw.nextElementSibling!.textContent).toBe('On');
     });
 
     it('opens on a small pause menu once the player has been in the game', () => {

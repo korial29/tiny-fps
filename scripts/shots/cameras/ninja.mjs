@@ -6,6 +6,12 @@ export default {
   page: { role: 'ninja', body: 0 },
   cams: {
     ...modelCams(),
+    // The pixel mode's level-of-detail switches (reach, 2026-12-16): the runner at 2, 3, 5, 8 and 12 m, a fixed 60 degree view.
+    lod2: { orbit: { away: 2, fov: 60, deg: 0, eye: 1.5, at: 1.0 } },
+    lod3: { orbit: { away: 3, fov: 60, deg: 0, eye: 1.5, at: 1.0 } },
+    lod5: { orbit: { away: 5, fov: 60, deg: 0, eye: 1.5, at: 1.0 } },
+    lod8: { orbit: { away: 8, fov: 60, deg: 0, eye: 1.5, at: 1.0 } },
+    lod12: { orbit: { away: 12, fov: 60, deg: 0, eye: 1.5, at: 1.0 } },
     // His bombs (--set rifled:1), past their draw from the sash (settle). The bomb in his right
     // hand, close, from ahead and a little to his right, low, level with it at his hip.
     bombhand: {

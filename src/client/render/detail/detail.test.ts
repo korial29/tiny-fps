@@ -4,7 +4,8 @@ import { build } from '../../../shared/world';
 import { STRIDE } from '../../mesh';
 import { createPrograms } from '../programs';
 import highline from '../../highline/highline';
-import { createDetail, layDetail } from './detail';
+import { createDetail, createLevels, layDetail } from './detail';
+import { createSession } from '../state';
 import { PLAIN, flatSource } from './flat';
 import { FLAT_PIECES } from '../shader/flat';
 
@@ -86,5 +87,24 @@ describe('the small detail module', () => {
       const own = [false, true].map(mirror => flatSource(FLAT_PIECES, PLAIN, false, mirror));
       expect(sources.some(s => own.includes(s))).toBe(!!material);
     }
+  });
+
+  it('draws the fine tiles only within reach times the scale, the stand-ins past it; no scale is the old reach', () => {
+    const run = (scale?: number) => {
+      const { gl, log } = fake();
+      // Fine tile at 5..7 m from the eye (draw 3 3), its stand-in at 6 m (draw 6 3), reach 50.
+      const v = [...tri(0), ...tri(5), ...tri(6)];
+      const levels = createLevels(gl, v, 3, 3, 3, 16, 50);
+      levels.draw(ALL, [0, 0, 0], scale);
+      return log;
+    };
+    expect(run()).toEqual(run(1));
+    expect(run(1)).toEqual(['draw 3 3']);
+    // Reach 50 * 0.01 = 0.5 m: the tile is past it, so the stand-in draws instead.
+    expect(run(0.01)).toEqual(['draw 6 3']);
+  });
+
+  it('starts a session with a reach of 1, the classic distances', () => {
+    expect(createSession().reach).toBe(1);
   });
 });

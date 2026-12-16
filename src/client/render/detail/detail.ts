@@ -83,8 +83,8 @@ export const layDetail = (d: Detail): { v: number[]; at: DetailLayout } => {
 export interface Levels {
   near: Tiles;
   far: Tiles;
-  /** Draws the near tiles in the frustum of `m` within the switch distance of `eye`, the far ones past it. */
-  draw: (m: Float32Array, eye: ArrayLike<number>) => void;
+  /** Draws the near tiles in the frustum of `m` within the switch distance (times `scale`, Session.reach) of `eye`, the far ones past it. */
+  draw: (m: Float32Array, eye: ArrayLike<number>, scale?: number) => void;
 }
 
 /**
@@ -106,17 +106,17 @@ export const createLevels = (
   return {
     near: fine,
     far: stand,
-    draw: (m, eye) => {
+    draw: (m, eye, scale = 1) => {
       // No hidden tile drawn through (gap 0): a fine tile past `reach` would overlap its stand-ins.
-      fine.draw(fine.pick(m, eye, reach, false, 0));
-      stand.draw(stand.pick(m, eye, reach, true, 0));
+      fine.draw(fine.pick(m, eye, reach * scale, false, 0));
+      stand.draw(stand.pick(m, eye, reach * scale, true, 0));
     },
   };
 };
 
 /** The detail as drawn by createDetail(). */
 export interface DrawnDetail {
-  draw: (m: Float32Array, eye: ArrayLike<number>, shadow?: boolean) => void;
+  draw: (m: Float32Array, eye: ArrayLike<number>, shadow?: boolean, scale?: number) => void;
 }
 
 /**
@@ -153,9 +153,9 @@ export const createDetail = (
   const fine = createLevels(gl, v, flat + at.base, at.flatNear, at.flatFar, at.tile, at.reach);
   const flatBare = runs(flat + at.base + at.flatNear + at.flatFar, at.flatBare);
   return {
-    draw: (m: Float32Array, eye: ArrayLike<number>, shadow = false) => {
+    draw: (m: Float32Array, eye: ArrayLike<number>, shadow = false, scale = 1) => {
       if (!shadow) {
-        land.draw(m, eye);
+        land.draw(m, eye, scale);
         bare(m);
       }
       // What is drawn at every distance and not bare casts its shadow, with the shadow pass's program.
@@ -165,7 +165,7 @@ export const createDetail = (
       }
       flats(m);
       if (!shadow) {
-        fine.draw(m, eye);
+        fine.draw(m, eye, scale);
         flatBare(m);
       }
       if (own) {

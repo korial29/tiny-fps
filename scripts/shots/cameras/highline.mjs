@@ -26,6 +26,10 @@ export default {
     // The Spine's view turned by the first person's mouse script (demo/shots.ts TURNS): the pixel
     // mode's map pixels as a player turns (scripts/shots/pops.mjs, 2026-12-16).
     spineturn: { ...free([10, 27.7, 205], [10, 27, 135], 70), turn: true },
+    // The pixel mode's level-of-detail reach (2026-12-16): the Spine's east wall, riveted, 12, 25 and 45 m ahead of the eye.
+    lod12: free([10, 27.7, 205], [16, 28.5, 193], 50),
+    lod25: free([10, 27.7, 205], [16, 28.5, 180], 50),
+    lod45: free([10, 27.7, 205], [16, 28.5, 160], 50),
   },
   defaults: ['wide', 'camp_red', 'camp_blue', 'spine'],
   // scripts/perf/'s spots (the user's rule for them, 2026-12-11: fixed, never moved to flatter a

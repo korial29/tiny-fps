@@ -32,6 +32,10 @@ worth taking, what tiny-fps took, and what is left.
 
 Team assignments and pickup choices keep the same distance and id tie-breaks without sorting each tick.
 
+In conquest's ranked rooms (`World.ranked`) there are no racks: a bot spawns with the weapons of
+its rank (`botRank()` of `Rules.botSkill`, `src/shared/rank/`), `bare()` and `detour()` never send
+it to a rack; everywhere else the rack detours below hold.
+
 ## Fair fights (the user, 2026-11-20: they were too good)
 
 A bot gets no more than a player would: it shoots what it could see, misses as a hand on a mouse
@@ -100,10 +104,6 @@ won). In bot-only matches against the bots before, captures go 6.7 to 7.8 a matc
 to 66 a match: mostly a carrier waiting at home for his own flag with his escorts by him, and
 chasers walking at the foot of the tower the enemy carrier waits on (a stall of the way to a
 player up a tower, left for later).
-
-Since 2026-12-16 the maps lay no weapon racks: a bot spawns with the weapons of its rank
-(`botRank()` of `Rules.botSkill`, `src/shared/rank/`), and the rack detours below (`RACK_WAY`,
-`onWay()`, the `… rack` goals) are gone; a lone bot goes for a pack, a power-up or a hunt.
 
 ## What is left, by cost
 

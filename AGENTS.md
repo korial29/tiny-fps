@@ -108,10 +108,14 @@ The architecture refactor ([plan](docs/REFACTOR.md)) adds six rules:
   the gap is within the noise and the decision depends on it. Judge on
   captures, flags and falls a match, not on wins (see
   [how a change is judged](docs/BOTS.md#how-a-change-is-judged)). See [weapons](docs/WEAPON.md) for combat and
-  [Hunter](docs/HUNTER.md) for that class. A new weapon gets its unlock
-  rank in `src/shared/rank/data.ts` for its class, and the test over
-  classes (`src/shared/rank/rank.test.ts`) fails on a weapon without one.
-  The maps lay no weapon racks: each spawn gives the rank's weapons.
+  [Hunter](docs/HUNTER.md) for that class. A new weapon gets both, in the
+  same PR: its rack on every map in `MAPS` (`src/shared/maps.ts`), for both
+  teams, mirrored as the map's other racks, which every room but conquest
+  plays; and its unlock rank in `src/shared/rank/data.ts` for its class,
+  which conquest's ranked rooms (`Rules.ranked`) give at each spawn
+  instead of racks. The test over `MAPS` (`src/shared/maps.test.ts`) fails
+  on a map that misses a rack, the test over classes
+  (`src/shared/rank/rank.test.ts`) on a weapon without its rank.
 - **Client.** `src/client/index.ts` owns the entry point, `hud/` the HUD and
   menus, and `render.ts` the WebGL renderer (its shaders, camera maths, world data, shots, programs, buffers, targets, ground draws, frame vertices and portraits live in `src/client/render/`). See [characters](docs/CHARACTERS.md)
   and [graphics](docs/GRAPHICS.md) for their specific work,

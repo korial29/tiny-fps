@@ -5,7 +5,14 @@ import type { Conquest } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
 import type { View } from './view';
 
-const START = (seed: number) => begin(ROLE.MARINE, 3, seed);
+const START = (seed: number, role: number = ROLE.MARINE) => begin(role, 3, seed);
+
+/** The factions by the names of ?faction=. */
+const FACTION: Readonly<Record<string, number>> = {
+  terran: ROLE.MARINE,
+  hyoko: ROLE.NINJA,
+  krigare: ROLE.HUNTER,
+};
 
 /** Plays turns from a seed, the first target each turn: attacks won, defences lost or won as told. */
 const play = (c: Conquest, until: (c: Conquest) => boolean, holdDefence: boolean): Conquest => {
@@ -36,16 +43,20 @@ const defence = (): Conquest => {
 /** A conquest whose capital fell. */
 const lost = (): Conquest => play(START(3), () => false, false);
 
-/** The sample conquest of a screen; `attack` also tells the target the briefing is for. */
-export const sample = (want: View | 'defence'): { c?: Conquest; target?: string } => {
+/** The sample conquest of a screen, the intro's and the briefing's of `faction` (Terran by default); `target` tells the target the briefing is for. */
+export const sample = (
+  want: View | 'defence',
+  faction?: string,
+): { c?: Conquest; target?: string } => {
+  const role = FACTION[faction ?? ''] ?? ROLE.MARINE;
   if (want == 'level' || want == 'faction') {
     return {};
   }
   if (want == 'intro') {
-    return { c: START(29) };
+    return { c: START(29, role) };
   }
   if (want == 'briefing') {
-    const c = START(29);
+    const c = START(29, role);
     return { c, target: targets(c)[0] };
   }
   if (want == 'defence') {

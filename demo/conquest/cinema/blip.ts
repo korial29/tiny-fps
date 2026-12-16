@@ -14,8 +14,7 @@ const MASTER = 7;
 const SPREAD = 0.07;
 
 /** The blip's gain: the effects' level, or 0 when the game's sound is muted. */
-export const blipLevel = (): number =>
-  savedMute() ? 0 : gain(LEVELS[EVENTS] + LEVELS[MASTER]);
+export const blipLevel = (): number => (savedMute() ? 0 : gain(LEVELS[EVENTS] + LEVELS[MASTER]));
 
 export const createBlip = () => {
   let ctx: AudioContext | undefined;

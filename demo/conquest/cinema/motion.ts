@@ -19,7 +19,8 @@ export interface Region extends Rect {
   sample?: Rect;
 }
 
-const rgb = (d: Uint8ClampedArray, i: number) => (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2];
+const rgb = (d: Uint8ClampedArray, i: number) =>
+  (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2];
 const luma = (d: Uint8ClampedArray, i: number) =>
   0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2];
 /** Light: bright and warm (beams, halos, flames, the gate's gold). */
@@ -47,7 +48,11 @@ export interface Motion {
   step(t: number, out: Uint8ClampedArray): void;
 }
 
-export const createMotion = (base: Uint8ClampedArray, w: number, regions: readonly Region[]): Motion => {
+export const createMotion = (
+  base: Uint8ClampedArray,
+  w: number,
+  regions: readonly Region[],
+): Motion => {
   const h = base.length / 4 / w;
   const layers: Layer[] = regions.map(region => {
     const crowd = new Set<number>();

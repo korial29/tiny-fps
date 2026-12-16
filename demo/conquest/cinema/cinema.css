@@ -1,0 +1,219 @@
+/* The conquest's cinematic scenes (the user, 2026-12-16): full screen over the title page, the
+   picture letterboxed at 8:3 on top, the words in a band at the bottom, buttons in its corner. */
+html.cinema {
+  overflow: hidden;
+}
+#conquest {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #000;
+  color: #f4ead0;
+}
+#conquest[hidden] {
+  display: none;
+}
+#conquest button {
+  font: inherit;
+  color: var(--fg);
+  cursor: pointer;
+}
+.cine {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cine-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  container-type: size;
+}
+/* The pixel art scaled up with no smoothing, never stretched. */
+.cine-frame canvas.picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+/* A slow pan and zoom, a few per cent over 20 s and back (picture.ts adds it unless reduced). */
+.cine-frame canvas.pan {
+  animation: cine-pan 20s ease-in-out infinite alternate;
+}
+@keyframes cine-pan {
+  from {
+    transform: scale(1.02) translate(-0.6%, 0.4%);
+  }
+  to {
+    transform: scale(1.07) translate(0.8%, -0.5%);
+  }
+}
+/* The choices of the first scenes, and the map, in the frame's middle. */
+.cine-panel {
+  width: min(1100px, 100% - 32px);
+  max-height: 100%;
+  padding: 16px 0;
+  overflow: auto;
+}
+#conquest .mapbox {
+  width: min(100% - 24px, calc((100cqh - 24px) * 600 / 336));
+  min-width: 0;
+}
+/* The band: an old console's text box. */
+.cine-band {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 14px 32px;
+  padding: 14px max(20px, 4vw) 18px;
+  border-top: 3px solid #2b2540;
+  background: #07060c;
+  box-shadow: 0 -3px 0 #000;
+}
+.cine-text {
+  min-width: 0;
+}
+.cine-caption {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hot);
+}
+.cine-head:empty {
+  display: none;
+}
+.cine-head {
+  margin-bottom: 8px;
+}
+.cine-lines {
+  max-width: 82ch;
+  font:
+    600 16px/1.5 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.cine-lines p {
+  margin: 0 0 4px;
+}
+.cine-lines .off {
+  visibility: hidden;
+}
+/* Once the words are out, a blinking mark says a press goes on. */
+.cine.typed .cine-lines p:last-child::after {
+  content: ' ▼';
+  color: var(--hot);
+  animation: cine-blink 1s steps(1) infinite;
+}
+@keyframes cine-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.cine-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.cine-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+#conquest .cine-actions button,
+#conquest .cine-pause button,
+#conquest .confirm button {
+  width: auto;
+  padding: 10px 20px;
+  border: 2px solid #3a3350;
+  border-radius: 2px;
+  background: #15121f;
+  font-weight: 800;
+}
+#conquest .cine-actions .primary,
+#conquest .cine-pause .primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #1a0d03;
+}
+#conquest .cine-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#conquest .cine-actions button:hover:not(:disabled),
+#conquest .cine-pause button:hover {
+  border-color: var(--hot);
+}
+#conquest .cine-actions button[hidden] {
+  display: none;
+}
+/* Abandon's question, over the band's corner. */
+#conquest .cine-actions .confirm {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  width: min(380px, 90vw);
+}
+/* The map's counts in the band. */
+#conquest .panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+#conquest .panel .turn {
+  font-size: 20px;
+}
+#conquest .panel .who {
+  color: var(--muted);
+}
+/* The pause menu over the scene. */
+.cine-pause {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: #000000b0;
+}
+.cine-pause[hidden] {
+  display: none;
+}
+.cine-pause-box {
+  display: grid;
+  gap: 10px;
+  min-width: 260px;
+  padding: 22px 26px;
+  border: 3px solid #2b2540;
+  background: #07060c;
+  text-align: center;
+}
+.cine-pause-box h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.cine-pause-box p {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+@media (max-width: 720px) {
+  .cine-band {
+    grid-template-columns: 1fr;
+  }
+  .cine-actions {
+    justify-content: flex-start;
+  }
+}

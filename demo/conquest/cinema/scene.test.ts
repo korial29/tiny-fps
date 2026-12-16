@@ -23,7 +23,11 @@ describe('the scenes', () => {
     s.set({ scene: 'map', faction: 1 });
     s.set({ scene: 'briefing', faction: 1 });
     s.set(undefined);
-    expect(heard).toEqual([{ scene: 'map', faction: 1 }, { scene: 'briefing', faction: 1 }, undefined]);
+    expect(heard).toEqual([
+      { scene: 'map', faction: 1 },
+      { scene: 'briefing', faction: 1 },
+      undefined,
+    ]);
     off();
     s.set({ scene: 'pick' });
     expect(heard).toHaveLength(3);

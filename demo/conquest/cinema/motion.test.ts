@@ -55,7 +55,9 @@ describe('the pictures’ motion', () => {
           moved = true;
           // From the pixel above, never in the fighter's column.
           expect(i % w).not.toBe(7);
-          expect([...out.subarray(i * 4, i * 4 + 3)]).toEqual([...d.subarray((i - w) * 4, (i - w) * 4 + 3)]);
+          expect([...out.subarray(i * 4, i * 4 + 3)]).toEqual([
+            ...d.subarray((i - w) * 4, (i - w) * 4 + 3),
+          ]);
         }
       }
     }

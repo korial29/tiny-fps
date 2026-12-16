@@ -33,9 +33,10 @@ the file exclusions and quiet test output; these rules cover the rest.
   commit or a PR (the user, 2026-12-11): push and let CI run it, then fix
   each CI failure on its own with its narrow test. Run `npm test` only when
   the user asks for coverage.
-- Delegate `npm run lint`, `npm run build && npm run size`,
-  `npm run test:durations` and bot matches (`npm run botmatch`) to the
-  `checker` subagent. It returns only the failures.
+- Delegate `npm run lint`, `npm run build && npm run size` and bot matches
+  (`npm run botmatch`) to the `checker` subagent. It returns only the
+  failures. `npm run test:durations` runs the full suite: only when the user
+  asks (2026-12-16).
 - Delegate every frame-time measurement to the `perf` subagent (sonnet): it
   runs `npm run perf` and returns the table and the flagged deltas. It opens
   a Chrome window and needs the Mac on mains: never run it beside another

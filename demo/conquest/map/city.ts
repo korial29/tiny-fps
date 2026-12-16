@@ -2,11 +2,11 @@
 // an elevated highway across it, a downtown core of glass and steel towers with long shadows,
 // mid-rise districts round it, then suburbs of small houses thinning out into the fields.
 import type { Material, Pt } from './data';
-import { NODES } from './data';
+import { DOWNTOWN } from './data';
 import { hash, matAt, noise, raise, set, tone } from './pixels';
 import type { Pixels } from './pixels';
 import { prism } from './relief';
-import { along, density, offPath, toPath } from './terrain';
+import { along, density, toPath } from './terrain';
 import type { Land } from './world';
 
 /** Avenues run north-south every AVENUE pixels, streets east-west every STREET_GAP. */
@@ -39,7 +39,7 @@ const ground = ({ p, at }: Land, lights: Pt[]) => {
         continue;
       }
       const water = matAt(p, x, y) == 'water';
-      const road = onAvenue(x) || onStreet(y) || !offPath({ x, y }, 2.2);
+      const road = onAvenue(x) || onStreet(y);
       const d = density(x, y);
       if (road) {
         if (water) {
@@ -106,10 +106,10 @@ const free = ({ p, at }: Land, b: Building) => {
     [b.w >> 1, b.d >> 1],
   ]) {
     const q = { x: b.x + i, y: b.y + j };
-    if (at(q.x, q.y) != want || matAt(p, q.x, q.y) == 'water' || !offPath(q, 3)) {
+    if (at(q.x, q.y) != want || matAt(p, q.x, q.y) == 'water') {
       return false;
     }
-    if (toPath(q, HIGHWAY) < 4.5 || Math.hypot(q.x - NODES[0].x, q.y - NODES[0].y) < 9) {
+    if (toPath(q, HIGHWAY) < 4.5 || Math.hypot(q.x - DOWNTOWN.x, q.y - DOWNTOWN.y) < 9) {
       return false;
     }
   }

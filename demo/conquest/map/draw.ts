@@ -1,238 +1,224 @@
-// Draws the map: a still picture built once a show (the world, the paths already walked), then
-// each frame the few things that move: glints, stars, windows, lava, the nodes, the walking dots
-// and the hero.
-import type { Campaign } from '../../../src/client/campaign/state';
-import { BLINK_RATE, FLAG_RISE, H, LEGS, NODES, PAL, STEP_RATE, W } from './data';
-import { dotsOf, nodeStates, walkAt } from './logic';
-import type { Dot, NodeState } from './logic';
-import { hash, imageOf } from './pixels';
-import { heroOf, heroRows, PLATE } from './sprites';
-import { inSpace } from './terrain';
+// Draws the conquest map: the still world, the territories' colours (a layer repainted only when
+// an owner changes, or a territory's colour spreads), and on top each frame the links, the
+// crests, the palace's lock, the flashing targets, the replay's arrows and icons.
+import {
+  CAPITAL,
+  FACTION_COLOURS,
+  FACTION_CRESTS,
+  FACTIONS,
+} from '../../../src/client/conquest/data';
+import type { Cause } from '../../../src/client/conquest/types';
+import { H, PAL, W } from './data';
+import type { Pt } from './data';
+import { CAUSE_COLOURS, ICONS } from './icons';
+import { imageOf } from './pixels';
+import { areas, IDS, indexOf, links } from './territories';
+import { overlay, paint } from './tint';
 import { world } from './world';
 
-export interface Scene {
-  role: number;
-  /** The node the hero stands on, or walks to. */
-  stage: number;
-  states: NodeState[];
-  /** The leg the hero walks, from the stage just won. */
-  walk?: number;
-  /** The walking leg's dots. */
-  dots: Dot[];
-  /** The world and every path walked before this show. */
-  still: HTMLCanvasElement;
-}
-
-const canvasOf = (w: number, h: number) => {
+export const canvasOf = (w: number, h: number) => {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   return c;
 };
 
-/** A dot of the path: light, in a dark rounded halo so it reads over any ground. */
-const dot = (g: CanvasRenderingContext2D, d: Dot) => {
-  g.fillStyle = PAL.halo;
-  g.fillRect(d.x - 2, d.y - 1, 4, 2);
-  g.fillRect(d.x - 1, d.y - 2, 2, 4);
-  g.fillStyle = PAL.shadow;
-  g.fillRect(d.x - 1, d.y + 2, 3, 1);
-  g.fillRect(d.x + 2, d.y - 1, 1, 3);
-  g.fillStyle = PAL.dot;
-  g.fillRect(d.x - 1, d.y - 1, 2, 2);
-};
+let still: HTMLCanvasElement | undefined;
 
-/** The scene for a campaign; `walk` is the leg to walk now, after a win. */
-export const sceneOf = (c: Campaign, walk?: number): Scene => {
-  const still = canvasOf(W, H);
-  const g = still.getContext('2d')!;
-  g.putImageData(imageOf(world().base), 0, 0);
-  // The legs walked before: up to the current stage, less the one walked now.
-  const walked = walk ?? c.stage;
-  for (let i = 0; i < walked && i < LEGS.length; i++) {
-    dotsOf(LEGS[i]).forEach(d => dot(g, d));
+/** The world as a canvas, painted once a page. */
+export const stillCanvas = (): HTMLCanvasElement => {
+  if (!still) {
+    still = canvasOf(W, H);
+    still.getContext('2d')!.putImageData(imageOf(world().base), 0, 0);
   }
-  return {
-    role: c.role,
-    stage: c.stage,
-    states: nodeStates(c),
-    walk,
-    dots: walk === undefined ? [] : dotsOf(LEGS[walk]),
-    still,
-  };
+  return still;
 };
 
-const sprites = new Map<string, HTMLCanvasElement>();
+/** The territories' colours: an RGBA buffer and the canvas it is put on. */
+export interface Layer {
+  canvas: HTMLCanvasElement;
+  img: ImageData;
+}
 
-/**
- * A hero's frame as a canvas, made once: 18 x 18, the sprite in the middle with a faint light
- * rim round it, so a dark hero still stands out on dark streets.
- */
-const heroCanvas = (
-  role: number,
-  moon: boolean,
-  step: number,
-  flip: boolean,
-): HTMLCanvasElement => {
-  const key = `${role}${moon}${step}${flip}`;
-  let c = sprites.get(key);
+export const layerOf = (): Layer => ({ canvas: canvasOf(W, H), img: overlay() });
+
+/** Repaints territory `i` for `owner` (or per pixel) and puts its box on the canvas. */
+export const repaint = (l: Layer, i: number, owner: number | ((k: number) => number)) => {
+  const a = areas();
+  paint(l.img, a, i, owner);
+  const b = a.boxes[i];
+  l.canvas
+    .getContext('2d')!
+    .putImageData(l.img, 0, 0, b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1);
+};
+
+const highlights = new Map<number, HTMLCanvasElement>();
+
+/** A territory's highlight, made once: its edge lit and a light hatch across it. */
+const highlight = (i: number): HTMLCanvasElement => {
+  let c = highlights.get(i);
   if (!c) {
-    const s = heroOf(role, moon);
-    const rows = heroRows(s, step);
-    c = canvasOf(18, 18);
+    const a = areas();
+    const b = a.boxes[i];
+    c = canvasOf(b.x1 - b.x0 + 1, b.y1 - b.y0 + 1);
     const g = c.getContext('2d')!;
-    const paint = (dx: number, dy: number, colour?: string) =>
-      rows.forEach((row, y) => {
-        for (let x = 0; x < 16; x++) {
-          const ch = row[flip ? 15 - x : x];
-          if (ch != '.') {
-            g.fillStyle = colour ?? s.legend[ch];
-            g.fillRect(x + 1 + dx, y + 1 + dy, 1, 1);
-          }
-        }
-      });
-    g.globalAlpha = 0.5;
-    for (const [dx, dy] of [
-      [-1, 0],
-      [1, 0],
-      [0, -1],
-      [0, 1],
-    ]) {
-      paint(dx, dy, PAL.rim);
+    for (const k of a.cells[i]) {
+      const x = k % W;
+      const y = (k / W) | 0;
+      const d = a.depth[k];
+      if (d <= 1 || (x + y) % 4 == 0) {
+        g.fillStyle = d == 0 ? PAL.lit : d == 1 ? PAL.target : PAL.hatch;
+        g.fillRect(x - b.x0, y - b.y0, 1, 1);
+      }
     }
-    g.globalAlpha = 1;
-    paint(0, 0);
-    sprites.set(key, c);
+    highlights.set(i, c);
   }
   return c;
 };
 
-const PLATES: Record<NodeState | 'lit', [rim: string, face: string, shade: string]> = {
-  won: [PAL.wonPlateHi, PAL.wonPlate, PAL.wonPlateDark],
-  current: [PAL.nowPlateHi, PAL.nowPlate, PAL.nowPlateDark],
-  lit: [PAL.lit, PAL.nowPlateHi, PAL.nowPlate],
-  locked: [PAL.lockPlate, PAL.lockPlateDark, PAL.lockPlateShade],
+/** Lays territory `i`'s highlight at an opacity. */
+export const drawHighlight = (g: CanvasRenderingContext2D, i: number, alpha: number) => {
+  const b = areas().boxes[i];
+  g.globalAlpha = alpha;
+  g.drawImage(highlight(i), b.x0, b.y0);
+  g.globalAlpha = 1;
 };
 
-const plate = (g: CanvasRenderingContext2D, x: number, y: number, look: NodeState | 'lit') => {
-  const [H_, M, D] = PLATES[look];
-  const colours: Record<string, string> = { k: PAL.outline, H: H_, M, D };
-  PLATE.forEach((row, j) => {
+/** Plots a pixel-art figure of rows, centred on a point, each character's colour from `colours`. */
+const figure = (
+  g: CanvasRenderingContext2D,
+  rows: readonly string[],
+  cx: number,
+  cy: number,
+  colours: Record<string, string>,
+) => {
+  const x0 = Math.round(cx - rows[0].length / 2);
+  const y0 = Math.round(cy - rows.length / 2);
+  rows.forEach((row, j) => {
     for (let i = 0; i < row.length; i++) {
-      if (row[i] != '.') {
-        g.fillStyle = colours[row[i]];
-        g.fillRect(x - 4 + i, y - 3 + j, 1, 1);
+      const c = colours[row[i]];
+      if (c) {
+        g.fillStyle = c;
+        g.fillRect(x0 + i, y0 + j, 1, 1);
       }
     }
   });
 };
 
-/** The mark of a stage won: a flag beside its plate, `k` of the way up its pole. */
-const flag = (g: CanvasRenderingContext2D, x: number, y: number, k: number) => {
-  g.fillStyle = PAL.outline;
-  g.fillRect(x + 5, y - 9, 3, 11);
-  g.fillStyle = PAL.pole;
-  g.fillRect(x + 6, y - 9, 1, 10);
-  const top = Math.round(y - 2 - 6 * k);
-  g.fillStyle = PAL.outline;
-  g.fillRect(x + 7, top - 1, 6, 5);
-  g.fillStyle = PAL.flag;
-  g.fillRect(x + 7, top, 5, 3);
-  g.fillStyle = PAL.flagHi;
-  g.fillRect(x + 7, top, 5, 1);
+/** A faction's crest at a point, with a soft shadow; dimmed when its capital is held by another. */
+const crest = (g: CanvasRenderingContext2D, f: number, at: Pt, dim: boolean) => {
+  const c = FACTION_COLOURS[f];
+  const rows = FACTION_CRESTS[f];
+  g.globalAlpha = 0.45;
+  figure(g, rows, at.x + 1, at.y + 1, { k: '#000', M: '#000', L: '#000', D: '#000' });
+  g.globalAlpha = dim ? 0.55 : 1;
+  figure(g, rows, at.x, at.y, { k: PAL.outline, M: c.main, L: c.light, D: c.dark });
+  g.globalAlpha = 1;
 };
 
-/** Ambient life: glints on the sea, twinkling stars, windows going on and off, flickering lava. */
-const ambient = (g: CanvasRenderingContext2D, t: number) => {
-  const w = world();
-  w.glints.forEach((p, i) => {
-    const phase = (t * 0.7 + hash(i, 1)) % 1;
-    if (phase < 0.18) {
-      g.fillStyle = PAL.shimmer;
-      g.fillRect(p.x + (phase < 0.09 ? 0 : 1), p.y, 2, 1);
+/** Each faction's crest on its capital. */
+export const drawCrests = (g: CanvasRenderingContext2D, owners: Record<string, number>) => {
+  const a = areas();
+  for (const f of FACTIONS) {
+    const id = CAPITAL[f];
+    crest(g, f, a.anchors[indexOf(id)], owners[id] != f);
+  }
+};
+
+/** A cause's icon on its badge: dark, rimmed in the cause's colour, 11 x 11. */
+export const drawIcon = (g: CanvasRenderingContext2D, cause: Cause | 'lock', at: Pt) => {
+  const rim = CAUSE_COLOURS[cause];
+  const x = Math.round(at.x) - 5;
+  const y = Math.round(at.y) - 5;
+  g.fillStyle = PAL.outline;
+  g.fillRect(x + 1, y, 9, 11);
+  g.fillRect(x, y + 1, 11, 9);
+  g.fillStyle = rim;
+  g.fillRect(x + 2, y + 1, 7, 1);
+  g.fillRect(x + 2, y + 9, 7, 1);
+  g.fillRect(x + 1, y + 2, 1, 7);
+  g.fillRect(x + 9, y + 2, 1, 7);
+  figure(g, ICONS[cause], x + 5.5, y + 5.5, { w: PAL.lit, a: rim, k: PAL.outline });
+};
+
+/** The links between territories that share no border: dotted routes, the dots creeping along. */
+export const drawLinks = (g: CanvasRenderingContext2D, t: number) => {
+  for (const l of links()) {
+    const dx = l.to.x - l.from.x;
+    const dy = l.to.y - l.from.y;
+    const len = Math.hypot(dx, dy);
+    const shift = (t * 6) % 5;
+    for (let d = shift + 3; d < len - 3; d += 5) {
+      const x = Math.round(l.from.x + (dx * d) / len);
+      const y = Math.round(l.from.y + (dy * d) / len);
+      g.fillStyle = PAL.outline;
+      g.fillRect(x - 1, y - 1, 3, 3);
+      g.fillStyle = PAL.route;
+      g.fillRect(x, y, 1, 1);
     }
-  });
-  w.stars.forEach((p, i) => {
-    if (hash(i, Math.floor(t * 3 + hash(i, 2) * 3), 3) < 0.2) {
-      g.fillStyle = PAL.starDim;
-      g.fillRect(p.x, p.y, 1, 1);
+    for (const end of [l.from, l.to]) {
+      g.fillStyle = PAL.outline;
+      g.fillRect(end.x - 2, end.y - 2, 5, 5);
+      g.fillStyle = PAL.route;
+      g.fillRect(end.x - 1, end.y - 1, 3, 3);
+      g.fillStyle = PAL.outline;
+      g.fillRect(end.x, end.y, 1, 1);
     }
-  });
-  w.windows.forEach((p, i) => {
-    if (hash(i, Math.floor(t * 0.6 + hash(i, 4) * 5), 5) < 0.12) {
-      g.fillStyle = PAL.windowOff;
-      g.fillRect(p.x, p.y, 1, 1);
-    }
-  });
-  g.fillStyle = PAL.lavaHi;
-  w.lava.forEach((p, i) => {
-    if (hash(i, Math.floor(t * 5), 6) < 0.25) {
-      g.fillRect(p.x, p.y, 1, 1);
-    }
-  });
-  // Beacons blink once a second, each at its own time.
-  g.fillStyle = PAL.beacon;
-  w.beacons.forEach((p, i) => {
-    if ((t + hash(i, 7)) % 1 < 0.35) {
-      g.fillRect(p.x, p.y, 1, 1);
-    }
-  });
-  // The rift's highlights swirl round its rim.
-  g.fillStyle = PAL.swirl;
-  w.swirl.forEach(p => {
-    if (Math.cos(p.a * 2 - t * 1.6) > 0.94) {
-      g.fillRect(p.x, p.y, 1, 1);
-    }
-  });
-  // Embers rise from the lava and fade.
-  g.fillStyle = PAL.ember;
-  w.embers.forEach((p, i) => {
-    const k = (t * 0.4 + hash(i, 8)) % 1;
-    if (k < 0.8) {
-      g.fillRect(p.x + Math.round(Math.sin(t * 2 + i) * 1.2), p.y - Math.round(k * 14), 1, 1);
-    }
-  });
+  }
+};
+
+/** The palace: its lock while the conquest goes on, lit and flashing once every territory is held. */
+export const drawPalace = (g: CanvasRenderingContext2D, open: boolean, alpha: number) => {
+  const i = IDS.length - 1;
+  if (open) {
+    drawHighlight(g, i, alpha);
+  } else {
+    drawIcon(g, 'lock', areas().anchors[i]);
+  }
 };
 
 /**
- * Draws the scene at `t` seconds since it showed. `still` is the reduced-motion picture: no
- * ambient life, the current node lit, the hero standing on it.
+ * An arrow from one point towards another, `k` of the way, 2 pixels thick in a colour with a
+ * dark outline, its head at the tip.
  */
-export const drawScene = (g: CanvasRenderingContext2D, s: Scene, t: number, still = false) => {
-  g.drawImage(s.still, 0, 0);
-  if (!still) {
-    ambient(g, t);
+export const drawArrow = (
+  g: CanvasRenderingContext2D,
+  from: Pt,
+  to: Pt,
+  k: number,
+  colour: string,
+) => {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const len = Math.hypot(dx, dy);
+  if (len < 1 || k <= 0) {
+    return;
   }
-  const walking = s.walk !== undefined && !still;
-  const at = walking ? walkAt(LEGS[s.walk!], t) : undefined;
-  if (at) {
-    s.dots.filter(d => d.at <= at.walked).forEach(d => dot(g, d));
-  }
-  const lit = still || Math.floor(t * BLINK_RATE * 2) % 2 == 0;
-  NODES.forEach((n, i) => {
-    let state = s.states[i];
-    // The node walked to waits locked until the hero gets there.
-    if (at && !at.done && i == s.stage) {
-      state = 'locked';
+  const ux = dx / len;
+  const uy = dy / len;
+  // Stop short of the target's icon.
+  const reach = Math.max(0, len - 9) * k;
+  const tip = { x: from.x + ux * reach, y: from.y + uy * reach };
+  const head = (fill: string, grow: number) => {
+    g.fillStyle = fill;
+    // A point at the tip, widening back to its base 6 pixels behind.
+    for (let s = -grow; s <= 6 + grow; s += 0.5) {
+      const w = Math.max(0, (s + grow) * 0.6);
+      for (let q = -w; q <= w; q += 0.5) {
+        g.fillRect(Math.round(tip.x - ux * s - uy * q), Math.round(tip.y - uy * s + ux * q), 1, 1);
+      }
     }
-    plate(g, n.x, n.y, state == 'current' && lit ? 'lit' : state);
-    if (state == 'won') {
-      const rising = walking && i == s.walk;
-      flag(g, n.x, n.y, rising ? Math.min(1, t / FLAG_RISE) : 1);
+  };
+  const shaft = (fill: string, r: number) => {
+    g.fillStyle = fill;
+    for (let d = 0; d <= reach - 4; d += 0.5) {
+      const x = Math.round(from.x + ux * d);
+      const y = Math.round(from.y + uy * d);
+      g.fillRect(x - r, y - r, 2 * r + 1, 2 * r + 1);
     }
-  });
-  const home = NODES[s.stage];
-  const x = Math.round(at ? at.x : home.x);
-  const moving = !!at?.moving;
-  const bob = !moving && !still && Math.floor(t * BLINK_RATE) % 2 == 1 ? 1 : 0;
-  const y = Math.round(at ? at.y : home.y) - bob;
-  const moon = inSpace(x, y);
-  // A soft shadow under his feet.
-  const feet = Math.round(at ? at.y : home.y) - 1;
-  g.fillStyle = PAL.shadow;
-  g.fillRect(x - 4, feet - 1, 9, 3);
-  g.fillRect(x - 5, feet, 11, 1);
-  const step = moving ? 1 + (Math.floor(t * STEP_RATE) % 2) : 0;
-  // His feet on the back half of the plate, its front showing.
-  g.drawImage(heroCanvas(s.role, moon, step, !!at?.left), x - 9, y - 17);
+  };
+  shaft(PAL.outline, 2);
+  head(PAL.outline, 1.5);
+  shaft(colour, 1);
+  head(colour, 0);
 };

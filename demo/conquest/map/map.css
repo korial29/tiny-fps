@@ -1,151 +1,58 @@
-/* The progress screen's overworld map (demo/campaign/map/): the map, then its panel beside it,
-   under it on narrow screens. */
-/* The map takes the width: the progress screen is wider than the others, room enough for the
-   map at two device pixels a map pixel (1200 px) on a 1280 px window; the panel goes under it. */
-main:has(#campaign[data-view='progress']:not([hidden])) {
-  max-width: 1300px;
-}
-#campaign[data-view='progress'] {
-  max-width: 1240px;
-}
-#campaign .overworld {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
-}
-#campaign .map-box {
+/* The conquest's map (demo/conquest/map/): the canvas at whole device pixels a map pixel when it
+   fits, a focusable pin on each territory, the territory's name over it on hover and focus. */
+.cq-map {
   display: grid;
   justify-items: center;
-  gap: 8px;
   min-width: 0;
 }
-#campaign .map-frame {
+.cq-frame {
   position: relative;
+  max-width: 100%;
   line-height: 0;
-  border: 2px solid var(--line);
+  border: 2px solid var(--line, #2a3040);
   border-radius: 6px;
   background: #070a14;
   overflow: hidden;
 }
-#campaign .map-frame canvas {
+.cq-frame canvas {
   display: block;
+  width: 100%;
   image-rendering: pixelated;
 }
-/* A node's spot over the canvas: invisible, it names the node on hover and focus. */
-#campaign .map-frame .node {
+/* A territory's pin: invisible, a ring when the keyboard reaches it. */
+.cq-pin {
   position: absolute;
-  width: 6%;
-  aspect-ratio: 1;
-  margin: 0;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
   padding: 0;
-  transform: translate(-50%, -60%);
   border: 0;
   border-radius: 50%;
-  background: none;
+  background: transparent;
+  cursor: default;
 }
-#campaign .map-frame .node:focus-visible {
-  outline: 2px solid var(--hot);
-  outline-offset: 1px;
+.cq-pin.cq-target {
+  cursor: pointer;
 }
-#campaign .map-caption {
+.cq-pin:focus-visible {
+  outline: 2px solid var(--accent, #f7782a);
+  outline-offset: 2px;
+}
+.cq-tip {
+  position: absolute;
   margin: 0;
-  min-height: 1.4em;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 700;
-  text-align: center;
+  padding: 5px 8px;
+
+  border: 1px solid #f4ead0;
+  border-radius: 4px;
+  background: rgba(11, 10, 13, 0.9);
+  color: #f4ead0;
+  font:
+    600 13px/1.2 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
 }
-/* Under the map, one row: the lives and class, the five stages, the actions. */
-#campaign .map-panel {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-}
-#campaign .map-panel .confirm {
-  grid-column: 1 / -1;
-}
-#campaign .map-panel .who {
-  display: grid;
-  gap: 2px;
-  justify-content: start;
-}
-#campaign .tallies {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-#campaign .tallies li {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card);
-}
-#campaign .tallies li > b {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--field);
-  font-size: 12px;
-}
-#campaign .tallies strong {
-  display: block;
-  font-size: 15px;
-  line-height: 1.2;
-}
-#campaign .tallies small {
-  display: block;
-  color: var(--muted);
-  font-size: 11.5px;
-  line-height: 1.35;
-}
-#campaign .tallies small + small {
-  color: #6b7884;
-}
-#campaign .tallies .won > b {
-  background: #1f4d2c;
-  color: #9be3a8;
-}
-#campaign .tallies .current {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-#campaign .tallies .current > b {
-  background: var(--accent);
-  color: #1a0d03;
-}
-#campaign .tallies .locked,
-#campaign .tallies .boss {
-  opacity: 0.6;
-}
-#campaign .map-panel .actions {
-  gap: 8px;
-}
-#campaign .map-panel .actions button {
-  padding: 10px 16px;
-  font-size: 16px;
-}
-@media (max-width: 980px) {
-  #campaign .map-panel {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #campaign .map-panel .who {
-    display: flex;
-    justify-content: space-between;
-  }
-}
-@media (max-width: 720px) {
-  #campaign .tallies {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.cq-tip[hidden] {
+  display: none;
 }

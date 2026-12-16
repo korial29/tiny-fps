@@ -1,7 +1,7 @@
 // What lies under each pixel of the map, and how high: space past the planet's rim, the southern
 // sea and its beach, the volcano under the palace, Seraphfall's rift, the megacity round
 // Highline, the launch pad, and wild land everywhere else, with hills in the middle. Pure maths.
-import { LEGS, NODES, PAD, SPACE } from './data';
+import { H, PAD, SPACE, W } from './data';
 import type { Pt } from './data';
 import { fbm, noise } from './pixels';
 
@@ -80,6 +80,22 @@ export const groundAt = (x: number, y: number): Ground => {
   return 'land';
 };
 
+const GROUNDS: readonly Ground[] = ['space', 'sea', 'sand', 'ash', 'rift', 'city', 'pad', 'land'];
+let grid: Uint8Array | undefined;
+
+/** The ground of a map pixel (whole, on the map), worked out once for the whole map and kept. */
+export const groundOf = (x: number, y: number): Ground => {
+  if (!grid) {
+    grid = new Uint8Array(W * H);
+    for (let j = 0; j < H; j++) {
+      for (let i = 0; i < W; i++) {
+        grid[j * W + i] = GROUNDS.indexOf(groundAt(i, j));
+      }
+    }
+  }
+  return GROUNDS[grid[y * W + x]];
+};
+
 /** The distance from a point to a segment. */
 const toSegment = (p: Pt, a: Pt, b: Pt): number => {
   const dx = b.x - a.x;
@@ -100,12 +116,6 @@ export const toPath = (p: Pt, path: readonly Pt[]): number => {
   return d;
 };
 
-/** How far a point is from the nearest path and the nearest node: scenery keeps clear of both. */
-export const clearance = (p: Pt): { path: number; node: number } => ({
-  path: Math.min(...LEGS.map(leg => toPath(p, leg))),
-  node: Math.min(...NODES.map(n => Math.hypot(p.x - n.x, p.y - n.y))),
-});
-
 /**
  * The land's height, about 0 to 1: rolling ground, the volcano's cone, the hills' crest; it
  * sinks to the shore. The light reads it for relief.
@@ -123,9 +133,6 @@ export const heightAt = (x: number, y: number): number => {
   const shore = coastY(x) - y;
   return h * Math.min(1, Math.max(0, shore / 50));
 };
-
-/** Whether a point keeps clear of every path by `d` pixels. */
-export const offPath = (q: Pt, d: number) => LEGS.every(leg => toPath(q, leg) > d);
 
 /** Points every half pixel along a polyline, bent a little by noise so it never runs ruler-straight. */
 export const along = (path: readonly Pt[], wobble: number, seed: number): Pt[] => {

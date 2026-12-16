@@ -2,7 +2,7 @@
 // high-tech fortress in his colours: metal walls, towers under gold spires with red beacons, a
 // keep under a tall spire, a landing pad, a lit gate with red banners. The place of power, cold
 // and clean, not another inferno.
-import { NODES } from './data';
+import { PALACE_SITE } from './data';
 import type { Material, Pt } from './data';
 import { hash, raise, set, tone } from './pixels';
 import type { Pixels } from './pixels';
@@ -72,7 +72,7 @@ type Part = [
 
 /** The dictator's fortress, its gate at the node. */
 const palace = (p: Pixels, out: North) => {
-  const n = NODES[4];
+  const n = PALACE_SITE;
   const cx = n.x;
   const front = n.y - 10;
   const back = front - 40;

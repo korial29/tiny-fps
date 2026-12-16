@@ -1,13 +1,12 @@
 // Seraphfall: a black hole torn into the ground. Its rim burns as an accretion disc, violet and
 // orange light swirling inward; inside, a dark abyss lit red from below, and on an island of
-// cracked rock in a lake of lava, a ruined castle: a vision of hell. The path dives into it on a
-// causeway of rock.
-import { LEGS, NODES } from './data';
+// cracked rock in a lake of lava, a ruined castle: a vision of hell.
+import { CASTLE } from './data';
 import type { Pt } from './data';
-import { dither, fbm, hash, noise, raise, set, tone } from './pixels';
+import { dither, fbm, hash, noise, set, tone } from './pixels';
 import type { Pixels } from './pixels';
 import { arch, prism } from './relief';
-import { along, blob, RIFT } from './terrain';
+import { blob, RIFT } from './terrain';
 
 /** A point of the rim with its angle round the rift: the swirl's highlights run round it. */
 export interface Swirl {
@@ -94,27 +93,9 @@ const cliffs = (p: Pixels) => {
   }
 };
 
-/** The causeway: a rock bridge along the paths, over the abyss and the lava. */
-const causeway = (p: Pixels) => {
-  for (const leg of LEGS) {
-    for (const q of along(leg, 0, 110)) {
-      const b = blob(q.x, q.y, RIFT, 4);
-      if (b >= DISC + 0.06 || blob(q.x, q.y, ISLAND, 9) < 0.95) {
-        continue;
-      }
-      for (let j = -2; j <= 2; j++) {
-        const x = Math.round(q.x);
-        const y = Math.round(q.y + j);
-        tone(p, x, y, 'hell', Math.abs(j) == 2 ? 0.15 : 0.55 + hash(x, y, 111) * 0.2);
-        raise(p, x, y, 1);
-      }
-    }
-  }
-};
-
 /** The ruined castle on the island, its windows full of fire. */
 const castle = (p: Pixels, out: Rift) => {
-  const n = NODES[3];
+  const n = CASTLE;
   const cx = n.x;
   const front = n.y - 8;
   const back = front - 14;
@@ -166,7 +147,6 @@ export const rift = (p: Pixels): Rift => {
     }
   }
   cliffs(p);
-  causeway(p);
   castle(p, out);
   // Embers rising from the lava, scattered over the abyss.
   for (let k = 0; k < 70; k++) {

@@ -1,7 +1,7 @@
-// The campaign's overworld map (the user, 2026-12-16): the dictator's planet seen from above, a
-// path of dots from stage to stage, the class's hero walking it after each win, and the
-// dictator's palace at the end. In the spirit of the classic console overworlds, every tile,
-// sprite, colour and place is tiny-fps's own. Drawn as a war table's view from orbit, not a
+// The conquest's map (the user, 2026-12-16): the dictator's planet seen from above, split into
+// the territories the factions fight over, after the Dune 2000 campaign map but all tiny-fps's
+// own: Highline's megacity, Landfall's coast, Tranquility's moon, Seraphfall's rift and the
+// dictator's palace on its volcano. Drawn as a war table's view from orbit, not a
 // cartoon (the user, 2026-12-16): natural shades lit from the top left, relief, cast shadows.
 // The numbers here are the map's tuning.
 
@@ -16,23 +16,18 @@ export interface Pt {
   y: number;
 }
 
-/**
- * The stages' nodes in campaign order: Highline downtown in the megacity, Landfall on the beach,
- * Tranquility on the moon, Seraphfall in the rift, the dictator's palace on its volcano.
- */
-export const NODES: readonly Pt[] = [
-  { x: 110, y: 215 },
-  { x: 290, y: 282 },
-  { x: 529, y: 62 },
-  { x: 330, y: 105 },
-  { x: 120, y: 92 },
-];
+/** Downtown Highline, the megacity's heart: a plaza amid the towers. */
+export const DOWNTOWN: Pt = { x: 110, y: 215 };
+/** The ruined castle on Seraphfall's island of rock, in the rift's lava. */
+export const CASTLE: Pt = { x: 330, y: 105 };
+/** The dictator's palace on its volcano: the point before its gate. */
+export const PALACE_SITE: Pt = { x: 120, y: 92 };
 
-/** The launch pad on the planet, below the moon: the path to Tranquility rises from it. */
+/** The launch pad on the planet, below the moon: Landfall's way up to Tranquility. */
 export const PAD: Pt = { x: 446, y: 232 };
 
-/** The moon in the space corner: its centre and radius. */
-export const MOON = { x: 532, y: 58, r: 40 };
+/** The moon in the space corner, large enough to hold Tranquility's three sectors: its centre and radius. */
+export const MOON = { x: 546, y: 64, r: 52 };
 
 /**
  * The space in the north east corner, past the planet's rim: a disc of this centre and radius.
@@ -40,35 +35,6 @@ export const MOON = { x: 532, y: 58, r: 40 };
  */
 export const SPACE = { x: 645, y: -64, r: 221 };
 export const RIM_GLOW = 8;
-
-/**
- * The legs between the nodes: leg i goes from NODES[i] to NODES[i + 1], through these corners.
- * Each starts and ends on its nodes; on the ground a road runs under them.
- */
-export const LEGS: readonly (readonly Pt[])[] = [
-  [
-    NODES[0],
-    { x: 182, y: 215 },
-    { x: 182, y: 257 },
-    { x: 230, y: 257 },
-    { x: 255, y: 282 },
-    NODES[1],
-  ],
-  [
-    NODES[1],
-    { x: 370, y: 282 },
-    { x: 382, y: 270 },
-    { x: 382, y: 240 },
-    { x: 397, y: 232 },
-    PAD,
-    { x: 465, y: 188 },
-    { x: 490, y: 132 },
-    { x: 512, y: 92 },
-    NODES[2],
-  ],
-  [NODES[2], { x: 480, y: 95 }, { x: 428, y: 115 }, { x: 392, y: 108 }, NODES[3]],
-  [NODES[3], { x: 268, y: 105 }, { x: 240, y: 92 }, { x: 190, y: 80 }, { x: 160, y: 92 }, NODES[4]],
-];
 
 /** A river from the hills through the megacity's east side to the sea, under its bridges. */
 export const RIVER: readonly Pt[] = [
@@ -80,22 +46,6 @@ export const RIVER: readonly Pt[] = [
   { x: 268, y: 278 },
   { x: 272, y: 304 },
 ];
-
-/** Pixels between two dots of a path. */
-export const DOT_GAP = 9;
-/** No dot this close to a node: the node's plate stands there. */
-export const DOT_CLEAR = 10;
-
-/** The walk after a win: a pause while the flag goes up, then the hero at this speed. */
-export const WALK_DELAY = 0.7;
-/** Map pixels a second. */
-export const WALK_SPEED = 80;
-/** The hero's steps a second while he walks. */
-export const STEP_RATE = 7;
-/** The current node blinks this many times a second; the idle hero bobs at half of it. */
-export const BLINK_RATE = 2;
-/** Seconds for the won node's flag to rise. */
-export const FLAG_RISE = 0.5;
 
 /**
  * The ground's materials, each a ramp of shades from dark to light that the light and the
@@ -146,33 +96,119 @@ export type Material = keyof typeof RAMPS;
 /** Light comes from the top left; shadows fall towards the bottom right, this many pixels per unit of height. */
 export const SHADOW = { dx: 1, dy: 1 };
 
-/** The overlays' colours: the path, the nodes, the flags, the moving lights. The UI's orange marks the node to play. */
+/** The overlays' colours: the moving lights, the routes, the highlight of a target (the UI's orange). */
 export const PAL = {
   outline: '#0b0a0d',
-  halo: '#0b0a0d',
-  star: '#d6e2f4',
   starDim: '#4a5670',
   shimmer: '#c7dcd8',
-  window: '#ffcf70',
   windowOff: '#1d1e22',
   lavaHi: '#ffd070',
   beacon: '#ff3a2a',
   ember: '#ffb04a',
   swirl: '#ffd59a',
-  dot: '#f4ead0',
-  wonPlate: '#4fb868',
-  wonPlateHi: '#9fe0a8',
-  wonPlateDark: '#24603a',
-  nowPlate: '#f7782a',
-  nowPlateHi: '#ffd08a',
-  nowPlateDark: '#9a4414',
+  route: '#f4ead0',
   lit: '#ffffff',
-  lockPlate: '#a8aeb8',
-  lockPlateDark: '#6c727c',
-  lockPlateShade: '#40454e',
-  flag: '#f7782a',
-  flagHi: '#ffc890',
-  pole: '#e8e2d0',
-  rim: '#f2ead8',
-  shadow: 'rgba(0, 0, 0, 0.45)',
+  target: '#f7782a',
+  hatch: '#ffd08a',
 } as const;
+
+// The conquest's territories drawn on the world (src/client/conquest/data.ts names them): Highline
+// splits the megacity, Landfall the coast, Tranquility the moon's disc, Seraphfall the rift and its
+// rim; the palace stands alone on its volcano, locked.
+
+/**
+ * Highline's and Landfall's territories grow round these seeds: each land pixel goes to the
+ * nearest seed, the distance bent by noise so borders wander like a coast. Past SEED_REACH from
+ * every seed the land is no one's.
+ */
+export const SEEDS: Readonly<Record<string, readonly Pt[]>> = {
+  'cinder-roof': [
+    { x: 110, y: 175 },
+    { x: 215, y: 150 },
+  ],
+  'antenna-row': [{ x: 268, y: 222 }],
+  'gutter-mile': [
+    { x: 60, y: 262 },
+    { x: 160, y: 270 },
+    { x: 240, y: 286 },
+  ],
+  'salt-flats': [
+    { x: 352, y: 224 },
+    { x: 430, y: 214 },
+  ],
+  'wreck-point': [
+    { x: 325, y: 284 },
+    { x: 395, y: 282 },
+  ],
+  'driftwood-cove': [
+    { x: 525, y: 250 },
+    { x: 565, y: 195 },
+    { x: 480, y: 288 },
+  ],
+};
+export const SEED_REACH = 92;
+/** How far the noise bends the distance to the seeds, in pixels. */
+export const SEED_WARP = 30;
+
+/** Seraphfall's territories: the rift and the scorched land round it, to this wobbling ellipse. */
+export const SERAPH_RIM = { x: 330, y: 106, rx: 98, ry: 62 };
+/** Inside this value of the rift's blob (its disc's inner edge) lies the castle's abyss: Ash Chapel. */
+export const SERAPH_CORE = 0.8;
+/** The rim splits along a line through the rift tilted by this slope: north Broken Nave, south Bell Ruins. */
+export const SERAPH_TILT = 0.2;
+
+/** The volcano under the palace, to this value of its blob, is the dictator's locked ground. */
+export const PALACE_REACH = 1;
+
+/**
+ * Tranquility's sectors round the moon's centre, each from its angle (degrees, y down, 0 east)
+ * to the next one's: Dust Basin faces the coast, Silent Ridge the rift, Crater Rim the east.
+ */
+export const MOON_SECTORS: readonly { id: string; from: number }[] = [
+  { id: 'dust-basin', from: 45 },
+  { id: 'silent-ridge', from: 150 },
+  { id: 'crater-rim', from: 285 },
+];
+
+/**
+ * The links between territories that share no border, drawn as dotted routes: from a point of
+ * the first to a point of the second. Landfall reaches the moon from its launch pad and its
+ * wrecks; the moon looks down on the rift.
+ */
+export const LINKS: readonly { a: string; b: string; from: Pt; to: Pt }[] = [
+  {
+    a: 'salt-flats',
+    b: 'crater-rim',
+    from: { x: PAD.x + 6, y: PAD.y - 22 },
+    to: { x: 580, y: 92 },
+  },
+  { a: 'wreck-point', b: 'dust-basin', from: { x: 372, y: 270 }, to: { x: 528, y: 104 } },
+  { a: 'silent-ridge', b: 'broken-nave', from: { x: 503, y: 52 }, to: { x: 398, y: 72 } },
+  { a: 'silent-ridge', b: 'bell-ruins', from: { x: 503, y: 76 }, to: { x: 410, y: 132 } },
+];
+
+/** The territories' overlay: line and wash strengths (alpha out of 255) and colours. */
+export const TINT = {
+  outline: '#0b0a0d',
+  /** A neutral territory's border line. */
+  neutralLine: 150,
+  /** The shade line inside an owned territory's border. */
+  shade: 150,
+  /** The wash along the border and inside: its two dither levels' alpha, the share (of 16) at the first. */
+  edgeWash: [150, 80, 8],
+  veil: [92, 30, 4],
+  /** Pixels in from the border where the wash is denser. */
+  band: 6,
+} as const;
+
+/**
+ * A replay's pace, in seconds a change: the arrow drawn from the attacker (an enemy's change
+ * only), the new colour spreading from the border, a pause before the next change.
+ */
+export const REPLAY = { arrow: 0.5, spread: 1, hold: 0.35, lead: 0.3 } as const;
+
+/** The offered targets flash this many times a second. */
+export const FLASH_RATE = 1.6;
+
+/** A raid's arrow comes in from this far away, out of the wild. */
+export const RAID_REACH = 48;

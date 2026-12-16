@@ -1,8 +1,8 @@
-// What stands on the ground, in the order it is laid: the river, the woods, the roads under the
-// paths, then each stage's site (city.ts, coast.ts, sky.ts, north.ts).
-import { LEGS, RIVER } from './data';
-import { fbm, hash, matAt, noise, raise, set, shade, tone } from './pixels';
-import { along, clearance } from './terrain';
+// What stands on the ground, in the order it is laid: the river, the woods, then each
+// region's site (city.ts, coast.ts, sky.ts, north.ts).
+import { RIVER } from './data';
+import { fbm, hash, matAt, noise, raise, shade, tone } from './pixels';
+import { along } from './terrain';
 import type { Land, Moving } from './world';
 import { city } from './city';
 import { coast } from './coast';
@@ -29,17 +29,13 @@ const river = ({ p, at }: Land) => {
   }
 };
 
-/** Where the woods grow: moist land, clear of the paths and the nodes. */
+/** Where the woods grow: moist land. */
 const wooded = ({ p, at }: Land, x: number, y: number) => {
   if (at(x, y) != 'land' || matAt(p, x, y) == 'rock' || matAt(p, x, y) == 'water') {
     return false;
   }
   const wood = fbm(x, y, 34, 11, 3) + (fbm(x, y, 46, 7, 3) - 0.5) * 0.5;
-  if (wood < 0.6) {
-    return false;
-  }
-  const c = clearance({ x, y });
-  return c.path >= 7 && c.node >= 18;
+  return wood >= 0.6;
 };
 
 /**
@@ -86,47 +82,10 @@ const woods = (land: Land) => {
   }
 };
 
-/** Dirt roads under the paths on open ground, a bridge where they cross water. */
-const roads = ({ p, at }: Land) => {
-  LEGS.forEach((leg, l) => {
-    for (const q of along(leg, 0, 70 + l)) {
-      for (let j = -1; j <= 1; j++) {
-        for (let i = -1; i <= 1; i++) {
-          const g = at(q.x + i, q.y + j);
-          const m = matAt(p, q.x + i, q.y + j);
-          if (g != 'land' && g != 'sand' && g != 'ash') {
-            continue;
-          }
-          if (m == 'water') {
-            set(p, q.x + i, q.y + j, 'concrete', Math.abs(i) + Math.abs(j) > 0 ? 2 : 4);
-            raise(p, q.x + i, q.y + j, 1);
-          } else if (g == 'sand') {
-            // A duckboard track over the sand: dark planks, so the path's light dots read on it.
-            const edge = Math.abs(j) == 1 || Math.abs(i) == 1;
-            const seam = (q.x + i) % 3 == 0;
-            tone(p, q.x + i, q.y + j, 'brick', edge ? 0.12 : seam ? 0.2 : 0.38);
-          } else if (m != 'concrete') {
-            const edge = Math.abs(i) + Math.abs(j) > 0;
-            const mat = g == 'ash' ? 'rock' : 'soil';
-            tone(
-              p,
-              q.x + i,
-              q.y + j,
-              mat,
-              (edge ? 0.35 : 0.6) + (hash(q.x + i, q.y + j, 71) - 0.5) * 0.3,
-            );
-          }
-        }
-      }
-    }
-  });
-};
-
 /** Lays every site; returns the spots the animation lights. */
 export const sites = (land: Land): Moving => {
   river(land);
   woods(land);
-  roads(land);
   const town = city(land);
   coast(land);
   sky(land);

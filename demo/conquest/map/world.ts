@@ -5,7 +5,7 @@ import { H, RIM_GLOW, SPACE, W } from './data';
 import type { Pt } from './data';
 import { dither, fbm, hash, noise, pixels, set, shadows, tone } from './pixels';
 import type { Pixels } from './pixels';
-import { coastY, groundAt, heightAt } from './terrain';
+import { coastY, groundOf, heightAt } from './terrain';
 import type { Ground } from './terrain';
 import type { Swirl } from './rift';
 import { sites } from './sites';
@@ -74,7 +74,7 @@ const build = (): World => {
   const grounds: Ground[] = [];
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
-      grounds.push(groundAt(x, y));
+      grounds.push(groundOf(x, y));
       heights[y * W + x] = heightAt(x, y);
     }
   }

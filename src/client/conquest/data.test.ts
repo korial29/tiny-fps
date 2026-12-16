@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { CAPITAL, FACTIONS, FACTION_NAMES, NEIGHBOURS, REGIONS, TERRITORIES } from './data';
+import {
+  CAPITAL,
+  FACTION_COLOURS,
+  FACTION_CRESTS,
+  FACTION_NAMES,
+  FACTIONS,
+  NEIGHBOURS,
+  REGIONS,
+  TERRITORIES,
+} from './data';
 
 describe('conquest world', () => {
   it('has 12 territories, 3 in each of the 4 regions, with unique ids and names', () => {
@@ -54,5 +63,21 @@ describe('conquest world', () => {
 
   it('names each faction as the user did', () => {
     expect(FACTIONS.map(f => FACTION_NAMES[f])).toEqual(['Terran', 'Hyōkō', 'Krigare']);
+  });
+
+  it('gives each faction its own colours and an 11 x 12 crest', () => {
+    const mains = FACTIONS.map(f => FACTION_COLOURS[f].main);
+    expect(new Set(mains).size).toBe(3);
+    for (const f of FACTIONS) {
+      for (const c of Object.values(FACTION_COLOURS[f])) {
+        expect(c).toMatch(/^#[0-9a-f]{6}$/);
+      }
+      const crest = FACTION_CRESTS[f];
+      expect(crest).toHaveLength(12);
+      for (const row of crest) {
+        expect(row).toMatch(/^[.kMLD]{11}$/);
+      }
+    }
+    expect(new Set(FACTIONS.map(f => FACTION_CRESTS[f].join())).size).toBe(3);
   });
 });

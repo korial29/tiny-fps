@@ -1,4 +1,4 @@
-// What stands on a generated Highline half's roofs (plan.ts): the tower's spawns, flag and racks,
+// What stands on a generated Highline half's roofs (plan.ts): the tower's spawns, flag,
 // the routes' racks and packs, and the cover crates, each on a free spot of its roof.
 // No DOM, no Node API.
 import { box, row } from '../../highline/brushes';
@@ -25,13 +25,12 @@ import {
   TRIES,
 } from './data';
 import type { Range } from '../random';
-import type { Block, Plan, Rect, Vec3 } from './types';
+import type { Block, Plan, Vec3 } from './types';
 
-/** Metres from the tower's back to its spawns' rows and its flag, and from the flag to its two racks. */
+/** Metres from the tower's back to its spawns' rows and its flag,. */
 const BACK_ROW = 4;
 const FRONT_ROW = 9;
 const FLAG = 16;
-const RACKS = 7;
 /** The flag's ring and pole kept clear, metres each way. */
 const RING = 3;
 
@@ -39,12 +38,6 @@ const RING = 3;
 export interface Placed {
   base: Vec3;
   spawns: Spawn[];
-  rack: Vec3;
-  blade: Vec3;
-  rail: Vec3;
-  rifle: Vec3;
-  flak: Vec3;
-  rocket: Vec3;
   packs: Vec3[];
   ammo: Vec3[];
   cells: Vec3[];
@@ -127,8 +120,6 @@ const camp = (tower: Block) => {
   const [x0, , x1, z1] = tower.q;
   const mid = (x0 + x1) / 2;
   const base: Vec3 = [mid, tower.h, z1 - FLAG];
-  const rack: Vec3 = [mid - 1.25, tower.h, base[2] - RACKS];
-  const blade: Vec3 = [mid + 6, tower.h, base[2] - RACKS];
   const w = x1 - x0;
   const spawns = row(
     [1, 2, 3, 4, 5].map(k => x0 + (w * k) / 6),
@@ -138,16 +129,15 @@ const camp = (tower: Block) => {
     z1 - BACK_ROW,
     z1 - FRONT_ROW,
   );
-  return { base, rack, blade, spawns, mid, x0, x1, z1 };
+  return { base, spawns, mid, x0, x1, z1 };
 };
 
 /** Keeps the tower's spawns, flag and racks clear, before any crossing takes its lane there. */
 export const reserve = (tower: Block): void => {
-  const { base, rack, blade, mid, x0, x1, z1 } = camp(tower);
+  const { base, mid, x0, x1, z1 } = camp(tower);
   tower.kept.push(
     [x0, z1 - FRONT_ROW - 2, x1, z1],
     [mid - RING, base[2] - RING, mid + RING, base[2] + RING],
-    ...[rack, blade].map(([x, , z]): Rect => [x - SPOT, z - SPOT, x + SPOT, z + SPOT]),
   );
 };
 
@@ -162,7 +152,7 @@ export const place = (
   const tower = blocks[0];
   const plaza = blocks[p.plaza];
   const cells = blocks.filter(b => b.kind === 'cell');
-  const { base, rack, blade, spawns } = camp(tower);
+  const { base, spawns } = camp(tower);
   // The line's own, each its own twin: across the plaza, off the pylons (walls.ts) and each other.
   const line = {
     packs: [] as Vec3[],
@@ -177,16 +167,10 @@ export const place = (
     }
     l.push(v);
   }
-  // The rail, the rifle and the flak shotgun, over the columns, each on its column's roof nearest the plaza.
   const columns = d.shuffle([...new Set(cells.map(b => b.col))]);
-  const far = (col: number) =>
-    cells.filter(b => b.col === col).reduce((a, b) => (b.row < a.row ? b : a));
-  const [rail, rifle, flak] = [0, 1, 2].map(k => spot(d, far(columns[k % columns.length])));
-  const rocket = spot(d, plaza);
   // A health pack a column, an ammo pack a roof, a rail cell on two of the side roofs.
   const packs = columns.map(c => spot(d, d.pick(cells.filter(b => b.col === c))));
-  const all = [rail, rifle, flak, rocket, ...packs];
-  if (all.some(v => !v)) {
+  if (packs.some(v => !v)) {
     return undefined;
   }
   // Where there is room: an ammo pack a roof, a rail cell on two of the side roofs, cover.
@@ -214,12 +198,6 @@ export const place = (
   return {
     base,
     spawns,
-    rack,
-    blade,
-    rail: rail!,
-    rifle: rifle!,
-    flak: flak!,
-    rocket: rocket!,
     packs: packs as Vec3[],
     ammo,
     cells: charges,

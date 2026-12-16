@@ -88,7 +88,7 @@ describe('a generated Highline', () => {
     }
   });
 
-  it('mirrors every brush, base, spawn, rack and pack across its centre line', () => {
+  it('mirrors every brush, base, spawn and pack across its centre line', () => {
     for (const [s, def] of maps) {
       const zed = lengthOf(def);
       expect(Math.min(...def.brushes.map(b => b.min[2])), `seed ${s}`).toBe(0);
@@ -106,9 +106,6 @@ describe('a generated Highline', () => {
       const [red, blue] = def.teams;
       const flip = ([x, y, z]: number[]) => [x, y, zed - z];
       expect(blue.base).toEqual(flip(red.base));
-      for (const k of ['rack', 'blade', 'rail', 'rifle', 'flak', 'rocket'] as const) {
-        expect(blue[k], `seed ${s}, ${k}`).toEqual(flip(red[k]!));
-      }
       expect(blue.spawns).toEqual(
         red.spawns.map(([x, y, z, yaw]) => [x, y, zed - z, yaw + Math.PI]),
       );
@@ -161,14 +158,9 @@ describe('a generated Highline', () => {
     }
   });
 
-  it('stands its racks and packs on tops clear of brushes, and gives each team the six racks', () => {
+  it('stands its packs on tops clear of brushes', () => {
     for (const [s, def] of maps) {
       expect(problems(def), `seed ${s}`).toEqual([]);
-      for (const team of def.teams) {
-        for (const k of ['rack', 'blade', 'rail', 'rifle', 'flak', 'rocket'] as const) {
-          expect(team[k], `seed ${s}, ${k}`).toBeDefined();
-        }
-      }
     }
   });
 

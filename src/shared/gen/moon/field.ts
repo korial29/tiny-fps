@@ -3,7 +3,6 @@
 // of the lanes, the level ground and the others: craters, mounds, boulders as cover by the lanes,
 // cracks from the lip that end in the field (it stays one piece) and a sinkhole. Drawn at random
 // places, so a seed's field is laid out its own way. No DOM, no Node API.
-import { RACKS } from '../../moon/layout';
 import { FLATS } from '../../moon/sites';
 import type { Draw } from '../random';
 import {
@@ -89,11 +88,8 @@ export const field = (d: Draw, r: Rille, lips = LIPS): Field => {
     c.span[1],
     Math.max(c.start[1] - 140, 16) + 2,
   ]);
-  /** The points kept level besides the lanes' corners: the crossings' landings, the field's racks. */
-  const fixed: P2[] = [
-    ...r.crossings.map(c => [c.x + (c.kind === 'stones' ? 2.5 : 0), 155] as P2),
-    ...(['rifle', 'rail', 'flak', 'rocket'] as const).map(k => [RACKS[k][0], RACKS[k][2]] as P2),
-  ];
+  /** The points kept level besides the lanes' corners: the crossings' landings. */
+  const fixed: P2[] = [...r.crossings.map(c => [c.x + (c.kind === 'stones' ? 2.5 : 0), 155] as P2)];
   // The base, the crossings' strips and the lip by each spire.
   const keeps = [
     ...BASE_KEEP,
@@ -337,7 +333,7 @@ export const field = (d: Draw, r: Rille, lips = LIPS): Field => {
       packs.push(t);
     }
   }
-  /** The points kept level: the lanes' corners, the crossings' landings, the field's racks. */
+  /** The points kept level: the lanes' corners, the crossings' landings. */
   const points: P2[] = [...lanes.flatMap(l => l), ...fixed];
   const flats = [...based, ...points.map(([x, z]) => [x, z - 140, x, z - 140])];
   /** Whether a feature of reach `reach` at (x, z) keeps off the lanes, the base and the level ground (by `level` past its reach: a boulder leaves the ground as it is). */

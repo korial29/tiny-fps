@@ -116,7 +116,7 @@ describe('a generated Tranquility', () => {
     }
   });
 
-  it('mirrors every brush, base, spawn, rack and pack and its relief across its centre line', () => {
+  it('mirrors every brush, base, spawn and pack and its relief across its centre line', () => {
     for (const [s, def] of maps) {
       for (const [i, b] of def.brushes.entries()) {
         const t: Brush = {
@@ -144,14 +144,9 @@ describe('a generated Tranquility', () => {
     }
   });
 
-  it('stands its racks and packs on tops clear of brushes, and gives each team the six racks', () => {
+  it('stands its packs on tops clear of brushes', () => {
     for (const [s, def] of maps.slice(0, 25)) {
       expect(problems(def), `seed ${s}`).toEqual([]);
-      for (const team of def.teams) {
-        for (const k of ['rack', 'blade', 'rail', 'rifle', 'flak', 'rocket'] as const) {
-          expect(team[k], `seed ${s}, ${k}`).toBeDefined();
-        }
-      }
     }
   });
 });

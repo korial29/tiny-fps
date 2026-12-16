@@ -177,8 +177,8 @@ export const fitted = (
   return out;
 };
 
-/** The ground as it is walked on: at()'s 4 m lattice, each square two triangles, as ground() in relief.ts reads it. */
-const walked = (x: number, z: number) => {
+/** The ground of the height `at` as it is walked on: its 4 m lattice, each square two triangles, as ground() in relief.ts reads it. */
+const walkedOn = (at: (x: number, z: number) => number) => (x: number, z: number) => {
   const [i, j] = [Math.floor(x / 4), Math.floor(z / 4)];
   const [fu, fv] = [x / 4 - i, z / 4 - j];
   const h = (u: number, v: number) => at(4 * (i + u), 4 * (j + v));
@@ -189,7 +189,29 @@ const walked = (x: number, z: number) => {
 };
 
 /** A rock of the map: where its middle is over the ground (x, the ground's height, z), its radius, height and seed, and the boxes it collides with (x0, y0, z0, x1, y1, z1), inside what rockOf() draws. */
-const crag = (x: number, z: number, R: number, H: number, s: number) => {
+export interface Crag {
+  at: number[];
+  R: number;
+  H: number;
+  s: number;
+  parts: number[][];
+}
+
+/** The rock at (x, z) on the ground of the height `at` (a 4 m lattice from 0, 0): the hand-made map's, or a generated one's. */
+export const cragOn = (at: (x: number, z: number) => number) => {
+  const walked = walkedOn(at);
+  return (x: number, z: number, R: number, H: number, s: number): Crag =>
+    cragAt(walked, x, z, R, H, s);
+};
+
+const cragAt = (
+  walked: (x: number, z: number) => number,
+  x: number,
+  z: number,
+  R: number,
+  H: number,
+  s: number,
+): Crag => {
   const g = walked(x, z);
   const y = g + rockMid(H);
   // The ground round it: a body meets the rock from the lowest of it to its height over the highest.
@@ -210,7 +232,7 @@ const crag = (x: number, z: number, R: number, H: number, s: number) => {
 };
 
 /** Red's boulders, each with the boxes it collides with; blue's are their mirrors. */
-export const CRAGS = ROCKS.map(([x, z, R, H, s]) => crag(x, z, R, H, s));
+export const CRAGS = ROCKS.map(([x, z, R, H, s]) => cragOn(at)(x, z, R, H, s));
 
 export const ghosts = (l: { parts: number[][] }[]): Brush[] =>
   l

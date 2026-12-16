@@ -22,7 +22,8 @@ import {
   STATION_AT,
   WEST_GAP,
 } from './moon/layout';
-import { floor, pylons, voids } from './moon/rift';
+import { RIFT, floor, pylons, voids } from './moon/rift';
+import type { Crater } from './moon/crater';
 import { station } from './station';
 import type { Brush, Spawn, WorldDef } from './world';
 import { ZED, STONE, CONCRETE, METAL, STEEL, PAINT } from './moon/constants';
@@ -37,8 +38,9 @@ import {
   DISHES,
   WRECK,
   SITES,
+  FLATS,
 } from './moon/sites';
-import { across, at } from './moon/ground';
+import { STRIPS, across, at } from './moon/ground';
 import { CRAGS, ghosts, lump } from './moon/rocks';
 export { ZED } from './moon/constants';
 export { MOUNDS, MOUND, RISE, FLATS } from './moon/sites';
@@ -89,6 +91,21 @@ export const LAYOUT = {
   tubes: [...TUBES, ...TUBES.map(mirror)],
   masts: [...MASTS, ...MASTS.map(([x, z]) => [x, ZED - z])],
 };
+
+/** The hand-made crater as the scenery draws it (moon/crater.ts). */
+export const CRATER: Crater = {
+  rift: RIFT,
+  crags: CRAGS,
+  sites: SITES,
+  bowls: LAYOUT.bowls,
+  pillars: PILLARS,
+  spires: SPIRES,
+  flats: FLATS,
+  strips: STRIPS,
+};
+
+/** The crater a moon map's scenery draws: a generated one's own, else the hand-made one. */
+export const craterOf = (def: WorldDef): Crater => def.crater ?? CRATER;
 
 /** The twin of a brush, a point or a spawn across the centre line. */
 const flip = (b: Brush): Brush => ({

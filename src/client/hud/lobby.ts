@@ -416,11 +416,24 @@ export const createLobby = (
                     return;
                   }
                   try {
-                    rd = createRenderer(gl, studio, d);
-                    // The picture in the pixel-art mode when it is on (options/pixel.ts), as in a match.
-                    if (pixelOn()) {
-                      void rd.pixel(true);
-                    }
+                    const r = createRenderer(gl, studio, d);
+                    // The picture in the pixel-art mode when it is on (options/pixel.ts), as in a
+                    // match. The renderer goes to tick() only once the mode's chunk is in, so the
+                    // loader stays up instead of a second of classic picture first (the user,
+                    // 2026-12-16).
+                    const asked = pixelOn();
+                    const take = () => {
+                      if (gone) {
+                        r.destroy();
+                        return;
+                      }
+                      rd = r;
+                      // The mode switched while the chunk came (onPixel() below had no renderer).
+                      if (pixelOn() != asked) {
+                        void r.pixel(pixelOn()).then(() => (next = 0));
+                      }
+                    };
+                    void (asked ? r.pixel(true) : Promise.resolve()).then(take, take);
                   } catch {
                     loader.textContent = 'WebGL2 is not available';
                   }

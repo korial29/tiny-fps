@@ -5,7 +5,9 @@ import { createTally } from './tally';
 describe('createTally', () => {
   it('follows the frags and keeps how the last match ended', () => {
     const t = createTally();
+    expect(t.you()).toBeUndefined();
     expect(t.take({ t: 'roster', you: 0, players: [], frags: [[0, 2]] })).toBeUndefined();
+    expect(t.you()).toBe(0);
     expect(t.take({ t: 'frag', by: 0, who: 1, how: 0, n: 3 })).toBe('frag');
     expect(t.frags.get(0)).toBe(3);
     expect(t.result()).toBeUndefined();

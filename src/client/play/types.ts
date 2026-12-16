@@ -67,6 +67,8 @@ export interface TinyFps {
   on(ev: TinyFpsEvent, cb: () => void): void;
   /** Everyone in the room, the own player included. */
   players(): PlayerInfo[];
+  /** The own player's id in players(), undefined before the room's first roster. */
+  you(): number | undefined;
   /**
    * Deathmatch: each player's frags this match by id, live; empty in the other modes. Follow it
    * with the 'frag' and 'roster' events.

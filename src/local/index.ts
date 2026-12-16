@@ -1,5 +1,6 @@
 import { parseText } from '../shared/protocol/text';
 import type { ClientText } from '../shared/protocol/text';
+import { generator, loadGenerators } from '../shared/gen/registry';
 import { Room } from '../shared/room';
 import type { Conn, Every, Rules, SocketLike } from '../shared/types';
 
@@ -83,9 +84,20 @@ export const localSocket = (room: string, rules?: Partial<Rules>): SocketLike =>
     return out;
   };
 
-  const host = (done: () => void) => {
+  /** The generators' chunk was asked for: once in (or failed, the hand-made map then, mapOf()), the room is made. */
+  let asked = false;
+  const host = (done: () => void): void => {
     if (closed) {
       return done();
+    }
+    // A map drawn from a seed: this library's generators first (shared/gen/registry.ts), the
+    // frames sent meanwhile queued as before anyone hosts.
+    if (rules?.seed !== undefined && !generator() && !asked) {
+      asked = true;
+      void loadGenerators()
+        .catch(() => {})
+        .then(() => host(done));
+      return;
     }
     release = done;
     hostId = id;

@@ -46,6 +46,7 @@
 import { createRenderer, decor } from '../src/client/render';
 import { warmHunter } from '../src/client/soldier/hunter';
 import { MAPS, mapOf } from '../src/shared/maps';
+import { loadGenerators } from '../src/shared/gen/registry';
 import { highlineOf } from '../src/shared/gen/highline';
 import { build } from '../src/shared/world';
 import { park } from '../src/shared/rover/park';
@@ -126,6 +127,10 @@ if (cfg.move !== undefined && !played) {
 }
 // A played move runs in the pose-report yard, dressed as the chosen map dresses its runners: the
 // armour, kit and helmets are the world's flags (fill.ts), so without them a move draws a bare suit.
+// A map drawn from a seed: the generators' chunk first (shared/gen/registry.ts).
+if (cfg.seed !== undefined) {
+  await loadGenerators();
+}
 const mapDef =
   cfg.palette !== undefined && cfg.seed !== undefined && mapKey === 'highline'
     ? highlineOf(cfg.seed, cfg.palette)!

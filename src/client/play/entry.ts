@@ -1,4 +1,5 @@
 import { mapKey, mapOf } from '../../shared/maps';
+import { generator, loadGenerators } from '../../shared/gen/registry';
 import { modeOf } from '../../shared/mode';
 import { isSurvival, looked, setLook } from '../survival/look';
 import { brood, loadBrood, withBrood } from '../survival/kit';
@@ -58,6 +59,10 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   let map = mapKey(opts.map);
   /** The seed of the generated map played (TinyFpsOptions.seed); none for the hand-made one. */
   let seed = opts.seed;
+  if (seed !== undefined) {
+    // The generators' chunk, on its way while the character screen shows (mount() waits for it).
+    loadGenerators().catch(() => {});
+  }
   /** The game played: survival draws the scene neutral (survival/look.ts), so a change mounts it afresh as a new map does. */
   let mode = modeOf(opts.mode);
   setLook(mode);
@@ -90,7 +95,23 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         ...(picked!.body || Object.keys(picked!).length > 1 ? picked : {}),
       } satisfies ClientText),
     );
-  const mount = () => {
+  /** Each mount() asked for: one put off for the generators' chunk goes ahead only if no later one was asked. */
+  let mounts = 0;
+  /** The generators' chunk failed to load: a seed's match plays the hand-made map (mapOf()). */
+  let ungenerated = false;
+  const mount = (): void => {
+    const n = ++mounts;
+    // A map drawn from a seed waits for the generators' chunk (shared/gen/registry.ts), the
+    // previous scene's port shut meanwhile.
+    if (seed !== undefined && !generator() && !ungenerated) {
+      port = undefined;
+      void loadGenerators()
+        .catch(() => {
+          ungenerated = true;
+        })
+        .then(() => n === mounts && !dead && mount());
+      return;
+    }
     const p: SocketLike = {
       binaryType: 'arraybuffer',
       onopen: null,

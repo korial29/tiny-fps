@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAPITAL, FACTIONS, NEIGHBOURS, REGIONS, TERRITORIES } from './data';
+import { CAPITAL, FACTIONS, FACTION_NAMES, NEIGHBOURS, REGIONS, TERRITORIES } from './data';
 
 describe('conquest world', () => {
   it('has 12 territories, 3 in each of the 4 regions, with unique ids and names', () => {
@@ -50,5 +50,9 @@ describe('conquest world', () => {
       'landfall',
       'seraphfall',
     ]);
+  });
+
+  it('names each faction as the user did', () => {
+    expect(FACTIONS.map(f => FACTION_NAMES[f])).toEqual(['Terran', 'Hyōkō', 'Krigare']);
   });
 });

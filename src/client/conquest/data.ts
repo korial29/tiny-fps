@@ -8,6 +8,13 @@ import type { GameMode } from '../../shared/mode';
 /** The three factions; the xenomorph is none (it only raids). Also the playable classes. */
 export const FACTIONS: readonly number[] = [ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER];
 
+/** Each faction's name by its class (the user, 2026-12-16). */
+export const FACTION_NAMES: Readonly<Record<number, string>> = {
+  [ROLE.MARINE]: 'Terran',
+  [ROLE.NINJA]: 'Hyōkō',
+  [ROLE.HUNTER]: 'Krigare',
+};
+
 /** Owner value of a territory held by no faction. */
 export const NEUTRAL = -1;
 

@@ -81,7 +81,8 @@ describe('Renderer.pixel', () => {
   });
 
   it('declares the uniforms of the pass', () => {
-    for (const u of ['S', 'Z', 'K', 'M']) expect(UPSCALE_FRAG).toMatch(new RegExp(`uniform \\w+ ${u};`));
+    for (const u of ['S', 'Z', 'K', 'M'])
+      expect(UPSCALE_FRAG).toMatch(new RegExp(`uniform \\w+ ${u};`));
   });
 
   it('follows the canvas as it is resized, an odd side rounded', async () => {

@@ -75,7 +75,9 @@ let size = (() => {
   } catch {
     // None kept.
   }
-  return known(new URLSearchParams(globalThis.location?.search).get('art')) ?? known(k) ?? PIXEL_SIZE;
+  return (
+    known(new URLSearchParams(globalThis.location?.search).get('art')) ?? known(k) ?? PIXEL_SIZE
+  );
 })();
 const sizeWatchers = new Set<(size: number) => void>();
 

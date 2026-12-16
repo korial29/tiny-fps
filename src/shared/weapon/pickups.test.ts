@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ARENA, match } from '../../../test/weapon';
-import { AMMO_MAX, AMMO_PACK, AMMO_BACK, RAIL_CELL, RAIL_MAX } from '../constants/guns';
+import { AMMO_MAX, AMMO_BACK, RAIL_CELL, RAIL_MAX } from '../constants/guns';
 import { END_SCREEN, SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { MODE } from '../types';
 import type { WorldDef } from '../world';
@@ -58,12 +58,11 @@ describe('ammo packs', () => {
     expect(bits(m)).toBe(0b0110);
   });
 
-  it('give AMMO_PACK shots up to AMMO_MAX, and are gone AMMO_BACK seconds', () => {
+  it('fill the gun to AMMO_MAX (rank/refill(), the user, 2026-12-16), and are gone AMMO_BACK seconds', () => {
     const m = match();
     m.put(m.cy, 20, -20, { ammo: 10 });
     m.ticks(1);
-    expect(m.state(m.cy).ammo).toBe(10 + AMMO_PACK);
-    expect(AMMO_PACK).toBe(20);
+    expect(m.state(m.cy).ammo).toBe(AMMO_MAX);
     expect(bits(m)! & 0b0100).toBe(0);
     // A second player with a gun gets nothing from the gone pack...
     m.put(m.ann, 20, -20, { ammo: 10 });
@@ -74,7 +73,7 @@ describe('ammo packs', () => {
     m.ticks(AMMO_BACK * TICK_HZ - SNAP_EVERY * 4 - 5);
     expect(m.state(m.ann).ammo).toBe(10);
     m.ticks(10);
-    expect(m.state(m.ann).ammo).toBe(10 + AMMO_PACK);
+    expect(m.state(m.ann).ammo).toBe(AMMO_MAX);
   });
 
   it('stops at AMMO_MAX, and is not taken with a full gun', () => {
@@ -90,7 +89,7 @@ describe('ammo packs', () => {
 
   it('are not taken without the gun, nor by a player who lies down, nor from out of reach', () => {
     const m = match();
-    m.put(m.cy, 20, -20);
+    m.put(m.cy, 20, -20, { ammo: -1 });
     m.put(m.bob, -20, -20, { ammo: 3, hp: 0, down: 30 });
     // 1 m off, past PACK_R, and 3 m above the pack.
     m.put(m.dee, 21, -20, { ammo: 3 });
@@ -106,7 +105,7 @@ describe('ammo packs', () => {
     // An empty gun (0 shots) is a gun: it takes it.
     m.put(m.cy, 20, -20, { ammo: 0 });
     m.ticks(1);
-    expect(m.state(m.cy).ammo).toBe(AMMO_PACK);
+    expect(m.state(m.cy).ammo).toBe(AMMO_MAX);
   });
 
   it('are back for a new match, which also puts back the rank’s pistol', () => {

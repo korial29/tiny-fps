@@ -94,12 +94,12 @@ describe('the laser rifle', () => {
     expect(Math.max(...offs)).toBeLessThanOrEqual(RIFLE_STRAY * HELD * Math.SQRT2 * RIFLE_RANGE);
   });
 
-  it('is refilled by an ammo pack, RIFLE_CLIP rounds up to RIFLE_MAX', () => {
+  it('is refilled by an ammo pack to RIFLE_MAX, its grenades too, at rank 2 (rank/refill())', () => {
     const m = match();
-    m.put(m.cy, 20, -20, { rifle: 10 });
+    m.room['peers'].get(m.cy)!.info.rank = 2;
+    m.put(m.cy, 20, -20, { rifle: 10, nades: 0 });
     m.ticks(1);
-    expect(m.state(m.cy).rifle).toBe(10 + RIFLE_CLIP);
-    expect(m.state(m.cy).ammo).toBe(-1);
+    expect(m.state(m.cy)).toMatchObject({ rifle: RIFLE_MAX, nades: NADE_MAX });
   });
 });
 

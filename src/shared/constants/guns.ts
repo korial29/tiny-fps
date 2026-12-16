@@ -152,7 +152,10 @@ export const DOWN_TICKS = 120;
 /** Health a pack gives, up to HP_MAX, and seconds before a taken pack is back. */
 export const PACK_HP = 2;
 export const PACK_BACK = 20;
-/** Shots an ammo pack gives, up to AMMO_MAX, and seconds before a taken one is back. */
+/**
+ * Shots an ammo pack gave before the ranks (now it fills every weapon, rank/refill(); the test
+ * harnesses still add it between inputs), and seconds before a taken one is back.
+ */
 export const AMMO_PACK = 20;
 export const AMMO_BACK = 10;
 /** Health packs, ammo packs, rail cells, armours and power-ups a map has at most: the bits of Snapshot.packs. */

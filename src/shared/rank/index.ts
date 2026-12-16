@@ -60,6 +60,43 @@ const ARMS: Arms = {
   xeno: {},
 };
 
+type Stock = [field: keyof PlayerState, full: number][];
+
+/**
+ * What an ammo pack fills of each weapon (the user, 2026-12-16): what it carries, to the most the
+ * spawn gives; the battery, the cell or the barrels refill from it as they swap. The Hunter's disc,
+ * his cannon and the ninja's kusarigama, which come back or charge on their own, take nothing.
+ */
+const STOCKS: { [C in ClassKey]: { [W in WeaponOf<C>]?: (k: Kit) => Stock } } = {
+  marine: {
+    pistol: k => [['ammo', k.ammo]],
+    rifle: k => [
+      ['rifle', k.rifle],
+      ['nades', NADE_MAX],
+    ],
+    flak: k => [['flak', k.flak ?? -1]],
+    rail: k => [['rail', k.rail]],
+    rocket: k => [['rockets', k.rocket || -1]],
+  },
+  ninja: {
+    shuriken: () => [['side', SHURIKEN_MAX]],
+    yumi: k => [['ammo', k.ammo]],
+    bombs: k => [
+      ['rifle', k.rifle],
+      ['nades', SMOKES],
+    ],
+  },
+  hunter: {
+    pistol: () => [['side', AMMO_MAX]],
+    harpoon: k => [['ammo', k.ammo]],
+    laser: k => [
+      ['flak', k.flak ?? -1],
+      ['shells', REPEATER_ROCKETS],
+    ],
+  },
+  xeno: {},
+};
+
 /** The weapons of a class at `rank`, by id, in the order of UNLOCKS. */
 export const weaponsOf = (cls: ClassKey, rank: number): string[] =>
   Object.entries(UNLOCKS[cls]).flatMap(([w, at]) => (rank >= at ? [w] : []));
@@ -81,6 +118,37 @@ export const grant = (p: PlayerState, kit: Kit): void => {
   if (rank >= ARMOR_RANK) {
     p.armor = Math.max(p.armor ?? 0, SPAWN_ARMOR);
   }
+};
+
+/**
+ * An ammo pack on `p` (Room.heal()): every weapon his rank gives his class back to what the spawn
+ * gives (STOCKS), of those he carries. Whether one was short; with `take` false it only says so. A kit without a rank
+ * fills nothing.
+ */
+export const refill = (p: PlayerState, kit: Kit, take = true): boolean => {
+  if (kit.rank === undefined || !kit.gear) {
+    return false;
+  }
+  const cls = classOf(kit);
+  const stocks = STOCKS[cls] as Record<string, ((k: Kit) => Stock) | undefined>;
+  let short = false;
+  for (const w of weaponsOf(cls, kit.rank)) {
+    const stock = stocks[w]?.(kit) ?? [];
+    // A weapon he does not carry (its first field under 0) stays where it is.
+    if (!stock.length || ((p[stock[0][0]] as number | undefined) ?? -1) < 0) {
+      continue;
+    }
+    for (const [field, full] of stock) {
+      const has = (p[field] as number | undefined) ?? -1;
+      if (has < full) {
+        short = true;
+        if (take) {
+          (p as unknown as Record<string, number>)[field] = full;
+        }
+      }
+    }
+  }
+  return short;
 };
 
 /** The health a class has at most at `rank` (ROLE, kit.ts). */

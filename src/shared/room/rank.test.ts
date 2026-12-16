@@ -1,7 +1,8 @@
 // The ranks through the room (rank/, the user, 2026-12-16): the join's rank in the roster, every
 // spawn with the rank's weapons and health, and the class kept for the whole match.
 import { describe, expect, it } from 'vitest';
-import { AMMO_MAX, GUN_MAG, PACK_HP, RAIL_MAX, RIFLE_MAX } from '../constants/guns';
+import { AMMO_BACK, AMMO_MAX, GUN_MAG, PACK_HP, RAIL_MAX, RIFLE_MAX } from '../constants/guns';
+import { TICK_HZ } from '../constants/core';
 import { DOWN_TICKS } from '../constants/guns';
 import { HP_MAX } from '../constants/health';
 import { FLAK_MAX } from '../flak/constants';
@@ -22,7 +23,15 @@ const PACKED: WorldDef = {
     [0, 1, 40],
     [0, 1, 50],
   ],
+  ammo: [
+    [20, 1, 40],
+    [20, 1, 50],
+  ],
 };
+
+/** The `fields` of `q`. */
+const pick = (q: PlayerState, fields: readonly (keyof PlayerState)[]) =>
+  Object.fromEntries(fields.map(f => [f, q[f]]));
 
 const setup = (rules: Partial<Rules> = {}, def = PACKED) => {
   const room = new Room(rules, def);
@@ -89,6 +98,28 @@ describe('ranks through the room', () => {
       ammo: AMMO_MAX,
       rifle: RIFLE_MAX,
     });
+  });
+
+  it('fills every weapon the rank gives from an ammo pack, to the spawn’s most (the user, 2026-12-16)', () => {
+    const { room, join, state } = setup();
+    const [marine, ninja] = [join({ rank: 10 }), join({ rank: 10, role: ROLE.NINJA })];
+    const full = [marine, ninja].map(c => ({ ...state(c) }));
+    const fields = ['ammo', 'rifle', 'nades', 'flak', 'rail', 'rockets', 'side'] as const;
+    [marine, ninja].forEach((c, n) => {
+      const q = state(c);
+      // Every carried weapon spent but not gone.
+      for (const f of fields) {
+        if ((q[f] ?? -1) > 0) {
+          q[f] = 1;
+        }
+      }
+      const at = { x: 20, y: 1, z: 40 + 10 * n, ground: true, hp: q.hp };
+      Object.assign(q, STILL, { ...pick(q, fields), ...at });
+      room.receive(c, input(0));
+      room.tick();
+      expect(pick(state(c), fields)).toEqual(pick(full[n], fields));
+    });
+    expect(room['gone'].slice(2)).toEqual([AMMO_BACK * TICK_HZ - 1, AMMO_BACK * TICK_HZ]);
   });
 
   it('keeps the class for the whole match, the looks free, and takes a new class on the end screen', () => {

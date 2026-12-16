@@ -24,7 +24,9 @@ spawn and respawn gives the rank's weapons full, its health and, from rank 9, on
   predictor read from the roster's rank.
 
 The class is kept for a whole match: the room takes a new one on the end screen only, the looks at
-any time. Packs still top weapons and health up to the kit's most. Where this file says a weapon is
+any time. An ammo pack fills every weapon of the rank he carries back to what the spawn gives
+(`refill()`, the host's, carried by the snapshot like a hit); rail cells and health packs are as
+before, up to the kit's most. Where this file says a weapon is
 "taken at its rack", read "given at the spawn from its unlock rank".
 
 ## Rules

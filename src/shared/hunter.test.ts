@@ -391,7 +391,11 @@ describe('the shoulder cannon through the room', () => {
     const join = (name: string, role: number): Peer => {
       const c: Peer = { send: () => {} };
       room.connect(c);
-      room.receive(c, JSON.stringify({ t: 'join', name, role }));
+      // The Hunter at rank 3: his harpoon, which an ammo pack fills (rank/).
+      room.receive(
+        c,
+        JSON.stringify({ t: 'join', name, role, rank: role === ROLE.HUNTER ? 3 : 1 }),
+      );
       return c;
     };
     const hunterC = join('hunter', ROLE.HUNTER);

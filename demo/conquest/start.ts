@@ -1,23 +1,24 @@
 // The screens that begin a campaign: the bots' level, the class, then the story's opening.
 import { LEVELS, FEEL } from '../lobby/labels';
-import { CLASSES, SKILLS } from '../../src/client/campaign/data';
+import { FACTION_COLOURS, FACTION_NAMES, FACTIONS, SKILLS } from '../../src/client/conquest/data';
+import { drawCrest } from './crest';
 import { TRAITS } from '../../src/client/hud/lobby';
-import { INTRO } from './story';
+import { FACTION_INTRO } from './story';
 import { esc, frame } from './frame';
 
-/** The default level: skilled enough to be a fight, not a wall. */
+/** The default level: a fight, not a wall. */
 export const DEFAULT_SKILL = 2;
 
 /** The bots' level: 8 choices, one text for the pair next to it (FEEL), and the way on. */
 export const levelScreen = (root: HTMLElement, pick: (skill: number) => void) => {
   let skill = DEFAULT_SKILL;
   root.innerHTML =
-    `<p class="lead">Every fighter you meet, bot or ally, plays at this level for the whole tournament. You cannot change it later.</p>` +
+    `<p class="lead">Every bot you meet, ally or foe, plays at this level for the whole conquest. You cannot change it later.</p>` +
     `<div class="levels" role="radiogroup" aria-label="Bot level">${LEVELS.map(
       (n, i) => `<button type="button" role="radio" data-i="${i}">${n}</button>`,
     ).join('')}</div>` +
     `<p class="feel" aria-live="polite"></p>` +
-    `<div class="actions"><button type="button" class="primary" data-go>Choose a class →</button></div>`;
+    `<div class="actions"><button type="button" class="primary" data-go>Choose a faction →</button></div>`;
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('[role=radio]')];
   const show = () => {
     buttons.forEach((b, i) => b.setAttribute('aria-checked', `${i == skill}`));
@@ -57,41 +58,43 @@ const paintTile = (canvas: HTMLCanvasElement, role: number) =>
     g.putImageData(img, 0, 0);
   });
 
-/** The class, picked once for the whole campaign: four tiles, and a note that the choice is final. */
-export const classScreen = (root: HTMLElement, lock: (role: number) => void) => {
+/** The faction, picked once for the whole conquest: its class's picture, crest, colour and traits. */
+export const factionScreen = (root: HTMLElement, lock: (role: number) => void) => {
   let role: number | undefined;
   root.innerHTML =
-    `<div class="classes" role="radiogroup" aria-label="Class">${CLASSES.map(
+    `<div class="factions" role="radiogroup" aria-label="Faction">${FACTIONS.map(
       r =>
-        `<button type="button" role="radio" data-role="${r}"><canvas width="64" height="64"></canvas>` +
-        `<strong>${TRAITS[r].name}</strong><em>${TRAITS[r].tag}</em>` +
+        `<button type="button" role="radio" data-role="${r}" style="--faction:${FACTION_COLOURS[r].main};--light:${FACTION_COLOURS[r].light}">` +
+        `<span class="head"><canvas class="tile" width="64" height="64"></canvas><canvas class="crest"></canvas></span>` +
+        `<strong>${FACTION_NAMES[r]}</strong><em>${TRAITS[r].name} · ${TRAITS[r].tag}</em>` +
         `<ul>${TRAITS[r].pros
           .slice(0, 3)
           .map(p => `<li>${esc(p)}</li>`)
           .join('')}</ul></button>`,
     ).join('')}</div>` +
-    `<p class="final"><b>This choice is final.</b> The class cannot be changed until the tournament ends. On the moon, a marine or a ninja wears the astronaut’s suit and fights with the marine’s kit.</p>` +
-    `<div class="actions"><button type="button" class="primary" data-go disabled>Pick a class</button></div>`;
+    `<p class="final"><b>This choice is final.</b> Your faction fights with its class for the whole conquest and cannot be changed. On the moon, a Terran or a Hyōkō wears the astronaut’s suit and fights with the marine’s kit.</p>` +
+    `<div class="actions"><button type="button" class="primary" data-go disabled>Pick a faction</button></div>`;
   const tiles = [...root.querySelectorAll<HTMLButtonElement>('[role=radio]')];
   const go = root.querySelector<HTMLButtonElement>('[data-go]')!;
   tiles.forEach(t => {
     const r = +t.dataset.role!;
-    paintTile(t.querySelector('canvas')!, r);
+    paintTile(t.querySelector<HTMLCanvasElement>('.tile')!, r);
+    drawCrest(t.querySelector<HTMLCanvasElement>('.crest')!, r);
     t.addEventListener('click', () => {
       role = r;
       tiles.forEach(o => o.setAttribute('aria-checked', `${o == t}`));
       go.disabled = false;
-      go.textContent = `Lock in the ${TRAITS[r].name.toLowerCase()}`;
+      go.textContent = `Lead the ${FACTION_NAMES[r]}`;
     });
   });
   go.addEventListener('click', () => role !== undefined && lock(role));
 };
 
-/** The opening of the story, by class, over its picture. */
+/** The opening of the story, by faction, over its picture. */
 export const introScreen = (root: HTMLElement, role: number, next: () => void) => {
   root.innerHTML =
-    frame(`intro-${TRAITS[role].name.toLowerCase()}`) +
-    `<div class="story">${INTRO[role].map(p => `<p>${esc(p)}</p>`).join('')}</div>` +
-    `<div class="actions"><button type="button" class="primary" data-go>The first challenge →</button></div>`;
+    frame(`intro-${FACTION_NAMES[role].toLowerCase()}`) +
+    `<div class="story">${FACTION_INTRO[role].map(p => `<p>${esc(p)}</p>`).join('')}</div>` +
+    `<div class="actions"><button type="button" class="primary" data-go>To the map →</button></div>`;
   root.querySelector('[data-go]')!.addEventListener('click', next);
 };

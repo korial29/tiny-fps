@@ -1,0 +1,61 @@
+// Conquests to look at a screen with (?conquest=<screen>, dev server only): played from fixed
+// seeds, not saved.
+import { attack, begin, done, record, targets } from '../../src/client/conquest/state';
+import type { Conquest } from '../../src/client/conquest/types';
+import { ROLE } from '../../src/shared/kit';
+import type { View } from './view';
+
+const START = (seed: number) => begin(ROLE.MARINE, 3, seed);
+
+/** Plays turns from a seed, the first target each turn: attacks won, defences lost or won as told. */
+const play = (c: Conquest, until: (c: Conquest) => boolean, holdDefence: boolean): Conquest => {
+  for (let i = 0; i < 400 && !until(c) && c.phase != 'over' && !done(c); i++) {
+    if (c.phase == 'pick') {
+      c = attack(c, targets(c)[0]);
+      c = record(c, true);
+    } else {
+      c = record(c, holdDefence);
+    }
+  }
+  return c;
+};
+
+/** A conquest a few turns in, waiting for the player's pick. */
+const mid = (): Conquest => play(START(7), c => c.turn >= 4 && c.phase == 'pick', true);
+
+/** The first conquest whose enemy phase set a defence, from a seed. */
+const defence = (): Conquest => {
+  for (let seed = 1; ; seed++) {
+    const c = play(START(seed), c => c.phase == 'fight', true);
+    if (c.phase == 'fight') {
+      return c;
+    }
+  }
+};
+
+/** A conquest whose capital fell. */
+const lost = (): Conquest => play(START(3), () => false, false);
+
+/** The sample conquest of a screen; `attack` also tells the target the briefing is for. */
+export const sample = (want: View | 'defence'): { c?: Conquest; target?: string } => {
+  if (want == 'level' || want == 'faction') {
+    return {};
+  }
+  if (want == 'intro') {
+    return { c: START(29) };
+  }
+  if (want == 'briefing') {
+    const c = START(29);
+    return { c, target: targets(c)[0] };
+  }
+  if (want == 'defence') {
+    return { c: defence() };
+  }
+  if (want == 'over') {
+    return { c: lost() };
+  }
+  if (want == 'done') {
+    return { c: play(START(5), () => false, true) };
+  }
+  return { c: mid() };
+};

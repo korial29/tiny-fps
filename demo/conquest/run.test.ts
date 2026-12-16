@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LIVES } from '../../src/client/campaign/data';
-import { begin } from '../../src/client/campaign/state';
+import { attack, begin, targets } from '../../src/client/conquest/state';
+import type { Conquest } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
 import { after, once, roomOf, wonBy } from './run';
 
@@ -35,19 +35,33 @@ describe('wonBy', () => {
 });
 
 describe('after', () => {
-  it('goes to the progress after a win or a defeat, the game over at no life and the end at the last stage', () => {
-    let c = begin(ROLE.MARINE, 2);
-    expect(after(c, true)).toMatchObject({ view: 'progress', c: { stage: 1, lives: LIVES } });
-    expect(after(c, false)).toMatchObject({ view: 'progress', c: { stage: 0, lives: LIVES - 1 } });
-    c = { ...c, lives: 1 };
-    expect(after(c, false).view).toBe('over');
-    expect(after({ ...c, stage: 3 }, true).view).toBe('won');
+  const c = begin(ROLE.MARINE, 2, 5);
+  const fight = attack(c, targets(c)[0]);
+
+  it('goes back to the map after a win or a defeat, the territory taken only on a win', () => {
+    const won = after(fight, true);
+    const lost = after(fight, false);
+    expect([won.view, lost.view]).toEqual(['map', 'map']);
+    expect(won.c.taken[fight.pending!.territory]).toBe(0);
+    expect(lost.c.taken[fight.pending!.territory]).toBeUndefined();
+  });
+
+  it('goes to the end screen when the capital falls or every territory is held', () => {
+    const capital: Conquest = {
+      ...fight,
+      pending: { territory: 'cinder-roof', kind: 'counter', mode: 'ctf', enemy: ROLE.HUNTER },
+    };
+    expect(after(capital, false).view).toBe('over');
+    expect(after(capital, true).view).toBe('map');
   });
 });
 
 describe('roomOf', () => {
-  it('gives each attempt its own room', () => {
-    const c = begin(ROLE.MARINE, 2);
-    expect(roomOf(c, 'b')).not.toBe(roomOf(after(c, false).c, 'b'));
+  it('gives each fight its own room', () => {
+    const c = begin(ROLE.MARINE, 2, 5);
+    const a = attack(c, targets(c)[0]);
+    const b = attack(c, targets(c)[1]);
+    expect(roomOf(a, 'x')).not.toBe(roomOf(b, 'x'));
+    expect(roomOf(a, 'x')).not.toBe(roomOf(after(a, false).c, 'x'));
   });
 });

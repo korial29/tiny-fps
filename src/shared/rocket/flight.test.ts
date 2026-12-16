@@ -6,6 +6,7 @@ import { ROOFTOPS } from '../map';
 import { STILL, spawn } from '../physics';
 import { launch } from '../plasma';
 import type { Flying } from '../plasma';
+import { ARM } from '../protocol/arm';
 import { FRAG } from '../protocol/text';
 import { decodeSnapshot } from '../protocol/decode';
 import { encodeInput, onWire } from '../protocol/input';
@@ -211,7 +212,7 @@ describe('the rocket launcher in a room', () => {
     m.ticks(TICK_HZ / 2);
     expect(m.state(m.b).down).toBeGreaterThan(0);
     const frag = m.texts.map(t => JSON.parse(t)).find(t => t.t === 'frag');
-    expect(frag).toMatchObject({ by: 0, how: FRAG.ROCKET });
+    expect(frag).toMatchObject({ by: 0, how: FRAG.ROCKET, arm: ARM.ROCKET });
   });
 
   it('hurts enemies less with the distance, its owner too, never a mate, and pushes no one', () => {

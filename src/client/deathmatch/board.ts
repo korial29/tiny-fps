@@ -1,29 +1,67 @@
-// The deathmatch HUD: the own frags and the leader's in place of the score, and the ranking under them.
+// The deathmatch HUD: the two players the score shows (top centre, round the clock), and the
+// ranking under the own frags.
 import { board } from './ranking';
 import type { Row } from './ranking';
 
-/** Writes `rows` into `list` (one <bdo> each (an <li> is a segment of the health bar), in their colours) and the two score spans, only when they changed. */
-export const createBoard = (list: HTMLElement, mine: HTMLElement, lead: HTMLElement) => {
+/** 1ST, 2ND, 3RD, 4TH… 11TH, 12TH, 13TH… 21ST. */
+export const ordinal = (n: number): string => {
+  const tens = n % 100;
+  const end = tens >= 11 && tens <= 13 ? 'TH' : (['TH', 'ST', 'ND', 'RD'][n % 10] ?? 'TH');
+  return `${n}${end}`;
+};
+
+/**
+ * The two rows the score shows (the user, 2026-12-16: "YOU 3" and "7 BOB" did not say what they
+ * were): the leader and the second, or the leader and the own player when he is neither.
+ */
+export const duel = (rows: readonly Row[], me: number): [Row | undefined, Row | undefined] => {
+  const [first, second] = rows;
+  const own = rows.find(r => r.id === me);
+  return [first, own && own !== first && own !== second ? own : second];
+};
+
+/** A score chip: the place's badge, the name (YOU for the own player) and the frags, in his colour. */
+const chip = (el: HTMLElement, r: Row | undefined, me: number) => {
+  if (!r) {
+    el.replaceChildren();
+    el.className = '';
+    return;
+  }
+  const badge = document.createElement('abbr');
+  badge.textContent = ordinal(r.place);
+  // Gold, silver and bronze for the podium, grey further down.
+  badge.className = r.place <= 3 ? `p${r.place}` : '';
+  const name = document.createElement('b');
+  name.textContent = r.id === me ? 'YOU' : r.name.toUpperCase();
+  const frags = document.createElement('data');
+  frags.textContent = `${r.frags}`;
+  el.replaceChildren(badge, name, frags);
+  el.className = r.id === me ? 'me' : '';
+  el.style.setProperty('--c', r.color);
+};
+
+/**
+ * Writes `rows` into `list` (one <bdo> each (an <li> is a segment of the health bar), in their
+ * colours) and the two score spans (duel()), only when they changed.
+ */
+export const createBoard = (list: HTMLElement, left: HTMLElement, right: HTMLElement) => {
   let shown = '';
-  const text = (el: HTMLElement, s: string, color = '') => {
-    if (el.textContent !== s) {
-      el.textContent = s;
-    }
-    el.style.color = color;
-  };
   return {
     /** `rows` is the whole ranking (rank()), `me` the own id. */
     update(rows: readonly Row[], me: number) {
       const lines = board(rows, me);
-      const key = lines.map(r => `${r.id}|${r.name}|${r.color}|${r.frags}|${r.place}`).join('\n');
+      const pair = duel(rows, me);
+      const key = [me, ...lines, '', ...pair]
+        .map(r =>
+          typeof r === 'object' ? `${r.id}|${r.name}|${r.color}|${r.frags}|${r.place}` : r,
+        )
+        .join('\n');
       if (key === shown) {
         return;
       }
       shown = key;
-      const own = rows.find(r => r.id === me);
-      const top = rows[0];
-      text(mine, own ? `YOU ${own.frags}` : '', own?.color);
-      text(lead, top ? `${top.frags} ${top.name.toUpperCase()}` : '', top?.color);
+      chip(left, pair[0], me);
+      chip(right, pair[1], me);
       while (list.children.length > lines.length) {
         list.lastElementChild!.remove();
       }
@@ -40,7 +78,7 @@ export const createBoard = (list: HTMLElement, mine: HTMLElement, lead: HTMLElem
     clear() {
       shown = '';
       list.replaceChildren();
-      [mine, lead].forEach(el => text(el, ''));
+      [left, right].forEach(el => chip(el, undefined, 0));
     },
   };
 };

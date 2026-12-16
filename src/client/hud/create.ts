@@ -34,8 +34,9 @@ import {
   height,
   warning,
 } from './format';
-import { FLAK_GLYPH, MARKUP, ROCKET_GLYPH } from './markup';
-import { FRAG } from '../../shared/protocol/text';
+import { MARKUP } from './markup';
+import { glyph, glyphName } from './glyphs/svg';
+import { armOf } from '../../shared/protocol/arm';
 import { set } from './dom';
 import { createEnd } from './end';
 import { createMenu } from './menu';
@@ -141,6 +142,8 @@ export const createHud = (
     mute: on => (muted.hidden = !on),
     match(m, who) {
       bar.toggleAttribute('hidden', false);
+      // Deathmatch's score is two players' chips (deathmatch/board.ts), styled under nav.dm.
+      bar.classList.toggle('dm', isFfa());
       if (isFfa()) {
         // Deathmatch: ranking() writes the frags in place of the score; there is no flag.
         set(time, m.over ? 'END' : clock(m.clock));
@@ -461,6 +464,7 @@ export const createHud = (
     },
     ranking(rows, me) {
       one('hgroup').hidden = false;
+      bar.classList.add('dm');
       board.update(rows, me);
     },
     frags(n) {
@@ -513,7 +517,7 @@ export const createHud = (
       // At once: the screen opens on static, not on a clear face.
       tune(last);
     },
-    feed([a, at], [b, bt], how) {
+    feed([a, at], [b, bt], how, arm) {
       const li = document.createElement('li');
       const name = (n: string, t: number) => {
         const el = document.createElement('span');
@@ -522,15 +526,14 @@ export const createHud = (
         return el;
       };
       const verb = document.createElement('em');
-      // A frag of the flak shotgun shows its glyph in place of the word (the user, 2026-12-01).
-      if (how === FRAG.FLAK) {
-        verb.innerHTML = FLAK_GLYPH;
-        verb.title = 'flak shotgun';
-      } else if (how === FRAG.ROCKET) {
-        verb.innerHTML = ROCKET_GLYPH;
-        verb.title = 'rocket launcher';
-      } else {
+      // Every frag shows the glyph of the weapon that made it (the user, 2026-12-16; the flak
+      // shotgun's first, 2026-12-01), named in its title: the host's `arm`, else the FRAG's own.
+      const used = arm ?? (how === undefined ? undefined : armOf(how));
+      if (used === undefined || !glyphName(used)) {
         verb.textContent = 'killed';
+      } else {
+        verb.innerHTML = glyph(used);
+        verb.title = glyphName(used);
       }
       li.append(name(a, at), verb, name(b, bt));
       list.append(li);

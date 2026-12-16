@@ -95,6 +95,16 @@ export const HUD_CSS =
   `nav{top:8px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:1fr auto 1fr;gap:2px 16px;align-items:center;text-align:center;font-size:13px}` +
   `nav span,nav time{font:900 clamp(16px,4.6vw,24px)/1 system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap}nav time{min-width:4.2ch;font-variant-numeric:tabular-nums;font-size:clamp(14px,3.8vw,20px)}` +
   `nav small{font-size:clamp(10px,2.6vw,12px);white-space:nowrap;opacity:.95}nav small:first-of-type{text-align:right}nav small:last-of-type{text-align:left}` +
+  // Deathmatch (the user, 2026-12-16: the bare "YOU 3" and "7 BOB" said nothing at a glance): a chip
+  // each side of the clock, the leader's left, the second's or the own one's right (board.ts): the
+  // place on a gold, silver or bronze badge, the name and the frags in the player's colour (--c);
+  // the own chip ringed in his colour, YOU in white. FRAGS under the clock says what they count.
+  `nav.dm span{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:6px;background:#000b;box-shadow:inset 0 0 0 1px #fff3;justify-self:end}nav.dm time+span{justify-self:start}nav.dm span:empty{visibility:hidden}` +
+  `nav.dm span.me{background:#000d;box-shadow:inset 0 0 0 2px var(--c),0 0 10px var(--c)}nav.dm span.me b{color:#fff}` +
+  `nav.dm abbr{padding:3px 5px;border-radius:4px;font:900 clamp(9px,2.2vw,11px)/1 system-ui,sans-serif;letter-spacing:.04em;text-decoration:none;color:#111;background:#9aa0a8;text-shadow:none}nav.dm abbr.p1{background:#ffd23f}nav.dm abbr.p2{background:#d5dde6}nav.dm abbr.p3{background:#d8955a}` +
+  `nav.dm b{position:static;transform:none;max-width:9ch;overflow:hidden;text-overflow:ellipsis;font:800 clamp(11px,2.8vw,14px)/1 system-ui,sans-serif;letter-spacing:.06em;color:var(--c)}` +
+  `nav.dm data{min-width:1ch;font:900 clamp(16px,4.6vw,24px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--c)}` +
+  `nav.dm time::after{content:"FRAGS";display:block;margin-top:3px;font:800 9px/1 system-ui,sans-serif;letter-spacing:.24em;opacity:.7}` +
   // The orbital station's mission under the score, in amber; urgent, red and blinking.
   `var{top:66px;left:50%;transform:translateX(-50%);padding:5px 14px;border:1px solid #ffb34780;border-radius:4px;background:#000b;color:#ffb347;font:800 normal clamp(11px,2.6vw,14px)/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}` +
   `var.hot{color:#ff5a3c;border-color:#ff5a3c;animation:hot 1s steps(2) infinite}@keyframes hot{50%{border-color:#ff5a3c00}}` +
@@ -121,7 +131,7 @@ export const HUD_CSS =
   `h2 small{font:900 italic clamp(22px,5vw,46px)/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffd23f;text-shadow:0 0 16px #f90,0 3px 0 #000}h2 :empty{display:none}` +
   // The kill feed, top right, and the own frags, top left.
   `ol{top:30px;right:12px;display:grid;justify-items:end;gap:3px;list-style:none;font-size:13px;font-weight:700}` +
-  `ol li{width:auto;height:auto;padding:3px 9px;border-radius:4px;background:#000a;box-shadow:none;white-space:nowrap}ol li em{position:static;transform:none;margin:0 6px;font-size:11px;opacity:.75}ol li em svg{width:30px;height:15px;vertical-align:-3px;fill:#fc7}` +
+  `ol li{width:auto;height:auto;padding:3px 9px;border-radius:4px;background:#000a;box-shadow:none;white-space:nowrap}ol li em{position:static;transform:none;margin:0 6px;font-size:11px;opacity:.75}ol li em svg{width:30px;height:15px;vertical-align:-3px;fill:#fc7}ol li em[title]{opacity:1}` +
   // An ally on the radio (the user, 2026-11-15): his face on a small screen that flickers open
   // under the own frags while he speaks, framed in his team's colour, his name and a level meter;
   // the picture comes scrambled, with bad reception (signal.ts).

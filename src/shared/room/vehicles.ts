@@ -6,6 +6,7 @@ import { girthOf, tallOf } from '../survival/crawler/body';
 import { len } from '../physics/maths';
 import { blast, cylinder } from '../plasma';
 import type { Flying } from '../plasma';
+import { ARM } from '../protocol/arm';
 import { FRAG } from '../protocol/text';
 import { board, free, gap2, seat, nearby } from '../rover/seats';
 import { bolts, missile } from '../rover/guns';
@@ -277,7 +278,7 @@ export const driving = {
     for (const q of crew) {
       this.harm(q, Infinity, killer, FRAG.VEHICLE);
     }
-    const hit = this.boom([r.x, r.y, r.z], by, team);
+    const hit = this.boom([r.x, r.y, r.z], by, team, NADE_R, NADE_HP, FRAG.NADE, ARM.ROVER);
     if (killer && (hit || crew.length)) {
       killer.state.hits = (killer.state.hits + 1) & 255;
     }
@@ -287,7 +288,8 @@ export const driving = {
    * A blast at `c`, the grenade's rule, of player `by` of `team`: every enemy on foot who is up,
    * and `by` himself, lose what blast() gives where they stand now; every enemy vehicle loses
    * `most` (NADE_HP, a rocket's ROCKET_HP) at its hull, less with the distance to it, nothing from `w`
-   * (NADE_R, a missile's MISSILE_R, a rocket's ROCKET_BLAST) on or behind a brush. `how` is the FRAG.
+   * (NADE_R, a missile's MISSILE_R, a rocket's ROCKET_BLAST) on or behind a brush. `how` is the FRAG,
+   * `arm` the weapon (ARM; armOf() of `how` when unset).
    * Who is seated is behind his hull: the blast takes nothing from him. True when it hurt an enemy
    * or his vehicle.
    */
@@ -299,6 +301,7 @@ export const driving = {
     w = NADE_R,
     most = NADE_HP,
     how: number = FRAG.NADE,
+    arm?: number,
   ): boolean {
     let hit = false;
     for (const r of this.targets(team)) {
@@ -322,6 +325,8 @@ export const driving = {
           q.state.x - c[0],
           q.state.z - c[2],
           how,
+          false,
+          arm,
         );
         hit ||= !own;
       }

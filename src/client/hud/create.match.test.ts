@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDLE } from '../../../test/teams';
+import { ARM } from '../../shared/protocol/arm';
 import { FRAG } from '../../shared/protocol/text';
+import { GLYPHS } from './glyphs/data';
 import { FLAG } from '../../shared/types';
 import type { FlagState } from '../../shared/types';
 import { HP_MAX } from '../../shared/constants/health';
@@ -207,15 +209,21 @@ describe('createHud', () => {
       expect(box.hidden).toBe(true);
     });
 
-    it('shows the flak shotgun’s glyph in a line of the feed for a frag of it (the user, 2026-12-01)', () => {
+    it('shows the glyph of the weapon of every frag, named in its title (the user, 2026-12-16)', () => {
+      const verb = () => q('ol li:last-child em');
       hud.feed(['Ann', 0], ['Bob', 1], FRAG.FLAK);
-      const line = q('ol li:last-child');
-      expect(line.textContent).toBe('AnnBob');
-      expect(line.querySelector('em svg.s path')).not.toBeNull();
+      expect(q('ol li:last-child').textContent).toBe('AnnBob');
+      expect(verb().title).toBe('flak shotgun');
+      expect(verb().querySelector('svg path')!.getAttribute('d')).toBe(GLYPHS[ARM.FLAK][1]);
+      // The host's weapon wins over the FRAG's: a gun frag of the laser rifle.
+      hud.feed(['Ann', 0], ['Bob', 1], FRAG.GUN, ARM.RIFLE);
+      expect(verb().title).toBe('laser rifle');
+      expect(verb().querySelector('svg path')!.getAttribute('d')).toBe(GLYPHS[ARM.RIFLE][1]);
+      // An older host's message: the FRAG's own weapon.
       hud.feed(['Ann', 0], ['Bob', 1], FRAG.ROCKET);
-      expect(q('ol li:last-child').querySelector('em svg.l path')).not.toBeNull();
-      hud.feed(['Ann', 0], ['Bob', 1], FRAG.GUN);
-      expect(q('ol li:last-child').textContent).toBe('AnnkilledBob');
+      expect(verb().title).toBe('rocket launcher');
+      hud.feed(['Ann', 0], ['Bob', 1], FRAG.GLORY, ARM.GLORY);
+      expect(verb().title).toBe('glory kill');
     });
 
     it('lists the frags top right, names in their teams colours, the oldest going first', () => {

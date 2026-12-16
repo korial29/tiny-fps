@@ -6,6 +6,7 @@ import {
   DISK_RETURN,
   DISK_HP,
   DISK_SPEED,
+  NADE_HP,
   NADE_R,
   PLASMA_HP,
   PLASMA_MAX,
@@ -42,6 +43,7 @@ import {
 } from '../ninja/constants';
 import { burstOf, pieceOf, shred } from '../survival/limbs';
 import { FALL, LIMB } from '../types';
+import { armOfBall } from './arm';
 import { flyOn, gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -138,7 +140,8 @@ export const shooting = {
         }
         return;
       }
-      if (b.burst && this.boom([b.x, b.y, b.z], b.by, b.team, r) && by) {
+      const arm = armOfBall(b, by && this.kit(by));
+      if (b.burst && this.boom([b.x, b.y, b.z], b.by, b.team, r, NADE_HP, FRAG.NADE, arm) && by) {
         by.state.hits = (by.state.hits + 1) & 255;
       }
       return;
@@ -153,7 +156,15 @@ export const shooting = {
       this.ram(b, o);
       if (
         b.burst &&
-        this.boom([b.x, b.y, b.z], b.by, b.team, ROCKET_BLAST, ROCKET_HP, FRAG.ROCKET) &&
+        this.boom(
+          [b.x, b.y, b.z],
+          b.by,
+          b.team,
+          ROCKET_BLAST,
+          ROCKET_HP,
+          FRAG.ROCKET,
+          armOfBall(b, by && this.kit(by)),
+        ) &&
         by
       ) {
         by.state.hits = (by.state.hits + 1) & 255;
@@ -227,16 +238,18 @@ export const shooting = {
     // arrow or a harpoon severs the head or the limb it hit, nothing at the torso, on any class
     // (pieceOf(), the user 2026-12-10: the harpoon shredded before).
     const severs = b.power === HARPOON || arrowKind(b.power);
+    // The weapon that fired it, whatever its owner holds now (room/arm.ts).
+    const arm = armOfBall(b, by && this.kit(by));
     const gun = (hp: number, back = b.back, rips = false, how: number = FRAG.GUN) => {
       // A zombie shot in the head goes down at once, the crawler on it with it (the user, 2026-12-12).
       // Rising from the ground, its head is the top of its crouching man's body (tallOf()).
       if (this.kit(foe).zombie && burstOf(foe.state, b.x, b.y, b.z) === LIMB.HEAD) {
-        if (this.harm(foe, Infinity, by, how, felled(FALL.SHOT, b.dx, b.dz))) {
+        if (this.harm(foe, Infinity, by, how, felled(FALL.SHOT, b.dx, b.dz), arm)) {
           foe.state.lost = LIMB.HEAD;
         }
         return;
       }
-      if (!this.shot(foe, hp, by, b.dx, b.dz, how, back)) {
+      if (!this.shot(foe, hp, by, b.dx, b.dz, how, back, arm)) {
         return;
       }
       if (severs) {
@@ -269,7 +282,9 @@ export const shooting = {
     } else if (!b.arc) {
       // The pistol's plasma, plain or charged (PLASMA_HP a shot): some kits' (the Hunter's) hit harder.
       gun((b.power ?? 1) * PLASMA_HP * ((by && this.kit(by).pistol) || 1), b.back, true);
-    } else if (this.harm(foe, CUTS[b.arc].hp, by, FRAG.BLADE, felled(FALL.STRUCK, b.dx, b.dz))) {
+    } else if (
+      this.harm(foe, CUTS[b.arc].hp, by, FRAG.BLADE, felled(FALL.STRUCK, b.dx, b.dz), arm)
+    ) {
       // The limb a blade would take along the arc's line, swung from a metre back on it.
       const from = by && { ...by.state, cut: b.arc, yaw: Math.atan2(-b.dx, -b.dz) };
       foe.state.lost = from

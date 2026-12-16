@@ -18,6 +18,7 @@ import { onScreen } from '../gun';
 import { PLASMA_LAG } from '../plasma';
 import { lookAt, round } from '../repeater/rounds';
 import { eyeHeight, stumble } from '../physics';
+import { ARM } from '../protocol/arm';
 import { FRAG } from '../protocol/text';
 import { beam } from '../rail';
 import { shred } from '../survival/limbs';
@@ -140,7 +141,7 @@ export const hunting = {
     const foe = this.players().find(q => q.info.id === aimed.hit?.id);
     if (foe) {
       p.state.hits = (p.state.hits + 1) & 255;
-      if (this.shot(foe, hp, p, aimed.d[0], aimed.d[2])) {
+      if (this.shot(foe, hp, p, aimed.d[0], aimed.d[2], FRAG.GUN, false, ARM.CANNON)) {
         return foe;
       }
     }

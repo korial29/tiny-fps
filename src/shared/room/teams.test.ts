@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { END_SCREEN, FLAG_RETURN, SNAP_EVERY, TEAM_COLOR, TICK_HZ } from '../constants/core';
 import { HP_MAX } from '../constants/health';
 import { respawn } from '../physics';
+import { ARM } from '../protocol/arm';
 import { FRAG } from '../protocol/text';
 import { Room } from '../room';
 import { BOT_ROLES } from './shared';
@@ -373,10 +374,10 @@ describe('Room: frags', () => {
     kill(b, c, FRAG.FIST);
     kill(a, b, FRAG.NADE);
     const told = [
-      { t: 'frag', by: 0, who: 1, how: FRAG.BLADE, n: 1, first: true },
-      { t: 'frag', by: 0, who: 1, how: FRAG.GUN, n: 2 },
-      { t: 'frag', by: 2, who: 1, how: FRAG.FIST, n: 1 },
-      { t: 'frag', by: 1, who: 0, how: FRAG.NADE, n: 1 },
+      { t: 'frag', by: 0, who: 1, how: FRAG.BLADE, arm: ARM.KATANA, n: 1, first: true },
+      { t: 'frag', by: 0, who: 1, how: FRAG.GUN, arm: ARM.PISTOL, n: 2 },
+      { t: 'frag', by: 2, who: 1, how: FRAG.FIST, arm: ARM.FISTS, n: 1 },
+      { t: 'frag', by: 1, who: 0, how: FRAG.NADE, arm: ARM.GRENADE, n: 1 },
     ];
     for (const p of [a, b, c]) {
       expect(frags(p)).toEqual(told);
@@ -391,7 +392,9 @@ describe('Room: frags', () => {
     expect(frags(a)).toEqual([]);
     // The first enemy's frag is still the first blood.
     kill(a, b);
-    expect(frags(c)).toEqual([{ t: 'frag', by: 1, who: 0, how: FRAG.GUN, n: 1, first: true }]);
+    expect(frags(c)).toEqual([
+      { t: 'frag', by: 1, who: 0, how: FRAG.GUN, arm: ARM.PISTOL, n: 1, first: true },
+    ]);
   });
 
   it('tells the victim alone where the damage came from, never for a fall or his own blast', () => {

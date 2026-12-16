@@ -49,7 +49,9 @@ export const createMenu = (
     t => one(`aside ${t}`),
   );
   const all = (sel: string) => [...menu.querySelectorAll<HTMLElement>(sel)];
-  const [tabs, panels, groups] = ['header [role=tab]', 'main>article', '[role=radiogroup]'].map(all);
+  const [tabs, panels, groups] = ['header [role=tab]', 'main>article', '[role=radiogroup]'].map(
+    all,
+  );
   let activePanel = 0;
   let previewShown = false;
   let previewState: ((active: boolean) => void) | undefined;

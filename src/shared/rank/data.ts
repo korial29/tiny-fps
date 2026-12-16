@@ -45,8 +45,8 @@ export const XP = {
  * The rank at which each weapon of a class is given (the user, 2026-12-16). The astronaut is the
  * marine's class on the moon; the xenomorph has his claws alone and nothing to unlock. The keys
  * name the weapon; rank/index.ts says which PlayerState fields carry it.
- * The marine's katana is not in the user's list: it took a rack of its own before (it was the
- * katana rack's for him), so it gets rank 3, where the marine unlocks nothing else. To confirm.
+ * The marine's katana, which took a rack of its own before, comes at rank 3 (the user,
+ * 2026-12-16).
  */
 export const UNLOCKS = {
   marine: { pistol: 1, rifle: 2, katana: 3, flak: 5, rail: 6, rocket: 7 },

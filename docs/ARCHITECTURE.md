@@ -495,11 +495,13 @@ Code a player only needs later comes in a chunk of its own, loaded with
   `shared/seraph`, `shared/highline`), and so do the four registrations.
 - `generators` (`src/shared/gen/generators.ts`): the maps drawn from a seed,
   which only the conquest's lesser territories play (the user, 2026-12-16).
-  `gen/registry.ts` holds the table `mapOf()` reads and `loadGenerators()`,
-  which fills it once. Each browser library has its own table and loads the
-  chunk itself before it builds such a map: `tinyFps()` puts `mount()` off,
-  the local host (`local/index.ts`) its room, the conquest (`demo/conquest/`)
-  its fight. Without the chunk a seed plays the hand-made map, with one
+  `gen/registry.ts` holds the table `mapOf()` reads; `gen/load.ts`
+  `loadGenerators()` fills it once, and only the client imports it: `tinyFps()`
+  puts `mount()` off until the chunk is in, and the conquest (`demo/conquest/`)
+  its fight. The local host's library carries no generator: the page hands
+  `localSocket()` the map it drew, the very object the client builds from, and
+  its room plays it. Without the chunk or that map a seed plays the hand-made
+  map, with one
   warning, host and client alike. The tests' setup loads it (`test/gen.ts`).
 - Smaller ones: `hud/cast-art.ts` (the classes' pixel-art tiles on the
   character screen), `vehicle/targeting.ts` (the vehicles' aim, on a map with

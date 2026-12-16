@@ -1,8 +1,8 @@
 import { parseText } from '../shared/protocol/text';
 import type { ClientText } from '../shared/protocol/text';
-import { generator, loadGenerators } from '../shared/gen/registry';
 import { Room } from '../shared/room';
 import type { Conn, Every, Rules, SocketLike } from '../shared/types';
+import type { WorldDef } from '../shared/world';
 
 type Data = string | ArrayBuffer;
 
@@ -56,8 +56,13 @@ const workerEvery: Every = (cb, ms) => {
  *
  * `rules` are the match rules of the Room this tab creates when it hosts (missing ones fall
  * back to RULES). Only the host's count: pass the same ones from every tab.
+ *
+ * `map` is the map the Room plays, when the page has it already: a map drawn from `rules.seed`,
+ * which the page builds with the client's generators (loadGenerators(), mapOf()), so that this
+ * library carries no generator and host and client build their world from the same object. A
+ * seed without it plays the hand-made map, with mapOf()'s warning.
  */
-export const localSocket = (room: string, rules?: Partial<Rules>): SocketLike => {
+export const localSocket = (room: string, rules?: Partial<Rules>, map?: WorldDef): SocketLike => {
   const key = 'tiny-fps:' + room;
   const id = Math.random().toString(36).slice(2);
   const ch = new BroadcastChannel(key);
@@ -84,25 +89,14 @@ export const localSocket = (room: string, rules?: Partial<Rules>): SocketLike =>
     return out;
   };
 
-  /** The generators' chunk was asked for: once in (or failed, the hand-made map then, mapOf()), the room is made. */
-  let asked = false;
   const host = (done: () => void): void => {
     if (closed) {
       return done();
     }
-    // A map drawn from a seed: this library's generators first (shared/gen/registry.ts), the
-    // frames sent meanwhile queued as before anyone hosts.
-    if (rules?.seed !== undefined && !generator() && !asked) {
-      asked = true;
-      void loadGenerators()
-        .catch(() => {})
-        .then(() => host(done));
-      return;
-    }
     release = done;
     hostId = id;
     remotes = new Map();
-    game = new Room(rules);
+    game = new Room(rules, map);
     game.start(workerEvery);
     game.connect(self);
     pending().forEach(d => game!.receive(self, d));

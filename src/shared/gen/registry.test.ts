@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { generated } from '.';
-import { generator, loadGenerators } from './registry';
+import { generator } from './registry';
+import { loadGenerators } from './load';
 
 describe("the generators' registry", () => {
   it("holds the chunk's generator once loaded (the tests' setup loads it)", async () => {
@@ -17,7 +18,7 @@ describe("the generators' registry", () => {
     expect(reg.generator()).toBeUndefined();
     expect(mapOf('highline', 'ctf', 5)).toBe(HIGHLINE);
     expect(warn).toHaveBeenCalledTimes(1);
-    await reg.loadGenerators();
+    await (await import('./load')).loadGenerators();
     expect(mapOf('highline', 'ctf', 5)).not.toBe(HIGHLINE);
     warn.mockRestore();
   });

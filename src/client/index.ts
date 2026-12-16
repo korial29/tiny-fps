@@ -16,4 +16,4 @@ export { loadClasses } from './classes/kit';
 export { loadWeapons } from './weapons/kit';
 // And the maps drawn from a seed (the conquest's lesser territories): tinyFps() loads them before
 // it builds such a map; a page may ask earlier.
-export { loadGenerators } from '../shared/gen/registry';
+export { loadGenerators } from '../shared/gen/load';

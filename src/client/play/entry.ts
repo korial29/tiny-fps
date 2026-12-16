@@ -1,5 +1,6 @@
 import { mapKey, mapOf } from '../../shared/maps';
-import { generator, loadGenerators } from '../../shared/gen/registry';
+import { generator } from '../../shared/gen/registry';
+import { loadGenerators } from '../../shared/gen/load';
 import { modeOf } from '../../shared/mode';
 import { isSurvival, looked, setLook } from '../survival/look';
 import { brood, loadBrood, withBrood } from '../survival/kit';

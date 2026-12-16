@@ -6,6 +6,8 @@ import type { ServerText } from '../shared/protocol/text';
 import { Room } from '../shared/room';
 import type { Rules, SocketLike } from '../shared/types';
 import { KEY } from '../shared/types';
+import type { WorldDef } from '../shared/world';
+import { mapOf } from '../shared/maps';
 import { localSocket } from './index';
 
 const until = async (check: () => boolean, ms = 2000): Promise<void> => {
@@ -22,8 +24,8 @@ let rooms = 0;
 const sockets: SocketLike[] = [];
 
 /** A socket driven like the client does: join right after onopen. */
-const player = (room: string, name: string, rules?: Partial<Rules>) => {
-  const sock = localSocket(room, rules);
+const player = (room: string, name: string, rules?: Partial<Rules>, map?: WorldDef) => {
+  const sock = localSocket(room, rules, map);
   sockets.push(sock);
   const texts: ServerText[] = [];
   const binaries: ArrayBuffer[] = [];
@@ -146,6 +148,20 @@ describe('localSocket', () => {
     await until(() => a.names().length === 1);
     const room = connect.mock.contexts[0] as unknown as { rules: Rules };
     expect(room.rules).toEqual({ ...RULES, maxPlayers: 3 });
+    connect.mockRestore();
+  });
+
+  it("plays the map the page drew from the seed: the client's very WorldDef", async () => {
+    const connect = vi.spyOn(Room.prototype, 'connect');
+    const seed = 1234;
+    const drawn = mapOf('highline', 'ctf', seed);
+    expect(drawn.routes?.length).toBeGreaterThan(0);
+    const a = player(`r${rooms++}`, 'a', { map: 'highline', seed }, drawn);
+    await until(() => a.names().length === 1);
+    const room = connect.mock.contexts[0] as unknown as Room;
+    expect(room.world.def).toBe(drawn);
+    expect(room.world.def.brushes).toEqual(mapOf('highline', 'ctf', seed).brushes);
+    expect(a.roster()?.seed).toBe(seed);
     connect.mockRestore();
   });
 

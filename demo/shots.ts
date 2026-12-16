@@ -46,7 +46,7 @@
 import { createRenderer, decor } from '../src/client/render';
 import { warmHunter } from '../src/client/soldier/hunter';
 import { MAPS, mapOf } from '../src/shared/maps';
-import { loadGenerators } from '../src/shared/gen/registry';
+import { loadGenerators } from '../src/shared/gen/load';
 import { highlineOf } from '../src/shared/gen/highline';
 import { build } from '../src/shared/world';
 import { park } from '../src/shared/rover/park';

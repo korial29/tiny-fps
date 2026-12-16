@@ -3,7 +3,10 @@
 // whose state holds `camp`, so the browser's Back works; the saved conquest is the store's
 // (client/conquest/store.ts).
 import { localSocket } from '../../src/local';
-import { generator, loadGenerators } from '../../src/shared/gen/registry';
+import { mapKey, mapOf } from '../../src/shared/maps';
+import { modeOf } from '../../src/shared/mode';
+import { generator } from '../../src/shared/gen/registry';
+import { loadGenerators } from '../../src/shared/gen/load';
 import { roleKey } from '../../src/client/catalog';
 import { END_SCREEN } from '../../src/shared/constants/core';
 import { attack, begin, lastLog, rulesOf, targets } from '../../src/client/conquest/state';
@@ -167,7 +170,15 @@ export const createConquest = (page: Page) => {
       lockRole: true,
       cast: true,
       quitNote: quitNoteOf(c.pending!),
-      socket: localSocket(roomOf(c, page.build), rules),
+      // The host's room plays the map the page drew from the seed, the very object the client
+      // builds from: the local host's library carries no generator (shared/gen/registry.ts).
+      socket: localSocket(
+        roomOf(c, page.build),
+        rules,
+        rules.seed === undefined
+          ? undefined
+          : mapOf(mapKey(rules.map), modeOf(rules.mode), rules.seed),
+      ),
     });
     live = {
       quit: () => {

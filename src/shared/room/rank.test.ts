@@ -159,7 +159,12 @@ describe('ranks through the room', () => {
     const { join } = setup();
     const ranks = [7, 12, 0, 2.5, 'x', undefined];
     const peers = ranks.map(rank => join(rank === undefined ? {} : { rank }));
-    expect(roster(peers[0]).players.map(p => p.rank)).toEqual([7, 10, 1, 1, 1, 1]);
+    // The people alone: a rank-8 officer brings his escort in a ranked room.
+    expect(
+      roster(peers[0])
+        .players.filter(p => !p.bot)
+        .map(p => p.rank),
+    ).toEqual([7, 10, 1, 1, 1, 1]);
     for (const skill of [0, 3, 7]) {
       const bots = setup({ bots: 3, botSkill: skill }, ARENA);
       const c = bots.join({ rank: 2 });

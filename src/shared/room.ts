@@ -206,13 +206,7 @@ export class Room {
 
   /** The health, ammo and cell packs and the armours of the map, all there (0 ticks before each is back). */
   spots(): number[] {
-    const {
-      packs = [],
-      ammo = [],
-      cells = [],
-      vests = [],
-      furies = [],
-    } = this.world.def;
+    const { packs = [], ammo = [], cells = [], vests = [], furies = [] } = this.world.def;
     const plates = platesOf(this.world);
     return [...packs, ...ammo, ...cells, ...vests, ...furies, ...plates].map(() => 0);
   }

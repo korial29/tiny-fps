@@ -122,13 +122,7 @@ export const duelling = {
    * carries the result and the predictor replays its unacked inputs on it.
    */
   heal(this: Room, players: Player[]): void {
-    const {
-      packs = [],
-      ammo = [],
-      cells = [],
-      vests = [],
-      furies = [],
-    } = this.world.def;
+    const { packs = [], ammo = [], cells = [], vests = [], furies = [] } = this.world.def;
     // A ranked room's super armours too (platesOf()).
     const plates = platesOf(this.world);
     // A double damage runs out.

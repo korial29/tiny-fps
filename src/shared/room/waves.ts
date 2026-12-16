@@ -190,7 +190,11 @@ export const waving = {
    */
   fierce(this: Room, p: Player): Kit {
     // A ranked room's (conquest) at the player's rank: its health and weapons (rank/).
-    const kit = kitOf(p.info.role, this.world.def, this.rules.ranked ? (p.info.rank ?? 1) : undefined);
+    const kit = kitOf(
+      p.info.role,
+      this.world.def,
+      this.rules.ranked ? (p.info.rank ?? 1) : undefined,
+    );
     if (!p.bot || p.info.team !== XENOS || !isSurvival(this.rules)) {
       return kit;
     }

@@ -7,8 +7,9 @@ import { INSIGNIA, INSIGNIA_H, INSIGNIA_W } from './data';
 
 const MID = (INSIGNIA_W - 1) >> 1;
 
-/** A star of 5 by 5 pixels, 'a' lit. */
-const STAR = ['..a..', '.aaa.', 'aaaaa', '.aaa.', 'aa.aa'];
+/** A five-point star of 5 by 5 pixels and a big one of 7 by 7, 'a' lit; the bottom rows are shaded. */
+const STAR5 = ['..a..', '.aaa.', 'aaaaa', '.aaa.', '.a.a.'];
+const STAR7 = ['...a...', '...a...', 'aaaaaaa', '.aaaaa.', '..aaa..', '.aa.aa.', '.a...a.'];
 
 type Grid = string[][];
 
@@ -29,10 +30,14 @@ const chevron = (g: Grid, y: number) => {
 };
 
 /** A star with its middle column at `x` and its top row at `y`. */
-const star = (g: Grid, x: number, y: number) =>
-  STAR.forEach((row, j) =>
-    [...row].forEach((ch, i) => ch == 'a' && put(g, x - 2 + i, y + j, j > 2 ? 'b' : 'a')),
+const star = (g: Grid, art: string[], x: number, y: number) => {
+  const half = art[0].length >> 1;
+  art.forEach((row, j) =>
+    [...row].forEach(
+      (ch, i) => ch == 'a' && put(g, x - half + i, y + j, j >= art.length - 2 ? 'b' : 'a'),
+    ),
   );
+};
 
 /** A bar 9 pixels wide, two rows high, its top row at `y`. */
 const bar = (g: Grid, y: number) => {
@@ -42,30 +47,40 @@ const bar = (g: Grid, y: number) => {
   }
 };
 
-/** Two arcs of leaves rising each side, from the bottom corners to the shoulders. */
-const laurel = (g: Grid) => {
-  for (const [x, y] of [
-    [1, 13],
-    [0, 11],
-    [0, 9],
-    [0, 7],
-    [1, 5],
-    [2, 3],
-    [2, 12],
-    [1, 10],
-    [1, 8],
-    [2, 6],
-  ]) {
+/** Two sprays of laurel leaves round the stars: a continuous arc each side, rows 2 to 14. */
+const LAUREL: [x: number, y: number][] = [
+  [3, 2],
+  [2, 3],
+  [1, 4],
+  [2, 4],
+  [1, 5],
+  [0, 6],
+  [1, 6],
+  [0, 7],
+  [0, 8],
+  [0, 9],
+  [1, 9],
+  [1, 10],
+  [1, 11],
+  [2, 11],
+  [2, 12],
+  [3, 12],
+  [3, 13],
+  [4, 13],
+  [5, 14],
+];
+const laurel = (g: Grid) =>
+  LAUREL.forEach(([x, y]) => {
     put(g, x, y, 'l');
     put(g, INSIGNIA_W - 1 - x, y, 'l');
-  }
-};
+  });
 
 /** The art of a rank, INSIGNIA_H rows of INSIGNIA_W characters: '.' empty, 'a' main, 'b' shade, 'l' laurel. */
 export const artOf = (rank: number): string[] => {
   const g: Grid = Array.from({ length: INSIGNIA_H }, () => Array<string>(INSIGNIA_W).fill('.'));
   if (rank <= 1) {
-    for (let x = MID - 2; x <= MID + 2; x++) {
+    for (let x = MID - 3; x <= MID + 3; x++) {
+      put(g, x, 6, 'a');
       put(g, x, 7, 'a');
       put(g, x, 8, 'b');
     }
@@ -82,15 +97,15 @@ export const artOf = (rank: number): string[] => {
       bar(g, 7 - 2 * n + 1 + 4 * i + (n == 1 ? 1 : 0));
     }
   } else if (rank == 8) {
-    star(g, MID, 5);
+    star(g, STAR7, MID, 4);
   } else if (rank == 9) {
-    star(g, MID - 3, 5);
-    star(g, MID + 3, 5);
+    star(g, STAR7, MID - 4, 4);
+    star(g, STAR7, MID + 4, 4);
   } else {
     laurel(g);
-    star(g, MID, 2);
-    star(g, MID - 3, 7);
-    star(g, MID + 3, 7);
+    star(g, STAR5, MID, 1);
+    star(g, STAR5, MID - 3, 6);
+    star(g, STAR5, MID + 3, 6);
   }
   return g.map(r => r.join(''));
 };

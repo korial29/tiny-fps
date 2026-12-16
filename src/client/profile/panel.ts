@@ -27,7 +27,7 @@ export const PANEL_CSS =
   `.rk .ws{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px}` +
   `.rk .w{display:flex;justify-content:space-between;gap:8px;font-size:clamp(12px,1.8vh,15px);color:${PANEL.LIT}}.rk .w.off{color:${PANEL.LOCKED}}.rk .w span{font-size:.85em;white-space:nowrap}` +
   `.rk .w::before{content:"";flex:none;width:8px;height:8px;margin:auto 6px auto 0;background:#5ad17a}.rk .w.off::before{background:#2c3743}` +
-  `.rk .w b{flex:1;font-weight:600}`;
+  `.rk .w b{flex:1;font-weight:600}.rk .wide{grid-column:1/-1}`;
 
 const row = (name: string, note: string, on: boolean) => {
   const el = document.createElement('div');
@@ -62,30 +62,35 @@ export const rankPanel = (role: number, xp: number): HTMLElement => {
     ? `${s.into} / ${s.span} XP to ${RANKS[s.rank].id}`
     : `${xp} XP, the highest rank`;
   text.append(h, bar, count);
-  head.append(insigniaImg(s.rank, 3), text);
+  head.append(insigniaImg(s.rank, 2), text);
   el.append(head);
   const key = classKey(role);
-  const ws = document.createElement('div');
-  ws.className = 'ws';
   const list = Object.entries(UNLOCKS[key]) as [string, number][];
+  const grid = (...rows: HTMLElement[]) => {
+    const g = document.createElement('div');
+    g.className = 'ws';
+    g.append(...rows);
+    return g;
+  };
   if (list.length) {
-    ws.append(
+    // Two columns read downwards: the weapons in the order of their ranks.
+    const ws = grid(
       ...list.map(([w, at]) => row(WEAPON_NAMES[key][w], `rank ${at}`, s.rank >= at)),
-      ...HP_STEPS.map(([at, hp]) => row(`+${hp} HP`, `rank ${at}`, s.rank >= at)),
-      row(WORDS.ESCORT, `rank ${ESCORT_RANK}`, s.rank >= ESCORT_RANK),
     );
+    ws.style.gridTemplateRows = `repeat(${Math.ceil(list.length / 2)},auto)`;
+    ws.style.gridAutoFlow = 'column';
+    el.append(ws);
   } else {
-    ws.append(
-      ...HP_STEPS.map(([at, hp]) => row(`+${hp} HP`, `rank ${at}`, s.rank >= at)),
-      row(WORDS.ESCORT, `rank ${ESCORT_RANK}`, s.rank >= ESCORT_RANK),
-    );
-  }
-  el.append(ws);
-  if (!list.length) {
     const note = document.createElement('div');
     note.className = 'xp';
     note.textContent = WORDS.CLAWS;
     el.append(note);
   }
+  const more = grid(
+    ...HP_STEPS.map(([at, hp]) => row(`+${hp} HP`, `rank ${at}`, s.rank >= at)),
+    row(WORDS.ESCORT, `rank ${ESCORT_RANK}`, s.rank >= ESCORT_RANK),
+  );
+  more.lastElementChild!.classList.add('wide');
+  el.append(more);
   return el;
 };

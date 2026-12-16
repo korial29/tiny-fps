@@ -8,7 +8,7 @@ import { insigniaImg } from './insignia';
 
 const CSS =
   `:host{display:block;min-width:min(340px,86vw);font:600 14px/1.5 system-ui,sans-serif;color:#e9eef3}` +
-  `h4{margin:0 0 4px;font-size:11px;letter-spacing:.2em;color:#e8d9a8;text-align:center}` +
+  `h4{margin:0 0 4px;font-size:12px;letter-spacing:.08em;color:#e8d9a8;text-align:center}` +
   `p{display:flex;justify-content:space-between;gap:24px;margin:0}p b{font-weight:700;color:#ffe08a;font-variant-numeric:tabular-nums}p.neg b{color:#ff7a6a}` +
   `p.t{margin-top:4px;padding-top:4px;border-top:1px solid #ffffff33;font-weight:900}` +
   `.r{display:flex;align-items:center;gap:8px;margin-top:8px}.r img{width:26px;height:30px;image-rendering:pixelated}` +
@@ -21,6 +21,8 @@ const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 /** The summary as an element to put on the end screen. */
 export const xpSummaryEl = (xp: XpSummary): HTMLElement => {
   const host = document.createElement('div');
+  // Inline: the HUD's `div{}` rule would give it a page's size and a black ground.
+  host.style.cssText = 'position:relative;width:auto;height:auto;overflow:visible;background:none';
   const root = host.attachShadow({ mode: 'open' });
   const style = document.createElement('style');
   style.textContent = CSS;

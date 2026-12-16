@@ -18,13 +18,13 @@ export const INSIGNIA = {
 } as const;
 
 /** The insignia's pixel grid, drawn once per rank and shown at a whole multiple of it. */
-export const INSIGNIA_W = 13;
+export const INSIGNIA_W = 15;
 export const INSIGNIA_H = 15;
 
 /** The XP bar, across the bottom of the match (a thin Diablo-style strip). */
 export const BAR = {
   /** Its height in CSS pixels. */
-  HEIGHT: 8,
+  HEIGHT: 6,
   FILL: 'linear-gradient(#ffd45a,#e8890c)',
   /** The empty part and the frame. */
   BACK: '#0b0f14cc',

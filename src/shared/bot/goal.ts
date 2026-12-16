@@ -26,6 +26,7 @@ import {
   PAUSE,
   SWEEP,
 } from './constants';
+import { FOLLOW, WARD, leaderOf, spotBy } from './follow';
 import { at, flat } from './geometry';
 import { round, squad } from './team';
 import type { Intent, Seen, Sight } from './types';
@@ -44,6 +45,11 @@ export class BotGoal extends BotCombat {
     const { me, others, flags, world } = s;
     const p = me.state;
     const { team } = me;
+    const lead = leaderOf(s);
+    if (lead) {
+      this.why = lead.state.down ? WARD : FOLLOW;
+      return spotBy(world, lead.state, me.id);
+    }
     if (s.solo) {
       return this.alone(s);
     }
@@ -338,7 +344,8 @@ export class BotGoal extends BotCombat {
     // The carrier and the bots on urgent flag duty go the quickest way: routes are for spreading
     // the attack. Not a body that jumps unlike the marine the links were flown with: it keeps to
     // the route it knows.
-    const direct = this.urgent() && !this.steer;
+    // So does an escort after its owner (follow.ts).
+    const direct = (this.urgent() || this.why === FOLLOW || this.why === WARD) && !this.steer;
     const nav = navOf(w, this.climbs);
     // The route it prefers, one of the world's: the bots of a team spread over them.
     const prefer = direct ? -1 : this.mate % nav.ways;

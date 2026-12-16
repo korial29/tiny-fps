@@ -19,6 +19,7 @@ import { norm } from '../physics';
 import { rollSoon } from '../physics/probe';
 import { KITS } from '../kit';
 import { EV, KEY, MODE } from '../types';
+import type { PlayerState } from '../types';
 import {
   BACK,
   BLADE,
@@ -39,6 +40,7 @@ import {
   WALK_TURN,
 } from './constants';
 import { drawing } from './arsenal';
+import { FOLLOW, WARD, astray, holds, leaderOf } from './follow';
 import { at, flat, keysFor, turn } from './geometry';
 import { BotGoal } from './goal';
 import type { BotView, Intent, Sight } from './types';
@@ -46,6 +48,9 @@ import type { BotView, Intent, Sight } from './types';
 export class Bot extends BotGoal {
   /** Ticks to its next click in a saber lock. */
   private click = 0;
+
+  /** An escort standing in its band beside its owner (follow.ts holds()). */
+  private held = false;
 
   /** The input of this tick. */
   public think(s: Sight): Intent {
@@ -110,6 +115,26 @@ export class Bot extends BotGoal {
     return { keys: press ? FIRE : 0, yaw: this.aim, pitch: 0 };
   }
 
+  /**
+   * An escort in its band beside its owner (follow.ts): it stands, fights what it sees, else looks
+   * where he looks, turning as a player does.
+   */
+  private stand(s: Sight, lead: PlayerState): Intent {
+    const p = s.me.state;
+    this.why = lead.down ? WARD : FOLLOW;
+    this.goal = undefined;
+    const f = this.fight(s, true);
+    if (f) {
+      this.look = this.aim;
+      const keys = f.keys & DASH ? f.keys : f.keys | this.dodge(s.world, p);
+      return { keys, yaw: norm(this.aim + this.flinch), pitch: this.pitch };
+    }
+    this.pitch = 0;
+    const off = turn(this.look, lead.yaw);
+    this.look = this.aim = norm(this.look + Math.max(-WALK_TURN, Math.min(WALK_TURN, off)));
+    return { keys: 0, yaw: this.look, pitch: 0 };
+  }
+
   /** think()'s work. */
   private decide(s: Sight): Intent {
     const t = ++this.ticks;
@@ -130,6 +155,11 @@ export class Bot extends BotGoal {
       this.goal = undefined;
     }
     this.last = at(p);
+    const lead = leaderOf(s)?.state;
+    this.held = !!lead && holds(p, lead, this.held);
+    if (lead && this.held) {
+      return this.stand(s, lead);
+    }
     if (s.errand) {
       const e = this.sortie.think(this.id, p, s.errand, t);
       // On guard at the post, it fights whoever comes in sight.
@@ -182,14 +212,18 @@ export class Bot extends BotGoal {
       (!this.goal ||
         (this.plannedWhy !== this.why && (this.urgent() || this.urgent(this.plannedWhy))) ||
         (this.urgent() && Math.abs(goal[1] - this.goal[1]) > HOVER) ||
-        flat(goal[0], goal[2], this.goal[0], this.goal[2]) >
-          Math.max(DRIFT, SHARE * flat(p.x, p.z, goal[0], goal[2])) ||
+        // An escort's goal moves with its owner: it keeps its way on a leg and on the walk to one,
+        // which a new way would start again from the leg's run-up (follow.ts).
+        (flat(goal[0], goal[2], this.goal[0], this.goal[2]) >
+          Math.max(DRIFT, SHARE * flat(p.x, p.z, goal[0], goal[2])) &&
+          !(lead && (this.steps[this.step]?.leg || this.steps[this.step + 1]?.leg))) ||
         (!this.steps.some(st => st.leg) && t - this.planned > REPLAN))
     ) {
       this.plan(s.world, p, goal);
     }
     const move = this.pilot(p);
-    const fight = this.fight(s, move.free);
+    // An escort whose owner is past the leash runs back to him rather than fight.
+    const fight = this.fight(s, move.free && !(lead && astray(p, lead)));
     if (!fight) {
       this.pitch = 0;
       // The carrier turns at once: a swing would cost him the sprint as he runs for it.

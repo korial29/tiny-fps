@@ -147,3 +147,17 @@ class Scene:
                 if (i + side[0], j + side[1]) not in at and j < y + h * 0.7:
                     self.px(i, j, rim)
         return set(at)
+
+
+# The characters a picture's pixel is written with in the game's data (demo/mode-art.ts,
+# demo/conquest/story-art.ts): printable, no quote, no backslash.
+KEYS = ''.join(chr(c) for c in range(35, 127) if chr(c) not in "'\\")
+
+
+def coded(im):
+    """A picture as its palette and a character a pixel, its rarest colours merged into their nearest past KEYS' length."""
+    seen = sorted(im.getcolors(im.width * im.height), reverse=True)
+    kept = [c for _, c in seen[:len(KEYS)]]
+    near = {c: min(range(len(kept)), key=lambda k: sum((a - b) ** 2 for a, b in zip(c, kept[k]))) for _, c in seen}
+    a = im.load()
+    return ''.join('%02x%02x%02x' % c for c in kept), ''.join(KEYS[near[a[x, y]]] for y in range(im.height) for x in range(im.width))

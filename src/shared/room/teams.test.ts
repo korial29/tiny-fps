@@ -63,7 +63,10 @@ describe('Room: teams', () => {
     };
 
     it('gives the human’s team bots the mates class and the other team the foes class', () => {
-      const room = new Room({ bots: 9, botRoles: { mates: ROLE.NINJA, foes: ROLE.HUNTER } }, ARENA);
+      const room = new Room(
+        { bots: 9, botRoles: { mates: ROLE.NINJA, foes: [ROLE.HUNTER] } },
+        ARENA,
+      );
       const { me, bots: bs } = bots(room, join(room, 'me'));
       expect(bs).toHaveLength(8);
       expect(bs.filter(p => p.team === me.team).map(p => p.role)).toEqual(
@@ -75,10 +78,21 @@ describe('Room: teams', () => {
     });
 
     it('gives every deathmatch bot the foes class', () => {
-      const room = new Room({ mode: 'deathmatch', bots: 5, botRoles: { foes: ROLE.NINJA } }, ARENA);
+      const room = new Room(
+        { mode: 'deathmatch', bots: 5, botRoles: { foes: [ROLE.NINJA] } },
+        ARENA,
+      );
       const { bots: bs } = bots(room, join(room, 'me'));
       expect(bs.length).toBeGreaterThan(0);
       expect(bs.map(p => p.role)).toEqual(Array(bs.length).fill(ROLE.NINJA));
+    });
+
+    it('takes several foes classes in turn, never another', () => {
+      const foes = [ROLE.NINJA, ROLE.HUNTER];
+      const room = new Room({ mode: 'deathmatch', bots: 5, botRoles: { foes } }, ARENA);
+      const { bots: bs } = bots(room, join(room, 'me'));
+      const roles = new Set(bs.map(p => p.role));
+      expect([...roles].sort()).toEqual([...foes].sort());
     });
 
     it('gives survival’s allied bots the mates class and leaves the xenomorphs alone', () => {
@@ -95,7 +109,7 @@ describe('Room: teams', () => {
     });
 
     it('leaves the choice as it was for a field the rule leaves out', () => {
-      const room = new Room({ bots: 9, botRoles: { foes: ROLE.HUNTER } }, ARENA);
+      const room = new Room({ bots: 9, botRoles: { foes: [ROLE.HUNTER] } }, ARENA);
       const { me, bots: bs } = bots(room, join(room, 'me'));
       expect(
         bs

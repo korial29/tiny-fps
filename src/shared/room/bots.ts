@@ -301,16 +301,18 @@ export const thinking = {
     players: Player[],
     side: number | undefined,
     ctf: boolean,
+    n: number,
   ): number | undefined {
     const roles = this.rules.botRoles;
     if (!roles || side === XENOS) {
       return undefined;
     }
+    const foe = () => (roles.foes?.length ? roles.foes[n % roles.foes.length] : undefined);
     if (!ctf) {
-      return isSurvival(this.rules) ? roles.mates : roles.foes;
+      return isSurvival(this.rules) ? roles.mates : foe();
     }
     const team = smallerTeam(players);
-    return players.some(p => !p.bot && p.info.team === team) ? roles.mates : roles.foes;
+    return players.some(p => !p.bot && p.info.team === team) ? roles.mates : foe();
   },
 
   /** One bot in, on survival's `side` or capture the flag's smaller team, named after those here. */
@@ -325,7 +327,7 @@ export const thinking = {
     // Capture the flag's bots even out the classes of the team they join; the others take them in
     // turn by their name.
     const ctf = side === undefined && !isDeathmatch(this.rules) && !isSurvival(this.rules);
-    const fixed = this.fixedRole(players, side, ctf);
+    const fixed = this.fixedRole(players, side, ctf, Math.max(n, 0));
     const role =
       fixed ??
       (ctf

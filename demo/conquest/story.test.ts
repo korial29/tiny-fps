@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { attack, begin, rulesOf, targets } from '../../src/client/conquest/state';
+import { FACTIONS } from '../../src/client/conquest/data';
+import type { Conquest, Pending } from '../../src/client/conquest/types';
+import { ROLE } from '../../src/shared/kit';
+import { briefingOf, objectiveOf, quitNoteOf } from './briefing';
+import { FACTION_INTRO } from './story';
+
+const c = begin(ROLE.MARINE, 3, 29);
+
+/** The conquest in its fight phase on `pending`. */
+const on = (pending: Pending): Conquest => ({ ...c, phase: 'fight', offered: [], pending });
+
+describe('the story', () => {
+  it('opens each faction with a few short paragraphs', () => {
+    for (const f of FACTIONS) {
+      expect(FACTION_INTRO[f].length).toBeGreaterThanOrEqual(2);
+      expect(FACTION_INTRO[f].length).toBeLessThanOrEqual(4);
+    }
+  });
+});
+
+describe('the briefing', () => {
+  it('tells an attack on a neutral territory: mercenaries, deathmatch', () => {
+    const neutral = c.offered.find(id => c.owners[id] == -1);
+    const b = briefingOf(
+      neutral
+        ? attack(c, neutral)
+        : on({ territory: 'dust-basin', kind: 'attack', mode: 'deathmatch' }),
+    );
+    expect([b.headline, b.foe, b.mode]).toEqual(['Attack', 'Mercenaries', 'Deathmatch']);
+    expect(b.stake).toContain('costs the turn');
+  });
+
+  it('tells an attack on a rival: its troops, capture the flag', () => {
+    const b = briefingOf(
+      on({ territory: 'salt-flats', kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER }),
+    );
+    expect([b.foe, b.mode, b.bots]).toEqual(['Krigare troops', 'Capture the flag', '2 against 2']);
+    expect(b.region).toBe('Landfall');
+  });
+
+  it('tells each defence by its kind: what attacks, what is lost', () => {
+    const counter = briefingOf(
+      on({ territory: 'gutter-mile', kind: 'counter', mode: 'ctf', enemy: ROLE.NINJA }),
+    );
+    expect(counter.headline).toBe('Counter-attack');
+    expect(counter.stake).toContain('Hyōkō');
+    const raid = briefingOf(on({ territory: 'antenna-row', kind: 'raid', mode: 'survival' }));
+    expect([raid.foe, raid.mode, raid.bots]).toEqual([
+      'Xenomorphs',
+      'Survival',
+      '3 allied bots at your side',
+    ]);
+    const rebels = briefingOf(on({ territory: 'antenna-row', kind: 'uprising', mode: 'ctf' }));
+    expect([rebels.headline, rebels.foe]).toEqual(['Uprising', 'Rebels']);
+  });
+
+  it('warns that the capital is the conquest', () => {
+    const b = briefingOf(
+      on({ territory: 'cinder-roof', kind: 'counter', mode: 'ctf', enemy: ROLE.HUNTER }),
+    );
+    expect(b.stake).toContain('conquest is over');
+  });
+
+  it('takes its bots from the rules, a quit note from the kind', () => {
+    const p: Pending = { territory: 'salt-flats', kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER };
+    expect(briefingOf(on(p)).bots).toBe(
+      `${rulesOf(on(p))!.bots! / 2} against ${rulesOf(on(p))!.bots! / 2}`,
+    );
+    expect(quitNoteOf(p)).toContain('not taken');
+    expect(quitNoteOf({ ...p, kind: 'raid' })).toContain('falls');
+    expect(targets(c).length).toBeGreaterThan(0);
+  });
+
+  it('words each mode’s goal', () => {
+    expect(
+      (['deathmatch', 'survival', 'ctf'] as const).map(m => objectiveOf(m).split(' ')[0]),
+    ).toEqual(['Finish', 'Hold', 'Score']);
+  });
+});

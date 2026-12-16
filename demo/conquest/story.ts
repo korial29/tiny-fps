@@ -1,0 +1,56 @@
+// The conquest's words, provisional (the user, 2026-12-16; the pictures come later). A mad
+// dictator rules a planet and pits three factions against each other for it, for the amusement of
+// his people, who watch every battle. Whoever holds the whole planet is let into his palace: the
+// final boss, fought in a later chapter.
+import { ROLE } from '../../src/shared/kit';
+import type { Pending } from '../../src/client/conquest/types';
+
+/** The opening, by faction (its class): the dictator's game, and what this faction wants of it. */
+export const FACTION_INTRO: Readonly<Record<number, string[]>> = {
+  [ROLE.MARINE]: [
+    'The Terran fleet answered a distress call and found a planet ruled by a madman. His quantum teleporter took the fleet’s best soldiers before they landed, and set them down in his arena.',
+    'The Dictator offers a game: three factions, one planet, and his people watching every fight. Whoever holds it all is welcome in his palace.',
+    'The Terran do not take orders from tyrants. They take territory.',
+  ],
+  [ROLE.NINJA]: [
+    'The Hyōkō clan keeps to the ruins of an old chapel, and had never heard of the Dictator until his light took their warriors. Now their blades are part of his show.',
+    'He has divided his planet among three factions and told them to fight for it, while his people cheer from the stands.',
+    'The Hyōkō will play, and they will win. Then they will visit the palace.',
+  ],
+  [ROLE.HUNTER]: [
+    'The Krigare came for the hunt and were hunted instead: the Dictator’s teleporter snared the whole war band, trophies and all, and gave them a coast to hold.',
+    'Two other factions want the same planet. The Dictator watches them all from his throne and calls it sport.',
+    'Every territory is a trophy. The Krigare start collecting.',
+  ],
+};
+
+/** The advisor’s words in the briefing, by what the match is. */
+export const ADVICE = {
+  attack: 'Our scouts say this ground can be taken. Strike while the rivals look elsewhere.',
+  neutral: 'Mercenaries hold this ground and sell it to whoever beats them. Beat them.',
+  counter: 'The enemy has struck back and wants it back. Hold the line, commander!',
+  raid: 'Xenomorphs are crawling out of the rift and heading for our land. Hold them off!',
+  uprising: 'The people we conquered have risen against us. Put the rebellion down.',
+} as const;
+
+/** What the player's foe is called in the briefing, for a match that is not against a rival faction. */
+export const FOE = { neutral: 'Mercenaries', raid: 'Xenomorphs', uprising: 'Rebels' } as const;
+
+/** The briefing's headline: what is at stake. */
+export const HEADLINE: Record<Pending['kind'], string> = {
+  attack: 'Attack',
+  counter: 'Counter-attack',
+  raid: 'Xenomorph raid',
+  uprising: 'Uprising',
+};
+
+export const OVER_TEXT: readonly string[] = [
+  'Your capital has fallen. The crowd roars as your banner comes down, and the Dictator does not even look up: another faction, another night.',
+  'The planet is his again. A new conquest starts from nothing, and the faction is picked afresh.',
+];
+
+export const DONE_TEXT: readonly string[] = [
+  'Every territory is yours. The crowd is silent, and for the first time the Dictator is on his feet.',
+  'The gates of his palace grind open. Beyond them, the throne room.',
+  'The Dictator awaits… To be continued.',
+];

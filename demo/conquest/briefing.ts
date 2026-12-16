@@ -1,0 +1,89 @@
+// What the briefing screen says of the match waiting (the user, 2026-12-16): the territory, the
+// mode and its goal in words, the foe and the bots. Pure: the screen only lays it out.
+import { CAPITAL, FACTION_NAMES, TERRITORIES } from '../../src/client/conquest/data';
+import { rulesOf } from '../../src/client/conquest/state';
+import type { Conquest, Pending } from '../../src/client/conquest/types';
+import { DEATHMATCH_TIME, FRAG_LIMIT } from '../../src/shared/deathmatch';
+import { MAPS } from '../../src/shared/maps';
+import { MODES } from '../modes';
+import { SURVIVE_WAVES } from '../../src/client/conquest/data';
+import { ADVICE, FOE, HEADLINE } from './story';
+
+export interface Briefing {
+  headline: string;
+  territory: string;
+  /** The map it is played on. */
+  region: string;
+  mode: string;
+  objective: string;
+  foe: string;
+  bots: string;
+  advice: string;
+  /** What a defeat costs. */
+  stake: string;
+}
+
+/** The advisor's line for a pending match. */
+const adviceOf = (p: Pending): string =>
+  p.kind == 'attack' ? (p.enemy === undefined ? ADVICE.neutral : ADVICE.attack) : ADVICE[p.kind];
+
+/** The foe in words: a rival faction by its name, else the mercenaries, raiders or rebels. */
+const foeOf = (p: Pending): string =>
+  p.enemy !== undefined
+    ? `${FACTION_NAMES[p.enemy]} troops`
+    : p.kind == 'raid'
+      ? FOE.raid
+      : p.kind == 'uprising'
+        ? FOE.uprising
+        : FOE.neutral;
+
+/** What a match is won by, by its mode. */
+export const objectiveOf = (mode: Pending['mode']): string =>
+  mode == 'deathmatch'
+    ? `Finish first, alone: ${FRAG_LIMIT} frags, or the most after ${DEATHMATCH_TIME / 60} minutes. A tie is a defeat.`
+    : mode == 'survival'
+      ? `Hold out ${SURVIVE_WAVES} waves. If all of you fall, it is a defeat.`
+      : 'Score more captures than the enemy team. A draw is a defeat.';
+
+/** The bots in words, from the room's player count (Rules.bots, the player included). */
+export const botsOf = (mode: Pending['mode'], bots: number): string =>
+  mode == 'deathmatch'
+    ? `${bots - 1} rival fighters`
+    : mode == 'survival'
+      ? `${bots / 2 - 1} allied bots at your side`
+      : `${bots / 2} against ${bots / 2}`;
+
+/** What losing costs, by kind: an attack costs nothing but the turn, a defence the territory. */
+const stakeOf = (c: Conquest, p: Pending): string => {
+  const capital = p.territory == CAPITAL[c.role];
+  if (p.kind == 'attack') {
+    return 'Win to take it. A defeat only costs the turn: the rivals move next.';
+  }
+  const to = p.kind == 'counter' ? `to the ${FACTION_NAMES[p.enemy!]}` : 'to no one';
+  return capital
+    ? `This is your capital: lose it and the conquest is over.`
+    : `Lose and the territory falls ${to}.`;
+};
+
+/** The briefing of a conquest in its 'fight' phase. */
+export const briefingOf = (c: Conquest): Briefing => {
+  const p = c.pending!;
+  const rules = rulesOf(c)!;
+  return {
+    headline: HEADLINE[p.kind],
+    territory: TERRITORIES.find(t => t.id == p.territory)!.name,
+    region: MAPS[rules.map!].name!,
+    mode: MODES.find(m => m.key == p.mode)!.name,
+    objective: objectiveOf(p.mode),
+    foe: foeOf(p),
+    bots: botsOf(p.mode, rules.bots!),
+    advice: adviceOf(p),
+    stake: stakeOf(c, p),
+  };
+};
+
+/** The pause menu's Quit note: quitting is a defeat, with what a defeat costs. */
+export const quitNoteOf = (p: Pending): string =>
+  p.kind == 'attack'
+    ? 'Quitting counts as a defeat: the territory is not taken.'
+    : 'Quitting counts as a defeat: the territory falls.';

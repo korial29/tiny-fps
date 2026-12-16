@@ -153,7 +153,7 @@ describe('survival: the waves', () => {
     expect(end).toMatchObject({ t: 'end', lost: false });
   });
 
-  it('ends the match, won, once Rules.waves waves are over (the campaign)', () => {
+  it('ends the match, won, once Rules.waves waves are over (the conquest)', () => {
     const { r, peers } = survival(1, 2, ROOFTOPS, 2);
     run(r, WAVE_BREAK * TICK_HZ);
     expect(r.wave).toBe(1);

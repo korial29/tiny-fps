@@ -1,7 +1,7 @@
 // A conquest's moves: the player's turn, its fight, the enemy phase. Pure: every move returns a
 // new Conquest, and the page saves it (store.ts).
 import type { Rules } from '../../shared/types';
-import { won } from '../campaign/outcome';
+import { won } from './outcome';
 import {
   BOTS,
   CAPITAL,

@@ -32,8 +32,10 @@ export const visit = async ({ tmp, url, group, secs, events, headless, port, sho
     restart: false,
   });
   try {
+    // `art=2` forces the Coarse grain: Auto's own timer queries (render/pixel/auto.ts) would
+    // overlap the probe's (demo/perf-probe.ts), and the numbers stay those of the default grain.
     await b.load(
-      `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}&pixel=${pixel ? 1 : 0}`,
+      `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}&pixel=${pixel ? 1 : 0}&art=2`,
       240_000,
     );
     const begun = await b.eval('perf.begin()', 240_000);

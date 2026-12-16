@@ -81,3 +81,30 @@ describe("the pixel-art mode's grain", () => {
     expect(m.PIXEL_SIZES.every(([s]) => Number.isInteger(s * 2))).toBe(true);
   });
 });
+
+describe('the Auto grain', () => {
+  it('is the default, draws Coarse until it has measured, and applies a finding from the next match', async () => {
+    let m = await load();
+    expect(m.pixelChoice()).toBe(m.AUTO);
+    expect(m.pixelSize()).toBe(2);
+    expect(m.autoSize()).toBeUndefined();
+    m.setAutoSize(1);
+    expect(m.pixelSize()).toBe(2);
+    m.armPixelSize();
+    expect(m.pixelSize()).toBe(1);
+    expect(localStorage.getItem('tiny-fps:pixel-auto')).toBe('1');
+    m = await load();
+    expect(m.pixelSize()).toBe(1);
+  });
+
+  it('gives way to a size the player picks, and comes back to its finding', async () => {
+    const m = await load();
+    m.setAutoSize(1.5);
+    m.setPixelSize(2);
+    m.armPixelSize();
+    expect(m.pixelSize()).toBe(2);
+    m.setPixelSize(m.AUTO);
+    expect(m.pixelSize()).toBe(1.5);
+    expect(localStorage.getItem('tiny-fps:pixel-size')).toBe('auto');
+  });
+});

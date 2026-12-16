@@ -1,6 +1,16 @@
 import type { Choice } from '../../shared/types';
 import { LEVELS, mix } from '../sfx/audio';
-import { onPixel, onPixelSize, pixelOn, pixelSize, setPixel, setPixelSize } from '../options/pixel';
+import {
+  AUTO,
+  PIXEL_SIZES,
+  autoSize,
+  onPixel,
+  onPixelSize,
+  pixelChoice,
+  pixelOn,
+  setPixel,
+  setPixelSize,
+} from '../options/pixel';
 import { ROLE } from '../../shared/kit';
 import { isFfa, isSurvival } from '../survival/look';
 import { DEATHMATCH_GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL } from './text';
@@ -125,12 +135,17 @@ export const createMenu = (
   shown(pixelOn());
   onPixel(shown);
   art.onchange = () => setPixel(art.checked);
-  // The pixel-art mode's grain (options/pixel.ts), applied from the next frame.
+  // The pixel-art mode's grain (options/pixel.ts), applied from the next frame; Auto names the
+  // grain it has found (render/pixel/auto.ts), or that it is still to measure.
   const grain = one<HTMLSelectElement>('.mx select');
-  const grained = (size: number) => (grain.value = `${size}`);
-  grained(pixelSize());
+  const grained = () => {
+    grain.value = `${pixelChoice()}`;
+    const found = PIXEL_SIZES.find(([s]) => s === autoSize())?.[1].split(' ')[0];
+    grain.options[0].textContent = `Auto (${found ?? 'measured in a match'})`;
+  };
+  grained();
   onPixelSize(grained);
-  grain.onchange = () => setPixelSize(+grain.value);
+  grain.onchange = () => setPixelSize(grain.value === AUTO ? AUTO : +grain.value);
   one('.bk').onclick = () => view('pause');
   // The character's choice, in the order of its groups: body, skin, haircut, class.
   const KEYS = ['body', 'tone', 'hair', 'role'] as const;

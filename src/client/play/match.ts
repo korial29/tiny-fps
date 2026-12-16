@@ -7,7 +7,7 @@ import type { Choice, SocketLike } from '../../shared/types';
 import { AIRS } from '../sfx/air';
 import { SONGS } from '../sfx/songs/songs';
 import { build } from '../../shared/world';
-import { onPixel, pixelOn, setPixel } from '../options/pixel';
+import { armPixelSize, onPixel, pixelOn, setPixel } from '../options/pixel';
 import { createAudio, savedMute, toggleMute } from '../sfx/audio';
 import { createHud } from '../hud/create';
 import { createWatch } from './watch';
@@ -140,6 +140,8 @@ export const play = (
   const fisted = new Map<number, boolean>();
   let rd: Renderer | undefined;
   let unpixel = () => {};
+  // The Auto grain found in an earlier match is drawn from this one's start (options/pixel.ts).
+  armPixelSize();
   try {
     rd = createRenderer(canvas, world, look);
     // The pixel-art mode (options/pixel.ts): the choice kept, or ?pixel=1; its chunk loads only when on.

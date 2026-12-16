@@ -14,6 +14,7 @@ import { BAND_NAMES, bands } from './bands';
 import { NAMES, twin } from './gbuffer';
 import { artSize, drawnSize } from './size';
 import { createUpscale } from './upscale';
+import { createAuto } from './auto';
 import { createTurn, shown as onCanvas } from './turn';
 import type { Turn } from './turn';
 import { BLOOM, BLOOM_GREY, BLOOM_STEPS, PUFF_STEPS, SMOKE_BODY, TRACE, UPSCALE } from './data';
@@ -81,6 +82,7 @@ const upscale = (
   lines: WeakMap<WebGLFramebuffer, Lines>,
   marks: ReturnType<typeof createMarks>,
   turn: Turn,
+  auto: ReturnType<typeof createAuto>,
 ): Resolve => {
   const edges = createEdges(gl);
   const pass = createUpscale(gl);
@@ -96,6 +98,9 @@ const upscale = (
     if (shown) {
       const [x0, y0, x1, y1] =
         T.at ?? onCanvas(shown.w, shown.h, gl.drawingBufferWidth, gl.drawingBufferHeight, turn.off);
+      if (!T.at) {
+        auto.end();
+      }
       if (UPSCALE && !T.at) {
         pass(shown, [x0, y0, x1, y1], UPSCALE);
       } else {
@@ -118,7 +123,10 @@ export const picture = (w: number, h: number) => {
 };
 
 /** Each renderer's frame marks and camera (its Offscreen's), made on the mode's first use. */
-const made = new WeakMap<Offscreen, [ReturnType<typeof createMarks>, Turn]>();
+const made = new WeakMap<
+  Offscreen,
+  [ReturnType<typeof createMarks>, Turn, ReturnType<typeof createAuto>]
+>();
 
 /**
  * Turns the mode on or off: the frame's targets freed and a new set put in their place, which the
@@ -135,16 +143,16 @@ export const pixel = (
 ): Marks | undefined => {
   let mine = made.get(T);
   if (!mine) {
-    made.set(T, (mine = [createMarks(), createTurn()]));
+    made.set(T, (mine = [createMarks(), createTurn(), createAuto(gl)]));
   }
-  const [marks, turn] = mine;
+  const [marks, turn, auto] = mine;
   if (on !== !!T.low) {
     T.swap().owned.forEach(free => free());
     // The pictures' sets too: drawn again in the new mode, at its sizes.
     T.asides.forEach(set => set.owned.forEach(free => free()));
     T.asides.clear();
     T.low = on ? drawnSize : undefined;
-    T.art = on ? { ...ART_FX, lens: turn.lens } : undefined;
+    T.art = on ? { ...ART_FX, lens: turn.lens, begin: auto.begin } : undefined;
     // Each set's lines, the frame's and the pictures' (T.asides), found by its MSAA framebuffer.
     const lines = new WeakMap<WebGLFramebuffer, Lines>();
     T.more = on
@@ -156,7 +164,7 @@ export const pixel = (
         }
       : undefined;
     T.picture = on ? picture : undefined;
-    T.post(on ? upscale(gl, T, lines, marks, turn) : undefined);
+    T.post(on ? upscale(gl, T, lines, marks, turn, auto) : undefined);
     P.pix ??= [(frag, def) => twin(bands(frag, def)), [...NAMES, ...BAND_NAMES]];
     P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));
   }

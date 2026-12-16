@@ -1,0 +1,182 @@
+// A conquest's moves: the player's turn, its fight, the enemy phase. Pure: every move returns a
+// new Conquest, and the page saves it (store.ts).
+import type { Rules } from '../../shared/types';
+import { won } from '../campaign/outcome';
+import {
+  BOTS,
+  CAPITAL,
+  FACTIONS,
+  NEIGHBOURS,
+  NEUTRAL,
+  OFFERS,
+  SKILLS,
+  SURVIVE_WAVES,
+  TERRITORIES,
+  TIER_AT,
+} from './data';
+import { expand, event, give, held } from './enemy';
+import { pick, sample } from './rand';
+import type { Change, Conquest, Pending } from './types';
+
+export { won };
+
+const regionOf = (id: string): string => TERRITORIES.find(t => t.id == id)!.region;
+
+/** The start: each faction owns its region's 3 territories, tranquility is neutral. */
+const start = (): Record<string, number> => {
+  const home = (region: string): number =>
+    FACTIONS.find(f => regionOf(CAPITAL[f]) == region) ?? NEUTRAL;
+  return Object.fromEntries(TERRITORIES.map(t => [t.id, home(t.region)]));
+};
+
+/** The 2 or 3 territories next to the player's that he does not own. */
+const offer = (c: Conquest): string[] => {
+  const near = new Set(held(c, c.role).flatMap(id => NEIGHBOURS[id]));
+  const out = [...near].filter(id => c.owners[id] != c.role);
+  return sample(c, out, pick(c, OFFERS));
+};
+
+const nextTurn = (c: Conquest) => {
+  c.turn++;
+  c.log.push([]);
+  c.phase = 'pick';
+  c.pending = undefined;
+  c.offered = offer(c);
+};
+
+/** The conquest ends when the capital falls (over) or every territory is held (done). */
+const settle = (c: Conquest): boolean => {
+  if (c.owners[CAPITAL[c.role]] != c.role) {
+    c.phase = 'over';
+  } else if (held(c, c.role).length == TERRITORIES.length) {
+    c.phase = 'done';
+  } else {
+    return false;
+  }
+  c.pending = undefined;
+  c.offered = [];
+  return true;
+};
+
+/** A new conquest: the start position, the first turn's targets. `seed` makes the game repeatable. */
+export const begin = (
+  role: number,
+  skill: number,
+  seed: number = (Math.random() * 4294967296) | 0,
+): Conquest => {
+  if (!FACTIONS.includes(role)) {
+    throw new Error(`no conquest faction ${role}`);
+  }
+  if (!Number.isInteger(skill) || skill < 0 || skill >= SKILLS) {
+    throw new Error(`no bot level ${skill}`);
+  }
+  seed |= 0;
+  const c: Conquest = {
+    role,
+    skill,
+    seed,
+    rng: seed,
+    turn: 0,
+    phase: 'pick',
+    offered: [],
+    owners: start(),
+    taken: {},
+    log: [[]],
+  };
+  c.offered = offer(c);
+  return c;
+};
+
+/** The conquest is lost: the capital fell. */
+export const over = (c: Conquest): boolean => c.phase == 'over';
+
+/** Every territory held: the dictator's palace opens. */
+export const done = (c: Conquest): boolean => c.phase == 'done';
+
+/** The faction holding a territory, or NEUTRAL. */
+export const factionOf = (c: Conquest, id: string): number => c.owners[id] ?? NEUTRAL;
+
+/** The targets to pick from this turn, none while a match is pending or when it is over. */
+export const targets = (c: Conquest): string[] => (c.phase == 'pick' ? c.offered : []);
+
+/** Picks a target: its attack is the pending match. An id not offered changes nothing. */
+export const attack = (c: Conquest, id: string): Conquest => {
+  if (!targets(c).includes(id)) {
+    return c;
+  }
+  const enemy = c.owners[id];
+  const pending: Pending =
+    enemy == NEUTRAL
+      ? { territory: id, kind: 'attack', mode: 'deathmatch' }
+      : { territory: id, kind: 'attack', mode: 'ctf', enemy };
+  return { ...structuredClone(c), phase: 'fight', offered: [], pending };
+};
+
+/** The result of the pending match, then the enemy phase after an attack or the next turn after a defence. */
+export const record = (c0: Conquest, win: boolean): Conquest => {
+  const p = c0.pending;
+  if (c0.phase != 'fight' || !p) {
+    return c0;
+  }
+  const c = structuredClone(c0);
+  c.pending = undefined;
+  if (p.kind == 'attack') {
+    if (win) {
+      give(c, p.territory, c.role, 'attack');
+      c.taken[p.territory] = c.turn;
+      if (settle(c)) {
+        return c;
+      }
+    }
+    expand(c);
+    const ev = event(c);
+    if (ev) {
+      c.phase = 'fight';
+      c.pending = ev;
+    } else {
+      nextTurn(c);
+    }
+    return c;
+  }
+  if (!win) {
+    give(
+      c,
+      p.territory,
+      p.kind == 'counter' ? p.enemy! : NEUTRAL,
+      p.kind == 'counter' ? 'defence' : p.kind,
+    );
+    if (settle(c)) {
+      return c;
+    }
+  }
+  nextTurn(c);
+  return c;
+};
+
+/** The changes of the turn the map should show: the one being played, or the one just finished. */
+export const lastLog = (c: Conquest): Change[] =>
+  (c.phase == 'pick' ? c.log[c.turn - 1] : c.log[c.turn]) ?? [];
+
+/** The tier of bots: 0 to TIER_AT.length - 1 by the territories the player holds. */
+export const tierOf = (c: Conquest): number => {
+  const n = held(c, c.role).length;
+  return TIER_AT.reduce((t, at, i) => (n >= at ? i : t), 0);
+};
+
+/** The faction played against in the pending match (a rival's class), undefined for the others. */
+export const enemyOf = (c: Conquest): number | undefined => c.pending?.enemy;
+
+/** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */
+export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
+  const p = c.phase == 'fight' ? c.pending : undefined;
+  return (
+    p && {
+      map: regionOf(p.territory),
+      lockMap: true,
+      mode: p.mode,
+      bots: BOTS[p.mode][tierOf(c)],
+      botSkill: c.skill,
+      ...(p.mode == 'survival' ? { waves: SURVIVE_WAVES } : {}),
+    }
+  );
+};

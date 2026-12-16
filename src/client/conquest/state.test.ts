@@ -1,0 +1,339 @@
+import { describe, expect, it } from 'vitest';
+import { ROLE } from '../../shared/kit';
+import { CAPITAL, FACTIONS, NEIGHBOURS, NEUTRAL, TERRITORIES, UPRISING_TURNS } from './data';
+import {
+  attack,
+  begin,
+  done,
+  enemyOf,
+  factionOf,
+  lastLog,
+  over,
+  record,
+  rulesOf,
+  targets,
+  tierOf,
+} from './state';
+import type { Conquest } from './types';
+
+const ids = (r: string) => TERRITORIES.filter(t => t.region == r).map(t => t.id);
+const count = (c: Conquest, who: number) => Object.values(c.owners).filter(o => o == who).length;
+
+/** Plays a lost attack on the first target, and returns the state after the enemy phase. */
+const lose = (c: Conquest) => record(attack(c, targets(c)[0]), false);
+
+/** The first seed whose lost-attack enemy phase starts a defence of `kind`, with its conquest. */
+const seeded = (kind: string, make: (seed: number) => Conquest) => {
+  for (let seed = 0; seed < 400; seed++) {
+    const c = lose(make(seed));
+    if (c.pending?.kind == kind) {
+      return c;
+    }
+  }
+  throw new Error(`no ${kind}`);
+};
+
+/** The player holds his region plus the neutral `extra`, taken last turn. */
+const withTaken = (seed: number, extra: string[]): Conquest => {
+  const c = begin(ROLE.MARINE, 3, seed);
+  for (const id of extra) {
+    c.owners[id] = ROLE.MARINE;
+    c.taken[id] = 0;
+  }
+  c.offered = NEIGHBOURS['cinder-roof'].filter(n => c.owners[n] != ROLE.MARINE).slice(0, 2);
+  return c;
+};
+
+describe('conquest start', () => {
+  it('starts with the fixed capitals, each faction in its region and tranquility neutral', () => {
+    const c = begin(ROLE.NINJA, 2, 7);
+    for (const id of ids('seraphfall')) {
+      expect(factionOf(c, id)).toBe(ROLE.NINJA);
+    }
+    for (const id of ids('highline')) {
+      expect(factionOf(c, id)).toBe(ROLE.MARINE);
+    }
+    for (const id of ids('landfall')) {
+      expect(factionOf(c, id)).toBe(ROLE.HUNTER);
+    }
+    for (const id of ids('tranquility')) {
+      expect(factionOf(c, id)).toBe(NEUTRAL);
+    }
+    expect(CAPITAL[ROLE.MARINE]).toBe('cinder-roof');
+    expect([c.turn, c.phase, over(c), done(c)]).toEqual([0, 'pick', false, false]);
+  });
+
+  it('offers 2 or 3 adjacent territories he does not own', () => {
+    for (const role of FACTIONS) {
+      for (let seed = 0; seed < 30; seed++) {
+        const c = begin(role, 0, seed);
+        const t = targets(c);
+        expect(t.length).toBeGreaterThanOrEqual(2);
+        expect(t.length).toBeLessThanOrEqual(3);
+        expect(new Set(t).size).toBe(t.length);
+        for (const id of t) {
+          expect(c.owners[id]).not.toBe(role);
+          expect(NEIGHBOURS[id].some(n => c.owners[n] == role)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('refuses a faction or level that does not exist, and a target not offered', () => {
+    expect(() => begin(ROLE.XENO, 0)).toThrow();
+    expect(() => begin(ROLE.MARINE, 8)).toThrow();
+    const c = begin(ROLE.MARINE, 0, 1);
+    expect(attack(c, 'cinder-roof')).toBe(c);
+    expect(attack(c, 'nowhere')).toBe(c);
+  });
+});
+
+describe('conquest attack', () => {
+  it('plays deathmatch on a neutral territory and ctf against a rival, on its region', () => {
+    const c = begin(ROLE.MARINE, 5, 3);
+    const neutral = targets(c).find(id => c.owners[id] == NEUTRAL);
+    const rival = targets(c).find(id => c.owners[id] != NEUTRAL);
+    if (neutral) {
+      const f = attack(c, neutral);
+      expect(f.pending).toEqual({ territory: neutral, kind: 'attack', mode: 'deathmatch' });
+      expect(rulesOf(f)).toMatchObject({
+        map: 'tranquility',
+        lockMap: true,
+        mode: 'deathmatch',
+        bots: 4,
+        botSkill: 5,
+      });
+      expect(enemyOf(f)).toBeUndefined();
+    }
+    if (rival) {
+      const f = attack(c, rival);
+      expect(f.pending).toMatchObject({ kind: 'attack', mode: 'ctf', enemy: c.owners[rival] });
+      expect(rulesOf(f)).toMatchObject({ mode: 'ctf', bots: 4 });
+      expect(enemyOf(f)).toBe(c.owners[rival]);
+    }
+    expect(neutral ?? rival).toBeDefined();
+    expect(targets(attack(c, targets(c)[0]))).toEqual([]);
+  });
+
+  it('gives the territory on a win and keeps everything on a defeat', () => {
+    const c = begin(ROLE.MARINE, 0, 11);
+    const id = targets(c)[0];
+    const won = record(attack(c, id), true);
+    expect(factionOf(won, id)).toBe(ROLE.MARINE);
+    expect(won.taken[id]).toBe(0);
+    expect(won.log[0][0]).toEqual({
+      territory: id,
+      from: c.owners[id],
+      to: ROLE.MARINE,
+      cause: 'attack',
+    });
+    const lost = record(attack(c, id), false);
+    expect(factionOf(lost, id)).toBe(c.owners[id]);
+    expect(lost.log[0].some(e => e.territory == id)).toBe(false);
+    expect(lost.turn).toBe(lost.phase == 'pick' ? 1 : 0);
+  });
+
+  it('never mutates the state it is given', () => {
+    const c = begin(ROLE.HUNTER, 0, 5);
+    const copy = structuredClone(c);
+    const f = attack(c, targets(c)[0]);
+    record(f, true);
+    expect(c).toEqual(copy);
+  });
+});
+
+describe('conquest enemy phase', () => {
+  it('lets rivals expand and clash but never take from the player', () => {
+    const grab = new Set<string>();
+    for (let seed = 0; seed < 150; seed++) {
+      const c = lose(begin(ROLE.MARINE, 0, seed));
+      for (const e of c.log[0]) {
+        grab.add(e.cause);
+        if (e.cause == 'expand' || e.cause == 'clash') {
+          expect(e.to).not.toBe(ROLE.MARINE);
+          expect(e.from).not.toBe(ROLE.MARINE);
+          expect(e.cause == 'expand' ? e.from : e.from).toBe(
+            e.cause == 'expand' ? NEUTRAL : e.from,
+          );
+        }
+      }
+    }
+    expect(grab.has('expand')).toBe(true);
+  });
+
+  it('draws a counter-attack in ctf on a territory bordering the rival, and a loss gives it away', () => {
+    const c = seeded('counter', seed => begin(ROLE.MARINE, 0, seed));
+    const p = c.pending!;
+    expect(p.mode).toBe('ctf');
+    expect(c.owners[p.territory]).toBe(ROLE.MARINE);
+    expect(NEIGHBOURS[p.territory].some(n => c.owners[n] == p.enemy)).toBe(true);
+    expect(rulesOf(c)).toMatchObject({ mode: 'ctf' });
+    expect(rulesOf(c)).not.toHaveProperty('waves');
+    const won = record(c, true);
+    expect(factionOf(won, p.territory)).toBe(ROLE.MARINE);
+    expect(won.phase).toBe('pick');
+    const lost = record(c, false);
+    expect(factionOf(lost, p.territory)).toBe(p.enemy);
+    expect(lastLog(lost).at(-1)).toMatchObject({
+      territory: p.territory,
+      to: p.enemy,
+      cause: 'defence',
+    });
+  });
+
+  it('draws a xeno raid in survival with 8 players and 5 waves, and a loss makes it neutral', () => {
+    const c = seeded('raid', seed => begin(ROLE.NINJA, 1, seed));
+    const p = c.pending!;
+    expect(p.mode).toBe('survival');
+    expect(rulesOf(c)).toMatchObject({
+      mode: 'survival',
+      bots: 8,
+      waves: 5,
+      map: expect.any(String),
+    });
+    expect(c.owners[p.territory]).toBe(ROLE.NINJA);
+    expect(enemyOf(c)).toBeUndefined();
+    expect(factionOf(record(c, true), p.territory)).toBe(ROLE.NINJA);
+    const lost = record(c, false);
+    expect(factionOf(lost, p.territory)).toBe(NEUTRAL);
+    expect(lastLog(lost).at(-1)).toMatchObject({ cause: 'raid', to: NEUTRAL });
+    expect(lost.turn).toBe(1);
+    expect(lost.phase).toBe('pick');
+  });
+
+  it('draws an uprising only in a territory taken within the last turns, and a loss makes it neutral', () => {
+    const c = seeded('uprising', seed => withTaken(seed, ['dust-basin']));
+    const p = c.pending!;
+    expect(p).toMatchObject({ territory: 'dust-basin', mode: 'deathmatch' });
+    expect(rulesOf(c)).toMatchObject({ mode: 'deathmatch', map: 'tranquility' });
+    expect(factionOf(record(c, false), 'dust-basin')).toBe(NEUTRAL);
+    expect(factionOf(record(c, true), 'dust-basin')).toBe(ROLE.MARINE);
+  });
+
+  it('draws no uprising without a recent conquest, nor after UPRISING_TURNS turns', () => {
+    for (let seed = 0; seed < 150; seed++) {
+      expect(lose(begin(ROLE.MARINE, 0, seed)).pending?.kind).not.toBe('uprising');
+      const old = withTaken(seed, ['dust-basin']);
+      old.turn = UPRISING_TURNS;
+      old.log = Array.from({ length: old.turn + 1 }, () => []);
+      expect(lose(old).pending?.kind).not.toBe('uprising');
+    }
+  });
+});
+
+describe('conquest end', () => {
+  const defend = (loses: string): Conquest => {
+    const c = begin(ROLE.MARINE, 0, 1);
+    c.phase = 'fight';
+    c.offered = [];
+    c.pending = { territory: loses, kind: 'raid', mode: 'survival' };
+    return c;
+  };
+
+  it('is over when the capital falls, and takes no more moves', () => {
+    const c = record(defend('cinder-roof'), false);
+    expect(over(c)).toBe(true);
+    expect(factionOf(c, 'cinder-roof')).toBe(NEUTRAL);
+    expect(targets(c)).toEqual([]);
+    expect(rulesOf(c)).toBeUndefined();
+    expect(record(c, true)).toBe(c);
+    expect(attack(c, 'dust-basin')).toBe(c);
+    expect(over(record(defend('cinder-roof'), true))).toBe(false);
+  });
+
+  it('losing another territory is not the end', () => {
+    expect(over(record(defend('gutter-mile'), false))).toBe(false);
+  });
+
+  it('is done with all 12 held, and takes no more moves', () => {
+    const c = begin(ROLE.HUNTER, 0, 2);
+    for (const t of TERRITORIES) {
+      c.owners[t.id] = ROLE.HUNTER;
+    }
+    c.owners['dust-basin'] = NEUTRAL;
+    c.offered = ['dust-basin'];
+    const end = record(attack(c, 'dust-basin'), true);
+    expect(done(end)).toBe(true);
+    expect(count(end, ROLE.HUNTER)).toBe(12);
+    expect(end.log[0]).toHaveLength(1);
+    expect(record(end, false)).toBe(end);
+    expect(attack(end, 'dust-basin')).toBe(end);
+  });
+
+  it('knocks a rival out when it holds nothing, and it stays out', () => {
+    const c = begin(ROLE.MARINE, 0, 4);
+    for (const id of ids('landfall')) {
+      c.owners[id] = NEUTRAL;
+    }
+    for (let seed = 0; seed < 40; seed++) {
+      c.rng = seed;
+      const n = lose(c);
+      expect(n.log[0].some(e => e.to == ROLE.HUNTER)).toBe(false);
+    }
+  });
+});
+
+describe('conquest escalation', () => {
+  it('grows the bots with the territories held: ctf and deathmatch 4, 6, 8, survival 8', () => {
+    const c = begin(ROLE.MARINE, 3, 1);
+    const rules = (
+      held: number,
+      kind: 'attack' | 'raid',
+      mode: 'ctf' | 'deathmatch' | 'survival',
+    ) => {
+      const d = structuredClone(c);
+      TERRITORIES.forEach((t, i) => (d.owners[t.id] = i < held ? ROLE.MARINE : ROLE.NINJA));
+      d.phase = 'fight';
+      d.pending = {
+        territory: TERRITORIES[0].id,
+        kind,
+        mode,
+        ...(mode == 'ctf' ? { enemy: ROLE.NINJA } : {}),
+      };
+      return { tier: tierOf(d), bots: rulesOf(d)!.bots };
+    };
+    expect([3, 5, 6, 8, 9, 12].map(n => rules(n, 'attack', 'ctf'))).toEqual([
+      { tier: 0, bots: 4 },
+      { tier: 0, bots: 4 },
+      { tier: 1, bots: 6 },
+      { tier: 1, bots: 6 },
+      { tier: 2, bots: 8 },
+      { tier: 2, bots: 8 },
+    ]);
+    expect([3, 6, 9].map(n => rules(n, 'attack', 'deathmatch').bots)).toEqual([4, 6, 8]);
+    expect([3, 6, 9].map(n => rules(n, 'raid', 'survival').bots)).toEqual([8, 8, 8]);
+    expect(count(c, ROLE.MARINE)).toBe(3);
+  });
+});
+
+describe('conquest determinism', () => {
+  const play = (c: Conquest, turns: number): Conquest => {
+    for (let i = 0; i < turns && !over(c) && !done(c); i++) {
+      c =
+        c.phase == 'pick'
+          ? attack(c, targets(c)[0])
+          : record(c, (c.turn + c.log[c.turn].length) % 3 != 0);
+    }
+    return c;
+  };
+
+  it('plays the same game from the same seed and choices, differently from another', () => {
+    const a = play(begin(ROLE.MARINE, 4, 99), 60);
+    expect(play(begin(ROLE.MARINE, 4, 99), 60)).toEqual(a);
+    expect(play(begin(ROLE.MARINE, 4, 100), 60)).not.toEqual(a);
+  });
+
+  it('goes on the same after a save and a reload', () => {
+    const mid = play(begin(ROLE.HUNTER, 2, 5), 17);
+    const reloaded = JSON.parse(JSON.stringify(mid)) as Conquest;
+    expect(play(reloaded, 40)).toEqual(play(mid, 40));
+  });
+
+  it('keeps every owner a faction or neutral, and the log in order of turns', () => {
+    const c = play(begin(ROLE.NINJA, 0, 8), 80);
+    expect(c.log).toHaveLength(c.turn + 1);
+    for (const o of Object.values(c.owners)) {
+      expect([NEUTRAL, ...FACTIONS]).toContain(o);
+    }
+  });
+});

@@ -1,0 +1,144 @@
+// The conquest kept in the browser (the user, 2026-12-16): a return to the page goes on where it
+// was left. Anything unreadable or inconsistent is no conquest at all.
+import { CAPITAL, FACTIONS, NEUTRAL, SKILLS, TERRITORIES } from './data';
+import type { Cause, Change, Conquest, Pending, Phase } from './types';
+
+const KEY = 'tiny-fps-conquest';
+
+type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+const whole = (v: unknown, lo: number, hi: number): v is number =>
+  Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi;
+
+const ids = new Set(TERRITORIES.map(t => t.id));
+const known = (v: unknown): v is string => typeof v == 'string' && ids.has(v);
+const holder = (v: unknown): v is number => v === NEUTRAL || FACTIONS.includes(v as number);
+const PHASES: readonly Phase[] = ['pick', 'fight', 'over', 'done'];
+const CAUSES: readonly Cause[] = ['attack', 'defence', 'expand', 'clash', 'raid', 'uprising'];
+const MODE: Record<Pending['kind'], string> = {
+  attack: '',
+  counter: 'ctf',
+  raid: 'survival',
+  uprising: 'deathmatch',
+};
+const TURNS = 9999;
+
+const pendingOk = (p: Partial<Pending> | undefined, c: Conquest): boolean => {
+  if (!p || typeof p != 'object' || !known(p.territory) || !(p.kind! in MODE)) {
+    return false;
+  }
+  const rival = FACTIONS.includes(p.enemy as number) && p.enemy != c.role;
+  if (p.kind == 'attack') {
+    return p.enemy === undefined
+      ? p.mode == 'deathmatch' && c.owners[p.territory] == NEUTRAL
+      : p.mode == 'ctf' && rival && c.owners[p.territory] == p.enemy;
+  }
+  return (
+    p.mode == MODE[p.kind!] &&
+    c.owners[p.territory] == c.role &&
+    (p.kind == 'counter' ? rival : p.enemy === undefined)
+  );
+};
+
+const changeOk = (e: Partial<Change>): boolean =>
+  !!e &&
+  typeof e == 'object' &&
+  known(e.territory) &&
+  holder(e.from) &&
+  holder(e.to) &&
+  CAUSES.includes(e.cause as Cause);
+
+/** A saved value that is a conquest, else undefined. */
+export const parse = (v: unknown): Conquest | undefined => {
+  const c = v as Conquest | null;
+  if (
+    !c ||
+    typeof c != 'object' ||
+    !FACTIONS.includes(c.role) ||
+    !whole(c.skill, 0, SKILLS - 1) ||
+    !whole(c.seed, -(2 ** 31), 2 ** 31 - 1) ||
+    !whole(c.rng, -(2 ** 31), 2 ** 31 - 1) ||
+    !whole(c.turn, 0, TURNS) ||
+    !PHASES.includes(c.phase) ||
+    !c.owners ||
+    typeof c.owners != 'object' ||
+    !c.taken ||
+    typeof c.taken != 'object' ||
+    !Array.isArray(c.offered) ||
+    !Array.isArray(c.log) ||
+    c.log.length != c.turn + 1 ||
+    !TERRITORIES.every(t => holder(c.owners[t.id])) ||
+    Object.keys(c.owners).length != TERRITORIES.length ||
+    !Object.keys(c.taken).every(
+      id => known(id) && c.owners[id] == c.role && whole(c.taken[id], 0, c.turn),
+    ) ||
+    !c.offered.every(id => known(id) && c.owners[id] != c.role) ||
+    new Set(c.offered).size != c.offered.length ||
+    c.offered.length > 3 ||
+    !c.log.every(t => Array.isArray(t) && t.every(changeOk))
+  ) {
+    return undefined;
+  }
+  const mine = TERRITORIES.filter(t => c.owners[t.id] == c.role).length;
+  const ok =
+    c.phase == 'pick'
+      ? c.offered.length >= 1 &&
+        !c.pending &&
+        c.owners[CAPITAL[c.role]] == c.role &&
+        mine < TERRITORIES.length
+      : c.phase == 'fight'
+        ? !c.offered.length && pendingOk(c.pending, c)
+        : !c.offered.length &&
+          !c.pending &&
+          (c.phase == 'done' ? mine == TERRITORIES.length : c.owners[CAPITAL[c.role]] != c.role);
+  if (!ok) {
+    return undefined;
+  }
+  const { role, skill, seed, rng, turn, phase, offered, owners, taken, log } = c;
+  const out: Conquest = {
+    role,
+    skill,
+    seed,
+    rng,
+    turn,
+    phase,
+    offered: [...offered],
+    owners: Object.fromEntries(TERRITORIES.map(t => [t.id, owners[t.id]])),
+    taken: { ...taken },
+    log: log.map(t =>
+      t.map(e => ({ territory: e.territory, from: e.from, to: e.to, cause: e.cause })),
+    ),
+  };
+  if (phase == 'fight') {
+    const { territory, kind, mode, enemy } = c.pending!;
+    out.pending =
+      enemy === undefined ? { territory, kind, mode } : { territory, kind, mode, enemy };
+  }
+  return out;
+};
+
+// The storage is reached inside each try: a page whose site data is blocked throws on `localStorage` itself.
+export const load = (store?: Store): Conquest | undefined => {
+  try {
+    return parse(JSON.parse((store ?? localStorage).getItem(KEY) ?? 'null'));
+  } catch {
+    return undefined;
+  }
+};
+
+export const save = (c: Conquest, store?: Store) => {
+  try {
+    (store ?? localStorage).setItem(KEY, JSON.stringify(c));
+  } catch {
+    // No storage (a private window): the conquest lasts as long as the page.
+  }
+};
+
+/** Forgets the conquest: a new one picks its faction again. */
+export const clear = (store?: Store) => {
+  try {
+    (store ?? localStorage).removeItem(KEY);
+  } catch {
+    // No storage: nothing kept.
+  }
+};

@@ -1,0 +1,48 @@
+import type { GameMode } from '../../shared/mode';
+
+/** Why a territory changed hands. */
+export type Cause = 'attack' | 'defence' | 'expand' | 'clash' | 'raid' | 'uprising';
+
+/** One change of owner, for the map to replay: `from` and `to` are factions or NEUTRAL. */
+export interface Change {
+  territory: string;
+  from: number;
+  to: number;
+  cause: Cause;
+}
+
+/** A match waiting to be played: the player's attack or a defence against an enemy event. */
+export interface Pending {
+  territory: string;
+  kind: 'attack' | 'counter' | 'raid' | 'uprising';
+  mode: GameMode;
+  /** The rival faction played against (an attack on its territory, a counter-attack); absent for mercenaries, raiders and rebels. */
+  enemy?: number;
+}
+
+/** 'pick': choose among `offered`; 'fight': play `pending`; 'over': capital lost; 'done': all 12 held. */
+export type Phase = 'pick' | 'fight' | 'over' | 'done';
+
+/** The whole conquest: plain data, saved as it is (store.ts). */
+export interface Conquest {
+  /** The player's faction, one of FACTIONS. */
+  role: number;
+  /** The bots' level, Rules.botSkill, for the whole conquest. */
+  skill: number;
+  /** The seed it began with, kept for the record. */
+  seed: number;
+  /** The random generator's state: saved, so a reload does not reroll. */
+  rng: number;
+  /** The index of the current turn, from 0. */
+  turn: number;
+  phase: Phase;
+  /** Territories the player may attack this turn (phase 'pick'). */
+  offered: string[];
+  pending?: Pending;
+  /** The faction holding each territory id, or NEUTRAL. */
+  owners: Record<string, number>;
+  /** The turn the player took each territory he took (by attack); dropped when he loses it. */
+  taken: Record<string, number>;
+  /** The changes of owner of each turn, in order; log[turn] is the current one. */
+  log: Change[][];
+}

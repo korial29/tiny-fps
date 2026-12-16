@@ -1,7 +1,9 @@
 import { craterOf } from '../../shared/moon';
 import { Z } from './constants';
+import { TEX } from '../../shared/types';
+import { tints } from '../../shared/world';
 import type { WorldDef } from '../../shared/world';
-import { unit } from '../mesh';
+import { STRIDE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { mirrorZ } from '../shape/mirror';
 import { pebbles } from './pebbles';
@@ -57,5 +59,16 @@ export function* moonscaping(def: WorldDef): Generator<undefined, number[], unde
     sites(o, def);
   }
   ranges(o, unit(def.sun.dir as Vec3));
+  if (c.regolith) {
+    // A generated map's regolith tint (Crater.regolith) on the ground: its light packed with the
+    // tint's index in the shader's palette, 2 * index + light (render/level.ts). Not on the rocks,
+    // whose basalt is dark already: tinted too, a dark palette drew them black.
+    const k = tints(def).findIndex(t => `${t}` === `${c.regolith}`);
+    for (let i = 0; k > 0 && i < o.length; i += STRIDE) {
+      if (o[i + 8] === TEX.STONE && o[i + 9] < 2) {
+        o[i + 9] += 2 * k;
+      }
+    }
+  }
   return o;
 }

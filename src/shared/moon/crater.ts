@@ -21,4 +21,6 @@ export interface Crater {
   flats: number[][];
   /** The strips of the measured jumps, as `flats`: no pebble there. */
   strips: number[][];
+  /** The tint of the regolith, one of WorldDef.tints: a generated map's palette's. Absent: none. */
+  regolith?: [number, number, number];
 }

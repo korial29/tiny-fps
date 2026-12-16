@@ -118,6 +118,18 @@ const flipPoint = ([x, y, z]: Vec3): Vec3 => [x, y, ZED - z];
 /** The list and its twins, then the pieces by the rille. */
 const both = (l: Vec3[], ...mid: Vec3[]) => [...l, ...l.map(flipPoint), ...mid];
 
+/** Red's base, as a generated moon keeps it too (gen/moon/). */
+export const HOME: Brush[] = [
+  // The base: the dome's ghosts, the modules, the tubes and their stairs.
+  ...BASE,
+  // The flag's dais in the hall, four tiers up to 2 m, ghosts as all in the hall, drawn by
+  // client/moonbase/dais.ts.
+  ...DAIS.flatMap((_, i) => tier(DOME[0], FLAG, i, RED)).map(b => ({ ...b, ghost: true })),
+  // The landing pads, their spaceships' (ship.ts: a solid body, not a brush), and masts by the tubes.
+  ...PADS.map(([x, z, r]) => box(x - r, 0, z - r, x + r, 0.25, z + r, METAL)),
+  ...MASTS.map(([x, z]) => box(x - 0.2, 0, z - 0.2, x + 0.2, 10, z + 0.2, STEEL)),
+];
+
 /** Red's half: z from 140 to 280. */
 const half: Brush[] = [
   // The crater floor, regolith, from the rille to the rim: ghosts, the scenery draws the relief
@@ -141,14 +153,7 @@ const half: Brush[] = [
         .map(([a, b, y]) => box(a, 0, 148, b, y, 148.5, STONE)),
     ),
   ].map(b => ({ ...b, ghost: true })),
-  // The base: the dome's ghosts, the modules, the tubes and their stairs.
-  ...BASE,
-  // The flag's dais in the hall, four tiers up to 2 m, ghosts as all in the hall, drawn by
-  // client/moonbase/dais.ts.
-  ...DAIS.flatMap((_, i) => tier(DOME[0], FLAG, i, RED)).map(b => ({ ...b, ghost: true })),
-  // The landing pads, their spaceships' (ship.ts: a solid body, not a brush), and masts by the tubes.
-  ...PADS.map(([x, z, r]) => box(x - r, 0, z - r, x + r, 0.25, z + r, METAL)),
-  ...MASTS.map(([x, z]) => box(x - 0.2, 0, z - 0.2, x + 0.2, 10, z + 0.2, STEEL)),
+  ...HOME,
   // The west long jump: a spur of the lip into the rille, orange.
   box(12, -30, 148 - (16 - WEST_GAP) / 2, 24, 0, 148, PAINT, STONE, ORANGE),
   // The few boulders: each some forty boxes that follow its outline, drawn as one rock by the scenery.
@@ -156,16 +161,8 @@ const half: Brush[] = [
   ...DISHES.map(([x, z]) => lump(x, z, 0.4, 6)),
 ];
 
-/** What stands on the centre line, symmetric as written: the bridge, the stones, the rille's plugs and the wreck. */
-const centre: Brush[] = [
-  // The bridge: a deck level with the floor and a low wall on each side.
-  box(74, -1.5, 132, 86, 0, 148, METAL, STEEL),
-  box(74, 0, 132, 74.4, 1.1, 148, CONCRETE),
-  box(85.6, 0, 132, 86, 1.1, 148, CONCRETE),
-  // The east stones, 1.2 m, 2.4 m, 1.2 m high: ghosts, the scenery draws a rock pillar round each.
-  ...PILLARS.map(([x0, z0, x1, z1, y]) => ({ ...box(x0, -30, z0, x1, y, z1, STONE), ghost: true })),
-  // The two spires with the power-ups, drawn as the stones are.
-  ...SPIRES.map(([x0, z0, x1, z1, y]) => ({ ...box(x0, -30, z0, x1, y, z1, STONE), ghost: true })),
+/** What stands on the centre line round the arena, symmetric as written, as a generated moon keeps it too: the rille's plugs, the wreck and the ramps' lamps. */
+export const AROUND: Brush[] = [
   // The rille ends in the relief: a ghost plug under the ground at each end keeps a player in it.
   { ...box(-10, -30, 132, 0, 0, 148, STONE), ghost: true },
   { ...box(160, -30, 132, 170, 0, 148, STONE), ghost: true },
@@ -186,6 +183,19 @@ const centre: Brush[] = [
   ...LAYOUT.ramps.flatMap(([x, z, ax, az]) =>
     [-8, 8].map(c => lump(x + c * az, z - c * ax, 0.2, 2.2)),
   ),
+];
+
+/** What stands on the centre line, symmetric as written: the bridge, the stones, the spires, then AROUND. */
+const centre: Brush[] = [
+  // The bridge: a deck level with the floor and a low wall on each side.
+  box(74, -1.5, 132, 86, 0, 148, METAL, STEEL),
+  box(74, 0, 132, 74.4, 1.1, 148, CONCRETE),
+  box(85.6, 0, 132, 86, 1.1, 148, CONCRETE),
+  // The east stones, 1.2 m, 2.4 m, 1.2 m high: ghosts, the scenery draws a rock pillar round each.
+  ...PILLARS.map(([x0, z0, x1, z1, y]) => ({ ...box(x0, -30, z0, x1, y, z1, STONE), ghost: true })),
+  // The two spires with the power-ups, drawn as the stones are.
+  ...SPIRES.map(([x0, z0, x1, z1, y]) => ({ ...box(x0, -30, z0, x1, y, z1, STONE), ghost: true })),
+  ...AROUND,
 ];
 
 /** Red's spawns behind the dome facing blue (yaw 0 looks toward -z): five in a row, three in front. */

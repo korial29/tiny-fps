@@ -91,6 +91,10 @@ const build = (w: World, climbs: boolean): Nav => {
     // A metre swum, against one run at PACE: the class's swim (kit.ts).
     swim: Math.max(1, PACE / KITS[climbs ? ROLE.XENO : ROLE.MARINE].swim),
   };
+  // A generated map's jumps (gen/): no route's, each flown from its run-up as a route's leap.
+  for (const { from, legs } of w.def.jumps ?? []) {
+    links(nav, w, from, legs);
+  }
   if (w.def === HIGHLINE) {
     const [red] = w.def.teams;
     for (const f of [(l: Leg) => l, flip]) {

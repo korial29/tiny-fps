@@ -3,6 +3,7 @@
 // No DOM, no Node API.
 
 import { raise, trace } from './relief';
+import type { Leg } from './routes/legs';
 import type { StationDef } from './station';
 import type { Relief, ReliefDef } from './relief';
 
@@ -137,6 +138,11 @@ export interface WorldDef {
   fires?: [x: number, y: number, z: number, r: number, h: number][];
   /** The orbital station's command post and inside (station.ts), its brushes among the others. Absent: none. */
   station?: StationDef;
+  /**
+   * The jumps of a generated map (gen/), each a run-up point and its legs: the bots' mesh links
+   * them (nav/build.ts) as it links a hand-made map's routes, and the tests fly them. Absent: none.
+   */
+  jumps?: { from: Vec3; legs: Leg[] }[];
 }
 
 /** A world ready for physics and drawing: the definition and a grid of brushes on the floor plane. */

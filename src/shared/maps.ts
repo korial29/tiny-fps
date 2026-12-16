@@ -1,5 +1,6 @@
 // The maps a room can play, by the key `Rules.map` and the roster carry.
 import { BEACH } from './beach';
+import { generated } from './gen';
 import { HIGHLINE } from './map';
 import type { GameMode } from './mode';
 import { MOON, MOON_SURVIVAL } from './moon';
@@ -23,9 +24,15 @@ const VARIANTS: Partial<Record<GameMode, Record<string, WorldDef>>> = {
 
 /**
  * The map of a key, in the game `mode` when given (its variant there, the same object each call):
- * an unknown or missing key is HIGHLINE. The room and the client both build their world from it.
+ * an unknown or missing key is HIGHLINE. With a `seed`, a key with a generator (gen/) gives its
+ * map drawn from the seed instead, the same for every caller (the conquest's lesser territories,
+ * the user, 2026-12-16). The room and the client both build their world from it.
  */
-export const mapOf = (key?: string, mode?: GameMode): WorldDef => {
+export const mapOf = (key?: string, mode?: GameMode, seed?: number): WorldDef => {
+  const drawn = seed !== undefined && key !== undefined ? generated(key, seed) : undefined;
+  if (drawn) {
+    return drawn;
+  }
   const own = mode && VARIANTS[mode];
   return (
     (key !== undefined &&

@@ -185,6 +185,7 @@ export const flowing = {
           map: this.mapName,
           host: this.host()?.info.id,
           next: this.next,
+          ...(this.rules.seed !== undefined ? { seed: this.rules.seed } : {}),
           ...(isSurvival(this.rules) ? { mode: 'survival' as const, wave: this.wave } : {}),
           ...(isDeathmatch(this.rules) ? { mode: 'deathmatch' as const, frags } : {}),
         } satisfies ServerText),

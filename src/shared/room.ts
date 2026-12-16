@@ -180,7 +180,7 @@ export class Room {
       ...rules,
     };
     this.mapName = mapKey(this.rules.map);
-    this.world = build(def ?? mapOf(this.mapName, modeOf(this.rules.mode)));
+    this.world = build(def ?? mapOf(this.mapName, modeOf(this.rules.mode), this.rules.seed));
     this.ctf = new Ctf(this.world, this.rules);
     this.gone = this.spots();
     this.fresh();
@@ -225,7 +225,9 @@ export class Room {
     const [map, world] = this.ready ?? [];
     this.ready = undefined;
     this.world =
-      map === this.mapName && world ? world : build(mapOf(this.mapName, modeOf(this.rules.mode)));
+      map === this.mapName && world
+        ? world
+        : build(mapOf(this.mapName, modeOf(this.rules.mode), this.rules.seed));
     this.ctf = new Ctf(this.world, this.rules);
     this.gone = this.spots();
     this.fresh();
@@ -242,7 +244,7 @@ export class Room {
   /** The next map's world and the bots' mesh of it, built ahead (Tranquility's mesh takes some 30 ms). */
   prepare(): void {
     if (this.next !== undefined) {
-      const world = build(mapOf(this.next, modeOf(this.rules.mode)));
+      const world = build(mapOf(this.next, modeOf(this.rules.mode), this.rules.seed));
       if (isDeathmatch(this.rules)) {
         havensOf(world);
       }

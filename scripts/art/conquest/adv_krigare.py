@@ -124,17 +124,29 @@ def chief(p):
                     rim=FIRE[3], side=(1, 0))
 
 
-def net(p, body):
-    """The mesh over his hide: cords a shade darker across it, a knot lit where they cross."""
-    from scene import rgb
-    skin = {rgb(c) for c in HIDE[1:]}
-    on = sorted((x, y) for x, y in body if p.a[x, y] in skin)
-    was = {q: p.a[q] for q in on}  # the capture's blotches smoothed: each pixel the commonest of its 5 x 5
-    for x, y in on:
-        near = [was[q] for q in ((x + i, y + j) for i in range(-2, 3) for j in range(-2, 3)) if q in was]
+def smooth(p, region, k=2):
+    """Each pixel of `region` takes the commonest colour round it (a (2k+1) square): the capture's
+    specks gone, its planes kept."""
+    was = {q: p.a[q] for q in region}
+    for x, y in sorted(region):
+        near = [was[q] for q in ((x + i, y + j) for i in range(-k, k + 1) for j in range(-k, k + 1)) if q in was]
         p.a[x, y] = max(sorted(set(near)), key=near.count)
-    p.pxs([(x, y) for x, y in on if (x + y) % 6 == 0 or (x - y) % 6 == 0], HIDE[1])
-    p.pxs([(x, y) for x, y in on if (x + y) % 12 == 0 and (x - y) % 12 == 0], HIDE[4])
+
+
+def hide(p, body):
+    """His netted hide in clear values: lit by the torch on his right, falling to deep shadow on his
+    left, no speck; the mesh's cords a shade darker across it, a knot lit where they cross on the
+    lit side."""
+    from scene import rgb
+    skin = {rgb(c) for c in HIDE}
+    dark = {rgb(c) for c in ('#08060a', '#140c10', '#22161a')}
+    on = {(x, y) for x, y in body if y < 134 and (p.a[x, y] in skin or (p.a[x, y] in dark and x > 298 and y > 96))}
+    light = lambda x, y: 0.2 + (x - 266) / 110 - (y - 80) / 300
+    p.tone(on, HIDE[:5], light)
+    p.pxs([(x, y) for x, y in on if ((x + y) % 6 == 0 or (x - y) % 6 == 0) and light(x, y) > 0.3], HIDE[2])
+    p.pxs([(x, y) for x, y in on if (x + y) % 12 == 0 and (x - y) % 12 == 0 and light(x, y) > 0.5], HIDE[5])
+    bone = {rgb(c) for c in BONE}
+    smooth(p, {(x, y) for x, y in body if p.a[x, y] in bone})  # the mask's planes, clean
 
 
 def lacquer(p, m, light=0.6, ridge=True):
@@ -153,14 +165,25 @@ def pauldron(p):
     """His pauldron: three lacquered lames, each over the one below, a beast's skull lashed on top."""
     for k in (2, 1, 0):
         d = k * 9
-        lacquer(p, poly((317, 46 + d), (330, 41 + d), (344, 41 + d), (356, 50 + d), (360, 64 + d), (350, 69 + d), (334, 64 + d), (320, 60 + d)), 0.7 - k * 0.12)
+        lacquer(p, poly((316, 46 + d), (330, 40 + d), (346, 40 + d), (360, 50 + d), (366, 66 + d), (354, 71 + d), (334, 65 + d), (318, 61 + d)), 0.7 - k * 0.12)
         p.pxs([(325 + j * 9, 49 + d + j * 2) for j in range(4)], GOLD[3])  # rivets
-    skull(p, 338, 44, 1)
+    skull(p, 345, 50, 1)
+    for k in (1, 0):  # the near shoulder's two lames, in the shadow side
+        d = k * 8
+        lacquer(p, poly((256, 92 + d), (268, 84 + d), (282, 84 + d), (292, 90 + d), (290, 101 + d), (276, 105 + d), (260, 106 + d)), 0.42 - k * 0.1)
+        p.pxs([(265 + j * 9, 91 + d - j) for j in range(3)], GOLD[2])
 
 
 def mask_(p):
     """The mask's face: eye slits lit raspberry from within, a grille at the mouth, tusks from its
     jaw, old scratches across the dome."""
+    front = poly((282, 40), (300, 37), (318, 35), (323, 48), (317, 66), (305, 78), (291, 78), (283, 66))
+    nose = 302
+    p.tone(front, BONE, lambda x, y: (0.62 if x >= nose else 0.4) + (x - nose) / 90 - max(0, y - 58) / 50
+           + (0.18 if 42 <= y <= 46 else 0))  # two planes either side of the ridge, the brow's ledge lit
+    p.pxs([(nose, y) for y in range(40, 72)], BONE[4])
+    p.pxs([(nose - 1, y) for y in range(40, 72)], BONE[1])
+    p.pxs([(x, y) for x, y in front if (x, y + 1) not in front or (x - 1, y) not in front], INK)
     for slit in (poly((286, 51), (298, 48), (300, 52), (289, 55)), poly((305, 48), (312, 46), (313, 49), (306, 51))):
         p.fill(slit, INK)
         p.pxs([(x, y) for x, y in slit if (x, y - 1) in slit and (x, y + 1) in slit], RASP[4])
@@ -175,24 +198,42 @@ def mask_(p):
         p.pxs([q for k, q in enumerate(sorted(stroke([a, b]))) if k % 4 != 3], BONE[1])
 
 
-def locks(p, body):
-    """Bone rings threaded on his locks, where they fall in front of the shoulder."""
-    for x0, ys in ((304, (64, 86)), (309, (72, 96)), (314, (60, 82, 104)), (320, (70, 92)), (326, (78,))):
-        for y in ys:
-            if (x0, y) in body:
-                p.pxs([(x0 - 1, y), (x0, y), (x0 + 1, y), (x0 - 1, y + 1), (x0 + 1, y + 1)], IVORY[3])
-                p.pxs([(x0 - 1, y - 1), (x0, y - 1)], IVORY[5])
-                p.px(x0, y + 1, IVORY[1])
+def locks(p):
+    """His locks, grey and thick, falling from under the mask's rim each side of it to his chest,
+    each ringed with bone."""
+    ramp = ['#0a0808', '#24201c', '#46403a', '#6e675c', '#9a9284']
+    for k, pts in enumerate(([(281, 36), (275, 60), (271, 92)], [(279, 28), (269, 52), (263, 82)],
+                             [(330, 30), (336, 58), (334, 94)], [(324, 36), (327, 64), (324, 100)], [(335, 26), (343, 50), (344, 84)])):
+        lock = stroke(pts, 5)
+        lit = k >= 2  # the torch's side
+        p.tone(lock, ramp, lambda x, y: (0.75 if lit else 0.45) - (y - pts[0][1]) / 160 + 0.15 * ((x + y) % 3 == 0), 0)
+        p.pxs([(x, y) for x, y in lock if (x - 1, y) not in lock or (x + 1, y) not in lock], INK)
+        for j, t in enumerate((0.35, 0.65, 0.9)):
+            seg = pts[0] if t < 0.5 else pts[1]
+            nxt = pts[1] if t < 0.5 else pts[2]
+            u = t / 0.5 if t < 0.5 else (t - 0.5) / 0.5
+            x, y = round(seg[0] + (nxt[0] - seg[0]) * u), round(seg[1] + (nxt[1] - seg[1]) * u)
+            if (j + k) % 2 == 0:
+                p.pxs([(x - 1, y), (x, y), (x + 1, y), (x - 1, y + 1), (x, y + 1), (x + 1, y + 1)], IVORY[3] if lit else IVORY[2])
+                p.pxs([(x - 1, y), (x, y)], IVORY[5] if lit else IVORY[4])
+                p.pxs([(x - 2, y), (x + 2, y), (x - 2, y + 1), (x + 2, y + 1)], INK)
 
 
-def trophies(p):
-    """A cord of teeth slung across his chest, a ring of gold among them."""
-    pts = [(282 + k * 4, round(86 + k * 1.2 + 4 * math.sin(k / 13 * math.pi))) for k in range(16)]
-    p.line(pts, '#2e1e12')
-    for k, (x, y) in enumerate(pts[1::2]):
-        p.pxs([(x, y + 1), (x, y + 2), (x, y + 3)], IVORY[4] if k % 2 else IVORY[3])
-        p.px(x, y + 4, IVORY[1])
-    p.pxs([(310, 98), (311, 99), (309, 99), (310, 100)], GOLD[3])
+def collar(p):
+    """The trophy collar under the mask: a raspberry band and a fringe of tusks and teeth, the
+    biggest in the middle, curving out."""
+    pts = [(276 + k * 3, round(78 + 8 * math.sin(k / 18 * math.pi))) for k in range(19)]
+    band = set()
+    for x, y in pts:
+        band |= {(x + i, y + j) for i in range(3) for j in range(3)}
+    p.tone(band, RASP[:5], lambda x, y: 0.3 + (x - 276) / 60, 0)
+    p.pxs([(x, y) for x, y in band if (x, y - 1) not in band or (x, y + 1) not in band], INK)
+    for k, (x, y) in enumerate(pts[1:-1:2]):
+        n = 14 - 2 * abs(k - 4)  # the tusks longest at the middle
+        bend = 1 if x > 304 else -1
+        t = stroke([(x + 1, y + 3), (x + 1 + bend, y + 3 + n // 2), (x + 1 + bend * 4, y + 2 + n)], 3 if n > 8 else 2)
+        p.tone(t, IVORY, lambda xx, yy: 0.95 - (yy - y) / (n + 4) - (0.3 if x < 296 else 0), 0)
+        p.pxs([q for q in t if (q[0] - 1, q[1]) not in t], INK)
 
 
 def harness(p):
@@ -229,11 +270,11 @@ def advisor_krigare():
     hall(p)
     slab(p)
     body = chief(p)
-    net(p, body)
+    hide(p, body)
     harness(p)
     pauldron(p)
-    locks(p, body)
-    trophies(p)
+    collar(p)
+    locks(p)
     mask_(p)
     blades(p)
     return reduce(p)

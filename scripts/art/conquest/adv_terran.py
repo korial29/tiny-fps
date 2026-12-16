@@ -12,6 +12,7 @@ from .relief import Material, Relief
 IW, IH = 480, 180
 GLOBE = (194, 120, 28)  # the hologram's centre and radius
 TOP = 150  # the table's far edge
+OX, OY = -28, 12  # where the capture sits, from the first framing that face() was painted on
 HOLO = ['#0a2a6a', '#1c54c8', '#3a8cff', '#7cc8ff', '#d4f0ff']
 NAVY = ['#050a24', '#0a1650', '#14288a', '#2440c8', '#4a6cff', '#a8b8ff']
 WALL = ['#05070f', '#0a0e1c', '#111a2e', '#1a2742', '#25385a']
@@ -127,7 +128,7 @@ def officer(p):
     """The marine's capture as the officer, turned three quarters to the globe; the table hides him
     below its edge but for the arm he reaches over it with."""
     clip = box(0, 0, IW - 1, TOP - 1)
-    body = p.figure('conquest-art/marine_bust', 222, 8, 172, officer_kinds(), o=INK, stable=True, clip=clip,
+    body = p.figure('conquest-art/marine_bust', 222 + OX, 8 + OY, 172, officer_kinds(), o=INK, stable=True, clip=clip,
                     rim=HOLO[2], side=(-1, 0))
     return body
 
@@ -148,9 +149,26 @@ def reach(p):
     r.draw(p, key=(-0.5, -0.7, 0.5), second=((-0.9, -0.1, 0.45), lambda x, y: 1.0), expo=0.9, crease=True)
 
 
+class Shifted:
+    """The picture seen OX, OY away: face() keeps the coordinates it was painted at."""
+    def __init__(self, p):
+        self.p, self.w, self.h = p, p.w - OX, p.h - OY
+        self.a = self
+
+    def __getitem__(self, q):
+        return self.p.a[q[0] + OX, q[1] + OY]
+
+    def __setitem__(self, q, c):
+        self.p.a[q[0] + OX, q[1] + OY] = c
+
+    def px(self, x, y, c):
+        self.p.px(x + OX, y + OY, c)
+
+
 def face(p, body):
     """The officer's own traits over the capture's head: the earpiece gone, a grey crew cut, grey
     brows, the lines of his years, and the scar from his brow down his cheek."""
+    p, body = Shifted(p), {(x - OX, y - OY) for x, y in body}
     head = [(x, y) for x in range(330, 400) for y in range(4, 70) if (x, y) in body]
     warm = {rgb(c) for c in SKIN7}
     for y in range(45, 54):  # the earpiece's boom: skin again, from the rows above

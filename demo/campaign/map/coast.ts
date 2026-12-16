@@ -55,19 +55,19 @@ const craft = (p: Pixels, x: number, y: number) => {
 };
 
 export const coast = ({ p }: Land) => {
-  for (let k = 0; k < 14; k++) {
-    const x = 160 + k * 9 + Math.floor(hash(k, 1) * 5);
+  for (let k = 0; k < 16; k++) {
+    const x = 284 + k * 9 + Math.floor(hash(k, 1) * 5);
     const y = Math.round(coastY(x)) - 3 - Math.floor(hash(k, 2) * 3);
     hedgehog(p, x, y);
   }
-  bunker(p, 200, 210);
-  bunker(p, 274, 213);
-  craft(p, 186, Math.round(coastY(188)) - 1);
-  craft(p, 240, Math.round(coastY(242)) + 1);
+  bunker(p, 312, 266);
+  bunker(p, 346, 268);
+  craft(p, 300, Math.round(coastY(302)) - 1);
+  craft(p, 344, Math.round(coastY(346)) + 1);
   // Scorched sand round the beach's craters.
   for (const [cx, cy] of [
-    [214, 228],
-    [258, 226],
+    [322, 288],
+    [362, 286],
   ]) {
     for (let j = -3; j <= 3; j++) {
       for (let i = -4; i <= 4; i++) {

@@ -1,39 +1,33 @@
 // What lies under each pixel of the map, and how high: space past the planet's rim, the southern
-// sea and its beach, the volcano round the palace, the ruins' paving, Highline's streets, the
-// launch pad, and wild land everywhere else, with hills in the middle. Pure maths.
+// sea and its beach, the volcano under the palace, Seraphfall's rift, the megacity round
+// Highline, the launch pad, and wild land everywhere else, with hills in the middle. Pure maths.
 import { LEGS, NODES, PAD, SPACE } from './data';
 import type { Pt } from './data';
-import { fbm } from './pixels';
+import { fbm, noise } from './pixels';
 
-export type Ground = 'space' | 'sea' | 'sand' | 'ash' | 'ruin' | 'city' | 'pad' | 'land';
+export type Ground = 'space' | 'sea' | 'sand' | 'ash' | 'rift' | 'city' | 'pad' | 'land';
 
 /** The sea's edge: the beach ends here and the sea begins below. A bay opens under the launch pad. */
 export const coastY = (x: number): number =>
-  236 +
-  3.5 * Math.sin(x / 13.5) +
-  2 * Math.sin(x / 5.5 + 2) -
-  20 * Math.exp(-(((x - 336) / 30) ** 2));
+  296 + 4 * Math.sin(x / 17) + 2.5 * Math.sin(x / 7 + 2) - 25 * Math.exp(-(((x - 420) / 38) ** 2));
 
 /** The beach's depth above the sea. */
-export const BEACH = 14;
-
-/** Highline's streets: their centres, across and down; the city spans the outer ones. */
-export const STREETS_X = [22, 50, 81, 112, 144];
-export const STREETS_Y = [144, 165, 186, 207];
-export const STREET = 4;
+export const BEACH = 17;
 
 /** The launch pad's concrete. */
-export const PAD_RECT = { x: PAD.x - 22, y: PAD.y - 15, w: 45, h: 30 };
+export const PAD_RECT = { x: PAD.x - 26, y: PAD.y - 18, w: 56, h: 36 };
 
 /** The volcano under the palace. */
-export const VOLCANO = { x: 92, y: 60, rx: 80, ry: 50 };
-/** Seraphfall's paving round its ruins. */
-export const RUINS = { x: 264, y: 68, rx: 64, ry: 36 };
-/** The hills' crest, across the middle of the land. */
+export const VOLCANO = { x: 118, y: 62, rx: 100, ry: 58 };
+/** Seraphfall: the rift torn into the ground, its glowing rim included. */
+export const RIFT = { x: 330, y: 105, rx: 62, ry: 40 };
+/** The megacity's spread: its downtown at the centre, suburbs thinning out to the edge. */
+export const MEGACITY = { x: 135, y: 205, rx: 195, ry: 105 };
+/** The hills' crest, between the megacity and the launch pad. */
 export const CREST: readonly Pt[] = [
-  { x: 168, y: 126 },
-  { x: 214, y: 120 },
-  { x: 250, y: 134 },
+  { x: 300, y: 190 },
+  { x: 350, y: 175 },
+  { x: 395, y: 192 },
 ];
 
 /** An ellipse whose edge wobbles: inside when below 1. */
@@ -46,11 +40,18 @@ export const blob = (x: number, y: number, e: typeof VOLCANO, seed: number) => {
 export const inSpace = (x: number, y: number): boolean =>
   Math.hypot(x - SPACE.x, y - SPACE.y) < SPACE.r;
 
+/** How built up the megacity is at a point: 1 downtown, falling to 0 past the suburbs. */
+export const density = (x: number, y: number): number => {
+  const d = Math.hypot((x - MEGACITY.x) / MEGACITY.rx, (y - MEGACITY.y) / MEGACITY.ry);
+  // Ragged edges: districts reach out and fields cut in.
+  return (
+    Math.max(0, 1 - d + (fbm(x, y, 46, 62, 3) - 0.5) * 0.45) * (0.7 + fbm(x, y, 40, 61, 3) * 0.6)
+  );
+};
+
+/** Where the megacity stands: built up enough, short of the beach and the volcano. */
 export const inCity = (x: number, y: number): boolean =>
-  x >= STREETS_X[0] - 2 &&
-  x <= STREETS_X[STREETS_X.length - 1] + 1 &&
-  y >= STREETS_Y[0] - 2 &&
-  y <= STREETS_Y[STREETS_Y.length - 1] + 1;
+  density(x, y) > 0.12 && y < coastY(x) - BEACH - 3 && blob(x, y, VOLCANO, 1) > 1.04;
 
 export const groundAt = (x: number, y: number): Ground => {
   if (inSpace(x, y)) {
@@ -66,8 +67,8 @@ export const groundAt = (x: number, y: number): Ground => {
   if (blob(x, y, VOLCANO, 1) < 1) {
     return 'ash';
   }
-  if (blob(x, y, RUINS, 4) < 1) {
-    return 'ruin';
+  if (blob(x, y, RIFT, 4) < 1.18) {
+    return 'rift';
   }
   if (inCity(x, y)) {
     return 'city';
@@ -110,7 +111,7 @@ export const clearance = (p: Pt): { path: number; node: number } => ({
  * sinks to the shore. The light reads it for relief.
  */
 export const heightAt = (x: number, y: number): number => {
-  let h = fbm(x, y, 72, 3) * 0.5;
+  let h = fbm(x, y, 90, 3) * 0.5;
   const v = 1 - blob(x, y, VOLCANO, 1);
   if (v > 0) {
     // The cone, ribbed by gullies running down from the top.
@@ -118,10 +119,29 @@ export const heightAt = (x: number, y: number): number => {
     h += 0.9 * v ** 1.2 + 0.06 * v * Math.sin(a * 13 + fbm(x, y, 20, 9) * 6);
   }
   const crest = toPath({ x, y }, CREST);
-  h += 0.55 * Math.exp(-((crest / 18) ** 2)) * (0.5 + fbm(x, y, 14, 5));
+  h += 0.55 * Math.exp(-((crest / 22) ** 2)) * (0.5 + fbm(x, y, 17, 5));
   const shore = coastY(x) - y;
-  return h * Math.min(1, Math.max(0, shore / 40));
+  return h * Math.min(1, Math.max(0, shore / 50));
 };
 
 /** Whether a point keeps clear of every path by `d` pixels. */
 export const offPath = (q: Pt, d: number) => LEGS.every(leg => toPath(q, leg) > d);
+
+/** Points every half pixel along a polyline, bent a little by noise so it never runs ruler-straight. */
+export const along = (path: readonly Pt[], wobble: number, seed: number): Pt[] => {
+  const out: Pt[] = [];
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1];
+    const b = path[i];
+    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * 2);
+    for (let k = 0; k < n; k++) {
+      const x = a.x + ((b.x - a.x) * k) / n;
+      const y = a.y + ((b.y - a.y) * k) / n;
+      out.push({
+        x: x + (noise(x, y, 11, seed) - 0.5) * wobble,
+        y: y + (noise(x, y, 11, seed + 1) - 0.5) * wobble,
+      });
+    }
+  }
+  return out;
+};

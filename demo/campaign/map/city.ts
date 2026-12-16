@@ -1,170 +1,281 @@
-// Highline from above: a grid of streets with their sidewalks, each block cut into lots, each
-// lot a building of its own height. Its roof has a lit parapet and machines (vents, cooling
-// units, tanks, antennas); its south face shows a band of windows, some lit; it casts its shadow.
+// Highline's megacity seen from above: a grid of avenues and streets with bridges over the river,
+// an elevated highway across it, a downtown core of glass and steel towers with long shadows,
+// mid-rise districts round it, then suburbs of small houses thinning out into the fields.
+import type { Material, Pt } from './data';
 import { NODES } from './data';
-import type { Material } from './data';
-import type { Pt } from './data';
-import { hash, noise, raise, rect, set, tone } from './pixels';
+import { hash, matAt, noise, raise, set, tone } from './pixels';
 import type { Pixels } from './pixels';
-import { STREET, STREETS_X, STREETS_Y } from './terrain';
+import { prism } from './relief';
+import { along, density, offPath, toPath } from './terrain';
 import type { Land } from './world';
 
-const ROOFS: readonly Material[] = ['roof', 'roof', 'roof', 'brick', 'copper', 'concrete'];
+/** Avenues run north-south every AVENUE pixels, streets east-west every STREET_GAP. */
+const AVENUE = 24;
+const AVENUE_W = 4;
+const AVENUE_X = 12;
+const STREET_GAP = 21;
+const STREET_W = 3;
+const STREET_Y = 213;
 
-const inBand = (v: number, centres: readonly number[]) =>
-  centres.some(c => v >= c - STREET / 2 && v < c + STREET / 2);
+/** The elevated highway across the city and over the river, to the hills. */
+const HIGHWAY: readonly Pt[] = [
+  { x: 0, y: 178 },
+  { x: 70, y: 172 },
+  { x: 150, y: 182 },
+  { x: 222, y: 168 },
+  { x: 262, y: 160 },
+  { x: 292, y: 162 },
+];
 
-/** The streets: asphalt with a faint centre line, sidewalks along the blocks. */
-const streets = (p: Pixels) => {
-  const x0 = STREETS_X[0] - 2;
-  const x1 = STREETS_X[STREETS_X.length - 1] + 1;
-  const y0 = STREETS_Y[0] - 2;
-  const y1 = STREETS_Y[STREETS_Y.length - 1] + 1;
-  for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      const sx = inBand(x, STREETS_X);
-      const sy = inBand(y, STREETS_Y);
-      if (sx || sy) {
-        const line =
-          (sy && !sx && STREETS_Y.includes(y) && x % 6 < 3) ||
-          (sx && !sy && STREETS_X.includes(x) && y % 6 < 3);
-        set(p, x, y, 'asphalt', line ? 4 : 2 + (hash(x, y, 81) < 0.15 ? 1 : 0));
-      } else {
-        set(p, x, y, 'walk', 2);
-      }
-    }
-  }
-};
+const mod = (v: number, n: number) => ((v % n) + n) % n;
+const onAvenue = (x: number) => mod(x - AVENUE_X, AVENUE) < AVENUE_W;
+const onStreet = (y: number) => mod(y - STREET_Y, STREET_GAP) < STREET_W;
 
-/** One building on the lot [x, x + w) x [y, y + h), `tall` pixels high. */
-const building = (
-  p: Pixels,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  tall: number,
-  seed: number,
-  windows: Pt[],
-) => {
-  const roofM = ROOFS[Math.floor(hash(seed, 1) * ROOFS.length)];
-  const face = Math.min(h - 3, Math.max(1, Math.round(tall / 3)));
-  const roofH = h - face;
-  const base = 0.4 + hash(seed, 2) * 0.25;
-  for (let j = 0; j < roofH; j++) {
-    for (let i = 0; i < w; i++) {
-      // The parapet: lit on the top and left edges, in shade on the others.
-      const edge = j == 0 || i == 0 ? 0.3 : j == roofH - 1 || i == w - 1 ? -0.25 : 0;
-      tone(p, x + i, y + j, roofM, base + edge + (noise(x + i, y + j, 3, seed) - 0.5) * 0.12);
-      raise(p, x + i, y + j, tall);
-    }
-  }
-  // The south face: dark wall, rows of windows, some lit.
-  for (let j = 0; j < face; j++) {
-    for (let i = 0; i < w; i++) {
-      const wx = x + i;
-      const wy = y + roofH + j;
-      raise(p, wx, wy, tall);
-      if (tall > 4 && i % 2 == 1 && i < w - 1 && hash(wx, wy, seed) < 0.3) {
-        set(p, wx, wy, 'light', 1 + Math.floor(hash(wx, wy, 5) * 3));
-        windows.push({ x: wx, y: wy });
-      } else {
-        set(p, wx, wy, roofM, 0);
-      }
-    }
-  }
-  // Roof machines, placed by the lot's own numbers.
-  const spots = Math.floor((w * roofH) / 30) + 1;
-  for (let k = 0; k < spots; k++) {
-    const ax = x + 1 + Math.floor(hash(seed, 10 + k) * Math.max(1, w - 4));
-    const ay = y + 1 + Math.floor(hash(seed, 20 + k) * Math.max(1, roofH - 4));
-    const kind = hash(seed, 30 + k);
-    if (kind < 0.35) {
-      // A cooling unit: a light box with its fan dark.
-      rect(p, ax, ay, 3, 2, 'concrete', 5);
-      set(p, ax + 1, ay, 'concrete', 1);
-      raise(p, ax + 2, ay + 1, tall + 1);
-    } else if (kind < 0.6) {
-      set(p, ax, ay, 'asphalt', 0);
-      set(p, ax + 1, ay, 'asphalt', 0);
-    } else if (kind < 0.8 && w > 6 && roofH > 5) {
-      // A water tank: a small lit disc.
-      set(p, ax + 1, ay, 'concrete', 5);
-      set(p, ax, ay + 1, 'concrete', 5);
-      set(p, ax + 1, ay + 1, 'concrete', 4);
-      set(p, ax + 2, ay + 1, 'concrete', 3);
-      set(p, ax + 1, ay + 2, 'concrete', 2);
-      raise(p, ax + 2, ay + 2, tall + 2);
-    } else if (tall > 5) {
-      // An antenna on a tall tower: a thin mast whose shadow runs long.
-      set(p, ax, ay, 'white', 2);
-      raise(p, ax, ay, tall + 5);
-    }
-  }
-};
-
-/** A city park: lawn, paths crossing it, round tree crowns. */
-const park = (p: Pixels, x: number, y: number, w: number, h: number) => {
-  for (let j = 0; j < h; j++) {
-    for (let i = 0; i < w; i++) {
-      const path = i == Math.floor(w / 2) || j == Math.floor(h / 2);
-      if (path) {
-        set(p, x + i, y + j, 'walk', 2);
-      } else {
-        tone(p, x + i, y + j, 'grass', 0.55 + (hash(x + i, y + j, 8) - 0.5) * 0.25);
-      }
-    }
-  }
-  for (let k = 0; k < 9; k++) {
-    const cx = x + 2 + hash(k, 1, 85) * (w - 4);
-    const cy = y + 2 + hash(k, 2, 85) * (h - 4);
-    for (let j = -2; j <= 2; j++) {
-      for (let i = -2; i <= 2; i++) {
-        const d = Math.hypot(i, j) / 2.2;
-        if (d <= 1) {
-          tone(p, cx + i, cy + j, 'forest', 0.35 + (-i - j) * 0.12 + (1 - d) * 0.3);
-          raise(p, cx + i, cy + j, 2);
-        }
-      }
-    }
-  }
-};
-
-/** Highline; returns its lit windows. */
-export const city = ({ p }: Land): Pt[] => {
-  streets(p);
-  const windows: Pt[] = [];
-  const node = NODES[0];
-  for (let j = 0; j + 1 < STREETS_Y.length; j++) {
-    for (let i = 0; i + 1 < STREETS_X.length; i++) {
-      const x0 = STREETS_X[i] + 4;
-      const x1 = STREETS_X[i + 1] - 3;
-      const y0 = STREETS_Y[j] + 4;
-      const y1 = STREETS_Y[j + 1] - 3;
-      // One block is a park: lawn and trees, no building.
-      if (i == 3 && j == 0) {
-        park(p, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+/** The streets, sidewalks, yards and bridges under the buildings. */
+const ground = ({ p, at }: Land, lights: Pt[]) => {
+  for (let y = 0; y < p.h; y++) {
+    for (let x = 0; x < p.w; x++) {
+      if (at(x, y) != 'city') {
         continue;
       }
-      // Each block in one to three lots across, one or two down, split by alleys.
-      const cols = 1 + Math.floor(hash(i, j, 90) * 2.5);
-      const rows = y1 - y0 > 12 && hash(i, j, 91) < 0.5 ? 2 : 1;
-      const lw = (x1 - x0 + 1) / cols;
-      const lh = (y1 - y0 + 1) / rows;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const lx = Math.round(x0 + c * lw);
-          const ly = Math.round(y0 + r * lh);
-          const w = Math.round(x0 + (c + 1) * lw) - lx - 1;
-          const h = Math.round(y0 + (r + 1) * lh) - ly - 1;
-          const seed = i * 97 + j * 31 + r * 7 + c;
-          // Towers rise in the middle of the city, lower blocks round it.
-          const centre = Math.hypot(lx - node.x, ly - node.y);
-          const tall = Math.round(2 + hash(seed, 3) * 4 + Math.max(0, 6 - centre / 12));
-          building(p, lx, ly, w, h, tall, seed, windows);
+      const water = matAt(p, x, y) == 'water';
+      const road = onAvenue(x) || onStreet(y) || !offPath({ x, y }, 2.2);
+      const d = density(x, y);
+      if (road) {
+        if (water) {
+          // A bridge: a lit concrete deck, raised over the water.
+          tone(p, x, y, 'concrete', 0.7);
+          raise(p, x, y, 2);
+          continue;
+        }
+        const centre = mod(x - AVENUE_X, AVENUE) == 1 || mod(y - STREET_Y, STREET_GAP) == 1;
+        tone(p, x, y, 'asphalt', centre && (x + y) % 4 < 2 ? 0.75 : 0.35 + hash(x, y, 81) * 0.1);
+        // Street lights along the kerbs.
+        const kerb = mod(x - AVENUE_X, AVENUE) == 0 || mod(y - STREET_Y, STREET_GAP) == 0;
+        if (kerb && (x + y) % 6 == 0 && d > 0.2) {
+          set(p, x, y, 'light', 2);
+          lights.push({ x, y });
+        }
+      } else if (!water) {
+        if (d < 0.3) {
+          tone(p, x, y, 'grass', 0.45 + noise(x, y, 4, 82) * 0.3);
+        } else {
+          tone(p, x, y, 'concrete', 0.62 + hash(x, y, 83) * 0.12);
         }
       }
     }
   }
-  return windows;
+};
+
+/** The elevated highway: a concrete deck with lane marks, standing 3 high. */
+const highway = ({ p, at }: Land) => {
+  for (const q of along(HIGHWAY, 0, 90)) {
+    for (let j = -2; j <= 2; j++) {
+      const x = Math.round(q.x);
+      const y = Math.round(q.y + j);
+      const g = at(x, y);
+      if (g != 'city' && g != 'land') {
+        continue;
+      }
+      const edge = Math.abs(j) == 2;
+      const lane = j == 0 && x % 5 < 3;
+      tone(p, x, y, edge ? 'concrete' : 'asphalt', edge ? 0.85 : lane ? 0.9 : 0.5);
+      raise(p, x, y, 3);
+    }
+  }
+};
+
+interface Building {
+  x: number;
+  y: number;
+  w: number;
+  d: number;
+  h: number;
+  roof: Material;
+  face: Material;
+}
+
+/** Whether a lot is free to build on: in the city or the fields, dry, off the paths and the highway. */
+const free = ({ p, at }: Land, b: Building) => {
+  const want = b.h > 2 ? 'city' : at(b.x, b.y) == 'city' ? 'city' : 'land';
+  for (const [i, j] of [
+    [0, 0],
+    [b.w - 1, 0],
+    [0, b.d - 1],
+    [b.w - 1, b.d - 1],
+    [b.w >> 1, b.d >> 1],
+  ]) {
+    const q = { x: b.x + i, y: b.y + j };
+    if (at(q.x, q.y) != want || matAt(p, q.x, q.y) == 'water' || !offPath(q, 3)) {
+      return false;
+    }
+    if (toPath(q, HIGHWAY) < 4.5 || Math.hypot(q.x - NODES[0].x, q.y - NODES[0].y) < 9) {
+      return false;
+    }
+  }
+  return true;
+};
+
+/** Downtown: one to four towers a block, taller towards the core. */
+const towers = (out: Building[], bx: number, by: number, bw: number, bd: number, d: number) => {
+  const seed = hash(bx, by, 84);
+  // The core: one great tower a block.
+  const core = d > 0.85;
+  const lw = Math.floor(bw / (core || seed < 0.3 ? 1 : 2));
+  const ld = Math.floor(bd / (core || seed < 0.6 ? 1 : 2));
+  for (let j = 0; j + ld <= bd; j += ld) {
+    for (let i = 0; i + lw <= bw; i += lw) {
+      const x = bx + i + 1;
+      const y = by + j + 1;
+      const r = hash(x, y, 85);
+      const h = Math.round(16 + (d - 0.62) * 110 * (0.5 + r) + r * 10);
+      const glass = r < 0.6;
+      // Each tower stands back from its lot's edges, on a plaza its shadow falls across.
+      out.push({
+        x: x + 1,
+        y: y + 1,
+        w: lw - 4,
+        d: ld - 4,
+        h,
+        roof: glass ? 'roof' : 'concrete',
+        face: glass ? 'glass' : 'metal',
+      });
+    }
+  }
+};
+
+/** Mid-rise districts: blocks of flats and offices. */
+const flats = (out: Building[], bx: number, by: number, bw: number, bd: number, d: number) => {
+  const lw = Math.floor(bw / (hash(bx, by, 84) < 0.5 ? 2 : 3));
+  const ld = Math.floor(bd / 2);
+  for (let j = 0; j + ld <= bd; j += ld) {
+    for (let i = 0; i + lw <= bw; i += lw) {
+      const x = bx + i + 1;
+      const y = by + j + 1;
+      const r = hash(x, y, 86);
+      const roof: Material =
+        r < 0.3 ? 'brick' : r < 0.55 ? 'roof' : r < 0.8 ? 'concrete' : 'copper';
+      out.push({
+        x,
+        y,
+        w: lw - 1,
+        d: ld - 1,
+        h: Math.round(4 + d * 14 * (0.4 + r)),
+        roof,
+        face: roof,
+      });
+    }
+  }
+};
+
+/** Suburbs: small houses in their yards, fewer towards the edge. */
+const suburb = (out: Building[], bx: number, by: number, bw: number, bd: number, d: number) => {
+  for (let j = 1; j + 4 <= bd; j += 6) {
+    for (let i = 1; i + 4 <= bw; i += 6) {
+      const x = bx + i;
+      const y = by + j;
+      if (hash(x, y, 87) < d * 3) {
+        const roof: Material = hash(x, y, 88) < 0.6 ? 'brick' : 'roof';
+        out.push({ x, y, w: 4, d: 3, h: 2, roof, face: roof });
+      }
+    }
+  }
+};
+
+/** Splits each block into lots by its density and picks a building for each. */
+const plan = (land: Land): Building[] => {
+  const out: Building[] = [];
+  const bw = AVENUE - AVENUE_W;
+  const bd = STREET_GAP - STREET_W;
+  for (let by = STREET_Y + STREET_W - STREET_GAP * 5; by < land.p.h; by += STREET_GAP) {
+    for (let bx = AVENUE_X + AVENUE_W - AVENUE; bx < land.p.w; bx += AVENUE) {
+      const d = density(bx + bw / 2, by + bd / 2);
+      if (d > 0.62) {
+        towers(out, bx, by, bw, bd, d);
+      } else if (d > 0.3) {
+        flats(out, bx, by, bw, bd, d);
+      } else if (d > 0.1) {
+        suburb(out, bx, by, bw, bd, d);
+      }
+    }
+  }
+  // A few houses scattered past the suburbs, in the fields.
+  for (let k = 0; k < 900; k++) {
+    const x = Math.floor(hash(k, 1, 93) * land.p.w);
+    const y = Math.floor(hash(k, 2, 93) * land.p.h);
+    const d = density(x, y);
+    if (d > 0.04 && d < 0.14) {
+      const roof: Material = hash(k, 3, 93) < 0.6 ? 'brick' : 'roof';
+      out.push({ x, y, w: 3, d: 2, h: 2, roof, face: roof });
+    }
+  }
+  return out.filter(b => b.w > 1 && b.d > 1 && free(land, b));
+};
+
+/** A house: its roof lit on the north slope, shaded on the south. */
+const house = (p: Pixels, b: Building) => {
+  prism(p, b.x, b.y, b.w, b.d, b.h, b.roof, 0, 0, 1, 0.8);
+  for (let i = 0; i < b.w; i++) {
+    tone(p, b.x + i, b.y - b.h, b.roof, 0.95);
+    tone(p, b.x + i, b.y - b.h + b.d - 1, b.roof, 0.45);
+  }
+};
+
+/** A building: its volume, its south face's windows, roof machines, a beacon on the tallest. */
+const building = (p: Pixels, b: Building, windows: Pt[], beacons: Pt[]) => {
+  if (b.h <= 2) {
+    house(p, b);
+    return;
+  }
+  const tower = b.h > 12;
+  const lean = tower ? 0.4 : 0.45;
+  prism(p, b.x, b.y, b.w, b.d, b.h, b.roof, 0, 0, lean, tower ? 0.55 : 0.7);
+  const fh = Math.round(b.h * lean);
+  const top = b.y - fh;
+  // The south face in its own material, with rows of windows.
+  for (let j = 0; j < fh; j++) {
+    for (let i = 0; i < b.w; i++) {
+      const x = b.x + i;
+      const y = b.y + b.d - fh + j;
+      const window = j % 2 == 1 && i % 2 == 1 && i < b.w - 1 && j < fh - 1;
+      if (!window) {
+        tone(p, x, y, b.face, 0.32 + (i == 0 ? 0.08 : 0) - (j / fh) * 0.1);
+      } else if (hash(x, y, 89) < (tower ? 0.4 : 0.28)) {
+        set(p, x, y, 'light', 2 + (hash(x, y, 90) < 0.3 ? 1 : 0));
+        windows.push({ x, y });
+      } else {
+        set(p, x, y, b.face, 1);
+      }
+    }
+  }
+  // A roof machine: an AC unit and its shadow.
+  if (b.w > 4 && b.d > 3) {
+    const ax = b.x + 1 + Math.floor(hash(b.x, b.y, 91) * (b.w - 3));
+    const ay = top + 1 + Math.floor(hash(b.x, b.y, 92) * (b.d - 2));
+    set(p, ax, ay, 'concrete', 6);
+    set(p, ax + 1, ay, 'concrete', 3);
+    set(p, ax + 1, ay + 1, 'asphalt', 0);
+  }
+  if (b.h > 30) {
+    // The tallest carry a mast and a red beacon.
+    const mx = b.x + (b.w >> 1);
+    const my = top + (b.d >> 1);
+    set(p, mx, my, 'metal', 7);
+    set(p, mx, my - 1, 'metal', 5);
+    beacons.push({ x: mx, y: my - 2 });
+  }
+};
+
+/** Paints the megacity; returns its lit windows and street lights, and its towers' beacons. */
+export const city = (land: Land): { windows: Pt[]; beacons: Pt[] } => {
+  const windows: Pt[] = [];
+  const beacons: Pt[] = [];
+  ground(land, windows);
+  highway(land);
+  const buildings = plan(land);
+  buildings.sort((a, b) => a.y + a.d - (b.y + b.d));
+  for (const b of buildings) {
+    building(land.p, b, windows, beacons);
+  }
+  return { windows, beacons };
 };

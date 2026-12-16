@@ -1,33 +1,13 @@
 // What stands on the ground, in the order it is laid: the river, the woods, the roads under the
 // paths, then each stage's site (city.ts, coast.ts, sky.ts, north.ts).
 import { LEGS, RIVER } from './data';
-import type { Pt } from './data';
 import { fbm, hash, matAt, noise, raise, set, shade, tone } from './pixels';
-import { clearance } from './terrain';
-import type { Land } from './world';
+import { along, clearance } from './terrain';
+import type { Land, Moving } from './world';
 import { city } from './city';
 import { coast } from './coast';
 import { sky } from './sky';
 import { north } from './north';
-
-/** Points every half pixel along a polyline, bent a little by noise so it never runs ruler-straight. */
-export const along = (path: readonly Pt[], wobble: number, seed: number): Pt[] => {
-  const out: Pt[] = [];
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1];
-    const b = path[i];
-    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * 2);
-    for (let k = 0; k < n; k++) {
-      const x = a.x + ((b.x - a.x) * k) / n;
-      const y = a.y + ((b.y - a.y) * k) / n;
-      out.push({
-        x: x + (noise(x, y, 11, seed) - 0.5) * wobble,
-        y: y + (noise(x, y, 11, seed + 1) - 0.5) * wobble,
-      });
-    }
-  }
-  return out;
-};
 
 /** The river: dark water in a band, its banks a shade darker. */
 const river = ({ p, at }: Land) => {
@@ -143,13 +123,19 @@ const roads = ({ p, at }: Land) => {
 };
 
 /** Lays every site; returns the spots the animation lights. */
-export const sites = (land: Land): { windows: Pt[]; lava: Pt[] } => {
+export const sites = (land: Land): Moving => {
   river(land);
   woods(land);
   roads(land);
-  const windows = city(land);
+  const town = city(land);
   coast(land);
   sky(land);
-  const lava = north(land);
-  return { windows, lava };
+  const n = north(land);
+  return {
+    windows: [...town.windows, ...n.lights],
+    beacons: [...town.beacons, ...n.beacons],
+    lava: n.lava,
+    embers: n.embers,
+    swirl: n.swirl,
+  };
 };

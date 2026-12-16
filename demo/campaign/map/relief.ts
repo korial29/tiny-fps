@@ -11,7 +11,8 @@ export const FACE = 0.3;
 
 /**
  * A box of footprint (x, y, w, d) and height h: its top face drawn h pixels up, its south face
- * below it. `top` and `face` shift the two tones for variety.
+ * below it. `top` and `face` shift the two tones for variety; `lean` scales the drawn height,
+ * `shadow` the cast shadow's length, both against h.
  */
 export const prism = (
   p: Pixels,
@@ -23,7 +24,12 @@ export const prism = (
   m: Material,
   top = 0,
   face = 0,
+  lean = 1,
+  shadow = 0.7,
 ) => {
+  // A tall tower leans less than its height: the view is from high above.
+  const tall = h;
+  h = Math.round(h * lean);
   for (let j = 0; j < d; j++) {
     for (let i = 0; i < w; i++) {
       const edge =
@@ -44,8 +50,8 @@ export const prism = (
       );
     }
   }
-  // Shadows reach about two thirds of the height: the light is high.
-  const cast = Math.ceil(h * 0.7);
+  // Shadows reach about two thirds of the height by default: the light is high.
+  const cast = Math.ceil(tall * shadow);
   for (let j = -h; j < d; j++) {
     for (let i = 0; i < w; i++) {
       raise(p, x + i, y + j, cast);
@@ -57,14 +63,22 @@ export const prism = (
  * Arched openings in a south face whose ground line is `y`: dark from the floor to `h - 2` up,
  * rounded at the top, `w` wide.
  */
-export const arch = (p: Pixels, x: number, y: number, w: number, h: number, m: Material) => {
+export const arch = (
+  p: Pixels,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  m: Material,
+  lvl = 0,
+) => {
   for (let j = 0; j < h - 1; j++) {
     for (let i = 0; i < w; i++) {
       const top = j == h - 2;
       if (top && w > 2 && (i == 0 || i == w - 1)) {
         continue;
       }
-      set(p, x + i, y - 1 - j, m, 0);
+      set(p, x + i, y - 1 - j, m, lvl);
     }
   }
 };

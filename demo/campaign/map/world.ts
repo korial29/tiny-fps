@@ -7,19 +7,30 @@ import { dither, fbm, hash, noise, pixels, set, shadows, tone } from './pixels';
 import type { Pixels } from './pixels';
 import { coastY, groundAt, heightAt } from './terrain';
 import type { Ground } from './terrain';
+import type { Swirl } from './rift';
 import { sites } from './sites';
 
-export interface World {
+/** What the sites hand back for the ambient animation. */
+export interface Moving {
+  /** Lit windows and lights, going on and off. */
+  windows: Pt[];
+  /** Red beacons on the towers and the palace, blinking. */
+  beacons: Pt[];
+  /** Lava pixels that flicker. */
+  lava: Pt[];
+  /** Embers rising in the rift. */
+  embers: Pt[];
+  /** The rift's rim, its highlights swirling round. */
+  swirl: Swirl[];
+}
+
+export interface World extends Moving {
   /** The still map: ground and sites, no path, node or hero. */
   base: Pixels;
   /** Spots of open sea that glint in turn. */
   glints: Pt[];
   /** Stars that twinkle. */
   stars: Pt[];
-  /** Highline's lit windows, going on and off. */
-  windows: Pt[];
-  /** Lava pixels that flicker. */
-  lava: Pt[];
 }
 
 /** What the painters share: the buffer, each pixel's ground and height, its light. */
@@ -117,7 +128,7 @@ const build = (): World => {
     }
   }
   const lit = sites({ p, at, light });
-  shadows(p);
+  shadows(p, 3);
   // The air along the planet's rim: bright at the edge, fading onto the ground and into space.
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {

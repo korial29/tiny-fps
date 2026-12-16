@@ -170,6 +170,28 @@ const ambient = (g: CanvasRenderingContext2D, t: number) => {
       g.fillRect(p.x, p.y, 1, 1);
     }
   });
+  // Beacons blink once a second, each at its own time.
+  g.fillStyle = PAL.beacon;
+  w.beacons.forEach((p, i) => {
+    if ((t + hash(i, 7)) % 1 < 0.35) {
+      g.fillRect(p.x, p.y, 1, 1);
+    }
+  });
+  // The rift's highlights swirl round its rim.
+  g.fillStyle = PAL.swirl;
+  w.swirl.forEach(p => {
+    if (Math.cos(p.a * 2 - t * 1.6) > 0.94) {
+      g.fillRect(p.x, p.y, 1, 1);
+    }
+  });
+  // Embers rise from the lava and fade.
+  g.fillStyle = PAL.ember;
+  w.embers.forEach((p, i) => {
+    const k = (t * 0.4 + hash(i, 8)) % 1;
+    if (k < 0.8) {
+      g.fillRect(p.x + Math.round(Math.sin(t * 2 + i) * 1.2), p.y - Math.round(k * 14), 1, 1);
+    }
+  });
 };
 
 /**

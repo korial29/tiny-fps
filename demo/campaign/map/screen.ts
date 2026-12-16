@@ -1,5 +1,5 @@
 // The campaign's progress as an overworld map (the user, 2026-12-16): the map, a caption naming
-// the node under the pointer or the focus, and beside it a panel with the lives, the class and the
+// the node under the pointer or the focus, and under it a panel with the lives, the class and the
 // level, each stage's wins and attempts, and Continue or Abandon (asked twice).
 import { STAGES } from '../../../src/client/campaign/data';
 import { tally } from '../../../src/client/campaign/state';

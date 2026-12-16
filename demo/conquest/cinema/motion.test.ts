@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { createMotion } from './motion';
+
+/** A 20 x 10 picture: dark blue, a warm light at (5, 5), a blue light at (15, 5). */
+const picture = () => {
+  const w = 20;
+  const d = new Uint8ClampedArray(w * 10 * 4);
+  for (let i = 0; i < w * 10; i++) {
+    d.set([10, 12, 40, 255], i * 4);
+  }
+  d.set([250, 200, 90, 255], (5 * w + 5) * 4);
+  d.set([60, 140, 250, 255], (5 * w + 15) * 4);
+  return { w, d };
+};
+
+describe('the pictures’ motion', () => {
+  it('moves only the light of its kind, inside its region', () => {
+    const { w, d } = picture();
+    const m = createMotion(d, w, [
+      { kind: 'glow', x: 0, y: 0, w: 20, h: 10 },
+      { kind: 'scan', x: 10, y: 0, w: 10, h: 10 },
+    ]);
+    expect(m.count).toBe(2);
+    const seen = new Set<number>();
+    for (let t = 0; t < 4; t += 0.1) {
+      const out = d.slice();
+      m.step(t, out);
+      for (let i = 0; i < out.length; i++) {
+        if (out[i] != d[i]) {
+          seen.add(Math.floor(i / 4));
+        }
+      }
+    }
+    expect([...seen].sort((a, b) => a - b)).toEqual([5 * w + 5, 5 * w + 15]);
+  });
+
+  it('bobs a crowd by a pixel, its own colours only', () => {
+    const w = 8;
+    const d = new Uint8ClampedArray(w * 8 * 4);
+    for (let i = 0; i < w * 8; i++) {
+      // Stripes of two crowd colours; the last column a fighter in white.
+      const c = i % w == 7 ? [255, 255, 255] : (i / w) & 1 ? [90, 60, 80] : [40, 30, 50];
+      d.set([...c, 255], i * 4);
+    }
+    const m = createMotion(d, w, [
+      { kind: 'crowd', x: 0, y: 0, w, h: 8, sample: { x: 0, y: 0, w: 4, h: 8 } },
+    ]);
+    let moved = false;
+    for (let t = 0; t < 20; t += 0.5) {
+      const out = d.slice();
+      m.step(t, out);
+      for (let i = 0; i < w * 8; i++) {
+        const same = out.subarray(i * 4, i * 4 + 4).every((v, k) => v == d[i * 4 + k]);
+        if (!same) {
+          moved = true;
+          // From the pixel above, never in the fighter's column.
+          expect(i % w).not.toBe(7);
+          expect([...out.subarray(i * 4, i * 4 + 3)]).toEqual([...d.subarray((i - w) * 4, (i - w) * 4 + 3)]);
+        }
+      }
+    }
+    expect(moved).toBe(true);
+  });
+});

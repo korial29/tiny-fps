@@ -1,0 +1,127 @@
+// A few moving pixels on a story picture (the user, 2026-12-16): drawn from the decoded pixels,
+// no image of its own. Each region picks its pixels by colour once, then each frame rewrites
+// only those: bright warm light that glows, pulses or flickers, a holo-globe's scan line, and a
+// crowd whose heads bob a pixel. Pure: picture.ts puts the frames on the canvas.
+import { CROWD, PERIOD, SCAN, SWING } from './data';
+
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export type MotionKind = 'glow' | 'pulse' | 'flicker' | 'scan' | 'crowd';
+
+export interface Region extends Rect {
+  kind: MotionKind;
+  /** A crowd's: a patch of it alone, whose colours tell the crowd from what stands before it. */
+  sample?: Rect;
+}
+
+const rgb = (d: Uint8ClampedArray, i: number) => (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2];
+const luma = (d: Uint8ClampedArray, i: number) =>
+  0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2];
+/** Light: bright and warm (beams, halos, flames, the gate's gold). */
+const warm = (d: Uint8ClampedArray, i: number) => luma(d, i) > 140 && d[i * 4] > d[i * 4 + 2] + 50;
+/** A hologram: bright and blue. */
+const holo = (d: Uint8ClampedArray, i: number) => luma(d, i) > 70 && d[i * 4 + 2] > d[i * 4] + 40;
+
+/** A small integer hash, for the crowd's bobbing and the flicker's grain. */
+const hash = (a: number, b: number) => {
+  let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35);
+  h ^= h >>> 15;
+  return Math.imul(h, 0x2c1b3c6d) >>> 0;
+};
+
+interface Layer {
+  region: Region;
+  /** The pixels it moves. */
+  at: Int32Array;
+}
+
+export interface Motion {
+  /** The pixels the motion may change, each once. */
+  readonly count: number;
+  /** Writes the frame at `t` seconds into `out` (RGBA, the picture's size): only the moving pixels. */
+  step(t: number, out: Uint8ClampedArray): void;
+}
+
+export const createMotion = (base: Uint8ClampedArray, w: number, regions: readonly Region[]): Motion => {
+  const h = base.length / 4 / w;
+  const layers: Layer[] = regions.map(region => {
+    const crowd = new Set<number>();
+    if (region.sample) {
+      const s = region.sample;
+      for (let y = s.y; y < s.y + s.h; y++) {
+        for (let x = s.x; x < s.x + s.w; x++) {
+          crowd.add(rgb(base, y * w + x));
+        }
+      }
+    }
+    const pick =
+      region.kind == 'crowd'
+        ? (i: number) => crowd.has(rgb(base, i)) && i >= w && crowd.has(rgb(base, i - w))
+        : region.kind == 'scan'
+          ? (i: number) => holo(base, i)
+          : (i: number) => warm(base, i);
+    const at: number[] = [];
+    for (let y = Math.max(0, region.y); y < Math.min(h, region.y + region.h); y++) {
+      for (let x = Math.max(0, region.x); x < Math.min(w, region.x + region.w); x++) {
+        if (pick(y * w + x)) {
+          at.push(y * w + x);
+        }
+      }
+    }
+    return { region, at: Int32Array.from(at) };
+  });
+  const shade = (out: Uint8ClampedArray, i: number, f: number) => {
+    out[i * 4] = base[i * 4] * f;
+    out[i * 4 + 1] = base[i * 4 + 1] * f;
+    out[i * 4 + 2] = base[i * 4 + 2] * f;
+  };
+  return {
+    count: new Set(layers.flatMap(l => [...l.at])).size,
+    step(t, out) {
+      for (const { region: r, at } of layers) {
+        if (r.kind == 'crowd') {
+          const tick = Math.floor(t * CROWD.rate);
+          for (const i of at) {
+            const x = i % w;
+            const col = Math.floor(x / CROWD.block);
+            const row = Math.floor((i / w - r.y) / CROWD.row);
+            const key = col * 131 + row;
+            // A head a pixel down: the pixel above's colour.
+            const src = hash(key, tick + (hash(key, 7) & 3)) % CROWD.odds == 0 ? i - w : i;
+            out.set(base.subarray(src * 4, src * 4 + 3), i * 4);
+          }
+        } else if (r.kind == 'glow' || r.kind == 'pulse') {
+          const k = (2 * Math.PI) / PERIOD[r.kind];
+          for (const i of at) {
+            // A glow's wave runs along the beams; a pulse breathes as one, rising up the gate.
+            const phase = r.kind == 'glow' ? ((i % w) + i / w) * 0.06 : (i / w) * 0.012;
+            shade(out, i, 1 + SWING[r.kind] * Math.sin(t * k - phase));
+          }
+        } else if (r.kind == 'flicker') {
+          const tick = Math.floor(t * 12);
+          const n = Math.sin(t * 13) * 0.6 + Math.sin(t * 29 + 1.3) * 0.4;
+          for (const i of at) {
+            // The flame's tip flickers most; a few pixels go out a frame.
+            const up = 1 - (Math.floor(i / w) - r.y) / r.h;
+            const grain = hash(i, tick) % 9 == 0 ? -0.25 : 0;
+            shade(out, i, 1 + SWING.flicker * n * (0.4 + up) + grain * up);
+          }
+        } else {
+          const span = r.h + SCAN.half * 4;
+          const line = r.y - SCAN.half * 2 + ((t * SCAN.speed) % span);
+          const tick = Math.floor(t * 10);
+          for (const i of at) {
+            const near = Math.max(0, 1 - Math.abs(Math.floor(i / w) - line) / SCAN.half);
+            const grain = hash(i, tick) % 11 == 0 ? -0.12 : 0;
+            shade(out, i, 1 + SWING.scan * near + grain);
+          }
+        }
+      }
+    },
+  };
+};

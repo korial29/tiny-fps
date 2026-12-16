@@ -1,0 +1,61 @@
+// The cinematics' pause menu (the user, 2026-12-16): Escape opens it over the scene, Resume or
+// Escape again closes it, Quit to title leaves the conquest as saved (store.ts saves each change
+// as it happens, so leaving the scenes loses nothing and is no defeat).
+
+export interface Pause {
+  readonly el: HTMLElement;
+  readonly open: boolean;
+  show(): void;
+  hide(): void;
+  /** Escape: opens it, or closes it when open. */
+  toggle(): void;
+}
+
+export const createPause = (on: { quit(): void }): Pause => {
+  const el = document.createElement('div');
+  el.className = 'cine-pause';
+  el.hidden = true;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', 'Paused');
+  el.innerHTML =
+    `<div class="cine-pause-box"><h2>Paused</h2><p>Your conquest is saved as it stands.</p>` +
+    `<button type="button" class="primary" data-resume>Resume</button>` +
+    `<button type="button" data-quit>Quit to title</button></div>`;
+  /** The element that had the focus before the menu: it gets it back. */
+  let before: Element | null = null;
+  const pause: Pause = {
+    el,
+    get open() {
+      return !el.hidden;
+    },
+    show() {
+      if (!el.hidden) {
+        return;
+      }
+      before = document.activeElement;
+      el.hidden = false;
+      el.querySelector<HTMLButtonElement>('[data-resume]')!.focus();
+    },
+    hide() {
+      if (el.hidden) {
+        return;
+      }
+      el.hidden = true;
+      if (before instanceof HTMLElement && before.isConnected) {
+        before.focus();
+      }
+      before = null;
+    },
+    toggle: () => (pause.open ? pause.hide() : pause.show()),
+  };
+  el.querySelector('[data-resume]')!.addEventListener('click', () => pause.hide());
+  el.querySelector('[data-quit]')!.addEventListener('click', () => {
+    el.hidden = true;
+    before = null;
+    on.quit();
+  });
+  // A click on the dimmed scene around the box resumes too.
+  el.addEventListener('click', e => e.target == el && pause.hide());
+  return pause;
+};

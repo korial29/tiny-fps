@@ -1,6 +1,6 @@
 // A campaign's progress and its moves after each match. Pure: the page saves it (store.ts).
 import type { Rules } from '../../shared/types';
-import { CLASSES, LIVES, SKILLS, STAGES } from './data';
+import { CLASSES, LIVES, SKILLS, STAGES, SURVIVE_WAVES } from './data';
 import type { Stage } from './data';
 
 /** One match played: the stage's index and whether it was won. */
@@ -57,8 +57,20 @@ export const tally = (c: Campaign, stage: number): { won: number; played: number
   return { won: at.filter(r => r.won).length, played: at.length };
 };
 
-/** The room's rules for the current stage: its map held for the match, its mode and bots, the campaign's level. */
+/**
+ * The room's rules for the current stage: its map held for the match, its mode and bots, the
+ * campaign's level, and in survival the waves that win it.
+ */
 export const rulesOf = (c: Campaign): Partial<Rules> | undefined => {
   const s = stageOf(c);
-  return s && { map: s.map, lockMap: true, mode: s.mode, bots: s.bots, botSkill: c.skill };
+  return (
+    s && {
+      map: s.map,
+      lockMap: true,
+      mode: s.mode,
+      bots: s.bots,
+      botSkill: c.skill,
+      ...(s.mode == 'survival' ? { waves: SURVIVE_WAVES } : {}),
+    }
+  );
 };

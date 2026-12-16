@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
-import { CLASSES, LIVES, STAGES } from './data';
+import { CLASSES, LIVES, STAGES, SURVIVE_WAVES } from './data';
 import { begin, done, over, record, rulesOf, stageOf, tally } from './state';
 
 describe('campaign', () => {
@@ -60,6 +60,8 @@ describe('campaign', () => {
       mode: 'survival',
       bots: 8,
       botSkill: 5,
+      waves: SURVIVE_WAVES,
     });
+    expect(rulesOf(begin(ROLE.MARINE, 5))).not.toHaveProperty('waves');
   });
 });

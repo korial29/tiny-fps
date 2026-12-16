@@ -11,6 +11,7 @@ import { hulls } from '../rover/geometry';
 import { leave, ride } from '../rover/seats';
 import { EV, KEY, MODE } from '../types';
 import type { Input, PlayerState, Rover } from '../types';
+import { rejoin } from './escort';
 import { comeBack } from './haven';
 import { spot } from './shared';
 import type { Player } from './shared';
@@ -62,6 +63,10 @@ export const stepping = {
         );
         if (lying && p.state.down === 1 && isDeathmatch(this.rules)) {
           comeBack(this, p);
+        }
+        if (lying && p.state.ev & EV.RESPAWN && p.escort !== undefined) {
+          // An escort comes back beside its owner (room/escort.ts).
+          rejoin(this, p);
         }
         this.ctf.moved(p.state);
         // A hard landing hurts, and counts as nobody's hit; one that puts him down drops his flag.

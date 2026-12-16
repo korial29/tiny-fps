@@ -11,6 +11,8 @@ export interface Player {
   info: PlayerInfo;
   /** A bot's mind: the host plays this player itself (bot.ts). */
   bot?: Bot;
+  /** An escort bot: the id of the human it follows (room/escort.ts). */
+  escort?: number;
   /** A bot's last seq. */
   seq?: number;
   /** The bot this player watches, told what it is up to (the 'bot' text). */

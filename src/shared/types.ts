@@ -640,6 +640,12 @@ export interface Rules {
    * goal, the user, 2026-12-16). Absent, only the clock and being overrun end it.
    */
   waves?: number;
+  /**
+   * A human of rank ESCORT_RANK or more gets an escort, a rank-1 marine bot of his team that follows
+   * him (escort/, the user, 2026-12-16): on in survival and in the conquest's matches, never in a
+   * plain capture the flag or deathmatch, for the teams' balance. Absent: on in survival alone.
+   */
+  escorts?: boolean;
   /** A debug switch of survival: 'only' makes every bot of every wave a crawler (survival/crawler/), from wave 1. */
   crawlers?: 'only';
 }

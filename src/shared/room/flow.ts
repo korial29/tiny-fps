@@ -11,6 +11,8 @@ import { spawn } from '../physics';
 import type { ServerText } from '../protocol/text';
 import { HUMANS, NEUTRAL_COLOR, XENOS, XENO_COLOR, humanRole, isSurvival } from '../survival';
 import type { Conn, PlayerState } from '../types';
+import { flank } from '../escort/slot';
+import { besideOwner, isEscort, owners } from './escort';
 import { haven } from './haven';
 import { SPAWN_CLEAR, SPLAT_COOLDOWN, chosen, cleanName, smallerTeam, unique } from './shared';
 import type { Player } from './shared';
@@ -59,7 +61,14 @@ export const flowing = {
     this.clouds = [];
     shut(this.world);
     this.calm();
-    for (const p of players) {
+    // A rank won or lost on the end screen brings an escort in or sends it out for the new match.
+    let all = players;
+    if (players.filter(isEscort).length !== owners(this, players).length) {
+      this.fill();
+      this.roster();
+      all = this.players();
+    }
+    for (const p of all) {
       const { shots, hits } = p.state;
       p.state = { ...this.place(p.info.id, p.info.team, put, this.kit(p)), shots, hits };
       put.push(p.state);
@@ -86,6 +95,7 @@ export const flowing = {
     picked: Record<string, unknown> = {},
     bot = false,
     side: number = XENOS,
+    owner?: Player,
   ): void {
     // A human takes a bot's place: one goes first, from the larger team.
     if (!bot && this.players().some(p => p.bot)) {
@@ -105,19 +115,26 @@ export const flowing = {
     // one team in white, the xenomorph bots the other in red. In deathmatch each is his own.
     const survival = isSurvival(this.rules);
     const deathmatch = isDeathmatch(this.rules);
-    const team = deathmatch
-      ? freeTeam(players.map(p => p.info.team))
-      : survival
-        ? bot
-          ? side
-          : HUMANS
-        : smallerTeam(players);
+    // An escort is of its owner's team (room/escort.ts).
+    const team = owner
+      ? owner.info.team
+      : deathmatch
+        ? freeTeam(players.map(p => p.info.team))
+        : survival
+          ? bot
+            ? side
+            : HUMANS
+          : smallerTeam(players);
     const choice = chosen(picked);
     if (survival) {
       choice.role = team === XENOS ? ROLE.XENO : humanRole(choice.role);
     }
-    // A person's rank is his profile's, sent with the join; a bot's comes from its skill.
-    const rank = bot ? botRank(this.rules.botSkill ?? SKILL) : rankFrom(picked.rank);
+    // A person's rank is his profile's, sent with the join; a bot's comes from its skill, an
+    // escort's is given (ESCORT_LEVEL).
+    const rank =
+      bot && picked.rank === undefined
+        ? botRank(this.rules.botSkill ?? SKILL)
+        : rankFrom(picked.rank);
     const player: Player = {
       conn,
       info: {
@@ -148,6 +165,8 @@ export const flowing = {
         ),
         // A survival xenomorph comes in at a lair, far from the humans (room/waves.ts).
         ...(survival && team === XENOS ? this.lair(id) : {}),
+        // An escort comes in beside its owner.
+        ...(owner ? besideOwner(this, owner, flank(id)) : {}),
       },
       since: this.joins++,
       bank: INPUT_BURST,
@@ -155,6 +174,7 @@ export const flowing = {
       by: 0,
       tackled: -TACKLE_COOLDOWN,
       run: -SPLAT_COOLDOWN,
+      ...(owner ? { escort: owner.info.id } : {}),
       // A bot's place among its team's bots (Bot.mate): both teams spread alike.
       ...(bot
         ? {

@@ -9,6 +9,7 @@ import { homeOf } from '../rover/park';
 import { SHIP } from '../ship/constants';
 import type { Errand } from '../sortie';
 import { bunkerErrands } from './bunker';
+import { dismiss, enlistEscort, isEscort, owners, unescorted } from './escort';
 import { RIDE } from '../valet';
 import { modeOf } from '../mode';
 import { PHASE, STATION, armable, inside, presses } from '../station';
@@ -31,7 +32,8 @@ export const thinking = {
       id: q.info.id,
       team: q.info.team,
       state: q.state,
-      ...(q.bot ? { bot: true } : {}),
+      // An escort takes none of its team's roles (squad()): it follows its owner.
+      ...(q.bot && !isEscort(q) ? { bot: true } : {}),
     }));
     const {
       packs = [],
@@ -47,7 +49,7 @@ export const thinking = {
     const first = packs.length + ammo.length + cells.length + vests.length;
     const fury = furies.filter((_, k) => !this.gone[first + k]);
     const plate = plates.filter((_, k) => !this.gone[first + furies.length + k]);
-    const errands = this.errands(players);
+    const errands = this.errands(players.filter(p => !isEscort(p)));
     // Each team's roles, once a tick and before any bot moves: the same for all of them.
     // Nobody has a team in deathmatch.
     const solo = isDeathmatch(this.rules);
@@ -71,6 +73,7 @@ export const thinking = {
     for (const [index, p] of players.entries()) {
       if (p.bot) {
         const me = others[index];
+        const escort = isEscort(p);
         const i = p.bot.think({
           me,
           others: others.filter(o => o !== me),
@@ -79,7 +82,8 @@ export const thinking = {
           balls: this.balls,
           clouds: this.clouds,
           errand: errands.get(p.info.id),
-          car: this.carOf(p),
+          // An escort drives no car away from its owner.
+          car: escort ? undefined : this.carOf(p),
           kit: this.kit(p),
           hunters,
           packs: health,
@@ -87,6 +91,7 @@ export const thinking = {
           squad: squads[p.info.team],
           ...(survival ? { swarm: true } : {}),
           ...(solo ? { solo: true } : {}),
+          ...(escort ? { lead: others.find(o => o.id === p.escort) } : {}),
         });
         p.seq = ((p.seq ?? -1) + 1) & 0xffff;
         // Built only for a bot someone watches.
@@ -231,15 +236,21 @@ export const thinking = {
     }
   },
 
-  /** The players the bots fill the room up to: none with no human. */
+  /**
+   * The players the bots fill the room up to: none with no human. The escorts owed come on top,
+   * their places kept within rules.maxPlayers (room/escort.ts).
+   */
   wanted(this: Room): number {
+    if (!this.size) {
+      return 0;
+    }
+    const owed = owners(this).length;
+    const room = this.rules.maxPlayers - owed;
     if (isSurvival(this.rules)) {
       // The humans' side, allies included, and the wave's xenomorphs (room/waves.ts).
-      return this.size
-        ? Math.min(this.size + this.allies(this.size) + this.horde, this.rules.maxPlayers)
-        : 0;
+      return Math.min(this.size + this.allies(this.size) + this.horde, room) + owed;
     }
-    return this.size ? Math.min(this.rules.bots ?? 0, this.rules.maxPlayers) : 0;
+    return Math.min(this.rules.bots ?? 0, room) + owed;
   },
 
   /**
@@ -257,12 +268,14 @@ export const thinking = {
    * takes an ally's place.
    */
   muster(this: Room, room: number): void {
+    dismiss(this);
     const allies = this.allies(this.size);
     // A zombie takes a place of the horde (survival/crawler/zombie.ts): it neither leaves nor counts here.
     const xenos = this.size ? Math.max(0, this.horde - zombies(this)) : 0;
     for (;;) {
       const players = this.players();
-      const mine = players.filter(p => p.bot && p.info.team === HUMANS);
+      const mine = players.filter(p => p.bot && !isEscort(p) && p.info.team === HUMANS);
+      const lead = unescorted(this, players);
       // With no person left, the zombies go with the rest.
       const theirs = players.filter(
         p => p.bot && p.info.team === XENOS && (!this.size || !isZombie(p.info)),
@@ -280,6 +293,8 @@ export const thinking = {
         this.peers.delete(out.conn);
         this.ctf.leave(out.info.id);
         this.freed.add(out.info.id);
+      } else if (!full && lead) {
+        enlistEscort(this, lead);
       } else if (!full && mine.length < allies) {
         this.enlist(players, HUMANS);
       } else if (!full && theirs.length < xenos) {
@@ -338,24 +353,31 @@ export const thinking = {
 
   /**
    * Bots in and out so that there are `want` players, the humans first, the teams even: a bot comes
-   * on the smaller team and leaves the larger one. In deathmatch the last bot in leaves.
+   * on the smaller team and leaves the larger one. In deathmatch the last bot in leaves. The escorts
+   * owed (room/escort.ts) come first and never leave to make room: the others fill what is left.
    */
   fill(this: Room, want: number = this.wanted()): void {
     if (isSurvival(this.rules)) {
       this.muster(want);
       return;
     }
+    dismiss(this);
+    const left = want - owners(this).length;
     for (;;) {
       const players = this.players();
       const reds = players.filter(p => p.info.team === 0).length;
-      const bots = players.filter(p => p.bot);
-      if (players.length > want && bots.length) {
+      const bots = players.filter(p => p.bot && !isEscort(p));
+      const others = players.filter(p => !isEscort(p)).length;
+      const lead = unescorted(this, players);
+      if (others > left && bots.length) {
         const big = reds > players.length - reds ? 0 : 1;
         const out = bots.reverse().find(p => p.info.team === big) ?? bots[0];
         this.peers.delete(out.conn);
         this.ctf.leave(out.info.id);
         this.freed.add(out.info.id);
-      } else if (players.length < want) {
+      } else if (lead && players.length < this.rules.maxPlayers) {
+        enlistEscort(this, lead);
+      } else if (others < left) {
         this.enlist(players);
       } else {
         return;

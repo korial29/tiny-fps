@@ -3,7 +3,7 @@ import { EXEC } from '../../shared/constants/health';
 import { INTERP_DELAY } from '../../shared/constants/core';
 import { FRAG, parseText } from '../../shared/protocol/text';
 import { decodeSnapshot } from '../../shared/protocol/decode';
-import type { ServerText } from '../../shared/protocol/text';
+import type { ClientText, ServerText } from '../../shared/protocol/text';
 import { MODE } from '../../shared/types';
 import type { Choice, PlayerInfo, Snapshot, SocketLike } from '../../shared/types';
 import { ROLE, buildOf, kitOf, roleOf } from '../../shared/kit';
@@ -110,6 +110,8 @@ export interface NetDeps {
   beast: (id: number) => boolean;
   /** The own deeds' XP (profile/events.ts). */
   xp: XpEvents;
+  /** Sends a message to the host. */
+  send: (m: ClientText) => void;
   /** A hit-stop of the drawn clock only, seconds (Melee.hold). */
   stop?: (seconds: number) => void;
 }
@@ -138,6 +140,7 @@ export const createNet = (
     count,
     beast,
     xp,
+    send,
     stop,
   }: NetDeps,
 ): NonNullable<SocketLike['onmessage']> => {
@@ -394,6 +397,8 @@ export const createNet = (
         xp: xp.end(m, st.you),
         ranks: st.ranks,
       };
+      // The match is over: the host takes the profile's rank now (a promotion), for the next spawn.
+      send({ t: 'body', ...st.picked, rank: xp.rank() });
       if (m.top) {
         // Deathmatch: the line follows the ids at the top.
         audio.say(endLine(m.top, st.you.id));

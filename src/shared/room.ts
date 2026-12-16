@@ -1,3 +1,4 @@
+import { rankFrom } from './rank/ladder';
 import { INPUT_BURST, MAX_REWIND, RULES, SNAP_EVERY, TICK_HZ } from './constants/core';
 import { Ctf } from './ctf';
 import { DEATHMATCH_TIME, FRAG_LIMIT, isDeathmatch } from './deathmatch';
@@ -289,9 +290,15 @@ export class Room {
         // screen alone, and ignored while a match is on; the looks (body, tone, hair) change at
         // any time. It changes at once, and the roster tells everyone; the next match's start puts
         // everyone back at a spawn with the new class's weapons (restart()).
-        const { id, name, team, color, rank } = p.info;
+        const { id, name, team, color } = p.info;
+        let rank = p.info.rank;
         const pick = chosen(msg);
-        if (!this.ctf.over) {
+        if (this.ctf.over) {
+          // The profile's new rank gives the new loadout at the next spawn (the user, 2026-12-16).
+          if (msg.rank !== undefined) {
+            rank = rankFrom(msg.rank);
+          }
+        } else {
           delete pick.role;
           if (p.info.role !== undefined) {
             pick.role = p.info.role;

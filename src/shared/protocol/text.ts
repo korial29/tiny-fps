@@ -12,7 +12,11 @@ export type ClientText =
   /** `rank`: the player's rank (rank/data.ts), 1 to RANK_MAX; absent or invalid reads 1. */
   | ({ t: 'join'; name: string; rank?: number } & Choice)
   | { t: 'map'; map: string }
-  | ({ t: 'body'; body: number } & Choice)
+  /**
+   * `rank`: the player's rank now (his profile may have climbed in the match): taken with a new
+   * class, on the end screen, and ignored while a match is on.
+   */
+  | ({ t: 'body'; body: number; rank?: number } & Choice)
   /** Watch a bot (its id) and get what it is up to, or stop (no id). */
   | { t: 'watch'; id?: number };
 

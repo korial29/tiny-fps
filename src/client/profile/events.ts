@@ -43,6 +43,8 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
   let wave = 0;
   let before = standing(profile.xp());
   return {
+    /** The profile's rank now, for the host's roster (sent on the end screen). */
+    rank: () => profile.rank(),
     /** A frag message: the own player's frag on an enemy is worth XP. */
     frag(m: Frag, you: { id: number; team: number }, teamOf: (id: number) => number | undefined) {
       if (m.by === you.id && m.who !== you.id && teamOf(m.who) !== you.team) {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { END_SCREEN, PLAYER_R, SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { HP_MAX } from '../constants/health';
 import { MOON } from '../moon';
+import { ARM } from '../protocol/arm';
 import { FRAG } from '../protocol/text';
 import { encodeInput } from '../protocol/input';
 import { Room } from '../room';
@@ -161,7 +162,9 @@ describe('Room: the rovers', () => {
     expect(kill.foe.down).toBeGreaterThan(0);
     expect(kill.foe.hp).toBe(0);
     expect(kill.me.hits).toBe(1);
-    expect(kill.told).toEqual([{ t: 'frag', by: 0, who: 1, how: FRAG.VEHICLE, n: 1, first: true }]);
+    expect(kill.told).toEqual([
+      { t: 'frag', by: 0, who: 1, how: FRAG.VEHICLE, arm: ARM.ROVER, n: 1, first: true },
+    ]);
     // The rover is where it would be with nobody in its way, to the bit.
     expect(kill.r).toEqual(free.r);
 

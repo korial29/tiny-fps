@@ -325,7 +325,7 @@ export const createNet = (
         st.names.get(id) ?? 'Someone',
         st.roster.find(p => p.id == id)?.team ?? 0,
       ];
-      hud.feed(who(m.by), who(m.who), m.how);
+      hud.feed(who(m.by), who(m.who), m.how, m.arm);
       // The weapon that put him down throws his limp body its own way (ragdoll/blows.ts).
       tell(m.who, m.how, !!st.match?.players.find(q => q.id == m.by)?.rifled);
       // A glory kill: heard where the victim lies (the user, 2026-11-16).

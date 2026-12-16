@@ -178,7 +178,7 @@ describe('tinyFps, the match through the socket', () => {
 
   it('tells a frag in the feed, and an own one in the middle with its award and the count', () => {
     text({ t: 'frag', by: 1, who: 0, how: FRAG.GUN, n: 1, first: true });
-    expect(q('ol').textContent).toBe('BobkilledAnn');
+    expect(q('ol').textContent).toBe('BobAnn');
     // Not his: no name in the middle, no count.
     expect(q('h2').hidden).toBe(true);
     expect(q('h1').textContent).toBe('FRAGS0');

@@ -6,6 +6,7 @@ import { KITS, ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
 import { felled } from '../gun';
 import { forward, respawn } from '../physics';
+import { ARM } from '../protocol/arm';
 import { FRAG } from '../protocol/text';
 import {
   SURVIVAL_DOWN,
@@ -218,7 +219,8 @@ export const waving = {
     for (const h of humans) {
       const x = h.state.down ? undefined : pools.find(q => inPool(h.state, q.state));
       if (x) {
-        this.harm(h, POOL_HP, x, FRAG.CLAW, felled(FALL.STRUCK, ...forward(h.state.yaw)));
+        const fell = felled(FALL.STRUCK, ...forward(h.state.yaw));
+        this.harm(h, POOL_HP, x, FRAG.CLAW, fell, ARM.ACID);
       }
     }
   },
@@ -246,7 +248,7 @@ export const waving = {
         d > 1e-3
           ? [(h.state.x - x.state.x) / d, (h.state.z - x.state.z) / d]
           : forward(h.state.yaw);
-      this.harm(h, SPLASH_HP, x, FRAG.CLAW, felled(FALL.STRUCK, dx, dz));
+      this.harm(h, SPLASH_HP, x, FRAG.CLAW, felled(FALL.STRUCK, dx, dz), ARM.ACID);
     }
   },
 

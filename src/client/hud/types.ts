@@ -165,9 +165,10 @@ export interface Hud {
   fragged(text: string, award?: string): void;
   /**
    * A line of the kill feed, top right: `by` put `who` down, each [name, team] in his team's
-   * colour. The newest at the bottom, FEED_MAX at most, each gone after FEED_MS.
+   * colour, the glyph of the weapon between them: `arm` (ARM), else the one of `how` (FRAG), else
+   * the word "killed". The newest at the bottom, FEED_MAX at most, each gone after FEED_MS.
    */
-  feed(by: [string, number], who: [string, number], how?: number): void;
+  feed(by: [string, number], who: [string, number], how?: number, arm?: number): void;
   /**
    * An ally on the radio: the small screen with `name` in `team`'s colour opens for `s` seconds
    * (and COMM_TAIL more), a newer one taking its place, and shows his `face` (COMM pixels square)

@@ -25,6 +25,7 @@ import { ROOFTOPS } from '../map';
 import { STILL, spawn } from '../physics';
 import { launch, speedOf } from '../plasma';
 import type { Flying } from '../plasma';
+import { ARM } from '../protocol/arm';
 import { FRAG } from '../protocol/text';
 import { encodeInput, onWire } from '../protocol/input';
 import { Room } from '../room';
@@ -408,8 +409,8 @@ describe('the flak shotgun in a room', () => {
     const frags = m.texts.map(t => JSON.parse(t)).filter(t => t.t === 'frag');
     // One message to each of the two players.
     expect(frags).toMatchObject([
-      { by: 0, who: 1, how: FRAG.FLAK },
-      { by: 0, who: 1, how: FRAG.FLAK },
+      { by: 0, who: 1, how: FRAG.FLAK, arm: ARM.FLAK },
+      { by: 0, who: 1, how: FRAG.FLAK, arm: ARM.FLAK },
     ]);
   });
 

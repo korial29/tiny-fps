@@ -3,6 +3,7 @@
 import { strike } from '../blade';
 import { felled } from '../gun';
 import { HOOK_CUT, REAP } from '../ninja/constants';
+import { ARM } from '../protocol/arm';
 import { FRAG } from '../protocol/text';
 import { FALL, LIMB } from '../types';
 import type { Player } from './shared';
@@ -12,7 +13,7 @@ import type { Room } from '../room';
 const bite = (room: Room, p: Player, foe: Player, hp: number): boolean => {
   const [dx, dz] = [foe.state.x - p.state.x, foe.state.z - p.state.z];
   room.acid(foe, p);
-  return room.harm(foe, hp, p, FRAG.BLADE, felled(FALL.STRUCK, dx, dz));
+  return room.harm(foe, hp, p, FRAG.BLADE, felled(FALL.STRUCK, dx, dz), ARM.KUSARIGAMA);
 };
 
 /** A sweep of `p` struck at the view tick `view`: every enemy it reaches as `p` drew him takes REAP's hp, no shock and no stumble. */

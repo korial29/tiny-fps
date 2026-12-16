@@ -3,6 +3,7 @@ import { ACID_HP, POUNCE_HP, POUNCE_STUN } from '../constants/health';
 import { TACKLE_COOLDOWN, DASH_COOLDOWN, DASH_TICKS } from '../constants/movement';
 import { felled } from '../gun';
 import { forward, speedOf, stumble } from '../physics';
+import { ARM, armOf } from '../protocol/arm';
 import { FRAG } from '../protocol/text';
 import type { ServerText } from '../protocol/text';
 import { brake, bumpable, pouncing, ramming, reaches, tackling } from '../tackle';
@@ -127,7 +128,8 @@ export const harming = {
   acid(this: Room, foe: Player, by: Player): void {
     // A crawler or a zombie (survival/crawler/) bleeds no acid.
     if (this.kit(foe).xeno && !acidless(foe.info) && !this.kit(by).xeno && !by.state.down) {
-      this.harm(by, ACID_HP, foe, FRAG.CLAW, felled(FALL.STRUCK, ...forward(foe.state.yaw)));
+      const fell = felled(FALL.STRUCK, ...forward(foe.state.yaw));
+      this.harm(by, ACID_HP, foe, FRAG.CLAW, fell, ARM.ACID);
     }
   },
 
@@ -146,7 +148,8 @@ export const harming = {
   /**
    * `hp` of a gun's damage to `foe` from `by`: as his class deals it (Kit.damage, a ninja's half), the
    * half points kept on `foe` toward the next, the hit going (dx, dz). True when he went down; `how`
-   * is the FRAG then. A ball sent back (`back`) hurts in full whoever sent it.
+   * is the FRAG then, `arm` the weapon (ARM; armOf() of `how` when unset). A ball sent back
+   * (`back`) hurts in full whoever sent it.
    */
   shot(
     this: Room,
@@ -157,17 +160,21 @@ export const harming = {
     dz: number,
     how: number = FRAG.GUN,
     back = false,
+    arm?: number,
   ): boolean {
     const bank = (foe.halves ?? 0) + hp * 2 * (by && !back ? this.kit(by).damage : 1);
     foe.halves = bank % 2;
-    return bank >= 2 && this.harm(foe, Math.floor(bank / 2), by, how, felled(FALL.SHOT, dx, dz));
+    return (
+      bank >= 2 && this.harm(foe, Math.floor(bank / 2), by, how, felled(FALL.SHOT, dx, dz), arm)
+    );
   },
 
   /**
    * `hp` of damage to `foe`, his armour taking it first (Infinity goes through it); the last one
    * puts him down: he lies where he fell, without the gun, the katana or armour, a flag he carries
    * drops with the lock, and `lost` is NONE (a cut sets it after). True when he went down: an enemy
-   * `by` scores a frag made `how` (FRAG), told to everyone. `fell` is how he falls (felled()).
+   * `by` scores a frag made `how` (FRAG) with the weapon `arm` (ARM; when unset, the one armOf()
+   * gives for `how` and his class), told to everyone. `fell` is how he falls (felled()).
    */
   harm(
     this: Room,
@@ -176,6 +183,7 @@ export const harming = {
     by?: Player,
     how: number = FRAG.GUN,
     fell = 0,
+    arm?: number,
   ): boolean {
     // A crawler's latch: nothing saves the man, nothing hurts the crawler (survival/crawler/).
     if (shielded(this, foe, hp)) {
@@ -257,6 +265,7 @@ export const harming = {
         by: by.info.id,
         who: foe.info.id,
         how,
+        arm: arm ?? armOf(how, this.kit(by)),
         n,
         ...(this.ctf.frags === 1 && { first: true as const }),
       } satisfies ServerText);

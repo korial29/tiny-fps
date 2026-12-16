@@ -66,10 +66,11 @@ export type ServerText =
     }
   | { t: 'full' }
   /**
-   * Player `by` put his enemy `who` down with `how` (FRAG): his `n`th frag this match, and `first`
-   * when it is the match's first. Not sent for a fall, an own blast or after the match.
+   * Player `by` put his enemy `who` down with `how` (FRAG), the weapon `arm` (ARM, protocol/arm.ts;
+   * absent from an older host): his `n`th frag this match, and `first` when it is the match's first.
+   * Not sent for a fall, an own blast or after the match.
    */
-  | { t: 'frag'; by: number; who: number; how: number; n: number; first?: true }
+  | { t: 'frag'; by: number; who: number; how: number; arm?: number; n: number; first?: true }
   /**
    * The receiver took damage from another player, who stood at (`x`, `z`) in metres, rounded to 0.1,
    * when it landed: the HUD points its damage arcs there. Sent to the victim alone, never for a fall,

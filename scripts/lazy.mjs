@@ -37,6 +37,13 @@ const SHARED = {
     'shared/rank/data.ts',
     'shared/kit.ts',
   ],
+  // The live bar: the same shared pieces, and the rank's data and the run's Gain type.
+  'client/profile/hud.ts': [
+    'client/profile/data.ts',
+    'client/profile/insignia.ts',
+    'client/profile/store.ts',
+    'shared/rank/data.ts',
+  ],
   'client/profile/summary.ts': [
     'client/profile/data.ts',
     'client/profile/insignia.ts',

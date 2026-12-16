@@ -423,6 +423,12 @@ const LAZY = {
   // as first built from the client (8,091 B from the local host, which shares more of it), room
   // left for CI's 300 B.
   generators: 15_104,
+  // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
+  // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
+  // 1,091 B, the live XP bar 1,657 B.
+  panel: 1_792,
+  summary: 1_536,
+  hud: 2_048,
 };
 
 const imports = src => [

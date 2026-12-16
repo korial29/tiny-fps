@@ -17,7 +17,7 @@ import { createPacing } from './pacing';
 import { BARE, createRenderer } from '../render';
 import { STEPS } from '../hud/loading';
 import { createXpEvents } from '../profile/events';
-import { createXpHud } from '../profile/hud';
+import { createXpBar } from '../profile/bar';
 import { createRun } from '../profile/run';
 import { createProfile } from '../profile/store';
 import type { Overture } from '../overture/overture';
@@ -152,8 +152,7 @@ export const play = (
   }
   // The profile's XP bar over the match, and the XP of each of the own deeds (profile/).
   const profile = createProfile();
-  const xpHud = createXpHud(screen, profile);
-  xpHud.show(true);
+  const xpHud = createXpBar(screen, profile);
   const xp = createXpEvents(
     createRun(profile, g => xpHud.gain(g)),
     profile,

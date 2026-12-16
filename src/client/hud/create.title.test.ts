@@ -261,15 +261,11 @@ describe('createHud', () => {
       q('.bk').click();
       expect(v()).toBe('pause');
       items()[2].click();
-      expect(v()).toBe('character');
-      expect(panels().map(p => p.hidden)).toEqual([false, true, true]);
-      q('.bk').click();
-      items()[3].click();
       expect(v()).toBe('audio');
       expect(panels().map(p => p.hidden)).toEqual([true, true, false]);
       items()[0].click();
       expect(play).toHaveBeenCalledOnce();
-      items()[4].click();
+      items()[3].click();
       expect(quit).toHaveBeenCalledOnce();
       // Escape again, after playing on: the pause menu, not the part last opened.
       hud.title('', HIGHLINE.name!);
@@ -277,16 +273,14 @@ describe('createHud', () => {
       expect(v()).toBe('pause');
     });
 
-    it("hands the pause menu's Character to the whole-page screen when the game has one", () => {
-      const recast = vi.fn();
+    it('has no Character in the pause menu: the class is chosen before the match only', () => {
       screen = document.createElement('div');
-      hud = createHud(screen, undefined, undefined, recast);
+      hud = createHud(screen);
       hud.title('', HIGHLINE.name!);
       hud.paused(true);
       show();
-      screen.querySelectorAll<HTMLElement>('.pm button')[2].click();
-      expect(recast).toHaveBeenCalledOnce();
-      // The panel's own part stays shut.
+      const items = [...screen.querySelectorAll<HTMLElement>('.pm button')].map(b => b.textContent);
+      expect(items).not.toContain('Character');
       expect(menu().dataset.v).toBe('pause');
     });
 
@@ -428,7 +422,7 @@ describe('createHud', () => {
     it('shows a note under Quit only when it is given', () => {
       expect(screen.querySelector('.qn')).toBeNull();
       const noted = document.createElement('div');
-      createHud(noted, undefined, undefined, undefined, 'You will lose a life.');
+      createHud(noted, undefined, undefined, 'You will lose a life.');
       expect(noted.querySelector('.pm button:last-of-type + .qn')!.textContent).toBe(
         'You will lose a life.',
       );

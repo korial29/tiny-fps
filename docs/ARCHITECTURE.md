@@ -824,16 +824,12 @@ renderer of their own over a studio (one brush under the map's sky and sun),
 each class drawn with its own id (the renderer keeps a player's skin by id), and
 destroyed on Start. Start sends the join with the whole `Choice`, emits `start`
 and mounts the scene behind the loading screen; the title screen then opens on
-the pause menu, READY over Play, since the pointer lock still needs a click. In
-the match, the pause menu's Character opens the same screen again over the game
-(the user, 2026-11-25; `Again` in `hud/lobby.ts`, `recast` in `createHud()`), on
-what the player wears, with Apply for Start (it sends `body` with the whole
-`Choice`) and Back or Escape to change nothing. It then makes no renderer, the
-game's staying the only one: each frame of the game offers it (`Lobby.paint()`),
-and draws the big picture of the choice shown, applied or not, with `portrait()`
-before the view, 30 times a second at most. The tiles are a line of words each,
-without head shots, and the logo's place is left empty. Without `cast: true` the
-pause menu's Character still opens the title panel's part.
+the pause menu, READY over Play, since the pointer lock still needs a click. The
+choice is made here only, before the match, and kept for all of it (the user,
+2026-12-16): the pause menu has no Character, and the screen shows the profile's
+rank, its XP bar and, for the class picked, each weapon with the rank that
+unlocks it (`src/client/profile/panel.ts`). A page without `cast: true` still
+has the title panel's part before the match.
 
 ### The human body
 

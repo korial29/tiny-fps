@@ -306,7 +306,6 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
           mount();
           emit('start');
         },
-        undefined,
         first,
         !!opts.lockRole,
       )

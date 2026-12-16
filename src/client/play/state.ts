@@ -6,7 +6,6 @@ import type { createHud } from '../hud/create';
 import type { Controls } from './input';
 import type { createPredictor } from './predict';
 import type { createPacing } from './pacing';
-import type { Lobby } from '../hud/lobby';
 import type { Overture } from '../overture/overture';
 import type { createTargeting } from '../vehicle/targeting';
 import type { Renderer } from '../render';
@@ -59,8 +58,6 @@ export interface Match extends NetState {
   vision: ReturnType<typeof createVision>;
   /** The rovers' and ships' aim, once its chunk is in (maps with vehicles only). */
   targeting: ReturnType<typeof createTargeting> | undefined;
-  /** The character screen while it is open in the match. */
-  recast: Lobby | undefined;
   /**
    * The player has been in the game: Escape then opens the pause menu. Coming from the character
    * screen he has picked already: the title screen is the pause menu, its first button Play.

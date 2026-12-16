@@ -16,7 +16,6 @@ import { createPredictor } from './predict';
 import { createPacing } from './pacing';
 import { BARE, createRenderer } from '../render';
 import { STEPS } from '../hud/loading';
-import { createLobby } from '../hud/lobby';
 import { createXpEvents } from '../profile/events';
 import { createXpHud } from '../profile/hud';
 import { createRun } from '../profile/run';
@@ -79,14 +78,6 @@ export const play = (
       document.exitPointerLock?.();
       quit();
     },
-    // After the character screen, the pause menu's Character opens that screen again (the user,
-    // 2026-11-25), over the paused game, on what the player wears.
-    cast
-      ? () => {
-          s.recast?.destroy();
-          s.recast = createLobby(screen, world.def, pick, s.worn, lock, lock !== undefined);
-        }
-      : undefined,
     quitNote,
   );
 
@@ -238,7 +229,6 @@ export const play = (
     hunt,
     vision,
     targeting: undefined,
-    recast: undefined,
     lock,
     started: cast,
     played: false,
@@ -344,7 +334,6 @@ export const play = (
       document.removeEventListener('keydown', onKey);
       botcam.destroy();
       xpHud.destroy();
-      s.recast?.destroy();
       ctl.destroy();
       audio.destroy();
       unpixel();

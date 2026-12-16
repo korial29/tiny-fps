@@ -4,6 +4,8 @@ import { createTracer } from '../beams';
 import { basis } from '../mesh';
 import { blast } from './flak';
 import { createCues } from './cues';
+import { OWN_CRY_DB } from './constants';
+import { LOUD } from '../sfx/audio';
 import type { Vec3 } from '../mesh';
 import { WORLD, player } from './testing';
 
@@ -78,5 +80,33 @@ describe('the levels of the loud sounds', () => {
       [SOUND.TESLA_CLACK, -2],
       [SOUND.TESLA_TAIL, -2],
     ]);
+  });
+
+  it('play the own cry of pain at OWN_CRY_DB and a placed one at -0.9 (the user, 2026-12-16)', () => {
+    const audio = { play: vi.fn() };
+    const cues = createCues(
+      WORLD,
+      audio,
+      { flash: vi.fn(), laser: vi.fn(), tesla: vi.fn() },
+      { fire: vi.fn() },
+      () => 1,
+      () => undefined,
+      () => false,
+      () => false,
+      () => undefined,
+    );
+    cues.cry(0, false);
+    cues.cry(0, false, [3, 1, 0]);
+    const db = audio.play.mock.calls.map(c => [c[0], c[2]]);
+    expect(db).toEqual([
+      [SOUND.PAIN, OWN_CRY_DB],
+      [SOUND.PAIN, -0.9],
+    ]);
+  });
+
+  it('hold the hit thud lower and the own death and the kill louder (the user, 2026-12-16)', () => {
+    expect(LOUD[SOUND.HURT]).toBe(-2);
+    expect(LOUD[SOUND.DOWN]).toBe(3);
+    expect(LOUD[SOUND.KILL]).toBe(3);
   });
 });

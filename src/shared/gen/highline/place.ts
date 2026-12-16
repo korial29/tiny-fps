@@ -16,9 +16,15 @@ import {
   HUT_SIDE,
   HUTS,
   INSET,
+  MID_HUTS,
+  SCREEN_H,
+  SCREEN_T,
+  SCREEN_W,
+  SCREENS,
   SPOT,
   TRIES,
 } from './data';
+import type { Range } from '../random';
 import type { Block, Plan, Rect, Vec3 } from './types';
 
 /** Metres from the tower's back to its spawns' rows and its flag, and from the flag to its two racks. */
@@ -79,17 +85,24 @@ const onLine = (d: Draw, b: Block, zed: number): Vec3 | undefined => {
   return undefined;
 };
 
-/** The sizes and the look of a crate and of a hut (data.ts). */
+/** The sizes (across, along the map) and the look of a crate, a hut and a screen (data.ts). */
 const COVER = {
-  crate: { side: CRATE_SIDE, h: CRATE_H, top: TEX.STEEL, face: TEX.STEEL },
-  hut: { side: HUT_SIDE, h: HUT_H, top: TEX.CONCRETE, face: TEX.CONCRETE },
+  crate: { w: CRATE_SIDE, l: CRATE_SIDE, h: CRATE_H, top: TEX.STEEL, face: TEX.STEEL },
+  hut: { w: HUT_SIDE, l: HUT_SIDE, h: HUT_H, top: TEX.CONCRETE, face: TEX.CONCRETE },
+  screen: {
+    w: SCREEN_W,
+    l: [SCREEN_T, SCREEN_T] as const,
+    h: SCREEN_H,
+    top: TEX.CONCRETE,
+    face: TEX.CONCRETE,
+  },
 };
 
 /** A cover crate or a hut on the roof of `b`, kept CLEAR round; none when there is no room. */
 const crate = (d: Draw, b: Block, kind: keyof typeof COVER = 'crate'): Brush | undefined => {
   const [x0, z0, x1, z1] = b.q;
   const c = COVER[kind];
-  const [w, l, h] = [d.step(c.side), d.step(c.side), d.step(c.h, 0.1)];
+  const [w, l, h] = [d.step(c.w), d.step(c.l), d.step(c.h, 0.1)];
   if (x1 - x0 < w + 2 * INSET || z1 - z0 < l + 2 * INSET) {
     return undefined;
   }
@@ -187,14 +200,17 @@ export const place = (
   const crates: Brush[] = landmarks(d, cells, glass, steel);
   // None on the tower: the gun rack stays in sight of every spawn (test/pickups.ts).
   // A hut first on each roof, which hides a body, then the crates.
+  // The roofs next to the plaza, in the middle third, get screens and more huts.
+  const n = (r: Range, k: keyof typeof COVER) => Array.from({ length: d.int(r) }, () => k);
+  const mid = (b: Block) =>
+    b.row === 0 || b === plaza ? [...n(MID_HUTS, 'hut'), ...n(SCREENS, 'screen')] : [];
   for (const b of cells) {
-    const kinds = [
-      ...Array.from({ length: d.int(HUTS) }, () => 'hut' as const),
-      ...Array.from({ length: d.int(CRATES) }, () => 'crate' as const),
-    ];
+    const kinds = [...n(HUTS, 'hut'), ...mid(b), ...n(CRATES, 'crate')];
     crates.push(...kinds.map(k => crate(d, b, k)).filter(c => !!c));
   }
-  const pairs = [crate(d, plaza, 'hut'), crate(d, plaza), crate(d, plaza)].filter(c => !!c);
+  const pairs = [...mid(plaza), 'hut' as const, 'crate' as const, 'crate' as const]
+    .map(k => crate(d, plaza, k))
+    .filter(c => !!c);
   return {
     base,
     spawns,

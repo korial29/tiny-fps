@@ -136,6 +136,17 @@ export const HUTS: Range = [1, 2];
 export const HUT_SIDE: Range = [4, 7];
 export const HUT_H: Range = [3, 4.5];
 /**
+ * The cover of the middle third, where the fights pile up (place.ts): screens a roof of the row
+ * next to the plaza and the plaza's half get, across the map's length so they cut the long sights
+ * from camp to camp. Wide, thin and tall enough to hide a standing body, under a pull (PULL 2.8).
+ * Those roofs get MID_HUTS more huts too.
+ */
+export const SCREENS: Range = [1, 2];
+export const SCREEN_W: Range = [5, 8];
+export const SCREEN_T = 0.8;
+export const SCREEN_H: Range = [2, 2.4];
+export const MID_HUTS: Range = [1, 1];
+/**
  * The tall buildings filling the street between two roofs of a row with no crossing (walls.ts):
  * the chance of one, and how far it rises over the higher roof (out of a climb's reach).
  */

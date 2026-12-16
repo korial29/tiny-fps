@@ -18,7 +18,7 @@ export const classKey = (role: number): keyof typeof UNLOCKS =>
         : 'marine';
 
 /** The panel's styles, for the screen that holds it. */
-export const PANEL_CSS =
+const PANEL_CSS =
   `.rk{display:grid;gap:clamp(5px,1vh,9px);padding:clamp(8px,1.4vh,14px) 14px;border:1px solid #26323e;border-radius:12px;background:#0b1117}` +
   `.rk .hd{display:flex;align-items:center;gap:12px}.rk .hd>div{flex:1;min-width:0}.rk h5{margin:0;font:800 clamp(14px,2.2vh,18px)/1.1 system-ui,sans-serif;color:#fff;letter-spacing:.04em}` +
   `.rk h5 small{margin-left:8px;font-size:11px;font-weight:700;letter-spacing:.14em;color:#e8d9a8}` +
@@ -43,6 +43,10 @@ export const rankPanel = (role: number, xp: number): HTMLElement => {
   const s = standing(xp);
   const el = document.createElement('div');
   el.className = 'rk';
+  // Its own styles: the screen that loads this chunk names none of it.
+  const style = document.createElement('style');
+  style.textContent = PANEL_CSS;
+  el.append(style);
   const head = document.createElement('div');
   head.className = 'hd';
   const text = document.createElement('div');

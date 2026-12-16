@@ -27,6 +27,21 @@ const SHARED = {
     'client/foliage/layers.ts',
     'client/landfall/constants.ts',
   ],
+  // The rank panel (character screen) and the XP summary (end screen): the profile's data, its
+  // standing() and the insignia are the live bar's and the name tags' too (the user, 2026-12-16).
+  'client/profile/panel.ts': [
+    'client/profile/data.ts',
+    'client/profile/insignia.ts',
+    'client/profile/store.ts',
+    // The rank table and ROLE, which the join and the kits read in the entry.
+    'shared/rank/data.ts',
+    'shared/kit.ts',
+  ],
+  'client/profile/summary.ts': [
+    'client/profile/data.ts',
+    'client/profile/insignia.ts',
+    'shared/rank/data.ts',
+  ],
   'client/render/pixel/pixel.ts': [
     // PIXEL, the programs' flag the pixel mode turns on (Programs.flag), beside the renderer's own.
     'client/render/programs.ts',

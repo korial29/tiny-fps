@@ -3,7 +3,6 @@ import { HUMANS } from '../../shared/survival';
 import { teamColor } from '../survival/look';
 import { table as ranked, verdict } from '../deathmatch/result';
 import { insigniaImg } from '../profile/insignia';
-import { xpSummaryEl } from '../profile/summary';
 import { set } from './dom';
 import type { Hud, Summary } from './types';
 
@@ -17,6 +16,8 @@ export const createEnd = (screen: HTMLElement): Hud['end'] => {
   const table = end.querySelector('table')!;
   /** The own XP of the match under the table (profile/summary.ts). */
   let gained: HTMLElement | undefined;
+  /** The summary whose XP was asked for. */
+  let asked: Summary | undefined;
   /** A name cell: the player's insignia, then his name. */
   const named = (tr: HTMLTableRowElement, sum: Summary, p: { id: number; name: string }) =>
     tr
@@ -30,7 +31,9 @@ export const createEnd = (screen: HTMLElement): Hud['end'] => {
   return (sum, left) => {
     end.toggleAttribute('hidden', !sum);
     if (!sum) {
-      built = undefined;
+      built = asked = undefined;
+      gained?.remove();
+      gained = undefined;
       return;
     }
     if (built !== sum && sum.top !== undefined) {
@@ -84,13 +87,16 @@ export const createEnd = (screen: HTMLElement): Hud['end'] => {
         tr.style.color = teamColor(p.team);
       }
     }
-    if (built === sum && gained?.dataset.of !== `${sum.xp?.total}|${sum.xp?.after.rank}`) {
-      gained?.remove();
-      gained = sum.xp && xpSummaryEl(sum.xp);
-      if (gained) {
-        gained.dataset.of = `${sum.xp!.total}|${sum.xp!.after.rank}`;
-        table.after(gained);
-      }
+    if (sum.xp && asked !== sum) {
+      // The own XP of the match, from its chunk (profile/summary.ts), which only this screen needs.
+      asked = sum;
+      const xp = sum.xp;
+      void import('../profile/summary').then(({ xpSummaryEl }) => {
+        if (built === sum) {
+          gained?.remove();
+          table.after((gained = xpSummaryEl(xp)));
+        }
+      });
     }
     set(next, `Next match in ${left}`);
   };

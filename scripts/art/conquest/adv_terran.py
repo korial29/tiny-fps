@@ -1,13 +1,12 @@
 """The Terran advisor: a veteran marine officer on his ship's bridge, traced from a capture of the
-marine turned three quarters: scarred, grey crew cut, in cobalt dress armour, his gloved hand laid
-on the hologram of the planet that turns over the war table."""
+marine turned three quarters: scarred, grey crew cut, in cobalt dress armour, his gloved fist planted
+on the war table beside the hologram of the planet that turns over it."""
 import math
 
 from scene import Scene, box, ell, poly, rgb, stroke
 
 from .advisor import SKIN7, hair, reduce, step
 from .kit import ANY, COBALT, ICE, INK, SAND, SILVER
-from .relief import Material, Relief
 
 IW, IH = 480, 180
 GLOBE = (194, 120, 28)  # the hologram's centre and radius
@@ -124,35 +123,53 @@ def officer_kinds():
     ]
 
 
+ARM = {(x, y) for x in range(302) for y in range(84, IH)}  # his right arm, from the shoulder down, and the table under it
+
+
 def officer(p):
     """The marine's capture as the officer, turned three quarters to the globe; the table hides him
-    below its edge but for the arm he reaches over it with."""
+    below its edge. His right arm is a second capture of the same bust, the arm pinned (demo/shots-pins.ts,
+    terran): reaching ahead, the fist planted on the table beside the globe (the user, 2026-12-16)."""
     clip = box(0, 0, IW - 1, TOP - 1)
+    bg = p.im.copy().load()
     body = p.figure('conquest-art/marine_bust', 222 + OX, 8 + OY, 172, officer_kinds(), o=INK, stable=True, clip=clip,
                     rim=HOLO[2], side=(-1, 0))
-    return body
+    for q in ARM:
+        p.a[q] = bg[q]
+    arm = p.figure('conquest-art/marine_advisor', 222 + OX, 8 + OY, 172, officer_kinds(), o=INK, stable=True, clip=ARM,
+                   rim=HOLO[2], side=(-1, 0))
+    suit = {rgb(c): rgb(n) for c, n in zip(['#0a0c16', '#141a2c', '#1e2842'], NAVY[1:4])}
+    for x, y in arm:  # the vambrace's shell over the table, dark in the capture: its cobalt in the globe's light
+        if x >= 254 and y >= 138 and p.a[x, y] in suit:
+            p.a[x, y] = suit[p.a[x, y]]
+    knuckles(p, {(x, y) for x, y in arm if x < 256 and y > 138})
+    return (body - ARM) | arm
 
 
-def reach(p):
-    """His gloved hand laid on the globe's side as if to turn it: the wrist out of the vambrace, the
-    back of the hand with its knuckles, four fingers apart and curled round the sphere, the thumb
-    under it. Drawn over the hologram: the fingers rest on its near face, lit by it."""
-    r = Relief(IW, IH)
-    glove = Material(['#04050a', '#0c0e1a', '#1a1e30', '#2c3250', '#4a5478', '#7a86b0'], gloss=0.5, shine=18, amb=0.15,
-                     glow=HOLO[1:4])
-    cuff = Material(NAVY, gloss=0.8, shine=28, amb=0.1, glow=HOLO[1:])
-    r.limb([(258, 146), (243, 142)], [7, 5.5], cuff)
-    r.limb([(245, 142), (238, 139)], [4.5, 4], glove)  # the wrist
-    r.limb([(239, 139), (233, 137), (229, 136)], [4.2, 5.4, 6.2], glove, flat=0.55)  # the back of the hand, widening to the knuckles
-    # The fingers, from the little one (furthest) to the index, each bent at two joints round the sphere.
-    for pts in (((226, 142), (220, 144), (215, 146)), ((225, 139), (218, 139), (212, 141)),
-                ((225, 135), (218, 134), (211, 135)), ((226, 131), (219, 129), (213, 129))):
-        r.limb(list(pts), [1.8, 1.6, 1.3], glove, flat=0.7)
-    r.limb([(233, 146), (227, 151), (220, 152)], [1.9, 1.6, 1.3], glove, flat=0.7)  # the thumb, under the sphere
-    r.draw(p, key=(-0.5, -0.7, 0.5), second=((-0.9, -0.1, 0.45), lambda x, y: 1.0), expo=0.95, crease=True)
-    for y in (131, 135, 139):  # the knuckles: a lit bump on each, a crease between
-        p.px(226, y, '#7a86b0')
-        p.px(225, y + 2, '#0c0e1a')
+GLOVE = ['#04050a', '#0c0e1a', '#1a1e30', '#2c3250', '#4a5478', '#7a86b0']
+
+
+def knuckles(p, fist):
+    """His gloved fist on the table, painted over the traced one, seen from ahead: the back of the
+    hand a plane tilted to the hologram; under it the four curled fingers side by side, each lit on
+    its knuckle, a crease between them; the thumb wrapped over the index at the near side."""
+    back = poly((227, 157), (236, 150), (251, 142), (256, 150), (250, 158))
+    front = box(227, 158, 249, 173)
+    thumb = poly((246, 160), (252, 158), (256, 163), (255, 173), (249, 174), (246, 168))
+    for q in fist:
+        x, y = q
+        if q in back:
+            p.px(x, y, GLOVE[4] if y - 142 < (251 - x) * 0.5 + 3 else GLOVE[3])
+        elif q in front:
+            p.px(x, y, GLOVE[2] if y < 166 else GLOVE[1])
+    for k, x in enumerate((227, 233, 239, 244)):  # the fingers: little to index, from the far side
+        p.pxs([(x + 1, 158), (x + 2, 158), (x + 1, 159)], GLOVE[4] if k < 2 else GLOVE[3])  # the knuckle's light
+        if k:
+            p.pxs([(x, y) for y in range(159, 173)], GLOVE[0])  # the crease between two fingers
+    p.pxs([q for q in thumb if q in fist], GLOVE[3])
+    p.pxs([(246, y) for y in range(160, 170)] + [(247, 159)], GLOVE[0])
+    p.pxs([(250, 159), (251, 159), (252, 160)], GLOVE[5])
+    p.pxs([q for q in fist if (q[0] - 1, q[1]) not in fist and q[1] < 168], HOLO[2])  # the globe's light on its far edge
 
 
 class Shifted:
@@ -206,5 +223,4 @@ def advisor_terran():
     table(p)
     face(p, officer(p))
     hologram(p)
-    reach(p)
     return reduce(p)

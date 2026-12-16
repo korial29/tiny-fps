@@ -1,14 +1,13 @@
 """The Hyoko advisor: the clan's weapon-master in the old chapel at night, traced from a capture of
-the ninja turned three quarters: her black hair in a topknot, a lacquered half-mask, her bare hand
-on the clan's map brushed in ink on a scroll. A candle lights the scroll, the moon the paper
-screens behind her."""
+the ninja turned three quarters: her black hair in a topknot, a lacquered half-mask, her bare fist
+round the near roller of the clan's map brushed in ink on a scroll. A candle lights the scroll, the
+moon the paper screens behind her."""
 import math
 
 from scene import Scene, box, ell, poly, rgb, stroke
 
 from .advisor import SKIN7, reduce
 from .kit import ANY, GOLD, ICE, INK, IVORY, LIGHT, NIGHT
-from .relief import Material, Relief
 
 IW, IH = 480, 180
 CANDLE = (204, 118)
@@ -130,11 +129,38 @@ def master_kinds():
     ]
 
 
+ARM = poly((345, 58), (322, 130), (322, 179), (200, 179), (200, 140), (330, 58))  # her right arm, shoulder to fist
+
+
 def master(p):
-    """The ninja's capture as the master, turned three quarters to the commander, her hand out
-    over the scroll's end."""
-    clip = {(x, y) for x in range(IW) for y in range(IH) if not (x < 262 and y > 146)}  # her fist: an open hand instead
-    return p.figure('conquest-art/ninja_bust_lift', X0, 13, 167, master_kinds(), o=INK, stable=True, rim=MOON[3], side=(1, 0), clip=clip)
+    """The ninja's capture as the master, turned three quarters to the commander. Her right arm is a
+    second capture of the same bust, the arm pinned (demo/shots-pins.ts, hyoko): reaching down to
+    the scroll, the fist closed round its near roller (the user, 2026-12-16). That capture's frame
+    reaches 69 px further left than the first's, 20 px here, for the fist."""
+    bg = p.im.copy().load()
+    body = p.figure('conquest-art/ninja_bust_lift', X0, 13, 167, master_kinds(), o=INK, stable=True, rim=MOON[3], side=(1, 0))
+    for q in ARM:
+        p.a[q] = bg[q]
+    arm = p.figure('conquest-art/ninja_advisor_lift', X0 - 20, 13, 167, master_kinds(), o=INK, stable=True, rim=MOON[3],
+                   side=(1, 0), clip=ARM)
+    fist = {(x, y) for x, y in arm if x < 248 and y > 138}
+    p.figure('conquest-art/ninja_advisor', X0 - 20, 13, 167, [(ANY, SKIN7[1:6], 0.02, 0.09)], o=INK, stable=True, clip=fist)
+    knuckles(p, fist)
+    cuff = [(x, y) for x, y in arm if x >= 248 and 134 <= y <= 166 and (x - 1, y) not in arm or (x - 1, y) in fist]
+    p.pxs([(x, y) for x, y in cuff if x >= 248 and (x, y) not in fist], ICE[3])  # the guard's ice rim at the wrist
+    return (body - ARM) | arm
+
+
+def knuckles(p, fist):
+    """Her bare fist round the roller, seen from the thumb's side with the candle ahead of it: the
+    curled fingers stacked index to little, a crease between each, each knuckle lit; the thumb laid
+    over the index; the roller out of the fist above and below."""
+    for y in (147, 152, 157, 162):  # the creases between the fingers' rows
+        p.pxs([(x, y) for x in range(221, 232) if (x, y) in fist and (x + y) % 5], SKIN7[1])
+    for y in (149, 154, 159, 164):  # the knuckles: the candle's light on the far side of each finger
+        p.pxs([(x, y) for x in (222, 223) if (x, y) in fist], SKIN7[5])
+    p.pxs([q for q in stroke([(225, 144), (237, 142)]) if q in fist], SKIN7[5])  # the thumb's top
+    p.pxs([q for q in stroke([(226, 146), (238, 145)]) if q in fist], SKIN7[2])  # its shadow on the index
 
 
 HAIR = ['#04030a', '#0c0a16', '#181628', '#2a2a44', '#465070', '#7890b0']
@@ -218,26 +244,6 @@ def head_(p, body):
     p.line([(368, 58), (372, 70)], ICE[2])  # the cord that ties it
 
 
-def hand_(p):
-    """Her right hand laid flat on the scroll, palm down: the sleeve's lacquered guard down to the
-    wrist, rimmed in ice; the back of the hand widening to the knuckles; the fingers together and
-    foreshortened as they point away along her arm, the middle one longest; the thumb on the near
-    side, along the paper."""
-    r = Relief(IW, IH)
-    skin = Material(SKIN7, gloss=0.25, shine=10, amb=0.2)
-    cuff = Material(PLATE, gloss=0.8, shine=24, amb=0.15)
-    r.limb([(266, 148), (245, 155)], [8, 5.6], cuff)
-    r.limb([(244, 156), (238, 156), (234, 156)], [3.4, 4.4, 4.8], skin, flat=0.55)  # the back of the hand
-    for pts in (((233, 160), (228, 162), (224, 163)), ((232, 157), (226, 158), (221, 159)),
-                ((232, 154), (225, 154), (219, 155)), ((233, 151), (227, 150), (222, 151))):  # the little finger first
-        r.limb(list(pts), [1.6, 1.4, 1.1], skin, flat=0.7)
-    r.limb([(240, 159), (236, 163), (231, 165)], [1.9, 1.6, 1.3], skin, flat=0.7)  # the thumb
-    r.draw(p, key=(-0.4, -0.7, 0.55), expo=0.8, crease=True)
-    p.pxs([(246, y) for y in range(150, 161)], ICE[3])  # the guard's ice rim at the wrist
-    for y in (152, 155, 158):  # the knuckles' light
-        p.px(233, y, SKIN7[5])
-
-
 def advisor_hyoko():
     p = Scene(IW, IH)
     chapel(p)
@@ -250,5 +256,4 @@ def advisor_hyoko():
                 p.px(x, y, PLATE[3])
     mon(p)
     head_(p, body)
-    hand_(p)
     return reduce(p)

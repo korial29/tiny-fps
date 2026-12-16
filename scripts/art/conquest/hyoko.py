@@ -42,18 +42,21 @@ def planted(p, body, cut, ground, legs, beam=1):
     every = set()
     for hip, knee, ankle in legs:
         thigh, shin = stroke([hip, knee], 10), stroke([knee, ankle], 8)
-        toe = -beam
+        toe = beam  # he faces away from the beam: his toes, shin guards and knees point that way
         boot = poly((ankle[0] - 4, ankle[1] - 2), (ankle[0] + 4, ankle[1] - 2), (ankle[0] + 4 + max(0, toe) * 6, ground),
                     (ankle[0] - 4 + min(0, toe) * 6, ground))
         leg = (thigh | shin | boot) - {(x, y) for x, y in thigh if y < cut}
-        lit = lambda x, y: 0.5 - (y - cut) / 110 - beam * (x - knee[0]) / 16
+        lit = lambda x, y: 0.5 - (y - cut) / 110 + beam * (x - knee[0]) / 16
         p.tone(thigh | shin, SUIT, lit, 0.3)
         p.tone(boot, SUIT[:4], lambda x, y: lit(x, y) - 0.2, 0.2)
         p.line([(ankle[0] - 4 + min(0, toe) * 6, ground), (ankle[0] + 4 + max(0, toe) * 6, ground)], SLATE[0])
-        guard = poly((knee[0] - 4, knee[1] + 3), (knee[0] + 4, knee[1] + 3), (ankle[0] + 4, ankle[1] - 4), (ankle[0] - 4, ankle[1] - 4))
-        plates(p, [guard], lambda x: 0.55 - beam * (x - knee[0]) / 12, ramp=SLATE + [ICE[2]], trim=ICE_TRIM, spec=-beam)
-        cop = ell(knee[0] - 4, knee[1] - 3, knee[0] + 4, knee[1] + 3)
-        p.tone(cop, ICE[1:], lambda x, y: 0.45 - beam * (x - knee[0]) / 8 - (y - knee[1]) / 8, 0.3)
+        front = ankle[0] + 4 * toe
+        p.line([(front, ankle[1] - 1), (front + 5 * toe, ground - 1)], SLATE[3])  # the boot's toe, lit on its top
+        guard = poly((knee[0] - 4 + toe, knee[1] + 3), (knee[0] + 3 + toe, knee[1] + 3), (ankle[0] + 3 + toe, ankle[1] - 4),
+                     (ankle[0] - 4 + toe, ankle[1] - 4))
+        plates(p, [guard], lambda x: 0.55 + beam * (x - knee[0]) / 12, ramp=SLATE + [ICE[2]], trim=ICE_TRIM, spec=beam)
+        cop = ell(knee[0] - 4 + toe, knee[1] - 3, knee[0] + 3 + toe, knee[1] + 3)
+        p.tone(cop, ICE[1:], lambda x, y: 0.45 + beam * (x - knee[0]) / 8 - (y - knee[1]) / 8, 0.3)
         every |= leg | cop
     outline(p, every, keep=body)
     rimlight(p, every, LIGHT[3], (beam, 0), 3)
@@ -278,7 +281,7 @@ def intro_hyoko():
     foot = 164
     landing(p, 394, foot - 2, 36, rnd)
     sword = ninja(p, 'ninja_katana', 316, 33, 132, beam=-1, clip=box(0, 0, IW, 122))
-    sword |= planted(p, sword, 122, foot, (((388, 116), (385, 139), (383, 157)), ((398, 116), (402, 139), (404, 157))), beam=-1)
+    sword |= planted(p, sword, 122, foot, (((387, 116), (381, 138), (382, 157)), ((397, 116), (399, 138), (403, 157))), beam=-1)
     mail(p, sword, box(*Z((254, 34))[0], *Z((266, 50))[0]))
     sash(p, sword, 53, [(268, 56), (270, 62), (269, 68)])
     armour(p, ((253, 57), (261, 57), (261, 69), (254, 67)), ((263, 57), (272, 57), (273, 68), (264, 69)), light=0.5, dark=True)

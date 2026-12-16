@@ -47,10 +47,18 @@ const withTaken = (seed: number, extra: string[]): Conquest => {
 describe('conquest start', () => {
   it('starts with the fixed capitals, each faction in its region and tranquility neutral', () => {
     const c = begin(ROLE.NINJA, 2, 7);
-    for (const id of ids('seraphfall')) expect(factionOf(c, id)).toBe(ROLE.NINJA);
-    for (const id of ids('highline')) expect(factionOf(c, id)).toBe(ROLE.MARINE);
-    for (const id of ids('landfall')) expect(factionOf(c, id)).toBe(ROLE.HUNTER);
-    for (const id of ids('tranquility')) expect(factionOf(c, id)).toBe(NEUTRAL);
+    for (const id of ids('seraphfall')) {
+      expect(factionOf(c, id)).toBe(ROLE.NINJA);
+    }
+    for (const id of ids('highline')) {
+      expect(factionOf(c, id)).toBe(ROLE.MARINE);
+    }
+    for (const id of ids('landfall')) {
+      expect(factionOf(c, id)).toBe(ROLE.HUNTER);
+    }
+    for (const id of ids('tranquility')) {
+      expect(factionOf(c, id)).toBe(NEUTRAL);
+    }
     expect(CAPITAL[ROLE.MARINE]).toBe('cinder-roof');
     expect([c.turn, c.phase, over(c), done(c)]).toEqual([0, 'pick', false, false]);
   });
@@ -239,7 +247,9 @@ describe('conquest end', () => {
 
   it('is done with all 12 held, and takes no more moves', () => {
     const c = begin(ROLE.HUNTER, 0, 2);
-    for (const t of TERRITORIES) c.owners[t.id] = ROLE.HUNTER;
+    for (const t of TERRITORIES) {
+      c.owners[t.id] = ROLE.HUNTER;
+    }
     c.owners['dust-basin'] = NEUTRAL;
     c.offered = ['dust-basin'];
     const end = record(attack(c, 'dust-basin'), true);
@@ -252,7 +262,9 @@ describe('conquest end', () => {
 
   it('knocks a rival out when it holds nothing, and it stays out', () => {
     const c = begin(ROLE.MARINE, 0, 4);
-    for (const id of ids('landfall')) c.owners[id] = NEUTRAL;
+    for (const id of ids('landfall')) {
+      c.owners[id] = NEUTRAL;
+    }
     for (let seed = 0; seed < 40; seed++) {
       c.rng = seed;
       const n = lose(c);
@@ -320,6 +332,8 @@ describe('conquest determinism', () => {
   it('keeps every owner a faction or neutral, and the log in order of turns', () => {
     const c = play(begin(ROLE.NINJA, 0, 8), 80);
     expect(c.log).toHaveLength(c.turn + 1);
-    for (const o of Object.values(c.owners)) expect([NEUTRAL, ...FACTIONS]).toContain(o);
+    for (const o of Object.values(c.owners)) {
+      expect([NEUTRAL, ...FACTIONS]).toContain(o);
+    }
   });
 });

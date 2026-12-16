@@ -79,6 +79,32 @@ def face(p, x, y, half, keys):
                 p.px(x + 2 * len(row) - 1 - i, y + j, keys[ch])
 
 
+def plates(p, lames, light, keep=frozenset(), ridge=None, ramp=IVORY, trim=GOLD):
+    """Lames of armour stacked downwards: the top one bevelled with a ridge of light, each trimmed with
+    gold along its lower edge, riveted, and shaded under the one above. `light` (0..1 by x) says how
+    much of the key light each column gets. Returns their union."""
+    every = set()
+    for k, m in enumerate(lames):
+        y0 = min(q[1] for q in m)
+        p.tone(m, ramp, lambda x, y: light(x) - 0.12 * k + 0.2 - (y - y0) / 16, 0.3)
+        every |= m
+    p.pxs([q for q in lames[0] if (q[0], q[1] - 1) not in lames[0]], ramp[-1])
+    if ridge:
+        p.pxs([q for q in stroke(ridge) if q in lames[0]], ramp[-1])
+        p.pxs([(x, y + 1) for x, y in stroke(ridge) if (x, y + 1) in lames[0]], ramp[2])
+    for k, m in enumerate(lames):
+        low = {q for q in m if (q[0], q[1] + 1) not in m}
+        p.pxs(low, trim[2] if k in (0, len(lames) - 1) else trim[1])
+        if k:  # the lame above shades the top of this one
+            p.pxs([(x, y) for x, y in m if (x, y - 1) in lames[k - 1]], ramp[1])
+        xs = sorted({x for x, y in low})
+        for x in xs[3:-3:6]:
+            y = min(y for q, y in low if q == x)
+            p.px(x, y, trim[3])
+    outline(p, every, keep=keep)
+    return every
+
+
 def dictator():
     """A half-figure on a dark ground: halo of light, flared collar, grey beard, a mote in his palm."""
     p = Scene(DW, DH)
@@ -87,55 +113,66 @@ def dictator():
     p.glow(40, 28, 26, LIGHT[0], 0.45)
     ring(p, 39.5, 28, 25, 3.2, LIGHT[1:], nodes=12)
 
-    # The mantle: dark plum falling from the shoulders behind the arms.
-    mantle = poly((0, 66), (14, 54), (65, 54), (79, 66), (79, 89), (0, 89))
-    lit(p, mantle, PLUM, 40, 54, 44, 0.2, 0.4)
+    # The mantle: dark plum falling from the shoulders in deep folds.
+    mantle = poly((0, 64), (14, 54), (65, 54), (79, 64), (79, 89), (0, 89))
+    p.tone(mantle, PLUM, lambda x, y: 0.55 + 0.45 * math.sin(x * 0.75 + y * 0.08) - abs(x - 40) / 90, 0.3)
+    p.pxs([(x, y) for x, y in mantle if math.sin(x * 0.75 + y * 0.08) > 0.93], PLUM[3])
     outline(p, mantle)
 
-    # The collar: two tall flared wings standing behind the head, ivory edged with gold.
+    # The collar: two tall fluted wings standing behind the head, lined in plum, edged with gold.
     wing = poly((18, 64), (11, 30), (13, 22), (21, 30), (29, 44), (30, 64))
     right = mirror(wing, 39)
     wings = wing | right
-    p.tone(wing, IVORY, lambda x, y: 0.3 + (x - 11) / 24 - (y - 30) / 90, 0.5)
-    p.tone(right, IVORY, lambda x, y: 0.85 - (x - 50) / 22 - (y - 30) / 90, 0.5)
+    p.tone(wing, IVORY, lambda x, y: 0.35 + (x - 11) / 26 - (y - 30) / 90, 0.35)
+    p.tone(right, IVORY, lambda x, y: 0.8 - (x - 50) / 24 - (y - 30) / 90, 0.35)
+    for a, b in (((14, 28), (21, 62)), ((18, 34), (25, 62))):  # the flutes, a ridge of light beside a groove
+        for side, m in ((False, wing), (True, right)):
+            pa_, pb_ = (a, b) if not side else ((79 - a[0], a[1]), (79 - b[0], b[1]))
+            groove = [q for q in stroke([pa_, pb_]) if q in m]
+            p.pxs(groove, IVORY[1])
+            p.pxs([(x + (1 if not side else -1), y) for x, y in groove if (x + 1, y) in m], IVORY[4] if not side else IVORY[3])
+    lining = {(x, y) for x, y in wings if (x >= 26 and x < 40 or x > 39 and x <= 53) and (x + 3 * (1 if x < 40 else -1), y) not in wings}
+    p.tone(lining, PLUM, lambda x, y: 0.9 - (y - 30) / 40, 0.3)
     trim = {q for q in wings if any((q[0] + dx, q[1] + dy) not in wings for dx, dy in SIDES)}
     p.fill(trim, GOLD[2])
     p.pxs([q for q in trim if q[1] < 40], GOLD[3])
-    inner = wings - trim
-    seam = {q for q in inner - {r for r in inner if all((r[0] + dx, r[1] + dy) in inner for dx in (-2, 0, 2) for dy in (-2, 0, 2))}} - {
-        q for q in inner if any((q[0] + dx, q[1] + dy) not in inner for dx, dy in SIDES)}
-    p.pxs([q for q in seam if q[1] < 58], IVORY[2])
     outline(p, wings, keep=mantle)
 
-    # The pauldrons: low sloped plates in two layers, and the breastplate between them.
-    pa = poly((2, 70), (6, 62), (16, 57), (28, 57), (32, 62), (32, 72), (2, 74))
-    pa2 = poly((0, 76), (3, 70), (30, 70), (31, 80), (0, 82)) - pa
-    pas = pa | mirror(pa, 39)
-    chest = poly((28, 58), (51, 58), (53, 89), (26, 89))
-    p.tone(chest, IVORY, lambda x, y: 0.95 - abs(x - 36) / 24 - (y - 60) / 70, 0.5)
-    outline(p, chest)
-    for m, lx in ((pa, 14), (mirror(pa, 39), 54)):
-        lit(p, m, IVORY, lx, 58, 26, 0.1 if lx < 40 else -0.05, 0.5)
-    for m, lx in ((pa2, 12), (mirror(pa2, 39), 58)):
-        lit(p, m, IVORY, lx, 70, 30, -0.2, 0.5)
-        outline(p, m, keep=pas)
-    for m in (pa, mirror(pa, 39)):
-        p.fill({q for q in m if (q[0], q[1] + 1) not in m}, GOLD[1])
-        p.fill({q for q in m if (q[0], q[1] + 1) in m and (q[0], q[1] + 2) not in m}, GOLD[3])
-        outline(p, m)
-    # The medallion: the ring and its heart, the teleporter's sign.
-    ring(p, 39.5, 81, 4.3, 2.4, GOLD[1:])
-    p.fill(ell(38, 80, 41, 83), LIGHT[3])
-    p.pxs([(39, 81), (40, 81)], LIGHT[5])
+    # The breastplate: a ridge down its middle, the medallion, belly lames trimmed with gold.
+    chest = poly((27, 56), (52, 56), (54, 89), (25, 89))
+    p.tone(chest, IVORY, lambda x, y: 0.95 - abs(x - 35) / 26 - (y - 58) / 80, 0.35)
+    p.line([(39, 57), (39, 70)], IVORY[5])
+    p.line([(40, 57), (40, 70)], IVORY[2])
+    for y in (75, 83):  # the belly lames, curved like the body under them
+        arc = [(x, y + round(((x - 39.5) / 14) ** 2 * 2)) for x in range(25, 55)]
+        p.pxs(arc, GOLD[2])
+        p.pxs([(x, y + 1) for x, y in arc], IVORY[1])
+        p.pxs([(x, y - 1) for x, y in arc], IVORY[4])
+    for x0, x1 in ((28, 33), (46, 51)):  # filigree down the plate's flanks
+        p.pxs([(x, y) for y in range(58, 71) for x in (x0 + (y - 58) // 6, x1 - (y - 58) // 6) if (x, y) in chest and y % 3], GOLD[1])
+    outline(p, chest, keep=mantle)
+    ring(p, 39.5, 64, 4.3, 2.4, GOLD[1:])
+    p.fill(ell(38, 63, 41, 66), LIGHT[3])
+    p.pxs([(39, 64), (40, 64)], LIGHT[5])
 
-    # The beard, long and combed to a point over the breastplate.
-    beard = poly((28, 37), (32, 38), (35, 33), (44, 33), (47, 38), (51, 37), (51, 46), (46, 62), (41, 74), (38, 74), (33, 62), (28, 46))
-    p.tone(beard, SILVER, lambda x, y: 0.98 - abs(x - 37) / 18 - (y - 38) / 60, 0.4)
-    for k, x0 in enumerate(range(30, 50, 3)):  # combed strands, a lock of light beside each
-        x1 = round(39.5 + (x0 - 39.5) * 0.2)
-        line = [q for q in stroke([(x0, 44 + k % 2 * 3), (x1, 72)]) if q in beard]
-        p.pxs(line, SILVER[1])
-        p.pxs([(x + 1, y) for x, y in line if (x + 1, y) in beard and y < 66 and x < 44], SILVER[4])
+    # The pauldrons: three angled lames a side, sloping down and out from the collar.
+    lames = [
+        poly((30, 54), (20, 53), (10, 56), (4, 62), (3, 68), (9, 66), (18, 62), (30, 60)),
+        poly((30, 60), (18, 62), (9, 66), (3, 68), (2, 74), (8, 72), (18, 67), (29, 66)),
+        poly((29, 66), (18, 67), (8, 72), (2, 74), (2, 80), (8, 78), (18, 73), (27, 72)),
+    ]
+    lames = [lames[0]] + [lames[k] - lames[k - 1] for k in (1, 2)]
+    pas = plates(p, lames, lambda x: 0.9 - abs(x - 16) / 30, mantle, [(28, 56), (6, 63)])
+    pas |= plates(p, [mirror(m, 39) for m in lames], lambda x: 0.55 - (x - 48) / 50, mantle, [(51, 56), (73, 63)])
+    # The beard: a short imperial one, squared and parted at its end, the moustache swept down into it.
+    beard = poly((28, 37), (32, 38), (35, 33), (44, 33), (47, 38), (51, 37), (50, 44), (47, 49), (45, 53), (34, 53), (32, 49), (29, 44))
+    beard -= {(39, 53), (40, 53)}
+    p.tone(beard, SILVER, lambda x, y: 0.98 - abs(x - 36) / 18 - (y - 38) / 40, 0.3)
+    for k, x0 in enumerate(range(31, 49, 2)):  # combed waves
+        x1 = round(39.5 + (x0 - 39.5) * 0.7)
+        line = [q for q in stroke([(x0, 43 + k % 2 * 2), (x1, 53)]) if q in beard]
+        p.pxs(line, SILVER[1] if k % 2 else SILVER[2])
+        p.pxs([(x + 1, y) for x, y in line if (x + 1, y) in beard and x < 42], SILVER[4])
     outline(p, beard, keep=chest)
 
     # The head: an old man's face, bald, the hair swept back over the ears.
@@ -212,29 +249,33 @@ def wedge(top, foot, w0, w1):
     return at
 
 
-def beam(p, at, share=0.85):
-    """Light falling along a wedge: dithered gold at its edges, white along its heart."""
+def beam(p, at):
+    """Light falling along a wedge: white along its heart, two flat bands of gold beside it."""
     for (x, y), u in at.items():
         if u > 0.9:
             p.px(x, y, LIGHT[5] if u > 0.96 else LIGHT[4])
-        elif u * u * share > BAYER[y & 3][x & 3] / 16:
-            p.px(x, y, LIGHT[3] if u > 0.6 else LIGHT[2])
+        elif u > 0.72:
+            p.px(x, y, LIGHT[3])
+        elif u > 0.5 and (x + y) % 3:
+            p.px(x, y, LIGHT[2])
 
 
-def column(p, cx, top, foot, r):
-    """The column of light a soldier stands in, fading as it rises."""
-    for y in range(top, foot):
-        t = (y - top) / (foot - top)
-        for x in range(cx - r, cx + r + 1):
-            u = 1 - abs(x - cx) / r
-            if t * (0.35 + 0.4 * u) > BAYER[y & 3][x & 3] / 16 + 0.08:
-                p.px(x, y, LIGHT[2] if t < 0.75 else LIGHT[3])
-
-
-def landing(p, cx, y, r):
-    """The ring of light a soldier is set down in, flat on the sand."""
-    p.glow(cx, y, r + 6, LIGHT[2], 0.6, flat=0.3)
+def landing(p, cx, y, r, rnd):
+    """Where the light strikes the sand: a hot flat core, its ring, scorch rays, thrown sparks and dust."""
+    for k in range(14):  # scorch rays
+        a = math.pi * k / 7 + rnd.uniform(-0.15, 0.15)
+        p.line([(round(cx + math.cos(a) * r * 0.9), round(y + math.sin(a) * r * 0.27)),
+                (round(cx + math.cos(a) * r * 1.5), round(y + math.sin(a) * r * 0.45))], SAND[1])
+    for dx in (-r - 3, r + 1):  # dust kicked up on both sides
+        p.fill(ell(cx + dx - 2, y - 4, cx + dx + 3, y), SAND[3])
+        p.fill(ell(cx + dx - 1, y - 5, cx + dx + 2, y - 2), SAND[4])
+    p.fill(ell(cx - r * 0.7, y - 2, cx + r * 0.7, y + 2), LIGHT[3])
+    p.fill(ell(cx - r * 0.45, y - 1, cx + r * 0.45, y + 1), LIGHT[4])
     ring(p, cx, y, r, 2.2, LIGHT[2:], flat=0.28)
+    for _ in range(10):  # sparks
+        a = rnd.uniform(math.pi * 1.05, math.pi * 1.95)
+        d = rnd.uniform(r * 0.6, r * 1.3)
+        p.px(round(cx + math.cos(a) * d), round(y + math.sin(a) * d * 0.5), LIGHT[5])
 
 
 def throne(p, cx, top):
@@ -243,7 +284,13 @@ def throne(p, cx, top):
     p.tone(back, PLUM, lambda x, y: 1 - abs(x - cx) / 11, 0.5)
     outline(p, back)
     ring(p, cx - 0.5, top + 6, 10, 2.4, LIGHT[1:], nodes=8)
-    p.pxs([(cx - 10, top + 1), (cx + 9, top + 1)], GOLD[3])
+    p.pxs([q for q in back if any((q[0] + dx, q[1] + dy) not in back for dx, dy in SIDES)], GOLD[1])
+    for fx in (cx - 10, cx + 9):  # finials
+        p.pxs([(fx, top - 1), (fx, top), (fx, top + 1)], GOLD[3])
+        p.px(fx, top - 2, LIGHT[4])
+    for ax in (cx - 11, cx + 8):  # armrests
+        p.fill(box(ax, top + 14, ax + 2, top + 19), GOLD[2])
+        p.px(ax + 1, top + 14, GOLD[3])
     face(p, cx - 7, top, '''
 ....kkk
 ...khhh
@@ -278,7 +325,7 @@ def intro_terran():
     p.tone(every, NIGHT, lambda x, y: 0.9 - y / 70, 0.6)
     # The stands: tiers rising to the sky, a crowd on every one, brighter where the light falls.
     cx, ring_y = 120, 9
-    beams = [wedge((cx, ring_y), (x, 80), 4, w) for x, w in ((38, 30), (120, 24), (202, 30))]
+    beams = [wedge((cx, ring_y), (x, 80), 4, w) for x, w in ((38, 40), (120, 30), (202, 40))]
     lit_at = {}
     for at in beams:
         for q, u in at.items():
@@ -300,13 +347,27 @@ def intro_terran():
                 p.px(x + (rnd.random() < 0.5) * 1, y - 1, head)  # an arm up, cheering
                 p.px(x + (rnd.random() < 0.5) * 1, y - 2, head)
     # The arena wall and its gold band, the sand under it.
-    p.fill(box(0, 52, IW, 59), STONE[1])
-    p.fill(box(0, 52, IW, 52), GOLD[2])
-    p.fill(box(0, 53, IW, 53), GOLD[0])
-    for x in range(6, IW, 16):
-        p.fill(box(x, 55, x + 9, 58), STONE[0])
+    # The front rail: a gilt cap on balusters, a plinth of panels, the Dictator's banners hung over it.
+    p.fill(box(0, 50, IW, 59), STONE[0])
+    for x in range(1, IW, 4):
+        p.fill(box(x, 52, x + 1, 55), STONE[3])
+        p.px(x, 52, NIGHT[4])
+        p.px(x + 1, 55, STONE[2])
+    p.fill(box(0, 49, IW, 49), GOLD[3])
+    p.fill(box(0, 50, IW, 50), GOLD[2])
+    p.fill(box(0, 51, IW, 51), GOLD[0])
+    p.fill(box(0, 56, IW, 56), GOLD[1])
+    for x in range(3, IW, 12):
+        p.fill(box(x, 57, x + 9, 59), STONE[1])
+        p.line([(x, 57), (x + 9, 57)], STONE[2])
+    for bx in (72, 160):
+        flag = box(bx, 49, bx + 6, 60) - {(bx + i, 60 - abs(i - 3) // 2) for i in range(7)}
+        p.tone(flag, PLUM, lambda x, y: 0.9 - (y - 49) / 16, 0.3)
+        p.px(bx + 3, 54, GOLD[3])
+        p.pxs([(bx + 2, 54), (bx + 4, 54), (bx + 3, 53), (bx + 3, 55)], GOLD[2])
+        outline(p, flag)
     sand = box(0, 60, IW, IH)
-    p.tone(sand, SAND, lambda x, y: 0.05 + (y - 60) / 120 + max(0.0, 0.55 - min(abs(x - fx) for fx in (38, 120, 202)) / 50), 0.8)
+    p.tone(sand, SAND, lambda x, y: 0.05 + (y - 60) / 120 + max(0.0, 0.55 - min(abs(x - fx) for fx in (38, 120, 202)) / 50), 0.45)
     p.fill(box(0, 60, IW, 60), INK)
     # His balcony high over the crowd, his banners hanging from it.
     for bx in (cx - 30, cx + 22):
@@ -314,25 +375,36 @@ def intro_terran():
         p.tone(flag, PLUM, lambda x, y: 0.9 - (y - 28) / 30, 0.4)
         outline(p, flag)
         ring(p, bx + 3.5, 35, 2.4, 1.6, GOLD[2:])
-    bal = box(cx - 26, 24, cx + 25, 28)
-    p.tone(bal, IVORY, lambda x, y: 0.9 - (y - 24) / 8, 0.4)
-    p.fill(box(cx - 26, 24, cx + 25, 24), GOLD[3])
+    bal = box(cx - 26, 23, cx + 25, 29)
+    p.fill(bal, PLUM[0])
+    for x in range(cx - 25, cx + 25, 3):
+        p.fill(box(x, 25, x + 1, 27), IVORY[3])
+        p.px(x, 25, IVORY[5])
+        p.px(x + 1, 27, IVORY[1])
+    p.fill(box(cx - 26, 23, cx + 25, 23), GOLD[3])
+    p.fill(box(cx - 26, 24, cx + 25, 24), GOLD[1])
+    p.fill(box(cx - 26, 28, cx + 25, 29), IVORY[2])
+    p.fill(box(cx - 26, 28, cx + 25, 28), IVORY[4])
     outline(p, bal)
     # The beams fan out of his halo to the sand.
     for at in beams:
         beam(p, at)
     throne(p, cx, 3)
-    for fx, top in ((38, 6), (120, 26), (202, 6)):
-        column(p, fx, top, 79, 17)
-        landing(p, fx, 79, 16)
+    for fx in (38, 120, 202):
+        landing(p, fx, 79, 16, rnd)
     # The soldiers: two set down, one still forming out of the light.
     rim = LIGHT[4]
     blue = terran()
     face_on(p, p.figure('mode-art/aim_r', 24, 15, 66, blue, rim=rim, side=(0, -1)), 1)
-    face_on(p, set(q for q in p.figure('mode-art/aim_q', 110, 33, 48, blue, rim=rim, side=(0, -1))), 1)
+    pauldron(p, [((26, 24), (31, 21), (37, 22), (39, 26), (33, 27), (26, 28)),
+                 ((26, 28), (33, 27), (39, 26), (39, 30), (33, 31), (27, 32))], 0.5)
+    looking_up(p, 120, 80)
     behind = p.im.copy()
-    body = p.figure('mode-art/aim_r', 174, 15, 66, blue, flip=True, rim=rim, side=(0, -1))
-    forming(p, body, behind, 15, 46, rnd)
+    body = p.figure('mode-art/chaser2', 172, 22, 60, blue, flip=True, rim=rim, side=(0, -1))
+    face_on(p, body, -1)
+    pauldron(p, [((197, 31), (202, 28), (209, 29), (211, 33), (204, 34), (197, 35)),
+                 ((197, 35), (204, 34), (211, 33), (211, 37), (204, 38), (198, 39))], 0.4)
+    forming(p, body, behind, 22, 36, rnd)
     return p
 
 
@@ -345,6 +417,57 @@ def terran():
         (lambda r, g, b, u, v: max(r, g, b) > 90, SILVER[:4], 0.2, 0.8),
         (ANY, STONE, 0.02, 0.36),
     ]
+
+
+ARMOUR_TRIM = (INK, STONE[2], STONE[1], COBALT[5])
+
+
+def pauldron(p, lames, light):
+    """A marine's shoulder plate: angled lames, the top one bevelled, dark seams, a bright rivet."""
+    plates(p, [poly(*m) for m in lames], lambda x: light, ridge=None, ramp=COBALT[1:], trim=ARMOUR_TRIM)
+
+
+def looking_up(p, cx, foot):
+    """A marine seen from behind, just set down, his head tipped back to the throne: drawn, as no
+    capture shows a back. Plates cobalt, undersuit black, the rifle hanging from his right hand."""
+    top = foot - 47
+    t = lambda y: (y - top) / 47
+    parts = []
+    legs = poly((cx - 6, foot - 23), (cx - 1, foot - 23), (cx - 2, foot - 11), (cx - 7, foot - 11))
+    boots = poly((cx - 7, foot - 11), (cx - 2, foot - 11), (cx - 2, foot), (cx - 9, foot))
+    legs, boots = legs | mirror(legs, cx - 1), boots | mirror(boots, cx - 1)
+    hips = box(cx - 6, foot - 26, cx + 5, foot - 23)
+    back = poly((cx - 7, top + 10), (cx + 6, top + 10), (cx + 5, foot - 26), (cx - 6, foot - 26))
+    arm = poly((cx - 11, top + 13), (cx - 7, top + 12), (cx - 7, top + 27), (cx - 10, top + 27))
+    arm = mirror(arm, cx - 1)
+    # His left arm up, the glove shading his eyes against the light as he looks up.
+    raised = stroke([(cx - 10, top + 14), (cx - 13, top + 6)], 3) | stroke([(cx - 12, top + 6), (cx - 6, top + 2)], 3)
+    arms = arm | raised
+    gloves = box(cx - 6, top, cx - 3, top + 3) | box(cx + 6, top + 28, cx + 9, top + 30)
+    neck = box(cx - 1, top + 6, cx, top + 10)
+    head = ell(cx - 4, top - 1, cx + 3, top + 7)
+    rifle = stroke([(cx + 7, top + 20), (cx + 13, foot - 4)], 2)
+    every = legs | boots | hips | back | arms | gloves | neck | head | rifle
+    p.tone(boots | hips | gloves, STONE, lambda x, y: 0.75 - t(y) * 0.4, 0.3)
+    p.tone(rifle, SILVER[:4], lambda x, y: 0.9 - t(y) * 0.5, 0.2)
+    p.line([(cx + 8, top + 22), (cx + 13, foot - 6)], LIGHT[3])
+    p.tone(legs | back | arms, COBALT, lambda x, y: 1.0 - t(y) * 0.75 - abs(x - cx + 3) / 40, 0.35)
+    p.line([(cx - 1, top + 13), (cx - 1, foot - 24)], COBALT[5])  # the spine's ridge
+    p.line([(cx, top + 13), (cx, foot - 24)], COBALT[1])
+    p.pxs([(x, foot - 15) for x in range(cx - 8, cx + 8) if (x, foot - 15) in legs], STONE[1])  # the knees
+    p.tone(head | neck, SKIN, lambda x, y: 0.95 - (y - top) / 12, 0.3)
+    p.pxs([(cx - 4, top + 4), (cx - 4, top + 5), (cx + 3, top + 4), (cx + 3, top + 5)], SKIN[2])  # his ears
+    p.pxs([(x, top + 7) for x in range(cx - 2, cx + 2)], SKIN[1])  # the skull's crease over the neck
+    outline(p, every | {(cx - 4, top + 4), (cx - 4, top + 5), (cx + 3, top + 4), (cx + 3, top + 5)})
+    for m in (arm, raised):  # the arms apart from the back
+        p.pxs([(x, y) for x, y in m if (x + 1, y) in back or (x - 1, y) in back], INK)
+    for x, y in every:  # the light of the column on his top edges
+        if (x, y - 1) not in every:
+            p.px(x, y, LIGHT[4] if y < foot - 12 else LIGHT[3])
+    l0 = ((cx - 2, top + 10), (cx - 8, top + 10), (cx - 11, top + 12), (cx - 11, top + 15), (cx - 7, top + 14), (cx - 2, top + 13))
+    l1 = ((cx - 7, top + 15), (cx - 11, top + 16), (cx - 11, top + 19), (cx - 7, top + 18))
+    pauldron(p, [l0, l1], 0.7)
+    pauldron(p, [tuple((2 * cx - 1 - x, y) for x, y in l) for l in (l0, l1)], 0.5)
 
 
 def face_on(p, body, facing):

@@ -5,10 +5,12 @@ import type { Choice, PlayerInfo } from '../types';
 /**
  * join: the first frame of a peer, with what he picked on the title screen (Choice: the body, BODY,
  * the man without it; the skin, the haircut, the class). map: the host picks the map of the next
- * match (MAPS key). body: a joined player changes his choice, at once.
+ * match (MAPS key). body: a joined player changes his choice, between two matches only
+ * (the room ignores it while a match is on: the character is kept for the match).
  */
 export type ClientText =
-  | ({ t: 'join'; name: string } & Choice)
+  /** `rank`: the player's rank (rank/data.ts), 1 to RANK_MAX; absent or invalid reads 1. */
+  | ({ t: 'join'; name: string; rank?: number } & Choice)
   | { t: 'map'; map: string }
   | ({ t: 'body'; body: number } & Choice)
   /** Watch a bot (its id) and get what it is up to, or stop (no id). */

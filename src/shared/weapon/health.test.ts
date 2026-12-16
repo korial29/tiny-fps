@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ARENA, GUN, match } from '../../../test/weapon';
 import { ARMOR_BACK, ARMOR_MAX, HP_MAX } from '../constants/health';
-import { DOWN_TICKS, PACK_BACK, PACK_HP, PLASMA_HP } from '../constants/guns';
+import { AMMO_MAX, DOWN_TICKS, PACK_BACK, PACK_HP, PLASMA_HP } from '../constants/guns';
 import { FLAG_LOCK, SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { felled } from '../gun';
 import { spawn } from '../physics';
@@ -69,7 +69,8 @@ describe('going down', () => {
       z: at.z,
       y: at.y,
       hp: HP_MAX,
-      ammo: -1,
+      // His rank-1 pistol (rank/).
+      ammo: AMMO_MAX,
       cool: 0,
       down: 0,
     });

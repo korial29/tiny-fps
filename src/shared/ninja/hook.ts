@@ -27,7 +27,7 @@ export const REAP_MARK = 1;
 export const reaping = (p: Pick<PlayerState, 'railed' | 'charge' | 'burst'>): number =>
   p.railed && p.burst === REAP_MARK ? (p.charge ?? 0) : 0;
 
-/** One step of the wait for the next throw and of the grapple's, whatever the ninja `p` holds (gun/racks.ts). */
+/** One step of the wait for the next throw and of the grapple's, whatever the ninja `p` holds (gun/carry.ts). */
 export const rearm = (p: PlayerState) => {
   reach(p);
   if (p.cap) {

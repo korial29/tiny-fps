@@ -200,7 +200,7 @@ describe('random fire on ROOFTOPS', () => {
           (p.rifle ?? -1) < 0 &&
           (p.flak ?? -1) < 0 &&
           (p.rockets ?? -1) < 0;
-        // A rack is far off on these roofs: the gun comes back at random now and then.
+        // The weapons come back at random now and then, as a respawn's rank would give them.
         if (!p.down && p.ammo <= 0 && rnd() < 0.02) {
           [p.ammo, p.mag] = [AMMO_MAX, GUN_MAG];
         }
@@ -211,7 +211,10 @@ describe('random fire on ROOFTOPS', () => {
           p.rockets = ROCKET_MAX;
         }
         if (!p.down && (p.rail ?? -1) <= 0 && rnd() < 0.01) {
-          p.rail = RAIL_MAX;
+          [p.rail, p.cap] = [RAIL_MAX, RAIL_CAP];
+        }
+        if (!p.down && (p.flak ?? -1) <= 0 && rnd() < 0.01) {
+          [p.flak, p.shells] = [FLAK_MAX, FLAK_LOAD];
         }
         downs += +(p.down > 0 && !wasDown);
         wasDown = p.down > 0;
@@ -291,14 +294,12 @@ describe('random fire on ROOFTOPS', () => {
             flak: p.flak ?? -1,
             shells: p.shells ?? 0,
             flaked: !!p.flaked,
-            inFlak: !!p.inFlak,
             rockets: p.rockets ?? -1,
             tubes: p.tubes ?? 0,
             volley: p.volley ?? 0,
             tight: !!p.tight,
             loading: p.loading ?? 0,
             rocketed: !!p.rocketed,
-            inRocket: !!p.inRocket,
           });
         }
       }

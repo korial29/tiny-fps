@@ -84,7 +84,7 @@ export const brushOf = ({ kind, min, max }: Piece): Brush => {
   return ghost({ min, max, top: tex, side: tex, ...(tint ? { tint } : {}) });
 };
 
-/** The middle of a piece's top: where a pack or a rack stands on it. */
+/** The middle of a piece's top: where a pack stands on it. */
 export const on = (b: Pick<Brush, 'min' | 'max'>): Vec3 => [
   (b.min[0] + b.max[0]) / 2,
   b.max[1],

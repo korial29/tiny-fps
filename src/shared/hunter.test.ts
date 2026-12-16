@@ -20,7 +20,7 @@ import {
   RAIL_MAX,
 } from './constants/guns';
 import { STRIKE, step } from './gun';
-import { KITS, ROLE } from './kit';
+import { KITS, ROLE, kitOf } from './kit';
 import { STILL, spawn } from './physics';
 import { decodeSnapshot } from './protocol/decode';
 import { encodeInput } from './protocol/input';
@@ -36,23 +36,17 @@ const { RAIL, RIFLE, FIRE, SPECIAL, BLADE, FORWARD } = KEY;
 /** Facing +x (east): yaw zero faces -z, and a quarter turn to the right is -π/2. */
 const EAST = -Math.PI / 2;
 
-/** A slab at y = 1 with each team's racks side by side, and the spawns far from them. */
+/** A slab at y = 1, the two teams' spawns apart. */
 const ARENA: WorldDef = {
   brushes: [{ min: [-100, -5, -100], max: [100, 1, 100], top: TEX.TILE, side: TEX.BRICK }],
   teams: [
     {
       ...duo([[0, 1, 0, EAST]])[0],
       base: [-60, 1, 4],
-      rack: [-20, 1, 40],
-      blade: [-20, 1, 43],
-      rail: [-20, 1, 46],
-      rifle: [-20, 1, 49],
     },
     {
       ...duo([[40, 1, 0, EAST]])[1],
       base: [60, 1, 4],
-      rack: [60, 1, 40],
-      rail: [60, 1, 46],
     },
   ],
   // Out of the way of the duel at the slab's middle.
@@ -75,7 +69,7 @@ const go = (p: PlayerState, keys: number, n = 1) => {
   }
   return s;
 };
-/** What the Hunter has once he found his harpoon, cannon and disc on the racks. */
+/** What the Hunter has once his rank gave him his harpoon, cannon and disc. */
 const ARMED: Partial<PlayerState> = {
   ammo: HUNTER.ammo,
   mag: HUNTER.mag,
@@ -102,8 +96,8 @@ describe('the Hunter’s shoulder cannon (the user, 2026-11-23: his third weapon
     expect(p).toMatchObject({ wield: true, fists: false });
   });
 
-  it('comes from the rail gun rack, its battery full, and on key 3', () => {
-    const p = bare({ x: -20, z: 46 });
+  it('comes with rank 7, its battery full, and on key 3', () => {
+    const p = spawn(0, world, 0, 0, kitOf(ROLE.HUNTER, ARENA, 7));
     go(p, RAIL);
     expect(p).toMatchObject({ rail: 0, cap: HUNTER_CELLS, railed: true, wield: false, reload: 0 });
   });
@@ -164,37 +158,36 @@ describe('the Hunter’s shoulder cannon (the user, 2026-11-23: his third weapon
     expect(p.shots).toBe(0);
   });
 
-  it('finds his own weapons on the racks and no standard one (the user, 2026-11-26)', () => {
-    // The gun rack: his pistol, as many shots as the marine's gun, and nothing else.
-    const p = bare({ x: -20, z: 40 });
-    go(p, 0);
-    expect(p).toMatchObject({ side: AMMO_MAX, sideMag: GUN_MAG, ammo: -1, rail: -1, rifle: -1 });
-    expect(p).toMatchObject({ rack: true, wield: true, sided: false });
-    // The katana rack: his harpoon, on arrival only, and its bolts again on the next arrival.
-    // Out of the gun rack's circle first (both racks are his `rack`, never overlapping), then
-    // there standing: STILL would drop his weapons too.
-    Object.assign(p, { x: 0, z: 0, y: 1, vx: 0, vy: 0, vz: 0 });
-    go(p, 0);
-    expect(p.rack).toBe(false);
-    Object.assign(p, { x: -20, z: 43, y: 1, vx: 0, vy: 0, vz: 0 });
-    go(p, 0);
-    expect(p).toMatchObject({ ammo: HUNTER.ammo, mag: HUNTER.mag, rack: true, wield: false });
-    expect(p).toMatchObject({ side: AMMO_MAX, sideMag: GUN_MAG });
-    Object.assign(p, { ammo: 1, mag: 0 });
-    go(p, 0);
-    expect(p).toMatchObject({ ammo: 1, mag: 0 });
-    Object.assign(p, STILL, { x: 0, z: 0, y: 1 });
-    go(p, 0);
-    expect(p.rack).toBe(false);
-    Object.assign(p, STILL, { x: -20, z: 43, y: 1 });
-    go(p, 0);
-    expect(p).toMatchObject({ ammo: HUNTER.ammo, mag: HUNTER.mag });
-    // The rail gun rack: his cannon, its battery full, never a rail gun's capsule.
-    Object.assign(p, STILL, { x: -20, z: 46, y: 1 });
+  it('gets his own weapons from his rank and no standard one (the user, 2026-11-26)', () => {
+    const at = (rank: number) => spawn(0, world, 0, 0, kitOf(ROLE.HUNTER, ARENA, rank));
+    // Rank 1: his blades alone. Rank 2: his pistol, as many shots as the marine's gun.
+    expect(at(1)).toMatchObject({
+      side: -1,
+      ammo: -1,
+      rail: -1,
+      rifle: -1,
+      blade: true,
+      wield: true,
+    });
+    expect(at(2)).toMatchObject({
+      side: AMMO_MAX,
+      sideMag: GUN_MAG,
+      ammo: -1,
+      rail: -1,
+      rifle: -1,
+    });
+    // Rank 7: his harpoon, his disc (key 4, KEY.RIFLE, carried, nothing in it, no rifle, clip or
+    // grenade), his cannon (its battery full, never a rail gun's capsule).
+    const p = at(7);
+    expect(p).toMatchObject({
+      side: AMMO_MAX,
+      sideMag: GUN_MAG,
+      ammo: HUNTER.ammo,
+      mag: HUNTER.mag,
+    });
+    expect(p).toMatchObject({ rail: 0, cap: HUNTER_CELLS, rifle: 0, clip: 0, nades: 0 });
     go(p, RAIL);
     expect(p).toMatchObject({ rail: 0, cap: HUNTER_CELLS, railed: true });
-    // The rifle rack: his disc (key 4, KEY.RIFLE), carried, nothing in it, and no rifle, clip or grenade.
-    Object.assign(p, STILL, { x: -20, z: 49, y: 1 });
     go(p, RIFLE);
     expect(p).toMatchObject({ rifle: 0, clip: 0, rifled: true, nades: 0 });
     // An old marine's rail gun is not kept by a Hunter either: no more than his battery's shots.
@@ -203,13 +196,7 @@ describe('the Hunter’s shoulder cannon (the user, 2026-11-23: his third weapon
     expect(p).toMatchObject({ rail: 0, cap: HUNTER_CELLS });
   });
 
-  it('gets no second disc from the rack while the first is out', () => {
-    const p = hunter({ x: -20, z: 49, inRifle: false, clip: DISK_LOST });
-    go(p, RIFLE);
-    expect(p).toMatchObject({ rifle: 0, clip: DISK_LOST - 1 });
-  });
-
-  it('loses what he found when he dies: his blades alone at the respawn', () => {
+  it('loses what he carried when he dies: his blades alone at a raw kit’s respawn', () => {
     const p = hunter({ hp: 0, down: 1, side: 20, sideMag: 5, sided: true });
     step(p, { seq: 0, keys: 0, yaw: EAST, pitch: 0 }, world, 0, true, [], HUNTER);
     expect(p).toMatchObject({ ammo: -1, rail: -1, rifle: -1, side: -1, blade: true, wield: true });
@@ -566,8 +553,8 @@ describe('the Hunter’s wrist blades and harpoon (the user, 2026-11-23)', () =>
     expect(go(p, RIFLE | FIRE)).toBe(STRIKE.DISK);
   });
 
-  it('has his blades alone when he took the class after his spawn: the harpoon is on a rack', () => {
-    // A marine's spawn (no gun until the rack), then the class changes at the next step.
+  it('has his blades alone when he took the class after his spawn', () => {
+    // A marine's spawn with the raw kit (no gun), then the class changes at the next step.
     const p = Object.assign(spawn(0, world, 0, 0, KITS[ROLE.MARINE]), { x: 0, y: 1, z: 0 });
     expect(p.ammo).toBe(-1);
     go(p, 0);

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HP_MAX } from '../constants/health';
 import { PLAYER_R, SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { STRIKE, step } from '../gun';
+import { ROLE, kitOf } from '../kit';
 import { ROOFTOPS } from '../map';
 import { STILL, spawn } from '../physics';
 import { launch } from '../plasma';
@@ -252,13 +253,10 @@ describe('the rocket launcher in a room', () => {
 });
 
 describe('the prediction against the room', () => {
-  it('agrees exactly with the rocket launcher: the rack, the volleys, a bundle, a switch, under every lag', () => {
-    const [rack, from] = [ROOFTOPS.teams[0].rocket!, ROOFTOPS.teams[0].spawns[0]];
-    const yaw = Math.atan2(-(rack[0] - from[0]), -(rack[2] - from[2]));
-    const walk = Math.round((Math.hypot(rack[0] - from[0], rack[2] - from[2]) - 0.5) * 10) + 3;
+  it('agrees exactly with the rocket launcher: the volleys, a bundle, a switch, under every lag', () => {
+    const yaw = 0;
+    // A rank-7 marine, up and away: no rocket comes back on him.
     const steps = [
-      ...Array.from({ length: walk }, () => ({ keys: KEY.FORWARD, yaw, pitch: 0.4 })),
-      // Up and away: no rocket comes back on him.
       ...Array.from({ length: 900 }, (_, k) => ({
         keys:
           (k % 300 < 290 ? HELD : 0) |
@@ -268,13 +266,14 @@ describe('the prediction against the room', () => {
         pitch: 1.4,
       })),
     ];
-    const p = spawn(0, build(ROOFTOPS), 0, 0);
+    const kit = kitOf(ROLE.MARINE, ROOFTOPS, 7);
     const w = build(ROOFTOPS);
-    const struck = steps.map(i => step(p, onWire({ ...i, seq: 0 }), w, 0));
+    const p = spawn(0, w, 0, 0, kit);
+    const struck = steps.map(i => step(p, onWire({ ...i, seq: 0 }), w, 0, true, [], kit));
     expect(struck.filter(s => s === STRIKE.ROCKETS).length).toBeGreaterThan(4);
     expect(struck).toContain(STRIKE.BOUNCERS);
     for (const [name, lag] of LAGS) {
-      const r = race(lag, steps, 0, [], [], true);
+      const r = race(lag, steps, 0, [], [], true, { rank: 7 });
       expect([r.worst, r.end, r.final, r.differing], `${name} lag`).toEqual([0, 0, 0, []]);
       expect(r.lastDiffering, `${name} lag`).toEqual([]);
     }

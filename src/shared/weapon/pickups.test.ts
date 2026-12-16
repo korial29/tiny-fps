@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { ARENA, match } from '../../../test/weapon';
 import { AMMO_MAX, AMMO_PACK, AMMO_BACK, RAIL_CELL, RAIL_MAX } from '../constants/guns';
 import { END_SCREEN, SNAP_EVERY, TICK_HZ } from '../constants/core';
-import { HP_MAX } from '../constants/health';
 import { MODE } from '../types';
 import type { WorldDef } from '../world';
 
@@ -110,62 +109,13 @@ describe('ammo packs', () => {
     expect(m.state(m.cy).ammo).toBe(AMMO_PACK);
   });
 
-  it('are back for a new match, which also takes the guns', () => {
+  it('are back for a new match, which also puts back the rank’s pistol', () => {
     const m = match({ timeLimit: 1 });
     m.put(m.cy, 20, -20, { ammo: 10 });
     m.ticks(1);
     expect(m.room['gone'][2]).toBeGreaterThan(0);
     m.ticks(TICK_HZ + END_SCREEN * TICK_HZ + 2);
     expect(m.snap(m.ann).packs).toBe(0b1111);
-    expect(m.state(m.cy).ammo).toBe(-1);
-  });
-});
-
-describe('the rack through the room', () => {
-  it('gives the gun at a rack to either team (the user, 2026-11-24: no rack is a team’s own)', () => {
-    const m = match();
-    m.put(m.cy, -20, 40);
-    m.put(m.bob, -20, 40);
-    m.hold(m.cy, 1, 0);
-    m.hold(m.bob, 1, 0);
-    expect([m.state(m.cy).ammo, m.state(m.bob).ammo]).toEqual([AMMO_MAX, AMMO_MAX]);
-    // Down, he has none and takes none.
-    m.put(m.ann, -20, 40, { hp: 0, down: 20 });
-    m.hold(m.ann, 1, 0);
-    expect(m.state(m.ann).ammo).toBe(-1);
-  });
-});
-
-describe('the rack, arrival only', () => {
-  it('fills on arrival, lets him stay and fire to the end of the gun, shows the bit in the snapshot', () => {
-    const m = match();
-    m.put(m.cy, -30, 40);
-    m.hold(m.cy, 1, 0);
-    expect(m.state(m.cy)).toMatchObject({ ammo: -1, rack: false });
-    m.state(m.cy).x = -20;
-    m.hold(m.cy, 1, 0);
-    expect(m.state(m.cy)).toMatchObject({ ammo: AMMO_MAX, rack: true });
-    // On the rack, 7 clicks in 14 steps: a shot each (the user, 2026-12-12), no refill.
-    m.taps(m.cy, 14);
-    expect([m.state(m.cy).shots, m.state(m.cy).ammo]).toEqual([7, AMMO_MAX - 7]);
-    m.ticks(SNAP_EVERY);
-    expect(m.snap(m.ann).players.find(p => p.id === 2)).toMatchObject({
-      rack: true,
-      ammo: AMMO_MAX - 7,
-    });
-    // He leaves the circle and comes back: filled again.
-    m.state(m.cy).x = -10;
-    m.hold(m.cy, 1, 0);
-    expect(m.state(m.cy).rack).toBe(false);
-    m.state(m.cy).x = -20;
-    m.hold(m.cy, 1, 0);
     expect(m.state(m.cy).ammo).toBe(AMMO_MAX);
-  });
-
-  it('does not count a respawn at a far spawn as being on the rack', () => {
-    const m = match();
-    m.put(m.cy, -20, 40, { hp: 0, down: 1, rack: true });
-    m.hold(m.cy, 1, 0);
-    expect(m.state(m.cy)).toMatchObject({ rack: false, ammo: -1, hp: HP_MAX });
   });
 });

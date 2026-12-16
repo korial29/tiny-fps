@@ -4,7 +4,7 @@ import { MOON, WEST_GAP } from '../moon';
 import { KEY } from '../types';
 import { build } from '../world';
 import type { WorldDef } from '../world';
-import { world, teams, RILLE0, RILLE1, HALF } from '../../../test/moon';
+import { world, RILLE0, RILLE1, HALF } from '../../../test/moon';
 
 /** A world, the same but for the gravity. */
 const withGravity = (gravity: number): WorldDef => ({ ...MOON, gravity });
@@ -125,21 +125,5 @@ describe('MOON, flown with the real physics', () => {
     expect(s.goTo(80, 120, { r: 0.3 })).toBeGreaterThan(0);
     expect(s.p.y).toBe(0);
     expect(s.low).toBe(0);
-  });
-
-  it('can reach the basic weapons directly from nearby spawns without jumping', () => {
-    for (const { spawns, rack, blade } of teams) {
-      for (const point of [rack!, blade!]) {
-        const [x, y, z, yaw] = spawns.reduce((near, spawn) =>
-          Math.hypot(spawn[0] - point[0], spawn[2] - point[2]) <
-          Math.hypot(near[0] - point[0], near[2] - point[2])
-            ? spawn
-            : near,
-        );
-        const s = Sim.at(world).put(x, y, z, yaw);
-        expect(s.goTo(point[0], point[2], { r: 0.5 })).toBeGreaterThan(0);
-        expect(s.p.y).toBe(point[1]);
-      }
-    }
   });
 });

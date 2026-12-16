@@ -28,16 +28,8 @@ describe('the laser rifle', () => {
   const RIFLED = { rifle: RIFLE_MAX };
   const { RIFLE } = KEY;
 
-  it('is taken at its rack on arrival with RIFLE_MAX rounds, a full cell, and is in hand when wanted', () => {
+  it('is in hand when wanted, the gun otherwise', () => {
     const m = match();
-    m.put(m.cy, -20, 49);
-    m.hold(m.cy, 1, RIFLE);
-    expect(m.state(m.cy)).toMatchObject({
-      rifle: RIFLE_MAX,
-      clip: RIFLE_CLIP,
-      rifled: true,
-      ammo: -1,
-    });
     m.put(m.cy, 0, 0, { ...GUN, ...RIFLED });
     m.hold(m.cy, 1, 0);
     expect(m.state(m.cy).rifled).toBe(false);
@@ -248,9 +240,9 @@ describe('the grenade launcher', () => {
     expect(Math.abs(bursts[0] - 30 + PLASMA_R / 2)).toBeLessThan(0.1);
   });
 
-  it('is loaded at the rifle’s rack, and gone when he goes down', () => {
+  it('is gone when he goes down', () => {
     const m = match();
-    m.put(m.cy, -20, 49);
+    m.put(m.cy, 0, 0, { rifle: RIFLE_MAX, clip: RIFLE_CLIP, nades: NADE_MAX });
     m.hold(m.cy, 1, RIFLE);
     expect(m.state(m.cy).nades).toBe(NADE_MAX);
     m.room['harm'](m.room['peers'].get(m.cy)!, HP_MAX);

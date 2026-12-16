@@ -1,7 +1,8 @@
-// The racks and what a class carries, the first part of a step's weapons (gun.ts act()): the
-// racks fill the weapons on arrival, and nothing is ever carried past the class's kit. Moved out
-// of gun.ts as it was (a pure move). No DOM, no Node API.
-import { AMMO_MAX, GUN_MAG, HUNTER_CELL_TICKS, NADE, NADE_MAX, RACK_R } from '../constants/guns';
+// What a class carries, the first part of a step's weapons (gun.ts act()): nothing past the
+// class's kit, and the Hunter's and the ninja's weapons kept up each step. The weapons themselves
+// come with each spawn, as the player's rank gives them (rank/; the user, 2026-12-16: no more
+// racks on the maps). No DOM, no Node API.
+import { AMMO_MAX, GUN_MAG, HUNTER_CELL_TICKS, NADE } from '../constants/guns';
 import { FLAK_LOAD } from '../flak/constants';
 import { REPEATER_ROCKETS } from '../repeater/constants';
 import type { Kit } from '../kit';
@@ -9,29 +10,17 @@ import { SHURIKEN_HAND, SHURIKEN_MAX, SMOKES } from '../ninja/constants';
 import { rearm } from '../ninja/hook';
 import { ROCKET_TUBES } from '../rocket/constants';
 import type { PlayerState } from '../types';
-import type { World } from '../world';
-import { within } from './maths';
 
-/** Fills `p`'s weapons at the racks of `w` he arrives at, and keeps what he carries within `kit`. */
-export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
-  // The rack fills the gun on arrival, not on every step spent in its circle.
-  // Every rack serves both teams (the user, 2026-11-24): red takes from blue's and blue from
-  // red's. The xenomorph (no gear) takes nothing from them.
-  const near = (key: 'rack' | 'blade' | 'rail' | 'rifle' | 'flak' | 'rocket') =>
-    w.def.teams.some(t => !!t[key] && within(p, t[key], RACK_R));
-  // A class with no gear takes nothing from the racks, and carries nothing.
-  const gear = kit.gear;
-  if (!gear) {
+/** Keeps what `p` carries within `kit`, and runs the Hunter's and the ninja's weapons' upkeep. */
+export const restock = (p: PlayerState, kit: Kit) => {
+  // A class with no gear carries nothing.
+  if (!kit.gear) {
     [p.ammo, p.rail, p.rifle, p.blade, p.nades, p.flak, p.rockets] = [-1, -1, -1, false, 0, -1, -1];
   }
-  // The Hunter starts with his wrist blades alone and finds his other weapons on the racks (the
-  // user, 2026-11-26), which show him his own: the katana rack gives the harpoon (the gun's slot:
-  // `ammo`, `mag`), the rail gun rack the shoulder cannon (the rail gun's: `cap` its battery,
-  // `rail` the countdown to its next charge) and the laser rifle rack the disc (the rifle's:
-  // `rifle` 0 while carried). He takes no standard weapon. A weapon he has not found reads -1.
-  // The ninja finds his own weapons on the same racks as the Hunter's (the user, 2026-11-30):
-  // the katana rack his yumi (the gun's slot), the gun rack his shuriken (the pistol's), the rail
-  // gun rack his kusarigama and the laser rifle rack his bombs and smoke bombs (ninja/constants.ts).
+  // The Hunter's and the ninja's weapons sit in the marine's fields (Kit, rank/index.ts): the
+  // harpoon or the yumi in the gun's (`ammo`, `mag`), the cannon or the kusarigama in the rail
+  // gun's (`cap`, `rail`), the disc or the bombs in the rifle's, the pistol or the shuriken in
+  // `side`, `sideMag`. A weapon he has not reads -1.
   const ninja = !!kit.ninja;
   const own = kit.hunter || ninja;
   // A projectile kind of the ninja's (a bomb's NADE the lowest: a shot's strength stays under it) is
@@ -39,17 +28,13 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   if (!ninja && (p.power ?? 1) >= NADE) {
     p.power = 1;
   }
-  // His `rack`: inside the circle of a rack that fills one of his guns: the katana's, his harpoon,
-  // or the gun's, his pistol (the user, 2026-11-26). The two never overlap.
-  const inside = near('rack') || (!!own && near('blade'));
   if (kit.hunter) {
     p.nades = 0;
     // His `clip`: the ticks before his thrown disc is in his hand again (DISK_LOST), 0 when it is;
     // the room sets it to 0 as he catches it (Room.fly()).
     p.clip = Math.max(0, (p.clip ?? 0) - 1);
-    // A class taken after the spawn (it changes at the next step, not at a respawn) keeps none of a
-    // marine's rifle rounds or rail gun capsule: the disc is carried empty (0), and the cannon's
-    // countdown never runs past a charge.
+    // A class taken after the spawn keeps none of a marine's rifle rounds or rail gun capsule: the
+    // disc is carried empty (0), and the cannon's countdown never runs past a charge.
     p.rifle = (p.rifle ?? -1) >= 0 ? 0 : -1;
     // The cannon's battery (`cap`, HUNTER_CELLS when full) gets a shot back each HUNTER_CELL_TICKS
     // without firing, counted down in `rail` (the user, 2026-11-23).
@@ -69,52 +54,7 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   if (ninja && (p.rail ?? -1) >= 0) {
     rearm(p);
   }
-  if (armed && gear && inside && !p.rack) {
-    if (!own || !near('rack')) {
-      [p.ammo, p.mag] = [kit.ammo, kit.mag];
-    } else {
-      // The Hunter's pistol is the marine's gun: as many shots, as big a battery. The ninja's
-      // shuriken: a pouch and a handful.
-      [p.side, p.sideMag] = ninja ? [SHURIKEN_MAX, SHURIKEN_HAND] : [AMMO_MAX, GUN_MAG];
-    }
-  }
-  p.rack = inside;
-  p.blade = !!kit.katana || !!p.blade || (armed && gear && near('blade'));
-  const inRail = near('rail');
-  // A ninja who has his kusarigama takes no second one while its chain is out.
-  if (armed && gear && inRail && !p.inRail && !(ninja && (p.rail ?? -1) >= 0)) {
-    // The Hunter's cannon comes with a full battery, its countdown stopped; the kusarigama ready.
-    [p.rail, p.cap] = [own ? 0 : kit.rail, kit.cap];
-  }
-  p.inRail = inRail;
-  const inRifle = near('rifle');
-  if (armed && gear && inRifle && !p.inRifle) {
-    // The Hunter's disc: one, in his hand; a rack gives no second while the first is out.
-    if (kit.hunter) {
-      [p.rifle, p.clip] = p.rifle! < 0 ? [0, 0] : [p.rifle!, p.clip];
-    } else {
-      // The ninja's bombs come with smoke bombs in the grenades' place.
-      [p.rifle, p.clip, p.nades] = [kit.rifle, kit.clip, ninja ? SMOKES : NADE_MAX];
-    }
-  }
-  p.inRifle = inRifle;
-  // The flak rack loads the shotgun's two barrels with the shells, on arrival, for a class that
-  // takes it (Kit.flak: the marine's). The Hunter's wrist laser, in the same fields, is on the rocket rack.
-  const inFlak = near('flak');
-  if (armed && gear && kit.flak && !kit.hunter && inFlak && !p.inFlak) {
-    [p.flak, p.shells] = [kit.flak, FLAK_LOAD];
-  }
-  p.inFlak = inFlak;
-  // The rocket launcher's, its barrels empty: they load as it fires (rocket/trigger.ts).
-  const inRocket = near('rocket');
-  if (armed && gear && kit.rocket && inRocket && !p.inRocket) {
-    p.rockets = kit.rocket;
-  }
-  // The Hunter's wrist laser: every map has this rack, not the flak shotgun's.
-  if (armed && kit.hunter && inRocket && !p.inRocket) {
-    [p.flak, p.shells] = [kit.flak, REPEATER_ROCKETS];
-  }
-  p.inRocket = inRocket;
+  p.blade = !!kit.katana || !!p.blade;
   // Never more than the class carries: a change of class keeps no marine's ammo on a ninja, and
   // none but the Hunter has his pistol.
   p.ammo = Math.min(p.ammo, kit.ammo);

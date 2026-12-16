@@ -2,7 +2,6 @@
 // catches a fall, its stair is run back up to the Chains, each islet is reached and left, and the
 // river of lava still kills.
 import { describe, expect, it } from 'vitest';
-import { takes } from '../../../test/pickups';
 import { toward } from '../../../test/pilot';
 import { fly, ISLETS as SPURS, twin } from '../../../test/routes';
 import { FALL_SAFE, HP_MAX } from '../constants/health';
@@ -163,10 +162,10 @@ describe.each(WINGS)('SERAPHFALL, Hell on %s’s side', (_, at) => {
     }
   });
 
-  it('has a pickup on each islet, the flak shotgun taken on the forge', () => {
+  it('has a pickup on each islet', () => {
     const listed = [...SERAPH.packs!, ...SERAPH.ammo!, ...SERAPH.vests!];
     const tops = Object.values(ISLETS);
-    for (const [x, y, z] of [...HELL.packs, ...HELL.ammo, ...HELL.vests, HELL.flak]) {
+    for (const [x, y, z] of [...HELL.packs, ...HELL.ammo, ...HELL.vests]) {
       expect(
         tops.some(
           b => b.max[1] === y && b.min[0] < x && x < b.max[0] && b.min[2] < z && z < b.max[2],
@@ -177,8 +176,6 @@ describe.each(WINGS)('SERAPHFALL, Hell on %s’s side', (_, at) => {
     for (const p of [...HELL.packs, ...HELL.ammo, ...HELL.vests]) {
       expect(listed).toContainEqual([p[0], p[1], at(p[2])]);
     }
-    const [x, y, z] = HELL.flak;
-    expect(takes(SERAPH, [x, y, at(z)])).toBeGreaterThan(0);
   });
 });
 

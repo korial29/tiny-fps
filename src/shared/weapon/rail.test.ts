@@ -98,11 +98,8 @@ describe('the rail gun', () => {
     }
   };
 
-  it('is taken at its rack on arrival with RAIL_MAX ticks of lightning, and is in hand when wanted', () => {
+  it('is in hand when wanted, the gun otherwise', () => {
     const m = match();
-    m.put(m.cy, -20, 46);
-    m.hold(m.cy, 1, RAIL);
-    expect(m.state(m.cy)).toMatchObject({ rail: RAIL_MAX, railed: true, inRail: true, ammo: -1 });
     // With the gun too, the gun is in hand unless the rail gun is wanted.
     m.put(m.cy, 0, 0, { ...GUN, ...RAILGUN });
     m.hold(m.cy, 1, 0);

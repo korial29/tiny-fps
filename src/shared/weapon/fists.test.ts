@@ -172,7 +172,7 @@ describe('the fists’ blows (the user, 2026-11-13: a combo, a running punch; th
   const facing = (role?: number) => {
     const m = match();
     if (role !== undefined) {
-      m.room.receive(m.cy, JSON.stringify({ t: 'body', body: 0, role }));
+      m.cast(m.cy, role);
     }
     m.put(m.cy, 0, 0, BARE);
     m.put(m.bob, 1.2);

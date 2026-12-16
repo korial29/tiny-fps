@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { problems, takes } from '../../../test/pickups';
+import { problems } from '../../../test/pickups';
 import { BEACH, CAMP, FRAME, HOLD, HULL, LAYOUT, PROPS, HEARTH, ZED } from '../beach';
-import { FLAK_MAX } from '../flak/constants';
-import { RACK_R } from '../constants/guns';
 import { FLAG_H, FLAG_REACH, PLAYER_H, STEP_H } from '../constants/core';
 import { TEAM_TINT } from '../map';
 import { move, spawn } from '../physics';
 import { ground } from '../relief';
-import { world, brushes, MID, same, meets, pieces, teams } from '../../../test/beach';
+import { world, brushes, MID, same, meets, teams } from '../../../test/beach';
 
-describe('LANDFALL, camps, racks and packs', () => {
+describe('LANDFALL, camps and packs', () => {
   it('has eight spawns a side on the level sand of the camp, with room for a body, apart, standing still', () => {
     for (const [team, { spawns }] of teams.entries()) {
       expect(spawns).toHaveLength(8);
@@ -108,7 +106,7 @@ describe('LANDFALL, camps, racks and packs', () => {
     }
   });
 
-  it('stands each rack and pack on a top clear of brushes, off the flag bases', () => {
+  it('stands each pack on a top clear of brushes, off the flag bases', () => {
     expect(problems(BEACH)).toEqual([]);
   });
 
@@ -127,39 +125,5 @@ describe('LANDFALL, camps, racks and packs', () => {
     expect(all.filter(p => p[0] > 76).length).toBeGreaterThanOrEqual(8);
     expect(all.filter(p => p[1] === HOLD.floor)).toHaveLength(3);
     expect(all.filter(p => p[1] > HULL.axis[1]).length).toBe(3);
-  });
-
-  it('puts the basic weapons in the camp, on the sand under a tarpaulin, the rifle by the trees and the rail by the water', () => {
-    const [{ rack, blade, rifle, rail, spawns }] = teams;
-    for (const r of [rack!, blade!]) {
-      expect(r[1] - CAMP).toBeLessThanOrEqual(STEP_H);
-      expect(Math.min(...spawns.map(([x, , z]) => Math.hypot(x - r[0], z - r[2])))).toBeLessThan(8);
-      expect(
-        pieces('shelter').some(
-          p => p.min[0] < r[0] && p.max[0] > r[0] && p.min[1] > r[1] + PLAYER_H,
-        ),
-      ).toBe(true);
-    }
-    expect(rifle![0]).toBeGreaterThan(80);
-    expect(rail![0]).toBeLessThan(39);
-    expect(Math.abs(rifle![2] - rail![2])).toBeGreaterThan(15);
-    for (const r of [rifle!, rail!]) {
-      expect(r[2] - MID).toBeGreaterThan(25);
-      expect(HEARTH[1] - r[2]).toBeGreaterThan(20);
-    }
-  });
-
-  it('has a flak rack a side on the open strand, mirrored, where a marine dropped on it stands and takes it', () => {
-    const [red, blue] = teams;
-    const [x, y, z] = red.flak!;
-    expect(blue.flak).toEqual([x, y, ZED - z]);
-    expect(y).toBe(ground(world, x, z));
-    expect(takes(BEACH, red.flak!)).toBe(FLAK_MAX);
-    expect(takes(BEACH, blue.flak!)).toBe(FLAK_MAX);
-    // Clear of the flag base and of every other rack's circle (problems() checks the latter too).
-    expect(Math.hypot(x - red.base[0], z - red.base[2])).toBeGreaterThan(FLAG_REACH + RACK_R);
-    for (const other of [red.rack, red.blade, red.rifle, red.rail, red.rocket]) {
-      expect(Math.hypot(x - other![0], z - other![2])).toBeGreaterThan(2 * RACK_R);
-    }
   });
 });

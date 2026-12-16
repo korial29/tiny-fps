@@ -232,11 +232,9 @@ describe('SERAPHFALL, symmetry', () => {
     ).toBe(WING.tip);
   });
 
-  it('mirrors the bases, the spawns, the racks, the packs and the fires, the blue spawns facing back', () => {
+  it('mirrors the bases, the spawns, the packs and the fires, the blue spawns facing back', () => {
     const [r, b] = teams;
-    for (const k of ['base', 'rack', 'blade', 'rifle', 'rail', 'rocket', 'flak'] as const) {
-      expect(b[k]).toEqual(flipped(r[k]!));
-    }
+    expect(b.base).toEqual(flipped(r.base));
     expect(b.spawns).toEqual(r.spawns.map(([x, y, z]) => [x, y, ZED - z, Math.PI]));
     expect(r.spawns.every(s => s[3] === 0 && s[2] > r.base[2])).toBe(true);
     const key = (p: number[]) => p.slice(0, 3).join();
@@ -301,7 +299,7 @@ describe('SERAPHFALL, camps and pickups', () => {
     }
   });
 
-  it('has racks and packs that stand right, the power-ups on the Halo and the guard, the fires on the low route', () => {
+  it('has packs that stand right, the power-ups on the Halo and the guard, the fires on the low route', () => {
     expect(problems(SERAPH)).toEqual([]);
     const all = ['packs', 'ammo', 'cells', 'vests', 'furies', 'plates'] as const;
     expect(all.flatMap(k => SERAPH[k]!).length).toBeLessThanOrEqual(PACK_BITS);

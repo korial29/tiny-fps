@@ -3,7 +3,7 @@
 // their brushes and the pieces the sculptor draws (LAYOUT), each in its fixed order.
 import type { Brush, Spawn, WorldDef } from '../world';
 import { both, box, brushOf, flip, flipPoint, ghost, on } from './boxes';
-import { BASE, BLADES, GUNS, PERCH_BOX, RAILS, RIFLES, ROCKETS, SPAWNS } from './camp';
+import { BASE, PERCH_BOX, SPAWNS } from './camp';
 import { ANCHOR, CHAIN_PIECES, chains, DEEP, DECK_BOX, EMBERS } from './chains';
 import { STONE, ZED, type Piece, type Vec3 } from './constants';
 import { fills, LINE_FILLS } from './fill';
@@ -93,12 +93,6 @@ const team = (red: boolean) => {
   return {
     base: side(BASE),
     spawns: red ? SPAWNS : SPAWNS.map(([x, y, z]): Spawn => [x, y, ZED - z, Math.PI]),
-    rack: side(GUNS),
-    blade: side(BLADES),
-    rail: side(RAILS),
-    rifle: side(RIFLES),
-    rocket: side(ROCKETS),
-    flak: side(HELL.flak),
   };
 };
 

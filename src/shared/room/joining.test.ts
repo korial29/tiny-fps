@@ -68,8 +68,8 @@ describe('Room: joining', () => {
       undefined,
       undefined,
     ]);
-    // The man's entry is what it was before there was a choice: an old client reads it unchanged.
-    expect(Object.keys(list[0]).sort()).toEqual(['color', 'id', 'name', 'team']);
+    // The man's entry is what it was before there was a choice, and his rank (rank/).
+    expect(Object.keys(list[0]).sort()).toEqual(['color', 'id', 'name', 'rank', 'team']);
     expect(roster(b).players).toEqual(list);
     // The look only: both stand in the same state but for where they spawned.
     ticks(room, SNAP_EVERY);

@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { problems, takes } from '../../../test/pickups';
+import { problems } from '../../../test/pickups';
 import { SOUTH, Sim, toward } from '../../../test/pilot';
 import { palette, MAX_TINTS } from '../../client/render';
-import { FLAK_MAX } from '../flak/constants';
 import { FLAG_H, FLAG_REACH, PLAYER_H, PLAYER_R, RULES } from '../constants/core';
 import { Ctf } from '../ctf';
 import { TEAM_TINT } from '../map';
@@ -144,16 +143,13 @@ describe('MOON, symmetry', () => {
     }
   });
 
-  it('mirrors the bases, the spawns and the racks, the blue ones facing back', () => {
+  it('mirrors the bases and the spawns, the blue ones facing back', () => {
     const [red, blue] = teams;
     expect(blue.base).toEqual([red.base[0], red.base[1], ZED - red.base[2]]);
     const key = (s: number[]) => s.map(v => Math.round(v * 1e6)).join();
     const mirrored = red.spawns.map(([x, y, z, yaw]) => [x, y, ZED - z, yaw + Math.PI]);
     expect(blue.spawns.map(s => key(s)).sort()).toEqual(mirrored.map(s => key(s)).sort());
     expect(red.spawns.every(s => s[3] === 0)).toBe(true);
-    for (const k of ['rack', 'blade', 'rail', 'rifle', 'flak', 'rocket'] as const) {
-      expect(blue[k]).toEqual([red[k]![0], red[k]![1], ZED - red[k]![2]]);
-    }
     expect(Math.hypot(red.base[0] - blue.base[0], red.base[2] - blue.base[2])).toBeGreaterThan(60);
   });
 
@@ -299,32 +295,9 @@ describe('MOON, bases and spawns', () => {
   });
 });
 
-describe('MOON, racks and packs', () => {
-  it('stands each rack and pack on a top clear of brushes, off the flag bases', () => {
+describe('MOON, packs', () => {
+  it('stands each pack on a top clear of brushes, off the flag bases', () => {
     expect(problems(MOON)).toEqual([]);
-  });
-
-  it('puts the basic weapons near the spawns and the rifle and rail on different approaches', () => {
-    for (const { base, spawns, rack, blade, rifle, rail } of teams) {
-      for (const point of [rack!, blade!]) {
-        expect(spawns.some(([x, , z]) => Math.hypot(x - point[0], z - point[2]) < 20)).toBe(true);
-      }
-      const distance = ([x, , z]: number[]) => Math.hypot(x - base[0], z - base[2]);
-      expect(distance(rifle!)).toBeGreaterThan(60);
-      expect(distance(rail!)).toBeGreaterThan(distance(rifle!));
-      expect(rifle![0]).toBeGreaterThan(base[0]);
-      expect(rail![0]).toBeLessThan(base[0]);
-    }
-  });
-
-  it('puts the flak shotgun on the middle approach, as far out as the rifle, where a marine dropped on it stands and takes it', () => {
-    for (const { base, flak, rifle } of teams) {
-      const distance = ([x, , z]: number[]) => Math.hypot(x - base[0], z - base[2]);
-      expect(flak![0]).toBe(base[0]);
-      expect(distance(flak!)).toBeGreaterThan(60);
-      expect(Math.abs(distance(flak!) - distance(rifle!))).toBeLessThan(10);
-      expect(takes(MOON, flak!)).toBe(FLAK_MAX);
-    }
   });
 
   it('stands every pack on the floor, a tier, a module, a tube or a stone: no pack on the landing pad', () => {

@@ -101,7 +101,7 @@ describe('MOON, the field, the mounds and the carved rille', () => {
       expect(s.p.z).toBeGreaterThan(z + 7.9);
       expect(low).toBeLessThan(-1.8);
     }
-    // No pack, rack, spawn or rover within 4 m of it.
+    // No pack, spawn or rover within 4 m of it.
     const things = [
       ...MOON.packs!,
       ...MOON.ammo!,

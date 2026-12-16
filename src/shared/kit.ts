@@ -21,6 +21,7 @@ import { HP_MAX, XENO_DASH, XENO_HP, XENO_PACE, XENO_STROKE, XENO_SWIM } from '.
 import { JUMP_SPEED, RUN_SPEED, SWIM_ACCEL, SWIM_SPEED } from './constants/core';
 import { PARRY } from './constants/blade';
 import { ARROWS, BOMBS, BOMB_HAND, HOOK_COOL, SHURIKEN_FAN } from './ninja/constants';
+import { hpBonus } from './rank/ladder';
 import type { WorldDef } from './world';
 
 export const ROLE = { MARINE: 0, NINJA: 1, ASTRONAUT: 2, XENO: 3, HUNTER: 4 } as const;
@@ -38,7 +39,7 @@ export interface Kit {
   dash: number;
   /** Swing ticks the katana runs down per step. */
   haste: number;
-  /** What the racks fill and the packs top up to: the gun's shots, the rail gun's lightning, the rifle's rounds. */
+  /** What his rank gives and the packs top up to: the gun's shots, the rail gun's lightning, the rifle's rounds. */
   ammo: number;
   rail: number;
   rifle: number;
@@ -56,12 +57,12 @@ export interface Kit {
   /** The shots of his pistol's burst (gun.ts); BURST if unset. */
   burst?: number;
   /**
-   * The shells the flak rack gives him (FLAK_MAX), 0 or unset for a class that never takes the flak
+   * The shells his flak shotgun comes with (FLAK_MAX), 0 or unset for a class that never takes the flak
    * shotgun: the marine's alone (the user, 2026-12-01), not the xenomorph's. The Hunter's are his
    * wrist laser's rounds (REPEATER_ROUNDS).
    */
   flak?: number;
-  /** The rockets the rocket rack gives him (ROCKET_MAX), 0 or unset for a class that takes no rocket launcher: the marine's and the astronaut's. */
+  /** The rockets his launcher comes with (ROCKET_MAX), 0 or unset for a class that takes no rocket launcher: the marine's and the astronaut's. */
   rocket?: number;
   /** His running speeds with a gun in hand, of his own. */
   slow: number;
@@ -72,9 +73,14 @@ export interface Kit {
   stroke: number;
   /** The chance his katana in hand strikes back a ball that comes at him from in front (room.ts). */
   parry: number;
-  /** Health at a spawn, and what the packs heal up to. */
+  /** Health at a spawn, and what the packs heal up to: the class's, plus its rank's (rank/). */
   hp: number;
-  /** Whether the racks give him their weapons and he wears the armour pickups. */
+  /**
+   * The player's rank (rank/data.ts), whose weapons each spawn gives (rank/index.ts grant()).
+   * Unset on the classes' own kits (KITS): those spawn with the katana alone, for tools and tests.
+   */
+  rank?: number;
+  /** Whether he carries weapons beyond his claws and wears the armour pickups. */
   gear: boolean;
   /** Carries a katana from spawn. */
   katana?: boolean;
@@ -85,7 +91,7 @@ export interface Kit {
   xeno: boolean;
   /** The Hunter's class identity, used for its weapons and alternate vision modes. */
   hunter?: boolean;
-  /** The ninja's: his own weapons on the racks (ninja/constants.ts), none of the marine's. */
+  /** The ninja's: his own weapons (ninja/constants.ts), none of the marine's. */
   ninja?: boolean;
   /**
    * A glory kill's spacing (room.ts feast()): metres this body stands further from the other one
@@ -132,7 +138,7 @@ const MARINE: Kit = {
 
 /**
  * Faster, higher, twice as long on a wall, three dashes in a row and twice as quick with the blade.
- * The katana in hand strikes balls back (PARRY). He takes none of the marine's guns: the racks give
+ * The katana in hand strikes balls back (PARRY). He takes none of the marine's guns: his rank gives
  * him his own (the user, 2026-11-30; ninja/constants.ts), in their fields: the yumi's arrows in the
  * gun's (`ammo`, one nocked in `mag`), the kusarigama in the rail gun's (`cap` 1 when ready, `rail` the wait),
  * the bombs in the rifle's (`rifle`, `clip`), the shuriken in the Hunter pistol's. Only drawing the
@@ -253,5 +259,21 @@ export const buildOf = (
   def: Pick<WorldDef, 'helmets'>,
 ): number => (roleOf(p.role, def) == ROLE.XENO ? 0 : (p.body ?? 0));
 
-export const kitOf = (role: number | undefined, def: Pick<WorldDef, 'helmets'>): Kit =>
-  KITS[roleOf(role, def)];
+/** The ranked kits, built once each: by ROLE, then by rank. */
+const RANKED: Kit[][] = KITS.map(() => []);
+
+/**
+ * The kit of the class a player plays on the map; at his `rank`, its health and the weapons each
+ * spawn gives (rank/). Without a rank, the class's own (KITS).
+ */
+export const kitOf = (
+  role: number | undefined,
+  def: Pick<WorldDef, 'helmets'>,
+  rank?: number,
+): Kit => {
+  const r = roleOf(role, def);
+  if (rank === undefined) {
+    return KITS[r];
+  }
+  return (RANKED[r][rank] ??= { ...KITS[r], rank, hp: KITS[r].hp + hpBonus(rank) });
+};

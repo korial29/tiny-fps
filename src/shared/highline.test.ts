@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { EAST, NORTH, Sim } from '../../test/pilot';
-import { problems, takes } from '../../test/pickups';
+import { problems } from '../../test/pickups';
 import { HIGH, LOW, MID, UP, above, fly, go, leap, plain, trip } from '../../test/routes';
 import type { Leg, Route } from '../../test/routes';
 import { palette, MAX_TINTS } from '../client/render';
-import { FLAK_MAX } from './flak/constants';
 import { FLAG_H, FLAG_REACH, MAX_PITCH, PLAYER_H, PLAYER_R, SNAP_EVERY } from './constants/core';
-import { PACK_BITS, RACK_R } from './constants/guns';
+import { PACK_BITS } from './constants/guns';
 import { touches } from './ctf';
 import { HIGHLINE, TEAM_TINT } from './map';
 import { bruise, move, spawn } from './physics';
@@ -281,39 +280,11 @@ const flown = (r: Route, from: 'red' | 'blue', walk = false) => {
   return { s, there, back, took, home: touches(s.p, mine), evThere };
 };
 
-describe('HIGHLINE, racks and packs', () => {
+describe('HIGHLINE, packs', () => {
   const packs = HIGHLINE.packs!;
 
-  it('stands each rack and pack on a top clear of brushes, off the flag bases', () => {
+  it('stands each pack on a top clear of brushes, off the flag bases', () => {
     expect(problems(HIGHLINE)).toEqual([]);
-  });
-
-  it('places the rifle and rail farther from each base, symmetrically on different routes', () => {
-    const [red, blue] = teams;
-    for (const name of ['rifle', 'rail', 'flak', 'rocket'] as const) {
-      const point = red[name]!;
-      expect(blue[name]).toEqual([point[0], point[1], ZED - point[2]]);
-      expect(Math.hypot(point[0] - red.base[0], point[2] - red.base[2])).toBeGreaterThan(60);
-    }
-    expect(red.rail![2]).toBeLessThan(red.rifle![2]);
-  });
-
-  it('puts the flak shotgun on the third route, the Lowline, where a marine dropped on it stands and takes it', () => {
-    for (const { flak, rifle } of teams) {
-      expect(flak![1]).toBe(14.5);
-      expect(flak![0]).toBeGreaterThan(rifle![0]);
-      expect(takes(HIGHLINE, flak!)).toBe(FLAK_MAX);
-    }
-  });
-
-  it('puts both basic weapons directly on the spawn roof, clear of the flag and each other', () => {
-    const [red, blue] = teams;
-    for (const name of ['rack', 'blade'] as const) {
-      const [x, y, z] = red[name]!;
-      expect(y).toBe(red.spawns[0][1]);
-      expect(blue[name]).toEqual([x, y, ZED - z]);
-      expect(Math.hypot(x - red.base[0], z - red.base[2])).toBeGreaterThan(FLAG_REACH + RACK_R);
-    }
   });
 
   it('has 8 to 12 health packs, each with a twin across the line, and a few on every route of each half', () => {

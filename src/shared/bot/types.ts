@@ -51,7 +51,7 @@ export type Intent = { keys: number; yaw: number; pitch: number };
 /** What a bot is up to, sent to a player who watches it (the room's 'bot' text). */
 export interface BotView {
   id: number;
-  /** Why it goes where it goes: 'take flag', 'chase carrier', 'gun rack'… */
+  /** Why it goes where it goes: 'take flag', 'chase carrier', 'pack'… */
   why: string;
   /** Its way: the entry, the nodes it goes through, then its goal; `next` is the point it goes to now. */
   path: Vec3[];

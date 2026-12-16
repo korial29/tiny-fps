@@ -119,17 +119,15 @@ export class Bot extends BotGoal {
     this.steer = !!s.kit && s.kit.jump !== JUMP_SPEED;
     this.climbs = !!s.kit?.xeno;
     if (p.down) {
-      this.goal = this.rackTarget = this.sought = undefined;
+      this.goal = this.sought = undefined;
       this.waived.clear();
       this.flagWait = 0;
-      this.rackChecked = -REPLAN;
       this.foe = -1;
       return { keys: 0, yaw: this.aim, pitch: 0 };
     }
     // Put back at a spawn: whatever way it was on is gone.
     if (p.ev & EV.RESPAWN || flat(p.x, p.z, this.last[0], this.last[2]) > 5) {
-      this.goal = this.rackTarget = undefined;
-      this.rackChecked = -REPLAN;
+      this.goal = undefined;
     }
     this.last = at(p);
     if (s.errand) {
@@ -182,7 +180,6 @@ export class Bot extends BotGoal {
     if (
       (p.ground || afloat) &&
       (!this.goal ||
-        !!this.rackSteps ||
         (this.plannedWhy !== this.why && (this.urgent() || this.urgent(this.plannedWhy))) ||
         (this.urgent() && Math.abs(goal[1] - this.goal[1]) > HOVER) ||
         flat(goal[0], goal[2], this.goal[0], this.goal[2]) >

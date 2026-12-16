@@ -1,4 +1,3 @@
-import { FLAK_MAX } from '../flak/constants';
 import { STEP_H } from '../constants/core';
 import { touches } from '../ctf';
 import { ashore, locate, navOf, path } from '../nav';
@@ -11,16 +10,12 @@ import { aimedAt } from '../survival/crawler/body';
 import { FLAG, MODE } from '../types';
 import type { FlagState, PlayerState } from '../types';
 import { driver, roadOf } from '../valet';
-import type { TeamDef, World } from '../world';
+import type { World } from '../world';
 import { BotCombat } from './combat';
 import {
-  ARM,
   BOON,
   DRIFT,
   FLAG_WAIT,
-  FLAK_FLAG,
-  FLAK_OFF,
-  FLAK_WAY,
   GIVE_UP,
   HOVER,
   HUNT,
@@ -29,8 +24,6 @@ import {
   MEND,
   MEND_KEEP,
   PAUSE,
-  RACK_WAY,
-  REPLAN,
   SWEEP,
 } from './constants';
 import { at, flat } from './geometry';
@@ -45,29 +38,6 @@ export class BotGoal extends BotCombat {
 
   /** Where the enemy was that its way ended in the water under (plan()), and the tick it may go for him again. */
   protected beyond: { at: Vec3; till: number } | undefined;
-
-  /**
-   * Whether the flak rack at `rack` lies on the attacker's way (the user, 2026-12-01: its detours
-   * cost the flags taken): within FLAK_WAY metres of path, no more than FLAK_OFF metres longer than
-   * the straight way to the enemy flag, and not with that flag within FLAK_FLAG of the bot.
-   */
-  protected onWay(s: Sight, rack: Vec3 | undefined): boolean {
-    if (!rack) {
-      return false;
-    }
-    const p = s.me.state;
-    const theirs = s.flags[1 - s.me.team];
-    const to: Vec3 =
-      theirs.state === FLAG.DROPPED
-        ? [theirs.x, theirs.y, theirs.z]
-        : s.world.def.teams[1 - s.me.team].base;
-    const straight = flat(p.x, p.z, to[0], to[2]);
-    return (
-      straight > FLAK_FLAG &&
-      flat(p.x, p.z, rack[0], rack[2]) < FLAK_WAY &&
-      flat(p.x, p.z, rack[0], rack[2]) + flat(rack[0], rack[2], to[0], to[2]) - straight < FLAK_OFF
-    );
-  }
 
   /** Where it wants to be. */
   protected goalOf(s: Sight): Vec3 {
@@ -174,15 +144,6 @@ export class BotGoal extends BotCombat {
       this.why = 'help';
       return at(trouble.state);
     }
-    if (this.bare(s) && home.rack && flat(p.x, p.z, home.rack[0], home.rack[2]) < ARM) {
-      this.why = 'gun rack';
-      return home.rack;
-    }
-    // Detour for a weapon not yet carried, without abandoning urgent flag duties.
-    const rack = role === 'attack' ? this.detour(s, [home]) : undefined;
-    if (rack) {
-      return rack;
-    }
     if (role === 'guard') {
       this.why = 'guard';
       return this.patrol(world, p, home.base, world.def.teams[1 - team].base);
@@ -209,8 +170,7 @@ export class BotGoal extends BotCombat {
   }
 
   /**
-   * Deathmatch's goal: a pack when it is low, a gun when it has none, then the nearest enemy, with a
-   * detour for the weapons of either side's racks on the way. With nobody up, or only enemies it
+   * Deathmatch's goal: a pack when it is low, a power-up, then the nearest enemy. With nobody up, or only enemies it
    * cannot strike (strikes()), it makes for a base.
    */
   protected alone(s: Sight): Vec3 {
@@ -226,14 +186,9 @@ export class BotGoal extends BotCombat {
     if (pack) {
       return pack;
     }
-    const rack = this.bare(s) ? nearest(teams.flatMap(t => (t.rack ? [t.rack] : []))) : undefined;
-    if (rack) {
-      this.why = 'gun rack';
-      return rack;
-    }
-    const detour = this.detour(s, teams) ?? this.boon(s);
-    if (detour) {
-      return detour;
+    const boon = this.boon(s);
+    if (boon) {
+      return boon;
     }
     this.why = 'hunt';
     const foes = s.others.filter(o => !o.state.down && this.strikes(s, o)).map(o => at(o.state));
@@ -304,120 +259,6 @@ export class BotGoal extends BotCombat {
       this.why = 'boon';
     }
     return best;
-  }
-
-  /** Whether it has no shot left and its class takes a gun from the racks, away from one. */
-  protected bare(s: Sight): boolean {
-    const p = s.me.state;
-    return (
-      p.ammo <= 0 &&
-      (p.rail ?? 0) <= 0 &&
-      (p.rifle ?? 0) <= 0 &&
-      (p.flak ?? 0) <= 0 &&
-      !p.rack &&
-      (s.kit?.gear ?? true) &&
-      !s.kit?.katana
-    );
-  }
-
-  /**
-   * The rack of `homes` with a weapon it has not, within RACK_WAY of walk. The Hunter and the ninja,
-   * whose blades are all they spawn with, find their own on the racks (the user, 2026-11-26 and
-   * 2026-12-04), and fill there again those they have emptied: on the katana's the harpoon or the
-   * bow, on the gun's the pistol or the shuriken, on the rail gun's the cannon or the kusarigama, on
-   * the rifle's the disc or the bombs, on the rocket launcher's the Hunter's wrist laser.
-   */
-  protected detour(s: Sight, homes: readonly TeamDef[]): Vec3 | undefined {
-    const p = s.me.state;
-    const { world } = s;
-    const ninja = !!s.kit?.ninja;
-    const own = !!s.kit?.hunter || ninja;
-    const way = (rack: Vec3 | undefined) => !!s.solo || this.onWay(s, rack);
-    if ((s.kit?.gear ?? true) && (!s.kit?.katana || own)) {
-      const choices = homes.flatMap((home): [Vec3 | undefined, boolean, string][] =>
-        own
-          ? [
-              // A rack fills on arrival: stood in its circle (`rack`, `inRifle`), it gives no more.
-              [
-                home.blade,
-                (p.ammo < 0 && !ninja) || (p.ammo <= 0 && !p.rack && way(home.blade)),
-                ninja ? 'bow rack' : 'harpoon rack',
-              ],
-              [
-                home.rack,
-                (p.side ?? -1) <= 0 && !p.rack && way(home.rack),
-                ninja ? 'shuriken rack' : 'pistol rack',
-              ],
-              [
-                home.rail,
-                (p.rail ?? -1) < 0 && (!ninja || way(home.rail)),
-                ninja ? 'kusarigama rack' : 'cannon rack',
-              ],
-              // The disc carried reads 0.
-              [
-                home.rifle,
-                ninja ? (p.rifle ?? -1) <= 0 && !p.inRifle && way(home.rifle) : (p.rifle ?? -1) < 0,
-                ninja ? 'bomb rack' : 'disc rack',
-              ],
-              [
-                home.rocket,
-                !ninja && ((p.flak ?? -1) < 0 || (p.flak === 0 && !p.inRocket && way(home.rocket))),
-                'wrist laser rack',
-              ],
-            ]
-          : [
-              [home.rail, (p.rail ?? -1) < 0, 'rail rack'],
-              [home.rifle, (p.rifle ?? -1) < 0, 'rifle rack'],
-              // The flak shotgun's, for a class that takes it (the marine), and again once it is empty.
-              [
-                home.flak,
-                (s.kit?.flak ?? FLAK_MAX) > 0 &&
-                  (p.flak ?? -1) <= 0 &&
-                  (!!s.solo || this.onWay(s, home.flak)),
-                'flak rack',
-              ],
-              [home.blade, !p.blade, 'katana rack'],
-            ],
-      );
-      const current = choices.find(
-        ([point, missing]) => missing && point && point === this.rackTarget,
-      );
-      if (current && this.goal === this.rackTarget) {
-        this.why = current[2];
-        return this.rackTarget!;
-      }
-      if (p.ground && this.ticks - this.rackChecked >= REPLAN / 4) {
-        const from = at(p);
-        this.rackTarget = undefined;
-        this.rackChecked = this.ticks;
-        let nearest = RACK_WAY;
-        for (const [point, missing, why] of choices) {
-          if (!point || !missing || flat(p.x, p.z, point[0], point[2]) >= nearest) {
-            continue;
-          }
-          const steps = path(navOf(world, this.climbs), world, from, point);
-          if (steps.at(-1)?.to !== point) {
-            continue;
-          }
-          let length = 0;
-          let last = from;
-          for (const { to } of steps) {
-            length += Math.hypot(to[0] - last[0], to[1] - last[1], to[2] - last[2]);
-            last = to;
-          }
-          if (length < nearest) {
-            nearest = length;
-            this.rackTarget = point;
-            this.rackSteps = steps;
-            this.why = why;
-          }
-        }
-        if (this.rackTarget) {
-          return this.rackTarget;
-        }
-      }
-    }
-    return undefined;
   }
 
   /** The guard's point: round its flag, a stop at each point, one way or the other by its place in its team. */
@@ -497,20 +338,17 @@ export class BotGoal extends BotCombat {
     // The carrier and the bots on urgent flag duty go the quickest way: routes are for spreading
     // the attack. Not a body that jumps unlike the marine the links were flown with: it keeps to
     // the route it knows.
-    const direct = (this.urgent() && !this.steer) || this.why.endsWith(' rack');
+    const direct = this.urgent() && !this.steer;
     const nav = navOf(w, this.climbs);
     // The route it prefers, one of the world's: the bots of a team spread over them.
     const prefer = direct ? -1 : this.mate % nav.ways;
     // A swimmer swims on the mesh's deep water (Poly.wet); off it (out at sea, a world with no
     // relief) he first makes for the nearest sand he can wade out on.
     const out =
-      p.mode === MODE.SWIM && !this.rackSteps && locate(nav, w, at(p))[0] < 0
-        ? ashore(nav, w, at(p))
-        : undefined;
-    this.steps =
-      this.rackSteps ??
-      (out ? [{ to: out }, ...path(nav, w, out, goal, prefer)] : path(nav, w, at(p), goal, prefer));
-    this.rackSteps = undefined;
+      p.mode === MODE.SWIM && locate(nav, w, at(p))[0] < 0 ? ashore(nav, w, at(p)) : undefined;
+    this.steps = out
+      ? [{ to: out }, ...path(nav, w, out, goal, prefer)]
+      : path(nav, w, at(p), goal, prefer);
     // A way that ends in deep water under a top too high to pull itself onto leads nowhere, and round
     // the column for ever: an enemy up there is left alone (strikes()).
     const end = this.steps.at(-1)!.to;

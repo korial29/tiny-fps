@@ -242,7 +242,7 @@ describe('tinyFps, the match through the socket', () => {
     for (const host of [0, 1]) {
       text({ t: 'roster', you: 0, players: roster, map: 'highline', host });
       frames();
-      expect(hud().querySelector('menu')).toBeNull();
+      expect(hud().querySelector('menu:not([aria-label="Options"])')).toBeNull();
     }
     expect(sent.some(d => typeof d == 'string' && JSON.parse(d).t == 'map')).toBe(false);
   });

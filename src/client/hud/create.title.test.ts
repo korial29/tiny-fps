@@ -26,7 +26,7 @@ describe('createHud', () => {
 
   describe('title screen', () => {
     const show = (map = HIGHLINE) => hud.title('Click to play', map.name!, map.tag, map.lore);
-    const tabs = () => [...screen.querySelectorAll<HTMLElement>('[role=tab]')];
+    const tabs = () => [...screen.querySelectorAll<HTMLElement>('header [role=tab]')];
     const panels = () => [...screen.querySelectorAll<HTMLElement>('aside article')];
     const on = (list: HTMLElement[], attr: string) => list.map(el => el.getAttribute(attr));
     const press = (el: HTMLElement, code: string) =>
@@ -192,7 +192,7 @@ describe('createHud', () => {
       expect(LEVELS[MIXES[0][1]]).toBe(-12);
       expect(sliders[0].nextElementSibling!.textContent).toBe('-12.0 dB');
       expect(JSON.parse(localStorage.getItem('tiny-fps:mix')!)[MIXES[0][1]]).toBe(-12);
-      q<HTMLButtonElement>('.mx button').click();
+      q<HTMLButtonElement>('.mx form button').click();
       expect(LEVELS).toEqual(made);
       expect(sliders[0].value).toBe(`${made[MIXES[0][1]]}`);
     });
@@ -206,8 +206,25 @@ describe('createHud', () => {
       master.dispatchEvent(new Event('input'));
       expect(LEVELS[7]).toBe(-9);
       expect(JSON.parse(localStorage.getItem('tiny-fps:mix')!)[7]).toBe(-9);
-      q<HTMLButtonElement>('.mx button').click();
+      q<HTMLButtonElement>('.mx form button').click();
       expect(LEVELS[7]).toBe(0);
+    });
+
+    it('splits Options into Sound and Display sub-menus, Sound first, each showing its own section', () => {
+      show();
+      const subs = [...screen.querySelectorAll<HTMLElement>('.mx [role=tab]')];
+      const parts = [...screen.querySelectorAll<HTMLElement>('.mx form')];
+      expect(subs.map(b => b.textContent)).toEqual(['Sound', 'Display']);
+      expect(subs.map(b => b.getAttribute('aria-selected'))).toEqual(['true', 'false']);
+      expect(parts.map(p => p.hidden)).toEqual([false, true]);
+      expect(parts[0].querySelectorAll('input[type=range]').length).toBe(MIXES.length);
+      expect(parts[1].querySelector('input[type=checkbox]')).not.toBeNull();
+      expect(parts[1].querySelector('select')).not.toBeNull();
+      subs[1].click();
+      expect(subs.map(b => b.getAttribute('aria-selected'))).toEqual(['false', 'true']);
+      expect(parts.map(p => p.hidden)).toEqual([true, false]);
+      subs[0].click();
+      expect(parts.map(p => p.hidden)).toEqual([false, true]);
     });
 
     it('has a pixel-art switch under Display, on by default since V3, kept in step with setPixel() and its storage', () => {

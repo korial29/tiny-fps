@@ -1,5 +1,6 @@
 import type { Choice } from '../../shared/types';
 import { LEVELS, mix } from '../sfx/audio';
+import { onPixel, pixelOn, setPixel } from '../options/pixel';
 import { ROLE } from '../../shared/kit';
 import { isFfa, isSurvival } from '../survival/look';
 import { DEATHMATCH_GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL } from './text';
@@ -8,7 +9,7 @@ import type { Hud } from './types';
 
 /**
  * Wires the title screen and the pause menu of `screen`, which holds the HUD's MARKUP: its tabs,
- * the Audio panel and the character's choice. Returns the Hud's menu methods, the menu itself,
+ * the Options tab and the character's choice. Returns the Hud's menu methods, the menu itself,
  * the mute mark, the choice as picked and `pick`, the menu's half of Hud.wear.
  */
 export const createMenu = (
@@ -96,8 +97,8 @@ export const createMenu = (
     note.textContent = quitNote;
     leave.after(note);
   }
-  // The Audio panel: each slider sets its bus live; Reset gives back the mix as made.
-  const sliders = all('.mx input') as HTMLInputElement[];
+  // The Volume part: each slider sets its bus live; Reset gives back the mix as made.
+  const sliders = all('.mx input[type=range]') as HTMLInputElement[];
   const levels = () =>
     sliders.forEach((el, k) => {
       el.value = `${LEVELS[MIXES[k][1]]}`;
@@ -115,6 +116,15 @@ export const createMenu = (
     levels();
   };
   levels();
+  // The Display part: the pixel-art switch, kept in step with the P key (options/pixel.ts).
+  const art = one<HTMLInputElement>('.mx input[type=checkbox]');
+  const shown = (on: boolean) => {
+    art.checked = on;
+    art.nextElementSibling!.textContent = on ? 'On' : 'Off';
+  };
+  shown(pixelOn());
+  onPixel(shown);
+  art.onchange = () => setPixel(art.checked);
   one('.bk').onclick = () => view('pause');
   // The character's choice, in the order of its groups: body, skin, haircut, class.
   const KEYS = ['body', 'tone', 'hair', 'role'] as const;

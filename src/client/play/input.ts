@@ -31,7 +31,7 @@ const BITS: Record<string, number> = {
 /** The keys that pick a weapon, in SLOTS' order, and the ones that act on a press: mute, and the rifle's grenade. */
 const DIGITS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7'];
 const NUMPAD = ['Numpad1', 'Numpad2', 'Numpad3', 'Numpad4', 'Numpad5', 'Numpad6', 'Numpad7'];
-const [MUTE, NADE] = ['KeyM', 'KeyG'];
+const [MUTE, NADE, PIXEL] = ['KeyM', 'KeyG', 'KeyP'];
 const VISION = 'KeyV';
 
 /** Every KeyboardEvent.code the game reads: the title screen's controls must tell them all. */
@@ -41,6 +41,7 @@ export const CODES: readonly string[] = [
   ...NUMPAD,
   MUTE,
   NADE,
+  PIXEL,
   VISION,
 ];
 
@@ -258,9 +259,13 @@ export interface Controls {
  * sprints, Space jumps, Q dashes, C crouches, E gets in and out of a rover, a direction key pressed twice within DOUBLE_TAP_MS dashes that
  * way, the left button fires or cuts, G or the right button cuts the katana's special or launches a
  * grenade with the rifle, 1, 2 and 3 or the wheel pick
- * the gun, the katana or the rail gun) and M calls `onMute`.
+ * the gun, the katana or the rail gun) M calls `onMute` and P `onPixel`.
  */
-export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Controls => {
+export const createInput = (
+  canvas: HTMLCanvasElement,
+  onMute = () => {},
+  onPixel = () => {},
+): Controls => {
   const ac = new AbortController();
   const on = <T extends EventTarget>(t: T, type: string, cb: (e: never) => void, o = {}) =>
     t.addEventListener(type, cb as EventListener, { signal: ac.signal, ...o });
@@ -438,6 +443,9 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
     }
     if (e.code == MUTE && !e.repeat && c.locked()) {
       onMute();
+    }
+    if (e.code == PIXEL && !e.repeat && c.locked()) {
+      onPixel();
     }
     if (e.code == NADE && !e.repeat && c.locked()) {
       alt.add(e.code);

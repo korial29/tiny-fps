@@ -81,11 +81,12 @@ describe('CODES', () => {
         'Numpad5',
         'KeyM',
         'KeyG',
+        'KeyP',
       ]),
     );
     // Nothing else: these keys do not map to a held bit or a weapon choice.
     const rest = CODES.filter(c => !keyBit(c) && picked(-1, c) < 0);
-    expect(rest.sort()).toEqual(['KeyG', 'KeyM', 'KeyV']);
+    expect(rest.sort()).toEqual(['KeyG', 'KeyM', 'KeyP', 'KeyV']);
   });
 });
 
@@ -267,10 +268,10 @@ describe('createInput', () => {
     document.dispatchEvent(e);
   };
 
-  const make = (onMute?: () => void) => {
+  const make = (onMute?: () => void, onPixel?: () => void) => {
     canvas = document.createElement('canvas');
     document.body.append(canvas);
-    ctl = createInput(canvas, onMute);
+    ctl = createInput(canvas, onMute, onPixel);
   };
   afterEach(() => {
     ctl.destroy();
@@ -828,6 +829,18 @@ describe('createInput', () => {
     expect(n).toBe(1);
     key('keydown', 'KeyM');
     expect([n, ctl.keys]).toEqual([2, 0]);
+  });
+
+  it('calls onPixel once per press of P, by code, under the lock only', () => {
+    let n = 0;
+    make(undefined, () => n++);
+    key('keydown', 'KeyP');
+    expect(n).toBe(0);
+    lock(true);
+    key('keydown', 'KeyP');
+    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', repeat: true }));
+    key('keyup', 'KeyP');
+    expect(n).toBe(1);
   });
 
   it('clears the keys on blur and when the lock is lost', () => {

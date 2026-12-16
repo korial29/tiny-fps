@@ -173,7 +173,7 @@ afterEach(() => {
 
 describe('the mix', () => {
   it('is the user\u2019s, set by ear in the menu', () => {
-    expect(MIX).toEqual([-22.5, -25.5, -13.5, -10.5, -17.5, -17.5, -6]);
+    expect(MIX).toEqual([-22.5, -25.5, -13.5, -10.5, -17.5, -17.5, -6, 0]);
   });
 
   it('gives every sound one of the groups, the dash among the moves', () => {
@@ -188,8 +188,8 @@ describe('the mix', () => {
     const a = unlocked();
     a.play(SOUND.HIT);
     expect(voice().vol).toBeCloseTo(gain(-25.5), 5);
-    // The map's music on the third gain, the menus' theme on the fourth (the door and the master first): the theme first.
-    const [bed, title] = fake().gains.slice(3, 5);
+    // The map's music on the third gain, the menus' theme on the fourth (the trim, the door and the master first): the theme first.
+    const [bed, title] = fake().gains.slice(4, 6);
     const music = [expect.closeTo(0.5 * gain(-6), 5), 3, expect.any(Number)];
     expect(title.gain.setTargetAtTime).toHaveBeenLastCalledWith(...music);
     expect(bed.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 3, expect.any(Number));
@@ -408,7 +408,7 @@ describe('loop', () => {
   it('goes through the master gain, so mute silences it', () => {
     const a = unlocked();
     a.loop(SOUND.HIT).set(1, 1);
-    expect(loops()[0].to!.to).toBe(fake().gains[2]);
+    expect(loops()[0].to!.to).toBe(fake().gains[3]);
   });
 
   it('seams the sounds that loop, and only them', () => {
@@ -453,7 +453,7 @@ describe('a map\u2019s ambience', () => {
     audio.listen(EYE, 0);
     expect(beds().map(s => s.buffer!.length)).toEqual([21, 22]);
     const [g] = beds().map(s => s.to!);
-    expect(g.to).toBe(fake().gains[2]);
+    expect(g.to).toBe(fake().gains[3]);
     expect(g.gain.setTargetAtTime).toHaveBeenLastCalledWith(
       expect.closeTo(0.1 * gain(-6)),
       3,
@@ -505,7 +505,7 @@ describe('mute', () => {
   it('ramps the master gain to 0 and back', () => {
     install();
     const a = createAudio(LAYERS);
-    const ramp = fake().gains[2].gain.setTargetAtTime;
+    const ramp = fake().gains[3].gain.setTargetAtTime;
     a.mute(true);
     expect(a.muted).toBe(true);
     expect(ramp).toHaveBeenLastCalledWith(0, 3, expect.any(Number));

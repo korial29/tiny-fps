@@ -10,6 +10,7 @@ import { HUD_CSS } from './css';
 import { CAST, CONTROLS, GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, ROLES, SHOT, TABS } from './text';
 import { createHud } from './create';
 import { LEVELS } from '../sfx/audio';
+import { pixelOn, setPixel } from '../options/pixel';
 import { CODES } from '../play/input';
 import type { Hud } from './types';
 
@@ -39,10 +40,10 @@ describe('createHud', () => {
       expect(q('aside header strong').textContent).toBe('Click to play');
     });
 
-    it('has a menu of three entries, Game, Controls and Audio, and shows the Game panel first', () => {
+    it('has a menu of three entries, Game, Controls and Options, and shows the Game panel first', () => {
       show();
-      expect(tabs().map(t => t.textContent)).toEqual(['Game', 'Controls', 'Audio']);
-      expect(TABS).toEqual(['Game', 'Controls', 'Audio']);
+      expect(tabs().map(t => t.textContent)).toEqual(['Game', 'Controls', 'Options']);
+      expect(TABS).toEqual(['Game', 'Controls', 'Options']);
       expect(on(tabs(), 'aria-selected')).toEqual(['true', 'false', 'false']);
       expect(panels().map(p => p.hidden)).toEqual([false, true, true]);
     });
@@ -181,7 +182,7 @@ describe('createHud', () => {
 
     it('sets a bus live from its slider, shows its dB, keeps the mix, and Reset gives back the mix as made', () => {
       show();
-      const sliders = [...screen.querySelectorAll<HTMLInputElement>('.mx input')];
+      const sliders = [...screen.querySelectorAll<HTMLInputElement>('.mx input[type=range]')];
       expect(sliders.map(el => el.parentElement!.firstChild!.textContent)).toEqual(
         MIXES.map(([n]) => n),
       );
@@ -194,6 +195,33 @@ describe('createHud', () => {
       q<HTMLButtonElement>('.mx button').click();
       expect(LEVELS).toEqual(made);
       expect(sliders[0].value).toBe(`${made[MIXES[0][1]]}`);
+    });
+
+    it('puts the master volume first, scaling every bus, kept like the others and given back by Reset', () => {
+      show();
+      expect(MIXES[0]).toEqual(['Master', 7]);
+      expect(LEVELS).toHaveLength(8);
+      const master = q<HTMLInputElement>('.mx input[type=range]');
+      master.value = '-9';
+      master.dispatchEvent(new Event('input'));
+      expect(LEVELS[7]).toBe(-9);
+      expect(JSON.parse(localStorage.getItem('tiny-fps:mix')!)[7]).toBe(-9);
+      q<HTMLButtonElement>('.mx button').click();
+      expect(LEVELS[7]).toBe(0);
+    });
+
+    it('has a pixel-art switch under Display, off by default, kept in step with setPixel() and its storage', () => {
+      show();
+      const sw = q<HTMLInputElement>('.mx input[type=checkbox]');
+      expect(sw.getAttribute('role')).toBe('switch');
+      expect(sw.checked).toBe(false);
+      sw.checked = true;
+      sw.dispatchEvent(new Event('change'));
+      expect(pixelOn()).toBe(true);
+      expect(localStorage.getItem('tiny-fps:pixel')).toBe('1');
+      setPixel(false);
+      expect(sw.checked).toBe(false);
+      expect(sw.nextElementSibling!.textContent).toBe('Off');
     });
 
     it('opens on a small pause menu once the player has been in the game', () => {

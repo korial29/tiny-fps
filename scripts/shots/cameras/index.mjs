@@ -7,6 +7,7 @@ import { farfoe40, farfoe70 } from './farfoe.mjs';
 import feast from './feast.mjs';
 import highline from './highline.mjs';
 import highlineGen from './highline-gen.mjs';
+import tranquilityGen from './tranquility-gen.mjs';
 import hunter from './hunter.mjs';
 import landfall from './landfall.mjs';
 import latch from './latch.mjs';
@@ -36,6 +37,9 @@ export const TARGETS = {
   xeno,
   highline,
   'highline-gen': highlineGen,
+  'tranquility-gen': tranquilityGen,
+  // The hand-made Tranquility from the generated one's cameras: the reference beside its seeds.
+  'tranquility-hand': { ...tranquilityGen, page: { map: 'tranquility', park: true } },
   landfall,
   tranquility,
   seraphfall,

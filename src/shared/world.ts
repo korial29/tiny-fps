@@ -6,6 +6,7 @@ import { raise, trace } from './relief';
 import type { Leg } from './routes/legs';
 import type { StationDef } from './station';
 import type { Relief, ReliefDef } from './relief';
+import type { Crater } from './moon/crater';
 
 type Vec3 = [number, number, number];
 
@@ -137,6 +138,11 @@ export interface WorldDef {
    * (nav/build.ts), so a team's bots spread over them. Absent: none.
    */
   routes?: { from: Vec3; legs: Leg[] }[][];
+  /**
+   * A generated moon's crater as its scenery draws it (moon/crater.ts): its rift, boulders,
+   * craters and stones. Absent: the hand-made Tranquility's (moon.ts CRATER).
+   */
+  crater?: Crater;
 }
 
 /** A world ready for physics and drawing: the definition and a grid of brushes on the floor plane. */

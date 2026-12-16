@@ -1,5 +1,5 @@
 import { clamp } from '../../shared/maths/clamp';
-import { LAYOUT, PYLONS } from '../../shared/moon';
+import { LAYOUT, craterOf } from '../../shared/moon';
 import { TAU } from '../../shared/physics';
 import { ground, raise } from '../../shared/relief';
 import { TEX } from '../../shared/types';
@@ -43,6 +43,7 @@ const bare = ({ brushes }: WorldDef, x: number, z: number, r: number) =>
  */
 export const craters = (o: number[], def: WorldDef) => {
   const N = 12;
+  const g = craterOf(def).rift;
   const land = { relief: def.relief && raise(def.relief) } as World;
   /** Whether the relief is level, at 0, under the whole circle: its middle and 16 points round it. */
   const level = (x: number, z: number, r: number) =>
@@ -50,8 +51,10 @@ export const craters = (o: number[], def: WorldDef) => {
     Array.from({ length: 17 }, (_, k) => (k * TAU) / 16).every(
       (a, k) => ground(land, x + (k ? r * Math.cos(a) : 0), z + (k ? r * Math.sin(a) : 0)) === 0,
     );
+  const o0 = craterOf(def).scatter ?? 0;
   for (let k = 0, n = 0; n < 72 && k < 900; k++) {
-    const [x, z, r] = [W * hash(k, 1, 61), Z * hash(k, 2, 61), 0.6 + 2 * hash(k, 3, 61) ** 2];
+    const h = (a: number) => hash(k + o0, a, 61);
+    const [x, z, r] = [W * h(1), Z * h(2), 0.6 + 2 * h(3) ** 2];
     if (
       !bare(def, x, z, 1.5 * r) ||
       !level(x, z, 1.5 * r) ||
@@ -59,7 +62,7 @@ export const craters = (o: number[], def: WorldDef) => {
       Math.abs(z - C[2]) < 24 ||
       [-1, 1].some(a =>
         [-1, 1].some(b =>
-          rifted(4 * Math.floor((x + a * 1.5 * r) / 4), 4 * Math.floor((z + b * 1.5 * r) / 4)),
+          rifted(4 * Math.floor((x + a * 1.5 * r) / 4), 4 * Math.floor((z + b * 1.5 * r) / 4), g),
         ),
       ) ||
       (def.rovers ?? []).some(([a, , b]) => Math.hypot(x - a, z - b) < 6)
@@ -110,6 +113,7 @@ const lines = (lo: number, hi: number) => {
  */
 export const terrain = (o: number[], def: WorldDef) => {
   const r = raise(def.relief!);
+  const { rift: g, bowls } = craterOf(def);
   const [cx, cz, a, b] = r.bound;
   const [xs, zs] = [lines(r.x0, cx + a), lines(r.z0, cz + b)];
   const y = (x: number, z: number) => {
@@ -120,7 +124,7 @@ export const terrain = (o: number[], def: WorldDef) => {
   };
   /** What a crater threw out, lighter: rays from its rim to 2.4 times its radius, a few on each, fading out. */
   const rays = (x: number, z: number) =>
-    LAYOUT.bowls.reduce((t, [bx, bz, br]) => {
+    bowls.reduce((t, [bx, bz, br]) => {
       const d = Math.hypot(x - bx, z - bz);
       const q = d / br;
       const ray = noise(5 * ((x - bx) / d) + bx, 5 * ((z - bz) / d) + bz, 19);
@@ -168,7 +172,7 @@ export const terrain = (o: number[], def: WorldDef) => {
             // Not the rille, nor the rift round it: rift() draws its ground.
             if (
               (x >= r.hole[0] && x < r.hole[2] && z >= r.hole[1] && z < r.hole[3]) ||
-              rifted(x, z)
+              rifted(x, z, g)
             ) {
               continue;
             }
@@ -207,13 +211,12 @@ export const terrain = (o: number[], def: WorldDef) => {
  * the pylons, a rock pillar round each box down into the dark; the bottom, a seam that glows far
  * down, rubble.
  */
-export const ravine = (o: number[]) => {
+export const ravine = (o: number[], def: WorldDef) => {
+  const { pillars, rift } = craterOf(def);
   // The east stones on this side: a rock pillar round each box, down into the dark.
-  LAYOUT.pillars.forEach(
-    ([x0, z0, x1, z1, y], i) => z0 > 140 && pillar(o, x0, z0, x1, z1, y, i + 400),
-  );
+  pillars.forEach(([x0, z0, x1, z1, y], i) => z0 > 140 && pillar(o, x0, z0, x1, z1, y, i + 400));
   // The pylons: a rock head (lod 1, a big pebble) on a shaft of basalt into the dark, a box's four sides.
-  PYLONS.forEach(([x, z, h, y], i) => {
+  rift.spec.pylons.forEach(([x, z, h, y], i) => {
     const [x0, z0, x1, z1] = [x - h, 140 + z - h, x + h, 140 + z + h];
     boulder(o, [[x0, y - 3, z0, x1, y, z1]], y - 2.6, i + 420, 1, 0.9);
     box(o, [x0, -30, z0], [x1, y - 2.6, z1], [0.05, 0.05, 0.055], 12);
@@ -257,8 +260,8 @@ export const ravine = (o: number[]) => {
 export const rims = (o: number[], def: WorldDef) => {
   const { at } = def.relief!;
   const land = { relief: raise(def.relief!) } as World;
-  LAYOUT.bowls.forEach(([bx, bz, br], n) => {
-    const count = br < 12 ? 0 : Math.round((TAU * br) / 1.5);
+  craterOf(def).bowls.forEach(([bx, bz, br, , ringed], n) => {
+    const count = br < 12 && !ringed ? 0 : Math.round((TAU * br) / 1.5);
     // The crest on each bearing, then eased over five: a flat rim's highest point jumps about.
     const found = Array.from({ length: count }, (_, i) => {
       const [c, s] = [Math.cos((TAU * i) / count), Math.sin((TAU * i) / count)];

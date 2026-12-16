@@ -1,4 +1,4 @@
-import { FLATS, LAYOUT, LIP, STRIPS } from '../../shared/moon';
+import { craterOf } from '../../shared/moon';
 import { TAU } from '../../shared/physics';
 import { raise } from '../../shared/relief';
 import type { WorldDef } from '../../shared/world';
@@ -44,6 +44,8 @@ const CAPS = [cap(6, [-0.35]), cap(5, [0.45, -0.35]), cap(9, [0.62, 0.1, -0.35])
  */
 export const strewn = (def: WorldDef): number[][] => {
   const r = raise(def.relief!);
+  const { flats, strips, crags, sites, bowls, rift } = craterOf(def);
+  const lip = rift.spec.lip;
   const [cx, cz, ba, bb] = r.bound;
   /** The ground as ground() in relief.ts reads the lattice; NaN in the rille, in a notch or a breach of its lips. */
   const floor = (x: number, z: number) => {
@@ -67,10 +69,10 @@ export const strewn = (def: WorldDef): number[][] => {
     return (
       zc > 0.3 &&
       Math.hypot((x - cx) / ba, (z - cz) / bb) < 0.97 &&
-      !FLATS.some(f => off(f) < 2.5) &&
-      !STRIPS.some(f => off(f) < 1) &&
+      !flats.some(f => off(f) < 2.5) &&
+      !strips.some(f => off(f) < 1) &&
       // Nor in a boulder: it reaches 1.3 times its radius at most.
-      !LAYOUT.crags.some(c => Math.hypot(x - c.at[0], z - c.at[2]) < 1.3 * c.R) &&
+      !crags.some(c => Math.hypot(x - c.at[0], z - c.at[2]) < 1.3 * c.R) &&
       // Nor on a jump ramp's lamps or the dishes' feet: nothing to see there.
       Number.isFinite(floor(x, z))
     );
@@ -83,7 +85,7 @@ export const strewn = (def: WorldDef): number[][] => {
     }
   };
   // A cluster where each boulder stood: thick at its middle, thinning to twice its radius.
-  LAYOUT.sites.forEach(([x, z, R], i) => {
+  sites.forEach(([x, z, R], i) => {
     for (let k = 0; k < Math.round(8 + 5 * R); k++) {
       const h = (j: number) => hash(i, 5 * k + j, 201);
       const d = R * (0.1 + 1.7 * h(1) * h(1));
@@ -91,7 +93,7 @@ export const strewn = (def: WorldDef): number[][] => {
     }
   });
   // A ring at each boulder's foot: what broke off it, thick against it, thinning to twice its radius.
-  LAYOUT.crags.forEach(({ at: [x, , z], R }, i) => {
+  crags.forEach(({ at: [x, , z], R }, i) => {
     for (let k = 0; k < Math.round(8 + 5 * R); k++) {
       const h = (j: number) => hash(i, 5 * k + j, 215);
       const d = R * (1.32 + 0.75 * h(1) * h(1));
@@ -99,7 +101,7 @@ export const strewn = (def: WorldDef): number[][] => {
     }
   });
   // On each crater's crest and thrown out round it, to 2.4 times its radius.
-  LAYOUT.bowls.forEach(([x, z, R], i) => {
+  bowls.forEach(([x, z, R], i) => {
     for (let k = 0; z >= Z / 2 && k < Math.round(1.1 * R); k++) {
       const h = (j: number) => hash(i, 5 * k + j, 203);
       const q = k % 5 < 2 ? 0.94 + 0.16 * h(1) : 1.15 + 1.25 * h(1) * h(1);
@@ -114,8 +116,8 @@ export const strewn = (def: WorldDef): number[][] => {
   for (let k = 0; k < 60; k++) {
     const h = (j: number) => hash(k, j, 205);
     const x = 1 + 158 * h(1);
-    const lip = LIP[Math.floor(x)];
-    put(x, Z / 2 + 8 + Math.max(lip, 0) + 0.5 + 2.5 * h(2) * h(2), 200000 + k, 0.5);
+    const l = lip[Math.floor(x)];
+    put(x, Z / 2 + 8 + Math.max(l, 0) + 0.5 + 2.5 * h(2) * h(2), 200000 + k, 0.5);
   }
   // Loose trails: a line of them, a pace or two apart, wandering.
   for (let i = 0; i < 18; i++) {

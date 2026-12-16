@@ -7,8 +7,10 @@
 // not at all. A cell collides when it has two open corners or fewer (gap()... with three it is
 // open): the ground drawn covers every brush, and is past one at most by a chamfer's triangle.
 import { clamp } from '../../shared/maths/clamp';
-import { NX, NZ, S, KICKERS } from '../../shared/moon/cracks';
-import { corner, gap, mask } from '../../shared/moon/rift';
+import { craterOf } from '../../shared/moon';
+import { NX, NZ, S } from '../../shared/moon/cracks';
+import { RIFT } from '../../shared/moon/rift';
+import type { Rift } from '../../shared/moon/rift';
 import { raise } from '../../shared/relief';
 import type { Relief } from '../../shared/relief';
 import { TEX } from '../../shared/types';
@@ -37,27 +39,19 @@ const cornersOf = (i: number, j: number) => [
   [i * S, (j + 1) * S],
 ];
 const count = (m: number) => (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1) + ((m >> 3) & 1);
-/** Drawn whole: a closed cell. */
-const whole = (i: number, j: number) => !gap(i, j);
-/** Whether the ground is drawn at (x, z from the centre line): a whole cell, or a chamfer's triangle at its closed corner. */
-const drawn = (x: number, zc: number) => {
-  const [i, j] = [Math.floor(x / S), Math.floor(zc / S)];
-  const m = mask(i, j);
-  if (whole(i, j) || count(m) !== 3) {
-    return whole(i, j);
-  }
-  const [u, v] = [x / S - i, zc / S - j];
-  // From the closed corner, along both its sides: under the diagonal.
-  const c = [1, 2, 4, 8].findIndex(b => !(m & b));
-  return (c === 0 || c === 3 ? u : 1 - u) + (c < 2 ? v : 1 - v) < 1;
-};
 
-/** The lattice squares (4 m, by x / 4 and z from the centre line / 4) the grid draws: one open corner in them and more. */
-export const RIFTED = (() => {
+const squares = new WeakMap<Rift, Set<number>>();
+/** The lattice squares (4 m, by x / 4 and z from the centre line / 4) the rift's grid draws: one open corner in them and more. Once a rift. */
+const riftedOf = (g: Rift): Set<number> => {
+  const old = squares.get(g);
+  if (old) {
+    return old;
+  }
   const s = new Set<number>();
+  squares.set(g, s);
   for (let j = 0; j <= NZ; j++) {
     for (let i = 0; i <= NX; i++) {
-      if (corner(i, j)) {
+      if (g.corner(i, j)) {
         // A corner on a square's side or corner is in each square it touches.
         for (const a of [i - 1, i]) {
           for (const b of [j - 1, j]) {
@@ -70,15 +64,31 @@ export const RIFTED = (() => {
     }
   }
   return s;
-})();
-/** Whether the lattice square from (x, z) is the rift's to draw. */
-export const rifted = (x: number, z: number) => {
+};
+/** Whether the lattice square from (x, z) is the rift's to draw: the hand-made one's unless given. */
+export const rifted = (x: number, z: number, g: Rift = RIFT) => {
   const zc = z >= 140 ? z - 140 : 140 - z - 4;
-  return x >= 0 && x < NX * S && zc < NZ * S && RIFTED.has((x / 4) * 64 + zc / 4);
+  return x >= 0 && x < NX * S && zc < NZ * S && riftedOf(g).has((x / 4) * 64 + zc / 4);
 };
 
 export const rift = (o: number[], def: WorldDef) => {
   const r = raise(def.relief!);
+  const g = craterOf(def).rift;
+  const { corner, gap, mask } = g;
+  /** Drawn whole: a closed cell. */
+  const whole = (i: number, j: number) => !gap(i, j);
+  /** Whether the ground is drawn at (x, z from the centre line): a whole cell, or a chamfer's triangle at its closed corner. */
+  const drawn = (x: number, zc: number) => {
+    const [i, j] = [Math.floor(x / S), Math.floor(zc / S)];
+    const m = mask(i, j);
+    if (whole(i, j) || count(m) !== 3) {
+      return whole(i, j);
+    }
+    const [u, v] = [x / S - i, zc / S - j];
+    // From the closed corner, along both its sides: under the diagonal.
+    const c = [1, 2, 4, 8].findIndex(b => !(m & b));
+    return (c === 0 || c === 3 ? u : 1 - u) + (c < 2 ? v : 1 - v) < 1;
+  };
   for (const side of [1, -1]) {
     /** A point of the grid, x and z from the centre line, where it lies. */
     const at = (x: number, zc: number): Vec3 => {
@@ -98,7 +108,7 @@ export const rift = (o: number[], def: WorldDef) => {
     const tri = (a: number[], b: number[], c: number[]) =>
       o.push(...(side > 0 ? [...a, ...c, ...b] : [...a, ...b, ...c]));
     // The ground: in each square, runs of whole cells along a row as one quad; the chamfers.
-    for (const key of RIFTED) {
+    for (const key of riftedOf(g)) {
       const [X, Z] = [Math.floor(key / 64) * 4, (key % 64) * 4];
       // A level square (its two triangles in one plane): its runs merged across rows too, as long
       // as a run goes on unchanged.
@@ -337,7 +347,7 @@ export const rift = (o: number[], def: WorldDef) => {
   // hugs a slanted or broken edge instead of floating back from it at one end and over the void at
   // the other.
   for (const side of [1, -1]) {
-    for (const [rx, rz, ux, uz] of KICKERS) {
+    for (const [rx, rz, ux, uz] of g.spec.kickers) {
       const p = (a: number, b: number): Vec3 => {
         const [x, zc] = [rx + a * ux - b * uz, rz + a * uz + b * ux];
         return [x, Math.max(lattice(r, x, 140 + side * zc), 0) + 0.05, 140 + side * zc];

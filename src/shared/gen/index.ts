@@ -4,11 +4,13 @@
 import type { WorldDef } from '../world';
 import { KEPT, SEEDS } from './data';
 import { highlineOf } from './highline';
+import { moonOf } from './moon';
 import { faults } from './validate';
 
 /** The generator of each map key that has one: a seed's map, unchecked, or none. */
 const GENERATORS: Record<string, (seed: number) => WorldDef | undefined> = {
   highline: highlineOf,
+  tranquility: moonOf,
 };
 
 const kept = new Map<string, WorldDef | undefined>();

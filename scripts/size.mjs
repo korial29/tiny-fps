@@ -208,9 +208,10 @@ const LAZY = {
   // (station/draw.ts; 33,697 B measured, the user, 2026-12-07).
   // 35,456 B: its GLSL and shader capabilities in too (moonscape/shader.ts, glsl.ts; 35,351 B
   // measured, the user, 2026-12-07).
-  // 35,584 B: the ranks (+5 B, 35,282 B measured locally over 35,277 B on master, room left for CI's
-  // 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-16).
-  tranquility: 35_584,
+  // 36,096 B: +640 B for the scenery drawn from a map's crater (moonscape reads craterOf(def), the
+  // rift built by riftOf(), a generated moon's regolith tint; 35,557 B measured locally, room left
+  // for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-16).
+  tranquility: 36_096,
   // 14,464 B: the wreck's cockpit, troop seats and canopy glass (the user, 2026-11-26).
   // 15,616 B: Landfall's headland of granite blocks and the granite's shader, out of the main bundle (the user, 2026-11-26).
   // 15,744 B: the camps' torn tents, wooden poles and battens, the steel containers (the user, 2026-11-26).
@@ -419,10 +420,12 @@ const LAZY = {
   // of 2026-12-10, 2026-12-16); before 5,376 B.
   pixel: 5_888,
   // The maps drawn from a seed (shared/gen/generators.ts, loaded by gen/registry.ts
-  // loadGenerators() before a conquest's lesser territory; the user, 2026-12-16). 15,104 B: 14,647 B
-  // as first built from the client (8,091 B from the local host, which shares more of it), room
-  // left for CI's 300 B.
-  generators: 15_104,
+  // loadGenerators() before a conquest's lesser territory; the user, 2026-12-16). 19,712 B: +4,608 B
+  // for the Tranquility generator (gen/moon/: its rille, field, cracks, craters, palettes and
+  // routes); the user agreed 2026-12-16 to the Tranquility generator's cost; 19,379 B measured
+  // locally, room left for CI's 300 B. Before 15,104 B: 14,647 B as first built from the client
+  // (8,091 B from the local host, which shares more of it), room left for CI's 300 B.
+  generators: 19_712,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

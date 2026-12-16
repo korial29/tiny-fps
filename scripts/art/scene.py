@@ -92,11 +92,13 @@ class Scene:
                 if ch in keys:
                     self.px(x + i, y + j, keys[ch])
 
-    def figure(self, ref, x, y, h, kinds, flip=False, o='#07060a', rim=None, side=(1, 0), crop=None, clip=None, over=False):
+    def figure(self, ref, x, y, h, kinds, flip=False, o='#07060a', rim=None, side=(1, 0), crop=None, clip=None, over=False, stable=False):
         """The capture `ref` h pixels high, its top left corner at (x, y). `kinds` is a list of
         (test(r, g, b, u, v), ramp, lo, hi): the first whose test passes paints the pixel along its
         ramp, light lo to hi; u and v are its place in the figure, 0 to 1. `rim` lights the edges
-        facing `side` but the feet's; `over` hangs it upside down. Returns the figure's mask."""
+        facing `side` but the feet's; `over` hangs it upside down. `stable` breaks the ties of the
+        stray pixels' cleaning in a fixed order: without it they follow the run's string hashing,
+        so a picture can change between runs (kept for the pictures made before). Returns the figure's mask."""
         src = Image.open(os.path.join(REFS, ref + '.png'))
         if crop:
             src = src.crop(crop)
@@ -119,7 +121,10 @@ class Scene:
             for (i, j), c in was.items():
                 near = [was.get((i + dx, j + dy)) for dx, dy in SIDES]
                 if c not in near:
-                    best = max(set(near), key=near.count)
+                    seen = set(near)
+                    if stable:
+                        seen = sorted(seen, key=lambda c: (c is None, c or ''))
+                    best = max(seen, key=near.count)
                     if best and near.count(best) > 1:
                         ink[(i, j)] = best
         at = {(x + (w - 1 - i if flip else i), y + (h - 1 - j if over else j)): c for (i, j), c in ink.items()}

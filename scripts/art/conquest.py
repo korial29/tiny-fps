@@ -318,14 +318,14 @@ kkkkkkk
     p.fill(box(cx - 11, top + 20, cx + 10, top + 20), GOLD[2])
 
 
-def intro_terran():
-    """The Terran soldiers, snatched from their fleet, set down in the arena by the Dictator's light."""
-    p, rnd = Scene(IW, IH), random.Random(5)
+def arena(p, rnd, feet, banners=(72, 160)):
+    """The arena every intro shares: the stands and their crowd, the front rail, the sand, the
+    Dictator's balcony and throne, and his halo's beams falling to `feet`, [(x, width at the foot)]."""
     every = box(0, 0, IW - 1, IH - 1)
     p.tone(every, NIGHT, lambda x, y: 0.9 - y / 70, 0.6)
     # The stands: tiers rising to the sky, a crowd on every one, brighter where the light falls.
     cx, ring_y = 120, 9
-    beams = [wedge((cx, ring_y), (x, 80), 4, w) for x, w in ((38, 40), (120, 30), (202, 40))]
+    beams = [wedge((cx, ring_y), (x, 80), 4, w) for x, w in feet]
     lit_at = {}
     for at in beams:
         for q, u in at.items():
@@ -360,14 +360,14 @@ def intro_terran():
     for x in range(3, IW, 12):
         p.fill(box(x, 57, x + 9, 59), STONE[1])
         p.line([(x, 57), (x + 9, 57)], STONE[2])
-    for bx in (72, 160):
+    for bx in banners:
         flag = box(bx, 49, bx + 6, 60) - {(bx + i, 60 - abs(i - 3) // 2) for i in range(7)}
         p.tone(flag, PLUM, lambda x, y: 0.9 - (y - 49) / 16, 0.3)
         p.px(bx + 3, 54, GOLD[3])
         p.pxs([(bx + 2, 54), (bx + 4, 54), (bx + 3, 53), (bx + 3, 55)], GOLD[2])
         outline(p, flag)
     sand = box(0, 60, IW, IH)
-    p.tone(sand, SAND, lambda x, y: 0.05 + (y - 60) / 120 + max(0.0, 0.55 - min(abs(x - fx) for fx in (38, 120, 202)) / 50), 0.45)
+    p.tone(sand, SAND, lambda x, y: 0.05 + (y - 60) / 120 + max(0.0, 0.55 - min(abs(x - fx) for fx, w in feet) / 50), 0.45)
     p.fill(box(0, 60, IW, 60), INK)
     # His balcony high over the crowd, his banners hanging from it.
     for bx in (cx - 30, cx + 22):
@@ -390,6 +390,12 @@ def intro_terran():
     for at in beams:
         beam(p, at)
     throne(p, cx, 3)
+
+
+def intro_terran():
+    """The Terran soldiers, snatched from their fleet, set down in the arena by the Dictator's light."""
+    p, rnd = Scene(IW, IH), random.Random(5)
+    arena(p, rnd, ((38, 40), (120, 30), (202, 40)))
     for fx in (38, 120, 202):
         landing(p, fx, 79, 16, rnd)
     # The soldiers: two set down, one still forming out of the light.
@@ -502,27 +508,295 @@ def forming(p, body, behind, top, cut, rnd):
             p.px(x + rnd.randint(-4, 4), y - rnd.randint(1, 7), LIGHT[5])
 
 
-PICTURES = (('dictator', dictator), ('intro-terran', intro_terran))
+# The Hyōkō intro ---------------------------------------------------------------------------------
+
+ICE = ['#06202c', '#0a4f60', '#1a8ca4', '#4fe6ff', '#c8f8ff']
 
 
-def save(folder):
+def hyoko():
+    """How a ninja's capture is inked: black suit, his plates in the clan's ice, the blade alight."""
+    return [
+        (lambda r, g, b, u, v: b > 150 and g > 140 and b > r + 25, ICE[2:] + [LIGHT[5]], 0.45, 0.95),
+        (lambda r, g, b, u, v: v < 0.2 and r > 90 and r > g * 1.1 and r > b * 1.25, SKIN[1:], 0.15, 0.6),
+        (lambda r, g, b, u, v: r > 40 and r > g * 1.25 and r > b * 1.5, GOLD[1:], 0.04, 0.3),
+        (lambda r, g, b, u, v: max(r, g, b) > 44, ICE[1:], 0.08, 0.32),
+        (ANY, [NIGHT[1], NIGHT[2], ICE[0], NIGHT[4]], 0.01, 0.11),
+    ]
+
+
+def chapel(p, rnd):
+    """What the light took with the clan: a broken gothic arch of their chapel, its pillars and a
+    fallen block, pale stone lit gold from above, frost in its joints."""
+    left = box(27, 26, 38, 79) | box(25, 74, 40, 79)
+    right = box(84, 50, 93, 79) - {(84 + i, 50 + (i * 7) % 4) for i in range(10)} - {(84 + i, 51) for i in range(0, 10, 3)}
+    # A pointed arch: two arcs, each struck from the other's springing, flattened; the right one
+    # broken off just past the crown.
+    arch, arc = set(), {}
+    for side, (sx, ox) in enumerate(((93, 27), (27, 93))):
+        for t in range(0, 61):
+            a = math.radians(t)
+            for r in range(54, 67):
+                x = round(sx + (r * math.cos(a)) * (1 if side else -1))
+                y = round(28 - r * 0.47 * math.sin(a))
+                if (x <= 60) if not side else (60 <= x <= (66 if r < 61 else 69)):
+                    arch.add((x, y))
+                    arc[(x, y)] = r
+    block = poly((42, 68), (76, 66), (79, 80), (40, 80))
+    stone = left | right | arch | block
+    p.tone(stone, IVORY, lambda x, y: 0.95 - (y - 10) / 110 - abs(x - 62) / 140, 0.35)
+    for y in range(28, 80, 6):  # courses of the pillars
+        p.line([(28, y), (37, y)], IVORY[1])
+        p.line([(84, y + 2), (93, y + 2)], IVORY[1])
+    for x0 in (30, 34):
+        p.pxs([(x0 + (y // 6) % 2 * 2, y) for y in range(26, 80) if y % 6 in (1, 2, 3)], IVORY[2])
+    for (x, y), r in arc.items():  # the voussoirs' joints, the moulding of the inner face in shade
+        if r in (54, 55):
+            p.px(x, y, IVORY[1] if r == 54 else IVORY[2])
+        elif r == 61 and x % 2:
+            p.px(x, y, IVORY[2])
+        elif x % 7 == 0 and r < 66:
+            p.px(x, y, IVORY[1])
+    p.line([(26, 25), (39, 25)], IVORY[5])  # the capitals
+    p.line([(82, 49), (95, 49)], IVORY[5])
+    p.line([(26, 26), (39, 26)], IVORY[2])
+    p.line([(82, 50), (95, 50)], IVORY[2])
+    for bx, by, tilt in ((71, 6, 1), (74, 16, -1), (76, 26, 1)):  # the missing stones, still adrift in the beam
+        piece = poly((bx, by + tilt), (bx + 6, by), (bx + 6 - tilt, by + 5), (bx, by + 5 + tilt))
+        p.tone(piece, IVORY, lambda x, y: 0.9 - (y - by) / 6, 0.3)
+        outline(p, piece)
+        p.px(bx + 1, by, LIGHT[4])
+        p.px(bx + 2, by, LIGHT[4])
+    p.line([(44, 73), (60, 72)], IVORY[2])
+    p.line([(60, 72), (66, 76)], IVORY[1])
+    for _ in range(40):  # frost in the joints, the clan's cold
+        x, y = rnd.choice(sorted(stone))
+        if (x, y - 1) not in stone or rnd.random() < 0.3:
+            p.px(x, y, ICE[4] if (x, y - 1) not in stone else ICE[3])
+    outline(p, stone)
+    for x, y in stone:  # the beam's gold on the tops
+        if (x, y - 1) not in stone:
+            p.px(x, y, LIGHT[4])
+    for _ in range(14):  # grit still falling with it
+        x, y = rnd.randint(30, 94), rnd.randint(30, 64)
+        if (x, y) not in stone:
+            p.px(x, y, IVORY[3])
+    return stone
+
+
+def bow(p):
+    """The yumi the archer draws, drawn again over the capture, too thin at this size: the long upper
+    limb, the string to his cheek, the arrow laid on the throne, its head the clan's ice."""
+    limb = [(round(101 + 4 * math.sin(math.pi * t / 30)), 2 + t) for t in range(31)]
+    p.line([(101, 2), (89, 14), (101, 32)], ICE[3])
+    for x, y in limb:
+        p.pxs([(x - 1, y), (x + 2, y)], INK)
+        p.px(x, y, GOLD[2])
+        p.px(x + 1, y, GOLD[1])
+    p.pxs([(101, 1), (101, 33)], INK)
+    p.line([(89, 15), (111, 15)], IVORY[4])
+    p.pxs([(112, 15), (113, 15), (112, 14), (112, 16)], ICE[4])
+    p.pxs([(89, 14), (90, 14), (89, 16)], ICE[2])  # the fletching
+
+
+def intro_hyoko():
+    """The Hyōkō clan taken from its ruined chapel: a broken arch came with them, and they stand in
+    it as they stood at home, an archer on its pillar drawing on the throne."""
+    p, rnd = Scene(IW, IH), random.Random(11)
+    arena(p, rnd, ((62, 74), (190, 36)), banners=(112, 226))
+    landing(p, 62, 80, 30, rnd)
+    landing(p, 190, 82, 18, rnd)
+    chapel(p, rnd)
+    rim, kinds = LIGHT[4], hyoko()
+    p.figure('conquest-art/ninja_bow', 82, 10, 40, kinds, flip=True, rim=rim, side=(0, -1), stable=True)
+    bow(p)
+    p.figure('conquest-art/ninja_guard', 51, 24, 44, kinds, rim=rim, side=(0, -1), stable=True)
+    p.figure('conquest-art/ninja_katana', 158, 18, 66, kinds, rim=rim, side=(0, -1), stable=True)
+    return p
+
+
+# The Krigare intro -------------------------------------------------------------------------------
+
+RASP = ['#2a0614', '#6a0a28', '#b01a4a', '#ff2f6e', '#ffd0de']
+
+
+def krigare():
+    """How a hunter's capture is inked: steel in silver, his hide in the sand's browns, his dark cloth
+    and locks in the band's raspberry, the claw's light raspberry too."""
+    return [
+        (lambda r, g, b, u, v: b > 150 and g > 150 and b > r + 30, RASP[2:] + [LIGHT[5]], 0.4, 0.9),
+        (lambda r, g, b, u, v: v > 0.42 and 0.3 * r + 0.59 * g + 0.11 * b < 34, RASP[:4], 0.02, 0.13),
+        (lambda r, g, b, u, v: 0.3 * r + 0.59 * g + 0.11 * b < 34, [NIGHT[1], NIGHT[2], SILVER[0], SILVER[1]], 0.02, 0.13),
+        (lambda r, g, b, u, v: r > b * 1.12 and r >= g * 0.9, SAND[1:], 0.08, 0.42),
+        (ANY, SILVER, 0.12, 0.7),
+    ]
+
+
+def skull(p, x, y, kind):
+    """A trophy: a man's skull (5 x 6), or a xenomorph's long domed one (10 x 5), at (x, y) its top left."""
+    if kind == 'xeno':  # a horned beast's skull: a long muzzle, two horns curling back
+        horns = stroke([(x + 1, y + 2), (x - 1, y - 2), (x + 1, y - 4)], 1) | stroke([(x + 6, y + 2), (x + 8, y - 2), (x + 6, y - 4)], 1)
+        head = poly((x, y + 1), (x + 7, y + 1), (x + 6, y + 5), (x + 5, y + 9), (x + 2, y + 9), (x + 1, y + 5))
+        outline(p, horns | head)
+        p.fill(horns, IVORY[3])
+        p.tone(head, IVORY, lambda i, j: 0.95 - (j - y) / 11, 0.3)
+        p.pxs([(x + 2, y + 3), (x + 5, y + 3)], INK)
+        p.pxs([(x + 3, y + 7), (x + 4, y + 7)], IVORY[1])
+    else:
+        head = ell(x, y, x + 4, y + 4) | box(x + 1, y + 4, x + 3, y + 5)
+        p.tone(head, IVORY, lambda i, j: 0.95 - (j - y) / 7, 0.3)
+        p.pxs([(x + 1, y + 2), (x + 3, y + 2)], INK)
+        p.px(x + 2, y + 5, IVORY[1])
+        outline(p, head)
+
+
+def pole(p, foot, top, rnd, hang):
+    """A trophy pole, landed askew: a shaft with a crossbar, skulls and strips of raspberry hide on it."""
+    (fx, fy), (tx, ty) = foot, top
+    p.line([foot, top], INK, 4)
+    p.line([foot, top], SAND[2], 2)
+    p.line([(fx - 1, fy), (tx - 1, ty)], SAND[3])
+    bx, by = tx + (fx - tx) // 5, ty + (fy - ty) // 5
+    p.line([(bx - 7, by + 1), (bx + 7, by - 1)], INK, 3)
+    p.line([(bx - 7, by + 1), (bx + 7, by - 1)], SAND[3])
+    for k, kind in enumerate(hang):
+        hx = bx - 7 + k * 6
+        p.line([(hx, by), (hx, by + 3)], SAND[1])
+        if kind == 'hide':
+            p.line([(hx, by + 1), (hx + rnd.randint(-1, 1), by + 9)], RASP[2], 2)
+            p.px(hx, by + 2, RASP[3])
+        else:
+            skull(p, hx - 2, by + 3, kind)
+    skull(p, tx - 3 if hang[:1] == ['xeno'] else tx - 2, ty - 9 if hang[:1] == ['xeno'] else ty - 5, 'xeno' if hang[:1] == ['xeno'] else 'man')
+    for _ in range(3):  # copper rings round the shaft
+        t = rnd.uniform(0.35, 0.8)
+        cx, cy = round(tx + (fx - tx) * t), round(ty + (fy - ty) * t)
+        p.pxs([(cx - 1, cy), (cx, cy), (cx + 1, cy)], GOLD[3])
+
+
+def claw(p, body, way=-1):
+    """The chief's wrist blades, out of his raised fist and pointed at the throne (`way` -1 to the
+    left, 1 to the right), raspberry hot."""
+    top = min(y for x, y in body)
+    xs = [x for x, y in body if y <= top + 2]
+    fx = (min(xs) + max(xs)) // 2
+    blades = [((fx - way * 2 + way * k, top + 1), (fx + way * (9 - k * 3), top - 9 + k)) for k in range(3)]
+    for a, b in blades:
+        p.line([a, b], RASP[1], 3)
+    for a, b in blades:
+        p.line([a, b], SILVER[4])
+        p.px(*b, RASP[4])
+        p.px(b[0] - way, b[1] + 1, RASP[3])
+
+
+def mask(p, x, y):
+    """The chief's steel mask, drawn over the capture (lost under his arm at this size): its crest,
+    the slits of its eyes alight in raspberry, the locks with their copper rings either side."""
+    p.rows(x, y, '''
+...kkkkk...
+..kWWwWWk..
+.kWWWwWWSk.
+kWWWWwWWSSk
+kWWWWwWSSSk
+kWkkWwSkkSk
+kWrrkwkrrSk
+kSWWWwWSSSk
+dkSWWwWSSkd
+dgkSSwSSkgd
+dd.kSSSk.dd
+gd..kkk..dg
+dd.......dd
+d.........d
+''', {'k': INK, 'W': SILVER[3], 'w': SILVER[4], 'S': SILVER[2], 'r': RASP[3], 'd': NIGHT[3], 'g': GOLD[3]})
+
+
+FRONT_MASK = '''
+.kkkkk.
+kWWwWSk
+kWkwkSk
+krkwkrk
+kSWwWSk
+dkSSSkd
+g.kkk.g
+d.....d
+'''
+SIDE_MASK = '''
+.kkkk..
+kSWWWk.
+kSSWWWk
+dkSkrWk
+dkSSWWk
+g.kSSk.
+d..kk..
+'''
+
+
+def small_mask(p, body, art):
+    """A hunter's mask at the top of his figure: the capture's is a blur at this size."""
+    top = min(y for x, y in body)
+    xs = [x for x, y in body if y <= top + 4]
+    width = len(art.strip().split('\n')[0])
+    p.rows((min(xs) + max(xs) + 1) // 2 - width // 2, top, art,
+           {'k': INK, 'W': SILVER[3], 'w': SILVER[4], 'S': SILVER[2], 'r': RASP[3], 'd': NIGHT[3], 'g': GOLD[3]})
+
+
+def intro_krigare():
+    """The Krigare war band snatched whole, trophies and all: their poles came down with them, and
+    their chief raises his claw at the throne."""
+    p, rnd = Scene(IW, IH), random.Random(17)
+    arena(p, rnd, ((52, 50), (184, 84)), banners=(104, 140))
+    landing(p, 184, 78, 34, rnd)
+    landing(p, 52, 84, 22, rnd)
+    rim, kinds = LIGHT[4], krigare()
+    # The band behind, in the wide beam with its trophy poles, smaller for the distance.
+    pole(p, (156, 78), (160, 36), rnd, ['xeno', 'hide', 'man'])
+    small_mask(p, p.figure('conquest-art/hunter_side', 164, 38, 40, kinds, flip=True, rim=rim, side=(0, -1), stable=True), SIDE_MASK)
+    pole(p, (214, 79), (208, 34), rnd, ['man', 'hide', 'xeno'])
+    small_mask(p, p.figure('conquest-art/hunter_front', 190, 37, 42, kinds, rim=rim, side=(0, -1), stable=True), FRONT_MASK)
+    pole(p, (186, 82), (182, 44), rnd, ['hide', 'man', 'hide'])
+    # A pole that came down on its side on the sand between them and their chief, a skull rolled off it.
+    p.line([(98, 82), (136, 76)], INK, 4)
+    p.line([(98, 82), (136, 76)], SAND[2], 2)
+    p.line([(98, 81), (136, 75)], SAND[3])
+    skull(p, 137, 72, 'xeno')
+    skull(p, 118, 81, 'man')
+    # The chief, foreground, his claw raised at the throne.
+    chief = p.figure('conquest-art/hunter_claw', 34, 11, 80, kinds, flip=True, rim=rim, side=(0, -1), stable=True)
+    claw(p, chief, 1)
+    mask(p, 45, 19)
+    return p
+
+
+PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyoko', intro_hyoko), ('intro-krigare', intro_krigare))
+
+
+def save(folder, names=()):
+    """The pictures named (all without names) as PNG in `folder`, at 1x and 4x; then sheet.png (the
+    Dictator beside the Terran intro) and intros.png (the intros at 4x, stacked) from what is there."""
     os.makedirs(folder, exist_ok=True)
-    big = []
     for name, paint in PICTURES:
+        if names and name not in names:
+            continue
         im = paint().im
         print(name, im.size, len(im.getcolors(1 << 16)), 'colours')
         im.save(os.path.join(folder, name + '.png'))
-        b = im.resize((im.width * 4, im.height * 4), Image.NEAREST)
-        b.save(os.path.join(folder, name + '@4.png'))
-        big.append(b)
+        im.resize((im.width * 4, im.height * 4), Image.NEAREST).save(os.path.join(folder, name + '@4.png'))
     pad = 16
-    sheet = Image.new('RGB', (sum(b.width for b in big) + pad * (len(big) + 1), max(b.height for b in big) + 2 * pad), (14, 12, 20))
-    x = pad
-    for b in big:
-        sheet.paste(b, (x, pad))
-        x += b.width + pad
-    sheet.save(os.path.join(folder, 'sheet.png'))
+    for out, row, parts in (('sheet.png', True, ('dictator', 'intro-terran')), ('intros.png', False, ('intro-terran', 'intro-hyoko', 'intro-krigare'))):
+        paths = [os.path.join(folder, n + '@4.png') for n in parts]
+        if not all(os.path.exists(q) for q in paths):
+            continue
+        big = [Image.open(q) for q in paths]
+        if row:
+            size = (sum(b.width for b in big) + pad * (len(big) + 1), max(b.height for b in big) + 2 * pad)
+        else:
+            size = (max(b.width for b in big) + 2 * pad, sum(b.height for b in big) + pad * (len(big) + 1))
+        sheet = Image.new('RGB', size, (14, 12, 20))
+        at = pad
+        for b in big:
+            sheet.paste(b, (at, pad) if row else (pad, at))
+            at += (b.width if row else b.height) + pad
+        sheet.save(os.path.join(folder, out))
 
 
 if __name__ == '__main__':
-    save(sys.argv[1] if len(sys.argv) > 1 else '.')
+    save(sys.argv[1] if len(sys.argv) > 1 else '.', sys.argv[2:])

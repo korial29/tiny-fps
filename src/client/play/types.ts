@@ -31,7 +31,7 @@ export interface TinyFpsOptions {
   role?: ClassKey;
   /**
    * With `role`: the class is final. The character screen offers its tile alone and the pause menu
-   * no other class (the campaign's, the user, 2026-12-16). Off by default.
+   * no other class (the conquest's, the user, 2026-12-16). Off by default.
    */
   lockRole?: boolean;
   /** A line under the pause menu's Quit, to warn of what it costs. None by default. */

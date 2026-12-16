@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { won } from './outcome';
 
-describe('a campaign match won', () => {
+describe('a conquest match won', () => {
   it('in deathmatch, alone at the top', () => {
     expect(won({ score: [0, 0], players: [], top: [3] }, 3, 5)).toBe(true);
     expect(won({ score: [0, 0], players: [], top: [3, 4] }, 3, 5)).toBe(false);

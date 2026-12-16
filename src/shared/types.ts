@@ -636,7 +636,7 @@ export interface Rules {
   /** The game: capture the flag (the default), survival (survival/) or deathmatch (deathmatch/). */
   mode?: GameMode;
   /**
-   * Survival: the match is won once this many waves are over, cleared or held out (the campaign's
+   * Survival: the match is won once this many waves are over, cleared or held out (the conquest's
    * goal, the user, 2026-12-16). Absent, only the clock and being overrun end it.
    */
   waves?: number;

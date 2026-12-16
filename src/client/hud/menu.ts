@@ -90,7 +90,7 @@ export const createMenu = (
   sound.onclick = () => view('audio');
   leave.onclick = quit;
   if (quitNote) {
-    // What quitting costs (the campaign: a life), read before the click.
+    // What quitting costs (the conquest: a defeat), read before the click.
     const note = document.createElement('small');
     note.className = 'qn';
     note.style.cssText = 'display:block;margin-top:6px;color:#e0a458';

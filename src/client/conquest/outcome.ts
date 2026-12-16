@@ -1,5 +1,5 @@
-// Whether the player won a campaign match (the user, 2026-12-16), from TinyFps.result() on the
-// 'end' event. A draw is no win: the stage is played again.
+// Whether the player won a conquest match (the user, 2026-12-16), from TinyFps.result() on the
+// 'end' event. A draw is no win: the territory is not taken.
 import type { MatchResult } from '../play/types';
 
 /** `id` and `team` are the player's own (TinyFps.you() and his PlayerInfo). */

@@ -1,20 +1,20 @@
-"""The Krigare advisor: the war band's old chief in his trophy hall, masked, his locks gone grey and
-ringed with bone, tusks round his neck, a beast's skull on his raspberry pauldron. His claw (three
-straight blades on his wrist) rests on the stone where the coast's map is carved, its grooves
-filled with glowing raspberry pigment. Torches behind him."""
+"""The Krigare advisor: the war band's old chief in his trophy hall, traced from a capture of the
+hunter turned three quarters: a bone mask with glowing slits and tusks, bone rings on his locks, a
+cord of teeth, a beast's skull on his lacquered pauldron. His claw (three straight blades on his
+wrist) rests on the stone where the coast's map is carved, its grooves filled with glowing
+raspberry pigment. Torches behind him."""
 import math
-
-import numpy as np
 
 from scene import Scene, box, ell, poly, stroke
 
 from .advisor import reduce
-from .kit import GOLD, INK, IVORY, LIGHT, NIGHT, RASP, SAND, SILVER
+from .kit import ANY, GOLD, INK, IVORY, LIGHT, RASP, SAND, SILVER
 from .krigare import skull
-from .relief import Material, Relief
 
 IW, IH = 480, 180
 CX = 300
+X0 = 231  # the capture's left edge
+BONE = ['#241e1a', '#463c32', '#74685a', '#a49882', '#d2c8b0', '#f2ead6']
 STONE = ['#0a0608', '#1a1012', '#2c1c1c', '#422a26', '#5c3c32', '#7a5444']
 FIRE = ['#5a1a08', '#b8400c', '#f08a1c', '#ffd060', '#fff4c0']
 HIDE = ['#140c08', '#2a1a10', '#46301c', '#64462a', '#86643c', '#a8865a']
@@ -90,161 +90,150 @@ def slab(p):
     p.glow(250, 150, 110, RASP[1], 0.18)
 
 
+HEAD = [(0.38, 0.0), (0.82, 0.0), (0.82, 0.2), (0.64, 0.3), (0.56, 0.44), (0.38, 0.44), (0.33, 0.24)]  # the helmet in the capture, 0 to 1
+
+
+def inside(u, v, poly_):
+    """Whether (u, v) is inside the polygon (even-odd rule)."""
+    hit = False
+    for (x0, y0), (x1, y1) in zip(poly_, poly_[1:] + poly_[:1]):
+        if (y0 > v) != (y1 > v) and u < x0 + (v - y0) * (x1 - x0) / (y1 - y0):
+            hit = not hit
+    return hit
+
+
+def chief_kinds():
+    """How the hunter's capture is inked as the chief: his helmet a bone mask, the tan rings on his
+    locks bone, his netted hide brown, his plates the band's raspberry lacquer, his dark locks and
+    straps night."""
+    lum = lambda r, g, b: 0.3 * r + 0.59 * g + 0.11 * b
+    return [
+        (lambda r, g, b, u, v: lum(r, g, b) < 30, ['#08060a', '#140c10', '#22161a'], 0.0, 0.12),
+        (lambda r, g, b, u, v: r > b * 1.2 and lum(r, g, b) > 70 and v < 0.6, BONE[2:], 0.25, 0.7),
+        (lambda r, g, b, u, v: inside(u, v, HEAD), BONE, 0.1, 0.75),
+        (lambda r, g, b, u, v: b > r + 3 and lum(r, g, b) > 80, RASP[:5], 0.2, 0.85),
+        (ANY, HIDE[1:5], 0.06, 0.32),
+    ]
+
+
 def chief(p):
-    r = Relief(IW, IH)
-    rim = ((0.85, -0.35, 0.2), lambda x, y: 1.0 if x > CX + 24 else 0.0)  # the torch on his left, on his edges
-    hide = Material(HIDE, gloss=0.2, shine=12, amb=0.12, rough=0.03, glow=FIRE[:3])
-    lac = Material(RASP[:5], gloss=0.7, shine=26, amb=0.06, glow=FIRE[1:4], deep=RASP[0])
-    steel = Material(SILVER, gloss=0.9, shine=34, amb=0.1, glow=FIRE[2:5], deep=SILVER[0])
-    leather = Material(['#0e0806', '#20120c', '#381e12', '#54301a'], gloss=0.25, shine=10, amb=0.15, rough=0.04, glow=FIRE[:2])
-    locks = Material(['#0a0808', '#1c1816', '#34302c', '#5a544c', '#8a8478', '#bcb6a8'], gloss=0.3, shine=14, amb=0.12, rough=0.05,
-                     glow=FIRE[1:4])
-    fur = Material(['#0a0604', '#1a100a', '#2e1e12', '#4a3220', '#6a4c30'], amb=0.15, rough=0.25, glow=FIRE[:3],
-                   grain=lambda x, y: 0.18 * math.sin(x * 1.7 + y * 0.9) * math.sin(x * 0.5 - y * 1.3))
-    bone = Material(IVORY, gloss=0.3, shine=14, amb=0.2, glow=FIRE[2:])
-    cx = CX
-    # The fur mantle on his shoulders, behind everything else.
-    mantle = r.arr(poly((cx - 84, 108), (cx - 78, 80), (cx - 40, 60), (cx + 40, 60), (cx + 78, 80), (cx + 84, 108),
-                        (cx + 50, 100), (cx - 50, 100)))
-    r.lay(mantle, 16 + 4 * np.sin(r.X * 0.9) * np.cos(r.Y * 0.7), fur)
-    # Locks behind the head, falling to his shoulders.
-    for k in range(-6, 7):
-        x0 = cx + k * 3.6
-        r.limb([(x0, 26), (x0 + k * 2.4, 50), (x0 + k * 2.8, 74 + abs(k) * 2)], [3.2, 3.2, 2.8], locks)
-    # The arms: his left hand flat on the stone, his right forward on the map with the claw.
-    for side, wr in ((-1, (cx - 40, 146)), (1, (cx + 60, 144))):
-        sh, el = (cx + side * 56, 92), (cx + side * 74, 126)
-        r.limb([sh, el, wr], [17, 14, 11], hide)
-        r.bump(sh[0] + side * 4, sh[1] + 12, 10, 14, 6, r.layer == r.n)  # the biceps
-        r.limb([(el[0], el[1] + 2), (wr[0], wr[1] - 3)], [13, 11], leather)  # the bracer
-        for t0, t1 in ((0.1, 0.5), (0.55, 0.9)):  # its two plates
-            a = (el[0] + (wr[0] - el[0]) * t0, el[1] + (wr[1] - el[1]) * t0 + 2)
-            b = (el[0] + (wr[0] - el[0]) * t1, el[1] + (wr[1] - el[1]) * t1 - 1)
-            r.limb([a, b], [8.5, 7.5], lac, flat=0.8)
-    r.limb([(cx, 50), (cx, 78)], [16, 19], hide)  # the neck, thick
-    chest = r.arr(poly((cx - 54, 84), (cx - 18, 72), (cx + 18, 72), (cx + 54, 84), (cx + 46, 134), (cx - 46, 134)))
-    r.lay(chest, 14 * np.sqrt(np.clip(1 - ((r.X - cx) / 62) ** 2, 0, 1)), hide)
-    for side in (-1, 1):
-        r.bump(cx + side * 22, 97, 19, 11, 7, chest)  # the pectorals
-        r.bump(cx + side * 9, 122, 7, 6, 3, chest)  # the upper abdominals
-    r.bump(cx, 108, 2, 30, -2.5, chest)  # the sternum's groove
-    # His chest plate: two lacquered lames over the upper chest, cut away at the arms.
-    r.slab(poly((cx - 40, 80), (cx - 16, 75), (cx + 16, 75), (cx + 40, 80), (cx + 38, 92), (cx, 96), (cx - 38, 92)), lac, hgt=20,
-           bevel=2, bulge=8)
-    r.slab(poly((cx - 36, 93), (cx, 97), (cx + 36, 93), (cx + 32, 102), (cx, 106), (cx - 32, 102)), lac, hgt=19, bevel=2, bulge=7)
-    # The pauldron on his left (our right): four lacquered lames under a ridged cap.
-    x0 = cx + 56
-    for k in (3, 2, 1):
-        y0 = 84 + k * 8
-        r.slab(poly((x0 - 16, y0), (x0 + 4, y0 - 3), (x0 + 24, y0 + 2), (x0 + 28, y0 + 10), (x0 + 6, y0 + 7), (x0 - 16, y0 + 9)),
-               lac, hgt=24 - k, bevel=2, bulge=3)
-    cap = poly((x0 - 22, 86), (x0 - 8, 76), (x0 + 10, 76), (x0 + 24, 84), (x0 + 30, 96), (x0 + 6, 92), (x0 - 20, 94))
-    r.bump(x0 + 4, 84, 4, 12, 3, r.slab(cap, lac, hgt=28, bevel=2, bulge=5), angle=1.1)
-    strap = r.limb([(x0 - 8, 90), (cx - 48, 134)], [3, 3], leather, flat=0.5)  # across his chest
-    # The locks that fall in front of his shoulders.
-    for side in (-1, 1):
-        for k in range(3):
-            x0 = cx + side * (18 + k * 4)
-            r.limb([(x0, 46), (x0 + side * (6 + k * 3), 70), (x0 + side * (8 + k * 3), 96 - k * 4)], [3.2, 3.1, 2.6], locks)
-    # His mask: a broad steel brow, a ridge down its middle, eye slits under it, flared cheek guards,
-    # a narrow jaw with a grille, and the tubes from the cheeks into the locks.
-    face = r.arr(poly((cx - 21, 30), (cx - 14, 18), (cx, 15), (cx + 14, 18), (cx + 21, 30), (cx + 22, 44), (cx + 15, 52),
-                      (cx + 9, 64), (cx - 9, 64), (cx - 15, 52), (cx - 22, 44)))
-    d = ((r.X - cx) / 26) ** 2 + ((r.Y - 38) / 30) ** 2
-    r.lay(face, 30 + 12 * np.sqrt(np.clip(1 - d, 0, 1)), steel)
-    r.bump(cx, 30, 19, 3, 3.5, face)  # the brow
-    r.bump(cx, 24, 2.5, 9, 2.5, face)  # the ridge
-    for side in (-1, 1):
-        r.bump(cx + side * 10, 36, 7, 3, -4.5, face, angle=-side * 0.2)  # the eye hollows
-        r.bump(cx + side * 16, 46, 5, 8, 2.5, face, angle=side * 0.4)  # the cheek guards
-        r.limb([(cx + side * 18, 52), (cx + side * 22, 60), (cx + side * 21, 70)], [2.2, 2.2, 2], steel)  # the tubes
-    r.bump(cx, 44, 2.5, 8, 2.5, face)  # the nose
-    # Tusks round his neck.
-    for k in range(-4, 5):
-        a = k * 0.3
-        bx, by = cx + 30 * math.sin(a), 68 + 10 * math.cos(a)
-        r.limb([(bx, by), (bx + 3 * math.sin(a), by + 12 - abs(k))], [2.6, 1.0], bone)
-    body = r.draw(p, key=(-0.5, -0.5, 0.6), expo=0.8, second=rim, crease=True)
-    fringe = [(x, y) for x, y in body if r.layer[y, x] == 1 and (x * 7 + y * 3) % 5 == 0]
-    for x, y in fringe:  # the fur's ragged edge
-        if not r.figure[y - 2, x] or not r.figure[y, x + 2] or not r.figure[y, x - 2]:
-            p.pxs([(x, y - 1), (x, y - 2)], '#2e1e12')
-    return face, strap, body
-
-
-def claw(p):
-    """His right hand on the stone, and on his wrist the three straight blades, parallel, their
-    housing strapped to the bracer, running past his knuckles onto the map."""
-    wx, wy = CX - 40, 146
-    hand = poly((wx - 8, wy - 2), (wx + 8, wy - 2), (wx + 10, wy + 10), (wx - 8, wy + 12))
-    p.tone(hand, HIDE, lambda x, y: 0.6 - (y - wy) / 30 - (x - wx) / 50, 0.4)
-    for k in range(4):  # the fingers curled on the stone, nails dark
-        fx = wx - 6 + k * 4
-        f = box(fx, wy + 10, fx + 2, wy + 15 - int(abs(k - 1.5)))
-        p.tone(f, HIDE, lambda x, y: 0.55 - (y - wy - 10) / 10, 0.3)
-        p.px(fx + 1, wy + 15 - int(abs(k - 1.5)), INK)
-    p.line([(wx - 8, wy - 2), (wx + 8, wy - 2)], INK)
-    housing = box(wx - 9, wy - 10, wx + 9, wy - 3)
-    p.tone(housing, SILVER, lambda x, y: 0.85 - (y - wy + 10) / 12 - (x - wx) / 60, 0.3)
-    p.line([(wx - 9, wy - 10), (wx + 9, wy - 10)], SILVER[4])
-    for x in (wx - 6, wx, wx + 6):
-        p.px(x, wy - 6, INK)
-    for off in (-6, 0, 6):  # the blades, laid along the stone towards the map's middle
-        root, tip = (wx + off * 0.4 - 4, wy - 6 + off), (wx + off * 0.4 + 52, wy - 2 + off)
-        p.line([root, tip], INK, 5)
-    for off in (-6, 0, 6):
-        root, tip = (wx + off * 0.4 - 4, wy - 6 + off), (wx + off * 0.4 + 52, wy - 2 + off)
-        p.line([root, tip], SILVER[2], 3)
-        p.line([(root[0], root[1] - 1), (tip[0], tip[1] - 1)], SILVER[4])
-        p.line([(root[0], root[1] + 1), (tip[0], tip[1] + 1)], SILVER[1])
-        p.px(tip[0] - 10, tip[1] - 4, LIGHT[5])
-        p.px(*tip, RASP[4])
-
-
-def mask_details(p, face):
-    cx = CX
-    for side in (-1, 1):  # the eye slits, lit raspberry from within
-        slit = poly((cx + side * 4, 35), (cx + side * 14, 33), (cx + side * 15, 36), (cx + side * 5, 38))
-        p.fill(slit, INK)
-        p.pxs([(x, y) for x, y in slit if y == 36 and abs(x - cx - side * 9) < 4], RASP[4])
-        p.px(cx + side * 9, 36, RASP[5])
-    for k in range(4):  # the grille over the mouth
-        y = 50 + k * 3
-        p.line([(cx - 7 + k, y), (cx + 7 - k, y)], INK)
-        p.line([(cx - 6 + k, y + 1), (cx + 6 - k, y + 1)], SILVER[3])
-    for a, b in (((cx - 16, 28), (cx - 6, 44)), ((cx + 12, 24), (cx + 17, 34)), ((cx - 3, 54), (cx + 4, 60))):  # old scratches
-        p.pxs([q for k, q in enumerate(sorted(stroke([a, b]))) if k % 4 != 3 and face[q[1], q[0]]], SILVER[1])
-    for side in (-1, 1):  # bone rings on the locks in front of his shoulders
-        for k in range(3):
-            x0 = cx + side * (18 + k * 4)
-            for t, (x, y) in ((0.5, (x0 + side * (6 + k * 3), 70)), (0.0, (x0 + side * (8 + k * 3), 92 - k * 4))):
-                x = round(x - side * 1)
-                p.pxs([(x - 2, y), (x - 1, y), (x, y), (x + 1, y), (x + 2, y)], IVORY[4])
-                p.pxs([(x - 2, y + 1), (x - 1, y + 1), (x + 2, y + 1)], IVORY[2])
-                p.px(x + side, y, IVORY[5])
-    for k in range(5):  # teeth and rings hung on the strap
-        t = 0.25 + k * 0.12
-        x, y = round(CX + 48 + (-96) * t), round(90 + 44 * t)
-        p.pxs([(x, y + 2), (x, y + 3), (x, y + 4)], IVORY[4] if k % 2 else IVORY[3])
-        p.px(x, y + 5, IVORY[2])
-        p.pxs([(x - 1, y), (x + 1, y)], GOLD[2])
+    """The hunter's capture as the chief, turned three quarters, the stone hiding him below its
+    edge."""
+    clip = {(x, y) for x in range(IW) for y in range(IH) if y < 134 or x < X0 + 34}  # but the claw's hand
+    return p.figure('conquest-art/hunter_story', X0, 6, 160, chief_kinds(), o=INK, stable=True, clip=clip, crop=(0, 0, 246, 300),
+                    rim=FIRE[3], side=(1, 0))
 
 
 def net(p, body):
     """The mesh over his hide: cords a shade darker across it, a knot lit where they cross."""
     from scene import rgb
     skin = {rgb(c) for c in HIDE[1:]}
-    on = [(x, y) for x, y in body if p.a[x, y] in skin]
+    on = sorted((x, y) for x, y in body if p.a[x, y] in skin)
+    was = {q: p.a[q] for q in on}  # the capture's blotches smoothed: each pixel the commonest of its 5 x 5
+    for x, y in on:
+        near = [was[q] for q in ((x + i, y + j) for i in range(-2, 3) for j in range(-2, 3)) if q in was]
+        p.a[x, y] = max(sorted(set(near)), key=near.count)
     p.pxs([(x, y) for x, y in on if (x + y) % 6 == 0 or (x - y) % 6 == 0], HIDE[1])
     p.pxs([(x, y) for x, y in on if (x + y) % 12 == 0 and (x - y) % 12 == 0], HIDE[4])
+
+
+def lacquer(p, m, light=0.6, ridge=True):
+    """One lacquered plate: raspberry toned along it, the torch's light on its top, its edge inked,
+    its top rim polished."""
+    ys, xs = [y for _, y in m], [x for x, _ in m]
+    y0, y1, x0, x1 = min(ys), max(ys), min(xs), max(xs)
+    mid = x0 + (x1 - x0) * 0.62  # the curve's crest, towards the torch
+    p.tone(m, RASP[:5], lambda x, y: light - abs(x - mid) / (x1 - x0) * 0.9 - (y - y0) / max(1, y1 - y0) * 0.35, 0.25)
+    p.pxs([(x, y) for x, y in m if (x, y + 1) not in m or (x - 1, y) not in m or (x + 1, y) not in m], INK)
+    if ridge:
+        p.pxs([(x, y) for x, y in m if (x, y - 1) not in m and (x - 1, y) in m and (x + 1, y) in m], RASP[5])
+
+
+def pauldron(p):
+    """His pauldron: three lacquered lames, each over the one below, a beast's skull lashed on top."""
+    for k in (2, 1, 0):
+        d = k * 9
+        lacquer(p, poly((317, 46 + d), (330, 41 + d), (344, 41 + d), (356, 50 + d), (360, 64 + d), (350, 69 + d), (334, 64 + d), (320, 60 + d)), 0.7 - k * 0.12)
+        p.pxs([(325 + j * 9, 49 + d + j * 2) for j in range(4)], GOLD[3])  # rivets
+    skull(p, 338, 44, 1)
+
+
+def mask_(p):
+    """The mask's face: eye slits lit raspberry from within, a grille at the mouth, tusks from its
+    jaw, old scratches across the dome."""
+    for slit in (poly((286, 51), (298, 48), (300, 52), (289, 55)), poly((305, 48), (312, 46), (313, 49), (306, 51))):
+        p.fill(slit, INK)
+        p.pxs([(x, y) for x, y in slit if (x, y - 1) in slit and (x, y + 1) in slit], RASP[4])
+    p.px(293, 51, RASP[5])
+    for k in range(3):
+        p.line([(290 + k, 63 + k * 3), (301 - k, 62 + k * 3)], INK)
+    for a, b in (((286, 70), (279, 86)), ((300, 72), (303, 88))):
+        t = stroke([a, ((a[0] + b[0]) / 2 + 3, (a[1] + b[1]) / 2), b], 2)
+        p.tone(t, IVORY, lambda x, y: 0.9 - (y - 70) / 30, 0.3)
+        p.px(*b, IVORY[1])
+    for a, b in (((300, 14), (318, 30)), ((295, 22), (304, 36)), ((312, 12), (322, 20))):
+        p.pxs([q for k, q in enumerate(sorted(stroke([a, b]))) if k % 4 != 3], BONE[1])
+
+
+def locks(p, body):
+    """Bone rings threaded on his locks, where they fall in front of the shoulder."""
+    for x0, ys in ((304, (64, 86)), (309, (72, 96)), (314, (60, 82, 104)), (320, (70, 92)), (326, (78,))):
+        for y in ys:
+            if (x0, y) in body:
+                p.pxs([(x0 - 1, y), (x0, y), (x0 + 1, y), (x0 - 1, y + 1), (x0 + 1, y + 1)], IVORY[3])
+                p.pxs([(x0 - 1, y - 1), (x0, y - 1)], IVORY[5])
+                p.px(x0, y + 1, IVORY[1])
+
+
+def trophies(p):
+    """A cord of teeth slung across his chest, a ring of gold among them."""
+    pts = [(282 + k * 4, round(86 + k * 1.2 + 4 * math.sin(k / 13 * math.pi))) for k in range(16)]
+    p.line(pts, '#2e1e12')
+    for k, (x, y) in enumerate(pts[1::2]):
+        p.pxs([(x, y + 1), (x, y + 2), (x, y + 3)], IVORY[4] if k % 2 else IVORY[3])
+        p.px(x, y + 4, IVORY[1])
+    p.pxs([(310, 98), (311, 99), (309, 99), (310, 100)], GOLD[3])
+
+
+def harness(p):
+    """A leather baldric from the pauldron across his chest, studded, and a lacquered bracer on the
+    claw's forearm."""
+    strap = stroke([(326, 68), (304, 96), (284, 126)], 5)
+    p.tone(strap, ['#0e0806', '#20120c', '#381e12', '#54301a'], lambda x, y: 0.7 - (x - 284) / 80, 0.2)
+    p.pxs([(x, y) for x, y in strap if (x + 1, y) not in strap], INK)
+    for t in (0.15, 0.4, 0.65, 0.9):
+        x, y = round(326 - 42 * t), round(68 + 58 * t)
+        p.px(x, y, GOLD[3])
+    lacquer(p, poly((250, 120), (268, 112), (282, 124), (276, 132), (262, 138)), 0.55)
+
+
+def blades(p):
+    """The claw's three straight blades, parallel, from the housing on his wrist out past his
+    knuckles and onto the carved map."""
+    housing = poly((244, 130), (262, 128), (264, 140), (246, 142))
+    p.tone(housing, SILVER, lambda x, y: 0.85 - (y - 128) / 14, 0.3)
+    p.pxs([(x, y) for x, y in housing if (x, y + 1) not in housing or (x - 1, y) not in housing], INK)
+    for off in (0, 5, 10):
+        root, tip = (246, 132 + off), (196, 140 + off)
+        p.line([root, tip], INK, 3)
+    for off in (0, 5, 10):
+        root, tip = (246, 132 + off), (196, 140 + off)
+        p.line([root, tip], SILVER[2])
+        p.line([(root[0], root[1] - 1), (tip[0] + 2, tip[1] - 1)], SILVER[4])
+        p.px(tip[0] + 12, tip[1] - 3, LIGHT[5])
+        p.px(*tip, RASP[4])
 
 
 def advisor_krigare():
     p = Scene(IW, IH)
     hall(p)
     slab(p)
-    face, strap, body = chief(p)
+    body = chief(p)
     net(p, body)
-    mask_details(p, face)
-    claw(p)
+    harness(p)
+    pauldron(p)
+    locks(p, body)
+    trophies(p)
+    mask_(p)
+    blades(p)
     return reduce(p)

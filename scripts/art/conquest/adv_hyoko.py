@@ -1,24 +1,22 @@
-"""The Hyoko advisor: the clan's weapon-master, a masked woman kneeling in the old chapel at night,
-her katana across her knees, the clan's map brushed in ink on a scroll unrolled before her. A
-candle lights her from the side, the moon through the paper screens behind her."""
+"""The Hyoko advisor: the clan's weapon-master in the old chapel at night, traced from a capture of
+the ninja turned three quarters: her black hair in a topknot, a lacquered half-mask, her bare hand
+on the clan's map brushed in ink on a scroll. A candle lights the scroll, the moon the paper
+screens behind her."""
 import math
 
-import numpy as np
+from scene import Scene, box, ell, poly, rgb, stroke
 
-from scene import Scene, box, ell, poly, stroke
-
-from .advisor import SKIN7, brows, eyes, hair, head, model, reduce
-from .kit import GOLD, ICE, INK, IVORY, LIGHT, NIGHT, SLATE
+from .advisor import SKIN7, reduce
+from .kit import ANY, GOLD, ICE, INK, IVORY, LIGHT, NIGHT
 from .relief import Material, Relief
 
 IW, IH = 480, 180
-CX, CY, HW, HH = 322, 41, 31, 39  # her head
-TURN = 0.18
-CANDLE = (252, 120)
+CANDLE = (204, 118)
+X0 = 226  # the capture's left edge
+SUIT = ['#05050a', '#0c0c16', '#161a28', '#222a3e', '#323c56']
+PLATE = ['#06101a', '#0e2030', '#16344a', '#22506a', '#3a7892', '#6cb4c8']
 WOOD = ['#0c0606', '#1e1010', '#341c16', '#4e2c1e', '#6e4228']
 MOON = ['#0a1a2a', '#16344a', '#2a5a74', '#5a96aa', '#a8dce6']
-LACQUER = ['#04141c', '#0a3644', '#126478', '#2a9cb4', '#6cd8ec', '#d4f8ff']
-CLOTH = ['#06080e', '#0c121c', '#16202e', '#223044', '#304460']
 
 
 def chapel(p):
@@ -121,95 +119,30 @@ def candle(p):
     p.pxs([(x, y - 12), (x, y - 13)], LIGHT[2])
 
 
+def master_kinds():
+    """How the ninja's capture is inked as the master: her eyes' skin warm, the crest gold, the
+    plates and the mask ice lacquer, the suit slate, light enough for her forms to read."""
+    return [
+        (lambda r, g, b, u, v: v < 0.3 and r > 90 and r > g * 1.1 and r > b * 1.25, SKIN7[1:], 0.15, 0.7),
+        (lambda r, g, b, u, v: r > 60 and r > b * 1.4 and g > b * 1.2, GOLD[1:4], 0.15, 0.45),
+        (lambda r, g, b, u, v: max(r, g, b) > 75, PLATE, 0.06, 0.42),
+        (ANY, SUIT, 0.0, 0.28),
+    ]
+
+
 def master(p):
-    r = Relief(IW, IH)
-    skin = Material(SKIN7, gloss=0.15, shine=10, amb=0.22, rough=0.01)
-    lac = Material(LACQUER, gloss=0.6, shine=26, amb=0.1, glow=MOON[1:], deep=LACQUER[0])
-    cloth = Material(CLOTH, amb=0.2, rough=0.02, grain=lambda x, y: 0.22 * math.sin((x - CX) * 0.42 + abs(x - CX) * 0.1) - 0.05, glow=MOON[:3])
-    dark = Material(['#040408', '#0c0c14', '#181822', '#282836', '#3c3c4e'], gloss=0.55, shine=22, amb=0.12, glow=MOON[1:])
-    cx = CX
-    # Her knees and the hakama's folds, wide on the mat; the hips behind them.
-    knees = r.arr(poly((cx - 70, 164), (cx - 54, 136), (cx - 28, 126), (cx + 28, 126), (cx + 56, 136), (cx + 72, 164),
-                       (cx + 60, 176), (cx - 60, 176)))
-    r.lay(knees, 10 + 4 * np.sin((r.X - cx) * 0.18) * (r.Y > 140) + (r.Y - 126) * 0.3, cloth)
-    for side in (-1, 1):
-        r.bump(cx + side * 38, 158, 20, 12, 8, knees)  # the knees under the cloth
-    # The arms (sleeves under shoulder plates), the forearms in bracers, the hands on the sword.
-    for side, wr in ((-1, (cx - 26, 146)), (1, (cx + 30, 144))):
-        sh, el = (cx + side * 32, 80), (cx + side * 44, 118)
-        r.limb([sh, el], [11, 10], cloth)
-        r.limb([el, wr], [9, 7], dark)  # the kote, black lacquer
-        r.limb([(el[0] - side * 1, el[1] + 6), (wr[0] + side * 4, wr[1] - 6)], [4, 3.5], lac, flat=0.6)  # its ice plate
-    r.limb([(cx, 52), (cx, 72)], [8, 9.5], skin)  # the neck
-    # The do: six lacquered lames, curved round her, laced at their seams.
-    widths = (25, 26, 25, 22, 20, 20, 22, 25, 28)  # the bust, the waist, the flare over the hips
-    for k in range(8):
-        y0 = 76 + k * 7
-        r.slab(poly((cx - widths[k], y0), (cx + widths[k], y0), (cx + widths[k + 1], y0 + 7), (cx - widths[k + 1], y0 + 7)),
-               lac, hgt=12 + k * 0.6, bevel=1, bulge=7)
-    for k, x0 in enumerate((cx - 30, cx - 10, cx + 10)):  # the kusazuri: three panels of lames over her lap
-        for j in range(3):
-            y0 = 130 + j * 6
-            r.slab(poly((x0 - j, y0), (x0 + 20 + j, y0), (x0 + 21 + j, y0 + 6), (x0 - 1 - j, y0 + 6)), lac, hgt=14 + j, bevel=1, bulge=2)
-    r.slab(poly((cx - 16, 66), (cx + 16, 66), (cx + 20, 80), (cx - 20, 80)), dark, hgt=16, bevel=2, bulge=4)  # the collar
-    for side in (-1, 1):  # the sode: four lames hanging from each shoulder, flaring out
-        for k in range(4):
-            y0 = 74 + k * 9
-            a, b = cx + side * (22 + k * 2.2), cx + side * (44 + k * 3)
-            r.slab(poly((min(a, b), y0 + (side < 0) * k * 0.0), (max(a, b), y0), (max(a, b) + side * 1, y0 + 10), (min(a, b) + side * 1, y0 + 10)),
-                   lac, hgt=20 + k, bevel=2, bulge=4)
-    # The katana across her knees: its black scabbard, the tsuba, the hilt wrapped in ice-blue.
-    saya = r.limb([(cx - 86, 152), (cx + 14, 148)], [3.2, 3.6], dark)
-    r.limb([(cx + 14, 148), (cx + 16, 148)], [6, 6], Material(GOLD, gloss=0.7, shine=20, amb=0.2))
-    r.limb([(cx + 16, 148), (cx + 52, 146)], [3.2, 3], Material(['#06141c', '#0e3442', '#1a6a80', '#4fbcd6', '#b0eef8'], amb=0.2,
-                                                                   grain=lambda x, y: 0.4 * ((x + y) % 4 < 2) - 0.2))
-    for side, wr in ((-1, (cx - 26, 146)), (1, (cx + 30, 144))):  # her hands round the scabbard and the hilt
-        r.limb([wr, (wr[0] - side * 4, wr[1] + 5)], [5.5, 5], skin, flat=0.8)
-        for k in range(3):
-            r.limb([(wr[0] - side * 2 + k * 3 - 3, wr[1] + 3), (wr[0] - side * 2 + k * 3 - 3, wr[1] + 8)], [1.8, 1.6], skin, flat=0.8)
-    head(r, cx, CY, HW, HH, skin, turn=TURN, jaw=0.8, nose=0.8, relief=1.1)
-    r.draw(p, key=(-0.8, -0.3, 0.45), expo=0.8,
-           second=((0.75, -0.55, 0.25), lambda x, y: 0.9))
-    return saya
+    """The ninja's capture as the master, turned three quarters to the commander, her hand out
+    over the scroll's end."""
+    clip = {(x, y) for x in range(IW) for y in range(IH) if not (x < 262 and y > 146)}  # her fist: an open hand instead
+    return p.figure('conquest-art/ninja_bust_lift', X0, 13, 167, master_kinds(), o=INK, stable=True, rim=MOON[3], side=(1, 0), clip=clip)
 
 
-def mask_and_hair(p):
-    """Her face over the mask's rim: the eyes and the brows; the menpo over the nose and the mouth,
-    black lacquer with ice trim and a cord; her black hair tied high, strands loose."""
-    cx, cy, u, v = CX, CY, HW / 30, HH / 38
-    f = round(cx + TURN * HW / 2 * 0.25)
-    ey, by = round(cy - 0.6 * v), round(cy - 5 * v)
-    gap = round(13.2 * u)
-    model(p, f, cy, HW, HH, SKIN7)
-    menpo = poly((cx - HW / 2 + 1, cy + 6 * v), (f - 3, cy + 4 * v), (f, cy + 3 * v), (f + 3, cy + 4 * v), (cx + HW / 2 - 1, cy + 6 * v),
-                 (cx + HW / 2 - 2, cy + 13 * v), (f + 6, cy + 19 * v), (f - 6, cy + 19 * v), (cx - HW / 2 + 2, cy + 13 * v))
-    p.tone(menpo, ['#040408', '#0c0c14', '#181822', '#282836'], lambda x, y: 0.75 - (x - cx + HW / 2) / HW * 0.6 - (y - cy) / 60, 0.3)
-    p.pxs([(x, y) for x, y in menpo if (x, y - 1) not in menpo], LACQUER[4])  # its ice rim
-    for k in range(3):  # its ventilation slits, its lips' ridge
-        p.line([(f - 4, round(cy + (11 + k * 2) * v)), (f + 4, round(cy + (11 + k * 2) * v))], INK)
-        p.pxs([(f - 3, round(cy + (11 + k * 2) * v) - 1), (f - 2, round(cy + (11 + k * 2) * v) - 1)], '#3c3c4e')
-    p.pxs([(f - 1, round(cy + 4 * v) + k) for k in range(4)], '#3c3c4e')  # the nose's ridge
-    eyes(p, f, ey, gap, '#4a7c8c', w=5, look=-1, white='#d8ccc4')
-    brows(p, f, by + 1, gap, '#140c10', frown=1)
-    # The hair: drawn back hard from the forehead to a knot high behind, a tail falling to the shoulder.
-    top = ell(cx - HW // 2 - 1, cy - HH // 2 - 2, cx + HW // 2 + 1, cy + HH // 2)
-    cap = {(x, y) for x, y in top if y < by - 5 + abs(x - f) * 0.5 or (abs(x - cx) > HW / 2 - 2 and y < cy + 4)}
-    hair(p, cap, ['#05040a', '#100c16', '#1e1828', '#34304a', '#5a5a7a'], 0.3, gain=0.8)
-    knot = ell(cx - 6 + 4, cy - HH // 2 - 9, cx + 6 + 4, cy - HH // 2 + 1)
-    p.tone(knot, ['#05040a', '#100c16', '#1e1828', '#34304a'], lambda x, y: 0.8 - (x - cx) / 16 - (y - cy + HH / 2 + 9) / 14, 0.4)
-    p.line([(cx - 2, cy - HH // 2 - 3), (cx + 10, cy - HH // 2 - 4)], ICE[3])  # the cord
-    tail = stroke([(cx + 10, cy - HH // 2 - 6), (cx + 20, cy - HH // 2 + 2), (cx + 22, cy + 10), (cx + 20, cy + 26)], 5)
-    p.tone(tail, ['#05040a', '#100c16', '#1e1828', '#34304a'], lambda x, y: 0.55 + 0.4 * math.sin(x * 1.3 + y * 0.2) - (y - cy) / 80, 0.3)
-    for x, y in [(cx + 22, cy + 26), (cx + 19, cy + 28), (cx + 23, cy + 28)]:
-        p.px(x, y, '#100c16')
-    p.pxs([(x + 1, y) for x, y in tail if (x + 1, y) not in tail and (x + 3, y) not in tail], MOON[3])  # the moon on its edge
-    for k, x in enumerate((f - 7, f + 8)):  # two loose strands over the brow
-        p.pxs([(x + (j // 3) * (1 if k else -1), by - 4 + j) for j in range(10)], '#100c16')
+HAIR = ['#04030a', '#0c0a16', '#181628', '#2a2a44', '#465070', '#7890b0']
 
 
 def mon(p):
-    """The clan's crest in gold on the do's top lame: a six-armed ice crystal."""
-    x, y = CX - 1, 83
+    """The clan's crest in gold on the breast: a six-armed ice crystal."""
+    x, y = 336, 100
     for a in range(6):
         dx, dy = math.cos(a * math.pi / 3), math.sin(a * math.pi / 3)
         arm = [(round(x + dx * k), round(y + dy * k * 0.8)) for k in range(1, 5)]
@@ -219,19 +152,76 @@ def mon(p):
     p.px(x - 1, y - 1, LIGHT[5])
 
 
-def lacing(p):
-    """The do's lacing: pairs of dark cords down its lames, a knot of ice cord where they cross a seam."""
-    for x in range(CX - 18, CX + 19, 9):
-        for k in range(8):
-            y = 77 + k * 7
-            p.pxs([(x, y + 1), (x, y + 2), (x + 2, y + 1), (x + 2, y + 2)], LACQUER[0])
-            p.pxs([(x + 1, y), (x + 1, y + 3)], ICE[2])
-    for side in (-1, 1):
-        for k in range(4):
-            y = 74 + k * 9
-            for j in range(3):
-                x = CX + side * (30 + k * 2 + j * 7)
-                p.pxs([(x, y + 2), (x, y + 3), (x + 1, y + 6)], LACQUER[0])
+def head_(p, body):
+    """Her own head over the capture's hood: black hair drawn back hard from the brow to a knot high
+    on the crown, its tail down her back, the moon's sheen along the strands; her eyes and brows
+    in the band of skin; the lacquered half-mask over nose and mouth, rimmed in ice."""
+    brow = lambda x: 32 + ((x - 352) / 9) ** 2 * 0.9 if x < 368 else 38 + (x - 368) * 0.9
+    face = ell(339, 26, 372, 74)
+    cap = {(x, y) for x, y in body if 336 <= x <= 394 and y < brow(x) and y < 66}
+    back = {(x, y) for x, y in body if 372 <= x <= 394 and y < 66 and x > 372 + (y - 30) * 0.15}
+    hairs = cap | back
+    knot = ell(372, 3, 386, 14)
+    tail = stroke([(384, 8), (392, 16), (395, 34), (393, 56)], 4)
+    for x, y in hairs | knot | tail:  # strands that sweep from the brow to the knot
+        d = math.hypot(x - 379, y - 9)
+        sweep = math.sin(math.atan2(y - 9, x - 379) * 14 + d * 0.15)
+        sheen = 0.55 - abs(d - 18) / 30 + 0.18 * sweep - (x - 360) / 90
+        if (x, y) in tail:
+            sheen = 0.45 + 0.25 * math.sin(y * 0.7 + x) - (y - 10) / 90 + (x - 391) / 10
+        p.px(x, y, HAIR[max(0, min(5, int(sheen * 6)))])
+    for x, y in (knot | tail) - hairs:  # their outline where they leave the head
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if q not in knot and q not in tail and q not in hairs:
+                p.px(*q, INK)
+    p.line([(373, 13), (385, 11)], ICE[3])  # the cord round the knot
+    p.pxs([(379, 12), (380, 12)], LIGHT[5])
+    for x0 in (346, 352):  # loose strands over the brow
+        p.pxs([(x0 - j // 3, 30 + j) for j in range(7)], HAIR[1])
+    # The eyes' band: skin lit from the left, the brows level and severe, the eyes narrowed.
+    band = {(x, y) for x, y in body if (x, y) in face and brow(x) <= y <= 47}
+    p.tone(band, SKIN7[1:6], lambda x, y: 0.9 - (x - 340) / 30 - (y - 36) / 40 - (0.25 if x > 365 else 0), 0.25)
+    p.pxs([(x, y) for x, y in band if (x, y - 1) not in band], SKIN7[1])  # the hairline's shade
+    p.pxs([(x, 37 + (x > 348)) for x in range(343, 353)], HAIR[1])
+    p.pxs([(x, 38 - (x > 362)) for x in range(358, 367)], HAIR[1])
+    p.pxs([(366, 41), (366, 42), (367, 43), (366, 44)], SKIN7[2])  # the far cheekbone's turn
+    for ex, w in ((348, 5), (362, 4)):  # the near eye larger, the far one foreshortened
+        p.line([(ex - w // 2, 40), (ex + w - w // 2 - 1, 40)], INK)
+        p.pxs([(ex - w // 2 + i, 41) for i in range(w)], '#d8ccc4')
+        p.pxs([(ex - 1, 41), (ex, 41)], '#3a6c7c')
+        p.px(ex - 1, 41, INK)
+        p.px(ex + w - w // 2, 40, INK)
+    p.pxs([(355, 39), (355, 40), (355, 42), (356, 43)], SKIN7[2])  # the nose's bridge into the mask
+    # The menpo: lacquer from below the eyes to the chin, its rim in ice, a ridge down the nose.
+    hood = {(x, y) for x, y in body if 336 <= x <= 376 and 46 <= y <= 76}
+    p.tone(hood, SUIT, lambda x, y: 0.55 - (x - 340) / 50 - (y - 46) / 60, 0.2)  # the collar under the mask
+    menpo = poly((340, 47), (369, 47), (370, 54), (366, 64), (359, 71), (352, 71), (344, 64), (340, 55))
+    nose = 357
+    p.tone(menpo, PLATE[1:6], lambda x, y: (0.8 if x < nose else 0.35) - abs(x - nose) / 40 - (y - 47) / 45
+           + (0.15 if 349 <= y <= 56 and abs(x - 350) < 5 else 0), 0.2)  # the near cheek's plane lit
+    edge = {(x, y) for x, y in menpo if any(q not in menpo for q in ((x - 1, y), (x + 1, y), (x, y + 1)))}
+    p.pxs(edge, INK)
+    p.pxs([(x, y) for x, y in menpo if (x, y - 1) not in menpo], ICE[3])  # its rim
+    p.pxs([(nose, y) for y in range(48, 58)], PLATE[5])  # the nose's ridge, its shadow side
+    p.pxs([(nose + 1, y) for y in range(48, 59)], PLATE[1])
+    for k in range(3):
+        p.line([(351 + k, 61 + k * 2), (362 - k, 61 + k * 2)], INK)
+    p.line([(342, 66), (350, 76)], ICE[2])  # the cord that ties it
+
+
+def hand_(p):
+    """Her bare hand laid flat on the scroll's end, fingers spread over the map, the sleeve's ice
+    cuff at the wrist."""
+    r = Relief(IW, IH)
+    skin = Material(SKIN7, gloss=0.25, shine=10, amb=0.2)
+    cuff = Material(PLATE, gloss=0.8, shine=24, amb=0.15)
+    r.limb([(266, 148), (250, 155)], [8, 6.5], cuff)
+    r.slab(poly((249, 152), (241, 153), (235, 157), (236, 162), (243, 165), (250, 160)), skin, hgt=4, bevel=2, bulge=1.5)
+    for a, b in (((236, 155), (228, 154)), ((235, 158), (226, 158)), ((236, 161), (227, 162)), ((238, 164), (231, 166))):
+        r.limb([a, b], [1.6, 1.3], skin, flat=0.8)
+    r.limb([(244, 152), (239, 149), (234, 150)], [1.8, 1.5, 1.3], skin, flat=0.8)  # the thumb
+    r.draw(p, key=(-0.4, -0.7, 0.55), expo=0.8, crease=True)
 
 
 def advisor_hyoko():
@@ -239,8 +229,12 @@ def advisor_hyoko():
     chapel(p)
     scroll(p)
     candle(p)
-    master(p)
-    lacing(p)
+    body = master(p)
+    for x in range(320, 352):  # the capture's crest: plain lacquer, the gold one over it
+        for y in range(88, 112):
+            if (x, y) in body and p.a[x, y] == rgb(PLATE[5]):
+                p.px(x, y, PLATE[3])
     mon(p)
-    mask_and_hair(p)
+    head_(p, body)
+    hand_(p)
     return reduce(p)

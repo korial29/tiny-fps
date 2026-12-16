@@ -29,6 +29,20 @@ const PINS: Record<string, Partial<Record<number, Quat>>> = {
     [J.FOREARM_L]: turns(['x', 85], ['y', 90]),
     [J.HAND_L]: turns(),
   },
+  // The Terran advisor (scripts/art/conquest/adv_terran.py, 2026-12-16): the gait's bust, but the
+  // right arm reaching ahead, the elbow bent, the fist planted knuckles down on the war table.
+  terran: {
+    [J.ARM_R]: turns(['x', 60], ['z', -11.5]),
+    [J.FOREARM_R]: turns(['x', 62]),
+    [J.HAND_R]: turns(['y', 90], ['z', -20]),
+  },
+  // The Hyoko advisor (scripts/art/conquest/adv_hyoko.py, 2026-12-16): the gait's bust, but the
+  // right arm reaching ahead and down, the fist round the scroll's near roller.
+  hyoko: {
+    [J.ARM_R]: turns(['x', 72], ['z', 4]),
+    [J.FOREARM_R]: turns(['x', 32]),
+    [J.HAND_R]: turns(['z', 20]),
+  },
 };
 
 /** The pin named `name`: the pose with its joints' rotations replaced. */

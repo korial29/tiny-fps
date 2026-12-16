@@ -103,6 +103,9 @@ export const modelCams = (view = {}, tile = {}) => {
     // square picture: the models of the character screen's pixel-art tiles (scripts/art/, 2026-12-13).
     tilel: { orbit: { away: 2.2, fov: 21, deg: 28, eye: 1.5, at: 1.42, level: true, ...tile } },
     tiler: { orbit: { away: 2.2, fov: 21, deg: -28, eye: 1.5, at: 1.42, level: true, ...tile } },
+    // The tilel bust seen from further, down to the hands: the conquest's Terran and Hyoko advisors
+    // (scripts/art/conquest/, 2026-12-16), their near arm pinned to a fist on the war table.
+    advisor: { orbit: { away: 3.2, fov: 21, deg: 28, eye: 1.5, at: 1.42, level: true, ...tile } },
     // A downed body on the ground, from above and ahead on his left, wide: the piece a shot severed.
     downed: { orbit: { away: 4.5, fov: 40, deg: 35, eye: 3.2, at: 0.2, level: false } },
   };

@@ -176,7 +176,18 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       mode: p.mode,
       bots: BOTS[p.mode][tierOf(c)],
       botSkill: c.skill,
+      botRoles: botRolesOf(c, p),
       ...(p.mode == 'survival' ? { waves: SURVIVE_WAVES } : {}),
     }
   );
+};
+
+/**
+ * The bots' classes for a match: the player's allies play his faction; a rival's bots its own;
+ * mercenaries (a neutral territory) the two rivals' classes, rebels all three factions'.
+ */
+const botRolesOf = (c: Conquest, p: Pending): Rules['botRoles'] => {
+  const rivals = FACTIONS.filter(f => f != c.role);
+  const foes = p.enemy !== undefined ? [p.enemy] : p.kind == 'uprising' ? [...FACTIONS] : rivals;
+  return { mates: c.role, ...(p.mode == 'survival' ? {} : { foes }) };
 };

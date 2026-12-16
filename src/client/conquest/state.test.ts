@@ -102,13 +102,19 @@ describe('conquest attack', () => {
         mode: 'deathmatch',
         bots: 4,
         botSkill: 5,
+        // Mercenaries: the two rivals' classes.
+        botRoles: { mates: ROLE.MARINE, foes: [ROLE.NINJA, ROLE.HUNTER] },
       });
       expect(enemyOf(f)).toBeUndefined();
     }
     if (rival) {
       const f = attack(c, rival);
       expect(f.pending).toMatchObject({ kind: 'attack', mode: 'ctf', enemy: c.owners[rival] });
-      expect(rulesOf(f)).toMatchObject({ mode: 'ctf', bots: 4 });
+      expect(rulesOf(f)).toMatchObject({
+        mode: 'ctf',
+        bots: 4,
+        botRoles: { mates: ROLE.MARINE, foes: [c.owners[rival]] },
+      });
       expect(enemyOf(f)).toBe(c.owners[rival]);
     }
     expect(neutral ?? rival).toBeDefined();
@@ -190,6 +196,7 @@ describe('conquest enemy phase', () => {
       bots: 8,
       waves: 5,
       map: expect.any(String),
+      botRoles: { mates: ROLE.NINJA },
     });
     expect(c.owners[p.territory]).toBe(ROLE.NINJA);
     expect(enemyOf(c)).toBeUndefined();
@@ -205,7 +212,12 @@ describe('conquest enemy phase', () => {
     const c = seeded('uprising', seed => withTaken(seed, ['dust-basin']));
     const p = c.pending!;
     expect(p).toMatchObject({ territory: 'dust-basin', mode: 'deathmatch' });
-    expect(rulesOf(c)).toMatchObject({ mode: 'deathmatch', map: 'tranquility' });
+    expect(rulesOf(c)).toMatchObject({
+      mode: 'deathmatch',
+      map: 'tranquility',
+      // Rebels of every faction.
+      botRoles: { mates: ROLE.MARINE, foes: [...FACTIONS] },
+    });
     expect(factionOf(record(c, false), 'dust-basin')).toBe(NEUTRAL);
     expect(factionOf(record(c, true), 'dust-basin')).toBe(ROLE.MARINE);
   });

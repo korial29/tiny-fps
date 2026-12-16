@@ -10,7 +10,8 @@ import type { Campaign } from '../../src/client/campaign/state';
 import { clear, load, save } from '../../src/client/campaign/store';
 import type { TinyFps, TinyFpsOptions } from '../../src/client';
 import { introScreen, classScreen, levelScreen } from './start';
-import { overScreen, progressScreen, stageScreen, wonScreen } from './play';
+import { overScreen, stageScreen, wonScreen } from './play';
+import { mapScreen } from './map/screen';
 import { after, once, roomOf, wonBy } from './run';
 import { sample } from './sample';
 import { TITLE, viewOf } from './view';
@@ -38,6 +39,8 @@ export const createCampaign = (page: Page) => {
   let skill: number | undefined;
   /** The match under way: its quit counts as a defeat. */
   let live: { quit: () => void } | undefined;
+  /** A stage was just won: the next map screen walks the hero on. Kept in memory, never saved. */
+  let justWon = false;
 
   /** Shows `camp` as a new history entry. */
   const push = (camp: View) => {
@@ -78,13 +81,16 @@ export const createCampaign = (page: Page) => {
       keep(next.c.lives > 0 ? next.c : undefined);
       current = next.c;
       view = next.view;
+      justWon = won;
     });
     let timer: ReturnType<typeof setTimeout> | undefined;
     const finish = () => {
       clearTimeout(timer);
       live = undefined;
-      swap(view);
+      // The page leaves the match first: the screen swapped in after is the one seen, and the
+      // walk after a win plays there.
       page.leave();
+      swap(view);
     };
     const game = page.launch({
       map: stage.map,
@@ -133,7 +139,8 @@ export const createCampaign = (page: Page) => {
     } else if (v == 'stage') {
       stageScreen(screen, c, fight);
     } else if (v == 'progress') {
-      progressScreen(screen, c, () => push('stage'), fresh);
+      mapScreen(screen, c, { justWon, next: () => push('stage'), abandon: fresh });
+      justWon = false;
     } else if (v == 'over') {
       overScreen(screen, c, fresh);
     } else {
@@ -151,10 +158,14 @@ export const createCampaign = (page: Page) => {
     live: () => !!live,
     /** The page's Leave during a match: a defeat. */
     quit: () => live?.quit(),
-    /** ?campaign=<screen> (dev server only): a sample campaign, to see a screen; not saved. */
-    debug: (want: View) => {
+    /**
+     * ?campaign=<screen> (dev server only): a sample campaign, to see a screen; not saved. With
+     * &walk, the progress map plays the walk after a win.
+     */
+    debug: (want: View, walk = false) => {
       current = want == 'level' || want == 'class' ? undefined : sample(want);
       skill = want == 'class' ? 2 : undefined;
+      justWon = walk;
       push(want);
     },
   };

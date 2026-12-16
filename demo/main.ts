@@ -397,9 +397,10 @@ fields.title.value = defaultTitle(fields.name.value);
 first = q.has('game') || q.has('name') ? PATHS[way].indexOf('map') : 0;
 history.replaceState({ n: first, kind: way }, '');
 step(first, way);
-// ?campaign=level|class|intro|stage|progress|over|won shows that screen on a sample campaign (dev server only).
+// ?campaign=level|class|intro|stage|progress|over|won shows that screen on a sample campaign (dev
+// server only); &walk plays the progress map's walk after a win.
 if (import.meta.env.DEV && q.has('campaign')) {
-  campaign.debug(q.get('campaign') as View);
+  campaign.debug(q.get('campaign') as View, q.has('walk'));
 }
 if (q.has('name')) {
   if (direct) {

@@ -27,7 +27,8 @@ export const createOverture = (theme = anthem): Overture | undefined => {
   } catch {
     return;
   }
-  const level = MUSIC * gain(LEVELS[6]);
+  // The music bus under the master (LEVELS[7]), as the game's own sounds.
+  const level = MUSIC * gain(LEVELS[6]) * gain(LEVELS[7]);
   const out = ctx.createGain();
   out.gain.value = savedMute() ? 0 : level;
   out.connect(ctx.destination);

@@ -51,3 +51,12 @@ export const SWISH = { rate: [1.3, 1.05, 0.95, 0.8], gain: [0.6, 0.8, 0.8, 1] };
 
 /** A survival crawler's squeal of pain: the xenomorph's, this much higher, for its small body (the user, 2026-12-12). */
 export const CRAWLER_PITCH = 1.6;
+
+/**
+ * The dB of the own cry of pain or death, played centred. At -3.1 dB on the voices' bus (-22.5) it
+ * sat 12 dB under the HURT thud on the weapons' bus (-13.5) that starts with it, and was masked
+ * (the user, 2026-12-16: "on entend pas notre cri de douleur"). At +4, with the thud 2 dB down
+ * (LOUD in sfx/audio.ts), it is 1 dB under it,
+ * heard over it by its voiced pitch (210 Hz and harmonics, against a 110 Hz thud).
+ */
+export const OWN_CRY_DB = 4;

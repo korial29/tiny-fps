@@ -30,6 +30,7 @@ import {
   RAKE,
   SWISH,
   CRAWLER_PITCH,
+  OWN_CRY_DB,
 } from './constants';
 import { voiceOf } from './events';
 import type { Blade } from './types';
@@ -82,12 +83,12 @@ export const createCues = (
     }
     // The xenomorph screeches, never speaks, and its blood sizzles where it was hit.
     if (beast(id)) {
-      audio.play(died ? SOUND.XENO_DEATH : SOUND.XENO_PAIN, at, at ? -0.9 : -3.1, r);
+      audio.play(died ? SOUND.XENO_DEATH : SOUND.XENO_PAIN, at, at ? -0.9 : OWN_CRY_DB, r);
       audio.play(SOUND.ACID, at, at ? -4.4 : -6.9, r);
       return;
     }
     if (hunter(id)) {
-      audio.play(died ? SOUND.HUNTER_DEATH : SOUND.HUNTER_PAIN, at, at ? -0.9 : -3.1, r);
+      audio.play(died ? SOUND.HUNTER_DEATH : SOUND.HUNTER_PAIN, at, at ? -0.9 : OWN_CRY_DB, r);
       return;
     }
     if (died) {
@@ -100,10 +101,10 @@ export const createCues = (
           ? SOUND.HER_GROAN
           : SOUND.GROAN;
       // Her cries are her own: only the man's offset of each player is played on them.
-      audio.play(sound, at, at ? -0.9 : -3.1, voiceOf(id) * r);
+      audio.play(sound, at, at ? -0.9 : OWN_CRY_DB, voiceOf(id) * r);
       return;
     }
-    audio.play(SOUND.PAIN, at, at ? -0.9 : -3.1, voice(id) * r);
+    audio.play(SOUND.PAIN, at, at ? -0.9 : OWN_CRY_DB, voice(id) * r);
   };
   /** A shot; a charged one (`power` over 1) deeper and louder, with the long blast under it; `pitch` its place in a series. */
   const laser = (at?: Vec3, power = 1, harpoon = false, pitch = 1) => {

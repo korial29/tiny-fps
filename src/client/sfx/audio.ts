@@ -111,6 +111,13 @@ export const LOUD: Record<number, number> = {
   [SOUND.ROCKET_BLAST]: 3,
   // A crawler's leap cry over the other voices, to cut through gunfire (the user, 2026-12-13).
   [SOUND.CRAWLER_LEAP]: 6,
+  // The thud of a hit taken, a little under the weapons, so that the own cry (OWN_CRY_DB) is heard
+  // over it (the user, 2026-12-16).
+  [SOUND.HURT]: -2,
+  // The own death's thud and the kill's boom (a gun's or a blade's), over the weapons, so that a
+  // death and a kill stand out of the fight (the user, 2026-12-16).
+  [SOUND.DOWN]: 3,
+  [SOUND.KILL]: 3,
 };
 export const GROUP =
   '111111111155552022225522222222222222222233344333333333005533002200120120002000' +

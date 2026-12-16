@@ -1,261 +1,236 @@
-"""The palace (all twelve territories won): its great gates grinding open, seen from the foot of
-the stair. Beyond the leaves a long throne room lit in gold, its colonnade running to the far end
-where the Dictator sits, serene, his halo glowing; the light spills out through the gap and down
-the steps. Night and cold stone outside, symmetrical, monumental.
-
-The facade is the plane z = 0 and is drawn flat; what lies before and behind it (the stair, the
-leaves, the room) is cast through a one-point perspective: a point (x, y, z), z its depth behind
-the facade, shows at VP + ((x, y) - VP) / (1 + z / D)."""
+"""The palace (all twelve territories won): its immense carved gates half open, seen from the foot
+of the stair. The facade is cold stone under the night: colossal fluted columns, a hooded guardian
+in a niche on each side of the doorway, its hands on a sword's pommel, a frieze and a carved halo
+over the lintel. Beyond the bronze leaves a long throne room lit in gold, its colonnades receding
+to the far end where the Dictator sits, serene, his halo glowing; the light pours out through the
+gap, in rays down the steps, and warms the stone and the leaves' edges. Symmetrical. The
+perspective and what it casts (stair, leaves, room) are in hall.py."""
 import math
 import random
 
-from scene import BAYER, SIDES, Scene, box, ell
+from scene import BAYER, Scene, box, ell, poly, rgb
 
-from .arena import IH, IW
-from .kit import GOLD, IVORY, LIGHT, NIGHT, PLUM, SILVER, SKIN, SLATE, outline, ring
+from .hall import FAR, HALO, SILL, STONE, TOP, VX, WARM, WSTONE, X0, X1, leaf, pick, room, show, stair
+from .kit import GOLD, IVORY, LIGHT, NIGHT, PLUM, SILVER, SKIN, mirror, ring
 
-VX, VY, D = 240, 112, 110  # the vanishing point (the eye's height) and the perspective's depth
-X0, X1, TOP, SILL = 196, 284, 22, 146  # the doorway in the facade
-OPEN = math.radians(66)  # how far the leaves have swung in
-FAR = 380  # the throne room's far wall
-ROOM = (176, 304, -40)  # its side walls and its ceiling
-COLS = range(40, FAR - 30, 34)  # its columns' depths, at x = 240 +- 24 to 31
-STEP, RISE = 2.0, 1.2  # each step of the stair: its depth and its rise
-# The room's gold, from its shadows to the white of the halo.
-WARM = [PLUM[1], GOLD[0], GOLD[1], GOLD[2], GOLD[3], LIGHT[3], LIGHT[4], LIGHT[5]]
-COLD = [NIGHT[1], NIGHT[2], SLATE[1], SLATE[2], SLATE[3]]
+GUARD = 94  # the left guardian's middle; the right one is its mirror
 
 
-# Where his halo glows at the far end, on the screen.
-HALO = (VX, 110)
+def bounce(x, y):
+    """How much of the gold from the gap reaches the facade's stone at (x, y)."""
+    return max(0.0, 1 - math.hypot((x - VX) / 120, (y - 150) / 75))
 
 
-def f(z):
-    return 1 / (1 + z / D)
+def stone(p, m, lum, warm=lambda x, y: 0.0, dither=0.5):
+    """Stone in the moonlight along STONE at lum(x, y), turned gold (WSTONE) where warm(x, y) reaches."""
+    for x, y in m:
+        v, w = lum(x, y), warm(x, y)
+        if w > BAYER[y & 3][x & 3] / 16 * 0.6 + 0.2:
+            p.px(x, y, pick(WSTONE, v * 0.6 + w * 0.5, x, y, dither))
+        else:
+            p.px(x, y, pick(STONE, v, x, y, dither))
 
 
-def show(x, y, z):
-    k = f(z)
-    return VX + (x - VX) * k, VY + (y - VY) * k
+def column(p, x0, x1, side):
+    """A colossal column rising out of the picture: a fluted shaft lit by the moon down its middle,
+    the gold reaching the flank that faces the doorway (`side`), a torus base on a plinth."""
+    w = x1 - x0
+    shaft = box(x0, 0, x1, 127)
+    n = lambda x: (x - x0 + 0.5) / w * 2 - 1
+    flute = lambda x: math.cos((x - x0) * math.pi / 2.5) > 0.55
+    stone(p, shaft, lambda x, y: 0.12 + 0.48 * math.sqrt(max(0.0, 1 - n(x) ** 2)) - flute(x) * 0.12 - y / 900,
+          lambda x, y: bounce(x, y) * max(0.0, n(x) * side) * 1.4)
+    torus = box(x0 - 3, 128, x1 + 3, 136)
+    stone(p, torus, lambda x, y: 0.2 + 0.4 * math.sqrt(max(0.0, 1 - ((x - x0 - w / 2) / (w / 2 + 3)) ** 2))
+          + (0.15 if y in (129, 130, 133) else -0.05 if y in (131, 135) else 0), lambda x, y: bounce(x, y) * 0.8)
+    plinth = box(x0 - 5, 137, x1 + 5, SILL - 1)
+    stone(p, plinth, lambda x, y: 0.42 if y == 137 else 0.28, lambda x, y: bounce(x, y))
 
 
-def pick(ramp, v, x, y, dither=0.5):
-    """The step of `ramp` at v (0..1), an ordered dither blurring `dither` of a step."""
-    v = v * len(ramp) + (BAYER[y & 3][x & 3] / 16 - 0.47) * dither
-    return ramp[max(0, min(len(ramp) - 1, int(v)))]
+def guardian(p, cx):
+    """A hooded guardian carved in the niche: his face lost in the hood, the robe falling in folds,
+    his forearms meeting at the chest, one fist over the other on the pommel of a sword whose point
+    rests on the pedestal. The flank towards the doorway takes the gold."""
+    niche = box(cx - 28, 30, cx + 28, 117) | ell(cx - 28, 4, cx + 28, 58)
+    stone(p, niche, lambda x, y: 0.1 + (y - 4) / 600 - abs(x - cx) / 400, lambda x, y: bounce(x, y) * 0.5)
+    rim = ({(x + d, y) for x, y in niche for d in (-1, 1)} | {(x, y - 1) for x, y in niche}) - niche
+    p.pxs(rim, STONE[6])
+    ring(p, cx - 0.5, 30, 18, 2.6, [STONE[2], GOLD[0], GOLD[1], GOLD[2]], nodes=12)  # his halo, carved
+    ped = box(cx - 22, 118, cx + 22, 137)
+    stone(p, ped, lambda x, y: 0.5 if y < 120 else 0.3 - (y - 120) / 200 + (y == 128) * 0.12, lambda x, y: bounce(x, y))
+    p.fill(box(cx - 16, 125, cx + 16, 125), GOLD[1])
+    side = lambda x: max(0.0, (x - cx) / 24)  # the flank towards the doorway
+    robe = poly((cx - 18, 50), (cx + 18, 50), (cx + 24, 117), (cx - 24, 117))
+    fold = lambda x: math.sin((x - cx) * 0.75)
+    stone(p, robe, lambda x, y: 0.2 + 0.32 * math.sqrt(max(0.0, 1 - ((x - cx) / 25) ** 2)) + 0.1 * fold(x) - (y - 50) / 500,
+          lambda x, y: bounce(x, y) * side(x) * 1.8)
+    hood = poly((cx - 16, 54), (cx - 12, 34), (cx - 6, 22), (cx, 18), (cx + 6, 22), (cx + 12, 34), (cx + 16, 54))
+    stone(p, hood, lambda x, y: 0.55 - (y - 18) / 90 - abs(x - cx) / 60, lambda x, y: bounce(x, y) * side(x) * 1.8)
+    cowl = ell(cx - 7, 28, cx + 7, 48)
+    stone(p, cowl, lambda x, y: 0.02 + (y - 28) / 200)
+    p.pxs([(x, 47) for x in range(cx - 4, cx + 5)] + [(cx - 6, 46), (cx + 6, 46)], STONE[3])  # the chin in the dark
+    p.pxs([(cx - 3, 38), (cx + 3, 38)], STONE[2])  # the eyes' sockets, barely
+    arm = poly((cx - 18, 52), (cx - 22, 70), (cx - 14, 82), (cx - 4, 82), (cx - 6, 74), (cx - 12, 66))
+    arms = arm | mirror(arm, cx - 1)
+    stone(p, arms, lambda x, y: 0.4 - (y - 52) / 120 + 0.1 * math.sin(y * 0.6), lambda x, y: bounce(x, y) * side(x) * 1.8)
+    p.pxs([(x, y) for x, y in arms if (x, y - 1) not in arms], STONE[6])
+    # The sword: pommel, his two fists over the grip, the guard, the blade down to the pedestal.
+    blade = poly((cx - 3, 92), (cx + 2, 92), (cx + 2, 112), (cx, 117), (cx - 3, 112))
+    stone(p, blade, lambda x, y: 0.8 if x == cx - 1 else 0.55 if x < cx - 1 else 0.38)
+    guard = box(cx - 13, 89, cx + 12, 91)
+    p.fill(guard, GOLD[1])
+    p.fill(box(cx - 13, 89, cx + 12, 89), GOLD[2])
+    fists = ell(cx - 7, 70, cx + 6, 80) | ell(cx - 7, 78, cx + 6, 89)
+    stone(p, fists, lambda x, y: 0.9 - (y - 70) / 45 - abs(x - cx) / 30, lambda x, y: bounce(x, y) * side(x) * 1.8)
+    p.pxs([(x, y) for x, y in robe if (x, y - 1) in arms and (x, y) not in arms], STONE[0])  # the sleeves' shadow on the robe
+    p.pxs([(x + d, y) for x, y in fists for d in (-1, 1) if (x + d, y) not in fists], STONE[0])
+    for y in (72, 80):  # the knuckles, four to a fist, and the line between the fists
+        p.pxs([(cx - 5 + 3 * k, y) for k in range(4)], STONE[7])
+        p.pxs([(cx - 5 + 3 * k + 1, y + 1) for k in range(4)], STONE[2])
+    p.pxs([(x, 78) for x in range(cx - 6, cx + 6)], STONE[1])
+    p.pxs([(x, y) for x, y in arms if 5 <= abs(x - cx + 0.5) <= 8 and 72 <= y <= 82], GOLD[1])  # the sleeves' gilt cuffs
+    p.fill(ell(cx - 3, 64, cx + 2, 70), GOLD[2])  # the pommel
+    p.px(cx - 2, 65, GOLD[3])
+    body = robe | hood | arms | fists | blade | guard
+    for x, y in body:  # deep shade where the carving stands off the niche
+        for d in ((-1, 0), (1, 0), (0, -1)):
+            q = (x + d[0], y + d[1])
+            if q not in body and q in niche:
+                p.px(*q, STONE[0])
 
 
-def room(x, y):
-    """What the screen pixel (x, y) sees of the throne room through the doorway: its colour."""
-    dx, dy = x + 0.5 - VX, y + 0.5 - VY
-    hits = []
-    if dy > 0:
-        hits.append((D * ((SILL - VY) / dy - 1), 'floor'))
-    elif dy < 0:
-        hits.append((D * ((ROOM[2] - VY) / dy - 1), 'ceil'))
-    if dx:
-        wall = ROOM[1] if dx > 0 else ROOM[0]
-        hits.append((D * ((wall - VX) / dx - 1), 'wall'))
-        for c in COLS:  # each column's face towards the middle, and its face towards us
-            side = VX + (24 if dx > 0 else -24)
-            z = D * ((side - VX) / dx - 1)
-            if c - 4 <= z <= c + 3:
-                hits.append((z, 'col'))
-            zf = c - 4
-            wx = VX + dx / f(zf)
-            if 24 <= abs(wx - VX) <= 31:
-                hits.append((zf, 'front'))
-    hits.append((FAR, 'far'))
-    z, what = min((h for h in hits if h[0] >= 0), key=lambda h: h[0])
-    z = min(z, FAR)
-    near = z / FAR
-    wx, wy = VX + dx / f(z), VY + dy / f(z)
-    if what == 'floor':
-        if abs(wx - VX) < 7:  # the runner down the middle
-            return pick(PLUM[1:] + [GOLD[1]], 0.25 + 0.7 * near, x, y)
-        glare = max(0.0, 0.3 - abs(wx - VX) / 120)
-        if abs(wx - VX) < 9:
-            return GOLD[3] if near > 0.3 else GOLD[2]
-        joint = int(z) % 40 < 2 + near * 6 or int(wx) % 32 == 0  # the paving's joints
-        return pick(WARM, 0.25 + 0.5 * near + glare - joint * 0.12, x, y)
-    if what == 'ceil':
-        return pick(WARM[:4], 0.1 + 0.5 * near + (int(z) % 34 < 5) * 0.2, x, y, 0.2)
-    if what == 'wall':
-        return pick(WARM[:5], 0.15 + 0.5 * near - (int(wy) % 40 < 3) * 0.1, x, y)
-    if what == 'col':
-        return pick(WARM, 0.5 + 0.45 * near - max(0.0, wy - 125) / 120, x, y, 0.2)
-    if what == 'front':  # turned from the halo, against its light
-        return pick([NIGHT[1], PLUM[1], GOLD[0]], 0.3 + 0.4 * near, x, y, 0.2)
-    # The far wall: an apse round the throne, lit by the halo.
-    hx, hy = HALO
-    glow = max(0.0, 1 - math.hypot(x - hx, (y - hy) * 0.8) / 18)
-    apse = abs(wx - VX) < 34 and (wy > 20 or math.hypot(wx - VX, wy - 20) < 34)
-    return pick(WARM[:6], 0.12 + 0.88 * glow ** 0.8 + apse * 0.1, x, y, 0.3)
-
-
-def stair(p):
-    """The stair before the gates across the whole width, its treads cold in the night but where the
-    light from the gap falls on them, its risers in their own shadow. Returns the spill's pixels."""
-    lit = set()
-    for y in range(SILL, IH):
-        for x in range(IW):
-            dx, dy = x + 0.5 - VX, y + 0.5 - VY
-            k = 0
-            while True:  # the first tread whose top or riser this pixel meets
-                ty = SILL + k * RISE
-                z = D * ((ty - VY) / dy - 1)  # where the tread's plane meets the ray
-                if -(k + 1) * STEP <= z <= -k * STEP:
-                    face = 'tread'
-                    break
-                zr = -(k + 1) * STEP  # the riser below it, at that depth
-                ry = VY + dy / f(zr)
-                if ty <= ry <= ty + RISE:
-                    z, face = zr, 'riser'
-                    break
-                k += 1
-                if k > 60:
-                    face, z = 'tread', -k * STEP
-                    break
-            wx = VX + dx / f(z)
-            # The light from the halo through the gap: within these bounds, widening as it comes.
-            reach = 22 * (FAR - z) / (FAR - 40)  # through the gap, 22 wide where the leaves' edges stand
-            beam = 1 - abs(wx - VX) / reach
-            nose = face == 'tread' and z > -(k + 1) * STEP + 1.2 and z < -(k + 1) * STEP + 2.4
-            if face == 'riser':
-                c = pick(COLD[:3], 0.25 + 0.2 * (beam > 0), x, y) if beam < 0.2 else pick(WARM[:3], beam, x, y)
-            elif beam > 0:
-                c = pick(WARM[1:], beam * 0.9 + 0.08 - abs(z) / 400, x, y, 0.8)
-                lit.add((x, y))
-            else:
-                c = pick(COLD, 0.35 - abs(z) / 300 + (x / IW) * 0.05 + nose * 0.25, x, y)
-            p.px(x, y, c)
-    return lit
+def panel(p, x0, y0, x1, y1):
+    """A carved relief panel on the outer wall: a bevelled frame and, in it, a halo with its rays."""
+    m = box(x0, y0, x1, y1)
+    stone(p, m, lambda x, y: 0.3)
+    p.fill(box(x0, y0, x1, y0), STONE[6])
+    p.fill(box(x0, y0, x0, y1), STONE[5])
+    p.fill(box(x0, y1, x1, y1), STONE[1])
+    p.fill(box(x1, y0, x1, y1), STONE[2])
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    for k in range(16):  # the rays
+        a = k * math.pi / 8
+        p.line([(round(cx + math.cos(a) * 7), round(cy + math.sin(a) * 7)),
+                (round(cx + math.cos(a) * 12), round(cy + math.sin(a) * 12 * (y1 - y0) / (x1 - x0) * 0.6))], STONE[5])
+    ring(p, cx, cy, 5, 2.2, [STONE[2], GOLD[0], GOLD[1]])
 
 
 def facade(p, rnd):
-    """The palace front at z = 0: cold dark stone under the night, set back in tiers, its pylons
-    fluted, a frieze of rings along its cornice and the great ring over the doorway."""
-    every = box(0, 0, IW - 1, SILL - 1)
-    p.tone(every, NIGHT, lambda x, y: 0.75 - y / 300, 0.5)
-    for _ in range(70):  # stars over the wings
-        x, y = rnd.randrange(IW), rnd.randrange(30)
-        if abs(x - VX) > 150:
-            p.px(x, y, (SLATE[3], IVORY[3], IVORY[5])[rnd.randrange(3)])
-    wing = box(0, 36, 150, SILL - 1)  # the wings: walls of tall niches
-    p.tone(wing, COLD, lambda x, y: 0.4 - (y - 36) / 500, 0.5)
-    for x in (6, 28, 86, 108, 130):  # arched niches, framed, the moon on their left jambs and sills
-        niche = box(x, 58, x + 11, 118) | ell(x, 52, x + 11, 64)
-        rim = {(a + dx, b + dy) for a, b in niche for dx, dy in SIDES} - niche
-        p.fill(rim, SLATE[1])
-        p.pxs([q for q in rim if q[0] < x + 6], SLATE[3])
-        p.fill(niche, NIGHT[0])
-        p.pxs([(x + 10, y) for y in range(60, 118)] + [(x + 9, 59), (x + 9, 58)], NIGHT[2])
-        p.fill(box(x - 2, 119, x + 13, 122), SLATE[2])
-        p.fill(box(x - 2, 119, x + 13, 119), SLATE[3])
-    p.fill(box(0, 32, 150, 35), SLATE[3])  # the cornice and its frieze of rings
-    p.fill(box(0, 36, 150, 42), SLATE[1])
-    p.fill(box(0, 43, 150, 43), NIGHT[0])
-    for x in range(6, 150, 12):
-        ring(p, x, 39, 2.2, 1.4, [SLATE[2], GOLD[1]])
-    p.fill(box(0, 128, 150, SILL - 1), SLATE[2])  # the plinth
-    p.fill(box(0, 128, 150, 128), SLATE[3])
-    tower = box(52, 0, 74, SILL - 1)  # a buttress rising out of the picture
-    p.tone(tower, COLD, lambda x, y: 0.6 - (x - 52) / 40, 0.4)
-    p.fill(box(52, 0, 53, SILL - 1), SLATE[3])
-    pylon = box(150, 0, X0 - 9, SILL - 1)  # the pylon by the doorway, fluted
-    p.tone(pylon, COLD, lambda x, y: 0.55 - y / 400, 0.4)
-    for x in range(153, X0 - 10, 5):
-        p.fill(box(x, 0, x + 1, 120), NIGHT[1])
-        p.pxs([(x + 2, y) for y in range(0, 120)], SLATE[3])
-    p.fill(box(150, 0, 151, SILL - 1), SLATE[3])
-    p.fill(box(150, 120, X0 - 9, 124), SLATE[3])
-    p.fill(box(150, 125, X0 - 9, SILL - 1), SLATE[1])
-    for y in (60, 64):  # a gilt band round the pylon
-        p.fill(box(150, y, X0 - 9, y + 1), GOLD[1])
-    p.fill(box(150, 62, X0 - 9, 63), NIGHT[1])
-    frame = box(X0 - 8, 0, X0 - 1, SILL - 1)  # the doorway's stepped frame
-    p.tone(frame, COLD, lambda x, y: 0.75 - (x - X0 + 8) / 12, 0.3)
-    p.fill(box(X0 - 3, TOP - 3, X0 - 1, SILL - 1), SLATE[1])
-    p.fill(box(X0 - 1, TOP - 1, X0 - 1, SILL - 1), GOLD[1])
-    half = wing | tower | pylon | frame
-    for q in list(half):
-        p.a[2 * VX - 1 - q[0], q[1]] = p.a[q]
-    lintel = box(X0 - 8, 0, X1 + 7, TOP - 1)  # the lintel and the ring over the door
-    p.tone(lintel, COLD, lambda x, y: 0.5 - y / 60, 0.4)
-    p.fill(box(X0 - 3, TOP - 3, X1 + 2, TOP - 2), SLATE[1])
-    p.fill(box(X0 - 1, TOP - 1, X1, TOP - 1), GOLD[1])
-    p.fill(ell(VX - 11, 1, VX + 10, 18), NIGHT[1])
-    ring(p, VX - 0.5, 9.5, 8.5, 3.0, [SLATE[1], GOLD[0], GOLD[1], GOLD[2]], nodes=8)
+    """The left half of the palace front at z = 0, mirrored onto the right, then the lintel."""
+    half = box(0, 0, VX - 1, SILL - 1)
+    stone(p, half, lambda x, y: 0.24 - y / 900, lambda x, y: bounce(x, y) * 0.6)
+    sky = box(0, 0, 43, 25)  # a corner of the night over the outer wall
+    p.tone(sky, NIGHT, lambda x, y: 0.55 + y / 80, 0.5)
+    for _ in range(14):
+        p.px(rnd.randrange(44), rnd.randrange(24), (STONE[6], IVORY[3], IVORY[5])[rnd.randrange(3)])
+    p.fill(box(0, 26, 43, 27), STONE[6])  # the outer wall's cornice
+    p.fill(box(0, 28, 43, 32), STONE[3])
+    p.fill(box(0, 33, 43, 33), STONE[0])
+    for x in range(3, 43, 6):
+        p.fill(box(x, 29, x + 2, 31), STONE[1])
+    panel(p, 8, 46, 36, 84)
+    panel(p, 8, 92, 36, 124)
+    p.fill(box(0, 132, 43, 133), STONE[5])
+    column(p, 44, 64, 1)
+    guardian(p, GUARD)
+    column(p, 124, 144, 1)
+    # The doorway's frame: stepped bands, a chain of carved rings down the middle one, the reveal
+    # nearest the gap gold with its light.
+    stone(p, box(145, 0, 155, SILL - 1), lambda x, y: 0.5 if x == 145 else 0.36, lambda x, y: bounce(x, y) * 0.9)
+    stone(p, box(156, 0, 166, SILL - 1), lambda x, y: 0.26 if x > 157 else 0.12, lambda x, y: bounce(x, y) * 1.1)
+    for y in range(26, SILL - 8, 11):
+        ring(p, 161.5, y, 3.2, 1.8, [STONE[4], GOLD[1]])
+    stone(p, box(167, TOP, X0 - 1, SILL - 1), lambda x, y: 0.3, lambda x, y: 0.35 + 0.6 * (x - 167) / 9 * (0.4 + y / 240))
+    for x, y in list(half):
+        p.a[2 * VX - 1 - x, y] = p.a[x, y]
+    # The lintel: an architrave, a frieze of rings and the great carved halo with its rays.
+    lintel = box(145, 0, 2 * VX - 146, TOP - 1)
+    stone(p, lintel, lambda x, y: 0.3 + (y in (14, 15)) * 0.2 - (y == 16) * 0.2, lambda x, y: bounce(x, y) * 0.5)
+    p.fill(box(145, 3, 2 * VX - 146, 3), STONE[1])
+    for x in range(150, 2 * VX - 146, 10):
+        if abs(x + 2 - VX) > 20:
+            ring(p, x + 2, 8.5, 2.6, 1.6, [STONE[4], GOLD[1]])
+    p.fill(ell(VX - 17, -2, VX + 16, 19), STONE[1])
+    for k in range(24):
+        a = k * math.pi / 12
+        p.line([(round(VX - 0.5 + math.cos(a) * 9), round(8.5 + math.sin(a) * 6)),
+                (round(VX - 0.5 + math.cos(a) * 16), round(8.5 + math.sin(a) * 10))], GOLD[1] if k % 2 else STONE[5])
+    ring(p, VX - 0.5, 8.5, 6.5, 2.6, [GOLD[0], GOLD[1], GOLD[2], GOLD[3]], nodes=8)
 
 
-def leaf(p, x0, sign):
-    """A leaf of the gates swung in on its hinge at x0: bronze, framed, banded and studded, a great
-    ring on it; the edge it turns to the gap catches the room's light. Returns its mask and the
-    screen x of its free edge."""
-    w = (X1 - X0) / 2
-    at = {}
-    for i in range(0, 200):
-        s = i / 199
-        wx, wz = x0 + sign * w * s * math.cos(OPEN), w * s * math.sin(OPEN)
-        for j in range(0, 400):
-            t = j / 399
-            X, Y = show(wx, TOP + (SILL - TOP) * t, wz)
-            at[(int(X), int(Y))] = (s, t)
-    m = set(at)
-    for (x, y), (s, t) in at.items():
-        ty = t * (SILL - TOP) / w  # t in widths, so the ring is round
-        frame = s < 0.09 or s > 0.91 or t < 0.035 or t > 0.965
-        band = any(abs(t - b) < 0.012 for b in (0.3, 0.7))
-        disc = math.hypot(s - 0.5, ty - 1.42) < 0.36
-        rim = abs(math.hypot(s - 0.5, ty - 1.42) - 0.33) < 0.05
-        stud = (abs((s * 4) % 1 - 0.5) < 0.1 and abs((ty * 3) % 1 - 0.5) < 0.04) and not disc and not frame
-        v = 0.45 - s * 0.25 - t * 0.12 + (frame or band) * 0.2 + rim * 0.35 + stud * 0.3 - disc * 0.05
-        p.px(x, y, pick([NIGHT[1], PLUM[1], GOLD[0], GOLD[1], GOLD[2]], v, x, y, 0))
-    edge = max(x for x, y in m) if sign > 0 else min(x for x, y in m)
-    outline(p, m)
-    return m, edge
-
-
-def dictator(p, cx, floor):
-    """Him at the far end, small, on his dais: seated square on, serene, his hands on the armrests,
-    his halo glowing round his head."""
-    for k, w in enumerate((11, 9, 7)):  # the dais, three steps
-        p.fill(box(cx - w, floor - k, cx + w - 1, floor - k), IVORY[4] if k % 2 else GOLD[3])
+def dictator(p, floor):
+    """Him at the far end on his dais: seated square on, serene, his fists on the armrests, his halo
+    glowing round his head."""
+    for k, w in enumerate((15, 12, 9)):  # the dais, three steps
+        p.fill(box(VX - w, floor - 2 * k - 1, VX + w - 1, floor - 2 * k), GOLD[2])
+        p.fill(box(VX - w, floor - 2 * k - 1, VX + w - 1, floor - 2 * k - 1), IVORY[4])
     hx, hy = HALO
-    ring(p, hx - 0.5, hy, 7.2, 2.4, LIGHT[3:], nodes=8)
-    p.rows(cx - 6, floor - 12, '''
-.g........g.
-.gPPPPPPPPg.
-.gWPPssPPWg.
-.gWWssssWWg.
-.gWWsSSsWWg.
-.gWWkbbkWWg.
-gGIIIbbIIIGg
-gGIIWooWIIGg
-gGsIIIIIIsGg
-GGkPPPPPPkGG
-kkkkkkkkkkkk
-''', {'k': PLUM[1], 's': SKIN[3], 'S': SKIN[2], 'b': SILVER[3], 'I': IVORY[4], 'W': IVORY[5], 'o': GOLD[3],
-          'g': GOLD[2], 'G': GOLD[3], 'P': PLUM[2]})
+    ring(p, hx - 0.5, hy, 9.5, 2.6, LIGHT[2:], nodes=12)
+    p.rows(VX - 8, floor - 24, '''
+.G............G.
+.GPPPPPPPPPPPPG.
+.GPPPhsssshPPPG.
+.GPWPssssssPWPG.
+.GPWWsesseWWPG.
+.GWWWssSSssWWWG.
+.GWWWbbmmbbWWWG.
+GGWWWWbbbbWWWWGG
+GGIIIWWbbWWIIIGG
+GIIIIIIooIIIIIIG
+GIIIIIIooIIIIIIG
+GIIgIIIIIIIIgIIG
+GhhIIIIIIIIIIhhG
+GhhPPPPPPPPPPhhG
+GGGPPPPPPPPPPGGG
+GGG.PPPPPPPP.GGG
+kkkkkkkkkkkkkkkk
+''', {'k': PLUM[1], 'P': PLUM[2], 'G': GOLD[2], 'g': GOLD[3], 'W': IVORY[5], 'I': IVORY[4], 'o': LIGHT[4],
+          's': SKIN[3], 'h': SKIN[2], 'S': SKIN[2], 'e': LIGHT[3], 'b': SILVER[3], 'm': SILVER[4]})
+
+
+# The light shafts lift each colour a step, cold stone turning gold.
+LIFT = {}
+for i, c in enumerate(STONE):
+    LIFT[rgb(c)] = rgb(WSTONE[min(4, i // 2 + 1)])
+for ramp in (WSTONE, WARM):
+    for i, c in enumerate(ramp):
+        LIFT.setdefault(rgb(c), rgb(ramp[min(len(ramp) - 1, i + 1)]))
+
+
+def rays(p, keep):
+    """Shafts of the gold light fanning out of the gap over the steps, but on `keep`."""
+    ox, oy = VX, 124
+    for y in range(oy, p.h):
+        for x in range(p.w):
+            if (x, y) in keep:
+                continue
+            a = math.atan2(y - oy, x - ox)
+            cone = max(0.0, 1 - abs(a - math.pi / 2) / 1.05)
+            shaft = 0.5 + 0.5 * math.sin(a * 29) * math.sin(a * 11 + 1.3)
+            v = cone * shaft * max(0.0, 1 - math.hypot(x - ox, (y - oy) * 1.5) / 240)
+            if v > BAYER[y & 3][x & 3] / 16 * 0.5 + 0.08 and p.a[x, y] in LIFT:
+                p.a[x, y] = LIFT[p.a[x, y]]
 
 
 def the_palace():
-    p, rnd = Scene(IW, IH), random.Random(12)
+    p, rnd = Scene(480, 180), random.Random(12)
     facade(p, rnd)
     lit = stair(p)
-    door = box(X0, TOP, X1 - 1, SILL - 1)
-    for x, y in door:
-        p.px(x, y, room(x, y))
+    for x in range(X0, X1):
+        for y in range(TOP, SILL):
+            p.px(x, y, room(x, y))
     _, fy = show(VX, SILL, FAR)
-    dictator(p, VX, int(fy))
+    dictator(p, int(fy))
     left, le = leaf(p, X0, 1)
     right, re_ = leaf(p, X1 - 1, -1)
-    for y in range(TOP, SILL + 1):  # the leaves' edges, lit by the room, and the light in the gap
-        for x, s in ((le, 1), (re_, -1)):
-            if (x, y) in (left if s > 0 else right):
+    for y in range(TOP, SILL + 1):  # the leaves' free edges, their thickness lit by the room
+        for x, s, m in ((le, 1, left), (re_, -1, right)):
+            if (x, y) in m:
                 p.px(x, y, LIGHT[4])
                 p.px(x - s, y, GOLD[3])
-    for _ in range(70):  # dust in the light over the steps
+    rays(p, left | right)
+    for _ in range(80):  # dust in the light
         x, y = rnd.choice(sorted(lit))
-        p.px(x, y - rnd.randint(0, 8), LIGHT[5] if rnd.random() < 0.4 else LIGHT[4])
+        if lit[(x, y)] > 0.3:
+            p.px(x, y - rnd.randint(0, 6), LIGHT[5] if rnd.random() < 0.4 else LIGHT[4])
     return p

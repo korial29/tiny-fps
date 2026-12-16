@@ -214,6 +214,65 @@ def roar(p, rnd):
     p.im.paste(rail, (0, RAIL))  # the rail hides them from the waist down
 
 
+def crater(p, cx, cy, r, rnd):
+    """A shell's crater in the sand: a dark bowl, its far lip in shade and its near lip lit, the
+    sand thrown out round it in scorched rays."""
+    for k in range(18):
+        a = 2 * math.pi * k / 18 + rnd.uniform(-0.15, 0.15)
+        d = r * rnd.uniform(1.4, 2.0)
+        p.line([(round(cx + math.cos(a) * r * 1.1), round(cy + math.sin(a) * r * 0.38)),
+                (round(cx + math.cos(a) * d), round(cy + math.sin(a) * d * 0.36))], SAND[3] if k % 3 else SAND[0])
+    lip = ell(cx - r - 2, cy - r * 0.35 - 1, cx + r + 2, cy + r * 0.35 + 2)
+    p.tone(lip, SAND, lambda x, y: 0.55 + (y - cy) / (r * 1.2), 0.5)
+    bowl = ell(cx - r, cy - r * 0.35, cx + r, cy + r * 0.35)
+    p.tone(bowl, SAND, lambda x, y: 0.02 + (y - cy + r * 0.35) / (r * 0.7) * 0.35, 0.5)
+    p.pxs([q for q in lip if q not in bowl and (q[0], q[1] - 1) in bowl], SAND[5])  # the near lip, lit
+    p.pxs([q for q in bowl if (q[0], q[1] - 1) not in bowl], INK)
+
+
+def tracks(p, pts, rnd):
+    """Boot prints along a path: left, right, each a dark heel and toe with a lit back edge."""
+    for k in range(len(pts) - 1):
+        (x0, y0), (x1, y1) = pts[k], pts[k + 1]
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / 5))
+        for i in range(n):
+            t = i / n
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            side = 1 if (k * 31 + i) % 2 else -1
+            fx, fy = round(x), round(y + side * 1.2)
+            p.pxs([(fx, fy), (fx + 1, fy), (fx + 2, fy)], SAND[0])
+            p.pxs([(fx, fy + 1), (fx + 2, fy + 1)], SAND[4])
+
+
+def drag(p, pts):
+    """Two grooves where a body was dragged: the far edge in shade, the near edge lit."""
+    for off in (0, 4):
+        line = [(x, y + off) for x, y in pts]
+        p.line(line, SAND[1])
+        p.line([(x, y + 1) for x, y in line], SAND[3])
+
+
+def casings(p, cx, cy, n, rnd):
+    """Spent brass round a firing place, catching the moon."""
+    for _ in range(n):
+        x, y = cx + rnd.randint(-14, 14), cy + rnd.randint(-3, 3)
+        p.px(x, y, GOLD[3])
+        p.px(x + 1, y, GOLD[1])
+
+
+def helmet(p, cx, cy):
+    """A helmet fallen on its side: a shell with a dark visor, its rim and its shadow on the sand."""
+    p.fill(ell(cx - 9, cy + 2, cx + 10, cy + 7), SAND[0])
+    shell = ell(cx - 8, cy - 7, cx + 8, cy + 5)
+    p.tone(shell, SILVER, lambda x, y: 0.8 - math.hypot(x - cx + 3, y - cy + 4) / 14, 0.4)
+    visor = poly((cx - 1, cy - 2), (cx + 7, cy - 3), (cx + 8, cy + 1), (cx, cy + 2))
+    p.fill(visor, NIGHT[1])
+    p.pxs([(cx + 1, cy - 2), (cx + 2, cy - 2)], SILVER[4])
+    p.pxs([q for q in shell if (q[0], q[1] + 1) not in shell], SILVER[1])  # the rim
+    outline(p, shell)
+    p.px(cx - 4, cy - 4, SILVER[4])
+
+
 def conquest_lost():
     p, rnd = Scene(IW, IH), random.Random(11)
     arena(p, rnd, (), sitter=empty_throne, glow=0.45)
@@ -225,6 +284,15 @@ def conquest_lost():
     moon = [(x, y) for y in range(SANDY + 3, IH) for x in range(IW)
             if 1 - math.hypot((x - 250) / 190, (y - 162) / 34) > BAYER[y & 3][x & 3] / 16 * 0.9]
     step(p, moon, SAND, 1)  # the moon's light where the banner fell
+    # What the battle left on the sand, kept clear of the banner.
+    tracks(p, [(4, 131), (40, 134), (78, 133), (120, 138)], rnd)
+    tracks(p, [(470, 129), (430, 133), (395, 131)], rnd)
+    drag(p, [(160, 124), (200, 128), (250, 127), (300, 130)])
+    for cx, cy, r in ((34, 154, 15), (192, 127, 10), (356, 127, 11), (446, 162, 14), (96, 170, 9)):
+        crater(p, cx, cy, r, rnd)
+    for cx, cy, n in ((70, 142, 9), (300, 126, 6), (440, 140, 8)):
+        casings(p, cx, cy, n, rnd)
+    helmet(p, 404, 142)
     banner(p, rnd)
     rifle(p)
     night(p, EMBER)

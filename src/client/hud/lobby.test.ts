@@ -73,7 +73,7 @@ describe('the character screen', () => {
   it('puts the body, skin and haircut beside the picture, over the strengths and weaknesses', () => {
     createLobby(host, HIGHLINE, () => {});
     expect([...q('main').children].map(e => e.tagName)).toEqual(['FIGURE', 'DIV']);
-    expect([...q('.in').children].map(e => e.className)).toEqual(['look', 'tr']);
+    expect([...q('.in').children].map(e => e.className)).toEqual(['rk', 'look', 'tr']);
   });
 
   it('offers only the locked class: its tile alone, the astronaut on the moon, and every class by default', () => {
@@ -208,6 +208,7 @@ describe('the character screen', () => {
     expect(JSON.parse(sent[0])).toEqual({
       t: 'join',
       name: 'Ann',
+      rank: 1,
       body: 0,
       tone: 0,
       hair: 0,

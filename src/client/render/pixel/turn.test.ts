@@ -26,7 +26,9 @@ describe('snapLook', () => {
       const [y, p] = snapLook(yaw, pitch, step);
       expect(snapLook(y, p, step)).toEqual([y, p]);
       expect(Math.abs(p - pitch)).toBeLessThanOrEqual(step / 2 + 1e-12);
-      expect(Math.abs(y - yaw)).toBeLessThanOrEqual(step / 2 / Math.max(Math.cos(p), PITCH_COS) + 1e-12);
+      expect(Math.abs(y - yaw)).toBeLessThanOrEqual(
+        step / 2 / Math.max(Math.cos(p), PITCH_COS) + 1e-12,
+      );
     }
   });
 

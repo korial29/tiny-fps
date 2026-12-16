@@ -30,6 +30,9 @@ export const modelCams = (view = {}, tile = {}) => {
     // the weapon's inertia, and the same with none (the look before it, 2026-12-09).
     fpturn: { fp: { pitch: -0.05, fov: 70, turn: true } },
     fpturnstill: { fp: { pitch: -0.05, fov: 70, turn: true, sway: false } },
+    // The same turns with his own body left out: the world alone, and where the hands are drawn on
+    // fpturn (the pixel mode's popping, scripts/shots/pops.mjs, 2026-12-16).
+    fpturnbare: { fp: { pitch: -0.05, fov: 70, turn: true, bare: true } },
     // His own eyes, level: the held gun as a player sees it.
     fplevel: { fp: { pitch: 0, fov: 70 } },
     // The whole held gun in three quarters, from ahead on his left: a long gun side on, not end on.

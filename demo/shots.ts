@@ -34,6 +34,7 @@
 //   up, one down, each followed by a stop); `sway: false` draws the hands with no inertia on it;
 //   `aim: [yaw, pitch]` (degrees, yaw positive to the left) turns the eye alone, his body posed on
 //   the look still: a close-up on his hands as his own eyes see them.
+//   `bare` leaves his own body out: the world alone, as a mask of the hands (scripts/shots/pops.mjs).
 //   Any camera may add `fly: [right, up, ahead]`: a bomb tumbling in flight there, metres from the
 //   runner's feet in his frame (as a ninja's in the air, beams/tracer.ts solids()), and
 //   `then: [seconds, set]`: PlayerState fields set that long after the reset (a weapon switched),
@@ -590,7 +591,7 @@ const step = (cam: Cam & Fly) => {
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
     cfg.zap ? tracer.lights() : [],
-    first ? own : undefined,
+    first && !('fp' in cam && cam.fp.bare) ? own : undefined,
     undefined,
     cam.fly && me ? (flying(cam.fly) as never) : cfg.zap ? tracer : sparks,
     undefined,

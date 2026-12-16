@@ -25,14 +25,14 @@ export const fakeGl = (calls: Call[], ext: () => unknown) =>
         ? K(name)
         : name == 'drawingBufferWidth' || name == 'drawingBufferHeight'
           ? rig.canvas[name == 'drawingBufferWidth' ? 'width' : 'height']
-        : (...args: unknown[]) => {
-            record(calls, [name, ...args], FLOOR_VERTS);
-            return name == 'getExtension'
-              ? ext()
-              : name == 'getUniformLocation'
-                ? { u: args[1] }
-                : {};
-          },
+          : (...args: unknown[]) => {
+              record(calls, [name, ...args], FLOOR_VERTS);
+              return name == 'getExtension'
+                ? ext()
+                : name == 'getUniformLocation'
+                  ? { u: args[1] }
+                  : {};
+            },
   });
 
 export const SUN = {

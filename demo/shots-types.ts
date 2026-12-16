@@ -26,6 +26,7 @@ export type Cam =
         sway?: boolean;
         aim?: [number, number];
         feel?: boolean;
+        bare?: boolean;
       };
     };
 /**

@@ -109,7 +109,6 @@ const upscale = (
 /** Each renderer's frame marks and camera (its Offscreen's), made on the mode's first use. */
 const made = new WeakMap<Offscreen, [ReturnType<typeof createMarks>, Turn]>();
 
-
 /**
  * Turns the mode on or off: the frame's targets freed and a new set put in their place, which the
  * next frame builds at the scene's size (`low`, no MSAA, with a G-buffer) or the canvas's; the

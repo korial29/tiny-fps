@@ -96,7 +96,7 @@ export const createXpHud = (screen: HTMLElement, profile: LiveProfile) => {
     b.append(
       insigniaImg(r, 4),
       Object.assign(document.createElement('b'), { textContent: WORDS.PROMOTED }),
-      Object.assign(document.createElement('strong'), { textContent: RANKS[r - 1].fr }),
+      Object.assign(document.createElement('strong'), { textContent: RANKS[r - 1].id }),
     );
     root.append(b);
     setTimeout(() => b.remove(), BANNER_MS);

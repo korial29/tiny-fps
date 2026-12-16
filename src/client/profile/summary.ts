@@ -64,7 +64,7 @@ export const xpSummaryEl = (xp: XpSummary): HTMLElement => {
   if (to.rank > from.rank) {
     const up = document.createElement('div');
     up.className = 'up';
-    up.textContent = `${WORDS.PROMOTED}: ${RANKS[to.rank - 1].fr.toUpperCase()}`;
+    up.textContent = `${WORDS.PROMOTED}: ${RANKS[to.rank - 1].id.toUpperCase()}`;
     root.append(up);
   }
   return host;

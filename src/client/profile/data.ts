@@ -50,6 +50,10 @@ export const BANNER_MS = 3200;
 /** The rank interface's text, in the language of the in-game HUD. */
 export const WORDS = {
   PROMOTED: 'PROMOTED',
+  ARSENAL: 'Arsenal',
+  HEALTH: 'Health',
+  ESCORT: 'Escort soldier — survival & conquest',
+  CLAWS: 'Claws and tail only: nothing to unlock',
   /** The XP breakdown's lines on the end screen, by deed (run.ts). */
   DEEDS: {
     frag: 'Frags',
@@ -64,3 +68,40 @@ export const WORDS = {
 
 /** How far apart the floaters of one burst start, ms (a match's end adds three at once). */
 export const FLOAT_GAP = 180;
+
+/**
+ * The weapons' names in the preview, by class and unlock id (UNLOCKS, shared/rank/data.ts): the
+ * ids are the rank module's, the words the game's own.
+ */
+export const WEAPON_NAMES: Record<string, Record<string, string>> = {
+  marine: {
+    pistol: 'Pistol',
+    rifle: 'Laser rifle + grenades',
+    katana: 'Katana',
+    flak: 'Flak shotgun',
+    rail: 'Rail gun',
+    rocket: 'Rocket launcher',
+  },
+  ninja: {
+    katana: 'Katana',
+    shuriken: 'Shuriken',
+    yumi: 'Yumi bow',
+    bombs: 'Bombs + smoke',
+    kusarigama: 'Kusarigama',
+  },
+  hunter: {
+    blades: 'Wrist blades',
+    pistol: 'Pistol',
+    harpoon: 'Harpoon rifle',
+    disc: 'Disc',
+    laser: 'Wrist laser',
+    cannon: 'Shoulder cannon',
+  },
+};
+
+/** The preview's rank panel: its look. */
+export const PANEL = {
+  LIT: '#e9eef3',
+  /** A weapon not yet unlocked. */
+  LOCKED: '#5f6c79',
+} as const;

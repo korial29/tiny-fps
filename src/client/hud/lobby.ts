@@ -16,6 +16,8 @@ import { build } from '../../shared/world';
 import type { WorldDef } from '../../shared/world';
 import { TONES } from '../face/features';
 import { CAST, HAIR_NAMES, swatch } from './text';
+import { PANEL_CSS, rankPanel } from '../profile/panel';
+import { loadProfile } from '../profile/store';
 import { BARE, PORTRAIT, backing, createRenderer, decor, warmSteps } from '../render';
 import { stepwise } from '../render/tasks';
 import { onPixel, pixelOn, setPixel } from '../options/pixel';
@@ -154,7 +156,8 @@ const CSS =
   // Too narrow for three columns: the panel under the picture.
   `@container (max-width:900px){.lb{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}main{grid-template:"pic" minmax(0,1fr) "info" minmax(0,1fr)/minmax(0,1fr)}}` +
   // The renderer's own canvas: the size of the picture, under it, never seen (portrait() copies from it).
-  `.gl{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none}`;
+  `.gl{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none}` +
+  PANEL_CSS;
 
 const load = (): Partial<Cast> => {
   try {
@@ -225,7 +228,7 @@ export const createLobby = (
         ),
       )
       .join('')}</div></div>` +
-    `<main><figure role="img"><canvas></canvas><span>Loading</span></figure><div class="in">` +
+    `<main><figure role="img"><canvas></canvas><span>Loading</span></figure><div class="in"><div class="rk"></div>` +
     `<div class="look"><div><h4>Body</h4><div role="radiogroup" aria-label="Body">${CAST.map(n => radio(n)).join('')}</div></div>` +
     `<div><h4>Skin</h4><div role="radiogroup" aria-label="Skin" class="sw">${TONES.map((t, i) =>
       radio('', `aria-label="Skin ${i + 1}" style="background:${swatch(t)}"`),
@@ -240,6 +243,9 @@ export const createLobby = (
     ...root.querySelectorAll<HTMLElement>('[role=radiogroup]'),
   ];
   const look = $<HTMLElement>('.look');
+  let rank = $<HTMLElement>('.rk');
+  /** The profile's XP, read once: the screen shows the rank he joins with. */
+  const xp = loadProfile().xp;
   const [figure, loader] = [$<HTMLElement>('figure'), $<HTMLElement>('figure span')];
   const picture = $<HTMLCanvasElement>('figure canvas');
   const gl = $<HTMLCanvasElement>('.gl');
@@ -283,6 +289,8 @@ export const createLobby = (
     hairs.parentElement!.hidden = helmet || c.role == ROLE.NINJA;
     const t = TRAITS[c.role!];
     figure.setAttribute('aria-label', t.name);
+    // The profile's rank, its XP and what the class gets at each rank (profile/panel.ts).
+    rank.replaceWith((rank = rankPanel(c.role!, xp)));
     pros.innerHTML = t.pros.map(s => `<li>${s}</li>`).join('');
     cons.innerHTML = t.cons.map(s => `<li>${s}</li>`).join('');
   };

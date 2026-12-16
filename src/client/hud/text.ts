@@ -15,12 +15,13 @@ import {
 } from '../../shared/ninja/constants';
 
 /** The menu of a game paused by Escape (the user, 2026-11-12): play on, then the two parts of the title screen it opens, then leave. */
-export const PAUSE = ['Resume', 'Controls', 'Character', 'Audio', 'Quit'];
+export const PAUSE = ['Resume', 'Controls', 'Character', 'Options', 'Quit'];
 
 /** The tabs of the title screen's menu, the first one shown first. */
-export const TABS = ['Game', 'Controls', 'Audio'];
-/** The Audio panel's sliders (the user, 2026-11-20): a name, and its bus in LEVELS (audio.ts). */
+export const TABS = ['Game', 'Controls', 'Options'];
+/** The Options tab's Volume sliders (the user, 2026-11-20): a name, and its bus in LEVELS (audio.ts); the master (2026-12-16) first. */
 export const MIXES: [name: string, bus: number][] = [
+  ['Master', 7],
   ['Music', 6],
   ['Voices', 0],
   ['Movement', 1],
@@ -229,6 +230,7 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
     'Game',
     [
       ['M', 'mute', 'KeyM'],
+      ['P', 'pixel-art mode (experimental), on or off', 'KeyP'],
       ['B', 'see through a bot’s eyes: its way, its goal; again for the next'],
       ['Esc', 'this screen'],
     ],

@@ -96,9 +96,10 @@ export const MUSIC = 0.5;
  * level in dB, in LEVELS' order: voices (the announcer, the players' lines and cries), moves,
  * weapons, vehicles and the world, the helmet's breath, the game's events and pickups, then the
  * music. GROUP is each sound's bus, in SOUND order; LOUD a sound's own level over its bus, 0 dB
- * when absent. The game menu's Audio panel changes them for this browser (mix()).
+ * when absent. The last, at 0 dB, is the master (the user, 2026-12-16): it scales every bus,
+ * ahead of the limiter and the mute. The Options menu's Volume part changes them for this browser (mix()).
  */
-export const LEVELS = [-22.5, -25.5, -13.5, -10.5, -17.5, -17.5, -6];
+export const LEVELS = [-22.5, -25.5, -13.5, -10.5, -17.5, -17.5, -6, 0];
 const BAKED = [...LEVELS];
 const MIXED = 'tiny-fps:mix';
 export const LOUD: Record<number, number> = {
@@ -151,7 +152,7 @@ let mixed: (fade?: number) => void = () => {};
 /** Sets bus `i` to `db` live, and keeps the mix for the next visit; none, the mix as made. */
 export const mix = (i?: number, db = 0) => {
   if (i === undefined) {
-    LEVELS.splice(0, 7, ...BAKED);
+    LEVELS.splice(0, LEVELS.length, ...BAKED);
   } else {
     LEVELS[i] = db;
   }
@@ -165,8 +166,9 @@ export const mix = (i?: number, db = 0) => {
 // The mix of the last visit. Storage throws when blocked, or is absent: the mix as made then.
 try {
   const kept = JSON.parse(localStorage.getItem(MIXED)!) as number[] | null;
-  if (kept?.length == 7) {
-    LEVELS.splice(0, 7, ...kept);
+  // A mix kept before the master (seven buses) leaves the master as made.
+  if (kept?.length == 7 || kept?.length == 8) {
+    LEVELS.splice(0, kept.length, ...kept);
   }
 } catch {
   // As made.
@@ -252,8 +254,10 @@ export const createAudio = (
     g.connect(to);
     return g;
   };
+  /** The master volume (LEVELS[7]), ahead of the door and the mute. */
+  const trim = out(limiter(ctx));
   /** Shut while the overture plays (hold()). */
-  const door = out(limiter(ctx));
+  const door = out(trim);
   const master = out(door);
   const bed = out(master, MUSIC);
   /** The menus' theme's bus, beside the map's music on `bed`. */
@@ -291,6 +295,7 @@ export const createAudio = (
   };
   /** `fade` the time constant: 0.4 s for the crossfade between the theme and the map's music. */
   mixed = (fade = 0.15) => {
+    trim.gain.setTargetAtTime(gain(LEVELS[7]), ctx.currentTime, 0.05);
     const v = (talking ? MUSIC * DUCK : MUSIC) * gain(LEVELS[6]);
     bed.gain.setTargetAtTime(hushed || menu ? 0 : v, ctx.currentTime, hushed ? 0.3 : fade);
     title.gain.setTargetAtTime(menu ? v : 0, ctx.currentTime, fade);

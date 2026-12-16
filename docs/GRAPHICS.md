@@ -14,3 +14,7 @@ One PR per step, each playable on its own.
 | G2  | Atmosphere           | A light colour per sector, lava that lights its surroundings, dust motes in the flashlight beams, smoke from explosions, coloured fog.                                                                                                   |
 | G3  | Post-processing      | The scene rendered to a texture: bloom on the glows and flashes, a vignette, film grain, gamma.                                                                                                                                          |
 | G4  | Models and particles | Rounder walkers and flyers with better animation (a death fall), a more detailed chaingun, ejected shell casings, richer gibs and sparks.                                                                                                |
+
+## Pixel-art mode (experimental)
+
+The Options tab (the Escape menu's Options entry too) has a Display part with a "Pixel art (experimental)" switch, and P flips it in play (the user, 2026-12-15 and 2026-12-16). The classic render stays the default. The choice is kept in `localStorage` (`tiny-fps:pixel`, `src/client/options/pixel.ts`); `?pixel=1` still forces it on for the visit, as the perf harness does. The mode's code stays in its lazy chunk (`render/pixel/`), loaded by `Renderer.pixel(true)` only when the mode is on. The tab's Volume part also has a Master slider (`LEVELS[7]`, 0 dB as made) that scales every bus ahead of the limiter and the M mute.

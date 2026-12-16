@@ -7,6 +7,7 @@ import type { Choice, SocketLike } from '../../shared/types';
 import { AIRS } from '../sfx/air';
 import { SONGS } from '../sfx/songs/songs';
 import { build } from '../../shared/world';
+import { onPixel, pixelOn, setPixel } from '../options/pixel';
 import { createAudio, savedMute, toggleMute } from '../sfx/audio';
 import { createHud } from '../hud/create';
 import { createWatch } from './watch';
@@ -106,10 +107,14 @@ export const play = (
   hud.mute(audio.muted);
   hud.frags(0);
   hud.visor(!!world.def.helmets);
-  const ctl = createInput(canvas, () => {
-    hud.mute(toggleMute(audio));
-    overture?.mute(audio.muted);
-  });
+  const ctl = createInput(
+    canvas,
+    () => {
+      hud.mute(toggleMute(audio));
+      overture?.mute(audio.muted);
+    },
+    () => setPixel(!pixelOn()),
+  );
   // Any gesture lets the sound start: a click or a key in the menu starts its theme, and so does
   // the click that takes the pointer lock.
   for (const e of ['pointerdown', 'keydown', 'click']) {
@@ -134,12 +139,15 @@ export const play = (
   /** The killers of executions seen under way, and whether with the fists (no katana in hand): its kill is heard so. */
   const fisted = new Map<number, boolean>();
   let rd: Renderer | undefined;
+  let unpixel = () => {};
   try {
     rd = createRenderer(canvas, world, look);
-    // A dev switch until the menu has its option: ?pixel=1 draws the match in the pixel-art mode.
-    if (new URLSearchParams(globalThis.location?.search).get('pixel') === '1') {
+    // The pixel-art mode (options/pixel.ts): the choice kept, or ?pixel=1; its chunk loads only when on.
+    if (pixelOn()) {
       void rd.pixel(true);
     }
+    const draw = rd;
+    unpixel = onPixel(on => void draw.pixel(on));
   } catch {
     // No WebGL2: stay connected, say so on the title screen.
   }
@@ -325,6 +333,7 @@ export const play = (
       s.recast?.destroy();
       ctl.destroy();
       audio.destroy();
+      unpixel();
       rd?.destroy();
       ws.onopen = ws.onclose = ws.onmessage = null;
       ws.close();

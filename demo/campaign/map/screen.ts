@@ -92,7 +92,8 @@ export const mapScreen = (root: HTMLElement, c: Campaign, o: MapOptions) => {
 
   const canvas = root.querySelector('canvas')!;
   const box = root.querySelector<HTMLElement>('.map-box')!;
-  const resize = new ResizeObserver(() => fit(canvas, box.clientWidth));
+  // The frame's 2 px border on each side stays inside the box.
+  const resize = new ResizeObserver(() => fit(canvas, box.clientWidth - 4));
   resize.observe(box);
   const g = canvas.getContext('2d');
   if (!g) {

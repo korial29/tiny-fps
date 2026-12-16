@@ -44,6 +44,16 @@ export const HEADLINE: Record<Pending['kind'], string> = {
   uprising: 'Uprising',
 };
 
+/** What each briefing scene shows, for its label (scripts/art/conquest: assault.py and the others). */
+export const SCENE_LABELS = {
+  assault: 'Our soldiers charge up the slope at a rival fort flying their flag',
+  frontier:
+    'Our soldiers look over a mercenary camp on the frontier, our banner staked beside them',
+  defence: 'Our defenders hold the line round our banner as the enemy wave comes on',
+  uprising: 'A crowd with torches and fists raised behind a barricade, our banner torn on the hall',
+  raid: 'Xenomorphs pour out of a burning rift towards our outpost',
+} as const;
+
 export const OVER_TEXT: readonly string[] = [
   'Your capital has fallen. The crowd roars as your banner comes down, and the Dictator does not even look up: another faction, another night.',
   'The planet is his again. A new conquest starts from nothing, and the faction is picked afresh.',

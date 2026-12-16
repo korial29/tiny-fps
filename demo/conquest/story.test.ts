@@ -3,7 +3,7 @@ import { attack, begin, rulesOf, targets } from '../../src/client/conquest/state
 import { FACTIONS } from '../../src/client/conquest/data';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
-import { briefingOf, objectiveOf, quitNoteOf } from './briefing';
+import { briefingOf, objectiveOf, quitNoteOf, sceneOf } from './briefing';
 import { FACTION_INTRO } from './story';
 
 const c = begin(ROLE.MARINE, 3, 29);
@@ -71,6 +71,17 @@ describe('the briefing', () => {
     expect(quitNoteOf(p)).toContain('not taken');
     expect(quitNoteOf({ ...p, kind: 'raid' })).toContain('falls');
     expect(targets(c).length).toBeGreaterThan(0);
+  });
+
+  it('shows one scene a kind of match (the user, 2026-12-16)', () => {
+    const at = (p: Omit<Pending, 'territory'>) => sceneOf({ territory: 'salt-flats', ...p });
+    expect([
+      at({ kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER }),
+      at({ kind: 'attack', mode: 'deathmatch' }),
+      at({ kind: 'counter', mode: 'ctf', enemy: ROLE.NINJA }),
+      at({ kind: 'uprising', mode: 'deathmatch' }),
+      at({ kind: 'raid', mode: 'survival' }),
+    ]).toEqual(['assault', 'frontier', 'defence', 'uprising', 'raid']);
   });
 
   it('words each mode’s goal', () => {

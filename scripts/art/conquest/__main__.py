@@ -1,7 +1,7 @@
-"""python -m conquest --export writes the intros, advisors and endings into demo/conquest/story-*.ts.
+"""python -m conquest --export writes the intros, advisors, briefings and endings into demo/conquest/story-*.ts.
 python -m conquest <folder> [names]: the pictures named (all without names) as PNG in the folder,
 at 1x and enlarged (the Dictator 3x, the intros 2x, so both are about 360 px tall); then sheet.png
-(the Dictator beside the Terran intro), intros.png, advisors.png and endings.png (each set at 2x,
+(the Dictator beside the Terran intro), intros.png, advisors.png, briefings.png and endings.png (each set at 2x,
 stacked) from what is there.
 Prints each picture's colours and the gzip size of its palette and one character a pixel, as
 modes.py would write it."""
@@ -17,26 +17,36 @@ from .adv_hyoko import advisor_hyoko
 from .adv_krigare import advisor_krigare
 from .adv_terran import advisor_terran
 from .arena import IH, IW
+from .assault import intro_assault
+from .defence import intro_defence
 from .dictator import dictator
+from .frontier import intro_frontier
 from .hyoko import intro_hyoko
 from .krigare import intro_krigare
 from .lost import conquest_lost
 from .palace import the_palace
+from .raid import intro_raid
 from .terran import intro_terran
+from .uprising import intro_uprising
 
 PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyoko', intro_hyoko), ('intro-krigare', intro_krigare),
             ('advisor-terran', advisor_terran), ('advisor-hyoko', advisor_hyoko), ('advisor-krigare', advisor_krigare),
+            ('briefing-assault', intro_assault), ('briefing-frontier', intro_frontier), ('briefing-defence', intro_defence),
+            ('briefing-uprising', intro_uprising), ('briefing-raid', intro_raid),
             ('conquest-lost', conquest_lost), ('the-palace', the_palace))
 
 ZOOM = {'dictator': 3, 'intro-terran': 2, 'intro-hyoko': 2, 'intro-krigare': 2, 'advisor-terran': 2, 'advisor-hyoko': 2,
-        'advisor-krigare': 2,
+        'advisor-krigare': 2, 'briefing-assault': 2, 'briefing-frontier': 2, 'briefing-defence': 2, 'briefing-uprising': 2,
+        'briefing-raid': 2,
         'conquest-lost': 2, 'the-palace': 2}
 
 # The pictures the game shows, one data file each so a screen loads only its own (the user,
-# 2026-12-16): the intros, the advisors (the briefing) and the endings (lost, done). The Dictator's
-# sheet stays here until a screen shows it.
+# 2026-12-16): the intros, the advisors, the briefings' scenes (one a kind of match, the user,
+# 2026-12-16) and the endings (lost, done). The Dictator's sheet stays here until a screen shows it.
+# The advisors are no longer shown (the briefing shows its scene instead) but kept for later use.
 FILES = {'story-art': ('intro-terran', 'intro-hyoko', 'intro-krigare'),
          'story-advisors': ('advisor-terran', 'advisor-hyoko', 'advisor-krigare'),
+         'story-briefings': ('briefing-assault', 'briefing-frontier', 'briefing-defence', 'briefing-uprising', 'briefing-raid'),
          'story-ends': ('conquest-lost', 'the-palace')}
 DEMO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'demo', 'conquest')
 
@@ -63,8 +73,12 @@ export const STORY_KEYS =
 """ % (w, h, KEYS)
         for name, paint in PICTURES:
             if name in names:
-                palette, pixels = coded(paint().im)
-                ts += "export const %s: ModePicture = [\n  '%s',\n  '%s',\n];\n" % ((name.split('-', 1)[1] if name.startswith(('intro', 'advisor')) else name).replace('-', '_').upper(), palette, pixels)
+                im = paint().im
+                # Past KEYS' length coded() merges the rarest colours, which could swallow a
+                # banner colour the game recolours (brief_kit.OURS, THEIRS).
+                assert len(im.getcolors(1 << 16)) <= len(KEYS), name
+                palette, pixels = coded(im)
+                ts += "export const %s: ModePicture = [\n  '%s',\n  '%s',\n];\n" % ((name.split('-', 1)[1] if name.startswith(('intro', 'advisor', 'briefing')) else name).replace('-', '_').upper(), palette, pixels)
         with open(os.path.join(folder, file + '.ts'), 'w') as f:
             f.write(ts)
         print(file, 'gzip', len(gzip.compress(ts.encode(), 9)))
@@ -83,6 +97,8 @@ def save(folder, names=()):
     pad = 16
     for out, row, parts in (('sheet.png', True, ('dictator', 'intro-terran')), ('intros.png', False, ('intro-terran', 'intro-hyoko', 'intro-krigare')),
                              ('advisors.png', False, ('advisor-terran', 'advisor-hyoko', 'advisor-krigare')),
+                             ('briefings.png', False, ('briefing-assault', 'briefing-frontier', 'briefing-defence', 'briefing-uprising',
+                                                       'briefing-raid')),
                              ('endings.png', False, ('conquest-lost', 'the-palace'))):
         paths = [os.path.join(folder, f'{n}@{ZOOM[n]}.png') for n in parts]
         if not all(os.path.exists(q) for q in paths):

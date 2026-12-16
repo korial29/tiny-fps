@@ -19,6 +19,8 @@ export const PAUSE = ['Resume', 'Controls', 'Character', 'Options', 'Quit'];
 
 /** The tabs of the title screen's menu, the first one shown first. */
 export const TABS = ['Game', 'Controls', 'Options'];
+/** The Options tab's two sub-menus (the user, 2026-12-16): the mix, then the pixel-art display. */
+export const OPTION_TABS = ['Sound', 'Display'];
 /** The Options tab's Volume sliders (the user, 2026-11-20): a name, and its bus in LEVELS (audio.ts); the master (2026-12-16) first. */
 export const MIXES: [name: string, bus: number][] = [
   ['Master', 7],

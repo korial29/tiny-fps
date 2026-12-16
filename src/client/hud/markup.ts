@@ -3,7 +3,7 @@ import { TONES } from '../face/features';
 import { FH, FW } from '../face/constants';
 import { AUTO, PIXEL_SIZES } from '../options/pixel';
 import { COMM } from './format';
-import { CAST, CONTROLS, GOAL, MIXES, PAUSE, ROLES, SHOT, TABS, swatch } from './text';
+import { CAST, CONTROLS, GOAL, MIXES, PAUSE, OPTION_TABS, ROLES, SHOT, TABS, swatch } from './text';
 
 /**
  * The flak shotgun's glyph (the user, 2026-12-01), a 38 by 22 sawed-off double barrel: its two
@@ -51,11 +51,13 @@ export const MARKUP =
         )
         .join('')}</table>`,
   ).join('')}</article>` +
-  `<article role="tabpanel" class="mx" hidden><h4>Volume</h4>${MIXES.map(
+  `<article role="tabpanel" class="mx" hidden><menu role="tablist" aria-label="Options">${OPTION_TABS.map(
+    (t, i) => `<button role="tab" aria-selected="${!i}" tabindex="${i && -1}">${t}</button>`,
+  ).join('')}</menu><form role="tabpanel">${MIXES.map(
     ([n]) => `<div>${n}<input type="range" min="-40" max="6" step="0.5"><span></span></div>`,
   ).join(
     '',
-  )}<button>Reset</button><h4>Display</h4><div class="dp"><span>Pixel art</span><input type="checkbox" role="switch" aria-label="Pixel art"><span></span></div><div class="dp"><span>Pixel size</span><select aria-label="Pixel size"><option value="${AUTO}">Auto</option>${PIXEL_SIZES.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><span></span></div></article></main></aside>` +
+  )}<button>Reset</button></form><form role="tabpanel" hidden><div class="dp"><span>Pixel art</span><input type="checkbox" role="switch" aria-label="Pixel art"><span></span></div><div class="dp"><span>Pixel size</span><select aria-label="Pixel size"><option value="${AUTO}">Auto</option>${PIXEL_SIZES.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><span></span></div></form></article></main></aside>` +
   `<del hidden></del><u></u><u class=s></u><h5 hidden>Muted (M)</h5>` +
   `<ul>${'<li></li>'.repeat(HP_MAX)}${'<li class=a></li>'.repeat(SUPER_ARMOR)}</ul><bdi hidden>2× damage</bdi><figure hidden><canvas width="${FW}" height="${FH}"></canvas></figure>` +
   `<dl hidden><svg viewBox="0 0 38 22"><path d="M1 7c3-5 13-7 22-4l7 3 3 1v4l-6 1-4 2-1 1-3 6h-5l2-7-5-1c-6-1-12-3-10-6z"/></svg>` +

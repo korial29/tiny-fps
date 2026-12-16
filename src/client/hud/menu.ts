@@ -17,6 +17,9 @@ import { DEATHMATCH_GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL } fro
 import { set } from './dom';
 import type { Hud } from './types';
 
+/** The Options sub-menu last chosen (0 Sound, 1 Display), kept while the page lives. */
+let optionPart = 0;
+
 /**
  * Wires the title screen and the pause menu of `screen`, which holds the HUD's MARKUP: its tabs,
  * the Options tab and the character's choice. Returns the Hud's menu methods, the menu itself,
@@ -46,7 +49,7 @@ export const createMenu = (
     t => one(`aside ${t}`),
   );
   const all = (sel: string) => [...menu.querySelectorAll<HTMLElement>(sel)];
-  const [tabs, panels, groups] = ['[role=tab]', 'article', '[role=radiogroup]'].map(all);
+  const [tabs, panels, groups] = ['header [role=tab]', 'main>article', '[role=radiogroup]'].map(all);
   let activePanel = 0;
   let previewShown = false;
   let previewState: ((active: boolean) => void) | undefined;
@@ -121,7 +124,7 @@ export const createMenu = (
         levels();
       }),
   );
-  one('.mx button').onclick = () => {
+  one('.mx form button').onclick = () => {
     mix();
     levels();
   };
@@ -146,6 +149,15 @@ export const createMenu = (
   grained();
   onPixelSize(grained);
   grain.onchange = () => setPixelSize(grain.value === AUTO ? AUTO : +grain.value);
+  // The Options sub-menus: Sound or Display, kept from one opening of the menu to the next.
+  const subs = all('.mx [role=tab]');
+  const parts = all('.mx form');
+  arrows(subs, i => {
+    optionPart = i;
+    turn(subs, 'aria-selected', i);
+    parts.forEach((p, k) => (p.hidden = k != i));
+  });
+  subs[optionPart].click();
   one('.bk').onclick = () => view('pause');
   // The character's choice, in the order of its groups: body, skin, haircut, class.
   const KEYS = ['body', 'tone', 'hair', 'role'] as const;

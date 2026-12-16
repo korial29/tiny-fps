@@ -62,6 +62,8 @@ export interface NetState {
   colors: Map<number, string>;
   names: Map<number, string>;
   teams: Map<number, number>;
+  /** Each player's rank, from the roster (bots included). */
+  ranks: Map<number, number>;
   /** The one class he may be, when it is locked. */
   lock: number | undefined;
   /** What the own player picked, as last told or answered. */
@@ -274,6 +276,7 @@ export const createNet = (
       st.colors = new Map(st.roster.map(p => [p.id, p.color]));
       st.names = new Map(st.roster.map(p => [p.id, p.name]));
       st.teams = new Map(st.roster.map(p => [p.id, p.team]));
+      st.ranks = new Map(st.roster.map(p => [p.id, p.rank ?? 1]));
       tags.forEach((el, id) => label(id, el));
       rd?.wear(
         new Map(st.roster.map(p => [p.id, buildOf(p, world.def)])),
@@ -389,7 +392,7 @@ export const createNet = (
         top: m.top,
         // The own XP of the match and every player's rank, for the end screen.
         xp: xp.end(m, st.you),
-        ranks: new Map(st.roster.map(p => [p.id, p.rank ?? 1])),
+        ranks: st.ranks,
       };
       if (m.top) {
         // Deathmatch: the line follows the ids at the top.

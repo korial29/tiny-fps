@@ -2,6 +2,8 @@ import { TEAM_NAME } from '../../shared/constants/core';
 import { HUMANS } from '../../shared/survival';
 import { teamColor } from '../survival/look';
 import { table as ranked, verdict } from '../deathmatch/result';
+import { insigniaImg } from '../profile/insignia';
+import { xpSummaryEl } from '../profile/summary';
 import { set } from './dom';
 import type { Hud, Summary } from './types';
 
@@ -13,6 +15,16 @@ export const createEnd = (screen: HTMLElement): Hud['end'] => {
     end.querySelector<HTMLElement>(t)!,
   );
   const table = end.querySelector('table')!;
+  /** The own XP of the match under the table (profile/summary.ts). */
+  let gained: HTMLElement | undefined;
+  /** A name cell: the player's insignia, then his name. */
+  const named = (tr: HTMLTableRowElement, sum: Summary, p: { id: number; name: string }) =>
+    tr
+      .insertCell()
+      .replaceChildren(
+        ...(sum.ranks?.has(p.id) ? [insigniaImg(sum.ranks.get(p.id)!, 1)] : []),
+        p.name,
+      );
   /** The summary the end screen's table was built from. */
   let built: Summary | undefined;
   return (sum, left) => {
@@ -32,7 +44,8 @@ export const createEnd = (screen: HTMLElement): Hud['end'] => {
       table.insertAdjacentHTML('beforeend', '<tr><th>Player<th>Frags</tr>');
       for (const p of ranked(sum.players)) {
         const tr = table.insertRow();
-        [p.name, p.frags].forEach(v => (tr.insertCell().textContent = `${v}`));
+        named(tr, sum, p);
+        tr.insertCell().textContent = `${p.frags}`;
         tr.style.color = teamColor(p.team);
       }
     } else if (built !== sum && sum.lost !== undefined) {
@@ -48,7 +61,8 @@ export const createEnd = (screen: HTMLElement): Hud['end'] => {
       table.insertAdjacentHTML('beforeend', '<tr><th>Player<th>Kills</tr>');
       for (const p of rows) {
         const tr = table.insertRow();
-        [p.name, p.frags].forEach(v => (tr.insertCell().textContent = `${v}`));
+        named(tr, sum, p);
+        tr.insertCell().textContent = `${p.frags}`;
       }
     } else if (built !== sum) {
       built = sum;
@@ -65,8 +79,17 @@ export const createEnd = (screen: HTMLElement): Hud['end'] => {
       table.insertAdjacentHTML('beforeend', '<tr><th>Player<th>Captures<th>Frags<th>Returns</tr>');
       for (const p of rows) {
         const tr = table.insertRow();
-        [p.name, p.caps, p.frags, p.returns].forEach(v => (tr.insertCell().textContent = `${v}`));
+        named(tr, sum, p);
+        [p.caps, p.frags, p.returns].forEach(v => (tr.insertCell().textContent = `${v}`));
         tr.style.color = teamColor(p.team);
+      }
+    }
+    if (built === sum && gained?.dataset.of !== `${sum.xp?.total}|${sum.xp?.after.rank}`) {
+      gained?.remove();
+      gained = sum.xp && xpSummaryEl(sum.xp);
+      if (gained) {
+        gained.dataset.of = `${sum.xp!.total}|${sum.xp!.after.rank}`;
+        table.after(gained);
       }
     }
     set(next, `Next match in ${left}`);

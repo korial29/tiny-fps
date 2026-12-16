@@ -1,6 +1,7 @@
 // The deathmatch HUD: the two players the score shows (top centre, round the clock), and the
 // ranking under the own frags.
 import { board } from './ranking';
+import { insigniaImg } from '../profile/insignia';
 import type { Row } from './ranking';
 
 /** 1ST, 2ND, 3RD, 4TH… 11TH, 12TH, 13TH… 21ST. */
@@ -53,7 +54,9 @@ export const createBoard = (list: HTMLElement, left: HTMLElement, right: HTMLEle
       const pair = duel(rows, me);
       const key = [me, ...lines, '', ...pair]
         .map(r =>
-          typeof r === 'object' ? `${r.id}|${r.name}|${r.color}|${r.frags}|${r.place}` : r,
+          typeof r === 'object'
+            ? `${r.id}|${r.rank}|${r.name}|${r.color}|${r.frags}|${r.place}`
+            : r,
         )
         .join('\n');
       if (key === shown) {
@@ -72,7 +75,7 @@ export const createBoard = (list: HTMLElement, left: HTMLElement, right: HTMLEle
         const li = list.children[i] as HTMLElement;
         li.style.color = r.color;
         li.style.fontWeight = r.id === me ? '900' : '';
-        li.textContent = `${r.place}  ${r.name}  ${r.frags}`;
+        li.replaceChildren(`${r.place}  `, insigniaImg(r.rank, 1), ` ${r.name}  ${r.frags}`);
       });
     },
     clear() {

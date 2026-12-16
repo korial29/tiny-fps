@@ -129,7 +129,9 @@ export const SERAPH: WorldDef = {
   // Armour: in the heart's basin, and on a large islet each side.
   vests: both(HELL.vests, VEST),
   furies: [FURY],
-  plates: [PLATE],
+  // The super armour: the guard's on the centre line, and one on each forge islet (the user,
+  // 2026-12-16), a pair, as the large islets carry armour.
+  plates: [PLATE, ...both(HELL.plates)],
   // Hell's crust (hell.ts) catches every fall but into the river of lava, a metre under its surface.
   floor: LEVEL.lava - 1,
   // No `water`: the basin is dry (heart.ts).

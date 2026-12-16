@@ -1215,7 +1215,9 @@ Part / What it does
 ## The power-ups: the double damage and the super armour (the user, 2026-11-28)
 
 One of each a map, on its centre line, where it is seen from afar but hard to reach (`WorldDef.furies`,
-`WorldDef.plates`, after the armours in `Snapshot.packs`; constants after `ARMOR_BACK`).
+`WorldDef.plates`, after the armours in `Snapshot.packs`; constants after `ARMOR_BACK`). Seraphfall
+adds a mirrored pair of super armours on its forge islets, where the flak shotgun's rack stood (the
+user, 2026-12-16).
 
 What / How
 

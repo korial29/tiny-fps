@@ -25,8 +25,8 @@ describe('Renderer.pixel', () => {
     frame(rd);
     expect([rig.canvas.width, rig.canvas.height]).toEqual([640, 400]);
     expect(named('renderbufferStorageMultisample').map(c => c.slice(2))).toEqual([
-      [0, K('R11F_G11F_B10F'), 160, 100],
-      [0, K('DEPTH_COMPONENT24'), 160, 100],
+      [0, K('R11F_G11F_B10F'), 162, 102],
+      [0, K('DEPTH_COMPONENT24'), 162, 102],
     ]);
     // The picture's own target, in the canvas's format.
     expect(named('texStorage2D')).toContainEqual([
@@ -34,15 +34,16 @@ describe('Renderer.pixel', () => {
       K('TEXTURE_2D'),
       1,
       K('RGBA8'),
-      160,
-      100,
+      162,
+      102,
     ]);
-    expect(named('viewport')).toContainEqual(['viewport', 0, 0, 160, 100]);
+    expect(named('viewport')).toContainEqual(['viewport', 0, 0, 162, 102]);
     // The MSAA resolve at the scene's size, then the picture scaled up last, nearest.
     const blits = named('blitFramebuffer');
     expect(blits).toHaveLength(2);
-    expect(blits[0].slice(1, 9)).toEqual([0, 0, 160, 100, 0, 0, 160, 100]);
-    expect(blits[1].slice(1, 5)).toEqual([0, 0, 160, 100]);
+    expect(blits[0].slice(1, 9)).toEqual([0, 0, 162, 102, 0, 0, 162, 102]);
+    // Its margin of an art pixel (4 device pixels) past each edge of the canvas.
+    expect(blits[1].slice(1, 9)).toEqual([0, 0, 162, 102, -4, -4, 644, 404]);
     expect(blits[1].slice(-2)).toEqual([K('COLOR_BUFFER_BIT'), K('NEAREST')]);
     const up = rig.calls.indexOf(blits[1]);
     expect(rig.calls[up - 1]).toEqual(['bindFramebuffer', K('DRAW_FRAMEBUFFER'), null]);
@@ -66,10 +67,27 @@ describe('Renderer.pixel', () => {
     expect(named('renderbufferStorageMultisample')[0].slice(2)).toEqual([
       0,
       K('R11F_G11F_B10F'),
-      161,
-      101,
+      163,
+      103,
     ]);
     expect([rig.canvas.width, rig.canvas.height]).toEqual([642, 402]);
+  });
+
+  it('draws at the look snapped to whole art pixels and shifts the picture by the rest', async () => {
+    const rd = screen();
+    await rd.pixel(true);
+    // A pixel's angle at the centre: 100 rows over the game's field of view.
+    const step = (2 * Math.tan((FOV_DEG * Math.PI) / 360)) / 100;
+    const look = 0.3 * step;
+    rig.calls.length = 0;
+    rd.frame([1, 1.6, 1], look, 0, [], new Map(), createEffects(), []);
+    // The view's centre falls 0.3 of a pixel to the left of the drawn one: the picture moves right
+    // by as much, 1.2 of the 4 device pixels of an art pixel, rounded.
+    expect(named('blitFramebuffer')[1].slice(5, 9)).toEqual([-3, -4, 645, 404]);
+    // The HUD's marks keep the true view: straight ahead is the canvas's centre.
+    const [x, y] = rd.project(1 - Math.sin(look) * 10, 1.6, 1 - Math.cos(look) * 10)!;
+    expect(x).toBeCloseTo(0.5, 6);
+    expect(y).toBeCloseTo(0.5, 6);
   });
 
   it('puts the classic frame back when turned off, and frees the low targets', async () => {
@@ -106,8 +124,8 @@ describe('Renderer.pixel', () => {
     expect(named('renderbufferStorageMultisample')[0].slice(2)).toEqual([
       0,
       K('R11F_G11F_B10F'),
-      160,
-      100,
+      162,
+      102,
     ]);
     expect(named('blitFramebuffer')).toHaveLength(2);
   });
@@ -123,8 +141,8 @@ describe('Renderer.pixel', () => {
       K('TEXTURE_2D'),
       1,
       K('RGBA16F'),
-      160,
-      100,
+      162,
+      102,
     ]);
     expect(named('framebufferTexture2D').map(c => c[2])).toContain(K('COLOR_ATTACHMENT1'));
     expect(named('drawBuffers')[0]).toEqual([

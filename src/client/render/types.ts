@@ -44,6 +44,13 @@ export interface Art {
   bloom: [number, number, number];
   /** The steps the puffs' opacity is cut into, dithered, and their smoke's gain (rocket/glsl.ts Pd). */
   puffs: [number, number];
+  /**
+   * The mode's camera (pixel/turn.ts): for the true look, the tangent of half the field of view and
+   * the target's height in pixels (its margins in), the look to draw at, snapped to whole art
+   * pixels, and the tangent widened to the margins. The resolve shifts the picture by what the snap
+   * left over.
+   */
+  lens?: (yaw: number, pitch: number, roll: number, tan: number, h: number) => Vec3;
 }
 
 /** The step that turns the scene's target into the picture on the canvas (Offscreen.resolve). */

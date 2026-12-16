@@ -183,3 +183,16 @@ export const PUFF_STEPS = 3;
  * blocks the sight as the classic one, not a screen door over all of it).
  */
 export const SMOKE_BODY = 5;
+
+/**
+ * Art pixels drawn past each side of the screen (turn.ts): the picture is shifted by the part of a
+ * pixel its snapped look leaves over, at most half a pixel each way, and the margin fills what the
+ * shift uncovers.
+ */
+export const MARGIN = 1;
+/**
+ * The yaw snaps by a pixel's angle over the cosine of the pitch, so one step moves the view's centre
+ * by one pixel, looking up or down too; under PITCH_COS (60 degrees) the cosine is held, or a step
+ * would turn the picture about its centre by many pixels at its edges.
+ */
+export const PITCH_COS = 0.5;

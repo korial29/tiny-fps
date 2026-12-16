@@ -101,6 +101,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city, d);
   const puffs = arms.createPuffPass(gl, world, sunDir, T);
   let vp = new Float32Array(16);
+  /** The true view, where the pixel mode draws at another (Art.lens): what project() reads. */
+  let sight = vp;
   /** The pixel mode's take on each frame while it is on: the foes, the camera (render/pixel/marks.ts). */
   let marks: Marks | undefined;
 
@@ -157,8 +159,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       if (T.made[0] != w || T.made[1] != h) {
         T.build(w, h);
       }
-      const tan = Math.tan(((FOV_DEG + fx.fov) * Math.PI) / 360);
-      vp = viewProj(eye, yaw, pitch, w / h, fx.roll, tan);
+      const fov = Math.tan(((FOV_DEG + fx.fov) * Math.PI) / 360);
+      // The pixel mode draws at its look snapped to whole art pixels, through a lens widened to its
+      // target's margins (Art.lens); project() keeps the true view, the canvas's.
+      const [look, tilt, tan] = T.art?.lens?.(yaw, pitch, fx.roll, fov, h) ?? [yaw, pitch, fov];
+      vp = viewProj(eye, look, tilt, w / h, fx.roll, tan);
+      sight = T.art?.lens ? viewProj(eye, yaw, pitch, css.width / css.height, fx.roll, fov) : vp;
       // What glows a pixel mode's pixel wide at least (beams/floor.ts): half of one, a metre off.
       FLOOR.k = T.art ? (T.art.trace * tan) / h : 0;
       // How far the eye is under the sea's sheet (the map's water, drawn a LIFT over it), over a hand's breadth.
@@ -176,7 +182,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         S.clock = now;
       }
       // The frame's vertices, then the level's and the others' to the GPU.
-      const [right, up, fwd] = basis(yaw, pitch, fx.roll);
+      const [right, up, fwd] = basis(look, tilt, fx.roll);
       F.run(
         eye,
         fwd,
@@ -444,7 +450,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       P.fresh();
       return true;
     },
-    project: (x, y, z) => project(vp, x, y, z),
+    project: (x, y, z) => project(sight, x, y, z),
     steps: id => S.runners.get(id)?.gait.steps,
     muzzle: id => S.runners.get(id)?.tip,
     head: id => S.runners.get(id)?.s?.pos[J.HEAD],

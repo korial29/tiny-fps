@@ -16,7 +16,7 @@ export type Cam =
         aside?: number;
       };
     }
-  | { eye: Vec3; at: Vec3; fov: number }
+  | { eye: Vec3; at: Vec3; fov: number; turn?: boolean }
   | { victim: { fov: number } }
   | {
       fp: {

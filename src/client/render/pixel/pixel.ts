@@ -12,7 +12,9 @@ import { createMarks } from './marks';
 import type { Marks } from './marks';
 import { BAND_NAMES, bands } from './bands';
 import { NAMES, twin } from './gbuffer';
-import { artSize } from './size';
+import { drawnSize } from './size';
+import { createTurn, shown as onCanvas } from './turn';
+import type { Turn } from './turn';
 import { BLOOM, BLOOM_GREY, BLOOM_STEPS, PUFF_STEPS, SMOKE_BODY, TRACE } from './data';
 import type { Art } from '../types';
 
@@ -68,13 +70,15 @@ const build = (
 
 /**
  * The classic resolve, the lines over its picture where the set has a G-buffer (`lines()`), then
- * the picture of the scene's size blown up onto the canvas, nearest.
+ * the picture of the scene's size blown up onto the canvas, nearest, its margins past the canvas's
+ * edges and shifted back by what the snapped look left over (turn.ts).
  */
 const upscale = (
   gl: WebGL2RenderingContext,
   T: Offscreen,
   lines: () => Lines | undefined,
   marks: ReturnType<typeof createMarks>,
+  turn: Turn,
 ): Resolve => {
   const edges = createEdges(gl);
   return (w, h, fx, under) => {
@@ -89,15 +93,22 @@ const upscale = (
     if (shown) {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, shown.f);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
-      const [cw, ch] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
-      gl.blitFramebuffer(0, 0, shown.w, shown.h, 0, 0, cw, ch, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      const [x0, y0, x1, y1] = onCanvas(
+        shown.w,
+        shown.h,
+        gl.drawingBufferWidth,
+        gl.drawingBufferHeight,
+        turn.off,
+      );
+      gl.blitFramebuffer(0, 0, shown.w, shown.h, x0, y0, x1, y1, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
   };
 };
 
-/** Each renderer's frame marks (its Offscreen's), made on the mode's first use. */
-const made = new WeakMap<Offscreen, ReturnType<typeof createMarks>>();
+/** Each renderer's frame marks and camera (its Offscreen's), made on the mode's first use. */
+const made = new WeakMap<Offscreen, [ReturnType<typeof createMarks>, Turn]>();
+
 
 /**
  * Turns the mode on or off: the frame's targets freed and a new set put in their place, which the
@@ -112,17 +123,18 @@ export const pixel = (
   P: Programs,
   on: boolean,
 ): Marks | undefined => {
-  let marks = made.get(T);
-  if (!marks) {
-    made.set(T, (marks = createMarks()));
+  let mine = made.get(T);
+  if (!mine) {
+    made.set(T, (mine = [createMarks(), createTurn()]));
   }
+  const [marks, turn] = mine;
   if (on !== !!T.low) {
     T.swap().owned.forEach(free => free());
-    T.low = on ? artSize : undefined;
-    T.art = on ? ART_FX : undefined;
+    T.low = on ? drawnSize : undefined;
+    T.art = on ? { ...ART_FX, lens: turn.lens } : undefined;
     let lines: Lines | undefined;
     T.more = on ? (w, h) => void (lines = build(gl, T, w, h)) : undefined;
-    T.post(on ? upscale(gl, T, () => lines, marks) : undefined);
+    T.post(on ? upscale(gl, T, () => lines, marks, turn) : undefined);
     P.pix ??= [(frag, def) => twin(bands(frag, def)), [...NAMES, ...BAND_NAMES]];
     P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));
   }

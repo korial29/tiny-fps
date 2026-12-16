@@ -7,6 +7,7 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
                         flags given too win over it; \`--scene list\` prints every target's scenes
   --mode <game mode>    a map's variant in that mode (tranquility in survival has no station or ships)
   --seed <n>            a generated variant of the map drawn from that seed (src/shared/gen/; target highline-gen)
+  --palette <n>         with --seed on highline: that seed's layout as drawn, in palette n (gen/highline/data.ts PALETTES)
   --cams a,b,c          cameras (default: the target's own list); see scripts/shots/cameras/
   --ref <git ref>       also render this ref (built once per commit, cached) and put the two side by side
   --out <dir>           output folder (default $SHOTS_OUT, else .shots/ at the worktree root)

@@ -43,12 +43,14 @@ def box(x0, y0, x1, y1):
 
 
 class Scene:
-    def __init__(self):
-        self.im = Image.new('RGB', (W, H))
+    """A canvas, W x H by default. The masks above cover W x H, so a canvas is at most that big."""
+    def __init__(self, w=W, h=H):
+        self.w, self.h = w, h
+        self.im = Image.new('RGB', (w, h))
         self.a = self.im.load()
 
     def px(self, x, y, c):
-        if 0 <= x < W and 0 <= y < H:
+        if 0 <= x < self.w and 0 <= y < self.h:
             self.a[x, y] = rgb(c)
 
     def fill(self, m, c):

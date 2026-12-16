@@ -1,0 +1,119 @@
+// The solo conquest (the user, 2026-12-16), after the Dune 2000 campaign map (an original design):
+// 4 regions of 3 territories, the player's class against the two others, each rival holding its
+// own region and tranquility neutral. Names, links and the tuned numbers below are proposals
+// from the same day, agreed with the design.
+import { ROLE } from '../../shared/kit';
+import type { GameMode } from '../../shared/mode';
+
+/** The three factions; the xenomorph is none (it only raids). Also the playable classes. */
+export const FACTIONS: readonly number[] = [ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER];
+
+/** Owner value of a territory held by no faction. */
+export const NEUTRAL = -1;
+
+/** Bot levels, Rules.botSkill: 0 (novice) to 7 (godlike). */
+export const SKILLS = 8;
+
+export interface Territory {
+  id: string;
+  name: string;
+  /** The map's key in MAPS where its matches are played. */
+  region: string;
+}
+
+const T = (id: string, name: string, region: string): Territory => ({ id, name, region });
+
+/** The 12 territories, 3 a region, the first of a faction's region being its capital. */
+export const TERRITORIES: readonly Territory[] = [
+  T('cinder-roof', 'Cinder Roof', 'highline'),
+  T('antenna-row', 'Antenna Row', 'highline'),
+  T('gutter-mile', 'Gutter Mile', 'highline'),
+  T('driftwood-cove', 'Driftwood Cove', 'landfall'),
+  T('salt-flats', 'Salt Flats', 'landfall'),
+  T('wreck-point', 'Wreck Point', 'landfall'),
+  T('dust-basin', 'Dust Basin', 'tranquility'),
+  T('crater-rim', 'Crater Rim', 'tranquility'),
+  T('silent-ridge', 'Silent Ridge', 'tranquility'),
+  T('ash-chapel', 'Ash Chapel', 'seraphfall'),
+  T('broken-nave', 'Broken Nave', 'seraphfall'),
+  T('bell-ruins', 'Bell Ruins', 'seraphfall'),
+];
+
+/** The regions in ring order: each borders the next, the last borders the first. */
+export const REGIONS: readonly string[] = ['highline', 'landfall', 'tranquility', 'seraphfall'];
+
+/** Cross links between regions, one or two a pair of the ring. Inside a region all 3 are linked. */
+const CROSS: readonly (readonly [string, string])[] = [
+  ['antenna-row', 'salt-flats'],
+  ['gutter-mile', 'wreck-point'],
+  ['wreck-point', 'dust-basin'],
+  ['salt-flats', 'crater-rim'],
+  ['silent-ridge', 'broken-nave'],
+  ['silent-ridge', 'bell-ruins'],
+  ['bell-ruins', 'cinder-roof'],
+];
+
+/** The adjacency, symmetric by construction, by territory id. */
+export const NEIGHBOURS: Readonly<Record<string, readonly string[]>> = (() => {
+  const n: Record<string, string[]> = {};
+  for (const t of TERRITORIES) {
+    n[t.id] = [];
+  }
+  const link = (a: string, b: string) => {
+    n[a].push(b);
+    n[b].push(a);
+  };
+  for (const a of TERRITORIES) {
+    for (const b of TERRITORIES) {
+      if (a.id < b.id && a.region == b.region) {
+        link(a.id, b.id);
+      }
+    }
+  }
+  for (const [a, b] of CROSS) {
+    link(a, b);
+  }
+  return n;
+})();
+
+/** Each faction's capital, in its own region; tranquility has none. Losing it ends the conquest. */
+export const CAPITAL: Readonly<Record<number, string>> = {
+  [ROLE.MARINE]: 'cinder-roof',
+  [ROLE.HUNTER]: 'driftwood-cove',
+  [ROLE.NINJA]: 'ash-chapel',
+};
+
+/** The dictator's palace: locked until the player holds every territory (the boss comes later). */
+export const PALACE = 'palace';
+
+/** Targets offered each turn: 2 or 3 (all when fewer are within reach). */
+export const OFFERS = [2, 3] as const;
+
+/** Chance a rival takes one neutral territory next to its own, each enemy phase. */
+export const RIVAL_EXPAND = 0.5;
+
+/** Chance a rival with no neutral neighbour takes one from the other rival (never the player's). */
+export const RIVAL_CLASH = 0.3;
+
+/** A territory the player took stays open to an uprising this many turns (counting its own). */
+export const UPRISING_TURNS = 3;
+
+/** Weights of the event against the player; an impossible kind is dropped, the rest renormalised. */
+export const EVENT_WEIGHTS = { counter: 0.5, raid: 0.25, uprising: 0.25 } as const;
+
+/** Survival's match is won by holding out this many waves. */
+export const SURVIVE_WAVES = 5;
+
+/**
+ * Escalation: the bots grow with the territories the player holds (3 at the start): a tier per
+ * threshold reached. Holding 6 or more is tier 1, 9 or more tier 2. Holding rather than having
+ * taken makes losing ground ease the next fight.
+ */
+export const TIER_AT: readonly number[] = [0, 6, 9];
+
+/** Rules.bots by game mode and tier: players in the room, the player included. */
+export const BOTS: Readonly<Record<GameMode, readonly number[]>> = {
+  ctf: [4, 6, 8], // 2 v 2, 3 v 3, 4 v 4
+  deathmatch: [4, 6, 8],
+  survival: [8, 8, 8], // 3 allies against the waves, always
+};

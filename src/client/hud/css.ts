@@ -167,8 +167,8 @@ export const HUD_CSS =
   `aside .pm{pointer-events:auto;display:grid;gap:10px;width:min(300px,100% - 32px);padding:24px 22px;border:1px solid #2c3a48;border-radius:16px;background:#0b1016e6;backdrop-filter:blur(14px);box-shadow:0 24px 80px #000b;color:#e9eef3;text-align:center;user-select:none}` +
   `aside .pm strong{margin-bottom:6px;font:900 18px/1 system-ui,sans-serif;letter-spacing:.2em;color:#ffb347}aside .pm button{padding:12px;border-color:#26323e;background:#121a23;font-size:15px;font-weight:800}aside .pm button:hover{border-color:#f7782a}` +
   `aside .pm button:first-of-type{border:0;background:linear-gradient(#ff9a4a,#e8590c);text-transform:uppercase;letter-spacing:.08em}` +
-  `aside[data-v=pause] main,aside:not([data-v=pause]) .pm,aside[data-v=controls] [role=tab],aside[data-v=character] [role=tab],aside[data-v=audio] [role=tab],aside[data-v=character] blockquote,aside[data-v=character] address{display:none}` +
-  `aside:not([data-v=controls]):not([data-v=character]):not([data-v=audio]) .bk{display:none}aside .bk{padding:11px 14px;text-align:left;font-size:15px;font-weight:700;color:#8d9aa7}aside .bk:hover{color:#fff}` +
+  `aside[data-v=pause] main,aside:not([data-v=pause]) .pm,aside[data-v=controls] [role=tab],aside[data-v=audio] [role=tab]{display:none}` +
+  `aside:not([data-v=controls]):not([data-v=audio]) .bk{display:none}aside .bk{padding:11px 14px;text-align:left;font-size:15px;font-weight:700;color:#8d9aa7}aside .bk:hover{color:#fff}` +
   // The character: his live picture, beside it the body, the skin and the haircut, a row of chips
   // each; under them the class, a card each, the ones the map does not offer not shown (the user,
   // 2026-11-17: hidden, not greyed out).
@@ -288,6 +288,6 @@ export const HUD_CSS =
   // The aim open from shots fired fast (the user, 2026-12-12): four ticks as far from the dot as the next shot may stray.
   `i.sp{width:calc(2*var(--g) + 18px);height:calc(2*var(--g) + 18px);margin:0;transform:translate(-50%,-50%);border-radius:0;box-shadow:none;filter:drop-shadow(0 0 1px #000);background:linear-gradient(#fff,#fff) top/2px 6px no-repeat,linear-gradient(#fff,#fff) bottom/2px 6px no-repeat,linear-gradient(#fff,#fff) left/6px 2px no-repeat,linear-gradient(#fff,#fff) right/6px 2px no-repeat}` +
   // The ship: its missiles and its height, bottom left; the limit's warning, flashing, under the banner.
-  `dfn{left:12px;bottom:10px;padding:7px 14px;border-radius:6px;font:800 15px/1 system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:.04em;background:#000a}` +
+  `dfn{left:12px;bottom:30px;padding:7px 14px;border-radius:6px;font:800 15px/1 system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:.04em;background:#000a}` +
   `dfn+dfn{left:50%;top:30%;bottom:auto;transform:translateX(-50%);padding:8px 22px;font-size:clamp(14px,2.6vw,20px);background:#a10e0ecc;animation:blink .5s steps(2) infinite alternate}` +
   `@keyframes blink{to{opacity:.35}}`;

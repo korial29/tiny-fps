@@ -16,6 +16,8 @@ import { arms, loadWeapons, withWeapons } from '../weapons/kit';
 import { createLoader } from '../hud/loading';
 import { pixelOn } from '../options/pixel';
 import { createLobby } from '../hud/lobby';
+import { rankOf } from '../../shared/rank/ladder';
+import { loadProfile } from '../profile/store';
 import { createOverture } from '../overture/overture';
 import { createTally } from '../deathmatch/tally';
 import { play } from './match';
@@ -93,6 +95,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
       JSON.stringify({
         t: 'join',
         name: opts.name,
+        // His rank, from the profile's XP (profile/): it sets his weapons and health for the match.
+        rank: rankOf(loadProfile().xp),
         ...(picked!.body || Object.keys(picked!).length > 1 ? picked : {}),
       } satisfies ClientText),
     );
@@ -302,7 +306,6 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
           mount();
           emit('start');
         },
-        undefined,
         first,
         !!opts.lockRole,
       )

@@ -16,6 +16,7 @@ import { build } from '../../shared/world';
 import type { WorldDef } from '../../shared/world';
 import { TONES } from '../face/features';
 import { CAST, HAIR_NAMES, swatch } from './text';
+import { loadProfile } from '../profile/store';
 import { BARE, PORTRAIT, backing, createRenderer, decor, warmSteps } from '../render';
 import { stepwise } from '../render/tasks';
 import { onPixel, pixelOn, setPixel } from '../options/pixel';
@@ -145,12 +146,6 @@ const CSS =
   `li::before{position:absolute;left:0;font-weight:900}.p li::before{content:"+";color:#5ad17a}.c li::before{content:"−";color:#ff5a4f}` +
   `.go{grid-area:go;justify-self:center;min-width:min(320px,80vw);padding:clamp(12px,2vh,18px) 48px;border:0;background:linear-gradient(#ff9a4a,#e8590c);box-shadow:0 10px 30px -8px #e8590ccc;` +
   `font:900 clamp(18px,3vh,24px)/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff}.go:hover{filter:brightness(1.1)}` +
-  // In a match (`now`): no second renderer beside the game's (the user, 2026-11-25), which draws
-  // the big picture alone (paint()): the tiles are words without a head shot, and the way back is
-  // left of Apply.
-  // The logo's place stays, empty: the page may show something of its own there (the demo's bar).
-  `.ag h6{visibility:hidden}.ag .tl canvas{display:none}.ag .tl button{grid-template:1fr/auto 1fr;padding-left:20px;max-height:92px}.ag .tl b,.ag .tl small{align-self:center}` +
-  `.bk{grid-area:go;justify-self:start;align-self:center;padding:10px 14px;font-size:15px;font-weight:700;color:#8d9aa7}.bk:hover{color:#fff}` +
   // Too narrow for three columns: the panel under the picture.
   `@container (max-width:900px){.lb{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}main{grid-template:"pic" minmax(0,1fr) "info" minmax(0,1fr)/minmax(0,1fr)}}` +
   // The renderer's own canvas: the size of the picture, under it, never seen (portrait() copies from it).
@@ -166,34 +161,25 @@ const load = (): Partial<Cast> => {
 
 export interface Lobby {
   destroy(): void;
-  /**
-   * In a match: the game's frame at `now` (ms) offers its renderer. `draw` is asked for the picture
-   * of the choice shown, HZ times a second at most, and says whether it drew it.
-   */
-  paint(now: number, draw: (into: HTMLCanvasElement, c: Cast, shot: Shot) => boolean): void;
 }
 
 /**
  * Shows the character screen in `container` for the map `def` (the classes it offers, its sky);
- * `start` hears the whole choice on Start, after the screen is gone. `now`: opened again in a
- * match from the pause menu (the user, 2026-11-25), over the game, on what the player wears: no
- * renderer of its own (the game's draws the big picture, paint()), no head shots on the tiles, Apply
- * for Start and a way back (Escape too) that changes nothing.
+ * `start` hears the whole choice on Start, after the screen is gone. The choice is made here, before
+ * the match, and kept for all of it: no part of the game's menu changes it (the user, 2026-12-16).
  */
 export const createLobby = (
   container: HTMLElement,
   def: WorldDef,
   start: (c: Cast) => void,
-  now?: Partial<Cast>,
   /** The class the screen opens on, over the saved one (TinyFpsOptions.role). */
   role?: number,
   /** Offers only `role`'s tile (TinyFpsOptions.lockRole), as the map plays it. */
   lock = false,
 ): Lobby => {
   const roles = offered(def, lock ? role : undefined);
-  const again = !!now;
   // A part the player never picked is undefined in a match (JSON drops it): the default stays.
-  const was = JSON.parse(JSON.stringify(now ?? load())) as Partial<Cast>;
+  const was = JSON.parse(JSON.stringify(load())) as Partial<Cast>;
   let c: Cast = {
     body: 0,
     tone: 0,
@@ -210,14 +196,11 @@ export const createLobby = (
     c.hair = 0;
   }
   const host = document.createElement('div');
-  // In a match the host is a child of the game's screen, over its menu and its death screen.
-  host.style.cssText = again
-    ? 'position:absolute;inset:0;z-index:4;background:none;text-shadow:none'
-    : 'width:100%;height:100%';
+  host.style.cssText = 'width:100%;height:100%';
   const root = host.attachShadow({ mode: 'open' });
   const radio = (label: string, extra = '') => `<button role="radio" ${extra}>${label}</button>`;
   root.innerHTML =
-    `<style>${CSS}</style><div class="lb${again ? ' ag' : ''}"><h6>TINY FPS</h6><h2>Select your character</h2>` +
+    `<style>${CSS}</style><div class="lb"><h6>TINY FPS</h6><h2>Select your character</h2>` +
     `<div class="side"><div role="radiogroup" aria-label="Class" class="tl">${roles
       .map(r =>
         radio(
@@ -225,21 +208,23 @@ export const createLobby = (
         ),
       )
       .join('')}</div></div>` +
-    `<main><figure role="img"><canvas></canvas><span>Loading</span></figure><div class="in">` +
+    `<main><figure role="img"><canvas></canvas><span>Loading</span></figure><div class="in"><div class="rk"></div>` +
     `<div class="look"><div><h4>Body</h4><div role="radiogroup" aria-label="Body">${CAST.map(n => radio(n)).join('')}</div></div>` +
     `<div><h4>Skin</h4><div role="radiogroup" aria-label="Skin" class="sw">${TONES.map((t, i) =>
       radio('', `aria-label="Skin ${i + 1}" style="background:${swatch(t)}"`),
     ).join('')}</div></div>` +
     `<div><h4>Hair</h4><div role="radiogroup" aria-label="Hair"></div></div></div>` +
     `<div class="tr"><div><h4>Strengths</h4><ul class="p"></ul></div><div><h4>Weaknesses</h4><ul class="c"></ul></div></div></div></main>` +
-    (again ? `<button class="bk">← Back</button>` : '') +
-    `<button class="go">${again ? 'Apply' : 'Start'}</button><canvas class="gl"></canvas></div>`;
+    `<button class="go">Start</button><canvas class="gl"></canvas></div>`;
   container.append(host);
   const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
   const [tiles, bodies, skins, hairs] = [
     ...root.querySelectorAll<HTMLElement>('[role=radiogroup]'),
   ];
   const look = $<HTMLElement>('.look');
+  let rank = $<HTMLElement>('.rk');
+  /** The profile's XP, read once: the screen shows the rank he joins with. */
+  const xp = loadProfile().xp;
   const [figure, loader] = [$<HTMLElement>('figure'), $<HTMLElement>('figure span')];
   const picture = $<HTMLCanvasElement>('figure canvas');
   const gl = $<HTMLCanvasElement>('.gl');
@@ -283,6 +268,14 @@ export const createLobby = (
     hairs.parentElement!.hidden = helmet || c.role == ROLE.NINJA;
     const t = TRAITS[c.role!];
     figure.setAttribute('aria-label', t.name);
+    // The profile's rank, its XP and what the class gets at each rank (profile/panel.ts).
+    // The panel comes in a chunk of its own (the user, 2026-12-16): the screen shows without it.
+    const role = c.role!;
+    void import('../profile/panel').then(({ rankPanel }) => {
+      if (!gone && c.role === role) {
+        rank.replaceWith((rank = rankPanel(role, xp)));
+      }
+    });
     pros.innerHTML = t.pros.map(s => `<li>${s}</li>`).join('');
     cons.innerHTML = t.cons.map(s => `<li>${s}</li>`).join('');
   };
@@ -396,64 +389,60 @@ export const createLobby = (
       }
     }
   };
-  // In a match the screen has no renderer: the game's stays the only one (paint()). Its builds
-  // (warmSteps()) run a task at a time first, so the page answers and its loader turns meanwhile.
-  const timer =
-    again ||
-    setTimeout(
-      () =>
-        // The classes' models and the weapons' code first (classes/kit.ts, weapons/kit.ts): the
-        // portraits draw them.
-        withClasses(() =>
-          withWeapons(() =>
-            stepwise(
-              warmSteps(undefined, roles.includes(ROLE.HUNTER)),
-              () => {
-                fit();
-                // The studio is drawn as the city: with Highline's look, which comes in its chunk.
-                const made = (d: Decor) => {
-                  if (gone) {
-                    return;
-                  }
-                  try {
-                    const r = createRenderer(gl, studio, d);
-                    // The picture in the pixel-art mode when it is on (options/pixel.ts), as in a
-                    // match. The renderer goes to tick() only once the mode's chunk is in, so the
-                    // loader stays up instead of a second of classic picture first (the user,
-                    // 2026-12-16).
-                    const asked = pixelOn();
-                    const take = () => {
-                      if (gone) {
-                        r.destroy();
-                        return;
-                      }
-                      rd = r;
-                      // The mode switched while the chunk came (onPixel() below had no renderer).
-                      if (pixelOn() != asked) {
-                        void r.pixel(pixelOn()).then(() => (next = 0));
-                      }
-                    };
-                    void (asked ? r.pixel(true) : Promise.resolve()).then(take, take);
-                  } catch {
-                    loader.textContent = 'WebGL2 is not available';
-                  }
-                };
-                const came = decor(studio.def);
-                if (came instanceof Promise) {
-                  void came.then(made, () => made(BARE));
-                } else {
-                  made(came);
+  // The renderer's builds (warmSteps()) run a task at a time first, so the page answers and its
+  // loader turns meanwhile.
+  const timer = setTimeout(
+    () =>
+      // The classes' models and the weapons' code first (classes/kit.ts, weapons/kit.ts): the
+      // portraits draw them.
+      withClasses(() =>
+        withWeapons(() =>
+          stepwise(
+            warmSteps(undefined, roles.includes(ROLE.HUNTER)),
+            () => {
+              fit();
+              // The studio is drawn as the city: with Highline's look, which comes in its chunk.
+              const made = (d: Decor) => {
+                if (gone) {
+                  return;
                 }
-              },
-              () => !gone,
-            ),
+                try {
+                  const r = createRenderer(gl, studio, d);
+                  // The picture in the pixel-art mode when it is on (options/pixel.ts), as in a
+                  // match. The renderer goes to tick() only once the mode's chunk is in, so the
+                  // loader stays up instead of a second of classic picture first (the user,
+                  // 2026-12-16).
+                  const asked = pixelOn();
+                  const take = () => {
+                    if (gone) {
+                      r.destroy();
+                      return;
+                    }
+                    rd = r;
+                    // The mode switched while the chunk came (onPixel() below had no renderer).
+                    if (pixelOn() != asked) {
+                      void r.pixel(pixelOn()).then(() => (next = 0));
+                    }
+                  };
+                  void (asked ? r.pixel(true) : Promise.resolve()).then(take, take);
+                } catch {
+                  loader.textContent = 'WebGL2 is not available';
+                }
+              };
+              const came = decor(studio.def);
+              if (came instanceof Promise) {
+                void came.then(made, () => made(BARE));
+              } else {
+                made(came);
+              }
+            },
+            () => !gone,
           ),
         ),
-      50,
-    );
-  if (!again) {
-    raf = requestAnimationFrame(tick);
-  }
+      ),
+    50,
+  );
+  raf = requestAnimationFrame(tick);
 
   // The mode switched (P below, or the Options tab): the picture drawn again in it at once. A match's
   // renderer switches itself (play/match.ts); the screen's own is switched here.
@@ -488,27 +477,12 @@ export const createLobby = (
   const onKey = (e: KeyboardEvent) => {
     if (e.code == 'Enter' && !(e.composedPath()[0] instanceof HTMLButtonElement)) {
       go();
-    } else if (e.code == 'Escape' && again) {
-      destroy();
     } else if (e.code == 'KeyP' && !e.repeat) {
       // P flips the pixel-art mode, as in a match (play/input.ts), whose keys sleep under the screen.
       setPixel(!pixelOn());
     }
   };
   document.addEventListener('keydown', onKey);
-  if (again) {
-    $<HTMLElement>('.bk').onclick = destroy;
-  }
   $<HTMLElement>('.go').onclick = go;
-  return {
-    destroy,
-    paint(at, draw) {
-      if (!gone && picture.height && at >= next) {
-        next = Math.max(next, at - 1000 / HZ) + 1000 / HZ;
-        if (draw(picture, c, { ...FULL, ...ARMED[c.role!] })) {
-          loader.hidden = true;
-        }
-      }
-    },
-  };
+  return { destroy };
 };

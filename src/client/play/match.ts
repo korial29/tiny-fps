@@ -16,7 +16,10 @@ import { createPredictor } from './predict';
 import { createPacing } from './pacing';
 import { BARE, createRenderer } from '../render';
 import { STEPS } from '../hud/loading';
-import { createLobby } from '../hud/lobby';
+import { createXpEvents } from '../profile/events';
+import { createXpBar } from '../profile/bar';
+import { createRun } from '../profile/run';
+import { createProfile } from '../profile/store';
 import type { Overture } from '../overture/overture';
 import type { Renderer } from '../render';
 import { targetingPhysics } from '../vehicle/targeting-physics';
@@ -75,14 +78,6 @@ export const play = (
       document.exitPointerLock?.();
       quit();
     },
-    // After the character screen, the pause menu's Character opens that screen again (the user,
-    // 2026-11-25), over the paused game, on what the player wears.
-    cast
-      ? () => {
-          s.recast?.destroy();
-          s.recast = createLobby(screen, world.def, pick, s.worn, lock, lock !== undefined);
-        }
-      : undefined,
     quitNote,
   );
 
@@ -155,6 +150,13 @@ export const play = (
   } catch {
     // No WebGL2: stay connected, say so on the title screen.
   }
+  // The profile's XP bar over the match, and the XP of each of the own deeds (profile/).
+  const profile = createProfile();
+  const xpHud = createXpBar(screen, profile);
+  const xp = createXpEvents(
+    createRun(profile, g => xpHud.gain(g)),
+    profile,
+  );
   const bases = world.def.teams.map(t => t.base);
   const lists = { bases };
   /** What the own player picked, as last told or answered: drawn at once, and sent to the host, whose roster dresses everyone. */
@@ -171,6 +173,7 @@ export const play = (
     screen,
     () => s.names,
     () => s.colors,
+    () => s.ranks,
   );
   const team = (id: number) => s.teams.get(id);
   /** Survival: a fallen xenomorph's body goes after a while. */
@@ -225,7 +228,6 @@ export const play = (
     hunt,
     vision,
     targeting: undefined,
-    recast: undefined,
     lock,
     started: cast,
     played: false,
@@ -237,6 +239,7 @@ export const play = (
     colors: new Map<number, string>(),
     names: new Map<number, string>(),
     teams: new Map<number, number>(),
+    ranks: new Map<number, number>(),
     picked,
     /** What he wears, the parts he never picked as his id gives them: what the character screen opens on. */
     worn: picked,
@@ -289,6 +292,8 @@ export const play = (
     label,
     count,
     beast,
+    xp,
+    send: m => ws.send(JSON.stringify(m)),
     // The own gun kill's hit-stop: the melee's drawn clock, never the steps.
     stop: t => parts.melee.hold(t),
   });
@@ -328,7 +333,7 @@ export const play = (
       preview.clear();
       document.removeEventListener('keydown', onKey);
       botcam.destroy();
-      s.recast?.destroy();
+      xpHud.destroy();
       ctl.destroy();
       audio.destroy();
       unpixel();

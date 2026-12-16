@@ -46,7 +46,7 @@ describe('the deathmatch result', () => {
     const rows = [...screen.querySelectorAll('section tr')].slice(1);
     expect(rows.map(r => r.firstElementChild!.textContent)).toEqual(['p1', 'p2', 'p0', 'p3']);
     expect((rows[0] as HTMLElement).style.color).not.toBe('');
-    hud.ranking([{ id: 1, name: 'p1', color: playerColor(3), frags: 9, place: 1 }], 1);
+    hud.ranking([{ id: 1, name: 'p1', color: playerColor(3), frags: 9, rank: 1, place: 1 }], 1);
     expect(screen.querySelectorAll('hgroup bdo')).toHaveLength(1);
     expect(screen.querySelector('nav span')!.textContent).toBe('1STYOU9');
     setLook('ctf');

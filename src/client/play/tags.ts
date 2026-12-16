@@ -5,6 +5,7 @@ import type { build } from '../../shared/world';
 import type { Renderer } from '../render';
 import { XENO_COLOR } from '../../shared/survival';
 import { KIND } from '../../shared/survival/crawler/data';
+import { insigniaImg } from '../profile/insignia';
 import { kindOf } from '../survival/crawler/kin';
 
 /**
@@ -19,11 +20,15 @@ export const createTags = (
   screen: HTMLElement,
   names: () => Map<number, string>,
   colors: () => Map<number, string>,
+  /** Each player's rank, from the roster: his insignia stands left of his name (the user, 2026-12-16). */
+  ranks: () => Map<number, number> = () => new Map(),
 ) => {
   /** Tags above the others, by player id. */
   const tags = new Map<number, HTMLElement>();
   const label = (id: number, el: HTMLElement) => {
-    el.textContent = names().get(id) ?? '';
+    const r = ranks().get(id);
+    // A zombie or a crawler (no roster rank) has none.
+    el.replaceChildren(...(r ? [insigniaImg(r, 2, true)] : []), names().get(id) ?? '');
     el.style.color = tagColor(id, colors());
   };
   const tag = (id: number) => {

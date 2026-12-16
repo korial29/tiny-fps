@@ -15,7 +15,7 @@ import {
 } from '../../shared/ninja/constants';
 
 /** The menu of a game paused by Escape (the user, 2026-11-12): play on, then the two parts of the title screen it opens, then leave. */
-export const PAUSE = ['Resume', 'Controls', 'Character', 'Options', 'Quit'];
+export const PAUSE = ['Resume', 'Controls', 'Options', 'Quit'];
 
 /** The tabs of the title screen's menu, the first one shown first. */
 export const TABS = ['Game', 'Controls', 'Options'];

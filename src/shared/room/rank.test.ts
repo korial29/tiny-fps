@@ -132,6 +132,21 @@ describe('ranks through the room', () => {
     expect(roster(a).players[0]).toMatchObject({ role: ROLE.NINJA, body: 1, rank: 5 });
   });
 
+  it('takes a new rank on the end screen only, clamped, and arms the next match with it', () => {
+    const { room, join, state } = setup();
+    const a = join({ rank: 1, role: ROLE.MARINE });
+    room.receive(a, JSON.stringify({ t: 'body', body: 0, role: ROLE.MARINE, rank: 7 }));
+    expect(roster(a).players[0]).toMatchObject({ rank: 1 });
+    expect(state(a).rockets).toBe(-1);
+    room['ctf'].over = true;
+    room.receive(a, JSON.stringify({ t: 'body', body: 0, role: ROLE.MARINE, rank: 99 }));
+    expect(roster(a).players[0]).toMatchObject({ rank: 10 });
+    room.receive(a, JSON.stringify({ t: 'body', body: 0, role: ROLE.MARINE }));
+    expect(roster(a).players[0]).toMatchObject({ rank: 10 });
+    room['restart']([...room['peers'].values()] as never);
+    expect(state(a)).toMatchObject({ rockets: ROCKET_MAX, blade: true, hp: HP_MAX + 4 });
+  });
+
   it('tells every player each one’s rank in the roster: the join’s, clamped, and the bots’ from their skill', () => {
     const { join } = setup();
     const ranks = [7, 12, 0, 2.5, 'x', undefined];

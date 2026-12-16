@@ -3,7 +3,7 @@ import { EXEC } from '../../shared/constants/health';
 import { INTERP_DELAY } from '../../shared/constants/core';
 import { FRAG, parseText } from '../../shared/protocol/text';
 import { decodeSnapshot } from '../../shared/protocol/decode';
-import type { ServerText } from '../../shared/protocol/text';
+import type { ClientText, ServerText } from '../../shared/protocol/text';
 import { MODE } from '../../shared/types';
 import type { Choice, PlayerInfo, Snapshot, SocketLike } from '../../shared/types';
 import { ROLE, buildOf, kitOf, roleOf } from '../../shared/kit';
@@ -44,6 +44,7 @@ import type { createTracer } from '../beams';
 import type { createWatch } from './watch';
 import { rocketOf } from '../../shared/rocket/shells';
 import { setWave } from '../survival/look';
+import type { XpEvents } from '../profile/events';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, setKin } from '../survival/crawler/kin';
 
@@ -61,6 +62,8 @@ export interface NetState {
   colors: Map<number, string>;
   names: Map<number, string>;
   teams: Map<number, number>;
+  /** Each player's rank, from the roster (bots included). */
+  ranks: Map<number, number>;
   /** The one class he may be, when it is locked. */
   lock: number | undefined;
   /** What the own player picked, as last told or answered. */
@@ -105,6 +108,10 @@ export interface NetDeps {
   label: (id: number, el: HTMLElement) => void;
   count: HTMLElement;
   beast: (id: number) => boolean;
+  /** The own deeds' XP (profile/events.ts). */
+  xp: XpEvents;
+  /** Sends a message to the host. */
+  send: (m: ClientText) => void;
   /** A hit-stop of the drawn clock only, seconds (Melee.hold). */
   stop?: (seconds: number) => void;
 }
@@ -132,6 +139,8 @@ export const createNet = (
     label,
     count,
     beast,
+    xp,
+    send,
     stop,
   }: NetDeps,
 ): NonNullable<SocketLike['onmessage']> => {
@@ -196,6 +205,7 @@ export const createNet = (
           if (line) {
             hud.banner(line.text, line.team);
           }
+          xp.beat(beat, st.match, s, st.you);
           if (beat.kind == 'start') {
             hud.frags(0);
             hud.hurtArcs(0, 0, 0, 0, false);
@@ -264,10 +274,12 @@ export const createNet = (
     if (m?.t == 'roster') {
       st.roster = m.players;
       setWave(m.wave ?? 0);
+      xp.wave(m.wave ?? 0);
       setKin(m.players);
       st.colors = new Map(st.roster.map(p => [p.id, p.color]));
       st.names = new Map(st.roster.map(p => [p.id, p.name]));
       st.teams = new Map(st.roster.map(p => [p.id, p.team]));
+      st.ranks = new Map(st.roster.map(p => [p.id, p.rank ?? 1]));
       tags.forEach((el, id) => label(id, el));
       rd?.wear(
         new Map(st.roster.map(p => [p.id, buildOf(p, world.def)])),
@@ -327,6 +339,7 @@ export const createNet = (
         st.roster.find(p => p.id == id)?.team ?? 0,
       ];
       hud.feed(who(m.by), who(m.who), m.how, m.arm);
+      xp.frag(m, st.you, id => st.teams.get(id));
       // The weapon that put him down throws his limp body its own way (ragdoll/blows.ts).
       tell(m.who, m.how, !!st.match?.players.find(q => q.id == m.by)?.rifled);
       // A glory kill: heard where the victim lies (the user, 2026-11-16).
@@ -374,7 +387,18 @@ export const createNet = (
         taunts.frag(m, st.you.id, performance.now() / 1000);
       }
     } else if (m?.t == 'end') {
-      st.ended = { score: m.score, players: m.players, wave: m.wave, lost: m.lost, top: m.top };
+      st.ended = {
+        score: m.score,
+        players: m.players,
+        wave: m.wave,
+        lost: m.lost,
+        top: m.top,
+        // The own XP of the match and every player's rank, for the end screen.
+        xp: xp.end(m, st.you),
+        ranks: st.ranks,
+      };
+      // The match is over: the host takes the profile's rank now (a promotion), for the next spawn.
+      send({ t: 'body', ...st.picked, rank: xp.rank() });
       if (m.top) {
         // Deathmatch: the line follows the ids at the top.
         audio.say(endLine(m.top, st.you.id));

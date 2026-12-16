@@ -437,7 +437,7 @@ describe('createHud', () => {
     it('styles the title screen under its own tag, the key caps too: the weapon slots keep theirs', () => {
       expect(HUD_CSS).toContain('aside kbd{');
       expect(HUD_CSS).not.toMatch(/[}`]kbd\{/);
-      expect(HUD_CSS).toContain('aside article[hidden],aside .mx form[hidden]{display:none}');
+      expect(HUD_CSS).toContain('aside article[hidden]{display:none}');
     });
   });
 });

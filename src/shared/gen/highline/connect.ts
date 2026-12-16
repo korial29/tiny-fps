@@ -7,7 +7,19 @@ import type { Leg, P } from '../../routes/legs';
 import { TEX } from '../../types';
 import type { Brush } from '../../world';
 import type { Draw } from '../random';
-import { CLEAR, LAND, RUN_UP, SLAB, STRIP, TAKE_OFF, TRIES, TRIM_H, WAY } from './data';
+import {
+  CLEAR,
+  LAND,
+  RAIL,
+  RAIL_H,
+  RUN_UP,
+  SLAB,
+  STRIP,
+  TAKE_OFF,
+  TRIES,
+  TRIM_H,
+  WAY,
+} from './data';
 import { runOf } from './plan';
 import type { Block, Link, Plan, Rect, Vec3 } from './types';
 
@@ -56,16 +68,23 @@ const crossing = (l: Link, blocks: Block[], o: number): [Brush[], Jump[]] => {
   const [e0, e1] = l.e;
   const hi = l.low === l.a ? l.b : l.a;
   const [h0, h1] = [blocks[l.low].h, blocks[hi].h];
-  const corner = (u: number, y: number): Vec3 => {
-    const [x, z] = at(l.axis, u, o);
+  const pt = (u: number, v: number, y: number): Vec3 => {
+    const [x, z] = at(l.axis, u, v);
     return [x, y, z];
   };
-  const far = (u: number, y: number): Vec3 => {
-    const [x, z] = at(l.axis, u, o + WAY);
-    return [x, y, z];
-  };
+  // A parapet each side over the gap, from `y0` to `y1`: nobody is knocked off a crossing.
+  const rails = (y0: number, y1: number, tex: number) => [
+    box(pt(e0, o - RAIL, y0), pt(e1, o, y1), tex),
+    box(pt(e0, o + WAY, y0), pt(e1, o + WAY + RAIL, y1), tex),
+  ];
   if (l.kind === 'bridge') {
-    return [[box(corner(e0, h0 - SLAB), far(e1, h0), TEX.STEEL)], []];
+    return [
+      [
+        box(pt(e0, o, h0 - SLAB), pt(e1, o + WAY, h0), TEX.STEEL),
+        ...rails(h0 - SLAB, h0 + RAIL_H, TEX.STEEL),
+      ],
+      [],
+    ];
   }
   if (l.kind === 'stairs') {
     const [lo, up] = h0 < h1 ? [h0, h1] : [h1, h0];
@@ -74,8 +93,9 @@ const crossing = (l: Link, blocks: Block[], o: number): [Brush[], Jump[]] => {
     const [a, b] = h0 < h1 ? [e1 - run, e1] : [e0 + run, e0];
     return [
       [
-        box(corner(e0, BASE), far(e1, lo), TEX.CONCRETE),
+        box(pt(e0, o, BASE), pt(e1, o + WAY, lo), TEX.CONCRETE),
         ...stairs(l.axis, a, b, o, o + WAY, lo, up, lo),
+        ...rails(BASE, up + RAIL_H, TEX.CONCRETE),
       ],
       [],
     ];
@@ -118,6 +138,10 @@ export const connect = (d: Draw, p: Plan): { brushes: Brush[]; jumps: Jump[] } |
       }
       p.blocks[l.low].kept.push(zl);
       p.blocks[hi].kept.push(zh);
+      // The parapets open onto the crossing's lane, its rails taking over from them.
+      const gap: [number, number] = [o, o + WAY];
+      p.blocks[l.low].open.push([l.axis === 2 ? 3 : 2, ...gap]);
+      p.blocks[hi].open.push([l.axis === 2 ? 1 : 0, ...gap]);
       const [b, j] = crossing(l, p.blocks, o);
       brushes.push(...b);
       jumps.push(...j);

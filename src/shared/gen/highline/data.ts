@@ -43,8 +43,11 @@ export const DESCENT = [-1, -1, 0, 0, 1];
 /** The levels (indices in LEVELS) of the buildings beside the tower: within a stair of its deck. */
 export const TOWER_SIDE = [2, 3];
 
-/** The chance a side building of a row (not the tower's) is left out, one a half at most. */
-export const VOID = 0.25;
+/**
+ * The chance a side building of a row (not the tower's) is left out, one a half at most, by the
+ * rows drawn: always with the most, so that a half keeps fewer buildings than Highline's.
+ */
+export const VOID = [0.35, 1];
 /** The chance a crossing beyond the ones that join every building is built. */
 export const EXTRA = 0.45;
 
@@ -55,7 +58,10 @@ export const MAX_GAP = 8;
 /** The most a stair climbs, roof to roof: eleven steps, two levels or the tower's deck over the third. */
 export const MAX_CLIMB = 5;
 /** A bridge's, a stair's and a jump's lane width. */
-export const WAY = 3;
+export const WAY = 4;
+/** The parapets each side of a bridge or a stair over its gap: thick, and high over the top step. */
+export const RAIL = 0.3;
+export const RAIL_H = 1.1;
 /** A step's depth: as Highline's stairs, some 0.9 m a step of at most RISE. */
 export const TREAD = 0.9;
 /** A bridge's slab, under its top. */
@@ -67,19 +73,42 @@ export const TAKE_OFF = 0.4;
 export const LAND = 2.5;
 /** The team's accent at a jump's take-off: a strip this deep along the edge. */
 export const STRIP = 0.6;
-/** A team trim round the tower's deck: its width and how proud of the deck it stands. */
-export const TRIM = 0.5;
+/** A jump's team strips: how proud of the roof they stand. */
 export const TRIM_H = 0.12;
+/**
+ * The parapets round the roofs (edges.ts), RAIL thick: over a step (STEP_H), so a runner stops
+ * against one, and under a vault (VAULT_HIGH), so it never hides a body crouched behind it.
+ */
+export const PARAPET_H = 1;
 
 /** Cover crates a building's roof gets, their side and their height (a body jumps onto 1.6 m). */
 export const CRATES: Range = [1, 3];
 export const CRATE_SIDE: Range = [2.5, 3.5];
 export const CRATE_H: Range = [1.1, 1.5];
+/**
+ * Huts a roof gets (a stair head, a plant room), their side and their height: tall enough to hide
+ * a body and break the long sights across the roofs, too tall to climb (PULL).
+ */
+export const HUTS: Range = [1, 2];
+export const HUT_SIDE: Range = [4, 7];
+export const HUT_H: Range = [3, 4.5];
+/**
+ * The tall buildings filling the street between two roofs of a row with no crossing (walls.ts):
+ * the chance of one, and how far it rises over the higher roof (out of a climb's reach).
+ */
+export const WALL = 0.75;
+export const WALL_RISE: Range = [6, 12];
+/** The plaza's pylons in line with the streets: half their depth, how far they reach past the street each side, their rise. */
+export const PYLON_HALF = 3;
+export const PYLON_WIDER = 2;
+export const PYLON_RISE: Range = [5, 9];
 /** Metres a crate or a pick-up keeps from its roof's edges. */
 export const INSET = 2.5;
 /** Metres a crate keeps from a crossing's lane and a pick-up, either way. */
 export const CLEAR = 1.5;
 /** Metres a pick-up keeps round itself for the next one (test/pickups.ts: four pack radii). */
 export const SPOT = 2;
+/** Metres either side of the middle column's middle the plaza's armour and rail cell stand. */
+export const LINE_SPREAD = 6;
 /** Draws a crate or a pick-up gets to find a free place before the seed is given up. */
 export const TRIES = 24;

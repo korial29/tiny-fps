@@ -100,7 +100,9 @@ export const plan = (d: Draw): Plan | undefined => {
   at += d.step(ROW_GAP);
   bands.push([at, at + TOWER_DEPTH]);
   const zed = at + TOWER_DEPTH;
-  const hole = d.chance(VOID) ? { col: d.pick([0, 2]), row: d.int([0, rows - 1]) } : undefined;
+  const hole = d.chance(VOID[rows - ROWS[0]])
+    ? { col: d.pick([0, 2]), row: d.int([0, rows - 1]) }
+    : undefined;
   const blocks: Block[] = [];
   const add = (col: number, row: number, kind: Block['kind'], h: number) => {
     const [z0, z1] = bands[row];
@@ -111,6 +113,7 @@ export const plan = (d: Draw): Plan | undefined => {
       col,
       row,
       kept: [],
+      open: [],
     });
   };
   add(1, rows, 'tower', DECK);
@@ -143,6 +146,7 @@ export const plan = (d: Draw): Plan | undefined => {
     col: -1,
     row: -1,
     kept: [],
+    open: [],
   });
   const all: Link[] = [];
   blocks.forEach((_, a) =>

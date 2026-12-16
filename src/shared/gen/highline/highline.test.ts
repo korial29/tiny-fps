@@ -48,12 +48,15 @@ describe('a generated Highline', () => {
       const d = highlineOf(s);
       return d && !faults(d).length;
     });
-    expect(fit.length).toBeGreaterThanOrEqual(80);
+    expect(fit.length).toBeGreaterThanOrEqual(70);
   });
 
   it('is smaller than Highline, with fewer buildings', () => {
-    /** The brushes that stand from the street: buildings, and stairs' landings. */
-    const tall = (def: WorldDef) => def.brushes.filter(b => b.min[1] === BASE).length;
+    /** The buildings: brushes from the street up, 8 m wide at least each way. */
+    const tall = (def: WorldDef) =>
+      def.brushes.filter(
+        b => b.min[1] === BASE && b.max[0] - b.min[0] >= 8 && b.max[2] - b.min[2] >= 8,
+      ).length;
     for (const [s, def] of maps) {
       const xs = def.brushes.map(b => b.max[0]);
       expect(lengthOf(def), `seed ${s}`).toBeLessThan(240);

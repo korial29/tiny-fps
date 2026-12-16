@@ -15,6 +15,12 @@ export interface Block {
   row: number;
   /** What crates and pick-ups keep off on its roof: crossings' lanes, pick-ups, crates. */
   kept: Rect[];
+  /**
+   * The openings of its edges onto crossings, the parapet left out there (edges.ts): the edge as
+   * an index in `q` (0 the low x side, 1 the low z, 2 the high x, 3 the high z), then the
+   * stretch along it.
+   */
+  open: [edge: number, from: number, to: number][];
 }
 
 /** A crossing between two blocks across a gap along `axis` (0: x, 2: z), over `span` of the other axis. */

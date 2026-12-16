@@ -12,6 +12,9 @@ import type { Conn, PlayerState } from './types';
 
 const MATCHES = Number(process.env.BOTMATCH ?? 0);
 const MAP = process.env.BOTMATCH_MAP ?? 'highline';
+/** A generated variant of the map (Rules.seed, gen/): match n plays the seed's n-th map from it. */
+const SEED =
+  process.env.BOTMATCH_SEED === undefined ? undefined : Number(process.env.BOTMATCH_SEED);
 /** Minutes a match is played, at most: a match that ends sooner starts again. */
 const MINUTES = Number(process.env.BOTMATCH_MINUTES ?? 16);
 /** Ticks without a metre of way that make a block. */
@@ -48,7 +51,12 @@ interface Tally {
  * the bots come, and lies down for the whole match (a lying player touches no flag, nobody shoots him).
  */
 const play = (n: number): Tally => {
-  const room = new Room({ bots: 9, map: MAP, botSkill: n % 8 });
+  const room = new Room({
+    bots: 9,
+    map: MAP,
+    botSkill: n % 8,
+    ...(SEED === undefined ? {} : { seed: SEED + n }),
+  });
   let last: ArrayBuffer | undefined;
   let frags = 0;
   const how = new Map<number, number>();
@@ -206,7 +214,7 @@ describe.skipIf(!MATCHES)('bot matches', () => {
     );
     writeFileSync(
       process.env.BOTMATCH_OUT ?? 'node_modules/.cache/botmatch.json',
-      JSON.stringify({ map: MAP, mean, all }),
+      JSON.stringify({ map: MAP, seed: SEED, mean, all }),
     );
     expect(all).toHaveLength(MATCHES);
   }, 3_600_000);

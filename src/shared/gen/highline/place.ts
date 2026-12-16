@@ -1,13 +1,24 @@
 // What stands on a generated Highline half's roofs (plan.ts): the tower's spawns, flag and racks,
 // the routes' racks and packs, and the cover crates, each on a free spot of its roof.
 // No DOM, no Node API.
-import { box, pad, row } from '../../highline/brushes';
-import { RED } from '../../highline/constants';
+import { box, row } from '../../highline/brushes';
 import { TEX } from '../../types';
 import type { Brush, Spawn } from '../../world';
 import type { Draw } from '../random';
 import { overlaps } from './connect';
-import { CLEAR, CRATE_H, CRATE_SIDE, CRATES, INSET, SPOT, TRIES, TRIM, TRIM_H } from './data';
+import {
+  CLEAR,
+  CRATE_H,
+  CRATE_SIDE,
+  CRATES,
+  HUT_H,
+  HUT_SIDE,
+  HUTS,
+  INSET,
+  LINE_SPREAD,
+  SPOT,
+  TRIES,
+} from './data';
 import type { Block, Plan, Vec3 } from './types';
 
 /** Metres from the tower's back to its spawns' rows and its flag, and from the flag to its two racks. */
@@ -33,7 +44,7 @@ export interface Placed {
   cells: Vec3[];
   /** On the centre line: a pack, an ammo pack, a rail cell and an armour, each its own twin. */
   line: { packs: Vec3[]; ammo: Vec3[]; cells: Vec3[]; vests: Vec3[] };
-  /** The tower's trims and the crates of the half; the plaza's crates, written with their twins. */
+  /** The crates of the half; the plaza's, written with their twins. */
   brushes: Brush[];
   plaza: Brush[];
 }
@@ -52,10 +63,17 @@ const spot = (d: Draw, b: Block): Vec3 | undefined => {
   return undefined;
 };
 
-/** A cover crate on the roof of `b`, kept CLEAR round; none when there is no room. */
-const crate = (d: Draw, b: Block): Brush | undefined => {
+/** The sizes and the look of a crate and of a hut (data.ts). */
+const COVER = {
+  crate: { side: CRATE_SIDE, h: CRATE_H, top: TEX.STEEL, face: TEX.STEEL },
+  hut: { side: HUT_SIDE, h: HUT_H, top: TEX.CONCRETE, face: TEX.CONCRETE },
+};
+
+/** A cover crate or a hut on the roof of `b`, kept CLEAR round; none when there is no room. */
+const crate = (d: Draw, b: Block, kind: keyof typeof COVER = 'crate'): Brush | undefined => {
   const [x0, z0, x1, z1] = b.q;
-  const [w, l, h] = [d.step(CRATE_SIDE), d.step(CRATE_SIDE), d.step(CRATE_H, 0.1)];
+  const c = COVER[kind];
+  const [w, l, h] = [d.step(c.side), d.step(c.side), d.step(c.h, 0.1)];
   for (let k = 0; k < TRIES; k++) {
     const [x, z] = [d.step([x0 + INSET, x1 - INSET - w]), d.step([z0 + INSET, z1 - INSET - l])];
     const q: [number, number, number, number] = [
@@ -66,19 +84,11 @@ const crate = (d: Draw, b: Block): Brush | undefined => {
     ];
     if (!b.kept.some(r => overlaps(r, q))) {
       b.kept.push(q);
-      return box([x, b.h, z], [x + w, b.h + h, z + l], TEX.STEEL);
+      return box([x, b.h, z], [x + w, b.h + h, z + l], c.top, c.face);
     }
   }
   return undefined;
 };
-
-/** The tower's team trims round its deck, as Highline's tower's. */
-const trims = ({ q: [x0, z0, x1, z1], h }: Block): Brush[] => [
-  pad(x0, h, z0, x1, h + TRIM_H, z0 + TRIM, RED),
-  pad(x0, h, z1 - TRIM, x1, h + TRIM_H, z1, RED),
-  pad(x0, h, z0 + TRIM, x0 + TRIM, h + TRIM_H, z1 - TRIM, RED),
-  pad(x1 - TRIM, h, z0 + TRIM, x1, h + TRIM_H, z1 - TRIM, RED),
-];
 
 /** Everything placed on red's half, after the crossings kept their lanes; none when something finds no room. */
 export const place = (d: Draw, p: Plan): Placed | undefined => {
@@ -111,13 +121,15 @@ export const place = (d: Draw, p: Plan): Placed | undefined => {
     ]),
   );
   // The line's own: in the plaza's middle, kept on red's side (their twins are themselves).
-  const [px0, , px1] = plaza.q;
-  const pm = (px0 + px1) / 2;
+  // In line with the columns, off the pylons in line with the streets (walls.ts).
+  const middle = (b: Block) => (b.q[0] + b.q[2]) / 2;
+  const [west, , east] = blocks.filter(b => b.row === tower.row).sort((a, b) => a.col - b.col);
+  const at = (x: number): Vec3[] => [[x, plaza.h, zed]];
   const line = {
-    vests: [[pm, plaza.h, zed]] as Vec3[],
-    packs: [[pm - 10, plaza.h, zed]] as Vec3[],
-    ammo: [[pm + 10, plaza.h, zed]] as Vec3[],
-    cells: [[pm + 20, plaza.h, zed]] as Vec3[],
+    packs: at(middle(west)),
+    vests: at(mid - LINE_SPREAD),
+    cells: at(mid + LINE_SPREAD),
+    ammo: at(middle(east)),
   };
   for (const [x, , z] of Object.values(line).flat()) {
     plaza.kept.push([x - SPOT, z - SPOT, x + SPOT, z + SPOT]);
@@ -144,13 +156,15 @@ export const place = (d: Draw, p: Plan): Placed | undefined => {
   // Cover where there is room: a crate that finds none is left out.
   const crates: Brush[] = [];
   // None on the tower: the gun rack stays in sight of every spawn (test/pickups.ts).
+  // A hut first on each roof, which hides a body, then the crates.
   for (const b of cells) {
-    const n = d.int(CRATES);
-    for (let k = 0; k < n; k++) {
-      crates.push(...[crate(d, b)].filter(c => !!c));
-    }
+    const kinds = [
+      ...Array.from({ length: d.int(HUTS) }, () => 'hut' as const),
+      ...Array.from({ length: d.int(CRATES) }, () => 'crate' as const),
+    ];
+    crates.push(...kinds.map(k => crate(d, b, k)).filter(c => !!c));
   }
-  const pairs = [crate(d, plaza), crate(d, plaza)].filter(c => !!c);
+  const pairs = [crate(d, plaza, 'hut'), crate(d, plaza), crate(d, plaza)].filter(c => !!c);
   return {
     base,
     spawns,
@@ -164,7 +178,7 @@ export const place = (d: Draw, p: Plan): Placed | undefined => {
     ammo,
     cells: charges,
     line,
-    brushes: [...trims(tower), ...crates],
+    brushes: crates,
     plaza: pairs,
   };
 };

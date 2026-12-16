@@ -9,8 +9,10 @@ import { TEX } from '../../types';
 import type { TeamDef, WorldDef } from '../../world';
 import { draws } from '../random';
 import { connect } from './connect';
+import { parapets } from './edges';
 import { place } from './place';
 import { plan } from './plan';
+import { walls } from './walls';
 import type { Vec3 } from './types';
 
 /** The sides a roof's facade takes, drawn a building. */
@@ -21,8 +23,9 @@ export const highlineOf = (seed: number): WorldDef | undefined => {
   const d = draws(seed);
   const p = plan(d);
   const c = p && connect(d, p);
-  const o = p && c && place(d, p);
-  if (!p || !c || !o) {
+  const v = p && c && walls(d, p);
+  const o = p && v && place(d, p);
+  if (!p || !c || !v || !o) {
     return undefined;
   }
   const { zed, width, blocks } = p;
@@ -38,12 +41,17 @@ export const highlineOf = (seed: number): WorldDef | undefined => {
       ),
     ...c.brushes,
     ...o.brushes,
+    ...v.half,
+    ...blocks.filter(b => b.kind !== 'plaza').flatMap(parapets),
   ];
   const [px0, , px1, pz1] = plaza.q;
   const centre = [
     roof(px0, length - pz1, px1, pz1, plaza.h, TEX.CONCRETE),
+    ...parapets(plaza),
+    ...parapets(plaza).map(flip),
     ...o.plaza,
     ...o.plaza.map(flip),
+    ...v.centre,
   ];
   const red: TeamDef = {
     base: o.base,

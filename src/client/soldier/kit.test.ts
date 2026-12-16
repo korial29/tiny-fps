@@ -217,7 +217,7 @@ describe('the ninja', () => {
 
 describe('the Hunter', () => {
   it('draws the complete Hunter model at the player’s feet instead of the Marine skin', () => {
-    // All he finds on the racks carried, so that every part is drawn.
+    // All his weapons carried, so that every part is drawn.
     const r = hold(HUNTER_GEAR, 5);
     r.look = { role: ROLE.HUNTER };
     const out: number[] = [];

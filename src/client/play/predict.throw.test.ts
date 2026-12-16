@@ -21,7 +21,7 @@ import { LAGS, race } from '../../../test/arms';
 
 const { FIRE, SPECIAL, RAIL, RIFLE, FISTS } = KEY;
 
-/** All four of his weapons, as the racks give them. */
+/** All four of his weapons, as his rank gives them. */
 const ARMED: Partial<PlayerState> = {
   ammo: ARROWS,
   mag: 1,

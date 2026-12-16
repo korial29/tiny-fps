@@ -1,6 +1,6 @@
 // The Hunter's wrist laser as it is drawn on his forearm: the body, and in use the blade and the
 // barrels slid out of it, turning.
-import { STRIDE, add } from '../../mesh';
+import { add } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { axis, mul, turn } from '../../rig';
 import type { Quat } from '../../rig';
@@ -58,13 +58,6 @@ export const repeaterAll = (): [key: string, vertices: number[]][] => [
       [barrelKeys[lod][hot], repeaterBarrels(lod, hot)],
     ]),
   ),
-];
-
-/** The whole of it in one piece, its barrels out: over its rack. */
-export const repeaterWhole = (lod: 1 | 2): number[] => [
-  ...repeaterBody(lod, 1),
-  ...repeaterFore(lod),
-  ...repeaterBarrels(lod, 1).map((v, i) => (i % STRIDE < 3 ? v + BORE[i % STRIDE] : v)),
 ];
 
 /** Its muzzle, with the right hand's joint at `hand`, the forearm turned by `q` and the barrels out by `k`. */

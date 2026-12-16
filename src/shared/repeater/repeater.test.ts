@@ -1,10 +1,10 @@
-// The Hunter's wrist laser: its triggers, its rack, its rounds, its rockets and its lock through the room.
+// The Hunter's wrist laser: its triggers, its rank, its rounds, its rockets and its lock through the room.
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
-import { ROCKET_MAX } from '../rocket/constants';
+import { FLAK_MAX } from '../flak/constants';
 import { HUNTER_LASER_LOCK, RIFLE_HITS } from '../constants/guns';
 import { STRIKE, step } from '../gun';
-import { KITS, ROLE } from '../kit';
+import { KITS, ROLE, kitOf } from '../kit';
 import { STILL, spawn } from '../physics';
 import { decodeSnapshot } from '../protocol/decode';
 import { encodeInput } from '../protocol/input';
@@ -30,8 +30,8 @@ const EAST = -Math.PI / 2;
 const ARENA: WorldDef = {
   brushes: [{ min: [-100, -5, -100], max: [100, 1, 100], top: TEX.TILE, side: TEX.BRICK }],
   teams: [
-    { ...duo([[0, 1, 0, EAST]])[0], base: [-60, 1, 4], rocket: [-20, 1, 52] },
-    { ...duo([[40, 1, 0, EAST]])[1], base: [60, 1, 4], rocket: [60, 1, 52], flak: [60, 1, 40] },
+    { ...duo([[0, 1, 0, EAST]])[0], base: [-60, 1, 4] },
+    { ...duo([[40, 1, 0, EAST]])[1], base: [60, 1, 4] },
   ],
   floor: -20,
   sun: { dir: [0, 1, 0], color: [1, 1, 1] },
@@ -51,25 +51,21 @@ const hunter = (over: Partial<PlayerState> = {}): PlayerState =>
   Object.assign(spawn(0, world, 0, 0, KITS[ROLE.HUNTER]), over);
 
 describe('the Hunter’s wrist laser', () => {
-  it('is not on him at the spawn; the rocket rack gives it full, again on each arrival only', () => {
+  it('is not on him at the spawn below rank 6; rank 6 gives it full', () => {
     const p = hunter();
     go(p, LASER);
     expect(p).toMatchObject({ flak: -1, flaked: false, wield: true });
-    Object.assign(p, { x: -20, z: 52 });
-    go(p, LASER);
-    expect(p).toMatchObject({
+    const kit = kitOf(ROLE.HUNTER, ARENA, 6);
+    const q = spawn(0, world, 0, 0, kit);
+    step(q, { seq: 0, keys: LASER, yaw: EAST, pitch: 0 }, world, 0, true, [], kit);
+    expect(q).toMatchObject({
       flak: REPEATER_ROUNDS,
       shells: REPEATER_ROCKETS,
       flaked: true,
       wield: false,
     });
-    go(p, LASER | FIRE, REPEATER_COOL + 1);
-    expect(p.flak).toBe(REPEATER_ROUNDS - 2);
-    p.x = -10;
-    go(p, LASER);
-    p.x = -20;
-    go(p, LASER);
-    expect(p.flak).toBe(REPEATER_ROUNDS);
+    go(q, LASER | FIRE, REPEATER_COOL + 1);
+    expect(q.flak).toBe(REPEATER_ROUNDS - 2);
   });
 
   it('fires salvos while held to its last round, with no reload, recharge or special', () => {
@@ -103,13 +99,13 @@ describe('the Hunter’s wrist laser', () => {
     expect(new Set(pistol)).toEqual(new Set([STRIKE.NONE]));
   });
 
-  it('leaves the marine his rocket launcher and the ninja nothing at that rack', () => {
-    const m = Object.assign(spawn(0, world, 0, 0, KITS[ROLE.MARINE]), { x: -20, z: 52 });
-    go(m, LASER, 1, ROLE.MARINE);
-    expect(m).toMatchObject({ rockets: ROCKET_MAX, flak: -1, flaked: false });
-    const n = Object.assign(spawn(0, world, 0, 0, KITS[ROLE.NINJA]), { x: -20, z: 52 });
-    go(n, LASER, 1, ROLE.NINJA);
-    expect(n).toMatchObject({ flak: -1, flaked: false });
+  it('is the Hunter’s alone at rank 6: the marine gets no laser, the ninja nothing', () => {
+    for (const role of [ROLE.MARINE, ROLE.NINJA]) {
+      const p = spawn(0, world, 0, 0, kitOf(role, ARENA, 6));
+      go(p, LASER, 1, role);
+      expect(p).toMatchObject({ flak: role === ROLE.MARINE ? FLAK_MAX : -1 });
+      expect(p.flak).not.toBe(REPEATER_ROUNDS);
+    }
   });
 });
 

@@ -21,7 +21,7 @@ describe('the ninja’s parry', () => {
    */
   const volley = (n: number, role: number, yaw = WEST, over: Partial<PlayerState> = {}) => {
     const m = match();
-    m.room.receive(m.bob, JSON.stringify({ t: 'body', body: 0, role }));
+    m.cast(m.bob, role);
     const keep = (c: Peer) => ({ shots: m.state(c).shots, hits: m.state(c).hits });
     let [parried, back] = [0, 0];
     for (let k = 0; k < n; k++) {
@@ -52,7 +52,7 @@ describe('the ninja’s parry', () => {
 
   it('sends about PARRY_WIDE of the balls it meets off to a side, as often left as right', () => {
     const m = match();
-    m.room.receive(m.bob, JSON.stringify({ t: 'body', body: 0, role: ROLE.NINJA }));
+    m.cast(m.bob, ROLE.NINJA);
     const turns: number[] = [];
     for (let k = 0; k < 200; k++) {
       m.put(m.cy, 0, 0, { ...GUN, shots: m.state(m.cy).shots });
@@ -90,7 +90,7 @@ describe('the ninja’s parry', () => {
 
   it('parries on the run as well as standing', () => {
     const m = match();
-    m.room.receive(m.bob, JSON.stringify({ t: 'body', body: 0, role: ROLE.NINJA }));
+    m.cast(m.bob, ROLE.NINJA);
     let parried = 0;
     for (let k = 0; k < 30; k++) {
       m.put(m.cy, 0, 0, { ...GUN, shots: m.state(m.cy).shots });
@@ -117,7 +117,7 @@ describe('the ninja’s parry', () => {
 
   it('puts the ball he sends back in the snapshot as his', () => {
     const m = match();
-    m.room.receive(m.bob, JSON.stringify({ t: 'body', body: 0, role: ROLE.NINJA }));
+    m.cast(m.bob, ROLE.NINJA);
     const seen = new Set<number>();
     for (let k = 0; k < 10; k++) {
       m.put(m.cy, 0, 0, { ...GUN, shots: m.state(m.cy).shots });

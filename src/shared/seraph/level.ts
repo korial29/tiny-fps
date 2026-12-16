@@ -3,7 +3,7 @@
 // their brushes and the pieces the sculptor draws (LAYOUT), each in its fixed order.
 import type { Brush, Spawn, WorldDef } from '../world';
 import { both, box, brushOf, flip, flipPoint, ghost, on } from './boxes';
-import { BASE, BLADES, GUNS, PERCH_BOX, RAILS, RIFLES, ROCKETS, SPAWNS } from './camp';
+import { BASE, PERCH_BOX, SPAWNS } from './camp';
 import { ANCHOR, CHAIN_PIECES, chains, DEEP, DECK_BOX, EMBERS } from './chains';
 import { STONE, ZED, type Piece, type Vec3 } from './constants';
 import { fills, LINE_FILLS } from './fill';
@@ -93,12 +93,6 @@ const team = (red: boolean) => {
   return {
     base: side(BASE),
     spawns: red ? SPAWNS : SPAWNS.map(([x, y, z]): Spawn => [x, y, ZED - z, Math.PI]),
-    rack: side(GUNS),
-    blade: side(BLADES),
-    rail: side(RAILS),
-    rifle: side(RIFLES),
-    rocket: side(ROCKETS),
-    flak: side(HELL.flak),
   };
 };
 
@@ -135,7 +129,9 @@ export const SERAPH: WorldDef = {
   // Armour: in the heart's basin, and on a large islet each side.
   vests: both(HELL.vests, VEST),
   furies: [FURY],
-  plates: [PLATE],
+  // The super armour: the guard's on the centre line, and one on each forge islet (the user,
+  // 2026-12-16), a pair, as the large islets carry armour.
+  plates: [PLATE, ...both(HELL.plates)],
   // Hell's crust (hell.ts) catches every fall but into the river of lava, a metre under its surface.
   floor: LEVEL.lava - 1,
   // No `water`: the basin is dry (heart.ts).

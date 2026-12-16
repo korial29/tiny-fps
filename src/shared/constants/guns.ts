@@ -1,8 +1,8 @@
-// The guns: the plasma gun, the Hunter's weapons, the balls, the packs and racks, the rail gun,
+// The guns: the plasma gun, the Hunter's weapons, the balls, the packs, the rail gun,
 // the laser rifle and its grenades.
 import { TICK_HZ } from './core';
 
-/** Shots the rack loads. */
+/** Shots the gun carries, full at the spawn. */
 export const AMMO_MAX = 60;
 /**
  * The magazines (the user, 2026-11-08): the gun fires from a battery in its grip, GUN_MAG shots,
@@ -152,19 +152,21 @@ export const DOWN_TICKS = 120;
 /** Health a pack gives, up to HP_MAX, and seconds before a taken pack is back. */
 export const PACK_HP = 2;
 export const PACK_BACK = 20;
-/** Shots an ammo pack gives, up to AMMO_MAX, and seconds before a taken one is back. */
+/**
+ * Shots an ammo pack gave before the ranks (now it fills every weapon, rank/refill(); the test
+ * harnesses still add it between inputs), and seconds before a taken one is back.
+ */
 export const AMMO_PACK = 20;
 export const AMMO_BACK = 10;
 /** Health packs, ammo packs, rail cells, armours and power-ups a map has at most: the bits of Snapshot.packs. */
 export const PACK_BITS = 48;
-/** Metres from a pack or a rack, feet to point on the floor plane, that take it. */
+/** Metres from a pack, feet to point on the floor plane, that take it. */
 export const PACK_R = 0.9;
-export const RACK_R = 1.2;
-/** Metres the feet may be above or below a pack or a rack to take it. */
+/** Metres the feet may be above or below a pack to take it. */
 export const PICK_H = 1;
 
 /**
- * The rail gun (rail.ts, the user, 2026-11-07), a Tesla gun: taken at the team's third rack with
+ * The rail gun (rail.ts, the user, 2026-11-07), a Tesla gun: carried with
  * RAIL_MAX ticks of lightning, it throws a bolt RAIL_RANGE metres to the first wall or enemy on
  * every step FIRE is held, one tick spent each RAIL_SPEND steps (8 s in all, the user 2026-11-08). The longer it holds an enemy, the
  * faster it hurts (tesla/link.ts, the user, 2026-12-04). Ticks are u8 on the wire.
@@ -211,8 +213,8 @@ export const SLOW_SPEED = 3;
 export const [FIRE_HP, FIRE_TICKS] = [1, 20];
 
 /**
- * The laser rifle (the user, 2026-11-08), held in both hands, after Halo's assault rifle: taken at
- * the team's fourth rack with RIFLE_MAX rounds, it fires while FIRE is held, one round each
+ * The laser rifle (the user, 2026-11-08), held in both hands, after Halo's assault rifle: carried
+ * with RIFLE_MAX rounds, it fires while FIRE is held, one round each
  * RIFLE_COOL ticks (20 a second) from a power cell of RIFLE_CLIP (RIFLE_RELOAD to swap). Each shot
  * is a red ball at RIFLE_SPEED, RIFLE_RANGE metres along the look, off it by up to RIFLE_STRAY radians as
  * the fire is held, in a pattern of the shot count (RIFLE_DRIFT for the Hunter's wrist laser, always); every RIFLE_HITS of them that enter an enemy take 1 hp from him.
@@ -228,7 +230,7 @@ export const RIFLE_HITS = 2;
 
 /**
  * The laser rifle's grenade launcher (the user, 2026-11-10: "a double click and it sends an
- * explosive grenade at range, like on an M16"): the block under the barrel. The rifle's rack loads
+ * explosive grenade at range, like on an M16"): the block under the barrel. The rifle comes with
  * NADE_MAX grenades with the rounds. G (KEY.SPECIAL; a double click until the user, 2026-11-10) with the rifle in hand launches
  * one from the eye along the look at NADE_SPEED m/s, NADE_COOL ticks after the last, and the rifle
  * holds its fire NADE_HOLD ticks. It falls under the map's gravity and bursts on the first brush or

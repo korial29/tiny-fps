@@ -3,6 +3,8 @@ import { TACKLE_COOLDOWN } from '../constants/movement';
 import { Bot } from '../bot';
 import { freeTeam, isDeathmatch, playerColor } from '../deathmatch';
 import { ROLE, kitOf } from '../kit';
+import { botRank, rankFrom } from '../rank/ladder';
+import { SKILL } from '../bot/constants';
 import type { Kit } from '../kit';
 import { shut } from '../doors';
 import { spawn } from '../physics';
@@ -114,6 +116,8 @@ export const flowing = {
     if (survival) {
       choice.role = team === XENOS ? ROLE.XENO : humanRole(choice.role);
     }
+    // A person's rank is his profile's, sent with the join; a bot's comes from its skill.
+    const rank = bot ? botRank(this.rules.botSkill ?? SKILL) : rankFrom(picked.rank);
     const player: Player = {
       conn,
       info: {
@@ -132,6 +136,7 @@ export const flowing = {
               : NEUTRAL_COLOR
             : TEAM_COLOR[team],
         ...choice,
+        rank,
         ...(bot ? { bot } : {}),
       },
       state: {
@@ -139,7 +144,7 @@ export const flowing = {
           id,
           team,
           players.map(p => p.state),
-          kitOf(choice.role, this.world.def),
+          kitOf(choice.role, this.world.def, rank),
         ),
         // A survival xenomorph comes in at a lair, far from the humans (room/waves.ts).
         ...(survival && team === XENOS ? this.lair(id) : {}),

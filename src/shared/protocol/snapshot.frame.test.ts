@@ -101,7 +101,6 @@ describe('snapshot frame', () => {
           flak: 17,
           shells: 1,
           flaked: true,
-          inFlak: true,
           laden: true,
           tow: 200,
           biteX: 1.5,
@@ -171,7 +170,7 @@ describe('snapshot frame', () => {
       9, // sideMag
       0, // daze
       18, // flak: 17 shells plus one
-      1 | 4 | 8 | 16, // shells 1, flaked << 2, inFlak << 3, laden << 4
+      1 | 4 | 16, // shells 1, flaked << 2, laden << 4
       200, // tow
       ...[0, 48, 0xff, 0xc0, 0x0c, 0x81], // the bite, in 1/32 m
       ...[0, 0], // no rocket launcher

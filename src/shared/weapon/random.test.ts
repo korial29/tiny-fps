@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GUN, SWORD, match } from '../../../test/weapon';
 import { swingOf } from '../blade';
-import { AMMO_MAX, AMMO_PACK, DOWN_TICKS, GUN_COOLDOWN } from '../constants/guns';
+import { AMMO_MAX, DOWN_TICKS, GUN_COOLDOWN } from '../constants/guns';
 import { HP_MAX } from '../constants/health';
 import { KEY } from '../types';
 
@@ -139,7 +139,7 @@ describe('random fire', () => {
         m.send(c, keys.get(c)!, { yaw, pitch: (rnd() - 0.5) * 0.2 });
       });
       m.ticks(1);
-      // Out of ammo or in the ground? Fill it from the rack now and then, and keep them on the slab.
+      // Out of ammo or in the ground? Fill it now and then, and keep them on the slab.
       all.forEach((c, n) => {
         const p = m.state(c);
         const label = `tick ${k}, player ${p.id}`;
@@ -165,15 +165,15 @@ describe('random fire', () => {
         hits += (p.hits - prev[n].hits) & 255;
         went += +(p.down > 0 && prev[n].down === 0);
         respawned += +(p.down === 0 && prev[n].down > 0);
-        // Ammo only goes up at a rack or an ammo pack.
+        // Ammo only goes up at a spawn or an ammo pack, and to the full gun (rank/refill()).
         if (p.ammo > prev[n].ammo) {
-          expect(p.ammo === AMMO_MAX || p.ammo - prev[n].ammo === AMMO_PACK, label).toBe(true);
-          taken += +(p.ammo - prev[n].ammo === AMMO_PACK);
+          expect(p.ammo, label).toBe(AMMO_MAX);
+          taken += +(p.down === 0 && prev[n].down === 0);
         }
         prev[n] = { ...p };
       });
       if (k % 50 === 0) {
-        // Give the dead their guns back, so the run keeps firing: a rack is far away.
+        // Give the empty their guns back, so the run keeps firing.
         all.forEach(c => {
           if (m.state(c).ammo <= 0 && !m.state(c).down) {
             m.state(c).ammo = AMMO_MAX;

@@ -9,7 +9,7 @@ import { ahead } from '../duel/clinch';
 import { cues } from '../duel/cues';
 import { sizeOf } from '../duel/near';
 import { drawDrops, fall } from '../gun/drops';
-import { FLAK_CUES, flakShut } from '../gun/flak';
+import { FLAK_CUES } from '../gun/flak';
 import { FLAK_MUZZLES } from '../gun/flak/constants';
 import { aimed, focus, tip } from '../gun/held';
 import { hunterGun, kindOf } from '../gun/kinds';
@@ -17,7 +17,6 @@ import { railgun } from '../gun/railgun';
 import { CUES, charge, firsts, handOf, pressAt, swapOf } from '../gun/reload';
 import { NADE_MUZZLE, RIFLE_MUZZLE, rifle } from '../gun/rifle';
 import { LOAD_STEPS } from '../gun/rocket/cycle';
-import { launcherWhole } from '../gun/rocket/launcher';
 import { gun } from '../gun/sidearm';
 import { PARRY_IN } from '../katana/poses';
 import { sword } from '../katana/sword';
@@ -67,7 +66,7 @@ export const weapons = {
   // Landfall's chunk loads with this one (landfall/scenery.ts).
   gloves,
   stance,
-  // The guns (gun/, katana/sword.ts): each rack's turning weapon (render/props.ts); the cases and
+  // The guns (gun/, katana/sword.ts): the cases and
   // shells they drop (gun/drops.ts, render/fill.ts); what combat/ reads of the gun in a hand, its
   // tip and aim, its reload's and swap's cues, a rail gun's charge, the muzzles, the rocket drum's
   // steps (combat/state.ts, cues.ts, flak.ts, rocket.ts, frame/); the saber locks' cues and the
@@ -83,13 +82,11 @@ export const weapons = {
   firsts,
   FLAK_CUES,
   FLAK_MUZZLES,
-  flakShut,
   focus,
   gun,
   handOf,
   hunterGun,
   kindOf,
-  launcherWhole,
   LOAD_STEPS,
   NADE_MUZZLE,
   pressAt,

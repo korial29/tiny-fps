@@ -123,7 +123,7 @@ const lifeAndPickups = (s: CombatState, me: PlayerState, was: PlayerState | unde
     (((was.flak ?? -1) < 0 && (me.flak ?? -1) >= 0) ||
       ((was.rockets ?? -1) < 0 && (me.rockets ?? -1) >= 0))
   ) {
-    // The flak shotgun or the rocket launcher taken at its rack.
+    // The flak shotgun or the rocket launcher come to hand.
     audio.play(SOUND.GUN);
   }
 };

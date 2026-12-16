@@ -56,18 +56,6 @@ export interface TeamDef {
   base: Vec3;
   /** Where its players start, and come back to after a fall. */
   spawns: Spawn[];
-  /** The gun rack near the spawns, a point on a top: walking within RACK_R gives the gun with AMMO_MAX shots. */
-  rack?: Vec3;
-  /** The katana rack, a point on a top: walking within RACK_R gives the katana. */
-  blade?: Vec3;
-  /** The rail gun rack: walking within RACK_R gives the rail gun with RAIL_MAX shots. */
-  rail?: Vec3;
-  /** The laser rifle rack: walking within RACK_R gives the rifle with RIFLE_MAX rounds. */
-  rifle?: Vec3;
-  /** The flak shotgun rack: walking within RACK_R gives the flak shotgun with FLAK_MAX shells. */
-  flak?: Vec3;
-  /** The rocket launcher's rack: walking within RACK_R gives it with ROCKET_MAX rockets. */
-  rocket?: Vec3;
 }
 
 /** A sliding door (doors.ts): the box its two panels fill when shut, in a doorway of the brushes. */
@@ -93,7 +81,7 @@ export interface WorldDef {
   water?: number;
   /** Health packs, points on tops (with the ammo packs and the rail cells at most PACK_BITS): walking within PACK_R gives PACK_HP, then it is gone PACK_BACK seconds. */
   packs?: Vec3[];
-  /** Ammo packs, points on tops (with the health packs and the rail cells at most PACK_BITS): within PACK_R a player with the gun and fewer than AMMO_MAX shots takes AMMO_PACK, then it is gone AMMO_BACK seconds. */
+  /** Ammo packs, points on tops (with the health packs and the rail cells at most PACK_BITS): within PACK_R a player with a weapon of his rank short takes them all full (rank/refill()), then it is gone AMMO_BACK seconds. */
   ammo?: Vec3[];
   /** Rail cells, points on tops (with the health and ammo packs at most PACK_BITS): within PACK_R a player with the rail gun and less than RAIL_MAX of lightning takes RAIL_CELL, then it is gone PACK_BACK seconds. */
   cells?: Vec3[];

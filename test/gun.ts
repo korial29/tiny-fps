@@ -4,20 +4,10 @@ import { STRIKE, step } from '../src/shared/gun';
 import { onWire } from '../src/shared/protocol/input';
 import { KEY } from '../src/shared/types';
 import type { PlayerState } from '../src/shared/types';
-import { build } from '../src/shared/world';
 import { loaded } from './loaded';
 import { EAST, at, yard } from './yard';
 
 export const { FORWARD, JUMP, FIRE, CROUCH, LEFT, RIGHT, BLADE, SPECIAL } = KEY;
-
-/** A yard with a rack for red at (5, 0, 0) and a blue one at (-5, 0, 0). */
-export const racked = build({
-  ...yard.def,
-  teams: [
-    { ...yard.def.teams[0], rack: [5, 0, 0] },
-    { ...yard.def.teams[1], rack: [-5, 0, 0] },
-  ],
-});
 
 /** One input through the step, on the yard unless told: what struck. */
 export const hit = (p: PlayerState, keys: number, yaw = EAST, pitch = 0, w = yard, team = 0) =>
@@ -55,15 +45,6 @@ export const taps = (p: PlayerState, n: number, keys = 0, w = yard): number[] =>
 /** A red player standing at (x, z) on the yard with a full gun. */
 export const armed = (x = 0, z = 0, over: Partial<PlayerState> = {}): PlayerState =>
   Object.assign(at(x, z, EAST).p, loaded({ ammo: AMMO_MAX, ...over }));
-/** A yard with a katana rack for red at (5, 0, 3) and a blue one at (-5, 0, 3), beside the gun racks. */
-export const bladed = build({
-  ...yard.def,
-  teams: [
-    { ...yard.def.teams[0], rack: [5, 0, 0], blade: [5, 0, 3] },
-    { ...yard.def.teams[1], rack: [-5, 0, 0], blade: [-5, 0, 3] },
-  ],
-});
-
 /** A red player standing at (x, z) on the yard with the katana and no gun. */
 export const sword = (x = 0, z = 0, over: Partial<PlayerState> = {}): PlayerState =>
   Object.assign(at(x, z, EAST).p, loaded({ blade: true, ...over }));

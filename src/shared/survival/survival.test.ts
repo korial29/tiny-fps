@@ -113,6 +113,10 @@ describe('survival: the room', () => {
     const r = room({ mode: 'survival' });
     const a = join(r, { role: ROLE.XENO });
     expect(roster(a).players[0].role).toBe(ROLE.MARINE);
+    // The class is kept while the match is on (the user, 2026-12-16), and picked on the end screen.
+    r.receive(a, JSON.stringify({ t: 'body', role: ROLE.NINJA }));
+    expect(roster(a).players[0].role).toBe(ROLE.MARINE);
+    r['ctf'].over = true;
     r.receive(a, JSON.stringify({ t: 'body', role: ROLE.NINJA }));
     expect(roster(a).players[0].role).toBe(ROLE.NINJA);
     r.receive(a, JSON.stringify({ t: 'body', role: ROLE.XENO }));

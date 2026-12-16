@@ -208,7 +208,9 @@ const LAZY = {
   // (station/draw.ts; 33,697 B measured, the user, 2026-12-07).
   // 35,456 B: its GLSL and shader capabilities in too (moonscape/shader.ts, glsl.ts; 35,351 B
   // measured, the user, 2026-12-07).
-  tranquility: 35_456,
+  // 35,584 B: the ranks (+5 B, 35,282 B measured locally over 35,277 B on master, room left for CI's
+  // 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-16).
+  tranquility: 35_584,
   // 14,464 B: the wreck's cockpit, troop seats and canopy glass (the user, 2026-11-26).
   // 15,616 B: Landfall's headland of granite blocks and the granite's shader, out of the main bundle (the user, 2026-11-26).
   // 15,744 B: the camps' torn tents, wooden poles and battens, the steel containers (the user, 2026-11-26).
@@ -266,7 +268,10 @@ const LAZY = {
   // 27,008 B: the wall steps under the drawn walls (26,797 B measured in CI; the user's rule of 2026-12-10).
   // 31,232 B: the ruins' relief blocks, arches and rubble builders (client/seraph/ruins/; 30,916 B
   // measured locally, +4,170 B over 26,746 B on master; the user's agreement, 2026-12-15).
-  seraphfall: 31_232,
+  // 31,488 B: the ranks and the forge's super armours (+24 B, 30,936 B measured locally over 30,912 B
+  // on master, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of
+  // 2026-12-10, 2026-12-16).
+  seraphfall: 31_488,
   // The classes' models (classes/classes.ts, loaded by classes/kit.ts right after the menu's first
   // picture): the ninja's, the xenomorph's and the Hunter's pieces built once, and the code that
   // poses them each frame (the user, 2026-12-07).
@@ -362,7 +367,11 @@ const LAZY = {
   // room left for CI's 300 B; the user agreed, 2026-12-15); before 153,344 B.
   // 158,080 B: +256 B for the flat wrist cuff the palm starts on (body/glove.ts); 157,839 B measured in CI,
   // 15 B over; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-15); before 157,824 B.
-  weapons: 158_080,
+  // 158,464 B: +384 B for the ranks, which give each spawn its weapons in place of the racks
+  // (shared/rank/, the client's kit by rank; +86 B, 158,040 B measured locally over 157,954 B on
+  // master, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of
+  // 2026-12-10, 2026-12-16); before 158,080 B.
+  weapons: 158_464,
   // Survival's crawlers and zombies (survival/survival.ts, loaded by survival/kit.ts for that game
   // alone; the user, 2026-12-13: their own chunk, of about 13 KB). 14,336 B: 13,864 B as first built,
   // room left for CI's 300 B.

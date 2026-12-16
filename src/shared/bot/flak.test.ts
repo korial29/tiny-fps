@@ -1,4 +1,4 @@
-// The bots and the flak shotgun (the user, 2026-12-01): they fetch it at their rack, fire both
+// The bots and the flak shotgun (the user, 2026-12-01): they carry it from rank 5, fire both
 // barrels point-blank, shards at mid range, their other guns farther, and load it out of a fight.
 import { describe, expect, it } from 'vitest';
 import { Bot } from './index';
@@ -7,7 +7,6 @@ import { FLAK_LOAD, FLAK_MAX } from '../flak/constants';
 import { step, STRIKE } from '../gun';
 import type { Strike } from '../gun';
 import { KITS, ROLE } from '../kit';
-import { HIGHLINE } from '../map';
 import { spawn } from '../physics';
 import { FLAG, KEY, TEX } from '../types';
 import type { FlagState, PlayerState } from '../types';
@@ -122,63 +121,5 @@ describe('Bot: the flak shotgun', () => {
     expect(keys.some(k => (k & FLAK) === FLAK)).toBe(true);
     expect(keys.some(k => k & KEY.SPECIAL)).toBe(false);
     expect(strikes).toContain(STRIKE.PULSE);
-  });
-
-  it('fetches the wrist laser as the Hunter from the rocket rack on HIGHLINE, even one just passed', () => {
-    const w = build(HIGHLINE);
-    const kit = KITS[ROLE.HUNTER];
-    for (const [team, off] of [
-      [0, -6],
-      [1, 6],
-    ] as const) {
-      const [x, y, z] = HIGHLINE.teams[team].rocket!;
-      const me: Seen = {
-        id: 0,
-        team,
-        state: { ...spawn(team, w, 0, team, kit), x, y, z: z + off },
-      };
-      const bot = new Bot(team);
-      for (let k = 0; k < 600 && (me.state.flak ?? -1) < 0; k++) {
-        const intent = bot.think({ me, others: [], flags: [home, home], world: w, kit });
-        step(me.state, { ...intent, seq: k }, w, team, true, [], kit);
-      }
-      expect(me.state.flak, `team ${team}`).toBe(kit.flak);
-    }
-  });
-
-  it('walks to its team’s flak rack on its way on HIGHLINE and takes the shotgun, not back to one behind', () => {
-    const w = build(HIGHLINE);
-    for (const [team, off, takes] of [
-      [0, 8, true],
-      [1, -8, true],
-      [0, -6, false],
-      [1, 6, false],
-    ] as const) {
-      const rack = HIGHLINE.teams[team].flak!;
-      const me: Seen = {
-        id: 0,
-        team,
-        state: {
-          ...spawn(team, w, 0, team),
-          x: rack[0],
-          y: rack[1],
-          // Red attacks toward -z: +8 comes up to the rack, -6 has passed it.
-          z: rack[2] + off,
-          ammo: 10,
-          blade: true,
-        },
-      };
-      const bot = new Bot(team);
-      const whys = new Set<string>();
-      for (let k = 0; k < (takes ? 600 : 120) && (me.state.flak ?? -1) < 0; k++) {
-        const intent = bot.think({ me, others: [], flags: [home, home], world: w });
-        whys.add(bot.view().why);
-        step(me.state, { ...intent, seq: k }, w, team);
-      }
-      expect(whys.has('flak rack'), `team ${team}, ${off} m`).toBe(takes);
-      if (takes) {
-        expect(me.state.flak, `team ${team}`).toBe(FLAK_MAX);
-      }
-    }
   });
 });

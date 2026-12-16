@@ -87,7 +87,7 @@ export function encodeSnapshot(
       ((p.cool & 7) << 3) |
       ((p.ammo < 0 ? NO_GUN : p.ammo) << 6) |
       (p.down << 13) |
-      (+!!p.rack << 20) |
+      ((p.hp & 16) << 16) |
       (+!!p.blade << 21) |
       (+!!p.wield << 22) |
       (+!!p.zap << 23);
@@ -128,10 +128,8 @@ export function encodeSnapshot(
     v.setUint8(
       o + 53,
       +!!p.railed |
-        (+!!p.inRail << 1) |
         (+!!p.zapping << 2) |
         (+!!p.rifled << 3) |
-        (+!!p.inRifle << 4) |
         (+!!p.hot << 5) |
         (p.held & KEY.USE ? 64 : 0) |
         ((p.cool & 8) << 4),
@@ -152,10 +150,8 @@ export function encodeSnapshot(
       o + 66,
       ((p.shells ?? 0) & 3) |
         (+!!p.flaked << 2) |
-        (+!!p.inFlak << 3) |
         (+!!p.laden << 4) |
         (+!!p.rocketed << 5) |
-        (+!!p.inRocket << 6) |
         (+!!p.tight << 7),
     );
     v.setUint8(o + 67, p.tow ?? 0);

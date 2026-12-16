@@ -3,7 +3,7 @@ import type { Step, Vec3 } from '../nav';
 import { Sortie } from '../sortie';
 import { Valet } from '../valet';
 import type { World } from '../world';
-import { DASH_GAP, REPLAN, SKILL } from './constants';
+import { DASH_GAP, SKILL } from './constants';
 import { Lurk } from './lurk';
 import { personaOf } from './persona';
 import type { Flight, Persona } from './types';
@@ -23,13 +23,6 @@ export class BotState {
 
   /** Tick the carrier reached home during a flag exchange, or 0 while it is still on the way. */
   protected flagWait = 0;
-
-  /** Tick of the last grounded rack search, and the path to its chosen rack. */
-  protected rackChecked = -REPLAN;
-
-  protected rackTarget?: Vec3;
-
-  protected rackSteps?: Step[];
 
   /** The step it is on; steps.length once there. */
   protected step = 0;

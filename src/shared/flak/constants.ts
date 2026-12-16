@@ -3,7 +3,7 @@
 
 /**
  * The flak shotgun (the user, 2026-12-01): a sawed-off side-by-side double barrel, the marine's
- * sixth weapon, taken at its team's rack (TeamDef.flak) with FLAK_MAX shells, FLAK_LOAD of them in
+ * sixth weapon, carried from rank 5 (rank/) with FLAK_MAX shells, FLAK_LOAD of them in
  * the barrels (`shells`, part of the carried `flak`, as the rifle's `clip` is of `rifle`). Broken
  * open to reload when both are spent or on KEY.RELOAD: FLAK_RELOAD ticks (1.3 s at TICK_HZ 60),
  * then it holds min(FLAK_LOAD, carried). After a shot it fires again FLAK_COOL ticks later (`cool`

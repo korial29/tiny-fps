@@ -182,15 +182,12 @@ describe('deathmatch: the spawns', () => {
       room.receive(c, encodeInput(input(k)));
     }
     expect(me.state).toMatchObject(pistol);
-    // Another class does not inherit it.
-    room.receive(c, JSON.stringify({ t: 'body', body: 0, role: ROLE.NINJA }));
-    expect(me.state.ammo).toBe(-1);
   });
 
-  it('leaves the marine unarmed in capture the flag', () => {
+  it('gives the marine his rank-1 pistol in capture the flag too (rank/)', () => {
     const room = new Room();
     join(room, 'me');
-    expect(room.players()[0].state.ammo).toBe(-1);
+    expect(room.players()[0].state.ammo).toBe(KITS[ROLE.MARINE].ammo);
   });
 
   it('keeps the predictor and the room in exact agreement through a respawn', () => {

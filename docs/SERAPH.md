@@ -21,7 +21,7 @@ Numbers live in `src/shared/seraph/frame.ts` and `constants.ts`; this section sa
   lies along x on the centre line z = 100 (`MID`); the wings spread along z. Red's wing is z > 100,
   written once and flipped across z = 100 for blue. The torso, the heart, the halo and the sword are
   on the line and written once.
-- Each camp is the perch at a wing tip (y 16): the flag, 8 spawns, the racks.
+- Each camp is the perch at a wing tip (y 16): the flag, 8 spawns (the racks are gone since 2026-12-16: the ranks give the weapons).
 - Gravity is normal (no `gravity`). Hell's crust (y -14, `hell.ts`) catches every fall but into
   the river of lava along the centre line, whose kill floor is a metre under its surface (y -16.5;
   the walls and the blade still end at `LEVEL.hell`, -30). `fires` are geysers of embers on the low
@@ -62,7 +62,7 @@ Sizes are targets from `REACH`; each is fixed only once its leg is flown with th
 | 9   | The Sword      | Chains         | a 10 m gap to the guard, 2 m up                                                                                                                      | sprint jump, dash at the top of it, ledge grab, pull-up |
 
 The Halo carries the map's double damage (`furies`); the super armour (`plates`) sits on the
-sword's guard. Routes are sized for the Marine; the Ninja (three dashes) and the Xenomorph (cling)
+sword's guard, and one more on each forge islet (the user, 2026-12-16). Routes are sized for the Marine; the Ninja (three dashes) and the Xenomorph (cling)
 get shortcuts for free.
 
 ## Bots
@@ -230,11 +230,11 @@ without armour. A second jump or a dash late in a fall still breaks it.
 | ember  | 4 m, y -5.5  | x 48.5, z 134   | health           | a sprint jump off the tongue, 3.5 m, 0.5 m up; back the same     |
 | anvil  | 8 m, y -5    | x 57.5, z 136.5 | armour           | a sprint jump off the ember, 3 m, 0.5 m up; back the same        |
 | cinder | 4 m, y -6.5  | x 21, z 116     | ammo             | a sprint jump off the walk round, 3 m, 0.5 m down; back the same |
-| forge  | 8 m, y -6.5  | x 17, z 146     | the flak shotgun | a sprint jump and a second jump off the anchor, 5 m; back so     |
+| forge  | 8 m, y -6.5  | x 17, z 146     | super armour     | a sprint jump and a second jump off the anchor, 5 m; back so     |
 | brand  | 4 m, y -12.5 | x 54, z 111.5   | health           | a jump and a second jump off the crust, 1.5 m up; over the lava  |
 
-The flak shotgun had no rack on this map: the forge's is each team's (`TeamDef.flak`), and serves
-both. 38 pickups of 48.
+The forge carried the flak shotgun's rack until 2026-12-16; since the ranks it carries a super armour
+(the user, 2026-12-16), one on each side, beside the guard's on the centre line. 40 pickups of 48.
 
 ### Routes and bots
 
@@ -316,11 +316,11 @@ are 8 different ones played three times.
 | ruins (`RUIN_PIECES`, ruins.ts)        | ruin           | 9 wall sections in red's U, apart (`SECTIONS`): a low one a box a step of its top (2.6 to 3.6 m); a windowed one its sill (1.1 m) and the two sides of its lancet (to 4.8 to 5.1 m); the arch a wall (2.6 m) and two piers (3.6 m); 2 fallen blocks 21.3, 16, 189.6 and 26, 15.8, 192.2 | back 64.5, 193.8; west 21.3, 192; east 64.5, 187.6; blocks 23.7, 16.8, 192 and 28, 17, 193.8 |
 | walls' steps (`WALL_STEPS`, raise.ts)  | as their wall  | the Quill's, the Pinion's, the crest's and the ribs' brushes, under their drawn vanes and blades ("Wall steps" below) | Quill to 30.55, Pinion to 28, crest to 36.8 |
 
-Flag (40, 16, 184), spawns z 187.5 and 190, racks at (31, 181), (49, 181), (24.5, 184), (59.5, 184).
+Flag (40, 16, 184), spawns z 187.5 and 190 (no racks since the ranks, 2026-12-16).
 Double damage (75, 31, 100) on the crown arc, super armour (37.5, -4, 100) on the guard, armour in
-the basin (55.25, 6, 100) and on the anvil, the flak shotgun on the forge. Embers at (26.5, -6, 131)
+the basin (55.25, 6, 100) and on the anvil, a super armour on each forge (17, -6.5, 146 and 54). Embers at (26.5, -6, 131)
 and (29.5, -6, 122), radius 0.6. Ghost walls at x -2 to 0, x 80 to 82, z 0 to 2 and z 198 to 200.
-38 pickups of 48. 545 brushes: 433 pieces of `LAYOUT`, 100 steps of the 11 walls run along, 19
+40 pickups of 48. 545 brushes: 433 pieces of `LAYOUT`, 100 steps of the 11 walls run along, 19
 fills and the 4 ghost walls.
 
 #### Wall steps

@@ -67,7 +67,7 @@ export interface NetState {
   picked: Choice & { body: number };
   /** What he wears, the parts he never picked as his id gives them. */
   worn: Choice & { body: number };
-  /** Which weapons the own class sees on the racks. */
+  /** How the own class sees the ammo and cell packs (rackSetOf()). */
   rackSet: RackSet;
   /** The own class's health at most (Kit.hp), for the face. */
   hpMax: number;
@@ -297,8 +297,9 @@ export const createNet = (
         role: roleOf(own?.role, world.def),
       };
       hud.wear(build, st.worn, offered(world.def, st.lock));
-      predictor.you(st.you.id, st.you.team, own?.role, st.teams);
-      const kit = kitOf(own?.role, world.def);
+      // His rank, as the host has it (the roster's): his health at most and his weapons (rank/).
+      predictor.you(st.you.id, st.you.team, own?.role, st.teams, own?.rank ?? 1);
+      const kit = kitOf(own?.role, world.def, own?.rank ?? 1);
       st.rackSet = rackSetOf(kit);
       const weapon = kit.katana ? WEAPON.BLADE : WEAPON.GUN;
       if (weapon !== st.defaultWeapon) {

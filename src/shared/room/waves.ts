@@ -185,11 +185,11 @@ export const waving = {
    * crawler's or a zombie's of its own (survival/crawler/kits.ts), whatever class the zombie wears.
    */
   fierce(this: Room, p: Player): Kit {
-    const kit = kitOf(p.info.role, this.world.def);
+    const kit = kitOf(p.info.role, this.world.def, p.info.rank ?? 1);
     if (!p.bot || p.info.team !== XENOS || !isSurvival(this.rules)) {
       return kit;
     }
-    const key = `${p.info.role}:${p.info.kind ?? 0}:${this.wave}:${this.mapName}`;
+    const key = `${p.info.role}:${p.info.kind ?? 0}:${kit.rank}:${this.wave}:${this.mapName}`;
     let out = paced.get(key);
     if (!out) {
       const f = wavePace(this.wave);

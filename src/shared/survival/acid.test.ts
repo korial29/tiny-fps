@@ -120,13 +120,15 @@ describe('survival: acid splash', () => {
   it('splashes SPLASH_HP on the humans round a xenomorph killed close', () => {
     const { r, x, humans } = fallen(3);
     const [by, near, far] = humans;
+    // Bots carry their own rank, so each has its own max HP.
     const hp = near.state.hp;
+    const farHp = far.state.hp;
     place(by, x.state.x + SPLASH_REACH - 0.5, x.state.y, x.state.z);
     place(near, x.state.x, x.state.y, x.state.z + SPLASH_R - 0.5);
     place(far, x.state.x, x.state.y, x.state.z - SPLASH_R - 0.5);
     r.splash(x, by);
     expect(near.state.hp).toBe(hp - SPLASH_HP);
-    expect(far.state.hp).toBe(hp);
+    expect(far.state.hp).toBe(farHp);
   });
 
   it('does not splash from a far kill', () => {

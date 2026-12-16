@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { EAST, at, yard } from '../../test/yard';
 import { crossing, cutOf, knock, limbOf, strike } from './blade';
 import { step } from './gun';
-import { HIGHLINE, ROOFTOPS } from './map';
-import { spawn } from './physics';
 import { onWire } from './protocol/input';
 import { CUTS, HIPS, LOCK_FACING, LOCK_WINDOW, MIDLINE, NECK } from './constants/blade';
 import { DASH_COOLDOWN, LOW_H } from './constants/movement';
@@ -466,30 +464,6 @@ describe('knock', () => {
       for (let yaw = 0; yaw < 6.3; yaw += 0.7) {
         const [x, z] = thrown(cut, yaw);
         expect(Math.hypot(x, z)).toBeCloseTo(1, 9);
-      }
-    }
-  });
-});
-
-describe('the katana racks of the maps', () => {
-  it.each([
-    ['HIGHLINE', HIGHLINE],
-    ['ROOFTOPS', ROOFTOPS],
-  ])('on %s a player of either team standing at a katana rack takes the katana', (_, def) => {
-    const w = build(def);
-    for (const team of [0, 1]) {
-      const [x, y, z] = def.teams[team].blade!;
-      for (const [who, took] of [
-        [team, true],
-        // Every rack serves both teams (the user, 2026-11-24).
-        [1 - team, true],
-      ] as const) {
-        const p = Object.assign(spawn(0, w, 0, who), { x, y, z });
-        step(p, onWire({ keys: 0, yaw: 0, pitch: 0, seq: 0 }), w, who);
-        // The floor is under his feet: he stands on the rack's top, not falling.
-        expect(p.ground, `team ${who} at ${team}'s rack`).toBe(true);
-        expect(p.y).toBe(Math.fround(y));
-        expect(!!p.blade, `team ${who} at ${team}'s rack`).toBe(took);
       }
     }
   });

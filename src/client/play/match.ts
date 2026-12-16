@@ -156,13 +156,7 @@ export const play = (
     // No WebGL2: stay connected, say so on the title screen.
   }
   const bases = world.def.teams.map(t => t.base);
-  const racks = world.def.teams.map(t => t.rack);
-  const blades = world.def.teams.map(t => t.blade);
-  const rails = world.def.teams.map(t => t.rail);
-  const rifles = world.def.teams.map(t => t.rifle);
-  const flaks = world.def.teams.map(t => t.flak);
-  const rockets = world.def.teams.map(t => t.rocket);
-  const lists = { bases, racks, blades, rails, rifles, flaks, rockets };
+  const lists = { bases };
   /** What the own player picked, as last told or answered: drawn at once, and sent to the host, whose roster dresses everyone. */
   const picked: Choice & { body: number } = { body: 0 };
   const pick = (c: Choice & { body: number }) => {

@@ -8,13 +8,9 @@ import { TEX } from './types';
 import { build } from './world';
 import type { Brush, WorldDef } from './world';
 
-/** The points of a map a bot must stand on: spawns, bases, racks, packs, armours. */
+/** The points of a map a bot must stand on: spawns, bases, packs, armours. */
 const points = (def: WorldDef): Vec3[] => [
-  ...def.teams.flatMap(t => [
-    ...t.spawns.map(([x, y, z]): Vec3 => [x, y, z]),
-    t.base,
-    ...[t.rack, t.blade, t.rail, t.rifle, t.flak, t.rocket].filter((p): p is Vec3 => !!p),
-  ]),
+  ...def.teams.flatMap(t => [...t.spawns.map(([x, y, z]): Vec3 => [x, y, z]), t.base]),
   ...(def.packs ?? []),
   ...(def.ammo ?? []),
   ...(def.vests ?? []),
@@ -22,7 +18,7 @@ const points = (def: WorldDef): Vec3[] => [
 
 describe('nav: the mesh', () => {
   for (const def of [HIGHLINE, MOON]) {
-    it(`puts every spawn, base, rack and pack of ${def.name} on a floor`, () => {
+    it(`puts every spawn, base and pack of ${def.name} on a floor`, () => {
       const w = build(def);
       const nav = navOf(w);
       for (const p of points(def)) {

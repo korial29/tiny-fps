@@ -35,7 +35,7 @@ export default {
     ruins_red_front: free([42, 17.7, 176.5], [42, 21.5, 193]),
     // Its mirror on blue's perch: the same ruins rimed with frost.
     ruins_blue_front: free(mirror([42, 17.7, 176.5]), mirror([42, 21.5, 193])),
-    // On red's perch by the gun's rack, turned to the west side wall: its lancets, piers and the
+    // On red's perch where the gun's rack stood, turned to the west side wall: its lancets, piers and the
     // flying buttresses' stubs over the void.
     ruins_red_side: free([36, 17.7, 182], [21, 21.5, 186.5]),
     // Close, standing on red's perch before the back wall's east lancet: the blocks' relief, the

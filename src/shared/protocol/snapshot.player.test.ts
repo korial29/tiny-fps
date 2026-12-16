@@ -44,10 +44,8 @@ describe('snapshot frame', () => {
   it('carries USE held beside jump and dash', () => {
     const all = {
       railed: true,
-      inRail: true,
       zapping: true,
       rifled: true,
-      inRifle: true,
       hot: true,
     };
     for (let k = 0; k < 8; k++) {
@@ -57,29 +55,29 @@ describe('snapshot frame', () => {
         const buf = encodeSnapshot({ tick: 0, players: [p, player(9)], ...IDLE });
         // Jump and dash in bits 6 and 7 of the timers, USE in bit 6 of the rail gun's flags.
         expect(bytes(buf)[SNAP_HEAD + 38]).toBe(63 | ((k & 3) << 6));
-        expect(bytes(buf)[SNAP_HEAD + 53]).toBe((flags === all ? 63 : 0) | (k & 4 ? 64 : 0));
+        expect(bytes(buf)[SNAP_HEAD + 53]).toBe((flags === all ? 45 : 0) | (k & 4 ? 64 : 0));
         const [a, b] = decodeSnapshot(buf)!.players;
         expect(a.held).toBe(held);
         expect(a).toMatchObject({ coyote: 7, buffer: 7, ...flags });
-        expect([a.hot, a.inRifle]).toEqual([flags === all, flags === all]);
+        expect(a.hot).toBe(flags === all);
         expect(b.held).toBe(0);
       }
     }
   });
 
-  it('carries the flak shotgun: its shells carried and loaded, in hand, in a rack’s circle, and none without it', () => {
+  it('carries the flak shotgun: its shells carried and loaded, in hand, and none without it', () => {
     for (const flak of [-1, 0, 1, 2, 23, FLAK_MAX]) {
       for (let k = 0; k < 4 * (FLAK_LOAD + 1); k++) {
         const shells = Math.min(k % (FLAK_LOAD + 1), Math.max(flak, 0));
-        const [flaked, inFlak] = [(k >> 2) % 2 === 1 && flak >= 0, k > 7];
-        const p = player(3, { flak, shells, flaked, inFlak });
+        const flaked = (k >> 2) % 2 === 1 && flak >= 0;
+        const p = player(3, { flak, shells, flaked });
         const [a] = decodeSnapshot(encodeSnapshot({ tick: 0, players: [p], ...IDLE }))!.players;
-        expect(a, `${flak} ${k}`).toMatchObject({ flak, shells, flaked, inFlak });
+        expect(a, `${flak} ${k}`).toMatchObject({ flak, shells, flaked });
       }
     }
     // Absent reads none.
     const [a] = decodeSnapshot(encodeSnapshot({ tick: 0, players: [player(3)], ...IDLE }))!.players;
-    expect(a).toMatchObject({ flak: -1, shells: 0, flaked: false, inFlak: false });
+    expect(a).toMatchObject({ flak: -1, shells: 0, flaked: false });
   });
 
   it('carries the fall in the charge’s byte while he is down, and the charge while he is up', () => {

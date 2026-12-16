@@ -129,18 +129,21 @@ export const race = (
   alone = false,
   /**
    * `grants`: inputs after which the host adds an ammo pack to his gun, as it does at one; `def`:
-   * the map the room and the predictor play, ROOFTOPS unless told; `role` the player's class (ROLE).
+   * the map the room and the predictor play, ROOFTOPS unless told; `role` the player's class (ROLE),
+   * `rank` his rank (rank/), 1 unless told.
    */
   {
     grants = [],
     def = ROOFTOPS,
     role,
+    rank = 1,
     arm,
   }: {
     grants?: number[];
     def?: WorldDef;
     role?: number;
-    /** Weapons the host gives him before the first input, as racks would. */
+    rank?: number;
+    /** Weapons the host gives him before the first input, over his rank's. */
     arm?: Partial<PlayerState>;
   } = {},
 ) => {
@@ -157,7 +160,7 @@ export const race = (
   const other: Conn = { send: () => {} };
   const join = (c: Conn, name: string) => {
     room.connect(c);
-    room.receive(c, JSON.stringify({ t: 'join', name, ...(name == 'me' ? { role } : {}) }));
+    room.receive(c, JSON.stringify({ t: 'join', name, ...(name == 'me' ? { role, rank } : {}) }));
   };
   if (team) {
     join(other, 'other');
@@ -172,10 +175,10 @@ export const race = (
   }
 
   const pred = createPredictor(map);
-  pred.you(team, team, role);
-  const kit = kitOf(role, def);
-  // As the room puts him in: with his class's health.
-  const ref: PlayerState = { ...spawn(team, world, 0, team), hp: kit.hp, ...arm };
+  pred.you(team, team, role, undefined, rank);
+  const kit = kitOf(role, def, rank);
+  // As the room puts him in: with his class's health and his rank's weapons.
+  const ref: PlayerState = { ...spawn(team, world, 0, team, kit), ...arm };
   if (arm) {
     Object.assign(room['peers'].get(conn)!.state, arm);
   }
@@ -374,15 +377,28 @@ export const MOMENTS = (() => {
 })();
 
 /**
- * Random play with the trigger: from the start roof to the rack, then keys at random in bursts
+ * Where ROOFTOPS's gun and katana racks stood for each team, before the ranks gave the weapons
+ * (the user, 2026-12-16): the random plays still walk there first, so their inputs are unchanged.
+ */
+export const RACK: [number, number, number][] = [
+  [11, 10, 69],
+  [17, 12.4, -1.2],
+];
+const BLADE: [number, number, number][] = [
+  [13.5, 10, 69],
+  [14.5, 12.4, -1.2],
+];
+
+/**
+ * Random play with the trigger: from the start roof to where the rack stood, then keys at random in bursts
  * (a run, a sprint, hops, a crouch, a dash), the look wandering, FIRE tapped in a third of them
  * and held (a charge, let go at the burst's end) in a third. Some runs fall off the roof and come
- * back without the gun, and fetch it again.
+ * back.
  */
 export const play = (seed: number, team = 0, n = 1800): Omit<Input, 'seq'>[] => {
   let s = seed;
   const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
-  const rack = ROOFTOPS.teams[team].rack!;
+  const rack = RACK[team];
   const from = ROOFTOPS.teams[team].spawns[0];
   const out: Omit<Input, 'seq'>[] = [];
   // Toward the rack, at a run.
@@ -419,14 +435,15 @@ export const play = (seed: number, team = 0, n = 1800): Omit<Input, 'seq'>[] => 
 };
 
 /**
- * Random play with both weapons: from the spawn to the gun rack, then to the katana rack beside
- * it, then keys at random in bursts (a walk, a hop, a side step, FIRE half of the time, BLADE
+ * Random play with both weapons: from the spawn to where the gun rack stood, then the katana
+ * rack beside it, then keys at random in bursts (a walk, a hop, a side step, FIRE half of the time, BLADE
  * half of the time), the look wandering over the roof.
  */
 export const fence = (seed: number, team = 0, n = 1800): Omit<Input, 'seq'>[] => {
   let s = seed;
   const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
-  const { rack, blade, spawns } = ROOFTOPS.teams[team];
+  const { spawns } = ROOFTOPS.teams[team];
+  const [rack, blade] = [RACK[team], BLADE[team]];
   const to = (a: number[], b: number[]) => Math.atan2(-(b[0] - a[0]), -(b[2] - a[2]));
   const out: Omit<Input, 'seq'>[] = [];
   const walk = (a: number[], b: number[], keep: number) => {
@@ -436,10 +453,10 @@ export const fence = (seed: number, team = 0, n = 1800): Omit<Input, 'seq'>[] =>
       out.push({ keys: KEY.FORWARD, yaw, pitch: 0 });
     }
   };
-  walk(spawns[0], rack!, 0.5);
-  walk(rack!, blade!, 0.5);
+  walk(spawns[0], rack, 0.5);
+  walk(rack, blade, 0.5);
   let keys = 0;
-  let yaw = to(rack!, blade!);
+  let yaw = to(rack, blade);
   let turn = 0;
   for (let k = out.length; k < n; k++) {
     if (k % 9 === 0) {

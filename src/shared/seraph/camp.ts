@@ -1,4 +1,4 @@
-// Seraphfall's camps (docs/SERAPH.md): the perch at a wing's tip, red's, with its spawns and racks.
+// Seraphfall's camps (docs/SERAPH.md): the perch at a wing's tip, red's, with its spawns.
 import type { Spawn } from '../world';
 import { piece } from './boxes';
 import type { Vec3 } from './constants';
@@ -18,11 +18,3 @@ export const SPAWNS: Spawn[] = [27, 33, 44, 50].flatMap((x): Spawn[] => [
   [x, LEVEL.perch, 187.5, 0],
   [x + 3, LEVEL.perch, 190, 0],
 ]);
-
-/** The racks, along the front of the perch either side of the flag: the gun, the katana, the rail gun, the rifle. */
-export const GUNS: Vec3 = [31, LEVEL.perch, 181];
-export const BLADES: Vec3 = [49, LEVEL.perch, 181];
-export const RAILS: Vec3 = [24.5, LEVEL.perch, 184];
-export const RIFLES: Vec3 = [59.5, LEVEL.perch, 184];
-/** The rocket launcher's, between the katana's and the rifle's, nearer the edge. */
-export const ROCKETS: Vec3 = [54, LEVEL.perch, 178.5];

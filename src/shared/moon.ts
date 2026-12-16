@@ -17,7 +17,6 @@ import {
   FRONT,
   MASTS,
   PADS,
-  RACKS,
   ROW,
   SILLS,
   STATION_AT,
@@ -178,16 +177,9 @@ const SPAWNS: Spawn[] = [
   ...BACK.map((x): Spawn => [x, 0, ROW[1], 0]),
 ];
 const team = (z: number, s: Spawn[]) => {
-  const side = (p: Vec3) => (z > ZED / 2 ? p : flipPoint(p));
   return {
     base: [80, DAIS.length * DAIS_STEP, z] as Vec3,
     spawns: s,
-    rack: side(RACKS.rack),
-    blade: side(RACKS.blade),
-    rifle: side(RACKS.rifle),
-    rail: side(RACKS.rail),
-    flak: side(RACKS.flak),
-    rocket: side(RACKS.rocket),
   };
 };
 

@@ -43,13 +43,15 @@ describe('nav', () => {
 });
 
 describe('nav: off the ways', () => {
-  it('finds a way across the map to a rack off the marked routes', () => {
+  it('finds a way across the map to a point off the marked routes', () => {
     const w = build(HIGHLINE);
     const [x, y, z] = HIGHLINE.teams[1].spawns[0];
-    const way = path(navOf(w), w, [x, y, z], HIGHLINE.teams[0].rack!);
+    // Where red's gun rack stood, by its base.
+    const to: [number, number, number] = [30.75, 26, 217];
+    const way = path(navOf(w), w, [x, y, z], to);
     expect(way.length).toBeGreaterThan(5);
     const [gx, , gz] = way.at(-1)!.to;
-    const [rx, , rz] = HIGHLINE.teams[0].rack!;
+    const [rx, , rz] = to;
     expect(Math.hypot(gx - rx, gz - rz)).toBeLessThan(1.5);
   });
 

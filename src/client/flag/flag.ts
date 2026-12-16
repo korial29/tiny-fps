@@ -51,19 +51,7 @@ export const teamRgb = (team: number): number[] => {
 export interface CtfScene {
   bases: readonly Vec3[];
   flags: readonly FlagDraw[];
-  /** Each team's gun rack, where it has one, and the health packs that are there to take. */
-  racks?: readonly (Vec3 | undefined)[];
-  /** Each team's katana rack, where it has one. */
-  blades?: readonly (Vec3 | undefined)[];
-  /** Each team's rail gun rack, where it has one. */
-  rails?: readonly (Vec3 | undefined)[];
-  /** The laser rifle racks. */
-  rifles?: readonly (Vec3 | undefined)[];
-  /** The flak shotgun racks. */
-  flaks?: readonly (Vec3 | undefined)[];
-  /** The rocket launcher racks. */
-  rockets?: readonly (Vec3 | undefined)[];
-  /** Which weapons the own class sees on the racks (rackSetOf()): the standard ones when not given. */
+  /** How the own class sees the ammo and cell packs (rackSetOf()): the standard look when not given. */
   rackSet?: RackSet;
   packs?: readonly Vec3[];
   /** The ammo packs that are there to take. */

@@ -6,7 +6,7 @@
 // the picture's colour left as it is, and upscale.ts draws the ink. A foe's team line takes his
 // team's colour here, one art pixel wide (foes.ts).
 import { POST_VERT } from '../shader';
-import { linkProgram } from '../program';
+import { keptProgram } from '../program';
 import type { Target } from '../types';
 import {
   CREASE_BIAS,
@@ -145,16 +145,13 @@ ${L.colour ? colourLines(L.colour) : ''}o=vec4(c,w*f*mix(1.,${(INK_THIN / INK_WI
 export const EDGES_FRAG = edgesFrag();
 
 /** The lines' program, linked on first use and again after a lost context. */
-export const createEdges = (gl: WebGL2RenderingContext, frag = EDGES_FRAG) => {
-  let prog: WebGLProgram | undefined;
-  let u: Record<string, WebGLUniformLocation> = {};
+export const createEdges = (gl: WebGL2RenderingContext, epoch: () => number, frag = EDGES_FRAG) => {
+  const use = keptProgram(gl, POST_VERT, frag, ['S', 'G', 'Pc', 'Ax'], epoch, u => {
+    gl.uniform1i(u.G, 1);
+  });
   /** The picture `from` with its lines, from the G-buffer `gb`, into `to` (the same size); `teams`: the foes' colours, `axes`: the camera's right and up. */
   return (from: Target, gb: WebGLTexture, to: Target, teams: Float32Array, axes: Float32Array) => {
-    if (!prog || !gl.isProgram(prog)) {
-      [prog, u] = linkProgram(gl, POST_VERT, frag, ['S', 'G', 'Pc', 'Ax']);
-      gl.uniform1i(u.G, 1);
-    }
-    gl.useProgram(prog);
+    const u = use();
     gl.uniform3fv(u.Pc, teams);
     gl.uniform3fv(u.Ax, axes);
     gl.bindFramebuffer(gl.FRAMEBUFFER, to.f);

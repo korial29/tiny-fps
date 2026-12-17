@@ -19,7 +19,7 @@
 //   it turns with the world and stays still while the view does ("shower door" on turns); moving
 //   the eye slides it, slowly. The ink is drawn last, over them.
 import { POST_VERT } from '../shader';
-import { linkProgram } from '../program';
+import { keptProgram } from '../program';
 import type { Target } from '../types';
 import { KIND, OCT } from './gbuffer';
 import { edgesFrag } from './edges';
@@ -114,9 +114,15 @@ o=vec4(r,1);}`;
 const DOT_REPEAT = DOT_PERIOD * Math.SQRT2;
 
 /** The pass, linked on first use and again after a lost context. */
-export const createComic = (gl: WebGL2RenderingContext) => {
-  let prog: WebGLProgram | undefined;
-  let u: Record<string, WebGLUniformLocation> = {};
+export const createComic = (gl: WebGL2RenderingContext, epoch: () => number) => {
+  const use = keptProgram(
+    gl,
+    POST_VERT,
+    COMIC_FRAG,
+    ['S', 'G', 'Z', 'K', 'W', 'R', 'Dd', 'Dh'],
+    epoch,
+    u => gl.uniform1i(u.G, 1),
+  );
   /**
    * `from` and its G-buffer `gb` onto the canvas over [x0, y0, x1, y1] (canvas pixels), inked from
    * its alpha when `ink`; `pan`: the view's turn in art pixels (turn.ts).
@@ -128,20 +134,7 @@ export const createComic = (gl: WebGL2RenderingContext) => {
     inked: boolean,
     pan: readonly number[],
   ) => {
-    if (!prog || !gl.isProgram(prog)) {
-      [prog, u] = linkProgram(gl, POST_VERT, COMIC_FRAG, [
-        'S',
-        'G',
-        'Z',
-        'K',
-        'W',
-        'R',
-        'Dd',
-        'Dh',
-      ]);
-      gl.uniform1i(u.G, 1);
-    }
-    gl.useProgram(prog);
+    const u = use();
     const k = (x1 - x0) / from.w;
     const r = devicePixelRatio;
     // The turn in canvas pixels, each pattern's within its period (a float keeps the fraction).

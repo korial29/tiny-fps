@@ -18,6 +18,11 @@ export interface Offscreen extends Targets {
   asides: Map<string, Targets>;
   /** Sets up the formats, the post program and forgets the targets: on creation, and on a restored context. */
   reset: () => void;
+  /**
+   * How many times reset() ran: a program linked under an older count belongs to a lost context
+   * (program.ts keptProgram), told without asking the GPU each frame.
+   */
+  resets: number;
   /** (Re)builds the offscreen targets for a w x h frame. */
   build: (w: number, h: number) => void;
   /**
@@ -97,7 +102,9 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
     /** Deletes what build() made. */
     owned: [],
     asides: new Map<string, Targets>(),
+    resets: 0,
     reset: () => {
+      T.resets++;
       // Without it the scene can only be 8-bit: lights above 1 clip instead of reaching the post pass.
       // Three floats of 11, 11 and 10 bits, no alpha: half the bytes of RGBA16F for each of the 4
       // samples a pixel the scene writes, resolves and blurs. Nothing reads the scene's alpha back.

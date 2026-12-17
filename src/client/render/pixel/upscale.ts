@@ -6,7 +6,7 @@
 // user, 2026-12-17: smooth black lines after a comic reference), from the widths the edges pass
 // (edges.ts) left in the picture's alpha.
 import { POST_VERT } from '../shader';
-import { linkProgram } from '../program';
+import { keptProgram } from '../program';
 import type { Target } from '../types';
 import { INK_SIGMA, INK_WIDE, OUTLINE_DARK, OUTLINE_SAT } from './data';
 
@@ -55,19 +55,15 @@ ${ink(OUTLINE_DARK, OUTLINE_SAT)}
 o=vec4(r,1);}`;
 
 /** The pass, linked on first use and again after a lost context. */
-export const createUpscale = (gl: WebGL2RenderingContext) => {
-  let prog: WebGLProgram | undefined;
-  let u: Record<string, WebGLUniformLocation> = {};
+export const createUpscale = (gl: WebGL2RenderingContext, epoch: () => number) => {
+  const use = keptProgram(gl, POST_VERT, UPSCALE_FRAG, ['S', 'Z', 'K', 'M', 'W'], epoch);
   /**
    * `from` onto the canvas over [x0, y0, x1, y1] (canvas pixels, past its edges by the margins) the
    * way `mode`, inked from its alpha when `ink` (the edges pass drew it), INK_WIDE CSS pixels wide
    * at the most.
    */
   return (from: Target, [x0, y0, x1, y1]: number[], mode: number, ink: boolean) => {
-    if (!prog || !gl.isProgram(prog)) {
-      [prog, u] = linkProgram(gl, POST_VERT, UPSCALE_FRAG, ['S', 'Z', 'K', 'M', 'W']);
-    }
-    gl.useProgram(prog);
+    const u = use();
     gl.uniform2f(u.Z, from.w, from.h);
     gl.uniform1f(u.K, (x1 - x0) / from.w);
     gl.uniform1f(u.W, ink ? INK_WIDE * devicePixelRatio : 0);

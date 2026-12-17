@@ -31,19 +31,24 @@ const start = (): Record<string, number> => {
   return Object.fromEntries(TERRITORIES.map(t => [t.id, home(t.region)]));
 };
 
-/** The 2 or 3 territories next to the player's that he does not own. */
-const offer = (c: Conquest): string[] => {
+/**
+ * The 2 or 3 territories next to the player's that he does not own. `avoid`, the territory of the
+ * match just played, is left out unless nothing else is in reach: never two matches in a row on
+ * the same map (the user, 2026-12-17).
+ */
+const offer = (c: Conquest, avoid?: string): string[] => {
   const near = new Set(held(c, c.role).flatMap(id => NEIGHBOURS[id]));
   const out = [...near].filter(id => c.owners[id] != c.role);
-  return sample(c, out, pick(c, OFFERS));
+  const fresh = out.filter(id => id != avoid);
+  return sample(c, fresh.length ? fresh : out, pick(c, OFFERS));
 };
 
-const nextTurn = (c: Conquest) => {
+const nextTurn = (c: Conquest, avoid?: string) => {
   c.turn++;
   c.log.push([]);
   c.phase = 'pick';
   c.pending = undefined;
-  c.offered = offer(c);
+  c.offered = offer(c, avoid);
 };
 
 /** The conquest ends when the capital falls (over) or every territory is held (done). */
@@ -131,7 +136,7 @@ export const record = (c0: Conquest, win: boolean): Conquest => {
       }
     }
     expand(c);
-    const ev = event(c);
+    const ev = event(c, p.territory);
     if (ev) {
       c.phase = 'fight';
       c.pending = ev;
@@ -151,7 +156,7 @@ export const record = (c0: Conquest, win: boolean): Conquest => {
       return c;
     }
   }
-  nextTurn(c);
+  nextTurn(c, p.territory);
   return c;
 };
 

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createXpBar } from './bar';
 import { createRun } from './run';
 import { createProfile } from './store';
@@ -24,7 +24,8 @@ describe('the XP bar loading in a chunk', () => {
     expect(profile.xp()).toBeGreaterThan(0);
     expect(storage.getItem('tiny-fps-profile')).toContain(`${profile.xp()}`);
     expect(screen.children.length).toBe(0);
-    await new Promise(r => setTimeout(r, 50));
+    // The chunk's import() takes as long as the machine needs: wait for the bar, not a fixed delay.
+    await vi.waitFor(() => expect(screen.firstElementChild).not.toBeNull(), { timeout: 5000 });
     const root = screen.firstElementChild!.shadowRoot!;
     expect(root.querySelector('.fl')?.textContent).toMatch(/^\+/);
     bar.destroy();

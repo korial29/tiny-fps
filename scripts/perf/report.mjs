@@ -6,11 +6,26 @@ const k = v =>
   Number.isFinite(v) ? (v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : `${(v / 1e3).toFixed(1)}k`) : '-';
 const signed = (v, d = 2) => (Number.isFinite(v) ? (v > 0 ? '+' : '') + v.toFixed(d) : '-');
 
-/** The metric deltas of a branch spot against its base's: { cpu, gpu, draws, verts } as compare() gives them. */
+/**
+ * True when the GPU median is above the frame interval: the query counts work of overlapping frames
+ * (the GPU runs behind, and the Apple tiled GPU overlaps passes), so the time is not the frame's cost.
+ */
+export const overlaps = a =>
+  !!a && Number.isFinite(a.gpuMed?.v) && Number.isFinite(a.frame?.v) && a.gpuMed.v > a.frame.v;
+
+/**
+ * The metric deltas of a branch spot against its base's: { cpu, gpu, draws, verts } as compare() gives
+ * them. When the GPU overlaps on either side (see overlaps), `gpu` is the frame interval's delta
+ * instead and `onFrame` is true: judge on the frame.
+ */
 export const deltas = (branch, base) =>
   base && {
     cpu: compare(branch.cpuMed, base.cpuMed),
-    gpu: compare(branch.gpuMed, base.gpuMed),
+    onFrame: overlaps(branch) || overlaps(base),
+    gpu:
+      overlaps(branch) || overlaps(base)
+        ? compare(branch.frame, base.frame)
+        : compare(branch.gpuMed, base.gpuMed),
     draws: compare(branch.draws, base.draws, 0.5),
     verts: compare(branch.verts, base.verts, 1),
   };
@@ -28,13 +43,13 @@ export const row = s => {
     s.dist === undefined ? '-' : f(s.dist, 1),
     s.lod ?? '-',
     `${f(b.cpuMed.v)}/${f(b.cpuP99.v)}`,
-    f(b.gpuMed.v),
+    f(b.gpuMed.v) + (overlaps(b) ? '*' : ''),
     f(b.canvasMed?.v),
     f(b.frame?.v),
     f(b.draws.v, 0),
     k(b.verts.v),
     f(b.long.v, 0),
-    d ? `${signed(d.cpu.delta)}/${signed(d.gpu.delta)}${flag}` : '-',
+    d ? `${signed(d.cpu.delta)}/${signed(d.gpu.delta)}${d.onFrame ? 'f' : ''}${flag}` : '-',
   ];
 };
 
@@ -79,6 +94,11 @@ export const text = run => {
     );
   }
   out.push(table(run.spots.map(row)));
+  if (run.spots.some(s => overlaps(s.branch) || overlaps(s.base))) {
+    out.push(
+      '* : GPU overlaps (GPU ms above the frame interval): judge on frame; the delta is then the frame ms, marked f',
+    );
+  }
   if (run.spots.some(s => s.base)) {
     out.push('! : the change is more than twice the spread between rounds');
   }

@@ -767,7 +767,7 @@ earlier sessions wrote each time.
   against a cached base).
 - **Uncapped, and the GPU query (2026-12-16).** Chrome runs with `--disable-gpu-vsync
   --disable-frame-rate-limit`. Under vsync the Apple GPU clocks down when a frame leaves it idle, so
-  a change that removes work reads *longer*: on `landfall.close` in pixel mode, runners at level 1
+  a change that removes work reads _longer_: on `landfall.close` in pixel mode, runners at level 1
   instead of 3 (-40 % vertices) read +2.4 ms of GPU, and the runners' shadows off read +3.5 ms. Uncapped
   the sign is right (level 1: -0.95 ms GPU, frame interval 9.0 to 8.0 ms). Never trust the sign of a
   GPU delta from a vsynced run; the frame interval column is the check. The CPU columns are the
@@ -782,6 +782,16 @@ earlier sessions wrote each time.
   the copy or post pass plus the display wait, so ignore it in a delta. The pixel mode's canvas copy
   is not work: a 1-pixel blit cost the same 3-4 ms, and frames were not faster without it. When
   GPU-bound, read `frame ms` (the uncapped interval) beside `GPU ms`.
+- **GPU overlaps (2026-12-17).** On busy and close spots the GPU median can sit above the frame
+  interval (Fine on `seraphfall.close`: 21 to 23 ms GPU against 8.6 to 9.4 ms a frame; a per-pass
+  diagnosis found 10 to 11 ms of work). The query itself starts in its own frame, but the Apple tiled
+  GPU overlaps vertex and fragment work of consecutive frames and the uncapped run keeps it frames
+  behind, so the elapsed time counts work that is not the frame's own. Tried and dropped: `gl.finish()`
+  before the query (Chrome does not wait on it: 23.6 ms against 22.7 ms, no change). Such a spot is
+  flagged: `GPU ms` carries a `*`, a note follows the table, and the delta column then reads the
+  CPU and the frame interval (marked `f`) instead of the GPU, on either side's overlap. Judge those
+  spots on `frame ms`. The `frame` median is bursty when the GPU queues frames (0.2 ms seen once on the
+  same spot): repeat the run before trusting it.
 - **Traps for the next measure (2026-12-16).**
   - A change that removes work can read slower under vsync: trust a sign only from an uncapped run or
     the frame interval.

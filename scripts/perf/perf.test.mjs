@@ -18,7 +18,7 @@ import {
   runnerLod,
   sceneryLod,
 } from './lod.mjs';
-import { row, table, text } from './report.mjs';
+import { deltas, overlaps, row, table, text } from './report.mjs';
 import { CREATURES, affectedMaps, mapSpots, plan, quick } from './spots.mjs';
 import {
   aggregate,
@@ -414,6 +414,37 @@ describe('report', () => {
     const quiet = { ...s, branch: agg(4.1, 10) };
     expect(row(quiet).at(-1)).toBe('+0.10/0.00');
     expect(row({ ...s, base: undefined }).at(-1)).toBe('-');
+  });
+
+  it('flags a GPU above the frame interval and judges the delta on the frame (2026-12-17)', () => {
+    const at = (c, g, frame) => ({ ...agg(c, g), frame: { v: frame, spread: 0.1 } });
+    expect(overlaps(at(5, 23, 9.4))).toBe(true);
+    expect(overlaps(at(5, 8, 9.4))).toBe(false);
+    expect(overlaps(agg(5, 23))).toBe(false);
+    expect(overlaps(undefined)).toBe(false);
+    // Either side overlapping moves the verdict to the frame interval.
+    const s = { id: 'a.busy', branch: at(5, 23, 8.4), base: at(5, 24, 9.4) };
+    const d = deltas(s.branch, s.base);
+    expect(d.onFrame).toBe(true);
+    expect(d.gpu.delta).toBeCloseTo(-1, 5);
+    expect(d.gpu.flag).toBe(true);
+    expect(deltas(at(5, 8, 9), at(5, 9, 9.5)).onFrame).toBe(false);
+    const base = { ...s, base: at(5, 8, 9.4) };
+    expect(deltas(base.branch, base.base).onFrame).toBe(true);
+    const r = row(s);
+    expect(r[4]).toBe('23.00*');
+    expect(r.at(-1)).toBe('0.00/-1.00f!');
+    const t = text({
+      branch: 'a',
+      secs: 10,
+      rounds: 2,
+      warmup: 1,
+      spots: [s],
+      events: {},
+      firstDraw: {},
+      notes: [],
+    });
+    expect(t).toContain('GPU overlaps');
   });
 
   it('aligns a table and writes the run', () => {

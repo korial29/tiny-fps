@@ -4,11 +4,11 @@ import {
   AUTO,
   PIXEL_SIZES,
   autoSize,
-  onPixel,
+  look,
+  onLook,
   onPixelSize,
   pixelChoice,
-  pixelOn,
-  setPixel,
+  setLook,
   setPixelSize,
 } from '../options/pixel';
 import { ROLE } from '../../shared/kit';
@@ -16,6 +16,7 @@ import { isFfa, isSurvival } from '../survival/look';
 import { HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL, deathmatchGoal } from './text';
 import { set } from './dom';
 import type { Hud } from './types';
+import type { Look } from '../options/pixel';
 
 /** The Options sub-menu last chosen (0 Sound, 1 Display), kept while the page lives. */
 let optionPart = 0;
@@ -137,18 +138,15 @@ export const createMenu = (
     levels();
   };
   levels();
-  // The Display part: the pixel-art switch, kept in step with the P key, and its grain (options/pixel.ts).
-  const art = one<HTMLInputElement>('.mx input[type=checkbox]');
-  const shown = (on: boolean) => {
-    art.checked = on;
-    art.nextElementSibling!.textContent = on ? 'On' : 'Off';
-  };
-  shown(pixelOn());
-  onPixel(shown);
-  art.onchange = () => setPixel(art.checked);
-  // The pixel-art mode's grain (options/pixel.ts), applied from the next frame; Auto names the
-  // grain it has found (render/pixel/auto.ts), or that it is still to measure.
-  const grain = one<HTMLSelectElement>('.mx select');
+  // The Display part: the Render list (Classic, Pixel, Comic), kept in step with the P key, and the
+  // grain of Pixel and Comic (options/pixel.ts).
+  const [render, grain] = all('.mx select') as HTMLSelectElement[];
+  const shown = () => (render.value = look());
+  shown();
+  onLook(shown);
+  render.onchange = () => setLook(render.value as Look);
+  // The grain, applied from the next frame; Auto names the grain it has found
+  // (render/pixel/auto.ts), or that it is still to measure.
   const grained = () => {
     grain.value = `${pixelChoice()}`;
     const found = PIXEL_SIZES.find(([s]) => s === autoSize())?.[1].split(' ')[0];

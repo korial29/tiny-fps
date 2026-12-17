@@ -515,7 +515,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       }),
     portrait: (into, p, build, color, look, shot) => portrait(into, p, build, color, look, shot),
     // Its own chunk (render/pixel/), loaded on the first call: the calls land in their order.
-    pixel: on => import('./render/pixel/pixel').then(m => void (marks = m.pixel(gl, T, P, on))),
+    pixel: (on, comic = false) =>
+      import('./render/pixel/pixel').then(m => void (marks = m.pixel(gl, T, P, on, comic))),
     destroy() {
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);

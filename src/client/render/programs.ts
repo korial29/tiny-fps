@@ -11,17 +11,21 @@ import type { FlatMaterial } from './detail/flat';
  * The flags of a program's twins (Programs.use): each one a twin of a variant is linked with,
  * cached per variant and per set of flags. VISION: a xenomorph's or the Hunter's vision (VISION in
  * FRAG). PIXEL: the pixel-art mode, its code handed in by the mode's chunk (Programs.pix) and put at
- * the shaders' PIXEL_LIGHT and PIXEL_OUT (shader/pieces.ts).
+ * the shaders' PIXEL_LIGHT and PIXEL_OUT (shader/pieces.ts). COMIC: with PIXEL, the comic look's
+ * take on that code (render/pixel/comic.ts; the user, 2026-12-17), its own twins.
  */
 export const VISION = 1;
 export const PIXEL = 2;
+export const COMIC = 4;
+/** The flags a restored context and a vision frame keep: the frame's render. */
+const LOOK = PIXEL | COMIC;
 
 /**
  * The flags each kind never takes, whatever the frame's: the shadow maps' depth has no colour to
  * see or band; the moon's globe draws into its own target (Targets.orb) before the frame's colour,
  * with no vision there (as before the flags) and no G-buffer to write.
  */
-const BARE: Record<string, number> = { DEPTH: VISION | PIXEL, ORB: VISION | PIXEL };
+const BARE: Record<string, number> = { DEPTH: VISION | LOOK, ORB: VISION | LOOK };
 
 /** The scene's programs and the uniforms they share, set once and given to each as it is used. */
 export interface Programs {
@@ -52,9 +56,12 @@ export interface Programs {
   flag: (flag: number, on: boolean) => void;
   /**
    * The PIXEL twins' code, handed in by the pixel mode's chunk (render/pixel/): the fragment
-   * shader's source made into the twin's for the map `def`, and the uniforms that code adds.
+   * shader's source made into the twin's for the map `def` and the twin's `flags` (COMIC), and the
+   * uniforms that code adds.
    */
-  pix: [code: (frag: string, def: World['def']) => string, names: string[]] | undefined;
+  pix:
+    | [code: (frag: string, def: World['def'], flags: number) => string, names: string[]]
+    | undefined;
   /** Sets a scene uniform: in the program in use now, and in each other one when it is next used. */
   uni: (f: Setter, n: string, ...a: unknown[]) => void;
   /** Draws with `v` from now on, given what the uniforms were set to meanwhile. */
@@ -114,7 +121,7 @@ export const createPrograms = (
               d,
             );
     const [code, more] = (flags & PIXEL && P.pix) || [(x: string) => x, []];
-    const [p, l] = link(vert, has(code(frag, world.def)), [...names, ...more]);
+    const [p, l] = link(vert, has(code(frag, world.def, flags)), [...names, ...more]);
     return { p, u: l, sent: new Map(), kind };
   };
   /** One uniform into its place in `v`, unless `v` already has these arguments. */
@@ -146,7 +153,7 @@ export const createPrograms = (
    * The twin of `v` with the vision's code, linked the first time it is asked for: with the pixel
    * mode's too while it is on, the one a vision frame then draws with (VISION | PIXEL).
    */
-  const sightOf = (v: Variant) => twinOf(v, VISION | (mask & PIXEL));
+  const sightOf = (v: Variant) => twinOf(v, VISION | (mask & LOOK));
   /** Draws with `v` from now on, given what the uniforms were set to meanwhile. */
   const use = (plain: Variant) => {
     const v = twinOf(plain, mask & ~(BARE[plain.kind] ?? 0));
@@ -177,8 +184,8 @@ export const createPrograms = (
     build: () => {
       twins.forEach(of => of.forEach(v => gl.deleteProgram(v.p)));
       twins.clear();
-      // A restored context keeps the pixel mode (its flag); a vision is set again each frame.
-      mask &= PIXEL;
+      // A restored context keeps the pixel mode (its flags); a vision is set again each frame.
+      mask &= LOOK;
       const variant = (kind: string, names = UNIFORMS) => make(kind, names);
       [P.land, P.bodies, P.globed, P.shade] = [
         variant('LAND'),

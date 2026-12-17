@@ -11,46 +11,80 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('the pixel-art switch', () => {
-  it('is on by default since V3, keeps its choice and tells its watchers', async () => {
+describe('the render (Classic, Pixel, Comic)', () => {
+  it('is Pixel by default since V3, keeps its choice and tells its watchers', async () => {
     let m = await load();
-    expect(m.pixelOn()).toBe(true);
-    const seen: boolean[] = [];
-    const stop = m.onPixel(on => seen.push(on));
-    m.setPixel(false);
-    expect(seen).toEqual([false]);
-    expect(localStorage.getItem('tiny-fps:pixel')).toBe('0');
+    expect([m.look(), m.pixelOn(), m.comicOn()]).toEqual(['pixel', true, false]);
+    const seen: string[] = [];
+    const stop = m.onLook(l => seen.push(l));
+    m.setLook('classic');
+    expect(seen).toEqual(['classic']);
+    expect(localStorage.getItem('tiny-fps:look')).toBe('classic');
+    expect(m.pixelOn()).toBe(false);
+    m.setLook('comic');
+    expect([m.pixelOn(), m.comicOn()]).toEqual([true, true]);
     stop();
-    m.setPixel(true);
-    expect(seen).toEqual([false]);
-    m.setPixel(false);
+    m.setLook('pixel');
+    expect(seen).toEqual(['classic', 'comic']);
+    m.setLook('comic');
     m = await load();
-    expect(m.pixelOn()).toBe(false);
+    expect(m.look()).toBe('comic');
   });
 
-  it('keeps the classic render chosen before V3', async () => {
-    localStorage.setItem('tiny-fps:pixel', '0');
+  it('ignores a name it does not offer', async () => {
     const m = await load();
-    expect(m.pixelOn()).toBe(false);
+    m.setLook('sepia' as never);
+    expect(m.look()).toBe('pixel');
   });
 
-  it('is on when the storage is blocked', async () => {
+  it('cycles Classic, Pixel, Comic and round on P (nextLook)', async () => {
+    const m = await load();
+    const seen: string[] = [];
+    m.onLook(l => seen.push(l));
+    m.setLook('classic');
+    for (let i = 0; i < 4; i++) {
+      m.nextLook();
+    }
+    expect(seen).toEqual(['classic', 'pixel', 'comic', 'classic', 'pixel']);
+  });
+
+  it('reads the pixel switch kept before the list, and drops it once a render is chosen', async () => {
+    localStorage.setItem('tiny-fps:pixel', '0');
+    let m = await load();
+    expect(m.look()).toBe('classic');
+    localStorage.setItem('tiny-fps:pixel', '1');
+    m = await load();
+    expect(m.look()).toBe('pixel');
+    m.setLook('comic');
+    expect(localStorage.getItem('tiny-fps:pixel')).toBeNull();
+    // The new key wins over an old one left behind.
+    localStorage.setItem('tiny-fps:pixel', '0');
+    expect((await load()).look()).toBe('comic');
+  });
+
+  it('is Pixel when the storage is blocked', async () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked');
     });
     const m = await load();
-    expect(m.pixelOn()).toBe(true);
+    expect(m.look()).toBe('pixel');
     vi.restoreAllMocks();
   });
 
-  it('is forced on by ?pixel=1 or off by ?pixel=0 without keeping it, over the kept choice', async () => {
+  it('is forced by ?look= or by ?pixel=1 and ?pixel=0 without keeping it, over the kept choice', async () => {
+    localStorage.setItem('tiny-fps:look', 'classic');
     vi.stubGlobal('location', { search: '?pixel=1' });
-    localStorage.setItem('tiny-fps:pixel', '0');
-    expect((await load()).pixelOn()).toBe(true);
-    localStorage.clear();
+    expect((await load()).look()).toBe('pixel');
+    vi.stubGlobal('location', { search: '?look=comic' });
+    expect((await load()).look()).toBe('comic');
+    vi.stubGlobal('location', { search: '?look=comic&pixel=0' });
+    expect((await load()).look()).toBe('comic');
+    localStorage.setItem('tiny-fps:look', 'comic');
     vi.stubGlobal('location', { search: '?pixel=0' });
-    expect((await load()).pixelOn()).toBe(false);
-    expect(localStorage.getItem('tiny-fps:pixel')).toBeNull();
+    expect((await load()).look()).toBe('classic');
+    vi.stubGlobal('location', { search: '?look=sepia' });
+    expect((await load()).look()).toBe('comic');
+    expect(localStorage.getItem('tiny-fps:look')).toBe('comic');
   });
 });
 

@@ -1,51 +1,81 @@
-// The pixel-art mode's switch and grain (the user, 2026-12-16): the Options tab's checkbox and the P key flip
-// it, the choice is kept for the next visit, and `?pixel=1` or `?pixel=0` forces it on or off for
-// the visit (the perf harness does). The mode is the default since V3 (pixel-art plan, PR 8): a
-// visit with no choice kept draws in pixel art, and a classic render chosen before is kept. It lives
-// apart from render/pixel/ (a lazy chunk): the entry reads it, and the chunk loads only once the
-// mode is on.
-const STORE = 'tiny-fps:pixel';
+// The render (the user, 2026-12-17): Classic, Pixel or Comic, the Options tab's Render list and the
+// P key cycle it, the choice is kept for the next visit, and `?look=classic|pixel|comic` forces one
+// for the visit; `?pixel=1` or `?pixel=0` forces Pixel or Classic (the perf and shot harnesses).
+// Pixel is the default since V3 (pixel-art plan, PR 8): a visit with no choice kept draws in pixel
+// art; the switch kept before the list (`tiny-fps:pixel`, 1 or 0) reads as Pixel or Classic. Comic
+// draws through the pixel mode's pipeline at its grain (render/pixel/comic.ts): pixelOn() holds for
+// both. It lives apart from render/pixel/ (a lazy chunk): the entry reads it, and the chunk loads
+// only once a mode that needs it is on.
+export const LOOKS = ['classic', 'pixel', 'comic'] as const;
+export type Look = (typeof LOOKS)[number];
+/** The names the Options tab and the controls give them, in LOOKS' order. */
+export const LOOK_NAMES: Record<Look, string> = {
+  classic: 'Classic',
+  pixel: 'Pixel',
+  comic: 'Comic',
+};
+const STORE = 'tiny-fps:look';
+/** The pixel switch kept before the Render list: '1' Pixel, '0' Classic. */
+const OLD_STORE = 'tiny-fps:pixel';
 
-/** The visit's `?pixel=` forced, '1' or '0'; anything else does not count. */
-const forced = () => new URLSearchParams(globalThis.location?.search).get('pixel');
-/** The choice of the last visit, '1' or '0'. Storage throws when blocked, or is absent: none then. */
-const kept = () => {
+const isLook = (v: string | null): v is Look => (LOOKS as readonly (string | null)[]).includes(v);
+const old = (v: string | null): Look | undefined =>
+  v === '1' ? 'pixel' : v === '0' ? 'classic' : undefined;
+/** Storage throws when blocked, or is absent: none then. */
+const stored = (key: string) => {
   try {
-    return localStorage.getItem(STORE);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 };
 
-/** The forced value first, then the kept one, else on: the default since V3. */
-const first = () => {
-  for (const v of [forced(), kept()]) {
-    if (v === '1' || v === '0') {
-      return v === '1';
-    }
-  }
-  return true;
+/** The visit's forced look (?look=, else ?pixel=), then the kept one (or the old switch's), else Pixel. */
+const first = (): Look => {
+  const q = new URLSearchParams(globalThis.location?.search);
+  const kept = stored(STORE);
+  const v = q.get('look');
+  return (
+    (isLook(v) ? v : undefined) ??
+    old(q.get('pixel')) ??
+    (isLook(kept) ? kept : undefined) ??
+    old(stored(OLD_STORE)) ??
+    'pixel'
+  );
 };
 
-let on = first();
-const watchers = new Set<(on: boolean) => void>();
+let current = first();
+const watchers = new Set<(look: Look) => void>();
 
-/** Whether the pixel-art mode is on. */
-export const pixelOn = () => on;
+/** The render drawn. */
+export const look = () => current;
 
-/** Turns the mode on or off, keeps the choice and tells the watchers. */
-export const setPixel = (next: boolean) => {
-  on = next;
+/** Whether the pixel mode's pipeline draws: Pixel or Comic. */
+export const pixelOn = () => current !== 'classic';
+
+/** Whether the comic look is on. */
+export const comicOn = () => current === 'comic';
+
+/** Sets the render, keeps the choice and tells the watchers; a name not in LOOKS is ignored. */
+export const setLook = (next: Look) => {
+  if (!isLook(next)) {
+    return;
+  }
+  current = next;
   try {
-    localStorage.setItem(STORE, next ? '1' : '0');
+    localStorage.setItem(STORE, next);
+    localStorage.removeItem(OLD_STORE);
   } catch {
     // Not kept.
   }
   watchers.forEach(w => w(next));
 };
 
+/** The P key: the next render in LOOKS' order, round from Comic to Classic. */
+export const nextLook = () => setLook(LOOKS[(LOOKS.indexOf(current) + 1) % LOOKS.length]);
+
 /** Calls `watch` on every change; returns the way to stop. */
-export const onPixel = (watch: (on: boolean) => void) => {
+export const onLook = (watch: (look: Look) => void) => {
   watchers.add(watch);
   return () => void watchers.delete(watch);
 };
@@ -76,13 +106,6 @@ export type Grain = number | typeof AUTO;
 const SIZE_STORE = 'tiny-fps:pixel-size';
 const AUTO_STORE = 'tiny-fps:pixel-auto';
 const known = (v: string | null) => PIXEL_SIZES.find(([s]) => `${s}` === v)?.[0];
-const read = (key: string) => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
 const keep = (key: string, v: string) => {
   try {
     localStorage.setItem(key, v);
@@ -92,7 +115,7 @@ const keep = (key: string, v: string) => {
 };
 
 let choice: Grain = (() => {
-  const kept = read(SIZE_STORE);
+  const kept = stored(SIZE_STORE);
   return (
     known(new URLSearchParams(globalThis.location?.search).get('art')) ??
     (kept === AUTO ? AUTO : known(kept)) ??
@@ -100,7 +123,7 @@ let choice: Grain = (() => {
   );
 })();
 /** The Auto grain found so far, kept from visit to visit; none before the first measure. */
-let found = known(read(AUTO_STORE));
+let found = known(stored(AUTO_STORE));
 /** The grain drawn: the choice, or Auto's as it stood at the match's start (armPixelSize()). */
 let size = typeof choice === 'number' ? choice : (found ?? PIXEL_SIZE);
 const sizeWatchers = new Set<(size: number) => void>();

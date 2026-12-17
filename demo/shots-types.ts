@@ -81,4 +81,6 @@ export type Config = {
   pin?: string;
   /** The pixel-art mode on (Renderer.pixel(), render/pixel/): a ref from before it draws the classic picture. */
   pixel?: boolean;
+  /** With `pixel`, the comic look (render/pixel/comic.ts): a ref from before it draws in pixel art. */
+  comic?: boolean;
 };

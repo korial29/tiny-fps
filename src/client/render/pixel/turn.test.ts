@@ -94,3 +94,35 @@ describe('shown', () => {
     expect(new Set(sizes.map(String)).size).toBe(1);
   });
 });
+
+describe('the comic look (Turn.smooth)', () => {
+  it('draws the true look, shifts nothing, and pans by the turn as the world moves on the screen', () => {
+    const t = createTurn();
+    t.smooth = true;
+    const [tan, h] = [Math.tan(0.6), 200];
+    const step = (2 * tan) / (h - 2 * MARGIN);
+    expect(t.lens(0.3, 0.1, 0, tan, h).slice(0, 2)).toEqual([0.3, 0.1]);
+    expect(t.off).toEqual([0, 0]);
+    // A small turn, then the same look back: the pan is where the new centre fell in each last view.
+    const before = [...t.pan];
+    t.lens(0.3 - 5 * step, 0.1 + 3 * step, 0, tan, h);
+    expect(t.pan[0] - before[0]).toBeCloseTo(5 * Math.cos(0.1), 1);
+    expect(t.pan[1] - before[1]).toBeCloseTo(3, 1);
+    t.lens(0.3, 0.1, 0, tan, h);
+    // Back within a hundredth of a pixel: the tangent's pan is not quite the angle's.
+    expect(t.pan[0]).toBeCloseTo(before[0], 1);
+    expect(t.pan[1]).toBeCloseTo(before[1], 1);
+    expect(t.off).toEqual([0, 0]);
+  });
+
+  it('ignores a cut of more than a screen, and snaps again once off', () => {
+    const t = createTurn();
+    t.smooth = true;
+    t.lens(0, 0, 0, 0.5, 100);
+    t.lens(2, 0, 0, 0.5, 100);
+    expect(t.pan).toEqual([0, 0]);
+    t.smooth = false;
+    const step = 1 / 98;
+    expect(t.lens(0.0123, 0, 0, 0.5, 100)[0]).toBeCloseTo(snapLook(0.0123, 0, step)[0], 12);
+  });
+});

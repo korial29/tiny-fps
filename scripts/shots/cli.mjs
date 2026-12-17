@@ -72,9 +72,9 @@ const main = async () => {
   }
   const base = TARGETS[o.target];
   // A played move (demo/shots.ts `move`): the runner in the pose-report yard, the physics running;
-  // a game mode's variant of the map (`mode`); a generated one (`seed`); the pixel-art mode (`pixel`); a fixed pose (`pin`).
+  // a game mode's variant of the map (`mode`); a generated one (`seed`); the pixel-art mode (`pixel`) or the comic look (`comic`); a fixed pose (`pin`).
   const target =
-    base && (o.move || o.mode || o.seed || o.palette || o.pixel || o.pin)
+    base && (o.move || o.mode || o.seed || o.palette || o.pixel || o.comic || o.pin)
       ? {
           ...base,
           page: {
@@ -83,7 +83,8 @@ const main = async () => {
             ...(o.mode && { mode: o.mode }),
             ...(o.seed && { seed: Number(o.seed) }),
             ...(o.palette && { palette: Number(o.palette) }),
-            ...(o.pixel && { pixel: true }),
+            ...((o.pixel || o.comic) && { pixel: true }),
+            ...(o.comic && { comic: true }),
             ...(o.pin && { pin: o.pin }),
           },
         }

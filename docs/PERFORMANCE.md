@@ -625,6 +625,34 @@ second while match frames measured fine. Besides the rules above (2 and 5 most o
 5. **Do not simulate what is never drawn.** A head that bursts has no piece to drop.
 6. **Rehearse a rare, dear event at load**, a slice at a time, as `soldier/rehearse.ts` does.
 
+## The hard limits (from AGENTS.md)
+
+Moved from `AGENTS.md` (2026-12-17); the `render-engineer` agent reads this section.
+
+- Before changing anything drawn each frame, read the rules above. Keep match-frame JavaScript
+  under 8 ms. Build and warm up at load, reuse buffers and avoid per-vertex allocations.
+- Compare vertices exactly for a pure speed-up, and show each changed level of detail from the
+  appropriate distance.
+- The vertex counts of every map and of every role's runner by level are pinned in
+  `src/client/perf/vertices.data.ts`: a change that moves them updates the table on purpose and
+  says why in the PR.
+- A GLSL loop needs a constant bound (`npm run lint:glsl-loops`).
+- Before adding or changing an animation or a one-off event (a death, a cut, a weapon switch),
+  read the section above and time the event itself, with a varying time step.
+
+## Map scenery
+
+Moved from `AGENTS.md` (2026-12-17); read by the `level-designer` and the `render-engineer`.
+
+Keep the full material shader (fine textures, procedural surface work) for large surfaces (walls,
+floors, roofs, glass). Draw small details (grilles, railings, rivets, pipes, fine foliage) with the
+simple shader: vertex colour, light, received shadows and fog. Judge the GPU cost of scenery by the
+pixels it covers and the shader they run, not by its vertex count. Add a level of detail by
+distance only when a measurement shows it gains time. Both go through the module
+`src/client/render/detail/`: a level hands `layDetail()` its detail vertices (simple-program
+parts, fine pieces and stand-ins, tile size, switch distance), and only that level gets the simple
+program and the near-eye tiles. See rule 16 above.
+
 ## How to measure
 
 For the browser, use `npm run perf` below. For the JavaScript of a frame alone, scratch scripts, kept

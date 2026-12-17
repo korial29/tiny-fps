@@ -56,3 +56,25 @@ Step 1 is done: the client weighs 15.1 KB gzip and the local host 4.3 KB, down f
 - Step 8 rules, chosen by the agent that built them: runner vision is decided from the brushes alone (`render/vision.ts`, no map data). A top edge of a box is banded red when the ground beside it (the highest top under a point 0.4 m out, a taller brush there blocking it) is more than `STEP_H` and at most the grab range (2.4 m) below, and the edge is at least 1.5 m long; a brush whose two smaller sides are at most 0.6 m wide is a pipe or a beam and is red all over (lit); a free-standing brush at least 8 m long and 2.5 m high and at most 3 m thick gets a red stripe at hand height (1.2 to 1.45 m) on its two long faces. A roof edge over a void is no ledge, so the roofs themselves stay white, except the 2.4 m face of C over B. The skyline is two rings of seeded towers (`skyline.ts`) around the play area, drawn only; the renderer adds them to its own copy of the world (`city()`), so `build()` and the physics never see them. Each team's base gets a painted square (`zones()`), the map's team colour inside a frame.
 - Step 9 rules, chosen by the agent that built them: the map is `HIGHLINE`, 212 brushes in a box 94 m wide and 240 m long, written as red's half (z 120 to 240) plus what stands on the centre line, and flipped across z = 120 in code, so the symmetry holds by construction and a test pins it (a red tint flips to blue, every other tint stays). Each base is a 26 m tower (40 by 28 m, glass) with the flag, eight spawns and two crates and a low wall for cover, 208 m from the other one. Three routes: the **Spine** (west, roofs at 26 m: an 11 m gap that takes a dash or a double jump, the **viaduct**, a 17 m gap along a wall that only a wall-run plus a dash crosses, and a 0.5 m beam over the plaza, about 25 s base to base), **Midtown** (centre, roofs at 19 and 21 m: gaps of 4 to 6 m and ledges to grab, a ladder of three platforms up the tower's face, about 36 s) and the **Lowline** (east, 14.5 m: a 24 m stair down the tower's east face, gaps of 4 m, a sign to slide under with a way round it, about 39 s, and walkable end to end with no sprint). They cross at the plaza (15 m, a dais, a glass canopy, cover) and at two shortcuts: a stair between the Lowline and Midtown's forecourt, and ledges from the forecourt up to the first Spine roof. A miss costs time: under the first gap and the viaduct a roof and a ladder of ledges lead back up, and the plaza under the beam has four platforms up to the Spine and Midtown's roofs have one to the plaza. Only a fall into the street (the kill floor at -25 m) sends a player back to his tower. The sun stands low in the east, along the short side, so the light is the same for both teams; the haze is thinner (0.0035) for the 200 m view.
 - A ledge the hands can catch must be at least 2 m above the floor it is caught from when the two touch, since the hanging body needs 2 m under the top: the ledges of the ladders are 2.2 m or more, or a metre away from the roof under them (the last step to a roof is a jump of 1 m).
+
+## Level design rules (every map)
+
+Moved from `AGENTS.md` (2026-12-17); the `level-designer` agent reads this section first.
+
+- Highline mirrors red's `half` and has a symmetric `centre`
+  (`src/shared/highline/layout.ts`). Edit those two lists. Keep ROOFTOPS test-course geometry fixed.
+  Check `src/shared/highline.test.ts` for symmetry, clearance, routes and captures.
+- The route legs in `src/shared/routes/` are used by tests and bots. Before changing a leg, check
+  where it lands with the actual physics.
+- The other maps: [Tranquility](MOON.md), [Landfall](BEACH.md) (the beach) and
+  [Seraphfall](SERAPH.md) (the parkour level), each with its own frame and symmetry.
+- A new weapon gets its rack on every map in `MAPS` (`src/shared/maps.ts`), for both teams,
+  mirrored as the map's other racks, which every room but conquest plays (conquest's ranked
+  rooms, `Rules.ranked`, give the weapon at each spawn instead of racks). The test over `MAPS`
+  (`src/shared/maps.test.ts`) fails on a map that misses a rack.
+- Scenery shaders and cost: [map scenery](PERFORMANCE.md#map-scenery).
+- A large building or structure whose silhouette decides how it reads: weigh a Blender blockout
+  first and say which way you went and why; small pieces go straight to code. Name the pieces worth
+  a blockout when briefing. One agent at a time drives the live Blender: sketch before fanning
+  out, and hand the agreed numbers to the others ([Blender for
+  agents](CHARACTERS.md#blender-for-agents-keeping-the-tokens-down)).

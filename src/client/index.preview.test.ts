@@ -94,6 +94,8 @@ describe('the character pictures of the menu', () => {
   it('are drawn before the view of the same frame, which the screen then shows', () => {
     // The menu is open (no pointer lock): its picture is drawn again and again, animated.
     let pictures = 0;
+    // The loading frames come first: the radio's faces are drawn in one, with no view after it.
+    vi.advanceTimersByTime(160);
     for (let i = 0; i < 120; i++) {
       drawn.length = 0;
       vi.advanceTimersByTime(16);

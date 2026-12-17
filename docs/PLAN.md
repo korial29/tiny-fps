@@ -65,7 +65,7 @@ Moved from `AGENTS.md` (2026-12-17); the `level-designer` agent reads this secti
   (`src/shared/highline/layout.ts`). Edit those two lists. Keep ROOFTOPS test-course geometry fixed.
   Check `src/shared/highline.test.ts` for symmetry, clearance, routes and captures.
 - The route legs in `src/shared/routes/` are used by tests and bots. Before changing a leg, check
-  where it lands with the actual physics.
+  where it lands with the actual physics: `npm run map-report` prints it ([map report](#map-report)).
 - The other maps: [Tranquility](MOON.md), [Landfall](BEACH.md) (the beach) and
   [Seraphfall](SERAPH.md) (the parkour level), each with its own frame and symmetry.
 - A new weapon gets its rack on every map in `MAPS` (`src/shared/maps.ts`), for both teams,
@@ -78,3 +78,42 @@ Moved from `AGENTS.md` (2026-12-17); the `level-designer` agent reads this secti
   a blockout when briefing. One agent at a time drives the live Blender: sketch before fanning
   out, and hand the agreed numbers to the others ([Blender for
   agents](CHARACTERS.md#blender-for-agents-keeping-the-tokens-down)).
+
+## Map report
+
+`npm run map-report` (`scripts/map-report.ts`, `src/client/maps/report/`) checks a map by numbers
+before any picture, as `pose-report` does a pose. It is the gate of map work: run it before and
+after a change and compare.
+
+```sh
+npm run map-report                                  # every map in MAPS
+npm run map-report -- --map seraphfall              # one map (rooftops: the test course)
+npm run map-report -- --map highline --measure sym,route.high
+npm run map-report -- --map landfall --targets targets.json --json
+```
+
+For each map it prints, a line per measure (metres unless said):
+
+- `sym.*`: how far the mirror image of each half, across the line halfway between the flags, is
+  from the other half: `sym.brushes` the worst brush (and `sym.unmatched` how many have no exact
+  twin), then the bases, spawns, racks and pick-ups.
+- `overlap.count` and `overlap.depth` (brushes into each other), `crack.count` (slots narrower
+  than a body that a player could fall in), `room.spawn`, `room.flag`, `room.rack`,
+  `room.pickup` (the least room round a standing body there, negative inside a brush) and
+  `spawn.spacing`.
+- `racks.missing` and `pickups.problems` (the rules of `maps.test.ts` and `test/pickups.ts`).
+- `route.<route>.<side>.fail`, `.miss` and `.seconds`: each route in `src/shared/routes/` flown
+  from either side with the real physics, there and home (Tranquility has none); the first leg
+  that did not end on its roof (-1: none), and the farthest a leg landed from its aim. A note per
+  leg gives where it landed, where it aimed and the distance.
+- `verts.all`, `verts.near` and `verts.far`: the scenery's vertices (the count `vertices.data.ts`
+  pins), at most near the eye (no stand-ins) and past the switch distances (no fine detail or
+  plants).
+
+Every map in `MAPS` is held to the rules the map tests enforce (`src/client/maps/report/data.ts`):
+mirrored, all six racks, sound pick-ups, every route leg flown, and on Highline no overlap nor
+crack. `--measure <names>` prints only those measures (a name, its leading part, or `*` for one
+part) and their notes. `--targets <file>` adds targets, `{"name": [target, tolerance]}` for every
+map or `{"<map>": {"name": [target, tolerance]}}` for one, patterns allowed (`route.*.*.miss`).
+The command exits 1 when a held measure leaves its target, 2 on an unknown map.
+`src/client/maps/report/report.test.ts` pins the report of ROOFTOPS.

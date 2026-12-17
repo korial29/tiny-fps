@@ -5,6 +5,7 @@ import {
   DISK,
   DISK_RETURN,
   DISK_HP,
+  DISK_REACH,
   DISK_SPEED,
   NADE_HP,
   NADE_R,
@@ -18,8 +19,9 @@ import {
   BOLT,
   BOLT_GRAZE,
   BOLT_HP,
+  HEADSHOT,
 } from '../constants/guns';
-import { TICK_HZ, VEHICLE } from '../constants/core';
+import { PLAYER_R, TICK_HZ, VEHICLE } from '../constants/core';
 import { FLAK_HP, FLAK_PELLET, FLAK_RANGE, FLAK_SHARD, PELLET_RANGE } from '../flak/constants';
 import { ricochet } from '../flak/bounce';
 import { flakOf } from '../flak/shells';
@@ -29,9 +31,9 @@ import { rocketOf } from '../rocket/shells';
 import { CHEST, fends, limbOf, roll } from '../blade';
 import { felled } from '../gun';
 import { eyeHeight, heightOf, stumble } from '../physics';
-import { PLASMA_LAG, fly, launch, loft, stepOf, toss } from '../plasma';
+import { PLASMA_LAG, fly, launch, loft, radiusOf, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
-import { FRAG } from '../protocol/text';
+import { FRAG, HEAD_TEXT } from '../protocol/text';
 import {
   arrowKind,
   HOOK,
@@ -42,11 +44,19 @@ import {
   ninjaKind,
 } from '../ninja/constants';
 import { burstOf, pieceOf, shred } from '../survival/limbs';
+import { headOn } from '../headshot/line';
 import { FALL, LIMB } from '../types';
 import { armOfBall } from './arm';
 import { flyOn, gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
 import type { Room } from '../room';
+
+/**
+ * Whether a hit of the flight `b` is an aimed shot's, which a hit on the head doubles (HEADSHOT): any
+ * but an arc, a flak shard or pellet and the kusarigama's chain (whose grip never takes the last
+ * point). Blasts never get here: a grenade's or a rocket's burst is boom()'s.
+ */
+const aimedKind = (b: Flying): boolean => !b.arc && !flakOf(b) && b.power !== HOOK;
 
 /** The plasma balls: firing them, flying them step by step, and the katana's deflection. */
 export const shooting = {
@@ -240,7 +250,16 @@ export const shooting = {
     const severs = b.power === HARPOON || arrowKind(b.power);
     // The weapon that fired it, whatever its owner holds now (room/arm.ts).
     const arm = armOfBall(b, by && this.kit(by));
+    // An aimed shot of his own (no ball sent back) on the head: HEADSHOT, its shooter told first,
+    // so that a frag told after it shows the kill's marker (the user, 2026-12-09).
+    const reach = PLAYER_R + (b.power === DISK ? DISK_REACH : radiusOf(b));
+    const head = !b.back && aimedKind(b) && headOn(foe.state, o, [b.dx, b.dy, b.dz], reach);
+    if (head) {
+      by?.conn.send(HEAD_TEXT);
+    }
     const gun = (hp: number, back = b.back, rips = false, how: number = FRAG.GUN) => {
+      // The laser rifle's counts it toward RIFLE_HITS instead.
+      hp *= head && b.power !== 0 ? HEADSHOT : 1;
       // A zombie shot in the head goes down at once, the crawler on it with it (the user, 2026-12-12).
       // Rising from the ground, its head is the top of its crouching man's body (tallOf()).
       if (this.kit(foe).zombie && burstOf(foe.state, b.x, b.y, b.z) === LIMB.HEAD) {
@@ -272,8 +291,10 @@ export const shooting = {
       gun(b.power === HARPOON ? HARPOON_HP : DISK_HP, b.back);
     } else if (b.power === 0) {
       // The laser rifle's: every RIFLE_HITS on him (from anyone, until he goes down) take 1 hp.
-      foe.graze = ((foe.graze ?? 0) + 1) % RIFLE_HITS;
-      if (!foe.graze) {
+      // A head hit counts HEADSHOT of them, not more than one hp.
+      const graze = (foe.graze ?? 0) + (head ? HEADSHOT : 1);
+      foe.graze = graze % RIFLE_HITS;
+      if (graze >= RIFLE_HITS) {
         gun(1);
       }
     } else if (flakOf(b)) {

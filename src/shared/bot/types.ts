@@ -97,6 +97,8 @@ export interface Persona {
   ride: number;
   /** The share of the shots it means to hit that it sends past (FAIL_NOVICE to FAIL_GODLIKE by skill). */
   fail: number;
+  /** The share of its shots it aims at the head (HEAD_NOVICE to HEAD_GODLIKE by skill). */
+  head: number;
 }
 
 /** What a bot of a team does, handed out by squad(). */

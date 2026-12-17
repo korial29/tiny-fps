@@ -3,11 +3,11 @@ import { CUTS } from '../constants/blade';
 import { sideOf } from '../deathmatch';
 import { ENGAGE } from '../escort/data';
 import { JUMP_SPEED, RUN_SPEED, STEP_H, TICK_HZ } from '../constants/core';
-import { GUN_COOLDOWN, RING_R } from '../constants/guns';
+import { GUN_COOLDOWN, HEAD_FROM, RING_R } from '../constants/guns';
 import type { Vec3 } from '../nav';
 import { unseen } from '../ninja/clouds';
 import { eyeHeight, floorAt, forward, gravity, norm } from '../physics';
-import { aimedAt } from '../survival/crawler/body';
+import { aimedAt, tallOf } from '../survival/crawler/body';
 import { stepOf } from '../plasma';
 import { CUT, FLAG, MODE } from '../types';
 import type { PlayerState } from '../types';
@@ -51,6 +51,17 @@ import type { Intent, Seen, Sight } from './types';
 /** Whether the shot `shots` of the bot `id` is one of the share `fail` that go past: a fixed hash of both. */
 export const fails = (id: number, shots: number, fail: number): boolean =>
   (Math.imul(shots + 1, 0x9e3779b1) ^ Math.imul(id + 1, 0x85ebca6b)) >>> 24 < fail * 256;
+
+/**
+ * Whether the shot `shots` of the bot `id` is one of the share `head` it aims at the head: a fixed
+ * hash of both, another than fails()'s, so it draws nothing from the bot's rolls.
+ */
+export const heads = (id: number, shots: number, head: number): boolean =>
+  Math.imul(Math.imul(shots + 1, 0x27d4eb2f) ^ Math.imul(id + 1, 0x165667b1), 0x9e3779b1) >>> 24 <
+  head * 256;
+
+/** The height a bot aims at on the head, on his axis, as a share of the target's: the head's middle. */
+const HEAD_AIM = (1 + HEAD_FROM) / 2;
 
 export class BotCombat extends BotMove {
   /**
@@ -268,11 +279,9 @@ export class BotCombat extends BotMove {
     ];
     const pace = arm.paceAt?.(Math.hypot(d, q.y - p.y)) ?? arm.speed;
     const lead = blade || !pace ? 0 : (this.persona.lead * d) / pace;
-    const [tx, ty, tz] = [
-      q.x + v[0] * lead,
-      q.y + aimedAt(q, 1.1) + v[1] * lead,
-      q.z + v[2] * lead,
-    ];
+    // At his chest, or Persona.head of its shots at his head (the user, 2026-12-09).
+    const up = heads(this.id, p.shots, this.persona.head) ? HEAD_AIM * tallOf(q) : aimedAt(q, 1.1);
+    const [tx, ty, tz] = [q.x + v[0] * lead, q.y + up + v[1] * lead, q.z + v[2] * lead];
     // The aim wanders about him, never still on him, the more as he crosses its view or it moves.
     const [ux, uz] = [(q.x - p.x) / Math.max(d, 0.1), (q.z - p.z) / Math.max(d, 0.1)];
     const across = Math.abs((q.vx - p.vx) * uz - (q.vz - p.vz) * ux);

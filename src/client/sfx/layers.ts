@@ -5,6 +5,7 @@ import { DUEL } from './layers/duel';
 import { FLAK } from './layers/flak';
 import { GEAR } from './layers/gear';
 import { IMPACTS } from './layers/impacts';
+import { HEAD } from './layers/head';
 import { HUNTER } from './layers/hunter';
 import { KUSARIGAMA } from './layers/kusarigama';
 import { NINJA } from './layers/ninja';
@@ -36,4 +37,5 @@ export const LAYERS: Voice[][] = [
   // CRAWLER_LEAP: a voice of its own, leapCry() (cry/), which survival's chunk brings (Audio.bank()).
   [],
   ...PLASMA,
+  ...HEAD,
 ];

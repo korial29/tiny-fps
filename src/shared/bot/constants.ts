@@ -25,6 +25,13 @@ export const PAST = 1.6;
  */
 export const FAIL_NOVICE = 0.6;
 export const FAIL_GODLIKE = 0.25;
+/**
+ * The share of its shots a bot aims at the head (HEADSHOT, the user 2026-12-09), at skill 0 and at 7:
+ * straight between, about 0.35 at the default SKILL (Persona.head). The rest go at the chest. Modest,
+ * so that a bot's double damage stays rarer than a player's who aims for it.
+ */
+export const HEAD_NOVICE = 0.15;
+export const HEAD_GODLIKE = 0.5;
 /** The skill of a room's bots when its rules give none: 0 (novice) to 7 (godlike), as in UT2004. */
 export const SKILL = 4;
 

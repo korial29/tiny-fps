@@ -243,6 +243,10 @@ export const HUD_CSS =
   `s.k{width:44px;height:44px;margin:-22px 0 0 -22px;` +
   `background:linear-gradient(45deg,#0000 43%,#ff3b2f 43% 57%,#0000 57%),linear-gradient(-45deg,#0000 43%,#ff3b2f 43% 57%,#0000 57%);` +
   `-webkit-mask:radial-gradient(#0000 10px,#000 11px);mask:radial-gradient(#0000 10px,#000 11px)}` +
+  // The own headshot's marker (the user, 2026-12-09): amber, between the hit's and the kill's in size.
+  `s.h{width:36px;height:36px;margin:-18px 0 0 -18px;` +
+  `background:linear-gradient(45deg,#0000 42%,#ffc42e 42% 58%,#0000 58%),linear-gradient(-45deg,#0000 42%,#ffc42e 42% 58%,#0000 58%);` +
+  `-webkit-mask:radial-gradient(#0000 8px,#000 9px);mask:radial-gradient(#0000 8px,#000 9px)}` +
   `mark{inset:0;z-index:1;padding-top:30vh;text-align:center;color:#ddd;` +
   `background:radial-gradient(ellipse at center,#6668 0%,#4a0c0ce8 130%);backdrop-filter:grayscale(1)}` +
   // Watching his own death by a crawler from outside (play/victim/death.ts, the user, 2026-12-13): the

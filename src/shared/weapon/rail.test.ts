@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GUN, RAILGUN, match } from '../../../test/weapon';
+import { GUN, RAILGUN, chest, match } from '../../../test/weapon';
 import type { Look, Peer } from '../../../test/weapon';
 import {
   AMMO_MAX,
@@ -131,7 +131,7 @@ describe('the rail gun', () => {
     const at: number[] = [];
     for (let k = 1; k <= HEAT_MAX && !m.state(m.bob).down; k++) {
       const was = m.state(m.bob).hp;
-      bolt(m, m.cy);
+      bolt(m, m.cy, 1, [], chest(10));
       const now = m.state(m.bob);
       if (now.hp < was) {
         at.push(k);
@@ -151,12 +151,12 @@ describe('the rail gun', () => {
     const m = match();
     m.put(m.cy, 0, 0, RAILGUN);
     m.put(m.bob, 10);
-    bolt(m, m.cy, 40);
+    bolt(m, m.cy, 40, [], chest(10));
     const hp = m.state(m.bob).hp;
     m.hold(m.bob, 200, 0);
     m.ticks(LINK_GRACE + 1);
     expect(m.state(m.bob).hp).toBe(hp);
-    bolt(m, m.cy, 8);
+    bolt(m, m.cy, 8, [], chest(10));
     expect(m.state(m.bob).hp).toBe(hp);
   });
 
@@ -173,7 +173,7 @@ describe('the rail gun', () => {
     m.put(m.cy, 0, 0, RAILGUN);
     m.put(m.ann, 5);
     m.put(m.bob, 10);
-    bolt(m, m.cy, 15);
+    bolt(m, m.cy, 15, [], chest(10));
     expect([m.state(m.ann).hp, m.state(m.bob).hp]).toEqual([HP_MAX, HP_MAX - 1]);
   });
 
@@ -200,7 +200,7 @@ describe('the rail gun', () => {
     const m = match();
     m.put(m.cy, 0, 0, RAILGUN);
     m.put(m.bob, 10, 0, { hp: 3 });
-    bolt(m, m.cy, 20);
+    bolt(m, m.cy, 20, [], chest(10));
     expect(m.state(m.bob).fried).toBe(false);
   });
 });
@@ -279,11 +279,17 @@ describe('the rail gun’s ring', () => {
 describe('the pistol’s burst', () => {
   const { SPECIAL } = KEY;
   /** The step indices, of n inputs of `c` one a tick, that fired a shot; `keys(k)` is the k-th input's keys. */
-  const shots = (m: ReturnType<typeof match>, c: Peer, n: number, keys: (k: number) => number) => {
+  const shots = (
+    m: ReturnType<typeof match>,
+    c: Peer,
+    n: number,
+    keys: (k: number) => number,
+    look: Look = {},
+  ) => {
     const at: number[] = [];
     for (let k = 0; k < n; k++) {
       const s = m.state(c).shots;
-      m.hold(c, 1, keys(k));
+      m.hold(c, 1, keys(k), look);
       if (m.state(c).shots !== s) {
         at.push(k);
       }
@@ -303,7 +309,7 @@ describe('the pistol’s burst', () => {
     const wait = Math.min(15, 2 * GUN_COOLDOWN);
     expect(wait).toBe(15);
     // G again on every step: a new burst only once the last one's cooldown has run.
-    const at = shots(m, m.cy, 2 * gap + wait + 2, () => SPECIAL);
+    const at = shots(m, m.cy, 2 * gap + wait + 2, () => SPECIAL, chest(10));
     expect(at).toEqual([0, gap, 2 * gap, 2 * gap + wait]);
     expect(BURST).toBe(3);
     expect(m.state(m.cy)).toMatchObject({ ammo: AMMO_MAX - 4, burst: BURST - 1 });

@@ -22,6 +22,7 @@ import { db } from '../sfx/audio';
 import { onBody } from '../combat/balls';
 import { tell } from '../ragdoll/blows';
 import { killFeedback } from '../combat/kill';
+import { headFeedback } from '../combat/head';
 import { beats, cues, say } from './beats';
 import { KILLCAM } from './killcam';
 import { WEAPON } from './input';
@@ -426,6 +427,8 @@ export const createNet = (
       st.msg = 'Room is full';
     } else if (m?.t == 'hurt') {
       hud.hurtFrom(m.x, m.z);
+    } else if (m?.t == 'head') {
+      headFeedback(hud, audio);
     } else if (m?.t == 'bot') {
       botcam.take(m);
     }

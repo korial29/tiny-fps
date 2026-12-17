@@ -2,7 +2,7 @@
 // shared/beach/bunker.ts, a ghost), the red button's yellow collar at its front, a keyboard beside
 // it and a beige terminal at its back whose green screen bunker/screen.ts lights each frame; behind
 // it along the east wall, cabinets of tape reels and lamps. Drawn once with the scenery.
-import { BUNKER, CEIL, ZED } from '../../shared/beach';
+import { BUNKER, CABINETS, CEIL, ZED } from '../../shared/beach';
 import { knob } from '../../shared/station';
 import type { StationDef } from '../../shared/station';
 import { sinHash2 } from '../shape/sinhash';
@@ -15,7 +15,7 @@ const MID = ZED / 2;
 
 /** A cabinet of tape reels against the east wall, z0 to z1, facing -x. */
 const cabinet = (o: Out, x: number, z0: number, z1: number, y: number) => {
-  slab(o, [x - 0.7, y, z0], [x, y + 2.3, z1], CABINET);
+  slab(o, [x - 0.7, y, z0], [x, y + CABINETS, z1], CABINET);
   const zm = (z0 + z1) / 2;
   // Two reels behind a dark window, a row of lamps and a row of switches under it.
   slab(o, [x - 0.71, y + 1.25, z0 + 0.1], [x - 0.7, y + 2.15, z1 - 0.1], DARK);

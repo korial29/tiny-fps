@@ -34,6 +34,9 @@ export default {
     // Inside: from the stair's top step down it, and the computer room from its door to the console.
     bunkerstair: free([152.3, 7.4, 125], [160, 2.2, 125]),
     bunkerroom: free([181, 2.4, 126.5], [190, 1, 124.5]),
+    // On the sand of the headland's foot, at the seam between two rocks (red's [87, 250] and [89, 262],
+    // filled where the map report found a crack, 2026-12-17), looking into the groove.
+    headseam: free([81, 3.4, 257], [87.9, 2.8, 254.1]),
   },
   defaults: ['wade', 'shore', 'shallows'],
   // scripts/perf/'s spots: the shore (the base), the shallows (the busiest: sea, bed and the bots

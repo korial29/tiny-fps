@@ -101,7 +101,7 @@ For each map it prints, a line per measure (metres unless said):
   `ghost` brush, the collision-only boxes under a drawn mesh), `crack.count` (slots narrower than
   a body that a player could fall in, at least 0.01 m wide, between two brushes of which one at
   least is not ghost), `cracks.ghost` (the same between two ghost brushes: body-height steps
-  under a mesh, kept apart so they stay visible; Tranquility 8, Landfall 26 today),
+  under a mesh, kept apart so they stay visible; 0 on every map since 2026-12-17),
   `room.spawn`, `room.flag`, `room.rack`,
   `room.pickup` (the least room round a standing body there, negative inside a brush) and
   `spawn.spacing`.
@@ -116,7 +116,7 @@ For each map it prints, a line per measure (metres unless said):
 
 Every map in `MAPS` is held to the rules the map tests enforce (`src/client/maps/report/data.ts`):
 mirrored, all six racks, sound pick-ups, every route leg flown, and on Highline no overlap nor
-crack. `--measure <names>` prints only those measures (a name, its leading part, or `*` for one
+crack, and on Tranquility and Landfall no overlap nor crack, ghost or not. `--measure <names>` prints only those measures (a name, its leading part, or `*` for one
 part) and their notes. `--targets <file>` adds targets, `{"name": [target, tolerance]}` for every
 map or `{"<map>": {"name": [target, tolerance]}}` for one, patterns allowed (`route.*.*.miss`).
 The command exits 1 when a held measure leaves its target, 2 on an unknown map.

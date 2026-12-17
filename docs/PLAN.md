@@ -94,11 +94,15 @@ npm run map-report -- --map landfall --targets targets.json --json
 
 For each map it prints, a line per measure (metres unless said):
 
-- `sym.*`: how far the mirror image of each half, across the line halfway between the flags, is
+- `sym.*` (not on Rooftops, the test course, which is not mirrored): how far the mirror image of each half, across the line halfway between the flags, is
   from the other half: `sym.brushes` the worst brush (and `sym.unmatched` how many have no exact
   twin), then the bases, spawns, racks and pick-ups.
-- `overlap.count` and `overlap.depth` (brushes into each other), `crack.count` (slots narrower
-  than a body that a player could fall in), `room.spawn`, `room.flag`, `room.rack`,
+- `overlap.count` and `overlap.depth` (brushes into each other: only pairs where neither is a
+  `ghost` brush, the collision-only boxes under a drawn mesh), `crack.count` (slots narrower than
+  a body that a player could fall in, at least 0.01 m wide, between two brushes of which one at
+  least is not ghost), `cracks.ghost` (the same between two ghost brushes: body-height steps
+  under a mesh, kept apart so they stay visible; Tranquility 8, Landfall 26 today),
+  `room.spawn`, `room.flag`, `room.rack`,
   `room.pickup` (the least room round a standing body there, negative inside a brush) and
   `spawn.spacing`.
 - `racks.missing` and `pickups.problems` (the rules of `maps.test.ts` and `test/pickups.ts`).

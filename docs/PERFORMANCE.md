@@ -767,7 +767,7 @@ earlier sessions wrote each time.
   against a cached base).
 - **Uncapped, and the GPU query (2026-12-16).** Chrome runs with `--disable-gpu-vsync
   --disable-frame-rate-limit`. Under vsync the Apple GPU clocks down when a frame leaves it idle, so
-  a change that removes work reads *longer*: on `landfall.close` in pixel mode, runners at level 1
+  a change that removes work reads _longer_: on `landfall.close` in pixel mode, runners at level 1
   instead of 3 (-40 % vertices) read +2.4 ms of GPU, and the runners' shadows off read +3.5 ms. Uncapped
   the sign is right (level 1: -0.95 ms GPU, frame interval 9.0 to 8.0 ms). Never trust the sign of a
   GPU delta from a vsynced run; the frame interval column is the check. The CPU columns are the

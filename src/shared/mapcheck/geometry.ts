@@ -15,14 +15,33 @@ export interface Pair {
 }
 
 /**
- * The pairs of brushes that overlap, with the depth of each (the least it would take on one axis
- * to part them). Touching is fine: only overlaps over 1e-9 m count.
+ * Which pairs a check looks at: `all` (default), `solid` (a ghost brush is collision only, under a
+ * drawn mesh: overlaps keep the pairs with no ghost, cracks those with at least one non-ghost
+ * brush) or `ghost` (cracks only: both brushes ghost).
  */
-export const overlaps = (brushes: Brush[]): Pair[] => {
+export type Kind = 'all' | 'solid' | 'ghost';
+
+const keeps = (kind: Kind, a: Brush, b: Brush, overlap: boolean): boolean =>
+  kind === 'all' ||
+  (kind === 'ghost'
+    ? !!a.ghost && !!b.ghost
+    : overlap
+      ? !a.ghost && !b.ghost
+      : !a.ghost || !b.ghost);
+
+/**
+ * The pairs of brushes that overlap, with the depth of each (the least it would take on one axis
+ * to part them). Touching is fine: only overlaps over 1e-9 m count. `kind` `solid` keeps the pairs
+ * where neither brush is ghost.
+ */
+export const overlaps = (brushes: Brush[], kind: Kind = 'all'): Pair[] => {
   const out: Pair[] = [];
   for (const [i, a] of brushes.entries()) {
     for (let j = i + 1; j < brushes.length; j++) {
       const b = brushes[j];
+      if (!keeps(kind, a, b, true)) {
+        continue;
+      }
       const depth = Math.min(
         ...[0, 1, 2].map(k => Math.min(a.max[k] - b.min[k], b.max[k] - a.min[k])),
       );
@@ -38,13 +57,17 @@ export const overlaps = (brushes: Brush[]): Pair[] => {
  * The cracks a player could stand in and not get out of: two brushes side by side on x or z,
  * overlapping on the other horizontal axis and in height by more than a step (0.5 m), with less than
  * a body's width (2 PLAYER_R + 0.1 m) of nothing between them and no brush standing in the slot
- * (the next step of a stair fills it). `m` is the crack's width.
+ * (the next step of a stair fills it). `m` is the crack's width. `kind` picks the pairs (see Kind)
+ * and `least` is the narrowest width kept (0.01 m drops the float noise between ramp strips).
  */
-export const cracks = (brushes: Brush[]): Pair[] => {
+export const cracks = (brushes: Brush[], kind: Kind = 'all', least = 1e-9): Pair[] => {
   const out: Pair[] = [];
   for (const [i, a] of brushes.entries()) {
     for (let j = i + 1; j < brushes.length; j++) {
       const b = brushes[j];
+      if (!keeps(kind, a, b, false)) {
+        continue;
+      }
       const [y0, y1] = [Math.max(a.min[1], b.min[1]), Math.min(a.max[1], b.max[1])];
       if (y1 - y0 < 0.5) {
         continue;
@@ -55,7 +78,7 @@ export const cracks = (brushes: Brush[]): Pair[] => {
       ]) {
         const gap = Math.max(a.min[x] - b.max[x], b.min[x] - a.max[x]);
         const [lo, hi] = [Math.max(a.min[y], b.min[y]), Math.min(a.max[y], b.max[y])];
-        if (gap < 1e-9 || gap > 2 * PLAYER_R + 0.1 || hi - lo < 1e-9) {
+        if (gap < least || gap > 2 * PLAYER_R + 0.1 || hi - lo < 1e-9) {
           continue;
         }
         const from = Math.min(a.max[x], b.max[x]);

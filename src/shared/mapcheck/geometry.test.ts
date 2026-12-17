@@ -23,6 +23,19 @@ describe('the map checks', () => {
     expect(cracks([a, b, box([4, 0, 0], [4.3, 3, 4])])).toEqual([]);
   });
 
+  it('leaves out the ghost brushes and the float-noise cracks when asked', () => {
+    const g = (min: Brush['min'], max: Brush['max']): Brush => ({ ...box(min, max), ghost: true });
+    const [a, b] = [box([0, 0, 0], [4, 4, 4]), g([3.5, 1, 1], [8, 4, 4])];
+    expect(overlaps([a, b], 'solid')).toEqual([]);
+    expect(overlaps([a, b])).toHaveLength(1);
+    const [ga, gb] = [g([0, 0, 0], [4, 4, 4]), g([4.3, 0, 0], [8, 4, 4])];
+    expect(cracks([ga, gb], 'solid')).toEqual([]);
+    expect(cracks([ga, gb], 'ghost')).toHaveLength(1);
+    expect(cracks([a, gb], 'solid')).toHaveLength(1);
+    expect(cracks([a, gb], 'ghost')).toEqual([]);
+    expect(cracks([a, box([4.002, 0, 0], [8, 4, 4])], 'solid', 0.01)).toEqual([]);
+  });
+
   it('measures how far each brush and point is from the mirror image of the other half', () => {
     expect(
       mirrorLine({

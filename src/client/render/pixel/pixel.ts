@@ -96,11 +96,13 @@ const upscale = (
   turn: Turn,
   auto: ReturnType<typeof createAuto>,
 ): Resolve => {
-  const edges = createEdges(gl);
+  // Each pass links its program again after a restored context (T.reset()).
+  const epoch = () => T.resets;
+  const edges = createEdges(gl, epoch);
   // The comic look's lines: the same pass, denser (comic.ts COMIC_LINES).
-  const comicEdges = createEdges(gl, COMIC_EDGES);
-  const pass = createUpscale(gl);
-  const comic = createComic(gl);
+  const comicEdges = createEdges(gl, epoch, COMIC_EDGES);
+  const pass = createUpscale(gl, epoch);
+  const comic = createComic(gl, epoch);
   return (w, h, fx, under) => {
     T.plain(w, h, fx, under);
     // A classic picture's set (portrait() with the mode off) has no `out`: it drew into the canvas already.

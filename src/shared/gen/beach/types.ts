@@ -15,6 +15,15 @@ export interface Sand {
 /** A boulder: x, z, radius, height, seed (beach/rocks.ts ROCKS' form). */
 export type Rock = [number, number, number, number, number];
 
+/** The set piece along the centre line (data.ts SETS): red's pieces and rocks, the pieces across the line written once, red's smokes. */
+export interface SetPiece {
+  kind: string;
+  pieces: Part[];
+  centre: Part[];
+  rocks: Rock[];
+  smokes: number[][];
+}
+
 /** The field drawn on the sand. */
 export interface Field {
   /** The bots' lanes, west to east: the camp's front, the near turn, the far turn, the point on the centre line. */
@@ -30,4 +39,6 @@ export interface Field {
   isles: number[][];
   /** Red's columns of smoke: x, y, z of a piece's top. */
   smokes: number[][];
+  /** Its set piece, apart from the rest: the field's floor (data.ts FEATURE_FLOOR) leaves it out. */
+  set: SetPiece;
 }

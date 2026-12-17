@@ -4,7 +4,7 @@
 // them, and from the camp's sand on, it is the hand-made map's ground: the forest's solid, the
 // headlands' rocks and the camp are laid on that. Only + - * /, Math.sqrt and the integer hash,
 // as every relief. No DOM, no Node API.
-import { FLATS, dune, furrow, level, mound, slope, sm } from '../../beach/ground';
+import { CELL, FLATS, dune, furrow, level, mound, slope, sm } from '../../beach/ground';
 import { MID } from '../../beach/constants';
 import { noise } from '../../maths/noise';
 import { REACH } from './data';
@@ -51,7 +51,9 @@ const drawn = (s: Sand, x: number, d: number, base: number): number => {
 export const groundOf =
   (s: Sand) =>
   (x: number, z: number): number => {
-    const d = Math.abs(z - MID);
+    // On the field the centre line's nodes take their neighbours' height: the mirrored sand is
+    // level across the line, with no crest where a runner stops short of a lane's end (field.ts).
+    const d = x < 90 && Math.abs(z - MID) < 1 ? CELL : Math.abs(z - MID);
     const k = share(x, d);
     const base = slope(x);
     // The hand-made map's own terms where it is kept, in its own order.

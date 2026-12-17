@@ -104,9 +104,7 @@ describe('a generated Landfall', () => {
       expect(def.rovers ?? [], `seed ${s}`).toEqual([]);
       expect(def.drives ?? [], `seed ${s}`).toEqual([]);
       expect(
-        def.cove!.pieces.some(p =>
-          ['skin', 'deck', 'wingpiece', 'fallen', 'engine'].includes(p.kind),
-        ),
+        def.cove!.pieces.some(p => ['skin', 'deck', 'wingpiece', 'fallen'].includes(p.kind)),
       ).toBe(false);
       // Past the field, the hand-made ground: the camp, the forest, the headland, the lagoon.
       for (const [x, z] of [

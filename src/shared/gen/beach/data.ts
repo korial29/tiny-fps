@@ -10,6 +10,8 @@ import type { Range } from '../random';
 
 /** Draws of a field, at most, before the fullest is kept (the field's floor, FEATURE_FLOOR). */
 export const FIELDS = 20;
+/** Sands drawn at most, each FIELDS fields, before a seed gives none: on some, no lane finds dry sand. */
+export const SANDS = 3;
 
 /**
  * Where the drawn relief reaches: whole up to x `land[0]`, gone by `land[1]` (the first palms,
@@ -53,6 +55,57 @@ export const LANES: Range[] = [
   [52, 68],
   [74, 85],
 ];
+/**
+ * The set piece at the middle of the field, one a seed (the user, 2026-12-17: without the hand-made
+ * wreck the field read empty): an engine torn off on each side of a heap of wreckage, a wing lying
+ * flat with a slab of skin standing on it each side, or a reef of boulders. It lies along the
+ * centre line at x `at`, and the lanes keep to the ranges of that slot, LANE_CLEAR off it (the
+ * turns round to the lattice's 4 m).
+ */
+export const SET_SLOTS = [
+  {
+    // By the water: the west lane moves inland (by the sea the sand is wet).
+    at: [37.5, 38.5] as Range,
+    lanes: [
+      [48, 55],
+      [60, 68],
+      [76, 85],
+    ] as Range[],
+  },
+  {
+    at: [67.5, 68.5] as Range,
+    lanes: [
+      [35, 44],
+      [52, 57],
+      [78, 85],
+    ] as Range[],
+  },
+];
+export const SETS = ['engines', 'wing', 'reef'] as const;
+/** An engine (client hulk/engine.ts: a nacelle of radius 2.5) on the sand: half its width, its length, its top over the sand. */
+export const ENGINE = { half: 2.5, long: 9, top: 4.5, from: 3 };
+/** The heap between the engines: half its width, half its length along z, its height. */
+export const HEAP = { half: 2.2, long: 2.5, h: 2.6 };
+/** The wing: half its width and length, its height (a step a runner climbs); its slabs: half width, z off the line, height over it. */
+export const WING = { half: 4.5, long: 12, h: 0.9, slab: 3.5, slabZ: 7, slabH: 2.4 };
+/** The reef: its boulders, their radius from the line outward, height, and how far x wanders. */
+export const REEF = {
+  rocks: 4,
+  r: [3.8, 2.8] as Range,
+  h: [4, 5.5] as Range,
+  wander: 1,
+  step: 4.2,
+};
+/**
+ * Cover at mid distance from the camp (the user, 2026-12-17: the camp's view was bare sand): a
+ * boulder or a container in this x and z box, red's, off the lanes; a field without one is redrawn.
+ */
+export const MID_COVER = {
+  x: [40, 80] as Range,
+  z: [146, 180] as Range,
+  r: [3, 4.2] as Range,
+  h: [3.5, 5] as Range,
+};
 export const TURN_NEAR: Range = [182, 194];
 export const TURN_FAR: Range = [148, 166];
 export const LANE_CLEAR = 3;
@@ -67,7 +120,7 @@ export const FIELD = { x: [33, 87] as Range, z: [127, 199] as Range };
  * The boulders: clusters, rocks in each, how far from the cluster's middle, radius, height. The
  * first rock is the cluster's biggest.
  */
-export const CLUSTERS: Range = [2, 5];
+export const CLUSTERS: Range = [3, 5];
 export const IN_CLUSTER: Range = [1, 3];
 export const CLUSTER_SPREAD = 4;
 export const ROCK_R: Range = [2, 5.2];
@@ -93,18 +146,24 @@ export const ROCK_REACH = 1.25;
  * ground under it.
  */
 export const DEBRIS: Range = [5, 11];
+// Sizes raised 2026-12-17: the user found the first ones tiny from the wide camera.
 export const KINDS = [
   // A container on its side, along x or z.
-  { kind: 'container', w: 2.6, l: 6, h: [1.9, 2.6] as Range, weight: 3 },
+  { kind: 'container', w: 2.6, l: 7.5, h: [2.3, 2.9] as Range, weight: 3 },
   // A slab of the skin standing in the sand: cover a runner's height.
-  { kind: 'panel', w: 0.4, l: 5, h: [2, 2.6] as Range, weight: 3 },
+  { kind: 'panel', w: 0.5, l: 6.5, h: [2.3, 3] as Range, weight: 3 },
   // A plate of it lying flat.
-  { kind: 'panel', w: 3, l: 3, h: [0.15, 0.65] as Range, weight: 2 },
+  { kind: 'panel', w: 4.5, l: 5, h: [0.3, 0.8] as Range, weight: 2 },
   // A crate.
   { kind: 'crate', w: 3, l: 3, h: [0.1, 0.1] as Range, weight: 2 },
   // A landing gear on its side.
-  { kind: 'gear', w: 2.4, l: 2.4, h: [2.4, 2.9] as Range, weight: 1 },
+  { kind: 'gear', w: 3.2, l: 3.2, h: [2.8, 3.4] as Range, weight: 1 },
 ] as const;
+/**
+ * The skin's paint on a generated beach: weathered and matt, no gloss (white glared on the dark
+ * basalt sand, the user, 2026-12-17). Client hulk/debris.ts panel reads it as the brush's tint.
+ */
+export const WEATHERED: [number, number, number] = [0.3, 0.3, 0.29];
 /** The debris strewn along the crash's trail rather than scattered: its chance, and how far off its line a piece lies. */
 export const TRAIL = 0.5;
 export const TRAIL_OFF = 7;

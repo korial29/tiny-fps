@@ -26,6 +26,7 @@ import {
   DUNE_WIDE,
   FEATURE_FLOOR,
   FIELDS,
+  SANDS,
   INLET,
   INLETS,
   LEAST,
@@ -86,26 +87,34 @@ const sandOf = (d: Draw): Sand => ({
 const full = (f: Field) =>
   f.rocks.length >= LEAST.rocks && f.pieces.length >= LEAST.pieces && fullness(f) >= FEATURE_FLOOR;
 
-/** The sand and the field drawn, FIELDS times at most, the fullest kept; none when no draw finds dry lanes. */
+/**
+ * The sand and the field drawn, FIELDS times at most, the fullest kept; a sand on which no field
+ * finds dry lanes is drawn again, SANDS times at most; none when none does.
+ */
 const lay = (seed: number) => {
   const d = draws(seed);
   const drawn = d.pick(PALETTES);
-  const sand = sandOf(d);
-  const relief: ReliefDef = {
-    ...BEACH.relief!,
-    hole: FOOT,
-    cell: CELL,
-    origin: [0, NODE],
-    at: groundOf(sand),
-  };
-  const w = { relief: raise(relief) } as World;
-  const gy = (x: number, z: number) => ground(w, x, z);
-  let best: Field | undefined;
-  for (let k = 0; k < FIELDS && !(best && full(best)); k++) {
-    const f = field(d, gy);
-    best = f && (!best || fullness(f) > fullness(best)) ? f : best;
+  for (let a = 0; a < SANDS; a++) {
+    const sand = sandOf(d);
+    const relief: ReliefDef = {
+      ...BEACH.relief!,
+      hole: FOOT,
+      cell: CELL,
+      origin: [0, NODE],
+      at: groundOf(sand),
+    };
+    const w = { relief: raise(relief) } as World;
+    const gy = (x: number, z: number) => ground(w, x, z);
+    let best: Field | undefined;
+    for (let k = 0; k < FIELDS && !(best && full(best)); k++) {
+      const f = field(d, gy);
+      best = f && (!best || fullness(f) > fullness(best)) ? f : best;
+    }
+    if (best) {
+      return { d, drawn, relief, gy, f: best };
+    }
   }
-  return best && { d, drawn, relief, gy, f: best };
+  return undefined;
 };
 
 /**
@@ -118,7 +127,15 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
   if (!laid) {
     return undefined;
   }
-  const { drawn, relief, gy, f } = laid;
+  const { drawn, relief, gy, f: drawnField } = laid;
+  // The set piece joins the field: its pieces and boulders red's, mirrored, its heap or wing once.
+  const f = {
+    ...drawnField,
+    rocks: [...drawnField.rocks, ...drawnField.set.rocks],
+    pieces: [...drawnField.pieces, ...drawnField.set.pieces],
+    centre: [...drawnField.centre, ...drawnField.set.centre],
+    smokes: [...drawnField.smokes, ...drawnField.set.smokes],
+  };
   const palette = look === undefined ? drawn : PALETTES[look];
   const trunk = ([x, z, r]: number[]) => {
     const y = gy(x, z);
@@ -158,7 +175,7 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
     lore: undefined,
     rovers: undefined,
     drives: undefined,
-    tag: `Beach · ${f.rocks.length} rocks · ${f.pieces.length + f.centre.length} wrecks`,
+    tag: `Beach · ${f.set.kind} · ${f.rocks.length} rocks · ${f.pieces.length + f.centre.length} wrecks`,
     brushes: [
       ...half,
       ...half.map(flip),

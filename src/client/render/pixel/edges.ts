@@ -40,13 +40,19 @@ import { KIND, NOTHING, OCT } from './gbuffer';
  * where a channel differs by more than `step` (over the 128 px textures' grain), on the darker
  * side only, so the line is one pixel wide; or a thin dark line in the colour (a grout, a seam):
  * darker than both its neighbours across it, on the surface, by `ridge` in luminance, so it draws
- * unbroken where its contrast dips under `step`. Its width `ink` of the outline's, faded as the creases.
+ * unbroken where its contrast dips under `step`; a seam two pixels wide (the texture's grout
+ * filtered across two) counts too, on its darker pixel alone (no darker than its two next
+ * neighbours, darker by `ridge` than the two beyond): it drew in dashes. Its width `ink` of the
+ * outline's, faded out from `near` to `far` metres, sooner than the creases (the far floor's
+ * grain drew black specks), then as they are.
  * Not on the foliage, the bodies (the faces stay clean), the sea or the sky: the map alone.
  */
-const colourLines = ([step, ridge, ink]: readonly [number, number, number]) =>
-  `if(w==0.&&k==${KIND.MAP}.){float bq=gb(q),lc=dot(c,vec3(.3,.59,.11));vec2 rg=vec2(1e4);for(int i=0;i<4;i++){ivec2 o=q+nb(i);vec4 b=g(o);if(floor(b.w)!=k||abs(b.z-d)>gap||gb(o)!=bq){rg[i/2]=-1.;continue;}
-vec3 e=texelFetch(S,clamp(o,ivec2(0),textureSize(S,0)-1),0).rgb,df=abs(e-c);float le=dot(e,vec3(.3,.59,.11));rg[i/2]=min(rg[i/2],le-lc);if(max(df.r,max(df.g,df.b))>${step.toFixed(3)}&&lc<le)w=${ink.toFixed(3)};}
-if(max(rg.x,rg.y)>${ridge.toFixed(3)})w=${ink.toFixed(3)};}
+const colourLines = ({ step, ridge, ink, near, far }: ColourLines) =>
+  `if(w==0.&&k==${KIND.MAP}.){float bq=gb(q),lc=dot(c,vec3(.3,.59,.11)),wc=0.;vec2 rg=vec2(1e4),r2=vec2(1e4);for(int i=0;i<4;i++){ivec2 o=q+nb(i);vec4 b=g(o);if(floor(b.w)!=k||abs(b.z-d)>gap||gb(o)!=bq){rg[i/2]=r2[i/2]=-1.;continue;}
+vec3 e=texelFetch(S,clamp(o,ivec2(0),textureSize(S,0)-1),0).rgb,df=abs(e-c);float le=dot(e,vec3(.3,.59,.11));rg[i/2]=min(rg[i/2],le-lc);if(max(df.r,max(df.g,df.b))>${step.toFixed(3)}&&lc<le)wc=1.;
+ivec2 o2=q+2*nb(i);vec4 b2=g(o2);if(floor(b2.w)!=k||abs(b2.z-d)>2.*gap||gb(o2)!=bq){r2[i/2]=-1.;continue;}r2[i/2]=min(r2[i/2],dot(texelFetch(S,clamp(o2,ivec2(0),textureSize(S,0)-1),0).rgb,vec3(.3,.59,.11))-lc);}
+if(max(rg.x,rg.y)>${ridge.toFixed(3)}||rg.x>=0.&&r2.x>${ridge.toFixed(3)}||rg.y>=0.&&r2.y>${ridge.toFixed(3)})wc=1.;
+w=wc*${ink.toFixed(3)}*(1.-smoothstep(${near.toFixed(1)},${far.toFixed(1)},d));}
 `;
 
 /**
@@ -77,6 +83,15 @@ if(max(rg.x,rg.y)>${ridge.toFixed(3)})w=${ink.toFixed(3)};}
  * is read (CREASE_SPAN), and the crease's width as a share of the outline's (CREASE_INK). The pixel
  * mode's from data.ts; the comic look's denser (comic.ts COMIC_LINES).
  */
+/** The colour lines' numbers (colourLines()): data.ts COLOUR_*. */
+export interface ColourLines {
+  step: number;
+  ridge: number;
+  ink: number;
+  near: number;
+  far: number;
+}
+
 export interface Lines {
   outlineStep: number;
   outlineRel: number;
@@ -86,9 +101,9 @@ export interface Lines {
   creaseInk: number;
   /**
    * Lines where the colour jumps on one surface (the comic look's tile seams, panels and stripes):
-   * [step, ridge, ink], none in the pixel mode.
+   * none in the pixel mode.
    */
-  colour?: readonly [step: number, ridge: number, ink: number];
+  colour?: ColourLines;
 }
 export const PIXEL_LINES: Lines = {
   outlineStep: OUTLINE_STEP,

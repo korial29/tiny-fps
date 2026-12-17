@@ -21,13 +21,15 @@
 import { POST_VERT } from '../shader';
 import { linkProgram } from '../program';
 import type { Target } from '../types';
-import { KIND } from './gbuffer';
+import { KIND, OCT } from './gbuffer';
 import { edgesFrag } from './edges';
 import type { Lines } from './edges';
 import { ink } from './upscale';
 import type { Cel } from './bands';
 import {
+  COLOUR_FAR,
   COLOUR_INK,
+  COLOUR_NEAR,
   COLOUR_RIDGE,
   COLOUR_STEP,
   COMIC_BANDS,
@@ -50,6 +52,7 @@ import {
   DOT_MAX,
   DOT_NEAR,
   DOT_PERIOD,
+  DOT_WALL,
   HATCH_DARK,
   HATCH_PERIOD,
   HATCH_VALUE,
@@ -67,7 +70,13 @@ export const COMIC_LINES: Lines = {
   creaseBody: COMIC_CREASE_BODY,
   creaseSpan: CREASE_SPAN,
   creaseInk: COMIC_CREASE_INK,
-  colour: [COLOUR_STEP, COLOUR_RIDGE, COLOUR_INK],
+  colour: {
+    step: COLOUR_STEP,
+    ridge: COLOUR_RIDGE,
+    ink: COLOUR_INK,
+    near: COLOUR_NEAR,
+    far: COLOUR_FAR,
+  },
 };
 /** Its lines' program's source. */
 export const COMIC_EDGES = edgesFrag(COMIC_LINES);
@@ -88,13 +97,13 @@ const f = (x: number) => x.toFixed(4);
  */
 export const COMIC_FRAG = `#version 300 es
 precision highp float;uniform sampler2D S,G;uniform vec2 Z,Dd,Dh;uniform float K,W,R;in vec2 U;out vec4 o;
-float sh(vec2 q){vec4 g=texelFetch(G,ivec2(clamp(q,vec2(0),Z-1.)),0);float k=floor(abs(g.w));if(k<${KIND.MAP}.||k>=${KIND.BODY}.)return 1.;
-float b=(g.z<0.?1.:0.)+(g.w<0.?2.:0.);return mix(min(b/${COMIC_BANDS - 1}.,1.),1.,smoothstep(${DOT_NEAR}.,${DOT_FAR}.,abs(g.z)));}
+${OCT}vec2 sh(vec2 q){vec4 g=texelFetch(G,ivec2(clamp(q,vec2(0),Z-1.)),0);float k=floor(abs(g.w));if(k<${KIND.MAP}.||k>=${KIND.BODY}.)return vec2(1);
+float b=(g.z<0.?1.:0.)+(g.w<0.?2.:0.);return vec2(mix(min(b/${COMIC_BANDS - 1}.,1.),1.,smoothstep(${DOT_NEAR}.,${DOT_FAR}.,abs(g.z))),abs(od(g.xy).y));}
 void main(){vec2 p=U*Z,q=p-.5,i=floor(q),t=q-i;vec3 r=texture(S,U).rgb;
 float lu=dot(r,vec3(.3,.59,.11));r=clamp(mix(vec3(lu),r,${f(COMIC_SAT)}),0.,1.);float hv=max(r.r,max(r.g,r.b));
-float s=mix(mix(sh(i),sh(i+vec2(1,0)),t.x),mix(sh(i+vec2(0,1)),sh(i+1.),t.x),t.y),dk=clamp(1.-2.*s,0.,1.);
+vec2 sv=mix(mix(sh(i),sh(i+vec2(1,0)),t.x),mix(sh(i+vec2(0,1)),sh(i+1.),t.x),t.y);float s=sv.x,dk=clamp(1.-2.*s,0.,1.),wl=mix(${f(DOT_WALL)},1.,smoothstep(.5,.8,sv.y));
 if(dk>.01){float P=${DOT_PERIOD}.*R;vec2 x=gl_FragCoord.xy+Dd,u=vec2(x.x+x.y,x.x-x.y)*.70710678/P,c=(fract(u)-.5)*P;
-float rd=${f(DOT_MAX)}*P*sqrt(dk),cv=clamp(rd-length(c)+.5,0.,1.);r*=mix(1.,${f(DOT_DARK)},cv);
+float rd=${f(DOT_MAX)}*P*sqrt(dk*wl),cv=clamp(rd-length(c)+.5,0.,1.);r*=mix(1.,${f(DOT_DARK)},cv*wl);
 float hl=clamp((${f(HATCH_VALUE)}-hv)/${f(HATCH_VALUE)}*2.,0.,1.)*dk;
 if(hl>0.){float H=${HATCH_PERIOD}.*R;vec2 y=gl_FragCoord.xy+Dh;float e=abs(fract((y.x-y.y)/H)-.5)*H,hw=${f(HATCH_WIDE)}*R*hl*.5;
 r*=mix(1.,${f(HATCH_DARK)},clamp(hw-e+.5,0.,1.));}}

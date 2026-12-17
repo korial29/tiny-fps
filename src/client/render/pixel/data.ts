@@ -319,11 +319,18 @@ export const COMIC_OUTLINE_REL = 0.02;
  * reference's detail lines on tile seams, panels and stripes): a channel apart by more than
  * COLOUR_STEP on one surface and in one band (0.1 drew the textures' grain as specks), or a thin
  * dark line in it (a grout, a seam), darker than both sides by COLOUR_RIDGE of luminance, which
- * keeps the tiles' seams unbroken; drawn COLOUR_INK of the outline's width, about 1 CSS pixel.
+ * keeps the tiles' seams unbroken (0.045 brought the grain's specks back); drawn COLOUR_INK of the outline's width, about 1 CSS pixel.
  */
 export const COLOUR_STEP = 0.16;
 export const COLOUR_RIDGE = 0.06;
 export const COLOUR_INK = 0.4;
+/**
+ * They fade out from COLOUR_NEAR to COLOUR_FAR metres (the user, 2026-12-17: no black specks on
+ * the far floor): sooner than the creases (FADE_*, 50 to 140 m): past about 20 m Highline's tiles
+ * are a few pixels and their seams broke into specks (camp_red; 12 to 28 m still left grey ones).
+ */
+export const COLOUR_NEAR = 8;
+export const COLOUR_FAR = 20;
 /**
  * The halftone (Ben-Day) dots, discreet (the reference has none; the user asked for them): a grid
  * turned 45 degrees, DOT_PERIOD CSS pixels from dot to dot, only in the shadow band (cast shadows
@@ -336,6 +343,12 @@ export const DOT_MAX = 0.36;
 export const DOT_DARK = 0.62;
 export const DOT_NEAR = 30;
 export const DOT_FAR = 80;
+/**
+ * On a face that stands (its normal's height under 0.5; the floors and roofs over 0.8 keep it
+ * whole) the dots take DOT_WALL of their area and of their darkening (the user, 2026-12-17: the
+ * boxes' sides read too busy); the cast shadows on the floor keep theirs.
+ */
+export const DOT_WALL = 0.45;
 /**
  * The hatching, in deep shade only: lines at 45 degrees, the other way from the dots' grid,
  * HATCH_PERIOD CSS pixels apart, up to HATCH_WIDE wide, in the shadow band where the colour's

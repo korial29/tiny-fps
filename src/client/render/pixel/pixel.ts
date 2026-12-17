@@ -2,8 +2,9 @@
 // pixel to ART CSS pixels without MSAA, bloomed and graded there by the post program as the classic
 // picture is, its lines found on it from the G-buffer (gbuffer.ts, edges.ts), then scaled up to
 // the canvas (upscale.ts), which draws the lines' ink at its own resolution. Its light, haze and sky are cut into bands
-// in the programs' twins (bands.ts).
-import { PIXEL } from '../programs';
+// in the programs' twins (bands.ts). The comic look (comic.ts) runs on the same targets, its own
+// twins (COMIC) and scale-up pass.
+import { COMIC, PIXEL } from '../programs';
 import type { Programs } from '../programs';
 import type { Offscreen } from '../targets';
 import type { Resolve, Target } from '../types';
@@ -14,6 +15,7 @@ import { BAND_NAMES, bands } from './bands';
 import { NAMES, twin } from './gbuffer';
 import { artSize, drawnSize } from './size';
 import { createUpscale } from './upscale';
+import { COMIC_CEL, createComic } from './comic';
 import { createAuto } from './auto';
 import { createTurn, shown as onCanvas } from './turn';
 import type { Turn } from './turn';
@@ -86,6 +88,7 @@ const upscale = (
 ): Resolve => {
   const edges = createEdges(gl);
   const pass = createUpscale(gl);
+  const comic = createComic(gl);
   return (w, h, fx, under) => {
     T.plain(w, h, fx, under);
     // A classic picture's set (portrait() with the mode off) has no `out`: it drew into the canvas already.
@@ -101,9 +104,13 @@ const upscale = (
       if (!T.at) {
         auto.end();
       }
-      // A picture's (Targets.at) too when it has lines: the pass draws their ink, its art pixels
-      // kept square (way 0).
-      if ((UPSCALE && !T.at) || L) {
+      // The comic look's pass where the set has its G-buffer (its bands); the frame's and the
+      // pictures' alike, smooth.
+      if (turn.smooth && L) {
+        comic(shown, L.gb, [x0, y0, x1, y1], true, turn.pan);
+      } else if ((UPSCALE && !T.at) || L) {
+        // A picture's (Targets.at) too when it has lines: the pass draws their ink, its art pixels
+        // kept square (way 0).
         pass(shown, [x0, y0, x1, y1], T.at ? 0 : UPSCALE, !!L);
       } else {
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, shown.f);
@@ -131,7 +138,8 @@ const made = new WeakMap<
 >();
 
 /**
- * Turns the mode on or off: the frame's targets freed and a new set put in their place, which the
+ * Turns the mode on or off, `comic` its comic look (the same targets, its own twins and pass): the
+ * frame's targets freed and a new set put in their place, which the
  * next frame builds at the scene's size (`low`, no MSAA, with a G-buffer) or the canvas's; the
  * resolve swapped to match, and the programs' PIXEL twins (the G-buffer's writes) used or not. A
  * restored context keeps the mode: its reset leaves `low`, `more`, the resolve and the PIXEL flag
@@ -142,6 +150,7 @@ export const pixel = (
   T: Offscreen,
   P: Programs,
   on: boolean,
+  comic = false,
 ): Marks | undefined => {
   let mine = made.get(T);
   if (!mine) {
@@ -167,8 +176,14 @@ export const pixel = (
       : undefined;
     T.picture = on ? picture : undefined;
     T.post(on ? upscale(gl, T, lines, marks, turn, auto) : undefined);
-    P.pix ??= [(frag, def) => twin(bands(frag, def)), [...NAMES, ...BAND_NAMES]];
+    P.pix ??= [
+      (frag, def, flags) => twin(bands(frag, def, flags & COMIC ? COMIC_CEL : undefined)),
+      [...NAMES, ...BAND_NAMES],
+    ];
     P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));
   }
+  // Pixel or Comic, switched without new targets: the twins, the camera's snap and the pass.
+  turn.smooth = on && comic;
+  P.flag(COMIC, turn.smooth && !!gl.getExtension('EXT_color_buffer_float'));
   return on ? marks.mark : undefined;
 };

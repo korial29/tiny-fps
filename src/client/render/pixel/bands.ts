@@ -134,14 +134,25 @@ export const depthStep = (d: number, n = 0) =>
 /** The sky's bands on the map `def`: SKY_STEPS by its scenery. */
 export const skyOf = (def: Pick<WorldDef, 'scenery'>) => SKY_STEPS[def.scenery ?? 'city'] ?? 0;
 
+/**
+ * The cel shading's numbers: the pixel mode's (data.ts BANDS, BAND_LIFT, BAND_SHADOW), or the
+ * comic look's, fewer and wider (COMIC_CEL).
+ */
+export interface Cel {
+  bands: number;
+  lift: number;
+  shadow: number;
+}
+export const PIXEL_CEL: Cel = { bands: BANDS, lift: BAND_LIFT, shadow: BAND_SHADOW };
+
 /** The uniforms the bands add: the camera's forward along the ground (marks.ts). */
 export const BAND_NAMES = ['Fh'];
 
 /** The functions the code below calls: band(), hue(), ambient(), fogStep(), skyStep() of wallHeight() and the gradient. */
-const HEAD = (sky: number) =>
+const HEAD = (sky: number, { bands: n, lift }: Cel) =>
   `uniform vec3 Fh;
 ${DITHER}float pxp(float x){return floor(x*${PUFF_STEPS}.+pxd())/${PUFF_STEPS}.;}
-float pxb(float s){return clamp(floor(s*${BANDS - 1}.+${BAND_LIFT}),0.,${BANDS - 1}.)/${BANDS - 1}.;}
+float pxb(float s){return clamp(floor(s*${n - 1}.+${Number.isInteger(lift) ? `${lift}.` : lift}),0.,${n - 1}.)/${n - 1}.;}
 vec3 pxu(vec3 v,float k){return 1.+(v/max(dot(v,vec3(${LUM})),1e-3)-1.)*k;}
 float pxa(float h){float q=floor(h*${AMBIENT_STEPS}.+.5)/${AMBIENT_STEPS}.;return 1.+${f(AMBIENT_DEPTH)}*q*(q<0.?1.:${f(AMBIENT_UP)});}
 vec3 pxh(float t){return mix(pxu(H[0],${f(HUE_SHIFT * HUE_COOL)}),pxu(X,${f(HUE_SHIFT * HUE_WARM)}),t);}
@@ -176,8 +187,9 @@ export const fill = (f: number, t: number) =>
  * l (y, X, sd, sw on skin by kb) scaled to it;  and the rest stepped by ambient(); c scaled by the eased new
  * light, tinted, over the old. A glow (g) keeps its colour.
  */
-const LIGHT_BANDS = `float pxt=0.;{float pn=max(dot(n,O),0.)*sv,pt=pxb(pn);vec3 su=y*X*mix(vec3(sd),sw,kb)*sv,la=(l-su)*pxa(n.y),lq=la*(${f(BAND_SHADOW)}+${f(1 - BAND_SHADOW)}*pt)+su*min(pt/max(pn,1e-4),4.);
-${FILL_LIGHT}pxt=pt*${BANDS - 1}.;c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
+const LIGHT_BANDS = ({ bands: n, shadow }: Cel) =>
+  `float pxt=0.;{float pn=max(dot(n,O),0.)*sv,pt=pxb(pn);vec3 su=y*X*mix(vec3(sd),sw,kb)*sv,la=(l-su)*pxa(n.y),lq=la*(${f(shadow)}+${f(1 - shadow)}*pt)+su*min(pt/max(pn,1e-4),4.);
+${FILL_LIGHT}pxt=pt*${n - 1}.;c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
 `;
 
 /**
@@ -258,17 +270,18 @@ const SEA_BANDS = `fr=.02+floor((fr-.02)*${SEA_STEPS}.+.5)/${SEA_STEPS}.;fz=pxf(
 
 /**
  * A scene fragment shader (FRAG, the simple program's, the palms') with the bands of the map `def`
- * at its seams; the sky's only in FRAG, which has PIXEL_SKY. The seams stay for the G-buffer's twin
- * (gbuffer.ts), PIXEL_OUT after the haze's code and before the band's write (BAND_WRITE).
+ * at its seams, its cel shading `cel`'s; the sky's only in FRAG, which has PIXEL_SKY. The seams stay
+ * for the G-buffer's twin (gbuffer.ts), PIXEL_OUT after the haze's code and before the band's write
+ * (BAND_WRITE).
  */
-export const bands = (frag: string, def: Pick<WorldDef, 'scenery'>) => {
+export const bands = (frag: string, def: Pick<WorldDef, 'scenery'>, cel = PIXEL_CEL) => {
   if (!frag.includes('out vec4 o;') || !frag.includes(PIXEL_LIGHT) || !frag.includes(PIXEL_OUT)) {
     throw new Error('pixel: a scene shader without its seams');
   }
   const sky = frag.includes(PIXEL_SKY) ? skyOf(def) : 0;
   return frag
-    .replace('out vec4 o;', `out vec4 o;\n${HEAD(sky)}`)
-    .replace(PIXEL_LIGHT, CAUSTIC_BANDS + LIGHT_BANDS + GLOW_BANDS + PIXEL_LIGHT)
+    .replace('out vec4 o;', `out vec4 o;\n${HEAD(sky, cel)}`)
+    .replace(PIXEL_LIGHT, CAUSTIC_BANDS + LIGHT_BANDS(cel) + GLOW_BANDS + PIXEL_LIGHT)
     .replace(PIXEL_OUT, FOG_BANDS + SMOKE_DOOR + PIXEL_OUT + BAND_WRITE)
     .replace(PIXEL_SKY, sky ? SKY_BANDS + PIXEL_SKY : PIXEL_SKY)
     .replace(PIXEL_SEA, SEA_BANDS + PIXEL_SEA)

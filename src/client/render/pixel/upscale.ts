@@ -11,6 +11,18 @@ import type { Target } from '../types';
 import { INK_SIGMA, INK_WIDE, OUTLINE_DARK, OUTLINE_SAT } from './data';
 
 /**
+ * The lines' ink over the colour r at p (the art pixel's place, U * Z), shared by the pixel mode and
+ * the comic look (comic.ts): see UPSCALE_FRAG. Its colour: r's luminance and `sat` of its
+ * saturation, times `dark`. Needs S, Z, K and W. `curve`: GLSL that reshapes each marked pixel's width
+ * share `a` before it is used (none in the pixel mode).
+ */
+export const ink = (dark: number, sat: number, curve = '') => `if(W>0.){vec2 b=floor(p);float F=0.;
+for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){vec2 q=b+vec2(i,j);float a=texelFetch(S,ivec2(clamp(q,vec2(0),Z-1.)),0).a;if(a<.004)continue;
+${curve}float wc=a*W,y=max(wc,1.)*.5/K;vec2 e=p-q-.5;F+=min(wc,1.)*exp((y*y-dot(e,e))*${(1 / (INK_SIGMA * INK_SIGMA)).toFixed(4)});}
+float l=log(max(F*${(1 / (INK_SIGMA * Math.sqrt(Math.PI))).toFixed(4)},1e-6)),v=clamp(l/max(fwidth(l),1e-4)+.5,0.,1.);
+r=mix(r,clamp(mix(vec3(dot(r,vec3(.3,.59,.11))),r,${sat}),0.,1.)*${dark},v);}`;
+
+/**
  * U: where the pixel stands on the picture (0 to 1), Z: the picture's size in art pixels, K:
  * canvas pixels to an art pixel, M: the way. A corner (2, 3): the quarter of the art pixel the
  * canvas pixel is in, H the neighbour across its side, V across its top or bottom; where H and V
@@ -34,11 +46,7 @@ void main(){vec2 p=U*Z,c=floor(p),f=p-c-.5;vec3 r;
 if(M==1||M==3){vec2 q=p-.5,i=floor(q),g=clamp((q-i-.5)*K+.5,0.,1.);r=texture(S,(i+g+.5)/Z).rgb;}else r=tx(c);
 if(M>=2){vec2 s=vec2(f.x<0.?-1.:1.,f.y<0.?-1.:1.);vec3 C=tx(c),H=tx(c+vec2(s.x,0)),V=tx(c+vec2(0,s.y)),Hb=tx(c-vec2(s.x,0)),Vb=tx(c-vec2(0,s.y));
 if(nr(H,V)&&!nr(C,H)&&!nr(H,Vb)&&!nr(V,Hb)){float a=clamp((abs(f.x)+abs(f.y)-.5)*.7071*K+.5,0.,1.);r=mix(r,(H+V)*.5,a);}}
-if(W>0.){vec2 b=floor(p);float F=0.;
-for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){vec2 q=b+vec2(i,j);float a=texelFetch(S,ivec2(clamp(q,vec2(0),Z-1.)),0).a;if(a<.004)continue;
-float wc=a*W,y=max(wc,1.)*.5/K;vec2 e=p-q-.5;F+=min(wc,1.)*exp((y*y-dot(e,e))*${(1 / (INK_SIGMA * INK_SIGMA)).toFixed(4)});}
-float l=log(max(F*${(1 / (INK_SIGMA * Math.sqrt(Math.PI))).toFixed(4)},1e-6)),v=clamp(l/max(fwidth(l),1e-4)+.5,0.,1.);
-r=mix(r,clamp(mix(vec3(dot(r,vec3(.3,.59,.11))),r,${OUTLINE_SAT}),0.,1.)*${OUTLINE_DARK},v);}
+${ink(OUTLINE_DARK, OUTLINE_SAT)}
 o=vec4(r,1);}`;
 
 /** The pass, linked on first use and again after a lost context. */

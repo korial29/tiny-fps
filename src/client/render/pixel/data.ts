@@ -261,3 +261,49 @@ export const AUTO_FRAMES = 300;
 export const AUTO_SHARE = 0.75;
 export const AUTO_BUDGET = 8;
 export const AUTO_DOWN = 12;
+
+// The comic look (render/pixel/comic.ts; the user, 2026-12-17): the pixel mode's pipeline and
+// grain, scaled up smooth, with bolder colours, halftone dots in the shade, hatching in deep shade
+// and thicker ink.
+
+/**
+ * Its cel shading (bands.ts Cel): COMIC_BANDS bands of the sun's light, fewer and wider than the
+ * pixel mode's (flat cel areas), lifted by COMIC_LIFT, the shadow band's ambient times
+ * COMIC_SHADOW; the dots and the hatches shade inside them.
+ */
+export const COMIC_BANDS = 3;
+export const COMIC_LIFT = 1;
+export const COMIC_SHADOW = 0.9;
+/** Bolder colours: the saturation times COMIC_SAT, in the scale-up pass. */
+export const COMIC_SAT = 1.4;
+/** The ink's widest line, in CSS pixels (the pixel mode's INK_WIDE is 5), and its colour: near black. */
+export const COMIC_INK = 7;
+/**
+ * The width share the edges pass marks (edges.ts: 1 on an outline, CREASE_INK on a crease, less
+ * with the distance) to the power COMIC_INK_CURVE: the near outlines keep COMIC_INK, the creases
+ * and the far lines thin faster, or the thicker ink filled small far shapes (Landfall's rocks)
+ * and the armour's creases with black.
+ */
+export const COMIC_INK_CURVE = 1.6;
+export const COMIC_INK_DARK = 0.04;
+export const COMIC_INK_SAT = 0.4;
+/**
+ * The halftone (Ben-Day) dots: a grid turned 45 degrees, DOT_PERIOD CSS pixels from dot to dot; a
+ * dot's radius DOT_MAX of the period in the shadow band, less in the bands over it, none in the
+ * top one; the colour under a dot times DOT_DARK. They thin out from DOT_NEAR to DOT_FAR metres,
+ * where the haze flattens the shading anyway and a dot would be a speck over a few art pixels.
+ */
+export const DOT_PERIOD = 6;
+export const DOT_MAX = 0.36;
+export const DOT_DARK = 0.6;
+export const DOT_NEAR = 30;
+export const DOT_FAR = 80;
+/**
+ * The hatching in deep shade: lines at 45 degrees, the other way from the dots' grid,
+ * HATCH_PERIOD CSS pixels apart, up to HATCH_WIDE wide, out of the top band where the colour's
+ * value (its brightest channel: a saturated red's luminance is low, its value not) falls under
+ * HATCH_VALUE, wider as it darkens. Under 0.4 they striped every wall in the shade.
+ */
+export const HATCH_PERIOD = 5;
+export const HATCH_WIDE = 1.5;
+export const HATCH_VALUE = 0.25;

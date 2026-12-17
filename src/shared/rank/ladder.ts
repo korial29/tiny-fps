@@ -1,6 +1,7 @@
 // The rank ladder's arithmetic, apart from the classes (kit.ts reads hpBonus(), so this file reads
 // no kit). Pure integer maths: the host and the client agree on every value.
-import { HP_STEPS, RANK_MAX, SKILL_TOP, XP_RANKS } from './data';
+import { ARMOR_STEPS, HP_STEPS, RANK_MAX, SKILL_TOP, XP_RANKS } from './data';
+import type { ArmorPiece } from './data';
 
 /** A rank sent by a peer, an integer from 1 to RANK_MAX; anything else reads 1. */
 export const rankFrom = (v: unknown): number =>
@@ -18,6 +19,13 @@ export const rankOf = (xp: number): number => {
 /** The health a rank adds to the class's own. */
 export const hpBonus = (rank: number): number =>
   HP_STEPS.reduce((hp, [at, more]) => (rank >= at ? hp + more : hp), 0);
+
+/** The armour pieces a rank wears, in the order of ARMOR_STEPS. */
+export const piecesOf = (rank: number): ArmorPiece[] =>
+  ARMOR_STEPS.flatMap(([at, piece]) => (rank >= at ? [piece] : []));
+
+/** The armour points a rank spawns with: one a piece. */
+export const armorOf = (rank: number): number => piecesOf(rank).length;
 
 /** A bot's rank from its skill (Rules.botSkill), 0 the lowest. */
 export const botRank = (skill: number): number =>

@@ -1,5 +1,5 @@
 import type { PlayerState, Snapshot } from '../../shared/types';
-import { platesOf } from '../../shared/world';
+import { platesOf, vestsOf } from '../../shared/world';
 import type { build } from '../../shared/world';
 import { flagDraws } from '../flag/flag';
 import { packsOf } from '../render/props';
@@ -43,7 +43,7 @@ export const ctfOf = (
     (world.def.packs?.length ?? 0) + (world.def.ammo?.length ?? 0),
   ),
   vests: packsOf(
-    world.def.vests,
+    vestsOf(world),
     match.packs,
     (world.def.packs?.length ?? 0) + (world.def.ammo?.length ?? 0) + (world.def.cells?.length ?? 0),
   ),
@@ -53,7 +53,7 @@ export const ctfOf = (
     (world.def.packs?.length ?? 0) +
       (world.def.ammo?.length ?? 0) +
       (world.def.cells?.length ?? 0) +
-      (world.def.vests?.length ?? 0),
+      vestsOf(world).length,
   ),
   plates: packsOf(
     platesOf(world),
@@ -61,7 +61,7 @@ export const ctfOf = (
     (world.def.packs?.length ?? 0) +
       (world.def.ammo?.length ?? 0) +
       (world.def.cells?.length ?? 0) +
-      (world.def.vests?.length ?? 0) +
+      vestsOf(world).length +
       (world.def.furies?.length ?? 0),
   ),
 });

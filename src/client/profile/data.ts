@@ -62,6 +62,12 @@ export const WORDS = {
   HEALTH: 'Health',
   // The panel shows in conquest alone, where the escort comes (escort/index.ts escortsOn()).
   ESCORT: 'Escort soldier',
+  /** The armour pieces of ARMOR_STEPS (rank/data.ts), one armour point each. */
+  ARMOR: {
+    helmet: 'Helmet (+1 armour)',
+    chest: 'Chest plate (+1 armour)',
+    shoulders: 'Shoulder pads (+1 armour)',
+  },
   CLAWS: 'Claws and tail only: nothing to unlock',
   /** The XP breakdown's lines on the end screen, by deed (run.ts). */
   DEEDS: {

@@ -4,8 +4,8 @@ import { HP_MAX, XENO_HP } from '../constants/health';
 import { KITS, ROLE, kitOf } from '../kit';
 import { respawn, spawn } from '../physics';
 import type { PlayerState } from '../types';
-import { ARMOR_RANK, RANKS, RANK_MAX, UNLOCKS, XP, XP_RANKS } from './data';
-import { addXp, classOf, grant, hpMaxOf, weaponsOf } from './index';
+import { ARMOR_STEPS, RANKS, RANK_MAX, UNLOCKS, XP, XP_RANKS } from './data';
+import { addXp, armorOf, classOf, grant, hpMaxOf, piecesOf, weaponsOf } from './index';
 import type { ClassKey } from './index';
 import { botRank, hpBonus, rankFrom, rankOf } from './ladder';
 
@@ -179,13 +179,25 @@ describe('the ranks', () => {
     expect(Object.values(CARRIED.marine).every(has => has(p))).toBe(true);
   });
 
-  it('gives one armour at a spawn from rank 9, to the classes that wear it', () => {
+  it('gives the armour of the rank at a spawn, a point a piece, to the classes that wear it (the user, 2026-12-17)', () => {
+    const points = [0, 1, 1, 1, 2, 2, 2, 2, 3, 3];
+    expect(Array.from({ length: RANK_MAX }, (_, k) => armorOf(k + 1))).toEqual(points);
+    expect(piecesOf(1)).toEqual([]);
+    expect(piecesOf(5)).toEqual(['helmet', 'chest']);
+    expect(piecesOf(RANK_MAX)).toEqual(ARMOR_STEPS.map(([, piece]) => piece));
     for (const [role] of ROLES) {
       for (let r = 1; r <= RANK_MAX; r++) {
-        const wears = r >= ARMOR_RANK && KITS[role].gear;
-        expect([role, r, at(role, r).armor]).toEqual([role, r, wears ? 1 : 0]);
+        const wears = KITS[role].gear ? points[r - 1] : 0;
+        expect([role, r, at(role, r).armor]).toEqual([role, r, wears]);
       }
     }
+  });
+
+  it('refills the armour at a ranked respawn', () => {
+    const p = at(ROLE.MARINE, 5);
+    p.armor = 0;
+    respawn(p, yard, 0, kitOf(ROLE.MARINE, CITY, 5));
+    expect(p.armor).toBe(2);
   });
 
   it('gives nothing past the katana to a kit without a rank', () => {

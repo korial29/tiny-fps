@@ -82,6 +82,20 @@ on the top model that fans out pays the top price on every branch.
 - Every sculpt brief gives the measures that must not move
   (`pose-report --measure` names with a tolerance) and a fixed base commit
   for the renders, never `master`, which moves.
+- Domain agents (the user, 2026-12-17). Route each job to the agent that owns
+  it: `sculptor` = characters, weapons, held props, animation; `level-designer`
+  (`.claude/agents/level-designer.md`, opus) = map layouts, routes, racks,
+  conquest generated variants, shape and placement of static scenery;
+  `render-engineer` (`.claude/agents/render-engineer.md`, opus) = shaders,
+  materials, render modes (pixel, comic), level of detail, engine cost;
+  `perf` and `checker` = measures and checks; `builder` = factory tickets;
+  `pr` = pull requests. The level designer and the render engineer never run
+  bot matches or perf: their report names the `checker` and `perf` runs to hand
+  over.
+- Do not use `general-purpose` (the user, 2026-12-17). Searches go to `Explore`
+  (pass `model: sonnet`); mechanical edits and docs go to a sonnet agent of the
+  fitting type or to `builder`. Use `general-purpose` only when no agent fits,
+  with `model: sonnet`, and say why in one line before launching it.
 - The main session orchestrates: it plans, briefs, judges results and decides.
   It hands the heavy reading and writing to subagents instead of doing them
   itself.

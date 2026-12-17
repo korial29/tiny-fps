@@ -93,13 +93,13 @@ The architecture refactor ([plan](docs/REFACTOR.md)) adds six rules:
   [Architecture reference](docs/ARCHITECTURE.md) has the module map and
   implementation notes. Code and tests define the current wire format and
   behaviour.
-- **Maps.** Highline mirrors red's `half` and has a symmetric `centre` (`src/shared/highline/layout.ts`). Edit
-  those two lists. Keep ROOFTOPS test-course geometry fixed. Check
-  `src/shared/highline.test.ts` for symmetry, clearance, routes and captures.
-  The route legs in `src/shared/routes/` are used by tests and bots. Before
-  changing a leg, check where it lands with the actual physics. See
-  [Highline design](docs/PLAN.md) and [Tranquility](docs/MOON.md), [Landfall](docs/BEACH.md) (the beach)
-  and [Seraphfall](docs/SERAPH.md) (the parkour level).
+- **Maps.** Layouts, route legs, racks and static scenery: the rules (symmetry,
+  fixed ROOFTOPS geometry, checking a leg against the actual physics, the map
+  tests) are in [level design rules](docs/PLAN.md#level-design-rules-every-map),
+  with each map's doc ([Highline](docs/PLAN.md), [Tranquility](docs/MOON.md),
+  [Landfall](docs/BEACH.md), [Seraphfall](docs/SERAPH.md)). Hand the work to
+  the `level-designer` agent (`.claude/agents/level-designer.md`), the way
+  models go to the `sculptor` (the user, 2026-12-17).
 - **Bots and combat.** See [bots](docs/BOTS.md) for decision-making and
   benchmarks. Judge a bot change on 12 bot-only matches of 8 minutes against
   master, on the affected map only (`BOTMATCH_MINUTES=8`): start with 6
@@ -109,13 +109,12 @@ The architecture refactor ([plan](docs/REFACTOR.md)) adds six rules:
   captures, flags and falls a match, not on wins (see
   [how a change is judged](docs/BOTS.md#how-a-change-is-judged)). See [weapons](docs/WEAPON.md) for combat and
   [Hunter](docs/HUNTER.md) for that class. A new weapon gets both, in the
-  same PR: its rack on every map in `MAPS` (`src/shared/maps.ts`), for both
-  teams, mirrored as the map's other racks, which every room but conquest
-  plays; and its unlock rank in `src/shared/rank/data.ts` for its class,
-  which conquest's ranked rooms (`Rules.ranked`) give at each spawn
-  instead of racks. The test over `MAPS` (`src/shared/maps.test.ts`) fails
-  on a map that misses a rack, the test over classes
-  (`src/shared/rank/rank.test.ts`) on a weapon without its rank.
+  same PR: its rack on every map in `MAPS` (rules in
+  [level design rules](docs/PLAN.md#level-design-rules-every-map)); and its
+  unlock rank in `src/shared/rank/data.ts` for its class, which conquest's
+  ranked rooms (`Rules.ranked`) give at each spawn instead of racks. The test
+  over classes (`src/shared/rank/rank.test.ts`) fails on a weapon without its
+  rank.
 - **Client.** `src/client/index.ts` owns the entry point, `hud/` the HUD and
   menus, and `render.ts` the WebGL renderer (its shaders, camera maths, world data, shots, programs, buffers, targets, ground draws, frame vertices and portraits live in `src/client/render/`). See [characters](docs/CHARACTERS.md)
   and [graphics](docs/GRAPHICS.md) for their specific work,
@@ -123,15 +122,18 @@ The architecture refactor ([plan](docs/REFACTOR.md)) adds six rules:
   [design tools](docs/CHARACTERS.md#design-tools) for the turntable page and
   Blender, which sketches shapes but never ships them. Before modelling a
   large 3D shape whose silhouette decides how it reads (a ship, a vehicle, a
-  building, a creature, a weapon, a helmet), weigh a Blender blockout first
-  and say which way you went and why; small pieces go straight to code. When
-  briefing subagents on 3D work, name the pieces worth a blockout. One agent
-  at a time drives the live Blender: sketch before fanning out, and hand the
-  agreed numbers to the agents. For audio start
+  creature, a weapon, a helmet), weigh a Blender blockout first and say which
+  way you went and why; small pieces go straight to code. When briefing
+  subagents on 3D work, name the pieces worth a blockout. One agent at a time
+  drives the live Blender: sketch before fanning out, and hand the agreed
+  numbers to the agents (buildings: the level design rules). For audio start
   with `sfx/audio.ts`, `voice/cast.ts`, `voice/clips.ts` (paths under
   `src/client/`) and the generators in `scripts/cast.py` and `scripts/voice.py`.
   Exclude `src/client/voice/{mp3,opus,cast-mp3,cast-opus}.ts` from general
   searches. They contain generated Base64 payloads.
+  Shaders, materials, render modes and engine cost go to the `render-engineer`
+  agent (`.claude/agents/render-engineer.md`), the way models go to the
+  `sculptor` (the user, 2026-12-17).
 
 ## Session workflow
 
@@ -222,8 +224,8 @@ the fact.
   target in `scripts/shots/cameras/`, master against the branch, stamped
   contact sheets, pixel diff and GIFs. Reuse it; add a camera under a new name
   for a new target or view. Never move a camera to flatter a result.
-- Each pass fixes the worst spot the harness shows, then renders the same
-  cameras again. Show before and after from the same camera in one picture.
+- Each pass fixes the worst spot, then renders the same cameras again. Show
+  before and after from the same camera in one picture.
 - Check every pass against the same list: no bare box seen from where a
   player stands, curved silhouettes, bevelled edges, no visible repeat or
   blur of the 128 px textures, no shimmer on thin shapes, and the vertex and
@@ -237,63 +239,34 @@ the fact.
   within what a human body can do.
   Fix a known defect that a player can see before showing the result; don't
   just list it.
-- When briefing a subagent on visual work, give it the harness path, the
-  camera names and these rules.
+- Brief a visual subagent with the harness path, the camera names and these
+  rules.
 - Run 3D modelling and every GPU-heavy job (screenshot harnesses, headed or
   headless Chrome renders, Blender) under `caffeinate -dimsu <command>`. A Mac
   that dims or sleeps mid-run clocks the GPU down: renders stall, frames lock
   at 30 fps and screenshots or timings come out wrong.
 
-For 3D modelling and animation work, brief the `sculptor` agent
-(`.claude/agents/sculptor.md`): it holds these two sections' rules and the
-loop with `npm run pose-report` and `npm run shots`.
+For 3D modelling and animation, brief the `sculptor`
+(`.claude/agents/sculptor.md`); for maps the `level-designer`; for rendering
+the `render-engineer`. Each holds these rules and its loop.
 
 ## Character animation
 
 Character movement follows the human anatomy and skeleton, and looks fluid,
-flexible and natural. Stiff movements and stiff postures are not allowed.
-
-- Move the whole body, the back included: the pelvis, spine and shoulders bend
-  and turn with every effort, within what the joints allow.
-- Stagger the joints: the hips lead, then the chest, the arms and the head. Let
-  each move overshoot a little and settle.
-- Keep a held pose alive with breathing, weight shifts and small tremors.
-- Judge it in motion, at normal speed and slowed down, as well as on stills.
-- Before rendering a pose or a clip, run `npm run pose-report -- --role <r> --move <m>`
-  ([pose-report](docs/CHARACTERS.md#pose-report)) and fix the joints out of range and the
-  contacts off that the change adds.
-- Show a movement to the user as GIFs (the user, 2026-12-08): render every
-  frame at 60 fps from the harness cameras, master on the left and the
-  branch on the right, one GIF at real speed and one at a quarter speed, in
-  first and third person. Encode them in the scratchpad without external
-  tools, and open them in the browser (the preview pane, or
-  `open -a "Google Chrome"`), not as a path or a still strip.
+flexible and natural: stiff movements and postures are not allowed. The rules
+(whole-body motion, staggered joints, `pose-report` before rendering, GIFs for
+the user, the user, 2026-12-08) are in
+[character animation rules](docs/CHARACTERS.md#character-animation-rules); the
+`sculptor` agent holds them.
 
 ## Rendering performance
 
-Before changing anything drawn each frame, read [rendering rules](docs/PERFORMANCE.md#rules-for-every-change).
-Keep match-frame JavaScript under 8 ms. Build and warm up at load, reuse
-buffers and avoid per-vertex allocations. Compare vertices exactly for a pure
-speed-up, and show each changed level of detail from the appropriate distance.
-The vertex counts of every map and of every role's runner by level are pinned
-in `src/client/perf/vertices.data.ts`: a change that moves them updates the
-table on purpose and says why in the PR. A GLSL loop needs a constant bound
-(`npm run lint:glsl-loops`).
-
-Map scenery: keep the full material shader (fine textures, procedural
-surface work) for large surfaces (walls, floors, roofs, glass). Draw small
-details (grilles, railings, rivets, pipes, fine foliage) with the simple
-shader: vertex colour, light, received shadows and fog. Judge the GPU cost
-of scenery by the pixels it covers and the shader they run, not by its
-vertex count. Add a level of detail by distance only when a measurement
-shows it gains time. Both go through the module `src/client/render/detail/`:
-a level hands `layDetail()` its detail vertices (simple-program parts, fine
-pieces and stand-ins, tile size, switch distance), and only that level gets
-the simple program and the near-eye tiles. See [rule 16](docs/PERFORMANCE.md#rules-for-every-change).
-
-Before adding or changing an animation or a one-off event (a death, a cut, a
-weapon switch), read [animations and one-off events](docs/PERFORMANCE.md#animations-and-one-off-events)
-and time the event itself, with a varying time step.
+Before changing anything drawn each frame, read the
+[render rules](docs/PERFORMANCE.md#rules-for-every-change) and
+[the hard limits](docs/PERFORMANCE.md#the-hard-limits-from-agentsmd) (8 ms
+match frame, exact vertex compare for a pure speed-up, `vertices.data.ts`,
+constant GLSL loop bounds, animations and one-off events, map scenery). The
+`render-engineer` agent (`.claude/agents/render-engineer.md`) holds them.
 
 Measure with the `perf` agent (`.claude/agents/perf.md`), which runs
 `npm run perf` ([how to measure](docs/PERFORMANCE.md#how-to-measure)): a real

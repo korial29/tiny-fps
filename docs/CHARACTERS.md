@@ -29,6 +29,28 @@ The marine's face, 2026-12-04 (the user: a better face, male and female; "relaxe
 
 Ledge grab, hang and climb (the user, 2026-12-09, after a Mirror's Edge reference): keyframe clips in first and third person, animation only (physics, timings, prediction and bots unchanged, no vertices added). First person, `src/client/clip/ledge.ts`: the hands catch the edge (left a beat before the right), palms on the top with the fingers forward, a press-out on the climb. While hanging the drawn eye sits 0.45 m above the sim eye (`clip/ledge-eye.ts`, render only, shots keep the sim eye) so the top reads as a thin strip; looking down slides the render camera onto the nose so the body is never seen from inside. Third person: `src/client/gait/ledge.ts` (feet meet the wall, the hang breathes, the climb pivots the hands on the top and steps the left foot onto it), `gait/joints.ts` (joint limits, wrists within human range) and `body/ledge.ts`. `body/ledge-look.test.ts` checks the view and the wrist limits; `gait/contacts.test.ts` bounds the hands (0.38 to 0.55 m apart) and feet.
 
+## Character animation rules
+
+Moved from `AGENTS.md` (2026-12-17); the `sculptor` agent holds them.
+
+Character movement follows the human anatomy and skeleton, and looks fluid, flexible and natural.
+Stiff movements and stiff postures are not allowed.
+
+- Move the whole body, the back included: the pelvis, spine and shoulders bend and turn with every
+  effort, within what the joints allow.
+- Stagger the joints: the hips lead, then the chest, the arms and the head. Let each move overshoot
+  a little and settle.
+- Keep a held pose alive with breathing, weight shifts and small tremors.
+- Judge it in motion, at normal speed and slowed down, as well as on stills.
+- Before rendering a pose or a clip, run `npm run pose-report -- --role <r> --move <m>`
+  ([pose-report](#pose-report)) and fix the joints out of range and the contacts off that the
+  change adds.
+- Show a movement to the user as GIFs (the user, 2026-12-08): render every frame at 60 fps from the
+  harness cameras, master on the left and the branch on the right, one GIF at real speed and one at
+  a quarter speed, in first and third person. Encode them in the scratchpad without external tools,
+  and open them in the browser (the preview pane, or `open -a "Google Chrome"`), not as a path or a
+  still strip.
+
 ## Design tools
 
 **The turntable** (`demo/turntable.html`, served by `npm start`): one character through the game's

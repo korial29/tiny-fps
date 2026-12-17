@@ -10,7 +10,7 @@ You model or animate one thing in tiny-fps per brief. Read `AGENTS.md` and
 `CLAUDE.md` first. Never launch subagents. Never run `npm run lint`, the full
 suite or bot matches: only the narrow `npx vitest run <files>`.
 
-## Rules (AGENTS.md "Visual changes" and "Character animation")
+## Rules (AGENTS.md "Visual changes"; `docs/CHARACTERS.md#character-animation-rules`, read it first, GIF rule included)
 
 - Fixed cameras only; never move one to flatter a result. A new view gets a new
   name.

@@ -6,13 +6,13 @@ import { ARM } from '../../shared/protocol/arm';
 import { COMM } from './format';
 import { GRID } from './glyphs/data';
 import { glyph, glyphPath } from './glyphs/svg';
-import { CAST, CONTROLS, GOAL, MIXES, PAUSE, OPTION_TABS, ROLES, SHOT, TABS, swatch } from './text';
+import { CAST, CONTROLS, GOAL, MIXES, PAUSE, OPTION_TABS, SHOT, TABS, rolesOf, swatch } from './text';
 
 /** The Hunter's weapons in his slots' order, as the counter's classes h0 to h4 show them. */
 const HUNTER_SLOTS = [ARM.BLADES, ARM.HARPOON, ARM.CANNON, ARM.DISC, ARM.WRIST];
 
-/** The HUD's elements, as createHud() appends them to the screen. */
-export const MARKUP =
+/** The HUD's elements, as createHud() appends them to the screen; `ranked` tells the classes as rolesOf(). */
+export const markupOf = (ranked: boolean): string =>
   `<aside hidden><span class="pm"><strong>PAUSED</strong>${PAUSE.map(t => `<button>${t}</button>`).join('')}</span>` +
   `<main><header><h6>TINY FPS</h6>` +
   TABS.map(
@@ -26,7 +26,7 @@ export const MARKUP =
       `<button role="radio" aria-label="Skin ${i + 1}" style="background:${swatch(t)}"></button>`,
   ).join('')}</span>` +
   `<small>Hair</small><span role="radiogroup" aria-label="Hair" class="hc"></span></span>` +
-  `<h4>Class</h4><span role="radiogroup" aria-label="Class" class="cl">${ROLES.map(
+  `<h4>Class</h4><span role="radiogroup" aria-label="Class" class="cl">${rolesOf(ranked).map(
     ([n, pros, cons, where]) =>
       `<button role="radio"><strong>${n}</strong><span class="p">${pros}</span><span class="c">${cons}</span><span class="w">${where}</span></button>`,
   ).join('')}</span>` +
@@ -63,3 +63,6 @@ export const MARKUP =
   `<h1 hidden>FRAGS<span>0</span></h1><label hidden><canvas width="${COMM}" height="${COMM}"></canvas><span></span><i>${'<b></b>'.repeat(5)}</i></label><ol></ol><hgroup hidden></hgroup><h2 hidden><span></span><small></small></h2>` +
   `<output hidden></output><samp hidden><var>E</var><span></span></samp><cite hidden><span></span><small>km/h</small></cite><q hidden></q><i class="sp" hidden></i><i class="hl" hidden><b></b><b></b><b></b><small>TRACKING</small></i><dfn hidden></dfn><dfn hidden></dfn><tt hidden></tt><tt hidden></tt><i class="fg" hidden></i>` +
   `<section hidden><h6></h6><strong></strong><table></table><span></span></section>`;
+
+/** The HUD's elements in every room but conquest's. */
+export const MARKUP = markupOf(false);

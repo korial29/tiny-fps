@@ -104,6 +104,17 @@ describe('createHud', () => {
       expect(lit('Body')).toEqual([true, false]);
     });
 
+    it('says where the classes find their weapons: the racks, the rank in a ranked room', () => {
+      const pros = (into: HTMLElement) =>
+        [...into.querySelectorAll('.cl button .p')].map(p => p.textContent!);
+      const [ninja, hunter] = [ROLE.NINJA, ROLE.HUNTER].map(r => pros(screen)[r]);
+      expect([ninja, hunter].every(t => t.includes('racks') && !t.includes('rank'))).toBe(true);
+      const ranked = document.createElement('div');
+      createHud(ranked, undefined, undefined, undefined, undefined, true);
+      const [ninjaR, hunterR] = [ROLE.NINJA, ROLE.HUNTER].map(r => pros(ranked)[r]);
+      expect([ninjaR, hunterR].every(t => t.includes('rank') && !t.includes('racks'))).toBe(true);
+    });
+
     it('tells the whole choice on each change, and gives the woman her own haircuts', () => {
       show();
       const pick = vi.fn();

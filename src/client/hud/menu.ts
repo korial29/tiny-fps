@@ -13,7 +13,7 @@ import {
 } from '../options/pixel';
 import { ROLE } from '../../shared/kit';
 import { isFfa, isSurvival } from '../survival/look';
-import { DEATHMATCH_GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL } from './text';
+import { HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL, deathmatchGoal } from './text';
 import { set } from './dom';
 import type { Hud } from './types';
 
@@ -40,7 +40,7 @@ export const createMenu = (
   if (isSurvival() || isFfa()) {
     // The title screen's game: survival or deathmatch in place of capture the flag.
     const [abbr, name, lines] = isFfa()
-      ? ['DM', 'Deathmatch', DEATHMATCH_GOAL]
+      ? ['DM', 'Deathmatch', deathmatchGoal(kept)]
       : ['SRV', 'Survival', SURVIVAL_GOAL];
     const goal = screen.querySelector('blockquote')!;
     goal.querySelector('abbr')!.textContent = abbr;

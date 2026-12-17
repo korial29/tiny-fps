@@ -33,7 +33,7 @@ import {
   height,
   warning,
 } from './format';
-import { MARKUP } from './markup';
+import { markupOf } from './markup';
 import { glyph, glyphName } from './glyphs/svg';
 import { armOf } from '../../shared/protocol/arm';
 import { set } from './dom';
@@ -63,7 +63,7 @@ export const createHud = (
   /** The class is kept for the match (a ranked room, conquest): the pause menu has no Character. */
   kept = false,
 ): Hud => {
-  screen.insertAdjacentHTML('beforeend', MARKUP);
+  screen.insertAdjacentHTML('beforeend', markupOf(kept));
   const { menu, muted, picked, pick, ...menuHud } = createMenu(
     screen,
     play,

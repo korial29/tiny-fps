@@ -65,4 +65,15 @@ export interface Remains {
   pieces: Piece[];
   chains: Vec3[];
   ring: { at: Vec3; r: number };
+  /** What is left of the angel, drawn only, red's (the client mirrors them): by kind, where, and which edge of the map it lies toward. */
+  bodies: Body[];
+  /** The palette's tints of bone and stone, of Hell's rock and of the lava (1 keeps the hand-made colour). */
+  tint: { bone: Vec3; rock: Vec3; lava: Vec3 };
+}
+
+/** A body a generated map shows in the void beside its lanes (client/seraph/remains.ts). */
+export interface Body {
+  kind: 'ribs' | 'wing' | 'spine' | 'heart';
+  at: Vec3;
+  side: 1 | -1;
 }

@@ -16,6 +16,7 @@ import { BONY, cast, FLESHY, IRONY } from './matter';
 import { mirrored } from './mesh';
 import { arches } from './rib';
 import { shroud, spine } from './spine';
+import { bodies, tinted } from './remains';
 import { carriers } from './stair';
 import { hangers, RINGS, wing } from './wing';
 import { GATE, HOLD, RISE } from './data';
@@ -37,7 +38,8 @@ export type Sculpture = { land: number[]; veil: number[] };
 
 /**
  * A generated Seraphfall's scenery (WorldDef.remains, gen/seraph/): each piece's mesh, the chains
- * its floors hang from Heaven by, the broken ring over its back and the river; no body.
+ * its floors hang from Heaven by, the broken ring over its back, the river, and what is left of
+ * the body in the void beside the lanes (remains.ts); all in the palette's tints.
  */
 function* remainsOf(r: Remains): Generator<undefined, Sculpture, undefined> {
   const o: number[] = [];
@@ -55,7 +57,14 @@ function* remainsOf(r: Remains): Generator<undefined, Sculpture, undefined> {
   cast(o, chained, IRONY);
   ring(o, r.ring.at, r.ring.r, [-0.22, 1, 0.1], [2.5, 3.4]);
   river(o);
-  return { land: o, veil };
+  yield;
+  // Red's bodies, then their mirror.
+  const body: number[] = [];
+  bodies(body, r.bodies);
+  const land = o.concat(body, mirrored(body, MID));
+  tinted(land, r.tint);
+  tinted(veil, r.tint);
+  return { land, veil };
 }
 
 /** The map's own scenery, a family at a time (a yield between two: tasks.ts drive()); a generated map's when `remains`. */

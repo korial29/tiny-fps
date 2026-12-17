@@ -48,7 +48,8 @@ const cover = (d: Draw, nave: Piece, keep: Piece[]): Piece[] => {
   const want = d.int(c.count);
   for (let t = 0; t < c.tries && out.length < want; t++) {
     const hung = d.chance(0.5);
-    const across = d.chance(0.5);
+    // A curtain stands along z, its flanks across x (client/seraph/curtain.ts); a block either way.
+    const across = !hung && d.chance(0.5);
     const [l, h, thick] = hung
       ? [d.step(c.curtain.long, 0.1), d.step(c.curtain.high, 0.1), 1]
       : [d.step(c.block.long, 0.1), d.step(c.block.high, 0.1), d.step(c.block.wide, 0.1)];

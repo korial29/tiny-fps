@@ -5,7 +5,8 @@
 // back, the middle one comes down over feathers and bones to the sternum, the low one runs down a
 // stair to the chains and leaps to the sword's guard; each with one gated passage (a wall-run, a
 // second jump, a dash). Red's half is written and mirrored across z = 100 as the hand-made map is.
-// No angel's body, no skull, halo, heart or islets: the lanes hang from Heaven by chains. A nave
+// No angel's body to run on, no skull, halo or islets: the lanes hang from Heaven by chains, and
+// two bodies a seed lie in the void beside them, drawn only (bodies.ts). A nave
 // seed (1 in 3) gives the middle a broad floor with cover (centre.ts). No DOM, no Node API.
 import { SERAPH } from '../../seraph';
 import { both, box, brushOf, flip, ghost, piece } from '../../seraph/boxes';
@@ -19,6 +20,7 @@ import { flight } from '../../seraph/stairs';
 import { DEEP, STAIR as STEPS } from '../../seraph/chains';
 import type { Brush, WorldDef } from '../../world';
 import { draws, type Draw } from '../random';
+import { bodiesOf } from './bodies';
 import { centreOf } from './centre';
 import { LAYOUTS, NAVE, PALETTES, SLOTS, STAIR, TRIES, type LaneKind } from './data';
 import { gated, lanePieces, layLane } from './lane';
@@ -156,6 +158,11 @@ export const seraphOf = (seed: number, look?: number): WorldDef | undefined => {
     CRUST,
     ...centre.mine,
   ];
+  const bodies = bodiesOf(
+    d,
+    lanes,
+    mine.filter(p => p !== CRUST),
+  );
   const half: Brush[] = [
     ...mine.map(brushOf),
     ...PERCH_RIM,
@@ -187,7 +194,7 @@ export const seraphOf = (seed: number, look?: number): WorldDef | undefined => {
     cells: both([top(middle(high.stones))]),
     vests: both([], [ends.mid.x, ends.mid.y, MID]),
     furies: [[ends.high.x, ends.high.y, MID]],
-    plates: [[ends.low.x + 2.5, ends.low.y, MID]],
+    plates: [[ends.low.x + 1.75, ends.low.y, MID]],
     rankPlates: both([top(anchor, -2)]),
     fires: [],
     sun: { dir: palette.sun.dir.map(v => v / s) as Vec3, color: palette.sun.color },
@@ -204,6 +211,8 @@ export const seraphOf = (seed: number, look?: number): WorldDef | undefined => {
         MID,
       ]),
       ring: { at: [ends.high.x, LEVEL.halo + 8, MID], r: 9 },
+      bodies,
+      tint: palette.tint,
     },
   };
 };

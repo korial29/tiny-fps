@@ -93,7 +93,8 @@ export const STAIR = {
 export const CENTRE = {
   back: { y: 22, half: [5, 7] as Range, long: [8, 11] as Range },
   sternum: { y: 12, half: [4.5, 6] as Range, long: [4, 7] as Range },
-  guard: { y: -4, half: 4, long: 16 },
+  // The guard narrower than the hand-made one's 8 m: it reads as a sword's cross-guard, a bar.
+  guard: { y: -4, half: 2.5, long: 16 },
 };
 
 /**
@@ -118,7 +119,8 @@ export const NAVE = {
 };
 
 /**
- * The palettes a seed is lit in, the hand-made gold first (shared/seraph/level.ts): the sun's
+ * The palettes a seed is lit in, the hand-made gold first (shared/seraph/level.ts), each with the
+ * tints of its bone and stone, its rock and its lava (client/seraph/remains.ts): the sun's
  * direction and colour, the sky's zenith and horizon, the haze. The Gate's gold, the bruise and
  * the Maw are the sky shader's own (client/seraph-sky/glsl.ts).
  */
@@ -127,6 +129,7 @@ export const PALETTES: {
   sun: { dir: Vec3; color: Vec3 };
   sky: [Vec3, Vec3];
   fog: [number, number, number, number];
+  tint: { bone: Vec3; rock: Vec3; lava: Vec3 };
 }[] = [
   {
     name: 'gold',
@@ -136,6 +139,7 @@ export const PALETTES: {
       [0.6, 0.29, 0.12],
     ],
     fog: [0.3, 0.07, 0.05, 0.002],
+    tint: { bone: [1, 1, 1], rock: [1, 1, 1], lava: [1, 1, 1] },
   },
   {
     name: 'ash',
@@ -145,6 +149,7 @@ export const PALETTES: {
       [0.45, 0.42, 0.42],
     ],
     fog: [0.24, 0.22, 0.24, 0.003],
+    tint: { bone: [0.78, 0.8, 0.84], rock: [1.6, 1.55, 1.6], lava: [0.9, 0.72, 0.6] },
   },
   {
     name: 'blood',
@@ -154,6 +159,7 @@ export const PALETTES: {
       [0.55, 0.06, 0.04],
     ],
     fog: [0.4, 0.03, 0.02, 0.003],
+    tint: { bone: [1.05, 0.76, 0.7], rock: [1.3, 0.62, 0.55], lava: [1.15, 0.55, 0.45] },
   },
   {
     name: 'rose',
@@ -163,6 +169,7 @@ export const PALETTES: {
       [0.75, 0.4, 0.5],
     ],
     fog: [0.32, 0.14, 0.2, 0.002],
+    tint: { bone: [1.04, 0.88, 0.95], rock: [1.2, 0.9, 1.25], lava: [1.05, 0.75, 0.95] },
   },
   {
     name: 'frost',
@@ -172,5 +179,58 @@ export const PALETTES: {
       [0.2, 0.45, 0.55],
     ],
     fog: [0.06, 0.16, 0.2, 0.0025],
+    tint: { bone: [0.8, 0.93, 1.12], rock: [0.8, 1, 1.4], lava: [0.7, 1.1, 1.7] },
   },
 ];
+
+/**
+ * What is left of the angel in the void beside the lanes, drawn only (client/seraph/remains.ts):
+ * `count` bodies a seed, red's, mirrored. Each kind's `at` x on the map's low edge (the high
+ * edge's is FRAME.wide - x, where `sides` allows it), its y, and the box it fills around `at` on
+ * the low edge (x flipped on the high one), kept `clear` metres off every floor and lane over the
+ * void; `z` the span of `at` along red's half. The spine's tail runs to the low edge (spine.ts).
+ */
+export const BODIES = {
+  count: 2,
+  z: [116, 164] as Range,
+  clear: 3,
+  tries: 24,
+  kinds: {
+    ribs: {
+      x: [9, 13] as Range,
+      y: -14,
+      box: [
+        [-9, -2, -8],
+        [9, 12, 8],
+      ],
+      sides: [-1, 1],
+    },
+    wing: {
+      x: [15, 19] as Range,
+      y: -12,
+      box: [
+        [-21, -3, -7],
+        [2, 17, 7],
+      ],
+      sides: [-1, 1],
+    },
+    spine: {
+      x: [16, 16] as Range,
+      y: -9,
+      box: [
+        [-16, -9, -8],
+        [2, 3, 8],
+      ],
+      sides: [-1],
+    },
+    heart: {
+      x: [8, 13] as Range,
+      y: -11,
+      box: [
+        [-6, -6, -7],
+        [6, 5, 7],
+      ],
+      sides: [-1, 1],
+    },
+  },
+} as const;

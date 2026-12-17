@@ -19,11 +19,11 @@ export default {
     camp_red: free([40, 17.7, 180], [40, 12, 120]),
     // Over the centre line from the head's side, at the sternum's height: the floors there.
     centre: free([78, 16, 125], [40, 10, 100]),
-    // On the middle lane's floor at the line, eye height over y 12, looking at blue's side: a
-    // nave seed's floor, piers and gallery; on another seed the sternum's.
+    // On the nave's floor at the line, eye height over y 12, looking at blue's side: its cover and
+    // gallery. Nave seeds only (asked by name, --cams): on a spine seed it stands in the void.
     nave: free([40, 13.7, 112], [40, 12.5, 92]),
     // Under the wing, on the low lane's height, looking along the chains toward the guard.
     chains: free([12, -3, 150], [42, -6, 105]),
   },
-  defaults: ['wide', 'along', 'camp_red', 'centre', 'nave', 'chains'],
+  defaults: ['wide', 'along', 'camp_red', 'centre', 'chains'],
 };

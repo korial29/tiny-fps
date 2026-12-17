@@ -223,7 +223,15 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
       ...SPIRE_PARTS.map(brushOf),
     ],
     tints: BEACH.tints,
-    teams: BEACH.teams,
+    // The rail and rifle racks are left out (the field's lanes and packs pass where they stood); the others stand
+    // on the hand-made sand and trees, here on this seed's ground. A ranked room (the conquest, the
+    // only one drawing a seed) lays none.
+    teams: BEACH.teams.map(({ rail: _, rifle: __, ...t }) => ({
+      ...t,
+      ...Object.fromEntries(
+        (['flak', 'rocket'] as const).map(k => [k, ground3([t[k]![0], t[k]![2]])]),
+      ),
+    })) as typeof BEACH.teams,
     // Health: the camp's crate, the west and east near turns; ammo: every far turn; cells: the
     // camp's other crate and the middle lane's point on the line; armour: a container's top.
     // A forest seed's: health in its first clearing, ammo at the plaza's far side.

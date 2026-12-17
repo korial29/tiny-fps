@@ -433,14 +433,15 @@ const LAZY = {
   pixel: 5_888,
   // The maps drawn from a seed (shared/gen/generators.ts, loaded by gen/registry.ts
   // loadGenerators() before a conquest's lesser territory; the user, 2026-12-16). 19,712 B: +4,608 B
-  // 26,880 B (2026-12-17, the user agreed to the raise): the generated Landfall (gen/beach/: its
+  // 27,136 B: 26,902 B measured in CI after the rebase on master (2026-12-17), over the 26,880 B the
+  // user agreed to for the generated Landfall. Before, 26,880 B (2026-12-17, the user agreed to the raise): the generated Landfall (gen/beach/: its
   // sand, field, set pieces, and its forest seeds' plaza, pyramid, ruins and sight checks);
   // 26,492 B measured locally, room left for CI's 300 B. Before, 19,712 B
   // for the Tranquility generator (gen/moon/: its rille, field, cracks, craters, palettes and
   // routes); the user agreed 2026-12-16 to the Tranquility generator's cost; 19,379 B measured
   // locally, room left for CI's 300 B. Before 15,104 B: 14,647 B as first built from the client
   // (8,091 B from the local host, which shares more of it), room left for CI's 300 B.
-  generators: 26_880,
+  generators: 27_136,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

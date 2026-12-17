@@ -274,6 +274,13 @@ export const AUTO_DOWN = 12;
  * 0 + COMIC_LIFT floored) stay in the shadow band; at 1 they rose into the middle one.
  */
 export const COMIC_BANDS = 3;
+/**
+ * CSS pixels to an art pixel in the comic look: 1, full resolution, whatever the Pixel size
+ * option or Auto chose (those keep the pixel mode's grain). The user, 2026-12-17, chose it knowing
+ * that the Fine grain cost about +15 ms of GPU up close on Landfall and Seraphfall (measured
+ * 2026-12-16): the comic's thin lines and detail need it.
+ */
+export const COMIC_ART = 1;
 export const COMIC_LIFT = 0.95;
 export const COMIC_SHADOW = 0.9;
 /** The saturation times COMIC_SAT, in the scale-up pass: about natural (1.4 read garish next to the reference). */
@@ -307,6 +314,16 @@ export const COMIC_CREASE_BODY = 0.12;
 export const COMIC_CREASE_INK = 0.55;
 export const COMIC_OUTLINE_STEP = 0.04;
 export const COMIC_OUTLINE_REL = 0.02;
+/**
+ * The lines where the colour jumps on the map (edges.ts colourLines(); the user, 2026-12-17: the
+ * reference's detail lines on tile seams, panels and stripes): a channel apart by more than
+ * COLOUR_STEP on one surface and in one band (0.1 drew the textures' grain as specks), or a thin
+ * dark line in it (a grout, a seam), darker than both sides by COLOUR_RIDGE of luminance, which
+ * keeps the tiles' seams unbroken; drawn COLOUR_INK of the outline's width, about 1 CSS pixel.
+ */
+export const COLOUR_STEP = 0.16;
+export const COLOUR_RIDGE = 0.06;
+export const COLOUR_INK = 0.4;
 /**
  * The halftone (Ben-Day) dots, discreet (the reference has none; the user asked for them): a grid
  * turned 45 degrees, DOT_PERIOD CSS pixels from dot to dot, only in the shadow band (cast shadows

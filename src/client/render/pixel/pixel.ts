@@ -19,7 +19,17 @@ import { COMIC_CEL, COMIC_EDGES, createComic } from './comic';
 import { createAuto } from './auto';
 import { createTurn, shown as onCanvas } from './turn';
 import type { Turn } from './turn';
-import { BLOOM, BLOOM_GREY, BLOOM_STEPS, PUFF_STEPS, SMOKE_BODY, TRACE, UPSCALE } from './data';
+import {
+  ART,
+  BLOOM,
+  BLOOM_GREY,
+  BLOOM_STEPS,
+  COMIC_ART,
+  PUFF_STEPS,
+  SMOKE_BODY,
+  TRACE,
+  UPSCALE,
+} from './data';
 import type { Art } from '../types';
 
 /** The mode's effects (Targets.art, data.ts). */
@@ -128,8 +138,8 @@ const upscale = (
  * A picture's take on the mode (Offscreen.picture): drawn at its art size, with no margins (its
  * camera is still: no snapped look, no lens), its effects the frame's.
  */
-export const picture = (w: number, h: number) => {
-  const size = artSize(w, h);
+export const picture = (w: number, h: number, art = ART) => {
+  const size = artSize(w, h, art);
   return { size, low: () => size, art: ART_FX };
 };
 
@@ -164,8 +174,12 @@ export const pixel = (
     // The pictures' sets too: drawn again in the new mode, at its sizes.
     T.asides.forEach(set => set.owned.forEach(free => free()));
     T.asides.clear();
-    T.low = on ? drawnSize : undefined;
-    T.art = on ? { ...ART_FX, lens: turn.lens, begin: auto.begin } : undefined;
+    // The comic look at full resolution (COMIC_ART), read each frame: a switch rebuilds the targets.
+    T.low = on ? (w, h) => drawnSize(w, h, turn.smooth ? COMIC_ART : undefined) : undefined;
+    // Auto measures the pixel mode's grain alone: a comic frame is drawn at another.
+    T.art = on
+      ? { ...ART_FX, lens: turn.lens, begin: () => void (turn.smooth || auto.begin()) }
+      : undefined;
     // Each set's lines, the frame's and the pictures' (T.asides), found by its MSAA framebuffer.
     const lines = new WeakMap<WebGLFramebuffer, Lines>();
     T.more = on
@@ -176,7 +190,7 @@ export const pixel = (
           }
         }
       : undefined;
-    T.picture = on ? picture : undefined;
+    T.picture = on ? (w, h) => picture(w, h, turn.smooth ? COMIC_ART : ART) : undefined;
     T.post(on ? upscale(gl, T, lines, marks, turn, auto) : undefined);
     P.pix ??= [
       (frag, def, flags) => twin(bands(frag, def, flags & COMIC ? COMIC_CEL : undefined)),
@@ -184,7 +198,12 @@ export const pixel = (
     ];
     P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));
   }
-  // Pixel or Comic, switched without new targets: the twins, the camera's snap and the pass.
+  // Pixel or Comic, switched on the same set: the twins, the camera's snap, the pass and the size
+  // (T.low rebuilds the frame's targets); the pictures' sets are drawn again at theirs.
+  if (turn.smooth !== (on && comic)) {
+    T.asides.forEach(set => set.owned.forEach(free => free()));
+    T.asides.clear();
+  }
   turn.smooth = on && comic;
   P.flag(COMIC, turn.smooth && !!gl.getExtension('EXT_color_buffer_float'));
   return on ? marks.mark : undefined;

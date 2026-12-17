@@ -34,6 +34,22 @@ import {
 import { KIND, NOTHING, OCT } from './gbuffer';
 
 /**
+ * A line where the colour jumps on the map (Lines.colour; the comic look, the user, 2026-12-17:
+ * the reference's detail lines): against each of the four neighbours on the same surface (same
+ * kind, no depth step) and in the same band of the light (gb(): a band's own step draws no line),
+ * where a channel differs by more than `step` (over the 128 px textures' grain), on the darker
+ * side only, so the line is one pixel wide; or a thin dark line in the colour (a grout, a seam):
+ * darker than both its neighbours across it, on the surface, by `ridge` in luminance, so it draws
+ * unbroken where its contrast dips under `step`. Its width `ink` of the outline's, faded as the creases.
+ * Not on the foliage, the bodies (the faces stay clean), the sea or the sky: the map alone.
+ */
+const colourLines = ([step, ridge, ink]: readonly [number, number, number]) =>
+  `if(w==0.&&k==${KIND.MAP}.){float bq=gb(q),lc=dot(c,vec3(.3,.59,.11));vec2 rg=vec2(1e4);for(int i=0;i<4;i++){ivec2 o=q+nb(i);vec4 b=g(o);if(floor(b.w)!=k||abs(b.z-d)>gap||gb(o)!=bq){rg[i/2]=-1.;continue;}
+vec3 e=texelFetch(S,clamp(o,ivec2(0),textureSize(S,0)-1),0).rgb,df=abs(e-c);float le=dot(e,vec3(.3,.59,.11));rg[i/2]=min(rg[i/2],le-lc);if(max(df.r,max(df.g,df.b))>${step.toFixed(3)}&&lc<le)w=${ink.toFixed(3)};}
+if(max(rg.x,rg.y)>${ridge.toFixed(3)})w=${ink.toFixed(3)};}
+`;
+
+/**
  * S: the picture, G: the G-buffer, Pc: the foes' colours. First the foes' team line: a pixel next
  * to a foe standing well in front of it takes his team's colour (tm()), outside his dark outline,
  * at any distance; beyond FOE_WIDE, a pixel two steps off or diagonal to him too (nw()), so the
@@ -68,6 +84,11 @@ export interface Lines {
   creaseBody: number;
   creaseSpan: number;
   creaseInk: number;
+  /**
+   * Lines where the colour jumps on one surface (the comic look's tile seams, panels and stripes):
+   * [step, ridge, ink], none in the pixel mode.
+   */
+  colour?: readonly [step: number, ridge: number, ink: number];
 }
 export const PIXEL_LINES: Lines = {
   outlineStep: OUTLINE_STEP,
@@ -103,7 +124,7 @@ edge=max(edge,ex);
 vec4 b2=g(q+(k==${KIND.MAP}.?${L.creaseSpan}:1)*s);float fb=fract(b2.w);vec3 m=od(b2.xy);
 if(!lf&&kb==k&&abs(ex)<gap&&floor(b2.w)==k&&abs(b2.z-b.z)<gap&&dot(m-n,Ax[0]*float(s.x)+Ax[1]*float(s.y))>0.&&fa>${CREASE_FACING}&&fb>${CREASE_RIM})cr+=(1.-dot(n,m))*(abs(fa-fb)<${CREASE_TIE}?step(0.,dot(n-m,vec3(${CREASE_BIAS.join(',')}))):step(fb,fa));}
 float w=edge>gap?1.:cr>(k==${KIND.MAP}.?${L.creaseMin}:${L.creaseBody})?${L.creaseInk}:0.;
-o=vec4(c,w*f*mix(1.,${(INK_THIN / INK_WIDE).toFixed(3)},smoothstep(${INK_CLOSE}.,${INK_DISTANT}.,d)));}`;
+${L.colour ? colourLines(L.colour) : ''}o=vec4(c,w*f*mix(1.,${(INK_THIN / INK_WIDE).toFixed(3)},smoothstep(${INK_CLOSE}.,${INK_DISTANT}.,d)));}`;
 
 /** The pixel mode's lines' program. */
 export const EDGES_FRAG = edgesFrag();

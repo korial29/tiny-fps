@@ -27,6 +27,9 @@ import type { Lines } from './edges';
 import { ink } from './upscale';
 import type { Cel } from './bands';
 import {
+  COLOUR_INK,
+  COLOUR_RIDGE,
+  COLOUR_STEP,
   COMIC_BANDS,
   COMIC_CREASE_BODY,
   COMIC_CREASE_INK,
@@ -64,6 +67,7 @@ export const COMIC_LINES: Lines = {
   creaseBody: COMIC_CREASE_BODY,
   creaseSpan: CREASE_SPAN,
   creaseInk: COMIC_CREASE_INK,
+  colour: [COLOUR_STEP, COLOUR_RIDGE, COLOUR_INK],
 };
 /** Its lines' program's source. */
 export const COMIC_EDGES = edgesFrag(COMIC_LINES);

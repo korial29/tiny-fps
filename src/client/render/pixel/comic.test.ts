@@ -27,7 +27,12 @@ describe('the comic look', () => {
 
   it('draws denser lines than the pixel mode through the same pass', () => {
     expect(COMIC_EDGES).not.toBe(EDGES_FRAG);
-    expect(COMIC_EDGES.replace(/[\d.]+/g, '#')).toBe(EDGES_FRAG.replace(/[\d.]+/g, '#'));
+    // Its own lines where the colour jumps on the map, none in the pixel mode's.
+    expect(COMIC_EDGES).toContain('vec2 rg=vec2(1e4)');
+    expect(EDGES_FRAG).not.toContain('vec2 rg=');
+    expect(COMIC_EDGES.split('float w=edge>gap')[0].replace(/[\d.]+/g, '#')).toBe(
+      EDGES_FRAG.split('float w=edge>gap')[0].replace(/[\d.]+/g, '#'),
+    );
   });
 
   it('runs no smoothstep with its edges reversed (undefined in GLSL)', () => {

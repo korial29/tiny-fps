@@ -66,6 +66,7 @@
     "shots": "node scripts/shots/cli.mjs",
     "perf": "node scripts/perf/cli.mjs",
     "pose-report": "tsx scripts/pose-report.ts",
+    "map-report": "tsx scripts/map-report.ts",
     "lint:format": "oxfmt --check \"**/*.{js,mjs,ts}\"",
     "lint:oxlint": "oxlint --deny-warnings",
     "lint:tsc": "tsc --noEmit",

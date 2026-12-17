@@ -7,7 +7,7 @@ import type { Choice, SocketLike } from '../../shared/types';
 import { AIRS } from '../sfx/air';
 import { SONGS } from '../sfx/songs/songs';
 import { build, racksOf } from '../../shared/world';
-import { armPixelSize, onPixel, pixelOn, setPixel } from '../options/pixel';
+import { armPixelSize, comicOn, nextLook, onLook, pixelOn } from '../options/pixel';
 import { createAudio, savedMute, toggleMute } from '../sfx/audio';
 import { createHud } from '../hud/create';
 import { createWatch } from './watch';
@@ -129,7 +129,7 @@ export const play = (
       hud.mute(toggleMute(audio));
       overture?.mute(audio.muted);
     },
-    () => setPixel(!pixelOn()),
+    nextLook,
   );
   // Any gesture lets the sound start: a click or a key in the menu starts its theme, and so does
   // the click that takes the pointer lock.
@@ -162,10 +162,10 @@ export const play = (
     rd = createRenderer(canvas, world, look);
     // The pixel-art mode (options/pixel.ts): the choice kept, or ?pixel=1; its chunk loads only when on.
     if (pixelOn()) {
-      void rd.pixel(true);
+      void rd.pixel(true, comicOn());
     }
     const draw = rd;
-    unpixel = onPixel(on => void draw.pixel(on));
+    unpixel = onLook(() => void draw.pixel(pixelOn(), comicOn()));
   } catch {
     // No WebGL2: stay connected, say so on the title screen.
   }

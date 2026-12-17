@@ -10,7 +10,7 @@ import { HUD_CSS } from './css';
 import { CAST, CONTROLS, GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, ROLES, SHOT, TABS } from './text';
 import { createHud } from './create';
 import { LEVELS } from '../sfx/audio';
-import { pixelOn, setPixel } from '../options/pixel';
+import { look, setLook } from '../options/pixel';
 import { CODES } from '../play/input';
 import type { Hud } from './types';
 
@@ -229,8 +229,7 @@ describe('createHud', () => {
       expect(subs.map(b => b.getAttribute('aria-selected'))).toEqual(['true', 'false']);
       expect(parts.map(p => p.hidden)).toEqual([false, true]);
       expect(parts[0].querySelectorAll('input[type=range]').length).toBe(MIXES.length);
-      expect(parts[1].querySelector('input[type=checkbox]')).not.toBeNull();
-      expect(parts[1].querySelector('select')).not.toBeNull();
+      expect(parts[1].querySelectorAll('select').length).toBe(2);
       subs[1].click();
       expect(subs.map(b => b.getAttribute('aria-selected'))).toEqual(['false', 'true']);
       expect(parts.map(p => p.hidden)).toEqual([true, false]);
@@ -238,18 +237,18 @@ describe('createHud', () => {
       expect(parts.map(p => p.hidden)).toEqual([false, true]);
     });
 
-    it('has a pixel-art switch under Display, on by default since V3, kept in step with setPixel() and its storage', () => {
+    it('has a Render list under Display (Classic, Pixel, Comic), Pixel by default since V3, kept in step with setLook() and its storage', () => {
       show();
-      const sw = q<HTMLInputElement>('.mx input[type=checkbox]');
-      expect(sw.getAttribute('role')).toBe('switch');
-      expect(sw.checked).toBe(true);
-      sw.checked = false;
-      sw.dispatchEvent(new Event('change'));
-      expect(pixelOn()).toBe(false);
-      expect(localStorage.getItem('tiny-fps:pixel')).toBe('0');
-      setPixel(true);
-      expect(sw.checked).toBe(true);
-      expect(sw.nextElementSibling!.textContent).toBe('On');
+      const list = q<HTMLSelectElement>('.mx select[aria-label=Render]');
+      expect([...list.options].map(o => o.textContent)).toEqual(['Classic', 'Pixel', 'Comic']);
+      expect(list.value).toBe('pixel');
+      list.value = 'comic';
+      list.dispatchEvent(new Event('change'));
+      expect(look()).toBe('comic');
+      expect(localStorage.getItem('tiny-fps:look')).toBe('comic');
+      setLook('classic');
+      expect(list.value).toBe('classic');
+      setLook('pixel');
     });
 
     it('opens on a small pause menu once the player has been in the game', () => {

@@ -20,7 +20,7 @@ import { loadProfile } from '../profile/store';
 import { rankOf } from '../../shared/rank/ladder';
 import { BARE, PORTRAIT, backing, createRenderer, decor, warmSteps } from '../render';
 import { stepwise } from '../render/tasks';
-import { onPixel, pixelOn, setPixel } from '../options/pixel';
+import { comicOn, look as render, nextLook, onLook, pixelOn } from '../options/pixel';
 import { withClasses } from '../classes/kit';
 import { withWeapons } from '../weapons/kit';
 import type { Decor, Renderer, Shot } from '../render';
@@ -441,19 +441,22 @@ export const createLobby = (
                     // match. The renderer goes to tick() only once the mode's chunk is in, so the
                     // loader stays up instead of a second of classic picture first (the user,
                     // 2026-12-16).
-                    const asked = pixelOn();
+                    const asked = render();
                     const take = () => {
                       if (gone) {
                         r.destroy();
                         return;
                       }
                       rd = r;
-                      // The mode switched while the chunk came (onPixel() below had no renderer).
-                      if (pixelOn() != asked) {
-                        void r.pixel(pixelOn()).then(() => (next = 0));
+                      // The render switched while the chunk came (onLook() below had no renderer).
+                      if (render() != asked) {
+                        void r.pixel(pixelOn(), comicOn()).then(() => (next = 0));
                       }
                     };
-                    void (asked ? r.pixel(true) : Promise.resolve()).then(take, take);
+                    void (pixelOn() ? r.pixel(true, comicOn()) : Promise.resolve()).then(
+                      take,
+                      take,
+                    );
                   } catch {
                     loader.textContent = 'WebGL2 is not available';
                   }
@@ -475,11 +478,11 @@ export const createLobby = (
     raf = requestAnimationFrame(tick);
   }
 
-  // The mode switched (P below, or the Options tab): the picture drawn again in it at once. A match's
-  // renderer switches itself (play/match.ts); the screen's own is switched here.
-  const unpixel = onPixel(on => {
+  // The render switched (P below, or the Options tab): the picture drawn again in it at once. A
+  // match's renderer switches itself (play/match.ts); the screen's own is switched here.
+  const unpixel = onLook(() => {
     next = 0;
-    void rd?.pixel(on).then(() => (next = 0));
+    void rd?.pixel(pixelOn(), comicOn()).then(() => (next = 0));
   });
   let gone = false;
   const destroy = () => {
@@ -511,8 +514,8 @@ export const createLobby = (
     } else if (e.code == 'Escape' && again) {
       destroy();
     } else if (e.code == 'KeyP' && !e.repeat) {
-      // P flips the pixel-art mode, as in a match (play/input.ts), whose keys sleep under the screen.
-      setPixel(!pixelOn());
+      // P cycles the render, as in a match (play/input.ts), whose keys sleep under the screen.
+      nextLook();
     }
   };
   document.addEventListener('keydown', onKey);

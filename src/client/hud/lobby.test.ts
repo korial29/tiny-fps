@@ -8,7 +8,7 @@ import { tinyFps } from '..';
 import { TRAITS, createLobby } from './lobby';
 import type { Cast } from './lobby';
 import { createRenderer, decor } from '../render';
-import { setPixel } from '../options/pixel';
+import { setLook } from '../options/pixel';
 import type * as Render from '../render';
 
 // The renderer's builds (warmSteps()) are left out: the scene waits for none. Run for real, the
@@ -252,7 +252,7 @@ describe('the character screen', () => {
   });
 
   it('keeps the loader and draws no portrait until the pixel-art mode is loaded', async () => {
-    setPixel(true);
+    setLook('pixel');
     let loaded!: () => void;
     const portrait = vi.fn(() => true);
     const fake = {
@@ -278,13 +278,13 @@ describe('the character screen', () => {
     // jsdom lays nothing out: the picture's size is set by hand once the screen has fitted it.
     q<HTMLCanvasElement>('figure canvas').height = 90;
     await vi.advanceTimersByTimeAsync(2000);
-    expect(fake.pixel).toHaveBeenCalledWith(true);
+    expect(fake.pixel).toHaveBeenCalledWith(true, false);
     // Classic pictures would have been drawn here before the fix.
     expect(portrait).not.toHaveBeenCalled();
     expect(q('figure span').hidden).toBe(false);
     loaded();
     await vi.advanceTimersByTimeAsync(100);
     expect(portrait).toHaveBeenCalled();
-    setPixel(false);
+    setLook('classic');
   });
 });

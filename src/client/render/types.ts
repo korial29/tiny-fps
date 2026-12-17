@@ -150,8 +150,9 @@ export interface Renderer {
   /**
    * The pixel-art mode on or off (render/pixel/, its own chunk, loaded on the first call): the scene
    * drawn at one art pixel to 2 CSS pixels, without MSAA, and scaled up to the canvas unfiltered.
-   * Off puts the classic targets and resolve back. Resolves once it is in place.
+   * Off puts the classic targets and resolve back. `comic`: the comic look on that pipeline
+   * (render/pixel/comic.ts; the user, 2026-12-17). Resolves once it is in place.
    */
-  pixel(on: boolean): Promise<void>;
+  pixel(on: boolean, comic?: boolean): Promise<void>;
   destroy(): void;
 }

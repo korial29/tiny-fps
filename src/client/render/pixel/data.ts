@@ -77,9 +77,12 @@ export const FADE_FAR = 140;
  * width, and inks where the sum passes 1, its border smoothed over one canvas pixel. The
  * width, in CSS pixels: INK_WIDE up to INK_CLOSE metres, thinning to INK_THIN at INK_DISTANT, then
  * the fade above. Under a device pixel the line keeps that width and lightens instead.
+ * Then thin (the user, 2026-12-17: "a thin line for the pixel mode, a stronger one for the comic
+ * mode"; 5 px read forced, hard to read in a match): 1.5 px near, the comic's COMIC_INK above it.
+ * INK_THIN keeps a fifth of INK_WIDE: edges.ts thins the comic's lines by that same share.
  */
-export const INK_WIDE = 5;
-export const INK_THIN = 1;
+export const INK_WIDE = 1.5;
+export const INK_THIN = 0.3;
 export const INK_CLOSE = 4;
 export const INK_DISTANT = 80;
 export const INK_SIGMA = 0.9;
@@ -286,8 +289,8 @@ export const COMIC_SHADOW = 0.9;
 /** The saturation times COMIC_SAT, in the scale-up pass: about natural (1.4 read garish next to the reference). */
 export const COMIC_SAT = 1.1;
 /**
- * The ink's widest line, in CSS pixels: a silhouette near, thinner than the pixel mode's INK_WIDE
- * (5; 7 in the first pass read too heavy), and its colour, near black.
+ * The ink's widest line, in CSS pixels: a silhouette near (7 in the first pass read too heavy),
+ * stronger than the pixel mode's INK_WIDE (1.5, the user, 2026-12-17), and its colour, near black.
  */
 export const COMIC_INK = 2.75;
 /**

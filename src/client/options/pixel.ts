@@ -96,10 +96,10 @@ export const PIXEL_SIZES: readonly (readonly [size: number, name: string])[] = [
 ];
 export const PIXEL_SIZE = 2;
 /**
- * The Options tab's choice: one of PIXEL_SIZES, or AUTO (the default since 2026-12-16, the user:
- * "detect the machine's power and set the right option"): the finest grain the GPU holds, which
- * the pixel mode measures in a match (render/pixel/auto.ts) and keeps under AUTO_STORE. Coarse until
- * it has.
+ * The Options tab's choice: one of PIXEL_SIZES, or AUTO (the user, 2026-12-16: "detect the
+ * machine's power and set the right option"): the finest grain the GPU holds, which the pixel mode
+ * measures in a match (render/pixel/auto.ts) and keeps under AUTO_STORE; Coarse until it has.
+ * Coarse is the default again (the user, 2026-12-17: "always Coarse by default"); Auto stays an option.
  */
 export const AUTO = 'auto';
 export type Grain = number | typeof AUTO;
@@ -119,7 +119,7 @@ let choice: Grain = (() => {
   return (
     known(new URLSearchParams(globalThis.location?.search).get('art')) ??
     (kept === AUTO ? AUTO : known(kept)) ??
-    AUTO
+    PIXEL_SIZE
   );
 })();
 /** The Auto grain found so far, kept from visit to visit; none before the first measure. */

@@ -30,6 +30,6 @@ describe('ink width', () => {
   });
   it('inks the wide line over the width the shader scales by', () => {
     expect(UPSCALE_FRAG).toContain('a*W');
-    expect(INK_WIDE).toBe(5);
+    expect(INK_WIDE).toBe(1.5);
   });
 });

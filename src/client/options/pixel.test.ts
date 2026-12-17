@@ -117,8 +117,14 @@ describe("the pixel-art mode's grain", () => {
 });
 
 describe('the Auto grain', () => {
-  it('is the default, draws Coarse until it has measured, and applies a finding from the next match', async () => {
+  it('is not the default (Coarse is, the user, 2026-12-17)', async () => {
+    const m = await load();
+    expect(m.pixelChoice()).toBe(2);
+  });
+
+  it('draws Coarse until it has measured, and applies a finding from the next match', async () => {
     let m = await load();
+    m.setPixelSize(m.AUTO);
     expect(m.pixelChoice()).toBe(m.AUTO);
     expect(m.pixelSize()).toBe(2);
     expect(m.autoSize()).toBeUndefined();

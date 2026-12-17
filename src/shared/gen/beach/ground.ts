@@ -18,6 +18,8 @@ export const share = (x: number, d: number): number =>
   (1 - sm((x - REACH.land[0]) / (REACH.land[1] - REACH.land[0]))) *
   (1 - sm((d - REACH.camp[0]) / (REACH.camp[1] - REACH.camp[0])));
 
+const far = (a: number, b: number) => Math.sqrt(a * a + b * b);
+
 /** The drawn relief alone at x and `d`: the dunes, the ridge, the inlets. */
 const drawn = (s: Sand, x: number, d: number, base: number): number => {
   let h = base;
@@ -32,9 +34,14 @@ const drawn = (s: Sand, x: number, d: number, base: number): number => {
     h += high * (1 - sm(off)) * (0.55 + 0.6 * noise(d / 17, 2.5, 13));
   }
   for (const [z, half, x1] of s.inlets) {
-    // Across: full on its width, banks 4 m wide; along: from the waterline to its end, a 6 m slope.
+    // Its middle wanders along it and it narrows inland, to a round pool at its end; banks 4 m
+    // wide; from the waterline to its end, a 6 m slope.
+    const u = Math.min(Math.max((x - 30) / (x1 - 30), 0), 1);
+    const mid = z - MID + 9 * (noise(x / 11, z / 7, 17) - 0.5);
+    const across = Math.abs(d - mid) - half * (1.2 - 0.55 * u);
+    const pool = far(x - x1, d - (z - MID)) - 1.5 * half;
     const m =
-      (1 - sm((Math.abs(d - (z - MID)) - half) / 4)) * sm((x - 29) / 3) * (1 - sm((x - x1) / 6));
+      (1 - sm(Math.min(across, pool) / 4)) * sm((x - 29) / 3) * (1 - sm((x - x1 - 1.5 * half) / 5));
     h += (s.floor - h) * m;
   }
   return h;

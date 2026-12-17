@@ -35,7 +35,10 @@ import {
   ROCK_R,
   ROCK_REACH,
   SMOKING,
+  SPIT,
   START,
+  TRAIL,
+  TRAIL_OFF,
   TURN_FAR,
   TURN_NEAR,
   WADE,
@@ -178,20 +181,60 @@ export const field = (d: Draw, gy: Ground): Field | undefined => {
     taken.push(...mine);
   }
 
+  // A spit of rocks from the lagoon up onto the sand, smaller and smaller inland, broken where a lane goes through.
+  if (d.chance(SPIT.chance)) {
+    const [x0, z0] = [d.step(SPIT.x0), d.step(FIELD.z)];
+    const [x1, z1] = [
+      d.step(SPIT.x1),
+      Math.min(Math.max(z0 + d.step(SPIT.skew), FIELD.z[0]), FIELD.z[1]),
+    ];
+    const n = d.int(SPIT.rocks);
+    const mine: Quad[] = [];
+    for (let k = 0; k < n; k++) {
+      const u = k / (n - 1);
+      const R = d.step(
+        [SPIT.r[1] - (SPIT.r[1] - SPIT.r[0]) * u - 0.4, SPIT.r[1] - (SPIT.r[1] - SPIT.r[0]) * u],
+        0.1,
+      );
+      const [x, z] = [
+        x0 + (x1 - x0) * u + d.step([-1, 1]),
+        z0 + (z1 - z0) * u + d.step([-1.5, 1.5]),
+      ];
+      const r = ROCK_REACH * R;
+      const q: Quad = [x - r, z - r, x + r, z + r];
+      if (z - r > MID + 0.5 && offLanes(q) && free(q, PIECE_GAP)) {
+        rocks.push([x, z, R, d.step([0.8 * R, 1.3 * R], 0.1), d.int([1, 4000])]);
+        mine.push(q);
+      }
+    }
+    taken.push(...mine);
+  }
+
   // The debris, each laid on the sand along x or along z.
   const weights = KINDS.reduce((t, k) => t + k.weight, 0);
   const pieces: Part[] = [];
   const smokes: number[][] = [];
   const count = d.int(DEBRIS);
+  // Strewn along the crash's trail, from the sea up the beach, or scattered by the tides.
+  const trail = d.chance(TRAIL)
+    ? [d.step([24, 40]), d.step(FIELD.z), d.step([60, 86]), d.step(FIELD.z)]
+    : undefined;
   for (let p = 0, tries = 0; p < count && tries < 6 * count; tries++) {
     let w = d.next() * weights;
     const kind = KINDS.find(k => (w -= k.weight) < 0) ?? KINDS[0];
     const along = d.chance(0.5);
     const [sx, sz] = along ? [kind.l, kind.w] : [kind.w, kind.l];
-    const [x, z] = [
-      d.step(FIELD.x),
-      d.step([Math.max(FIELD.z[0], MID + 0.5 + sz / 2), FIELD.z[1]]),
-    ];
+    // On the trail, a few metres off its line; else anywhere on the field.
+    const t = d.next();
+    const [x, z] = trail
+      ? [
+          Math.round(trail[0] + (trail[2] - trail[0]) * t + TRAIL_OFF * (2 * d.next() - 1)),
+          Math.max(
+            Math.round(trail[1] + (trail[3] - trail[1]) * t + TRAIL_OFF * (2 * d.next() - 1)),
+            MID + 0.5 + sz / 2,
+          ),
+        ]
+      : [d.step(FIELD.x), d.step([Math.max(FIELD.z[0], MID + 0.5 + sz / 2), FIELD.z[1]])];
     const q: Quad = [x - sx / 2, z - sz / 2, x + sx / 2, z + sz / 2];
     if (!offLanes(q) || !free(q, PIECE_GAP)) {
       continue;
@@ -267,6 +310,7 @@ export const field = (d: Draw, gy: Ground): Field | undefined => {
       x + r > ISLE_FOOT ||
       z - r < MID + 1 ||
       !apart(q, ISLE_KEEP as Quad, 1) ||
+      !free(q, 1) ||
       !isleQuads.every(t => apart(q, t, 2))
     ) {
       continue;

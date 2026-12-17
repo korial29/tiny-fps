@@ -69,9 +69,21 @@ export const FIELD = { x: [33, 87] as Range, z: [127, 199] as Range };
  */
 export const CLUSTERS: Range = [2, 5];
 export const IN_CLUSTER: Range = [1, 3];
-export const CLUSTER_SPREAD = 3.2;
-export const ROCK_R: Range = [1.6, 4.2];
-export const ROCK_H: Range = [1.4, 4.4];
+export const CLUSTER_SPREAD = 4;
+export const ROCK_R: Range = [2, 5.2];
+export const ROCK_H: Range = [1.6, 5.6];
+/**
+ * A spit of rocks run out into the lagoon (its chance): from x0 in the water to x1 on the sand,
+ * its end z drawn off its start by `skew`, so many rocks, their radius from r[1] at sea to r[0].
+ */
+export const SPIT = {
+  chance: 0.5,
+  x0: [10, 22] as Range,
+  x1: [38, 52] as Range,
+  skew: [-20, 20] as Range,
+  rocks: [4, 7] as Range,
+  r: [1.4, 3.2] as Range,
+};
 /** Room kept round a rock past its radius (blockOf() reaches 1.15 R at most). */
 export const ROCK_REACH = 1.25;
 
@@ -93,6 +105,9 @@ export const KINDS = [
   // A landing gear on its side.
   { kind: 'gear', w: 2.4, l: 2.4, h: [2.4, 2.9] as Range, weight: 1 },
 ] as const;
+/** The debris strewn along the crash's trail rather than scattered: its chance, and how far off its line a piece lies. */
+export const TRAIL = 0.5;
+export const TRAIL_OFF = 7;
 /** The centre line's own piece, written once across it: a container lying along z, its chance. */
 export const CENTRE_CRATE = 0.55;
 /** Room kept between two pieces, and between a piece and a rock. */

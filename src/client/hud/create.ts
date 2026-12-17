@@ -8,12 +8,12 @@ import { GUN_MAG, RAIL_CAP, RAIL_MAX, NADE_MAX, RIFLE_CLIP } from '../../shared/
 import { HP_MAX } from '../../shared/constants/health';
 import { FLAK_LOAD } from '../../shared/flak/constants';
 import { ROCKET_TUBES } from '../../shared/rocket/constants';
-import { TEAM_NAME, VEHICLE } from '../../shared/constants/core';
+import { VEHICLE } from '../../shared/constants/core';
 import { SHIP } from '../../shared/ship/constants';
 import { createHurtDir } from './hurtdir/view';
+import { createScorebar } from './scorebar/view';
 import { createBoard } from '../deathmatch/board';
-import { isFfa, isNeutral, teamColor, waveOf } from '../survival/look';
-import { FLAG } from '../../shared/types';
+import { teamColor } from '../survival/look';
 import { slotted, WEAPON } from '../play/input';
 import { ROLE } from '../../shared/kit';
 import { SHURIKEN_HAND, SMOKES } from '../../shared/ninja/constants';
@@ -30,7 +30,6 @@ import {
   FRAG_MS,
   HIT_MS,
   KILL_MS,
-  clock,
   height,
   warning,
 } from './format';
@@ -70,8 +69,7 @@ export const createHud = (
   let dried = false;
   let mags = [GUN_MAG, RAIL_CAP, RIFLE_CLIP];
   const bar = one('nav');
-  const [red, time, blue] = [...bar.querySelectorAll<HTMLElement>('span, time')];
-  const [redFlag, blueFlag] = [...bar.querySelectorAll<HTMLElement>('small')];
+  const scorebar = createScorebar(bar);
   const pips = [...one('ul').querySelectorAll('li')];
   const plates = pips.splice(HP_MAX);
   const furyTag = one('bdi');
@@ -120,10 +118,8 @@ export const createHud = (
   let radio: ReturnType<typeof setTimeout> | undefined;
   /** The radio screen's frame request. */
   let tuned = 0;
-  const board = createBoard(one('hgroup'), red, blue);
+  const board = createBoard(one('hgroup'), scorebar.red, scorebar.blue);
   const tint = (el: HTMLElement, team: number) => (el.style.color = teamColor(team));
-  [red, redFlag].forEach(el => tint(el, 0));
-  [blue, blueFlag].forEach(el => tint(el, 1));
   return {
     ...menuHud,
     magazines(sizes) {
@@ -132,36 +128,7 @@ export const createHud = (
     },
     life: pipsOf,
     mute: on => (muted.hidden = !on),
-    match(m, who) {
-      bar.toggleAttribute('hidden', false);
-      // Deathmatch's score is two players' chips (deathmatch/board.ts), styled under nav.dm.
-      bar.classList.toggle('dm', isFfa());
-      if (isFfa()) {
-        // Deathmatch: ranking() writes the frags in place of the score; there is no flag.
-        set(time, m.over ? 'END' : clock(m.clock));
-        return;
-      }
-      if (isNeutral()) {
-        // Survival: no team score and no flag, only the clock to hold out against.
-        set(red, waveOf() ? `WAVE ${waveOf()}` : 'HOLD OUT');
-        set(blue, '');
-        set(time, m.over ? 'END' : clock(m.clock));
-        [redFlag, blueFlag].forEach(el => set(el, ''));
-        return;
-      }
-      set(red, `${TEAM_NAME[0].toUpperCase()} ${m.score[0]}`);
-      set(blue, `${m.score[1]} ${TEAM_NAME[1].toUpperCase()}`);
-      set(time, m.over ? 'END' : clock(m.clock));
-      m.flags.forEach((f, k) => {
-        const state =
-          f.state === FLAG.CARRIED
-            ? `taken by ${who(f.by)}`
-            : f.state === FLAG.DROPPED
-              ? `dropped ${f.left}s`
-              : 'home';
-        set(k ? blueFlag : redFlag, `${TEAM_NAME[k]} flag: ${state}`);
-      });
-    },
+    match: scorebar.match,
     marks(list) {
       while (pins.length < list.length) {
         const el = document.createElement('em');

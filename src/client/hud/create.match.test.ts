@@ -34,9 +34,11 @@ describe('createHud', () => {
       expect(nav().hidden).toBe(true);
       hud.match({ ...IDLE, score: [2, 1], clock: 462 }, who);
       expect(nav().hidden).toBe(false);
-      const [red, , blue] = [...nav().querySelectorAll('span, time')];
-      expect(red.textContent).toBe('RED 2');
-      expect(blue.textContent).toBe('1 BLUE');
+      const [red, blue] = [...nav().querySelectorAll('span')];
+      expect(red.querySelector('b')!.textContent).toBe('RED');
+      expect(red.querySelector('data')!.textContent).toBe('2');
+      expect(blue.querySelector('b')!.textContent).toBe('BLUE');
+      expect(blue.querySelector('data')!.textContent).toBe('1');
       expect(time().textContent).toBe('7:42');
     });
 
@@ -55,21 +57,19 @@ describe('createHud', () => {
       expect(clock(3599)).toBe('59:59');
     });
 
-    it('colours the score and each flag line in its team colour', () => {
+    it('colours each team panel and its flag line in its own team colour', () => {
       hud.match(IDLE, who);
-      const colour = (el: HTMLElement) => el.style.color;
-      const [red, , blue] = [...nav().querySelectorAll<HTMLElement>('span, time')];
-      expect(colour(red)).not.toBe(colour(blue));
-      expect(colour(redFlag())).toBe(colour(red));
-      expect(colour(blueFlag())).toBe(colour(blue));
+      const [red, blue] = [...nav().querySelectorAll<HTMLElement>('span')];
+      expect(red.style.color).not.toBe(blue.style.color);
+      const c = (el: HTMLElement) => el.style.getPropertyValue('--c');
+      expect(c(red)).not.toBe(c(blue));
+      expect(c(redFlag())).toBe(c(red));
+      expect(c(blueFlag())).toBe(c(blue));
     });
 
     it('says whether each flag is home, taken by a player (by name) or dropped, with its seconds', () => {
       hud.match(IDLE, who);
-      expect([redFlag().textContent, blueFlag().textContent]).toEqual([
-        'Red flag: home',
-        'Blue flag: home',
-      ]);
+      expect([redFlag().textContent, blueFlag().textContent]).toEqual(['AT BASE', 'AT BASE']);
       hud.match(
         {
           ...IDLE,
@@ -78,11 +78,11 @@ describe('createHud', () => {
         who,
       );
       expect([redFlag().textContent, blueFlag().textContent]).toEqual([
-        'Red flag: taken by P4',
-        'Blue flag: dropped 7s',
+        'TAKEN · P4',
+        'DROPPED · 7s',
       ]);
       hud.match(IDLE, who);
-      expect(redFlag().textContent).toBe('Red flag: home');
+      expect(redFlag().textContent).toBe('AT BASE');
     });
   });
 

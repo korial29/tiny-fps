@@ -102,6 +102,9 @@ export const warmSteps = (own?: number, hunter = false): Step[] => [
     lod => () =>
       kit.xeno.partsOf(lod).forEach(({ key, make }) => mesh(key, o => make(o, ORIGIN, ID))),
   ),
+  // Its hands at each step of their curl, near and close: a dying one's going limp were built on
+  // the frames of its death (soldier/hands.ts warmXenoHands()).
+  ...[true, false].map(lite => () => arms.warmXenoHands(lite)),
   () => {
     [0, 2, 3].forEach(kind => rackWeapon(kind));
     [0, 1, 2, 3, 4].forEach(kind => rackWeapon(kind, 'hunter'));

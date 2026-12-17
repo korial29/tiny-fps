@@ -89,7 +89,9 @@ export const blockOf = (s: number, R: number, H: number) => {
  */
 export const TRUNKS = Array.from({ length: 28 }, (_, i) => [
   FRAME.trees + 3 * hash(i, 1, 7),
-  MID + 9 + 4 * i + 2 * hash(i, 2, 7),
+  // 9.05: the first a body clear of the nose's fairing (z to MID + 8.5), where it stood 0.88 m
+  // off, a slot narrower than 2 PLAYER_R + 0.1 (map report, 2026-12-17).
+  MID + 9.05 + 4 * i + 2 * hash(i, 2, 7),
   0.22 + 0.1 * hash(i, 3, 7),
 ]).filter(([, z, r]) => {
   // None in the mouth of the path into the forest (FOREST): it opens between two of them.

@@ -4,6 +4,7 @@
 import type { Brush, Spawn, WorldDef } from '../world';
 import { FOOT, bunker } from './bunker';
 import { FOREST_SOLID } from './forest';
+import { shut } from '../mapcheck/geometry';
 import { box, both, flip, flipPoint, ghost, on, pieceOf, type Part, type Piece } from './boxes';
 import {
   BOGIE,
@@ -43,6 +44,17 @@ const WING = wing();
 const SHELTERS = [...shelter(49, 221), ...shelter(71, 221)];
 const brushOf = (p: Part) => p.brush;
 
+/** Red's headland rocks' boxes. */
+const HEADLAND = CRAGS.flatMap(c => c.parts).map(([x0, y0, z0, x1, y1, z1]) =>
+  ghost(box(x0, y0, z0, x1, y1, z1, STONE)),
+);
+/**
+ * The seams between two rocks of the headland, or a rock and the forest's wall, filled: slots
+ * 0.12 to 0.72 m wide at body height that a runner snagged in (map report cracks.ghost, the user,
+ * 2026-12-17: closed). Both halves, written once.
+ */
+const SEAMS = shut([...HEADLAND, ...HEADLAND.map(flip), ...FOREST_SOLID]);
+
 const half: Brush[] = [
   ...[...WING, ...FALLEN, ENGINE, ...FLOATS, DAIS, ...SHELTERS].map(brushOf),
   ...[PANEL, CONTAINER, GEAR, BOGIE, LAST, ...Object.values(SCRAP).flat()].map(brushOf),
@@ -54,9 +66,7 @@ const half: Brush[] = [
   // The islets behind the tail.
   ...ISLES.map(([x0, y0, z0, x1, y1, z1]) => ghost(box(x0, y0, z0, x1, y1, z1, STONE))),
   // The headland, and the wall in it.
-  ...CRAGS.flatMap(c => c.parts).map(([x0, y0, z0, x1, y1, z1]) =>
-    ghost(box(x0, y0, z0, x1, y1, z1, STONE)),
-  ),
+  ...HEADLAND,
   {
     ...ghost(box(-60, -10, ZED - EDGE.cape, EDGE.east + 2, 40, ZED - EDGE.cape + 2, STONE)),
     slick: true,
@@ -169,6 +179,7 @@ export const BEACH: WorldDef = {
     ...FOREST_SOLID,
     // The two tall islets on the centre line, written once.
     ...SPIRE_PARTS.map(([x0, y0, z0, x1, y1, z1]) => ghost(box(x0, y0, z0, x1, y1, z1, STONE))),
+    ...SEAMS,
   ],
   tints: Object.values(CABIN),
   teams: [team(true), team(false)],

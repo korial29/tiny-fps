@@ -12,6 +12,8 @@ export interface Pair {
   i: number;
   j: number;
   m: number;
+  /** For a crack, the slot between the two: its corners, where they face each other. */
+  slot?: [Vec3, Vec3];
 }
 
 /**
@@ -94,12 +96,48 @@ export const cracks = (brushes: Brush[], kind: Kind = 'all', least = 1e-9): Pair
             c.max[1] > y0,
         );
         if (!filled) {
-          out.push({ i, j, m: gap });
+          const [min, max]: Vec3[] = [
+            [0, 0, 0],
+            [0, 0, 0],
+          ];
+          [min[x], max[x], min[y], max[y], min[1], max[1]] = [from, from + gap, lo, hi, y0, y1];
+          out.push({ i, j, m: gap, slot: [min, max] });
         }
       }
     }
   }
   return out;
+};
+
+/**
+ * Ghost boxes that fill the cracks between two ghost brushes (cracks() `ghost`), made as the first
+ * brush of a pair: a map adds them so no body-height seam is left between two collision boxes drawn
+ * as one mass (Landfall's rocks, 2026-12-17). The slots less than a body apart (a seam's strips,
+ * 0.08 m between them) are joined into one box round them all, which stays in the groove: a slot
+ * each left cracks between the slots.
+ */
+export const shut = (brushes: Brush[], least = 0.01): Brush[] => {
+  const body = 2 * PLAYER_R + 0.1;
+  const near = (a: [Vec3, Vec3], b: [Vec3, Vec3]) =>
+    [0, 1, 2].every(k => Math.max(a[0][k] - b[1][k], b[0][k] - a[1][k]) < body);
+  const groups: { i: number; box: [Vec3, Vec3] }[] = [];
+  for (const { i, slot } of cracks(brushes, 'ghost', least)) {
+    let box: [Vec3, Vec3] = [[...slot![0]], [...slot![1]]];
+    let k = groups.findIndex(g => near(g.box, box));
+    let first = i;
+    // Join every group the slot reaches, and what the joined box reaches in turn.
+    while (k >= 0) {
+      const g = groups.splice(k, 1)[0];
+      first = Math.min(first, g.i);
+      box = [
+        box[0].map((v, n) => Math.min(v, g.box[0][n])) as Vec3,
+        box[1].map((v, n) => Math.max(v, g.box[1][n])) as Vec3,
+      ];
+      k = groups.findIndex(h => near(h.box, box));
+    }
+    groups.push({ i: first, box });
+  }
+  return groups.map(({ i, box }) => ({ ...brushes[i], min: box[0], max: box[1], ghost: true }));
 };
 
 /** The z of the line a map's two halves mirror each other across: halfway between the flags. */

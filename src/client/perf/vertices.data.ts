@@ -11,11 +11,12 @@
  * Landfall 2,019,210 -> 2,031,288 (+12,078, the islets' walls going straight down to a swimmer's feet, the user, 2026-12-11).
  * Highline 647,424 -> 648,258 (+834, the towers' crown 0.38 m higher under a 0.12 m top chamfer fits a storey band more, #799, 2026-12-15).
  * Seraphfall 403,806 -> 445,794 (+41,988, the sanctuary's ruined wall sections round both camps, the user, 2026-12-15).
+ * Landfall 2,031,261 -> 2,031,357 (+96, the bunker's roof in six pieces over its rooms, no longer two inside the solid; Tranquility 741,765 -> 741,759 (-6, the command room's west wall starts on the hangar's roof, not in it): map report overlaps closed, the user, 2026-12-17.
  */
 export const SCENERY: Record<string, { all: number; detail: number }> = {
   highline: { all: 648258, detail: 418212 },
-  tranquility: { all: 741765, detail: 0 },
-  landfall: { all: 2031261, detail: 0 },
+  tranquility: { all: 741759, detail: 0 },
+  landfall: { all: 2031357, detail: 0 },
   seraphfall: { all: 445794, detail: 0 },
 };
 

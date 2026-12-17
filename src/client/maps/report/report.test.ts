@@ -75,9 +75,12 @@ describe('the map report', () => {
       'room.spawn': [1, 0],
     });
     expect(defaults('highline', true)['overlap.count']).toEqual([0, 0]);
-    // Tranquility and Landfall hold today's counts, to be brought to 0.
-    expect(defaults('tranquility', true)['overlap.count']).toEqual([1, 0]);
-    expect(defaults('landfall', true)['cracks.ghost']).toEqual([26, 0]);
+    // Tranquility and Landfall: no overlap, no crack, ghost or not (the user, 2026-12-17).
+    for (const map of ['tranquility', 'landfall']) {
+      for (const name of ['overlap.count', 'crack.count', 'cracks.ghost']) {
+        expect(defaults(map, true)[name]).toEqual([0, 0]);
+      }
+    }
   });
 
   it('prints a line per measure with its unit, and its delta and OK or FAIL when held', async () => {

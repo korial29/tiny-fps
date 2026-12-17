@@ -88,6 +88,9 @@ const floor = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: n
   top: TILE,
 });
 
+/** The tape cabinets' height along the computer room's east wall (client/bunker/terminal.ts). */
+export const CABINETS = 2.3;
+
 /** The roof's top as collided with: a hair under the clearing's sand drawn over it (client/shore/). */
 const TOP = ROOF - 0.05;
 
@@ -108,8 +111,12 @@ const north: Brush[] = [
   // The corridor's wall to the dormitory, round its doorway.
   slab(SIDE[0], FLOOR, W, DOOR[0], TOP, SIDE[2]),
   slab(DOOR[1], FLOOR, W, SIDE[1], TOP, SIDE[2]),
-  // The dormitory's floor.
+  // The dormitory's floor, its roof and the roof over its doorway.
   floor(SIDE[0], FLOOR - SLAB, W, SIDE[1], FLOOR, SIDE[3]),
+  slab(SIDE[0], CEIL, SIDE[2], SIDE[1], TOP, SIDE[3]),
+  slab(DOOR[0], CEIL, W, DOOR[1], TOP, SIDE[2]),
+  // The shaft's wall goes up to TOP as a ghost; the roof east of the hatch covered it too.
+  slab(HATCH[1], CEIL, W, SIDE[0], TOP, Z),
   // Solid beside the computer room and behind it.
   slab(ROOM[0], LOW - SLAB, ROOM[2], X1, TOP, Z),
 ];
@@ -120,9 +127,11 @@ export const bunker = (): [Brush[], StationDef] => {
   const brushes = [
     ...north,
     ...north.map(flip),
-    // The roof over the rest, west and east of the hatch.
-    slab(X0, CEIL, -Z, HATCH[0], TOP, Z),
-    slab(HATCH[1], CEIL, -Z, X1, TOP, Z),
+    // The roof over the rooms only: over the corridor from the hatch, and the computer room. West
+    // of the hatch and round the rooms the solid already goes up to TOP; a roof there too lay
+    // 2.05 m inside it (map report overlaps, 2026-12-17: the user asked them closed).
+    slab(HATCH[1], CEIL, -W, ROOM[0], TOP, W),
+    slab(ROOM[0], CEIL, -ROOM[2], ROOM[1], TOP, ROOM[2]),
     // The floors: under the stair and the corridor, and the computer room's.
     floor(HATCH[0], FLOOR - SLAB, -W, ROOM[0], FLOOR, W),
     floor(ROOM[0], LOW - SLAB, -ROOM[2], ROOM[1], LOW, ROOM[2]),
@@ -159,6 +168,10 @@ export const bunker = (): [Brush[], StationDef] => {
     ),
     // The console: a ghost with no tint, drawn as the computer's desk (client/bunker/).
     ghost({ min: POST[0], max: POST[1], top: STONE, side: STONE, fixture: true }),
+    // The tape cabinets along the east wall (client/bunker/terminal.ts, 0.7 m deep, CABINETS high),
+    // from the console's back: the 0.8 m slot behind the desk was a crack a body fell in (map
+    // report, 2026-12-17). Wall to wall, so no slot is left at their ends either.
+    ghost(slab(POST[1][0], LOW, -ROOM[2], ROOM[1], LOW + CABINETS, ROOM[2])),
   ];
   return [
     brushes,

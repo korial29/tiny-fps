@@ -287,7 +287,10 @@ export const station = (x: number, Y: number, z: number): [Brush[], StationDef, 
   const mid = Y + LOW + (TOP - LOW) * PARTS.WING;
   const reach = PARTS.BOOM + 4 * (PARTS.PANEL + PARTS.GAP) + 3;
   for (const k of [-1, 1]) {
-    const [a, b] = [z + k * R, z + k * (R + reach)];
+    // From the body's slices either side of x (4 wide, so sqrt(R² - 16) out), not from R: the
+    // 0.18 m left between them was a crack (map report, 2026-12-17).
+    const root = Math.sqrt(R * R - 16);
+    const [a, b] = [z + k * root, z + k * (R + reach)];
     body.push(
       {
         ...box(x - 1.5, mid - 1.5, Math.min(a, b), x + 1.5, mid + 1.5, Math.max(a, b), METAL),
@@ -332,7 +335,7 @@ export const station = (x: number, Y: number, z: number): [Brush[], StationDef, 
       box(rx0, Y + H, z - Z - 1, rx1 + 0.5, Y + H + 1, z + Z + 1, METAL),
       box(rx0, Y, z - Z - 1, rx1 + 0.5, Y + H, z - Z, PAINT, PAINT, grey),
       box(rx0, Y, z + Z, rx1 + 0.5, Y + H, z + Z + 1, PAINT, PAINT, grey),
-      box(e - 2, Y + 14, z - Z, rx0, Y + H, z + Z, PAINT, PAINT, grey),
+      box(e - 2, Y + 16, z - Z, rx0, Y + H, z + Z, PAINT, PAINT, grey),
       { ...box(rx1, Y, z - Z, rx1 + 0.5, Y + H, z + Z, GLASS), ghost: true },
       // The steps, the dais and the galleries each side.
       ...Array.from({ length: STEPS }, (_, k) => {

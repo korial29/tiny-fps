@@ -89,7 +89,7 @@ export const ride = (s: Match, fr: Frame, now: number) => {
   audio.listen(eye, ctl.yaw);
   // An ally's taunt, and the one of the enemy who fragged the own player, come over the radio,
   // the speaker's face on its screen; drawn before the frame, which then takes the canvas back.
-  radio.frame(now, others, s.roster, s.colors, s.names, rd);
+  radio.frame(now, others, s.roster, s.colors, s.names, rd, s.you.id);
   // The flags and the bases for the renderer and the lights, and the HUD that goes with them.
   const who = (id: number) => (id == s.you.id ? me : others.find(p => p.id == id));
   const ctf = s.match && ctfOf(world, s.match, who, lists, s.rackSet);

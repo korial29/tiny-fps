@@ -87,7 +87,7 @@ export const ENGINE = { half: 2.5, long: 9, top: 4.5, from: 3 };
 /** The heap between the engines: half its width, half its length along z, its height. */
 export const HEAP = { half: 2.2, long: 2.5, h: 2.6 };
 /** The wing: half its width and length, its height (a step a runner climbs); its slabs: half width, z off the line, height over it. */
-export const WING = { half: 4.5, long: 12, h: 0.9, slab: 3.5, slabZ: 7, slabH: 2.4 };
+export const WING = { half: 4.5, long: 12, h: 1.1, slab: 4, slabZ: 7, slabH: 3 };
 /** The reef: its boulders, their radius from the line outward, height, and how far x wanders. */
 export const REEF = {
   rocks: 4,
@@ -102,9 +102,9 @@ export const REEF = {
  */
 export const MID_COVER = {
   x: [40, 80] as Range,
-  z: [146, 180] as Range,
-  r: [3, 4.2] as Range,
-  h: [3.5, 5] as Range,
+  z: [166, 198] as Range,
+  r: [2.6, 3.6] as Range,
+  h: [3.8, 5.2] as Range,
 };
 export const TURN_NEAR: Range = [182, 194];
 export const TURN_FAR: Range = [148, 166];

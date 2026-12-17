@@ -59,7 +59,7 @@ for (const role of ['ninja', 'hunter']) {
 }
 
 export default {
-  kind: 'model',
+  kind: 'scene',
   page: { role: 'marine', body: 0 },
   cams,
   scenes: {

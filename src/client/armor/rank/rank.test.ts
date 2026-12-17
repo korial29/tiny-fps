@@ -69,8 +69,9 @@ describe("a ranked marine's armour", () => {
   });
 
   it('leaves the Hunter his half mask, bracers and boots, and splits his plates by piece', () => {
-    for (const part of ['Mandible shell', 'Visor grille', 'Mask lining', 'Belt', 'Boot lames L'])
+    for (const part of ['Mandible shell', 'Visor grille', 'Mask lining', 'Belt', 'Boot lames L']) {
       expect(hunterWears(part, 0)).toBe(true);
+    }
     expect(hunterWears('Cranial shell', 0)).toBe(false);
     expect(hunterWears('Cranial shell', COVER.HEAD)).toBe(true);
     expect(hunterWears('Shoulder plates', COVER.CHEST | COVER.HEAD)).toBe(false);

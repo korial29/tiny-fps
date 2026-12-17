@@ -4,7 +4,7 @@
  * CSS pixels to an art pixel, along each side: 2, as the merged demo (demo/pixel.html, scale 2)
  * that the user chose the look on (2026-12-15). One art pixel is 4 device pixels on a 2x screen.
  * The pictures' (portrait.ts: the cards, the lobby's character); the match's frame takes the
- * Options tab's grain (options/pixel.ts pixelSize(), Coarse, this size, by default).
+ * Options tab's grain (options/pixel.ts pixelSize(), Fine by default).
  */
 export const ART = 2;
 /**

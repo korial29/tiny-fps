@@ -89,13 +89,13 @@ describe('the render (Classic, Pixel, Comic)', () => {
 });
 
 describe("the pixel-art mode's grain", () => {
-  it('is Coarse by default, keeps its choice, ignores a size not offered and tells its watchers', async () => {
+  it('is Fine by default, keeps its choice, ignores a size not offered and tells its watchers', async () => {
     let m = await load();
-    expect(m.pixelSize()).toBe(2);
+    expect(m.pixelSize()).toBe(1);
     const seen: number[] = [];
     m.onPixelSize(s => seen.push(s));
     m.setPixelSize(0.75);
-    expect(m.pixelSize()).toBe(2);
+    expect(m.pixelSize()).toBe(1);
     m.setPixelSize(1.5);
     expect(seen).toEqual([1.5]);
     expect(localStorage.getItem('tiny-fps:pixel-size')).toBe('1.5');
@@ -117,9 +117,9 @@ describe("the pixel-art mode's grain", () => {
 });
 
 describe('the Auto grain', () => {
-  it('is not the default (Coarse is, the user, 2026-12-17)', async () => {
+  it('is not the default (Fine is, the user, 2026-12-17)', async () => {
     const m = await load();
-    expect(m.pixelChoice()).toBe(2);
+    expect(m.pixelChoice()).toBe(1);
   });
 
   it('draws Coarse until it has measured, and applies a finding from the next match', async () => {

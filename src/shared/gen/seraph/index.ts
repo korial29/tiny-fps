@@ -81,6 +81,11 @@ const stairOf = (d: Draw, x: number) => {
 };
 
 /** A piece's twin across the centre line (seraph/level.ts LAYOUT's). */
+/** The nave's chain curtains (centre.ts cover()): tall boxes of chain. */
+const curtain = (p: Piece) => p.kind === 'link' && p.max[1] - p.min[1] > 4;
+/** The sword's guard: its flat box. */
+const guard = (p: Piece) => p.kind === 'sword' && p.max[1] - p.min[1] <= 2;
+
 const flipPiece = (p: Piece): Piece => ({
   ...p,
   min: [p.min[0], p.min[1], ZED - p.max[2]],
@@ -163,6 +168,8 @@ export const seraphOf = (seed: number, look?: number): WorldDef | undefined => {
     lanes,
     mine.filter(p => p !== CRUST),
   );
+  const curtains = mine.filter(curtain);
+  const plain = mine.filter(p => !curtain(p));
   const half: Brush[] = [
     ...mine.map(brushOf),
     ...PERCH_RIM,
@@ -203,7 +210,10 @@ export const seraphOf = (seed: number, look?: number): WorldDef | undefined => {
     routes: routes(lanes, BASE),
     jumps: [],
     remains: {
-      pieces: [...centre.pieces, ...mine, ...mine.map(flipPiece)],
+      // The curtains and the guard drawn on their own (Remains), their boxes walked as they are.
+      pieces: [...centre.pieces.filter(p => !guard(p)), ...plain, ...plain.map(flipPiece)],
+      curtains: [...curtains, ...curtains.map(flipPiece)],
+      guard: centre.pieces.find(guard),
       // From the high floor's two flanks, where nothing hangs over them nor runs under them.
       chains: [-1, 1].map((k): Vec3 => [
         ends.high.x + k * (ends.high.half - 0.5),

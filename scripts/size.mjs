@@ -281,11 +281,14 @@ const LAZY = {
   // 31,488 B: the ranks and the forge's super armours (+24 B, 30,936 B measured locally over 30,912 B
   // on master, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of
   // 2026-12-10, 2026-12-16).
+  // 32,512 B: the generated nave's chain strands and the cross-guard (seraph/remains.ts strands(),
+  // crossguard(); +1,180 B in all, 32,116 B measured locally over 30,936 B on master, room left for
+  // CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-17). Before,
   // 32,000 B: a generated Seraphfall's scenery (seraph/remains.ts: the bodies in the void and
   // the palette's tints, the heart split out of the basin; +731 B, 31,667 B measured locally over 30,936 B on master,
   // room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10,
   // 2026-12-17). Before 31,488 B.
-  seraphfall: 32_000,
+  seraphfall: 32_512,
   // The classes' models (classes/classes.ts, loaded by classes/kit.ts right after the menu's first
   // picture): the ninja's, the xenomorph's and the Hunter's pieces built once, and the code that
   // poses them each frame (the user, 2026-12-07).

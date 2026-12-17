@@ -16,7 +16,7 @@ import { BONY, cast, FLESHY, IRONY } from './matter';
 import { mirrored } from './mesh';
 import { arches } from './rib';
 import { shroud, spine } from './spine';
-import { bodies, tinted } from './remains';
+import { bodies, crossguard, strands, tinted } from './remains';
 import { carriers } from './stair';
 import { hangers, RINGS, wing } from './wing';
 import { GATE, HOLD, RISE } from './data';
@@ -49,6 +49,14 @@ function* remainsOf(r: Remains): Generator<undefined, Sculpture, undefined> {
     sculpt(o, p, veil);
     cast(o, from, OF[p.kind] ?? BONY);
   }
+  const forged = o.length;
+  for (const p of r.curtains) {
+    strands(o, p);
+  }
+  if (r.guard) {
+    crossguard(o, r.guard);
+  }
+  cast(o, forged, IRONY);
   yield;
   const chained = o.length;
   for (const a of r.chains) {

@@ -67,6 +67,10 @@ export interface Remains {
   ring: { at: Vec3; r: number };
   /** What is left of the angel, drawn only, red's (the client mirrors them): by kind, where, and which edge of the map it lies toward. */
   bodies: Body[];
+  /** The nave's chain curtains, both teams': each box drawn as strands of chain hung from a rail (client/seraph/remains.ts). */
+  curtains: Piece[];
+  /** The sword's guard, drawn as a cross-guard (client/seraph/remains.ts) over its walked box. */
+  guard?: Piece;
   /** The palette's tints of bone and stone, of Hell's rock and of the lava (1 keeps the hand-made colour). */
   tint: { bone: Vec3; rock: Vec3; lava: Vec3 };
 }

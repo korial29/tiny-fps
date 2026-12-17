@@ -54,10 +54,11 @@ export const expand = (c: Conquest) => {
 
 /**
  * The event against the player: a kind by EVENT_WEIGHTS among the possible ones, its target and
- * its attacker at random. None when no kind is possible.
+ * its attacker at random. None when no kind is possible. `avoid`, the territory of the match just
+ * played, is never the target: no two matches in a row on the same map (the user, 2026-12-17).
  */
-export const event = (c: Conquest): Pending | undefined => {
-  const mine = held(c, c.role);
+export const event = (c: Conquest, avoid?: string): Pending | undefined => {
+  const mine = held(c, c.role).filter(id => id != avoid);
   const counters = mine.flatMap(id =>
     NEIGHBOURS[id]
       .filter(n => FACTIONS.includes(c.owners[n]) && c.owners[n] != c.role)

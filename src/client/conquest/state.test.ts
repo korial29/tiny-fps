@@ -257,6 +257,40 @@ describe('conquest enemy phase', () => {
       expect(lose(old).pending?.kind).not.toBe('uprising');
     }
   });
+
+  // Never two matches in a row on the same map (the user, 2026-12-17): a conquest, its uprising and
+  // its reconquest were three matches in the same scenery.
+  it('never strikes the territory just conquered in the same enemy phase', () => {
+    let events = 0;
+    for (let seed = 0; seed < 200; seed++) {
+      const c = begin(ROLE.MARINE, 0, seed);
+      const t = targets(c)[0];
+      const after = record(attack(c, t), true);
+      if (after.pending) {
+        events++;
+        expect(after.pending.territory).not.toBe(t);
+      }
+    }
+    expect(events).toBeGreaterThan(50);
+  });
+
+  it('does not offer back a territory lost in an event on the next turn', () => {
+    let checked = 0;
+    for (let seed = 0; seed < 200; seed++) {
+      const c = lose(begin(ROLE.MARINE, 0, seed));
+      if (!c.pending) {
+        continue;
+      }
+      const lost = record(c, false);
+      if (lost.phase != 'pick') {
+        continue;
+      }
+      checked++;
+      expect(lost.offered).not.toContain(c.pending.territory);
+      expect(lost.offered.length).toBeGreaterThan(0);
+    }
+    expect(checked).toBeGreaterThan(50);
+  });
 });
 
 describe('conquest end', () => {

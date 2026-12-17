@@ -4,6 +4,7 @@
 // rocks past the headland's line and out in the sea, the trees and the undergrowth past EDGE.
 // Lit paint (layer -1) but the rocks: TEX.ROCK, which Landfall's shader paints as granite (granite.ts GRANITE).
 import { BUNKER, TRUNKS, WALKED, ZED } from '../../shared/beach';
+import { off } from '../../shared/beach/forest';
 import { ground, raise } from '../../shared/relief';
 import { hash } from '../../shared/maths/hash';
 import type { World, WorldDef } from '../../shared/world';
@@ -19,9 +20,10 @@ import { fern } from './models';
 import { mound } from './mound';
 import { expand, planter } from '../palms/build';
 import { islets, spires } from './islet';
-import { cape } from './rocks';
+import { cape, rock } from './rocks';
 import { mirrorZ } from '../shape/mirror';
 import { snag } from './snag';
+import { flagstones } from '../landfall/flagstones';
 /**
  * Landfall's forest and headlands by part, each its vertices in the renderer's format: the
  * headlands' rocks, the undergrowth and the far canopy, and what the crash broke and burnt of them
@@ -36,26 +38,56 @@ export const parts = (def: WorldDef) => {
     // In the hole, the bunker's roof (shared/beach/bunker.ts), level with the ground round it.
     return g > -1e9 ? g : def.station?.kind === 'bunker' ? BUNKER.ROOF : 0;
   };
+  // A generated beach's field (WorldDef.cove): its boulders, red's drawn on red's ground and mirrored, as the headland's.
+  const cove = def.cove;
+  // Its forest's clearings and paths, or the hand-made glade and paths.
+  const walked = cove?.walked ?? WALKED;
+  const field: number[] = [];
+  cove?.rocks.forEach(r => rock(field, gy, r, 4));
   const rocks = cape(gy, 0, gy).concat(
     mirrorZ(
       cape((x, z) => gy(x, ZED - z), 1, gy),
       ZED,
     ),
+    field,
+    mirrorZ(field, ZED),
   );
-  // The islets behind the tail, red's and their mirror (the user, 2026-11-28).
-  const isles = islets(gy);
+  // The islets behind the tail, red's and their mirror (the user, 2026-11-28); a generated beach's own.
+  const isles = islets(gy, cove?.isles);
   const shoal = isles.concat(mirrorZ(isles, ZED), spires(gy));
 
   // The palms by instance (palms/): a few numbers each, a few variants drawn by the vertex shader,
   // near or far by their distance from the eye (instances/cull.ts).
   const trees = planter();
   const plant = trees.add;
-  // A palm on each solid trunk, leaning toward the sea, each its own.
+  // A palm on each solid trunk, leaning toward the sea, each its own; none on a forest seed's paths
+  // (shared/gen/beach/index.ts leaves their trunks out).
   TRUNKS.forEach(([x, z, r], i) => {
+    if (cove?.walked && (off(x, z, walked) < 1 || off(x, ZED - z, walked) < 1)) {
+      return;
+    }
     for (const k of [0, 1]) {
       const [s, at] = [i * 2 + k, k ? ZED - z : z];
       const lean = 1.2 + 2.6 * hash(s, 1, 70);
       plant(x, gy(x, at), at, r, s, 2, -lean, lean * (2 * hash(s, 2, 70) - 1));
+    }
+  });
+
+  // A generated beach's palms on the sand, each its own lean.
+  cove?.palms.forEach(([x, z, r], i) => {
+    for (const k of [0, 1]) {
+      const [s, at] = [5000 + i * 2 + k, k ? ZED - z : z];
+      const lean = 0.8 + 2.4 * hash(s, 1, 71);
+      plant(
+        x,
+        gy(x, at),
+        at,
+        r,
+        s,
+        2,
+        lean * (2 * hash(s, 3, 71) - 1),
+        lean * (2 * hash(s, 2, 71) - 1),
+      );
     }
   });
 
@@ -74,13 +106,13 @@ export const parts = (def: WorldDef) => {
       const far = d + 3 * h(2);
       const [x, z, k] = spot(s, far);
       // None on the forest's paths and glade (bunker/clear.ts): palms line them instead, below.
-      if (h(3) > 0.85 * k || cleared(x, z, 1.5)) {
+      if (h(3) > 0.85 * k || cleared(x, z, 1.5, walked)) {
         continue;
       }
       // Where the fire went through, what is left of it.
       const b = burn(x, z);
       if (b > 0.3) {
-        if (!cleared(x, z)) {
+        if (!cleared(x, z, 1, walked)) {
           snag(snags, gy, x, z, 1000 + row * 1000 + i);
         }
         continue;
@@ -102,7 +134,7 @@ export const parts = (def: WorldDef) => {
         h(9) < 0.75 &&
         yk > 0.3 &&
         burn(yx, yz) < 0.3 &&
-        !cleared(yx, yz, 1.5)
+        !cleared(yx, yz, 1.5, walked)
       ) {
         const ys = 0.35 + 0.25 * h(10);
         const yl = 0.4 + 0.8 * h(11);
@@ -141,7 +173,7 @@ export const parts = (def: WorldDef) => {
     }
     return true;
   };
-  WALKED.forEach(([x0, z0, x1, z1], n) => {
+  walked.forEach(([x0, z0, x1, z1], n) => {
     const sides: [number, number, number, number][] = [
       [x0, z0, x1, z0],
       [x0, z1, x1, z1],
@@ -162,7 +194,7 @@ export const parts = (def: WorldDef) => {
             az + ((bz - az) * u) / len + oz * out,
           ];
           t += 3 + 1.5 * h(2);
-          if (x < EDGE + 2 || cleared(x, z, 1.2) || burn(x, z) > 0.3 || !free(x, z)) {
+          if (x < EDGE + 2 || cleared(x, z, 1.2, walked) || burn(x, z) > 0.3 || !free(x, z)) {
             continue;
           }
           const k = cell(x, z);
@@ -186,7 +218,7 @@ export const parts = (def: WorldDef) => {
 
   // More of them in the clearing the nose made, on each side of it.
   for (const [x, z, s] of CLEARING) {
-    if (!cleared(x, z)) {
+    if (!cleared(x, z, 1, walked)) {
       snag(snags, gy, x, z, s);
     }
   }
@@ -203,7 +235,7 @@ export const parts = (def: WorldDef) => {
   for (let i = 0; i < 2 * LEN; i++) {
     const h = (k: number) => hash(i, k, 86);
     const [x, z, k] = spot((i + h(1)) / 2, -0.5 - 3 * h(2) * h(2));
-    if (h(3) < k && burn(x, z) < 0.3 && !cleared(x, z, 0.5)) {
+    if (h(3) < k && burn(x, z) < 0.3 && !cleared(x, z, 0.5, walked)) {
       // Seen from the beach: the way back across the line.
       const [, , ex, ez] = edge((i + h(1)) / 2);
       mound(low, x, gy(x, z), z, i, [-ex, -ez]);
@@ -217,7 +249,7 @@ export const parts = (def: WorldDef) => {
   for (let i = 0; i * 1.6 < LEN; i++) {
     const h = (k: number) => hash(i, k, 87);
     const [x, z, k] = spot((i + h(1)) * 1.6, 0.8 - 2.3 * h(2));
-    if (h(3) > k || burn(x, z) > 0.3 || cleared(x, z, 0.5)) {
+    if (h(3) > k || burn(x, z) > 0.3 || cleared(x, z, 0.5, walked)) {
       continue;
     }
     // Banana leaves or a fern: no round bush (the user, 2026-11-27: they read as rocks).
@@ -229,7 +261,7 @@ export const parts = (def: WorldDef) => {
   // Ferns at the foot of the banks along the paths and round the glade, one every 0.7 m, and a
   // clump of red flowers by one in three (the user, 2026-11-29): undergrowth, drawn near the eye
   // only (Decor.grass).
-  WALKED.forEach(([x0, z0, x1, z1], n) => {
+  walked.forEach(([x0, z0, x1, z1], n) => {
     for (const [ax, az, bx, bz, ox, oz] of [
       [x0, z0, x1, z0, 0, -1],
       [x0, z1, x1, z1, 0, 1],
@@ -245,7 +277,7 @@ export const parts = (def: WorldDef) => {
           ax + ((bx - ax) * t) / len + ox * out,
           az + ((bz - az) * t) / len + oz * out,
         ];
-        if (x < EDGE || cleared(x, z, 0.25)) {
+        if (x < EDGE || cleared(x, z, 0.25, walked)) {
           continue;
         }
         // Seen from the path it grows along.
@@ -259,9 +291,23 @@ export const parts = (def: WorldDef) => {
   });
 
   const far: number[] = [];
-  canopy(far, brush, gy, low);
+  canopy(far, brush, gy, low, walked);
   [brush, low, far].forEach(singe);
-  return { rocks, islets: shoal, trees: trees.done(), brush, low, canopy: far, snags };
+  // A forest seed's plaza paved (landfall/flagstones.ts), a fern in half the gaps a missing slab leaves.
+  const flags = flagstones(gy, cove);
+  flags.gaps.forEach(
+    ([x, z], i) => hash(i, 1, 54) < 0.5 && fern(brush, x, gy(x, z), z, 60000 + i, 0, 7, 4, low),
+  );
+  return {
+    rocks,
+    islets: shoal,
+    trees: trees.done(),
+    brush,
+    low,
+    canopy: far,
+    snags,
+    flags: flags.stone,
+  };
 };
 
 /** Its vertices, in the renderer's format: the palms as drawn near (expand()). */

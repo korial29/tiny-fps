@@ -13,7 +13,7 @@ import { NOSE, burn, dense, lying, mass, nearness, notch } from './canopy';
 import { EDGE, FOREST, SOLID } from './frame';
 import { NODE, at, walked } from './ground';
 
-type Quad = [number, number, number, number];
+export type Quad = [number, number, number, number];
 
 /** How far east the solid runs, past anything walked: the forest's mass is drawn beyond. */
 const FAR = 215;
@@ -25,14 +25,14 @@ export const WALKED: Quad[] = [
   ...FOREST.path.map(([x0, z0, x1, z1]): Quad => [x0, ZED - z1, x1, ZED - z0]),
 ];
 
-/** True when (x, z) is in the forest's glade or on a path. */
-export const walkedIn = (x: number, z: number): boolean =>
-  WALKED.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
+/** True when (x, z) is in the forest's glade or on a path (of `walked`: a generated beach's own, gen/beach/forest/). */
+export const walkedIn = (x: number, z: number, walked: Quad[] = WALKED): boolean =>
+  walked.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
 
 /** Metres from (x, z) to the nearest walked rectangle of the forest: 0 in one. */
-export const off = (x: number, z: number): number =>
+export const off = (x: number, z: number, walked: Quad[] = WALKED): number =>
   Math.min(
-    ...WALKED.map(([x0, z0, x1, z1]) =>
+    ...walked.map(([x0, z0, x1, z1]) =>
       Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)),
     ),
   );
@@ -42,8 +42,14 @@ export const off = (x: number, z: number): number =>
  * sheet's points, client/jungle/canopy.ts, at their nominal places): mass() with its lump and its
  * jitter at their highest. `line` is the ground at the line, `ground` the ground at the point.
  */
-export const crown = (x: number, z: number, line: number, ground: number): number => {
-  const o = off(x, z);
+export const crown = (
+  x: number,
+  z: number,
+  line: number,
+  ground: number,
+  walked: Quad[] = WALKED,
+): number => {
+  const o = off(x, z, walked);
   const d = x - EDGE.east - NOSE * notch(z);
   const [low, near] = [lying(x, z, o), nearness(o)];
   return mass(x, z, d, dense(EDGE.east), line, ground, low, near, 0.75, 0.5, burn(x, z, 1.3));
@@ -73,7 +79,7 @@ const cuts = (lo: number, hi: number, given: number[], step: number, from = lo):
  * past it, the higher of each point and its mirror twin's: the boxes' tops, as a function of a
  * cell, the same for a cell and its twin.
  */
-const sheet = (x0: number, x1: number, z0: number) => {
+const sheet = (x0: number, x1: number, z0: number, walked: Quad[]) => {
   const { grid, reach, margin } = SOLID;
   // On the relief's nodes: the ground walked is flat between them, so its highest is on one.
   const gx = grid * Math.floor((x0 - reach) / grid);
@@ -87,8 +93,8 @@ const sheet = (x0: number, x1: number, z0: number) => {
       // On a node the ground walked is at()'s, in float32 (walked()).
       const x = gx + i * grid;
       h[i * (nz + 1) + j] = h[i * (nz + 1) + nz - j] = Math.max(
-        crown(x, z, a, Math.fround(at(x, z))),
-        crown(x, ZED - z, b, Math.fround(at(x, ZED - z))),
+        crown(x, z, a, Math.fround(at(x, z)), walked),
+        crown(x, ZED - z, b, Math.fround(at(x, ZED - z)), walked),
       );
     }
   }
@@ -106,22 +112,26 @@ const sheet = (x0: number, x1: number, z0: number) => {
   };
 };
 
-const solid = (): Brush[] => {
+/**
+ * The solid of a forest walked in `walked` (a generated beach's clearings and paths, gen/beach/forest/;
+ * the hand-made map's glade and paths by default).
+ */
+export const forestSolid = (walked: Quad[] = WALKED): Brush[] => {
   const [z0, z1] = [EDGE.cape - 2, ZED - EDGE.cape + 2];
-  const edges = (k: 0 | 1) => [...WALKED, FOOT].flatMap(q => [q[k], q[k + 2]]);
+  const edges = (k: 0 | 1) => [...walked, FOOT].flatMap(q => [q[k], q[k + 2]]);
   const [xs, zs] = [
     cuts(EDGE.east, FAR, edges(0), SOLID.step[0]),
     cuts(z0, z1, edges(1), SOLID.step[1], MID),
   ];
   const under = (x: number, z: number) => x > FOOT[0] && x < FOOT[2] && z > FOOT[1] && z < FOOT[3];
-  const top = sheet(EDGE.east, FAR, z0);
+  const top = sheet(EDGE.east, FAR, z0, walked);
   // Each column of cells: its runs of solid along z, each [z0, z1, its foot, its top].
   const columns = xs.slice(1).map((xb, i) => {
     const x = (xs[i] + xb) / 2;
     const runs: number[][] = [];
     zs.slice(1).forEach((zb, j) => {
       const z = (zs[j] + zb) / 2;
-      if (walkedIn(x, z)) {
+      if (walkedIn(x, z, walked)) {
         return;
       }
       const foot = under(x, z) ? CEIL + 0.1 : -10;
@@ -151,4 +161,4 @@ const solid = (): Brush[] => {
 };
 
 /** The forest's solid: ghost boxes everywhere behind the first palms but the paths and the glade. */
-export const FOREST_SOLID = solid();
+export const FOREST_SOLID = forestSolid();

@@ -1,5 +1,6 @@
 // Landfall's granite, a fragment of the map's shader (docs/BEACH.md), loaded with Landfall's chunk.
 // No DOM.
+import { RUIN_MARK } from './data';
 
 /**
  * The headlands' granite, in main(), over the texture `t` of TEX.ROCK, which on the beach only
@@ -17,6 +18,18 @@
  * up, and the noises are shared: eight vn3() at most up close, four far off. The first version, all of it on
  * every pixel, cost 8 ms of GPU with a boulder filling half the screen at 1600 x 900.
  */
+/** The ruins' stone (ruins.ts): limestone tinted by the palette's warmth (u under RUIN_MARK), courses of 0.5 m and
+ * blocks of 1.1 m staggered at random on the faces, slabs of 1.1 m on the tops, their joints dark and mossy, and moss on
+ * what looks up as the vertex's moss (v) wants it. Overrides the granite's colour, keeps its relief. */
+const RUINS = `if(C.x<${RUIN_MARK / 2}.){float rk=clamp((${RUIN_MARK}.-C.x)*.01,0.,1.),up=step(.7,gn.y);
+vec3 rs=mix(vec3(.5,.52,.48),vec3(.74,.64,.48),rk)*(.72+.42*g1+.18*g2)*(.88+.24*vn3(P*2.3+7.));
+vec2 jq=mix(vec2(abs(gn.x)>abs(gn.z)?P.z:P.x,P.y*2.2),P.xz,up)/1.1;jq.x+=(1.-up)*hs(vec3(floor(jq.y),3.,1.)).x;
+vec2 jf=.5-abs(fract(jq)-.5);float jd=min(jf.x,jf.y)*1.1,jw=max(.014,gp*.7),jt=(1.-smoothstep(jw,jw*2.5,jd))*(1.-smoothstep(.06,.25,gp));
+float mk=smoothstep(.55,.75,.6*vn3(P*.45+5.)+.25*g2+.25*C.y+.12*gn.y-.06)*smoothstep(-.3,.6,gn.y);
+vec3 mc=mix(vec3(.11,.19,.05),vec3(.2,.24,.07),rk)*(.75+.5*g2);
+gc=mix(rs,mc,max(mk,jt*.6));ck=jt*.35;lc=0.;}
+`;
+
 export const GRANITE = `{vec3 gn=normalize(N);float gp=max(length(dFdx(P)),length(dFdy(P)));
 float g1=vn3(P*.13),g2=vn3(P*.5+3.),gu=0.;
 vec3 gb=vec3(.6,.585,.56)*(.62+.52*g1+.2*g2)*mix(vec3(.97,.99,1.03),vec3(1.05,1.,.93),g2),gc=gb;
@@ -36,5 +49,5 @@ if(gn.y<.8)gc*=mix(vec3(1),vec3(.55,.52,.47),smoothstep(.5,.8,vn3(vec3(P.x*2.2,P
 float lc=0.;
 if(gn.y>.15){lc=smoothstep(.52,.6,vn3(P*1.3+13.)+.45*g2+(gp<.05?.2*vn3(P*8.)-.1:0.)-.24)*smoothstep(.15,.6,gn.y);
 gc=mix(gc,g1>.45?vec3(.76,.74,.58)*(.85+.3*g2):vec3(.2,.21,.17),lc*.8);}
-gc=mix(gc,vec3(.12,.11,.1),ck*.9);
+${RUINS}gc=mix(gc,vec3(.12,.11,.1),ck*.9);
 t.rgb=gc;t.a=.5+.25*(g2-.5)+.08*gu-.3*ck+.05*lc;}`;

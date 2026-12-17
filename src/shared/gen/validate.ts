@@ -4,6 +4,7 @@
 import { PLAYER_H, PLAYER_R } from '../constants/core';
 import { navOf } from '../nav/build';
 import { locate } from '../nav/locate';
+import { ground } from '../relief';
 import type { Nav } from '../nav/types';
 import { build } from '../world';
 import type { World, WorldDef } from '../world';
@@ -26,11 +27,12 @@ const reach = (nav: Nav, s: number): Uint8Array => {
   return seen;
 };
 
-/** Whether a body stands at `p`: a top at its feet, nothing in its height. */
-const stands = (def: WorldDef, [x, y, z]: Vec3): boolean =>
-  def.brushes.some(
+/** Whether a body stands at `p`: a top at its feet, or the relief's ground, and nothing in its height. */
+const stands = (def: WorldDef, w: World, [x, y, z]: Vec3): boolean =>
+  (def.brushes.some(
     b => b.max[1] === y && b.min[0] < x && x < b.max[0] && b.min[2] < z && z < b.max[2],
-  ) &&
+  ) ||
+    (!!def.relief && Math.abs(ground(w, x, z) - y) < 1e-4)) &&
   !def.brushes.some(
     b =>
       b.min[0] < x + PLAYER_R &&
@@ -61,7 +63,7 @@ export const faults = (def: WorldDef, w: World = build(def)): string[] => {
       out.push(`team ${t}: no way home from the other flag`);
     }
     for (const [n, [x, y, z]] of team.spawns.entries()) {
-      if (!stands(def, [x, y, z])) {
+      if (!stands(def, w, [x, y, z])) {
         out.push(`team ${t}, spawn ${n}: no room to stand`);
       }
       const s = at([x, y, z]);

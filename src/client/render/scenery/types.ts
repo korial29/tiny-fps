@@ -55,7 +55,7 @@ export interface Scenery {
 }
 
 /** The fields of a map the shader's choices read. */
-export type ShaderDef = Pick<WorldDef, 'scenery' | 'seam' | 'relief'>;
+export type ShaderDef = Pick<WorldDef, 'scenery' | 'seam' | 'relief' | 'cove'>;
 
 /**
  * The places in the scene's fragment shader (frag.ts) where a scenery's GLSL goes, what the map's

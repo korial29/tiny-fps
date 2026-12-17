@@ -1,7 +1,9 @@
 // What Landfall brings to the scene's shaders (render/scenery/types.ts SceneryShader), with its
 // chunk (landfall.ts, Decor.shader): its define, its footprints, and its GLSL at each place of
 // frag.ts (glsl.ts).
+import type { Cove } from '../../shared/beach/cove';
 import type { SceneryShader } from '../render/scenery/types';
+import { glf } from './water';
 import {
   BEACH_HEAD,
   BEACH_NOISE,
@@ -13,8 +15,16 @@ import {
   BEACH_SURFACE,
 } from './glsl';
 
+const vec = (c: number[]) => `vec3(${c.map(v => glf(v)).join(',')})`;
+/** A generated beach's (WorldDef.cove): its palette's sea, and no charred track, as it has no wreck. */
+const coveDefines = ({ sea: [near, deep, take] }: Cove) =>
+  `#define NOCHAR\n#define SEA_NEAR ${vec(near)}\n#define SEA_DEEP ${vec(deep)}\n#define SEA_TAKE ${vec(take)}\n`;
+
 export const BEACH_SHADER: SceneryShader = {
-  defines: (def, land) => (def.scenery === 'beach' && land ? '#define BEACH\n' : ''),
+  defines: (def, land) =>
+    def.scenery === 'beach' && land
+      ? '#define BEACH\n' + (def.cove ? coveDefines(def.cove) : '')
+      : '',
   prints: def => !!def.relief && def.scenery === 'beach',
   glsl: {
     head: BEACH_HEAD,

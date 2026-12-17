@@ -141,6 +141,8 @@ const build = (def: WorldDef): [number[], number[]] => {
   const [x0, z0, cell, nx, nz] = r
     ? [r.x0, r.z0, r.cell, r.nx, r.nz]
     : [FRAME.sea, 0, 10, (FRAME.east - FRAME.sea) / 10 + 1, ZED / 10 + 1];
+  // A generated beach's palette (WorldDef.cove), else the hand-made map's sand.
+  const [pale, litter] = def.cove?.sand ?? [PALE, LITTER];
   const K = RINGS.length;
   const lines = (o: number, n: number) => [
     ...RINGS.map(d => o - d).reverse(),
@@ -177,7 +179,7 @@ const build = (def: WorldDef): [number[], number[]] => {
       // Paler and darker in patches of ten metres; litter from the first trees on.
       const k = 0.92 + 0.16 * noise(x / 11, z / 11, 5);
       const t = clamp((x - FRAME.trees - 2) / 14, 0, 1);
-      const c = PALE.map((v, m) => (v + (LITTER[m] - v) * t) * k);
+      const c = pale.map((v, m) => (v + (litter[m] - v) * t) * k);
       sand.push([x, r ? h : FRAME.water - 0.02, z, ...n, c[0], c[1], SAND, c[2]]);
       sea.push([x, FRAME.water + LIFT, z, 0, 1, 0, FRAME.water + LIFT - h, 0, SEA, 0]);
     }
@@ -204,7 +206,8 @@ const build = (def: WorldDef): [number[], number[]] => {
     }
   }
   isle(out[0]);
-  if (r) {
+  // The charred lumps along the hull's track: none on a generated beach, which has no wreck.
+  if (r && !def.cove) {
     const w = { relief: r } as World;
     lumps(out[0], (x, z) => ground(w, x, z));
   }

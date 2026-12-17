@@ -35,7 +35,8 @@ import { CRAGS, TRUNKS } from './rocks';
 import { wing } from './wing';
 import { BACK, centre, GAPS, LINE } from './wreck';
 
-const [BUNKER_BRUSHES, BUNKER_DEF] = bunker();
+/** The bunker in the forest: its brushes and the station its console is. */
+export const [BUNKER_BRUSHES, BUNKER_DEF] = bunker();
 
 /** Red's wing, and the tarpaulins over the camp's racks. */
 const WING = wing();

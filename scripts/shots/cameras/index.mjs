@@ -9,6 +9,7 @@ import feast from './feast.mjs';
 import highline from './highline.mjs';
 import highlineGen from './highline-gen.mjs';
 import tranquilityGen from './tranquility-gen.mjs';
+import landfallGen from './landfall-gen.mjs';
 import hunter from './hunter.mjs';
 import landfall from './landfall.mjs';
 import latch from './latch.mjs';
@@ -42,6 +43,9 @@ export const TARGETS = {
   'tranquility-gen': tranquilityGen,
   // The hand-made Tranquility from the generated one's cameras: the reference beside its seeds.
   'tranquility-hand': { ...tranquilityGen, page: { map: 'tranquility', park: true } },
+  'landfall-gen': landfallGen,
+  // The hand-made Landfall from the generated one's cameras: the reference beside its seeds.
+  'landfall-hand': { ...landfallGen, page: { map: 'landfall', park: true } },
   landfall,
   tranquility,
   seraphfall,

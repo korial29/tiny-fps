@@ -6,6 +6,7 @@ import { raise, trace } from './relief';
 import type { Leg } from './routes/legs';
 import type { StationDef } from './station';
 import type { Relief, ReliefDef } from './relief';
+import type { Cove } from './beach/cove';
 import type { Crater } from './moon/crater';
 
 type Vec3 = [number, number, number];
@@ -161,6 +162,11 @@ export interface WorldDef {
    * craters and stones. Absent: the hand-made Tranquility's (moon.ts CRATER).
    */
   crater?: Crater;
+  /**
+   * A generated beach's field as its scenery draws it (beach/cove.ts): its debris, boulders, palms
+   * and islets, and its palette. Absent: the hand-made Landfall's, wreck and all.
+   */
+  cove?: Cove;
 }
 
 /** A world ready for physics and drawing: the definition and a grid of brushes on the floor plane. */

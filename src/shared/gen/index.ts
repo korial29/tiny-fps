@@ -2,6 +2,7 @@
 // the conquest's lesser territories, the same for the host and every client from the same seed.
 // No DOM, no Node API.
 import type { WorldDef } from '../world';
+import { beachOf } from './beach';
 import { KEPT, SEEDS } from './data';
 import { highlineOf } from './highline';
 import { moonOf } from './moon';
@@ -10,6 +11,7 @@ import { faults } from './validate';
 /** The generator of each map key that has one: a seed's map, unchecked, or none. */
 const GENERATORS: Record<string, (seed: number) => WorldDef | undefined> = {
   highline: highlineOf,
+  landfall: beachOf,
   tranquility: moonOf,
 };
 

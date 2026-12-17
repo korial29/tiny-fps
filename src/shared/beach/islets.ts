@@ -127,7 +127,7 @@ export const isletOf = (l: number[]) => {
  * the walls are met within NEAR of where they are drawn on every side. Strips a metre wide, each as
  * long as its narrowest point, let a swimmer half a metre into them (the user, 2026-12-11).
  */
-const isletParts = (l: number[]): number[][] => {
+export const isletParts = (l: number[]): number[][] => {
   const [x, z, R] = l;
   const { g, top, outline } = isletOf(l);
   const n = Math.ceil((1.6 * R) / GRID) + 1;

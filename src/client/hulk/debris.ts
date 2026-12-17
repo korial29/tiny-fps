@@ -97,9 +97,10 @@ export const KIND: Record<
   (p: { min: V; max: V }, t: V | undefined, s: number, d?: number) => void
 > = {
   // Skin lying flat or afloat, its edge torn; or a slab of it standing in the sand, its stringers on one face.
-  panel: ({ min: a, max: b }, _t, s) => {
+  panel: ({ min: a, max: b }, t, s) => {
     const k = 0.55 + 0.45 * hash(a[0], a[2], 51);
-    const paint = ink(WHITE.c, k, HULL);
+    // A tinted one, a generated beach's, weathered and matt: no gloss (gen/beach/data.ts WEATHERED).
+    const paint = t ? ink(t, 0.8 + 0.4 * k) : ink(WHITE.c, k, HULL);
     const thin = b[0] - a[0] < 1 ? 0 : b[2] - a[2] < 1 ? 2 : -1;
     if (thin >= 0) {
       box(a, b, paint, IRON);

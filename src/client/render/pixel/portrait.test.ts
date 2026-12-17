@@ -51,21 +51,14 @@ describe('Renderer.portrait in the pixel mode', () => {
       50,
       75,
     ]);
-    // Blown up to the card's 200 x 300 device pixels at the canvas's bottom left, nearest; then
-    // copied into the card without smoothing.
-    const up = named('blitFramebuffer').at(-1)!;
-    expect(up.slice(1)).toEqual([
-      0,
-      0,
-      50,
-      75,
-      0,
-      0,
-      200,
-      300,
-      K('COLOR_BUFFER_BIT'),
-      K('NEAREST'),
-    ]);
+    // Blown up to the card's 200 x 300 device pixels at the canvas's bottom left by the scale-up
+    // pass, its art pixels square (way 0) and its lines inked at the canvas's resolution (the user,
+    // 2026-12-17); then copied into the card without smoothing.
+    expect(named('viewport').at(-1)).toEqual(['viewport', 0, 0, 200, 300]);
+    const way = named('uniform1i').filter(c => (c[1] as { u: string }).u == 'M');
+    expect(way.at(-1)?.[2]).toBe(0);
+    const ink = named('uniform1f').filter(c => (c[1] as { u: string }).u == 'W');
+    expect(ink.at(-1)?.[2]).toBeGreaterThan(0);
     expect(card.drawImage).toHaveBeenCalledExactlyOnceWith(
       rig.canvas,
       0,

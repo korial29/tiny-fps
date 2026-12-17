@@ -116,10 +116,10 @@ export interface NetDeps {
   stop?: (seconds: number) => void;
 }
 
-/** The socket's `onmessage`: the snapshots and the text messages of the host, applied to the match. */
 /** The roster with each player's rank as the HUD shows it: a ranked room's alone (NetState.ranks). */
 const ranked = (st: NetState) => st.roster.map(p => ({ ...p, rank: st.ranks.get(p.id) }));
 
+/** The socket's `onmessage`: the snapshots and the text messages of the host, applied to the match. */
 export const createNet = (
   st: NetState,
   {

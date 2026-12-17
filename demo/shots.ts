@@ -52,6 +52,7 @@ import { loadGenerators } from '../src/shared/gen/load';
 import { highlineOf } from '../src/shared/gen/highline';
 import { moonOf } from '../src/shared/gen/moon';
 import { beachOf } from '../src/shared/gen/beach';
+import { seraphOf } from '../src/shared/gen/seraph';
 import { build } from '../src/shared/world';
 import { park } from '../src/shared/rover/park';
 import { spawn, STILL } from '../src/shared/physics';
@@ -142,9 +143,11 @@ const mapDef =
       ? moonOf(cfg.seed, cfg.palette)!
       : cfg.palette !== undefined && cfg.seed !== undefined && mapKey === 'landfall'
         ? beachOf(cfg.seed, cfg.palette)!
-        : cfg.mode || cfg.seed !== undefined
-          ? mapOf(mapKey, cfg.mode, cfg.seed)
-          : MAPS[mapKey];
+        : cfg.palette !== undefined && cfg.seed !== undefined && mapKey === 'seraphfall'
+          ? seraphOf(cfg.seed, cfg.palette)!
+          : cfg.mode || cfg.seed !== undefined
+            ? mapOf(mapKey, cfg.mode, cfg.seed)
+            : MAPS[mapKey];
 const world = played ? withKit(yard, mapDef) : build(mapDef);
 const rd = createRenderer(canvas, world, await decor(world.def));
 if (cfg.pixel) {

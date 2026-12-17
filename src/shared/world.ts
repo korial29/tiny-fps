@@ -7,6 +7,7 @@ import type { Leg } from './routes/legs';
 import type { StationDef } from './station';
 import type { Relief, ReliefDef } from './relief';
 import type { Cove } from './beach/cove';
+import type { Remains } from './seraph/constants';
 import type { Crater } from './moon/crater';
 
 type Vec3 = [number, number, number];
@@ -167,6 +168,11 @@ export interface WorldDef {
    * and islets, and its palette. Absent: the hand-made Landfall's, wreck and all.
    */
   cove?: Cove;
+  /**
+   * A generated Seraphfall's pieces as its sculpture draws them (seraph/constants.ts Remains): no
+   * angel's body then, its lanes, floors and chains instead. Absent: the hand-made body.
+   */
+  remains?: Remains;
 }
 
 /** A world ready for physics and drawing: the definition and a grid of brushes on the floor plane. */

@@ -179,12 +179,14 @@ describe('a generated Landfall', () => {
     }
   });
 
-  it('draws a seed in about a tenth of a second at most', () => {
+  // Catches a large regression, not small drift: shared CI runners measured 169 to 259 ms a seed
+  // under shard load (2026-12-17), against about 57 ms locally.
+  it('draws a seed well within a few tenths of a second', () => {
     const t = performance.now();
     for (const s of SEEDS.slice(0, 10)) {
       beachOf(s + 1);
     }
-    expect((performance.now() - t) / 10).toBeLessThan(150);
+    expect((performance.now() - t) / 10).toBeLessThan(400);
   });
 });
 

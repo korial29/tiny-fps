@@ -4,7 +4,7 @@
 // great ring and the seven chains to Heaven.
 import { STRIDE } from '../mesh';
 import { MID } from '../../shared/seraph/constants';
-import type { Piece } from '../../shared/seraph/constants';
+import type { Piece, Remains } from '../../shared/seraph/constants';
 import { FRAME, LEVEL, TORSO } from '../../shared/seraph/frame';
 import { LAYOUT } from '../../shared/seraph/level';
 import { flank, lumbar } from './back';
@@ -16,6 +16,7 @@ import { BONY, cast, FLESHY, IRONY } from './matter';
 import { mirrored } from './mesh';
 import { arches } from './rib';
 import { shroud, spine } from './spine';
+import { bodies, crossguard, strands, tinted } from './remains';
 import { carriers } from './stair';
 import { hangers, RINGS, wing } from './wing';
 import { GATE, HOLD, RISE } from './data';
@@ -35,8 +36,50 @@ const OF: Partial<Record<Piece['kind'], number>> = {
 /** The map's own scenery: `land`, and `veil`, the feathers drawn see-through because nobody stands on them. */
 export type Sculpture = { land: number[]; veil: number[] };
 
-/** The map's own scenery, a family at a time (a yield between two: tasks.ts drive()). */
-export function* sculpture(): Generator<undefined, Sculpture, undefined> {
+/**
+ * A generated Seraphfall's scenery (WorldDef.remains, gen/seraph/): each piece's mesh, the chains
+ * its floors hang from Heaven by, the broken ring over its back, the river, and what is left of
+ * the body in the void beside the lanes (remains.ts); all in the palette's tints.
+ */
+function* remainsOf(r: Remains): Generator<undefined, Sculpture, undefined> {
+  const o: number[] = [];
+  const veil: number[] = [];
+  for (const p of r.pieces) {
+    const from = o.length;
+    sculpt(o, p, veil);
+    cast(o, from, OF[p.kind] ?? BONY);
+  }
+  const forged = o.length;
+  for (const p of r.curtains) {
+    strands(o, p);
+  }
+  if (r.guard) {
+    crossguard(o, r.guard);
+  }
+  cast(o, forged, IRONY);
+  yield;
+  const chained = o.length;
+  for (const a of r.chains) {
+    heaven(o, a, GATE, RISE);
+  }
+  cast(o, chained, IRONY);
+  ring(o, r.ring.at, r.ring.r, [-0.22, 1, 0.1], [2.5, 3.4]);
+  river(o);
+  yield;
+  // Red's bodies, then their mirror.
+  const body: number[] = [];
+  bodies(body, r.bodies);
+  const land = o.concat(body, mirrored(body, MID));
+  tinted(land, r.tint);
+  tinted(veil, r.tint);
+  return { land, veil };
+}
+
+/** The map's own scenery, a family at a time (a yield between two: tasks.ts drive()); a generated map's when `remains`. */
+export function* sculpture(remains?: Remains): Generator<undefined, Sculpture, undefined> {
+  if (remains) {
+    return yield* remainsOf(remains);
+  }
   const o: number[] = [];
   const trim: number[] = [];
   const tally = (name: string, from: number) => {

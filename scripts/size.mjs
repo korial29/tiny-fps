@@ -281,7 +281,14 @@ const LAZY = {
   // 31,488 B: the ranks and the forge's super armours (+24 B, 30,936 B measured locally over 30,912 B
   // on master, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of
   // 2026-12-10, 2026-12-16).
-  seraphfall: 31_488,
+  // 32,512 B: the generated nave's chain strands and the cross-guard (seraph/remains.ts strands(),
+  // crossguard(); +1,180 B in all, 32,116 B measured locally over 30,936 B on master, room left for
+  // CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-17). Before,
+  // 32,000 B: a generated Seraphfall's scenery (seraph/remains.ts: the bodies in the void and
+  // the palette's tints, the heart split out of the basin; +731 B, 31,667 B measured locally over 30,936 B on master,
+  // room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10,
+  // 2026-12-17). Before 31,488 B.
+  seraphfall: 32_512,
   // The classes' models (classes/classes.ts, loaded by classes/kit.ts right after the menu's first
   // picture): the ninja's, the xenomorph's and the Hunter's pieces built once, and the code that
   // poses them each frame (the user, 2026-12-07).
@@ -436,6 +443,9 @@ const LAZY = {
   pixel: 7_680,
   // The maps drawn from a seed (shared/gen/generators.ts, loaded by gen/registry.ts
   // loadGenerators() before a conquest's lesser territory; the user, 2026-12-16). 19,712 B: +4,608 B
+  // 31,232 B: the generated Seraphfall (gen/seraph/: its lanes, centre and nave, bodies, palettes
+  // and routes; +4,205 B, 30,697 B measured locally over 26,492 B on master, room left for CI's
+  // 300 B; the user agreed, 2026-12-17). Before,
   // 27,136 B: 26,902 B measured in CI after the rebase on master (2026-12-17), over the 26,880 B the
   // user agreed to for the generated Landfall. Before, 26,880 B (2026-12-17, the user agreed to the raise): the generated Landfall (gen/beach/: its
   // sand, field, set pieces, and its forest seeds' plaza, pyramid, ruins and sight checks);
@@ -444,7 +454,7 @@ const LAZY = {
   // routes); the user agreed 2026-12-16 to the Tranquility generator's cost; 19,379 B measured
   // locally, room left for CI's 300 B. Before 15,104 B: 14,647 B as first built from the client
   // (8,091 B from the local host, which shares more of it), room left for CI's 300 B.
-  generators: 27_136,
+  generators: 31_232,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

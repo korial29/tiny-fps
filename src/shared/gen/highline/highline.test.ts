@@ -6,7 +6,6 @@ import { PLAYER_R } from '../../constants/core';
 import { BASE } from '../../highline/constants';
 import { TEAM_TINT, HIGHLINE } from '../../map';
 import { mapOf } from '../../maps';
-import { SERAPH } from '../../seraph';
 import { Room } from '../../room';
 import { TEX } from '../../types';
 import { build } from '../../world';
@@ -198,11 +197,12 @@ describe('a generated Highline', () => {
 });
 
 describe('mapOf with a seed', () => {
-  it('draws Highline from the seed, and keeps a map with no generator hand-made', () => {
+  it('draws Highline from the seed, and keeps a key with no generator hand-made', () => {
     const s = SEEDS[5];
     expect(mapOf('highline', 'ctf', s)).toBe(generated('highline', s));
     expect(mapOf('highline', 'ctf')).toBe(HIGHLINE);
-    expect(mapOf('seraphfall', 'ctf', s)).toBe(SERAPH);
+    // Every map has its generator now (Seraphfall the last, gen/seraph/): an unknown key has none.
+    expect(mapOf('nowhere', 'ctf', s)).toBe(HIGHLINE);
   });
 
   it("builds a room on the seed's map, and tells the seed in the roster", () => {

@@ -6,12 +6,14 @@ import { beachOf } from './beach';
 import { KEPT, SEEDS } from './data';
 import { highlineOf } from './highline';
 import { moonOf } from './moon';
+import { seraphOf } from './seraph';
 import { faults } from './validate';
 
 /** The generator of each map key that has one: a seed's map, unchecked, or none. */
 const GENERATORS: Record<string, (seed: number) => WorldDef | undefined> = {
   highline: highlineOf,
   landfall: beachOf,
+  seraphfall: seraphOf,
   tranquility: moonOf,
 };
 

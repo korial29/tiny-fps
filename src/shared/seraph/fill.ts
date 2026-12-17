@@ -37,6 +37,16 @@ export const LINE_FILLS = (() => {
   ];
 })();
 
+/**
+ * Red's perch's rim: the coverts round its back and sides (client/seraph/perch.ts); its front is
+ * the routes'. A generated Seraphfall's camp stands on it too (gen/seraph/).
+ */
+export const PERCH_RIM: Brush[] = [
+  fill(19.5, 14, 192, 64.5, 15.9, 194.5),
+  fill(19.5, 14, 176, 22, 15.9, 192),
+  fill(62, 14, 176, 64.5, 15.9, 192),
+];
+
 /** Red's: the lintel's two heads, the lip of the back's flank and the perch's rim. */
 export const fills = (): Brush[] => {
   const edge = MID + TORSO.half;
@@ -49,9 +59,6 @@ export const fills = (): Brush[] => {
     // The lip of the flank rolled under the back's edge (client/seraph/back.ts flank()), either side of the Ribs' arcade.
     fill(28.9, LEVEL.high - 1.8, edge, 34.5, LEVEL.high - 0.8, edge + 2.4),
     fill(45.5, LEVEL.high - 1.8, edge, 57, LEVEL.high - 0.8, edge + 2.4),
-    // The perch's rim: the coverts round its back and sides (client/seraph/perch.ts); its front is the routes'.
-    fill(19.5, 14, 192, 64.5, 15.9, 194.5),
-    fill(19.5, 14, 176, 22, 15.9, 192),
-    fill(62, 14, 176, 64.5, 15.9, 192),
+    ...PERCH_RIM,
   ];
 };

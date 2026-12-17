@@ -55,3 +55,29 @@ export interface Piece {
   /** For a stair's step: the way down along that axis. */
   down?: 1 | -1;
 }
+
+/**
+ * A generated Seraphfall (gen/seraph/) as its sculpture draws it, in place of the hand-made body
+ * (client/seraph/index.ts): every piece, both halves and the centre line; the points its floors
+ * hang from Heaven by; the broken ring over the back (its centre and radius).
+ */
+export interface Remains {
+  pieces: Piece[];
+  chains: Vec3[];
+  ring: { at: Vec3; r: number };
+  /** What is left of the angel, drawn only, red's (the client mirrors them): by kind, where, and which edge of the map it lies toward. */
+  bodies: Body[];
+  /** The nave's chain curtains, both teams': each box drawn as strands of chain hung from a rail (client/seraph/remains.ts). */
+  curtains: Piece[];
+  /** The sword's guard, drawn as a cross-guard (client/seraph/remains.ts) over its walked box. */
+  guard?: Piece;
+  /** The palette's tints of bone and stone, of Hell's rock and of the lava (1 keeps the hand-made colour). */
+  tint: { bone: Vec3; rock: Vec3; lava: Vec3 };
+}
+
+/** A body a generated map shows in the void beside its lanes (client/seraph/remains.ts). */
+export interface Body {
+  kind: 'ribs' | 'wing' | 'spine' | 'heart';
+  at: Vec3;
+  side: 1 | -1;
+}

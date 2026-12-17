@@ -58,15 +58,8 @@ const heartAt = (c: Vec3, t: number, f: number, out = 0): Vec3 => {
   ];
 };
 
-/**
- * The basin's floor, and what nobody touches: the heart hanging under it, its veins, and the pool
- * of ichor on the floor, a glow that fades to its edge.
- */
-export const basin = (o: number[], p: Piece) => {
-  const { min: lo, max: hi } = p;
-  rbox(o, lo, hi, { paint: (q, edge) => flesh(q, 0.7 + 0.3 * edge) });
-  // The heart: its top under the floor, nowhere over 5 m up where it leaves the basin's footprint.
-  const c: Vec3 = [(lo[0] + hi[0]) / 2 + 0.75, lo[1] - 3.4, MID];
+/** The heart hanging from `c`, its top's middle: a mass of muscle to a leaning apex, a groove down its front and veins of ichor up its sides. */
+export const heart = (o: number[], c: Vec3) => {
   const from = o.length;
   // From a third of the way down: above that it is under the floor.
   const rows = 8;
@@ -105,6 +98,18 @@ export const basin = (o: number[], p: Piece) => {
       GLOW,
     );
   }
+};
+
+/**
+ * The basin's floor, and what nobody touches: the heart hanging under it, its veins, and the pool
+ * of ichor on the floor, a glow that fades to its edge.
+ */
+export const basin = (o: number[], p: Piece) => {
+  const { min: lo, max: hi } = p;
+  rbox(o, lo, hi, { paint: (q, edge) => flesh(q, 0.7 + 0.3 * edge) });
+  // The heart: its top under the floor, nowhere over 5 m up where it leaves the basin's footprint.
+  const c: Vec3 = [(lo[0] + hi[0]) / 2 + 0.75, lo[1] - 3.4, MID];
+  heart(o, c);
   // And from either flank up into the ribs that end by the rim: each to its rib's end (rib.ts arches()), and on along it.
   for (const s of [-1, 1]) {
     for (const x of ARCH_ENDS) {

@@ -1,5 +1,6 @@
 import { VISOR } from '../helmet/constants';
 import { SIZE } from './hurtdir/data';
+import { SCOREBAR_CSS } from './scorebar/css';
 
 /**
  * The outline of the helmet's visor as the runners wear it (helmet.ts: VISOR and band()), seen from
@@ -95,6 +96,7 @@ export const HUD_CSS =
   `nav{top:8px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:1fr auto 1fr;gap:2px 16px;align-items:center;text-align:center;font-size:13px}` +
   `nav span,nav time{font:900 clamp(16px,4.6vw,24px)/1 system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap}nav time{min-width:4.2ch;font-variant-numeric:tabular-nums;font-size:clamp(14px,3.8vw,20px)}` +
   `nav small{font-size:clamp(10px,2.6vw,12px);white-space:nowrap;opacity:.95}nav small:first-of-type{text-align:right}nav small:last-of-type{text-align:left}` +
+  SCOREBAR_CSS +
   // Deathmatch (the user, 2026-12-16: the bare "YOU 3" and "7 BOB" said nothing at a glance): a chip
   // each side of the clock, the leader's left, the second's or the own one's right (board.ts): the
   // place on a gold, silver or bronze badge, the name and the frags in the player's colour (--c);

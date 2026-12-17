@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from 'vitest';
+import { IDLE } from '../../../../test/teams';
+import { RULES } from '../../../shared/constants/core';
+import { FLAG } from '../../../shared/types';
+import { createHud } from '../create';
+import type { Hud } from '../types';
+import { SCOREBAR_CSS } from './css';
+
+describe('the capture the flag score bar', () => {
+  let screen: HTMLElement;
+  let hud: Hud;
+  beforeEach(() => {
+    screen = document.createElement('div');
+    hud = createHud(screen);
+  });
+  const who = (id: number) => `P${id}`;
+  const q = <T extends HTMLElement>(sel: string) => screen.querySelector<T>(sel)!;
+  const spans = () => [...screen.querySelectorAll<HTMLElement>('nav span')];
+
+  it('marks the nav as a capture the flag bar', () => {
+    hud.match(IDLE, who);
+    expect(q('nav').classList.contains('ct')).toBe(true);
+  });
+
+  it('lights one pip per capture, up to the limit', () => {
+    hud.match({ ...IDLE, score: [2, 1] }, who);
+    const pips = spans().map(s => s.querySelector('code')!.style.getPropertyValue('--n'));
+    expect(pips).toEqual(['2', '1']);
+    hud.match({ ...IDLE, score: [RULES.scoreLimit + 2, 0] }, who);
+    expect(spans()[0].querySelector('code')!.style.getPropertyValue('--n')).toBe(
+      `${RULES.scoreLimit}`,
+    );
+  });
+
+  it('gives the leader the lead class, and nobody on a tie', () => {
+    hud.match({ ...IDLE, score: [2, 1] }, who);
+    expect(spans().map(s => s.classList.contains('lead'))).toEqual([true, false]);
+    hud.match({ ...IDLE, score: [1, 2] }, who);
+    expect(spans().map(s => s.classList.contains('lead'))).toEqual([false, true]);
+    hud.match({ ...IDLE, score: [1, 1] }, who);
+    expect(spans().map(s => s.classList.contains('lead'))).toEqual([false, false]);
+  });
+
+  it('classes a taken flag tk and a dropped one dr', () => {
+    const flag = (over: object) => ({ ...IDLE.flags[0], ...over });
+    hud.match(
+      {
+        ...IDLE,
+        flags: [flag({ state: FLAG.CARRIED, by: 4 }), flag({ state: FLAG.DROPPED, left: 7 })],
+      },
+      who,
+    );
+    const [a, b] = [...screen.querySelectorAll('nav small')];
+    expect([a.className, b.className]).toEqual(['tk', 'dr']);
+    hud.match(IDLE, who);
+    expect([a.className, b.className]).toEqual(['', '']);
+  });
+
+  it('turns the clock late at 30 s, not at 31 s nor when the match is over', () => {
+    const late = () => q('nav time').classList.contains('late');
+    hud.match({ ...IDLE, clock: 31 }, who);
+    expect(late()).toBe(false);
+    hud.match({ ...IDLE, clock: 30 }, who);
+    expect(late()).toBe(true);
+    hud.match({ ...IDLE, clock: 10, over: true }, who);
+    expect(late()).toBe(false);
+  });
+
+  it('puts the blue flag line under the blue panel, in the third column', () => {
+    expect(SCOREBAR_CSS).toContain('small:last-of-type{grid-column:3');
+  });
+});

@@ -61,7 +61,7 @@ export const BREAKS = ['back', 'corners', 'none'] as const;
 export const FALLEN = 1.5;
 
 /** The ruins strewn in the plaza and the clearings, red's: how many, and their kinds' sizes (width, length, height). */
-export const RUINS: Range = [10, 16];
+export const RUINS: Range = [16, 24];
 export const RUIN_KINDS = [
   // A wall broken off: cover a runner's height or a ledge to climb.
   { kind: 'wall', w: [0.9, 0.9] as Range, l: [3, 6] as Range, h: [1.2, 2.6] as Range, weight: 4 },

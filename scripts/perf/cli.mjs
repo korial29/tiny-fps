@@ -112,7 +112,16 @@ const main = async () => {
       for (const g of groups) {
         const hits = g.spots.map(s =>
           readCache(
-            cacheFile(join(cacheDir), base.sha, mach, o.target, idOf(g, s), o.secs, o.pixel),
+            cacheFile(
+              join(cacheDir),
+              base.sha,
+              mach,
+              o.target,
+              idOf(g, s),
+              o.secs,
+              o.pixel,
+              o.baseArt,
+            ),
           ),
         );
         if (hits.every(Boolean)) {
@@ -133,6 +142,7 @@ const main = async () => {
           events: o.events && keep && !(versus && variant === 'base'),
           headless: o.headless,
           pixel: o.pixel,
+          art: variant === 'base' ? o.baseArt : o.art,
           port: o.port + 10,
           shots: o.shots && keep ? join(out, 'shots', variant) : undefined,
         });
@@ -216,10 +226,13 @@ const main = async () => {
         if (!fromCache.has(g.map)) {
           const list = events.base[g.map]?.list ?? [];
           g.spots.forEach(s =>
-            writeCache(cacheFile(cacheDir, base.sha, mach, o.target, idOf(g, s), o.secs, o.pixel), {
-              rounds: rounds.base[idOf(g, s)],
-              events: { list },
-            }),
+            writeCache(
+              cacheFile(cacheDir, base.sha, mach, o.target, idOf(g, s), o.secs, o.pixel, o.baseArt),
+              {
+                rounds: rounds.base[idOf(g, s)],
+                events: { list },
+              },
+            ),
           );
         }
       }

@@ -25,17 +25,28 @@ export const CHROME_ARGS = [
  * Plays `group` ({ map, spots, mode? }) on the page at `url`, `secs` a spot; with `events`, also the one-off
  * events at the first spot. Resolves { first, timer, spots: { name: Rec summary }, events, glory }.
  */
-export const visit = async ({ tmp, url, group, secs, events, headless, port, shots, pixel }) => {
+export const visit = async ({
+  tmp,
+  url,
+  group,
+  secs,
+  events,
+  headless,
+  port,
+  shots,
+  pixel,
+  art = 2,
+}) => {
   const b = new Browser(tmp, port, {
     headed: !headless,
     args: headless ? [] : CHROME_ARGS,
     restart: false,
   });
   try {
-    // `art=2` forces the Coarse grain: Auto's own timer queries (render/pixel/auto.ts) would
-    // overlap the probe's (demo/perf-probe.ts), and the numbers stay those of the default grain.
+    // `art` forces a grain (Coarse, 2, unless --art/--base-art say otherwise): Auto's own timer
+    // queries (render/pixel/auto.ts) would overlap the probe's (demo/perf-probe.ts).
     await b.load(
-      `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}&pixel=${pixel ? 1 : 0}&art=2`,
+      `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}&pixel=${pixel ? 1 : 0}&art=${art}`,
       240_000,
     );
     const begun = await b.eval('perf.begin()', 240_000);

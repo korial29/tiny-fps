@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { yard } from '../../../test/yard';
 import { HP_MAX, XENO_HP } from '../constants/health';
 import { KITS, ROLE, kitOf } from '../kit';
-import { spawn } from '../physics';
+import { respawn, spawn } from '../physics';
 import type { PlayerState } from '../types';
 import { ARMOR_RANK, RANKS, RANK_MAX, UNLOCKS, XP, XP_RANKS } from './data';
 import { addXp, classOf, grant, hpMaxOf, weaponsOf } from './index';
@@ -194,5 +194,13 @@ describe('the ranks', () => {
     const q = { ...p };
     grant(q, KITS[ROLE.MARINE]);
     expect(q).toEqual(p);
+  });
+
+  it('drops a charge held at the death on a ranked respawn, and keeps it unranked as before', () => {
+    const ranked = Object.assign(at(ROLE.MARINE, RANK_MAX), { charge: 40 });
+    respawn(ranked, yard, 0, kitOf(ROLE.MARINE, CITY, RANK_MAX));
+    const plain = Object.assign(spawn(0, yard, 0, 0, KITS[ROLE.MARINE]), { charge: 40 });
+    respawn(plain, yard, 0, KITS[ROLE.MARINE]);
+    expect([ranked.charge, plain.charge]).toEqual([0, 40]);
   });
 });

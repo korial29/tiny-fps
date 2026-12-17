@@ -110,6 +110,9 @@ export const grant = (p: PlayerState, kit: Kit): void => {
   if (rank === undefined || !kit.gear) {
     return;
   }
+  // The weapons come in hand at once: a charge held at the death (respawn() keeps what spawn()
+  // does not set) would let a granted rail gun or bow fire charged on the first release.
+  p.charge = 0;
   const cls = classOf(kit);
   const arms = ARMS[cls] as Record<string, Give>;
   for (const w of weaponsOf(cls, rank)) {

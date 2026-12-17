@@ -1,3 +1,5 @@
+import { COVER } from '../armor/regions/types';
+import { hunterWears } from '../armor/rank/pieces';
 import type { PlayerState } from '../../shared/types';
 import { CANNON_FOLD, CANNON_HINGE } from '../hunter/constants';
 import { HUNTER_REST, hunterWristEnds } from '../hunter/rest';
@@ -17,20 +19,24 @@ export { HUNTER_GEAR } from './data/hunter';
 export type HunterLod = 0 | 1;
 export const hunterTrail = hunterWristEnds().map(p => sub(p, HUNTER_REST[J.FOREARM_R]));
 /** The far level leaves out the dreadlocks and the visor grille. */
-export const hunterPieces = (lod: HunterLod, talon = false) =>
+export const hunterPieces = (lod: HunterLod, talon = false, cover: number = COVER.ALL) =>
   kit.hunter.hunterRig(
     lod,
-    name => lod === 0 && (name.startsWith('Dreads') || name === 'Visor grille'),
+    name =>
+      (lod === 0 && (name.startsWith('Dreads') || name === 'Visor grille')) ||
+      !hunterWears(name, cover),
     talon,
+    cover,
   );
 /** Each piece's key in the store, made once: a Hunter has some forty pieces a frame. */
 const hunterKeys = new WeakMap<HunterPiece, string>();
-export const hunterKey = (lod: HunterLod, piece: HunterPiece) => {
+export const hunterKey = (lod: HunterLod, piece: HunterPiece, cover: number = COVER.ALL) => {
   let key = hunterKeys.get(piece);
   if (!key) {
+    // A ranked Hunter's pieces (hunterPieces()'s `cover`) are other meshes on the same joints.
     hunterKeys.set(
       piece,
-      (key = `hunter ${lod} ${piece.joint} ${+piece.thin} ${+piece.harpoon} ${+piece.cannon} ${+piece.disc} ${piece.strip?.i ?? ''} ${+!!piece.talon}${piece.stub ? ' claws' : ''}`),
+      (key = `hunter ${lod} ${piece.joint} ${+piece.thin} ${+piece.harpoon} ${+piece.cannon} ${+piece.disc} ${piece.strip?.i ?? ''} ${+!!piece.talon}${piece.stub ? ' claws' : ''}${cover == COVER.ALL ? '' : ` c${cover}`}`),
     );
   }
   return key;

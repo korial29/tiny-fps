@@ -112,9 +112,9 @@ const ROLES: Record<string, number> = {
   xeno: ROLE.XENO,
   hunter: ROLE.HUNTER,
 };
-const role = cfg.role === undefined ? undefined : (ROLES[cfg.role] ?? ROLE.MARINE);
+let role = cfg.role === undefined ? undefined : (ROLES[cfg.role] ?? ROLE.MARINE);
 const mapKey = cfg.map ?? (role === ROLE.ASTRONAUT ? 'tranquility' : 'highline');
-const body = cfg.body ?? 0;
+let body = cfg.body ?? 0;
 const color = cfg.color ?? '#e23b3b';
 const [w, h] = [cfg.w ?? 800, cfg.h ?? 450];
 let dt = 1 / 60;
@@ -214,7 +214,10 @@ const pistol = Object.values(
 )[0];
 const strikeNext = lehmer(11);
 const strikeRnd = () => (strikeNext() / LEHMER) * 2 - 1;
+/** The last reset's fields and speed: a camera that dresses another character (Fly.as) resets again. */
+let last: [Record<string, number | boolean>, number] = [{}, 0];
 const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
+  last = [set, speed];
   [turnedYaw, turnedPitch, since, sway, elapsed] = [0, 0, 0, createSway(), 0];
   [feel, stunned] = [createEffects(), 0];
   if (role === undefined) {
@@ -659,7 +662,22 @@ const shots = {
     dt = 1 / n;
   },
   render: (cam: Cam & Fly, steps = 30) => {
-    if (cam.rank !== rank) {
+    // Another character for this camera (Fly.as): the page's own when absent.
+    const [as, his] = [
+      cam.as?.role === undefined
+        ? cfg.role === undefined
+          ? undefined
+          : (ROLES[cfg.role] ?? ROLE.MARINE)
+        : ROLES[cam.as.role],
+      cam.as?.body ?? cfg.body ?? 0,
+    ];
+    if (as !== role || his !== body) {
+      [role, body, rank] = [as, his, cam.rank];
+      if (role === ROLE.HUNTER) {
+        warmHunter();
+      }
+      reset(...last);
+    } else if (cam.rank !== rank) {
       rank = cam.rank;
       dress();
     }

@@ -43,6 +43,8 @@ export type Fly = {
   fx?: [number, 'smoke' | 'boom', Vec3][];
   /** The runner wears the armour of this rank, as a ranked room's (armor/rank/); absent, the map's. */
   rank?: number;
+  /** The runner dressed as another character than the page's (Config's role and body), for this camera. */
+  as?: { role?: string; body?: number };
 };
 export type Config = {
   map?: string;

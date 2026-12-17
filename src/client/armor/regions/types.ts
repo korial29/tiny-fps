@@ -8,10 +8,10 @@ export const PART = { TRUNK: 0, ARM: 1, LEG: 2 } as const;
 /**
  * The marine's plates by the piece of armour they come with in a ranked room (the user,
  * 2026-12-17: the armour comes with the rank, rank/data.ts ARMOR_STEPS), bits: the trunk's and the
- * legs' with the chest plate, the arms' with the shoulder pads. ALL is the whole suit, as every
- * other room has it.
+ * legs' with the chest plate, the arms' with the shoulder pads, the head's with the helmet (the
+ * Hunter's mask, rank/data.ts HUNTER_COVER). ALL is the whole suit, as every other room has it.
  */
-export const COVER = { CHEST: 1, ARMS: 2, LEGS: 4, ALL: 7 } as const;
+export const COVER = { CHEST: 1, ARMS: 2, LEGS: 4, HEAD: 8, ALL: 15 } as const;
 
 /**
  * A plate's region on the body at rest (metres, -z the front, +x the right): the part it is on,

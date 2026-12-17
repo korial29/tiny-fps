@@ -7,7 +7,8 @@ import { rest, solve } from '../../rig';
 import { body, skin } from '../../skin/pose';
 import { palette } from '../../skin/head';
 import { SKULL, TOP } from '../../skin/data/head';
-import { rankedOf } from './pieces';
+import { hunterWears, rankedOf } from './pieces';
+import { hachigane } from './hachigane';
 import { combatHelmet, edgeAt, shellAt } from './helmet';
 import { HELMET, HELMET_DETAIL } from './data';
 
@@ -25,8 +26,8 @@ describe("a ranked marine's armour", () => {
   it('is nothing at rank 1, the helmet at 2, the chest plate at 5 and everything at 9', () => {
     expect(rankedOf(undefined)).toBeUndefined();
     expect(rankedOf(1)).toEqual({ cover: 0, helmet: false });
-    expect(rankedOf(2)).toEqual({ cover: 0, helmet: true });
-    expect(rankedOf(5)).toEqual({ cover: COVER.CHEST | COVER.LEGS, helmet: true });
+    expect(rankedOf(2)).toEqual({ cover: COVER.HEAD, helmet: true });
+    expect(rankedOf(5)).toEqual({ cover: COVER.CHEST | COVER.LEGS | COVER.HEAD, helmet: true });
     expect(rankedOf(9)).toEqual({ cover: COVER.ALL, helmet: true });
   });
 
@@ -37,8 +38,8 @@ describe("a ranked marine's armour", () => {
     const parts = [COVER.CHEST, COVER.ARMS, COVER.LEGS].map(c => worn(c).length);
     expect(parts.every(n => n > 0)).toBe(true);
     expect(parts.reduce((a, b) => a + b)).toBe(all.length);
-    // Every plate of the marine's suit comes with a piece; the ninja's own with none.
-    expect(REGIONS.every(r => !!r.alone == (r.cover === undefined))).toBe(true);
+    // Every plate comes with a piece, the marine's and the ninja's; the ninja's sash with none.
+    expect(REGIONS.every(r => !!r.belt == (r.cover === undefined))).toBe(true);
   });
 
   it("holds the man's skull: 8 mm or more round it above its edge", () => {
@@ -65,5 +66,21 @@ describe("a ranked marine's armour", () => {
     expect(counts[0]).toBeLessThan(400);
     expect(counts[0]).toBeLessThan(counts[1]);
     expect(counts[1]).toBeLessThan(counts[2]);
+  });
+
+  it('leaves the Hunter his half mask, bracers and boots, and splits his plates by piece', () => {
+    for (const part of ['Mandible shell', 'Visor grille', 'Mask lining', 'Belt', 'Boot lames L'])
+      expect(hunterWears(part, 0)).toBe(true);
+    expect(hunterWears('Cranial shell', 0)).toBe(false);
+    expect(hunterWears('Cranial shell', COVER.HEAD)).toBe(true);
+    expect(hunterWears('Shoulder plates', COVER.CHEST | COVER.HEAD)).toBe(false);
+    expect(hunterWears('Rib guard', COVER.CHEST)).toBe(true);
+  });
+
+  it("puts the ninja's brow plate over his eyes' line, a few hundred vertices far", () => {
+    const v = hachigane(0);
+    const ys = Array.from({ length: v.length / STRIDE }, (_, i) => v[i * STRIDE + 1]);
+    expect(Math.min(...ys)).toBeGreaterThan(0.085);
+    expect(v.length / STRIDE).toBeLessThan(400);
   });
 });

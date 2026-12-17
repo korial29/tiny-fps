@@ -5,6 +5,7 @@ import { PAD } from '../armor/regions/colours';
 import { COVER } from '../armor/regions/types';
 import { WHITE } from '../armor/regions/table';
 import { helmetOn } from '../armor/rank/helmet';
+import { hachiganeOn } from '../armor/rank/hachigane';
 import { cigar, smokes } from './cigar';
 import { HEAD_SCALE, styleOf } from '../hair/constants';
 import { hair, sway } from '../hair/assemble';
@@ -42,7 +43,9 @@ export const gear = (d: Dress) => {
     cover,
   } = d;
   // A ranked marine's combat helmet (armor/rank/): not under a space helmet, which wins.
-  const helmed = !!ranked?.helmet && !helmets && r.cut?.limb !== LIMB.HEAD;
+  const helmed = !!ranked?.helmet && !helmets && !ninja && !isHunter && r.cut?.limb !== LIMB.HEAD;
+  // The ninja's is a steel plate on a band over his brow (armor/rank/hachigane.ts).
+  const banded = !!ranked?.helmet && !helmets && ninja && r.cut?.limb !== LIMB.HEAD;
   const { p } = r;
   // Her hair, on her head while it is on her; tucked in under a helmet or the ninja's hood.
   if (build && !helmets && !helmed && !ninja && !xeno && !isHunter && r.cut?.limb !== LIMB.HEAD) {
@@ -75,7 +78,7 @@ export const gear = (d: Dress) => {
     }
   }
   // The ninja's pads and collar; the marine's shoulder bells, which come with his shoulder pads.
-  if (plated && (ninja || cover & COVER.ARMS)) {
+  if (plated && cover & COVER.ARMS) {
     const from = out.length;
     const n0 = gpu?.length ?? 0;
     kit.ninja.pads(
@@ -137,6 +140,17 @@ export const gear = (d: Dress) => {
       );
       hose(out, s.pos[J.HEAD], s.rot[J.HEAD], s.pos[J.CHEST], s.rot[J.CHEST], lod);
     }
+  }
+  if (banded) {
+    const fine = Math.min(lod, 2);
+    rigid(
+      `hachigane ${fine}`,
+      s.pos[J.HEAD],
+      s.rot[J.HEAD],
+      (o, a, q) => hachiganeOn(o, a, q, fine),
+      build ? HEAD_SCALE : 1,
+      true,
+    );
   }
   if (helmed) {
     const fine = Math.min(lod, 2);

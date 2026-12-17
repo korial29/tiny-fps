@@ -68,7 +68,7 @@ export const REGIONS: Region[] = [
   // The front of each thigh down to GAP over the knee pad, the knees, the outer side of each forearm.
   { cover: COVER.LEGS, part: PART.LEG, cx: 0.1, y: [0.585, 0.94], a: [-62, 78], high: plates },
   // The ninja's shin guards (the user, 2026-11-13), from under the knee to the boot.
-  { part: PART.LEG, cx: 0.1, y: [0.17, 0.44], a: [-62, 62], alone: true },
+  { part: PART.LEG, cx: 0.1, y: [0.17, 0.44], a: [-62, 62], alone: true, cover: COVER.LEGS },
   // The knees: round (the user, 2026-11-10), domed; smaller on the leaner knee (2026-11-19).
   {
     part: PART.LEG,
@@ -231,6 +231,7 @@ export const REGIONS: Region[] = [
     swell: (x, y) => pecs(x, y) * FLAT,
     mould: true,
     alone: true,
+    cover: COVER.CHEST,
     rim: [0, 1, 2, 3],
     rivets: true,
     fem: !!fem,
@@ -250,6 +251,7 @@ export const REGIONS: Region[] = [
       low: a => top - VEST.lame - chevron(a),
       off: OFF - (k + 1) * VEST.step,
       alone: true,
+      cover: COVER.CHEST,
       rim: [0],
     };
   }),
@@ -272,6 +274,7 @@ export const REGIONS: Region[] = [
     low: a => VEST.y - chevron(180 - Math.abs(a)),
     mould: true,
     alone: true,
+    cover: COVER.CHEST,
     rim: [0, 1, 2, 3],
     rivets: true,
     spine: true,
@@ -288,6 +291,7 @@ export const REGIONS: Region[] = [
       low: a => top - VEST.lame - chevron(180 - Math.abs(a)),
       off: OFF - (k + 1) * VEST.step,
       alone: true,
+      cover: COVER.CHEST,
       rim: [0],
     };
   }),

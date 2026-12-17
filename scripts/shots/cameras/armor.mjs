@@ -27,6 +27,37 @@ for (const rank of [1, 5, 9]) {
   cams[`menu${rank}`] = { portrait: true, rank };
 }
 
+// The woman marine's helmet (her hair under it), and the ninja's and the Hunter's pieces in their
+// own styles, each camera dressing the runner as that character (demo/shots.ts Fly.as).
+const WOMAN = { role: 'marine', body: 1 };
+for (const rank of [1, 2]) {
+  cams[`fhead${rank}`] = { ...HEAD, rank, as: WOMAN };
+  cams[`fnape${rank}`] = { ...NAPE, rank, as: WOMAN };
+}
+cams.ffront9 = { ...FRONT, rank: 9, as: WOMAN };
+// The Hunter stands 2.2 m: the same views moved up and back to hold him whole.
+const TALL = { orbit: { ...FRONT.orbit, away: 5.6, eye: 1.6, at: 1.15 } };
+const TALL_BACK = { orbit: { ...BACK.orbit, away: 5.6, eye: 1.6, at: 1.15 } };
+const TALL_HEAD = { orbit: { ...HEAD.orbit, away: 2.2, eye: 1.95, at: 1.75 } };
+for (const role of ['ninja', 'hunter']) {
+  const as = { role, body: 0 };
+  const n = role[0];
+  const [front, back, head] = role == 'hunter' ? [TALL, TALL_BACK, TALL_HEAD] : [FRONT, BACK, HEAD];
+  for (const rank of RANKS) {
+    cams[`${n}front${rank}`] = { ...front, rank, as };
+    cams[`${n}back${rank}`] = { ...back, rank, as };
+  }
+  for (const rank of [1, 2]) {
+    cams[`${n}head${rank}`] = { ...head, rank, as };
+  }
+  cams[`${n}fplevel1`] = { fp: { pitch: 0, fov: 70 }, rank: 1, as };
+  cams[`${n}fplevel9`] = { fp: { pitch: 0, fov: 70 }, rank: 9, as };
+  cams[`${n}fpdown1`] = { fp: { pitch: -0.6, fov: 70 }, rank: 1, as };
+  cams[`${n}fpdown9`] = { fp: { pitch: -0.6, fov: 70 }, rank: 9, as };
+  cams[`${n}menu1`] = { portrait: true, rank: 1, as };
+  cams[`${n}menu9`] = { portrait: true, rank: 9, as };
+}
+
 export default {
   kind: 'model',
   page: { role: 'marine', body: 0 },

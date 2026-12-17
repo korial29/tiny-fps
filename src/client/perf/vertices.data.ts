@@ -23,15 +23,31 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
 export const LODS = [0, 1, 3];
 
 /**
- * The marine of a ranked room (conquest) standing on a map with no space helmet, by rank and level
- * of detail: his rank's pieces alone (armor/rank/, the user 2026-12-17). Rank 1 has no plate (the
- * map's armour, 7686, 27990 and 118479, is off); rank 9 is the whole suit and the combat helmet.
+ * A ranked room's (conquest) runners standing on a map with no space helmet, by role name, rank
+ * and level of detail: their rank's pieces alone (armor/rank/, the user 2026-12-17). Rank 1 wears
+ * no plate (the map's armour is off: the marine's 7686, 27990 and 118479, the ninja's 10650, 61863
+ * and 153936); at rank 9 the marine and the ninja wear it all and their helmets, the Hunter as
+ * everywhere else.
  */
-export const RANKED: Record<number, Record<number, number>> = {
-  1: { 0: 2040, 1: 11850, 3: 55194 },
-  2: { 0: 2436, 1: 13110, 3: 58170 },
-  5: { 0: 5154, 1: 18870, 3: 85773 },
-  9: { 0: 8082, 1: 29250, 3: 121455 },
+export const RANKED: Record<string, Record<number, Record<number, number>>> = {
+  MARINE: {
+    1: { 0: 2040, 1: 11850, 3: 55194 },
+    2: { 0: 2436, 1: 13110, 3: 58170 },
+    5: { 0: 5154, 1: 18870, 3: 85773 },
+    9: { 0: 8082, 1: 29250, 3: 121455 },
+  },
+  NINJA: {
+    1: { 0: 5784, 1: 43164, 3: 104736 },
+    2: { 0: 6156, 1: 44052, 3: 106536 },
+    5: { 0: 9078, 1: 52275, 3: 143394 },
+    9: { 0: 11022, 1: 62751, 3: 155736 },
+  },
+  HUNTER: {
+    1: { 0: 7284, 1: 67218, 3: 67218 },
+    2: { 0: 9336, 1: 73878, 3: 73878 },
+    5: { 0: 10380, 1: 82092, 3: 82092 },
+    9: { 0: 10512, 1: 84162, 3: 84162 },
+  },
 };
 
 /** One runner standing, in armour, as soldier() draws it, by role name (ROLE) and level of detail. */

@@ -90,10 +90,10 @@ export const drawOf =
       // An armoured suit (see palette()): its gloves cover the fingers too; white armour in space,
       // else in the team's colour.
       const helmets = !!st.world?.def.helmets;
-      // A ranked marine's own plates are his rank's (soldier/draw.ts): none, his jacket.
-      const ranked = st.ninja || st.xeno || st.hunter ? undefined : rankedOf(st.rank);
+      // A ranked marine's or ninja's own plates are his rank's (soldier/draw.ts): none, his jacket.
+      const ranked = st.xeno || st.hunter ? undefined : rankedOf(st.rank);
       const cover = ranked?.cover ?? COVER.ALL;
-      const armour = !!st.world?.def.armor && (!!cover || helmets);
+      const armour = !!st.world?.def.armor && (!!(cover & ~COVER.HEAD) || helmets);
       const suit = armour && !st.ninja && !st.xeno && !st.hunter;
       const role = st.ninja ? ROLE.NINJA : st.hunter ? ROLE.HUNTER : undefined;
       const { plate, accent, breast } = liveryOf(color, role, helmets);

@@ -52,12 +52,16 @@ describe('runner vertices', () => {
     }
   });
 
-  it.each(Object.keys(RANKED))('the ranked marine keeps his counts at rank %s', rank => {
-    const r = runner(ROLE.MARINE, +rank);
+  it.each(
+    Object.entries(RANKED).flatMap(([name, ranks]) => Object.keys(ranks).map(rank => [name, rank])),
+  )('the ranked %s keeps his counts at rank %s', (name, rank) => {
+    const r = runner(ROLE[name as keyof typeof ROLE], +rank);
     for (const lod of LODS) {
       const out: number[] = [];
       soldier(out, r, [0.1, 0.8, 0.2], lod, false, true);
-      expect(out.length / STRIDE, `rank ${rank} at level ${lod}`).toBe(RANKED[+rank][lod]);
+      expect(out.length / STRIDE, `${name} rank ${rank} at level ${lod}`).toBe(
+        RANKED[name][+rank][lod],
+      );
     }
   });
 });

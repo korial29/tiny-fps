@@ -6,7 +6,18 @@ import { ARM } from '../../shared/protocol/arm';
 import { COMM } from './format';
 import { GRID } from './glyphs/data';
 import { glyph, glyphPath } from './glyphs/svg';
-import { CAST, CONTROLS, GOAL, MIXES, PAUSE, OPTION_TABS, SHOT, TABS, rolesOf, swatch } from './text';
+import {
+  CAST,
+  CONTROLS,
+  GOAL,
+  MIXES,
+  PAUSE,
+  OPTION_TABS,
+  SHOT,
+  TABS,
+  rolesOf,
+  swatch,
+} from './text';
 
 /** The Hunter's weapons in his slots' order, as the counter's classes h0 to h4 show them. */
 const HUNTER_SLOTS = [ARM.BLADES, ARM.HARPOON, ARM.CANNON, ARM.DISC, ARM.WRIST];
@@ -26,10 +37,12 @@ export const markupOf = (ranked: boolean): string =>
       `<button role="radio" aria-label="Skin ${i + 1}" style="background:${swatch(t)}"></button>`,
   ).join('')}</span>` +
   `<small>Hair</small><span role="radiogroup" aria-label="Hair" class="hc"></span></span>` +
-  `<h4>Class</h4><span role="radiogroup" aria-label="Class" class="cl">${rolesOf(ranked).map(
-    ([n, pros, cons, where]) =>
-      `<button role="radio"><strong>${n}</strong><span class="p">${pros}</span><span class="c">${cons}</span><span class="w">${where}</span></button>`,
-  ).join('')}</span>` +
+  `<h4>Class</h4><span role="radiogroup" aria-label="Class" class="cl">${rolesOf(ranked)
+    .map(
+      ([n, pros, cons, where]) =>
+        `<button role="radio"><strong>${n}</strong><span class="p">${pros}</span><span class="c">${cons}</span><span class="w">${where}</span></button>`,
+    )
+    .join('')}</span>` +
   `</fieldset><blockquote><h4>Game mode</h4><abbr>CTF</abbr><strong>Capture the flag</strong>${GOAL.map(l => `<span>${l}</span>`).join('')}</blockquote>` +
   `<address><h4>Map</h4><h3></h3><small></small><span></span></address></article>` +
   `<article role="tabpanel" hidden>${CONTROLS.map(

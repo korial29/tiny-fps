@@ -50,7 +50,9 @@ export const HAIR_NAMES = [
  * it plays. `ranked` (conquest's rooms; the user, 2026-12-16): the rank gives the weapons the racks
  * give elsewhere.
  */
-export const rolesOf = (ranked: boolean): [name: string, pros: string, cons: string, where: string][] => [
+export const rolesOf = (
+  ranked: boolean,
+): [name: string, pros: string, cons: string, where: string][] => [
   [
     'Marine',
     'Full ammo, magazines, rate of fire and damage with every gun.',

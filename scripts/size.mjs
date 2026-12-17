@@ -251,13 +251,16 @@ const LAZY = {
   // the caustics' tint shared with it (landfall/water.ts, data.ts; +206 B, 54,829 B measured locally
   // over 54,623 B on master, room left for CI's 300 B; raised under 3 KB without asking, the user's
   // rule of 2026-12-10, 2026-12-15); before 54,784 B.
-  // 56,064 B: +512 B for a forest seed's ruins (landfall/ruins.ts: bevelled granite blocks) and its
+  // 57,088 B: +1,024 B for the ruins' mossy stone tinted by the palette (granite.ts' ruins branch)
+  // and the plaza's flagstones (landfall/flagstones.ts); 56,636 B measured locally, room left for
+  // CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10 (2026-12-17).
+  // Before, 56,064 B: +512 B for a forest seed's ruins (landfall/ruins.ts: bevelled granite blocks) and its
   // paths' trunks left out; 55,740 B measured locally, room left for CI's 300 B; raised under 3 KB
   // without asking, the user's rule of 2026-12-10 (2026-12-17). Before, 55,552 B: +256 B for a generated beach's palette and field (landfall/shader.ts' sea defines,
   // jungle's rocks, islets and palms, hulk's debris from WorldDef.cove; +311 B, 55,233 B measured
   // locally over 54,922 B on master, room left for CI's 300 B; raised under 3 KB without asking,
   // the user's rule of 2026-12-10, 2026-12-17); before 55,296 B.
-  landfall: 56_064,
+  landfall: 57_088,
   // Seraphfall's sculpture (seraph/, render/scenery/decor.ts decor()): the angel over the map's ghost brushes.
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built, 11,361 B
   // with the underwing, the curtain and the stair's collars (polish pass 2, 2026-12-01).

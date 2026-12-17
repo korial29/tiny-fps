@@ -9,7 +9,7 @@ import { box, both, flip, ghost, on, pieceOf, type Piece } from '../../beach/box
 import { CAMP_PIECES, PROPS, SCRAP, shelter, DAIS } from '../../beach/camp';
 import { STONE, WOOD, ZED, type Vec3 } from '../../beach/constants';
 import type { Cove } from '../../beach/cove';
-import { FOREST_SOLID } from '../../beach/forest';
+import { FOREST_SOLID, off as offWalked } from '../../beach/forest';
 import { EDGE } from '../../beach/frame';
 import { CELL, NODE } from '../../beach/ground';
 import { isletOf, isletParts, SPIRE_PARTS, SPIRES, STEPS } from '../../beach/islets';
@@ -33,6 +33,8 @@ import {
   PALETTES,
 } from './data';
 import { field, fullness } from './field';
+import { FOREST_CHANCE } from './forest/data';
+import { forestOf } from './forest';
 import { groundOf } from './ground';
 import { routes } from './routes';
 import type { Field, Sand } from './types';
@@ -83,38 +85,58 @@ const sandOf = (d: Draw): Sand => ({
   floor: INLET.floor,
 });
 
+/** Whether a first palm stands on a forest seed's path (or within a metre of it): it is left out there. */
+const kept = (x: number, z: number, walked: [number, number, number, number][]) =>
+  offWalked(x, z, walked) < 1 || offWalked(x, ZED - z, walked) < 1;
+
 /** Whether a field has its floor: enough rocks and pieces, and a score of FEATURE_FLOOR. */
 const full = (f: Field) =>
   f.rocks.length >= LEAST.rocks && f.pieces.length >= LEAST.pieces && fullness(f) >= FEATURE_FLOOR;
 
 /**
- * The sand and the field drawn, FIELDS times at most, the fullest kept; a sand on which no field
- * finds dry lanes is drawn again, SANDS times at most; none when none does.
+ * The sand and the field drawn, FIELDS times at most, the fullest kept; a sand whose field misses
+ * its floor is drawn again, SANDS times at most, the fullest of all kept; none when no field finds
+ * dry lanes. A forest seed (forest/) draws its layout on each sand and keeps only a full field,
+ * its routes leaving the field less room; one that fits on none of its sands stays a beach.
  */
 const lay = (seed: number) => {
   const d = draws(seed);
   const drawn = d.pick(PALETTES);
-  for (let a = 0; a < SANDS; a++) {
-    const sand = sandOf(d);
-    const relief: ReliefDef = {
-      ...BEACH.relief!,
-      hole: FOOT,
-      cell: CELL,
-      origin: [0, NODE],
-      at: groundOf(sand),
-    };
-    const w = { relief: raise(relief) } as World;
-    const gy = (x: number, z: number) => ground(w, x, z);
-    let best: Field | undefined;
-    for (let k = 0; k < FIELDS && !(best && full(best)); k++) {
-      const f = field(d, gy);
-      best = f && (!best || fullness(f) > fullness(best)) ? f : best;
+  const wood = d.chance(FOREST_CHANCE);
+  let kept: ReturnType<typeof drawnOn> | undefined;
+  for (let a = 0; a < (wood ? 2 : 1) * SANDS; a++) {
+    const forest = wood && a < SANDS;
+    const laid = drawnOn(d, forest);
+    if (laid && laid.f && full(laid.f)) {
+      return { drawn, ...laid, f: laid.f };
     }
-    if (best) {
-      return { d, drawn, relief, gy, f: best };
-    }
+    kept = !forest && laid?.f && (!kept?.f || fullness(laid.f) > fullness(kept.f)) ? laid : kept;
   }
-  return undefined;
+  return kept?.f && { drawn, ...kept, f: kept.f };
+};
+
+/** A sand drawn, a forest's layout on it when `forest` (none when it fits not), and its fullest field. */
+const drawnOn = (d: Draw, forest: boolean) => {
+  const sand = sandOf(d);
+  const relief: ReliefDef = {
+    ...BEACH.relief!,
+    hole: FOOT,
+    cell: CELL,
+    origin: [0, NODE],
+    at: groundOf(sand),
+  };
+  const w = { relief: raise(relief) } as World;
+  const gy = (x: number, z: number) => ground(w, x, z);
+  const wild = forest ? forestOf(d, gy) : undefined;
+  if (forest && !wild) {
+    return undefined;
+  }
+  let best: Field | undefined;
+  for (let k = 0; k < FIELDS && !(best && full(best)); k++) {
+    const f = field(d, gy, wild?.forest.lanes);
+    best = f && (!best || fullness(f) > fullness(best)) ? f : best;
+  }
+  return { relief, gy, f: best, wild };
 };
 
 /**
@@ -127,15 +149,21 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
   if (!laid) {
     return undefined;
   }
-  const { drawn, relief, gy, f: drawnField } = laid;
+  const { drawn, relief, gy, f: drawnField, wild } = laid;
+  const forest = wild?.forest;
+  // A forest seed's palms and boulders in its clearings join the field's; its first palms off its paths.
+  const walked = forest?.walked;
   // The set piece joins the field: its pieces and boulders red's, mirrored, its heap or wing once.
   const f = {
     ...drawnField,
-    rocks: [...drawnField.rocks, ...drawnField.set.rocks],
+    rocks: [...drawnField.rocks, ...drawnField.set.rocks, ...(forest?.rocks ?? [])],
     pieces: [...drawnField.pieces, ...drawnField.set.pieces],
     centre: [...drawnField.centre, ...drawnField.set.centre],
     smokes: [...drawnField.smokes, ...drawnField.set.smokes],
+    palms: [...drawnField.palms, ...(forest?.palms ?? [])],
   };
+  const stone = ([x0, y0, z0, x1, y1, z1]: number[]) => ghost(box(x0, y0, z0, x1, y1, z1, STONE));
+  const flipBlock = ([x0, y0, z0, x1, y1, z1]: number[]) => [x0, y0, ZED - z1, x1, y1, ZED - z0];
   const palette = look === undefined ? drawn : PALETTES[look];
   const trunk = ([x, z, r]: number[]) => {
     const y = gy(x, z);
@@ -143,7 +171,8 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
   };
   const half: Brush[] = [
     ...CAMP_PARTS.map(p => p.brush),
-    ...TRUNKS.map(trunk),
+    ...(walked ? TRUNKS.filter(([x, z]) => !kept(x, z, walked)) : TRUNKS).map(trunk),
+    ...(forest?.ruins ?? []).map(stone),
     ...f.palms.map(trunk),
     ...HEADLAND,
     ...f.pieces.map(p => p.brush),
@@ -162,11 +191,18 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
     ]),
     sand: palette.sand,
     sea: palette.sea,
+    ...(forest
+      ? {
+          walked: forest.walked,
+          ruins: [...forest.temple, ...forest.ruins, ...forest.ruins.map(flipBlock)],
+        }
+      : {}),
   };
   const ground3 = ([x, z]: number[]): Vec3 => [x, gy(x, z), z];
   // The pick-ups on the lanes' points, clear of everything by the lanes' own room: by lane, its near turn and its far one.
   const [near, far] = [f.lanes.map(l => ground3(l[1])), f.lanes.map(l => ground3(l[2]))];
   const line = f.lanes.map(l => ground3(l[3]));
+  const woods = (forest?.lanes ?? []).map(l => ground3(l[2]));
   // Armour on top of a container of the field, or at the middle lane's far turn.
   const crate = f.pieces.find(p => p.kind === 'container');
   const s = Math.hypot(...palette.sun.dir);
@@ -175,21 +211,23 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
     lore: undefined,
     rovers: undefined,
     drives: undefined,
-    tag: `Beach · ${f.set.kind} · ${f.rocks.length} rocks · ${f.pieces.length + f.centre.length} wrecks`,
+    tag: `${forest ? 'Forest' : 'Beach'} · ${f.set.kind} · ${f.rocks.length} rocks · ${f.pieces.length + f.centre.length} wrecks`,
     brushes: [
       ...half,
       ...half.map(flip),
       ...f.centre.map(p => p.brush),
+      ...(forest?.temple ?? []).map(stone),
       ...BUNKER_BRUSHES,
-      ...FOREST_SOLID,
+      ...(wild?.solid ?? FOREST_SOLID),
       ...SPIRE_PARTS.map(brushOf),
     ],
     tints: BEACH.tints,
     teams: BEACH.teams,
     // Health: the camp's crate, the west and east near turns; ammo: every far turn; cells: the
     // camp's other crate and the middle lane's point on the line; armour: a container's top.
-    packs: both([on(SCRAP.camp[0].brush), near[0], near[2]]),
-    ammo: both(far.filter((_, i) => !(i === 1 && !crate))),
+    // A forest seed's: health in its first clearing, ammo at the plaza's far side.
+    packs: both([on(SCRAP.camp[0].brush), near[0], near[2], ...woods.slice(0, 1)]),
+    ammo: both([...far.filter((_, i) => !(i === 1 && !crate)), ...woods.slice(1)]),
     cells: both([on(SCRAP.camp[1].brush)], line[1]),
     vests: both([crate ? on(crate.brush) : far[1]]),
     furies: [[SPIRES[0][0], isletOf(SPIRES[0]).top, ZED / 2]],
@@ -200,7 +238,7 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
     sun: { dir: palette.sun.dir.map(v => v / s) as Vec3, color: palette.sun.color },
     sky: palette.sky,
     fog: palette.fog,
-    routes: routes(f.lanes, gy),
+    routes: routes([...f.lanes, ...(forest?.lanes ?? [])], gy),
     jumps: [],
     cove,
   };

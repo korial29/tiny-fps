@@ -140,14 +140,14 @@ const lanes = (d: Draw, gy: Ground, ranges: Range[]): P2[][] | undefined => {
   return out;
 };
 
-/** A field drawn on the ground `gy`; none when its lanes find no dry way. */
-export const field = (d: Draw, gy: Ground): Field | undefined => {
+/** A field drawn on the ground `gy`, clear of the lanes and of `extra` routes (a forest seed's); none when its lanes find no dry way. */
+export const field = (d: Draw, gy: Ground, extra: P2[][] = []): Field | undefined => {
   const slot = d.pick(SET_SLOTS);
   const ways = lanes(d, gy, slot.lanes);
   if (!ways) {
     return undefined;
   }
-  const segments = ways.flatMap(l => l.slice(1).map((p, i): [P2, P2] => [l[i], p]));
+  const segments = [...ways, ...extra].flatMap(l => l.slice(1).map((p, i): [P2, P2] => [l[i], p]));
   /** Whether a rectangle, and its twin across the centre line, keep `clear` off every lane. */
   const offLanes = (q: Quad, clear = LANE_CLEAR) =>
     segments.every(

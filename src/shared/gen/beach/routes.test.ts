@@ -14,7 +14,8 @@ describe("a generated Landfall's routes", () => {
     for (const s of SEEDS) {
       const def = generated('landfall', s)!;
       const r = def.routes ?? [];
-      expect(r.length, `seed ${s}`).toBe(3);
+      // Three on the sand, two more through a forest seed's clearings.
+      expect(r.length, `seed ${s}`).toBe(def.cove!.walked ? 5 : 3);
       for (const chains of r) {
         expect(chains).toHaveLength(4);
         const [out, , blue] = chains;

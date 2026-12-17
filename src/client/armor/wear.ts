@@ -5,6 +5,7 @@ import type { Floats, Out } from '../verts';
 import { CORNER, PACK, TRI, TURN } from './types';
 import type { Recipe, Shared } from './types';
 import { REGIONS } from './regions/table';
+import { COVER } from './regions/types';
 import { SCRATCHED } from './clip';
 import { cooking } from './cooking';
 import { ASTRO, BREAST, MARINE, OWN } from './details';
@@ -16,16 +17,26 @@ const recipes = [new WeakMap<Skin, Recipe>(), new WeakMap<Skin, Recipe>()];
  * The triangles of the recipe's `t` (their first number's index) that a wearer has: armor()'s rules.
  * Limb by limb (`l`, Skin.l), so a part of a body wears runs of them (flesh.ts).
  */
-const wearing = ({ c, t }: Recipe, l: Skin['l'], ninja: boolean, astro: boolean, bare: boolean) => {
+const wearing = (
+  { c, t, on }: Recipe,
+  l: Skin['l'],
+  ninja: boolean,
+  astro: boolean,
+  bare: boolean,
+  cover: number,
+) => {
   const keep: number[] = [];
   for (let i = 0; i < t.length; i += TRI) {
     // The ninja's own armour alone, without scratches, and none of it on another.
-    // With `bare`, his belt alone: a map with no armour.
+    // With `bare`, his belt alone: a map with no armour. Of the rest, the pieces `cover` has
+    // (COVER): a scratch goes with its plate.
+    const piece = REGIONS[on?.[i / TRI] ?? t[i + 5]]?.cover;
     if (
       ninja != !!REGIONS[t[i + 5]]?.alone ||
       (t[i + 4] & ASTRO && !astro) ||
       (t[i + 4] & MARINE && (astro || ninja)) ||
-      (bare && !REGIONS[t[i + 5]]?.belt)
+      (bare && !REGIONS[t[i + 5]]?.belt) ||
+      (piece !== undefined && !(piece & cover))
     ) {
       continue;
     }
@@ -43,7 +54,7 @@ const wearing = ({ c, t }: Recipe, l: Skin['l'], ninja: boolean, astro: boolean,
 const partial = (r: Recipe, { s, k }: NonNullable<Skin['of']>): Recipe => {
   const to = new Int32Array(s.t.length / 3).fill(-1);
   k.forEach((was, i) => was >= 0 && (to[was] = i));
-  const out: Recipe = { c: [], t: [] };
+  const out: Recipe = { c: [], t: [], on: [] };
   for (let i = 0, ci = 0; i < r.t.length; i += TRI, ci += 3 * CORNER) {
     const now = to[r.c[ci]];
     if (now < 0) {
@@ -52,6 +63,7 @@ const partial = (r: Recipe, { s, k }: NonNullable<Skin['of']>): Recipe => {
     for (let e = 0; e < TRI; e++) {
       out.t.push(r.t[i + e]);
     }
+    out.on!.push(r.on?.[i / TRI] ?? r.t[i + 5]);
     for (let e = 0; e < 3 * CORNER; e++) {
       out.c.push(e % CORNER ? r.c[ci + e] : now);
     }
@@ -105,11 +117,26 @@ export const wornOf = (
   ninja: boolean,
   astro: boolean,
   bare: boolean,
+  /** The pieces worn (COVER): all but in a ranked room. */
+  cover: number = COVER.ALL,
 ): [Recipe, Int32Array] => {
   const r = prepare(s, fine);
-  const wearer = +ninja | (+astro << 1) | (+bare << 2);
-  return [r, ((r.k ??= [])[wearer] ??= wearing(r, s.l, ninja, astro, bare))];
+  return [
+    r,
+    ((r.k ??= [])[wearerOf(ninja, astro, bare, cover)] ??= wearing(
+      r,
+      s.l,
+      ninja,
+      astro,
+      bare,
+      cover,
+    )),
+  ];
 };
+
+/** The index of a wearer's lists (Recipe.k, Recipe.s): his kind's bits, then his pieces'. */
+const wearerOf = (ninja: boolean, astro: boolean, bare: boolean, cover: number) =>
+  +ninja | (+astro << 1) | (+bare << 2) | (cover << 3);
 
 /** The triangles `list` of a recipe and their distinct corners, as armor() reads them (Shared), not painted yet. */
 const shared = (c: number[], t: number[], list: Int32Array): Shared => {
@@ -276,9 +303,11 @@ export const armor = (
   astro = !plate && !ninja,
   /** Of the ninja's armour, his breastplate in `plate` (deathmatch/livery.ts). */
   breast = false,
+  /** The pieces worn (COVER): all but in a ranked room. */
+  cover: number = COVER.ALL,
 ) => {
-  const [r, list] = wornOf(s, fine, ninja, astro, bare);
-  const S = ((r.s ??= [])[+ninja | (+astro << 1) | (+bare << 2)] ??= shared(r.c, r.t, list));
+  const [r, list] = wornOf(s, fine, ninja, astro, bare, cover);
+  const S = ((r.s ??= [])[wearerOf(ninja, astro, bare, cover)] ??= shared(r.c, r.t, list));
   paint(S, r.t, list, plate, accent, breast);
   const { o: first, g, x, wall, tint } = S;
   if (Q.length < first.length * 6) {

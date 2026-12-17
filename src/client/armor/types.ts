@@ -9,6 +9,8 @@ export type Corner = number[];
 export interface Recipe {
   c: number[];
   t: number[];
+  /** Per triangle, the region it lies on: its own, or for a scratch its plate's (-1: none). */
+  on?: number[];
   /** The triangles each kind of wearer has (armor()'s `ninja`, astronaut and `bare` bits), listed on first use. */
   k?: Int32Array[];
   /** Their corners, each distinct one once (shared()), by the same wearer. */

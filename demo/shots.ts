@@ -43,7 +43,9 @@
 //   `see` a vision on its frames and `fx` smoke bombs and explosions in a `zap` scene (shots-types.ts Fly).
 // A fake clock (performance.now, Date.now) is advanced 1/60 s a frame by hand: every picture is the
 // same from run to run, gaits never reset, and headless Chrome is not rushed by requestAnimationFrame.
-import { createRenderer, decor } from '../src/client/render';
+import { PORTRAIT, createRenderer, decor } from '../src/client/render';
+import type { Shot } from '../src/client/render';
+import { RIFLE_CLIP } from '../src/shared/constants/guns';
 import { warmHunter } from '../src/client/soldier/hunter';
 import { MAPS, mapOf } from '../src/shared/maps';
 import { loadGenerators } from '../src/shared/gen/load';
@@ -259,6 +261,12 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
         ground: true,
       } as PlayerState)
     : undefined;
+  dress();
+};
+/** The rank the runner wears the armour of (Fly.rank): absent, the map's armour. */
+let rank: number | undefined;
+/** The runner's and the others' looks, and his own body, as a match's roster wears them. */
+const dress = () => {
   rd.wear(
     new Map([
       [id, body],
@@ -266,7 +274,7 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
       [RISER, body],
     ]),
     new Map([
-      [id, { role, body }],
+      [id, { role, body, ...(rank !== undefined && { rank }) }],
       [foeId, { role: ROLE.MARINE, body: 0 }],
       [RISER, { role, body }],
       // The crawler a xenomorph, as a match's roster has it (shared/survival/crawler/zombie.ts).
@@ -276,7 +284,7 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   // A fresh body per reset, worn as net.ts wears the player's own (his build, ninja, xeno, hunter):
   // otherwise a first-person view draws the marine's hands and gun whatever the role and set ask.
   own = arms.createBody(world);
-  own.wear(body, undefined, role === ROLE.NINJA, role === ROLE.XENO, role === ROLE.HUNTER);
+  own.wear(body, undefined, role === ROLE.NINJA, role === ROLE.XENO, role === ROLE.HUNTER, rank);
 };
 /** The zombie rising from his body's id (cfg.rise). */
 const RISER = id + 2;
@@ -573,7 +581,7 @@ const step = (cam: Cam & Fly) => {
       cam.victim.fov,
     ];
     outside = kill.k > 0.2;
-  } else {
+  } else if ('eye' in cam) {
     eye = cam.eye;
     const [dx, dy, dz] = [cam.at[0] - eye[0], cam.at[1] - eye[1], cam.at[2] - eye[2]];
     look = Math.atan2(-dx, -dz);
@@ -583,6 +591,8 @@ const step = (cam: Cam & Fly) => {
       turning();
       [look, pitch] = [look + turnedYaw, pitch + turnedPitch];
     }
+  } else {
+    throw new Error('a portrait is drawn by render()');
   }
   const first = 'fp' in cam || ('victim' in cam && !outside);
   if (cfg.zap && me) {
@@ -625,12 +635,50 @@ const step = (cam: Cam & Fly) => {
   );
 };
 
+/**
+ * The character screen's frame and each class's weapon in it (hud/lobby.ts), where the tree
+ * exports them; a tree from before has them as numbers of its own, the marine's copied here.
+ */
+const menu = Object.values(
+  import.meta.glob<{ MENU_SHOT?: Shot; MENU_ARMS?: Partial<Record<number, Partial<Shot>>> }>(
+    '../src/client/hud/lobby.ts',
+    { eager: true },
+  ),
+)[0];
+const MENU_SHOT = menu?.MENU_SHOT ?? { ...PORTRAIT, eye: 0.95, away: 3.9, turn: -0.35, fov: 30 };
+const MENU_ARMS = menu?.MENU_ARMS ?? {
+  [ROLE.MARINE]: {
+    hold: { rifle: RIFLE_CLIP, clip: RIFLE_CLIP, rifled: true, pitch: -0.2 },
+    spin: 0.35,
+  },
+};
+
 const shots = {
   reset,
   fps: (n: number) => {
     dt = 1 / n;
   },
-  render: (cam: Cam, steps = 30) => {
+  render: (cam: Cam & Fly, steps = 30) => {
+    if (cam.rank !== rank) {
+      rank = cam.rank;
+      dress();
+    }
+    if ('portrait' in cam) {
+      // The character screen's picture (hud/lobby.ts), drawn as it draws it: its frame and weapon.
+      const into = document.createElement('canvas');
+      [into.width, into.height] = [w, h];
+      const look = { role, body, ...(rank !== undefined && { rank }) };
+      for (let i = 0; i < steps * 4 && me; i++) {
+        now += 1000 * dt;
+        if (
+          i >= steps &&
+          rd.portrait(into, me, body, color, look, { ...MENU_SHOT, ...MENU_ARMS[role!] })
+        ) {
+          break;
+        }
+      }
+      return into.toDataURL('image/png');
+    }
     for (let i = 0; i < steps; i++) {
       step(cam);
     }

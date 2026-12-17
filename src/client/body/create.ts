@@ -43,9 +43,9 @@ export const createBody = (world?: World): Body => {
     },
     update: updateOf(st),
     pose,
-    wear(b, t, n = false, x = false, h = false) {
+    wear(b, t, n = false, x = false, h = false, rank) {
       [st.tone, st.ninja, st.xeno] = [x ? CHITIN_X : t, n, x];
-      st.hunter = h;
+      [st.hunter, st.rank] = [h, rank];
       // Its own skeleton (skeletonOf(): hers, or the xenomorph's longer arms, the user 2026-12-08):
       // a gait of its own, in the pose of the player at once.
       const k = skeletonOf(b, x);

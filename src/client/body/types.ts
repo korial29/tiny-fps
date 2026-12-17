@@ -69,5 +69,13 @@ export interface Body {
     view?: ArrayLike<number>,
   ): void;
   /** The own player's character (BUILD in rig.ts, PlayerInfo.body): the woman's arms are slimmer and her hands smaller, on the same grips; `tone` the skin he picked (the default's when absent). */
-  wear(build: number, tone?: number[], ninja?: boolean, xeno?: boolean, hunter?: boolean): void;
+  wear(
+    build: number,
+    tone?: number[],
+    ninja?: boolean,
+    xeno?: boolean,
+    hunter?: boolean,
+    /** In a ranked room, his rank: its armour. */
+    rank?: number,
+  ): void;
 }

@@ -6,6 +6,14 @@ import { ease, span } from '../../shape/ease';
 export const PART = { TRUNK: 0, ARM: 1, LEG: 2 } as const;
 
 /**
+ * The marine's plates by the piece of armour they come with in a ranked room (the user,
+ * 2026-12-17: the armour comes with the rank, rank/data.ts ARMOR_STEPS), bits: the trunk's and the
+ * legs' with the chest plate, the arms' with the shoulder pads. ALL is the whole suit, as every
+ * other room has it.
+ */
+export const COVER = { CHEST: 1, ARMS: 2, LEGS: 4, ALL: 7 } as const;
+
+/**
  * A plate's region on the body at rest (metres, -z the front, +x the right): the part it is on,
  * the heights it spans, and the angles round
  * the part it spans (degrees from the front, + outward on a limb, toward +x on the trunk), round
@@ -38,6 +46,8 @@ export interface Region {
    * shoulder pads' near black (PAD), not his team's colour (the user, 2026-11-28).
    */
   alone?: boolean;
+  /** The piece it comes with (COVER): worn only when that bit is in the wearer's; none, always. */
+  cover?: number;
   /** How far it stands off the skin, when not OFF. */
   off?: number;
   /** On the trunk, its angles are measured round the leg of that side, as a leg's plate's. */

@@ -288,9 +288,15 @@ export const createNet = (
       rd?.wear(
         new Map(st.roster.map(p => [p.id, buildOf(p, world.def)])),
         new Map(
-          st.roster.map(({ id, tone, hair, role }) => [
+          // In a ranked room his rank too: he wears its armour (armor/rank/).
+          st.roster.map(({ id, tone, hair, role, rank }) => [
             id,
-            { tone, hair, role: roleOf(role, world.def) },
+            {
+              tone,
+              hair,
+              role: roleOf(role, world.def),
+              ...(world.ranked && { rank: rank ?? 1 }),
+            },
           ]),
         ),
       );
@@ -304,6 +310,7 @@ export const createNet = (
         roleOf(own?.role, world.def) == ROLE.NINJA,
         roleOf(own?.role, world.def) == ROLE.XENO,
         roleOf(own?.role, world.def) == ROLE.HUNTER,
+        world.ranked ? (own?.rank ?? 1) : undefined,
       );
       // The title screen shows what his id gives where he has picked nothing: his skin and cut as drawn.
       st.worn = {

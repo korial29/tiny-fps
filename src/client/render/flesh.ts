@@ -5,6 +5,7 @@
 import { CHANNELS, TRAITS } from '../face/features';
 import { CORNER, TRI } from '../armor/types';
 import { wornOf } from '../armor/wear';
+import { COVER } from '../armor/regions/types';
 import { COLOURS } from '../skin/head';
 import { duals, mouthed, skin } from '../skin/pose';
 import { JOINT as J, rest, solve } from '../rig';
@@ -170,13 +171,15 @@ export const armourOf = (
   ninja: boolean,
   astro: boolean,
   bare: boolean,
+  /** The pieces worn (COVER, armor()'s). */
+  cover: number = COVER.ALL,
 ): Worn => {
-  const key = `${+fine} ${+ninja} ${+astro} ${+bare}`;
+  const key = `${+fine} ${+ninja} ${+astro} ${+bare} ${cover}`;
   const book = worn.get(s) ?? new Map<string, Worn>();
   worn.set(s, book);
   let at = book.get(key);
   if (!at) {
-    const [{ c, t }, list] = wornOf(s, fine, ninja, astro, bare);
+    const [{ c, t }, list] = wornOf(s, fine, ninja, astro, bare, cover);
     const limbs = Array.from(
       { length: LIMB.LEG_R + 2 },
       (_, k) => 3 * list.filter(i => s.l![c[(i / TRI) * 3 * CORNER]] < k).length,
@@ -254,6 +257,8 @@ export const flesh = (
     astro?: boolean;
     /** Of the ninja's, his breastplate in `plate`. */
     breast?: boolean;
+    /** The pieces worn (COVER, armor()'s): all when absent. */
+    cover?: number;
   },
   hood?: number,
   /** The runner's id: his skin's marks. */
@@ -291,12 +296,12 @@ export const flesh = (
     });
   go(1, cs, s.t.length);
   if (armour) {
-    const { fine, plate, ninja = false, bare = false, astro = !plate && !ninja } = armour;
+    const { fine, plate, ninja = false, bare = false, astro = !plate && !ninja, cover } = armour;
     // A part of a body wears runs of the whole one's, already there, by the whole one's corners (the
     // two number their vertices alike). Made anew, it stalled the frame of the cut by half a second.
     const whole = s.of?.s ?? s;
     const corner = cornersOf(whole);
-    for (const [at, n] of runsOf(s, armourOf(whole, fine, ninja, astro, bare))) {
+    for (const [at, n] of runsOf(s, armourOf(whole, fine, ninja, astro, bare, cover))) {
       go(2, at, n, armour, corner);
     }
   }

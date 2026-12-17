@@ -3,7 +3,8 @@ import { MAPS } from '../../../shared/maps';
 import { frag } from '../shader/frag';
 import highline from '../../highline/highline';
 import { bands } from './bands';
-import { COMIC_CEL, COMIC_FRAG } from './comic';
+import { COMIC_CEL, COMIC_EDGES, COMIC_FRAG } from './comic';
+import { EDGES_FRAG } from './edges';
 import { UPSCALE_FRAG } from './upscale';
 import { COMIC_BANDS } from './data';
 
@@ -22,6 +23,11 @@ describe('the comic look', () => {
     expect(COMIC_FRAG).toContain(loop);
     expect(COMIC_FRAG).toContain('a=pow(a,');
     expect(UPSCALE_FRAG).not.toContain('a=pow(a,');
+  });
+
+  it('draws denser lines than the pixel mode through the same pass', () => {
+    expect(COMIC_EDGES).not.toBe(EDGES_FRAG);
+    expect(COMIC_EDGES.replace(/[\d.]+/g, '#')).toBe(EDGES_FRAG.replace(/[\d.]+/g, '#'));
   });
 
   it('runs no smoothstep with its edges reversed (undefined in GLSL)', () => {

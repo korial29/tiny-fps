@@ -263,47 +263,69 @@ export const AUTO_BUDGET = 8;
 export const AUTO_DOWN = 12;
 
 // The comic look (render/pixel/comic.ts; the user, 2026-12-17): the pixel mode's pipeline and
-// grain, scaled up smooth, with bolder colours, halftone dots in the shade, hatching in deep shade
-// and thicker ink.
+// grain, scaled up smooth, after a comic-shaded FPS the user gave as reference (second pass, same
+// day: "afraid the black lines will be too thick"): thin, even ink and many inner lines, two or
+// three soft flat tones, natural colours; halftone dots and hatching kept, but discreet.
 
 /**
  * Its cel shading (bands.ts Cel): COMIC_BANDS bands of the sun's light, fewer and wider than the
  * pixel mode's (flat cel areas), lifted by COMIC_LIFT, the shadow band's ambient times
- * COMIC_SHADOW; the dots and the hatches shade inside them.
+ * COMIC_SHADOW; the smooth scale-up softens their edges. Under 1, so the cast shadows (no sun:
+ * 0 + COMIC_LIFT floored) stay in the shadow band; at 1 they rose into the middle one.
  */
 export const COMIC_BANDS = 3;
-export const COMIC_LIFT = 1;
+export const COMIC_LIFT = 0.95;
 export const COMIC_SHADOW = 0.9;
-/** Bolder colours: the saturation times COMIC_SAT, in the scale-up pass. */
-export const COMIC_SAT = 1.4;
-/** The ink's widest line, in CSS pixels (the pixel mode's INK_WIDE is 5), and its colour: near black. */
-export const COMIC_INK = 7;
+/** The saturation times COMIC_SAT, in the scale-up pass: about natural (1.4 read garish next to the reference). */
+export const COMIC_SAT = 1.1;
 /**
- * The width share the edges pass marks (edges.ts: 1 on an outline, CREASE_INK on a crease, less
- * with the distance) to the power COMIC_INK_CURVE: the near outlines keep COMIC_INK, the creases
- * and the far lines thin faster, or the thicker ink filled small far shapes (Landfall's rocks)
- * and the armour's creases with black.
+ * The ink's widest line, in CSS pixels: a silhouette near, thinner than the pixel mode's INK_WIDE
+ * (5; 7 in the first pass read too heavy), and its colour, near black.
  */
-export const COMIC_INK_CURVE = 1.6;
-export const COMIC_INK_DARK = 0.04;
-export const COMIC_INK_SAT = 0.4;
+export const COMIC_INK = 2.75;
 /**
- * The halftone (Ben-Day) dots: a grid turned 45 degrees, DOT_PERIOD CSS pixels from dot to dot; a
- * dot's radius DOT_MAX of the period in the shadow band, less in the bands over it, none in the
- * top one; the colour under a dot times DOT_DARK. They thin out from DOT_NEAR to DOT_FAR metres,
- * where the haze flattens the shading anyway and a dot would be a speck over a few art pixels.
+ * The width share the edges pass marks (edges.ts: 1 on an outline, COMIC_LINES.creaseInk on a
+ * crease, less with the distance) to the power COMIC_INK_CURVE: the inner lines come out thinner
+ * than the silhouettes, about 1 to 1.5 CSS pixels.
  */
-export const DOT_PERIOD = 6;
+export const COMIC_INK_CURVE = 1.2;
+export const COMIC_INK_DARK = 0.05;
+export const COMIC_INK_SAT = 0.5;
+/**
+ * The Gaussian the ink is summed from, in art pixels (the pixel mode's INK_SIGMA is 0.9): wider, so
+ * a thin line follows the shape's slope rather than the art pixels' stairs.
+ */
+export const COMIC_INK_SIGMA = 1.3;
+/**
+ * The comic look's lines (edges.ts Lines): many inner lines, as the reference's every panel edge,
+ * rim and bevel. Creases from a turn of 1 - cos 20 degrees on the map and 1 - cos 28 on a body
+ * (the pixel mode's 32 and 40), drawn at COMIC_CREASE_INK of the outline's width; outlines on a
+ * smaller depth step. The fade with the distance stays the pixel mode's, 50 to 140 m.
+ */
+export const COMIC_CREASE_MIN = 0.06;
+export const COMIC_CREASE_BODY = 0.12;
+export const COMIC_CREASE_INK = 0.55;
+export const COMIC_OUTLINE_STEP = 0.04;
+export const COMIC_OUTLINE_REL = 0.02;
+/**
+ * The halftone (Ben-Day) dots, discreet (the reference has none; the user asked for them): a grid
+ * turned 45 degrees, DOT_PERIOD CSS pixels from dot to dot, only in the shadow band (cast shadows
+ * and the darkest tone), a dot's radius up to DOT_MAX of the period, the colour under it times
+ * DOT_DARK. None on the bodies (their faces and skin), the sky or the sea. They thin out from
+ * DOT_NEAR to DOT_FAR metres, where a dot would be a speck over a few art pixels.
+ */
+export const DOT_PERIOD = 4;
 export const DOT_MAX = 0.36;
-export const DOT_DARK = 0.6;
+export const DOT_DARK = 0.62;
 export const DOT_NEAR = 30;
 export const DOT_FAR = 80;
 /**
- * The hatching in deep shade: lines at 45 degrees, the other way from the dots' grid,
- * HATCH_PERIOD CSS pixels apart, up to HATCH_WIDE wide, out of the top band where the colour's
+ * The hatching, in deep shade only: lines at 45 degrees, the other way from the dots' grid,
+ * HATCH_PERIOD CSS pixels apart, up to HATCH_WIDE wide, in the shadow band where the colour's
  * value (its brightest channel: a saturated red's luminance is low, its value not) falls under
- * HATCH_VALUE, wider as it darkens. Under 0.4 they striped every wall in the shade.
+ * HATCH_VALUE, wider as it darkens; the colour under a line times HATCH_DARK.
  */
 export const HATCH_PERIOD = 5;
-export const HATCH_WIDE = 1.5;
+export const HATCH_WIDE = 1;
 export const HATCH_VALUE = 0.25;
+export const HATCH_DARK = 0.45;

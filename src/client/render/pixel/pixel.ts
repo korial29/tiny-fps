@@ -15,7 +15,7 @@ import { BAND_NAMES, bands } from './bands';
 import { NAMES, twin } from './gbuffer';
 import { artSize, drawnSize } from './size';
 import { createUpscale } from './upscale';
-import { COMIC_CEL, createComic } from './comic';
+import { COMIC_CEL, COMIC_EDGES, createComic } from './comic';
 import { createAuto } from './auto';
 import { createTurn, shown as onCanvas } from './turn';
 import type { Turn } from './turn';
@@ -87,6 +87,8 @@ const upscale = (
   auto: ReturnType<typeof createAuto>,
 ): Resolve => {
   const edges = createEdges(gl);
+  // The comic look's lines: the same pass, denser (comic.ts COMIC_LINES).
+  const comicEdges = createEdges(gl, COMIC_EDGES);
   const pass = createUpscale(gl);
   const comic = createComic(gl);
   return (w, h, fx, under) => {
@@ -95,7 +97,7 @@ const upscale = (
     const { out } = T;
     const L = out && T.layers > 1 ? lines.get(T.msaa) : undefined;
     if (out && L) {
-      edges(out, L.gb, L.to, marks.teams, marks.axes);
+      (turn.smooth ? comicEdges : edges)(out, L.gb, L.to, marks.teams, marks.axes);
     }
     const shown = L?.to ?? out;
     if (shown) {

@@ -22,22 +22,32 @@ import { POST_VERT } from '../shader';
 import { linkProgram } from '../program';
 import type { Target } from '../types';
 import { KIND } from './gbuffer';
+import { edgesFrag } from './edges';
+import type { Lines } from './edges';
 import { ink } from './upscale';
 import type { Cel } from './bands';
 import {
   COMIC_BANDS,
+  COMIC_CREASE_BODY,
+  COMIC_CREASE_INK,
+  COMIC_CREASE_MIN,
+  COMIC_OUTLINE_REL,
+  COMIC_OUTLINE_STEP,
   COMIC_INK,
   COMIC_INK_CURVE,
+  COMIC_INK_SIGMA,
   COMIC_INK_DARK,
   COMIC_INK_SAT,
   COMIC_LIFT,
   COMIC_SAT,
   COMIC_SHADOW,
+  CREASE_SPAN,
   DOT_DARK,
   DOT_FAR,
   DOT_MAX,
   DOT_NEAR,
   DOT_PERIOD,
+  HATCH_DARK,
   HATCH_PERIOD,
   HATCH_VALUE,
   HATCH_WIDE,
@@ -45,6 +55,18 @@ import {
 
 /** The comic look's cel shading (bands.ts): fewer, wider bands. */
 export const COMIC_CEL: Cel = { bands: COMIC_BANDS, lift: COMIC_LIFT, shadow: COMIC_SHADOW };
+
+/** The comic look's lines (edges.ts): denser inner lines, the map's crease read as the pixel mode's. */
+export const COMIC_LINES: Lines = {
+  outlineStep: COMIC_OUTLINE_STEP,
+  outlineRel: COMIC_OUTLINE_REL,
+  creaseMin: COMIC_CREASE_MIN,
+  creaseBody: COMIC_CREASE_BODY,
+  creaseSpan: CREASE_SPAN,
+  creaseInk: COMIC_CREASE_INK,
+};
+/** Its lines' program's source. */
+export const COMIC_EDGES = edgesFrag(COMIC_LINES);
 
 const f = (x: number) => x.toFixed(4);
 
@@ -54,24 +76,25 @@ const f = (x: number) => x.toFixed(4);
  * canvas pixels (0 for none), R: canvas pixels to a CSS pixel, Dd and Dh: the dots' and the
  * hatches' grid carried by the view's turn (canvas pixels, each within its pattern's period).
  * sh(): an art pixel's light, 0 in the shadow band to 1 in the top one; 1 where nothing was drawn
- * (the sky) or on the REST (the sea, the glows: no band of the sun's light, gbuffer.ts KIND), and easing to 1 with the distance (DOT_NEAR to DOT_FAR). The dots: on a grid turned 45
- * degrees, a dot's radius growing with the shade's root, so the inked share of a cell grows with
+ * (the sky), on the REST (the sea, the glows: no band of the sun's light, gbuffer.ts KIND) and on
+ * the bodies (no dots on faces and skin, the user, 2026-12-17), and easing to 1 with the distance (DOT_NEAR to DOT_FAR). The dots: on a grid turned 45
+ * degrees, in the shadow band alone (dk: 1 there, 0 from the middle band up), a dot's radius growing with the shade's root, so the inked share of a cell grows with
  * the shade; the hatches: lines the other way, where the shade is and the colour's value (its brightest
  * channel, so a saturated red is not taken for a dark one) falls under HATCH_VALUE.
  */
 export const COMIC_FRAG = `#version 300 es
 precision highp float;uniform sampler2D S,G;uniform vec2 Z,Dd,Dh;uniform float K,W,R;in vec2 U;out vec4 o;
-float sh(vec2 q){vec4 g=texelFetch(G,ivec2(clamp(q,vec2(0),Z-1.)),0);if(abs(g.w)<${KIND.MAP}.)return 1.;
+float sh(vec2 q){vec4 g=texelFetch(G,ivec2(clamp(q,vec2(0),Z-1.)),0);float k=floor(abs(g.w));if(k<${KIND.MAP}.||k>=${KIND.BODY}.)return 1.;
 float b=(g.z<0.?1.:0.)+(g.w<0.?2.:0.);return mix(min(b/${COMIC_BANDS - 1}.,1.),1.,smoothstep(${DOT_NEAR}.,${DOT_FAR}.,abs(g.z)));}
 void main(){vec2 p=U*Z,q=p-.5,i=floor(q),t=q-i;vec3 r=texture(S,U).rgb;
 float lu=dot(r,vec3(.3,.59,.11));r=clamp(mix(vec3(lu),r,${f(COMIC_SAT)}),0.,1.);float hv=max(r.r,max(r.g,r.b));
-float s=mix(mix(sh(i),sh(i+vec2(1,0)),t.x),mix(sh(i+vec2(0,1)),sh(i+1.),t.x),t.y),dk=1.-s;
+float s=mix(mix(sh(i),sh(i+vec2(1,0)),t.x),mix(sh(i+vec2(0,1)),sh(i+1.),t.x),t.y),dk=clamp(1.-2.*s,0.,1.);
 if(dk>.01){float P=${DOT_PERIOD}.*R;vec2 x=gl_FragCoord.xy+Dd,u=vec2(x.x+x.y,x.x-x.y)*.70710678/P,c=(fract(u)-.5)*P;
 float rd=${f(DOT_MAX)}*P*sqrt(dk),cv=clamp(rd-length(c)+.5,0.,1.);r*=mix(1.,${f(DOT_DARK)},cv);
-float hl=clamp((${f(HATCH_VALUE)}-hv)/${f(HATCH_VALUE)}*2.,0.,1.)*(1.-smoothstep(.5,1.,s));
+float hl=clamp((${f(HATCH_VALUE)}-hv)/${f(HATCH_VALUE)}*2.,0.,1.)*dk;
 if(hl>0.){float H=${HATCH_PERIOD}.*R;vec2 y=gl_FragCoord.xy+Dh;float e=abs(fract((y.x-y.y)/H)-.5)*H,hw=${f(HATCH_WIDE)}*R*hl*.5;
-r*=1.-clamp(hw-e+.5,0.,1.)*.85;}}
-${ink(COMIC_INK_DARK, COMIC_INK_SAT, `a=pow(a,${f(COMIC_INK_CURVE)});`)}
+r*=mix(1.,${f(HATCH_DARK)},clamp(hw-e+.5,0.,1.));}}
+${ink(COMIC_INK_DARK, COMIC_INK_SAT, `a=pow(a,${f(COMIC_INK_CURVE)});`, COMIC_INK_SIGMA)}
 o=vec4(r,1);}`;
 
 /** The dots' period along the screen's x and y, in CSS pixels: the 45-degree grid repeats over P sqrt(2). */

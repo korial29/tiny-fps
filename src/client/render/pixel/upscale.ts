@@ -14,12 +14,17 @@ import { INK_SIGMA, INK_WIDE, OUTLINE_DARK, OUTLINE_SAT } from './data';
  * The lines' ink over the colour r at p (the art pixel's place, U * Z), shared by the pixel mode and
  * the comic look (comic.ts): see UPSCALE_FRAG. Its colour: r's luminance and `sat` of its
  * saturation, times `dark`. Needs S, Z, K and W. `curve`: GLSL that reshapes each marked pixel's width
- * share `a` before it is used (none in the pixel mode).
+ * share `a` before it is used (none in the pixel mode); `sigma`: the Gaussian's, in art pixels.
  */
-export const ink = (dark: number, sat: number, curve = '') => `if(W>0.){vec2 b=floor(p);float F=0.;
+export const ink = (
+  dark: number,
+  sat: number,
+  curve = '',
+  sigma = INK_SIGMA,
+) => `if(W>0.){vec2 b=floor(p);float F=0.;
 for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){vec2 q=b+vec2(i,j);float a=texelFetch(S,ivec2(clamp(q,vec2(0),Z-1.)),0).a;if(a<.004)continue;
-${curve}float wc=a*W,y=max(wc,1.)*.5/K;vec2 e=p-q-.5;F+=min(wc,1.)*exp((y*y-dot(e,e))*${(1 / (INK_SIGMA * INK_SIGMA)).toFixed(4)});}
-float l=log(max(F*${(1 / (INK_SIGMA * Math.sqrt(Math.PI))).toFixed(4)},1e-6)),v=clamp(l/max(fwidth(l),1e-4)+.5,0.,1.);
+${curve}float wc=a*W,y=max(wc,1.)*.5/K;vec2 e=p-q-.5;F+=min(wc,1.)*exp((y*y-dot(e,e))*${(1 / (sigma * sigma)).toFixed(4)});}
+float l=log(max(F*${(1 / (sigma * Math.sqrt(Math.PI))).toFixed(4)},1e-6)),v=clamp(l/max(fwidth(l),1e-4)+.5,0.,1.);
 r=mix(r,clamp(mix(vec3(dot(r,vec3(.3,.59,.11))),r,${sat}),0.,1.)*${dark},v);}`;
 
 /**

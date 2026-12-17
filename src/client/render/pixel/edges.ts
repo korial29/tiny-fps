@@ -55,7 +55,30 @@ import { KIND, NOTHING, OCT } from './gbuffer';
  * times the fade and the thinning with the distance (INK_CLOSE to INK_DISTANT); 0 elsewhere, the
  * team line included. The loops have constant bounds.
  */
-export const EDGES_FRAG = `#version 300 es
+/**
+ * Which lines a mode draws (EDGES_FRAG): the depth step an outline needs (OUTLINE_*), the turn a
+ * crease needs on the map and on a body (CREASE_MIN, CREASE_BODY), how many pixels off the map's
+ * is read (CREASE_SPAN), and the crease's width as a share of the outline's (CREASE_INK). The pixel
+ * mode's from data.ts; the comic look's denser (comic.ts COMIC_LINES).
+ */
+export interface Lines {
+  outlineStep: number;
+  outlineRel: number;
+  creaseMin: number;
+  creaseBody: number;
+  creaseSpan: number;
+  creaseInk: number;
+}
+export const PIXEL_LINES: Lines = {
+  outlineStep: OUTLINE_STEP,
+  outlineRel: OUTLINE_REL,
+  creaseMin: CREASE_MIN,
+  creaseBody: CREASE_BODY,
+  creaseSpan: CREASE_SPAN,
+  creaseInk: CREASE_INK,
+};
+
+export const edgesFrag = (L: Lines = PIXEL_LINES) => `#version 300 es
 precision highp float;uniform sampler2D S,G;uniform vec3 Pc[${FOES}],Ax[2];out vec4 o;
 ${OCT}vec4 gr(ivec2 q){return texelFetch(G,clamp(q,ivec2(0),textureSize(G,0)-1),0);}
 vec4 g(ivec2 q){vec4 v=gr(q);v.zw=abs(v.zw);return v.w<${NOTHING}?vec4(0,0,1e4,0):v;}
@@ -66,30 +89,33 @@ vec3 tm(vec3 t){t/=max(max(t.r,t.g),max(t.b,.001));return clamp(mix(vec3(dot(t,v
 void main(){
 ivec2 q=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(S,q,0).rgb;vec4 a=g(q);
 float d=a.z,k=floor(a.w),tk=-1.,td=1e4;
-for(int i=0;i<12;i++){vec4 b=g(q+nw(i));float kb=floor(b.w);if(kb>=${KIND.FOE}.&&kb!=k&&(i<4||b.z>${FOE_WIDE}.)&&d-b.z>${OUTLINE_STEP}+${OUTLINE_REL}*b.z&&b.z<td){td=b.z;tk=kb;}}
+for(int i=0;i<12;i++){vec4 b=g(q+nw(i));float kb=floor(b.w);if(kb>=${KIND.FOE}.&&kb!=k&&(i<4||b.z>${FOE_WIDE}.)&&d-b.z>${L.outlineStep}+${L.outlineRel}*b.z&&b.z<td){td=b.z;tk=kb;}}
 if(tk>=0.){o=vec4(tm(Pc[int(tk)-${KIND.FOE}]),0);return;}
 bool lf=k==${KIND.LEAF}.;float f=k>=${KIND.FOE}.?1.:1.-(lf?smoothstep(${LEAF_FADE_NEAR}.,${LEAF_FADE_FAR}.,d):smoothstep(${FADE_NEAR}.,${FADE_FAR}.,d));
 if(a.w<${NOTHING}||k==${KIND.REST}.||f<=0.){o=vec4(c,0);return;}
-float gap=${OUTLINE_STEP}+${OUTLINE_REL}*d,edge=0.,cr=0.,fa=fract(a.w);vec3 n=od(a.xy);
+float gap=${L.outlineStep}+${L.outlineRel}*d,edge=0.,cr=0.,fa=fract(a.w);vec3 n=od(a.xy);
 if(!lf){float bq=gb(q),sm=0.,ot=0.,su=0.;for(int i=0;i<4;i++){ivec2 o=q+nb(i);vec4 b=g(o);if(floor(b.w)!=k||abs(b.z-d)>gap)continue;float bb=gb(o);sm+=float(bb==bq);ot+=1.;su+=bb;}
 if(ot>2.5&&sm<.5){float t=floor(su/ot+.5),cn=0.;vec3 cs=vec3(0);for(int i=0;i<4;i++){ivec2 o=q+nb(i);vec4 b=g(o);if(floor(b.w)!=k||abs(b.z-d)>gap||gb(o)!=t)continue;cs+=texelFetch(S,clamp(o,ivec2(0),textureSize(S,0)-1),0).rgb;cn+=1.;}if(cn>0.)c=cs/cn;}}
 for(int i=0;i<4;i++){ivec2 s=nb(i);vec4 b=g(q+s),r=g(q-s);float kb=floor(b.w);
 if(kb==${KIND.REST}.||lf&&kb==k)continue;
 float z=2./d-1./r.z,p=floor(r.w)==k&&z>0.?1./z:floor(r.w)==${KIND.REST}.?b.z:d,ex=kb==k?b.z-p:b.z-d;
 edge=max(edge,ex);
-vec4 b2=g(q+(k==${KIND.MAP}.?${CREASE_SPAN}:1)*s);float fb=fract(b2.w);vec3 m=od(b2.xy);
+vec4 b2=g(q+(k==${KIND.MAP}.?${L.creaseSpan}:1)*s);float fb=fract(b2.w);vec3 m=od(b2.xy);
 if(!lf&&kb==k&&abs(ex)<gap&&floor(b2.w)==k&&abs(b2.z-b.z)<gap&&dot(m-n,Ax[0]*float(s.x)+Ax[1]*float(s.y))>0.&&fa>${CREASE_FACING}&&fb>${CREASE_RIM})cr+=(1.-dot(n,m))*(abs(fa-fb)<${CREASE_TIE}?step(0.,dot(n-m,vec3(${CREASE_BIAS.join(',')}))):step(fb,fa));}
-float w=edge>gap?1.:cr>(k==${KIND.MAP}.?${CREASE_MIN}:${CREASE_BODY})?${CREASE_INK}:0.;
+float w=edge>gap?1.:cr>(k==${KIND.MAP}.?${L.creaseMin}:${L.creaseBody})?${L.creaseInk}:0.;
 o=vec4(c,w*f*mix(1.,${(INK_THIN / INK_WIDE).toFixed(3)},smoothstep(${INK_CLOSE}.,${INK_DISTANT}.,d)));}`;
 
+/** The pixel mode's lines' program. */
+export const EDGES_FRAG = edgesFrag();
+
 /** The lines' program, linked on first use and again after a lost context. */
-export const createEdges = (gl: WebGL2RenderingContext) => {
+export const createEdges = (gl: WebGL2RenderingContext, frag = EDGES_FRAG) => {
   let prog: WebGLProgram | undefined;
   let u: Record<string, WebGLUniformLocation> = {};
   /** The picture `from` with its lines, from the G-buffer `gb`, into `to` (the same size); `teams`: the foes' colours, `axes`: the camera's right and up. */
   return (from: Target, gb: WebGLTexture, to: Target, teams: Float32Array, axes: Float32Array) => {
     if (!prog || !gl.isProgram(prog)) {
-      [prog, u] = linkProgram(gl, POST_VERT, EDGES_FRAG, ['S', 'G', 'Pc', 'Ax']);
+      [prog, u] = linkProgram(gl, POST_VERT, frag, ['S', 'G', 'Pc', 'Ax']);
       gl.uniform1i(u.G, 1);
     }
     gl.useProgram(prog);

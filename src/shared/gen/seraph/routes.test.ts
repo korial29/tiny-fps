@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { Sim, toward } from '../../../../test/pilot';
+import { fly } from '../../../../test/routes';
+import { end } from '../../nav/crossings';
+import { build } from '../../world';
+import { generated } from '..';
+
+/** The seeds the tests draw: a hundred of them. */
+const SEEDS = Array.from({ length: 100 }, (_, k) => 1 + k * 7919);
+const ZED = 200;
+
+describe("a generated Seraphfall's routes", () => {
+  it('gives each lane a route, both teams their mirror, each run rushed', () => {
+    for (const s of SEEDS) {
+      const def = generated('seraphfall', s)!;
+      const r = def.routes ?? [];
+      expect(r.length, `seed ${s}`).toBe(3);
+      for (const chains of r) {
+        expect(chains).toHaveLength(4);
+        const [out, , blue] = chains;
+        expect(blue.from[2]).toBeCloseTo(ZED - out.from[2]);
+        expect(blue.legs).toHaveLength(out.legs.length);
+        for (const l of chains.flatMap(c => c.legs).filter(l => l.k === 'go')) {
+          expect(l.k === 'go' && l.rush, `seed ${s}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('flies every leg with the real physics from rest, both ways and both teams, unhurt', () => {
+    let n = 0;
+    const failed: string[] = [];
+    for (const s of SEEDS) {
+      const def = generated('seraphfall', s)!;
+      const w = build(def);
+      for (const [k, chains] of (def.routes ?? []).entries()) {
+        for (const { from, legs } of chains) {
+          let at = from;
+          for (const [i, l] of legs.entries()) {
+            // A gated leap flies from its run-up's start: the run there is the leap's.
+            const next = legs[i + 1];
+            if (l.k === 'go' && next?.k === 'leap' && (next.dash || next.double || next.run)) {
+              at = end(l);
+              continue;
+            }
+            const sim = new Sim({ ...Sim.at(w).p }, w).put(...at);
+            const aim = l.k === 'leap' ? l.at : l.to;
+            sim.p.yaw = toward(at[0], at[2], aim[0], aim[1]);
+            const f = fly(sim, [l]);
+            if (!f.ok || sim.hard > 20) {
+              failed.push(
+                `seed ${s}, route ${k}, leg ${i} from ${at}: ${JSON.stringify(f.failed)} hard ${sim.hard.toFixed(1)}`,
+              );
+            }
+            n++;
+            at = end(l);
+          }
+        }
+      }
+    }
+    expect(failed).toEqual([]);
+    expect(n).toBeGreaterThan(5000);
+  });
+});

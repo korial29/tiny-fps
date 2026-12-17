@@ -55,3 +55,14 @@ export interface Piece {
   /** For a stair's step: the way down along that axis. */
   down?: 1 | -1;
 }
+
+/**
+ * A generated Seraphfall (gen/seraph/) as its sculpture draws it, in place of the hand-made body
+ * (client/seraph/index.ts): every piece, both halves and the centre line; the points its floors
+ * hang from Heaven by; the broken ring over the back (its centre and radius).
+ */
+export interface Remains {
+  pieces: Piece[];
+  chains: Vec3[];
+  ring: { at: Vec3; r: number };
+}

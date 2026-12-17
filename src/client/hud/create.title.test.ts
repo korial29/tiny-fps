@@ -451,3 +451,19 @@ describe('createHud', () => {
     });
   });
 });
+
+describe('pause view CSS', () => {
+  it('hides only the header tabs, never the Options sub-tabs', () => {
+    document.body.innerHTML =
+      '<aside data-v="audio"><header><button role="tab"></button></header><article class="mx"><menu><button role="tab" id="sub"></button></menu></article></aside>';
+    const rules = [...HUD_CSS.matchAll(/([^{}]*)\{display:none\}/g)].flatMap((m) => m[1].split(','));
+    const hiding = rules.filter((s) => s.includes('[role=tab]')).map((s) => s.trim());
+    expect(hiding.length).toBeGreaterThan(0);
+    for (const sel of hiding) {
+      const aside = document.querySelector('aside')!;
+      aside.dataset.v = /data-v=(\w+)/.exec(sel)![1];
+      expect(document.querySelector('#sub')!.matches(sel)).toBe(false);
+      expect(document.querySelector('header [role=tab]')!.matches(sel)).toBe(true);
+    }
+  });
+});

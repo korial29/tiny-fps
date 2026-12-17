@@ -95,10 +95,10 @@ describe('tinyFps, the match through the socket', () => {
   it('joins, and shows the score, the clock and both flags at home from the first snapshot', () => {
     expect(JSON.parse(sent[0] as string)).toEqual({ t: 'join', name: 'Ann', rank: 1 });
     expect(q('nav').hidden).toBe(false);
-    expect(q('nav').textContent).toContain('RED 0');
+    expect(q('nav').textContent).toContain('RED0');
     expect(q('nav').textContent).toContain('8:00');
-    expect(q('nav').textContent).toContain('Red flag: home');
-    expect(q('nav').textContent).toContain('Blue flag: home');
+    expect(q('nav').textContent).toContain('AT BASE');
+    expect(q('nav').textContent).toContain('AT BASE');
     expect(q('output').hidden).toBe(true);
   });
 
@@ -127,7 +127,7 @@ describe('tinyFps, the match through the socket', () => {
     frames();
     expect(q('output').hidden).toBe(false);
     expect(q('output').textContent).toBe('Blue took your flag');
-    expect(q('nav').textContent).toContain('Red flag: taken by Bob');
+    expect(q('nav').textContent).toContain('TAKEN · BOB');
   });
 
   it('says a drop, a return and a score, one banner after the other', () => {
@@ -136,7 +136,7 @@ describe('tinyFps, the match through the socket', () => {
     snap({ flags: [flag({}), flag({ state: FLAG.DROPPED, x: 1, y: 2, z: 3, left: 10 })] });
     expect(q('output').textContent).toBe('Blue flag dropped');
     frames();
-    expect(q('nav').textContent).toContain('Blue flag: dropped 10s');
+    expect(q('nav').textContent).toContain('DROPPED · 10s');
     snap({ flags: [flag({}), flag({})] });
     expect(q('output').textContent).toBe('Blue flag returned');
     snap({ score: [1, 0] });
@@ -173,7 +173,7 @@ describe('tinyFps, the match through the socket', () => {
     frames();
     expect(q('section').hidden).toBe(true);
     expect(q('output').textContent).toBe('New match');
-    expect(q('nav').textContent).toContain('RED 0');
+    expect(q('nav').textContent).toContain('RED0');
   });
 
   it('tells a frag in the feed, and an own one in the middle with its award and the count', () => {

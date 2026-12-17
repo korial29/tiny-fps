@@ -69,6 +69,14 @@ export const temple = (gy: Ground, t: ReturnType<typeof templeDraw>): Temple => 
     blocks.push([xs + k * stair.run, foot, MID - stair.half, xt + 0.25, y, MID + stair.half]);
   }
   // Where a camper stands on the top: its middle and its four corners.
+  // The plinth, either side of the stair's way: the pyramid's mass on the ground.
+  const { out, h: ph } = PYRAMID.plinth;
+  const [q0, q1] = [t.x - t.half - out, t.x + t.half + out];
+  const [qz0, qz1] = [MID - t.half - out, MID + t.half + out];
+  const [phi, plo] = span(gy, q0, qz0, q1, qz1);
+  const [pt, pf] = [Math.max(phi, hi) + ph, Math.min(plo, lo) - 0.5];
+  blocks.push([q0, pf, qz0, q1, pt, MID - stair.half], [q0, pf, MID + stair.half, q1, pt, qz1]);
+  blocks.push([t.x + t.half - 0.5, pf, MID - stair.half, q1, pt, MID + stair.half]);
   const eyes: [number, number, number][] = [
     [t.x, top, MID],
     ...[-1, 1].flatMap(u =>
@@ -95,5 +103,5 @@ export const temple = (gy: Ground, t: ReturnType<typeof templeDraw>): Temple => 
     );
     eyes.push([(s0 + s1) / 2, up + shrine.roof, MID]);
   }
-  return { blocks, quad: [xs, MID - t.half, t.x + t.half, MID + t.half], eyes };
+  return { blocks, quad: [Math.min(xs, q0), qz0, q1, qz1], eyes };
 };

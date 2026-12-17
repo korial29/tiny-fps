@@ -194,6 +194,7 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
     ...(forest
       ? {
           walked: forest.walked,
+          plaza: forest.plaza,
           ruins: [...forest.temple, ...forest.ruins, ...forest.ruins.map(flipBlock)],
         }
       : {}),

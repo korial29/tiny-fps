@@ -115,6 +115,8 @@ export const WADE = -0.8;
 
 /** The field's x and z, red's: features are drawn in it. */
 export const FIELD = { x: [33, 87] as Range, z: [127, 199] as Range };
+/** The camp's front, z: no boulder's flank reaches past it (the spawns and the flag behind). */
+export const CAMP_FRONT = 203.5;
 
 /**
  * The boulders: clusters, rocks in each, how far from the cluster's middle, radius, height. The

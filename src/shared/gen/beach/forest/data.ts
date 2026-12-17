@@ -46,13 +46,16 @@ export const LAST_Z = 202;
 // Deep in the plaza, short of the bunker's hole (x 148): the forest's tall crowns between its top
 // and the sand (crowns stand 10 m past x 115) hide the flags from it.
 export const PYRAMID = {
-  x: [137, 140] as Range,
+  // Massive (the user, 2026-12-17): on a broad plinth; its east edge short of the bunker's hole.
+  x: [136, 139] as Range,
   half: [6, 7.5] as Range,
   // Three tiers at most: the shrine's roof, the high point, stays under the forest's crowns.
   tiers: [2, 3] as Range,
   tier: 1.5,
   inset: 1.2,
   stair: { half: 2, rise: 0.42, run: 0.4 },
+  // A plinth round its foot, `out` broader, `h` over the highest ground under it, cut for the stair.
+  plinth: { out: 1.5, h: 0.6 },
   shrine: { half: 1.8, wall: 0.4, h: 2.2, roof: 0.35, door: 0.9 },
 };
 /** How a pyramid is broken: its back's upper tiers fallen, its sides' corners, or none. */

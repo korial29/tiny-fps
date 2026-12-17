@@ -77,7 +77,15 @@ export const forestOf = (d: Draw, gy: Ground): { forest: Forest; solid: Brush[] 
       continue;
     }
     return {
-      forest: { walked, lanes: lay.lanes, temple: pyramid.blocks, ruins, palms, rocks },
+      forest: {
+        walked,
+        plaza: lay.plaza,
+        lanes: lay.lanes,
+        temple: pyramid.blocks,
+        ruins,
+        palms,
+        rocks,
+      },
       solid,
     };
   }

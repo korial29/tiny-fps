@@ -29,6 +29,8 @@ export interface Temple {
 export interface Forest {
   /** Every clearing and path, both halves: the forest's walked rectangles (beach/forest.ts WALKED's form). */
   walked: Quad[];
+  /** The plaza round the pyramid, both halves. */
+  plaza: Quad;
   /** Red's routes through it. */
   lanes: P2[][];
   /** The pyramid's blocks, across the line, written once. */

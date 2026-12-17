@@ -24,10 +24,13 @@ const stairOf = (def: WorldDef) => {
       Math.abs(b[5] - (MID + w)) < 1e-6 &&
       b[4] - b[1] > PYRAMID.shrine.roof + 0.1,
   );
+  // The steps all end at the top's west edge; the plinth's block east of the tiers ends further.
+  const edge = Math.min(...steps.map(b => b[3]));
+  const stair = steps.filter(b => Math.abs(b[3] - edge) < 1e-6);
   return {
-    foot: Math.min(...steps.map(b => b[0])),
-    edge: Math.max(...steps.map(b => b[3])),
-    top: Math.max(...steps.map(b => b[4])),
+    foot: Math.min(...stair.map(b => b[0])),
+    edge,
+    top: Math.max(...stair.map(b => b[4])),
   };
 };
 

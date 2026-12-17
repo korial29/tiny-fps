@@ -23,6 +23,7 @@ import { islets, spires } from './islet';
 import { cape, rock } from './rocks';
 import { mirrorZ } from '../shape/mirror';
 import { snag } from './snag';
+import { flagstones } from '../landfall/flagstones';
 /**
  * Landfall's forest and headlands by part, each its vertices in the renderer's format: the
  * headlands' rocks, the undergrowth and the far canopy, and what the crash broke and burnt of them
@@ -292,7 +293,21 @@ export const parts = (def: WorldDef) => {
   const far: number[] = [];
   canopy(far, brush, gy, low, walked);
   [brush, low, far].forEach(singe);
-  return { rocks, islets: shoal, trees: trees.done(), brush, low, canopy: far, snags };
+  // A forest seed's plaza paved (landfall/flagstones.ts), a fern in half the gaps a missing slab leaves.
+  const flags = flagstones(gy, cove);
+  flags.gaps.forEach(
+    ([x, z], i) => hash(i, 1, 54) < 0.5 && fern(brush, x, gy(x, z), z, 60000 + i, 0, 7, 4, low),
+  );
+  return {
+    rocks,
+    islets: shoal,
+    trees: trees.done(),
+    brush,
+    low,
+    canopy: far,
+    snags,
+    flags: flags.stone,
+  };
 };
 
 /** Its vertices, in the renderer's format: the palms as drawn near (expand()). */

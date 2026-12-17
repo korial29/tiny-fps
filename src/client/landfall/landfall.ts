@@ -41,13 +41,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   // concat(), not push(...): a spread of a million numbers overflows the stack.
   return {
     // A forest seed's ruins (ruins.ts) in the land's program: large faces of granite.
-    land: land.concat(
-      hulk(def),
-      cove ? [] : volcano(),
-      seabed(def),
-      bunker(def),
-      ruins(def.cove?.ruins),
-    ),
+    land: land.concat(hulk(def), cove ? [] : volcano(), seabed(def), bunker(def), ruins(def.cove)),
     sky: [],
     glass: cove ? [] : canopy(),
     rock: GRANITE,

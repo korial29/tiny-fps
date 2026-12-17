@@ -39,6 +39,7 @@ import {
   LANE_CLEAR,
   PIECE_GAP,
   ROCK_H,
+  CAMP_FRONT,
   ROCK_R,
   ROCK_REACH,
   SMOKING,
@@ -195,7 +196,8 @@ export const field = (d: Draw, gy: Ground, extra: P2[][] = []): Field | undefine
       const [x, z] = [cx + far * ux, cz + far * uz];
       const r = ROCK_REACH * R;
       const q: Quad = [x - r, z - r, x + r, z + r];
-      if (inField(x, z) && offLanes(q) && free(q, PIECE_GAP)) {
+      // A boulder's flank short of the camp's front too, not its middle only.
+      if (inField(x, z) && z + R < CAMP_FRONT && offLanes(q) && free(q, PIECE_GAP)) {
         rocks.push([Math.round(x * 4) / 4, Math.round(z * 4) / 4, R, H, d.int([1, 4000])]);
         mine.push(q);
         k++;

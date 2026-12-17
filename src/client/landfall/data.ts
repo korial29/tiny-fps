@@ -75,6 +75,14 @@ export const CAUSTIC_TINT = 'vec3(1.6,2.,2.2)';
  * their edges' bevel, metres; each block's shade, from a range (granite.ts paints it); the shade
  * left at a block's foot, where damp and moss darken it over its lowest 1.5 m.
  */
-export const BEVEL = 0.12;
-export const SHADE = [0.36, 0.5];
+export const BEVEL = 0.2;
+export const SHADE = [0.58, 0.74];
 export const FOOT_DAMP = 0.55;
+/** A ruin's vertex's u (ruins.ts), below any rock's texture coordinate: granite.ts paints it as the ruins' stone. */
+export const RUIN_MARK = -1000;
+/**
+ * A forest seed's plaza paved (flagstones.ts, the user, 2026-12-17: broken flagstones, grass and moss
+ * between them): the slabs' side, on the joints' grid of the stone (granite.ts, 1.1 m); their bevel,
+ * their top over the ground; the share missing, a fern growing in one; how far a slab sinks or tilts.
+ */
+export const FLAG = { side: 2.2, gap: 0.02, bevel: 0.04, top: 0.05, missing: 0.15, sink: 0.05 };

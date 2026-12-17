@@ -24,4 +24,6 @@ export interface Cove {
   walked?: [number, number, number, number][];
   /** A forest seed's ruins of stone, both halves: each x0, y0, z0, x1, y1, z1 of a block, drawn bevelled (client/landfall/ruins.ts). */
   ruins?: number[][];
+  /** A forest seed's plaza round its pyramid (x0, z0, x1, z1): client/landfall/flagstones.ts lays its broken flagstones. */
+  plaza?: [number, number, number, number];
 }

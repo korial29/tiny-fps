@@ -17,7 +17,10 @@ const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0
 
 describe('the pixel mode, unchanged', () => {
   it('keeps the sources of its passes', () => {
-    expect([hash(EDGES_FRAG), hash(UPSCALE_FRAG)]).toEqual(['eb4ff5f533a538d8', '966cf10e77a77c61']);
+    expect([hash(EDGES_FRAG), hash(UPSCALE_FRAG)]).toEqual([
+      'eb4ff5f533a538d8',
+      '966cf10e77a77c61',
+    ]);
   });
   it('keeps its scene twins', () => {
     const sources = [frag(highline()), LEAVES, flatFrag(FLAT_PIECES)];

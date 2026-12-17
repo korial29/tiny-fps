@@ -251,11 +251,13 @@ const LAZY = {
   // the caustics' tint shared with it (landfall/water.ts, data.ts; +206 B, 54,829 B measured locally
   // over 54,623 B on master, room left for CI's 300 B; raised under 3 KB without asking, the user's
   // rule of 2026-12-10, 2026-12-15); before 54,784 B.
-  // 55,552 B: +256 B for a generated beach's palette and field (landfall/shader.ts' sea defines,
+  // 56,064 B: +512 B for a forest seed's ruins (landfall/ruins.ts: bevelled granite blocks) and its
+  // paths' trunks left out; 55,740 B measured locally, room left for CI's 300 B; raised under 3 KB
+  // without asking, the user's rule of 2026-12-10 (2026-12-17). Before, 55,552 B: +256 B for a generated beach's palette and field (landfall/shader.ts' sea defines,
   // jungle's rocks, islets and palms, hulk's debris from WorldDef.cove; +311 B, 55,233 B measured
   // locally over 54,922 B on master, room left for CI's 300 B; raised under 3 KB without asking,
   // the user's rule of 2026-12-10, 2026-12-17); before 55,296 B.
-  landfall: 55_552,
+  landfall: 56_064,
   // Seraphfall's sculpture (seraph/, render/scenery/decor.ts decor()): the angel over the map's ghost brushes.
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built, 11,361 B
   // with the underwing, the curtain and the stair's collars (polish pass 2, 2026-12-01).
@@ -428,11 +430,14 @@ const LAZY = {
   pixel: 5_888,
   // The maps drawn from a seed (shared/gen/generators.ts, loaded by gen/registry.ts
   // loadGenerators() before a conquest's lesser territory; the user, 2026-12-16). 19,712 B: +4,608 B
+  // 26,880 B (2026-12-17, the user agreed to the raise): the generated Landfall (gen/beach/: its
+  // sand, field, set pieces, and its forest seeds' plaza, pyramid, ruins and sight checks);
+  // 26,492 B measured locally, room left for CI's 300 B. Before, 19,712 B
   // for the Tranquility generator (gen/moon/: its rille, field, cracks, craters, palettes and
   // routes); the user agreed 2026-12-16 to the Tranquility generator's cost; 19,379 B measured
   // locally, room left for CI's 300 B. Before 15,104 B: 14,647 B as first built from the client
   // (8,091 B from the local host, which shares more of it), room left for CI's 300 B.
-  generators: 19_712,
+  generators: 26_880,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

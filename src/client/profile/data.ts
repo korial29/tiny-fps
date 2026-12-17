@@ -60,7 +60,8 @@ export const WORDS = {
   PROMOTED: 'PROMOTED',
   ARSENAL: 'Arsenal',
   HEALTH: 'Health',
-  ESCORT: 'Escort soldier — survival & conquest',
+  // The panel shows in conquest alone, where the escort comes (escort/index.ts escortsOn()).
+  ESCORT: 'Escort soldier',
   CLAWS: 'Claws and tail only: nothing to unlock',
   /** The XP breakdown's lines on the end screen, by deed (run.ts). */
   DEEDS: {

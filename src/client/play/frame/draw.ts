@@ -37,6 +37,8 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
   // Loading: the portraits in a frame, the world in the next, each frame a step of the bar. The
   // first ones build the armour, seconds of it; the bar goes on on the compositor meanwhile.
   if (me && rd && s.step == 1 && s.colors.has(s.you.id)) {
+    // The radio's faces and the picture's targets, never built in a frame of the match.
+    s.parts.radio.warm(me, others, s.roster, s.colors, rd);
     progress((s.step = 2));
     return true;
   }

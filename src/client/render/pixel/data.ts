@@ -18,21 +18,37 @@ export const UPSCALE = 2;
 /**
  * The outline: drawn on the near side of a depth step, where the neighbour stands more than
  * OUTLINE_STEP metres plus OUTLINE_REL of the depth behind where the pixel's own surface would
- * put it (demo/pixel: 0.12 m, and 0.06 of the depth in first person).
+ * put it (demo/pixel: 0.12 m, and 0.06 of the depth in first person). The user, 2026-12-17 (ink
+ * outlines after a comic reference): 0.05 m and 0.025, so the armour plates' borders and the
+ * panels' steps draw too; the carried-on surface keeps a floor seen at a grazing angle clean.
  */
-export const OUTLINE_STEP = 0.12;
-export const OUTLINE_REL = 0.06;
-/** Its colour: the pixel's own darkened to OUTLINE_DARK, its saturation times OUTLINE_SAT (demo/pixel). */
-export const OUTLINE_DARK = 0.35;
-export const OUTLINE_SAT = 1.4;
+export const OUTLINE_STEP = 0.05;
+export const OUTLINE_REL = 0.025;
 /**
- * A crease (the normal turning on one surface, convex) over CREASE_MIN brightens the pixel by
- * CREASE_LIGHT, its hue kept, where both pixels face the eye at least CREASE_FACING (the cosine):
- * none at a rim. CREASE_MIN, 1 - cos 40 degrees: the armour's panels turn more, the facets of a
- * smooth head less (demo/pixel's 0.125 lit every facet of the face, its 3 times for skin none).
+ * The ink's colour (upscale.ts): the picture's own under it darkened to OUTLINE_DARK, its
+ * saturation times OUTLINE_SAT. Black ink with a hint of the surface's hue (the user, 2026-12-17:
+ * ink outlines after a comic reference; demo/pixel's 0.35 and 1.4 read as darkened colour).
  */
-export const CREASE_MIN = 0.23;
-export const CREASE_LIGHT = 0.35;
+export const OUTLINE_DARK = 0.08;
+export const OUTLINE_SAT = 0.6;
+/**
+ * A crease (the normal turning on one surface, convex) over CREASE_MIN draws an ink line,
+ * CREASE_INK of the outline's width, where both pixels face the eye at least CREASE_FACING (the
+ * cosine): none at a rim. The user, 2026-12-17 (ink outlines after a comic reference): a sharp
+ * crease draws dark ink, no longer a light line (demo/pixel's way, 0.35 brighter); CREASE_MIN,
+ * the map's, 0.15 (1 - cos 32 degrees) so more panel breaks draw; the bodies' 1 - cos 40
+ * degrees: the armour's panels and the boxes' edges turn more, the facets of a smooth head less (demo/pixel's 0.125 lit every facet of the face, its 3 times for skin none).
+ */
+export const CREASE_MIN = 0.15;
+export const CREASE_INK = 0.6;
+/**
+ * How many pixels off the crease's normal is read on the map (edges.ts): 2, so a bevelled edge
+ * whose turn spreads over two fine pixels draws (the user, 2026-12-17: the parapet's edges). The
+ * bodies (the runners, the held weapons) keep the next pixel's and CREASE_BODY, 1 - cos 40
+ * degrees: over two pixels, or at 0.15, a face's facets and a foe 10 m off drew specks.
+ */
+export const CREASE_SPAN = 2;
+export const CREASE_BODY = 0.23;
 export const CREASE_FACING = 0.35;
 /**
  * Which of the two pixels on each side of a crease draws it, so it is one pixel wide and unbroken:
@@ -46,10 +62,27 @@ export const CREASE_TIE = 0.05;
 export const CREASE_BIAS = [0.31, 1, 0.57];
 /**
  * The lines fade out with the distance, from FADE_NEAR to FADE_FAR metres, where the haze has
- * the far roofs: a line there would draw what the fog hides.
+ * the far roofs: a line there would draw what the fog hides. The user, 2026-12-17 (ink outlines
+ * after a comic reference): they fade later, from 50 to 140 m (40 to 120 before; 60 to 160 drew
+ * the far facades' windows as black dots from the wide camera), so the ink
+ * still reads at mid-range.
  */
-export const FADE_NEAR = 40;
-export const FADE_FAR = 120;
+export const FADE_NEAR = 50;
+export const FADE_FAR = 140;
+/**
+ * The ink drawn at the canvas's resolution (the user, 2026-12-17: smooth lines, thicker than an
+ * art pixel, after a comic reference; then bolder, 5 px near, thinning out to 80 m, not 3 to 40 m): the edges pass (edges.ts) marks each art pixel on a line
+ * with its width, in the picture's alpha; the scale-up pass (upscale.ts) sums a Gaussian of
+ * INK_SIGMA art pixels round each marked pixel, weighted so a straight line comes out at its
+ * width, and inks where the sum passes 1, its border smoothed over one canvas pixel. The
+ * width, in CSS pixels: INK_WIDE up to INK_CLOSE metres, thinning to INK_THIN at INK_DISTANT, then
+ * the fade above. Under a device pixel the line keeps that width and lightens instead.
+ */
+export const INK_WIDE = 5;
+export const INK_THIN = 1;
+export const INK_CLOSE = 4;
+export const INK_DISTANT = 80;
+export const INK_SIGMA = 0.9;
 /** The enemies a frame marks with their team's colour (render/pixel/marks.ts), the nearest first. */
 export const FOES = 16;
 /** A foe's pixels: within FOE_REACH metres of his axis (his arms and his gun), from his feet to his head and a little over. */

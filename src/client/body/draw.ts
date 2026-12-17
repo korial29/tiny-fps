@@ -32,6 +32,8 @@ import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor/wear';
+import { COVER } from '../armor/regions/types';
+import { rankedOf } from '../armor/rank/pieces';
 import { liveryOf } from '../deathmatch/livery';
 import { HARPOON_GONE, HARPOON_OUT } from '../hunter/harpoon/constants';
 import { REGION, palette } from '../skin/head';
@@ -87,8 +89,12 @@ export const drawOf =
       palmsOf(s, st.palms);
       // An armoured suit (see palette()): its gloves cover the fingers too; white armour in space,
       // else in the team's colour.
-      const suit = !!st.world?.def.armor && !st.ninja && !st.xeno && !st.hunter;
       const helmets = !!st.world?.def.helmets;
+      // A ranked marine's or ninja's own plates are his rank's (soldier/draw.ts): none, his jacket.
+      const ranked = st.xeno || st.hunter ? undefined : rankedOf(st.rank);
+      const cover = ranked?.cover ?? COVER.ALL;
+      const armour = !!st.world?.def.armor && (!!(cover & ~COVER.HEAD) || helmets);
+      const suit = armour && !st.ninja && !st.xeno && !st.hunter;
       const role = st.ninja ? ROLE.NINJA : st.hunter ? ROLE.HUNTER : undefined;
       const { plate, accent, breast } = liveryOf(color, role, helmets);
       const colors = palette(
@@ -136,7 +142,7 @@ export const drawOf =
         }
       }
       // The ninja's own plates in his team's colour (soldier.ts).
-      if ((st.world?.def.armor && !st.xeno && !st.hunter) || st.ninja) {
+      if ((armour && !st.xeno && !st.hunter) || st.ninja) {
         armor(
           out,
           from,
@@ -145,10 +151,11 @@ export const drawOf =
           plate,
           st.ninja,
           accent,
-          !st.world?.def.armor,
+          !armour,
           view,
           helmets && !st.ninja,
           breast,
+          cover,
         );
       }
       // The shoulder bells of the plated suit, as the others wear them (soldier/gear.ts): its
@@ -156,7 +163,7 @@ export const drawOf =
       // own view showed the suit through gaps beside the chest plate (the user, 2026-12-08). Not
       // the ninja's pads: they stand up beside the neck, a few centimetres from the eye, and the
       // near plane cut them looking down.
-      if (suit) {
+      if (suit && cover & COVER.ARMS) {
         kit.ninja.pads(out, s, st.build, plate ?? WHITE, true, accent, false, pieces, true, true);
       }
       if (st.hunter) {

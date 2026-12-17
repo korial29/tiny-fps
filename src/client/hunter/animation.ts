@@ -307,8 +307,10 @@ export const hunterRig = (
   lod: 0 | 1 | 2,
   skip: (name: string) => boolean = () => false,
   talon = false,
+  /** The armour pieces `skip` leaves him (COVER, armor/rank/): another rig per set, all by default. */
+  cover = 15,
 ): HunterRig => {
-  const at = lod + 3 * +talon;
+  const at = lod + 3 * +talon + (cover == 15 ? 0 : 6 * (cover + 1));
   if (rigs[at]) {
     return rigs[at]!;
   }

@@ -32,12 +32,14 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
   // on its own skin, corner for corner.
   const { t, l } = s;
   const v = s.u ?? s.v;
-  const r: Recipe = { c: [], t: [] };
+  const r: Recipe = { c: [], t: [], on: [] };
   if (!l) {
     return r;
   }
   /** The region of the triangles added now: -1 for the scratches. */
   let at = -1;
+  /** The region the triangles added now lie on: `at`'s, a scratch's plate's. */
+  let on = -1;
   /** The corners turned (TURN) of the skin triangle the triangles added now are cut out of. */
   let flat = 0;
   const add = (
@@ -72,6 +74,7 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
       r.c.push(k, c[3], c[4], c[5], offs[i], g[0], g[1], g[2], c[6], c[7], c[8]);
     });
     r.t.push(col[0], col[1], col[2], layer, wall | flat, at);
+    r.on!.push(at < 0 ? on : at);
   };
   /** A corner at rest set `d` off along its rest normal: to wind the walls out. */
   const lift = (c: Corner, d: number) => {
@@ -319,7 +322,8 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
   flat = 0;
   if (fine) {
     yield;
-    scratchesOn(s, add, moulds, g => (at = g));
+    scratchesOn(s, add, moulds, (g, o) => ([at, on] = [g, o]));
+    on = -1;
     at = -1;
   }
   return r;

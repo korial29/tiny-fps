@@ -18,7 +18,8 @@ deathmatch pistol, ammo packs as below.
 In a ranked room a player's permanent rank, from 1 (Recruit) to 10 (General), comes with the join
 (`{ t: 'join', rank }`, clamped, 1 by default; a bot's from `Rules.botSkill`, `botRank()`), and
 the roster carries it for everyone (`PlayerInfo.rank`, and `ranked: true` for the room). Every
-spawn and respawn gives the rank's weapons full, its health and, from rank 9, one armour
+spawn and respawn gives the rank's weapons full, its health and its armour (one point at rank 2, 2 at 5, 3 at 9: `armorOf()`,
+`piecesOf()`; the user, 2026-12-17)
 (`kitOf(role, def, rank)` and `grant()` in `src/shared/rank/index.ts`; the numbers in
 `src/shared/rank/data.ts`):
 
@@ -30,7 +31,8 @@ spawn and respawn gives the rank's weapons full, its health and, from rank 9, on
 - Health: +2 at rank 4 and +2 at rank 8 (`hpMaxOf()`): the fifth bit of hp is bit 7 of the
   snapshot's `ram` byte.
 
-A ranked room lays no rack (`World.ranked`: `racksOf()` gives none to the pickups, the bots and the
+A ranked room lays no armour vest either (`vestsOf()`): the rank gives the armour, full at every
+respawn; the super armour plates stay. It lays no rack (`World.ranked`: `racksOf()` gives none to the pickups, the bots and the
 client's drawing), lays `WorldDef.rankPlates` (Seraphfall's forge islets), keeps the class for a
 whole match (a new one on the end screen only, the looks at any time), and an ammo pack fills every
 weapon of the rank he carries back to what the spawn gives (`refill()`). The client shows the XP

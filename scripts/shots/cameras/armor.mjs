@@ -1,0 +1,70 @@
+// The ranked marine's armour (the user, 2026-12-17: none at rank 1, the combat helmet from rank 2,
+// the chest plate from 5, the shoulder pads from 9; armor/rank/): the same fixed views at each
+// rank, his own eyes at the lowest and the highest, and the character screen's picture. Each
+// camera's `rank` dresses him (demo/shots.ts); a tree from before draws the map's armour.
+const RANKS = [1, 2, 5, 9];
+// From ahead on his left and from behind on his right, three quarters, 4.5 m, the whole body.
+const FRONT = { orbit: { away: 4.5, fov: 26, deg: 35, eye: 1.4, at: 1.0 } };
+const BACK = { orbit: { away: 4.5, fov: 26, deg: -145, eye: 1.4, at: 1.0 } };
+// The head and shoulders close, from ahead on his left and from behind on his left.
+const HEAD = { orbit: { away: 1.6, fov: 30, deg: 35, eye: 1.6, at: 1.5 } };
+const NAPE = { orbit: { away: 1.6, fov: 30, deg: 150, eye: 1.6, at: 1.5 } };
+
+const cams = {};
+for (const rank of RANKS) {
+  cams[`front${rank}`] = { ...FRONT, rank };
+  cams[`back${rank}`] = { ...BACK, rank };
+}
+for (const rank of [2, 9]) {
+  cams[`head${rank}`] = { ...HEAD, rank };
+  cams[`nape${rank}`] = { ...NAPE, rank };
+}
+for (const rank of [1, 9]) {
+  cams[`fplevel${rank}`] = { fp: { pitch: 0, fov: 70 }, rank };
+  cams[`fpdown${rank}`] = { fp: { pitch: -0.6, fov: 70 }, rank };
+}
+for (const rank of [1, 5, 9]) {
+  cams[`menu${rank}`] = { portrait: true, rank };
+}
+
+// The woman marine's helmet (her hair under it), and the ninja's and the Hunter's pieces in their
+// own styles, each camera dressing the runner as that character (demo/shots.ts Fly.as).
+const WOMAN = { role: 'marine', body: 1 };
+for (const rank of [1, 2]) {
+  cams[`fhead${rank}`] = { ...HEAD, rank, as: WOMAN };
+  cams[`fnape${rank}`] = { ...NAPE, rank, as: WOMAN };
+}
+cams.ffront9 = { ...FRONT, rank: 9, as: WOMAN };
+// The Hunter stands 2.2 m: the same views moved up and back to hold him whole.
+const TALL = { orbit: { ...FRONT.orbit, away: 5.6, eye: 1.6, at: 1.15 } };
+const TALL_BACK = { orbit: { ...BACK.orbit, away: 5.6, eye: 1.6, at: 1.15 } };
+const TALL_HEAD = { orbit: { ...HEAD.orbit, away: 2.2, eye: 1.95, at: 1.75 } };
+for (const role of ['ninja', 'hunter']) {
+  const as = { role, body: 0 };
+  const n = role[0];
+  const [front, back, head] = role == 'hunter' ? [TALL, TALL_BACK, TALL_HEAD] : [FRONT, BACK, HEAD];
+  for (const rank of RANKS) {
+    cams[`${n}front${rank}`] = { ...front, rank, as };
+    cams[`${n}back${rank}`] = { ...back, rank, as };
+  }
+  for (const rank of [1, 2]) {
+    cams[`${n}head${rank}`] = { ...head, rank, as };
+  }
+  cams[`${n}fplevel1`] = { fp: { pitch: 0, fov: 70 }, rank: 1, as };
+  cams[`${n}fplevel9`] = { fp: { pitch: 0, fov: 70 }, rank: 9, as };
+  cams[`${n}fpdown1`] = { fp: { pitch: -0.6, fov: 70 }, rank: 1, as };
+  cams[`${n}fpdown9`] = { fp: { pitch: -0.6, fov: 70 }, rank: 9, as };
+  cams[`${n}menu1`] = { portrait: true, rank: 1, as };
+  cams[`${n}menu9`] = { portrait: true, rank: 9, as };
+}
+
+export default {
+  kind: 'scene',
+  page: { role: 'marine', body: 0 },
+  cams,
+  scenes: {
+    // His own eyes at rank 1 and 9, the pistol in hand (model.mjs's fp scene).
+    fp: { cams: 'fplevel1,fpdown1,fplevel9,fpdown9', set: 'ammo:30' },
+  },
+  defaults: [...RANKS.map(r => `front${r}`), ...RANKS.map(r => `back${r}`)],
+};

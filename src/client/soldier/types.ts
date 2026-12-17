@@ -1,3 +1,4 @@
+import type { Ranked } from '../armor/rank/pieces';
 import type { Hold } from '../ninja/pose';
 import type { Wind } from '../ninja/clock';
 import type { Reel } from '../ninja/kusarigama/beat';
@@ -222,6 +223,10 @@ export interface Dress {
   isHunter: boolean;
   helmets: boolean;
   plated: boolean;
+  /** A ranked marine's armour (rankedOf()): his rank's pieces; absent elsewhere. */
+  ranked?: Ranked;
+  /** The suit's plates worn (COVER): all but on a ranked marine. */
+  cover: number;
   armored: boolean;
   plate?: number[];
   /** Where he wears `color`. */

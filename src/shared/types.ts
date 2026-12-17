@@ -38,8 +38,8 @@ export interface PlayerInfo {
   of?: number;
 }
 
-/** What a player picks on the title screen: his body, his skin, his haircut and his class (PlayerInfo's). */
-export type Choice = Pick<PlayerInfo, 'body' | 'tone' | 'hair' | 'role'>;
+/** What a player picks on the title screen: his body, his skin, his haircut and his class (PlayerInfo's); in a ranked room his rank too, whose armour he wears. */
+export type Choice = Pick<PlayerInfo, 'body' | 'tone' | 'hair' | 'role' | 'rank'>;
 
 /** The characters a player can be (PlayerInfo.body, the join's `body`): the look only, the game is the same for both. */
 export const BODY = { MALE: 0, FEMALE: 1 } as const;

@@ -219,6 +219,9 @@ export const platesOf = (w: World): Vec3[] => [
   ...((w.ranked && w.def.rankPlates) || []),
 ];
 
+/** The armour pickups `w` lays: the map's, none in a ranked room, where the rank gives the armour. */
+export const vestsOf = (w: World): Vec3[] => (w.ranked ? [] : (w.def.vests ?? []));
+
 /** The teams' racks of `w`, as TeamDef has them: none in a ranked room. */
 export const racksOf = (w: World): readonly TeamDef[] => (w.ranked ? [] : w.def.teams);
 

@@ -20,6 +20,7 @@ import { crawlerKeys } from '../survival/crawler/latch';
 import { zombies } from '../survival/crawler/zombie';
 import { NOBODY } from '../types';
 import type { Conn, Rover } from '../types';
+import { vestsOf } from '../world';
 import { SORTIE_AFTER, WATCH, BOT_NAMES, BOT_ROLES, evenRole, smallerTeam } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -35,14 +36,8 @@ export const thinking = {
       // An escort takes none of its team's roles (squad()): it follows its owner.
       ...(q.bot && !isEscort(q) ? { bot: true } : {}),
     }));
-    const {
-      packs = [],
-      ammo = [],
-      cells = [],
-      vests = [],
-      furies = [],
-      plates = [],
-    } = this.world.def;
+    const { packs = [], ammo = [], cells = [], furies = [], plates = [] } = this.world.def;
+    const vests = vestsOf(this.world);
     const health = packs.filter((_, k) => !this.gone[k]);
     // The power-ups there now, by their place in `gone` (duel.ts heal()): the super armour only to
     // a class that wears armour.

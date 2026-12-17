@@ -4,6 +4,8 @@ import { kindOf } from '../survival/crawler/kin';
 import { LIMB } from '../../shared/types';
 import { PAD } from '../armor/regions/colours';
 import { armor } from '../armor/wear';
+import { COVER } from '../armor/regions/types';
+import { rankedOf } from '../armor/rank/pieces';
 import { smokes } from './cigar';
 import { inv } from '../body/constants';
 import { liveryOf } from '../deathmatch/livery';
@@ -104,6 +106,12 @@ export const soldier = (
   // down its spine in the team's colour; no armour, hair or helmet.
   const xeno = picked?.role === ROLE.XENO;
   helmets &&= !xeno && !isHunter;
+  // In a ranked room the marine wears his rank's pieces alone (the user, 2026-12-17): the plates
+  // they bring (COVER), the bells with the shoulder pads; without a plate, the jacket of a map with
+  // no armour. The astronaut keeps his space suit and helmet.
+  const ranked = xeno ? undefined : rankedOf(picked?.rank);
+  const cover = ranked?.cover ?? COVER.ALL;
+  armored &&= !!(cover & ~COVER.HEAD) || helmets;
   const plated = armored && !xeno && !isHunter;
   armored &&= !ninja && !xeno && !isHunter;
   const livery = liveryOf(color, picked?.role, helmets);
@@ -205,7 +213,16 @@ export const soldier = (
         colors,
         face,
         armour
-          ? { fine: lod > 2, plate, accent, ninja, bare: !plated, astro: helmets && !ninja, breast }
+          ? {
+              fine: lod > 2,
+              plate,
+              accent,
+              ninja,
+              bare: !plated,
+              astro: helmets && !ninja,
+              breast,
+              cover,
+            }
           : undefined,
         hood,
         p.id,
@@ -237,6 +254,7 @@ export const soldier = (
         undefined,
         helmets && !ninja,
         breast,
+        cover,
       );
     }
   };
@@ -262,6 +280,8 @@ export const soldier = (
     plate,
     livery,
     marine,
+    ranked,
+    cover,
     blade,
     carry,
   };
@@ -328,7 +348,7 @@ export const soldier = (
       const detail = Math.min(lod, 1) as HunterLod;
       const joints = kit.hunter.hunterPose(s.pos, s.rot, [p.x, p.y, p.z], yaw, hunterAt);
       // A zombie's talons on his own hands (hunter(), body/glove.ts 'hide-talon').
-      const rig = hunterPieces(detail, kindOf(p.id) === KIND.ZOMBIE);
+      const rig = hunterPieces(detail, kindOf(p.id) === KIND.ZOMBIE, cover);
       /** His pieces and bands on the joints that `has` takes, in the pose `at`. */
       const put = (at: Pick<typeof s, 'pos' | 'rot'>, has: (joint: number) => boolean) => {
         for (const band of rig.bands) {
@@ -356,7 +376,7 @@ export const soldier = (
           if (piece.cannon) {
             const [hinge, q] = cannonOf(at.pos[J.CHEST], at.rot[J.CHEST], p, r.cannon);
             rigid(
-              hunterKey(detail, piece),
+              hunterKey(detail, piece, cover),
               hinge,
               q,
               (o, position, rotation) => placeHunterPart(o, piece.vertices, position, rotation),
@@ -382,7 +402,7 @@ export const soldier = (
             continue;
           }
           rigid(
-            hunterKey(detail, piece),
+            hunterKey(detail, piece, cover),
             on,
             q,
             (o, position, rotation) => placeHunterPart(o, piece.vertices, position, rotation),

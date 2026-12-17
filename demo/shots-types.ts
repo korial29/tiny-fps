@@ -28,7 +28,8 @@ export type Cam =
         feel?: boolean;
         bare?: boolean;
       };
-    };
+    }
+  | { portrait: true };
 /**
  * A bomb in flight before the camera (Cam's `fly`), and PlayerState fields set `then[0]` seconds
  * after the reset (`then`). `see`: a vision on, the xenomorph's ('xeno') or the Hunter's mode (1, 2),
@@ -40,6 +41,10 @@ export type Fly = {
   then?: [number, Record<string, number | boolean>];
   see?: 'xeno' | number;
   fx?: [number, 'smoke' | 'boom', Vec3][];
+  /** The runner wears the armour of this rank, as a ranked room's (armor/rank/); absent, the map's. */
+  rank?: number;
+  /** The runner dressed as another character than the page's (Config's role and body), for this camera. */
+  as?: { role?: string; body?: number };
 };
 export type Config = {
   map?: string;

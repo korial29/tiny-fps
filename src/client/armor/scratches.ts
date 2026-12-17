@@ -46,7 +46,8 @@ export const scratchesOn = (
     moulded?: Moulded[],
   ) => void,
   moulds: (((c: Corner, k: number) => Moulded) | undefined)[],
-  tag: (g: number) => void,
+  /** The region the triangles added next are tagged with (-1: a scratch), and the plate they lie on. */
+  tag: (g: number, on: number) => void,
 ) => {
   const { t, l } = s;
   const v = s.u ?? s.v;
@@ -155,7 +156,7 @@ export const scratchesOn = (
     );
     const pick = (...i: number[]) => ms && i.map(j => ms[j]);
     const top = offs.map(o => o + raise);
-    tag(mark ? g : -1);
+    tag(mark ? g : -1, g);
     add(
       [cs[0], cs[1], cs[2]],
       [top[0], top[1], top[2]],

@@ -2,6 +2,10 @@ import { LIMB } from '../../shared/types';
 import { KIND } from '../../shared/survival/crawler/data';
 import { crawled, kindOf } from '../survival/crawler/kin';
 import { PAD } from '../armor/regions/colours';
+import { COVER } from '../armor/regions/types';
+import { WHITE } from '../armor/regions/table';
+import { helmetOn } from '../armor/rank/helmet';
+import { hachiganeOn } from '../armor/rank/hachigane';
 import { cigar, smokes } from './cigar';
 import { HEAD_SCALE, styleOf } from '../hair/constants';
 import { hair, sway } from '../hair/assemble';
@@ -35,10 +39,16 @@ export const gear = (d: Dress) => {
     armored,
     plate,
     livery,
+    ranked,
+    cover,
   } = d;
+  // A ranked marine's combat helmet (armor/rank/): not under a space helmet, which wins.
+  const helmed = !!ranked?.helmet && !helmets && !ninja && !isHunter && r.cut?.limb !== LIMB.HEAD;
+  // The ninja's is a steel plate on a band over his brow (armor/rank/hachigane.ts).
+  const banded = !!ranked?.helmet && !helmets && ninja && r.cut?.limb !== LIMB.HEAD;
   const { p } = r;
   // Her hair, on her head while it is on her; tucked in under a helmet or the ninja's hood.
-  if (build && !helmets && !ninja && !xeno && !isHunter && r.cut?.limb !== LIMB.HEAD) {
+  if (build && !helmets && !helmed && !ninja && !xeno && !isHunter && r.cut?.limb !== LIMB.HEAD) {
     const from = out.length;
     hair(
       out,
@@ -67,8 +77,8 @@ export const gear = (d: Dress) => {
       dissolve(out, from, k);
     }
   }
-  // The ninja's pads and collar; the marine's shoulder bells.
-  if (plated) {
+  // The ninja's pads and collar; the marine's shoulder bells, which come with his shoulder pads.
+  if (plated && cover & COVER.ARMS) {
     const from = out.length;
     const n0 = gpu?.length ?? 0;
     kit.ninja.pads(
@@ -131,6 +141,28 @@ export const gear = (d: Dress) => {
       hose(out, s.pos[J.HEAD], s.rot[J.HEAD], s.pos[J.CHEST], s.rot[J.CHEST], lod);
     }
   }
+  if (banded) {
+    const fine = Math.min(lod, 2);
+    rigid(
+      `hachigane ${fine}`,
+      s.pos[J.HEAD],
+      s.rot[J.HEAD],
+      (o, a, q) => hachiganeOn(o, a, q, fine),
+      build ? HEAD_SCALE : 1,
+      true,
+    );
+  }
+  if (helmed) {
+    const fine = Math.min(lod, 2);
+    rigid(
+      `combat ${fine} ${plate ?? WHITE}`,
+      s.pos[J.HEAD],
+      s.rot[J.HEAD],
+      (o, a, q) => helmetOn(o, a, q, plate ?? WHITE, fine),
+      build ? HEAD_SCALE : 1,
+      true,
+    );
+  }
   // The life support pack on the back of a space suit.
   if (helmets) {
     rigid(
@@ -142,7 +174,7 @@ export const gear = (d: Dress) => {
       true,
     );
   }
-  if (armored) {
+  if (armored && cover & COVER.LEGS) {
     rigid(
       `crotch ${plate} ${build}`,
       s.pos[J.PELVIS],

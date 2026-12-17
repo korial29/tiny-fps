@@ -17,6 +17,7 @@ import type { WorldDef } from '../../shared/world';
 import { TONES } from '../face/features';
 import { CAST, HAIR_NAMES, swatch } from './text';
 import { loadProfile } from '../profile/store';
+import { rankOf } from '../../shared/rank/ladder';
 import { BARE, PORTRAIT, backing, createRenderer, decor, warmSteps } from '../render';
 import { stepwise } from '../render/tasks';
 import { onPixel, pixelOn, setPixel } from '../options/pixel';
@@ -94,12 +95,12 @@ const idOf = (role: number) => 10 + role;
 /** Pictures a second at most: the runner breathes, nothing more. */
 const HZ = 30;
 /** The whole runner, feet to head, in a picture about as wide as high (the Hunter has his own in portrait()). */
-const FULL: Shot = { ...PORTRAIT, eye: 0.95, away: 3.9, turn: -0.35, fov: 30 };
+export const MENU_SHOT: Shot = { ...PORTRAIT, eye: 0.95, away: 3.9, turn: -0.35, fov: 30 };
 /**
  * The weapon each class holds in its big picture (the user, 2026-11-24): the marine's assault
  * rifle, the ninja's katana, the Hunter's wrist blades; the others empty-handed.
  */
-const ARMED: Partial<Record<number, Partial<Shot>>> = {
+export const MENU_ARMS: Partial<Record<number, Partial<Shot>>> = {
   // The rifle low, at the ready, rather than aimed at the camera.
   [ROLE.MARINE]: {
     hold: { rifle: RIFLE_CLIP, clip: RIFLE_CLIP, rifled: true, pitch: -0.2 },
@@ -382,7 +383,9 @@ export const createLobby = (
   const seen = new ResizeObserver(fit);
   seen.observe(figure);
   const color = teamColor(0);
-  const lookOf = (role: number): Choice => ({ ...c, role });
+  // A ranked room's player wears his rank's armour (the user, 2026-12-17), here as in the match.
+  const grade = ranked ? { rank: rankOf(xp) } : {};
+  const lookOf = (role: number): Choice => ({ ...c, role, ...grade });
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
     if (!rd || !picture.height) {
@@ -403,9 +406,9 @@ export const createLobby = (
     }
     if (now >= next || !shown) {
       next = Math.max(next, now - 1000 / HZ) + 1000 / HZ;
-      const drew = rd.portrait(picture, me(c.role!), buildOf(c, def), color, c, {
-        ...FULL,
-        ...ARMED[c.role!],
+      const drew = rd.portrait(picture, me(c.role!), buildOf(c, def), color, lookOf(c.role!), {
+        ...MENU_SHOT,
+        ...MENU_ARMS[c.role!],
       });
       if (drew && !shown) {
         shown = true;
@@ -522,7 +525,7 @@ export const createLobby = (
     paint(at, draw) {
       if (!gone && picture.height && at >= next) {
         next = Math.max(next, at - 1000 / HZ) + 1000 / HZ;
-        if (draw(picture, c, { ...FULL, ...ARMED[c.role!] })) {
+        if (draw(picture, c, { ...MENU_SHOT, ...MENU_ARMS[c.role!] })) {
           loader.hidden = true;
         }
       }

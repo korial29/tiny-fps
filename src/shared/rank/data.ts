@@ -61,9 +61,20 @@ export const HP_STEPS: readonly (readonly [rank: number, hp: number])[] = [
   [8, 2],
 ];
 
-/** From this rank a class that wears armour (Kit.gear) spawns with SPAWN_ARMOR of it (the user, 2026-12-16). */
-export const ARMOR_RANK = 9;
-export const SPAWN_ARMOR = 1;
+/** The armour pieces a rank adds, each worth one point of armour. */
+export type ArmorPiece = 'helmet' | 'chest' | 'shoulders';
+
+/**
+ * The armour comes from the rank, no longer from the maps' vests (the user, 2026-12-17): a class
+ * that wears armour (Kit.gear) spawns with every piece of its rank, each a point (ARMOR_MAX 3):
+ * the helmet at rank 2, the chest plate at 5, the shoulder pads at 9. The renderer draws the
+ * pieces of piecesOf().
+ */
+export const ARMOR_STEPS: readonly (readonly [rank: number, piece: ArmorPiece])[] = [
+  [2, 'helmet'],
+  [5, 'chest'],
+  [9, 'shoulders'],
+];
 
 /**
  * A bot's rank from its skill (Rules.botSkill, 0 to SKILL_TOP): 1 at 0, RANK_MAX at the top

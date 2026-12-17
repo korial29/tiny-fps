@@ -1,4 +1,5 @@
 // The named targets: a model or a map, its page parameters and its fixed cameras.
+import armor from './armor.mjs';
 import astro from './astro.mjs';
 import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
@@ -31,6 +32,7 @@ export const TARGETS = {
   farfoe40,
   farfoe70,
   astro,
+  armor,
   ninja,
   marine,
   hunter,

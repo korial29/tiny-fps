@@ -30,7 +30,7 @@ import { modeOf } from '../mode';
 import { isSurvival } from '../survival';
 import { FALL, LIMB, MODE } from '../types';
 import { infest } from '../survival/crawler/zombie';
-import { platesOf } from '../world';
+import { platesOf, vestsOf } from '../world';
 import { FREE } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -122,7 +122,9 @@ export const duelling = {
    * carries the result and the predictor replays its unacked inputs on it.
    */
   heal(this: Room, players: Player[]): void {
-    const { packs = [], ammo = [], cells = [], vests = [], furies = [] } = this.world.def;
+    const { packs = [], ammo = [], cells = [], furies = [] } = this.world.def;
+    // A ranked room has no vest: its rank gives the armour (vestsOf()).
+    const vests = vestsOf(this.world);
     // A ranked room's super armours too (platesOf()).
     const plates = platesOf(this.world);
     // A double damage runs out.

@@ -92,6 +92,10 @@ export const animate = (
     // A roster that says another body or look than the one drawn (it came after him): a new runner.
     const old = book.get(p.id);
     const r = old?.build == build && same(old.look, look) ? old : undefined;
+    // A promotion changes his armour, not the runner (same() leaves the rank out).
+    if (r && look) {
+      r.look = look;
+    }
     const seat = seatOf(p, rovers);
     if (r) {
       r.seat = seat;

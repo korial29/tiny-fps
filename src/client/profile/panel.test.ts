@@ -29,6 +29,9 @@ describe("the preview's rank panel", () => {
     expect(r.slice(6)).toEqual([
       ['+2 HP', 'rank 4', false],
       ['+2 HP', 'rank 8', false],
+      ['Helmet (+1 armour)', 'rank 2', true],
+      ['Chest plate (+1 armour)', 'rank 5', false],
+      ['Shoulder pads (+1 armour)', 'rank 9', false],
       ['Escort soldier', 'rank 8', false],
     ]);
   });

@@ -372,7 +372,10 @@ const LAZY = {
   // (shared/rank/, the client's kit by rank; +86 B, 158,040 B measured locally over 157,954 B on
   // master, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of
   // 2026-12-10, 2026-12-16); before 158,080 B.
-  weapons: 158_464,
+  // 160,000 B: +1,536 B for the ranked armour's pieces on the marine, ninja and Hunter models
+  // (armor/rank/; 159,719 B measured in CI over 157,888 B on master, +1,831 B; raised under 3 KB
+  // without asking, the user's rule of 2026-12-10, 2026-12-17); before 158,464 B.
+  weapons: 160_000,
   // Survival's crawlers and zombies (survival/survival.ts, loaded by survival/kit.ts for that game
   // alone; the user, 2026-12-13: their own chunk, of about 13 KB). 14,336 B: 13,864 B as first built,
   // room left for CI's 300 B.

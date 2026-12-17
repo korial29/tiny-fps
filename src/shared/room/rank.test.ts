@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { AMMO_BACK, AMMO_MAX, GUN_MAG, PACK_HP, RAIL_MAX, RIFLE_MAX } from '../constants/guns';
 import { TICK_HZ } from '../constants/core';
 import { DOWN_TICKS } from '../constants/guns';
-import { HP_MAX } from '../constants/health';
+import { ARMOR_MAX, HP_MAX } from '../constants/health';
 import { FLAK_MAX } from '../flak/constants';
 import { ROLE } from '../kit';
 import { STILL } from '../physics';
@@ -53,6 +53,46 @@ const setup = (rules: Partial<Rules> = {}, def = PACKED) => {
   return { room, join, state };
 };
 
+/** PACKED with an armour vest apart from the spawns. */
+const VESTED: WorldDef = { ...PACKED, vests: [[-20, 1, 40]] };
+
+describe('armour from the rank (the user, 2026-12-17)', () => {
+  const stand = (room: Room, c: Peer, state: PlayerState, armor: number) => {
+    Object.assign(state, STILL, { x: -20, y: 1, z: 40, ground: true, armor });
+    room.receive(c, input(0));
+    room.tick();
+  };
+
+  it('spawns with the rank’s armour and takes it back full at every respawn', () => {
+    const { room, join, state } = setup({}, VESTED);
+    const [r1, r2, r5, r9] = [1, 2, 5, 9].map(rank => join({ rank }));
+    expect([r1, r2, r5, r9].map(c => state(c).armor)).toEqual([0, 1, 2, 3]);
+    state(r5).armor = 0;
+    room['harm'](room['peers'].get(r5)!, Infinity);
+    for (let k = 1; k <= DOWN_TICKS + 1; k++) {
+      room.receive(r5, input(k));
+      room.tick();
+    }
+    expect(state(r5)).toMatchObject({ down: 0, armor: 2 });
+  });
+
+  it('lays no vest in a ranked room: the pickup gives nothing', () => {
+    const { room, join, state } = setup({}, VESTED);
+    const c = join({ rank: 5 });
+    expect(room['gone']).toHaveLength(room.spots().length);
+    stand(room, c, state(c), 0);
+    expect(state(c).armor).toBe(0);
+  });
+
+  it('still lays the vest in a room that is not ranked', () => {
+    const { room, join, state } = setup({ ranked: false }, VESTED);
+    const c = join();
+    expect(state(c).armor).toBe(0);
+    stand(room, c, state(c), 0);
+    expect(state(c).armor).toBe(ARMOR_MAX);
+  });
+});
+
 describe('ranks through the room', () => {
   it('spawns a rank-1 marine with his pistol alone, a rank-10 one with all five guns and his katana', () => {
     const { join, state } = setup();
@@ -75,7 +115,7 @@ describe('ranks through the room', () => {
       rockets: ROCKET_MAX,
       blade: true,
       hp: HP_MAX + 4,
-      armor: 1,
+      armor: 3,
     });
   });
 

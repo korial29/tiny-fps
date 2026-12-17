@@ -23,7 +23,7 @@ import { ROLE, kitOf } from './kit';
 import { SURVIVAL_TIME, WAVE_BREAK, humanRole, isSurvival } from './survival';
 import { NOBODY } from './types';
 import type { Conn, Every, PlayerState, Rover, Rules } from './types';
-import { build, platesOf } from './world';
+import { build, platesOf, vestsOf } from './world';
 import type { World, WorldDef } from './world';
 import { TickStats } from './room/tickstats';
 import type { RoomStats } from './room/tickstats';
@@ -206,7 +206,8 @@ export class Room {
 
   /** The health, ammo and cell packs and the armours of the map, all there (0 ticks before each is back). */
   spots(): number[] {
-    const { packs = [], ammo = [], cells = [], vests = [], furies = [] } = this.world.def;
+    const { packs = [], ammo = [], cells = [], furies = [] } = this.world.def;
+    const vests = vestsOf(this.world);
     const plates = platesOf(this.world);
     return [...packs, ...ammo, ...cells, ...vests, ...furies, ...plates].map(() => 0);
   }

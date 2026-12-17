@@ -8,8 +8,10 @@ import type { Kit } from '../kit';
 import { SHURIKEN_HAND, SHURIKEN_MAX, SMOKES } from '../ninja/constants';
 import { REPEATER_ROCKETS } from '../repeater/constants';
 import type { PlayerState } from '../types';
-import { ARMOR_RANK, SPAWN_ARMOR, UNLOCKS, XP_RANKS } from './data';
-import { hpBonus, rankOf } from './ladder';
+import { UNLOCKS, XP_RANKS } from './data';
+import { armorOf, hpBonus, rankOf } from './ladder';
+
+export { armorOf, piecesOf } from './ladder';
 
 export type ClassKey = keyof typeof UNLOCKS;
 
@@ -118,9 +120,8 @@ export const grant = (p: PlayerState, kit: Kit): void => {
   for (const w of weaponsOf(cls, rank)) {
     arms[w](p, kit);
   }
-  if (rank >= ARMOR_RANK) {
-    p.armor = Math.max(p.armor ?? 0, SPAWN_ARMOR);
-  }
+  // Full at every spawn and respawn (the user, 2026-12-17).
+  p.armor = armorOf(rank);
 };
 
 /**

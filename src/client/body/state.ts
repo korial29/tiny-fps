@@ -36,6 +36,8 @@ export interface BodyState {
   xeno: boolean;
   /** The Hunter's wrist blades use the same deterministic cut timing as the shared blade. */
   hunter: boolean;
+  /** In a ranked room, his rank: he wears its armour (armor/rank/); absent elsewhere. */
+  rank?: number;
   /** The own player as last seen. */
   me: PlayerState | undefined;
   /**

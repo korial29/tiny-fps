@@ -1,6 +1,6 @@
 import { LIMB } from '../../../shared/types';
 import { NOTCH, FLAT } from '../fit';
-import { PART, smooth, type Region } from './types';
+import { COVER, PART, smooth, type Region } from './types';
 import { CUFF, BICEPS, castLow, cuff } from './arm';
 import {
   BRIEFS,
@@ -44,6 +44,7 @@ export const REGIONS: Region[] = [
   // middle (the user, 2026-11-13, on a picture of a trooper's armour).
   {
     part: PART.TRUNK,
+    cover: COVER.CHEST,
     cx: 0,
     y: [CHEST.y, 1.5],
     a: [-64, 64],
@@ -56,6 +57,7 @@ export const REGIONS: Region[] = [
   // round its tab; rounded (BELLY).
   {
     part: PART.TRUNK,
+    cover: COVER.CHEST,
     cx: 0,
     y: [BELLY.y, CHEST.y + CHEST.drop + CHEST.rise],
     a: [-BELLY.a, BELLY.a],
@@ -64,12 +66,13 @@ export const REGIONS: Region[] = [
     swell: belly,
   },
   // The front of each thigh down to GAP over the knee pad, the knees, the outer side of each forearm.
-  { part: PART.LEG, cx: 0.1, y: [0.585, 0.94], a: [-62, 78], high: plates },
+  { cover: COVER.LEGS, part: PART.LEG, cx: 0.1, y: [0.585, 0.94], a: [-62, 78], high: plates },
   // The ninja's shin guards (the user, 2026-11-13), from under the knee to the boot.
-  { part: PART.LEG, cx: 0.1, y: [0.17, 0.44], a: [-62, 62], alone: true },
+  { part: PART.LEG, cx: 0.1, y: [0.17, 0.44], a: [-62, 62], alone: true, cover: COVER.LEGS },
   // The knees: round (the user, 2026-11-10), domed; smaller on the leaner knee (2026-11-19).
   {
     part: PART.LEG,
+    cover: COVER.LEGS,
     cx: 0.1,
     y: [0.46, 0.57],
     a: [-60, 60],
@@ -79,6 +82,7 @@ export const REGIONS: Region[] = [
   // The forearms, down to the gloves (the user, 2026-11-10), all round the arm (2026-11-12).
   {
     part: PART.ARM,
+    cover: COVER.ARMS,
     cx: 0.222,
     y: [CUFF.wrist, CUFF.y + CUFF.rise],
     a: [-181, 181],
@@ -93,6 +97,7 @@ export const REGIONS: Region[] = [
   // The biceps' goes all round the arm too (the user, 2026-11-12).
   {
     part: PART.ARM,
+    cover: COVER.ARMS,
     cx: 0.207,
     y: [BICEPS.y[0] - BICEPS.cut, BICEPS.y[1] + BICEPS.cut],
     a: [-181, 181],
@@ -102,9 +107,18 @@ export const REGIONS: Region[] = [
     low: a => BICEPS.y[0] + BICEPS.cut * Math.cos((a * Math.PI) / 180),
     off: BICEPS.off,
   },
-  { part: PART.LEG, cx: 0.1, y: [0.6, 0.94], a: [-58, 58], face: 180, high: plates },
+  {
+    cover: COVER.LEGS,
+    part: PART.LEG,
+    cx: 0.1,
+    y: [0.6, 0.94],
+    a: [-58, 58],
+    face: 180,
+    high: plates,
+  },
   {
     part: PART.TRUNK,
+    cover: COVER.LEGS,
     cx: 0,
     y: [0.925, BRIEFS.hip],
     a: [-181, 181],
@@ -117,6 +131,7 @@ export const REGIONS: Region[] = [
   // a groove down the spine between them.
   {
     part: PART.TRUNK,
+    cover: COVER.CHEST,
     cx: 0,
     y: [1.47, 1.528],
     a: [-78, 78],
@@ -125,6 +140,7 @@ export const REGIONS: Region[] = [
   // Smaller and oval (the user, 2026-11-14: they spanned the back's top from the spine out).
   ...[-1, 1].map((k): Region => ({
     part: PART.TRUNK,
+    cover: COVER.CHEST,
     cx: 0,
     y: [BLADE.y - BLADE.h, BLADE.y + BLADE.h],
     a: [-BLADE.a, BLADE.a],
@@ -134,14 +150,23 @@ export const REGIONS: Region[] = [
   // The shoulders have a bell each (pads.ts), hers slimmer.
   // The back (the user, 2026-11-10, for Highline, where no pack covers it): a plate between the
   // shoulder blades and one on the small of the back, GAP apart.
-  { part: PART.TRUNK, cx: 0, y: [1.2, 1.4], a: [-58, 58], face: 180 },
-  { part: PART.TRUNK, cx: 0, y: [1.035, 1.2 - GAP], a: [-52, 52], face: 180 },
+  { cover: COVER.CHEST, part: PART.TRUNK, cx: 0, y: [1.2, 1.4], a: [-58, 58], face: 180 },
+  { cover: COVER.CHEST, part: PART.TRUNK, cx: 0, y: [1.035, 1.2 - GAP], a: [-52, 52], face: 180 },
   // The thigh plates go on up the hips' sides, under the briefs' strap (the user): the
   // same two plates on the trunk's skin, cut at the same angles round the leg, so the edges of each
   // run on across the border (one piece spanning both left a tab over the stripe between them).
-  { part: PART.TRUNK, cx: 0.1, y: [0.92, 0.975], a: [-62, 78], high: plates, legs: true },
+  {
+    cover: COVER.LEGS,
+    part: PART.TRUNK,
+    cx: 0.1,
+    y: [0.92, 0.975],
+    a: [-62, 78],
+    high: plates,
+    legs: true,
+  },
   {
     part: PART.TRUNK,
+    cover: COVER.LEGS,
     cx: 0.1,
     y: [0.92, 0.975],
     a: [-58, 58],
@@ -149,18 +174,35 @@ export const REGIONS: Region[] = [
     high: plates,
     legs: true,
   },
-  { part: PART.LEG, cx: 0.1, y: [0.845, 0.935], a: [-181, 181], low: legOpening, swell: seat },
+  {
+    cover: COVER.LEGS,
+    part: PART.LEG,
+    cx: 0.1,
+    y: [0.845, 0.935],
+    a: [-181, 181],
+    low: legOpening,
+    swell: seat,
+  },
   // The gusset under them (GUSSET): on the trunk, up under the briefs' strap over the hip, and
   // round the top of each thigh.
   {
     part: PART.TRUNK,
+    cover: COVER.LEGS,
     cx: 0,
     y: [0.8, BRIEFS.hip],
     a: [-181, 181],
     high: (a, c) => opening(a, c) + GUSSET.tuck,
     thin: true,
   },
-  { part: PART.LEG, cx: 0.1, y: [0.74, 0.94], a: [-181, 181], low: gusset, thin: true },
+  {
+    cover: COVER.LEGS,
+    part: PART.LEG,
+    cx: 0.1,
+    y: [0.74, 0.94],
+    a: [-181, 181],
+    low: gusset,
+    thin: true,
+  },
   // The ninja's sash (BELT), in bands (BANDS).
   ...[0, 1, 2].map((k): Region => ({
     part: PART.TRUNK,
@@ -189,6 +231,7 @@ export const REGIONS: Region[] = [
     swell: (x, y) => pecs(x, y) * FLAT,
     mould: true,
     alone: true,
+    cover: COVER.CHEST,
     rim: [0, 1, 2, 3],
     rivets: true,
     fem: !!fem,
@@ -208,6 +251,7 @@ export const REGIONS: Region[] = [
       low: a => top - VEST.lame - chevron(a),
       off: OFF - (k + 1) * VEST.step,
       alone: true,
+      cover: COVER.CHEST,
       rim: [0],
     };
   }),
@@ -230,6 +274,7 @@ export const REGIONS: Region[] = [
     low: a => VEST.y - chevron(180 - Math.abs(a)),
     mould: true,
     alone: true,
+    cover: COVER.CHEST,
     rim: [0, 1, 2, 3],
     rivets: true,
     spine: true,
@@ -246,6 +291,7 @@ export const REGIONS: Region[] = [
       low: a => top - VEST.lame - chevron(180 - Math.abs(a)),
       off: OFF - (k + 1) * VEST.step,
       alone: true,
+      cover: COVER.CHEST,
       rim: [0],
     };
   }),

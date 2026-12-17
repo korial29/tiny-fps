@@ -150,6 +150,18 @@ describe('cache', () => {
     expect(settle(parseArgs(['--pixel'])).pixel).toBe(true);
     expect(settle(parseArgs([])).pixel).toBe(false);
   });
+
+  it('sets a grain on each side, Coarse by default, and caches each grain apart', () => {
+    expect(settle(parseArgs([])).art).toBe(2);
+    expect(settle(parseArgs(['--art', '1'])).baseArt).toBe(1);
+    const o = settle(parseArgs(['--art', '1', '--base-art', '2']));
+    expect([o.art, o.baseArt]).toEqual([1, 2]);
+    expect(() => settle(parseArgs(['--art', '0.75']))).toThrow(/grain/);
+    const at = art =>
+      cacheFile('/c', 'abcdef0123456789', 'm', undefined, 'highline.base', 10, true, art);
+    expect(at(2)).toBe('/c/abcdef012345-m-none-highline.base-10-v2-pixel.json');
+    expect(at(1)).toBe('/c/abcdef012345-m-none-highline.base-10-v2-pixel-art1.json');
+  });
   it('misses another target on lookup, and never reads an old key', () => {
     const dir = mkdtempSync(join(tmpdir(), 'perf-cache-'));
     const at = target => cacheFile(dir, 'abcdef0123456789', 'm', target, 'highline.base', 10);

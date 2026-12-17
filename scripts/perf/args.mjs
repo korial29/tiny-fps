@@ -24,6 +24,8 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --port <n>            port of the server (default 5198)
   --pixel               play in the pixel-art mode (?pixel=1) on both builds; its base numbers are cached apart;
                         without it the classic render (?pixel=0), the game's default being pixel art since V3
+  --art <n>             the pixel grain on the branch (?art=): 1 Fine, 1.5 Medium, 2 Coarse (default 2)
+  --base-art <n>        the pixel grain on the base (default: --art's), to set one grain against another
   --headless            check the flow only, in headless Chrome: no GPU numbers; allowed on battery`;
 
 const FLAGS = new Set([
@@ -38,6 +40,17 @@ const FLAGS = new Set([
 ]);
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
 export const SPOT_NAMES = ['base', 'busy', 'heavy', 'close'];
+
+/** A grain the Options tab offers (options/pixel.ts PIXEL_SIZES), else `fallback` when none is given. */
+const grain = (v, fallback) => {
+  if (v === undefined) {
+    return fallback;
+  }
+  if (!['1', '1.5', '2'].includes(v)) {
+    throw new Error(`a grain is 1, 1.5 or 2, not ${v}`);
+  }
+  return +v;
+};
 
 export const parseArgs = argv => {
   const o = {};
@@ -102,6 +115,8 @@ export const settle = o => {
     cache: !o['no-cache'],
     headless: !!o.headless,
     pixel: !!o.pixel,
+    art: grain(o.art, 2),
+    baseArt: grain(o['base-art'], grain(o.art, 2)),
     out: o.out ?? '.perf',
     port: num('port', 5198, 1),
   };

@@ -69,3 +69,12 @@ export const FLAMES = 3;
 
 /** The caustics' cyan-white (GLSL), times their strength lc where the sun reaches (water.ts WET; the pixel mode's steps, render/pixel/bands.ts). */
 export const CAUSTIC_TINT = 'vec3(1.6,2.,2.2)';
+
+/**
+ * A forest seed's ruins (ruins.ts, the user, 2026-12-17: a Maya temple in ruins, weathered stone):
+ * their edges' bevel, metres; each block's shade, from a range (granite.ts paints it); the shade
+ * left at a block's foot, where damp and moss darken it over its lowest 1.5 m.
+ */
+export const BEVEL = 0.12;
+export const SHADE = [0.36, 0.5];
+export const FOOT_DAMP = 0.55;

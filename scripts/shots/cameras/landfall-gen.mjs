@@ -3,7 +3,8 @@
 // centre line z = 125), its camps, headlands, forest and spires kept; the sand between the camps
 // (z 127..199 on red's side), its boulders, debris, palms and the lagoon's islets are drawn. Blue's
 // flag is at (60, 1.3, 39), its camp's sand level at y 1.25. Never moved to flatter a result; add a
-// camera under a new name instead.
+// camera under a new name instead. A forest seed (1 in 3) moves the play inland: a plaza round a
+// pyramid in ruins at x 118..148 on the centre line, clearings and paths on red's side.
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 
 export default {
@@ -16,6 +17,10 @@ export default {
     along: free([55, 60, -40], [60, 0, 140], 70),
     // Blue's camp: in front of its flag at eye height, looking down its field to the centre line.
     camp_blue: free([60, 2.95, 46], [60, 2, 125], 75),
+    // A forest seed's plaza (gen/beach/forest/): from its west side, red's half, at eye height
+    // over the forest floor (about 4.5 m there), looking at the pyramid on the centre line. On a
+    // beach seed, the forest's mass.
+    clearing: free([121, 6.3, 141], [139, 7, 125], 75),
   },
-  defaults: ['wide', 'along', 'camp_blue'],
+  defaults: ['wide', 'along', 'camp_blue', 'clearing'],
 };

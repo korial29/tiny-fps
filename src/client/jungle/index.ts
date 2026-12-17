@@ -4,6 +4,7 @@
 // rocks past the headland's line and out in the sea, the trees and the undergrowth past EDGE.
 // Lit paint (layer -1) but the rocks: TEX.ROCK, which Landfall's shader paints as granite (granite.ts GRANITE).
 import { BUNKER, TRUNKS, WALKED, ZED } from '../../shared/beach';
+import { off } from '../../shared/beach/forest';
 import { ground, raise } from '../../shared/relief';
 import { hash } from '../../shared/maths/hash';
 import type { World, WorldDef } from '../../shared/world';
@@ -58,8 +59,12 @@ export const parts = (def: WorldDef) => {
   // near or far by their distance from the eye (instances/cull.ts).
   const trees = planter();
   const plant = trees.add;
-  // A palm on each solid trunk, leaning toward the sea, each its own.
+  // A palm on each solid trunk, leaning toward the sea, each its own; none on a forest seed's paths
+  // (shared/gen/beach/index.ts leaves their trunks out).
   TRUNKS.forEach(([x, z, r], i) => {
+    if (cove?.walked && (off(x, z, walked) < 1 || off(x, ZED - z, walked) < 1)) {
+      return;
+    }
     for (const k of [0, 1]) {
       const [s, at] = [i * 2 + k, k ? ZED - z : z];
       const lean = 1.2 + 2.6 * hash(s, 1, 70);

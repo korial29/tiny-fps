@@ -47,12 +47,13 @@ export const LAST_Z = 202;
 // and the sand (crowns stand 10 m past x 115) hide the flags from it.
 export const PYRAMID = {
   x: [137, 140] as Range,
-  half: [6, 7] as Range,
-  tiers: [3, 4] as Range,
-  tier: 1.4,
+  half: [6, 7.5] as Range,
+  // Three tiers at most: the shrine's roof, the high point, stays under the forest's crowns.
+  tiers: [2, 3] as Range,
+  tier: 1.5,
   inset: 1.2,
   stair: { half: 2, rise: 0.42, run: 0.4 },
-  shrine: { half: 2.2, wall: 0.5, h: 2.4, roof: 0.4, door: 1.1 },
+  shrine: { half: 1.8, wall: 0.4, h: 2.2, roof: 0.35, door: 0.9 },
 };
 /** How a pyramid is broken: its back's upper tiers fallen, its sides' corners, or none. */
 export const BREAKS = ['back', 'corners', 'none'] as const;

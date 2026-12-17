@@ -14,11 +14,15 @@ const woods = SEEDS.map(s => [s, generated('landfall', s)!] as const).filter(
   ([, d]) => d.cove!.walked,
 );
 
-/** The pyramid's stair, read from the ruins: the blocks as wide as it, across the centre line. */
+/** The pyramid's stair, read from the ruins: the blocks as wide as it across the centre line, from the ground up. */
 const stairOf = (def: WorldDef) => {
   const w = PYRAMID.stair.half;
   const steps = def.cove!.ruins!.filter(
-    b => Math.abs(b[2] - (MID - w)) < 1e-6 && Math.abs(b[5] - (MID + w)) < 1e-6,
+    // The shrine's roof is as wide, but a slab.
+    b =>
+      Math.abs(b[2] - (MID - w)) < 1e-6 &&
+      Math.abs(b[5] - (MID + w)) < 1e-6 &&
+      b[4] - b[1] > PYRAMID.shrine.roof + 0.1,
   );
   return {
     foot: Math.min(...steps.map(b => b[0])),

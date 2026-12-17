@@ -20,4 +20,8 @@ export interface Cove {
   sand: [Vec3, Vec3];
   /** The sea: its colour in the shallows, out deep, and what a metre of it takes of red, green and blue (water.ts WATER). */
   sea: [Vec3, Vec3, Vec3];
+  /** A forest seed's clearings and paths, both halves (forest.ts WALKED's form): absent, the hand-made glade and paths. */
+  walked?: [number, number, number, number][];
+  /** A forest seed's ruins of stone, both halves: each x0, y0, z0, x1, y1, z1 of a block, drawn bevelled (client/landfall/ruins.ts). */
+  ruins?: number[][];
 }

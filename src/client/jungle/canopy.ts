@@ -1,6 +1,7 @@
 // Landfall's forest (docs/BEACH.md): the mass of it behind the line, one lumpy sheet, and what grows on it.
 import { burn, lump as lumpAt, lying, mass, nearness } from '../../shared/beach/canopy';
-import { off } from '../../shared/beach/forest';
+import { WALKED } from '../../shared/beach';
+import { off, type Quad } from '../../shared/beach/forest';
 import { hash } from '../../shared/maths/hash';
 import { collared } from '../bunker/clear';
 import { EARTH, LEAF } from '../foliage/layers';
@@ -28,7 +29,13 @@ const FERNY = new Set(SPARSE);
  * is the undergrowth's back (some 3 m) within a few metres, the crowns of the trees further in,
  * and climbs inland. Lighter on its lumps than between them, so they read as crowns.
  */
-export const canopy = (o: number[], tufts: number[], gy: Ground, low?: number[]) => {
+export const canopy = (
+  o: number[],
+  tufts: number[],
+  gy: Ground,
+  low?: number[],
+  paths: Quad[] = WALKED,
+) => {
   const n = Math.ceil(LEN / 1.25);
   const m = ROWS.length;
   const p = new Float64Array((n + 1) * m * 4);
@@ -50,7 +57,7 @@ export const canopy = (o: number[], tufts: number[], gy: Ground, low?: number[])
       p[q + 2] = z + (hash(i, j, 62) - 0.5) * Math.min(d, 3) * (0.15 + 0.85 * ease((d - 40) / 20));
       // Where it burnt the mass is down on its own ground, not on the line's: ash, under the stumps'
       // feet. On the forest's paths and glade too, under the sand's litter, banks either side.
-      const o = off(x, z);
+      const o = off(x, z, paths);
       const b = lying(x, z, o);
       // Near them the mass is the crowns' height, no hill under it, smooth: not a cliff of facets.
       const near = nearness(o);

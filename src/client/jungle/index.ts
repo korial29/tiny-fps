@@ -38,6 +38,8 @@ export const parts = (def: WorldDef) => {
   };
   // A generated beach's field (WorldDef.cove): its boulders, red's drawn on red's ground and mirrored, as the headland's.
   const cove = def.cove;
+  // Its forest's clearings and paths, or the hand-made glade and paths.
+  const walked = cove?.walked ?? WALKED;
   const field: number[] = [];
   cove?.rocks.forEach(r => rock(field, gy, r, 4));
   const rocks = cape(gy, 0, gy).concat(
@@ -98,13 +100,13 @@ export const parts = (def: WorldDef) => {
       const far = d + 3 * h(2);
       const [x, z, k] = spot(s, far);
       // None on the forest's paths and glade (bunker/clear.ts): palms line them instead, below.
-      if (h(3) > 0.85 * k || cleared(x, z, 1.5)) {
+      if (h(3) > 0.85 * k || cleared(x, z, 1.5, walked)) {
         continue;
       }
       // Where the fire went through, what is left of it.
       const b = burn(x, z);
       if (b > 0.3) {
-        if (!cleared(x, z)) {
+        if (!cleared(x, z, 1, walked)) {
           snag(snags, gy, x, z, 1000 + row * 1000 + i);
         }
         continue;
@@ -126,7 +128,7 @@ export const parts = (def: WorldDef) => {
         h(9) < 0.75 &&
         yk > 0.3 &&
         burn(yx, yz) < 0.3 &&
-        !cleared(yx, yz, 1.5)
+        !cleared(yx, yz, 1.5, walked)
       ) {
         const ys = 0.35 + 0.25 * h(10);
         const yl = 0.4 + 0.8 * h(11);
@@ -165,7 +167,7 @@ export const parts = (def: WorldDef) => {
     }
     return true;
   };
-  WALKED.forEach(([x0, z0, x1, z1], n) => {
+  walked.forEach(([x0, z0, x1, z1], n) => {
     const sides: [number, number, number, number][] = [
       [x0, z0, x1, z0],
       [x0, z1, x1, z1],
@@ -186,7 +188,7 @@ export const parts = (def: WorldDef) => {
             az + ((bz - az) * u) / len + oz * out,
           ];
           t += 3 + 1.5 * h(2);
-          if (x < EDGE + 2 || cleared(x, z, 1.2) || burn(x, z) > 0.3 || !free(x, z)) {
+          if (x < EDGE + 2 || cleared(x, z, 1.2, walked) || burn(x, z) > 0.3 || !free(x, z)) {
             continue;
           }
           const k = cell(x, z);
@@ -210,7 +212,7 @@ export const parts = (def: WorldDef) => {
 
   // More of them in the clearing the nose made, on each side of it.
   for (const [x, z, s] of CLEARING) {
-    if (!cleared(x, z)) {
+    if (!cleared(x, z, 1, walked)) {
       snag(snags, gy, x, z, s);
     }
   }
@@ -227,7 +229,7 @@ export const parts = (def: WorldDef) => {
   for (let i = 0; i < 2 * LEN; i++) {
     const h = (k: number) => hash(i, k, 86);
     const [x, z, k] = spot((i + h(1)) / 2, -0.5 - 3 * h(2) * h(2));
-    if (h(3) < k && burn(x, z) < 0.3 && !cleared(x, z, 0.5)) {
+    if (h(3) < k && burn(x, z) < 0.3 && !cleared(x, z, 0.5, walked)) {
       // Seen from the beach: the way back across the line.
       const [, , ex, ez] = edge((i + h(1)) / 2);
       mound(low, x, gy(x, z), z, i, [-ex, -ez]);
@@ -241,7 +243,7 @@ export const parts = (def: WorldDef) => {
   for (let i = 0; i * 1.6 < LEN; i++) {
     const h = (k: number) => hash(i, k, 87);
     const [x, z, k] = spot((i + h(1)) * 1.6, 0.8 - 2.3 * h(2));
-    if (h(3) > k || burn(x, z) > 0.3 || cleared(x, z, 0.5)) {
+    if (h(3) > k || burn(x, z) > 0.3 || cleared(x, z, 0.5, walked)) {
       continue;
     }
     // Banana leaves or a fern: no round bush (the user, 2026-11-27: they read as rocks).
@@ -253,7 +255,7 @@ export const parts = (def: WorldDef) => {
   // Ferns at the foot of the banks along the paths and round the glade, one every 0.7 m, and a
   // clump of red flowers by one in three (the user, 2026-11-29): undergrowth, drawn near the eye
   // only (Decor.grass).
-  WALKED.forEach(([x0, z0, x1, z1], n) => {
+  walked.forEach(([x0, z0, x1, z1], n) => {
     for (const [ax, az, bx, bz, ox, oz] of [
       [x0, z0, x1, z0, 0, -1],
       [x0, z1, x1, z1, 0, 1],
@@ -269,7 +271,7 @@ export const parts = (def: WorldDef) => {
           ax + ((bx - ax) * t) / len + ox * out,
           az + ((bz - az) * t) / len + oz * out,
         ];
-        if (x < EDGE || cleared(x, z, 0.25)) {
+        if (x < EDGE || cleared(x, z, 0.25, walked)) {
           continue;
         }
         // Seen from the path it grows along.
@@ -283,7 +285,7 @@ export const parts = (def: WorldDef) => {
   });
 
   const far: number[] = [];
-  canopy(far, brush, gy, low);
+  canopy(far, brush, gy, low, walked);
   [brush, low, far].forEach(singe);
   return { rocks, islets: shoal, trees: trees.done(), brush, low, canopy: far, snags };
 };

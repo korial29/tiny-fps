@@ -35,6 +35,8 @@
         margin: 0 auto;
         padding: 32px 16px 40px;
         display: grid;
+        /* A shrinkable column: auto-fit cards inside must not widen it past a phone. */
+        grid-template-columns: minmax(0, 1fr);
         gap: 24px;
       }
       header {
@@ -567,11 +569,23 @@
       #games {
         grid-column: 1 / -1;
       }
-      /* Solo or multiplayer: the two cards of the first step, a big word for a picture. */
+      /* Conquest, Battle or multiplayer: the first step's cards, a big word for a picture. Conquest
+         takes the first row, featured; the other two share the second and stack on a phone. */
       #play {
-        max-width: 820px;
+        max-width: 860px;
         margin: 0 auto;
         width: 100%;
+      }
+      #play .conquest-card {
+        grid-column: 1 / -1;
+        border-color: #f7782a99;
+        box-shadow:
+          0 0 0 1px #f7782a55,
+          0 10px 40px #f7782a33;
+      }
+      #play .conquest-card .pic {
+        aspect-ratio: 16 / 5;
+        font-size: clamp(44px, 12vw, 104px);
       }
       .play-card .pic {
         display: grid;
@@ -581,7 +595,7 @@
           radial-gradient(240px 140px at 70% 30%, #f7782a55, #0000),
           radial-gradient(260px 160px at 20% 100%, #1d4a6e66, #0000), #0e151d;
         font:
-          900 clamp(56px, 11vw, 96px) / 1 system-ui,
+          900 clamp(40px, 7vw, 64px) / 1 system-ui,
           sans-serif;
         letter-spacing: 0.04em;
         color: transparent;
@@ -962,7 +976,7 @@
         <ol class="steps" id="steps" aria-label="Steps"></ol>
         <h2 id="step-title" class="step-title">How do you want to play?</h2>
       </header>
-      <section id="play" aria-label="Solo or multiplayer"></section>
+      <section id="play" aria-label="Conquest, battle or multiplayer"></section>
       <section id="lobby" aria-label="Games" hidden>
         <div class="bar">
           <h3>Games</h3>

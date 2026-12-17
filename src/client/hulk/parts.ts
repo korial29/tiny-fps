@@ -24,8 +24,10 @@ export const parts = (def: WorldDef) => {
     f();
     return o;
   };
+  // A generated beach (WorldDef.cove) has no wreck: its camps' and its field's pieces only.
+  const cove = def.cove;
   const scrap = (camp: boolean) => () => {
-    for (const p of LAYOUT.pieces) {
+    for (const p of cove?.pieces ?? LAYOUT.pieces) {
       // The crates inside the hull are the wreck's.
       const home = CAMP.includes(p.kind) && Math.abs((p.min[2] + p.max[2]) / 2 - MID) > 1;
       if (KIND[p.kind] && home == camp) {
@@ -39,6 +41,18 @@ export const parts = (def: WorldDef) => {
       }
     }
   };
+  if (cove) {
+    const none: number[] = [];
+    return {
+      cabin: none,
+      hull: none,
+      ends: none,
+      inside: none,
+      wings: none,
+      debris: made(scrap(false)),
+      camps: made(scrap(true)),
+    };
+  }
   return {
     // First: drawn before the skin and the linings, what they hide from inside is not shaded twice.
     cabin: made(cabin),

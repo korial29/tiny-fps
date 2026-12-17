@@ -51,7 +51,8 @@ export const plumes = (def: WorldDef, blazes: number[][] = []): number[] => {
   if (!o || was != blazes) {
     made.set(def, [blazes, (o = [])]);
     // Then the small fires among the burnt trees past the nose, their flames k times as big.
-    [...FIRES, ...blazes].forEach(([x, y, z, tall, r0, r1, k = 1], id) => {
+    // A generated beach's (WorldDef.cove) over its burning debris, else the wreck's.
+    [...(def.cove?.smokes ?? FIRES), ...blazes].forEach(([x, y, z, tall, r0, r1, k = 1], id) => {
       for (let h = 0; h < tall;) {
         const t = h / tall;
         const r = r0 + (r1 - r0) * t ** 0.8;

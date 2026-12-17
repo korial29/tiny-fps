@@ -7,7 +7,7 @@ import { CAUSTIC_TINT, LIFT, REFRACT } from './data';
 import { PIXEL_DEPTH, PIXEL_PLUME, PIXEL_SEA, PIXEL_SMOKE } from '../render/shader/pieces';
 
 /** A number as a GLSL float literal, to seven significant digits. */
-const glf = (v: number) => {
+export const glf = (v: number) => {
   const t = String(+v.toPrecision(7));
   return /[.e]/.test(t) ? t : `${t}.`;
 };
@@ -77,12 +77,12 @@ vec3 n=normalize(vec3(-gd.x,1,-gd.y));float fr=.02+.6*pow(clamp(1.-dot(n,V),0.,1
 ${PIXEL_SEA}float fn=vn(q*1.7+vec2(T*.12,0))*vn(q*5.-vec2(T*.2,T*.07));
 fo=smoothstep(.03+.06*fn,0.,d)+smoothstep(.3,.55,fn+.3*sin(d*14.+T*.8+3.*vn(q*.3)))*(1.-smoothstep(.05,.4,d));
 fo=min(fo,1.)*(1.-smoothstep(.3,1.2,pf)*.5);
-${PIXEL_DEPTH}vec3 tr=exp(-vec3(.42,.07,.055)*d*2.4);
+${PIXEL_DEPTH}vec3 tr=exp(-SEA_TAKE*d*2.4);
 if(Z>1.5){o=vec4(tr*(1.-fr)*(1.-fo)*(1.-fz),1);return;}
 vec4 sq=W*vec4(P,1);sq.xyz=sq.xyz*.5+.5;
 float sv=mix(texture(D,vec4(sq.xy,0,sq.z-.0004)),1.,smoothstep(.8,1.,max(max(abs(sq.x-.5),abs(sq.y-.5)),abs(sq.z-.5))*2.));
 vec3 lw=e(X*max(O.y,0.)*sv+H[0]),r=reflect(-V,n);r.y=abs(r.y)+.25;r=normalize(r);
-vec3 sc=mix(vec3(.02,.42,.5),vec3(.004,.09,.3),1.-exp(-d*.18))*lw*(1.-tr.g*tr.g);
+vec3 sc=mix(SEA_NEAR,SEA_DEEP,1.-exp(-d*.18))*lw*(1.-tr.g*tr.g);
 vec3 c=(sc*(1.-fr)+(min(K1(r,0.),1.)+sv*X*.7*pow(max(dot(n,nz(O+V)),0.),600.))*fr)*(1.-fo)+fo*.9*lw;
 c=mix(c,F.rgb,fz);if(Vn>0)c=hv(c);o=vec4(c,1);return;}`;
 
@@ -167,7 +167,11 @@ if(fo>0.){float m=.6*vn(q*.3+3.)+.4*vn(q*.9+8.);h+=fo*.05*vn(q*.9);c=mix(c,c*vec
 if(y<.42){
 if(dp>0.&&dp<6.&&pw<.1){vec2 p=q+.7*vec2(gn(q*.7+T*.12),gn(q*.7+7.-T*.1));float k=9./(1.+30.*pw);
 lc=.22*(pow(max(1.-abs(gn(mat2(.8,.6,-.6,.8)*p*1.1+T*.14)),0.),k)+pow(max(1.-abs(gn(mat2(.4,-.92,.92,.4)*p*1.7-T*.17)),0.),k))*(1.-smoothstep(.04,.1,pw))*smoothstep(0.,.3,dp)*(1.-smoothstep(1.5,6.,dp));}
-bw*=(.35+.65*smoothstep(wl+.12,wl,y))*(1.-smoothstep(0.,.1,dp));}${CHAR}}`;
+bw*=(.35+.65*smoothstep(wl+.12,wl,y))*(1.-smoothstep(0.,.1,dp));}
+#ifndef NOCHAR
+${CHAR}
+#endif
+}`;
 
 /** The wet sand's mirror, in main(), after the light: `k` the sky its normal reflects (capped, or the sun's disc shows in it as white flecks), `fr` the fresnel term; then the caustics, cyan-white, where the sun reaches (`sv`). */
 export const WET = `c+=bw*min(k,1.)*(.02+.3*fr);c*=1.+lc*sv*${CAUSTIC_TINT};`;

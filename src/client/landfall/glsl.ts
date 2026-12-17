@@ -13,8 +13,17 @@ import { GRAIN, PLUME, SKY, WATER, WET } from './water';
 /** Landfall's haze over a pixel `ds` metres from the eye, for what its own code draws (the sea, the smoke). */
 export const MIST = `1.-exp(-F.a*ds*(1.+${FOG_LAYER}*exp(${FOG_RISE}*(U-E.y))))`;
 
-/** The noises the sand reads, declared before the sky. */
+/**
+ * The noises the sand reads, declared before the sky; the sea's colours in the shallows and out
+ * deep and what a metre of it takes (water.ts WATER), the hand-made map's unless a generated
+ * beach's palette defines them (shader.ts).
+ */
 export const BEACH_HEAD = `#ifdef BEACH
+#ifndef SEA_NEAR
+#define SEA_NEAR vec3(.02,.42,.5)
+#define SEA_DEEP vec3(.004,.09,.3)
+#define SEA_TAKE vec3(.42,.07,.055)
+#endif
 float vn(vec2 p);
 float gn(vec2 p);
 #endif

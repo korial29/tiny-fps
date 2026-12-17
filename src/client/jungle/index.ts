@@ -19,7 +19,7 @@ import { fern } from './models';
 import { mound } from './mound';
 import { expand, planter } from '../palms/build';
 import { islets, spires } from './islet';
-import { cape } from './rocks';
+import { cape, rock } from './rocks';
 import { mirrorZ } from '../shape/mirror';
 import { snag } from './snag';
 /**
@@ -36,14 +36,20 @@ export const parts = (def: WorldDef) => {
     // In the hole, the bunker's roof (shared/beach/bunker.ts), level with the ground round it.
     return g > -1e9 ? g : def.station?.kind === 'bunker' ? BUNKER.ROOF : 0;
   };
+  // A generated beach's field (WorldDef.cove): its boulders, red's drawn on red's ground and mirrored, as the headland's.
+  const cove = def.cove;
+  const field: number[] = [];
+  cove?.rocks.forEach(r => rock(field, gy, r, 4));
   const rocks = cape(gy, 0, gy).concat(
     mirrorZ(
       cape((x, z) => gy(x, ZED - z), 1, gy),
       ZED,
     ),
+    field,
+    mirrorZ(field, ZED),
   );
-  // The islets behind the tail, red's and their mirror (the user, 2026-11-28).
-  const isles = islets(gy);
+  // The islets behind the tail, red's and their mirror (the user, 2026-11-28); a generated beach's own.
+  const isles = islets(gy, cove?.isles);
   const shoal = isles.concat(mirrorZ(isles, ZED), spires(gy));
 
   // The palms by instance (palms/): a few numbers each, a few variants drawn by the vertex shader,
@@ -56,6 +62,24 @@ export const parts = (def: WorldDef) => {
       const [s, at] = [i * 2 + k, k ? ZED - z : z];
       const lean = 1.2 + 2.6 * hash(s, 1, 70);
       plant(x, gy(x, at), at, r, s, 2, -lean, lean * (2 * hash(s, 2, 70) - 1));
+    }
+  });
+
+  // A generated beach's palms on the sand, each its own lean.
+  cove?.palms.forEach(([x, z, r], i) => {
+    for (const k of [0, 1]) {
+      const [s, at] = [5000 + i * 2 + k, k ? ZED - z : z];
+      const lean = 0.8 + 2.4 * hash(s, 1, 71);
+      plant(
+        x,
+        gy(x, at),
+        at,
+        r,
+        s,
+        2,
+        lean * (2 * hash(s, 3, 71) - 1),
+        lean * (2 * hash(s, 2, 71) - 1),
+      );
     }
   });
 

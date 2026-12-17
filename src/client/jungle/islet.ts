@@ -142,12 +142,13 @@ const scree = (o: number[], gy: Ground, l: number[]) => {
 };
 
 /**
- * Red's islets behind the tail (ISLETS) and its columns up to the spires (STEPS), from the bed up
- * out of the water, on red's ground. A column is a metre across: fewer points round it.
+ * Red's islets behind the tail (ISLETS, or a generated beach's `drawn`) and its columns up to the
+ * spires (STEPS), from the bed up out of the water, on red's ground. A column is a metre across:
+ * fewer points round it.
  */
-export const islets = (gy: Ground): number[] => {
+export const islets = (gy: Ground, drawn: number[][] = ISLETS): number[] => {
   const o: number[] = [];
-  ISLETS.forEach(l => islet(o, gy, l, 12));
+  drawn.forEach(l => islet(o, gy, l, 12));
   STEPS.forEach(l => islet(o, gy, l, 10, true));
   return o;
 };

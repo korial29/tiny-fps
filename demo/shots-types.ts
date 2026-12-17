@@ -50,7 +50,7 @@ export type Config = {
   map?: string;
   /** A generated variant of the map, drawn from this seed (shared/gen/, mapOf()). */
   seed?: number;
-  /** With `seed` on Highline or Tranquility: the seed's layout as drawn, unchecked, in this palette (gen/highline/data.ts, gen/moon/data.ts PALETTES). */
+  /** With `seed` on Highline, Tranquility or Landfall: the seed's layout as drawn, unchecked, in this palette (gen/highline/data.ts, gen/moon/data.ts, gen/beach/data.ts PALETTES). */
   palette?: number;
   /** The map's rovers and ships parked on their spawns and pads, as a match starts (rover/park.ts). */
   park?: boolean;

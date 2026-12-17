@@ -15,9 +15,16 @@ export const EVERY: Targets = {
   'route.*.*.fail': [-1, 0],
 };
 
-/** A map's own, over EVERY: HIGHLINE keeps its brushes apart and leaves no crack (highline.test.ts). */
+/**
+ * A map's own, over EVERY: HIGHLINE keeps its brushes apart and leaves no crack (highline.test.ts).
+ * Tranquility and Landfall hold today's counts (no ghost brush in the overlaps, nor in the cracks
+ * but against a drawn one; `cracks.ghost` counts ghost against ghost), 2026-12-17, so a regression
+ * fails: a level-design pass brings them to 0.
+ */
 export const OWN: Record<string, Targets> = {
   highline: { 'overlap.count': [0, 0], 'crack.count': [0, 0] },
+  tranquility: { 'overlap.count': [1, 0], 'crack.count': [0, 0], 'cracks.ghost': [8, 0] },
+  landfall: { 'overlap.count': [13, 0], 'crack.count': [1, 0], 'cracks.ghost': [26, 0] },
 };
 
 /** The units of the measures, by the first part of their name (metres where none is given). */
@@ -25,6 +32,7 @@ export const UNITS: Record<string, string> = {
   'sym.unmatched': '',
   'overlap.count': '',
   'crack.count': '',
+  'cracks.ghost': '',
   'racks.missing': '',
   'pickups.problems': '',
   fail: 'leg',

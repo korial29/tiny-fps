@@ -9,19 +9,14 @@ import { flyTrip } from './routes';
 import { defaults, fileTargets, hold, picks } from './targets';
 
 describe('the map report', () => {
-  it('pins the report of ROOFTOPS: its symmetry gaps, clearances, racks and vertices', async () => {
+  it('pins the report of ROOFTOPS: its clearances, racks and vertices', async () => {
     const r = await report('rooftops', ROOFTOPS);
     expect(r.measure).toEqual({
-      // The test course is not mirrored: blue's roof F is 2.4 m above red's A.
-      'sym.brushes': 27.3,
-      'sym.unmatched': 22,
-      'sym.bases': 2.4,
-      'sym.spawns': 4.924,
-      'sym.racks': 14.539,
-      'sym.pickups': 29.3,
+      // The test course is not mirrored: no sym.* measure.
       'overlap.count': 0,
       'overlap.depth': 0,
       'crack.count': 0,
+      'cracks.ghost': 0,
       'room.spawn': 12.6,
       'room.flag': 9.1,
       'room.rack': 15.6,
@@ -33,10 +28,7 @@ describe('the map report', () => {
       'verts.near': 190908,
       'verts.far': 190908,
     });
-    expect(r.notes).toEqual([
-      'mirror line z = 32.35',
-      'sym.brushes: brush 21 (30, 8, 64) to (34, 9.6, 68) has no twin within 27.3 m',
-    ]);
+    expect(r.notes).toEqual(['not mirrored: the test course has no sym.* measures']);
     // ROOFTOPS is not in MAPS: no route, and no default target.
     expect(r.routes).toEqual({});
     expect(defaults('rooftops', false)).toEqual({});
@@ -83,14 +75,16 @@ describe('the map report', () => {
       'room.spawn': [1, 0],
     });
     expect(defaults('highline', true)['overlap.count']).toEqual([0, 0]);
-    expect(defaults('landfall', true)['overlap.count']).toBeUndefined();
+    // Tranquility and Landfall hold today's counts, to be brought to 0.
+    expect(defaults('tranquility', true)['overlap.count']).toEqual([1, 0]);
+    expect(defaults('landfall', true)['cracks.ghost']).toEqual([26, 0]);
   });
 
   it('prints a line per measure with its unit, and its delta and OK or FAIL when held', async () => {
     const r = await report('rooftops', ROOFTOPS, false);
-    const names = ['sym.bases', 'racks.missing'];
-    const lines = measureLines(r, names, hold(r.measure, { 'sym.bases': [0, 0.001] }));
-    expect(lines[0]).toMatch(/^sym\.bases +2\.4 m +target 0 \+-0\.001 +delta \+2\.4 +FAIL$/);
+    const names = ['room.spawn', 'racks.missing'];
+    const lines = measureLines(r, names, hold(r.measure, { 'room.spawn': [0, 0.001] }));
+    expect(lines[0]).toMatch(/^room\.spawn +12\.6 m +target 0 \+-0\.001 +delta \+12\.6 +FAIL$/);
     expect(lines[1]).toMatch(/^racks\.missing +0$/);
   });
 });

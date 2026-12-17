@@ -288,9 +288,9 @@ All in `src/client/hunter/`; nothing here is on the wire.
 
 ## Radio, racks and HUD (the user, 2026-11-24)
 
-Since 2026-12-16 there are no racks: his rank gives his weapons at each spawn (blades 1, pistol 2,
-harpoon 3, disc 5, wrist laser 6, shoulder cannon 7; `src/shared/rank/data.ts`). `rackSetOf()`
-still picks how he sees the ammo packs. The rack notes below are history.
+In conquest's ranked rooms alone (the user, 2026-12-16) there are no racks: his rank gives his
+weapons at each spawn (blades 1, pistol 2, harpoon 3, disc 5, wrist laser 6, shoulder cannon 7;
+`src/shared/rank/data.ts`). Everywhere else he finds them on the racks, as below.
 
 - **Racks.** Every rack serves both teams (`step()`, `src/shared/gun.ts`) and stands yellow
   (`RACK_RGB`, `src/client/render/props.ts`). Each class sees the racks its own way (`rackSetOf()`): the

@@ -99,7 +99,7 @@ describe('the gun, predicted', () => {
     expect(pred.me(1)).toMatchObject({ x: 8, y: 10, z: 70, down: 1, hp: 0, shots: 0 });
     pred.step(down);
     const [sx, sy, sz] = ROOFTOPS.teams[0].spawns[0];
-    expect(pred.me(1)).toMatchObject({ x: sx, y: sy, z: sz, down: 0, hp: HP_MAX, ammo: 60 });
+    expect(pred.me(1)).toMatchObject({ x: sx, y: sy, z: sz, down: 0, hp: HP_MAX, ammo: -1 });
     expect(pred.events().ev & EV.RESPAWN).toBe(EV.RESPAWN);
   });
 

@@ -145,7 +145,7 @@ describe('SERAPHFALL, a bot alone with the real physics', () => {
     secs: number,
     o: { from?: Vec3; flags?: FlagState[]; to?: Vec3 } = {},
   ) => {
-    // Armed, as a rank gives it.
+    // Armed: it has no rack to go by first.
     const armed = { ammo: 10, mag: 5, blade: true, rifle: 10, rail: 10 };
     const state: PlayerState = { ...spawn(id, world, 0, team), ...armed };
     if (o.from) {

@@ -8,26 +8,33 @@ over the map and give 2 HP each. A hit plays a hit sound to the shooter, as in
 Quake 3. Everything stays procedural, with no assets. The client budget is
 raised to 48 KB (the user, 2026-11-06).
 
-## Ranks (the user, 2026-12-16)
+## Ranks: conquest only (the user, 2026-12-16)
 
-The weapon racks are gone from every map. A player has a permanent rank from 1 (Recruit) to 10
-(General), sent with the join (`{ t: 'join', rank }`, clamped, 1 by default) and carried in the
-roster for everyone (`PlayerInfo.rank`; a bot's comes from `Rules.botSkill`, `botRank()`). Every
+Ranks, XP and the rank's weapons apply in conquest alone: its rooms set `Rules.ranked`
+(`rulesOf()` in `src/client/conquest/state.ts`). Every other room (capture the flag, deathmatch,
+survival, online or local) plays as this file says: weapons on the racks, lost on going down, the
+deathmatch pistol, ammo packs as below.
+
+In a ranked room a player's permanent rank, from 1 (Recruit) to 10 (General), comes with the join
+(`{ t: 'join', rank }`, clamped, 1 by default; a bot's from `Rules.botSkill`, `botRank()`), and
+the roster carries it for everyone (`PlayerInfo.rank`, and `ranked: true` for the room). Every
 spawn and respawn gives the rank's weapons full, its health and, from rank 9, one armour
-(`grant()` in `src/shared/rank/index.ts`; the numbers in `src/shared/rank/data.ts`):
+(`kitOf(role, def, rank)` and `grant()` in `src/shared/rank/index.ts`; the numbers in
+`src/shared/rank/data.ts`):
 
-- Marine and astronaut: pistol 1, laser rifle 2, katana 3, flak shotgun 5, rail gun 6, rocket launcher 7.
+- Marine and astronaut: pistol 1, laser rifle 2, katana 3 (the user's choice), flak shotgun 5,
+  rail gun 6, rocket launcher 7.
 - Ninja: katana 1, shuriken 2, yumi 3, bombs and smoke bombs 5, kusarigama 6.
 - Hunter: wrist blades 1, pistol 2, harpoon 3, disc 5, wrist laser 6, shoulder cannon 7.
 - Xenomorph: claws only.
-- Health: +2 at rank 4 and +2 at rank 8 (`hpMaxOf()`), the kit's `hp`, which the HUD and the
-  predictor read from the roster's rank.
+- Health: +2 at rank 4 and +2 at rank 8 (`hpMaxOf()`): the fifth bit of hp is bit 7 of the
+  snapshot's `ram` byte.
 
-The class is kept for a whole match: the room takes a new one on the end screen only, the looks at
-any time. An ammo pack fills every weapon of the rank he carries back to what the spawn gives
-(`refill()`, the host's, carried by the snapshot like a hit); rail cells and health packs are as
-before, up to the kit's most. Where this file says a weapon is
-"taken at its rack", read "given at the spawn from its unlock rank".
+A ranked room lays no rack (`World.ranked`: `racksOf()` gives none to the pickups, the bots and the
+client's drawing), lays `WorldDef.rankPlates` (Seraphfall's forge islets), keeps the class for a
+whole match (a new one on the end screen only, the looks at any time), and an ammo pack fills every
+weapon of the rank he carries back to what the spawn gives (`refill()`). The client shows the XP
+bar, the insignia and the rank panel there alone (`TinyFpsOptions.ranked`, the roster's word).
 
 ## Rules
 
@@ -1215,9 +1222,7 @@ Part / What it does
 ## The power-ups: the double damage and the super armour (the user, 2026-11-28)
 
 One of each a map, on its centre line, where it is seen from afar but hard to reach (`WorldDef.furies`,
-`WorldDef.plates`, after the armours in `Snapshot.packs`; constants after `ARMOR_BACK`). Seraphfall
-adds a mirrored pair of super armours on its forge islets, where the flak shotgun's rack stood (the
-user, 2026-12-16).
+`WorldDef.plates`, after the armours in `Snapshot.packs`; constants after `ARMOR_BACK`).
 
 What / How
 

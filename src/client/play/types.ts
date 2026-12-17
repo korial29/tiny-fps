@@ -39,6 +39,12 @@ export interface TinyFpsOptions {
    * no other class (the conquest's, the user, 2026-12-16). Off by default.
    */
   lockRole?: boolean;
+  /**
+   * The room plays conquest's progression (Rules.ranked; the user, 2026-12-16): the rank panel on
+   * the character screen, the rank's kit, no racks, the XP bar and the insignia. The roster's word
+   * wins, as for the map. Off by default.
+   */
+  ranked?: boolean;
   /** A line under the pause menu's Quit, to warn of what it costs. None by default. */
   quitNote?: string;
   /**

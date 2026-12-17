@@ -150,14 +150,14 @@ describe('MOON, the relief round the arena', () => {
     expect(checksum(relief)).toBe(1736630653);
   });
 
-  it('keeps every spawn, flag base and pack on flat ground: the relief is exactly 0 under each', () => {
+  it('keeps every spawn, flag base, rack and pack on flat ground: the relief is exactly 0 under each', () => {
     const points = [
-      ...teams.flatMap(t => [t.base, ...t.spawns]),
+      ...teams.flatMap(t => [t.base, ...t.spawns, t.rack!, t.blade!, t.rail!, t.rifle!, t.flak!]),
       ...MOON.packs!,
       ...MOON.ammo!,
       ...MOON.cells!,
     ];
-    expect(points).toHaveLength(2 * 9 + 23);
+    expect(points).toHaveLength(2 * 14 + 23);
     for (const [x, , z] of points) {
       // The cell on the bridge is over the rille.
       expect(ground(world, x, z), `${x}, ${z}`).toBe(z === ZED / 2 ? -Infinity : 0);

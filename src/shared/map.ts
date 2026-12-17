@@ -65,6 +65,16 @@ export const ROOFTOPS: WorldDef = {
         [14, 10, 66, 0],
         [20, 10, 66, 0],
       ],
+      // Behind the spawn rows, 3 m from the nearest.
+      rack: [11, 10, 69],
+      // 2.5 m from the gun rack, between the two rows of spawns.
+      blade: [13.5, 10, 69],
+      rail: [16, 10, 69],
+      rifle: [18.5, 10, 69],
+      // The flak shotgun's (the user, 2026-12-01), 2.5 m further along the row.
+      flak: [21, 10, 69],
+      // The rocket launcher's, at the other end of the row.
+      rocket: [8.5, 10, 69],
     },
     // Blue holds F across the chasm, facing south, its flag 4.8 m from the chasm's edge.
     {
@@ -79,6 +89,12 @@ export const ROOFTOPS: WorldDef = {
         [14, 12.4, 0.5, Math.PI],
         [20, 12.4, 0.5, Math.PI],
       ],
+      rack: [17, 12.4, -1.2],
+      blade: [14.5, 12.4, -1.2],
+      rail: [12, 12.4, -1.2],
+      rifle: [9.5, 12.4, -1.2],
+      flak: [7, 12.4, -1.2],
+      rocket: [19.5, 12.4, -1.2],
     },
   ],
   // One on each of the roofs B, C and E, away from the edges.
@@ -126,13 +142,28 @@ export const HIGHLINE: WorldDef = {
   lore: 'The towers of an old business district, closed for years, far above streets that still have traffic. Two crews of runners have taken the roofs. Three routes cross between them, and a fall takes you back to your tower.',
   brushes: [...half, ...half.map(flip), ...centre],
   teams: [
+    // The basic weapons are by the base; the rifle and rail reward runs into contested territory.
     {
       base: [32, 26, 224],
       spawns: row(FRONT, BACK, DECK, 0, 236, 231),
+      rack: [30.75, 26, 217],
+      blade: [38, 26, 217],
+      rail: [18, 26, 137],
+      rifle: [48, 19, 156],
+      // The flak shotgun's (the user, 2026-12-01) on the third route, the Lowline, past its sign.
+      flak: [84, 14.5, 166],
+      // The rocket launcher's on the plaza, where the three routes meet, on its own side of the dais.
+      rocket: [45, 15, 131],
     },
     {
       base: [32, 26, ZED - 224],
       spawns: row(FRONT, BACK, DECK, Math.PI, ZED - 236, ZED - 231),
+      rack: [30.75, 26, ZED - 217],
+      blade: [38, 26, ZED - 217],
+      rail: [18, 26, ZED - 137],
+      rifle: [48, 19, ZED - 156],
+      flak: [84, 14.5, ZED - 166],
+      rocket: [45, 15, ZED - 131],
     },
   ],
   packs: [...PACKS, ...PACKS.map(twin), [24, 15, 112], [24, 15, 128]],

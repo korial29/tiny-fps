@@ -20,7 +20,8 @@ import {
 import { HP_MAX } from '../constants/health';
 import { SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { STRIKE, step } from '../gun';
-import { KITS, ROLE, kitOf } from '../kit';
+import { KITS, ROLE } from '../kit';
+import { ROOFTOPS } from '../map';
 import { STILL, spawn } from '../physics';
 import { launch, speedOf } from '../plasma';
 import type { Flying } from '../plasma';
@@ -44,14 +45,15 @@ const SPAWNS: Spawn[] = [
   [4, 1, 4, EAST],
   [4, 1, 12, EAST],
 ];
-/** A flat slab at y = 1. */
+/** A flat slab at y = 1 with a flak rack for each team, far from the spawns. */
 const ARENA: WorldDef = {
   brushes: [{ min: [-100, -5, -100], max: [100, 1, 100], top: TEX.TILE, side: TEX.BRICK }],
   teams: [
-    { ...duo(SPAWNS)[0], base: [-60, 1, 4] },
+    { ...duo(SPAWNS)[0], base: [-60, 1, 4], flak: [-20, 1, 52] },
     {
       base: [60, 1, 4],
       spawns: SPAWNS.map(([x, y, z, yaw]): Spawn => [x + 40, y, z, yaw]),
+      flak: [60, 1, 52],
     },
   ],
   floor: -20,
@@ -62,7 +64,7 @@ const ARENA: WorldDef = {
   ],
 };
 const arena = build(ARENA);
-/** What the flak shotgun carries, full. */
+/** What the flak rack gives. */
 const ARMED = { flak: FLAK_MAX, shells: FLAK_LOAD };
 
 /** A red marine standing on the slab at (x, z), with `over`. */
@@ -98,18 +100,31 @@ describe('the flak shotgun in hand', () => {
     expect(q.flaked).toBe(true);
   });
 
-  it('comes with the spawn from rank 5 to the marine alone (the Hunter’s wrist laser is in repeater/): FLAK_MAX shells, two in the barrels', () => {
+  it('is taken at its rack on arrival by the marine alone (the Hunter’s wrist laser is in repeater/): FLAK_MAX shells, two in the barrels', () => {
     for (const [role, flak] of [
       [ROLE.MARINE, FLAK_MAX],
       [ROLE.ASTRONAUT, FLAK_MAX],
       [ROLE.NINJA, -1],
       [ROLE.XENO, -1],
     ]) {
-      const def = { helmets: role === ROLE.ASTRONAUT };
-      const p = spawn(1, arena, 0, 0, kitOf(role, def, 5));
-      expect([role, p.flak, p.shells]).toEqual([role, flak, flak < 0 ? 0 : FLAK_LOAD]);
-      expect(spawn(1, arena, 0, 0, kitOf(role, def, 4)).flak, `role ${role}`).toBe(-1);
+      const p = man(-20, 52);
+      hold(p, 1, FLAK, role);
+      expect(p.flak, `role ${role}`).toBe(flak);
+      expect(p.shells, `role ${role}`).toBe(flak < 0 ? 0 : FLAK_LOAD);
+      expect(p.inFlak, `role ${role}`).toBe(true);
     }
+    // Staying gives nothing more; out of the circle and back in fills it again.
+    const p = man(-20, 52);
+    hold(p, 1, FLAK);
+    hold(p, 1, FLAK | FIRE);
+    hold(p, 30, FLAK);
+    expect(p.flak).toBe(FLAK_MAX - 1);
+    Object.assign(p, { x: -20, z: 40 });
+    hold(p, 1, FLAK);
+    expect(p.inFlak).toBe(false);
+    Object.assign(p, { x: -20, z: 52 });
+    hold(p, 1, FLAK);
+    expect([p.flak, p.shells]).toEqual([FLAK_MAX, FLAK_LOAD]);
   });
 
   it('fires one barrel on FIRE: eight shards counted, a shell spent; held, the other after FLAK_COOL', () => {
@@ -417,5 +432,17 @@ describe('the flak shotgun in a room', () => {
     const m = ready(50);
     m.room['harm'](m.room['peers'].get(m.cy)!, HP_MAX);
     expect(m.state(m.cy)).toMatchObject({ flak: -1, shells: 0, flaked: false });
+  });
+});
+
+describe('the flak racks of the maps', () => {
+  it('stand on the training roofs’ row, where a marine walking in takes the shotgun', () => {
+    const w = build(ROOFTOPS);
+    for (const team of [0, 1]) {
+      const at = ROOFTOPS.teams[team].flak!;
+      const p = Object.assign(spawn(1, w, 0, team), STILL, { x: at[0], y: at[1], z: at[2] });
+      step(p, onWire({ seq: 0, keys: FLAK, yaw: 0, pitch: 0 }), w, team);
+      expect([p.flak, p.shells, p.flaked]).toEqual([FLAK_MAX, FLAK_LOAD, true]);
+    }
   });
 });

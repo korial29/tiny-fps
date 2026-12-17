@@ -1,9 +1,10 @@
 // Red's camp and debris (docs/BEACH.md): the fallen engine, the fires, the floats, the hearth's
-// dais and props, the tarpaulins and the scrap on the strand.
+// dais and props, the tarpaulins, the racks' places and the scrap on the strand.
 import { box, lay, on, part, pieceOf, type Part, type Piece } from './boxes';
-import { METAL, MID, ORANGE, PAINT, RED, STEEL, WOOD, YELLOW, ZED } from './constants';
+import { METAL, MID, ORANGE, PAINT, RED, STEEL, WOOD, YELLOW, ZED, type Vec3 } from './constants';
 import { CAMP, ENGINES, HEARTH } from './frame';
 import { FRAMES } from './wreck';
+import { walked } from './ground';
 
 /** The engine on the sand, askew: strips across x, each as long as its body is wide there. */
 export const FALLEN = Array.from({ length: 6 }, (_, k) => {
@@ -72,7 +73,7 @@ export const FLOATS = [
   part('float', box(23, -1.6, 132.6, 26, 0.2, 135, METAL)),
 ];
 
-/** The camp: the flag's step before the hearth, a tarpaulin over the camp's crates. */
+/** The camp: the flag's step before the hearth, a tarpaulin over the camp's racks. */
 const [HX, HZ] = HEARTH;
 export const DAIS = part(
   'dais',
@@ -114,7 +115,7 @@ const plate = (x0: number, z0: number, x1: number, z1: number) =>
   lay('panel', x0, z0, x1, z1, 0.1, METAL);
 /** The top of the camps' tarpaulins: their hems hang from it (client paint.ts TARP_GLSL). */
 export const AWNING = CAMP + 3.75;
-/** A tarpaulin on four poles 3.6 m high (the user, 2026-11-26: taller), wider than deep: no pole on a diagonal of the crate under it, where it would hide the crate from a spawn. */
+/** A tarpaulin on four poles 3.6 m high (the user, 2026-11-26: taller), wider than deep: no pole on a diagonal of the crate under it, where it would hide the rack from a spawn. */
 export const shelter = (x: number, z: number): Part[] =>
   [
     box(x - 2.6, AWNING - 0.15, z - 2.1, x + 2.6, AWNING, z + 2.1, PAINT, RED),
@@ -132,6 +133,22 @@ export const shelter = (x: number, z: number): Part[] =>
       ),
     ),
   ].map(b => part('shelter', b));
+/**
+ * A rack standing on the sand as it is walked there: no crate under it, which a player running at
+ * the rack had to jump onto (the user, 2026-11-27).
+ */
+const sand = (x: number, z: number): Vec3 => [x, walked(x, z), z];
+// The rail rack 5 m up the strand from where its crate stood at (33, 153): the bare sand there is
+// within 0.3 m of the water.
+export const [GUNS, BLADES] = [sand(49, 221), sand(71, 221)];
+export const [RIFLES, RAILS] = [sand(84, 185), sand(38, 156)];
+/** The rocket launcher's, on the open sand between the camp and the wreck's wing. */
+export const ROCKETS = sand(52, 180);
+/**
+ * The flak super shotgun's (the user, 2026-12-06), on the open strand between the camp and the
+ * rifle's trees: clear of the crates, plates and covers, off any line of the other racks.
+ */
+export const FLAKS = sand(60, 199);
 
 /** The debris between the camp and the wing, a line to run: a panel, a container, the landing gear, a second container, the wing. */
 // The panel and the first container are lower than they were on the camp's level sand: the dunes

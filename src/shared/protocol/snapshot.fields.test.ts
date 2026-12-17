@@ -41,12 +41,12 @@ describe('snapshot frame', () => {
       Math.floor(((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648) * n);
     for (let k = 0; k < 500; k++) {
       const p = player(k % 16, {
-        // A ranked xenomorph's health passes 15 (rank/): five bits.
-        hp: k < 2 ? 31 : rnd(32),
+        hp: k < 2 ? HP_MAX : rnd(HP_MAX + 1),
         armor: k < 2 ? ARMOR_MAX : rnd(ARMOR_MAX + 1),
         ammo: rnd(AMMO_MAX + 2) - 1,
         cool: rnd(GUN_COOLDOWN + 1),
         down: rnd(DOWN_TICKS + 1),
+        rack: rnd(2) === 1,
         shots: rnd(256),
         hits: rnd(256),
         blade: rnd(2) === 1,
@@ -57,6 +57,7 @@ describe('snapshot frame', () => {
         lost: rnd(6),
         rail: rnd(RAIL_MAX + 2) - 1,
         railed: rnd(2) === 1,
+        inRail: rnd(2) === 1,
         zapping: rnd(2) === 1,
         fried: rnd(2) === 1,
         slow: rnd(RAIL_TICKS + 1),
@@ -77,6 +78,7 @@ describe('snapshot frame', () => {
         'ammo',
         'cool',
         'down',
+        'rack',
         'shots',
         'hits',
         'blade',
@@ -87,6 +89,7 @@ describe('snapshot frame', () => {
         'lost',
         'rail',
         'railed',
+        'inRail',
         'zapping',
         'fried',
         'slow',
@@ -103,14 +106,14 @@ describe('snapshot frame', () => {
 
   it('puts every extreme of the gun on the wire: no gun, a full gun, down, the highest counters', () => {
     for (const over of [
-      { hp: 0, ammo: -1, cool: 0, down: DOWN_TICKS, shots: 255, hits: 255 },
-      { hp: HP_MAX, ammo: AMMO_MAX, cool: GUN_COOLDOWN, down: 0, shots: 0, hits: 0 },
+      { hp: 0, ammo: -1, cool: 0, down: DOWN_TICKS, rack: true, shots: 255, hits: 255 },
+      { hp: HP_MAX, ammo: AMMO_MAX, cool: GUN_COOLDOWN, down: 0, rack: false, shots: 0, hits: 0 },
       { hp: 7, ammo: 126, cool: 7, down: 127, shots: 1, hits: 254 },
       // The katana's bits on their own, then all at their highest: none spills into its neighbour.
-      { hp: 0, ammo: -1, cool: 0, down: 0, blade: true, wield: false, zap: false },
-      { hp: 0, ammo: -1, cool: 0, down: 0, blade: false, wield: true, zap: false },
-      { hp: 0, ammo: -1, cool: 0, down: 0, blade: false, wield: false, zap: true },
-      { hp: 31, ammo: 126, cool: 7, down: 127, blade: true, wield: true, zap: true },
+      { hp: 0, ammo: -1, cool: 0, down: 0, rack: false, blade: true, wield: false, zap: false },
+      { hp: 0, ammo: -1, cool: 0, down: 0, rack: false, blade: false, wield: true, zap: false },
+      { hp: 0, ammo: -1, cool: 0, down: 0, rack: false, blade: false, wield: false, zap: true },
+      { hp: 7, ammo: 126, cool: 7, down: 127, rack: true, blade: true, wield: true, zap: true },
       { blade: true, wield: true, swing: 36, cut: CUT.SLASH },
       { blade: false, wield: false, zap: false, swing: 63, cut: CUT.THRUST },
       { swing: 63, cut: CUT.SLASH, lost: LIMB.LEG_R },

@@ -261,31 +261,38 @@ describe('createRenderer', () => {
       expect(depth[1]).toBe(world[1]);
     });
 
-    it('draws the health packs that are there with the other things, and they cast shadows', () => {
+    it('draws the racks and the health packs that are there with the other things, and they cast shadows', () => {
       const rd = createRenderer(canvas, ROOM);
       const bases: [number, number, number][] = [
         [0, 0, 0],
         [4, 0, 4],
       ];
-      const scene = (packs: [number, number, number][]) => {
+      const scene = (
+        racks: ([number, number, number] | undefined)[],
+        packs: [number, number, number][],
+      ) => {
         calls.length = 0;
         rd.frame([1, 1.6, 1], 0, 0, [], new Map(), createEffects(), [], undefined, {
           bases,
           flags: [],
+          racks,
           packs,
         });
         return draws()[0][1] - FLOOR_VERTS;
       };
       // The two bases alone.
-      const none = scene([]);
-      const pack = scene([[2, 0, 2]]) - none;
+      const none = scene([undefined, undefined], []);
+      const pack = scene([undefined, undefined], [[2, 0, 2]]) - none;
+      const rack = scene([[1, 0, 1], undefined], []) - none;
       expect(pack).toBeGreaterThan(50);
+      expect(rack).toBeGreaterThan(300);
       // An ammo pack is drawn with the others, and one more is one more.
       const ammoPack = (n: number) => {
         calls.length = 0;
         rd.frame([1, 1.6, 1], 0, 0, [], new Map(), createEffects(), [], undefined, {
           bases,
           flags: [],
+          racks: [undefined, undefined],
           packs: [],
           ammo: Array.from({ length: n }, (_, i): [number, number, number] => [2, 0, 2 + i]),
         });
@@ -295,10 +302,13 @@ describe('createRenderer', () => {
       expect(ammoPack(2)).toBe(2 * ammoPack(1));
       // Each one more is one more.
       expect(
-        scene([
-          [2, 0, 2],
-          [3, 0, 3],
-        ]) - none,
+        scene(
+          [undefined, undefined],
+          [
+            [2, 0, 2],
+            [3, 0, 3],
+          ],
+        ) - none,
       ).toBe(2 * pack);
       const [depth, world] = draws();
       expect(depth[1]).toBe(world[1]);

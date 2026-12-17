@@ -1,10 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Bot, squad } from './index';
 import type { Seen } from './index';
+import { step } from '../gun';
 import { KITS, ROLE } from '../kit';
 import { HIGHLINE } from '../map';
 import { MOON } from '../moon';
 import { navOf, path } from '../nav';
+import * as navigation from '../nav';
 import { move, spawn } from '../physics';
 import { Room } from '../room';
 import { EV, FLAG, KEY, TEX } from '../types';
@@ -189,19 +191,95 @@ describe('Bot: team play', () => {
     expect(bot.think({ me, others: [], flags: [home, home], world, kit }).keys & KEY.RAIL).toBe(0);
   });
 
-  it('equips the rifle it carries, then the rail gun, while a carrier goes home', () => {
+  it('takes a Hunter to his own weapons on the racks: the disc on the rifle rack (the user, 2026-11-26)', () => {
+    const world = build(HIGHLINE);
+    const kit = KITS[ROLE.HUNTER];
+    const bot = new Bot(0);
+    const me = at(0, 0, 43, 156);
+    Object.assign(me.state, { y: 19, ammo: -1, rail: -1, rifle: -1, blade: true, wield: true });
+    bot.think({ me, others: [], flags: [home, home], world, kit });
+    expect(bot.view().why).toBe('disc rack');
+    for (let k = 0; k < 600 && (me.state.rifle ?? -1) < 0; k++) {
+      const intent = bot.think({ me, others: [], flags: [home, home], world, kit });
+      step(me.state, { ...intent, seq: k }, world, 0, true, [], kit);
+    }
+    expect(me.state.rifle).toBe(0);
+  });
+
+  it('seeks a nearby missing rifle, then equips it, while a carrier goes home', () => {
     const world = build(HIGHLINE);
     const bot = new Bot(0);
     const me = at(0, 0, 43, 156);
     me.state.y = 19;
     me.state.ammo = 10;
     me.state.blade = true;
+    bot.think({ me, others: [], flags: [home, home], world });
+    expect(bot.view().why).toBe('rifle rack');
     me.state.rifle = 10;
     expect(bot.think({ me, others: [], flags: [home, home], world }).keys & KEY.RIFLE).toBeTruthy();
     me.state.rail = 10;
     expect(bot.think({ me, others: [], flags: [home, home], world }).keys & KEY.RAIL).toBeTruthy();
     bot.think({ me, others: [], flags: [home, carried(me.id)], world });
     expect(bot.view().why).toBe('flag home');
+  });
+
+  it.each([
+    [
+      HIGHLINE,
+      240,
+      [
+        ['rifle', 43, 19, 156],
+        ['rail', 18, 26, 145],
+      ],
+    ],
+    [
+      MOON,
+      280,
+      [
+        ['rifle', 145, 0, 194],
+        ['rail', 43, 0, 164],
+      ],
+    ],
+  ] as const)('walks to the distant racks and picks up their weapons', (def, zed, starts) => {
+    const world = build(def);
+    for (const team of [0, 1]) {
+      for (const [name, x, y, z] of starts) {
+        const bot = new Bot(team);
+        const me = at(team, team, x, team ? zed - z : z);
+        Object.assign(me.state, { y, ammo: 10, blade: true });
+        for (let k = 0; k < 600 && (me.state[name] ?? -1) < 0; k++) {
+          const intent = bot.think({ me, others: [], flags: [home, home], world });
+          step(me.state, { ...intent, seq: k }, world, team);
+        }
+        expect(me.state[name], `${name}, team ${team}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('paces failed rack searches and waits for the floor before searching again', () => {
+    const world = build(MOON);
+    const bot = new Bot(0);
+    const me = at(0, 0, 31, 155);
+    Object.assign(me.state, { y: 0, ammo: 10, blade: true, rifle: 10, rail: -1 });
+    const search = vi.spyOn(navigation, 'path');
+    const scans = () =>
+      search.mock.calls.filter(([, , , goal]) => goal === MOON.teams[0].rail).length;
+    try {
+      for (let k = 0; k < 10; k++) {
+        bot.think({ me, others: [], flags: [home, home], world });
+      }
+      expect(scans()).toBe(1);
+      me.state.ground = false;
+      for (let k = 0; k < 60; k++) {
+        bot.think({ me, others: [], flags: [home, home], world });
+      }
+      expect(scans()).toBe(1);
+      me.state.ground = true;
+      bot.think({ me, others: [], flags: [home, home], world });
+      expect(scans()).toBe(2);
+    } finally {
+      search.mockRestore();
+    }
   });
 
   it('fights the enemy on its carrier before a nearer one', () => {

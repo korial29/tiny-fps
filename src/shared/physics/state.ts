@@ -10,7 +10,7 @@ import {
   STUMBLE_KNOCK,
   STUMBLE_TICKS,
 } from '../constants/movement';
-import { sideOf } from '../deathmatch';
+import { sideOf, sidearm } from '../deathmatch';
 import { EYE, SWIM_EYE, GRAVITY, JUMP_SPEED, PLAYER_H, RUN_SPEED } from '../constants/core';
 import { HP_MAX, FALL_HP, FALL_SAFE } from '../constants/health';
 import { SHOCK_TICKS } from '../constants/blade';
@@ -43,10 +43,10 @@ export const STILL = {
   armor: 0,
   ammo: -1,
   cool: 0,
-  charge: 0,
   mag: 0,
   cap: 0,
   reload: 0,
+  rack: false,
   down: 0,
   shots: 0,
   hits: 0,
@@ -70,15 +70,19 @@ export const STILL = {
   rifled: false,
   nades: 0,
   lob: 0,
+  inRifle: false,
   flak: -1,
   shells: 0,
   flaked: false,
+  inFlak: false,
   rockets: -1,
   tubes: 0,
   volley: 0,
   tight: false,
   loading: 0,
   rocketed: false,
+  inRocket: false,
+  inRail: false,
   zapping: false,
   slow: 0,
   daze: 0,
@@ -109,18 +113,21 @@ export const spawn = (
     pitch: 0,
     ground: true,
     ...STILL,
+    // A ranked kit's (conquest) weapons come from its rank below, the deathmatch pistol with them.
+    ...(kit.rank === undefined ? sidearm(team, kit) : {}),
     hp: kit.hp,
+    // The Hunter too starts with his blades alone: he finds the rest on the racks (gun.ts step()).
     blade: !!kit.katana,
     wield: !!kit.katana,
   };
-  // Every weapon his rank has unlocked, full (rank/).
+  // In a ranked room every weapon his rank has unlocked, full (rank/); no rack there.
   grant(p, kit);
   return p;
 };
 
 /**
  * Puts the player back at the spawn of his id in his team, looking where he looked, with full
- * health and the weapons of his rank (EV.RESPAWN). The shot and hit counters go on: a reset would read as a shot.
+ * health and the gun he comes in with, if any (EV.RESPAWN). The shot and hit counters go on: a reset would read as a shot.
  */
 export const respawn = (p: PlayerState, w: World, team: number, kit: Kit = KITS[0]): void => {
   const { yaw, pitch, id, shots, hits } = p;

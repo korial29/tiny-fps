@@ -32,8 +32,9 @@ import { createHostClock } from './clock';
 export interface Predictor {
   /**
    * The own player id and team, from the roster. Snapshots before it are only used for the others.
-   * The team picks the spawn a fall puts the player back at, the role (ROLE) and the rank (1 when
-   * not given, as the host reads a join without one) the kit of the steps.
+   * The team picks the spawn a fall puts the player back at, the role (ROLE) the kit of the steps,
+   * and in a ranked room (World.ranked, conquest) the rank too (1 when not given, as the host reads
+   * a join without one); elsewhere the rank is ignored, as the host ignores it.
    */
   you(
     id: number,
@@ -163,7 +164,9 @@ const mix = (a: Rover, b: Rover, t: number): Rover => {
 export const createPredictor = (world: World): Predictor => {
   let id: number | undefined;
   let team = 0;
-  let kit = kitOf(undefined, world.def, 1);
+  /** The rank the kit is built at: a ranked room's alone (World.ranked), as the host's Room.kit(). */
+  const ranked = (rank = 1) => (world.ranked ? rank : undefined);
+  let kit = kitOf(undefined, world.def, ranked());
   /** Every player's team, from the roster: who is an enemy to bump. */
   let teams: ReadonlyMap<number, number> = new Map();
   /** The enemies each pending input was made against, as drawn at its view tick (bumped()). */
@@ -370,9 +373,9 @@ export const createPredictor = (world: World): Predictor => {
   };
 
   return {
-    you: (n, t = 0, role, all = new Map(), rank = 1) => {
-      // The kit at his rank, as the host's (Room.kit()): his health and the weapons of a respawn.
-      [id, team, kit, teams] = [n, t, kitOf(role, world.def, rank), all];
+    you: (n, t = 0, role, all = new Map(), rank) => {
+      // In a ranked room the kit at his rank, as the host's: his health and the weapons of a respawn.
+      [id, team, kit, teams] = [n, t, kitOf(role, world.def, ranked(rank)), all];
     },
 
     step: (i, now, displayed = now === undefined ? undefined : view(now)) => {

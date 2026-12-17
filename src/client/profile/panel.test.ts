@@ -29,7 +29,7 @@ describe("the preview's rank panel", () => {
     expect(r.slice(6)).toEqual([
       ['+2 HP', 'rank 4', false],
       ['+2 HP', 'rank 8', false],
-      ['Escort soldier — survival & conquest', 'rank 8', false],
+      ['Escort soldier', 'rank 8', false],
     ]);
   });
 

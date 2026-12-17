@@ -140,8 +140,7 @@ describe('prediction against the room', () => {
 
     const pred = createPredictor(map);
     pred.you(team, team, role);
-    // A join without a rank is a rank-1 player's (rank/).
-    const kit = kitOf(role, def, 1);
+    const kit = kitOf(role, def);
     // As the room puts him in: with his class's health and loadout.
     const ref: PlayerState = spawn(team, world, 0, team, kit);
     const inputs: { at: number; data: ArrayBuffer }[] = [];

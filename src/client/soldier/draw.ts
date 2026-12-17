@@ -342,7 +342,7 @@ export const soldier = (
           }
         }
         for (const piece of rig.pieces) {
-          // A weapon in hand is drawn there, not where it is carried; one his rank has not given him
+          // A weapon in hand is drawn there, not where it is carried; one he has not found on a rack
           // is not on him at all (the user, 2026-11-26): the harpoon, the disc, the shoulder cannon.
           if (
             !has(piece.joint) ||
@@ -399,7 +399,7 @@ export const soldier = (
           }
         }
       };
-      // His wrist laser on the right forearm, once his rank gives it.
+      // His wrist laser on the right forearm, once found on a rack.
       if ((p.flak ?? -1) >= 0 && !cuts?.some(c => ofLimb(J.FOREARM_R, c.limb))) {
         const [hand, q] = [joints[J.HAND_R], s.rot[J.FOREARM_R]];
         for (const [key, vertices, at, turned] of kit.hunter.repeaterPieces(

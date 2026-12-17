@@ -1,7 +1,7 @@
-// Seraphfall's ruins (docs/SERAPH.md): kept off the flag, the spawns and the perch's front
+// Seraphfall's ruins (docs/SERAPH.md): kept off the flag, the spawns, the racks and the perch's front
 // strip, and blue's are red's mirrored across z = ZED / 2.
 import { describe, expect, it } from 'vitest';
-import { BASE, LAYOUT, PERCH, SPAWNS, ZED } from '../seraph';
+import { BASE, BLADES, GUNS, LAYOUT, PERCH, RAILS, RIFLES, ROCKETS, SPAWNS, ZED } from '../seraph';
 import type { Piece } from './constants';
 import { RUIN_PIECES } from './ruins';
 
@@ -12,10 +12,15 @@ const away = (p: Piece, x: number, z: number) =>
 const KEPT: [string, number, number][] = [
   ['flag', BASE[0], BASE[2]],
   ...SPAWNS.map((s, i): [string, number, number] => [`spawn ${i}`, s[0], s[2]]),
+  ...[GUNS, BLADES, RAILS, RIFLES, ROCKETS].map((r, i): [string, number, number] => [
+    `rack ${i}`,
+    r[0],
+    r[2],
+  ]),
 ];
 
 describe('Seraphfall ruins', () => {
-  it('keeps 1.5 m from the flag and every spawn', () => {
+  it('keeps 1.5 m from the flag, every spawn and every rack', () => {
     for (const [name, x, z] of KEPT) {
       for (const p of RUIN_PIECES) {
         expect(away(p, x, z), name).toBeGreaterThanOrEqual(1.5);

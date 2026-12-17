@@ -12,11 +12,10 @@ import {
   RIFLE_RELOAD,
 } from '../constants/guns';
 import { STRIKE, step } from '../gun';
-import { ROLE, kitOf } from '../kit';
-import { spawn } from '../physics';
 import { onWire } from '../protocol/input';
 import { KEY, MODE } from '../types';
 import type { PlayerState } from '../types';
+import { build } from '../world';
 
 describe('the grenade launcher', () => {
   const { RIFLE, SPECIAL } = KEY;
@@ -90,14 +89,17 @@ describe('the grenade launcher', () => {
     expect(hit(q, CLICK)).toBe(STRIKE.NADE);
   });
 
-  it('is loaded with the rifle a rank gives, with the rounds', () => {
-    const kit = kitOf(ROLE.MARINE, { helmets: false }, 2);
-    const p = Object.assign(spawn(0, yard, 0, 0, kit), { x: 5, z: 0, yaw: EAST });
-    step(p, onWire({ keys: RIFLE, yaw: EAST, pitch: 0, seq: 0 }), yard, 0, true, [], kit);
+  it('is loaded at the rifle’s rack on arrival, with the rounds', () => {
+    const w = build({
+      ...yard.def,
+      teams: [{ ...yard.def.teams[0], rifle: [5, 0, 0] }, yard.def.teams[1]],
+    });
+    const p = armed(5, 0, { ammo: -1 });
+    hit(p, RIFLE, EAST, 0, w);
     expect(p).toMatchObject({ rifle: RIFLE_MAX, nades: NADE_MAX, rifled: true });
-    expect(
-      step(p, onWire({ keys: CLICK, yaw: EAST, pitch: 0, seq: 1 }), yard, 0, true, [], kit),
-    ).toBe(STRIKE.NADE);
+    expect(hit(p, CLICK, EAST, 0, w)).toBe(STRIKE.NADE);
+    // Staying gives nothing more.
+    hit(p, RIFLE, EAST, 0, w);
     expect(p.nades).toBe(NADE_MAX - 1);
     expect(RIFLE_COOL).toBeLessThan(NADE_HOLD);
   });

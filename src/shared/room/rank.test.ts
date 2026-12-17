@@ -1,5 +1,6 @@
 // The ranks through the room (rank/, the user, 2026-12-16): the join's rank in the roster, every
-// spawn with the rank's weapons and health, and the class kept for the whole match.
+// spawn with the rank's weapons and health, and the class kept for the whole match; in a ranked
+// room (Rules.ranked, conquest) alone: every other room plays as before the ranks, racks and all.
 import { describe, expect, it } from 'vitest';
 import { AMMO_BACK, AMMO_MAX, GUN_MAG, PACK_HP, RAIL_MAX, RIFLE_MAX } from '../constants/guns';
 import { TICK_HZ } from '../constants/core';
@@ -33,8 +34,15 @@ const PACKED: WorldDef = {
 const pick = (q: PlayerState, fields: readonly (keyof PlayerState)[]) =>
   Object.fromEntries(fields.map(f => [f, q[f]]));
 
+/** PACKED with a gun rack and a rocket launcher's rack by red's spawns. */
+const RACKED: WorldDef = {
+  ...PACKED,
+  teams: [{ ...PACKED.teams[0], rack: [-30, 1, 30], rocket: [-30, 1, 34] }, PACKED.teams[1]],
+};
+
+/** A ranked room (conquest's) unless `rules` says otherwise. */
 const setup = (rules: Partial<Rules> = {}, def = PACKED) => {
-  const room = new Room(rules, def);
+  const room = new Room({ ranked: true, ...rules }, def);
   const join = (msg: Record<string, unknown> = {}): Peer => {
     const c = peer();
     room.connect(c);
@@ -151,7 +159,12 @@ describe('ranks through the room', () => {
     const { join } = setup();
     const ranks = [7, 12, 0, 2.5, 'x', undefined];
     const peers = ranks.map(rank => join(rank === undefined ? {} : { rank }));
-    expect(roster(peers[0]).players.map(p => p.rank)).toEqual([7, 10, 1, 1, 1, 1]);
+    // The people alone: a rank-8 officer brings his escort in a ranked room.
+    expect(
+      roster(peers[0])
+        .players.filter(p => !p.bot)
+        .map(p => p.rank),
+    ).toEqual([7, 10, 1, 1, 1, 1]);
     for (const skill of [0, 3, 7]) {
       const bots = setup({ bots: 3, botSkill: skill }, ARENA);
       const c = bots.join({ rank: 2 });
@@ -160,6 +173,51 @@ describe('ranks through the room', () => {
       expect(mates.length).toBeGreaterThan(0);
       expect(mates.every(p => p.rank === botRank(skill))).toBe(true);
       expect(list.find(p => !p.bot)!.rank).toBe(2);
+    }
+  });
+});
+
+describe('a room without ranks (every mode outside conquest, the user, 2026-12-16)', () => {
+  it('ignores the join’s rank: a rank-10 marine spawns with nothing, at the class’s health', () => {
+    const { room, join, state } = setup({ ranked: false });
+    const c = join({ rank: 10 });
+    expect(state(c)).toMatchObject({
+      ammo: -1,
+      rifle: -1,
+      rail: -1,
+      flak: -1,
+      rockets: -1,
+      blade: false,
+      hp: HP_MAX,
+      armor: 0,
+    });
+    expect(room.world.ranked).toBeUndefined();
+    expect(roster(c).ranked).toBeUndefined();
+  });
+
+  it('takes a new class at once, mid-match', () => {
+    const { room, join } = setup({ ranked: false });
+    const a = join({ rank: 5, role: ROLE.MARINE });
+    room.receive(a, JSON.stringify({ t: 'body', body: 1, role: ROLE.NINJA }));
+    expect(roster(a).players[0]).toMatchObject({ role: ROLE.NINJA, body: 1 });
+  });
+
+  it('gives the racks’ weapons on arrival, which a ranked room never lays', () => {
+    for (const ranked of [false, true]) {
+      const { room, join, state } = setup({ ranked }, RACKED);
+      const c = join({ rank: 1 });
+      const before = { ...state(c) };
+      Object.assign(state(c), { x: -30, y: 1, z: 30, ground: true });
+      room.receive(c, input(0));
+      room.tick();
+      Object.assign(state(c), { x: -30, y: 1, z: 34, ground: true });
+      room.receive(c, input(1));
+      room.tick();
+      // Unranked: the gun and the rockets from the racks. Ranked: the rank-1 pistol alone, as at the spawn.
+      expect(state(c).ammo).toBe(ranked ? before.ammo : AMMO_MAX);
+      expect(state(c).rockets).toBe(ranked ? -1 : ROCKET_MAX);
+      expect(roster(c).ranked).toBe(ranked || undefined);
+      expect(room.world.ranked).toBe(ranked || undefined);
     }
   });
 });

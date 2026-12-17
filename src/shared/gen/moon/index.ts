@@ -54,9 +54,8 @@ const pillar = ([x0, z0, x1, z1, y]: number[]): Brush => ({
 /** A field's relief's score, red's: 4 m a metre of its craters' radii, 1 a metre of its cracks. */
 export const relief = (f: Field) =>
   4 * f.bowls.reduce((t, b) => t + b.r, 0) + crackLength(f.cracks);
-/** Its score, a field without a crater or without a crack put last. */
-const fullness = (f: Field) =>
-  relief(f) - (f.bowls.length ? 0 : 1000) - (f.cracks.length ? 0 : 1000);
+/** Its score, a field without a crater put last. */
+const fullness = (f: Field) => relief(f) - (f.bowls.length ? 0 : 1000);
 
 /** The rille and the field drawn, ATTEMPTS times at most, until the rille finds room. */
 const lay = (seed: number) => {

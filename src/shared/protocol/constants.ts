@@ -23,10 +23,10 @@
 //   The floats are the host's float32 state, exact (see move in physics.ts), and with the rest
 //   they are all a move needs to continue from. ground comes from the mode; ev and fall (what the
 //   animation reads) are not sent, they read 0.
-//   gun, 24 bits, big-endian: bits 0-2 hp (its high bit is bit 5 of foe), bits 3-5 cool (ticks to the next shot; its high bit is bit
+//   gun, 24 bits, big-endian: bits 0-2 hp (its fourth bit is bit 5 of foe, its fifth bit 7 of ram), bits 3-5 cool (ticks to the next shot; its high bit is bit
 //   7 of railing: the pistol cools for 15, GUN_COOLDOWN), bits 6-12 ammo
-//   (127: no gun), bits 13-19 down (ticks left lying, 0 when up), bit 20 the fifth bit of hp
-//   (16: a ranked xenomorph's), bit 21 blade (has the katana), bit 22 wield (the katana is in hand), bit 23 zap
+//   (127: no gun), bits 13-19 down (ticks left lying, 0 when up), bit 20 rack (inside the circle of
+//   the team's rack), bit 21 blade (has the katana), bit 22 wield (the katana is in hand), bit 23 zap
 //   (the stumble is a katana's shock). shots and hits are the wrapping counters of the shots fired
 //   and the hits landed (a plasma ball or a cut).
 //   swing: bits 0-5 the ticks left in the katana's swing, bits 6-7 the low two bits of its cut (CUT).
@@ -43,8 +43,8 @@
 //   bit of lock, bits 1-5 a zombie's `rise` in RISE_STEP ticks, rounded up, bits 6-7 `exec` (a
 //   katana's glory kill, EXEC).
 //   rail: the rail gun's ticks of lightning plus one (0: no rail gun);
-//   railing: bit 0 railed (it is in hand), bit 1 free, bit 2
-//   zapping (its bolt went out), bit 3 rifled (the laser rifle in hand), bit 4 free, bit 5 hot (overheated),
+//   railing: bit 0 railed (it is in hand), bit 1 inRail (inside the circle of the rail rack), bit 2
+//   zapping (its bolt went out), bit 3 rifled (the laser rifle in hand), bit 4 inRifle, bit 5 hot (overheated),
 //   bit 6 USE held (the third bit of `held`: the timers byte is full); slow: the ticks left drained by the bolt. Bit 4 of lost: fried; bit
 //   5: heavy (the katana's charged cut let go). charge is the katana's too, held at a cut's top.
 //   mag: bits 0-3 the shots in the gun's battery (GUN_MAG), bits 4-5 the armour's high bits, bit 6 a double damage runs (`fury`, 1); cap: the ticks in the rail gun's capsule; reload: the ticks
@@ -54,15 +54,16 @@
 //   pistol's shots plus one (0: none), bit 7 `sided` (it is in hand); sideMag: its battery; daze:
 //   the ticks left dazed by a melee hit (DAZE_TICKS). flak: the flak shotgun's shells carried plus
 //   one (0: none; those in its barrels included); shotgun: bits 0-1 the shells in its barrels
-//   (`shells`), bit 2 `flaked` (it is in hand), bit 3 free,
-//   bit 4 `laden` (carries a flag), bit 5 `rocketed`, bit 6 free, bit 7 `tight` (the rocket
+//   (`shells`), bit 2 `flaked` (it is in hand), bit 3 `inFlak` (inside the circle of a flak rack),
+//   bit 4 `laden` (carries a flag), bit 5 `rocketed`, bit 6 `inRocket`, bit 7 `tight` (the rocket
 //   launcher's). tow and the bite, in 1/32 m: the ninja's grapple (ninja/grapple.ts). rockets: bits
 //   0-4 the rockets carried plus one (0: no launcher), bits 5-7 the barrels loaded (`tubes`); volley:
 //   bits 0-5 `loading`, bits 6-7 what they are loaded with (VOLLEY). tuck: the ticks left in which a landing from a big
 //   drop rolls (ROLL_WINDOW; MODE.ROLL and MODE.HARD go in the mode's four bits, their time in t).
 //   draw: the ticks before the weapon put away for a parkour move fires again (gun/stow.ts).
 //   ram: bits 0-5 the ticks before the player may bump again (BUMP_COOLDOWN), bit 6 `bump` (the
-//   stumble is a bump's: his hands stop; tackle.ts). bloom: how open the aim is from shots fired
+//   stumble is a bump's: his hands stop; tackle.ts), bit 7 the fifth bit of hp (16: a ranked
+//   xenomorph's, conquest). bloom: how open the aim is from shots fired
 //   fast (BLOOM_MAX at most; gun/spread.ts).
 //   Then the rovers, rovers × 57 bytes, in the order of WorldDef.rovers then WorldDef.ships:
 //     [x f32][y f32][z f32][vx f32][vy f32][vz f32][yaw f32][pitch f32][roll f32][wy f32][wp f32]

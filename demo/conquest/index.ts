@@ -168,6 +168,7 @@ export const createConquest = (page: Page) => {
       mode: rules.mode,
       role: roleKey(c.role),
       lockRole: true,
+      ranked: true,
       cast: true,
       quitNote: quitNoteOf(c.pending!),
       // The host's room plays the map the page drew from the seed, the very object the client

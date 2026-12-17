@@ -2,8 +2,8 @@
 
 /**
  * The rocket launcher (the user, 2026-12-04), after Unreal Tournament's: six barrels in a drum that
- * turns by a sixth as each rocket is loaded, the marine's and the astronaut's, from rank 7
- * (rank/) with ROCKET_MAX rockets carried.
+ * turns by a sixth as each rocket is loaded, the marine's and the astronaut's, taken at its rack
+ * (TeamDef.rocket) with ROCKET_MAX rockets carried.
  *
  * A press of FIRE (rockets) or SPECIAL (grenades) puts the first in a barrel at once; held, one more
  * every ROCKET_LOAD ticks up to ROCKET_TUBES. The release, or a full drum, launches them all. The

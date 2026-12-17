@@ -25,8 +25,9 @@ export interface PlayerInfo {
   /** ROLE (kit.ts) on the maps that offer it; absent, the map's default (the marine, the astronaut on the moon). */
   role?: number;
   /**
-   * His rank (rank/data.ts), 1 to RANK_MAX: the join's, a bot's from its skill (botRank()). It sets
-   * his weapons and health (kitOf()); every client reads it from the roster (the user, 2026-12-16).
+   * His rank (rank/data.ts), 1 to RANK_MAX: the join's, a bot's from its skill (botRank()). In a
+   * ranked room (Rules.ranked) it sets his weapons and health (kitOf()); every client reads it from
+   * the roster (the user, 2026-12-16). Elsewhere it is carried and ignored.
    */
   rank?: number;
   /** Played by the host (bot.ts). Absent for a human. */
@@ -279,7 +280,7 @@ export interface PlayerState {
   armor?: number;
   /** Ticks left of a double damage (FURY_TICKS from the pickup), the host's alone; on the wire only whether it runs. Absent: none. */
   fury?: number;
-  /** Shots left in the gun; -1 without the gun (given by his rank at each spawn, lost on death). */
+  /** Shots left in the gun; -1 without the gun (taken at the team's rack, lost on death). */
   ammo: number;
   /** Ticks to the next shot. */
   cool: number;
@@ -289,11 +290,11 @@ export interface PlayerState {
   cap?: number;
   /** Ticks left swapping the battery or the capsule of the gun in hand, 0 when not. Absent reads 0. */
   reload?: number;
-  /** Rounds left in the laser rifle; absent or -1 without it (given by his rank at each spawn, lost on going down). */
+  /** Rounds left in the laser rifle; absent or -1 without it (taken at the team's fourth rack, lost on going down). */
   rifle?: number;
   /** Rounds in the laser rifle's power cell, of `rifle` (RIFLE_CLIP at most). Absent reads 0. */
   clip?: number;
-  /** Grenades left in the laser rifle's launcher (NADE_MAX with it, none without the rifle). Absent reads 0. */
+  /** Grenades left in the laser rifle's launcher (NADE_MAX at its rack, none without the rifle). Absent reads 0. */
   nades?: number;
   /** Ticks before the launcher fires again (NADE_COOL after a grenade). Absent reads 0. */
   lob?: number;
@@ -304,9 +305,11 @@ export interface PlayerState {
   draw?: number;
   /** The laser rifle is in hand (see KEY.RIFLE). Absent reads false. */
   rifled?: boolean;
+  /** Standing inside the circle of the team's rifle rack as of the last step. Absent reads false. */
+  inRifle?: boolean;
   /**
    * Shells carried for the flak shotgun, those in its barrels included; absent or -1 without it
-   * (given by his rank at each spawn, lost on going down). FLAK_MAX at most. The Hunter's wrist laser's rounds,
+   * (taken at a flak rack, lost on going down). FLAK_MAX at most. The Hunter's wrist laser's rounds,
    * REPEATER_ROUNDS at most.
    */
   flak?: number;
@@ -314,6 +317,8 @@ export interface PlayerState {
   shells?: number;
   /** The flak shotgun, or the Hunter's wrist laser, is in hand (KEY.RAIL with KEY.RIFLE). Absent reads false. */
   flaked?: boolean;
+  /** Standing inside the circle of a flak rack as of the last step. Absent reads false. */
+  inFlak?: boolean;
   /** Rockets carried for the rocket launcher, those loaded for the next volley included; absent or -1 without it (rocket/constants.ts). */
   rockets?: number;
   /** Barrels loaded for the volley under way, of `rockets`: 0 to ROCKET_TUBES. Absent reads 0. */
@@ -326,6 +331,8 @@ export interface PlayerState {
   loading?: number;
   /** The rocket launcher is in hand. Absent reads false. */
   rocketed?: boolean;
+  /** Standing inside the circle of a rocket rack as of the last step. Absent reads false. */
+  inRocket?: boolean;
   /** Ticks FIRE has been held with the gun, up to CHARGE_TICKS, 0 when not charging. Absent reads 0. */
   charge?: number;
   /** Shots left in the pistol's burst (G), 0 to BURST - 1, or in the Hunter's wrist laser's salvo. Absent reads 0. */
@@ -338,12 +345,14 @@ export interface PlayerState {
   stray?: number;
   /** The speed (m/s) of the ninja's bomb just thrown, by its charge (ninja/throw.ts flingOf()). Set by the step that throws; not on the wire. */
   fling?: number;
+  /** Standing inside the circle of the team's rack as of the last step: the gun is filled on arrival only. Absent reads false. */
+  rack?: boolean;
   /** Ticks left lying down after the health ran out; at 0 the player is back at a spawn. 0 when up. */
   down: number;
   /** Shots fired and hits landed (a plasma ball or a cut), u8 counters that wrap: the clients flash the muzzle and play the hit sound on each change. */
   shots: number;
   hits: number;
-  /** Has the katana (given by his rank at each spawn, lost on going down). Absent reads false. */
+  /** Has the katana (taken at the team's katana rack, lost on going down). Absent reads false. */
   blade?: boolean;
   /** The katana is in hand rather than the gun (see KEY.BLADE). Absent reads false. */
   wield?: boolean;
@@ -351,8 +360,8 @@ export interface PlayerState {
   fists?: boolean;
   /**
    * The Hunter's pistol (the user, 2026-11-26: the gun with his own skin, on his key 2, apart from
-   * his harpoon, which keeps `ammo` and `mag`): its shots left, absent or -1 below the rank that gives
-   * it (rank/data.ts) and once he goes down. Absent reads -1.
+   * his harpoon, which keeps `ammo` and `mag`): its shots left, absent or -1 until he finds it on a
+   * gun rack and again once he goes down. Absent reads -1.
    */
   side?: number;
   /** Shots in the Hunter's pistol's battery, of `side` (GUN_MAG at most). Absent reads 0. */
@@ -394,10 +403,12 @@ export interface PlayerState {
    * wire: the host sets it each tick, a client from the roster. Absent reads false.
    */
   crawler?: boolean;
-  /** Ticks of lightning left in the rail gun; absent or -1 without it (given by his rank at each spawn, lost on going down). */
+  /** Ticks of lightning left in the rail gun; absent or -1 without it (taken at the team's rail rack, lost on going down). */
   rail?: number;
   /** The rail gun is in hand (see KEY.RAIL). Absent reads false. */
   railed?: boolean;
+  /** Standing inside the circle of the team's rail rack as of the last step: it fills on arrival only. Absent reads false. */
+  inRail?: boolean;
   /** The rail gun's bolt went out on the last step. Absent reads false. */
   zapping?: boolean;
   /** The rail gun's heat, 0 to HEAT_MAX, and whether it overheated and cannot fire until it cools (gun.ts). Absent reads 0. */

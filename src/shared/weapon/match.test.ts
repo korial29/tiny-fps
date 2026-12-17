@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { GUN, match } from '../../../test/weapon';
 import { END_SCREEN, TICK_HZ } from '../constants/core';
-import { AMMO_MAX, GUN_COOLDOWN, PACK_HP } from '../constants/guns';
+import { GUN_COOLDOWN, PACK_HP } from '../constants/guns';
 import { HP_MAX } from '../constants/health';
 
 describe('a match', () => {
-  it('does not let anyone fire while the end screen shows', () => {
+  it('does not let anyone fire or take a rack while the end screen shows', () => {
     const m = match({ timeLimit: 1 });
     m.put(m.cy, 0, 0, GUN);
     m.put(m.bob, 10);
@@ -18,7 +18,7 @@ describe('a match', () => {
     expect(m.state(m.ann).ammo).toBe(-1);
   });
 
-  it('starts again with full health, the rank’s pistol alone, every pack there and the counters going on', () => {
+  it('starts again with full health, no guns, every pack there and the counters going on', () => {
     const m = match({ timeLimit: 1 });
     m.put(m.cy, 0, 0, { ...GUN, shots: 40, hits: 30 });
     m.put(m.bob, 10, 0, { hp: 2, ammo: 9 });
@@ -31,8 +31,7 @@ describe('a match', () => {
     for (const c of [m.ann, m.bob, m.cy, m.dee]) {
       expect(m.state(c), `player ${m.state(c).id}`).toMatchObject({
         hp: HP_MAX,
-        ammo: AMMO_MAX,
-        rifle: -1,
+        ammo: -1,
         cool: 0,
         down: 0,
       });

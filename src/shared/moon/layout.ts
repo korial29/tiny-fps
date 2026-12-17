@@ -1,8 +1,9 @@
 // Tranquility's layout (moon.ts builds the map from it): red's landing pads and masts, the flag's
-// dais, the spawns, the packs, the rovers and the boulders, blue's their mirrors. The
+// dais, the spawns, the racks, the packs, the rovers and the boulders, blue's their mirrors. The
 // craters, mounds and stones of the ground are in sites.ts, the rift's cracks in cracks.ts.
 // No DOM, no Node API.
 import { STEP_H } from '../constants/core';
+import type { Vec3 } from './boxes';
 
 /**
  * The west long jump: the rille is 16 m wide, the spurs of the lip leave this much open. At half
@@ -55,6 +56,18 @@ export const SILLS = [-12, -10, -8, -6, -4, 4, 6, 8, 10];
 export const FRONT = [56, 68, 80, 92, 104];
 export const BACK = [62, 80, 98];
 export const ROW = [271, 267];
+
+/** Red's racks (blue's are their mirrors). */
+export const RACKS: Record<'rack' | 'blade' | 'rifle' | 'rail' | 'flak' | 'rocket', Vec3> = {
+  rack: [66, 0, 262],
+  blade: [94, 0, 262],
+  rifle: [145, 0, 191],
+  rail: [43, 0, 158],
+  // The flak shotgun's (the user, 2026-12-01) on the middle approach, before the bridge.
+  flak: [80, 0, 156],
+  // The rocket launcher's east of the bridge, across it from the rail gun's.
+  rocket: [114, 0, 154],
+};
 
 /** Where the orbital station (station.ts) stands: over the rille, between the edge of space and the ceiling, x and its deck's height. */
 export const STATION_AT = [80, 600];

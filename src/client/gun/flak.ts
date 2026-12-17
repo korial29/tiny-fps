@@ -15,6 +15,7 @@ export {
   FLAK_CRADLE,
   FLAK_MUZZLE,
   barrelFrame,
+  flakShut,
   flakCradle,
   flakFore,
   onBarrels,

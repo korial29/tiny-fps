@@ -8,8 +8,8 @@ export interface Row {
   /** His own colour (PlayerInfo.color). */
   color: string;
   frags: number;
-  /** His rank (rank/data.ts), for his insignia. */
-  rank: number;
+  /** His rank (rank/data.ts), for his insignia: a ranked room's alone (conquest), absent elsewhere. */
+  rank?: number;
   /** From 1; players on the same frags share no place, the lower id comes first. */
   place: number;
 }
@@ -28,7 +28,7 @@ export const rank = (
       name: p.name,
       color: p.color,
       frags: frags.get(p.id) ?? 0,
-      rank: p.rank ?? 1,
+      ...(p.rank === undefined ? {} : { rank: p.rank }),
       place: 0,
     }))
     .sort((a, b) => b.frags - a.frags || a.id - b.id)

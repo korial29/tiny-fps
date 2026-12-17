@@ -99,10 +99,19 @@ export const highlineOf = (seed: number, look?: number): WorldDef | undefined =>
   const red: TeamDef = {
     base: o.base,
     spawns: o.spawns,
+    rack: o.rack,
+    blade: o.blade,
+    rail: o.rail,
+    rifle: o.rifle,
+    flak: o.flak,
+    rocket: o.rocket,
   };
   const blue: TeamDef = {
     base: twin(o.base),
     spawns: o.spawns.map(([x, y, z, yaw]) => [x, y, length - z, yaw + Math.PI]),
+    ...(Object.fromEntries(
+      (['rack', 'blade', 'rail', 'rifle', 'flak', 'rocket'] as const).map(k => [k, twin(red[k]!)]),
+    ) as Record<'rack' | 'blade' | 'rail' | 'rifle' | 'flak' | 'rocket', Vec3>),
   };
   const both = (l: Vec3[]) => [...l, ...l.map(twin)];
   return {

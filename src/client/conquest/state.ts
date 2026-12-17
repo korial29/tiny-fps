@@ -193,7 +193,8 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       bots: BOTS[p.mode][tierOf(c)],
       botSkill: c.skill,
       botRoles: botRolesOf(c, p),
-      // The progression's rules, the officer's escort among them, in every conquest match (the user, 2026-12-16).
+      // The progression's rules, the officer's escort among them, in every conquest match: ranks, XP
+      // and the rank's weapons are conquest's alone (the user, 2026-12-16).
       ranked: true,
       ...(p.mode == 'survival' ? { waves: SURVIVE_WAVES } : {}),
     }

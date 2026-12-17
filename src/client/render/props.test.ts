@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { PACK_BITS } from '../../shared/constants/guns';
+import { PACK_BITS, RACK_R } from '../../shared/constants/guns';
 import { GILT, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { battery, cell, kit, packsOf, rackSetOf, vest } from './props';
+import { battery, cell, kit, packsOf, rack, rackSetOf, racks, vest } from './props';
 import type { RackSet } from './props';
 import { KITS, ROLE } from '../../shared/kit';
 import { apart, unfolded } from '../../../test/store';
+import { loadWeapons } from '../weapons/kit';
+
+// The racks' weapons are built through `arms` (weapons/kit.ts), some while this file is collected:
+// their chunk in first, rather than in the setup's beforeAll (test/weapons.ts).
+await loadWeapons();
 
 const PACKS: Vec3[] = [
   [1, 0, 0],
@@ -188,13 +193,175 @@ describe('an ammo pack', () => {
   });
 });
 
-describe('the pack set each class sees', () => {
-  it('gives the marine the standard look, the Hunter and the ninja their own and the xenomorph none', () => {
+describe('a rack', () => {
+  const v = drawn(out => rack(out, [4, 3, 8], [1, 0.2, 0.2], 0));
+
+  it('is a stand in the team colour with a gun over it, and a ring on the roof as wide as the pickup', () => {
+    expect(v.length).toBeGreaterThan(400);
+    const ring = v.filter(x => x[8] == -2 && x[1] < 3.1);
+    expect(ring.length).toBeGreaterThan(30);
+    expect(Math.max(...ring.map(x => Math.hypot(x[0] - 4, x[2] - 8)))).toBeCloseTo(RACK_R, 1);
+    // The post and dish are red, and the gun's violet is over them.
+    const stand = v.filter(x => x[1] > 3 && x[1] < 3.8 && x[8] == -1);
+    expect(stand.some(x => x[6] > 2 * x[7])).toBe(true);
+    expect(Math.max(...v.map(x => x[1]))).toBeGreaterThan(3.9);
+  });
+
+  // 2,600: the rack's plasma pistol, far level, grew by 330 vertices (2026-12-15 redesign; 2,514 now).
+  it('is cheap', () => {
+    expect(v.length).toBeLessThan(2600);
+  });
+});
+
+it('keeps rotating rack weapons on the GPU without changing their placement', () => {
+  for (const kind of [0, 2, 3]) {
+    for (const t of [0, 1.3, 4.2]) {
+      const cpu: number[] = [];
+      rack(cpu, [4, 3, 8], [1, 0.2, 0.2], t, kind);
+      const [gpu, n] = unfolded((out, pieces) =>
+        rack(out, [4, 3, 8], [1, 0.2, 0.2], t, kind, pieces),
+      );
+      expect(n).toBe(1);
+      expect(Math.max(...apart(gpu, cpu))).toBeLessThan(1e-4);
+    }
+  }
+});
+
+describe('a katana rack', () => {
+  const [gun, blade] = [0, 1].map(b => drawn(out => rack(out, [4, 3, 8], [1, 0.2, 0.2], 0, b)));
+
+  it('is the same stand with a katana over it instead of the gun: a ring as wide as the pickup, the blade glowing', () => {
+    const ring = blade.filter(x => x[8] == -2 && x[1] < 3.1);
+    expect(ring.length).toBe(gun.filter(x => x[8] == -2 && x[1] < 3.1).length);
+    expect(Math.max(...ring.map(x => Math.hypot(x[0] - 4, x[2] - 8)))).toBeCloseTo(RACK_R, 1);
+    // The katana is longer than the gun and lies level: 1.3 m across, about its middle, 1 m above the roof.
+    const over = blade.filter(x => x[1] > 3.8);
+    expect(over.length).toBeGreaterThan(200);
+    const span = Math.max(...over.map(x => Math.hypot(x[0] - 4, x[2] - 8)));
+    expect(span).toBeGreaterThan(0.62);
+    expect(span).toBeLessThan(0.7);
+    // Cyan light along the edge, which the gun's own rack does not have at that height.
+    const edge = over.filter(x => x[8] == -2 && x[7] > 1.5 && x[9] > x[6] * 2);
+    expect(edge.length).toBeGreaterThan(100);
+    expect(blade.length).toBeLessThan(5000);
+  });
+
+  it('turns about its middle, and crackles with the clock', () => {
+    const later = drawn(out => rack(out, [4, 3, 8], [1, 0.2, 0.2], 1.3, 1));
+    const middle = (v: number[][]) =>
+      [0, 2].map(k => {
+        const o = v.filter(x => x[1] > 3.8);
+        return (Math.max(...o.map(x => x[k])) + Math.min(...o.map(x => x[k]))) / 2;
+      });
+    expect(middle(later)[0]).toBeCloseTo(4, 0);
+    expect(middle(later)[1]).toBeCloseTo(8, 0);
+    expect(later.map(x => x[0]).join()).not.toBe(blade.map(x => x[0]).join());
+  });
+});
+
+describe('a rail gun rack', () => {
+  it('is the same stand with the rail gun over it: longer than the gun, its electrodes glowing violet', () => {
+    const [gun, rail] = [0, 2].map(k => drawn(out => rack(out, [4, 3, 8], [1, 0.2, 0.2], 0, k)));
+    const over = (v: number[][]) => v.filter(x => x[1] > 3.8);
+    const span = (v: number[][]) => Math.max(...over(v).map(x => Math.hypot(x[0] - 4, x[2] - 8)));
+    expect(span(rail)).toBeGreaterThan(span(gun) * 1.5);
+    expect(
+      over(rail).filter(x => x[8] == -2 && x[9] > 2 * x[6] && x[9] > 2 * x[7]).length,
+    ).toBeGreaterThan(50);
+    expect(drawn(out => racks(out, [], [], 0, [[4, 3, 8]])).length).toBe(rail.length);
+  });
+});
+
+describe('the racks of a scene', () => {
+  const count = (guns?: (Vec3 | undefined)[], blades?: (Vec3 | undefined)[]) =>
+    drawn(out => racks(out, guns, blades, 0)).length;
+
+  it('draws a katana rack only where a team has a blade point, and the gun rack where it has one', () => {
+    const [g, b] = [
+      [4, 3, 8],
+      [20, 3, 8],
+    ] as Vec3[];
+    const gunOnly = count([g, undefined]);
+    expect(gunOnly).toBe(drawn(out => rack(out, g, [1, 0.2, 0.2], 0)).length);
+    expect(count([], [])).toBe(0);
+    expect(count([undefined, undefined], [undefined, undefined])).toBe(0);
+    expect(count([g, undefined], [undefined, undefined])).toBe(gunOnly);
+    expect(count([g, undefined], undefined)).toBe(gunOnly);
+    // A blade point adds one katana rack: the same stand and a katana.
+    const withBlade = count([g, undefined], [b, undefined]);
+    expect(withBlade).toBe(gunOnly + drawn(out => rack(out, b, [1, 0.2, 0.2], 0, 1)).length);
+    // Only the second team has one: it is drawn in its colour.
+    expect(count([], [undefined, b])).toBe(drawn(out => rack(out, b, [1, 0.2, 0.2], 0, 1)).length);
+    expect(count(undefined, undefined)).toBe(0);
+  });
+
+  it('paints every rack yellow, whichever team it stands for', () => {
+    const blue = drawn(out => racks(out, [], [undefined, [4, 3, 8]], 0));
+    const red = drawn(out => racks(out, [], [[4, 3, 8]], 0));
+    const dish = (v: number[][]) => v.find(x => x[1] > 3.7 && x[1] < 3.8 && x[8] == -1)!;
+    // A player vertex keeps its colour in c.x, c.y and c.w (6, 7 and 9); 8 is the layer.
+    const rgb = (x: number[]) => [x[6], x[7], x[9]];
+    expect(rgb(dish(blue))).toEqual(rgb(dish(red)));
+    const [r, g, b] = rgb(dish(red));
+    expect(r).toBeGreaterThan(b * 3);
+    expect(g).toBeGreaterThan(b * 3);
+  });
+});
+
+describe('the racks each class sees', () => {
+  const at: Vec3 = [4, 3, 8];
+  const all = (set: RackSet) => drawn(out => racks(out, [at], [at], 0, [at], [at], undefined, set));
+
+  it('gives the marine the standard weapons, the Hunter and the ninja their own and the xenomorph none', () => {
     expect(rackSetOf(KITS[ROLE.MARINE])).toBe('gear');
     expect(rackSetOf(KITS[ROLE.ASTRONAUT])).toBe('gear');
     expect(rackSetOf(KITS[ROLE.NINJA])).toBe('ninja');
     expect(rackSetOf(KITS[ROLE.HUNTER])).toBe('hunter');
     expect(rackSetOf(KITS[ROLE.XENO])).toBe('none');
+  });
+
+  it('shows the Hunter his four racks, his bronze pistol on the gun rack', () => {
+    const one = (set: RackSet, kind: number) =>
+      drawn(out => rack(out, at, [1, 0.78, 0.12], 0, kind, undefined, set)).length;
+    expect(all('hunter').length).toBe([0, 1, 2, 3].reduce((n, k) => n + one('hunter', k), 0));
+  });
+
+  it('shows the flak rack and its gun to the marine, and neither the Hunter nor the ninja anything (the user, 2026-12-01)', () => {
+    const flak = (set: RackSet) =>
+      drawn(out => racks(out, [], [], 0, [], [], undefined, set, [at]));
+    expect(flak('gear').length).toBeGreaterThan(0);
+    expect(flak('ninja')).toEqual([]);
+    expect(flak('hunter')).toEqual([]);
+  });
+
+  it('shows the Hunter his wrist laser on the rocket rack, and the ninja nothing', () => {
+    const rocket = (set: RackSet) =>
+      drawn(out => racks(out, [], [], 0, [], [], undefined, set, [], [at]));
+    expect(rocket('ninja')).toEqual([]);
+    expect(rocket('hunter').length).toBeGreaterThan(0);
+    expect(rocket('hunter')).not.toEqual(rocket('gear'));
+  });
+
+  it('draws nothing for the xenomorph', () => {
+    expect(all('none')).toEqual([]);
+    expect(all('gear').length).toBeGreaterThan(0);
+  });
+
+  it("puts the Hunter's and the ninja's own weapon over each kind of rack, on the same yellow stand", () => {
+    for (const [set, kind] of (['hunter', 'ninja'] as const).flatMap(s =>
+      [0, 1, 2, 3].map(k => [s, k] as const),
+    )) {
+      const gear = drawn(out => rack(out, at, [1, 0.78, 0.12], 0, kind));
+      const own = drawn(out => rack(out, at, [1, 0.78, 0.12], 0, kind, undefined, set));
+      // The stand and the ring come first and are the same; the weapon over them differs.
+      expect(own.slice(0, 40)).toEqual(gear.slice(0, 40));
+      expect(own.slice(40)).not.toEqual(gear.slice(40));
+      // Fitted, it floats over the dish and stays within the ring.
+      const over = own.filter(x => x[1] > 3.8);
+      expect(over.length).toBeGreaterThan(30);
+      expect(Math.min(...over.map(x => x[1]))).toBeGreaterThan(3.6);
+      expect(Math.max(...over.map(x => Math.hypot(x[0] - 4, x[2] - 8)))).toBeLessThan(RACK_R);
+    }
   });
 });
 

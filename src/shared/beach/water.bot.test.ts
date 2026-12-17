@@ -29,7 +29,7 @@ const CLASSES = [
   ['Hunter', ROLE.HUNTER],
 ] as const;
 
-/** A body of the class, armed, at (x, y, z): afloat, or on a floor. */
+/** A body of the class, armed (it has no rack to go by first), at (x, y, z): afloat, or on a floor. */
 const body = (id: number, team: number, kit: Kit, [x, y, z]: Vec3): PlayerState => {
   const p = { ...spawn(id, world, 0, team, kit), ammo: 10, mag: 5, blade: true, rifle: 10 };
   const afloat = y <= LEVEL;

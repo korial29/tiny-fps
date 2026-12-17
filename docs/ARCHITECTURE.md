@@ -601,11 +601,11 @@ scene of one map behind a socket of its own, and a roster with another map
 destroys it and mounts the new map on the same connection (no second join). The
 game's menu offers no map (the user, 2026-11-13): the HUD has no map picker, the
 map is the join page's choice (the room still takes a host's `{ t: 'map' }`).
-Health, the guns and the packs are the weapon (`WEAPON.md`, below). Since
-2026-12-16 a player's permanent rank (`src/shared/rank/`, the join's `rank`,
-`PlayerInfo.rank` in the roster) gives his weapons and health at each spawn;
-the maps lay no racks, and the class is kept for a whole match
-([ranks](WEAPON.md#ranks-the-user-2026-12-16)).
+There is no level progression outside conquest: its rooms alone (`Rules.ranked`,
+the roster's `ranked`) give the player's permanent rank's weapons and health at
+each spawn, lay no racks (`World.ranked`) and keep the class for a match
+([ranks](WEAPON.md#ranks-conquest-only-the-user-2026-12-16)). Health, the gun,
+the racks and the packs are the weapon (`WEAPON.md`, below).
 
 ### Bots
 
@@ -824,12 +824,17 @@ renderer of their own over a studio (one brush under the map's sky and sun),
 each class drawn with its own id (the renderer keeps a player's skin by id), and
 destroyed on Start. Start sends the join with the whole `Choice`, emits `start`
 and mounts the scene behind the loading screen; the title screen then opens on
-the pause menu, READY over Play, since the pointer lock still needs a click. The
-choice is made here only, before the match, and kept for all of it (the user,
-2026-12-16): the pause menu has no Character, and the screen shows the profile's
-rank, its XP bar and, for the class picked, each weapon with the rank that
-unlocks it (`src/client/profile/panel.ts`). A page without `cast: true` still
-has the title panel's part before the match.
+the pause menu, READY over Play, since the pointer lock still needs a click. In
+the match, the pause menu's Character opens the same screen again over the game
+(the user, 2026-11-25; `Again` in `hud/lobby.ts`, `recast` in `createHud()`), on
+what the player wears, with Apply for Start (it sends `body` with the whole
+`Choice`) and Back or Escape to change nothing. It then makes no renderer, the
+game's staying the only one: each frame of the game offers it (`Lobby.paint()`),
+and draws the big picture of the choice shown, applied or not, with `portrait()`
+before the view, 30 times a second at most. The tiles are a line of words each,
+without head shots, and the logo's place is left empty. Without `cast: true` the
+pause menu's Character still opens the title panel's part. In a ranked room
+(conquest) the pause menu has no Character: the class is kept for the match.
 
 ### The human body
 
@@ -1294,10 +1299,10 @@ and a grunt; everyone else an impact at the spot; the runner staggers
 
 (`gun.ts`, `plasma.ts`, `Room.shoot()`, `Room.heal()`, `WEAPON.md`): `step()`
 runs with every input on the host and in the predictor, so the own `ammo`,
-`cool` and `shots` are predicted exactly. The weapons come with each spawn,
-from the rank's kit (`kitOf(role, def, rank)`, `grant()`), which the host and
-the predictor build alike (the racks and `PlayerState.rack` are gone,
-2026-12-16). A shot (`FIRE` held, `cool` 0, `ammo` > 0,
+`cool` and `shots` are predicted exactly; the team's rack (`TeamDef.rack`,
+within `RACK_R`) is predicted too: it fills the gun on arrival only, and
+`PlayerState.rack` (in the snapshot) tells the step whether the player was
+already inside. A respawn clears it. A shot (`FIRE` held, `cool` 0, `ammo` > 0,
 not hanging or climbing, match not over) is a plasma ball (`plasma.ts`) from the
 eye of the mode along the input's yaw and pitch, no spread, at `PLASMA_SPEED`
 (80 m/s; the laser rifle's rounds at `RIFLE_SPEED`, 400, `speedOf()`; the user

@@ -1,4 +1,13 @@
-import { AMMO_BACK, DOWN_TICKS, PACK_BACK, PACK_HP, PACK_R, RAIL_CELL } from '../constants/guns';
+import {
+  AMMO_BACK,
+  AMMO_PACK,
+  DOWN_TICKS,
+  PACK_BACK,
+  PACK_HP,
+  PACK_R,
+  RAIL_CELL,
+  RIFLE_CLIP,
+} from '../constants/guns';
 import {
   ARMOR_BACK,
   ARMOR_MAX,
@@ -12,6 +21,7 @@ import { LOCK_HP, LOCK_KNOCK, LOCK_WAIT, SHOCK_KNOCK, SHOCK_TICKS } from '../con
 import { TICK_HZ } from '../constants/core';
 import { STUMBLE_TICKS } from '../constants/movement';
 import { felled, within } from '../gun';
+import { SHURIKEN_MAX } from '../ninja/constants';
 import { forward, stumble } from '../physics';
 import { FRAG } from '../protocol/text';
 import { refill } from '../rank';
@@ -20,6 +30,7 @@ import { modeOf } from '../mode';
 import { isSurvival } from '../survival';
 import { FALL, LIMB, MODE } from '../types';
 import { infest } from '../survival/crawler/zombie';
+import { platesOf } from '../world';
 import { FREE } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -111,14 +122,9 @@ export const duelling = {
    * carries the result and the predictor replays its unacked inputs on it.
    */
   heal(this: Room, players: Player[]): void {
-    const {
-      packs = [],
-      ammo = [],
-      cells = [],
-      vests = [],
-      furies = [],
-      plates = [],
-    } = this.world.def;
+    const { packs = [], ammo = [], cells = [], vests = [], furies = [] } = this.world.def;
+    // A ranked room's super armours too (platesOf()).
+    const plates = platesOf(this.world);
     // A double damage runs out.
     for (const { state: q } of players) {
       q.fury = Math.max(0, (q.fury ?? 0) - 1);
@@ -137,13 +143,18 @@ export const duelling = {
       // Up to what his class carries (kit.ts).
       const wants = (o: Player) => {
         const [q, kit] = [o.state, this.kit(o)];
-        // An ammo pack, any weapon of his rank short (refill(), rank/). The Hunter's cannon (`rail`,
-        // its countdown) charges itself: a rail cell is not his (nor the ninja's, whose kusarigama
-        // waits in `rail`).
+        // The Hunter's disc (`rifle` 0) takes no rounds and his cannon (`rail`, its countdown)
+        // charges itself: an ammo pack fills his harpoon alone, and a rail cell is not his (nor the
+        // ninja's, whose kusarigama waits in `rail`).
+        // In a ranked room (conquest), any weapon of his rank short (refill(), rank/).
         const own = !!kit.hunter;
         return [
           q.hp < kit.hp,
-          refill(q, kit, false),
+          kit.rank !== undefined
+            ? refill(q, kit, false)
+            : (q.ammo >= 0 && q.ammo < kit.ammo) ||
+              (!own && (q.rifle ?? -1) >= 0 && q.rifle! < kit.rifle) ||
+              (!!kit.ninja && (q.side ?? -1) >= 0 && q.side! < SHURIKEN_MAX),
           !own && !kit.ninja && (q.rail ?? -1) >= 0 && q.rail! < kit.rail,
           kit.gear && (q.armor ?? 0) < ARMOR_MAX,
           true,
@@ -156,9 +167,23 @@ export const duelling = {
         const kit = this.kit(p);
         if (kind == 0) {
           q.hp = Math.min(kit.hp, q.hp + PACK_HP);
-        } else if (kind == 1) {
-          // Every weapon his rank gives, back to what the spawn gives (the user, 2026-12-16).
+        } else if (kind == 1 && kit.rank !== undefined) {
+          // A ranked room's: every weapon his rank gives, back to what the spawn gives (the user,
+          // 2026-12-16).
           refill(q, kit);
+        } else if (kind == 1) {
+          // It fills the gun and the laser rifle, whichever he has; the ninja's shuriken too (his
+          // arrows and bombs are in the gun's and the rifle's fields).
+          q.ammo = q.ammo < 0 ? -1 : Math.min(kit.ammo, q.ammo + AMMO_PACK);
+          if (kit.ninja && (q.side ?? -1) >= 0) {
+            q.side = SHURIKEN_MAX;
+          }
+          q.rifle =
+            (q.rifle ?? -1) < 0
+              ? -1
+              : kit.hunter
+                ? q.rifle
+                : Math.min(kit.rifle, q.rifle! + RIFLE_CLIP);
         } else if (kind == 2) {
           q.rail = Math.min(kit.rail, q.rail! + RAIL_CELL);
         } else if (kind == 3) {

@@ -13,7 +13,7 @@ import {
 } from '../options/pixel';
 import { ROLE } from '../../shared/kit';
 import { isFfa, isSurvival } from '../survival/look';
-import { DEATHMATCH_GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL } from './text';
+import { HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL, deathmatchGoal } from './text';
 import { set } from './dom';
 import type { Hud } from './types';
 
@@ -29,12 +29,18 @@ export const createMenu = (
   screen: HTMLElement,
   play: () => void,
   quit: () => void,
+  recast?: () => void,
   quitNote?: string,
+  /**
+   * The class is kept for the match (a ranked room, conquest; the user, 2026-12-16): the pause menu
+   * has no Character.
+   */
+  kept = false,
 ) => {
   if (isSurvival() || isFfa()) {
     // The title screen's game: survival or deathmatch in place of capture the flag.
     const [abbr, name, lines] = isFfa()
-      ? ['DM', 'Deathmatch', DEATHMATCH_GOAL]
+      ? ['DM', 'Deathmatch', deathmatchGoal(kept)]
       : ['SRV', 'Survival', SURVIVAL_GOAL];
     const goal = screen.querySelector('blockquote')!;
     goal.querySelector('abbr')!.textContent = abbr;
@@ -92,13 +98,16 @@ export const createMenu = (
   let started = false;
   const view = (v: string) => {
     menu.dataset.v = v;
-    // The character is chosen before the match only (the user, 2026-12-16): no part of the pause menu opens it.
-    tabs[Math.max(0, ['', 'controls', 'audio'].indexOf(v))].click();
+    tabs[Math.max(0, ['character', 'controls', 'audio'].indexOf(v))].click();
   };
   const paused = one('.pm strong');
-  const [resume, controls, sound, leave] = [...menu.querySelectorAll<HTMLElement>('.pm button')];
+  const [resume, controls, character, sound, leave] = [
+    ...menu.querySelectorAll<HTMLElement>('.pm button'),
+  ];
   resume.onclick = play;
   controls.onclick = () => view('controls');
+  character.onclick = recast ?? (() => view('character'));
+  character.hidden = kept;
   sound.onclick = () => view('audio');
   leave.onclick = quit;
   if (quitNote) {

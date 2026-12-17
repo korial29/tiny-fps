@@ -1,11 +1,11 @@
-// The ninja's own arsenal (the user, 2026-11-30): as the Hunter, his rank gives him his own weapons
-// (rank/) and none of the marine's. Each sits in the fields of a marine weapon, so the wire is
-// unchanged:
-// - the shuriken, in the Hunter pistol's fields (`side`, `sideMag`, `sided`, KEY.FISTS);
-// - the yumi bow, in the gun's (`ammo`, `mag`; no weapon key);
-// - the kusarigama (the user, 2026-12-03, in place of bo-shuriken), in the rail
+// The ninja's own arsenal (the user, 2026-11-30): as the Hunter, he finds his weapons on the racks
+// and takes none of the marine's. Each sits in the fields of the marine weapon whose rack gives it,
+// so the wire is unchanged:
+// - the gun rack: the shuriken, in the Hunter pistol's fields (`side`, `sideMag`, `sided`, KEY.FISTS);
+// - the katana rack: the yumi bow, in the gun's (`ammo`, `mag`; no weapon key);
+// - the rail gun rack: the kusarigama (the user, 2026-12-03, in place of bo-shuriken), in the rail
 //   gun's (`rail`, `cap`, `railed`, KEY.RAIL);
-// - explosive bombs (the user, 2026-12-04, in place of the kunai), in the
+// - the laser rifle rack: explosive bombs (the user, 2026-12-04, in place of the kunai), in the
 //   rifle's (`rifle`, `clip`, `rifled`, KEY.RIFLE), and smoke bombs in its grenades (`nades`, `lob`)
 //   on G. Both fly as grenades (Ball.power NADE), the smoke bomb with Ball.smoke.
 // A projectile's kind is its Ball.power, past the Hunter's (DISK_RETURN) and under bit 6 (a

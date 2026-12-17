@@ -142,7 +142,7 @@ describe('tinyFps, the match through the socket', () => {
     snap({ score: [1, 0] });
     expect(q('output').textContent).toBe('Red scored');
     frames();
-    expect(q('nav').textContent).toContain('RED 1');
+    expect(q('nav').textContent).toContain('RED1');
     // The banner goes after a few seconds.
     vi.advanceTimersByTime(3000);
     expect(q('output').hidden).toBe(true);

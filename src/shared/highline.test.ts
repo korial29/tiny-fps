@@ -15,6 +15,7 @@ import { encodeInput } from './protocol/input';
 import { Room } from './room';
 import { EV, FLAG, KEY, MODE, TEAM, TEX } from './types';
 import type { Conn, PlayerState, Snapshot } from './types';
+import { cracks, mirrorBrush, mirrorLine, overlaps } from './mapcheck/geometry';
 import { build } from './world';
 import type { Brush } from './world';
 
@@ -22,11 +23,7 @@ const world = build(HIGHLINE);
 const { brushes, teams } = HIGHLINE;
 /** The map is 240 m long and its two halves are mirror images across z = 120. */
 const ZED = 240;
-const twin = (b: Brush): Brush => ({
-  ...b,
-  min: [b.min[0], b.min[1], ZED - b.max[2]],
-  max: [b.max[0], b.max[1], ZED - b.min[2]],
-});
+const twin = (b: Brush): Brush => mirrorBrush(b, ZED);
 const same = (a: Brush, b: Brush) =>
   [0, 1, 2].every(
     k => Math.abs(a.min[k] - b.min[k]) < 1e-9 && Math.abs(a.max[k] - b.max[k]) < 1e-9,
@@ -110,51 +107,13 @@ describe('HIGHLINE', () => {
   });
 
   it('keeps brushes out of each other: touching is fine, overlapping is not', () => {
-    for (const [i, a] of brushes.entries()) {
-      for (const [j, b] of brushes.entries()) {
-        const overlap = [0, 1, 2].every(
-          k => a.min[k] < b.max[k] - 1e-9 && b.min[k] < a.max[k] - 1e-9,
-        );
-        expect(i === j || !overlap, `brushes ${i} and ${j}`).toBe(true);
-      }
-    }
+    expect(overlaps(brushes)).toEqual([]);
   });
 
   it('leaves no crack a player could stand in and not get out of: open slots are touching or wider than a body', () => {
     // Two brushes side by side on x or z, overlapping on the other horizontal axis and in height by
-    // more than a step, with less than a body's width of nothing between them.
-    for (const [i, a] of brushes.entries()) {
-      for (const [j, b] of brushes.entries()) {
-        if (i >= j) {
-          continue;
-        }
-        const [y0, y1] = [Math.max(a.min[1], b.min[1]), Math.min(a.max[1], b.max[1])];
-        for (const [x, y] of [
-          [0, 2],
-          [2, 0],
-        ]) {
-          const gap = Math.max(a.min[x] - b.max[x], b.min[x] - a.max[x]);
-          const [lo, hi] = [Math.max(a.min[y], b.min[y]), Math.min(a.max[y], b.max[y])];
-          if (gap < 1e-9 || gap > 2 * PLAYER_R + 0.1 || hi - lo < 1e-9 || y1 - y0 < 0.5) {
-            continue;
-          }
-          // The slot between them: another brush standing in it (the next step of a stair) fills it.
-          const from = Math.min(a.max[x], b.max[x]);
-          const filled = brushes.some(
-            (c, k) =>
-              k !== i &&
-              k !== j &&
-              c.min[x] < from + gap &&
-              c.max[x] > from &&
-              c.min[y] < hi &&
-              c.max[y] > lo &&
-              c.min[1] < y1 &&
-              c.max[1] > y0,
-          );
-          expect(filled, `brushes ${i} and ${j}: a ${gap} m crack`).toBe(true);
-        }
-      }
-    }
+    // more than a step, with less than a body's width of nothing between them (mapcheck/geometry.ts).
+    expect(cracks(brushes)).toEqual([]);
   });
 });
 
@@ -169,6 +128,7 @@ describe('HIGHLINE, symmetry', () => {
     }
     expect(Math.min(...brushes.map(b => b.min[2]))).toBe(0);
     expect(Math.max(...brushes.map(b => b.max[2]))).toBe(ZED);
+    expect(mirrorLine(HIGHLINE)).toBe(ZED / 2);
   });
 
   it('mirrors the bases and the spawns, the blue ones facing back', () => {

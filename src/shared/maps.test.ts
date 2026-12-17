@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAPS, mapOf } from './maps';
+import { RACKS, missingRacks } from './mapcheck/racks';
 import { MOON, MOON_SURVIVAL } from './moon';
 import { Room } from './room';
 import { inside } from './station';
@@ -7,12 +8,9 @@ import { lairsOf } from './survival/lairs';
 
 describe('MAPS', () => {
   it('gives every team of every map the six racks: gun, katana, rail, rifle, flak shotgun and rocket launcher', () => {
+    expect(RACKS).toEqual(['rack', 'blade', 'rail', 'rifle', 'flak', 'rocket']);
     for (const [key, def] of Object.entries(MAPS)) {
-      for (const [t, team] of def.teams.entries()) {
-        for (const rack of ['rack', 'blade', 'rail', 'rifle', 'flak', 'rocket'] as const) {
-          expect(team[rack], `${key}, team ${t}: ${rack}`).toBeDefined();
-        }
-      }
+      expect(missingRacks(def), key).toEqual([]);
     }
   });
 });

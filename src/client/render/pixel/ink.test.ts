@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { INK_SIGMA, INK_WIDE } from './data';
+import { UPSCALE_FRAG } from './upscale';
+
+/** The shader's sum (upscale.ts) for a straight row of marks, one a art pixel, at `across` art pixels from the row. */
+const sum = (across: number, wc: number, k: number) => {
+  const y = (Math.max(wc, 1) * 0.5) / k;
+  let f = 0;
+  for (let i = -2; i <= 2; i++) {
+    const e2 = across * across + (i + 0.5) ** 2;
+    f += Math.min(wc, 1) * Math.exp((y * y - e2) / (INK_SIGMA * INK_SIGMA));
+  }
+  return f / (INK_SIGMA * Math.sqrt(Math.PI));
+};
+
+describe('ink width', () => {
+  it('reaches 1 at half the set width from a straight row of marks, for each width', () => {
+    const k = 6; // canvas pixels per art pixel
+    for (const wc of [1, 2.5, INK_WIDE]) {
+      const y = (Math.max(wc, 1) * 0.5) / k;
+      // the marks sit at the row's centre line, a half art pixel off the pixel's centre in the other axis
+      const f = sum(y, wc, k) * 1;
+      expect(f).toBeGreaterThan(0.8);
+      expect(f).toBeLessThan(1.2);
+    }
+  });
+  it('is wider across the line than past its edge, and shrinks away from it', () => {
+    expect(sum(0, 3, 6)).toBeGreaterThan(sum(0.5, 3, 6));
+    expect(sum(0.5, 3, 6)).toBeGreaterThan(sum(1, 3, 6));
+  });
+  it('inks the wide line over the width the shader scales by', () => {
+    expect(UPSCALE_FRAG).toContain('a*W');
+    expect(INK_WIDE).toBe(5);
+  });
+});

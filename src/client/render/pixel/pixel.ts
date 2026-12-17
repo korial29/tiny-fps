@@ -1,7 +1,7 @@
 // The pixel-art mode's targets and resolve (Renderer.pixel(), its own chunk): the scene drawn at one
 // pixel to ART CSS pixels without MSAA, bloomed and graded there by the post program as the classic
-// picture is, its lines drawn over it from the G-buffer (gbuffer.ts, edges.ts), then scaled up to
-// the canvas unfiltered, each art pixel a square block. Its light, haze and sky are cut into bands
+// picture is, its lines found on it from the G-buffer (gbuffer.ts, edges.ts), then scaled up to
+// the canvas (upscale.ts), which draws the lines' ink at its own resolution. Its light, haze and sky are cut into bands
 // in the programs' twins (bands.ts).
 import { PIXEL } from '../programs';
 import type { Programs } from '../programs';
@@ -101,8 +101,10 @@ const upscale = (
       if (!T.at) {
         auto.end();
       }
-      if (UPSCALE && !T.at) {
-        pass(shown, [x0, y0, x1, y1], UPSCALE);
+      // A picture's (Targets.at) too when it has lines: the pass draws their ink, its art pixels
+      // kept square (way 0).
+      if ((UPSCALE && !T.at) || L) {
+        pass(shown, [x0, y0, x1, y1], T.at ? 0 : UPSCALE, !!L);
       } else {
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, shown.f);
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);

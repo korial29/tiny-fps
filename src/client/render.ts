@@ -172,9 +172,6 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       if (T.made[0] != w || T.made[1] != h) {
         T.build(w, h);
       }
-      if (!S.posing) {
-        T.art?.begin?.();
-      }
       const fov = Math.tan(((FOV_DEG + fx.fov) * Math.PI) / 360);
       // The pixel mode draws at its look snapped to whole art pixels, through a lens widened to its
       // target's margins (Art.lens); project() keeps the true view, the canvas's.
@@ -542,8 +539,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       }),
     portrait: (into, p, build, color, look, shot) => portrait(into, p, build, color, look, shot),
     // Its own chunk (render/pixel/), loaded on the first call: the calls land in their order.
-    pixel: (on, comic = false) =>
-      import('./render/pixel/pixel').then(m => void (marks = m.pixel(gl, T, P, on, comic))),
+    pixel: on => import('./render/pixel/pixel').then(m => void (marks = m.pixel(gl, T, P, on))),
     destroy() {
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);

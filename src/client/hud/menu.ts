@@ -1,17 +1,6 @@
 import type { Choice } from '../../shared/types';
 import { LEVELS, mix } from '../sfx/audio';
-import {
-  AUTO,
-  PIXEL_SIZES,
-  autoOthers,
-  autoStart,
-  look,
-  onLook,
-  onPixelSize,
-  pixelChoice,
-  setLook,
-  setPixelSize,
-} from '../options/pixel';
+import { look, onLook, onPixelSize, pixelSize, setLook, setPixelSize } from '../options/pixel';
 import { ROLE } from '../../shared/kit';
 import { isFfa, isSurvival } from '../survival/look';
 import { HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL, deathmatchGoal } from './text';
@@ -139,26 +128,18 @@ export const createMenu = (
     levels();
   };
   levels();
-  // The Display part: the Render list (Classic, Pixel, Comic), kept in step with the P key, and the
-  // grain of Pixel and Comic (options/pixel.ts).
+  // The Display part: the Render list (Classic, Pixel), kept in step with the P key, and the
+  // Pixel quality (options/pixel.ts).
   const [render, grain] = all('.mx select') as HTMLSelectElement[];
   const shown = () => (render.value = look());
   shown();
   onLook(shown);
   render.onchange = () => setLook(render.value as Look);
-  // The grain, applied from the next frame; Auto (the default since 2026-12-18) names its grain
-  // and the maps it draws in another (render/pixel/auto.ts).
-  const named = (size: number) => PIXEL_SIZES.find(([s]) => s === size)?.[1].split(' ')[0];
-  const grained = () => {
-    grain.value = `${pixelChoice()}`;
-    const others = autoOthers().map(
-      ([m, size]) => `${named(size)} on ${m[0].toUpperCase()}${m.slice(1)}`,
-    );
-    grain.options[0].textContent = `Auto (${[`${named(autoStart())}`, ...others].join(', ')})`;
-  };
+  // The quality (the pixel mode's grain, Low, Medium or High), applied from the next frame.
+  const grained = () => (grain.value = `${pixelSize()}`);
   grained();
   onPixelSize(grained);
-  grain.onchange = () => setPixelSize(grain.value === AUTO ? AUTO : +grain.value);
+  grain.onchange = () => setPixelSize(+grain.value);
   // The Options sub-menus: Sound or Display, kept from one opening of the menu to the next.
   const subs = all('.mx [role=tab]');
   const parts = all('.mx form');

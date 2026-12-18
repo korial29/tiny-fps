@@ -43,8 +43,8 @@ export const visit = async ({
     restart: false,
   });
   try {
-    // `art` forces a grain (Coarse, 2, unless --art/--base-art say otherwise): Auto's own timer
-    // queries (render/pixel/auto.ts) would overlap the probe's (demo/perf-probe.ts).
+    // `art` forces a grain (Low, 2, unless --art/--base-art say otherwise), so every run draws
+    // the same grain whatever the player's kept choice.
     await b.load(
       `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}&pixel=${pixel ? 1 : 0}&art=${art}`,
       240_000,

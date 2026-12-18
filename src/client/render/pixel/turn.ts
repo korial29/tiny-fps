@@ -46,44 +46,15 @@ export interface Turn {
   lens: (yaw: number, pitch: number, roll: number, tan: number, h: number) => Vec3;
   /** The last frame's shift: where its true centre fell, in art pixels right and up of the drawn one. */
   off: [number, number];
-  /**
-   * The comic look (comic.ts; the user, 2026-12-17): the look drawn as it is, not snapped, the
-   * camera moving continuously; `off` stays 0.
-   */
-  smooth: boolean;
-  /**
-   * In the comic look, how far the view's centre has turned, summed frame to frame in art pixels
-   * right and up (remainder() against the last frame's look): the dots and the hatches, drawn on
-   * the screen's grid, are carried by as much, so they turn with the world rather than stay on the
-   * glass ("shower door"); only moving the eye slides them, and slowly.
-   */
-  pan: [number, number];
 }
 
 export const createTurn = (): Turn => {
   const off: [number, number] = [0, 0];
-  const pan: [number, number] = [0, 0];
-  let last: number[] | undefined;
   const turn: Turn = {
     off,
-    pan,
-    smooth: false,
     lens: (yaw, pitch, roll, tan, h) => {
       const seen = h - 2 * MARGIN;
       const step = (2 * tan) / seen;
-      if (turn.smooth) {
-        [off[0], off[1]] = [0, 0];
-        if (last) {
-          const [x, y] = remainder(yaw, pitch, last[0], last[1], roll, step);
-          // A cut (a respawn, a new camera) moves the pattern by no more than a screen.
-          if (Math.abs(x) < seen && Math.abs(y) < seen) {
-            [pan[0], pan[1]] = [pan[0] + x, pan[1] + y];
-          }
-        }
-        last = [yaw, pitch];
-        return [yaw, pitch, (tan * h) / seen];
-      }
-      last = undefined;
       const [dy, dp] = snapLook(yaw, pitch, step);
       [off[0], off[1]] = remainder(yaw, pitch, dy, dp, roll, step);
       return [dy, dp, (tan * h) / seen];

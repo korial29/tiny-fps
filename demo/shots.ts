@@ -152,7 +152,7 @@ const world = played ? withKit(yard, mapDef) : build(mapDef);
 const rd = createRenderer(canvas, world, await decor(world.def));
 if (cfg.pixel) {
   // In place before the page says it is ready. A tree from before the mode has no such call.
-  await (rd as Partial<typeof rd>).pixel?.(true, !!cfg.comic);
+  await (rd as Partial<typeof rd>).pixel?.(true);
 }
 if (role === ROLE.HUNTER) {
   warmHunter();

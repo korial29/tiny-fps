@@ -7,7 +7,6 @@ import { FLOOR } from '../../beams/floor';
 import { FOV_DEG } from '../constants';
 import { setPixelSize } from '../../options/pixel';
 import { UPSCALE_FRAG } from './upscale';
-import { COMIC_EDGES, COMIC_FRAG } from './comic';
 import { EDGES_FRAG } from './edges';
 import { BLOOM, BLOOM_GREY, BLOOM_STEPS, TRACE, UPSCALE } from './data';
 
@@ -175,29 +174,24 @@ describe('Renderer.pixel', () => {
   /** The fragment sources compiled since the calls were last cleared. */
   const compiled = () => named('shaderSource').map(c => c[2]);
 
-  it.each([
-    ['pixel', false, [EDGES_FRAG, UPSCALE_FRAG]],
-    ['comic', true, [COMIC_EDGES, COMIC_FRAG]],
-  ])(
-    'links its %s passes once, asks the GPU nothing each frame, and links them again after a lost context',
-    async (_, comic, frags) => {
-      const rd = screen();
-      await rd.pixel(true, comic);
-      frame(rd);
-      expect(compiled()).toEqual(expect.arrayContaining(frags));
-      rig.calls.length = 0;
-      frame(rd);
-      expect(rig.calls.filter(c => SYNC.includes(c[0]))).toEqual([]);
-      expect(named('linkProgram')).toEqual([]);
-      rig.canvas.dispatchEvent(new Event('webglcontextlost'));
-      rig.canvas.dispatchEvent(new Event('webglcontextrestored'));
-      frame(rd);
-      expect(compiled()).toEqual(expect.arrayContaining(frags));
-      rig.calls.length = 0;
-      frame(rd);
-      expect(named('linkProgram')).toEqual([]);
-    },
-  );
+  it('links its passes once, asks the GPU nothing each frame, and links them again after a lost context', async () => {
+    const frags = [EDGES_FRAG, UPSCALE_FRAG];
+    const rd = screen();
+    await rd.pixel(true);
+    frame(rd);
+    expect(compiled()).toEqual(expect.arrayContaining(frags));
+    rig.calls.length = 0;
+    frame(rd);
+    expect(rig.calls.filter(c => SYNC.includes(c[0]))).toEqual([]);
+    expect(named('linkProgram')).toEqual([]);
+    rig.canvas.dispatchEvent(new Event('webglcontextlost'));
+    rig.canvas.dispatchEvent(new Event('webglcontextrestored'));
+    frame(rd);
+    expect(compiled()).toEqual(expect.arrayContaining(frags));
+    rig.calls.length = 0;
+    frame(rd);
+    expect(named('linkProgram')).toEqual([]);
+  });
 
   it('writes a G-buffer beside the colour and draws its lines before the scale-up', async () => {
     const rd = screen();

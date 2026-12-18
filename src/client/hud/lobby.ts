@@ -20,7 +20,7 @@ import { loadProfile } from '../profile/store';
 import { rankOf } from '../../shared/rank/ladder';
 import { BARE, PORTRAIT, backing, createRenderer, decor, warmSteps } from '../render';
 import { stepwise } from '../render/tasks';
-import { comicOn, look as render, nextLook, onLook, pixelOn } from '../options/pixel';
+import { look as render, nextLook, onLook, pixelOn } from '../options/pixel';
 import { withClasses } from '../classes/kit';
 import { withWeapons } from '../weapons/kit';
 import type { Decor, Renderer, Shot } from '../render';
@@ -450,13 +450,10 @@ export const createLobby = (
                       rd = r;
                       // The render switched while the chunk came (onLook() below had no renderer).
                       if (render() != asked) {
-                        void r.pixel(pixelOn(), comicOn()).then(() => (next = 0));
+                        void r.pixel(pixelOn()).then(() => (next = 0));
                       }
                     };
-                    void (pixelOn() ? r.pixel(true, comicOn()) : Promise.resolve()).then(
-                      take,
-                      take,
-                    );
+                    void (pixelOn() ? r.pixel(true) : Promise.resolve()).then(take, take);
                   } catch {
                     loader.textContent = 'WebGL2 is not available';
                   }
@@ -482,7 +479,7 @@ export const createLobby = (
   // match's renderer switches itself (play/match.ts); the screen's own is switched here.
   const unpixel = onLook(() => {
     next = 0;
-    void rd?.pixel(pixelOn(), comicOn()).then(() => (next = 0));
+    void rd?.pixel(pixelOn()).then(() => (next = 0));
   });
   let gone = false;
   const destroy = () => {

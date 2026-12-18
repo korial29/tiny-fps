@@ -10,7 +10,7 @@ import { HUD_CSS } from './css';
 import { CAST, CONTROLS, GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, ROLES, SHOT, TABS } from './text';
 import { createHud } from './create';
 import { LEVELS } from '../sfx/audio';
-import { look, setLook } from '../options/pixel';
+import { look, pixelSize, setLook, setPixelSize } from '../options/pixel';
 import { CODES } from '../play/input';
 import type { Hud } from './types';
 
@@ -237,18 +237,29 @@ describe('createHud', () => {
       expect(parts.map(p => p.hidden)).toEqual([false, true]);
     });
 
-    it('has a Render list under Display (Classic, Pixel, Comic), Pixel by default since V3, kept in step with setLook() and its storage', () => {
+    it('has a Render list under Display (Classic, Pixel), Pixel by default since V3, kept in step with setLook() and its storage', () => {
       show();
       const list = q<HTMLSelectElement>('.mx select[aria-label=Render]');
-      expect([...list.options].map(o => o.textContent)).toEqual(['Classic', 'Pixel', 'Comic']);
+      expect([...list.options].map(o => o.textContent)).toEqual(['Classic', 'Pixel']);
       expect(list.value).toBe('pixel');
-      list.value = 'comic';
+      list.value = 'classic';
       list.dispatchEvent(new Event('change'));
-      expect(look()).toBe('comic');
-      expect(localStorage.getItem('tiny-fps:look')).toBe('comic');
-      setLook('classic');
-      expect(list.value).toBe('classic');
+      expect(look()).toBe('classic');
+      expect(localStorage.getItem('tiny-fps:look')).toBe('classic');
       setLook('pixel');
+      expect(list.value).toBe('pixel');
+    });
+
+    it('has a Quality list under Display (Low, Medium, High), High by default, kept in step with setPixelSize()', () => {
+      show();
+      const list = q<HTMLSelectElement>('.mx select[aria-label=Quality]');
+      expect([...list.options].map(o => o.textContent)).toEqual(['Low', 'Medium', 'High']);
+      expect(list.value).toBe('1');
+      list.value = '2';
+      list.dispatchEvent(new Event('change'));
+      expect(pixelSize()).toBe(2);
+      setPixelSize(1);
+      expect(list.value).toBe('1');
     });
 
     it('opens on a small pause menu once the player has been in the game', () => {

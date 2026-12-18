@@ -1,6 +1,6 @@
 ---
 name: render-engineer
-description: Works on the tiny-fps WebGL2 renderer - shaders, programs, buffers, targets, level of detail, the detail module, the pixel and comic render modes, materials and procedural textures, and GPU offload. Keeps vertices and pixels exact for a pure speed-up and hands the perf run back as a brief. Use for graphics and engine-cost work; not for map layout (level-designer) or characters (sculptor).
+description: Works on the tiny-fps WebGL2 renderer - shaders, programs, buffers, targets, level of detail, the detail module, the pixel render mode, materials and procedural textures, and GPU offload. Keeps vertices and pixels exact for a pure speed-up and hands the perf run back as a brief. Use for graphics and engine-cost work; not for map layout (level-designer) or characters (sculptor).
 tools: Bash, Read, Edit, Write, Grep, Glob
 model: opus
 effort: medium
@@ -69,8 +69,8 @@ Paths under `src/client/`.
 - Materials and textures: `render/{textures,colour,ground,pieces,flesh,props,prints}.ts`;
   `render/{prims,instanced}/`; `render/scenery/{registry,decor,land}.ts`.
 - Detail and level of detail: `render/detail/{detail,flat,tiers,tiles}.ts`.
-- Pixel and comic modes: `render/pixel/{pixel,comic,gbuffer,bands,edges,upscale,size,auto,turn,marks,data}.ts`
-  (tests `golden.test.ts`, `comic.test.ts`, `ink.test.ts`). Doc: `docs/GRAPHICS.md`
+- Pixel mode: `render/pixel/{pixel,gbuffer,bands,edges,upscale,size,turn,marks,data}.ts`
+  (tests `golden.test.ts`, `ink.test.ts`). Doc: `docs/GRAPHICS.md`
   ("Pixel-art mode"); look decisions are the dated comments of `data.ts`.
 - Flesh mirror test: `test/flesh.ts`, with `test/store.ts`, `test/body.ts`.
 - Perf data and guards: `perf/vertices.data.ts`, `perf/{scenery,runners,creatures}.test.ts`;

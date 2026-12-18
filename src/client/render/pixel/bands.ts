@@ -135,8 +135,7 @@ export const depthStep = (d: number, n = 0) =>
 export const skyOf = (def: Pick<WorldDef, 'scenery'>) => SKY_STEPS[def.scenery ?? 'city'] ?? 0;
 
 /**
- * The cel shading's numbers: the pixel mode's (data.ts BANDS, BAND_LIFT, BAND_SHADOW), or the
- * comic look's, fewer and wider (COMIC_CEL).
+ * The cel shading's numbers: the pixel mode's (data.ts BANDS, BAND_LIFT, BAND_SHADOW).
  */
 export interface Cel {
   bands: number;

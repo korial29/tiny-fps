@@ -59,10 +59,11 @@ export const rehearse = () => {
 
 /**
  * The runner `id`, of the build `build` and the look `look`, in `color`, drawn for nobody at each
- * level runners are drawn at (render/fill.ts: 0 far, 1 near, 3 close): a step a level. A ninja's
- * pieces are his own, kept by his face, build and colours (his hood, hoodOf(); his armour,
- * armourOf(); his kote, pads and collar): the first one seen near built his in a frame of the
- * match, 16 ms on Seraphfall's monkey run (seed 1, 2026-12-18).
+ * level runners are drawn at (render/fill.ts: 0 far, 1 near, 3 close): a step a level. Some
+ * pieces are a runner's own, kept by his face, build, look and colours (a ninja's hood, hoodOf();
+ * his armour, armourOf(); his kote, pads and collar): the first ninja seen near built his in a
+ * frame of the match, 16 ms on Seraphfall's monkey run (seed 1, 2026-12-18). Every class is
+ * fitted so (the user, 2026-12-18): no piece of anyone in the roster is built in a match frame.
  */
 export const fitting = (
   id: number,

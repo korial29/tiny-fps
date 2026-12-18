@@ -128,7 +128,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
 
-  /** The ninjas fitted (wear()), and the levels still to draw, a frame each once the match runs. */
+  /** The runners fitted (wear()), and the levels still to draw, a frame each once the match runs. */
   const fitted = new Set<string>();
   const fits: (() => void)[] = [];
   const fitRgb = createRgb();
@@ -486,12 +486,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       [S.builds, S.looks] = [b, l];
       // Her skins and their armour now, as the man's are built at the start: not in a frame of the match.
       new Set(b.values()).forEach(k => k && dressed(k));
-      // Each ninja's own pieces (soldier/rehearse.ts fitting()): before the match all at once, and
-      // for one who joins it a level a frame.
+      // Each runner's own pieces, of every class (soldier/rehearse.ts fitting(); the user,
+      // 2026-12-18): before the match all at once, and for one who joins it a level a frame.
       for (const [id, look] of colors ? l : []) {
         const color = colors!.get(id);
         const key = `${id} ${b.get(id) ?? 0} ${color} ${JSON.stringify(look)}`;
-        if (look.role === ROLE.NINJA && color && !fitted.has(key)) {
+        if (color && !fitted.has(key)) {
           fitted.add(key);
           const { helmets = false, armor } = world.def;
           fits.push(...arms.fitting(id, b.get(id) ?? 0, look, fitRgb(color), helmets, !!armor));

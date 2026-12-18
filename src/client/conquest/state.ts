@@ -224,6 +224,29 @@ const baseSeed = (c: Conquest, p: Pending): number =>
  * has its own seed and a reloaded page plays the same one. Without the generators' chunk loaded
  * (registry.ts) the base seed stands: the page loads it, then asks again.
  */
+/** Looks already drawn, by region and seed: a generated map is costly and its look never changes. */
+const looks = new Map<string, string | undefined>();
+/** Bounds the memo: a conquest plays a few dozen maps, a long session a few hundred. */
+const LOOKS_KEPT = 512;
+
+/** The look of the map `draw` makes for `region` from `seed`, memoised. */
+const lookAt = (
+  draw: NonNullable<ReturnType<typeof generator>>,
+  region: string,
+  seed: number,
+): string | undefined => {
+  const key = `${region}:${seed}`;
+  if (looks.has(key)) {
+    return looks.get(key);
+  }
+  const look = draw(region, seed)?.look;
+  if (looks.size >= LOOKS_KEPT) {
+    looks.delete(looks.keys().next().value!);
+  }
+  looks.set(key, look);
+  return look;
+};
+
 const seedOf = (c: Conquest, p: Pending): number => {
   const seed = baseSeed(c, p);
   const region = regionOf(p.territory);
@@ -234,7 +257,7 @@ const seedOf = (c: Conquest, p: Pending): number => {
   }
   for (let k = 0; k < LOOK_TRIES; k++) {
     const at = (seed + k * LOOK_STRIDE) >>> 0;
-    const look = draw(region, at)?.look;
+    const look = lookAt(draw, region, at);
     if (look === undefined || look != last) {
       return at;
     }
@@ -243,8 +266,12 @@ const seedOf = (c: Conquest, p: Pending): number => {
 };
 
 /** The look of the generated map the pending match plays, when the chunk is in. */
-const lookOf = (c: Conquest, p: Pending): string | undefined =>
-  MAIN.has(p.territory) ? undefined : generator()?.(regionOf(p.territory), seedOf(c, p))?.look;
+const lookOf = (c: Conquest, p: Pending): string | undefined => {
+  const draw = generator();
+  return MAIN.has(p.territory) || !draw
+    ? undefined
+    : lookAt(draw, regionOf(p.territory), seedOf(c, p));
+};
 
 /** RANK_SPREAD shuffled for this turn's match, the same again on a reloaded page. */
 const spreadOf = (c: Conquest): number[] =>

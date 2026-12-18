@@ -3,8 +3,11 @@ const FAST = 9.2;
 const WINDOW = 750;
 const RETRY = 15000;
 
-/** Follows whole display refreshes, including when a loaded scene needs a lower cadence. */
-export const createPacing = (initial = Infinity) => {
+/**
+ * Follows whole display refreshes, including when a loaded scene needs a lower cadence. `on` false
+ * draws every frame (TinyFpsOptions.pacing).
+ */
+export const createPacing = (initial = Infinity, on = true) => {
   let period = initial > 0 && initial <= FAST ? initial : Infinity;
   let last: number | undefined;
   let painted = -Infinity;
@@ -22,6 +25,9 @@ export const createPacing = (initial = Infinity) => {
 
   return {
     draw(now: number, playing: boolean): boolean {
+      if (!on) {
+        return true;
+      }
       const gap = last === undefined ? Infinity : now - last;
       last = now;
       if (!playing || gap > 250) {

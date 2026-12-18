@@ -68,6 +68,8 @@ export const play = (
    * racks, the XP bar and the insignia, and the class kept for the match.
    */
   ranked = false,
+  /** The frames follow the display's refresh (TinyFpsOptions.pacing). */
+  paced = true,
 ): { destroy(): void; setRole(role: number): void } => {
   const wrap = document.createElement('div');
   const root = wrap.attachShadow({ mode: 'open' });
@@ -217,7 +219,7 @@ export const play = (
   };
   document.addEventListener('keydown', onKey);
   const mind = createMind(hud);
-  const pacing = createPacing(period);
+  const pacing = createPacing(period, paced);
   /** The menu's pictures (preview.ts). */
   const preview = createPreview({
     world,

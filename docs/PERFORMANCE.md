@@ -874,6 +874,9 @@ cameras under new names.
   `caffeinate`, no run out of 43 stuck at 30 fps and the rounds of a view agreed within about
   0.1 ms. Leave no `caffeinate` running when the measurement ends. The same holds for any long GPU job: a
   3D modelling loop, a screenshot harness, a Blender session.
+  Another cause of "two regimes" (2026-12-18): under an uncapped Chrome the game's own pacing
+  (`src/client/play/pacing.ts`) took the frame gaps for a fast screen and drew every other frame,
+  giving 24 ms Fine frames. The perf page now turns it off (`pacing: false`).
 - **Measure on mains power**: check `pmset -g batt` reports `AC Power` before a run. On battery
   (12 % on 2026-12-03) macOS throttled the GPU and every run sat at 30 fps, `caffeinate` or not.
 - **Two rounds are enough**: throw away one warm-up run, then alternate the variants (A, B, A, B)

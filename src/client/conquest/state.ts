@@ -72,6 +72,20 @@ const settle = (c: Conquest): boolean => {
   return true;
 };
 
+/**
+ * A rival whose capital the player takes surrenders (the user, 2026-12-18: a faster conquest):
+ * every territory it still holds goes to the player at once, and it is out of the conquest
+ * (expand() skips a rival with no territory). Surrendered land is not "taken": no uprising there.
+ */
+const collapse = (c: Conquest, p: Pending) => {
+  if (p.enemy === undefined || CAPITAL[p.enemy] != p.territory) {
+    return;
+  }
+  for (const id of held(c, p.enemy)) {
+    give(c, id, c.role, 'surrender');
+  }
+};
+
 /** A new conquest: the start position, the first turn's targets. `seed` makes the game repeatable. */
 export const begin = (
   role: number,
@@ -142,6 +156,7 @@ export const record = (c0: Conquest, win: boolean): Conquest => {
     if (win) {
       give(c, p.territory, c.role, 'attack');
       c.taken[p.territory] = c.turn;
+      collapse(c, p);
       if (settle(c)) {
         return c;
       }

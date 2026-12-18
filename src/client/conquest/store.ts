@@ -14,7 +14,15 @@ const ids = new Set(TERRITORIES.map(t => t.id));
 const known = (v: unknown): v is string => typeof v == 'string' && ids.has(v);
 const holder = (v: unknown): v is number => v === NEUTRAL || FACTIONS.includes(v as number);
 const PHASES: readonly Phase[] = ['pick', 'fight', 'over', 'done'];
-const CAUSES: readonly Cause[] = ['attack', 'defence', 'expand', 'clash', 'raid', 'uprising'];
+const CAUSES: readonly Cause[] = [
+  'attack',
+  'defence',
+  'expand',
+  'clash',
+  'raid',
+  'uprising',
+  'surrender',
+];
 const MODE: Record<Pending['kind'], string> = {
   attack: '',
   counter: 'ctf',

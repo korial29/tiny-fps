@@ -72,7 +72,8 @@ export const plan = (
     // A neighbour across a shared border first, a linked one after.
     held.sort((a, b) => Number(shares(b, change.territory)) - Number(shares(a, change.territory)));
     const attackers = held.map(indexOf);
-    const enemy = change.cause != 'attack';
+    // The player's own gains, his attack and a surrender, come with no arrow.
+    const enemy = change.cause != 'attack' && change.cause != 'surrender';
     const to = areas.anchors[index];
     const arrow = !enemy
       ? undefined

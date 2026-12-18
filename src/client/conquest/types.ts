@@ -1,7 +1,7 @@
 import type { GameMode } from '../../shared/mode';
 
 /** Why a territory changed hands. */
-export type Cause = 'attack' | 'defence' | 'expand' | 'clash' | 'raid' | 'uprising';
+export type Cause = 'attack' | 'defence' | 'expand' | 'clash' | 'raid' | 'uprising' | 'surrender';
 
 /** One change of owner, for the map to replay: `from` and `to` are factions or NEUTRAL. */
 export interface Change {

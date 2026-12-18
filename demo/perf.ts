@@ -12,14 +12,20 @@
 //   events()             a recording of the one-off events: a weapon switch, a kill and a death; in a
 //                        survival room the creatures' (perf-horde.ts)
 //   monkey(o), monkeyPoll(), monkeyEnd()   the monkey test (perf-monkey.ts): seeded inputs, frame drops
+//   count(frames)        with &counters=1 only: the GPU work of the next `frames` frames, summed
+// `&counters=1` freezes the page (perf-freeze.ts): a fixed seed, a clock that moves a frame per step,
+// the room ticked in step with it, so that a spot's draws, vertices, programs and uploads are the
+// same at every run (scripts/perf/counters.mjs). Its settling frames are counted but not drawn.
 // `&mode=survival` is the room of the crawlers and the zombies: see perf-horde.ts.
 // The own player is held by writing his state (and each runner's) into every snapshot the room is about
 // to encode: the host is authoritative, so the client's view follows by the game's own prediction. His
 // look is steered by the mouse events the game reads, to the spot's yaw and pitch.
+import './perf-freeze';
 import './perf-probe';
 import { monkey } from './perf-monkey';
 import { poseAt } from './perf-tour';
 import type { Moving } from './perf-tour';
+import { frozen, step, wait } from './perf-freeze';
 import { HORDE_BOTS, hordeEvents, loadHorde, muster } from './perf-horde';
 import type { Runner } from './perf-horde';
 import { newRec, probe, settled } from './perf-probe';
@@ -27,7 +33,7 @@ import type { Rec } from './perf-probe';
 import { tinyFps } from '../src/client/play/entry';
 import { loadClasses } from '../src/client/classes/kit';
 import { loadWeapons } from '../src/client/weapons/kit';
-import { MAX_PITCH } from '../src/shared/constants/core';
+import { MAX_PITCH, TICK_HZ } from '../src/shared/constants/core';
 import { HP_MAX } from '../src/shared/constants/health';
 import { rolesOf } from '../src/shared/kit';
 import { VEHICLE } from '../src/shared/constants/core';
@@ -275,10 +281,60 @@ const canvasOf = () => {
   return undefined;
 };
 
-const settle = (ms: number) => new Promise(r => setTimeout(r, ms));
+const settle = (ms: number) => wait(ms);
+
+/** Host ticks run by the frozen page's steps, and the steps taken. */
+let ticked = 0;
+let steps = 0;
+/** One frame of the frozen page, with the host's ticks due by its clock. */
+const frame = () =>
+  step(() => {
+    steps++;
+    for (; ticked < Math.floor((steps * TICK_HZ) / 60); ticked++) {
+      room.tick();
+    }
+  });
+/** Waits `ms` real milliseconds, or one frame when the page is frozen. */
+const pause = (ms: number) => (frozen ? frame() : settle(ms));
+
+/**
+ * The lazy chunks a match imports, loaded before it starts when the page is frozen: one that arrived a
+ * frame later on one run than on another would change what the next frames draw. A lazy glob, not
+ * import(): a reference tree without one of them still builds (as had.ts).
+ */
+const CHUNKS = import.meta.glob([
+  '../src/client/render/pixel/pixel.ts',
+  '../src/client/vehicle/targeting.ts',
+  '../src/client/profile/hud.ts',
+]);
+/** Each map's own scenery chunk (its scenery.ts load()). */
+const SCENERY = import.meta.glob([
+  '../src/client/highline/highline.ts',
+  '../src/client/moonscape/tranquility.ts',
+  '../src/client/landfall/landfall.ts',
+  '../src/client/seraph/seraphfall.ts',
+]);
+const OWN: Record<string, string> = {
+  highline: 'highline/highline',
+  tranquility: 'moonscape/tranquility',
+  landfall: 'landfall/landfall',
+  seraphfall: 'seraph/seraphfall',
+};
+const preload = (key: string) =>
+  Promise.all(
+    [...Object.values(CHUNKS), SCENERY[`../src/client/${OWN[key]}.ts`]]
+      .filter(Boolean)
+      .map(load => load()),
+  );
 
 const begin = async () => {
-  await Promise.all([loadClasses(), loadWeapons(), survival && loadHorde()]);
+  await Promise.all([
+    loadClasses(),
+    loadWeapons(),
+    survival && loadHorde(),
+    frozen && preload(map),
+  ]);
+  probe.dry = frozen;
   room = new Room({ map, mode, bots, botSkill: 4 });
   // The host's tab socket as src/local/index.ts makes it: the room answers in a microtask.
   const deliver = (data: string | ArrayBuffer) => sock.onmessage?.({ data });
@@ -299,7 +355,9 @@ const begin = async () => {
     pin();
     return wire();
   };
-  room.start();
+  if (!frozen) {
+    room.start();
+  }
   const t0 = performance.now();
   tinyFps(document.getElementById('game')!, {
     name: 'perf',
@@ -318,12 +376,12 @@ const begin = async () => {
   setTimeout(() => sock.onopen?.());
   // The lock is granted as soon as the game's canvas exists: no pause menu.
   while (!canvasOf()) {
-    await settle(50);
+    await pause(50);
   }
   canvasOf()!.requestPointerLock();
   // The game is on when the room has the player and a hundred frames have been drawn under the lock.
-  while (!human() || probe.drawn < 100) {
-    await settle(100);
+  while (!human() || probe.drawn < (frozen ? SETTLE : 100)) {
+    await pause(100);
   }
   mine = human()!.info.id;
   steer = window.setInterval(look, 8);
@@ -345,6 +403,33 @@ const look = () => {
   document.dispatchEvent(
     new MouseEvent('mousemove', { movementX: (-dy / SENS) * 0.5, movementY: (-dp / SENS) * 0.5 }),
   );
+};
+
+/** Frames the frozen page plays after the start and after each pin before it counts (1 s). */
+const SETTLE = 60;
+
+/** The GPU work of the next `frames` frames, summed: the frozen page's counters (scripts/perf/counters.mjs). */
+const count = async (frames: number) => {
+  if (!frozen) {
+    throw new Error('count() needs &counters=1');
+  }
+  const rec = newRec();
+  probe.dry = false;
+  probe.rec = rec;
+  for (let i = 0; i < frames; i++) {
+    await frame();
+  }
+  probe.rec = undefined;
+  probe.dry = true;
+  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  return {
+    frames: rec.draws.length,
+    draws: sum(rec.draws),
+    verts: sum(rec.verts),
+    programs: sum(rec.programs),
+    bytes: sum(rec.bytes),
+    textures: sum(rec.textures),
+  };
 };
 
 const recording = async (secs: number, run?: () => Promise<void>): Promise<Rec> => {
@@ -415,13 +500,19 @@ const monkeyRun = monkey({ room: () => room, human, canvas: canvasOf });
   monkey: monkeyRun.monkey,
   monkeyPoll: monkeyRun.poll,
   monkeyEnd: monkeyRun.end,
-  pin: (s: Spot) => {
+  pin: async (s: Spot) => {
     spot = s;
     since = room.ticks;
     arrange(s);
-    return settle(1500);
+    if (!frozen) {
+      return settle(1500);
+    }
+    for (let i = 0; i < SETTLE; i++) {
+      await frame();
+    }
   },
   measure: (secs: number) => recording(secs),
+  count,
   /** Where the start stands (for a hang): the canvas, the lock, the frames drawn, the room's players. */
   state: () => ({
     canvas: !!canvasOf(),

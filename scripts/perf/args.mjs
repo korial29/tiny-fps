@@ -44,7 +44,10 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
                         without it the classic render (?pixel=0), the game's default being pixel art since V3
   --art <n>             the pixel grain on the branch (?art=): 1 Fine, 1.5 Medium, 2 Coarse (default 2)
   --base-art <n>        the pixel grain on the base (default: --art's), to set one grain against another
-  --headless            check the flow only, in headless Chrome: no GPU numbers; allowed on battery`;
+  --headless            check the flow only, in headless Chrome: no GPU numbers; allowed on battery
+  --counters            the GPU work of each spot (draws, vertices, programs, buffer bytes, texture
+                        uploads) on the page frozen, in headless Chrome on SwiftShader, compared with
+                        src/client/perf/counters.data.ts (no GPU; Linux or macOS; --maps, --spots)`;
 
 const FLAGS = new Set([
   'help',
@@ -59,6 +62,7 @@ const FLAGS = new Set([
   'monkey',
   'no-pixel',
   'uncapped',
+  'counters',
 ]);
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
 /** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */
@@ -169,6 +173,7 @@ export const settle = o => {
     // The monkey plays pixel art in Fine unless told otherwise (the user's default).
     pixel: o.monkey ? !o['no-pixel'] : !!o.pixel,
     art: grain(o.art, o.monkey ? 1 : 2),
+    counters: !!o.counters,
     baseArt: grain(o['base-art'], grain(o.art, 2)),
     ...(o.monkey && monkeyOf(o, num)),
     out: o.out ?? '.perf',

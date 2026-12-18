@@ -2,7 +2,8 @@
 // wraps the browser's own entry points before the game runs, so the game's code is the one measured.
 //  - a pointer lock that is always granted (the pause menu stays shut: its character preview would
 //    pollute the numbers; a frame drawn while the lock is off is not counted);
-//  - the first WebGL2 context: draw calls and the vertices they submit, and GPU time per frame with
+//  - the first WebGL2 context: draw calls and the vertices they submit, useProgram calls, the bytes
+//    handed to buffers, texture uploads, and GPU time per frame with
 //    EXT_disjoint_timer_query_webgl2 (read back later, the frames the GPU disturbed left out);
 //  - requestAnimationFrame: each game callback is one frame, timed on the CPU and between a timer
 //    query's begin and end. One query a frame (consecutive ones split the render pass on a tiled GPU):
@@ -32,6 +33,12 @@ export interface Rec {
   at: number[];
   draws: number[];
   verts: number[];
+  /** useProgram calls. */
+  programs: number[];
+  /** Bytes handed to bufferData and bufferSubData (a size alone counts as its bytes). */
+  bytes: number[];
+  /** Texture uploads: tex(Sub)Image2D/3D and their compressed forms, an allocation with no data included. */
+  textures: number[];
   /**
    * Named instants of the run: the index of the frame drawn when each happened, and for one that
    * lasts, `to`, the index of the first frame after it.
@@ -52,6 +59,9 @@ export const newRec = (): Rec => ({
   at: [],
   draws: [],
   verts: [],
+  programs: [],
+  bytes: [],
+  textures: [],
   marks: [],
   paused: 0,
 });
@@ -68,6 +78,11 @@ export const probe = {
   /** The monkey test's game clock, seconds, and its plan step: each recorded frame gets them (Rec.game, Rec.step). */
   clock: undefined as (() => number) | undefined,
   step: -1,
+  /**
+   * Draw calls are counted but not sent to the GPU: the counters mode's settling frames (perf.ts), on
+   * SwiftShader, where a frame of Landfall costs a second. The game reads no pixel back.
+   */
+  dry: false,
   /** Marks the frame being drawn, or the `ms` milliseconds from it on. */
   mark(name: string, ms?: number) {
     const rec = this.rec;
@@ -97,6 +112,9 @@ document.exitPointerLock = () => {
 
 let draws = 0;
 let verts = 0;
+let programs = 0;
+let bytes = 0;
+let textures = 0;
 let gl: WebGL2RenderingContext | undefined;
 let ext: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null = null;
 
@@ -131,6 +149,48 @@ const wrap = (g: WebGL2RenderingContext) => {
     }
     blit(...a);
   };
+  const use = g.useProgram.bind(g);
+  g.useProgram = (p: WebGLProgram | null) => {
+    programs++;
+    use(p);
+  };
+  // bufferData(target, size | data, usage, srcOffset?, length?); bufferSubData(target, dstOffset, data, srcOffset?, length?).
+  const sent = (data: unknown, srcOffset = 0, length = 0) => {
+    if (typeof data === 'number') {
+      return data;
+    }
+    if (ArrayBuffer.isView(data)) {
+      const per = 'BYTES_PER_ELEMENT' in data ? (data.BYTES_PER_ELEMENT as number) : 1;
+      return length ? length * per : data.byteLength - srcOffset * per;
+    }
+    return (data as ArrayBuffer | null)?.byteLength ?? 0;
+  };
+  const bufferData = g.bufferData.bind(g) as (...a: unknown[]) => void;
+  (g as unknown as Record<string, unknown>).bufferData = (...a: unknown[]) => {
+    bytes += sent(a[1], a[3] as number, a[4] as number);
+    bufferData(...a);
+  };
+  const bufferSubData = g.bufferSubData.bind(g) as (...a: unknown[]) => void;
+  (g as unknown as Record<string, unknown>).bufferSubData = (...a: unknown[]) => {
+    bytes += sent(a[2], a[3] as number, a[4] as number);
+    bufferSubData(...a);
+  };
+  for (const name of [
+    'texImage2D',
+    'texSubImage2D',
+    'texImage3D',
+    'texSubImage3D',
+    'compressedTexImage2D',
+    'compressedTexSubImage2D',
+    'compressedTexImage3D',
+    'compressedTexSubImage3D',
+  ] as const) {
+    const original = (g[name] as (...a: unknown[]) => void).bind(g);
+    (g as unknown as Record<string, unknown>)[name] = (...a: unknown[]) => {
+      textures++;
+      original(...a);
+    };
+  }
   ext = g.getExtension('EXT_disjoint_timer_query_webgl2');
   probe.timer = !!ext;
   const count = (name: 'drawArrays' | 'drawElements', instanced: boolean) => {
@@ -143,7 +203,9 @@ const wrap = (g: WebGL2RenderingContext) => {
       // drawArrays(mode, first, count), drawElements(mode, count, type, offset); then, instanced, the copies.
       verts +=
         (name === 'drawArrays' ? a[2] : a[1]) * (instanced ? a[name === 'drawArrays' ? 3 : 4] : 1);
-      original(...a);
+      if (!probe.dry) {
+        original(...a);
+      }
       if (canvas) {
         // The classic post pass is real work: the query ends after it, not at the frame's end.
         onBlit?.();
@@ -210,6 +272,7 @@ window.requestAnimationFrame = cb =>
     const rec = probe.rec;
     const d0 = draws;
     const v0 = verts;
+    const c0 = [programs, bytes, textures];
     let q: WebGLQuery | undefined;
     const odd = (frame++ & 1) === 1;
     touched = false;
@@ -264,6 +327,9 @@ window.requestAnimationFrame = cb =>
         rec.draws.push(drew);
         rec.verts.push(verts - v0);
         tag(rec);
+        rec.programs.push(programs - c0[0]);
+        rec.bytes.push(bytes - c0[1]);
+        rec.textures.push(textures - c0[2]);
         if (ran) {
           pending.push({ q, rec, i, canvas: odd });
         } else {
@@ -284,6 +350,9 @@ window.requestAnimationFrame = cb =>
         rec.draws.push(drew);
         rec.verts.push(verts - v0);
         tag(rec);
+        rec.programs.push(programs - c0[0]);
+        rec.bytes.push(bytes - c0[1]);
+        rec.textures.push(textures - c0[2]);
       } else {
         rec.paused++;
       }

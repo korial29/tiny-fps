@@ -36,6 +36,7 @@ export const HARNESS_FILES = [
 export const PERF_FILES = [
   'demo/perf.html',
   'demo/perf.ts',
+  'demo/perf-freeze.ts',
   'demo/perf-probe.ts',
   'demo/perf-horde.ts',
   'demo/perf-tour.ts',

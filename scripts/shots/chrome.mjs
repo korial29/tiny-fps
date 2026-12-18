@@ -1,12 +1,43 @@
 // A persistent headless Chrome on the GPU (Metal), driven over the DevTools protocol with Node's
 // built-in WebSocket. One browser and ONE page for the whole run: Chrome crashed after about five
 // pages per instance, so the page navigates and re-evaluates, and a dead Chrome is restarted
-// transparently (the last URL reloaded). Always muted. Swiftshader is far too slow for maps.
-import { spawn } from 'node:child_process';
+// transparently (the last URL reloaded). Always muted. Swiftshader is far too slow for maps' pictures;
+// the perf counters (scripts/perf/counters.mjs) use it, as they need no GPU and draw few frames.
+import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+/** The Chrome to run: $CHROME, else the platform's usual install (macOS's app, Linux's google-chrome). */
+const chrome = () => {
+  if (process.env.CHROME) {
+    return process.env.CHROME;
+  }
+  if (process.platform === 'darwin') {
+    return '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  }
+  for (const name of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser']) {
+    try {
+      return execFileSync('which', [name], { encoding: 'utf8' }).trim();
+    } catch {
+      // not this one
+    }
+  }
+  throw new Error('no Chrome found: set CHROME to its path');
+};
+
+/**
+ * ANGLE's backend: `opts.angle`, else Metal on macOS and the platform's default elsewhere. SwiftShader
+ * (the CPU) needs Chrome's leave since Chrome 137, and Linux runners have no user namespaces for the
+ * sandbox.
+ */
+const angleArgs = angle => {
+  const a = angle ?? (process.platform === 'darwin' ? 'metal' : 'default');
+  return [
+    `--use-angle=${a}`,
+    ...(a === 'swiftshader' ? ['--enable-unsafe-swiftshader'] : []),
+    ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+  ];
+};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const until = async (fn, ms, what) => {
@@ -107,7 +138,8 @@ export class Browser {
   /**
    * `dir` holds the throwaway profile. Options: `headed` (a real window: the GPU timer queries of
    * scripts/perf/ never resolve in headless Chrome), `args` (more Chrome flags), `restart: false`
-   * (a dead Chrome is an error, not a fresh page: a measurement cannot go on from one).
+   * (a dead Chrome is an error, not a fresh page: a measurement cannot go on from one), `angle`
+   * (ANGLE's backend, angleArgs()).
    */
   constructor(dir, port = 9400 + (process.pid % 500), opts = {}) {
     this.#opts = opts;
@@ -118,10 +150,10 @@ export class Browser {
   async #launch() {
     mkdirSync(this.#profile, { recursive: true });
     this.#proc = spawn(
-      CHROME,
+      chrome(),
       [
         ...(this.#opts.headed ? [] : ['--headless=new']),
-        '--use-angle=metal',
+        ...angleArgs(this.#opts.angle),
         '--enable-gpu',
         '--ignore-gpu-blocklist',
         '--mute-audio',

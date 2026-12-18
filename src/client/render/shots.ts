@@ -1,5 +1,6 @@
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
+import type { WorldDef } from '../../shared/world';
 import { rackWeapon, vestMesh } from './props';
 import { beast, body, cut } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
@@ -79,7 +80,12 @@ export const outfit = (build: number): Step[] => [
   ...[0, 1, 3].map(lod => () => cut(lod, LIMB.HEAD, build).forEach(s => skinOf(s))),
 ];
 
-export const warmSteps = (own?: number, hunter = false): Step[] => [
+export const warmSteps = (
+  own?: number,
+  hunter = false,
+  /** The map's: with space helmets, its suits (soldier/suits.ts), over its armour or not. */
+  def?: Pick<WorldDef, 'helmets' | 'armor'>,
+): Step[] => [
   ...(hunter ? arms.hunterSteps() : []),
   () => void textures(),
   plating,
@@ -105,6 +111,7 @@ export const warmSteps = (own?: number, hunter = false): Step[] => [
   // Its hands at each step of their curl, near and close: a dying one's going limp were built on
   // the frames of its death (soldier/hands.ts warmXenoHands()).
   ...[true, false].map(lite => () => arms.warmXenoHands(lite)),
+  ...(def?.helmets ? arms.suits(!!def.armor) : []),
   () => {
     [0, 2, 3].forEach(kind => rackWeapon(kind));
     [0, 1, 2, 3, 4].forEach(kind => rackWeapon(kind, 'hunter'));

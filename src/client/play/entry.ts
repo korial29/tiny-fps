@@ -186,7 +186,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
           const def = looked(mapOf(key, played, drawn));
           stepwise(
             [
-              ...warmSteps(buildOf(picked ?? {}, def)),
+              ...warmSteps(buildOf(picked ?? {}, def), false, def),
               ...((played === 'survival' && brood.warmBrood?.(def)) || []),
             ],
             () => {

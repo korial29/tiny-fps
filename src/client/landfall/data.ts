@@ -141,3 +141,11 @@ export const STEEL_DOWN = Math.PI;
 /** The wood's grain strokes a plank (each 0.4 to 1.1 m long) and its knots a tile (rings of 6 and 9.5 cm round a dark core, within its 25 cm plank). */
 export const [GRAIN_STROKES, KNOTS] = [2, 2];
 export const KNOT_RINGS = [0.06, 0.095];
+
+/**
+ * The court round a forest seed's flag (the user, 2026-12-18: the flags in the forest): the same
+ * slabs from `inner` to `outer` metres of it (half sides; two and four slabs of FLAG.side), on its
+ * home's level floor; none on the base's painted square (render/vision.ts zones(), 4.2 m), which
+ * lies on the ground.
+ */
+export const COURT = { inner: 4.4, outer: 8.8 };

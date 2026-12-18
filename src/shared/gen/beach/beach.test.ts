@@ -98,10 +98,13 @@ describe('a generated Landfall', () => {
 
   it("keeps the hand-made map's camps, headlands, forest and bunker, without its wreck and buggies", () => {
     for (const [s, def] of maps.slice(0, 10)) {
-      expect(
-        def.teams.map(t => [t.base, t.spawns]),
-        `seed ${s}`,
-      ).toEqual(BEACH.teams.map(t => [t.base, t.spawns]));
+      // A forest seed's flags and spawns stand in its home clearings (forest/forest.test.ts).
+      if (!def.cove!.walked) {
+        expect(
+          def.teams.map(t => [t.base, t.spawns]),
+          `seed ${s}`,
+        ).toEqual(BEACH.teams.map(t => [t.base, t.spawns]));
+      }
       expect(def.station, `seed ${s}`).toBe(BEACH.station);
       expect(def.relief!.bound).toEqual(BEACH.relief!.bound);
       expect(def.rovers ?? [], `seed ${s}`).toEqual([]);

@@ -3,6 +3,7 @@
 // debris the crash strewed, clumps of palms) and the islets in the lagoon, each drawn for the seed
 // and kept apart. Blue's is the mirror (index.ts). No DOM, no Node API.
 import { box, part, type Part } from '../../beach/boxes';
+import { FLAKS, ROCKETS } from '../../beach/camp';
 import { MID, METAL, ORANGE, STEEL, WOOD, YELLOW, ZED } from '../../beach/constants';
 import { CELL, NODE } from '../../beach/ground';
 import type { Draw, Range } from '../random';
@@ -38,6 +39,8 @@ import {
   KINDS,
   LANE_CLEAR,
   PIECE_GAP,
+  RACK_KEEP,
+  TURN_SLOPE,
   ROCK_H,
   CAMP_FRONT,
   ROCK_R,
@@ -96,6 +99,8 @@ const turn = (d: Draw): P2 => {
   return [(1 - t * t) / (1 + t * t), (s * 2 * t) / (1 + t * t)];
 };
 const twin = ([x0, z0, x1, z1]: Quad): Quad => [x0, ZED - z1, x1, ZED - z0];
+/** The racks on the field's sand, red's (x, z). */
+const RACKS = [FLAKS, ROCKETS].map(([x, , z]) => [x, z]);
 const apart = (a: Quad, b: Quad, gap: number) =>
   a[0] - gap >= b[2] || b[0] - gap >= a[2] || a[1] - gap >= b[3] || b[1] - gap >= a[3];
 
@@ -119,6 +124,14 @@ const lanes = (d: Draw, gy: Ground, ranges: Range[]): P2[][] | undefined => {
       const [cx, cz] = l[3];
       let dry =
         l.slice(1).every(([x, z]) => gy(x, z) > DRY) &&
+        l
+          .slice(1)
+          .every(([x, z]) =>
+            RACKS.every(([rx, rz]) => Math.hypot(x - rx, z - rz) >= RACK_KEEP.pack),
+          ) &&
+        // Nor the turns on a steep dune's side along the lane (2026-12-18: a runner stopped 0.4 m
+        // short of one stood 0.21 m under it).
+        l.slice(1, 3).every(([x, z]) => Math.abs(gy(x, z + 1) - gy(x, z - 1)) < 2 * TURN_SLOPE) &&
         Math.abs(gy(cx, cz) - gy(cx, cz - 1)) < 0.12;
       for (let i = 1; i < l.length && dry; i++) {
         const n = Math.ceil(Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]));
@@ -154,7 +167,9 @@ export const field = (d: Draw, gy: Ground, extra: P2[][] = []): Field | undefine
     segments.every(
       ([a, b]) => quadToSegment(q, a, b) >= clear && quadToSegment(twin(q), a, b) >= clear,
     );
-  const taken: Quad[] = [];
+  // The racks' ground taken first: nothing of the field's stands in their circles.
+  const k = RACK_KEEP.piece;
+  const taken: Quad[] = RACKS.map(([x, z]): Quad => [x - k, z - k, x + k, z + k]);
   const free = (q: Quad, gap: number) =>
     taken.every(t => apart(q, t, gap) && apart(twin(q), t, gap));
   const inField = (x: number, z: number) =>

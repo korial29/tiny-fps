@@ -3,7 +3,9 @@
 // the lagoon's two spires with the power-ups stay as the hand-made map has them; the sand between
 // the camps (ground.ts), what stands on it and the islets (field.ts) are drawn, red's half written
 // and mirrored across z = 125 as the hand-made map is. No wreck, no buggy, no volcano: the crash's
-// debris lies strewn on the sand. It plays every mode the hand-made map does. No DOM, no Node API.
+// debris lies strewn on the sand. It plays every mode the hand-made map does. A forest seed (two
+// in three since 2026-12-18, the user: the game played in the forest) moves the flags, the spawns
+// and the racks into a home clearing among the trees (forest/). No DOM, no Node API.
 import { BEACH } from '../../beach';
 import { box, both, flip, ghost, on, pieceOf, type Piece } from '../../beach/boxes';
 import { CAMP_PIECES, PROPS, SCRAP, shelter, DAIS } from '../../beach/camp';
@@ -17,6 +19,7 @@ import { BUNKER_BRUSHES, BUNKER_DEF } from '../../beach/level';
 import { FOOT } from '../../beach/bunker';
 import { CRAGS, TRUNKS, massed } from '../../beach/rocks';
 import { ground, raise, type ReliefDef } from '../../relief';
+import { mirror } from '../../routes/legs';
 import type { Brush, World, WorldDef } from '../../world';
 import { draws, type Draw } from '../random';
 import {
@@ -118,19 +121,23 @@ const lay = (seed: number) => {
 /** A sand drawn, a forest's layout on it when `forest` (none when it fits not), and its fullest field. */
 const drawnOn = (d: Draw, forest: boolean) => {
   const sand = sandOf(d);
-  const relief: ReliefDef = {
-    ...BEACH.relief!,
-    hole: FOOT,
-    cell: CELL,
-    origin: [0, NODE],
-    at: groundOf(sand),
+  /** The relief on this sand, level on `flats` too, and its ground. */
+  const make = (flats: number[][]) => {
+    const relief: ReliefDef = {
+      ...BEACH.relief!,
+      hole: FOOT,
+      cell: CELL,
+      origin: [0, NODE],
+      at: groundOf(sand, flats),
+    };
+    const w = { relief: raise(relief) } as World;
+    return { relief, gy: (x: number, z: number) => ground(w, x, z) };
   };
-  const w = { relief: raise(relief) } as World;
-  const gy = (x: number, z: number) => ground(w, x, z);
-  const wild = forest ? forestOf(d, gy) : undefined;
+  const wild = forest ? forestOf(d, flats => make(flats).gy) : undefined;
   if (forest && !wild) {
     return undefined;
   }
+  const { relief, gy } = make(wild?.flats ?? []);
   let best: Field | undefined;
   for (let k = 0; k < FIELDS && !(best && full(best)); k++) {
     const f = field(d, gy, wild?.forest.lanes);
@@ -195,15 +202,21 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
       ? {
           walked: forest.walked,
           plaza: forest.plaza,
+          courts: [
+            [forest.base[0], forest.base[2]],
+            [forest.base[0], ZED - forest.base[2]],
+          ],
           ruins: [...forest.temple, ...forest.ruins, ...forest.ruins.map(flipBlock)],
         }
       : {}),
   };
   const ground3 = ([x, z]: number[]): Vec3 => [x, gy(x, z), z];
+  /** A point of red's as team k has it: blue's across the centre line. */
+  const side = (k: number, [x, y, z]: Vec3): Vec3 => (k ? [x, y, ZED - z] : [x, y, z]);
   // The pick-ups on the lanes' points, clear of everything by the lanes' own room: by lane, its near turn and its far one.
   const [near, far] = [f.lanes.map(l => ground3(l[1])), f.lanes.map(l => ground3(l[2]))];
   const line = f.lanes.map(l => ground3(l[3]));
-  const woods = (forest?.lanes ?? []).map(l => ground3(l[2]));
+  const woods = (forest?.packs ?? []).map(p => ground3(p));
   // Armour on top of a container of the field, or at the middle lane's far turn.
   const crate = f.pieces.find(p => p.kind === 'container');
   const s = Math.hypot(...palette.sun.dir);
@@ -227,11 +240,25 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
     // The rail and rifle racks are left out (the field's lanes and packs pass where they stood); the others stand
     // on the hand-made sand and trees, here on this seed's ground. A ranked room (the conquest, the
     // only one drawing a seed) lays none.
-    teams: BEACH.teams.map(({ rail: _, rifle: __, ...t }) => ({
+    // A forest seed's flag and spawns in its home clearing (the user, 2026-12-18: the game played
+    // in the forest), blue's their mirror, and the racks round them.
+    teams: BEACH.teams.map(({ rail: _, rifle: __, ...t }, k) => ({
       ...t,
       ...Object.fromEntries(
         (['flak', 'rocket'] as const).map(k => [k, ground3([t[k]![0], t[k]![2]])]),
       ),
+      ...(forest
+        ? {
+            base: side(k, forest.base),
+            spawns: forest.spawns.map(([x, y, z, a]) =>
+              k ? [x, y, ZED - z, Math.PI] : [x, y, z, a],
+            ),
+            rack: side(k, forest.racks[0]),
+            blade: side(k, forest.racks[1]),
+            flak: side(k, forest.racks[2]),
+            rocket: side(k, forest.racks[3]),
+          }
+        : {}),
     })) as typeof BEACH.teams,
     // Health: the camp's crate, the west and east near turns; ammo: every far turn; cells: the
     // camp's other crate and the middle lane's point on the line; armour: a container's top.
@@ -249,7 +276,11 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
     sky: palette.sky,
     fog: palette.fog,
     routes: routes([...f.lanes, ...(forest?.lanes ?? [])], gy),
-    jumps: [],
+    // A forest seed's terraces' climbs, red's and their mirror.
+    jumps: (forest?.climbs ?? []).flatMap(({ from: [x, y, z], legs }) => [
+      { from: [x, y, z] as Vec3, legs },
+      { from: [x, y, ZED - z] as Vec3, legs: legs.map(l => mirror(l, ZED)) },
+    ]),
     cove,
   };
 };

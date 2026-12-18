@@ -42,7 +42,7 @@ import { createGround } from './render/ground';
 import { gauze, glass, sea, smoke } from './render/blend';
 import { createPortrait } from './render/portrait';
 import { createRgb } from './render/colour';
-import { createPrograms } from './render/programs';
+import { VISION, createPrograms } from './render/programs';
 import { createSession } from './render/state';
 import { createGpu } from './render/gpu';
 import { createOffscreen } from './render/targets';
@@ -84,7 +84,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const drawn = sceneryOf(world, d);
   const ground = drawn.v;
   const P = createPrograms(gl, world, d, drawn.detail?.material);
-  const { uni, use, see, moving, still, sightOf } = P;
+  const { uni, use, see, moving, still } = P;
   const B = createBuffers(gl, ground);
   const G = createGround(gl, d, drawn, P);
   const { heavensN, seaN, smokeN, glassN, grassN, after, panes, paned, grass, map } = G;
@@ -503,7 +503,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       for (const look of l.values()) {
         // The programs of their vision, linked now rather than on the frame it is switched on.
         if (look.role === ROLE.XENO || look.role === ROLE.HUNTER) {
-          [P.land, P.bodies].forEach(v => sightOf(v));
+          P.prime(VISION);
         }
       }
       for (const look of l.values()) {

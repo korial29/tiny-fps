@@ -50,6 +50,8 @@ export interface Programs {
   sightOf: (v: Variant) => Variant;
   /** The twin of `v` with the code of the `flags` (VISION, PIXEL), linked the first time it is asked for; `v` itself for none. */
   twinOf: (v: Variant, flags: number) => Variant;
+  /** Links the twins of every scene variant with the flags (VISION) now, and again for each new render. */
+  prime: (flags: number) => void;
   /** Switches to the programs of a vision frame (or back): the one in use is swapped at once. */
   see: (on: boolean) => void;
   /** Turns the frame's `flag` (VISION, PIXEL) on or off: the program in use is swapped at once for its twin. */
@@ -163,6 +165,24 @@ export const createPrograms = (
       given.forEach(([f, a], n) => send(v, n, f, a));
     }
   };
+  /** The flags whose twins are linked ahead (prime()): VISION once a runner of the roster sees. */
+  let wanted = 0;
+  /**
+   * Links the twins of every scene variant for the frame's render (PIXEL, COMIC) and, with the
+   * flags `f` (VISION), the visions' for it: now and whenever the render changes (flag()), never
+   * on the frame they are first drawn with.
+   */
+  const prime = (f: number) => {
+    wanted |= f;
+    for (const v of [P.land, P.faded, P.leaves, P.flat, P.bodies, P.globed, P.shade]) {
+      // The render's own twins (PIXEL: row 5 of the warm-up audit) and the visions' with them.
+      for (const flags of wanted ? [0, wanted] : [0]) {
+        if (v) {
+          twinOf(v, (flags | (mask & LOOK)) & ~(BARE[v.kind] ?? 0));
+        }
+      }
+    }
+  };
   /** Turns the frame's `flag` on or off, swapping the program in use for its twin at once. */
   const flag = (f: number, on: boolean) => {
     const next = on ? mask | f : mask & ~f;
@@ -173,10 +193,15 @@ export const createPrograms = (
         live = undefined;
         use(plain);
       }
+      // A new render (the pixel mode, the comic look): the visions' twins for it too.
+      if (f & LOOK) {
+        prime(0);
+      }
     }
   };
   const P = {
     link,
+    prime,
     sightOf,
     twinOf,
     use,
@@ -198,6 +223,8 @@ export const createPrograms = (
       P.leaves = d.instances && d.leaves ? variant('LEAVES') : undefined;
       P.flat = flat ? variant('FLAT') : undefined;
       live = undefined;
+      // A restored context: the twins linked ahead are linked again.
+      prime(0);
     },
     fresh: () => {
       live = undefined;

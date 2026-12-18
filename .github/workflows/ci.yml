@@ -93,7 +93,8 @@ jobs:
 
   # The GPU work of a frame (draws, vertices, programs, uploads) at the perf sweep's spots, counted
   # in headless Chrome on SwiftShader with the scene frozen, against src/client/perf/counters.data.ts
-  # (docs/PERFORMANCE.md, "Guards in CI, no GPU"). The runner's own Chrome.
+  # (docs/PERFORMANCE.md, "Guards in CI, no GPU"). The runner's own Chrome. Pixel art at the Fine
+  # grain only: the game's reference render (the user, 2026-12-18), which about halves the job.
   counters:
     name: GPU work counters
     runs-on: ubuntu-latest

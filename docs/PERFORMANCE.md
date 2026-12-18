@@ -748,8 +748,9 @@ console.log(((performance.now() - t0) / 200).toFixed(2), 'ms a frame');
 `npm run perf -- --counters` (`scripts/perf/counters.mjs`) counts the GPU work of a frame at every
 spot of the sweep (each map's base, busy, heavy and close): draw calls, the vertices they submit,
 `useProgram` calls, the bytes handed to `bufferData` and `bufferSubData`, and the texture uploads
-(`tex(Sub)Image2D/3D`, compressed or not), summed over 4 frames, in both render modes: pixel art
-(the game's default, at the Coarse grain) and classic. It runs the perf page in headless
+(`tex(Sub)Image2D/3D`, compressed or not), summed over 4 frames, in pixel art at the Fine grain
+(`?art=1`, set in the URL) only: it is the game's reference render (the user, 2026-12-18), and
+dropping the classic mode about halves the job's time. It runs the perf page in headless
 Chrome on SwiftShader (`--use-angle=swiftshader`, the CPU), on Linux or macOS, in about 4 minutes (estimated), with
 no GPU and no timer. The CI job `GPU work counters` (`ci.yml`, the runner's `google-chrome`) runs it on
 every pull request; `verify` waits for it.

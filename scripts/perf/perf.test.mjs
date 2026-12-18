@@ -264,13 +264,13 @@ describe('counters', () => {
     expect(settle(parseArgs([])).counters).toBe(false);
   });
 
-  it('opens the frozen page in pixel art then classic, muted, at a fixed page size', () => {
-    expect(MODES).toEqual(['pixel', 'classic']);
-    const url = countersUrl('http://h', 'seraphfall', 'classic');
+  it('opens the frozen page in pixel art at the Fine grain only, muted, at a fixed page size', () => {
+    expect(MODES).toEqual(['pixel']);
+    const url = countersUrl('http://h', 'seraphfall', 'pixel');
     expect(url).toContain('counters=1');
     expect(url).toContain('map=seraphfall');
-    expect(url).toContain('pixel=0');
-    expect(countersUrl('http://h', 'seraphfall', 'pixel')).toContain('pixel=1');
+    expect(url).toContain('pixel=1');
+    expect(url).toContain('art=1');
     expect(COUNTER_ARGS).toContain('--mute-audio');
     expect(VIEWPORT).toEqual({ width: 800, height: 450 });
     expect(FRAMES).toBeGreaterThan(1);

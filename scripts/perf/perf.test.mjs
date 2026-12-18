@@ -18,8 +18,19 @@ import {
   runnerLod,
   sceneryLod,
 } from './lod.mjs';
-import { deltas, eventLine, overlaps, regimes, row, table, text } from './report.mjs';
-import { CREATURES, affectedMaps, eventsIn, mapSpots, plan, quick } from './spots.mjs';
+import {
+  DROP_MS,
+  deltas,
+  eventLine,
+  mapLines,
+  overlaps,
+  regimes,
+  row,
+  table,
+  text,
+} from './report.mjs';
+import { CREATURES, affectedMaps, eventsIn, mapSpots, plan, quick, tourSpots } from './spots.mjs';
+import { MOVE_PERIOD, poseAt } from '../../demo/perf-tour.ts';
 import {
   aggregate,
   compare,
@@ -395,7 +406,7 @@ describe('spots', () => {
       expect(r).toMatchObject({ role: 1, swing: 0, attack: 'saber' });
       expect(runnerLod(Math.hypot(r.d, r.side)).name).toBe('lod 3 (d<4)');
     }
-    expect(stairs.lod).toBe('lod 3 (d<4), a saber cut');
+    expect(stairs.lod).toBe('lod 3 (d<4), 3 cutting');
 
     const ship = hot('tranquility');
     expect(ship.cam).toBe('hot_ship');
@@ -410,27 +421,26 @@ describe('spots', () => {
     expect(pitch).toBeGreaterThan(-1.25);
   });
 
-  it('--hot is the quick profile: the hot spots, 5 s, events only by an attack; given flags win', () => {
+  it('--hot is the quick profile: a tour of moving scenes, 5 s, no warm-up, events by a saber fight', () => {
     const o = settle(parseArgs(['--hot']));
-    expect(o).toMatchObject({
-      hot: true,
-      spots: ['hot'],
-      secs: 5,
-      events: 'attack',
-      maps: MAP_NAMES,
-    });
+    expect(o).toMatchObject({ hot: true, secs: 5, warmup: 0, events: 'attack', maps: MAP_NAMES });
     const groups = plan(o);
+    // Highline has neither a tour nor a hot spot: left out.
     expect(groups.map(g => [g.map, g.spots.map(s => s.name)])).toEqual([
-      ['tranquility', ['hot']],
-      ['landfall', ['hot']],
-      ['seraphfall', ['hot']],
+      ['tranquility', ['hot', 'camp', 'wide', 'fight', 'close']],
+      ['landfall', ['hot', 'over', 'shore', 'rocks']],
+      ['seraphfall', ['hot', 'wide', 'heart', 'lava']],
     ]);
-    // The events only where the hot spot stages a saber cut: Seraphfall.
+    // The events only where a saber fight is staged: Seraphfall.
     expect(groups.map(g => [g.map, eventsIn(o.events, g)])).toEqual([
       ['tranquility', false],
       ['landfall', false],
       ['seraphfall', true],
     ]);
+    // Given spots win: the old hot spot alone, still.
+    expect(
+      plan(settle(parseArgs(['--hot', '--spots', 'hot']))).map(g => g.spots.map(s => s.cam)),
+    ).toEqual([['hot_ship'], ['hot_forest'], ['hot_stairs']]);
     expect(settle(parseArgs(['--hot', '--secs', '10'])).secs).toBe(10);
     expect(settle(parseArgs(['--hot', '--spots', 'base,hot'])).spots).toEqual(['base', 'hot']);
     expect(settle(parseArgs(['--hot', '--no-events'])).events).toBe(false);
@@ -439,6 +449,67 @@ describe('spots', () => {
     expect(settle(parseArgs([]))).toMatchObject({ hot: false, secs: 10, events: true });
     expect(eventsIn(true, groups[0])).toBe(true);
     expect(eventsIn(false, groups[2])).toBe(false);
+  });
+
+  it('tours scenes 4 to 6 a map, each moving on a fixed path or fighting, the ship climbing', () => {
+    for (const map of ['tranquility', 'landfall', 'seraphfall']) {
+      const spots = tourSpots(map);
+      expect(spots.length).toBeGreaterThanOrEqual(4);
+      expect(spots.length).toBeLessThanOrEqual(6);
+      expect(spots[0].name).toBe('hot');
+      for (const s of spots) {
+        // Something moves in every scene: the camera on its path (or attackers).
+        expect(s.move || s.runners?.some(r => r.attack)).toBeTruthy();
+        expect(s.eye).toHaveLength(3);
+      }
+    }
+    expect(tourSpots('highline')).toEqual([]);
+    const climb = tourSpots('tranquility')[0];
+    expect(climb.ship).toBe(true);
+    expect(climb.move.eye[1]).toBeGreaterThan(climb.eye[1] + 50);
+    // Tranquility has no ninja: its fighters fire their class's weapon.
+    const fight = tourSpots('tranquility').find(s => s.name === 'fight');
+    expect(fight.runners.every(r => r.attack === 'fire' && r.role === undefined)).toBe(true);
+    // A scene replays alone as named cameras, staged the same.
+    const [g] = plan(settle(parseArgs(['--target', 'tranquility', '--cams', 'tour_fight'])));
+    expect(g.spots[0]).toMatchObject({ move: fight.move, runners: fight.runners });
+  });
+
+  it('sums a tour per map and names each big drop with its replay', () => {
+    const at = (id, frame, cam) => ({
+      id,
+      cam,
+      branch: { frame: { v: frame }, cpuMed: { v: 5 }, gpuMed: { v: 8 } },
+    });
+    const lines = mapLines([
+      at('tranquility.hot', 8, 'tour_climb'),
+      at('tranquility.camp', 9, 'tour_camp'),
+      at('tranquility.wide', 24, 'tour_wide'),
+      at('landfall.hot', 30, 'hot_forest'),
+    ]);
+    expect(lines[0]).toMatch(
+      /^map tranquility \(3 scenes, medians\): frame 9.00, CPU 5.00, GPU 8.00 ms; worst tranquility.wide 24.00/,
+    );
+    expect(lines[1]).toMatch(
+      /drop: tranquility.wide 24.00 ms .* --target tranquility --cams tour_wide/,
+    );
+    // A map of one spot gets no line.
+    expect(lines).toHaveLength(2);
+    expect(DROP_MS).toBeCloseTo(16.67, 2);
+  });
+
+  it('moves a scene out to `move` and back over MOVE_PERIOD, the same at the same time', () => {
+    const s = { eye: [0, 10, 0], at: [0, 0, -10], move: { eye: [10, 20, 0], at: [0, 0, -20] } };
+    expect(poseAt(s, 0)).toEqual({ eye: [0, 10, 0], at: [0, 0, -10], v: [2, 2, 0] });
+    expect(poseAt(s, MOVE_PERIOD / 2).eye).toEqual([10, 20, 0]);
+    expect(poseAt(s, MOVE_PERIOD / 4).at).toEqual([0, 0, -15]);
+    expect(poseAt(s, (MOVE_PERIOD * 3) / 4).v).toEqual([-2, -2, -0]);
+    expect(poseAt(s, MOVE_PERIOD + 1)).toEqual(poseAt(s, 1));
+    expect(poseAt({ eye: [1, 2, 3], at: [4, 5, 6] }, 3)).toEqual({
+      eye: [1, 2, 3],
+      at: [4, 5, 6],
+      v: [0, 0, 0],
+    });
   });
 
   it('plans the hot spots alone, and the whole sweep with them, leaving Highline out of hot', () => {

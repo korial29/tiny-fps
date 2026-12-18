@@ -30,10 +30,55 @@ export default {
     // boards the own player into red's first ship and holds it there (`ship`: the eye is the ship's
     // centre; the shots harness draws the bare eye).
     hot_ship: { ...free([80, 120, 262], [80, 10, 120]), ship: true },
+    // --hot's tour (the user, 2026-12-18: change scene often, keep it moving, high views and the crowded
+    // middle; Fine read ~24 ms at camp_red, wide and close): each scene goes to `move` and back
+    // (demo/perf-tour.ts), the same path every run.
+    // The ship taking altitude: from 60 m over red's base up to 160 m, the nose down over the crater.
+    tour_climb: {
+      ...free([80, 60, 262], [80, 10, 150]),
+      move: { eye: [80, 160, 245], at: [80, 0, 120] },
+      ship: true,
+    },
+    // Red's camp (camp_red) walked across, 12 m along its spawns, the look on the dome.
+    tour_camp: {
+      ...free([74, 1.7, 266], [80, 7, 236]),
+      move: { eye: [86, 1.7, 266], at: [80, 7, 236] },
+    },
+    // The whole crater (wide), the high point sliding 40 m along the west rim, the look along the field.
+    tour_wide: {
+      ...free([-30, 60, 120], [80, 4, 130]),
+      move: { eye: [-30, 60, 160], at: [80, 4, 150] },
+    },
+    // The middle of the field (z 150 to 160, the floor flat at 0, clear of the rift): five runners
+    // 3 to 7 m ahead firing at the eye with their class's weapon, the eye walking 6 m across.
+    tour_fight: {
+      ...free([77, 1.7, 161], [80, 2, 140]),
+      move: { eye: [83, 1.7, 161], at: [80, 2, 140] },
+      runners: [
+        { d: 3, side: 0, swing: 0, attack: 'fire' },
+        { d: 4.5, side: -2.5, swing: 0, attack: 'fire' },
+        { d: 4.5, side: 2.5, swing: 0, attack: 'fire' },
+        { d: 7, side: -1.5, swing: 0, attack: 'fire' },
+        { d: 7, side: 1.5, swing: 0, attack: 'fire' },
+      ],
+    },
+    // The runners up close at red's camp (close), the look panning 30 degrees across them.
+    tour_close: {
+      ...free([80, 1.7, 266], [72, 1.7, 236]),
+      move: { eye: [80, 1.7, 266], at: [88, 1.7, 236] },
+    },
   },
   defaults: ['wide', 'camp_red', 'camp_blue', 'field'],
   // scripts/perf/'s spots: red's camp (the base), the field (the busiest), the wide view (the
   // heaviest: the dome, the pads and the sky's Earth in frame), the runners up close, and the user's
   // own lag spot, high up in a ship (2026-12-18).
   perf: { base: 'camp_red', busy: 'field', heavy: 'wide', close: 'close', hot: 'hot_ship' },
+  // npm run perf -- --hot: the tour, a scene each (the user, 2026-12-18).
+  tour: {
+    hot: 'tour_climb',
+    camp: 'tour_camp',
+    wide: 'tour_wide',
+    fight: 'tour_fight',
+    close: 'tour_close',
+  },
 };

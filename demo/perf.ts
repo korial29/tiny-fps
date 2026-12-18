@@ -16,6 +16,8 @@
 // to encode: the host is authoritative, so the client's view follows by the game's own prediction. His
 // look is steered by the mouse events the game reads, to the spot's yaw and pitch.
 import './perf-probe';
+import { poseAt } from './perf-tour';
+import type { Moving } from './perf-tour';
 import { HORDE_BOTS, hordeEvents, loadHorde, muster } from './perf-horde';
 import type { Runner } from './perf-horde';
 import { newRec, probe, settled } from './perf-probe';
@@ -36,7 +38,7 @@ import { KEY, MODE, NOBODY } from '../src/shared/types';
 import type { Conn, Input, PlayerState, Rover, SocketLike } from '../src/shared/types';
 
 type Vec3 = [number, number, number];
-interface Spot {
+interface Spot extends Moving {
   eye: Vec3;
   at: Vec3;
   runners?: Runner[];
@@ -79,6 +81,10 @@ let me: Conn;
 /** The own player's id once he is in. */
 let mine = 0;
 let spot: Spot | undefined;
+/** The room's tick when the spot was pinned: its motion (perf-tour.ts) counts from there. */
+let since = 0;
+/** The spot's pose now. */
+const now = () => poseAt(spot!, (room.ticks - since) / 60);
 let held: Held[] = [];
 /** Ticks the own player is left to the game (his death plays out). */
 let free = 0;
@@ -99,17 +105,17 @@ const pin = () => {
     const p = human();
     const pinned = !!p && free-- <= 0;
     if (pinned && craft) {
-      fly(p.state, craft, spot);
+      fly(p.state, craft);
     } else if (pinned) {
-      const [ex, ey, ez] = spot.eye;
+      const { eye, v } = now();
       const s = p.state;
       Object.assign(s, {
-        x: ex,
-        y: ey - eyeHeight({ mode: MODE.GROUND }),
-        z: ez,
-        vx: 0,
+        x: eye[0],
+        y: eye[1] - eyeHeight({ mode: MODE.GROUND }),
+        z: eye[2],
+        vx: v[0],
         vy: 0,
-        vz: 0,
+        vz: v[2],
       });
       Object.assign(s, { mode: MODE.GROUND, ground: true, hp: HP_MAX, down: false, stun: 0 });
     }
@@ -137,14 +143,16 @@ const pin = () => {
 };
 
 /**
- * The own player at the ship's stick, the ship hovering still at the spot's eye with its nose on the
- * look (pitch within the ship's), so that each frame is like the last: the stick's input with no key
- * held keeps it there (pilot(): piloted, it hovers) between two snapshots.
+ * The own player at the ship's stick, the ship at the spot's eye (moving along its path, perf-tour.ts)
+ * with its nose on the look (pitch within the ship's), so that each run flies the same: between two
+ * snapshots the stick's input with no key held lets it hover (pilot()).
  */
-const fly = (s: PlayerState, r: Rover, at: Spot) => {
-  const { yaw, pitch } = lookOf(at);
-  const [x, y, z] = at.eye;
-  Object.assign(r, { x, y, z, vx: 0, vy: 0, vz: 0, roll: 0, wy: 0, wp: 0, wr: 0, steer: 0 });
+const fly = (s: PlayerState, r: Rover) => {
+  const pose = now();
+  const { yaw, pitch } = lookOf(pose);
+  const [x, y, z] = pose.eye;
+  const [vx, vy, vz] = pose.v;
+  Object.assign(r, { x, y, z, vx, vy, vz, roll: 0, wy: 0, wp: 0, wr: 0, steer: 0 });
   Object.assign(r, { yaw: turn(yaw), pitch: Math.max(-SHIP.PMAX, Math.min(SHIP.PMAX, pitch)) });
   Object.assign(r, { hp: VEHICLE.HP, wreck: 0, rider: NOBODY });
   if (r.driver !== s.id || s.mode !== MODE.RIDE) {
@@ -152,13 +160,13 @@ const fly = (s: PlayerState, r: Rover, at: Spot) => {
     r.driver = NOBODY;
     board(s, r, 0);
   }
-  Object.assign(s, { hp: HP_MAX, down: false, stun: 0, vx: 0, vy: 0, vz: 0 });
+  Object.assign(s, { hp: HP_MAX, down: false, stun: 0, vx, vy, vz });
 };
 
 /** An angle in [0, 2π), as a yaw is kept. */
 const turn = (a: number) => a - 2 * Math.PI * Math.floor(a / (2 * Math.PI));
 const forward = (yaw: number): [number, number] => [-Math.sin(yaw), -Math.cos(yaw)];
-const lookOf = (s: Spot) => {
+const lookOf = (s: { eye: Vec3; at: Vec3 }) => {
   const [dx, dy, dz] = [s.at[0] - s.eye[0], s.at[1] - s.eye[1], s.at[2] - s.eye[2]];
   return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) };
 };
@@ -194,17 +202,24 @@ const hold = (id: number, r: Runner, eye: Vec3, yaw: number): Held => {
  */
 const CUT_KEYS = [KEY.LEFT, KEY.RIGHT, 0];
 
-/** Wraps `p`'s mind so that, whatever it thinks, he holds the katana, faces `face` and cuts. */
-const attack = (p: { state: PlayerState; bot?: unknown }, face: number) => {
+/** Wraps `p`'s mind so that, whatever it thinks, he faces `face` and attacks as `how` says (Runner.attack). */
+const attack = (p: { state: PlayerState; bot?: unknown }, face: number, how: 'saber' | 'fire') => {
   const mind = p.bot as Mind;
   const own = mind.think;
   minds.push([mind, own]);
   let n = 0;
+  let tick = 0;
   mind.think = (...a: unknown[]) => {
     const i = own.apply(mind, a);
-    // FIRE pressed for one step when the last cut is over: a fresh cut, never a charge held at its top.
+    // The katana: FIRE pressed for one step when the last cut is over, a fresh cut, never a charge
+    // held at its top. Else FIRE held 20 ticks of 30.
     const ready = !p.state.swing;
-    const keys = KEY.BLADE | (ready ? KEY.FIRE | CUT_KEYS[n++ % CUT_KEYS.length] : 0);
+    const keys =
+      how === 'saber'
+        ? KEY.BLADE | (ready ? KEY.FIRE | CUT_KEYS[n++ % CUT_KEYS.length] : 0)
+        : tick++ % 30 < 20
+          ? KEY.FIRE
+          : 0;
     return { ...i, keys, yaw: face, pitch: 0 };
   };
 };
@@ -239,7 +254,7 @@ const arrange = (s: Spot) => {
       p.state = { ...hacks.place(p.info.id, p.info.team, [], hacks.kit(p)), shots, hits };
     }
     if (r.attack && p.bot) {
-      attack(p, turn(yaw + Math.PI));
+      attack(p, turn(yaw + Math.PI), r.attack);
     }
     return hold(p.info.id, r, s.eye, yaw);
   });
@@ -318,7 +333,7 @@ const look = () => {
   if (!spot || !p) {
     return;
   }
-  const want = lookOf(spot);
+  const want = lookOf(now());
   const dy = wrapPi(want.yaw - p.state.yaw);
   const dp = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, want.pitch)) - p.state.pitch;
   if (Math.abs(dy) < 0.002 && Math.abs(dp) < 0.002) {
@@ -393,6 +408,7 @@ const events = (): Promise<Rec> =>
   begin,
   pin: (s: Spot) => {
     spot = s;
+    since = room.ticks;
     arrange(s);
     return settle(1500);
   },

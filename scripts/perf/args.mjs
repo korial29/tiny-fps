@@ -20,9 +20,10 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --no-events           skip the one-off events (weapon switch, kill, death; a glory kill when one happens;
                         crawler and zombie: a crawler's burst, its latch, the zombie's rise and its talons)
   --shots               also save a picture of each spot to <out>/<stamp>/shots/ (to judge a camera by eye)
-  --hot                 the quick profile (about 10 min): the hot spot alone of each map that has one,
-                        --secs 5, the one-off events only where the hot spot stages an attack (Seraphfall's
-                        saber); flags given beside it win (--hot --secs 10 keeps 10)
+  --hot                 the quick profile (about 10 min): a tour of each map that has one (its \`tour\`
+                        cameras, scenes that move or fight, the hot spot among them; else the hot spot alone),
+                        --secs 5, no warm-up round, the one-off events only where a saber fight is staged
+                        (Seraphfall); flags given beside it win (--hot --secs 10, --hot --spots base,hot)
   --list                print the spots and exit
   --out <dir>           reports go to <dir>/<stamp>/ (default .perf/)
   --port <n>            port of the server (default 5198)
@@ -105,6 +106,7 @@ export const settle = o => {
     mapsGiven: o.maps !== undefined && o.maps !== 'all',
     // --hot (2026-12-18, the user: a quick profile of about 10 min): its defaults, under the flags given.
     spots: o.hot && o.spots === undefined ? ['hot'] : list(o.spots, SPOT_NAMES, 'spot'),
+    spotsGiven: o.spots !== undefined,
     target: o.target,
     map: o.map ?? 'highline',
     at: o.at && vec(o.at, 'at'),
@@ -114,7 +116,7 @@ export const settle = o => {
     ref: o.ref,
     secs: num('secs', o.hot ? 5 : 10, 1),
     rounds: num('rounds', 2, 1),
-    warmup: num('warmup', 1, 0),
+    warmup: num('warmup', o.hot ? 0 : 1, 0),
     quick: !!o.quick,
     list: !!o.list,
     // 'attack': only in a visit whose spots stage an attack (eventsIn(), spots.mjs).

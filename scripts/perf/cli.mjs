@@ -212,6 +212,7 @@ const main = async () => {
     const spots = groups.flatMap(g =>
       g.spots.map(s => ({
         id: idOf(g, s),
+        cam: s.cam,
         dist: s.dist,
         lod: s.lod,
         branch: aggregate(rounds.branch[idOf(g, s)]),

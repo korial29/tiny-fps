@@ -852,10 +852,22 @@ npm run perf -- --maps all --pixel --ref origin/master  # the pixel-art mode (?p
 
 **Three levels (2026-12-18, the user: a trade between time and what a run tells).**
 
-- **Quick**, while iterating: `npm run perf -- --hot` (add `--pixel --art 1` or `--ref <sha>` as
-  needed). The `hot` spot alone of each map that has one, 5 s a spot, the one-off events only where
-  the hot spot stages an attack (Seraphfall's saber), the base from the cache. About 10 minutes, good
-  to about ±1 ms. Flags given beside it win (`--hot --secs 10`, `--hot --spots base,hot`).
+- **Quick**, while iterating: `npm run perf -- --hot --pixel --art 1` (with `--maps tranquility` or
+  `--ref <sha>` as needed). A tour of each map that has one: its `tour` cameras in turn
+  (`scripts/shots/cameras/<map>.mjs`), about 5 s a scene, 4 or 5 scenes a map in one page load, the
+  hot spot among them, high views and the middle with fighters. No scene is a still view (the user,
+  2026-12-18: never a static wall): the eye and the look go along a fixed path to `move` and back,
+  out and back in `MOVE_PERIOD` (10 s, `demo/perf-tour.ts`), the same every run, and the held player
+  or the ship are given its speed; runners with `attack` face the eye and attack on and on (`saber`:
+  the katana's cuts; `fire`: the class's weapon, FIRE held 20 ticks of 30). Tranquility's tour
+  climbs in a ship from 60 to 160 m, walks red's camp, slides over the crater, stands in the field's
+  middle with five runners firing, and pans across the runners up close. No warm-up round (each
+  scene still drops its first 20 frames after a 1.5 s settle), the one-off events only where a saber
+  fight is staged (Seraphfall), the base from the cache. After the table a line a map gives the
+  medians over its scenes and its worst scene, and a `drop:` line names each scene over 16.7 ms or
+  twice its map's median, with the command that replays it alone (`--target <map> --cams <camera>`
+  keeps its path and fighters). About 10 minutes. Flags given beside it win (`--hot --secs 10`;
+  `--hot --spots hot` measures the still hot spots alone).
 - **Targeted**, before a one-map PR: the changed map, its `hot` spot and one or two others, 10 s,
   with the events (`--maps landfall --spots heavy,hot`). About 15 minutes.
 - **Full**, for shared render code or a decision that changes a default: every map and spot

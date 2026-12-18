@@ -3,6 +3,7 @@ import { LIMB } from '../../shared/types';
 import { parts } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
 import { straightOf } from '../xeno/bend';
+import { maskBuilt } from '../ninja/mask';
 import { through, warmSteps } from './shots';
 
 describe('the load warm-up', () => {
@@ -18,6 +19,10 @@ describe('the load warm-up', () => {
       }
       expect(husk(lod)).toBe(husk(lod));
       expect(straightOf(lod)).toBe(straightOf(lod));
+    }
+    // The ninja's guard at every level: built in a match frame, it stalled Landfall 130 ms (2026-12-18).
+    for (const level of [0, 1, 2]) {
+      expect(maskBuilt(level), `guard level ${level}`).toBe(true);
     }
   }, 60000);
 });

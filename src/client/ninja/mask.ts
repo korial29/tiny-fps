@@ -142,6 +142,8 @@ const MID: Vec3 = [0, 1.66, 0.03];
 
 /** Built once at each level: the far one, the near one and the close one, edged (`mask()`'s `far` and `fine`). */
 const made: number[][] = [];
+/** Whether the guard of `level` (0 far, 1 near, 2 close) is built: the load's warm-up builds all three (render/shots.ts). */
+export const maskBuilt = (level: number) => made[level] !== undefined;
 /**
  * A far runner's guard: its quads across and down its face (its columns still on the hollows'
  * edges, KNOTS), round and down its inner face and its walls, and the longest piece of a line.

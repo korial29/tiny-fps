@@ -12,6 +12,7 @@ import { ID, ORIGIN, mesh } from './store';
 import { plating, textures } from './textures';
 import { kit } from '../classes/kit';
 import { arms } from '../weapons/kit';
+import { Verts } from '../verts';
 
 /** Pixels high a picture is drawn at least, for a small card's to be smooth. */
 export const PICTURE_MIN = 320;
@@ -91,6 +92,17 @@ export const warmSteps = (
   plating,
   ...outfit(0),
   arms.rehearse,
+  // The ninja's guard at its three levels (mask()'s far, near and close builds): the first ninja
+  // seen near or close built his in a frame of the match, 130 ms on Landfall (2026-12-18).
+  ...[
+    [true, false],
+    [false, false],
+    [false, true],
+  ].map(
+    ([far, fine]) =>
+      () =>
+        kit.ninja.mask(new Verts(), ORIGIN, ID, 0, undefined, far, undefined, fine),
+  ),
   ...(own === undefined ? [] : [() => preparing(body(2, own), true)]),
   ...Array.from({ length: STYLES }, (_, s) => () => void closeMesh(s)),
   () => [0, 1, 2, 3].forEach(lod => beast(lod)),

@@ -16,6 +16,8 @@ import { kit } from '../classes/kit';
 import type { Fours } from '../xeno/fours';
 import type { Swim } from '../xeno/swim/swim';
 import type { Swiping } from '../xeno/swipe/swipe';
+import { stepsOf } from './grip-steps';
+import type { Steps } from './grip-steps';
 
 /**
  * What a body remembers between frames: createBody() makes one, and update(), pose(), draw() and the
@@ -103,6 +105,8 @@ export interface BodyState {
   poking: number;
   /** How much the left hand cups the rifle's handguard, 0 to 1, as of the last pose(). */
   cupping: number;
+  /** The own grip as last drawn, in steps (grip-steps.ts). */
+  readonly steps: Steps;
   /** The new battery in the left hand as it brings it from the pouch, in the world; undefined when it is not carrying one. */
   carried: [Vec3, Vec3[]] | undefined;
   /**
@@ -211,6 +215,7 @@ export const createState = (world?: World): BodyState => {
     pointing: 0,
     poking: 0,
     cupping: 0,
+    steps: stepsOf(),
     carried: undefined,
     drawn: -1,
     harpoonDraw: 0,

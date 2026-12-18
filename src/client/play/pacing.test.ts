@@ -82,4 +82,25 @@ describe('render pacing', () => {
       expect(pacing.draw(i * FAST, true)).toBe(true);
     }
   });
+
+  // The perf harness's Chrome runs uncapped (2026-12-18): its frames look like a fast display's, the
+  // heavy ones miss that cadence, and the pacing then drew every other 11 ms frame, ~24 ms apart, in
+  // Fine on Tranquility. Off, every frame draws.
+  it.each([
+    [true, false],
+    [false, true],
+  ])('uncapped frames, pacing on %s: every frame drawn %s', (on, all) => {
+    const pacing = createPacing(7, on);
+    let now = 0;
+    let drawn = 0;
+    const frames = 600;
+    for (let i = 0; i < frames; i++) {
+      // Uncapped steps come in bursts, not on a period: 11 ms a frame on average.
+      drawn += +pacing.draw((now += i % 2 ? 19 : 3), true);
+    }
+    expect(drawn === frames).toBe(all);
+    if (!all) {
+      expect(drawn).toBeLessThan(frames * 0.6);
+    }
+  });
 });

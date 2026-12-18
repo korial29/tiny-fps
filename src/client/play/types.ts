@@ -58,6 +58,12 @@ export interface TinyFpsOptions {
    * the music and the announcer's words on screen stay.
    */
   voices?: boolean;
+  /**
+   * false: every animation frame draws, whatever the display's refresh (play/pacing.ts). For the perf
+   * harness, whose Chrome runs uncapped: its frames have no refresh period, and the pacing's 15 s
+   * fall-back to 60 fps read as a second regime of ~24 ms frames in Fine (2026-12-18). On by default.
+   */
+  pacing?: boolean;
 }
 
 /**

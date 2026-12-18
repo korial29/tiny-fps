@@ -212,6 +212,10 @@ const begin = async () => {
     cast: false,
     voices: false,
     socket: sock,
+    // Chrome runs uncapped (scripts/perf/run.mjs): its frames have no refresh period to pace on, and
+    // the game's fall-back to 60 fps after missed frames held Fine at ~24 ms a frame for 15 s at a
+    // time, the "two regimes" (2026-12-18).
+    pacing: false,
   });
   // Open, asynchronously like a WebSocket (src/local/index.ts).
   setTimeout(() => sock.onopen?.());

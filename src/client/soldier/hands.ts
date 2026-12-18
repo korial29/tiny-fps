@@ -15,8 +15,12 @@ import type { Lod } from '../shape/cache';
 import { placeRigid } from '../body/reach';
 
 import { CHITIN, FORGED, STRIDE, TWILL, WEAVE } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { ID, ORIGIN, mesh } from '../render/store';
+import { CHITIN_X } from '../xeno/data/common';
 import { JOINT as J } from '../rig';
-import type { solve } from '../rig';
+import { rest, solve } from '../rig';
+import type { Quat } from '../rig';
 import { REGION } from '../skin/head';
 import { room } from '../verts';
 import type { Out } from '../verts';
@@ -115,6 +119,43 @@ export const gloves = (
   );
 };
 
+/** The store's key of the xenomorph's hand `i` (0 left, 1 right), `lite` near, closed `curl` (a notch). */
+const xenoKey = (lite: boolean, i: number, curl: number) => `xeno hand ${lite} ${i} ${curl}`;
+
+/** The xenomorph's hand `j` closed `curl`, in its chitin `glove`, made at `a` turned `q`: a piece of the store. */
+const xenoHand = (
+  o: Out,
+  s: ReturnType<typeof solve>,
+  j: number,
+  curl: number,
+  glove: number[],
+  lite: boolean,
+  a: Vec3,
+  q: Quat,
+) => {
+  const at: ReturnType<typeof solve> = { ...s, pos: [], rot: [] };
+  [at.pos[j], at.rot[j]] = [a, q];
+  const from = o.length;
+  hands(
+    o,
+    at,
+    0,
+    [curl, curl],
+    glove,
+    // Its fingertips in the same chitin, up to the claws.
+    glove,
+    { claws: true },
+    lite,
+    j == J.HAND_R ? J.HAND_L : J.HAND_R,
+  );
+  const v = room(o, 0);
+  for (let n = from; n < o.length; n += STRIDE) {
+    if (v[n + 8] == -1 && v[n + 6] == glove[0] && v[n + 9] == glove[2]) {
+      v[n + 8] = CHITIN;
+    }
+  }
+};
+
 /** The xenomorph's hands, in its chitin: none for an arm a shot burst. */
 export const xenoHands = (d: Dress) => {
   const { r, s, colors, lod, rigid } = d;
@@ -128,29 +169,28 @@ export const xenoHands = (d: Dress) => {
     }
     const i = +(j == J.HAND_R);
     const curl = notch(Math.min(r.curls[i], RAKE));
-    rigid(`xeno hand ${lod < 3} ${i} ${curl}`, s.pos[j], s.rot[j], (o, a, q) => {
-      const at: ReturnType<typeof solve> = { ...s, pos: [], rot: [] };
-      [at.pos[j], at.rot[j]] = [a, q];
-      const from = o.length;
-      hands(
-        o,
-        at,
-        0,
-        [curl, curl],
-        glove,
-        // Its fingertips in the same chitin, up to the claws.
-        glove,
-        { claws: true },
-        lod < 3,
-        j == J.HAND_R ? J.HAND_L : J.HAND_R,
+    rigid(xenoKey(lod < 3, i, curl), s.pos[j], s.rot[j], (o, a, q) =>
+      xenoHand(o, s, j, curl, glove, lod < 3, a, q),
+    );
+  }
+};
+
+/**
+ * The xenomorph's hands at every step of their curl (notch(), up to RAKE), near (`lite`) or close,
+ * made into the store at the renderer's warm-up (render/shots.ts warmSteps()). Built as they came, a
+ * dying xenomorph's hands going limp made two new pieces a frame for half a second: some 2 ms a frame
+ * close up, and once 44 ms when they grew the store past its room (render/buffers.ts sent it whole).
+ * A piece depends on the hand, the level and the curl alone (its glove is always CHITIN_X).
+ */
+export const warmXenoHands = (lite: boolean) => {
+  const s = solve(rest([0, 0, 0], 0, 1));
+  for (let k = 0; k <= Math.round(RAKE * 20); k++) {
+    const curl = notch(k / 20);
+    for (const j of [J.HAND_L, J.HAND_R]) {
+      mesh(xenoKey(lite, +(j == J.HAND_R), curl), o =>
+        xenoHand(o, s, j, curl, CHITIN_X, lite, ORIGIN, ID),
       );
-      const v = room(o, 0);
-      for (let n = from; n < o.length; n += STRIDE) {
-        if (v[n + 8] == -1 && v[n + 6] == glove[0] && v[n + 9] == glove[2]) {
-          v[n + 8] = CHITIN;
-        }
-      }
-    });
+    }
   }
 };
 

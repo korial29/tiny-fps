@@ -44,6 +44,34 @@ export const createBuffers = (gl: WebGL2RenderingContext, ground: number[]): Buf
     gl.bufferData(gl.ARRAY_BUFFER, cap, gl.DYNAMIC_DRAW);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(ground));
   };
+  /** The vertex layout (position, normal, colour and material) of the bound buffer, into the bound array. */
+  const layout = () =>
+    [3, 3, 4].reduce((at, size, i) => {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, size, gl.FLOAT, false, STRIDE * 4, at * 4);
+      return at + size;
+    }, 0);
+  /**
+   * The store's buffer made again with the room of `stored`: the pieces already sent copied on the GPU,
+   * the store's vertex array pointed at it. Sending the whole store again (43 MB and more once a match
+   * has built its pieces) when a new piece grew it stalled that frame by some 25 ms.
+   */
+  const regrow = (back: WebGLVertexArrayObject) => {
+    const grown = gl.createBuffer();
+    gl.bindBuffer(gl.COPY_WRITE_BUFFER, grown);
+    gl.bufferData(gl.COPY_WRITE_BUFFER, stored.byteLength, gl.STATIC_DRAW);
+    if (sent) {
+      gl.bindBuffer(gl.COPY_READ_BUFFER, held);
+      gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, 0, 0, sent * 4);
+    }
+    gl.deleteBuffer(held);
+    held = grown;
+    gl.bindVertexArray(B.kept);
+    gl.bindBuffer(gl.ARRAY_BUFFER, held);
+    layout();
+    gl.bindVertexArray(back);
+    roomy = stored.length;
+  };
   const B = {
     // Zeros before setup(), as the closures' lets were.
     ...({ main: {}, kept: {}, frameBuf: {}, none: {} } as Buffers),
@@ -56,12 +84,6 @@ export const createBuffers = (gl: WebGL2RenderingContext, ground: number[]): Buf
       gl.activeTexture(gl.TEXTURE0);
       [rows, read] = [0, 0];
       B.none = gl.createVertexArray();
-      const layout = () =>
-        [3, 3, 4].reduce((at, size, i) => {
-          gl.enableVertexAttribArray(i);
-          gl.vertexAttribPointer(i, size, gl.FLOAT, false, STRIDE * 4, at * 4);
-          return at + size;
-        }, 0);
       // The store's pieces: sent again whole on a new context.
       gl.bindVertexArray((B.kept = gl.createVertexArray()));
       gl.bindBuffer(gl.ARRAY_BUFFER, (held = gl.createBuffer()));
@@ -96,15 +118,14 @@ export const createBuffers = (gl: WebGL2RenderingContext, ground: number[]): Buf
       }
       floats.set(v.a.subarray(0, v.length));
       gl.bufferSubData(gl.ARRAY_BUFFER, tail, floats.subarray(0, v.length));
-      // The pieces made since the last frame, to the store's buffer (all of it when it has grown).
+      // The pieces made since the last frame, to the store's buffer (made again with more room when the
+      // store has grown, the pieces already there copied on the GPU).
       if (sent < filled) {
-        gl.bindBuffer(gl.ARRAY_BUFFER, held);
-        if (roomy == stored.length) {
-          gl.bufferSubData(gl.ARRAY_BUFFER, sent * 4, stored.subarray(sent, filled));
-        } else {
-          gl.bufferData(gl.ARRAY_BUFFER, stored, gl.STATIC_DRAW);
-          roomy = stored.length;
+        if (roomy != stored.length) {
+          regrow(s.vao);
         }
+        gl.bindBuffer(gl.ARRAY_BUFFER, held);
+        gl.bufferSubData(gl.ARRAY_BUFFER, sent * 4, stored.subarray(sent, filled));
         sent = filled;
         gl.bindBuffer(gl.ARRAY_BUFFER, B.frameBuf);
       }

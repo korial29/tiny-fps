@@ -75,9 +75,13 @@ describe('createRenderer', () => {
       );
       return draws();
     };
-    /** The dynamic vertices of the last frame. */
+    /** The dynamic vertices of the last frame: the send that follows the map's, not a store piece's. */
     const tail = () =>
-      Array.from(rig.calls.filter(c => c[0] == 'bufferSubData').at(-1)![3] as Float32Array);
+      Array.from(
+        rig.calls
+          .filter(c => c[0] == 'bufferSubData' && c[2] == FLOOR_VERTS * STRIDE * 4)
+          .at(-1)![3] as Float32Array,
+      );
     /** The vertices the shader poses (flesh.ts) in the frame's draws, as their uniforms gave them. */
     const posed = () => {
       const out: number[] = [];

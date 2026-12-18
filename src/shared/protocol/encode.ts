@@ -22,9 +22,9 @@ import {
   clamp16,
   flagBytes,
   toPitch,
-  zoneBits,
   toTurn,
 } from './wire';
+import { SNAP_ZONE, writeZone } from './zone';
 
 type SnapshotStates = Omit<Snapshot, 'players'> & { players: readonly PlayerState[] };
 export function encodeSnapshot(s: Snapshot): ArrayBuffer;
@@ -41,7 +41,7 @@ export function encodeSnapshot(
   const mid = SNAP_HEAD + SNAP_PLAYER * s.players.length;
   const end = mid + SNAP_ROVER * rovers.length;
   const balls = s.balls ?? [];
-  const tail = end + SNAP_MATCH + s.flags.reduce((n, f) => n + flagBytes(f.state), 0);
+  const tail = end + SNAP_MATCH + s.flags.reduce((n, f) => n + flagBytes(f.state), 0) + SNAP_ZONE;
   const doors = s.doors ?? [];
   const st = s.station;
   const gate = doors.length || st ? 1 + Math.ceil(doors.length / 2) : 0;
@@ -188,10 +188,8 @@ export function encodeSnapshot(
   v.setUint16(end + 4, Math.floor(packs / 2 ** 32));
   v.setUint32(end + 6, packs % 2 ** 32);
   let o = end + SNAP_MATCH;
-  s.flags.forEach((f, k) => {
-    // King of the hill's holder rides in the high bits of the red flag's state byte (zoneBits()):
-    // its flags never leave home, and no byte is added.
-    v.setUint8(o, f.state | (k ? 0 : zoneBits(s.zone)));
+  for (const f of s.flags) {
+    v.setUint8(o, f.state);
     if (f.state === FLAG.CARRIED) {
       v.setUint8(o + 1, f.by);
     } else if (f.state === FLAG.DROPPED) {
@@ -201,7 +199,9 @@ export function encodeSnapshot(
       v.setUint8(o + 7, Math.min(255, f.left));
     }
     o += flagBytes(f.state);
-  });
+  }
+  writeZone(v, o, s.zone);
+  o += SNAP_ZONE;
   if (balls.length || gate) {
     v.setUint8(o++, balls.length);
   }

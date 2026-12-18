@@ -562,7 +562,8 @@ by `down`, so no byte more), then the match: 8 bytes (captures of red and blue,
 the clock in whole seconds with an over bit, the packs there as a u32 bitmask:
 the health packs first, then the ammo packs) and one state byte per flag, with
 the carrier's id when carried and the resting place and the seconds left when
-dropped. Both flags home is 10 bytes over the players. Then the plasma balls,
+dropped, then the zone's byte (`protocol/zone.ts`: king of the hill's holder
+plus one, 0 in every other mode). Both flags home is 11 bytes over the players. Then the plasma balls,
 only when any flies: a count byte and 10 bytes a ball (id, shooter and burst
 bit, place in 1/32 m, yaw and pitch in a byte each); a burst ball is sent once
 more, where it burst. The end of a match is a text message (`end`: the score and
@@ -1221,9 +1222,8 @@ none of the other; contested or empty scores nothing. The held whole seconds
 are the score: `Rules.scoreLimit` (90) of them win at once, and at
 `Rules.timeLimit` (300 s) the longer holder in whole seconds wins, a level time
 being a draw. On the wire the score bytes carry the seconds (255 at most) and
-the high nibble of the red flag's state byte carries `Snapshot.zone`, the
-holder plus one (`HOLD`: red, blue, contested, empty; 0 for no zone): no byte
-more. The roster says `mode: 'zone'`. The HUD fills a bar a team toward 90 s and
+`Snapshot.zone` has a byte of its own after the flags (`protocol/zone.ts`),
+the holder plus one (`HOLD`: red, blue, contested, empty), 0 in the other modes. The roster says `mode: 'zone'`. The HUD fills a bar a team toward 90 s and
 says who holds the zone under the panels; a HUD mark points at it in the
 holder's colour (amber contested, white empty). Not in the public mode lists
 nor in conquest yet: `?game=zone` on the demo, `?mode=zone` on a server room.

@@ -32,10 +32,3 @@ export const toView = (view = 0): number => Math.round(view * 256) & 0xffffff;
 /** Bytes of a flag on the wire, by its state. */
 export const flagBytes = (state: number): number =>
   state === FLAG.CARRIED ? 2 : state === FLAG.DROPPED ? 8 : 1;
-
-/** The bits of a flag's state byte that are its state (FLAG); the red flag's high nibble is the zone's. */
-export const FLAG_STATE = 15;
-
-/** Snapshot.zone in the high nibble of the red flag's state byte, plus one: 0 is no zone. */
-export const zoneBits = (zone: number | undefined): number =>
-  zone === undefined ? 0 : (zone + 1) << 4;

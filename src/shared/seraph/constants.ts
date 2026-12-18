@@ -41,7 +41,8 @@ export type Kind =
   | 'crust' // Hell's floor of basalt under a wing, walked on (hell.ts)
   | 'crag' // a step of a stair hewn in Hell's rock, from the crust up to the Chains
   | 'islet' // the flat top of a rock floating between Hell and the body
-  | 'ruin'; // a broken wall section or fallen block of the Gothic sanctuary round a camp (ruins.ts)
+  | 'ruin' // a broken wall section or fallen block of the Gothic sanctuary round a camp (ruins.ts)
+  | 'terrace'; // a balcony or a buttress pier of the sanctuary's masonry beside a generated lane's stone (gen/seraph/terraces.ts)
 
 /** How far a drawn mesh may stand off the face of its ghost brush where a runner touches it, metres. */
 export const SKIN = 0.15;

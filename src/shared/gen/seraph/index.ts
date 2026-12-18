@@ -18,13 +18,15 @@ import { CRAG, CRUST } from '../../seraph/hell';
 import { RUIN_PIECES } from '../../seraph/ruins';
 import { flight } from '../../seraph/stairs';
 import { DEEP, STAIR as STEPS } from '../../seraph/chains';
+import { mirror } from '../../routes/legs';
 import type { Brush, WorldDef } from '../../world';
 import { draws, type Draw } from '../random';
-import { bodiesOf } from './bodies';
+import { bodiesOf, bodyBox } from './bodies';
 import { centreOf } from './centre';
 import { LAYOUTS, NAVE, PALETTES, SLOTS, STAIR, TRIES, type LaneKind } from './data';
 import { gated, lanePieces, layLane } from './lane';
 import { routes } from './routes';
+import { terracesOf } from './terraces';
 import type { Lane, Stone } from './types';
 
 /** How high the walls at the map's edges stand: nobody is over them (seraph/level.ts). */
@@ -155,7 +157,7 @@ export const seraphOf = (seed: number, look?: number): WorldDef | undefined => {
   const palette = look === undefined ? drawn : PALETTES[look];
   const [high, mid, low] = lanes;
   const anchor = low.stones[0];
-  const mine: Piece[] = [
+  const placed: Piece[] = [
     PERCH_BOX,
     ...RUIN_PIECES,
     ...lanes.flatMap(lanePieces),
@@ -163,11 +165,12 @@ export const seraphOf = (seed: number, look?: number): WorldDef | undefined => {
     CRUST,
     ...centre.mine,
   ];
-  const bodies = bodiesOf(
-    d,
-    lanes,
-    mine.filter(p => p !== CRUST),
-  );
+  const solid = placed.filter(p => p !== CRUST);
+  const bodies = bodiesOf(d, lanes, solid);
+  // Drawn after the bodies (2026-12-18), so the seeds kept their bodies where they were.
+  const terraces = terracesOf(d, lanes, [...solid, ...centre.pieces, ...bodies.map(bodyBox)]);
+  const mine = [...placed, ...terraces.flatMap(t => [t.shelf, t.pillar])];
+  const climbs = terraces.map(t => t.climb);
   const curtains = mine.filter(curtain);
   const plain = mine.filter(p => !curtain(p));
   const half: Brush[] = [
@@ -209,7 +212,14 @@ export const seraphOf = (seed: number, look?: number): WorldDef | undefined => {
     sky: palette.sky,
     fog: palette.fog,
     routes: routes(lanes, BASE),
-    jumps: [],
+    // The terraces' climbs, red's then blue's: the bots' mesh links each, the tests fly them.
+    jumps: [
+      ...climbs,
+      ...climbs.map(({ from: [x, y, z], legs }) => ({
+        from: [x, y, ZED - z] as Vec3,
+        legs: legs.map(l => mirror(l, ZED)),
+      })),
+    ],
     remains: {
       // The curtains and the guard drawn on their own (Remains), their boxes walked as they are.
       pieces: [...centre.pieces.filter(p => !guard(p)), ...plain, ...plain.map(flipPiece)],

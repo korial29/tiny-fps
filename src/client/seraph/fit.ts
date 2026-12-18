@@ -11,6 +11,7 @@ import { basin, rim } from './heart';
 import { crag, crust, islet } from './hell';
 import { perch } from './perch';
 import { ruin, ruinFaces } from './ruins/ruin';
+import { pier } from './ruins/pier';
 import { bone, lintel, rib } from './rib';
 import { skull } from './skull';
 import { LEDGE } from './data';
@@ -80,6 +81,9 @@ export const touched = (p: Piece): Face[] => {
       return [{ a: 1, s: 1 }, ...flanks(p.along == 'x' ? 2 : 0)];
     case 'ruin':
       return ruinFaces(p);
+    case 'terrace':
+      // A generated terrace's balcony or pier: its top, and its flanks, jumped at, hung from and run along.
+      return WALL;
     default:
       return tall(p) ? WALL : FLOOR;
   }
@@ -117,6 +121,8 @@ export const sculpt = (o: number[], p: Piece, veil = o) => {
       return islet(o, p);
     case 'ruin':
       return ruin(o, p);
+    case 'terrace':
+      return pier(o, p);
     case 'link':
       if (tall(p)) {
         return curtain(o, p);

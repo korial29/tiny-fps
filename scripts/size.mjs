@@ -290,7 +290,10 @@ const LAZY = {
   // the palette's tints, the heart split out of the basin; +731 B, 31,667 B measured locally over 30,936 B on master,
   // room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10,
   // 2026-12-17). Before 31,488 B.
-  seraphfall: 32_512,
+  // 33,792 B: +1,280 B for the generated Seraphfall's masonry terraces' drawing (seraph/ruins/pier.ts, the
+  // 'terrace' piece; 33,364 B measured; raised under 3 KB without asking, the user's rule of
+  // 2026-12-10, 2026-12-18). Before 32,512 B.
+  seraphfall: 33_792,
   // The classes' models (classes/classes.ts, loaded by classes/kit.ts right after the menu's first
   // picture): the ninja's, the xenomorph's and the Hunter's pieces built once, and the code that
   // poses them each frame (the user, 2026-12-07).
@@ -460,7 +463,10 @@ const LAZY = {
   // (8,091 B from the local host, which shares more of it), room left for CI's 300 B.
   // 32,256 B: +1,024 B for the rock shelves (gen/moon/shelves.ts, field and routes changes); CI
   // read 31,868 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-18.
-  generators: 32_256,
+  // 33,280 B: +1,024 B for the generated Seraphfall's terraces (gen/seraph/terraces.ts, TERRACE; 32,768 B
+  // measured locally with the Tranquility heights, room left for CI's 300 B; raised under 3 KB without
+  // asking, the user's rule of 2026-12-10, 2026-12-18). Before 32,256 B.
+  generators: 33_280,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

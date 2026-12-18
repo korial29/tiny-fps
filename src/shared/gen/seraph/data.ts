@@ -234,3 +234,40 @@ export const BODIES = {
     },
   },
 } as const;
+
+/**
+ * The terraces (terraces.ts; the user, 2026-12-18: more platforms at different heights, the
+ * parkour kept): beside a lane's own stone, out from its flank, a shelf of cooled lava a body
+ * jumps onto from the stone (`low` over it, under nav HOP 1.6: a jump lifts the feet 1.2 m and the
+ * hands catch what is higher), and along it a pillar of the same rock pulled up onto from the shelf
+ * (`rise` over the shelf, under GRAB_MAX 2.4 and nav PULL 2.8), the pillar's face along the stone a
+ * wall to run. Three heights a stone: its own, the shelf's, the pillar's (3.2 to 3.8 m over it).
+ * `chance` a stone, `floor` at least a half (every stone that fits then), `most` at most; how far a terrace stands
+ * out across x (`out`, past nav HOP_DEPTH 2.5), its parts' lengths along z, the metres kept off the
+ * stone's ends, off every other piece of the half (`clear`, footprints) and off the map's edges.
+ * A stone next to a wall-run's gap gets none: its feather stands there.
+ */
+export const TERRACE = {
+  chance: 0.6,
+  floor: 3,
+  most: 6,
+  low: [1.25, 1.5] as Range,
+  rise: [2, 2.3] as Range,
+  out: [3, 4] as Range,
+  /** The pillar's narrower: the shelf shows in front of it, a step of the climb. */
+  inset: [0, 0.75] as Range,
+  shelf: [3.5, 4.5] as Range,
+  pillar: [3, 4] as Range,
+  /** The chance a terrace long enough is laid along its stone (else out from it), and where a leap across onto a shelf comes down, metres past the stone's flank. */
+  along: 0.6,
+  onto: 1.2,
+  end: 0.5,
+  clear: 1.5,
+  /** Metres past another lane's widest stones its way over the void is kept, before `clear`. */
+  way: 0.5,
+  edge: 3,
+  /** Where the climb's leaps go off: metres short of the shelf's flank (on the stone), of the pillar's (on the shelf). */
+  off: 1,
+  /** Draws a stone gets at its terrace. */
+  tries: 3,
+};

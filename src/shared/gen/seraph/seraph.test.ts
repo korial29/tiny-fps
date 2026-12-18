@@ -78,6 +78,27 @@ describe('a generated Seraphfall', () => {
     expect(full).toBeGreaterThanOrEqual(95);
   });
 
+  it('lays terraces beside the lanes: a shelf jumped onto from its stone, a pillar pulled up onto from the shelf', () => {
+    let terraces = 0;
+    for (const [s, def] of maps) {
+      const shelves = def.remains!.pieces.filter(p => p.kind === 'terrace' && p.min[2] > 100);
+      // Red's climbs (blue's are their mirrors), each the tops it lands on: the shelf's, the pillar's.
+      const red = (def.jumps ?? []).slice(0, def.jumps!.length / 2);
+      expect(red.length, `seed ${s}`).toBeGreaterThanOrEqual(2);
+      expect(shelves.length, `seed ${s}`).toBe(2 * red.length);
+      terraces += red.length;
+      for (const { from, legs } of red) {
+        const [low, high] = legs.filter(l => l.k === 'leap').map(l => l.y);
+        // Three heights a terrace: the stone's, a hop over it, a jump and a pull up over that.
+        expect(low - from[1], `seed ${s}`).toBeGreaterThanOrEqual(1.25 - 1e-9);
+        expect(low - from[1], `seed ${s}`).toBeLessThanOrEqual(1.6);
+        expect(high - low, `seed ${s}`).toBeGreaterThanOrEqual(2 - 1e-9);
+        expect(high - low, `seed ${s}`).toBeLessThanOrEqual(2.4);
+      }
+    }
+    expect(terraces / maps.length).toBeGreaterThan(3.5);
+  });
+
   it('lays a nave on about a third of the seeds', () => {
     const naves = maps.filter(([, d]) => d.remains!.pieces.some(p => p.kind === 'islet')).length;
     expect(naves).toBeGreaterThan(20);

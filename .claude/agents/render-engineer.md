@@ -14,7 +14,9 @@ suite, bot matches or `npm run perf`: only the narrow `npx vitest run <files>`
 and `npm run shots`. When a brief asks you to diagnose frame time, follow the
 `perf` agent's "Scenes worth measuring" (`.claude/agents/perf.md`): moving,
 crowded or high scenes, changed often, a screenshot of each, never a static
-wall. Start with its targeted pass (the `--hot` tour of the map in Fine,
+wall, and its "One game tab at a time": never two game pages open at once,
+each page closed after its play or replay, checked before every measure.
+Start with its targeted pass (the `--hot` tour of the map in Fine,
 then 3 short rounds on the slowest scenes, about 5 minutes), and read CPU p99
 and long frames as well as the median. On a big frame drop or a stutter,
 stop, replay the scene until it repeats, find the cause (pass by pass or a

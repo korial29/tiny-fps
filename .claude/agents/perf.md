@@ -99,6 +99,24 @@ Give the hunt a time box (10 minutes, the user's); if no real drop shows,
 stop and say so. The tour and the levels above run uncapped and make their
 own long frames when the GPU falls behind: never call those a player's lag.
 
+## One game tab at a time, never more (the user, 2026-12-18)
+
+Forbidden: two or more game pages (`perf.html`, the demo, a match) open at
+once, in one Chrome or across several. A diagnosis once left 9 Landfall
+matches open, 9 bots each, all running and sharing the CPU and GPU: every
+number from it was worthless.
+
+- Before each measure, list the test Chrome's pages
+  (`curl -s http://127.0.0.1:<debug port>/json/list`): exactly one game page.
+  Otherwise close the extra pages and the extra Chromes you started, then
+  measure.
+- A scratch script closes its page (or its browser) after every play or
+  replay, including on error (`try`/`finally`). Never open a new page per
+  replay and leave the old one running.
+- Close every Chrome and Vite you started before your report.
+- A number taken while another game page ran is discarded, and the report
+  says so.
+
 ## Scenes worth measuring (the user, 2026-12-18)
 
 A camera fixed on a static wall measures nothing. The user watched runs

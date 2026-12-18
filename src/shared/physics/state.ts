@@ -86,6 +86,7 @@ export const STILL = {
   zapping: false,
   slow: 0,
   daze: 0,
+  rest: 0,
   fried: false,
   heavy: false,
   tow: 0,

@@ -139,7 +139,7 @@ describe('loading and launching', () => {
 
 describe('the wire', () => {
   it('carries the launcher in SNAP_PLAYER bytes a player, every field at its ends', () => {
-    expect(SNAP_PLAYER).toBe(80);
+    expect(SNAP_PLAYER).toBe(81);
     for (const over of [
       { rockets: -1, tubes: 0, volley: 0, tight: false, loading: 0, rocketed: false },
       {

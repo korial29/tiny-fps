@@ -93,9 +93,13 @@ export const striking = {
       s => !crew.includes(s.id),
     );
     let foes = this.players().filter(q => seen.some(s => s.id === q.info.id));
-    // A foe whose own cut meets this one locks blades with him instead (crossing()).
-    const locked = foes.find(q =>
-      crossing(p.state, { ...q.state, ...pick(seen.find(s => s.id === q.info.id)!) }),
+    // A foe whose own cut meets this one locks blades with him instead (crossing()), unless
+    // either still rests from a lock (LOCK_REST): no two locks in a row.
+    const locked = foes.find(
+      q =>
+        !p.state.rest &&
+        !q.state.rest &&
+        crossing(p.state, { ...q.state, ...pick(seen.find(s => s.id === q.info.id)!) }),
     );
     if (locked) {
       for (const [a, b] of [

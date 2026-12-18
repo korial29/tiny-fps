@@ -4,7 +4,11 @@ import { parts } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
 import { straightOf } from '../xeno/bend';
 import { maskBuilt } from '../ninja/mask';
+import { plate } from '../boons';
+import { Verts } from '../verts';
 import { through, warmSteps } from './shots';
+import * as store from './store';
+import type { Pieces } from './store';
 
 describe('the load warm-up', () => {
   it('builds the xenomorph’s stumps and its straight tail, so its first kill does not stall', () => {
@@ -24,5 +28,14 @@ describe('the load warm-up', () => {
     for (const level of [0, 1, 2]) {
       expect(maskBuilt(level), `guard level ${level}`).toBe(true);
     }
+  }, 60000);
+
+  it('builds the super armour\u2019s gold shell, so the first one in view does not', () => {
+    warmSteps().forEach(through);
+    const filled = store.filled;
+    const pieces: Pieces = [];
+    plate(new Verts(), [3, 1, -2], 1.7, pieces);
+    expect(pieces.length).toBeGreaterThan(0);
+    expect(store.filled).toBe(filled);
   }, 60000);
 });

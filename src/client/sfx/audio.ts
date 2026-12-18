@@ -17,6 +17,7 @@ import { CAST } from '../voice/cast';
 import { CLIPS } from '../voice/clips';
 import { silent } from './mute';
 import { SPRITES, VOICED } from './sprites';
+import { BAND, CLIP, RADIO, SQUELCH } from './radio';
 
 /** A sound that plays on and on, started on its first set. */
 export interface Loop {
@@ -186,22 +187,9 @@ try {
 }
 /** The announcer's volume (+6 dB on 2026-11-27, the user: heard over the match), and the music's share of its own under a line. */
 const SPEECH = 1.8;
-/** dB a line over the radio gains: the clip and the narrow band take its body, so it needs more to be heard. */
-const RADIO = 6;
 const DUCK = 0.35;
-/** The radio's band, Hz: what a headset's speaker gives of a voice. */
-const BAND = [500, 2800];
-/** How hard the radio's amplifier clips a voice: its gain into the soft clip. */
-const DRIVE = 8;
-/** The soft clip's curve, tanh of the driven input, peak for peak. */
-const CLIP = Float32Array.from({ length: 257 }, (_, i) => {
-  const x = i / 128 - 1;
-  return Math.tanh(DRIVE * x) / Math.tanh(DRIVE);
-});
 /** The idle time (ms) left that a layer's render starts in (createAudio()'s idle()): most take less. */
 const IDLE_MS = 10;
-/** Seconds of squelch before a radio line and after it, its loudness and the hiss's under the line. */
-const SQUELCH = [0.08, 0.14, 0.35, 0.06];
 /**
  * A Hunter's mimicry: the speed (and so the pitch) of the line, the ring modulator's Hz and its
  * share of the mix, and the stutter: the seconds of the line's start said before it, and how often.
@@ -271,6 +259,8 @@ export const createAudio = (
       }
     }
   };
+  /** The music rendered ahead (idle()), until sing() takes it. */
+  const tunes = new Map<() => Float32Array, Float32Array>();
   /** The layers rendered so far, in order: in the page's idle time from the start, the rest on unlock(). */
   let rendered = 0;
   const renderNext = () => {
@@ -289,7 +279,12 @@ export const createAudio = (
     while (!started && rendered < layers.length && d.timeRemaining() > IDLE_MS) {
       renderNext();
     }
-    if (!started && rendered < layers.length) {
+    // Then the theme and the map's music (sing()), a piece at a time.
+    const tune = [theme, song].find(t => !tunes.has(t));
+    if (!started && rendered == layers.length && tune && d.timeRemaining() > IDLE_MS) {
+      tunes.set(tune, tune());
+    }
+    if (!started && (rendered < layers.length || [theme, song].some(t => !tunes.has(t)))) {
       requestIdleCallback(idle);
     }
   };
@@ -335,7 +330,8 @@ export const createAudio = (
       }
       song0 = true;
     }
-    const m = source(buffer(s(), MUSIC_RATE));
+    const m = source(buffer(tunes.get(s) ?? s(), MUSIC_RATE));
+    tunes.delete(s);
     m.loop = true;
     m.connect(bus);
     m.start();

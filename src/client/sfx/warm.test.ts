@@ -55,4 +55,20 @@ describe('the sound before its first gesture (createAudio())', () => {
     }
     expect(seen.buffers).toBe(layers.length);
   });
+
+  it('renders the theme and the map\u2019s music in idle time, not in unlock()', () => {
+    const { Ctx } = fake();
+    vi.stubGlobal('AudioContext', Ctx);
+    const idle: ((d: { timeRemaining: () => number }) => void)[] = [];
+    vi.stubGlobal('requestIdleCallback', (f: (typeof idle)[0]) => idle.push(f));
+    const [song, theme] = [vi.fn(() => new Float32Array(3)), vi.fn(() => new Float32Array(2))];
+    const a = createAudio([[]], [], song, [], theme);
+    while (idle.length) {
+      idle.shift()!({ timeRemaining: () => 50 });
+    }
+    expect([theme, song].map(f => f.mock.calls.length)).toEqual([1, 1]);
+    a.unlock();
+    a.menu(false);
+    expect([theme, song].map(f => f.mock.calls.length)).toEqual([1, 1]);
+  });
 });

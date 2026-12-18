@@ -32,6 +32,13 @@ describe('the briefing', () => {
     expect(b.stake).toContain('costs the turn');
   });
 
+  it('warns that a rival surrenders when its capital falls', () => {
+    const b = briefingOf(
+      on({ territory: 'driftwood-cove', kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER }),
+    );
+    expect(b.stake).toContain('Krigare surrender');
+  });
+
   it('tells an attack on a rival: its troops, capture the flag', () => {
     const b = briefingOf(
       on({ territory: 'salt-flats', kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER }),

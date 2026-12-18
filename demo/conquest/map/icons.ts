@@ -15,6 +15,8 @@ export const ICONS: Readonly<Record<Cause | 'lock', readonly string[]>> = {
   uprising: ['...a...', '..aaa..', '..awa..', '...w...', '...w...', '..www..', '..www..'],
   // A shield: a rival's counter-attack, lost.
   defence: ['wwwwwww', 'waaaaaw', 'waaaaaw', 'waaaaaw', '.waaaw.', '..waw..', '...w...'],
+  // A white flag: a rival whose capital fell surrenders its land.
+  surrender: ['.awwww.', '.awwwww', '.awwww.', '.a.....', '.a.....', '.a.....', 'aaa....'],
   // The palace's lock, until every territory is held.
   lock: ['..www..', '.w...w.', '.w...w.', 'wwwwwww', 'wwwkwww', 'wwwkwww', 'wwwwwww'],
 };
@@ -27,5 +29,6 @@ export const CAUSE_COLOURS: Readonly<Record<Cause | 'lock', string>> = {
   raid: '#c07cff',
   uprising: '#ff5a4a',
   defence: '#6ab4ff',
+  surrender: '#e8e2d0',
   lock: '#a8aeb8',
 };

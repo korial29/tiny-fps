@@ -299,6 +299,44 @@ describe('conquest enemy phase', () => {
   });
 });
 
+describe('conquest collapse', () => {
+  // Marine; the hunters hold landfall, whose capital is driftwood-cove, plus dust-basin.
+  const besiege = (seed: number): Conquest => {
+    const c = begin(ROLE.MARINE, 0, seed);
+    c.owners['dust-basin'] = ROLE.HUNTER;
+    c.owners['salt-flats'] = ROLE.MARINE;
+    c.offered = ['driftwood-cove'];
+    return c;
+  };
+
+  it('makes a rival surrender all its land when its capital falls (the user, 2026-12-18)', () => {
+    const c = record(attack(besiege(3), 'driftwood-cove'), true);
+    expect(count(c, ROLE.HUNTER)).toBe(0);
+    for (const id of ['driftwood-cove', 'wreck-point', 'dust-basin']) {
+      expect(factionOf(c, id)).toBe(ROLE.MARINE);
+    }
+    const log = c.log[0];
+    expect(log[0]).toMatchObject({ territory: 'driftwood-cove', cause: 'attack' });
+    expect(
+      log
+        .filter(e => e.cause == 'surrender')
+        .map(e => e.territory)
+        .sort(),
+    ).toEqual(['dust-basin', 'wreck-point']);
+    // Surrendered land is not open to an uprising.
+    expect(c.taken).not.toHaveProperty('wreck-point');
+  });
+
+  it('leaves the rival standing when another of its territories falls', () => {
+    const c0 = besiege(3);
+    c0.offered = ['wreck-point'];
+    c0.owners['gutter-mile'] = ROLE.MARINE;
+    const c = record(attack(c0, 'wreck-point'), true);
+    expect(factionOf(c, 'driftwood-cove')).toBe(ROLE.HUNTER);
+    expect(c.log[0].some(e => e.cause == 'surrender')).toBe(false);
+  });
+});
+
 describe('conquest end', () => {
   const defend = (loses: string): Conquest => {
     const c = begin(ROLE.MARINE, 0, 1);

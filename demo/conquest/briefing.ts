@@ -70,7 +70,10 @@ export const botsOf = (mode: Pending['mode'], bots: number): string =>
 const stakeOf = (c: Conquest, p: Pending): string => {
   const capital = p.territory == CAPITAL[c.role];
   if (p.kind == 'attack') {
-    return 'Win to take it. A defeat only costs the turn: the rivals move next.';
+    // A rival's capital: taking it makes the rival surrender (state.ts, collapse()).
+    return p.enemy !== undefined && CAPITAL[p.enemy] == p.territory
+      ? `Their capital: take it and the ${FACTION_NAMES[p.enemy]} surrender all their land. A defeat only costs the turn.`
+      : 'Win to take it. A defeat only costs the turn: the rivals move next.';
   }
   const to = p.kind == 'counter' ? `to the ${FACTION_NAMES[p.enemy!]}` : 'to no one';
   return capital

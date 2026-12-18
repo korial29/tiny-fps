@@ -278,7 +278,7 @@ describe('the character screen', () => {
     // jsdom lays nothing out: the picture's size is set by hand once the screen has fitted it.
     q<HTMLCanvasElement>('figure canvas').height = 90;
     await vi.advanceTimersByTimeAsync(2000);
-    expect(fake.pixel).toHaveBeenCalledWith(true, false);
+    expect(fake.pixel).toHaveBeenCalledWith(true);
     // Classic pictures would have been drawn here before the fix.
     expect(portrait).not.toHaveBeenCalled();
     expect(q('figure span').hidden).toBe(false);

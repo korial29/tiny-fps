@@ -27,7 +27,15 @@ import {
   stillCanvas,
 } from './draw';
 import { CAUSE_COLOURS } from './icons';
-import { lengthOf, ownersBefore, plan, progress, sourcesOf, spreadOf } from './replay';
+import {
+  hurriedStart,
+  lengthOf,
+  ownersBefore,
+  plan,
+  progress,
+  sourcesOf,
+  spreadOf,
+} from './replay';
 import type { Step } from './replay';
 import { threatOf } from './threat';
 import type { Threat } from './threat';
@@ -147,7 +155,31 @@ export const createConquestMap = (
     kick();
   };
 
+  /**
+   * A click, Enter or Space during a replay ends it at once, in its final colours (the user,
+   * 2026-12-18: a faster conquest): the clock jumps past the last step, so the frame that follows
+   * completes every spread and resolves the replay as if it had played out.
+   */
+  const hurry = (): boolean => {
+    if (!finish || !steps.length) {
+      return false;
+    }
+    replayT0 = hurriedStart(steps, performance.now());
+    kick();
+    return true;
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if ((e.code == 'Enter' || e.code == 'Space' || e.code == 'NumpadEnter') && hurry()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+  document.addEventListener('keydown', onKey, true);
+
   const pick = (i: number) => {
+    if (hurry()) {
+      return;
+    }
     if (offered.has(i) && !steps.some(s => !spreads.get(s)?.done)) {
       onPick?.(IDS[i]);
     }
@@ -314,6 +346,7 @@ export const createConquestMap = (
       seen.disconnect();
       resize.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('keydown', onKey, true);
       motion.removeEventListener('change', kick);
       root.remove();
     },

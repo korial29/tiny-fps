@@ -86,3 +86,22 @@ export const event = (c: Conquest, avoid?: string): Pending | undefined => {
   }
   return { territory: pick(c, rebels), kind: 'uprising', mode: 'deathmatch' };
 };
+
+/**
+ * Whether an announced event still stands after the player's move and the rivals' expansion
+ * (the user, 2026-12-18): the target is still his and is not the territory just played; a counter
+ * still has its attacker next to the target; an uprising is still within UPRISING_TURNS. A false
+ * answer is a quiet turn: the reward of a pre-emptive strike.
+ */
+export const stands = (c: Conquest, f: Pending, avoid?: string): boolean => {
+  if (c.owners[f.territory] != c.role || f.territory == avoid) {
+    return false;
+  }
+  if (f.kind == 'counter') {
+    return NEIGHBOURS[f.territory].some(n => c.owners[n] == f.enemy);
+  }
+  if (f.kind == 'uprising') {
+    return c.taken[f.territory] !== undefined && c.turn - c.taken[f.territory] < UPRISING_TURNS;
+  }
+  return true;
+};

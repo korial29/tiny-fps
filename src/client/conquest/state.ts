@@ -23,7 +23,7 @@ import {
   TERRITORIES,
   TIER_AT,
 } from './data';
-import { expand, event, give, held } from './enemy';
+import { expand, event, give, held, stands } from './enemy';
 import { pick, sample } from './rand';
 import type { Change, Conquest, Pending } from './types';
 
@@ -56,6 +56,7 @@ const nextTurn = (c: Conquest, avoid?: string) => {
   c.phase = 'pick';
   c.pending = undefined;
   c.offered = offer(c, avoid);
+  c.forecast = event(c, avoid);
 };
 
 /** The conquest ends when the capital falls (over) or every territory is held (done). */
@@ -68,6 +69,7 @@ const settle = (c: Conquest): boolean => {
     return false;
   }
   c.pending = undefined;
+  c.forecast = undefined;
   c.offered = [];
   return true;
 };
@@ -112,6 +114,7 @@ export const begin = (
     log: [[]],
   };
   c.offered = offer(c);
+  c.forecast = event(c);
   return c;
 };
 
@@ -162,7 +165,13 @@ export const record = (c0: Conquest, win: boolean): Conquest => {
       }
     }
     expand(c);
-    const ev = event(c, p.territory);
+    // The announced event strikes if it still stands; none then. A save without one draws it now.
+    const ev = c0.forecast
+      ? stands(c, c0.forecast, p.territory)
+        ? { ...c0.forecast }
+        : undefined
+      : event(c, p.territory);
+    c.forecast = undefined;
     if (ev) {
       c.phase = 'fight';
       c.pending = ev;

@@ -29,6 +29,7 @@ import {
 } from './data';
 import { runsOf, terraces } from './tiers';
 import type { Range } from '../random';
+import type { Palette } from './data';
 import type { Block, Plan, Rect, Vec3 } from './types';
 
 /** Metres from the tower's back to its spawns' rows and its flag, and from the flag to its two racks. */
@@ -156,13 +157,7 @@ export const reserve = (tower: Block): void => {
 };
 
 /** Everything placed on red's half, after the crossings kept their lanes (and the tower its camp, reserve()); none when something finds no room. */
-export const place = (
-  d: Draw,
-  p: Plan,
-  passes: Pass[],
-  glass: Brush['tint'],
-  steel: Brush['tint'],
-): Placed | undefined => {
+export const place = (d: Draw, p: Plan, passes: Pass[], palette: Palette): Placed | undefined => {
   const { blocks, zed } = p;
   const tower = blocks[0];
   const plaza = blocks[p.plaza];
@@ -198,9 +193,9 @@ export const place = (
   // where there is room: an ammo pack a roof, a rail cell on two of the side roofs, cover.
   const runs = runsOf(p, passes);
   const crates: Brush[] = cells.flatMap(b =>
-    terraces(d, b, runs[blocks.indexOf(b)], TERRACES, steel),
+    terraces(d, b, runs[blocks.indexOf(b)], TERRACES, palette),
   );
-  const decks = terraces(d, plaza, runs[p.plaza], PLAZA_TERRACES, steel);
+  const decks = terraces(d, plaza, runs[p.plaza], PLAZA_TERRACES, palette);
   const ammo = cells.map(b => spot(d, b)).filter(v => !!v);
   const charges = d
     .shuffle(cells.filter(b => b.col !== tower.col))
@@ -208,7 +203,7 @@ export const place = (
     .filter(v => !!v)
     .slice(0, 2);
   // The landmarks, then cover where there is room: a crate that finds none is left out.
-  crates.push(...landmarks(d, cells, glass, steel));
+  crates.push(...landmarks(d, cells, palette.glass, palette.steel));
   // None on the tower: the gun rack stays in sight of every spawn (test/pickups.ts).
   // A hut first on each roof, which hides a body, then the crates.
   // The roofs next to the plaza, in the middle third, get screens and more huts.

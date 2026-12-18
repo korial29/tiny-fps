@@ -19,6 +19,7 @@ import {
   TERRACE_SIDE,
   TRIES,
 } from './data';
+import type { Palette } from './data';
 import type { Block, Plan, Rect } from './types';
 
 /** A run across a roof: from one point to another, as (x, z). */
@@ -74,13 +75,7 @@ export const runsOf = (p: Plan, passes: Pass[]): Run[][] => {
 };
 
 /** The terraces on the roof of `b`, `n` drawn, each kept TERRACE_CLEAR round and off its `runs`; fewer when there is no room. */
-export const terraces = (
-  d: Draw,
-  b: Block,
-  runs: Run[],
-  n: Range,
-  steel: Brush['tint'],
-): Brush[] => {
+export const terraces = (d: Draw, b: Block, runs: Run[], n: Range, palette: Palette): Brush[] => {
   const [x0, z0, x1, z1] = b.q;
   const out: Brush[] = [];
   const [i, c] = [TERRACE_INSET, TERRACE_CLEAR];
@@ -98,7 +93,11 @@ export const terraces = (
       }
       b.kept.push(q);
       const top = b.h + d.step(TERRACE_H, 0.1);
-      out.push(box([x, b.h, z], [x + w, top, z + l], TEX.CONCRETE));
+      // A concrete slab in one of the facades' tints; the deck painted as the high route, a perch
+      // told from the crates' steel.
+      out.push(
+        box([x, b.h, z], [x + w, top, z + l], TEX.CONCRETE, TEX.CONCRETE, d.pick(palette.facades)),
+      );
       if (d.chance(DECK_CHANCE)) {
         // In a corner, TERRACE_FLOOR of slab left beside it each way.
         const [dw, dl] = [
@@ -107,7 +106,9 @@ export const terraces = (
         ];
         const [u, v] = [d.chance(0.5) ? x : x + w - dw, d.chance(0.5) ? z : z + l - dl];
         const rise = d.step(DECK_RISE, 0.1);
-        out.push(box([u, top, v], [u + dw, top + rise, v + dl], TEX.STEEL, TEX.STEEL, steel));
+        out.push(
+          box([u, top, v], [u + dw, top + rise, v + dl], TEX.STEEL, TEX.PAINT, palette.high),
+        );
       }
       break;
     }

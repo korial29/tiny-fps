@@ -18,7 +18,7 @@ import {
   runnerLod,
   sceneryLod,
 } from './lod.mjs';
-import { deltas, eventLine, overlaps, row, table, text } from './report.mjs';
+import { deltas, eventLine, overlaps, regimes, row, table, text } from './report.mjs';
 import { CREATURES, affectedMaps, mapSpots, plan, quick } from './spots.mjs';
 import {
   aggregate,
@@ -545,6 +545,25 @@ describe('report', () => {
     expect(t).toContain('events landfall (worst frame within 3 of each, ms): kill 7.2');
     expect(t).toContain('(base 6.9/17.5/16.7');
     expect(t).toMatch(/rAF bursts.*landfall\.busy 12\/0 base/);
+  });
+
+  it('flags a spot whose rounds read two frame regimes (2026-12-18)', () => {
+    const at = (frame, spread) => ({ ...agg(6, 20), frame: { v: frame, spread } });
+    expect(regimes(at(7.1, 18))).toBe(true);
+    expect(regimes(at(25, 0.6))).toBe(false);
+    expect(regimes(agg(6, 20))).toBe(false);
+    expect(regimes(undefined)).toBe(false);
+    const t = text({
+      branch: 'a',
+      secs: 10,
+      rounds: 3,
+      warmup: 1,
+      spots: [{ id: 'landfall.busy', branch: at(24.4, 0.6), base: at(7.1, 18) }],
+      events: {},
+      firstDraw: {},
+      notes: [],
+    });
+    expect(t).toMatch(/two regimes: landfall\.busy/);
   });
 
   it('aligns a table and writes the run', () => {

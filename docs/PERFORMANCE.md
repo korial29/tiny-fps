@@ -735,9 +735,28 @@ earlier sessions wrote each time.
 - **What it measures**, per spot, from `requestAnimationFrame` callbacks wrapped before the game runs
   (`demo/perf-probe.ts`): the JavaScript time of the frame (median, p95, p99), the GPU time from
   `EXT_disjoint_timer_query_webgl2` (a frame the GPU disturbed is left out), draw calls and vertices (a
-  wrapper on `drawArrays` and `drawElements`, instanced ones included) and the long frames (more than
-  20 ms from the one before). The first 20 frames of a spot are dropped. It also gives the first draw
-  of each map (from `tinyFps()` to the first frame drawn).
+  wrapper on `drawArrays` and `drawElements`, instanced ones included), the frame interval and the long
+  frames (more than 20 ms from the one before). The first 20 frames of a spot are dropped. It also gives
+  the first draw of each map (from `tinyFps()` to the first frame drawn).
+- **The frame interval (2026-12-18)** is read from `performance.now()` at the start of each recorded
+  callback (`Rec.at`), as the median of the mean interval over each 10 consecutive frames (`frameOf()`
+  in `stats.mjs`). It used to be the median of the steps between rAF timestamps. Those are the
+  BeginFrame's time, not the callback's: uncapped, they fall on the display's ticks or come 0.1 ms
+  apart in bursts, whatever the frame cost. A steady 25 ms frame (Fine, `tranquility.close` and
+  `landfall.close`, `performance.now()` steps of 24 to 26 ms) read as steps of 16.7 and 33.3 ms with a
+  median of 17.7 one round and 7 the next, and `landfall.busy` once read 0.1 ms over 608 frames in 10 s.
+  The CPU barely moved, which gave it away. A window of 10 averages a burst out, and its median still
+  leaves a rare stall to the `long` column. The bursts are still counted (`fast`, rAF steps under 1 ms)
+  and a line after the table lists the spots that had some. `PERF_DUMP=<dir>` writes each spot's raw
+  `at`, `dt`, CPU and GPU columns there, to look at a distribution.
+- **Two regimes (2026-12-18).** With the timestamps fixed, a GPU-heavy spot can still read two
+  frame intervals on the same build, from one round to the next: `landfall.busy` in Fine at 7.1 ms
+  (GPU 18.5 ms, overlapped) or 24 to 25 ms (GPU 20 to 22 ms, steady frames of 24 to 26 ms), the CPU
+  unchanged. It is in `performance.now()` too, so it is the machine, not the measure: `Page.bringToFront`
+  with focus emulation, and the page's focus, changed nothing (the background throttles were already
+  off), and the cause is not found. When a spot's rounds differ by more than 40 % of its frame interval
+  (`regimes()` in `report.mjs`), a line after the table names it: run it again or with more rounds
+  before reading its delta. `tranquility.busy` in Fine flipped once too (25.0, then 7.4 and 7.3 ms).
 - **Spots.** Four a map, from `perf` in `scripts/shots/cameras/<map>.mjs`: `base` (the camp), `busy`
   (where the bots meet), `heavy` (the widest view) and `close` (five runners in a row 3 m before the
   camera, one of each class the map offers in turn, so every class is there but only the astronaut on
@@ -745,7 +764,10 @@ earlier sessions wrote each time.
   the other cameras, they are fixed: never moved to flatter a result; add one under a new name.
 - **One-off events**, at the end of each visit, from the same match: a weapon switch (the wheel), a kill
   (the own player puts a bot down), the own death (his body and the kill camera). The cost is the worst
-  CPU and GPU frame within 3 frames of the event. A glory kill cannot be started on cue (it needs the
+  CPU and GPU frame and the longest frame interval (the hitch) within 3 frames of the event. With
+  `--ref` the base's events are recorded too (and cached with its numbers) and each event's line gives
+  the base's figures and the change (2026-12-18; before, only the branch's were printed). An event is
+  one frame a round: no spread, no flag, so repeat the run before reading a change of a few ms. A glory kill cannot be started on cue (it needs the
   ninja bots to catch a foe at low health): the page marks the first one it sees under a recording, and
   the report has no figure for it when none happened.
 - **Why headed.** Headless Chrome never resolves the timer queries, and its `requestAnimationFrame` stalls
@@ -760,7 +782,8 @@ earlier sessions wrote each time.
 - **Base.** `--ref <sha>` builds that commit's page once (a cached worktree build, like `npm run shots`)
   and alternates it with the branch. Its numbers are kept in
   `.perf/cache/<sha>-<machine>-<target>-<map.spot>-<secs>-v<version>.json` (git-ignored; `none` without `--target`;
-  `CACHE_VERSION` in `scripts/perf/cache.mjs` is bumped when the numbers change meaning, v2 for the uncapped run)
+  `CACHE_VERSION` in `scripts/perf/cache.mjs` is bumped when the numbers change meaning, v2 for the uncapped run,
+  v3 for the frame interval over windows and the events' frame)
   and reused while the sha, the target and the run length do not change; `--no-cache` measures it again.
   The cache goes stale between sessions (the Mac, its heat, Chrome): for a decision, use `--no-cache`, so
   base and branch alternate in the same run (2026-12-16: classic pixel-identical code read +1.25 ms
@@ -790,8 +813,8 @@ earlier sessions wrote each time.
   before the query (Chrome does not wait on it: 23.6 ms against 22.7 ms, no change). Such a spot is
   flagged: `GPU ms` carries a `*`, a note follows the table, and the delta column then reads the
   CPU and the frame interval (marked `f`) instead of the GPU, on either side's overlap. Judge those
-  spots on `frame ms`. The `frame` median is bursty when the GPU queues frames (0.2 ms seen once on the
-  same spot): repeat the run before trusting it.
+  spots on `frame ms`. A third round is asked on the CPU median, the frame interval and the GPU median
+  of the rounds that do not overlap, never on an overlapped GPU median.
 - **Traps for the next measure (2026-12-16).**
   - A change that removes work can read slower under vsync: trust a sign only from an uncapped run or
     the frame interval.

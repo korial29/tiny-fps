@@ -64,6 +64,13 @@ export const visit = async ({
         writeFileSync(join(shots, `${group.map}.${s.name}.png`), Buffer.from(data, 'base64'));
       }
       const rec = await b.eval(`perf.measure(${secs})`, secs * 1000 + 60_000);
+      // PERF_DUMP=<dir>: each spot's raw columns, to look at a distribution (docs/PERFORMANCE.md).
+      if (process.env.PERF_DUMP) {
+        writeFileSync(
+          join(process.env.PERF_DUMP, `${group.map}.${s.name}.${Date.now()}.json`),
+          JSON.stringify({ url, at: rec.at, dt: rec.dt, gpu: rec.gpu, cpu: rec.cpu }),
+        );
+      }
       spots[s.name] = summarize(rec);
       Object.assign(costs, glory(rec));
     }

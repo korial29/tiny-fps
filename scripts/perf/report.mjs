@@ -81,6 +81,17 @@ export const table = (rows, head = HEAD) => {
     .join('\n');
 };
 
+/** The share of the frame interval above which the rounds' spread is a flip of regime, not noise. */
+export const REGIME = 0.4;
+
+/**
+ * True when the rounds of a spot read two frame regimes: the same code at about 7 ms one round and
+ * 25 ms the next, GPU-bound, with the CPU unchanged (seen 2026-12-18, focus and window in front ruled
+ * out). The median of the rounds then picks one; flagged so no delta is read from it.
+ */
+export const regimes = a =>
+  !!a && Number.isFinite(a.frame?.v) && a.frame.spread > REGIME * a.frame.v;
+
 /** One event's costs: `cpu`, `/gpu` when read back, `/frame` (the longest interval) when recorded. */
 const cost = c =>
   `${f(c.cpu, 1)} cpu${c.gpu === null || c.gpu === undefined ? '' : `/${f(c.gpu, 1)} gpu`}${c.frame === null || c.frame === undefined ? '' : `/${f(c.frame, 1)} frame`}`;
@@ -134,6 +145,12 @@ export const text = run => {
   for (const [map, e] of Object.entries(run.events)) {
     const span = run.versus ? 'worst frame while each lasts' : 'worst frame within 3 of each';
     out.push(`events ${map} (${span}, ms): ${eventLine(e, run.baseEvents?.[map])}`);
+  }
+  const flips = run.spots.filter(s => regimes(s.branch) || regimes(s.base));
+  if (flips.length) {
+    out.push(
+      `two regimes: ${flips.map(s => s.id).join(', ')}: the frame interval of the rounds differs by more than ${REGIME * 100} % (the same build reads about 7 or 25 ms on landfall.busy, Fine, 2026-12-18): run it again, or more rounds, before reading a delta`,
+    );
   }
   const fast = run.spots.filter(s => s.branch.fast?.v > 0 || s.base?.fast?.v > 0);
   if (fast.length) {

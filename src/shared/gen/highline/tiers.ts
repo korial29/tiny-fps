@@ -6,7 +6,6 @@ import { box } from '../../highline/brushes';
 import { TEX } from '../../types';
 import type { Brush } from '../../world';
 import type { Draw, Range } from '../random';
-import type { Pass } from './connect';
 import { overlaps } from './connect';
 import {
   DECK_CHANCE,
@@ -20,7 +19,8 @@ import {
   TRIES,
 } from './data';
 import type { Palette } from './data';
-import type { Block, Plan, Rect } from './types';
+import type { Chain } from './routes';
+import type { Block, Rect } from './types';
 
 /** A run across a roof: from one point to another, as (x, z). */
 type Run = [x0: number, z0: number, x1: number, z1: number];
@@ -55,24 +55,19 @@ const crosses = ([x0, z0, x1, z1]: Run, q: Rect): boolean => {
 };
 
 /**
- * The runs across each block's roof a route may take (routes.ts): between any two ends of its
- * crossings' lanes, and on the plaza from each end on to the centre line.
+ * The runs the routes take across the roofs (routes.ts), red's: from each chain's start through
+ * every leg's end, a leap's take-off included. The bots' other ways go round a terrace on the mesh.
  */
-export const runsOf = (p: Plan, passes: Pass[]): Run[][] => {
-  const ends: [number, number][][] = p.blocks.map(() => []);
-  for (const {
-    link,
-    ends: [lo, hi],
-  } of passes) {
-    const high = link.low === link.a ? link.b : link.a;
-    ends[link.low].push([lo[0], lo[2]]);
-    ends[high].push([hi[0], hi[2]]);
-  }
-  for (const [x] of [...ends[p.plaza]]) {
-    ends[p.plaza].push([x, p.zed]);
-  }
-  return ends.map(e => e.flatMap((a, i) => e.slice(i + 1).map((b): Run => [...a, ...b])));
-};
+export const runsOf = (chains: Chain[][]): Run[] =>
+  chains.flatMap(r =>
+    r.slice(0, 2).flatMap(({ from, legs }) => {
+      const at: [number, number][] = [
+        [from[0], from[2]],
+        ...legs.flatMap(l => (l.k === 'leap' ? [l.at, l.to] : l.k === 'go' ? [l.to] : [])),
+      ];
+      return at.slice(1).map((b, k): Run => [...at[k], ...b]);
+    }),
+  );
 
 /** The terraces on the roof of `b`, `n` drawn, each kept TERRACE_CLEAR round and off its `runs`; fewer when there is no room. */
 export const terraces = (d: Draw, b: Block, runs: Run[], n: Range, palette: Palette): Brush[] => {

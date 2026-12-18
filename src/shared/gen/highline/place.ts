@@ -18,6 +18,7 @@ import {
   HUTS,
   INSET,
   MID_HUTS,
+  MID_TERRACES,
   PLAZA_TERRACES,
   SCREEN_H,
   SCREEN_T,
@@ -27,6 +28,7 @@ import {
   TERRACES,
   TRIES,
 } from './data';
+import { routes } from './routes';
 import { runsOf, terraces } from './tiers';
 import type { Range } from '../random';
 import type { Palette } from './data';
@@ -189,13 +191,14 @@ export const place = (d: Draw, p: Plan, passes: Pass[], palette: Palette): Place
   if (all.some(v => !v)) {
     return undefined;
   }
-  // The terraces next, off the routes' runs (the pick-ups below may stand beside them), then,
-  // where there is room: an ammo pack a roof, a rail cell on two of the side roofs, cover.
-  const runs = runsOf(p, passes);
+  // The terraces next, off the routes' runs (routes.ts, drawn from the crossings alone; the
+  // pick-ups below may stand beside them), then, where there is room: an ammo pack a roof, a rail
+  // cell on two of the side roofs, cover.
+  const runs = runsOf(routes(p, passes, base));
   const crates: Brush[] = cells.flatMap(b =>
-    terraces(d, b, runs[blocks.indexOf(b)], TERRACES, palette),
+    terraces(d, b, runs, b.row === 0 ? MID_TERRACES : TERRACES, palette),
   );
-  const decks = terraces(d, plaza, runs[p.plaza], PLAZA_TERRACES, palette);
+  const decks = terraces(d, plaza, runs, PLAZA_TERRACES, palette);
   const ammo = cells.map(b => spot(d, b)).filter(v => !!v);
   const charges = d
     .shuffle(cells.filter(b => b.col !== tower.col))

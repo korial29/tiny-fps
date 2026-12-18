@@ -166,6 +166,8 @@ export const MID_HUTS: Range = [1, 1];
  * DECK_CHANCE of the slabs get their deck; the others stay a low ledge.
  */
 export const TERRACES: Range = [1, 2];
+/** The roofs of the row next to the plaza, where the fights pile up: more of them. */
+export const MID_TERRACES: Range = [2, 3];
 export const PLAZA_TERRACES: Range = [1, 1];
 export const TERRACE_SIDE: Range = [5, 8];
 export const TERRACE_H: Range = [1.2, 1.5];

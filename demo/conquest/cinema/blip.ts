@@ -3,7 +3,8 @@
 // platen under a soft low-passed click, synthesised at run time in a few variants, played at a
 // slightly different pitch each time, at the game's effects volume (the events bus and the
 // master of the Options menu's mix), silent when muted.
-import { LEVELS, gain, savedMute } from '../../../src/client/sfx/audio';
+import { LEVELS, gain } from '../../../src/client/sfx/audio';
+import { savedMute } from '../../../src/client/sfx/mute';
 import { RATE, mulberry } from '../../../src/client/sfx/synth';
 
 /** The key's tuned numbers. */

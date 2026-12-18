@@ -1,7 +1,8 @@
 // The menus' theme on the title page too (the user, 2026-11-30): the game's own (sfx/anthem.ts),
 // at the music's level of the game's mix, silent when the game's sound is muted. A browser lets
 // sound start only after a gesture on the page: the theme starts on the first click or key.
-import { LEVELS, gain, savedMute } from '../src/client/sfx/audio';
+import { LEVELS, gain } from '../src/client/sfx/audio';
+import { savedMute } from '../src/client/sfx/mute';
 import { anthem } from '../src/client/sfx/anthem';
 import { MUSIC_RATE } from '../src/client/sfx/music';
 

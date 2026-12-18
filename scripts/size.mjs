@@ -183,7 +183,7 @@ const BUDGETS = [
 // with the chunks it imports statically that its entry has not loaded already. A chunk with no
 // budget fails, and so does a budget whose chunk is no longer built.
 const LAZY = {
-  // The announcer's sprite, Ogg Opus then MP3 (sfx/audio.ts).
+  // The announcer's sprite, Ogg Opus then MP3 (sfx/sprites.ts).
   opus: 41_216,
   mp3: 98_560,
   // The players' voices, the same two ways.

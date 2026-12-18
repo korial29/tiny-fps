@@ -22,14 +22,32 @@ export const createTags = (
   colors: () => Map<number, string>,
   /** Each player's rank, from the roster: his insignia stands left of his name (the user, 2026-12-16). */
   ranks: () => Map<number, number> = () => new Map(),
+  /**
+   * The players with a health bar under their name, and their health at most: a conquest capital's
+   * champion (the user, 2026-12-18: his health in view, in a gold frame).
+   */
+  bars: () => Map<number, number> = () => new Map(),
 ) => {
   /** Tags above the others, by player id. */
   const tags = new Map<number, HTMLElement>();
+  /** The fill of each bar shown, by player id, and the share it was last set to. */
+  const fills = new Map<number, [el: HTMLElement, share: number]>();
   const label = (id: number, el: HTMLElement) => {
     const r = ranks().get(id);
+    fills.delete(id);
+    const bar = bars().has(id) ? barOf(id) : [];
     // A zombie or a crawler (no roster rank) has none.
-    el.replaceChildren(...(r ? [insigniaImg(r, 2, true)] : []), names().get(id) ?? '');
+    el.replaceChildren(...(r ? [insigniaImg(r, 2, true)] : []), names().get(id) ?? '', ...bar);
     el.style.color = tagColor(id, colors());
+  };
+  /** A champion's bar: a gold frame round his health's share, set each frame. */
+  const barOf = (id: number) => {
+    const frame = document.createElement('span');
+    const fill = document.createElement('span');
+    frame.className = 'cb';
+    frame.append(fill);
+    fills.set(id, [fill, -1]);
+    return [frame];
   };
   const tag = (id: number) => {
     let el = tags.get(id);
@@ -68,12 +86,22 @@ export const createTags = (
         if (at) {
           el.style.left = at[0] * 100 + '%';
           el.style.top = at[1] * 100 + '%';
+          const fill = fills.get(p.id);
+          const max = bars().get(p.id);
+          if (fill && max) {
+            const share = Math.max(0, Math.min(1, (p.down ? 0 : p.hp) / max));
+            if (share !== fill[1]) {
+              fill[1] = share;
+              fill[0].style.width = share * 100 + '%';
+            }
+          }
         }
       }
       for (const [id, el] of tags) {
         if (!seen.has(id)) {
           el.remove();
           tags.delete(id);
+          fills.delete(id);
         }
       }
     },

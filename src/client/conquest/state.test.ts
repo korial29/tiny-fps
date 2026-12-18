@@ -114,6 +114,23 @@ describe('conquest attack', () => {
     expect(targets(attack(c, targets(c)[0]))).toEqual([]);
   });
 
+  it('sets a champion on an attack on a rival capital alone (the user, 2026-12-18)', () => {
+    const c = begin(ROLE.MARINE, 3, 5);
+    const fight = (territory: string, kind: 'attack' | 'counter', enemy?: number): Conquest => ({
+      ...c,
+      phase: 'fight',
+      pending: { territory, kind, mode: 'ctf', ...(enemy === undefined ? {} : { enemy }) },
+    });
+    expect(rulesOf(fight(CAPITAL[ROLE.NINJA], 'attack', ROLE.NINJA))!.champion).toBe(3);
+    // A rival's lesser land, a neutral one, the player's own capital defended: none.
+    const lesser = TERRITORIES.find(
+      t => t.id != CAPITAL[ROLE.NINJA] && c.owners[t.id] == ROLE.NINJA,
+    )!;
+    expect(rulesOf(fight(lesser.id, 'attack', ROLE.NINJA))!.champion).toBeUndefined();
+    expect(rulesOf(fight(CAPITAL[ROLE.NINJA], 'attack'))!.champion).toBeUndefined();
+    expect(rulesOf(fight(CAPITAL[ROLE.MARINE], 'counter', ROLE.NINJA))!.champion).toBeUndefined();
+  });
+
   it('plays the hand-made map on a capital and Dust Basin, a map drawn afresh each match elsewhere', () => {
     expect([...MAIN]).toEqual(['cinder-roof', 'driftwood-cove', 'dust-basin', 'ash-chapel']);
     const c = begin(ROLE.MARINE, 3, 5);

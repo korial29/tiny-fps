@@ -6,12 +6,18 @@ import { MAX_LIGHTS, MAX_SHADOWS } from '../lights';
 import { LAYERS } from '../textures';
 import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, MAX_TINTS, SHADOW } from '../constants';
 import { SPEC } from './vert';
+import { GOLD } from './tuning';
+
+/** A GLSL float literal. */
+const f = (x: number) => x.toFixed(3);
+/** A GLSL vec3 literal. */
+const v3 = (c: readonly number[]) => `vec3(${c.map(f).join(',')})`;
 
 /** The scene's fragment declarations: precisions, what VERT hands on, the scene's uniforms and the output. */
 export const HEAD = `precision highp float;precision highp sampler2DArray;precision highp sampler2DArrayShadow;
 in vec3 P,N,Rp;in vec4 C;in float Wa;uniform vec3 E;uniform float T,Z,Y,Ss;uniform int Q;
 uniform vec4 A[${MAX_LIGHTS}],B[${MAX_LIGHTS}],K[${MAX_LIGHTS}],F,Ob,Cb;uniform float U;uniform float Sn;uniform vec3 G[${MAX_TINTS}],H[5],O,X;uniform mat4 M[${MAX_SHADOWS}],W;
-uniform sampler2DArray S;uniform sampler2DArrayShadow D;uniform highp sampler3D Pl;uniform vec4 Ve[16];uniform int Vn;uniform int Hv;uniform float Gp;uniform float Fu;uniform sampler2D Og;out vec4 o;
+uniform sampler2DArray S;uniform sampler2DArrayShadow D;uniform highp sampler3D Pl;uniform vec4 Ve[16];uniform int Vn;uniform int Hv;uniform float Gp;uniform float Fu;uniform float Au;uniform sampler2D Og;out vec4 o;
 `;
 
 /** The light eased toward 2 (e), and a normalisation that survives a zero vector (nz). */
@@ -116,9 +122,20 @@ float pxs(float a,float k){return step(pxd(),clamp((a-1./k)/max(fwidth(a)*2.,1e-
 vec3 pxg(vec3 c){float l=max(dot(c,vec3(.3,.59,.11)),1e-4);return c*exp2(floor(log2(l)*2.+.5)/2.)/l;}
 `;
 
-/** The power-up's and the fury's tints over the colour c, given n and V. */
-export const GLOW = `c=mix(c,vec3(2.,.45,.03),Gp*(.55+.45*sin(T*14.)));c=mix(c,vec3(1.5,.22,.16)*(.3+dot(c,vec3(.3,.5,.2))),Fu*.22)+Fu*(.75+.25*sin(T*4.))*vec3(1.6,.12,.06)*pow(max(1.-abs(dot(n,V)),0.),2.);
+/**
+ * The champion's gold (Au, GOLD): his lit brightness in the metal's colour, the sky it mirrors along
+ * r (k), more at grazing (fr), and the sun's glint, head to foot: a statue's gold (his suit is
+ * the skin's layer too, which left him half black); only on his pixels (rule 13), only in the
+ * program of what moves (FLESH, rule 14).
+ */
+const GILD = `#ifdef FLESH
+if(Au>0.){float y=dot(c,vec3(.3,.59,.11)),ks=dot(k,vec3(.3,.4,.3));c=mix(c,${v3(GOLD.rgb)}*(${f(GOLD.lift)}+${f(GOLD.gain)}*y+ks*(${f(GOLD.sky[0])}+${f(GOLD.sky[1])}*fr))+${v3(GOLD.glint)}*X*sv*sd*${f(GOLD.shine)}*pow(max(dot(r,O),0.),${f(GOLD.sharp)}),Au);}
+#endif
 `;
+
+/** The power-up's and the fury's tints over the colour c, given n and V, and the champion's gold. */
+export const GLOW = `c=mix(c,vec3(2.,.45,.03),Gp*(.55+.45*sin(T*14.)));c=mix(c,vec3(1.5,.22,.16)*(.3+dot(c,vec3(.3,.5,.2))),Fu*.22)+Fu*(.75+.25*sin(T*4.))*vec3(1.6,.12,.06)*pow(max(1.-abs(dot(n,V)),0.),2.);
+${GILD}`;
 
 /** The clear sky's gradient c at the height h of the direction (clearSky()): the horizon H[4] to the zenith H[3], and the haze band over the horizon. */
 export const SKY_RAMP = `vec3 c=mix(H[4],H[3],pow(clamp(h,0.,1.),.5));

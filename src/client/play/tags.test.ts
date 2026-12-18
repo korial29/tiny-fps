@@ -45,4 +45,23 @@ describe('name tags', () => {
     expect(shown()).toEqual([true, true]);
     expect(shown(2)).toEqual([false, true]);
   });
+
+  it("shows a champion's health under his name alone, in a bar (the user, 2026-12-18)", () => {
+    const at = (id: number, hp: number) => ({ ...STILL, id, x: id, y: 0, z: 0, hp }) as PlayerState;
+    const names = new Map([2, 3].map(id => [id, `P${id}`] as [number, string]));
+    const { tags, frame } = createTags(
+      document.createElement('div'),
+      () => names,
+      () => new Map(),
+      () => new Map(),
+      () => new Map([[2, 20]]),
+    );
+    const rd = { project: () => [0.5, 0.5] } as unknown as Renderer;
+    frame(at(1, 10), [at(2, 15), at(3, 4)], [0, 2, 5], rd, land(), () => false);
+    const fill = tags.get(2)!.querySelector<HTMLElement>('.cb > span')!;
+    expect(fill.style.width).toBe('75%');
+    expect(tags.get(3)!.querySelector('.cb')).toBeNull();
+    frame(at(1, 10), [{ ...at(2, 0), down: 1 }], [0, 2, 5], rd, land(), () => false);
+    expect(fill.style.width).toBe('0%');
+  });
 });

@@ -8,6 +8,7 @@ import {
   BOTS,
   CAPITAL,
   CAPTURES,
+  CHAMPION_RANKS,
   FACTIONS,
   LOOK_STRIDE,
   LOOK_TRIES,
@@ -283,6 +284,10 @@ const spreadOf = (c: Conquest): number[] =>
     .sort((a, b) => a[1] - b[1])
     .map(([o]) => o);
 
+/** An attack on a rival's capital: its champion guards it (CHAMPION_RANKS). */
+export const isCapital = (p: Pending): boolean =>
+  p.kind == 'attack' && p.enemy !== undefined && CAPITAL[p.enemy] == p.territory;
+
 /** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */
 export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
   const p = c.phase == 'fight' ? c.pending : undefined;
@@ -299,6 +304,8 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       // and the rank's weapons are conquest's alone (the user, 2026-12-16).
       ranked: true,
       botRankSpread: spreadOf(c),
+      // A rival's capital is guarded by its champion (room/champion.ts).
+      ...(isCapital(p) ? { champion: CHAMPION_RANKS } : {}),
       ...(p.mode == 'survival'
         ? { waves: SURVIVE_WAVES }
         : { scoreLimit: p.mode == 'deathmatch' ? FRAGS : CAPTURES, timeLimit: MATCH_TIME }),

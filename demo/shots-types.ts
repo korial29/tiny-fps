@@ -63,7 +63,16 @@ export type Config = {
   h?: number;
   move?: string;
   keys?: [keyof typeof KEY, number, number][];
-  zap?: { foe: number; hits?: [number, number][]; rifle?: boolean };
+  /**
+   * `champion`: the foe is a conquest capital's champion (shots-champion.ts) of that rank, at `hp`
+   * of his health: in gold, his name and health bar over him.
+   */
+  zap?: {
+    foe: number;
+    hits?: [number, number][];
+    rifle?: boolean;
+    champion?: { rank: number; hp: number };
+  };
   /** A survival kind the runner is drawn as (survival/crawler/): the crawler's stand-in. */
   kind?: 'crawler' | 'zombie';
   /** A crawler latched on the runner's face from the reset (survival/crawler/grip.ts), its 2 s lock running. */

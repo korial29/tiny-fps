@@ -39,6 +39,21 @@ describe('the briefing', () => {
     expect(b.stake).toContain('Krigare surrender');
   });
 
+  it('names the capital’s champion and his rank, the player’s plus three on the ladder', () => {
+    const capital = on({
+      territory: 'driftwood-cove',
+      kind: 'attack',
+      mode: 'ctf',
+      enemy: ROLE.HUNTER,
+    });
+    expect(briefingOf(capital, 4).champion).toBe(
+      'Their champion guards the capital: rank 7, in gold.',
+    );
+    expect(briefingOf(capital, 9).champion).toContain('rank 10,');
+    const lesser = on({ territory: 'salt-flats', kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER });
+    expect(briefingOf(lesser, 4).champion).toBeUndefined();
+  });
+
   it('tells an attack on a rival: its troops, capture the flag', () => {
     const b = briefingOf(
       on({ territory: 'salt-flats', kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER }),

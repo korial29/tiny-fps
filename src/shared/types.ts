@@ -39,6 +39,8 @@ export interface PlayerInfo {
   perks?: Perk[];
   /** Played by the host (bot.ts). Absent for a human. */
   bot?: boolean;
+  /** The capital's champion (Rules.champion): drawn in gold with his health over his head. */
+  champion?: boolean;
   /** Survival's creature (KIND, survival/crawler/data.ts): a crawler or a zombie. Absent for the rest. */
   kind?: number;
   /** A zombie's victim: the id of the player whose body it is. */
@@ -663,6 +665,12 @@ export interface Rules {
    * bot's rank comes from its skill (botRank()). Survival's xenomorphs keep theirs.
    */
   botRankSpread?: readonly number[];
+  /**
+   * A conquest capital's champion (the user, 2026-12-18): the first foe bot in comes this many
+   * ranks over the lead human's (clamped to RANK_MAX) and is flagged in the roster
+   * (PlayerInfo.champion). Absent, none. Survival has none.
+   */
+  champion?: number;
   /** The game: capture the flag (the default), survival (survival/) or deathmatch (deathmatch/). */
   mode?: GameMode;
   /**

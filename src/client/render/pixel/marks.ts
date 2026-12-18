@@ -8,11 +8,11 @@ import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import { createRgb } from '../colour';
 import type { Setter } from '../shader';
-import { FOES } from './data';
+import { CHAMPION_LINE, FOES } from './data';
 
 type Uni = (f: Setter, n: string, ...a: unknown[]) => void;
 
-/** Takes the frame's foes (the players of `crowd` not in the colour `own`, standing, nearest `eye` first) and the camera's `right` and `up`. */
+/** Takes the frame's foes (the players of `crowd` not in the colour `own`, standing, nearest `eye` first) and the camera's `right` and `up`; those `gilded` (a champion) are lined in gold. */
 export type Marks = (
   uni: Uni,
   crowd: PlayerState[],
@@ -21,6 +21,7 @@ export type Marks = (
   eye: Vec3,
   right: Vec3,
   up: Vec3,
+  gilded?: ReadonlySet<number>,
 ) => void;
 
 /** The frame's marks, and what the last frame set: the foes' colours (3 a foe), the camera's right and up (axes). */
@@ -31,7 +32,7 @@ export const createMarks = () => {
   const axes = new Float32Array(6);
   /** The camera's forward along the ground (Fh, bands.ts): its right turned a quarter round y. */
   const ahead = new Float32Array(3);
-  const mark: Marks = (uni, crowd, colors, own, eye, right, up) => {
+  const mark: Marks = (uni, crowd, colors, own, eye, right, up, gilded) => {
     const near = (p: PlayerState) => (p.x - eye[0]) ** 2 + (p.z - eye[2]) ** 2;
     const foes = crowd
       .filter(p => !p.down && colors.get(p.id) !== own)
@@ -39,7 +40,7 @@ export const createMarks = () => {
       .slice(0, FOES);
     foes.forEach((p, i) => {
       at.set([p.x, p.y, p.z, heightOf(p) + 0.3], i * 4);
-      teams.set(rgb(colors.get(p.id) ?? '#888'), i * 3);
+      teams.set(rgb(gilded?.has(p.id) ? CHAMPION_LINE : (colors.get(p.id) ?? '#888')), i * 3);
     });
     uni('uniform4fv', 'Fe', at);
     uni('uniform1i', 'Fn', foes.length);

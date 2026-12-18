@@ -3,25 +3,29 @@ import type { Setter } from './shader';
 import type { Pieces } from './store';
 import { DENSE } from '../xeno/data/bend';
 
+/** A piece's power-up, fury and gold when it has none. */
+const NO_GLOW = [0, 0, 0] as const;
+
 /** The frame's pieces, drawn after the frame's own vertices in every pass; in a `depth` pass, not the thin ones. */
 export const placePieces = (
   gl: WebGL2RenderingContext,
   uni: (f: Setter, n: string, ...a: unknown[]) => void,
   pieces: Pieces,
-  glowPieces: ([gp: number, fu: number] | undefined)[],
+  glowPieces: (readonly [gp: number, fu: number, au: number] | undefined)[],
   main: WebGLVertexArrayObject,
   kept: WebGLVertexArrayObject,
   none: WebGLVertexArrayObject,
   depth = false,
 ) => {
-  let [gp, fu] = [0, 0];
+  let [gp, fu, au] = [0, 0, 0];
   for (let i = 0; i < pieces.length; i++) {
     const { m, q, t, k, f, w, h, s, z, b, c } = pieces[i];
-    const [g, r] = glowPieces[i] ?? [0, 0];
-    if (!depth && (g !== gp || r !== fu)) {
-      [gp, fu] = [g, r];
+    const [g, r, a] = glowPieces[i] ?? NO_GLOW;
+    if (!depth && (g !== gp || r !== fu || a !== au)) {
+      [gp, fu, au] = [g, r, a];
       uni('uniform1f', 'Gp', gp);
       uni('uniform1f', 'Fu', fu);
+      uni('uniform1f', 'Au', au);
     }
     if (depth && s) {
       continue;
@@ -81,9 +85,10 @@ export const placePieces = (
       }
     }
   }
-  if (gp || fu) {
+  if (gp || fu || au) {
     uni('uniform1f', 'Gp', 0);
     uni('uniform1f', 'Fu', 0);
+    uni('uniform1f', 'Au', 0);
   }
   uni('uniform1f', 'Ak', 0);
   uni('uniform1f', 'Fz', 0);

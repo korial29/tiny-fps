@@ -37,8 +37,9 @@ export interface Fill {
   /** The own body's pieces of the store (the Hunter's armour and harpoon), drawn with the body. */
   bodyPieces: Pieces;
   /** The frame's pieces and vertex ranges drawn with a glow: the glory kill's pulse (Gp) and the double damage's red (Fu), each 0 or 1. */
-  glowPieces: ([gp: number, fu: number] | undefined)[];
-  glowRanges: [a: number, b: number, gp: number, fu: number][];
+  /** Each piece's power-up flash, fury and gold (the champion's, Session.gilded), when it has one. */
+  glowPieces: (readonly [gp: number, fu: number, au: number] | undefined)[];
+  glowRanges: [a: number, b: number, gp: number, fu: number, au: number][];
   /** The players drawn this frame: the others, and the own one when he is seen from outside. */
   crowd: PlayerState[];
   /** The colour of the own player, undefined when he has none. */
@@ -69,6 +70,9 @@ export interface Fill {
     vp: Float32Array,
   ) => void;
 }
+
+/** Each mix of the power-up flash, the fury and the gold (glowPieces), made once: no array a frame. */
+const LIT = Array.from({ length: 8 }, (_, b) => [b & 1, (b >> 1) & 1, b >> 2] as const);
 
 export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fill => {
   /** The map's rovers' own look (Landfall's buggy), else the moon's. */
@@ -220,8 +224,9 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           pieces,
         );
         horde?.wears(p, s, runners.get(p.id)!, pieces);
-        if (flash || p.fury) {
-          const lit: [number, number] = [+flash, +!!p.fury];
+        const gold = S.gilded.has(p.id);
+        if (flash || p.fury || gold) {
+          const lit = LIT[+flash | (+!!p.fury << 1) | (+gold << 2)];
           if (v.length > start) {
             glowRanges.push([start, v.length, ...lit]);
           }

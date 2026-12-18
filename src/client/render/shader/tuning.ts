@@ -27,3 +27,17 @@ export const BRIGHT_METAL = [3, 200];
 export const BRIGHT_GRATE = [3, 180];
 /** Landfall's dull steel (paint.ts DULL): a soft highlight and a quarter of the sky the shiny steel mirrors. */
 export const DULL_METAL = [0.5, 60];
+/**
+ * The capital's champion in gold (Au, the user, 2026-12-18: gold to tell him apart): the metal's
+ * colour, what of the lit picture's brightness it keeps (a floor, a gain), how much of the sky it
+ * mirrors (head on, at grazing), and its sun glint's colour, sharpness and strength.
+ */
+export const GOLD = {
+  rgb: [1, 0.72, 0.3],
+  lift: 0.1,
+  gain: 1.1,
+  sky: [0.35, 0.9],
+  glint: [1, 0.92, 0.66],
+  sharp: 40,
+  shine: 2,
+};

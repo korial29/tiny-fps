@@ -10,6 +10,8 @@ export interface Session {
   runners: Map<number, Runner>;
   builds: ReadonlyMap<number, number>;
   looks: ReadonlyMap<number, Choice>;
+  /** The players drawn in gold (gild()): a conquest capital's champion. */
+  gilded: ReadonlySet<number>;
   clock: number | undefined;
   /** The xenomorph's vision is on (vision()). */
   seeing: boolean;
@@ -42,6 +44,7 @@ export const createSession = (): Session => ({
   runners: new Map(),
   builds: new Map(),
   looks: new Map(),
+  gilded: new Set(),
   clock: undefined,
   seeing: false,
   hunterMode: 0,

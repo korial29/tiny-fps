@@ -127,6 +127,12 @@ export const PIXEL_SAT = 0.8;
  */
 export const FOE_WIDE = 45;
 export const FOE_HAZE = 0.4;
+/**
+ * A conquest capital's champion (Session.gilded, the user, 2026-12-18: in gold, to tell him apart):
+ * his outline is gold rather than his team's, so he reads as the champion where his body is a few
+ * art pixels wide; only foes are outlined, so it still says foe.
+ */
+export const CHAMPION_LINE = '#ffc23a';
 
 // The light, the haze and the sky cut into bands (bands.ts), the numbers tuned on demo/pixel, the
 // look the user chose (2026-12-15); the demo reads them from here (demo/pixel/data.ts).

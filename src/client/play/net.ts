@@ -65,6 +65,8 @@ export interface NetState {
   teams: Map<number, number>;
   /** Each player's rank, from the roster (bots included). */
   ranks: Map<number, number>;
+  /** A conquest capital's champion (PlayerInfo.champion): his health at most, by id, for his bar. */
+  bars: Map<number, number>;
   /** The one class he may be, when it is locked. */
   lock: number | undefined;
   /** What the own player picked, as last told or answered. */
@@ -285,7 +287,14 @@ export const createNet = (
       st.teams = new Map(st.roster.map(p => [p.id, p.team]));
       // Ranks show in a ranked room alone (conquest, the user, 2026-12-16): no insignia elsewhere.
       st.ranks = new Map(world.ranked ? st.roster.map(p => [p.id, p.rank ?? 1]) : []);
+      st.bars = new Map(
+        st.roster
+          .filter(p => p.champion)
+          .map(p => [p.id, kitOf(p.role, world.def, world.ranked ? (p.rank ?? 1) : undefined).hp]),
+      );
       tags.forEach((el, id) => label(id, el));
+      // The champion in gold (the user, 2026-12-18).
+      rd?.gild(new Set(st.bars.keys()));
       rd?.wear(
         new Map(st.roster.map(p => [p.id, buildOf(p, world.def)])),
         new Map(

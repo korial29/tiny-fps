@@ -204,3 +204,12 @@ export const BOTS: Readonly<Record<GameMode, readonly number[]>> = {
   deathmatch: [4, 6, 8],
   survival: [8, 8, 8], // 3 allies against the waves, always
 };
+
+/**
+ * A region's generated map never repeats its look (variant and palette, WorldDef.look) twice in a
+ * row (the user, 2026-12-18): a match's seed is moved by this stride, at most LOOK_TRIES times, until
+ * its look differs from the last one played there. Not the generators' own stride (0x9e3779b9,
+ * gen/index.ts), so a moved seed never lands on a seed they already tried.
+ */
+export const LOOK_STRIDE = 0x632be5ab;
+export const LOOK_TRIES = 16;

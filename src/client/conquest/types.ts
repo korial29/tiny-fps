@@ -43,6 +43,8 @@ export interface Conquest {
   owners: Record<string, number>;
   /** The turn the player took each territory he took (by attack); dropped when he loses it. */
   taken: Record<string, number>;
+  /** The look (WorldDef.look) of the last generated map played in each region, so the next one differs; absent in older saves. */
+  looks?: Record<string, string>;
   /** The changes of owner of each turn, in order; log[turn] is the current one. */
   log: Change[][];
 }

@@ -92,6 +92,8 @@ export interface WorldDef {
   teams: [red: TeamDef, blue: TeamDef];
   /** Feet below this height have fallen off the roofs: the player is put back at a spawn of the team. */
   floor: number;
+  /** A generated map's look, `variant:palette index` (gen/): conquest never plays the same one twice in a row in a region (the user, 2026-12-18). */
+  look?: string;
   /** Height of the water's surface, when the map has a sea (Landfall): feet that sink SWIM_DEPTH under it swim (MODE.SWIM) instead of walking the bed. Absent: no water. */
   water?: number;
   /** Health packs, points on tops (with the ammo packs and the rail cells at most PACK_BITS): walking within PACK_R gives PACK_HP, then it is gone PACK_BACK seconds. */

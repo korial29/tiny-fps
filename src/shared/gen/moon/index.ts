@@ -167,6 +167,7 @@ export const moonOf = (seed: number, look?: number): WorldDef | undefined => {
   const s = Math.hypot(...palette.sun.dir);
   return {
     ...MOON_SURVIVAL,
+    look: `moon:${PALETTES.indexOf(palette)}`,
     tag: `Moon · half gravity · ${r.crossings.length} crossings`,
     lore: undefined,
     brushes: [...half, ...half.map(flip), ...centre],

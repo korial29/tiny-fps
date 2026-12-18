@@ -116,6 +116,7 @@ export const highlineOf = (seed: number, look?: number): WorldDef | undefined =>
   const both = (l: Vec3[]) => [...l, ...l.map(twin)];
   return {
     ...HIGHLINE,
+    look: `rooftops:${PALETTES.indexOf(palette)}`,
     tag: `Rooftops · ${Math.round(width)} × ${Math.round(length)} m`,
     lore: undefined,
     brushes: [...half, ...half.map(flip), ...centre].map(tinted(palette)),

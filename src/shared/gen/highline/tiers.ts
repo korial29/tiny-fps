@@ -11,6 +11,7 @@ import {
   DECK_CHANCE,
   DECK_RISE,
   DECK_SIDE,
+  HIGH,
   TERRACE_CLEAR,
   TERRACE_FLOOR,
   TERRACE_H,
@@ -89,7 +90,7 @@ export const terraces = (d: Draw, b: Block, runs: Run[], n: Range, palette: Pale
       b.kept.push(q);
       const top = b.h + d.step(TERRACE_H, 0.1);
       // A concrete slab in one of the facades' tints; the deck painted as the high route, a perch
-      // told from the crates' steel.
+      // told from the crates' steel (on the high route's own paint, in the first of the paints).
       out.push(
         box([x, b.h, z], [x + w, top, z + l], TEX.CONCRETE, TEX.CONCRETE, d.pick(palette.facades)),
       );
@@ -102,7 +103,13 @@ export const terraces = (d: Draw, b: Block, runs: Run[], n: Range, palette: Pale
         const [u, v] = [d.chance(0.5) ? x : x + w - dw, d.chance(0.5) ? z : z + l - dl];
         const rise = d.step(DECK_RISE, 0.1);
         out.push(
-          box([u, top, v], [u + dw, top + rise, v + dl], TEX.STEEL, TEX.PAINT, palette.high),
+          box(
+            [u, top, v],
+            [u + dw, top + rise, v + dl],
+            TEX.STEEL,
+            TEX.PAINT,
+            b.h >= HIGH ? palette.paints[0] : palette.high,
+          ),
         );
       }
       break;

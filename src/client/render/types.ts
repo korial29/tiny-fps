@@ -133,7 +133,12 @@ export interface Renderer {
   /** Let eligible glory kill targets flash during play. */
   edge(on: boolean): void;
   /** The body of each player (PlayerInfo.body, BODY), from the roster: the man's for one not in it; and the skin and haircut he picked, his id's for one not in `looks`. */
-  wear(builds: ReadonlyMap<number, number>, looks?: ReadonlyMap<number, Choice>): void;
+  wear(
+    builds: ReadonlyMap<number, number>,
+    looks?: ReadonlyMap<number, Choice>,
+    /** The roster's colours (CSS): with them, each ninja's own pieces are made too (fitting()). */
+    colors?: ReadonlyMap<number, string>,
+  ): void;
   /**
    * A picture of the player `p` as the character `build` in `color`, with the skin and haircut
    * `look`, framed by `shot` (PORTRAIT, or HEAD for the head alone), into the 2D canvas `into`: a frame of him alone in the map's sky, which the next

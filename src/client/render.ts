@@ -41,6 +41,7 @@ import { createFill } from './render/fill';
 import { createGround } from './render/ground';
 import { gauze, glass, sea, smoke } from './render/blend';
 import { createPortrait } from './render/portrait';
+import { createRgb } from './render/colour';
 import { createPrograms } from './render/programs';
 import { createSession } from './render/state';
 import { createGpu } from './render/gpu';
@@ -127,6 +128,13 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
 
+  /** The ninjas fitted (wear()), and the levels still to draw, a frame each once the match runs. */
+  const fitted = new Set<string>();
+  const fits: (() => void)[] = [];
+  const fitRgb = createRgb();
+  /** A frame of the match was drawn, not a portrait's. */
+  let started = false;
+
   const api: Renderer = {
     frame(
       eye,
@@ -144,6 +152,11 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       more,
       view,
     ) {
+      // A portrait's frame (S.posing) is not the match's.
+      if (!S.posing) {
+        started = true;
+        fits.shift()?.();
+      }
       const css = view ?? { width: canvas.clientWidth, height: canvas.clientHeight };
       const [cw, ch] = backing(css.width, css.height, devicePixelRatio);
       // The scene's size: the canvas's, or less in the pixel mode (Targets.low).
@@ -469,10 +482,24 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         ) as Vec3)
       );
     },
-    wear: (b, l = new Map()) => {
+    wear: (b, l = new Map(), colors) => {
       [S.builds, S.looks] = [b, l];
       // Her skins and their armour now, as the man's are built at the start: not in a frame of the match.
       new Set(b.values()).forEach(k => k && dressed(k));
+      // Each ninja's own pieces (soldier/rehearse.ts fitting()): before the match all at once, and
+      // for one who joins it a level a frame.
+      for (const [id, look] of colors ? l : []) {
+        const color = colors!.get(id);
+        const key = `${id} ${b.get(id) ?? 0} ${color} ${JSON.stringify(look)}`;
+        if (look.role === ROLE.NINJA && color && !fitted.has(key)) {
+          fitted.add(key);
+          const { helmets = false, armor } = world.def;
+          fits.push(...arms.fitting(id, b.get(id) ?? 0, look, fitRgb(color), helmets, !!armor));
+        }
+      }
+      if (!started) {
+        fits.splice(0).forEach(f => f());
+      }
       for (const look of l.values()) {
         // The programs of their vision, linked now rather than on the frame it is switched on.
         if (look.role === ROLE.XENO || look.role === ROLE.HUNTER) {

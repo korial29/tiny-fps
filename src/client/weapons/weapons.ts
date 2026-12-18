@@ -28,7 +28,7 @@ import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
 import { hunterAt, hunterSteps, warmHunter } from '../soldier/hunter';
 import { PACK } from '../soldier/pack';
-import { rehearse } from '../soldier/rehearse';
+import { fitting, rehearse } from '../soldier/rehearse';
 import { suits } from '../soldier/suits';
 import { gloves, warmXenoHands } from '../soldier/hands';
 import { keepHands } from '../body/glove';
@@ -61,6 +61,7 @@ export const weapons = {
   PACK,
   PARRY_IN,
   rehearse,
+  fitting,
   soldier,
   // A map's space suits dressed at the renderer's warm-up (render/shots.ts warmSteps()).
   suits,

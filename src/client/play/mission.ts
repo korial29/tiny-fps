@@ -3,7 +3,8 @@ import type { PlayerState, Snapshot } from '../../shared/types';
 import type { build } from '../../shared/world';
 import { brief, goal } from '../hud/mission';
 import { marks } from '../hud/marks';
-import { isNeutral, lookMode } from '../survival/look';
+import { hasFlags, lookMode } from '../survival/look';
+import { zoneOf } from '../../shared/zone';
 import type { createHud } from '../hud/create';
 import type { Summary } from '../hud/types';
 import type { Renderer } from '../render';
@@ -44,8 +45,8 @@ export const matchHud = (
             id: you.id,
             team: you.team,
             yaw: view,
-            // Survival has no flag to take: no mark over them.
-            flags: isNeutral() ? [] : match.flags,
+            // Only capture the flag has flags to take: no mark over them elsewhere.
+            flags: hasFlags() ? match.flags : [],
             bases,
             where: id => {
               const p = who(id);
@@ -53,6 +54,7 @@ export const matchHud = (
             },
             project: rd.project,
             goal: aim?.to && { kind: aim.to, at: goal(world.def.station!, aim.to) },
+            zone: match.zone === undefined ? undefined : { at: zoneOf(world), holder: match.zone },
           })
         : [],
     );

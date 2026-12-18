@@ -48,7 +48,8 @@ export const beats = (a: Snapshot | undefined, b: Snapshot): Beat[] => {
     return a.over && !b.over ? [{ kind: 'start' }] : [];
   }
   const out: Beat[] = [];
-  for (const team of [0, 1]) {
+  // King of the hill's score is seconds held (Snapshot.zone): it rises every second, no capture.
+  for (const team of b.zone === undefined ? [0, 1] : []) {
     if (b.score[team] > a.score[team]) {
       out.push({ kind: 'capture', team });
     }

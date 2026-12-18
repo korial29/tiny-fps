@@ -25,7 +25,7 @@ export interface TinyFpsOptions {
    */
   seed?: number;
   /**
-   * The game the room plays: 'ctf' (the default), 'survival' or 'deathmatch' (everyone for himself,
+   * The game the room plays: 'ctf' (the default), 'survival', 'zone' (king of the hill) or 'deathmatch' (everyone for himself,
    * no flag, first to 20 frags). The roster's word wins, as for the map.
    */
   mode?: GameMode;

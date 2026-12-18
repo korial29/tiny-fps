@@ -13,8 +13,8 @@ describe('catalogue', () => {
     }
   });
 
-  it('lists the modes of MODES', () => {
-    expect(MODES.map(m => m.key)).toEqual([...MODE_KEYS]);
+  it('lists the modes of MODES but king of the hill, whose bots come later (zone/, step 2)', () => {
+    expect(MODES.map(m => m.key)).toEqual(MODE_KEYS.filter(k => k !== 'zone'));
   });
 
   it('maps class names to ROLE numbers and back', () => {

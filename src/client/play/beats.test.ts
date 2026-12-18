@@ -306,3 +306,12 @@ describe('shocks', () => {
     }
   });
 });
+
+describe('beats in king of the hill', () => {
+  it('reads no capture off the seconds held rising', () => {
+    expect(beats(snap({ zone: 0, score: [4, 0] }), snap({ zone: 0, score: [5, 0] }))).toEqual([]);
+    expect(beats(snap({ score: [0, 0] }), snap({ score: [1, 0] }))).toEqual([
+      { kind: 'capture', team: 0 },
+    ]);
+  });
+});

@@ -1,8 +1,11 @@
 // The score bar at the top of the match: in capture the flag a panel per team (its name, a pip per
 // capture up to the limit, the score) round the clock, and under each the state of that team's flag;
-// in survival the wave and the clock; in deathmatch the clock, the chips being deathmatch/board.ts's.
+// in survival the wave and the clock; in deathmatch the clock, the chips being deathmatch/board.ts's;
+// in king of the hill the same panels, each with a bar filling toward ZONE_SCORE seconds held, and
+// under them who holds the zone.
 import { RULES, TEAM_NAME } from '../../../shared/constants/core';
 import { FLAG } from '../../../shared/types';
+import { HOLD, ZONE_SCORE } from '../../../shared/zone/data';
 import { isFfa, isNeutral, teamColor, waveOf } from '../../survival/look';
 import { set } from '../dom';
 import { clock } from '../format';
@@ -30,6 +33,10 @@ export const flagLine = (f: Match['flags'][number], who: (id: number) => string)
       ? `DROPPED · ${f.left}s`
       : 'AT BASE';
 
+/** What the line under a team's panel says in king of the hill, and its class: holding, contested or nothing. */
+export const zoneLine = (holder: number, team: number): [text: string, cls: string] =>
+  holder === team ? ['HOLDING', 'tk'] : holder === HOLD.CONTESTED ? ['CONTESTED', 'dr'] : ['', ''];
+
 /** The score bar in `bar` (the HUD's nav: two spans round a time, then two smalls). */
 export const createScorebar = (bar: HTMLElement) => {
   const [red, time, blue] = [...bar.querySelectorAll<HTMLElement>('span, time')];
@@ -52,6 +59,7 @@ export const createScorebar = (bar: HTMLElement) => {
       bar.classList.toggle('dm', isFfa());
       const ctf = !isFfa() && !isNeutral();
       bar.classList.toggle('ct', ctf);
+      bar.classList.toggle('zn', m.zone !== undefined);
       clockOf(m);
       if (!ctf) {
         // The other modes write the spans as text: the panels are built again on the next capture match.
@@ -75,6 +83,18 @@ export const createScorebar = (bar: HTMLElement) => {
         pips.style.setProperty('--n', `${Math.min(m.score[k], RULES.scoreLimit)}`);
         teams[k].classList.toggle('lead', lead === (k ? -1 : 1));
       });
+      if (m.zone !== undefined) {
+        const zone = m.zone;
+        panels.forEach(({ pips }, k) =>
+          pips.style.setProperty('--f', `${Math.min(m.score[k] / ZONE_SCORE, 1)}`),
+        );
+        smalls.forEach((el, k) => {
+          const [text, cls] = zoneLine(zone, k);
+          set(el, text);
+          el.className = cls;
+        });
+        return;
+      }
       m.flags.forEach((f, k) => {
         const el = smalls[k];
         set(el, flagLine(f, who));

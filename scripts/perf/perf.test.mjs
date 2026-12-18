@@ -18,14 +18,16 @@ import {
   runnerLod,
   sceneryLod,
 } from './lod.mjs';
-import { deltas, overlaps, row, table, text } from './report.mjs';
+import { deltas, eventLine, overlaps, row, table, text } from './report.mjs';
 import { CREATURES, affectedMaps, mapSpots, plan, quick } from './spots.mjs';
 import {
   aggregate,
   compare,
   disagree,
   eventCosts,
+  frameOf,
   median,
+  medianEvents,
   percentile,
   spread,
   stuck,
@@ -64,7 +66,7 @@ describe('stats', () => {
     expect(s.gpu.med).toBe(10);
     expect(s.gpu.n).toBeLessThan(100);
     expect(s.canvas.med).toBe(3);
-    expect(s.frame).toBe(16.7);
+    expect(s.frame).toBeCloseTo(16.7, 5);
     expect(s.long).toBe(1);
     expect(s.stuck).toBe(false);
     expect(summarize({ ...rec, dt: Array(n).fill(33.4) }).stuck).toBe(true);
@@ -78,7 +80,7 @@ describe('stats', () => {
     const gpu = Array(20).fill(8);
     gpu[9] = 25;
     const c = eventCosts({ cpu, gpu, marks: [{ name: 'death', i: 9 }] });
-    expect(c.death).toEqual({ cpu: 30, gpu: 25 });
+    expect(c.death).toEqual({ cpu: 30, gpu: 25, frame: null });
     expect(
       eventCosts({ cpu, gpu: Array(20).fill(null), marks: [{ name: 'k', i: 0 }] }).k.gpu,
     ).toBeNull();
@@ -91,6 +93,64 @@ describe('stats', () => {
     expect(eventCosts({ cpu, gpu, marks: [{ name: 'burst', i: 10, to: 30 }] }).burst).toEqual({
       cpu: 30,
       gpu: 8,
+      frame: null,
+    });
+  });
+
+  it('reads the frame interval over windows, not single rAF steps (2026-12-18)', () => {
+    // Uncapped Chrome on landfall.busy: callbacks in pairs 0.1 ms apart, every 33.3 ms: 60 fps whose
+    // rAF steps had a median of 0.1 ms.
+    const pairs = Array.from({ length: 200 }, (_, i) => Math.floor(i / 2) * 33.3 + (i % 2) * 0.1);
+    expect(median(pairs.slice(1).map((t, i) => t - pairs[i]))).toBeCloseTo(0.1, 5);
+    expect(frameOf(pairs)).toBeCloseTo(16.65, 1);
+    // A rare stall moves the mean, not the median of the windows.
+    const steady = Array.from({ length: 300 }, (_, i) => i * 6 + (i >= 150 ? 200 : 0));
+    expect(frameOf(steady)).toBeCloseTo(6, 5);
+    expect(frameOf([0, 10, 30])).toBe(15);
+    expect(Number.isNaN(frameOf([5]))).toBe(true);
+  });
+
+  it('counts the rAF bursts and reads long frames from the start times', () => {
+    const n = 140;
+    const at = Array.from({ length: n }, (_, i) => Math.floor(i / 2) * 16.7 + (i % 2) * 0.1);
+    at.forEach((_, i) => i >= 100 && (at[i] += 30));
+    const rec = {
+      cpu: Array(n).fill(5),
+      gpu: Array(n).fill(null),
+      dt: at.map((t, i) => (i ? t - at[i - 1] : 0)),
+      at,
+      draws: Array(n).fill(300),
+      verts: Array(n).fill(1),
+      marks: [],
+    };
+    const s = summarize(rec);
+    expect(s.frame).toBeCloseTo(8.35, 1);
+    expect(s.fast).toBe(60);
+    expect(s.long).toBe(1);
+    expect(s.stuck).toBe(false);
+  });
+
+  it('costs an event by its longest frame interval too, the hitch', () => {
+    const at = Array.from({ length: 20 }, (_, i) => i * 8 + (i >= 10 ? 50 : 0));
+    const cpu = Array(20).fill(4);
+    const gpu = Array(20).fill(null);
+    expect(eventCosts({ cpu, gpu, at, marks: [{ name: 'kill', i: 9 }] }).kill).toEqual({
+      cpu: 4,
+      gpu: null,
+      frame: 58,
+    });
+    expect(eventCosts({ cpu, gpu, at, marks: [{ name: 'kill', i: 3 }] }).kill.frame).toBe(8);
+    expect(eventCosts({ cpu, gpu, marks: [{ name: 'k', i: 3 }] }).k.frame).toBeNull();
+  });
+
+  it('takes the median of each event over the rounds', () => {
+    const e = medianEvents([
+      { kill: { cpu: 4, gpu: 10, frame: 9 } },
+      { kill: { cpu: 6, gpu: null, frame: 11 }, death: { cpu: 7, gpu: null, frame: null } },
+    ]);
+    expect(e).toEqual({
+      kill: { cpu: 5, gpu: 10, frame: 10 },
+      death: { cpu: 7, gpu: null, frame: null },
     });
   });
 
@@ -109,6 +169,11 @@ describe('stats', () => {
     expect(disagree([r(4, 10), r(4.7, 10)])).toBe(true);
     expect(disagree([r(4, 10), r(4, 10.6)])).toBe(true);
     expect(spread([])).toBe(0);
+    // The frame interval counts; an overlapped GPU median (above its frame) does not.
+    const f = (g, frame) => ({ ...r(4, g), frame });
+    expect(disagree([f(5, 7), f(5, 7.8)])).toBe(true);
+    expect(disagree([f(20, 7), f(23, 7.2)])).toBe(false);
+    expect(disagree([f(5, 7), f(6, 7.2)])).toBe(true);
   });
 
   it('flags a delta over twice the spread of either side', () => {
@@ -133,18 +198,18 @@ describe('cache', () => {
   const key = (target, secs = 10, spot = 'highline.base') =>
     cacheFile('/c', 'abcdef0123456789', 'apple-m2', target, spot, secs);
   it('names a base spot by sha, machine, target, spot and length', () => {
-    expect(key('xeno')).toBe('/c/abcdef012345-apple-m2-xeno-highline.base-10-v2.json');
+    expect(key('xeno')).toBe('/c/abcdef012345-apple-m2-xeno-highline.base-10-v3.json');
     expect(key('xeno', 5)).not.toBe(key('xeno', 10));
   });
   it('gives each target, and no target, its own file', () => {
     const files = [key('xeno'), key('ninja'), key(undefined)];
     expect(new Set(files).size).toBe(3);
-    expect(key(undefined)).toBe('/c/abcdef012345-apple-m2-none-highline.base-10-v2.json');
+    expect(key(undefined)).toBe('/c/abcdef012345-apple-m2-none-highline.base-10-v3.json');
   });
   it('keeps pixel-mode numbers apart', () => {
     const at = pixel =>
       cacheFile('/c', 'abcdef0123456789', 'm', undefined, 'highline.base', 10, pixel);
-    expect(at(true)).toBe('/c/abcdef012345-m-none-highline.base-10-v2-pixel.json');
+    expect(at(true)).toBe('/c/abcdef012345-m-none-highline.base-10-v3-pixel.json');
     expect(at(true)).not.toBe(at(false));
     expect(at(false)).toBe(at(undefined));
     expect(settle(parseArgs(['--pixel'])).pixel).toBe(true);
@@ -159,8 +224,8 @@ describe('cache', () => {
     expect(() => settle(parseArgs(['--art', '0.75']))).toThrow(/grain/);
     const at = art =>
       cacheFile('/c', 'abcdef0123456789', 'm', undefined, 'highline.base', 10, true, art);
-    expect(at(2)).toBe('/c/abcdef012345-m-none-highline.base-10-v2-pixel.json');
-    expect(at(1)).toBe('/c/abcdef012345-m-none-highline.base-10-v2-pixel-art1.json');
+    expect(at(2)).toBe('/c/abcdef012345-m-none-highline.base-10-v3-pixel.json');
+    expect(at(1)).toBe('/c/abcdef012345-m-none-highline.base-10-v3-pixel-art1.json');
   });
   it('misses another target on lookup, and never reads an old key', () => {
     const dir = mkdtempSync(join(tmpdir(), 'perf-cache-'));
@@ -445,6 +510,41 @@ describe('report', () => {
       notes: [],
     });
     expect(t).toContain('GPU overlaps');
+  });
+
+  it("prints the base's events and each event's change (2026-12-18)", () => {
+    const branch = { kill: { cpu: 7.2, gpu: 18, frame: 16.9 }, glory: { cpu: 9, gpu: null } };
+    const base = {
+      kill: { cpu: 6.9, gpu: 17.5, frame: 16.7 },
+      death: { cpu: 8, gpu: null, frame: 20 },
+    };
+    const line = eventLine(branch, base);
+    expect(line).toContain('kill 7.2 cpu/18.0 gpu/16.9 frame (base 6.9/17.5/16.7: +0.3/+0.5/+0.2)');
+    expect(line).toContain('glory 9.0 cpu (base: none)');
+    expect(line).toContain('death none (base 8.0 cpu/20.0 frame)');
+    expect(eventLine(branch)).toBe('kill 7.2 cpu/18.0 gpu/16.9 frame, glory 9.0 cpu');
+    expect(eventLine({}, undefined)).toBe('none');
+    const t = text({
+      branch: 'a',
+      ref: 'b',
+      secs: 10,
+      rounds: 2,
+      warmup: 1,
+      spots: [
+        {
+          id: 'landfall.busy',
+          branch: { ...agg(5, 10), fast: { v: 12, spread: 0 } },
+          base: { ...agg(5, 10), fast: { v: 0, spread: 0 } },
+        },
+      ],
+      events: { landfall: branch },
+      baseEvents: { landfall: base },
+      firstDraw: {},
+      notes: [],
+    });
+    expect(t).toContain('events landfall (worst frame within 3 of each, ms): kill 7.2');
+    expect(t).toContain('(base 6.9/17.5/16.7');
+    expect(t).toMatch(/rAF bursts.*landfall\.busy 12\/0 base/);
   });
 
   it('aligns a table and writes the run', () => {

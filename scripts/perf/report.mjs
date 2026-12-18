@@ -81,6 +81,35 @@ export const table = (rows, head = HEAD) => {
     .join('\n');
 };
 
+/** One event's costs: `cpu`, `/gpu` when read back, `/frame` (the longest interval) when recorded. */
+const cost = c =>
+  `${f(c.cpu, 1)} cpu${c.gpu === null || c.gpu === undefined ? '' : `/${f(c.gpu, 1)} gpu`}${c.frame === null || c.frame === undefined ? '' : `/${f(c.frame, 1)} frame`}`;
+
+/**
+ * A map's events as text, each with its base's and the change when the base has it: `kill 7.2 cpu/
+ * 18.0 gpu/16.9 frame (base 6.9/17.5/16.7: +0.3/+0.5/+0.2)`. The rounds of an event are too few for a spread:
+ * no flag; repeat the run before reading a change under a few ms.
+ */
+export const eventLine = (e, base) => {
+  const parts = Object.entries(e).map(([n, c]) => {
+    const b = base?.[n];
+    if (!b) {
+      return `${n} ${cost(c)}${base ? ' (base: none)' : ''}`;
+    }
+    const keys = ['cpu', 'gpu', 'frame'].filter(
+      k => Number.isFinite(c[k]) && Number.isFinite(b[k]),
+    );
+    return `${n} ${cost(c)} (base ${keys.map(k => f(b[k], 1)).join('/')}: ${keys.map(k => signed(c[k] - b[k], 1)).join('/')})`;
+  });
+  // An event the base had and the branch did not (a glory kill, by chance).
+  for (const [n, b] of Object.entries(base ?? {})) {
+    if (!e[n]) {
+      parts.push(`${n} none (base ${cost(b)})`);
+    }
+  }
+  return parts.join(', ') || 'none';
+};
+
 /** The text of a whole run: the spots, the events and the notes. */
 export const text = run => {
   const out = [];
@@ -103,11 +132,18 @@ export const text = run => {
     out.push('! : the change is more than twice the spread between rounds');
   }
   for (const [map, e] of Object.entries(run.events)) {
-    const parts = Object.entries(e).map(
-      ([n, c]) => `${n} ${f(c.cpu, 1)} cpu${c.gpu === null ? '' : `/${f(c.gpu, 1)} gpu`}`,
-    );
     const span = run.versus ? 'worst frame while each lasts' : 'worst frame within 3 of each';
-    out.push(`events ${map} (${span}, ms): ${parts.join(', ') || 'none'}`);
+    out.push(`events ${map} (${span}, ms): ${eventLine(e, run.baseEvents?.[map])}`);
+  }
+  const fast = run.spots.filter(s => s.branch.fast?.v > 0 || s.base?.fast?.v > 0);
+  if (fast.length) {
+    out.push(
+      `rAF bursts (timestamp steps under 1 ms, median a round; not frames, the frame interval averages them out): ${fast
+        .map(
+          s => `${s.id} ${f(s.branch.fast?.v, 0)}${s.base ? `/${f(s.base.fast?.v, 0)} base` : ''}`,
+        )
+        .join(', ')}`,
+    );
   }
   for (const [map, ms] of Object.entries(run.firstDraw)) {
     out.push(`first draw ${map}: ${f(ms, 0)} ms from tinyFps() to the first frame drawn`);

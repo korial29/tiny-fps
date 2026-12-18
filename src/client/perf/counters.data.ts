@@ -38,8 +38,8 @@ export const COUNTERS: Record<string, Counts> = {
   'landfall.busy': { draws: 1085, verts: 4422700, programs: 53, bytes: 8049616, textures: 0 },
   'landfall.heavy': { draws: 1066, verts: 3237049, programs: 54, bytes: 9334816, textures: 0 },
   'landfall.close': { draws: 1364, verts: 8804412, programs: 52, bytes: 358711200, textures: 0 },
-  'seraphfall.base': { draws: 1188, verts: 5471736, programs: 40, bytes: 10833120, textures: 0 },
-  'seraphfall.busy': { draws: 1012, verts: 4412292, programs: 40, bytes: 9989280, textures: 0 },
-  'seraphfall.heavy': { draws: 1000, verts: 4248384, programs: 40, bytes: 9566640, textures: 0 },
-  'seraphfall.close': { draws: 1460, verts: 10415736, programs: 40, bytes: 19403520, textures: 0 },
+  'seraphfall.base': { draws: 1188, verts: 5472456, programs: 40, bytes: 10847520, textures: 0 },
+  'seraphfall.busy': { draws: 1012, verts: 4413732, programs: 40, bytes: 10018080, textures: 0 },
+  'seraphfall.heavy': { draws: 1000, verts: 4249824, programs: 40, bytes: 9595440, textures: 0 },
+  'seraphfall.close': { draws: 1460, verts: 10416936, programs: 40, bytes: 19427520, textures: 0 },
 };

@@ -297,6 +297,11 @@ What a measure looks at (the user, 2026-12-18):
 - On a big frame drop, stop the sweep, replay the scene until it repeats,
   then find the cause and fix it: the `perf` agent reports the replayable
   scene, and the `render-engineer` finds the cause and fixes it.
+- To find where a map lags or check a fix there, start with the targeted
+  pass (about 5 minutes): the `--hot` tour of that map in Fine, then 3 short
+  rounds replaying its slowest scenes. Read the CPU p99 and the long frames,
+  not only the median: a good median can hide stutters
+  ([perf agent](.claude/agents/perf.md#the-targeted-pass-the-default-way-to-look-for-lag-the-user-2026-12-18)).
 - Three levels: quick (`--hot`, about 10 minutes) while iterating, targeted
   (one map, about 15 minutes) before a one-map PR, full (every map) for
   shared render code or a change of default

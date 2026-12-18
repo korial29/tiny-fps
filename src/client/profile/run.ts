@@ -15,6 +15,9 @@ export const DEEDS = [
   'win',
   'streak',
   'loss',
+  'star1',
+  'star2',
+  'star3',
 ] as const;
 export type Deed = (typeof DEEDS)[number];
 
@@ -28,6 +31,9 @@ const WORTH: Record<Deed, number> = {
   // The streak bonus is a share of the match's gain (createRun's `bonus`), not a fixed deed.
   streak: 0,
   loss: XP.LOSS,
+  star1: XP.STAR,
+  star2: XP.STAR,
+  star3: XP.STAR,
 };
 
 /** How a match ended for the own player. */
@@ -46,16 +52,7 @@ export const createRun = (
   /** The conquest's win streak bonus (streakBonus()): a won match earns that share more, a fraction. */
   bonus = 0,
 ) => {
-  const counts: Record<Deed, number> = {
-    frag: 0,
-    capture: 0,
-    return: 0,
-    wave: 0,
-    match: 0,
-    win: 0,
-    streak: 0,
-    loss: 0,
-  };
+  const counts = Object.fromEntries(DEEDS.map(d => [d, 0])) as Record<Deed, number>;
   /** The XP each deed truly earned (a loss never goes under the rank's own threshold). */
   const earned: Record<Deed, number> = { ...counts };
   let ended = false;

@@ -22,7 +22,7 @@ import { createOverture } from '../overture/overture';
 import { createTally } from '../deathmatch/tally';
 import { play } from './match';
 import { roleNumber } from '../catalog';
-import type { TinyFps, TinyFpsEvent, TinyFpsOptions } from './types';
+import type { Scene, TinyFps, TinyFpsEvent, TinyFpsOptions } from './types';
 
 /**
  * Mounts the game in a Shadow DOM inside container: one WebGL2 canvas filling it, a click locks the
@@ -97,7 +97,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   let up = false;
   let told: string | undefined;
   let port: SocketLike | undefined;
-  let scene: { destroy(): void; setRole(role: number): void } | undefined;
+  let scene: Scene | undefined;
   let dead = false;
   /** The menus' theme from the page's first picture to the player's arrival in the game. */
   const overture = createOverture();
@@ -150,7 +150,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     const drawn = seed;
     const progress = ranked;
     const loader = createLoader(container, looked(mapOf(key, played, drawn)));
-    let live: { destroy(): void; setRole(role: number): void } | undefined;
+    let live: Scene | undefined;
     /** What the scene is told before it starts: the last roster, then all that comes meanwhile. */
     const early: { data: string | ArrayBuffer }[] = told ? [{ data: told }] : [];
     p.onmessage = ev => early.push(ev);
@@ -264,13 +264,14 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
           }
         }
       },
+      stars: () => live?.stars() ?? 0,
       destroy() {
         cancelAnimationFrame(raf);
         timers.forEach(clearTimeout);
         live?.destroy();
         // What survival's warm-up kept goes with its scene; the next one's builds its own.
         arms.keepHands?.(0);
-        live = { destroy() {}, setRole() {} };
+        live = { destroy() {}, setRole() {}, stars: () => 0 };
         loader.destroy();
       },
     };
@@ -345,6 +346,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     players: () => roster,
     frags: () => tally.frags,
     result: tally.result,
+    stars: () => scene?.stars() ?? 0,
     you: tally.you,
     setRole(role) {
       const n = roleNumber(role);

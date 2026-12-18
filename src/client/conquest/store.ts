@@ -1,6 +1,7 @@
 // The conquest kept in the browser (the user, 2026-12-16): a return to the page goes on where it
 // was left. Anything unreadable or inconsistent is no conquest at all.
 import { CAPITAL, FACTIONS, NEUTRAL, SKILLS, TERRITORIES } from './data';
+import { STAR_MAX } from './stars';
 import type { Cause, Change, Conquest, Pending, Phase } from './types';
 
 const KEY = 'tiny-fps-conquest';
@@ -128,6 +129,12 @@ export const parse = (v: unknown): Conquest | undefined => {
     );
     if (looks.length) {
       out.looks = Object.fromEntries(looks);
+    }
+  }
+  if (c.stars && typeof c.stars == 'object') {
+    const stars = Object.entries(c.stars).filter(([k, v]) => known(k) && whole(v, 1, STAR_MAX));
+    if (stars.length) {
+      out.stars = Object.fromEntries(stars);
     }
   }
   if (

@@ -10,6 +10,8 @@ import { standing } from './store';
 import type { Standing } from './store';
 import { DEEDS } from './run';
 import type { Deed, Outcome, Run } from './run';
+import { STAR_NAMES, starsOf } from './stars';
+import type { StarMode, Stars } from './stars';
 import type { LiveProfile } from './store';
 
 /** Within this many metres of a dropped flag, the own player is taken for the one who sent it home. */
@@ -17,7 +19,10 @@ export const RETURN_REACH = 4;
 
 /** The match's XP as the end screen lists it: a line a deed that earned or cost something, the total and the bar. */
 export interface XpSummary {
-  lines: { deed: Deed; times: number; xp: number }[];
+  /** `label` replaces the deed's fixed name (a star's, by mode). */
+  lines: { deed: Deed; times: number; xp: number; label?: string }[];
+  /** The stars of the match, earned or not, with their names. */
+  stars: { on: boolean; name: string }[];
   total: number;
   /** Where the profile stood before the match and stands now: the bar's two ends. */
   before: Standing;
@@ -42,6 +47,10 @@ export const outcomeOf = (m: End, you: { id: number; team: number }): Outcome =>
 export const createXpEvents = (run: Run, profile: LiveProfile) => {
   let wave = 0;
   let before = standing(profile.xp());
+  /** The own falls, and the clock (seconds to the end) at the match's first snapshot and its latest. */
+  let deaths = 0;
+  let down = false;
+  let [first, last]: (number | undefined)[] = [];
   return {
     /** The profile's rank now, for the host's roster (sent on the end screen). */
     rank: () => profile.rank(),
@@ -60,6 +69,7 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         run.reset();
         before = standing(profile.xp());
         wave = 0;
+        [deaths, down, first, last] = [0, false, undefined, undefined];
       } else if (beat.kind == 'capture' && beat.team === you.team) {
         const carried = prev?.flags[1 - beat.team];
         if (carried?.state === FLAG.CARRIED && carried.by === you.id) {
@@ -77,6 +87,20 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         }
       }
     },
+    /** Each snapshot: the own falls and the match's clock, for the second and third stars. */
+    snap(cur: Snapshot, you: { id: number }) {
+      if (cur.over) {
+        return;
+      }
+      first ??= cur.clock;
+      last = cur.clock;
+      const me = cur.players.find(p => p.id === you.id);
+      if (me) {
+        const now = me.down > 0;
+        deaths += now && !down ? 1 : 0;
+        down = now;
+      }
+    },
     /** The roster's wave: each one past is a wave held. */
     wave(n: number) {
       if (n > wave && wave >= 1) {
@@ -90,16 +114,30 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         // Survival held to the end: the last wave counts too.
         run.deed('wave');
       }
+      const mode: StarMode = m.top ? 'deathmatch' : m.lost !== undefined ? 'survival' : 'ctf';
+      const outcome = outcomeOf(m, you);
       run.end(
-        outcomeOf(m, you),
+        outcome,
         m.players.find(p => p.id === you.id),
       );
+      const earned: Stars = starsOf({
+        mode,
+        outcome,
+        elapsed: first !== undefined && last !== undefined ? first - last : undefined,
+        limit: first,
+        caps: m.players.find(p => p.id === you.id)?.caps ?? 0,
+        deaths,
+      });
+      const names = STAR_NAMES[mode];
+      earned.forEach((on, i) => on && run.deed(`star${i + 1}` as Deed));
       return {
         lines: DEEDS.filter(d => run.count(d)).map(deed => ({
           deed,
           times: run.count(deed),
           xp: run.xp(deed),
+          ...(deed.startsWith('star') ? { label: `★ ${names[+deed.slice(4) - 1]}` } : {}),
         })),
+        stars: earned.map((on, i) => ({ on, name: names[i] })),
         total: run.total(),
         before,
         after: standing(profile.xp()),

@@ -1,0 +1,53 @@
+// The three stars of a conquest match (the main session on the user's delegation, 2026-12-18),
+// decided at its end from what the client saw of the own player. No DOM.
+import type { Outcome } from './run';
+
+export type StarMode = 'ctf' | 'deathmatch' | 'survival';
+
+/** Three stars: the first for the win, the other two by mode. */
+export type Stars = readonly [boolean, boolean, boolean];
+
+export interface StarInput {
+  mode: StarMode;
+  outcome: Outcome;
+  /** Seconds the match took and the seconds it was given; undefined when the clock was never seen. */
+  elapsed?: number;
+  limit?: number;
+  /** The captures the own player made himself (the host's tally). */
+  caps: number;
+  /** How many times the own player went down. */
+  deaths: number;
+}
+
+/**
+ * Deathmatch allows this many deaths for the third star; survival needs none for it and one for the
+ * second, the waves' clock being no measure of speed (a wave a minute, 3 waves in 5 minutes).
+ */
+export const DEATHS = { DEATHMATCH: 2, SURVIVAL_SECOND: 1, SURVIVAL_THIRD: 0 } as const;
+
+/** The second star's clock: the win comes in less than this share of the match time. */
+export const QUICK_SHARE = 0.5;
+
+/** The name each star's deed line carries, by mode: "★ <name>". */
+export const STAR_NAMES: Record<StarMode, readonly [string, string, string]> = {
+  ctf: ['Mission accomplished', 'Won in half the time', 'Own capture'],
+  deathmatch: ['Mission accomplished', 'Won in half the time', 'Two deaths at most'],
+  survival: ['Waves held', 'One fall at most', 'Never down'],
+};
+
+/** The bit mask of star flags, the first star the lowest bit (conquest/stars.ts keeps it per territory). */
+export const maskOf = (stars: readonly boolean[]): number =>
+  stars.reduce((m, on, i) => (on ? m | (1 << i) : m), 0);
+
+/** Which stars a match earned: none without the win. */
+export const starsOf = (i: StarInput): Stars => {
+  if (i.outcome != 'win') {
+    return [false, false, false];
+  }
+  if (i.mode == 'survival') {
+    return [true, i.deaths <= DEATHS.SURVIVAL_SECOND, i.deaths <= DEATHS.SURVIVAL_THIRD];
+  }
+  const quick =
+    i.elapsed !== undefined && i.limit !== undefined && i.elapsed < i.limit * QUICK_SHARE;
+  return [true, quick, i.mode == 'ctf' ? i.caps >= 1 : i.deaths <= DEATHS.DEATHMATCH];
+};

@@ -13,7 +13,7 @@ describe('once', () => {
     one(true);
     one(false);
     expect(settle).toHaveBeenCalledTimes(1);
-    expect(settle).toHaveBeenCalledWith(true);
+    expect(settle).toHaveBeenCalledWith(true, 0);
   });
 });
 

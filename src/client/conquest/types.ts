@@ -51,6 +51,8 @@ export interface Conquest {
   taken: Record<string, number>;
   /** The look (WorldDef.look) of the last generated map played in each region, so the next one differs; absent in older saves. */
   looks?: Record<string, string>;
+  /** The best stars won in each territory fought, a bit each (stars.ts); absent in older saves. */
+  stars?: Record<string, number>;
   /** The changes of owner of each turn, in order; log[turn] is the current one. */
   log: Change[][];
 }

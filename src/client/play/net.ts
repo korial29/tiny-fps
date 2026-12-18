@@ -261,6 +261,8 @@ export const createNet = (
             }
           }
         }
+        // After the beats: a new match's start has cleared the count the snapshot then joins.
+        xp?.snap(s, st.you);
         for (const line of announcer.step(st.match, s, told, st.you)) {
           audio.say(line);
           if (line == LINE.AIM) {

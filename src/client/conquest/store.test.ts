@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
 import { attack, begin, record, targets } from './state';
+import { glyphs, withStars } from './stars';
 import { clear, load, parse, save } from './store';
 
 const memory = () => {
@@ -116,5 +117,26 @@ describe('conquest store', () => {
     expect(parse(old)?.forecast).toBeUndefined();
     old.forecast = { territory: 'dust-basin', kind: 'counter', mode: 'deathmatch' };
     expect(parse(old)?.forecast).toBeUndefined();
+  });
+});
+
+describe('stars', () => {
+  it('round-trips, merges the best of each star, and loads an old save without them', () => {
+    const store = memory();
+    let c = attack(begin(ROLE.MARINE, 1, 3), targets(begin(ROLE.MARINE, 1, 3))[0]);
+    const id = c.pending!.territory;
+    c = record(c, true, 0b001);
+    expect(c.stars).toEqual({ [id]: 1 });
+    save(c, store);
+    expect(load(store)?.stars).toEqual({ [id]: 1 });
+    expect(withStars(c, id, 0b110).stars).toEqual({ [id]: 7 });
+    expect(withStars(c, id, 0b001)).toBe(c);
+    expect(withStars(c, id, 0)).toBe(c);
+    expect(glyphs(5)).toBe('★☆★');
+    const old = begin(ROLE.MARINE, 1, 3);
+    save(old, store);
+    expect(load(store)?.stars).toBeUndefined();
+    save({ ...old, stars: { nowhere: 1, [id]: 9, [old.offered[0]]: 3 } }, store);
+    expect(load(store)?.stars).toEqual({ [old.offered[0]]: 3 });
   });
 });

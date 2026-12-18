@@ -98,6 +98,14 @@ export interface MatchResult {
   lost?: boolean;
 }
 
+/** What a scene (one map's match) offers its page, beside the room's own API. */
+export interface Scene {
+  destroy(): void;
+  setRole(role: number): void;
+  /** The stars the last match earned, as a bit mask (conquest/stars.ts); 0 outside conquest or before an end. */
+  stars(): number;
+}
+
 export interface TinyFps {
   on(ev: TinyFpsEvent, cb: () => void): void;
   /** Everyone in the room, the own player included. */
@@ -116,6 +124,8 @@ export interface TinyFps {
    * not offer falls back to the default. Once the character screen's Start has joined the room.
    */
   setRole(role: ClassKey): void;
+  /** The stars the own player earned in the last match, as a bit mask (conquest/stars.ts), 0 when none. Read it on the 'end' event. */
+  stars(): number;
   /** Closes the socket, stops the loop and removes the canvas. */
   destroy(): void;
 }

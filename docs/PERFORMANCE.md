@@ -655,6 +655,28 @@ program and the near-eye tiles. See rule 16 above.
 
 ## How to measure
 
+### `npm run bench`: the benchmarks in CI
+
+`bench/` holds Vitest benchmarks of the code that runs most, with no browser and no GPU: the host's
+`Room.tick()` with 8 bots on every map (and in deathmatch and survival), the snapshot's encode and
+decode, each map's world build, and the JavaScript of a match frame (runners animated and skinned,
+the own body, the upload copy) and the client's prediction replaying 10 unacknowledged inputs
+(`predict.bench.ts`). The CodSpeed workflow (`.github/workflows/codspeed.yml`) runs them
+in CPU simulation on every pull request and on `master`, and its report on the pull request flags a
+benchmark that got slower against `master` (https://app.codspeed.io/korial29/tiny-fps).
+
+- `npm run bench` runs them locally with Vitest's own timings; one file with
+  `npm run bench -- bench/room.bench.ts`, one benchmark with `-t <test name>`.
+- Locally, under the simulation as CI measures:
+  `codspeed run -m simulation -- npm run bench` (the `codspeed` CLI).
+- The simulation counts instructions and memory accesses, the same from run to run, but not the GPU,
+  system calls or garbage collection pauses: frame times in the browser stay `npm run perf`'s.
+- Setup (rooms, warm-up frames) stays outside the function passed to `bench()`. Under the
+  simulation, code runs tens of times slower, so a benchmark keeps its warm-up short and its own
+  timeout (`TIMEOUT` in `bench/match.ts`).
+
+### Scratch scripts
+
 For the browser, use `npm run perf` below. For the JavaScript of a frame alone, scratch scripts, kept
 out of the repo (put them in your scratchpad or delete them before committing). Bundle with esbuild so the profile keeps function names and lines:
 

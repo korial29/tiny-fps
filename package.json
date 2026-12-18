@@ -63,6 +63,7 @@
     "build": "rm -rf dist && vite build && BUILD_LOCAL=true vite build && BUILD_SERVER=true vite build && tsc -p tsconfig.build.json",
     "build:demo": "BUILD_DEMO=true vite build",
     "size": "node scripts/size.mjs",
+    "bench": "vitest bench --run",
     "shots": "node scripts/shots/cli.mjs",
     "perf": "node scripts/perf/cli.mjs",
     "pose-report": "tsx scripts/pose-report.ts",
@@ -83,6 +84,7 @@
     "test:watch": "vitest --watch"
   },
   "devDependencies": {
+    "@codspeed/vitest-plugin": "^6.1.1",
     "@types/node": "^26.6.5",
     "@types/ws": "^8.18.2",
     "@vitest/coverage-v8": "^5.0.5",

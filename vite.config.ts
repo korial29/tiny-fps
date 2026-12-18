@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import codspeed from '@codspeed/vitest-plugin';
 import { defineConfig } from 'vitest/config';
 import { Sequencer } from './test/sequencer';
 
@@ -61,9 +62,12 @@ export default defineConfig({
   root: isBuildingDemo ? resolve(root, 'demo') : root,
   base: isBuildingDemo ? '/tiny-fps/' : undefined,
   build: isBuildingDemo ? demoBuild : isBuildingServer ? serverBuild : libBuild,
+  // CodSpeed's instruments for `vitest bench` (bench/); the plugin applies only in benchmark mode.
+  plugins: [codspeed()],
   test: {
     root,
     include: ['src/**/*.test.ts', 'demo/**/*.test.ts', 'scripts/**/*.test.mjs'],
+    benchmark: { include: ['bench/**/*.bench.ts'] },
     environment: 'node',
     // The classes' models, the weapons' code and survival's in their registries before every file
     // (test/classes.ts, test/weapons.ts, test/survival.ts) and the maps' generators (test/gen.ts):

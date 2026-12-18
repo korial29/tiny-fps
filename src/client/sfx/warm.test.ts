@@ -5,7 +5,7 @@ import type { Voice } from './synth';
 
 /** A Web Audio whose every node takes any call, counting the buffers made and the decodes. */
 const fake = () => {
-  const seen = { buffers: 0, decoded: [] as string[] };
+  const seen = { buffers: 0, sources: 0, decoded: [] as string[] };
   const node = (): unknown =>
     new Proxy(() => {}, {
       get: (_, p) => (p === 'then' ? undefined : p === 'value' ? 0 : node()),
@@ -23,6 +23,7 @@ const fake = () => {
       seen.decoded.push(new TextDecoder().decode(b)),
       Promise.resolve({ length: 9 })
     );
+    createBufferSource = () => (seen.sources++, node());
     resume = () => Promise.resolve();
     close = () => Promise.resolve();
   }
@@ -70,5 +71,27 @@ describe('the sound before its first gesture (createAudio())', () => {
     a.unlock();
     a.menu(false);
     expect([theme, song].map(f => f.mock.calls.length)).toEqual([1, 1]);
+  });
+
+  it('plays none of what it rendered ahead before the gesture: nothing queues on the suspended context', () => {
+    const { seen, Ctx } = fake();
+    vi.stubGlobal('AudioContext', Ctx);
+    const idle: ((d: { timeRemaining: () => number }) => void)[] = [];
+    vi.stubGlobal('requestIdleCallback', (f: (typeof idle)[0]) => idle.push(f));
+    const a = createAudio(
+      Array.from({ length: 3 }, () => []),
+      [],
+      () => new Float32Array(1),
+      [],
+    );
+    while (idle.length) {
+      idle.shift()!({ timeRemaining: () => 50 });
+    }
+    a.play(1);
+    expect(seen.sources).toBe(0);
+    a.unlock();
+    const sung = seen.sources;
+    a.play(1);
+    expect(seen.sources).toBe(sung + 1);
   });
 });

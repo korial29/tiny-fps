@@ -261,6 +261,8 @@ export const createAudio = (
   };
   /** The music rendered ahead (idle()), until sing() takes it. */
   const tunes = new Map<() => Float32Array, Float32Array>();
+  /** The layers rendered ahead, given to `bufs` on unlock(). */
+  const ready: AudioBuffer[] = [];
   /** The layers rendered so far, in order: in the page's idle time from the start, the rest on unlock(). */
   let rendered = 0;
   const renderNext = () => {
@@ -268,7 +270,7 @@ export const createAudio = (
     // bank() brings it, and may have already.
     if (!BANKED.includes(id)) {
       const s = render(id, layers);
-      bufs[id] = buffer(LOOPED.includes(id) ? seam(s) : s);
+      ready[id] = buffer(LOOPED.includes(id) ? seam(s) : s);
     }
   };
   /**
@@ -502,6 +504,9 @@ export const createAudio = (
         while (rendered < layers.length) {
           renderNext();
         }
+        // Heard from now on, as before the sounds were rendered ahead: none plays, nor queues on
+        // the suspended context, before the gesture.
+        ready.forEach((b, id) => (bufs[id] = b));
         if (air) {
           airs.push(
             ...air.beds.map(make => buffer(make(), MUSIC_RATE)),

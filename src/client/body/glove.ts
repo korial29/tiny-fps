@@ -121,8 +121,21 @@ let kept = KEPT;
  */
 export const keepHands = (more: number): void => {
   kept = KEPT + more;
-  if (BUILT.size > kept) {
-    BUILT.clear();
+  forget();
+};
+
+/**
+ * Forgets the hands used least lately until `room` more fit in `kept`: a Map goes in the order its
+ * keys were set, and built() sets a hand again each time it is used. Forgotten all at once, as they
+ * were, the own hands easing their grip (a new one a frame) took every runner's along, and the next
+ * frame built them all again (2026-12-18).
+ */
+const forget = (room = 0) => {
+  for (const key of BUILT.keys()) {
+    if (BUILT.size + room <= kept) {
+      return;
+    }
+    BUILT.delete(key);
   }
 };
 
@@ -132,14 +145,15 @@ export let shaped = 0;
 /** The hand `key` in its own space, made by `make` the first time. */
 const built = (key: string, make: () => Built): Built => {
   let m = BUILT.get(key);
-  if (!m) {
+  if (m) {
+    // Last in the order: the latest used.
+    BUILT.delete(key);
+  } else {
     m = make();
     shaped++;
-    if (BUILT.size >= kept) {
-      BUILT.clear();
-    }
-    BUILT.set(key, m);
+    forget(1);
   }
+  BUILT.set(key, m);
   return m;
 };
 
@@ -157,5 +171,5 @@ const grown = (from: Built, k: number, claws: boolean): Built => {
   return { v, claws: from.claws.map(c => ({ ...c, at: c.at.map(x => x * k) as Vec3 })) };
 };
 
-/** The hands built in their own space, by what they are made of; forgotten all at once past `kept` (a grip closing makes a new one a frame). */
+/** The hands built in their own space, by what they are made of, the latest used last; the least used lately forgotten past `kept` (forget()). */
 const BUILT = new Map<string, Built>();

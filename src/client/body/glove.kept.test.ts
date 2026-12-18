@@ -18,9 +18,11 @@ const draw = (curl: number) => {
 };
 /** Draws `n` hands never drawn before. */
 let fresh = 0;
+/** The curl of the `n`th of them. */
+const nth = (n: number) => 0.1 + 1e-4 * n;
 const others = (n: number) => {
   for (let i = 0; i < n; i++) {
-    draw(0.1 + 1e-4 * ++fresh);
+    draw(nth(++fresh));
   }
 };
 
@@ -28,13 +30,20 @@ const others = (n: number) => {
 describe('the built hands kept', () => {
   afterEach(() => keepHands(0));
 
-  it('are KEPT at most, then forgotten all at once', () => {
+  it('are KEPT at most, the least used lately forgotten first', () => {
     expect(KEPT).toBe(128);
     expect(draw(0)).toBe(1);
     others(KEPT - 1);
     expect(draw(0)).toBe(0);
-    others(1);
-    expect(draw(0)).toBe(1);
+    // A grip easing (a new hand a frame) forgets the oldest, never the hand drawn each frame
+    // (2026-12-18: forgotten all at once, every runner's hands were built again).
+    for (let i = 0; i < 2 * KEPT; i++) {
+      others(1);
+      expect(draw(0)).toBe(0);
+    }
+    // Kept: drawn 0 and the last KEPT - 1 others.
+    expect(draw(nth(fresh - KEPT + 1))).toBe(1);
+    expect(draw(nth(fresh - KEPT + 3))).toBe(0);
   });
 
   it('are as many more as a mode asks for, until it is gone', () => {

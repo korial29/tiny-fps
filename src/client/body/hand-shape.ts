@@ -112,6 +112,13 @@ const tendon = (x: number, z: number, at: number) => {
   );
 };
 
+/**
+ * The build's vertices as they come, kept from build to build and grown when a hand needs more: a
+ * hand is some 100 000 numbers, and a plain array pushed to that size, then copied out, was a third
+ * of its build and most of its garbage (2026-12-18).
+ */
+let into = new Float64Array(1 << 17);
+
 /** hand()'s vertices in the hand's own space: position, normal, colour and layer, ten numbers each. */
 export const shape = (
   curl: number,
@@ -146,7 +153,8 @@ export const shape = (
   const fold = spread > 1 ? 0 : clench(curl);
   /** How spread the hand is, 0 to 1 (fully by a spread of 5): its thumb, mound and index follow. */
   const wide = Math.min(1, Math.max(0, (spread - 1) / WIDE_SPREAD));
-  const out: number[] = [];
+  /** The numbers written into `into`. */
+  let o = 0;
   const grown: { from: number; to: number; at: Vec3 }[] = [];
   const [FS, CS] = lite ? [4, CUFF_NEAR] : [FINGER_SIDES, CUFF_SIDES];
   let paint = (_: number) => tint;
@@ -155,7 +163,42 @@ export const shape = (
   /** A point and a direction in hand space, in `paint` of its ring. */
   /** hideAt()'s two numbers for each vertex of the Hunter's skin: worked out once a vertex, not once a corner of each triangle round it (its sines were half of the hand's build). */
   const dyed = new Map<Vec3, number[]>();
-  const put = (p: Vec3, [m, n, w]: Vec3, r = 0) => {
+  /** One vertex's ten numbers at the end of `into`. */
+  const write = (
+    x: number,
+    y: number,
+    z: number,
+    m: number,
+    n: number,
+    w: number,
+    r: number,
+    g: number,
+    b: number,
+    l: number,
+  ) => {
+    if (o + 10 > into.length) {
+      const a = new Float64Array(into.length * 2);
+      a.set(into);
+      into = a;
+    }
+    const v = into;
+    v[o] = x;
+    v[o + 1] = y;
+    v[o + 2] = z;
+    v[o + 3] = m;
+    v[o + 4] = n;
+    v[o + 5] = w;
+    v[o + 6] = r;
+    v[o + 7] = g;
+    v[o + 8] = b;
+    v[o + 9] = l;
+    o += 10;
+  };
+  const put = (p: Vec3, d: Vec3, r = 0) => {
+    // Read by index: destructured, the normal went through the array's iterator at each vertex.
+    const m = d[0];
+    const n = d[1];
+    const w = d[2];
     const x = p[0];
     const y = p[1];
     const z = p[2];
@@ -172,7 +215,7 @@ export const shape = (
       }
       const l = dye[0];
       const k = dye[1];
-      out.push(
+      write(
         x,
         y,
         z,
@@ -186,7 +229,7 @@ export const shape = (
       );
       return;
     }
-    out.push(x, y, z, m, n, w, c[0], c[1], c[2], layer);
+    write(x, y, z, m, n, w, c[0], c[1], c[2], layer);
   };
   // The palm starts as the sleeve's cuff does, vertex for vertex, its normals leaning to the fingers.
   const PALM = [
@@ -321,13 +364,13 @@ export const shape = (
         const wide = r * w * slim;
         return [c, x.map(v => v * wide) as Vec3, b.map(v => v * wide) as Vec3];
       };
-      const from = out.length;
+      const from = o;
       tube(
         CLAW_RINGS.map(([k, w]) => ring(k, w)),
         lite ? 4 : FS,
         (q, n, k) => put(q, n, k),
       );
-      grown.push({ from, to: out.length, at: ring(CLAW_RINGS[0][0], 1)[0] });
+      grown.push({ from, to: o, at: ring(CLAW_RINGS[0][0], 1)[0] });
       return;
     }
     if (lite) {
@@ -449,7 +492,7 @@ export const shape = (
   // No glove's shell, plate or strap on a near hand, nor on the xenomorph's bare one; a zombie keeps
   // his glove's.
   if (lite || (clawStyle && clawStyle !== 'talon')) {
-    return { v: Float64Array.from(out), claws: grown };
+    return { v: into.slice(0, o), claws: grown };
   }
   gear(
     put,
@@ -462,5 +505,5 @@ export const shape = (
     l => (layer = l),
     kote,
   );
-  return { v: Float64Array.from(out), claws: grown };
+  return { v: into.slice(0, o), claws: grown };
 };

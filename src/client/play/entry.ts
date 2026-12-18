@@ -55,6 +55,20 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   if (pixelOn()) {
     import('../render/pixel/pixel').catch(() => {});
   }
+  // The vehicles' targeting (play/match.ts, on a map with rovers or ships), and in the page's idle
+  // time the HUD's chunks its screens open (cast art, rank panel, XP summary and bar): fetched and
+  // run before they are asked for in a match (the user, 2026-12-18: warm all that is relevant).
+  import('../vehicle/targeting').catch(() => {});
+  const later = (load: () => Promise<unknown>) =>
+    typeof requestIdleCallback == 'function'
+      ? requestIdleCallback(() => void load().catch(() => {}))
+      : void load().catch(() => {});
+  [
+    () => import('../hud/cast-art'),
+    () => import('../profile/panel'),
+    () => import('../profile/summary'),
+    () => import('../profile/hud'),
+  ].forEach(later);
   const tally = createTally();
   const emit = (ev: TinyFpsEvent) => listeners[ev].forEach(cb => cb());
   const ws = opts.socket ?? (new WebSocket(opts.url!) as unknown as SocketLike);

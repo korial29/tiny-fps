@@ -80,5 +80,34 @@ export const fitting = (
   };
   animate(book, [up], DT, undefined, undefined, [], new Map([[id, build]]), new Map([[id, look]]));
   const r = book.get(id)!;
-  return [0, 1, 3].map(lod => () => void soldier(new Verts(), r, color, lod, helmets, armor, []));
+  const draw = (lod: number) => void soldier(new Verts(), r, color, lod, helmets, armor, []);
+  return [
+    ...[0, 1, 3].map(lod => () => draw(lod)),
+    // A ninja's hands are pieces a step of their curl (soldier/hands.ts ninjaHands()), near and
+    // close, a thumb up a handguard (cup) or not: the steps his grips ease through (NINJA_GRIPS),
+    // a step each (one a frame for one who joins the match, render.ts wear()).
+    ...(look.role === ROLE.NINJA ? NINJA_GRIPS : []).flatMap(([lod, cup, steps]) =>
+      steps.map(c => () => {
+        const [p, curls] = [r.p, r.curls];
+        [r.p, r.curls] = [{ ...p, rifled: cup }, [c, c]];
+        draw(lod);
+        [r.p, r.curls] = [p, curls];
+      }),
+    ),
+  ];
 };
+
+/** The curl's steps (notch() in hands.ts): 0 to 1 by twentieths. */
+const CURL_STEPS = Array.from({ length: 21 }, (_, i) => i / 20);
+/**
+ * The ninja's hands fitted: their level (near, close), cup and curl's steps. Near, every step of
+ * both cups: his goals (grasp.ts, animate.ts) span 0 (a wall jump's push) to 1 (a fist), and 2 MB
+ * on Landfall. Close, a hand is some 350 KB: all of them were 29 of the store's 92 MB there
+ * (2026-12-18), so only the band an armed runner holds his grips in (0.75 to 0.9 at a run), the
+ * steps two monkey matches drew close (Landfall, Seraphfall); the others are built when first seen.
+ */
+const NINJA_GRIPS: [number, boolean, number[]][] = [
+  [1, false, CURL_STEPS],
+  [1, true, CURL_STEPS],
+  [3, false, CURL_STEPS.filter(c => c >= 0.7 && c <= 0.95)],
+];

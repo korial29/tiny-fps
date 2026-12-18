@@ -4,7 +4,8 @@
 // in a chunk of their own (sfx/conquest/themes.ts), each rendered the first time it is wanted,
 // after the scene has painted, and the likely next one while the page is idle. At the music's
 // level of the game's mix, silent when the game's sound is muted; lowered under the pause menu.
-import { LEVELS, MUSIC, gain, savedMute } from '../../../src/client/sfx/audio';
+import { LEVELS, MUSIC, gain } from '../../../src/client/sfx/audio';
+import { savedMute } from '../../../src/client/sfx/mute';
 import { MUSIC_RATE } from '../../../src/client/sfx/music';
 import type { ThemeId } from '../../../src/client/sfx/conquest/ids';
 import type { SceneCue } from './scene';

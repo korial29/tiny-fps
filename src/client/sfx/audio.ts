@@ -3,6 +3,7 @@
 import type { Vec3 } from '../mesh';
 import { LAYERS } from './layers';
 import { BANKED, LOOPED, render } from './render';
+import { createPace } from './pace';
 import { MUSIC_RATE, music } from './music';
 import { RATE } from './synth';
 import { SOUND } from './sounds';
@@ -15,6 +16,9 @@ import type { Playing } from './presence';
 import type { Voice } from './synth';
 import { CAST } from '../voice/cast';
 import { CLIPS } from '../voice/clips';
+import { silent } from './mute';
+import { SPRITES, VOICED } from './sprites';
+import { BAND, CLIP, RADIO, SQUELCH } from './radio';
 
 /** A sound that plays on and on, started on its first set. */
 export interface Loop {
@@ -182,66 +186,14 @@ try {
 } catch {
   // As made.
 }
-const STORE = 'tiny-fps:muted';
 /** The announcer's volume (+6 dB on 2026-11-27, the user: heard over the match), and the music's share of its own under a line. */
 const SPEECH = 1.8;
-/** dB a line over the radio gains: the clip and the narrow band take its body, so it needs more to be heard. */
-const RADIO = 6;
 const DUCK = 0.35;
-/** The radio's band, Hz: what a headset's speaker gives of a voice. */
-const BAND = [500, 2800];
-/** How hard the radio's amplifier clips a voice: its gain into the soft clip. */
-const DRIVE = 8;
-/** The soft clip's curve, tanh of the driven input, peak for peak. */
-const CLIP = Float32Array.from({ length: 257 }, (_, i) => {
-  const x = i / 128 - 1;
-  return Math.tanh(DRIVE * x) / Math.tanh(DRIVE);
-});
-/** Seconds of squelch before a radio line and after it, its loudness and the hiss's under the line. */
-const SQUELCH = [0.08, 0.14, 0.35, 0.06];
 /**
  * A Hunter's mimicry: the speed (and so the pitch) of the line, the ring modulator's Hz and its
  * share of the mix, and the stutter: the seconds of the line's start said before it, and how often.
  */
 export const MIMIC = { rate: 0.74, ring: 48, wet: 0.65, stutter: 0.13, times: 2 };
-
-/**
- * The announcer's sprite (voice/clips.ts), each as base64 and loaded only when asked for: Ogg Opus,
- * then MP3 where the browser cannot decode the first (older Safari).
- */
-export const SPRITES: (() => Promise<string>)[] = [
-  () => import('../voice/opus').then(m => m.default),
-  () => import('../voice/mp3').then(m => m.default),
-];
-/** The players' voices (voice/cast.ts), loaded the same way after the announcer's. */
-export const VOICED: (() => Promise<string>)[] = [
-  () => import('../voice/cast-opus').then(m => m.default),
-  () => import('../voice/cast-mp3').then(m => m.default),
-];
-
-/** A silent Audio when the browser has no Web Audio. */
-const silent = (): Audio => {
-  let muted = false;
-  return {
-    unlock: () => {},
-    bank: () => {},
-    listen: () => {},
-    play: () => {},
-    loop: () => ({ set: () => {} }),
-    say: () => {},
-    speak: () => false,
-    hush: () => {},
-    menu: () => {},
-    hold: () => {},
-    mute: on => {
-      muted = on;
-    },
-    get muted() {
-      return muted;
-    },
-    destroy: () => {},
-  };
-};
 
 export const createAudio = (
   layers: Voice[][] = LAYERS,
@@ -295,13 +247,58 @@ export const createAudio = (
   const decode = async (formats: (() => Promise<string>)[]) => {
     for (const load of formats) {
       try {
-        const bytes = Uint8Array.from(atob(await load()), c => c.charCodeAt(0));
-        return await ctx.decodeAudioData(bytes.buffer);
+        // The browser reads the base64 off the main thread: a loop over its megabyte of text took
+        // tens of ms of a match frame when the sprite came in after the start (2026-12-18).
+        const bytes = await (
+          await fetch(`data:application/octet-stream;base64,${await load()}`)
+        ).arrayBuffer();
+        return await ctx.decodeAudioData(bytes);
       } catch {
         // The next format.
       }
     }
   };
+  /** The music rendered ahead (idle()), until sing() takes it. */
+  const tunes = new Map<() => Float32Array, Float32Array>();
+  /** The layers rendered ahead, given to `bufs` on unlock(). */
+  const ready: AudioBuffer[] = [];
+  /** The layers rendered so far, in order: in the page's idle time from the start, the rest on unlock(). */
+  let rendered = 0;
+  const pace = createPace(layers);
+  const renderNext = () => {
+    const id = rendered++;
+    // bank() brings it, and may have already.
+    if (!BANKED.includes(id)) {
+      const s = pace.time(id, () => render(id, layers));
+      ready[id] = buffer(LOOPED.includes(id) ? seam(s) : s);
+    }
+  };
+  /**
+   * A layer at a time while the page idles (most of a sound's work, before its first gesture):
+   * the first click of a match rendered them all in its event, a long task (the user, 2026-12-18).
+   */
+  const idle = (d: IdleDeadline) => {
+    while (!started && rendered < layers.length && pace.fits(d, rendered)) {
+      renderNext();
+    }
+    // Then the theme and the map's music (sing()), a piece at a time, in a period with no frame due.
+    const tune = [theme, song].find(t => !tunes.has(t));
+    if (!started && rendered == layers.length && tune && pace.fits(d)) {
+      tunes.set(tune, tune());
+    }
+    if (!started && (rendered < layers.length || [theme, song].some(t => !tunes.has(t)))) {
+      requestIdleCallback(idle);
+    }
+  };
+  if (typeof requestIdleCallback == 'function') {
+    requestIdleCallback(idle);
+  }
+  /**
+   * The announcer's sprite and the players' voices, decoded from the start, before the first
+   * gesture unlocks the sound: not in the match's frames after it (the user, 2026-12-18).
+   */
+  const said = decode(sprites);
+  const castDecoded = said.then(() => decode(voiced));
   /** `fade` the time constant: 0.4 s for the crossfade between the theme and the map's music. */
   mixed = (fade = 0.15) => {
     trim.gain.setTargetAtTime(gain(LEVELS[7]), ctx.currentTime, 0.05);
@@ -335,7 +332,8 @@ export const createAudio = (
       }
       song0 = true;
     }
-    const m = source(buffer(s(), MUSIC_RATE));
+    const m = source(buffer(tunes.get(s) ?? s(), MUSIC_RATE));
+    tunes.delete(s);
     m.loop = true;
     m.connect(bus);
     m.start();
@@ -502,14 +500,13 @@ export const createAudio = (
       ctx.resume().catch(() => {});
       if (!started) {
         started = true;
-        layers.forEach((_, id) => {
-          // bank() brings it, and may have already.
-          if (BANKED.includes(id)) {
-            return;
-          }
-          const s = render(id, layers);
-          bufs[id] = buffer(LOOPED.includes(id) ? seam(s) : s);
-        });
+        // What the idle time before it left (rendered()).
+        while (rendered < layers.length) {
+          renderNext();
+        }
+        // Heard from now on, as before the sounds were rendered ahead: none plays, nor queues on
+        // the suspended context, before the gesture.
+        ready.forEach((b, id) => (bufs[id] = b));
         if (air) {
           airs.push(
             ...air.beds.map(make => buffer(make(), MUSIC_RATE)),
@@ -520,9 +517,9 @@ export const createAudio = (
         if (!menu) {
           sing(song, bed);
         }
-        void decode(sprites)
+        void said
           .then(b => (speech = b))
-          .then(() => decode(voiced))
+          .then(() => castDecoded)
           .then(b => (cast = b));
       }
     },
@@ -598,24 +595,4 @@ export const createAudio = (
     },
     destroy: () => void ctx.close().catch(() => {}),
   };
-};
-
-/** The mute choice of the last visit. Storage throws when blocked: no memory then. */
-export const savedMute = (): boolean => {
-  try {
-    return localStorage.getItem(STORE) == '1';
-  } catch {
-    return false;
-  }
-};
-
-/** Flips mute, remembers it, and returns the new state. */
-export const toggleMute = (a: Audio): boolean => {
-  a.mute(!a.muted);
-  try {
-    localStorage.setItem(STORE, a.muted ? '1' : '0');
-  } catch {
-    // Not remembered.
-  }
-  return a.muted;
 };

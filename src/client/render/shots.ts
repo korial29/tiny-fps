@@ -5,6 +5,7 @@ import { rackWeapon, vestMesh } from './props';
 import { beast, body, cut } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
 import { preparing } from '../armor/wear';
+import { plate } from '../boons';
 import { skinOf } from './flesh';
 import { STYLES } from '../hair/constants';
 import { closeMesh } from '../hair/close';
@@ -92,6 +93,8 @@ export const warmSteps = (
   plating,
   ...outfit(0),
   arms.rehearse,
+  // Every weapon held, far, near and in the own hands, through a reload (gun/warm.ts).
+  ...arms.armsSteps(),
   // The ninja's guard at its three levels (mask()'s far, near and close builds): the first ninja
   // seen near or close built his in a frame of the match, 130 ms on Landfall (2026-12-18).
   ...[
@@ -129,5 +132,7 @@ export const warmSteps = (
     [0, 1, 2, 3, 4].forEach(kind => rackWeapon(kind, 'hunter'));
     [0, 1, 2, 3].forEach(kind => rackWeapon(kind, 'ninja'));
     vestMesh();
+    // The super armour's gold shell (boons/: plateMesh()), built on the first one in view before.
+    plate(new Verts(), ORIGIN, 0, []);
   },
 ];

@@ -6,6 +6,7 @@ import { TEX } from '../../types';
 import type { Brush, Spawn } from '../../world';
 import type { Draw } from '../random';
 import { overlaps } from './connect';
+import type { Pass } from './connect';
 import { landmarks } from './landmarks';
 import {
   CLEAR,
@@ -17,13 +18,16 @@ import {
   HUTS,
   INSET,
   MID_HUTS,
+  PLAZA_TERRACES,
   SCREEN_H,
   SCREEN_T,
   SCREEN_W,
   SCREENS,
   SPOT,
+  TERRACES,
   TRIES,
 } from './data';
+import { runsOf, terraces } from './tiers';
 import type { Range } from '../random';
 import type { Block, Plan, Rect, Vec3 } from './types';
 
@@ -155,6 +159,7 @@ export const reserve = (tower: Block): void => {
 export const place = (
   d: Draw,
   p: Plan,
+  passes: Pass[],
   glass: Brush['tint'],
   steel: Brush['tint'],
 ): Placed | undefined => {
@@ -189,15 +194,21 @@ export const place = (
   if (all.some(v => !v)) {
     return undefined;
   }
-  // Where there is room: an ammo pack a roof, a rail cell on two of the side roofs, cover.
+  // The terraces next, off the routes' runs (the pick-ups below may stand beside them), then,
+  // where there is room: an ammo pack a roof, a rail cell on two of the side roofs, cover.
+  const runs = runsOf(p, passes);
+  const crates: Brush[] = cells.flatMap(b =>
+    terraces(d, b, runs[blocks.indexOf(b)], TERRACES, steel),
+  );
+  const decks = terraces(d, plaza, runs[p.plaza], PLAZA_TERRACES, steel);
   const ammo = cells.map(b => spot(d, b)).filter(v => !!v);
   const charges = d
     .shuffle(cells.filter(b => b.col !== tower.col))
     .map(b => spot(d, b))
     .filter(v => !!v)
     .slice(0, 2);
-  // The landmarks first, then cover where there is room: a crate that finds none is left out.
-  const crates: Brush[] = landmarks(d, cells, glass, steel);
+  // The landmarks, then cover where there is room: a crate that finds none is left out.
+  crates.push(...landmarks(d, cells, glass, steel));
   // None on the tower: the gun rack stays in sight of every spawn (test/pickups.ts).
   // A hut first on each roof, which hides a body, then the crates.
   // The roofs next to the plaza, in the middle third, get screens and more huts.
@@ -208,9 +219,12 @@ export const place = (
     const kinds = [...n(HUTS, 'hut'), ...mid(b), ...n(CRATES, 'crate')];
     crates.push(...kinds.map(k => crate(d, b, k)).filter(c => !!c));
   }
-  const pairs = [...mid(plaza), 'hut' as const, 'crate' as const, 'crate' as const]
-    .map(k => crate(d, plaza, k))
-    .filter(c => !!c);
+  const pairs = [
+    ...decks,
+    ...[...mid(plaza), 'hut' as const, 'crate' as const, 'crate' as const]
+      .map(k => crate(d, plaza, k))
+      .filter(c => !!c),
+  ];
   return {
     base,
     spawns,

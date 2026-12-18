@@ -9,6 +9,7 @@ import type { Brush } from '../../world';
 import type { Draw } from '../random';
 import {
   CLEAR,
+  CLIMB_BACK,
   LAND,
   RAIL,
   RAIL_H,
@@ -59,7 +60,7 @@ const zone = (axis: 0 | 2, o: number, u0: number, u1: number): Rect => {
 const zones = (l: Link, blocks: Block[], o: number): [Rect, Rect] => {
   const [e0, e1] = l.e;
   const hi = l.low === l.a ? l.b : l.a;
-  if (l.kind === 'jump') {
+  if (l.kind === 'jump' || l.kind === 'climb') {
     return [zone(l.axis, o, e0 - RUN_UP - 1, e0), zone(l.axis, o, e1, e1 + RUN_UP + 1)];
   }
   if (l.kind === 'bridge') {
@@ -126,8 +127,11 @@ const crossing = (l: Link, blocks: Block[], o: number): [Brush[], Jump[]] => {
       legs: [leap(at(l.axis, u - s * TAKE_OFF, m), at(l.axis, v + s * LAND, m), w)],
     };
   };
+  // A climb's strip on the higher roof stands back from the edge: the ledge's top stays clear
+  // where the climb comes up (probe.ts ledgeAt).
+  const [b0, b1] = l.kind === 'climb' ? (h1 > h0 ? [0, CLIMB_BACK] : [CLIMB_BACK, 0]) : [0, 0];
   return [
-    [strip(e0 - STRIP, e0, h0), strip(e1, e1 + STRIP, h1)],
+    [strip(e0 - b0 - STRIP, e0 - b0, h0), strip(e1 + b1, e1 + b1 + STRIP, h1)],
     [jump(e0, 1, h0, e1, h1), jump(e1, -1, h1, e0, h0)],
   ];
 };

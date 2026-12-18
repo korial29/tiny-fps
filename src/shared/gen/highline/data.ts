@@ -91,6 +91,16 @@ export const VOID = [0.35, 1];
 /** The chance a crossing beyond the ones that join every building is built. */
 export const EXTRA = 0.45;
 
+/**
+ * Climbing jumps (the user, 2026-12-18: more platforms at different heights, the parkour kept):
+ * two roofs a jump apart (JUMP_GAP or less) and up to CLIMB_DH apart in height get, CLIMB of the
+ * time, a run and a jump onto the higher one's edge, its ledge caught and climbed (GRAB_MAX 2.4 m
+ * over the feet, a jump lifting them 1.2 m), instead of a stair; jumped down the other way.
+ */
+export const CLIMB = 0.6;
+export const CLIMB_DH = 2.5;
+/** Metres a climb's team strip stands back from the higher roof's edge: the ledge caught stays bare (a body's radius past the climb's inset). */
+export const CLIMB_BACK = 1;
 /** The widest gap left to a jump, on the level (a sprint jump flies 6.3 m, a run's 4.2 m). */
 export const JUMP_GAP = 4;
 /** The widest gap a bridge or a stair's landing spans. */
@@ -147,6 +157,30 @@ export const SCREEN_T = 0.8;
 export const SCREEN_H: Range = [2, 2.4];
 export const MID_HUTS: Range = [1, 1];
 /**
+ * The terraces on the roofs (tiers.ts; the user, 2026-12-18: more platforms at different heights,
+ * the parkour kept): a slab a body jumps onto (TERRACE_H, under HOP 1.6), a deck in one of its
+ * corners it pulls itself up onto from the slab (DECK_RISE, under GRAB_MAX 2.4 and PULL 2.8),
+ * the deck's top a perch as high as a hut (HUT_H) over the crates. Each roof gets TERRACES of them where they find
+ * room off the routes' runs; the plaza's half PLAZA_TERRACES, written with their twins. The deck
+ * leaves TERRACE_FLOOR of slab beside it each way: a run-up and room to stand (nav HOP_DEPTH).
+ * DECK_CHANCE of the slabs get their deck; the others stay a low ledge.
+ */
+export const TERRACES: Range = [1, 2];
+export const PLAZA_TERRACES: Range = [1, 1];
+export const TERRACE_SIDE: Range = [5, 8];
+export const TERRACE_H: Range = [1.2, 1.5];
+export const DECK_SIDE: Range = [3, 4];
+export const DECK_RISE: Range = [2, 2.3];
+export const DECK_CHANCE = 0.7;
+export const TERRACE_FLOOR = 2.5;
+/**
+ * Metres a terrace keeps from its roof's edges (the parapet's inside, a body's width and more) and
+ * round itself from the others' kept roof (which keeps CLEAR of its own): tighter than a crate's
+ * INSET and CLEAR, so that one fits on the rows' shorter roofs.
+ */
+export const TERRACE_INSET = 1.5;
+export const TERRACE_CLEAR = 1;
+/**
  * The tall buildings filling the street between two roofs of a row with no crossing (walls.ts):
  * the chance of one, and how far it rises over the higher roof (out of a climb's reach).
  */
@@ -191,8 +225,11 @@ export const SPOT = 2;
  */
 export const ROUTE_HEIGHT = 2;
 export const ROUTE_REUSE = 3;
-/** Layouts a seed draws, one after the other, until one is joined and dressed (index.ts). */
-export const ATTEMPTS = 4;
+/**
+ * Layouts a seed draws, one after the other, until one is joined and dressed (index.ts): six since
+ * the climbing jumps (2026-12-18), whose run-ups take more roof than a stair, left four short.
+ */
+export const ATTEMPTS = 6;
 /** Draws a crate or a pick-up gets to find a free place before the seed is given up. */
 export const TRIES = 24;
 

@@ -5,6 +5,8 @@ import { RISE } from '../../highline/constants';
 import type { Draw } from '../random';
 import {
   BANDS,
+  CLIMB,
+  CLIMB_DH,
   COLUMNS,
   DECK,
   DESCENT,
@@ -58,7 +60,7 @@ const facing = (
 };
 
 /** The crossing two blocks get, or none when no jump, bridge or stair joins them. */
-const linkOf = (blocks: Block[], a: number, b: number): Link | undefined => {
+const linkOf = (d: Draw, blocks: Block[], a: number, b: number): Link | undefined => {
   for (const axis of [0, 2] as const) {
     const f = facing(blocks[a].q, blocks[b].q, axis);
     if (!f) {
@@ -79,9 +81,12 @@ const linkOf = (blocks: Block[], a: number, b: number): Link | undefined => {
           ? g <= JUMP_GAP
             ? 'jump'
             : 'bridge'
-          : dh <= MAX_CLIMB && runOf(dh) <= g + deep / 2
-            ? 'stairs'
-            : undefined;
+          : // Not onto the tower: its band round the deck (edges.ts) would cover the ledge.
+            a > 0 && g <= JUMP_GAP && dh <= CLIMB_DH + 1e-9 && d.chance(CLIMB)
+            ? 'climb'
+            : dh <= MAX_CLIMB && runOf(dh) <= g + deep / 2
+              ? 'stairs'
+              : undefined;
     return kind && { a, b, axis, e: f.e, low, span: f.span, kind };
   }
   return undefined;
@@ -181,7 +186,7 @@ const drawn = (d: Draw, shape: Plan['shape']): Plan | undefined => {
   const all: Link[] = [];
   blocks.forEach((_, a) =>
     blocks.forEach((__, b) => {
-      const l = b > a && linkOf(blocks, a, b);
+      const l = b > a && linkOf(d, blocks, a, b);
       if (l) {
         all.push(l);
       }

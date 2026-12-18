@@ -26,6 +26,8 @@ export const XP_RANKS = [0, 150, 400, 750, 1200, 1800, 2500, 3400, 4500, 6000] a
 /** The XP each deed earns (the user, 2026-12-16), counted by the client's profile. */
 export const XP = {
   FRAG: 10,
+  /** The conquest's nemesis put down (2026-12-18, the user's delegation), on top of the frag. */
+  NEMESIS: 50,
   RETURN: 20,
   CAPTURE: 50,
   /** A survival wave held to its end. */

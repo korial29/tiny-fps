@@ -27,6 +27,8 @@ export interface Briefing {
   bonuses: string;
   /** A rival capital's champion (Rules.champion): his rank and his gold. Absent elsewhere. */
   champion?: string;
+  /** The nemesis back for the player (Rules.nemesis), when his class is among the foes. */
+  nemesis?: string;
 }
 
 /** The briefing's picture (the user, 2026-12-16): one scene a kind of match, shared by the factions. */
@@ -125,6 +127,11 @@ export const briefingOf = (c: Conquest, rank = 1): Briefing => {
     ...(up === undefined
       ? {}
       : { champion: `Their champion guards the capital: rank ${rankFrom(rank + up)}, in gold.` }),
+    ...(rules.nemesis
+      ? {
+          nemesis: `${rules.nemesis.name.replace(/ \(bot\)$/, '')} is back for you, rank ${rules.nemesis.rank}.`,
+        }
+      : {}),
   };
 };
 

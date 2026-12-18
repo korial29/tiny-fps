@@ -145,7 +145,7 @@ export const createConquest = (page: Page) => {
     const rules = rulesOf(c)!;
     let view: View = 'map';
     const settle = once((won, stars) => {
-      const next = after(c, won, stars);
+      const next = after(c, won, stars, game.nemesis());
       // Saved at once: closing the tab on the end screen keeps the result.
       keep(next.c);
       current = next.c;

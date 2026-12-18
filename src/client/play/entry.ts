@@ -348,6 +348,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     result: tally.result,
     stars: () => scene?.stars() ?? 0,
     you: tally.you,
+    nemesis: tally.nemesis,
     setRole(role) {
       const n = roleNumber(role);
       if (n !== undefined) {

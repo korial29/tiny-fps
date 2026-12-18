@@ -35,6 +35,17 @@ describe('the own deeds', () => {
     expect(p.xp()).toBe(2 * XP.FRAG);
   });
 
+  it('pays the nemesis slain on top of the frag', () => {
+    const { p, run, ev } = setup();
+    const team = () => 1;
+    ev.frag({ t: 'frag', by: 1, who: 5, how: 0, n: 1 }, you, team, id => id == 5);
+    expect(p.xp()).toBe(XP.FRAG + XP.NEMESIS);
+    expect(run.count('nemesis')).toBe(1);
+    expect(XP.NEMESIS).toBe(50);
+    ev.frag({ t: 'frag', by: 1, who: 6, how: 0, n: 2 }, you, team, id => id == 5);
+    expect(run.count('nemesis')).toBe(1);
+  });
+
   it('gives a capture to the carrier, a return to who stands by the flag', () => {
     const { p, ev } = setup();
     const carried = snap([flag(FLAG.HOME), flag(FLAG.CARRIED, 1)]);

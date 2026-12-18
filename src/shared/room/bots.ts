@@ -11,6 +11,7 @@ import { SHIP } from '../ship/constants';
 import type { Errand } from '../sortie';
 import { bunkerErrands } from './bunker';
 import { championRank } from './champion';
+import { nemesisFor } from './nemesis';
 import { catchUp, dismiss, enlistEscort, isEscort, owners, unescorted } from './escort';
 import { RIDE } from '../valet';
 import { modeOf } from '../mode';
@@ -373,11 +374,23 @@ export const thinking = {
         : BOT_ROLES[Math.max(n, 0) % BOT_ROLES.length]);
     // The capital's champion (room/champion.ts) takes his own rank and the roster's flag.
     const champion = championRank(this.rules, players);
-    const rank = champion ?? this.spreadRank(players, side, ctf);
-    this.join(conn, name, rank === undefined ? { role } : { role, rank }, true, side);
-    const joined = champion === undefined ? undefined : this.peers.get(conn);
+    // The nemesis (room/nemesis.ts) is the first foe bot of his class: his name, his rank.
+    const nemesis = nemesisFor(this.rules, players, role, champion !== undefined);
+    const rank = champion ?? nemesis?.rank ?? this.spreadRank(players, side, ctf);
+    this.join(
+      conn,
+      nemesis?.name ?? name,
+      rank === undefined ? { role } : { role, rank },
+      true,
+      side,
+    );
+    const joined = champion === undefined && !nemesis ? undefined : this.peers.get(conn);
     if (joined) {
-      joined.info.champion = true;
+      if (champion !== undefined) {
+        joined.info.champion = true;
+      } else {
+        joined.info.nemesis = true;
+      }
     }
   },
 

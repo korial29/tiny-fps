@@ -41,6 +41,8 @@ export interface PlayerInfo {
   bot?: boolean;
   /** The capital's champion (Rules.champion): drawn in gold with his health over his head. */
   champion?: boolean;
+  /** The conquest's nemesis (Rules.nemesis): marked in the name tag and the kill feed. */
+  nemesis?: true;
   /** Survival's creature (KIND, survival/crawler/data.ts): a crawler or a zombie. Absent for the rest. */
   kind?: number;
   /** A zombie's victim: the id of the player whose body it is. */
@@ -671,6 +673,13 @@ export interface Rules {
    * (PlayerInfo.champion). Absent, none. Survival has none.
    */
   champion?: number;
+  /**
+   * A conquest's nemesis (the user's delegation, 2026-12-18): the bot that downed the human most in
+   * his last lost match comes back, with this name, class (ROLE) and rank, as the first foe bot of
+   * that class (the champion keeps priority). He is flagged in the roster (PlayerInfo.nemesis).
+   * Absent, none. Survival has none.
+   */
+  nemesis?: { name: string; role: number; rank: number };
   /** The game: capture the flag (the default), survival (survival/) or deathmatch (deathmatch/). */
   mode?: GameMode;
   /**

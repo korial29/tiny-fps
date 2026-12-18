@@ -23,6 +23,13 @@ export interface Pending {
 /** 'pick': choose among `offered`; 'fight': play `pending`; 'over': capital lost; 'done': all 12 held. */
 export type Phase = 'pick' | 'fight' | 'over' | 'done';
 
+/** The bot that comes back for the player (Rules.nemesis): his roster name, class (ROLE) and rank. */
+export interface Nemesis {
+  name: string;
+  role: number;
+  rank: number;
+}
+
 /** The whole conquest: plain data, saved as it is (store.ts). */
 export interface Conquest {
   /** The player's faction, one of FACTIONS. */
@@ -45,6 +52,8 @@ export interface Conquest {
   streak: number;
   /** The streak the last defeat ended (0 after a win or a defeat with no streak), for the advisor. */
   broke?: number;
+  /** The foe that downed the player most in his last defeat, back for the next match whose bots can include his class (nemesis.ts); absent in older saves. */
+  nemesis?: Nemesis;
   /** The faction holding each territory id, or NEUTRAL. */
   owners: Record<string, number>;
   /** The turn the player took each territory he took (by attack); dropped when he loses it. */

@@ -1,6 +1,8 @@
 // One conquest match: how it ends and what follows. Pure, so the page's wiring stays thin.
 import { record } from '../../src/client/conquest/state';
 import { won } from '../../src/client/conquest/outcome';
+import { settleNemesis } from '../../src/client/conquest/nemesis';
+import type { NemesisReport } from '../../src/client/conquest/nemesis';
 import type { Conquest } from '../../src/client/conquest/types';
 import type { TinyFps } from '../../src/client';
 import { viewOf } from './view';
@@ -28,8 +30,14 @@ export const wonBy = (game: Pick<TinyFps, 'result' | 'you' | 'players'>): boolea
 };
 
 /** The conquest after a match, and the screen that tells it: the map replays the turn. */
-export const after = (c: Conquest, w: boolean, stars = 0): { c: Conquest; view: View } => {
-  const next = record(c, w, stars);
+export const after = (
+  c: Conquest,
+  w: boolean,
+  stars = 0,
+  grudge?: NemesisReport,
+): { c: Conquest; view: View } => {
+  // The foe that downed him most becomes his nemesis; the nemesis slain is forgiven (nemesis.ts).
+  const next = grudge ? settleNemesis(record(c, w, stars), w, grudge) : record(c, w, stars);
   return { c: next, view: viewOf('map', next) };
 };
 

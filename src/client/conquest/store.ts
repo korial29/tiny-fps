@@ -1,5 +1,6 @@
 // The conquest kept in the browser (the user, 2026-12-16): a return to the page goes on where it
 // was left. Anything unreadable or inconsistent is no conquest at all.
+import { RANK_MAX } from '../../shared/rank/data';
 import { CAPITAL, FACTIONS, NEUTRAL, SKILLS, TERRITORIES } from './data';
 import { STAR_MAX } from './stars';
 import type { Cause, Change, Conquest, Pending, Phase } from './types';
@@ -122,6 +123,17 @@ export const parse = (v: unknown): Conquest | undefined => {
   };
   if (whole(c.broke, 1, TURNS)) {
     out.broke = c.broke;
+  }
+  const n = c.nemesis;
+  if (
+    n &&
+    typeof n.name == 'string' &&
+    n.name.length > 0 &&
+    n.name.length < 40 &&
+    FACTIONS.includes(n.role) &&
+    whole(n.rank, 1, RANK_MAX)
+  ) {
+    out.nemesis = { name: n.name, role: n.role, rank: n.rank };
   }
   if (c.looks && typeof c.looks == 'object') {
     const looks = Object.entries(c.looks).filter(

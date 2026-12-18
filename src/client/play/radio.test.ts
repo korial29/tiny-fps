@@ -106,7 +106,12 @@ describe('the radio over the renderer', () => {
     resize(320, 200);
     vi.stubGlobal('devicePixelRatio', 1);
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((kind: string) =>
-      kind == 'webgl2' ? fakeGl(gl.calls, () => ({})) : { drawImage: () => {} }) as never);
+      kind == 'webgl2'
+        ? fakeGl(gl.calls, () => ({}))
+        : {
+            drawImage: () => {},
+            getImageData: () => ({ data: new Uint8ClampedArray(4) }),
+          }) as never);
   });
   afterEach(() => {
     vi.restoreAllMocks();

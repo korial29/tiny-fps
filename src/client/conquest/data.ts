@@ -210,6 +210,16 @@ export const MATCH_TIME = 300;
 export const RANK_SPREAD: readonly number[] = [-2, -1, 0, 0, 1];
 
 /**
+ * The XP of a won match grows with the matches won in a row before it (the main session on the
+ * user's delegation, 2026-12-18): +10 % a win, up to +50 % at 5 wins; a defeat resets the count.
+ */
+export const STREAK_XP = { step: 0.1, max: 5 } as const;
+
+/** The XP bonus of a match played after `streak` wins in a row, as a fraction (0.3 = +30 %). */
+export const streakBonus = (streak: number): number =>
+  STREAK_XP.step * Math.min(Math.max(streak, 0), STREAK_XP.max);
+
+/**
  * Escalation: the bots grow with the territories the player holds (3 at the start): a tier per
  * threshold reached. Holding 6 or more is tier 1, 9 or more tier 2. Holding rather than having
  * taken makes losing ground ease the next fight.

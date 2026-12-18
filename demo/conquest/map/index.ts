@@ -12,6 +12,8 @@ import {
 } from '../../../src/client/conquest/data';
 import { done, targets } from '../../../src/client/conquest/state';
 import type { Change, Conquest } from '../../../src/client/conquest/types';
+import { loadProfile } from '../../../src/client/profile/store';
+import { rankOf } from '../../../src/shared/rank/ladder';
 import { ambient } from './ambient';
 import { FLASH_RATE, H, W } from './data';
 import {
@@ -27,6 +29,7 @@ import {
   stillCanvas,
 } from './draw';
 import { CAUSE_COLOURS } from './icons';
+import { targetLines } from './tip';
 import {
   hurriedStart,
   lengthOf,
@@ -53,6 +56,8 @@ export interface ConquestMap {
 export interface MapOptions {
   /** A target picked, by its territory id. */
   onPick?: (id: string) => void;
+  /** The player's rank, for the foes' ranks on a target's tip; the saved profile's by default. */
+  rank?: () => number;
 }
 
 const nameOf = (id: string): string =>
@@ -73,7 +78,7 @@ const fit = (room: number): number => {
 export const createConquestMap = (
   host: HTMLElement,
   conquest: Conquest,
-  { onPick }: MapOptions = {},
+  { onPick, rank = () => rankOf(loadProfile().xp) }: MapOptions = {},
 ): ConquestMap => {
   const a = areas();
   const root = document.createElement('div');
@@ -147,7 +152,10 @@ export const createConquestMap = (
       tip.hidden = true;
     } else {
       const p = a.anchors[i];
-      tip.textContent = `${nameOf(IDS[i])} · ${ownerText(i)}${offered.has(i) ? ' · attack' : ''}${forecast?.index == i ? ` · ${forecast.text.toLowerCase()}` : ''}`;
+      const head = `${nameOf(IDS[i])} · ${ownerText(i)}${offered.has(i) ? ' · attack' : ''}${forecast?.index == i ? ` · ${forecast.text.toLowerCase()}` : ''}`;
+      tip.textContent = offered.has(i)
+        ? [head, ...targetLines(c, IDS[i], rank())].join('\n')
+        : head;
       tip.style.left = `${(p.x / W) * 100}%`;
       tip.style.top = `${(p.y / H) * 100}%`;
       // Kept inside the frame: shifted off the sides, under the point near the top.

@@ -3,8 +3,8 @@ import { attack, begin, rulesOf, targets } from '../../src/client/conquest/state
 import { FACTIONS } from '../../src/client/conquest/data';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
-import { briefingOf, objectiveOf, quitNoteOf, sceneOf } from './briefing';
-import { FACTION_INTRO, NO_PERK, PERK_WORDS } from './story';
+import { briefingOf, objectiveOf, quitNoteOf, sceneOf, streakLineOf } from './briefing';
+import { FACTION_INTRO, NO_PERK, PERK_WORDS, STREAK_ADVICE } from './story';
 
 const c = begin(ROLE.MARINE, 3, 29);
 
@@ -106,5 +106,27 @@ describe('the briefing', () => {
     expect(
       (['deathmatch', 'survival', 'ctf'] as const).map(m => objectiveOf(m).split(' ')[0]),
     ).toEqual(['Finish', 'Hold', 'Score']);
+  });
+});
+
+describe('the streak advice', () => {
+  const at = (streak: number, broke = 0) => streakLineOf({ streak, broke });
+  it('speaks from two wins, by steps, and after a long streak is broken', () => {
+    expect(at(0)).toBe('');
+    expect(at(1)).toBe('');
+    expect(at(2)).toBe(STREAK_ADVICE.two);
+    expect(at(3)).toBe(STREAK_ADVICE.three);
+    expect(at(4)).toBe(STREAK_ADVICE.three);
+    expect(at(5)).toBe(STREAK_ADVICE.five);
+    expect(at(9)).toBe(STREAK_ADVICE.five);
+    expect(at(0, 3)).toBe(STREAK_ADVICE.broke);
+    expect(at(0, 2)).toBe('');
+  });
+  it('ends the briefing advice', () => {
+    const c = {
+      ...attack(begin(FACTIONS[0], 3, 7), begin(FACTIONS[0], 3, 7).offered[0]),
+      streak: 2,
+    };
+    expect(briefingOf(c).advice.endsWith(STREAK_ADVICE.two)).toBe(true);
   });
 });

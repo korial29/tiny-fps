@@ -35,6 +35,21 @@ describe('conquest start', () => {
     expect([c.turn, c.phase, over(c), done(c)]).toEqual([0, 'pick', false, false]);
   });
 
+  it('counts the wins in a row, resets on a defeat and remembers the streak it ended', () => {
+    let c = begin(ROLE.MARINE, 1, 3);
+    for (let i = 0; i < 3; i++) {
+      c = record(attack(c, targets(c)[0]), true);
+      while (c.phase == 'fight') {
+        c = record(c, true);
+      }
+    }
+    expect(c.streak).toBeGreaterThanOrEqual(3);
+    const n = c.streak;
+    c = record(attack(c, targets(c)[0]), false);
+    expect(c.streak).toBe(0);
+    expect(c.broke).toBe(n);
+  });
+
   it('offers 2 or 3 adjacent territories he does not own', () => {
     for (const role of FACTIONS) {
       for (let seed = 0; seed < 30; seed++) {

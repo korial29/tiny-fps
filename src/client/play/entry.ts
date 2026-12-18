@@ -238,6 +238,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         drawn,
         progress,
         opts.pacing !== false,
+        opts.xpBonus,
       );
       // The game first in its container, the loading screen over it.
       container.append(loader.el);

@@ -94,6 +94,18 @@ describe('conquest store', () => {
     expect(() => clear(none)).not.toThrow();
   });
 
+  it('keeps the win streak, and loads an older save as 0', () => {
+    let c = begin(ROLE.MARINE, 1, 3);
+    c = record(attack(c, targets(c)[0]), true);
+    expect(c.streak).toBe(1);
+    expect(parse(JSON.parse(JSON.stringify(c)))?.streak).toBe(1);
+    const old = JSON.parse(JSON.stringify(c));
+    delete old.streak;
+    expect(parse(old)?.streak).toBe(0);
+    old.streak = -2;
+    expect(parse(old)?.streak).toBe(0);
+  });
+
   it('keeps the forecast, and loads an older save without one', () => {
     const c = begin(ROLE.MARINE, 1, 3);
     expect(c.forecast).toBeDefined();

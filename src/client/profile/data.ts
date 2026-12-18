@@ -77,6 +77,7 @@ export const WORDS = {
     wave: 'Waves held',
     match: 'Match played',
     win: 'Victory',
+    streak: 'Winning streak',
     loss: 'Defeat',
   },
 } as const;

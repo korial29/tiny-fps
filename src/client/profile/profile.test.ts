@@ -73,6 +73,21 @@ describe("a match's XP", () => {
     expect(run.total()).toBe(p.xp());
   });
 
+  it('adds the streak bonus to a won match only, as a line of its own', () => {
+    const [won, lost] = [createProfile(memory()), createProfile(memory())];
+    const a = createRun(won, undefined, 0.3);
+    a.deed('frag', 3);
+    a.end('win');
+    const base = 3 * XP.FRAG + XP.MATCH + XP.WIN;
+    expect(a.xp('streak')).toBe(Math.round(0.3 * base));
+    expect(a.count('streak')).toBe(1);
+    expect(a.total()).toBe(won.xp());
+    const b = createRun(lost, undefined, 0.3);
+    b.deed('frag', 3);
+    b.end('loss');
+    expect(b.xp('streak')).toBe(0);
+  });
+
   it("settles from the host's tally what the live count missed, once", () => {
     const p = createProfile(memory());
     const run = createRun(p);

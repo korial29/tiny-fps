@@ -7,7 +7,7 @@ import { MAPS } from '../../src/shared/maps';
 import { MODES } from '../modes';
 import { CAPTURES, FRAGS, MATCH_TIME, SURVIVE_WAVES } from '../../src/client/conquest/data';
 import { perksOf } from '../../src/client/conquest/perks';
-import { ADVICE, FOE, HEADLINE, NO_PERK, PERK_WORDS } from './story';
+import { ADVICE, FOE, HEADLINE, NO_PERK, PERK_WORDS, STREAK_ADVICE } from './story';
 import type { SCENE_LABELS } from './story';
 
 export interface Briefing {
@@ -42,6 +42,18 @@ export const sceneOf = (p: Pending): BriefingScene =>
 /** The advisor's line for a pending match. */
 const adviceOf = (p: Pending): string =>
   p.kind == 'attack' ? (p.enemy === undefined ? ADVICE.neutral : ADVICE.attack) : ADVICE[p.kind];
+
+/** The advisor's extra line on the streak: 2 wins, 3 or 4, 5 or more; after a defeat that ended 3 or more. */
+export const streakLineOf = (c: Pick<Conquest, 'streak' | 'broke'>): string =>
+  c.streak >= 5
+    ? STREAK_ADVICE.five
+    : c.streak >= 3
+      ? STREAK_ADVICE.three
+      : c.streak == 2
+        ? STREAK_ADVICE.two
+        : (c.broke ?? 0) >= 3
+          ? STREAK_ADVICE.broke
+          : '';
 
 /** The foe in words: a rival faction by its name, else the mercenaries, raiders or rebels. */
 const foeOf = (p: Pending): string =>
@@ -102,7 +114,7 @@ export const briefingOf = (c: Conquest): Briefing => {
     objective: objectiveOf(p.mode),
     foe: foeOf(p),
     bots: botsOf(p.mode, rules.bots!),
-    advice: adviceOf(p),
+    advice: [adviceOf(p), streakLineOf(c)].filter(Boolean).join(' '),
     stake: stakeOf(c, p),
     bonuses: bonusesOf(c),
   };

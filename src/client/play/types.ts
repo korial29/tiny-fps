@@ -51,6 +51,11 @@ export interface TinyFpsOptions {
    * the join: only a ranked room plays them. None by default.
    */
   perks?: Perk[];
+  /**
+   * The conquest's win streak bonus on a won match's XP, a fraction (conquest/data.ts streakBonus();
+   * the main session on the user's delegation, 2026-12-18). None by default.
+   */
+  xpBonus?: number;
   /** A line under the pause menu's Quit, to warn of what it costs. None by default. */
   quitNote?: string;
   /**

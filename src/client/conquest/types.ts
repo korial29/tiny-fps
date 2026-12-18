@@ -41,6 +41,10 @@ export interface Conquest {
   pending?: Pending;
   /** The event the enemies prepare for this turn's enemy phase, shown on the map; absent in older saves or when none is possible. */
   forecast?: Pending;
+  /** The matches won in a row, attacks and defences (data.ts STREAK_XP); a defeat resets it. Absent in older saves: 0. */
+  streak: number;
+  /** The streak the last defeat ended (0 after a win or a defeat with no streak), for the advisor. */
+  broke?: number;
   /** The faction holding each territory id, or NEUTRAL. */
   owners: Record<string, number>;
   /** The turn the player took each territory he took (by attack); dropped when he loses it. */

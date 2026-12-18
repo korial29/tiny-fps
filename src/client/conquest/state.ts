@@ -111,6 +111,7 @@ export const begin = (
     offered: [],
     owners: start(),
     taken: {},
+    streak: 0,
     log: [[]],
   };
   c.offered = offer(c);
@@ -155,6 +156,9 @@ export const record = (c0: Conquest, win: boolean): Conquest => {
     c.looks = { ...c.looks, [regionOf(p.territory)]: look };
   }
   c.pending = undefined;
+  // Wins in a row: the next match's XP bonus (STREAK_XP). A defeat remembers the streak it ended.
+  c.broke = win ? 0 : c.streak;
+  c.streak = win ? c.streak + 1 : 0;
   if (p.kind == 'attack') {
     if (win) {
       give(c, p.territory, c.role, 'attack');

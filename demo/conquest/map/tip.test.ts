@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CAPITAL,
+  FACTIONS,
+  FACTION_NAMES,
+  NEUTRAL,
+  TERRITORIES,
+} from '../../../src/client/conquest/data';
+import { begin } from '../../../src/client/conquest/state';
+import { targetLines } from './tip';
+
+describe('the target tip', () => {
+  const c = begin(FACTIONS[0], 3, 7);
+  const rival = FACTIONS[1];
+  const capital = CAPITAL[rival];
+  const free = TERRITORIES.find(t => c.owners[t.id] == NEUTRAL)!.id;
+
+  it('says the match, the foes and the rank range around the player', () => {
+    const l = targetLines(c, free, 5);
+    const text = l.join('|');
+    expect(l.length).toBeGreaterThanOrEqual(2);
+    expect(l[1]).toMatch(/foes? · rank 3-6$/);
+    expect(l[0]).toBe('Mercenaries deathmatch');
+    expect(text).not.toContain('XP');
+  });
+
+  it('clamps the ranks to 1..10', () => {
+    expect(targetLines(c, capital, 1)[1]).toContain('rank 1-2');
+    expect(targetLines(c, capital, 10)[1]).toContain('rank 8-10');
+  });
+
+  it('names a rival capital and its faction, counts the team foes', () => {
+    const l = targetLines(c, capital, 4);
+    expect(l[0]).toBe(`${FACTION_NAMES[rival]} capture the flag`);
+    expect(l[1]).toMatch(/^2 foes/);
+    expect(l).toContain('Capital: their faction surrenders');
+  });
+
+  it('adds the streak bonus when wins run, capped at 50 %', () => {
+    expect(targetLines({ ...c, streak: 3 }, capital, 4).at(-1)).toBe('+30 % XP (3 wins in a row)');
+    expect(targetLines({ ...c, streak: 9 }, capital, 4).at(-1)).toContain('+50 % XP');
+  });
+});

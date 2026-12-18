@@ -103,6 +103,7 @@ export const parse = (v: unknown): Conquest | undefined => {
     return undefined;
   }
   const { role, skill, seed, rng, turn, phase, offered, owners, taken, log } = c;
+  const streak = whole(c.streak, 0, TURNS) ? c.streak : 0;
   const out: Conquest = {
     role,
     skill,
@@ -113,10 +114,14 @@ export const parse = (v: unknown): Conquest | undefined => {
     offered: [...offered],
     owners: Object.fromEntries(TERRITORIES.map(t => [t.id, owners[t.id]])),
     taken: { ...taken },
+    streak,
     log: log.map(t =>
       t.map(e => ({ territory: e.territory, from: e.from, to: e.to, cause: e.cause })),
     ),
   };
+  if (whole(c.broke, 1, TURNS)) {
+    out.broke = c.broke;
+  }
   if (c.looks && typeof c.looks == 'object') {
     const looks = Object.entries(c.looks).filter(
       ([k, v]) => TERRITORIES.some(t => t.region == k) && typeof v == 'string' && v.length < 40,

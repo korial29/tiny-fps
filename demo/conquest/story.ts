@@ -36,6 +36,14 @@ export const ADVICE = {
   uprising: 'The people we conquered have risen against us. Put the rebellion down.',
 } as const;
 
+/** The advisor's line after wins in a row, and after a defeat that ended three or more (2026-12-18). */
+export const STREAK_ADVICE = {
+  two: 'Two wins in a row. Three would shake them.',
+  three: 'Three in a row! The troops believe in you, and the XP flows.',
+  five: 'Five wins and counting: the whole planet knows your name. Do not stumble now.',
+  broke: 'The streak is broken. Shake it off: the next win starts a new one.',
+} as const;
+
 /** What the player's foe is called in the briefing, for a match that is not against a rival faction. */
 export const FOE = { neutral: 'Mercenaries', raid: 'Xenomorphs', uprising: 'Rebels' } as const;
 

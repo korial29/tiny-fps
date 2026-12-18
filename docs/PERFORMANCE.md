@@ -902,6 +902,52 @@ Not measured: a glory kill on cue (above), and astronaut spots on a map without 
 first real runs should be checked against the shots harness and moved to the costliest views by adding
 cameras under new names.
 
+#### Monkey testing
+
+`--monkey` (the user, 2026-12-18: "do monkey testing and isolate the big frame losses") plays a real
+match of nine, bots fighting, with the own player driven by seeded random inputs instead of fixed
+cameras: the drops a player meets, not the ones a camera was set up to find.
+
+- **Inputs.** A plan from `--seed` (`plan()` in `demo/perf-monkey-plan.ts`): goals of 8 to 20 s (the
+  nearest fight between two foes, the highest runner, a roaming direction, and on a map with ships a
+  ship, 30 to 50 s, boarded then flown), each cut into actions of 1 to 3 s (walk toward it, strafe and
+  fire at the nearest foe, jump, slide, dash, look round up to the sky and down to the feet, fire, switch
+  weapons by the wheel or a digit; in the ship fly, climb, dive, turn, fire, then leave). The page
+  (`demo/perf-monkey.ts`) presses them through the game's own input path: `KeyboardEvent.code` keys,
+  mouse moves, buttons and the wheel on the document; never a camera moved by hand. On foot it walks the
+  bots' own nav path (`path()` of `src/shared/nav.ts`), round walls and through doors. The same seed
+  plans the same steps; only the aim follows the match (where the fight is, where the foe stands), so
+  a replay presses the same keys in the same order, not to the millimetre the same place. The client's
+  `Math.random` is seeded too (harness page only). The seed is printed; `--minutes 3` a map by default.
+- **As players play (2026-12-18).** Chrome under vsync and the game's pacing on (`?pacing=1`), unlike
+  the other modes: uncapped, the JavaScript runs ahead of the GPU, its queue fills, and every 5 to 7
+  frames `bufferSubData` blocks 14 to 17 ms waiting for it (JS about 7 ms, GPU about 10 ms in Fine on
+  Tranquility): long frames the harness makes. Capped, the same scenes held 16.7 ms with no long frame.
+  `--uncapped` keeps the other modes' flags. Pixel art in Fine by default (`--no-pixel`, `--art`).
+- **Drops** (`Detector`, run in the page as frames come, allocation-free): a frame interval (from
+  `performance.now()` at each callback, as the probe reads it) of two refresh intervals or more (over
+  1.5 times the rolling median of 120 frames, so over 25 ms at 60 Hz); long frames within 0.5 s are one
+  drop, a `burst` when three or more. Uncapped: over twice the median (`spike`), over 16.7 ms while the
+  median is under it (`slow`), or 3 of 10 frames over 1.5 times it (`burst`). Each drop keeps the seed and
+  game second, the plan's step, the place, look and seat of the player, the runners within 30 m, what
+  happened from 2 s before (downs and own kills, blasts and their distance, switches, boarding: the page
+  wraps the room's `harm()` and `boom()`), a screenshot (`<out>/<stamp>-monkey/shots/<map>/`, at most 40,
+  a second apart; the 600 ms after each are not judged) and the CPU and GPU of its worst frame (the worse
+  of the two callbacks around it, the worst GPU query of the three frames up to it).
+- **Isolate.** After the run, the seed is replayed `--tries` times (2) up to the last of the ten worst
+  drops, their seconds recorded: a drop with one in the replays within 1.5 s, in at least half of them,
+  `repeats`; else `once`. Each drop prints its command: `--monkey --seed n --from <s> --to <s>` plays the
+  seed up to `to` and records `from`..`to` alone, 3 times by default, grouping the drops by time.
+- **Report.** A block a map: the frame median, p99, long frames (over 20 ms) and frames over 16.7 ms of
+  the whole run, the CPU and GPU medians, then the ten worst drops (frame ms and times the median, CPU,
+  GPU, time, goal and action, runners near, what happened, place, repeats or once, screenshot, replay).
+  `report.json` beside it keeps every drop, the event log and the plan.
+
+```bash
+npm run perf -- --monkey --maps tranquility --seed 1                    # 3 min, then 2 replays
+npm run perf -- --monkey --maps tranquility --seed 1 --from 38 --to 44  # one drop, 3 times
+```
+
 ### Keep the Mac awake, and how many rounds
 
 - **Run every browser measurement under `caffeinate`**: `caffeinate -dimsu <command>` keeps the

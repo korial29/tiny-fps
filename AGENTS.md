@@ -294,6 +294,9 @@ What a measure looks at (the user, 2026-12-18):
 - Change scene often (about 5 s a scene, about 10 minutes a run), keep
   movement in view, check one screenshot a scene, and never measure a camera
   facing a static wall.
+- One game tab at a time, never more: before each measure, check that
+  exactly one game page runs in the test Chrome, close each page after its
+  play or replay, and discard any number taken while another one ran.
 - On a big frame drop, stop the sweep, replay the scene until it repeats,
   then find the cause and fix it: the `perf` agent reports the replayable
   scene, and the `render-engineer` finds the cause and fixes it.

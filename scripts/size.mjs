@@ -211,7 +211,9 @@ const LAZY = {
   // 36,096 B: +640 B for the scenery drawn from a map's crater (moonscape reads craterOf(def), the
   // rift built by riftOf(), a generated moon's regolith tint; 35,557 B measured locally, room left
   // for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-16).
-  tranquility: 36_096,
+  // 36,608 B: +512 B for the generated moon's rock shelves (moonscape/rocks.ts shelf(); CI read
+  // 36,168 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-18).
+  tranquility: 36_608,
   // 14,464 B: the wreck's cockpit, troop seats and canopy glass (the user, 2026-11-26).
   // 15,616 B: Landfall's headland of granite blocks and the granite's shader, out of the main bundle (the user, 2026-11-26).
   // 15,744 B: the camps' torn tents, wooden poles and battens, the steel containers (the user, 2026-11-26).

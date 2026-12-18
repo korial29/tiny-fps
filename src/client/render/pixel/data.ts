@@ -1,4 +1,5 @@
-// The pixel-art mode's numbers (render/pixel/).
+// The pixel-art mode's numbers (render/pixel/). The Comic look and the Auto grain were deleted
+// (the user, 2026-12-18): the pixel mode alone is improved, in three qualities (options/pixel.ts).
 
 /**
  * CSS pixels to an art pixel, along each side: 2, as the merged demo (demo/pixel.html, scale 2)
@@ -77,9 +78,8 @@ export const FADE_FAR = 140;
  * width, and inks where the sum passes 1, its border smoothed over one canvas pixel. The
  * width, in CSS pixels: INK_WIDE up to INK_CLOSE metres, thinning to INK_THIN at INK_DISTANT, then
  * the fade above. Under a device pixel the line keeps that width and lightens instead.
- * Then thin (the user, 2026-12-17: "a thin line for the pixel mode, a stronger one for the comic
- * mode"; 5 px read forced, hard to read in a match): 1.5 px near, the comic's COMIC_INK above it.
- * INK_THIN keeps a fifth of INK_WIDE: edges.ts thins the comic's lines by that same share.
+ * Then thin (the user, 2026-12-17; 5 px read forced, hard to read in a match): 1.5 px near.
+ * INK_THIN keeps a fifth of INK_WIDE.
  */
 export const INK_WIDE = 1.5;
 export const INK_THIN = 0.3;
@@ -249,132 +249,3 @@ export const MARGIN = 1;
  * would turn the picture about its centre by many pixels at its edges.
  */
 export const PITCH_COS = 0.5;
-
-/**
- * The Auto grain (auto.ts, options/pixel.ts AUTO; the user, 2026-12-16): the GPU's time a frame,
- * timed from AUTO_WARM frames into a match (the programs linked, the textures up) over AUTO_FRAMES
- * frames, its AUTO_SHARE quantile taken. A grain's cost is that time scaled by its pixels against
- * the measured grain's (Fine at 4 times Coarse's pixels went from 4.6 to 19 ms up close on
- * Landfall, 2026-12-16: nearly all of it scales). Until 2026-12-18 one grain served every map:
- * the finest whose cost stayed under 8 ms, Coarse before the first measure, one coarser after a
- * match over 12 ms.
- * Per map since 2026-12-18 (options/pixel.ts AUTO): each map starts in Fine and the whole match is
- * watched, window after window of AUTO_FRAMES frames. A window whose frames miss 60 Hz (more than
- * AUTO_MISS_SHARE of them over AUTO_MISS_MS) while the GPU is loaded (over AUTO_DOWN ms) steps the
- * map one grain coarser. AUTO_CALM windows in a row without a missed frame (AUTO_CALM_SHARE at
- * most) and with the finer grain's cost, scaled by its pixels, under AUTO_BUDGET step it back one
- * finer. Both from the map's next match. Measured on Landfall under vsync (monkey, seed 1, 2 min,
- * 2026-12-18): Fine, Medium and Coarse all ran at 16.7 ms a frame, with 3, 6 and 6 frames over 20
- * ms out of 7 200, while the GPU's time read 21, 17.2 and 14.6 ms (the GPU clocks down): the time
- * alone would have stepped every map down for nothing.
- */
-export const AUTO_WARM = 180;
-export const AUTO_FRAMES = 300;
-export const AUTO_SHARE = 0.75;
-export const AUTO_BUDGET = 12;
-export const AUTO_DOWN = 12;
-export const AUTO_CALM = 6;
-/** A frame that missed 60 Hz: its interval over 20 ms (a refresh skipped, past the jitter). */
-export const AUTO_MISS_MS = 20;
-/** The share of a window's frames that, missed, steps the grain coarser: 15 of 300. */
-export const AUTO_MISS_SHARE = 0.05;
-/** The share of missed frames a calm window allows: 3 of 300 (a kill's or a spawn's hitch). */
-export const AUTO_CALM_SHARE = 0.01;
-
-// The comic look (render/pixel/comic.ts; the user, 2026-12-17): the pixel mode's pipeline and
-// grain, scaled up smooth, after a comic-shaded FPS the user gave as reference (second pass, same
-// day: "afraid the black lines will be too thick"): thin, even ink and many inner lines, two or
-// three soft flat tones, natural colours; halftone dots and hatching kept, but discreet.
-
-/**
- * Its cel shading (bands.ts Cel): COMIC_BANDS bands of the sun's light, fewer and wider than the
- * pixel mode's (flat cel areas), lifted by COMIC_LIFT, the shadow band's ambient times
- * COMIC_SHADOW; the smooth scale-up softens their edges. Under 1, so the cast shadows (no sun:
- * 0 + COMIC_LIFT floored) stay in the shadow band; at 1 they rose into the middle one.
- */
-export const COMIC_BANDS = 3;
-/**
- * CSS pixels to an art pixel in the comic look: 1, full resolution, whatever the Pixel size
- * option or Auto chose (those keep the pixel mode's grain). The user, 2026-12-17, chose it knowing
- * that the Fine grain cost about +15 ms of GPU up close on Landfall and Seraphfall (measured
- * 2026-12-16): the comic's thin lines and detail need it.
- */
-export const COMIC_ART = 1;
-export const COMIC_LIFT = 0.95;
-export const COMIC_SHADOW = 0.9;
-/** The saturation times COMIC_SAT, in the scale-up pass: about natural (1.4 read garish next to the reference). */
-export const COMIC_SAT = 1.1;
-/**
- * The ink's widest line, in CSS pixels: a silhouette near (7 in the first pass read too heavy),
- * stronger than the pixel mode's INK_WIDE (1.5, the user, 2026-12-17), and its colour, near black.
- */
-export const COMIC_INK = 2.75;
-/**
- * The width share the edges pass marks (edges.ts: 1 on an outline, COMIC_LINES.creaseInk on a
- * crease, less with the distance) to the power COMIC_INK_CURVE: the inner lines come out thinner
- * than the silhouettes, about 1 to 1.5 CSS pixels.
- */
-export const COMIC_INK_CURVE = 1.2;
-export const COMIC_INK_DARK = 0.05;
-export const COMIC_INK_SAT = 0.5;
-/**
- * The Gaussian the ink is summed from, in art pixels (the pixel mode's INK_SIGMA is 0.9): wider, so
- * a thin line follows the shape's slope rather than the art pixels' stairs.
- */
-export const COMIC_INK_SIGMA = 1.3;
-/**
- * The comic look's lines (edges.ts Lines): many inner lines, as the reference's every panel edge,
- * rim and bevel. Creases from a turn of 1 - cos 20 degrees on the map and 1 - cos 28 on a body
- * (the pixel mode's 32 and 40), drawn at COMIC_CREASE_INK of the outline's width; outlines on a
- * smaller depth step. The fade with the distance stays the pixel mode's, 50 to 140 m.
- */
-export const COMIC_CREASE_MIN = 0.06;
-export const COMIC_CREASE_BODY = 0.12;
-export const COMIC_CREASE_INK = 0.55;
-export const COMIC_OUTLINE_STEP = 0.04;
-export const COMIC_OUTLINE_REL = 0.02;
-/**
- * The lines where the colour jumps on the map (edges.ts colourLines(); the user, 2026-12-17: the
- * reference's detail lines on tile seams, panels and stripes): a channel apart by more than
- * COLOUR_STEP on one surface and in one band (0.1 drew the textures' grain as specks), or a thin
- * dark line in it (a grout, a seam), darker than both sides by COLOUR_RIDGE of luminance, which
- * keeps the tiles' seams unbroken (0.045 brought the grain's specks back); drawn COLOUR_INK of the outline's width, about 1 CSS pixel.
- */
-export const COLOUR_STEP = 0.16;
-export const COLOUR_RIDGE = 0.06;
-export const COLOUR_INK = 0.4;
-/**
- * They fade out from COLOUR_NEAR to COLOUR_FAR metres (the user, 2026-12-17: no black specks on
- * the far floor): sooner than the creases (FADE_*, 50 to 140 m): past about 20 m Highline's tiles
- * are a few pixels and their seams broke into specks (camp_red; 12 to 28 m still left grey ones).
- */
-export const COLOUR_NEAR = 8;
-export const COLOUR_FAR = 20;
-/**
- * The halftone (Ben-Day) dots, discreet (the reference has none; the user asked for them): a grid
- * turned 45 degrees, DOT_PERIOD CSS pixels from dot to dot, only in the shadow band (cast shadows
- * and the darkest tone), a dot's radius up to DOT_MAX of the period, the colour under it times
- * DOT_DARK. None on the bodies (their faces and skin), the sky or the sea. They thin out from
- * DOT_NEAR to DOT_FAR metres, where a dot would be a speck over a few art pixels.
- */
-export const DOT_PERIOD = 4;
-export const DOT_MAX = 0.36;
-export const DOT_DARK = 0.62;
-export const DOT_NEAR = 30;
-export const DOT_FAR = 80;
-/**
- * On a face that stands (its normal's height under 0.5; the floors and roofs over 0.8 keep it
- * whole) the dots take DOT_WALL of their area and of their darkening (the user, 2026-12-17: the
- * boxes' sides read too busy); the cast shadows on the floor keep theirs.
- */
-export const DOT_WALL = 0.45;
-/**
- * The hatching, in deep shade only: lines at 45 degrees, the other way from the dots' grid,
- * HATCH_PERIOD CSS pixels apart, up to HATCH_WIDE wide, in the shadow band where the colour's
- * value (its brightest channel: a saturated red's luminance is low, its value not) falls under
- * HATCH_VALUE, wider as it darkens; the colour under a line times HATCH_DARK.
- */
-export const HATCH_PERIOD = 5;
-export const HATCH_WIDE = 1;
-export const HATCH_VALUE = 0.25;
-export const HATCH_DARK = 0.45;

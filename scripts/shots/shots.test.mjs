@@ -263,15 +263,6 @@ describe('--pixel', () => {
   });
 });
 
-describe('--comic', () => {
-  it('is a flag, taking no value', () => {
-    expect(parseArgs(['--comic', '--target', 'highline'])).toEqual({
-      comic: true,
-      target: 'highline',
-    });
-  });
-});
-
 describe('a played move', () => {
   // demo/shots.ts draws the runner in the yard (--move) or on the map (standing): fill.ts dresses
   // him by the world's flags, so both scenes must carry the same ones (armour, kit, helmets).

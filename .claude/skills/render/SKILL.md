@@ -6,7 +6,7 @@ description: Run one tiny-fps rendering defect or speed-up end to end - /render 
 # /render <target> <defect>
 
 One rendering concern (a shader, a material, a render mode, a level of detail,
-an engine cost) on a target (a map, a role, the pixel or comic mode). Routing
+an engine cost) on a target (a map, a role, the pixel mode). Routing
 is in `CLAUDE.md` ("Delegating to subagents"); the rules are in
 `docs/PERFORMANCE.md` ("Rules for every change", "The hard limits", "Map
 scenery"). The main session orchestrates; the `render-engineer` edits.

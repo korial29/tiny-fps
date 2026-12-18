@@ -13,7 +13,7 @@ export const artSize = (w: number, h: number, art = ART): [number, number] => [
 
 /**
  * The scene's target for that canvas (Targets.low): its art pixels at the Options tab's grain
- * (pixelSize(), read each frame: a change rebuilds the targets; `art` another, the comic look's) and MARGIN more past each side,
+ * (pixelSize(), read each frame: a change rebuilds the targets) and MARGIN more past each side,
  * which the resolve's shift brings into view (turn.ts). An empty canvas draws nothing.
  */
 export const drawnSize = (w: number, h: number, art = pixelSize()): [number, number] => {

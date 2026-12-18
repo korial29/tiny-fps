@@ -243,7 +243,7 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
     'Game',
     [
       ['M', 'mute', 'KeyM'],
-      ['P', 'render: Classic, Pixel or Comic, in turn', 'KeyP'],
+      ['P', 'render: Classic or Pixel, in turn', 'KeyP'],
       ['B', 'see through a bot’s eyes: its way, its goal; again for the next'],
       ['Esc', 'this screen'],
     ],

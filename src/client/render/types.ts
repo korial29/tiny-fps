@@ -58,8 +58,6 @@ export interface Art {
    * left over.
    */
   lens?: (yaw: number, pitch: number, roll: number, tan: number, h: number) => Vec3;
-  /** Called at the start of each frame the match draws (not a picture's): the Auto grain's measure (pixel/auto.ts). */
-  begin?: () => void;
 }
 
 /** The step that turns the scene's target into the picture on the canvas (Offscreen.resolve). */
@@ -155,9 +153,8 @@ export interface Renderer {
   /**
    * The pixel-art mode on or off (render/pixel/, its own chunk, loaded on the first call): the scene
    * drawn at one art pixel to 2 CSS pixels, without MSAA, and scaled up to the canvas unfiltered.
-   * Off puts the classic targets and resolve back. `comic`: the comic look on that pipeline
-   * (render/pixel/comic.ts; the user, 2026-12-17). Resolves once it is in place.
+   * Off puts the classic targets and resolve back. Resolves once it is in place.
    */
-  pixel(on: boolean, comic?: boolean): Promise<void>;
+  pixel(on: boolean): Promise<void>;
   destroy(): void;
 }

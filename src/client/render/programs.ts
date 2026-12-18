@@ -11,14 +11,12 @@ import type { FlatMaterial } from './detail/flat';
  * The flags of a program's twins (Programs.use): each one a twin of a variant is linked with,
  * cached per variant and per set of flags. VISION: a xenomorph's or the Hunter's vision (VISION in
  * FRAG). PIXEL: the pixel-art mode, its code handed in by the mode's chunk (Programs.pix) and put at
- * the shaders' PIXEL_LIGHT and PIXEL_OUT (shader/pieces.ts). COMIC: with PIXEL, the comic look's
- * take on that code (render/pixel/comic.ts; the user, 2026-12-17), its own twins.
+ * the shaders' PIXEL_LIGHT and PIXEL_OUT (shader/pieces.ts).
  */
 export const VISION = 1;
 export const PIXEL = 2;
-export const COMIC = 4;
 /** The flags a restored context and a vision frame keep: the frame's render. */
-const LOOK = PIXEL | COMIC;
+const LOOK = PIXEL;
 
 /**
  * The flags each kind never takes, whatever the frame's: the shadow maps' depth has no colour to
@@ -58,7 +56,7 @@ export interface Programs {
   flag: (flag: number, on: boolean) => void;
   /**
    * The PIXEL twins' code, handed in by the pixel mode's chunk (render/pixel/): the fragment
-   * shader's source made into the twin's for the map `def` and the twin's `flags` (COMIC), and the
+   * shader's source made into the twin's for the map `def` and the twin's `flags`, and the
    * uniforms that code adds.
    */
   pix:
@@ -168,7 +166,7 @@ export const createPrograms = (
   /** The flags whose twins are linked ahead (prime()): VISION once a runner of the roster sees. */
   let wanted = 0;
   /**
-   * Links the twins of every scene variant for the frame's render (PIXEL, COMIC) and, with the
+   * Links the twins of every scene variant for the frame's render (PIXEL) and, with the
    * flags `f` (VISION), the visions' for it: now and whenever the render changes (flag()), never
    * on the frame they are first drawn with.
    */
@@ -193,7 +191,7 @@ export const createPrograms = (
         live = undefined;
         use(plain);
       }
-      // A new render (the pixel mode, the comic look): the visions' twins for it too.
+      // A new render (the pixel mode): the visions' twins for it too.
       if (f & LOOK) {
         prime(0);
       }

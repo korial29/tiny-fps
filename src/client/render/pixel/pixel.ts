@@ -2,9 +2,8 @@
 // pixel to ART CSS pixels without MSAA, bloomed and graded there by the post program as the classic
 // picture is, its lines found on it from the G-buffer (gbuffer.ts, edges.ts), then scaled up to
 // the canvas (upscale.ts), which draws the lines' ink at its own resolution. Its light, haze and sky are cut into bands
-// in the programs' twins (bands.ts). The comic look (comic.ts) runs on the same targets, its own
-// twins (COMIC) and scale-up pass.
-import { COMIC, PIXEL } from '../programs';
+// in the programs' twins (bands.ts).
+import { PIXEL } from '../programs';
 import type { Programs } from '../programs';
 import type { Offscreen } from '../targets';
 import type { Resolve, Target } from '../types';
@@ -15,8 +14,6 @@ import { BAND_NAMES, bands } from './bands';
 import { NAMES, twin } from './gbuffer';
 import { artSize, drawnSize } from './size';
 import { createUpscale } from './upscale';
-import { COMIC_CEL, COMIC_EDGES, createComic } from './comic';
-import { createAuto } from './auto';
 import { createTurn, shown as onCanvas } from './turn';
 import type { Turn } from './turn';
 import {
@@ -24,7 +21,6 @@ import {
   BLOOM,
   BLOOM_GREY,
   BLOOM_STEPS,
-  COMIC_ART,
   PUFF_STEPS,
   SMOKE_BODY,
   TRACE,
@@ -94,35 +90,24 @@ const upscale = (
   lines: WeakMap<WebGLFramebuffer, Lines>,
   marks: ReturnType<typeof createMarks>,
   turn: Turn,
-  auto: ReturnType<typeof createAuto>,
 ): Resolve => {
   // Each pass links its program again after a restored context (T.reset()).
   const epoch = () => T.resets;
   const edges = createEdges(gl, epoch);
-  // The comic look's lines: the same pass, denser (comic.ts COMIC_LINES).
-  const comicEdges = createEdges(gl, epoch, COMIC_EDGES);
   const pass = createUpscale(gl, epoch);
-  const comic = createComic(gl, epoch);
   return (w, h, fx, under) => {
     T.plain(w, h, fx, under);
     // A classic picture's set (portrait() with the mode off) has no `out`: it drew into the canvas already.
     const { out } = T;
     const L = out && T.layers > 1 ? lines.get(T.msaa) : undefined;
     if (out && L) {
-      (turn.smooth ? comicEdges : edges)(out, L.gb, L.to, marks.teams, marks.axes);
+      edges(out, L.gb, L.to, marks.teams, marks.axes);
     }
     const shown = L?.to ?? out;
     if (shown) {
       const [x0, y0, x1, y1] =
         T.at ?? onCanvas(shown.w, shown.h, gl.drawingBufferWidth, gl.drawingBufferHeight, turn.off);
-      if (!T.at) {
-        auto.end();
-      }
-      // The comic look's pass where the set has its G-buffer (its bands); the frame's and the
-      // pictures' alike, smooth.
-      if (turn.smooth && L) {
-        comic(shown, L.gb, [x0, y0, x1, y1], true, turn.pan);
-      } else if ((UPSCALE && !T.at) || L) {
+      if ((UPSCALE && !T.at) || L) {
         // A picture's (Targets.at) too when it has lines: the pass draws their ink, its art pixels
         // kept square (way 0).
         pass(shown, [x0, y0, x1, y1], T.at ? 0 : UPSCALE, !!L);
@@ -146,13 +131,10 @@ export const picture = (w: number, h: number, art = ART) => {
 };
 
 /** Each renderer's frame marks and camera (its Offscreen's), made on the mode's first use. */
-const made = new WeakMap<
-  Offscreen,
-  [ReturnType<typeof createMarks>, Turn, ReturnType<typeof createAuto>]
->();
+const made = new WeakMap<Offscreen, [ReturnType<typeof createMarks>, Turn]>();
 
 /**
- * Turns the mode on or off, `comic` its comic look (the same targets, its own twins and pass): the
+ * Turns the mode on or off: the
  * frame's targets freed and a new set put in their place, which the
  * next frame builds at the scene's size (`low`, no MSAA, with a G-buffer) or the canvas's; the
  * resolve swapped to match, and the programs' PIXEL twins (the G-buffer's writes) used or not. A
@@ -164,24 +146,19 @@ export const pixel = (
   T: Offscreen,
   P: Programs,
   on: boolean,
-  comic = false,
 ): Marks | undefined => {
   let mine = made.get(T);
   if (!mine) {
-    made.set(T, (mine = [createMarks(), createTurn(), createAuto(gl)]));
+    made.set(T, (mine = [createMarks(), createTurn()]));
   }
-  const [marks, turn, auto] = mine;
+  const [marks, turn] = mine;
   if (on !== !!T.low) {
     T.swap().owned.forEach(free => free());
     // The pictures' sets too: drawn again in the new mode, at its sizes.
     T.asides.forEach(set => set.owned.forEach(free => free()));
     T.asides.clear();
-    // The comic look at full resolution (COMIC_ART), read each frame: a switch rebuilds the targets.
-    T.low = on ? (w, h) => drawnSize(w, h, turn.smooth ? COMIC_ART : undefined) : undefined;
-    // Auto measures the pixel mode's grain alone: a comic frame is drawn at another.
-    T.art = on
-      ? { ...ART_FX, lens: turn.lens, begin: () => void (turn.smooth || auto.begin()) }
-      : undefined;
+    T.low = on ? (w, h) => drawnSize(w, h) : undefined;
+    T.art = on ? { ...ART_FX, lens: turn.lens } : undefined;
     // Each set's lines, the frame's and the pictures' (T.asides), found by its MSAA framebuffer.
     const lines = new WeakMap<WebGLFramebuffer, Lines>();
     T.more = on
@@ -192,21 +169,10 @@ export const pixel = (
           }
         }
       : undefined;
-    T.picture = on ? (w, h) => picture(w, h, turn.smooth ? COMIC_ART : ART) : undefined;
-    T.post(on ? upscale(gl, T, lines, marks, turn, auto) : undefined);
-    P.pix ??= [
-      (frag, def, flags) => twin(bands(frag, def, flags & COMIC ? COMIC_CEL : undefined)),
-      [...NAMES, ...BAND_NAMES],
-    ];
+    T.picture = on ? (w, h) => picture(w, h, ART) : undefined;
+    T.post(on ? upscale(gl, T, lines, marks, turn) : undefined);
+    P.pix ??= [(frag, def) => twin(bands(frag, def)), [...NAMES, ...BAND_NAMES]];
     P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));
   }
-  // Pixel or Comic, switched on the same set: the twins, the camera's snap, the pass and the size
-  // (T.low rebuilds the frame's targets); the pictures' sets are drawn again at theirs.
-  if (turn.smooth !== (on && comic)) {
-    T.asides.forEach(set => set.owned.forEach(free => free()));
-    T.asides.clear();
-  }
-  turn.smooth = on && comic;
-  P.flag(COMIC, turn.smooth && !!gl.getExtension('EXT_color_buffer_float'));
   return on ? marks.mark : undefined;
 };

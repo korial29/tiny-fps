@@ -286,7 +286,8 @@ describe('the magazines', () => {
       expect(hit(p, RAIL | FIRE)).toBe(STRIKE.NONE);
     }
     expect(hit(p, RAIL | FIRE)).toBe(STRIKE.RAIL);
-    expect([p.reload, p.cap]).toEqual([0, RAIL_CAP - 1]);
+    // The new capsule takes what is left of the load when that is less than a full one.
+    expect([p.reload, p.cap]).toEqual([0, Math.min(RAIL_CAP, RAIL_MAX - RAIL_CAP) - 1]);
   });
 
   it('overheats after HEAT_MAX steps of fire, cannot fire for 2 s, and cools when let go', () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { RAIL_CAP, RAIL_MAX } from '../../shared/constants/guns';
 import { capsule } from './ammo';
 import { cellsOf, held } from './held';
 import { grip } from './reload';
@@ -83,9 +84,13 @@ describe('the rail gun’s cells and heat', () => {
   });
 
   it('reads the cell in use from the capsule, the two on the flanks from what is carried beside it', () => {
-    expect(cellsOf({ rail: 240, cap: 80 })).toEqual([1, 1, 1]);
-    expect(cellsOf({ rail: 150, cap: 50 })).toEqual([50 / 80, 1, 20 / 80]);
-    expect(cellsOf({ rail: 30, cap: 30 })).toEqual([30 / 80, 0, 0]);
+    expect(cellsOf({ rail: RAIL_MAX, cap: RAIL_CAP })).toEqual([
+      1,
+      (RAIL_MAX - RAIL_CAP) / RAIL_CAP,
+      0,
+    ]);
+    expect(cellsOf({ rail: 200, cap: 50 })).toEqual([50 / RAIL_CAP, 1, 5 / RAIL_CAP]);
+    expect(cellsOf({ rail: 30, cap: 30 })).toEqual([30 / RAIL_CAP, 0, 0]);
   });
 
   it('draws the cell in use on the top and two smaller ones on the flanks, low', () => {

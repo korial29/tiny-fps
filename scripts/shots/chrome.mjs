@@ -139,7 +139,7 @@ export class Browser {
    * `dir` holds the throwaway profile. Options: `headed` (a real window: the GPU timer queries of
    * scripts/perf/ never resolve in headless Chrome), `args` (more Chrome flags), `restart: false`
    * (a dead Chrome is an error, not a fresh page: a measurement cannot go on from one), `angle`
-   * (ANGLE's backend, angleArgs()).
+   * (ANGLE's backend, angleArgs()), `viewport` ({ width, height } of the page, whatever the platform).
    */
   constructor(dir, port = 9400 + (process.pid % 500), opts = {}) {
     this.#opts = opts;
@@ -148,6 +148,17 @@ export class Browser {
   }
 
   async #launch() {
+    // A Chrome already on the port (one a killed run left) would answer for ours: the harness would
+    // drive it and kill the wrong one, and runs died with "Chrome closed" (2026-12-18).
+    const taken = await fetch(`http://127.0.0.1:${this.#port}/json/version`).then(
+      r => r.ok,
+      () => false,
+    );
+    if (taken) {
+      throw new Error(
+        `a Chrome already listens on port ${this.#port}: close it or pick another --port`,
+      );
+    }
     mkdirSync(this.#profile, { recursive: true });
     this.#proc = spawn(
       chrome(),
@@ -173,6 +184,19 @@ export class Browser {
     this.#cdp = await Cdp.open(tab.webSocketDebuggerUrl);
     await this.#cdp.send('Runtime.enable');
     await this.#cdp.send('Page.enable');
+    if (this.#opts.viewport) {
+      // The page's size itself: a window's size leaves the platform's frame out of it (800 x 450
+      // gives a page of 800 x 363 in headless Chrome on macOS).
+      const { width, height } = this.#opts.viewport;
+      await this.#cdp.send('Emulation.setDeviceMetricsOverride', {
+        width,
+        height,
+        deviceScaleFactor: 1,
+        mobile: false,
+        screenWidth: width,
+        screenHeight: height,
+      });
+    }
   }
 
   async #kill() {

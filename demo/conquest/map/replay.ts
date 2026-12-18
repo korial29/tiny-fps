@@ -94,6 +94,13 @@ export const plan = (
 export const lengthOf = (steps: readonly Step[]): number =>
   steps.length ? steps[steps.length - 1].end + REPLAY.hold : 0;
 
+/**
+ * The start a replay takes when hurried at `now` (ms, performance.now()): its clock past the last
+ * step, so the next frame completes every step (the user, 2026-12-18: a faster conquest).
+ */
+export const hurriedStart = (steps: readonly Step[], now: number): number =>
+  now - (lengthOf(steps) + 1) * 1000;
+
 /** How far a step has gone at `t`: 0 before its start, the arrow, then the spread to 1. */
 export const progress = (s: Step, t: number): { arrow: number; spread: number } => ({
   arrow: Math.min(1, Math.max(0, (t - s.start) / Math.max(1e-6, s.spread - s.start))),

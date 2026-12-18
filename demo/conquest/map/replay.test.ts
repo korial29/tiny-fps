@@ -4,7 +4,7 @@ import { begin } from '../../../src/client/conquest/state';
 import type { Change } from '../../../src/client/conquest/types';
 import { ROLE } from '../../../src/shared/kit';
 import { REPLAY, W } from './data';
-import { lengthOf, ordered, ownersBefore, plan, progress, sourcesOf, spreadOf } from './replay';
+import { hurriedStart, lengthOf, ordered, ownersBefore, plan, progress, sourcesOf, spreadOf } from './replay';
 import { areas, indexOf, links } from './territories';
 
 const T = ROLE.MARINE;
@@ -42,6 +42,16 @@ describe('conquest map replay', () => {
       'dust-basin',
       'gutter-mile',
     ]);
+  });
+
+  it('ends a hurried replay at once: every step done on the next frame', () => {
+    const steps = plan(a, LOG, after, T);
+    const now = 12_345;
+    const t = (now - hurriedStart(steps, now)) / 1000;
+    expect(t).toBeGreaterThan(lengthOf(steps));
+    for (const s of steps) {
+      expect(progress(s, t)).toEqual({ arrow: 1, spread: 1 });
+    }
   });
 
   it('times the changes one after another, an arrow only for enemies', () => {

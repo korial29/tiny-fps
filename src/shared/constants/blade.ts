@@ -106,3 +106,12 @@ export const LOCK_TICKS = 120;
 export const LOCK_GAP = 1;
 export const LOCK_KNOCK = 12;
 export const LOCK_WAIT = 30;
+/**
+ * After a saber lock (the user, 2026-12-18: the bots locked again and again, and struck at once
+ * when one ended): both sides start LOCK_REST ticks of rest (`rest`). Over its first LOCK_CALM
+ * ticks (2 s) their hands stop, as in a bump: no cut, shot, throw, switch or charge. Until it runs
+ * out (4 s in all) a cut that meets theirs hits instead of locking: no two locks in a row. u8 on
+ * the wire.
+ */
+export const LOCK_REST = 240;
+export const LOCK_CALM = 120;

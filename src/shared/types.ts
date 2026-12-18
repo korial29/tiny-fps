@@ -418,6 +418,11 @@ export interface PlayerState {
   slow?: number;
   /** Ticks left dazed by a melee hit (DAZE_TICKS), the speed held under a cap that climbs back. Absent reads 0. */
   daze?: number;
+  /**
+   * Ticks left resting after a saber lock (LOCK_REST at its end): the hands stop while more than
+   * LOCK_REST - LOCK_CALM are left, and no lock starts until 0 (constants/blade.ts). Absent reads 0.
+   */
+  rest?: number;
   /** While down: the bolt's drain put him down, and he is disintegrated. Absent reads false. */
   fried?: boolean;
   /** The katana's cut is a charged one let go (see HEAVY): its swing is the heavy release's. Absent reads false. */

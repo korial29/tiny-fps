@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { EAST, SWORD, match, swing } from '../../../test/weapon';
-import { LOCK_GAP, LOCK_HP, LOCK_KNOCK, LOCK_TICKS, CUTS } from '../constants/blade';
+import {
+  LOCK_CALM,
+  LOCK_GAP,
+  LOCK_HP,
+  LOCK_KNOCK,
+  LOCK_REST,
+  LOCK_TICKS,
+  CUTS,
+} from '../constants/blade';
 import { GLORY_DASH, HP_MAX } from '../constants/health';
 import { SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { CUT, KEY } from '../types';
@@ -202,5 +210,93 @@ describe('a saber lock', () => {
       () => 0,
     );
     expect(m.state(m.cy).lock).toBe(0);
+  });
+  describe('then a rest (the user, 2026-12-18: locks in a loop, a blow at once at their end)', () => {
+    /** A lock settled as a tie: both thrown apart, both resting. */
+    const settled = () => {
+      const m = lock();
+      both(
+        m,
+        LOCK_TICKS,
+        () => 0,
+        () => 0,
+      );
+      expect([m.state(m.cy).lock, m.state(m.bob).lock]).toEqual([0, 0]);
+      return m;
+    };
+    /** Stands them face to face again, 2 m apart, at rest, and has both thrust on the same ticks. */
+    const thrust = (m: ReturnType<typeof match>) => {
+      Object.assign(m.state(m.cy), { x: 0, z: 0, vx: 0, vz: 0, stun: 0, yaw: EAST });
+      Object.assign(m.state(m.bob), { x: 2, z: 0, vx: 0, vz: 0, stun: 0, yaw: WEST });
+      m.ticks(SNAP_EVERY);
+      for (let k = 0; k <= CUTS[CUT.THRUST].strike; k++) {
+        m.send(m.cy, k ? FORWARD : FIRE | FORWARD);
+        m.send(m.bob, k ? FORWARD : FIRE | FORWARD, { yaw: WEST });
+        m.ticks(1);
+      }
+    };
+
+    it('lasts 4 s, its first 2 s without a blow', () => {
+      expect([LOCK_REST / TICK_HZ, LOCK_CALM / TICK_HZ]).toEqual([4, 2]);
+    });
+
+    it('gives both sides LOCK_REST, winner and loser alike, and the snapshot carries it', () => {
+      const m = lock();
+      both(
+        m,
+        LOCK_TICKS + 1,
+        k => (k % 2 ? 0 : FIRE),
+        () => 0,
+      );
+      expect(m.state(m.cy).rest).toBeGreaterThan(LOCK_REST - 5);
+      expect(m.state(m.bob).rest).toBeGreaterThan(LOCK_REST - 5);
+      m.ticks(SNAP_EVERY);
+      const rest = m.snap(m.ann).players.find(p => p.id === 1)?.rest ?? 0;
+      expect(rest).toBeGreaterThan(LOCK_REST - 10);
+    });
+
+    it('stops the hands for LOCK_CALM ticks: FIRE held starts no cut until then', () => {
+      const m = settled();
+      const calm = LOCK_REST - LOCK_CALM;
+      // Each side's own rest: Bob's steps come one tick after Cy's.
+      while ([m.cy, m.bob].some(c => (m.state(c).rest ?? 0) >= calm)) {
+        const rests = [m.cy, m.bob].map(c => m.state(c).rest ?? 0);
+        both(
+          m,
+          1,
+          () => FIRE,
+          () => FIRE,
+        );
+        [m.cy, m.bob].forEach((c, k) => {
+          if (rests[k] > calm + 1) {
+            expect(m.state(c).swing).toBe(0);
+          }
+        });
+      }
+      expect([m.state(m.cy).swing, m.state(m.bob).swing].every(s => (s ?? 0) > 0)).toBe(true);
+    });
+
+    it('locks no blades again until it is over: the crossing cuts hit', () => {
+      const m = settled();
+      both(
+        m,
+        LOCK_CALM,
+        () => 0,
+        () => 0,
+      );
+      thrust(m);
+      expect([m.state(m.cy).lock, m.state(m.bob).lock]).toEqual([0, 0]);
+      expect(m.state(m.bob).hp).toBe(HP_MAX - CUTS[CUT.THRUST].hp);
+      // Once it is over, two crossing cuts lock again.
+      const n = settled();
+      both(
+        n,
+        LOCK_REST,
+        () => 0,
+        () => 0,
+      );
+      thrust(n);
+      expect(n.state(n.cy).lock).toBeGreaterThan(0);
+    });
   });
 });

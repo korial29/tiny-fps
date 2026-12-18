@@ -31,7 +31,7 @@ import {
 } from './constants/guns';
 import { FFA } from './deathmatch';
 import { FLAK_LOAD, FLAK_RELOAD } from './flak/constants';
-import { CUTS, HEAVY_MAX, HEAVY_TAP, LOCK_TICKS } from './constants/blade';
+import { CUTS, HEAVY_MAX, HEAVY_TAP, LOCK_CALM, LOCK_REST, LOCK_TICKS } from './constants/blade';
 import {
   EXEC,
   GLORY_DASH,
@@ -179,6 +179,7 @@ const act = (
   p.zap = !!p.stun && !!p.zap;
   p.bump = !!p.stun && !!p.bump;
   p.ram = Math.max(0, (p.ram ?? 0) - 1);
+  p.rest = Math.max(0, (p.rest ?? 0) - 1);
   wait(p);
   if (down || locked) {
     p.burst = 0;
@@ -229,7 +230,8 @@ const act = (
   // 2026-12-11, the user: the bump. While a bump's stumble runs his hands stop: no shot, reload,
   // swing, switch of weapon, throw or charge. A charge, a swing, a burst, a volley and a throw
   // under way are dropped; a reload under way waits; FIRE held starts afresh once it is over.
-  if (p.bump) {
+  // The user, 2026-12-18: so do they over the first LOCK_CALM ticks after a saber lock (`rest`).
+  if (p.bump || (p.rest ?? 0) > LOCK_REST - LOCK_CALM) {
     // `charge` and `burst` hold the ninja's throw too (dropThrow()).
     [p.charge, p.swing, p.heavy, p.burst] = [0, 0, false, 0];
     unload(p);

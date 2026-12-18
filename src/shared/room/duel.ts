@@ -17,7 +17,14 @@ import {
   EXEC,
   XENO_FEED,
 } from '../constants/health';
-import { LOCK_HP, LOCK_KNOCK, LOCK_WAIT, SHOCK_KNOCK, SHOCK_TICKS } from '../constants/blade';
+import {
+  LOCK_HP,
+  LOCK_KNOCK,
+  LOCK_REST,
+  LOCK_WAIT,
+  SHOCK_KNOCK,
+  SHOCK_TICKS,
+} from '../constants/blade';
 import { TICK_HZ } from '../constants/core';
 import { STUMBLE_TICKS } from '../constants/movement';
 import { felled, within } from '../gun';
@@ -40,8 +47,8 @@ export const duelling = {
   /**
    * A saber lock of `p`, after his input: held until it has run its LOCK_TICKS, then the one with the
    * most presses wins: the other takes LOCK_HP and the katana's shock, thrown along the winner's
-   * look. As many each, both are thrown violently apart. A lock whose other side is gone, down or no
-   * longer locked with him ends at once.
+   * look. As many each, both are thrown violently apart. Either way both then rest (LOCK_REST). A
+   * lock whose other side is gone, down or no longer locked with him ends at once.
    */
   duel(this: Room, p: Player): void {
     const q = p.state;
@@ -94,6 +101,8 @@ export const duelling = {
     const lead = (q.pushes ?? 0) - (o.state.pushes ?? 0);
     Object.assign(q, FREE);
     Object.assign(o.state, FREE);
+    // Both rest, whoever won: no blow at once, no lock again straight away (LOCK_REST).
+    q.rest = o.state.rest = LOCK_REST;
     if (lead) {
       const [w, l] = lead > 0 ? [p, o] : [o, p];
       w.state.hits = (w.state.hits + 1) & 255;

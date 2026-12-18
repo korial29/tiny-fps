@@ -256,6 +256,7 @@ export const harming = {
       zapping: false,
       slow: 0,
       daze: 0,
+      rest: 0,
     });
     this.ctf.drop(foe.state);
     const n = by && by.info.team !== foe.info.team ? this.ctf.frag(by.info.id) : 0;

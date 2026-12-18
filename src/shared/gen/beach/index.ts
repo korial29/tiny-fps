@@ -212,6 +212,7 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
     lore: undefined,
     rovers: undefined,
     drives: undefined,
+    look: `${forest ? 'forest' : 'plain'}:${PALETTES.indexOf(palette)}`,
     tag: `${forest ? 'Forest' : 'Beach'} · ${f.set.kind} · ${f.rocks.length} rocks · ${f.pieces.length + f.centre.length} wrecks`,
     brushes: [
       ...half,

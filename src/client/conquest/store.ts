@@ -109,6 +109,14 @@ export const parse = (v: unknown): Conquest | undefined => {
       t.map(e => ({ territory: e.territory, from: e.from, to: e.to, cause: e.cause })),
     ),
   };
+  if (c.looks && typeof c.looks == 'object') {
+    const looks = Object.entries(c.looks).filter(
+      ([k, v]) => TERRITORIES.some(t => t.region == k) && typeof v == 'string' && v.length < 40,
+    );
+    if (looks.length) {
+      out.looks = Object.fromEntries(looks);
+    }
+  }
   if (phase == 'fight') {
     const { territory, kind, mode, enemy } = c.pending!;
     out.pending =

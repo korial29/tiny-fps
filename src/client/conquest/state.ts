@@ -1,5 +1,6 @@
 // A conquest's moves: the player's turn, its fight, the enemy phase. Pure: every move returns a
 // new Conquest, and the page saves it (store.ts).
+import { generator } from '../../shared/gen/registry';
 import { hash } from '../../shared/maths/hash';
 import type { Rules } from '../../shared/types';
 import { won } from './outcome';
@@ -7,6 +8,8 @@ import {
   BOTS,
   CAPITAL,
   FACTIONS,
+  LOOK_STRIDE,
+  LOOK_TRIES,
   MAIN,
   NEIGHBOURS,
   NEUTRAL,
@@ -126,6 +129,10 @@ export const record = (c0: Conquest, win: boolean): Conquest => {
     return c0;
   }
   const c = structuredClone(c0);
+  const look = lookOf(c0, p);
+  if (look !== undefined) {
+    c.looks = { ...c.looks, [regionOf(p.territory)]: look };
+  }
   c.pending = undefined;
   if (p.kind == 'attack') {
     if (win) {
@@ -173,11 +180,8 @@ export const tierOf = (c: Conquest): number => {
 /** The faction played against in the pending match (a rival's class), undefined for the others. */
 export const enemyOf = (c: Conquest): number | undefined => c.pending?.enemy;
 
-/**
- * The seed of a lesser territory's map: drawn from the conquest's, the turn and the territory, so
- * each match has its own and a reloaded page plays the same one.
- */
-const seedOf = (c: Conquest, p: Pending): number =>
+/** The seed a lesser territory's map starts from: drawn from the conquest's, the turn and the territory. */
+const baseSeed = (c: Conquest, p: Pending): number =>
   Math.floor(
     hash(
       c.turn,
@@ -185,6 +189,34 @@ const seedOf = (c: Conquest, p: Pending): number =>
       c.seed,
     ) * 4294967296,
   );
+
+/**
+ * The seed of a lesser territory's map: the base seed, moved by LOOK_STRIDE until the map drawn
+ * from it has not the look of the last one played in the region (the user, 2026-12-18). Each match
+ * has its own seed and a reloaded page plays the same one. Without the generators' chunk loaded
+ * (registry.ts) the base seed stands: the page loads it, then asks again.
+ */
+const seedOf = (c: Conquest, p: Pending): number => {
+  const seed = baseSeed(c, p);
+  const region = regionOf(p.territory);
+  const last = c.looks?.[region];
+  const draw = generator();
+  if (last === undefined || !draw) {
+    return seed;
+  }
+  for (let k = 0; k < LOOK_TRIES; k++) {
+    const at = (seed + k * LOOK_STRIDE) >>> 0;
+    const look = draw(region, at)?.look;
+    if (look === undefined || look != last) {
+      return at;
+    }
+  }
+  return seed;
+};
+
+/** The look of the generated map the pending match plays, when the chunk is in. */
+const lookOf = (c: Conquest, p: Pending): string | undefined =>
+  MAIN.has(p.territory) ? undefined : generator()?.(regionOf(p.territory), seedOf(c, p))?.look;
 
 /** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */
 export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {

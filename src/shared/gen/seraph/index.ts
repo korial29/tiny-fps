@@ -188,6 +188,7 @@ export const seraphOf = (seed: number, look?: number): WorldDef | undefined => {
   return {
     ...SERAPH,
     lore: undefined,
+    look: `${centre.nave ? 'nave' : 'spine'}:${PALETTES.indexOf(palette)}`,
     tag: `${centre.nave ? 'Nave' : 'Spine'} · ${runs.join(', ')} · ${palette.name}`,
     brushes: [...half, ...half.map(flip), ...line],
     // The racks stand on the perch, as on the hand-made map; no forge islet, so no flak shotgun's.

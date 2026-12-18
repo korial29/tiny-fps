@@ -13,7 +13,7 @@ import { unique } from '../../room/shared';
 import type { Player } from '../../room/shared';
 import type { Room } from '../../room';
 import { Bot } from '../../bot';
-import { XENOS, XENO_COLOR, XENO_ROT, waveSkill } from '..';
+import { XENOS, XENO_COLOR, XENO_ROT, isSurvival, waveSkill } from '..';
 import { KIND, RISE, ZOMBIE_NAME, ZOMBIE_RISE } from './data';
 import { crawlersOf, isCrawler, isZombie } from './kits';
 import { SKILL } from '../../bot/constants';
@@ -129,8 +129,15 @@ export const cast = (room: Room, n: number, before?: ReadonlySet<number>): void 
   }
 };
 
-/** A new match, or a room that empties: every zombie and crawler a plain xenomorph again. */
+/**
+ * A new match, or a room that empties: every zombie and crawler a plain xenomorph again. Survival
+ * only: in the team modes XENOS is blue's number, and blue's bots came out of each match end all
+ * xenomorphs (found by the zone bots' bench, 2026-12-19: red held the zone 173 s a match to blue's 109).
+ */
 export const calmAll = (room: Room): void => {
+  if (!isSurvival(room.rules)) {
+    return;
+  }
   room
     .players()
     .filter(p => p.bot && p.info.team === XENOS)

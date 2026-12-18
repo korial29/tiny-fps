@@ -769,7 +769,8 @@ earlier sessions wrote each time.
   - Landfall `hot_forest`: on red's path into the forest (x 100, z 187.5, the floor 2.8 m), looking
     inland along it: the palms' crowns stacked, the undergrowth close.
   - Seraphfall `hot_stairs`: on Hell's crust at the foot of red's stair (x 15, z 135, y -14), looking
-    far across the river of lava, a foe ninja 2.5 m ahead facing the camera and cutting on and on
+    far across the river of lava, a foe ninja 2.5 m ahead and two more a step behind either side,
+    facing the camera and cutting on and on
     (`attack: 'saber'`: the page wraps his bot's `think()`, the katana in hand and FIRE pressed for one
     step each time his swing is over, a cut from the left, the right, then from above).
   - Tranquility `hot_ship`: the own player at the stick of red's first ship, hovering still 120 m over

@@ -52,10 +52,15 @@ export default {
     // character attacking with a saber in front of me: a big lag"): on Hell's crust (y -14) at the
     // foot of red's stair up (CRAGS, x 16.5 to 26, z 133 to 137), looking far across the river of lava
     // (z 85 to 115) to blue's side, the seraph overhead. scripts/perf/ stands a foe ninja 2.5 m ahead,
-    // facing the camera and cutting with his katana on and on (`attack`; role 1 the ninja).
+    // facing the camera and cutting with his katana on and on (`attack`; role 1 the ninja), and two
+    // more cutting a step behind him either side (the user, 2026-12-18: many characters attacking).
     hot_stairs: {
       ...free([15, -12.4, 135], [45, -11, 75]),
-      runners: [{ role: 1, d: 2.5, side: 0, swing: 0, attack: 'saber' }],
+      runners: [
+        { role: 1, d: 2.5, side: 0, swing: 0, attack: 'saber' },
+        { role: 1, d: 3.5, side: -1.8, swing: 0, attack: 'saber' },
+        { role: 1, d: 3.5, side: 1.8, swing: 0, attack: 'saber' },
+      ],
     },
   },
   defaults: ['arcade', 'sternum'],

@@ -388,8 +388,13 @@ describe('spots', () => {
     expect(stairs.eye[1]).toBeCloseTo(-12.4);
     expect(stairs.eye[0]).toBeLessThan(16.5);
     expect(stairs.at[2]).toBeLessThan(115);
-    // One foe ninja (role 1) 2.5 m ahead, still, cutting: within lod 3.
-    expect(stairs.runners).toEqual([{ role: 1, d: 2.5, side: 0, swing: 0, attack: 'saber' }]);
+    // Three foe ninjas (role 1), the first 2.5 m ahead, still, cutting: all within lod 3.
+    expect(stairs.runners[0]).toEqual({ role: 1, d: 2.5, side: 0, swing: 0, attack: 'saber' });
+    expect(stairs.runners).toHaveLength(3);
+    for (const r of stairs.runners) {
+      expect(r).toMatchObject({ role: 1, swing: 0, attack: 'saber' });
+      expect(runnerLod(Math.hypot(r.d, r.side)).name).toBe('lod 3 (d<4)');
+    }
     expect(stairs.lod).toBe('lod 3 (d<4), a saber cut');
 
     const ship = hot('tranquility');

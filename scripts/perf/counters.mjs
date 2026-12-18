@@ -27,12 +27,15 @@ export const COUNTER_ARGS = [
  * may differ, the suspected cause of Seraphfall's vertices differing between the two (2026-12-18).
  */
 export const VIEWPORT = { width: 800, height: 450 };
-/** The render modes counted: pixel art (the game's default), then the classic render. */
-export const MODES = ['pixel', 'classic'];
+/** The one render mode counted: pixel art, the game's reference render (the user, 2026-12-18). */
+export const MODES = ['pixel'];
 
-/** The frozen page of `map` in render `mode` on the server at `url` (pixel at the Coarse grain). */
+/** The grain counted, set in the URL (?art=1 is Fine; options/pixel.ts PIXEL_SIZES), not left to a default. */
+export const ART = 1;
+
+/** The frozen page of `map` in render `mode` on the server at `url` (pixel art at the Fine grain). */
 export const countersUrl = (url, map, mode) =>
-  `${url}/perf.html?map=${map}&bots=9&mode=ctf&pixel=${mode === 'pixel' ? 1 : 0}&art=2&counters=1`;
+  `${url}/perf.html?map=${map}&bots=9&mode=ctf&pixel=${mode === 'pixel' ? 1 : 0}&art=${ART}&counters=1`;
 
 /** The table in counters.data.ts's shape, `measured` being { mode: { 'map.spot': counts } }. */
 export const tableSource = measured =>

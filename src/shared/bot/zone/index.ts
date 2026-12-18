@@ -104,3 +104,34 @@ export const spotIn = (w: World, at: Vec3, rnd: () => number, climbs = false): V
   }
   return at;
 };
+
+const sides = new WeakMap<World, Vec3[][]>();
+
+/**
+ * The covering posts of `team`'s side (coverPosts()): those nearer its own flag stand than the
+ * other's, in an order that a map mirrored between its bases gives both teams alike, the nearer
+ * the zone first, then the nearer its own stand; so that the bots of the same place in each team
+ * cover from mirrored posts. Both sides' posts when its side has none.
+ */
+export const sidePosts = (w: World, at: Vec3, team: number): Vec3[] => {
+  let both = sides.get(w);
+  if (!both) {
+    const all = coverPosts(w, at);
+    const d = (p: Vec3, q: Vec3) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+    // To the decimetre: a mirror's rounding does not swap two posts.
+    const key = (p: Vec3, base: Vec3) => [
+      Math.round(10 * flat(p[0], p[2], at[0], at[2])),
+      Math.round(10 * d(p, base)),
+    ];
+    both = [0, 1].map(t => {
+      const [mine, theirs] = [w.def.teams[t].base, w.def.teams[1 - t].base];
+      const own = all.filter(p => d(p, mine) < d(p, theirs));
+      return (own.length ? own : [...all]).sort((p, q) => {
+        const [a, b] = [key(p, mine), key(q, mine)];
+        return a[0] - b[0] || a[1] - b[1];
+      });
+    });
+    sides.set(w, both);
+  }
+  return both[team & 1];
+};

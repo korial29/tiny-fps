@@ -2,7 +2,10 @@
 // zone, the spots in it, and the goal a bot picks from them.
 import { describe, expect, it } from 'vitest';
 import { EYE } from '../../constants/core';
+import { HIGHLINE } from '../../map';
 import { MAPS } from '../../maps';
+import { navOf, path } from '../../nav';
+import type { Vec3 } from '../../nav';
 import { spawn } from '../../physics';
 import { FLAG, TEX } from '../../types';
 import type { FlagState } from '../../types';
@@ -14,7 +17,7 @@ import { flat } from '../geometry';
 import { Bot } from '../index';
 import type { Seen, Sight } from '../types';
 import { COVER_IN, COVER_OUT } from './data';
-import { contested, coverPosts, spotIn, zoneSquad } from '.';
+import { contested, coverPosts, sidePosts, spotIn, zoneSquad } from '.';
 
 const world = build({
   brushes: [{ min: [-50, -5, -50], max: [50, 0, 50], top: TEX.TILE, side: TEX.TILE }],
@@ -124,6 +127,43 @@ describe('coverPosts', () => {
       }
     });
   }
+});
+
+describe('the zone on Highline, mirrored between its ends', () => {
+  const w = build(HIGHLINE);
+  const foot = zoneOf(w);
+  const d = (p: Vec3, q: Vec3) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+
+  it('is as far by the mesh from each team’s spawns', () => {
+    const nav = navOf(w);
+    const way = (from: Vec3) => {
+      let [length, last] = [0, from];
+      for (const { to } of path(nav, w, from, foot)) {
+        [length, last] = [length + d(last, to), to];
+      }
+      return length;
+    };
+    const [red, blue] = w.def.teams.map(t => t.spawns.map(([x, y, z]) => way([x, y, z])));
+    red.forEach((r, k) => expect(Math.abs(r - blue[k])).toBeLessThan(0.5));
+  });
+
+  it('gives each team the mirror of the other’s covering posts, in the same order', () => {
+    const [red, blue] = [0, 1].map(t => sidePosts(w, foot, t));
+    expect(red.length).toBeGreaterThan(4);
+    expect(blue).toHaveLength(red.length);
+    const [rb, bb] = [w.def.teams[0].base, w.def.teams[1].base];
+    red.forEach((p, k) => {
+      const q = blue[k];
+      // Nearer its own stand, as far from the zone and from its stand as its mirror.
+      expect(d(p, rb)).toBeLessThan(d(p, bb));
+      expect(d(q, bb)).toBeLessThan(d(q, rb));
+      expect(flat(q[0], q[2], foot[0], foot[2])).toBeCloseTo(flat(p[0], p[2], foot[0], foot[2]), 1);
+      expect(d(q, bb)).toBeCloseTo(d(p, rb), 1);
+      // Highline's ends mirror across z.
+      expect(q[0]).toBeCloseTo(p[0], 1);
+      expect(q[2] - foot[2]).toBeCloseTo(foot[2] - p[2], 1);
+    });
+  });
 });
 
 describe('spotIn', () => {

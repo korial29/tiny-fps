@@ -37,7 +37,7 @@ import { FOLLOW, WARD, leaderOf, spotBy } from './follow';
 import { at, flat, toward } from './geometry';
 import { round, squad } from './team';
 import type { Intent, Seen, Sight } from './types';
-import { contested, coverPosts, spotIn, zoneSquad } from './zone';
+import { contested, sidePosts, spotIn, zoneSquad } from './zone';
 import type { ZoneSight } from './zone';
 import { SPOT_TICKS, ZONE_NEAR } from './zone/data';
 import { inZone } from '../zone';
@@ -249,7 +249,7 @@ export class BotGoal extends BotCombat {
       return rack;
     }
     const { roles } = s.squad ?? zoneSquad(me.team, [{ ...me, bot: true }, ...others], zone);
-    const posts = coverPosts(world, zone.at);
+    const posts = sidePosts(world, zone.at, me.team);
     if (roles.get(me.id) === 'cover' && posts.length) {
       const [x, , z] = zone.at;
       if (zone.holder === me.team) {

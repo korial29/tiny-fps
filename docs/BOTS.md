@@ -285,7 +285,7 @@ in `bot/zone/data.ts`). The room deals each team's roles once a tick
   a short hop now and then (`HOP`), and fights as usual.
 - **cover**: the farthest third, each at a post of the mesh `COVER_IN` to
   `COVER_OUT` metres past the zone's edge whose eye sees its middle
-  (`coverPosts()`, cached a world), picked by its place in the team; it watches
+  (`coverPosts()`, cached a world), on its own side, picked by its place in the team from a list each team gets mirrored (`sidePosts()`); it watches
   the zone from there. While its team holds the zone, it makes for the nearest
   enemy within `ZONE_NEAR` of the middle ('defend').
 - While the other team is in the zone, alone or contesting it, every bot goes in
@@ -297,4 +297,10 @@ the way to the zone (`onWay()` measures to it). No station or bunker errand.
 `BOTMATCH_MODE=zone` plays the bench in this mode; it adds each team's seconds
 held, the rounds played to their end and each team's wins. Room test:
 `bot/zone/zone.room.test.ts` (Highline: the Rooftops course's mesh has no way
-to its middle). Not yet judged on bot matches.
+to its middle). On the bench, survival's `calmAll()` turned blue's bots all
+into xenomorphs at each match end, in every mode (fixed 2026-12-19): red held the
+zone 173 s a match to blue's 109 (6 matches of 8 minutes); with the fix, 134 s
+to 150 s (8 matches), within the noise. Still left: a bot respawns at the
+spawn of its id (`respawn()`), and ids alternate red and blue, so the same
+class of each team comes back at different spawns (6 to 18 m apart on
+Highline's way to the zone).

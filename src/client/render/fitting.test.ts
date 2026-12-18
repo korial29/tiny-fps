@@ -57,4 +57,33 @@ describe('a roster runner, fitted at load (Renderer.wear(), soldier/rehearse.ts 
       expect([store.used, store.filled]).toEqual([texels, meshes]);
     },
   );
+
+  it('builds no ninja hand at any step of its curl, a thumb up a handguard or not', () => {
+    const rd = createRenderer(gl.canvas, ROOM);
+    const [id, build, color] = [21, 0, '#e23b3b'];
+    const look = { role: ROLE.NINJA };
+    rd.wear(new Map([[id, build]]), new Map([[id, look]]), new Map([[id, color]]));
+    const book = new Map<number, Runner>();
+    const p: PlayerState = {
+      ...STILL,
+      ...{ id, x: 4, y: 0, z: 2, vy: 0, yaw: 2, pitch: 0, ammo: 1 },
+    };
+    animate(book, [p], 1 / 60, ROOM, undefined, [], new Map([[id, build]]), new Map([[id, look]]));
+    const r = book.get(id)!;
+    const meshes = store.filled;
+    const rgb = createRgb()(color);
+    // Eased curls, between the steps: their notch() is a step fitted.
+    for (const [curls, rifled] of [
+      [[0.337, 0.861], false],
+      [[0.512, 0.049], true],
+      [[0.973, 0.226], true],
+    ] as const) {
+      r.curls = [...curls];
+      r.p = { ...r.p, rifled };
+      for (const lod of [1, 3]) {
+        soldier(new Verts(), r, rgb, lod, !!ROOM.def.helmets, !!ROOM.def.armor, []);
+      }
+    }
+    expect(store.filled).toBe(meshes);
+  });
 });

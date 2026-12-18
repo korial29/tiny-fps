@@ -80,5 +80,29 @@ export const fitting = (
   };
   animate(book, [up], DT, undefined, undefined, [], new Map([[id, build]]), new Map([[id, look]]));
   const r = book.get(id)!;
-  return [0, 1, 3].map(lod => () => void soldier(new Verts(), r, color, lod, helmets, armor, []));
+  const draw = (lod: number) => void soldier(new Verts(), r, color, lod, helmets, armor, []);
+  return [
+    ...[0, 1, 3].map(lod => () => draw(lod)),
+    // A ninja's hands are pieces a step of their curl (soldier/hands.ts ninjaHands()), near and
+    // close, a thumb up a handguard (cup) or not: every step his grips ease through, a step each
+    // (one a frame for one who joins the match, render.ts wear()).
+    ...(look.role === ROLE.NINJA ? NINJA_GRIPS : []).flatMap(([lod, cup]) =>
+      CURL_STEPS.map(c => () => {
+        const [p, curls] = [r.p, r.curls];
+        [r.p, r.curls] = [{ ...p, rifled: cup }, [c, c]];
+        draw(lod);
+        [r.p, r.curls] = [p, curls];
+      }),
+    ),
+  ];
 };
+
+/** The curl's steps (notch() in hands.ts): 0 to 1 by twentieths. */
+const CURL_STEPS = Array.from({ length: 21 }, (_, i) => i / 20);
+/** The ninja's hands' levels (near, close) and cups fitted, a step each. */
+const NINJA_GRIPS: [number, boolean][] = [
+  [1, false],
+  [1, true],
+  [3, false],
+  [3, true],
+];

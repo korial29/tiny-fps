@@ -391,7 +391,10 @@ const LAZY = {
   // 160,000 B: +1,536 B for the ranked armour's pieces on the marine, ninja and Hunter models
   // (armor/rank/; 159,719 B measured in CI over 157,888 B on master, +1,831 B; raised under 3 KB
   // without asking, the user's rule of 2026-12-10, 2026-12-17); before 158,464 B.
-  weapons: 160_000,
+  // 160,256 B: +256 B for the hand's build split into body/hand-shape.ts (160,064 B measured in
+  // CI, 64 B over; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-18);
+  // before 160,000 B.
+  weapons: 160_256,
   // Survival's crawlers and zombies (survival/survival.ts, loaded by survival/kit.ts for that game
   // alone; the user, 2026-12-13: their own chunk, of about 13 KB). 14,336 B: 13,864 B as first built,
   // room left for CI's 300 B.

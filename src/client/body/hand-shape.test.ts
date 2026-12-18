@@ -4,9 +4,14 @@ import { Verts } from '../verts';
 import type { Claws } from './fingers';
 import { hand } from './glove';
 
-/** FNV-1a over the bytes of the doubles: one number for a whole sweep of hands. */
+/**
+ * FNV-1a over the bytes of the values rounded to float32: one number for a whole sweep of hands.
+ * The GPU reads float32, and the last bits of a double differ between platforms (Math.sin and
+ * Math.exp on the Mac and on CI's Linux Node), so the doubles themselves are not pinned.
+ */
 const fnv = (a: Float64Array) => {
-  const b = new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+  const f = Float32Array.from(a);
+  const b = new Uint8Array(f.buffer);
   let h = 0x811c9dc5;
   for (let i = 0; i < b.length; i++) {
     h = Math.imul(h ^ b[i], 0x01000193);
@@ -88,10 +93,10 @@ describe('the hands built', () => {
         return fnv(out.a.subarray(0, out.length));
       },
     );
-    // Taken from the build before the speed-up.
+    // Taken from master's build before the speed-up (3eaf232b).
     expect(hashes).toEqual([
-      2413905416, 2332034716, 3193419094, 2053745949, 2583612057, 2051274583, 4182602594,
-      3006249977, 2026664240, 2349756923, 49837021, 622170318,
+      1391343654, 3330275267, 1135787296, 3243872913, 3402163568, 2618309903, 68978170,
+      1320177162, 821642946, 4221703005, 1702015569, 2558605267,
     ]);
   });
 });

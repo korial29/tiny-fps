@@ -1,6 +1,6 @@
 // The spots a run visits, from the command line: the maps' fixed perf cameras, or a targeted set.
 import { TARGETS } from '../shots/cameras/index.mjs';
-import { aside, characterSpots, heading, pointSpots } from './lod.mjs';
+import { aside, characterSpots, heading, pointSpots, runnerLod } from './lod.mjs';
 
 export const CHARACTERS = ['ninja', 'marine', 'hunter', 'xeno', 'astronaut'];
 export const ROLES = { marine: 0, ninja: 1, astronaut: 2, xeno: 3, hunter: 4 };
@@ -25,20 +25,57 @@ const cam = (map, name) => {
 /** The runners of the `close` spot: a row of five, one of each class the map offers in turn, 3 m ahead. */
 const closeRunners = () => [-2, -1, 0, 1, 2].map(k => ({ d: 3, side: k * 1.1, swing: 0.5 }));
 
-/** The normal sweep's spots of `map`: base, busy and heavy at the map's perf cameras, close with its runners. */
-export const mapSpots = map => {
-  const { perf } = TARGETS[map];
-  return Object.entries(perf).map(([name, camName]) => {
-    const { eye, at } = cam(map, camName);
-    return {
-      name,
-      cam: camName,
-      eye,
-      at,
-      fov: FOV,
-      ...(name === 'close' ? { runners: closeRunners(), lod: 'lod 3 (d<4), five runners' } : {}),
-    };
-  });
+/** What staged runners do, for the LOD column. */
+const staged = runners => {
+  const a = runners.filter(r => r.attack);
+  const what = a.length ? `, ${a.length} ${a[0].attack === 'saber' ? 'cutting' : 'attacking'}` : '';
+  return `${runnerLod(Math.min(...runners.map(r => Math.hypot(r.d, r.side)))).name}${what}`;
+};
+
+/**
+ * One spot `name` of `map` at the camera `camName`. A camera may stage its spot: `runners` before it
+ * (an `attack` among them attacks on and on), `ship` the own player at a ship's stick at the eye,
+ * `move` the path the eye and the look go along and back (demo/perf-tour.ts).
+ */
+const spotOf = (map, name, camName) => {
+  const { eye, at, runners, ship, move } = cam(map, camName);
+  const lod = [ship && 'in a ship', runners && staged(runners), move && 'moving']
+    .filter(Boolean)
+    .join(', ');
+  return {
+    name,
+    cam: camName,
+    eye,
+    at,
+    fov: FOV,
+    ...(name === 'close' && !runners
+      ? { runners: closeRunners(), lod: 'lod 3 (d<4), five runners' }
+      : {}),
+    ...(runners ? { runners } : {}),
+    ...(ship ? { ship: true } : {}),
+    ...(move ? { move } : {}),
+    ...(lod ? { lod } : {}),
+  };
+};
+
+/**
+ * The normal sweep's spots of `map`: base, busy and heavy at the map's perf cameras, close with its
+ * runners, and hot (the user's own lag spot, 2026-12-18) where the map has one.
+ */
+export const mapSpots = map =>
+  Object.entries(TARGETS[map].perf).map(([name, camName]) => spotOf(map, name, camName));
+
+/**
+ * The --hot tour of `map` (the user, 2026-12-18: change scene often, keep something moving, never a
+ * still wall): its `tour` cameras in turn, each scene moving or fighting, the hot spot among them;
+ * the hot spot alone on a map without a tour, none on a map without either.
+ */
+export const tourSpots = map => {
+  const { tour, perf } = TARGETS[map];
+  if (tour) {
+    return Object.entries(tour).map(([name, camName]) => spotOf(map, name, camName));
+  }
+  return perf.hot ? [spotOf(map, 'hot', perf.hot)] : [];
 };
 
 /**
@@ -83,11 +120,17 @@ export const plan = opts => {
       ];
     }
   }
+  if (opts.hot && !opts.spotsGiven && !t) {
+    return opts.maps.map(map => ({ map, spots: tourSpots(map) })).filter(g => g.spots.length);
+  }
   const maps = t ? [t] : opts.maps;
-  return maps.map(map => ({
-    map,
-    spots: mapSpots(map).filter(s => opts.spots.includes(s.name)),
-  }));
+  // A map without the spots asked (Highline has no `hot`) is left out of the run.
+  return maps
+    .map(map => ({
+      map,
+      spots: mapSpots(map).filter(s => opts.spots.includes(s.name)),
+    }))
+    .filter(g => g.spots.length);
 };
 
 /** Path fragments that say a map is the one a change touches (for --quick). */
@@ -115,3 +158,7 @@ export const quick = groups =>
       .filter(Boolean)
       .slice(0, 2),
   }));
+
+/** Whether a visit of `g` times the one-off events: `events` true, or 'attack' (--hot) where a spot stages one. */
+export const eventsIn = (events, g) =>
+  events === 'attack' ? g.spots.some(s => s.runners?.some(r => r.attack === 'saber')) : !!events;

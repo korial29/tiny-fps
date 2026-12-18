@@ -8,7 +8,7 @@ import { USAGE, parseArgs, settle } from './args.mjs';
 import { cacheFile, machine, readCache, writeCache } from './cache.mjs';
 import { text } from './report.mjs';
 import { visit } from './run.mjs';
-import { affectedMaps, plan, quick } from './spots.mjs';
+import { affectedMaps, eventsIn, plan, quick } from './spots.mjs';
 import { aggregate, disagree, median, medianEvents } from './stats.mjs';
 import { isDirty, resolveRef, shortSha } from '../shots/git.mjs';
 import { ensureRef } from '../shots/ref.mjs';
@@ -58,6 +58,11 @@ const main = async () => {
         .filter(Boolean)
     : [];
   const groups = groupsOf(o, files);
+  if (!groups.length) {
+    throw new Error(
+      'no spot to measure: those maps have none of those spots (Highline has no hot)',
+    );
+  }
   if (o.list) {
     console.log(describe(groups));
     return;
@@ -139,7 +144,7 @@ const main = async () => {
           url: servers[variant].url,
           group: versus && variant === 'base' ? { ...g, spots: g.twin } : g,
           secs: o.secs,
-          events: o.events && keep && !(versus && variant === 'base'),
+          events: eventsIn(o.events, g) && keep && !(versus && variant === 'base'),
           headless: o.headless,
           pixel: o.pixel,
           art: variant === 'base' ? o.baseArt : o.art,
@@ -207,6 +212,7 @@ const main = async () => {
     const spots = groups.flatMap(g =>
       g.spots.map(s => ({
         id: idOf(g, s),
+        cam: s.cam,
         dist: s.dist,
         lod: s.lod,
         branch: aggregate(rounds.branch[idOf(g, s)]),

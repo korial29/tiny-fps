@@ -31,6 +31,12 @@ export interface Runner {
   d: number;
   side: number;
   swing: number;
+  /**
+   * Facing the eye and attacking on and on (the user's report, 2026-12-18): `saber`, the katana, a cut
+   * across from the left, then from the right, then down from above (Seraphfall's `hot` spot); `fire`,
+   * the class's weapon in hand, FIRE held 20 ticks and let go 10 (a gun charges and fires, claws swipe).
+   */
+  attack?: 'saber' | 'fire';
 }
 
 const settle = (ms: number) => new Promise(r => setTimeout(r, ms));

@@ -37,9 +37,44 @@ export default {
     // On the sand of the headland's foot, at the seam between two rocks (red's [87, 250] and [89, 262],
     // filled where the map report found a crack, 2026-12-17), looking into the groove.
     headseam: free([81, 3.4, 257], [87.9, 2.8, 254.1]),
+    // The user's lag spot (2026-12-18: "the forest is the heaviest place"): on red's path into the
+    // forest (FOREST.path's first leg, x 88 to 122, z 185 to 190, the floor 2.8 m here), 12 m in from
+    // the strand, looking along it inland: the palms' crowns stacked row behind row, the undergrowth
+    // close on both sides.
+    hot_forest: free([100, 4.42, 187.5], [122, 6, 187.5]),
+    // --hot's tour (the user, 2026-12-18: change scene often, keep it moving): each scene goes to
+    // `move` and back (demo/perf-tour.ts). Walking 8 m in along the forest path.
+    tour_forest: {
+      ...free([96, 4.44, 187.5], [122, 6, 187.5]),
+      move: { eye: [104, 4.55, 187.5], at: [126, 6, 185] },
+    },
+    // High over the beach, sliding 60 m along it, the look over the wreck and the forest.
+    tour_over: {
+      ...free([10, 45, 90], [110, 0, 125]),
+      move: { eye: [10, 45, 150], at: [110, 0, 140] },
+    },
+    // The shore's runners (close) attacking at the eye with their class's weapon, the look panning.
+    tour_shore: {
+      ...free([31, 1.7, 72], [24, 1.7, 68]),
+      move: { eye: [31, 1.7, 72], at: [24, 1.7, 76] },
+      runners: [
+        { d: 3, side: 0, swing: 0, attack: 'fire' },
+        { d: 4, side: -2, swing: 0, attack: 'fire' },
+        { d: 4, side: 2, swing: 0, attack: 'fire' },
+        { d: 5.5, side: 0, swing: 0, attack: 'fire' },
+      ],
+    },
+    // The spires' foot from the water (rockbase), the look sweeping up the columns.
+    tour_rocks: {
+      ...free([-19.5, 0.5, 141], [-24.5, -2.5, 135.5]),
+      move: { eye: [-19.5, 0.5, 141], at: [-26, 8, 140] },
+    },
   },
   defaults: ['wade', 'shore', 'shallows'],
   // scripts/perf/'s spots: the shore (the base), the shallows (the busiest: sea, bed and the bots
-  // crossing it), the rock base (the heaviest: the spires and the water in frame), the runners up close.
-  perf: { base: 'shore', busy: 'shallows', heavy: 'rockbase', close: 'close' },
+  // crossing it), the rock base (the heaviest: the spires and the water in frame), the runners up close,
+  // and the user's own lag spot, in the forest (2026-12-18).
+  perf: { base: 'shore', busy: 'shallows', heavy: 'rockbase', close: 'close', hot: 'hot_forest' },
+  // npm run perf -- --hot: the tour, a scene each (the user, 2026-12-18).
+  tour: { hot: 'tour_forest', over: 'tour_over', shore: 'tour_shore', rocks: 'tour_rocks' },
 };

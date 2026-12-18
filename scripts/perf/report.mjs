@@ -121,6 +121,50 @@ export const eventLine = (e, base) => {
   return parts.join(', ') || 'none';
 };
 
+const median = v => {
+  const a = v.filter(Number.isFinite).sort((x, y) => x - y);
+  return a.length ? (a[a.length >> 1] + a[(a.length - 1) >> 1]) / 2 : NaN;
+};
+
+/** A frame this long, or twice its map's median, is a big drop (the user, 2026-12-18): replay that scene. */
+export const DROP_MS = 1000 / 60;
+
+/**
+ * Per map of several scenes (the --hot tour): the median over its scenes of the frame, the CPU and the
+ * GPU, and its worst scene; then each big drop, with the command that replays that scene alone.
+ */
+export const mapLines = spots => {
+  const maps = new Map();
+  for (const s of spots) {
+    const map = s.id.slice(0, s.id.indexOf('.'));
+    maps.set(map, [...(maps.get(map) ?? []), s]);
+  }
+  const out = [];
+  for (const [map, list] of maps) {
+    if (list.length < 2) {
+      continue;
+    }
+    const frames = list.map(s => s.branch.frame?.v);
+    const mid = median(frames);
+    const worst = list.reduce((a, b) =>
+      (b.branch.frame?.v ?? 0) > (a.branch.frame?.v ?? 0) ? b : a,
+    );
+    out.push(
+      `map ${map} (${list.length} scenes, medians): frame ${f(mid)}, CPU ${f(median(list.map(s => s.branch.cpuMed.v)))}, GPU ${f(median(list.map(s => s.branch.gpuMed.v)))} ms; worst ${worst.id} ${f(worst.branch.frame?.v)} ms`,
+    );
+    for (const s of list) {
+      const v = s.branch.frame?.v;
+      if (v > DROP_MS || v > 2 * mid) {
+        const cam = s.cam ? ` --target ${map} --cams ${s.cam}` : '';
+        out.push(
+          `  drop: ${s.id} ${f(v)} ms a frame (map median ${f(mid)}): replay it${cam ? ` with npm run perf --${cam} --pixel --art 1 --no-events` : ''}`,
+        );
+      }
+    }
+  }
+  return out;
+};
+
 /** The text of a whole run: the spots, the events and the notes. */
 export const text = run => {
   const out = [];
@@ -139,6 +183,7 @@ export const text = run => {
       '* : GPU overlaps (GPU ms above the frame interval): judge on frame; the delta is then the frame ms, marked f',
     );
   }
+  out.push(...mapLines(run.spots));
   if (run.spots.some(s => s.base)) {
     out.push('! : the change is more than twice the spread between rounds');
   }

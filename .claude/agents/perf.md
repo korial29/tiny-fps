@@ -27,6 +27,23 @@ end. Do not add your own `caffeinate` or servers.
 
 ## Pick the shortest run that answers the brief
 
+Three levels (the user, 2026-12-18: a trade-off between time and precision).
+A run's time goes into page loads (one Chrome a map, a round and a build),
+so it follows the maps and spots, not the seconds recorded.
+
+| Level | Run | Time | Noise | When |
+|---|---|---|---|---|
+| Quick | `npm run perf -- --hot --ref <base>` (the `hot` spots only, 5 s, base from the cache) | ~10 min | ±1 ms | while iterating: is the gain 2 ms or more? |
+| Targeted | the changed map: `--maps <map> --spots hot,<1 or 2 others> --ref <base>`, 10 s, events | ~15 min | ±0.5 ms | before a PR that touches one map |
+| Full | `--maps all --ref <base>` | ~35-45 min | ±0.5 ms | shared render code, or a decision that changes a default |
+
+The `hot` spots are where the user feels the lag (2026-12-18): the Landfall
+forest, the foot of Seraphfall's stairs by the lava with a saber attack in
+front, Tranquility's ship high in the air. Highline is smooth. Every level
+includes them. Pick the level from the brief; when it names none, take the
+lowest one that can show the expected gain. The table below gives the
+special runs (characters, map details).
+
 | The brief | Command |
 |---|---|
 | A character changed (body, weapon, shader on runners) | `npm run perf -- --target <role> --map <map> --ref <base>` |

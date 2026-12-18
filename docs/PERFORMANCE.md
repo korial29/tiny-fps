@@ -757,11 +757,27 @@ earlier sessions wrote each time.
   off), and the cause is not found. When a spot's rounds differ by more than 40 % of its frame interval
   (`regimes()` in `report.mjs`), a line after the table names it: run it again or with more rounds
   before reading its delta. `tranquility.busy` in Fine flipped once too (25.0, then 7.4 and 7.3 ms).
-- **Spots.** Four a map, from `perf` in `scripts/shots/cameras/<map>.mjs`: `base` (the camp), `busy`
+- **Spots.** Four a map (five with `hot`, below), from `perf` in `scripts/shots/cameras/<map>.mjs`: `base` (the camp), `busy`
   (where the bots meet), `heavy` (the widest view) and `close` (five runners in a row 3 m before the
   camera, one of each class the map offers in turn, so every class is there but only the astronaut on
   Tranquility, which has no marine or ninja). All of one map's spots are visited in one page load. Like
   the other cameras, they are fixed: never moved to flatter a result; add one under a new name.
+- **The user's lag spots (`hot`, 2026-12-18).** The four spots above missed where the game really
+  lags for the user, so each map he named has a fifth, `hot`, after `close` (Highline has none: it is
+  smooth; `--spots hot` leaves it out). A camera stages its spot itself (`runners`, `ship` in
+  `scripts/shots/cameras/<map>.mjs`, read by `mapSpots()`):
+  - Landfall `hot_forest`: on red's path into the forest (x 100, z 187.5, the floor 2.8 m), looking
+    inland along it: the palms' crowns stacked, the undergrowth close.
+  - Seraphfall `hot_stairs`: on Hell's crust at the foot of red's stair (x 15, z 135, y -14), looking
+    far across the river of lava, a foe ninja 2.5 m ahead and two more a step behind either side,
+    facing the camera and cutting on and on
+    (`attack: 'saber'`: the page wraps his bot's `think()`, the katana in hand and FIRE pressed for one
+    step each time his swing is over, a cut from the left, the right, then from above).
+  - Tranquility `hot_ship`: the own player at the stick of red's first ship, hovering still 120 m over
+    red's base, the nose down over the crater (`ship`: the page boards him and writes the ship's
+    place, speed nil and attitude into every snapshot; the stick's input with no key holds it between).
+    The one-off events run at the last spot of a visit, so with `hot` in the run they are timed there
+    (in the ship on Tranquility). `--quick` still takes `heavy` and `close`.
 - **One-off events**, at the end of each visit, from the same match: a weapon switch (the wheel), a kill
   (the own player puts a bot down), the own death (his body and the kill camera). The cost is the worst
   CPU and GPU frame and the longest frame interval (the hitch) within 3 frames of the event. With
@@ -833,6 +849,29 @@ npm run perf -- --maps highline --ref origin/master      # a map against master
 npm run perf -- --quick --ref origin/master              # the touched map, two spots
 npm run perf -- --maps all --pixel --ref origin/master  # the pixel-art mode (?pixel=1), base cached apart
 ```
+
+**Three levels (2026-12-18, the user: a trade between time and what a run tells).**
+
+- **Quick**, while iterating: `npm run perf -- --hot --pixel --art 1` (with `--maps tranquility` or
+  `--ref <sha>` as needed). A tour of each map that has one: its `tour` cameras in turn
+  (`scripts/shots/cameras/<map>.mjs`), about 5 s a scene, 4 or 5 scenes a map in one page load, the
+  hot spot among them, high views and the middle with fighters. No scene is a still view (the user,
+  2026-12-18: never a static wall): the eye and the look go along a fixed path to `move` and back,
+  out and back in `MOVE_PERIOD` (10 s, `demo/perf-tour.ts`), the same every run, and the held player
+  or the ship are given its speed; runners with `attack` face the eye and attack on and on (`saber`:
+  the katana's cuts; `fire`: the class's weapon, FIRE held 20 ticks of 30). Tranquility's tour
+  climbs in a ship from 60 to 160 m, walks red's camp, slides over the crater, stands in the field's
+  middle with five runners firing, and pans across the runners up close. No warm-up round (each
+  scene still drops its first 20 frames after a 1.5 s settle), the one-off events only where a saber
+  fight is staged (Seraphfall), the base from the cache. After the table a line a map gives the
+  medians over its scenes and its worst scene, and a `drop:` line names each scene over 16.7 ms or
+  twice its map's median, with the command that replays it alone (`--target <map> --cams <camera>`
+  keeps its path and fighters). About 10 minutes. Flags given beside it win (`--hot --secs 10`;
+  `--hot --spots hot` measures the still hot spots alone).
+- **Targeted**, before a one-map PR: the changed map, its `hot` spot and one or two others, 10 s,
+  with the events (`--maps landfall --spots heavy,hot`). About 15 minutes.
+- **Full**, for shared render code or a decision that changes a default: every map and spot
+  (`--maps all`, with `--no-cache` for the decision). About 35 to 45 minutes.
 
 **Targeted runs** (`--target`): to test a detail in situation, close up and far away.
 

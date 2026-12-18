@@ -48,9 +48,59 @@ export default {
     lava: free([60, -11, 80], [68, -15.5, 100]),
     // Level look from red's perch: scripts/perf/ stands runners 3 m ahead of it.
     close: free([40, 17.7, 188], [40, 17.7, 150]),
+    // The user's lag spot (2026-12-18: "at the foot of the stairs near the lava, looking far, with a
+    // character attacking with a saber in front of me: a big lag"): on Hell's crust (y -14) at the
+    // foot of red's stair up (CRAGS, x 16.5 to 26, z 133 to 137), looking far across the river of lava
+    // (z 85 to 115) to blue's side, the seraph overhead. scripts/perf/ stands a foe ninja 2.5 m ahead,
+    // facing the camera and cutting with his katana on and on (`attack`; role 1 the ninja), and two
+    // more cutting a step behind him either side (the user, 2026-12-18: many characters attacking).
+    hot_stairs: {
+      ...free([15, -12.4, 135], [45, -11, 75]),
+      runners: [
+        { role: 1, d: 2.5, side: 0, swing: 0, attack: 'saber' },
+        { role: 1, d: 3.5, side: -1.8, swing: 0, attack: 'saber' },
+        { role: 1, d: 3.5, side: 1.8, swing: 0, attack: 'saber' },
+      ],
+    },
+    // --hot's tour (the user, 2026-12-18: change scene often, keep it moving): each scene goes to
+    // `move` and back (demo/perf-tour.ts). The stair's fight, the look sweeping along the lava.
+    tour_stairs: {
+      ...free([15, -12.4, 135], [45, -11, 75]),
+      move: { eye: [15, -12.4, 135], at: [60, -11, 95] },
+      runners: [
+        { role: 1, d: 2.5, side: 0, swing: 0, attack: 'saber' },
+        { role: 1, d: 3.5, side: -1.8, swing: 0, attack: 'saber' },
+        { role: 1, d: 3.5, side: 1.8, swing: 0, attack: 'saber' },
+      ],
+    },
+    // The whole body from high (wide), the eye sliding 40 m along.
+    tour_wide: {
+      ...free([-40, 60, 80], [60, 8, 100], 80),
+      move: { eye: [-40, 60, 120], at: [60, 8, 100] },
+    },
+    // In the heart's basin (its floor y 6, x 48.5 to 60, z 94 to 106): four ninjas cutting 3 to 5 m
+    // ahead, the eye walking 4 m across the basin.
+    tour_heart: {
+      ...free([49.5, 7.6, 98], [60, 8, 100]),
+      move: { eye: [49.5, 7.6, 102], at: [60, 8, 100] },
+      runners: [
+        { role: 1, d: 3, side: 0, swing: 0, attack: 'saber' },
+        { role: 1, d: 4, side: -2, swing: 0, attack: 'saber' },
+        { role: 1, d: 4, side: 2, swing: 0, attack: 'saber' },
+        { role: 1, d: 5.5, side: 0, swing: 0, attack: 'saber' },
+      ],
+    },
+    // Over the lava from red's bank, the look sweeping along the river.
+    tour_lava: {
+      ...free([60, -11, 80], [50, -15.5, 100]),
+      move: { eye: [60, -11, 80], at: [80, -15.5, 100] },
+    },
   },
   defaults: ['arcade', 'sternum'],
   // scripts/perf/'s spots: red's perch (the base), the heart (the busiest), the wide view (the
-  // heaviest: the whole body and the hell under it), the runners up close.
-  perf: { base: 'camp_red', busy: 'heart', heavy: 'wide', close: 'close' },
+  // heaviest: the whole body and the hell under it), the runners up close, and the user's own lag
+  // spot, a saber fight at the stair's foot by the lava (2026-12-18).
+  perf: { base: 'camp_red', busy: 'heart', heavy: 'wide', close: 'close', hot: 'hot_stairs' },
+  // npm run perf -- --hot: the tour, a scene each (the user, 2026-12-18).
+  tour: { hot: 'tour_stairs', wide: 'tour_wide', heart: 'tour_heart', lava: 'tour_lava' },
 };

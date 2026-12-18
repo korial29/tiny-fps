@@ -54,7 +54,7 @@ export const visit = async ({
     const costs = {};
     for (const s of group.spots) {
       await b.eval(
-        `perf.pin(${JSON.stringify({ eye: s.eye, at: s.at, runners: s.runners })})`,
+        `perf.pin(${JSON.stringify({ eye: s.eye, at: s.at, runners: s.runners, ship: s.ship, move: s.move })})`,
         60_000,
       );
       if (shots) {

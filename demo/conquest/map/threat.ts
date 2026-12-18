@@ -1,7 +1,12 @@
 // The defence waiting on the map: where its attack comes from, for the arrow shown before the
 // briefing. Pure: points and a colour. A counter-attack comes from the rival's nearest territory
 // next to the threatened one; a xenomorph raid or an uprising from the wild, as a raid replays.
-import { FACTION_COLOURS, NEIGHBOURS } from '../../../src/client/conquest/data';
+import {
+  FACTION_COLOURS,
+  FACTION_NAMES,
+  NEIGHBOURS,
+  TERRITORIES,
+} from '../../../src/client/conquest/data';
 import type { Conquest, Pending } from '../../../src/client/conquest/types';
 import { RAID_REACH } from './data';
 import type { Pt } from './data';
@@ -18,12 +23,7 @@ export interface Threat {
   colour: string;
 }
 
-/** The threat of a conquest's pending defence; none for an attack or when nothing is pending. */
-export const threatOf = (areas: Areas, c: Conquest): Threat | undefined => {
-  const p: Pending | undefined = c.phase == 'fight' ? c.pending : undefined;
-  if (!p || p.kind == 'attack') {
-    return undefined;
-  }
+const arrowOf = (areas: Areas, c: Conquest, p: Pending): Threat => {
   const index = indexOf(p.territory);
   const to = areas.anchors[index];
   const near =
@@ -42,4 +42,31 @@ export const threatOf = (areas: Areas, c: Conquest): Threat | undefined => {
         ? FACTION_COLOURS[p.enemy].main
         : CAUSE_COLOURS[p.kind == 'counter' ? 'attack' : p.kind],
   };
+};
+
+/** The threat of a conquest's pending defence; none for an attack or when nothing is pending. */
+export const threatOf = (areas: Areas, c: Conquest): Threat | undefined => {
+  const p: Pending | undefined = c.phase == 'fight' ? c.pending : undefined;
+  return p && p.kind != 'attack' ? arrowOf(areas, c, p) : undefined;
+};
+
+export interface Forecast extends Threat {
+  /** The warning, e.g. "Expected: Krigare counter-attack on Salt Flats". */
+  text: string;
+}
+
+/** The event announced for this turn's enemy phase (the user, 2026-12-18), while the player picks; none otherwise. */
+export const forecastOf = (areas: Areas, c: Conquest): Forecast | undefined => {
+  const p = c.phase == 'pick' ? c.forecast : undefined;
+  if (!p || p.kind == 'attack') {
+    return undefined;
+  }
+  const name = TERRITORIES.find(t => t.id == p.territory)?.name ?? p.territory;
+  const what =
+    p.kind == 'counter'
+      ? `${p.enemy === undefined ? 'rival' : FACTION_NAMES[p.enemy]} counter-attack on ${name}`
+      : p.kind == 'raid'
+        ? `xeno raid on ${name}`
+        : `uprising in ${name}`;
+  return { ...arrowOf(areas, c, p), text: `Expected: ${what}` };
 };

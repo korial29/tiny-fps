@@ -6,7 +6,7 @@ import { ROLE } from '../../../src/shared/kit';
 import { H, W } from './data';
 import { CAUSE_COLOURS } from './icons';
 import { areas, indexOf } from './territories';
-import { threatOf } from './threat';
+import { forecastOf, threatOf } from './threat';
 
 const a = areas();
 const c = begin(ROLE.MARINE, 3, 29);
@@ -51,5 +51,38 @@ describe('the threat of a defence waiting', () => {
       expect(t.from.y).toBeLessThan(H);
       expect(Math.hypot(t.from.x - t.to.x, t.from.y - t.to.y)).toBeGreaterThan(20);
     }
+  });
+});
+
+describe('the forecast of the coming enemy phase', () => {
+  const f = (p: Pending | undefined): Conquest => ({ ...c, forecast: p });
+
+  it('shows none without a forecast, or once a match is being played', () => {
+    expect(forecastOf(a, f(undefined))).toBeUndefined();
+    expect(
+      forecastOf(a, {
+        ...f({ territory: 'antenna-row', kind: 'raid', mode: 'survival' }),
+        phase: 'fight',
+      }),
+    ).toBeUndefined();
+  });
+
+  it('has the arrow of the threat it announces, and a warning text', () => {
+    const p: Pending = {
+      territory: 'antenna-row',
+      kind: 'counter',
+      mode: 'ctf',
+      enemy: ROLE.HUNTER,
+    };
+    const w = forecastOf(a, f(p))!;
+    const t = threatOf(a, on(p))!;
+    expect({ ...w, text: undefined }).toEqual({ ...t, text: undefined });
+    expect(w.text).toBe('Expected: Krigare counter-attack on Antenna Row');
+    expect(
+      forecastOf(a, f({ territory: 'gutter-mile', kind: 'raid', mode: 'survival' }))!.text,
+    ).toMatch(/^Expected: xeno raid on /);
+    expect(
+      forecastOf(a, f({ territory: 'gutter-mile', kind: 'uprising', mode: 'deathmatch' }))!.text,
+    ).toMatch(/^Expected: uprising in /);
   });
 });

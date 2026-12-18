@@ -37,8 +37,8 @@ import {
   spreadOf,
 } from './replay';
 import type { Step } from './replay';
-import { threatOf } from './threat';
-import type { Threat } from './threat';
+import { forecastOf, threatOf } from './threat';
+import type { Forecast, Threat } from './threat';
 import { areas, IDS, indexOf, NONE, territoryAt } from './territories';
 import './map.css';
 
@@ -79,7 +79,7 @@ export const createConquestMap = (
   const root = document.createElement('div');
   root.className = 'cq-map';
   root.innerHTML =
-    '<div class="cq-frame"><canvas></canvas><div class="cq-pins"></div><p class="cq-tip" hidden></p></div>';
+    '<div class="cq-frame"><canvas></canvas><div class="cq-pins"></div><p class="cq-tip" hidden></p><p class="cq-warn" hidden></p></div>';
   host.append(root);
   const frame = root.querySelector<HTMLElement>('.cq-frame')!;
   const canvas = root.querySelector('canvas')!;
@@ -87,6 +87,7 @@ export const createConquestMap = (
   canvas.height = H;
   const g = canvas.getContext('2d')!;
   const tip = root.querySelector<HTMLElement>('.cq-tip')!;
+  const warn = root.querySelector<HTMLElement>('.cq-warn')!;
   const layer = layerOf();
 
   let c = conquest;
@@ -95,6 +96,8 @@ export const createConquestMap = (
   let hover = NONE;
   /** The defence waiting, flashing on the map once no replay plays. */
   let threat: Threat | undefined;
+  /** The event announced for the enemy phase, a warning while the player picks. */
+  let forecast: Forecast | undefined;
   let steps: Step[] = [];
   let t0 = performance.now();
   let replayT0 = 0;
@@ -144,7 +147,7 @@ export const createConquestMap = (
       tip.hidden = true;
     } else {
       const p = a.anchors[i];
-      tip.textContent = `${nameOf(IDS[i])} · ${ownerText(i)}${offered.has(i) ? ' · attack' : ''}`;
+      tip.textContent = `${nameOf(IDS[i])} · ${ownerText(i)}${offered.has(i) ? ' · attack' : ''}${forecast?.index == i ? ` · ${forecast.text.toLowerCase()}` : ''}`;
       tip.style.left = `${(p.x / W) * 100}%`;
       tip.style.top = `${(p.y / H) * 100}%`;
       // Kept inside the frame: shifted off the sides, under the point near the top.
@@ -255,6 +258,15 @@ export const createConquestMap = (
         drawArrow(g, threat.from, threat.to, 1, threat.colour);
       }
     }
+    if (forecast && !playing) {
+      // A warning, not a threat: the same arrow at half strength, blinking slower.
+      drawHighlight(g, forecast.index, Math.floor(t * FLASH_RATE) % 2 == 0 ? 0.5 : 0.1);
+      if (still || Math.floor(t * FLASH_RATE) % 2 == 0) {
+        g.globalAlpha = 0.5;
+        drawArrow(g, forecast.from, forecast.to, 1, forecast.colour);
+        g.globalAlpha = 1;
+      }
+    }
     if (hover != NONE && !offered.has(hover)) {
       drawHighlight(g, hover, 0.35);
     }
@@ -325,6 +337,9 @@ export const createConquestMap = (
       paintAll(c.owners);
       offered = new Set(targets(c).map(indexOf));
       threat = threatOf(a, c);
+      forecast = forecastOf(a, c);
+      warn.textContent = forecast?.text ?? '';
+      warn.hidden = !forecast;
       label();
       show(hover);
     },

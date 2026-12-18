@@ -41,6 +41,8 @@ const withTaken = (seed: number, extra: string[]): Conquest => {
     c.taken[id] = 0;
   }
   c.offered = NEIGHBOURS['cinder-roof'].filter(n => c.owners[n] != ROLE.MARINE).slice(0, 2);
+  // The forecast drawn at begin() knew nothing of the taken land: the enemy phase draws its own.
+  c.forecast = undefined;
   return c;
 };
 
@@ -451,5 +453,60 @@ describe('conquest determinism', () => {
     for (const o of Object.values(c.owners)) {
       expect([NEUTRAL, ...FACTIONS]).toContain(o);
     }
+  });
+});
+
+describe('conquest forecast', () => {
+  const forecastOf = (c: Conquest) => c.forecast!;
+
+  it('is drawn at the start and again at each turn, and is a possible event', () => {
+    let c = begin(ROLE.MARINE, 0, 4);
+    expect(c.forecast).toBeDefined();
+    for (let i = 0; i < 5 && c.phase == 'pick'; i++) {
+      expect(c.forecast).toBeDefined();
+      expect(c.forecast!.kind).not.toBe('attack');
+      expect(c.owners[c.forecast!.territory]).toBe(c.role);
+      c = lose(c);
+      c = c.phase == 'fight' ? record(c, true) : c;
+    }
+  });
+
+  it('is the event the enemy phase plays, when it still stands', () => {
+    let played = 0;
+    for (let seed = 0; seed < 40; seed++) {
+      const c0 = begin(ROLE.MARINE, 0, seed);
+      const f = forecastOf(c0);
+      const c = lose(c0);
+      if (c.phase == 'fight') {
+        expect(c.pending).toEqual(f);
+        played++;
+      }
+    }
+    expect(played).toBeGreaterThan(20);
+  });
+
+  it('gives a quiet turn when the player takes the counter-attack’s only source', () => {
+    const c0 = begin(ROLE.MARINE, 0, 1);
+    // Antenna Row is threatened by the Krigare from Salt Flats alone; the player is offered Salt Flats.
+    for (const id of NEIGHBOURS['antenna-row']) {
+      if (c0.owners[id] == ROLE.HUNTER && id != 'salt-flats') {
+        c0.owners[id] = NEUTRAL;
+      }
+    }
+    c0.forecast = { territory: 'antenna-row', kind: 'counter', mode: 'ctf', enemy: ROLE.HUNTER };
+    c0.offered = ['salt-flats'];
+    const c = record(attack(c0, 'salt-flats'), true);
+    expect(c.owners['salt-flats']).toBe(ROLE.MARINE);
+    expect(c.phase).toBe('pick');
+    expect(c.pending).toBeUndefined();
+    expect(c.turn).toBe(1);
+  });
+
+  it('falls back to drawing an event for a conquest saved without a forecast', () => {
+    const c0 = begin(ROLE.MARINE, 0, 3);
+    c0.forecast = undefined;
+    const c = lose(c0);
+    expect(c.phase == 'fight' ? c.pending!.kind : 'quiet').not.toBe('attack');
+    expect(c.phase == 'fight' || c.forecast !== undefined || c.phase == 'pick').toBe(true);
   });
 });

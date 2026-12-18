@@ -93,4 +93,16 @@ describe('conquest store', () => {
     expect(() => save(begin(ROLE.HUNTER, 1, 1), none)).not.toThrow();
     expect(() => clear(none)).not.toThrow();
   });
+
+  it('keeps the forecast, and loads an older save without one', () => {
+    const c = begin(ROLE.MARINE, 1, 3);
+    expect(c.forecast).toBeDefined();
+    expect(parse(JSON.parse(JSON.stringify(c)))?.forecast).toEqual(c.forecast);
+    const old = JSON.parse(JSON.stringify(c));
+    delete old.forecast;
+    expect(parse(old)).toBeDefined();
+    expect(parse(old)?.forecast).toBeUndefined();
+    old.forecast = { territory: 'dust-basin', kind: 'counter', mode: 'deathmatch' };
+    expect(parse(old)?.forecast).toBeUndefined();
+  });
 });

@@ -39,6 +39,8 @@ export interface Conquest {
   /** Territories the player may attack this turn (phase 'pick'). */
   offered: string[];
   pending?: Pending;
+  /** The event the enemies prepare for this turn's enemy phase, shown on the map; absent in older saves or when none is possible. */
+  forecast?: Pending;
   /** The faction holding each territory id, or NEUTRAL. */
   owners: Record<string, number>;
   /** The turn the player took each territory he took (by attack); dropped when he loses it. */

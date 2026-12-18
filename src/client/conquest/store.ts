@@ -125,6 +125,16 @@ export const parse = (v: unknown): Conquest | undefined => {
       out.looks = Object.fromEntries(looks);
     }
   }
+  if (
+    (phase == 'pick' || phase == 'fight') &&
+    c.forecast &&
+    pendingOk(c.forecast, c) &&
+    c.forecast.kind != 'attack'
+  ) {
+    const { territory, kind, mode, enemy } = c.forecast;
+    out.forecast =
+      enemy === undefined ? { territory, kind, mode } : { territory, kind, mode, enemy };
+  }
   if (phase == 'fight') {
     const { territory, kind, mode, enemy } = c.pending!;
     out.pending =

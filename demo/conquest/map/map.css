@@ -56,3 +56,24 @@
 .cq-tip[hidden] {
   display: none;
 }
+.cq-warn {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 4px 10px;
+
+  border: 1px solid #f2b640;
+  border-radius: 4px;
+  background: rgba(11, 10, 13, 0.85);
+  color: #f2b640;
+  font:
+    600 13px/1.2 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cq-warn[hidden] {
+  display: none;
+}

@@ -39,6 +39,9 @@ export interface Rec {
   marks: { name: string; i: number; to?: number }[];
   /** Frames not counted because the lock was off. */
   paused: number;
+  /** The monkey test's game second and plan step of each frame, while `probe.clock` is set (perf-monkey.ts). */
+  game?: number[];
+  step?: number[];
 }
 
 export const newRec = (): Rec => ({
@@ -62,6 +65,9 @@ export const probe = {
   /** performance.now() of the first frame with some draws after the lock: set by perf.ts's begin(). */
   firstDraw: 0,
   timer: false,
+  /** The monkey test's game clock, seconds, and its plan step: each recorded frame gets them (Rec.game, Rec.step). */
+  clock: undefined as (() => number) | undefined,
+  step: -1,
   /** Marks the frame being drawn, or the `ms` milliseconds from it on. */
   mark(name: string, ms?: number) {
     const rec = this.rec;
@@ -187,6 +193,14 @@ const collect = () => {
   }
 };
 
+/** The monkey's columns of a recorded frame. */
+const tag = (rec: Rec) => {
+  if (probe.clock) {
+    (rec.game ??= []).push(probe.clock());
+    (rec.step ??= []).push(probe.step);
+  }
+};
+
 const raf = window.requestAnimationFrame.bind(window);
 let last = 0;
 let frame = 0;
@@ -249,6 +263,7 @@ window.requestAnimationFrame = cb =>
         rec.at.push(now);
         rec.draws.push(drew);
         rec.verts.push(verts - v0);
+        tag(rec);
         if (ran) {
           pending.push({ q, rec, i, canvas: odd });
         } else {
@@ -268,6 +283,7 @@ window.requestAnimationFrame = cb =>
         rec.at.push(now);
         rec.draws.push(drew);
         rec.verts.push(verts - v0);
+        tag(rec);
       } else {
         rec.paused++;
       }

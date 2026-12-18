@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { USAGE, parseArgs, settle } from './args.mjs';
 import { cacheFile, machine, readCache, writeCache } from './cache.mjs';
+import { monkeyRun } from './monkey.mjs';
 import { text } from './report.mjs';
 import { visit } from './run.mjs';
 import { affectedMaps, eventsIn, plan, quick } from './spots.mjs';
@@ -42,6 +43,31 @@ const groupsOf = (o, files) => {
   return groups;
 };
 
+/** --monkey: on AC power, under caffeinate, one Vite and one Chrome at a time (monkey.mjs). */
+const monkey = async o => {
+  if (onBattery()) {
+    throw new Error('on battery: run on AC power (pmset -g batt), the GPU is throttled otherwise');
+  }
+  if (!process.env.PERF_AWAKE) {
+    const r = spawnSync('caffeinate', ['-dimsu', process.execPath, ...process.argv.slice(1)], {
+      stdio: 'inherit',
+      env: { ...process.env, PERF_AWAKE: '1' },
+    });
+    process.exit(r.status ?? 1);
+  }
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const out = join(resolve(root, o.out), `${stamp}-monkey`);
+  const tmp = join(resolve(root, o.out), 'tmp');
+  mkdirSync(out, { recursive: true });
+  mkdirSync(tmp, { recursive: true });
+  console.log(`monkey: seed ${o.seed}; a Chrome window will appear`);
+  try {
+    await monkeyRun(o, root, out, tmp);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+};
+
 const main = async () => {
   const given = parseArgs(process.argv.slice(2));
   if (given.help) {
@@ -49,6 +75,10 @@ const main = async () => {
     return;
   }
   const o = settle(given);
+  if (o.monkey) {
+    await monkey(o);
+    return;
+  }
   const files = o.ref
     ? execFileSync('git', ['diff', '--name-only', `${resolveRef(root, o.ref)}...HEAD`], {
         cwd: root,

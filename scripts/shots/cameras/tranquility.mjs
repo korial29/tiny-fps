@@ -70,6 +70,14 @@ export default {
       move: { eye: [80, 1.7, 266], at: [88, 1.7, 236] },
       runners: [-2.2, -1.1, 0, 1.1, 2.2].map(side => ({ d: 3, side, swing: 0.5 })),
     },
+    // The same five runners up close with open map behind them (tour_close has the hangar's wall
+    // there, 2026-12-18): in the middle of the field (z 150 to 162, the floor flat at 0), the look
+    // west over the crater toward its rim, panning 12 m across.
+    tour_open: {
+      ...free([80, 1.7, 156], [50, 2, 150]),
+      move: { eye: [80, 1.7, 156], at: [50, 2, 162] },
+      runners: [-2.2, -1.1, 0, 1.1, 2.2].map(side => ({ d: 3, side, swing: 0.5 })),
+    },
   },
   defaults: ['wide', 'camp_red', 'camp_blue', 'field'],
   // scripts/perf/'s spots: red's camp (the base), the field (the busiest), the wide view (the
@@ -82,6 +90,6 @@ export default {
     camp: 'tour_camp',
     wide: 'tour_wide',
     fight: 'tour_fight',
-    close: 'tour_close',
+    close: 'tour_open',
   },
 };

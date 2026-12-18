@@ -86,6 +86,19 @@ medians hid.
 Use it first whenever the brief asks where a map lags or whether a fix
 helped there; go to the levels above only for a PR or a default.
 
+## Monkey testing: is there real lag at all? (the user, 2026-12-18)
+
+When the question is whether players meet lag on a map, play it like a
+player and isolate the big frame losses: `npm run perf -- --monkey --maps
+<map> --seed <n>` (about 3 minutes; seeded random inputs through the game's
+own keys and mouse, bots fighting, the ship flown; vsync and the game's
+pacing on, as players have them). A drop is a frame of two refreshes or more,
+or a burst. Replay each of the worst drops with the command the report gives
+(`--from`/`--to`), 2 or 3 times: only a drop that repeats is worth a fix.
+Give the hunt a time box (10 minutes, the user's); if no real drop shows,
+stop and say so. The tour and the levels above run uncapped and make their
+own long frames when the GPU falls behind: never call those a player's lag.
+
 ## Scenes worth measuring (the user, 2026-12-18)
 
 A camera fixed on a static wall measures nothing. The user watched runs

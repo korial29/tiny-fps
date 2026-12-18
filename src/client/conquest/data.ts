@@ -219,6 +219,7 @@ export const STREAK_XP = { step: 0.1, max: 5 } as const;
 export const streakBonus = (streak: number): number =>
   STREAK_XP.step * Math.min(Math.max(streak, 0), STREAK_XP.max);
 
+/**
  * A rival capital's champion (Rules.champion, the user, 2026-12-18: in gold, his health in view):
  * this many ranks over the player's, clamped to the ladder. One a capital attack.
  */

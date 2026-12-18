@@ -64,6 +64,28 @@ special runs (characters, map details).
 - `npm run perf -- --list` names every map, spot and target. `--shots` saves a
   picture of each spot, to check a new camera shows the scene.
 
+## The targeted pass: the default way to look for lag (the user, 2026-12-18)
+
+The user found this the most efficient: about 5 minutes, two runs on the
+map in question, Fine, moving scenes, and it caught the stutters the
+medians hid.
+
+1. The tour, one load:
+   `npm run perf -- --hot --maps <map> --pixel --art 1 --shots` (about 2.5 min).
+2. The replay, 3 short rounds on the tour's slowest scenes and the map's hot
+   spot: `npm run perf -- --target <map> --cams <tour cams>,<hot cam> --pixel
+   --art 1 --no-events --rounds 3 --secs 5` (about 2.5 min). Run 2 must agree
+   with run 1 within 0.5 ms of frame median; say so when it doesn't.
+3. Report per scene: frame median, **CPU p99 and long frames**, CPU, GPU
+   (`*` when it overlaps), draws, verts. A good median with a p99 above
+   16.7 ms or tens of long frames is a stutter (skipped frames at 60 Hz):
+   flag it as a drop, as below.
+4. Look at every scene's screenshot (`--shots`), all of them, not a sample,
+   and name any that shows a wall.
+
+Use it first whenever the brief asks where a map lags or whether a fix
+helped there; go to the levels above only for a PR or a default.
+
 ## Scenes worth measuring (the user, 2026-12-18)
 
 A camera fixed on a static wall measures nothing. The user watched runs

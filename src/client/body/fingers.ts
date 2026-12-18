@@ -143,14 +143,22 @@ export const tube = (
   put: (p: Vec3, n: Vec3, r: number) => void,
   lean?: number,
 ) => {
-  const P = rings.map(([c, x, y]) =>
-    x.some(Boolean)
-      ? Array.from({ length: sides }, (_, i) => {
-          const [s, k] = [Math.sin((i * TAU) / sides), Math.cos((i * TAU) / sides)];
-          return [0, 1, 2].map(d => c[d] + x[d] * k + y[d] * s) as Vec3;
-        })
-      : [c],
-  );
+  const P = rings.map(([c, x, y]) => {
+    if (!x.some(Boolean)) {
+      return [c];
+    }
+    const row: Vec3[] = [];
+    for (let i = 0; i < sides; i++) {
+      const s = Math.sin((i * TAU) / sides);
+      const k = Math.cos((i * TAU) / sides);
+      row.push([
+        c[0] + x[0] * k + y[0] * s,
+        c[1] + x[1] * k + y[1] * s,
+        c[2] + x[2] * k + y[2] * s,
+      ]);
+    }
+    return row;
+  });
   /** Vertex i of ring r in a grid, the rings clamped and a point the same for every i. */
   const at = (G: Vec3[][], r: number, i: number) => {
     const row = G[Math.min(Math.max(r, 0), G.length - 1)];
@@ -171,23 +179,19 @@ export const tube = (
       );
     }),
   );
+  // Each quad between ring r - 1 and ring r, (r - 1, i), (r - 1, i + 1), (r, i + 1), (r, i): two
+  // triangles, or one into a point. Written out: a corner's indices in fresh arrays were most of the
+  // hand's build (2026-12-18).
   for (let r = 1; r < P.length; r++) {
+    const two = P[r].length > 1;
     for (let i = 0; i < sides; i++) {
-      const [p, q, a, b] = [
-        [r - 1, i],
-        [r - 1, i + 1],
-        [r, i + 1],
-        [r, i],
-      ];
-      for (const t of P[r].length > 1
-        ? [
-            [p, q, a],
-            [p, a, b],
-          ]
-        : [[p, q, a]]) {
-        for (const [j, k] of t) {
-          put(at(P, j, k), at(N, j, k), j);
-        }
+      put(at(P, r - 1, i), at(N, r - 1, i), r - 1);
+      put(at(P, r - 1, i + 1), at(N, r - 1, i + 1), r - 1);
+      put(at(P, r, i + 1), at(N, r, i + 1), r);
+      if (two) {
+        put(at(P, r - 1, i), at(N, r - 1, i), r - 1);
+        put(at(P, r, i + 1), at(N, r, i + 1), r);
+        put(at(P, r, i), at(N, r, i), r);
       }
     }
   }

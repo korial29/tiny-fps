@@ -2,7 +2,7 @@
 // y the back, z toward the fingers) unless said.
 import type { Vec3 } from '../../mesh';
 
-/** The hands built in their own space are forgotten all at once past this many (a grip closing makes a new one a frame). */
+/** How many hands built in their own space are kept; past it, the least used lately is forgotten (a grip closing makes a new one a frame). */
 export const KEPT = 128;
 /** How far from the wrist the xenomorph's claws grow to their full size (hand()'s `grow`). */
 export const GROW_REACH = 0.04;

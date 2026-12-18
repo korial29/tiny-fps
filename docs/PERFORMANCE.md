@@ -718,7 +718,40 @@ console.log(((performance.now() - t0) / 200).toFixed(2), 'ms a frame');
   scenery and every role's runner by level (`scenery.test.ts`, `runners.test.ts`), and the crawler's and
   the zombies' (`creatures.test.ts`); a change that moves them edits the table on purpose and says why. `npm run lint:glsl-loops` fails on a shader
   loop whose bound is not a compile-time constant (the 28 ms of #612); the skinning loop in
-  `render/shader/vert.ts`, bounded by the skin texture, is its one known exception, to measure.
+  `render/shader/vert.ts`, bounded by the skin texture, is its one known exception, to measure. The
+  GPU work of a frame at the perf spots is pinned too: see the next section.
+
+### Guards in CI, no GPU: the GPU work counters
+
+`npm run perf -- --counters` (`scripts/perf/counters.mjs`) counts the GPU work of a frame at every
+spot of the sweep (each map's base, busy, heavy and close): draw calls, the vertices they submit,
+`useProgram` calls, the bytes handed to `bufferData` and `bufferSubData`, and the texture uploads
+(`tex(Sub)Image2D/3D`, compressed or not), summed over 4 frames. It runs the perf page in headless
+Chrome on SwiftShader (`--use-angle=swiftshader`, the CPU), on Linux or macOS, in about 2 minutes, with
+no GPU and no timer. The CI job `GPU work counters` (`ci.yml`, the runner's `google-chrome`) runs it on
+every pull request; `verify` waits for it.
+
+- **The frozen page.** `perf.html?counters=1` (`demo/perf-freeze.ts`) seeds `Math.random`, replaces
+  `performance.now()` and `Date.now()` with a clock that moves a 60th of a second a step, runs the
+  timers, `scheduler.postTask` and the frame callbacks from that clock, ticks the room in step with
+  it, hides the GPU timer queries and loads the match's lazy chunks before it starts. Each spot is
+  played 60 frames (counted, not drawn: SwiftShader takes a second for a frame of Landfall), then 4
+  frames are drawn and counted. Two runs give the same numbers.
+- **The table.** `src/client/perf/counters.data.ts` pins them by `<map>.<spot>`;
+  `src/client/perf/counters.test.ts`, which the run starts on the numbers it wrote
+  (`.perf/counters.json`, `PERF_COUNTERS`), fails on any difference, up or down, naming the spot and
+  the counter (`landfall.heavy draws: 2124 -> 2128`). Without a run, the test checks the table's shape.
+- **Updating it on purpose.** A change that moves the GPU work (a new draw, a merged batch, a larger
+  upload) edits the table in the same PR: run `npm run perf -- --counters`, check that each moved
+  number is the one the change meant to move, paste the table the run prints (or edit the numbers by
+  hand) and say in the PR which numbers moved and why. A gain is recorded the same way. Never edit a
+  number to turn CI green without knowing why it moved. A table measured on macOS must match the
+  Linux runner's; when they disagree, the runner's numbers rule and the difference is a bug of the
+  frozen page to fix.
+- **What it does not say.** Time: two equal counts can cost different GPU times (a shader, the pixels
+  covered). Real GPU times stay with the headed `npm run perf`.
+- `CHROME=<path>` picks the Chrome (default: the macOS app, else `google-chrome` on the path);
+  `CHROME_LOG=1` prints Chrome's own log, for a crash.
 
 ### `npm run perf`: the browser measure
 

@@ -91,16 +91,47 @@ jobs:
           CHANGED: ${{ github.event_name == 'pull_request' && '--changed=HEAD^1' || '' }}
         run: npm run test:ci -- --shard=${{ matrix.shard }}/4 $CHANGED
 
-  # The check master's protection requires: green only when the lint and every shard are. A job
-  # skipped after a failed need would count as passed, hence always() and the results read here.
+  # The GPU work of a frame (draws, vertices, programs, uploads) at the perf sweep's spots, counted
+  # in headless Chrome on SwiftShader with the scene frozen, against src/client/perf/counters.data.ts
+  # (docs/PERFORMANCE.md, "Guards in CI, no GPU"). The runner's own Chrome.
+  counters:
+    name: GPU work counters
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Restore node_modules
+        id: modules
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: modules-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json') }}
+
+      - name: Install dependencies
+        if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Count and compare
+        run: CHROME=$(which google-chrome) npm run perf -- --counters
+
+  # The check master's protection requires: green only when the lint, every shard and the counters
+  # are. A job skipped after a failed need would count as passed, hence always() and the results read
+  # here.
   verify:
     name: verify
     runs-on: ubuntu-latest
-    needs: [lint, test]
+    needs: [lint, test, counters]
     if: always()
     steps:
-      - name: Lint and every test shard passed
+      - name: Lint, every test shard and the counters passed
         run: |
-          echo "lint: ${{ needs.lint.result }}, test: ${{ needs.test.result }}"
+          echo "lint: ${{ needs.lint.result }}, test: ${{ needs.test.result }}, counters: ${{ needs.counters.result }}"
           test "${{ needs.lint.result }}" = success
           test "${{ needs.test.result }}" = success
+          test "${{ needs.counters.result }}" = success

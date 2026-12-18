@@ -32,6 +32,32 @@ export const tableSource = measured =>
     .map(([id, c]) => `  '${id}': { ${COUNTERS.map(k => `${k}: ${c[k]}`).join(', ')} },`)
     .join('\n');
 
+/** The counts of each spot of `g` ({ map, spots }) in a fresh headless Chrome on SwiftShader. */
+const countMap = async (tmp, url, g, port) => {
+  console.log(`counters: ${g.map}...`);
+  const b = new Browser(tmp, port, { angle: 'swiftshader', args: COUNTER_ARGS, restart: false });
+  const counts = {};
+  try {
+    await b.load(countersUrl(url, g.map), 240_000);
+    await b.eval('perf.begin()', 240_000);
+    for (const s of g.spots) {
+      await b.eval(
+        `perf.pin(${JSON.stringify({ eye: s.eye, at: s.at, runners: s.runners })})`,
+        120_000,
+      );
+      const c = await b.eval(`perf.count(${FRAMES})`, 120_000);
+      if (c.frames !== FRAMES) {
+        throw new Error(`${g.map}.${s.name}: ${c.frames} frames drawn of ${FRAMES}`);
+      }
+      counts[`${g.map}.${s.name}`] = Object.fromEntries(COUNTERS.map(k => [k, c[k]]));
+    }
+    await b.eval('perf.stop()', 30_000);
+  } finally {
+    await b.close();
+  }
+  return counts;
+};
+
 /**
  * Counts every spot of the sweep `o` (args.mjs settle()) asks for, writes `<out>/counters.json` and
  * runs the comparison test on it; resolves to the test's exit status.
@@ -46,29 +72,17 @@ export const runCounters = async (root, o) => {
   const measured = {};
   try {
     for (const g of groups) {
-      console.log(`counters: ${g.map}...`);
-      const b = new Browser(tmp, o.port + 10, {
-        angle: 'swiftshader',
-        args: COUNTER_ARGS,
-        restart: false,
-      });
-      try {
-        await b.load(countersUrl(server.url, g.map), 240_000);
-        await b.eval('perf.begin()', 240_000);
-        for (const s of g.spots) {
-          await b.eval(
-            `perf.pin(${JSON.stringify({ eye: s.eye, at: s.at, runners: s.runners })})`,
-            120_000,
-          );
-          const c = await b.eval(`perf.count(${FRAMES})`, 120_000);
-          if (c.frames !== FRAMES) {
-            throw new Error(`${g.map}.${s.name}: ${c.frames} frames drawn of ${FRAMES}`);
+      // A Chrome that died is not a result: the map once more in a fresh one, which counts the same.
+      for (let attempt = 0; ; attempt++) {
+        try {
+          Object.assign(measured, await countMap(tmp, server.url, g, o.port + 10));
+          break;
+        } catch (e) {
+          if (attempt || !/Chrome closed|CDP/.test(String(e.message))) {
+            throw e;
           }
-          measured[`${g.map}.${s.name}`] = Object.fromEntries(COUNTERS.map(k => [k, c[k]]));
+          console.log(`counters: Chrome died on ${g.map}, once more`);
         }
-        await b.eval('perf.stop()', 30_000);
-      } finally {
-        await b.close();
       }
     }
   } finally {

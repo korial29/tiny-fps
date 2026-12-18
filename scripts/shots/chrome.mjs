@@ -165,7 +165,7 @@ export class Browser {
         ...(this.#opts.args ?? []),
         'about:blank',
       ],
-      { stdio: 'ignore' },
+      { stdio: process.env.CHROME_LOG ? 'inherit' : 'ignore' },
     );
     const base = `http://127.0.0.1:${this.#port}`;
     await until(() => fetch(`${base}/json/version`).then(r => r.ok), 20_000, 'Chrome');

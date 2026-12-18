@@ -3,6 +3,7 @@ import type { GameMode } from '../../shared/mode';
 import type { PlayerInfo, SocketLike } from '../../shared/types';
 import type { Perk } from '../../shared/perks/data';
 import type { ClassKey } from '../catalog';
+import type { NemesisReport } from '../conquest/nemesis';
 
 export type { PlayerInfo, SocketLike } from '../../shared/types';
 
@@ -119,6 +120,8 @@ export interface TinyFps {
   frags(): ReadonlyMap<number, number>;
   /** How the last match ended (see MatchResult), undefined before the first one ends. Read it on the 'end' event. */
   result(): MatchResult | undefined;
+  /** The conquest's grudge off this match's frags: the foe that downed the own player most, and whether he put the nemesis down. Read it on the 'end' event. */
+  nemesis(): NemesisReport;
   /**
    * Changes the class at once, keeping the build, tone and hair. A class the map or the mode does
    * not offer falls back to the default. Once the character screen's Start has joined the room.

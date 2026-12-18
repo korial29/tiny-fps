@@ -285,7 +285,8 @@ export const createNet = (
       xp?.wave(m.wave ?? 0);
       setKin(m.players);
       st.colors = new Map(st.roster.map(p => [p.id, p.color]));
-      st.names = new Map(st.roster.map(p => [p.id, p.name]));
+      // The conquest's nemesis wears a skull before his name, in tags and kill feed alike.
+      st.names = new Map(st.roster.map(p => [p.id, p.nemesis ? `☠ ${p.name}` : p.name]));
       st.teams = new Map(st.roster.map(p => [p.id, p.team]));
       // Ranks show in a ranked room alone (conquest, the user, 2026-12-16): no insignia elsewhere.
       st.ranks = new Map(world.ranked ? st.roster.map(p => [p.id, p.rank ?? 1]) : []);
@@ -365,7 +366,12 @@ export const createNet = (
         st.roster.find(p => p.id == id)?.team ?? 0,
       ];
       hud.feed(who(m.by), who(m.who), m.how, m.arm);
-      xp?.frag(m, st.you, id => st.teams.get(id));
+      xp?.frag(
+        m,
+        st.you,
+        id => st.teams.get(id),
+        id => !!st.roster.find(p => p.id == id)?.nemesis,
+      );
       // The weapon that put him down throws his limp body its own way (ragdoll/blows.ts).
       tell(m.who, m.how, !!st.match?.players.find(q => q.id == m.by)?.rifled);
       // A glory kill: heard where the victim lies (the user, 2026-11-16).

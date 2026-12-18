@@ -25,6 +25,7 @@ import {
   TIER_AT,
 } from './data';
 import { expand, event, give, held, stands } from './enemy';
+import { nemesisRules } from './nemesis';
 import { pick, sample } from './rand';
 import { withStars } from './stars';
 import type { Change, Conquest, Pending } from './types';
@@ -307,6 +308,8 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       botRankSpread: spreadOf(c),
       // A rival's capital is guarded by its champion (room/champion.ts).
       ...(isCapital(p) ? { champion: CHAMPION_RANKS } : {}),
+      // The foe that downed him most comes back when his class can be among the bots (nemesis.ts).
+      ...nemesisRules(c, botRolesOf(c, p)?.foes),
       ...(p.mode == 'survival'
         ? { waves: SURVIVE_WAVES }
         : { scoreLimit: p.mode == 'deathmatch' ? FRAGS : CAPTURES, timeLimit: MATCH_TIME }),

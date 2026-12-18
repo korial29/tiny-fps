@@ -54,6 +54,16 @@ describe('the briefing', () => {
     expect(briefingOf(lesser, 4).champion).toBeUndefined();
   });
 
+  it('adds one line when the nemesis is back, none otherwise', () => {
+    const p = on({ territory: 'salt-flats', kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER });
+    expect(briefingOf(p).nemesis).toBeUndefined();
+    const c = { ...p, nemesis: { name: 'Rex (bot)', role: ROLE.HUNTER, rank: 5 } };
+    expect(briefingOf(c).nemesis).toBe('Rex is back for you, rank 5.');
+    expect(
+      briefingOf({ ...c, nemesis: { ...c.nemesis, role: ROLE.NINJA } }).nemesis,
+    ).toBeUndefined();
+  });
+
   it('tells an attack on a rival: its troops, capture the flag', () => {
     const b = briefingOf(
       on({ territory: 'salt-flats', kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER }),

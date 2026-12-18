@@ -117,6 +117,7 @@ export const briefingScreen = (stage: Stage, c: Conquest, fight: () => void, bac
   stage.say([
     b.advice,
     ...(b.champion ? [b.champion] : []),
+    ...(b.nemesis ? [b.nemesis] : []),
     `The challenge: ${b.objective}`,
     `${b.stake} Quitting a match counts as a defeat.`,
     b.bonuses,

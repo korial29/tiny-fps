@@ -8,6 +8,7 @@ import type { LiveProfile } from './store';
 /** The deeds, in the order the end screen lists them. */
 export const DEEDS = [
   'frag',
+  'nemesis',
   'capture',
   'return',
   'wave',
@@ -23,6 +24,7 @@ export type Deed = (typeof DEEDS)[number];
 
 const WORTH: Record<Deed, number> = {
   frag: XP.FRAG,
+  nemesis: XP.NEMESIS,
   capture: XP.CAPTURE,
   return: XP.RETURN,
   wave: XP.WAVE,

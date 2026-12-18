@@ -72,6 +72,7 @@ export const WORDS = {
   /** The XP breakdown's lines on the end screen, by deed (run.ts). */
   DEEDS: {
     frag: 'Frags',
+    nemesis: 'Nemesis slain',
     capture: 'Captures',
     return: 'Returns',
     wave: 'Waves held',

@@ -3,10 +3,9 @@
 import { CAPITAL, FACTION_NAMES, TERRITORIES } from '../../src/client/conquest/data';
 import { rulesOf } from '../../src/client/conquest/state';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
-import { DEATHMATCH_TIME, FRAG_LIMIT } from '../../src/shared/deathmatch';
 import { MAPS } from '../../src/shared/maps';
 import { MODES } from '../modes';
-import { SURVIVE_WAVES } from '../../src/client/conquest/data';
+import { CAPTURES, FRAGS, MATCH_TIME, SURVIVE_WAVES } from '../../src/client/conquest/data';
 import { ADVICE, FOE, HEADLINE } from './story';
 import type { SCENE_LABELS } from './story';
 
@@ -54,10 +53,10 @@ const foeOf = (p: Pending): string =>
 /** What a match is won by, by its mode. */
 export const objectiveOf = (mode: Pending['mode']): string =>
   mode == 'deathmatch'
-    ? `Finish first, alone: ${FRAG_LIMIT} frags, or the most after ${DEATHMATCH_TIME / 60} minutes. A tie is a defeat.`
+    ? `Finish first, alone: ${FRAGS} frags, or the most after ${MATCH_TIME / 60} minutes. A tie is a defeat.`
     : mode == 'survival'
       ? `Hold out ${SURVIVE_WAVES} waves. If all of you fall, it is a defeat.`
-      : 'Score more captures than the enemy team. A draw is a defeat.';
+      : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
 
 /** The bots in words, from the room's player count (Rules.bots, the player included). */
 export const botsOf = (mode: Pending['mode'], bots: number): string =>

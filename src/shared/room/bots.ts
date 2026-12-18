@@ -4,6 +4,7 @@ import { havensOf } from '../deathmatch/havens';
 import { navOf } from '../nav';
 import { onWire } from '../protocol/input';
 import type { ServerText } from '../protocol/text';
+import { rankFrom } from '../rank/ladder';
 import { gap2 } from '../rover/seats';
 import { homeOf } from '../rover/park';
 import { SHIP } from '../ship/constants';
@@ -328,6 +329,29 @@ export const thinking = {
     return players.some(p => !p.bot && p.info.team === team) ? roles.mates : foe();
   },
 
+  /**
+   * The rank Rules.botRankSpread gives a bot about to join, or undefined to take it from its skill:
+   * the lead human's rank plus the next offset of the bot's side. The k-th bot of each side takes
+   * the k-th offset, so the two teams of capture the flag match rank for rank.
+   */
+  spreadRank(
+    this: Room,
+    players: Player[],
+    side: number | undefined,
+    ctf: boolean,
+  ): number | undefined {
+    const spread = this.rules.botRankSpread;
+    const lead = players.find(p => !p.bot);
+    if (!spread?.length || !lead || side === XENOS) {
+      return undefined;
+    }
+    const team = ctf ? smallerTeam(players) : side;
+    const k = players.filter(
+      p => p.bot && !isEscort(p) && (team === undefined || p.info.team === team),
+    ).length;
+    return rankFrom((lead.info.rank ?? 1) + spread[k % spread.length]);
+  },
+
   /** One bot in, on survival's `side` or capture the flag's smaller team, named after those here. */
   enlist(this: Room, players: Player[], side?: number): void {
     // What the room sends a bot is of no use: it reads the room itself.
@@ -346,7 +370,8 @@ export const thinking = {
       (ctf
         ? evenRole(players, smallerTeam(players))
         : BOT_ROLES[Math.max(n, 0) % BOT_ROLES.length]);
-    this.join(conn, name, { role }, true, side);
+    const rank = this.spreadRank(players, side, ctf);
+    this.join(conn, name, rank === undefined ? { role } : { role, rank }, true, side);
   },
 
   /**

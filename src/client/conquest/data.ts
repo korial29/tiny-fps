@@ -188,8 +188,26 @@ export const UPRISING_TURNS = 3;
 /** Weights of the event against the player; an impossible kind is dropped, the rest renormalised. */
 export const EVENT_WEIGHTS = { counter: 0.5, raid: 0.25, uprising: 0.25 } as const;
 
+// Shorter matches, so that the conquest keeps its pace (the user, 2026-12-18): 2 captures, 10
+// frags, 3 waves, 5 minutes on the clock. Conquest's alone: other rooms keep RULES and the modes'.
+
 /** Survival's match is won by holding out this many waves. */
-export const SURVIVE_WAVES = 5;
+export const SURVIVE_WAVES = 3;
+
+/** Capture the flag's match is won at this many captures. */
+export const CAPTURES = 2;
+
+/** Deathmatch's match is won at this many frags. */
+export const FRAGS = 10;
+
+/** The clock of capture the flag and deathmatch, in seconds. */
+export const MATCH_TIME = 300;
+
+/**
+ * The bots' ranks around the player's (Rules.botRankSpread, the user, 2026-12-18): varied but
+ * close, so no fight is far harder than the player's own rank. Shuffled each match.
+ */
+export const RANK_SPREAD: readonly number[] = [-2, -1, 0, 0, 1];
 
 /**
  * Escalation: the bots grow with the territories the player holds (3 at the start): a tier per

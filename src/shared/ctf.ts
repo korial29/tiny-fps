@@ -14,6 +14,7 @@ import {
 import { EV, FLAG } from './types';
 import { isDeathmatch } from './deathmatch';
 import { isSurvival } from './survival';
+import { Zone, isZone } from './zone';
 import type { FlagState, PlayerState, Rules, Snapshot } from './types';
 import { ray } from './world';
 import type { World } from './world';
@@ -80,11 +81,16 @@ export class Ctf {
   ];
   /** Ticks before a tackled flag can be sent home: it lies there, and the carrier's mates may take it. */
   private hold = [0, 0];
+  /** King of the hill's zone (zone/): its held seconds are the score; absent in the other modes. */
+  public zone?: Zone;
 
   public constructor(world: World, rules: Rules) {
     this.world = world;
     this.rules = rules;
     this.clock = rules.timeLimit * TICK_HZ;
+    if (isZone(rules)) {
+      this.zone = new Zone(world);
+    }
   }
 
   /** A player joined, standing at `at`. */
@@ -175,8 +181,14 @@ export class Ctf {
     return [...this.mates].filter(([, m]) => m.frags === most).map(([id]) => id);
   }
 
-  /** The winning team of a match that is over, or -1 for a draw: in deathmatch, the leader's own. */
+  /**
+   * The winning team of a match that is over, or -1 for a draw: in deathmatch, the leader's own; in
+   * king of the hill, the longer holder to the tick.
+   */
   public winner(): number {
+    if (this.zone) {
+      return this.zone.winner();
+    }
     if (isDeathmatch(this.rules)) {
       const [id, ...level] = this.top();
       return level.length ? -1 : (this.mates.get(id)?.team ?? -1);
@@ -219,6 +231,7 @@ export class Ctf {
     this.back = [0, 0];
     this.lock.forEach(l => (l.left = 0));
     this.hold = [0, 0];
+    this.zone?.reset();
     this.clock = this.rules.timeLimit * TICK_HZ;
     for (const m of this.mates.values()) {
       m.caps = m.returns = m.frags = 0;
@@ -231,12 +244,13 @@ export class Ctf {
   }
 
   /** The part of a snapshot that is the match's. */
-  public wire(): Pick<Snapshot, 'score' | 'clock' | 'over' | 'flags'> {
+  public wire(): Pick<Snapshot, 'score' | 'clock' | 'over' | 'flags' | 'zone'> {
     return {
       score: [...this.score],
       clock: Math.ceil(this.clock / TICK_HZ),
       over: this.over,
       flags: this.flags.map(f => ({ ...f })) as [FlagState, FlagState],
+      ...(this.zone ? { zone: this.zone.holder } : {}),
     };
   }
 
@@ -253,9 +267,13 @@ export class Ctf {
       }
       return;
     }
-    // Survival and deathmatch have no flag: they stay home, untouched, and only the clock runs.
+    // Survival, deathmatch and king of the hill have no flag: they stay home, untouched. The zone's
+    // held seconds are its score, so that a hold of Rules.scoreLimit seconds ends the match.
     const deathmatch = isDeathmatch(this.rules);
-    if (!deathmatch && !isSurvival(this.rules)) {
+    if (this.zone) {
+      this.zone.tick(players);
+      this.score = this.zone.seconds();
+    } else if (!deathmatch && !isSurvival(this.rules)) {
       this.flagsTick(players);
     }
     const scores = deathmatch ? [...this.mates.values()].map(m => m.frags) : this.score;

@@ -2,6 +2,7 @@ import { INPUT_BURST, TEAM_COLOR } from '../constants/core';
 import { TACKLE_COOLDOWN } from '../constants/movement';
 import { Bot } from '../bot';
 import { freeTeam, isDeathmatch, playerColor } from '../deathmatch';
+import { isZone } from '../zone';
 import { ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
 import { botRank, rankFrom } from '../rank/ladder';
@@ -218,6 +219,7 @@ export const flowing = {
           ...(this.rules.ranked ? { ranked: true as const } : {}),
           ...(isSurvival(this.rules) ? { mode: 'survival' as const, wave: this.wave } : {}),
           ...(isDeathmatch(this.rules) ? { mode: 'deathmatch' as const, frags } : {}),
+          ...(isZone(this.rules) ? { mode: 'zone' as const } : {}),
         } satisfies ServerText),
       ),
     );

@@ -617,6 +617,11 @@ export interface Snapshot {
   doors?: number[];
   /** The orbital station's mission (station.ts). Absent: the map has no station. */
   station?: StationState;
+  /**
+   * King of the hill: who holds the zone (HOLD in zone/data.ts: 0 red, 1 blue, 2 contested, 3
+   * nobody); `score` is then each team's whole seconds held. Absent: the room plays another mode.
+   */
+  zone?: number;
 }
 
 /** The orbital station's mission as a snapshot carries it: the PHASE, the team that armed it (31 at most), whole seconds left in the phase (127 at most). */
@@ -680,7 +685,10 @@ export interface Rules {
    * Absent, none. Survival has none.
    */
   nemesis?: { name: string; role: number; rank: number };
-  /** The game: capture the flag (the default), survival (survival/) or deathmatch (deathmatch/). */
+  /**
+   * The game: capture the flag (the default), survival (survival/), deathmatch (deathmatch/) or
+   * king of the hill (zone/, its scoreLimit and timeLimit in seconds held and played).
+   */
   mode?: GameMode;
   /**
    * Survival: the match is won once this many waves are over, cleared or held out (the conquest's

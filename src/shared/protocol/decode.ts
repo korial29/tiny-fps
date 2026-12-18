@@ -1,6 +1,7 @@
 import { NADE } from '../constants/guns';
 import { FLAG, KEY, MODE } from '../types';
 import type { Ball, FlagState, Rover, Snapshot } from '../types';
+import { HOLD } from '../zone/data';
 import {
   MSG_SNAPSHOT,
   SNAP_BALL,
@@ -16,6 +17,7 @@ import {
   PITCH8,
   POS,
   ROVER_F,
+  FLAG_STATE,
   YAW8,
   flagBytes,
   fromPitch,
@@ -164,8 +166,13 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
   const clock = v.getUint16(end + 2);
   let o = end + SNAP_MATCH;
   const flags: FlagState[] = [];
+  // The red flag's high nibble: king of the hill's holder plus one (zoneBits()), 0 for no zone.
+  const zone = (o < buf.byteLength ? v.getUint8(o) : 0) >> 4;
+  if (zone > HOLD.EMPTY + 1) {
+    return null;
+  }
   for (let k = 0; k < 2; k++) {
-    const state = o < buf.byteLength ? v.getUint8(o) : -1;
+    const state = o < buf.byteLength ? v.getUint8(o) & (k ? 255 : FLAG_STATE) : -1;
     if (state < 0 || state > FLAG.DROPPED || o + flagBytes(state) > buf.byteLength) {
       return null;
     }
@@ -231,6 +238,7 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
     ...(n ? { balls } : {}),
     ...(rovers.length ? { rovers } : {}),
     ...(ports ? { doors } : {}),
+    ...(zone ? { zone: zone - 1 } : {}),
     ...(st && {
       station: {
         phase: v.getUint16(at) & 3,

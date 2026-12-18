@@ -22,6 +22,7 @@ import {
   clamp16,
   flagBytes,
   toPitch,
+  zoneBits,
   toTurn,
 } from './wire';
 
@@ -179,15 +180,18 @@ export function encodeSnapshot(
     v.setUint8(o + 55, Math.min(255, Math.ceil((r.wreck ?? 0) / 4)));
     v.setUint8(o + 56, r.ship ? (r.nades ?? 0) : 0);
   });
-  v.setUint8(end, s.score[0]);
-  v.setUint8(end + 1, s.score[1]);
+  // A capture count, or in king of the hill the seconds held (more than 255 are sent as 255).
+  v.setUint8(end, Math.min(255, s.score[0]));
+  v.setUint8(end + 1, Math.min(255, s.score[1]));
   v.setUint16(end + 2, (s.clock & 0x7fff) | (s.over ? 0x8000 : 0));
   const packs = s.packs ?? 0;
   v.setUint16(end + 4, Math.floor(packs / 2 ** 32));
   v.setUint32(end + 6, packs % 2 ** 32);
   let o = end + SNAP_MATCH;
-  for (const f of s.flags) {
-    v.setUint8(o, f.state);
+  s.flags.forEach((f, k) => {
+    // King of the hill's holder rides in the high bits of the red flag's state byte (zoneBits()):
+    // its flags never leave home, and no byte is added.
+    v.setUint8(o, f.state | (k ? 0 : zoneBits(s.zone)));
     if (f.state === FLAG.CARRIED) {
       v.setUint8(o + 1, f.by);
     } else if (f.state === FLAG.DROPPED) {
@@ -197,7 +201,7 @@ export function encodeSnapshot(
       v.setUint8(o + 7, Math.min(255, f.left));
     }
     o += flagBytes(f.state);
-  }
+  });
   if (balls.length || gate) {
     v.setUint8(o++, balls.length);
   }

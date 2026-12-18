@@ -44,6 +44,22 @@ export const createBuffers = (gl: WebGL2RenderingContext, ground: number[]): Buf
     gl.bufferData(gl.ARRAY_BUFFER, cap, gl.DYNAMIC_DRAW);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(ground));
   };
+  /**
+   * The bound slot `s` made again at `s.cap` bytes: the level at its head copied on the GPU from the
+   * old buffer, its vertex array pointed at the new one. Sending the level again from the CPU (and
+   * making its floats anew) when a crowd grew the frame's vertices stalled that frame by 70 to 80 ms
+   * on Landfall, once for each of the RING buffers (2026-12-18).
+   */
+  const grow = (s: Slot) => {
+    const grown = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, grown);
+    gl.bufferData(gl.ARRAY_BUFFER, s.cap, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.COPY_READ_BUFFER, s.buf);
+    gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.ARRAY_BUFFER, 0, 0, tail);
+    gl.deleteBuffer(s.buf);
+    s.buf = B.frameBuf = grown;
+    layout();
+  };
   /** The vertex layout (position, normal, colour and material) of the bound buffer, into the bound array. */
   const layout = () =>
     [3, 3, 4].reduce((at, size, i) => {
@@ -110,7 +126,7 @@ export const createBuffers = (gl: WebGL2RenderingContext, ground: number[]): Buf
       gl.bindBuffer(gl.ARRAY_BUFFER, s.buf);
       if (tail + v.length * 4 > s.cap) {
         s.cap = tail + v.length * 8;
-        alloc(s.cap);
+        grow(s);
       }
       // Into the same floats every frame: a new array of some two million a frame was a pause of its own.
       if (floats.length < v.length) {

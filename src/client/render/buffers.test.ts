@@ -3,6 +3,7 @@ import { STRIDE } from '../mesh';
 import { Verts } from '../verts';
 import { createBuffers } from './buffers';
 import { filled, mesh, stored } from './store';
+import { TAIL } from './constants';
 
 /** A WebGL2 context that records its calls: a constant reads as its own name. */
 const fakeGl = () => {
@@ -51,5 +52,42 @@ describe('the store’s buffer', () => {
     const subs = calls.filter(c => c[0] === 'bufferSubData').map(c => c[3] as Float32Array);
     // The frame's vertices (none here) and the new piece: nothing of what was there before.
     expect(subs.reduce((a, s) => a + s.length, 0)).toBe(filled - sent);
+  });
+});
+
+// 2026-12-18: a crowd that grew the frame's vertices past a buffer's room had the level sent again
+// from the CPU, its floats made anew: 70 to 80 ms of that frame on Landfall, for each of the three.
+describe('the frame’s buffer', () => {
+  it('grows with the level copied on the GPU, never sent again', () => {
+    const { gl, calls } = fakeGl();
+    const ground = Array.from({ length: 30 }, (_, i) => i);
+    const B = createBuffers(gl, ground);
+    B.setup();
+    // Round the ring once (the store's pieces made so far sent with the first): the big frame below
+    // takes the first slot again, and only the frame's buffer moves.
+    B.upload(new Verts());
+    const before = B.frameBuf;
+    B.upload(new Verts());
+    B.upload(new Verts());
+    calls.length = 0;
+    const v = new Verts();
+    v.length = TAIL / 4 + 10;
+    B.upload(v);
+    const tail = ground.length * 4;
+    const made = calls.filter(c => c[0] === 'bufferData');
+    expect(made).toHaveLength(1);
+    expect(made[0][2]).toBe(tail + v.length * 8);
+    expect(calls.filter(c => c[0] === 'copyBufferSubData').map(c => c[5])).toEqual([tail]);
+    const deleted = calls.filter(c => c[0] === 'deleteBuffer');
+    expect(deleted).toHaveLength(1);
+    expect(deleted[0][1]).toBe(before);
+    expect(B.frameBuf).not.toBe(before);
+    // Only the frame's vertices go from the CPU, after the level.
+    const subs = calls.filter(c => c[0] === 'bufferSubData');
+    expect(subs.map(c => c[2])).toEqual([tail]);
+    expect(subs.map(c => (c[3] as Float32Array).length)).toEqual([v.length]);
+    // The slot's vertex array reads the new buffer.
+    const copied = calls.findIndex(c => c[0] === 'copyBufferSubData');
+    expect(calls.slice(copied).some(c => c[0] === 'vertexAttribPointer')).toBe(true);
   });
 });

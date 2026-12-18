@@ -1,0 +1,169 @@
+// `npm run perf -- --monkey`: a real match on each map, the own player played by seeded random inputs
+// (demo/perf-monkey.ts), every frame drop kept with a screenshot, then the run replayed to tell the
+// drops that come back from the one-offs. See docs/PERFORMANCE.md, "Monkey testing".
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { Browser } from '../shots/chrome.mjs';
+import { startVite } from '../shots/server.mjs';
+import {
+  groupTries,
+  happened,
+  matchTries,
+  monkeyText,
+  replayCmd,
+  runStats,
+  splitOf,
+  worst,
+} from './monkey-report.mjs';
+import { CHROME_ARGS } from './run.mjs';
+
+/**
+ * The monkey's Chrome, as players play (the coordinator, 2026-12-18): under vsync, the game's pacing
+ * on. Uncapped, the JavaScript runs ahead of the GPU, its queue fills, and every 5 to 7 frames
+ * bufferSubData blocks 14 to 17 ms waiting for it: long frames the harness makes, not the game.
+ * `--uncapped` takes the other modes' flags.
+ */
+export const monkeyArgs = uncapped =>
+  uncapped ? CHROME_ARGS : CHROME_ARGS.filter(a => !/vsync|frame-rate-limit/.test(a));
+
+/** Screenshots a play takes at most, and the least time between two (each costs some frames). */
+const MAX_SHOTS = 40;
+const SHOT_GAP_MS = 1000;
+
+/**
+ * One play of `seed` on `map` for `secs` game seconds, recording from `from` to `to`: resolves the
+ * drops (their split, events and screenshot filled), the event log, the run's figures and the plan.
+ */
+const play = async ({
+  url,
+  map,
+  seed,
+  secs,
+  from,
+  to,
+  pixel,
+  art,
+  uncapped,
+  port,
+  tmp,
+  shots,
+  tag,
+}) => {
+  const b = new Browser(tmp, port, { headed: true, args: monkeyArgs(uncapped), restart: false });
+  try {
+    await b.load(
+      `${url}/perf.html?map=${map}&bots=9&mode=ctf&pixel=${pixel ? 1 : 0}&art=${art}&seed=${seed}&pacing=${uncapped ? 0 : 1}`,
+      240_000,
+    );
+    await b.eval('perf.begin()', 240_000);
+    await b.eval(
+      `perf.monkey(${JSON.stringify({ seed, secs, from, to, capped: !uncapped })})`,
+      30_000,
+    );
+    const paths = {};
+    let taken = 0;
+    let last = -Infinity;
+    for (;;) {
+      const r = await b.eval('perf.monkeyPoll()', 60_000);
+      if (r.fresh.length && taken < MAX_SHOTS && Date.now() - last >= SHOT_GAP_MS) {
+        const { data } = await b.send('Page.captureScreenshot', { format: 'png' });
+        mkdirSync(shots, { recursive: true });
+        const file = join(shots, `${tag}-t${r.fresh[0].t.toFixed(1)}.png`);
+        writeFileSync(file, Buffer.from(data, 'base64'));
+        r.fresh.forEach(d => (paths[d.id] = file));
+        taken++;
+        last = Date.now();
+      }
+      if (r.done) {
+        break;
+      }
+    }
+    const end = await b.eval('perf.monkeyEnd()', 60_000);
+    const drops = end.drops.map(d => ({
+      ...d,
+      ...splitOf(end.cols, d.worst),
+      what: happened(end.log, d.t),
+      shot: paths[d.id],
+    }));
+    return { drops, log: end.log, stats: runStats(end.cols, end.quiets), steps: end.steps };
+  } finally {
+    await b.close();
+  }
+};
+
+/** The monkey test of `o.maps` (settle()'s options); writes `<out>/report.json` and prints the tables. */
+export const monkeyRun = async (o, root, out, tmp) => {
+  const server = await startVite(root, o.port, 'perf.html');
+  const runs = [];
+  try {
+    for (const map of o.maps) {
+      const base = {
+        url: server.url,
+        map,
+        seed: o.seed,
+        pixel: o.pixel,
+        art: o.art,
+        uncapped: o.uncapped,
+      };
+      const shots = join(out, 'shots', map);
+      const at = { ...base, port: o.port + 10, tmp, shots };
+      const window = o.from !== undefined;
+      const secs = window ? o.to : Math.round(o.minutes * 60);
+      const run = { map, seed: o.seed, secs, pixel: o.pixel, art: o.art, uncapped: o.uncapped };
+      if (window) {
+        // Isolate: the seed played up to `to`, `from`..`to` recorded, `tries` times.
+        const plays = [];
+        for (let k = 0; k < o.tries; k++) {
+          console.log(
+            `monkey ${map}: seed ${o.seed}, window ${o.from}-${o.to} s, play ${k + 1}/${o.tries}...`,
+          );
+          plays.push(await play({ ...at, secs, from: o.from, to: o.to, tag: `window${k + 1}` }));
+        }
+        const list = groupTries(plays.map(p => p.drops));
+        Object.assign(run, {
+          window: [o.from, o.to],
+          plays: plays.length,
+          stats: plays[0].stats,
+          allStats: plays.map(p => p.stats),
+          worst: worst(list).map(d => ({ ...d, replay: replayCmd({ ...base, t: d.t }) })),
+          log: plays.map(p => p.log),
+        });
+      } else {
+        console.log(`monkey ${map}: seed ${o.seed}, ${(secs / 60).toFixed(1)} min...`);
+        const first = await play({ ...at, secs, from: 0, to: secs, tag: 'drop' });
+        const top = worst(first.drops);
+        // The replays: the same seed again, up to the last of the worst drops, those seconds recorded.
+        const tries = [];
+        if (top.length && o.tries) {
+          const lo = Math.max(0, Math.min(...top.map(d => d.t)) - 3);
+          const hi = Math.min(secs, Math.max(...top.map(d => d.t)) + 2);
+          for (let k = 0; k < o.tries; k++) {
+            console.log(
+              `monkey ${map}: replay ${k + 1}/${o.tries} of ${lo.toFixed(0)}-${hi.toFixed(0)} s...`,
+            );
+            const r = await play({ ...at, secs: hi, from: lo, to: hi, tag: `replay${k + 1}` });
+            tries.push(r.drops);
+          }
+        }
+        Object.assign(run, {
+          plays: 1 + tries.length,
+          stats: first.stats,
+          worst: matchTries(top, tries).map(d => ({
+            ...d,
+            replay: replayCmd({ ...base, t: d.t }),
+          })),
+          drops: first.drops.length,
+          log: first.log,
+          steps: first.steps,
+        });
+      }
+      runs.push(run);
+      console.log(`\n${monkeyText(run)}\n`);
+    }
+  } finally {
+    server.stop();
+  }
+  writeFileSync(join(out, 'report.json'), JSON.stringify({ monkey: runs }, null, 1));
+  console.log(`report: ${join(out, 'report.json')}`);
+  return runs;
+};

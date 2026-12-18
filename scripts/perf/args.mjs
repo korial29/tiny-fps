@@ -24,6 +24,19 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
                         cameras, scenes that move or fight, the hot spot among them; else the hot spot alone),
                         --secs 5, no warm-up round, the one-off events only where a saber fight is staged
                         (Seraphfall); flags given beside it win (--hot --secs 10, --hot --spots base,hot)
+  --monkey              monkey testing (the user, 2026-12-18): a real match per map, the own player played by
+                        seeded random inputs through the game's keys and mouse (walk, sprint, jump, slide,
+                        look round, shoot, switch, a ship on Tranquility), drifting to the fights and the high
+                        ground; every frame drop kept (time, place, events, screenshot, CPU and GPU), the run
+                        replayed --tries times to mark each of the 10 worst "repeats" or "once"; pixel art in
+                        Fine by default (--no-pixel, --art); --ref is not taken
+  --seed <n>            the monkey's seed (default: a random one, printed); the same seed presses the same keys
+  --minutes 3           the monkey's minutes a map
+  --from <s> --to <s>   replay the seed's game seconds from..to alone, --tries times (default 3), to isolate a drop
+  --tries <n>           the monkey's replays (default 2 after a run, 3 for a window)
+  --no-pixel            the monkey in the classic render
+  --uncapped            the monkey uncapped, as the other modes run (default: vsync and the game's pacing,
+                        as players play; a drop is then a frame of two refresh intervals or more)
   --list                print the spots and exit
   --out <dir>           reports go to <dir>/<stamp>/ (default .perf/)
   --port <n>            port of the server (default 5198)
@@ -43,6 +56,9 @@ const FLAGS = new Set([
   'shots',
   'pixel',
   'hot',
+  'monkey',
+  'no-pixel',
+  'uncapped',
 ]);
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
 /** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */
@@ -92,6 +108,31 @@ export const vec = (text, what) => {
   return v;
 };
 
+/** The monkey's own options (--monkey): seed, minutes, the window to replay and the replays. */
+const monkeyOf = (o, num) => {
+  if (o.ref) {
+    throw new Error('--monkey plays the branch alone: no --ref');
+  }
+  if ((o.from === undefined) !== (o.to === undefined)) {
+    throw new Error('--from and --to go together');
+  }
+  const window = o.from !== undefined;
+  const from = window ? num('from', 0, 0) : undefined;
+  const to = window ? num('to', 0, 0) : undefined;
+  if (window && to <= from) {
+    throw new Error('--to must come after --from');
+  }
+  return {
+    monkey: true,
+    seed: o.seed === undefined ? Math.floor(Math.random() * 1e6) : num('seed', 0, 0),
+    minutes: num('minutes', 3, 0.1),
+    from,
+    to,
+    tries: num('tries', window ? 3 : 2, 0),
+    uncapped: !!o.uncapped,
+  };
+};
+
 /** The options with their defaults and checks; `o` is parseArgs()'s. */
 export const settle = o => {
   const num = (k, d, min) => {
@@ -125,9 +166,11 @@ export const settle = o => {
     shots: !!o.shots,
     cache: !o['no-cache'],
     headless: !!o.headless,
-    pixel: !!o.pixel,
-    art: grain(o.art, 2),
+    // The monkey plays pixel art in Fine unless told otherwise (the user's default).
+    pixel: o.monkey ? !o['no-pixel'] : !!o.pixel,
+    art: grain(o.art, o.monkey ? 1 : 2),
     baseArt: grain(o['base-art'], grain(o.art, 2)),
+    ...(o.monkey && monkeyOf(o, num)),
     out: o.out ?? '.perf',
     port: num('port', 5198, 1),
   };

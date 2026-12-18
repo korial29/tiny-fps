@@ -39,6 +39,8 @@ export const PERF_FILES = [
   'demo/perf-probe.ts',
   'demo/perf-horde.ts',
   'demo/perf-tour.ts',
+  'demo/perf-monkey.ts',
+  'demo/perf-monkey-plan.ts',
   'demo/had.ts',
 ];
 

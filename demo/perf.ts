@@ -11,11 +11,13 @@
 //   measure(secs)        a recording of the frames drawn in `secs`, as probe.ts's Rec
 //   events()             a recording of the one-off events: a weapon switch, a kill and a death; in a
 //                        survival room the creatures' (perf-horde.ts)
+//   monkey(o), monkeyPoll(), monkeyEnd()   the monkey test (perf-monkey.ts): seeded inputs, frame drops
 // `&mode=survival` is the room of the crawlers and the zombies: see perf-horde.ts.
 // The own player is held by writing his state (and each runner's) into every snapshot the room is about
 // to encode: the host is authoritative, so the client's view follows by the game's own prediction. His
 // look is steered by the mouse events the game reads, to the spot's yaw and pitch.
 import './perf-probe';
+import { monkey } from './perf-monkey';
 import { poseAt } from './perf-tour';
 import type { Moving } from './perf-tour';
 import { HORDE_BOTS, hordeEvents, loadHorde, muster } from './perf-horde';
@@ -306,10 +308,11 @@ const begin = async () => {
     cast: false,
     voices: false,
     socket: sock,
-    // Chrome runs uncapped (scripts/perf/run.mjs): its frames have no refresh period to pace on, and
+    // ?pacing=1 (the monkey's default, under vsync, as players play) leaves it on. Else Chrome runs
+    // uncapped (scripts/perf/run.mjs): its frames have no refresh period to pace on, and
     // the game's fall-back to 60 fps after missed frames held Fine at ~24 ms a frame for 15 s at a
     // time, the "two regimes" (2026-12-18).
-    pacing: false,
+    pacing: q.get('pacing') === '1',
   });
   // Open, asynchronously like a WebSocket (src/local/index.ts).
   setTimeout(() => sock.onopen?.());
@@ -404,8 +407,14 @@ const events = (): Promise<Rec> =>
     await settle(Math.max(0, 7000 - (performance.now() - since)));
   });
 
+const monkeyRun = monkey({ room: () => room, human, canvas: canvasOf });
+
 (window as unknown as { perf: unknown }).perf = {
   begin,
+  /** The monkey test (perf-monkey.ts): monkey({ seed, secs, from?, to? }), then poll() and end(). */
+  monkey: monkeyRun.monkey,
+  monkeyPoll: monkeyRun.poll,
+  monkeyEnd: monkeyRun.end,
   pin: (s: Spot) => {
     spot = s;
     since = room.ticks;

@@ -58,9 +58,20 @@ const laid = (o: number[], lo: Vec3, hi: Vec3, red: boolean) => {
   /** The box's plane on axis `a` the way `way`, and its span along the other one. */
   const plane = (a: number, way: number) => (way > 0 ? hi[a] : lo[a]);
   /** A block of a ring: `n` out of its face, its middle on that face at (along, y), `id` its chances. */
-  const lay = (n: Vec3, c: Vec3, long: number, y0: number, y1: number, id: number, tight: boolean, ends: boolean) => {
+  const lay = (
+    n: Vec3,
+    c: Vec3,
+    long: number,
+    y0: number,
+    y1: number,
+    id: number,
+    tight: boolean,
+    ends: boolean,
+  ) => {
     const r = (q: number) => 2 * rnd(id, q) - 1;
-    const disp = tight ? (rnd(id, 5) < 0.5 ? -TIGHT.out : TIGHT.in) * rnd(id, 6) : 0.06 * rnd(id, 6);
+    const disp = tight
+      ? (rnd(id, 5) < 0.5 ? -TIGHT.out : TIGHT.in) * rnd(id, 6)
+      : 0.06 * rnd(id, 6);
     const u: Vec3 = [-n[2], 0, n[0]];
     const ax = turned(u, UP, n, TIGHT.turn * r(9), TIGHT.turn * 0.5 * r(10));
     const burnt = tight ? 0.35 * Math.max(0, 1 - (hi[1] - y1) / 1.5) : 0;
@@ -97,9 +108,14 @@ const laid = (o: number[], lo: Vec3, hi: Vec3, red: boolean) => {
       }
     }
     if (cut) {
-      for (const [j, [sx, sz]] of [[1, 1], [-1, 1], [-1, -1], [1, -1]].entries()) {
+      for (const [j, [sx, sz]] of [
+        [1, 1],
+        [-1, 1],
+        [-1, -1],
+        [1, -1],
+      ].entries()) {
         const n: Vec3 = [sx * Math.SQRT1_2, 0, sz * Math.SQRT1_2];
-        const c: Vec3 = [plane(0, sx) - sx * cut / 2, 0, plane(2, sz) - sz * cut / 2];
+        const c: Vec3 = [plane(0, sx) - (sx * cut) / 2, 0, plane(2, sz) - (sz * cut) / 2];
         lay(n, c, cut * Math.SQRT2, y0, y1, seed * 977 + k * 61 + 71 + j, tight, true);
       }
     }
@@ -141,7 +157,11 @@ const laid = (o: number[], lo: Vec3, hi: Vec3, red: boolean) => {
         {
           c: [(at[i] + at[i + 1]) / 2, hi[1] - t + 0.005 * rnd(id, 2), (rows[j] + rows[j + 1]) / 2],
           ...turned([1, 0, 0], [0, 0, 1], UP, 0.015 * (2 * rnd(id, 3) - 1), 0),
-          half: [(at[i + 1] - at[i]) / 2 - BLOCK.joint, (rows[j + 1] - rows[j]) / 2 - BLOCK.joint, t],
+          half: [
+            (at[i + 1] - at[i]) / 2 - BLOCK.joint,
+            (rows[j + 1] - rows[j]) / 2 - BLOCK.joint,
+            t,
+          ],
           bevel: 0.04,
           flanks: false,
         },
@@ -186,7 +206,14 @@ const laid = (o: number[], lo: Vec3, hi: Vec3, red: boolean) => {
       o,
       {
         c: [w0 + (w1 - w0) * rnd(id, 4), y - half[1] * 0.7, z0 + (z1 - z0) * rnd(id, 5)],
-        ...turned([1, 0, 0], UP, [0, 0, -1], Math.PI * r(6), PIER.tornTilt * r(7), PIER.tornTilt * r(8)),
+        ...turned(
+          [1, 0, 0],
+          UP,
+          [0, 0, -1],
+          Math.PI * r(6),
+          PIER.tornTilt * r(7),
+          PIER.tornTilt * r(8),
+        ),
         half,
         taper: rnd(id, 9) < 0.5 ? 1.3 : undefined,
         bevel: 0.05,

@@ -29,7 +29,10 @@ export interface Terrace {
 }
 
 /** A span [lo, hi] from `at` reaching `w` the way `way`. */
-const reach = (at: number, way: number, w: number) => [Math.min(at, at + way * w), Math.max(at, at + way * w)];
+const reach = (at: number, way: number, w: number) => [
+  Math.min(at, at + way * w),
+  Math.max(at, at + way * w),
+];
 
 /**
  * A terrace beside `s` drawn from `d`, kept off `keep`; none when it does not fit. Laid along the
@@ -54,7 +57,8 @@ const terraceOf = (d: Draw, s: Stone, keep: Box[]): Terrace | undefined => {
   }
   let sx: number[], px: number[], shelfZ: number[], pillarZ: number[];
   let legs: Leg[];
-  const sz0 = s.z[0] + T.end + d.step([0, long - (along ? shelfLong + pillarLong : shelfLong)], 0.25);
+  const sz0 =
+    s.z[0] + T.end + d.step([0, long - (along ? shelfLong + pillarLong : shelfLong)], 0.25);
   if (along) {
     // The pillar toward the centre line or toward the perch.
     const first = d.chance(0.5);

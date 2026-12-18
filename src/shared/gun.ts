@@ -190,9 +190,15 @@ const act = (
     }
   }
   if (down) {
-    // A fall under the kill floor has already put him back, and cleared `down`.
-    if (p.down > (team < FFA ? 0 : 1) && !--p.down) {
-      respawn(p, w, team, kit);
+    // A fall under the kill floor has already put him back, and cleared `down`. Seraphfall's
+    // bonus (kit.early) cuts the count's last ticks: down to its floor at once, 0 or deathmatch's 1
+    // (the host brings him back there, room/step.ts).
+    const floor = team < FFA ? 0 : 1;
+    if (p.down > floor) {
+      p.down = p.down - 1 > floor + (kit.early ?? 0) ? p.down - 1 : floor;
+      if (!p.down) {
+        respawn(p, w, team, kit);
+      }
     }
     return STRIKE.NONE;
   }

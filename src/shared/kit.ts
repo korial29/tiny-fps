@@ -22,6 +22,8 @@ import { JUMP_SPEED, RUN_SPEED, SWIM_ACCEL, SWIM_SPEED } from './constants/core'
 import { PARRY } from './constants/blade';
 import { ARROWS, BOMBS, BOMB_HAND, HOOK_COOL, SHURIKEN_FAN } from './ninja/constants';
 import { hpBonus } from './rank/ladder';
+import { PERK_ARMOR, PERK_EARLY, PERK_HP } from './perks/data';
+import { hasPerk } from './perks';
 import type { WorldDef } from './world';
 
 export const ROLE = { MARINE: 0, NINJA: 1, ASTRONAUT: 2, XENO: 3, HUNTER: 4 } as const;
@@ -81,6 +83,10 @@ export interface Kit {
    * (KITS), which every other room plays: the racks give the weapons.
    */
   rank?: number;
+  /** Armour points his region bonus adds to his rank's at each spawn (grant(); perks/data.ts). Absent reads 0. */
+  armor?: number;
+  /** Ticks his count down (DOWN_TICKS) ends sooner, from his region bonus (gun.ts step(); perks/data.ts). Absent reads 0. */
+  early?: number;
   /** Whether the racks give him their weapons and he wears the armour pickups. */
   gear: boolean;
   /** Carries a katana from spawn. */
@@ -260,21 +266,36 @@ export const buildOf = (
   def: Pick<WorldDef, 'helmets'>,
 ): number => (roleOf(p.role, def) == ROLE.XENO ? 0 : (p.body ?? 0));
 
-/** The ranked kits, built once each: by ROLE, then by rank. */
-const RANKED: Kit[][] = KITS.map(() => []);
+/** The ranked kits, built once each: by ROLE, then by rank and region bonuses. */
+const RANKED: Map<string, Kit>[] = KITS.map(() => new Map());
 
 /**
  * The kit of the class a player plays on the map; in a ranked room (conquest), at his `rank`, its
- * health and the weapons each spawn gives (rank/). Without a rank, the class's own (KITS).
+ * health and the weapons each spawn gives (rank/), with his region bonuses (`perks`, perks/data.ts:
+ * landfall's health, highline's armour, seraphfall's sooner respawn). Without a rank, the class's
+ * own (KITS), bonuses ignored.
  */
 export const kitOf = (
   role: number | undefined,
   def: Pick<WorldDef, 'helmets'>,
   rank?: number,
+  perks?: readonly string[],
 ): Kit => {
   const r = roleOf(role, def);
   if (rank === undefined) {
     return KITS[r];
   }
-  return (RANKED[r][rank] ??= { ...KITS[r], rank, hp: KITS[r].hp + hpBonus(rank) });
+  const key = `${rank}${perks?.length ? ` ${perks.join()}` : ''}`;
+  let kit = RANKED[r].get(key);
+  if (!kit) {
+    kit = {
+      ...KITS[r],
+      rank,
+      hp: KITS[r].hp + hpBonus(rank) + (hasPerk(perks, 'landfall') ? PERK_HP : 0),
+      ...(hasPerk(perks, 'highline') ? { armor: PERK_ARMOR } : {}),
+      ...(hasPerk(perks, 'seraphfall') ? { early: PERK_EARLY } : {}),
+    };
+    RANKED[r].set(key, kit);
+  }
+  return kit;
 };

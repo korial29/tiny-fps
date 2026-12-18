@@ -6,7 +6,8 @@ import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { MAPS } from '../../src/shared/maps';
 import { MODES } from '../modes';
 import { CAPTURES, FRAGS, MATCH_TIME, SURVIVE_WAVES } from '../../src/client/conquest/data';
-import { ADVICE, FOE, HEADLINE } from './story';
+import { perksOf } from '../../src/client/conquest/perks';
+import { ADVICE, FOE, HEADLINE, NO_PERK, PERK_WORDS } from './story';
 import type { SCENE_LABELS } from './story';
 
 export interface Briefing {
@@ -21,6 +22,8 @@ export interface Briefing {
   advice: string;
   /** What a defeat costs. */
   stake: string;
+  /** The region bonuses the player brings to the match (perksOf()), in words. */
+  bonuses: string;
 }
 
 /** The briefing's picture (the user, 2026-12-16): one scene a kind of match, shared by the factions. */
@@ -81,6 +84,12 @@ const stakeOf = (c: Conquest, p: Pending): string => {
     : `Lose and the territory falls ${to}.`;
 };
 
+/** The region bonuses in one line: those held, or how to earn one. */
+export const bonusesOf = (c: Conquest): string => {
+  const held = perksOf(c);
+  return held.length ? `Region bonuses: ${held.map(k => PERK_WORDS[k]).join('; ')}.` : NO_PERK;
+};
+
 /** The briefing of a conquest in its 'fight' phase. */
 export const briefingOf = (c: Conquest): Briefing => {
   const p = c.pending!;
@@ -95,6 +104,7 @@ export const briefingOf = (c: Conquest): Briefing => {
     bots: botsOf(p.mode, rules.bots!),
     advice: adviceOf(p),
     stake: stakeOf(c, p),
+    bonuses: bonusesOf(c),
   };
 };
 

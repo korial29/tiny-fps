@@ -113,6 +113,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         name: opts.name,
         // His rank, from the profile's XP (profile/): it sets his weapons and health for the match.
         rank: rankOf(loadProfile().xp),
+        // The conquest's region bonuses (TinyFpsOptions.perks): his kit and escort for the match.
+        ...(opts.perks?.length ? { perks: opts.perks } : {}),
         ...(picked!.body || Object.keys(picked!).length > 1 ? picked : {}),
       } satisfies ClientText),
     );

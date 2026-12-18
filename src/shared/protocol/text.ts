@@ -1,6 +1,7 @@
 import type { BotView } from '../bot';
 import type { GameMode } from '../mode';
 import type { Choice, PlayerInfo } from '../types';
+import type { Perk } from '../perks/data';
 
 /**
  * join: the first frame of a peer, with what he picked on the title screen (Choice: the body, BODY,
@@ -9,8 +10,11 @@ import type { Choice, PlayerInfo } from '../types';
  * (Rules.ranked, conquest) between two matches only: the room keeps the class for the match.
  */
 export type ClientText =
-  /** `rank`: the player's rank (rank/data.ts), 1 to RANK_MAX; absent or invalid reads 1. */
-  | ({ t: 'join'; name: string; rank?: number } & Choice)
+  /**
+   * `rank`: the player's rank (rank/data.ts), 1 to RANK_MAX; absent or invalid reads 1. `perks`:
+   * the conquest's region bonuses he holds (perks/data.ts); unknown keys are dropped.
+   */
+  | ({ t: 'join'; name: string; rank?: number; perks?: Perk[] } & Choice)
   | { t: 'map'; map: string }
   /**
    * `rank`: the player's rank now (his profile may have climbed in the match): taken with a new

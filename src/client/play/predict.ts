@@ -34,7 +34,8 @@ export interface Predictor {
    * The own player id and team, from the roster. Snapshots before it are only used for the others.
    * The team picks the spawn a fall puts the player back at, the role (ROLE) the kit of the steps,
    * and in a ranked room (World.ranked, conquest) the rank too (1 when not given, as the host reads
-   * a join without one); elsewhere the rank is ignored, as the host ignores it.
+   * a join without one) and his region bonuses (`perks`, PlayerInfo.perks); elsewhere both are
+   * ignored, as the host ignores them.
    */
   you(
     id: number,
@@ -42,6 +43,7 @@ export interface Predictor {
     role?: number,
     teams?: ReadonlyMap<number, number>,
     rank?: number,
+    perks?: readonly string[],
   ): void;
   /**
    * One local step: gives the input the next seq, rounds its yaw and pitch to the wire, moves the
@@ -373,9 +375,10 @@ export const createPredictor = (world: World): Predictor => {
   };
 
   return {
-    you: (n, t = 0, role, all = new Map(), rank) => {
-      // In a ranked room the kit at his rank, as the host's: his health and the weapons of a respawn.
-      [id, team, kit, teams] = [n, t, kitOf(role, world.def, ranked(rank)), all];
+    you: (n, t = 0, role, all = new Map(), rank, perks) => {
+      // In a ranked room the kit at his rank and bonuses, as the host's: his health, the weapons and
+      // armour of a respawn, and its time.
+      [id, team, kit, teams] = [n, t, kitOf(role, world.def, ranked(rank), perks), all];
     },
 
     step: (i, now, displayed = now === undefined ? undefined : view(now)) => {

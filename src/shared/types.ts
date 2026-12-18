@@ -1,4 +1,5 @@
 import type { GameMode } from './mode';
+import type { Perk } from './perks/data';
 
 /** The two teams: an index into WorldDef.teams, TEAM_NAME and TEAM_COLOR. */
 export const TEAM = { RED: 0, BLUE: 1 } as const;
@@ -30,6 +31,12 @@ export interface PlayerInfo {
    * the roster (the user, 2026-12-16). Elsewhere it is carried and ignored.
    */
   rank?: number;
+  /**
+   * The conquest's region bonuses he holds (perks/data.ts), sent with a human's join; absent for a
+   * bot and when none. Only a ranked room (Rules.ranked) plays them, in his kit (kitOf()) and his
+   * escort (owed()); every client reads them from the roster (the user, 2026-12-18).
+   */
+  perks?: Perk[];
   /** Played by the host (bot.ts). Absent for a human. */
   bot?: boolean;
   /** Survival's creature (KIND, survival/crawler/data.ts): a crawler or a zombie. Absent for the rest. */

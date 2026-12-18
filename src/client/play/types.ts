@@ -1,6 +1,7 @@
 import type { Result } from '../../shared/protocol/text';
 import type { GameMode } from '../../shared/mode';
 import type { PlayerInfo, SocketLike } from '../../shared/types';
+import type { Perk } from '../../shared/perks/data';
 import type { ClassKey } from '../catalog';
 
 export type { PlayerInfo, SocketLike } from '../../shared/types';
@@ -45,6 +46,11 @@ export interface TinyFpsOptions {
    * wins, as for the map. Off by default.
    */
   ranked?: boolean;
+  /**
+   * The conquest's region bonuses the player holds (perks/data.ts; the user, 2026-12-18), sent in
+   * the join: only a ranked room plays them. None by default.
+   */
+  perks?: Perk[];
   /** A line under the pause menu's Quit, to warn of what it costs. None by default. */
   quitNote?: string;
   /**

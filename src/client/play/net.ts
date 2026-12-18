@@ -300,6 +300,7 @@ export const createNet = (
             },
           ]),
         ),
+        st.colors,
       );
       const own = st.roster.find(p => p.id == m.you);
       st.you = { id: m.you, team: own?.team ?? 0 };

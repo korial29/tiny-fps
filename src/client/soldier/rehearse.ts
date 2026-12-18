@@ -1,7 +1,7 @@
 import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
 import { LIMB } from '../../shared/types';
-import type { PlayerState } from '../../shared/types';
+import type { Choice, PlayerState } from '../../shared/types';
 import { rest, solve } from '../rig';
 import { palette } from '../skin/head';
 import { Verts } from '../verts';
@@ -55,4 +55,30 @@ export const rehearse = () => {
     soldier(out, book.get(p.id)!, [1, 1, 1], 3, false, true, []);
   }
   return n < all;
+};
+
+/**
+ * The runner `id`, of the build `build` and the look `look`, in `color`, drawn for nobody at each
+ * level runners are drawn at (render/fill.ts: 0 far, 1 near, 3 close): a step a level. Some
+ * pieces are a runner's own, kept by his face, build, look and colours (a ninja's hood, hoodOf();
+ * his armour, armourOf(); his kote, pads and collar): the first ninja seen near built his in a
+ * frame of the match, 16 ms on Seraphfall's monkey run (seed 1, 2026-12-18). Every class is
+ * fitted so (the user, 2026-12-18): no piece of anyone in the roster is built in a match frame.
+ */
+export const fitting = (
+  id: number,
+  build: number,
+  look: Choice,
+  color: number[],
+  helmets: boolean,
+  armor: boolean,
+): (() => void)[] => {
+  const book = new Map<number, Runner>();
+  const up: PlayerState = {
+    ...STILL,
+    ...{ id, x: 0, y: 0, z: 0, vy: 0, yaw: 0, pitch: 0, ground: true, ammo: 1 },
+  };
+  animate(book, [up], DT, undefined, undefined, [], new Map([[id, build]]), new Map([[id, look]]));
+  const r = book.get(id)!;
+  return [0, 1, 3].map(lod => () => void soldier(new Verts(), r, color, lod, helmets, armor, []));
 };

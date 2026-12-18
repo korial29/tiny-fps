@@ -11,6 +11,7 @@ import { ROCKET_TUBES } from '../../shared/rocket/constants';
 import { VEHICLE } from '../../shared/constants/core';
 import { SHIP } from '../../shared/ship/constants';
 import { createHurtDir } from './hurtdir/view';
+import { pixelsOf } from './comm';
 import { createScorebar } from './scorebar/view';
 import { createBoard } from '../deathmatch/board';
 import { teamColor } from '../survival/look';
@@ -473,11 +474,8 @@ export const createHud = (
       if (!g) {
         return;
       }
-      g.clearRect(0, 0, COMM, COMM);
-      if (face) {
-        g.drawImage(face, 0, 0, COMM, COMM);
-      }
-      const src = g.getImageData(0, 0, COMM, COMM).data;
+      // Read when the face was drawn (hud/comm.ts): a read back here waits on the GPU.
+      const src = pixelsOf(face);
       const img = g.createImageData(COMM, COMM);
       const loss = createSignal(secs, COMM_TAIL);
       let last = performance.now();

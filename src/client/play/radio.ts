@@ -3,6 +3,7 @@ import type { PlayerInfo, PlayerState } from '../../shared/types';
 import type { build } from '../../shared/world';
 import { FH, FW, GLOW, LOOK, PALETTE } from '../face/constants';
 import { sprite } from '../face/sprite';
+import { pixelsOf } from '../hud/comm';
 import { COMM } from '../hud/format';
 import type { createHud } from '../hud/create';
 import { FACE } from '../render';
@@ -58,6 +59,7 @@ export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
       sprite(GLOW, LOOK.HUNTER).forEach((c, i) => (pixels[i] = PALETTE[c]));
       g.putImageData(image, 0, 0);
       faces.set(key, face);
+      pixelsOf(face);
     }
     return face;
   };
@@ -109,6 +111,8 @@ export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
       face.width = face.height = COMM;
       if (rd.portrait(face, p, info.body ?? 0, color, look, FACE)) {
         faces.set(key, face);
+        // Its pixels for the screen read now, not in the frame its first line begins.
+        pixelsOf(face);
         made = true;
       }
       return;

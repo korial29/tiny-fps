@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ROLE } from '../../shared/kit';
+import { STILL } from '../../shared/physics';
+import type { PlayerState } from '../../shared/types';
+import { createRenderer } from '../render';
+import { ROOM, fakeGl, resize, rig as gl } from '../renderer.moon.setup';
+import { animate } from '../soldier/animate';
+import { soldier } from '../soldier/draw';
+import type { Runner } from '../soldier/types';
+import { Verts } from '../verts';
+import { createRgb } from './colour';
+import * as store from './store';
+
+describe('a roster runner, fitted at load (Renderer.wear(), soldier/rehearse.ts fitting())', () => {
+  beforeEach(() => {
+    gl.calls = [];
+    gl.canvas = document.createElement('canvas');
+    resize(320, 200);
+    vi.stubGlobal('devicePixelRatio', 1);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((kind: string) =>
+      kind == 'webgl2'
+        ? fakeGl(gl.calls, () => ({}))
+        : {
+            drawImage: () => {},
+            getImageData: () => ({ data: new Uint8ClampedArray(4) }),
+          }) as never);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it.each(Object.entries(ROLE))(
+    'builds none of a %s\u2019s pieces in a frame of the match, far, near or close',
+    (_, role) => {
+      // Seraphfall's monkey run (seed 1, 2026-12-18): the first ninja seen near built his hood,
+      // armour, kote, pads and collar in a frame, 16 ms of it. Every class is fitted (the user).
+      const rd = createRenderer(gl.canvas, ROOM);
+      const [id, build, color] = [7 + role, 1, '#3b6be2'];
+      const look = { role, tone: 2, hair: 1 };
+      rd.wear(new Map([[id, build]]), new Map([[id, look]]), new Map([[id, color]]));
+      // As render/fill.ts draws him, elsewhere and turned. His hands, cached by their curl
+      // (hands.ts), are the same as fitting()'s here: the pieces under test are his own.
+      const book = new Map<number, Runner>();
+      const p: PlayerState = {
+        ...STILL,
+        ...{ id, x: 12, y: 3, z: -5, vy: 0, yaw: 1.2, pitch: 0.3, ground: true, ammo: 1 },
+      };
+      const [builds, looks] = [new Map([[id, build]]), new Map([[id, look]])];
+      animate(book, [p], 1 / 60, ROOM, undefined, [], builds, looks);
+      const [texels, meshes] = [store.used, store.filled];
+      const rgb = createRgb()(color);
+      for (const lod of [0, 1, 3]) {
+        soldier(new Verts(), book.get(id)!, rgb, lod, !!ROOM.def.helmets, !!ROOM.def.armor, []);
+      }
+      expect([store.used, store.filled]).toEqual([texels, meshes]);
+    },
+  );
+});

@@ -27,7 +27,15 @@ import {
   stillCanvas,
 } from './draw';
 import { CAUSE_COLOURS } from './icons';
-import { hurriedStart, lengthOf, ownersBefore, plan, progress, sourcesOf, spreadOf } from './replay';
+import {
+  hurriedStart,
+  lengthOf,
+  ownersBefore,
+  plan,
+  progress,
+  sourcesOf,
+  spreadOf,
+} from './replay';
 import type { Step } from './replay';
 import { threatOf } from './threat';
 import type { Threat } from './threat';

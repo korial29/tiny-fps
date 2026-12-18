@@ -4,7 +4,16 @@ import { begin } from '../../../src/client/conquest/state';
 import type { Change } from '../../../src/client/conquest/types';
 import { ROLE } from '../../../src/shared/kit';
 import { REPLAY, W } from './data';
-import { hurriedStart, lengthOf, ordered, ownersBefore, plan, progress, sourcesOf, spreadOf } from './replay';
+import {
+  hurriedStart,
+  lengthOf,
+  ordered,
+  ownersBefore,
+  plan,
+  progress,
+  sourcesOf,
+  spreadOf,
+} from './replay';
 import { areas, indexOf, links } from './territories';
 
 const T = ROLE.MARINE;

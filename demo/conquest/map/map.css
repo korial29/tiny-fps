@@ -40,6 +40,7 @@
 }
 .cq-tip {
   position: absolute;
+  white-space: pre-line;
   margin: 0;
   padding: 5px 8px;
 

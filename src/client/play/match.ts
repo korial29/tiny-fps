@@ -71,6 +71,8 @@ export const play = (
   ranked = false,
   /** The frames follow the display's refresh (TinyFpsOptions.pacing). */
   paced = true,
+  /** The win streak bonus on the XP of a won match (TinyFpsOptions.xpBonus). */
+  xpBonus = 0,
 ): { destroy(): void; setRole(role: number): void } => {
   const wrap = document.createElement('div');
   const root = wrap.attachShadow({ mode: 'open' });
@@ -177,7 +179,7 @@ export const play = (
   const xp =
     profile &&
     createXpEvents(
-      createRun(profile, g => xpHud!.gain(g)),
+      createRun(profile, g => xpHud!.gain(g), xpBonus),
       profile,
     );
   const bases = world.def.teams.map(t => t.base);

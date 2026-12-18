@@ -10,7 +10,7 @@ import { loadGenerators } from '../../src/shared/gen/load';
 import { roleKey } from '../../src/client/catalog';
 import { END_SCREEN } from '../../src/shared/constants/core';
 import { attack, begin, lastLog, rulesOf, targets } from '../../src/client/conquest/state';
-import { TERRITORIES } from '../../src/client/conquest/data';
+import { TERRITORIES, streakBonus } from '../../src/client/conquest/data';
 import { perksOf } from '../../src/client/conquest/perks';
 import { clear, load, save } from '../../src/client/conquest/store';
 import type { Conquest } from '../../src/client/conquest/types';
@@ -172,6 +172,8 @@ export const createConquest = (page: Page) => {
       ranked: true,
       // The regions he holds whole give him their bonuses (perksOf(); the user, 2026-12-18).
       perks: perksOf(c),
+      // A win in a row earns more XP (streakBonus(); the main session on the user's delegation, 2026-12-18).
+      xpBonus: streakBonus(c.streak),
       cast: true,
       quitNote: quitNoteOf(c.pending!),
       // The host's room plays the map the page drew from the seed, the very object the client

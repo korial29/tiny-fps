@@ -6,7 +6,16 @@ import type { Result } from '../../shared/protocol/text';
 import type { LiveProfile } from './store';
 
 /** The deeds, in the order the end screen lists them. */
-export const DEEDS = ['frag', 'capture', 'return', 'wave', 'match', 'win', 'loss'] as const;
+export const DEEDS = [
+  'frag',
+  'capture',
+  'return',
+  'wave',
+  'match',
+  'win',
+  'streak',
+  'loss',
+] as const;
 export type Deed = (typeof DEEDS)[number];
 
 const WORTH: Record<Deed, number> = {
@@ -16,6 +25,8 @@ const WORTH: Record<Deed, number> = {
   wave: XP.WAVE,
   match: XP.MATCH,
   win: XP.WIN,
+  // The streak bonus is a share of the match's gain (createRun's `bonus`), not a fixed deed.
+  streak: 0,
   loss: XP.LOSS,
 };
 
@@ -29,7 +40,12 @@ export interface Gain {
 }
 
 /** One match's XP: `deed` adds one, `end` settles the match; `count` and `xp` read the breakdown. */
-export const createRun = (profile: LiveProfile, onGain?: (g: Gain, deed: Deed) => void) => {
+export const createRun = (
+  profile: LiveProfile,
+  onGain?: (g: Gain, deed: Deed) => void,
+  /** The conquest's win streak bonus (streakBonus()): a won match earns that share more, a fraction. */
+  bonus = 0,
+) => {
   const counts: Record<Deed, number> = {
     frag: 0,
     capture: 0,
@@ -37,6 +53,7 @@ export const createRun = (profile: LiveProfile, onGain?: (g: Gain, deed: Deed) =
     wave: 0,
     match: 0,
     win: 0,
+    streak: 0,
     loss: 0,
   };
   /** The XP each deed truly earned (a loss never goes under the rank's own threshold). */
@@ -50,12 +67,13 @@ export const createRun = (profile: LiveProfile, onGain?: (g: Gain, deed: Deed) =
       onGain?.(g, d);
     }
   };
+  const total = () => DEEDS.reduce((n, d) => n + earned[d], 0);
   return {
     deed,
     count: (d: Deed) => counts[d],
     xp: (d: Deed) => earned[d],
     /** Everything this match changed the profile by. */
-    total: () => DEEDS.reduce((n, d) => n + earned[d], 0),
+    total,
     /** A new match: the counts start again. */
     reset() {
       DEEDS.forEach(d => (counts[d] = earned[d] = 0));
@@ -78,6 +96,14 @@ export const createRun = (profile: LiveProfile, onGain?: (g: Gain, deed: Deed) =
       deed('match');
       if (outcome != 'draw') {
         deed(outcome);
+      }
+      // A win in a row: the match's whole gain again, times the bonus, as one line of its own.
+      const extra = outcome == 'win' ? Math.round(bonus * Math.max(0, total())) : 0;
+      if (extra > 0) {
+        const g = profile.add(extra);
+        counts.streak++;
+        earned.streak += g.gained;
+        onGain?.(g, 'streak');
       }
     },
   };

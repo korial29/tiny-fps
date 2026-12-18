@@ -80,9 +80,14 @@ describe('the stars in the XP events', () => {
     const s = ev.end(end(1), you);
     // Won in 220 s of 300 (no quick star), one own capture, one fall (no limit in ctf for it).
     expect(s.stars.map(x => x.on)).toEqual([true, false, true]);
-    expect(s.lines.filter(l => l.label).map(l => l.label)).toEqual(['★ Mission accomplished', '★ Own capture']);
+    expect(s.lines.filter(l => l.label).map(l => l.label)).toEqual([
+      '★ Mission accomplished',
+      '★ Own capture',
+    ]);
     // The row of stars and the star lines come from the same mask.
-    expect(s.stars.filter(x => x.on).length).toBe(s.lines.filter(l => l.deed.startsWith('star')).length);
+    expect(s.stars.filter(x => x.on).length).toBe(
+      s.lines.filter(l => l.deed.startsWith('star')).length,
+    );
     expect(p.xp()).toBe(XP.CAPTURE + XP.MATCH + XP.WIN + 2 * XP.STAR);
   });
   it('a fast win without a capture earns the clock star', () => {

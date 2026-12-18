@@ -1,6 +1,7 @@
 // Who gets an escort and what it is called. The room brings it in and out (room/escort.ts), the
 // bot follows its owner (bot/follow.ts).
 import { ESCORT_RANK } from '../rank/data';
+import { hasPerk } from '../perks';
 import type { PlayerInfo, Rules } from '../types';
 import { OWNER_CHARS, SUFFIX } from './data';
 
@@ -10,9 +11,14 @@ import { OWNER_CHARS, SUFFIX } from './data';
  */
 export const escortsOn = (rules: Pick<Rules, 'ranked'>): boolean => !!rules.ranked;
 
-/** Whether this player is owed an escort in a room with these rules: a human of ESCORT_RANK or more. */
+/**
+ * Whether this player is owed an escort in a room with these rules: a human of ESCORT_RANK or more,
+ * or of any rank with tranquility's region bonus (perks/data.ts; the user, 2026-12-18).
+ */
 export const owed = (rules: Pick<Rules, 'ranked'>, info: PlayerInfo): boolean =>
-  escortsOn(rules) && !info.bot && (info.rank ?? 1) >= ESCORT_RANK;
+  escortsOn(rules) &&
+  !info.bot &&
+  ((info.rank ?? 1) >= ESCORT_RANK || hasPerk(info.perks, 'tranquility'));
 
 /** The escort's name, after its owner's: "Ludovic's escort". */
 export const escortName = (owner: string): string =>

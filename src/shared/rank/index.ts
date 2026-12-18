@@ -2,6 +2,7 @@
 // armour at a spawn. spawn() (physics/state.ts) arms every spawn with grant(), with the kit of the
 // player's class at his rank (kitOf(), kit.ts), so the host and the predictor arm alike.
 import { AMMO_MAX, GUN_MAG, NADE_MAX } from '../constants/guns';
+import { ARMOR_MAX } from '../constants/health';
 import { FLAK_LOAD } from '../flak/constants';
 import { KITS } from '../kit';
 import type { Kit } from '../kit';
@@ -10,6 +11,8 @@ import { REPEATER_ROCKETS } from '../repeater/constants';
 import type { PlayerState } from '../types';
 import { UNLOCKS, XP_RANKS } from './data';
 import { armorOf, hpBonus, rankOf } from './ladder';
+import { PERK_HP } from '../perks/data';
+import { hasPerk } from '../perks';
 
 export { armorOf, piecesOf } from './ladder';
 
@@ -120,8 +123,8 @@ export const grant = (p: PlayerState, kit: Kit): void => {
   for (const w of weaponsOf(cls, rank)) {
     arms[w](p, kit);
   }
-  // Full at every spawn and respawn (the user, 2026-12-17).
-  p.armor = armorOf(rank);
+  // Full at every spawn and respawn (the user, 2026-12-17), with highline's bonus point (kit.armor).
+  p.armor = Math.min(ARMOR_MAX, armorOf(rank) + (kit.armor ?? 0));
 };
 
 /**
@@ -155,8 +158,9 @@ export const refill = (p: PlayerState, kit: Kit, take = true): boolean => {
   return short;
 };
 
-/** The health a class has at most at `rank` (ROLE, kit.ts). */
-export const hpMaxOf = (role: number, rank: number): number => KITS[role].hp + hpBonus(rank);
+/** The health a class has at most at `rank` (ROLE, kit.ts), with landfall's region bonus among `perks` (perks/data.ts). */
+export const hpMaxOf = (role: number, rank: number, perks?: readonly string[]): number =>
+  KITS[role].hp + hpBonus(rank) + (hasPerk(perks, 'landfall') ? PERK_HP : 0);
 
 /**
  * A profile's XP after a deed worth `delta` (XP, data.ts): a loss never takes it below the threshold

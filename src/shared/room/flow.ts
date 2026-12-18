@@ -5,6 +5,7 @@ import { freeTeam, isDeathmatch, playerColor } from '../deathmatch';
 import { ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
 import { botRank, rankFrom } from '../rank/ladder';
+import { perksFrom } from '../perks';
 import { SKILL } from '../bot/constants';
 import { shut } from '../doors';
 import { spawn } from '../physics';
@@ -135,6 +136,7 @@ export const flowing = {
       bot && picked.rank === undefined
         ? botRank(this.rules.botSkill ?? SKILL)
         : rankFrom(picked.rank);
+    const perks = bot ? undefined : perksFrom(picked.perks);
     const player: Player = {
       conn,
       info: {
@@ -154,6 +156,8 @@ export const flowing = {
             : TEAM_COLOR[team],
         ...choice,
         rank,
+        // A human's region bonuses (perks/), his alone: not his bots'.
+        ...(perks ? { perks } : {}),
         ...(bot ? { bot } : {}),
       },
       state: {
@@ -161,7 +165,7 @@ export const flowing = {
           id,
           team,
           players.map(p => p.state),
-          kitOf(choice.role, this.world.def, this.rules.ranked ? rank : undefined),
+          kitOf(choice.role, this.world.def, this.rules.ranked ? rank : undefined, perks),
         ),
         // A survival xenomorph comes in at a lair, far from the humans (room/waves.ts).
         ...(survival && team === XENOS ? this.lair(id) : {}),

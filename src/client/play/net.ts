@@ -325,8 +325,8 @@ export const createNet = (
       // In a ranked room (conquest) his rank, as the host has it (the roster's): his health at most
       // and his weapons (rank/). Elsewhere the class's own kit, as the host's.
       const grade = world.ranked ? (own?.rank ?? 1) : undefined;
-      predictor.you(st.you.id, st.you.team, own?.role, st.teams, grade);
-      const kit = kitOf(own?.role, world.def, grade);
+      predictor.you(st.you.id, st.you.team, own?.role, st.teams, grade, own?.perks);
+      const kit = kitOf(own?.role, world.def, grade, own?.perks);
       st.rackSet = rackSetOf(kit);
       const weapon = kit.katana ? WEAPON.BLADE : WEAPON.GUN;
       if (weapon !== st.defaultWeapon) {

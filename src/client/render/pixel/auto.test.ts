@@ -1,7 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { armPixelSize, autoSize, pixelSize, setPixelSize } from '../../options/pixel';
-import { coarser, createAuto, finer, finest, quantile, step } from './auto';
-import { AUTO_BUDGET, AUTO_CALM, AUTO_DOWN, AUTO_FRAMES, AUTO_WARM } from './data';
+import { coarser, createAuto, finer, quantile, step } from './auto';
+import {
+  AUTO_BUDGET,
+  AUTO_CALM,
+  AUTO_CALM_SHARE,
+  AUTO_DOWN,
+  AUTO_FRAMES,
+  AUTO_MISS_MS,
+  AUTO_MISS_SHARE,
+  AUTO_WARM,
+} from './data';
 
 const SIZES = [2, 1.5, 1];
 
@@ -20,11 +29,21 @@ const fakeGl = (gpu: () => number) => {
   } as unknown as WebGL2RenderingContext;
 };
 
-/** Plays `frames` match frames on `map` at `ms` of GPU each; returns the map's grain after. */
-const match = (map: string, ms: number, frames: number) => {
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+/**
+ * Plays `frames` match frames on `map` at `ms` of GPU each, one in `every` of them late (an
+ * interval past AUTO_MISS_MS; none when 0), the others at 60 Hz; returns the map's grain after.
+ */
+const match = (map: string, ms: number, frames: number, every = 0) => {
   armPixelSize(map);
   const auto = createAuto(fakeGl(() => ms));
+  let now = 1000;
+  vi.spyOn(performance, 'now').mockImplementation(() => now);
   for (let i = 0; i < frames; i++) {
+    now += every && i % every === 0 ? AUTO_MISS_MS + 5 : 1000 / 60;
     auto.begin();
     auto.end();
   }
@@ -39,14 +58,6 @@ describe('the Auto grain', () => {
     expect(quantile([5], 0.75)).toBe(5);
   });
 
-  it('keeps the finest grain whose cost, scaled by its pixels, fits the budget', () => {
-    // Measured at Coarse: Medium costs 16/9 of it, Fine 4 times.
-    expect(finest(1.9, 2, SIZES, 8)).toBe(1);
-    expect(finest(4, 2, SIZES, 8)).toBe(1.5);
-    expect(finest(4.6, 2, SIZES, 8)).toBe(2);
-    expect(finest(20, 2, SIZES, 8)).toBe(2);
-  });
-
   it('steps one grain coarser or finer, never past the ends', () => {
     expect(coarser(1, SIZES)).toBe(1.5);
     expect(coarser(1.5, SIZES)).toBe(2);
@@ -56,26 +67,34 @@ describe('the Auto grain', () => {
     expect(finer(1, SIZES)).toBe(1);
   });
 
-  it('steps down only past AUTO_DOWN, up only with room under AUTO_BUDGET: the hysteresis', () => {
-    // Landfall's high views in Fine (20 ms): Medium would cost 8.9, Coarse 5.
-    expect(step(20, 1)).toBe(2);
-    expect(step(AUTO_DOWN + 0.5, 1)).toBe(1.5);
-    expect(step(AUTO_DOWN, 1)).toBeUndefined();
-    expect(step(AUTO_DOWN + 1, 2)).toBeUndefined();
-    // Between the lines nothing moves, either way.
-    expect(step(AUTO_BUDGET / 2.25 + 0.1, 1.5)).toBeUndefined();
-    expect(step(AUTO_BUDGET / 2.25, 1.5)).toBe(1);
-    expect(step(AUTO_BUDGET / (16 / 9), 2)).toBe(1.5);
+  it('steps down on missed frames under a loaded GPU, up only when calm with room: the hysteresis', () => {
+    const missed = AUTO_MISS_SHARE + 0.01;
+    expect(step(20, missed, 1)).toBe(1.5);
+    expect(step(20, missed, 1.5)).toBe(2);
+    expect(step(20, missed, 2)).toBeUndefined();
+    // A GPU time that reads high at 60 Hz (an Apple GPU clocked down under vsync) is no reason.
+    expect(step(21, 0, 1)).toBeUndefined();
+    // Missed frames with an idle GPU are the CPU's: no grain helps.
+    expect(step(AUTO_DOWN, missed, 1)).toBeUndefined();
+    // Up: the finer grain's cost scaled by its pixels (Fine 2.25 times Medium's) under the budget.
+    expect(step(AUTO_BUDGET / 2.25, 0, 1.5)).toBe(1);
+    expect(step(AUTO_BUDGET / 2.25 + 0.1, 0, 1.5)).toBeUndefined();
+    expect(step(AUTO_BUDGET / 2.25, AUTO_CALM_SHARE + 0.01, 1.5)).toBeUndefined();
+    expect(step(AUTO_BUDGET / (16 / 9), AUTO_CALM_SHARE, 2)).toBe(1.5);
   });
 });
 
 describe("Auto's measure in a match, map by map", () => {
   it('keeps Fine where it holds and steps a map coarser after a window that misses the refresh', () => {
     setPixelSize('auto');
-    expect(match('highline', AUTO_DOWN - 1, windows(8))).toBe(1);
-    // One window is enough to step down; the grain changes from the map's next match.
-    expect(match('landfall', 20, windows(1))).toBe(2);
+    // Fine at 60 Hz, a GPU time that reads high, a hitch in a hundred frames: it holds.
+    expect(match('highline', 21, windows(8), 100)).toBe(1);
+    // One window that misses is enough to step down; from the map's next match.
+    expect(match('landfall', 20, windows(1), 10)).toBe(1.5);
     expect(pixelSize()).toBe(1);
+    armPixelSize('landfall');
+    expect(pixelSize()).toBe(1.5);
+    expect(match('landfall', 20, windows(1), 10)).toBe(2);
     armPixelSize('landfall');
     expect(pixelSize()).toBe(2);
     armPixelSize('highline');
@@ -84,17 +103,18 @@ describe("Auto's measure in a match, map by map", () => {
 
   it('steps back finer only after AUTO_CALM calm windows in a row', () => {
     setPixelSize('auto');
-    expect(match('seraphfall', 20, windows(1))).toBe(2);
-    // At Coarse, 4 ms: Medium would cost 7.1, under the budget; not for a short match.
-    expect(match('seraphfall', 4, windows(AUTO_CALM - 1))).toBe(2);
-    expect(match('seraphfall', 4, windows(AUTO_CALM))).toBe(1.5);
-    // At Medium, 5 ms: Fine would cost 11.3, between the lines: it stays.
-    expect(match('seraphfall', 5, windows(AUTO_CALM * 3))).toBe(1.5);
+    expect(match('seraphfall', 20, windows(1), 10)).toBe(1.5);
+    // At Medium, 6 ms: Fine would cost 13.5, over the budget: it stays.
+    expect(match('seraphfall', 6, windows(AUTO_CALM * 3))).toBe(1.5);
+    // 5 ms: Fine would cost 11.3; not for a short match, nor with frames missed.
+    expect(match('seraphfall', 5, windows(AUTO_CALM - 1))).toBe(1.5);
+    expect(match('seraphfall', 5, windows(AUTO_CALM * 3), 20)).toBe(1.5);
+    expect(match('seraphfall', 5, windows(AUTO_CALM))).toBe(1);
   });
 
   it('measures nothing under a grain the player picked', () => {
     setPixelSize(1);
-    expect(match('tranquility', 30, windows(4))).toBe(1);
+    expect(match('tranquility', 30, windows(4), 2)).toBe(1);
     setPixelSize('auto');
     armPixelSize('tranquility');
     expect(pixelSize()).toBe(1);

@@ -12,7 +12,17 @@ import {
   pixelSize,
   setAutoSize,
 } from '../../options/pixel';
-import { AUTO_BUDGET, AUTO_CALM, AUTO_DOWN, AUTO_FRAMES, AUTO_SHARE, AUTO_WARM } from './data';
+import {
+  AUTO_BUDGET,
+  AUTO_CALM,
+  AUTO_CALM_SHARE,
+  AUTO_DOWN,
+  AUTO_FRAMES,
+  AUTO_MISS_MS,
+  AUTO_MISS_SHARE,
+  AUTO_SHARE,
+  AUTO_WARM,
+} from './data';
 
 /** The grains offered, as numbers. */
 const SIZES = PIXEL_SIZES.map(([s]) => s);
@@ -21,15 +31,6 @@ const SIZES = PIXEL_SIZES.map(([s]) => s);
 export const quantile = (ms: readonly number[], share: number) => {
   const s = [...ms].sort((a, b) => a - b);
   return s[Math.min(s.length - 1, Math.max(0, Math.ceil(share * s.length) - 1))];
-};
-
-/**
- * The finest of `sizes` whose cost, `ms` measured at the grain `at` scaled by its pixels against
- * those (at / size squared), stays under `budget`; the coarsest when none does.
- */
-export const finest = (ms: number, at: number, sizes: readonly number[], budget: number) => {
-  const fits = sizes.filter(s => ms * (at / s) ** 2 <= budget);
-  return fits.length ? Math.min(...fits) : Math.max(...sizes);
 };
 
 /** The grain one step coarser than `at` among `sizes`, or `at` when it is the coarsest. */
@@ -41,21 +42,27 @@ export const finer = (at: number, sizes: readonly number[]) =>
   [...sizes].sort((a, b) => b - a).find(s => s < at) ?? at;
 
 /**
- * What one window's GPU time `t` (its AUTO_SHARE quantile, at the grain `at`) says:
- * - over AUTO_DOWN, the frames miss the refresh: a coarser grain, the finest of them whose cost
- *   scaled by its pixels fits AUTO_BUDGET (the coarsest when none does);
- * - else, when the next finer grain's scaled cost fits AUTO_BUDGET: that grain, which the match
- *   takes only after AUTO_CALM such windows in a row (createAuto());
- * - else nothing: the grain holds. The gap between AUTO_BUDGET and AUTO_DOWN is the hysteresis
- *   that keeps a map from swinging between two grains from match to match.
+ * What one window says, drawn at the grain `at`: `t` its GPU time (the AUTO_SHARE quantile, ms),
+ * `missed` the share of its frames that missed 60 Hz (an interval over AUTO_MISS_MS).
+ * - Frames missed (over AUTO_MISS_SHARE) while the GPU is loaded (`t` over AUTO_DOWN): one grain
+ *   coarser. The missed frames decide, not the GPU time alone: under vsync an Apple GPU clocks
+ *   down and its time reads high while every frame is on time (Landfall in Fine read 21 ms at a
+ *   steady 60 Hz, 2026-12-18).
+ * - No frame missed (AUTO_CALM_SHARE at most) and the finer grain's cost, `t` scaled by its pixels
+ *   (at / finer squared), under AUTO_BUDGET: that grain, which the match takes only after AUTO_CALM
+ *   such windows in a row (createAuto()).
+ * - Else nothing: the grain holds. The gap between the two is the hysteresis that keeps a map from
+ *   swinging between two grains from match to match.
  */
-export const step = (t: number, at: number, sizes: readonly number[] = SIZES) => {
-  if (t > AUTO_DOWN) {
-    const down = sizes.filter(s => s > at);
-    return down.length ? finest(t, at, down, AUTO_BUDGET) : undefined;
+export const step = (t: number, missed: number, at: number, sizes: readonly number[] = SIZES) => {
+  if (missed > AUTO_MISS_SHARE && t > AUTO_DOWN) {
+    const down = coarser(at, sizes);
+    return down !== at ? down : undefined;
   }
   const up = finer(at, sizes);
-  return up !== at && t * (at / up) ** 2 <= AUTO_BUDGET ? up : undefined;
+  return missed <= AUTO_CALM_SHARE && up !== at && t * (at / up) ** 2 <= AUTO_BUDGET
+    ? up
+    : undefined;
 };
 
 interface Ext {
@@ -67,7 +74,8 @@ interface Ext {
  * The measure for one renderer (one match on one map): begin() at a match frame's start, end()
  * before its scale-up. While the choice is Auto it times from AUTO_WARM frames in, in windows of
  * AUTO_FRAMES frames, and judges each (step()): a window that misses the refresh sets the map's
- * grain coarser at once; AUTO_CALM windows in a row with room for a finer grain set it finer. Either
+ * grain one step coarser at once; AUTO_CALM windows in a row with room for a finer grain set it
+ * one step finer. Either
  * is kept for the map (options/pixel.ts setAutoSize()) and drawn from its next match on, never in
  * this one; the measure then stops for the match.
  */
@@ -84,6 +92,10 @@ export const createAuto = (gl: WebGL2RenderingContext) => {
   let at = 0;
   /** The windows in a row with room for a finer grain. */
   let calm = 0;
+  /** The last frame's start (ms), and the window's frames and those that missed 60 Hz. */
+  let last = 0;
+  let seen = 0;
+  let late = 0;
   /** Reads back the queries the GPU has finished, in order; a disturbed one is left out. */
   const collect = () => {
     while (ext && pending.length && gl.getQueryParameter(pending[0], gl.QUERY_RESULT_AVAILABLE)) {
@@ -96,7 +108,7 @@ export const createAuto = (gl: WebGL2RenderingContext) => {
   };
   /** Judges a full window drawn at `at`, the grain Auto draws the map in. */
   const judge = () => {
-    const next = step(quantile(ms, AUTO_SHARE), at);
+    const next = step(quantile(ms, AUTO_SHARE), late / Math.max(1, seen), at);
     if (next === undefined) {
       calm = 0;
     } else if (next > at || ++calm >= AUTO_CALM) {
@@ -121,16 +133,23 @@ export const createAuto = (gl: WebGL2RenderingContext) => {
         return;
       }
       collect();
+      // The frame's interval; a pause (a hidden tab, the menu) over a quarter second is no frame.
+      const now = performance.now();
+      const gap = now - last;
+      last = now;
+      if (gap < 250) {
+        seen++;
+        late += gap > AUTO_MISS_MS ? 1 : 0;
+      }
       const drawn = pixelSize();
       if (drawn !== at || drawn !== autoSize()) {
         // A grain changed under way (the menu, a look): start a window afresh.
         at = drawn;
-        ms.length = 0;
-        calm = 0;
+        ms.length = seen = late = calm = 0;
       } else if (ms.length >= AUTO_FRAMES) {
         ms.length = AUTO_FRAMES;
         judge();
-        ms.length = 0;
+        ms.length = seen = late = 0;
         if (done) {
           return;
         }

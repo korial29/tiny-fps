@@ -47,6 +47,31 @@ end. Do not add your own `caffeinate` or servers.
 - `npm run perf -- --list` names every map, spot and target. `--shots` saves a
   picture of each spot, to check a new camera shows the scene.
 
+## Scenes worth measuring (the user, 2026-12-18)
+
+A camera fixed on a static wall measures nothing. The user watched runs
+stuck facing one and called them useless.
+
+- Measure where the game lags: high viewpoints looking over the map, and
+  the middle of the map with many characters fighting (the `hot` spots).
+- Change scene often: many short scenes (about 5 s each) over a 10-minute
+  run, not a few long ones.
+- Keep movement in view: fighters attacking, a camera that moves (the tour
+  of `--hot`), the ship flying. A still view of still scenery is not a test.
+- Before trusting a run, look at one screenshot per scene (`--shots`). Drop
+  a scene that shows a wall, the inside of geometry or the sky alone, and
+  say so. Never move a fixed camera to flatter a result: add a new one.
+- Measure the pixel mode in Fine (`--pixel --art 1`), the default the user
+  keeps; Coarse only when the brief asks.
+- **Stop on a big drop** (the user, 2026-12-18): when a scene's frames jump
+  well above the others (twice the run's median, or over 16.7 ms), stop the
+  sweep and replay that scene alone, 2 or 3 times, to check it repeats. Pin
+  it down: the camera (eye, look), the time in the scene, what is in view,
+  what happened just before (an attack, a kill, the ship's climb). Save a
+  screenshot and the exact command or script that replays it. You never fix
+  code: report the replayable scene at once, so the main session hands the
+  cause and the fix to the `render-engineer`.
+
 ## What the numbers mean (2026-12-16)
 
 - Chrome runs uncapped. Under vsync the Apple GPU clocks down when a frame leaves it idle, so a

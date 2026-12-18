@@ -285,6 +285,23 @@ GPU run (the user, 2026-12-04). Report match-frame CPU time, GPU time, first
 draw and vertex counts for far, near and close in the PR. Recover regressions
 in the same change and consult the user about any remaining increase.
 
+What a measure looks at (the user, 2026-12-18):
+
+- Measure where the game lags, in the pixel mode's Fine grain (the default):
+  high viewpoints over the map and the crowded middle with fighters
+  attacking (the `hot` spots: Landfall's forest, Seraphfall's lava stairs
+  with a saber attack, Tranquility's ship at altitude; Highline is smooth).
+- Change scene often (about 5 s a scene, about 10 minutes a run), keep
+  movement in view, check one screenshot a scene, and never measure a camera
+  facing a static wall.
+- On a big frame drop, stop the sweep, replay the scene until it repeats,
+  then find the cause and fix it: the `perf` agent reports the replayable
+  scene, and the `render-engineer` finds the cause and fixes it.
+- Three levels: quick (`--hot`, about 10 minutes) while iterating, targeted
+  (one map, about 15 minutes) before a one-map PR, full (every map) for
+  shared render code or a change of default
+  ([perf agent](.claude/agents/perf.md)).
+
 ## Git, PRs and releases
 
 - At the start of every session, run `git fetch origin` and rebase the branch

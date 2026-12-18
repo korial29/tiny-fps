@@ -11,7 +11,12 @@ first, then from `docs/PERFORMANCE.md` the sections "Rules for every change",
 "Animations and one-off events", "The hard limits" and "Map scenery"
 (`grep -n '^#' docs/PERFORMANCE.md`, then read those only). Never launch subagents. Never run `npm run lint`, the full
 suite, bot matches or `npm run perf`: only the narrow `npx vitest run <files>`
-and `npm run shots`. Never write a scratch benchmark; you never measure frame
+and `npm run shots`. When a brief asks you to diagnose frame time, follow the
+`perf` agent's "Scenes worth measuring" (`.claude/agents/perf.md`): moving,
+crowded or high scenes, changed often, a screenshot of each, never a static
+wall. On a big frame drop, stop, replay the scene until it repeats, find the
+cause (pass by pass, then file:line) and fix it in the same task (the user,
+2026-12-18). Never write a scratch benchmark; you never measure frame
 times, you hand that to the main session.
 
 ## Rules

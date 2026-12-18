@@ -25,9 +25,15 @@ export default {
     // The orbital station high over the rille and a landing pad's ship (station-once check).
     station_pad: free([27, 3, 180], [27, 45, 222], 125),
     close: free([80, 1.7, 266], [80, 1.7, 236]),
+    // The user's lag spot (2026-12-18: "when you take altitude with the ship"): at a ship's stick,
+    // hovering 120 m over red's base, the nose down over the whole crater toward blue's. scripts/perf/
+    // boards the own player into red's first ship and holds it there (`ship`: the eye is the ship's
+    // centre; the shots harness draws the bare eye).
+    hot_ship: { ...free([80, 120, 262], [80, 10, 120]), ship: true },
   },
   defaults: ['wide', 'camp_red', 'camp_blue', 'field'],
   // scripts/perf/'s spots: red's camp (the base), the field (the busiest), the wide view (the
-  // heaviest: the dome, the pads and the sky's Earth in frame), the runners up close.
-  perf: { base: 'camp_red', busy: 'field', heavy: 'wide', close: 'close' },
+  // heaviest: the dome, the pads and the sky's Earth in frame), the runners up close, and the user's
+  // own lag spot, high up in a ship (2026-12-18).
+  perf: { base: 'camp_red', busy: 'field', heavy: 'wide', close: 'close', hot: 'hot_ship' },
 };

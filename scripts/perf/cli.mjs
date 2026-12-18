@@ -58,6 +58,9 @@ const main = async () => {
         .filter(Boolean)
     : [];
   const groups = groupsOf(o, files);
+  if (!groups.length) {
+    throw new Error('no spot to measure: those maps have none of those spots (Highline has no hot)');
+  }
   if (o.list) {
     console.log(describe(groups));
     return;

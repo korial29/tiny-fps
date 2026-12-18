@@ -1,7 +1,8 @@
 // Command line of `npm run perf`.
 export const USAGE = `usage: npm run perf -- [options]       (a real match, headed Chrome, on AC power)
   --maps all|a,b        the maps (highline, tranquility, landfall, seraphfall; default all)
-  --spots all|a,b       the spots: base, busy, heavy, close (default all)
+  --spots all|a,b       the spots: base, busy, heavy, close, hot (the user's lag spot; not on Highline;
+                        default all)
   --target <name>       a targeted run instead of the map sweep: a map (with --at or --cams) or a character
                         (ninja, marine, hunter, xeno, astronaut), held close, near, far and as a crowd on --map;
                         crawler and zombie: the same in a survival room, on the branch only (--ref is not
@@ -39,7 +40,8 @@ const FLAGS = new Set([
   'pixel',
 ]);
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
-export const SPOT_NAMES = ['base', 'busy', 'heavy', 'close'];
+/** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */
+export const SPOT_NAMES = ['base', 'busy', 'heavy', 'close', 'hot'];
 
 /** A grain the Options tab offers (options/pixel.ts PIXEL_SIZES), else `fallback` when none is given. */
 const grain = (v, fallback) => {

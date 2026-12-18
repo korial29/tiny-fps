@@ -1,6 +1,6 @@
 // The spots a run visits, from the command line: the maps' fixed perf cameras, or a targeted set.
 import { TARGETS } from '../shots/cameras/index.mjs';
-import { aside, characterSpots, heading, pointSpots } from './lod.mjs';
+import { aside, characterSpots, heading, pointSpots, runnerLod } from './lod.mjs';
 
 export const CHARACTERS = ['ninja', 'marine', 'hunter', 'xeno', 'astronaut'];
 export const ROLES = { marine: 0, ninja: 1, astronaut: 2, xeno: 3, hunter: 4 };
@@ -25,11 +25,16 @@ const cam = (map, name) => {
 /** The runners of the `close` spot: a row of five, one of each class the map offers in turn, 3 m ahead. */
 const closeRunners = () => [-2, -1, 0, 1, 2].map(k => ({ d: 3, side: k * 1.1, swing: 0.5 }));
 
-/** The normal sweep's spots of `map`: base, busy and heavy at the map's perf cameras, close with its runners. */
+/**
+ * The normal sweep's spots of `map`: base, busy and heavy at the map's perf cameras, close with its
+ * runners, and hot (the user's own lag spot, 2026-12-18) where the map has one. A camera may stage its
+ * spot: `runners` before it (an `attack` among them swings on and on), `ship` the own player at a
+ * ship's stick, hovering at the eye.
+ */
 export const mapSpots = map => {
   const { perf } = TARGETS[map];
   return Object.entries(perf).map(([name, camName]) => {
-    const { eye, at } = cam(map, camName);
+    const { eye, at, runners, ship } = cam(map, camName);
     return {
       name,
       cam: camName,
@@ -37,6 +42,10 @@ export const mapSpots = map => {
       at,
       fov: FOV,
       ...(name === 'close' ? { runners: closeRunners(), lod: 'lod 3 (d<4), five runners' } : {}),
+      ...(runners
+        ? { runners, lod: `${runnerLod(runners[0].d).name}${runners[0].attack ? `, a ${runners[0].attack} cut` : ''}` }
+        : {}),
+      ...(ship ? { ship: true, lod: 'in a ship' } : {}),
     };
   });
 };
@@ -84,10 +93,13 @@ export const plan = opts => {
     }
   }
   const maps = t ? [t] : opts.maps;
-  return maps.map(map => ({
-    map,
-    spots: mapSpots(map).filter(s => opts.spots.includes(s.name)),
-  }));
+  // A map without the spots asked (Highline has no `hot`) is left out of the run.
+  return maps
+    .map(map => ({
+      map,
+      spots: mapSpots(map).filter(s => opts.spots.includes(s.name)),
+    }))
+    .filter(g => g.spots.length);
 };
 
 /** Path fragments that say a map is the one a change touches (for --quick). */

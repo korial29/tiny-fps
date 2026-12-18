@@ -48,9 +48,19 @@ export default {
     lava: free([60, -11, 80], [68, -15.5, 100]),
     // Level look from red's perch: scripts/perf/ stands runners 3 m ahead of it.
     close: free([40, 17.7, 188], [40, 17.7, 150]),
+    // The user's lag spot (2026-12-18: "at the foot of the stairs near the lava, looking far, with a
+    // character attacking with a saber in front of me: a big lag"): on Hell's crust (y -14) at the
+    // foot of red's stair up (CRAGS, x 16.5 to 26, z 133 to 137), looking far across the river of lava
+    // (z 85 to 115) to blue's side, the seraph overhead. scripts/perf/ stands a foe ninja 2.5 m ahead,
+    // facing the camera and cutting with his katana on and on (`attack`; role 1 the ninja).
+    hot_stairs: {
+      ...free([15, -12.4, 135], [45, -11, 75]),
+      runners: [{ role: 1, d: 2.5, side: 0, swing: 0, attack: 'saber' }],
+    },
   },
   defaults: ['arcade', 'sternum'],
   // scripts/perf/'s spots: red's perch (the base), the heart (the busiest), the wide view (the
-  // heaviest: the whole body and the hell under it), the runners up close.
-  perf: { base: 'camp_red', busy: 'heart', heavy: 'wide', close: 'close' },
+  // heaviest: the whole body and the hell under it), the runners up close, and the user's own lag
+  // spot, a saber fight at the stair's foot by the lava (2026-12-18).
+  perf: { base: 'camp_red', busy: 'heart', heavy: 'wide', close: 'close', hot: 'hot_stairs' },
 };

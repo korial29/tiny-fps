@@ -37,9 +37,15 @@ export default {
     // On the sand of the headland's foot, at the seam between two rocks (red's [87, 250] and [89, 262],
     // filled where the map report found a crack, 2026-12-17), looking into the groove.
     headseam: free([81, 3.4, 257], [87.9, 2.8, 254.1]),
+    // The user's lag spot (2026-12-18: "the forest is the heaviest place"): on red's path into the
+    // forest (FOREST.path's first leg, x 88 to 122, z 185 to 190, the floor 2.8 m here), 12 m in from
+    // the strand, looking along it inland: the palms' crowns stacked row behind row, the undergrowth
+    // close on both sides.
+    hot_forest: free([100, 4.42, 187.5], [122, 6, 187.5]),
   },
   defaults: ['wade', 'shore', 'shallows'],
   // scripts/perf/'s spots: the shore (the base), the shallows (the busiest: sea, bed and the bots
-  // crossing it), the rock base (the heaviest: the spires and the water in frame), the runners up close.
-  perf: { base: 'shore', busy: 'shallows', heavy: 'rockbase', close: 'close' },
+  // crossing it), the rock base (the heaviest: the spires and the water in frame), the runners up close,
+  // and the user's own lag spot, in the forest (2026-12-18).
+  perf: { base: 'shore', busy: 'shallows', heavy: 'rockbase', close: 'close', hot: 'hot_forest' },
 };

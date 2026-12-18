@@ -31,6 +31,11 @@ export interface Runner {
   d: number;
   side: number;
   swing: number;
+  /**
+   * Facing the eye and cutting on and on with the katana, a cut across from the left, then from the
+   * right, then down from above (scripts/perf/'s Seraphfall `hot` spot, the user's report, 2026-12-18).
+   */
+  attack?: 'saber';
 }
 
 const settle = (ms: number) => new Promise(r => setTimeout(r, ms));

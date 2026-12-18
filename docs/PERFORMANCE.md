@@ -757,11 +757,26 @@ earlier sessions wrote each time.
   off), and the cause is not found. When a spot's rounds differ by more than 40 % of its frame interval
   (`regimes()` in `report.mjs`), a line after the table names it: run it again or with more rounds
   before reading its delta. `tranquility.busy` in Fine flipped once too (25.0, then 7.4 and 7.3 ms).
-- **Spots.** Four a map, from `perf` in `scripts/shots/cameras/<map>.mjs`: `base` (the camp), `busy`
+- **Spots.** Four a map (five with `hot`, below), from `perf` in `scripts/shots/cameras/<map>.mjs`: `base` (the camp), `busy`
   (where the bots meet), `heavy` (the widest view) and `close` (five runners in a row 3 m before the
   camera, one of each class the map offers in turn, so every class is there but only the astronaut on
   Tranquility, which has no marine or ninja). All of one map's spots are visited in one page load. Like
   the other cameras, they are fixed: never moved to flatter a result; add one under a new name.
+- **The user's lag spots (`hot`, 2026-12-18).** The four spots above missed where the game really
+  lags for the user, so each map he named has a fifth, `hot`, after `close` (Highline has none: it is
+  smooth; `--spots hot` leaves it out). A camera stages its spot itself (`runners`, `ship` in
+  `scripts/shots/cameras/<map>.mjs`, read by `mapSpots()`):
+  - Landfall `hot_forest`: on red's path into the forest (x 100, z 187.5, the floor 2.8 m), looking
+    inland along it: the palms' crowns stacked, the undergrowth close.
+  - Seraphfall `hot_stairs`: on Hell's crust at the foot of red's stair (x 15, z 135, y -14), looking
+    far across the river of lava, a foe ninja 2.5 m ahead facing the camera and cutting on and on
+    (`attack: 'saber'`: the page wraps his bot's `think()`, the katana in hand and FIRE pressed for one
+    step each time his swing is over, a cut from the left, the right, then from above).
+  - Tranquility `hot_ship`: the own player at the stick of red's first ship, hovering still 120 m over
+    red's base, the nose down over the crater (`ship`: the page boards him and writes the ship's
+    place, speed nil and attitude into every snapshot; the stick's input with no key holds it between).
+  The one-off events run at the last spot of a visit, so with `hot` in the run they are timed there
+  (in the ship on Tranquility). `--quick` still takes `heavy` and `close`.
 - **One-off events**, at the end of each visit, from the same match: a weapon switch (the wheel), a kill
   (the own player puts a bot down), the own death (his body and the kill camera). The cost is the worst
   CPU and GPU frame and the longest frame interval (the hitch) within 3 frames of the event. With

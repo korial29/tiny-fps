@@ -5,7 +5,9 @@
 //   begin()              starts the match; resolves when the world is drawn with the pointer locked
 //   pin(spot)            holds the eye at `spot.eye` looking at `spot.at` (the game's own field of view),
 //                        with `spot.runners` standing before it: [{ role, d, side, swing }] (d metres ahead
-//                        of the eye, `side` metres to its right, running `swing` metres either way)
+//                        of the eye, `side` metres to its right, running `swing` metres either way; with
+//                        `attack: 'saber'` facing the eye and cutting with the katana on and on); with
+//                        `spot.ship`, the own player at a ship's stick, the ship hovering at the eye
 //   measure(secs)        a recording of the frames drawn in `secs`, as probe.ts's Rec
 //   events()             a recording of the one-off events: a weapon switch, a kill and a death; in a
 //                        survival room the creatures' (perf-horde.ts)
@@ -24,17 +26,26 @@ import { loadWeapons } from '../src/client/weapons/kit';
 import { MAX_PITCH } from '../src/shared/constants/core';
 import { HP_MAX } from '../src/shared/constants/health';
 import { rolesOf } from '../src/shared/kit';
+import { VEHICLE } from '../src/shared/constants/core';
 import { MAPS, mapKey } from '../src/shared/maps';
 import { eyeHeight } from '../src/shared/physics';
 import { Room } from '../src/shared/room';
-import { MODE } from '../src/shared/types';
-import type { Conn, PlayerState, SocketLike } from '../src/shared/types';
+import { board } from '../src/shared/rover/seats';
+import { SHIP } from '../src/shared/ship/constants';
+import { KEY, MODE, NOBODY } from '../src/shared/types';
+import type { Conn, Input, PlayerState, Rover, SocketLike } from '../src/shared/types';
 
 type Vec3 = [number, number, number];
 interface Spot {
   eye: Vec3;
   at: Vec3;
   runners?: Runner[];
+  /** The own player at a ship's stick, the ship's centre held at `eye`, its nose toward `at`. */
+  ship?: boolean;
+}
+/** A bot's mind (src/shared/bot/): the one method this page wraps for a runner that attacks. */
+interface Mind {
+  think(...a: unknown[]): Input;
 }
 interface Held {
   id: number;
@@ -51,6 +62,7 @@ interface Hacks {
     state: PlayerState;
     bot?: unknown;
   }[];
+  rovers: Rover[];
 }
 
 /** The mouse's radians a pixel (src/client/play/input.ts SENS, not exported). */
@@ -72,6 +84,10 @@ let held: Held[] = [];
 let free = 0;
 let steer = 0;
 let glory = false;
+/** The ship the own player is held in at a `ship` spot. */
+let craft: Rover | undefined;
+/** The minds this page wrapped for an attack, to give back their own think() at the next spot. */
+let minds: [Mind, Mind['think']][] = [];
 
 const human = () => (room as unknown as Hacks).players().find(p => !p.bot);
 
@@ -81,7 +97,10 @@ const pin = () => {
   const t = room.ticks / 60;
   if (spot) {
     const p = human();
-    if (p && free-- <= 0) {
+    const pinned = !!p && free-- <= 0;
+    if (pinned && craft) {
+      fly(p.state, craft, spot);
+    } else if (pinned) {
       const [ex, ey, ez] = spot.eye;
       const s = p.state;
       Object.assign(s, {
@@ -117,6 +136,27 @@ const pin = () => {
   }
 };
 
+/**
+ * The own player at the ship's stick, the ship hovering still at the spot's eye with its nose on the
+ * look (pitch within the ship's), so that each frame is like the last: the stick's input with no key
+ * held keeps it there (pilot(): piloted, it hovers) between two snapshots.
+ */
+const fly = (s: PlayerState, r: Rover, at: Spot) => {
+  const { yaw, pitch } = lookOf(at);
+  const [x, y, z] = at.eye;
+  Object.assign(r, { x, y, z, vx: 0, vy: 0, vz: 0, roll: 0, wy: 0, wp: 0, wr: 0, steer: 0 });
+  Object.assign(r, { yaw: turn(yaw), pitch: Math.max(-SHIP.PMAX, Math.min(SHIP.PMAX, pitch)) });
+  Object.assign(r, { hp: VEHICLE.HP, wreck: 0, rider: NOBODY });
+  if (r.driver !== s.id || s.mode !== MODE.RIDE) {
+    // A bot that took the seat is put off it by the room's own seats() next step.
+    r.driver = NOBODY;
+    board(s, r, 0);
+  }
+  Object.assign(s, { hp: HP_MAX, down: false, stun: 0, vx: 0, vy: 0, vz: 0 });
+};
+
+/** An angle in [0, 2π), as a yaw is kept. */
+const turn = (a: number) => a - 2 * Math.PI * Math.floor(a / (2 * Math.PI));
 const forward = (yaw: number): [number, number] => [-Math.sin(yaw), -Math.cos(yaw)];
 const lookOf = (s: Spot) => {
   const [dx, dy, dz] = [s.at[0] - s.eye[0], s.at[1] - s.eye[1], s.at[2] - s.eye[2]];
@@ -141,9 +181,31 @@ const hold = (id: number, r: Runner, eye: Vec3, yaw: number): Held => {
         z: eye[2] + fz * r.d + rz * lateral,
         vx: rx * v,
         vz: rz * v,
-        yaw: v ? Math.atan2(-rx * v, -rz * v) : yaw,
+        // One who attacks faces the eye.
+        yaw: v ? Math.atan2(-rx * v, -rz * v) : r.attack ? turn(yaw + Math.PI) : yaw,
       };
     },
+  };
+};
+
+/**
+ * The cut a bot that attacks starts each time his katana is ready: across from the left, from the
+ * right, then down from above (no key), in turn (src/shared/types.ts CUT: the keys held as FIRE starts it).
+ */
+const CUT_KEYS = [KEY.LEFT, KEY.RIGHT, 0];
+
+/** Wraps `p`'s mind so that, whatever it thinks, he holds the katana, faces `face` and cuts. */
+const attack = (p: { state: PlayerState; bot?: unknown }, face: number) => {
+  const mind = p.bot as Mind;
+  const own = mind.think;
+  minds.push([mind, own]);
+  let n = 0;
+  mind.think = (...a: unknown[]) => {
+    const i = own.apply(mind, a);
+    // FIRE pressed for one step when the last cut is over: a fresh cut, never a charge held at its top.
+    const ready = !p.state.swing;
+    const keys = KEY.BLADE | (ready ? KEY.FIRE | CUT_KEYS[n++ % CUT_KEYS.length] : 0);
+    return { ...i, keys, yaw: face, pitch: 0 };
   };
 };
 
@@ -153,7 +215,21 @@ const arrange = (s: Spot) => {
   const { yaw } = lookOf(s);
   const roles = rolesOf(def);
   const runners = s.runners ?? [];
-  const crew = survival ? muster(room, runners) : hacks.players().filter(p => p.bot);
+  for (const [mind, own] of minds) {
+    mind.think = own;
+  }
+  minds = [];
+  if (craft && !s.ship) {
+    // Off the ship: the room's seats() puts him back on foot, and pin() on the spot.
+    craft.driver = NOBODY;
+  }
+  craft = s.ship ? hacks.rovers.find(r => r.ship) : undefined;
+  const bots = survival ? muster(room, runners) : hacks.players().filter(p => p.bot);
+  // One who attacks is a foe of the own player's, so his cuts land as a fight's do.
+  const mine = human()?.info.team;
+  const crew = runners.some(r => r.attack)
+    ? [...bots.filter(p => p.info.team !== mine), ...bots.filter(p => p.info.team === mine)]
+    : bots;
   held = runners.map((r, i) => {
     const p = crew[i];
     const role = r.role ?? roles[i % roles.length];
@@ -161,6 +237,9 @@ const arrange = (s: Spot) => {
       p.info = { ...p.info, role };
       const { shots, hits } = p.state;
       p.state = { ...hacks.place(p.info.id, p.info.team, [], hacks.kit(p)), shots, hits };
+    }
+    if (r.attack && p.bot) {
+      attack(p, turn(yaw + Math.PI));
     }
     return hold(p.info.id, r, s.eye, yaw);
   });

@@ -356,17 +356,75 @@ describe('level of detail', () => {
 });
 
 describe('spots', () => {
-  it('has four perf spots on each of the four maps, from the shots cameras', () => {
+  it('has four perf spots on each of the four maps, from the shots cameras, and hot but on Highline', () => {
     expect(Object.keys(MAPS).sort()).toEqual([...MAP_NAMES].sort());
     for (const map of MAP_NAMES) {
       const spots = mapSpots(map);
-      expect(spots.map(s => s.name)).toEqual(SPOT_NAMES);
+      const names = map === 'highline' ? SPOT_NAMES.filter(n => n !== 'hot') : SPOT_NAMES;
+      expect(spots.map(s => s.name)).toEqual(names);
       for (const s of spots) {
         expect(s.eye).toHaveLength(3);
         expect(s.at).toHaveLength(3);
       }
-      expect(spots.at(-1).runners).toHaveLength(5);
+      expect(spots.find(s => s.name === 'close').runners).toHaveLength(5);
     }
+  });
+
+  it("stages the user's lag spots (2026-12-18): the forest, a saber cut by the lava, a ship up high", () => {
+    const hot = map => mapSpots(map).find(s => s.name === 'hot');
+    const forest = hot('landfall');
+    expect(forest.cam).toBe('hot_forest');
+    expect(forest.runners).toBeUndefined();
+    expect(forest.ship).toBeUndefined();
+    // On red's path into the forest (FOREST.path, x 88 to 122, z 185 to 190), looking inland along it.
+    expect(forest.eye[0]).toBeGreaterThan(88);
+    expect(forest.eye[2]).toBeGreaterThan(185);
+    expect(forest.eye[2]).toBeLessThan(190);
+    expect(forest.at[0]).toBeGreaterThan(forest.eye[0]);
+
+    const stairs = hot('seraphfall');
+    expect(stairs.cam).toBe('hot_stairs');
+    // On Hell's crust (y -14, the eye 1.6 m over it) at the stair's foot (x 16.5), lava ahead (z < 115).
+    expect(stairs.eye[1]).toBeCloseTo(-12.4);
+    expect(stairs.eye[0]).toBeLessThan(16.5);
+    expect(stairs.at[2]).toBeLessThan(115);
+    // One foe ninja (role 1) 2.5 m ahead, still, cutting: within lod 3.
+    expect(stairs.runners).toEqual([{ role: 1, d: 2.5, side: 0, swing: 0, attack: 'saber' }]);
+    expect(stairs.lod).toBe('lod 3 (d<4), a saber cut');
+
+    const ship = hot('tranquility');
+    expect(ship.cam).toBe('hot_ship');
+    expect(ship.ship).toBe(true);
+    expect(ship.runners).toBeUndefined();
+    // High over the crater (y 0), under the seam (300) and looking down within the ship's pitch.
+    expect(ship.eye[1]).toBeGreaterThan(100);
+    expect(ship.eye[1]).toBeLessThan(300);
+    const [dx, dy, dz] = ship.at.map((v, i) => v - ship.eye[i]);
+    const pitch = Math.atan2(dy, Math.hypot(dx, dz));
+    expect(pitch).toBeLessThan(-0.3);
+    expect(pitch).toBeGreaterThan(-1.25);
+  });
+
+  it('plans the hot spots alone, and the whole sweep with them, leaving Highline out of hot', () => {
+    const hot = plan(settle(parseArgs(['--spots', 'hot'])));
+    expect(hot.map(g => [g.map, g.spots.map(s => s.name)])).toEqual([
+      ['tranquility', ['hot']],
+      ['landfall', ['hot']],
+      ['seraphfall', ['hot']],
+    ]);
+    const all = plan(settle(parseArgs([])));
+    expect(all.map(g => [g.map, g.spots.at(-1).name])).toEqual([
+      ['highline', 'close'],
+      ['tranquility', 'hot'],
+      ['landfall', 'hot'],
+      ['seraphfall', 'hot'],
+    ]);
+    expect(plan(settle(parseArgs(['--maps', 'highline', '--spots', 'hot'])))).toEqual([]);
+    const two = plan(settle(parseArgs(['--maps', 'landfall,seraphfall', '--spots', 'base,hot'])));
+    expect(two.map(g => g.spots.map(s => s.name))).toEqual([
+      ['base', 'hot'],
+      ['base', 'hot'],
+    ]);
   });
 
   it('plans the sweep, a character, a point and named cameras', () => {

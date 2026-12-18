@@ -726,21 +726,25 @@ console.log(((performance.now() - t0) / 200).toFixed(2), 'ms a frame');
 `npm run perf -- --counters` (`scripts/perf/counters.mjs`) counts the GPU work of a frame at every
 spot of the sweep (each map's base, busy, heavy and close): draw calls, the vertices they submit,
 `useProgram` calls, the bytes handed to `bufferData` and `bufferSubData`, and the texture uploads
-(`tex(Sub)Image2D/3D`, compressed or not), summed over 4 frames. It runs the perf page in headless
-Chrome on SwiftShader (`--use-angle=swiftshader`, the CPU), on Linux or macOS, in about 2 minutes, with
+(`tex(Sub)Image2D/3D`, compressed or not), summed over 4 frames, in both render modes: pixel art
+(the game's default, at the Coarse grain) and classic. It runs the perf page in headless
+Chrome on SwiftShader (`--use-angle=swiftshader`, the CPU), on Linux or macOS, in about 4 minutes (estimated), with
 no GPU and no timer. The CI job `GPU work counters` (`ci.yml`, the runner's `google-chrome`) runs it on
 every pull request; `verify` waits for it.
 
 - **The frozen page.** `perf.html?counters=1` (`demo/perf-freeze.ts`) seeds `Math.random`, replaces
   `performance.now()` and `Date.now()` with a clock that moves a 60th of a second a step, runs the
   timers, `scheduler.postTask` and the frame callbacks from that clock, ticks the room in step with
-  it, hides the GPU timer queries and loads the match's lazy chunks before it starts. Each spot is
+  it, hides the GPU timer queries and loads the match's lazy chunks before it starts. The page is
+  800 x 450 on every platform, set over DevTools (`Emulation.setDeviceMetricsOverride`): a window of
+  that size gives a page of 800 x 363 on macOS; a different one on Linux is the suspected cause of
+  Seraphfall's vertices differing between the two (2026-12-18, not yet confirmed by a run). Each spot is
   played 60 frames (counted, not drawn: SwiftShader takes a second for a frame of Landfall), then 4
   frames are drawn and counted. Two runs give the same numbers.
-- **The table.** `src/client/perf/counters.data.ts` pins them by `<map>.<spot>`;
+- **The table.** `src/client/perf/counters.data.ts` pins them by render mode and `<map>.<spot>`;
   `src/client/perf/counters.test.ts`, which the run starts on the numbers it wrote
   (`.perf/counters.json`, `PERF_COUNTERS`), fails on any difference, up or down, naming the spot and
-  the counter (`landfall.heavy draws: 2124 -> 2128`). Without a run, the test checks the table's shape.
+  the counter (`pixel landfall.heavy draws: 2124 -> 2128`). Without a run, the test checks the table's shape.
 - **Updating it on purpose.** A change that moves the GPU work (a new draw, a merged batch, a larger
   upload) edits the table in the same PR: run `npm run perf -- --counters`, check that each moved
   number is the one the change meant to move, paste the table the run prints (or edit the numbers by

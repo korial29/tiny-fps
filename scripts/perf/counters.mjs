@@ -15,30 +15,48 @@ import { plan } from './spots.mjs';
 export const COUNTERS = ['draws', 'verts', 'programs', 'bytes', 'textures'];
 /** Frames counted at each spot, summed: work done every other frame shows. */
 export const FRAMES = 4;
-/** Chrome's flags: a small fixed window (SwiftShader fills every pixel on the CPU), muted. */
+/** Chrome's flags, muted. */
 export const COUNTER_ARGS = [
   '--mute-audio',
   '--window-size=800,450',
   '--force-device-scale-factor=1',
 ];
+/**
+ * The page's size, set over DevTools: small (SwiftShader fills every pixel on the CPU) and the same on
+ * every platform. A window's size alone gives a page of 800 x 363 on macOS; on Linux, unmeasured, it
+ * may differ, the suspected cause of Seraphfall's vertices differing between the two (2026-12-18).
+ */
+export const VIEWPORT = { width: 800, height: 450 };
+/** The render modes counted: pixel art (the game's default), then the classic render. */
+export const MODES = ['pixel', 'classic'];
 
-/** The frozen page of `map` on the server at `url`: the classic render, as `npm run perf`'s default. */
-export const countersUrl = (url, map) =>
-  `${url}/perf.html?map=${map}&bots=9&mode=ctf&pixel=0&art=2&counters=1`;
+/** The frozen page of `map` in render `mode` on the server at `url` (pixel at the Coarse grain). */
+export const countersUrl = (url, map, mode) =>
+  `${url}/perf.html?map=${map}&bots=9&mode=ctf&pixel=${mode === 'pixel' ? 1 : 0}&art=2&counters=1`;
 
-/** The table's body in counters.data.ts's shape, `measured` being { 'map.spot': counts }. */
+/** The table in counters.data.ts's shape, `measured` being { mode: { 'map.spot': counts } }. */
 export const tableSource = measured =>
   Object.entries(measured)
-    .map(([id, c]) => `  '${id}': { ${COUNTERS.map(k => `${k}: ${c[k]}`).join(', ')} },`)
+    .map(
+      ([mode, spots]) =>
+        `  ${mode}: {\n${Object.entries(spots)
+          .map(([id, c]) => `    '${id}': { ${COUNTERS.map(k => `${k}: ${c[k]}`).join(', ')} },`)
+          .join('\n')}\n  },`,
+    )
     .join('\n');
 
-/** The counts of each spot of `g` ({ map, spots }) in a fresh headless Chrome on SwiftShader. */
-const countMap = async (tmp, url, g, port) => {
-  console.log(`counters: ${g.map}...`);
-  const b = new Browser(tmp, port, { angle: 'swiftshader', args: COUNTER_ARGS, restart: false });
+/** The counts of each spot of `g` ({ map, spots }) in `mode`, in a fresh headless Chrome on SwiftShader. */
+const countMap = async (tmp, url, g, mode, port) => {
+  console.log(`counters: ${mode} ${g.map}...`);
+  const b = new Browser(tmp, port, {
+    angle: 'swiftshader',
+    args: COUNTER_ARGS,
+    viewport: VIEWPORT,
+    restart: false,
+  });
   const counts = {};
   try {
-    await b.load(countersUrl(url, g.map), 240_000);
+    await b.load(countersUrl(url, g.map, mode), 240_000);
     await b.eval('perf.begin()', 240_000);
     for (const s of g.spots) {
       await b.eval(
@@ -71,17 +89,22 @@ export const runCounters = async (root, o) => {
   const server = await startVite(root, o.port, 'perf.html');
   const measured = {};
   try {
-    for (const g of groups) {
-      // A Chrome that died is not a result: the map once more in a fresh one, which counts the same.
-      for (let attempt = 0; ; attempt++) {
-        try {
-          Object.assign(measured, await countMap(tmp, server.url, g, o.port + 10));
-          break;
-        } catch (e) {
-          if (attempt || !/Chrome closed|CDP/.test(String(e.message))) {
-            throw e;
+    for (const mode of MODES) {
+      measured[mode] = {};
+      for (const g of groups) {
+        // A Chrome that died is not a result: the map again in a fresh one, which counts the same, up
+        // to twice. On the Mac a GPU run of another harness at the same time has killed it
+        // ("GPU state invalid after WaitForTokenInRange", 2026-12-18).
+        for (let attempt = 0; ; attempt++) {
+          try {
+            Object.assign(measured[mode], await countMap(tmp, server.url, g, mode, o.port + 10));
+            break;
+          } catch (e) {
+            if (attempt >= 2 || !/Chrome closed|CDP/.test(String(e.message))) {
+              throw e;
+            }
+            console.log(`counters: Chrome died on ${mode} ${g.map}, again`);
           }
-          console.log(`counters: Chrome died on ${g.map}, once more`);
         }
       }
     }

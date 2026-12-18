@@ -39,10 +39,11 @@ export default {
       move: { eye: [80, 160, 245], at: [80, 0, 120] },
       ship: true,
     },
-    // Red's camp (camp_red) walked across, 12 m along its spawns, the look on the dome.
+    // Red's camp walked through: 30 m down its west side past the dome (centre x 80, z 236), the look
+    // on the field and blue's base beyond (camp_red itself faces the dome's wall: no still wall here).
     tour_camp: {
-      ...free([74, 1.7, 266], [80, 7, 236]),
-      move: { eye: [86, 1.7, 266], at: [80, 7, 236] },
+      ...free([50, 1.7, 252], [85, 3, 150]),
+      move: { eye: [50, 1.7, 222], at: [85, 3, 130] },
     },
     // The whole crater (wide), the high point sliding 40 m along the west rim, the look along the field.
     tour_wide: {

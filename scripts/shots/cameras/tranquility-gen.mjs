@@ -15,6 +15,12 @@ export default {
     along: free([80, 75, -45], [80, 0, 150], 70),
     // Blue's camp: in front of its dome's door at eye height, looking down its field to the rille.
     camp_blue: free([80, 1.7, 67], [80, 1, 140], 75),
+    // Red's field from 30 m over its dome, looking down it to the rille: the rock shelves
+    // (gen/moon/shelves.ts) and what stands round them (2026-12-18).
+    field: free([80, 30, 228], [80, 0, 168], 90),
+    // At eye height on the trunk out of red's dome (kept clear on every seed), looking down the
+    // field to the rille: the shelves' tiers as a runner on his way out sees them.
+    mid: free([80, 1.7, 196], [80, 2.5, 150], 90),
   },
   defaults: ['wide', 'along', 'camp_blue'],
 };

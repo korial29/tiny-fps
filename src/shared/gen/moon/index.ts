@@ -15,6 +15,7 @@ import { lipOf, riftOf } from '../../moon/rift';
 import { cragOn, ghosts, lump } from '../../moon/rocks';
 import { DISHES, SITES } from '../../moon/sites';
 import type { Brush, WorldDef } from '../../world';
+import { mirror } from '../../routes/legs';
 import { draws } from '../random';
 import {
   ATTEMPTS,
@@ -24,6 +25,7 @@ import {
   LIP_CAP,
   LIP_DEEP,
   LIP_WAVE,
+  OUTCROP_FLOOR,
   PALETTES,
   SPIRE_TOPS,
 } from './data';
@@ -54,8 +56,18 @@ const pillar = ([x0, z0, x1, z1, y]: number[]): Brush => ({
 /** A field's relief's score, red's: 4 m a metre of its craters' radii, 1 a metre of its cracks. */
 export const relief = (f: Field) =>
   4 * f.bowls.reduce((t, b) => t + b.r, 0) + crackLength(f.cracks);
-/** Its score, a field without a crater put last. */
-const fullness = (f: Field) => relief(f) - (f.bowls.length ? 0 : 1000);
+/**
+ * Its score: a field without a crater put last, then one short of RELIEF_FLOOR (the user,
+ * 2026-12-16), then one short of OUTCROP_FLOOR rock shelves, the fuller relief first among the
+ * others (each shelf weighs 1 000 m of relief, each metre short of the floor 100 shelves).
+ */
+const fullness = (f: Field) =>
+  1e5 * Math.min(relief(f), RELIEF_FLOOR) +
+  1000 * Math.min(f.outcrops.length, OUTCROP_FLOOR) +
+  relief(f) -
+  (f.bowls.length ? 0 : 1e9);
+/** The score of a field that has all it should, its relief past the floor aside. */
+const FULL = 1e5 * RELIEF_FLOOR + 1000 * OUTCROP_FLOOR + RELIEF_FLOOR;
 
 /** The rille and the field drawn, ATTEMPTS times at most, until the rille finds room. */
 const lay = (seed: number) => {
@@ -67,11 +79,12 @@ const lay = (seed: number) => {
       // The lip's meander first: how deep its bays cut sets where the field starts.
       const meander = [d.int([1, 4000]), d.step(LIP_DEEP), d.step(LIP_WAVE), d.step(LIP_CAP, 0.5)];
       const lips = 140 + 8 + meander[3];
-      // A full field: drawn again until it has a crater and its relief scores RELIEF_FLOOR, the
-      // fullest of FIELDS draws kept when none does.
+      // A full field: drawn again until it has a crater, its relief scores RELIEF_FLOOR and it has
+      // OUTCROP_FLOOR rock shelves, the fullest of FIELDS draws kept when none does.
       let f = field(d, r, lips);
-      for (let n = 1; fullness(f) < RELIEF_FLOOR && n < FIELDS; n++) {
-        const g = field(d, r, lips);
+      for (let n = 1; fullness(f) < FULL && n < FIELDS; n++) {
+        // The second half of the draws with the shelves last, the relief first.
+        const g = field(d, r, lips, n < FIELDS / 2);
         f = fullness(g) > fullness(f) ? g : f;
       }
       return { d, drawn, r, f, meander };
@@ -115,6 +128,8 @@ export const moonOf = (seed: number, look?: number): WorldDef | undefined => {
       [x + 4, 138.5, x + 9, 141.5, 2.4],
       [x, 133, x + 5, 137, 1.2],
     ]);
+  // The field's rock shelves, red's: rock pillars from under the floor, as the stones are.
+  const mesas = f.outcrops.flatMap(o => o.mesas);
   const spires = r.spires.map((x, i) => [x - 0.9, 139.1, x + 0.9, 140.9, SPIRE_TOPS[i]]);
   const half: Brush[] = [
     // The floor over the rift's grid, and behind it out to the rim (moon.ts).
@@ -128,6 +143,7 @@ export const moonOf = (seed: number, look?: number): WorldDef | undefined => {
         box(x - 6, -30, 148 - (16 - WEST_GAP) / 2, x + 6, 0, 148, PAINT, STONE, ORANGE),
       ),
     ...ghosts(crags),
+    ...mesas.map(pillar),
     ...DISHES.map(([x, z]) => lump(x, z, 0.4, 6)),
   ];
   const centre: Brush[] = [
@@ -155,7 +171,7 @@ export const moonOf = (seed: number, look?: number): WorldDef | undefined => {
       ),
       ...f.bowls.flatMap(b => [b.z, 280 - b.z].map(z => [b.x, z, b.r, b.deep / b.r, 1])),
     ],
-    pillars: stones,
+    pillars: [...stones, ...mesas],
     spires,
     flats: f.flats,
     strips: f.strips,
@@ -195,6 +211,10 @@ export const moonOf = (seed: number, look?: number): WorldDef | undefined => {
     tints: [palette.regolith],
     crater,
     routes: routes(r, f),
-    jumps: [],
+    // The climbs up the rock shelves, red's and their mirrors: the bots' mesh links them.
+    jumps: f.outcrops.flatMap(({ from: [x, z], legs }) => [
+      { from: [x, 0, z] as Vec3, legs },
+      { from: [x, 0, 280 - z] as Vec3, legs: legs.map(l => mirror(l, 280)) },
+    ]),
   };
 };

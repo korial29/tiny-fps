@@ -42,8 +42,20 @@ describe('a generated Tranquility', () => {
     // The crossings and the field's relief differ seed to seed.
     const layouts = new Set(maps.map(([, d]) => JSON.stringify(d.routes!.map(r => r[0].legs))));
     expect(layouts.size).toBeGreaterThan(95);
-    const heights = new Set(maps.map(([, d]) => d.relief!.at(60, 180).toFixed(3)));
-    expect(heights.size).toBeGreaterThan(50);
+    // Read at three places of the field: since the rock shelves (2026-12-18) stand on level ground,
+    // one place alone is level on more seeds (49 of 100 differed there, 62 before).
+    const heights = new Set(
+      maps.map(([, d]) =>
+        [
+          [60, 180],
+          [30, 170],
+          [130, 185],
+        ]
+          .map(([x, z]) => d.relief!.at(x, z).toFixed(3))
+          .join(),
+      ),
+    );
+    expect(heights.size).toBeGreaterThan(90);
   });
 
   it('gives no seed an empty field: a crater and a relief score of 100 or nearly, the scenery its own scatter', () => {
@@ -58,6 +70,28 @@ describe('a generated Tranquility', () => {
     expect(scores.filter(v => v >= RELIEF_FLOOR).length).toBeGreaterThanOrEqual(98);
     const scatters = new Set(maps.map(([, d]) => d.crater!.scatter));
     expect(scatters.size).toBeGreaterThan(90);
+  });
+
+  it('gives every seed rock shelves in tiers off the lanes: a low top, a ledge over 3 m, a perch on most', () => {
+    let perched = 0;
+    for (const [s, def] of maps) {
+      // Red's climbs (blue's are their mirrors): the tops each leap lands on, low to high.
+      const red = (def.jumps ?? []).filter((_, i) => i % 2 === 0);
+      expect(red.length, `seed ${s}`).toBeGreaterThanOrEqual(1);
+      const tops = red.map(j => j.legs.map(l => l.y));
+      // Over the floor: a top a jump reaches (under the 2.45 m a jump rises) and one over 3 m.
+      expect(Math.min(...tops.map(t => t[0])), `seed ${s}`).toBeLessThan(2.2);
+      expect(Math.max(...tops.flat()), `seed ${s}`).toBeGreaterThan(3.2);
+      for (const t of tops) {
+        // Each tier jumped onto from the one below: no rise past what a jump and a pull up make.
+        t.slice(1).forEach((y, i) => expect(y - t[i], `seed ${s}`).toBeLessThanOrEqual(2.2));
+      }
+      perched += tops.some(t => t.length > 2) ? 1 : 0;
+      // Each mesa a ghost the scenery draws as a rock pillar, mirrored across the centre line.
+      const mesas = def.crater!.pillars.filter(([, z0]) => z0 > 148);
+      expect(mesas.length, `seed ${s}`).toBe(tops.flat().length);
+    }
+    expect(perched).toBeGreaterThanOrEqual(70);
   });
 
   it("keeps the boulders off the domes' doors, where the spawns and flags are", () => {

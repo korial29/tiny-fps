@@ -240,3 +240,46 @@ export const pillar = (
   boulder(o, [[x0, y - 4, z0, x1, y, z1]], y - 3.4, s, 3, 0.9);
   boulder(o, [[x0 + 0.15, -17, z0 + 0.15, x1 - 0.15, y - 3, z1 - 0.15]], -15, s + 9, 2, 0.5);
 };
+
+/**
+ * A rock shelf of a generated field (gen/moon/shelves.ts, the user 2026-12-18), round the box
+ * x0, z0, x1, z1 shared/moon.ts collides with, from the ground `g` to its flat top `y`: a squared
+ * stone from well under the ground, as wide at its foot as at its middle (a pillar's shaft read as
+ * a mushroom's stalk under its head), steep to a sharp-edged top, its sides swollen and shrunk by two octaves of noise (a
+ * boulder's one read as a cushion), 720 triangles; its top the box's, never higher.
+ */
+export const shelf = (
+  o: number[],
+  x0: number,
+  z0: number,
+  x1: number,
+  z1: number,
+  y: number,
+  g: number,
+  s: number,
+) => {
+  const mid: Vec3 = [(x0 + x1) / 2, g + 0.3 * (y - g), (z0 + z1) / 2];
+  const [a, c] = [0.54 * (x1 - x0), 0.54 * (z1 - z0)];
+  const [up, down] = [y - mid[1], mid[1] - g + 0.6 * (y - g)];
+  stone(
+    o,
+    5,
+    u => {
+      // Squared across (power 4), squarer up (power 8): steep sides under a sharp-edged top.
+      const [h, v, w] = [u[0] / a, u[1] / (u[1] > 0 ? up : down), u[2] / c].map(e => e * e);
+      const [A, B] = [h * h + w * w, v * v * v * v];
+      const T = B < 1e-12 ? 1 / A : (Math.sqrt(A * A + 4 * B) - A) / (2 * B);
+      const t = Math.sqrt(Math.sqrt(T));
+      const k =
+        t *
+        (0.88 +
+          0.16 * noise(1.3 * u[0] + s, 1.3 * u[2] + u[1], s) +
+          0.08 * noise(3.1 * u[0] - s, 3.1 * u[2] + 2.3 * u[1], s + 3));
+      return [mid[0] + u[0] * k, Math.min(mid[1] + u[1] * t, y), mid[2] + u[2] * k];
+    },
+    g,
+    y,
+    s,
+    0.9,
+  );
+};

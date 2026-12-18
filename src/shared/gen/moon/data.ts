@@ -125,8 +125,8 @@ export const RELIEF_FLOOR = 100;
 /** A field's craters' radii, then its cracks' metres, topped up to these after its lanes. */
 export const RADII_FLOOR = 16;
 export const CRACK_FLOOR = 50;
-/** The fields drawn at most for one rille. */
-export const FIELDS = 20;
+/** The fields drawn at most for one rille (30 since the rock shelves, 2026-12-18: 20 left a crowded seed no crack). */
+export const FIELDS = 30;
 export const CRACK_LONG: Range = [30, 60];
 export const CRACK_WIDE: Range = [2.2, 4.2];
 /** The chance a crack forks, its branch's bearing off the crack's (radians) and its length, m. */
@@ -251,3 +251,38 @@ export const PALETTES: Palette[] = [
     fog: [0.09, 0.075, 0.06, 0.0035],
   },
 ];
+
+/**
+ * The rock shelves (the user, 2026-12-18: more platforms at different heights, the parkour kept):
+ * outcrops of two or three mesas off the lanes, each a tier over the last, climbed from a run-up on
+ * the ground (gen/moon/shelves.ts). Under half gravity a jump rises 2.45 m and a hand catches a top
+ * 1.2 to 2.4 m over the feet: a shelf of 2 m is jumped onto, each tier 2 m over the last is jumped
+ * onto from the one below, and the ledge of 4 m is a jump and a pull up from the ground. Their
+ * number a half, the chance of a third tier, the first tier's top over the level ground round it
+ * and how far each next one rises over the last (tops of 1.5 to 2, 3.3 to 4.1, 5.1 to 6.2 m).
+ */
+export const OUTCROPS: Range = [2, 4];
+/** The least a half is drawn with: shelves topped up round the lanes to this many. */
+export const OUTCROP_FLOOR = 2;
+export const THIRD_TIER = 0.75;
+export const MESA_LOW: Range = [1.5, 2];
+export const MESA_RISE: Range = [1.8, 2.1];
+/** A mesa's sides, m: across the climb, and along it (the top a body lands on and runs off). */
+export const MESA_WIDE: Range = [5, 7];
+export const MESA_DEEP: Range = [4, 5.5];
+/**
+ * How the next tier joins the one below: its foot rises from the lower top, MESA_STEP m in from
+ * that top's far edge (a stepped outcrop), or, at the chance MESA_GAP_CHANCE, stands MESA_GAP m
+ * past it (a jump across and up). Its middle swings across the climb by up to MESA_SWING m.
+ */
+export const MESA_STEP: Range = [1, 1.5];
+export const MESA_GAP: Range = [1.5, 2.5];
+export const MESA_GAP_CHANCE = 0.4;
+export const MESA_SWING = 0.5;
+/** The run-up on the ground before the first tier, and where the jump goes off, m from its foot. */
+export const MESA_RUN = 6;
+export const MESA_TAKEOFF = 2.5;
+/** Where a leap from a top goes off, m before the next tier's foot (stepped) or the top's edge (a gap). */
+export const MESA_OFF = [1.6, 0.6];
+/** How far past a lane's clearance an outcrop keeps: a bot on its run never meets one. */
+export const MESA_LANE = 0.5;

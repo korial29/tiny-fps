@@ -49,12 +49,27 @@ export interface Rock {
   s: number;
 }
 
+/** A rock shelf, a mesa: its box x0, z0, x1, z1 and its flat top y, drawn as the rille's stones are. */
+export type Mesa = [x0: number, z0: number, x1: number, z1: number, y: number];
+
+/**
+ * An outcrop of the field (shelves.ts): its mesas, low to high, each a tier over the last, and
+ * the climb up them, a run-up on the ground and a leap onto each in turn (WorldDef.jumps).
+ */
+export interface Outcrop {
+  mesas: Mesa[];
+  from: P2;
+  legs: Leg[];
+}
+
 /** The field drawn: the bots' lanes (a polyline each, by crossing), the features, the packs' places. */
 export interface Field {
   lanes: P2[][];
   bowls: Bowl[];
   mounds: Mound[];
   rocks: Rock[];
+  /** The rock shelves, climbed tier by tier off the lanes. */
+  outcrops: Outcrop[];
   /** The cracks as moon/rift.ts reads them: points x, z from the centre line, half width. */
   cracks: number[][][];
   /** The sinkholes: x, z from the centre line, radius. */

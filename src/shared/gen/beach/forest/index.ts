@@ -112,6 +112,7 @@ export const forestOf = (
         walked,
         plaza: lay.plaza,
         lanes: lay.lanes,
+        out: lay.out,
         temple: pyramid.blocks,
         ruins,
         palms,

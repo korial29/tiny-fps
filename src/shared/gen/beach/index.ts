@@ -140,7 +140,7 @@ const drawnOn = (d: Draw, forest: boolean) => {
   const { relief, gy } = make(wild?.flats ?? []);
   let best: Field | undefined;
   for (let k = 0; k < FIELDS && !(best && full(best)); k++) {
-    const f = field(d, gy, wild?.forest.lanes);
+    const f = field(d, gy, wild?.forest.lanes, wild?.forest.out);
     best = f && (!best || fullness(f) > fullness(best)) ? f : best;
   }
   return { relief, gy, f: best, wild };
@@ -215,8 +215,7 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
   /** A point of red's as team k has it: blue's across the centre line. */
   const side = (k: number, [x, y, z]: Vec3): Vec3 => (k ? [x, y, ZED - z] : [x, y, z]);
   // The pick-ups on the lanes' points, clear of everything by the lanes' own room: by lane, its near turn and its far one.
-  const [near, far] = [f.lanes.map(l => ground3(l[1])), f.lanes.map(l => ground3(l[2]))];
-  const line = f.lanes.map(l => ground3(l[3]));
+  const [near, far, line] = [-3, -2, -1].map(k => f.lanes.map(l => ground3(l.at(k)!)));
   const woods = (forest?.packs ?? []).map(p => ground3(p));
   // Armour on top of a container of the field, or at the middle lane's far turn.
   const crate = f.pieces.find(p => p.kind === 'container');

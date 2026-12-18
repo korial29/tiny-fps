@@ -16,6 +16,8 @@ export interface Layout {
   paths: Quad[];
   /** Red's routes through the forest, each from the home's flag to the centre line. */
   lanes: P2[][];
+  /** The sand's lanes' start: from the flag out of the home onto the beach. */
+  out: P2[];
   /** Red's home clearing, where its flag and spawns are, and the flag's x and z in it. */
   home: Quad;
   flag: P2;
@@ -45,6 +47,8 @@ export interface Forest {
   plaza: Quad;
   /** Red's routes through it. */
   lanes: P2[][];
+  /** The sand's lanes' start: from the flag out of the home onto the beach. */
+  out: P2[];
   /** The pyramid's blocks, across the line, written once. */
   temple: Block[];
   /** Red's ruins, palms (x, z, trunk radius) and boulders. */

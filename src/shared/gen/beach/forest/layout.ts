@@ -85,19 +85,24 @@ export const layout = (d: Draw, half: number): Layout | undefined => {
     [lh - w, a[3] - 1, lh + w, hz0 + 1],
     [MOUTH_X, zh - w, hx0 + 1, zh + w],
   ];
+  // Every route starts on the flag and ends on the other one (2026-12-18: routes that stopped short
+  // of the moved flags, the sand's at the old camp front, left the bots no way to a capture).
+  // The sand's lanes leave the home by its path to the beach (field.ts lanes()).
+  const out: P2[] = [flag, off, [hx0 + 2, zh], [MOUTH_X, zh]];
   const lanes: P2[][] = [
     // Through the trees: from the flag down the home's link into the first clearing, down its
     // link into the plaza, to the pyramid's foot.
-    [off, [lh, hz0 + 2], [lh, zeA], [lx, zeA], [lx, MID + ph - 3], [px0 + 2.5, MID]],
+    [flag, off, [lh, hz0 + 2], [lh, zeA], [lx, zeA], [lx, MID + ph - 3], [px0 + 2.5, MID]],
     // By the sand: out of the home along its path, down the strand under the first palms, in along
     // the straight path, across the plaza's corner to the pyramid's foot.
-    [off, [hx0 + 2, zh], [SHORE_X, zh], [SHORE_X, ze2], [node(px0 + 3), ze2], [px0 + 2.5, MID]],
+    [...out.slice(0, 3), [SHORE_X, zh], [SHORE_X, ze2], [node(px0 + 3), ze2], [px0 + 2.5, MID]],
   ];
   return {
     plaza,
     clearings: [a, b],
     paths,
     lanes,
+    out,
     home,
     flag,
     packs: [

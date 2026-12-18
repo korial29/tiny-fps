@@ -8,6 +8,15 @@ import { MAP_NAMES, SPOT_NAMES, parseArgs, settle, vec } from './args.mjs';
 import { CHROME_ARGS } from './run.mjs';
 import { cacheFile, readCache, writeCache } from './cache.mjs';
 import {
+  COUNTERS,
+  COUNTER_ARGS,
+  FRAMES,
+  MODES,
+  VIEWPORT,
+  countersUrl,
+  tableSource,
+} from './counters.mjs';
+import {
   DETAIL_REACH,
   RUNNER_CLOSE,
   RUNNER_NEAR,
@@ -246,6 +255,41 @@ describe('cache', () => {
     expect(readCache(at('ninja'))).toBeUndefined();
     writeFileSync(join(dir, 'abcdef012345-m-highline.base-10-v2.json'), '{"rounds":[9]}');
     expect(readCache(at(undefined))).toBeUndefined();
+  });
+});
+
+describe('counters', () => {
+  it('takes --counters as a flag', () => {
+    expect(settle(parseArgs(['--counters', '--maps', 'landfall'])).counters).toBe(true);
+    expect(settle(parseArgs([])).counters).toBe(false);
+  });
+
+  it('opens the frozen page in pixel art then classic, muted, at a fixed page size', () => {
+    expect(MODES).toEqual(['pixel', 'classic']);
+    const url = countersUrl('http://h', 'seraphfall', 'classic');
+    expect(url).toContain('counters=1');
+    expect(url).toContain('map=seraphfall');
+    expect(url).toContain('pixel=0');
+    expect(countersUrl('http://h', 'seraphfall', 'pixel')).toContain('pixel=1');
+    expect(COUNTER_ARGS).toContain('--mute-audio');
+    expect(VIEWPORT).toEqual({ width: 800, height: 450 });
+    expect(FRAMES).toBeGreaterThan(1);
+  });
+
+  it('prints the table in the shape of counters.data.ts', () => {
+    const c = { draws: 1, verts: 2, programs: 3, bytes: 4, textures: 5 };
+    expect(Object.keys(c)).toEqual(COUNTERS);
+    expect(tableSource({ pixel: { 'highline.base': c } })).toBe(
+      "  pixel: {\n    'highline.base': { draws: 1, verts: 2, programs: 3, bytes: 4, textures: 5 },\n  },",
+    );
+  });
+
+  it('freezes the page before the probe and the game load', () => {
+    const page = source('demo/perf.ts');
+    expect(page.indexOf("import './perf-freeze'")).toBeLessThan(
+      page.indexOf("import './perf-probe'"),
+    );
+    expect(page.indexOf("import './perf-freeze'")).toBeLessThan(page.indexOf('../src/'));
   });
 });
 

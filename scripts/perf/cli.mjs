@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { USAGE, parseArgs, settle } from './args.mjs';
 import { cacheFile, machine, readCache, writeCache } from './cache.mjs';
 import { monkeyRun } from './monkey.mjs';
+import { runCounters } from './counters.mjs';
 import { text } from './report.mjs';
 import { visit } from './run.mjs';
 import { affectedMaps, eventsIn, plan, quick } from './spots.mjs';
@@ -77,6 +78,14 @@ const main = async () => {
   const o = settle(given);
   if (o.monkey) {
     await monkey(o);
+    return;
+  }
+  // No GPU, no timer, no power check: on any Linux or macOS (CI included).
+  if (o.counters) {
+    if (o.target || o.ref || o.pixel) {
+      throw new Error('--counters measures the map sweep alone: no --target, --ref or --pixel');
+    }
+    process.exitCode = await runCounters(root, o);
     return;
   }
   const files = o.ref

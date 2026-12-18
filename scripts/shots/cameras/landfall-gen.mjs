@@ -31,6 +31,9 @@ export default {
     // In red's home clearing at eye height (1.7 m over its level floor, 3.26 m on seed 3), behind
     // its spawns, looking past the flag down the link to the first clearing.
     home: free([114, 4.96, 200], [114, 4.2, 170], 75),
+    // The same in seed 2's home (x 101.5..124.5, z 176.5..195.5, its floor 3.44 m, red's flag at
+    // 113, 184): `home` is seed 3's and stands in seed 2's trees.
+    home_b: free([113, 5.14, 193.5], [113, 4.4, 160], 75),
     // Standing on the top tier of seed 3's terrace in the deeper clearing (its top 8.125 m at
     // x 145.75, z 175.6), looking down its tiers toward the plaza.
     tier: free([145.75, 9.83, 176.3], [145.75, 5, 158], 75),

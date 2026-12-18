@@ -3,7 +3,7 @@ import { Sim, toward } from '../../../../../test/pilot';
 import { fly } from '../../../../../test/routes';
 import { MID, ZED } from '../../../beach/constants';
 import { EDGE } from '../../../beach/frame';
-import { off } from '../../../beach/forest';
+import { off, walkedIn } from '../../../beach/forest';
 import { ground } from '../../../relief';
 import type { Leg } from '../../../routes/legs';
 import { build, type WorldDef } from '../../../world';
@@ -60,6 +60,39 @@ describe("a generated Landfall's forest seeds", () => {
         }
       }
       expect(blue.base).toEqual([red.base[0], red.base[1], ZED - red.base[2]]);
+    }
+  });
+
+  // The trees and the undergrowth stand only off the walked ground (client jungle/: 1.2 m and more
+  // for a palm, 0.25 m for a fern), the forest's solid too: 2 m inside it, a flag and a spawn are
+  // 3 m and more from any trunk, with nothing standing over the feet within 2 m (2026-12-18).
+  it('stands every flag and spawn in the open: 2 m inside the walked ground, nothing taller than a step within 2 m', () => {
+    for (const [s, def] of woods) {
+      const walked = def.cove!.walked!;
+      for (const { base, spawns } of def.teams) {
+        for (const [x, y, z] of [base, ...spawns]) {
+          for (let a = 0; a < 16; a++) {
+            const [u, v] = [
+              x + 2 * Math.cos((a * Math.PI) / 8),
+              z + 2 * Math.sin((a * Math.PI) / 8),
+            ];
+            expect(walkedIn(u, v, walked), `seed ${s} round ${x}, ${z}`).toBe(true);
+          }
+          const near = def.brushes.filter(
+            b =>
+              b.min[0] < x + 2 &&
+              b.max[0] > x - 2 &&
+              b.min[2] < z + 2 &&
+              b.max[2] > z - 2 &&
+              b.max[1] > y + 0.5 &&
+              b.min[1] < y + 2,
+          );
+          expect(
+            near.map(b => [b.min, b.max]),
+            `seed ${s} at ${x}, ${z}`,
+          ).toEqual([]);
+        }
+      }
     }
   });
 

@@ -79,6 +79,14 @@ export const CAUSTIC_TINT = 'vec3(1.6,2.,2.2)';
 export const BEVEL = 0.2;
 export const SHADE = [0.58, 0.74];
 export const FOOT_DAMP = 0.55;
+/**
+ * A terrace's tier (the user, 2026-12-18: tops that read against the dark forest floor, not bare
+ * slabs): clean weathered stone, lighter than a strewn ruin (`shade`, of the palette's), no moss on
+ * its body; a rim course on top, `rim` m deep, out past the faces by `out`, its edges chamfered
+ * `bevel` deep and mossy (`moss`: the vertex's moss, which the stone's shader paints on what looks
+ * up, the chamfers included).
+ */
+export const TIER = { shade: 1.02, rim: 0.26, out: 0.08, bevel: 0.13, moss: 0.2 };
 /** A ruin's vertex's u (ruins.ts), below any rock's texture coordinate: granite.ts paints it as the ruins' stone. */
 export const RUIN_MARK = -1000;
 /**

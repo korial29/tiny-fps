@@ -13,6 +13,8 @@ import type { Brush, WorldDef } from '../../world';
 import { generated } from '..';
 import { faults } from '../validate';
 import { PALETTES } from './data';
+import { draws } from '../random';
+import { plan } from './plan';
 import { highlineOf } from '.';
 
 /** The seeds the tests draw: a hundred of them. */
@@ -175,6 +177,24 @@ describe('a generated Highline', () => {
     for (const [s, def] of maps) {
       expect(faults(def), `seed ${s}`).toEqual([]);
     }
+  });
+
+  it('draws climbing jumps onto higher roofs and terraces with painted decks, over the seeds', () => {
+    let climbs = 0;
+    let slabs = 0;
+    let decks = 0;
+    for (const [s, def] of maps) {
+      for (const b of def.brushes) {
+        const h = b.max[1] - b.min[1];
+        slabs += b.top === TEX.CONCRETE && b.side === TEX.CONCRETE && h > 1.19 && h < 1.51 ? 1 : 0;
+        decks += b.top === TEX.STEEL && b.side === TEX.PAINT ? 1 : 0;
+      }
+      const p = plan(draws(s));
+      climbs += p ? p.links.filter(l => l.kind === 'climb').length : 0;
+    }
+    expect(climbs).toBeGreaterThan(20);
+    expect(slabs).toBeGreaterThan(100);
+    expect(decks).toBeGreaterThan(50);
   });
 
   it("flies every jump with the real physics: a marine's run and jump lands on the far roof", () => {

@@ -40,7 +40,6 @@
 }
 .cq-tip {
   position: absolute;
-  white-space: pre-line;
   margin: 0;
   padding: 5px 8px;
 
@@ -51,7 +50,7 @@
   font:
     600 13px/1.2 system-ui,
     sans-serif;
-  white-space: nowrap;
+  white-space: pre;
   pointer-events: none;
 }
 .cq-tip[hidden] {

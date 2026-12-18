@@ -62,3 +62,28 @@ describe("a generated Seraphfall's routes", () => {
     expect(n).toBeGreaterThan(5000);
   });
 });
+
+describe("a generated Seraphfall's terraces", () => {
+  it('climbs every terrace with the real physics: onto the shelf from the stone, onto the pillar from the shelf', () => {
+    let n = 0;
+    const failed: string[] = [];
+    for (const s of SEEDS) {
+      const def = generated('seraphfall', s)!;
+      const w = build(def);
+      for (const [k, { from, legs }] of (def.jumps ?? []).entries()) {
+        const sim = new Sim({ ...Sim.at(w).p }, w).put(...from);
+        const l = legs[0];
+        if (l.k === 'leap') {
+          sim.p.yaw = toward(from[0], from[2], l.at[0], l.at[1]);
+        }
+        const f = fly(sim, legs);
+        if (!f.ok || sim.hard > 20) {
+          failed.push(`seed ${s}, climb ${k} from ${from}: ${JSON.stringify(f.failed)}`);
+        }
+        n++;
+      }
+    }
+    expect(failed).toEqual([]);
+    expect(n).toBeGreaterThan(600);
+  });
+});

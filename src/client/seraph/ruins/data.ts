@@ -86,3 +86,30 @@ export const FEET: [string, number, number][] = [
   ['west', 187.2, 0.26],
   ['east', 186.4, 0.3],
 ];
+
+/**
+ * A generated map's terrace (pier.ts; gen/seraph/terraces.ts, the user, 2026-12-18): a balcony
+ * or a buttress pier of the sanctuary's masonry beside a lane's stone. Its courses' heights, from
+ * the top down (the last one takes what is left, `least` at least, else the one over it does);
+ * the paving's slabs, their length either way and thickness; under it the corbels, each course
+ * stepping in `step` and `high` tall, and the core behind the joints, `core` deep.
+ */
+export const PIER = {
+  course: [0.7, 1],
+  /** Its blocks' lengths: longer than a wall's, a pier's ashlar. */
+  block: [1.1, 2],
+  /** The vertical corners' chamfer between the cap's course and the plinth's (the fit test samples 0.4 in from an edge), and each block's tone, either way. */
+  chamfer: 0.3,
+  tone: 0.12,
+  least: 0.3,
+  slab: [0.9, 1.6],
+  slabThick: 0.3,
+  corbels: 2,
+  step: 0.4,
+  high: 0.45,
+  core: 0.12,
+  /** The masonry torn off under the soffit: how many stones hang there, their size and tilt (radians) at most. */
+  torn: [2, 4],
+  tornSize: [0.45, 0.85],
+  tornTilt: 0.35,
+};

@@ -4,6 +4,7 @@ import { LAYOUT } from '../../shared/seraph/level';
 import { STRIDE } from '../mesh';
 import { sculpt, touched } from './fit';
 import { sculpture } from './index';
+import { generated } from '../../shared/gen';
 
 /** How far in from a face's edges it is sampled: past the round of the edge. */
 const INSET = 0.4;
@@ -65,7 +66,7 @@ const samples = (p: Piece, a: number, s: number, band?: number): number[][] => {
 };
 
 /** How the faces of `pieces` fare against the triangles `tris`: what is not covered within SKIN, and what stands in front. */
-const check = (pieces: Piece[], tris: Tri[]) => {
+const check = (pieces: Piece[], tris: Tri[], boxes: Piece[] = LAYOUT) => {
   const bare: string[] = [];
   const hidden: string[] = [];
   let seen = 0;
@@ -89,7 +90,7 @@ const check = (pieces: Piece[], tris: Tri[]) => {
         const out = [...q];
         out[a] += s * 0.05;
         // A face another box stands against is nobody's to touch there.
-        if (LAYOUT.some(b => b !== p && inside(b, out, 0.02))) {
+        if (boxes.some(b => b !== p && inside(b, out, 0.02))) {
           continue;
         }
         seen++;
@@ -103,7 +104,7 @@ const check = (pieces: Piece[], tris: Tri[]) => {
         const front = off.filter(d => {
           const hit = [...q];
           hit[a] = at + s * d;
-          return d > SKIN && d <= reach && !LAYOUT.some(b => b !== p && inside(b, hit, 0.5));
+          return d > SKIN && d <= reach && !boxes.some(b => b !== p && inside(b, hit, 0.5));
         });
         if (front.length) {
           hidden.push(`${name}: ${front.map(d => d.toFixed(2))} in front`);
@@ -135,4 +136,20 @@ test('nothing of the whole sculpture stands in front of a touched face', () => {
   expect(bare).toEqual([]);
   expect(hidden).toEqual([]);
   expect(seen).toBeGreaterThan(2000);
+});
+
+test("a generated map's shelves and pillars draw within SKIN of their boxes, nothing in front", () => {
+  for (const seed of [1, 7920, 15839]) {
+    const pieces = generated('seraphfall', seed)!.remains!.pieces;
+    const shelves = pieces.filter(p => p.kind == 'terrace');
+    expect(shelves.length).toBeGreaterThan(3);
+    const o: number[] = [];
+    for (const p of shelves) {
+      sculpt(o, p);
+    }
+    const { bare, hidden, seen } = check(shelves, triangles(o), pieces);
+    expect(bare).toEqual([]);
+    expect(hidden).toEqual([]);
+    expect(seen).toBeGreaterThan(100);
+  }
 });

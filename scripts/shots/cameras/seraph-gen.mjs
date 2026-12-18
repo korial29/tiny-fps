@@ -24,6 +24,14 @@ export default {
     nave: free([40, 13.7, 112], [40, 12.5, 92]),
     // Under the wing, on the low lane's height, looking along the chains toward the guard.
     chains: free([12, -3, 150], [42, -6, 105]),
+    // Halfway from red's camp to the line, from high over the low edge: the lanes and their
+    // terraces (gen/seraph/terraces.ts, 2026-12-18) at their heights.
+    midway: free([6, 32, 152], [42, 14, 128]),
+    // Seed 1's high lane: standing on its feather at z 149 (y 20), eye height, 8 m from the
+    // terrace beside it (a shelf at y 21.3, a pillar at y 23.5, x 19..26.5). Seed 1 only.
+    terrace: free([29.25, 21.7, 149], [23, 21.5, 143.3]),
+    // Seed 1: on that pillar's top (y 23.5), eye height, looking over the lanes to the line.
+    pillar: free([20.9, 25.2, 143.5], [45, 18, 115]),
   },
   defaults: ['wide', 'along', 'camp_red', 'centre', 'chains'],
 };

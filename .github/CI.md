@@ -38,6 +38,12 @@ PAT or bypass rule is needed — `GITHUB_TOKEN` can push a tag. `package.json` o
 
 A manual `workflow_dispatch` (with a `patch`/`minor`/`major` input) is available as a fallback.
 
+### `codspeed.yml` — benchmarks
+On every PR and push to `master`: runs `npm run bench` (the Vitest benchmarks in `bench/`) under
+CodSpeed's CPU simulation and uploads the results to https://app.codspeed.io/korial29/tiny-fps.
+CodSpeed posts a report on each PR that compares every benchmark with `master`. It authenticates
+with OIDC (`id-token: write`): no secret needed. Not a required check.
+
 ### `dependabot-automerge.yml` — dependency bumps
 Approves Dependabot's minor and patch bumps and enables auto-merge, so they merge once the
 required checks pass. Majors wait for a manual merge. Dependabot groups the npm bumps in one PR

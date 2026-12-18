@@ -56,4 +56,23 @@ describe("a generated Tranquility's routes", () => {
     }
     expect(n).toBeGreaterThan(1500);
   });
+
+  it("climbs every rock shelf with the real physics: a marine's run and leaps up its tiers", () => {
+    let n = 0;
+    for (const s of SEEDS) {
+      const def = generated('tranquility', s)!;
+      const w = build(def);
+      for (const [k, { from, legs }] of (def.jumps ?? []).entries()) {
+        const l = legs[0];
+        const sim = new Sim({ ...Sim.at(w).p }, w).put(...from);
+        if (l.k === 'leap') {
+          sim.p.yaw = toward(from[0], from[2], l.at[0], l.at[1]);
+        }
+        const f = fly(sim, legs);
+        expect(f.ok, `seed ${s}, climb ${k} from ${from}: ${JSON.stringify(f.failed)}`).toBe(true);
+        n++;
+      }
+    }
+    expect(n).toBeGreaterThan(350);
+  });
 });

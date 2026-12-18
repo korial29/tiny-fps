@@ -34,8 +34,11 @@ import {
   GAP,
   PACK_GAP,
   LANE_CLEAR,
+  MESA_LANE,
   MOUNDS,
   MOUND_H,
+  OUTCROPS,
+  OUTCROP_FLOOR,
   MOUND_R,
   ROCKS,
   ROCK_H,
@@ -48,7 +51,8 @@ import {
   TURN,
   TURN_WIDE,
 } from './data';
-import type { Bowl, Field, P2, Rille } from './types';
+import { outcrop } from './shelves';
+import type { Bowl, Field, Outcrop, P2, Rille } from './types';
 
 /** Places tried for a feature before it is left out. */
 const TRIES = 40;
@@ -80,8 +84,11 @@ export const crackLength = (cracks: readonly (readonly (readonly number[])[])[])
     0,
   );
 
-/** The field round the rille drawn. */
-export const field = (d: Draw, r: Rille, lips = LIPS): Field => {
+/**
+ * The field round the rille drawn. With `early` off, its rock shelves come after its craters and
+ * cracks are topped up, not before the lanes: a crowded field keeps room for its relief.
+ */
+export const field = (d: Draw, r: Rille, lips = LIPS, early = true): Field => {
   // The crossings' strips, level, from the line to past their lane's start (and the jump's landing).
   const strips = r.crossings.map(c => [
     c.span[0],
@@ -142,6 +149,8 @@ export const field = (d: Draw, r: Rille, lips = LIPS): Field => {
       b.z + h < 215 &&
       toSegment(b.x, b.z, DOOR as P2, TRUNK as P2) >= reachOf(b) + LANE_CLEAR &&
       off(b.x, b.z, reachOf(b), fixed, BOWL_LEVEL) &&
+      // A rack stands on the ground's 4 m lattice: a node of its square on the rim tilted it.
+      fixed.slice(-4).every(([px, pz]) => far(b.x - px, b.z - pz) >= reachOf(b) + LEVEL) &&
       apart(b.x, b.z, reachOf(b)) &&
       drawnLanes.every(l =>
         l.slice(1).every((p, i) => toSegment(b.x, b.z, l[i], p) >= reachOf(b) + LANE_CLEAR),
@@ -264,7 +273,37 @@ export const field = (d: Draw, r: Rille, lips = LIPS): Field => {
       take(l);
     }
   }
-  const round = (l: P2[], bowls: Bowl[], cracks: number[][][]) =>
+  // The rock shelves next (the user, 2026-12-18), the lanes bent round them as round the craters
+  // and the cracks: drawn after the lanes, they found no room (one seed in three had none). Each mesa keeps off the trunk out of the door and off the dome's door as the boulders do;
+  // its run-up may cross a lane (a bot turns off its run there to climb) but keeps off the rest.
+  type Placed = { o: Outcrop; reach: number[][] };
+  const solid = (l: P2[], { o, reach }: Placed) =>
+    reach.slice(0, o.mesas.length).every(([x, z, r]) => clears(l, x, z, r, LANE_CLEAR + MESA_LANE));
+  const drawOutcrop = (lane: (x: number, z: number, reach: number) => boolean, short = false) =>
+    outcrop(
+      d,
+      lips + 2,
+      (x, z, reach) =>
+        z - reach > lips + 1 &&
+        far(x - DOOR[0], z - DOOR[1]) >= reach + ROCK_HOME &&
+        toSegment(x, z, DOOR as P2, TRUNK as P2) >= reach + LANE_CLEAR + MESA_LANE &&
+        lane(x, z, reach) &&
+        off(x, z, reach + MESA_LANE, fixed, 2) &&
+        apart(x, z, reach),
+      (x, z, reach) => z - reach > lips + 1 && off(x, z, reach, [], 0) && apart(x, z, reach),
+      short,
+    );
+  let placed: Placed[] = [];
+  for (let n = early ? d.int(OUTCROPS) : 0, k = 0; placed.length < n && k < TRIES * n; k++) {
+    const got = drawOutcrop(() => true);
+    if (got) {
+      placed.push(got);
+      taken.push(...got.reach);
+    }
+  }
+
+  const round = (l: P2[], bowls: Bowl[], cracks: number[][][], shelves: Placed[] = placed) =>
+    shelves.every(p => solid(l, p)) &&
     bowls.every(b => clears(l, b.x, b.z, reachOf(b))) &&
     cracks.every(c => along(c).every(([x, z, reach]) => clears(l, x, z, reach, CRACK_CLEAR)));
   // The lanes: out of the door, down the trunk, to a turn, to the crossing's start; the turn
@@ -299,8 +338,9 @@ export const field = (d: Draw, r: Rille, lips = LIPS): Field => {
         return lane;
       }
     }
-    bowls = bowls.filter(b => round(lane, [b], []));
-    cracks = cracks.filter(c => round(lane, [], [c]));
+    bowls = bowls.filter(b => round(lane, [b], [], []));
+    cracks = cracks.filter(c => round(lane, [], [c], []));
+    placed = placed.filter(p => solid(lane, p));
     return lane;
   });
   taken.splice(
@@ -308,7 +348,15 @@ export const field = (d: Draw, r: Rille, lips = LIPS): Field => {
     taken.length,
     ...bowls.map(b => [b.x, b.z, reachOf(b)]),
     ...cracks.flatMap(c => c.map(([x, z, w]) => [x, 140 + z, 1.2 * w + 0.5])),
+    ...placed.flatMap(p => p.reach),
   );
+  /** The points kept level: the lanes' corners, the crossings' landings, the field's racks. */
+  const points: P2[] = [...lanes.flatMap(l => l), ...fixed];
+  const flats = [...based, ...points.map(([x, z]) => [x, z - 140, x, z - 140])];
+  /** Whether a feature of reach `reach` at (x, z) keeps off the lanes, the base and the level ground (by `level` past its reach: a boulder leaves the ground as it is). */
+  const clear = (x: number, z: number, reach: number, level = LEVEL) =>
+    lanes.every(l => l.slice(1).every((p, i) => toSegment(x, z, l[i], p) >= reach + LANE_CLEAR)) &&
+    off(x, z, reach, points, level);
   // Topped up to RADII_FLOOR and CRACK_FLOOR m: craters and cracks drawn round the lanes now that
   // they are known.
   drawnLanes = lanes;
@@ -325,6 +373,27 @@ export const field = (d: Draw, r: Rille, lips = LIPS): Field => {
       take(l);
     }
   }
+  // Topped up to OUTCROP_FLOOR shelves round the lanes now that they are known, then each laid on
+  // level ground, its run-up too.
+  for (let k = 0; placed.length < OUTCROP_FLOOR && k < 4 * TRIES; k++) {
+    // The second half of the tries two tiers only: shorter, it finds room where three did not.
+    const got = drawOutcrop(
+      (x, z, reach) => lanes.every(l => clears(l, x, z, reach, LANE_CLEAR + MESA_LANE)),
+      k >= 2 * TRIES,
+    );
+    if (got) {
+      placed.push(got);
+      taken.push(...got.reach);
+    }
+  }
+  const outcrops = placed.map(p => p.o);
+  // Level under the whole outcrop, its run-up too: a swell between two tiers stood over the lower
+  // top, and a leap across came down on it.
+  for (const { from, mesas } of outcrops) {
+    const xs = [from[0], ...mesas.flatMap(m => [m[0], m[2]])];
+    const zs = [from[1], ...mesas.flatMap(m => [m[1], m[3]])];
+    flats.push([Math.min(...xs), Math.min(...zs) - 140, Math.max(...xs), Math.max(...zs) - 140]);
+  }
   const turns = lanes.map(l => l[2]);
   // The packs on turns apart from each other and from the base's.
   const packs: P2[] = [];
@@ -337,13 +406,6 @@ export const field = (d: Draw, r: Rille, lips = LIPS): Field => {
       packs.push(t);
     }
   }
-  /** The points kept level: the lanes' corners, the crossings' landings, the field's racks. */
-  const points: P2[] = [...lanes.flatMap(l => l), ...fixed];
-  const flats = [...based, ...points.map(([x, z]) => [x, z - 140, x, z - 140])];
-  /** Whether a feature of reach `reach` at (x, z) keeps off the lanes, the base and the level ground (by `level` past its reach: a boulder leaves the ground as it is). */
-  const clear = (x: number, z: number, reach: number, level = LEVEL) =>
-    lanes.every(l => l.slice(1).every((p, i) => toSegment(x, z, l[i], p) >= reach + LANE_CLEAR)) &&
-    off(x, z, reach, points, level);
   const mounds: Field['mounds'] = [];
   for (let n = d.int(MOUNDS), k = 0; mounds.length < n && k < TRIES * n; k++) {
     const [r0, h] = [d.step(MOUND_R), d.step(MOUND_H, 0.1)];
@@ -386,6 +448,7 @@ export const field = (d: Draw, r: Rille, lips = LIPS): Field => {
     bowls,
     mounds,
     rocks,
+    outcrops,
     cracks,
     sinks,
     flats,

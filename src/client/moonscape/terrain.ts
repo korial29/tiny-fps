@@ -12,7 +12,7 @@ import { noise } from '../../shared/maths/noise';
 import { ease } from '../shape/ease';
 import { DISH, SHIP, mast } from './props';
 import { rifted } from './rift';
-import { boulder, pillar, rock } from './rocks';
+import { boulder, pillar, rock, shelf } from './rocks';
 import { BOWL } from './data';
 
 /** Whether the arena's floor at y 0, with nothing standing on it, runs under the whole circle, half a metre in from its edge. */
@@ -213,8 +213,17 @@ export const terrain = (o: number[], def: WorldDef) => {
  */
 export const ravine = (o: number[], def: WorldDef) => {
   const { pillars, rift } = craterOf(def);
-  // The east stones on this side: a rock pillar round each box, down into the dark.
-  pillars.forEach(([x0, z0, x1, z1, y], i) => z0 > 140 && pillar(o, x0, z0, x1, z1, y, i + 400));
+  // The east stones on this side: a rock pillar round each box, down into the dark; a generated
+  // field's rock shelves past the lips, a block from the ground (its lowest under the box) up.
+  const at = def.relief?.at ?? (() => 0);
+  pillars.forEach(([x0, z0, x1, z1, y], i) => {
+    if (z0 >= 148) {
+      const g = Math.min(...[x0, x1].flatMap(x => [z0, z1].map(z => at(x, z))));
+      shelf(o, x0, z0, x1, z1, y, g, i + 400);
+    } else if (z0 > 140) {
+      pillar(o, x0, z0, x1, z1, y, i + 400);
+    }
+  });
   // The pylons: a rock head (lod 1, a big pebble) on a shaft of basalt into the dark, a box's four sides.
   rift.spec.pylons.forEach(([x, z, h, y], i) => {
     const [x0, z0, x1, z1] = [x - h, 140 + z - h, x + h, 140 + z + h];

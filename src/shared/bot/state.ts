@@ -93,6 +93,11 @@ export class BotState {
 
   protected gaze: number | undefined;
 
+  /** King of the hill: the spot of the zone it walks to, and the tick it draws another (bot/zone/). */
+  protected spot: Vec3 | undefined;
+
+  protected spotTill = 0;
+
   /** The tick it last fought each enemy, by id. */
   protected met = new Map<number, number>();
 

@@ -11,6 +11,7 @@ export { SKILL } from './constants';
 export { personaOf } from './persona';
 export { squad } from './team';
 export type { BotView, Intent, Persona, Seen, Sight, Squad } from './types';
+export { zoneSquad } from './zone';
 
 import { JUMP_SPEED } from '../constants/core';
 import { sabering } from '../gun';
@@ -44,6 +45,8 @@ import { FOLLOW, WARD, astray, holds, leaderOf } from './follow';
 import { at, flat, keysFor, turn } from './geometry';
 import { BotGoal } from './goal';
 import type { BotView, Intent, Sight } from './types';
+import { HOP } from './zone/data';
+import { inZone } from '../zone';
 
 export class Bot extends BotGoal {
   /** Ticks to its next click in a saber lock. */
@@ -104,6 +107,19 @@ export class Bot extends BotGoal {
       foe: this.foe,
       keys: this.keys,
     };
+  }
+
+  /**
+   * King of the hill: now and then a short hop while it walks about the zone it holds or contests
+   * (bot/zone/), on the ground and out of a fight.
+   */
+  private hop(zone: Vec3, p: PlayerState): number {
+    return (this.why === 'zone' || this.why === 'contest') &&
+      p.ground &&
+      inZone(zone, p) &&
+      this.rnd() < HOP
+      ? JUMP
+      : 0;
   }
 
   /** In a saber lock: a click every `clicks` ticks or so, as fast as its skill. */
@@ -231,9 +247,10 @@ export class Bot extends BotGoal {
       this.pitch = 0;
       // The carrier turns at once: a swing would cost him the sprint as he runs for it.
       const runs = this.why === 'flag home';
+      const hop = s.zone ? this.hop(s.zone.at, p) : 0;
       if (move.exact || runs) {
         this.look = this.aim = move.yaw;
-        return this.evade(s, { keys: move.keys, yaw: move.yaw, pitch: 0 }, move.exact);
+        return this.evade(s, { keys: move.keys | hop, yaw: move.yaw, pitch: 0 }, move.exact);
       }
       // Walking, it turns as a player does: the look swings round, the feet go the way meanwhile.
       const off = turn(this.look, move.yaw);
@@ -242,7 +259,7 @@ export class Bot extends BotGoal {
         Math.abs(off) > SWING && move.keys & FORWARD
           ? (move.keys & ~(FORWARD | SPRINT | DASH)) | keysFor(this.look, move.yaw)
           : move.keys;
-      return this.evade(s, { keys, yaw: this.look, pitch: 0 }, false);
+      return this.evade(s, { keys: keys | hop, yaw: this.look, pitch: 0 }, false);
     }
     this.look = this.aim;
     if (fight.keys & DASH) {

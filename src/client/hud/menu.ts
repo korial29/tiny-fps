@@ -3,7 +3,8 @@ import { LEVELS, mix } from '../sfx/audio';
 import {
   AUTO,
   PIXEL_SIZES,
-  autoSize,
+  autoOthers,
+  autoStart,
   look,
   onLook,
   onPixelSize,
@@ -145,12 +146,15 @@ export const createMenu = (
   shown();
   onLook(shown);
   render.onchange = () => setLook(render.value as Look);
-  // The grain, applied from the next frame; Auto names the grain it has found
-  // (render/pixel/auto.ts), or that it is still to measure.
+  // The grain, applied from the next frame; Auto (the default since 2026-12-18) names its grain
+  // and the maps it draws in another (render/pixel/auto.ts).
+  const named = (size: number) => PIXEL_SIZES.find(([s]) => s === size)?.[1].split(' ')[0];
   const grained = () => {
     grain.value = `${pixelChoice()}`;
-    const found = PIXEL_SIZES.find(([s]) => s === autoSize())?.[1].split(' ')[0];
-    grain.options[0].textContent = `Auto (${found ?? 'measured in a match'})`;
+    const others = autoOthers().map(
+      ([m, size]) => `${named(size)} on ${m[0].toUpperCase()}${m.slice(1)}`,
+    );
+    grain.options[0].textContent = `Auto (${[`${named(autoStart())}`, ...others].join(', ')})`;
   };
   grained();
   onPixelSize(grained);

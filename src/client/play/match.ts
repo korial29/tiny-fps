@@ -1,7 +1,7 @@
 import { HP_MAX } from '../../shared/constants/health';
 import { createRot } from '../survival/rot';
 import { lookMode, looked } from '../survival/look';
-import { mapOf } from '../../shared/maps';
+import { mapKey, mapOf } from '../../shared/maps';
 import type { ClientText } from '../../shared/protocol/text';
 import type { Choice, SocketLike } from '../../shared/types';
 import { AIRS } from '../sfx/air';
@@ -158,8 +158,9 @@ export const play = (
   const fisted = new Map<number, boolean>();
   let rd: Renderer | undefined;
   let unpixel = () => {};
-  // The Auto grain found in an earlier match is drawn from this one's start (options/pixel.ts).
-  armPixelSize();
+  // The Auto grain found in an earlier match on this map is drawn from this one's start
+  // (options/pixel.ts; per map since 2026-12-18; a generated variant counts as its region's map).
+  armPixelSize(mapKey(key));
   try {
     rd = createRenderer(canvas, world, look);
     // The pixel-art mode (options/pixel.ts): the choice kept, or ?pixel=1; its chunk loads only when on.

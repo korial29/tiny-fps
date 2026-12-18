@@ -258,12 +258,19 @@ export const PITCH_COS = 0.5;
  * Landfall, 2026-12-16: nearly all of it scales); the finest grain whose cost stays under
  * AUTO_BUDGET ms is kept, room left at 60 frames a second for the CPU and a heavier map. A later
  * match at Auto's grain over AUTO_DOWN ms steps it one grain coarser, from the next match.
+ * Per map since 2026-12-18 (options/pixel.ts AUTO): each map starts in Fine and the whole match is
+ * watched, window after window of AUTO_FRAMES frames. A window over AUTO_DOWN ms at the map's grain
+ * misses the refresh: the map steps to the finest coarser grain whose scaled cost fits AUTO_BUDGET.
+ * AUTO_CALM windows in a row whose next finer grain, scaled, fits AUTO_BUDGET step it back finer.
+ * Both from the map's next match. AUTO_BUDGET under AUTO_DOWN is the hysteresis: a grain stepped
+ * down to stays until its frames leave room for the finer one with a margin.
  */
 export const AUTO_WARM = 180;
 export const AUTO_FRAMES = 300;
 export const AUTO_SHARE = 0.75;
 export const AUTO_BUDGET = 8;
 export const AUTO_DOWN = 12;
+export const AUTO_CALM = 6;
 
 // The comic look (render/pixel/comic.ts; the user, 2026-12-17): the pixel mode's pipeline and
 // grain, scaled up smooth, after a comic-shaded FPS the user gave as reference (second pass, same

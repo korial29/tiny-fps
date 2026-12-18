@@ -92,6 +92,7 @@ describe("the pixel-art mode's grain", () => {
   it('is Fine by default, keeps its choice, ignores a size not offered and tells its watchers', async () => {
     let m = await load();
     expect(m.pixelSize()).toBe(1);
+    m.setPixelSize(1);
     const seen: number[] = [];
     m.onPixelSize(s => seen.push(s));
     m.setPixelSize(0.75);
@@ -116,35 +117,81 @@ describe("the pixel-art mode's grain", () => {
   });
 });
 
-describe('the Auto grain', () => {
-  it('is not the default (Fine is, the user, 2026-12-17)', async () => {
+describe('the Auto grain, per map', () => {
+  it('is the default choice since 2026-12-18 and draws Fine on a map not measured', async () => {
     const m = await load();
-    expect(m.pixelChoice()).toBe(1);
-  });
-
-  it('draws Coarse until it has measured, and applies a finding from the next match', async () => {
-    let m = await load();
-    m.setPixelSize(m.AUTO);
     expect(m.pixelChoice()).toBe(m.AUTO);
-    expect(m.pixelSize()).toBe(2);
-    expect(m.autoSize()).toBeUndefined();
-    m.setAutoSize(1);
-    expect(m.pixelSize()).toBe(2);
-    m.armPixelSize();
     expect(m.pixelSize()).toBe(1);
-    expect(localStorage.getItem('tiny-fps:pixel-auto')).toBe('1');
+    m.armPixelSize('landfall');
+    expect(m.pixelSize()).toBe(1);
+    expect(localStorage.getItem('tiny-fps:pixel-size')).toBeNull();
+  });
+
+  it("keeps a grain for each map, drawn from that map's next match", async () => {
+    let m = await load();
+    m.armPixelSize('landfall');
+    m.setAutoSize(1.5);
+    // Never in the middle of the match.
+    expect(m.pixelSize()).toBe(1);
+    m.armPixelSize('highline');
+    expect(m.pixelSize()).toBe(1);
+    m.armPixelSize('landfall');
+    expect(m.pixelSize()).toBe(1.5);
+    expect(JSON.parse(localStorage.getItem('tiny-fps:pixel-auto-maps')!)).toEqual({
+      landfall: 1.5,
+    });
+    expect(m.autoOthers()).toEqual([['landfall', 1.5]]);
     m = await load();
+    m.armPixelSize('landfall');
+    expect(m.pixelSize()).toBe(1.5);
+    m.armPixelSize('tranquility');
     expect(m.pixelSize()).toBe(1);
   });
 
-  it('gives way to a size the player picks, and comes back to its finding', async () => {
-    const m = await load();
-    m.setAutoSize(1.5);
-    m.setPixelSize(2);
-    m.armPixelSize();
-    expect(m.pixelSize()).toBe(2);
+  it('draws a grain the player picks as it is, on every map, and comes back to its own', async () => {
+    let m = await load();
+    m.armPixelSize('landfall');
+    m.setAutoSize(2);
+    m.setPixelSize(1);
+    m.armPixelSize('landfall');
+    expect(m.pixelSize()).toBe(1);
+    m = await load();
+    m.armPixelSize('landfall');
+    expect([m.pixelChoice(), m.pixelSize()]).toEqual([1, 1]);
     m.setPixelSize(m.AUTO);
-    expect(m.pixelSize()).toBe(1.5);
+    expect(m.pixelSize()).toBe(2);
     expect(localStorage.getItem('tiny-fps:pixel-size')).toBe('auto');
+  });
+
+  it('ignores a grain not offered, a finding with no map, and a broken store', async () => {
+    localStorage.setItem('tiny-fps:pixel-auto-maps', '{"landfall": 0.5, "seraphfall": 2}');
+    let m = await load();
+    m.armPixelSize('landfall');
+    expect(m.pixelSize()).toBe(1);
+    m.armPixelSize('seraphfall');
+    expect(m.pixelSize()).toBe(2);
+    localStorage.setItem('tiny-fps:pixel-auto-maps', 'not json');
+    m = await load();
+    m.setAutoSize(2);
+    expect(m.autoOthers()).toEqual([]);
+    m.armPixelSize('seraphfall');
+    expect(m.pixelSize()).toBe(1);
+  });
+
+  it('migrates the single grain kept before 2026-12-18 as the one every new map starts from', async () => {
+    localStorage.setItem('tiny-fps:pixel-size', 'auto');
+    localStorage.setItem('tiny-fps:pixel-auto', '1.5');
+    let m = await load();
+    expect(localStorage.getItem('tiny-fps:pixel-auto')).toBeNull();
+    expect(m.pixelSize()).toBe(1.5);
+    m.armPixelSize('highline');
+    expect(m.pixelSize()).toBe(1.5);
+    m.setAutoSize(1);
+    m = await load();
+    m.armPixelSize('highline');
+    expect(m.pixelSize()).toBe(1);
+    m.armPixelSize('landfall');
+    expect([m.pixelSize(), m.autoStart()]).toEqual([1.5, 1.5]);
+    expect(m.autoOthers()).toEqual([['highline', 1]]);
   });
 });

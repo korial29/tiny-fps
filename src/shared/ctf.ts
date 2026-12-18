@@ -183,7 +183,7 @@ export class Ctf {
 
   /**
    * The winning team of a match that is over, or -1 for a draw: in deathmatch, the leader's own; in
-   * king of the hill, the longer holder to the tick.
+   * king of the hill, the longer holder in whole seconds.
    */
   public winner(): number {
     if (this.zone) {

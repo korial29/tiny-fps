@@ -97,9 +97,12 @@ export class Zone {
     return [Math.floor(this.held[0] / TICK_HZ), Math.floor(this.held[1] / TICK_HZ)];
   }
 
-  /** The team that held it longer, or -1 for a level time. */
+  /**
+   * The team that held it longer, or -1 for a level time: in whole seconds, as the score and the
+   * end screen tell it, so that a draw on the screen is one in the rules.
+   */
   public winner(): number {
-    const [r, b] = this.held;
+    const [r, b] = this.seconds();
     return r > b ? 0 : b > r ? 1 : -1;
   }
 

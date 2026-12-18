@@ -131,7 +131,20 @@ describe('a zone match', () => {
     expect(ctf.winner()).toBe(TEAM.BLUE);
   });
 
-  it('goes at the time limit to the longer holder, to the tick', () => {
+  it('goes at the time limit to the longer holder', () => {
+    const { ctf, at, tick } = game({ timeLimit: 30 });
+    at(0, 0);
+    tick(11 * TICK_HZ);
+    at(0, 40);
+    at(2, 0);
+    tick(10 * TICK_HZ);
+    at(2, 40);
+    expect(tick(9 * TICK_HZ)).toBe('end');
+    expect(ctf.score).toEqual([11, 10]);
+    expect(ctf.winner()).toBe(TEAM.RED);
+  });
+
+  it('is a draw when both held it as many whole seconds, as the score shows', () => {
     const { ctf, at, tick } = game({ timeLimit: 30 });
     at(0, 0);
     tick(10 * TICK_HZ + 30);
@@ -139,21 +152,8 @@ describe('a zone match', () => {
     at(2, 0);
     tick(10 * TICK_HZ);
     at(2, 40);
-    // Red has 10.5 s and blue 10 s: both show 10, red wins.
     expect(tick(10 * TICK_HZ - 30)).toBe('end');
     expect(ctf.score).toEqual([10, 10]);
-    expect(ctf.winner()).toBe(TEAM.RED);
-  });
-
-  it('is a draw when both held it as long', () => {
-    const { ctf, at, tick } = game({ timeLimit: 30 });
-    at(0, 0);
-    tick(5 * TICK_HZ);
-    at(0, 40);
-    at(2, 0);
-    tick(5 * TICK_HZ);
-    at(2, 40);
-    expect(tick(20 * TICK_HZ)).toBe('end');
     expect(ctf.winner()).toBe(-1);
   });
 

@@ -122,7 +122,7 @@ player up a tower, left for later).
 ## How a change is judged
 
 Bot-only matches, headless, 16 minutes each, 8 bots (`npm run botmatch`: `BOTMATCH` matches,
-`BOTMATCH_MAP`, `BOTMATCH_OUT` for the numbers, `node_modules/.cache/botmatch.json` by default), with numbers for the captures, the flags
+`BOTMATCH_MAP`, `BOTMATCH_MODE` (`zone` for king of the hill), `BOTMATCH_OUT` for the numbers, `node_modules/.cache/botmatch.json` by default), with numbers for the captures, the flags
 taken, the deaths, the falls, the blocks (5 s without moving), the time stopped on the way and the
 abrupt turns of the look, the bots' shots, hits and frags. The bench also records the total time
 both flags are carried and the longest uninterrupted exchange in each match. One match is noise:
@@ -271,3 +271,30 @@ ticks are enough, as it jumps on out of the roll (`rollRoom()` in
 `movement.ts`). On a floor too short (a stone, a pillar) it lands hard and
 waits the stagger out before its next jump (`fly()`). Unit test:
 `bot/roll.test.ts`. Not yet judged on bot matches.
+
+## King of the hill (the main session on the user's delegation, 2026-12-19)
+
+In mode `zone` a bot goes for the zone (`zoneOf()`), not the flags (`goalOf()`
+hands over to `zoned()` in `goal.ts`; roles and places in `bot/zone/`, numbers
+in `bot/zone/data.ts`). The room deals each team's roles once a tick
+(`zoneSquad()`), again as bots come and go:
+
+- **hold**: the bots up nearest the zone, all but `floor(n × COVER_SHARE)` (one
+  of three or four, two of six). In the zone it walks from spot to spot of the
+  mesh inside it (`spotIn()`: a new one once there or after `SPOT_TICKS`), with
+  a short hop now and then (`HOP`), and fights as usual.
+- **cover**: the farthest third, each at a post of the mesh `COVER_IN` to
+  `COVER_OUT` metres past the zone's edge whose eye sees its middle
+  (`coverPosts()`, cached a world), picked by its place in the team; it watches
+  the zone from there. While its team holds the zone, it makes for the nearest
+  enemy within `ZONE_NEAR` of the middle ('defend').
+- While the other team is in the zone, alone or contesting it, every bot goes in
+  ('contest', urgent: the quickest way).
+
+A blade or claws still run at an enemy close by, a low bot still mends, a bare
+one still takes its home rack within `ARM`, and the racks are fetched only on
+the way to the zone (`onWay()` measures to it). No station or bunker errand.
+`BOTMATCH_MODE=zone` plays the bench in this mode; it adds each team's seconds
+held, the rounds played to their end and each team's wins. Room test:
+`bot/zone/zone.room.test.ts` (Highline: the Rooftops course's mesh has no way
+to its middle). Not yet judged on bot matches.

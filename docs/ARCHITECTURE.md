@@ -1227,6 +1227,9 @@ the holder plus one (`HOLD`: red, blue, contested, empty), 0 in the other modes.
 says who holds the zone under the panels; a HUD mark points at it in the
 holder's colour (amber contested, white empty). Not in the public mode lists
 nor in conquest yet: `?game=zone` on the demo, `?mode=zone` on a server room.
+Bots play it (step 2, `src/shared/bot/zone/`, [bots](BOTS.md#king-of-the-hill-the-main-session-on-the-users-delegation-2026-12-19)):
+the room deals `zoneSquad()` roles once a tick and hands the zone and its
+holder in `Sight.zone`.
 
 ### Movement
 

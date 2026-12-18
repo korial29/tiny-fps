@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from './constants/core';
 import { MAPS } from './maps';
+import { modeOf } from './mode';
 import { FRAG } from './protocol/text';
 import { decodeSnapshot } from './protocol/decode';
 import { Room } from './room';
@@ -17,6 +18,9 @@ const SEED =
   process.env.BOTMATCH_SEED === undefined ? undefined : Number(process.env.BOTMATCH_SEED);
 /** Minutes a match is played, at most: a match that ends sooner starts again. */
 const MINUTES = Number(process.env.BOTMATCH_MINUTES ?? 16);
+/** The game mode played (Rules.mode): capture the flag unless said, `zone` for king of the hill. */
+const MODE =
+  process.env.BOTMATCH_MODE === undefined ? undefined : modeOf(process.env.BOTMATCH_MODE);
 /** Ticks without a metre of way that make a block. */
 const BLOCK = 300;
 
@@ -44,6 +48,12 @@ interface Tally {
   /** Shells of the flak shotgun the bots fired, and seconds they held it. */
   flakShells: number;
   flakHeld: number;
+  /** King of the hill: seconds each team held the zone, and the rounds played to their end and won by each. */
+  redHeld: number;
+  blueHeld: number;
+  rounds: number;
+  redWins: number;
+  blueWins: number;
 }
 
 /**
@@ -56,10 +66,12 @@ const play = (n: number): Tally => {
     map: MAP,
     botSkill: n % 8,
     ...(SEED === undefined ? {} : { seed: SEED + n }),
+    ...(MODE ? { mode: MODE } : {}),
   });
   let last: ArrayBuffer | undefined;
   let frags = 0;
   const how = new Map<number, number>();
+  const ends: [number, number][] = [];
   const c: Conn = {
     send: d => {
       if (typeof d !== 'string') {
@@ -68,6 +80,8 @@ const play = (n: number): Tally => {
         frags++;
         const h = (JSON.parse(d) as { how: number }).how;
         how.set(h, (how.get(h) ?? 0) + 1);
+      } else if (d.startsWith('{"t":"end"')) {
+        ends.push((JSON.parse(d) as { score: [number, number] }).score);
       }
     },
   };
@@ -100,6 +114,11 @@ const play = (n: number): Tally => {
     otherFrags: 0,
     flakShells: 0,
     flakHeld: 0,
+    redHeld: 0,
+    blueHeld: 0,
+    rounds: 0,
+    redWins: 0,
+    blueWins: 0,
   };
   const seen = new Map<
     PlayerState,
@@ -118,6 +137,7 @@ const play = (n: number): Tally => {
   >();
   let flags: number[] = [FLAG.HOME, FLAG.HOME];
   let score = 0;
+  let teams = [0, 0];
   let exchange = 0;
   for (let k = 0; k < 60 * 60 * MINUTES + n * 37; k++) {
     me.state.down = 999;
@@ -187,7 +207,12 @@ const play = (n: number): Tally => {
       t.taken += now.filter((f, i) => f === FLAG.CARRIED && flags[i] !== FLAG.CARRIED).length;
       const sum = snap.score[0] + snap.score[1];
       t.captures += sum > score ? sum - score : 0;
-      [flags, score] = [now, sum];
+      // Each team's own: a new match puts both back at 0.
+      if (snap.zone !== undefined) {
+        t.redHeld += Math.max(0, snap.score[0] - teams[0]);
+        t.blueHeld += Math.max(0, snap.score[1] - teams[1]);
+      }
+      [flags, score, teams] = [now, sum, [...snap.score]];
     }
   }
   t.stopped = Math.round(t.stopped / 60);
@@ -200,6 +225,9 @@ const play = (n: number): Tally => {
   t.flakFrags = how.get(FRAG.FLAK) ?? 0;
   t.otherFrags = frags - t.gunFrags - t.flakFrags - t.railFrags - t.bladeFrags;
   t.flakHeld = Math.round(t.flakHeld / TICK_HZ);
+  t.rounds = ends.length;
+  t.redWins = ends.filter(([r, b]) => r > b).length;
+  t.blueWins = ends.filter(([r, b]) => b > r).length;
   return t;
 };
 
@@ -207,6 +235,8 @@ describe.skipIf(!MATCHES)('bot matches', () => {
   it(`plays ${MATCHES} matches on ${MAP}`, () => {
     // An unknown key plays Highline (mapOf()): `seraph` for `seraphfall` measured the wrong map (#713).
     expect(Object.keys(MAPS)).toContain(MAP);
+    // An unknown mode plays capture the flag (modeOf()).
+    expect(MODE ?? 'ctf').toBe(process.env.BOTMATCH_MODE ?? 'ctf');
     const all = Array.from({ length: MATCHES }, (_, n) => play(n));
     const sum = (k: keyof Tally) => all.reduce((a, t) => a + t[k], 0) / all.length;
     const mean = Object.fromEntries(
@@ -214,7 +244,7 @@ describe.skipIf(!MATCHES)('bot matches', () => {
     );
     writeFileSync(
       process.env.BOTMATCH_OUT ?? 'node_modules/.cache/botmatch.json',
-      JSON.stringify({ map: MAP, seed: SEED, mean, all }),
+      JSON.stringify({ map: MAP, seed: SEED, mode: MODE, mean, all }),
     );
     expect(all).toHaveLength(MATCHES);
   }, 3_600_000);

@@ -18,8 +18,9 @@ const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0
 
 describe('the pixel mode, unchanged', () => {
   it('keeps the sources of its passes', () => {
+    // The lines' pass changed on purpose (the user, 2026-12-18): it adds the soft ambient occlusion.
     expect([hash(EDGES_FRAG), hash(UPSCALE_FRAG)]).toEqual([
-      'eb4ff5f533a538d8',
+      'XXXX',
       '30569ba21210f0eb',
     ]);
   });

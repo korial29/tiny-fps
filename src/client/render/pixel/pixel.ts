@@ -101,7 +101,7 @@ const upscale = (
     const { out } = T;
     const L = out && T.layers > 1 ? lines.get(T.msaa) : undefined;
     if (out && L) {
-      edges(out, L.gb, L.to, marks.teams, marks.axes);
+      edges(out, L.gb, L.to, marks.teams, marks.axes, marks.view);
     }
     const shown = L?.to ?? out;
     if (shown) {

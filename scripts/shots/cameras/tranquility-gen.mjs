@@ -21,6 +21,13 @@ export default {
     // At eye height on the trunk out of red's dome (kept clear on every seed), looking down the
     // field to the rille: the shelves' tiers as a runner on his way out sees them.
     mid: free([80, 1.7, 196], [80, 2.5, 150], 90),
+    // Rock shelves of two seeds (gen/moon/shelves.ts, 2026-12-18), at eye height about 8 m off
+    // their side: seed 1's three tiers (x 131-147, z 162-170, run-up from the east) and seed
+    // 142543's (x 142-149, z 197-213, run-up from the rille's side). On another seed they look at
+    // whatever stands there. Then from the east edge of seed 1's top tier (5.6 m) over it back to red's camp.
+    shelf: free([140, 1.7, 154], [139, 2.5, 166], 75),
+    shelf_b: free([134, 1.7, 203], [146, 3, 205], 75),
+    perch: free([137.3, 7.3, 164], [80, 2, 236], 75),
   },
   defaults: ['wide', 'along', 'camp_blue'],
 };

@@ -6,6 +6,8 @@ import { FLAG } from '../../../shared/types';
 import { createHud } from '../create';
 import type { Hud } from '../types';
 import { SCOREBAR_CSS } from './css';
+import { zoneLine } from './view';
+import { HOLD, ZONE_SCORE } from '../../../shared/zone/data';
 
 describe('the capture the flag score bar', () => {
   let screen: HTMLElement;
@@ -69,5 +71,47 @@ describe('the capture the flag score bar', () => {
 
   it('puts the blue flag line under the blue panel, in the third column', () => {
     expect(SCOREBAR_CSS).toContain('small:last-of-type{grid-column:3');
+  });
+});
+
+describe('the king of the hill score bar', () => {
+  let screen: HTMLElement;
+  let hud: Hud;
+  beforeEach(() => {
+    screen = document.createElement('div');
+    hud = createHud(screen);
+  });
+  const who = (id: number) => `P${id}`;
+  const nav = () => screen.querySelector('nav')!;
+  const spans = () => [...screen.querySelectorAll<HTMLElement>('nav span')];
+  const smalls = () => [...screen.querySelectorAll<HTMLElement>('nav small')];
+
+  it('fills each team’s bar toward ZONE_SCORE seconds and shows the seconds held', () => {
+    hud.match({ ...IDLE, zone: HOLD.RED, score: [45, 9] }, who);
+    expect([nav().classList.contains('ct'), nav().classList.contains('zn')]).toEqual([true, true]);
+    const bars = spans().map(s => s.querySelector('code')!.style.getPropertyValue('--f'));
+    expect(bars).toEqual([`${45 / ZONE_SCORE}`, `${9 / ZONE_SCORE}`]);
+    expect(spans().map(s => s.querySelector('data')!.textContent)).toEqual(['45', '9']);
+    expect(spans().map(s => s.classList.contains('lead'))).toEqual([true, false]);
+  });
+
+  it('says who holds the zone under the panels, in place of the flags', () => {
+    hud.match({ ...IDLE, zone: HOLD.BLUE }, who);
+    expect(smalls().map(s => [s.textContent, s.className])).toEqual([
+      ['', ''],
+      ['HOLDING', 'tk'],
+    ]);
+    hud.match({ ...IDLE, zone: HOLD.CONTESTED }, who);
+    expect(smalls().map(s => s.textContent)).toEqual(['CONTESTED', 'CONTESTED']);
+    hud.match({ ...IDLE, zone: HOLD.EMPTY }, who);
+    expect(smalls().map(s => s.textContent)).toEqual(['', '']);
+  });
+
+  it('goes back to capture the flag’s bar without a zone', () => {
+    hud.match({ ...IDLE, zone: HOLD.RED }, who);
+    hud.match(IDLE, who);
+    expect(nav().classList.contains('zn')).toBe(false);
+    expect(smalls()[0].textContent).toBe('AT BASE');
+    expect(zoneLine(HOLD.EMPTY, 0)).toEqual(['', '']);
   });
 });

@@ -23,7 +23,13 @@ export const setLook = (m: GameMode): void => {
 export const lookMode = (): GameMode => mode;
 
 /** No flag, white bases, neutral map accents: survival and deathmatch. Survival-only things use isSurvival. */
-export const isNeutral = (): boolean => mode !== 'ctf';
+export const isNeutral = (): boolean => mode === 'survival' || mode === 'deathmatch';
+
+/** The flags are played, drawn and marked: capture the flag alone (king of the hill keeps the team colours, not the flags). */
+export const hasFlags = (): boolean => mode === 'ctf';
+
+/** King of the hill (zone/): two teams round one zone, no flag. */
+export const isZoneLook = (): boolean => mode === 'zone';
 
 /** The xeno horde, its waves, the downed runners' 8 s and the white-and-red teams. */
 export const isSurvival = (): boolean => mode === 'survival';

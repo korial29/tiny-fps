@@ -237,6 +237,7 @@ export const BOTS: Readonly<Record<GameMode, readonly number[]>> = {
   ctf: [4, 6, 8], // 2 v 2, 3 v 3, 4 v 4
   deathmatch: [4, 6, 8],
   survival: [8, 8, 8], // 3 allies against the waves, always
+  zone: [4, 6, 8], // king of the hill: no conquest fight plays it yet (its bots come in step 2)
 };
 
 /**

@@ -24,6 +24,7 @@ import {
   toPitch,
   toTurn,
 } from './wire';
+import { SNAP_ZONE, writeZone } from './zone';
 
 type SnapshotStates = Omit<Snapshot, 'players'> & { players: readonly PlayerState[] };
 export function encodeSnapshot(s: Snapshot): ArrayBuffer;
@@ -40,7 +41,7 @@ export function encodeSnapshot(
   const mid = SNAP_HEAD + SNAP_PLAYER * s.players.length;
   const end = mid + SNAP_ROVER * rovers.length;
   const balls = s.balls ?? [];
-  const tail = end + SNAP_MATCH + s.flags.reduce((n, f) => n + flagBytes(f.state), 0);
+  const tail = end + SNAP_MATCH + s.flags.reduce((n, f) => n + flagBytes(f.state), 0) + SNAP_ZONE;
   const doors = s.doors ?? [];
   const st = s.station;
   const gate = doors.length || st ? 1 + Math.ceil(doors.length / 2) : 0;
@@ -179,8 +180,9 @@ export function encodeSnapshot(
     v.setUint8(o + 55, Math.min(255, Math.ceil((r.wreck ?? 0) / 4)));
     v.setUint8(o + 56, r.ship ? (r.nades ?? 0) : 0);
   });
-  v.setUint8(end, s.score[0]);
-  v.setUint8(end + 1, s.score[1]);
+  // A capture count, or in king of the hill the seconds held (more than 255 are sent as 255).
+  v.setUint8(end, Math.min(255, s.score[0]));
+  v.setUint8(end + 1, Math.min(255, s.score[1]));
   v.setUint16(end + 2, (s.clock & 0x7fff) | (s.over ? 0x8000 : 0));
   const packs = s.packs ?? 0;
   v.setUint16(end + 4, Math.floor(packs / 2 ** 32));
@@ -198,6 +200,8 @@ export function encodeSnapshot(
     }
     o += flagBytes(f.state);
   }
+  writeZone(v, o, s.zone);
+  o += SNAP_ZONE;
   if (balls.length || gate) {
     v.setUint8(o++, balls.length);
   }

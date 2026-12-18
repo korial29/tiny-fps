@@ -52,7 +52,10 @@ export interface Hud {
    * The score and the clock at the top, and under them the state of both flags: at home, taken by
    * a player (`who` gives his name) or dropped with the seconds left. Over, the clock reads END.
    */
-  match(m: Pick<Snapshot, 'score' | 'clock' | 'over' | 'flags'>, who: (id: number) => string): void;
+  match(
+    m: Pick<Snapshot, 'score' | 'clock' | 'over' | 'flags' | 'zone'>,
+    who: (id: number) => string,
+  ): void;
   /** The markers of this frame (see marks.ts), in the order given; the ones before are removed. */
   marks(list: Mark[]): void;
   /** The orbital station's mission line (mission.ts), `hot` when urgent; none hides it. */

@@ -21,6 +21,7 @@ import {
   fromPitch,
   fromTurn,
 } from './wire';
+import { SNAP_ZONE, readZone } from './zone';
 
 /** Null on anything that is not a well-formed snapshot frame. */
 export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
@@ -179,6 +180,11 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
     flags.push(f);
     o += flagBytes(state);
   }
+  const zone = o + SNAP_ZONE <= buf.byteLength ? readZone(v, o) : null;
+  if (zone === null) {
+    return null;
+  }
+  o += SNAP_ZONE;
   // A count of 0 is only written before the doors: alone, a zero byte there is padding.
   const some = o < buf.byteLength;
   const n = some ? v.getUint8(o++) : 0;
@@ -231,6 +237,7 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
     ...(n ? { balls } : {}),
     ...(rovers.length ? { rovers } : {}),
     ...(ports ? { doors } : {}),
+    ...(zone === undefined ? {} : { zone }),
     ...(st && {
       station: {
         phase: v.getUint16(at) & 3,

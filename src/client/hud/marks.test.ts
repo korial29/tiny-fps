@@ -3,6 +3,8 @@ import { IDLE } from '../../../test/teams';
 import { FLAG } from '../../shared/types';
 import type { FlagState } from '../../shared/types';
 import { bearing, edge, marks } from './marks';
+import { EMPTY_MARK } from './marks';
+import { HOLD } from '../../shared/zone/data';
 import type { MarkScene } from './marks';
 import type { Vec3 } from '../mesh';
 
@@ -141,5 +143,32 @@ describe('marks', () => {
       }),
     );
     expect(list.every(m => m.kind === 'flag')).toBe(true);
+  });
+});
+
+describe('the zone mark (king of the hill)', () => {
+  const scene = (holder: number): MarkScene => ({
+    eye: [0, 1.6, 0],
+    id: 0,
+    team: 0,
+    yaw: 0,
+    flags: [],
+    bases: [],
+    where: () => undefined,
+    project: () => [0.5, 0.5],
+    zone: { at: [0, 0, -20], holder },
+  });
+
+  it('marks the zone in the colour of its holder, amber contested, white empty', () => {
+    expect(marks(scene(HOLD.BLUE))).toEqual([
+      { team: 1, kind: 'zone', x: 0.5, y: 0.5, text: '20 m' },
+    ]);
+    expect(marks(scene(HOLD.RED))[0].team).toBe(0);
+    expect(marks(scene(HOLD.CONTESTED))[0].team).toBe(-1);
+    expect(marks(scene(HOLD.EMPTY))[0].team).toBe(EMPTY_MARK);
+  });
+
+  it('has no zone mark outside its mode', () => {
+    expect(marks({ ...scene(HOLD.RED), zone: undefined })).toEqual([]);
   });
 });

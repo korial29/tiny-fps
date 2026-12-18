@@ -2,6 +2,8 @@ import { rankFrom } from './rank/ladder';
 import { INPUT_BURST, MAX_REWIND, RULES, SNAP_EVERY, TICK_HZ } from './constants/core';
 import { Ctf } from './ctf';
 import { DEATHMATCH_TIME, FRAG_LIMIT, isDeathmatch, sidearm } from './deathmatch';
+import { isZone } from './zone';
+import { ZONE_SCORE, ZONE_TIME } from './zone/data';
 import { swing } from './doors';
 import { MAPS, mapKey, mapOf } from './maps';
 import { modeOf } from './mode';
@@ -178,6 +180,7 @@ export class Room {
       ...RULES,
       ...(isSurvival(rules) ? { timeLimit: SURVIVAL_TIME } : {}),
       ...(isDeathmatch(rules) ? { scoreLimit: FRAG_LIMIT, timeLimit: DEATHMATCH_TIME } : {}),
+      ...(isZone(rules) ? { scoreLimit: ZONE_SCORE, timeLimit: ZONE_TIME } : {}),
       ...rules,
     };
     this.mapName = mapKey(this.rules.map);
@@ -410,7 +413,7 @@ export class Room {
       this.rovers.filter(r => r.driver !== NOBODY).map(r => [r.x, r.y, r.z]),
     );
     this.surge(players);
-    // Someone lying down touches no flag, nor does a driver.
+    // Someone lying down touches no flag, nor does a driver; nor does he count in the zone (zone/).
     const turn = this.ctf.tick(
       players
         .filter(p => !p.state.down && !this.rovers.some(r => r.driver === p.info.id))

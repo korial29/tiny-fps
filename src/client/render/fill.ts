@@ -6,7 +6,7 @@ import type { Body } from '../body/types';
 import type { Tracer } from '../beams';
 import type { Effects } from '../play/effects';
 import { base, flag, teamRgb } from '../flag/flag';
-import { isFfa, isNeutral } from '../survival/look';
+import { hasFlags, isFfa } from '../survival/look';
 import type { CtfScene } from '../flag/flag';
 import type { Vec3 } from '../mesh';
 import { hookIn } from '../ninja/wind';
@@ -242,8 +242,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         }
       }
       horde?.end(v, step);
-      // Survival has no flag: they stay home, unseen.
-      (isNeutral() ? [] : (ctf?.flags ?? [])).forEach(f =>
+      // Survival, deathmatch and king of the hill have no flag: they stay home, unseen.
+      (hasFlags() ? (ctf?.flags ?? []) : []).forEach(f =>
         flag(v, f, teamRgb(f.team), now, f.by && chests.get(f.by.id)),
       );
       tracer?.solids(v);

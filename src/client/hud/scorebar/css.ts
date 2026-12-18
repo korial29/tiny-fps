@@ -1,5 +1,6 @@
-import { DROPPED, PIP, PIP_GAP, SLANT } from './data';
+import { DROPPED, PIP, PIP_GAP, SLANT, ZONE_BAR } from './data';
 import { RULES } from '../../../shared/constants/core';
+import { ZONE_SCORE } from '../../../shared/zone/data';
 
 const STEP = PIP + PIP_GAP;
 
@@ -28,4 +29,11 @@ export const SCOREBAR_CSS =
   `nav.ct small::before{content:"";width:9px;height:11px;background:var(--c);clip-path:polygon(0 0,100% 28%,2px 56%,2px 100%,0 100%)}` +
   `nav.ct small.tk{color:#fff;background:var(--c);animation:sb .8s ease-in-out infinite}nav.ct small.tk::before{background:#fff}` +
   `nav.ct small.dr{color:${DROPPED};box-shadow:inset 0 0 0 1px ${DROPPED}}nav.ct small.dr::before{background:${DROPPED}}` +
-  `@keyframes sb{50%{opacity:.55}}`;
+  `@keyframes sb{50%{opacity:.55}}` +
+  // King of the hill (nav.zn over nav.ct): a bar filling toward ZONE_SCORE seconds (--f, 0 to 1)
+  // in place of the pips, the score in seconds, and an empty line where nothing holds the zone.
+  `nav.zn code{width:${ZONE_BAR}px;-webkit-mask:none;mask:none;border-radius:2px;background:linear-gradient(90deg,currentColor calc(var(--f,0) * 100%),#fff3 0)}` +
+  `nav.zn time+span code{background:linear-gradient(270deg,currentColor calc(var(--f,0) * 100%),#fff3 0)}` +
+  `nav.zn data::after{content:"s";font-size:.55em;opacity:.8}` +
+  `nav.zn time::after{content:"HOLD ${ZONE_SCORE}S"}` +
+  `nav.zn small:empty{visibility:hidden}`;

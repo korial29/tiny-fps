@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MSG_SNAPSHOT, SNAP_BALL, SNAP_HEAD, SNAP_MATCH, SNAP_PLAYER } from './constants';
+import { SNAP_ZONE } from './zone';
 import { decodeSnapshot } from './decode';
 import { encodeSnapshot } from './encode';
 import { NADE } from '../constants/guns';
@@ -35,7 +36,7 @@ describe('snapshot frame', () => {
     expect(bytes(encodeSnapshot(snapshot, meta))).toEqual(bytes(encodeSnapshot(expected)));
   });
 
-  it('has a 5-byte head, 81 bytes per player, then the match: 10 bytes and a byte per flag at home', () => {
+  it('has a 5-byte head, 81 bytes per player, then the match: 10 bytes, a byte per flag at home and the zone’s', () => {
     const buf = encodeSnapshot({
       tick: 0x1234,
       players: [
@@ -124,7 +125,7 @@ describe('snapshot frame', () => {
       packs: 2 ** 47 + 0x8000_0005,
     });
     expect([SNAP_HEAD, SNAP_PLAYER, SNAP_MATCH]).toEqual([5, 81, 10]);
-    expect(buf.byteLength).toBe(SNAP_HEAD + SNAP_PLAYER + SNAP_MATCH + 2);
+    expect(buf.byteLength).toBe(SNAP_HEAD + SNAP_PLAYER + SNAP_MATCH + 2 + SNAP_ZONE);
     expect(bytes(buf)).toEqual([
       ...[MSG_SNAPSHOT, 0x12, 0x34, 1, 0],
       7,
@@ -184,6 +185,7 @@ describe('snapshot frame', () => {
       ...[0, 0, 0x01, 0xe0], // red 0, blue 0, clock 480 s, not over
       ...[0x80, 0, 0x80, 0, 0, 5], // packs 0 and 2, 31 and 47
       ...[0, 0], // both flags at home
+      0, // no zone (protocol/zone.ts)
     ]);
   });
 
@@ -214,14 +216,15 @@ describe('snapshot frame', () => {
         ...[0, 0, 0, 0, 0, 0],
         ...[FLAG.CARRIED, 5],
         ...[FLAG.DROPPED, 0, 24, 0xff, 0xe0, 0x06, 0x41, 7],
+        0, // no zone
       ]);
     });
 
-    it('is 10 bytes over the players with both flags home, 20 with both dropped', () => {
-      expect(encodeSnapshot(match()).byteLength).toBe(SNAP_HEAD + SNAP_MATCH + 2);
+    it('is 13 bytes over the players with both flags home, 27 with both dropped', () => {
+      expect(encodeSnapshot(match()).byteLength).toBe(SNAP_HEAD + SNAP_MATCH + 2 + SNAP_ZONE);
       const lying = flag({ state: FLAG.DROPPED, x: 1, y: 2, z: 3, left: 4 });
       expect(encodeSnapshot(match({ flags: [lying, lying] })).byteLength).toBe(
-        SNAP_HEAD + SNAP_MATCH + 16,
+        SNAP_HEAD + SNAP_MATCH + 16 + SNAP_ZONE,
       );
     });
 
@@ -293,7 +296,7 @@ describe('snapshot frame', () => {
 
     it('come after the flags, a count and 11 bytes each, and only when there are any', () => {
       expect(SNAP_BALL).toBe(11);
-      const none = SNAP_HEAD + SNAP_MATCH + 2;
+      const none = SNAP_HEAD + SNAP_MATCH + 2 + SNAP_ZONE;
       expect(encodeSnapshot(snap([])).byteLength).toBe(none);
       expect(encodeSnapshot(snap([ball()])).byteLength).toBe(none + 1 + SNAP_BALL);
       expect(encodeSnapshot(snap([ball(), ball(), ball()])).byteLength).toBe(none + 1 + 33);
@@ -373,7 +376,7 @@ describe('snapshot frame', () => {
     });
 
     it('carry the katana’s arcs of energy in the power byte: bit 7 and the cut that threw it', () => {
-      const none = SNAP_HEAD + SNAP_MATCH + 2;
+      const none = SNAP_HEAD + SNAP_MATCH + 2 + SNAP_ZONE;
       const sent = [ball({ arc: CUT.ARC_L }), ball({ id: 7, arc: CUT.ARC_R }), ball({ power: 5 })];
       expect(bytes(encodeSnapshot(snap(sent))).at(none + SNAP_BALL)).toBe(128 | CUT.ARC_L);
       const got = decodeSnapshot(encodeSnapshot(snap(sent)))!.balls!;

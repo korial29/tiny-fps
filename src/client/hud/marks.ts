@@ -1,14 +1,18 @@
-// The HUD's markers toward the flags, and toward the own base while its flag is being carried
-// home: where on the screen each one goes. A target in view gets its mark over it; one off screen
+// The HUD's markers toward the flags, toward the own base while its flag is being carried home,
+// and toward king of the hill's zone: where on the screen each one goes. A target in view gets its mark over it; one off screen
 // or behind gets an arrow on the edge of the screen, pointing the way to turn. Pure, no DOM.
 import { FLAG } from '../../shared/types';
+import { HOLD } from '../../shared/zone/data';
 import type { FlagState } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 
 export interface Mark {
-  /** The team whose flag or base it is: its colour; -1 for the station's, in amber. */
+  /**
+   * The team whose flag or base it is, or who holds the zone: its colour; -1 for the station's and
+   * a contested zone, in amber; EMPTY_MARK for a zone nobody is in, in white.
+   */
   team: number;
-  kind: 'flag' | 'base' | 'station' | 'post';
+  kind: 'flag' | 'base' | 'station' | 'post' | 'zone';
   /** Where it is on the screen, in [0, 1] from the top left. */
   x: number;
   y: number;
@@ -17,6 +21,9 @@ export interface Mark {
   /** The label: the distance in metres. */
   text: string;
 }
+
+/** Mark.team of a zone nobody holds. */
+export const EMPTY_MARK = -2;
 
 /** The screen area a mark stays in: the middle of the screen, clear of the score at the top. */
 const BOX = { x0: 0.05, x1: 0.95, y0: 0.15, y1: 0.92 };
@@ -58,6 +65,8 @@ export interface MarkScene {
   project(x: number, y: number, z: number): [number, number] | undefined;
   /** The orbital mission's marker: the station or its command post, and where (mission.ts). */
   goal?: { kind: 'station' | 'post'; at: Vec3 };
+  /** King of the hill's zone: its foot (zoneOf()) and who holds it (Snapshot.zone, HOLD). */
+  zone?: { at: Vec3; holder: number };
 }
 
 /** Height above a flag's foot the mark aims at: the top of the pole. */
@@ -105,6 +114,11 @@ export const marks = (s: MarkScene): Mark[] => {
   });
   if (s.goal) {
     one(-1, s.goal.kind, s.goal.at, 0.4);
+  }
+  if (s.zone) {
+    const { at, holder } = s.zone;
+    const team = holder === HOLD.CONTESTED ? -1 : holder === HOLD.EMPTY ? EMPTY_MARK : holder;
+    one(team, 'zone', at, 0.4);
   }
   return out;
 };

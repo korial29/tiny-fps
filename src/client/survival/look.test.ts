@@ -8,6 +8,8 @@ import { TEX } from '../../shared/types';
 import type { WorldDef } from '../../shared/world';
 import { FFA, playerColor } from '../../shared/deathmatch';
 import {
+  hasFlags,
+  isZoneLook,
   NEUTRAL_TINT,
   isFfa,
   isNeutral,
@@ -78,5 +80,24 @@ describe('survival look', () => {
     expect(offered(HIGHLINE)).toEqual(rolesOf(HIGHLINE));
     expect(teamColor(FFA + 3)).toBe(playerColor(FFA + 3));
     expect(teamColor(0)).toBe(NEUTRAL_COLOR);
+  });
+});
+
+describe('the look of king of the hill', () => {
+  afterEach(() => setLook('ctf'));
+
+  it('keeps the team colours and tints, but no flag', () => {
+    expect([hasFlags(), isZoneLook()]).toEqual([true, false]);
+    setLook('zone');
+    expect([isNeutral(), hasFlags(), isZoneLook(), isFfa(), isSurvival()]).toEqual([
+      false,
+      false,
+      true,
+      false,
+      false,
+    ]);
+    expect(teamColor(1)).toBe(TEAM_COLOR[1]);
+    expect(teamTint(0)).toBe(TEAM_TINT[0]);
+    expect(looked(DEF)).toBe(DEF);
   });
 });

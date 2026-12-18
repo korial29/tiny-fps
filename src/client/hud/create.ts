@@ -15,6 +15,8 @@ import { pixelsOf } from './comm';
 import { createScorebar } from './scorebar/view';
 import { createBoard } from '../deathmatch/board';
 import { teamColor } from '../survival/look';
+import { NEUTRAL_COLOR } from '../../shared/survival';
+import { EMPTY_MARK } from './marks';
 import { slotted, WEAPON } from '../play/input';
 import { ROLE } from '../../shared/kit';
 import { SHURIKEN_HAND, SMOKES } from '../../shared/ninja/constants';
@@ -48,7 +50,13 @@ import type { Hud } from './types';
 /** The beats (radians a second) of the shoulder cannon's three tracking triangles: out of step. */
 const AIM_BEAT = [2.3, 3.4, 2.8];
 /** What a marker's distance reads after, by its kind. */
-const LABEL = { flag: '', base: 'Base ', station: 'Station ', post: 'Command post ' };
+const LABEL = {
+  flag: '',
+  base: 'Base ',
+  station: 'Station ',
+  post: 'Command post ',
+  zone: 'Zone ',
+};
 
 /**
  * Appends the HUD to `screen`, whose stylesheet has HUD_CSS. `play` is the title screen's button:
@@ -154,7 +162,8 @@ export const createHud = (
         const el = pins[i];
         el.style.left = `${m.x * 100}%`;
         el.style.top = `${m.y * 100}%`;
-        el.style.color = m.team < 0 ? '#ffb347' : teamColor(m.team);
+        el.style.color =
+          m.team === EMPTY_MARK ? NEUTRAL_COLOR : m.team < 0 ? '#ffb347' : teamColor(m.team);
         const [arrow, text] = [el.children[0] as HTMLElement, el.children[1] as HTMLElement];
         // Over its target a mark points down at it; at the edge it points the way to turn.
         arrow.style.transform = m.arrow === undefined ? '' : `rotate(${m.arrow}rad)`;

@@ -8,14 +8,15 @@
 import { POST_VERT } from '../shader';
 import { keptProgram } from '../program';
 import type { Target } from '../types';
-import { INK_SIGMA, INK_WIDE, OUTLINE_DARK, OUTLINE_SAT } from './data';
+import { INK_SIGMA, INK_WIDE, OUTLINE_DARK, OUTLINE_SAT, OUTLINE_TINT, PIXEL_SAT } from './data';
 
 /**
  * The lines' ink over the colour r at p (the art pixel's place, U * Z): see UPSCALE_FRAG. Its
- * colour: r's luminance and `sat` of its saturation, times `dark`. Needs S, Z, K and W.
+ * colour: r's luminance and `sat` of its saturation, times `dark` (a number, or GLSL for a vec3:
+ * the pixel mode's brown tint). Needs S, Z, K and W.
  */
 export const ink = (
-  dark: number,
+  dark: number | string,
   sat: number,
   sigma = INK_SIGMA,
 ) => `if(W>0.){vec2 b=floor(p);float F=0.;
@@ -39,6 +40,7 @@ r=mix(r,clamp(mix(vec3(dot(r,vec3(.3,.59,.11))),r,${sat}),0.,1.)*${dark},v);}`;
  * ink where the sum passes 1, its border smoothed over one canvas pixel by the sum's log against
  * its screen derivative: the field is smooth, so a diagonal or curved line has no stairs and
  * moves with the art pixels as the look turns, without crawling.
+ * Before the ink, the colour's saturation times PIXEL_SAT (the muted palette, 2026-12-18).
  */
 export const UPSCALE_FRAG = `#version 300 es
 precision highp float;uniform sampler2D S;uniform vec2 Z;uniform float K;uniform int M;uniform float W;in vec2 U;out vec4 o;
@@ -48,7 +50,8 @@ void main(){vec2 p=U*Z,c=floor(p),f=p-c-.5;vec3 r;
 if(M==1||M==3){vec2 q=p-.5,i=floor(q),g=clamp((q-i-.5)*K+.5,0.,1.);r=texture(S,(i+g+.5)/Z).rgb;}else r=tx(c);
 if(M>=2){vec2 s=vec2(f.x<0.?-1.:1.,f.y<0.?-1.:1.);vec3 C=tx(c),H=tx(c+vec2(s.x,0)),V=tx(c+vec2(0,s.y)),Hb=tx(c-vec2(s.x,0)),Vb=tx(c-vec2(0,s.y));
 if(nr(H,V)&&!nr(C,H)&&!nr(H,Vb)&&!nr(V,Hb)){float a=clamp((abs(f.x)+abs(f.y)-.5)*.7071*K+.5,0.,1.);r=mix(r,(H+V)*.5,a);}}
-${ink(OUTLINE_DARK, OUTLINE_SAT)}
+r=mix(vec3(dot(r,vec3(.3,.59,.11))),r,${PIXEL_SAT.toFixed(2)});
+${ink(`vec3(${OUTLINE_TINT.map(x => (x * OUTLINE_DARK).toFixed(3))})`, OUTLINE_SAT)}
 o=vec4(r,1);}`;
 
 /** The pass, linked on first use and again after a lost context. */

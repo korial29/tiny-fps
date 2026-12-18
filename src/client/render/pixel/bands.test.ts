@@ -63,7 +63,7 @@ describe('the bands', () => {
     }
   });
 
-  it('tints the shadow band toward the sky ambient, the top one toward the sun, at a luminance of 1', () => {
+  it('tints the shadow band away from the sky ambient, the top one toward the sun, at a luminance of 1', () => {
     const lum = (c: number[]) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
     const [sky, sun] = [
       [0.4, 0.5, 0.75],
@@ -72,9 +72,10 @@ describe('the bands', () => {
     const [s, l] = [hue(0, sky, sun), hue(1, sky, sun)];
     expect(lum(s)).toBeCloseTo(1, 6);
     expect(lum(l)).toBeCloseTo(1, 6);
-    // Cool without turning violet: blue over green over red, as the sky.
-    expect(s[2]).toBeGreaterThan(s[1]);
-    expect(s[1]).toBeGreaterThan(s[0]);
+    // Warm against a blue sky (the user, 2026-12-18: shadows warm or neutral, never blue): its blue
+    // ambient pulled back toward grey, red over green over blue.
+    expect(s[0]).toBeGreaterThan(s[1]);
+    expect(s[1]).toBeGreaterThan(s[2]);
     expect(l[0]).toBeGreaterThan(l[2]);
     // A grey ambient tints nothing.
     hue(0, [0.5, 0.5, 0.5], sun).forEach(x => expect(x).toBeCloseTo(1, 6));

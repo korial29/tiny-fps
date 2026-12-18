@@ -30,8 +30,17 @@ export const OUTLINE_REL = 0.025;
  * saturation times OUTLINE_SAT. Black ink with a hint of the surface's hue (the user, 2026-12-17:
  * ink outlines after a comic reference; demo/pixel's 0.35 and 1.4 read as darkened colour).
  */
-export const OUTLINE_DARK = 0.08;
-export const OUTLINE_SAT = 0.6;
+/* The user, 2026-12-18 (a painted-comic FPS as reference): dark brown ink carrying the surface's
+ * hue, not near black: 0.08 and 0.6 read black on every surface; 0.3 keeps it dark, the
+ * saturation times 1.6 turns the beige, olive and rust surfaces' ink brown. */
+export const OUTLINE_DARK = 0.3;
+export const OUTLINE_SAT = 1.6;
+/**
+ * The ink's tint, times OUTLINE_DARK (about a luminance of 1): a warm brown, so a line on a grey or
+ * white surface (Highline's concrete, the moon's dust) reads dark brown too, as the reference's
+ * (the user, 2026-12-18).
+ */
+export const OUTLINE_TINT = [1.2, 0.98, 0.72];
 /**
  * A crease (the normal turning on one surface, convex) over CREASE_MIN draws an ink line,
  * CREASE_INK of the outline's width, where both pixels face the eye at least CREASE_FACING (the
@@ -104,6 +113,13 @@ export const LEAF_FADE_FAR = 35;
  */
 export const TEAM_SAT = 1.5;
 /**
+ * The picture's saturation times PIXEL_SAT, in the scale-up pass (upscale.ts), under the ink. The
+ * user, 2026-12-18 (a painted-comic FPS as reference: "couleur trop saturée"): a muted, earthy
+ * palette, low chroma at high value. It mutes the team line too (TEAM_SAT 1.5 times it, about
+ * 1.2), which still reads red against blue.
+ */
+export const PIXEL_SAT = 0.8;
+/**
  * Far foes (the user, 2026-12-16: an enemy far off must stay readable, it is an FPS): his team
  * line and his dark outline never fade with the distance (FADE_* is for the scenery); beyond
  * FOE_WIDE metres, where he is about a dozen art pixels tall, the team line is two pixels wide
@@ -140,9 +156,14 @@ export const HUE_SHIFT = 1;
  * The shadow band's share of it (the user, 2026-12-15: at full strength Highline's grey concrete
  * turned navy and violet in shadow): a subtle cool, the concrete still grey.
  */
-export const HUE_COOL = 0.3;
+/* The user, 2026-12-18 (a painted-comic FPS as reference: shadows warm or neutral, never blue):
+ * -0.3, away from the sky's hue: Highline's blue ambient (0.3 turned its shadows slate blue, 0.1
+ * still did) comes out a neutral grey; Seraphfall's purple shade only greys a little, the moon's
+ * black stays. */
+export const HUE_COOL = -0.3;
 /** The top band's share of it (the user, 2026-12-15: the lit floors read warmer than the classic picture's). */
-export const HUE_WARM = 0.1;
+/* The user, 2026-12-18 (the painted-comic reference's warm, soft light): 0.15. */
+export const HUE_WARM = 0.15;
 /** Landfall's sea in steps (PIXEL_SEA): its fresnel (the sky it mirrors) rounded to 1 / SEA_STEPS. */
 export const SEA_STEPS = 8;
 /**
@@ -174,7 +195,8 @@ export const GLOW_STEPS = 2;
  * volumes, as the demo's marine): the shadow band's ambient times BAND_SHADOW, the bands between
  * stepping up to the top band's full light.
  */
-export const BAND_SHADOW = 0.85;
+/* The user, 2026-12-18 (the painted-comic reference: light shadows, high value): 0.92. */
+export const BAND_SHADOW = 0.92;
 /**
  * The ambient in planes too (bands.ts; the user, 2026-12-15: a runner seen against the sun read as
  * one flat tone): the true normal's height rounded to 1 / AMBIENT_STEPS, the ambient there times
@@ -182,7 +204,8 @@ export const BAND_SHADOW = 0.85;
  * lighter, the lit roofs pale already); walls keep theirs.
  */
 export const AMBIENT_STEPS = 2;
-export const AMBIENT_DEPTH = 0.45;
+/* The user, 2026-12-18 (the painted-comic reference's light shadows): 0.3, the undersides less dark. */
+export const AMBIENT_DEPTH = 0.3;
 export const AMBIENT_UP = 0.35;
 /** The demo's sky: a vertical gradient from the horizon to the zenith, cut into this many bands. */
 export const SKY_BANDS = 4;

@@ -1,5 +1,6 @@
 // The pixel mode's shaders as they were before the comic mode (the user, 2026-12-17: the pixel
 // mode unchanged byte for byte): the sources of its lines, its scale-up and its scene twins hashed.
+// Moved on purpose 2026-12-18 (the muted palette, the warm shadows and the brown ink, data.ts).
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { MAPS } from '../../../shared/maps';
@@ -19,22 +20,22 @@ describe('the pixel mode, unchanged', () => {
   it('keeps the sources of its passes', () => {
     expect([hash(EDGES_FRAG), hash(UPSCALE_FRAG)]).toEqual([
       'eb4ff5f533a538d8',
-      '966cf10e77a77c61',
+      '30569ba21210f0eb',
     ]);
   });
   it('keeps its scene twins', () => {
     const sources = [frag(highline()), LEAVES, flatFrag(FLAT_PIECES)];
     const maps = [MAPS.highline, MAPS.landfall, MAPS.seraphfall];
     expect(sources.flatMap(f => maps.map(m => hash(twin(bands(f, m)))))).toEqual([
-      'd56d59b6c902c5b1',
-      'd56d59b6c902c5b1',
-      '825d619b55d5abfb',
-      '6e55051e78f9cc1f',
-      '6e55051e78f9cc1f',
-      '6e55051e78f9cc1f',
-      'd8431755afca0d0d',
-      'd8431755afca0d0d',
-      'd8431755afca0d0d',
+      '7c026b4278b62840',
+      '7c026b4278b62840',
+      '06c1b8f1e79965e0',
+      'ac9566fc380e241c',
+      'ac9566fc380e241c',
+      'ac9566fc380e241c',
+      'a82deb36fa6a883f',
+      'a82deb36fa6a883f',
+      'a82deb36fa6a883f',
     ]);
   });
 });

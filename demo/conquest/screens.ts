@@ -117,6 +117,7 @@ export const briefingScreen = (stage: Stage, c: Conquest, fight: () => void, bac
     b.advice,
     `The challenge: ${b.objective}`,
     `${b.stake} Quitting a match counts as a defeat.`,
+    b.bonuses,
   ]);
   stage.actions.innerHTML =
     `<button type="button" class="primary" data-go>Fight</button>` +

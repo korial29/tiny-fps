@@ -4,7 +4,7 @@ import { FACTIONS } from '../../src/client/conquest/data';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
 import { briefingOf, objectiveOf, quitNoteOf, sceneOf } from './briefing';
-import { FACTION_INTRO } from './story';
+import { FACTION_INTRO, NO_PERK, PERK_WORDS } from './story';
 
 const c = begin(ROLE.MARINE, 3, 29);
 
@@ -89,6 +89,17 @@ describe('the briefing', () => {
       at({ kind: 'uprising', mode: 'deathmatch' }),
       at({ kind: 'raid', mode: 'survival' }),
     ]).toEqual(['assault', 'frontier', 'defence', 'uprising', 'raid']);
+  });
+
+  it('lists the region bonuses held, or how to earn one (the user, 2026-12-18)', () => {
+    const p: Pending = { territory: 'salt-flats', kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER };
+    expect(briefingOf(on(p)).bonuses).toBe(`Region bonuses: ${PERK_WORDS.highline}.`);
+    const owners: Record<string, number> = { ...c.owners, 'gutter-mile': ROLE.NINJA };
+    expect(briefingOf({ ...on(p), owners }).bonuses).toBe(NO_PERK);
+    for (const t of ['driftwood-cove', 'salt-flats', 'wreck-point']) {
+      owners[t] = ROLE.MARINE;
+    }
+    expect(briefingOf({ ...on(p), owners }).bonuses).toBe('Region bonuses: Landfall: +2 health.');
   });
 
   it('words each mode’s goal', () => {

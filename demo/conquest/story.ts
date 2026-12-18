@@ -3,6 +3,9 @@
 // his people, who watch every battle. Whoever holds the whole planet is let into his palace: the
 // final boss, fought in a later chapter.
 import { ROLE } from '../../src/shared/kit';
+import { TICK_HZ } from '../../src/shared/constants/core';
+import { PERK_ARMOR, PERK_EARLY, PERK_HP } from '../../src/shared/perks/data';
+import type { Perk } from '../../src/shared/perks/data';
 import type { Pending } from '../../src/client/conquest/types';
 
 /** The opening, by faction (its class): the dictator's game, and what this faction wants of it. */
@@ -35,6 +38,17 @@ export const ADVICE = {
 
 /** What the player's foe is called in the briefing, for a match that is not against a rival faction. */
 export const FOE = { neutral: 'Mercenaries', raid: 'Xenomorphs', uprising: 'Rebels' } as const;
+
+/** What each region bonus gives, in the briefing (shared/perks/data.ts; the user, 2026-12-18). */
+export const PERK_WORDS: Record<Perk, string> = {
+  highline: `Highline: +${PERK_ARMOR} armour at each spawn`,
+  landfall: `Landfall: +${PERK_HP} health`,
+  tranquility: 'Tranquility: your escort from the first rank',
+  seraphfall: `Seraphfall: back on your feet ${PERK_EARLY / TICK_HZ} s sooner`,
+};
+
+/** The briefing's line when no region is held whole. */
+export const NO_PERK = 'No region bonus: hold all three territories of a region to earn its own.';
 
 /** The briefing's headline: what is at stake. */
 export const HEADLINE: Record<Pending['kind'], string> = {

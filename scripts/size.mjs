@@ -440,16 +440,9 @@ const LAZY = {
   // target's margin, the picture shifted by the rest; +292 B, 4,432 B measured locally over 4,140 B
   // on master, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of
   // 2026-12-10, 2026-12-16); before 4,352 B.
-  // 5,376 B: the corner-cut scale-up pass and the pixel size option (render/pixel/upscale.ts,
-  // size.ts; +441 B, 5,029 B measured locally over 4,588 B on master, room left for CI's 300 B;
-  // raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-16); before 4,864 B.
-  // 5,888 B: Auto's timer query and decision (render/pixel/auto.ts; +463 B, 5,492 B measured locally
-  // over 5,029 B on master, room left for CI's 300 B; raised under 3 KB without asking, the user's rule
-  // of 2026-12-10, 2026-12-16); before 5,376 B.
-  // 7,680 B: the comic look (render/pixel/comic.ts, the COMIC twins of bands.ts and edges.ts, its data;
-  // +1,723 B, 7,215 B measured locally over 5,492 B on master, room left for CI's 300 B; raised under 3 KB
-  // without asking, the user's rule of 2026-12-10, 2026-12-17); before 5,888 B.
-  pixel: 7_680,
+  // 5,888 B: the pixel chunk after the Comic look and the Auto grain were deleted (user, 2026-12-18);
+  // 5,548 B measured locally, rounded up to the next 256 B with room left for CI's 300 B.
+  pixel: 5_888,
   // The maps drawn from a seed (shared/gen/generators.ts, loaded by gen/registry.ts
   // loadGenerators() before a conquest's lesser territory; the user, 2026-12-16). 19,712 B: +4,608 B
   // 31,232 B: the generated Seraphfall (gen/seraph/: its lanes, centre and nave, bodies, palettes

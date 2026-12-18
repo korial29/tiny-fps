@@ -6,7 +6,7 @@ import { TICK_HZ } from './core';
 export const AMMO_MAX = 60;
 /**
  * The magazines (the user, 2026-11-08): the gun fires from a battery in its grip, GUN_MAG shots,
- * the rail gun from a capsule on its top, RAIL_CAP ticks of lightning (a third of a load). An empty
+ * the rail gun from a capsule on its top, RAIL_CAP ticks of lightning. An empty
  * one, or KEY.RELOAD, swaps it from what the player carries (`ammo`, `rail`): GUN_RELOAD and
  * RAIL_RELOAD ticks without firing. u8 each on the wire.
  */
@@ -20,7 +20,11 @@ export const GUN_MAG = 15;
 export const GUN_RELOAD = 88;
 /** The Hunter's harpoon: 1.3 s still, as the gun's was until 2026-12-12. His pistol is the gun. */
 export const HARPOON_RELOAD = 78;
-export const RAIL_CAP = 80;
+/**
+ * 145 ticks, 4.8 s of fire, shown 60 on the counters (charge(): ceil(145 * 99 / RAIL_MAX)) (the
+ * user, 2026-12-18; it was 80, a third of a load, shown 33). The load stays RAIL_MAX.
+ */
+export const RAIL_CAP = 145;
 export const RAIL_RELOAD = 90;
 /**
  * Ticks between two shots while the trigger is held: 4 shots a second (the user, 2026-12-10: the

@@ -104,7 +104,11 @@ describe('conquest attack', () => {
         botSkill: 5,
         // Mercenaries: the two rivals' classes.
         botRoles: { mates: ROLE.MARINE, foes: [ROLE.NINJA, ROLE.HUNTER] },
+        // Shorter matches (the user, 2026-12-18).
+        scoreLimit: 10,
+        timeLimit: 300,
       });
+      expect([...rulesOf(f)!.botRankSpread!].sort()).toEqual([-1, -2, 0, 0, 1]);
       expect(enemyOf(f)).toBeUndefined();
     }
     if (rival) {
@@ -114,6 +118,8 @@ describe('conquest attack', () => {
         mode: 'ctf',
         bots: 4,
         botRoles: { mates: ROLE.MARINE, foes: [c.owners[rival]] },
+        scoreLimit: 2,
+        timeLimit: 300,
       });
       expect(enemyOf(f)).toBe(c.owners[rival]);
     }
@@ -213,14 +219,14 @@ describe('conquest enemy phase', () => {
     });
   });
 
-  it('draws a xeno raid in survival with 8 players and 5 waves, and a loss makes it neutral', () => {
+  it('draws a xeno raid in survival with 8 players and 3 waves, and a loss makes it neutral', () => {
     const c = seeded('raid', seed => begin(ROLE.NINJA, 1, seed));
     const p = c.pending!;
     expect(p.mode).toBe('survival');
     expect(rulesOf(c)).toMatchObject({
       mode: 'survival',
       bots: 8,
-      waves: 5,
+      waves: 3,
       map: expect.any(String),
       botRoles: { mates: ROLE.NINJA },
     });

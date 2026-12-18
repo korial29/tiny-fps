@@ -644,6 +644,13 @@ export interface Rules {
    * elsewhere); the class still goes through the map's roleOf() fallback.
    */
   botRoles?: { mates?: number; foes?: readonly number[] };
+  /**
+   * The bots' ranks around the human's, for the solo conquest (the user, 2026-12-18): a bot takes
+   * the lead human's rank plus these offsets in turn, counted apart on each side (bots with a human
+   * on their team, the others), so both teams get the same ranks. Clamped to 1..RANK_MAX. Absent, a
+   * bot's rank comes from its skill (botRank()). Survival's xenomorphs keep theirs.
+   */
+  botRankSpread?: readonly number[];
   /** The game: capture the flag (the default), survival (survival/) or deathmatch (deathmatch/). */
   mode?: GameMode;
   /**

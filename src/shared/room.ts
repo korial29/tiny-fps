@@ -594,6 +594,7 @@ export class Room {
   declare muster: (typeof thinking)['muster'];
   declare enlist: (typeof thinking)['enlist'];
   declare fixedRole: (typeof thinking)['fixedRole'];
+  declare spreadRank: (typeof thinking)['spreadRank'];
   declare apply: (typeof stepping)['apply'];
   declare solids: (typeof stepping)['solids'];
   declare past: (typeof stepping)['past'];

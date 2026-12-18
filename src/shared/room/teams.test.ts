@@ -11,7 +11,7 @@ import { ROLE } from '../kit';
 import { FLAG, KEY, TEAM, TEX } from '../types';
 import type { Snapshot } from '../types';
 import type { WorldDef } from '../world';
-import { ARENA, input, join, roster, snap, ticks } from '../../../test/room';
+import { ARENA, input, join, peer, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 
 /** A 10 m island at y = 0 with the red spawn and flag on its west side, the blue ones on its east. */
@@ -119,6 +119,40 @@ describe('Room: teams', () => {
           .sort(),
       ).toEqual([...BOT_ROLES].sort());
       expect(bs.filter(p => p.team !== me.team).every(p => p.role === ROLE.HUNTER)).toBe(true);
+    });
+  });
+
+  describe('Rules.botRankSpread', () => {
+    const ranked = (rules: ConstructorParameters<typeof Room>[0], rank: number) => {
+      const room = new Room(rules, ARENA);
+      const c = peer();
+      room.connect(c);
+      room.receive(c, JSON.stringify({ t: 'join', name: 'me', rank }));
+      room.tick();
+      const r = roster(c).players;
+      return { me: r.find(p => p.name == 'me')!, bots: r.filter(p => p.name.endsWith('(bot)')) };
+    };
+
+    it('ranks the bots around the human, the same ranks on both teams (the user, 2026-12-18)', () => {
+      const { me, bots: bs } = ranked({ bots: 8, botRankSpread: [-2, 1, 0] }, 5);
+      const side = (mine: boolean) =>
+        bs
+          .filter(p => (p.team === me.team) == mine)
+          .map(p => p.rank)
+          .sort();
+      expect(side(true)).toEqual([3, 5, 6]);
+      // The fourth foe takes the first offset again.
+      expect(side(false)).toEqual([3, 3, 5, 6]);
+    });
+
+    it('clamps a rank to the ladder', () => {
+      const { bots: bs } = ranked({ mode: 'deathmatch', bots: 3, botRankSpread: [-2, 1] }, 1);
+      expect(bs.map(p => p.rank).sort()).toEqual([1, 2]);
+    });
+
+    it('takes a bot’s rank from its skill without a spread', () => {
+      const { bots: bs } = ranked({ bots: 4, botSkill: 0 }, 9);
+      expect(bs.every(p => p.rank === 1)).toBe(true);
     });
   });
 

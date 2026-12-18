@@ -7,13 +7,17 @@ import { won } from './outcome';
 import {
   BOTS,
   CAPITAL,
+  CAPTURES,
   FACTIONS,
   LOOK_STRIDE,
   LOOK_TRIES,
+  FRAGS,
   MAIN,
+  MATCH_TIME,
   NEIGHBOURS,
   NEUTRAL,
   OFFERS,
+  RANK_SPREAD,
   SKILLS,
   SURVIVE_WAVES,
   TERRITORIES,
@@ -218,6 +222,12 @@ const seedOf = (c: Conquest, p: Pending): number => {
 const lookOf = (c: Conquest, p: Pending): string | undefined =>
   MAIN.has(p.territory) ? undefined : generator()?.(regionOf(p.territory), seedOf(c, p))?.look;
 
+/** RANK_SPREAD shuffled for this turn's match, the same again on a reloaded page. */
+const spreadOf = (c: Conquest): number[] =>
+  RANK_SPREAD.map((o, i) => [o, hash(c.turn, i, c.seed)] as const)
+    .sort((a, b) => a[1] - b[1])
+    .map(([o]) => o);
+
 /** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */
 export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
   const p = c.phase == 'fight' ? c.pending : undefined;
@@ -233,7 +243,10 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       // The progression's rules, the officer's escort among them, in every conquest match: ranks, XP
       // and the rank's weapons are conquest's alone (the user, 2026-12-16).
       ranked: true,
-      ...(p.mode == 'survival' ? { waves: SURVIVE_WAVES } : {}),
+      botRankSpread: spreadOf(c),
+      ...(p.mode == 'survival'
+        ? { waves: SURVIVE_WAVES }
+        : { scoreLimit: p.mode == 'deathmatch' ? FRAGS : CAPTURES, timeLimit: MATCH_TIME }),
     }
   );
 };

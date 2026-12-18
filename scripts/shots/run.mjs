@@ -46,7 +46,21 @@ export const renderStills = async (browser, base, target, names, size, set, dir)
       `window.shots.reset(${JSON.stringify({ ...target.page.set, ...set })}, 0), window.shots.render(${JSON.stringify(target.cams[name])}, ${settleOf(target.cams[name])})`,
     );
     const file = join(dir, `${name}.png`);
-    writeFileSync(file, decodeDataUrl(url));
+    // A picture with the page's own HTML over the canvas (demo/shots-champion.ts): the screen's.
+    const png =
+      url === 'dom'
+        ? Buffer.from(
+            (
+              await browser.send('Page.captureScreenshot', {
+                format: 'png',
+                captureBeyondViewport: true,
+                clip: { x: 0, y: 0, width: size[0], height: size[1], scale: 1 },
+              })
+            ).data,
+            'base64',
+          )
+        : decodeDataUrl(url);
+    writeFileSync(file, png);
     out[name] = { file, ms: Date.now() - t0 };
   }
   return out;

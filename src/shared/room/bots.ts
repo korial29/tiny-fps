@@ -10,6 +10,7 @@ import { homeOf } from '../rover/park';
 import { SHIP } from '../ship/constants';
 import type { Errand } from '../sortie';
 import { bunkerErrands } from './bunker';
+import { championRank } from './champion';
 import { catchUp, dismiss, enlistEscort, isEscort, owners, unescorted } from './escort';
 import { RIDE } from '../valet';
 import { modeOf } from '../mode';
@@ -370,8 +371,14 @@ export const thinking = {
       (ctf
         ? evenRole(players, smallerTeam(players))
         : BOT_ROLES[Math.max(n, 0) % BOT_ROLES.length]);
-    const rank = this.spreadRank(players, side, ctf);
+    // The capital's champion (room/champion.ts) takes his own rank and the roster's flag.
+    const champion = championRank(this.rules, players);
+    const rank = champion ?? this.spreadRank(players, side, ctf);
     this.join(conn, name, rank === undefined ? { role } : { role, rank }, true, side);
+    const joined = champion === undefined ? undefined : this.peers.get(conn);
+    if (joined) {
+      joined.info.champion = true;
+    }
   },
 
   /**

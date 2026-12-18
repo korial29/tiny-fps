@@ -206,6 +206,7 @@ export const play = (
     () => s.names,
     () => s.colors,
     () => s.ranks,
+    () => s.bars,
   );
   const team = (id: number) => s.teams.get(id);
   /** Survival: a fallen xenomorph's body goes after a while. */
@@ -273,6 +274,7 @@ export const play = (
     names: new Map<number, string>(),
     teams: new Map<number, number>(),
     ranks: new Map<number, number>(),
+    bars: new Map<number, number>(),
     picked,
     /** What he wears, the parts he never picked as his id gives them: what the character screen opens on. */
     worn: picked,

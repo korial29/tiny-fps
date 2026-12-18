@@ -28,6 +28,7 @@ export const UNIFORMS = [
   'Fz',
   'Gp',
   'Fu',
+  'Au',
   'Hc',
   'Hs',
   'Ss',

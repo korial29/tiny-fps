@@ -4,6 +4,7 @@ import { CAPITAL, FACTION_NAMES, TERRITORIES } from '../../src/client/conquest/d
 import { rulesOf } from '../../src/client/conquest/state';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { MAPS } from '../../src/shared/maps';
+import { rankFrom } from '../../src/shared/rank/ladder';
 import { MODES } from '../modes';
 import { CAPTURES, FRAGS, MATCH_TIME, SURVIVE_WAVES } from '../../src/client/conquest/data';
 import { perksOf } from '../../src/client/conquest/perks';
@@ -24,6 +25,8 @@ export interface Briefing {
   stake: string;
   /** The region bonuses the player brings to the match (perksOf()), in words. */
   bonuses: string;
+  /** A rival capital's champion (Rules.champion): his rank and his gold. Absent elsewhere. */
+  champion?: string;
 }
 
 /** The briefing's picture (the user, 2026-12-16): one scene a kind of match, shared by the factions. */
@@ -102,10 +105,11 @@ export const bonusesOf = (c: Conquest): string => {
   return held.length ? `Region bonuses: ${held.map(k => PERK_WORDS[k]).join('; ')}.` : NO_PERK;
 };
 
-/** The briefing of a conquest in its 'fight' phase. */
-export const briefingOf = (c: Conquest): Briefing => {
+/** The briefing of a conquest in its 'fight' phase; `rank` is the player's (his profile's). */
+export const briefingOf = (c: Conquest, rank = 1): Briefing => {
   const p = c.pending!;
   const rules = rulesOf(c)!;
+  const up = p.mode == 'survival' ? undefined : rules.champion;
   return {
     headline: HEADLINE[p.kind],
     territory: TERRITORIES.find(t => t.id == p.territory)!.name,
@@ -117,6 +121,10 @@ export const briefingOf = (c: Conquest): Briefing => {
     advice: [adviceOf(p), streakLineOf(c)].filter(Boolean).join(' '),
     stake: stakeOf(c, p),
     bonuses: bonusesOf(c),
+    // As the room ranks him (room/champion.ts).
+    ...(up === undefined
+      ? {}
+      : { champion: `Their champion guards the capital: rank ${rankFrom(rank + up)}, in gold.` }),
   };
 };
 

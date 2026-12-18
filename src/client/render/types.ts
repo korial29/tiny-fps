@@ -137,6 +137,8 @@ export interface Renderer {
     /** The roster's colours (CSS): with them, each ninja's own pieces are made too (fitting()). */
     colors?: ReadonlyMap<number, string>,
   ): void;
+  /** The players drawn in gold, from the roster (PlayerInfo.champion): none by default. */
+  gild(ids: ReadonlySet<number>): void;
   /**
    * A picture of the player `p` as the character `build` in `color`, with the skin and haircut
    * `look`, framed by `shot` (PORTRAIT, or HEAD for the head alone), into the 2D canvas `into`: a frame of him alone in the map's sky, which the next

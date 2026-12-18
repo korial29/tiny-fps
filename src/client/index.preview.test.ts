@@ -23,6 +23,7 @@ vi.mock('./render', async importOriginal => ({
     frame: () => (drawn.push('F'), true),
     destroy: () => {},
     edge: () => {},
+    gild: () => {},
     hunterVision: () => {},
     portrait: () => (drawn.push('P'), true),
     project: () => undefined,

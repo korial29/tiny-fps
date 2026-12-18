@@ -4,6 +4,7 @@ import astro from './astro.mjs';
 import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
 import effects from './effects.mjs';
+import { champion6, champion40 } from './champion.mjs';
 import { farfoe40, farfoe70 } from './farfoe.mjs';
 import feast from './feast.mjs';
 import highline from './highline.mjs';
@@ -33,6 +34,8 @@ import { zombieHunter } from './zombie-roles.mjs';
 export const TARGETS = {
   farfoe40,
   farfoe70,
+  champion6,
+  champion40,
   astro,
   armor,
   ninja,

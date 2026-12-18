@@ -8,6 +8,7 @@ import {
 } from '../../src/client/conquest/data';
 import { held } from '../../src/client/conquest/enemy';
 import type { Conquest } from '../../src/client/conquest/types';
+import { loadProfile, standing } from '../../src/client/profile/store';
 import { LEVELS } from '../lobby/labels';
 import { briefingOf, sceneOf } from './briefing';
 import { drawCrest } from './crest';
@@ -89,7 +90,7 @@ const story = (stage: Stage, label: string, load: () => Promise<StoryArt>, motio
 
 /** The match waiting: its scene in the player's colours (and the rival's), the territory, the mode, the goal, the foe, and Fight (and Back for an attack). */
 export const briefingScreen = (stage: Stage, c: Conquest, fight: () => void, back?: () => void) => {
-  const b = briefingOf(c);
+  const b = briefingOf(c, standing(loadProfile().xp).rank);
   const p = c.pending!;
   const scene = sceneOf(p);
   story(
@@ -115,6 +116,7 @@ export const briefingScreen = (stage: Stage, c: Conquest, fight: () => void, bac
     `<div><dt>Bots</dt><dd>${esc(b.bots)}</dd></div></dl>`;
   stage.say([
     b.advice,
+    ...(b.champion ? [b.champion] : []),
     `The challenge: ${b.objective}`,
     `${b.stake} Quitting a match counts as a defeat.`,
     b.bonuses,

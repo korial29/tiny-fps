@@ -23,19 +23,21 @@ describe('the pixel mode, unchanged', () => {
       '30569ba21210f0eb',
     ]);
   });
+  // Re-hashed 2026-12-18 for the champion's `Au` gold uniform (declared in every body shader; the
+  // gold is 0 for everyone else, so the picture is unchanged).
   it('keeps its scene twins', () => {
     const sources = [frag(highline()), LEAVES, flatFrag(FLAT_PIECES)];
     const maps = [MAPS.highline, MAPS.landfall, MAPS.seraphfall];
     expect(sources.flatMap(f => maps.map(m => hash(twin(bands(f, m)))))).toEqual([
-      '7c026b4278b62840',
-      '7c026b4278b62840',
-      '06c1b8f1e79965e0',
-      'ac9566fc380e241c',
-      'ac9566fc380e241c',
-      'ac9566fc380e241c',
-      'a82deb36fa6a883f',
-      'a82deb36fa6a883f',
-      'a82deb36fa6a883f',
+      'ff274b0d24b7566a',
+      'ff274b0d24b7566a',
+      '70fe04122ee0c88e',
+      '1dee583eb8bde5ef',
+      '1dee583eb8bde5ef',
+      '1dee583eb8bde5ef',
+      '8af957e7d9d0fd94',
+      '8af957e7d9d0fd94',
+      '8af957e7d9d0fd94',
     ]);
   });
 });

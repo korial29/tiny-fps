@@ -9,5 +9,8 @@ export const SHELL =
   `i{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0008}` +
   // Over the helmet's blurred rim (the HUD's del), under the death screen.
   `p{bottom:30px;left:12px;z-index:1}` +
-  `b{transform:translate(-50%,-100%);font-size:12px;white-space:nowrap}[hidden]{display:none}</style>` +
+  `b{transform:translate(-50%,-100%);font-size:12px;white-space:nowrap}[hidden]{display:none}` +
+  // A conquest champion's health under his name (tags.ts): a gold frame (the user, 2026-12-18).
+  `b>.cb{display:block;width:72px;height:6px;margin:3px auto 0;border:1px solid #ffd76a;outline:1px solid #000a;background:#000b;box-shadow:0 0 5px #c9932a}` +
+  `b>.cb>span{display:block;width:100%;height:100%;background:linear-gradient(#fff2b0,#e6ac34 55%,#9c6a14)}</style>` +
   `<div><canvas></canvas><i></i><p></p></div>`;

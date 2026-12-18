@@ -63,6 +63,7 @@ import { arms, loadWeapons } from '../src/client/weapons/kit';
 import { MOVES } from '../src/client/pose/report/moves';
 import { yard } from '../src/client/pose/report/yard';
 import { withKit } from './shots-kit';
+import { DOM_SHOT, createChampion } from './shots-champion';
 import { pinOf } from './shots-pins';
 import { TICK_HZ } from '../src/shared/constants/core';
 import { eyeHeight, move as physics } from '../src/shared/physics';
@@ -161,6 +162,9 @@ if (role === ROLE.HUNTER) {
 /** The runner's kit: his class's, or a zombie's (the xenomorph's claws, as a match gives it). */
 const kitOf = () => (cfg.kind === 'zombie' && zombieKit ? zombieKit(KITS[ROLE.XENO]) : KITS[role!]);
 const id = 2;
+/** The `zap` foe as a capital's champion (cfg.zap.champion): in gold, his tag and bar over him. */
+const champ = cfg.zap?.champion;
+const champion = champ && createChampion(canvas, rd, world, id + 3, champ.rank, '#3b6be2');
 /** A fixed pose laid over the runner (cfg.pin, shots-pins.ts). */
 const pin = cfg.pin === undefined ? undefined : pinOf(cfg.pin);
 let me: PlayerState | undefined;
@@ -268,6 +272,7 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
         pitch: 0,
         ...{ vx: 0, vy: 0, vz: 0, ammo: -1, wield: false, railed: false, blade: false },
         ground: true,
+        ...(champion && { hp: Math.round(champion.max * champ!.hp) }),
       } as PlayerState)
     : undefined;
   dress();
@@ -284,7 +289,7 @@ const dress = () => {
     ]),
     new Map([
       [id, { role, body, ...(rank !== undefined && { rank }) }],
-      [foeId, { role: ROLE.MARINE, body: 0 }],
+      [foeId, { role: ROLE.MARINE, body: 0, ...(champ && { rank: champ.rank }) }],
       [RISER, { role, body }],
       // The crawler a xenomorph, as a match's roster has it (shared/survival/crawler/zombie.ts).
       ...(cfg.feast || cfg.latch ? [[id + 1, { role: ROLE.XENO, body: 0 }] as const] : []),
@@ -642,6 +647,9 @@ const step = (cam: Cam & Fly) => {
     undefined,
     { width: w, height: h, now },
   );
+  if (champion && foe) {
+    champion.frame(me, foe, eye);
+  }
 };
 
 /**
@@ -706,7 +714,7 @@ const shots = {
     for (let i = 0; i < steps; i++) {
       step(cam);
     }
-    return canvas.toDataURL('image/png');
+    return champion ? DOM_SHOT : canvas.toDataURL('image/png');
   },
 };
 (window as unknown as { shots: typeof shots }).shots = shots;

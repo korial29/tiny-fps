@@ -220,6 +220,12 @@ export const streakBonus = (streak: number): number =>
   STREAK_XP.step * Math.min(Math.max(streak, 0), STREAK_XP.max);
 
 /**
+ * A rival capital's champion (Rules.champion, the user, 2026-12-18: in gold, his health in view):
+ * this many ranks over the player's, clamped to the ladder. One a capital attack.
+ */
+export const CHAMPION_RANKS = 3;
+
+/**
  * Escalation: the bots grow with the territories the player holds (3 at the start): a tier per
  * threshold reached. Holding 6 or more is tier 1, 9 or more tier 2. Holding rather than having
  * taken makes losing ground ease the next fight.

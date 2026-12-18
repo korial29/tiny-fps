@@ -292,7 +292,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
           : [];
       prey.length = Math.min(prey.length, 16);
       // A picture (portrait()) marks no foe: only a match's enemies get their team's outline.
-      marks?.(uni, S.posing ? [] : crowd, colors, own, eye, right, up);
+      marks?.(uni, S.posing ? [] : crowd, colors, own, eye, right, up, S.gilded);
       see(!!(S.seeing || activeHunterMode));
       uni('uniform1i', 'Vn', S.seeing || activeHunterMode ? prey.length + 1 : 0);
       uni('uniform1i', 'Hv', activeHunterMode);
@@ -380,13 +380,15 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         moving();
         if (bodyAt) {
           let start = 0;
-          for (const [a, b, gp, fu] of glowRanges) {
+          for (const [a, b, gp, fu, au] of glowRanges) {
             gl.drawArrays(gl.TRIANGLES, first + start / STRIDE, (a - start) / STRIDE);
             uni('uniform1f', 'Gp', gp);
             uni('uniform1f', 'Fu', fu);
+            uni('uniform1f', 'Au', au);
             gl.drawArrays(gl.TRIANGLES, first + a / STRIDE, (b - a) / STRIDE);
             uni('uniform1f', 'Gp', 0);
             uni('uniform1f', 'Fu', 0);
+            uni('uniform1f', 'Au', 0);
             start = b;
           }
           gl.drawArrays(gl.TRIANGLES, first + start / STRIDE, (bodyAt - start) / STRIDE);
@@ -523,6 +525,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       S.hunterCold = cold;
     },
     edge: on => (S.keen = on),
+    gild: ids => (S.gilded = ids),
     parried: (id, late) => {
       const r = S.runners.get(id);
       if (r) {

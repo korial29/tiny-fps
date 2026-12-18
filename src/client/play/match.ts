@@ -4,6 +4,7 @@ import { lookMode, looked } from '../survival/look';
 import { mapOf } from '../../shared/maps';
 import type { ClientText } from '../../shared/protocol/text';
 import type { Choice, SocketLike } from '../../shared/types';
+import type { Scene } from './types';
 import { AIRS } from '../sfx/air';
 import { SONGS } from '../sfx/songs/songs';
 import { build, racksOf } from '../../shared/world';
@@ -21,6 +22,7 @@ import { createLobby } from '../hud/lobby';
 import { createXpEvents } from '../profile/events';
 import { createXpBar } from '../profile/bar';
 import { createRun } from '../profile/run';
+import { maskOf } from '../profile/stars';
 import { createProfile } from '../profile/store';
 import type { Overture } from '../overture/overture';
 import type { Renderer } from '../render';
@@ -73,7 +75,7 @@ export const play = (
   paced = true,
   /** The win streak bonus on the XP of a won match (TinyFpsOptions.xpBonus). */
   xpBonus = 0,
-): { destroy(): void; setRole(role: number): void } => {
+): Scene => {
   const wrap = document.createElement('div');
   const root = wrap.attachShadow({ mode: 'open' });
   root.innerHTML = SHELL;
@@ -359,6 +361,7 @@ export const play = (
   return {
     /** Changes the class at once, as the character screen does: the build, tone and hair stay. */
     setRole: role => pick({ ...s.picked, role }),
+    stars: () => maskOf(s.ended?.xp?.stars.map(x => x.on) ?? []),
     destroy() {
       if (s.dead) {
         return;

@@ -144,8 +144,8 @@ export const createConquest = (page: Page) => {
     keep(c);
     const rules = rulesOf(c)!;
     let view: View = 'map';
-    const settle = once(won => {
-      const next = after(c, won);
+    const settle = once((won, stars) => {
+      const next = after(c, won, stars);
       // Saved at once: closing the tab on the end screen keeps the result.
       keep(next.c);
       current = next.c;
@@ -193,7 +193,7 @@ export const createConquest = (page: Page) => {
       },
     };
     game.on('end', () => {
-      settle(wonBy(game));
+      settle(wonBy(game), game.stars());
       timer = setTimeout(finish, END_SCREEN * 1000);
     });
     game.on('quit', () => live?.quit());

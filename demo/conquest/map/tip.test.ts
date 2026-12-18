@@ -40,4 +40,9 @@ describe('the target tip', () => {
     expect(targetLines({ ...c, streak: 3 }, capital, 4).at(-1)).toBe('+30 % XP (3 wins in a row)');
     expect(targetLines({ ...c, streak: 9 }, capital, 4).at(-1)).toContain('+50 % XP');
   });
+
+  it('shows the best stars of a territory already fought', () => {
+    expect(targetLines({ ...c, stars: { [capital]: 5 } }, capital, 4)).toContain('Best: ★☆★');
+    expect(targetLines(c, capital, 4).some(l => l.startsWith('Best'))).toBe(false);
+  });
 });

@@ -26,6 +26,7 @@ import {
 } from './data';
 import { expand, event, give, held, stands } from './enemy';
 import { pick, sample } from './rand';
+import { withStars } from './stars';
 import type { Change, Conquest, Pending } from './types';
 
 export { won };
@@ -145,13 +146,13 @@ export const attack = (c: Conquest, id: string): Conquest => {
   return { ...structuredClone(c), phase: 'fight', offered: [], pending };
 };
 
-/** The result of the pending match, then the enemy phase after an attack or the next turn after a defence. */
-export const record = (c0: Conquest, win: boolean): Conquest => {
+/** The result of the pending match (`stars`: the mask it earned, stars.ts), then the enemy phase after an attack or the next turn after a defence. */
+export const record = (c0: Conquest, win: boolean, stars = 0): Conquest => {
   const p = c0.pending;
   if (c0.phase != 'fight' || !p) {
     return c0;
   }
-  const c = structuredClone(c0);
+  const c = structuredClone(withStars(c0, p.territory, stars));
   const look = lookOf(c0, p);
   if (look !== undefined) {
     c.looks = { ...c.looks, [regionOf(p.territory)]: look };

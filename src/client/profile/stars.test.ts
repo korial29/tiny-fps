@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { XP } from '../../shared/rank/data';
+import type { PlayerState, Snapshot } from '../../shared/types';
+import { createXpEvents } from './events';
+import { createRun } from './run';
+import { maskOf, starsOf } from './stars';
+import type { StarInput } from './stars';
+import { createProfile } from './store';
+import { barText } from './summary';
+import { standing } from './store';
+
+const base = (o: Partial<StarInput>): StarInput => ({
+  mode: 'ctf',
+  outcome: 'win',
+  elapsed: 100,
+  limit: 300,
+  caps: 0,
+  deaths: 0,
+  ...o,
+});
+
+describe('starsOf', () => {
+  it('gives nothing without the win', () => {
+    expect(starsOf(base({ outcome: 'loss', caps: 2 }))).toEqual([false, false, false]);
+    expect(starsOf(base({ outcome: 'draw' }))).toEqual([false, false, false]);
+  });
+  it('ctf: win, under half the clock, an own capture', () => {
+    expect(starsOf(base({ caps: 1 }))).toEqual([true, true, true]);
+    expect(starsOf(base({ caps: 0 }))).toEqual([true, true, false]);
+    expect(starsOf(base({ elapsed: 150, caps: 1 }))).toEqual([true, false, true]);
+    expect(starsOf(base({ elapsed: 149 }))[1]).toBe(true);
+    expect(starsOf(base({ elapsed: undefined }))[1]).toBe(false);
+  });
+  it('deathmatch: the third star allows two deaths', () => {
+    const d = (deaths: number) => starsOf(base({ mode: 'deathmatch', deaths }))[2];
+    expect([d(0), d(2), d(3)]).toEqual([true, true, false]);
+  });
+  it('survival: one fall for the second star, none for the third; the clock is no measure', () => {
+    const s = (deaths: number) => starsOf(base({ mode: 'survival', deaths, elapsed: 290 }));
+    expect(s(0)).toEqual([true, true, true]);
+    expect(s(1)).toEqual([true, true, false]);
+    expect(s(2)).toEqual([true, false, false]);
+  });
+  it('makes a mask', () => {
+    expect(maskOf([true, false, true])).toBe(5);
+    expect(maskOf([])).toBe(0);
+  });
+});
+
+const mem = () => {
+  const m = new Map<string, string>();
+  return {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+  };
+};
+const snap = (clock: number, down = 0, over = false) =>
+  ({
+    clock,
+    over,
+    flags: [],
+    players: [{ id: 1, down } as PlayerState],
+    score: [0, 0],
+  }) as unknown as Snapshot;
+const you = { id: 1, team: 0 };
+const end = (caps: number) => ({
+  t: 'end' as const,
+  score: [2, 0] as [number, number],
+  players: [{ id: 1, name: 'me', team: 0, caps, returns: 0, frags: 0 }],
+});
+
+describe('the stars in the XP events', () => {
+  it('adds a deed line a star earned, named by mode, and counts the falls from the snapshots', () => {
+    const p = createProfile(mem());
+    const ev = createXpEvents(createRun(p), p);
+    [300, 299, 200, 100].forEach(c => ev.snap(snap(c), you));
+    ev.snap(snap(90, 40), you);
+    ev.snap(snap(80, 30), you); // still the same fall
+    ev.snap(snap(70, 0, true), you); // over: ignored
+    const s = ev.end(end(1), you);
+    // Won in 220 s of 300 (no quick star), one own capture, one fall (no limit in ctf for it).
+    expect(s.stars.map(x => x.on)).toEqual([true, false, true]);
+    expect(s.lines.filter(l => l.label).map(l => l.label)).toEqual(['★ Mission accomplished', '★ Own capture']);
+    // The row of stars and the star lines come from the same mask.
+    expect(s.stars.filter(x => x.on).length).toBe(s.lines.filter(l => l.deed.startsWith('star')).length);
+    expect(p.xp()).toBe(XP.CAPTURE + XP.MATCH + XP.WIN + 2 * XP.STAR);
+  });
+  it('a fast win without a capture earns the clock star', () => {
+    const p = createProfile(mem());
+    const ev = createXpEvents(createRun(p), p);
+    ev.snap(snap(300), you);
+    ev.snap(snap(200), you);
+    expect(ev.end(end(0), you).stars.map(x => x.on)).toEqual([true, true, false]);
+  });
+});
+
+describe('the rank line', () => {
+  it('says where the bar stands between two thresholds', () => {
+    expect(barText(standing(1340))).toBe('1340 / 1800 XP to Lieutenant');
+    expect(barText(standing(6500))).toBe('6500 XP: top rank');
+  });
+});

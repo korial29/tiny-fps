@@ -7,12 +7,14 @@ import { viewOf } from './view';
 import type { View } from './view';
 
 /** A match settles once: the first of its end and its quit counts, a later call does nothing. */
-export const once = (settle: (won: boolean) => void): ((won: boolean) => void) => {
+export const once = (
+  settle: (won: boolean, stars: number) => void,
+): ((won: boolean, stars?: number) => void) => {
   let settled = false;
-  return w => {
+  return (w, stars = 0) => {
     if (!settled) {
       settled = true;
-      settle(w);
+      settle(w, stars);
     }
   };
 };
@@ -26,8 +28,8 @@ export const wonBy = (game: Pick<TinyFps, 'result' | 'you' | 'players'>): boolea
 };
 
 /** The conquest after a match, and the screen that tells it: the map replays the turn. */
-export const after = (c: Conquest, w: boolean): { c: Conquest; view: View } => {
-  const next = record(c, w);
+export const after = (c: Conquest, w: boolean, stars = 0): { c: Conquest; view: View } => {
+  const next = record(c, w, stars);
   return { c: next, view: viewOf('map', next) };
 };
 

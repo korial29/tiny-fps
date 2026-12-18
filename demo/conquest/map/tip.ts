@@ -9,6 +9,7 @@ import {
   RANK_SPREAD,
   streakBonus,
 } from '../../../src/client/conquest/data';
+import { glyphs } from '../../../src/client/conquest/stars';
 import { tierOf } from '../../../src/client/conquest/state';
 import type { Conquest } from '../../../src/client/conquest/types';
 import { RANK_MAX } from '../../../src/shared/rank/data';
@@ -32,6 +33,9 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
   const bonus = Math.round(streakBonus(c.streak) * 100);
   if (bonus > 0) {
     lines.push(`+${bonus} % XP (${c.streak} wins in a row)`);
+  }
+  if (c.stars?.[id]) {
+    lines.push(`Best: ${glyphs(c.stars[id])}`);
   }
   return lines;
 };

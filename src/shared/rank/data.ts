@@ -39,6 +39,12 @@ export const XP = {
    * below the rank already reached (addXp()).
    */
   LOSS: -20,
+  /**
+   * Each of a conquest match's three stars (profile/stars.ts), a line of the end screen. 50 XP, as
+   * a capture or a win is worth: a full three stars doubles a win's XP (the main session on the
+   * user's delegation, 2026-12-18).
+   */
+  STAR: 50,
 } as const;
 
 /**

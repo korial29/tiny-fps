@@ -79,6 +79,10 @@ export const WORDS = {
     win: 'Victory',
     streak: 'Winning streak',
     loss: 'Defeat',
+    // A star's line names its rule by mode (STAR_NAMES, stars.ts): these are the fall-back.
+    star1: '★ Mission accomplished',
+    star2: '★ Quick',
+    star3: '★ Flawless',
   },
 } as const;
 

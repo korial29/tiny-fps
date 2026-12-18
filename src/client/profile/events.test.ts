@@ -60,8 +60,9 @@ describe('the own deeds', () => {
     [0, 1, 2, 3].forEach(n => ev.wave(n));
     expect(p.xp()).toBe(2 * XP.WAVE);
     const sum = ev.end({ t: 'end', score: [0, 0], players: [], wave: 3, lost: false }, you);
-    expect(sum.lines.map(l => l.deed)).toEqual(['wave', 'match', 'win']);
-    expect(sum.total).toBe(3 * XP.WAVE + XP.MATCH + XP.WIN);
+    expect(sum.lines.map(l => l.deed)).toEqual(['wave', 'match', 'win', 'star1', 'star2', 'star3']);
+    // Nobody fell: the three stars of survival.
+    expect(sum.total).toBe(3 * XP.WAVE + XP.MATCH + XP.WIN + 3 * XP.STAR);
   });
 
   it('reads the result by mode', () => {

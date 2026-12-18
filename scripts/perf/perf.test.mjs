@@ -19,7 +19,7 @@ import {
   sceneryLod,
 } from './lod.mjs';
 import { deltas, eventLine, overlaps, regimes, row, table, text } from './report.mjs';
-import { CREATURES, affectedMaps, mapSpots, plan, quick } from './spots.mjs';
+import { CREATURES, affectedMaps, eventsIn, mapSpots, plan, quick } from './spots.mjs';
 import {
   aggregate,
   compare,
@@ -403,6 +403,31 @@ describe('spots', () => {
     const pitch = Math.atan2(dy, Math.hypot(dx, dz));
     expect(pitch).toBeLessThan(-0.3);
     expect(pitch).toBeGreaterThan(-1.25);
+  });
+
+  it('--hot is the quick profile: the hot spots, 5 s, events only by an attack; given flags win', () => {
+    const o = settle(parseArgs(['--hot']));
+    expect(o).toMatchObject({ hot: true, spots: ['hot'], secs: 5, events: 'attack', maps: MAP_NAMES });
+    const groups = plan(o);
+    expect(groups.map(g => [g.map, g.spots.map(s => s.name)])).toEqual([
+      ['tranquility', ['hot']],
+      ['landfall', ['hot']],
+      ['seraphfall', ['hot']],
+    ]);
+    // The events only where the hot spot stages a saber cut: Seraphfall.
+    expect(groups.map(g => [g.map, eventsIn(o.events, g)])).toEqual([
+      ['tranquility', false],
+      ['landfall', false],
+      ['seraphfall', true],
+    ]);
+    expect(settle(parseArgs(['--hot', '--secs', '10'])).secs).toBe(10);
+    expect(settle(parseArgs(['--hot', '--spots', 'base,hot'])).spots).toEqual(['base', 'hot']);
+    expect(settle(parseArgs(['--hot', '--no-events'])).events).toBe(false);
+    expect(settle(parseArgs(['--hot', '--maps', 'landfall'])).maps).toEqual(['landfall']);
+    // Without it, nothing changes.
+    expect(settle(parseArgs([]))).toMatchObject({ hot: false, secs: 10, events: true });
+    expect(eventsIn(true, groups[0])).toBe(true);
+    expect(eventsIn(false, groups[2])).toBe(false);
   });
 
   it('plans the hot spots alone, and the whole sweep with them, leaving Highline out of hot', () => {

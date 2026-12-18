@@ -127,3 +127,7 @@ export const quick = groups =>
       .filter(Boolean)
       .slice(0, 2),
   }));
+
+/** Whether a visit of `g` times the one-off events: `events` true, or 'attack' (--hot) where a spot stages one. */
+export const eventsIn = (events, g) =>
+  events === 'attack' ? g.spots.some(s => s.runners?.some(r => r.attack)) : !!events;

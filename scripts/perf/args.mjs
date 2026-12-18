@@ -20,6 +20,9 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --no-events           skip the one-off events (weapon switch, kill, death; a glory kill when one happens;
                         crawler and zombie: a crawler's burst, its latch, the zombie's rise and its talons)
   --shots               also save a picture of each spot to <out>/<stamp>/shots/ (to judge a camera by eye)
+  --hot                 the quick profile (about 10 min): the hot spot alone of each map that has one,
+                        --secs 5, the one-off events only where the hot spot stages an attack (Seraphfall's
+                        saber); flags given beside it win (--hot --secs 10 keeps 10)
   --list                print the spots and exit
   --out <dir>           reports go to <dir>/<stamp>/ (default .perf/)
   --port <n>            port of the server (default 5198)
@@ -38,6 +41,7 @@ const FLAGS = new Set([
   'no-events',
   'shots',
   'pixel',
+  'hot',
 ]);
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
 /** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */
@@ -99,7 +103,8 @@ export const settle = o => {
   return {
     maps: list(o.maps, MAP_NAMES, 'map'),
     mapsGiven: o.maps !== undefined && o.maps !== 'all',
-    spots: list(o.spots, SPOT_NAMES, 'spot'),
+    // --hot (2026-12-18, the user: a quick profile of about 10 min): its defaults, under the flags given.
+    spots: o.hot && o.spots === undefined ? ['hot'] : list(o.spots, SPOT_NAMES, 'spot'),
     target: o.target,
     map: o.map ?? 'highline',
     at: o.at && vec(o.at, 'at'),
@@ -107,12 +112,14 @@ export const settle = o => {
     yaw: o.yaw === undefined ? undefined : +o.yaw,
     cams: o.cams?.split(','),
     ref: o.ref,
-    secs: num('secs', 10, 1),
+    secs: num('secs', o.hot ? 5 : 10, 1),
     rounds: num('rounds', 2, 1),
     warmup: num('warmup', 1, 0),
     quick: !!o.quick,
     list: !!o.list,
-    events: !o['no-events'],
+    // 'attack': only in a visit whose spots stage an attack (eventsIn(), spots.mjs).
+    events: o['no-events'] ? false : o.hot ? 'attack' : true,
+    hot: !!o.hot,
     shots: !!o.shots,
     cache: !o['no-cache'],
     headless: !!o.headless,

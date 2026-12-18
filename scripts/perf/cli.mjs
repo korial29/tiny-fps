@@ -8,7 +8,7 @@ import { USAGE, parseArgs, settle } from './args.mjs';
 import { cacheFile, machine, readCache, writeCache } from './cache.mjs';
 import { text } from './report.mjs';
 import { visit } from './run.mjs';
-import { affectedMaps, plan, quick } from './spots.mjs';
+import { affectedMaps, eventsIn, plan, quick } from './spots.mjs';
 import { aggregate, disagree, median, medianEvents } from './stats.mjs';
 import { isDirty, resolveRef, shortSha } from '../shots/git.mjs';
 import { ensureRef } from '../shots/ref.mjs';
@@ -142,7 +142,7 @@ const main = async () => {
           url: servers[variant].url,
           group: versus && variant === 'base' ? { ...g, spots: g.twin } : g,
           secs: o.secs,
-          events: o.events && keep && !(versus && variant === 'base'),
+          events: eventsIn(o.events, g) && keep && !(versus && variant === 'base'),
           headless: o.headless,
           pixel: o.pixel,
           art: variant === 'base' ? o.baseArt : o.art,

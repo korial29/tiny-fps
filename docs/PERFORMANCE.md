@@ -849,6 +849,17 @@ npm run perf -- --quick --ref origin/master              # the touched map, two 
 npm run perf -- --maps all --pixel --ref origin/master  # the pixel-art mode (?pixel=1), base cached apart
 ```
 
+**Three levels (2026-12-18, the user: a trade between time and what a run tells).**
+
+- **Quick**, while iterating: `npm run perf -- --hot` (add `--pixel --art 1` or `--ref <sha>` as
+  needed). The `hot` spot alone of each map that has one, 5 s a spot, the one-off events only where
+  the hot spot stages an attack (Seraphfall's saber), the base from the cache. About 10 minutes, good
+  to about ±1 ms. Flags given beside it win (`--hot --secs 10`, `--hot --spots base,hot`).
+- **Targeted**, before a one-map PR: the changed map, its `hot` spot and one or two others, 10 s,
+  with the events (`--maps landfall --spots heavy,hot`). About 15 minutes.
+- **Full**, for shared render code or a decision that changes a default: every map and spot
+  (`--maps all`, with `--no-cache` for the decision). About 35 to 45 minutes.
+
 **Targeted runs** (`--target`): to test a detail in situation, close up and far away.
 
 - A **character** (`ninja`, `marine`, `hunter`, `xeno`, `astronaut`) is held on a map (`--map`, Highline

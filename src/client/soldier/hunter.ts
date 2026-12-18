@@ -11,6 +11,7 @@ import type { Quat } from '../rig';
 import { husk } from '../skin/gash';
 import { trunk } from '../skin/pose';
 import { ID, ORIGIN, mesh } from '../render/store';
+import { Verts } from '../verts';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { kit } from '../classes/kit';
@@ -58,6 +59,12 @@ export const cannonOf = (
   return [hinge, slerp(stowed, look, kit.hunter.folded(k))];
 };
 
+const AXES: Vec3[] = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+];
+
 /** The Hunter's joints this frame (hunterPose()), reused. */
 export const hunterAt: Vec3[] = [];
 
@@ -85,6 +92,12 @@ export const hunterSteps = (): (() => void)[] =>
         // in the frame of the first.
         () => [0, 1, 2, 3].forEach(lod => [0, 1].forEach(build => trunk(lod, build))),
         () => [0, 1, 2, 3].forEach(lod => husk(lod)),
+        // His harpoon's shell, slide and stock, far, near and in his own hands (2), not on the frame
+        // it first comes to hand (the user, 2026-12-18).
+        () =>
+          ([0, 1, 2] as const).forEach(lod =>
+            kit.hunter.drawHarpoon(new Verts(), lod, ORIGIN, AXES, 1, 1, true, 1, []),
+          ),
         () => {
           hunterWarmed = true;
         },

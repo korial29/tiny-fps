@@ -92,6 +92,8 @@ export const warmSteps = (
   plating,
   ...outfit(0),
   arms.rehearse,
+  // Every weapon held, far, near and in the own hands, through a reload (gun/warm.ts).
+  ...arms.armsSteps(),
   // The ninja's guard at its three levels (mask()'s far, near and close builds): the first ninja
   // seen near or close built his in a frame of the match, 130 ms on Landfall (2026-12-18).
   ...[

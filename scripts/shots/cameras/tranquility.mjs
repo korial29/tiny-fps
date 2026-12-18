@@ -63,10 +63,12 @@ export default {
         { d: 7, side: 1.5, swing: 0, attack: 'fire' },
       ],
     },
-    // The runners up close at red's camp (close), the look panning 30 degrees across them.
+    // The runners up close at red's camp (close: five 3 m ahead, running 0.5 m either way, written
+    // out so the scene replays alone with --cams), the look panning 30 degrees across them.
     tour_close: {
       ...free([80, 1.7, 266], [72, 1.7, 236]),
       move: { eye: [80, 1.7, 266], at: [88, 1.7, 236] },
+      runners: [-2.2, -1.1, 0, 1.1, 2.2].map(side => ({ d: 3, side, swing: 0.5 })),
     },
   },
   defaults: ['wide', 'camp_red', 'camp_blue', 'field'],

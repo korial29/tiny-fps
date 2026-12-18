@@ -3,6 +3,7 @@
 import type { Vec3 } from '../mesh';
 import { LAYERS } from './layers';
 import { BANKED, LOOPED, render } from './render';
+import { createPace } from './pace';
 import { MUSIC_RATE, music } from './music';
 import { RATE } from './synth';
 import { SOUND } from './sounds';
@@ -188,8 +189,6 @@ try {
 /** The announcer's volume (+6 dB on 2026-11-27, the user: heard over the match), and the music's share of its own under a line. */
 const SPEECH = 1.8;
 const DUCK = 0.35;
-/** The idle time (ms) left that a layer's render starts in (createAudio()'s idle()): most take less. */
-const IDLE_MS = 10;
 /**
  * A Hunter's mimicry: the speed (and so the pitch) of the line, the ring modulator's Hz and its
  * share of the mix, and the stutter: the seconds of the line's start said before it, and how often.
@@ -265,11 +264,12 @@ export const createAudio = (
   const ready: AudioBuffer[] = [];
   /** The layers rendered so far, in order: in the page's idle time from the start, the rest on unlock(). */
   let rendered = 0;
+  const pace = createPace(layers);
   const renderNext = () => {
     const id = rendered++;
     // bank() brings it, and may have already.
     if (!BANKED.includes(id)) {
-      const s = render(id, layers);
+      const s = pace.time(id, () => render(id, layers));
       ready[id] = buffer(LOOPED.includes(id) ? seam(s) : s);
     }
   };
@@ -278,12 +278,12 @@ export const createAudio = (
    * the first click of a match rendered them all in its event, a long task (the user, 2026-12-18).
    */
   const idle = (d: IdleDeadline) => {
-    while (!started && rendered < layers.length && d.timeRemaining() > IDLE_MS) {
+    while (!started && rendered < layers.length && pace.fits(d, rendered)) {
       renderNext();
     }
-    // Then the theme and the map's music (sing()), a piece at a time.
+    // Then the theme and the map's music (sing()), a piece at a time, in a period with no frame due.
     const tune = [theme, song].find(t => !tunes.has(t));
-    if (!started && rendered == layers.length && tune && d.timeRemaining() > IDLE_MS) {
+    if (!started && rendered == layers.length && tune && pace.fits(d)) {
       tunes.set(tune, tune());
     }
     if (!started && (rendered < layers.length || [theme, song].some(t => !tunes.has(t)))) {

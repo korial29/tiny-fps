@@ -94,4 +94,19 @@ describe('the sound before its first gesture (createAudio())', () => {
     a.play(1);
     expect(seen.sources).toBe(sung + 1);
   });
+
+  it('renders nothing ahead in a match’s idle time, the frames’ slack: all on unlock()', () => {
+    const { seen, Ctx } = fake();
+    vi.stubGlobal('AudioContext', Ctx);
+    const idle: ((d: { timeRemaining: () => number }) => void)[] = [];
+    vi.stubGlobal('requestIdleCallback', (f: (typeof idle)[0]) => idle.push(f));
+    const [song, theme] = [vi.fn(() => new Float32Array(3)), vi.fn(() => new Float32Array(2))];
+    const a = createAudio([[], []], [], song, [], theme);
+    for (let k = 0; k < 9 && idle.length; k++) {
+      idle.shift()!({ timeRemaining: () => 12 });
+    }
+    expect([seen.buffers, theme.mock.calls.length, song.mock.calls.length]).toEqual([0, 0, 0]);
+    a.unlock();
+    expect(seen.buffers).toBeGreaterThanOrEqual(2);
+  });
 });

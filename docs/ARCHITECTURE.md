@@ -1207,6 +1207,27 @@ team. An empty room starts from scratch. The client reads takes, drops, returns,
 captures and new matches off two snapshots in a row (`play/beats.ts`) for the banners
 and the sounds.
 
+### King of the hill
+
+(mode `zone`, `src/shared/zone/`, step 1 of the user's 2026-12-18 mode): two
+teams as in capture the flag, no flag (they stay home, undrawn and unmarked).
+One zone a map, `zoneOf(world)`: a cylinder of `ZONE_R` (6 m) from `ZONE_BELOW`
+(1 m) under its floor to `ZONE_H` (4 m) over it, at the middle of the two flag
+stands on the highest floor under it (the nearest floor within `ZONE_REACH` when
+that middle is a gap; every map in `MAPS` has a floor there that both teams'
+spawns reach on the nav, `zone.test.ts`). Each tick (`Ctf.tick`, host only) the
+zone is held by a team when a living player of it, not driving, is inside and
+none of the other; contested or empty scores nothing. The held whole seconds
+are the score: `Rules.scoreLimit` (90) of them win at once, and at
+`Rules.timeLimit` (300 s) the longer holder in whole seconds wins, a level time
+being a draw. On the wire the score bytes carry the seconds (255 at most) and
+the high nibble of the red flag's state byte carries `Snapshot.zone`, the
+holder plus one (`HOLD`: red, blue, contested, empty; 0 for no zone): no byte
+more. The roster says `mode: 'zone'`. The HUD fills a bar a team toward 90 s and
+says who holds the zone under the panels; a HUD mark points at it in the
+holder's colour (amber contested, white empty). Not in the public mode lists
+nor in conquest yet: `?game=zone` on the demo, `?mode=zone` on a server room.
+
 ### Movement
 
 (`physics.ts`, constants in `constants.ts`): `move()` is one step of a state

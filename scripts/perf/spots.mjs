@@ -43,7 +43,10 @@ export const mapSpots = map => {
       fov: FOV,
       ...(name === 'close' ? { runners: closeRunners(), lod: 'lod 3 (d<4), five runners' } : {}),
       ...(runners
-        ? { runners, lod: `${runnerLod(runners[0].d).name}${runners[0].attack ? `, a ${runners[0].attack} cut` : ''}` }
+        ? {
+            runners,
+            lod: `${runnerLod(runners[0].d).name}${runners[0].attack ? `, a ${runners[0].attack} cut` : ''}`,
+          }
         : {}),
       ...(ship ? { ship: true, lod: 'in a ship' } : {}),
     };

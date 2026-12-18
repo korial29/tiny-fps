@@ -407,7 +407,13 @@ describe('spots', () => {
 
   it('--hot is the quick profile: the hot spots, 5 s, events only by an attack; given flags win', () => {
     const o = settle(parseArgs(['--hot']));
-    expect(o).toMatchObject({ hot: true, spots: ['hot'], secs: 5, events: 'attack', maps: MAP_NAMES });
+    expect(o).toMatchObject({
+      hot: true,
+      spots: ['hot'],
+      secs: 5,
+      events: 'attack',
+      maps: MAP_NAMES,
+    });
     const groups = plan(o);
     expect(groups.map(g => [g.map, g.spots.map(s => s.name)])).toEqual([
       ['tranquility', ['hot']],

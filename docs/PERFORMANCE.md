@@ -775,8 +775,8 @@ earlier sessions wrote each time.
   - Tranquility `hot_ship`: the own player at the stick of red's first ship, hovering still 120 m over
     red's base, the nose down over the crater (`ship`: the page boards him and writes the ship's
     place, speed nil and attitude into every snapshot; the stick's input with no key holds it between).
-  The one-off events run at the last spot of a visit, so with `hot` in the run they are timed there
-  (in the ship on Tranquility). `--quick` still takes `heavy` and `close`.
+    The one-off events run at the last spot of a visit, so with `hot` in the run they are timed there
+    (in the ship on Tranquility). `--quick` still takes `heavy` and `close`.
 - **One-off events**, at the end of each visit, from the same match: a weapon switch (the wheel), a kill
   (the own player puts a bot down), the own death (his body and the kill camera). The cost is the worst
   CPU and GPU frame and the longest frame interval (the hitch) within 3 frames of the event. With

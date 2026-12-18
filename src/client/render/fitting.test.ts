@@ -66,7 +66,7 @@ describe('a roster runner, fitted at load (Renderer.wear(), soldier/rehearse.ts 
     const book = new Map<number, Runner>();
     const p: PlayerState = {
       ...STILL,
-      ...{ id, x: 4, y: 0, z: 2, vy: 0, yaw: 2, pitch: 0, ammo: 1 },
+      ...{ id, x: 4, y: 0, z: 2, vy: 0, yaw: 2, pitch: 0, ground: true, ammo: 1 },
     };
     animate(book, [p], 1 / 60, ROOM, undefined, [], new Map([[id, build]]), new Map([[id, look]]));
     const r = book.get(id)!;

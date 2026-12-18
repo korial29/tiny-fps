@@ -14,8 +14,8 @@ export const machine = () =>
  * The file a base's spot is kept in: `<sha>-<machine>-<target>-<map.spot>-<secs>-v<version>.json`.
  * A pixel-mode run (`--pixel`) adds `-pixel` before the extension, and `-art<n>` after it for a grain other than Coarse (2). The target places a different runner in each spot, so it is part of the key (`none` without one).
  */
-/** Bumped when the numbers change meaning: a cached base of an older version is never compared. v2: uncapped Chrome, GPU query ended before the canvas (2026-12-16). */
-export const CACHE_VERSION = 2;
+/** Bumped when the numbers change meaning: a cached base of an older version is never compared. v2: uncapped Chrome, GPU query ended before the canvas (2026-12-16); v3: the frame interval from the callbacks' start times over windows of 10, events with their frame (2026-12-18). */
+export const CACHE_VERSION = 3;
 
 export const cacheFile = (dir, sha, mach, target, spot, secs, pixel = false, art = 2) =>
   join(

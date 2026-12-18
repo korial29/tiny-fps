@@ -22,8 +22,14 @@ export interface Rec {
    * blit or post pass) to its end. Read on the odd frames only, where `gpu` is null: queries cannot nest.
    */
   canvas: (number | null)[];
-  /** Frame to frame, ms (the browser's rAF timestamps). */
+  /**
+   * Frame to frame, ms, from the browser's rAF timestamps: kept for the record only. Uncapped
+   * (--disable-frame-rate-limit), Chrome hands consecutive callbacks timestamps 0.1 ms apart in bursts,
+   * and under back-pressure ones a display refresh apart, whatever the frames cost (2026-12-18).
+   */
   dt: number[];
+  /** performance.now() as each recorded frame's callback starts: the frame interval is read from these. */
+  at: number[];
   draws: number[];
   verts: number[];
   /**
@@ -40,6 +46,7 @@ export const newRec = (): Rec => ({
   gpu: [],
   canvas: [],
   dt: [],
+  at: [],
   draws: [],
   verts: [],
   marks: [],
@@ -185,6 +192,7 @@ let last = 0;
 let frame = 0;
 window.requestAnimationFrame = cb =>
   raf(t => {
+    const now = performance.now();
     const rec = probe.rec;
     const d0 = draws;
     const v0 = verts;
@@ -238,6 +246,7 @@ window.requestAnimationFrame = cb =>
         rec.gpu.push(null);
         rec.canvas.push(null);
         rec.dt.push(dt);
+        rec.at.push(now);
         rec.draws.push(drew);
         rec.verts.push(verts - v0);
         if (ran) {
@@ -256,6 +265,7 @@ window.requestAnimationFrame = cb =>
         rec.gpu.push(null);
         rec.canvas.push(null);
         rec.dt.push(dt);
+        rec.at.push(now);
         rec.draws.push(drew);
         rec.verts.push(verts - v0);
       } else {

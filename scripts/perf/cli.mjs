@@ -9,7 +9,7 @@ import { cacheFile, machine, readCache, writeCache } from './cache.mjs';
 import { text } from './report.mjs';
 import { visit } from './run.mjs';
 import { affectedMaps, plan, quick } from './spots.mjs';
-import { aggregate, disagree, median } from './stats.mjs';
+import { aggregate, disagree, median, medianEvents } from './stats.mjs';
 import { isDirty, resolveRef, shortSha } from '../shots/git.mjs';
 import { ensureRef } from '../shots/ref.mjs';
 import { serveStatic, startVite } from '../shots/server.mjs';
@@ -204,14 +204,6 @@ const main = async () => {
       await visitAll(true, unsteady);
     }
 
-    const medianEvents = list =>
-      Object.fromEntries(
-        Object.keys(Object.assign({}, ...list)).map(n => {
-          const c = list.map(e => e[n]).filter(Boolean);
-          const g = c.map(x => x.gpu).filter(Number.isFinite);
-          return [n, { cpu: median(c.map(x => x.cpu)), gpu: g.length ? median(g) : null }];
-        }),
-      );
     const spots = groups.flatMap(g =>
       g.spots.map(s => ({
         id: idOf(g, s),
@@ -249,6 +241,13 @@ const main = async () => {
       events: Object.fromEntries(
         groups.map(g => [g.map, medianEvents(events.branch[g.map]?.list ?? [])]),
       ),
+      // The base's events, measured or cached, to give each event's delta (report.mjs).
+      ...(servers.base &&
+        !versus && {
+          baseEvents: Object.fromEntries(
+            groups.map(g => [g.map, medianEvents(events.base[g.map]?.list ?? [])]),
+          ),
+        }),
       firstDraw: Object.fromEntries(Object.entries(firsts).map(([m, a]) => [m, median(a)])),
       notes,
       raw: rounds,

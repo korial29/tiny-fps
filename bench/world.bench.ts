@@ -8,7 +8,7 @@ import { TIMEOUT } from './match';
 describe('world build', () => {
   for (const [name, def] of Object.entries(MAPS)) {
     test(name, { timeout: TIMEOUT }, async ({ bench }) => {
-      await bench('build', () => {
+      await bench(`build ${name}`, () => {
         build(def);
       }).run();
     });

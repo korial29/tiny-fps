@@ -57,11 +57,11 @@ const scene = (map: string, roles: readonly number[], count = 10) => {
 describe('match frame', () => {
   test('highline, marines and ninjas', { timeout: TIMEOUT }, async ({ bench }) => {
     const frame = scene('highline', [ROLE.MARINE, ROLE.NINJA]);
-    await bench('10 players', frame).run();
+    await bench('highline frame, 10 players', frame).run();
   });
 
   test('tranquility, astronauts, xenos and hunters', { timeout: TIMEOUT }, async ({ bench }) => {
     const frame = scene('tranquility', [ROLE.ASTRONAUT, ROLE.XENO, ROLE.HUNTER]);
-    await bench('10 players', frame).run();
+    await bench('tranquility frame, 10 players', frame).run();
   });
 });

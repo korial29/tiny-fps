@@ -19,18 +19,18 @@ describe('snapshot', () => {
     return { buf, snap };
   };
 
-  test('decode', { timeout: TIMEOUT }, async ({ bench }) => {
+  test('decode, 9 players', { timeout: TIMEOUT }, async ({ bench }) => {
     const { buf } = snapshot();
-    await bench(`${SNAPS} of 9 players`, () => {
+    await bench(`decode ${SNAPS} snapshots`, () => {
       for (let i = 0; i < SNAPS; i++) {
         decodeSnapshot(buf);
       }
     }).run();
   });
 
-  test('encode', { timeout: TIMEOUT }, async ({ bench }) => {
+  test('encode, 9 players', { timeout: TIMEOUT }, async ({ bench }) => {
     const { snap } = snapshot();
-    await bench(`${SNAPS} of 9 players`, () => {
+    await bench(`encode ${SNAPS} snapshots`, () => {
       for (let i = 0; i < SNAPS; i++) {
         encodeSnapshot(snap);
       }

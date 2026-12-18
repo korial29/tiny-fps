@@ -19,7 +19,7 @@ describe('Room.tick', () => {
   for (const [name, rules] of Object.entries(rooms)) {
     test(`${name}, 8 bots`, { timeout: TIMEOUT }, async ({ bench }) => {
       const { room } = match(rules);
-      await bench(`${TICKS} ticks`, () => {
+      await bench(`${name}, ${TICKS} ticks`, () => {
         for (let i = 0; i < TICKS; i++) {
           room.tick();
         }

@@ -660,7 +660,8 @@ program and the near-eye tiles. See rule 16 above.
 `bench/` holds Vitest benchmarks of the code that runs most, with no browser and no GPU: the host's
 `Room.tick()` with 8 bots on every map (and in deathmatch and survival), the snapshot's encode and
 decode, each map's world build, and the JavaScript of a match frame (runners animated and skinned,
-the own body, the upload copy). The CodSpeed workflow (`.github/workflows/codspeed.yml`) runs them
+the own body, the upload copy) and the client's prediction replaying 10 unacknowledged inputs
+(`predict.bench.ts`). The CodSpeed workflow (`.github/workflows/codspeed.yml`) runs them
 in CPU simulation on every pull request and on `master`, and its report on the pull request flags a
 benchmark that got slower against `master` (https://app.codspeed.io/korial29/tiny-fps).
 

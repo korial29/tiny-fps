@@ -21,5 +21,17 @@ export default {
     // At the tower's back edge (y 10, z -44), looking north down into the volcano's caldera and
     // its lava lake, the far ranges beyond.
     caldera: free([0, 11.7, -43.5], [0, -45, -130], 80),
+    // From the west gallery's edge over the floor, across the hall to the east stands along their
+    // length: the crowd calm 4 s, excited (1) 3 s, then its wave round the stands (palace/crowd.ts).
+    // Close on the east stands' front rows from over the gallery, 5 m off: the figures' arms.
+    crowd: free([22, 10, 22], [29, 9.5, 18], 60),
+    stands: {
+      ...free([12, 9.5, 33], [30, 9.5, 2], 65),
+      crowd: [
+        [0.01, 0.15],
+        [4, 1],
+        [7, 0.15, true],
+      ],
+    },
   },
 };

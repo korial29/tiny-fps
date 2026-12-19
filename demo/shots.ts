@@ -201,6 +201,8 @@ const turning = () => {
 };
 /** Seconds since the reset, for a camera's `then`. */
 let elapsed = 0;
+/** When the crowd's wave started (Fly.crowd), s on the fake clock. */
+let ola: number | undefined;
 let sway = createSway();
 /** The camera's feel (play/effects.ts) for an fp camera with `feel`, and the stumble it last saw. */
 let feel = createEffects();
@@ -235,7 +237,7 @@ const strikeRnd = () => (strikeNext() / LEHMER) * 2 - 1;
 let last: [Record<string, number | boolean>, number] = [{}, 0];
 const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   last = [set, speed];
-  [turnedYaw, turnedPitch, since, sway, elapsed] = [0, 0, 0, createSway(), 0];
+  [turnedYaw, turnedPitch, since, sway, elapsed, ola] = [0, 0, 0, createSway(), 0, undefined];
   [feel, stunned] = [createEffects(), 0];
   if (role === undefined) {
     return;
@@ -519,6 +521,13 @@ const step = (cam: Cam & Fly) => {
       } else {
         tracer.rockets.explode(p);
       }
+    }
+  }
+  for (const [t, excite, wave] of cam.crowd ?? []) {
+    if (was < t && elapsed >= t) {
+      ola = wave ? now / 1000 : ola;
+      // A tree from before has no setCrowd().
+      (rd as Partial<typeof rd>).setCrowd?.(excite, ola);
     }
   }
   let eye: Vec3;

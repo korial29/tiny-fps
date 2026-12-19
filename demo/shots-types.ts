@@ -42,6 +42,11 @@ export type Fly = {
   then?: [number, Record<string, number | boolean>];
   see?: 'xeno' | number;
   fx?: [number, 'smoke' | 'boom', Vec3][];
+  /**
+   * The map's crowd (Renderer.setCrowd(), the palace's stands): each [seconds after the reset, its
+   * excitement 0 to 1, true to start its wave then].
+   */
+  crowd?: [number, number, boolean?][];
   /** The runner wears the armour of this rank, as a ranked room's (armor/rank/); absent, the map's. */
   rank?: number;
   /** The runner dressed as another character than the page's (Config's role and body), for this camera. */

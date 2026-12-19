@@ -66,7 +66,6 @@ describe("a ranked marine's armour", () => {
 
   it('is a few hundred vertices far, more close', () => {
     const counts = HELMET_DETAIL.map((_, l) => combatHelmet([1, 0, 0], l).length / STRIDE);
-    console.log('helmet vertices by level', counts);
     expect(counts[0]).toBeLessThan(800);
     expect(counts[0]).toBeLessThan(counts[1]);
     expect(counts[1]).toBeLessThan(counts[2]);

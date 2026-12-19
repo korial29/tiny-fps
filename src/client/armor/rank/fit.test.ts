@@ -136,15 +136,6 @@ describe("the combat helmet's fit", () => {
         s => gap(tris, path(s)) - CHEEK.thick,
       );
       const chin = gap(tris, path(0.5)) - CHEEK.thick;
-      console.log(
-        who,
-        'strap least',
-        least.toFixed(4),
-        'chin',
-        chin.toFixed(4),
-        'line',
-        along.map(d => d.toFixed(4)).join(' '),
-      );
       expect(least).toBeGreaterThan(0.0005);
       expect(chin).toBeLessThan(0.0045);
       expect(Math.max(...along)).toBeLessThan(0.006);
@@ -159,7 +150,6 @@ describe("the combat helmet's fit", () => {
         const near = headOf(build, s).filter(t => t.a[1] < 0.02);
         least = Math.min(least, ...ps.map(p => gap(near, p)));
       });
-      console.log(who, 'run strap least', least.toFixed(4));
       expect(least).toBeGreaterThan(0.0005);
     });
 
@@ -170,7 +160,6 @@ describe("the combat helmet's fit", () => {
       const ds = ps.map(p => [gap(tris, p), ...p]);
       const least = Math.min(...ds.map(d => d[0]));
       const wide = Math.max(...ps.map(p => Math.abs(p[0])));
-      console.log(who, 'guard least', least.toFixed(4), 'half width', wide.toFixed(4));
       expect(least).toBeGreaterThan(0.003);
       expect(wide).toBeLessThan(0.112);
     });

@@ -4,7 +4,6 @@
 //
 // ?map=highline|landfall|tranquility|seraphfall  ?bots=24 (bots besides the hero, every class)
 // ?look=pixel|classic and ?art= as the game reads them (options/pixel.ts); P switches in play.
-// ?fog=<k> scales the map's fog density (below).
 // Controls in the tactics view: WASD or the arrows or the window's edges pan, Q/E turn, the wheel
 // zooms, the right button dragged turns and tilts, the left one dragged pans. The hero stands
 // still meanwhile (his keys and mouse go to the camera). Tab: the hero's eyes, Tab again: back.
@@ -21,6 +20,7 @@ import {
   BASES_MARGIN,
   DRAG_TURN,
   EDGE,
+  FOG,
   FOV_ADD,
   MARGIN,
   PAN,
@@ -43,14 +43,6 @@ const q = new URLSearchParams(location.search);
 const map = mapKey(q.get('map') ?? undefined);
 const bots = Math.max(0, Math.floor(+(q.get('bots') ?? 24)));
 const def = MAPS[map];
-// ?fog=0.4 scales the map's fog density for the visit (the renderer reads it once, at its start):
-// seen from 40 to 70 m up through the whole of Highline's haze the city washes out. The room never
-// reads the fog. The hero's eyes get the thinner fog too.
-const fogScale = +(q.get('fog') ?? 1);
-if (def.fog && fogScale !== 1) {
-  def.fog = [def.fog[0], def.fog[1], def.fog[2], def.fog[3] * fogScale];
-}
-
 /** The fights' level: the flags' mean height. */
 const level = (def.teams[0].base[1] + def.teams[1].base[1]) / 2;
 /** Where the target may go: the brushes' box within the bases' box widened (the sea and the street stay out). */
@@ -84,7 +76,7 @@ overview.at = () => {
   }
   const { pov, yaw, pitch } = eyeOf(cam);
   const area = Math.max(SUN_AREA, SHADOW_SPAN * cam.h);
-  return { pov, yaw, pitch, fov: FOV_ADD, at: [cam.x, cam.y, cam.z], area };
+  return { pov, yaw, pitch, fov: FOV_ADD, at: [cam.x, cam.y, cam.z], area, fog: FOG };
 };
 
 /** The runners' teams by id, from the room's roster (refreshed each second). */

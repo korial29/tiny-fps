@@ -139,4 +139,5 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   }
   overhead.at = o?.at;
   overhead.area = o?.area;
+  overhead.fog = o?.fog;
 };

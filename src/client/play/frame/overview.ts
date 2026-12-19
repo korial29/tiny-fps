@@ -16,6 +16,8 @@ export interface Overview {
   /** The ground point looked at, metres: the sun's shadow window is centred there, `area` metres a side. */
   at: [number, number, number];
   area: number;
+  /** The fog's density is times this. */
+  fog: number;
 }
 
 export const overview: {

@@ -28,3 +28,5 @@ export const OUTLINE = '#14161c';
 export const HERO_COLOR = '#ffd23f';
 /** The sun's shadow window in the tactics view: centred on the target, this many heights a side, SUN_AREA at least. */
 export const SHADOW_SPAN = 2.6;
+/** The fog's density in the tactics view, times the map's: from 70 m up Highline's haze washed the city out. The hero's eyes keep the map's. */
+export const FOG = 0.35;

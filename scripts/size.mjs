@@ -476,7 +476,11 @@ const LAZY = {
   // 33,792 B: +512 B for Highline's terraces and climbing jumps (gen/highline/tiers.ts, the climb links;
   // 33,317 B measured locally, about 1.5 KB over master, room left for CI's 300 B; raised under 3 KB
   // without asking, the user's rule of 2026-12-10, 2026-12-18); before 33,280 B.
-  generators: 33_792,
+  // 35,328 B: +1,536 B for the VIP's route check (gen/index.ts routed(): the route on the nav, vip/route.ts,
+  // that the conquest's uprising escort asks of each generated map; +1,708 B, 35,025 B measured locally
+  // over 33,317 B on master, room left for CI's 300 B; raised under 3 KB without asking, the user's rule
+  // of 2026-12-10, 2026-12-19). Before 33,792 B.
+  generators: 35_328,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

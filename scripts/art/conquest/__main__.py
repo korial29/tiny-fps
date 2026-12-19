@@ -71,6 +71,7 @@ export const STORY_H = %d;
 export const STORY_KEYS =
   '%s';
 """ % (w, h, KEYS)
+        sizes = []
         for name, paint in PICTURES:
             if name in names:
                 im = paint().im
@@ -80,10 +81,10 @@ export const STORY_KEYS =
                 palette, pixels = coded(im)
                 const = (name.split('-', 1)[1] if name.startswith(('intro', 'advisor', 'briefing')) else name).replace('-', '_').upper()
                 ts += "export const %s: ModePicture = [\n  '%s',\n  '%s',\n];\n" % (const, palette, pixels)
-                # A picture at its own size (the realistic pilot at 960 x 360, the user, 2026-12-19):
-                # its width and height beside it; the others are STORY_W x STORY_H.
-                if im.size != (w, h):
-                    ts += "export const %s_SIZE = [%d, %d] as const;\n" % (const, *im.size)
+                sizes.append((const, im.size))
+        # Each picture's own size (the realistic redraw at 960 x 360 goes picture by picture, the
+        # user, 2026-12-19); STORY_W x STORY_H stays the old pictures' 480 x 180.
+        ts += "export const SIZES = {\n%s} as const;\n" % ''.join("  %s: [%d, %d],\n" % (n, *sz) for n, sz in sizes)
         with open(os.path.join(folder, file + '.ts'), 'w') as f:
             f.write(ts)
         print(file, 'gzip', len(gzip.compress(ts.encode(), 9)))

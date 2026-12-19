@@ -85,11 +85,12 @@ def soldier(armour, visor=None):
 
 
 def shadowed(armour):
-    """A soldier seen from behind against the light: his plates in their darkest step, the rest
-    near black, no face."""
+    """A soldier seen from behind against the light: his plates in their two darkest steps, the rest
+    near black, no face. The plates once took only the darkest step and NIGHT, which left the
+    player's colour unreadable on his own soldiers once recoloured (review, 2026-12-19)."""
     return [
         (lambda r, g, b, u, v: v < 0.135, [NIGHT[0], NIGHT[1]], 0.1, 0.7),
-        (lambda r, g, b, u, v: r > 70 and r > g * 1.3 or min(r, g, b) > 170, [NIGHT[1], armour[0]], 0.3, 0.8),
+        (lambda r, g, b, u, v: r > 70 and r > g * 1.3 or min(r, g, b) > 170, [armour[0], armour[0], armour[1]], 0.3, 0.8),
         (ANY, [NIGHT[0], NIGHT[1]], 0.02, 0.6),
     ]
 

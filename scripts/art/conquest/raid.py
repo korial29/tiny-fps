@@ -64,7 +64,20 @@ def rift(p, rnd):
 def outpost(p, rnd):
     """Our outpost on the rise: a steel wall with spikes, a tower with its searchlight, our banner."""
     rise = poly((330, IH), (360, 112), (400, 100), (480, 96), (480, IH))
-    p.tone(rise, PLAIN, lambda x, y: 0.35 - (y - 96) / 200 + 0.12 * fbm(x / 6, y / 6, 8), 0.5)
+    # The rise was one flat dark slab, a quarter of the picture with nothing in it (review,
+    # 2026-12-19): its slope now catches the moon in patches, rocks and stakes stand on it.
+    p.tone(rise, PLAIN, lambda x, y: 0.6 - (y - 96) / 130 + 0.4 * fbm(x / 12, y / 7, 8), 0.6)
+    p.pxs([(x, y) for x, y in rise if (x, y - 1) not in rise], '#5a6890')  # the moon on its crest
+    for x, y, r in ((372, 132, 6), (410, 150, 9), (452, 124, 5), (466, 164, 8), (388, 168, 5)):  # rocks
+        rock = ell(x - r, y - r * 0.6, x + r, y + r * 0.5)
+        p.tone(rock, PLAIN, lambda a, b, x=x, y=y, r=r: 0.85 - (b - y + r * 0.6) / (r * 1.4) - (a - x) / (r * 3), 0.4)
+        p.pxs([(a, b) for a, b in rock if (a, b - 1) not in rock and a < x + r // 2], '#5a6890')
+        outline(p, rock, PLAIN[0])
+    for x, y in ((356, 142), (398, 128), (430, 146), (424, 112), (470, 138)):  # sharpened stakes against the swarm
+        p.line([(x, y), (x - 6, y - 8)], PLAIN[0], 3)
+        p.line([(x, y), (x - 6, y - 8)], STEELW[3])
+        p.line([(x - 1, y), (x - 6, y - 7)], STEELW[4])
+        p.px(x - 6, y - 8, '#8a94b4')
     wall = set()
     for x in range(372, 480, 6):
         wall |= box(x, 80 + (x % 4 == 0), x + 5, 104)

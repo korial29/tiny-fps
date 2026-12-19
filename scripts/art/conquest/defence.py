@@ -9,7 +9,7 @@ from scene import Scene, box, ell, poly
 
 from .brief_kit import (FIRE, IH, IW, OURS, SMOKE, THEIRS, blast, column, drone, fbm, flag, flame, hedgehog, muzzle, puff,
                         ridge, sandbags, shadowed, sky, soldier, tip, tracer, trooper)
-from .kit import GOLD, LIGHT, outline, ring
+from .kit import GOLD, LIGHT, outline, rimlight, ring
 
 NIGHTFALL = ['#080610', '#100a18', '#1a0e20', '#2a1226', '#3e182a', '#58202c', '#782c2c']
 HILLS = ['#0c0810', '#160e16', '#22141a', '#30181c']
@@ -90,8 +90,10 @@ def intro_defence():
     dark = shadowed(OURS)
     guns = []
     for ref, x, y, h in (('aim_f', 84, 100, 70), ('aim_q', 256, 104, 66), ('aim_f', 360, 100, 72)):
-        body = trooper(p, ref, x, y, h, dark, rim=FIRE[1], side=(0, -1))
-        p.pxs([(a, b) for a, b in body if (a, b - 1) not in body and (a, b - 2) not in body], FIRE[2])
+        body = trooper(p, ref, x, y, h, dark, rim=FIRE[2], side=(0, -1))
+        p.pxs([(a, b) for a, b in body if (a, b - 1) not in body and (a, b - 2) not in body], FIRE[3])
+        rimlight(p, body, FIRE[1], (1, 0), 3)  # the flare's glow on their sides too (review, 2026-12-19)
+        rimlight(p, body, FIRE[1], (-1, 0), 3)
         guns.append(body)
     bags = sandbags(p, -6, IW + 6, 142, 8, BAGS, w=14, hh=5)
     p.fill(box(0, 176, IW - 1, IH - 1), BAGS[0])

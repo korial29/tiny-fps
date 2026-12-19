@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CRACK, SEAM } from './data';
-import { arc, chip, crack, dab, ink, inked, line, rivets } from './stroke';
+import { arc, chip, crack, dab, ink, inked, line, rivets, stain, streak } from './stroke';
 
 const sum = (w: Float32Array) => w.reduce((a, b) => a + b, 0);
 
@@ -88,6 +88,47 @@ describe('drawn strokes', () => {
     expect(sum(k.w.subarray(0, 28 * n))).toBe(0);
     const ends = k.w[32 * n + 42] + k.w[32 * n + 21];
     expect(ends).toBeLessThan(2 * k.w[42 * n + 32]);
+  });
+
+  it('runs a streak from its start, fading and narrowing toward its end, never behind it', () => {
+    const n = 128;
+    const k = ink(n);
+    streak(
+      k,
+      64,
+      20,
+      Math.PI / 2,
+      60,
+      6,
+      { width: 2, weight: 0, wobble: 0.5, wave: 14, gap: 0 },
+      19,
+    );
+    const row = (j: number) => sum(k.w.subarray(j * n, (j + 1) * n));
+    expect(row(22)).toBeGreaterThan(2);
+    expect(row(22)).toBeGreaterThan(row(50));
+    expect(row(50)).toBeGreaterThan(row(76));
+    // Nothing above its start, nor past its length.
+    expect(sum(k.w.subarray(0, 17 * n))).toBe(0);
+    expect(sum(k.w.subarray(84 * n))).toBe(0);
+    // Drips side by side, of their own lengths: wider near its start than toward its end.
+    const wide = (j: number) => k.w.subarray(j * n, (j + 1) * n).filter(w => w > 0.1).length;
+    expect(wide(24)).toBeGreaterThan(5);
+    expect(wide(24)).toBeGreaterThan(wide(60));
+  });
+
+  it('stains a layer’s colour by the ink, tinted by the texel, its alpha and other layers untouched', () => {
+    const n = 4;
+    const px = new Uint8ClampedArray(2 * n * n * 4).fill(200);
+    const k = ink(n);
+    k.w[5] = 1;
+    k.w[6] = 0.5;
+    stain(px, 1, k, 1, [60, 60, 60], 0.5, 0.5);
+    const o = (n * n + 5) * 4;
+    // Full ink: the colour halfway from 60 to the texel's 200 scaled by 0.5, so 80.
+    expect([...px.subarray(o, o + 4)]).toEqual([80, 80, 80, 200]);
+    expect(px[o + 4]).toBe(140);
+    expect(px.subarray(0, n * n * 4).every(v => v == 200)).toBe(true);
+    expect(px[(n * n + 4) * 4]).toBe(200);
   });
 
   it('mixes a channel toward the ink by the weight', () => {

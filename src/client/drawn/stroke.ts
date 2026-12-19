@@ -219,3 +219,67 @@ export const arc = (
 
 /** Channel c (0-255) of a texel mixed toward the ink's channel `to` by weight w (0 to 1). */
 export const inked = (c: number, w: number, to: number) => c + (to - c) * w;
+
+/**
+ * A run-off stain (2026-12-19, Landfall's rust): from (x, y), heading `heading` (radians), a few
+ * drips side by side across `width` texels, each of its own length up to `length`, swaying by the
+ * pen's wobble and narrowing and fading toward its end, as rust runs down from a seam or a rivet.
+ */
+export const streak = (
+  k: Ink,
+  x: number,
+  y: number,
+  heading: number,
+  length: number,
+  width: number,
+  p: Pen,
+  s: number,
+  a = 1,
+) => {
+  const drips = Math.max(1, Math.round(width / p.width));
+  const cx = Math.cos(heading);
+  const cy = Math.sin(heading);
+  for (let d = 0; d < drips; d++) {
+    const o = drips == 1 ? 0 : (d / (drips - 1) - 0.5) * (width - p.width);
+    const l = length * (0.45 + 0.55 * hash(d, 0, s));
+    const waves = Math.max(1, Math.round(l / p.wave));
+    for (let t = 0; t <= l; t += 0.5) {
+      const f = t / l;
+      const off = o + p.wobble * (2 * along((t * waves) / l, 0, s + d, waves) - 1);
+      dab(
+        k,
+        x + cx * t - cy * off,
+        y + cy * t + cx * off,
+        (p.width / 2) * (1 - 0.5 * f),
+        a * (1 - f) ** 0.7,
+      );
+    }
+  }
+};
+
+/**
+ * Mixes layer `l` of `px` (RGBA layers of n x n texels, as render/textures.ts makes them) toward
+ * the colour `rgb` (0-255) by the ink's weight times `a`; the colour takes `tint` of the texel's
+ * own times `shade`, so a stroke reads as drawn on what it lies on. Colour only: alpha (the height)
+ * stays.
+ */
+export const stain = (
+  px: Uint8ClampedArray,
+  l: number,
+  k: Ink,
+  a: number,
+  rgb: number[],
+  tint: number,
+  shade: number,
+) => {
+  const { n, w } = k;
+  for (let t = 0; t < n * n; t++) {
+    const m = w[t] * a;
+    if (m > 0) {
+      const o = (l * n * n + t) * 4;
+      for (let c = 0; c < 3; c++) {
+        px[o + c] = inked(px[o + c], m, rgb[c] + (shade * px[o + c] - rgb[c]) * tint);
+      }
+    }
+  }
+};

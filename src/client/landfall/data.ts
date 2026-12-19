@@ -1,6 +1,7 @@
 // Landfall's sand, sea, far island, charred lumps and smoke in numbers (docs/BEACH.md), by the
 // file that reads them; the reaches its renderer draws to are constants.ts'. Its layers' codes are
 // here, which both the geometry and the shader read. Metres unless said.
+import type { Pen } from '../drawn/stroke';
 
 // --- shore.ts, water.ts and glsl.ts ---
 
@@ -86,3 +87,58 @@ export const RUIN_MARK = -1000;
  * their top over the ground; the share missing, a fern growing in one; how far a slab sinks or tilts.
  */
 export const FLAG = { side: 2.2, gap: 0.02, bevel: 0.04, top: 0.05, missing: 0.15, sink: 0.05 };
+
+// --- drawn.ts: strokes in the beach's metal and wood ---
+//
+// The user, 2026-12-19 (Highline's hand-drawn detail, #937, and Tranquility's, #941, carried to
+// Landfall after a painted-comic reference): the debris' and the wreck's metal (TEX.METAL, the
+// heaps' plates; TEX.STEEL, the containers, the girders and the panels' sides) gets inked seams,
+// rivet rows, a few scratches, chips along its seams and a few rust streaks; the wood (TEX.WOOD:
+// the crates, the poles, the logs) grain strokes, inked plank seams and butt joints, and a knot or
+// two. This takes back, on Landfall only, 2026-11-27's "no more bolted metal, uniform and modern:
+// no rivets, no rust" (render/textures.ts METAL): the wreck is old scrap on a beach. Sand, sea,
+// foliage, rocks and the hull's own paint (hulk/paint.ts HULL, drawn by the shader) stay bare.
+// Colour only, on Landfall's own copy of the shared layers. Texels: 128 over a 2 m tile, 64 a metre.
+
+/** The metal's seams: about 4 cm wide, swaying by under a texel, lifting off now and then. */
+export const BEACH_SEAM: Pen = { width: 2.6, weight: 0.45, wobble: 0.8, wave: 40, gap: 0.14 };
+/** A scratch, and a knot's rings: a texel wide, a little wavy, never lifting. */
+export const BEACH_SCRATCH: Pen = { width: 1.1, weight: 0.4, wobble: 0.35, wave: 10, gap: 0 };
+/** The wood's grain: under 3 cm wide, wavy, lifting often, so it reads as broken strokes. */
+export const GRAIN: Pen = { width: 1.8, weight: 0.35, wobble: 0.6, wave: 18, gap: 0.3 };
+/** A plank's seam or butt joint: a little finer than the metal's. */
+export const PLANK_SEAM: Pen = { width: 2, weight: 0.4, wobble: 0.6, wave: 30, gap: 0.1 };
+/** Rust's drips: about 3.5 cm wide, wavy, never lifting (stroke.ts streak()). */
+export const DRIP: Pen = { width: 2.2, weight: 0, wobble: 0.5, wave: 14, gap: 0 };
+/**
+ * How far each stroke mixes toward the ink where it is full: the plates' (METAL) and the brushed
+ * steel's seams and rivets, the scratches, the chips, the plank seams, the grain, the knots, and
+ * the rust toward its colour.
+ */
+export const BEACH_INK = {
+  plate: 0.72,
+  steel: 0.55,
+  scratch: 0.4,
+  chip: 0.7,
+  plank: 0.7,
+  grain: 0.55,
+  knot: 0.8,
+  rust: 0.75,
+};
+/** How much of the surface's own colour (scaled by the shade) the ink takes: brown, tinted by what it lies on. */
+export const [BEACH_TINT, BEACH_SHADE] = [0.3, 0.35];
+/** Rust: an orange-brown, taking a little of the metal's own colour. */
+export const RUST_RGB = [132, 66, 30];
+export const [RUST_TINT, RUST_SHADE] = [0.2, 0.6];
+/** Rivets each side of a seam: this far off it, this far apart, this radius (metres): the plates', then the steel's (sparser, on every other seam). */
+export const PLATE_RIVETS = [0.05, 0.16, 0.018];
+export const STEEL_RIVETS = [0.04, 0.24, 0.016];
+/** A 2 m tile's scratches, chips along the seams, rust streaks (each up to RUST_RUN metres long and RUST_WIDE across): the plates', then the steel's. */
+export const PLATE_MARKS = { scratches: 3, chips: 4, rust: 2 };
+export const STEEL_MARKS = { scratches: 3, chips: 3, rust: 2 };
+export const [RUST_RUN, RUST_WIDE] = [0.6, 0.1];
+/** Which way down runs on the steel's tile, radians: toward -u, as the containers wear it upright (hulk/debris.ts CASE; seen on the debrisclose camera). */
+export const STEEL_DOWN = Math.PI;
+/** The wood's grain strokes a plank (each 0.4 to 1.1 m long) and its knots a tile (rings of 5 and 8 cm round a dark core). */
+export const [GRAIN_STROKES, KNOTS] = [2, 2];
+export const KNOT_RINGS = [0.05, 0.08];

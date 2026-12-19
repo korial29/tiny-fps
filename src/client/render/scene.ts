@@ -123,7 +123,8 @@ export type Decor = {
   station?: StationLook;
   /**
    * The map's own copy of the shared layers (render/textures.ts), drawn over when its chunk loads
-   * and uploaded instead of them: Tranquility's inked panels (moonbase/drawn.ts, 2026-12-19).
+   * and uploaded instead of them: Tranquility's inked panels (moonbase/drawn.ts, 2026-12-19),
+   * Landfall's inked metal and wood (landfall/drawn.ts, 2026-12-19).
    */
   layers?: Uint8ClampedArray;
   motes?: (def: Pick<WorldDef, 'fires'>) => (out: Out, eye: Vec3, fwd: Vec3, now: number) => void;

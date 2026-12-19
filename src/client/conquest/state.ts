@@ -2,6 +2,7 @@
 // new Conquest, and the page saves it (store.ts).
 import { generator } from '../../shared/gen/registry';
 import { hash } from '../../shared/maths/hash';
+import type { GameMode } from '../../shared/mode';
 import type { Rules } from '../../shared/types';
 import { won } from './outcome';
 import {
@@ -18,13 +19,15 @@ import {
   NEIGHBOURS,
   NEUTRAL,
   OFFERS,
+  POOLS,
   RANK_SPREAD,
   SKILLS,
   SURVIVE_WAVES,
   TERRITORIES,
   TIER_AT,
+  ZONE_HOLD,
 } from './data';
-import { expand, event, give, held, stands } from './enemy';
+import { expand, event, give, held, modeFrom, stands } from './enemy';
 import { nemesisRules } from './nemesis';
 import { pick, sample } from './rand';
 import { withStars } from './stars';
@@ -140,11 +143,12 @@ export const attack = (c: Conquest, id: string): Conquest => {
     return c;
   }
   const enemy = c.owners[id];
+  const next = structuredClone(c);
   const pending: Pending =
     enemy == NEUTRAL
-      ? { territory: id, kind: 'attack', mode: 'deathmatch' }
+      ? { territory: id, kind: 'attack', mode: modeFrom(next, POOLS.neutral) }
       : { territory: id, kind: 'attack', mode: 'ctf', enemy };
-  return { ...structuredClone(c), phase: 'fight', offered: [], pending };
+  return { ...next, phase: 'fight', offered: [], pending };
 };
 
 /** The result of the pending match (`stars`: the mask it earned, stars.ts), then the enemy phase after an attack or the next turn after a defence. */
@@ -159,6 +163,7 @@ export const record = (c0: Conquest, win: boolean, stars = 0): Conquest => {
     c.looks = { ...c.looks, [regionOf(p.territory)]: look };
   }
   c.pending = undefined;
+  c.lastMode = p.mode;
   // Wins in a row: the next match's XP bonus (STREAK_XP). A defeat remembers the streak it ended.
   c.broke = win ? 0 : c.streak;
   c.streak = win ? c.streak + 1 : 0;
@@ -290,6 +295,14 @@ const spreadOf = (c: Conquest): number[] =>
 export const isCapital = (p: Pending): boolean =>
   p.kind == 'attack' && p.enemy !== undefined && CAPITAL[p.enemy] == p.territory;
 
+/** The score that wins a match, by mode (survival has waves instead). */
+const LIMITS: Record<GameMode, number> = {
+  ctf: CAPTURES,
+  deathmatch: FRAGS,
+  survival: 0,
+  zone: ZONE_HOLD,
+};
+
 /** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */
 export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
   const p = c.phase == 'fight' ? c.pending : undefined;
@@ -312,7 +325,7 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       ...nemesisRules(c, botRolesOf(c, p)?.foes),
       ...(p.mode == 'survival'
         ? { waves: SURVIVE_WAVES }
-        : { scoreLimit: p.mode == 'deathmatch' ? FRAGS : CAPTURES, timeLimit: MATCH_TIME }),
+        : { scoreLimit: LIMITS[p.mode], timeLimit: MATCH_TIME }),
     }
   );
 };

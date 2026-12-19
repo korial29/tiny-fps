@@ -13,6 +13,7 @@ import { axis, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import { quadTris } from '../render/prims/quad';
+import { HOLD, ZONE_R } from '../../shared/zone/data';
 import { ringQuads } from '../render/prims/ring';
 import type { Out } from '../verts';
 
@@ -51,6 +52,8 @@ export const teamRgb = (team: number): number[] => {
 export interface CtfScene {
   bases: readonly Vec3[];
   flags: readonly FlagDraw[];
+  /** King of the hill's zone, when the room plays it: its foot and who holds it (HOLD, Snapshot.zone). */
+  zone?: { at: Vec3; holder: number };
   /** Each team's gun rack, where it has one, and the health packs that are there to take. */
   racks?: readonly (Vec3 | undefined)[];
   /** Each team's katana rack, where it has one. */
@@ -184,6 +187,50 @@ export const base = (out: Out, at: Vec3, rgb: number[], t: number) => {
   const from = out.length;
   ring(out, [at[0], at[1] + RING, at[2]], FLAG_REACH - 0.16, FLAG_REACH, rgb);
   glow(out, from, GLOW * (0.75 + 0.25 * Math.sin(t * 3)));
+};
+
+/** The ring's colour of a contested zone: amber. */
+const CONTESTED = [1, 0.7, 0.15];
+
+/** The zone ring's vertices, built once for a place and a colour (zoneRing()). */
+let zoneMesh: { key: string; v: Float64Array } | undefined;
+
+/**
+ * King of the hill's zone at `at` (its foot, zoneOf()): a glowing ring of ZONE_R on the ground, in
+ * the colour of the team that holds it (`holder` as HOLD says; `team` gives a team's colour),
+ * white when nobody does and amber when both teams are in. It pulses faster when contested.
+ * Drawn every frame, so it allocates nothing: the ring's vertices are built when the holder or the
+ * place changes (a few times a match) and copied, with the pulse's brightness, into `out`.
+ */
+export const zoneRing = (
+  out: Out,
+  at: Vec3,
+  holder: number,
+  team: (t: number) => number[],
+  t: number,
+) => {
+  const key = `${holder},${at[0]},${at[1]},${at[2]}`;
+  if (zoneMesh?.key !== key) {
+    const rgb =
+      holder === HOLD.CONTESTED ? CONTESTED : holder === HOLD.EMPTY ? [1, 1, 1] : team(holder);
+    const made: number[] = [];
+    ring(made, [at[0], at[1] + RING, at[2]], ZONE_R - 0.3, ZONE_R, rgb);
+    zoneMesh = { key, v: Float64Array.from(made) };
+  }
+  const { v } = zoneMesh;
+  const k = GLOW * (0.75 + 0.25 * Math.sin(t * (holder === HOLD.CONTESTED ? 8 : 3)));
+  const from = out.length;
+  const a = room(out, v.length);
+  for (let i = 0; i < v.length; i++) {
+    a[from + i] = v[i];
+  }
+  for (let i = 0; i < v.length; i += STRIDE) {
+    a[from + i + 6] *= k;
+    a[from + i + 7] *= k;
+    a[from + i + 9] *= k;
+    a[from + i + 8] = -2;
+  }
+  out.length = from + v.length;
 };
 
 /**

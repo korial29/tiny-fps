@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { IDLE } from '../../../../test/teams';
 import { RULES } from '../../../shared/constants/core';
 import { FLAG } from '../../../shared/types';
 import { createHud } from '../create';
 import type { Hud } from '../types';
 import { SCOREBAR_CSS } from './css';
+import { scoreLimitOf, setLook, setScoreLimit, setZoneAt, zoneHeld } from '../../survival/look';
 import { zoneLine } from './view';
 import { HOLD, ZONE_SCORE } from '../../../shared/zone/data';
 
@@ -74,13 +75,27 @@ describe('the capture the flag score bar', () => {
   });
 });
 
+describe('the zone the client draws', () => {
+  it('is the foot of the roster with the holder of the snapshot, none before either is known', () => {
+    setZoneAt(undefined);
+    expect(zoneHeld(HOLD.RED)).toBeUndefined();
+    setZoneAt([1.5, 2, -3.25]);
+    expect(zoneHeld(undefined)).toBeUndefined();
+    expect(zoneHeld(HOLD.BLUE)).toEqual({ at: [1.5, 2, -3.25], holder: HOLD.BLUE });
+    setZoneAt(undefined);
+  });
+});
+
 describe('the king of the hill score bar', () => {
   let screen: HTMLElement;
   let hud: Hud;
   beforeEach(() => {
+    setLook('zone');
+    setScoreLimit(undefined);
     screen = document.createElement('div');
     hud = createHud(screen);
   });
+  afterEach(() => setLook('ctf'));
   const who = (id: number) => `P${id}`;
   const nav = () => screen.querySelector('nav')!;
   const spans = () => [...screen.querySelectorAll<HTMLElement>('nav span')];
@@ -93,6 +108,21 @@ describe('the king of the hill score bar', () => {
     expect(bars).toEqual([`${45 / ZONE_SCORE}`, `${9 / ZONE_SCORE}`]);
     expect(spans().map(s => s.querySelector('data')!.textContent)).toEqual(['45', '9']);
     expect(spans().map(s => s.classList.contains('lead'))).toEqual([true, false]);
+  });
+
+  it('takes the limit of the room from the roster: 60 s of zone, 2 captures', () => {
+    setScoreLimit(60);
+    hud.match({ ...IDLE, zone: HOLD.RED, score: [45, 9] }, who);
+    const bars = spans().map(s => s.querySelector('code')!.style.getPropertyValue('--f'));
+    expect(bars).toEqual([`${45 / 60}`, `${9 / 60}`]);
+    expect(screen.querySelector<HTMLElement>('nav time')!.dataset.to).toBe('60');
+    expect(SCOREBAR_CSS).toContain('content:"HOLD " attr(data-to) "S"');
+    setScoreLimit(2);
+    hud.match(IDLE, who);
+    expect(screen.querySelector<HTMLElement>('nav time')!.dataset.to).toBe('2');
+    expect(nav().style.getPropertyValue('--l')).toBe('2');
+    setScoreLimit(undefined);
+    expect(scoreLimitOf()).toBe(ZONE_SCORE);
   });
 
   it('says who holds the zone under the panels, in place of the flags', () => {

@@ -5,7 +5,7 @@ import type { World } from '../../shared/world';
 import type { Body } from '../body/types';
 import type { Tracer } from '../beams';
 import type { Effects } from '../play/effects';
-import { base, flag, teamRgb } from '../flag/flag';
+import { base, flag, teamRgb, zoneRing } from '../flag/flag';
 import { hasFlags, isFfa } from '../survival/look';
 import type { CtfScene } from '../flag/flag';
 import type { Vec3 } from '../mesh';
@@ -142,6 +142,9 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       arms.drawDrops(v);
       // A deathmatch has no flag base either.
       (isFfa() ? [] : (ctf?.bases ?? [])).forEach((at, team) => base(v, at, teamRgb(team), now));
+      if (ctf?.zone) {
+        zoneRing(v, ctf.zone.at, ctf.zone.holder, teamRgb, now);
+      }
       racks(
         v,
         ctf?.racks,

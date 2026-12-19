@@ -34,6 +34,7 @@ export const ADVICE = {
   counter: 'The enemy has struck back and wants it back. Hold the line, commander!',
   raid: 'Xenomorphs are crawling out of the rift and heading for our land. Hold them off!',
   uprising: 'The people we conquered have risen against us. Put the rebellion down.',
+  zone: 'The fight is for one patch of ground. Take the zone, keep the enemy out of it, and watch the clock.',
 } as const;
 
 /** The advisor's line after wins in a row, and after a defeat that ended three or more (2026-12-18). */

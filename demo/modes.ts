@@ -2,6 +2,7 @@
 // pixel-art picture, what the mode is in a few lines and a short story under it. Picking one goes
 // on to the maps.
 import { DEATHMATCH_TIME, FRAG_LIMIT } from '../src/shared/deathmatch';
+import type { GameMode } from '../src/shared/mode';
 import { paint } from './art';
 import { ART_H, ART_W, CTF, DEATHMATCH, SURVIVAL } from './mode-art';
 import type { ModePicture } from './mode-art';
@@ -21,6 +22,20 @@ type Mode = {
   lore: string;
   picture: ModePicture;
 };
+
+/**
+ * Every game mode's name, zone included: a Record over GameMode, so that a new mode fails to compile
+ * until it is named. The cards below are what the title page offers (king of the hill has none yet).
+ */
+const NAMES: Record<GameMode, string> = {
+  ctf: 'Capture the flag',
+  survival: 'Survival',
+  deathmatch: 'Deathmatch',
+  zone: 'King of the hill',
+};
+
+/** The name of a mode by its key; an unknown key is shown as it is. */
+export const modeName = (key: string): string => NAMES[key as GameMode] ?? key;
 
 export const MODES: Mode[] = [
   {

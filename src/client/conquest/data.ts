@@ -200,7 +200,13 @@ export const CAPTURES = 2;
 /** Deathmatch's match is won at this many frags. */
 export const FRAGS = 10;
 
-/** The clock of capture the flag and deathmatch, in seconds. */
+/**
+ * King of the hill's match is won at this many seconds held (Rules.scoreLimit in zone), shorter
+ * than the mode's own ZONE_SCORE for the conquest's pace.
+ */
+export const ZONE_HOLD = 60;
+
+/** The clock of capture the flag, deathmatch and the zone, in seconds. */
 export const MATCH_TIME = 300;
 
 /**
@@ -237,7 +243,7 @@ export const BOTS: Readonly<Record<GameMode, readonly number[]>> = {
   ctf: [4, 6, 8], // 2 v 2, 3 v 3, 4 v 4
   deathmatch: [4, 6, 8],
   survival: [8, 8, 8], // 3 allies against the waves, always
-  zone: [4, 6, 8], // king of the hill: no conquest fight plays it yet (its bots come in step 2)
+  zone: [4, 6, 8], // king of the hill, two teams as in capture the flag
 };
 
 /**
@@ -248,3 +254,15 @@ export const BOTS: Readonly<Record<GameMode, readonly number[]>> = {
  */
 export const LOOK_STRIDE = 0x632be5ab;
 export const LOOK_TRIES = 16;
+
+/**
+ * The modes a match may draw by its situation (the user, 2026-12-18; step 3 of the zone): a neutral
+ * attack deathmatch or zone, a rival's counter-attack capture the flag or zone. Other matches have
+ * one mode: a rival's attack and a capital's stay capture the flag (an assassination mode comes
+ * later), a raid survival, an uprising deathmatch. The draw is seeded and never gives the mode of
+ * the conquest's previous match when the pool has another (Conquest.lastMode).
+ */
+export const POOLS = {
+  neutral: ['deathmatch', 'zone'],
+  counter: ['ctf', 'zone'],
+} as const satisfies Record<string, readonly GameMode[]>;

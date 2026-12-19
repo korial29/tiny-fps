@@ -3,7 +3,8 @@ import { FLAG_REACH, TEAM_COLOR } from '../../shared/constants/core';
 import { STILL } from '../../shared/physics';
 import { FLAG, TEAM } from '../../shared/types';
 import type { FlagState, PlayerState } from '../../shared/types';
-import { POLE, base, flag, flagDraws, teamRgb, tri } from './flag';
+import { HOLD, ZONE_R } from '../../shared/zone/data';
+import { POLE, base, flag, flagDraws, teamRgb, tri, zoneRing } from './flag';
 import type { FlagDraw } from './flag';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -163,6 +164,35 @@ describe('base', () => {
     const levels = [0, 0.3, 0.6, 0.9, 1.2].map(bright);
     expect(Math.max(...levels) / Math.min(...levels)).toBeGreaterThan(1.2);
     expect(bright(0)).toBe(bright(0));
+  });
+});
+
+describe('zoneRing', () => {
+  const ring = (holder: number) => draw(out => zoneRing(out, AT, holder, teamRgb, 0));
+  const glowing = (holder: number) => ring(holder).filter(v => v.layer === -2);
+
+  it('is a glowing ring on the ground out to the zone radius', () => {
+    const vs = glowing(HOLD.RED);
+    expect(vs.length).toBeGreaterThan(30);
+    expect(Math.max(...vs.map(v => Math.hypot(v.p[0] - AT[0], v.p[2] - AT[2])))).toBeCloseTo(
+      ZONE_R,
+      6,
+    );
+    for (const v of vs) {
+      expect(v.p[1]).toBeGreaterThan(AT[1]);
+      expect(v.p[1]).toBeLessThan(AT[1] + 0.1);
+    }
+  });
+
+  it('wears the holder colour, white when empty and amber when contested', () => {
+    const [r, b, white, amber] = [HOLD.RED, HOLD.BLUE, HOLD.EMPTY, HOLD.CONTESTED].map(
+      h => glowing(h)[0].rgb,
+    );
+    expect(r[0]).toBeGreaterThan(r[2]);
+    expect(b[2]).toBeGreaterThan(b[0]);
+    expect(Math.abs(white[0] - white[2])).toBeLessThan(1e-6);
+    expect(amber[0]).toBeGreaterThan(amber[1]);
+    expect(amber[1]).toBeGreaterThan(amber[2] * 2);
   });
 });
 

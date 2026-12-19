@@ -129,8 +129,11 @@ describe('the briefing', () => {
 
   it('words each mode’s goal', () => {
     expect(
-      (['deathmatch', 'survival', 'ctf'] as const).map(m => objectiveOf(m).split(' ')[0]),
-    ).toEqual(['Finish', 'Hold', 'Score']);
+      (['deathmatch', 'survival', 'ctf', 'zone'] as const).map(m => objectiveOf(m).split(' ')[0]),
+    ).toEqual(['Finish', 'Hold', 'Score', 'Hold']);
+    expect(objectiveOf('zone')).toBe(
+      'Hold the zone alone for 60 s, or longer than them when the clock runs out. A draw is a defeat.',
+    );
   });
 });
 

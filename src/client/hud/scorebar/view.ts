@@ -3,10 +3,10 @@
 // in survival the wave and the clock; in deathmatch the clock, the chips being deathmatch/board.ts's;
 // in king of the hill the same panels, each with a bar filling toward ZONE_SCORE seconds held, and
 // under them who holds the zone.
-import { RULES, TEAM_NAME } from '../../../shared/constants/core';
+import { TEAM_NAME } from '../../../shared/constants/core';
 import { FLAG } from '../../../shared/types';
-import { HOLD, ZONE_SCORE } from '../../../shared/zone/data';
-import { isFfa, isNeutral, teamColor, waveOf } from '../../survival/look';
+import { HOLD } from '../../../shared/zone/data';
+import { isFfa, isNeutral, scoreLimitOf, teamColor, waveOf } from '../../survival/look';
 import { set } from '../dom';
 import { clock } from '../format';
 import type { Hud } from '../types';
@@ -14,12 +14,11 @@ import { LATE } from './data';
 
 type Match = Parameters<Hud['match']>[0];
 
-/** A team panel's pieces: the name, the pips (--n of RULES.scoreLimit lit) and the score. */
+/** A team panel's pieces: the name, the pips (--n of the limit lit) and the score. */
 const panel = (el: HTMLElement, team: number) => {
   const name = document.createElement('b');
   name.textContent = TEAM_NAME[team].toUpperCase();
   const [pips, score] = [document.createElement('code'), document.createElement('data')];
-  pips.style.setProperty('--l', `${RULES.scoreLimit}`);
   el.replaceChildren(name, pips, score);
   el.className = '';
   return { pips, score };
@@ -43,6 +42,7 @@ export const createScorebar = (bar: HTMLElement) => {
   const smalls = [...bar.querySelectorAll<HTMLElement>('small')];
   const teams = [red, blue];
   let panels: ReturnType<typeof panel>[] | undefined;
+  let shown = 0;
   // The panels' names and pips take the colour; the flag lines only their pennant and, taken, their fill.
   teams.forEach((el, k) => (el.style.color = teamColor(k)));
   [...teams, ...smalls].forEach((el, i) => el.style.setProperty('--c', teamColor(i % 2)));
@@ -77,16 +77,23 @@ export const createScorebar = (bar: HTMLElement) => {
         return;
       }
       panels ??= teams.map(panel);
+      const limit = scoreLimitOf();
+      if (limit !== shown) {
+        // The room's limit (the roster's): the pips' count and the clock's caption.
+        shown = limit;
+        bar.style.setProperty('--l', `${limit}`);
+        time.dataset.to = `${limit}`;
+      }
       const lead = Math.sign(m.score[0] - m.score[1]);
       panels.forEach(({ pips, score }, k) => {
         set(score, `${m.score[k]}`);
-        pips.style.setProperty('--n', `${Math.min(m.score[k], RULES.scoreLimit)}`);
+        pips.style.setProperty('--n', `${Math.min(m.score[k], limit)}`);
         teams[k].classList.toggle('lead', lead === (k ? -1 : 1));
       });
       if (m.zone !== undefined) {
         const zone = m.zone;
         panels.forEach(({ pips }, k) =>
-          pips.style.setProperty('--f', `${Math.min(m.score[k] / ZONE_SCORE, 1)}`),
+          pips.style.setProperty('--f', `${Math.min(m.score[k] / limit, 1)}`),
         );
         smalls.forEach((el, k) => {
           const [text, cls] = zoneLine(zone, k);

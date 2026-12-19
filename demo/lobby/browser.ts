@@ -1,5 +1,5 @@
 import { MAPS } from '../../src/shared/maps';
-import { MODES } from '../modes';
+import { modeName } from '../modes';
 import { parseRooms, roomsUrl } from './rooms';
 import type { RoomRow } from './rooms';
 
@@ -25,8 +25,6 @@ export type BrowserParts = {
   /** Runs after each ask with whether the server answered. */
   reachable?: (ok: boolean) => void;
 };
-
-const modeName = (key: string) => MODES.find(m => m.key == key)?.name ?? key;
 
 const rowOf = (room: RoomRow, server: string, join: BrowserParts['join']) => {
   const li = document.createElement('li');

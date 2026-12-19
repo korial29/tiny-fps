@@ -23,13 +23,13 @@ describe('conquest enemy phase', () => {
     expect(grab.has('expand')).toBe(true);
   });
 
-  it('draws a counter-attack in ctf on a territory bordering the rival, and a loss gives it away', () => {
+  it('draws a counter-attack in ctf or zone on a territory bordering the rival, and a loss gives it away', () => {
     const c = seeded('counter', seed => begin(ROLE.MARINE, 0, seed));
     const p = c.pending!;
-    expect(p.mode).toBe('ctf');
+    expect(['ctf', 'zone']).toContain(p.mode);
     expect(c.owners[p.territory]).toBe(ROLE.MARINE);
     expect(NEIGHBOURS[p.territory].some(n => c.owners[n] == p.enemy)).toBe(true);
-    expect(rulesOf(c)).toMatchObject({ mode: 'ctf' });
+    expect(rulesOf(c)).toMatchObject({ mode: p.mode });
     expect(rulesOf(c)).not.toHaveProperty('waves');
     const won = record(c, true);
     expect(factionOf(won, p.territory)).toBe(ROLE.MARINE);

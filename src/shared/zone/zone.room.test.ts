@@ -6,11 +6,11 @@ import { SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { ROOFTOPS } from '../map';
 import { STILL } from '../physics';
 import { Room } from '../room';
-import type { PlayerState } from '../types';
+import type { PlayerState, Rules } from '../types';
 import { ARENA, join, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { HOLD, ZONE_SCORE, ZONE_TIME } from './data';
-import { zoneOf } from '.';
+import { zoneOf } from './place';
 
 const setup = (def = ROOFTOPS) => {
   const room = new Room({ mode: 'zone' }, def);
@@ -62,6 +62,28 @@ describe('Room: king of the hill', () => {
     const end = red.texts.find(m => m.t === 'end');
     expect(end).toMatchObject({ t: 'end', score: [ZONE_SCORE, 0] });
     expect(snap(red).over).toBe(true);
+  });
+
+  it('tells the score limit in the roster: the mode default, or the rules (a conquest)', () => {
+    const limits = (rules: Partial<Rules>) => {
+      const c = join(new Room(rules, ROOFTOPS));
+      return roster(c).scoreLimit;
+    };
+    expect(limits({ mode: 'zone' })).toBe(ZONE_SCORE);
+    expect(limits({ mode: 'zone', scoreLimit: 60 })).toBe(60);
+    expect(limits({ scoreLimit: 2 })).toBe(2);
+  });
+
+  it('tells the foot of the zone in the roster, to the centimetre, on a hand-made and a generated map', () => {
+    const cm = (v: number) => Math.round(v * 100) / 100;
+    const generated = [
+      new Room({ mode: 'zone', map: 'highline' }),
+      new Room({ mode: 'zone', map: 'seraphfall', seed: 39595 }),
+    ];
+    for (const room of [new Room({ mode: 'zone' }, ROOFTOPS), ...generated]) {
+      expect(roster(join(room)).zone).toEqual(zoneOf(room.world).map(cm));
+    }
+    expect(roster(join(new Room({}, ARENA)))).not.toHaveProperty('zone');
   });
 
   it('has no zone outside its mode', () => {

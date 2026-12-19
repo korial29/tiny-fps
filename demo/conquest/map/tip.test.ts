@@ -20,7 +20,9 @@ describe('the target tip', () => {
     const text = l.join('|');
     expect(l.length).toBeGreaterThanOrEqual(2);
     expect(l[1]).toMatch(/foes? · rank 3-6$/);
-    expect(l[0]).toBe('Mercenaries deathmatch');
+    expect(l[0]).toBe('Mercenaries deathmatch or zone');
+    expect(targetLines({ ...c, lastMode: 'deathmatch' }, free, 5)[0]).toBe('Mercenaries zone');
+    expect(targetLines({ ...c, lastMode: 'zone' }, free, 5)[0]).toBe('Mercenaries deathmatch');
     expect(text).not.toContain('XP');
   });
 

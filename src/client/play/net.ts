@@ -44,7 +44,7 @@ import type { createTaunts } from './taunt';
 import type { createTracer } from '../beams';
 import type { createWatch } from './watch';
 import { rocketOf } from '../../shared/rocket/shells';
-import { setWave } from '../survival/look';
+import { setScoreLimit, setWave, setZoneAt } from '../survival/look';
 import type { XpEvents } from '../profile/events';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, setKin } from '../survival/crawler/kin';
@@ -282,6 +282,8 @@ export const createNet = (
     if (m?.t == 'roster') {
       st.roster = m.players;
       setWave(m.wave ?? 0);
+      setScoreLimit(m.scoreLimit);
+      setZoneAt(m.zone);
       xp?.wave(m.wave ?? 0);
       setKin(m.players);
       st.colors = new Map(st.roster.map(p => [p.id, p.color]));

@@ -13,7 +13,8 @@ import { FLAG, TEAM, TEX } from '../types';
 import { build } from '../world';
 import type { World } from '../world';
 import { HOLD, ZONE_BELOW, ZONE_H, ZONE_R, ZONE_SCORE, ZONE_TIME } from './data';
-import { holderOf, inZone, zoneOf } from '.';
+import { holderOf, inZone } from '.';
+import { zoneOf } from './place';
 
 /** A slab at y = 1, red's stand at x = -20 and blue's at x = 20: the zone stands at the origin. */
 const world = build({

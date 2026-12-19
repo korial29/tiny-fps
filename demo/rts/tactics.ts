@@ -8,13 +8,14 @@ import { TICK_HZ } from '../../src/shared/constants/core';
 import { ashore, navOf } from '../../src/shared/nav';
 import type { Vec3 } from '../../src/shared/nav';
 import type { Room } from '../../src/shared/room';
+import { grant } from '../../src/shared/rank';
 import { EV } from '../../src/shared/types';
 import type { PlayerState } from '../../src/shared/types';
 import { command } from './commander';
-import { COMMAND_EVERY, HELD_DOWN, POINT_R, WIN_HOLD } from './data';
+import { COMMAND_EVERY, DROP_RANK, HELD_DOWN, POINT_R, WIN_HOLD } from './data';
 import { capture, majority, pointsOf, winnerOf } from './points';
 import type { Point } from './points';
-import { centreOf, ordersOf, squadsOf } from './squads';
+import { centreOf, ordersOf, squadsOf, staged } from './squads';
 import type { Command, Squad } from './squads';
 
 /** Ticks between two refreshes of the fighters' orders (a follower's ring moves with the hero). */
@@ -63,12 +64,24 @@ export const createTactics = (room: Room, map: string, { commander = true } = {}
   };
   const heroTeam = () => (hero === undefined ? 0 : (byId.get(hero)?.info.team ?? 0));
 
+  /** The commands whose squad has regrouped short of its point (squads.ts staged()). */
+  const grouped = new WeakSet<Command>();
+
+  /** Every fighter armed with his class's loadout at DROP_RANK, as dropped in (rank/index.ts grant()). */
+  const arm = () => {
+    for (const p of room.players()) {
+      grant(p.state, { ...room.kit(p), rank: DROP_RANK });
+    }
+  };
+
   /** The fighters' orders afresh from their squads' commands. */
   const refresh = () => {
     room.orders.clear();
     for (const sq of squads) {
       const led = possessed && hero !== undefined && sq.ids.includes(hero);
-      const s: Squad = led ? { ...sq, command: { kind: 'follow', lead: hero! } } : sq;
+      const s: Squad = led
+        ? { ...sq, command: { kind: 'follow', lead: hero! } }
+        : { ...sq, command: staged(sq, alive, points, grouped) };
       for (const [id, o] of ordersOf(room.world, s, alive, led ? hero : undefined)) {
         room.orders.set(id, o);
       }
@@ -85,6 +98,7 @@ export const createTactics = (room: Room, map: string, { commander = true } = {}
     result = undefined;
     dead.clear();
     goingTo.clear();
+    arm();
     squads = squadsOf(
       room.players().map(p => ({ id: p.info.id, team: p.info.team, state: p.state })),
       hero,

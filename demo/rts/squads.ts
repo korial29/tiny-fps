@@ -6,7 +6,7 @@ import type { Vec3 } from '../../src/shared/nav';
 import type { Order } from '../../src/shared/bot/order';
 import type { PlayerState } from '../../src/shared/types';
 import type { World } from '../../src/shared/world';
-import { LEASH, RUSH, RUSH_REPLAN, SLOT_R, SQUAD_ROLES, SQUAD_SIZE, SQUADS } from './data';
+import { REGROUP, RUSH, RUSH_REPLAN, SLOT_R, STAGE, SQUAD_ROLES, SQUAD_SIZE, SQUADS } from './data';
 
 /** What a squad was told: go and hold a spot, go for an enemy, hold where each stands, follow the hero. */
 export type Command =
@@ -23,7 +23,7 @@ export interface Squad {
   /** Its fighters' ids, the hero first in his. */
   ids: number[];
   command: Command;
-  /** Aggressive: it chases what it fights; defensive: it stays within LEASH of its spot. */
+  /** Aggressive: it chases what it fights; defensive: it shoots on its way but never leaves it. */
   aggressive: boolean;
 }
 
@@ -106,7 +106,7 @@ export const ordersOf = (
   const out = new Map<number, Order>();
   const up = upOf(sq, alive).filter(id => id !== skip);
   const c = sq.command;
-  const stance = sq.aggressive ? { chase: true } : { leash: LEASH };
+  const stance = sq.aggressive ? { chase: true } : {};
   const lead = c.kind === 'follow' ? alive(c.lead) : undefined;
   up.forEach((id, k) => {
     if (c.kind === 'hold') {
@@ -138,4 +138,33 @@ export const ordersOf = (
     });
   });
   return out;
+};
+
+/**
+ * Ground Control's regroup (lot 1c, 2026-12-19): a squad sent onto a point the enemy holds stops
+ * STAGE metres short of it, its fighters gathering round the first of them up, until all stand
+ * within REGROUP of him; then it goes in, and does not stop again for that command (`grouped`).
+ * The command it plays now: its own, or a move to its leader's place.
+ */
+export const staged = (
+  sq: Squad,
+  alive: (id: number) => PlayerState | undefined,
+  points: readonly { at: Vec3; owner: number }[],
+  grouped: WeakSet<Command>,
+): Command => {
+  const c = sq.command;
+  if (c.kind !== 'move' || grouped.has(c)) {
+    return c;
+  }
+  const held = points.some(p => p.at === c.at && p.owner === 1 - sq.team);
+  const up = sq.ids.map(alive).filter(p => !!p);
+  const lead = up[0];
+  if (!held || !lead || Math.hypot(lead.x - c.at[0], lead.z - c.at[2]) > STAGE) {
+    return c;
+  }
+  if (up.every(p => Math.hypot(p.x - lead.x, p.z - lead.z) <= REGROUP)) {
+    grouped.add(c);
+    return c;
+  }
+  return { kind: 'move', at: [lead.x, lead.y, lead.z] };
 };

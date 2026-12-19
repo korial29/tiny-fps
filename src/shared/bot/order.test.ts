@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHASE, leashed, orderGoal } from './order';
+import { CHASE, orderGoal } from './order';
 import type { Order } from './order';
 import type { Seen } from './types';
 import { Room } from '../room';
@@ -33,16 +33,6 @@ describe('orderGoal', () => {
     expect(orderGoal(o, [seen(4, 20, 10)], 4)).toEqual({ goal: [20, 0, 10], why: 'order chase' });
     expect(orderGoal(o, [seen(4, 10 + CHASE + 1, 10)], 4).why).toBe('order');
     expect(orderGoal(o, [seen(4, 20, 10)], -1).why).toBe('order');
-  });
-});
-
-describe('leashed', () => {
-  it('holds a defensive bot off a fight beyond its leash, never an aggressive one', () => {
-    const p = { ...rest(), x: 20, z: 10 };
-    expect(leashed({ to: [10, 0, 10], leash: 8 }, p)).toBe(true);
-    expect(leashed({ to: [14, 0, 10], leash: 8 }, p)).toBe(false);
-    expect(leashed({ to: [10, 0, 10] }, p)).toBe(false);
-    expect(leashed(undefined, p)).toBe(false);
   });
 });
 

@@ -3,7 +3,6 @@
 // is the order's instead of the flags'. Inert when unset: no order, the bot plays as before. Pure,
 // no DOM, no Node API.
 import type { Vec3 } from '../nav';
-import type { PlayerState } from '../types';
 import { at, flat } from './geometry';
 import type { Seen } from './types';
 
@@ -14,11 +13,10 @@ export interface Order {
   foe?: number;
   /**
    * Aggressive: it chases the enemy it fights, up to CHASE metres from `to`, and comes back once he
-   * is down or gone. Defensive (false): it never leaves `to` for a fight.
+   * is down or gone. Defensive (false): it never leaves its way to `to` for a fight. Either way it
+   * shoots at what it sees, as any bot, and returns fire (lot 1c, 2026-12-19, after Ground Control).
    */
   chase?: boolean;
-  /** Defensive: it fights only while it stands within this many metres of `to`; beyond, it walks back. */
-  leash?: number;
   /**
    * Ticks after which its way is planned afresh, off a leg (a squad catching up with a leader who
    * moves: the way to where he was goes stale). Absent: the bot's own replanning.
@@ -54,10 +52,6 @@ export const orderGoal = (
   }
   return { goal: o.to, why: 'order' };
 };
-
-/** Whether a defensive bot stands too far from its spot to fight: it walks back first. */
-export const leashed = (o: Order | undefined, p: PlayerState): boolean =>
-  o?.leash !== undefined && flat(p.x, p.z, o.to[0], o.to[2]) > o.leash;
 
 /** Whether a goal's `why` is a commander's order's: its way is the quickest, not a route to spread over. */
 export const ordered = (why: string): boolean => why.startsWith('order');

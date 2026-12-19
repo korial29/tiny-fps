@@ -49,7 +49,7 @@ import { FOLLOW, WARD, astray, holds, leaderOf } from './follow';
 import { at, flat, keysFor, turn } from './geometry';
 import { BotBoss } from './boss/goal';
 import type { BotView, Intent, Sight } from './types';
-import { leashed, stale } from './order';
+import { stale } from './order';
 import { HOP } from './zone/data';
 import { inZone } from '../zone';
 
@@ -269,10 +269,7 @@ export class Bot extends BotBoss {
     const move = this.pilot(p);
     // An escort whose owner is past the leash runs back to him rather than fight; so does an
     // officer in flight who is not cornered (assassination/goal.ts).
-    const fight = this.fight(
-      s,
-      move.free && !(lead && astray(p, lead)) && !this.flees(s) && !leashed(s.order, p),
-    );
+    const fight = this.fight(s, move.free && !(lead && astray(p, lead)) && !this.flees(s));
     if (!fight) {
       this.pitch = 0;
       // The carrier turns at once: a swing would cost him the sprint as he runs for it.

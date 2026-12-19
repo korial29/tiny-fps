@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { Room } from '../../src/shared/room';
 import { spawn } from '../../src/shared/physics';
 import type { PlayerState } from '../../src/shared/types';
-import { LEASH, SLOT_R, SQUAD_ROLES } from './data';
-import { centreOf, ordersOf, slot, squadsOf } from './squads';
+import { SLOT_R, SQUAD_ROLES } from './data';
+import { centreOf, ordersOf, slot, squadsOf, staged } from './squads';
 import type { Member } from './squads';
 
 const world = new Room({ map: 'highline' }).world;
@@ -51,7 +51,8 @@ describe('squads', () => {
     expect(new Set(places.map(p => p.join())).size).toBe(4);
     sq.aggressive = false;
     sq.command = { kind: 'attack', at: DAIS, foe: 9 };
-    expect([...ordersOf(world, sq, alive).values()][0]).toMatchObject({ foe: 9, leash: LEASH });
+    expect([...ordersOf(world, sq, alive).values()][0]).toMatchObject({ foe: 9 });
+    expect([...ordersOf(world, sq, alive).values()][0]).not.toHaveProperty('chase');
   });
 
   it('keeps a place off a roof’s edge on the spot itself', () => {
@@ -70,5 +71,40 @@ describe('squads', () => {
     const o = ordersOf(world, sq, id => (id === sq.ids[3] ? undefined : alive(id)), 0);
     expect([...o.keys()]).toEqual(sq.ids.slice(1, 3));
     expect(centreOf(sq, () => undefined)).toBeUndefined();
+  });
+});
+
+describe('regroup', () => {
+  const B: [number, number, number] = [44, 17.2, 120];
+  const at = (x: number, z: number) => ({ ...spawn(0, world, 0), x, y: 17.2, z });
+
+  it('stops a squad STAGE short of a point the enemy holds until it stands together, then lets it go in', () => {
+    const [sq] = squadsOf(players, undefined);
+    sq.command = { kind: 'move', at: B };
+    const points = [{ at: B, owner: 1 }];
+    const grouped = new WeakSet<object>();
+    const spots = new Map([
+      [sq.ids[0], at(44, 140)],
+      [sq.ids[1], at(44, 160)],
+      [sq.ids[2], at(45, 141)],
+      [sq.ids[3], at(43, 139)],
+    ]);
+    const c = staged(sq, id => spots.get(id), points, grouped);
+    expect(c).toEqual({ kind: 'move', at: [44, 17.2, 140] });
+    spots.set(sq.ids[1], at(44, 144));
+    expect(staged(sq, id => spots.get(id), points, grouped)).toBe(sq.command);
+    // Gone in, it does not stop again though it strings out.
+    spots.set(sq.ids[1], at(44, 170));
+    expect(staged(sq, id => spots.get(id), points, grouped)).toBe(sq.command);
+  });
+
+  it('never stops for a point of its own or a neutral one, nor far from it', () => {
+    const [sq] = squadsOf(players, undefined);
+    sq.command = { kind: 'move', at: B };
+    const far = (id: number) => (id === sq.ids[0] ? at(44, 140) : at(44, 200));
+    expect(staged(sq, far, [{ at: B, owner: -1 }], new WeakSet())).toBe(sq.command);
+    expect(
+      staged(sq, id => at(44, id === sq.ids[0] ? 180 : 230), [{ at: B, owner: 1 }], new WeakSet()),
+    ).toBe(sq.command);
   });
 });

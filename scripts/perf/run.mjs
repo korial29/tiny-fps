@@ -21,6 +21,10 @@ export const CHROME_ARGS = [
   '--disable-frame-rate-limit',
 ];
 
+/** The perf page of a group: its map and mode, the render, the grain and (--champion) the capital's champion. */
+export const pageUrl = ({ url, group, pixel, art = 2, champion = false }) =>
+  `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}&pixel=${pixel ? 1 : 0}&art=${art}${champion ? '&champion=1' : ''}`;
+
 /**
  * Plays `group` ({ map, spots, mode? }) on the page at `url`, `secs` a spot; with `events`, also the one-off
  * events at the first spot. Resolves { first, timer, spots: { name: Rec summary }, events, glory }.
@@ -36,6 +40,7 @@ export const visit = async ({
   shots,
   pixel,
   art = 2,
+  champion = false,
 }) => {
   const b = new Browser(tmp, port, {
     headed: !headless,
@@ -45,10 +50,7 @@ export const visit = async ({
   try {
     // `art` forces a grain (Low, 2, unless --art/--base-art say otherwise), so every run draws
     // the same grain whatever the player's kept choice.
-    await b.load(
-      `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}&pixel=${pixel ? 1 : 0}&art=${art}`,
-      240_000,
-    );
+    await b.load(pageUrl({ url, group, pixel, art, champion }), 240_000);
     const begun = await b.eval('perf.begin()', 240_000);
     const spots = {};
     const costs = {};

@@ -84,7 +84,7 @@ export const tourSpots = map => {
  * `opts.maps` and `opts.spots`. A creature's group also has its room's `mode`, the runner it is
  * measured `versus` and that runner's spots (`twin`).
  */
-export const plan = opts => {
+const planOf = opts => {
   const t = opts.target;
   const creature = CREATURES[t];
   if (t && (creature || CHARACTERS.includes(t) || TARGETS[t]?.kind === 'model')) {
@@ -131,6 +131,12 @@ export const plan = opts => {
       spots: mapSpots(map).filter(s => opts.spots.includes(s.name)),
     }))
     .filter(g => g.spots.length);
+};
+
+/** The groups to play; --game sets the mode of each that does not force its own (a creature's survival room). */
+export const plan = opts => {
+  const groups = planOf(opts);
+  return opts.game ? groups.map(g => ({ mode: opts.game, ...g })) : groups;
 };
 
 /** Path fragments that say a map is the one a change touches (for --quick). */

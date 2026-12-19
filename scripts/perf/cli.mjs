@@ -165,6 +165,8 @@ const main = async () => {
               o.secs,
               o.pixel,
               o.baseArt,
+              o.game,
+              o.champion,
             ),
           ),
         );
@@ -186,6 +188,7 @@ const main = async () => {
           events: eventsIn(o.events, g) && keep && !(versus && variant === 'base'),
           headless: o.headless,
           pixel: o.pixel,
+          champion: o.champion,
           art: variant === 'base' ? o.baseArt : o.art,
           port: o.port + 10,
           shots: o.shots && keep ? join(out, 'shots', variant) : undefined,
@@ -264,7 +267,18 @@ const main = async () => {
           const list = events.base[g.map]?.list ?? [];
           g.spots.forEach(s =>
             writeCache(
-              cacheFile(cacheDir, base.sha, mach, o.target, idOf(g, s), o.secs, o.pixel, o.baseArt),
+              cacheFile(
+                cacheDir,
+                base.sha,
+                mach,
+                o.target,
+                idOf(g, s),
+                o.secs,
+                o.pixel,
+                o.baseArt,
+                o.game,
+                o.champion,
+              ),
               {
                 rounds: rounds.base[idOf(g, s)],
                 events: { list },

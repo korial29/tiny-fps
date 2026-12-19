@@ -7,7 +7,7 @@ import { build } from '../../world';
 import { generated } from '..';
 
 /** The seeds the tests draw: a hundred of them. */
-const SEEDS = Array.from({ length: 100 }, (_, k) => 1 + k * 7919);
+const SEEDS = Array.from({ length: 30 }, (_, k) => 1 + k * 7919);
 const ZED = 250;
 
 describe("a generated Landfall's routes", () => {

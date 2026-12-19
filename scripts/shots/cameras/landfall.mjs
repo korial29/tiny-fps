@@ -37,6 +37,10 @@ export default {
     // On the sand of the headland's foot, at the seam between two rocks (red's [87, 250] and [89, 262],
     // filled where the map report found a crack, 2026-12-17), looking into the groove.
     headseam: free([81, 3.4, 257], [87.9, 2.8, 254.1]),
+    // Drawn strokes on the debris (2026-12-19): on the sand 4 m off the first container's sunlit
+    // corner (CONTAINER, brushed steel), its long side and its end with the lock bars, the landing
+    // gear beyond it.
+    debrisclose: free([64.5, 2.9, 182], [69, 2, 177.5], 70),
     // The user's lag spot (2026-12-18: "the forest is the heaviest place"): on red's path into the
     // forest (FOREST.path's first leg, x 88 to 122, z 185 to 190, the floor 2.8 m here), 12 m in from
     // the strand, looking along it inland: the palms' crowns stacked row behind row, the undergrowth

@@ -59,9 +59,9 @@ GEN[TEX.STONE] = (u, v) => {
   return [scale([128, 124, 120], 0.45 + 0.7 * n), clamp(f * 1.4 - 0.2)];
 };
 
-// Two by two plates of 1 m (the user, 2026-11-27: no more bolted metal, uniform and modern): satin
+// Two by two plates of 1 m: satin
 // blue-grey steel, a fine recessed seam round each plate, a faint tone apart from plate to plate
-// and a slow mottle; no rivets, no rust.
+// and a slow mottle.
 GEN[TEX.METAL] = (u, v) => {
   const [a, b, fu, fv] = [Math.floor(u * 2), Math.floor(v * 2), (u * 2) % 1, (v * 2) % 1];
   const seam = Math.min(fu, fv, 1 - fu, 1 - fv) - 0.008;
@@ -223,9 +223,9 @@ GEN[TEX.HIDE] = (u, v) => {
   ];
 };
 
-// The moon base's composite panels (the user, 2026-11-27: uniform and modern, no bolts): two smooth
+// The moon base's composite panels: two smooth
 // satin panels of 1 m by 2 m, a fine recessed seam round each, a faint
-// tone apart from panel to panel and a slow mottle, no rivets and no rust.
+// tone apart from panel to panel and a slow mottle.
 GEN[TEX.HULL] = (u, v) => {
   const fu = (u * 2) % 1;
   const seam = Math.min(fu, v, 1 - fu, 1 - v) - 0.008;

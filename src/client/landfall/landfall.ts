@@ -24,6 +24,7 @@ import { plumes } from './smoke';
 import { STATION } from '../station/draw';
 import { BEACH_SHADER } from './shader';
 import { ruins } from './ruins';
+import { drawnLayers } from './drawn';
 
 /** The beach's forest, then its wreck: a yield between the two (tasks.ts drive()). */
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
@@ -38,11 +39,15 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   // trees it burnt, and no volcano behind: its camps' hearths only.
   const cove = !!def.cove;
   const fires = [...(cove ? [] : blazes(def)), ...hearths()];
+  yield;
+  // The metal's and the wood's drawn strokes (drawn.ts, 2026-12-19), on the beach's own layers.
+  const layers = drawnLayers();
   // concat(), not push(...): a spread of a million numbers overflows the stack.
   return {
     // A forest seed's ruins (ruins.ts) in the land's program: large faces of granite.
     land: land.concat(hulk(def), cove ? [] : volcano(), seabed(def), bunker(def), ruins(def.cove)),
     sky: [],
+    layers,
     glass: cove ? [] : canopy(),
     rock: GRANITE,
     car: BUGGY,

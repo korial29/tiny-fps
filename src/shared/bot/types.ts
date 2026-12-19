@@ -6,6 +6,7 @@ import type { Air, Hold, Leg } from '../routes/legs';
 import type { Errand } from '../sortie';
 import type { FlagState, PlayerState, Rover } from '../types';
 import type { World } from '../world';
+import type { HitSight } from './assassination';
 import type { ZoneSight } from './zone';
 
 /** A player as a bot sees him: the host's own state, no rewind. */
@@ -49,6 +50,8 @@ export interface Sight {
   lead?: Seen;
   /** King of the hill: the zone it goes for and who holds it, instead of the flags (bot/zone/). */
   zone?: ZoneSight;
+  /** Assassination: who the officer is, whom its team guards or hunts (bot/assassination/). */
+  hit?: HitSight;
 }
 
 export type Intent = { keys: number; yaw: number; pitch: number };
@@ -104,8 +107,21 @@ export interface Persona {
   head: number;
 }
 
-/** What a bot of a team does, handed out by squad(), or in king of the hill by zoneSquad(). */
-export type Role = 'chase' | 'return' | 'escort' | 'help' | 'guard' | 'attack' | 'hold' | 'cover';
+/** What a bot of a team does, handed out by squad(), in king of the hill by zoneSquad(), in assassination by hitSquad(). */
+export type Role =
+  | 'chase'
+  | 'return'
+  | 'escort'
+  | 'help'
+  | 'guard'
+  | 'attack'
+  | 'hold'
+  | 'cover'
+  | 'officer'
+  | 'bodyguard'
+  | 'intercept'
+  | 'hunt'
+  | 'engage';
 /** A team's roles by bot id, and the teammate the 'help' goes to. */
 export type Squad = { roles: Map<number, Role>; trouble?: Seen };
 

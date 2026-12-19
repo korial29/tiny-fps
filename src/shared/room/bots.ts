@@ -1,4 +1,4 @@
-import { squad, zoneSquad } from '../bot';
+import { hitSquad, squad, zoneSquad } from '../bot';
 import { isDeathmatch } from '../deathmatch';
 import { havensOf } from '../deathmatch/havens';
 import { navOf } from '../nav';
@@ -51,15 +51,18 @@ export const thinking = {
     const plate = plates.filter((_, k) => !this.gone[first + furies.length + k]);
     const errands = this.errands(players.filter(p => !isEscort(p)));
     // Each team's roles, once a tick and before any bot moves: the same for all of them.
-    // Nobody has a team in deathmatch. Assassination's bots hunt their nearest foe as deathmatch's
-    // do, until they learn its officer (step 2): no flag to take, no role.
-    const solo = isDeathmatch(this.rules) || !!this.ctf.hit;
+    // Nobody has a team in deathmatch.
+    const solo = isDeathmatch(this.rules);
+    // Assassination: who the officer is, instead of the flags (bot/assassination/).
+    const hit = this.ctf.hit && { officer: this.ctf.hit.officer, downs: this.ctf.hit.downs };
     // King of the hill: the zone and who held it at the last tick, instead of the flags (bot/zone/).
     const zone = this.ctf.zone && { at: zoneOf(this.world), holder: this.ctf.zone.holder };
     const squads = (solo ? [] : [0, 1]).map(team =>
-      zone
-        ? zoneSquad(team, others, zone, this.squads[team])
-        : squad(team, others, this.ctf.flags, this.world, this.squads[team]),
+      hit
+        ? hitSquad(team, others, hit, this.world, this.squads[team])
+        : zone
+          ? zoneSquad(team, others, zone, this.squads[team])
+          : squad(team, others, this.ctf.flags, this.world, this.squads[team]),
     );
     this.squads = squads;
     // Who shot to hit whom last tick: a few of them hit, the others shoot past (bot.ts, TOKENS).
@@ -100,6 +103,7 @@ export const thinking = {
           ...(survival ? { swarm: true } : {}),
           ...(solo ? { solo: true } : {}),
           ...(zone ? { zone } : {}),
+          ...(hit ? { hit } : {}),
           ...(escort ? { lead: others.find(o => o.id === p.escort) } : {}),
         });
         p.seq = ((p.seq ?? -1) + 1) & 0xffff;

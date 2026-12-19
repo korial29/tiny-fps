@@ -54,13 +54,21 @@ interface Tally {
   rounds: number;
   redWins: number;
   blueWins: number;
+  /** Assassination: the officer's downs in the rounds played to their end. */
+  downs: number;
+}
+
+/** A round played to its end: its winner (0 red, 1 blue, -1 a draw) and its score. */
+interface Round {
+  win: number;
+  score: [number, number];
 }
 
 /**
  * One match of 8 bots, 4 a side, at a skill drawn from the match's number: a person joins red so
  * the bots come, and lies down for the whole match (a lying player touches no flag, nobody shoots him).
  */
-const play = (n: number): Tally => {
+const play = (n: number): { tally: Tally; ends: Round[] } => {
   const room = new Room({
     bots: 9,
     map: MAP,
@@ -71,7 +79,7 @@ const play = (n: number): Tally => {
   let last: ArrayBuffer | undefined;
   let frags = 0;
   const how = new Map<number, number>();
-  const ends: [number, number][] = [];
+  const ends: Round[] = [];
   const c: Conn = {
     send: d => {
       if (typeof d !== 'string') {
@@ -81,7 +89,12 @@ const play = (n: number): Tally => {
         const h = (JSON.parse(d) as { how: number }).how;
         how.set(h, (how.get(h) ?? 0) + 1);
       } else if (d.startsWith('{"t":"end"')) {
-        ends.push((JSON.parse(d) as { score: [number, number] }).score);
+        // Assassination says its winner (red with the officer downed enough, blue at the clock).
+        const { score, win } = JSON.parse(d) as { score: [number, number]; win?: number };
+        ends.push({
+          score,
+          win: win ?? (score[0] > score[1] ? 0 : score[1] > score[0] ? 1 : -1),
+        });
       }
     },
   };
@@ -119,6 +132,7 @@ const play = (n: number): Tally => {
     rounds: 0,
     redWins: 0,
     blueWins: 0,
+    downs: 0,
   };
   const seen = new Map<
     PlayerState,
@@ -226,9 +240,10 @@ const play = (n: number): Tally => {
   t.otherFrags = frags - t.gunFrags - t.flakFrags - t.railFrags - t.bladeFrags;
   t.flakHeld = Math.round(t.flakHeld / TICK_HZ);
   t.rounds = ends.length;
-  t.redWins = ends.filter(([r, b]) => r > b).length;
-  t.blueWins = ends.filter(([r, b]) => b > r).length;
-  return t;
+  t.redWins = ends.filter(e => e.win === 0).length;
+  t.blueWins = ends.filter(e => e.win === 1).length;
+  t.downs = MODE === 'assassination' ? ends.reduce((a, e) => a + e.score[0], 0) : 0;
+  return { tally: t, ends };
 };
 
 describe.skipIf(!MATCHES)('bot matches', () => {
@@ -237,14 +252,22 @@ describe.skipIf(!MATCHES)('bot matches', () => {
     expect(Object.keys(MAPS)).toContain(MAP);
     // An unknown mode plays capture the flag (modeOf()).
     expect(MODE ?? 'ctf').toBe(process.env.BOTMATCH_MODE ?? 'ctf');
-    const all = Array.from({ length: MATCHES }, (_, n) => play(n));
+    const played = Array.from({ length: MATCHES }, (_, n) => play(n));
+    const all = played.map(p => p.tally);
     const sum = (k: keyof Tally) => all.reduce((a, t) => a + t[k], 0) / all.length;
     const mean = Object.fromEntries(
       (Object.keys(all[0]) as (keyof Tally)[]).map(k => [k, +sum(k).toFixed(2)]),
     );
     writeFileSync(
       process.env.BOTMATCH_OUT ?? 'node_modules/.cache/botmatch.json',
-      JSON.stringify({ map: MAP, seed: SEED, mode: MODE, mean, all }),
+      JSON.stringify({
+        map: MAP,
+        seed: SEED,
+        mode: MODE,
+        mean,
+        all,
+        rounds: played.map(p => p.ends),
+      }),
     );
     expect(all).toHaveLength(MATCHES);
   }, 3_600_000);

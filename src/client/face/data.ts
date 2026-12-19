@@ -35,3 +35,16 @@ export const HIT_HOLD = 1;
 export const GRIN_HOLD = 1.5;
 export const GLANCE = 0.5;
 export const GLANCE_MORE = 0.6;
+/**
+ * The key light (the user, 2026-12-19: a realistic face): its direction, toward the upper left
+ * and ahead, as a unit vector (x right, y down, z toward us); and where a ramp of 2, 3 or 5
+ * colours steps up, as shares of the light caught.
+ */
+export const KEY = [-0.55, -0.45, 0.7].map((v, _, a) => v / Math.hypot(...a));
+/** The light every surface gets, the key light's share past it. */
+export const AMBIENT = 0.2;
+export const KEY_STEPS: Record<number, readonly number[]> = {
+  2: [0.5],
+  3: [0.35, 0.8],
+  5: [0.22, 0.5, 0.78, 0.93],
+};

@@ -21,8 +21,10 @@ import {
   LINE,
   MORE,
   PUPIL,
+  RIM,
   WHITE,
 } from './constants';
+import { grain, lit, RAMPS, tone } from './light';
 import { CHIN_NARROW, HUNTER_DOME_H, HUNTER_DOME_Y, HUNTER_W, MANDIBLES, MID } from './data';
 
 // The Hunter's pixel art, left halves mirrored: k outline, a and b a spike's shade and light, s and
@@ -133,12 +135,19 @@ export const hunter = (n: number): Uint8Array => {
     for (let x = 0; x < FW; x++) {
       const d = Math.abs(x - MID);
       if (d < w) {
-        put(x, y, d > w - 1 || y == 26 ? LINE : skin);
+        // The hide under the key light, its far edge in the rim light.
+        const l = lit((x - MID - t) / (HUNTER_W + 1), (y - 14) / 16) + grain(x, y);
+        const hide = dead ? tone(RAMPS[1], l) : tone([H_SHADE, H_SKIN, H_LIGHT], l);
+        put(
+          x,
+          y,
+          d > w - 1 || y == 26 ? LINE : !dead && x > MID && d > w - 2 && y < 20 ? RIM : hide,
+        );
       }
     }
   }
   // Light on the brow, tiger stripes across it, the far cheek in shade when turned.
-  box(8, 6, 2, 3, light);
+  box(8, 6, 2, 2, light);
   for (const [x, y] of [
     [8, 9],
     [9, 10],

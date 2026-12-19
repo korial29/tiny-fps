@@ -237,7 +237,8 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     mesh, `assemble.ts` `tress()`, `sway()` and `hair()`),
   - the HUD's pixel-art faces (`face/`: `constants.ts` the colours and sizes,
     `hunter.ts` the runner's head, `beast.ts` the xeno's, `sprite.ts` the
-    frames, `mood.ts` `mood()`),
+    frames, `light.ts` the key light, rim light and colour ramps that shade
+    them, `mood.ts` `mood()`),
   - what a state change sounds, shows and shoots (`combat/`: `create.ts`
     `createCombat()` returns `{lock, step, frame}`; `state.ts` `CombatState`
     and `createState()`, one object passed to every stage; `step.ts`

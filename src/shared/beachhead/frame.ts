@@ -112,11 +112,12 @@ export const CELL = 2;
  * that the earth heaped over them (`berm` over the floor) rises within the walls, never inside. The
  * slit from `sill` to `sill + slit` over the floor, ±`slitHalf` along z (the gun at the slit's inner
  * face looks down 29° over the wall and the apron: the beach to the seawall), under a ceiling at
- * `ceil` and a roof `roof` thick, its visor out `visor` past the front, its top under the berm's sod.
+ * `ceil` and a roof `roof` thick, its brow `brow` thick and out `visor` past the front, following the front's curve, its top under the berm's sod.
  * A door `door` wide and `doorH` high in the back wall opens into a passage `passage[0]` m either
- * side of its line, climbing `passage[2]` m a metre to x `passage[1]`, where the trench runs. Concrete
- * wing walls splay out from the front's corners (`wings`, x and |z| of their points), retaining the
- * earth, `wingTop` over the floor at the corner. The lattice is level at the floor over `flat`
+ * side of its line, climbing `passage[2]` m a metre to x `passage[1]`, where the trench runs. The
+ * berm's grass flanks slope down the spur's sides to a low concrete lip splayed out from each of the
+ * front's corners (`wings`, x and |z| of its ends), showing `lip` m over the ground before it (the
+ * main session, 2026-12-19: earth, not grey slabs, beside the mouth). The lattice is level at the floor over `flat`
  * (x0, x1, |z|).
  */
 export const CASEMATE = {
@@ -131,16 +132,16 @@ export const CASEMATE = {
   slitHalf: 3.4,
   ceil: 2.5,
   roof: 0.6,
-  visor: 0.6,
+  visor: 0.45,
+  brow: 0.4,
   berm: 3.3,
   door: 2,
   doorH: 2.2,
   passage: [2, 16, 0.6],
   wings: [
-    [-3.6, 6.3],
-    [-3.5, 7.5],
-    [-3.2, 8.7],
+    [-3.8, 6.2],
+    [-6, 9.2],
   ],
-  wingTop: 2.6,
+  lip: 1,
   flat: [-4, 4, 4],
 };

@@ -24,10 +24,10 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
  * Vertices of a map's own variant in a mode (maps.ts VARIANTS, by `key:mode`), as SCENERY's. The
  * landing's map, Landfall in 'assault' (docs/ASSAULT.md, the user, 2026-12-19): 442,059 at its first
  * build; 441,588 once its casemates were buried, its seawall panels widened and the middle band
- * given cover (the main session, 2026-12-19). No vertex cap on a map's look (the user).
+ * given cover, 449,460 with its brow and lips (the main session, 2026-12-19). No vertex cap on a map's look (the user).
  */
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
-  'landfall:assault': { all: 441588, detail: 0 },
+  'landfall:assault': { all: 449460, detail: 0 },
 };
 
 /** Levels of detail of a runner: 0 far, 1 near, 3 close (the Hunter has no level 3 of his own: it draws as 1). */

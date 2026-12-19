@@ -112,21 +112,33 @@ const trenchOpen = (z: number): number => {
 /** The trench's slant: a distance across x divided by this is the distance to its line. */
 const SLANT = Math.sqrt(1 + ((2 * TRENCH.swing) / TRENCH.leg) * ((2 * TRENCH.swing) / TRENCH.leg));
 
-/** The x of a casemate's wing wall at |z| `a` from its middle (CASEMATE.wings, carried on straight past its ends). */
-const wingX = (a: number): number => {
-  const w = CASEMATE.wings;
-  const k = a < w[1][1] ? 1 : 2;
-  const [[x0, z0], [x1, z1]] = [w[k - 1], w[k]];
-  return x0 + ((x1 - x0) * (a - z0)) / (z1 - z0);
+const [[LIP_X, LIP_Z], [LIP_X1, LIP_Z1]] = CASEMATE.wings;
+const LIP_LONG = Math.sqrt((LIP_X1 - LIP_X) ** 2 + (LIP_Z1 - LIP_Z) ** 2);
+/** Along a casemate's lip (from the front's corner out), and across it (its normal, toward the berm). */
+const LIP_D = [(LIP_X1 - LIP_X) / LIP_LONG, (LIP_Z1 - LIP_Z) / LIP_LONG];
+const LIP_N = [LIP_D[1], -LIP_D[0]];
+/** The berm's earth over a casemate, at (lx, |z| a) from its middle on the floor f over the ground h,
+ * or h where none is heaped: level `berm` over the floor on the roof and the walls, its flanks
+ * falling 1.5 m a metre from the walls' outer faces down the spur's sides and from the lip up at
+ * 60° (CASEMATE.lip over the ground at the lip), none before the front or the lip. */
+const bermAt = (lx: number, a: number, f: number, h: number): number => {
+  const { inside, wall, side, berm, lip } = CASEMATE;
+  const behind = (lx - LIP_X) * LIP_N[0] + (a - LIP_Z) * LIP_N[1];
+  if (behind <= 0) {
+    return h;
+  }
+  const out = (lx - LIP_X) * LIP_D[0] + (a - LIP_Z) * LIP_D[1];
+  const dx = Math.max(lx - inside[1] - side, inside[0] - wall - lx, 0);
+  const dz = Math.max(a - inside[2] - side, 0);
+  const rect = Math.sqrt(dx * dx + dz * dz);
+  const top = Math.min(
+    f + berm - 1.5 * rect,
+    h + lip * (1 - sm((out - LIP_LONG) / 1.5)) + 1.8 * behind,
+  );
+  return h + Math.max(top - h, 0) * (1 - sm((rect - 6) / 2));
 };
-/** The berm's top over a casemate at (lx, |z| a) from its middle, on the floor f: lower out along the wings. */
-const bermOf = (lx: number, a: number, f: number): number =>
-  f + CASEMATE.berm - Math.max(a - CASEMATE.wings[0][1], 0) - 0.1 * Math.max(lx - 10, 0);
-/** How much of the berm stands at (lx, |z| a): behind the wings and the walls only, fading out round them. */
-const bermWeight = (lx: number, a: number): number =>
-  sm((lx - wingX(Math.max(a, CASEMATE.inside[2])) - 0.2) / 1.2) *
-  (1 - sm((a - 13) / 3)) *
-  (1 - sm((lx - 12) / 5));
+/** The lip's line, from the front's corner out: x and |z| at `t` metres along it, and the ground before it. */
+export const LIP = { x: LIP_X, z: LIP_Z, d: LIP_D, n: LIP_N, long: LIP_LONG };
 
 /**
  * The height of the ground at a lattice node: the natural ground, the trench dug in it, the shell
@@ -149,7 +161,7 @@ export const at = (x: number, z: number): number => {
     if (lx >= fx0 - 1e-6 && lx <= fx1 + 1e-6 && lz <= fz + 1e-6) {
       return FLOORS[k];
     }
-    h = Math.max(h, h + (bermOf(lx, lz, FLOORS[k]) - h) * bermWeight(lx, lz));
+    h = bermAt(lx, lz, FLOORS[k], h);
     if (lx > fx1 && lx <= px + 1e-6 && lz <= ph + 1e-6) {
       h = Math.min(h, FLOORS[k] + (lx - fx1) * climbs);
     }

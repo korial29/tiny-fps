@@ -11,7 +11,7 @@ import { noise } from '../maths/noise';
 import type { Brush } from '../world';
 import { BAG, bagBoxes } from './cover';
 import { BUNKERS, CASEMATE, FRAME, POST, SEAWALL, TRENCH } from './frame';
-import { FLOORS, gy, headRise, trenchX } from './ground';
+import { FLOORS, gy, headRise, LIP, trenchX } from './ground';
 
 // ---------------------------------------------------------------------------------------------
 // The seawall.
@@ -81,18 +81,25 @@ export const casemate = (bx: number, bz: number, f: number): Brush[] => {
     b(x1, low, -oz, ox1, f + ceil, -door / 2),
     b(x1, low, door / 2, ox1, f + ceil, oz),
     b(x1, f + doorH, -door / 2, ox1, f + ceil, door / 2),
-    // The roof, out over the front as a short visor.
-    b(ox0 - visor, f + ceil, -oz, ox1, f + ceil + roof, oz),
+    // The roof, its brow out over the front.
+    b(ox0 - visor, f + ceil + roof - CASEMATE.brow, -oz, ox0, f + ceil + roof, oz),
+    b(ox0, f + ceil, -oz, ox1, f + ceil + roof, oz),
   ];
 };
 
-/** A casemate's wing walls, each its points x and z from the front's corner out (CASEMATE.wings). */
+/** A casemate's lips, each its two ends x and z, from the front's corner out (CASEMATE.wings). */
 export const wingsOf = (bx: number, bz: number): [number, number][][] =>
   [-1, 1].map(s => CASEMATE.wings.map(([x, z]): [number, number] => [bx + x, bz + s * z]));
-/** A wing wall's half thickness and its batter (drawn: metres a metre), and its top at the share `t` of the way out (over the floor f, never under the ground `g` + 0.6). */
+/** A lip's half thickness and its batter (drawn: metres a metre). */
 export const WING = { half: 0.25, batter: 0.12 };
-export const wingTop = (t: number, f: number, g: number): number =>
-  Math.max(f + CASEMATE.wingTop * (1 - 0.7 * t), g + 0.6);
+/** A lip's top at (x, z) of a casemate's lip on side `s` (±1 in z): CASEMATE.lip over the ground before it, over the berm behind it. */
+export const wingTop = (x: number, z: number, s: number): number => {
+  const [nx, nz] = [LIP.n[0], s * LIP.n[1]];
+  return Math.max(
+    gy(x - nx * 0.7, z - nz * 0.7) + CASEMATE.lip,
+    gy(x + nx * 0.5, z + nz * 0.5) + 0.15,
+  );
+};
 
 /** The points `step` apart along a line through `pts`. */
 export const along = (pts: [number, number][], step = BAG.step): [number, number][] => {
@@ -107,20 +114,17 @@ export const along = (pts: [number, number][], step = BAG.step): [number, number
   return out;
 };
 
-/** A wing wall's boxes, BAG.step apart along it, its top falling out from the corner. */
-const wingBoxes = (w: [number, number][], f: number): Brush[] => {
-  const pts = along(w);
-  return pts.map(([x, z], i) => {
-    const g = gy(x, z);
+/** A lip's boxes, BAG.step apart along it. */
+const wingBoxes = (w: [number, number][], s: number): Brush[] =>
+  along(w).map(([x, z]) => {
     const h = WING.half + 0.06;
-    const top = wingTop(i / (pts.length - 1), f, g);
-    return ghost(box(x - h, Math.min(g, f) - 0.6, z - h, x + h, top, z + h, TEX.CONCRETE));
+    const g = gy(x, z);
+    return ghost(box(x - h, g - 1, z - h, x + h, wingTop(x, z, s), z + h, TEX.CONCRETE));
   });
-};
 
 const CASEMATES: Brush[] = BUNKERS.flatMap(([bx, bz], k) => [
   ...casemate(bx, bz, FLOORS[k]),
-  ...wingsOf(bx, bz).flatMap(w => wingBoxes(w, FLOORS[k])),
+  ...wingsOf(bx, bz).flatMap((w, j) => wingBoxes(w, j === 0 ? -1 : 1)),
 ]);
 
 // ---------------------------------------------------------------------------------------------

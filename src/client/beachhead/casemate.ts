@@ -105,11 +105,12 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
     () => [f + doorH, f + ceil + 0.05],
     paint,
   );
-  // The roof: a slab out to the walls' outer faces and a short visor over the front, its edge
-  // rounded; its top under sod, the berm's grass grown over the earth thrown on it (two skins, so
-  // that no triangle mixes the concrete's texture layer with the sod's flat colour).
-  const edge = loop(bz, x1 + side, xs, x0 - wall - visor, hz + side, side);
-  const lc = (x1 + side + x0 - wall - visor) / 2;
+  // The roof: a slab out to the walls' outer faces, its edge rounded, its top under sod, the berm's
+  // grass grown over the earth thrown on it (two skins, so that no triangle mixes the concrete's
+  // texture layer with the sod's flat colour); and its brow over the front, thin and following
+  // the front's curve, so that it reads as the face's, not as a cap (the main session, 2026-12-19).
+  const edge = loop(bz, x1 + side, xs, x0 - wall, hz + side, side);
+  const lc = (x1 + side + x0 - wall) / 2;
   const lid = (k: number, y: number) =>
     edge.map(([x, z]): Vec3 => [lc + (x - lc) * k, y, bz + (z - bz) * k]);
   const [y0, y1] = [f + ceil, f + ceil + roof];
@@ -119,25 +120,25 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
     paint,
   );
   skin(o, [lid(0.985, y1), lid(0.7, y1 + 0.16), [[lc, y1 + 0.24, bz]]], flat(SOD));
+  const brow = front
+    .filter(([, z]) => Math.abs(z - bz) < hz + 0.4)
+    .map(([x, z]): [number, number] => [x - (visor + wall / 2) / 2 - 0.05, z]);
+  band(o, brow, (visor + wall / 2) / 2 + 0.05, () => [y1 - CASEMATE.brow, y1], paint);
   // The gun's pedestal in the slit: the gun itself is the weapon's model.
   const gx = x0 + GUN.back;
   rod(o, 1, [gx, f, bz], [gx, f + GUN.up - 0.15, bz], [1, 0, 0], 0.14, STEEL);
-  // The wing walls, splayed out from the front's corners, retaining the berm, falling as they go.
-  // Battered as the front is, their foot out toward the beach (the band's X turns with the side).
+  // The lips, low concrete splayed out from the front's corners at the berm's grass foot.
   for (const [j, w] of wingsOf(bx, bz).entries()) {
     const pts = along(w, 0.5);
+    const sz = j === 0 ? -1 : 1;
     band(
       o,
       pts,
       WING.half,
-      i => {
-        const [x, z] = pts[i];
-        const g = gy(x, z);
-        return [Math.min(g, f) - 0.6, wingTop(i / (pts.length - 1), f, g)];
-      },
+      i => [gy(pts[i][0], pts[i][1]) - 1, wingTop(pts[i][0], pts[i][1], sz)],
       paint,
       false,
-      (j === 0 ? 1 : -1) * WING.batter,
+      -sz * WING.batter,
     );
   }
 };

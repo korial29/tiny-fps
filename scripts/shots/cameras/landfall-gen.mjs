@@ -37,6 +37,9 @@ export default {
     // Standing on the top tier of seed 3's terrace in the deeper clearing (its top 8.125 m at
     // x 145.75, z 175.6), looking down its tiers toward the plaza.
     tier: free([145.75, 9.83, 176.3], [145.75, 5, 158], 75),
+    // Red's camp on a beach seed from behind its tarpaulins, over the hearth, toward its buggy
+    // parked by the east crate (79, 222; the user, 2026-12-19) and the field beyond.
+    buggy_red: free([64, 3.4, 231], [79, 1.4, 220], 70),
   },
   defaults: ['wide', 'along', 'camp_blue', 'clearing'],
 };

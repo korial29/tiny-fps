@@ -22,9 +22,9 @@ import { COLOR, COVERED } from './data';
 /** The palette's region between the beard's shadow and the skin (skin/head.ts: STUBBLE's edge). */
 const STUBBLE_EDGE = STUBBLE + 1;
 
-/** His armour: ivory plates, gold details. */
+/** His armour: dark burnished plates, gold details. */
 export const LIVERY: Livery = {
-  plate: COLOR.ivory,
+  plate: COLOR.plate,
   accent: COLOR.gold,
   breast: false,
   sign: COLOR.gold,

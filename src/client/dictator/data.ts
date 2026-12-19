@@ -1,6 +1,6 @@
 // The Dictator's model (dictator/, the conquest's final boss; the look by the user, 2026-12-16): a
 // wise, serene and benevolent-looking philosopher-tyrant, original, in the spirit of SWTOR's
-// Valkorion and Witcher 3's Emhyr. Bald, a trimmed grey pointed beard, pale eyes; light ivory armour
+// Valkorion and Witcher 3's Emhyr. Bald, a trimmed grey pointed beard, pale eyes; dark burnished armour
 // trimmed with gold over a long crimson coat split at the legs; a crimson mantle down his back; a
 // tall fluted collar behind his head whose rim rises in sun rays; a stole with his sun down his
 // chest. The palace's red and gold, dark accents (demo/conquest/map/north.ts), and the pixel sheet
@@ -24,8 +24,13 @@ export const COLOR = {
   sole: [0.02, 0.018, 0.018],
   /** Gold, on the GILT layer (mesh.ts): the trims, the sun, the throne's frame. */
   gold: [0.6, 0.4, 0.11],
-  /** His light armour's plates and the collar's face: ivory. */
+  /** The collar's face: ivory. */
   ivory: [0.78, 0.72, 0.6],
+  /**
+   * His light armour's plates: burnished near black with an oxblood cast, gold trimmed (the
+   * coordinator, 2026-12-19: ivory plates over the red read as a marine's uniform).
+   */
+  plate: [0.075, 0.03, 0.033],
   /** The beard, the brows and what is left of his hair: grey, near white. */
   grey: [0.5, 0.48, 0.45],
   /** Pale grey-blue eyes. */

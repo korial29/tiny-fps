@@ -122,7 +122,7 @@ player up a tower, left for later).
 ## How a change is judged
 
 Bot-only matches, headless, 16 minutes each, 8 bots (`npm run botmatch`: `BOTMATCH` matches,
-`BOTMATCH_MAP`, `BOTMATCH_MODE` (`zone` for king of the hill), `BOTMATCH_OUT` for the numbers, `node_modules/.cache/botmatch.json` by default), with numbers for the captures, the flags
+`BOTMATCH_MAP`, `BOTMATCH_MODE` (`zone` for king of the hill, `assassination`), `BOTMATCH_OUT` for the numbers, `node_modules/.cache/botmatch.json` by default), with numbers for the captures, the flags
 taken, the deaths, the falls, the blocks (5 s without moving), the time stopped on the way and the
 abrupt turns of the look, the bots' shots, hits and frags. The bench also records the total time
 both flags are carried and the longest uninterrupted exchange in each match. One match is noise:
@@ -304,3 +304,50 @@ to 150 s (8 matches), within the noise. Still left: a bot respawns at the
 spawn of its id (`respawn()`), and ids alternate red and blue, so the same
 class of each team comes back at different spawns (6 to 18 m apart on
 Highline's way to the zone).
+
+## Assassination (the main session on the user's delegation, 2026-12-19)
+
+In mode `assassination` a bot plays round the officer (`Sight.hit`: his id and
+downs), not the flags: `BotHunt` (`bot/assassination/goal.ts`) takes over
+`goalOf()` between `goal.ts` and `Bot`; roles and places in
+`bot/assassination/`, numbers in `bot/assassination/data.ts`. The room deals
+each team's roles once a tick (`hitSquad()`), by the bots' distance to the
+officer (his base while he is down), a tie to the lower id, `KEEP` metres to
+the bot that had the near role:
+
+- **officer** (defenders): holds the spot farthest from the attackers among
+  rings round his base (`holdSpots()`, `officerSpot()`: `SPOT_WALK` a metre
+  walked, `SPOT_COVER` for a spot the nearest attacker cannot see), chosen
+  again every `SPOT_EVERY` ticks, and watches the nearest attacker from it.
+  Under `FLEE_HP` of his health he flees ('flee', urgent): to a pack within
+  `FLEE_PACK` that he is nearer than every attacker, else to the farthest spot.
+  He fights only when cornered: an attacker within `CORNER`.
+- **bodyguard**: the `GUARDS` (2) nearest him stand `GUARD_R` metres from him
+  toward the attacker nearest him, one each side (`GUARD_SPREAD`), facing
+  that attacker. A blade or claws run at prey within `GUARD_HUNT` of the officer only.
+- **intercept**: the other defenders run at the attacker nearest the officer
+  within `INTERCEPT_R`, else wait `SCREEN` metres toward him ('screen').
+- **hunt** (attackers): to the officer, whom they know where he is (the HUD's
+  compass mark shows him to people).
+- **engage**: the farthest `floor(n × ENGAGE_SHARE)` attackers (one of three
+  or four) go for the nearest guard or interceptor.
+- After each down of the officer, the attackers regroup ('regroup') at
+  `regroupOf()`, `REGROUP` metres off his base toward theirs, for
+  `REGROUP_TICKS`; no prey nor rack meanwhile.
+
+A low bot still mends and a bare one takes its home rack within `ARM`; the
+attackers fetch the racks on their way (`onWay()`). No station or bunker
+errand. Before the officer is chosen they hunt as deathmatch's bots
+(`alone()`). Room test: `bot/assassination/assassination.room.test.ts`
+(Highline: rounds end both ways). `BOTMATCH_MODE=assassination` plays the
+bench in this mode; it writes each round's winner and score (`rounds`) and the
+officer's downs a match (`downs`). A match of 8 minutes ends a blue round at
+most once (blue wins at the clock), red ones up to three times: count the
+first rounds for a side's share.
+
+Tuned on Highline's bot-only rounds (skills 0 to 7, three rounds each): red
+won 16 of 16 with the officer within 24 m of his base and no regroup, 14 of 16
+with deathmatch's hunt (before these bots); 13 of 24 with the numbers in
+`data.ts`. On the bench (6 matches of 8 minutes), red won 7 rounds of 10,
+1.7 downs a round, 1.5 falls a match; first rounds 3 to 3.
+

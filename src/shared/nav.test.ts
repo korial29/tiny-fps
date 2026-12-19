@@ -163,3 +163,58 @@ describe('nav: a jump’s run-in', () => {
     expect(before.every(st => st.to[2] <= 2)).toBe(true);
   });
 });
+
+describe('nav: a preferred route that bends away from the goal', () => {
+  const roof = (x0: number, x1: number, z0: number, z1: number): Brush => ({
+    min: [x0, -1, z0],
+    max: [x1, 0, z1],
+    top: TEX.TILE,
+    side: TEX.TILE,
+  });
+  const world = (routed: boolean) => {
+    // The start roof, the goal roof 55 m ahead, a roof 205 m aside, none of them walkable to another.
+    const w = build({
+      brushes: [roof(-5, 5, 0, 2), roof(-5, 5, -60, -50), roof(200, 210, 0, 2)],
+      teams: [
+        { base: [0, 0, 1], spawns: [[0, 0, 1, 0]] },
+        { base: [0, 0, -55], spawns: [[0, 0, -55, 0]] },
+      ],
+      floor: -10,
+      sun: { dir: [0, 1, 0], color: [1, 1, 1] },
+      sky: [
+        [0, 0, 1],
+        [1, 1, 1],
+      ],
+      routed,
+    });
+    const nav = navOf(w);
+    const [s] = locate(nav, w, [0, 0, 1]);
+    const [t] = locate(nav, w, [0, 0, -55]);
+    const [m] = locate(nav, w, [205, 0, 1]);
+    const link = (a: number, b: number, from: Vec3, end: Vec3, route: number, cost: number) =>
+      nav.out[a].push({
+        to: b,
+        from,
+        end,
+        legs: [leap([from[0], from[2]], [end[0], end[2]], 0)],
+        route,
+        cost,
+      });
+    link(s, t, [0, 0, 1], [0, 0, -55], 0, 10);
+    link(s, m, [0, 0, 1], [205, 0, 1], 1, 3);
+    link(m, t, [205, 0, 1], [0, 0, -55], 1, 3);
+    return { nav, w };
+  };
+  const bends = (routed: boolean) => {
+    const { nav, w } = world(routed);
+    return path(nav, w, [0, 0, 1], [0, 0, -55], 1).some(st => st.to[0] > 100);
+  };
+
+  it('follows it on a routed map, whose estimate never exceeds the true cost', () => {
+    expect(bends(true)).toBe(true);
+  });
+
+  it('keeps the plain pace without routed: the direct link wins', () => {
+    expect(bends(false)).toBe(false);
+  });
+});

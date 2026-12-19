@@ -2,7 +2,7 @@
 // decided at its end from what the client saw of the own player. No DOM.
 import type { Outcome } from './run';
 
-export type StarMode = 'ctf' | 'deathmatch' | 'survival';
+export type StarMode = 'ctf' | 'deathmatch' | 'survival' | 'assassination';
 
 /** Three stars: the first for the win, the other two by mode. */
 export type Stars = readonly [boolean, boolean, boolean];
@@ -15,6 +15,8 @@ export interface StarInput {
   limit?: number;
   /** The captures the own player made himself (the host's tally). */
   caps: number;
+  /** The times the own player downed the defenders' officer himself (assassination): the kill feed's frag on him. */
+  officerDowns: number;
   /** How many times the own player went down. */
   deaths: number;
 }
@@ -33,6 +35,7 @@ export const STAR_NAMES: Record<StarMode, readonly [string, string, string]> = {
   ctf: ['Mission accomplished', 'Won in half the time', 'Own capture'],
   deathmatch: ['Mission accomplished', 'Won in half the time', 'Two deaths at most'],
   survival: ['Waves held', 'One fall at most', 'Never down'],
+  assassination: ['Mission accomplished', 'Won in half the time', 'Officer downed by you'],
 };
 
 /** The bit mask of star flags, the first star the lowest bit (conquest/stars.ts keeps it per territory). */
@@ -49,5 +52,13 @@ export const starsOf = (i: StarInput): Stars => {
   }
   const quick =
     i.elapsed !== undefined && i.limit !== undefined && i.elapsed < i.limit * QUICK_SHARE;
-  return [true, quick, i.mode == 'ctf' ? i.caps >= 1 : i.deaths <= DEATHS.DEATHMATCH];
+  return [
+    true,
+    quick,
+    i.mode == 'ctf'
+      ? i.caps >= 1
+      : i.mode == 'assassination'
+        ? i.officerDowns >= 1
+        : i.deaths <= DEATHS.DEATHMATCH,
+  ];
 };

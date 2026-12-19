@@ -33,6 +33,7 @@ const MODE: Record<Pending['kind'], readonly string[]> = {
   raid: ['survival'],
   uprising: ['deathmatch'],
 };
+const RIVAL_MODES: readonly string[] = POOLS.rival;
 const TURNS = 9999;
 
 const pendingOk = (p: Partial<Pending> | undefined, c: Conquest): boolean => {
@@ -43,7 +44,10 @@ const pendingOk = (p: Partial<Pending> | undefined, c: Conquest): boolean => {
   if (p.kind == 'attack') {
     return p.enemy === undefined
       ? (POOLS.neutral as readonly string[]).includes(p.mode!) && c.owners[p.territory] == NEUTRAL
-      : p.mode == 'ctf' && rival && c.owners[p.territory] == p.enemy;
+      : rival &&
+          c.owners[p.territory] == p.enemy &&
+          // A capital's attack stays capture the flag (data.ts POOLS).
+          (CAPITAL[p.enemy!] == p.territory ? p.mode == 'ctf' : RIVAL_MODES.includes(p.mode!));
   }
   return (
     MODE[p.kind!].includes(p.mode!) &&

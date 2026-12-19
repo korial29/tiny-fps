@@ -29,13 +29,12 @@ const MODE_WORDS: Record<GameMode, string> = {
 export const targetLines = (c: Conquest, id: string, rank: number): string[] => {
   const enemy = c.owners[id] ?? NEUTRAL;
   // The modes the attack may draw (state.ts attack()), the last played one left out when another
-  // is possible: a neutral land says both until the pick, a rival's says capture the flag.
+  // is possible: a neutral land says both until the pick, a rival's capture the flag or assassination (a
+  // capital's only capture the flag).
+  const fresh = (pool: readonly GameMode[]) =>
+    pool.some(m => m != c.lastMode) ? pool.filter(m => m != c.lastMode) : pool;
   const modes: readonly GameMode[] =
-    enemy == NEUTRAL
-      ? POOLS.neutral.filter(m => m != c.lastMode).length
-        ? POOLS.neutral.filter(m => m != c.lastMode)
-        : POOLS.neutral
-      : ['ctf'];
+    enemy == NEUTRAL ? fresh(POOLS.neutral) : CAPITAL[enemy] == id ? ['ctf'] : fresh(POOLS.rival);
   const foes = [
     ...new Set(
       modes.map(m => (m == 'deathmatch' ? BOTS[m][tierOf(c)] - 1 : BOTS[m][tierOf(c)] / 2)),
@@ -48,7 +47,7 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
   const lines = [
     enemy == NEUTRAL
       ? `Mercenaries ${modes.map(m => MODE_WORDS[m]).join(' or ')}`
-      : `${FACTION_NAMES[enemy]} ${MODE_WORDS.ctf}`,
+      : `${FACTION_NAMES[enemy]} ${modes.map(m => MODE_WORDS[m]).join(' or ')}`,
     `${count} ${foes.at(-1) == 1 ? 'foe' : 'foes'} · rank ${lo == hi ? lo : `${lo}-${hi}`}`,
   ];
   if (enemy != NEUTRAL && CAPITAL[enemy] == id) {

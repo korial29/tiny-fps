@@ -2,7 +2,7 @@
 // new Conquest, and the page saves it (store.ts).
 import { generator } from '../../shared/gen/registry';
 import { hash } from '../../shared/maths/hash';
-import { OFFICER_DOWNS } from '../../shared/assassination/data';
+import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
 import type { GameMode } from '../../shared/mode';
 import type { Rules } from '../../shared/types';
 import { won } from './outcome';
@@ -148,7 +148,12 @@ export const attack = (c: Conquest, id: string): Conquest => {
   const pending: Pending =
     enemy == NEUTRAL
       ? { territory: id, kind: 'attack', mode: modeFrom(next, POOLS.neutral) }
-      : { territory: id, kind: 'attack', mode: 'ctf', enemy };
+      : {
+          territory: id,
+          kind: 'attack',
+          mode: CAPITAL[enemy] == id ? 'ctf' : modeFrom(next, POOLS.rival),
+          enemy,
+        };
   return { ...next, phase: 'fight', offered: [], pending };
 };
 
@@ -327,7 +332,10 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       ...nemesisRules(c, botRolesOf(c, p)?.foes),
       ...(p.mode == 'survival'
         ? { waves: SURVIVE_WAVES }
-        : { scoreLimit: LIMITS[p.mode], timeLimit: MATCH_TIME }),
+        : {
+            scoreLimit: LIMITS[p.mode],
+            timeLimit: p.mode == 'assassination' ? ASSASSINATION_TIME : MATCH_TIME,
+          }),
     }
   );
 };

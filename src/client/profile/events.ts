@@ -51,6 +51,8 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
   /** The own falls, and the clock (seconds to the end) at the match's first snapshot and its latest. */
   let deaths = 0;
   let down = false;
+  /** The times the own player downed the officer (assassination), from the kill feed. */
+  let officerDowns = 0;
   let [first, last]: (number | undefined)[] = [];
   return {
     /** The profile's rank now, for the host's roster (sent on the end screen). */
@@ -61,8 +63,10 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
       you: { id: number; team: number },
       teamOf: (id: number) => number | undefined,
       nemesisOf?: (id: number) => boolean,
+      officer?: number,
     ) {
       if (m.by === you.id && m.who !== you.id && teamOf(m.who) !== you.team) {
+        officerDowns += m.who === officer ? 1 : 0;
         run.deed('frag');
         if (nemesisOf?.(m.who)) {
           run.deed('nemesis');
@@ -78,7 +82,7 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         run.reset();
         before = standing(profile.xp());
         wave = 0;
-        [deaths, down, first, last] = [0, false, undefined, undefined];
+        [deaths, officerDowns, down, first, last] = [0, 0, false, undefined, undefined];
       } else if (beat.kind == 'capture' && beat.team === you.team) {
         const carried = prev?.flags[1 - beat.team];
         if (carried?.state === FLAG.CARRIED && carried.by === you.id) {
@@ -123,7 +127,14 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         // Survival held to the end: the last wave counts too.
         run.deed('wave');
       }
-      const mode: StarMode = m.top ? 'deathmatch' : m.lost !== undefined ? 'survival' : 'ctf';
+      // Only assassination's end message names the winning team (`win`).
+      const mode: StarMode = m.top
+        ? 'deathmatch'
+        : m.lost !== undefined
+          ? 'survival'
+          : m.win !== undefined
+            ? 'assassination'
+            : 'ctf';
       const outcome = outcomeOf(m, you);
       run.end(
         outcome,
@@ -135,6 +146,7 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         elapsed: first !== undefined && last !== undefined ? first - last : undefined,
         limit: first,
         caps: m.players.find(p => p.id === you.id)?.caps ?? 0,
+        officerDowns,
         deaths,
       });
       const names = STAR_NAMES[mode];

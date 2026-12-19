@@ -47,6 +47,7 @@ import { rocketOf } from '../../shared/rocket/shells';
 import {
   isAssassinationLook,
   isFfa,
+  officerId,
   offered,
   scoreLimitOf,
   setOfficer,
@@ -401,6 +402,7 @@ export const createNet = (
         st.you,
         id => st.teams.get(id),
         id => !!st.roster.find(p => p.id == id)?.nemesis,
+        isAssassinationLook() ? officerId() : undefined,
       );
       // The weapon that put him down throws his limp body its own way (ragdoll/blows.ts).
       tell(m.who, m.how, !!st.match?.players.find(q => q.id == m.by)?.rifled);

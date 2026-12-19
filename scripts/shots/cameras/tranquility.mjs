@@ -25,6 +25,9 @@ export default {
     // The orbital station high over the rille and a landing pad's ship (station-once check).
     station_pad: free([27, 3, 180], [27, 45, 222], 125),
     close: free([80, 1.7, 266], [80, 1.7, 236]),
+    // Drawn strokes in the base's surfaces (2026-12-19): the first tube's outer wall (HULL panels)
+    // 5 to 7 m off, and the first module's corner beyond it, from the camp's side.
+    hullclose: free([107, 1.7, 233.5], [111, 1.9, 227.2], 70),
     // The user's lag spot (2026-12-18: "when you take altitude with the ship"): at a ship's stick,
     // hovering 120 m over red's base, the nose down over the whole crater toward blue's. scripts/perf/
     // boards the own player into red's first ship and holds it there (`ship`: the eye is the ship's

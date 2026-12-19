@@ -42,7 +42,7 @@ export const createGpu = (
 ): Gpu => {
   const { uni, use } = P;
   const { sun, sky } = world.def;
-  const pixels = textures();
+  const pixels = d.layers ?? textures();
   const X = {} as Gpu;
   // The mirrors' boxes (MIRROR): the texture, where the eye was when they were chosen, and whether the map has any.
   let mirrorTex: WebGLTexture | null = null;

@@ -1,5 +1,6 @@
 // The moon base's dressing in numbers (docs/MOON.md): the colours, sizes and layouts its builders
 // read. Shared colours and the base's frame are in constants.ts. Metres unless said.
+import type { Pen } from '../drawn/stroke';
 
 // --- console.ts ---
 
@@ -121,3 +122,32 @@ export const [HULL_IRON, WARM, COOL, HULL_AMBER, HULL_RED, HULL_GREEN] = [
   [1, 0.12, 0.08],
   [0.35, 1, 0.5],
 ];
+
+// --- drawn.ts: strokes in the base's surfaces ---
+//
+// The user, 2026-12-19 (Highline's hand-drawn detail, #937, carried to Tranquility after a
+// painted-comic reference): the base's metal panels (TEX.HULL: the tubes' walls, the floors and
+// roofs; TEX.CONCRETE as the moon draws it: the modules' walls, the hall's floor) get inked seams,
+// rivet rows along them, a few scratches and dents, chips at the panels' corners and a painted
+// stripe over each floor seam. This takes back part of 2026-11-27's "uniform and modern, no bolts"
+// for the outer panels; the walls inside (TEX.WALL) stay a uniform coat. Colour only (never the
+// height in alpha), drawn on the moon's own copy of the shared layers, so no other map changes.
+// Texels: the shared layers hold 128 over a 2 m tile (render/constants.ts TILE), 64 a metre.
+
+/** The panels' seams: about 4 cm wide (two or three screen pixels 5 m off; 2.2 texels drew next to nothing once mipmapped), swaying by under a texel over a wave of some 40 texels, lifting off now and then. */
+export const MOON_SEAM: Pen = { width: 2.6, weight: 0.45, wobble: 0.8, wave: 40, gap: 0.12 };
+/** A scratch: a texel wide, a little wavy, never lifting. A dent's rim is drawn with it too. */
+export const MOON_SCRATCH: Pen = { width: 1.1, weight: 0.4, wobble: 0.35, wave: 10, gap: 0 };
+/** How far each surface mixes toward the ink where its strokes are full: the hull's and the panels' seams and rivets, the scratches, the dents' rims, the chips. */
+export const MOON_INK = { hull: 0.75, panel: 0.72, scratch: 0.4, dent: 0.45, chip: 0.6 };
+/** How much of the surface's own colour (scaled by SHADE) the ink takes: brown, tinted by what it is drawn on. */
+export const [INK_TINT, INK_SHADE] = [0.3, 0.35];
+/** Rivets: a row each side of a seam, this far off it, this far apart, this radius (metres): the hull's panels, then the modules' (sparser). */
+export const HULL_RIVETS = [0.06, 0.2, 0.018];
+export const PANEL_RIVETS = [0.06, 0.3, 0.018];
+/** A 2 m tile's scratches (each 12 to 30 texels long) and dents (an arc of 4 to 7 texels' radius), and the share of the panels' corners chipped. */
+export const [SCRATCHES, DENTS, CORNER_CHIPS] = [3, 1, 0.4];
+/** The hull's painted stripe over its floor seam: its foot and top in metres up the tile, its edges' sway (metres, over 8 waves a tile), and its paint's scale of the hull's colour (a muted safety orange: on the floors, which wear the hull too, it runs as a guide line every 2 m, so it stays pale). */
+export const STRIPE = [0.05, 0.13];
+export const STRIPE_SWAY = 0.006;
+export const STRIPE_RGB = [1, 0.74, 0.52];

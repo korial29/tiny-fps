@@ -25,6 +25,7 @@ import {
   toTurn,
 } from './wire';
 import { SNAP_ZONE, writeZone } from './zone';
+import { bossBytes, writeBoss } from './boss';
 
 type SnapshotStates = Omit<Snapshot, 'players'> & { players: readonly PlayerState[] };
 export function encodeSnapshot(s: Snapshot): ArrayBuffer;
@@ -41,7 +42,12 @@ export function encodeSnapshot(
   const mid = SNAP_HEAD + SNAP_PLAYER * s.players.length;
   const end = mid + SNAP_ROVER * rovers.length;
   const balls = s.balls ?? [];
-  const tail = end + SNAP_MATCH + s.flags.reduce((n, f) => n + flagBytes(f.state), 0) + SNAP_ZONE;
+  const tail =
+    end +
+    SNAP_MATCH +
+    s.flags.reduce((n, f) => n + flagBytes(f.state), 0) +
+    SNAP_ZONE +
+    bossBytes(s.boss);
   const doors = s.doors ?? [];
   const st = s.station;
   const gate = doors.length || st ? 1 + Math.ceil(doors.length / 2) : 0;
@@ -202,6 +208,8 @@ export function encodeSnapshot(
   }
   writeZone(v, o, s.zone);
   o += SNAP_ZONE;
+  writeBoss(v, o, s.boss);
+  o += bossBytes(s.boss);
   if (balls.length || gate) {
     v.setUint8(o++, balls.length);
   }

@@ -53,7 +53,7 @@ export const flowing = {
       players: tally,
       ...(isSurvival(this.rules) ? { wave: this.wave, lost: this.ctf.lost } : {}),
       ...(isDeathmatch(this.rules) ? { top: this.ctf.top() } : {}),
-      ...(this.ctf.hit || this.ctf.vip ? { win: this.ctf.winner() } : {}),
+      ...(this.ctf.hit || this.ctf.vip || this.ctf.boss ? { win: this.ctf.winner() } : {}),
     } satisfies ServerText);
     players.forEach(p => p.conn.send(msg));
   },
@@ -119,7 +119,8 @@ export const flowing = {
       id++;
     }
     // The smaller team, red when they are equal. In survival the humans and their allied bots are
-    // one team in white, the xenomorph bots the other in red. In deathmatch each is his own.
+    // one team in white, the xenomorph bots the other in red. In deathmatch each is his own. Against
+    // the Dictator the people are red, and each bot comes on the side it is called to (room/boss.ts).
     const survival = isSurvival(this.rules);
     const deathmatch = isDeathmatch(this.rules);
     // An escort is of its owner's team (room/escort.ts).
@@ -127,7 +128,7 @@ export const flowing = {
       ? owner.info.team
       : deathmatch
         ? freeTeam(players.map(p => p.info.team))
-        : survival
+        : survival || this.ctf.boss
           ? bot
             ? side
             : HUMANS
@@ -234,6 +235,12 @@ export const flowing = {
             ? {
                 mode: 'assassination' as const,
                 ...(this.ctf.hit.officer >= 0 ? { officer: this.ctf.hit.officer } : {}),
+              }
+            : {}),
+          ...(this.ctf.boss
+            ? {
+                mode: 'boss' as const,
+                ...(this.ctf.boss.boss >= 0 ? { boss: this.ctf.boss.boss } : {}),
               }
             : {}),
           ...(this.ctf.vip

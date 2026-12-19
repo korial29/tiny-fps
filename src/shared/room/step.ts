@@ -14,6 +14,7 @@ import type { Input, PlayerState, Rover } from '../types';
 import { rejoin } from './escort';
 import { comeBack } from './haven';
 import { settle } from './vip';
+import { reseat } from './boss';
 import { spot } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -72,6 +73,8 @@ export const stepping = {
         if (p.state.ev & EV.RESPAWN) {
           // Escort's VIP comes back on his route, not at a spawn (room/vip.ts).
           settle(this, p);
+          // The Dictator goes back where his phase wants him (room/boss.ts).
+          reseat(this, p);
         }
         this.ctf.moved(p.state);
         // Up and put back at a spawn: he fell under the kill floor, a death that counts as the

@@ -40,6 +40,9 @@ export const isAssassinationLook = (): boolean => mode === 'assassination';
 /** Escort (vip/): red walks its VIP to blue's stand, no flag. */
 export const isEscortLook = (): boolean => mode === 'escort';
 
+/** The Dictator's fight (boss/): red against him and his guards, his bar at the top, no flag. */
+export const isBossLook = (): boolean => mode === 'boss';
+
 /** The xeno horde, its waves, the downed runners' 8 s and the white-and-red teams. */
 export const isSurvival = (): boolean => mode === 'survival';
 
@@ -72,6 +75,16 @@ export const setOfficer = (id: number | undefined): void => {
 
 /** The officer's id (setOfficer()), or undefined. */
 export const officerId = (): number | undefined => officer;
+
+let boss: number | undefined;
+
+/** The Dictator's fight: his id as the roster told it; none in other modes or before he comes in. */
+export const setBoss = (id: number | undefined): void => {
+  boss = id;
+};
+
+/** The Dictator's id (setBoss()), or undefined. */
+export const bossId = (): number | undefined => boss;
 
 let zoneAt: [number, number, number] | undefined;
 

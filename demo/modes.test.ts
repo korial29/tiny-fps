@@ -12,6 +12,7 @@ describe('mode names', () => {
     expect(modeName('zone')).toBe('King of the hill');
     expect(modeName('assassination')).toBe('Assassination');
     expect(modeName('escort')).toBe('Escort');
+    expect(modeName('boss')).toBe('The Dictator');
     expect(modeName('plain')).toBe('plain');
   });
 });

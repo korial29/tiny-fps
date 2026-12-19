@@ -6,6 +6,7 @@ import { hash } from '../../shared/maths/hash';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
 import { VIP_DOWNS } from '../../shared/vip/data';
 import { ESCORT_TIME } from '../../shared/vip/data';
+import { BOSS_DOWNS, BOSS_TIME } from '../../shared/boss/data';
 import type { GameMode } from '../../shared/mode';
 import type { Rules } from '../../shared/types';
 import { won } from './outcome';
@@ -330,12 +331,14 @@ const LIMITS: Record<GameMode, number> = {
   zone: ZONE_HOLD,
   assassination: OFFICER_DOWNS,
   escort: VIP_DOWNS,
+  boss: BOSS_DOWNS,
 };
 
 /** The clock of the modes whose own rules set one (the others play MATCH_TIME). */
 const TIMES: Partial<Record<GameMode, number>> = {
   assassination: ASSASSINATION_TIME,
   escort: ESCORT_TIME,
+  boss: BOSS_TIME,
 };
 
 /** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */

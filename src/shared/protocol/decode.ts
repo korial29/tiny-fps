@@ -22,6 +22,7 @@ import {
   fromTurn,
 } from './wire';
 import { SNAP_ZONE, readZone } from './zone';
+import { readBoss } from './boss';
 
 /** Null on anything that is not a well-formed snapshot frame. */
 export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
@@ -185,6 +186,11 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
     return null;
   }
   o += SNAP_ZONE;
+  const boss = readBoss(v, o);
+  if (boss === null) {
+    return null;
+  }
+  o += boss[1];
   // A count of 0 is only written before the doors: alone, a zero byte there is padding.
   const some = o < buf.byteLength;
   const n = some ? v.getUint8(o++) : 0;
@@ -238,6 +244,7 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
     ...(rovers.length ? { rovers } : {}),
     ...(ports ? { doors } : {}),
     ...(zone === undefined ? {} : { zone }),
+    ...(boss[0] ? { boss: boss[0] } : {}),
     ...(st && {
       station: {
         phase: v.getUint16(at) & 3,

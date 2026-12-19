@@ -80,6 +80,8 @@ export type ServerText =
       zone?: [number, number, number];
       /** Assassination: the id of the defenders' officer (assassination/), drawn in gold with his health; absent before one is chosen. */
       officer?: number;
+      /** The Dictator's fight: his id (boss/), drawn in gold with his bar at the top; absent before he comes in. */
+      boss?: number;
       /** Escort: the id of red's VIP (vip/), his health in view under his name; absent before one is chosen. */
       vip?: number;
       /** Escort: the extraction [x, y, z] (blue's flag stand), to the centimetre; the client never reads the nav. */
@@ -119,8 +121,8 @@ export type ServerText =
       top?: number[];
       /**
        * The winning team when the score does not tell it: assassination's (red with the officer's
-       * downs, else blue at the clock, whatever the score) and escort's (red with the VIP out, else
-       * blue). Absent: the higher score wins.
+       * downs, else blue at the clock, whatever the score), escort's (red with the VIP out, else
+       * blue) and the Dictator's fight's (red with him beaten, else blue). Absent: the higher score wins.
        */
       win?: number;
     }

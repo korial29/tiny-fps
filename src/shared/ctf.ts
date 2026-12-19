@@ -21,6 +21,8 @@ import { Hit } from './assassination/match';
 import { isEscortMode } from './vip';
 import { Convoy } from './vip/match';
 import { routeOf } from './vip/route';
+import { isBoss } from './boss';
+import { Throne } from './boss/match';
 import type { FlagState, PlayerState, Rules, Snapshot } from './types';
 import { ray } from './world';
 import type { World } from './world';
@@ -93,6 +95,8 @@ export class Ctf {
   public hit?: Hit;
   /** Escort's VIP, his route and progress (vip/): the progress is red's score, the downs blue's; absent in the other modes. */
   public vip?: Convoy;
+  /** The Dictator's fight (boss/): red's score is 1 once he is beaten; absent in the other modes. */
+  public boss?: Throne;
 
   public constructor(world: World, rules: Rules) {
     this.world = world;
@@ -106,6 +110,9 @@ export class Ctf {
     }
     if (isEscortMode(rules)) {
       this.vip = new Convoy(routeOf(world));
+    }
+    if (isBoss(rules)) {
+      this.boss = new Throne(rules.seed);
     }
   }
 
@@ -201,9 +208,12 @@ export class Ctf {
    * The winning team of a match that is over, or -1 for a draw: in deathmatch, the leader's own; in
    * king of the hill, the longer holder in whole seconds; in assassination, red with the officer
    * downed Rules.scoreLimit times, else blue (no draw); in escort, red with the VIP out, else blue
-   * (no draw).
+   * (no draw); against the Dictator, red with him beaten, else blue (no draw).
    */
   public winner(): number {
+    if (this.boss) {
+      return this.boss.winner();
+    }
     if (this.vip) {
       return this.vip.winner();
     }
@@ -258,6 +268,7 @@ export class Ctf {
     this.zone?.reset();
     this.hit?.reset();
     this.vip?.reset();
+    this.boss?.reset();
     this.clock = this.rules.timeLimit * TICK_HZ;
     for (const m of this.mates.values()) {
       m.caps = m.returns = m.frags = 0;
@@ -281,13 +292,14 @@ export class Ctf {
   }
 
   /** The part of a snapshot that is the match's. */
-  public wire(): Pick<Snapshot, 'score' | 'clock' | 'over' | 'flags' | 'zone'> {
+  public wire(): Pick<Snapshot, 'score' | 'clock' | 'over' | 'flags' | 'zone' | 'boss'> {
     return {
       score: [...this.score],
       clock: Math.ceil(this.clock / TICK_HZ),
       over: this.over,
       flags: this.flags.map(f => ({ ...f })) as [FlagState, FlagState],
       ...(this.zone ? { zone: this.zone.holder } : {}),
+      ...(this.boss ? { boss: this.boss.wire() } : {}),
     };
   }
 
@@ -318,6 +330,9 @@ export class Ctf {
       // the VIP out or downed Rules.scoreLimit times, not on a score (vip/match.ts).
       this.vip.tick(players);
       this.score = [this.vip.percent(), this.vip.downs];
+    } else if (this.boss) {
+      // The Dictator's fight: red scores its one point when he is beaten (boss/).
+      this.score = [this.boss.slain() ? 1 : 0, 0];
     } else if (!deathmatch && !isSurvival(this.rules)) {
       this.flagsTick(players);
     }

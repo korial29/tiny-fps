@@ -6,7 +6,9 @@ import type { AssaultState, PlayerState } from '../types';
 import { inHold } from '.';
 import { FIRST_ATTACK, HOLD, NONE, ROUND, ROUNDS, TAKE } from './data';
 import { coldGun } from './gun';
+import { WARN_TICKS } from './shells';
 import type { GunHeat } from './gun';
+import type { Shell } from './shells';
 import type { AssaultDef, HoldZone } from './types';
 
 /** A living player as the rules see him: his team and where he stands. */
@@ -47,9 +49,19 @@ export class Assault {
   public rest = new Map<number, number>();
   /** The room's bodies: the ids placed this round (boarded or sent to the rear); the others just came in. */
   public seen = new Set<number>();
+  /** The match's seed, which draws the shells (Rules.seed, 0 without one). */
+  public readonly seed: number;
+  /** The matches played since the room began: each match's shells are its own. */
+  public game = 0;
+  /** The next shell (room/shells.ts): drawn as the last one hits, on the wire once announced. */
+  public shell?: Shell;
+  /** The shells drawn this round, and the round's tick the last one hit (0 before the first). */
+  public shots = 0;
+  public last = 0;
 
-  public constructor(def: AssaultDef) {
+  public constructor(def: AssaultDef, seed = 0) {
     this.def = def;
+    this.seed = seed;
     this.held = def.bunkers.map(() => 0);
     this.fallen = def.bunkers.map(() => false);
     this.guns = def.bunkers.map(coldGun);
@@ -123,6 +135,7 @@ export class Assault {
     this.aboard.clear();
     this.rest.clear();
     this.seen.clear();
+    [this.shell, this.shots, this.last] = [undefined, 0, 0];
   }
 
   /** The team that attacked round `k` (0 the first). */
@@ -165,8 +178,9 @@ export class Assault {
     return Math.ceil((ROUND * TICK_HZ - Math.max(0, this.t)) / TICK_HZ);
   }
 
-  /** The landing as Snapshot.assault tells it. */
+  /** The landing as Snapshot.assault tells it: the next shell only once announced (WARN_TICKS). */
   public wire(): AssaultState {
+    const shell = this.shell && this.t >= this.shell.hit - WARN_TICKS ? this.shell : undefined;
     return {
       round: this.round,
       attack: this.attack,
@@ -182,12 +196,14 @@ export class Assault {
       summit: this.summit,
       first: this.round > 1 ? this.took[0] : NONE,
       firstFell: this.fell[0],
+      ...(shell ? { shell: { ...shell } } : {}),
     };
   }
 
   /** A new match: round 1, red landing, before its first tick. */
   public reset(): void {
     [this.round, this.attack, this.t, this.done] = [1, FIRST_ATTACK, -1, false];
+    this.game++;
     this.took.fill(NONE);
     this.fell.fill(0);
     this.clear();

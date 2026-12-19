@@ -90,3 +90,38 @@ export const GUN_RANGE = 90;
 export const GUN_FIRE = 4;
 export const GUN_COOL = 3;
 export const GUN_HEAT = GUN_FIRE * GUN_COOL * TICK_HZ;
+
+// Shell fire on the beach (issue #964, docs/ASSAULT.md "Shell fire"): explosions at random spots of
+// the beach that hurt both teams, announced by a whistle and a mark (the user, 2026-12-19). The
+// figures are the main session's, on the user's delegation the same day, in this game's health:
+// HP_MAX 8 and an armour of 3, so SHELL_HP at the centre downs a body through full armour.
+
+/** Seconds between two shells' hits, at least and at most: each gap drawn from the match's seed. */
+export const SHELL_GAP: readonly [min: number, max: number] = [3, 4];
+
+/** Seconds a shell is announced (Snapshot.assault.shell: its mark and its whistle) before it hits. */
+export const SHELL_WARN = 1.5;
+
+/** The health a shell takes within SHELL_CORE metres, falling in a line to nothing at SHELL_R. */
+export const SHELL_HP = 12;
+export const SHELL_CORE = 2;
+export const SHELL_R = 6;
+
+/** Metres a shell's spot keeps off a barge lane's grounding point (BargeLane.to) and every spawn. */
+export const SHELL_CLEAR = 8;
+
+/** Spots drawn for a shell before it is given up (all too near a grounding or a spawn). */
+export const SHELL_TRIES = 12;
+
+/** Metres over the sand the burst is, so that the sand itself hides no one from it. */
+export const SHELL_UP = 0.3;
+
+/**
+ * The blast's throw within SHELL_CORE, falling off as the damage does: SHELL_KNOCK m/s away from
+ * the burst along the ground (stumble(), the Hunter's ring's and the katana's throw, for
+ * SHELL_STUN ticks) and SHELL_LIFT m/s up, a rocket jump's toss. The rocket's blast pushes no one
+ * in this game (rocket/), so the shell takes the stumble every other blow uses.
+ */
+export const SHELL_KNOCK = 10;
+export const SHELL_LIFT = 5;
+export const SHELL_STUN = 24;

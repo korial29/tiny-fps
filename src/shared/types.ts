@@ -652,6 +652,11 @@ export interface AssaultState {
   first: number;
   /** Bunkers the first round's attackers took (the current count while it runs). */
   firstFell: number;
+  /**
+   * The next shell on the beach (assault/shells.ts), once announced (SHELL_WARN before its hit):
+   * its spot on the ground, to the centimetre, and the round's tick it hits. Absent: none coming.
+   */
+  shell?: { x: number; y: number; z: number; hit: number };
 }
 
 /**

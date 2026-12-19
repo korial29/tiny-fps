@@ -13,6 +13,7 @@ import type { Input } from '../types';
 import type { Room } from '../room';
 import type { Player } from './shared';
 import { tend } from './gun';
+import { shell } from './shells';
 
 /** Puts `p` on his feet, kit whole, at a seat of the rear, still. */
 const toRear = (room: Room, a: Assault, p: Player, fresh: boolean): void => {
@@ -76,6 +77,8 @@ export const land = (room: Room, players: readonly Player[]): void => {
   if (done === 'done') {
     return;
   }
+  // The shells on the beach, after the bunkers' count: a fall this tick stops them (room/shells.ts).
+  shell(room, a, players);
   const ticks = phaseOf(a.t);
   const byId = new Map(players.map(p => [p.info.id, p]));
   for (const [id, [lane, slot]] of a.aboard) {

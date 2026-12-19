@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAX_ROVERS, SNAP_BALL, SNAP_HEAD, SNAP_MATCH, SNAP_PLAYER, SNAP_ROVER } from './constants';
 import { SNAP_ZONE } from './zone';
 import { SNAP_BOSS } from './boss';
+import { SNAP_ASSAULT } from './assault';
 import { decodeSnapshot } from './decode';
 import { encodeSnapshot } from './encode';
 import { MAX_PLAYERS, VEHICLE } from '../constants/core';
@@ -27,7 +28,15 @@ describe('snapshot frame', () => {
       const none = encodeSnapshot(snap(undefined, 3, rest));
       // The frame of before the rovers: the bare player count, then the match right after the players.
       expect(none.byteLength).toBe(
-        SNAP_HEAD + 3 * SNAP_PLAYER + SNAP_MATCH + 9 + SNAP_ZONE + SNAP_BOSS + 1 + SNAP_BALL,
+        SNAP_HEAD +
+          3 * SNAP_PLAYER +
+          SNAP_MATCH +
+          9 +
+          SNAP_ZONE +
+          SNAP_BOSS +
+          SNAP_ASSAULT +
+          1 +
+          SNAP_BALL,
       );
       expect(bytes(none)[3]).toBe(3);
       expect(bytes(none)[SNAP_HEAD + 3 * SNAP_PLAYER + SNAP_MATCH]).toBe(FLAG.DROPPED);
@@ -55,7 +64,8 @@ describe('snapshot frame', () => {
               SNAP_MATCH +
               2 +
               SNAP_ZONE +
-              SNAP_BOSS,
+              SNAP_BOSS +
+              SNAP_ASSAULT,
           );
           const back = decodeSnapshot(buf)!;
           expect(back.players.map(p => p.id)).toEqual(Array.from({ length: players }, (_, k) => k));
@@ -133,7 +143,14 @@ describe('snapshot frame', () => {
       ];
       const buf = encodeSnapshot(snap(sent, 1));
       expect(buf.byteLength).toBe(
-        SNAP_HEAD + SNAP_PLAYER + 3 * SNAP_ROVER + SNAP_MATCH + 2 + SNAP_ZONE + SNAP_BOSS,
+        SNAP_HEAD +
+          SNAP_PLAYER +
+          3 * SNAP_ROVER +
+          SNAP_MATCH +
+          2 +
+          SNAP_ZONE +
+          SNAP_BOSS +
+          SNAP_ASSAULT,
       );
       const back = decodeSnapshot(buf)!.rovers!;
       expect(back.map(r => [r.hp, r.wreck, r.ship])).toEqual([
@@ -180,6 +197,7 @@ describe('snapshot frame', () => {
           8 +
           SNAP_ZONE +
           SNAP_BOSS +
+          SNAP_ASSAULT +
           1 +
           3 * SNAP_BALL,
       );

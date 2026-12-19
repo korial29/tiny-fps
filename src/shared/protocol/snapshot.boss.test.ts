@@ -7,6 +7,7 @@ import { IDLE } from '../../../test/teams';
 import { bytes, player } from '../../../test/snapshot';
 import { SNAP_HEAD, SNAP_MATCH, SNAP_PLAYER } from './constants';
 import { SNAP_BOSS } from './boss';
+import { SNAP_ASSAULT } from './assault';
 import { decodeSnapshot } from './decode';
 import { encodeSnapshot } from './encode';
 import { SNAP_ZONE } from './zone';
@@ -40,8 +41,8 @@ describe('snapshot: the Dictator', () => {
     expect(bytes(encodeSnapshot(frame()))[AT]).toBe(0);
     expect(decodeSnapshot(encodeSnapshot(frame()))).not.toHaveProperty('boss');
     const buf = bytes(encodeSnapshot(frame({ boss: { phase: 2, wave: 3, left: 0, hp: 300 } })));
-    expect(buf).toHaveLength(AT + 3);
-    expect(buf.slice(AT)).toEqual([2 | (3 << 2), 1, 44]);
+    expect(buf).toHaveLength(AT + 3 + SNAP_ASSAULT);
+    expect(buf.slice(AT)).toEqual([2 | (3 << 2), 1, 44, 0]);
   });
 
   it('caps the guards at 15, and refuses a byte with no phase, or a frame cut in his health', () => {

@@ -9,7 +9,7 @@ import { Room } from '../room';
 import type { Player } from '../room/shared';
 import { KEY } from '../types';
 import { BEACHHEAD, LANDING } from '../../../test/assault';
-import { join, roster, ticks } from '../../../test/room';
+import { join, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { encodeInput } from '../protocol/input';
 import { RUN_TICKS, WAVE_TICKS, bargeSpot } from '.';
@@ -161,12 +161,23 @@ describe('the landing: the bunkers and the summit', () => {
   });
 
   it('locks the summit while every bunker holds, then gives the round to its hold', () => {
-    const { room, red, blue, a } = setup();
+    const { room, rc, red, blue, a } = setup();
     ticks(room, RUN_TICKS);
     away(blue);
     into(red, LANDING.summit);
     ticks(room, 30 * TICK_HZ);
     expect(a.summit).toBe(0);
+    // On the wire: the round, the team landing, the summit locked, the bunkers untouched.
+    expect(snap(rc).assault).toMatchObject({
+      round: 1,
+      attack: 0,
+      locked: true,
+      summit: 0,
+      bunkers: [
+        { held: 0, fallen: false },
+        { held: 0, fallen: false },
+      ],
+    });
     into(red, LANDING.bunkers[1].zone);
     ticks(room, TAKE * TICK_HZ);
     expect(a.locked()).toBe(false);

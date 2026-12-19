@@ -4,38 +4,44 @@ import * as advisors from './story-advisors';
 import * as briefings from './story-briefings';
 import { PAINTED_OURS, PAINTED_THEIRS } from './recolour';
 import * as ends from './story-ends';
-import { HYOKO, KRIGARE, KRIGARE_SIZE, STORY_H, STORY_KEYS, STORY_W, TERRAN } from './story-art';
+import * as intros from './story-art';
+import { HYOKO, KRIGARE, STORY_H, STORY_KEYS, STORY_W, TERRAN } from './story-art';
 
 describe("the conquest's story pictures", () => {
-  it('are 480 x 180, the size of every story scene (the user, 2026-12-16)', () => {
+  it('share one set of keys, STORY_W x STORY_H the old 480 x 180 (the user, 2026-12-16)', () => {
     expect([STORY_W, STORY_H]).toEqual([480, 180]);
     for (const f of [advisors, briefings, ends]) {
       expect([f.STORY_W, f.STORY_H, f.STORY_KEYS]).toEqual([480, 180, STORY_KEYS]);
     }
   });
 
-  it("keep 8:3 at the realistic pilot's own size (the Krigare intro, the user, 2026-12-19)", () => {
-    expect(KRIGARE_SIZE).toEqual([960, 360]);
+  it('give each picture its size: 8:3, the intros redrawn at 960 x 360 (the user, 2026-12-19)', () => {
+    expect(intros.SIZES).toEqual({ TERRAN: [960, 360], HYOKO: [960, 360], KRIGARE: [960, 360] });
+    for (const f of [intros, advisors, briefings, ends]) {
+      for (const [w, h] of Object.values(f.SIZES) as [number, number][]) {
+        expect(w * 3).toBe(h * 8);
+      }
+    }
   });
 
   it.each([
-    ['terran', TERRAN],
-    ['hyoko', HYOKO],
-    ['krigare', KRIGARE, KRIGARE_SIZE],
-    ['advisor terran', advisors.TERRAN],
-    ['advisor hyoko', advisors.HYOKO],
-    ['advisor krigare', advisors.KRIGARE],
-    ['briefing assault', briefings.ASSAULT],
-    ['briefing frontier', briefings.FRONTIER],
-    ['briefing defence', briefings.DEFENCE],
-    ['briefing uprising', briefings.UPRISING],
-    ['briefing raid', briefings.RAID],
-    ['conquest lost', ends.CONQUEST_LOST],
-    ['the palace', ends.THE_PALACE],
-  ] as [string, typeof TERRAN, (readonly [number, number])?][])(
+    ['terran', TERRAN, intros.SIZES.TERRAN],
+    ['hyoko', HYOKO, intros.SIZES.HYOKO],
+    ['krigare', KRIGARE, intros.SIZES.KRIGARE],
+    ['advisor terran', advisors.TERRAN, advisors.SIZES.TERRAN],
+    ['advisor hyoko', advisors.HYOKO, advisors.SIZES.HYOKO],
+    ['advisor krigare', advisors.KRIGARE, advisors.SIZES.KRIGARE],
+    ['briefing assault', briefings.ASSAULT, briefings.SIZES.ASSAULT],
+    ['briefing frontier', briefings.FRONTIER, briefings.SIZES.FRONTIER],
+    ['briefing defence', briefings.DEFENCE, briefings.SIZES.DEFENCE],
+    ['briefing uprising', briefings.UPRISING, briefings.SIZES.UPRISING],
+    ['briefing raid', briefings.RAID, briefings.SIZES.RAID],
+    ['conquest lost', ends.CONQUEST_LOST, ends.SIZES.CONQUEST_LOST],
+    ['the palace', ends.THE_PALACE, ends.SIZES.THE_PALACE],
+  ] as [string, typeof TERRAN, readonly [number, number]][])(
     '%s fills its size, every pixel in its palette',
     (_, picture, size) => {
-      const [w, h] = size ?? [STORY_W, STORY_H];
+      const [w, h] = size;
       const [palette, pixels] = picture;
       expect(palette).toMatch(/^([0-9a-f]{6})+$/);
       expect(pixels).toHaveLength(w * h);

@@ -98,14 +98,16 @@ export const briefingScreen = (stage: Stage, c: Conquest, fight: () => void, bac
     SCENE_LABELS[scene],
     () =>
       import('./story-briefings').then(a => {
-        const painted = {
-          assault: a.ASSAULT,
-          frontier: a.FRONTIER,
-          defence: a.DEFENCE,
-          uprising: a.UPRISING,
-          raid: a.RAID,
-        }[scene];
-        return { ...a, pick: recolour(painted, c.role, p.enemy) };
+        const name = (
+          {
+            assault: 'ASSAULT',
+            frontier: 'FRONTIER',
+            defence: 'DEFENCE',
+            uprising: 'UPRISING',
+            raid: 'RAID',
+          } as const
+        )[scene];
+        return { ...a, pick: recolour(a[name], c.role, p.enemy), size: a.SIZES[name] };
       }),
     `briefing-${scene}`,
   );
@@ -151,7 +153,12 @@ export const overScreen = (stage: Stage, again: () => void) =>
     stage,
     'The capital has fallen',
     OVER_TEXT,
-    () => import('./story-ends').then(a => ({ ...a, pick: a.CONQUEST_LOST })),
+    () =>
+      import('./story-ends').then(a => ({
+        ...a,
+        pick: a.CONQUEST_LOST,
+        size: a.SIZES.CONQUEST_LOST,
+      })),
     'lost',
     again,
   );
@@ -162,7 +169,8 @@ export const doneScreen = (stage: Stage, again: () => void) =>
     stage,
     'The palace opens',
     DONE_TEXT,
-    () => import('./story-ends').then(a => ({ ...a, pick: a.THE_PALACE })),
+    () =>
+      import('./story-ends').then(a => ({ ...a, pick: a.THE_PALACE, size: a.SIZES.THE_PALACE })),
     'palace',
     again,
   );

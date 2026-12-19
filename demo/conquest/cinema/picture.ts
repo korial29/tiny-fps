@@ -9,10 +9,10 @@ import { createMotion } from './motion';
 import type { Rect, Region } from './motion';
 
 export interface StoryArt {
-  STORY_W: number;
-  STORY_H: number;
   STORY_KEYS: string;
   pick: ModePicture | undefined;
+  /** The picture's width and height (its file's SIZES: 480 x 180, or 960 x 360 redrawn). */
+  size: readonly [number, number];
 }
 
 const at = (r: Rect, k: number): Rect => ({ x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k });
@@ -47,17 +47,18 @@ export const showPicture = (
     if (gone || !g || !art.pick) {
       return;
     }
-    canvas.width = art.STORY_W;
-    canvas.height = art.STORY_H;
+    const [w, h] = art.size;
+    canvas.width = w;
+    canvas.height = h;
     const base = decode(art.pick, art.STORY_KEYS);
-    const img = g.createImageData(art.STORY_W, art.STORY_H);
+    const img = g.createImageData(w, h);
     img.data.set(base);
     g.putImageData(img, 0, 0);
-    const regions = MOTION[motion]?.map(r => scaled(r, art.STORY_W / LAYOUT_W));
+    const regions = MOTION[motion]?.map(r => scaled(r, w / LAYOUT_W));
     if (still || !regions?.length) {
       return;
     }
-    const m = createMotion(base, art.STORY_W, regions);
+    const m = createMotion(base, w, regions);
     const t0 = performance.now();
     let last = -1;
     const frameOf = (now: number) => {

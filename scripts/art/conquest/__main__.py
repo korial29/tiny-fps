@@ -21,12 +21,12 @@ from .assault import intro_assault
 from .defence import intro_defence
 from .dictator import dictator
 from .frontier import intro_frontier
-from .hyoko import intro_hyoko
+from .hyoko_hd import intro_hyoko
 from .krigare_hd import intro_krigare
 from .lost import conquest_lost
 from .palace import the_palace
 from .raid import intro_raid
-from .terran import intro_terran
+from .terran_hd import intro_terran
 from .uprising import intro_uprising
 
 PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyoko', intro_hyoko), ('intro-krigare', intro_krigare),
@@ -35,7 +35,7 @@ PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyok
             ('briefing-uprising', intro_uprising), ('briefing-raid', intro_raid),
             ('conquest-lost', conquest_lost), ('the-palace', the_palace))
 
-ZOOM = {'dictator': 3, 'intro-terran': 2, 'intro-hyoko': 2, 'intro-krigare': 1, 'advisor-terran': 2, 'advisor-hyoko': 2,
+ZOOM = {'dictator': 3, 'intro-terran': 1, 'intro-hyoko': 1, 'intro-krigare': 1, 'advisor-terran': 2, 'advisor-hyoko': 2,
         'advisor-krigare': 2, 'briefing-assault': 2, 'briefing-frontier': 2, 'briefing-defence': 2, 'briefing-uprising': 2,
         'briefing-raid': 2,
         'conquest-lost': 2, 'the-palace': 2}
@@ -71,6 +71,7 @@ export const STORY_H = %d;
 export const STORY_KEYS =
   '%s';
 """ % (w, h, KEYS)
+        sizes = []
         for name, paint in PICTURES:
             if name in names:
                 im = paint().im
@@ -80,10 +81,10 @@ export const STORY_KEYS =
                 palette, pixels = coded(im)
                 const = (name.split('-', 1)[1] if name.startswith(('intro', 'advisor', 'briefing')) else name).replace('-', '_').upper()
                 ts += "export const %s: ModePicture = [\n  '%s',\n  '%s',\n];\n" % (const, palette, pixels)
-                # A picture at its own size (the realistic pilot at 960 x 360, the user, 2026-12-19):
-                # its width and height beside it; the others are STORY_W x STORY_H.
-                if im.size != (w, h):
-                    ts += "export const %s_SIZE = [%d, %d] as const;\n" % (const, *im.size)
+                sizes.append((const, im.size))
+        # Each picture's own size (the realistic redraw at 960 x 360 goes picture by picture, the
+        # user, 2026-12-19); STORY_W x STORY_H stays the old pictures' 480 x 180.
+        ts += "export const SIZES = {\n%s} as const;\n" % ''.join("  %s: [%d, %d],\n" % (n, *sz) for n, sz in sizes)
         with open(os.path.join(folder, file + '.ts'), 'w') as f:
             f.write(ts)
         print(file, 'gzip', len(gzip.compress(ts.encode(), 9)))

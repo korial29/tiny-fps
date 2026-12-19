@@ -6,7 +6,7 @@ import { BANKED, LOOPED, render } from './render';
 import { createPace } from './pace';
 import { MUSIC_RATE, music } from './music';
 import { RATE } from './synth';
-import { SOUND } from './sounds';
+import { GROUP, LOUD } from './levels';
 import { anthem } from './anthem';
 import { limiter } from './limiter';
 import { admit, carry } from './presence';
@@ -72,6 +72,12 @@ export interface Audio {
    */
   menu(on: boolean): void;
   /**
+   * Gives the music's bus to `take` instead of the map's music, which stops or never starts: the
+   * Dictator's fight's (sfx/boss/). `take` has it once the sound is started; a second call does
+   * nothing.
+   */
+  stage(take: (ctx: AudioContext, bus: GainNode) => void): void;
+  /**
    * Keeps everything silent (true) while the overture still plays the theme, before the player is
    * in the game; false lets the sound in, faded.
    */
@@ -99,67 +105,13 @@ export const MUSIC = 0.5;
  * The mix (the user, 2026-11-20, by ear in the menu's Audio panel): a bus per group of sounds, its
  * level in dB, in LEVELS' order: voices (the announcer, the players' lines and cries), moves,
  * weapons, vehicles and the world, the helmet's breath, the game's events and pickups, then the
- * music. GROUP is each sound's bus, in SOUND order; LOUD a sound's own level over its bus, 0 dB
+ * music. GROUP (levels.ts) is each sound's bus, in SOUND order; LOUD a sound's own level over its bus, 0 dB
  * when absent. The last, at 0 dB, is the master (the user, 2026-12-16): it scales every bus,
  * ahead of the limiter and the mute. The Options menu's Volume part changes them for this browser (mix()).
  */
 export const LEVELS = [-22.5, -25.5, -13.5, -10.5, -17.5, -17.5, -6, 0];
 const BAKED = [...LEVELS];
 const MIXED = 'tiny-fps:mix';
-export const LOUD: Record<number, number> = {
-  // The flak shotgun, the most powerful gun of the game, over the other guns (the user,
-  // 2026-12-01): its blast 4 dB up on the weapons' bus, both barrels 5.
-  [SOUND.FLAK_SHOT]: 4,
-  [SOUND.FLAK_BUCK]: 5,
-  // The rocket launcher's explosion carries: over the guns, under the flak shotgun's blasts.
-  [SOUND.ROCKET_BLAST]: 3,
-  // A crawler's leap cry over the other voices, to cut through gunfire (the user, 2026-12-13).
-  [SOUND.CRAWLER_LEAP]: 6,
-  // The thud of a hit taken, a little under the weapons, so that the own cry (OWN_CRY_DB) is heard
-  // over it (the user, 2026-12-16).
-  [SOUND.HURT]: -2,
-  // The own death's thud and the kill's boom (a gun's or a blade's), over the weapons, so that a
-  // death and a kill stand out of the fight (the user, 2026-12-16).
-  [SOUND.DOWN]: 3,
-  [SOUND.KILL]: 3,
-};
-export const GROUP =
-  '111111111155552022225522222222222222222233344333333333005533002200120120002000' +
-  '2222222222' +
-  '2442222' +
-  '00' +
-  '11' +
-  // SLICE, REND, KILL, SEVER: the combat's, with the blades' and the claws'.
-  '2222' +
-  // FURY: over a shot, with the weapons; FURY_TAKE, PLATE_TAKE: the pickups', with the game's events.
-  '2' +
-  '55' +
-  // HUNTER_SHOCK: the cannon's impact, with the weapons.
-  '2' +
-  // HUNTER_DISC_OPEN: the disc taken and unfolding, with the weapons.
-  '2' +
-  // NINJA_SHURIKEN to NINJA_HIT: his weapons', with the weapons; the smoke bomb with the world.
-  '2222232' +
-  // The flak shotgun's shots, pings and reload, with the weapons.
-  '222222' +
-  // The kusarigama's, with the weapons.
-  '2222' +
-  // A saber lock's, with the weapons.
-  '22222' +
-  // The rocket launcher's, with the weapons.
-  '22222' +
-  // The footsteps on each surface and a big drop's layer, with the moves.
-  '1111111' +
-  // The impacts of a shot on the world's materials, with the weapons.
-  '222222' +
-  // The Tesla gun's crack, snarl, snap, clack and tail, with the weapons.
-  '22222' +
-  // CRAWLER_LEAP: a crawler's leap cry, with the voices.
-  '0' +
-  // PLASMA_TAIL: the pistol cooling after a series, with the weapons.
-  '2' +
-  // HEAD_HIT: the own headshot, with the weapons.
-  '2';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};
 /** Sets bus `i` to `db` live, and keeps the mix for the next visit; none, the mix as made. */
@@ -239,6 +191,9 @@ export const createAudio = (
   /** The menus' theme plays rather than the map's music (menu()); whether that has started. */
   let menu = true;
   let song0 = false;
+  /** The map's music once it plays, and who plays the music instead (stage()). */
+  let tune: AudioBufferSourceNode | undefined;
+  let staged: ((ctx: AudioContext, bus: GainNode) => void) | undefined;
   /** The players' voices once decoded, and the radio's noise, made on its first line. */
   let cast: AudioBuffer | undefined;
   let noise: AudioBuffer | undefined;
@@ -282,11 +237,13 @@ export const createAudio = (
       renderNext();
     }
     // Then the theme and the map's music (sing()), a piece at a time, in a period with no frame due.
-    const tune = [theme, song].find(t => !tunes.has(t));
+    // Not the map's music once another plays instead (stage()): the boss fight's never plays it.
+    const music = staged ? [theme] : [theme, song];
+    const tune = music.find(t => !tunes.has(t));
     if (!started && rendered == layers.length && tune && pace.fits(d)) {
       tunes.set(tune, tune());
     }
-    if (!started && (rendered < layers.length || [theme, song].some(t => !tunes.has(t)))) {
+    if (!started && (rendered < layers.length || music.some(t => !tunes.has(t)))) {
       requestIdleCallback(idle);
     }
   };
@@ -327,12 +284,15 @@ export const createAudio = (
   /** Renders `s` and loops it into `bus`; the map's music once only. */
   const sing = (s: () => Float32Array, bus: GainNode) => {
     if (s == song) {
-      if (song0) {
+      if (song0 || staged) {
         return;
       }
       song0 = true;
     }
     const m = source(buffer(tunes.get(s) ?? s(), MUSIC_RATE));
+    if (s == song) {
+      tune = m;
+    }
     tunes.delete(s);
     m.loop = true;
     m.connect(bus);
@@ -517,6 +477,7 @@ export const createAudio = (
         if (!menu) {
           sing(song, bed);
         }
+        staged?.(ctx, bed);
         void said
           .then(b => (speech = b))
           .then(() => castDecoded)
@@ -574,6 +535,16 @@ export const createAudio = (
         mixed(0.4);
         if (!on && started) {
           sing(song, bed);
+        }
+      }
+    },
+    stage(take) {
+      if (!staged) {
+        staged = take;
+        tunes.delete(song);
+        tune?.stop();
+        if (started) {
+          take(ctx, bed);
         }
       }
     },

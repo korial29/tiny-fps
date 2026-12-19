@@ -50,6 +50,7 @@ const fake = () => {
     unlock: () => {},
     bank: () => {},
     menu: () => {},
+    stage: () => {},
     hold: () => {},
     listen: () => {},
     play: (id, at, gain, rate) => void played.push({ id, at, gain, rate }),

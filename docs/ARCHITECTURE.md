@@ -337,12 +337,23 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - the synth,
   - the movement sounds and music (`sfx.ts`),
   - Web Audio with loops (`sfx/audio.ts`, the user 2026-11-20: levels in dB, a bus
-    per group of sounds, `LEVELS` and `GROUP`, set by ear in the menu's Audio
+    per group of sounds, `LEVELS`, and `GROUP` in `sfx/levels.ts`, set by ear in the menu's Audio
     panel (`MIXES` in `hud.ts`, each player's own kept in the browser by
     `mix()`, Reset back to `LEVELS`), a sound's own over it in `LOUD`, the dB of
     each call added; a placed sound through an HRTF panner, 6 dB less each
     doubling of the distance past `NEAR` 2 m, not played past `RANGE` 80 m; the sum goes through a safety-net limiter, `sfx/limiter.ts`: a compressor from -3 dB then a soft clip),
   - the players' spoken taunts (`play/taunt.ts`, the sprite in `voice/cast*.ts`),
+  - the Dictator's fight's music (`sfx/boss/`, the user 2026-12-19: a final
+    boss's, epic and frightening): three 8-bit variations of the palace's
+    leitmotif (`PALACE` in `sfx/conquest/ends.ts`), throne at 75 bpm, saber at
+    150, bunker at 175 a half step up, in a lazy chunk (`dictator.ts`); keyed
+    on `Snapshot.boss`, never on the map. `Audio.stage()` hands the music's bus
+    over instead of the map's song; `cue.ts` renders a piece an idle period from
+    the first boss snapshot; `player.ts` switches on the next bar line
+    (`logic.ts`) through a one-bar fill while the last loop fades,
+  - the crowd's excitement at the Dictator's fight, 0 to 1 (`boss/excite.ts`,
+    `createExcitement()`: `see()` each snapshot, `level(now)`, `on()` for each
+    stir, `'win'` held at 1; numbers in `boss/data.ts`), for the crowd's drawing,
   - the menus' theme before the match (`overture/overture.ts`:
     `createOverture()`, on its own audio context, closed once faded out),
   - the maps, modes and classes by key for an embedding page's menus

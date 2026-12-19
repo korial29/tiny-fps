@@ -1,0 +1,17 @@
+// The Dictator's fight's music, the lazy chunk's root (boss/cue.ts loads it on the fight's first
+// snapshot): the scores (songs.ts) and the conquest's tracker that plays them, out of the entry.
+import { perform } from '../conquest/tracker';
+import type { Song } from '../conquest/tracker';
+import type { PieceId } from './data';
+import { BUNKER, BUNKER_IN, SABER, SABER_IN, THRONE } from './songs';
+
+export const SCORES: Readonly<Record<PieceId, Song>> = {
+  throne: THRONE,
+  'saber-in': SABER_IN,
+  saber: SABER,
+  'bunker-in': BUNKER_IN,
+  bunker: BUNKER,
+};
+
+/** The piece `id` as mono samples at MUSIC_RATE (music.ts), deterministic. */
+export const piece = (id: PieceId): Float32Array => perform(SCORES[id]);

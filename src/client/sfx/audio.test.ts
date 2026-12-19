@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GROUP, LEVELS, db, gain, createAudio } from './audio';
+import { LEVELS, db, gain, createAudio } from './audio';
+import { GROUP } from './levels';
 import type { Audio } from './audio';
 import { savedMute, toggleMute } from './mute';
 import { SPRITES, VOICED } from './sprites';

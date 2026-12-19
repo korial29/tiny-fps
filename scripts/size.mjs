@@ -217,7 +217,10 @@ const LAZY = {
   // copy of the shared layers, and the stroke kit drawn/ now shared with Highline's chunk; 37,785 B
   // measured locally over 36,163 B on master, room left for CI's 300 B; raised under 3 KB without
   // asking, the user's rule of 2026-12-10, 2026-12-19); before 36,608 B.
-  tranquility: 38_144,
+  // 38,400 B: +242 B when Landfall's drawn strokes came to share the stroke kit (drawn/stroke.ts
+  // streak(), stain(); 38,024 B measured locally over 37,782 B on master, room left for CI's 300 B;
+  // raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-19); before 38,144 B.
+  tranquility: 38_400,
   // 14,464 B: the wreck's cockpit, troop seats and canopy glass (the user, 2026-11-26).
   // 15,616 B: Landfall's headland of granite blocks and the granite's shader, out of the main bundle (the user, 2026-11-26).
   // 15,744 B: the camps' torn tents, wooden poles and battens, the steel containers (the user, 2026-11-26).
@@ -266,7 +269,11 @@ const LAZY = {
   // jungle's rocks, islets and palms, hulk's debris from WorldDef.cove; +311 B, 55,233 B measured
   // locally over 54,922 B on master, room left for CI's 300 B; raised under 3 KB without asking,
   // the user's rule of 2026-12-10, 2026-12-17); before 55,296 B.
-  landfall: 57_088,
+  // 59,392 B: +2,318 B for the drawn strokes on the beach's metal and wood (landfall/drawn.ts,
+  // Landfall's own copy of the shared layers, the stroke kit drawn/ now shared with it too; 58,933 B
+  // measured locally over 56,615 B on master, room left for CI's 300 B; raised under 3 KB without
+  // asking, the user's rule of 2026-12-10, 2026-12-19); before 57,088 B.
+  landfall: 59_392,
   // Seraphfall's sculpture (seraph/, render/scenery/decor.ts decor()): the angel over the map's ghost brushes.
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built, 11,361 B
   // with the underwing, the curtain and the stair's collars (polish pass 2, 2026-12-01).
@@ -461,7 +468,11 @@ const LAZY = {
   // 6,400 B: +512 B for the soft ambient occlusion in the lines' pass (render/pixel/edges.ts, data.ts AO_*,
   // marks.ts view rays; 6,126 B measured in CI; raised under 3 KB without asking, the user's rule of
   // 2026-12-10, 2026-12-19). Before 5,888 B.
-  pixel: 6_400,
+  // 6,912 B: +332 B as the chunks shuffled when Landfall's drawn strokes came to share the stroke
+  // kit (drawn/stroke.ts streak(), stain()); 6,456 B measured locally over 6,124 B on master, room
+  // left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10,
+  // 2026-12-19. Before 6,400 B.
+  pixel: 6_912,
   // The maps drawn from a seed (shared/gen/generators.ts, loaded by gen/registry.ts
   // loadGenerators() before a conquest's lesser territory; the user, 2026-12-16). 19,712 B: +4,608 B
   // 31,232 B: the generated Seraphfall (gen/seraph/: its lanes, centre and nave, bodies, palettes

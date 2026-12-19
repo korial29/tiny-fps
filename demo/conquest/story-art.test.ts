@@ -18,7 +18,9 @@ describe("the conquest's story pictures", () => {
   it('give each picture its size: 8:3, the intros redrawn at 960 x 360 (the user, 2026-12-19)', () => {
     expect(intros.SIZES).toEqual({ TERRAN: [960, 360], HYOKO: [960, 360], KRIGARE: [960, 360] });
     for (const f of [intros, advisors, briefings, ends]) {
-      for (const [w, h] of Object.values(f.SIZES) as [number, number][]) expect(w * 3).toBe(h * 8);
+      for (const [w, h] of Object.values(f.SIZES) as [number, number][]) {
+        expect(w * 3).toBe(h * 8);
+      }
     }
   });
 

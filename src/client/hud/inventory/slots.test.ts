@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { ROLE } from '../../../shared/kit';
 import { XP_RANKS } from '../../../shared/rank/data';
 import { MENU_SHOT } from '../lobby';
-import { ICON, ICONS, PADLOCK, PALETTES } from './data';
+import { ICON, ICONS, MATERIALS, PADLOCK } from './data';
+import { rampOf, toneOf } from './draw';
 import { anchorOf, dollSlots } from './slots';
 
 describe("the character screen's paper doll", () => {
@@ -79,12 +80,30 @@ describe("the character screen's paper doll", () => {
         expect([grid[0], grid.at(-1)]).not.toContain('.'.repeat(ICON));
         for (const row of grid) {
           expect(row).toHaveLength(ICON);
-          for (const ch of row.replaceAll('.', '')) {
-            expect(PALETTES[who as keyof typeof PALETTES][ch]).toMatch(/^#[0-9a-f]{6}$/);
+          for (const ch of row.replaceAll('.', '').replaceAll('*', '')) {
+            expect(MATERIALS[who as keyof typeof MATERIALS][ch.toLowerCase()]).toBeDefined();
           }
         }
       }
     }
     expect(PADLOCK.every(r => r.length == PADLOCK[0].length)).toBe(true);
+  });
+
+  it('shades a patch from the top left: the bright rim of a metal, base inside, shadow at the bottom right', () => {
+    const ramps = {
+      s: [['0', '1', '2', '3'], true] as const,
+      c: [['0', '1', '2', '3'], false] as const,
+    };
+    const metal = ['sssss', 'sssss', 'sssss', 'sssss', 'sSsss'];
+    const tones = (art: string[], r: typeof ramps) =>
+      art.map((row, y) => [...row].map((_, x) => toneOf(art, x, y, r as never)).join(''));
+    expect(tones(metal, ramps)).toEqual(['33331', '32220', '32110', '32110', '10000']);
+    expect(tones(['ccc', 'ccc', 'ccc'], ramps)).toEqual(['221', '210', '100']);
+    expect(toneOf(['s*'], 1, 0, ramps as never)).toBe('#ffffff');
+    // The tones from a base: toward the outline in shadow, toward white in the light.
+    expect(rampOf(['#808080', true])).toEqual([
+      ['rgb(70,72,74)', '#808080', 'rgb(166,166,166)', 'rgb(217,217,217)'],
+      true,
+    ]);
   });
 });

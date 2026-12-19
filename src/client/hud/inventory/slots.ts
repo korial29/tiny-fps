@@ -11,7 +11,7 @@ import { classKey } from '../../profile/class';
 import { WORDS } from '../../profile/data';
 import { DOLL, SLOT } from './data';
 import type { Wearer } from './data';
-import { iconUrl } from './draw';
+import { ICON_SIDE, iconUrl } from './draw';
 
 /**
  * Where a point of the body shows in the picture shot with `shot` (portrait(): the camera level,
@@ -27,17 +27,22 @@ export const anchorOf = (shot: Pick<Shot, 'eye' | 'away' | 'fov'>, y: number, x:
 
 const { BG, EDGE, GOLD, GLOW, ACCENT, LIT, SIZE, INSET, SHORT } = SLOT;
 
-/** The slot's side, in the layer's container units. */
-const SIDE = `clamp(${SIZE.MIN}px,${SIZE.SHARE}cqh,${SIZE.MAX}px)`;
+/**
+ * The icon's side (--i) and the slot's (--s), in the layer's container units: the icon at a whole
+ * multiple of its canvas, as pixel art stays crisp only at integer scales.
+ */
+const SIDES =
+  `--i:clamp(${ICON_SIDE}px,round(down,calc(${SIZE.SHARE}cqh - ${SIZE.PAD}px),${ICON_SIDE}px),${ICON_SIDE * SIZE.MAX}px);` +
+  `--s:calc(var(--i) + ${SIZE.PAD}px)`;
 
 /** The layer's styles, its own: the screen that loads this chunk names none of them. */
 const CSS =
-  `.dl{grid-area:pic;position:relative;min-height:0;container-type:size;pointer-events:none}` +
-  `.sl{--s:${SIDE};position:absolute;box-sizing:border-box;width:var(--s);height:var(--s);display:grid;place-items:center;pointer-events:auto;outline:none;` +
+  `.dl{grid-area:pic;position:relative;min-height:0;container-type:size;pointer-events:none;${SIDES}}` +
+  `.sl{position:absolute;box-sizing:border-box;width:var(--s);height:var(--s);display:grid;place-items:center;pointer-events:auto;outline:none;` +
   `border:2px solid ${EDGE};border-radius:6px;background:radial-gradient(#16202a,${BG});box-shadow:inset 0 3px 8px #000a}` +
   `.sl.on{border-color:${GOLD};box-shadow:inset 0 0 12px ${GLOW}33,0 0 10px ${GLOW}55}` +
   `.sl:hover,.sl:focus-visible{border-color:${ACCENT};box-shadow:0 0 0 1px ${ACCENT},inset 0 0 12px ${ACCENT}33}` +
-  `.sl img{width:84%;height:84%;image-rendering:pixelated}` +
+  `.sl img{width:var(--i);height:var(--i);image-rendering:pixelated}` +
   `.ln{position:absolute;height:0;border-top:1px solid ${EDGE};filter:drop-shadow(0 1px 0 #0c0f13aa)}.ln.on{border-color:${GOLD}}` +
   `.ln::after{content:"";position:absolute;top:-3px;width:5px;height:5px;border-radius:50%;background:${EDGE}}.ln.on::after{background:${GLOW}}` +
   `.ln.l::after{right:-3px}.ln.r::after{left:-3px}` +
@@ -84,7 +89,7 @@ export const dollSlots = (role: number, xp: number, shot: Shot): HTMLElement | u
     line.setAttribute('aria-hidden', 'true');
     line.style.top = `${top}cqh`;
     const anchor = `calc(50cqw + ${across}cqh)`;
-    const edge = `calc(${INSET}px + ${SIDE})`;
+    const edge = `calc(${INSET}px + var(--s))`;
     if (spot.right) {
       [line.style.left, line.style.right] = [anchor, edge];
     } else {

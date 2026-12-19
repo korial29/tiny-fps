@@ -8,10 +8,11 @@ import type { ArmorPiece } from '../../../shared/rank/data';
 export type Wearer = 'marine' | 'ninja' | 'hunter';
 
 /**
- * An icon's side, in its own pixels; drawn with a dark outline pixel all round. A grid is ICON wide
- * and at most ICON high (no blank rows kept): it is drawn centred upright.
+ * An icon's side, in its own pixels (the user, 2026-12-19: 24 for an RPG inventory's detail); drawn
+ * with a dark outline pixel all round. A grid is ICON wide and at most ICON high (no blank rows
+ * kept): it is drawn centred upright, and shown at a whole multiple of its size.
  */
-export const ICON = 16;
+export const ICON = 24;
 
 /** The dark line round each icon, as round the insignia (profile/data.ts INSIGNIA.OUTLINE). */
 export const OUTLINE = '#0c0f13';
@@ -35,199 +36,256 @@ export const PADLOCK = [
   'bbbbbbb',
 ];
 
-/** Where the padlock's top left stands in the icon's canvas (outline included). */
-export const PADLOCK_AT = [10, 10] as const;
+/** Where the padlock's top left stands in the icon's canvas (outline included): its bottom right corner. */
+export const PADLOCK_AT = [ICON - 6, ICON - 6] as const;
 
-/** Each class's icon colours, by the grids' characters ('.' empty). */
-export const PALETTES: Record<Wearer, Record<string, string>> = {
-  marine: {
-    R: '#d8464f',
-    r: '#9e2631',
-    d: '#5c1219',
-    w: '#ff9e9e',
-    g: '#9aa0a8',
-    G: '#5d6168',
-    k: '#25282d',
-  },
+/**
+ * A material: its base colour, and whether it is metal (a wider lit rim and a highlight on its top
+ * left corners) or soft (cloth, leather: one lit edge).
+ */
+export type Material = [base: string, metal: boolean];
+
+/**
+ * A material's four tones from its base, lit from the top left on every icon: the shadow its base
+ * mixed this far toward the outline, the light and the highlight toward white.
+ */
+export const TONES = { SHADOW: 0.5, LIGHT: 0.3, HIGH: 0.7 } as const;
+
+/** A specular glint ('*' in a grid). */
+export const GLINT = '#ffffff';
+
+/**
+ * Each class's materials by their letter in the grids. The marine's plates are red as the team's
+ * colour shows them in the picture.
+ */
+export const MATERIALS: Record<Wearer, Record<string, Material>> = {
+  marine: { r: ['#a82a36', true], g: ['#5f646b', true], k: ['#1d2024', false] },
   ninja: {
-    s: '#c4ccd4',
-    S: '#7d8690',
-    k: '#33383f',
-    K: '#16181c',
-    c: '#e4ded0',
-    C: '#a39d90',
-    r: '#d0392b',
-    y: '#e0b040',
-    b: '#8a5530',
-    B: '#4e2e18',
+    s: ['#6f7882', true],
+    c: ['#b4ae9f', false],
+    m: ['#4a525c', true],
+    l: ['#6a3f20', false],
+    r: ['#a8281e', false],
+    y: ['#b88a20', true],
+    k: ['#1a1d22', false],
   },
   hunter: {
-    s: '#ebe8de',
-    S: '#b3afa3',
-    D: '#6f6c63',
-    k: '#24231f',
-    o: '#ff7a2a',
-    m: '#7a7448',
-    M: '#4a4630',
+    s: ['#97938a', true],
+    m: ['#46422c', false],
+    k: ['#22211d', false],
+    o: ['#e0501a', false],
   },
 };
 
 /**
- * Each class's pieces as it wears them (armor/rank/: the marine's combat helmet, the ninja's
- * hachigane, the Hunter's own mask, rib guard and shoulder plates, HUNTER_COVER), seen from the
- * front, ICON by ICON, one character a pixel.
+ * Each class's pieces as it wears them (armor/rank/), ICON wide and at most ICON high, one
+ * character a pixel: a material's letter (MATERIALS), shaded by draw.ts; its capital, the material's
+ * shadow (a seam, a groove, a scale); '*', a specular glint; '.', empty.
  */
 export const ICONS: Record<Wearer, Record<ArmorPiece, string[]>> = {
   marine: {
-    /** The combat helmet: the red dome, the grey band and brim, the ear guards and their cups, the cheek frame to the chin cup. */
+    /** The combat helmet in 3/4 (helmet.ts, guard.ts): the glossy red dome, the grey band and its squared brim over the brow, the deep ear guard with its round grilled cup, the cheek frame down to the chin cup; the face open. */
     helmet: [
-      '......RRRR......',
-      '....RRRRRRRR....',
-      '...RwwRRRRRRR...',
-      '..RwwRRRRRRRRR..',
-      '..RwRRRRRRRRRR..',
-      '.RRRRRRRRRRRRRR.',
-      '.rRRRRRRRRRRRRr.',
-      '.rrrrrrrrrrrrrr.',
-      'gggggggggggggggg',
-      'GGGGGGGGGGGGGGGG',
-      'GGG..........GGG',
-      'GkG..........GkG',
-      'GkG..........GkG',
-      '.GG..........GG.',
-      '..GG........GG..',
-      '...GGGggggGGG...',
+      '..........rrrrr.........',
+      '........rrrrrrrrr.......',
+      '.......rr**rrrrrrr......',
+      '......rr*rrrrrrrrrr.....',
+      '.....rr*rrrrrrrrrrrr....',
+      '.....r*rrrrrrrrrrrrrr...',
+      '....rrrrrrrrrrrrrrrrr...',
+      '....rrrrrrrrrrrrrrrrrr..',
+      '....rrrrrrrrrrrrrrrrrr..',
+      '...rrrrrrrrrrrrrrrrrrr..',
+      '...RRRRRRRRRRRRRRRRRRR..',
+      '.gg*gggggggggggggggggg..',
+      'ggggggggggggggggggggggg.',
+      '.GGGGGGggggggggggggggGg.',
+      '..kkkkkGgggggggggggggGg.',
+      '.......gggggkkkkkggggGg.',
+      '.......ggggkkKkKkkgggGg.',
+      '.......ggggkKkKkKkgggGg.',
+      '.......gggggkkkkkggggG..',
+      '.......ggggggggggggggG..',
+      '......ggg..gggggggGGG...',
+      '.....gg......GGGG.......',
+      '..gggg..................',
+      '..gggG..................',
     ],
-    /** The chest plate: the red cuirass on its straps, the collar, the centre seam and the ab plates. */
+    /** The chest plate: the red pectorals either side of the centre seam, the collar, the dark band, three rows of ab plates on the black suit. */
     chest: [
-      '..rRr......rRr..',
-      '.rRRRr....rRRRr.',
-      '.rRwRRrkkrRRRRr.',
-      'rRRwRRRRRRRRRRRr',
-      'rRwRRRRRRRRRRRRr',
-      'rRwRRRRddRRRRRRr',
-      'rRRRRRRddRRRRRRr',
-      '.rRRRRRddRRRRRr.',
-      '.dddddddddddddd.',
-      '.rRRRRRddRRRRRr.',
-      '.dddddddddddddd.',
-      '..rRRRRddRRRRr..',
-      '..dddddddddddd..',
-      '...rRRRddRRRr...',
-      '....rrrrrrrr....',
+      '.....kk..........kk.....',
+      '....kkkk........kkkk....',
+      '...rrrrrr......rrrrrr...',
+      '..rr*rrrrrkkkkrrrrrrrr..',
+      '.rr*rrrrrrrkkrrrrrrrrrr.',
+      '.r*rrrrrrrrRRrrrrrrrrrr.',
+      '.rrrrrrrrrrRRrrrrrrrrrr.',
+      '.rrrrrrrrrrRRrrrrrrrrrr.',
+      '.rrrrrrrrrrRRrrrrrrrrrr.',
+      '..RRRRRRRRRRRRRRRRRRRR..',
+      '..kkkkkkkkkkkkkkkkkkkk..',
+      '..krrrrrrrrkkrrrrrrrrk..',
+      '..krrrrrrrrkkrrrrrrrrk..',
+      '..kkkkkkkkkkkkkkkkkkkk..',
+      '...krrrrrrrkkrrrrrrrk...',
+      '...krrrrrrrkkrrrrrrrk...',
+      '...kkkkkkkkkkkkkkkkkk...',
+      '....krrrrrrkkrrrrrrk....',
+      '....krrrrrrkkrrrrrrk....',
+      '....kkkkkkkkkkkkkkkk....',
     ],
-    /** The shoulder pads: a pair of red bells, two lames each. */
+    /** A shoulder bell in 3/4: the red cap, its grey riveted trim, three lames stepping out and down, the strap to the chest. */
     shoulders: [
-      '...RRRr..rRRR...',
-      '.RRwRRr..rRRRRR.',
-      'RRwRRRr..rRRRRRR',
-      'RwRRRRr..rRRRRRR',
-      'rrrrrrr..rrrrrrr',
-      'dddddd....dddddd',
-      'RRRRRr....rRRRRR',
-      'rrrrrr....rrrrrr',
-      'ddddd......ddddd',
-      'RRRRr......rRRRR',
-      'rrrr........rrrr',
+      '......kk................',
+      '.....kgk.rrrrr..........',
+      '.....kk.rr**rrrrr.......',
+      '......rr*rrrrrrrrrr.....',
+      '.....rr*rrrrrrrrrrrrr...',
+      '....rrrrrrrrrrrrrrrrrr..',
+      '....rrrrrrrrrrrrrrrrrrr.',
+      '...rrrrrrrrrrrrrrrrrrrr.',
+      '...rrrrrrrrrrrrrrrrrrrrr',
+      '...g*ggggggg*ggggggg*ggg',
+      '....GGGGGGGGGGGGGGGGGGGG',
+      '.....rrrrrrrrrrrrrrrrrrr',
+      '......rrrrrrrrrrrrrrrrrr',
+      '......RRRRRRRRRRRRRRRRRR',
+      '.......rrrrrrrrrrrrrrrrr',
+      '........rrrrrrrrrrrrrrr.',
+      '........RRRRRRRRRRRRRRR.',
+      '.........rrrrrrrrrrrrr..',
+      '..........rrrrrrrrrrr...',
+      '...........RRRRRRRRR....',
     ],
   },
   ninja: {
-    /** The hachigane: a steel brow plate, riveted and marked, on a cloth band whose ties trail. */
+    /** The hachigane (hachigane.ts): the riveted steel brow plate with its engraved mark on the cloth band, the ties trailing behind. */
     helmet: [
-      '...SSSSSSSSSS...',
-      '..SssssssssssS..',
-      'ccSsKssssssKsScc',
-      'ccSssssKKssssScc',
-      'CCSsssKssKsssSCC',
-      'CCSssssKKssssSCC',
-      '..SsKssssssKsSCc',
-      '...SSSSSSSSSS.cC',
-      '..............cC',
-      '..............Cc',
-      '.............cC.',
-      '.............c..',
+      '.....ssssssssssssss.....',
+      '....ss**ssssssssssss....',
+      'cccssSsssssssssssSsscc..',
+      'ccccsssssssSSSsssssscccc',
+      'ccccssssssSsssSsssssCccc',
+      'CCCCssssssSsssSsssssCCCC',
+      'ccccsssssssSSSsssssscccc',
+      'ccccssssssssSssssssscccc',
+      'cccCsSssssssssssssSsccc.',
+      '....ssssssssssssssss.ccc',
+      '.....SSSSSSSSSSSSSS..cc.',
+      '....................cc..',
+      '...................ccc..',
+      '..................cc.cc.',
+      '.................cc...c.',
+      '.................c....cc',
     ],
-    /** The mail vest: dark steel scales, the gold mon, the leather belt and its buckle. */
+    /** The mail vest: the black V collar, the steel scales, the gold mon, the leather belt with its knot, the mail skirt. */
     chest: [
-      '..kKk......kKk..',
-      '.kSsSk....kSsSk.',
-      '.kSSsSkKKkSsSSk.',
-      'kSsSSsSSSSsSSsSk',
-      'kSSsSSsSSsSSsSSk',
-      'kSsSSsSSSyysSsSk',
-      'kSSsSSsSSyysSSSk',
-      'kSsSSsSSSSsSSsSk',
-      '.kSsSSsSSsSSsSk.',
-      '.kSSsSSsSSsSSSk.',
-      '.bbbbbbbbbbbbbb.',
-      '.bBbbbbyybbbbBb.',
-      '.kSsSSsSSsSSsSk.',
-      '.kSSsSSkkSSsSSk.',
-      '..kkkkk..kkkkk..',
+      '.....mmMk......kmmm.....',
+      '...mmmMmkk....kkmmMmm...',
+      '..mmmMmmmkk..kkmmMmmmM..',
+      '.mmmMmmmMmkkkkmmMmmmMmm.',
+      '.mmMmmmMmmmkkmmMmyyMmmm.',
+      '.mMmmmMmmmMkkmMmyyYmmmM.',
+      '.MmmmMmmmMmmmMmmmyymmMm.',
+      '.mmmMmmmMmmmMmmmMmmmMmm.',
+      '..mMmmmMmmmMmmmMmmmMmm..',
+      '..MmmmMmmmMmmmMmmmMmmm..',
+      '..mmmMmmmMmmmMmmmMmmmM..',
+      '..llllllllllllllllllll..',
+      '..lllllllllLLllllllll...',
+      '..LLLLLLLLllllLLLLLLLL..',
+      '..mmmMmmmMlLLlmmmMmmmM..',
+      '..mmMmmmMmmllmmmMmmmMm..',
+      '..mMmmmMmmmllmmMmmmMmm..',
+      '..MmmmMmmmM..mMmmmMmmm..',
+      '..mmmMmmmMm..MmmmMmmmM..',
+      '..MMMMMMMMM..MMMMMMMMM..',
     ],
-    /** The shoulder guards: rows of steel lames laced in red. */
+    /** A sode: the leather top, rows of steel lames, the red lacing knotted at their tips. */
     shoulders: [
-      '...kSSS..SSSk...',
-      '..kSssS..SssSk..',
-      '.kSsssS..SsssSk.',
-      'kSsssSS..SSsssSk',
-      'krSrSrS..SrSrSrk',
-      'kSssssS..SssssSk',
-      'kSSSSSS..SSSSSSk',
-      'krSrSrS..SrSrSrk',
-      'kSssssS..SssssSk',
-      'kSSSSSk..kSSSSSk',
-      '.krSrSk..kSrSrk.',
-      '.kkkkk....kkkkk.',
+      '...llllllllllll.........',
+      '...lllllllllllllll......',
+      '...LLLLLLLLLLLLLLLLL....',
+      '..sssrssssrssssrssssr...',
+      '..sssrssssrssssrssssss..',
+      '..SSSRSSSSRSSSSRSSSSSSr.',
+      '..sssrssssrssssrsssssss.',
+      '..sssrssssrssssrssssssss',
+      '..SSSSRSSSSRSSSSRSSSSSSr',
+      '..ssssrssssrssssrssssss.',
+      '..ssssrssssrssssrsssssss',
+      '..SSSSRSSSSRSSSSRSSSSSSr',
+      '...sssrssssrssssrssssss.',
+      '...ssssrssssrssssrssssss',
+      '...SSSSRSSSSRSSSSRSSSSSr',
+      '....sssrssssrssssrsssss.',
+      '.....ssrssssrssssrsssss.',
+      '......SRSSSSRSSSSRSSSSr.',
     ],
   },
   hunter: {
-    /** The mask: the silver dome and its crest, the slanted visor, the mandible grille, the rangefinder's orange eye. */
+    /** The mask (HUNTER_COVER: cranial shell, temples, rangefinder): the silver dome and its crest, the angled brows over the dark lenses, the mandible grille, the orange rangefinder at the temple. */
     helmet: [
-      '....SSSSSSSS....',
-      '..SSssssssssSS..',
-      '.SssssDssDssssS.',
-      '.SssssDssDssssS.',
-      'SsosssDssDsssssS',
-      'SsssssDssDsssssS',
-      'SkkSssDssDssSkkS',
-      'SSkkkSDssDSkkkSS',
-      '.SSSkkksskkkSSS.',
-      '.SDSSSSssSSSSDS.',
-      '.SDkDkDkkDkDkDS.',
-      '..SDkDkDDkDkDS..',
-      '..SSDkDkkDkDSS..',
-      '...SSSSSSSSSS...',
-      '....DDDDDDDD....',
+      '.........ssssss.........',
+      '.......ssSs**sSss.......',
+      '.....sssssS*ssSsssss....',
+      '....ssssssSssssSssssss..',
+      '...sooossssS**sSsssssss.',
+      '...soosssssSssssSsssss..',
+      '..ssssssssssSssSssssssss',
+      '..sssssssssssssssssssss.',
+      '..SSSSsssssssssssssSSSS.',
+      '..skkkkkSsssssssSkkkkks.',
+      '..sskkkkkkSssssSkkkkkss.',
+      '..sssskkkkkssssskkkksss.',
+      '..ksssssssssssssssssssk.',
+      '..kssSkSkSkSkkSkSkSkSsk.',
+      '...ksSkSkSkSkkSkSkSkSk..',
+      '...kssskSkSkSSkSkSkssk..',
+      '....ksssssssssssssssk...',
+      '.....ssssssssssssssss...',
+      '......sSssssssssssSs....',
+      '........SSSSSSSSSS......',
     ],
-    /** The rib guard: the silver ribs and sternum over the olive mesh. */
+    /** The rib guard: the sternum and the ribs curving down over the olive mesh, the straps over the shoulders. */
     chest: [
-      '...mm......mm...',
-      '..mmmm.kk.mmmm..',
-      '.mmmmmSssSmmmmm.',
-      'mSSSSSSssSSSSSSm',
-      'mDDDDDSssSDDDDDm',
-      'mmSSSSSssSSSSSmm',
-      'mmDDDDSssSDDDDmm',
-      'mmmSSSSssSSSSmmm',
-      'mmmDDDSssSDDDmmm',
-      'Mmm.SSSssSSS.mmM',
-      '.Mmm.DSssSD.mmM.',
-      '.MMmmmDSSDmmmMM.',
-      '..MMMMMMMMMMMM..',
+      '.....mmm........mmm.....',
+      '....mmmmm......mmmmm....',
+      '...mmmmmmmmssmmmmmmmm...',
+      '..mmssssssmssmssssssmm..',
+      'sssssss*ssssssssssssssss',
+      'ssssmmmmmmssssmmmmmmssss',
+      '.mmmssssssssssssssssmmm.',
+      'ssssssssssssssssssssssss',
+      'ssssmmmmmmssssmmmmmmssss',
+      '.mmmmssssssssssssssmmmm.',
+      '.ssssssssssssssssssssss.',
+      '.ssssmmmmmssssmmmmmssss.',
+      '..mmmmssssmssmssssmmmm..',
+      '...sssssssmssmsssssss...',
+      '...sssmmmmmmmmmmmmsss...',
+      '....MMMMMMMMMMMMMMMM....',
     ],
-    /** The shoulder plates: a pair of silver shells, two ridges each. */
+    /** A shoulder plate in 3/4: the white shell with its raised ridge and claw scratches, two lames, the mesh under it. */
     shoulders: [
-      '...SSSD..DSSS...',
-      '.SSsssD..DsssSS.',
-      'SssssSD..DSssssS',
-      'SsssssD..DsssssS',
-      'DDDDDDD..DDDDDDD',
-      'SssssD....DssssS',
-      'SSSSSD....DSSSSS',
-      'DDDDDD....DDDDDD',
-      'SsssD......DsssS',
-      'DDDD........DDDD',
+      '.........sssss..........',
+      '......sssssssss.........',
+      '....ss**sssssssss.......',
+      '...s**ss*sssssssss......',
+      '..s*ssssS*sssssssss.....',
+      '..sssssssS*sssssksss....',
+      '.sssssssssS*sssksskss...',
+      '.ssskssssssS*sksskssss..',
+      '.ssssssssssssS*ksssssss.',
+      '.SSSSSSSSSSSSSS*SSSSSSs.',
+      '..s*sssssssssssSssssssS.',
+      '...ssssssssssssssssssS..',
+      '...SSSSSSSSSSSSSSSSSSS..',
+      '....s*ssssssssssssssS...',
+      '.....ssssssssssssssS....',
+      '......SSSSSSSSSSSSS.....',
+      '.......mmmmmmmmmmm......',
+      '........MMMMMMMMM.......',
     ],
   },
 };
@@ -268,8 +326,12 @@ export const SLOT = {
   ACCENT: '#f7782a',
   /** The line to the body: lit when owned. */
   LIT: '#5ad17a',
-  /** The slot's side: a share of the picture's height, bounded in pixels. */
-  SIZE: { SHARE: 18, MIN: 28, MAX: 64 },
+  /**
+   * The icon's size in a slot: a share of the picture's height, rounded down to a whole multiple
+   * of the icon's canvas (crisp pixels), from once to MAX times; the slot's frame and padding
+   * round it, px.
+   */
+  SIZE: { SHARE: 14, MAX: 3, PAD: 6 },
   /** The slots' distance from the picture's sides, px. */
   INSET: 10,
   /** A picture this high or less (px) shows a locked slot's rank beside it, not under it. */

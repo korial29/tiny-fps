@@ -20,13 +20,9 @@ import { throne } from './throne';
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
   const world = build(def);
   const pal = palette(world);
-  const [steel, red, concrete, stone, iron] = [
-    TINT.steel,
-    TINT.red,
-    TINT.concrete,
-    TINT.floor,
-    TINT.dark,
-  ].map(t => lightOf(pal, t));
+  const [steel, red, stone, iron] = [TINT.steel, TINT.red, TINT.floor, TINT.dark].map(t =>
+    lightOf(pal, t),
+  );
   // The brushes, their open edges chamfered as Highline's are (highline/bevel.ts).
   const v = bevel(world, pal);
   yield;
@@ -34,7 +30,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   throne(v, red);
   rounds(v, stone, steel, red, iron);
   dress(v, red);
-  bunker(v, concrete, red);
+  bunker(v, red, iron);
   yield;
   stands(v, steel, red);
   yield;

@@ -237,9 +237,9 @@ const ribs = (out: number[]) => {
   }
 };
 
-/** The bunker's drawing, `concrete` and `red` the lights of its concrete and red paint. */
-export const bunker = (out: number[], concrete: number, red: number) => {
-  slopes(out, concrete);
+/** The bunker's drawing, `red` the light of its red paint, `iron` the darker steel tint its glacis takes (a weathered grey, not the walls' pale concrete). */
+export const bunker = (out: number[], red: number, iron: number) => {
+  slopes(out, iron);
   slitFrame(out);
   doors(out);
   brow(out, red);

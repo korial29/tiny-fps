@@ -65,7 +65,8 @@ const box: Box = (() => {
 
 const mid = def.teams.map(t => t.base).reduce((a, b) => [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2]);
 const cam: Rts = { x: mid[0], y: level, z: mid[2], yaw: 0, h: START };
-let tactics = true;
+// ?view=hero starts in the hero's eyes.
+let tactics = q.get('view') !== 'hero';
 
 const room = new Room({ map, mode: 'ctf', bots: bots + 1, maxPlayers: bots + 1, botSkill: 4 });
 const human = () => room.players().find(p => !p.bot);

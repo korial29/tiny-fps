@@ -9,6 +9,7 @@ import { AIRS } from '../sfx/air';
 import { SONGS } from '../sfx/songs/songs';
 import { build, racksOf } from '../../shared/world';
 import { nextLook, onLook, pixelOn } from '../options/pixel';
+import { aa, onAa } from '../options/aa';
 import { createAudio } from '../sfx/audio';
 import { savedMute, toggleMute } from '../sfx/mute';
 import { createHud } from '../hud/create';
@@ -171,7 +172,14 @@ export const play = (
       void rd.pixel(true);
     }
     const draw = rd;
-    unpixel = onLook(() => void draw.pixel(pixelOn()));
+    // The anti-aliasing mode (options/aa.ts): the choice kept, FXAA by default, or ?aa=.
+    void rd.aa(aa());
+    const unaa = onAa(m => void draw.aa(m));
+    const unlook = onLook(() => void draw.pixel(pixelOn()));
+    unpixel = () => {
+      unlook();
+      unaa();
+    };
   } catch {
     // No WebGL2: stay connected, say so on the title screen.
   }

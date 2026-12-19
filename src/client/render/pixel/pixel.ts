@@ -1,5 +1,5 @@
 // The pixel-art mode's targets and resolve (Renderer.pixel(), its own chunk): the scene drawn at one
-// pixel to ART CSS pixels without MSAA, bloomed and graded there by the post program as the classic
+// pixel to ART CSS pixels, with MSAA only by the anti-aliasing mode (render/aa/), bloomed and graded there by the post program as the classic
 // picture is, its lines found on it from the G-buffer (gbuffer.ts, edges.ts), then scaled up to
 // the canvas (upscale.ts), which draws the lines' ink at its own resolution. Its light, haze and sky are cut into bands
 // in the programs' twins (bands.ts).
@@ -35,16 +35,25 @@ const ART_FX: Art = {
   puffs: [PUFF_STEPS, SMOKE_BODY],
 };
 
-/** The G-buffer of a set, and the target its lines are drawn into: built with the set (Offscreen.more). */
+/**
+ * The G-buffer of a set, and the target its lines are drawn into: built with the set (Offscreen.more).
+ * Under MSAA (Targets.samples) the scene writes it into a multisampled renderbuffer, resolved into
+ * `gb` through `ms` before the lines are found.
+ */
 interface Lines {
   gb: WebGLTexture;
   to: Target;
+  ms: WebGLFramebuffer | undefined;
 }
 
 /**
  * The G-buffer's texture on the scene's target as its second attachment, which the opaque draws
  * write besides the colour (Targets.layers 2), and a target for the lined picture. None without
- * float targets (EXT_color_buffer_float): the picture then has no lines.
+ * float targets (EXT_color_buffer_float): the picture then has no lines. Under MSAA the attachment
+ * is a renderbuffer of the same samples (a framebuffer's attachments share their count), none
+ * either where the GPU cannot sample RGBA16F so. Its resolve averages a pixel's samples: on a
+ * silhouette the distance and the kind come out between the two sides', which the lines take as
+ * they are (the user accepts softer edges with the mode, 2026-12-19).
  */
 const build = (
   gl: WebGL2RenderingContext,
@@ -52,7 +61,15 @@ const build = (
   w: number,
   h: number,
 ): Lines | undefined => {
-  if (!gl.getExtension('EXT_color_buffer_float')) {
+  const n = T.samples;
+  if (
+    !gl.getExtension('EXT_color_buffer_float') ||
+    (n &&
+      !Array.from(
+        (gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) as Int32Array) ??
+          [],
+      ).some(s => s >= n))
+  ) {
     return undefined;
   }
   const texture = (format: number) => {
@@ -65,8 +82,24 @@ const build = (
     return t;
   };
   const gb = texture(gl.RGBA16F);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, T.msaa);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, gb, 0);
+  let ms: WebGLFramebuffer | undefined;
+  if (n) {
+    ms = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, ms);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gb, 0);
+    const r = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, r);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA16F, w, h);
+    T.owned.push(
+      () => gl.deleteFramebuffer(ms!),
+      () => gl.deleteRenderbuffer(r),
+    );
+    gl.bindFramebuffer(gl.FRAMEBUFFER, T.msaa);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.RENDERBUFFER, r);
+  } else {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, T.msaa);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, gb, 0);
+  }
   gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
   T.layers = 2;
   const t = texture(gl.RGBA8);
@@ -75,7 +108,7 @@ const build = (
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
   T.owned.push(() => gl.deleteFramebuffer(f));
   gl.bindTexture(gl.TEXTURE_2D, null);
-  return { gb, to: { t, f, w, h } };
+  return { gb, to: { t, f, w, h }, ms };
 };
 
 /**
@@ -97,9 +130,18 @@ const upscale = (
   const pass = createUpscale(gl, epoch);
   return (w, h, fx, under) => {
     T.plain(w, h, fx, under);
-    // A classic picture's set (portrait() with the mode off) has no `out`: it drew into the canvas already.
-    const { out } = T;
+    // A classic picture's set (portrait() with the mode off) has no `out`, or no `low`: it drew
+    // into the canvas already. The picture after the anti-aliasing pass (`soft`) where there is one.
+    const out = T.low ? (T.soft ?? T.out) : undefined;
     const L = out && T.layers > 1 ? lines.get(T.msaa) : undefined;
+    if (L?.ms) {
+      // The G-buffer's samples resolved into its texture, read from the scene's second attachment.
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.msaa);
+      gl.readBuffer(gl.COLOR_ATTACHMENT1);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, L.ms);
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.readBuffer(gl.COLOR_ATTACHMENT0);
+    }
     if (out && L) {
       edges(out, L.gb, L.to, marks.teams, marks.axes, marks.view);
     }

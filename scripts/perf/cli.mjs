@@ -192,6 +192,7 @@ const main = async () => {
           champion: o.champion,
           rank: o.rank,
           art: variant === 'base' ? o.baseArt : o.art,
+          aa: variant === 'base' ? 'base' : o.aa,
           port: o.port + 10,
           shots: o.shots && keep ? join(out, 'shots', variant) : undefined,
         });

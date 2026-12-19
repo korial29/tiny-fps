@@ -1,6 +1,7 @@
 // The types of the page scripts/shots/ drives (demo/shots.ts): its cameras and its cfg.
 import type { GameMode } from '../src/shared/mode';
 import type { KEY } from '../src/shared/types';
+import type { Aa } from '../src/client/render/aa/data';
 
 export type Vec3 = [number, number, number];
 export type Cam =
@@ -92,4 +93,6 @@ export type Config = {
   pin?: string;
   /** The pixel-art mode on (Renderer.pixel(), render/pixel/): a ref from before it draws the classic picture. */
   pixel?: boolean;
+  /** The anti-aliasing mode (Renderer.aa(), render/aa/): none keeps the renderer's own default. */
+  aa?: Aa;
 };

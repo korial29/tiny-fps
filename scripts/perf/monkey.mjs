@@ -44,6 +44,7 @@ const play = async ({
   pixel,
   art,
   uncapped,
+  aa = 'base',
   port,
   tmp,
   shots,
@@ -52,7 +53,7 @@ const play = async ({
   const b = new Browser(tmp, port, { headed: true, args: monkeyArgs(uncapped), restart: false });
   try {
     await b.load(
-      `${url}/perf.html?map=${map}&bots=9&mode=ctf&pixel=${pixel ? 1 : 0}&art=${art}&seed=${seed}&pacing=${uncapped ? 0 : 1}`,
+      `${url}/perf.html?map=${map}&bots=9&mode=ctf&pixel=${pixel ? 1 : 0}&art=${art}&seed=${seed}&pacing=${uncapped ? 0 : 1}&aa=${aa}`,
       240_000,
     );
     await b.eval('perf.begin()', 240_000);
@@ -104,6 +105,7 @@ export const monkeyRun = async (o, root, out, tmp) => {
         pixel: o.pixel,
         art: o.art,
         uncapped: o.uncapped,
+        aa: o.aa,
       };
       const shots = join(out, 'shots', map);
       const at = { ...base, port: o.port + 10, tmp, shots };

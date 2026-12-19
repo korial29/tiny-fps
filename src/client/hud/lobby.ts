@@ -32,6 +32,7 @@ import {
 import { createQueue } from '../render/tasks';
 import { CSS } from './lobby-css';
 import { look as render, nextLook, onLook, pixelOn } from '../options/pixel';
+import { aa, onAa } from '../options/aa';
 import { withClasses } from '../classes/kit';
 import { withWeapons } from '../weapons/kit';
 import type { Decor, Renderer, Shot } from '../render';
@@ -469,6 +470,8 @@ export const createLobby = (
               try {
                 // Without warmSteps(): this screen runs them after its first picture.
                 const r = createRenderer(gl, studio, d, false);
+                // Its anti-aliasing as the match's (options/aa.ts).
+                void r.aa(aa());
                 // The picture in the pixel-art mode when it is on (options/pixel.ts), as in a
                 // match. The renderer goes to tick() only once the mode's chunk is in, so the
                 // loader stays up instead of a second of classic picture first (the user,
@@ -532,6 +535,10 @@ export const createLobby = (
 
   // The render switched (P below, or the Options tab): the picture drawn again in it at once. A
   // match's renderer switches itself (play/match.ts); the screen's own is switched here.
+  const unaa = onAa(m => {
+    next = 0;
+    void rd?.aa(m).then(() => (next = 0));
+  });
   const unpixel = onLook(() => {
     next = 0;
     void rd?.pixel(pixelOn()).then(() => (next = 0));
@@ -547,6 +554,7 @@ export const createLobby = (
     seen.disconnect();
     document.removeEventListener('keydown', onKey);
     unpixel();
+    unaa();
     rd?.destroy();
     host.remove();
   };

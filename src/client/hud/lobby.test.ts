@@ -278,6 +278,7 @@ describe('the character screen', () => {
     const portrait = vi.fn(() => true);
     const fake = {
       pixel: vi.fn(() => new Promise<void>(r => (loaded = r))),
+      aa: vi.fn(() => Promise.resolve()),
       portrait,
       frame: vi.fn(),
       wear: vi.fn(),

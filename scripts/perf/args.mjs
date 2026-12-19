@@ -44,6 +44,9 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
                         without it the classic render (?pixel=0), the game's default being pixel art since V3
   --art <n>             the pixel grain on the branch (?art=): 1 Fine, 1.5 Medium, 2 Coarse (default 2)
   --base-art <n>        the pixel grain on the base (default: --art's), to set one grain against another
+  --aa <mode>           the anti-aliasing on the branch (?aa=): fxaa, msaa2, msaa4, smaa; default base, the
+                        renderer's own from before the option (MSAA 4x classic, none in pixel art), which
+                        the base always plays, so the numbers hold without the flag
   --game <mode>         the game mode the match plays (ctf, survival, deathmatch, zone, assassination, escort;
                         default ctf); its base numbers are cached apart
   --champion            Rules.champion = 3 as in conquest: the first foe bot is gold with his health bar
@@ -76,6 +79,9 @@ export const GAME_NAMES = ['ctf', 'survival', 'deathmatch', 'zone', 'assassinati
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
 /** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */
 export const SPOT_NAMES = ['base', 'busy', 'heavy', 'close', 'hot'];
+
+/** The anti-aliasing modes (src/client/render/aa/data.ts AA_MODES) and `base`, the renderer's own. */
+export const AA_NAMES = ['base', 'fxaa', 'msaa2', 'msaa4', 'smaa'];
 
 /** A grain the Options tab offers (options/pixel.ts PIXEL_SIZES), else `fallback` when none is given. */
 const grain = (v, fallback) => {
@@ -198,6 +204,7 @@ export const settle = o => {
     champion: !!o.champion,
     rank: o.rank === undefined ? 0 : rankOf(o.rank),
     baseArt: grain(o['base-art'], grain(o.art, 2)),
+    aa: o.aa === undefined ? 'base' : list(o.aa, AA_NAMES, 'anti-aliasing')[0],
     ...(o.monkey && monkeyOf(o, num)),
     out: o.out ?? '.perf',
     port: num('port', 5198, 1),

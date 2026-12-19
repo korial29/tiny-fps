@@ -11,6 +11,7 @@ import { CAST, CONTROLS, GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, ROLES, SHOT, T
 import { createHud } from './create';
 import { LEVELS } from '../sfx/audio';
 import { look, pixelSize, setLook, setPixelSize } from '../options/pixel';
+import { aa, setAa } from '../options/aa';
 import { CODES } from '../play/input';
 import type { Hud } from './types';
 
@@ -229,7 +230,7 @@ describe('createHud', () => {
       expect(subs.map(b => b.getAttribute('aria-selected'))).toEqual(['true', 'false']);
       expect(parts.map(p => p.hidden)).toEqual([false, true]);
       expect(parts[0].querySelectorAll('input[type=range]').length).toBe(MIXES.length);
-      expect(parts[1].querySelectorAll('select').length).toBe(2);
+      expect(parts[1].querySelectorAll('select').length).toBe(3);
       subs[1].click();
       expect(subs.map(b => b.getAttribute('aria-selected'))).toEqual(['false', 'true']);
       expect(parts.map(p => p.hidden)).toEqual([true, false]);
@@ -260,6 +261,24 @@ describe('createHud', () => {
       expect(pixelSize()).toBe(2);
       setPixelSize(1);
       expect(list.value).toBe('1');
+    });
+
+    it('has an Anti-aliasing list under Display, FXAA by default, kept in step with setAa()', () => {
+      show();
+      const list = q<HTMLSelectElement>('.mx select[aria-label=Anti-aliasing]');
+      expect([...list.options].map(o => o.textContent)).toEqual([
+        'FXAA',
+        'MSAA 2×',
+        'MSAA 4×',
+        'SMAA',
+      ]);
+      expect(list.value).toBe('fxaa');
+      list.value = 'smaa';
+      list.dispatchEvent(new Event('change'));
+      expect(aa()).toBe('smaa');
+      setAa('msaa2');
+      expect(list.value).toBe('msaa2');
+      setAa('fxaa');
     });
 
     it('opens on a small pause menu once the player has been in the game', () => {

@@ -4,9 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { GAME_NAMES, MAP_NAMES, SPOT_NAMES, parseArgs, settle, vec } from './args.mjs';
+import { AA_NAMES, GAME_NAMES, MAP_NAMES, SPOT_NAMES, parseArgs, settle, vec } from './args.mjs';
 import { CHROME_ARGS, pageUrl } from './run.mjs';
 import { MODES as GAME_MODES } from '../../src/shared/mode';
+import { AA_MODES } from '../../src/client/render/aa/data';
 import { cacheFile, readCache, writeCache } from './cache.mjs';
 import {
   COUNTERS,
@@ -815,7 +816,7 @@ describe('--rank (2026-12-19)', () => {
   });
   it('puts it in the page URL and the cache name', () => {
     const group = { map: 'highline', spots: [] };
-    expect(pageUrl({ url: 'http://x', group, rank: 5 })).toMatch(/&art=2&rank=5$/);
+    expect(pageUrl({ url: 'http://x', group, rank: 5 })).toMatch(/&art=2&rank=5&aa=base$/);
     const at = rank =>
       cacheFile(
         '/c',
@@ -832,6 +833,17 @@ describe('--rank (2026-12-19)', () => {
       );
     expect(at(0)).not.toContain('rank');
     expect(at(5)).toMatch(/-rank5\.json$/);
+  });
+});
+
+describe('--aa (2026-12-19)', () => {
+  it("keeps the renderer's own anti-aliasing unless told, on the base always", () => {
+    expect(AA_NAMES).toEqual(['base', ...AA_MODES]);
+    expect(settle(parseArgs([])).aa).toBe('base');
+    expect(settle(parseArgs(['--aa', 'smaa'])).aa).toBe('smaa');
+    expect(() => settle(parseArgs(['--aa', 'taa']))).toThrow(/unknown anti-aliasing/);
+    const group = { map: 'highline', spots: [] };
+    expect(pageUrl({ url: 'http://x', group, aa: 'fxaa' })).toMatch(/&aa=fxaa$/);
   });
 });
 
@@ -857,7 +869,7 @@ describe('--game and --champion (2026-12-19)', () => {
     expect(on).toContain('&mode=escort');
     expect(on).toContain('&champion=1');
     expect(pageUrl({ url: 'http://x', group: { map: 'highline', spots: [] } })).toBe(
-      'http://x/perf.html?map=highline&bots=9&mode=ctf&pixel=0&art=2',
+      'http://x/perf.html?map=highline&bots=9&mode=ctf&pixel=0&art=2&aa=base',
     );
   });
   it('caches each on and off run apart', () => {

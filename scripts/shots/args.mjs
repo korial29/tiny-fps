@@ -14,6 +14,9 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
   --size 800x450        picture size
   --pixel               draw in the pixel-art mode (Renderer.pixel()); a --ref without the mode draws
                         its classic picture, the base to compare with
+  --aa <mode>           anti-aliasing (Renderer.aa()): fxaa, msaa2, msaa4 or smaa; without it the renderer's
+                        own from before the option (MSAA 4x classic, none in pixel art); a --ref without
+                        the option draws its own
   --sheet-width 800     contact sheet width
   --diff <runDir>       per camera, the % of pixels changed against an earlier run (unchanged ones: skip)
   --threshold 8         channel difference (0-255) that counts as changed

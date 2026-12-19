@@ -58,7 +58,8 @@ import {
 } from './stats.mjs';
 import { TARGETS } from '../shots/cameras/index.mjs';
 import { PERF_FILES } from '../shots/ref.mjs';
-import { MAPS } from '../../src/shared/maps';
+import { MAPS, mapOf } from '../../src/shared/maps';
+import { modeOf } from '../../src/shared/mode';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const source = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -690,6 +691,24 @@ describe('spots', () => {
     const cams = plan(settle(parseArgs(['--target', 'landfall', '--cams', 'wade,shore'])));
     expect(cams[0].spots.map(s => s.name)).toEqual(['wade', 'shore']);
     expect(() => plan(settle(parseArgs(['--target', 'nothing'])))).toThrow(/unknown target/);
+  });
+
+  it('plays --game assault on the landing, around the --at point', () => {
+    const [g] = plan(
+      settle(parseArgs(['--target', 'landfall', '--game', 'assault', '--at', '50,2,58'])),
+    );
+    expect(g).toMatchObject({ map: 'landfall', mode: 'assault' });
+    expect(g.spots.map(s => s.name)).toEqual(['close', 'near', 'far', 'over']);
+    // The spots stand round the point asked: the close one within 3 m of it, the others beyond.
+    expect(Math.hypot(g.spots[0].at[0] - 50, g.spots[0].at[2] - 58)).toBeLessThan(5);
+    const url = pageUrl({ url: 'http://x', group: g, pixel: true });
+    const mode = modeOf(new URL(url).searchParams.get('mode'));
+    expect(mode).toBe('assault');
+    // The page builds the world of that mode, not Landfall's capture-the-flag one (demo/perf.ts).
+    expect(mapOf('landfall', mode)).not.toBe(MAPS.landfall);
+    expect(
+      readFileSync(join(fileURLToPath(import.meta.url), '../../../demo/perf.ts'), 'utf8'),
+    ).toMatch(/def = mapOf\(map, mode\);/);
   });
 
   it('plans a creature in a survival room, next to a runner at the same spots', () => {

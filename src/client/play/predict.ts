@@ -9,12 +9,15 @@
 // The rovers his steps meet (the bodies he walks into, the fleet the predicted ones stop on) are
 // the latest snapshot's, with the predicted ones in their place: exact while they stand still.
 // So are the other players he bumps into (physics/crowd.ts).
+// A body a landing barge carries (assault/) is placed from the round's clock, as the host places it:
+// the snapshot's round tick, plus one a pending input (the host applies one a tick).
 // A bump (tackle.ts) is the host's, on the enemies as the own player drew them at the input's view
 // tick; his own brake is predicted on the same drawn enemies, so the hit does not snap him back.
 import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
 import { FFA } from '../../shared/deathmatch';
 import { step } from '../../shared/gun';
 import { officerKit } from '../../shared/assassination';
+import { RUN_TICKS, aboardAt, carry, phaseOf } from '../../shared/assault';
 import { kitOf } from '../../shared/kit';
 import { TAU, norm, respawn } from '../../shared/physics';
 import { crowd } from '../../shared/physics/crowd';
@@ -194,6 +197,11 @@ export const createPredictor = (world: World): Predictor => {
   let carK = 0;
   /** The rover he has just left, coasting on as predicted, and when he left it. */
   let ghost: { k: number; r: Rover; prev: Rover; t: number; end?: number } | undefined;
+  /**
+   * The barge that carries the own player (assault/): its lane, his slot, and the round's tick of
+   * his last step. Undefined on his own feet.
+   */
+  let boat: { lane: number; slot: number; t: number } | undefined;
   /** The time of the last step, or of the last snapshot when steps carry none. */
   let clock = 0;
   let timed = false;
@@ -219,7 +227,15 @@ export const createPredictor = (world: World): Predictor => {
 
   /** One input of the own player, as the host applies it: at the wheel the rover's step, else his own. */
   const advance = (i: Input): void => {
-    if (car && own!.mode === MODE.RIDE && car.driver === id) {
+    const lanes = world.def.assault?.barges;
+    if (boat && lanes) {
+      // On a barge: his look alone, the body on its slot at the next tick; grounded, his own again.
+      const ticks = phaseOf(++boat.t);
+      carry(own!, i, lanes[boat.lane], boat.slot, ticks);
+      if (ticks >= RUN_TICKS) {
+        boat = undefined;
+      }
+    } else if (car && own!.mode === MODE.RIDE && car.driver === id) {
       if (ride(own!, car, i, world, team, fleet())) {
         // Under the kill floor: the host puts him at a spawn and parks the rover.
         if (car.driver === id) {
@@ -435,6 +451,10 @@ export const createPredictor = (world: World): Predictor => {
       }
       own = state(me);
       prev = state(own);
+      // A barge carries him when the host has him on a slot at the snapshot's round tick.
+      const on =
+        s.assault && world.def.assault ? aboardAt(world.def.assault, own, s.assault.t) : undefined;
+      boat = on && { lane: on[0], slot: on[1], t: s.assault!.t };
       // The rover he drives is reset with him and replayed with him.
       carK = s.rovers?.findIndex(r => r.driver === id) ?? -1;
       car = me.mode === MODE.RIDE && carK >= 0 ? { ...s.rovers![carK] } : undefined;
@@ -474,7 +494,7 @@ export const createPredictor = (world: World): Predictor => {
         return undefined;
       }
       // Vehicle seats, knockdowns and locked animations keep their established interpolation.
-      if (own.mode === MODE.RIDE || own.down || own.lock) {
+      if (own.mode === MODE.RIDE || own.down || own.lock || boat) {
         return me(alpha);
       }
       const future = state(own);

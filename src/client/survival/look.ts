@@ -40,6 +40,9 @@ export const isAssassinationLook = (): boolean => mode === 'assassination';
 /** Escort (vip/): red walks its VIP to blue's stand, no flag. */
 export const isEscortLook = (): boolean => mode === 'escort';
 
+/** The Dictator's fight (boss/): red against him and his guards, his bar at the top, no flag. */
+export const isBossLook = (): boolean => mode === 'boss';
+
 /** The xeno horde, its waves, the downed runners' 8 s and the white-and-red teams. */
 export const isSurvival = (): boolean => mode === 'survival';
 

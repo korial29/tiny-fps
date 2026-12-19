@@ -62,6 +62,7 @@ import {
   setZoneAt,
 } from '../survival/look';
 import { officerDown } from '../hud/scorebar/view';
+import type { createBossBar } from '../hud/boss/view';
 import { ATTACKERS } from '../../shared/assassination/data';
 import type { XpEvents } from '../profile/events';
 import { KIND } from '../../shared/survival/crawler/data';
@@ -131,6 +132,8 @@ export interface NetDeps {
   beast: (id: number) => boolean;
   /** The own deeds' XP (profile/events.ts): a ranked room's alone (conquest), absent elsewhere. */
   xp?: XpEvents;
+  /** The Dictator's bar (hud/boss/): his fight's state from each snapshot. */
+  bossBar?: ReturnType<typeof createBossBar>;
   /** Sends a message to the host. */
   send: (m: ClientText) => void;
   /** A hit-stop of the drawn clock only, seconds (Melee.hold). */
@@ -164,6 +167,7 @@ export const createNet = (
     count,
     beast,
     xp,
+    bossBar,
     send,
     stop,
   }: NetDeps,
@@ -175,6 +179,7 @@ export const createNet = (
         // The body hits meet on a crawler (shared/survival/crawler/body.ts) is not on the wire.
         s.players.forEach(p => (p.crawler = kindOf(p.id) === KIND.CRAWLER || undefined));
         predictor.snapshot(s, performance.now());
+        bossBar?.show(s.boss);
         // A vehicle's laser bolt, new in this snapshot: its blaster is heard where it is, each a
         // little off the pitch of the last so that a salvo does not drone. A new ball of a player
         // with the katana in hand, who fires none, is one his blade sent back: it rings.
@@ -346,6 +351,10 @@ export const createNet = (
       // The champion in gold (the user, 2026-12-18), and the officer as he is; not the VIP, whom
       // gold would mark as a foe's target (the main session, 2026-12-19).
       const gilded = new Set([...st.bars.keys()].filter(id => id !== m.vip));
+      // The Dictator in the champions' gold, his bar at the top in place of one over his head.
+      if (m.boss !== undefined) {
+        gilded.add(m.boss);
+      }
       rd?.gild(gilded);
       rd?.wear(
         new Map(st.roster.map(p => [p.id, buildOf(p, world.def)])),

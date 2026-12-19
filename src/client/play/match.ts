@@ -29,6 +29,7 @@ import type { Overture } from '../overture/overture';
 import type { Renderer } from '../render';
 import { targetingPhysics } from '../vehicle/targeting-physics';
 import { SHELL } from './shell';
+import { createBossBar } from '../hud/boss/view';
 import { createHunter } from './hunter';
 import { createMind } from './mind';
 import { createNet } from './net';
@@ -187,6 +188,8 @@ export const play = (
   // ranked room alone (conquest, the user, 2026-12-16).
   const profile = ranked ? createProfile() : undefined;
   const xpHud = profile && createXpBar(screen, profile);
+  // The Dictator's bar, hidden in every other mode (hud/boss/).
+  const bossBar = createBossBar(screen);
   const xp =
     profile &&
     createXpEvents(
@@ -340,6 +343,7 @@ export const play = (
     count,
     beast,
     xp,
+    bossBar,
     send: m => ws.send(JSON.stringify(m)),
     // The own gun kill's hit-stop: the melee's drawn clock, never the steps.
     stop: t => parts.melee.hold(t),

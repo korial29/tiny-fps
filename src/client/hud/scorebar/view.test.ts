@@ -209,3 +209,23 @@ describe('the escort score bar', () => {
     expect(VIP_OUT).toBe('VIP extracted');
   });
 });
+
+describe('the Dictator’s score bar', () => {
+  let screen: HTMLElement;
+  let hud: Hud;
+  beforeEach(() => {
+    setLook('boss');
+    screen = document.createElement('div');
+    hud = createHud(screen);
+  });
+  afterEach(() => setLook('ctf'));
+
+  it('shows the clock alone, no team panel and no flag line: his bar tells the rest', () => {
+    hud.match({ ...IDLE, score: [0, 0], clock: 540 }, id => `P${id}`);
+    const nav = screen.querySelector('nav')!;
+    expect([...nav.querySelectorAll('span')].map(s => s.textContent)).toEqual(['', '']);
+    expect([...nav.querySelectorAll('small')].map(s => s.textContent)).toEqual(['', '']);
+    expect(nav.querySelector('time')!.textContent).toBe('9:00');
+    expect(nav.classList.contains('ct')).toBe(false);
+  });
+});

@@ -4,13 +4,14 @@
 // in king of the hill the same panels, each with a bar filling toward ZONE_SCORE seconds held, and
 // under them who holds the zone; in assassination the officer's downs toward the limit on red's
 // side, and the clock that blue holds out against; in escort the VIP's progress on red's side and
-// his downs on blue's.
+// his downs on blue's; against the Dictator the clock alone, his own bar under it (hud/boss/).
 import { TEAM_NAME } from '../../../shared/constants/core';
 import { FLAG } from '../../../shared/types';
 import { HOLD } from '../../../shared/zone/data';
 import { downsLine, vipLine } from '../../vip/state';
 import {
   isAssassinationLook,
+  isBossLook,
   isEscortLook,
   isFfa,
   isNeutral,
@@ -81,7 +82,8 @@ export const createScorebar = (bar: HTMLElement) => {
       bar.classList.toggle('dm', isFfa());
       const hunt = isAssassinationLook();
       const escort = isEscortLook();
-      const ctf = !isFfa() && !isNeutral() && !hunt && !escort;
+      const boss = isBossLook();
+      const ctf = !isFfa() && !isNeutral() && !hunt && !escort && !boss;
       bar.classList.toggle('ct', ctf);
       bar.classList.toggle('zn', m.zone !== undefined);
       clockOf(m);
@@ -96,6 +98,13 @@ export const createScorebar = (bar: HTMLElement) => {
       if (hunt) {
         // Assassination: red's downs of the officer; blue has no score, only the clock.
         set(red, officerLine(m.score[0], scoreLimitOf()));
+        set(blue, '');
+        smalls.forEach(el => set(el, ''));
+        return;
+      }
+      if (boss) {
+        // The Dictator's fight: the clock alone; his bar under it tells the rest (hud/boss/).
+        set(red, '');
         set(blue, '');
         smalls.forEach(el => set(el, ''));
         return;

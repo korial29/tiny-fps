@@ -412,8 +412,10 @@ ports with the same floats (`test/fingerprint.ts` proves it).
   - `cache.ts`: `once(key, make)`, `Lod`.
 - `src/client/drawn/` (drawn strokes for the procedural textures, the user, 2026-12-19):
   `stroke.ts` `ink(n)` a tile's weight mask, `dab`, `line` (wobble, weight, pen lifts, wrapping),
-  `rivets`, `crack`, `chip`, `inked` (a channel mixed toward the ink); `data.ts` the ink's colour
-  and the pens. Made at load; Highline's surfaces use it (`highline/surface/`).
+  `rivets`, `crack`, `chip`, `arc` (a dent's rim), `inked` (a channel mixed toward the ink);
+  `data.ts` the ink's colour and the pens. Made at load; Highline's surfaces use it
+  (`highline/surface/`), and Tranquility's base panels on the moon's own copy of the shared layers
+  (`moonbase/drawn.ts`, `Decor.layers`).
 - `test/fingerprint.ts`: `fingerprint(floats)`, the float count and a hash of
   the Float32-rounded values (signed zeros equal), for parity harnesses.
 

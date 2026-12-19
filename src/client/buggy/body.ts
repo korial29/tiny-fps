@@ -13,12 +13,12 @@ import { STRIDE, add, cross, dress, mix, smooth, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { LENS } from '../rover/constants';
 import { LINK, P, TUBE, panel, rod } from '../rover/mesh';
-import { DARK, DIALS, IRON, LAMP, SEAT, STEEL, TAIL, WHITE } from './constants';
+import { DARK, DIALS, IRON, LAMP, SEAT, STEEL, TAIL, TAIL_END, WHITE } from './constants';
 
 const X: Vec3 = [1, 0, 0];
 import { cabin } from './cabin';
 import { front } from './front';
-import { door, hull } from './hull';
+import { STATIONS, door, endAt, hull } from './hull';
 
 /** The body in its own frame at a level of detail: what keeps its colours, and what takes the team's, white. */
 export const body = (level: number): [number[], number[]] => {
@@ -37,16 +37,17 @@ export const body = (level: number): [number[], number[]] => {
   cabin(o, t, level);
   front(o, t, level);
 
-  // The tail lamps on the tail's end.
+  // The tail lamps set in the tail's bowed plate, each edge where the plate stands at its height.
+  const back = (y: number) => endAt(STATIONS[0], TAIL_END, -1, y) - 0.005;
   for (const s of [-1, 1]) {
     lit(TAIL, GLOW, () =>
       panel(
         o,
         [
-          P(s * 0.3, -0.02, -1.755),
-          P(s * 0.48, -0.02, -1.755),
-          P(s * 0.48, 0.08, -1.755),
-          P(s * 0.3, 0.08, -1.755),
+          P(s * 0.3, -0.02, back(-0.02)),
+          P(s * 0.48, -0.02, back(-0.02)),
+          P(s * 0.48, 0.08, back(0.08)),
+          P(s * 0.3, 0.08, back(0.08)),
         ],
         WHITE,
         [0, 0, 1],

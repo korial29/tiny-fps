@@ -12,8 +12,7 @@ import { STRIDE, TWILL } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { MOON_LOOK, contacts, rover } from '../rover/draw';
 import { BUGGY } from '.';
-import { END_IN, TAIL_IN } from './constants';
-import { STATIONS, half, ring } from './hull';
+import { STATIONS, half, rings } from './hull';
 import { HALF } from './wheel';
 
 const { B, WR, L0, CMAX } = ROVER;
@@ -99,11 +98,11 @@ describe("Landfall's buggy", () => {
     });
   }
 
-  it('stays within 1,000 vertices far, 4,000 mid and 8,500 near (rounded, 2026-12-19), and any level past 2 is the near one', () => {
+  it('stays within 1,000 vertices far, 4,500 mid and 9,000 near (rounded, 2026-12-19), and any level past 2 is the near one', () => {
     const [far, mid, near] = [0, 1, 2].map(lod => count(make({}, lod)));
     expect(far).toBeLessThanOrEqual(1000);
-    expect(mid).toBeLessThanOrEqual(4000);
-    expect(near).toBeLessThanOrEqual(8500);
+    expect(mid).toBeLessThanOrEqual(4500);
+    expect(near).toBeLessThanOrEqual(9000);
     expect(far).toBeLessThan(mid);
     expect(mid).toBeLessThan(near);
     expect(make({}, 5)).toEqual(make({}, 2));
@@ -242,10 +241,22 @@ describe("Landfall's buggy", () => {
       // The bonnet and the deck crown over their edges.
       expect(pts[pts.length - 1][1]).toBeGreaterThan(s[6] + 0.02);
     }
-    // The nose's and the tail's plates stand inside the hull's section next to them.
+    // Seen from above, the hull's corners are rounded: over its last rings each end narrows in
+    // steps (a curve, not one straight cut), 12 cm or more at the tail, 8 cm or more at the nose.
+    const rs = rings(2);
     const width = (r: Vec3[]) => Math.max(...r.map(p => Math.abs(p[0])));
-    const [tail, nose] = [STATIONS[0], STATIONS[STATIONS.length - 1]];
-    expect(width(ring(nose)) - width(ring(nose, 0, nose[0], END_IN))).toBeGreaterThan(0.04);
-    expect(width(ring(tail)) - width(ring(tail, 0, tail[0], TAIL_IN))).toBeGreaterThan(0.07);
+    const tail = rs.slice(0, 5).map(width);
+    const nose = rs.slice(-5).map(width).reverse();
+    for (const [w, least] of [
+      [tail, 0.12],
+      [nose, 0.08],
+    ] as [number[], number][]) {
+      expect(w[4] - w[0]).toBeGreaterThan(least);
+      for (let k = 0; k < 4; k++) {
+        expect(w[k + 1]).toBeGreaterThan(w[k]);
+      }
+      // A quarter round: the narrowing quickens toward the end.
+      expect(w[1] - w[0]).toBeGreaterThan(w[4] - w[3]);
+    }
   });
 });

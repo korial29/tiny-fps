@@ -11,6 +11,7 @@ import type { Vec3 } from '../mesh';
 import { P, panel } from '../rover/mesh';
 import { skin } from '../shape/sweep';
 import { lerp } from '../shape/vec';
+import type { End } from './constants';
 import {
   BACK_A,
   BELLY,
@@ -22,17 +23,15 @@ import {
   DOOR_BOW,
   DOOR_STEPS,
   DOOR_TALL,
-  END_BACK,
-  END_IN,
   END_STEPS,
+  NOSE_END,
   IRON,
   PAINT,
   SCREEN_A,
   SHOULDER_STEPS,
   STEEL,
   SWELL,
-  TAIL_BACK,
-  TAIL_IN,
+  TAIL_END,
 } from './constants';
 
 /** Where the rocker meets the door. */
@@ -136,14 +135,27 @@ export const half = (
 
 /**
  * A station's whole ring at a level of detail, `a` ahead: its left half up to the top's middle,
- * then the right half down, mirrored; drawn in `inset` m toward the section's middle.
+ * then the right half down, mirrored; drawn in `plan` m at its widest and `tuck` m at its top and
+ * bottom toward the section's middle, its points `tumble` m back (toward `-dir`) at its top and
+ * bottom from its middle height.
  */
-export const ring = (s: Station, level = 0, a = s[0], inset = 0): Vec3[] => {
+export const ring = (
+  s: Station,
+  level = 0,
+  a = s[0],
+  plan = 0,
+  tuck = 0,
+  tumble = 0,
+  dir = 1,
+): Vec3[] => {
   const [left] = half(s, level);
-  const yc = (s[2] + s[6]) / 2;
+  const ys = left.map(p => p[1]);
+  const [lo, hi] = [Math.min(...ys), Math.max(...ys)];
+  const [yc, hh] = [(lo + hi) / 2, (hi - lo) / 2];
+  const w = Math.max(...left.map(p => -p[0]));
   const pts = left.map(([x, y]): Vec3 => {
-    const l = Math.hypot(x, y - yc) || 1;
-    return P(x - (inset * x) / l, y - (inset * (y - yc)) / l, a);
+    const v = (y - yc) / hh;
+    return P(x * (1 - plan / w), yc + v * (hh - tuck), a - dir * tumble * v * v);
   });
   return [
     ...pts,
@@ -154,22 +166,30 @@ export const ring = (s: Station, level = 0, a = s[0], inset = 0): Vec3[] => {
   ];
 };
 
+/** The end plate's place ahead at height `y` on an end rolled in as `e` (`dir` 1 the nose, -1 the tail). */
+export const endAt = (s: Station, e: End, dir: number, y: number): number => {
+  const [left] = half(s, 2);
+  const ys = left.map(p => p[1]);
+  const [lo, hi] = [Math.min(...ys), Math.max(...ys)];
+  const v = (y - (lo + hi) / 2) / ((hi - lo) / 2 - e.tuck);
+  return s[0] - dir * e.tumble * v * v;
+};
+
 /** The hull's rings from the tail to the nose at a level, each end rolled in to its plate. */
-const rings = (level: number): Vec3[][] => {
+export const rings = (level: number): Vec3[][] => {
   const [tail, nose] = [STATIONS[0], STATIONS[STATIONS.length - 1]];
   const n = END_STEPS[level] + 1;
-  const roll = (s: Station, dir: number, inset: number, back: number) =>
+  const roll = (s: Station, dir: number, e: End) =>
     Array.from({ length: n + 1 }, (_, k) => {
-      if (!n) {
-        return ring(s, level, s[0], inset);
-      }
-      const q = ((k / n) * Math.PI) / 2;
-      return ring(s, level, s[0] - dir * back * (1 - Math.sin(q)), inset * (1 - Math.cos(q)));
+      // Far off, the end ring alone; else a quarter round from the full section to the plate.
+      const q = n ? ((k / n) * Math.PI) / 2 : Math.PI / 2;
+      const [b, i] = [1 - Math.sin(q), 1 - Math.cos(q)];
+      return ring(s, level, s[0] - dir * e.back * b, e.plan * i, e.tuck * i, e.tumble * i, dir);
     });
   return [
-    ...roll(tail, -1, TAIL_IN, TAIL_BACK).reverse(),
+    ...roll(tail, -1, TAIL_END).reverse(),
     ...STATIONS.slice(1, -1).map(s => ring(s, level)),
-    ...roll(nose, 1, END_IN, END_BACK),
+    ...roll(nose, 1, NOSE_END),
   ];
 };
 

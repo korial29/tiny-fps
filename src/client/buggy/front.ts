@@ -107,7 +107,7 @@ export const front = (o: number[], t: number[], level: number): void => {
   // The grille's bars, upright, before the dark under the nose.
   const n = near ? 7 : 3;
   for (let k = 0; k < n; k++) {
-    const x = -0.4 + (0.8 * k) / (n - 1);
+    const x = -0.34 + (0.68 * k) / (n - 1);
     rod(o, LINK, P(x, -0.34, 2.035), P(x, -0.13, 2.035), 0.02, STEEL);
   }
   if (!near) {

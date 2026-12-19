@@ -51,17 +51,18 @@ export const CROWN = 0.03;
 export const SWELL = 0.55;
 export const SHOULDER_STEPS = [0, 1, 2];
 /**
- * The hull's ends close in (the same day): the nose and the tail each roll in END_IN m all round
- * over their last END_BACK m, a quarter round through END_STEPS rings at each level of detail
- * (-1: far off, the last span between stations slopes in), before their flat plate (the
- * grille's, the tail lamps').
+ * The hull's ends close in (the same day): over its last `back` m each end rolls in on a quarter
+ * round, `plan` m off its widest point in plan (the corners' radius seen from above) and `tuck` m
+ * off its top and bottom; its plate then curves back `tumble` m at its top and bottom edges from
+ * its middle height. Through END_STEPS rings at each level of detail (-1: far off, the last span
+ * between stations slopes in).
  */
-export const END_IN = 0.06;
-export const END_BACK = 0.05;
-/** The tail's roll, deeper than the nose's: it has no grille to hold, only its lamps. */
-export const TAIL_IN = 0.1;
-export const TAIL_BACK = 0.1;
-export const END_STEPS = [-1, 0, 2];
+export type End = { back: number; plan: number; tuck: number; tumble: number };
+/** The nose's corners, about 10 cm round; its grille's plate stays flat for its bars. */
+export const NOSE_END: End = { back: 0.1, plan: 0.1, tuck: 0.04, tumble: 0 };
+/** The tail's corners, about 14 cm round, its plate bowed (no grille, only its lamps). */
+export const TAIL_END: End = { back: 0.16, plan: 0.14, tuck: 0.05, tumble: 0.05 };
+export const END_STEPS = [-1, 1, 3];
 /**
  * The bonnet's scoop and humps, rounded (the same day): their arches' points at each level of
  * detail, how square their sections are (1 an ellipse, under it squarer), and how much narrower

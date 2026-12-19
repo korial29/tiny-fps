@@ -23,6 +23,8 @@ import {
   PUPIL,
   RIM,
   WHITE,
+  EYE_GLOW,
+  MOTTLE,
 } from './constants';
 import { grain, lit, RAMPS, tone } from './light';
 import { CHIN_NARROW, HUNTER_DOME_H, HUNTER_DOME_Y, HUNTER_W, MANDIBLES, MID } from './data';
@@ -146,6 +148,22 @@ export const hunter = (n: number): Uint8Array => {
       }
     }
   }
+  // The hide mottled with darker spots (the user, 2026-12-19: details pushed).
+  if (!dead) {
+    for (const [x, y] of [
+      [7, 5],
+      [9, 4],
+      [6, 8],
+      [8, 15],
+      [7, 16],
+      [9, 25],
+      [6, 13],
+    ]) {
+      if (p[y * FW + x] && p[y * FW + x] != LINE) {
+        both(x, y, MOTTLE);
+      }
+    }
+  }
   // Light on the brow, tiger stripes across it, the far cheek in shade when turned.
   box(8, 6, 2, 2, light);
   for (const [x, y] of [
@@ -194,6 +212,12 @@ export const hunter = (n: number): Uint8Array => {
     }
     if (!dead && n != GLOW) {
       put(step(2) + look, 13, WHITE);
+      // The eye's glow on the socket round it, above and at its outer corner.
+      put(step(4), 13, EYE_GLOW);
+      if (!(narrow || v)) {
+        put(step(1), 12, EYE_GLOW);
+        put(step(2), 12, EYE_GLOW);
+      }
     }
   }
   // The nose: a short ridge, two slits.
@@ -224,6 +248,13 @@ export const hunter = (n: number): Uint8Array => {
       [3.5, 22],
     ]) {
       at(dx, y, WHITE);
+    }
+    // The tusks' tips dark on the mandibles' ends, a string of slaver across the throat.
+    if (!dead) {
+      at(5.5, 16, H_SPIKE);
+      at(5.5, 24, H_SPIKE);
+      put(11 + t, 20, H_GUM);
+      put(11 + t, 21, H_GUM);
     }
   } else if (half) {
     // Parted: the tusks apart, teeth between them.

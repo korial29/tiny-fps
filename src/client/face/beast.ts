@@ -85,6 +85,16 @@ export const beast = (n: number): Uint8Array => {
       put(Math.floor(MID + half(y)) - 1, y, y < 14 ? RIM : CHIT_MID);
     }
   }
+  // The ribs under the dome's skin, a catch of light on each on the lit flank (the user,
+  // 2026-12-19: details pushed).
+  if (!dead) {
+    for (let y = 7; y < 15; y += 2) {
+      const x0 = Math.ceil(MID - half(y)) + 2;
+      put(x0, y, CHIT_MID);
+      put(x0 + 1, y, LINE);
+      put(x0 + 2, y + 1, LINE);
+    }
+  }
   // Its far cheek in shadow, turned.
   if (t && !dead) {
     for (let y = 12; y < 24; y++) {
@@ -103,17 +113,25 @@ export const beast = (n: number): Uint8Array => {
       put(m + 1 + k, 21, TEETH);
       put(m + 2 + k, 19 + h - 1, TEETH);
     }
+    // Wet: the lit fang's shine and a string of slaver between the jaws.
+    if (!dead) {
+      put(m + 1, 21, CHIT_SPEC);
+      put(m + 4, 22, CHIT_SPEC);
+      put(m + 4, 23, h > 4 ? CHIT_SPEC : MOUTH);
+    }
   } else if (e == EXPR.GRIN || n == GLOW) {
     box(m, 21, 8, 2, TEETH);
     box(m, 23, 8, 1, LINE);
     for (let k = 1; k < 8; k += 2) {
       put(m + k, 22, LINE);
     }
+    put(m + 1, 21, CHIT_SPEC);
   } else {
     box(m + 1, 22, 6, 1, LINE);
     for (let k = 1; k < 7; k += 2) {
       put(m + k, 21, TEETH);
     }
+    put(m + 1, 21, dead ? TEETH : CHIT_SPEC);
     if (e == EXPR.EFFORT) {
       // A string of acid from the jaw.
       put(m + 6, 23, ACID);

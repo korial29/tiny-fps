@@ -47,6 +47,9 @@ export const PALETTE = [
   // yellowed edge, the hair's shade, wet blood's shine; the chitin's deep gloss and wet light.
   0xff243a6e, 0xff9ac4f0, 0xffc8b49c, 0xff526a8e, 0xff60645c, 0xffb4bcb4, 0xff120a5a, 0xff587090,
   0xff101c3a, 0xff4a42e8, 0xff3a2c28, 0xffd8cec8,
+  // The details pushed (the user, 2026-12-19): the irises and their shade under the lid, her lower
+  // lip's light, the Hunter's eye glow round its light and his hide's mottling.
+  0xff4e7a5a, 0xff2c4632, 0xff8a8cf0, 0xff80682a, 0xff5c5658,
 ];
 export const [
   ,
@@ -95,6 +98,11 @@ export const [
   BLOOD_HI,
   CHIT_MID,
   CHIT_SPEC,
+  IRIS,
+  IRIS_D,
+  LIP_HI,
+  EYE_GLOW,
+  MOTTLE,
 ] = PALETTE.map((_, i) => i);
 
 /** The faces of sprite(): the man's, the woman's, the xenomorph's and the Hunter's. */

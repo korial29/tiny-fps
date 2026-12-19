@@ -9,7 +9,10 @@ import { palette } from '../../skin/head';
 import { SKULL, TOP } from '../../skin/data/head';
 import { hunterWears, rankedOf } from './pieces';
 import { hachigane } from './hachigane';
-import { combatHelmet, edgeAt, shellAt } from './helmet';
+import { combatHelmet } from './helmet';
+import { edgeAt, shellAt } from './shell';
+import { brimAt } from './helmet';
+import { seamAt } from './shell';
 import { HELMET, HELMET_DETAIL } from './data';
 
 /** The armour's floats cut out of the man's skin at rest with the pieces `cover` (all when absent). */
@@ -63,9 +66,42 @@ describe("a ranked marine's armour", () => {
 
   it('is a few hundred vertices far, more close', () => {
     const counts = HELMET_DETAIL.map((_, l) => combatHelmet([1, 0, 0], l).length / STRIDE);
-    expect(counts[0]).toBeLessThan(400);
+    console.log('helmet vertices by level', counts);
+    expect(counts[0]).toBeLessThan(800);
     expect(counts[0]).toBeLessThan(counts[1]);
     expect(counts[1]).toBeLessThan(counts[2]);
+    expect(counts[2]).toBeLessThan(6000);
+  });
+
+  // The user's redesign, 2026-12-19: a wide band over the brow with a brim, a cheek frame down to
+  // the chin, the face open.
+  it('wears a band 4 to 5 cm tall over the brow, its brim 1 to 1.5 cm out', () => {
+    expect(seamAt(0) - edgeAt(0)).toBeGreaterThanOrEqual(0.04);
+    expect(seamAt(0) - edgeAt(0)).toBeLessThanOrEqual(0.05);
+    expect(brimAt(0)).toBeGreaterThanOrEqual(0.01);
+    expect(brimAt(0)).toBeLessThanOrEqual(0.015);
+    expect(brimAt(Math.PI / 2)).toBe(0);
+  });
+
+  it('runs its cheek frame down to the chin and leaves the face open', () => {
+    for (let l = 0; l < 3; l++) {
+      const v = combatHelmet([1, 0, 0], l);
+      const at = (i: number) => [v[i * STRIDE], v[i * STRIDE + 1], v[i * STRIDE + 2]];
+      const n = v.length / STRIDE;
+      const ys = Array.from({ length: n }, (_, i) => at(i)[1]);
+      // The chin's at the neck's top, 1.555 m: 6.5 cm under the head joint.
+      expect(Math.min(...ys)).toBeLessThan(-0.065);
+      // Nothing in front of the eyes, nor of the nose and the mouth: corners and middles of every triangle.
+      const face = ([x, y, z]: number[]) =>
+        z < -0.05 &&
+        ((Math.abs(x) < 0.05 && y > 0.03 && y < 0.075) ||
+          (Math.abs(x) < 0.035 && y > -0.04 && y <= 0.03));
+      for (let i = 0; i < n; i += 3) {
+        const tri = [at(i), at(i + 1), at(i + 2)];
+        const mid = [0, 1, 2].map(k => (tri[0][k] + tri[1][k] + tri[2][k]) / 3);
+        expect([...tri, mid].filter(face)).toEqual([]);
+      }
+    }
   });
 
   it('leaves the Hunter his half mask, bracers and boots, and splits his plates by piece', () => {

@@ -15,52 +15,168 @@ export const PIECE_COVER: Record<ArmorPiece, number> = {
 };
 
 /**
- * The combat helmet's shell, in the head joint's frame (metres, -z the front; the man's skull runs
- * from 1.555 to 1.803 m, the head joint at 1.62, about 0.16 wide and 0.2 deep at the brow): its
- * middle, its half width, height over the middle and depth, the exponents of its outline seen from
- * above and of its dome, and how far its sides flare out at the ear guards' foot (a share).
+ * The combat helmet (the user, 2026-12-17: a rounded shell over the skull; redrawn 2026-12-19 after
+ * his film still and CAD views: a tall team-coloured dome on a wide grey band with a squared brim
+ * over the brow, deep grey ear guards with a round ear cup, and a cheek frame down to a chin cup,
+ * the face left open). The dome's surface, in the head joint's frame (metres, -z the front; the
+ * man's skull runs from 1.555 to 1.803 m, the head joint at 1.62, about 0.16 wide and 0.2 deep at
+ * the brow): its middle, its half width, height over the middle and depth, the exponents of its
+ * outline seen from above and of its dome (over 2: boxy-rounded, not a ball), and how far its
+ * sides flare out below the middle (a share).
  */
 export const HELMET = {
-  c: [0, 0.072, 0.01] as [number, number, number],
-  r: [0.096, 0.117, 0.114] as [number, number, number],
-  e: [2.2, 2.3] as [number, number],
-  flare: 0.05,
+  c: [0, 0.07, 0.012] as [number, number, number],
+  r: [0.098, 0.134, 0.115] as [number, number, number],
+  e: [2.5, 2.6] as [number, number],
+  flare: 0,
 };
 
 /**
- * Its lower edge, by the turn from the front (radians): the brow's height across the front, down
- * over the ears to the ear guards' foot, up a little to the nape; the turns where each starts and
- * ends its fall or rise.
+ * The band's lower edge, by the turn from the front (radians): the brim's height across the brow
+ * (just over the eyebrows), down at the temple, behind the ear guard, to the skirt's foot, and the
+ * nape's; the turns where each starts and ends its fall or rise.
  */
 export const EDGE = {
-  brow: 0.088,
-  ear: -0.004,
-  nape: 0.032,
-  /** The brow runs straight to `fall[0]`, falls to the ear guard by `fall[1]`. */
-  fall: [0.62, 1.12] as [number, number],
-  /** The ear guard ends at `rise[0]`, the nape's height reached at `rise[1]`. */
-  rise: [1.95, 2.45] as [number, number],
+  brow: 0.08,
+  ear: 0.036,
+  nape: 0.036,
+  /** The brow runs straight to `fall[0]`, falls to the skirt's foot by `fall[1]`. */
+  fall: [0.8, 0.98] as [number, number],
+  /** The skirt's foot ends at `rise[0]`, the nape's height reached at `rise[1]`. */
+  rise: [2.2, 2.6] as [number, number],
 };
 
 /**
- * The rim, a rolled bead along the edge: the shell's thickness, how far the bead stands out of
- * the shell, how high the liner shows inside, and the gap between the bead and the shell over it.
+ * The band over the dome's foot: how far it stands out of the dome (the step at their seam), its
+ * wall's thickness inside, how high the liner shows inside, the bevel of its corners; the seam's
+ * height at the front and at the back.
  */
-export const RIM = { thick: 0.007, out: 0.0035, liner: 0.026, step: 0.003 };
+export const BAND = { out: 0.006, thick: 0.006, liner: 0.02, bevel: 0.002, seam: [0.13, 0.12] };
 
-/** The shell's colour as a share of the team's plates, and the rim's and the liner's. */
+/**
+ * The brim: how far its lip juts out of the band at the brow (1 to 1.5 cm on the reference), its
+ * lip's height, the rise of its top back into the band, and the turns where it starts to narrow
+ * and ends (radians from the front).
+ */
+export const BRIM = { out: 0.013, h: 0.011, rise: 0.006, turn: [0.5, 0.86] as [number, number] };
+
+/**
+ * The ear guards, one wide shell from the nape round to just in front of each ear: the turn of
+ * its front edge (cut straight down), its top and its foot (jaw level; `nape` higher behind), how far it stands out of
+ * the dome's surface (at the ears; `back` less at the nape), how far its middle bulges out, its
+ * half thickness, how much its foot tucks in (`napeTuck` more at the nape, round toward the neck), and the exponent of its section (a rounded box).
+ */
+export const GUARD = {
+  front: 1.08,
+  top: 0.052,
+  foot: -0.036,
+  nape: -0.008,
+  out: 0.014,
+  back: 0.006,
+  bulge: 0.005,
+  half: 0.006,
+  tuck: 0.007,
+  napeTuck: 0.018,
+  e: 5,
+};
+
+/** The ear cup on each guard: its turn and height, its radius, how far it stands out; the grille's radius. */
+export const CUP = { turn: 1.66, y: 0.006, r: 0.026, out: 0.008, grille: 0.015 };
+
+/**
+ * The cheek frame: from the guard's front edge at `from` (height), down along the jaw to the chin
+ * cup under and in front of the chin (its height, how far ahead and how wide round it); the
+ * strap's half width and half thickness, the cup's half width.
+ */
+export const CHEEK = {
+  from: 0,
+  chin: -0.06,
+  ahead: 0.1,
+  wide: 0.06,
+  half: 0.008,
+  thick: 0.0035,
+  cup: 0.013,
+};
+
+/**
+ * The vents on the band's front (LOD 2): two columns this far either side of the middle (a turn),
+ * each of three groups of three slits; a slit's half width (a turn), its height and the pitch of
+ * the slits and of the groups, the lowest group's height over the brim's top.
+ */
+export const VENTS = {
+  col: 0.2,
+  half: 0.07,
+  slit: 0.0016,
+  pitch: 0.003,
+  group: 0.0105,
+  over: 0.006,
+};
+
+/**
+ * The vent block on the back of the band (LOD 1 up): its half turn round the back, its height,
+ * how far under the seam and how far it stands out of the band; its slits close up (LOD 2), a
+ * run each side of the middle: the run's middle and half turn, how many, their height, the
+ * lowest's height over the block's foot and their pitch.
+ */
+export const BACK_VENT = {
+  half: 0.5,
+  h: 0.026,
+  under: 0.006,
+  out: 0.005,
+  slit: { at: 0.24, half: 0.16, n: 4, h: 0.002, over: 0.0055, pitch: 0.0045 },
+};
+
+/** The upright ribs on the back of the band (LOD 2): their turns either side of the back, half width, how far they stand out, their foot and top. */
+export const RIBS = { at: 0.14, w: 0.0025, out: 0.003, from: 0.06, to: 0.084 };
+
+/** The dome's colour as a share of the team's plates; the band's, the guards', the slits', the ear cups' grilles and the liner's. */
 export const SHELL_SHADE = 0.82;
-export const RIM_COLOR = [0.09, 0.09, 0.1];
+export const BAND_COLOR = [0.2, 0.2, 0.215];
+export const GUARD_COLOR = [0.3, 0.3, 0.315];
+export const SLIT = [0.04, 0.04, 0.045];
+export const GRILLE = [0.12, 0.12, 0.13];
 export const LINER = [0.05, 0.05, 0.055];
 
 /**
- * By level of detail (0 far, 1 near, 2 close): points round, rows up the shell, and points round
- * the bead (2: its bottom and top only); whether the liner shows inside (not far off).
+ * By level of detail (0 far, 1 near, 2 close): points round the dome and the band, rows up the
+ * dome, points along each guard and round its section, points along the cheek frame and round
+ * its strap; whether the liner, the brim, the ear cups and the back vent show (not far off), and
+ * the slits (close only).
  */
 export const HELMET_DETAIL = [
-  { round: 12, up: 3, bead: 2, liner: false },
-  { round: 20, up: 5, bead: 4, liner: true },
-  { round: 32, up: 8, bead: 6, liner: true },
+  {
+    round: 12,
+    up: 2,
+    along: 5,
+    section: 4,
+    strap: 3,
+    strapSection: 4,
+    liner: false,
+    fine: false,
+    slits: false,
+  },
+  {
+    round: 20,
+    up: 4,
+    along: 9,
+    section: 8,
+    strap: 6,
+    strapSection: 4,
+    liner: true,
+    fine: true,
+    slits: false,
+  },
+  {
+    round: 32,
+    up: 6,
+    along: 14,
+    section: 10,
+    strap: 10,
+    strapSection: 6,
+    liner: true,
+    fine: true,
+    slits: true,
+  },
 ];
 
 /**

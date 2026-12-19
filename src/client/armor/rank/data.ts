@@ -74,7 +74,7 @@ export const GUARD = {
   front: 1.08,
   top: 0.046,
   foot: -0.028,
-  nape: 0.008,
+  nape: 0.002,
   rise: 1.6,
   out: 0.009,
   thick: 0.006,

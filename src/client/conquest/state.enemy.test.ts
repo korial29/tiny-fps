@@ -21,7 +21,9 @@ describe('conquest enemy phase', () => {
       }
     }
     expect(grab.has('expand')).toBe(true);
-  });
+    // 150 seeds each build their territories' generated maps: about 30 s here with the forest
+    // Landfall, 13 s before it (CI runs about 1.5x slower, over the default 60 s).
+  }, 180_000);
 
   it('draws a counter-attack in ctf or zone on a territory bordering the rival, and a loss gives it away', () => {
     const c = seeded('counter', seed => begin(ROLE.MARINE, 0, seed));

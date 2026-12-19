@@ -5,6 +5,8 @@
 import { COLUMNS, COVER } from '../../shared/palace/data';
 import { TEX } from '../../shared/types';
 import { GILT, basis } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { tube } from '../shape/sweep';
 import { lathe, ring } from '../shape/lathe';
 import { circle, stadium, texSweep } from '../shape/textured';
 import { BRAZIER, C, FLUTES, GLOW, SHAFT_R } from './data';
@@ -129,23 +131,38 @@ const column = (out: number[], x: number, z: number, stone: number, steel: numbe
   );
 };
 
-/** One block of cover over [x0, x1, z0, z1]: its stone slab, its red band, its dark foot. */
-const cover = (
-  out: number[],
-  [x0, x1, z0, z1]: number[],
-  stone: number,
-  red: number,
-  iron: number,
-) => {
+/**
+ * One block of cover over [x0, x1, z0, z1]: dark steel like the tower's (the user, 2026-12-19: the
+ * white slabs read as plastic sofas), a thin gold bead round its shoulder, a thin red band, a dark
+ * foot.
+ */
+const cover = (out: number[], [x0, x1, z0, z1]: number[], red: number, iron: number) => {
   const plan = stadium(x0, x1, z0, z1, 10);
   const h = COVER.h;
   texSweep(
     out,
     plan,
     SLAB.map(([o, y]) => [o, y * h]),
-    TEX.CONCRETE,
-    stone,
+    TEX.METAL,
+    iron,
     true,
+  );
+  // The gold bead where the top starts to round, just proud of the side.
+  const bead = plan.map(([x, z]): Vec3 => {
+    const [cx, cz] = [(x0 + x1) / 2, (z0 + z1) / 2];
+    const l = Math.hypot(x - cx, z - cz) || 1;
+    const k = 0.015;
+    return [x + ((x - cx) / l) * k, 0.72 * h, z + ((z - cz) / l) * k];
+  });
+  tube(
+    out,
+    bead,
+    () => [0.03],
+    4,
+    () => C.gold,
+    [0, 1, 0],
+    true,
+    GILT,
   );
   texSweep(
     out,
@@ -161,8 +178,8 @@ const cover = (
     out,
     plan,
     [
-      [0.012, 0.42 * h],
-      [0.012, 0.62 * h],
+      [0.012, 0.5 * h],
+      [0.012, 0.56 * h],
     ],
     TEX.PAINT,
     red,
@@ -180,10 +197,10 @@ export const rounds = (out: number[], stone: number, steel: number, red: number,
     }
   }
   for (const c of COVER.middle) {
-    cover(out, c, stone, red, iron);
+    cover(out, c, red, iron);
   }
   for (const [x0, x1, z0, z1] of COVER.east) {
-    cover(out, [x0, x1, z0, z1], stone, red, iron);
-    cover(out, [-x1, -x0, z0, z1], stone, red, iron);
+    cover(out, [x0, x1, z0, z1], red, iron);
+    cover(out, [-x1, -x0, z0, z1], red, iron);
   }
 };

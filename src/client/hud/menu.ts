@@ -2,8 +2,8 @@ import type { Choice } from '../../shared/types';
 import { LEVELS, mix } from '../sfx/audio';
 import { look, onLook, onPixelSize, pixelSize, setLook, setPixelSize } from '../options/pixel';
 import { ROLE } from '../../shared/kit';
-import { isFfa, isSurvival } from '../survival/look';
-import { HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL, deathmatchGoal } from './text';
+import { lookMode } from '../survival/look';
+import { HAIR_NAMES, HEAD_PX, MIXES, PAUSE, modeGoal } from './text';
 import { set } from './dom';
 import type { Hud } from './types';
 import type { Look } from '../options/pixel';
@@ -28,11 +28,9 @@ export const createMenu = (
    */
   kept = false,
 ) => {
-  if (isSurvival() || isFfa()) {
-    // The title screen's game: survival or deathmatch in place of capture the flag.
-    const [abbr, name, lines] = isFfa()
-      ? ['DM', 'Deathmatch', deathmatchGoal(kept)]
-      : ['SRV', 'Survival', SURVIVAL_GOAL];
+  if (lookMode() !== 'ctf') {
+    // The title screen's game: the mode's own box in place of capture the flag's (the markup's).
+    const [abbr, name, lines] = modeGoal(lookMode(), kept);
     const goal = screen.querySelector('blockquote')!;
     goal.querySelector('abbr')!.textContent = abbr;
     goal.querySelector('strong')!.textContent = name;

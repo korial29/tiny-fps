@@ -38,9 +38,41 @@ export const STANDS = { tiers: 6, deep: 2, rise: 1.1, z0: -40, z1: 32, back: 4 }
 
 /**
  * The crowd on the stands: one figure every `gap` metres along a tier, `empty` of the places left
- * free, `cheer` of them with an arm raised; their clothes drawn from CLOTHES, their skin from SKINS.
+ * free; their clothes drawn from CLOTHES, their skin from SKINS. Each has two arms hanging from
+ * `shoulder` (times its size) down `arm` metres, `reach` out from its middle, `thick` their radius;
+ * the vertex shader raises them (CHEER).
  */
-export const CROWD = { gap: 0.9, empty: 0.14, cheer: 0.3 } as const;
+export const CROWD = {
+  gap: 0.9,
+  empty: 0.14,
+  shoulder: 1.3,
+  arm: 0.6,
+  reach: 0.21,
+  thick: 0.045,
+} as const;
+
+/**
+ * How the crowd moves, all in the vertex shader (palace/crowd.ts; the user, 2026-12-19: the stands
+ * alive, each spectator on its own phase, arms up now and then, standing, jumping and waving when
+ * excited, a wave round the stands at the win). Metres and radians: `sway` side to side and `lean`
+ * toward the hall a metre up (a 7 cm sway at the head, calm), `bob` up and down, `slump` the share
+ * of its height a calm one sags, `jump` how high an excited one jumps (times the excitement
+ * squared), `up` the share of the time an arm is up when calm (all but 10 % at 1), `raise` the angle
+ * of a raised arm from hanging, `wave` how far it waves (calm, and more with the excitement). The
+ * wave (`ola`): its speed round the stands in m/s, its width in metres, how many laps it runs, how
+ * high it lifts a spectator.
+ */
+export const CHEER = {
+  sway: 0.04,
+  lean: 0.015,
+  bob: 0.03,
+  slump: 0.05,
+  jump: 0.22,
+  up: 0.2,
+  raise: 2.6,
+  wave: 0.12,
+  ola: { speed: 20, width: 4.5, laps: 2, lift: 0.35 },
+} as const;
 
 /** The crowd's uniforms: the regime's greys and olives, a few of his red. */
 export const CLOTHES: number[][] = [

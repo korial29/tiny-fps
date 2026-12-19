@@ -8,6 +8,7 @@ import { bevel } from '../highline/bevel';
 import { palette } from '../render/level';
 import type { Decor } from '../render/scene';
 import { bunker } from './bunker';
+import { CROWD_GLSL } from './crowd';
 import { dress } from './dress';
 import { hall } from './hall';
 import { lightOf } from '../shape/textured';
@@ -39,5 +40,5 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   stands(v, steel, red);
   yield;
   land(v, steel);
-  return { land: v, sky: [] };
+  return { land: v, sky: [], crowd: CROWD_GLSL };
 }

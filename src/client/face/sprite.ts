@@ -35,7 +35,7 @@ import {
   WHITE,
 } from './constants';
 import { beast } from './beast';
-import { lit, RAMPS, step, tone } from './light';
+import { grain, lit, RAMPS, step, tone } from './light';
 import { hunter } from './hunter';
 import { HEAD_DOWN, HEAD_RX, HEAD_UP, HEAD_Y, JAW_FROM, JAW_NARROW, MID, OUTLINE } from './data';
 
@@ -89,7 +89,7 @@ export const sprite = (n: number, fem = 0): Uint8Array => {
       if (r < 1) {
         const top = fem ? y < 9 - Math.abs(u) * 1.5 - (x > 12 ? 1 : 0) : y < 8 - Math.abs(u) * 2;
         // The key light on the egg, its normal turned with the face toward a hit.
-        const l = lit(u - t / HEAD_RX, v * 0.75);
+        const l = lit(u - t / HEAD_RX, v * 0.75) + (dead ? 0 : grain(x, y));
         const ramp = dead ? RAMPS[1] : top ? (fem ? RAMPS[3] : RAMPS[2]) : RAMPS[0];
         put(x, y, r > OUTLINE ? LINE : tone(ramp, l));
       }

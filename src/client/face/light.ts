@@ -60,3 +60,9 @@ export const step = (c: number, n: number) => {
   }
   return c;
 };
+
+/** A 4 by 4 ordered dither, a share of a step of light: the ramps' bands interleave at their edges
+ * instead of ringing the head (the user, 2026-12-19: soften the rings). */
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+export const grain = (x: number, y: number, share = 0.06) =>
+  (BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.47) * share;

@@ -37,8 +37,9 @@ export const PALETTE = [
   // The xenomorph's: its chitin, the chitin's sheen, a red no longer used, its acid.
   0xff1c1412, 0xff604e46, 0xff3246ff, 0xff28e696,
   // The Hunter's: his hide, its shade and light, the spikes of his crown and their sheen, his
-  // dreadlocks, their shade and pale bands, his gums and throat.
-  0xffada19a, 0xff83726b, 0xffdacfc9, 0xff57473e, 0xff927c6f, 0xff222c6a, 0xff0a0c1e, 0xffd6c7c3,
+  // dreadlocks, their shade and copper bands (pale until 2026-12-19: the user wanted the face read
+  // apart from the locks), his gums and throat.
+  0xffada19a, 0xff83726b, 0xffdacfc9, 0xff57473e, 0xff927c6f, 0xff222c6a, 0xff0a0c1e, 0xff4474b8,
   0xff977fc0, 0xff50366b,
   // The light (the user, 2026-12-19: a more realistic face, a key light and a rim light as the
   // conquest's Krigare pilot): the skin's deep shade and highlight, the cool rim light on the far

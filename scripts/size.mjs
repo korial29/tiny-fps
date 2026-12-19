@@ -420,7 +420,10 @@ const LAZY = {
   // 161,280 B: +512 B for the held weapons' warm at load (gun/warm.ts armsSteps, soldier/hunter.ts;
   // 160,829 B measured in CI, 61 B over; raised under 3 KB without asking, the user's rule of
   // 2026-12-10, 2026-12-18); before 160,768 B.
-  weapons: 161_280,
+  // 162,816 B: +1,536 B for the combat helmet's redesign (armor/rank/: band, brim, ear guards, cheek
+  // frame, strap by build; 162,386 B measured in CI, 430 B room; raised under 3 KB without asking,
+  // the user's rule of 2026-12-10, 2026-12-19); before 161,280 B.
+  weapons: 162_816,
   // Survival's crawlers and zombies (survival/survival.ts, loaded by survival/kit.ts for that game
   // alone; the user, 2026-12-13: their own chunk, of about 13 KB). 14,336 B: 13,864 B as first built,
   // room left for CI's 300 B.

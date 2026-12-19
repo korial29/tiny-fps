@@ -11,7 +11,7 @@ import numpy as np
 from scene import Scene, masks, rgb
 
 from .arena import EMPTY, RAIL, SANDY, arena
-from .realism import (beam_field, edge, figure, grid, hexf, paste, place, scale2x)
+from .realism import (beam_field, blur, edge, figure, grid, hexf, paste, place, scale2x)
 
 W, H = 960, 360
 HALO = (480, 40)  # the key light: the Dictator's halo, where his beams leave
@@ -159,15 +159,18 @@ def light(c, beams, pools, throne_box=(46, 100)):
     c[:] = c * (lit * vig)[..., None] + add
 
 
-def trace(c, cover, ref, x, y, h, flip, classify, materials, far=0.0, marks=(), rim_reach=2, fringe=None, cut=None):
+def trace(c, cover, ref, x, y, h, flip, classify, materials, far=0.0, marks=(), rim_reach=2, fringe=None, cut=None, detail=0.0, bounce=None, seams=()):
     """A figure traced from its capture at h pixels high, its top left at (x, y): `classify(rgbf,
     luma, u, v)` names each pixel's material (u, v the capture's own place, before any flip), each
     material (`materials`: name -> (dark, middle, light colours), gain, shine) shades the capture's
     luma; the halo lights the side facing it, a gold rim on that edge, a cool bounce on the other.
-    `marks`: (u, v, [(dx, dy, colour)]) laid at the capture's (u, v) (eyes). `far` sinks it into
+    `detail` raises the capture's local contrast (a dark suit's folds), `bounce` replaces the cool
+    bounce's colour, `seams` ((a, b), ...) draws a shadow line on material a where it meets b. `marks`: (u, v, [(dx, dy, colour)]) laid at the capture's (u, v) (eyes). `far` sinks it into
     the haze. `cut` leaves out a box of the capture drawn again over it. `fringe(rgbf, luma)` names the colours of a capture's backdrop left on its edge (the
     title page's sky round the marines): pared off the edge, twice. Returns its mask on the canvas."""
     rgbf, luma, m = figure(ref, h, flip)
+    if detail:  # the folds of a dark suit drawn out: the luma's local contrast raised
+        luma = np.clip(luma + detail * (luma - blur(luma, 2)), 0, 1)
     if fringe:
         stray = fringe(rgbf, luma)
         for _ in range(2):
@@ -186,12 +189,18 @@ def trace(c, cover, ref, x, y, h, flip, classify, materials, far=0.0, marks=(), 
         spec = np.clip((luma - shine) * 3.2, 0, 1)[..., None]
         part = part + (1 - part) * spec
         col[k] = part[k]
+    for a, b in seams:  # a shadow line where material a lies against b: a's pixels touching b darkened
+        near = np.zeros_like(m)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0)):
+            near |= np.roll(np.roll(kind == b, dy, 0), dx, 1)
+        col[(kind == a) & near & m] *= 0.3
     side = np.sign(HALO[0] - (x + ww / 2)) or 1
     col *= (0.78 + 0.32 * (1 - v) + 0.2 * (u - 0.5) * side)[..., None]
     rim = edge(m, int(side), -1, rim_reach) | edge(m, int(side), 0, rim_reach) | edge(m, 0, -1, 1)
     col[rim] = col[rim] * 0.35 + GOLD_LIGHT * 0.75
     cool = edge(m, -int(side), 0, 1) & ~rim
-    col[cool] = col[cool] * 0.6 + BOUNCE * 0.35
+    cool_light = BOUNCE if bounce is None else bounce
+    col[cool] = col[cool] * 0.6 + cool_light * 0.35
     for mu, mv, dots in marks:
         mx, my = round((1 - mu if flip else mu) * ww), round(mv * hh)
         for dx, dy, colour in dots:

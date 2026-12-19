@@ -25,6 +25,9 @@ W, H = 960, 360
 BEAMS = (((248, 320), 192), ((788, 320), 144))  # each beam's foot and width there
 POOLS = ((248, 318, 90), (788, 322, 74))  # where they strike the sand, and their reach
 ICE_LIGHT = np.array([0.55, 0.92, 1.0])
+# The dark suits lifted against the dark crowd (the user, 2026-12-19, "très dark"): the folds drawn
+# out of the capture's luma, a wider gold rim, the cool bounce in the clan's ice. Colours unchanged.
+LIFT = dict(detail=1.6, rim_reach=3, bounce=np.array([0.35, 0.75, 0.95]))
 # The clan's ice: the sash and the lit gear take few pixels, and a palette cut by counts would
 # swallow them into the slate: kept as they are.
 ICE_KEEP = ('#0a4f60', '#1a8ca4', '#4fe6ff', '#c8f8ff')
@@ -32,7 +35,7 @@ ICE_KEEP = ('#0a4f60', '#1a8ca4', '#4fe6ff', '#c8f8ff')
 # Each material: dark, middle and light colour, how the capture's luma maps onto them (gain), and
 # where its shine starts.
 MATERIALS = {
-    'suit': (('#06070e', '#1c2a3e', '#4a6a86'), 3.2, 2.0),
+    'suit': (('#06070e', '#1e2e44', '#56789a'), 3.4, 2.0),
     'plate': (('#0a1424', '#2c4c66', '#9ccce0'), 1.35, 0.8),
     'sash': (('#06202c', '#1a8ca4', '#c8f8ff'), 2.6, 0.9),
     'skin': (('#3a2028', '#a87660', '#f4d4b8'), 2.6, 2.0),
@@ -137,16 +140,16 @@ def intro_hyoko():
     light(c, BEAMS, POOLS)
     cover = np.zeros((H, W), bool)
     # The archer on the pillar, drawing on the throne.
-    archer = trace(c, cover, 'conquest-art/ninja_bow_lift', 328, 40, 162, True, ninja_kinds(0.12), MATERIALS, fringe=sky,
+    archer = trace(c, cover, 'conquest-art/ninja_bow_lift', 328, 40, 162, True, ninja_kinds(0.12), MATERIALS, fringe=sky, **LIFT,
                    cut=(0, 0.16, 0.36, 0.7))  # the capture's bow, its upper limb cut by the frame
     selout(c, archer, 0.3)
     yumi(c, (417, 59), (369, 61), 56, 76, 9, (CX * 2, 52))
     # The one crouched on the fallen block, facing the throne, his blade lowered to the stone.
-    crouch = trace(c, cover, 'conquest-art/ninja_crouch_lift', 176, 140, 132, True, ninja_kinds(0.2), MATERIALS, fringe=sky)
+    crouch = trace(c, cover, 'conquest-art/ninja_crouch_lift', 176, 140, 132, True, ninja_kinds(0.2), MATERIALS, fringe=sky, **LIFT)
     selout(c, crouch, 0.3)
     katana(c, (279, 213), (324, 262))
     # The swordsman, standing in his circle of light, his blade out to his right.
-    sword = trace(c, cover, 'conquest-art/ninja_sword_lift', 690, 76, 250, False, ninja_kinds(0.13), MATERIALS, fringe=sky)
+    sword = trace(c, cover, 'conquest-art/ninja_sword_lift', 690, 76, 250, False, ninja_kinds(0.13), MATERIALS, fringe=sky, **LIFT)
     selout(c, sword, 0.25)
     # His blade, in the fist he holds out (the capture's fists are empty): the leftmost of his
     # figure at mid chest, the grip through it, the blade raised towards the throne.

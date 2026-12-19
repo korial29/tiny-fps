@@ -35,10 +35,11 @@ MATERIALS = {
 }
 
 
-def marine_kinds(head):
+def marine_kinds(head, crown=0.0, arm=None):
     """How a marine's capture splits into materials: skin on his head (rows above `head` of the
     capture), the rifle's orange line its glow, grey steel, the red plates (and their pink shine)
-    cobalt, the dark undersuit."""
+    cobalt, the dark undersuit; above `crown`, all skin. `arm` (u1, v0): the white shine on the
+    arm under the rifle, left of u1 and below v0 of the capture, is plate, not the rifle's steel."""
     def classify(rgbf, luma, us, v):
         r, g, b = rgbf[..., 0], rgbf[..., 1], rgbf[..., 2]
         sat = rgbf.max(-1) - rgbf.min(-1)
@@ -49,6 +50,9 @@ def marine_kinds(head):
         kind[(v < head) & (g > r * 0.5) & (b < g) & (r > b * 1.1) & (luma > 0.05)] = 'skin'
         kind[(r > 0.75) & (g > b * 1.35) & (r > g * 1.15) & (g > 0.4)] = 'glow'
         kind[(luma < 0.12) & (kind != 'skin')] = 'suit'
+        if arm:
+            kind[(kind == 'steel') & (us < arm[0]) & (v > arm[1])] = 'plate'
+        kind[v < crown] = 'skin'  # a bald crown seen from behind: its dark speck of shade is skin too
         return kind
     return classify
 
@@ -108,7 +112,7 @@ def intro_terran():
     light(c, BEAMS, POOLS)
     cover = np.zeros((H, W), bool)
     # The middle one first, the farthest: from behind, facing the throne.
-    back = trace(c, cover, 'conquest-art/marine_back', 450, FOOT * 2 - 190, 190, False, marine_kinds(0.13), MATERIALS)
+    back = trace(c, cover, 'conquest-art/marine_back', 450, FOOT * 2 - 190, 190, False, marine_kinds(0.13, 0.095), MATERIALS)
     selout(c, back, 0.3)
     before = c.copy()
     # The third, right, still forming out of the light.
@@ -116,8 +120,9 @@ def intro_terran():
     selout(c, chaser, 0.25)
     forming(c, chaser, before, 88, 150, rnd)
     # The left one, aiming: the approved bald, blunt profile.
-    aim = trace(c, cover, 'mode-art/aim_r', 96, 60, 264, False, marine_kinds(0.13), MATERIALS,
-                marks=((0.307, 0.065, face(EYE_WHITE)),), fringe=sky)
+    aim = trace(c, cover, 'mode-art/aim_r', 96, 60, 264, False, marine_kinds(0.13, arm=(0.47, 0.172)), MATERIALS,
+                marks=((0.307, 0.065, face(EYE_WHITE)),), fringe=sky,
+                seams=(('steel', 'plate'),))  # the arm's bright top ran into the stock (the user, 2026-12-19)
     selout(c, aim, 0.25)
     for body in (aim, back, chaser):
         shadow(c, body, np.nonzero(body)[0].max(), HALO, SANDY * 2 + 2)

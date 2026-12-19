@@ -1,10 +1,11 @@
 import type { World } from '../../shared/world';
-import { SAMPLES } from './constants';
+import { samplesOf } from './aa/data';
+import type { Aa } from './aa/data';
 import { orbed } from './scenery/registry';
 import type { Decor } from './scene';
 import { POST_FRAG, POST_VERT } from './shader';
 import { linkProgram } from './program';
-import type { Resolve, Target, Targets } from './types';
+import type { Resolve, Smooth, Target, Targets } from './types';
 
 /** The classic bloom (the post program's Bl): its whole weight, no steps, its grey kept. */
 const SMOOTH = new Float32Array([1, 0, 0]);
@@ -50,6 +51,15 @@ export interface Offscreen extends Targets {
   picture:
     | ((w: number, h: number) => Pick<Targets, 'low' | 'art'> & { size: [number, number] })
     | undefined;
+  /** The anti-aliasing mode (render/aa/data.ts): undefined, the default from before the option. */
+  aa: Aa | undefined;
+  /** FXAA's or SMAA's pass when the mode is one (render/aa/, its chunk), else undefined. */
+  smooth: Smooth | undefined;
+  /**
+   * Sets the mode and its pass: the frame's targets and the pictures' built again at the next
+   * frame, with its samples and the pass's targets.
+   */
+  antialias: (mode: Aa | undefined, smooth: Smooth | undefined) => void;
 }
 
 export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Decor): Offscreen => {
@@ -99,6 +109,11 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
     out: undefined,
     art: undefined,
     at: undefined,
+    samples: 0,
+    soft: undefined,
+    scratch: [],
+    aa: undefined,
+    smooth: undefined,
     /** Deletes what build() made. */
     owned: [],
     asides: new Map<string, Targets>(),
@@ -128,12 +143,17 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
         [0, 1].map(() => target(w >> i || 1, h >> i || 1, wide)),
       ) as Targets['bloom'];
       // A set drawn below the canvas's size (`low`) has its picture drawn into a target of its own
-      // size, in the canvas's 8-bit format, which its resolve scales up.
-      T.out = T.low && target(w, h, gl.RGBA8);
+      // size, in the canvas's 8-bit format, which its resolve scales up; so has one under an
+      // anti-aliasing pass, which reads it (into the canvas, or `soft` for a `low` set).
+      T.out = T.low || T.smooth ? target(w, h, gl.RGBA8) : undefined;
+      T.soft = T.low && T.smooth ? target(w, h, gl.RGBA8) : undefined;
+      T.scratch = T.smooth?.scratch(w, h, target) ?? [];
+      // At most 4, which WebGL2 guarantees (MAX_SAMPLES): no need to ask the GPU.
+      T.samples = samplesOf(T.aa, !!T.low);
       const rb = (format: number) => {
         const r = gl.createRenderbuffer();
         gl.bindRenderbuffer(gl.RENDERBUFFER, r);
-        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, T.low ? 0 : SAMPLES, format, w, h);
+        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, T.samples, format, w, h);
         T.owned.push(() => gl.deleteRenderbuffer(r));
         return r;
       };
@@ -153,7 +173,11 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
     },
     swap: (to?: Targets): Targets => {
       const { made, hdr, orb, bloom, msaa, layers, low, out, art, at, owned } = T;
-      const was = { made, hdr, orb, bloom, msaa, layers, low, out, art, at, owned };
+      const { samples, soft, scratch } = T;
+      const was = {
+        ...{ made, hdr, orb, bloom, msaa, layers, low, out, art, at, owned },
+        ...{ samples, soft, scratch },
+      };
       // A new set draws at the canvas's size: a picture's (portrait()), which gives it the pixel
       // mode's `low` and `art` when the mode is on (Offscreen.picture).
       ({
@@ -168,6 +192,9 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
         art: T.art,
         at: T.at,
         owned: T.owned,
+        samples: T.samples,
+        soft: T.soft,
+        scratch: T.scratch,
       } = to ?? {
         ...was,
         made: [0, 0],
@@ -176,6 +203,8 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
         art: undefined,
         at: undefined,
         owned: [],
+        soft: undefined,
+        scratch: [],
       });
       return was;
     },
@@ -209,6 +238,20 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
         gl.bindTexture(gl.TEXTURE_2D, null);
       }
       gl.activeTexture(gl.TEXTURE0);
+      // The anti-aliasing pass over the picture: into the canvas, or a `low` set's `soft`.
+      if (T.smooth && T.out) {
+        T.smooth.draw(T.out, T.soft, T.scratch);
+      }
+    },
+    antialias: (mode: Aa | undefined, smooth: Smooth | undefined) => {
+      if (mode === T.aa && smooth === T.smooth) {
+        return;
+      }
+      [T.aa, T.smooth] = [mode, smooth];
+      // Built again at the next frame (render.ts compares `made`), the pictures' sets on their next draw.
+      T.made = [0, 0];
+      T.asides.forEach(set => set.owned.forEach(free => free()));
+      T.asides.clear();
     },
   } as unknown as Offscreen;
   T.resolve = T.plain;

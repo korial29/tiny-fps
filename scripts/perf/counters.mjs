@@ -35,7 +35,7 @@ export const ART = 1;
 
 /** The frozen page of `map` in render `mode` on the server at `url` (pixel art at the Fine grain). */
 export const countersUrl = (url, map, mode) =>
-  `${url}/perf.html?map=${map}&bots=9&mode=ctf&pixel=${mode === 'pixel' ? 1 : 0}&art=${ART}&counters=1`;
+  `${url}/perf.html?map=${map}&bots=9&mode=ctf&pixel=${mode === 'pixel' ? 1 : 0}&art=${ART}&counters=1&aa=base`;
 
 /** The table in counters.data.ts's shape, `measured` being { mode: { 'map.spot': counts } }. */
 export const tableSource = measured =>

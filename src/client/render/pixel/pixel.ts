@@ -1,5 +1,5 @@
 // The pixel-art mode's targets and resolve (Renderer.pixel(), its own chunk): the scene drawn at one
-// pixel to ART CSS pixels without MSAA, bloomed and graded there by the post program as the classic
+// pixel to ART CSS pixels, with MSAA only by the anti-aliasing mode (render/aa/), bloomed and graded there by the post program as the classic
 // picture is, its lines found on it from the G-buffer (gbuffer.ts, edges.ts), then scaled up to
 // the canvas (upscale.ts), which draws the lines' ink at its own resolution. Its light, haze and sky are cut into bands
 // in the programs' twins (bands.ts).
@@ -44,7 +44,12 @@ interface Lines {
 /**
  * The G-buffer's texture on the scene's target as its second attachment, which the opaque draws
  * write besides the colour (Targets.layers 2), and a target for the lined picture. None without
- * float targets (EXT_color_buffer_float): the picture then has no lines.
+ * float targets (EXT_color_buffer_float): the picture then has no lines. None under MSAA either
+ * (Targets.samples, the MSAA modes of render/aa/): a framebuffer's attachments share their samples,
+ * WebGL2 resolves a multisampled one only by averaging them, and an averaged G-buffer (the
+ * distance, the kind, the bands in the normal's signs, mixed on every silhouette) drew dotted
+ * lines along every edge and specks in the foliage (2026-12-19). The picture is smoothed by its
+ * samples instead.
  */
 const build = (
   gl: WebGL2RenderingContext,
@@ -52,7 +57,7 @@ const build = (
   w: number,
   h: number,
 ): Lines | undefined => {
-  if (!gl.getExtension('EXT_color_buffer_float')) {
+  if (!gl.getExtension('EXT_color_buffer_float') || T.samples) {
     return undefined;
   }
   const texture = (format: number) => {
@@ -97,8 +102,9 @@ const upscale = (
   const pass = createUpscale(gl, epoch);
   return (w, h, fx, under) => {
     T.plain(w, h, fx, under);
-    // A classic picture's set (portrait() with the mode off) has no `out`: it drew into the canvas already.
-    const { out } = T;
+    // A classic picture's set (portrait() with the mode off) has no `out`, or no `low`: it drew
+    // into the canvas already. The picture after the anti-aliasing pass (`soft`) where there is one.
+    const out = T.low ? (T.soft ?? T.out) : undefined;
     const L = out && T.layers > 1 ? lines.get(T.msaa) : undefined;
     if (out && L) {
       edges(out, L.gb, L.to, marks.teams, marks.axes, marks.view);

@@ -148,6 +148,8 @@ export const createRenderer = (
   const fitRgb = createRgb();
   /** A frame of the match was drawn, not a portrait's. */
   let started = false;
+  /** The last anti-aliasing mode asked for (Renderer.aa()), set once its pass is in. */
+  let smoothing = Promise.resolve();
 
   const api: Renderer = {
     frame(
@@ -557,6 +559,19 @@ export const createRenderer = (
     portrait: (into, p, build, color, look, shot) => portrait(into, p, build, color, look, shot),
     // Its own chunk (render/pixel/), loaded on the first call: the calls land in their order.
     pixel: on => loadPixel().then(m => void (marks = m.pixel(gl, T, P, on))),
+    // FXAA's and SMAA's passes in their own chunk (render/aa/), loaded on the first: in call order.
+    aa: mode =>
+      (smoothing = smoothing
+        .then(() =>
+          mode === 'fxaa' || mode === 'smaa'
+            ? import('./render/aa/aa').then(
+                m => m.smoother(gl, T, mode),
+                // A chunk that failed to load: the picture as drawn, unsmoothed.
+                () => undefined,
+              )
+            : undefined,
+        )
+        .then(s => T.antialias(mode, s))),
     destroy() {
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);

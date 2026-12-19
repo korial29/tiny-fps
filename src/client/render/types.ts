@@ -9,6 +9,7 @@ import type { Pose } from '../rig';
 import type { Out } from '../verts';
 
 import type { Shot } from './shots';
+import type { Aa } from './aa/data';
 
 /** A texture and the framebuffer that draws into it. */
 /** What targets() builds, and how to delete it. */
@@ -26,11 +27,14 @@ export interface Targets {
   /**
    * The size the scene draws at for a canvas of w x h CSS pixels, when it draws at a lower
    * resolution than the canvas (the pixel mode, render/pixel/): undefined, the canvas's own. Such a
-   * set has no MSAA, and the post program draws its picture into `out`, at the scene's size, for the
+   * set has MSAA only by the anti-aliasing mode (render/aa/), and the post program draws its picture into `out`, at the scene's size, for the
    * resolve post() put in place to scale up.
    */
   low: ((w: number, h: number) => [number, number]) | undefined;
-  /** Where the post program draws the picture: the canvas when undefined (a set without `low`). */
+  /**
+   * Where the post program draws the picture: the canvas when undefined (a set without `low` and
+   * no anti-aliasing pass).
+   */
   out: Target | undefined;
   /** The pixel mode's take on the effects, which it sets with `low`: undefined, the classic one. */
   art: Art | undefined;
@@ -41,6 +45,27 @@ export interface Targets {
    */
   at: [number, number, number, number] | undefined;
   owned: (() => void)[];
+  /** The samples of `msaa`'s attachments (render/aa/data.ts samplesOf()): 0 for none. */
+  samples: number;
+  /**
+   * A `low` set's picture after the anti-aliasing pass (Offscreen.smooth), at the scene's size,
+   * which its resolve scales up instead of `out`: undefined without a pass.
+   */
+  soft: Target | undefined;
+  /** The anti-aliasing pass's own targets (Smooth.scratch), made with the set. */
+  scratch: Target[];
+}
+
+/** An anti-aliasing pass over a finished picture (render/aa/, FXAA or SMAA). */
+export interface Smooth {
+  /** The targets it draws its steps into for a w x h set, made by `target` (freed with the set). */
+  scratch: (
+    w: number,
+    h: number,
+    target: (w: number, h: number, format: number) => Target,
+  ) => Target[];
+  /** The pass from `from` into `to` (the canvas when undefined, at `from`'s size). */
+  draw: (from: Target, to: Target | undefined, scratch: Target[]) => void;
 }
 
 /** How the pixel mode draws the effects (render/pixel/data.ts EFFECTS). */
@@ -158,5 +183,12 @@ export interface Renderer {
    * Off puts the classic targets and resolve back. Resolves once it is in place.
    */
   pixel(on: boolean): Promise<void>;
+  /**
+   * The anti-aliasing mode (options/aa.ts, render/aa/): MSAA's samples on the scene's target, or
+   * FXAA's or SMAA's pass (their own chunk, loaded on the first call) over the picture. Undefined
+   * keeps the renderer's default from before the option: MSAA 4x in the classic render, none in
+   * the pixel mode. The targets are built again on the next frame; the calls land in their order.
+   */
+  aa(mode: Aa | undefined): Promise<void>;
   destroy(): void;
 }

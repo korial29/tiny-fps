@@ -7,6 +7,8 @@ import { HAIR_NAMES, HEAD_PX, MIXES, PAUSE, modeGoal } from './text';
 import { set } from './dom';
 import type { Hud } from './types';
 import type { Look } from '../options/pixel';
+import { aa, onAa, setAa } from '../options/aa';
+import type { Aa } from '../render/aa/data';
 
 /** The Options sub-menu last chosen (0 Sound, 1 Display), kept while the page lives. */
 let optionPart = 0;
@@ -126,9 +128,9 @@ export const createMenu = (
     levels();
   };
   levels();
-  // The Display part: the Render list (Classic, Pixel), kept in step with the P key, and the
-  // Pixel quality (options/pixel.ts).
-  const [render, grain] = all('.mx select') as HTMLSelectElement[];
+  // The Display part: the Render list (Classic, Pixel), kept in step with the P key, the
+  // Pixel quality (options/pixel.ts) and the anti-aliasing (options/aa.ts).
+  const [render, grain, smooth] = all('.mx select') as HTMLSelectElement[];
   const shown = () => (render.value = look());
   shown();
   onLook(shown);
@@ -138,6 +140,12 @@ export const createMenu = (
   grained();
   onPixelSize(grained);
   grain.onchange = () => setPixelSize(+grain.value);
+  // The anti-aliasing (FXAA by default, the user, 2026-12-19), in both renders; none shown under
+  // ?aa=base (the harness's, the renderer's default).
+  const smoothed = () => (smooth.value = aa() ?? '');
+  smoothed();
+  onAa(smoothed);
+  smooth.onchange = () => setAa(smooth.value as Aa);
   // The Options sub-menus: Sound or Display, kept from one opening of the menu to the next.
   const subs = all('.mx [role=tab]');
   const parts = all('.mx form');

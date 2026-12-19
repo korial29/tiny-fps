@@ -278,6 +278,7 @@ describe('the character screen', () => {
     const portrait = vi.fn(() => true);
     const fake = {
       pixel: vi.fn(() => new Promise<void>(r => (loaded = r))),
+      aa: vi.fn(() => Promise.resolve()),
       portrait,
       frame: vi.fn(),
       wear: vi.fn(),
@@ -313,7 +314,13 @@ describe('the character screen', () => {
     const log: string[] = [];
     steps.mockImplementation((role: unknown) => [() => void log.push(`build ${role}`)]);
     const portrait = vi.fn(() => (log.push('portrait'), true));
-    const fake = { portrait, frame: vi.fn(), wear: vi.fn(), destroy: vi.fn() };
+    const fake = {
+      aa: vi.fn(() => Promise.resolve()),
+      portrait,
+      frame: vi.fn(),
+      wear: vi.fn(),
+      destroy: vi.fn(),
+    };
     vi.mocked(createRenderer).mockReturnValueOnce(
       fake as unknown as ReturnType<typeof createRenderer>,
     );

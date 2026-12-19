@@ -95,7 +95,15 @@ export const soldier = (
     g = false,
   ) => {
     if (gpu) {
-      gpu.push({ m: mesh(key, o => make(o, ORIGIN, ID)), q, t: at, k: scale, w, s: thin, g: g || undefined });
+      gpu.push({
+        m: mesh(key, o => make(o, ORIGIN, ID)),
+        q,
+        t: at,
+        k: scale,
+        w,
+        s: thin,
+        g: g || undefined,
+      });
     } else {
       const from = out.length;
       make(out, at, q);

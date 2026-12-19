@@ -2,6 +2,8 @@ import {
   ACID,
   CHIT,
   CHIT_HI,
+  CHIT_MID,
+  CHIT_SPEC,
   DEAD,
   EXPR,
   FH,
@@ -12,8 +14,10 @@ import {
   LINE,
   MORE,
   MOUTH,
+  RIM,
   TEETH,
 } from './constants';
+import { lit, RAMPS, tone } from './light';
 import { BEAST_DOME_H, BEAST_DOME_TO, BEAST_DOME_Y, BEAST_W, MID, SNOUT, SNOUT_LEN } from './data';
 
 /**
@@ -54,15 +58,32 @@ export const beast = (n: number): Uint8Array => {
     for (let x = 0; x < FW; x++) {
       const d = Math.abs(x - MID);
       if (d < w) {
-        put(x, y, d > w - 1 || y == FH - 2 ? LINE : body);
+        // Wet black chitin under the key light: dark, a soft gloss on the dome's lit flank.
+        const l = lit((x - MID - t / 2) / (w + 0.5), (y - BEAST_DOME_Y) / 16);
+        put(
+          x,
+          y,
+          d > w - 1 || y == FH - 2 ? LINE : dead ? tone(RAMPS[1], l) : l > 0.8 ? CHIT_MID : body,
+        );
       }
     }
   }
-  // The crest's sheen, and a rim of light down its left side.
+  // The crest's sheen, its hard spot of the key light, and a rim of light down its left side.
   box(11, 2, 2, 8, hi);
   box(10, 4, 1, 4, hi);
+  if (!dead && n != GLOW) {
+    put(11, 3, CHIT_SPEC);
+    put(11, 4, CHIT_SPEC);
+    put(10, 5, CHIT_SPEC);
+  }
   for (let y = 6; y < 16; y++) {
     put(Math.ceil(MID - half(y)) + 1, y, hi);
+  }
+  // The rim light from behind on the right, down the dome and the jaw.
+  if (!dead) {
+    for (let y = 3; y < 22; y++) {
+      put(Math.floor(MID + half(y)) - 1, y, y < 14 ? RIM : CHIT_MID);
+    }
   }
   // Its far cheek in shadow, turned.
   if (t && !dead) {

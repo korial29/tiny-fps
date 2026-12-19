@@ -237,11 +237,13 @@ export const createAudio = (
       renderNext();
     }
     // Then the theme and the map's music (sing()), a piece at a time, in a period with no frame due.
-    const tune = [theme, song].find(t => !tunes.has(t));
+    // Not the map's music once another plays instead (stage()): the boss fight's never plays it.
+    const music = staged ? [theme] : [theme, song];
+    const tune = music.find(t => !tunes.has(t));
     if (!started && rendered == layers.length && tune && pace.fits(d)) {
       tunes.set(tune, tune());
     }
-    if (!started && (rendered < layers.length || [theme, song].some(t => !tunes.has(t)))) {
+    if (!started && (rendered < layers.length || music.some(t => !tunes.has(t)))) {
       requestIdleCallback(idle);
     }
   };
@@ -539,6 +541,7 @@ export const createAudio = (
     stage(take) {
       if (!staged) {
         staged = take;
+        tunes.delete(song);
         tune?.stop();
         if (started) {
           take(ctx, bed);

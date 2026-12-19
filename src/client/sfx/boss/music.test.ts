@@ -238,6 +238,21 @@ describe('Audio.stage', () => {
     expect(bus.to).toBe(theme.to!.to);
   });
 
+  it('renders the menus’ theme ahead in idle time, but not the map’s music once staged', () => {
+    vi.stubGlobal('AudioContext', FakeContext);
+    const idle: ((d: { timeRemaining: () => number }) => void)[] = [];
+    vi.stubGlobal('requestIdleCallback', (f: (typeof idle)[number]) => idle.push(f));
+    const [song, theme] = [vi.fn(() => new Float32Array(5)), vi.fn(() => new Float32Array(6))];
+    const a = createAudio([[], []], [], song, [], theme);
+    a.stage(() => {});
+    for (let i = 0; i < 50 && idle.length; i++) {
+      idle.shift()!({ timeRemaining: () => 50 });
+    }
+    expect(idle).toHaveLength(0);
+    expect(theme).toHaveBeenCalledTimes(1);
+    expect(song).not.toHaveBeenCalled();
+  });
+
   it('stops the map’s music already playing and hands the bus over at once', () => {
     const { a, song } = audio();
     a.unlock();

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { MAPS } from '../../shared/maps';
+import { MAPS, mapOf } from '../../shared/maps';
 import { build } from '../../shared/world';
 import { STRIDE } from '../mesh';
 import { decor, sceneryOf } from '../render/scenery/decor';
-import { SCENERY } from './vertices.data';
+import { SCENERY, VARIANT_SCENERY } from './vertices.data';
 
 // A guard on what each map's scenery builder lays, with no GPU. To update a number on purpose, see
 // vertices.data.ts.
@@ -21,5 +21,18 @@ describe('scenery vertices', () => {
       `${key} all: ${all}, detail: ${detail}`,
       `${key}: the scenery's vertices changed, ${want.all} -> ${all} (detail ${want.detail} -> ${detail}); edit src/client/perf/vertices.data.ts only if this is intended`,
     ).toBe(`${key} all: ${want.all}, detail: ${want.detail}`);
+  });
+
+  it.each(Object.keys(VARIANT_SCENERY))('the variant %s keeps its vertex counts', async name => {
+    const [key, mode] = name.split(':');
+    const def = mapOf(key, mode as Parameters<typeof mapOf>[1]);
+    expect(def).not.toBe(MAPS[key]);
+    const s = sceneryOf(build(def), await decor(def));
+    const [all, detail] = [s.v.length / STRIDE, s.detail?.n ?? 0];
+    const want = VARIANT_SCENERY[name];
+    expect(
+      `${name} all: ${all}, detail: ${detail}`,
+      `${name}: the scenery's vertices changed, ${want.all} -> ${all}; edit src/client/perf/vertices.data.ts only if this is intended`,
+    ).toBe(`${name} all: ${want.all}, detail: ${want.detail}`);
   });
 });

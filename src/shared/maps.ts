@@ -1,5 +1,6 @@
 // The maps a room can play, by the key `Rules.map` and the roster carry.
 import { BEACH } from './beach';
+import { BEACHHEAD } from './beachhead/level';
 import { generator } from './gen/registry';
 import { HIGHLINE } from './map';
 import type { GameMode } from './mode';
@@ -16,10 +17,13 @@ export const MAPS: Record<string, WorldDef> = {
 
 /**
  * A map's own variant in a game mode, where it has one: Tranquility in survival has no ships and no
- * orbital station (the user, 2026-12-11, MOON_SURVIVAL).
+ * orbital station (the user, 2026-12-11, MOON_SURVIVAL). Landfall in the landing ('assault') is its
+ * own asymmetric map, the beachhead (the user, 2026-12-19, docs/ASSAULT.md): barges, a beach under
+ * fire, a hill with two bunkers and a command post; the symmetric Landfall stays for the others.
  */
 const VARIANTS: Partial<Record<GameMode, Record<string, WorldDef>>> = {
   survival: { tranquility: MOON_SURVIVAL },
+  assault: { landfall: BEACHHEAD },
 };
 
 /** The fallback's warning is said once. */

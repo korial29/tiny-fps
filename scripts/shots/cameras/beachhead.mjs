@@ -1,0 +1,34 @@
+// The landing's fixed cameras (docs/ASSAULT.md: Landfall in the mode 'assault', its own map; the
+// sea at x < 24, the beach to the seawall at x 70, the hill to the crest at x 138, the bunkers at
+// (104, 36) and (104, 84) on their floor at y 17.5, the command post at (143, 60) at y 28.2; y up):
+// never moved to flatter a result; add a camera under a new name instead. Eyes 1.6 m over the feet.
+const free = (eye, at, fov = 75) => ({ eye, at, fov });
+
+export default {
+  kind: 'map',
+  page: { map: 'landfall', mode: 'assault' },
+  cams: {
+    // From a barge's deck out at sea, the middle lane: the beach, the seawall and the hill ahead.
+    sea: free([-20, 2.6, 60], [100, 12, 60], 70),
+    // On the beach between the second and third rows, looking along the cover up the beach.
+    beach: free([36, 2.3, 46], [50, 1.6, 58]),
+    // At the bunker's gun, behind its slit, looking down at the beach the attackers cross.
+    slit: free([101.6, 19.1, 36], [40, 2, 52], 80),
+    // Climbing the south gully (z 20) on its floor, looking up it at the bunker's spur.
+    gully: free([84, 5.7, 20], [110, 14, 24]),
+    // On the plateau's edge by the trench, looking at the command post.
+    summit: free([128, 26.6, 52], [143, 29.5, 60]),
+    // The south casemate from the front and below, on the spur's flank: its slit, visor and wings.
+    bunker: free([90, 7.5, 26], [103, 18.5, 36]),
+    // The seawall's gap at z 60 from the beach: its pier heads and the gully behind.
+    seawall: free([62, 4.2, 54], [74, 4, 60]),
+    // The south casemate's front from the spur below it, at a runner's eye: slit, visor, apron, wings.
+    front: free([94, 13.4, 36], [103, 18.6, 36]),
+    // Crouched by a sandbag arc on the beach (row 2, z 70), a hedgehog beyond: the cover close.
+    cover: free([38, 2.2, 64], [43, 1.2, 69]),
+    // Over the trench under the crest, south of the middle, looking down its zigzag and the passage to the bunker.
+    trench: free([128, 28, 30], [120, 19, 42]),
+    // High over the sea, the whole landing: rows, seawall, gullies, bunkers, crest.
+    over: free([-10, 50, 60], [100, 8, 60], 70),
+  },
+};

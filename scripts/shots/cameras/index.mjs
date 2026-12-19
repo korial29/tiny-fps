@@ -15,6 +15,7 @@ import landfallGen from './landfall-gen.mjs';
 import seraphGen from './seraph-gen.mjs';
 import hunter from './hunter.mjs';
 import landfall from './landfall.mjs';
+import beachhead from './beachhead.mjs';
 import latch from './latch.mjs';
 import { latchAstro, latchHunter, latchNinja } from './latch-roles.mjs';
 import marine from './marine.mjs';
@@ -58,6 +59,8 @@ export const TARGETS = {
   // The hand-made Seraphfall from the generated one's cameras: the reference beside its seeds.
   'seraph-hand': { ...seraphGen, page: { map: 'seraphfall' } },
   landfall,
+  // Landfall in the mode 'assault': the landing's own map (docs/ASSAULT.md).
+  beachhead,
   tranquility,
   seraphfall,
   tesla,

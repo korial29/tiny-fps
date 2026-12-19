@@ -25,9 +25,14 @@ import { STATION } from '../station/draw';
 import { BEACH_SHADER } from './shader';
 import { ruins } from './ruins';
 import { drawnLayers } from './drawn';
+import { beachhead } from '../beachhead';
 
 /** The beach's forest, then its wreck: a yield between the two (tasks.ts drive()). */
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
+  // The landing's map (WorldDef.assault, docs/ASSAULT.md): its own pieces on Landfall's sand and sea.
+  if (def.assault) {
+    return yield* beachhead(def);
+  }
   // The undergrowth apart (Decor.grass): drawn near the eye only, in no shadow map; the palms by instance (Decor.instances).
   const { brush, low, trees, ...rest } = parts(def);
   const land = ([] as number[]).concat(...Object.values(rest));

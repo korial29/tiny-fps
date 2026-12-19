@@ -1,4 +1,4 @@
-import { hitSquad, squad, zoneSquad } from '../bot';
+import { hitSquad, squad, vipSquad, zoneSquad } from '../bot';
 import { isDeathmatch } from '../deathmatch';
 import { havensOf } from '../deathmatch/havens';
 import { navOf } from '../nav';
@@ -21,6 +21,7 @@ import { lairsOf } from '../survival/lairs';
 import { isZombie } from '../survival/crawler/kits';
 import { crawlerKeys } from '../survival/crawler/latch';
 import { vipKeys } from './vip';
+import { alongOf } from '../vip/route';
 import { zombies } from '../survival/crawler/zombie';
 import { NOBODY } from '../types';
 import { isZone } from '../zone';
@@ -52,25 +53,34 @@ export const thinking = {
     const plate = plates.filter((_, k) => !this.gone[first + furies.length + k]);
     const errands = this.errands(players.filter(p => !isEscort(p)));
     // Each team's roles, once a tick and before any bot moves: the same for all of them.
-    // Nobody has a team in deathmatch. Escort's bots take no role either: until they learn the
-    // escort (step 2), red's keep by the VIP and blue's hunt him (bot/vip/).
-    const solo = isDeathmatch(this.rules) || !!this.ctf.vip;
-    // Escort: who the VIP is, whether he is escorted, and the extraction (bot/vip/).
-    const vip = this.ctf.vip && {
-      id: this.ctf.vip.vip,
-      escorted: this.ctf.vip.escorted,
-      extract: this.ctf.vip.route.extract,
+    // Nobody has a team in deathmatch.
+    const solo = isDeathmatch(this.rules);
+    // Escort: who the VIP is, whether he is escorted, the extraction, his route, his progress and
+    // where along it he stands (bot/vip/).
+    const convoy = this.ctf.vip;
+    const walker = convoy && players.find(q => q.info.id === convoy.vip && !q.state.down)?.state;
+    const vip = convoy && {
+      id: convoy.vip,
+      escorted: convoy.escorted,
+      extract: convoy.route.extract,
+      route: convoy.route,
+      best: convoy.best,
+      along: walker
+        ? alongOf(convoy.route, [walker.x, walker.y, walker.z], convoy.best)
+        : convoy.best,
     };
     // Assassination: who the officer is, instead of the flags (bot/assassination/).
     const hit = this.ctf.hit && { officer: this.ctf.hit.officer, downs: this.ctf.hit.downs };
     // King of the hill: the zone and who held it at the last tick, instead of the flags (bot/zone/).
     const zone = this.ctf.zone && { at: zoneOf(this.world), holder: this.ctf.zone.holder };
     const squads = (solo ? [] : [0, 1]).map(team =>
-      hit
-        ? hitSquad(team, others, hit, this.world, this.squads[team])
-        : zone
-          ? zoneSquad(team, others, zone, this.squads[team])
-          : squad(team, others, this.ctf.flags, this.world, this.squads[team]),
+      vip
+        ? vipSquad(team, others, vip, this.squads[team])
+        : hit
+          ? hitSquad(team, others, hit, this.world, this.squads[team])
+          : zone
+            ? zoneSquad(team, others, zone, this.squads[team])
+            : squad(team, others, this.ctf.flags, this.world, this.squads[team]),
     );
     this.squads = squads;
     // Who shot to hit whom last tick: a few of them hit, the others shoot past (bot.ts, TOKENS).

@@ -8,7 +8,7 @@ import type { FlagState, PlayerState, Rover } from '../types';
 import type { World } from '../world';
 import type { HitSight } from './assassination';
 import type { ZoneSight } from './zone';
-import type { VipSight } from './vip/goal';
+import type { VipSight } from './vip';
 
 /** A player as a bot sees him: the host's own state, no rewind. */
 export interface Seen {
@@ -53,7 +53,7 @@ export interface Sight {
   zone?: ZoneSight;
   /** Assassination: who the officer is, whom its team guards or hunts (bot/assassination/). */
   hit?: HitSight;
-  /** Escort: who the VIP is, whether he is escorted, and the extraction (bot/vip/). */
+  /** Escort: who the VIP is, whether he is escorted, the extraction and his route (bot/vip/). */
   vip?: VipSight;
 }
 
@@ -110,7 +110,10 @@ export interface Persona {
   head: number;
 }
 
-/** What a bot of a team does, handed out by squad(), in king of the hill by zoneSquad(), in assassination by hitSquad(). */
+/**
+ * What a bot of a team does, handed out by squad(), in king of the hill by zoneSquad(), in
+ * assassination by hitSquad(), in escort by vipSquad().
+ */
 export type Role =
   | 'chase'
   | 'return'
@@ -124,7 +127,10 @@ export type Role =
   | 'bodyguard'
   | 'intercept'
   | 'hunt'
-  | 'engage';
+  | 'engage'
+  | 'scout'
+  | 'harass'
+  | 'ambush';
 /** A team's roles by bot id, and the teammate the 'help' goes to. */
 export type Squad = { roles: Map<number, Role>; trouble?: Seen };
 

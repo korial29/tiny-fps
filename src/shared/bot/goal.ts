@@ -593,6 +593,11 @@ export class BotGoal extends BotCombat {
     return undefined;
   }
 
+  /** Whether its goal moves with someone it keeps by, beside an escort's owner (Bot.decide()). */
+  protected trails(): boolean {
+    return false;
+  }
+
   protected urgent(why = this.why): boolean {
     return (
       why === 'flag home' || why === 'chase carrier' || why === 'return flag' || why === 'contest'

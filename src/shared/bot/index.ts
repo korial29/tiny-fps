@@ -12,6 +12,7 @@ export { personaOf } from './persona';
 export { squad } from './team';
 export type { BotView, Intent, Persona, Seen, Sight, Squad } from './types';
 export { hitSquad } from './assassination';
+export { vipSquad } from './vip';
 export { zoneSquad } from './zone';
 
 import { JUMP_SPEED } from '../constants/core';
@@ -237,11 +238,15 @@ export class Bot extends BotVip {
         !!this.rackSteps ||
         (this.plannedWhy !== this.why && (this.urgent() || this.urgent(this.plannedWhy))) ||
         (this.urgent() && Math.abs(goal[1] - this.goal[1]) > HOVER) ||
-        // An escort's goal moves with its owner: it keeps its way on a leg and on the walk to one,
-        // which a new way would start again from the leg's run-up (follow.ts).
+        // An escort's goal moves with its owner, and escort's guards' with the VIP: it keeps its
+        // way on a leg and on the walk to one, which a new way would start again from the leg's
+        // run-up (follow.ts, vip/goal.ts).
         (flat(goal[0], goal[2], this.goal[0], this.goal[2]) >
           Math.max(DRIFT, SHARE * flat(p.x, p.z, goal[0], goal[2])) &&
-          !(lead && (this.steps[this.step]?.leg || this.steps[this.step + 1]?.leg))) ||
+          !(
+            (lead || this.trails()) &&
+            (this.steps[this.step]?.leg || this.steps[this.step + 1]?.leg)
+          )) ||
         (!this.steps.some(st => st.leg) && t - this.planned > REPLAN))
     ) {
       this.plan(s.world, p, goal);

@@ -7,6 +7,8 @@ import { XENO_COLOR } from '../../shared/survival';
 import { KIND } from '../../shared/survival/crawler/data';
 import { insigniaImg } from '../profile/insignia';
 import { kindOf } from '../survival/crawler/kin';
+import { unpile } from './piles/unpile';
+import type { Placed } from './piles/unpile';
 
 /**
  * The colour of the name over the player `id`: his own (`colors`), but a zombie's in the xenomorphs'
@@ -29,14 +31,19 @@ export const createTags = (
   bars: () => Map<number, number> = () => new Map(),
   /** Escort's VIP: a "VIP" tag before his name, and his bar in his colour rather than gold (vip/). */
   vip: () => number | undefined = () => undefined,
+  /** The Dictator (boss/): his tag keeps its place over any other's (piles/). */
+  lead: () => number | undefined = () => undefined,
 ) => {
   /** Tags above the others, by player id. */
   const tags = new Map<number, HTMLElement>();
   /** The fill of each bar shown, by player id, and the share it was last set to. */
   const fills = new Map<number, [el: HTMLElement, share: number]>();
+  /** Each tag's size in pixels, measured once it shows after each label(). */
+  const sizes = new Map<number, [w: number, h: number]>();
   const label = (id: number, el: HTMLElement) => {
     const r = ranks().get(id);
     fills.delete(id);
+    sizes.delete(id);
     const vt = id === vip();
     const bar = bars().has(id) ? barOf(id, vt) : [];
     // A zombie or a crawler (no roster rank) has none.
@@ -87,6 +94,9 @@ export const createTags = (
       own?: number,
     ) {
       const seen = new Set<number>();
+      // The screen's size, read before this frame writes anything: tags are unpiled in pixels.
+      const [sw, sh] = [screen.clientWidth, screen.clientHeight];
+      const shown: (Placed & { el: HTMLElement; top: number })[] = [];
       for (const p of others) {
         const top: [number, number, number] = [p.x, p.y + PLAYER_H + 0.3, p.z];
         // Behind a wall the tag would give the player away.
@@ -100,7 +110,19 @@ export const createTags = (
         el.toggleAttribute('hidden', !at);
         if (at) {
           el.style.left = at[0] * 100 + '%';
-          el.style.top = at[1] * 100 + '%';
+          const far = Math.hypot(p.x - pov[0], p.y - pov[1], p.z - pov[2]);
+          const rank = p.id === lead() ? 2 : bars().has(p.id) ? 1 : 0;
+          shown.push({
+            id: p.id,
+            el,
+            x: at[0] * sw,
+            y: at[1] * sh,
+            w: 0,
+            h: 0,
+            rank,
+            far,
+            top: at[1],
+          });
           const fill = fills.get(p.id);
           const max = bars().get(p.id);
           if (fill && max) {
@@ -112,11 +134,27 @@ export const createTags = (
           }
         }
       }
+      // Tags drawn over each other (far fighters close together): the first in priority keeps its
+      // place, the others climb over it or hide (piles/unpile.ts). A size is read once a label.
+      for (const t of shown) {
+        const size = sizes.get(t.id) ?? [t.el.offsetWidth, t.el.offsetHeight];
+        if (size[0] && !sizes.has(t.id)) {
+          sizes.set(t.id, size);
+        }
+        [t.w, t.h] = size;
+      }
+      const lifts = unpile(shown);
+      for (const t of shown) {
+        const lift = lifts.get(t.id);
+        t.el.toggleAttribute('hidden', lift === null);
+        t.el.style.top = lift ? `calc(${t.top * 100}% - ${lift}px)` : t.top * 100 + '%';
+      }
       for (const [id, el] of tags) {
         if (!seen.has(id)) {
           el.remove();
           tags.delete(id);
           fills.delete(id);
+          sizes.delete(id);
         }
       }
     },

@@ -54,6 +54,7 @@ import {
   isFfa,
   lookMode,
   officerId,
+  setBoss,
   offered,
   scoreLimitOf,
   setOfficer,
@@ -325,6 +326,7 @@ export const createNet = (
       setScoreLimit(m.scoreLimit);
       setZoneAt(m.zone);
       setOfficer(m.officer);
+      setBoss(m.boss);
       setVip(m.vip, m.extract);
       xp?.wave(m.wave ?? 0);
       setKin(m.players);

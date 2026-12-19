@@ -1,6 +1,6 @@
 import { HP_MAX } from '../../shared/constants/health';
 import { createRot } from '../survival/rot';
-import { lookMode, looked } from '../survival/look';
+import { bossId, lookMode, looked } from '../survival/look';
 import { mapOf } from '../../shared/maps';
 import type { ClientText } from '../../shared/protocol/text';
 import type { Choice, SocketLike } from '../../shared/types';
@@ -222,6 +222,7 @@ export const play = (
     () => s.ranks,
     () => s.bars,
     vipId,
+    bossId,
   );
   const team = (id: number) => s.teams.get(id);
   /** Survival: a fallen xenomorph's body goes after a while. */

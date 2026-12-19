@@ -76,6 +76,16 @@ export const setOfficer = (id: number | undefined): void => {
 /** The officer's id (setOfficer()), or undefined. */
 export const officerId = (): number | undefined => officer;
 
+let boss: number | undefined;
+
+/** The Dictator's fight: his id as the roster told it; none in other modes or before he comes in. */
+export const setBoss = (id: number | undefined): void => {
+  boss = id;
+};
+
+/** The Dictator's id (setBoss()), or undefined. */
+export const bossId = (): number | undefined => boss;
+
 let zoneAt: [number, number, number] | undefined;
 
 /** King of the hill: the zone's foot as the roster told it; none in other modes or from an older host. */

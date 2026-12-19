@@ -74,6 +74,8 @@ export type ServerText =
        * builds the host's kit and world from it; absent, an unranked room.
        */
       ranked?: true;
+      /** The score that wins a team match (Rules.scoreLimit); absent from an older host: the mode's default. */
+      scoreLimit?: number;
       /** Survival's wave, from 1; 0 before the first. */
       wave?: number;
       /** Deathmatch: the frags of each player, by id, sent afresh at each new match. */

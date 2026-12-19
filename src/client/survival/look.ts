@@ -1,6 +1,7 @@
 // The neutral look of survival (the user, 2026-11-29): no red, no blue. The scene of a survival room
 // draws the runners, the bases, their lights and the HUD in white; the room's teams stay as they are.
-import { TEAM_COLOR } from '../../shared/constants/core';
+import { ZONE_SCORE } from '../../shared/zone/data';
+import { RULES, TEAM_COLOR } from '../../shared/constants/core';
 import { ROLE, roleOf, rolesOf } from '../../shared/kit';
 import { TEAM_TINT } from '../../shared/map';
 import { FFA, playerColor } from '../../shared/deathmatch';
@@ -35,6 +36,17 @@ export const isZoneLook = (): boolean => mode === 'zone';
 export const isSurvival = (): boolean => mode === 'survival';
 
 export const isFfa = (): boolean => mode === 'deathmatch';
+
+let limit: number | undefined;
+
+/** The score that wins a team match, as the roster told it (undefined: an older host, the mode's default). */
+export const setScoreLimit = (n: number | undefined): void => {
+  limit = n;
+};
+
+/** The score that wins the match shown: the roster's, else king of the hill's own or capture the flag's default. */
+export const scoreLimitOf = (): number =>
+  limit ?? (mode === 'zone' ? ZONE_SCORE : RULES.scoreLimit);
 
 let wave = 0;
 

@@ -220,6 +220,9 @@ export const flowing = {
           ...(isSurvival(this.rules) ? { mode: 'survival' as const, wave: this.wave } : {}),
           ...(isDeathmatch(this.rules) ? { mode: 'deathmatch' as const, frags } : {}),
           ...(isZone(this.rules) ? { mode: 'zone' as const } : {}),
+          ...(isSurvival(this.rules) || isDeathmatch(this.rules)
+            ? {}
+            : { scoreLimit: this.rules.scoreLimit }),
         } satisfies ServerText),
       ),
     );

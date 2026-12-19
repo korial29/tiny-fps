@@ -6,7 +6,7 @@ import { SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { ROOFTOPS } from '../map';
 import { STILL } from '../physics';
 import { Room } from '../room';
-import type { PlayerState } from '../types';
+import type { PlayerState, Rules } from '../types';
 import { ARENA, join, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { HOLD, ZONE_SCORE, ZONE_TIME } from './data';
@@ -62,6 +62,16 @@ describe('Room: king of the hill', () => {
     const end = red.texts.find(m => m.t === 'end');
     expect(end).toMatchObject({ t: 'end', score: [ZONE_SCORE, 0] });
     expect(snap(red).over).toBe(true);
+  });
+
+  it('tells the score limit in the roster: the mode default, or the rules (a conquest)', () => {
+    const limits = (rules: Partial<Rules>) => {
+      const c = join(new Room(rules, ROOFTOPS));
+      return roster(c).scoreLimit;
+    };
+    expect(limits({ mode: 'zone' })).toBe(ZONE_SCORE);
+    expect(limits({ mode: 'zone', scoreLimit: 60 })).toBe(60);
+    expect(limits({ scoreLimit: 2 })).toBe(2);
   });
 
   it('has no zone outside its mode', () => {

@@ -45,7 +45,7 @@ import { disarmed, emptied } from './disarm';
 import { brood } from '../survival/kit';
 import { kit } from '../classes/kit';
 import { throned } from '../dictator/state';
-import { LAUGH } from '../dictator/data';
+import { curlsOf } from '../dictator/laugh';
 export { FLINCH } from './data/animate';
 
 export const animate = (
@@ -188,8 +188,8 @@ export const animate = (
         g[0] = g[1] = brood.clutching(r.maul);
       }
       if (throned(p.id) && !p.down) {
-        // The Dictator's hands lie open on his throne (dictator/laugh.ts): on the armrest, on his thigh.
-        g[0] = g[1] = LAUGH.curl;
+        // The Dictator's hands lie open on his throne, drifting, the slapping one opening (dictator/laugh.ts).
+        [g[0], g[1]] = curlsOf(r.t);
       }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
       // A wall jump's pushing hand open flat on the wall at once, then back to the air's curl

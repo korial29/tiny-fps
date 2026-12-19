@@ -48,7 +48,7 @@ const hold = (keys: number) => (): number => keys;
 /** Every move, by the name the command line takes. */
 export const MOVES: Record<string, Move> = {
   // The Dictator on his throne (dictator/laugh.ts): one loop of his laugh.
-  throne: { secs: 4.6, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0), boss: 1 },
+  throne: { secs: 9.2, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0), boss: 1 },
   idle: { secs: 4, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
   walk: { secs: 1, at: [-20, 0, 40], yaw: EAST, speed: 0, keys: hold(FORWARD) },
   run: { secs: 2, at: [-20, 0, 40], yaw: EAST, speed: RUN_SPEED, keys: hold(FORWARD) },

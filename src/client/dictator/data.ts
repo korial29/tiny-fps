@@ -217,21 +217,69 @@ export const LAUGH = {
   curl: 0.22,
   /** The forearms' turn, palm down (radians about the bone). */
   pronate: 1.2,
-  /** The loop's seconds, the burst's (its peak), the shake's rate (Hz). */
-  period: 4.6,
-  burst: 2.6,
-  rate: 4.3,
-  /** At the burst's peak: the head back, the chest's shake, the shoulders' lift; breath's swell. */
-  // Bigger after the first pass (the coordinator, 2026-12-19): it must read from a spawn 30 m off.
+  /** The left hand's turn on his thigh, fingers in: the forearm's twist stays in range as it drifts. */
+  splay: 0.15,
+  // Irregular since the user's word of 2026-12-19 ("too stiff, not human enough: always add
+  // imperfections to the movement"): a phrase of unequal bursts, uneven slaps, a pause with a
+  // breath in, layered shakes and smooth noise on every joint. Everything loops on the phrase.
+  /** The phrase's seconds: the loop. */
+  phrase: 9.2,
+  /** Its bursts: start (s), strength, length (s). A big one, two smaller, a pause, a last chuckle. */
+  bursts: [
+    [0, 1, 2.4],
+    [2.75, 0.62, 1.35],
+    [4.35, 0.4, 1.05],
+    [8.05, 0.3, 0.75],
+  ],
+  /** The breath in of the pause (start, end s) and how far it lifts the chest (radians). */
+  inhale: [6.6, 7.7, 0.05],
+  /** His left hand rubbing his thigh in the pause: start, end (s), its strokes, its reach (m). */
+  rub: [5.7, 7.4, 2, 0.035],
+  /** The right foot shifting on the floor: start, end (s), how far forward and out (m). */
+  shift: [5.2, 5.9, 0.05, 0.02],
+  /** The shake's layers, in cycles a phrase (whole: it loops) and weight, its phase wander (rad). */
+  shakes: [
+    [40, 0.6],
+    [62, 0.3],
+    [27, 0.25],
+  ],
+  wander: 0.9,
+  /** At a burst's full strength: the head back, the chest's shake, the shoulders' lift (right, left), the arch. */
   throw: 0.62,
   shake: 0.085,
-  lift: 0.15,
-  /** The chest's and spine's arch back at the burst's peak (radians). */
+  lift: [0.15, 0.1],
   arch: [0.1, 0.09],
-  /** The right hand slapping the armrest: how high it rises (m) and its slaps a second. */
-  slap: 0.13,
-  slaps: 2.1,
-  breath: 0.012,
-  /** Seconds each joint follows the one under it: pelvis, chest, shoulders, head. */
-  lag: [0, 0.05, 0.08, 0.13],
+  /** Seconds each joint follows the chest: pelvis, spine, chest, right shoulder, left shoulder, neck, head. */
+  lag: [0.04, 0.02, 0, 0.07, 0.11, 0.12, 0.17],
+  /** The head's tilt to his left, and its turn (radians). */
+  tilt: 0.06,
+  /** The right hand's slaps on the armrest: time (s), height (m); 1.27 and 1.42 a double tap. */
+  slaps: [
+    [0.3, 0.13],
+    [0.78, 0.1],
+    [1.27, 0.08],
+    [1.42, 0.06],
+    [2.05, 0.11],
+    [3.0, 0.09],
+    [3.62, 0.07],
+    [4.7, 0.05],
+  ],
+  /** A slap's seconds, the share of it rising. */
+  slap: [0.34, 0.62],
+  /** The noise's lattice cells a phrase (whole: it loops). */
+  cells: 11,
+  /** The smooth drift's reach: pelvis (rad, rock, roll, turn), hips (m), spine, neck, head, limbs. */
+  drift: {
+    pelvis: [0.025, 0.035, 0.03],
+    hips: [0.012, 0.006, 0.01],
+    spine: 0.02,
+    neck: 0.04,
+    head: 0.05,
+    knee: 0.06,
+    foot: 0.05,
+    hand: 0.02,
+    wrist: 0.12,
+    fingers: 0.1,
+    breath: 0.012,
+  },
 };

@@ -62,6 +62,7 @@ import { CHITIN_X } from '../xeno/data/common';
 import { kit } from '../classes/kit';
 import { isDictator, throned } from '../dictator/state';
 import { LIVERY, RANKED, robe } from '../dictator/look';
+import { mirthOf } from '../dictator/laugh';
 import { TONE } from '../dictator/data';
 import { regalia } from '../dictator/draw';
 
@@ -215,8 +216,8 @@ export const soldier = (
     focus: Math.max(r.aim, +!!p.charge),
     bite: smokes({ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0, dictator }),
     shout: +(r.prog >= 0 || dashing(p) || !!r.mount),
-    // On his throne he laughs (dictator/laugh.ts).
-    grin: +(r.grin > 0 || (dictator && throned(p.id))),
+    // On his throne he laughs, wider in each burst (dictator/laugh.ts).
+    grin: dictator && throned(p.id) ? mirthOf(r.t) : +(r.grin > 0),
     anger: Math.min((2 * r.mad) / MAD, 1),
     gx: Math.atan2(look[0], -look[2]),
     gy: Math.atan2(look[1], Math.hypot(look[0], look[2])),

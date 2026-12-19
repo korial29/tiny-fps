@@ -129,8 +129,8 @@ export const [HULL_IRON, WARM, COOL, HULL_AMBER, HULL_RED, HULL_GREEN] = [
 // painted-comic reference): the base's metal panels (TEX.HULL: the tubes' walls, the floors and
 // roofs; TEX.CONCRETE as the moon draws it: the modules' walls, the hall's floor) get inked seams,
 // rivet rows along them, a few scratches and dents, chips at the panels' corners and a painted
-// stripe over each floor seam. This takes back part of 2026-11-27's "uniform and modern, no bolts"
-// for the outer panels; the walls inside (TEX.WALL) stay a uniform coat. Colour only (never the
+// stripe over each floor seam. The user agreed to keep them ("the user, 2026-12-19: keep them"),
+// which takes back part of 2026-11-27's "uniform and modern, no bolts" for the outer panels; the walls inside (TEX.WALL) stay a uniform coat. Colour only (never the
 // height in alpha), drawn on the moon's own copy of the shared layers, so no other map changes.
 // Texels: the shared layers hold 128 over a 2 m tile (render/constants.ts TILE), 64 a metre.
 

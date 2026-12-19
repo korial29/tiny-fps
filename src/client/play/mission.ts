@@ -3,8 +3,7 @@ import type { PlayerState, Snapshot } from '../../shared/types';
 import type { build } from '../../shared/world';
 import { brief, goal } from '../hud/mission';
 import { marks } from '../hud/marks';
-import { hasFlags, lookMode } from '../survival/look';
-import { zoneOf } from '../../shared/zone';
+import { hasFlags, lookMode, zoneHeld } from '../survival/look';
 import type { createHud } from '../hud/create';
 import type { Summary } from '../hud/types';
 import type { Renderer } from '../render';
@@ -54,7 +53,7 @@ export const matchHud = (
             },
             project: rd.project,
             goal: aim?.to && { kind: aim.to, at: goal(world.def.station!, aim.to) },
-            zone: match.zone === undefined ? undefined : { at: zoneOf(world), holder: match.zone },
+            zone: zoneHeld(match.zone),
           })
         : [],
     );

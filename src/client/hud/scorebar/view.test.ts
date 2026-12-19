@@ -6,7 +6,7 @@ import { FLAG } from '../../../shared/types';
 import { createHud } from '../create';
 import type { Hud } from '../types';
 import { SCOREBAR_CSS } from './css';
-import { scoreLimitOf, setLook, setScoreLimit } from '../../survival/look';
+import { scoreLimitOf, setLook, setScoreLimit, setZoneAt, zoneHeld } from '../../survival/look';
 import { zoneLine } from './view';
 import { HOLD, ZONE_SCORE } from '../../../shared/zone/data';
 
@@ -72,6 +72,17 @@ describe('the capture the flag score bar', () => {
 
   it('puts the blue flag line under the blue panel, in the third column', () => {
     expect(SCOREBAR_CSS).toContain('small:last-of-type{grid-column:3');
+  });
+});
+
+describe('the zone the client draws', () => {
+  it('is the foot of the roster with the holder of the snapshot, none before either is known', () => {
+    setZoneAt(undefined);
+    expect(zoneHeld(HOLD.RED)).toBeUndefined();
+    setZoneAt([1.5, 2, -3.25]);
+    expect(zoneHeld(undefined)).toBeUndefined();
+    expect(zoneHeld(HOLD.BLUE)).toEqual({ at: [1.5, 2, -3.25], holder: HOLD.BLUE });
+    setZoneAt(undefined);
   });
 });
 

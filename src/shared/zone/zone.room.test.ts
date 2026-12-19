@@ -10,7 +10,7 @@ import type { PlayerState, Rules } from '../types';
 import { ARENA, join, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { HOLD, ZONE_SCORE, ZONE_TIME } from './data';
-import { zoneOf } from '.';
+import { zoneOf } from './place';
 
 const setup = (def = ROOFTOPS) => {
   const room = new Room({ mode: 'zone' }, def);
@@ -72,6 +72,18 @@ describe('Room: king of the hill', () => {
     expect(limits({ mode: 'zone' })).toBe(ZONE_SCORE);
     expect(limits({ mode: 'zone', scoreLimit: 60 })).toBe(60);
     expect(limits({ scoreLimit: 2 })).toBe(2);
+  });
+
+  it('tells the foot of the zone in the roster, to the centimetre, on a hand-made and a generated map', () => {
+    const cm = (v: number) => Math.round(v * 100) / 100;
+    const generated = [
+      new Room({ mode: 'zone', map: 'highline' }),
+      new Room({ mode: 'zone', map: 'seraphfall', seed: 39595 }),
+    ];
+    for (const room of [new Room({ mode: 'zone' }, ROOFTOPS), ...generated]) {
+      expect(roster(join(room)).zone).toEqual(zoneOf(room.world).map(cm));
+    }
+    expect(roster(join(new Room({}, ARENA)))).not.toHaveProperty('zone');
   });
 
   it('has no zone outside its mode', () => {

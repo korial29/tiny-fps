@@ -5,7 +5,7 @@ import { generated } from '../gen';
 import { locate, navOf } from '../nav';
 import { build } from '../world';
 import type { World } from '../world';
-import { zoneOf } from '.';
+import { zoneOf } from './place';
 
 const REGIONS = ['highline', 'landfall', 'tranquility', 'seraphfall'];
 const SEEDS = 24;

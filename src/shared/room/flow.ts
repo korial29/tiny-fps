@@ -3,6 +3,7 @@ import { TACKLE_COOLDOWN } from '../constants/movement';
 import { Bot } from '../bot';
 import { freeTeam, isDeathmatch, playerColor } from '../deathmatch';
 import { isZone } from '../zone';
+import { zoneOf } from '../zone/place';
 import { ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
 import { botRank, rankFrom } from '../rank/ladder';
@@ -19,6 +20,9 @@ import { haven } from './haven';
 import { SPAWN_CLEAR, SPLAT_COOLDOWN, chosen, cleanName, smallerTeam, unique } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
+
+/** A coordinate to the centimetre, as the roster tells the zone's foot. */
+const cm = (v: number): number => Math.round(v * 100) / 100;
 
 /** Joining, leaving the roster and the match's start and end. */
 export const flowing = {
@@ -219,7 +223,12 @@ export const flowing = {
           ...(this.rules.ranked ? { ranked: true as const } : {}),
           ...(isSurvival(this.rules) ? { mode: 'survival' as const, wave: this.wave } : {}),
           ...(isDeathmatch(this.rules) ? { mode: 'deathmatch' as const, frags } : {}),
-          ...(isZone(this.rules) ? { mode: 'zone' as const } : {}),
+          ...(isZone(this.rules)
+            ? {
+                mode: 'zone' as const,
+                zone: zoneOf(this.world).map(cm) as [number, number, number],
+              }
+            : {}),
           ...(isSurvival(this.rules) || isDeathmatch(this.rules)
             ? {}
             : { scoreLimit: this.rules.scoreLimit }),

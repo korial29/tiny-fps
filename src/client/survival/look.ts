@@ -48,6 +48,17 @@ export const setScoreLimit = (n: number | undefined): void => {
 export const scoreLimitOf = (): number =>
   limit ?? (mode === 'zone' ? ZONE_SCORE : RULES.scoreLimit);
 
+let zoneAt: [number, number, number] | undefined;
+
+/** King of the hill: the zone's foot as the roster told it; none in other modes or from an older host. */
+export const setZoneAt = (at: [number, number, number] | undefined): void => {
+  zoneAt = at;
+};
+
+/** The zone to draw and mark: its foot (the roster's) and who holds it (`holder`, Snapshot.zone); none until both are known. */
+export const zoneHeld = (holder: number | undefined) =>
+  holder === undefined || !zoneAt ? undefined : { at: zoneAt, holder };
+
 let wave = 0;
 
 /** Survival's wave as the last roster told it: 0 before the first. */

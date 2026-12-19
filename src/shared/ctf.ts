@@ -14,7 +14,8 @@ import {
 import { EV, FLAG } from './types';
 import { isDeathmatch } from './deathmatch';
 import { isSurvival } from './survival';
-import { Zone, isZone } from './zone';
+import { isZone } from './zone';
+import { Zone } from './zone/match';
 import type { FlagState, PlayerState, Rules, Snapshot } from './types';
 import { ray } from './world';
 import type { World } from './world';

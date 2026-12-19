@@ -1,5 +1,5 @@
 import type { PlayerState, Snapshot } from '../../shared/types';
-import { zoneOf } from '../../shared/zone';
+import { zoneHeld } from '../survival/look';
 import { platesOf, vestsOf } from '../../shared/world';
 import type { build } from '../../shared/world';
 import { flagDraws } from '../flag/flag';
@@ -29,7 +29,7 @@ export const ctfOf = (
 ) => ({
   bases,
   flags: flagDraws(match.flags, bases, who),
-  zone: match.zone === undefined ? undefined : { at: zoneOf(world), holder: match.zone },
+  zone: zoneHeld(match.zone),
   racks,
   blades,
   rails,

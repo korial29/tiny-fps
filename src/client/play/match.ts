@@ -192,7 +192,7 @@ export const play = (
   const xpHud = profile && createXpBar(screen, profile);
   // The Dictator's bar, hidden in every other mode (hud/boss/).
   const bossBar = createBossBar(screen);
-  // The crowd's excitement at the Dictator's fight: its sound reads it, its drawing will (boss/).
+  // The crowd's excitement at the Dictator's fight, which its drawing will read (boss/).
   const excite = createExcitement();
   const xp =
     profile &&
@@ -349,8 +349,8 @@ export const play = (
     beast,
     xp,
     bossBar,
-    // The Dictator's fight's music and crowd, silent in every other mode (sfx/boss/, boss/).
-    bossMusic: createBossMusic(audio, excite),
+    // The Dictator's fight's music, silent in every other mode (sfx/boss/).
+    bossMusic: createBossMusic(audio),
     excite,
     send: m => ws.send(JSON.stringify(m)),
     // The own gun kill's hit-stop: the melee's drawn clock, never the steps.

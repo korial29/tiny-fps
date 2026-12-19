@@ -5,9 +5,8 @@ import type { BossState } from '../../../shared/types';
 import { createAudio } from '../audio';
 import type { Audio } from '../audio';
 import { MUSIC_RATE } from '../music';
-import { BPM, CROWD, FADE, GAIN, LEAD, MURMUR, PIECES, SHOUT } from './data';
-import type { CrowdId, PieceId } from './data';
-import { createExcitement } from '../../boss/excite';
+import { BPM, FADE, GAIN, LEAD, PIECES } from './data';
+import type { PieceId } from './data';
 import { createBossMusic } from './cue';
 import { barOf, nextBar, plan } from './logic';
 import { createBossPlayer } from './player';
@@ -31,7 +30,6 @@ class FakeContext {
   gains: Node[] = [];
   private node(): Node {
     const n: Node = { starts: [], stops: [], events: [], gain: {} };
-    const rate = { setTargetAtTime: () => {} };
     for (const k of ['setValueAtTime', 'linearRampToValueAtTime', 'setTargetAtTime']) {
       n.gain[k] = (v, t) => void n.events.push([k, v, t]);
     }
@@ -45,7 +43,6 @@ class FakeContext {
       attack: { value: 0 },
       release: { value: 0 },
       curve: null,
-      playbackRate: rate,
     });
   }
   createGain() {
@@ -71,17 +68,9 @@ class FakeContext {
 
 /** Each piece's samples as long as its index in PIECES plus one: a source names its piece. */
 const samples = (id: PieceId) => new Float32Array(PIECES.indexOf(id) + 1);
-/** And each crowd sound's 100 more than its index in CROWD. */
-const voices = (id: CrowdId) => new Float32Array(CROWD.indexOf(id) + 100);
-const nameOf = (n: Node) =>
-  n.buffer!.length >= 100 ? CROWD[n.buffer!.length - 100] : PIECES[n.buffer!.length - 1];
+const nameOf = (n: Node) => PIECES[n.buffer!.length - 1];
 const fake = () => new FakeContext() as unknown as BaseAudioContext & FakeContext;
-const boss = (phase: number, wave = 1, left = 3, hp = 100): BossState => ({
-  phase,
-  wave,
-  left,
-  hp,
-});
+const boss = (phase: number): BossState => ({ phase, wave: 1, left: 3, hp: 100 });
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -172,16 +161,12 @@ describe('the cue in a match', () => {
     const audio = { stage: vi.fn(t => (take = t)) } as unknown as Audio;
     const idle: (() => void)[] = [];
     vi.stubGlobal('requestIdleCallback', (f: () => void) => idle.push(f));
-    const rendered: string[] = [];
+    const rendered: PieceId[] = [];
     const load = vi.fn(() =>
-      Promise.resolve({
-        piece: (id: PieceId) => (rendered.push(id), samples(id)),
-        crowd: (id: CrowdId) => (rendered.push(id), voices(id)),
-      }),
+      Promise.resolve({ piece: (id: PieceId) => (rendered.push(id), samples(id)) }),
     );
-    const excite = createExcitement();
-    const cue = createBossMusic(audio, excite, load);
-    return { audio, cue, load, idle, rendered, excite, take: () => take! };
+    const cue = createBossMusic(audio, load);
+    return { audio, cue, load, idle, rendered, take: () => take! };
   };
 
   it('stays silent in every other mode: no stage, no chunk', () => {
@@ -200,20 +185,19 @@ describe('the cue in a match', () => {
     expect(audio.stage).toHaveBeenCalledTimes(1);
     expect(load).toHaveBeenCalledTimes(1);
     await Promise.resolve();
-    // The sounds, one an idle period, the first heard first: the throne, then the crowd.
+    // The pieces, a piece an idle period, the first heard first.
     while (idle.length) {
       idle.shift()!();
       expect(idle.length).toBeLessThanOrEqual(1);
     }
-    const order = ['throne', ...CROWD, ...PIECES.slice(1)];
-    expect(rendered).toEqual(order);
+    expect(rendered).toEqual(PIECES);
     const ctx = fake();
     take()(ctx as unknown as AudioContext, ctx.createGain() as unknown as GainNode);
-    expect(ctx.sources.map(nameOf)).toEqual(['throne', 'murmur']);
+    expect(ctx.sources.map(nameOf)).toEqual(['throne']);
     cue(boss(PHASE.SABER));
-    expect(ctx.sources.map(nameOf)).toEqual(['throne', 'murmur', 'saber-in', 'saber']);
+    expect(ctx.sources.map(nameOf)).toEqual(['throne', 'saber-in', 'saber']);
     // Rendered once each, ahead.
-    expect(rendered).toEqual(order);
+    expect(rendered).toEqual(PIECES);
   });
 
   it('plays the phase told while the chunk loaded, when the sound came first', async () => {
@@ -224,35 +208,7 @@ describe('the cue in a match', () => {
     cue(boss(PHASE.BUNKER));
     expect(ctx.sources).toHaveLength(0);
     await Promise.resolve();
-    expect(ctx.sources.map(nameOf)).toEqual(['bunker', 'murmur']);
-  });
-
-  it('shouts at each stir of the excitement, and swells the murmur with it', async () => {
-    const { cue, excite, take } = setup();
-    cue(boss(PHASE.THRONE));
-    await Promise.resolve();
-    const ctx = fake();
-    take()(ctx as unknown as AudioContext, ctx.createGain() as unknown as GainNode);
-    const murmur = ctx.sources[1];
-    const calm = (murmur.to!.gain as unknown as { value: number }).value;
-    expect(calm).toBe(MURMUR[0]);
-    excite.see({ boss: boss(PHASE.THRONE, 1, 3), up: 4, won: false }, 0.5);
-    excite.see({ boss: boss(PHASE.THRONE, 1, 2), up: 4, won: false }, 1);
-    excite.see({ boss: boss(PHASE.SABER, 3, 0), up: 4, won: false }, 2);
-    excite.see({ boss: boss(PHASE.SABER, 3, 0, 0), up: 4, won: true }, 3);
-    const shouts = ctx.sources.filter(
-      n => nameOf(n) != 'murmur' && !PIECES.includes(nameOf(n) as PieceId),
-    );
-    expect(shouts.map(nameOf)).toEqual(['jeer', 'cheer', 'roar', 'win']);
-    expect(shouts.map(n => (n.to!.gain as unknown as { value: number }).value)).toEqual([
-      SHOUT.jeer,
-      SHOUT.cheer,
-      SHOUT.roar,
-      SHOUT.win,
-    ]);
-    cue(boss(PHASE.SABER, 3, 0, 0));
-    const [, wild] = murmur.to!.events.at(-1)!;
-    expect(wild).toBeCloseTo(MURMUR[1], 9);
+    expect(ctx.sources.map(nameOf)).toEqual(['bunker']);
   });
 });
 

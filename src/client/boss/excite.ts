@@ -1,6 +1,6 @@
 // The crowd's excitement at the Dictator's fight, 0 to 1, from the snapshots: a calm BASE, a jump
-// on each event (JUMP), falling back over TAU seconds; the win holds it at 1. The fight's sound
-// (sfx/boss/crowd.ts) reads it, and so will the crowd's drawing. No DOM, no Web Audio.
+// on each event (JUMP), falling back over TAU seconds; the win holds it at 1. The crowd's
+// drawing reads it (no crowd sound: too much parasitic noise, the user, 2026-12-19). No DOM.
 import { ATTACKERS, BOSS_DOWNS, PHASE } from '../../shared/boss/data';
 import type { BossState, Snapshot } from '../../shared/types';
 import { BASE, BIG_HIT, JUMP, TAU } from './data';
@@ -34,7 +34,7 @@ export interface Excitement {
   see(s: Seen, now: number): void;
   /** The level at `now` (seconds), 0 to 1. */
   level(now: number): number;
-  /** Calls `f` on each event, with its kind and time: a roar, a cheer, a crowd's wave on the win. */
+  /** Calls `f` on each event, with its kind and time: for the crowd's drawing, its wave on the win. */
   on(f: (stir: Stir, now: number) => void): void;
   /** The fight is won: the level stays at 1. */
   readonly won: boolean;

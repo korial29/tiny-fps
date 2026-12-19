@@ -1,5 +1,5 @@
 // The crowd's excitement at the Dictator's fight (boss/excite.ts; the main session, 2026-12-19: a
-// crowd round the arena, heard in sfx/boss/ and later drawn). Its numbers, 0 calm to 1 wild.
+// crowd round the arena, to be drawn). Its numbers, 0 calm to 1 wild.
 
 /** The calm crowd's level, between two events. */
 export const BASE = 0.15;

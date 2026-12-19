@@ -19,7 +19,7 @@ import { lathe, ring, rod } from '../shape/lathe';
 import { quad, vertex } from '../shape/emit';
 import { box, disc } from '../shape/solid';
 import { BANNERS, BRAZIER, C, GLOW, SHAFT_R } from './data';
-import { glowQuad, level, wall } from './kit';
+import { glowQuad, texLevel, texWall } from '../shape/textured';
 
 const UP = basis(0, Math.PI / 2);
 
@@ -98,9 +98,9 @@ const tower = (out: number[], red: number) => {
   const [t, h, back] = [TOWER.top, TOWER.half, BUNKER.back];
   const [y0, y1] = [t - 1.7, t - 0.9];
   const e = 0.02;
-  wall(out, [-h, back + e], [h, back + e], y0, y1, [0, 0, 1], TEX.PAINT, red);
+  texWall(out, [-h, back + e], [h, back + e], y0, y1, [0, 0, 1], TEX.PAINT, red);
   for (const s of [1, -1]) {
-    wall(out, [s * (h + e), back], [s * (h + e), HALL.north], y0, y1, [s, 0, 0], TEX.PAINT, red);
+    texWall(out, [s * (h + e), back], [s * (h + e), HALL.north], y0, y1, [s, 0, 0], TEX.PAINT, red);
   }
   // A gold lip round the top's edge, the throne's balcony.
   box(out, [-h - 0.08, t - 0.12, back - 0.08], [h + 0.08, t + 0.12, back + 0.08], C.gold);
@@ -118,7 +118,7 @@ const banners = (out: number[], red: number) => {
   for (let i = 0; i < n; i++) {
     const x = (i - (n - 1) / 2) * 3.8;
     const [a, b] = [x - w / 2, x + w / 2];
-    wall(out, [a, z], [b, z], foot + 0.6, top, [0, 0, 1], TEX.FABRIC, red, 0.5);
+    texWall(out, [a, z], [b, z], foot + 0.6, top, [0, 0, 1], TEX.FABRIC, red, 0.5);
     // The pointed foot.
     const tip: Vec3 = [x, foot, z];
     const corners: Vec3[] = [[a, foot + 0.6, z], tip, [b, foot + 0.6, z]];
@@ -149,7 +149,18 @@ const banners = (out: number[], red: number) => {
 const throne = (out: number[], red: number) => {
   const [x, y, z] = SPOTS.throne;
   // The carpet from the throne to the balcony, and the dais's step behind his place.
-  level(out, x - 1.2, z - 1.6, x + 1.2, BUNKER.back - 0.1, y + 0.02, TEX.FABRIC, red, false, 0.5);
+  texLevel(
+    out,
+    x - 1.2,
+    z - 1.6,
+    x + 1.2,
+    BUNKER.back - 0.1,
+    y + 0.02,
+    TEX.FABRIC,
+    red,
+    false,
+    0.5,
+  );
   const back = z - 0.75;
   box(out, [x - 1.6, y, back - 1.4], [x + 1.6, y + 0.3, back], C.gold);
   // The seat, its arms and its back.
@@ -199,8 +210,8 @@ const throne = (out: number[], red: number) => {
   for (const s of [1, -1]) {
     const px = x + s * 3.2;
     rod(out, 1, [px, y, z], [px, y + 5, z], [1, 0, 0], 0.06, C.gold, GILT);
-    wall(out, [px, z], [px - s * 1.3, z], y + 3.2, y + 4.8, [0, 0, 1], TEX.FABRIC, red, 0.5);
-    wall(
+    texWall(out, [px, z], [px - s * 1.3, z], y + 3.2, y + 4.8, [0, 0, 1], TEX.FABRIC, red, 0.5);
+    texWall(
       out,
       [px - s * 1.3, z - 0.01],
       [px, z - 0.01],
@@ -308,7 +319,7 @@ const gates = (out: number[]) => {
 /** The carpet from red's steps to the barricade before the bunker, and the duel's gold ring. */
 const floor = (out: number[], red: number) => {
   const y = 0.02;
-  level(out, -1.5, -15.4, 1.5, TERRACE.z - 2, y, TEX.FABRIC, red, false, 0.5);
+  texLevel(out, -1.5, -15.4, 1.5, TERRACE.z - 2, y, TEX.FABRIC, red, false, 0.5);
   for (const s of [1, -1]) {
     box(out, [s * 1.5 - 0.08, 0, -15.4], [s * 1.5 + 0.08, y + 0.005, TERRACE.z - 2], C.gold);
   }
@@ -344,7 +355,7 @@ const floor = (out: number[], red: number) => {
   }
 };
 
-/** Everything drawn in the hall, `red` the light of the red cloth (kit.ts lightOf()). */
+/** Everything drawn in the hall, `red` the light of the red cloth (shape/textured.ts lightOf()). */
 export const hall = (out: number[], red: number) => {
   columns(out);
   tower(out, red);

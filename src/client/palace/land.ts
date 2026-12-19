@@ -12,7 +12,7 @@ import { quad, vertex } from '../shape/emit';
 import { lathe } from '../shape/lathe';
 import { box } from '../shape/solid';
 import { C, GLOW, RANGES, TOWERS, VOLCANO } from './data';
-import { level, prism, wall } from './kit';
+import { texLevel, texPrism, texWall } from '../shape/textured';
 
 const UP = basis(0, Math.PI / 2);
 
@@ -102,7 +102,7 @@ const towers = (out: number[], light: number) => {
   const { r, h, spire, x, z } = TOWERS;
   for (const tz of z) {
     for (const tx of [x, -x]) {
-      prism(out, tx, tz, r, -1, h, 8, TEX.METAL, light);
+      texPrism(out, tx, tz, r, -1, h, 8, TEX.METAL, light);
       box(out, [tx - r - 0.2, h - 1.6, tz - r - 0.2], [tx + r + 0.2, h - 1, tz + r + 0.2], C.red);
       lathe(
         out,
@@ -134,12 +134,12 @@ const towers = (out: number[], light: number) => {
 const gatehouse = (out: number[], light: number) => {
   const [z0, z1] = [HALL.south + 1, HALL.south + 6];
   const [x0, x1, top] = [-7, 7, 14];
-  wall(out, [x0, z0], [x1, z0], -1, top, [0, 0, -1], TEX.METAL, light);
-  wall(out, [x0, z0], [x0, z1], -1, top, [-1, 0, 0], TEX.METAL, light);
-  wall(out, [x1, z0], [x1, z1], -1, top, [1, 0, 0], TEX.METAL, light);
-  wall(out, [x0, z1], [x1, z1], -1, top, [0, 0, 1], TEX.METAL, light);
+  texWall(out, [x0, z0], [x1, z0], -1, top, [0, 0, -1], TEX.METAL, light);
+  texWall(out, [x0, z0], [x0, z1], -1, top, [-1, 0, 0], TEX.METAL, light);
+  texWall(out, [x1, z0], [x1, z1], -1, top, [1, 0, 0], TEX.METAL, light);
+  texWall(out, [x0, z1], [x1, z1], -1, top, [0, 0, 1], TEX.METAL, light);
   box(out, [x0 - 0.3, top - 0.1, z0 - 0.3], [x1 + 0.3, top + 0.5, z1 + 0.3], C.gold);
-  level(out, x0, z0, x1, z1, top + 0.5, TEX.METAL, light);
+  texLevel(out, x0, z0, x1, z1, top + 0.5, TEX.METAL, light);
 };
 
 /**
@@ -185,7 +185,7 @@ const ranges = (out: number[]) => {
   }
 };
 
-/** Everything round the palace, `light` the steel's (kit.ts lightOf()). */
+/** Everything round the palace, `light` the steel's (shape/textured.ts lightOf()). */
 export const land = (out: number[], light: number) => {
   ground(out);
   lake(out);

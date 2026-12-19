@@ -7,7 +7,7 @@ import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { box } from '../shape/solid';
 import { C } from './data';
-import { wall } from './kit';
+import { texWall } from '../shape/textured';
 
 /** How far a rib or a panel stands out of its brush's face. */
 const PROUD = 0.06;
@@ -69,7 +69,7 @@ const rostrum = (out: number[], s: number, red: number) => {
     ],
   ];
   for (const [a, b, n] of faces) {
-    wall(out, a, b, 0.4, top - 0.4, n, TEX.PAINT, red);
+    texWall(out, a, b, 0.4, top - 0.4, n, TEX.PAINT, red);
   }
   box(out, [x0 - 0.04, top - 0.1, z - 0.04], [x1 + 0.04, top + 0.02, z + 0.06], C.gold);
   box(out, [x0 - 0.04, top - 0.1, z + d - 0.06], [x1 + 0.04, top + 0.02, z + d + 0.04], C.gold);
@@ -135,11 +135,11 @@ const cover = (out: number[], [x0, x1, z0, z1]: number[], red: number) => {
         ],
       ];
   for (const [a, b, n] of faces) {
-    wall(out, a, b, 0.3, h - 0.2, n, TEX.PAINT, red);
+    texWall(out, a, b, 0.3, h - 0.2, n, TEX.PAINT, red);
   }
 };
 
-/** Every block's dressing, `red` the light of the red paint (kit.ts lightOf()). */
+/** Every block's dressing, `red` the light of the red paint (shape/textured.ts lightOf()). */
 export const dress = (out: number[], red: number) => {
   bunker(out);
   for (const c of COVER.middle) {

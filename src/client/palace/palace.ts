@@ -9,7 +9,7 @@ import { palette } from '../render/level';
 import type { Decor } from '../render/scene';
 import { dress } from './dress';
 import { hall } from './hall';
-import { lightOf } from './kit';
+import { lightOf } from '../shape/textured';
 import { land } from './land';
 import { stands } from './stands';
 

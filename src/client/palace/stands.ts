@@ -9,7 +9,7 @@ import type { Vec3 } from '../mesh';
 import { basis, place, segment, solid } from '../mesh';
 import { box } from '../shape/solid';
 import { C, CLOTHES, CROWD, SKINS, STANDS } from './data';
-import { level, wall } from './kit';
+import { texLevel, texWall } from '../shape/textured';
 
 /** The top of tier `i`, 0 the lowest. */
 export const tierTop = (i: number) => BOUND_TOP + STANDS.rise * (i + 1);
@@ -25,22 +25,22 @@ const tiers = (out: number[], s: number, light: number, band: number) => {
     const [xa, xb] = [s * tierX(i), s * (tierX(i) + deep)];
     const top = tierTop(i);
     const below = i ? tierTop(i - 1) : BOUND_TOP;
-    level(out, Math.min(xa, xb), z0, Math.max(xa, xb), z1, top, TEX.CONCRETE, light);
-    wall(out, [xa, z0], [xa, z1], below, top, inward, TEX.CONCRETE, light);
+    texLevel(out, Math.min(xa, xb), z0, Math.max(xa, xb), z1, top, TEX.CONCRETE, light);
+    texWall(out, [xa, z0], [xa, z1], below, top, inward, TEX.CONCRETE, light);
     // The tier's ends, down to the palace's foot.
-    wall(out, [xa, z0], [xb, z0], -1, top, [0, 0, -1], TEX.METAL, light);
-    wall(out, [xa, z1], [xb, z1], -1, top, [0, 0, 1], TEX.METAL, light);
+    texWall(out, [xa, z0], [xb, z0], -1, top, [0, 0, -1], TEX.METAL, light);
+    texWall(out, [xa, z1], [xb, z1], -1, top, [0, 0, 1], TEX.METAL, light);
   }
   const xe = s * tierX(n);
   const crown = tierTop(n - 1) + back;
   // The back wall, its face toward the hall and its outer face down to the foot.
-  wall(out, [xe, z0], [xe, z1], tierTop(n - 1), crown, inward, TEX.METAL, light);
-  wall(out, [xe + s, z0], [xe + s, z1], -1, crown, [s, 0, 0], TEX.METAL, light);
-  level(out, Math.min(xe, xe + s), z0, Math.max(xe, xe + s), z1, crown, TEX.METAL, light);
-  wall(out, [xe, z0], [xe + s, z0], -1, crown, [0, 0, -1], TEX.METAL, light);
-  wall(out, [xe, z1], [xe + s, z1], -1, crown, [0, 0, 1], TEX.METAL, light);
+  texWall(out, [xe, z0], [xe, z1], tierTop(n - 1), crown, inward, TEX.METAL, light);
+  texWall(out, [xe + s, z0], [xe + s, z1], -1, crown, [s, 0, 0], TEX.METAL, light);
+  texLevel(out, Math.min(xe, xe + s), z0, Math.max(xe, xe + s), z1, crown, TEX.METAL, light);
+  texWall(out, [xe, z0], [xe + s, z0], -1, crown, [0, 0, -1], TEX.METAL, light);
+  texWall(out, [xe, z1], [xe + s, z1], -1, crown, [0, 0, 1], TEX.METAL, light);
   // A red band, the Dictator's colour, along the back wall over the crowd.
-  wall(
+  texWall(
     out,
     [xe - s * 0.02, z0],
     [xe - s * 0.02, z1],

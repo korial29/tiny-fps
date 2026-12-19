@@ -1,17 +1,18 @@
-// The palace's drawing helpers over the kit (shape/): a quad on a map texture, its texture laid in
-// metres as level() lays a brush's, a prism of n sides on one, and a glowing quad. The kit has no
-// textured quad yet; these stay here until it does (the main session's kit).
+// Textured pieces of map scenery: a quad on a map texture (TEX), its texture laid in metres as
+// render/level.ts level() lays a brush's, a wall, a level quad and a prism of n sides on one, and a
+// glowing quad. First written for the Dictator's palace (palace/), moved into the kit so other maps'
+// scenery shares them (the main session's brief, 2026-12-19).
 import type { Vec3 } from '../mesh';
 import { cross, sub, unit } from '../mesh';
 import { quad, vertex } from '../shape/emit';
 
-/** Every vertex packs its light as level() does: 1 + 2 × the tint's index in the palette. */
+/** Every vertex packs its light as render/level.ts level() does: 1 + 2 × the tint's index in the palette. */
 export const lightOf = (pal: Vec3[], tint?: Vec3): number =>
   1 + 2 * Math.max(0, tint ? pal.map(String).indexOf(`${tint}`) : 0);
 
 /**
  * The quad of corners `p` (in order round it) on the texture `tex`, facing `n`, its texture `u`
- * along the unit `du` and `v` along `dv` in metres times `k`, lit as `light` (lightOf()).
+ * along the unit `du` and `v` along `dv` in metres times `k`, lit as `light` (lightOf())
  */
 export const texQuad = (
   out: number[],
@@ -47,7 +48,7 @@ export const normalOf = (p: Vec3[], toward: Vec3): Vec3 => {
  * A vertical wall quad from (x0, z0) to (x1, z1), `y0` to `y1` high, facing `toward` (a horizontal
  * direction), on the texture `tex`: u along the wall, v up.
  */
-export const wall = (
+export const texWall = (
   out: number[],
   [x0, z0]: [number, number],
   [x1, z1]: [number, number],
@@ -70,7 +71,7 @@ export const wall = (
 };
 
 /** A level quad from (x0, z0) to (x1, z1) at height y, facing up (or down with `down`). */
-export const level = (
+export const texLevel = (
   out: number[],
   x0: number,
   z0: number,
@@ -102,7 +103,7 @@ export const level = (
  * A prism of `n` sides round (x, z), `r` to its corners, from `y0` to `y1`, on the texture `tex`:
  * its sides and its top. The texture runs round it in metres.
  */
-export const prism = (
+export const texPrism = (
   out: number[],
   x: number,
   z: number,
@@ -120,7 +121,7 @@ export const prism = (
   for (let i = 0; i < n; i++) {
     const [a, b] = [at(i), at(i + 1)];
     const m: Vec3 = [(a[0] + b[0]) / 2 - x, 0, (a[1] + b[1]) / 2 - z];
-    wall(out, a, b, y0, y1, m, tex, light);
+    texWall(out, a, b, y0, y1, m, tex, light);
     texQuad(
       out,
       [

@@ -16,6 +16,9 @@ const AXES: [Vec3, Vec3, Vec3] = [
   [0, 0, 1],
 ];
 
+/** How far the gun shield's wings sweep back at their ends. */
+const SHIELD_SWEEP = 0.07;
+
 /** The cage's bare steel tubes, as light as the moon rover's. */
 const CAGE = [0.44, 0.45, 0.48];
 
@@ -62,31 +65,27 @@ export const cabin = (o: number[], t: number[], level: number): void => {
   bar(P(0, TOP[1], ga), P(0, gy - 0.06, ga), 0.04, STEEL);
   rbox(o, P(0, gy + 0.01, ga - 0.05), AXES, [0.07, 0.07, 0.23], IRON);
   bar(P(0, gy + 0.02, ga + 0.18), P(0, gy + 0.02, ga + 0.85), 0.03, DARK);
-  panel(
-    t,
-    [
-      P(-0.24, gy - 0.1, ga + 0.24),
-      P(0.24, gy - 0.1, ga + 0.24),
-      P(0.2, gy + 0.2, ga + 0.2),
-      P(-0.2, gy + 0.2, ga + 0.2),
-    ],
-    PAINT,
-    [0, 0, -1],
-  );
+  // Its shield, bent back at its wings (the user, 2026-12-19: no square surface): a middle and two
+  // wings swept back, the team's colour ahead, dark behind near by.
+  const shield = (back: number) => {
+    const col = (x: number): Vec3[] => {
+      const sweep = -SHIELD_SWEEP * (Math.abs(x) / 0.24) ** 2 - back;
+      return [P(x, gy - 0.1, ga + 0.24 + sweep), P(x * 0.84, gy + 0.2, ga + 0.2 + sweep)];
+    };
+    return [-0.24, -0.12, 0, 0.12, 0.24].map(col);
+  };
+  const [ahead, behind] = [shield(0), shield(0.005)];
+  for (let k = 0; k < 4; k++) {
+    const [p, q] = [ahead[k], ahead[k + 1]];
+    panel(t, [p[0], q[0], q[1], p[1]], PAINT, [0, 0, -1]);
+    if (near) {
+      const [u, v] = [behind[k], behind[k + 1]];
+      panel(o, [u[0], v[0], v[1], u[1]], DARK, [0, 0, 1]);
+    }
+  }
   if (!near) {
     return;
   }
-  panel(
-    o,
-    [
-      P(-0.24, gy - 0.1, ga + 0.235),
-      P(0.24, gy - 0.1, ga + 0.235),
-      P(0.2, gy + 0.2, ga + 0.195),
-      P(-0.2, gy + 0.2, ga + 0.195),
-    ],
-    DARK,
-    [0, 0, 1],
-  );
   // Its muzzle brake, a box of rounds on its left, and the roll hoop's diagonal.
   rod(o, LINK, P(0, gy + 0.02, ga + 0.78), P(0, gy + 0.02, ga + 0.88), 0.045, STEEL);
   rbox(o, P(-0.13, gy - 0.03, ga - 0.12), AXES, [0.05, 0.07, 0.1], STEEL);

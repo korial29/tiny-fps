@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { DEAD, EXPR, FH, FRAMES, FW, GLOW, MORE, PALETTE, frame } from './constants';
+import {
+  DEAD,
+  EXPR,
+  FH,
+  FRAMES,
+  FW,
+  GLOW,
+  LOOK,
+  MORE,
+  PALETTE,
+  RIM,
+  SKIN_HI,
+  frame,
+} from './constants';
 import { mood } from './mood';
 import { sprite } from './sprite';
 import type { Feel } from './mood';
@@ -20,6 +33,15 @@ describe('the face in the HUD', () => {
     expect(seen.size).toBe(FRAMES);
     // Built once.
     expect(sprite(7)).toBe(sprite(7));
+  });
+
+  it('is lit: the man looking ahead has a rim light on his far side and a highlight on his near side', () => {
+    const p = sprite(frame(0, EXPR.AHEAD));
+    const at = (c: number) => [...p.keys()].filter(i => p[i] == c).map(i => i % FW);
+    expect(at(SKIN_HI).length).toBeGreaterThan(0);
+    expect(at(RIM).length).toBeGreaterThan(0);
+    expect(Math.min(...at(RIM))).toBeGreaterThan(Math.min(...at(SKIN_HI)));
+    expect(sprite(0, LOOK.XENO).some(c => c == RIM)).toBe(true);
   });
 
   it('is a face: an opaque head with a clear margin round it, two eyes and a mouth', () => {

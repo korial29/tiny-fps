@@ -9,6 +9,8 @@ import { SCOREBAR_CSS } from './css';
 import { scoreLimitOf, setLook, setScoreLimit, setZoneAt, zoneHeld } from '../../survival/look';
 import { officerDown, officerLine, zoneLine } from './view';
 import { OFFICER_DOWNS } from '../../../shared/assassination/data';
+import { VIP_DOWNS } from '../../../shared/vip/data';
+import { VIP_OUT, downsLine, vipDown } from '../../vip/state';
 import { HOLD, ZONE_SCORE } from '../../../shared/zone/data';
 
 describe('the capture the flag score bar', () => {
@@ -176,5 +178,34 @@ describe('the assassination score bar', () => {
     expect(scoreLimitOf()).toBe(OFFICER_DOWNS);
     expect(officerLine(5, 2)).toBe('OFFICER 2/2');
     expect(officerDown(1, 2)).toBe('Officer down (1/2)');
+  });
+});
+
+describe('the escort score bar', () => {
+  let screen: HTMLElement;
+  let hud: Hud;
+  beforeEach(() => {
+    setLook('escort');
+    setScoreLimit(undefined);
+    screen = document.createElement('div');
+    hud = createHud(screen);
+  });
+  afterEach(() => setLook('ctf'));
+  const who = (id: number) => `P${id}`;
+  const spans = () => [...screen.querySelectorAll<HTMLElement>('nav span')];
+
+  it('shows the VIP’s progress on red’s side, his downs on blue’s, and the clock', () => {
+    hud.match({ ...IDLE, score: [47, 1], clock: 200 }, who);
+    expect(spans().map(s => s.textContent)).toEqual(['VIP 47 %', 'DOWNS 1/3']);
+    expect(screen.querySelector('nav time')!.textContent).toBe('3:20');
+    expect(screen.querySelector('nav')!.classList.contains('ct')).toBe(false);
+    expect([...screen.querySelectorAll('nav small')].map(s => s.textContent)).toEqual(['', '']);
+    expect(scoreLimitOf()).toBe(VIP_DOWNS);
+  });
+
+  it('words the VIP’s downs and his extraction for the kill feed and the banner', () => {
+    expect(downsLine(5, 3)).toBe('DOWNS 3/3');
+    expect(vipDown(1, 3)).toBe('VIP down (1/3)');
+    expect(VIP_OUT).toBe('VIP extracted');
   });
 });

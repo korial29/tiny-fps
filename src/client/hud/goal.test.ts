@@ -3,6 +3,7 @@
 // played, not capture the flag's.
 import { afterEach, describe, expect, it } from 'vitest';
 import { MODES } from '../../shared/mode';
+import { ESCORT_R, ESCORT_TIME, VIP_DOWNS } from '../../shared/vip/data';
 import { setLook } from '../survival/look';
 import { createHud } from './create';
 import { modeGoal } from './text';
@@ -19,6 +20,14 @@ describe('the game mode box', () => {
     }
     expect(new Set(boxes.map(b => b[1])).size).toBe(MODES.length);
     expect(new Set(boxes.map(b => b[2].join())).size).toBe(MODES.length);
+  });
+
+  it('tells escort’s VIP rules with its numbers', () => {
+    const [abbr, name, lines] = modeGoal('escort');
+    expect([abbr, name]).toEqual(['ESC', 'Escort']);
+    expect(lines.join(' ')).toContain(`${ESCORT_R} m`);
+    expect(lines.join(' ')).toContain(`${VIP_DOWNS} times`);
+    expect(lines.join(' ')).toContain(`${ESCORT_TIME / 60} minutes`);
   });
 
   it.each(MODES.map(m => [m]))('shows the rules of %s on the title screen', mode => {

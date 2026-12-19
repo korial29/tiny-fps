@@ -64,4 +64,25 @@ describe('name tags', () => {
     frame(at(1, 10), [{ ...at(2, 0), down: 1 }], [0, 2, 5], rd, land(), () => false);
     expect(fill.style.width).toBe('0%');
   });
+
+  it("tags escort's VIP and shows his bar in his colour, not gold", () => {
+    const at = (id: number, hp: number) => ({ ...STILL, id, x: id, y: 0, z: 0, hp }) as PlayerState;
+    const names = new Map([2, 3].map(id => [id, `P${id}`] as [number, string]));
+    const { tags, frame } = createTags(
+      document.createElement('div'),
+      () => names,
+      () => new Map(),
+      () => new Map(),
+      () => new Map([[2, 16]]),
+      () => 2,
+    );
+    const rd = { project: () => [0.5, 0.5] } as unknown as Renderer;
+    frame(at(1, 10), [at(2, 8), at(3, 4)], [0, 2, 5], rd, land(), () => false);
+    const vip = tags.get(2)!;
+    expect(vip.querySelector('.vt')!.textContent).toBe('VIP');
+    expect(vip.textContent).toBe('VIPP2');
+    expect(vip.querySelector('.cb')!.classList.contains('vb')).toBe(true);
+    expect(vip.querySelector<HTMLElement>('.cb > span')!.style.width).toBe('50%');
+    expect(tags.get(3)!.querySelector('.vt')).toBeNull();
+  });
 });

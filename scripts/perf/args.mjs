@@ -53,6 +53,9 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
                         (assassination's officer is gold already); its base numbers are cached apart
   --rank <n>            a ranked room (Rules.ranked) where the player and every bot are rank n (1 to 10) and wear
                         its armour (a helmet from rank 2); the rank kits replace the racks; base cached apart
+  --generated <seed>    play the map each --maps draws from this seed (the conquest's generated variant, gen/), not
+                        the hand-made one; its spots are derived from the generated world (over: a high view of
+                        the middle, busy: the middle where the bots fight, both moving); base cached apart per seed
   --headless            check the flow only, in headless Chrome: no GPU numbers; allowed on battery
   --counters            the GPU work of each spot (draws, vertices, programs, buffer bytes, texture
                         uploads) on the page frozen, in headless Chrome on SwiftShader, compared with
@@ -86,6 +89,8 @@ export const GAME_NAMES = [
 ];
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
 /** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */
+/** The spots of a generated map, derived from its world by the page (demo/perf.ts derive()). */
+export const GENERATED_SPOTS = ['over', 'busy'];
 export const SPOT_NAMES = ['base', 'busy', 'heavy', 'close', 'hot'];
 
 /** The anti-aliasing modes (src/client/render/aa/data.ts AA_MODES) and `base`, the renderer's own. */
@@ -160,6 +165,17 @@ const monkeyOf = (o, num) => {
   };
 };
 
+/** --generated: a seed, a whole number from 0 (the registry's `generated(key, seed)`). */
+const seedOf = v => {
+  if (v === undefined) {
+    return undefined;
+  }
+  if (!/^\d+$/.test(v)) {
+    throw new Error(`--generated wants a seed (a whole number), not ${v}`);
+  }
+  return +v;
+};
+
 /** --rank: a whole rank, 1 to 10 (shared/rank/data.ts RANK_MAX; perf.test.mjs checks it), 0 when none. */
 const rankOf = v => {
   if (v === undefined) {
@@ -180,11 +196,20 @@ export const settle = o => {
     }
     return v;
   };
+  if (o.generated !== undefined && (o.target || o.monkey || o.counters)) {
+    throw new Error('--generated plays the map sweep alone: no --target, --monkey or --counters');
+  }
   return {
     maps: list(o.maps, MAP_NAMES, 'map'),
     mapsGiven: o.maps !== undefined && o.maps !== 'all',
     // --hot (2026-12-18, the user: a quick profile of about 10 min): its defaults, under the flags given.
-    spots: o.hot && o.spots === undefined ? ['hot'] : list(o.spots, SPOT_NAMES, 'spot'),
+    // A generated map has no hand-made `hot`: its spots are over and busy (spots.mjs).
+    spots:
+      o.generated !== undefined
+        ? list(o.spots, GENERATED_SPOTS, 'spot')
+        : o.hot && o.spots === undefined
+          ? ['hot']
+          : list(o.spots, SPOT_NAMES, 'spot'),
     spotsGiven: o.spots !== undefined,
     target: o.target,
     map: o.map ?? 'highline',
@@ -210,6 +235,7 @@ export const settle = o => {
     counters: !!o.counters,
     game: o.game === undefined ? undefined : list(o.game, GAME_NAMES, 'game')[0],
     champion: !!o.champion,
+    generated: seedOf(o.generated),
     rank: o.rank === undefined ? 0 : rankOf(o.rank),
     baseArt: grain(o['base-art'], grain(o.art, 2)),
     aa: o.aa === undefined ? 'base' : list(o.aa, AA_NAMES, 'anti-aliasing')[0],

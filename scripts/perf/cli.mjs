@@ -1,9 +1,10 @@
 // `npm run perf`: frame times of a real bot match at fixed spots, the branch against a ref. See
 // USAGE in args.mjs and docs/PERFORMANCE.md#how-to-measure.
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { batteryMessage, keepAwake, onBattery } from './power.mjs';
 import { USAGE, parseArgs, settle } from './args.mjs';
 import { cacheFile, machine, readCache, writeCache } from './cache.mjs';
 import { monkeyRun } from './monkey.mjs';
@@ -17,9 +18,6 @@ import { ensureRef } from '../shots/ref.mjs';
 import { serveStatic, startVite } from '../shots/server.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-
-const onBattery = () =>
-  !/AC Power/.test(execFileSync('pmset', ['-g', 'batt'], { encoding: 'utf8' }));
 
 const describe = groups =>
   groups
@@ -47,15 +45,9 @@ const groupsOf = (o, files) => {
 /** --monkey: on AC power, under caffeinate, one Vite and one Chrome at a time (monkey.mjs). */
 const monkey = async o => {
   if (onBattery()) {
-    throw new Error('on battery: run on AC power (pmset -g batt), the GPU is throttled otherwise');
+    throw new Error(batteryMessage());
   }
-  if (!process.env.PERF_AWAKE) {
-    const r = spawnSync('caffeinate', ['-dimsu', process.execPath, ...process.argv.slice(1)], {
-      stdio: 'inherit',
-      env: { ...process.env, PERF_AWAKE: '1' },
-    });
-    process.exit(r.status ?? 1);
-  }
+  keepAwake();
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const out = join(resolve(root, o.out), `${stamp}-monkey`);
   const tmp = join(resolve(root, o.out), 'tmp');
@@ -107,16 +99,10 @@ const main = async () => {
     return;
   }
   if (!o.headless && onBattery()) {
-    throw new Error('on battery: run on AC power (pmset -g batt), the GPU is throttled otherwise');
+    throw new Error(batteryMessage());
   }
   // The whole run under caffeinate: a Mac that sleeps or dims clocks the GPU down (30 fps runs).
-  if (!process.env.PERF_AWAKE) {
-    const r = spawnSync('caffeinate', ['-dimsu', process.execPath, ...process.argv.slice(1)], {
-      stdio: 'inherit',
-      env: { ...process.env, PERF_AWAKE: '1' },
-    });
-    process.exit(r.status ?? 1);
-  }
+  keepAwake();
 
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const out = join(resolve(root, o.out), stamp);
@@ -168,6 +154,7 @@ const main = async () => {
               o.game,
               o.champion,
               o.rank,
+              o.generated,
             ),
           ),
         );
@@ -191,6 +178,7 @@ const main = async () => {
           pixel: o.pixel,
           champion: o.champion,
           rank: o.rank,
+          generated: o.generated,
           art: variant === 'base' ? o.baseArt : o.art,
           aa: variant === 'base' ? 'base' : o.aa,
           port: o.port + 10,
@@ -282,7 +270,7 @@ const main = async () => {
                 o.game,
                 o.champion,
                 o.rank,
-                o.rank,
+                o.generated,
               ),
               {
                 rounds: rounds.base[idOf(g, s)],

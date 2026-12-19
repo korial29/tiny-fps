@@ -852,8 +852,9 @@ earlier sessions wrote each time.
 - **Why headed.** Headless Chrome never resolves the timer queries, and its `requestAnimationFrame` stalls
   (CVDisplayLink fails): the harness opens a real window (`--use-angle=metal`, its own profile,
   `--mute-audio`, `--window-position=0,0`, Retina scale 2, the background throttles off). It says so first:
-  a window will appear. It refuses to run on battery (`pmset -g batt` must say `AC Power`), re-runs itself
-  under `caffeinate -dimsu`, runs one Chrome and one Vite at a time and kills both at the end, whatever
+  a window will appear. It refuses to run on battery (`pmset -g batt` must say `AC Power`; on Linux it reads
+  `/sys/class/power_supply`: a Battery that is Discharging with no Mains or USB supply online is battery, a desktop is not), re-runs itself
+  under `caffeinate -dimsu` (Linux: `systemd-inhibit --what=idle:sleep`, scripts/perf/power.mjs), runs one Chrome and one Vite at a time and kills both at the end, whatever
   happens. Every CDP wait has a watchdog.
 - **Rounds.** One warm-up round, discarded, then two alternated rounds of 10 s a spot (base, branch, base,
   branch), as in the next section; a third round of a map when its rounds disagree by more than 0.5 ms, and

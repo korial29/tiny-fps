@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,7 @@ import { AA_NAMES, GAME_NAMES, MAP_NAMES, SPOT_NAMES, parseArgs, settle, vec } f
 import { CHROME_ARGS, pageUrl } from './run.mjs';
 import { MODES as GAME_MODES } from '../../src/shared/mode';
 import { AA_MODES } from '../../src/client/render/aa/data';
+import { awakeCommand, batteryMessage, linuxOnBattery } from './power.mjs';
 import { cacheFile, readCache, writeCache } from './cache.mjs';
 import {
   COUNTERS,
@@ -213,6 +214,99 @@ describe('chrome', () => {
     expect(CHROME_ARGS).toContain('--disable-gpu-vsync');
     expect(CHROME_ARGS).toContain('--disable-frame-rate-limit');
     expect(CHROME_ARGS).toContain('--mute-audio');
+  });
+});
+
+describe('--generated', () => {
+  it('reads a seed and plays over and busy on each map', () => {
+    const o = settle(parseArgs(['--generated', '7', '--maps', 'highline']));
+    expect(o.generated).toBe(7);
+    expect(o.spots).toEqual(['over', 'busy']);
+    expect(settle(parseArgs([])).generated).toBeUndefined();
+    expect(settle(parseArgs(['--generated', '0'])).generated).toBe(0);
+    expect(() => settle(parseArgs(['--generated', 'x']))).toThrow(/seed/);
+    expect(() => settle(parseArgs(['--generated', '1', '--target', 'xeno']))).toThrow(/sweep/);
+    const g = plan(settle(parseArgs(['--generated', '3', '--maps', 'landfall,seraphfall'])));
+    expect(g.map(x => x.map)).toEqual(['landfall', 'seraphfall']);
+    expect(g[0].spots.map(s => s.name)).toEqual(['over', 'busy']);
+  });
+  it('puts the seed in the page url and the cache key', () => {
+    const base = { url: 'http://x', group: { map: 'landfall' } };
+    expect(pageUrl({ ...base, generated: 5 })).toContain('&generated=5');
+    expect(pageUrl({ ...base, generated: 0 })).toContain('&generated=0');
+    expect(pageUrl(base)).not.toContain('generated');
+    const k = g =>
+      cacheFile(
+        '/c',
+        'abcdef0123456789',
+        'm',
+        undefined,
+        'landfall.over',
+        10,
+        false,
+        2,
+        undefined,
+        false,
+        0,
+        g,
+      );
+    expect(k(5)).toBe('/c/abcdef012345-m-none-landfall.over-10-v3-gen5.json');
+    expect(k(0)).toContain('-gen0');
+    expect(k(5)).not.toBe(k(6));
+    expect(k(undefined)).not.toContain('gen');
+  });
+});
+
+describe('power', () => {
+  const supply = (root, name, files) => {
+    mkdirSync(join(root, name), { recursive: true });
+    for (const [f, v] of Object.entries(files)) {
+      writeFileSync(join(root, name, f), `${v}\n`);
+    }
+  };
+  const sysfs = build => {
+    const root = mkdtempSync(join(tmpdir(), 'power-'));
+    build(root);
+    return root;
+  };
+  it('treats a machine with no supply, or a missing directory, as mains', () => {
+    expect(linuxOnBattery(sysfs(() => {}))).toBe(false);
+    expect(linuxOnBattery('/nonexistent/power_supply')).toBe(false);
+  });
+  it('is on battery when a Battery discharges and no Mains or USB is online', () => {
+    const root = sysfs(r => {
+      supply(r, 'BAT0', { type: 'Battery', status: 'Discharging' });
+      supply(r, 'AC', { type: 'Mains', online: 0 });
+    });
+    expect(linuxOnBattery(root)).toBe(true);
+  });
+  it('is on mains when a Mains or USB supply is online, or the battery charges', () => {
+    const ac = sysfs(r => {
+      supply(r, 'BAT0', { type: 'Battery', status: 'Discharging' });
+      supply(r, 'AC', { type: 'Mains', online: 1 });
+    });
+    expect(linuxOnBattery(ac)).toBe(false);
+    const usb = sysfs(r => {
+      supply(r, 'BAT0', { type: 'Battery', status: 'Discharging' });
+      supply(r, 'ucsi', { type: 'USB', online: 1 });
+    });
+    expect(linuxOnBattery(usb)).toBe(false);
+    const full = sysfs(r => supply(r, 'BAT0', { type: 'Battery', status: 'Charging' }));
+    expect(linuxOnBattery(full)).toBe(false);
+  });
+  it('keeps awake with caffeinate on macOS and systemd-inhibit on Linux', () => {
+    expect(awakeCommand(['node', 'a'], 'darwin')).toEqual(['caffeinate', '-dimsu', 'node', 'a']);
+    expect(awakeCommand(['node', 'a'], 'linux', () => true)).toEqual([
+      'systemd-inhibit',
+      '--what=idle:sleep',
+      '--who=tiny-fps-perf',
+      '--why=perf run',
+      'node',
+      'a',
+    ]);
+    expect(awakeCommand(['node'], 'linux', () => false)).toBeUndefined();
+    expect(batteryMessage('darwin')).toContain('pmset -g batt');
+    expect(batteryMessage('linux')).toContain('power_supply');
   });
 });
 

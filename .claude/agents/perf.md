@@ -13,7 +13,8 @@ harness: no scratch benchmark scripts, no hand-driven Chrome.
 
 ## Before a run
 
-1. `pmset -g batt` must say `AC Power`. On battery, stop and say so: the GPU
+1. `pmset -g batt` must say `AC Power` (Linux: no battery `Discharging` in
+   `/sys/class/power_supply` without a Mains supply `online`; a desktop passes). On battery, stop and say so: the GPU
    is throttled and every number is wrong.
 2. Nothing else heavy runs: no Vite, Chrome, `npm run shots`, bot matches,
    full test suite or build (`pgrep -fl 'vite|Chrome.*remote-debugging|vitest'`).
@@ -21,7 +22,7 @@ harness: no scratch benchmark scripts, no hand-driven Chrome.
 3. Warn in your report that a Chrome window opened on the user's screen
    (headed Chrome is the only way to read GPU time).
 
-`npm run perf` wraps itself in `caffeinate -dimsu`, builds the base for
+`npm run perf` wraps itself in `caffeinate -dimsu` (Linux: `systemd-inhibit --what=idle:sleep`), builds the base for
 `--ref`, runs Chrome uncapped (`--disable-gpu-vsync --disable-frame-rate-limit`), caches the base's numbers by sha, machine, target, spot, run length and cache version, and closes Chrome and Vite at the
 end. Do not add your own `caffeinate` or servers.
 
@@ -188,7 +189,7 @@ stuck facing one and called them useless.
   ablation (toggle it off, alternated A/B), one query a frame.
 - The cached base goes stale between sessions: for a decision, pass `--no-cache` so base and branch
   alternate in the same run (classic pixel-identical code read +1.25 ms against a cached base).
-- Check `pmset -g batt` (AC) before every GPU run.
+- Check `pmset -g batt` (AC; Linux: `/sys/class/power_supply`) before every GPU run.
 
 ## When a delta is flagged
 

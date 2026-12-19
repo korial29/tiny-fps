@@ -78,6 +78,14 @@ const SHARED = {
     'client/mesh.ts',
     'client/sfx/sounds.ts',
   ],
+  // The Dictator's palace's scenery: the world's build() and the renderer's palette(), which every
+  // map's drawing runs in the entry, and the palace's tints (shared/palace/layout.ts), which its
+  // brushes in the entry's map list are painted with.
+  'client/palace/palace.ts': [
+    'shared/world.ts',
+    'client/render/level.ts',
+    'shared/palace/layout.ts',
+  ],
   'client/render/pixel/pixel.ts': [
     // PIXEL, the programs' flag the pixel mode turns on (Programs.flag), beside the renderer's own.
     'client/render/programs.ts',

@@ -205,36 +205,26 @@ const tick = (now: number) => {
 requestAnimationFrame(tick);
 
 // ---- The readout: the view, and the draws and vertices of the last frame drawn.
+// perf-probe.ts opens a GPU timer query for each frame it records: headless Chrome never resolves
+// them, and a page recording every frame died after 25 s. So it records 8 frames a second only.
 const info = document.getElementById('info')!;
-const rec = newRec();
-probe.rec = rec;
+let rec = newRec();
+let last8 = { draws: 0, verts: 0, cpu: 0 };
 setInterval(() => {
   const n = rec.draws.length;
-  const draws = n ? rec.draws[n - 1] : 0;
-  const verts = n ? rec.verts[n - 1] : 0;
-  const cpu = n ? rec.cpu.slice(-30).reduce((a, b) => a + b, 0) / Math.min(30, n) : 0;
-  info.textContent = tactics
-    ? `${map} · tactics · ${cam.h.toFixed(0)} m up · pitch ${((pitchOf(cam) * 180) / Math.PI).toFixed(0)}° · ` +
-      `${draws} draws · ${(verts / 1000).toFixed(0)}k verts · ${cpu.toFixed(1)} ms js · Tab: hero`
-    : `${map} · hero · ${draws} draws · ${(verts / 1000).toFixed(0)}k verts · ${cpu.toFixed(1)} ms js · Tab: tactics`;
-  // The columns kept short: the readout needs only the last frames.
-  for (const col of [
-    rec.cpu,
-    rec.gpu,
-    rec.canvas,
-    rec.dt,
-    rec.at,
-    rec.draws,
-    rec.verts,
-    rec.programs,
-    rec.bytes,
-    rec.textures,
-  ]) {
-    if (col.length > 120) {
-      col.splice(0, col.length - 60);
-    }
+  if (n) {
+    const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+    last8 = { draws: rec.draws[n - 1], verts: rec.verts[n - 1], cpu: avg(rec.cpu) };
   }
-}, 250);
+  rec = newRec();
+  probe.rec = rec;
+  setTimeout(() => (probe.rec = undefined), 130);
+  const { draws, verts, cpu } = last8;
+  const stats = `${draws} draws · ${(verts / 1000).toFixed(0)}k verts · ${cpu.toFixed(1)} ms js`;
+  info.textContent = tactics
+    ? `${map} · tactics · ${cam.h.toFixed(0)} m up · pitch ${((pitchOf(cam) * 180) / Math.PI).toFixed(0)}° · ${stats} · Tab: hero`
+    : `${map} · hero · ${stats} · Tab: tactics`;
+}, 1000);
 
 // ---- The match, as demo/perf.ts starts one: the host's tab socket answers in a microtask.
 const begin = async () => {
@@ -296,10 +286,7 @@ const begin = async () => {
     return best;
   },
   players: () => room.players().length,
-  stats: () => {
-    const n = rec.draws.length;
-    return { draws: rec.draws[n - 1], verts: rec.verts[n - 1], cpu: rec.cpu[n - 1] };
-  },
+  stats: () => last8,
 };
 
 void begin();

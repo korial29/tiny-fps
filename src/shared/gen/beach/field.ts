@@ -126,11 +126,13 @@ const lanes = (d: Draw, gy: Ground, ranges: Range[], from: P2[]): P2[][] | undef
       let dry =
         l.slice(1).every(([x, z]) => gy(x, z) > DRY) &&
         turns.every(([x, z]) =>
-            RACKS.every(([rx, rz]) => Math.hypot(x - rx, z - rz) >= RACK_KEEP.pack),
-          ) &&
+          RACKS.every(([rx, rz]) => Math.hypot(x - rx, z - rz) >= RACK_KEEP.pack),
+        ) &&
         // Nor the turns on a steep dune's side along the lane (2026-12-18: a runner stopped 0.4 m
         // short of one stood 0.21 m under it).
-        turns.slice(0, 2).every(([x, z]) => Math.abs(gy(x, z + 1) - gy(x, z - 1)) < 2 * TURN_SLOPE) &&
+        turns
+          .slice(0, 2)
+          .every(([x, z]) => Math.abs(gy(x, z + 1) - gy(x, z - 1)) < 2 * TURN_SLOPE) &&
         Math.abs(gy(cx, cz) - gy(cx, cz - 1)) < 0.12;
       for (let i = 1; i < l.length && dry; i++) {
         const n = Math.ceil(Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]));

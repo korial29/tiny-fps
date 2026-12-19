@@ -273,7 +273,9 @@ const LAZY = {
   // Landfall's own copy of the shared layers, the stroke kit drawn/ now shared with it too; 58,933 B
   // measured locally over 56,615 B on master, room left for CI's 300 B; raised under 3 KB without
   // asking, the user's rule of 2026-12-10, 2026-12-19); before 57,088 B.
-  landfall: 59_392,
+  // 61,696 B: +2,304 B for the buggy's rounded hull, humps, seats and boxes (src/client/buggy/; 61,308 B measured in CI,
+  // about 2.1 KB over master; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-19); before 59,392 B.
+  landfall: 61_696,
   // Seraphfall's sculpture (seraph/, render/scenery/decor.ts decor()): the angel over the map's ghost brushes.
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built, 11,361 B
   // with the underwing, the curtain and the stair's collars (polish pass 2, 2026-12-01).

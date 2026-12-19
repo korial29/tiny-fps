@@ -9,7 +9,7 @@ import { norm } from '../../physics';
 import { ARM, SWEEP } from '../constants';
 import { leaderOf } from '../follow';
 import { at, flat, toward } from '../geometry';
-import { BotGoal } from '../goal';
+import { BotRide } from '../ride';
 import type { Seen, Sight } from '../types';
 import { besideOf, flankOf, hitSquad, officerSpot, placeOf, regroupOf } from '.';
 import type { HitSight } from '.';
@@ -26,7 +26,7 @@ import {
   SPOT_WALK,
 } from './data';
 
-export class BotHunt extends BotGoal {
+export class BotHunt extends BotRide {
   /** The officer: the spot he holds or flees to, and the tick he chooses again (officerSpot()). */
   protected keep: Vec3 | undefined;
 

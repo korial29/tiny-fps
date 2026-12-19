@@ -712,7 +712,7 @@ broken piece of wing fallen from each wing onto the middle section's back.
   the back, blue's mirror, blue camp; blue's is reversed). `roadOf()` in `valet.ts` takes one that
   starts within 30 m of the car and ends within 40 m of the goal; `Valet.start(t, road)` keeps it
   for the ride. On a road the bot sprints when aimed and does not brake for drops. On a map with
-  roads a bot wants the car only when a road leads to its goal (`bot/goal.ts`).
+  roads a bot wants the car only when a road leads to its goal (`bot/ride.ts`).
 - **Foot navigation**: `Brush.road` tops are not floors for the bots' nav (`nav.ts`), so their five
   ways across are unchanged. The foot routes from the wing to the gallery go west of the piece and
   under it along the ledge.

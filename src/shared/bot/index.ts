@@ -11,6 +11,7 @@ export { SKILL } from './constants';
 export { personaOf } from './persona';
 export { squad } from './team';
 export type { BotView, Intent, Persona, Seen, Sight, Squad } from './types';
+export { hitSquad } from './assassination';
 export { zoneSquad } from './zone';
 
 import { JUMP_SPEED } from '../constants/core';
@@ -43,12 +44,12 @@ import {
 import { drawing } from './arsenal';
 import { FOLLOW, WARD, astray, holds, leaderOf } from './follow';
 import { at, flat, keysFor, turn } from './geometry';
-import { BotGoal } from './goal';
+import { BotHunt } from './assassination/goal';
 import type { BotView, Intent, Sight } from './types';
 import { HOP } from './zone/data';
 import { inZone } from '../zone';
 
-export class Bot extends BotGoal {
+export class Bot extends BotHunt {
   /** Ticks to its next click in a saber lock. */
   private click = 0;
 
@@ -241,8 +242,9 @@ export class Bot extends BotGoal {
       this.plan(s.world, p, goal);
     }
     const move = this.pilot(p);
-    // An escort whose owner is past the leash runs back to him rather than fight.
-    const fight = this.fight(s, move.free && !(lead && astray(p, lead)));
+    // An escort whose owner is past the leash runs back to him rather than fight; so does an
+    // officer in flight who is not cornered (assassination/goal.ts).
+    const fight = this.fight(s, move.free && !(lead && astray(p, lead)) && !this.flees(s));
     if (!fight) {
       this.pitch = 0;
       // The carrier turns at once: a swing would cost him the sprint as he runs for it.

@@ -54,7 +54,9 @@ export const toneOf = (art: string[], x: number, y: number, ramps: Record<string
   }
   const open = (dx: number, dy: number) => {
     const n = art[y + dy]?.[x + dx];
-    return n === undefined || (n.toLowerCase() != m && n != '*');
+    // Another material, or this one's shadow (a seam, a lame's underside), is an edge: the pixel
+    // under a seam catches the light, which bevels each lame.
+    return n === undefined || (n != m && n != '*');
   };
   const lit = +open(0, -1) + +open(-1, 0) + +open(-1, -1);
   const dark = open(0, 1) || open(1, 0) || open(1, 1);

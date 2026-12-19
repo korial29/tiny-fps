@@ -97,7 +97,10 @@ describe("the character screen's paper doll", () => {
     const metal = ['sssss', 'sssss', 'sssss', 'sssss', 'sSsss'];
     const tones = (art: string[], r: typeof ramps) =>
       art.map((row, y) => [...row].map((_, x) => toneOf(art, x, y, r as never)).join(''));
-    expect(tones(metal, ramps)).toEqual(['33331', '32220', '32110', '32110', '10000']);
+    // The seam ('S') is an edge: the pixel above it falls in shadow, the one after it catches the light.
+    expect(tones(metal, ramps)).toEqual(['33331', '32220', '32110', '10110', '10100']);
+    // A metal lame under a seam row: its top row at the highlight, a bevel.
+    expect(tones(['sss', 'SSS', 'sss', 'sss'], ramps).slice(2)).toEqual(['331', '100']);
     expect(tones(['ccc', 'ccc', 'ccc'], ramps)).toEqual(['221', '210', '100']);
     expect(toneOf(['s*'], 1, 0, ramps as never)).toBe('#ffffff');
     // The tones from a base: toward the outline in shadow, toward white in the light.

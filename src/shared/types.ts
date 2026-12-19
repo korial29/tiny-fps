@@ -686,8 +686,9 @@ export interface Rules {
    */
   nemesis?: { name: string; role: number; rank: number };
   /**
-   * The game: capture the flag (the default), survival (survival/), deathmatch (deathmatch/) or
-   * king of the hill (zone/, its scoreLimit and timeLimit in seconds held and played).
+   * The game: capture the flag (the default), survival (survival/), deathmatch (deathmatch/),
+   * king of the hill (zone/, its scoreLimit and timeLimit in seconds held and played) or
+   * assassination (assassination/, its scoreLimit the officer's downs that win a round).
    */
   mode?: GameMode;
   /**

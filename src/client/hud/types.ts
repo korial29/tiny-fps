@@ -13,6 +13,8 @@ export interface Summary {
   lost?: boolean;
   /** Deathmatch: the ids at the top, one for a win, more for a draw. */
   top?: number[];
+  /** Assassination: the winning team, which the score does not tell (ServerText 'end'). */
+  win?: number;
   /** The own XP of the match, by deed, with the bar before and after (profile/events.ts). */
   xp?: XpSummary;
   /** Each player's rank, by id (the roster's), for the insignia in front of his name. */

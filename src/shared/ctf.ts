@@ -16,6 +16,8 @@ import { isDeathmatch } from './deathmatch';
 import { isSurvival } from './survival';
 import { isZone } from './zone';
 import { Zone } from './zone/match';
+import { isAssassination } from './assassination';
+import { Hit } from './assassination/match';
 import type { FlagState, PlayerState, Rules, Snapshot } from './types';
 import { ray } from './world';
 import type { World } from './world';
@@ -84,6 +86,8 @@ export class Ctf {
   private hold = [0, 0];
   /** King of the hill's zone (zone/): its held seconds are the score; absent in the other modes. */
   public zone?: Zone;
+  /** Assassination's officer and his downs (assassination/): the downs are red's score; absent in the other modes. */
+  public hit?: Hit;
 
   public constructor(world: World, rules: Rules) {
     this.world = world;
@@ -91,6 +95,9 @@ export class Ctf {
     this.clock = rules.timeLimit * TICK_HZ;
     if (isZone(rules)) {
       this.zone = new Zone(world);
+    }
+    if (isAssassination(rules)) {
+      this.hit = new Hit();
     }
   }
 
@@ -184,11 +191,15 @@ export class Ctf {
 
   /**
    * The winning team of a match that is over, or -1 for a draw: in deathmatch, the leader's own; in
-   * king of the hill, the longer holder in whole seconds.
+   * king of the hill, the longer holder in whole seconds; in assassination, red with the officer
+   * downed Rules.scoreLimit times, else blue (no draw).
    */
   public winner(): number {
     if (this.zone) {
       return this.zone.winner();
+    }
+    if (this.hit) {
+      return this.hit.winner(this.rules.scoreLimit);
     }
     if (isDeathmatch(this.rules)) {
       const [id, ...level] = this.top();
@@ -233,9 +244,17 @@ export class Ctf {
     this.lock.forEach(l => (l.left = 0));
     this.hold = [0, 0];
     this.zone?.reset();
+    this.hit?.reset();
     this.clock = this.rules.timeLimit * TICK_HZ;
     for (const m of this.mates.values()) {
       m.caps = m.returns = m.frags = 0;
+    }
+  }
+
+  /** Assassination: player `id` went down; one down more for red when he is the officer, while the round runs. */
+  public downed(id: number): void {
+    if (!this.over) {
+      this.hit?.down(id);
     }
   }
 
@@ -268,12 +287,15 @@ export class Ctf {
       }
       return;
     }
-    // Survival, deathmatch and king of the hill have no flag: they stay home, untouched. The zone's
-    // held seconds are its score, so that a hold of Rules.scoreLimit seconds ends the match.
+    // Survival, deathmatch, king of the hill and assassination have no flag: they stay home,
+    // untouched. The zone's held seconds are its score, so that a hold of Rules.scoreLimit seconds
+    // ends the match; the officer's downs are red's, and Rules.scoreLimit of them end the round.
     const deathmatch = isDeathmatch(this.rules);
     if (this.zone) {
       this.zone.tick(players);
       this.score = this.zone.seconds();
+    } else if (this.hit) {
+      this.score = [this.hit.downs, 0];
     } else if (!deathmatch && !isSurvival(this.rules)) {
       this.flagsTick(players);
     }

@@ -4,6 +4,9 @@ import { Ctf } from './ctf';
 import { DEATHMATCH_TIME, FRAG_LIMIT, isDeathmatch, sidearm } from './deathmatch';
 import { isZone } from './zone';
 import { ZONE_SCORE, ZONE_TIME } from './zone/data';
+import { isAssassination } from './assassination';
+import { ASSASSINATION_TIME, OFFICER_DOWNS } from './assassination/data';
+import { appoint } from './room/officer';
 import { swing } from './doors';
 import { MAPS, mapKey, mapOf } from './maps';
 import { modeOf } from './mode';
@@ -181,6 +184,9 @@ export class Room {
       ...(isSurvival(rules) ? { timeLimit: SURVIVAL_TIME } : {}),
       ...(isDeathmatch(rules) ? { scoreLimit: FRAG_LIMIT, timeLimit: DEATHMATCH_TIME } : {}),
       ...(isZone(rules) ? { scoreLimit: ZONE_SCORE, timeLimit: ZONE_TIME } : {}),
+      ...(isAssassination(rules)
+        ? { scoreLimit: OFFICER_DOWNS, timeLimit: ASSASSINATION_TIME }
+        : {}),
       ...rules,
     };
     this.mapName = mapKey(this.rules.map);
@@ -426,6 +432,8 @@ export class Room {
       this.load();
       this.restart(players);
     }
+    // Assassination's officer, kept or chosen afresh (a new round, or he left): room/officer.ts.
+    appoint(this, players);
     // For the steps of the ninja's grapple (ninja/grapple.ts).
     players.forEach(p => (p.state.laden = this.ctf.carrying(p.info.id) >= 0));
     this.seats();

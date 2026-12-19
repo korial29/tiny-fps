@@ -304,9 +304,10 @@ export class BotGoal extends BotCombat {
   }
 
   /**
-   * Deathmatch's goal: a pack when it is low, a gun when it has none, then the nearest enemy, with a
-   * detour for the weapons of either side's racks on the way. With nobody up, or only enemies it
-   * cannot strike (strikes()), it makes for a base.
+   * Deathmatch's goal, and assassination's until its bots learn the officer: a pack when it is
+   * low, a gun when it has none, then the nearest enemy, with a detour for the weapons of either
+   * side's racks on the way. With nobody up, or only enemies it cannot strike (strikes()), it makes
+   * for a base.
    */
   protected alone(s: Sight): Vec3 {
     const p = s.me.state;
@@ -331,7 +332,10 @@ export class BotGoal extends BotCombat {
       return detour;
     }
     this.why = 'hunt';
-    const foes = s.others.filter(o => !o.state.down && this.strikes(s, o)).map(o => at(o.state));
+    // Its mates are no prey: in deathmatch everyone has a team of his own, in assassination two teams.
+    const foes = s.others
+      .filter(o => o.team !== s.me.team && !o.state.down && this.strikes(s, o))
+      .map(o => at(o.state));
     return nearest(foes) ?? teams[this.id & 1].base;
   }
 

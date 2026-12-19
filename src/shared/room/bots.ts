@@ -51,8 +51,9 @@ export const thinking = {
     const plate = plates.filter((_, k) => !this.gone[first + furies.length + k]);
     const errands = this.errands(players.filter(p => !isEscort(p)));
     // Each team's roles, once a tick and before any bot moves: the same for all of them.
-    // Nobody has a team in deathmatch.
-    const solo = isDeathmatch(this.rules);
+    // Nobody has a team in deathmatch. Assassination's bots hunt their nearest foe as deathmatch's
+    // do, until they learn its officer (step 2): no flag to take, no role.
+    const solo = isDeathmatch(this.rules) || !!this.ctf.hit;
     // King of the hill: the zone and who held it at the last tick, instead of the flags (bot/zone/).
     const zone = this.ctf.zone && { at: zoneOf(this.world), holder: this.ctf.zone.holder };
     const squads = (solo ? [] : [0, 1]).map(team =>
@@ -145,11 +146,14 @@ export const thinking = {
    * that are up and carry no flag, when that ship stands free on its pad; one in the station keeps
    * guard while its own team's strike counts down. A bot in its ship or in the station with no
    * errand goes home. Landfall's bunker is walked to (room/bunker.ts). No errand in deathmatch nor
-   * in king of the hill, where the zone is all a bot goes for (bot/zone/).
+   * in king of the hill, where the zone is all a bot goes for (bot/zone/), nor in assassination.
    * None to arm a button its team has used, none for a xenomorph (the user, 2026-12-11: armable()).
    */
   errands(this: Room, players: Player[]): Map<number, Errand> {
-    const def = isDeathmatch(this.rules) || isZone(this.rules) ? undefined : this.world.def.station;
+    const def =
+      isDeathmatch(this.rules) || isZone(this.rules) || this.ctf.hit
+        ? undefined
+        : this.world.def.station;
     if (def?.kind === 'bunker') {
       return bunkerErrands(this, players, def);
     }

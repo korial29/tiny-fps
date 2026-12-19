@@ -78,6 +78,8 @@ export type ServerText =
       scoreLimit?: number;
       /** King of the hill: the zone's foot [x, y, z], to the centimetre; the client draws from it and never reads the nav. */
       zone?: [number, number, number];
+      /** Assassination: the id of the defenders' officer (assassination/), drawn in gold with his health; absent before one is chosen. */
+      officer?: number;
       /** Survival's wave, from 1; 0 before the first. */
       wave?: number;
       /** Deathmatch: the frags of each player, by id, sent afresh at each new match. */
@@ -111,9 +113,23 @@ export type ServerText =
       lost?: boolean;
       /** Deathmatch: the ids at the top, one for a win, more for a draw. */
       top?: number[];
+      /**
+       * The winning team when the score does not tell it: assassination's (red with the officer's
+       * downs, else blue at the clock, whatever the score). Absent: the higher score wins.
+       */
+      win?: number;
     }
   /** What the bot a player watches is up to, ten times a second. */
   | ({ t: 'bot' } & BotView);
+
+/** The team a team match's end gives the win to (`win`, else the higher score), or -1 for a draw. */
+export const winnerOf = ({
+  score: [r, b],
+  win,
+}: {
+  score: [number, number];
+  win?: number;
+}): number => win ?? (r > b ? 0 : b > r ? 1 : -1);
 
 /** The text of a headshot told to its shooter, the same each time. */
 export const HEAD_TEXT = JSON.stringify({ t: 'head' } satisfies ServerText);

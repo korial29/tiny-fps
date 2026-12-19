@@ -1,7 +1,7 @@
 import { BOLT, NADE } from '../../shared/constants/guns';
 import { EXEC } from '../../shared/constants/health';
 import { INTERP_DELAY } from '../../shared/constants/core';
-import { FRAG, parseText } from '../../shared/protocol/text';
+import { FRAG, parseText, winnerOf } from '../../shared/protocol/text';
 import { decodeSnapshot } from '../../shared/protocol/decode';
 import type { ClientText, ServerText } from '../../shared/protocol/text';
 import { MODE } from '../../shared/types';
@@ -427,6 +427,7 @@ export const createNet = (
         wave: m.wave,
         lost: m.lost,
         top: m.top,
+        win: m.win,
         // The own XP of the match and every player's rank, for the end screen.
         xp: xp?.end(m, st.you),
         ranks: st.ranks,
@@ -441,7 +442,9 @@ export const createNet = (
         return;
       }
       // Survival scores nothing: the humans (team 0) win by holding out, lose by being overrun.
-      const score: [number, number] = m.lost === undefined ? m.score : m.lost ? [0, 1] : [1, 0];
+      // Assassination's winner is the host's word (winnerOf()), not the score's.
+      const won = m.lost === undefined ? winnerOf(m) : m.lost ? 1 : 0;
+      const score: [number, number] = won < 0 ? [0, 0] : won ? [0, 1] : [1, 0];
       audio.say(announcer.end(score, st.you.team));
     } else if (m?.t == 'full') {
       st.msg = 'Room is full';

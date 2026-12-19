@@ -2,6 +2,7 @@
 // new Conquest, and the page saves it (store.ts).
 import { generator } from '../../shared/gen/registry';
 import { hash } from '../../shared/maths/hash';
+import { OFFICER_DOWNS } from '../../shared/assassination/data';
 import type { GameMode } from '../../shared/mode';
 import type { Rules } from '../../shared/types';
 import { won } from './outcome';
@@ -301,6 +302,7 @@ const LIMITS: Record<GameMode, number> = {
   deathmatch: FRAGS,
   survival: 0,
   zone: ZONE_HOLD,
+  assassination: OFFICER_DOWNS,
 };
 
 /** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */

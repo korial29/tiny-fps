@@ -323,16 +323,16 @@ const bow = (o: number[], lod: Lod) => {
   const r = RAMP.knuckle;
   for (const s of [-1, 1]) {
     // A drum along x: lathed along -z of axes whose forward is +x.
-    const x0 = s < 0 ? -HULL.inner[0] - 0.02 : RAMP.half + 0.02;
+    const x0 = s < 0 ? -HULL.inner[0] : RAMP.half + 0.01;
     lathe(
       o,
       [
         [0, 0],
         [r * 0.8, 0],
         [r, 0.04],
-        [r, 0.22],
-        [r * 0.8, 0.26],
-        [0, 0.26],
+        [r, 0.08],
+        [r * 0.8, 0.12],
+        [0, 0.12],
       ],
       lod,
       [x0, y, z],

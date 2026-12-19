@@ -82,7 +82,7 @@ export const RAMP = {
   flange: [0.44, 0.3],
   /** The hinge drum's radius; the knuckles' at each end. */
   drum: 0.12,
-  knuckle: 0.16,
+  knuckle: 0.13,
 };
 
 /** The winch cables: from the ramp's top corners to the winches at the stern deck's front. */
@@ -92,12 +92,12 @@ export const WINCH = { x: 1.25, y: 1.1, z: 8.62, r: 0.13, cable: 0.018 };
 export const HELM = {
   z: 9.85,
   x: -0.25,
-  foot: [0.78, 0.72],
-  roof: [0.62, 0.5],
+  foot: [0.8, 0.78],
+  roof: [0.6, 0.48],
   /** How far the roof sits aft of the foot's middle: the front slants. */
   aft: 0.16,
-  high: 1.25,
-  slit: { y: 0.95, half: [0.42, 0.028], side: 0.3 },
+  high: 1.5,
+  slit: { y: 1.2, half: [0.42, 0.028], side: 0.3 },
 };
 
 /** The two laser turrets in their round tubs at the stern's corners. */

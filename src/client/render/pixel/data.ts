@@ -278,3 +278,31 @@ export const MARGIN = 1;
  * would turn the picture about its centre by many pixels at its edges.
  */
 export const PITCH_COS = 0.5;
+
+/**
+ * Soft ambient occlusion (edges.ts; the user, 2026-12-18, after a painted-comic reference: darker
+ * inner corners and contact shade under and behind things, warm, never a black halo). Each pixel's
+ * place is found from its distance and the view rays, then AO_SAMPLES neighbours AO_RADIUS metres
+ * round it on the screen (AO_PX art pixels at the least and the most) are read: those standing
+ * over its surface (their way out of it more than AO_BIAS of a cosine) and within the radius
+ * shade it, less the farther (none at the radius), weighted by AO_GAIN; a tap nearer than AO_FINE metres
+ * (from its first to its second number) shades less, so a louvre's slats or a panel's relief do not
+ * stripe themselves. What lies past the radius (the sky, a wall far behind a runner)
+ * shades nothing, so a silhouette gets no dark rim. The share is cut into AO_STEPS flat steps, so
+ * it reads as one more band, and fades out from AO_FADE_NEAR to AO_FADE_FAR metres. Nothing nearer
+ * than AO_NEAR metres (the own weapon and hands) shades or is shaded. At full share the colour is
+ * multiplied by AO_DARK, a warm brown, on the shadow band, and by AO_LIT of that darkening on the
+ * lit ones.
+ */
+export const AO_SAMPLES = 8;
+export const AO_RADIUS = 1.4;
+export const AO_PX = [2, 20];
+export const AO_BIAS = 0.15;
+export const AO_GAIN = 6;
+export const AO_FINE = [0.2, 0.45];
+export const AO_STEPS = 2;
+export const AO_FADE_NEAR = 30;
+export const AO_FADE_FAR = 70;
+export const AO_NEAR = 1.0;
+export const AO_DARK = [0.5, 0.46, 0.42];
+export const AO_LIT = 0.8;

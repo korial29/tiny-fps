@@ -292,7 +292,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
           : [];
       prey.length = Math.min(prey.length, 16);
       // A picture (portrait()) marks no foe: only a match's enemies get their team's outline.
-      marks?.(uni, S.posing ? [] : crowd, colors, own, eye, right, up, S.gilded);
+      marks?.(uni, S.posing ? [] : crowd, colors, own, eye, right, up, S.gilded, fwd, tan, w / h);
       see(!!(S.seeing || activeHunterMode));
       uni('uniform1i', 'Vn', S.seeing || activeHunterMode ? prey.length + 1 : 0);
       uni('uniform1i', 'Hv', activeHunterMode);

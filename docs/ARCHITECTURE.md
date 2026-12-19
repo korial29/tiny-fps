@@ -422,7 +422,8 @@ ports with the same floats (`test/fingerprint.ts` proves it).
   - `lathe.ts`: `lathe`, `ring` (torus), `rod` (capsule cut flat).
   - `solid.ts`: `box`, `disc`.
   - `textured.ts` (map scenery on the map textures, the palace's first): `lightOf` (a tint's light in
-    the palette), `texQuad`, `normalOf`, `texWall`, `texLevel`, `texPrism`, `glowQuad` (layer -2).
+    the palette), `texQuad`, `normalOf`, `texWall`, `texLevel`, `texPrism`, `glowQuad` (layer -2), `texSweep` (a plan swept up a
+    profile), `stadium` and `circle` (plans, fluted or not).
   - `cache.ts`: `once(key, make)`, `Lod`.
 - `src/client/drawn/` (drawn strokes for the procedural textures, the user, 2026-12-19):
   `stroke.ts` `ink(n)` a tile's weight mask, `dab`, `line` (wobble, weight, pen lifts, wrapping),

@@ -48,10 +48,10 @@ bunker's roof by its front pier; the roof down the hatch; in by a side door.
 
 ## Scenery (`src/client/palace/`, its own lazy chunk `palace`)
 
-Its brushes bevelled (Highline's `bevel()`); round steel columns with gold rings and braziers
-(their shafts are ghost boxes inside the drawn columns); the throne, his sun emblem and standards
-on the tower; red banners down the tower's face; the bunker's ribs, frames and emblem; the low
-cover's coping and red panels; the rostrums' red panels; the galleries' pilasters; the lit south
+Its brushes bevelled (Highline's `bevel()`); fluted steel columns on round plinths with gold rings
+and braziers, and the low cover as slabs with round ends and a rounded top (`rounds.ts`, over ghost
+boxes inscribed in their plans, 2026-12-19); the throne, his sun emblem and standards
+on the tower; red banners down the tower's face; the bunker's ribs, frames and emblem; the rostrums' red panels; the galleries' pilasters; the lit south
 gate and the guards' doors; stands of six tiers east and west with a static crowd of about
 eight hundred figures; four corner towers under gold spires and red beacons; the volcano's ground, its
 caldera's lava lake north and a ring of far ranges with lava in their gullies. No shader code of its

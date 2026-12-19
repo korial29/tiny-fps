@@ -2,7 +2,7 @@
 // ribs and a plinth band on the bunker's outer faces, a red panel under gold trims on the guards'
 // rostrums, and pilasters with a gold cornice along the galleries' faces. Each lies flush or a few
 // centimetres proud of its brush: drawn only.
-import { COVER, GALLERY, ROSTRUM } from '../../shared/palace/data';
+import { GALLERY, ROSTRUM } from '../../shared/palace/data';
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { box } from '../shape/solid';
@@ -71,55 +71,8 @@ const gallery = (out: number[], s: number) => {
   );
 };
 
-/**
- * A low block of cover, [x0, x1, z0, z1]: a steel coping round its top, a red panel down its long
- * faces, a dark plinth at its foot.
- */
-const cover = (out: number[], [x0, x1, z0, z1]: number[], red: number) => {
-  const h = COVER.h;
-  const e = 0.03;
-  box(out, [x0 - e, h - 0.08, z0 - e], [x1 + e, h + 0.02, z1 + e], C.iron);
-  box(out, [x0 - e, 0, z0 - e], [x1 + e, 0.16, z1 + e], C.iron);
-  const along = x1 - x0 > z1 - z0;
-  const faces: [[number, number], [number, number], Vec3][] = along
-    ? [
-        [
-          [x0 + 0.25, z1 + 0.02],
-          [x1 - 0.25, z1 + 0.02],
-          [0, 0, 1],
-        ],
-        [
-          [x0 + 0.25, z0 - 0.02],
-          [x1 - 0.25, z0 - 0.02],
-          [0, 0, -1],
-        ],
-      ]
-    : [
-        [
-          [x1 + 0.02, z0 + 0.25],
-          [x1 + 0.02, z1 - 0.25],
-          [1, 0, 0],
-        ],
-        [
-          [x0 - 0.02, z0 + 0.25],
-          [x0 - 0.02, z1 - 0.25],
-          [-1, 0, 0],
-        ],
-      ];
-  for (const [a, b, n] of faces) {
-    texWall(out, a, b, 0.3, h - 0.2, n, TEX.PAINT, red);
-  }
-};
-
 /** Every block's dressing, `red` the light of the red paint (shape/textured.ts lightOf()). */
 export const dress = (out: number[], red: number) => {
-  for (const c of COVER.middle) {
-    cover(out, c, red);
-  }
-  for (const [x0, x1, z0, z1] of COVER.east) {
-    cover(out, [x0, x1, z0, z1], red);
-    cover(out, [-x1, -x0, z0, z1], red);
-  }
   for (const s of [1, -1]) {
     rostrum(out, s, red);
     gallery(out, s);

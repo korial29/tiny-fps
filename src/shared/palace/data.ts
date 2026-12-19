@@ -98,23 +98,25 @@ export const SCREEN = { half: 6, z0: -38, z1: -36.5, top: 28 } as const;
 export const ROSTRUM = { x: 11, w: 4.5, z: -28, d: 4, top: 2.6 } as const;
 
 /**
- * The columns round the duel's floor: a plinth (`plinth` half size, `base` high, vaulted onto)
- * under a shaft (`shaft` half size, to `top`) the drawn round column (client/palace/columns.ts)
- * stands in. Mirrored east to west.
+ * The columns round the duel's floor: a round plinth (`plinth` its radius, `base` high, vaulted
+ * onto; three ghost boxes inscribed in it, the drawn plinth stands for them) under a shaft
+ * (`shaft` half size, to `top`) the drawn fluted column (client/palace/hall.ts) stands round.
+ * Mirrored east to west. Round, not square (the user, 2026-12-19: no bare boxes).
  */
 export const COLUMNS = {
   at: [
     [9, -10],
     [9, 8],
   ] as [number, number][],
-  plinth: 1.1,
+  plinth: 1.25,
   base: 1,
   shaft: 0.6,
   top: 9,
 };
 
 /**
- * Low cover on the floor, a waist high (vaulted over at a run: under VAULT_HIGH, at most
+ * Low cover on the floor, drawn as slabs with round ends and a rounded top (client/palace/dress.ts;
+ * the user, 2026-12-19: no bare boxes), over three ghost boxes inscribed in that plan, a waist high (vaulted over at a run: under VAULT_HIGH, at most
  * VAULT_DEPTH deep), each [x0, x1, z0, z1]: across the hall before red's steps and before the
  * bunker, along the side aisles, and by the bunker's flanks against its rockets. The east ones
  * are mirrored west; those across the middle are whole.

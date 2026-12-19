@@ -60,10 +60,14 @@ export const SKINS: number[][] = [
 ];
 
 /**
- * The drawn round column round each shaft's ghost box (shared/palace/data.ts COLUMNS.shaft 0.6): its
- * radius, the box's corner (0.85 m out) just inside it, so no shot stops on air.
+ * The drawn fluted column round each shaft's ghost box (shared/palace/data.ts COLUMNS.shaft 0.6):
+ * its radius at the flutes' ridges, the box's corner (0.85 m out) inside even their dips, so no
+ * shot stops on air.
  */
-export const SHAFT_R = 0.86;
+export const SHAFT_R = 0.92;
+
+/** The shafts' flutes: `n` round, `dip` deep. */
+export const FLUTES = { n: 24, dip: 0.05 } as const;
 
 /** The braziers on the columns: the bowl's radius and the flame's height. */
 export const BRAZIER = { r: 1, flame: 1.4 } as const;

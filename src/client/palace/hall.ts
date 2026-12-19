@@ -1,97 +1,15 @@
-// What is drawn in the throne hall over its brushes (shared/palace/): the round columns and their
-// braziers, the banners and the red band down the tower's
+// What is drawn in the throne hall over its brushes (shared/palace/): the banners and the red band down the tower's
 // face, the gates, the carpet and the duel's gold ring. Drawn only:
 // each stands within or flush on a brush, or out of reach.
-import {
-  BUNKER,
-  COLUMNS,
-  GALLERY,
-  HALL,
-  PARAPET,
-  SPOTS,
-  TERRACE,
-  TOWER,
-} from '../../shared/palace/data';
+import { BUNKER, GALLERY, HALL, PARAPET, SPOTS, TERRACE, TOWER } from '../../shared/palace/data';
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
-import { GILT, basis } from '../mesh';
-import { lathe, ring, rod } from '../shape/lathe';
+import { GILT } from '../mesh';
+import { rod } from '../shape/lathe';
 import { quad, vertex } from '../shape/emit';
 import { box } from '../shape/solid';
-import { BANNERS, BRAZIER, C, GLOW, SHAFT_R } from './data';
+import { BANNERS, C, GLOW } from './data';
 import { glowQuad, texLevel, texWall } from '../shape/textured';
-
-const UP = basis(0, Math.PI / 2);
-
-/** The columns: a fluted-looking shaft of 20 sides, gold rings at its foot and head, a brazier on top. */
-const columns = (out: number[]) => {
-  for (const [ex, z] of COLUMNS.at) {
-    for (const x of [ex, -ex]) {
-      const [y0, y1] = [COLUMNS.base, COLUMNS.top];
-      const h = y1 - y0;
-      lathe(
-        out,
-        [
-          [0, 0],
-          [SHAFT_R + 0.12, 0],
-          [SHAFT_R + 0.12, 0.18],
-          [SHAFT_R, 0.34],
-          [SHAFT_R, h - 0.5],
-          [SHAFT_R + 0.08, h - 0.36],
-          [SHAFT_R + 0.3, h - 0.1],
-          [SHAFT_R + 0.3, h],
-          [0, h],
-        ],
-        2,
-        [x, y0, z],
-        C.steel,
-        -1,
-        UP,
-        1,
-        10,
-      );
-      ring(out, SHAFT_R + 0.06, 0.07, 2, [x, y0 + 0.3, z], UP, C.gold, GILT);
-      ring(out, SHAFT_R + 0.1, 0.08, 2, [x, y1 - 0.45, z], UP, C.gold, GILT);
-      // The brazier: a gold bowl on the head, its fire glowing in it.
-      lathe(
-        out,
-        [
-          [0, 0],
-          [0.3, 0],
-          [0.45, 0.25],
-          [BRAZIER.r, 0.55],
-          [BRAZIER.r + 0.06, 0.62],
-          [BRAZIER.r - 0.1, 0.62],
-          [0, 0.45],
-        ],
-        2,
-        [x, y1, z],
-        C.gold,
-        GILT,
-        UP,
-        1,
-        6,
-      );
-      lathe(
-        out,
-        [
-          [0, 0],
-          [BRAZIER.r - 0.12, 0],
-          [0.55, BRAZIER.flame * 0.4],
-          [0.2, BRAZIER.flame * 0.8],
-          [0, BRAZIER.flame],
-        ],
-        1,
-        [x, y1 + 0.5, z],
-        GLOW.fire,
-        -2,
-        UP,
-        1,
-        2,
-      );
-    }
-  }
-};
 
 /** The tower's red band under its top on its three faces seen from the hall, and gold trims over it. */
 const tower = (out: number[], red: number) => {
@@ -225,7 +143,6 @@ const floor = (out: number[], red: number) => {
 
 /** Everything drawn in the hall, `red` the light of the red cloth (shape/textured.ts lightOf()). */
 export const hall = (out: number[], red: number) => {
-  columns(out);
   tower(out, red);
   banners(out, red);
   gates(out);

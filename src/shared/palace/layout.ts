@@ -112,15 +112,22 @@ const gallery: Brush[] = [
   ),
 ];
 
-/** The east columns: a plinth and the shaft's box. */
+/**
+ * Three ghost boxes inscribed in the round plinth of radius r round (x, z): a middle one and one
+ * either side of it on z, their corners on the circle.
+ */
+const round = (x: number, z: number, r: number, h: number): Brush[] => {
+  const [a, b] = [r * Math.cos(Math.PI / 6), r * Math.sin(Math.PI / 6)];
+  return [
+    box([x - a, 0, z - b], [x + a, h, z + b], TEX.STONE, TEX.STONE, floor),
+    box([x - b, 0, z - a], [x + b, h, z - b], TEX.STONE, TEX.STONE, floor),
+    box([x - b, 0, z + b], [x + b, h, z + a], TEX.STONE, TEX.STONE, floor),
+  ].map(g => ({ ...g, ghost: true }));
+};
+
+/** The east columns: the round plinth's boxes and the shaft's box. */
 const columns: Brush[] = COLUMNS.at.flatMap(([x, z]) => [
-  box(
-    [x - COLUMNS.plinth, 0, z - COLUMNS.plinth],
-    [x + COLUMNS.plinth, COLUMNS.base, z + COLUMNS.plinth],
-    TEX.STONE,
-    TEX.STONE,
-    floor,
-  ),
+  ...round(x, z, COLUMNS.plinth, COLUMNS.base),
   {
     ...box(
       [x - COLUMNS.shaft, COLUMNS.base, z - COLUMNS.shaft],
@@ -130,14 +137,31 @@ const columns: Brush[] = COLUMNS.at.flatMap(([x, z]) => [
       dark,
     ),
     slick: true,
-    // Drawn as a round column round its box (client/palace/hall.ts).
+    // Drawn as a fluted column round its box (client/palace/hall.ts).
     ghost: true,
   },
 ]);
 
-/** A low block of cover, [x0, x1, z0, z1]. */
-const low = ([x0, x1, z0, z1]: [number, number, number, number]): Brush =>
-  box([x0, 0, z0], [x1, COVER.h, z1], TEX.STONE, TEX.STONE, floor);
+/**
+ * A low block of cover over [x0, x1, z0, z1], drawn with round ends (client/palace/dress.ts):
+ * ghosts, a middle box between the ends' centres across the whole width, and a box into each round
+ * end 0.7 of its radius wide and deep, its corners on the circle.
+ */
+const low = ([x0, x1, z0, z1]: [number, number, number, number]): Brush[] => {
+  const along = x1 - x0 >= z1 - z0;
+  const r = (along ? z1 - z0 : x1 - x0) / 2;
+  const [c, h] = [along ? (z0 + z1) / 2 : (x0 + x1) / 2, COVER.h];
+  const [l0, l1] = along ? [x0, x1] : [z0, z1];
+  const span = (a: number, b: number, w: number): Brush =>
+    along
+      ? box([a, 0, c - w], [b, h, c + w], TEX.STONE, TEX.STONE, floor)
+      : box([c - w, 0, a], [c + w, h, b], TEX.STONE, TEX.STONE, floor);
+  return [
+    span(l0 + r, l1 - r, r),
+    span(l0 + 0.3 * r, l0 + r, 0.7 * r),
+    span(l1 - r, l1 - 0.3 * r, 0.7 * r),
+  ].map(g => ({ ...g, ghost: true }));
+};
 
 /** The east guards' rostrum. */
 const rostrum = box(
@@ -227,8 +251,8 @@ export const BRUSHES: Brush[] = [
   ...terrace,
   ...gallery.flatMap(pair),
   ...columns.flatMap(pair),
-  ...COVER.middle.map(low),
-  ...COVER.east.map(low).flatMap(pair),
+  ...COVER.middle.flatMap(low),
+  ...COVER.east.flatMap(low).flatMap(pair),
   ...pair(rostrum),
   ...bunker,
   tower,

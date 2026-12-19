@@ -1,3 +1,4 @@
+import { ROLE } from '../../shared/kit';
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import type { WorldDef } from '../../shared/world';
@@ -135,4 +136,27 @@ export const warmSteps = (
     // The super armour's gold shell (boons/: plateMesh()), built on the first one in view before.
     plate(new Verts(), ORIGIN, 0, []);
   },
+];
+
+/**
+ * What a character screen's picture of `role` in `build` draws at the level `lod`, and nothing
+ * else, as steps (hud/lobby.ts): the textures, the skin's armour recipe at that level, the ninja's
+ * guard, the xenomorph's skin and pieces, the Hunter's models (portrait() warms them whole). The
+ * screen runs these before its first picture and the rest of warmSteps() after it (the user,
+ * 2026-12-19: the picture took seconds, waiting for every class's and weapon's builds). What is
+ * left (the held weapon, a rank's armour) is built by the picture's own frame.
+ */
+export const pictureSteps = (role: number, build: number, lod: number): Step[] => [
+  () => void textures(),
+  plating,
+  ...(role === ROLE.HUNTER ? arms.hunterSteps() : []),
+  ...(role === ROLE.XENO
+    ? [
+        () => void beast(lod),
+        () => kit.xeno.partsOf(lod).forEach(({ key, make }) => mesh(key, o => make(o, ORIGIN, ID))),
+      ]
+    : [() => preparing(body(lod, build, role === ROLE.NINJA), lod > 2)]),
+  ...(role === ROLE.NINJA
+    ? [() => kit.ninja.mask(new Verts(), ORIGIN, ID, 0, undefined, false, undefined, lod > 2)]
+    : []),
 ];

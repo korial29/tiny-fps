@@ -59,7 +59,19 @@ export * from './render/types';
 export * from './render/shots';
 
 /** `d` is the map's own scenery (decor()): without it, Tranquility and Landfall draw their brushes only. */
-export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE): Renderer => {
+/** The pixel mode's chunk (render/pixel/), which Renderer.pixel() loads: fetched ahead, it is in by then. */
+export const loadPixel = () => import('./render/pixel/pixel');
+
+/**
+ * `warm`: false leaves the builds of warmSteps() to the caller, who runs them in tasks of its own
+ * after the first picture (the character screen, hud/lobby.ts).
+ */
+export const createRenderer = (
+  canvas: HTMLCanvasElement,
+  world: World,
+  d = BARE,
+  warm = true,
+): Renderer => {
   // Before the builds below: with no WebGL2 they would be seconds for nothing.
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false });
   if (!gl) {
@@ -76,7 +88,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const S = createSession();
   // The runners' skins, armour, cuts, hair and the xenomorph, built now (warmSteps()): a frame of
   // the match would stall on them. Done already when play/entry.ts ran the steps one task each.
-  warmSteps(undefined, false, world.def).forEach(through);
+  if (warm) {
+    warmSteps(undefined, false, world.def).forEach(through);
+  }
   /** Another build's skins and armour, as a runner of it comes (wear()). */
   const dressed = (build: number) => outfit(build).forEach(through);
   const size = () => backing(canvas.clientWidth, canvas.clientHeight, devicePixelRatio);
@@ -542,7 +556,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       }),
     portrait: (into, p, build, color, look, shot) => portrait(into, p, build, color, look, shot),
     // Its own chunk (render/pixel/), loaded on the first call: the calls land in their order.
-    pixel: on => import('./render/pixel/pixel').then(m => void (marks = m.pixel(gl, T, P, on))),
+    pixel: on => loadPixel().then(m => void (marks = m.pixel(gl, T, P, on))),
     destroy() {
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);

@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { drive, stepwise } from './tasks';
+import { createQueue, drive, stepwise } from './tasks';
 import { body } from '../skin/pose';
 import { prepare, preparing } from '../armor/wear';
 import { plates, plating } from './textures';
-import { warmSteps } from '../render';
+import { pictureSteps, warmSteps } from '../render';
+import { ROLE } from '../../shared/kit';
 
 describe('stepwise, long work a task at a time', () => {
   /** The page's clock, ms: a step moves it on by what it takes. */
@@ -65,6 +66,25 @@ describe('stepwise, long work a task at a time', () => {
     expect(done).not.toHaveBeenCalled();
   });
 
+  it('queues steps, and runs those put first ahead of the rest, even one half done', () => {
+    const seen: string[] = [];
+    let left = 2;
+    const done = vi.fn(() => seen.push('done'));
+    const q = createQueue();
+    q.add([() => (seen.push('a'), --left > 0), () => void seen.push('b')]);
+    // A task's budget a step: the page has its turn between two.
+    vi.spyOn(performance, 'now').mockImplementation(() => (clock += 5));
+    vi.advanceTimersByTime(0);
+    q.first([() => void seen.push('x')], done);
+    vi.runAllTimers();
+    expect(seen).toEqual(['a', 'x', 'done', 'a', 'b']);
+    expect(done).toHaveBeenCalledOnce();
+    // Woken again once idle.
+    q.add([() => void seen.push('c')]);
+    vi.runAllTimers();
+    expect(seen.at(-1)).toBe('c');
+  });
+
   it('drives a generator to what it returns, a part a task', async () => {
     function* parts() {
       yield;
@@ -101,5 +121,11 @@ describe('the warm-up, step by step', () => {
   it('lists the own body’s close armour for a match, and the Hunter for the character screen', () => {
     expect(warmSteps(0).length).toBe(warmSteps().length + 1);
     expect(warmSteps(undefined, true).length).toBeGreaterThan(warmSteps().length);
+  });
+
+  it('lists for a class’s picture only a few of the warm-up’s steps, the Hunter’s models for his', () => {
+    const marine = pictureSteps(ROLE.MARINE, 0, 3).length;
+    expect(marine).toBeLessThan(warmSteps().length / 4);
+    expect(pictureSteps(ROLE.HUNTER, 0, 1).length).toBeGreaterThan(marine);
   });
 });

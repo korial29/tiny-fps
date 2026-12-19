@@ -177,9 +177,11 @@ export const createTactics = (room: Room, map: string) => {
     const up = [0, 1].map(t => players.filter(p => p.info.team === t && !p.state.down).length);
     upNow = up;
     winner = winnerOf(held, up);
-    // The game's score bar shows the seconds held; the winner's at WIN_HOLD ends the match (Rules.scoreLimit).
-    room.ctf.score = [Math.floor(held[0]), Math.floor(held[1])];
+    // The counts stay out of the room's score: each change of it is a 'capture' beat with its sound
+    // on the client (play/beats.ts), one a second; the page's own bar shows them (board.ts). The
+    // winner's score is set once, at WIN_HOLD (Rules.scoreLimit), and the room ends the match.
     if (winner >= 0) {
+      room.ctf.score = [0, 0];
       room.ctf.score[winner] = WIN_HOLD;
     }
     if (ticks % (COMMAND_EVERY * TICK_HZ) === 1) {

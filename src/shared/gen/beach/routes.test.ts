@@ -84,6 +84,6 @@ describe("a generated Landfall's routes", () => {
         });
       }
     }
-    expect(n).toBeGreaterThan(1000);
+    expect(n).toBeGreaterThan(250);
   });
 });

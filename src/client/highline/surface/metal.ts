@@ -5,7 +5,12 @@ import { HS } from './ids';
 import { clamp } from '../../../shared/maths/clamp';
 import { ease } from '../../shape/ease';
 import { fbm, grain, lattice } from './noise';
-import { TILE as M } from '../data';
+import { DRAWN_INK, PLATE_RIVETS, TILE as M } from '../data';
+import { INK_RGB, SEAM } from '../../drawn/data';
+import { ink, inked, line, rivets } from '../../drawn/stroke';
+
+/** Texels a metre of a surface. */
+const T = HS / M;
 
 /**
  * Scratches: `n` short straight strokes drawn once into a tile's worth of weights (0 to 1), each
@@ -121,9 +126,41 @@ export const tread: Layer = (px, o) => {
 /**
  * Painted steel plates of 2 m, near white so the brush tint is their colour: a soft weld between
  * plates with a few chips of primer along it, an orange peel, a chalky mottle, and faint streaks
- * hanging from each plate's top edge.
+ * hanging from each plate's top edge. Drawn over it (the user, 2026-12-19): each seam in brown ink,
+ * with a row of rivets either side.
  */
 export const paint: Layer = (px, o) => {
+  const ik = ink(HS);
+  const [off, pitch, r] = PLATE_RIVETS;
+  for (let a = 0; a < M; a += 2) {
+    line(ik, a * T, 0, a * T, HS, SEAM, 401 + a);
+    line(ik, 0, a * T, HS, a * T, SEAM, 405 + a);
+    for (const side of [-1, 1]) {
+      rivets(
+        ik,
+        (a + side * off) * T,
+        0,
+        (a + side * off) * T,
+        HS,
+        pitch * T,
+        r * T,
+        411 + a + side,
+      );
+      rivets(
+        ik,
+        0,
+        (a + side * off) * T,
+        HS,
+        (a + side * off) * T,
+        pitch * T,
+        r * T,
+        421 + a + side,
+      );
+    }
+  }
+  const drawn = ik.w;
+  const [ir, ig, ib] = INK_RGB;
+  const wk = DRAWN_INK.paint;
   const peel = lattice(256, 181);
   const cloud = fbm(3, 4, 183);
   const streak = lattice(80, 185);
@@ -145,11 +182,28 @@ export const paint: Layer = (px, o) => {
       const ch = seam < 0.03 && chip(u * 256, v * 256) > 0.93 - 0.04 * (1 - seam / 0.03) ? 1 : 0;
       // The butt weld between plates: a soft shadow line, a little proud.
       const weld = ease((seam - 0.009) / (0.002 - 0.009));
-      const k = (0.95 + 0.06 * m) * (0.985 + 0.03 * p) * (1 - 0.18 * st) * (1 - 0.2 * weld);
+      const k = (0.95 + 0.06 * m) * (0.985 + 0.03 * p) * (1 - 0.18 * st) * (1 - 0.08 * weld);
+      const w = drawn[j * HS + i] * wk;
       if (ch) {
-        put(px, o, j * HS + i, 176 * k, 174 * k, 170 * k, 0.7);
+        put(
+          px,
+          o,
+          j * HS + i,
+          inked(176 * k, w, ir),
+          inked(174 * k, w, ig),
+          inked(170 * k, w, ib),
+          0.7,
+        );
       } else {
-        put(px, o, j * HS + i, 240 * k, 240 * k, 238 * k, 0.78 + 0.04 * p + 0.05 * weld);
+        put(
+          px,
+          o,
+          j * HS + i,
+          inked(240 * k, w, ir),
+          inked(240 * k, w, ig),
+          inked(238 * k, w, ib),
+          0.78 + 0.04 * p + 0.05 * weld,
+        );
       }
     }
   }

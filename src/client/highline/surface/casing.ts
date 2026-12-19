@@ -6,7 +6,24 @@ import { HS } from './ids';
 import { clamp } from '../../../shared/maths/clamp';
 import { ease } from '../../shape/ease';
 import { fbm, lattice, len } from './noise';
-import { CASING_PAINT as PAINT, TILE as M } from '../data';
+import { CASING_PAINT as PAINT, DRAWN_INK, TILE as M } from '../data';
+import { INK_RGB, SEAM } from '../../drawn/data';
+import { ink, inked, line } from '../../drawn/stroke';
+
+/** Texels a metre of a surface. */
+const T = HS / M;
+
+/** The seams of panels pw by ph metres drawn in ink (the user, 2026-12-19), from seed s: the weights, a texel after another. */
+const seams = (pw: number, ph: number, s: number) => {
+  const k = ink(HS);
+  for (let a = 0; a < M; a += pw) {
+    line(k, a * T, 0, a * T, HS, SEAM, s + a);
+  }
+  for (let b = 0; b < M; b += ph) {
+    line(k, 0, b * T, HS, b * T, SEAM, s + 10 + b);
+  }
+  return k.w;
+};
 
 /**
  * The texel (i, j) of a sheet-metal surface of panels `pw` by `ph` metres: a dark seam round each
@@ -41,7 +58,7 @@ const sheet = (pw: number, ph: number, pitch: number, seed: number) => {
     let k = tone * (0.95 + 0.07 * m) * (0.985 + 0.03 * p) * (1 - 0.12 * fall);
     let h = 0.7 + 0.04 * p;
     if (seam < 0.006) {
-      k *= 0.45;
+      k *= 0.75;
       h = 0.25;
     } else if (seam < 0.016) {
       // The folded lip of the panel: catches the light.
@@ -59,10 +76,22 @@ const sheet = (pw: number, ph: number, pitch: number, seed: number) => {
 /** The sides: panels 1 m wide by 1 m, screwed every 25 cm. */
 export const casing: Layer = (px, o) => {
   const s = sheet(1, 1, 0.25, 211);
+  const drawn = seams(1, 1, 231);
+  const [ir, ig, ib] = INK_RGB;
+  const wk = DRAWN_INK.casing;
   for (let j = 0; j < HS; j++) {
     for (let i = 0; i < HS; i++) {
       const [k, h] = s(i, j);
-      put(px, o, j * HS + i, PAINT[0] * k, PAINT[1] * k, PAINT[2] * k, h);
+      const w = drawn[j * HS + i] * wk;
+      put(
+        px,
+        o,
+        j * HS + i,
+        inked(PAINT[0] * k, w, ir),
+        inked(PAINT[1] * k, w, ig),
+        inked(PAINT[2] * k, w, ib),
+        h,
+      );
     }
   }
 };
@@ -75,6 +104,9 @@ export const lid: Layer = (px, o) => {
   const s = sheet(1, 2, 1 / 3, 221);
   const wear = fbm(5, 4, 223);
   const scuff = lattice(128, 225);
+  const drawn = seams(1, 2, 241);
+  const [ir, ig, ib] = INK_RGB;
+  const wk = DRAWN_INK.casing;
   for (let j = 0; j < HS; j++) {
     for (let i = 0; i < HS; i++) {
       const u = (i + 0.5) / HS;
@@ -104,13 +136,14 @@ export const lid: Layer = (px, o) => {
       }
       const w = ease((wear(u, v) - 0.55) / (0.75 - 0.55)) * (0.6 + 0.4 * scuff(u * 128, v * 128));
       k *= 1 - 0.2 * w;
+      const d = drawn[j * HS + i] * wk;
       put(
         px,
         o,
         j * HS + i,
-        PAINT[0] * k,
-        PAINT[1] * k,
-        (PAINT[2] - 6 * w) * k,
+        inked(PAINT[0] * k, d, ir),
+        inked(PAINT[1] * k, d, ig),
+        inked((PAINT[2] - 6 * w) * k, d, ib),
         clamp(h - 0.05 * w),
       );
     }

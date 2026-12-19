@@ -4,7 +4,7 @@ import astro from './astro.mjs';
 import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
 import effects from './effects.mjs';
-import { champion6, champion40 } from './champion.mjs';
+import { champion6, champion40, championHunter } from './champion.mjs';
 import { farfoe40, farfoe70 } from './farfoe.mjs';
 import feast from './feast.mjs';
 import highline from './highline.mjs';
@@ -36,6 +36,7 @@ export const TARGETS = {
   farfoe70,
   champion6,
   champion40,
+  'champion-hunter': championHunter,
   astro,
   armor,
   ninja,

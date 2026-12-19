@@ -72,6 +72,8 @@ export type Config = {
     hits?: [number, number][];
     rifle?: boolean;
     champion?: { rank: number; hp: number };
+    /** The foe's class (`role`'s names): a marine when absent. */
+    role?: string;
   };
   /** A survival kind the runner is drawn as (survival/crawler/): the crawler's stand-in. */
   kind?: 'crawler' | 'zombie';

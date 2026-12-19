@@ -116,6 +116,8 @@ const ROLES: Record<string, number> = {
   xeno: ROLE.XENO,
   hunter: ROLE.HUNTER,
 };
+/** The `zap` foe's class. */
+const foeRole = ROLES[cfg.zap?.role ?? ''] ?? ROLE.MARINE;
 let role = cfg.role === undefined ? undefined : (ROLES[cfg.role] ?? ROLE.MARINE);
 const mapKey = cfg.map ?? (role === ROLE.ASTRONAUT ? 'tranquility' : 'highline');
 let body = cfg.body ?? 0;
@@ -264,7 +266,7 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   foe = cfg.zap
     ? ({
         ...STILL,
-        ...spawn(foeId, world, 1, 0, KITS[ROLE.MARINE]),
+        ...spawn(foeId, world, 1, 0, KITS[foeRole]),
         id: foeId,
         x: me.x - Math.sin(me.yaw) * cfg.zap.foe,
         y: me.y,
@@ -293,7 +295,7 @@ const dress = () => {
       [
         foeId,
         {
-          role: ROLE.MARINE,
+          role: foeRole,
           body: 0, // Wearing all his armour, as a match's gilded runner does (armourRank(), net.ts).
           ...(champ && { rank: RANK_MAX }),
         },

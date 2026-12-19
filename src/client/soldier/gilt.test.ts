@@ -10,6 +10,27 @@ import { animate } from './animate';
 import { soldier } from './draw';
 import type { Runner } from './types';
 
+/** A standing runner of `role` wearing the armour of `rank`, drawn at `lod`: his pieces and the runner. */
+const drawn = (role: number, rank: number, lod: number) => {
+  const id = 7;
+  const book = new Map<number, Runner>();
+  const p: PlayerState = { ...STILL, id, x: 0, y: 0, z: 0, vy: 0, yaw: 0, pitch: 0, ground: true };
+  animate(
+    book,
+    [p],
+    1 / 60,
+    undefined,
+    undefined,
+    [],
+    new Map([[id, 0]]),
+    new Map([[id, { role, rank }]]),
+  );
+  const gpu: Pieces = [];
+  const out = new Verts();
+  soldier(out, book.get(id)!, [0.2, 0.4, 0.9], lod, false, true, gpu);
+  return { gpu, runner: book.get(id)!, floats: out.length };
+};
+
 /** The pieces a standing runner of `role` wearing the armour of `rank` puts in the store at `lod`. */
 const piecesOf = (role: number, rank: number, lod: number) => {
   const id = 7;
@@ -52,6 +73,22 @@ describe("a champion's gilt pieces", () => {
       }
     });
   }
+
+  // The Hunter's plates, bracers and mask are pieces of their own on his joints (hunterRig()),
+  // and near, where they bend, bands drawn in the stream whose floats his runner keeps.
+  it("are the Hunter's armour alone, as pieces and as bands", () => {
+    for (const lod of [0, 1]) {
+      const { gpu, runner, floats } = drawn(ROLE.HUNTER, RANK_MAX, lod);
+      expect(gpu.filter(d => d.g).length).toBeGreaterThan(4);
+      expect(gpu.filter(d => !d.g).length).toBeGreaterThan(4);
+      const runs = runner.gilt ?? [];
+      expect(runs.length > 0).toBe(lod > 0);
+      for (let i = 0; i < runs.length; i += 2) {
+        expect(runs[i]).toBeLessThan(runs[i + 1]);
+        expect(runs[i + 1]).toBeLessThanOrEqual(i + 2 < runs.length ? runs[i + 2] : floats);
+      }
+    }
+  });
 
   it('are none on a rank-1 marine, who wears no armour', () => {
     expect(piecesOf(ROLE.MARINE, 1, 1).filter(d => d.g)).toEqual([]);

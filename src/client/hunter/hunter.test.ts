@@ -128,7 +128,9 @@ it('cuts the Hunter into joint pieces that rebuild his model at rest', () => {
   const drawn = [...pieces, ...bands].reduce((n, piece) => n + piece.vertices.length, 0);
   expect(drawn).toBe(total);
   // The spine, the shoulders, hips, knees, ankles, balls of the feet and elbows bend smoothly.
-  expect(bands.length).toBe(14);
+  // Six of them twice: the suit's and the armour's (GILT), gilt apart on a champion.
+  expect(bands.filter(b => !b.gilt).length).toBe(14);
+  expect(bands.filter(b => b.gilt).length).toBe(6);
   const at: [number, number, number] = [2, 1, -4];
   const pose = solve(rest(at, 0.7));
   const joints = hunterPose(pose.pos, pose.rot, at, 0.7);

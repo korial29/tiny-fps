@@ -27,7 +27,8 @@ export interface Draw {
   w?: boolean | 3;
   /**
    * Gilt: a piece of the rank's armour (armor/rank/: the plates, the pads and bells, the combat
-   * helmet, the hachigane, the crotch plate), the one part of a champion drawn in gold (the user,
+   * helmet, the hachigane, the crotch plate; the Hunter's plates, bracers and mask, hunterRig()
+   * GILT), the one part of a champion drawn in gold (the user,
    * 2026-12-19: "juste les pièces d'armure en doré"; fill.ts).
    */
   g?: boolean;

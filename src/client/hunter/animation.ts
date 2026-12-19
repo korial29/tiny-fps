@@ -129,6 +129,8 @@ export interface HunterPiece {
   painted?: Run;
   /** His zombie's (hunter()'s `talon`): its own mesh in the store. */
   talon?: boolean;
+  /** Of his armour (GILT): the one part of a champion drawn in gold (Draw.g). */
+  gilt?: boolean;
   /** The talons of one hand: their vertices not grown yet, as `vertices` are grown (survival/rise/). */
   stub?: number[];
   vertices: number[];
@@ -235,6 +237,8 @@ export interface HunterBand {
   w: Float32Array;
   /** As a piece's. */
   painted?: Run;
+  /** As a piece's: its armour's triangles, apart from the suit's across the same bend. */
+  gilt?: boolean;
 }
 
 /** The Hunter's rigid pieces and, near, his blended joint bands. */
@@ -294,6 +298,12 @@ export const shareOf = (p: Vec3, k: number) => {
 /** Whether a part's skin bends at its joints: the anatomy and the soft leg kit, not the knee cap. */
 export const BENDY =
   /^(Marine anatomy|Right arm|Chest net|Arm net|Yoke|Shoulder plates|Thigh net|Leg straps|Shin plates|Shin seams|Ankle cuff|Boot lames|Boot side)/;
+/**
+ * His armour and helmet (the user, 2026-12-19: a champion's "pièces d'armure et casque" alone in
+ * gold): the plates, the bracers, the mask; his suit, skin, nets, belt, boots and weapons are not.
+ */
+export const GILT =
+  /^(Rib guard|Shoulder plates|Shin plates|Shin seams|Patella|Blade cuff|Left bracer|Cranial shell|Visor grille|Mandible shell|Swept temple rail|Temple optics|Rangefinder)/;
 /** The rigs by level of detail, his zombie's three levels on. */
 export const rigs: Partial<Record<number, HunterRig>> = {};
 
@@ -315,7 +325,8 @@ export const hunterRig = (
     return rigs[at]!;
   }
   const pieces = new Map<number, HunterPiece>();
-  const bands = BENDS.map(() => ({
+  // Two bands a bend, the suit's and the armour's (GILT): the same triangles, gilt apart.
+  const bands = [...BENDS, ...BENDS].map(() => ({
     vertices: [] as number[],
     w: [] as number[],
     painted: undefined as Run | undefined,
@@ -326,6 +337,7 @@ export const hunterRig = (
     }
     const stub = name === 'Talons' ? kit.hunter.stubs[lod] : undefined;
     const thin = name.startsWith('Temple') || name === 'Rangefinder';
+    const gilt = GILT.test(name);
     const bendy = lod > 0 && BENDY.test(name);
     // Far, the strips are one with the belt, rigid on the pelvis.
     const strip =
@@ -377,12 +389,14 @@ export const hunterRig = (
           }
         }
         if (band >= 0) {
+          const e = band;
+          band += gilt ? BENDS.length : 0;
           if (PAINTED.has(name)) {
             bands[band].painted = runTo(bands[band].painted, bands[band].w.length);
           }
           for (let n = 0; n < 3; n++) {
             bands[band].vertices.push(...v.slice(i + n * STRIDE, i + (n + 1) * STRIDE));
-            bands[band].w.push(shareOf(corners[n], band));
+            bands[band].w.push(shareOf(corners[n], e));
           }
           continue;
         }
@@ -397,7 +411,8 @@ export const hunterRig = (
         4 * +cannon +
         8 * +disc +
         (strip ? 1000 * (strip.i + 1) : 0) +
-        (stub ? 1e5 : 0);
+        (stub ? 1e5 : 0) +
+        (gilt ? 1e6 : 0);
       let piece = pieces.get(key);
       if (!piece) {
         pieces.set(
@@ -409,6 +424,7 @@ export const hunterRig = (
             cannon,
             disc,
             strip,
+            ...(gilt && { gilt }),
             vertices: [],
             ...(stub && { stub: [] }),
           }),
@@ -446,11 +462,12 @@ export const hunterRig = (
       .map(k => Object.assign(pieces.get(k)!, talon ? { talon } : {})),
     bands: bands
       .map((band, k) => ({
-        a: BENDS[k][0],
-        b: BENDS[k][1],
+        a: BENDS[k % BENDS.length][0],
+        b: BENDS[k % BENDS.length][1],
         vertices: Float32Array.from(band.vertices),
         w: Float32Array.from(band.w),
         painted: band.painted,
+        ...(k >= BENDS.length && { gilt: true }),
       }))
       .filter(band => band.w.length > 0),
   });

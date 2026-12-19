@@ -235,14 +235,29 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         const gold = S.gilded.has(p.id);
         if (flash || p.fury || gold) {
           // A champion's armour pieces alone in gold (Draw.g, the user, 2026-12-19); the whole of
-          // a xenomorph, who wears none, and of a Hunter, whose plates are one piece with his body
-          // on each joint (hunterRig()): else nothing of theirs would show it.
-          const role = runners.get(p.id)!.look?.role;
-          const whole = gold && (role === ROLE.XENO || role === ROLE.HUNTER);
+          // a xenomorph, who wears none, else nothing of it would show it. A Hunter's bands of
+          // armour are drawn in the stream: their floats are his runner's `gilt` (hunterRig()).
+          const r = runners.get(p.id)!;
+          const role = r.look?.role;
+          const whole = gold && role === ROLE.XENO;
           const bare = LIT[+flash | (+!!p.fury << 1) | (+whole << 2)];
           const lit = LIT[+flash | (+!!p.fury << 1) | (+gold << 2)];
-          if (v.length > start && (flash || p.fury || whole)) {
-            glowRanges.push([start, v.length, ...bare]);
+          const glows = flash || p.fury || whole;
+          let at = start;
+          if (gold && role === ROLE.HUNTER && r.gilt) {
+            for (let i = 0; i < r.gilt.length; i += 2) {
+              const [a, b] = [r.gilt[i], r.gilt[i + 1]];
+              if (glows && a > at) {
+                glowRanges.push([at, a, ...bare]);
+              }
+              if (b > a) {
+                glowRanges.push([a, b, ...lit]);
+              }
+              at = b;
+            }
+          }
+          if (v.length > at && glows) {
+            glowRanges.push([at, v.length, ...bare]);
           }
           for (let i = firstPiece; i < pieces.length; i++) {
             glowPieces[i] = pieces[i].g ? lit : bare;

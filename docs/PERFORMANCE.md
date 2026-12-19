@@ -555,7 +555,10 @@ deferred.
 5. **Nothing over a few milliseconds in a frame of a match.** Anything built lazily on first use
    (skins, armour recipes, a model's mesh) is prepared when the map loads: `createRenderer()` for the
    man, `Renderer.wear()` for a build that appears in the roster. Time the first draw of what you add,
-   not only the steady state.
+   not only the steady state. Always preload when it pays (the user, 2026-12-19): any piece whose
+   first build takes over about 1 ms, or of which several can be built in one frame (a spawn), is
+   warmed at load or in idle time. Warm only what the room can show (a ranked room's armour by
+   rank and team colour, nothing of it elsewhere), from the lazy chunk that owns it.
 6. **Write into the frame's `Verts`, never a new array.** A model takes `out: Out` (`number[] |
    Verts`, `verts.ts`): `out.push(...)` for a few numbers, and for many, `const a = room(out, n)`
    (room for `n` numbers more), writes `a[w++] = …` from `w = out.length`, then `out.length = w`.

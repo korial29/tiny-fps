@@ -162,10 +162,10 @@ export const gear = (d: Dress) => {
   if (helmed) {
     const fine = Math.min(lod, 2);
     rigid(
-      `combat ${fine} ${plate ?? WHITE}`,
+      `combat ${fine} ${plate ?? WHITE} ${build ? 1 : 0}`,
       s.pos[J.HEAD],
       s.rot[J.HEAD],
-      (o, a, q) => helmetOn(o, a, q, plate ?? WHITE, fine),
+      (o, a, q) => helmetOn(o, a, q, plate ?? WHITE, fine, build),
       build ? HEAD_SCALE : 1,
       true,
     );

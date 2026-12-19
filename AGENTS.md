@@ -294,6 +294,16 @@ Two kinds of measure (the user, 2026-12-19):
 Recover a drop the feature check finds in the same change and consult the
 user about any remaining increase.
 
+Preload 3D pieces when it pays (the user, 2026-12-19). A mesh built on first
+sight (a cached builder: a helmet, an armour piece, a skin, a held prop)
+must be built while the match loads or in idle time, never in the frame it
+first shows. This applies when its first build takes over about 1 ms, or
+when several builds can land in one frame (a spawn, a roster joining). Warm
+up only what the room can show (its rules, roster and team colours). Warm
+up from the lazy chunk that owns the piece, never from the main entry.
+Time the first build before and after, and say it in the PR
+([rule 5](docs/PERFORMANCE.md#rules-for-every-change)).
+
 What a measure the user starts looks at (the user, 2026-12-18):
 
 - Measure where the game lags, in the pixel mode's Fine grain (the default):

@@ -24,4 +24,10 @@ export const overview: {
   at?: () => Overview | undefined;
   /** Called while a view is on, after the camera, with the runners the frame draws and the own player (the page's markers). */
   seen?: (others: readonly PlayerState[], me: PlayerState | undefined) => void;
+  /**
+   * The own player's input of each fixed step, in place of the keys and the mouse while it gives
+   * one (the page's bot drives the hero): predicted and sent as a typed one, so the host and the
+   * prediction agree. Absent or undefined: the player's own.
+   */
+  drive?: () => { keys: number; yaw: number; pitch: number } | undefined;
 } = {};

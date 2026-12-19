@@ -123,6 +123,7 @@ export const thinking = {
           catchUp(this, p);
         }
         const me = others[index];
+        const order = this.orders.get(p.info.id);
         const i = p.bot.think({
           me,
           // The Dictator on his throne is nobody's target (room/boss.ts).
@@ -131,7 +132,8 @@ export const thinking = {
           world: this.world,
           balls: this.balls,
           clouds: this.clouds,
-          errand: errands.get(p.info.id),
+          // An ordered bot runs no errand: its commander's spot first (bot/order.ts).
+          errand: order ? undefined : errands.get(p.info.id),
           // An escort drives no car away from its owner.
           car: escort ? undefined : this.carOf(p),
           // Seat 1 beside a mate: none for an escort, nor with no team (deathmatch).
@@ -149,6 +151,7 @@ export const thinking = {
           ...(vip ? { vip } : {}),
           ...(boss ? { boss } : {}),
           ...(escort ? { lead: others.find(o => o.id === p.escort) } : {}),
+          ...(order ? { order } : {}),
         });
         p.seq = ((p.seq ?? -1) + 1) & 0xffff;
         // Built only for a bot someone watches.

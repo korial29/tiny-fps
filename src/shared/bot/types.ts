@@ -9,6 +9,7 @@ import type { World } from '../world';
 import type { AssaultSight } from './assault';
 import type { HitSight } from './assassination';
 import type { BossSight } from './boss';
+import type { Order } from './order';
 import type { ZoneSight } from './zone';
 import type { VipSight } from './vip';
 
@@ -66,6 +67,8 @@ export interface Sight {
   assault?: AssaultSight;
   /** The Dictator's fight: its phase, who he is, his places and the map's spots (bot/boss/). */
   boss?: BossSight;
+  /** A commander's order (bot/order.ts, the tactics page): its goal instead of the flags'. Absent, none. */
+  order?: Order;
 }
 
 export type Intent = { keys: number; yaw: number; pitch: number };

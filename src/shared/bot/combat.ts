@@ -283,9 +283,10 @@ export class BotCombat extends BotMove {
       );
       // Escort (bot/vip/): blue counts the VIP VIP_FIRST of its sight nearer, red a foe within NEAR
       // of him VIP_GUARD of it.
+      // The enemy a commander's order names comes first (bot/order.ts).
       const score =
         this.favour(s, o, d, range) +
-        (o.id === carrier
+        (o.id === carrier || o.id === s.order?.foe
           ? d - range
           : o.id === vip?.id
             ? d - range * VIP_FIRST

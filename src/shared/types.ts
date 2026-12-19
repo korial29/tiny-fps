@@ -622,6 +622,19 @@ export interface Snapshot {
    * nobody); `score` is then each team's whole seconds held. Absent: the room plays another mode.
    */
   zone?: number;
+  /** The Dictator's fight (boss/): its phase, wave, guards standing and his health. Absent: another mode. */
+  boss?: BossState;
+}
+
+/**
+ * The Dictator's fight as a snapshot carries it (boss/, protocol/boss.ts): its PHASE (1 to 3), phase
+ * 1's wave (0 to 3) and the guards of it standing (15 at most), and his health (BOSS_HP to 0).
+ */
+export interface BossState {
+  phase: number;
+  wave: number;
+  left: number;
+  hp: number;
 }
 
 /** The orbital station's mission as a snapshot carries it: the PHASE, the team that armed it (31 at most), whole seconds left in the phase (127 at most). */

@@ -22,6 +22,7 @@ import { lairsOf } from '../survival/lairs';
 import { isZombie } from '../survival/crawler/kits';
 import { crawlerKeys } from '../survival/crawler/latch';
 import { vipKeys } from './vip';
+import { aloof, bossKeys, levy } from './boss';
 import { alongOf } from '../vip/route';
 import { zombies } from '../survival/crawler/zombie';
 import { MODE, NOBODY } from '../types';
@@ -96,7 +97,8 @@ export const thinking = {
         }
       }
     }
-    const survival = isSurvival(this.rules);
+    // Survival's bots, and both sides against the Dictator, hunt the nearest foe (bot/goal.ts).
+    const survival = isSurvival(this.rules) || !!this.ctf.boss;
     for (const [index, p] of players.entries()) {
       if (p.bot) {
         const escort = isEscort(p);
@@ -106,7 +108,8 @@ export const thinking = {
         const me = others[index];
         const i = p.bot.think({
           me,
-          others: others.filter(o => o !== me),
+          // The Dictator on his throne is nobody's target (room/boss.ts).
+          others: others.filter(o => o !== me && !aloof(this, o.id)),
           flags: this.ctf.flags,
           world: this.world,
           balls: this.balls,
@@ -140,7 +143,8 @@ export const thinking = {
         // A crawler in its leap, or stunned after it, steers nothing, and it fights with its leaps
         // alone (survival/crawler/latch.ts); a zombie rising from the body does not even turn.
         // Escort's VIP never fights, and stops unescorted (room/vip.ts).
-        const keys = vipKeys(this, p, crawlerKeys(this, p, i.keys));
+        // The Dictator plays the keys his phase leaves him (room/boss.ts).
+        const keys = bossKeys(this, p, vipKeys(this, p, crawlerKeys(this, p, i.keys)));
         const still = p.state.rise ? { yaw: p.state.yaw, pitch: p.state.pitch } : {};
         this.apply(p, onWire({ ...i, ...still, keys, seq: p.seq, view: this.ticks & 0xffff }));
       }
@@ -173,12 +177,16 @@ export const thinking = {
    * that are up and carry no flag, when that ship stands free on its pad; one in the station keeps
    * guard while its own team's strike counts down. A bot in its ship or in the station with no
    * errand goes home. Landfall's bunker is walked to (room/bunker.ts). No errand in deathmatch nor
-   * in king of the hill, where the zone is all a bot goes for (bot/zone/), nor in assassination or escort.
+   * in king of the hill, where the zone is all a bot goes for (bot/zone/), nor in assassination, escort or the Dictator's fight.
    * None to arm a button its team has used, none for a xenomorph (the user, 2026-12-11: armable()).
    */
   errands(this: Room, players: Player[]): Map<number, Errand> {
     const def =
-      isDeathmatch(this.rules) || isZone(this.rules) || this.ctf.hit || this.ctf.vip
+      isDeathmatch(this.rules) ||
+      isZone(this.rules) ||
+      this.ctf.hit ||
+      this.ctf.vip ||
+      this.ctf.boss
         ? undefined
         : this.world.def.station;
     if (def?.kind === 'bunker') {
@@ -472,6 +480,11 @@ export const thinking = {
   fill(this: Room, want: number = this.wanted()): void {
     if (isSurvival(this.rules)) {
       this.muster(want);
+      return;
+    }
+    // The Dictator's fight has its own sides: his, and red's bots beside the people (room/boss.ts).
+    if (this.ctf.boss) {
+      levy(this);
       return;
     }
     dismiss(this);

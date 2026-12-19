@@ -13,6 +13,7 @@ import { acidless } from '../survival/crawler/kits';
 import { shielded } from '../survival/crawler/latch';
 import { officerKit } from '../assassination';
 import { vipKit } from '../vip';
+import { bossBlow } from './boss';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -219,7 +220,8 @@ export const harming = {
       );
     }
     const standing = !foe.state.down;
-    if ((foe.state.hp -= Math.max(0, hp - armor)) > 0) {
+    // The Dictator's health is his own pool (room/boss.ts): his body's goes only when it runs out.
+    if ((foe.state.hp -= bossBlow(this, foe, Math.max(0, hp - armor))) > 0) {
       return false;
     }
     [foe.graze, foe.bruise, foe.blows, foe.halves] = [0, 0, 0, 0];

@@ -4,6 +4,7 @@ import { NADE_HP, NADE_R } from '../../shared/constants/guns';
 import { DEATHMATCH_TIME, FRAG_LIMIT } from '../../shared/deathmatch';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
 import { ESCORT_R, ESCORT_TIME, VIP_DOWNS } from '../../shared/vip/data';
+import { BOSS_TIME, WAVES } from '../../shared/boss/data';
 import type { GameMode } from '../../shared/mode';
 import { ZONE_SCORE, ZONE_TIME } from '../../shared/zone/data';
 import { XENO_HP } from '../../shared/constants/health';
@@ -143,6 +144,13 @@ export const ESCORT_GOAL = [
   'He has double health, shown under his name, and comes back where he fell.',
 ];
 
+/** The title screen's words on the Dictator's fight (boss/), in place of GOAL's. */
+export const BOSS_GOAL = [
+  `The Dictator watches from his throne while his guards attack in ${WAVES.length} waves.`,
+  'Then he comes down to fight with the saber, and falls back to his bunker to fire rockets.',
+  `Bring his health to nothing within ${BOSS_TIME / 60} minutes. His guards and he never come back.`,
+];
+
 /**
  * Each game mode's box on the title screen: its short name, its name and its rules in a few lines;
  * `ranked` as rolesOf()'s. A Record over GameMode, so that a new mode fails to compile until it has
@@ -160,6 +168,7 @@ export const modeGoal = (
       zone: ['KOH', 'King of the hill', ZONE_GOAL],
       assassination: ['ASN', 'Assassination', ASSASSINATION_GOAL],
       escort: ['ESC', 'Escort', ESCORT_GOAL],
+      boss: ['DIC', 'The Dictator', BOSS_GOAL],
     } satisfies Record<GameMode, [string, string, string[]]>
   )[mode];
 

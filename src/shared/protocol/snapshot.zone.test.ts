@@ -1,6 +1,6 @@
 // King of the hill on the wire (protocol/zone.ts): the holder in a byte of its own after the flags,
 // each team's whole seconds held in the score bytes. A capture the flag frame keeps master's bytes
-// (as of 94c9f428) but for that one byte, 0.
+// (as of 94c9f428) but for that byte, 0, and the Dictator's after it (protocol/boss.ts).
 import { describe, expect, it } from 'vitest';
 import { FLAG } from '../types';
 import type { Snapshot } from '../types';
@@ -11,6 +11,7 @@ import { SNAP_HEAD, SNAP_MATCH, SNAP_PLAYER } from './constants';
 import { decodeSnapshot } from './decode';
 import { encodeSnapshot } from './encode';
 import { SNAP_ZONE } from './zone';
+import { SNAP_BOSS } from './boss';
 
 const frame = (over: Partial<Snapshot> = {}): Snapshot => ({
   tick: 7,
@@ -67,7 +68,7 @@ describe('snapshot: king of the hill', () => {
     });
   });
 
-  it('keeps a capture the flag frame byte for byte as master wrote it, but the zone’s 0 after the flags', () => {
+  it('keeps a capture the flag frame byte for byte as master wrote it, but the zone’s and the Dictator’s 0 after the flags', () => {
     for (const [s, m] of [
       [frame(), MASTER.idle],
       [busy, MASTER.busy],
@@ -75,8 +76,11 @@ describe('snapshot: king of the hill', () => {
       const all = bytes(encodeSnapshot(s));
       const head = SNAP_HEAD + m.players * SNAP_PLAYER;
       const tail = all.slice(head);
-      expect(tail[m.flagsEnd]).toBe(0);
-      expect([...tail.slice(0, m.flagsEnd), ...tail.slice(m.flagsEnd + SNAP_ZONE)]).toEqual(m.tail);
+      expect(tail.slice(m.flagsEnd, m.flagsEnd + SNAP_ZONE + SNAP_BOSS)).toEqual([0, 0]);
+      expect([
+        ...tail.slice(0, m.flagsEnd),
+        ...tail.slice(m.flagsEnd + SNAP_ZONE + SNAP_BOSS),
+      ]).toEqual(m.tail);
       expect(decodeSnapshot(encodeSnapshot(s))!).not.toHaveProperty('zone');
     }
   });

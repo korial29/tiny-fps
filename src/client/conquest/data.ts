@@ -246,6 +246,9 @@ export const BOTS: Readonly<Record<GameMode, readonly number[]>> = {
   zone: [4, 6, 8], // king of the hill, two teams as in capture the flag
   assassination: [4, 6, 8], // two teams, the officer among the defenders
   escort: [4, 6, 8], // two teams, the VIP among the escorts (the uprising's, in teams)
+  // The Dictator's fight (boss/, not in the conquest until its step 5): red's side, the player and
+  // half of these as bots; the Dictator and his guards come on top.
+  boss: [4, 4, 4],
 };
 
 /**

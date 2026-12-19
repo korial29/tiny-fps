@@ -1,18 +1,35 @@
 // A bot's rides in a rover (valet.ts), over its goals (goal.ts): at the wheel of a free car along
-// its own way.
+// its own way, or in seat 1 beside a mate at the wheel (bot/lift/).
 import type { Vec3 } from '../nav';
-import { MODE } from '../types';
-import type { PlayerState } from '../types';
+import { norm } from '../physics';
+import { KEY, MODE } from '../types';
+import type { PlayerState, Rover } from '../types';
 import { driver, roadOf } from '../valet';
+import { WALK_TURN } from './constants';
+import { turn } from './geometry';
 import { BotGoal } from './goal';
+import { headingOf } from './lift';
+import { LIFT } from './lift/data';
 import type { Intent, Sight } from './types';
+
+const { FORWARD, BACK, LEFT, RIGHT, JUMP, SPRINT, DASH, CROUCH, USE } = KEY;
+/** The keys a seated body has no use for: it neither walks nor steers, and USE would get it out. */
+const MOVES = FORWARD | BACK | LEFT | RIGHT | JUMP | SPRINT | DASH | CROUCH | USE;
 
 export class BotRide extends BotGoal {
   /**
    * Its rides (valet.ts): to a free rover on a long way, at its wheel along its own way, out where
-   * the way turns to a leg. None when it is on foot and goes its way.
+   * the way turns to a leg. In seat 1 of a mate's car (bot/lift/), or on its way to one. None when
+   * it is on foot and goes its way.
    */
   protected ride(s: Sight, p: PlayerState, goal: Vec3, t: number): Intent | undefined {
+    if (p.mode === MODE.RIDE && s.lift?.rider === this.id) {
+      return this.passenger(s, s.lift, goal, t);
+    }
+    if (this.lift.left(t)) {
+      // Out of the mate's car: a new way from where it lands.
+      this.goal = undefined;
+    }
     if (driver(p, s.car, this.id)) {
       if (!this.riding) {
         // The way it was on led to the car: a new one, to where it goes.
@@ -42,6 +59,7 @@ export class BotRide extends BotGoal {
     }
     if (
       p.mode !== MODE.RIDE &&
+      !this.lift.board &&
       this.why !== 'flag home' &&
       // Not on an errand to the station: Landfall's bunker is down a forest path no car takes.
       this.why !== 'station' &&
@@ -53,6 +71,39 @@ export class BotRide extends BotGoal {
     ) {
       return s.car ? this.valet.approach(p, s.car, t) : undefined;
     }
+    // A lift beside a mate at the wheel, a flag's carrier too: the car takes him home.
+    if (
+      p.mode !== MODE.RIDE &&
+      !this.valet.board &&
+      this.why !== 'station' &&
+      this.foe < 0 &&
+      this.lift.wants(p, s.lift, goal, s.world, t)
+    ) {
+      return s.lift ? this.lift.approach(p, s.lift, t) : undefined;
+    }
     return undefined;
+  }
+
+  /**
+   * A tick in seat 1 of `car`: out (USE) when the lift is over (Lift.ride()); else its own gun at
+   * the foe it sees, never the wheel; with none, its look sweeps round the car's nose.
+   */
+  private passenger(s: Sight, car: Rover, goal: Vec3, t: number): Intent {
+    this.why = 'lift';
+    this.goal = undefined;
+    if (this.lift.ride(car, goal)) {
+      this.pitch = 0;
+      return { keys: t & 1 ? USE : 0, yaw: this.look, pitch: 0 };
+    }
+    const f = this.fight(s, true, true);
+    if (f) {
+      this.look = this.aim;
+      return { keys: f.keys & ~MOVES, yaw: norm(this.aim + this.flinch), pitch: this.pitch };
+    }
+    this.pitch = 0;
+    const watch = headingOf(car) + LIFT.WATCH * Math.sin(this.ticks / 90 + this.id);
+    const off = turn(this.look, watch);
+    this.look = this.aim = norm(this.look + Math.max(-WALK_TURN, Math.min(WALK_TURN, off)));
+    return { keys: 0, yaw: this.look, pitch: 0 };
   }
 }

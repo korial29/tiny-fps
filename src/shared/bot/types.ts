@@ -33,6 +33,11 @@ export interface Sight {
   errand?: Errand;
   /** The free rover within its walk, or the one it drives (valet.ts). */
   car?: Rover;
+  /**
+   * The car it may ride beside a mate (bot/lift/): the one in whose seat 1 it sits, or the nearest
+   * ground car within LIFT.NEAR whose wheel a teammate holds, seat 1 free. Never a ship.
+   */
+  lift?: Rover;
   /** The numbers of its class (kit.ts): the marine's when absent. */
   kit?: Kit;
   /** Its team's roles this tick, worked out once by the room (squad()); else its own reckoning. */

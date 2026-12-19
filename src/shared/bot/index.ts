@@ -163,6 +163,7 @@ export class Bot extends BotVip {
     this.climbs = !!s.kit?.xeno;
     if (p.down) {
       this.goal = this.rackTarget = this.sought = undefined;
+      this.lift.board = undefined;
       this.waived.clear();
       this.flagWait = 0;
       this.rackChecked = -REPLAN;
@@ -224,7 +225,7 @@ export class Bot extends BotVip {
     if (ride) {
       return ride;
     }
-    const goal = this.valet.board ?? target;
+    const goal = this.valet.board ?? this.lift.board ?? target;
     // A way is planned from a floor, or from the water, where a swimmer stays: from the air it
     // would start where the bot is not going to be. Forward is kept till then, so a jump over a gap
     // does not fall short of it.

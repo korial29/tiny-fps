@@ -163,6 +163,15 @@ They jumped too much, never took the moon's rovers, and flew off to the orbital 
 - **The ship**: no bot is sent to the station until 150 s of the match have run (`SORTIE_AFTER` in `room.ts`).
 - **The bunker** (Landfall, the user, 2026-11-29; `room/bunker.ts`): the same mission walked, not flown. From `SORTIE_AFTER`, one bot a team (the nearest to the console) goes in by its path and presses (`walkIn()` in `sortie.ts`). It arms only while its team is not ahead, always cancels the enemy's countdown and stays by the console while its own runs. It takes no car on the way (`ride()` in `bot/ride.ts`).
 
+## Lifts beside a mate (the user, 2026-12-19)
+
+The buggy plan: a bot rides as passenger-gunner, seat 1 of a ground car (a rover, a buggy; never a ship) whose wheel a teammate holds, a person or a bot, on every map with cars (`bot/lift/`, numbers in `bot/lift/data.ts`, the room's offer in `liftOf()` of `room/bots.ts`).
+
+- **Getting in.** Once every `THINK` (30 ticks) on foot, out of a fight and on no station errand: its goal 60 m away or more (`LONG`), a mate's car within 15 m (`NEAR`) and nearer than half the way, slower than 4 m/s (`CATCH`), heading within 60 degrees of the goal (`CONE`; its nose when still) or with a road of the world (`WorldDef.drives`) that ends near it. It walks to the car for 4 s at most (`WALK`) and presses USE beside it; the room gives it seat 1. A flag's carrier rides too: the car takes him home.
+- **Seated** it fights with its own weapon (`fight(s, free, seated)`: off the ground, the carrier's hold-fire waived), never steers; with no foe its look sweeps 70 degrees round the car's heading (`WATCH`).
+- **Getting out** (USE): within 12 m of its goal (`END`), the driver gone, the car wrecked (the crew goes down with it), the car heading more than 100 degrees off the goal for 3 s (`AWAY_CONE`, `AWAY`) or 20 m farther than its nearest (`LOSE`), or still for 4 s (`STILL`). Then a new way on foot, and no lift for 5 s (`PAUSE`).
+- A bot driver does not wait for a passenger. No draw of the bot's dice: a lift replays with the match.
+
 ## Seraphfall's legs (the user, 2026-11-30)
 
 Seraphfall (docs/SERAPH.md) chains wall-kicks, a vault off a hang and a slide into a jump, which

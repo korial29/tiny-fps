@@ -134,6 +134,11 @@ The architecture refactor ([plan](docs/REFACTOR.md)) adds six rules:
   Shaders, materials, render modes and engine cost go to the `render-engineer`
   agent (`.claude/agents/render-engineer.md`), the way models go to the
   `sculptor` (the user, 2026-12-17).
+  Hand-drawn pixel art (the conquest's story scenes, the title page's mode
+  pictures, the class tiles in `scripts/art/`) goes to the `pixel-artist` agent
+  (`.claude/agents/pixel-artist.md`): drawn in Python from captures of the
+  models, retouched by the user in Pixelorama, free tools only (the user,
+  2026-12-19).
 
 ## Session workflow
 

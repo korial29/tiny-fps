@@ -176,9 +176,9 @@ const build = (def: WorldDef): [number[], number[]] => {
             (at(i, j0) - at(i, j1)) / (zs[j1] - zs[j0]),
           ])
         : [0, 1, 0];
-      // Paler and darker in patches of ten metres; litter from the first trees on.
+      // Paler and darker in patches of ten metres; litter from the first trees on (a cove's own line: the landing's hill).
       const k = 0.92 + 0.16 * noise(x / 11, z / 11, 5);
-      const t = clamp((x - FRAME.trees - 2) / 14, 0, 1);
+      const t = clamp((x - (def.cove?.litter ?? FRAME.trees + 2)) / 14, 0, 1);
       const c = pale.map((v, m) => (v + (litter[m] - v) * t) * k);
       sand.push([x, r ? h : FRAME.water - 0.02, z, ...n, c[0], c[1], SAND, c[2]]);
       sea.push([x, FRAME.water + LIFT, z, 0, 1, 0, FRAME.water + LIFT - h, 0, SEA, 0]);

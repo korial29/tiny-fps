@@ -1,0 +1,129 @@
+// The landing's map (docs/ASSAULT.md, the user, 2026-12-19): Landfall in the mode 'assault'. Its
+// frame, from the approved Blender blockout (~/dev/tiny-fps-blockouts/landfall-assault.blend, Blender
+// x = game x, Blender y = game z, Blender z = game y). The attack runs along +x, from the sea to the
+// hill; the map is not mirrored. Metres, y up, the water's surface y = 0. No DOM, no Node API.
+
+export type Vec3 = [number, number, number];
+
+/**
+ * Across x, from the sea to the hill: the barges set out at `sea` and ground near `ground`, the sand
+ * meets the water at `shore` and rises to `sand` m at the seawall (`wall`); the hill's foot waves
+ * round `foot`, its crest's plateau runs from `crest` to `plateau`, the defenders' rear behind it to
+ * the wall nobody passes at `rear`. Along z the beach runs from 0 to `wide`, closed by a headland at
+ * each end.
+ */
+export const FRAME = {
+  sea: -60,
+  ground: 18,
+  shore: 24,
+  sand: 2.6,
+  wall: 70,
+  foot: 74,
+  crest: 138,
+  plateau: 150,
+  rear: 176,
+  wide: 120,
+  water: 0,
+};
+/** The middle of the beach along z: the middle gully, the command post. */
+export const MID = FRAME.wide / 2;
+
+/**
+ * The hill's crest height along z (the blockout: about 28 m in the middle, about 18 m at the ends)
+ * and how much of it each band of the slope climbs: a gentle foot over `foot` m, the steeper bluff
+ * from x `bluff[0]` to `bluff[1]`, then the last rise to the plateau over `top` m. Behind the plateau
+ * the ground falls `fall` m over `back` m: the rear is out of sight of the beach.
+ */
+export const HILL = {
+  ends: 18,
+  middle: 28,
+  foot: 10,
+  bluff: [85, 115],
+  top: 24,
+  share: [0.12, 0.6, 0.28],
+  fall: 7,
+  back: 22,
+  /** How far the foot waves either way of FRAME.foot along z. */
+  wave: 4,
+};
+
+/**
+ * The three gullies up the slope, the attack's paths, each facing a gap in the seawall: their
+ * middle z; a floor `half` m either side of it, walls `wall` m wide, up to `deep` m deep between x
+ * `from` and `to` (fading in over `ease` m at each end).
+ */
+export const GULLIES = [20, MID, 100];
+export const GULLY = { half: 3, wall: 5, deep: 6, from: 80, to: 128, ease: 12 };
+
+/**
+ * The two bunkers, x and z of their middle, on the spurs between the gullies (the blockout's (104, 35)
+ * and (104, 85), a metre to the even lattice lines, so that their floor's nodes are level inside
+ * their walls). Their fire crosses over the middle gully.
+ */
+export const BUNKERS: [number, number][] = [
+  [104, 36],
+  [104, 84],
+];
+
+/** The command post on the plateau, the last zone. */
+export const POST: [number, number] = [143, MID];
+
+/**
+ * The seawall: a wave-return wall `high` m over the sand on a gently waving line round x `x`,
+ * broken by `gaps` (z0, z1) facing the gullies.
+ */
+export const SEAWALL = {
+  x: FRAME.wall,
+  high: 2.8,
+  thick: 1.2,
+  wave: 1.2,
+  gaps: [
+    [15, 25],
+    [55, 65],
+    [95, 105],
+  ] as [number, number][],
+};
+
+/**
+ * The zigzag trench under the crest: round x `x`, swinging `swing` m either way every `leg` m of z,
+ * `deep` m deep, its floor `half` m either side of its line and its walls `wall` m wide; broken
+ * where it meets a gully (it opens into its walls), from z `from` to `to`.
+ */
+export const TRENCH = {
+  x: 121,
+  swing: 2.5,
+  leg: 8,
+  deep: 1.3,
+  half: 1,
+  wall: 1.4,
+  from: 6,
+  to: 114,
+};
+
+/** The relief's lattice: metres between two nodes (a gully's floor and the trench need it fine). */
+export const CELL = 2;
+
+/**
+ * A bunker in its own frame: x from its middle up the slope (its slit faces -x, the sea), z from its
+ * middle. A round-fronted casemate: inside from x `inside[0]` to `inside[1]`, z ±`inside[2]`; walls
+ * `wall` thick, the front's outer face bulging `bulge` more at its middle; the slit from `sill` to
+ * `sill + slit` over the floor, ±`slitHalf` along z, under a ceiling at `ceil` and a roof `roof`
+ * thick, its visor out `visor` past the front. A door `door` wide and `doorH` high in the back wall
+ * opens into a passage `passage[0]` m either side of its line, climbing `passage[2]` m a metre to x
+ * `passage[1]`, where the trench runs. The lattice is level at the floor over `flat` (x0, x1, |z|).
+ */
+export const CASEMATE = {
+  inside: [-3, 5, 5],
+  wall: 0.8,
+  bulge: 0.8,
+  sill: 1.1,
+  slit: 0.7,
+  slitHalf: 4,
+  ceil: 2.5,
+  roof: 0.6,
+  visor: 1.2,
+  door: 2,
+  doorH: 2.2,
+  passage: [2, 16, 0.6],
+  flat: [-4, 6, 6],
+};

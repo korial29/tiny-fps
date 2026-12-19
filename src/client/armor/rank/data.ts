@@ -70,13 +70,13 @@ export const GUARD = {
   front: 1.08,
   top: 0.052,
   foot: -0.036,
-  nape: -0.008,
+  nape: -0.022,
   out: 0.014,
   back: 0.006,
   bulge: 0.005,
   half: 0.006,
   tuck: 0.007,
-  napeTuck: 0.018,
+  napeTuck: 0.01,
   e: 5,
 };
 
@@ -93,9 +93,9 @@ export const CHEEK = {
   chin: -0.06,
   ahead: 0.1,
   wide: 0.06,
-  half: 0.008,
-  thick: 0.0035,
-  cup: 0.013,
+  half: 0.0095,
+  thick: 0.0045,
+  cup: 0.014,
 };
 
 /**
@@ -127,7 +127,7 @@ export const BACK_VENT = {
 };
 
 /** The upright ribs on the back of the band (LOD 2): their turns either side of the back, half width, how far they stand out, their foot and top. */
-export const RIBS = { at: 0.14, w: 0.0025, out: 0.003, from: 0.06, to: 0.084 };
+export const RIBS = { at: 0.14, w: 0.003, out: 0.004, from: 0.056, to: 0.084 };
 
 /** The dome's colour as a share of the team's plates; the band's, the guards', the slits', the ear cups' grilles and the liner's. */
 export const SHELL_SHADE = 0.82;

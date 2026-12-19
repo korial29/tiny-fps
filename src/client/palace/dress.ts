@@ -2,7 +2,7 @@
 // ribs and a plinth band on the bunker's outer faces, a red panel under gold trims on the guards'
 // rostrums, and pilasters with a gold cornice along the galleries' faces. Each lies flush or a few
 // centimetres proud of its brush: drawn only.
-import { BUNKER, COVER, GALLERY, ROSTRUM } from '../../shared/palace/data';
+import { COVER, GALLERY, ROSTRUM } from '../../shared/palace/data';
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { box } from '../shape/solid';
@@ -11,34 +11,6 @@ import { texWall } from '../shape/textured';
 
 /** How far a rib or a panel stands out of its brush's face. */
 const PROUD = 0.06;
-
-/** The bunker: ribs up its front and its sides, a dark plinth band round its foot. */
-const bunker = (out: number[]) => {
-  const { half, front, back, wall: top, slit, pier, door } = BUNKER;
-  const f = front;
-  // The front's ribs on the piers and the wall under and over the slit.
-  for (const x of [-7.4, -6.2, 6.2, 7.4]) {
-    box(out, [x - 0.12, 0, f], [x + 0.12, top, f + PROUD], C.iron);
-  }
-  for (let x = -pier + 1; x <= pier - 1; x += 1.5) {
-    box(out, [x - 0.1, 0.12, f], [x + 0.1, slit[0] - 0.14, f + PROUD], C.iron);
-  }
-  box(out, [-half, 0, f], [half, 0.3, f + PROUD + 0.02], C.iron);
-  for (const s of [1, -1]) {
-    const x = s * half;
-    const out0 = Math.min(x, x + s * PROUD);
-    const out1 = Math.max(x, x + s * PROUD);
-    for (const z of [front - 1.5, front - 3, door[1] + 0.6, back + 0.4]) {
-      box(out, [out0, 0, z - 0.12], [out1, top, z + 0.12], C.iron);
-    }
-    box(
-      out,
-      [Math.min(x, x + s * (PROUD + 0.02)), 0, back],
-      [Math.max(x, x + s * (PROUD + 0.02)), 0.3, front],
-      C.iron,
-    );
-  }
-};
 
 /** A guards' rostrum (east, `s` 1; west -1): a red panel on each open face, gold along its top edges. */
 const rostrum = (out: number[], s: number, red: number) => {
@@ -141,7 +113,6 @@ const cover = (out: number[], [x0, x1, z0, z1]: number[], red: number) => {
 
 /** Every block's dressing, `red` the light of the red paint (shape/textured.ts lightOf()). */
 export const dress = (out: number[], red: number) => {
-  bunker(out);
   for (const c of COVER.middle) {
     cover(out, c, red);
   }

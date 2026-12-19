@@ -147,41 +147,46 @@ const rostrum = box(
   steel,
 );
 
-const { half: bx, front, back, wall, roof, thick, slit, pier, door, doorH, hatch } = BUNKER;
+const { half: bx, front, back, wall, roof, brim, thick, slit, pier, door, doorH, hatch, glacis } =
+  BUNKER;
 
 /** The hatch's middle on z: over the Dictator's place in his bunker. */
 const hz = SPOTS.bunker[2];
 
-/** The bunker: its front round the slit, its east wall round the door (mirrored), its roof round the hatch. */
+/** A block of the bunker's concrete. */
+const block = (min: Vec3, max: Vec3): Brush =>
+  box(min, max, TEX.CONCRETE, TEX.CONCRETE, concrete);
+
+/**
+ * The glacis's steps under its drawn slope (client/palace/bunker.ts), each as far out as the slope
+ * at its top: ghosts, the slope stands for them. Its front across the bunker, its east side from
+ * glacis.from to the front (mirrored).
+ */
+const glacisSteps: Brush[] = glacis.steps.flatMap((y, i) => {
+  const y0 = i ? glacis.steps[i - 1] : 0;
+  const out = glacis.foot * (1 - y / slit[0]);
+  return [
+    block([-bx, y0, front], [bx, y, front + out]),
+    ...pair(block([bx, y0, glacis.from], [bx + out, y, front])),
+  ].map(b => ({ ...b, ghost: true }));
+});
+
+/**
+ * The bunker: its front round the slit, its east wall round the door (mirrored), the slab round
+ * the hatch, proud of the walls by its brim, and the glacis's steps.
+ */
 const bunker: Brush[] = [
-  box([-bx, 0, front - thick], [bx, slit[0], front], TEX.CONCRETE, TEX.CONCRETE, concrete),
-  box([-bx, slit[1], front - thick], [bx, wall, front], TEX.CONCRETE, TEX.CONCRETE, concrete),
-  ...pair(
-    box([pier, slit[0], front - thick], [bx, slit[1], front], TEX.CONCRETE, TEX.CONCRETE, concrete),
-  ),
-  ...pair(box([bx - thick, 0, back], [bx, wall, door[0]], TEX.CONCRETE, TEX.CONCRETE, concrete)),
-  ...pair(
-    box([bx - thick, 0, door[1]], [bx, wall, front - thick], TEX.CONCRETE, TEX.CONCRETE, concrete),
-  ),
-  ...pair(
-    box([bx - thick, doorH, door[0]], [bx, wall, door[1]], TEX.CONCRETE, TEX.CONCRETE, concrete),
-  ),
-  // The roof: either side of the hatch, then before and behind it.
-  ...pair(box([hatch[0], wall, back], [bx, roof, front], TEX.CONCRETE, TEX.CONCRETE, concrete)),
-  box(
-    [-hatch[0], wall, back],
-    [hatch[0], roof, hz - hatch[1]],
-    TEX.CONCRETE,
-    TEX.CONCRETE,
-    concrete,
-  ),
-  box(
-    [-hatch[0], wall, hz + hatch[1]],
-    [hatch[0], roof, front],
-    TEX.CONCRETE,
-    TEX.CONCRETE,
-    concrete,
-  ),
+  block([-bx, 0, front - thick], [bx, slit[0], front]),
+  block([-bx, slit[1], front - thick], [bx, wall, front]),
+  ...pair(block([pier, slit[0], front - thick], [bx, slit[1], front])),
+  ...pair(block([bx - thick, 0, back], [bx, wall, door[0]])),
+  ...pair(block([bx - thick, 0, door[1]], [bx, wall, front - thick])),
+  ...pair(block([bx - thick, doorH, door[0]], [bx, wall, door[1]])),
+  // The slab: either side of the hatch, then before and behind it.
+  ...pair(block([hatch[0], wall, back], [bx + brim, roof, front + brim])),
+  block([-hatch[0], wall, back], [hatch[0], roof, hz - hatch[1]]),
+  block([-hatch[0], wall, hz + hatch[1]], [hatch[0], roof, front + brim]),
+  ...glacisSteps,
 ];
 
 /** The throne's tower, from the bunker's back to the north wall: slick, out of reach. */

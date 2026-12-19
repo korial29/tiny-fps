@@ -7,6 +7,7 @@ import { build } from '../../shared/world';
 import { bevel } from '../highline/bevel';
 import { palette } from '../render/level';
 import type { Decor } from '../render/scene';
+import { bunker } from './bunker';
 import { dress } from './dress';
 import { hall } from './hall';
 import { lightOf } from '../shape/textured';
@@ -17,12 +18,13 @@ import { stands } from './stands';
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
   const world = build(def);
   const pal = palette(world);
-  const [steel, red] = [lightOf(pal, TINT.steel), lightOf(pal, TINT.red)];
+  const [steel, red, concrete] = [TINT.steel, TINT.red, TINT.concrete].map(t => lightOf(pal, t));
   // The brushes, their open edges chamfered as Highline's are (highline/bevel.ts).
   const v = bevel(world, pal);
   yield;
   hall(v, red);
   dress(v, red);
+  bunker(v, concrete, red);
   yield;
   stands(v, steel, red);
   yield;

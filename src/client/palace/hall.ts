@@ -1,6 +1,6 @@
 // What is drawn in the throne hall over its brushes (shared/palace/): the round columns and their
 // braziers, the throne and its emblem on the tower, the banners and the red band down the tower's
-// face, the bunker's frames and emblem, the gates, the carpet and the duel's gold ring. Drawn only:
+// face, the gates, the carpet and the duel's gold ring. Drawn only:
 // each stands within or flush on a brush, or out of reach.
 import {
   BUNKER,
@@ -225,55 +225,6 @@ const throne = (out: number[], red: number) => {
   }
 };
 
-/** The bunker's steel frame round the slit and the doors, its hatch's rim and the gold emblem over the slit. */
-const bunker = (out: number[]) => {
-  const { half, front, thick, slit, pier, door, doorH, roof, hatch } = BUNKER;
-  const f = front + 0.02;
-  box(out, [-pier - 0.1, slit[0] - 0.12, front - 0.1], [pier + 0.1, slit[0], f], C.iron);
-  box(out, [-pier - 0.1, slit[1], front - 0.1], [pier + 0.1, slit[1] + 0.12, f], C.iron);
-  for (const s of [1, -1]) {
-    box(out, [s * pier - 0.1, slit[0], front - 0.1], [s * pier + 0.1, slit[1], f], C.iron);
-    // The door's frame on the side wall's face.
-    const x = s * (half + 0.02);
-    box(
-      out,
-      [Math.min(x, s * half), 0, door[0] - 0.12],
-      [Math.max(x, s * half), doorH + 0.12, door[0]],
-      C.iron,
-    );
-    box(
-      out,
-      [Math.min(x, s * half), 0, door[1]],
-      [Math.max(x, s * half), doorH + 0.12, door[1] + 0.12],
-      C.iron,
-    );
-    box(
-      out,
-      [Math.min(x, s * half), doorH, door[0]],
-      [Math.max(x, s * half), doorH + 0.12, door[1]],
-      C.iron,
-    );
-  }
-  const [hx, hz] = [hatch[0], SPOTS.bunker[2]];
-  box(out, [-hx - 0.1, roof, hz - hatch[1] - 0.1], [hx + 0.1, roof + 0.1, hz - hatch[1]], C.iron);
-  box(out, [-hx - 0.1, roof, hz + hatch[1]], [hx + 0.1, roof + 0.1, hz + hatch[1] + 0.1], C.iron);
-  for (const s of [1, -1]) {
-    box(
-      out,
-      [s > 0 ? hx : -hx - 0.1, roof, hz - hatch[1]],
-      [s > 0 ? hx + 0.1 : -hx, roof + 0.1, hz + hatch[1]],
-      C.iron,
-    );
-  }
-  // His emblem over the slit, and a red band along the bunker's brow.
-  const sun: Vec3 = [0, (slit[1] + BUNKER.wall) / 2, front + 0.04];
-  disc(out, sun, [0, 0, 1], [1, 0, 0], 0.34, 16, C.red);
-  ring(out, 0.36, 0.05, 1, sun, basis(0, 0), C.gold, GILT);
-  box(out, [-half, roof - 0.18, front], [half, roof - 0.06, front + 0.03], C.red);
-  // The bunker's dark inside, seen through the slit and the doors: its back is the tower's face.
-  box(out, [-half + thick, 0.01, BUNKER.back], [half - thick, 0.02, front - thick], C.iron);
-};
-
 /**
  * The gates: red's at the south wall behind the terrace, lit from within under a gold lintel; the
  * guards' two doors in the north wall, dark, a red lamp over each.
@@ -361,7 +312,6 @@ export const hall = (out: number[], red: number) => {
   tower(out, red);
   banners(out, red);
   throne(out, red);
-  bunker(out);
   gates(out);
   floor(out, red);
 };

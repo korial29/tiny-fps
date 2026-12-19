@@ -46,25 +46,31 @@ export const PARAPET = {
 };
 
 /**
- * The bunker (phase 3): a pillbox against the throne's tower, its floor the hall's. Its walls WALL
- * thick to `wall` high under a roof to `roof`, caught as a ledge from the floor (a jump's feet 1.2 m
- * up are 2 m under it). A firing slit across its front from `slit[0]` to `slit[1]` high, between
- * two piers `pier` from its middle; a door in each side wall `door` (z) by `doorH` high; a hatch in
- * the roof over the Dictator, `hatch` (x and z half sizes round his place): from the roof he is
- * shot at, or dropped on.
+ * The bunker (phase 3): a fortified pillbox against the throne's tower, its floor the hall's (the
+ * user, 2026-12-19: "a real fortified bunker, massive, thick sloped walls, a heavy roof slab, clear
+ * firing slits, read from red's spawn as the place he falls back to"). Walls `thick` to `wall` high
+ * under a slab to `roof`, `brim` proud of the walls on its three open sides, caught as a ledge from
+ * the floor (a jump's feet 1.2 m up are 2.2 m under it, within GRAB_MAX). A firing slit across its
+ * front from `slit[0]` to `slit[1]` high, between two piers `pier` from its middle; a door in each
+ * side wall `door` (z) by `doorH` high; a hatch in the slab over the Dictator, `hatch` (x and z half
+ * sizes round his place): from the roof he is shot at, or dropped on. A sloped glacis of concrete
+ * leans on its front and on its sides before the doors, `glacis.foot` out at the floor up to the
+ * slit's sill; under it two steps a body walks up (under STEP_H each), drawn as the slope.
  */
 export const BUNKER = {
   half: 8,
   front: -22,
   back: -30,
-  wall: 2.8,
-  roof: 3.2,
-  thick: 1,
-  slit: [1.1, 2] as [number, number],
+  wall: 2.3,
+  roof: 3.4,
+  brim: 0.5,
+  thick: 1.2,
+  slit: [1, 1.8] as [number, number],
   pier: 5.5,
   door: [-29, -27] as [number, number],
-  doorH: 2.3,
+  doorH: 2.1,
   hatch: [1.5, 1.5] as [number, number],
+  glacis: { foot: 1.6, steps: [0.45, 0.75], from: -26.5 },
 };
 
 /**

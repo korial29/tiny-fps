@@ -24,8 +24,9 @@ const EAST: Jump[] = [
   { from: [23, G, -25.5], legs: [leap([19.2, -25.5], [13.5, -26], R)] },
   // The rostrum to the bunker's roof: 3 m over, 0.6 m up.
   { from: [15, R, -26], legs: [leap([11.2, -26], [5.5, -26], ROOF)] },
-  // The floor onto the bunker's roof by its front, at the pier beside the slit: a ledge 3.2 m up.
-  { from: [6.75, 0, -15], legs: [leap([6.75, -21.5], [6.75, -25], ROOF)] },
+  // The floor onto the bunker's slab by its brim, at the pier beside the slit: a ledge 3.4 m up,
+  // taken off at the glacis's foot (flown from -19.4 to -21.3 in z, 2026-12-19).
+  { from: [6.75, 0, -15], legs: [leap([6.75, -20], [6.75, -25], ROOF)] },
   // The bunker's roof into its hatch, down onto the Dictator.
   { from: [5.5, ROOF, -26], legs: [go(0, -27, 0)] },
   // Into the bunker by its east door.

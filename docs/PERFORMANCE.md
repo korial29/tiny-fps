@@ -910,9 +910,15 @@ npm run perf -- --quick --ref origin/master              # the touched map, two 
 npm run perf -- --maps all --pixel --ref origin/master  # the pixel-art mode (?pixel=1), base cached apart
 ```
 
-**Three levels (2026-12-18, the user: a trade between time and what a run tells).**
+**A feature gets one feature check (the user, 2026-12-19):** about 5 minutes on the feature's own
+target (`--target <role>`, `--target <map> --at x,y,z`, or the targeted pass on one map), in Fine,
+to see it works in a real match with no major frame drop (CPU p99 above 16.7 ms, a burst of long
+frames, a drop that repeats). Not a millisecond comparison, never every map.
 
-- **Quick**, while iterating: `npm run perf -- --hot --pixel --art 1` (with `--maps tranquility` or
+**Three levels, run only when the user starts them**, when they notice a big frame loss in play
+(2026-12-18, the user: a trade between time and what a run tells).
+
+- **Quick**, to find where the lag is: `npm run perf -- --hot --pixel --art 1` (with `--maps tranquility` or
   `--ref <sha>` as needed). A tour of each map that has one: its `tour` cameras in turn
   (`scripts/shots/cameras/<map>.mjs`), about 5 s a scene, 4 or 5 scenes a map in one page load, the
   hot spot among them, high views and the middle with fighters. No scene is a still view (the user,
@@ -928,9 +934,9 @@ npm run perf -- --maps all --pixel --ref origin/master  # the pixel-art mode (?p
   twice its map's median, with the command that replays it alone (`--target <map> --cams <camera>`
   keeps its path and fighters). About 10 minutes. Flags given beside it win (`--hot --secs 10`;
   `--hot --spots hot` measures the still hot spots alone).
-- **Targeted**, before a one-map PR: the changed map, its `hot` spot and one or two others, 10 s,
+- **Targeted**, when the user asks about one map: the map, its `hot` spot and one or two others, 10 s,
   with the events (`--maps landfall --spots heavy,hot`). About 15 minutes.
-- **Full**, for shared render code or a decision that changes a default: every map and spot
+- **Full**, when the user asks for every map or a decision on a default: every map and spot
   (`--maps all`, with `--no-cache` for the decision). About 35 to 45 minutes.
 
 **Targeted runs** (`--target`): to test a detail in situation, close up and far away.

@@ -109,7 +109,8 @@ Harness
 - Absolute paths of `sheet.png` and any GIFs.
 - **Hand-offs for the main session**: the bot match to run through `checker`
   (map, `BOTMATCH` count, `BOTMATCH_MINUTES=8`; 6 first, 12 if unclear) when
-  routes, racks or cover changed, and the `perf` brief (base sha, `--maps <map>
-  --quick`, or `--target <map> --at x,y,z`) when scenery changed. Say "none
+  routes, racks or cover changed, and the `perf` feature check (base sha,
+  `--target <map> --at x,y,z` or the targeted pass on the map, about 5
+  minutes) when scenery changed. Say "none
   needed" when neither applies.
 - Any defect left, with why.

@@ -25,7 +25,34 @@ harness: no scratch benchmark scripts, no hand-driven Chrome.
 `--ref`, runs Chrome uncapped (`--disable-gpu-vsync --disable-frame-rate-limit`), caches the base's numbers by sha, machine, target, spot, run length and cache version, and closes Chrome and Vite at the
 end. Do not add your own `caffeinate` or servers.
 
-## Pick the shortest run that answers the brief
+## The feature check: the only run you start for a change (the user, 2026-12-19)
+
+A brief about a feature gets one run of about 5 minutes, aimed at the
+feature alone, in Fine (`--pixel --art 1`). It checks that the feature works
+in a real match and that it causes no major frame drop; it is not a
+millisecond comparison, so a ±1 ms gap is no finding.
+
+| The feature | Run (about 5 min) |
+|---|---|
+| A character (body, weapon, shader on runners) | `npm run perf -- --target <role> --map <map> --pixel --art 1 --shots --ref <base>` |
+| A map detail | `npm run perf -- --target <map> --at x,y,z --pixel --art 1 --shots --ref <base>` |
+| One map's scenery or a map-only shader | the targeted pass below, on that map |
+
+- A major drop: a CPU p99 above 16.7 ms, tens of long frames, or a burst,
+  that the branch shows and the base does not. Replay it once with the
+  command the report gives; flag it only if it repeats.
+- Look at each screenshot: the feature must be in view and behave (a wall,
+  an empty scene or a missing feature is a failed check, not a pass).
+- A GLSL change gets the GPU time in that same run (the user, 2026-12-04).
+- Never widen the run to other maps or spots. Shared render code still gets
+  only the feature's own target: say in the report that the levels below
+  were not run.
+
+## The levels: only when the user starts them
+
+The user starts these when they notice a big frame loss in play
+(2026-12-19). Never pick one yourself; run one only when the brief says the
+user asked for it, and name the level.
 
 Three levels (the user, 2026-12-18: a trade-off between time and precision).
 A run's time goes into page loads (one Chrome a map, a round and a build),
@@ -33,23 +60,23 @@ so it follows the maps and spots, not the seconds recorded.
 
 | Level | Run | Time | Noise | When |
 |---|---|---|---|---|
-| Quick | `npm run perf -- --hot --ref <base>` (the `hot` spots only, 5 s, base from the cache) | ~10 min | ±1 ms | while iterating: is the gain 2 ms or more? |
-| Targeted | the changed map: `--maps <map> --spots hot,<1 or 2 others> --ref <base>`, 10 s, events | ~15 min | ±0.5 ms | before a PR that touches one map |
-| Full | `--maps all --ref <base>` | ~35-45 min | ±0.5 ms | shared render code, or a decision that changes a default |
+| Quick | `npm run perf -- --hot --ref <base>` (the `hot` spots only, 5 s, base from the cache) | ~10 min | ±1 ms | the user asks where the lag is |
+| Targeted | one map: `--maps <map> --spots hot,<1 or 2 others> --ref <base>`, 10 s, events | ~15 min | ±0.5 ms | the user asks about one map |
+| Full | `--maps all --ref <base>` | ~35-45 min | ±0.5 ms | the user asks for every map or a decision on a default |
 
 The `hot` spots are where the user feels the lag (2026-12-18): the Landfall
 forest, the foot of Seraphfall's stairs by the lava with a saber attack in
 front, Tranquility's ship high in the air. Highline is smooth. Every level
-includes them. Pick the level from the brief; when it names none, take the
-lowest one that can show the expected gain. The table below gives the
-special runs (characters, map details).
+includes them. The brief names the level; when it names none, run the
+feature check above, never a level. The table below gives the special runs
+(characters, map details).
 
 | The brief | Command |
 |---|---|
 | A character changed (body, weapon, shader on runners) | `npm run perf -- --target <role> --map <map> --ref <base>` |
 | A map detail changed | `npm run perf -- --target <map> --at x,y,z --ref <base>` |
 | One map's scenery or a map-only shader | `npm run perf -- --maps <map> --quick --ref <base>` |
-| Shared render code (all maps run it) | `npm run perf -- --maps all --ref <base>` |
+| Shared render code, when the user asks for every map | `npm run perf -- --maps all --ref <base>` |
 | The pixel-art mode (any of the above) | add `--pixel` (loads `?pixel=1`; base numbers cached apart) |
 | A baseline, no change | `npm run perf -- --maps all` |
 
@@ -84,7 +111,8 @@ medians hid.
    and name any that shows a wall.
 
 Use it first whenever the brief asks where a map lags or whether a fix
-helped there; go to the levels above only for a PR or a default.
+helped there, and as the feature check of a change to one map. The levels
+above run only when the user starts them.
 
 ## Monkey testing: is there real lag at all? (the user, 2026-12-18)
 

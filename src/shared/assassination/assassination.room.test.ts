@@ -7,7 +7,7 @@ import { kitOf } from '../kit';
 import { ROOFTOPS } from '../map';
 import { Room } from '../room';
 import type { Rules } from '../types';
-import { join, roster, snap, ticks } from '../../../test/room';
+import { input, join, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { ASSASSINATION_TIME, ATTACKERS, DEFENDERS, OFFICER_DOWNS, OFFICER_HP } from './data';
 import { officerOf } from './match';
@@ -113,6 +113,26 @@ describe('assassination: the round', () => {
     expect(snap(red)).toMatchObject({ score: [1, 0], over: false });
     fell(officer);
     expect(end(blue)).toMatchObject({ t: 'end', score: [OFFICER_DOWNS, 0], win: ATTACKERS });
+  });
+
+  it('counts a fall of the officer under the kill floor as a down, and no one else’s', () => {
+    const { room, player } = setup();
+    const red = join(room, 'r');
+    const blue = join(room, 'b');
+    room.tick();
+    expect(roster(red).officer).toBe(player(blue).info.id);
+    let seq = 0;
+    const fall = (c: Peer) => {
+      Object.assign(player(c).state, { y: -500, vy: 0, ground: false });
+      room.receive(c, input(seq++));
+      room.tick();
+    };
+    fall(red);
+    ticks(room, SNAP_EVERY);
+    expect(snap(red).score).toEqual([0, 0]);
+    fall(blue);
+    ticks(room, SNAP_EVERY);
+    expect(snap(red).score).toEqual([1, 0]);
   });
 
   it('gives the round to the defenders when the clock runs out, whatever the downs', () => {

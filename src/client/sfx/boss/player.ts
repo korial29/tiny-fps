@@ -2,7 +2,7 @@
 // at a phase's change the next on the bar line, through its fill (logic.ts), the last fading out
 // under the fill's first beat: no cut, no silence.
 import { MUSIC_RATE } from '../music';
-import { FADE, LEAD, TUNE_OF } from './data';
+import { FADE, GAIN, LEAD, TUNE_OF } from './data';
 import type { PieceId, TuneId } from './data';
 import { plan } from './logic';
 
@@ -38,6 +38,7 @@ export const createBossPlayer = (
   };
   const start = (id: PieceId, at: number, loop: boolean) => {
     const gain = ctx.createGain();
+    gain.gain.value = GAIN[id] ?? 1;
     gain.connect(bus);
     const src = ctx.createBufferSource();
     src.buffer = bufferOf(id);

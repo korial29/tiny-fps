@@ -38,6 +38,16 @@ export const BPM: Readonly<Record<PieceId, number>> = {
   bunker: 175,
 };
 
+/**
+ * A piece's gain on the bus, 1 when absent. A fill's bar is dense and brought to the same peak as
+ * the loops (finish() in music.ts): over the last variation's fade it came out about twice as loud
+ * as the loop after it (the switch's render, 2026-12-19).
+ */
+export const GAIN: Readonly<Partial<Record<PieceId, number>>> = {
+  'saber-in': 0.55,
+  'bunker-in': 0.6,
+};
+
 /** Seconds: a bar line nearer than this is too near to start the fill on in time; the next one then. */
 export const LEAD = 0.05;
 

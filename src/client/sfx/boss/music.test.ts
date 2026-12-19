@@ -5,7 +5,7 @@ import type { BossState } from '../../../shared/types';
 import { createAudio } from '../audio';
 import type { Audio } from '../audio';
 import { MUSIC_RATE } from '../music';
-import { BPM, FADE, LEAD, PIECES } from './data';
+import { BPM, FADE, GAIN, LEAD, PIECES } from './data';
 import type { PieceId } from './data';
 import { createBossMusic } from './cue';
 import { barOf, nextBar, plan } from './logic';
@@ -130,6 +130,7 @@ describe('the player', () => {
       ['linearRampToValueAtTime', 0, +(at + FADE).toFixed(6)],
     ]);
     expect(fill.loop).toBe(false);
+    expect((fill.to!.gain as unknown as { value: number }).value).toBe(GAIN['saber-in']);
     expect(fill.starts[0]).toBeCloseTo(at, 9);
     expect(saber.loop).toBe(true);
     expect(saber.starts[0]).toBeCloseTo(at + 1.6, 9);

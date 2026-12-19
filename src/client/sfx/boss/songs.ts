@@ -193,32 +193,34 @@ export const BUNKER: Song = {
 
 /**
  * Into the saber: a bar at its tempo, the leitmotif's climb made a run up the diminished chord to
- * the flat second, under a snare roll and the timpani. It ends before its bar does: nothing wraps.
+ * the flat second, under a snare roll and the timpani. It sounds to its bar line, no gap before
+ * the loop, and nothing in it outlasts its bar: no echo, no timpani in its last two sixteenths.
  */
 export const SABER_IN: Song = {
   bpm: BPM['saber-in'],
   steps: 16,
   changes: 'd',
   table: CHORDS,
-  parts: BLADE.map(t => ({ ...t, score: 'o.r.u.v.{.|.{---', gate: 0.4, fall: 4, rest: 0.5 })),
-  comps: [{ pattern: 'R...R...R.R.R---', wave: 1, vol: 0.4, gate: 0.5, fall: 2 }],
+  parts: BLADE.map(t => ({ ...t, score: 'o.r.u.v.{.|.{...', gate: 0.4, fall: 4, rest: 0.5 })),
+  comps: [{ pattern: 'R...R...R.R.R...', wave: 1, vol: 0.4, gate: 0.5, fall: 2 }],
   kits: [
-    { score: 'zzzzzzzzzzzzk---', vol: 0.6 },
-    { score: 't...t...t.t.t.--', vol: 0.75 },
+    { score: 'zzzzzzzzzzzzzzzz', vol: 0.6 },
+    { score: 't...t...t.t.t...', vol: 0.75 },
   ],
 };
 
 /**
  * Into the bunker, a half step up: an explosion on the bar line, the siren climbing the
- * diminished chord, a snare roll. It ends before its bar does: nothing wraps.
+ * diminished chord, a snare roll. Like the saber's, it sounds to its bar line and nothing in it
+ * outlasts its bar.
  */
 export const BUNKER_IN: Song = {
   bpm: BPM['bunker-in'],
   steps: 16,
   parts: [
-    { score: 'a.............--', shift: -11, wave: 2, duty: 1, vol: 0.3, gate: 0, fall: 12 },
+    { score: 'a...............', shift: -11, wave: 2, duty: 1, vol: 0.3, gate: 0, fall: 12 },
     {
-      score: 'p...s...v...|.--',
+      score: 'p...s...v...|...',
       shift: 1,
       wave: 0,
       duty: 0.5,
@@ -230,7 +232,7 @@ export const BUNKER_IN: Song = {
     },
   ],
   kits: [
-    { score: 'k...zzzzzzzzzz--', vol: 0.6 },
-    { score: 't.t.t.t.t.t.t.--', vol: 0.7 },
+    { score: 'k...zzzzzzzzzzzz', vol: 0.6 },
+    { score: 't.t.t.t.t.t.t...', vol: 0.7 },
   ],
 };

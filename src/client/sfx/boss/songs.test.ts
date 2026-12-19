@@ -65,8 +65,15 @@ describe.each(PIECES)('the Dictatorâ€™s %s (the user, 2026-12-19: a final bossâ€
   });
 
   if (FILLS.has(id)) {
-    it('ends before its bar does: nothing wraps onto its start', () => {
-      expect(peak(m.subarray(m.length - sixteenth(song.bpm)))).toBeLessThan(0.02);
+    it('sounds to its bar line, no gap before the loop, and nothing in it outlasts its bar', () => {
+      expect(rms(m.subarray(m.length - sixteenth(song.bpm)))).toBeGreaterThan(0.01);
+      // A tone's echo, or a timpani (two sixteenths) on the last one, would wrap onto its start.
+      for (const t of [...(song.parts ?? []), ...(song.comps ?? [])]) {
+        expect(t.echo ?? 0).toBe(0);
+      }
+      for (const k of song.kits ?? []) {
+        expect(k.score.at(-1)).not.toBe('t');
+      }
     });
   } else {
     it('loops without a jump, is never silent, and is about as loud as the other music', () => {

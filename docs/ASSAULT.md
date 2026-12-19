@@ -104,6 +104,26 @@ from one to the next. No line from a bunker's gun sees a whole path at once.
 - Pace: a shell every 3 to 4 s. The fire stops when a bunker falls (the attack's reward).
 - Effects: a sand spray, a camera shake, a ringing in the ears near a hit. Craters stay drawn
   for the round, not as relief (no change to the physics).
+- As built (issue #964, the numbers in `shared/assault/data.ts`): the host draws the next shell
+  as the last one hits (`shared/assault/shells.ts` drawShell(), `room/shells.ts`): a gap of 3 to
+  4 s and a spot in `AssaultDef.shells`, from `hash()` of `Rules.seed` (0 without), the match's
+  count since the room began, the round and the shell's index, so that a run replays; a spot within
+  8 m of a barge lane's grounding point, a rear seat or a team spawn is drawn again (12 tries, then
+  that shell is skipped). The spot is on the relief's sand, to the centimetre. The snapshot carries
+  the next shell once it is 1.5 s from its hit (`AssaultState.shell`, 8 bytes in
+  `protocol/assault.ts`). Its burst, 0.3 m over the sand, takes 12 health within 2 m (through
+  HP_MAX 8 and a full armour of 3) falling in a line to 0 at 6 m, from the nearest point of a
+  body's axis, both teams, no killer; a brush that hides both that point and the chest hides him,
+  as from a grenade. Who stays up stumbles away at 10 m/s and is lifted at 5 m/s, by the same
+  share: the rocket's blast throws no one in this game, so the shell takes `stumble()`, the throw
+  of the Hunter's ring and the katana. The first bunker fallen drops a shell not yet announced and
+  stops the fire for the round; the next round starts it again.
+- The client (`client/assault/shells/`, a lazy chunk with the landing's places): a red ring round
+  the 2 m core and a fainter one at 6 m on the sand's slope, glowing and pulsing faster to the
+  hit; a rising whistle at the spot; the rocket's fireball and a spray of sand puffs; the view
+  shaken (`Effects.quake()`) from 1 at the burst to nothing at 24 m; a ringing in the ears under
+  6 m, 0 to -14 dB; a scorched crater with a rim of sand for the round (40 at most). The sounds
+  (`sfx/shell/`) are synthesised as the other layers and banked by the chunk (`Audio.bank()`).
 
 ## The bunkers and the laser machine guns
 

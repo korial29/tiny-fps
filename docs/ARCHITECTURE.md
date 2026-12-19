@@ -526,7 +526,8 @@ Code a player only needs later comes in a chunk of its own, loaded with
 - Smaller ones: `hud/cast-art.ts` (the classes' pixel-art tiles on the
   character screen), `vehicle/targeting.ts` (the vehicles' aim, on a map with
   rovers or ships), `assault/gunpost.ts` (the landing's bunker guns drawn, their
-  prompt and heat bar, on a map with the landing's places) and the voice
+  prompt and heat bar, on a map with the landing's places), `assault/shells/`
+  (the landing's shell fire: marks, bursts, craters, and its sounds banked) and the voice
   sprites (`voice/`, never in the main bundle).
 
 `npm run lint:lazy` (`scripts/lazy.mjs`, in `npm run lint`) keeps them apart

@@ -20,7 +20,7 @@ describe('the pixel mode, unchanged', () => {
   it('keeps the sources of its passes', () => {
     // The lines' pass changed on purpose (the user, 2026-12-18): it adds the soft ambient occlusion.
     expect([hash(EDGES_FRAG), hash(UPSCALE_FRAG)]).toEqual([
-      'XXXX',
+      'f0db25d4b6d5859c',
       '30569ba21210f0eb',
     ]);
   });

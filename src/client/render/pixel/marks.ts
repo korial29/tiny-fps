@@ -31,9 +31,6 @@ export type Marks = (
   fwd?: Vec3,
   tan?: number,
   aspect?: number,
-  fwd?: Vec3,
-  tan?: number,
-  aspect?: number,
 ) => void;
 
 /**
@@ -48,7 +45,19 @@ export const createMarks = () => {
   const view = new Float32Array(9);
   /** The camera's forward along the ground (Fh, bands.ts): its right turned a quarter round y. */
   const ahead = new Float32Array(3);
-  const mark: Marks = (uni, crowd, colors, own, eye, right, up, gilded, fwd, tan = 1, aspect = 1) => {
+  const mark: Marks = (
+    uni,
+    crowd,
+    colors,
+    own,
+    eye,
+    right,
+    up,
+    gilded,
+    fwd,
+    tan = 1,
+    aspect = 1,
+  ) => {
     const near = (p: PlayerState) => (p.x - eye[0]) ** 2 + (p.z - eye[2]) ** 2;
     const foes = crowd
       .filter(p => !p.down && colors.get(p.id) !== own)

@@ -522,6 +522,12 @@ const LAZY = {
   panel: 1_792,
   summary: 1_536,
   hud: 2_048,
+  // The character screen's armour paper doll (hud/inventory/; the user, 2026-12-19): the nine
+  // pixel-art icons, their slots and styles, with the shared classKey() chunk. The user agreed to
+  // 3,584 B for the first icons (3,232 B, 2026-12-19). The 64 px icons the user asked for the same
+  // day (one art pixel a CSS pixel, with a halved copy for short screens) measure 7,918 B locally
+  // (4,696 B at 32 px), room left for CI's 300 B: the user agreed 2026-12-19.
+  slots: 8_448,
 };
 
 const imports = src => [

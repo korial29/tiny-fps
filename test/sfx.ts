@@ -5,6 +5,7 @@ import { RATE } from '../src/client/sfx/synth';
 import { SOUND } from '../src/client/sfx/sounds';
 import { leapCry } from '../src/client/sfx/cry/render';
 import { render } from '../src/client/sfx/render';
+import { SHELL_SOUNDS, shellSamples } from '../src/client/sfx/shell/render';
 
 export const peak = (s: Float32Array) => s.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
 
@@ -14,7 +15,11 @@ export const crossings = (s: Float32Array) =>
   s.reduce((n, x, i) => n + +(i > 0 && s[i - 1] < 0 !== x < 0), 0) / (s.length / RATE);
 /** The sound `id` as played: the crawler's cry is the one survival's chunk banks (sfx/render.ts BANKED). */
 export const samplesOf = (id: number) =>
-  id === SOUND.CRAWLER_LEAP ? leapCry() : render(id, LAYERS);
+  id === SOUND.CRAWLER_LEAP
+    ? leapCry()
+    : SHELL_SOUNDS.includes(id)
+      ? shellSamples(id)
+      : render(id, LAYERS);
 /** The sound by its name in SOUND. */
 export const sound = (name: keyof typeof SOUND) => samplesOf(SOUND[name]);
 /**

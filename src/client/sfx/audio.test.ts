@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LEVELS, db, gain, createAudio } from './audio';
 import { GROUP } from './levels';
+import { BANKED } from './render';
 import type { Audio } from './audio';
 import { savedMute, toggleMute } from './mute';
 import { SPRITES, VOICED } from './sprites';
@@ -219,7 +220,7 @@ describe('unlock', () => {
       }
       a.unlock();
       const made = fake().buffers.filter(b => b.rate === RATE && b.length !== 999);
-      expect(made).toHaveLength(SOUNDS.length - 1);
+      expect(made).toHaveLength(SOUNDS.length - BANKED.length);
       a.play(IDS.CRAWLER_LEAP);
       expect(fake().sources.some(s => s.buffer?.length === 999)).toBe(early);
       bank();

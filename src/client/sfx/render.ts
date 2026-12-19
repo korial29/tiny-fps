@@ -25,7 +25,12 @@ export const LOOPED: number[] = [
 ];
 
 /** The sounds whose code comes in a later chunk, rendered there and handed to Audio.bank(). */
-export const BANKED: number[] = [SOUND.CRAWLER_LEAP];
+export const BANKED: number[] = [
+  SOUND.CRAWLER_LEAP,
+  SOUND.SHELL_WHISTLE,
+  SOUND.SHELL_BLAST,
+  SOUND.SHELL_RING,
+];
 
 /**
  * Renders the sound `id` of `layers` as mono samples in [-1, 1] at RATE, deterministic (seeded

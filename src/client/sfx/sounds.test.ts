@@ -42,8 +42,12 @@ describe('the sounds of the game', () => {
       // (HARPOON_DRAW, 1.1 s) and its lock rings after it. The flak shotgun's blasts roll on, the
       // most powerful gun's (the user, 2026-12-01): 1.2 s, both barrels 1.65; so does a rocket's explosion.
       const flak = id == SOUND.FLAK_SHOT || id == SOUND.FLAK_BUCK || id == SOUND.ROCKET_BLAST;
+      // A shell's whistle lasts its warning (SHELL_WARN, 1.5 s), its blast rolls on, the ringing
+      // in the ears fades over 2 s (issue #964).
+      const shell = id >= SOUND.SHELL_WHISTLE && id <= SOUND.SHELL_RING;
       expect(s.length).toBeLessThan(
-        (id == SOUND.HARPOON_OPEN ? 1.4 : flak ? 1.7 : id >= SOUND.TAKE ? 1 : 0.4) * RATE,
+        (id == SOUND.HARPOON_OPEN ? 1.4 : shell ? 2 : flak ? 1.7 : id >= SOUND.TAKE ? 1 : 0.4) *
+          RATE,
       );
     });
   });

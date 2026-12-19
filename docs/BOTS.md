@@ -122,7 +122,7 @@ player up a tower, left for later).
 ## How a change is judged
 
 Bot-only matches, headless, 16 minutes each, 8 bots (`npm run botmatch`: `BOTMATCH` matches,
-`BOTMATCH_MAP`, `BOTMATCH_MODE` (`zone` for king of the hill, `assassination`), `BOTMATCH_OUT` for the numbers, `node_modules/.cache/botmatch.json` by default), with numbers for the captures, the flags
+`BOTMATCH_MAP`, `BOTMATCH_MODE` (`zone` for king of the hill, `assassination`, `escort`), `BOTMATCH_OUT` for the numbers, `node_modules/.cache/botmatch.json` by default), with numbers for the captures, the flags
 taken, the deaths, the falls, the blocks (5 s without moving), the time stopped on the way and the
 abrupt turns of the look, the bots' shots, hits and frags. The bench also records the total time
 both flags are carried and the longest uninterrupted exchange in each match. One match is noise:
@@ -351,3 +351,57 @@ with deathmatch's hunt (before these bots); 13 of 24 with the numbers in
 `data.ts`. On the bench (6 matches of 8 minutes), red won 7 rounds of 10,
 1.7 downs a round, 1.5 falls a match; first rounds 3 to 3.
 
+## Escort (the main session on the user's delegation, 2026-12-19)
+
+In mode `escort` a bot plays round the VIP (`Sight.vip`: his id, whether he is
+escorted, his route, his progress and where along it he stands), not the
+flags: `BotVip` (`bot/vip/goal.ts`) takes over `goalOf()` between
+`assassination/goal.ts` and `Bot`; roles and spots in `bot/vip/`, numbers in
+`bot/vip/data.ts` (the rules' own in `vip/data.ts`). The room deals each
+team's roles once a tick (`vipSquad()`), by the bots' distance to the VIP (his
+comeback spot while he is down), a tie to the lower id, `KEEP` metres to the
+bot that had the near role:
+
+- **VIP** (red, no role): walks his route while a mate is within `ESCORT_R`,
+  else stops and crouches; he never fights (`convoy()`, room/vip.ts).
+- **bodyguard**: the `GUARDS` (2) nearest him, one `GUARD_AHEAD` on his way
+  and one `GUARD_BEHIND` back, `GUARD_SIDE` to either side (`guardSpot()`,
+  his way from `wayOf()`), facing the foe nearest him. From `LEG_NEAR` before
+  a leg of the route (Highline's run-ups and leaps, `Route.legs`) a guard
+  within `LEG_WITH` of him makes for its end (`landingOf()`) and keeps that
+  way (`trails()`): after his place, it ran back to the run-up's start each
+  time he moved. It mends, arms and runs at prey only within `GUARD_MEND` and
+  `GUARD_HUNT` of him.
+- **scout**: the other red bots, the k-th `SCOUT_AHEAD + k × SCOUT_STEP` on
+  along the route (on the mesh: `routeSpot()`); within `HIGH_R` of its end,
+  the high ground near the extraction (`highGround()`). Scouts fetch racks on
+  their way (`onWay()`).
+- While he is down, red holds his comeback spot, `HOLD_R` round it.
+- **harass**: blue's nearest `floor(n × HARASS_SHARE)` go for the red bot
+  nearest him.
+- **ambush**: the others, the k-th by the route's point `AMBUSH_AHEAD + k ×
+  AMBUSH_STEP` on, `AMBUSH_SIDE` off it where his eye cannot see and the
+  route can be seen (`ambushSpot()`).
+- Within `DEFEND_R` of the route's end, all of blue defends the extraction,
+  `DEFEND_SPOT` round it ('defend', urgent).
+- After each down, blue leaves him for `REGROUP_TICKS`: no prey, no harass,
+  to its ambush (he died again at his comeback spot to the blades that had
+  downed him).
+
+In a fight, blue counts the VIP `VIP_FIRST` of its sight nearer, red a foe
+within `NEAR` of him `VIP_GUARD` of it (combat.ts). Racks and packs as in CTF,
+no station or bunker errand, cars as in king of the hill (the VIP boards
+none). Room test: `bot/vip/vip.room.test.ts` (Highline: matches end both
+ways). `BOTMATCH_MODE=escort` plays the bench in this mode: `rounds` holds
+each round's winner and score (the VIP's progress in percents, his downs),
+`downs` his downs a match, `progress` his mean progress a round. A red round
+ends at the extraction, a blue one at the third down or the clock: count the
+first rounds for a side's share.
+
+Tuned on Highline's first rounds (8 bots, skills 0 to 7): with the guards'
+spots taken off the route's point rather than his place (he spawns off the
+route) blue won 8 of 8; with the legs taken together, 7 of 8; red's guards
+fighting foes near him first and blue's regroup, 5 of 8 (most downs were
+blades at a metre, twice at the same comeback spot). On the bench (6 matches
+of 8 minutes, 2026-12-19): first rounds 3 to 3, all rounds blue 10 of 14,
+84 % progress a round, 2.4 falls a match.

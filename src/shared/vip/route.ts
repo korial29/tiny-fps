@@ -12,6 +12,11 @@ export interface Route {
   points: Vec3[];
   /** Metres along the route at each point: 0 at the first, `length` at the last. */
   along: number[];
+  /**
+   * The kind of the nav's leg (routes/legs.ts) that gets to each point: 'go' for a run-up, 'leap'
+   * for a leap…; '' for a walk, and at the first point. The bots keep together over them (bot/vip/).
+   */
+  legs: string[];
   length: number;
   /** Blue's flag stand: where the VIP is out. */
   extract: Vec3;
@@ -31,16 +36,18 @@ export const routeOf = (w: World): Route => {
   if (!out) {
     const [from, extract] = [w.def.teams[ESCORTS].base, w.def.teams[STOPPERS].base];
     const points: Vec3[] = [[...from]];
+    const legs = [''];
     for (const st of path(navOf(w), w, from, extract)) {
       if (dist(st.to, points.at(-1)!) > 0.01) {
         points.push([...st.to]);
+        legs.push(st.leg?.k ?? '');
       }
     }
     const along = [0];
     for (let i = 1; i < points.length; i++) {
       along.push(along[i - 1] + dist(points[i - 1], points[i]));
     }
-    out = { points, along, length: along.at(-1)!, extract: [...extract] };
+    out = { points, along, legs, length: along.at(-1)!, extract: [...extract] };
     routes.set(w, out);
   }
   return out;

@@ -47,6 +47,7 @@ import { calm, chained, fitting, KEEP, sightOf } from './arsenal';
 import { flat, keysFor, toward, turn } from './geometry';
 import { BotMove } from './movement';
 import type { Intent, Seen, Sight } from './types';
+import { VIP_FIRST, VIP_GUARD } from './vip/data';
 
 /** Whether the shot `shots` of the bot `id` is one of the share `fail` that go past: a fixed hash of both. */
 export const fails = (id: number, shots: number, fail: number): boolean =>
@@ -207,6 +208,8 @@ export class BotCombat extends BotMove {
     const { arm = calm(s.kit, p) } = this;
     const range = sightOf(s.kit, p);
     const carrier = flags[side].state === FLAG.CARRIED ? flags[side].by : -1;
+    // Escort's VIP, ours or theirs, while he is up.
+    const vip = s.vip && others.find(o => o.id === s.vip!.id && !o.state.down);
     let foe: Seen | undefined;
     let best = Infinity;
     for (const o of others) {
@@ -237,7 +240,18 @@ export class BotCombat extends BotMove {
           (m.state.hp <= LOW || (theirs.state === FLAG.CARRIED && theirs.by === m.id)) &&
           flat(m.state.x, m.state.z, q.x, q.z) < NEAR,
       );
-      const score = o.id === carrier ? d - range : onMate ? d - range / 2 : d;
+      // Escort (bot/vip/): blue counts the VIP VIP_FIRST of its sight nearer, red a foe within NEAR
+      // of him VIP_GUARD of it.
+      const score =
+        o.id === carrier
+          ? d - range
+          : o.id === vip?.id
+            ? d - range * VIP_FIRST
+            : vip && flat(vip.state.x, vip.state.z, q.x, q.z) < NEAR
+              ? d - range * VIP_GUARD
+              : onMate
+                ? d - range / 2
+                : d;
       if (score < best && !unseen(s, eye, [q.x, q.y + aimedAt(q, 1.2), q.z])) {
         [foe, best] = [o, score];
       }

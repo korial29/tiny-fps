@@ -41,6 +41,3 @@ export const ROUTE_NEAR = 3;
  * that passes under or beside a later stretch does not jump him forward.
  */
 export const ROUTE_AHEAD = 10;
-
-/** Metres from the VIP beyond which his team's bots close in on him (bot/vip/), inside ESCORT_R. */
-export const FOLLOW_R = 3.5;

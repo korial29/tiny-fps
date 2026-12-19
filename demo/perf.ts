@@ -39,6 +39,8 @@ import { rolesOf } from '../src/shared/kit';
 import { VEHICLE } from '../src/shared/constants/core';
 import { MAPS, mapKey } from '../src/shared/maps';
 import { CHAMPION_RANKS } from '../src/client/conquest/data';
+import { PROFILE_KEY } from '../src/client/profile/data';
+import { RANK_MAX, XP_RANKS } from '../src/shared/rank/data';
 import { modeOf } from '../src/shared/mode';
 import { eyeHeight } from '../src/shared/physics';
 import { Room } from '../src/shared/room';
@@ -85,6 +87,12 @@ const survival = q.get('mode') === 'survival';
 // `&mode=escort` plays escort's VIP (shared/vip/), for its pictures.
 // `&mode=<any GameMode>` plays that mode (--game); `&champion=1` sets Rules.champion as conquest does (--champion).
 const mode = survival ? 'survival' : modeOf(q.get('mode'));
+// `&rank=<n>` plays a ranked room (Rules.ranked, as conquest does) where the player and every bot are
+// rank n: each wears its armour (--rank). The player's rank is read from the profile's XP at the join.
+const rank = Math.min(RANK_MAX, Math.max(0, Math.floor(+(q.get('rank') ?? 0))));
+if (rank) {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify({ xp: XP_RANKS[rank - 1] }));
+}
 const bots = survival ? HORDE_BOTS : +(q.get('bots') ?? 9);
 const wrapPi = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -345,6 +353,7 @@ const begin = async () => {
     bots,
     botSkill: 4,
     ...(q.get('champion') === '1' ? { champion: CHAMPION_RANKS } : {}),
+    ...(rank ? { ranked: true, botRankSpread: [0] } : {}),
   });
   // The host's tab socket as src/local/index.ts makes it: the room answers in a microtask.
   const deliver = (data: string | ArrayBuffer) => sock.onmessage?.({ data });

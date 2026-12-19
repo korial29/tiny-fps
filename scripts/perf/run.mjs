@@ -22,8 +22,8 @@ export const CHROME_ARGS = [
 ];
 
 /** The perf page of a group: its map and mode, the render, the grain and (--champion) the capital's champion. */
-export const pageUrl = ({ url, group, pixel, art = 2, champion = false }) =>
-  `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}&pixel=${pixel ? 1 : 0}&art=${art}${champion ? '&champion=1' : ''}`;
+export const pageUrl = ({ url, group, pixel, art = 2, champion = false, rank = 0 }) =>
+  `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}&pixel=${pixel ? 1 : 0}&art=${art}${champion ? '&champion=1' : ''}${rank ? `&rank=${rank}` : ''}`;
 
 /**
  * Plays `group` ({ map, spots, mode? }) on the page at `url`, `secs` a spot; with `events`, also the one-off
@@ -41,6 +41,7 @@ export const visit = async ({
   pixel,
   art = 2,
   champion = false,
+  rank = 0,
 }) => {
   const b = new Browser(tmp, port, {
     headed: !headless,
@@ -50,7 +51,7 @@ export const visit = async ({
   try {
     // `art` forces a grain (Low, 2, unless --art/--base-art say otherwise), so every run draws
     // the same grain whatever the player's kept choice.
-    await b.load(pageUrl({ url, group, pixel, art, champion }), 240_000);
+    await b.load(pageUrl({ url, group, pixel, art, champion, rank }), 240_000);
     const begun = await b.eval('perf.begin()', 240_000);
     const spots = {};
     const costs = {};

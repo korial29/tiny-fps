@@ -1,8 +1,9 @@
 // The landing on the wire (protocol/assault.ts): a byte of its own after the Dictator's, 0 in every
 // other mode, else its round, attacking team, summit lock and bunker count, then the clocks and each
-// bunker's ticks held and fallen bit.
+// bunker's ticks held and fallen bit, its gunner and its gun's heat and overheat.
 import { describe, expect, it } from 'vitest';
 import { NONE } from '../assault/data';
+import { NOBODY } from '../types';
 import type { AssaultState, Snapshot } from '../types';
 import { IDLE } from '../../../test/teams';
 import { bytes, player } from '../../../test/snapshot';
@@ -23,14 +24,22 @@ const frame = (over: Partial<Snapshot> = {}): Snapshot => ({
 /** Where the landing's byte is in a one-player frame with both flags home. */
 const AT = SNAP_HEAD + SNAP_PLAYER + SNAP_MATCH + 2 + SNAP_ZONE + SNAP_BOSS;
 
+const bunker = (
+  over: Partial<AssaultState['bunkers'][number]> = {},
+): AssaultState['bunkers'][number] => ({
+  held: 0,
+  fallen: false,
+  gunner: NOBODY,
+  heat: 0,
+  hot: false,
+  ...over,
+});
+
 const state = (over: Partial<AssaultState> = {}): AssaultState => ({
   round: 1,
   attack: 0,
   t: 0,
-  bunkers: [
-    { held: 0, fallen: false },
-    { held: 0, fallen: false },
-  ],
+  bunkers: [bunker(), bunker()],
   locked: true,
   summit: 0,
   first: NONE,
@@ -45,8 +54,9 @@ describe('snapshot: the landing', () => {
       state({
         t: 4321,
         bunkers: [
-          { held: 900, fallen: true },
-          { held: 123, fallen: false },
+          bunker({ held: 900, fallen: true, gunner: 3, heat: 720, hot: true }),
+          bunker({ held: 123, gunner: 0, heat: 431 }),
+          bunker({ heat: 12, hot: true }),
         ],
       }),
       state({ locked: false, summit: 1199, firstFell: 1 }),
@@ -58,7 +68,7 @@ describe('snapshot: the landing', () => {
     }
   });
 
-  it('is a byte, 0, in every other mode, and 8 bytes and 2 a bunker with it', () => {
+  it('is a byte, 0, in every other mode, and 8 bytes and 5 a bunker with it', () => {
     expect(SNAP_ASSAULT).toBe(1);
     expect(bytes(encodeSnapshot(frame()))[AT]).toBe(0);
     expect(decodeSnapshot(encodeSnapshot(frame()))).not.toHaveProperty('assault');
@@ -69,8 +79,19 @@ describe('snapshot: the landing', () => {
         }),
       ),
     );
-    expect(buf).toHaveLength(AT + 8 + 4);
-    expect(buf.slice(AT)).toEqual([2 | 4 | 8 | (2 << 4), 1, 2, 0, 3, 0, 1, 2, 0, 0, 0, 0]);
+    expect(buf).toHaveLength(AT + 8 + 10);
+    expect(buf.slice(AT)).toEqual([
+      2 | 4 | 8 | (2 << 4),
+      1,
+      2,
+      0,
+      3,
+      0,
+      1,
+      2,
+      ...[0, 0, NOBODY, 0, 0],
+      ...[0, 0, NOBODY, 0, 0],
+    ]);
   });
 
   it('refuses a byte with no round, or a frame cut in its bunkers', () => {

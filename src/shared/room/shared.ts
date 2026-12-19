@@ -54,6 +54,8 @@ export interface Player {
   /** At a rover's wheel: his inputs left before its lasers fire again, and the count that names their bolts. */
   gun?: number;
   bolt?: number;
+  /** At a bunker's gun (room/gun.ts): his inputs left before its next bolt. */
+  mg?: number;
   /** At a ship's stick: his inputs left before a missile goes again, and the pod it leaves from. */
   pod?: number;
   side?: number;

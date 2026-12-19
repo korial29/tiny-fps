@@ -18,6 +18,8 @@ import { FFA } from '../../shared/deathmatch';
 import { step } from '../../shared/gun';
 import { officerKit } from '../../shared/assassination';
 import { RUN_TICKS, aboardAt, carry, phaseOf } from '../../shared/assault';
+import { man } from '../../shared/assault/gun';
+import type { GunHeat } from '../../shared/assault/gun';
 import { kitOf } from '../../shared/kit';
 import { TAU, norm, respawn } from '../../shared/physics';
 import { crowd } from '../../shared/physics/crowd';
@@ -95,6 +97,8 @@ export interface Predictor {
   rovers(now: number, alpha: number): Rover[];
   /** The rover the own player is seated in (its index) and his seat (0 the driver's), or undefined on foot. */
   riding(): { rover: number; seat: 0 | 1 } | undefined;
+  /** The bunker whose gun the own player holds (its index) and the gun's predicted heat, or undefined. */
+  gunning(): { k: number; heat: number; hot: boolean } | undefined;
 }
 
 /** Unacked inputs kept at most (2 s at 60 Hz): a stalled host does not grow the list. */
@@ -202,6 +206,11 @@ export const createPredictor = (world: World): Predictor => {
    * his last step. Undefined on his own feet.
    */
   let boat: { lane: number; slot: number; t: number } | undefined;
+  /**
+   * The bunker's gun the own player holds (assault/gun.ts): its index and its heat, reset from each
+   * snapshot and replayed with his inputs, as the host runs them. Undefined off a gun.
+   */
+  let post: { k: number; g: GunHeat } | undefined;
   /** The time of the last step, or of the last snapshot when steps carry none. */
   let clock = 0;
   let timed = false;
@@ -228,7 +237,13 @@ export const createPredictor = (world: World): Predictor => {
   /** One input of the own player, as the host applies it: at the wheel the rover's step, else his own. */
   const advance = (i: Input): void => {
     const lanes = world.def.assault?.barges;
-    if (boat && lanes) {
+    const seat = post && !own!.down ? world.def.assault?.bunkers[post.k]?.gun : undefined;
+    if (post && seat) {
+      // At a bunker's gun: his look aims it, FIRE heats it, USE gets him off where he stands.
+      if (man(own!, i, seat, post.g, armed) === 'out') {
+        post = undefined;
+      }
+    } else if (boat && lanes) {
       // On a barge: his look alone, the body on its slot at the next tick; grounded, his own again.
       const ticks = phaseOf(++boat.t);
       carry(own!, i, lanes[boat.lane], boat.slot, ticks);
@@ -455,6 +470,10 @@ export const createPredictor = (world: World): Predictor => {
       const on =
         s.assault && world.def.assault ? aboardAt(world.def.assault, own, s.assault.t) : undefined;
       boat = on && { lane: on[0], slot: on[1], t: s.assault!.t };
+      // A gun he holds, as the host's tick left it: its heat replayed with his inputs.
+      const gk = s.assault?.bunkers.findIndex(b => b.gunner === id) ?? -1;
+      const gun = s.assault?.bunkers[gk];
+      post = gun && { k: gk, g: { by: id!, heat: gun.heat, hot: gun.hot } };
       // The rover he drives is reset with him and replayed with him.
       carK = s.rovers?.findIndex(r => r.driver === id) ?? -1;
       car = me.mode === MODE.RIDE && carK >= 0 ? { ...s.rovers![carK] } : undefined;
@@ -494,7 +513,7 @@ export const createPredictor = (world: World): Predictor => {
         return undefined;
       }
       // Vehicle seats, knockdowns and locked animations keep their established interpolation.
-      if (own.mode === MODE.RIDE || own.down || own.lock || boat) {
+      if (own.mode === MODE.RIDE || own.down || own.lock || boat || post) {
         return me(alpha);
       }
       const future = state(own);
@@ -512,5 +531,6 @@ export const createPredictor = (world: World): Predictor => {
     piloting: () => driving() && !!car?.ship,
     rovers,
     riding,
+    gunning: () => post && { k: post.k, heat: post.g.heat, hot: post.g.hot },
   };
 };

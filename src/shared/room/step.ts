@@ -16,6 +16,7 @@ import { comeBack } from './haven';
 import { settle } from './vip';
 import { reseat } from './boss';
 import { aboard, reland } from './assault';
+import { manned, mount } from './gun';
 import { spot } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -28,6 +29,11 @@ export const stepping = {
       p.bank--;
       // A barge carries him: his look alone (room/assault.ts).
       if (aboard(this, p, input)) {
+        p.ack = input.seq;
+        return;
+      }
+      // At a bunker's gun: his look aims it, FIRE fires it, USE gets him off (room/gun.ts).
+      if (manned(this, p, input)) {
         p.ack = input.seq;
         return;
       }
@@ -127,7 +133,7 @@ export const stepping = {
         Object.assign(p.state, here);
         if (use && r && p.state.mode === MODE.RIDE) {
           leave(p.state, r, 1, this.world);
-        } else if (use && !this.feast(p, input.view) && !this.press(p)) {
+        } else if (use && !this.feast(p, input.view) && !this.press(p) && !mount(this, p)) {
           this.enter(p);
         }
       }

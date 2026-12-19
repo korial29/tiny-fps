@@ -4,12 +4,15 @@ import type { AssaultDef } from '../src/shared/assault/types';
 import type { WorldDef } from '../src/shared/world';
 import { ARENA } from './room';
 
-/** Three lanes on the slab's west, two bunkers in the middle, the summit and the rear to the east. */
+/**
+ * Three lanes on the slab's west, two bunkers in the middle, the summit and the rear to the east.
+ * Each bunker's gun faces the sea (west, yaw +π/2) a gunner's shoulder high (GUN_UP) over the slab.
+ */
 export const LANDING: AssaultDef = {
   barges: [-30, 0, 30].map(z => ({ from: [-90, 1, z], to: [-40, 1, z] })),
   bunkers: [
-    { zone: { at: [20, 1, -30], r: 5 }, gun: [20, 2, -30, Math.PI / 2] },
-    { zone: { at: [20, 1, 30], r: 5 }, gun: [20, 2, 30, Math.PI / 2] },
+    { zone: { at: [20, 1, -30], r: 5 }, gun: [20, 2.4, -30, Math.PI / 2] },
+    { zone: { at: [20, 1, 30], r: 5 }, gun: [20, 2.4, 30, Math.PI / 2] },
   ],
   summit: { at: [60, 1, 0], r: 6 },
   rear: [

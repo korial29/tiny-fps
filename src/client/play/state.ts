@@ -9,6 +9,7 @@ import type { createPacing } from './pacing';
 import type { Lobby } from '../hud/lobby';
 import type { Overture } from '../overture/overture';
 import type { createTargeting } from '../vehicle/targeting';
+import type { GunPost } from '../assault/gunpost';
 import type { Renderer } from '../render';
 import type { createWatch } from './watch';
 import type { createHunter } from './hunter';
@@ -59,6 +60,8 @@ export interface Match extends NetState {
   vision: ReturnType<typeof createVision>;
   /** The rovers' and ships' aim, once its chunk is in (maps with vehicles only). */
   targeting: ReturnType<typeof createTargeting> | undefined;
+  /** The landing's bunker guns, once their chunk is in (maps with the landing's places only). */
+  guns: GunPost | undefined;
   /** The character screen while it is open in the match. */
   recast: Lobby | undefined;
   /**

@@ -33,6 +33,8 @@ export const rideHud = (
   since: number,
   youTeam: number,
   team: (id: number) => number | undefined,
+  /** What E does at a bunker's gun (assault/gunpost.ts): before a rover, as the room tries it. */
+  gun = '',
 ) => {
   const prey =
     me && !seat && !me.lock
@@ -49,9 +51,7 @@ export const rideHud = (
         ? now - since < OUT_HINT * 1000
           ? 'get out'
           : ''
-        : ctl.beast
-          ? ''
-          : boarding(me, rovers, carrying),
+        : gun || (ctl.beast ? '' : boarding(me, rovers, carrying)),
     car ? kmh(car) : undefined,
   );
   const [up, out] = car?.ship ? limits(car, world) : [0, 0];

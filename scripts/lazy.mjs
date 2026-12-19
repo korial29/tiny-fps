@@ -57,6 +57,17 @@ const SHARED = {
     'client/render/shots.ts',
     'client/profile/data.ts',
   ],
+  // The landing's bunker guns (issue #961): the guns' numbers and the snapshot's types, which the
+  // host's room and the predictor read in the entry; the kit's hub (mesh.ts) and its glow
+  // (flag/flag.ts), which the renderer draws with; the prompt's time (hud/text.ts OUT_HINT), which
+  // the rovers' prompt reads.
+  'client/assault/gunpost.ts': [
+    'shared/assault/data.ts',
+    'shared/types.ts',
+    'client/mesh.ts',
+    'client/flag/flag.ts',
+    'client/hud/text.ts',
+  ],
   'client/render/pixel/pixel.ts': [
     // PIXEL, the programs' flag the pixel mode turns on (Programs.flag), beside the renderer's own.
     'client/render/programs.ts',

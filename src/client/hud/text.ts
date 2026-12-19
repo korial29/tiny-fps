@@ -291,6 +291,14 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
     ],
   ],
   [
+    'Bunker gun',
+    [
+      ['E', 'man the gun, leave it'],
+      ['Mouse', 'aim, 100° across'],
+      ['Left click', 'laser bolts, till it overheats'],
+    ],
+  ],
+  [
     'Ship',
     [
       ['E', 'board, get out'],

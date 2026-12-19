@@ -1,6 +1,7 @@
 // The landing's numbers (mode 'assault', docs/ASSAULT.md). The mode, its phases (the bunkers, then
 // the summit), the barge waves and the two rounds with sides swapped are the user's (2026-12-19);
 // the figures are the main session's, on the user's delegation the same day (issue #968).
+import { TICK_HZ } from '../constants/core';
 
 /** The team that attacks the first round (red); blue attacks the second, the sides swapped. */
 export const FIRST_ATTACK = 0;
@@ -51,3 +52,41 @@ export const ASSAULT_TIME = ROUNDS * ROUND + 2;
 
 /** No summit taken: the round's time on the wire (AssaultState.first) and in Assault.took. */
 export const NONE = -1;
+
+// The bunkers' laser machine guns (assault/gun.ts, issue #961): mounted by a player or a bot, never
+// automatic, a 100° arc, about 4 s of fire before it overheats, about 3 s to cool (the user,
+// 2026-12-19). The figures are the main session's, on the user's delegation the same day.
+
+/** Metres from a body's feet to the gunner's place (gunSpot()) within which USE mounts the gun. */
+export const GUN_REACH = 1.5;
+
+/** Radians the gun turns either side of its seat's yaw (±50°: the 100° arc), and tilts up or down (±25°). */
+export const GUN_YAW = (50 * Math.PI) / 180;
+export const GUN_PITCH = (25 * Math.PI) / 180;
+
+/** Metres the pivot (BunkerDef.gun) stands over the gunner's feet, and ahead of them along its yaw. */
+export const GUN_UP = 1.4;
+export const GUN_BACK = 0.7;
+
+/**
+ * Bolts a second while FIRE is held, and the health each takes from whom it hits. 2026-12-19
+ * (the main session, on the user's delegation): 1, not the ticket's 9, which was written for a
+ * 100-point health; HP_MAX is 8, so a held burst downs a bare runner in under a second, while the
+ * bolts' travel and the arc leave a runner between cover a chance.
+ */
+export const GUN_RATE = 12;
+export const GUN_HP = 1;
+
+/** Metres from the pivot to the muzzles, along the aim, and a bolt's range. */
+export const GUN_MUZZLE = 1.1;
+export const GUN_RANGE = 90;
+
+/**
+ * Seconds of fire that overheat the gun, and seconds an overheated gun takes to cool. Its heat is
+ * whole: a tick of fire adds GUN_COOL, a tick without takes GUN_FIRE, so that GUN_FIRE seconds of
+ * fire fill GUN_HEAT and GUN_COOL seconds empty it, with no fraction for the host and the client to
+ * round apart: 720.
+ */
+export const GUN_FIRE = 4;
+export const GUN_COOL = 3;
+export const GUN_HEAT = GUN_FIRE * GUN_COOL * TICK_HZ;

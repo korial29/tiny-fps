@@ -120,6 +120,12 @@ export const play = (
       )
       .catch(() => {});
   }
+  if (world.def.assault) {
+    // The landing's bunker guns: drawn, their prompt and the held one's heat (assault/gunpost.ts).
+    import('../assault/gunpost')
+      .then(({ createGunPost }) => (s.guns = createGunPost(screen, world)))
+      .catch(() => {});
+  }
   const predictor = createPredictor(world);
   const audio = createAudio(
     undefined,
@@ -281,6 +287,7 @@ export const play = (
     hunt,
     vision,
     targeting: undefined,
+    guns: undefined,
     recast: undefined,
     lock,
     started: cast,

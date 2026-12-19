@@ -5,6 +5,8 @@ import { TICK_HZ } from '../constants/core';
 import type { AssaultState, PlayerState } from '../types';
 import { inHold } from '.';
 import { FIRST_ATTACK, HOLD, NONE, ROUND, ROUNDS, TAKE } from './data';
+import { coldGun } from './gun';
+import type { GunHeat } from './gun';
 import type { AssaultDef, HoldZone } from './types';
 
 /** A living player as the rules see him: his team and where he stands. */
@@ -29,6 +31,8 @@ export class Assault {
   public held: number[];
   /** Each bunker fell this round: it stays fallen to the round's end. */
   public fallen: boolean[];
+  /** Each bunker's gun: its gunner and heat (assault/gun.ts, room/gun.ts). */
+  public guns: GunHeat[];
   /** The summit's ticks held by the attackers alone this round, once unlocked. */
   public summit = 0;
   /** Each round's ticks to the summit taken, NONE when it was not. */
@@ -48,6 +52,7 @@ export class Assault {
     this.def = def;
     this.held = def.bunkers.map(() => 0);
     this.fallen = def.bunkers.map(() => false);
+    this.guns = def.bunkers.map(coldGun);
   }
 
   /** The summit is locked: every bunker holds. */
@@ -113,6 +118,7 @@ export class Assault {
   private clear(): void {
     this.held.fill(0);
     this.fallen.fill(false);
+    this.guns = this.def.bunkers.map(coldGun);
     this.summit = 0;
     this.aboard.clear();
     this.rest.clear();
@@ -165,7 +171,13 @@ export class Assault {
       round: this.round,
       attack: this.attack,
       t: Math.max(0, this.t),
-      bunkers: this.held.map((held, k) => ({ held, fallen: this.fallen[k] })),
+      bunkers: this.held.map((held, k) => ({
+        held,
+        fallen: this.fallen[k],
+        gunner: this.guns[k].by,
+        heat: this.guns[k].heat,
+        hot: this.guns[k].hot,
+      })),
       locked: this.locked(),
       summit: this.summit,
       first: this.round > 1 ? this.took[0] : NONE,

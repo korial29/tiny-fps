@@ -30,16 +30,16 @@ look and weapons: nothing copied from any game's level, characters or art.
 Metres, y up, the water's surface y = 0, as Landfall. The attack runs along +x, from the sea to
 the land; the map is not mirrored.
 
-| Band | x | What |
-| --- | --- | --- |
-| Open sea | −80 .. 0 | barges set out at x ≈ −60, drawn sea past it |
-| Shallows | 0 .. 25 | barges ground at x ≈ 18; wading, swimming deeper |
-| Beach | 25 .. 70 | sand rising to about 2.5 m, cover in rows, shell fire |
-| Seawall | 70 | a 2.2 m wall, the last cover; climbed, with gaps |
-| Slope | 75 .. 135 | the hill, rising to about 25 m; paths, ledges, trenches |
-| Bunkers | ≈ 105 | two, at z ≈ 35 and z ≈ 85, about 12 m up |
-| Summit | 135 .. 150 | a plateau and the command post, the final zone |
-| Defenders' rear | 150 .. 175 | spawns behind the crest, out of sight of the beach |
+| Band            | x          | What                                                    |
+| --------------- | ---------- | ------------------------------------------------------- |
+| Open sea        | −80 .. 0   | barges set out at x ≈ −60, drawn sea past it            |
+| Shallows        | 0 .. 25    | barges ground at x ≈ 18; wading, swimming deeper        |
+| Beach           | 25 .. 70   | sand rising to about 2.5 m, cover in rows, shell fire   |
+| Seawall         | 70         | a 2.2 m wall, the last cover; climbed, with gaps        |
+| Slope           | 75 .. 135  | the hill, rising to about 25 m; paths, ledges, trenches |
+| Bunkers         | ≈ 105      | two, at z ≈ 35 and z ≈ 85, about 12 m up                |
+| Summit          | 135 .. 150 | a plateau and the command post, the final zone          |
+| Defenders' rear | 150 .. 175 | spawns behind the crest, out of sight of the beach      |
 
 Width along z: 0 .. 120, closed by headlands (rocks) at both ends. The slope's walkable angle,
 the paths' steps and the climbs are checked against the real physics by the `level-designer`
@@ -110,6 +110,18 @@ from one to the next. No line from a bunker's gun sees a whole path at once.
 - A concrete bunker half-buried in the slope, a wide slit facing the sea, a back door up the hill.
 - The gun: mounted (key to use, the same to leave), fires a stream of laser bolts in a 100° arc,
   overheats after about 4 s of fire and cools in about 3 s. Its user is exposed in the slit.
+- As built (issue #961, the numbers in `shared/assault/data.ts`): E (`KeyE`, the vehicles' key)
+  within 1.5 m of the gunner's place (0.7 m behind the pivot `BunkerDef.gun`, 1.4 m under it)
+  mounts a free gun of the bunker's holders: its defenders while it holds, its attackers once it
+  fell. E again, going down or the gun changing sides gets him off; one gunner a gun. Mounted, the
+  body stands at the gun, the look held ±50° round the seat's yaw and ±25° up and down, no other
+  weapon. FIRE streams vehicle bolts (`BOLT`, 120 m/s, 90 m) at 12 a second, 9 hp each. The heat is
+  whole: a tick of fire adds 3, a tick without takes 4, so 4 s of fire reach 720 and overheat it,
+  and 3 s cool it; overheated it does not fire until cold. A held gun's heat goes by its gunner's
+  inputs, so the client predicts it (`shared/assault/gun.ts` man(), `room/gun.ts`); a free gun
+  cools by the room's ticks. The snapshot carries each bunker's gunner and heat
+  (`protocol/assault.ts`). The client draws a placeholder (`client/assault/`, a lazy chunk) until
+  the model of #963.
 - A bunker falls when the attackers hold its zone (inside and round the bunker) alone for about
   15 s. It stays fallen for the round; its gun changes sides.
 

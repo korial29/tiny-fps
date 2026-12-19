@@ -12,6 +12,7 @@ import { MODE } from '../types';
 import type { Input } from '../types';
 import type { Room } from '../room';
 import type { Player } from './shared';
+import { tend } from './gun';
 
 /** Puts `p` on his feet, kit whole, at a seat of the rear, still. */
 const toRear = (room: Room, a: Assault, p: Player, fresh: boolean): void => {
@@ -63,6 +64,8 @@ const board = (room: Room, a: Assault, p: Player, ticks: number): boolean => {
  * this mode, nor once the match is over.
  */
 export const land = (room: Room, players: readonly Player[]): void => {
+  // The bunkers' guns: who is off them, and the cooling of those nobody holds (room/gun.ts).
+  tend(room, players);
   const a = room.ctf.assault;
   if (!a || room.ctf.over) {
     return;

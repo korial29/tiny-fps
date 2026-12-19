@@ -62,7 +62,26 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   // the fists' (the user, 2026-11-17).
   rd?.edge(!!me && !ctl.beast && !me.down);
   // E on a foe close and ahead (weak enough for an execution): the host tries the glory kill before a seat.
-  rideHud(hud, ctl, world, me, others, seat, rovers, car, carrying, now, s.since, s.you.team, team);
+  // E at a bunker's gun of the landing, and the held one's heat (assault/gunpost.ts).
+  const held = s.predictor.gunning();
+  const gun = s.guns?.act(me, s.match?.assault, s.you.team, held, now);
+  s.guns?.heat(held);
+  rideHud(
+    hud,
+    ctl,
+    world,
+    me,
+    others,
+    seat,
+    rovers,
+    car,
+    carrying,
+    now,
+    s.since,
+    s.you.team,
+    team,
+    gun,
+  );
   mind.frame(
     now,
     dt,

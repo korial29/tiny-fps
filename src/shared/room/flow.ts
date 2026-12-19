@@ -53,7 +53,9 @@ export const flowing = {
       players: tally,
       ...(isSurvival(this.rules) ? { wave: this.wave, lost: this.ctf.lost } : {}),
       ...(isDeathmatch(this.rules) ? { top: this.ctf.top() } : {}),
-      ...(this.ctf.hit || this.ctf.vip || this.ctf.boss ? { win: this.ctf.winner() } : {}),
+      ...(this.ctf.hit || this.ctf.vip || this.ctf.boss || this.ctf.assault
+        ? { win: this.ctf.winner() }
+        : {}),
     } satisfies ServerText);
     players.forEach(p => p.conn.send(msg));
   },
@@ -243,6 +245,7 @@ export const flowing = {
                 ...(this.ctf.boss.boss >= 0 ? { boss: this.ctf.boss.boss } : {}),
               }
             : {}),
+          ...(this.ctf.assault ? { mode: 'assault' as const } : {}),
           ...(this.ctf.vip
             ? {
                 mode: 'escort' as const,

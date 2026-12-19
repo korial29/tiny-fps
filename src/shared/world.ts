@@ -9,6 +9,7 @@ import type { Relief, ReliefDef } from './relief';
 import type { Cove } from './beach/cove';
 import type { Remains } from './seraph/constants';
 import type { Crater } from './moon/crater';
+import type { AssaultDef } from './assault/types';
 
 type Vec3 = [number, number, number];
 
@@ -177,6 +178,11 @@ export interface WorldDef {
    * angel's body then, its lanes, floors and chains instead. Absent: the hand-made body.
    */
   remains?: Remains;
+  /**
+   * The landing's places (assault/types.ts): barges, bunkers, summit, rear, shell band. Only the
+   * map built for the mode 'assault' has them. Absent: a map the landing is not played on.
+   */
+  assault?: AssaultDef;
 }
 
 /** A world ready for physics and drawing: the definition and a grid of brushes on the floor plane. */

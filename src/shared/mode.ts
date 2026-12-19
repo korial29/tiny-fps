@@ -7,6 +7,7 @@ export const MODES = [
   'assassination',
   'escort',
   'boss',
+  'assault',
 ] as const;
 export type GameMode = (typeof MODES)[number];
 

@@ -249,6 +249,8 @@ export const BOTS: Readonly<Record<GameMode, readonly number[]>> = {
   // The Dictator's fight (boss/, not in the conquest until its step 5): red's side, the player and
   // half of these as bots; the Dictator and his guards come on top.
   boss: [4, 4, 4],
+  // The landing (assault/, not in the conquest yet, #967): two teams, the sides swapped.
+  assault: [4, 6, 8],
 };
 
 /**

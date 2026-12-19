@@ -15,6 +15,7 @@ import { rejoin } from './escort';
 import { comeBack } from './haven';
 import { settle } from './vip';
 import { reseat } from './boss';
+import { aboard, reland } from './assault';
 import { spot } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -25,6 +26,11 @@ export const stepping = {
   apply(this: Room, p: Player, input: Input): void {
     if (p.bank > 0) {
       p.bank--;
+      // A barge carries him: his look alone (room/assault.ts).
+      if (aboard(this, p, input)) {
+        p.ack = input.seq;
+        return;
+      }
       const slow = p.state.slow ?? 0;
       const use = (input.keys & KEY.USE) !== 0 && (p.state.held & KEY.USE) === 0;
       const [r, s] = this.seatOf(p);
@@ -75,6 +81,8 @@ export const stepping = {
           settle(this, p);
           // The Dictator goes back where his phase wants him (room/boss.ts).
           reseat(this, p);
+          // The landing's defenders come back at the rear, its attackers with a wave (room/assault.ts).
+          reland(this, p);
         }
         this.ctf.moved(p.state);
         // Up and put back at a spawn: he fell under the kill floor, a death that counts as the

@@ -12,6 +12,7 @@ import { decodeSnapshot } from './decode';
 import { encodeSnapshot } from './encode';
 import { SNAP_ZONE } from './zone';
 import { SNAP_BOSS } from './boss';
+import { SNAP_ASSAULT } from './assault';
 
 const frame = (over: Partial<Snapshot> = {}): Snapshot => ({
   tick: 7,
@@ -68,7 +69,7 @@ describe('snapshot: king of the hill', () => {
     });
   });
 
-  it('keeps a capture the flag frame byte for byte as master wrote it, but the zone’s and the Dictator’s 0 after the flags', () => {
+  it('keeps a capture the flag frame byte for byte as master wrote it, but the zone’s, the Dictator’s and the landing’s 0 after the flags', () => {
     for (const [s, m] of [
       [frame(), MASTER.idle],
       [busy, MASTER.busy],
@@ -76,10 +77,12 @@ describe('snapshot: king of the hill', () => {
       const all = bytes(encodeSnapshot(s));
       const head = SNAP_HEAD + m.players * SNAP_PLAYER;
       const tail = all.slice(head);
-      expect(tail.slice(m.flagsEnd, m.flagsEnd + SNAP_ZONE + SNAP_BOSS)).toEqual([0, 0]);
+      expect(tail.slice(m.flagsEnd, m.flagsEnd + SNAP_ZONE + SNAP_BOSS + SNAP_ASSAULT)).toEqual([
+        0, 0, 0,
+      ]);
       expect([
         ...tail.slice(0, m.flagsEnd),
-        ...tail.slice(m.flagsEnd + SNAP_ZONE + SNAP_BOSS),
+        ...tail.slice(m.flagsEnd + SNAP_ZONE + SNAP_BOSS + SNAP_ASSAULT),
       ]).toEqual(m.tail);
       expect(decodeSnapshot(encodeSnapshot(s))!).not.toHaveProperty('zone');
     }

@@ -23,6 +23,7 @@ import {
 } from './wire';
 import { SNAP_ZONE, readZone } from './zone';
 import { readBoss } from './boss';
+import { readAssault } from './assault';
 
 /** Null on anything that is not a well-formed snapshot frame. */
 export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
@@ -191,6 +192,11 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
     return null;
   }
   o += boss[1];
+  const assault = readAssault(v, o);
+  if (assault === null) {
+    return null;
+  }
+  o += assault[1];
   // A count of 0 is only written before the doors: alone, a zero byte there is padding.
   const some = o < buf.byteLength;
   const n = some ? v.getUint8(o++) : 0;
@@ -245,6 +251,7 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
     ...(ports ? { doors } : {}),
     ...(zone === undefined ? {} : { zone }),
     ...(boss[0] ? { boss: boss[0] } : {}),
+    ...(assault[0] ? { assault: assault[0] } : {}),
     ...(st && {
       station: {
         phase: v.getUint16(at) & 3,

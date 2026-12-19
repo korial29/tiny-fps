@@ -624,6 +624,31 @@ export interface Snapshot {
   zone?: number;
   /** The Dictator's fight (boss/): its phase, wave, guards standing and his health. Absent: another mode. */
   boss?: BossState;
+  /** The landing (assault/): its round, the attacking team, the bunkers, the summit and the round's clock. Absent: another mode. */
+  assault?: AssaultState;
+}
+
+/**
+ * The landing as a snapshot carries it (assault/, protocol/assault.ts). Ticks are host ticks
+ * (TICK_HZ): the round's clock `t` places a carried body on its barge (assault/index.ts carry()).
+ */
+export interface AssaultState {
+  /** The round, 1 or 2. */
+  round: number;
+  /** The team that lands this round, 0 red or 1 blue. */
+  attack: number;
+  /** Ticks into the round (0 at its first tick). */
+  t: number;
+  /** Each bunker of AssaultDef.bunkers: the ticks its zone was held by the attackers alone, and whether it fell. */
+  bunkers: { held: number; fallen: boolean }[];
+  /** The summit is locked: every bunker still holds. */
+  locked: boolean;
+  /** Ticks the summit was held by the attackers alone, this round. */
+  summit: number;
+  /** Ticks the first round's attackers took to take the summit; -1 (NONE) when they did not, or it is still on. */
+  first: number;
+  /** Bunkers the first round's attackers took (the current count while it runs). */
+  firstFell: number;
 }
 
 /**

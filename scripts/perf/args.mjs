@@ -86,6 +86,7 @@ export const GAME_NAMES = [
   'assassination',
   'escort',
   'boss',
+  'assault',
 ];
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
 /** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */

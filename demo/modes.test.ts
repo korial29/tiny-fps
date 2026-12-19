@@ -13,6 +13,7 @@ describe('mode names', () => {
     expect(modeName('assassination')).toBe('Assassination');
     expect(modeName('escort')).toBe('Escort');
     expect(modeName('boss')).toBe('The Dictator');
+    expect(modeName('assault')).toBe('The landing');
     expect(modeName('plain')).toBe('plain');
   });
 });

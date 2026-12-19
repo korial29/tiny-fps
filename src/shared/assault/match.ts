@@ -1,0 +1,183 @@
+// The landing's rules on the host (assault/): the round and its clock, the bunkers taken by holding
+// their zones, the summit locked until one falls, the round's end and the match's winner. No room
+// here: room/assault.ts moves the bodies (barges, the rear) by this state.
+import { TICK_HZ } from '../constants/core';
+import type { AssaultState, PlayerState } from '../types';
+import { inHold } from '.';
+import { FIRST_ATTACK, HOLD, NONE, ROUND, ROUNDS, TAKE } from './data';
+import type { AssaultDef, HoldZone } from './types';
+
+/** A living player as the rules see him: his team and where he stands. */
+export interface Lander {
+  team: number;
+  state: Pick<PlayerState, 'x' | 'y' | 'z'>;
+}
+
+/** What a tick ended: a round (the next starts at once, the sides swapped), or the match. */
+export type Landing = 'round' | 'done';
+
+/** The landing, one match of ROUNDS rounds. */
+export class Assault {
+  public readonly def: AssaultDef;
+  /** The round, 1 to ROUNDS. */
+  public round = 1;
+  /** The team that lands this round. */
+  public attack = FIRST_ATTACK;
+  /** Ticks into the round: 0 at its first tick, -1 before the match's first. */
+  public t = -1;
+  /** Each bunker's ticks held by the attackers alone this round: kept while contested or empty. */
+  public held: number[];
+  /** Each bunker fell this round: it stays fallen to the round's end. */
+  public fallen: boolean[];
+  /** The summit's ticks held by the attackers alone this round, once unlocked. */
+  public summit = 0;
+  /** Each round's ticks to the summit taken, NONE when it was not. */
+  public took: number[] = Array<number>(ROUNDS).fill(NONE);
+  /** Each round's bunkers taken. */
+  public fell: number[] = Array<number>(ROUNDS).fill(0);
+  /** The last round is over: the match ends. */
+  public done = false;
+  /** The room's bodies (room/assault.ts): who rides which barge and slot, by id. */
+  public aboard = new Map<number, [lane: number, slot: number]>();
+  /** The room's bodies: the defenders down, by id, and the ticks before their count may run out. */
+  public rest = new Map<number, number>();
+  /** The room's bodies: the ids placed this round (boarded or sent to the rear); the others just came in. */
+  public seen = new Set<number>();
+
+  public constructor(def: AssaultDef) {
+    this.def = def;
+    this.held = def.bunkers.map(() => 0);
+    this.fallen = def.bunkers.map(() => false);
+  }
+
+  /** The summit is locked: every bunker holds. */
+  public locked(): boolean {
+    return !this.fallen.some(Boolean);
+  }
+
+  /** The team that holds this round's ground. */
+  public defend(): number {
+    return 1 - this.attack;
+  }
+
+  /** The attackers alone in zone `z`: someone of theirs in it, nobody of the defenders'. */
+  private alone(z: HoldZone, players: readonly Lander[]): boolean {
+    let [att, def] = [false, false];
+    for (const p of players) {
+      if (inHold(z, p.state)) {
+        [att, def] = p.team === this.attack ? [true, def] : [att, true];
+      }
+    }
+    return att && !def;
+  }
+
+  /**
+   * One host tick over the living players: the clock, the bunkers' zones, then the summit's. A round
+   * ends at the summit held HOLD seconds or at ROUND seconds; the next one starts at once (its tick
+   * 0, the sides swapped), or the match ends after the last.
+   */
+  public tick(players: readonly Lander[]): Landing | undefined {
+    if (this.done) {
+      return undefined;
+    }
+    if (++this.t === 0) {
+      // The round's first tick: the room boards the attackers and sends the defenders to the rear.
+      return undefined;
+    }
+    this.def.bunkers.forEach((b, k) => {
+      if (!this.fallen[k] && this.alone(b.zone, players) && ++this.held[k] >= TAKE * TICK_HZ) {
+        this.fallen[k] = true;
+      }
+    });
+    this.fell[this.round - 1] = this.fallen.filter(Boolean).length;
+    if (!this.locked() && this.alone(this.def.summit, players)) {
+      this.summit++;
+    }
+    const taken = this.summit >= HOLD * TICK_HZ;
+    if (!taken && this.t < ROUND * TICK_HZ) {
+      return undefined;
+    }
+    this.took[this.round - 1] = taken ? this.t : NONE;
+    if (this.round >= ROUNDS) {
+      this.done = true;
+      return 'done';
+    }
+    this.round++;
+    this.attack = 1 - this.attack;
+    this.clear();
+    this.t = 0;
+    return 'round';
+  }
+
+  /** The zones and the bodies as at a round's start. */
+  private clear(): void {
+    this.held.fill(0);
+    this.fallen.fill(false);
+    this.summit = 0;
+    this.aboard.clear();
+    this.rest.clear();
+    this.seen.clear();
+  }
+
+  /** The team that attacked round `k` (0 the first). */
+  private attackerOf(k: number): number {
+    return (FIRST_ATTACK + k) % 2;
+  }
+
+  /** Each team's objectives taken in its attack, red then blue: its bunkers, and 1 for the summit. */
+  public score(): [number, number] {
+    const out: [number, number] = [0, 0];
+    for (let k = 0; k < this.round; k++) {
+      out[this.attackerOf(k)] += this.fell[k] + (this.took[k] === NONE ? 0 : 1);
+    }
+    return out;
+  }
+
+  /**
+   * The winner of a match that is over, or -1 for a draw: the team that took the summit faster; if
+   * only one did, it; if neither, the one that took more bunkers; else a draw.
+   */
+  public winner(): number {
+    const time = [NONE, NONE];
+    const fell = [0, 0];
+    for (let k = 0; k < ROUNDS; k++) {
+      time[this.attackerOf(k)] = this.took[k];
+      fell[this.attackerOf(k)] = this.fell[k];
+    }
+    const [r, b] = time;
+    if (r !== NONE && b !== NONE) {
+      return r < b ? 0 : b < r ? 1 : -1;
+    }
+    if (r !== NONE || b !== NONE) {
+      return r !== NONE ? 0 : 1;
+    }
+    return fell[0] > fell[1] ? 0 : fell[1] > fell[0] ? 1 : -1;
+  }
+
+  /** Whole seconds left in the round, for the score bar's clock. */
+  public left(): number {
+    return Math.ceil((ROUND * TICK_HZ - Math.max(0, this.t)) / TICK_HZ);
+  }
+
+  /** The landing as Snapshot.assault tells it. */
+  public wire(): AssaultState {
+    return {
+      round: this.round,
+      attack: this.attack,
+      t: Math.max(0, this.t),
+      bunkers: this.held.map((held, k) => ({ held, fallen: this.fallen[k] })),
+      locked: this.locked(),
+      summit: this.summit,
+      first: this.round > 1 ? this.took[0] : NONE,
+      firstFell: this.fell[0],
+    };
+  }
+
+  /** A new match: round 1, red landing, before its first tick. */
+  public reset(): void {
+    [this.round, this.attack, this.t, this.done] = [1, FIRST_ATTACK, -1, false];
+    this.took.fill(NONE);
+    this.fell.fill(0);
+    this.clear();
+  }
+}

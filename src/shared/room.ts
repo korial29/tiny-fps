@@ -12,6 +12,9 @@ import { appointVip } from './room/vip';
 import { isBoss } from './boss';
 import { BOSS_DOWNS, BOSS_TIME } from './boss/data';
 import { reign } from './room/boss';
+import { isAssault } from './assault';
+import { ASSAULT_TIME } from './assault/data';
+import { land } from './room/assault';
 import { swing } from './doors';
 import { mapKey, mapOf } from './maps';
 import { modeOf } from './mode';
@@ -191,6 +194,7 @@ export class Room {
         : {}),
       ...(isEscortMode(rules) ? { scoreLimit: VIP_DOWNS, timeLimit: ESCORT_TIME } : {}),
       ...(isBoss(rules) ? { scoreLimit: BOSS_DOWNS, timeLimit: BOSS_TIME } : {}),
+      ...(isAssault(rules) ? { timeLimit: ASSAULT_TIME } : {}),
       ...rules,
     };
     this.mapName = mapKey(this.rules.map);
@@ -365,6 +369,8 @@ export class Room {
     this.surge(players);
     // The Dictator's fight: his waves, his phases and his places (room/boss.ts).
     reign(this, players);
+    // The landing: its rounds, its barges and its rear (room/assault.ts).
+    land(this, players);
     // Someone lying down touches no flag, nor does a driver; nor does he count in the zone (zone/).
     const turn = this.ctf.tick(
       players

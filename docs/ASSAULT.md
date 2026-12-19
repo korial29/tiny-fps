@@ -1,0 +1,136 @@
+# Landfall – Assault: the landing (the user, 2026-12-19)
+
+An asymmetric mode for Landfall. One team lands from the sea in barges, crosses a beach under
+fire and climbs a hill held by the other team, whose two bunkers each mount a laser machine gun.
+The attackers win by taking the summit. The feel of a beach landing under fire, but our own map,
+look and weapons: nothing copied from any game's level, characters or art.
+
+## Decisions (the user, 2026-12-19)
+
+- **Where.** Assault replaces capture the flag as Landfall's default everywhere: quick play and
+  conquest. Capture the flag on Landfall stays in the mode list.
+- **Map.** A new, dedicated, asymmetric map (key `landfall-assault`). The symmetric Landfall map
+  stays untouched for capture the flag.
+- **Phases.** The summit is locked while both bunkers hold. The attackers neutralise one bunker
+  (hold its zone), then hold the summit.
+- **Machine guns.** Mounted by a player or a bot, never automatic. A defender mounts it; once a
+  bunker falls, an attacker can mount its gun and turn it on the hill.
+- **Cover on the beach.** Props to hide behind, in rows from the water to the hill's foot.
+- **Shell fire.** Explosions at random spots of the beach that deal damage.
+
+## Proposed defaults (to confirm in play)
+
+- Two rounds, sides swapped; the team that takes the summit faster wins. A round the attackers
+  do not finish counts as its time limit.
+- A round lasts 6 minutes at most.
+- Attackers respawn in barge waves, one about every 10 s; defenders respawn behind the crest.
+
+## Frame
+
+Metres, y up, the water's surface y = 0, as Landfall. The attack runs along +x, from the sea to
+the land; the map is not mirrored.
+
+| Band | x | What |
+| --- | --- | --- |
+| Open sea | −80 .. 0 | barges set out at x ≈ −60, drawn sea past it |
+| Shallows | 0 .. 25 | barges ground at x ≈ 18; wading, swimming deeper |
+| Beach | 25 .. 70 | sand rising to about 2.5 m, cover in rows, shell fire |
+| Seawall | 70 | a 2.2 m wall, the last cover; climbed, with gaps |
+| Slope | 75 .. 135 | the hill, rising to about 25 m; paths, ledges, trenches |
+| Bunkers | ≈ 105 | two, at z ≈ 35 and z ≈ 85, about 12 m up |
+| Summit | 135 .. 150 | a plateau and the command post, the final zone |
+| Defenders' rear | 150 .. 175 | spawns behind the crest, out of sight of the beach |
+
+Width along z: 0 .. 120, closed by headlands (rocks) at both ends. The slope's walkable angle,
+the paths' steps and the climbs are checked against the real physics by the `level-designer`
+(rules: [level design rules](PLAN.md#level-design-rules-every-map)).
+
+## The blockout (approved by the user, 2026-12-19)
+
+Sketched in Blender, never shipped: `~/dev/tiny-fps-blockouts/landfall-assault.blend` (scene
+"Assault", Blender x = game x, Blender y = game z, Blender z = game y), outside the repo with its
+renders. The user approved the layout, then asked for no cubes or boxes anywhere: every piece in
+the game gets a curved or bevelled silhouette, as the blockout's second pass shows. Its numbers:
+
+- The hill is higher in the middle: crest about 28 m at z = 60, about 18 m at the ends; its foot
+  waves along x 74 ± 4; a steeper bluff between x 85 and 115.
+- Three gullies (z = 20, 60, 100, about 6 m wide, up to 6 m deep), the attack paths up the slope,
+  each facing a gap in the seawall.
+- The bunkers sit on spurs between the gullies at (104, 35) and (104, 85), about 19 m up (higher
+  than first planned; check the climb is fair in play). Their fire crosses over the middle gully.
+  Each is a round-fronted casemate dug into an earth berm, a wide slit under an overhanging visor,
+  the gun on a pivot, sandbag wings each side.
+- A zigzag trench lined with sandbags runs under the crest at x ≈ 121.
+- The command post at (143, 60): a round concrete tower, a ring of sandbags, a mast, a dish, a flag.
+- The beach: five staggered rows of cover at x ≈ 33, 42, 51, 60, 66, 9 to 16 m apart along z, lanes
+  left open. Czech hedgehogs (three crossed rusty beams), sandbag arcs three bags high, rounded
+  rocks, shell holes with a sand rim.
+- The seawall: a curved wave-return profile about 2.8 m high, on a gently waving line at x ≈ 70,
+  gaps at z 15..25, 55..65, 95..105.
+
+## The barges
+
+Three barges side by side (z ≈ 30, 60, 90). Each carries up to 4 runners, standing. It runs in
+from x ≈ −60 at about 8 m/s and grounds at x ≈ 18 (about 10 s). The bow ramp drops and the
+runners run out into knee-deep water. A runner can also jump over the side before it grounds and
+swim (Landfall's swimming). The barge stays grounded as cover for the rest of the wave, then
+backs off. Its motion is a function of the match clock, the same on host and client, so it is
+predicted with no new wire data. Model: the `sculptor`, from the approved blockout (the user,
+2026-12-19: "too simple" first, then "perfect"): an 11.5 × 4 m hard-chine hull with flared sides,
+vertical stiffeners every 0.9 m, a rub strake and a gunwale cap, tyre fenders, a hull number
+plate; an armoured bow ramp (ribbed, side flanges, hinge drum, two winch cables) lowered to about
+25°; a ribbed deck; a raised stern deck with a slanted armoured helm with view slits, two laser
+turrets in round tubs, an exhaust stack, an aerial, louvres on the transom.
+
+## Cover on the beach
+
+Solid props, rows from the water to the seawall, 6 to 10 m apart, so a runner sprints or slides
+from one to the next. No line from a bunker's gun sees a whole path at once.
+
+- Steel hedgehogs (crossed beams): thin, poor cover, seen through.
+- Sandbag walls and split crates: high enough to hide crouched.
+- Rocks and burnt buggy wrecks (Landfall's rocks and buggy reused).
+- Shell holes: hollows in the sand, cover when crouched or sliding in.
+- The seawall: the last cover, climbed by parkour, with two or three gaps.
+
+## Shell fire
+
+- The host draws each shell's spot from the match's seed: every player sees the same shells.
+- Warning: a rising whistle and a mark on the sand about 1.5 s before the hit.
+- Damage: lethal within about 2 m, falling off to nothing at about 6 m; the blast throws a body
+  as a rocket jump does.
+- Where: the beach and the slope's foot (x 25 .. 85) only, never in a barge or at a spawn. Both
+  teams are hit.
+- Pace: a shell every 3 to 4 s. The fire stops when a bunker falls (the attack's reward).
+- Effects: a sand spray, a camera shake, a ringing in the ears near a hit. Craters stay drawn
+  for the round, not as relief (no change to the physics).
+
+## The bunkers and the laser machine guns
+
+- A concrete bunker half-buried in the slope, a wide slit facing the sea, a back door up the hill.
+- The gun: mounted (key to use, the same to leave), fires a stream of laser bolts in a 100° arc,
+  overheats after about 4 s of fire and cools in about 3 s. Its user is exposed in the slit.
+- A bunker falls when the attackers hold its zone (inside and round the bunker) alone for about
+  15 s. It stays fallen for the round; its gun changes sides.
+
+## The summit
+
+The command post on the plateau: a zone (the `zone` mode's hold logic, `src/shared/zone/`),
+locked while both bunkers hold. Unlocked, the attackers win by holding it alone for about 20 s
+in total.
+
+## Bots
+
+Attackers move from cover to cover, wait out the gun's bursts, avoid marked shell spots, push the
+nearest bunker, then the summit. Defenders man the guns first, then hold the bunkers' zones and
+the summit. Judged on bot-only matches (captures → summits taken, time to take).
+
+## Pull requests, in order
+
+1. Rules: the `assault` mode (phases, bunker and summit zones, rounds, swapped sides) on the host.
+2. The mounted laser machine gun: mount, arc, overheat, prediction.
+3. The map: hill, bunkers, beach, cover, seawall (`level-designer`, a Blender blockout first).
+4. The barges: model, run in, ramp, waves (`sculptor` for the model).
+5. Shell fire: draw, warning, damage, effects.
+6. Bots for both sides.
+7. Chiptune music: a march under fire, Landfall's own mood.

@@ -142,7 +142,10 @@ describe('the landing (the user, 2026-12-19)', () => {
               [104, 48],
               [104, 42.6],
             ]
-          : [[99.5, g < MID ? 31 : 89]];
+          : [
+              [97, g < MID ? 28 : 92],
+              [99.5, g < MID ? 31 : 89],
+            ];
       const fork = new Sim({ ...s.p }, world);
       expect(run(fork, way), log.join('; ')).toBe(true);
       expect(

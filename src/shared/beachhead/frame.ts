@@ -105,28 +105,42 @@ export const CELL = 2;
 
 /**
  * A bunker in its own frame: x from its middle up the slope (its slit faces -x, the sea), z from its
- * middle. A round-fronted casemate: inside from x `inside[0]` to `inside[1]`, z ±`inside[2]`; walls
- * `wall` thick, the front's outer face bulging `bulge` more at its middle as a low apron `apron` high;
- * the slit from `sill` to `sill + slit` over the floor, ±`slitHalf` along z (the gun at the slit's
- * inner face looks down 29° over the wall and the apron: the beach to the seawall), under a
- * ceiling at `ceil` and a roof `roof`
- * thick, its visor out `visor` past the front. A door `door` wide and `doorH` high in the back wall
- * opens into a passage `passage[0]` m either side of its line, climbing `passage[2]` m a metre to x
- * `passage[1]`, where the trench runs. The lattice is level at the floor over `flat` (x0, x1, |z|).
+ * middle. A casemate buried in its spur (main session, 2026-12-19: a concrete mouth in the hill, not
+ * an object on it): inside from x `inside[0]` to `inside[1]`, z ±`inside[2]`; the front wall `wall`
+ * thick, leaning back `batter` m a metre, bulging `bulge` more at its middle as a low apron `apron`
+ * high; the side and back walls `side` thick, from the lattice's line inside to the next one out, so
+ * that the earth heaped over them (`berm` over the floor) rises within the walls, never inside. The
+ * slit from `sill` to `sill + slit` over the floor, ±`slitHalf` along z (the gun at the slit's inner
+ * face looks down 29° over the wall and the apron: the beach to the seawall), under a ceiling at
+ * `ceil` and a roof `roof` thick, its visor out `visor` past the front, its top under the berm's sod.
+ * A door `door` wide and `doorH` high in the back wall opens into a passage `passage[0]` m either
+ * side of its line, climbing `passage[2]` m a metre to x `passage[1]`, where the trench runs. Concrete
+ * wing walls splay out from the front's corners (`wings`, x and |z| of their points), retaining the
+ * earth, `wingTop` over the floor at the corner. The lattice is level at the floor over `flat`
+ * (x0, x1, |z|).
  */
 export const CASEMATE = {
-  inside: [-3, 5, 5],
+  inside: [-3, 4, 4],
   wall: 0.8,
+  side: 2,
+  batter: 0.22,
   bulge: 0.8,
   sill: 0.95,
   slit: 0.8,
   apron: 0.35,
-  slitHalf: 4,
+  slitHalf: 3.4,
   ceil: 2.5,
   roof: 0.6,
-  visor: 1.2,
+  visor: 0.6,
+  berm: 3.3,
   door: 2,
   doorH: 2.2,
   passage: [2, 16, 0.6],
-  flat: [-4, 6, 6],
+  wings: [
+    [-3.6, 6.3],
+    [-4.3, 7.5],
+    [-4.9, 8.7],
+  ],
+  wingTop: 2.6,
+  flat: [-4, 4, 4],
 };

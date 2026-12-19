@@ -7,13 +7,11 @@
 // pedestal.
 import { BUNKERS, CASEMATE } from '../../shared/beachhead/frame';
 import { FLOORS, gy } from '../../shared/beachhead/ground';
-import { along, GUN, wingsOf } from '../../shared/beachhead/works';
-import { BAG } from '../../shared/beachhead/cover';
+import { along, GUN, WING, wingTop, wingsOf } from '../../shared/beachhead/works';
 import type { Vec3 } from '../mesh';
 import { rod } from '../shape/lathe';
 import { skin } from '../shape/sweep';
 import { pow } from '../shape/vec';
-import { bags } from './bags';
 import { band } from './band';
 import { CONCRETE, SOD, STEEL } from './data';
 import { concrete, flat } from './paint';
@@ -50,61 +48,71 @@ const loop = (bz: number, xb: number, xs: number, xf: number, b: number, rc: num
   return [...half, ...other];
 };
 
-/** One casemate at (bx, bz) on its floor f. */
+/** One casemate at (bx, bz) on its floor f: buried, its front a battered concrete mouth in the hill. */
 const casemate = (o: number[], bx: number, bz: number, f: number) => {
-  const { inside, wall, bulge, apron, sill, slit, slitHalf, ceil, roof, visor, door, doorH } =
+  const { inside, wall, side, batter, bulge, apron, sill, slit, slitHalf, ceil, roof, visor } =
     CASEMATE;
-  const paint = concrete(CONCRETE.casemate, f);
-  // The walls' middle line: the back's, the sides', the front's round its middle.
-  const [xb, xs, xf, b, rc] = [
-    bx + inside[1] + wall / 2,
-    bx - 1,
-    bx + inside[0] - wall / 2,
-    inside[2] + wall / 2,
-    1,
-  ];
-  const inSlit = ([x, z]: [number, number]) => x < xs - 0.5 && Math.abs(z - bz) < slitHalf;
-  const walls = loop(bz, xb, xs, xf, b, rc, door);
-  band(o, walls, wall / 2, i => [f - 0.6, f + (inSlit(walls[i]) ? sill : ceil)], paint);
-  // The bulge's low apron in front of the slit: the gun looks down over it.
-  const out = wall / 2 + bulge / 2;
-  const apronLine = loop(bz, xb, xs - out, xf - out, b + out, rc)
-    .filter(([x, z]) => x < xs - 1 && Math.abs(z - bz) < 0.6 * inside[2])
+  const { door, doorH } = CASEMATE;
+  const paint = concrete(CONCRETE.casemate, f, 0.75, CONCRETE.panel);
+  const [x0, x1, hz] = [bx + inside[0], bx + inside[1], inside[2]];
+  // The side and back walls, as thick as their boxes, round from the door's jambs to the front.
+  const mid = x1 + side / 2;
+  for (const s of [1, -1]) {
+    const r = side;
+    const path: [number, number][] = [
+      [mid, bz + (s * door) / 2],
+      [mid, bz + s * (hz + side / 2 - r)],
+    ];
+    for (let k = 1; k <= 6; k++) {
+      const t = (k / 6) * (Math.PI / 2);
+      path.push([mid - r + r * Math.cos(t), bz + s * (hz + side / 2 - r + r * Math.sin(t))]);
+    }
+    path.push([x0 - wall + 0.2, bz + s * (hz + side / 2)]);
+    band(o, s > 0 ? path : path.reverse(), side / 2, () => [f - 0.6, f + ceil], paint);
+  }
+  // The front: round in plan, battered, under the slit at the middle; its lip over the slit, the
+  // bulge's low apron before it (the gun looks down over both).
+  const xs = bx - 1.5;
+  const xf = x0 - wall / 2;
+  const front = loop(bz, mid, xs, xf, hz + 0.6, 1)
+    .filter(([x]) => x < xs - 0.2)
     .sort((p, q) => q[1] - p[1]);
-  band(o, apronLine, bulge / 2, () => [f - 0.6, f + apron], paint);
-  // The lip over the slit, into its cheeks either side.
-  const lip = loop(bz, xb, xs, xf, b, rc).filter(
-    ([x, z]) => x < xs - 0.3 && Math.abs(z - bz) < slitHalf + 0.6,
+  const inSlit = ([, z]: [number, number]) => Math.abs(z - bz) < slitHalf;
+  band(
+    o,
+    front,
+    wall / 2,
+    i => [f - 0.6, f + (inSlit(front[i]) ? sill : ceil)],
+    paint,
+    false,
+    batter,
   );
-  lip.sort((p, q) => q[1] - p[1]);
-  band(o, lip, wall / 2, () => [f + sill + slit, f + ceil + 0.05], paint);
+  const lip = front.filter(([, z]) => Math.abs(z - bz) < slitHalf + 0.6);
+  band(o, lip, wall / 2, () => [f + sill + slit, f + ceil + 0.05], paint, false, batter);
+  const out = wall / 2 + bulge / 2;
+  const apronLine = loop(bz, mid, xs - out, xf - out, hz + 0.6 + out, 1)
+    .filter(([x, z]) => x < xs - 1 && Math.abs(z - bz) < 0.6 * hz + 0.6)
+    .sort((p, q) => q[1] - p[1]);
+  band(o, apronLine, bulge / 2, () => [f - 0.6, f + apron], paint, false, batter);
   // The lintel over the door.
   band(
     o,
     [
-      [xb, bz - door / 2 - 0.4],
-      [xb, bz + door / 2 + 0.4],
+      [mid, bz - door / 2 - 0.4],
+      [mid, bz + door / 2 + 0.4],
     ],
-    wall / 2,
+    side / 2,
     () => [f + doorH, f + ceil + 0.05],
     paint,
   );
-  // The roof: a lid out past the walls, furthest over the front as the visor, its edge rounded, its
-  // top domed a little; its underside the ceiling inside.
-  const edge = loop(
-    bz,
-    xb + wall / 2 + 0.3,
-    xs,
-    xf - wall / 2 - visor - 0.2,
-    b + wall / 2 + 0.3,
-    rc + 0.5,
-  );
-  const lc = (xb + xf) / 2;
+  // The roof: a slab out to the walls' outer faces and a short visor over the front, its edge
+  // rounded; its top under sod, the berm's grass grown over the earth thrown on it (two skins, so
+  // that no triangle mixes the concrete's texture layer with the sod's flat colour).
+  const edge = loop(bz, x1 + side, xs, x0 - wall - visor, hz + side, side);
+  const lc = (x1 + side + x0 - wall - visor) / 2;
   const lid = (k: number, y: number) =>
     edge.map(([x, z]): Vec3 => [lc + (x - lc) * k, y, bz + (z - bz) * k]);
   const [y0, y1] = [f + ceil, f + ceil + roof];
-  // Its edge bare concrete, its top under sod: the hill's grass grown over the earth thrown on it.
-  // Two skins, so that no triangle mixes the concrete's texture layer with the sod's flat colour.
   skin(
     o,
     [[[lc, y0, bz]], lid(0.97, y0), lid(1, y0 + 0.12), lid(1, y1 - 0.18), lid(0.985, y1)],
@@ -112,10 +120,23 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
   );
   skin(o, [lid(0.985, y1), lid(0.7, y1 + 0.16), [[lc, y1 + 0.24, bz]]], flat(SOD));
   // The gun's pedestal in the slit: the gun itself is the weapon's model.
-  const gx = bx + inside[0] + GUN.back;
+  const gx = x0 + GUN.back;
   rod(o, 1, [gx, f, bz], [gx, f + GUN.up - 0.15, bz], [1, 0, 0], 0.14, STEEL);
-  // The sandbag wings.
-  wingsOf(bx, bz).forEach((w, s) => bags(o, along(w, BAG.step), BAG.courses, gy, 700 + bz + s));
+  // The wing walls, splayed out from the front's corners, retaining the berm, falling as they go.
+  for (const w of wingsOf(bx, bz)) {
+    const pts = along(w, 0.5);
+    band(
+      o,
+      pts,
+      WING.half,
+      i => {
+        const [x, z] = pts[i];
+        const g = gy(x, z);
+        return [Math.min(g, f) - 0.6, wingTop(i / (pts.length - 1), f, g)];
+      },
+      paint,
+    );
+  }
 };
 
 /** Both casemates. */

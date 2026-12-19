@@ -60,6 +60,12 @@ const climb = (x: number, z: number): number => {
 /** The spur a bunker stands on: a swell of the slope round it, highest a little in front of it. */
 const SPUR = { high: 3.4, long: 18, wide: 12, ahead: 2 };
 
+/**
+ * How far the headlands have risen at x: none by the beach, all behind the hill's foot (x 90 on;
+ * the main session, 2026-12-19: their granite walls dwarfed the hill from the sea).
+ */
+export const headRise = (x: number): number => sm((x - 80) / 20);
+
 /** The ground before the works are dug: the beach, the hill and its spurs, the gullies, the headlands, the dunes. */
 export const natural = (x: number, z: number): number => {
   let h = beach(x) + (crestOf(z) - FRAME.sand) * climb(x, z);
@@ -78,8 +84,9 @@ export const natural = (x: number, z: number): number => {
   for (const g of GULLIES) {
     h -= depth * (1 - sm((Math.abs(z - g) - half) / wall));
   }
-  // The headlands: the ground rising into rock past each end of the beach.
-  h += 9 * sm(-z / 16) + 9 * sm((z - FRAME.wide) / 16);
+  // The headlands: the ground rising into rock past each end of the beach, low by the beach.
+  const head = 4 + 5 * headRise(x);
+  h += head * sm(-z / 16) + head * sm((z - FRAME.wide) / 16);
   // Low dunes on the upper beach, none on the wet sand.
   h += 0.5 * sm((x - 34) / 14) * (1 - sm((x - 64) / 5)) * (noise(x / 9, z / 9, 63) - 0.5);
   return h;
@@ -105,10 +112,26 @@ const trenchOpen = (z: number): number => {
 /** The trench's slant: a distance across x divided by this is the distance to its line. */
 const SLANT = Math.sqrt(1 + ((2 * TRENCH.swing) / TRENCH.leg) * ((2 * TRENCH.swing) / TRENCH.leg));
 
+/** The x of a casemate's wing wall at |z| `a` from its middle (CASEMATE.wings, carried on straight past its ends). */
+const wingX = (a: number): number => {
+  const w = CASEMATE.wings;
+  const k = a < w[1][1] ? 1 : 2;
+  const [[x0, z0], [x1, z1]] = [w[k - 1], w[k]];
+  return x0 + ((x1 - x0) * (a - z0)) / (z1 - z0);
+};
+/** The berm's top over a casemate at (lx, |z| a) from its middle, on the floor f: lower out along the wings. */
+const bermOf = (lx: number, a: number, f: number): number =>
+  f + CASEMATE.berm - 0.7 * Math.max(a - CASEMATE.wings[0][1], 0) - 0.1 * Math.max(lx - 10, 0);
+/** How much of the berm stands at (lx, |z| a): behind the wings and the walls only, fading out round them. */
+const bermWeight = (lx: number, a: number): number =>
+  sm((lx - wingX(Math.max(a, CASEMATE.inside[2])) - 0.2) / 1.2) *
+  (1 - sm((a - 13) / 3)) *
+  (1 - sm((lx - 12) / 5));
+
 /**
  * The height of the ground at a lattice node: the natural ground, the trench dug in it, the shell
- * holes in the sand, and each bunker's floor level inside its walls (CASEMATE.flat) with the
- * passage from its back door climbing to the trench.
+ * holes in the sand, each bunker's floor level inside its walls (CASEMATE.flat), the earth heaped
+ * over its walls and roof behind its wings, and the passage from its back door climbing to the trench.
  */
 export const at = (x: number, z: number): number => {
   let h = natural(x, z);
@@ -126,6 +149,7 @@ export const at = (x: number, z: number): number => {
     if (lx >= fx0 - 1e-6 && lx <= fx1 + 1e-6 && lz <= fz + 1e-6) {
       return FLOORS[k];
     }
+    h = Math.max(h, h + (bermOf(lx, lz, FLOORS[k]) - h) * bermWeight(lx, lz));
     if (lx > fx1 && lx <= px + 1e-6 && lz <= ph + 1e-6) {
       h = Math.min(h, FLOORS[k] + (lx - fx1) * climbs);
     }

@@ -11,7 +11,7 @@ import { noise } from '../maths/noise';
 import type { Brush } from '../world';
 import { BAG, bagBoxes } from './cover';
 import { BUNKERS, CASEMATE, FRAME, POST, SEAWALL, TRENCH } from './frame';
-import { FLOORS, gy, trenchX } from './ground';
+import { FLOORS, gy, headRise, trenchX } from './ground';
 
 // ---------------------------------------------------------------------------------------------
 // The seawall.
@@ -59,10 +59,10 @@ export const GUN = { up: 1.4, back: 0 };
  * side of the door and its lintel, the roof and its visor.
  */
 export const casemate = (bx: number, bz: number, f: number): Brush[] => {
-  const { inside, wall, bulge, apron, sill, slit, slitHalf, ceil, roof, visor, door, doorH } =
+  const { inside, wall, side, bulge, apron, sill, slit, slitHalf, ceil, roof, visor, door, doorH } =
     CASEMATE;
   const [x0, x1, hz] = [bx + inside[0], bx + inside[1], inside[2]];
-  const [ox0, ox1, oz] = [x0 - wall, x1 + wall, hz + wall];
+  const [ox0, ox1, oz] = [x0 - wall, x1 + side, hz + side];
   const low = f - 0.6;
   const b = (a: number, c: number, d: number, e: number, g: number, h: number) =>
     ghost(box(a, c, bz + d, e, g, bz + h, TEX.CONCRETE));
@@ -81,24 +81,19 @@ export const casemate = (bx: number, bz: number, f: number): Brush[] => {
     b(x1, low, -oz, ox1, f + ceil, -door / 2),
     b(x1, low, door / 2, ox1, f + ceil, oz),
     b(x1, f + doorH, -door / 2, ox1, f + ceil, door / 2),
-    // The roof, out over the front as a visor and a little past the sides.
-    b(ox0 - visor, f + ceil, -oz - 0.3, ox1, f + ceil + roof, oz + 0.3),
+    // The roof, out over the front as a short visor.
+    b(ox0 - visor, f + ceil, -oz, ox1, f + ceil + roof, oz),
   ];
 };
 
-/**
- * The sandbag wings each side of a casemate's front, x and z of their ends: from the front's
- * corner out and down the spur, a bit toward the sea.
- */
-export const wingsOf = (bx: number, bz: number): [number, number][][] => {
-  const { inside, wall } = CASEMATE;
-  const [x, z] = [bx + inside[0] - wall, inside[2] + wall + 0.5];
-  return [-1, 1].map(s => [
-    [x + 0.6, bz + s * z],
-    [x - 0.6, bz + s * (z + 2.2)],
-    [x - 1.6, bz + s * (z + 4.2)],
-  ]);
-};
+/** A casemate's wing walls, each its points x and z from the front's corner out (CASEMATE.wings). */
+export const wingsOf = (bx: number, bz: number): [number, number][][] =>
+  [-1, 1].map(s => CASEMATE.wings.map(([x, z]): [number, number] => [bx + x, bz + s * z]));
+/** A wing wall's thickness, and its top at the share `t` of the way out (over the floor f, never under the ground `g` + 0.6). */
+export const WING = { half: 0.25 };
+export const wingTop = (t: number, f: number, g: number): number =>
+  Math.max(f + CASEMATE.wingTop * (1 - 0.6 * t), g + 0.6);
+
 /** The points `step` apart along a line through `pts`. */
 export const along = (pts: [number, number][], step = BAG.step): [number, number][] => {
   const out: [number, number][] = [];
@@ -112,9 +107,20 @@ export const along = (pts: [number, number][], step = BAG.step): [number, number
   return out;
 };
 
+/** A wing wall's boxes, BAG.step apart along it, its top falling out from the corner. */
+const wingBoxes = (w: [number, number][], f: number): Brush[] => {
+  const pts = along(w);
+  return pts.map(([x, z], i) => {
+    const g = gy(x, z);
+    const h = WING.half + 0.06;
+    const top = wingTop(i / (pts.length - 1), f, g);
+    return ghost(box(x - h, Math.min(g, f) - 0.6, z - h, x + h, top, z + h, TEX.CONCRETE));
+  });
+};
+
 const CASEMATES: Brush[] = BUNKERS.flatMap(([bx, bz], k) => [
   ...casemate(bx, bz, FLOORS[k]),
-  ...wingsOf(bx, bz).flatMap(w => bagBoxes(along(w), BAG.courses * BAG.course)),
+  ...wingsOf(bx, bz).flatMap(w => wingBoxes(w, FLOORS[k])),
 ]);
 
 // ---------------------------------------------------------------------------------------------
@@ -208,68 +214,25 @@ const RING: Brush[] = RING_RUNS.flatMap(r => bagBoxes(r, BAG.courses * BAG.cours
 /**
  * The headlands' rocks, x, z, radius, height and seed (blockOf()'s form): a mass of granite past
  * each end of the beach, out into the sea and up the hill, a row of boulders at the wall and a row
- * of crags behind it. Drawn only: the walls in them (BOUNDS)
+ * of crags behind it, low by the beach (10 to 12 m over the sand) and rising only behind the
+ * hill's foot (headRise(), the main session, 2026-12-19: the green hill dominates the sea view). Drawn only: the walls in them (BOUNDS)
  * close the beach, a rock's face standing about on them (massed() boxes on this slope ran to
  * hundreds a rock).
  */
-export const HEADLANDS: number[][] = [
-  [-12, -6, 6, 6, 501],
-  [3, -6, 9, 6, 502],
-  [12, -6, 8, 6, 503],
-  [27, -6, 7, 6, 504],
-  [36, -6, 6, 6, 505],
-  [51, -6, 9, 6, 506],
-  [60, -6, 8, 6, 507],
-  [75, -6, 7, 6, 508],
-  [84, -6, 6, 6, 509],
-  [99, -6, 9, 6, 510],
-  [108, -6, 8, 6, 511],
-  [123, -6, 7, 6, 512],
-  [132, -6, 6, 6, 513],
-  [147, -6, 9, 6, 514],
-  [156, -6, 8, 6, 515],
-  [171, -6, 7, 6, 516],
-  [-6, -16, 10, 11, 517],
-  [10, -16, 13, 12, 518],
-  [26, -16, 12, 13, 519],
-  [42, -16, 11, 14, 520],
-  [58, -16, 10, 15, 521],
-  [74, -16, 13, 16, 522],
-  [90, -16, 12, 11, 523],
-  [106, -16, 11, 12, 524],
-  [122, -16, 10, 13, 525],
-  [138, -16, 13, 14, 526],
-  [154, -16, 12, 15, 527],
-  [170, -16, 11, 16, 528],
-  [-12, 126, 6, 6, 529],
-  [3, 126, 9, 6, 530],
-  [12, 126, 8, 6, 531],
-  [27, 126, 7, 6, 532],
-  [36, 126, 6, 6, 533],
-  [51, 126, 9, 6, 534],
-  [60, 126, 8, 6, 535],
-  [75, 126, 7, 6, 536],
-  [84, 126, 6, 6, 537],
-  [99, 126, 9, 6, 538],
-  [108, 126, 8, 6, 539],
-  [123, 126, 7, 6, 540],
-  [132, 126, 6, 6, 541],
-  [147, 126, 9, 6, 542],
-  [156, 126, 8, 6, 543],
-  [171, 126, 7, 6, 544],
-  [-6, 136, 10, 11, 545],
-  [10, 136, 13, 12, 546],
-  [26, 136, 12, 13, 547],
-  [42, 136, 11, 14, 548],
-  [58, 136, 10, 15, 549],
-  [74, 136, 13, 16, 550],
-  [90, 136, 12, 11, 551],
-  [106, 136, 11, 12, 552],
-  [122, 136, 10, 13, 553],
-  [138, 136, 13, 14, 554],
-  [154, 136, 12, 15, 555],
-  [170, 136, 11, 16, 556],
-];
+export const HEADLANDS: number[][] = [-1, 1].flatMap((side, e) => {
+  const z = (d: number) => (side < 0 ? -d : FRAME.wide + d);
+  const rise = (x: number) => headRise(x);
+  const front = Array.from({ length: 16 }, (_, k) => {
+    const x = -12 + k * 12 + (k % 2) * 3;
+    const r = 6 + ((k * 5) % 4);
+    return [x, z(6 + (k % 3)), r, 4 + (k % 3) + 6 * rise(x), 501 + e * 28 + k];
+  });
+  const back = Array.from({ length: 12 }, (_, k) => {
+    const x = -6 + k * 16;
+    return [x, z(16), 10 + ((k * 3) % 4), 5 + (k % 3) + 10 * rise(x), 517 + e * 28 + k];
+  });
+  return [...front, ...back];
+});
 
 /** A wall nobody passes (Brush.sheer): the beach's ends in the headlands and the rear behind the crest. */
 const sheer = (x0: number, z0: number, x1: number, z1: number): Brush => ({

@@ -27,7 +27,10 @@ export const TINT = {
   steel: [0.78, 0.8, 0.86] as Vec3,
   dark: [0.5, 0.52, 0.6] as Vec3,
   floor: [1, 0.96, 0.9] as Vec3,
-  concrete: [0.78, 0.77, 0.76] as Vec3,
+  // Dark and heavy (the user, 2026-12-19: not light grey).
+  concrete: [0.42, 0.41, 0.42] as Vec3,
+  // The bunker's glacis, darker still: armour, not a ramp (client/palace/bunker.ts).
+  armour: [0.24, 0.23, 0.24] as Vec3,
   red: [0.72, 0.07, 0.05] as Vec3,
 };
 
@@ -179,6 +182,8 @@ const {
   wall,
   roof,
   brim,
+  lip,
+  setback,
   thick,
   slit,
   pier,
@@ -219,10 +224,11 @@ const bunker: Brush[] = [
   ...pair(block([bx - thick, 0, back], [bx, wall, door[0]])),
   ...pair(block([bx - thick, 0, door[1]], [bx, wall, front - thick])),
   ...pair(block([bx - thick, doorH, door[0]], [bx, wall, door[1]])),
-  // The slab: either side of the hatch, then before and behind it.
-  ...pair(block([hatch[0], wall, back], [bx + brim, roof, front + brim])),
-  block([-hatch[0], wall, back], [hatch[0], roof, hz - hatch[1]]),
-  block([-hatch[0], wall, hz + hatch[1]], [hatch[0], roof, front + brim]),
+  // The slab: either side of the hatch and before it (the hatch's back edge meets the setback),
+  // short of the tower by the setback, whose lower step breaks the bunker from the tower.
+  ...pair(block([hatch[0], wall, back + setback], [bx + brim, roof, front + lip])),
+  block([-hatch[0], wall, hz + hatch[1]], [hatch[0], roof, front + lip]),
+  block([-bx - brim, wall, back], [bx + brim, wall + 0.4, back + setback]),
   ...glacisSteps,
 ];
 

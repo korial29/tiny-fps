@@ -46,31 +46,36 @@ export const PARAPET = {
 };
 
 /**
- * The bunker (phase 3): a fortified pillbox against the throne's tower, its floor the hall's (the
- * user, 2026-12-19: "a real fortified bunker, massive, thick sloped walls, a heavy roof slab, clear
- * firing slits, read from red's spawn as the place he falls back to"). Walls `thick` to `wall` high
- * under a slab to `roof`, `brim` proud of the walls on its three open sides, caught as a ledge from
- * the floor (a jump's feet 1.2 m up are 2.2 m under it, within GRAB_MAX). A firing slit across its
- * front from `slit[0]` to `slit[1]` high, between two piers `pier` from its middle; a door in each
- * side wall `door` (z) by `doorH` high; a hatch in the slab over the Dictator, `hatch` (x and z half
- * sizes round his place): from the roof he is shot at, or dropped on. A sloped glacis of concrete
- * leans on its front and on its sides before the doors, `glacis.foot` out at the floor up to the
- * slit's sill; under it two steps a body walks up (under STEP_H each), drawn as the slope.
+ * The bunker (phase 3): a squat fortified block against the throne's tower, its floor the hall's
+ * (the user, 2026-12-19: "a real fortified bunker, massive, thick sloped walls, a heavy roof slab,
+ * clear firing slits, read from red's spawn as the place he falls back to"; then "taller, more
+ * enclosed, dark heavy concrete, a steeper glacis that reads as armour, detached from the tower").
+ * Walls `thick` to `wall` high under a slab to `roof`, `brim` proud of the side walls and `lip` of
+ * the front; the slab stops `setback` short of the tower, a lower step there (to `wall` + 0.4)
+ * breaking the bunker from the tower. A firing slit across its front from `slit[0]` to `slit[1]`
+ * high, between two piers `pier` from its middle; a door in each side wall `door` (z) by `doorH`
+ * high; a hatch in the slab over the Dictator, `hatch` (x and z half sizes round his place). A
+ * glacis of concrete leans on its front and its sides before the doors, `glacis.foot` out at the
+ * floor up to the slit's sill (45°); under it two steps a body walks up (under STEP_H each), drawn
+ * as the slope. Its roof is a ledge from the glacis's top step (a jump's feet 2.1 m up reach it),
+ * or a jump from the guards' rostrums.
  */
 export const BUNKER = {
   half: 8,
   front: -22,
   back: -30,
-  wall: 2.3,
-  roof: 3.4,
+  wall: 3.2,
+  roof: 4.4,
   brim: 0.5,
+  lip: 0,
+  setback: 1.5,
   thick: 1.2,
-  slit: [1, 1.8] as [number, number],
+  slit: [1.2, 2] as [number, number],
   pier: 5.5,
   door: [-29, -27] as [number, number],
-  doorH: 2.1,
+  doorH: 2.2,
   hatch: [1.5, 1.5] as [number, number],
-  glacis: { foot: 1.6, steps: [0.45, 0.75], from: -26.5 },
+  glacis: { foot: 1.2, steps: [0.45, 0.85], from: -26.5 },
 };
 
 /**

@@ -68,7 +68,7 @@ export const PALACE: WorldDef = {
   lore: 'On the rim of his volcano the Dictator built his palace, and at its heart an arena where his crowd watches the ones who defy him die. He watches too, from his throne above his bunker.',
   brushes: BRUSHES,
   // The red cloth of his banners and carpet, and his gold, drawn on textures (client/palace/).
-  tints: [TINT.red],
+  tints: [TINT.red, TINT.armour],
   teams: [red, blue],
   floor: KILL,
   // Health on the galleries' middles and by the columns; ammo on the rostrums and the terrace's

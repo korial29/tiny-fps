@@ -22,10 +22,13 @@ the south door and faces north (yaw 0) toward the throne. Everything is mirrored
 - **The galleries** east and west, 2.2 m up against the bounding walls, from z -26 to 21: a ledge
   from the floor, stairs at their south ends, a parapet with gaps along their inner edge.
 - **The guards' rostrums** north, 2.6 m up between the galleries' ends and the bunker.
-- **The bunker** (phase 3) against the tower, x ±8, z -30 to -22: walls 2.3 m under a slab to 3.4 m (a ledge
-  from the floor), a firing slit across its front from 1 to 1.8 m, a door in each side wall at
-  z -29 to -27, a 3 m hatch in its roof over the Dictator. He is seen through the slit from the
-  floor, through either door and down the hatch: no spot where he cannot be hit.
+- **The bunker** (phase 3) against the tower, x ±8, z -30 to -22: a squat block of dark concrete,
+  walls 3.2 m under a slab to 4.4 m that stops 1.5 m short of the tower (a low step and a dark
+  joint there break it from the tower), a firing slit across its front from 1.2 to 2 m, a door in
+  each side wall at z -29 to -27, a 3 m hatch in its slab over the Dictator, a darker 45° glacis to
+  the sill on its front and sides. Its roof is a ledge from the glacis's top step or a jump from a
+  rostrum. He is seen through the slit from the floor, through either door and down the hatch: no
+  spot where he cannot be hit.
 - **The throne's tower** behind it, 12 m wide, 10 m high, slick: 6.8 m over the bunker's roof, out
   of reach (a jump, a double jump and a hand reach 4.5 m). The throne faces the hall 2 m back from
   its front edge, seen from the floor but under the tower's foot. He is out of reach in phase 1 and
@@ -57,9 +60,8 @@ eight hundred figures; four corner towers under gold spires and red beacons; the
 caldera's lava lake north and a ring of far ranges with lava in their gullies. No shader code of its
 own: the scene's default sky and fog over the map's colours.
 
-The bunker (2026-12-19, second pass): a 1.2 m wall under a 1.1 m slab with a 0.5 m brim, a
-concrete glacis 1.6 m out at the floor up to the slit's sill (ghost steps of 0.45 and 0.75 m under
-it), a steel embrasure and a dark inside so the slit reads black, a red brow with his sun.
+The bunker (2026-12-19, third pass): dark concrete, a darker glacis, a steel embrasure and a dark
+inside so the slit reads black, a thin red band and his sun on the slab's face.
 
 Harness: `npm run shots -- --target palace --pixel` (`overview`, `spawn`, `bunker`, `roof`,
 `caldera`).

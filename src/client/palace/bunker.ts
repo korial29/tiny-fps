@@ -12,8 +12,23 @@ import { box, disc } from '../shape/solid';
 import { glowQuad, normalOf, texQuad, texWall } from '../shape/textured';
 import { C, GLOW } from './data';
 
-const { half, front, back, wall, roof, brim, thick, slit, pier, door, doorH, hatch, glacis } =
-  BUNKER;
+const {
+  half,
+  front,
+  back,
+  wall,
+  roof,
+  brim,
+  lip,
+  setback,
+  thick,
+  slit,
+  pier,
+  door,
+  doorH,
+  hatch,
+  glacis,
+} = BUNKER;
 
 /** A concrete face of corners `p`, facing `toward`, the texture laid along `du` and `dv`. */
 const face = (out: number[], p: Vec3[], toward: Vec3, light: number, du: Vec3, dv: Vec3) =>
@@ -165,12 +180,14 @@ const doors = (out: number[]) => {
 
 /** The slab's brow: a red band round its three open faces, gold edges, his sun, two red lamps. */
 const brow = (out: number[], red: number) => {
-  const [y0, y1] = [wall + 0.3, roof - 0.25];
-  const fz = front + brim + 0.02;
+  // A thin red band under the slab's top: the slab itself stays dark concrete.
+  const [y0, y1] = [roof - 0.6, roof - 0.3];
+  const fz = front + lip + 0.02;
   const hx = half + brim + 0.02;
+  const bz = back + setback;
   texWall(out, [-hx, fz], [hx, fz], y0, y1, [0, 0, 1], TEX.PAINT, red);
   for (const s of [1, -1]) {
-    texWall(out, [s * hx, back], [s * hx, fz], y0, y1, [s, 0, 0], TEX.PAINT, red);
+    texWall(out, [s * hx, bz], [s * hx, fz], y0, y1, [s, 0, 0], TEX.PAINT, red);
   }
   for (const y of [y0 - 0.06, y1]) {
     box(out, [-hx - 0.02, y, fz - 0.04], [hx + 0.02, y + 0.06, fz + 0.03], C.gold);
@@ -178,32 +195,49 @@ const brow = (out: number[], red: number) => {
       const x = s * hx;
       box(
         out,
-        [Math.min(x, x + s * 0.03) - 0.02, y, back],
+        [Math.min(x, x + s * 0.03) - 0.02, y, bz],
         [Math.max(x, x + s * 0.03) + 0.02, y + 0.06, fz],
         C.gold,
       );
     }
   }
-  // His sun on the brow, over the slit's middle.
-  const sun: Vec3 = [0, (y0 + y1) / 2, fz + 0.04];
+  // His sun on the slab's face, over the slit's middle.
+  const sun: Vec3 = [0, (wall + y0) / 2, fz + 0.04];
   disc(out, sun, [0, 0, 1], [1, 0, 0], 0.5, 20, C.void);
   ring(out, 0.62, 0.08, 1, sun, basis(0, 0), C.gold, GILT);
   disc(out, [sun[0], sun[1], sun[2] + 0.02], [0, 0, 1], [1, 0, 0], 0.3, 16, C.gold, GILT);
   for (const s of [1, -1]) {
     const x = s * 4.2;
-    box(out, [x - 0.3, y0 + 0.1, fz], [x + 0.3, y1 - 0.1, fz + 0.12], C.iron);
+    const [l0, l1] = [wall + 0.15, y0 - 0.15];
+    box(out, [x - 0.3, l0 - 0.1, fz], [x + 0.3, l1 + 0.1, fz + 0.12], C.iron);
     glowQuad(
       out,
       [
-        [x - 0.2, y0 + 0.2, fz + 0.13],
-        [x + 0.2, y0 + 0.2, fz + 0.13],
-        [x + 0.2, y1 - 0.2, fz + 0.13],
-        [x - 0.2, y1 - 0.2, fz + 0.13],
+        [x - 0.2, l0, fz + 0.13],
+        [x + 0.2, l0, fz + 0.13],
+        [x + 0.2, l1, fz + 0.13],
+        [x - 0.2, l1, fz + 0.13],
       ],
       [0, 0, 1],
       GLOW.beacon,
     );
   }
+};
+
+/**
+ * The break between the bunker and the tower: a dark joint on the tower's face over the setback's
+ * low step, and an iron coping along the step's edge.
+ */
+const joint = (out: number[]) => {
+  const y = wall + 0.4;
+  const hx = half + brim;
+  box(out, [-hx, y, back], [hx, roof + 0.9, back + 0.03], C.void);
+  box(
+    out,
+    [-hx - 0.04, y - 0.1, back + setback - 0.08],
+    [hx + 0.04, y + 0.06, back + setback],
+    C.iron,
+  );
 };
 
 /** Iron ribs up the walls over the slit and along the sides, and the hatch's raised rim. */
@@ -224,7 +258,6 @@ const ribs = (out: number[]) => {
   }
   const [hx, hz, hh] = [hatch[0], SPOTS.bunker[2], hatch[1]];
   const t = 0.18;
-  box(out, [-hx - t, roof, hz - hh - t], [hx + t, roof + 0.16, hz - hh], C.iron);
   box(out, [-hx - t, roof, hz + hh], [hx + t, roof + 0.16, hz + hh + t], C.iron);
   for (const s of [1, -1]) {
     const x = s * hx;
@@ -237,11 +270,12 @@ const ribs = (out: number[]) => {
   }
 };
 
-/** The bunker's drawing, `red` the light of its red paint, `iron` the darker steel tint its glacis takes (a weathered grey, not the walls' pale concrete). */
-export const bunker = (out: number[], red: number, iron: number) => {
-  slopes(out, iron);
+/** The bunker's drawing, `red` the light of its red paint, `armour` the light of its glacis's darker concrete. */
+export const bunker = (out: number[], red: number, armour: number) => {
+  slopes(out, armour);
   slitFrame(out);
   doors(out);
   brow(out, red);
   ribs(out);
+  joint(out);
 };

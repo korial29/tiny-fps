@@ -1,6 +1,7 @@
 import { fury, plate } from '../boons';
 import { GLORY_HP } from '../../shared/constants/health';
 import type { PlayerState, Rover } from '../../shared/types';
+import { ROLE } from '../../shared/kit';
 import type { World } from '../../shared/world';
 import type { Body } from '../body/types';
 import type { Tracer } from '../beams';
@@ -233,12 +234,18 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         horde?.wears(p, s, runners.get(p.id)!, pieces);
         const gold = S.gilded.has(p.id);
         if (flash || p.fury || gold) {
+          // A champion's armour pieces alone in gold (Draw.g, the user, 2026-12-19); the whole of
+          // a xenomorph, who wears none, and of a Hunter, whose plates are one piece with his body
+          // on each joint (hunterRig()): else nothing of theirs would show it.
+          const role = runners.get(p.id)!.look?.role;
+          const whole = gold && (role === ROLE.XENO || role === ROLE.HUNTER);
+          const bare = LIT[+flash | (+!!p.fury << 1) | (+whole << 2)];
           const lit = LIT[+flash | (+!!p.fury << 1) | (+gold << 2)];
-          if (v.length > start) {
-            glowRanges.push([start, v.length, ...lit]);
+          if (v.length > start && (flash || p.fury || whole)) {
+            glowRanges.push([start, v.length, ...bare]);
           }
           for (let i = firstPiece; i < pieces.length; i++) {
-            glowPieces[i] = lit;
+            glowPieces[i] = pieces[i].g ? lit : bare;
           }
         }
         if (s) {

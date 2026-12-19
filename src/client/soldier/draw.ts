@@ -229,8 +229,8 @@ export const soldier = (
         xeno,
         ninja,
       );
-      // The armour's plates are worn.
-      gpu.forEach((d, i) => i >= n0 && d.f?.kind == 2 && (d.w = true));
+      // The armour's plates are worn, and gilt on a champion.
+      gpu.forEach((d, i) => i >= n0 && d.f?.kind == 2 && (d.w = d.g = true));
       return;
     }
     skin(out, sk, at, colors, face);

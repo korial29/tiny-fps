@@ -11,6 +11,7 @@ import { vipKit } from '../../shared/vip';
 import { ESCORTS, STOPPERS } from '../../shared/vip/data';
 import { VIP_OUT, escortBeats, setVip, vipDown } from '../vip/state';
 import { ROLE, buildOf, kitOf, roleOf } from '../../shared/kit';
+import { armourRank } from '../armor/rank/pieces';
 import { sideOf } from '../../shared/deathmatch';
 import { endLine } from '../deathmatch/result';
 import { rank } from '../deathmatch/ranking';
@@ -344,18 +345,20 @@ export const createNet = (
       tags.forEach((el, id) => label(id, el));
       // The champion in gold (the user, 2026-12-18), and the officer as he is; not the VIP, whom
       // gold would mark as a foe's target (the main session, 2026-12-19).
-      rd?.gild(new Set([...st.bars.keys()].filter(id => id !== m.vip)));
+      const gilded = new Set([...st.bars.keys()].filter(id => id !== m.vip));
+      rd?.gild(gilded);
       rd?.wear(
         new Map(st.roster.map(p => [p.id, buildOf(p, world.def)])),
         new Map(
-          // In a ranked room his rank too: he wears its armour (armor/rank/).
+          // In a ranked room his rank too: he wears its armour (armor/rank/). The gilded wear all
+          // of it, whatever their rank (the user, 2026-12-19: their armour is what is gold).
           st.roster.map(({ id, tone, hair, role, rank }) => [
             id,
             {
               tone,
               hair,
               role: roleOf(role, world.def),
-              ...(world.ranked && { rank: rank ?? 1 }),
+              ...(world.ranked && { rank: armourRank(rank ?? 1, gilded.has(id)) }),
             },
           ]),
         ),

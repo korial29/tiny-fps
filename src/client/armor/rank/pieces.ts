@@ -1,6 +1,7 @@
 // What a ranked marine wears of his armour (the user, 2026-12-17): the pieces of his rank
 // (piecesOf(), shared/rank/ladder.ts) as the renderer draws them.
 import { piecesOf } from '../../../shared/rank/ladder';
+import { RANK_MAX } from '../../../shared/rank/data';
 import { HUNTER_COVER, PIECE_COVER } from './data';
 
 /** A ranked wearer's armour: the suit's plates he has (COVER), and whether he has the combat helmet. */
@@ -27,6 +28,13 @@ export const rankedOf = (rank?: number): Ranked | undefined => {
   }
   return r;
 };
+
+/**
+ * The rank whose armour a runner of rank `rank` wears: a gilded one's (a champion, an officer:
+ * Renderer.gild()) is the whole set, whatever his rank, since his armour is what is gold (the
+ * user, 2026-12-19); only the look's, his kit keeps his rank's armour points.
+ */
+export const armourRank = (rank: number, gilded: boolean) => (gilded ? RANK_MAX : rank);
 
 /** Whether the Hunter wears his part `name` (hunter/model.ts) with the pieces `cover`: his own armour's split (HUNTER_COVER). */
 export const hunterWears = (name: string, cover: number) => {

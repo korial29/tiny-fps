@@ -25,6 +25,12 @@ export interface Draw {
    * parts. 3 is heavy wear (the Hunter's pistol): the scuffs 1.8 times as dense.
    */
   w?: boolean | 3;
+  /**
+   * Gilt: a piece of the rank's armour (armor/rank/: the plates, the pads and bells, the combat
+   * helmet, the hachigane, the crotch plate), the one part of a champion drawn in gold (the user,
+   * 2026-12-19: "juste les pièces d'armure en doré"; fill.ts).
+   */
+  g?: boolean;
   /** Thin: too fine for a shadow, left out of the depth passes (the xenomorph's teeth and hoses). */
   s?: boolean;
   /** Close hair (hair.ts), coloured `rgb`, swung by `sw` in the head's frame at the time `t`: the shader sways it (swayOf()). */

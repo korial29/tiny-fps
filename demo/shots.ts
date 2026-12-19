@@ -64,6 +64,7 @@ import { MOVES } from '../src/client/pose/report/moves';
 import { yard } from '../src/client/pose/report/yard';
 import { withKit } from './shots-kit';
 import { DOM_SHOT, createChampion } from './shots-champion';
+import { RANK_MAX } from '../src/shared/rank/data';
 import { pinOf } from './shots-pins';
 import { TICK_HZ } from '../src/shared/constants/core';
 import { eyeHeight, move as physics } from '../src/shared/physics';
@@ -289,7 +290,14 @@ const dress = () => {
     ]),
     new Map([
       [id, { role, body, ...(rank !== undefined && { rank }) }],
-      [foeId, { role: ROLE.MARINE, body: 0, ...(champ && { rank: champ.rank }) }],
+      [
+        foeId,
+        {
+          role: ROLE.MARINE,
+          body: 0, // Wearing all his armour, as a match's gilded runner does (armourRank(), net.ts).
+          ...(champ && { rank: RANK_MAX }),
+        },
+      ],
       [RISER, { role, body }],
       // The crawler a xenomorph, as a match's roster has it (shared/survival/crawler/zombie.ts).
       ...(cfg.feast || cfg.latch ? [[id + 1, { role: ROLE.XENO, body: 0 }] as const] : []),

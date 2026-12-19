@@ -56,7 +56,13 @@ on the top model that fans out pays the top price on every branch.
   for hard work (3D sculpting, shaders, bot steering, physics). Never let a
   subagent run on the session's own model when that is the top tier, unless
   the user asks.
-- 3D sculpting and character animation go to the `sculptor` agent
+- Character animation goes to the `animator` agent
+  (`.claude/agents/animator.md`, opus, effort medium; the user, 2026-12-19: the
+  sculptor's Dictator throne laugh passed `pose-report` and still read as stiff,
+  so animation has its own agent and its own gate, `npm run motion-report`).
+  Brief it like the sculptor: one defect, the measures that must not move, a
+  fixed base commit; send feedback to the same `animator` with `SendMessage`.
+- 3D sculpting (shapes, weapons, held props) goes to the `sculptor` agent
   (`.claude/agents/sculptor.md`, opus). It runs at effort medium (the user, 2026-12-10):
   on the xeno shoulders, medium matched high's result with 40 % of its tokens.
   Brief it with one defect and a measurable target; that cut a run from
@@ -85,7 +91,9 @@ on the top model that fans out pays the top price on every branch.
   (`pose-report --measure` names with a tolerance) and a fixed base commit
   for the renders, never `master`, which moves.
 - Domain agents (the user, 2026-12-17). Route each job to the agent that owns
-  it: `sculptor` = characters, weapons, held props, animation; `level-designer`
+  it: `sculptor` = characters' shapes, weapons, held props; `animator`
+  (`.claude/agents/animator.md`, opus) = every animation and pose in motion
+  (the user, 2026-12-19); `level-designer`
   (`.claude/agents/level-designer.md`, opus) = map layouts, routes, racks,
   conquest generated variants, shape and placement of static scenery;
   `render-engineer` (`.claude/agents/render-engineer.md`, opus) = shaders,

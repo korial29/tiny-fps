@@ -1,6 +1,6 @@
 ---
 name: sculpt
-description: Run one tiny-fps sculpt or animation defect end to end - /sculpt <target> <defect> picks the route, prepares the worktree on a fixed base, briefs the sculptor with the measures that must not move, shows the user before/after and loops on their feedback through the same agent.
+description: Run one tiny-fps sculpt or animation defect end to end - /sculpt <target> <defect> picks the route, prepares the worktree on a fixed base, briefs the sculptor (shapes) or the animator (motion) with the measures that must not move, shows the user before/after and loops on their feedback through the same agent.
 ---
 
 # /sculpt <target> <defect>
@@ -24,6 +24,12 @@ user. The routing rules and their measurements are in `CLAUDE.md`
   and say it to the user before launching.
 
 ## 2. Pick the route
+
+- A defect of motion (a stiff laugh, a gait, a reload, an attack, a seated or
+  idle loop, a death): the `animator` (opus, effort medium), not the
+  sculptor. Its brief adds `npm run motion-report` clean (exit 0) beside
+  `pose-report`, GIFs at a player's distance and close up, and first and third
+  person when the player sees both. Send feedback to the same `animator`.
 
 - A shape to make or rework: the `sculptor` alone (opus, effort medium).
 - A tweak held only by numbers: the `sculpt-loop` workflow

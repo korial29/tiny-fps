@@ -13,7 +13,7 @@ export const haven = (
   start = false,
 ): Pick<PlayerState, 'x' | 'y' | 'z' | 'yaw'> => {
   const foes = others.filter(o => o.id !== id && !o.down);
-  const [x, y, z] = (start ? startFor : havenFor)(room.world, foes);
+  const [x, y, z] = (start ? startFor : havenFor)(room.world, foes, [room.ticks, id]);
   const [a, b] = room.world.def.teams.map(t => t.base);
   // Yaw zero faces -z.
   const yaw = Math.atan2(x - (a[0] + b[0]) / 2, z - (a[2] + b[2]) / 2);

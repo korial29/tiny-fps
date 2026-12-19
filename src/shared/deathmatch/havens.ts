@@ -1,5 +1,6 @@
 // Where a deathmatch player comes in: away from his enemies and out of their sight, anywhere a body
 // can walk to the bases from (survival's lairs) or at either side's spawns.
+import { hash } from '../maths/hash';
 import { eyeHeight } from '../physics';
 import { canStand } from '../physics/collision';
 import { lairsOf } from '../survival/lairs';
@@ -43,9 +44,21 @@ const ranked = (w: World, foes: readonly PlayerState[]): Haven[] =>
     near: Math.min(...foes.map(f => Math.hypot(f.x - at[0], f.z - at[2]))),
   }));
 
-/** One of `list` at random that no foe sees, if there is one. */
-const unseen = (w: World, foes: readonly PlayerState[], list: Haven[]): Vec3 | undefined => {
-  const start = Math.floor(Math.random() * list.length);
+/**
+ * A reproducible pick in [0, n) from the room's tick and the player's id (`salt`), so that two rooms
+ * fed the same way place their players alike (a benchmark's window must not change scene each run).
+ */
+const pick = (salt: readonly [number, number], n: number, s: number): number =>
+  Math.floor(hash(salt[0], salt[1], s) * n);
+
+/** One of `list` that no foe sees, if there is one, picked from `salt`. */
+const unseen = (
+  w: World,
+  foes: readonly PlayerState[],
+  list: Haven[],
+  salt: readonly [number, number],
+): Vec3 | undefined => {
+  const start = pick(salt, list.length, 1);
   for (let k = 0; k < list.length; k++) {
     const { at } = list[(start + k) % list.length];
     const chest: Vec3 = [at[0], at[1] + 1.2, at[2]];
@@ -57,13 +70,18 @@ const unseen = (w: World, foes: readonly PlayerState[], list: Haven[]): Vec3 | u
 };
 
 /** Where a player put down comes back: anywhere on the map, far from his `foes` and seen by none, else the farthest. */
-export const havenFor = (w: World, foes: readonly PlayerState[]): Vec3 => {
+export const havenFor = (
+  w: World,
+  foes: readonly PlayerState[],
+  salt: readonly [number, number],
+): Vec3 => {
   const all = ranked(w, foes);
   for (const clear of CLEAR) {
     const at = unseen(
       w,
       foes,
       all.filter(h => h.near >= clear),
+      salt,
     );
     if (at) {
       return at;
@@ -76,9 +94,13 @@ export const havenFor = (w: World, foes: readonly PlayerState[]): Vec3 => {
  * Where a player starts, the `others` placed already: as far from them as the map allows, so that
  * the match begins with everybody spread over it (the user, 2026-12-03: never two side by side).
  */
-export const startFor = (w: World, others: readonly PlayerState[]): Vec3 => {
+export const startFor = (
+  w: World,
+  others: readonly PlayerState[],
+  salt: readonly [number, number],
+): Vec3 => {
   const all = ranked(w, others);
   const widest = Math.max(...all.map(h => h.near));
   const list = others.length ? all.filter(h => h.near >= widest * WIDE) : all;
-  return unseen(w, others, list) ?? list[Math.floor(Math.random() * list.length)].at;
+  return unseen(w, others, list, salt) ?? list[pick(salt, list.length, 2)].at;
 };

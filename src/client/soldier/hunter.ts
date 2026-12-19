@@ -90,8 +90,10 @@ export const hunterSteps = (): (() => void)[] =>
         },
         // What his kills leave (PlayerState.shred): some 30 ms for the trunks, 100 for the husks, not
         // in the frame of the first.
-        () => [0, 1, 2, 3].forEach(lod => [0, 1].forEach(build => trunk(lod, build))),
-        () => [0, 1, 2, 3].forEach(lod => husk(lod)),
+        // A level a step: the four husks in one took over a second, a task the character screen,
+        // drawn by then, would freeze for (hud/lobby.ts).
+        ...[0, 1, 2, 3].map(lod => () => [0, 1].forEach(build => trunk(lod, build))),
+        ...[0, 1, 2, 3].map(lod => () => void husk(lod)),
         // His harpoon's shell, slide and stock, far, near and in his own hands (2), not on the frame
         // it first comes to hand (the user, 2026-12-18).
         () =>

@@ -18,6 +18,7 @@ vi.mock('../render', async importOriginal => {
   return {
     ...actual,
     warmSteps: () => [],
+    pictureSteps: () => [],
     createRenderer: vi.fn((...a: Parameters<typeof Render.createRenderer>) =>
       actual.createRenderer(...a),
     ),

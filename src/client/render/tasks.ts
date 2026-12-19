@@ -48,6 +48,50 @@ export const stepwise = (
   later(next);
 };
 
+/**
+ * stepwise() over a queue that grows: the steps run in tasks under BUDGET, in the order given,
+ * each until it says it is done. `add()` puts steps at the end; `first()` puts them ahead of all
+ * the others, then calls `done` (the character screen's picture of a class before the rest of the
+ * warm-up, hud/lobby.ts). Stops for good once `alive()` is false.
+ */
+export const createQueue = (alive: () => boolean = () => true) => {
+  const todo: (() => boolean | void)[] = [];
+  let busy = false;
+  const next = () => {
+    if (!alive()) {
+      return;
+    }
+    const t = performance.now();
+    while (todo.length && performance.now() - t < BUDGET) {
+      // Off the queue before it runs: a `done` may put steps ahead.
+      const step = todo.shift()!;
+      if (step()) {
+        todo.unshift(step);
+      }
+    }
+    busy = todo.length > 0;
+    if (busy) {
+      later(next);
+    }
+  };
+  const wake = () => {
+    if (!busy) {
+      busy = true;
+      later(next);
+    }
+  };
+  return {
+    add(steps: (() => boolean | void)[]) {
+      todo.push(...steps);
+      wake();
+    },
+    first(steps: (() => boolean | void)[], done: () => void) {
+      todo.unshift(...steps, () => void done());
+      wake();
+    },
+  };
+};
+
 /** What the generator `g` returns, worked out a part at a time (a yield between two), a task or so each. */
 export const drive = <T>(g: Generator<undefined, T, undefined>): Promise<T> =>
   new Promise((resolve, reject) => {

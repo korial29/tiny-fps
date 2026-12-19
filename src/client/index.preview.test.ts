@@ -19,6 +19,7 @@ vi.mock('./render', async importOriginal => ({
   ...(await importOriginal<typeof Render>()),
   // No builds for the scene to wait for: run for real, they took over 10 s on a loaded runner.
   warmSteps: () => [],
+  pictureSteps: () => [],
   createRenderer: () => ({
     frame: () => (drawn.push('F'), true),
     destroy: () => {},

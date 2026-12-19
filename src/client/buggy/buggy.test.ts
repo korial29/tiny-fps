@@ -12,6 +12,7 @@ import { STRIDE, TWILL } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { MOON_LOOK, contacts, rover } from '../rover/draw';
 import { BUGGY } from '.';
+import { STATIONS, half, rings } from './hull';
 import { HALF } from './wheel';
 
 const { B, WR, L0, CMAX } = ROVER;
@@ -97,11 +98,11 @@ describe("Landfall's buggy", () => {
     });
   }
 
-  it('stays within 1,000 vertices far, 3,000 mid and 6,000 near, and any level past 2 is the near one', () => {
+  it('stays within 1,000 vertices far, 4,500 mid and 9,000 near (rounded, 2026-12-19), and any level past 2 is the near one', () => {
     const [far, mid, near] = [0, 1, 2].map(lod => count(make({}, lod)));
     expect(far).toBeLessThanOrEqual(1000);
-    expect(mid).toBeLessThanOrEqual(3000);
-    expect(near).toBeLessThanOrEqual(6000);
+    expect(mid).toBeLessThanOrEqual(4500);
+    expect(near).toBeLessThanOrEqual(9000);
     expect(far).toBeLessThan(mid);
     expect(mid).toBeLessThan(near);
     expect(make({}, 5)).toEqual(make({}, 2));
@@ -222,5 +223,40 @@ describe("Landfall's buggy", () => {
       return Math.abs(x) > 0.1 && Math.abs(x) < 0.4 && y - REST > 0.95 && z > -0.2 && z < 0.3;
     });
     expect(roof).toEqual([]);
+  });
+
+  it('has no square surface on its hull (the user, 2026-12-19): rounded sections, ends rolled in', () => {
+    for (const s of STATIONS) {
+      const [pts] = half(s, 2);
+      // A dozen points a side near by, from the belly's edge to the top's middle...
+      expect(pts.length).toBeGreaterThanOrEqual(12);
+      // ... no stretch turning more than 45° from the one before it: no square edge round the section.
+      const turn = pts.slice(2).map((p, i) => {
+        const [a, b] = [pts[i], pts[i + 1]];
+        const d = (x: number[], y: number[]) => Math.atan2(y[1] - x[1], y[0] - x[0]);
+        const t = Math.abs(d(b, p) - d(a, b));
+        return Math.min(t, 2 * Math.PI - t);
+      });
+      expect(Math.max(...turn)).toBeLessThan(Math.PI / 4);
+      // The bonnet and the deck crown over their edges.
+      expect(pts[pts.length - 1][1]).toBeGreaterThan(s[6] + 0.02);
+    }
+    // Seen from above, the hull's corners are rounded: over its last rings each end narrows in
+    // steps (a curve, not one straight cut), 12 cm or more at the tail, 8 cm or more at the nose.
+    const rs = rings(2);
+    const width = (r: Vec3[]) => Math.max(...r.map(p => Math.abs(p[0])));
+    const tail = rs.slice(0, 5).map(width);
+    const nose = rs.slice(-5).map(width).reverse();
+    for (const [w, least] of [
+      [tail, 0.12],
+      [nose, 0.08],
+    ] as [number[], number][]) {
+      expect(w[4] - w[0]).toBeGreaterThan(least);
+      for (let k = 0; k < 4; k++) {
+        expect(w[k + 1]).toBeGreaterThan(w[k]);
+      }
+      // A quarter round: the narrowing quickens toward the end.
+      expect(w[1] - w[0]).toBeGreaterThan(w[4] - w[3]);
+    }
   });
 });

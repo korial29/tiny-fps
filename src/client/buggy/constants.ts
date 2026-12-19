@@ -34,3 +34,40 @@ export const BELT_W = 0.76;
 /** Where the windscreen's foot meets the bonnet, and where the engine deck starts behind, ahead. */
 export const SCREEN_A = 1.1;
 export const BACK_A = -1.3;
+
+/**
+ * The hull's rounding (the user, 2026-12-19: "pas de surface carrée", no square surface): the
+ * chamfer under the rocker, how far the doors bow out at their middle (a curve through DOOR_STEPS
+ * points at each level of detail), how high the bonnet and the
+ * deck crown over their edges, how far the shoulder's curve swells from the old chamfer toward the
+ * corner it cut (0 the chamfer, 1 the square corner), and the points inside that curve at each
+ * level of detail.
+ */
+export const BELLY = 0.05;
+export const DOOR_BOW = 0.03;
+export const DOOR_STEPS = [0, 1, 3];
+export const DOOR_TALL = 0.3;
+export const CROWN = 0.03;
+export const SWELL = 0.55;
+export const SHOULDER_STEPS = [0, 1, 2];
+/**
+ * The hull's ends close in (the same day): over its last `back` m each end rolls in on a quarter
+ * round, `plan` m off its widest point in plan (the corners' radius seen from above) and `tuck` m
+ * off its top and bottom; its plate then curves back `tumble` m at its top and bottom edges from
+ * its middle height. Through END_STEPS rings at each level of detail (-1: far off, the last span
+ * between stations slopes in).
+ */
+export type End = { back: number; plan: number; tuck: number; tumble: number };
+/** The nose's corners, about 10 cm round; its grille's plate stays flat for its bars. */
+export const NOSE_END: End = { back: 0.1, plan: 0.1, tuck: 0.04, tumble: 0 };
+/** The tail's corners, about 14 cm round, its plate bowed (no grille, only its lamps). */
+export const TAIL_END: End = { back: 0.16, plan: 0.14, tuck: 0.05, tumble: 0.05 };
+export const END_STEPS = [-1, 1, 3];
+/**
+ * The bonnet's scoop and humps, rounded (the same day): their arches' points at each level of
+ * detail, how square their sections are (1 an ellipse, under it squarer), and how much narrower
+ * their tops are than their feet.
+ */
+export const ARCH = [4, 7, 9];
+export const ARCH_E = 0.6;
+export const ARCH_TAPER = 0.18;

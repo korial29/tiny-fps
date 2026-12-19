@@ -32,6 +32,7 @@ import { SHELL } from './shell';
 import { createBossBar } from '../hud/boss/view';
 import { createBossMusic } from '../sfx/boss/cue';
 import { createExcitement } from '../boss/excite';
+import { crowdDriver } from '../boss/crowd';
 import { createHunter } from './hunter';
 import { createMind } from './mind';
 import { createNet } from './net';
@@ -285,6 +286,7 @@ export const play = (
     bases,
     drawTags,
     team,
+    crowd: crowdDriver(excite),
     rot,
     botcam,
     mind,

@@ -1,4 +1,5 @@
 import type { PlayerState, Rover, Snapshot, SocketLike } from '../../shared/types';
+import type { crowdDriver } from '../boss/crowd';
 import type { build } from '../../shared/world';
 import type { createRot } from '../survival/rot';
 import type { createAudio } from '../sfx/audio';
@@ -47,6 +48,8 @@ export interface Match extends NetState {
   drawTags: ReturnType<typeof createTags>['frame'];
   /** A player's team, from the roster. */
   team: (id: number) => number | undefined;
+  /** The palace crowd's driver (boss/crowd.ts): its excitement and wave, each frame drawn there. */
+  crowd: ReturnType<typeof crowdDriver>;
   /** Survival: a fallen xenomorph's body goes after a while. */
   rot: ReturnType<typeof createRot>;
   /** The bot view (watch.ts): B looks through a bot's eyes, the next one, then the own again. */

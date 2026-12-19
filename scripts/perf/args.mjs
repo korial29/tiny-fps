@@ -75,7 +75,15 @@ const FLAGS = new Set([
   'champion',
 ]);
 /** The room's GameModes (src/shared/mode.ts MODES; perf.test.mjs checks they agree: a script cannot import the .ts). */
-export const GAME_NAMES = ['ctf', 'survival', 'deathmatch', 'zone', 'assassination', 'escort', 'boss'];
+export const GAME_NAMES = [
+  'ctf',
+  'survival',
+  'deathmatch',
+  'zone',
+  'assassination',
+  'escort',
+  'boss',
+];
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
 /** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */
 export const SPOT_NAMES = ['base', 'busy', 'heavy', 'close', 'hot'];

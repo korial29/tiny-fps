@@ -1,5 +1,5 @@
 // What is drawn in the throne hall over its brushes (shared/palace/): the round columns and their
-// braziers, the throne and its emblem on the tower, the banners and the red band down the tower's
+// braziers, the banners and the red band down the tower's
 // face, the gates, the carpet and the duel's gold ring. Drawn only:
 // each stands within or flush on a brush, or out of reach.
 import {
@@ -17,7 +17,7 @@ import type { Vec3 } from '../mesh';
 import { GILT, basis } from '../mesh';
 import { lathe, ring, rod } from '../shape/lathe';
 import { quad, vertex } from '../shape/emit';
-import { box, disc } from '../shape/solid';
+import { box } from '../shape/solid';
 import { BANNERS, BRAZIER, C, GLOW, SHAFT_R } from './data';
 import { glowQuad, texLevel, texWall } from '../shape/textured';
 
@@ -143,89 +143,6 @@ const banners = (out: number[], red: number) => {
 };
 
 /**
- * The throne on the tower, behind the Dictator's place: a gold seat on a red-carpeted dais, a tall
- * back under a crown of points, and his sun emblem rising over it, seen from the whole floor.
- */
-const throne = (out: number[], red: number) => {
-  const [x, y, z] = SPOTS.throne;
-  // The carpet from the throne to the balcony, and the dais's step behind his place.
-  texLevel(
-    out,
-    x - 1.2,
-    z - 1.6,
-    x + 1.2,
-    BUNKER.back - 0.1,
-    y + 0.02,
-    TEX.FABRIC,
-    red,
-    false,
-    0.5,
-  );
-  const back = z - 0.75;
-  box(out, [x - 1.6, y, back - 1.4], [x + 1.6, y + 0.3, back], C.gold);
-  // The seat, its arms and its back.
-  box(out, [x - 0.75, y + 0.3, back - 0.9], [x + 0.75, y + 0.8, back - 0.1], C.gold);
-  box(out, [x - 0.62, y + 0.8, back - 0.85], [x + 0.62, y + 0.92, back - 0.2], C.red);
-  for (const s of [1, -1]) {
-    box(
-      out,
-      [x + s * 0.75 - 0.12, y + 0.3, back - 0.9],
-      [x + s * 0.75 + 0.12, y + 1.15, back],
-      C.gold,
-    );
-  }
-  box(out, [x - 0.8, y + 0.3, back - 1.2], [x + 0.8, y + 3, back - 0.9], C.gold);
-  box(out, [x - 0.55, y + 0.95, back - 0.92], [x + 0.55, y + 2.6, back - 0.88], C.red);
-  for (let i = -2; i <= 2; i++) {
-    const tip: Vec3 = [
-      x + i * 0.36,
-      y + 3 + (i % 2 ? 0.35 : 0.7) - Math.abs(i) * 0.08,
-      back - 1.05,
-    ];
-    rod(out, 1, [x + i * 0.36, y + 2.9, back - 1.05], tip, [1, 0, 0], 0.07, C.gold, GILT, [1, 0.2]);
-  }
-  // The emblem: a gold ring with its rays, high behind the throne, his sun.
-  const sun: Vec3 = [x, y + 5.2, back - 2.4];
-  const face = basis(0, 0);
-  ring(out, 1.9, 0.14, 2, sun, face, C.gold, GILT);
-  disc(out, sun, [0, 0, 1], [1, 0, 0], 1.2, 20, C.red);
-  for (let i = 0; i < 16; i++) {
-    const a = (i * Math.PI) / 8;
-    const [c, s] = [Math.cos(a), Math.sin(a)];
-    const r = i % 2 ? 2.5 : 3.1;
-    rod(
-      out,
-      0,
-      [sun[0] + c * 2, sun[1] + s * 2, sun[2]],
-      [sun[0] + c * r, sun[1] + s * r, sun[2]],
-      [0, 0, 1],
-      0.08,
-      C.gold,
-      GILT,
-      [1, 0.25],
-    );
-  }
-  rod(out, 1, [x, y, sun[2] - 0.1], [x, sun[1] - 1.9, sun[2] - 0.1], [1, 0, 0], 0.12, C.iron);
-  // Two standards either side, a red flag on each.
-  for (const s of [1, -1]) {
-    const px = x + s * 3.2;
-    rod(out, 1, [px, y, z], [px, y + 5, z], [1, 0, 0], 0.06, C.gold, GILT);
-    texWall(out, [px, z], [px - s * 1.3, z], y + 3.2, y + 4.8, [0, 0, 1], TEX.FABRIC, red, 0.5);
-    texWall(
-      out,
-      [px - s * 1.3, z - 0.01],
-      [px, z - 0.01],
-      y + 3.2,
-      y + 4.8,
-      [0, 0, -1],
-      TEX.FABRIC,
-      red,
-      0.5,
-    );
-  }
-};
-
-/**
  * The gates: red's at the south wall behind the terrace, lit from within under a gold lintel; the
  * guards' two doors in the north wall, dark, a red lamp over each.
  */
@@ -311,7 +228,6 @@ export const hall = (out: number[], red: number) => {
   columns(out);
   tower(out, red);
   banners(out, red);
-  throne(out, red);
   gates(out);
   floor(out, red);
 };

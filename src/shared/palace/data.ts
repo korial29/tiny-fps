@@ -82,6 +82,14 @@ export const BUNKER = {
 export const TOWER = { half: 6, top: 10, seat: 2 } as const;
 
 /**
+ * The throne's backdrop on the tower (the user, 2026-12-19: the throne must dominate the hall in
+ * phase 1, seen from the whole floor): a steel screen `half` wide from `z0` to `z1`, from the
+ * tower's top up to `top`, his great sun on its face (client/palace/throne.ts). Solid: shots stop
+ * on it; out of reach like the tower under it.
+ */
+export const SCREEN = { half: 6, z0: -38, z1: -36.5, top: 28 } as const;
+
+/**
  * The guards' rostrums (east, west mirrored) north of the hall, between the gallery's end and the
  * bunker: a block `top` high, from `x` to `x + w`, `z` to `z + d`. A runner reaches it from the
  * gallery's end (a run's jump over 3.5 m, 0.4 m up) and leaps on to the bunker's roof (3 m over,

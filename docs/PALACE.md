@@ -29,7 +29,9 @@ the south door and faces north (yaw 0) toward the throne. Everything is mirrored
 - **The throne's tower** behind it, 12 m wide, 10 m high, slick: 6.8 m over the bunker's roof, out
   of reach (a jump, a double jump and a hand reach 4.5 m). The throne faces the hall 2 m back from
   its front edge, seen from the floor but under the tower's foot. He is out of reach in phase 1 and
-  takes no damage there anyway (`Throne.hurt()`).
+  takes no damage there anyway (`Throne.hurt()`). Behind it a steel backdrop (`SCREEN`, solid,
+  x ±6, 10 to 28 m up) carries his great sun (3.8 m, gold rays) over a red canopy on four gold
+  posts: the throne reads from the whole floor (2026-12-19, second pass).
 - **The guards' corners** north of the rostrums either side of the tower: blue's spawns (the
   Dictator and his waves) and racks, by two doors in the north wall.
 - The bounding walls are sheer (6 m): the stands and their crowd are over them, out of reach.

@@ -13,6 +13,7 @@ import { hall } from './hall';
 import { lightOf } from '../shape/textured';
 import { land } from './land';
 import { stands } from './stands';
+import { throne } from './throne';
 
 /** The scenery, a part at a time, a yield between two (tasks.ts drive()). */
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
@@ -23,6 +24,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   const v = bevel(world, pal);
   yield;
   hall(v, red);
+  throne(v, red);
   dress(v, red);
   bunker(v, concrete, red);
   yield;

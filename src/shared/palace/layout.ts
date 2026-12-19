@@ -12,6 +12,7 @@ import {
   HALL,
   PARAPET,
   ROSTRUM,
+  SCREEN,
   TERRACE,
   SPOTS,
   TOWER,
@@ -147,15 +148,27 @@ const rostrum = box(
   steel,
 );
 
-const { half: bx, front, back, wall, roof, brim, thick, slit, pier, door, doorH, hatch, glacis } =
-  BUNKER;
+const {
+  half: bx,
+  front,
+  back,
+  wall,
+  roof,
+  brim,
+  thick,
+  slit,
+  pier,
+  door,
+  doorH,
+  hatch,
+  glacis,
+} = BUNKER;
 
 /** The hatch's middle on z: over the Dictator's place in his bunker. */
 const hz = SPOTS.bunker[2];
 
 /** A block of the bunker's concrete. */
-const block = (min: Vec3, max: Vec3): Brush =>
-  box(min, max, TEX.CONCRETE, TEX.CONCRETE, concrete);
+const block = (min: Vec3, max: Vec3): Brush => box(min, max, TEX.CONCRETE, TEX.CONCRETE, concrete);
 
 /**
  * The glacis's steps under its drawn slope (client/palace/bunker.ts), each as far out as the slope
@@ -195,6 +208,18 @@ const tower: Brush = {
   slick: true,
 };
 
+/** The throne's backdrop on the tower's top: slick, out of reach. */
+const screen: Brush = {
+  ...box(
+    [-SCREEN.half, TOWER.top, SCREEN.z0],
+    [SCREEN.half, SCREEN.top, SCREEN.z1],
+    TEX.METAL,
+    TEX.METAL,
+    dark,
+  ),
+  slick: true,
+};
+
 /** Every brush of the palace, in a fixed order (the scenery reads them by these lists). */
 export const BRUSHES: Brush[] = [
   ground,
@@ -207,4 +232,5 @@ export const BRUSHES: Brush[] = [
   ...pair(rostrum),
   ...bunker,
   tower,
+  screen,
 ];

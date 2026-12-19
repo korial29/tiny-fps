@@ -96,3 +96,15 @@ export const VOLCANO = {
  * running down `veins` of their gullies.
  */
 export const RANGES = { r0: 520, r1: 760, low: 40, high: 150, n: 34, veins: 9 } as const;
+
+/**
+ * The throne on the tower (client/palace/throne.ts; the user, 2026-12-19: it must dominate the
+ * hall in phase 1): its seat scaled `k` from a man's, under a canopy on four gold posts at
+ * x ±`canopy.x`, z `canopy.z`, to `canopy.top`, before the backdrop (shared/palace/data.ts SCREEN)
+ * whose great sun has the radius `sun.r` at the height `sun.y`.
+ */
+export const THRONE = {
+  k: 1.7,
+  canopy: { x: 3.6, z: [-30.6, -35.9] as [number, number], top: 16.2, deep: 1 },
+  sun: { r: 3.8, y: 22.2 },
+};

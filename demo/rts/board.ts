@@ -1,10 +1,19 @@
 // The tactics page's own score bar and end screen (2026-12-19), in place of capture the flag's
 // (hidden by hud.ts): the points each side holds, the seconds counted toward WIN_HOLD and the
-// fighters up. Plain DOM over
+// fighters up; at the end, the verdict, why, and each squad's survivors and kills. Plain DOM over
 // the game, outside its shadow root; the pause menu stays the game's.
+import { END_SCREEN } from '../../src/shared/constants/core';
+import { SQUAD_NAMES } from './data';
+import type { Result } from './tactics';
 
 const COLOURS = ['#ff3d4f', '#2f80ff'];
 const NEUTRAL = '#d9d4c7';
+const SIDE = ['Red', 'Blue'];
+const WHY = {
+  points: 'held the majority of the points',
+  wipe: 'wiped out the other side',
+  time: 'had held the longer when the clock ran out',
+};
 
 export interface Score {
   /** Each point's owner (-1 none). */
@@ -33,4 +42,32 @@ export const scoreBar = (el: HTMLElement, s: Score | undefined) => {
     )
     .join('');
   el.innerHTML = `${side(0)}<span class="pips">${pips}</span>${side(1)}`;
+};
+
+/** The end screen while `r` is given: shown at `since` (ms, performance.now()), for END_SCREEN seconds. */
+export const endScreen = (el: HTMLElement, r: Result | undefined, team: number, since: number) => {
+  el.hidden = !r;
+  if (!r) {
+    return;
+  }
+  const verdict = r.winner < 0 ? 'DRAW' : r.winner === team ? 'VICTORY' : 'DEFEAT';
+  const why =
+    r.winner < 0 ? 'Nobody held the points longer.' : `${SIDE[r.winner]} ${WHY[r.reason]}.`;
+  const m = Math.floor(r.seconds / 60);
+  const sec = `${Math.floor(r.seconds % 60)}`.padStart(2, '0');
+  const rows = [team, 1 - team].flatMap(t =>
+    r.squads
+      .filter(q => q.team === t)
+      .map(
+        q =>
+          `<tr style="color:${COLOURS[t]}"><td>${SIDE[t]} ${q.n + 1} ${SQUAD_NAMES[q.n]}</td>` +
+          `<td>${q.up}/${q.of}</td><td>${q.kills}</td></tr>`,
+      ),
+  );
+  const left = Math.max(0, Math.ceil(END_SCREEN - (performance.now() - since) / 1000));
+  el.innerHTML =
+    `<h1 style="color:${r.winner < 0 ? NEUTRAL : COLOURS[r.winner]}">${verdict}</h1>` +
+    `<p>${why} Match ${m}:${sec}.</p>` +
+    `<table><tr><th>Squad</th><th>Survivors</th><th>Kills</th></tr>${rows.join('')}</table>` +
+    `<p class="next">Next match in ${left}</p>`;
 };

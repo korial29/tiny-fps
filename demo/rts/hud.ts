@@ -3,11 +3,12 @@
 // the ammo, the kill feed, the banners, the radio's screen, the visor's frame, the markers toward
 // the flags (their distances are the hero's) and the name tags (a pile from up there); the pause
 // menu (aside) stays. A rule in the HUD's shadow root, switched by a class on its screen, so the
-// game's code stays as it is. The game's score bar (nav: flags at base, captures, the clock) is
-// capture the flag's: hidden in both views, the page draws its own (board.ts).
+// game's code stays as it is. The game's score bar (nav: flags at base, captures, the clock) and its
+// end screen (section: captures, frags, returns) are capture the flag's: hidden in both views, the
+// page draws its own (board.ts).
 const RULE =
   `.rts-tactics > :not(nav, canvas, aside, section) { display: none !important; }` +
-  ` nav { display: none !important; }`;
+  ` nav, section { display: none !important; }`;
 
 /** The game's screen: the first element of the shadow root tinyFps() mounts in `box`. */
 const screenOf = (box: HTMLElement) => {

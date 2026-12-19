@@ -34,7 +34,7 @@ import {
   START,
   WIN_HOLD,
 } from './data';
-import { scoreBar } from './board';
+import { endScreen, scoreBar } from './board';
 import { panel, tacticalHud } from './hud';
 import { createMarks, projector } from './marks';
 import { createTactics } from './tactics';
@@ -169,12 +169,20 @@ overview.seen = (others, me) => marks.draw(overview.at!()!, others, me, overlay(
 
 const panelEl = document.getElementById('panel')!;
 const barEl = document.getElementById('score')!;
+const endEl = document.getElementById('end')!;
+/** When the end screen came up (performance.now()), for its countdown. */
+let endSince = 0;
 const showPanel = () => {
   const team = tactics.team();
   const sel = control.selected();
   const what = { move: 'move', attack: 'attack', hold: 'hold', follow: 'follow' } as const;
   const on = tactics.hero() !== undefined;
   const result = tactics.result();
+  if (!result) {
+    endSince = 0;
+  } else if (!endSince) {
+    endSince = performance.now();
+  }
   panel(
     panelEl,
     on && view && !result
@@ -205,6 +213,7 @@ const showPanel = () => {
         }
       : undefined,
   );
+  endScreen(endEl, result, team, endSince);
 };
 setInterval(showPanel, 250);
 

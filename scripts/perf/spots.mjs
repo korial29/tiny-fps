@@ -1,5 +1,6 @@
 // The spots a run visits, from the command line: the maps' fixed perf cameras, or a targeted set.
 import { TARGETS } from '../shots/cameras/index.mjs';
+import { ARENA_MODES } from './args.mjs';
 import { aside, characterSpots, heading, pointSpots, runnerLod } from './lod.mjs';
 
 export const CHARACTERS = ['ninja', 'marine', 'hunter', 'xeno', 'astronaut'];
@@ -144,9 +145,14 @@ const planOf = opts => {
     .filter(g => g.spots.length);
 };
 
-/** The groups to play; --game sets the mode of each that does not force its own (a creature's survival room). */
+/**
+ * The groups to play; --game sets the mode of each that does not force its own (a creature's
+ * survival room, an arena's mode: the palace is the boss mode's alone).
+ */
 export const plan = opts => {
-  const groups = planOf(opts);
+  const groups = planOf(opts).map(g =>
+    ARENA_MODES[g.map] && !g.mode ? { ...g, mode: ARENA_MODES[g.map] } : g,
+  );
   return opts.game ? groups.map(g => ({ mode: opts.game, ...g })) : groups;
 };
 
@@ -156,6 +162,7 @@ const MAP_PATHS = {
   tranquility: ['moon', 'station'],
   landfall: ['beach', 'landfall', 'seabed', 'palms', 'jungle', 'foliage'],
   seraphfall: ['seraph'],
+  palace: ['palace', 'boss'],
 };
 
 /** The maps among `files` (changed paths) that a change touches, Highline when none shows. */

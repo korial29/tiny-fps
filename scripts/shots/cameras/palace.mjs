@@ -3,12 +3,54 @@
 // the throne's tower, the throne on it at (0, 10, -32); y up). Never moved to flatter a result; add
 // a camera under a new name instead. Eyes stand 1.7 m over the floor.
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
+/** Three ninjas cutting 3 to 4 m before the eye (scripts/perf/: a fight). */
+const SABERS = [
+  { role: 1, d: 3, side: 0, swing: 0, attack: 'saber' },
+  { role: 1, d: 4, side: -1.8, swing: 0, attack: 'saber' },
+  { role: 1, d: 4, side: 1.8, swing: 0, attack: 'saber' },
+];
 
 export default {
   kind: 'map',
   page: { map: 'palace', mode: 'boss' },
   defaults: ['overview', 'spawn', 'bunker'],
   cams: {
+    // scripts/perf/'s spots (below). The duel floor before the bunker, three ninjas cutting 3 to 4 m ahead.
+    perf_floor: {
+      ...free([0, 1.7, 8], [0, 1.5, -12]),
+      runners: SABERS,
+    },
+    // On the floor by the east bounding wall, the stands and their crowd over it filling the view.
+    perf_stands: free([18, 1.7, 2], [30, 10, -4]),
+    // From red's spawn on the terrace toward the throne, three ninjas cutting before it.
+    perf_hot: {
+      ...free([2, 2.9, 29.5], [0, 10.5, -32]),
+      runners: SABERS,
+    },
+    // --hot's tour (the user, 2026-12-18: change scene often, keep it moving): each scene goes to
+    // `move` and back (demo/perf-tour.ts). Red's spawn, the fight, the look sweeping to the stands.
+    tour_spawn: {
+      ...free([2, 2.9, 29.5], [0, 10.5, -32]),
+      move: { eye: [2, 2.9, 29.5], at: [26, 9, -10] },
+      runners: SABERS,
+    },
+    // The whole hall and both crowds from high over red's gate, the eye sliding 30 m across.
+    tour_over: {
+      ...free([-15, 34, 52], [0, 2, -18], 70),
+      move: { eye: [15, 34, 52], at: [0, 2, -18] },
+    },
+    // The fight on the duel floor, the eye walking 6 m across it.
+    tour_floor: {
+      ...free([-3, 1.7, 8], [0, 1.5, -12]),
+      move: { eye: [3, 1.7, 8], at: [0, 1.5, -12] },
+      runners: SABERS,
+    },
+    // Under the east stands, the look sweeping along their crowd.
+    tour_stands: {
+      ...free([18, 1.7, 2], [30, 10, -20]),
+      move: { eye: [18, 1.7, 2], at: [30, 10, 20] },
+    },
+
     // The whole hall from high over red's gate, looking north to the bunker and the throne.
     overview: free([0, 34, 52], [0, 2, -18], 70),
     // From red's spawn on the terrace (2, 1.2, 29.5), looking at the throne over the floor.
@@ -34,4 +76,16 @@ export default {
       ],
     },
   },
+  // scripts/perf/'s spots, in a boss match only (--game boss): the bunker (the base), the duel
+  // floor's fight (busy), the whole hall from high (heavy), the stands up close (close), and red's
+  // spawn toward the throne with a fight (hot).
+  perf: {
+    base: 'bunker',
+    busy: 'perf_floor',
+    heavy: 'overview',
+    close: 'perf_stands',
+    hot: 'perf_hot',
+  },
+  // npm run perf -- --hot: the tour, a scene each.
+  tour: { hot: 'tour_spawn', over: 'tour_over', floor: 'tour_floor', stands: 'tour_stands' },
 };

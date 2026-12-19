@@ -37,7 +37,7 @@ import { MAX_PITCH, TICK_HZ } from '../src/shared/constants/core';
 import { HP_MAX } from '../src/shared/constants/health';
 import { rolesOf } from '../src/shared/kit';
 import { VEHICLE } from '../src/shared/constants/core';
-import { MAPS, mapKey, mapOf } from '../src/shared/maps';
+import { ARENAS, MAPS, mapKey, mapOf } from '../src/shared/maps';
 import { loadGenerators } from '../src/shared/gen/load';
 import type { WorldDef } from '../src/shared/world';
 import { CHAMPION_RANKS } from '../src/client/conquest/data';
@@ -100,7 +100,7 @@ if (rank) {
 const seedText = q.get('generated');
 const seed = seedText === null ? undefined : Math.floor(+seedText);
 /** The world played: the hand-made one, or the generated one once begin() has drawn it. */
-let def: WorldDef = MAPS[map];
+let def: WorldDef = MAPS[map] ?? ARENAS[map];
 const bots = survival ? HORDE_BOTS : +(q.get('bots') ?? 9);
 const wrapPi = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -332,12 +332,14 @@ const SCENERY = import.meta.glob([
   '../src/client/moonscape/tranquility.ts',
   '../src/client/landfall/landfall.ts',
   '../src/client/seraph/seraphfall.ts',
+  '../src/client/palace/palace.ts',
 ]);
 const OWN: Record<string, string> = {
   highline: 'highline/highline',
   tranquility: 'moonscape/tranquility',
   landfall: 'landfall/landfall',
   seraphfall: 'seraph/seraphfall',
+  palace: 'palace/palace',
 };
 const preload = (key: string) =>
   Promise.all(

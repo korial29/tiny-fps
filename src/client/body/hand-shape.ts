@@ -119,6 +119,16 @@ const tendon = (x: number, z: number, at: number) => {
  */
 let into = new Float64Array(1 << 17);
 
+/**
+ * The parts of a hand no grip moves (the palm's skin, the glove's shell, plate and strap), as they
+ * were written, by what they are made of: a new curl, point or push copies them in rather than
+ * building them again. They were some third of a hand's build (2026-12-19), and a grip easing in
+ * steps builds a new hand at each (grip-steps.ts). With the palm's skin, the last ring it gives back.
+ */
+const STILL_PARTS = new Map<string, { v: Float64Array; skin: [Vec3, Vec3][] }>();
+/** Kinds of still parts kept: a key per glove colour, more than any room shows. */
+const STILL_KEPT = 64;
+
 /** hand()'s vertices in the hand's own space: position, normal, colour and layer, ten numbers each. */
 export const shape = (
   curl: number,
@@ -231,6 +241,30 @@ export const shape = (
     }
     write(x, y, z, m, n, w, c[0], c[1], c[2], layer);
   };
+  /**
+   * The vertices `make` writes, kept under `key`: copied in on the next build of the same, with what
+   * `make` gave back. Numbers copied are the numbers written, so the hand is the same to the bit.
+   */
+  const still = (key: string, make: () => [Vec3, Vec3][]): [Vec3, Vec3][] => {
+    const had = STILL_PARTS.get(key);
+    if (had) {
+      if (o + had.v.length > into.length) {
+        const a = new Float64Array(Math.max(into.length * 2, o + had.v.length));
+        a.set(into);
+        into = a;
+      }
+      into.set(had.v, o);
+      o += had.v.length;
+      return had.skin;
+    }
+    const from = o;
+    const skin = make();
+    if (STILL_PARTS.size >= STILL_KEPT) {
+      STILL_PARTS.clear();
+    }
+    STILL_PARTS.set(key, { v: into.slice(from, o), skin });
+    return skin;
+  };
   // The palm starts as the sleeve's cuff does, vertex for vertex, its normals leaning to the fingers.
   const PALM = [
     // The xenomorph's on its flat wrist (WRIST_X): its width across the thumb's way, its depth the back's.
@@ -260,7 +294,12 @@ export const shape = (
         ) -
         TENDON[0] * TENDON_SUNK
     : undefined;
-  const skin = lite ? [] : palmSkin(PALM, CS, put, PALM_LEAN, FLESH_K, tendons);
+  // In the glove's colour, no layer (paint and layer as set above): only its kind and colour change it.
+  const skin = lite
+    ? []
+    : still(`palm ${claws} ${hunter} ${tint}`, () =>
+        palmSkin(PALM, CS, put, PALM_LEAN, FLESH_K, tendons),
+      );
   if (lite) {
     tube(
       [PALM[0], PALM[2]].map(r => palm(r)),
@@ -271,6 +310,8 @@ export const shape = (
   }
   // A whole glove (`bare` the glove's own colour, a space suit's) has no nails showing.
   const nail = bare === tint ? tint : mix(bare as Vec3, NAIL_PINK, NAIL_MIX);
+  /** The rings of the last finger digit() drew (finger()). */
+  let made: Ring[] = [];
   /** A finger's tube, its glove to ring BARE and bare beyond, and the nail on its tip. */
   const digit = (
     p: Vec3,
@@ -286,6 +327,7 @@ export const shape = (
     // From where it leaves the palm, ring `from`: a weld skins its root.
     // The thumb's joints are not a fist's: no crease pressed in them.
     const all = finger(p, ...ds, l, r, t, +claws, knee, from == 1 ? fold : 0);
+    made = all;
     const ks = lite
       ? [from, ...LITE.filter(k => k > from), all.length - 1]
       : all.map((_, k) => k).slice(from);
@@ -413,7 +455,8 @@ export const shape = (
       ? [0.04 * LENGTH_X[i] * LANK, FINGER_R * THICK_X[i]]
       : [0.04 * LENGTH[i], FINGER_R * THICK[i]];
     digit(at, ds, fl, fr, t);
-    const rings = finger(at, ...ds, fl, fr, t, +claws, knee, fold);
+    // The rings digit() drew it with: finger() of the same, worked out once (2026-12-19).
+    const rings = made;
     drawn.push(rings);
     // The root ring's own middle: its knuckle lifts it off `at`.
     const [c1, x, y] = rings[1];
@@ -466,13 +509,15 @@ export const shape = (
     ball * (1 + WIDE_MOUND * wide),
   ];
   digit(tp, [d1, d2, d2], TL, TR, d1, THENAR, THUMB_CLAW as Vec3);
+  // Its rings as digit() drew them: from THENAR on, no crease, the same finger() as the mound's.
+  const thumb = made;
   // The thumb's mound (the user, 2026-11-09: the thumb shows the most, holding a gun): from a
   // footprint on the palm round its root, its ring there pushed out onto the palm's surface, a
   // skin swells into the thumb halfway along its first bone. One piece with the palm.
   paint = () => tint;
   mound(put, {
     // As the thumb is drawn (digit()): the xenomorph's thin bone, or the mound ended in a step.
-    rings: finger(tp, d1, d2, d2, TL, TR, d1, +claws, knee),
+    rings: thumb,
     tp,
     spread: SPREAD,
     swell: MOUND,
@@ -494,16 +539,20 @@ export const shape = (
   if (lite || (clawStyle && clawStyle !== 'talon')) {
     return { v: into.slice(0, o), claws: grown };
   }
-  gear(
-    put,
-    PALM,
-    palm,
-    tint,
-    lights,
-    CS,
-    f => (paint = f),
-    l => (layer = l),
-    kote,
-  );
+  // A man's glove (no claws, a whole hand, the Hunter's bare one never): its lights, kote and colour.
+  still(`gear ${lights} ${kote} ${tint}`, () => {
+    gear(
+      put,
+      PALM,
+      palm,
+      tint,
+      lights,
+      CS,
+      f => (paint = f),
+      l => (layer = l),
+      kote,
+    );
+    return [];
+  });
   return { v: into.slice(0, o), claws: grown };
 };

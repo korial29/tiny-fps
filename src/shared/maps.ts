@@ -16,18 +16,12 @@ export const MAPS: Record<string, WorldDef> = {
 };
 
 /**
- * The modes a map may have a variant in: the game modes, and the landing's ('assault', #968) until
- * its rules add it to MODES (mode.ts), when this union is GameMode again.
- */
-type VariantMode = GameMode | 'assault';
-
-/**
  * A map's own variant in a game mode, where it has one: Tranquility in survival has no ships and no
  * orbital station (the user, 2026-12-11, MOON_SURVIVAL). Landfall in the landing ('assault') is its
  * own asymmetric map, the beachhead (the user, 2026-12-19, docs/ASSAULT.md): barges, a beach under
  * fire, a hill with two bunkers and a command post; the symmetric Landfall stays for the others.
  */
-const VARIANTS: Partial<Record<VariantMode, Record<string, WorldDef>>> = {
+const VARIANTS: Partial<Record<GameMode, Record<string, WorldDef>>> = {
   survival: { tranquility: MOON_SURVIVAL },
   assault: { landfall: BEACHHEAD },
 };
@@ -43,7 +37,7 @@ let warned = false;
  * library has loaded the generators' chunk (gen/registry.ts loadGenerators()). Before that, a
  * seed plays the hand-made map, with a warning: host and client fall back alike.
  */
-export const mapOf = (key?: string, mode?: VariantMode, seed?: number): WorldDef => {
+export const mapOf = (key?: string, mode?: GameMode, seed?: number): WorldDef => {
   const gen = generator();
   if (seed !== undefined && key !== undefined && !gen && !warned) {
     warned = true;

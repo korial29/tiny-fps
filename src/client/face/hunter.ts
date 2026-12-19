@@ -27,10 +27,10 @@ import {
   ACID_D,
 } from './constants';
 import { lit, RAMPS, tone } from './light';
-import { CHIN_NARROW, HUNTER_DOME_H, HUNTER_DOME_Y, HUNTER_W, MANDIBLES, MID } from './data';
+import { CHIN_NARROW, HUNTER_DOME_H, HUNTER_DOME_Y, HUNTER_W, MID } from './data';
 
 // The Hunter's pixel art, left halves mirrored: k outline, a and b a spike's shade and light, s and
-// l his hide and its light, w a tusk, g his gums, r his throat.
+// l his hide and its light, d its shade, w a tusk, g his gums, r his throat.
 export const HUNTER_INK: Record<string, number> = {
   k: LINE,
   a: H_SPIKE,
@@ -38,6 +38,7 @@ export const HUNTER_INK: Record<string, number> = {
   w: WHITE,
   g: H_GUM,
   r: H_THROAT,
+  d: H_SHADE,
 };
 export const CROWN = [
   '...........b',
@@ -52,16 +53,20 @@ export const CROWN = [
   '.kbaaassslss',
   '.kaasssslsss',
 ];
+// Shut (the user, 2026-12-19, after a reference: at rest the four mandibles close): the upper ones
+// hang from the cheeks, the lower ones rise from the chin, folded in front of the mouth; a dark gap
+// between them with two small teeth, its tusks' tips; each ends in a tusk curving inward. The
+// mandibles in shade, their roots dithered with the hide's tone so they grow out of the face.
 export const SHUT = [
   '.......',
-  '..kkkkk',
-  '.kwgggg',
-  '.kwgggr',
-  '.kswggr',
-  '.ksswgg',
-  '.ksssw.',
-  '..k....',
-  '...kk..',
+  '..sdsd.',
+  '.sdddkw',
+  '.sddwkk',
+  '..dkkwk',
+  '..sdswk',
+  '..ddwkk',
+  '..sdsd.',
+  '...s...',
 ];
 /**
  * The Hunter's head, unmasked (the user, 2026-11-24, after a reference sheet): grey hide under a
@@ -123,17 +128,14 @@ export const hunter = (n: number): Uint8Array => {
       both(x + 1, y, band ? H_BAND : x == 5 ? H_DREAD_D : H_DREAD);
     }
   }
-  // The head: a dome, cheeks, the mandibles (flared wide when open) and the chin.
+  // The head: a dome, cheeks and the chin, one shape whatever the mouth does (the user, 2026-12-19:
+  // no more mandibles flared out in blocks beside the jaw).
   const hw = (y: number) =>
     y < 13
       ? HUNTER_W * Math.sqrt(Math.max(0, 1 - ((y - HUNTER_DOME_Y) / HUNTER_DOME_H) ** 2))
-      : y < 17
+      : y < 24
         ? HUNTER_W
-        : y < 24
-          ? open
-            ? MANDIBLES
-            : HUNTER_W
-          : 30 - y - 0.5 - (y - 24) * CHIN_NARROW;
+        : 30 - y - 0.5 - (y - 24) * CHIN_NARROW;
   for (let y = 3; y < 27; y++) {
     const w = hw(y);
     for (let x = 0; x < FW; x++) {
@@ -219,19 +221,13 @@ export const hunter = (n: number): Uint8Array => {
     put(Math.ceil(m + dx), y, c);
   };
   if (open) {
-    // Flared: four mandibles round the open mouth, each a lit plate split from the next by a dark
-    // seam, a tusk at its tip; the mouth narrower between them, the throat dark, teeth round it
-    // (the user, 2026-12-19: the mandibles read as four shapes, not noise).
-    for (const s of [-1, 1]) {
-      for (let k = 0; k < 4; k++) {
-        const x = Math.round(m + s * (4.5 + k));
-        put(x, 20, LINE);
-        put(x, 17, dead ? GREY : H_LIGHT);
-        put(x, 21, dead ? GREY : H_LIGHT);
-        put(x, 19, dead ? GREY : H_SHADE);
-        put(x, 23, dead ? GREY : H_SHADE);
-      }
-    }
+    // Spread: the four mandibles drawn apart from the closed pose round the open mouth, a short
+    // seam between upper and lower fading into the hide, a tusk at each tip; the throat dark, teeth
+    // round it (the user, 2026-12-19: the mandibles grow out of the face, no blocks beside the jaw).
+    at(4.5, 20, LINE);
+    at(5.5, 20, dead ? GREY : H_SHADE);
+    at(5.5, 17, dead ? GREY : H_SHADE);
+    at(5.5, 23, dead ? GREY : H_SHADE);
     box(8 + t, 16, 8, 9, LINE);
     box(9 + t, 17, 6, 7, H_GUM);
     box(10 + t, 19, 4, 4, H_THROAT);

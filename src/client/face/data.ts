@@ -20,11 +20,10 @@ export const BEAST_DOME_Y = 11.5;
 export const BEAST_DOME_H = 10.5;
 export const SNOUT = 5.4;
 export const SNOUT_LEN = 15;
-/** The Hunter's head: this half wide, a dome round this row and this half high; his mandibles flared this wide; his chin narrowing this much a row past its first. */
+/** The Hunter's head: this half wide, a dome round this row and this half high; his chin narrowing this much a row past its first. */
 export const HUNTER_W = 6.5;
 export const HUNTER_DOME_Y = 12;
 export const HUNTER_DOME_H = 9;
-export const MANDIBLES = 8.5;
 export const CHIN_NARROW = 0.5;
 /**
  * The mood: a hit from nearer ahead than this (the side's share) enrages, and shows this long; a

@@ -35,7 +35,8 @@ export interface Result {
   squads: { team: number; n: number; up: number; of: number; kills: number }[];
 }
 
-export const createTactics = (room: Room, map: string) => {
+/** `commander: false` leaves the enemy's squads to the caller's orders (the mirrored tests). */
+export const createTactics = (room: Room, map: string, { commander = true } = {}) => {
   let squads: Squad[] = [];
   let points: Point[] = pointsOf(map, room.world);
   const held = [0, 0];
@@ -184,7 +185,7 @@ export const createTactics = (room: Room, map: string) => {
       room.ctf.score = [0, 0];
       room.ctf.score[winner] = WIN_HOLD;
     }
-    if (ticks % (COMMAND_EVERY * TICK_HZ) === 1) {
+    if (commander && ticks % (COMMAND_EVERY * TICK_HZ) === 1) {
       commandEnemy();
     }
     if (ticks % REFRESH === 0) {

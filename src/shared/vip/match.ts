@@ -90,9 +90,7 @@ export class Convoy {
 
   /** His progress, in whole percents of the route: 100 once out alone. */
   public percent(): number {
-    return this.out
-      ? 100
-      : Math.min(99, Math.floor((100 * this.best) / (this.route.length || 1)));
+    return this.out ? 100 : Math.min(99, Math.floor((100 * this.best) / (this.route.length || 1)));
   }
 
   /** Whether the match is over: the VIP out, or downed `limit` times. */

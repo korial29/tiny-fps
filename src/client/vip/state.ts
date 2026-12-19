@@ -7,10 +7,7 @@ let vip: number | undefined;
 let extract: [number, number, number] | undefined;
 
 /** The roster's VIP and extraction; none in other modes or before one is chosen. */
-export const setVip = (
-  id: number | undefined,
-  at: [number, number, number] | undefined,
-): void => {
+export const setVip = (id: number | undefined, at: [number, number, number] | undefined): void => {
   [vip, extract] = [id, at];
 };
 

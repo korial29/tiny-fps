@@ -58,7 +58,7 @@ import type { Field, P2, Rock, SetPiece } from './types';
 
 type Ground = (x: number, z: number) => number;
 /** What a feature keeps clear, x0, z0, x1, z1: a rectangle, or a circle's square. */
-type Quad = [number, number, number, number];
+export type Quad = [number, number, number, number];
 
 /** The highest and the lowest ground under a rectangle (beach/boxes.ts under() on `gy`). */
 const under = (gy: Ground, x0: number, z0: number, x1: number, z1: number): [number, number] => {
@@ -84,7 +84,7 @@ export const layOn = (
 const toQuad = (x: number, z: number, [x0, z0, x1, z1]: Quad): number =>
   Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0));
 /** Metres from a rectangle to the segment a to b, on points every half metre along it. */
-const quadToSegment = (q: Quad, a: P2, b: P2): number => {
+export const quadToSegment = (q: Quad, a: P2, b: P2): number => {
   const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5);
   let m = Infinity;
   for (let k = 0; k <= n; k++) {

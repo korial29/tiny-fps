@@ -3,6 +3,8 @@ import { ground } from '../../relief';
 import { ROVER } from '../../rover/constants';
 import { drive } from '../../rover/drive';
 import { park } from '../../rover/park';
+import { KEY } from '../../types';
+import { RIDE, Valet, roadOf } from '../../valet';
 import { build } from '../../world';
 import { generated } from '..';
 
@@ -21,10 +23,48 @@ const off = (x: number, z: number, min: number[], max: number[]) =>
   );
 
 describe("a generated Landfall's buggies", () => {
-  it('parks none on a forest seed, and draws plain seeds among the thirty', () => {
+  it('parks none on a forest seed, and on every plain seed of the thirty two with their roads', () => {
     expect(plain.length).toBeGreaterThan(3);
     for (const [s, d] of maps.filter(([, d]) => d.cove!.walked)) {
       expect(d.rovers ?? [], `seed ${s}`).toEqual([]);
+      expect(d.drives, `seed ${s}`).toBeUndefined();
+    }
+    // Every plain seed finds a clear road: none of the thirty parks no buggy.
+    for (const [s, d] of plain) {
+      expect(d.drives, `seed ${s}`).toHaveLength(2);
+      expect(d.rovers, `seed ${s}`).toHaveLength(2);
+    }
+  });
+
+  it("drives each team's buggy along its road to the other camp's flag, as a bot does", () => {
+    for (const [s, d] of plain) {
+      const w = build(d);
+      for (const team of [0, 1]) {
+        const cars = park(w);
+        const car = cars[team];
+        const goal = d.teams[1 - team].base;
+        const road = roadOf(w, car, goal);
+        expect(road, `seed ${s}, team ${team}`).toBeDefined();
+        const valet = new Valet();
+        valet.start(0, road);
+        let out = -1;
+        let low = Infinity;
+        for (let t = 0; t < 20 * 60 && out < 0; t++) {
+          const i = valet.drive(car, [goal], w, t);
+          if (i.keys & KEY.USE) {
+            out = t;
+          } else {
+            drive(car, { seq: 0, keys: i.keys, yaw: i.yaw, pitch: i.pitch }, w, cars);
+            low = Math.min(low, car.y - ground(w, car.x, car.z));
+          }
+        }
+        // Out by the flag before the ride's time is up, whole, its wheels on the sand all the way.
+        expect(out, `seed ${s}, team ${team}`).toBeGreaterThan(0);
+        expect(out, `seed ${s}, team ${team}`).toBeLessThan(RIDE.DRIVE * 0.9);
+        expect(Math.hypot(car.x - goal[0], car.z - goal[2]), `seed ${s}, team ${team}`).toBeLessThan(10);
+        expect(car.hp, `seed ${s}, team ${team}`).toBe(10);
+        expect(low, `seed ${s}, team ${team}`).toBeGreaterThan(0.3);
+      }
     }
   });
 

@@ -352,3 +352,12 @@ export const PALETTES: Palette[] = [
     fog: [0.64, 0.82, 0.96, 0.001],
   },
 ];
+
+/**
+ * The buggies' roads on a plain seed (the user, 2026-12-19: bots drive the buggy camp to camp):
+ * red's from its parked buggy (BEACH.rovers, 79, 222) past the east crate to `out`, onto a lane at
+ * its near turn, along it to the centre line and on by its twin to blue's camp front, the lanes tried
+ * east first (the nearest the buggy). A road is kept only when nothing taller than a step stands
+ * within `clear` m of it: the buggy's half width (RB 1.05) and 1.5 m for a bot's cut corners.
+ */
+export const ROAD = { out: [80, 204] as const, clear: 2.6 };

@@ -5,6 +5,8 @@ import { generator } from './gen/registry';
 import { HIGHLINE } from './map';
 import type { GameMode } from './mode';
 import { MOON, MOON_SURVIVAL } from './moon';
+import { PALACE_KEY } from './palace/data';
+import { PALACE } from './palace/level';
 import { SERAPH } from './seraph';
 import type { WorldDef } from './world';
 
@@ -13,6 +15,15 @@ export const MAPS: Record<string, WorldDef> = {
   tranquility: MOON,
   landfall: BEACH,
   seraphfall: SERAPH,
+};
+
+/**
+ * The arenas: maps a game mode plays of its own, out of the maps' rotation and the menus (MAPS):
+ * the Dictator's palace, the boss mode's (boss/data.ts BOSS_MAP; the user, 2026-12-19: a new
+ * throne room for his fight). mapOf() and mapKey() know them; the map picks (room/receive.ts) do not.
+ */
+export const ARENAS: Record<string, WorldDef> = {
+  [PALACE_KEY]: PALACE,
 };
 
 /**
@@ -52,11 +63,13 @@ export const mapOf = (key?: string, mode?: GameMode, seed?: number): WorldDef =>
   const own = mode && VARIANTS[mode];
   return (
     (key !== undefined &&
-      ((own && Object.hasOwn(own, key) && own[key]) || (Object.hasOwn(MAPS, key) && MAPS[key]))) ||
+      ((own && Object.hasOwn(own, key) && own[key]) ||
+        (Object.hasOwn(MAPS, key) && MAPS[key]) ||
+        (Object.hasOwn(ARENAS, key) && ARENAS[key]))) ||
     HIGHLINE
   );
 };
 
-/** The key of a known map, else 'highline'. */
+/** The key of a known map (an arena's too), else 'highline'. */
 export const mapKey = (key?: string): string =>
-  key !== undefined && Object.hasOwn(MAPS, key) ? key : 'highline';
+  key !== undefined && (Object.hasOwn(MAPS, key) || Object.hasOwn(ARENAS, key)) ? key : 'highline';

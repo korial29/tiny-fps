@@ -1,6 +1,7 @@
 import { loadClasses, loadWeapons, tinyFps } from '../src/client';
 import type { TinyFps } from '../src/client';
 import { localSocket } from '../src/local';
+import { BOSS_MAP } from '../src/shared/boss/data';
 import { MAPS } from '../src/shared/maps';
 import { MODES as MODE_KEYS, modeOf } from '../src/shared/mode';
 import { serverBrowser } from './lobby/browser';
@@ -131,9 +132,11 @@ const apply = (k: Kind, link = false) => {
 
 /** Plays: a local room, or the server at `url`. */
 const start = (options: { url: string } | { local: true }, text: string) => {
-  const map = fields.map.value;
-  const bots = +fields.bots.value;
   const mode = modeOf(fields.game.value);
+  // The Dictator's fight is played in his palace, whatever map the menu holds (the user,
+  // 2026-12-19: a new throne room).
+  const map = mode == 'boss' ? BOSS_MAP : fields.map.value;
+  const bots = +fields.bots.value;
   const botSkill = +fields.skill.value;
   const crawlers = q.get('crawlers') == 'only' ? ('only' as const) : undefined;
   playing(true);

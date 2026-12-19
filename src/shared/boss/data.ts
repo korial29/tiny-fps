@@ -4,6 +4,7 @@
 // proposals, to tune once his AI plays them (step 2).
 import { HP_MAX } from '../constants/health';
 import { ROLE } from '../kit';
+import { PALACE_KEY, SPOTS } from '../palace/data';
 
 /** The players' team (red): the player and his bots. */
 export const ATTACKERS = 0;
@@ -60,13 +61,24 @@ export interface Lair {
 }
 
 /**
- * The Dictator's places by map key (Rules.map); step 3's throne room adds its own, and a map with
+ * The map the boss mode plays unless its rules name another (Rules.map): the Dictator's palace
+ * (palace/, the user, 2026-12-19: a new throne room), an arena out of the maps' rotation.
+ */
+export const BOSS_MAP = PALACE_KEY;
+
+/**
+ * The Dictator's places by map key (Rules.map): his palace's (palace/data.ts SPOTS), and a map with
  * none takes its teams' points (lairOf()). Placeholders on Highline, checked standing
  * and over a floor by boss.test.ts: the throne on blue's deck behind its flag (26 m), the arena on
  * the plaza by its cells (15 m), the bunker on blue's rifle terrace, 4 m off the rack (19 m). He faces
  * south (yaw π), toward red.
  */
 export const LAIRS: Record<string, Lair> = {
+  [PALACE_KEY]: {
+    throne: [...SPOTS.throne, Math.PI],
+    arena: [...SPOTS.arena, Math.PI],
+    bunker: [...SPOTS.bunker, Math.PI],
+  },
   highline: {
     throne: [32, 26, 12, Math.PI],
     arena: [24, 15, 120, Math.PI],

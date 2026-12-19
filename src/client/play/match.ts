@@ -31,6 +31,7 @@ import { targetingPhysics } from '../vehicle/targeting-physics';
 import { SHELL } from './shell';
 import { createBossBar } from '../hud/boss/view';
 import { createBossMusic } from '../sfx/boss/cue';
+import { createExcitement } from '../boss/excite';
 import { createHunter } from './hunter';
 import { createMind } from './mind';
 import { createNet } from './net';
@@ -191,6 +192,8 @@ export const play = (
   const xpHud = profile && createXpBar(screen, profile);
   // The Dictator's bar, hidden in every other mode (hud/boss/).
   const bossBar = createBossBar(screen);
+  // The crowd's excitement at the Dictator's fight: its sound reads it, its drawing will (boss/).
+  const excite = createExcitement();
   const xp =
     profile &&
     createXpEvents(
@@ -346,8 +349,9 @@ export const play = (
     beast,
     xp,
     bossBar,
-    // The Dictator's fight's music, silent in every other mode (sfx/boss/).
-    bossMusic: createBossMusic(audio),
+    // The Dictator's fight's music and crowd, silent in every other mode (sfx/boss/, boss/).
+    bossMusic: createBossMusic(audio, excite),
+    excite,
     send: m => ws.send(JSON.stringify(m)),
     // The own gun kill's hit-stop: the melee's drawn clock, never the steps.
     stop: t => parts.melee.hold(t),

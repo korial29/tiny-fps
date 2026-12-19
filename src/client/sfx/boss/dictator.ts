@@ -15,3 +15,5 @@ export const SCORES: Readonly<Record<PieceId, Song>> = {
 
 /** The piece `id` as mono samples at MUSIC_RATE (music.ts), deterministic. */
 export const piece = (id: PieceId): Float32Array => perform(SCORES[id]);
+
+export { crowd } from './crowd';

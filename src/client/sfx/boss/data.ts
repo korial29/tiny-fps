@@ -53,3 +53,46 @@ export const LEAD = 0.05;
 
 /** Seconds the last variation takes to fade out from the bar line, under the fill's first beat. */
 export const FADE = 0.35;
+
+/**
+ * The crowd round the arena (crowd.ts, stands.ts; the main session, 2026-12-19): a murmur that
+ * loops, and a shout on each stir of the excitement (boss/excite.ts): an "ooh" at his laugh, a
+ * cheer at a guard down or a big hit, a roar at a phase, the great roar of the win.
+ */
+export type ShoutId = 'jeer' | 'cheer' | 'roar' | 'win';
+export type CrowdId = 'murmur' | ShoutId;
+
+/** Every crowd sound, rendered after the music's pieces: the murmur first. */
+export const CROWD: readonly CrowdId[] = ['murmur', 'jeer', 'cheer', 'roar', 'win'];
+
+/** The shout each stir draws. */
+export const SHOUT_OF: Readonly<Record<string, ShoutId>> = {
+  laugh: 'jeer',
+  guard: 'cheer',
+  hit: 'cheer',
+  phase: 'roar',
+  win: 'win',
+};
+
+/**
+ * The crowd's gains on the music's bus, under the music (which plays at 1): the murmur from calm
+ * (excitement 0) to wild (1), each shout's; the murmur's speed, so its pitch, from calm to wild.
+ * The bus is the music's, so the crowd ducks under the announcer and stays under the gunfire.
+ */
+export const MURMUR = [0.1, 0.55] as const;
+export const MURMUR_RATE = [0.92, 1.12] as const;
+export const SHOUT: Readonly<Record<ShoutId, number>> = {
+  jeer: 0.35,
+  cheer: 0.45,
+  roar: 0.6,
+  win: 0.8,
+};
+
+/** Seconds each crowd sound lasts: the murmur's loop, then the shouts. */
+export const CROWD_SECONDS: Readonly<Record<CrowdId, number>> = {
+  murmur: 8,
+  jeer: 1.4,
+  cheer: 1.6,
+  roar: 2.4,
+  win: 5,
+};

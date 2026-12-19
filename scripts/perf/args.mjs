@@ -48,6 +48,8 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
                         default ctf); its base numbers are cached apart
   --champion            Rules.champion = 3 as in conquest: the first foe bot is gold with his health bar
                         (assassination's officer is gold already); its base numbers are cached apart
+  --rank <n>            a ranked room (Rules.ranked) where the player and every bot are rank n (1 to 10) and wear
+                        its armour (a helmet from rank 2); the rank kits replace the racks; base cached apart
   --headless            check the flow only, in headless Chrome: no GPU numbers; allowed on battery
   --counters            the GPU work of each spot (draws, vertices, programs, buffer bytes, texture
                         uploads) on the page frozen, in headless Chrome on SwiftShader, compared with
@@ -144,6 +146,17 @@ const monkeyOf = (o, num) => {
   };
 };
 
+/** --rank: a whole rank, 1 to 10 (shared/rank/data.ts RANK_MAX; perf.test.mjs checks it), 0 when none. */
+const rankOf = v => {
+  if (v === undefined) {
+    return 0;
+  }
+  if (!/^([1-9]|10)$/.test(v)) {
+    throw new Error(`--rank wants a rank from 1 to 10, not ${v}`);
+  }
+  return +v;
+};
+
 /** The options with their defaults and checks; `o` is parseArgs()'s. */
 export const settle = o => {
   const num = (k, d, min) => {
@@ -183,6 +196,7 @@ export const settle = o => {
     counters: !!o.counters,
     game: o.game === undefined ? undefined : list(o.game, GAME_NAMES, 'game')[0],
     champion: !!o.champion,
+    rank: o.rank === undefined ? 0 : rankOf(o.rank),
     baseArt: grain(o['base-art'], grain(o.art, 2)),
     ...(o.monkey && monkeyOf(o, num)),
     out: o.out ?? '.perf',

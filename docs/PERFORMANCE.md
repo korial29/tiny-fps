@@ -913,6 +913,7 @@ npm run perf -- --quick --ref origin/master              # the touched map, two 
 npm run perf -- --maps all --pixel --ref origin/master  # the pixel-art mode (?pixel=1), base cached apart
 npm run perf -- --maps highline --quick --game zone           # a game mode (ctf default; also assassination, escort, deathmatch, survival), base cached apart
 npm run perf -- --maps highline --quick --champion            # the gold champion (Rules.champion), base cached apart
+npm run perf -- --target marine --rank 5 --ref <base sha>     # a ranked room (Rules.ranked): player and bots rank 5 wear its armour (helmet from rank 2); rank kits replace racks; base cached apart; the ref's build gets the same page
 ```
 
 **A feature gets one feature check (the user, 2026-12-19):** about 5 minutes on the feature's own

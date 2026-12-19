@@ -80,6 +80,7 @@ feature check above, never a level. The table below gives the special runs
 | The pixel-art mode (any of the above) | add `--pixel` (loads `?pixel=1`; base numbers cached apart) |
 | A game mode | add `--game <ctf\|zone\|assassination\|escort\|deathmatch\|survival>` (base cached apart) |
 | The gold champion | add `--champion` (Rules.champion; base cached apart) |
+| The rank armour (conquest) | add `--rank <1-10>` (a ranked room: player and bots at that rank wear its pieces, rank kits replace racks; the `--ref` build gets the same page; base cached apart) |
 | A baseline, no change | `npm run perf -- --maps all` |
 
 - `<base>` is the fixed sha the brief gives, else `$(git merge-base HEAD origin/master)`.

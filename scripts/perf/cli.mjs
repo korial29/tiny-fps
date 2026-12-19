@@ -167,6 +167,7 @@ const main = async () => {
               o.baseArt,
               o.game,
               o.champion,
+              o.rank,
             ),
           ),
         );
@@ -189,6 +190,7 @@ const main = async () => {
           headless: o.headless,
           pixel: o.pixel,
           champion: o.champion,
+          rank: o.rank,
           art: variant === 'base' ? o.baseArt : o.art,
           port: o.port + 10,
           shots: o.shots && keep ? join(out, 'shots', variant) : undefined,
@@ -278,6 +280,8 @@ const main = async () => {
                 o.baseArt,
                 o.game,
                 o.champion,
+                o.rank,
+                o.rank,
               ),
               {
                 rounds: rounds.base[idOf(g, s)],

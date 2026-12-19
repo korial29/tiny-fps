@@ -804,6 +804,37 @@ describe('report', () => {
   });
 });
 
+describe('--rank (2026-12-19)', () => {
+  it('parses a rank from 1 to 10, off by default', async () => {
+    const { RANK_MAX } = await import('../../src/shared/rank/data.ts');
+    expect(RANK_MAX).toBe(10);
+    expect(settle(parseArgs([])).rank).toBe(0);
+    expect(settle(parseArgs(['--rank', '5'])).rank).toBe(5);
+    expect(() => settle(parseArgs(['--rank', '11']))).toThrow(/1 to 10/);
+    expect(() => settle(parseArgs(['--rank', '0']))).toThrow(/1 to 10/);
+  });
+  it('puts it in the page URL and the cache name', () => {
+    const group = { map: 'highline', spots: [] };
+    expect(pageUrl({ url: 'http://x', group, rank: 5 })).toMatch(/&art=2&rank=5$/);
+    const at = rank =>
+      cacheFile(
+        '/c',
+        'abcdef0123456789',
+        'm',
+        undefined,
+        'h.base',
+        10,
+        false,
+        2,
+        undefined,
+        false,
+        rank,
+      );
+    expect(at(0)).not.toContain('rank');
+    expect(at(5)).toMatch(/-rank5\.json$/);
+  });
+});
+
 describe('--game and --champion (2026-12-19)', () => {
   it('parses both, off by default, and takes every GameMode', () => {
     expect([...GAME_NAMES]).toEqual([...GAME_MODES]);

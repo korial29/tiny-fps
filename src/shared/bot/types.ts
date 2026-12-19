@@ -6,6 +6,7 @@ import type { Air, Hold, Leg } from '../routes/legs';
 import type { Errand } from '../sortie';
 import type { FlagState, PlayerState, Rover } from '../types';
 import type { World } from '../world';
+import type { ZoneSight } from './zone';
 
 /** A player as a bot sees him: the host's own state, no rewind. */
 export interface Seen {
@@ -46,6 +47,8 @@ export interface Sight {
   solo?: boolean;
   /** An escort's owner, whom it follows before anything else (follow.ts, room/escort.ts). */
   lead?: Seen;
+  /** King of the hill: the zone it goes for and who holds it, instead of the flags (bot/zone/). */
+  zone?: ZoneSight;
 }
 
 export type Intent = { keys: number; yaw: number; pitch: number };
@@ -101,8 +104,8 @@ export interface Persona {
   head: number;
 }
 
-/** What a bot of a team does, handed out by squad(). */
-export type Role = 'chase' | 'return' | 'escort' | 'help' | 'guard' | 'attack';
+/** What a bot of a team does, handed out by squad(), or in king of the hill by zoneSquad(). */
+export type Role = 'chase' | 'return' | 'escort' | 'help' | 'guard' | 'attack' | 'hold' | 'cover';
 /** A team's roles by bot id, and the teammate the 'help' goes to. */
 export type Squad = { roles: Map<number, Role>; trouble?: Seen };
 

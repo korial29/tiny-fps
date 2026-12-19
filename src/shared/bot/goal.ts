@@ -34,9 +34,13 @@ import {
   SWEEP,
 } from './constants';
 import { FOLLOW, WARD, leaderOf, spotBy } from './follow';
-import { at, flat } from './geometry';
+import { at, flat, toward } from './geometry';
 import { round, squad } from './team';
 import type { Intent, Seen, Sight } from './types';
+import { contested, sidePosts, spotIn, zoneSquad } from './zone';
+import type { ZoneSight } from './zone';
+import { SPOT_TICKS, ZONE_NEAR } from './zone/data';
+import { inZone } from '../zone';
 
 export class BotGoal extends BotCombat {
   /** The power-up it went for at its last look, and those it gave up for this life (boon()). */
@@ -58,8 +62,10 @@ export class BotGoal extends BotCombat {
     }
     const p = s.me.state;
     const theirs = s.flags[1 - s.me.team];
-    const to: Vec3 =
-      theirs.state === FLAG.DROPPED
+    // In king of the hill the way goes to the zone.
+    const to: Vec3 = s.zone
+      ? s.zone.at
+      : theirs.state === FLAG.DROPPED
         ? [theirs.x, theirs.y, theirs.z]
         : s.world.def.teams[1 - s.me.team].base;
     const straight = flat(p.x, p.z, to[0], to[2]);
@@ -82,6 +88,9 @@ export class BotGoal extends BotCombat {
     }
     if (s.solo) {
       return this.alone(s);
+    }
+    if (s.zone) {
+      return this.zoned(s, s.zone);
     }
     const home = world.def.teams[team];
     const [mine, theirs] = [flags[team], flags[1 - team]];
@@ -143,21 +152,7 @@ export class BotGoal extends BotCombat {
       this.why = 'station';
       return this.sortie.board;
     }
-    const gear = s.kit?.gear ?? true;
-    // Claws reach no farther than an arm: it runs at the enemy it sees close by.
-    const eye: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
-    const prey =
-      gear && !s.kit?.katana
-        ? undefined
-        : others.find(
-            o =>
-              o.team !== team &&
-              !o.state.down &&
-              this.strikes(s, o) &&
-              Math.abs(o.state.y - p.y) < HUNT_Y &&
-              flat(p.x, p.z, o.state.x, o.state.z) < HUNT &&
-              !unseen(s, eye, [o.state.x, o.state.y + aimedAt(o.state, 1.2), o.state.z]),
-          );
+    const prey = this.prey(s);
     if (prey) {
       this.why = 'hunt';
       return at(prey.state);
@@ -197,6 +192,100 @@ export class BotGoal extends BotCombat {
     return theirs.state === FLAG.DROPPED
       ? [theirs.x, theirs.y, theirs.z]
       : world.def.teams[1 - team].base;
+  }
+
+  /**
+   * The enemy it runs at, for a class whose blade or claws reach no farther than an arm: one it sees
+   * close by, at about its height.
+   */
+  protected prey(s: Sight): Seen | undefined {
+    const p = s.me.state;
+    const gear = s.kit?.gear ?? true;
+    const eye: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
+    return gear && !s.kit?.katana
+      ? undefined
+      : s.others.find(
+          o =>
+            o.team !== s.me.team &&
+            !o.state.down &&
+            this.strikes(s, o) &&
+            Math.abs(o.state.y - p.y) < HUNT_Y &&
+            flat(p.x, p.z, o.state.x, o.state.z) < HUNT &&
+            !unseen(s, eye, [o.state.x, o.state.y + aimedAt(o.state, 1.2), o.state.z]),
+        );
+  }
+
+  /**
+   * King of the hill's goal (bot/zone/): the enemy close by for a blade or claws, a pack when low, a
+   * gun when it has none by its rack, a rack on its way to the zone; then its role. Going in, it walks
+   * from spot to spot in the zone; covering, it stands at its post outside and watches the zone, and
+   * makes for an enemy near it while its team holds it. While the other team is in the zone, every
+   * bot goes in ('contest', urgent: the quickest way).
+   */
+  protected zoned(s: Sight, zone: ZoneSight): Vec3 {
+    const { me, others, world } = s;
+    const p = me.state;
+    const home = world.def.teams[me.team];
+    const prey = this.prey(s);
+    if (prey) {
+      this.why = 'hunt';
+      return at(prey.state);
+    }
+    const pack = this.mend(s);
+    if (pack) {
+      return pack;
+    }
+    const boon = this.boon(s);
+    if (boon) {
+      return boon;
+    }
+    if (this.bare(s) && home.rack && flat(p.x, p.z, home.rack[0], home.rack[2]) < ARM) {
+      this.why = 'gun rack';
+      return home.rack;
+    }
+    const push = contested(me.team, zone.holder);
+    const rack = push ? undefined : this.detour(s, [home]);
+    if (rack) {
+      return rack;
+    }
+    const { roles } = s.squad ?? zoneSquad(me.team, [{ ...me, bot: true }, ...others], zone);
+    const posts = sidePosts(world, zone.at, me.team);
+    if (roles.get(me.id) === 'cover' && posts.length) {
+      const [x, , z] = zone.at;
+      if (zone.holder === me.team) {
+        let foe: Seen | undefined;
+        let nearest = ZONE_NEAR;
+        for (const o of others) {
+          const d = flat(o.state.x, o.state.z, x, z);
+          if (o.team !== me.team && !o.state.down && this.strikes(s, o) && d < nearest) {
+            [foe, nearest] = [o, d];
+          }
+        }
+        if (foe) {
+          this.why = 'defend';
+          return at(foe.state);
+        }
+      }
+      this.why = 'cover';
+      const post = posts[(this.mate * 5) % posts.length];
+      if (flat(p.x, p.z, post[0], post[2]) < 1.5) {
+        this.gaze = norm(
+          toward(post[0], post[2], x, z) + SWEEP * Math.sin(this.ticks / 50 + this.id),
+        );
+      }
+      return post;
+    }
+    this.why = push ? 'contest' : 'zone';
+    // In the zone it draws a new spot once there, or after SPOT_TICKS on its way to one.
+    if (
+      !this.spot ||
+      (inZone(zone.at, p) &&
+        (flat(p.x, p.z, this.spot[0], this.spot[2]) < 1.5 || this.ticks > this.spotTill))
+    ) {
+      this.spot = spotIn(world, zone.at, () => this.rnd(), this.climbs);
+      this.spotTill = this.ticks + SPOT_TICKS;
+    }
+    return this.spot;
   }
 
   /**
@@ -501,7 +590,9 @@ export class BotGoal extends BotCombat {
   }
 
   protected urgent(why = this.why): boolean {
-    return why === 'flag home' || why === 'chase carrier' || why === 'return flag';
+    return (
+      why === 'flag home' || why === 'chase carrier' || why === 'return flag' || why === 'contest'
+    );
   }
 
   protected plan(w: World, p: PlayerState, goal: Vec3): void {

@@ -1,4 +1,4 @@
-import { squad } from '../bot';
+import { squad, zoneSquad } from '../bot';
 import { isDeathmatch } from '../deathmatch';
 import { havensOf } from '../deathmatch/havens';
 import { navOf } from '../nav';
@@ -22,6 +22,7 @@ import { isZombie } from '../survival/crawler/kits';
 import { crawlerKeys } from '../survival/crawler/latch';
 import { zombies } from '../survival/crawler/zombie';
 import { NOBODY } from '../types';
+import { isZone, zoneOf } from '../zone';
 import type { Conn, Rover } from '../types';
 import { vestsOf } from '../world';
 import { SORTIE_AFTER, WATCH, BOT_NAMES, BOT_ROLES, evenRole, smallerTeam } from './shared';
@@ -51,8 +52,12 @@ export const thinking = {
     // Each team's roles, once a tick and before any bot moves: the same for all of them.
     // Nobody has a team in deathmatch.
     const solo = isDeathmatch(this.rules);
+    // King of the hill: the zone and who held it at the last tick, instead of the flags (bot/zone/).
+    const zone = this.ctf.zone && { at: zoneOf(this.world), holder: this.ctf.zone.holder };
     const squads = (solo ? [] : [0, 1]).map(team =>
-      squad(team, others, this.ctf.flags, this.world, this.squads[team]),
+      zone
+        ? zoneSquad(team, others, zone, this.squads[team])
+        : squad(team, others, this.ctf.flags, this.world, this.squads[team]),
     );
     this.squads = squads;
     // Who shot to hit whom last tick: a few of them hit, the others shoot past (bot.ts, TOKENS).
@@ -92,6 +97,7 @@ export const thinking = {
           squad: squads[p.info.team],
           ...(survival ? { swarm: true } : {}),
           ...(solo ? { solo: true } : {}),
+          ...(zone ? { zone } : {}),
           ...(escort ? { lead: others.find(o => o.id === p.escort) } : {}),
         });
         p.seq = ((p.seq ?? -1) + 1) & 0xffff;
@@ -137,11 +143,12 @@ export const thinking = {
    * mission waits or the other team's strike counts down, the nearest to its team's ship of its bots
    * that are up and carry no flag, when that ship stands free on its pad; one in the station keeps
    * guard while its own team's strike counts down. A bot in its ship or in the station with no
-   * errand goes home. Landfall's bunker is walked to (room/bunker.ts). No errand in deathmatch.
+   * errand goes home. Landfall's bunker is walked to (room/bunker.ts). No errand in deathmatch nor
+   * in king of the hill, where the zone is all a bot goes for (bot/zone/).
    * None to arm a button its team has used, none for a xenomorph (the user, 2026-12-11: armable()).
    */
   errands(this: Room, players: Player[]): Map<number, Errand> {
-    const def = isDeathmatch(this.rules) ? undefined : this.world.def.station;
+    const def = isDeathmatch(this.rules) || isZone(this.rules) ? undefined : this.world.def.station;
     if (def?.kind === 'bunker') {
       return bunkerErrands(this, players, def);
     }

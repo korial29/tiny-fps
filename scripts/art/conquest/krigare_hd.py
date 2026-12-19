@@ -9,7 +9,7 @@ coordinates doubled), lit as one scene:
 - the stands sink into a violet haze with height, the arena darkens away from the light;
 - the hunters are traced from the game's captures at full size, each material its own: raspberry
   lacquer that shines, steel masks with red eyes, netted hide, dark cloth;
-- the Dictator, drawn at full size, has a face that reads: brows, gold eyes, nose, mouth, beard."""
+- the Dictator is modelled at full size (dictator_hd.py): a human face lit from his halo behind."""
 import math
 import random
 
@@ -17,6 +17,7 @@ import numpy as np
 
 from scene import Scene, masks
 
+from .dictator_hd import KEEP as SKIN_KEEP, king
 from .arena import CX, RAIL, SANDY, arena, rests, seat
 from .krigare import pole, skull
 from .kit import INK, SAND
@@ -177,59 +178,6 @@ def blades(c, fist, along, n=3, length=86, gap=7):
     return every
 
 
-def king(c, cx, top):
-    """The Dictator on his throne at full size (arena.king's figure, doubled and modelled): ivory
-    collar wings and plate in gold trim, a bald head lit from the halo behind and the fires in
-    front, white brows over gold eyes, a straight nose, the set mouth, a long silver beard."""
-    y, x = grid(H, W)
-    # The collar's wings and the plate.
-    plate = (np.abs(x - cx) < 36 - np.clip(top + 62 - y, 0, 99) * 0.9) & (y > top + 52) & (y < top + 80)
-    wing = (np.abs(x - cx) > 12) & (np.abs(x - cx) < 31 - (y - top - 10) * 0.2) & (y > top + 18) & (y < top + 60) & \
-           (np.abs(x - cx) < 15 + (y - top - 10) * 0.6)
-    ivory = ramp3(0.86 - np.abs(x - cx) / 90 - np.clip(y - top - 50, 0, 99) / 110, ('#2a2630', '#cec0a8', '#fffaf0'))
-    c[wing] = ivory[wing] * 0.92
-    c[plate] = ivory[plate]
-    trim = (edge(plate, 0, -1) | edge(wing, 1, 0) | edge(wing, -1, 0)) & (plate | wing)
-    c[trim] = hexf('#c8902c')
-    gem = np.hypot(x - cx, y - top - 66) < 3.2
-    c[gem] = hexf('#ffd27a')
-    c[np.hypot(x - cx + 1, y - top - 67) < 1.2] = 1.0
-    # His head: a lit sphere, the halo's rim round it.
-    hx, hy, rx, ry = cx - 1, top + 26, 11.5, 15.5
-    q = np.hypot((x - hx) / rx, (y - hy) / ry)
-    head = q < 1
-    nz = np.sqrt(np.clip(1 - q ** 2, 0, 1))
-    lam = np.clip(0.25 + 0.75 * (nz * 0.8 + (hx - x) / rx * 0.25 - (y - hy) / ry * 0.15), 0, 1)
-    skin = ramp3(lam, ('#3a2028', '#a87660', '#f4d4b8'))
-    c[head] = skin[head]
-    halo_rim = head & (q > 0.86)
-    c[halo_rim] = c[halo_rim] * 0.4 + GOLD_LIGHT * 0.65
-    # The beard: from the cheeks to a point on his chest, in strands.
-    by = y - (top + 30)
-    beard = (by > 0) & (by < 36) & (np.abs(x - hx) < 12 * np.clip(1 - by / 38, 0, 1) ** 0.7) & ~((by < 7) & (np.abs(x - hx) < 4.5))
-    strands = 0.82 + 0.1 * np.sin((x - hx) * 1.3 + by * 0.2) - by / 90 - np.abs(x - hx) / 40
-    c[beard] = ramp3(strands, ('#2c2c3c', '#9494a4', '#f0f0f4'))[beard]
-    face = (head | beard)
-    # Ears, brows, eyes, nose, mouth.
-    for ex in (hx - 11.5, hx + 11.5):
-        ear = np.hypot((x - ex) / 2.2, (y - hy - 2) / 4) < 1
-        c[ear] = hexf('#a87660') * (1.1 if ex < hx else 0.8)
-        face |= ear
-    for s in (-1, 1):
-        bx = hx + s * 5
-        c[(np.abs(x - bx) <= 3) & (y == hy - 4 + (np.abs(x - bx) > 1.5) * (s * (x - bx) > 0))] = hexf('#f0f0f4')  # the brows, arched
-        c[(np.abs(x - bx) <= 2) & (y == hy - 2)] = hexf('#3a2028')  # the eye's socket
-        c[(np.abs(x - bx) <= 1) & (y == hy - 1)] = hexf('#6e4440')
-        c[(x == bx) & (y == hy - 1)] = hexf('#ffd27a')  # the gold of his eyes
-    c[(x == hx) & (y >= hy - 1) & (y <= hy + 4)] = hexf('#f4d4b8')  # the nose's ridge in the light
-    c[(x == hx + 1) & (y >= hy) & (y <= hy + 4)] = hexf('#a87660')
-    c[(np.abs(x - hx) <= 2) & (y == hy + 5)] = hexf('#6e4440')  # its wings
-    c[(np.abs(x - hx) <= 4) & (y == hy + 9)] = hexf('#cec0c8')  # the moustache over the mouth
-    c[(np.abs(x - hx) <= 3) & (y == hy + 10)] = hexf('#3a2028')  # the set mouth
-    c[(np.abs(x - hx) <= 2) & (y == hy + 11)] = hexf('#6e4440')
-    selout(c, face | plate | wing, 0.3)
-
-
 def intro_krigare():
     rnd = random.Random(17)
     with masks(W, H):
@@ -264,4 +212,4 @@ def intro_krigare():
                 mx = round(HALO[0] + (foot[0] - HALO[0]) * tt + dd * (14 + (w1 - 14) * tt) / 2)
                 if 0 <= mx < W and 0 <= my < H and not cover[my, mx]:
                     c[my, mx] = c[my, mx] * 0.3 + np.array([1.0, 0.95, 0.8]) * 0.7
-        return Picture(quantise(np.clip(c, 0, 1), keep=EYES + ('#ffd27a', '#fff8e0')))
+        return Picture(quantise(np.clip(c, 0, 1), keep=EYES + ('#fff8e0',) + SKIN_KEEP))

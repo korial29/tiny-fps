@@ -447,7 +447,10 @@ const LAZY = {
   // 2026-12-10, 2026-12-16); before 4,352 B.
   // 5,888 B: the pixel chunk after the Comic look and the Auto grain were deleted (user, 2026-12-18);
   // 5,548 B measured locally, rounded up to the next 256 B with room left for CI's 300 B.
-  pixel: 5_888,
+  // 6,400 B: +512 B for the soft ambient occlusion in the lines' pass (render/pixel/edges.ts, data.ts AO_*,
+  // marks.ts view rays; 6,126 B measured in CI; raised under 3 KB without asking, the user's rule of
+  // 2026-12-10, 2026-12-19). Before 5,888 B.
+  pixel: 6_400,
   // The maps drawn from a seed (shared/gen/generators.ts, loaded by gen/registry.ts
   // loadGenerators() before a conquest's lesser territory; the user, 2026-12-16). 19,712 B: +4,608 B
   // 31,232 B: the generated Seraphfall (gen/seraph/: its lanes, centre and nave, bodies, palettes

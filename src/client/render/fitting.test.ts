@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
-import type { PlayerState } from '../../shared/types';
+import type { Choice, PlayerState } from '../../shared/types';
 import { createRenderer } from '../render';
 import { ROOM, fakeGl, resize, rig as gl } from '../renderer.moon.setup';
 import { animate } from '../soldier/animate';
@@ -91,5 +91,75 @@ describe('a roster runner, fitted at load (Renderer.wear(), soldier/rehearse.ts 
     // Close and limp: left to its first sight, a close hand is some 350 KB (rehearse.ts NINJA_GRIPS).
     draw([0.3, 0.3], false, 3);
     expect(store.filled).toBeGreaterThan(meshes);
+  });
+});
+
+describe('a ranked marine\u2019s combat helmet, fitted at load (armor/rank/helmet.ts; the user, 2026-12-19)', () => {
+  beforeEach(() => {
+    gl.calls = [];
+    gl.canvas = document.createElement('canvas');
+    resize(320, 200);
+    vi.stubGlobal('devicePixelRatio', 1);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((kind: string) =>
+      kind == 'webgl2'
+        ? fakeGl(gl.calls, () => ({}))
+        : {
+            drawImage: () => {},
+            getImageData: () => ({ data: new Uint8ClampedArray(4) }),
+          }) as never);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  /** The meshes the store gains when `id` is drawn far, near and close, as a match frame does. */
+  const drawn = (id: number, build: number, look: Choice, color: string) => {
+    const book = new Map<number, Runner>();
+    const p: PlayerState = {
+      ...STILL,
+      ...{ id, x: 4, y: 0, z: 2, vy: 0, yaw: 2, pitch: 0, ground: true, ammo: 1 },
+    };
+    animate(book, [p], 1 / 60, ROOM, undefined, [], new Map([[id, build]]), new Map([[id, look]]));
+    const before = store.filled;
+    const rgb = createRgb()(color);
+    for (const lod of [0, 1, 3]) {
+      soldier(new Verts(), book.get(id)!, rgb, lod, !!ROOM.def.helmets, !!ROOM.def.armor, []);
+    }
+    return store.filled - before;
+  };
+
+  it('builds no helmet in a match frame, for either build and either team\u2019s colour', () => {
+    const rd = createRenderer(gl.canvas, ROOM);
+    const [red, blue] = ['#e23b3b', '#3b6be2'];
+    const look = { role: ROLE.MARINE, tone: 2, hair: 1, rank: 5 };
+    rd.wear(
+      new Map([
+        [1, 0],
+        [2, 1],
+        [3, 0],
+        [4, 1],
+      ]),
+      new Map([1, 2, 3, 4].map(id => [id, look])),
+      new Map([
+        [1, red],
+        [2, red],
+        [3, blue],
+        [4, blue],
+      ]),
+    );
+    expect(drawn(1, 0, look, red)).toBe(0);
+    expect(drawn(2, 1, look, red)).toBe(0);
+    expect(drawn(3, 0, look, blue)).toBe(0);
+    expect(drawn(4, 1, look, blue)).toBe(0);
+  });
+
+  it('warms nothing in an unranked room: the helmet is built when a rank wears it', () => {
+    const rd = createRenderer(gl.canvas, ROOM);
+    const color = '#3b8e5a';
+    const bare = { role: ROLE.MARINE, tone: 2, hair: 1 };
+    rd.wear(new Map([[5, 0]]), new Map([[5, bare]]), new Map([[5, color]]));
+    expect(drawn(5, 0, bare, color)).toBe(0);
+    expect(drawn(5, 0, { ...bare, rank: 2 }, color)).toBeGreaterThan(0);
   });
 });

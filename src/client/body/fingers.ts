@@ -131,6 +131,21 @@ export const WRIST = solve(rest()).pos[J.HAND_R];
 /** A ring of a tube: its centre and its two half axes. */
 export type Ring = [c: Vec3, x: Vec3, y: Vec3];
 
+/** The sines and cosines of `sides` steps round a ring, (i * TAU) / sides each: worked out once a count of sides. */
+const ROUND = new Map<number, [Float64Array, Float64Array]>();
+const roundOf = (sides: number) => {
+  let r = ROUND.get(sides);
+  if (!r) {
+    r = [new Float64Array(sides), new Float64Array(sides)];
+    for (let i = 0; i < sides; i++) {
+      r[0][i] = Math.sin((i * TAU) / sides);
+      r[1][i] = Math.cos((i * TAU) / sides);
+    }
+    ROUND.set(sides, r);
+  }
+  return r;
+};
+
 /**
  * Appends, through `put(position, normal)`, the tube through `rings`: `sides` around, the normals
  * smooth along it and around it (from the rings either side), a ring of no extent a point that
@@ -143,14 +158,15 @@ export const tube = (
   put: (p: Vec3, n: Vec3, r: number) => void,
   lean?: number,
 ) => {
+  const [sin, cos] = roundOf(sides);
   const P = rings.map(([c, x, y]) => {
     if (!x.some(Boolean)) {
       return [c];
     }
     const row: Vec3[] = [];
     for (let i = 0; i < sides; i++) {
-      const s = Math.sin((i * TAU) / sides);
-      const k = Math.cos((i * TAU) / sides);
+      const s = sin[i];
+      const k = cos[i];
       row.push([
         c[0] + x[0] * k + y[0] * s,
         c[1] + x[1] * k + y[1] * s,
@@ -164,19 +180,32 @@ export const tube = (
     const row = G[Math.min(Math.max(r, 0), G.length - 1)];
     return row[(i + row.length) % row.length];
   };
+  // unit(cross(sub(...), sub(...))) written out, the same operations in the same order: its three
+  // arrays a normal were a tenth of a hand's build (2026-12-19).
   const N = P.map((row, r) =>
     row.map((_, i): Vec3 => {
       if (lean != null && !r) {
-        const a = (i * TAU) / sides;
-        return unit([Math.cos(a), Math.sin(a), lean]);
+        return unit([cos[i], sin[i], lean]);
       }
       // A point has no ring to go round: its normal is the way the tube runs into it.
       if (row.length < 2) {
         return unit(sub(row[0], rings[r - 1][0]));
       }
-      return unit(
-        cross(sub(at(P, r, i + 1), at(P, r, i - 1)), sub(at(P, r + 1, i), at(P, r - 1, i))),
-      );
+      const a = at(P, r, i + 1);
+      const b = at(P, r, i - 1);
+      const c = at(P, r + 1, i);
+      const d = at(P, r - 1, i);
+      const ux = a[0] - b[0];
+      const uy = a[1] - b[1];
+      const uz = a[2] - b[2];
+      const vx = c[0] - d[0];
+      const vy = c[1] - d[1];
+      const vz = c[2] - d[2];
+      const nx = uy * vz - uz * vy;
+      const ny = uz * vx - ux * vz;
+      const nz = ux * vy - uy * vx;
+      const l = Math.hypot(nx, ny, nz) || 1;
+      return [nx / l, ny / l, nz / l];
     }),
   );
   // Each quad between ring r - 1 and ring r, (r - 1, i), (r - 1, i + 1), (r, i + 1), (r, i): two

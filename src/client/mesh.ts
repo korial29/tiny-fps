@@ -19,7 +19,10 @@ export const cross = (a: Vec3, b: Vec3): Vec3 => [
   a[0] * b[1] - a[1] * b[0],
 ];
 export const unit = (a: Vec3): Vec3 => {
-  const l = Math.hypot(...a) || 1;
+  // Its three numbers handed one by one, the same call as the spread: spread, it went through the
+  // array's iterator and was a twentieth of a hand's build (2026-12-19). A longer array (some callers
+  // hand one) still counts all of it.
+  const l = (a.length === 3 ? Math.hypot(a[0], a[1], a[2]) : Math.hypot(...a)) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 };
 

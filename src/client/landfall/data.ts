@@ -95,8 +95,7 @@ export const FLAG = { side: 2.2, gap: 0.02, bevel: 0.04, top: 0.05, missing: 0.1
 // heaps' plates; TEX.STEEL, the containers, the girders and the panels' sides) gets inked seams,
 // rivet rows, a few scratches, chips along its seams and a few rust streaks; the wood (TEX.WOOD:
 // the crates, the poles, the logs) grain strokes, inked plank seams and butt joints, and a knot or
-// two. This takes back, on Landfall only, 2026-11-27's "no more bolted metal, uniform and modern:
-// no rivets, no rust" (render/textures.ts METAL): the wreck is old scrap on a beach. Sand, sea,
+// two. The wreck is old scrap on a beach (2026-12-19). Sand, sea,
 // foliage, rocks and the hull's own paint (hulk/paint.ts HULL, drawn by the shader) stay bare.
 // Colour only, on Landfall's own copy of the shared layers. Texels: 128 over a 2 m tile, 64 a metre.
 

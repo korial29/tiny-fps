@@ -34,6 +34,7 @@ import {
   START,
   WIN_HOLD,
 } from './data';
+import { scoreBar } from './board';
 import { panel, tacticalHud } from './hud';
 import { createMarks, projector } from './marks';
 import { createTactics } from './tactics';
@@ -167,21 +168,17 @@ const overlay = (): Overlay => {
 overview.seen = (others, me) => marks.draw(overview.at!()!, others, me, overlay());
 
 const panelEl = document.getElementById('panel')!;
-const banner = document.getElementById('banner')!;
+const barEl = document.getElementById('score')!;
 const showPanel = () => {
   const team = tactics.team();
   const sel = control.selected();
   const what = { move: 'move', attack: 'attack', hold: 'hold', follow: 'follow' } as const;
+  const on = tactics.hero() !== undefined;
+  const result = tactics.result();
   panel(
     panelEl,
-    banner,
-    tactics.hero() === undefined
-      ? undefined
-      : {
-          team,
-          owners: tactics.points().map(p => p.owner),
-          held: tactics.held(),
-          goal: WIN_HOLD,
+    on && view && !result
+      ? {
           squads: tactics
             .squads()
             .filter(s => s.team === team)
@@ -193,8 +190,20 @@ const showPanel = () => {
               aggressive: s.aggressive,
               selected: s === sel,
             })),
-          winner: tactics.winner(),
-        },
+        }
+      : undefined,
+  );
+  scoreBar(
+    barEl,
+    on && !result
+      ? {
+          owners: tactics.points().map(p => p.owner),
+          held: tactics.held(),
+          goal: WIN_HOLD,
+          up: tactics.sides(),
+          of: SQUADS * SQUAD_SIZE,
+        }
+      : undefined,
   );
 };
 setInterval(showPanel, 250);

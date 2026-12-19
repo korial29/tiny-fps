@@ -51,17 +51,41 @@
         color: #9a968c;
         font-size: 10px;
       }
-      #banner {
+      #score {
         position: fixed;
-        left: 0;
-        right: 0;
-        top: 30%;
+        left: 50%;
+        top: 6px;
+        transform: translateX(-50%);
         z-index: 10;
-        text-align: center;
-        font: bold 64px monospace;
-        letter-spacing: 8px;
-        text-shadow: 0 3px 0 #000;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        padding: 4px 12px;
+        font: 13px monospace;
+        background: #14161cd0;
+        border: 1px solid #3a3d48;
         pointer-events: none;
+      }
+      #score b {
+        font-size: 20px;
+      }
+      #score small {
+        display: block;
+        font-size: 10px;
+        color: #c8c4ba;
+      }
+      #score .side {
+        text-align: center;
+      }
+      #score .pips i {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        margin: 0 2px;
+        font: bold 12px/18px monospace;
+        font-style: normal;
+        text-align: center;
+        border: 1px solid #14161c;
       }
     </style>
   </head>
@@ -70,7 +94,7 @@
     <canvas id="marks"></canvas>
     <div id="info"></div>
     <div id="panel" hidden></div>
-    <div id="banner" hidden></div>
+    <div id="score" hidden></div>
     <script type="module" src="./rts/main.ts"></script>
   </body>
 </html>

@@ -24,6 +24,17 @@ const SKILL = 4;
 
 type Player = ReturnType<Room['players']>[number];
 
+/** How a match ended (the end screen, board.ts). */
+export interface Result {
+  /** The winning team, or -1 for a draw. */
+  winner: number;
+  /** The majority held WIN_HOLD seconds, the other side wiped out, or the clock ran out. */
+  reason: 'points' | 'wipe' | 'time';
+  /** Seconds the match lasted. */
+  seconds: number;
+  squads: { team: number; n: number; up: number; of: number; kills: number }[];
+}
+
 export const createTactics = (room: Room, map: string) => {
   let squads: Squad[] = [];
   let points: Point[] = pointsOf(map, room.world);
@@ -36,6 +47,11 @@ export const createTactics = (room: Room, map: string) => {
   let ticks = 0;
   let over = false;
   let ready = false;
+  /** Ticks of the match on, and each side's fighters up at the last tick. */
+  let played = 0;
+  let upNow = [0, 0];
+  /** The match's end, from its last tick, while the end screen shows. */
+  let result: Result | undefined;
   /** Each enemy squad's point, so that the commander's orders do not start a march afresh. */
   const goingTo = new Map<Squad, number | undefined>();
 
@@ -64,6 +80,8 @@ export const createTactics = (room: Room, map: string) => {
     points = pointsOf(map, room.world);
     held.fill(0);
     winner = -1;
+    played = 0;
+    result = undefined;
     dead.clear();
     goingTo.clear();
     squads = squadsOf(
@@ -119,6 +137,9 @@ export const createTactics = (room: Room, map: string) => {
       return;
     }
     if (room.ctf.over) {
+      if (!over) {
+        result = resultOf();
+      }
       over = true;
       return;
     }
@@ -128,6 +149,7 @@ export const createTactics = (room: Room, map: string) => {
       reset();
     }
     ticks++;
+    played++;
     const players = room.players();
     byId = new Map(players.map(p => [p.info.id, p]));
     // No respawn: a fighter down stays down, and one the kill floor put back at a spawn is out too.
@@ -153,6 +175,7 @@ export const createTactics = (room: Room, map: string) => {
       held[m] = Math.min(WIN_HOLD, held[m] + 1 / TICK_HZ);
     }
     const up = [0, 1].map(t => players.filter(p => p.info.team === t && !p.state.down).length);
+    upNow = up;
     winner = winnerOf(held, up);
     // The game's score bar shows the seconds held; the winner's at WIN_HOLD ends the match (Rules.scoreLimit).
     room.ctf.score = [Math.floor(held[0]), Math.floor(held[1])];
@@ -165,6 +188,24 @@ export const createTactics = (room: Room, map: string) => {
     if (ticks % REFRESH === 0) {
       refresh();
     }
+  };
+
+  /** The match's end as it stands at its last tick: who won, why, each squad's survivors and kills. */
+  const resultOf = (): Result => {
+    const frags = new Map(room.ctf.tally().map(t => [t.id, t.frags]));
+    const team = winner >= 0 ? winner : room.ctf.winner();
+    return {
+      winner: team,
+      reason: winner < 0 ? 'time' : held[winner] >= WIN_HOLD ? 'points' : 'wipe',
+      seconds: played / TICK_HZ,
+      squads: squads.map(sq => ({
+        team: sq.team,
+        n: sq.n,
+        up: sq.ids.filter(id => !dead.has(id) && !byId.get(id)?.state.down).length,
+        of: sq.ids.length,
+        kills: sq.ids.reduce((k, id) => k + (frags.get(id) ?? 0), 0),
+      })),
+    };
   };
 
   /** The hero's input while the tactics view is on: his squad's bot plays him. */
@@ -258,6 +299,12 @@ export const createTactics = (room: Room, map: string) => {
     held: () => held,
     winner: () => winner,
     up: (sq: Squad) => sq.ids.filter(id => alive(id)).length,
+    /** Each side's fighters up. */
+    sides: () => upNow,
+    /** The match's end while the end screen shows, else undefined. */
+    result: () => (over ? result : undefined),
+    /** Seconds of the match so far. */
+    seconds: () => played / TICK_HZ,
   };
 };
 

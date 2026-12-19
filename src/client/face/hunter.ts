@@ -30,15 +30,11 @@ import { lit, RAMPS, tone } from './light';
 import { CHIN_NARROW, HUNTER_DOME_H, HUNTER_DOME_Y, HUNTER_W, MID } from './data';
 
 // The Hunter's pixel art, left halves mirrored: k outline, a and b a spike's shade and light, s and
-// l his hide and its light, d its shade, w a tusk, g his gums, r his throat.
+// l his hide and its light.
 export const HUNTER_INK: Record<string, number> = {
   k: LINE,
   a: H_SPIKE,
   b: H_SPIKE_HI,
-  w: WHITE,
-  g: H_GUM,
-  r: H_THROAT,
-  d: H_SHADE,
 };
 export const CROWN = [
   '...........b',
@@ -53,26 +49,12 @@ export const CROWN = [
   '.kbaaassslss',
   '.kaasssslsss',
 ];
-// Shut (the user, 2026-12-19, after a reference: at rest the four mandibles close): the upper ones
-// hang from the cheeks, the lower ones rise from the chin, folded in front of the mouth; a dark gap
-// between them with two small teeth, its tusks' tips; each ends in a tusk curving inward. The
-// mandibles in shade, their roots dithered with the hide's tone so they grow out of the face.
-export const SHUT = [
-  '.......',
-  '..sdsd.',
-  '.sdddkw',
-  '.sddwkk',
-  '..dkkwk',
-  '..sdswk',
-  '..ddwkk',
-  '..sdsd.',
-  '...s...',
-];
 /**
  * The Hunter's head, unmasked (the user, 2026-11-24, after a reference sheet): grey hide under a
  * crown of dark spikes, glowing blue eyes in black sockets, dreadlocks with pale bands hanging to
- * the shoulders, and four mandibles with white tusks over a pink mouth. The mandibles close, part
- * (a grin, effort) or flare wide (an ouch, a rage, the shout); it bleeds green. Turned toward a hit,
+ * the shoulders, and a mouth of pointed fangs (the user, 2026-12-19: no mandibles, fangs in the
+ * mouth): parted at rest, open on a grin or effort, wide on an ouch, a rage, the shout, slack dead;
+ * it bleeds green. Turned toward a hit,
  * the features move a pixel that way.
  */
 export const hunter = (n: number): Uint8Array => {
@@ -214,64 +196,59 @@ export const hunter = (n: number): Uint8Array => {
   box(11 + t, 15, 2, 1, light);
   put(10 + t, 15, LINE);
   put(13 + t, 15, LINE);
-  // The mandibles and the mouth between them.
-  const m = MID + t;
-  const at = (dx: number, y: number, c: number) => {
-    put(Math.floor(m - dx), y, c);
-    put(Math.ceil(m + dx), y, c);
+  // The mouth and its fangs (the user, 2026-12-19: the mandibles removed, fangs in the mouth),
+  // bone white, the upper canines long; more of them the wider it opens.
+  const m = 8 + t;
+  // Fangs along a row: from x, every pixel in `at`, hanging down (dy 1) or rising (dy -1), the
+  // canines at the ends two pixels long.
+  const fangs = (y: number, dy: number, at: number[], long: number[]) => {
+    for (const k of at) {
+      put(m + k, y, WHITE);
+      if (long.includes(k)) {
+        put(m + k, y + dy, WHITE);
+      }
+    }
   };
   if (open) {
-    // Spread: the four mandibles drawn apart from the closed pose round the open mouth, a short
-    // seam between upper and lower fading into the hide, a tusk at each tip; the throat dark, teeth
-    // round it (the user, 2026-12-19: the mandibles grow out of the face, no blocks beside the jaw).
-    at(4.5, 20, LINE);
-    at(5.5, 20, dead ? GREY : H_SHADE);
-    at(5.5, 17, dead ? GREY : H_SHADE);
-    at(5.5, 23, dead ? GREY : H_SHADE);
-    box(8 + t, 16, 8, 9, LINE);
-    box(9 + t, 17, 6, 7, H_GUM);
-    box(10 + t, 19, 4, 4, H_THROAT);
-    for (let k = 0; k < 6; k += 2) {
-      put(9 + t + k + 1, 17, WHITE);
-      put(9 + t + k, 23, WHITE);
-    }
-    for (const [dx, y] of [
-      [4.5, 17],
-      [4.5, 18],
-      [3.5, 19],
-      [4.5, 23],
-      [4.5, 22],
-      [3.5, 21],
+    // Wide: the lips drawn back in a rounded opening, the gums, the throat dark, a full set of
+    // fangs.
+    for (const [y, a] of [
+      [17, 1],
+      [18, 0],
+      [19, 0],
+      [20, 0],
+      [21, 0],
+      [22, 0],
+      [23, 1],
+      [24, 2],
     ]) {
-      at(dx, y, WHITE);
+      box(m + a, y, 8 - 2 * a, 1, LINE);
+      if (y > 17 && y < 24) {
+        box(m + a + 1, y, 6 - 2 * a, 1, H_GUM);
+      }
     }
-    // A string of slaver across the throat.
+    box(m + 2, 19, 4, 4, H_THROAT);
+    fangs(18, 1, [1, 2, 3, 4, 5, 6], [1, 6]);
+    fangs(23, -1, [1, 3, 4, 6], [1, 6]);
     if (!dead) {
       put(11 + t, 20, H_GUM);
       put(11 + t, 21, H_GUM);
     }
   } else if (half) {
-    // Parted: the tusks apart, teeth between them.
-    box(8 + t, 17, 8, 5, LINE);
-    box(9 + t, 18, 6, 3, H_GUM);
-    box(11 + t, 19, 2, 2, H_THROAT);
-    for (let k = 0; k < 6; k += e == EXPR.GRIN ? 1 : 2) {
-      put(9 + t + k, 18, WHITE);
-    }
-    for (const [dx, y] of [
-      [3.5, 18],
-      [3.5, 19],
-      [2.5, 20],
-      [2.5, 21],
-    ]) {
-      at(dx, y, WHITE);
-    }
+    // Open a little: the gums over the upper fangs, the lower ones rising.
+    box(m + 1, 18, 6, 4, LINE);
+    box(m + 2, 18, 4, 1, H_GUM);
+    fangs(19, 1, e == EXPR.GRIN ? [1, 2, 3, 4, 5, 6] : [1, 3, 4, 6], [1, 6]);
+    fangs(21, -1, [2, 5], []);
     if (e == EXPR.EFFORT) {
       put(9 + t, 22, ACID);
     }
   } else {
-    // Shut: the mandibles meet, the tusks curving down over the pink mouth to cross at the chin.
-    art(SHUT, 5, 16, t);
+    // At rest: lips barely parted, the canines over them, a pair of lower fangs.
+    box(m + 1, 19, 6, 2, LINE);
+    fangs(19, 1, [2, 5], [2, 5]);
+    fangs(20, -1, [3, 4], []);
+    box(m + 2, 21, 4, 1, dead ? GREY : H_SHADE);
   }
   // The wounds bleed green, a dark clot at each cut and its run bright on the grey hide: a scar on
   // the brow, a gash on the cheek, from the mouth, the jaw.
@@ -289,8 +266,8 @@ export const hunter = (n: number): Uint8Array => {
     put(16 + t, 18, ACID);
   }
   if (level >= 3) {
-    put(open ? 7 + t : 8 + t, open ? 25 : 23, ACID);
-    put(open ? 7 + t : 8 + t, open ? 26 : 24, ACID_D);
+    put(open ? 8 + t : 9 + t, open ? 25 : 22, ACID);
+    put(open ? 8 + t : 9 + t, open ? 26 : 23, ACID_D);
     put(14, 9, ACID);
   }
   if (level >= 4) {

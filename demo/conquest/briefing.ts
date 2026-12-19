@@ -5,7 +5,7 @@ import { rulesOf } from '../../src/client/conquest/state';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { MAPS } from '../../src/shared/maps';
 import { rankFrom } from '../../src/shared/rank/ladder';
-import { MODES } from '../modes';
+import { modeName } from '../modes';
 import {
   CAPTURES,
   FRAGS,
@@ -130,7 +130,7 @@ export const briefingOf = (c: Conquest, rank = 1): Briefing => {
     headline: HEADLINE[p.kind],
     territory: TERRITORIES.find(t => t.id == p.territory)!.name,
     region: MAPS[rules.map!].name!,
-    mode: p.mode == 'zone' ? 'King of the hill' : MODES.find(m => m.key == p.mode)!.name,
+    mode: modeName(p.mode),
     objective: objectiveOf(p.mode),
     foe: foeOf(p),
     bots: botsOf(p.mode, rules.bots!),

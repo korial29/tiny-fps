@@ -11,7 +11,7 @@ import type { Kind } from './lobby/path';
 import { chooseServer, createUrl, defaultTitle, joinUrl, roomId } from './lobby/rooms';
 import type { RoomRow } from './lobby/rooms';
 import { load, save } from './lobby/saved';
-import { MODES, modeCards } from './modes';
+import { modeCards, modeName } from './modes';
 import { conquestCard } from './conquest/card';
 import { createConquest } from './conquest';
 import { scored } from './conquest/cinema/tracks';
@@ -77,7 +77,7 @@ const sync = () => {
   fields.title.disabled = !multi;
   $('tab-hint').hidden = multi;
   $('join').textContent = multi ? 'Create game' : 'Play';
-  const title = MODES.find(m => m.key == fields.game.value)!.name;
+  const title = modeName(fields.game.value);
   const survival = fields.game.value == 'survival';
   const ffa = fields.game.value == 'deathmatch';
   for (const input of document.querySelectorAll<HTMLInputElement>('input[name="bots"]')) {
@@ -191,7 +191,7 @@ const joinRoom = (room: RoomRow, server: string) => {
   const dialog = $<HTMLDialogElement>('join-dialog');
   $('join-title').textContent = room.title;
   $('join-info').textContent =
-    `${MODES.find(m => m.key == room.mode)?.name ?? room.mode} · ${MAPS[room.map]?.name ?? room.map} · ${room.players}/${room.max} players`;
+    `${modeName(room.mode)} · ${MAPS[room.map]?.name ?? room.map} · ${room.players}/${room.max} players`;
   const name = $<HTMLInputElement>('join-name');
   name.value = fields.name.value;
   pending = () => {

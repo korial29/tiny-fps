@@ -351,6 +351,11 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     over instead of the map's song; `cue.ts` renders a piece an idle period from
     the first boss snapshot; `player.ts` switches on the next bar line
     (`logic.ts`) through a one-bar fill while the last loop fades,
+  - the crowd at the Dictator's fight: its excitement, 0 to 1 (`boss/excite.ts`,
+    `createExcitement()`: `see()` each snapshot, `level(now)`, `on()` for each
+    stir, `'win'` held at 1; numbers in `boss/data.ts`), and its 8-bit sound
+    on the music's bus (`sfx/boss/crowd.ts` in the boss chunk, `stands.ts`:
+    a murmur following the level, a shout a stir),
   - the menus' theme before the match (`overture/overture.ts`:
     `createOverture()`, on its own audio context, closed once faded out),
   - the maps, modes and classes by key for an embedding page's menus

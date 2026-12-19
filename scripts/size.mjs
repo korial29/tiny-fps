@@ -473,7 +473,10 @@ const LAZY = {
   // 33,280 B: +1,024 B for the generated Seraphfall's terraces (gen/seraph/terraces.ts, TERRACE; 32,768 B
   // measured locally with the Tranquility heights, room left for CI's 300 B; raised under 3 KB without
   // asking, the user's rule of 2026-12-10, 2026-12-18). Before 32,256 B.
-  generators: 33_280,
+  // 33,792 B: +512 B for Highline's terraces and climbing jumps (gen/highline/tiers.ts, the climb links;
+  // 33,317 B measured locally, about 1.5 KB over master, room left for CI's 300 B; raised under 3 KB
+  // without asking, the user's rule of 2026-12-10, 2026-12-18); before 33,280 B.
+  generators: 33_792,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

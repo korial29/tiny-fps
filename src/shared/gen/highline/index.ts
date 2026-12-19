@@ -48,7 +48,7 @@ const lay = (d: Draw, palette: Palette) => {
     }
     const c = p && connect(d, p);
     const v = p && c && walls(d, p);
-    const o = p && v && place(d, p, palette.glass, palette.steel);
+    const o = p && v && place(d, p, c.passes, palette);
     if (p && c && v && o) {
       return { p, c, v, o };
     }

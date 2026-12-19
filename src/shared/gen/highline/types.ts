@@ -32,8 +32,11 @@ export interface Link {
   e: [number, number];
   low: number;
   span: [number, number];
-  /** A walk joins two roofs that touch at one height (an L-shaped building's two wings). */
-  kind: 'jump' | 'bridge' | 'stairs' | 'walk';
+  /**
+   * A walk joins two roofs that touch at one height (an L-shaped building's two wings); a climb
+   * is a jump onto a higher roof's edge, its ledge caught (data.ts CLIMB).
+   */
+  kind: 'jump' | 'climb' | 'bridge' | 'stairs' | 'walk';
   /** Whether it is one of the crossings that join every block: the others are left out where they find no room. */
   tree?: boolean;
 }

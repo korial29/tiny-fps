@@ -14,6 +14,11 @@ export default {
     along: free([40, 70, -45], [40, 12, 80], 70),
     // Blue's camp: from the back of its deck, looking down the map at eye height.
     camp_blue: free([40, 25.7, 3], [40, 21, 50], 75),
+    // The middle third from over red's side, low enough to read the roofs' terraces and decks
+    // (2026-12-18).
+    middle: free([8, 36, 135], [45, 17, 95], 70),
+    // Close over red's first rows by the plaza, as from a high perch: the terraces' shapes (2026-12-18).
+    perch: free([30, 31, 108], [48, 17, 128], 70),
   },
   defaults: ['wide', 'along', 'camp_blue'],
 };

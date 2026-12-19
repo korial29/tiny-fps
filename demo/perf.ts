@@ -38,6 +38,8 @@ import { HP_MAX } from '../src/shared/constants/health';
 import { rolesOf } from '../src/shared/kit';
 import { VEHICLE } from '../src/shared/constants/core';
 import { MAPS, mapKey } from '../src/shared/maps';
+import { CHAMPION_RANKS } from '../src/client/conquest/data';
+import { modeOf } from '../src/shared/mode';
 import { eyeHeight } from '../src/shared/physics';
 import { Room } from '../src/shared/room';
 import { board } from '../src/shared/rover/seats';
@@ -81,7 +83,8 @@ const q = new URLSearchParams(location.search);
 const map = mapKey(q.get('map') ?? undefined);
 const survival = q.get('mode') === 'survival';
 // `&mode=escort` plays escort's VIP (shared/vip/), for its pictures.
-const mode = survival ? 'survival' : q.get('mode') === 'escort' ? 'escort' : 'ctf';
+// `&mode=<any GameMode>` plays that mode (--game); `&champion=1` sets Rules.champion as conquest does (--champion).
+const mode = survival ? 'survival' : modeOf(q.get('mode'));
 const bots = survival ? HORDE_BOTS : +(q.get('bots') ?? 9);
 const wrapPi = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -336,7 +339,13 @@ const begin = async () => {
     frozen && preload(map),
   ]);
   probe.dry = frozen;
-  room = new Room({ map, mode, bots, botSkill: 4 });
+  room = new Room({
+    map,
+    mode,
+    bots,
+    botSkill: 4,
+    ...(q.get('champion') === '1' ? { champion: CHAMPION_RANKS } : {}),
+  });
   // The host's tab socket as src/local/index.ts makes it: the room answers in a microtask.
   const deliver = (data: string | ArrayBuffer) => sock.onmessage?.({ data });
   me = { send: data => queueMicrotask(() => deliver(data)) };

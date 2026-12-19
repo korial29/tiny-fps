@@ -4,8 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { MAP_NAMES, SPOT_NAMES, parseArgs, settle, vec } from './args.mjs';
-import { CHROME_ARGS } from './run.mjs';
+import { GAME_NAMES, MAP_NAMES, SPOT_NAMES, parseArgs, settle, vec } from './args.mjs';
+import { CHROME_ARGS, pageUrl } from './run.mjs';
+import { MODES as GAME_MODES } from '../../src/shared/mode';
 import { cacheFile, readCache, writeCache } from './cache.mjs';
 import {
   COUNTERS,
@@ -800,5 +801,53 @@ describe('report', () => {
       /crawler, .*branch only.*against a xeno.*not.*origin\/master/,
     );
     expect(own).toContain('worst frame while each lasts');
+  });
+});
+
+describe('--game and --champion (2026-12-19)', () => {
+  it('parses both, off by default, and takes every GameMode', () => {
+    expect([...GAME_NAMES]).toEqual([...GAME_MODES]);
+    const off = settle(parseArgs([]));
+    expect([off.game, off.champion]).toEqual([undefined, false]);
+    const on = settle(parseArgs(['--game', 'escort', '--champion']));
+    expect([on.game, on.champion]).toEqual(['escort', true]);
+    expect(() => settle(parseArgs(['--game', 'chess']))).toThrow(/unknown game/);
+  });
+  it('gives each group the mode, and keeps a creature room survival', () => {
+    expect(plan(settle(parseArgs(['--maps', 'highline']))).every(g => !g.mode)).toBe(true);
+    const g = plan(settle(parseArgs(['--maps', 'highline', '--game', 'zone'])));
+    expect(g.every(x => x.mode === 'zone')).toBe(true);
+    const c = plan(settle(parseArgs(['--target', 'crawler', '--game', 'zone'])));
+    expect(c[0].mode).toBe('survival');
+  });
+  it('puts them in the page URL', () => {
+    const group = { map: 'highline', mode: 'escort', spots: [] };
+    const on = pageUrl({ url: 'http://x', group, champion: true });
+    expect(on).toContain('&mode=escort');
+    expect(on).toContain('&champion=1');
+    expect(pageUrl({ url: 'http://x', group: { map: 'highline', spots: [] } })).toBe(
+      'http://x/perf.html?map=highline&bots=9&mode=ctf&pixel=0&art=2',
+    );
+  });
+  it('caches each on and off run apart', () => {
+    const at = (game, champion) =>
+      cacheFile(
+        '/c',
+        'abcdef0123456789',
+        'm',
+        undefined,
+        'highline.base',
+        10,
+        false,
+        2,
+        game,
+        champion,
+      );
+    const files = [at(), at('ctf'), at('escort'), at('ctf', true), at('escort', true)];
+    expect(files[0]).toBe(files[1]);
+    expect(new Set(files).size).toBe(4);
+    expect(at('escort', true)).toBe(
+      '/c/abcdef012345-m-none-highline.base-10-v3-escort-champion.json',
+    );
   });
 });

@@ -911,6 +911,8 @@ npm run perf -- --list                                   # the spots, and their 
 npm run perf -- --maps highline --ref origin/master      # a map against master
 npm run perf -- --quick --ref origin/master              # the touched map, two spots
 npm run perf -- --maps all --pixel --ref origin/master  # the pixel-art mode (?pixel=1), base cached apart
+npm run perf -- --maps highline --quick --game zone           # a game mode (ctf default; also assassination, escort, deathmatch, survival), base cached apart
+npm run perf -- --maps highline --quick --champion            # the gold champion (Rules.champion), base cached apart
 ```
 
 **A feature gets one feature check (the user, 2026-12-19):** about 5 minutes on the feature's own

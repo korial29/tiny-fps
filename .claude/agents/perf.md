@@ -78,6 +78,8 @@ feature check above, never a level. The table below gives the special runs
 | One map's scenery or a map-only shader | `npm run perf -- --maps <map> --quick --ref <base>` |
 | Shared render code, when the user asks for every map | `npm run perf -- --maps all --ref <base>` |
 | The pixel-art mode (any of the above) | add `--pixel` (loads `?pixel=1`; base numbers cached apart) |
+| A game mode | add `--game <ctf\|zone\|assassination\|escort\|deathmatch\|survival>` (base cached apart) |
+| The gold champion | add `--champion` (Rules.champion; base cached apart) |
 | A baseline, no change | `npm run perf -- --maps all` |
 
 - `<base>` is the fixed sha the brief gives, else `$(git merge-base HEAD origin/master)`.

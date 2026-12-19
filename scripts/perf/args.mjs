@@ -44,6 +44,10 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
                         without it the classic render (?pixel=0), the game's default being pixel art since V3
   --art <n>             the pixel grain on the branch (?art=): 1 Fine, 1.5 Medium, 2 Coarse (default 2)
   --base-art <n>        the pixel grain on the base (default: --art's), to set one grain against another
+  --game <mode>         the game mode the match plays (ctf, survival, deathmatch, zone, assassination, escort;
+                        default ctf); its base numbers are cached apart
+  --champion            Rules.champion = 3 as in conquest: the first foe bot is gold with his health bar
+                        (assassination's officer is gold already); its base numbers are cached apart
   --headless            check the flow only, in headless Chrome: no GPU numbers; allowed on battery
   --counters            the GPU work of each spot (draws, vertices, programs, buffer bytes, texture
                         uploads) on the page frozen, in headless Chrome on SwiftShader, compared with
@@ -63,7 +67,10 @@ const FLAGS = new Set([
   'no-pixel',
   'uncapped',
   'counters',
+  'champion',
 ]);
+/** The room's GameModes (src/shared/mode.ts MODES; perf.test.mjs checks they agree: a script cannot import the .ts). */
+export const GAME_NAMES = ['ctf', 'survival', 'deathmatch', 'zone', 'assassination', 'escort'];
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
 /** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */
 export const SPOT_NAMES = ['base', 'busy', 'heavy', 'close', 'hot'];
@@ -174,6 +181,8 @@ export const settle = o => {
     pixel: o.monkey ? !o['no-pixel'] : !!o.pixel,
     art: grain(o.art, o.monkey ? 1 : 2),
     counters: !!o.counters,
+    game: o.game === undefined ? undefined : list(o.game, GAME_NAMES, 'game')[0],
+    champion: !!o.champion,
     baseArt: grain(o['base-art'], grain(o.art, 2)),
     ...(o.monkey && monkeyOf(o, num)),
     out: o.out ?? '.perf',

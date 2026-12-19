@@ -37,7 +37,7 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
     'tranquility.busy': { draws: 1357, verts: 4054060, programs: 45, bytes: 10230256, textures: 0 },
     'tranquility.heavy': { draws: 1254, verts: 3691844, programs: 54, bytes: 9901472, textures: 0 },
     'tranquility.close': {
-      draws: 1644,
+      draws: 1852,
       verts: 11574204,
       programs: 44,
       bytes: 21147840,
@@ -53,7 +53,7 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
     'seraphfall.busy': { draws: 1180, verts: 4400289, programs: 48, bytes: 9479400, textures: 0 },
     'seraphfall.heavy': { draws: 1168, verts: 4236054, programs: 48, bytes: 9043680, textures: 0 },
     'seraphfall.close': {
-      draws: 1468,
+      draws: 1676,
       verts: 10399008,
       programs: 48,
       bytes: 19427520,

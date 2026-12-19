@@ -209,7 +209,7 @@ export const LAUGH = {
   /** Where the ankles go, and where the knees point (pole). */
   feet: [0.16, 0.075, -0.47],
   /** The right wrist on the armrest, the left on the thigh, and where each elbow points. */
-  right: [0.355, 0.79, -0.08],
+  right: [0.355, 0.79, -0.15],
   rightPole: [0.3, -0.6, 0.8],
   left: [-0.17, 0.645, -0.22],
   leftPole: [-0.8, -0.2, 0.5],
@@ -222,9 +222,15 @@ export const LAUGH = {
   burst: 2.6,
   rate: 4.3,
   /** At the burst's peak: the head back, the chest's shake, the shoulders' lift; breath's swell. */
-  throw: 0.34,
-  shake: 0.05,
-  lift: 0.09,
+  // Bigger after the first pass (the coordinator, 2026-12-19): it must read from a spawn 30 m off.
+  throw: 0.62,
+  shake: 0.085,
+  lift: 0.15,
+  /** The chest's and spine's arch back at the burst's peak (radians). */
+  arch: [0.1, 0.09],
+  /** The right hand slapping the armrest: how high it rises (m) and its slaps a second. */
+  slap: 0.13,
+  slaps: 2.1,
   breath: 0.012,
   /** Seconds each joint follows the one under it: pelvis, chest, shoulders, head. */
   lag: [0, 0.05, 0.08, 0.13],

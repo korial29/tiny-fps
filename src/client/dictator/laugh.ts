@@ -1,5 +1,6 @@
 // The Dictator's laugh on his throne (phase 1, the user's brief 2026-12-19: seated, laughing at the
-// fighters; head back, shoulders shaking, a hand on the armrest). A looping pose over the gait's:
+// fighters; head back, shoulders shaking, a hand on the armrest; amplified 2026-12-19, the right hand
+// slapping the armrest). A looping pose over the gait's:
 // the pelvis on the cushion and reclined, the feet forward and flat, the right hand on its armrest
 // and the left on his thigh (two-bone reach, body/reach.ts); then bursts of laughter on a loop of
 // LAUGH.period seconds, each thrown in with a little overshoot and dying into a chuckle, the
@@ -36,8 +37,8 @@ export const laughing = (pose: Pose, t: number): Pose => {
   const q: Pose = { ...pose, hips: [...L.hips] as Vec3, rot };
   const yaw = axis(Y, pose.yaw);
   rot[J.PELVIS] = axis(X, L.recline + 0.25 * L.shake * e0 * shake(0));
-  rot[J.SPINE] = axis(X, L.spine + 0.04 * e1 + breath);
-  rot[J.CHEST] = axis(X, L.chest + L.shake * e1 * shake(L.lag[1]) + breath);
+  rot[J.SPINE] = axis(X, L.spine + L.arch[0] * e1 + breath);
+  rot[J.CHEST] = axis(X, L.chest + L.arch[1] * e1 + L.shake * e1 * shake(L.lag[1]) + breath);
   // The head back with the burst, past it and back; a little turn and roll of its own.
   const nod = L.throw * e3 + 0.3 * L.shake * e3 * shake(L.lag[3]);
   rot[J.NECK] = mul(axis(Y, 0.06 * Math.sin(0.7 * t)), axis(X, L.neck + 0.4 * nod));
@@ -69,7 +70,10 @@ export const laughing = (pose: Pose, t: number): Pose => {
   s = solve(q);
   // The left hand rises a little off his thigh with the laugh.
   const left = [L.left[0], L.left[1] + 0.02 * e2 * (1 + shake(L.lag[2])), L.left[2]];
-  reach(q, s, J.ARM_R, at(L.right), turn(yaw, L.rightPole as Vec3));
+  // The right hand slaps the armrest in time: up off it and down hard (|sin|'s cusp is the blow).
+  const slap = L.slap * e2 * Math.abs(Math.sin(Math.PI * L.slaps * t));
+  const right = [L.right[0], L.right[1] + slap, L.right[2] - 0.5 * slap];
+  reach(q, s, J.ARM_R, at(right), turn(yaw, L.rightPole as Vec3));
   reach(q, s, J.ARM_L, at(left), turn(yaw, L.leftPole as Vec3));
   rot[J.FOREARM_R] = mul(rot[J.FOREARM_R], axis(Y, -L.pronate));
   rot[J.FOREARM_L] = mul(rot[J.FOREARM_L], axis(Y, L.pronate));

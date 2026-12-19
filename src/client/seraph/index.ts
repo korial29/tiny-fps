@@ -12,7 +12,7 @@ import { heaven } from './chain';
 import { river } from './hell';
 import { sculpt } from './fit';
 import { ring } from './halo';
-import { BONY, cast, FLESHY, IRONY } from './matter';
+import { BLOCKY, BONY, cast, FLESHY, IRONY } from './matter';
 import { mirrored } from './mesh';
 import { arches } from './rib';
 import { shroud, spine } from './spine';
@@ -27,6 +27,8 @@ export const COUNT: Record<string, number> = {};
 /** What a piece is made of, by its kind: bone if not here. */
 const OF: Partial<Record<Piece['kind'], number>> = {
   heart: FLESHY,
+  ruin: BLOCKY,
+  terrace: BLOCKY,
   sinew: FLESHY,
   link: IRONY,
   stair: IRONY,

@@ -504,6 +504,14 @@ none yet. `seraph/glsl.ts` is the code, spliced into the LAND program alone (`De
   its glowing tip; noise picks which cracks glow, and they flicker slowly. Lava (`MOLTEN`): a dark
   crust in drifting plates over glowing lava, seams bright, flowing down the falls. Both set `g`
   in `mt()`, the share of the pixel that glows unlit (frag.ts).
+- Drawn strokes (the user, 2026-12-19, after Highline's, Tranquility's and Landfall's): a tile of
+  1024 texels made at load (`seraph/drawn.ts`, `Decor.ink`, `Ik` on unit 10), read once a pixel by
+  the stone's, the blocks' and the iron's branches only, at the mip level its pw asks for. Red: the
+  ashlar's inked joints, cracks, chipped corners, drafted margins and mason's marks, in the space of
+  its courses (16 blocks by 32 courses, no wall shows it twice). Alpha: the ruins' laid and loose
+  blocks (`BLOCKY`, bone's material within its band) hairline cracks, chips and claw-chisel marks,
+  16 m a tile on the face's main plane. Green and blue: the iron's bright scratches and rust drips,
+  8 m a tile. Colour only; the numbers are in `seraph/data.ts`.
 - Each scale fades out before its cells are 3 pixels wide. The branches are per pixel, so no derivative
   is taken inside `mt()`.
 

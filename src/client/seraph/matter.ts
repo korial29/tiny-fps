@@ -11,6 +11,11 @@ export const IRONY = -0.96;
 export const FLESHY = -0.94;
 /** Squared limestone: the ruins' walls round the camps, their courses and joints drawn crisp (glsl.ts). */
 export const STONY = -0.985;
+/**
+ * The ruins' laid and loose blocks (ruins/block.ts, 2026-12-19): bone's material, as they were
+ * drawn before (within BONY's band), with the stone's drawn weathering over it (glsl.ts, drawn.ts).
+ */
+export const BLOCKY = -0.977;
 /** A feather's shaft, and the thick edge of one that stands. */
 export const HORNY = -0.93;
 /**

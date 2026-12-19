@@ -120,6 +120,17 @@ const planOf = opts => {
       ];
     }
   }
+  if (opts.generated !== undefined) {
+    // No hand-made camera fits a drawn layout: the page derives each spot's eye from the world (run.mjs).
+    return opts.maps.map(map => ({
+      map,
+      spots: opts.spots.map(name => ({
+        name,
+        fov: FOV,
+        lod: `generated, seed ${opts.generated}, moving`,
+      })),
+    }));
+  }
   if (opts.hot && !opts.spotsGiven && !t) {
     return opts.maps.map(map => ({ map, spots: tourSpots(map) })).filter(g => g.spots.length);
   }

@@ -37,7 +37,9 @@ import { MAX_PITCH, TICK_HZ } from '../src/shared/constants/core';
 import { HP_MAX } from '../src/shared/constants/health';
 import { rolesOf } from '../src/shared/kit';
 import { VEHICLE } from '../src/shared/constants/core';
-import { MAPS, mapKey } from '../src/shared/maps';
+import { MAPS, mapKey, mapOf } from '../src/shared/maps';
+import { loadGenerators } from '../src/shared/gen/load';
+import type { WorldDef } from '../src/shared/world';
 import { CHAMPION_RANKS } from '../src/client/conquest/data';
 import { PROFILE_KEY } from '../src/client/profile/data';
 import { RANK_MAX, XP_RANKS } from '../src/shared/rank/data';
@@ -93,6 +95,12 @@ const rank = Math.min(RANK_MAX, Math.max(0, Math.floor(+(q.get('rank') ?? 0))));
 if (rank) {
   localStorage.setItem(PROFILE_KEY, JSON.stringify({ xp: XP_RANKS[rank - 1] }));
 }
+// `&generated=<seed>` plays the map drawn from that seed, as conquest's lesser territories do (Rules.seed,
+// TinyFpsOptions.seed; --generated): the generators' chunk loads first, derive() makes the spots.
+const seedText = q.get('generated');
+const seed = seedText === null ? undefined : Math.floor(+seedText);
+/** The world played: the hand-made one, or the generated one once begin() has drawn it. */
+let def: WorldDef = MAPS[map];
 const bots = survival ? HORDE_BOTS : +(q.get('bots') ?? 9);
 const wrapPi = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -246,7 +254,6 @@ const attack = (p: { state: PlayerState; bot?: unknown }, face: number, how: 'sa
 
 const arrange = (s: Spot) => {
   const hacks = room as unknown as Hacks;
-  const def = MAPS[map];
   const { yaw } = lookOf(s);
   const roles = rolesOf(def);
   const runners = s.runners ?? [];
@@ -339,6 +346,44 @@ const preload = (key: string) =>
       .map(load => load()),
   );
 
+/**
+ * The spots of a generated map (--generated), from its world: `over` a high view of the middle between
+ * the flags, `busy` the middle itself, where the bots meet; each goes out and back (perf-tour.ts) so no
+ * camera holds a wall.
+ */
+const derive = (
+  w: WorldDef,
+): Record<string, { eye: Vec3; at: Vec3; move: { eye: Vec3; at: Vec3 } }> => {
+  const [r, b] = w.teams.map(t => t.base);
+  const cx = (r[0] + b[0]) / 2;
+  const cz = (r[2] + b[2]) / 2;
+  const under = w.brushes.filter(
+    k => k.min[0] <= cx && cx <= k.max[0] && k.min[2] <= cz && cz <= k.max[2],
+  );
+  const ground = under.length ? Math.max(...under.map(k => k.max[1])) : (r[1] + b[1]) / 2;
+  const roof = Math.max(...w.brushes.map(k => k.max[1]), ground);
+  const axis = Math.hypot(b[0] - r[0], b[2] - r[2]) || 1;
+  const ux = (b[0] - r[0]) / axis;
+  const uz = (b[2] - r[2]) / axis;
+  const reach = Math.min(20, axis / 4);
+  const high = roof + 30;
+  return {
+    over: {
+      eye: [cx, high, cz + 45],
+      at: [cx, ground, cz],
+      move: { eye: [cx + 45, high, cz], at: [cx, ground, cz] },
+    },
+    busy: {
+      eye: [cx - ux * reach, ground + 2, cz - uz * reach],
+      at: [cx + ux * reach, ground + 1, cz + uz * reach],
+      move: {
+        eye: [cx + ux * reach, ground + 2, cz + uz * reach],
+        at: [cx - ux * reach, ground + 1, cz - uz * reach],
+      },
+    },
+  };
+};
+
 const begin = async () => {
   await Promise.all([
     loadClasses(),
@@ -347,14 +392,25 @@ const begin = async () => {
     frozen && preload(map),
   ]);
   probe.dry = frozen;
-  room = new Room({
-    map,
-    mode,
-    bots,
-    botSkill: 4,
-    ...(q.get('champion') === '1' ? { champion: CHAMPION_RANKS } : {}),
-    ...(rank ? { ranked: true, botRankSpread: [0] } : {}),
-  });
+  if (seed !== undefined) {
+    await loadGenerators();
+    def = mapOf(map, mode, seed);
+    if (def === MAPS[map]) {
+      throw new Error(`no generated ${map} for seed ${seed}`);
+    }
+  }
+  room = new Room(
+    {
+      map,
+      mode,
+      bots,
+      ...(seed === undefined ? {} : { seed }),
+      botSkill: 4,
+      ...(q.get('champion') === '1' ? { champion: CHAMPION_RANKS } : {}),
+      ...(rank ? { ranked: true, botRankSpread: [0] } : {}),
+    },
+    def,
+  );
   // The host's tab socket as src/local/index.ts makes it: the room answers in a microtask.
   const deliver = (data: string | ArrayBuffer) => sock.onmessage?.({ data });
   me = { send: data => queueMicrotask(() => deliver(data)) };
@@ -381,6 +437,7 @@ const begin = async () => {
   tinyFps(document.getElementById('game')!, {
     name: 'perf',
     map,
+    ...(seed === undefined ? {} : { seed }),
     mode,
     cast: false,
     voices: false,
@@ -530,6 +587,7 @@ const monkeyRun = monkey({ room: () => room, human, canvas: canvasOf });
       await frame();
     }
   },
+  derive: () => derive(def),
   measure: (secs: number) => recording(secs),
   count,
   /** Where the start stands (for a hang): the canvas, the lock, the frames drawn, the room's players. */

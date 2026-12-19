@@ -64,6 +64,7 @@ import {
 } from '../survival/look';
 import { officerDown } from '../hud/scorebar/view';
 import type { createBossBar } from '../hud/boss/view';
+import type { createBossMusic } from '../sfx/boss/cue';
 import { ATTACKERS } from '../../shared/assassination/data';
 import type { XpEvents } from '../profile/events';
 import { KIND } from '../../shared/survival/crawler/data';
@@ -135,6 +136,8 @@ export interface NetDeps {
   xp?: XpEvents;
   /** The Dictator's bar (hud/boss/): his fight's state from each snapshot. */
   bossBar?: ReturnType<typeof createBossBar>;
+  /** The Dictator's fight's music (sfx/boss/): its variation by his phase, from each snapshot. */
+  bossMusic?: ReturnType<typeof createBossMusic>;
   /** Sends a message to the host. */
   send: (m: ClientText) => void;
   /** A hit-stop of the drawn clock only, seconds (Melee.hold). */
@@ -169,6 +172,7 @@ export const createNet = (
     beast,
     xp,
     bossBar,
+    bossMusic,
     send,
     stop,
   }: NetDeps,
@@ -181,6 +185,7 @@ export const createNet = (
         s.players.forEach(p => (p.crawler = kindOf(p.id) === KIND.CRAWLER || undefined));
         predictor.snapshot(s, performance.now());
         bossBar?.show(s.boss);
+        bossMusic?.(s.boss);
         // A vehicle's laser bolt, new in this snapshot: its blaster is heard where it is, each a
         // little off the pitch of the last so that a salvo does not drone. A new ball of a player
         // with the katana in hand, who fires none, is one his blade sent back: it rings.

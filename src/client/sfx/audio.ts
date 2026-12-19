@@ -72,6 +72,12 @@ export interface Audio {
    */
   menu(on: boolean): void;
   /**
+   * Gives the music's bus to `take` instead of the map's music, which stops or never starts: the
+   * Dictator's fight's (sfx/boss/). `take` has it once the sound is started; a second call does
+   * nothing.
+   */
+  stage(take: (ctx: AudioContext, bus: GainNode) => void): void;
+  /**
    * Keeps everything silent (true) while the overture still plays the theme, before the player is
    * in the game; false lets the sound in, faded.
    */
@@ -185,6 +191,9 @@ export const createAudio = (
   /** The menus' theme plays rather than the map's music (menu()); whether that has started. */
   let menu = true;
   let song0 = false;
+  /** The map's music once it plays, and who plays the music instead (stage()). */
+  let tune: AudioBufferSourceNode | undefined;
+  let staged: ((ctx: AudioContext, bus: GainNode) => void) | undefined;
   /** The players' voices once decoded, and the radio's noise, made on its first line. */
   let cast: AudioBuffer | undefined;
   let noise: AudioBuffer | undefined;
@@ -273,12 +282,15 @@ export const createAudio = (
   /** Renders `s` and loops it into `bus`; the map's music once only. */
   const sing = (s: () => Float32Array, bus: GainNode) => {
     if (s == song) {
-      if (song0) {
+      if (song0 || staged) {
         return;
       }
       song0 = true;
     }
     const m = source(buffer(tunes.get(s) ?? s(), MUSIC_RATE));
+    if (s == song) {
+      tune = m;
+    }
     tunes.delete(s);
     m.loop = true;
     m.connect(bus);
@@ -463,6 +475,7 @@ export const createAudio = (
         if (!menu) {
           sing(song, bed);
         }
+        staged?.(ctx, bed);
         void said
           .then(b => (speech = b))
           .then(() => castDecoded)
@@ -520,6 +533,15 @@ export const createAudio = (
         mixed(0.4);
         if (!on && started) {
           sing(song, bed);
+        }
+      }
+    },
+    stage(take) {
+      if (!staged) {
+        staged = take;
+        tune?.stop();
+        if (started) {
+          take(ctx, bed);
         }
       }
     },

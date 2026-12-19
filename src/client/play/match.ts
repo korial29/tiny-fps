@@ -30,6 +30,7 @@ import type { Renderer } from '../render';
 import { targetingPhysics } from '../vehicle/targeting-physics';
 import { SHELL } from './shell';
 import { createBossBar } from '../hud/boss/view';
+import { createBossMusic } from '../sfx/boss/cue';
 import { createHunter } from './hunter';
 import { createMind } from './mind';
 import { createNet } from './net';
@@ -345,6 +346,8 @@ export const play = (
     beast,
     xp,
     bossBar,
+    // The Dictator's fight's music, silent in every other mode (sfx/boss/).
+    bossMusic: createBossMusic(audio),
     send: m => ws.send(JSON.stringify(m)),
     // The own gun kill's hit-stop: the melee's drawn clock, never the steps.
     stop: t => parts.melee.hold(t),

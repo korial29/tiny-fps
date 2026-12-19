@@ -16,6 +16,7 @@ export const silent = (): Audio => {
     speak: () => false,
     hush: () => {},
     menu: () => {},
+    stage: () => {},
     hold: () => {},
     mute: on => {
       muted = on;

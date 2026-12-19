@@ -58,7 +58,7 @@ const climb = (x: number, z: number): number => {
 };
 
 /** The spur a bunker stands on: a swell of the slope round it, highest a little in front of it. */
-const SPUR = { high: 3.6, long: 14, wide: 10, ahead: 2 };
+const SPUR = { high: 3.4, long: 18, wide: 12, ahead: 2 };
 
 /** The ground before the works are dug: the beach, the hill and its spurs, the gullies, the headlands, the dunes. */
 export const natural = (x: number, z: number): number => {

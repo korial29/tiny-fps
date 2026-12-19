@@ -50,8 +50,8 @@ const SEAWALL_BOXES: Brush[] = WALL_RUNS.flatMap(([z0, z1]) => {
 // ---------------------------------------------------------------------------------------------
 // The casemates.
 
-/** A bunker's gun: its pivot (in the slit, at a gunner's shoulder) from the floor and from the front wall. */
-export const GUN = { up: 1.45, back: 0.6 };
+/** A bunker's gun: its pivot (at the slit's inner face, a gunner's shoulder high) over the floor and back from the front wall's inner face. */
+export const GUN = { up: 1.4, back: 0 };
 
 /**
  * One casemate's boxes, at (bx, bz) on its floor `f` (CASEMATE's frame): the front's lower wall
@@ -59,16 +59,17 @@ export const GUN = { up: 1.45, back: 0.6 };
  * side of the door and its lintel, the roof and its visor.
  */
 export const casemate = (bx: number, bz: number, f: number): Brush[] => {
-  const { inside, wall, bulge, sill, slit, slitHalf, ceil, roof, visor, door, doorH } = CASEMATE;
+  const { inside, wall, bulge, apron, sill, slit, slitHalf, ceil, roof, visor, door, doorH } =
+    CASEMATE;
   const [x0, x1, hz] = [bx + inside[0], bx + inside[1], inside[2]];
   const [ox0, ox1, oz] = [x0 - wall, x1 + wall, hz + wall];
   const low = f - 0.6;
   const b = (a: number, c: number, d: number, e: number, g: number, h: number) =>
     ghost(box(a, c, bz + d, e, g, bz + h, TEX.CONCRETE));
   return [
-    // The front under the slit, and its round bulge.
+    // The front under the slit, and the low apron of its round bulge.
     b(ox0, low, -oz, x0, f + sill, oz),
-    b(ox0 - bulge, low, -hz * 0.6, ox0, f + sill, hz * 0.6),
+    b(ox0 - bulge, low, -hz * 0.6, ox0, f + apron, hz * 0.6),
     // Either side of the slit, and the lip over it.
     b(ox0, low, -oz, x0, f + ceil, -slitHalf),
     b(ox0, low, slitHalf, x0, f + ceil, oz),
@@ -117,8 +118,8 @@ const CASEMATES: Brush[] = BUNKERS.flatMap(([bx, bz], k) => [
 ]);
 
 // ---------------------------------------------------------------------------------------------
-// The trench's parapet: sandbags on its rim, on the sea's side, broken where the bunkers' passages
-// come in and where it opens into a gully (ground.ts).
+// The trench's rims: two courses of sandbags on the sea's side (the parapet), broken where the
+// bunkers' passages come in, one on the back (the parados); none where it opens into a gully (ground.ts).
 
 /** The parapet's runs along z: z0 and z1. */
 export const PARAPET_RUNS: [number, number][] = [
@@ -129,15 +130,28 @@ export const PARAPET_RUNS: [number, number][] = [
   [86.5, 89],
   [111, TRENCH.to - 1],
 ];
-/** The parapet's line: x and z every BAG.step along z, on the trench's sea-side rim. */
-export const parapetLine = ([z0, z1]: [number, number]): [number, number][] => {
+/** The back rim's runs, one bag high: unbroken between the gullies (the passages come in from the sea's side). */
+export const PARADOS_RUNS: [number, number][] = [
+  [TRENCH.from + 1, 9],
+  [31, 49],
+  [71, 89],
+  [111, TRENCH.to - 1],
+];
+/**
+ * A rim's line: x and z every BAG.step along z, on the trench's sea-side rim (`side` -1, the
+ * parapet) or its back rim (1, the parados).
+ */
+export const parapetLine = ([z0, z1]: [number, number], side = -1): [number, number][] => {
   const n = Math.max(1, Math.ceil((z1 - z0) / BAG.step));
   return Array.from({ length: n + 1 }, (_, k) => {
     const z = z0 + ((z1 - z0) * k) / n;
-    return [trenchX(z) - TRENCH.half - TRENCH.wall * 0.8, z];
+    return [trenchX(z) + side * (TRENCH.half + TRENCH.wall * 0.8), z];
   });
 };
-const PARAPET: Brush[] = PARAPET_RUNS.flatMap(r => bagBoxes(parapetLine(r), 2 * BAG.course));
+const PARAPET: Brush[] = [
+  ...PARAPET_RUNS.flatMap(r => bagBoxes(parapetLine(r), 2 * BAG.course)),
+  ...PARADOS_RUNS.flatMap(r => bagBoxes(parapetLine(r, 1), BAG.course)),
+];
 
 // ---------------------------------------------------------------------------------------------
 // The command post.
@@ -193,31 +207,68 @@ const RING: Brush[] = RING_RUNS.flatMap(r => bagBoxes(r, BAG.courses * BAG.cours
 
 /**
  * The headlands' rocks, x, z, radius, height and seed (blockOf()'s form): a mass of granite past
- * each end of the beach, out into the sea and up the hill. Drawn only: the walls in them (BOUNDS)
+ * each end of the beach, out into the sea and up the hill, a row of boulders at the wall and a row
+ * of crags behind it. Drawn only: the walls in them (BOUNDS)
  * close the beach, a rock's face standing about on them (massed() boxes on this slope ran to
  * hundreds a rock).
  */
 export const HEADLANDS: number[][] = [
-  [-6, -6, 7, 6, 501],
-  [8, -7, 8, 7.5, 502],
-  [24, -6, 7, 6.5, 503],
-  [40, -8, 9, 8, 504],
-  [58, -7, 8, 7, 505],
-  [76, -8, 9, 9, 506],
-  [96, -9, 10, 10, 507],
-  [118, -9, 10, 9, 508],
-  [140, -9, 9, 8, 509],
-  [162, -8, 9, 7, 510],
-  [-6, 126, 7, 6, 511],
-  [9, 127, 8, 7, 512],
-  [25, 126, 7.5, 7, 513],
-  [42, 128, 9, 8.5, 514],
-  [60, 127, 8, 7, 515],
-  [78, 128, 9, 9, 516],
-  [98, 129, 10, 10, 517],
-  [120, 129, 10, 9, 518],
-  [142, 129, 9, 8, 519],
-  [164, 128, 9, 7, 520],
+  [-12, -6, 6, 6, 501],
+  [3, -6, 9, 6, 502],
+  [12, -6, 8, 6, 503],
+  [27, -6, 7, 6, 504],
+  [36, -6, 6, 6, 505],
+  [51, -6, 9, 6, 506],
+  [60, -6, 8, 6, 507],
+  [75, -6, 7, 6, 508],
+  [84, -6, 6, 6, 509],
+  [99, -6, 9, 6, 510],
+  [108, -6, 8, 6, 511],
+  [123, -6, 7, 6, 512],
+  [132, -6, 6, 6, 513],
+  [147, -6, 9, 6, 514],
+  [156, -6, 8, 6, 515],
+  [171, -6, 7, 6, 516],
+  [-6, -16, 10, 11, 517],
+  [10, -16, 13, 12, 518],
+  [26, -16, 12, 13, 519],
+  [42, -16, 11, 14, 520],
+  [58, -16, 10, 15, 521],
+  [74, -16, 13, 16, 522],
+  [90, -16, 12, 11, 523],
+  [106, -16, 11, 12, 524],
+  [122, -16, 10, 13, 525],
+  [138, -16, 13, 14, 526],
+  [154, -16, 12, 15, 527],
+  [170, -16, 11, 16, 528],
+  [-12, 126, 6, 6, 529],
+  [3, 126, 9, 6, 530],
+  [12, 126, 8, 6, 531],
+  [27, 126, 7, 6, 532],
+  [36, 126, 6, 6, 533],
+  [51, 126, 9, 6, 534],
+  [60, 126, 8, 6, 535],
+  [75, 126, 7, 6, 536],
+  [84, 126, 6, 6, 537],
+  [99, 126, 9, 6, 538],
+  [108, 126, 8, 6, 539],
+  [123, 126, 7, 6, 540],
+  [132, 126, 6, 6, 541],
+  [147, 126, 9, 6, 542],
+  [156, 126, 8, 6, 543],
+  [171, 126, 7, 6, 544],
+  [-6, 136, 10, 11, 545],
+  [10, 136, 13, 12, 546],
+  [26, 136, 12, 13, 547],
+  [42, 136, 11, 14, 548],
+  [58, 136, 10, 15, 549],
+  [74, 136, 13, 16, 550],
+  [90, 136, 12, 11, 551],
+  [106, 136, 11, 12, 552],
+  [122, 136, 10, 13, 553],
+  [138, 136, 13, 14, 554],
+  [154, 136, 12, 15, 555],
+  [170, 136, 11, 16, 556],
 ];
 
 /** A wall nobody passes (Brush.sheer): the beach's ends in the headlands and the rear behind the crest. */

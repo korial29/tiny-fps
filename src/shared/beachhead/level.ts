@@ -80,7 +80,7 @@ const ASSAULT: AssaultDef = {
 /**
  * What Landfall's scenery reads of a beach that is not the hand-made one (beach/cove.ts): none of
  * its pieces, rocks, islets or palms (client/beachhead/ draws the landing's own), the hand-made
- * map's sand and sea, and the hill's grass for the ground past the first trees' line.
+ * map's sand and sea, and the hill's grass from behind the seawall up.
  */
 const COVE: Cove = {
   pieces: [],
@@ -89,6 +89,7 @@ const COVE: Cove = {
   palms: [],
   smokes: [],
   sand: [PALETTES[0].sand[0], [0.25, 0.29, 0.14]],
+  litter: FRAME.wall + 3,
   sea: PALETTES[0].sea,
 };
 

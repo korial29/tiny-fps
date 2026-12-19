@@ -106,8 +106,10 @@ export const CELL = 2;
 /**
  * A bunker in its own frame: x from its middle up the slope (its slit faces -x, the sea), z from its
  * middle. A round-fronted casemate: inside from x `inside[0]` to `inside[1]`, z ±`inside[2]`; walls
- * `wall` thick, the front's outer face bulging `bulge` more at its middle; the slit from `sill` to
- * `sill + slit` over the floor, ±`slitHalf` along z, under a ceiling at `ceil` and a roof `roof`
+ * `wall` thick, the front's outer face bulging `bulge` more at its middle as a low apron `apron` high;
+ * the slit from `sill` to `sill + slit` over the floor, ±`slitHalf` along z (the gun at the slit's
+ * inner face looks down 29° over the wall and the apron: the beach to the seawall), under a
+ * ceiling at `ceil` and a roof `roof`
  * thick, its visor out `visor` past the front. A door `door` wide and `doorH` high in the back wall
  * opens into a passage `passage[0]` m either side of its line, climbing `passage[2]` m a metre to x
  * `passage[1]`, where the trench runs. The lattice is level at the floor over `flat` (x0, x1, |z|).
@@ -116,8 +118,9 @@ export const CASEMATE = {
   inside: [-3, 5, 5],
   wall: 0.8,
   bulge: 0.8,
-  sill: 1.1,
-  slit: 0.7,
+  sill: 0.95,
+  slit: 0.8,
+  apron: 0.35,
   slitHalf: 4,
   ceil: 2.5,
   roof: 0.6,

@@ -18,6 +18,8 @@ export interface Cove {
   smokes: number[][];
   /** The dry sand's colour and the litter's under the trees (client/landfall/data.ts PALE, LITTER). */
   sand: [Vec3, Vec3];
+  /** Where the litter's colour starts on the ground, x (absent: the hand-made map's first trees): the landing's hill (beachhead/). */
+  litter?: number;
   /** The sea: its colour in the shallows, out deep, and what a metre of it takes of red, green and blue (water.ts WATER). */
   sea: [Vec3, Vec3, Vec3];
   /** A forest seed's clearings and paths, both halves (forest.ts WALKED's form): absent, the hand-made glade and paths. */

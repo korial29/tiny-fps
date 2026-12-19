@@ -9,7 +9,7 @@ import { mapOf, MAPS } from '../maps';
 import { missingRacks } from '../mapcheck/racks';
 import { canStand } from '../physics/collision';
 import { trace } from '../relief';
-import { build } from '../world';
+import { build, ray } from '../world';
 import { BUNKERS, FRAME, GULLIES, MID, POST } from './frame';
 import { gy } from './ground';
 import { BEACHHEAD } from './level';
@@ -89,12 +89,27 @@ describe('the landing (the user, 2026-12-19)', () => {
   it('puts each gun in its slit over the sea, facing it, and the zones on their ground', () => {
     for (const [k, b] of A.bunkers.entries()) {
       const [x, , z, yaw] = b.gun;
-      expect([x, z]).toEqual([BUNKERS[k][0] - 2.4, BUNKERS[k][1]]);
+      expect([x, z]).toEqual([BUNKERS[k][0] - 3, BUNKERS[k][1]]);
       // Facing -x: forward(yaw) is (-sin yaw, -cos yaw).
       expect(-Math.sin(yaw)).toBeCloseTo(-1);
       expect(Math.abs(b.zone.at[1] - gy(b.zone.at[0], b.zone.at[2]))).toBeLessThan(1e-4);
     }
     expect(A.summit.at).toEqual([POST[0], gy(POST[0], POST[1]), POST[1]]);
+  });
+
+  it("lets each gun look out over its slit's sill and apron at the beach down to the seawall", () => {
+    for (const { gun } of A.bunkers) {
+      const o: [number, number, number] = [gun[0], gun[1], gun[2]];
+      for (const x of [40, 55, 71]) {
+        for (const dz of [-20, -10, 0, 10, 20]) {
+          const to = [x, gy(x, gun[2] + dz) + 0.5, gun[2] + dz];
+          const d = to.map((v, i) => v - o[i]);
+          const l = Math.hypot(...d);
+          // Out of the casemate: nothing of its own within 4 m.
+          expect(ray(world, o, d.map(v => v / l) as [number, number, number], 4), `${to}`).toBe(4);
+        }
+      }
+    }
   });
 
   it('keeps the seawall climbable: a runner jumps and gets over it', () => {

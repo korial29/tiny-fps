@@ -1,0 +1,264 @@
+// The tactics layer over the page's room (lot 1, 2026-12-19): the squads and their orders
+// (Room.orders, src/shared/bot/order.ts), the control points and the 120 s count, no respawn, the
+// enemy commander, and the hero driven by a bot of his squad while the tactics view is on. Run
+// after each room tick (main.ts wraps Room.tick); no DOM.
+import { Bot } from '../../src/shared/bot';
+import type { Seen, Sight } from '../../src/shared/bot';
+import { TICK_HZ } from '../../src/shared/constants/core';
+import { ashore, navOf } from '../../src/shared/nav';
+import type { Vec3 } from '../../src/shared/nav';
+import type { Room } from '../../src/shared/room';
+import { EV } from '../../src/shared/types';
+import type { PlayerState } from '../../src/shared/types';
+import { command } from './commander';
+import { COMMAND_EVERY, HELD_DOWN, POINT_R, WIN_HOLD } from './data';
+import { capture, majority, pointsOf, winnerOf } from './points';
+import type { Point } from './points';
+import { centreOf, ordersOf, squadsOf } from './squads';
+import type { Command, Squad } from './squads';
+
+/** Ticks between two refreshes of the fighters' orders (a follower's ring moves with the hero). */
+const REFRESH = 15;
+/** The hero's bot's skill (the room's bots play at 4 on this page). */
+const SKILL = 4;
+
+type Player = ReturnType<Room['players']>[number];
+
+export const createTactics = (room: Room, map: string) => {
+  let squads: Squad[] = [];
+  let points: Point[] = pointsOf(map, room.world);
+  const held = [0, 0];
+  let winner = -1;
+  const dead = new Set<number>();
+  let hero: number | undefined;
+  let heroBot: Bot | undefined;
+  let possessed = false;
+  let ticks = 0;
+  let over = false;
+  let ready = false;
+  /** Each enemy squad's point, so that the commander's orders do not start a march afresh. */
+  const goingTo = new Map<Squad, number | undefined>();
+
+  let byId = new Map<number, Player>();
+  const alive = (id: number): PlayerState | undefined => {
+    const p = byId.get(id)?.state;
+    return p && !p.down ? p : undefined;
+  };
+  const heroTeam = () => (hero === undefined ? 0 : (byId.get(hero)?.info.team ?? 0));
+
+  /** The fighters' orders afresh from their squads' commands. */
+  const refresh = () => {
+    room.orders.clear();
+    for (const sq of squads) {
+      const led = possessed && hero !== undefined && sq.ids.includes(hero);
+      const s: Squad = led ? { ...sq, command: { kind: 'follow', lead: hero! } } : sq;
+      for (const [id, o] of ordersOf(room.world, s, alive, led ? hero : undefined)) {
+        room.orders.set(id, o);
+      }
+    }
+  };
+
+  /** Everyone up and placed afresh, the points neutral, the count at 0, every squad holding. */
+  const reset = () => {
+    byId = new Map(room.players().map(p => [p.info.id, p]));
+    points = pointsOf(map, room.world);
+    held.fill(0);
+    winner = -1;
+    dead.clear();
+    goingTo.clear();
+    squads = squadsOf(
+      room.players().map(p => ({ id: p.info.id, team: p.info.team, state: p.state })),
+      hero,
+    );
+    refresh();
+  };
+
+  /** The squads made from the room's players, each fighter given his squad's class, and the match restarted. */
+  const setup = (heroId: number) => {
+    hero = heroId;
+    heroBot = new Bot(heroId, SKILL);
+    squads = squadsOf(
+      room.players().map(p => ({ id: p.info.id, team: p.info.team, state: p.state })),
+      hero,
+    );
+    for (const sq of squads) {
+      for (const id of sq.ids) {
+        const p = room.players().find(q => q.info.id === id)!;
+        p.info = { ...p.info, role: sq.role };
+      }
+    }
+    room.roster();
+    room.restart(room.players());
+    reset();
+    ready = true;
+  };
+
+  /** The enemy commander's look at the field: each of its squads toward its point. */
+  const commandEnemy = () => {
+    const team = 1 - heroTeam();
+    const mine = squads.filter(s => s.team === team);
+    const runners = room.players().map(p => ({ team: p.info.team, ...p.state }));
+    const to = command(
+      team,
+      points,
+      runners,
+      mine.map(s => centreOf(s, alive)),
+    );
+    mine.forEach((sq, k) => {
+      const i = to[k];
+      if (i !== undefined && goingTo.get(sq) !== i) {
+        goingTo.set(sq, i);
+        sq.command = { kind: 'move', at: points[i].at };
+      }
+    });
+  };
+
+  /** After each room tick. */
+  const after = () => {
+    if (!ready) {
+      return;
+    }
+    if (room.ctf.over) {
+      over = true;
+      return;
+    }
+    if (over) {
+      // The end screen is over: the room put everyone back at a spawn for a new match.
+      over = false;
+      reset();
+    }
+    ticks++;
+    const players = room.players();
+    byId = new Map(players.map(p => [p.info.id, p]));
+    // No respawn: a fighter down stays down, and one the kill floor put back at a spawn is out too.
+    for (const p of players) {
+      if (p.state.down > 0 || p.state.ev & EV.RESPAWN) {
+        dead.add(p.info.id);
+      }
+      if (dead.has(p.info.id)) {
+        p.state.down = Math.max(p.state.down, HELD_DOWN);
+      }
+    }
+    // The hero's class, should his page's profile send another one.
+    const me = hero === undefined ? undefined : byId.get(hero);
+    const role = squads.find(s => s.ids.includes(hero!))?.role;
+    if (me && role !== undefined && me.info.role !== role) {
+      me.info = { ...me.info, role };
+      room.roster();
+    }
+    const runners = players.map(p => ({ team: p.info.team, ...p.state }));
+    capture(points, runners, 1 / TICK_HZ);
+    const m = majority(points);
+    if (m >= 0) {
+      held[m] = Math.min(WIN_HOLD, held[m] + 1 / TICK_HZ);
+    }
+    const up = [0, 1].map(t => players.filter(p => p.info.team === t && !p.state.down).length);
+    winner = winnerOf(held, up);
+    // The game's score bar shows the seconds held; the winner's at WIN_HOLD ends the match (Rules.scoreLimit).
+    room.ctf.score = [Math.floor(held[0]), Math.floor(held[1])];
+    if (winner >= 0) {
+      room.ctf.score[winner] = WIN_HOLD;
+    }
+    if (ticks % (COMMAND_EVERY * TICK_HZ) === 1) {
+      commandEnemy();
+    }
+    if (ticks % REFRESH === 0) {
+      refresh();
+    }
+  };
+
+  /** The hero's input while the tactics view is on: his squad's bot plays him. */
+  const heroIntent = () => {
+    if (!ready || possessed || hero === undefined || !heroBot || room.ctf.over) {
+      return undefined;
+    }
+    const me = byId.get(hero);
+    if (!me) {
+      return undefined;
+    }
+    const seen = (q: Player): Seen => ({
+      id: q.info.id,
+      team: q.info.team,
+      state: q.state,
+      ...(q.bot ? { bot: true } : {}),
+    });
+    const order = room.orders.get(hero);
+    const sight: Sight = {
+      me: seen(me),
+      others: [...byId.values()].filter(q => q !== me).map(seen),
+      flags: room.ctf.flags,
+      world: room.world,
+      balls: room.balls,
+      clouds: room.clouds,
+      kit: room.kit(me),
+      squad: room.squads[me.info.team],
+      ...(order ? { order } : {}),
+    };
+    return heroBot.think(sight);
+  };
+
+  /** Where an order lands: a control point clicked near is the point itself, else the nav's floor. */
+  const landing = (hit: Vec3): Vec3 => {
+    const p = points.find(
+      q =>
+        Math.hypot(q.at[0] - hit[0], q.at[2] - hit[2]) < POINT_R * 1.5 &&
+        Math.abs(q.at[1] - hit[1]) < 6,
+    );
+    return p ? p.at : (ashore(navOf(room.world), room.world, hit) ?? hit);
+  };
+
+  const give = (sq: Squad, c: Command) => {
+    sq.command = c;
+    refresh();
+  };
+
+  return {
+    setup,
+    after,
+    heroIntent,
+    landing,
+    /** The hero played by hand (Tab): his squad follows him. */
+    possess(on: boolean) {
+      possessed = on;
+      if (!on && hero !== undefined) {
+        // Back to the tactics view: his squad holds where it is until told otherwise.
+        const sq = squads.find(s => s.ids.includes(hero!));
+        if (sq) {
+          this.hold(sq);
+        }
+      }
+      refresh();
+    },
+    move: (sq: Squad, at: Vec3) => give(sq, { kind: 'move', at }),
+    attack: (sq: Squad, foe: number) => {
+      const p = alive(foe);
+      if (p) {
+        give(sq, { kind: 'attack', at: [p.x, p.y, p.z], foe });
+      }
+    },
+    hold(sq: Squad) {
+      const spots = new Map<number, Vec3>();
+      for (const id of sq.ids) {
+        const p = alive(id);
+        if (p) {
+          spots.set(id, [p.x, p.y, p.z]);
+        }
+      }
+      give(sq, { kind: 'hold', spots });
+    },
+    stance(sq: Squad) {
+      sq.aggressive = !sq.aggressive;
+      refresh();
+    },
+    alive,
+    team: heroTeam,
+    hero: () => hero,
+    squads: () => squads,
+    points: () => points,
+    held: () => held,
+    winner: () => winner,
+    up: (sq: Squad) => sq.ids.filter(id => alive(id)).length,
+  };
+};
+
+export type Tactics = ReturnType<typeof createTactics>;

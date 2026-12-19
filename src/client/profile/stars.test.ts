@@ -113,7 +113,7 @@ describe('the stars in the XP events', () => {
       ev.snap(snap(240), you);
       ev.snap(snap(200), you);
       ev.frag({ t: 'frag', by: 1, who, how: 0, n: 1 }, you, () => 1, undefined, 7);
-      return ev.end({ ...end(0), win: 0 }, you);
+      return ev.end({ ...end(0), win: 0 }, you, 'assassination');
     };
     expect(run(7).stars).toEqual([
       { on: true, name: 'Mission accomplished' },
@@ -121,6 +121,13 @@ describe('the stars in the XP events', () => {
       { on: true, name: 'Officer downed by you' },
     ]);
     expect(run(8).stars.map(x => x.on)).toEqual([true, true, false]);
+  });
+  it('a ctf end message that carries a win is still ctf: the room mode decides', () => {
+    const p = createProfile(mem());
+    const ev = createXpEvents(createRun(p), p);
+    ev.snap(snap(300), you);
+    ev.snap(snap(200), you);
+    expect(ev.end({ ...end(1), win: 0 }, you, 'ctf').stars[2].name).toBe('Own capture');
   });
   it('a fast win without a capture earns the clock star', () => {
     const p = createProfile(mem());

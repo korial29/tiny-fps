@@ -47,6 +47,7 @@ import { rocketOf } from '../../shared/rocket/shells';
 import {
   isAssassinationLook,
   isFfa,
+  lookMode,
   officerId,
   offered,
   scoreLimitOf,
@@ -459,7 +460,7 @@ export const createNet = (
         top: m.top,
         win: m.win,
         // The own XP of the match and every player's rank, for the end screen.
-        xp: xp?.end(m, st.you),
+        xp: xp?.end(m, st.you, lookMode()),
         ranks: st.ranks,
       };
       // The match is over: the host takes the profile's rank now (a promotion), for the next spawn.

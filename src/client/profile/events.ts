@@ -6,6 +6,7 @@ import type { Beat } from '../play/beats';
 import { winnerOf } from '../../shared/protocol/text';
 import type { ServerText } from '../../shared/protocol/text';
 import { FLAG } from '../../shared/types';
+import type { GameMode } from '../../shared/mode';
 import type { Snapshot } from '../../shared/types';
 import { standing } from './store';
 import type { Standing } from './store';
@@ -122,17 +123,17 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
       wave = n;
     },
     /** The host's end message: settles the match and returns what the end screen shows. */
-    end(m: End, you: { id: number; team: number }): XpSummary {
+    /** `played`: the room's mode (the roster's), which decides the stars' rules where the end message cannot. */
+    end(m: End, you: { id: number; team: number }, played?: GameMode): XpSummary {
       if (m.lost === false) {
         // Survival held to the end: the last wave counts too.
         run.deed('wave');
       }
-      // Only assassination's end message names the winning team (`win`).
       const mode: StarMode = m.top
         ? 'deathmatch'
         : m.lost !== undefined
           ? 'survival'
-          : m.win !== undefined
+          : played === 'assassination'
             ? 'assassination'
             : 'ctf';
       const outcome = outcomeOf(m, you);

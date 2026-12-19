@@ -109,6 +109,15 @@ export const MID_COVER = {
 export const TURN_NEAR: Range = [182, 194];
 export const TURN_FAR: Range = [148, 166];
 export const LANE_CLEAR = 3;
+/**
+ * Room kept round the flak and rocket racks the field's sand carries (beach/camp.ts FLAKS, ROCKETS;
+ * 2026-12-18, a field once laid a lane's pack or a debris beside one): a lane's turn, where a pack
+ * lies, `pack` m off one (test/pickups.ts: 4 PACK_R), and a piece or a boulder's reach out of the
+ * square `piece` m round it (RACK_R and a margin).
+ */
+export const RACK_KEEP = { pack: 3.8, piece: 1.5 };
+/** The most a lane's turn may rise or fall a metre along z (test/routes.ts: a runner stops within a metre of it, within 20 cm of its height). */
+export const TURN_SLOPE = 0.15;
 /** The ground at a lane's turns is over DRY (the packs lie there), and under its runs over WADE (an inlet is waded, not swum: SWIM_DEPTH is 1.1). */
 export const DRY = 0.05;
 export const WADE = -0.8;

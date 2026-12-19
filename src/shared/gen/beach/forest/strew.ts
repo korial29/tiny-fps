@@ -15,8 +15,12 @@ import {
   RUIN_GAP,
   RUIN_KINDS,
   TEMPLE_GAP,
+  TERRACES,
+  TERRACE_GAP,
+  HOME_CORE,
 } from './data';
 import { span } from './temple';
+import { terrace, type Terrace } from './terrace';
 import type { Block, Layout, Quad } from './types';
 
 type Ground = (x: number, z: number) => number;
@@ -40,15 +44,30 @@ const inside = (q: Quad, [x0, z0, x1, z1]: Quad) =>
 export const offRoutes = (lanes: P2[][], q: Quad, clear = ROUTE_CLEAR) =>
   lanes.every(l => l.slice(1).every((p, i) => toSegment(q, l[i], p) >= clear));
 
-/** The ruins, palms and boulders of the plaza (but round the pyramid at `temple`) and the clearings. */
+/** The terraces, ruins, palms and boulders of the plaza (but round the pyramid at `temple`) and the clearings. */
 export const strew = (d: Draw, gy: Ground, lay: Layout, temple: Quad) => {
   const taken: Quad[] = [temple];
   const free = (q: Quad, gap: number) => taken.every((t, i) => apart(q, t, i ? gap : TEMPLE_GAP));
   // Red's side of the plaza and the clearings: each piece within one, off the line.
   const [p0, , p1, p3] = lay.plaza;
-  const areas: Quad[] = [[p0, MID + 1, p1, p3], ...lay.clearings];
+  // And the home (2026-12-18), round its flag, its spawns and its racks (HOME_CORE), which stay clear.
+  const areas: Quad[] = [[p0, MID + 1, p1, p3], ...lay.clearings, lay.home];
+  const [fx, fz] = lay.flag;
+  const [cx, cz0, cz1] = HOME_CORE;
+  taken.push([fx - cx, fz - cz0, fx + cx, fz + cz1]);
   const fits = (q: Quad, gap: number) =>
     areas.some(a => inside(q, a)) && offRoutes(lay.lanes, q) && free(q, gap);
+
+  // The terraces first (the user, 2026-12-18: platforms at different heights): the ruins keep off them.
+  const terraces: Terrace[] = [];
+  const want = d.int(TERRACES);
+  for (let tries = 0; terraces.length < want && tries < 16 * want; tries++) {
+    const t = terrace(d, gy, d.pick(areas), q => fits(q, TERRACE_GAP));
+    if (t) {
+      terraces.push(t);
+      taken.push(...t.quads);
+    }
+  }
 
   const ruins: Block[] = [];
   const weights = RUIN_KINDS.reduce((t, k) => t + k.weight, 0);
@@ -96,5 +115,5 @@ export const strew = (d: Draw, gy: Ground, lay: Layout, temple: Quad) => {
       }
     }
   }
-  return { ruins, palms, rocks };
+  return { ruins, palms, rocks, terraces };
 };

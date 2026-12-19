@@ -79,6 +79,14 @@ export const CAUSTIC_TINT = 'vec3(1.6,2.,2.2)';
 export const BEVEL = 0.2;
 export const SHADE = [0.58, 0.74];
 export const FOOT_DAMP = 0.55;
+/**
+ * A terrace's tier (the user, 2026-12-18: tops that read against the dark forest floor, not bare
+ * slabs): clean weathered stone, lighter than a strewn ruin (`shade`, of the palette's), no moss on
+ * its body; a rim course on top, `rim` m deep, out past the faces by `out`, its edges chamfered
+ * `bevel` deep and mossy (`moss`: the vertex's moss, which the stone's shader paints on what looks
+ * up, the chamfers included).
+ */
+export const TIER = { shade: 1.02, rim: 0.26, out: 0.08, bevel: 0.13, moss: 0.2 };
 /** A ruin's vertex's u (ruins.ts), below any rock's texture coordinate: granite.ts paints it as the ruins' stone. */
 export const RUIN_MARK = -1000;
 /**
@@ -141,3 +149,11 @@ export const STEEL_DOWN = Math.PI;
 /** The wood's grain strokes a plank (each 0.4 to 1.1 m long) and its knots a tile (rings of 6 and 9.5 cm round a dark core, within its 25 cm plank). */
 export const [GRAIN_STROKES, KNOTS] = [2, 2];
 export const KNOT_RINGS = [0.06, 0.095];
+
+/**
+ * The court round a forest seed's flag (the user, 2026-12-18: the flags in the forest): the same
+ * slabs from `inner` to `outer` metres of it (half sides; two and four slabs of FLAG.side), on its
+ * home's level floor; none on the base's painted square (render/vision.ts zones(), 4.2 m), which
+ * lies on the ground.
+ */
+export const COURT = { inner: 4.4, outer: 8.8 };

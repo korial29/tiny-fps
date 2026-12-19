@@ -47,9 +47,9 @@ const drawn = (s: Sand, x: number, d: number, base: number): number => {
   return h;
 };
 
-/** The height of a generated beach's ground at a lattice node. */
+/** The height of a generated beach's ground at a lattice node, brought level on `flats` too (a forest seed's homes, FLATS' form). */
 export const groundOf =
-  (s: Sand) =>
+  (s: Sand, flats: readonly number[][] = []) =>
   (x: number, z: number): number => {
     // On the field the centre line's nodes take their neighbours' height: the mirrored sand is
     // level across the line, with no crest where a runner stops short of a lane's end (field.ts).
@@ -62,5 +62,5 @@ export const groundOf =
     hand += furrow(x, d);
     hand += mound(x, d);
     const h = k > 0 ? hand + k * (drawn(s, x, d, base) - hand) : hand;
-    return level(h, x, d, KEPT);
+    return level(h, x, d, flats.length ? [...KEPT, ...flats] : KEPT);
   };

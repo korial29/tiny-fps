@@ -26,4 +26,8 @@ export interface Cove {
   ruins?: number[][];
   /** A forest seed's plaza round its pyramid (x0, z0, x1, z1): client/landfall/flagstones.ts lays its broken flagstones. */
   plaza?: [number, number, number, number];
+  /** A forest seed's terraces' tiers, both halves, among `ruins` too (ruins' form): ruins.ts draws them with a rim course. */
+  terraces?: number[][];
+  /** A forest seed's flags, both halves (x, z): flagstones.ts paves a court round each base's square. */
+  courts?: [number, number][];
 }

@@ -115,7 +115,13 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] 
   const back = new Int32Array(n).fill(-1);
   const at = new Float64Array(2 * n);
   const done = new Uint8Array(n);
-  const h = (i: number) => flat(at[2 * i], at[2 * i + 1], b[0], b[2]) / PACE;
+  // On a map that asks for it (WorldDef.routed), the estimate never exceeds the true cost (A*): with
+  // a preferred route, its links cost 1/OTHER of a run, so a metre may cost that little. Over the
+  // plain pace, the search never took a route that bends away from the goal: on generated Landfall's
+  // forest, 1.29 captures a match, 4.71 with it. The other maps keep the plain pace (the user,
+  // 2026-12-19, #934): on hand-made Landfall it cost 3.08 -> 2.25 captures.
+  const least = prefer < 0 || !w.def.routed ? PACE : PACE * OTHER;
+  const h = (i: number) => flat(at[2 * i], at[2 * i + 1], b[0], b[2]) / least;
   g[s] = flat(a[0], a[2], sp[0], sp[2]) / PACE;
   [at[2 * s], at[2 * s + 1]] = [sp[0], sp[2]];
   f[s] = g[s] + h(s);

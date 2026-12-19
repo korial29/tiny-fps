@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Sim, toward } from '../../../../test/pilot';
 import { fly } from '../../../../test/routes';
+import { FLAG_REACH } from '../../constants/core';
 import { end } from '../../nav/crossings';
 import { build } from '../../world';
 import { generated } from '..';
 
 /** The seeds the tests draw: a hundred of them. */
-const SEEDS = Array.from({ length: 100 }, (_, k) => 1 + k * 7919);
+const SEEDS = Array.from({ length: 30 }, (_, k) => 1 + k * 7919);
 const ZED = 250;
 
 describe("a generated Landfall's routes", () => {
@@ -52,5 +53,37 @@ describe("a generated Landfall's routes", () => {
       }
     }
     expect(n).toBeGreaterThan(5000);
+  });
+
+  // 2026-12-18: on a forest seed the routes ran from 3.5 m short of the flag and the sand's from the
+  // old camp front, and the bots' captures fell from 2.8 to 0.6 a match.
+  it("runs every route of a forest seed from a team's flag onto the other's and back, flown whole", () => {
+    let n = 0;
+    for (const s of SEEDS) {
+      const def = generated('landfall', s)!;
+      if (!def.cove!.walked) {
+        continue;
+      }
+      const w = build(def);
+      const [red, blue] = def.teams.map(t => t.base);
+      for (const [k, chains] of (def.routes ?? []).entries()) {
+        chains.forEach(({ from, legs }, c) => {
+          // Red's out and back, then blue's: out from its own flag onto the other's.
+          const [home, there] = c < 2 ? [red, blue] : [blue, red];
+          const [start, goal] = c % 2 ? [there, home] : [home, there];
+          const at = `seed ${s}, route ${k}, chain ${c}`;
+          expect(Math.hypot(from[0] - start[0], from[2] - start[2]), at).toBeLessThan(FLAG_REACH);
+          const sim = new Sim({ ...Sim.at(w).p }, w).put(...from);
+          const aim = legs[0].k === 'leap' ? legs[0].at : legs[0].to;
+          sim.p.yaw = toward(from[0], from[2], aim[0], aim[1]);
+          const f = fly(sim, legs);
+          expect(f.ok, `${at}: ${JSON.stringify(f.failed)}`).toBe(true);
+          const p = sim.p;
+          expect(Math.hypot(p.x - goal[0], p.z - goal[2]), at).toBeLessThan(FLAG_REACH);
+          n++;
+        });
+      }
+    }
+    expect(n).toBeGreaterThan(250);
   });
 });

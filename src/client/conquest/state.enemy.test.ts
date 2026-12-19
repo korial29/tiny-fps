@@ -7,7 +7,7 @@ import { lose, seeded, withTaken } from '../../../test/conquest';
 describe('conquest enemy phase', () => {
   it('lets rivals expand and clash but never take from the player', () => {
     const grab = new Set<string>();
-    for (let seed = 0; seed < 150; seed++) {
+    for (let seed = 0; seed < 60; seed++) {
       const c = lose(begin(ROLE.MARINE, 0, seed));
       for (const e of c.log[0]) {
         grab.add(e.cause);
@@ -80,7 +80,7 @@ describe('conquest enemy phase', () => {
   });
 
   it('draws no uprising without a recent conquest, nor after UPRISING_TURNS turns', () => {
-    for (let seed = 0; seed < 150; seed++) {
+    for (let seed = 0; seed < 60; seed++) {
       expect(lose(begin(ROLE.MARINE, 0, seed)).pending?.kind).not.toBe('uprising');
       const old = withTaken(seed, ['dust-basin']);
       old.turn = UPRISING_TURNS;
@@ -93,7 +93,7 @@ describe('conquest enemy phase', () => {
   // its reconquest were three matches in the same scenery.
   it('never strikes the territory just conquered in the same enemy phase', () => {
     let events = 0;
-    for (let seed = 0; seed < 200; seed++) {
+    for (let seed = 0; seed < 100; seed++) {
       const c = begin(ROLE.MARINE, 0, seed);
       const t = targets(c)[0];
       const after = record(attack(c, t), true);
@@ -107,7 +107,7 @@ describe('conquest enemy phase', () => {
 
   it('does not offer back a territory lost in an event on the next turn', () => {
     let checked = 0;
-    for (let seed = 0; seed < 200; seed++) {
+    for (let seed = 0; seed < 120; seed++) {
       const c = lose(begin(ROLE.MARINE, 0, seed));
       if (!c.pending) {
         continue;

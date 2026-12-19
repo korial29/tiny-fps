@@ -4,7 +4,11 @@
 // (z 127..199 on red's side), its boulders, debris, palms and the lagoon's islets are drawn. Blue's
 // flag is at (60, 1.3, 39), its camp's sand level at y 1.25. Never moved to flatter a result; add a
 // camera under a new name instead. A forest seed (1 in 3) moves the play inland: a plaza round a
-// pyramid in ruins at x 118..148 on the centre line, clearings and paths on red's side.
+// pyramid in ruins at x 118..148 on the centre line, clearings and paths on red's side. Since
+// 2026-12-18 (two seeds in three inland) a forest seed's flags and spawns stand in a home clearing
+// of each half, about x 100..125, z 180..210 on red's (seed 3: red's flag at 114, 3.26, 191, blue's
+// at z 59), and terraces of three tiers stand in its clearings and plaza. The new cameras below are
+// set on seed 3 (`--seed 3`); seed 1 is a beach seed since then.
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 
 export default {
@@ -21,6 +25,18 @@ export default {
     // over the forest floor (about 4.5 m there), looking at the pyramid on the centre line. On a
     // beach seed, the forest's mass.
     clearing: free([121, 6.3, 141], [139, 7, 125], 75),
+    // High over the strand, west of the centre line, down onto the forest: both homes' flags (a
+    // forest seed's, z 59 and 191 on seed 3), the plaza and the clearings between.
+    flags: free([55, 95, 125], [116, 0, 125], 80),
+    // In red's home clearing at eye height (1.7 m over its level floor, 3.26 m on seed 3), behind
+    // its spawns, looking past the flag down the link to the first clearing.
+    home: free([114, 4.96, 200], [114, 4.2, 170], 75),
+    // The same in seed 2's home (x 101.5..124.5, z 176.5..195.5, its floor 3.44 m, red's flag at
+    // 113, 184): `home` is seed 3's and stands in seed 2's trees.
+    home_b: free([113, 5.14, 193.5], [113, 4.4, 160], 75),
+    // Standing on the top tier of seed 3's terrace in the deeper clearing (its top 8.125 m at
+    // x 145.75, z 175.6), looking down its tiers toward the plaza.
+    tier: free([145.75, 9.83, 176.3], [145.75, 5, 158], 75),
   },
   defaults: ['wide', 'along', 'camp_blue', 'clearing'],
 };

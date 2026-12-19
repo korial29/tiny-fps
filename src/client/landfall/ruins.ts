@@ -12,7 +12,7 @@ import { unit, type Vec3 } from '../mesh';
 import { ease } from '../shape/ease';
 import { quad } from '../shape/emit';
 import type { Cove } from '../../shared/beach/cove';
-import { BEVEL, FOOT_DAMP, RUIN_MARK, SHADE } from './data';
+import { BEVEL, FOOT_DAMP, RUIN_MARK, SHADE, TIER } from './data';
 
 /**
  * One block from lo to hi, its edges cut at 45 degrees `c` deep (at most a third of its thinnest
@@ -86,13 +86,27 @@ export const tint = (sand?: number[]) => {
   };
 };
 
-/** The ruins' blocks (x0, y0, z0, x1, y1, z1), as WorldDef.cove.ruins lists them, in the renderer's format. */
+/** The ruins' blocks (x0, y0, z0, x1, y1, z1), as WorldDef.cove.ruins lists them, in the renderer's format; a terrace's tiers with their rim course. */
 export const ruins = (cove?: Cove): number[] => {
   const o: number[] = [];
   const { warm, dark } = tint(cove?.sand?.[0]);
-  (cove?.ruins ?? []).forEach(([x0, y0, z0, x1, y1, z1], s) => {
-    const shade = dark * (SHADE[0] + (SHADE[1] - SHADE[0]) * hash(s, 3, 47));
-    block(o, [x0, y0, z0], [x1, y1, z1], BEVEL, shade, [warm, hash(s, 4, 47)]);
+  const key = (b: number[]) => b.map(v => v.toFixed(4)).join();
+  const tiers = new Set((cove?.terraces ?? []).map(key));
+  (cove?.ruins ?? []).forEach((b, s) => {
+    const [x0, y0, z0, x1, y1, z1] = b;
+    if (!tiers.has(key(b))) {
+      const shade = dark * (SHADE[0] + (SHADE[1] - SHADE[0]) * hash(s, 3, 47));
+      block(o, [x0, y0, z0], [x1, y1, z1], BEVEL, shade, [warm, hash(s, 4, 47)]);
+      return;
+    }
+    // The tier's body to under its rim, clean stone; the rim course over it, out past its faces.
+    const shade = dark * TIER.shade * (0.95 + 0.1 * hash(s, 3, 48));
+    const { rim, out, bevel, moss } = TIER;
+    block(o, [x0, y0, z0], [x1, y1 - rim, z1], BEVEL, shade, [warm, 0]);
+    block(o, [x0 - out, y1 - rim, z0 - out], [x1 + out, y1, z1 + out], bevel, shade * 1.12, [
+      warm,
+      moss * (0.8 + 0.4 * hash(s, 4, 48)),
+    ]);
   });
   return o;
 };

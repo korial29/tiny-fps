@@ -3,6 +3,7 @@
 // debris the crash strewed, clumps of palms) and the islets in the lagoon, each drawn for the seed
 // and kept apart. Blue's is the mirror (index.ts). No DOM, no Node API.
 import { box, part, type Part } from '../../beach/boxes';
+import { FLAKS, ROCKETS } from '../../beach/camp';
 import { MID, METAL, ORANGE, STEEL, WOOD, YELLOW, ZED } from '../../beach/constants';
 import { CELL, NODE } from '../../beach/ground';
 import type { Draw, Range } from '../random';
@@ -38,6 +39,8 @@ import {
   KINDS,
   LANE_CLEAR,
   PIECE_GAP,
+  RACK_KEEP,
+  TURN_SLOPE,
   ROCK_H,
   CAMP_FRONT,
   ROCK_R,
@@ -96,11 +99,13 @@ const turn = (d: Draw): P2 => {
   return [(1 - t * t) / (1 + t * t), (s * 2 * t) / (1 + t * t)];
 };
 const twin = ([x0, z0, x1, z1]: Quad): Quad => [x0, ZED - z1, x1, ZED - z0];
+/** The racks on the field's sand, red's (x, z). */
+const RACKS = [FLAKS, ROCKETS].map(([x, , z]) => [x, z]);
 const apart = (a: Quad, b: Quad, gap: number) =>
   a[0] - gap >= b[2] || b[0] - gap >= a[2] || a[1] - gap >= b[3] || b[1] - gap >= a[3];
 
 /** The lanes, west to east, each drawn until its turns are dry and its runs no deeper than a wade; none when one never is. */
-const lanes = (d: Draw, gy: Ground, ranges: Range[]): P2[][] | undefined => {
+const lanes = (d: Draw, gy: Ground, ranges: Range[], from: P2[]): P2[][] | undefined => {
   const out: P2[][] = [];
   for (const range of ranges) {
     let lane: P2[] | undefined;
@@ -108,17 +113,26 @@ const lanes = (d: Draw, gy: Ground, ranges: Range[]): P2[][] | undefined => {
       // The turns on the lattice's nodes: the ground there is the node's, and its twin's the same.
       const node = (r: Range, base: number) => base + CELL * Math.round((d.step(r) - base) / CELL);
       const l: P2[] = [
-        START as P2,
+        ...from,
         [node(range, 0), node(TURN_NEAR, NODE)],
         [node(range, 0), node(TURN_FAR, NODE)],
         [d.step(range), MID],
       ];
+      const turns = l.slice(-3);
       // The turns on dry sand, where the packs lie; the runs between may wade an inlet.
       // The point on the line not on a crest of the mirrored sand: a runner stops within a metre of
       // it, within 20 cm of its height (test/routes.ts).
-      const [cx, cz] = l[3];
+      const [cx, cz] = l[l.length - 1];
       let dry =
         l.slice(1).every(([x, z]) => gy(x, z) > DRY) &&
+        turns.every(([x, z]) =>
+          RACKS.every(([rx, rz]) => Math.hypot(x - rx, z - rz) >= RACK_KEEP.pack),
+        ) &&
+        // Nor the turns on a steep dune's side along the lane (2026-12-18: a runner stopped 0.4 m
+        // short of one stood 0.21 m under it).
+        turns
+          .slice(0, 2)
+          .every(([x, z]) => Math.abs(gy(x, z + 1) - gy(x, z - 1)) < 2 * TURN_SLOPE) &&
         Math.abs(gy(cx, cz) - gy(cx, cz - 1)) < 0.12;
       for (let i = 1; i < l.length && dry; i++) {
         const n = Math.ceil(Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]));
@@ -141,10 +155,19 @@ const lanes = (d: Draw, gy: Ground, ranges: Range[]): P2[][] | undefined => {
   return out;
 };
 
-/** A field drawn on the ground `gy`, clear of the lanes and of `extra` routes (a forest seed's); none when its lanes find no dry way. */
-export const field = (d: Draw, gy: Ground, extra: P2[][] = []): Field | undefined => {
+/**
+ * A field drawn on the ground `gy`, clear of the lanes and of `extra` routes (a forest seed's), its
+ * lanes from `from` (a forest seed's flag and its home's path, else the camp's front); none when
+ * its lanes find no dry way.
+ */
+export const field = (
+  d: Draw,
+  gy: Ground,
+  extra: P2[][] = [],
+  from: P2[] = [START as P2],
+): Field | undefined => {
   const slot = d.pick(SET_SLOTS);
-  const ways = lanes(d, gy, slot.lanes);
+  const ways = lanes(d, gy, slot.lanes, from);
   if (!ways) {
     return undefined;
   }
@@ -154,7 +177,9 @@ export const field = (d: Draw, gy: Ground, extra: P2[][] = []): Field | undefine
     segments.every(
       ([a, b]) => quadToSegment(q, a, b) >= clear && quadToSegment(twin(q), a, b) >= clear,
     );
-  const taken: Quad[] = [];
+  // The racks' ground taken first: nothing of the field's stands in their circles.
+  const k = RACK_KEEP.piece;
+  const taken: Quad[] = RACKS.map(([x, z]): Quad => [x - k, z - k, x + k, z + k]);
   const free = (q: Quad, gap: number) =>
     taken.every(t => apart(q, t, gap) && apart(twin(q), t, gap));
   const inField = (x: number, z: number) =>

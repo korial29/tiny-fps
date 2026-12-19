@@ -1,9 +1,11 @@
 // A conquest's moves: the player's turn, its fight, the enemy phase. Pure: every move returns a
 // new Conquest, and the page saves it (store.ts).
-import { generator } from '../../shared/gen/registry';
+import { generator, routable } from '../../shared/gen/registry';
+import { mapOf } from '../../shared/maps';
 import { hash } from '../../shared/maths/hash';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
 import { VIP_DOWNS } from '../../shared/vip/data';
+import { ESCORT_TIME } from '../../shared/vip/data';
 import type { GameMode } from '../../shared/mode';
 import type { Rules } from '../../shared/types';
 import { won } from './outcome';
@@ -185,11 +187,12 @@ export const record = (c0: Conquest, win: boolean, stars = 0): Conquest => {
     }
     expand(c);
     // The announced event strikes if it still stands; none then. A save without one draws it now.
-    const ev = c0.forecast
+    const forecast = c0.forecast
       ? stands(c, c0.forecast, p.territory)
         ? { ...c0.forecast }
         : undefined
       : event(c, p.territory);
+    const ev = forecast && routedOr(c, forecast);
     c.forecast = undefined;
     if (ev) {
       c.phase = 'fight';
@@ -302,6 +305,23 @@ const spreadOf = (c: Conquest): number[] =>
 export const isCapital = (p: Pending): boolean =>
   p.kind == 'attack' && p.enemy !== undefined && CAPITAL[p.enemy] == p.territory;
 
+/**
+ * `p` with its mode settled for the map it plays: an uprising's escort needs a nav route between the
+ * flag stands on the territory's map (the generated variant of its seed, else the hand-made one),
+ * and plays deathmatch where there is none (data.ts POOLS). Called when the Pending is made, with
+ * the state it will be played from, so a reloaded page replays the same match.
+ */
+const routedOr = (c: Conquest, p: Pending): Pending => {
+  if (p.mode != 'escort') {
+    return p;
+  }
+  const region = regionOf(p.territory);
+  const seeded = !MAIN.has(p.territory) && generator() !== undefined;
+  return routable(mapOf(region, p.mode, seeded ? seedOf(c, p) : undefined))
+    ? p
+    : { ...p, mode: 'deathmatch' };
+};
+
 /** The score that wins a match, by mode (survival has waves instead). */
 const LIMITS: Record<GameMode, number> = {
   ctf: CAPTURES,
@@ -310,6 +330,12 @@ const LIMITS: Record<GameMode, number> = {
   zone: ZONE_HOLD,
   assassination: OFFICER_DOWNS,
   escort: VIP_DOWNS,
+};
+
+/** The clock of the modes whose own rules set one (the others play MATCH_TIME). */
+const TIMES: Partial<Record<GameMode, number>> = {
+  assassination: ASSASSINATION_TIME,
+  escort: ESCORT_TIME,
 };
 
 /** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */
@@ -336,7 +362,7 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
         ? { waves: SURVIVE_WAVES }
         : {
             scoreLimit: LIMITS[p.mode],
-            timeLimit: p.mode == 'assassination' ? ASSASSINATION_TIME : MATCH_TIME,
+            timeLimit: TIMES[p.mode] ?? MATCH_TIME,
           }),
     }
   );

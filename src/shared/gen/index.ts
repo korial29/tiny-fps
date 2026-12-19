@@ -7,6 +7,8 @@ import { KEPT, SEEDS } from './data';
 import { highlineOf } from './highline';
 import { moonOf } from './moon';
 import { seraphOf } from './seraph';
+import { extracted, routeOf } from '../vip/route';
+import { build } from '../world';
 import { faults } from './validate';
 
 /** The generator of each map key that has one: a seed's map, unchecked, or none. */
@@ -44,4 +46,20 @@ export const generated = (key: string, seed: number): WorldDef | undefined => {
   }
   kept.set(at, def);
   return def;
+};
+
+const ways = new WeakMap<WorldDef, boolean>();
+
+/**
+ * Whether the nav has a way from the first team's flag stand to the second's, where escort's VIP is
+ * out (vip/route.ts), memoised by map: building a world and its nav costs.
+ */
+export const routed = (def: WorldDef): boolean => {
+  let ok = ways.get(def);
+  if (ok === undefined) {
+    const r = routeOf(build(def));
+    ok = extracted(r, r.points.at(-1)!);
+    ways.set(def, ok);
+  }
+  return ok;
 };

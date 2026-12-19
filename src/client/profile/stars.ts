@@ -2,7 +2,7 @@
 // decided at its end from what the client saw of the own player. No DOM.
 import type { Outcome } from './run';
 
-export type StarMode = 'ctf' | 'deathmatch' | 'survival' | 'assassination';
+export type StarMode = 'ctf' | 'deathmatch' | 'survival' | 'assassination' | 'escort';
 
 /** Three stars: the first for the win, the other two by mode. */
 export type Stars = readonly [boolean, boolean, boolean];
@@ -17,6 +17,8 @@ export interface StarInput {
   caps: number;
   /** The times the own player downed the defenders' officer himself (assassination): the kill feed's frag on him. */
   officerDowns: number;
+  /** The times the VIP went down (escort): the end message's blue score. */
+  vipDowns: number;
   /** How many times the own player went down. */
   deaths: number;
 }
@@ -36,6 +38,8 @@ export const STAR_NAMES: Record<StarMode, readonly [string, string, string]> = {
   deathmatch: ['Mission accomplished', 'Won in half the time', 'Two deaths at most'],
   survival: ['Waves held', 'One fall at most', 'Never down'],
   assassination: ['Mission accomplished', 'Won in half the time', 'Officer downed by you'],
+  // Escort's second star is the VIP never downed, the clock's the third (the user, 2026-12-19).
+  escort: ['Mission accomplished', 'VIP never downed', 'Won in half the time'],
 };
 
 /** The bit mask of star flags, the first star the lowest bit (conquest/stars.ts keeps it per territory). */
@@ -52,6 +56,9 @@ export const starsOf = (i: StarInput): Stars => {
   }
   const quick =
     i.elapsed !== undefined && i.limit !== undefined && i.elapsed < i.limit * QUICK_SHARE;
+  if (i.mode == 'escort') {
+    return [true, i.vipDowns == 0, quick];
+  }
   return [
     true,
     quick,

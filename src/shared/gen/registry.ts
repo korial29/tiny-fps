@@ -10,12 +10,23 @@ import type { WorldDef } from '../world';
 /** A key's map drawn from a seed (gen/index.ts generated()): none for a key with no generator or no seed that passes. */
 export type Generated = (key: string, seed: number) => WorldDef | undefined;
 
-const table: { generated?: Generated } = {};
+/** Whether a map has a nav route from the first team's flag stand to the second's (escort, vip/route.ts). */
+export type Routed = (def: WorldDef) => boolean;
 
-/** Puts the generator in the table: the chunk's, or the tests' setup's. */
-export const register = (g: Generated): void => {
+const table: { generated?: Generated; routed?: Routed } = {};
+
+/** Puts the generator, and the route check that rides in its chunk, in the table: the chunk's, or the tests' setup's. */
+export const register = (g: Generated, routed?: Routed): void => {
   table.generated = g;
+  table.routed = routed;
 };
+
+/**
+ * Whether escort can be played on `def` (the conquest's uprising draw): the chunk's check, which
+ * reads the nav; true while the chunk is out, where only the hand-made maps are drawn (and every one
+ * of them has a route, gen/route.test.ts).
+ */
+export const routable: Routed = def => table.routed?.(def) ?? true;
 
 /** The registered generator; none until the chunk is in. */
 export const generator = (): Generated | undefined => table.generated;

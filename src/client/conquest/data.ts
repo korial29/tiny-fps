@@ -245,7 +245,7 @@ export const BOTS: Readonly<Record<GameMode, readonly number[]>> = {
   survival: [8, 8, 8], // 3 allies against the waves, always
   zone: [4, 6, 8], // king of the hill, two teams as in capture the flag
   assassination: [4, 6, 8], // two teams, the officer among the defenders
-  escort: [4, 6, 8], // two teams, the VIP among the escorts; no conquest pool offers it yet
+  escort: [4, 6, 8], // two teams, the VIP among the escorts (the uprising's, in teams)
 };
 
 /**
@@ -267,9 +267,16 @@ export const LOOK_TRIES = 16;
  * rival's team guarding him. A capital never plays it: two gold bots, the champion and the officer,
  * would be confusing. The draw is seeded and never gives the mode of the conquest's previous match
  * when the pool has another (Conquest.lastMode).
+ * Step 3 of escort (the user, 2026-12-18; details by the main session on his delegation,
+ * 2026-12-19): an uprising draws deathmatch or escort, the player on team 0 with the VIP, a bot of
+ * his, to walk to the rebels' base (ESCORT_TIME, 3 downs). Escort needs a nav route between the
+ * flag stands (the generated maps' and the hand-made ones'): where the territory's map has none,
+ * the match is deathmatch (state.ts record()), settled when the Pending is made so a reload
+ * replays it.
  */
 export const POOLS = {
   neutral: ['deathmatch', 'zone'],
   counter: ['ctf', 'zone'],
   rival: ['ctf', 'assassination'],
+  uprising: ['deathmatch', 'escort'],
 } as const satisfies Record<string, readonly GameMode[]>;

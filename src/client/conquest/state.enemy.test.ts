@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
-import { FACTIONS, NEIGHBOURS, NEUTRAL, UPRISING_TURNS } from './data';
+import { FACTIONS, NEIGHBOURS, NEUTRAL, POOLS, UPRISING_TURNS } from './data';
 import { attack, begin, enemyOf, factionOf, lastLog, record, rulesOf, targets } from './state';
 import { lose, seeded, withTaken } from '../../../test/conquest';
 
@@ -67,9 +67,10 @@ describe('conquest enemy phase', () => {
   it('draws an uprising only in a territory taken within the last turns, and a loss makes it neutral', () => {
     const c = seeded('uprising', seed => withTaken(seed, ['dust-basin']));
     const p = c.pending!;
-    expect(p).toMatchObject({ territory: 'dust-basin', mode: 'deathmatch' });
+    expect(p.territory).toBe('dust-basin');
+    expect(POOLS.uprising).toContain(p.mode);
     expect(rulesOf(c)).toMatchObject({
-      mode: 'deathmatch',
+      mode: p.mode,
       map: 'tranquility',
       // Rebels of every faction.
       botRoles: { mates: ROLE.MARINE, foes: [...FACTIONS] },

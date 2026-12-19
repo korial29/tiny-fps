@@ -96,7 +96,7 @@ export const event = (c: Conquest, avoid?: string): Pending | undefined => {
   if (o.kind == 'raid') {
     return { territory: pick(c, mine), kind: 'raid', mode: 'survival' };
   }
-  return { territory: pick(c, rebels), kind: 'uprising', mode: 'deathmatch' };
+  return { territory: pick(c, rebels), kind: 'uprising', mode: modeFrom(c, POOLS.uprising) };
 };
 
 /**

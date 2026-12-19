@@ -139,6 +139,15 @@ describe('the briefing', () => {
     );
   });
 
+  it('words the escort objective and gives an uprising’s escort its advice and its mode', () => {
+    expect(objectiveOf('escort')).toBe(
+      'Escort the VIP to their base. He only moves with one of you beside him; three downs or the clock and the uprising wins.',
+    );
+    const b = briefingOf(on({ territory: 'dust-basin', kind: 'uprising', mode: 'escort' }));
+    expect([b.foe, b.mode, b.bots]).toEqual(['Rebels', 'Escort', '2 against 2']);
+    expect(b.advice).toContain('stay at his side');
+  });
+
   it('names assassination and gives it its advice', () => {
     const p: Pending = {
       territory: 'salt-flats',

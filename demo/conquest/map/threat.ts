@@ -67,6 +67,6 @@ export const forecastOf = (areas: Areas, c: Conquest): Forecast | undefined => {
       ? `${p.enemy === undefined ? 'rival' : FACTION_NAMES[p.enemy]} counter-attack on ${name}`
       : p.kind == 'raid'
         ? `xeno raid on ${name}`
-        : `uprising in ${name}`;
+        : `uprising in ${name}, deathmatch or escort`;
   return { ...arrowOf(areas, c, p), text: `Expected: ${what}` };
 };

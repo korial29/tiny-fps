@@ -52,7 +52,7 @@ export const sceneOf = (p: Pending): BriefingScene =>
 
 /** The advisor's line for a pending match. */
 const adviceOf = (p: Pending): string =>
-  p.mode == 'zone' || p.mode == 'assassination'
+  p.mode == 'zone' || p.mode == 'assassination' || p.mode == 'escort'
     ? ADVICE[p.mode]
     : p.kind == 'attack'
       ? p.enemy === undefined
@@ -92,7 +92,9 @@ export const objectiveOf = (mode: Pending['mode']): string =>
         ? `Hold the zone alone for ${ZONE_HOLD} s, or longer than them when the clock runs out. A draw is a defeat.`
         : mode == 'assassination'
           ? 'Down their officer twice before the clock runs out. He is in gold; his guards protect him and he runs when hurt.'
-          : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
+          : mode == 'escort'
+            ? 'Escort the VIP to their base. He only moves with one of you beside him; three downs or the clock and the uprising wins.'
+            : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
 
 /** The bots in words, from the room's player count (Rules.bots, the player included). */
 export const botsOf = (mode: Pending['mode'], bots: number): string =>

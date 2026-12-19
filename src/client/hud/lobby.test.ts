@@ -11,6 +11,9 @@ import { createRenderer, decor } from '../render';
 import { setLook } from '../options/pixel';
 import type * as Render from '../render';
 
+/** The picture builds per class (render/tasks.ts): none by default, a test sets its own. */
+const steps = vi.hoisted(() => vi.fn((..._a: unknown[]): (() => void)[] => []));
+
 // The renderer's builds (warmSteps()) are left out: the scene waits for none. Run for real, the
 // first test's hook spent them, over 10 s on a loaded runner.
 vi.mock('../render', async importOriginal => {
@@ -18,7 +21,7 @@ vi.mock('../render', async importOriginal => {
   return {
     ...actual,
     warmSteps: () => [],
-    pictureSteps: () => [],
+    pictureSteps: (...a: unknown[]) => steps(...a),
     createRenderer: vi.fn((...a: Parameters<typeof Render.createRenderer>) =>
       actual.createRenderer(...a),
     ),
@@ -304,5 +307,34 @@ describe('the character screen', () => {
     await vi.advanceTimersByTimeAsync(100);
     expect(portrait).toHaveBeenCalled();
     setLook('classic');
+  });
+
+  it("draws the first picture after the shown class's builds only, not the other classes'", async () => {
+    const log: string[] = [];
+    steps.mockImplementation((role: unknown) => [() => void log.push(`build ${role}`)]);
+    const portrait = vi.fn(() => (log.push('portrait'), true));
+    const fake = { portrait, frame: vi.fn(), wear: vi.fn(), destroy: vi.fn() };
+    vi.mocked(createRenderer).mockReturnValueOnce(
+      fake as unknown as ReturnType<typeof createRenderer>,
+    );
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(((kind: string) =>
+      kind == '2d'
+        ? {
+            createImageData: () => ({ data: new Uint8ClampedArray(64 * 64 * 4) }),
+            putImageData() {},
+            fillRect() {},
+          }
+        : {}) as never);
+    createLobby(host, HIGHLINE, () => {});
+    await vi.advanceTimersByTimeAsync(200);
+    q<HTMLCanvasElement>('figure canvas').height = 90;
+    await vi.advanceTimersByTimeAsync(3000);
+    const first = log.indexOf('portrait');
+    expect(first).toBeGreaterThan(0);
+    // One class's builds ran before the first picture; the others' only after it.
+    expect(new Set(log.slice(0, first)).size).toBe(1);
+    expect(log.slice(first).some(l => l.startsWith('build'))).toBe(true);
+    steps.mockReset();
+    steps.mockImplementation(() => []);
   });
 });

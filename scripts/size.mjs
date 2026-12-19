@@ -526,7 +526,7 @@ const LAZY = {
   // pixel-art icons, their slots and styles, with the shared classKey() chunk. The user agreed to
   // 3,584 B for the first icons (3,232 B, 2026-12-19). The 64 px icons the user asked for the same
   // day (one art pixel a CSS pixel, with a halved copy for short screens) measure 7,918 B locally
-  // (4,696 B at 32 px), room left for CI's 300 B: pending the user's agreement.
+  // (4,696 B at 32 px), room left for CI's 300 B: the user agreed 2026-12-19.
   slots: 8_448,
 };
 

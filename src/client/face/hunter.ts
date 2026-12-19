@@ -24,9 +24,9 @@ import {
   RIM,
   WHITE,
   EYE_GLOW,
-  MOTTLE,
+  ACID_D,
 } from './constants';
-import { grain, lit, RAMPS, tone } from './light';
+import { lit, RAMPS, tone } from './light';
 import { CHIN_NARROW, HUNTER_DOME_H, HUNTER_DOME_Y, HUNTER_W, MANDIBLES, MID } from './data';
 
 // The Hunter's pixel art, left halves mirrored: k outline, a and b a spike's shade and light, s and
@@ -108,17 +108,19 @@ export const hunter = (n: number): Uint8Array => {
   const [skin, light] = dead ? [GREY, GREY] : [H_SKIN, H_LIGHT];
   const open = dead || e == EXPR.OUCH || e == EXPR.RAGE || e == EXPR.SHOUT;
   const half = !open && (e == EXPR.GRIN || e == EXPR.EFFORT);
-  // The dreadlocks behind the head, three a side, two pixels wide, banded, their tips capped pale.
+  // The dreadlocks behind the head, three a side, two pixels wide, banded, their tips capped; the one
+  // against the face dark, one copper band each, so the light face reads apart from them (the user,
+  // 2026-12-19: the Hunter read more clearly; before, two bands a lock that ran into the face).
   const dreads: [number, number, number, number[]][] = [
-    [1, 8, 27, [14, 23]],
-    [3, 6, 28, [11, 20]],
-    [5, 8, 25, [16]],
+    [1, 8, 27, [18]],
+    [3, 6, 28, [13]],
+    [5, 8, 25, []],
   ];
   for (const [x, top, end, bands] of dreads) {
     for (let y = top; y <= end; y++) {
       const band = y >= end - 1 || bands.some(b => y == b || y == b + 1);
-      both(x, y, band ? H_BAND : H_DREAD_D);
-      both(x + 1, y, band ? H_BAND : H_DREAD);
+      both(x, y, band ? H_BAND : x == 5 ? LINE : H_DREAD_D);
+      both(x + 1, y, band ? H_BAND : x == 5 ? H_DREAD_D : H_DREAD);
     }
   }
   // The head: a dome, cheeks, the mandibles (flared wide when open) and the chin.
@@ -138,29 +140,13 @@ export const hunter = (n: number): Uint8Array => {
       const d = Math.abs(x - MID);
       if (d < w) {
         // The hide under the key light, its far edge in the rim light.
-        const l = lit((x - MID - t) / (HUNTER_W + 1), (y - 14) / 16) + grain(x, y);
+        const l = lit((x - MID - t) / (HUNTER_W + 1), (y - 14) / 16) + 0.12;
         const hide = dead ? tone(RAMPS[1], l) : tone([H_SHADE, H_SKIN, H_LIGHT], l);
         put(
           x,
           y,
           d > w - 1 || y == 26 ? LINE : !dead && x > MID && d > w - 2 && y < 20 ? RIM : hide,
         );
-      }
-    }
-  }
-  // The hide mottled with darker spots (the user, 2026-12-19: details pushed).
-  if (!dead) {
-    for (const [x, y] of [
-      [7, 5],
-      [9, 4],
-      [6, 8],
-      [8, 15],
-      [7, 16],
-      [9, 25],
-      [6, 13],
-    ]) {
-      if (p[y * FW + x] && p[y * FW + x] != LINE) {
-        both(x, y, MOTTLE);
       }
     }
   }
@@ -206,12 +192,13 @@ export const hunter = (n: number): Uint8Array => {
       if (!(narrow || v) || y == 13) {
         put(step(k), y, glow);
       }
-      if (wide) {
+      if (wide || (!(narrow || v) && k < 3)) {
         put(step(k), y - 1, glow);
       }
     }
     if (!dead && n != GLOW) {
       put(step(2) + look, 13, WHITE);
+      put(step(1) + look, 13, narrow || v ? glow : WHITE);
       // The eye's glow on the socket round it, above and at its outer corner.
       put(step(4), 13, EYE_GLOW);
       if (!(narrow || v)) {
@@ -232,27 +219,38 @@ export const hunter = (n: number): Uint8Array => {
     put(Math.ceil(m + dx), y, c);
   };
   if (open) {
-    // Flared: the mouth wide open, the throat dark, teeth round it, the tusks at the mandibles' tips.
-    box(7 + t, 16, 10, 9, LINE);
-    box(8 + t, 17, 8, 7, H_GUM);
+    // Flared: four mandibles round the open mouth, each a lit plate split from the next by a dark
+    // seam, a tusk at its tip; the mouth narrower between them, the throat dark, teeth round it
+    // (the user, 2026-12-19: the mandibles read as four shapes, not noise).
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 4; k++) {
+        const x = Math.round(m + s * (4.5 + k));
+        put(x, 20, LINE);
+        put(x, 17, dead ? GREY : H_LIGHT);
+        put(x, 21, dead ? GREY : H_LIGHT);
+        put(x, 19, dead ? GREY : H_SHADE);
+        put(x, 23, dead ? GREY : H_SHADE);
+      }
+    }
+    box(8 + t, 16, 8, 9, LINE);
+    box(9 + t, 17, 6, 7, H_GUM);
     box(10 + t, 19, 4, 4, H_THROAT);
-    for (let k = 0; k < 8; k += 2) {
-      put(8 + t + k + 1, 17, WHITE);
-      put(8 + t + k, 23, WHITE);
+    for (let k = 0; k < 6; k += 2) {
+      put(9 + t + k + 1, 17, WHITE);
+      put(9 + t + k, 23, WHITE);
     }
     for (const [dx, y] of [
       [4.5, 17],
       [4.5, 18],
       [3.5, 19],
       [4.5, 23],
-      [3.5, 22],
+      [4.5, 22],
+      [3.5, 21],
     ]) {
       at(dx, y, WHITE);
     }
-    // The tusks' tips dark on the mandibles' ends, a string of slaver across the throat.
+    // A string of slaver across the throat.
     if (!dead) {
-      at(5.5, 16, H_SPIKE);
-      at(5.5, 24, H_SPIKE);
       put(11 + t, 20, H_GUM);
       put(11 + t, 21, H_GUM);
     }
@@ -279,24 +277,32 @@ export const hunter = (n: number): Uint8Array => {
     // Shut: the mandibles meet, the tusks curving down over the pink mouth to cross at the chin.
     art(SHUT, 5, 16, t);
   }
-  // The wounds bleed green: a scar on the brow, a gash on the cheek, from the mouth, the jaw.
+  // The wounds bleed green, a dark clot at each cut and its run bright on the grey hide: a scar on
+  // the brow, a gash on the cheek, from the mouth, the jaw.
   if (level >= 1) {
-    put(14, 6, ACID);
-    put(13, 7, ACID);
-    put(13, 8, ACID);
+    put(14, 6, ACID_D);
+    put(15, 6, ACID_D);
+    put(14, 7, ACID);
+    put(14, 8, ACID);
   }
   if (level >= 2) {
-    put(16 + t, 15, ACID);
-    put(17 + t, 16, ACID);
+    put(16 + t, 15, ACID_D);
+    put(17 + t, 15, ACID_D);
+    put(16 + t, 16, ACID);
+    put(16 + t, 17, ACID);
+    put(16 + t, 18, ACID);
   }
   if (level >= 3) {
     put(open ? 7 + t : 8 + t, open ? 25 : 23, ACID);
+    put(open ? 7 + t : 8 + t, open ? 26 : 24, ACID_D);
+    put(14, 9, ACID);
   }
   if (level >= 4) {
-    put(14, 24, ACID);
+    put(15, 24, ACID_D);
     put(15, 25, ACID);
+    put(8, 8, ACID_D);
     put(7, 9, ACID);
-    put(6, 10, ACID);
+    put(7, 10, ACID);
   }
   return p;
 };

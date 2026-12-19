@@ -867,12 +867,13 @@
         position: fixed;
         inset: 0;
       }
-      /* Top left, over the title screen; in play bottom left (.play): the frags and the radio's
-         screen take the top left, the ammo the bottom right, the face and the health the middle. */
+      /* Top left, over the title screen, right of the game's own frags (FRAGS 0 at 12px: the bar
+         was drawn over them); in play bottom left (.play): the frags and the radio's screen take
+         the top left, the ammo the bottom right, the face and the health the middle. */
       #bar {
         position: fixed;
         top: 8px;
-        left: 12px;
+        left: 136px;
         display: flex;
         align-items: center;
         gap: 12px;
@@ -881,10 +882,17 @@
       }
       /* No clicks in play: the click that locks the pointer would land on Leave as the bar comes
          under it, and a locked pointer has no cursor to click with. */
+      /* Over the game's player count (Players: n, 30px up, 17px high) and under deathmatch's board
+         (76px up): the bar was drawn over the count. */
       #bar.play {
         top: auto;
-        bottom: 32px;
+        left: 12px;
+        bottom: 50px;
         pointer-events: none;
+      }
+      #bar.play button {
+        min-height: 24px;
+        padding: 0 10px;
       }
       /* The character screen keeps the top left for the game's name: the bar goes to the bottom
          right, beside Start. */
@@ -960,10 +968,11 @@
         .bar button {
           flex: 1;
         }
-        /* The title screen's panel takes the top of a small window. */
+        /* The title screen's panel takes the top of a small window: over the player count. */
         #bar {
           top: auto;
-          bottom: 32px;
+          left: 12px;
+          bottom: 50px;
         }
       }
     </style>

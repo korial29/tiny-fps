@@ -56,6 +56,8 @@ interface Tally {
   blueWins: number;
   /** Assassination: the officer's downs in the rounds played to their end; escort: the VIP's. */
   downs: number;
+  /** Escort: the VIP's progress along his route, in percents, on average over the rounds played to their end. */
+  progress: number;
 }
 
 /** A round played to its end: its winner (0 red, 1 blue, -1 a draw) and its score. */
@@ -133,6 +135,7 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
     redWins: 0,
     blueWins: 0,
     downs: 0,
+    progress: 0,
   };
   const seen = new Map<
     PlayerState,
@@ -249,6 +252,9 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
       : MODE === 'escort'
         ? ends.reduce((a, e) => a + e.score[1], 0)
         : 0;
+  // Escort's score is the VIP's progress, then his downs.
+  t.progress =
+    MODE === 'escort' && ends.length ? ends.reduce((a, e) => a + e.score[0], 0) / ends.length : 0;
   return { tally: t, ends };
 };
 

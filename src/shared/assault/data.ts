@@ -68,9 +68,14 @@ export const GUN_PITCH = (25 * Math.PI) / 180;
 export const GUN_UP = 1.4;
 export const GUN_BACK = 0.7;
 
-/** Bolts a second while FIRE is held, and the health each takes from whom it hits. */
+/**
+ * Bolts a second while FIRE is held, and the health each takes from whom it hits. 2026-12-19
+ * (the main session, on the user's delegation): 1, not the ticket's 9, which was written for a
+ * 100-point health; HP_MAX is 8, so a held burst downs a bare runner in under a second, while the
+ * bolts' travel and the arc leave a runner between cover a chance.
+ */
 export const GUN_RATE = 12;
-export const GUN_HP = 9;
+export const GUN_HP = 1;
 
 /** Metres from the pivot to the muzzles, along the aim, and a bolt's range. */
 export const GUN_MUZZLE = 1.1;

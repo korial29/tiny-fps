@@ -12,7 +12,11 @@ LAYERS[SOUND.SHELL_BLAST] = BLAST;
 LAYERS[SOUND.SHELL_RING] = RING;
 
 /** The ids the landing's chunk banks. */
-export const SHELL_SOUNDS = [SOUND.SHELL_WHISTLE, SOUND.SHELL_BLAST, SOUND.SHELL_RING];
+export const SHELL_SOUNDS: readonly number[] = [
+  SOUND.SHELL_WHISTLE,
+  SOUND.SHELL_BLAST,
+  SOUND.SHELL_RING,
+];
 
 const done = new Map<number, Float32Array>();
 /** The shell sound `id` rendered, once a page. */

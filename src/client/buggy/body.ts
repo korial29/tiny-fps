@@ -8,13 +8,17 @@
 // origin at the body's centre.
 import { GUNS } from '../../shared/rover/constants';
 import { GLOW, glow } from '../flag/flag';
-import { STRIDE, add, dress, smooth } from '../mesh';
+import { rbox } from '../bunker/round';
+import { STRIDE, add, cross, dress, mix, smooth, sub, unit } from '../mesh';
+import type { Vec3 } from '../mesh';
 import { LENS } from '../rover/constants';
-import { LINK, P, TUBE, loft, panel, rod } from '../rover/mesh';
+import { LINK, P, TUBE, panel, rod } from '../rover/mesh';
 import { DARK, DIALS, IRON, LAMP, SEAT, STEEL, TAIL, WHITE } from './constants';
+
+const X: Vec3 = [1, 0, 0];
 import { cabin } from './cabin';
 import { front } from './front';
-import { hull } from './hull';
+import { door, hull } from './hull';
 
 /** The body in its own frame at a level of detail: what keeps its colours, and what takes the team's, white. */
 export const body = (level: number): [number[], number[]] => {
@@ -93,27 +97,27 @@ export const body = (level: number): [number[], number[]] => {
     return [o, t];
   }
 
-  // The seats, the driver's on the left: a cushion and an upright back.
+  // The seats, the driver's on the left: a cushion and an upright back raked a little, rounded
+  // boxes (the user, 2026-12-19: no square surface).
+  const [lo, hi]: Vec3[] = [P(0, -0.22, -0.24), P(0, 0.68, -0.335)];
+  const up = unit(sub(hi, lo));
   for (const x of [-0.45, 0.45]) {
-    const pad = (a: number, y: number, back: number) => [
-      P(x - 0.21, y, a),
-      P(x + 0.21, y, a),
-      P(x + 0.21, y, a - back),
-      P(x - 0.21, y, a - back),
-    ];
-    panel(o, pad(0.3, -0.22, 0.52), SEAT, [0, 1, 0]);
-    const [low, high] = [pad(-0.2, -0.22, 0.08), pad(-0.3, 0.68, 0.07)];
     if (near) {
+      rbox(o, P(x, -0.29, 0.04), [X, [0, 1, 0], [0, 0, 1]], [0.21, 0.07, 0.26], SEAT);
+    } else {
       panel(
         o,
-        [...pad(0.3, -0.44, 0).slice(0, 2), ...pad(0.3, -0.22, 0).slice(2)],
+        [
+          P(x - 0.21, -0.22, 0.3),
+          P(x + 0.21, -0.22, 0.3),
+          P(x + 0.21, -0.22, -0.22),
+          P(x - 0.21, -0.22, -0.22),
+        ],
         SEAT,
-        [0, 0, -1],
+        [0, 1, 0],
       );
-      loft(o, low, high, [SEAT, DARK, DARK, DARK], undefined, SEAT);
-    } else {
-      panel(o, [low[0], low[1], high[1], high[0]], SEAT, [0, 0, -1]);
     }
+    rbox(o, add(mix(lo, hi, 0.5), [x, 0, 0]), [X, up, cross(X, up)], [0.21, 0.45, 0.04], SEAT);
   }
 
   // The exhausts out under the tail.
@@ -149,10 +153,12 @@ export const body = (level: number): [number[], number[]] => {
     ),
   );
 
-  // Rivets' seams down each door, and the line where the rocker meets it.
+  // Rivets' seams down each door, following its bow, and the line where the rocker meets it.
   for (const s of [-1, 1]) {
     for (const a of [-0.55, 0.45]) {
-      rod(o, LINK, P(s * 0.77, -0.11, a), P(s * 0.79, 0.3, a), 0.012, IRON);
+      const seam = [-0.11, 0.1, 0.3].map(y => P(s * (door(a, y) + 0.006), y, a));
+      rod(o, LINK, seam[0], seam[1], 0.012, IRON);
+      rod(o, LINK, seam[1], seam[2], 0.012, IRON);
     }
     rod(o, LINK, P(s * 0.77, -0.12, -1.3), P(s * 0.75, -0.12, 0.9), 0.014, IRON);
   }

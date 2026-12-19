@@ -1,6 +1,7 @@
 // The named targets: a model or a map, its page parameters and its fixed cameras.
 import armor from './armor.mjs';
 import astro from './astro.mjs';
+import buggy from './buggy.mjs';
 import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
 import effects from './effects.mjs';
@@ -49,6 +50,8 @@ export const TARGETS = {
   // The hand-made Tranquility from the generated one's cameras: the reference beside its seeds.
   'tranquility-hand': { ...tranquilityGen, page: { map: 'tranquility', park: true } },
   'landfall-gen': landfallGen,
+  // Landfall's buggy parked on red's camp, round it on foot.
+  buggy,
   // The hand-made Landfall from the generated one's cameras: the reference beside its seeds.
   'landfall-hand': { ...landfallGen, page: { map: 'landfall', park: true } },
   'seraph-gen': seraphGen,

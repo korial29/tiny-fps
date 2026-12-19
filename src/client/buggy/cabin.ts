@@ -1,12 +1,20 @@
 // Landfall's buggy, its cabin (the user, 2026-11-28: an armoured buggy; then no roof and no panel
 // behind, steel tubes as on Tranquility's rover; no windscreen, a see-through one cost 0.5 ms of
-// a frame near by): a raked front hoop over the dash, a roll hoop behind the seats, rails between their tops, a bar along each door, braces back to the
+// a frame near by; 2026-12-19: no square surface, its boxes rounded): a raked front hoop over the dash, a roll hoop behind the seats, rails between their tops, a bar along each door, braces back to the
 // rear dampers' towers, the bare engine behind the crew, and a gun on a post on the roll hoop. In
 // the body's frame (rover/mesh.ts P()): the team's colour in `t`, the rest in `o`.
+import { rbox } from '../bunker/round';
 import type { Vec3 } from '../mesh';
 import { A, TOWER } from '../rover/constants';
-import { LINK, P, TUBE, loft, panel, rod, section } from '../rover/mesh';
+import { LINK, P, TUBE, panel, rod } from '../rover/mesh';
 import { BELT, BELT_W, DARK, ENGINE, IRON, PAINT, SCREEN_A, STEEL } from './constants';
+
+/** The world's axes: the engine, the gun's receiver and its box of rounds are rounded boxes (bunker/round.ts) square to the body. */
+const AXES: [Vec3, Vec3, Vec3] = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+];
 
 /** The cage's bare steel tubes, as light as the moon rover's. */
 const CAGE = [0.44, 0.45, 0.48];
@@ -43,14 +51,7 @@ export const cabin = (o: number[], t: number[], level: number): void => {
   }
 
   // The bare engine behind the seats, in the open bay down to the engine deck.
-  loft(
-    o,
-    section(-0.72, 0.36, 0.12, 0.42, -0.44),
-    section(-1.28, 0.36, 0.12, 0.42, -0.44),
-    [ENGINE, STEEL, DARK, STEEL],
-    ENGINE,
-    DARK,
-  );
+  rbox(o, P(0, -0.16, -1.0), AXES, [0.39, 0.28, 0.28], ENGINE);
   for (const x of [-0.22, 0.22]) {
     bar(P(x, 0.12, -1.0), P(x, 0.3, -1.0), 0.09, STEEL);
     bar(P(x, 0.3, -1.0), P(x, 0.32, -1.0), 0.095, DARK);
@@ -59,14 +60,7 @@ export const cabin = (o: number[], t: number[], level: number): void => {
   // The gun on a post over the roll hoop's bar: the receiver behind a shield, the barrel ahead.
   const [ga, gy] = [TOP[2], TOP[1] + 0.2];
   bar(P(0, TOP[1], ga), P(0, gy - 0.06, ga), 0.04, STEEL);
-  loft(
-    o,
-    section(ga + 0.18, 0.07, gy + 0.08, 0.07, gy - 0.06),
-    section(ga - 0.28, 0.07, gy + 0.08, 0.07, gy - 0.06),
-    [IRON, DARK, IRON, DARK],
-    IRON,
-    IRON,
-  );
+  rbox(o, P(0, gy + 0.01, ga - 0.05), AXES, [0.07, 0.07, 0.23], IRON);
   bar(P(0, gy + 0.02, ga + 0.18), P(0, gy + 0.02, ga + 0.85), 0.03, DARK);
   panel(
     t,
@@ -95,8 +89,6 @@ export const cabin = (o: number[], t: number[], level: number): void => {
   );
   // Its muzzle brake, a box of rounds on its left, and the roll hoop's diagonal.
   rod(o, LINK, P(0, gy + 0.02, ga + 0.78), P(0, gy + 0.02, ga + 0.88), 0.045, STEEL);
-  const box = (a: number) =>
-    section(a, 0.05, gy + 0.04, 0.05, gy - 0.1).map(([x, y, z]): Vec3 => [x - 0.13, y, z]);
-  loft(o, box(ga - 0.02), box(ga - 0.22), [STEEL], STEEL, STEEL);
+  rbox(o, P(-0.13, gy - 0.03, ga - 0.12), AXES, [0.05, 0.07, 0.1], STEEL);
   bar(at(foot(-0.5), -1), at(TOP, 1), 0.035);
 };

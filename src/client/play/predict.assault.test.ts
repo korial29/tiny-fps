@@ -32,6 +32,8 @@ const run = (lag = 4, n = RUN_TICKS + 60) => {
   pred.you(me.info.id, me.info.team);
   const sent: ArrayBuffer[] = [];
   const predicted: (Record<string, unknown> | undefined)[] = [];
+  /** The round tick the barges are drawn at, each step (Predictor.landing()). */
+  const clock: (number | undefined)[] = [];
   const host: Record<string, unknown>[] = [];
   let last: Snapshot | undefined;
   let seen = 0;
@@ -44,6 +46,7 @@ const run = (lag = 4, n = RUN_TICKS + 60) => {
       sent.push(encodeInput(pred.step({ keys, yaw: 0.3, pitch: 0.1 }, k * STEP)));
       const own = pred.me(1);
       predicted.push(own && acked ? pick(own) : undefined);
+      clock.push(pred.landing(k * STEP));
     }
     const j = k - lag;
     if (j >= 0 && j < n) {
@@ -62,7 +65,7 @@ const run = (lag = 4, n = RUN_TICKS + 60) => {
   const differ = host.flatMap((h, j) =>
     !predicted[j] || JSON.stringify(h) === JSON.stringify(predicted[j]) ? [] : [j],
   );
-  return { differ, host, predicted, team: me.info.team, last };
+  return { differ, host, predicted, team: me.info.team, last, clock };
 };
 
 describe('the own player predicted in the landing', () => {
@@ -80,6 +83,13 @@ describe('the own player predicted in the landing', () => {
     expect(host.at(-1)!.x).not.toBe(end.x);
     expect(predicted.filter(Boolean).length).toBeGreaterThan(RUN_TICKS);
     expect(last?.assault).toMatchObject({ round: 1, attack: 0 });
+  });
+
+  it('draws his barge on his own clock while it carries him: its slot under his feet', () => {
+    const { predicted, clock } = run();
+    const k = 100;
+    const spot = bargeSpot(LANDING.barges[0], 0, clock[k]!);
+    expect(predicted[k]).toMatchObject({ x: spot.x, y: spot.y, z: spot.z });
   });
 
   it('agrees with no lag and with a long one', () => {

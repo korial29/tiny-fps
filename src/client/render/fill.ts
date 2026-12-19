@@ -85,6 +85,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const dust = arms.createDust();
   // Seraphfall's embers and feathers (seraph-sky/motes.ts), which its chunk brings.
   const motes = d.motes?.(world.def);
+  // The landing's barges (assault/barge/), which its map's chunk brings.
+  const sail = d.barges?.(world.def);
   const rgb = createRgb();
   // Only the city has traffic (city/traffic.ts), which Highline's chunk brings.
   const drive = (world.def.scenery ? undefined : d.traffic?.(world.def)) ?? (() => {});
@@ -203,6 +205,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       dust.update(cars, world, dt, eye);
       dust.draw(v);
       motes?.(v, eye, fwd, now);
+      sail?.(v, eye, fwd, ctf?.landing, now, pieces);
       // A carried flag is strapped to its carrier's chest.
       const chests = new Map<number, [Vec3, Quat]>();
       const own = colors.get(body?.id ?? self?.id ?? -1);

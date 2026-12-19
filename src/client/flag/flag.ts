@@ -80,6 +80,8 @@ export interface CtfScene {
   /** The double damages and the super armours that are there to take. */
   furies?: readonly Vec3[];
   plates?: readonly Vec3[];
+  /** The landing's round tick the barges are drawn at (Predictor.landing()), fractional; none outside it. */
+  landing?: number;
 }
 
 /** The flags to draw from a snapshot: each at its base, where it lies, or on the back of its carrier (none if he is not drawn). */

@@ -18,6 +18,7 @@ import { drawnLayers } from '../landfall/drawn';
 import { GRANITE } from '../landfall/granite';
 import { BEACH_SHADER } from '../landfall/shader';
 import { lagoon, shore } from '../landfall/shore';
+import { bargeDrawer, warmBarges } from '../assault/barge/draw';
 import { bags } from './bags';
 import { casemates } from './casemate';
 import { hedgehog } from './hedgehog';
@@ -69,6 +70,9 @@ export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined
   yield;
   const works = seawall().concat(casemates(), post());
   yield;
+  // The barges' kits, built while the match loads (the 2026-12-19 rule): drawn each frame after.
+  warmBarges(def.assault?.barges.length ?? 0);
+  yield;
   return {
     land: land.concat(works),
     sky: [],
@@ -87,5 +91,6 @@ export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined
     sea: lagoon(def),
     smoke: [],
     shader: BEACH_SHADER,
+    barges: bargeDrawer,
   };
 }

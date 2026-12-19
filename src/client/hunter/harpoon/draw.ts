@@ -3,33 +3,11 @@ import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import { mesh } from '../../render/store';
 import type { Pieces } from '../../render/store';
-import type { Quat } from '../../rig';
+import { quatOf } from '../../shape/vec';
 import { harpoonParts } from './parts';
 import { HARPOON_BACK, HARPOON_GONE, HARPOON_RACK } from './constants';
 
 /** Slide and stock travel in opposite directions as the compact back-mounted rifle opens. */
-/** The turn that carries the model's x, y and z onto `right`, `up` and backward (-`forward`). */
-export const quatOf = ([r, u, f]: Vec3[]): Quat => {
-  // The turn's matrix by columns: right, up and back.
-  const [m00, m10, m20] = r;
-  const [m01, m11, m21] = u;
-  const [m02, m12, m22] = [-f[0], -f[1], -f[2]];
-  const trace = m00 + m11 + m22;
-  if (trace > 0) {
-    const s = 0.5 / Math.sqrt(trace + 1);
-    return [(m21 - m12) * s, (m02 - m20) * s, (m10 - m01) * s, 0.25 / s];
-  }
-  if (m00 > m11 && m00 > m22) {
-    const s = 2 * Math.sqrt(1 + m00 - m11 - m22);
-    return [0.25 * s, (m01 + m10) / s, (m02 + m20) / s, (m21 - m12) / s];
-  }
-  if (m11 > m22) {
-    const s = 2 * Math.sqrt(1 + m11 - m00 - m22);
-    return [(m01 + m10) / s, 0.25 * s, (m12 + m21) / s, (m02 - m20) / s];
-  }
-  const s = 2 * Math.sqrt(1 + m22 - m00 - m11);
-  return [(m02 + m20) / s, (m12 + m21) / s, 0.25 * s, (m10 - m01) / s];
-};
 
 /**
  * Slide and stock travel in opposite directions as the compact back-mounted rifle opens. With

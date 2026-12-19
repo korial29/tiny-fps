@@ -67,6 +67,7 @@ import { DOM_SHOT, createChampion } from './shots-champion';
 import { RANK_MAX } from '../src/shared/rank/data';
 import { pinOf } from './shots-pins';
 import { TICK_HZ } from '../src/shared/constants/core';
+import { bargeSpot, phaseOf } from '../src/shared/assault';
 import { eyeHeight, move as physics } from '../src/shared/physics';
 import { onWire } from '../src/shared/protocol/input';
 import { step as weapon } from '../src/shared/gun';
@@ -235,6 +236,10 @@ const strikeNext = lehmer(11);
 const strikeRnd = () => (strikeNext() / LEHMER) * 2 - 1;
 /** The last reset's fields and speed: a camera that dresses another character (Fly.as) resets again. */
 let last: [Record<string, number | boolean>, number] = [{}, 0];
+/** The landing's round tick a camera draws the barges at: its own, run on by the clock with `sail`. */
+const landingOf = (cam: Fly) =>
+  cam.landing === undefined ? undefined : cam.landing + (cam.sail ? elapsed * TICK_HZ : 0);
+
 const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   last = [set, speed];
   [turnedYaw, turnedPitch, since, sway, elapsed, ola] = [0, 0, 0, createSway(), 0, undefined];
@@ -619,8 +624,23 @@ const step = (cam: Cam & Fly) => {
     ];
     outside = kill.k > 0.2;
   } else if ('eye' in cam) {
-    eye = cam.eye;
-    const [dx, dy, dz] = [cam.at[0] - eye[0], cam.at[1] - eye[1], cam.at[2] - eye[2]];
+    // Aboard a barge (Fly.ride): the eye goes with its slot, `eye` and `at` as at its round tick.
+    const rode = cam.ride ? landingOf(cam) : undefined;
+    const deck = rode !== undefined && world.def.assault;
+    const on = deck && bargeSpot(deck.barges[cam.ride![0]], cam.ride![1], phaseOf(rode!));
+    const by =
+      on && cam.landing !== undefined
+        ? (() => {
+            const was = bargeSpot(deck.barges[cam.ride![0]], cam.ride![1], phaseOf(cam.landing));
+            return [on.x - was.x, on.y - was.y, on.z - was.z];
+          })()
+        : [0, 0, 0];
+    eye = [cam.eye[0] + by[0], cam.eye[1] + by[1], cam.eye[2] + by[2]];
+    const [dx, dy, dz] = [
+      cam.at[0] + by[0] - eye[0],
+      cam.at[1] + by[1] - eye[1],
+      cam.at[2] + by[2] - eye[2],
+    ];
     look = Math.atan2(-dx, -dz);
     pitch = Math.atan2(dy, Math.hypot(dx, dz));
     fov = cam.fov;
@@ -663,7 +683,8 @@ const step = (cam: Cam & Fly) => {
     { fov: fov - 70, roll, lines: 0, hand } as never,
     cfg.zap ? tracer.lights() : [],
     first && !('fp' in cam && cam.fp.bare) ? own : undefined,
-    undefined,
+    // The landing's barges at the camera's round tick (Fly.landing): none without it.
+    cam.landing === undefined ? undefined : { bases: [], flags: [], landing: landingOf(cam) },
     cam.fly && me ? (flying(cam.fly) as never) : cfg.zap ? tracer : sparks,
     cfg.park ? park(world) : undefined,
     undefined,

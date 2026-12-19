@@ -40,6 +40,12 @@ export const PALETTE = [
   // dreadlocks, their shade and pale bands, his gums and throat.
   0xffada19a, 0xff83726b, 0xffdacfc9, 0xff57473e, 0xff927c6f, 0xff222c6a, 0xff0a0c1e, 0xffd6c7c3,
   0xff977fc0, 0xff50366b,
+  // The light (the user, 2026-12-19: a more realistic face, a key light and a rim light as the
+  // conquest's Krigare pilot): the skin's deep shade and highlight, the cool rim light on the far
+  // edge, the scalp's sheen, the dead face's shade and light, dark clotted blood, a bruise's
+  // yellowed edge, the hair's shade, wet blood's shine; the chitin's deep gloss and wet light.
+  0xff243a6e, 0xff9ac4f0, 0xffc8b49c, 0xff526a8e, 0xff60645c, 0xffb4bcb4, 0xff120a5a, 0xff587090,
+  0xff101c3a, 0xff4a42e8, 0xff3a2c28, 0xffd8cec8,
 ];
 export const [
   ,
@@ -76,6 +82,18 @@ export const [
   H_BAND,
   H_GUM,
   H_THROAT,
+  SKIN_D,
+  SKIN_HI,
+  RIM,
+  SCALP_HI,
+  GREY_D,
+  GREY_L,
+  BLOOD_D,
+  BRUISE_L,
+  HAIR_D,
+  BLOOD_HI,
+  CHIT_MID,
+  CHIT_SPEC,
 ] = PALETTE.map((_, i) => i);
 
 /** The faces of sprite(): the man's, the woman's, the xenomorph's and the Hunter's. */

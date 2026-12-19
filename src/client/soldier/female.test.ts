@@ -13,7 +13,7 @@ import { stance } from './stance';
 import { HEAD_SCALE } from '../hair/constants';
 import { CH, lookOf } from '../face/features';
 import { FEMALE } from '../skin/traits';
-import { FRAMES, PALETTE } from '../face/constants';
+import { FRAMES, HAIR, HAIR_D, LIP, PALETTE, SHEEN } from '../face/constants';
 import { sprite } from '../face/sprite';
 import { createBody } from '../body/create';
 
@@ -227,9 +227,9 @@ describe('her face', () => {
       expect(f.length).toBe(m.length);
       expect(Math.max(...f)).toBeLessThan(PALETTE.length);
       expect(f).not.toEqual(m);
-      // Her hair: none of his pixels are in its colour.
-      expect(f.filter(c => c == 17).length).toBeGreaterThan(40);
-      expect(m.filter(c => c >= 17).length).toBe(0);
+      // Her hair and lips: none of his pixels are in their colours.
+      expect(f.filter(c => c == HAIR || c == HAIR_D).length).toBeGreaterThan(40);
+      expect(m.filter(c => [HAIR, HAIR_D, SHEEN, LIP].includes(c)).length).toBe(0);
     }
     expect(sprite(3, 1)).toBe(sprite(3, 1));
     expect(sprite(0, 1).filter(c => c == 19).length).toBeGreaterThan(4);

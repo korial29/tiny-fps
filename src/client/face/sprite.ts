@@ -1,6 +1,9 @@
 import {
   BLOOD,
+  BLOOD_D,
+  BLOOD_HI,
   BRUISE,
+  BRUISE_L,
   BROW,
   DEAD,
   EXPR,
@@ -10,7 +13,10 @@ import {
   GLOW,
   GOLD,
   GREY,
+  GREY_D,
+  GREY_L,
   HAIR,
+  HAIR_D,
   LED,
   LIGHT,
   LIP,
@@ -19,15 +25,17 @@ import {
   MORE,
   MOUTH,
   PUPIL,
-  SCALP,
+  RIM,
   SET,
   SHADE,
   SHEEN,
   SKIN,
+  SKIN_D,
   TEETH,
   WHITE,
 } from './constants';
 import { beast } from './beast';
+import { lit, RAMPS, step, tone } from './light';
 import { hunter } from './hunter';
 import { HEAD_DOWN, HEAD_RX, HEAD_UP, HEAD_Y, JAW_FROM, JAW_NARROW, MID, OUTLINE } from './data';
 
@@ -69,7 +77,6 @@ export const sprite = (n: number, fem = 0): Uint8Array => {
   };
   // Turned toward a hit, the features move 2 pixels that way and the far cheek darkens.
   const t = e == EXPR.TURN_L ? -2 : e == EXPR.TURN_R ? 2 : 0;
-  const skin = dead ? GREY : SKIN;
   // The head: an egg, the scalp shaved dark on top, an outline round it, the ears.
   for (let y = 1; y < FH; y++) {
     for (let x = 0; x < FW; x++) {
@@ -81,8 +88,20 @@ export const sprite = (n: number, fem = 0): Uint8Array => {
       const r = u * u + v * v;
       if (r < 1) {
         const top = fem ? y < 9 - Math.abs(u) * 1.5 - (x > 12 ? 1 : 0) : y < 8 - Math.abs(u) * 2;
-        const hair = fem ? (y == 3 && x > 6 && x < 13 ? SHEEN : HAIR) : SCALP;
-        put(x, y, r > OUTLINE ? LINE : top ? (dead && !fem ? GREY : hair) : skin);
+        // The key light on the egg, its normal turned with the face toward a hit.
+        const l = lit(u - t / HEAD_RX, v * 0.75);
+        const ramp = dead ? RAMPS[1] : top ? (fem ? RAMPS[3] : RAMPS[2]) : RAMPS[0];
+        put(x, y, r > OUTLINE ? LINE : tone(ramp, l));
+      }
+    }
+  }
+  // The rim light from behind on the right, along the skull and the cheek.
+  if (!dead) {
+    for (let y = 2; y < 22; y++) {
+      for (let x = 14; x < FW - 1; x++) {
+        if (p[y * FW + x] && p[y * FW + x] != LINE && p[y * FW + x + 1] == LINE) {
+          put(x, y, RIM);
+        }
       }
     }
   }
@@ -97,17 +116,30 @@ export const sprite = (n: number, fem = 0): Uint8Array => {
         )!;
         const out = Math.min(Math.max(edge - s * (y < 8 ? 1 : 2), 0), FW - 1);
         for (let k = out; k != edge + s * (y < 19 ? 2 : 1); k += s) {
-          put(k, y, y == 20 || k == out ? LINE : HAIR);
+          // Lit on the near side, a sheen high on it; in the shade on the far side, its edge
+          // caught by the rim light.
+          const lip = k == out + s;
+          put(
+            k,
+            y,
+            y == 20 || k == out
+              ? LINE
+              : s < 0
+                ? lip && y > 4 && y < 10
+                  ? SHEEN
+                  : HAIR
+                : lip && y < 15
+                  ? HAIR
+                  : HAIR_D,
+          );
         }
       }
       continue;
     }
-    box(x, 13, 2, 5, skin);
+    // The near ear in the light, its hollow in the shade; the far one behind the earpiece.
+    box(x, 13, 2, 5, dead ? GREY : s < 0 ? SKIN : SHADE);
+    box(x + (s < 0 ? 1 : 0), 14, 1, 3, dead ? GREY_D : SHADE);
     box(s < 0 ? 0 : 23, 14, 1, 3, LINE);
-  }
-  if (!dead) {
-    box(t > 0 ? 3 : 17, 16, 3, 7, SHADE);
-    box(4, 9, 3, 1, LIGHT);
   }
   // The earpiece on the right ear, a light on it, and its boom toward the mouth.
   box(20, 13, 3, 5, SET);
@@ -157,9 +189,30 @@ export const sprite = (n: number, fem = 0): Uint8Array => {
       put(x + k, 10 + lift + v + (narrow && e != EXPR.RAGE && !hard ? 1 : 0), BROW);
     }
   }
-  // The nose.
-  box(11 + t, 15, 2, 3, SHADE);
-  put(13 + t, 18, SHADE);
+  // The form under the features: the eye sockets' shade under the brows and at the inner
+  // corners, the cheekbones caught by the light, the nose's lit bridge and its shadow on the right
+  // and under it, the hollow under the lower lip, the chin's light.
+  const dim = (x: number, y: number, n = -1) => put(x, y, step(p[y * FW + x], n));
+  if (!dead) {
+    for (const x of [lx, rx]) {
+      dim(x + 3, 11);
+      dim(x + (x == lx ? 3 : 0), 15);
+    }
+    dim(lx - 1, 12);
+    dim(lx, 17, 1);
+    dim(lx + 1, 17, 1);
+    dim(rx + 3, 19);
+    dim(rx + 2, 19);
+    dim(9 + t, 24);
+    dim(10 + t, 24);
+    dim(11 + t, 24);
+    dim(11 + t, 26, 1);
+  }
+  // The nose: its bridge lit, its far side and the shadow under it dark.
+  box(11 + t, 14, 1, 3, dead ? GREY_L : LIGHT);
+  box(12 + t, 15, 1, 3, dead ? GREY_D : SHADE);
+  box(11 + t, 18, 3, 1, dead ? GREY_D : SHADE);
+  put(12 + t, 18, dead ? GREY_D : SKIN_D);
   // The mouth.
   const m = 9 + t;
   if (dead || e == EXPR.OUCH) {
@@ -202,25 +255,38 @@ export const sprite = (n: number, fem = 0): Uint8Array => {
     box(m + 1, 22, 4, fem, LIP);
   }
   // The wounds, worse with each level: a bruise, a cut on the brow, a bleeding nose and a swollen
-  // eye, blood down the forehead and from the mouth.
+  // eye, blood down the forehead and from the mouth. Blood in three tones, clotted at the wound,
+  // wet in its run, a shine on the drop; a bruise purple, yellowing at its edge.
   if (level >= 1) {
     box(lx, 16, 2, 1, BRUISE);
+    put(lx + 2, 16, BRUISE_L);
+    put(lx - 1, 16, BRUISE_L);
   }
   if (level >= 2) {
-    put(rx + 3, 9, BLOOD);
+    put(rx + 3, 9, BLOOD_D);
+    put(rx + 4, 9, BLOOD_D);
     put(rx + 3, 10, BLOOD);
     put(rx + 4, 11, BLOOD);
+    put(rx + 4, 12, BLOOD_HI);
   }
   if (level >= 3) {
     put(12 + t, 19, BLOOD);
     put(12 + t, 20, BLOOD);
+    put(13 + t, 19, BLOOD_D);
     box(lx, 17, 3, 1, BRUISE);
+    put(lx + 3, 17, BRUISE_L);
+    put(lx - 1, 15, BRUISE_L);
   }
   if (level >= 4) {
+    put(6, 3, BLOOD_D);
+    put(7, 3, BLOOD_D);
     box(6, 4, 1, 6, BLOOD);
+    put(7, 4, BLOOD_D);
     put(7, 7, BLOOD);
+    put(6, 9, BLOOD_HI);
     put(m + 6, 23, BLOOD);
     put(m + 6, 24, BLOOD);
+    put(m + 6, 25, BLOOD_HI);
   }
   return (sprites[key] = p);
 };

@@ -6,7 +6,7 @@ import { BANKED, LOOPED, render } from './render';
 import { createPace } from './pace';
 import { MUSIC_RATE, music } from './music';
 import { RATE } from './synth';
-import { SOUND } from './sounds';
+import { GROUP, LOUD } from './levels';
 import { anthem } from './anthem';
 import { limiter } from './limiter';
 import { admit, carry } from './presence';
@@ -99,67 +99,13 @@ export const MUSIC = 0.5;
  * The mix (the user, 2026-11-20, by ear in the menu's Audio panel): a bus per group of sounds, its
  * level in dB, in LEVELS' order: voices (the announcer, the players' lines and cries), moves,
  * weapons, vehicles and the world, the helmet's breath, the game's events and pickups, then the
- * music. GROUP is each sound's bus, in SOUND order; LOUD a sound's own level over its bus, 0 dB
+ * music. GROUP (levels.ts) is each sound's bus, in SOUND order; LOUD a sound's own level over its bus, 0 dB
  * when absent. The last, at 0 dB, is the master (the user, 2026-12-16): it scales every bus,
  * ahead of the limiter and the mute. The Options menu's Volume part changes them for this browser (mix()).
  */
 export const LEVELS = [-22.5, -25.5, -13.5, -10.5, -17.5, -17.5, -6, 0];
 const BAKED = [...LEVELS];
 const MIXED = 'tiny-fps:mix';
-export const LOUD: Record<number, number> = {
-  // The flak shotgun, the most powerful gun of the game, over the other guns (the user,
-  // 2026-12-01): its blast 4 dB up on the weapons' bus, both barrels 5.
-  [SOUND.FLAK_SHOT]: 4,
-  [SOUND.FLAK_BUCK]: 5,
-  // The rocket launcher's explosion carries: over the guns, under the flak shotgun's blasts.
-  [SOUND.ROCKET_BLAST]: 3,
-  // A crawler's leap cry over the other voices, to cut through gunfire (the user, 2026-12-13).
-  [SOUND.CRAWLER_LEAP]: 6,
-  // The thud of a hit taken, a little under the weapons, so that the own cry (OWN_CRY_DB) is heard
-  // over it (the user, 2026-12-16).
-  [SOUND.HURT]: -2,
-  // The own death's thud and the kill's boom (a gun's or a blade's), over the weapons, so that a
-  // death and a kill stand out of the fight (the user, 2026-12-16).
-  [SOUND.DOWN]: 3,
-  [SOUND.KILL]: 3,
-};
-export const GROUP =
-  '111111111155552022225522222222222222222233344333333333005533002200120120002000' +
-  '2222222222' +
-  '2442222' +
-  '00' +
-  '11' +
-  // SLICE, REND, KILL, SEVER: the combat's, with the blades' and the claws'.
-  '2222' +
-  // FURY: over a shot, with the weapons; FURY_TAKE, PLATE_TAKE: the pickups', with the game's events.
-  '2' +
-  '55' +
-  // HUNTER_SHOCK: the cannon's impact, with the weapons.
-  '2' +
-  // HUNTER_DISC_OPEN: the disc taken and unfolding, with the weapons.
-  '2' +
-  // NINJA_SHURIKEN to NINJA_HIT: his weapons', with the weapons; the smoke bomb with the world.
-  '2222232' +
-  // The flak shotgun's shots, pings and reload, with the weapons.
-  '222222' +
-  // The kusarigama's, with the weapons.
-  '2222' +
-  // A saber lock's, with the weapons.
-  '22222' +
-  // The rocket launcher's, with the weapons.
-  '22222' +
-  // The footsteps on each surface and a big drop's layer, with the moves.
-  '1111111' +
-  // The impacts of a shot on the world's materials, with the weapons.
-  '222222' +
-  // The Tesla gun's crack, snarl, snap, clack and tail, with the weapons.
-  '22222' +
-  // CRAWLER_LEAP: a crawler's leap cry, with the voices.
-  '0' +
-  // PLASMA_TAIL: the pistol cooling after a series, with the weapons.
-  '2' +
-  // HEAD_HIT: the own headshot, with the weapons.
-  '2';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};
 /** Sets bus `i` to `db` live, and keeps the mix for the next visit; none, the mix as made. */

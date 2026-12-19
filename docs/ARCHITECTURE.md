@@ -337,7 +337,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - the synth,
   - the movement sounds and music (`sfx.ts`),
   - Web Audio with loops (`sfx/audio.ts`, the user 2026-11-20: levels in dB, a bus
-    per group of sounds, `LEVELS` and `GROUP`, set by ear in the menu's Audio
+    per group of sounds, `LEVELS`, and `GROUP` in `sfx/levels.ts`, set by ear in the menu's Audio
     panel (`MIXES` in `hud.ts`, each player's own kept in the browser by
     `mix()`, Reset back to `LEVELS`), a sound's own over it in `LOUD`, the dB of
     each call added; a placed sound through an HRTF panner, 6 dB less each

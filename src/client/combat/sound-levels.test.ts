@@ -5,7 +5,7 @@ import { basis } from '../mesh';
 import { blast } from './flak';
 import { createCues } from './cues';
 import { OWN_CRY_DB } from './constants';
-import { LOUD } from '../sfx/audio';
+import { LOUD } from '../sfx/levels';
 import type { Vec3 } from '../mesh';
 import { WORLD, player } from './testing';
 

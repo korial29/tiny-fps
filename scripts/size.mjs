@@ -304,7 +304,11 @@ const LAZY = {
   // 33,792 B: +1,280 B for the generated Seraphfall's masonry terraces' drawing (seraph/ruins/pier.ts, the
   // 'terrace' piece; 33,364 B measured; raised under 3 KB without asking, the user's rule of
   // 2026-12-10, 2026-12-18). Before 32,512 B.
-  seraphfall: 33_792,
+  // 36,352 B: +2,536 B for the drawn strokes on the ruins' stone and blocks and on the iron
+  // (seraph/drawn.ts and the stroke kit, drawn/stroke.ts, baked at load, and their GLSL; 35,898 B
+  // measured locally over 33,362 B on master, room left for CI's 300 B; raised under 3 KB without
+  // asking, the user's rule of 2026-12-10, 2026-12-19). Before 33,792 B.
+  seraphfall: 36_352,
   // The classes' models (classes/classes.ts, loaded by classes/kit.ts right after the menu's first
   // picture): the ninja's, the xenomorph's and the Hunter's pieces built once, and the code that
   // poses them each frame (the user, 2026-12-07).

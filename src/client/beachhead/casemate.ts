@@ -103,22 +103,14 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
   const lid = (k: number, y: number) =>
     edge.map(([x, z]): Vec3 => [lc + (x - lc) * k, y, bz + (z - bz) * k]);
   const [y0, y1] = [f + ceil, f + ceil + roof];
-  // Its top under sod, the hill's grass grown over the earth thrown on it; its edge bare concrete.
-  const sod = flat(SOD);
-  const lidPaint = (p: Vec3, n: Vec3) => (n[1] > 0.8 && p[1] > y1 - 0.02 ? sod(p, n) : paint(p, n));
+  // Its edge bare concrete, its top under sod: the hill's grass grown over the earth thrown on it.
+  // Two skins, so that no triangle mixes the concrete's texture layer with the sod's flat colour.
   skin(
     o,
-    [
-      [[lc, y0, bz]],
-      lid(0.97, y0),
-      lid(1, y0 + 0.12),
-      lid(1, y1 - 0.18),
-      lid(0.985, y1),
-      lid(0.7, y1 + 0.16),
-      [[lc, y1 + 0.24, bz]],
-    ],
-    lidPaint,
+    [[[lc, y0, bz]], lid(0.97, y0), lid(1, y0 + 0.12), lid(1, y1 - 0.18), lid(0.985, y1)],
+    paint,
   );
+  skin(o, [lid(0.985, y1), lid(0.7, y1 + 0.16), [[lc, y1 + 0.24, bz]]], flat(SOD));
   // The gun's pedestal in the slit: the gun itself is the weapon's model.
   const gx = bx + inside[0] + GUN.back;
   rod(o, 1, [gx, f, bz], [gx, f + GUN.up - 0.15, bz], [1, 0, 0], 0.14, STEEL);

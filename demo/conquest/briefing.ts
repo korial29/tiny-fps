@@ -6,7 +6,13 @@ import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { MAPS } from '../../src/shared/maps';
 import { rankFrom } from '../../src/shared/rank/ladder';
 import { MODES } from '../modes';
-import { CAPTURES, FRAGS, MATCH_TIME, SURVIVE_WAVES } from '../../src/client/conquest/data';
+import {
+  CAPTURES,
+  FRAGS,
+  MATCH_TIME,
+  SURVIVE_WAVES,
+  ZONE_HOLD,
+} from '../../src/client/conquest/data';
 import { perksOf } from '../../src/client/conquest/perks';
 import { ADVICE, FOE, HEADLINE, NO_PERK, PERK_WORDS, STREAK_ADVICE } from './story';
 import type { SCENE_LABELS } from './story';
@@ -46,7 +52,13 @@ export const sceneOf = (p: Pending): BriefingScene =>
 
 /** The advisor's line for a pending match. */
 const adviceOf = (p: Pending): string =>
-  p.kind == 'attack' ? (p.enemy === undefined ? ADVICE.neutral : ADVICE.attack) : ADVICE[p.kind];
+  p.mode == 'zone'
+    ? ADVICE.zone
+    : p.kind == 'attack'
+      ? p.enemy === undefined
+        ? ADVICE.neutral
+        : ADVICE.attack
+      : ADVICE[p.kind];
 
 /** The advisor's extra line on the streak: 2 wins, 3 or 4, 5 or more; after a defeat that ended 3 or more. */
 export const streakLineOf = (c: Pick<Conquest, 'streak' | 'broke'>): string =>
@@ -76,7 +88,9 @@ export const objectiveOf = (mode: Pending['mode']): string =>
     ? `Finish first, alone: ${FRAGS} frags, or the most after ${MATCH_TIME / 60} minutes. A tie is a defeat.`
     : mode == 'survival'
       ? `Hold out ${SURVIVE_WAVES} waves. If all of you fall, it is a defeat.`
-      : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
+      : mode == 'zone'
+        ? `Hold the zone alone for ${ZONE_HOLD} s, or longer than them when the clock runs out. A draw is a defeat.`
+        : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
 
 /** The bots in words, from the room's player count (Rules.bots, the player included). */
 export const botsOf = (mode: Pending['mode'], bots: number): string =>
@@ -116,7 +130,7 @@ export const briefingOf = (c: Conquest, rank = 1): Briefing => {
     headline: HEADLINE[p.kind],
     territory: TERRITORIES.find(t => t.id == p.territory)!.name,
     region: MAPS[rules.map!].name!,
-    mode: MODES.find(m => m.key == p.mode)!.name,
+    mode: p.mode == 'zone' ? 'King of the hill' : MODES.find(m => m.key == p.mode)!.name,
     objective: objectiveOf(p.mode),
     foe: foeOf(p),
     bots: botsOf(p.mode, rules.bots!),

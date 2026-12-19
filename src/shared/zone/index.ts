@@ -61,7 +61,9 @@ export const zoneOf = (w: World): Vec3 => {
         return false;
       }
       shared ??= w.def.teams
-        .map(t => reachedFrom(w, locate(nav, w, t.spawns[0])[0]))
+        .map(t =>
+          reachedFrom(w, locate(nav, w, [t.spawns[0][0], t.spawns[0][1], t.spawns[0][2]])[0]),
+        )
         .reduce((p, q) => new Set([...p].filter(i => q.has(i))));
       return shared.has(poly);
     };

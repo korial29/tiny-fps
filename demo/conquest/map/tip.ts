@@ -4,6 +4,7 @@
 import {
   BOTS,
   CAPITAL,
+  POOLS,
   FACTION_NAMES,
   NEUTRAL,
   RANK_SPREAD,
@@ -11,21 +12,43 @@ import {
 } from '../../../src/client/conquest/data';
 import { glyphs } from '../../../src/client/conquest/stars';
 import { tierOf } from '../../../src/client/conquest/state';
+import type { GameMode } from '../../../src/shared/mode';
 import type { Conquest } from '../../../src/client/conquest/types';
 import { RANK_MAX } from '../../../src/shared/rank/data';
+
+/** A mode in a tip's words. */
+const MODE_WORDS: Record<GameMode, string> = {
+  ctf: 'capture the flag',
+  deathmatch: 'deathmatch',
+  survival: 'survival',
+  zone: 'zone',
+};
 
 /** The extra lines of an offered target `id`, for a player of rank `rank`. */
 export const targetLines = (c: Conquest, id: string, rank: number): string[] => {
   const enemy = c.owners[id] ?? NEUTRAL;
-  const mode = enemy == NEUTRAL ? 'deathmatch' : 'ctf';
-  const bots = BOTS[mode][tierOf(c)];
+  // The modes the attack may draw (state.ts attack()), the last played one left out when another
+  // is possible: a neutral land says both until the pick, a rival's says capture the flag.
+  const modes: readonly GameMode[] =
+    enemy == NEUTRAL
+      ? POOLS.neutral.filter(m => m != c.lastMode).length
+        ? POOLS.neutral.filter(m => m != c.lastMode)
+        : POOLS.neutral
+      : ['ctf'];
+  const foes = [
+    ...new Set(
+      modes.map(m => (m == 'deathmatch' ? BOTS[m][tierOf(c)] - 1 : BOTS[m][tierOf(c)] / 2)),
+    ),
+  ].sort((x, y) => x - y);
+  const count = foes.length > 1 ? `${foes[0]}-${foes.at(-1)}` : `${foes[0]}`;
   const [lo, hi] = [Math.min(...RANK_SPREAD), Math.max(...RANK_SPREAD)].map(o =>
     Math.max(1, Math.min(RANK_MAX, rank + o)),
   );
-  const foes = mode == 'ctf' ? bots / 2 : bots - 1;
   const lines = [
-    enemy == NEUTRAL ? 'Mercenaries deathmatch' : `${FACTION_NAMES[enemy]} capture the flag`,
-    `${foes} ${foes == 1 ? 'foe' : 'foes'} · rank ${lo == hi ? lo : `${lo}-${hi}`}`,
+    enemy == NEUTRAL
+      ? `Mercenaries ${modes.map(m => MODE_WORDS[m]).join(' or ')}`
+      : `${FACTION_NAMES[enemy]} ${MODE_WORDS.ctf}`,
+    `${count} ${foes.at(-1) == 1 ? 'foe' : 'foes'} · rank ${lo == hi ? lo : `${lo}-${hi}`}`,
   ];
   if (enemy != NEUTRAL && CAPITAL[enemy] == id) {
     lines.push('Capital: their faction surrenders');

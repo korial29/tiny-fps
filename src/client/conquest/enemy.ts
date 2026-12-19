@@ -5,11 +5,13 @@ import {
   FACTIONS,
   NEIGHBOURS,
   NEUTRAL,
+  POOLS,
   RIVAL_CLASH,
   RIVAL_EXPAND,
   TERRITORIES,
   UPRISING_TURNS,
 } from './data';
+import type { GameMode } from '../../shared/mode';
 import { draw, pick } from './rand';
 import type { Cause, Conquest, Pending } from './types';
 
@@ -53,6 +55,16 @@ export const expand = (c: Conquest) => {
 };
 
 /**
+ * The mode of a match drawn from `pool`, seeded by the conquest's generator: not the one just
+ * played (Conquest.lastMode) when the pool has another. A single mode draws nothing.
+ */
+export const modeFrom = (c: Conquest, pool: readonly GameMode[]): GameMode => {
+  const fresh = pool.filter(m => m != c.lastMode);
+  const from = fresh.length ? fresh : pool;
+  return from.length > 1 ? pick(c, from) : from[0];
+};
+
+/**
  * The event against the player: a kind by EVENT_WEIGHTS among the possible ones, its target and
  * its attacker at random. None when no kind is possible. `avoid`, the territory of the match just
  * played, is never the target: no two matches in a row on the same map (the user, 2026-12-17).
@@ -79,7 +91,7 @@ export const event = (c: Conquest, avoid?: string): Pending | undefined => {
   const o = options.find(o => (r -= o.w) < 0) ?? options[options.length - 1];
   if (o.kind == 'counter') {
     const { id, enemy } = pick(c, counters);
-    return { territory: id, kind: 'counter', mode: 'ctf', enemy };
+    return { territory: id, kind: 'counter', mode: modeFrom(c, POOLS.counter), enemy };
   }
   if (o.kind == 'raid') {
     return { territory: pick(c, mine), kind: 'raid', mode: 'survival' };

@@ -52,6 +52,8 @@ export interface Conquest {
   streak: number;
   /** The streak the last defeat ended (0 after a win or a defeat with no streak), for the advisor. */
   broke?: number;
+  /** The mode of the last match played, so the next draw differs when its pool allows (data.ts POOLS); absent in older saves. */
+  lastMode?: GameMode;
   /** The foe that downed the player most in his last defeat, back for the next match whose bots can include his class (nemesis.ts); absent in older saves. */
   nemesis?: Nemesis;
   /** The faction holding each territory id, or NEUTRAL. */

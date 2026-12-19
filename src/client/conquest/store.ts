@@ -1,7 +1,8 @@
 // The conquest kept in the browser (the user, 2026-12-16): a return to the page goes on where it
 // was left. Anything unreadable or inconsistent is no conquest at all.
 import { RANK_MAX } from '../../shared/rank/data';
-import { CAPITAL, FACTIONS, NEUTRAL, SKILLS, TERRITORIES } from './data';
+import { MODES } from '../../shared/mode';
+import { CAPITAL, FACTIONS, NEUTRAL, POOLS, SKILLS, TERRITORIES } from './data';
 import { STAR_MAX } from './stars';
 import type { Cause, Change, Conquest, Pending, Phase } from './types';
 
@@ -25,11 +26,12 @@ const CAUSES: readonly Cause[] = [
   'uprising',
   'surrender',
 ];
-const MODE: Record<Pending['kind'], string> = {
-  attack: '',
-  counter: 'ctf',
-  raid: 'survival',
-  uprising: 'deathmatch',
+/** The modes each kind of pending match may have (a neutral attack's are POOLS.neutral). */
+const MODE: Record<Pending['kind'], readonly string[]> = {
+  attack: [],
+  counter: POOLS.counter,
+  raid: ['survival'],
+  uprising: ['deathmatch'],
 };
 const TURNS = 9999;
 
@@ -40,11 +42,11 @@ const pendingOk = (p: Partial<Pending> | undefined, c: Conquest): boolean => {
   const rival = FACTIONS.includes(p.enemy as number) && p.enemy != c.role;
   if (p.kind == 'attack') {
     return p.enemy === undefined
-      ? p.mode == 'deathmatch' && c.owners[p.territory] == NEUTRAL
+      ? (POOLS.neutral as readonly string[]).includes(p.mode!) && c.owners[p.territory] == NEUTRAL
       : p.mode == 'ctf' && rival && c.owners[p.territory] == p.enemy;
   }
   return (
-    p.mode == MODE[p.kind!] &&
+    MODE[p.kind!].includes(p.mode!) &&
     c.owners[p.territory] == c.role &&
     (p.kind == 'counter' ? rival : p.enemy === undefined)
   );
@@ -121,6 +123,9 @@ export const parse = (v: unknown): Conquest | undefined => {
       t.map(e => ({ territory: e.territory, from: e.from, to: e.to, cause: e.cause })),
     ),
   };
+  if (MODES.includes(c.lastMode as never)) {
+    out.lastMode = c.lastMode;
+  }
   if (whole(c.broke, 1, TURNS)) {
     out.broke = c.broke;
   }

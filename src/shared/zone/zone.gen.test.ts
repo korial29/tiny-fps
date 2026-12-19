@@ -45,7 +45,7 @@ describe('the zone of generated maps', () => {
           poly >= 0 &&
           Math.hypot(onto[0] - at[0], onto[1] - at[1], onto[2] - at[2]) < 0.5;
         for (const team of def.teams) {
-          const [start] = locate(nav, w, team.spawns[0]);
+          const [start] = locate(nav, w, [team.spawns[0][0], team.spawns[0][1], team.spawns[0][2]]);
           ok = ok && poly >= 0 && reached(w, start).has(poly);
         }
         if (!ok) {

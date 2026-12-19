@@ -4,7 +4,7 @@ import { ROLE } from '../../../shared/kit';
 import { XP_RANKS } from '../../../shared/rank/data';
 import { MENU_SHOT } from '../lobby';
 import { ICON, ICONS, MATERIALS, PADLOCK } from './data';
-import { rampOf, toneOf } from './draw';
+import { halve, outlined, rampOf, toneOf } from './draw';
 import { anchorOf, dollSlots } from './slots';
 
 describe("the character screen's paper doll", () => {
@@ -91,8 +91,8 @@ describe("the character screen's paper doll", () => {
 
   it('shades a patch from the top left: the bright rim of a metal, base inside, shadow at the bottom right', () => {
     const ramps = {
-      s: [['0', '1', '2', '3'], true] as const,
-      c: [['0', '1', '2', '3'], false] as const,
+      s: [['0', '1', '2', '3', '4', '5'], true] as const,
+      c: [['0', '1', '2', '3', '4', '5'], false] as const,
     };
     const metal = ['sssss', 'sssss', 'sssss', 'sssss', 'sSsss'];
     const tones = (art: string[], r: typeof ramps) =>
@@ -102,11 +102,54 @@ describe("the character screen's paper doll", () => {
     // A metal lame under a seam row: its top row at the highlight, a bevel.
     expect(tones(['sss', 'SSS', 'sss', 'sss'], ramps).slice(2)).toEqual(['331', '100']);
     expect(tones(['ccc', 'ccc', 'ccc'], ramps)).toEqual(['221', '210', '100']);
-    expect(toneOf(['s*'], 1, 0, ramps as never)).toBe('#ffffff');
-    // The tones from a base: toward the outline in shadow, toward white in the light.
-    expect(rampOf(['#808080', true])).toEqual([
-      ['rgb(70,72,74)', '#808080', 'rgb(166,166,166)', 'rgb(217,217,217)'],
-      true,
+    // A metal's base is grained: a lighter (4) and a darker (5) speck here and there, cloth never.
+    const wide = Array.from({ length: 12 }, () => 's'.repeat(12));
+    const grain = tones(wide, ramps).join('');
+    expect(grain).toContain('4');
+    expect(grain).toContain('5');
+    expect(
+      tones(
+        Array.from({ length: 12 }, () => 'c'.repeat(12)),
+        ramps,
+      ).join(''),
+    ).not.toMatch(/[45]/);
+    expect(toneOf(['s*'], 1, 0, ramps as never)).toEqual([255, 255, 255]);
+    // The tones from a base: toward the outline in shadow, toward white in the light and the grain.
+    const [ramp, isMetal] = rampOf(['#808080', true]);
+    expect(isMetal).toBe(true);
+    expect(ramp.map(c => c.map(Math.round).join())).toEqual([
+      '70,72,74',
+      '128,128,128',
+      '166,166,166',
+      '217,217,217',
+      '143,143,143',
+      '114,114,115',
     ]);
+  });
+
+  it('halves an icon by averaging each 2 x 2 block, and smooths the outline in a curve step', () => {
+    const [a, b] = [
+      [0, 0, 0],
+      [100, 200, 40],
+    ];
+    const half = halve([
+      [a, b, a, undefined],
+      [b, a, undefined, undefined],
+      [undefined, undefined, b, b],
+      [undefined, a, b, b],
+    ]);
+    expect(half).toEqual([
+      [[50, 100, 20], undefined],
+      [undefined, b],
+    ]);
+    // A step: the outline pixel touching the art on two sides takes some of its colour.
+    const framed = outlined([
+      [b, undefined],
+      [b, b],
+    ]);
+    expect(framed).toHaveLength(4);
+    expect(framed[0][0]).toEqual([12, 15, 19]);
+    expect(framed[1][2]!.map(Math.round)).toEqual([52, 98, 28]);
+    expect(framed[3][3]).toEqual([12, 15, 19]);
   });
 });

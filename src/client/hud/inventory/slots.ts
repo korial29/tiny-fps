@@ -11,7 +11,7 @@ import { classKey } from '../../profile/class';
 import { WORDS } from '../../profile/data';
 import { DOLL, SLOT } from './data';
 import type { Wearer } from './data';
-import { ICON_SIDE, iconUrl } from './draw';
+import { HALF_SIDE, ICON_SIDE, iconUrl } from './draw';
 
 /**
  * Where a point of the body shows in the picture shot with `shot` (portrait(): the camera level,
@@ -35,6 +35,9 @@ const SIDES =
   `--i:clamp(${ICON_SIDE}px,round(down,calc(${SIZE.SHARE}cqh - ${SIZE.PAD}px),${ICON_SIDE}px),${ICON_SIDE * SIZE.MAX}px);` +
   `--s:calc(var(--i) + ${SIZE.PAD}px)`;
 
+/** The picture's height (px) from which the full icon fits in its share: below it, the halved icon. */
+const FULL = Math.ceil(((ICON_SIDE + SIZE.PAD) * 100) / SIZE.SHARE);
+
 /** The layer's styles, its own: the screen that loads this chunk names none of them. */
 const CSS =
   `.dl{grid-area:pic;position:relative;min-height:0;container-type:size;pointer-events:none;${SIDES}}` +
@@ -42,7 +45,8 @@ const CSS =
   `border:2px solid ${EDGE};border-radius:6px;background:radial-gradient(#16202a,${BG});box-shadow:inset 0 3px 8px #000a}` +
   `.sl.on{border-color:${GOLD};box-shadow:inset 0 0 12px ${GLOW}33,0 0 10px ${GLOW}55}` +
   `.sl:hover,.sl:focus-visible{border-color:${ACCENT};box-shadow:0 0 0 1px ${ACCENT},inset 0 0 12px ${ACCENT}33}` +
-  `.sl img{width:var(--i);height:var(--i);image-rendering:pixelated}` +
+  `.sl img{width:var(--i);height:var(--i);image-rendering:pixelated}.sl .h{display:none}` +
+  `@container (height<${FULL}px){.sl,.ln{--i:${HALF_SIDE}px;--s:calc(var(--i) + ${SIZE.PAD}px)}.sl .f{display:none}.sl .h{display:block}}` +
   `.ln{position:absolute;height:0;border-top:1px solid ${EDGE};filter:drop-shadow(0 1px 0 #0c0f13aa)}.ln.on{border-color:${GOLD}}` +
   `.ln::after{content:"";position:absolute;top:-3px;width:5px;height:5px;border-radius:50%;background:${EDGE}}.ln.on::after{background:${GLOW}}` +
   `.ln.l::after{right:-3px}.ln.r::after{left:-3px}` +
@@ -106,12 +110,16 @@ export const dollSlots = (role: number, xp: number, shot: Shot): HTMLElement | u
     // Centred on the part's height, kept inside the picture.
     slot.style.top = `clamp(4px,calc(${top}cqh - var(--s) / 2),calc(100cqh - var(--s) - 18px))`;
     slot.style[spot.right ? 'right' : 'left'] = `${INSET}px`;
-    const img = el('img');
-    img.src = iconUrl(who, piece, owned);
-    img.alt = '';
+    // The full icon and the halved one: the styles show the one that fits.
+    const icons = [false, true].map(half => {
+      const img = el('img', half ? 'h' : 'f');
+      img.src = iconUrl(who, piece, owned, half);
+      img.alt = '';
+      return img;
+    });
     const tip = el('span', 'tp');
     tip.append(el('b', '', name), el('i', '', WORDS.ARMOR_POINT), el('span', '', when));
-    slot.append(img, tip);
+    slot.append(...icons, tip);
     if (!owned) {
       slot.append(el('span', 'n', `rank ${at}`));
     }

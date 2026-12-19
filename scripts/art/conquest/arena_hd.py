@@ -159,13 +159,13 @@ def light(c, beams, pools, throne_box=(46, 100)):
     c[:] = c * (lit * vig)[..., None] + add
 
 
-def trace(c, cover, ref, x, y, h, flip, classify, materials, far=0.0, marks=(), rim_reach=2, fringe=None):
+def trace(c, cover, ref, x, y, h, flip, classify, materials, far=0.0, marks=(), rim_reach=2, fringe=None, cut=None):
     """A figure traced from its capture at h pixels high, its top left at (x, y): `classify(rgbf,
     luma, u, v)` names each pixel's material (u, v the capture's own place, before any flip), each
     material (`materials`: name -> (dark, middle, light colours), gain, shine) shades the capture's
     luma; the halo lights the side facing it, a gold rim on that edge, a cool bounce on the other.
     `marks`: (u, v, [(dx, dy, colour)]) laid at the capture's (u, v) (eyes). `far` sinks it into
-    the haze. `fringe(rgbf, luma)` names the colours of a capture's backdrop left on its edge (the
+    the haze. `cut` leaves out a box of the capture drawn again over it. `fringe(rgbf, luma)` names the colours of a capture's backdrop left on its edge (the
     title page's sky round the marines): pared off the edge, twice. Returns its mask on the canvas."""
     rgbf, luma, m = figure(ref, h, flip)
     if fringe:
@@ -176,6 +176,8 @@ def trace(c, cover, ref, x, y, h, flip, classify, materials, far=0.0, marks=(), 
     v, u = grid(hh, ww)
     v, u = v / hh, u / ww
     us = 1 - u if flip else u
+    if cut:  # a part of the capture drawn again over it: (u0, v0, u1, v1) of the capture
+        m &= ~((us >= cut[0]) & (us <= cut[2]) & (v >= cut[1]) & (v <= cut[3]))
     kind = classify(rgbf, luma, us, v)
     col = np.zeros((hh, ww, 3))
     for name, (cols, gain, shine) in materials.items():

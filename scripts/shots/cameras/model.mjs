@@ -23,6 +23,9 @@ export const modelCams = (view = {}, tile = {}) => {
     // Head to soles from behind, level with his waist: the conquest intro's marine seen from the
     // back, traced for the 960 x 360 picture (2026-12-19). Not moved by `view`.
     backfull: { orbit: { away: 9, fov: 15.5, deg: 180, eye: 1.0, at: 0.92 } },
+    // The same head to soles from ahead on his left, three quarters: the conquest intro's swordsman
+    // standing with his blade drawn (2026-12-19).
+    fullq: { orbit: { away: 9, fov: 15.5, deg: 35, eye: 1.0, at: 0.92 } },
     // The soles and the ground, 0.7 m of frame low at 7 m, from ahead and from his left (--crop feet
     // only takes the lowest band of the other cameras, which cut the soles). Not moved by `view`.
     feet: { orbit: { away: 7, fov: 5.8, deg: 0, eye: 0.3, at: 0.3 } },

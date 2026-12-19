@@ -146,10 +146,13 @@ const ribs = (out: number[]) => {
 
 const built = new Map<string, number[]>();
 
-/** The helmet at level of detail `lod` in the head's frame, its dome in `rgb`. */
-export const combatHelmet = (rgb: number[], lod: number): number[] => {
+/**
+ * The helmet at level of detail `lod` in the head's frame, its dome in `rgb`, its cheek frame
+ * fitted to the build `build` (0 the man, 1 the woman).
+ */
+export const combatHelmet = (rgb: number[], lod: number, build = 0): number[] => {
   const level = Math.min(Math.max(lod, 0), 2);
-  const key = `${level} ${rgb}`;
+  const key = `${level} ${rgb} ${build ? 1 : 0}`;
   const had = built.get(key);
   if (had) {
     return had;
@@ -188,13 +191,13 @@ export const combatHelmet = (rgb: number[], lod: number): number[] => {
     vents(out);
     ribs(out);
   }
-  guards(out, D);
+  guards(out, D, build);
   built.set(key, out);
   return out;
 };
 
-/** Appends the combat helmet on the head joint at `at` turned by `q`, its dome in `rgb`. */
-export const helmetOn = (out: Out, at: Vec3, q: Quat, rgb: number[], lod: number) => {
+/** Appends the combat helmet on the head joint at `at` turned by `q`, its dome in `rgb`, fitted to `build`. */
+export const helmetOn = (out: Out, at: Vec3, q: Quat, rgb: number[], lod: number, build = 0) => {
   const [r, u, f] = aim([0, 0, -1], [1, 0, 0]);
-  place(out, combatHelmet(rgb, lod), at, [turn(q, r), turn(q, u), turn(q, f)], [0, 0, 0], 1);
+  place(out, combatHelmet(rgb, lod, build), at, [turn(q, r), turn(q, u), turn(q, f)], [0, 0, 0], 1);
 };

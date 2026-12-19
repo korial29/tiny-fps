@@ -89,13 +89,13 @@ describe("a ranked marine's armour", () => {
       const at = (i: number) => [v[i * STRIDE], v[i * STRIDE + 1], v[i * STRIDE + 2]];
       const n = v.length / STRIDE;
       const ys = Array.from({ length: n }, (_, i) => at(i)[1]);
-      // The chin's at the neck's top, 1.555 m: 6.5 cm under the head joint.
-      expect(Math.min(...ys)).toBeLessThan(-0.065);
+      // The chin's foot is 3.5 cm under the head joint (1.585 m on the man): the cup reaches under it.
+      expect(Math.min(...ys)).toBeLessThan(-0.035);
       // Nothing in front of the eyes, nor of the nose and the mouth: corners and middles of every triangle.
       const face = ([x, y, z]: number[]) =>
         z < -0.05 &&
         ((Math.abs(x) < 0.05 && y > 0.03 && y < 0.075) ||
-          (Math.abs(x) < 0.035 && y > -0.04 && y <= 0.03));
+          (Math.abs(x) < 0.035 && y > -0.02 && y <= 0.03));
       for (let i = 0; i < n; i += 3) {
         const tri = [at(i), at(i + 1), at(i + 2)];
         const mid = [0, 1, 2].map(k => (tri[0][k] + tri[1][k] + tri[2][k]) / 3);

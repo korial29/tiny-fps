@@ -61,41 +61,66 @@ export const BAND = { out: 0.006, thick: 0.006, liner: 0.02, bevel: 0.002, seam:
 export const BRIM = { out: 0.013, h: 0.011, rise: 0.006, turn: [0.5, 0.86] as [number, number] };
 
 /**
- * The ear guards, one wide shell from the nape round to just in front of each ear: the turn of
- * its front edge (cut straight down), its top and its foot (jaw level; `nape` higher behind), how far it stands out of
- * the dome's surface (at the ears; `back` less at the nape), how far its middle bulges out, its
- * half thickness, how much its foot tucks in (`napeTuck` more at the nape, round toward the neck), and the exponent of its section (a rounded box).
+ * The ear guards, one rounded shell from the nape round to just in front of each ear (the user,
+ * 2026-12-19, second look: hugging the head, not a slab standing off it, about 2 to 3 cm wider
+ * than the face a side): the turn of its front edge (cut straight down), its top (over the band's
+ * foot) and its foot at the jaw's line, `nape` higher behind, from the turn `rise` on; how far its
+ * top stands out of the dome's surface (the band's face plus a step), its thickness, how much it
+ * bulges at the middle and the power of its curl in toward the jaw. `hug`: the head's radius at
+ * the foot round the ears and at the nape (the man's close skin, 2026-12-19), and the gap the
+ * guard leaves to it there.
  */
 export const GUARD = {
   front: 1.08,
-  top: 0.052,
-  foot: -0.036,
-  nape: -0.022,
-  out: 0.014,
-  back: 0.006,
-  bulge: 0.005,
-  half: 0.006,
-  tuck: 0.007,
-  napeTuck: 0.01,
-  e: 5,
+  top: 0.046,
+  foot: -0.028,
+  nape: 0.008,
+  rise: 1.6,
+  out: 0.009,
+  thick: 0.006,
+  bulge: 0.002,
+  curl: 2.2,
+  hug: [0.066, 0.075] as [number, number],
+  gap: 0.01,
 };
 
 /** The ear cup on each guard: its turn and height, its radius, how far it stands out; the grille's radius. */
-export const CUP = { turn: 1.66, y: 0.006, r: 0.026, out: 0.008, grille: 0.015 };
+export const CUP = { turn: 1.66, y: 0.012, r: 0.024, out: 0.008, grille: 0.014 };
 
 /**
- * The cheek frame: from the guard's front edge at `from` (height), down along the jaw to the chin
- * cup under and in front of the chin (its height, how far ahead and how wide round it); the
- * strap's half width and half thickness, the cup's half width.
+ * The cheek frame (the user, 2026-12-19, second look: the strap on the chin, not in front of it;
+ * the uprights close beside the cheeks): its middle line, from under the guard's front edge down
+ * along the jaw to the middle of the chin, as [turn from the front in degrees, height, distance
+ * from the head joint's axis], one line per build (the man's, the woman's in her helmet's frame,
+ * which is drawn HEAD_SCALE smaller): 3 mm off the skin plus the strap's half thickness. The
+ * strap's half width (1.7 cm wide), its half thickness, how far its section bends round the chin,
+ * and the tilt of the cup under the chin (radians: its lower edge in under the chin).
  */
 export const CHEEK = {
-  from: 0,
-  chin: -0.06,
-  ahead: 0.1,
-  wide: 0.06,
-  half: 0.0095,
-  thick: 0.0045,
-  cup: 0.014,
+  path: [
+    [
+      [62, 0.01, 0.086],
+      [58, -0.005, 0.084],
+      [52, -0.017, 0.085],
+      [42, -0.025, 0.088],
+      [28, -0.03, 0.089],
+      [14, -0.034, 0.097],
+      [0, -0.034, 0.1015],
+    ],
+    [
+      [62, 0.008, 0.08],
+      [58, -0.006, 0.077],
+      [52, -0.016, 0.076],
+      [42, -0.022, 0.078],
+      [28, -0.026, 0.085],
+      [14, -0.028, 0.089],
+      [0, -0.028, 0.094],
+    ],
+  ] as [number, number, number][][],
+  half: 0.0085,
+  thick: 0.0022,
+  bend: 0.004,
+  tilt: 0.7,
 };
 
 /**
@@ -134,7 +159,7 @@ export const SHELL_SHADE = 0.82;
 export const BAND_COLOR = [0.2, 0.2, 0.215];
 export const GUARD_COLOR = [0.3, 0.3, 0.315];
 export const SLIT = [0.04, 0.04, 0.045];
-export const GRILLE = [0.12, 0.12, 0.13];
+export const GRILLE = [0.16, 0.16, 0.17];
 export const LINER = [0.05, 0.05, 0.055];
 
 /**
@@ -169,9 +194,9 @@ export const HELMET_DETAIL = [
   {
     round: 32,
     up: 6,
-    along: 14,
-    section: 10,
-    strap: 10,
+    along: 12,
+    section: 8,
+    strap: 8,
     strapSection: 6,
     liner: true,
     fine: true,

@@ -88,7 +88,7 @@ describe('Renderer.aa (the user, 2026-12-19)', () => {
     expect(named('texSubImage2D')).toHaveLength(0);
   });
 
-  it('applies in the pixel mode: MSAA on its target and G-buffer, a pass before its scale-up', async () => {
+  it('applies in the pixel mode: MSAA on its target without lines, a pass before its scale-up', async () => {
     const rd = screen();
     await rd.pixel(true);
     rig.calls.length = 0;
@@ -99,6 +99,8 @@ describe('Renderer.aa (the user, 2026-12-19)', () => {
     frame(rd);
     expect(samples()).toContain(4);
     expect(samples().every(n => n === 4)).toBe(true);
+    // No G-buffer under MSAA: its resolve would average it (pixel.ts build()).
+    expect(named('framebufferTexture2D').map(c => c[2])).not.toContain(K('COLOR_ATTACHMENT1'));
     await rd.aa('fxaa');
     rig.calls.length = 0;
     frame(rd);

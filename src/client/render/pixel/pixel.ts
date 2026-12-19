@@ -35,25 +35,21 @@ const ART_FX: Art = {
   puffs: [PUFF_STEPS, SMOKE_BODY],
 };
 
-/**
- * The G-buffer of a set, and the target its lines are drawn into: built with the set (Offscreen.more).
- * Under MSAA (Targets.samples) the scene writes it into a multisampled renderbuffer, resolved into
- * `gb` through `ms` before the lines are found.
- */
+/** The G-buffer of a set, and the target its lines are drawn into: built with the set (Offscreen.more). */
 interface Lines {
   gb: WebGLTexture;
   to: Target;
-  ms: WebGLFramebuffer | undefined;
 }
 
 /**
  * The G-buffer's texture on the scene's target as its second attachment, which the opaque draws
  * write besides the colour (Targets.layers 2), and a target for the lined picture. None without
- * float targets (EXT_color_buffer_float): the picture then has no lines. Under MSAA the attachment
- * is a renderbuffer of the same samples (a framebuffer's attachments share their count), none
- * either where the GPU cannot sample RGBA16F so. Its resolve averages a pixel's samples: on a
- * silhouette the distance and the kind come out between the two sides', which the lines take as
- * they are (the user accepts softer edges with the mode, 2026-12-19).
+ * float targets (EXT_color_buffer_float): the picture then has no lines. None under MSAA either
+ * (Targets.samples, the MSAA modes of render/aa/): a framebuffer's attachments share their samples,
+ * WebGL2 resolves a multisampled one only by averaging them, and an averaged G-buffer (the
+ * distance, the kind, the bands in the normal's signs, mixed on every silhouette) drew dotted
+ * lines along every edge and specks in the foliage (2026-12-19). The picture is smoothed by its
+ * samples instead.
  */
 const build = (
   gl: WebGL2RenderingContext,
@@ -61,15 +57,7 @@ const build = (
   w: number,
   h: number,
 ): Lines | undefined => {
-  const n = T.samples;
-  if (
-    !gl.getExtension('EXT_color_buffer_float') ||
-    (n &&
-      !Array.from(
-        (gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) as Int32Array) ??
-          [],
-      ).some(s => s >= n))
-  ) {
+  if (!gl.getExtension('EXT_color_buffer_float') || T.samples) {
     return undefined;
   }
   const texture = (format: number) => {
@@ -82,24 +70,8 @@ const build = (
     return t;
   };
   const gb = texture(gl.RGBA16F);
-  let ms: WebGLFramebuffer | undefined;
-  if (n) {
-    ms = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, ms);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gb, 0);
-    const r = gl.createRenderbuffer();
-    gl.bindRenderbuffer(gl.RENDERBUFFER, r);
-    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA16F, w, h);
-    T.owned.push(
-      () => gl.deleteFramebuffer(ms!),
-      () => gl.deleteRenderbuffer(r),
-    );
-    gl.bindFramebuffer(gl.FRAMEBUFFER, T.msaa);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.RENDERBUFFER, r);
-  } else {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, T.msaa);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, gb, 0);
-  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, T.msaa);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, gb, 0);
   gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
   T.layers = 2;
   const t = texture(gl.RGBA8);
@@ -108,7 +80,7 @@ const build = (
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
   T.owned.push(() => gl.deleteFramebuffer(f));
   gl.bindTexture(gl.TEXTURE_2D, null);
-  return { gb, to: { t, f, w, h }, ms };
+  return { gb, to: { t, f, w, h } };
 };
 
 /**
@@ -134,14 +106,6 @@ const upscale = (
     // into the canvas already. The picture after the anti-aliasing pass (`soft`) where there is one.
     const out = T.low ? (T.soft ?? T.out) : undefined;
     const L = out && T.layers > 1 ? lines.get(T.msaa) : undefined;
-    if (L?.ms) {
-      // The G-buffer's samples resolved into its texture, read from the scene's second attachment.
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.msaa);
-      gl.readBuffer(gl.COLOR_ATTACHMENT1);
-      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, L.ms);
-      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-      gl.readBuffer(gl.COLOR_ATTACHMENT0);
-    }
     if (out && L) {
       edges(out, L.gb, L.to, marks.teams, marks.axes, marks.view);
     }

@@ -1,6 +1,7 @@
 // The neutral look of survival (the user, 2026-11-29): no red, no blue. The scene of a survival room
 // draws the runners, the bases, their lights and the HUD in white; the room's teams stay as they are.
 import { ZONE_SCORE } from '../../shared/zone/data';
+import { OFFICER_DOWNS } from '../../shared/assassination/data';
 import { RULES, TEAM_COLOR } from '../../shared/constants/core';
 import { ROLE, roleOf, rolesOf } from '../../shared/kit';
 import { TEAM_TINT } from '../../shared/map';
@@ -32,6 +33,9 @@ export const hasFlags = (): boolean => mode === 'ctf';
 /** King of the hill (zone/): two teams round one zone, no flag. */
 export const isZoneLook = (): boolean => mode === 'zone';
 
+/** Assassination (assassination/): red hunts blue's officer, no flag. */
+export const isAssassinationLook = (): boolean => mode === 'assassination';
+
 /** The xeno horde, its waves, the downed runners' 8 s and the white-and-red teams. */
 export const isSurvival = (): boolean => mode === 'survival';
 
@@ -44,9 +48,20 @@ export const setScoreLimit = (n: number | undefined): void => {
   limit = n;
 };
 
-/** The score that wins the match shown: the roster's, else king of the hill's own or capture the flag's default. */
+/** The score that wins the match shown: the roster's, else king of the hill's, assassination's or capture the flag's default. */
 export const scoreLimitOf = (): number =>
-  limit ?? (mode === 'zone' ? ZONE_SCORE : RULES.scoreLimit);
+  limit ??
+  (mode === 'zone' ? ZONE_SCORE : mode === 'assassination' ? OFFICER_DOWNS : RULES.scoreLimit);
+
+let officer: number | undefined;
+
+/** Assassination: the officer's id as the roster told it; none in other modes or before one is chosen. */
+export const setOfficer = (id: number | undefined): void => {
+  officer = id;
+};
+
+/** The officer's id (setOfficer()), or undefined. */
+export const officerId = (): number | undefined => officer;
 
 let zoneAt: [number, number, number] | undefined;
 

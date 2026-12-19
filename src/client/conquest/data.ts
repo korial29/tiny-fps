@@ -244,6 +244,7 @@ export const BOTS: Readonly<Record<GameMode, readonly number[]>> = {
   deathmatch: [4, 6, 8],
   survival: [8, 8, 8], // 3 allies against the waves, always
   zone: [4, 6, 8], // king of the hill, two teams as in capture the flag
+  assassination: [4, 6, 8], // two teams, the officer among the defenders (in no pool yet)
 };
 
 /**

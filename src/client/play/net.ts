@@ -1,16 +1,16 @@
 import { BOLT, NADE } from '../../shared/constants/guns';
 import { EXEC } from '../../shared/constants/health';
 import { INTERP_DELAY } from '../../shared/constants/core';
-import { FRAG, parseText } from '../../shared/protocol/text';
+import { FRAG, parseText, winnerOf } from '../../shared/protocol/text';
 import { decodeSnapshot } from '../../shared/protocol/decode';
 import type { ClientText, ServerText } from '../../shared/protocol/text';
 import { MODE } from '../../shared/types';
 import type { Choice, PlayerInfo, Snapshot, SocketLike } from '../../shared/types';
+import { officerKit } from '../../shared/assassination';
 import { ROLE, buildOf, kitOf, roleOf } from '../../shared/kit';
 import { sideOf } from '../../shared/deathmatch';
 import { endLine } from '../deathmatch/result';
 import { rank } from '../deathmatch/ranking';
-import { isFfa, offered } from '../survival/look';
 import type { build as buildWorld } from '../../shared/world';
 import { TONES, toneOf } from '../face/features';
 import { styleOf } from '../hair/constants';
@@ -44,7 +44,18 @@ import type { createTaunts } from './taunt';
 import type { createTracer } from '../beams';
 import type { createWatch } from './watch';
 import { rocketOf } from '../../shared/rocket/shells';
-import { setScoreLimit, setWave, setZoneAt } from '../survival/look';
+import {
+  isAssassinationLook,
+  isFfa,
+  offered,
+  scoreLimitOf,
+  setOfficer,
+  setScoreLimit,
+  setWave,
+  setZoneAt,
+} from '../survival/look';
+import { officerDown } from '../hud/scorebar/view';
+import { ATTACKERS } from '../../shared/assassination/data';
 import type { XpEvents } from '../profile/events';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, setKin } from '../survival/crawler/kin';
@@ -202,12 +213,22 @@ export const createNet = (
         }
         const told = beats(st.match, s);
         for (const beat of told) {
-          const line = say(
-            beat,
-            st.you,
-            id => st.names.get(id) ?? 'Someone',
-            world.def.station?.kind == 'bunker',
-          );
+          // Assassination's "capture" is the officer downed: told in the banner and the kill feed.
+          const down =
+            beat.kind == 'capture' && isAssassinationLook()
+              ? officerDown(s.score[0], scoreLimitOf())
+              : undefined;
+          if (down) {
+            hud.note(down, ATTACKERS);
+          }
+          const line = down
+            ? { text: down, team: ATTACKERS }
+            : say(
+                beat,
+                st.you,
+                id => st.names.get(id) ?? 'Someone',
+                world.def.station?.kind == 'bunker',
+              );
           if (line) {
             hud.banner(line.text, line.team);
           }
@@ -284,6 +305,7 @@ export const createNet = (
       setWave(m.wave ?? 0);
       setScoreLimit(m.scoreLimit);
       setZoneAt(m.zone);
+      setOfficer(m.officer);
       xp?.wave(m.wave ?? 0);
       setKin(m.players);
       st.colors = new Map(st.roster.map(p => [p.id, p.color]));
@@ -292,13 +314,17 @@ export const createNet = (
       st.teams = new Map(st.roster.map(p => [p.id, p.team]));
       // Ranks show in a ranked room alone (conquest, the user, 2026-12-16): no insignia elsewhere.
       st.ranks = new Map(world.ranked ? st.roster.map(p => [p.id, p.rank ?? 1]) : []);
+      // A champion's bar, and assassination's officer's, at his officer's health (assassination/).
       st.bars = new Map(
         st.roster
-          .filter(p => p.champion)
-          .map(p => [p.id, kitOf(p.role, world.def, world.ranked ? (p.rank ?? 1) : undefined).hp]),
+          .filter(p => p.champion || p.id === m.officer)
+          .map(p => {
+            const kit = kitOf(p.role, world.def, world.ranked ? (p.rank ?? 1) : undefined);
+            return [p.id, (p.id === m.officer ? officerKit(kit) : kit).hp];
+          }),
       );
       tags.forEach((el, id) => label(id, el));
-      // The champion in gold (the user, 2026-12-18).
+      // The champion in gold (the user, 2026-12-18), and the officer as he is.
       rd?.gild(new Set(st.bars.keys()));
       rd?.wear(
         new Map(st.roster.map(p => [p.id, buildOf(p, world.def)])),
@@ -339,8 +365,10 @@ export const createNet = (
       // In a ranked room (conquest) his rank, as the host has it (the roster's): his health at most
       // and his weapons (rank/). Elsewhere the class's own kit, as the host's.
       const grade = world.ranked ? (own?.rank ?? 1) : undefined;
-      predictor.you(st.you.id, st.you.team, own?.role, st.teams, grade, own?.perks);
-      const kit = kitOf(own?.role, world.def, grade, own?.perks);
+      const officer = m.officer === st.you.id;
+      predictor.you(st.you.id, st.you.team, own?.role, st.teams, grade, own?.perks, officer);
+      const base = kitOf(own?.role, world.def, grade, own?.perks);
+      const kit = officer ? officerKit(base) : base;
       st.rackSet = rackSetOf(kit);
       const weapon = kit.katana ? WEAPON.BLADE : WEAPON.GUN;
       if (weapon !== st.defaultWeapon) {
@@ -427,6 +455,7 @@ export const createNet = (
         wave: m.wave,
         lost: m.lost,
         top: m.top,
+        win: m.win,
         // The own XP of the match and every player's rank, for the end screen.
         xp: xp?.end(m, st.you),
         ranks: st.ranks,
@@ -441,7 +470,9 @@ export const createNet = (
         return;
       }
       // Survival scores nothing: the humans (team 0) win by holding out, lose by being overrun.
-      const score: [number, number] = m.lost === undefined ? m.score : m.lost ? [0, 1] : [1, 0];
+      // Assassination's winner is the host's word (winnerOf()), not the score's.
+      const won = m.lost === undefined ? winnerOf(m) : m.lost ? 1 : 0;
+      const score: [number, number] = won < 0 ? [0, 0] : won ? [0, 1] : [1, 0];
       audio.say(announcer.end(score, st.you.team));
     } else if (m?.t == 'full') {
       st.msg = 'Room is full';

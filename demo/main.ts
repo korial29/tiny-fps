@@ -393,7 +393,7 @@ for (const card of document.querySelectorAll('.map')) {
   );
 }
 
-// ?name=…&mode=local|server&game=ctf|survival|deathmatch|zone&map=highline|tranquility|landfall|seraphfall&body=0|1&bots=0|4|8&skill=0…7&url=… joins
+// ?name=…&mode=local|server&game=ctf|survival|deathmatch|zone|assassination&map=highline|tranquility|landfall|seraphfall&body=0|1&bots=0|4|8&skill=0…7&url=… joins
 // right away (mode=server joins exactly that url, anything else plays locally); without it, the
 // choices of the last visit.
 const direct = q.get('mode') == 'server' ? q.get('url') : null;

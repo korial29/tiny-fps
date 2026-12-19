@@ -13,6 +13,8 @@ export interface Summary {
   lost?: boolean;
   /** Deathmatch: the ids at the top, one for a win, more for a draw. */
   top?: number[];
+  /** Assassination: the winning team, which the score does not tell (ServerText 'end'). */
+  win?: number;
   /** The own XP of the match, by deed, with the bar before and after (profile/events.ts). */
   xp?: XpSummary;
   /** Each player's rank, by id (the roster's), for the insignia in front of his name. */
@@ -180,6 +182,8 @@ export interface Hud {
    * the word "killed". The newest at the bottom, FEED_MAX at most, each gone after FEED_MS.
    */
   feed(by: [string, number], who: [string, number], how?: number, arm?: number): void;
+  /** A line of the kill feed that is no frag, `text` in `team`'s colour ("Officer down (1/2)"). */
+  note(text: string, team: number): void;
   /**
    * An ally on the radio: the small screen with `name` in `team`'s colour opens for `s` seconds
    * (and COMM_TAIL more), a newer one taking its place, and shows his `face` (COMM pixels square)

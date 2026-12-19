@@ -97,6 +97,8 @@ export interface MatchResult {
   /** Survival: the wave the humans got to, and whether they were overrun. */
   wave?: number;
   lost?: boolean;
+  /** Assassination: the winning team, which the score does not tell (winnerOf()). */
+  win?: number;
 }
 
 /** What a scene (one map's match) offers its page, beside the room's own API. */

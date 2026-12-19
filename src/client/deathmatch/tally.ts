@@ -52,13 +52,14 @@ export const createTally = () => {
         slain ||= m.by === you && !!players.find(p => p.id == m.who)?.nemesis;
         return 'frag';
       } else if (m?.t == 'end') {
-        const { score, players, top, wave, lost } = m;
+        const { score, players, top, wave, lost, win } = m;
         result = {
           score,
           players,
           ...(top ? { top } : {}),
           ...(wave === undefined ? {} : { wave }),
           ...(lost === undefined ? {} : { lost }),
+          ...(win === undefined ? {} : { win }),
         };
         return 'end';
       }

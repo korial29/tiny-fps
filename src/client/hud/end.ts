@@ -1,4 +1,5 @@
 import { TEAM_NAME } from '../../shared/constants/core';
+import { winnerOf } from '../../shared/protocol/text';
 import { HUMANS } from '../../shared/survival';
 import { teamColor } from '../survival/look';
 import { table as ranked, verdict } from '../deathmatch/result';
@@ -70,7 +71,7 @@ export const createEnd = (screen: HTMLElement): Hud['end'] => {
     } else if (built !== sum) {
       built = sum;
       const [r, b] = sum.score;
-      const win = r > b ? 0 : b > r ? 1 : -1;
+      const win = winnerOf(sum);
       set(title, win < 0 ? 'DRAW' : `${TEAM_NAME[win].toUpperCase()} WINS`);
       title.style.color = win < 0 ? '#fff' : teamColor(win);
       set(score, `${r} – ${b}`);

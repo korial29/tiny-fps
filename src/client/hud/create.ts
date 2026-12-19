@@ -16,7 +16,7 @@ import { createScorebar } from './scorebar/view';
 import { createBoard } from '../deathmatch/board';
 import { teamColor } from '../survival/look';
 import { NEUTRAL_COLOR } from '../../shared/survival';
-import { EMPTY_MARK } from './marks';
+import { EMPTY_MARK, OFFICER_GOLD, OFFICER_MARK } from './marks';
 import { slotted, WEAPON } from '../play/input';
 import { ROLE } from '../../shared/kit';
 import { SHURIKEN_HAND, SMOKES } from '../../shared/ninja/constants';
@@ -56,6 +56,7 @@ const LABEL = {
   station: 'Station ',
   post: 'Command post ',
   zone: 'Zone ',
+  officer: 'Officer ',
 };
 
 /**
@@ -141,6 +142,14 @@ export const createHud = (
   let tuned = 0;
   const board = createBoard(one('hgroup'), scorebar.red, scorebar.blue);
   const tint = (el: HTMLElement, team: number) => (el.style.color = teamColor(team));
+  /** Adds a line to the kill feed, the newest at the bottom, FEED_MAX at most, each gone after FEED_MS. */
+  const feedLine = (li: HTMLElement) => {
+    list.append(li);
+    while (list.children.length > FEED_MAX) {
+      list.firstElementChild!.remove();
+    }
+    setTimeout(() => li.remove(), FEED_MS);
+  };
   return {
     ...menuHud,
     magazines(sizes) {
@@ -163,7 +172,13 @@ export const createHud = (
         el.style.left = `${m.x * 100}%`;
         el.style.top = `${m.y * 100}%`;
         el.style.color =
-          m.team === EMPTY_MARK ? NEUTRAL_COLOR : m.team < 0 ? '#ffb347' : teamColor(m.team);
+          m.team === EMPTY_MARK
+            ? NEUTRAL_COLOR
+            : m.team === OFFICER_MARK
+              ? OFFICER_GOLD
+              : m.team < 0
+                ? '#ffb347'
+                : teamColor(m.team);
         const [arrow, text] = [el.children[0] as HTMLElement, el.children[1] as HTMLElement];
         // Over its target a mark points down at it; at the edge it points the way to turn.
         arrow.style.transform = m.arrow === undefined ? '' : `rotate(${m.arrow}rad)`;
@@ -518,11 +533,15 @@ export const createHud = (
         verb.title = glyphName(used);
       }
       li.append(name(a, at), verb, name(b, bt));
-      list.append(li);
-      while (list.children.length > FEED_MAX) {
-        list.firstElementChild!.remove();
-      }
-      setTimeout(() => li.remove(), FEED_MS);
+      feedLine(li);
+    },
+    note(text, team) {
+      const li = document.createElement('li');
+      const el = document.createElement('span');
+      el.textContent = text;
+      tint(el, team);
+      li.append(el);
+      feedLine(li);
     },
     aim(at) {
       aim.toggleAttribute('hidden', !at);

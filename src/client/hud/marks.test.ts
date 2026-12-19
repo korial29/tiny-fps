@@ -3,7 +3,7 @@ import { IDLE } from '../../../test/teams';
 import { FLAG } from '../../shared/types';
 import type { FlagState } from '../../shared/types';
 import { bearing, edge, marks } from './marks';
-import { EMPTY_MARK } from './marks';
+import { EMPTY_MARK, OFFICER_MARK } from './marks';
 import { HOLD } from '../../shared/zone/data';
 import type { MarkScene } from './marks';
 import type { Vec3 } from '../mesh';
@@ -170,5 +170,29 @@ describe('the zone mark (king of the hill)', () => {
 
   it('has no zone mark outside its mode', () => {
     expect(marks({ ...scene(HOLD.RED), zone: undefined })).toEqual([]);
+  });
+});
+
+describe('the officer mark (assassination)', () => {
+  const scene: MarkScene = {
+    eye: [0, 1.6, 0],
+    id: 0,
+    team: 0,
+    yaw: 0,
+    flags: [],
+    bases: [],
+    where: () => undefined,
+    project: () => undefined,
+    officer: [0, 0, 30],
+  };
+
+  it('marks the officer in gold, on the edge when he is behind', () => {
+    const [m] = marks(scene);
+    expect(m).toMatchObject({ team: OFFICER_MARK, kind: 'officer', text: '30 m' });
+    expect(Math.abs(m.arrow!)).toBeCloseTo(Math.PI, 9);
+  });
+
+  it('has no officer mark without one', () => {
+    expect(marks({ ...scene, officer: undefined })).toEqual([]);
   });
 });

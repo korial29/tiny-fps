@@ -22,6 +22,7 @@ const MODE_WORDS: Record<GameMode, string> = {
   deathmatch: 'deathmatch',
   survival: 'survival',
   zone: 'zone',
+  assassination: 'assassination',
 };
 
 /** The extra lines of an offered target `id`, for a player of rank `rank`. */

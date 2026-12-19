@@ -14,6 +14,7 @@
 import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
 import { FFA } from '../../shared/deathmatch';
 import { step } from '../../shared/gun';
+import { officerKit } from '../../shared/assassination';
 import { kitOf } from '../../shared/kit';
 import { TAU, norm, respawn } from '../../shared/physics';
 import { crowd } from '../../shared/physics/crowd';
@@ -35,7 +36,8 @@ export interface Predictor {
    * The team picks the spawn a fall puts the player back at, the role (ROLE) the kit of the steps,
    * and in a ranked room (World.ranked, conquest) the rank too (1 when not given, as the host reads
    * a join without one) and his region bonuses (`perks`, PlayerInfo.perks); elsewhere both are
-   * ignored, as the host ignores them.
+   * ignored, as the host ignores them. `officer`: he is assassination's officer, whose kit has
+   * more health (officerKit()), as the host's Room.kit().
    */
   you(
     id: number,
@@ -44,6 +46,7 @@ export interface Predictor {
     teams?: ReadonlyMap<number, number>,
     rank?: number,
     perks?: readonly string[],
+    officer?: boolean,
   ): void;
   /**
    * One local step: gives the input the next seq, rounds its yaw and pitch to the wire, moves the
@@ -375,10 +378,11 @@ export const createPredictor = (world: World): Predictor => {
   };
 
   return {
-    you: (n, t = 0, role, all = new Map(), rank, perks) => {
+    you: (n, t = 0, role, all = new Map(), rank, perks, officer = false) => {
       // In a ranked room the kit at his rank and bonuses, as the host's: his health, the weapons and
-      // armour of a respawn, and its time.
-      [id, team, kit, teams] = [n, t, kitOf(role, world.def, ranked(rank), perks), all];
+      // armour of a respawn, and its time. The officer's has more health (assassination/).
+      const own = kitOf(role, world.def, ranked(rank), perks);
+      [id, team, kit, teams] = [n, t, officer ? officerKit(own) : own, all];
     },
 
     step: (i, now, displayed = now === undefined ? undefined : view(now)) => {

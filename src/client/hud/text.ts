@@ -2,6 +2,9 @@ import { PARRY, PARRY_WIDE } from '../../shared/constants/blade';
 import { RULES, TICK_HZ } from '../../shared/constants/core';
 import { NADE_HP, NADE_R } from '../../shared/constants/guns';
 import { DEATHMATCH_TIME, FRAG_LIMIT } from '../../shared/deathmatch';
+import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
+import type { GameMode } from '../../shared/mode';
+import { ZONE_SCORE, ZONE_TIME } from '../../shared/zone/data';
 import { XENO_HP } from '../../shared/constants/health';
 import {
   BOMB_CHARGE,
@@ -116,6 +119,39 @@ export const GOAL = [
   `First team to ${RULES.scoreLimit} captures wins, or the one ahead after ${RULES.timeLimit / 60} minutes.`,
   'Find basic weapons near your spawn and heavier weapons along the routes.',
 ];
+
+/** The title screen's words on king of the hill, in place of GOAL's. */
+export const ZONE_GOAL = [
+  'Two teams, one zone in the middle of the map. Stand in it with no foe to hold it.',
+  `First team to hold it ${ZONE_SCORE} seconds wins, or the longer holder after ${ZONE_TIME / 60} minutes.`,
+  'With both teams inside, the zone is contested: nobody scores.',
+];
+
+/** The title screen's words on assassination, in place of GOAL's. */
+export const ASSASSINATION_GOAL = [
+  'Red hunts the blue officer, drawn in gold with his health over his head.',
+  `Red wins once he is down ${OFFICER_DOWNS} times; blue, if he holds out ${ASSASSINATION_TIME / 60} minutes.`,
+  'Other kills score nothing.',
+];
+
+/**
+ * Each game mode's box on the title screen: its short name, its name and its rules in a few lines;
+ * `ranked` as rolesOf()'s. A Record over GameMode, so that a new mode fails to compile until it has
+ * its own.
+ */
+export const modeGoal = (
+  mode: GameMode,
+  ranked = false,
+): [abbr: string, name: string, lines: string[]] =>
+  (
+    {
+      ctf: ['CTF', 'Capture the flag', GOAL],
+      survival: ['SRV', 'Survival', SURVIVAL_GOAL],
+      deathmatch: ['DM', 'Deathmatch', deathmatchGoal(ranked)],
+      zone: ['KOH', 'King of the hill', ZONE_GOAL],
+      assassination: ['ASN', 'Assassination', ASSASSINATION_GOAL],
+    } satisfies Record<GameMode, [string, string, string[]]>
+  )[mode];
 
 /**
  * The controls of the title screen, a group each: the caps of a row split by `|` (a `+`, `/`, `or`

@@ -18,4 +18,10 @@ describe('a conquest match won', () => {
     expect(won({ score: [2, 1], players: [] }, 0, 1)).toBe(false);
     expect(won({ score: [1, 1], players: [] }, 0, 0)).toBe(false);
   });
+
+  it('in assassination, by the host’s winner, whatever the score', () => {
+    expect(won({ score: [1, 0], players: [], win: 1 }, 0, 1)).toBe(true);
+    expect(won({ score: [1, 0], players: [], win: 1 }, 0, 0)).toBe(false);
+    expect(won({ score: [2, 0], players: [], win: 0 }, 0, 0)).toBe(true);
+  });
 });

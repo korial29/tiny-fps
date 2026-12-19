@@ -69,6 +69,11 @@ export const stepping = {
           rejoin(this, p);
         }
         this.ctf.moved(p.state);
+        // Up and put back at a spawn: he fell under the kill floor, a death that counts as the
+        // officer's down in assassination (the main session, 2026-12-19); lying, he was counted.
+        if (!lying && p.state.ev & EV.RESPAWN) {
+          this.ctf.downed(p.info.id);
+        }
         // A hard landing hurts, and counts as nobody's hit; one that puts him down drops his flag.
         const fall = p.state.ev & EV.LAND && !lying && !this.ctf.over ? bruise(p.state.fall) : 0;
         if (fall) {

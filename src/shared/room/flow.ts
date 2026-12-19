@@ -53,6 +53,7 @@ export const flowing = {
       players: tally,
       ...(isSurvival(this.rules) ? { wave: this.wave, lost: this.ctf.lost } : {}),
       ...(isDeathmatch(this.rules) ? { top: this.ctf.top() } : {}),
+      ...(this.ctf.hit ? { win: this.ctf.winner() } : {}),
     } satisfies ServerText);
     players.forEach(p => p.conn.send(msg));
   },
@@ -227,6 +228,12 @@ export const flowing = {
             ? {
                 mode: 'zone' as const,
                 zone: zoneOf(this.world).map(cm) as [number, number, number],
+              }
+            : {}),
+          ...(this.ctf.hit
+            ? {
+                mode: 'assassination' as const,
+                ...(this.ctf.hit.officer >= 0 ? { officer: this.ctf.hit.officer } : {}),
               }
             : {}),
           ...(isSurvival(this.rules) || isDeathmatch(this.rules)

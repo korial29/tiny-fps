@@ -3,6 +3,7 @@
 // The wire carries states, not events, so a capture and a return are read off two snapshots
 // (play/beats.ts). No DOM.
 import type { Beat } from '../play/beats';
+import { winnerOf } from '../../shared/protocol/text';
 import type { ServerText } from '../../shared/protocol/text';
 import { FLAG } from '../../shared/types';
 import type { Snapshot } from '../../shared/types';
@@ -40,8 +41,8 @@ export const outcomeOf = (m: End, you: { id: number; team: number }): Outcome =>
   if (m.lost !== undefined) {
     return m.lost ? 'loss' : 'win';
   }
-  const [mine, theirs] = [m.score[you.team] ?? 0, m.score[1 - you.team] ?? 0];
-  return mine > theirs ? 'win' : mine < theirs ? 'loss' : 'draw';
+  const win = winnerOf(m);
+  return win < 0 ? 'draw' : win == you.team ? 'win' : 'loss';
 };
 
 export const createXpEvents = (run: Run, profile: LiveProfile) => {

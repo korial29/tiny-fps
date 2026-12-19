@@ -132,6 +132,8 @@ export const driving = {
       if (this.seatOf(p)[0] === r) {
         respawn(p.state, this.world, p.info.team, this.kit(p));
         this.ctf.moved(p.state);
+        // A fall under the kill floor, aboard: the officer's down in assassination too.
+        this.ctf.downed(p.info.id);
       }
     }
     this.renew(this.rovers.indexOf(r));

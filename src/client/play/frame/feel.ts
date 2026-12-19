@@ -66,6 +66,8 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   const held = s.predictor.gunning();
   const gun = s.guns?.act(me, s.match?.assault, s.you.team, held, now);
   s.guns?.heat(held);
+  // The landing's shells: the whistle, the burst, the shake and the ringing (assault/shells/).
+  s.shells?.frame(s.match?.assault, me, now);
   rideHud(
     hud,
     ctl,

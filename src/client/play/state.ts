@@ -10,6 +10,7 @@ import type { Lobby } from '../hud/lobby';
 import type { Overture } from '../overture/overture';
 import type { createTargeting } from '../vehicle/targeting';
 import type { GunPost } from '../assault/gunpost';
+import type { Shells } from '../assault/shells';
 import type { Renderer } from '../render';
 import type { createWatch } from './watch';
 import type { createHunter } from './hunter';
@@ -62,6 +63,8 @@ export interface Match extends NetState {
   targeting: ReturnType<typeof createTargeting> | undefined;
   /** The landing's bunker guns, once their chunk is in (maps with the landing's places only). */
   guns: GunPost | undefined;
+  /** The landing's shell fire, once its chunk is in (maps with the landing's places only). */
+  shells: Shells | undefined;
   /** The character screen while it is open in the match. */
   recast: Lobby | undefined;
   /**

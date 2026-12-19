@@ -92,6 +92,8 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
         wrecks.draw(v);
         // The landing's bunker guns, turned to their gunners (assault/gunpost.ts).
         s.guns?.draw(v, pov, me ? [me, ...others] : others, s.match?.assault);
+        // Its shell fire: the mark of the shell coming and the round's craters (assault/shells/).
+        s.shells?.draw(v, pov, now);
       },
       { width, height, now: melee.clock(now), fury: !!me?.fury },
     );

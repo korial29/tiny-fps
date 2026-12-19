@@ -87,8 +87,12 @@ const [RIM, BLUR] = (() => {
 export const HUD_CSS =
   `h5,aside,nav,var,output,section,em,u,sup,ul,dl,s,mark,ins,figure,del,hgroup,label,samp,cite,q,dfn,tt,h1,h2,ol,i,bdi{position:absolute;margin:0;padding:0;pointer-events:none;user-select:none;white-space:pre-line}` +
   `h5{top:8px;right:12px;font-size:12px}` +
-  // The red halo of a hit: a glow in from every edge over a dark red rim.
-  `u{inset:0;opacity:0;box-shadow:inset 0 0 16vmin 3vmin #e00c;background:radial-gradient(ellipse at center,#0000 55%,#a008 100%)}` +
+  // The red halo of a hit: a glow in from every edge over a dark red rim. On a layer of its own
+  // (will-change): its opacity eases every frame after a hit, and the own death's (the user,
+  // 2026-12-19: "a big lag at the player's death") repainted its full-screen blurred shadow each
+  // frame and made the GPU compose the canvas under it; dead on Highline in Fine, the match's
+  // frames went from 7 to 10-12 ms of GPU (p90 8 to 13-14) and its CPU p90 from 5 to 9-10 ms.
+  `u{inset:0;opacity:0;box-shadow:inset 0 0 16vmin 3vmin #e00c;background:radial-gradient(ellipse at center,#0000 55%,#a008 100%);will-change:opacity}` +
   `div.hd{pointer-events:none;position:absolute;overflow:visible;background:none;text-shadow:none;left:50%;top:50%;width:${SIZE}vmin;height:${SIZE}vmin;transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px #ff3a2a) drop-shadow(0 0 2px #000a)}` +
   `u.s{box-shadow:none;background:#8a8d92e8}` +
   // The orbital strike's light: white from above, red hot round it, growing until the view is white.

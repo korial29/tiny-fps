@@ -20,7 +20,7 @@ type Ground = (x: number, z: number) => number;
 const along = (lane: P2[]): P2[] => {
   const [x, , z] = BEACH.rovers![0];
   const turns = lane.slice(1);
-  const out = ROAD.out as unknown as P2;
+  const out: P2 = ROAD.out;
   const twin = ([a, b]: P2): P2 => [a, ZED - b];
   return [[x, z], out, ...turns, ...turns.slice(0, -1).reverse().map(twin), twin(lane[0])];
 };

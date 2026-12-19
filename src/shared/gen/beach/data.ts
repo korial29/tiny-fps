@@ -360,4 +360,4 @@ export const PALETTES: Palette[] = [
  * east first (the nearest the buggy). A road is kept only when nothing taller than a step stands
  * within `clear` m of it: the buggy's half width (RB 1.05) and 1.5 m for a bot's cut corners.
  */
-export const ROAD = { out: [80, 204] as const, clear: 2.6 };
+export const ROAD = { out: [80, 204] as [number, number], clear: 2.6 };

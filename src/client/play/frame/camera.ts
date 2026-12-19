@@ -5,6 +5,7 @@ import { sees } from '../killcam';
 import { kindOf } from '../../survival/crawler/kin';
 import { killerOf, victimShot } from '../victim/victim';
 import { SCOPE_FOV } from '../constants';
+import { overview } from './overview';
 import type { Vec3 } from '../../mesh';
 import type { Frame, Match } from '../state';
 
@@ -123,4 +124,15 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   fr.view = view;
   fr.pitch = pitch;
   fr.lens = lens;
+  // A page's own camera (overview.ts): the own player seen from outside, no arms.
+  const o = overview.at?.();
+  if (o) {
+    fr.pov = o.pov;
+    fr.view = o.yaw;
+    fr.pitch = o.pitch;
+    fr.k = 1;
+    fr.spy = undefined;
+    fr.third = true;
+    fr.lens = { ...fx, roll: 0, fov: o.fov };
+  }
 };

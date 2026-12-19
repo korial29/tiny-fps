@@ -1,0 +1,16 @@
+/**
+ * A view a page puts in place of the game's camera, frame by frame: the demo's tactics camera over a
+ * match (demo/rts/, a proof of concept, 2026-12-19). While `at()` gives one, the own player is drawn
+ * from outside as a chase view draws him, and his first-person arms are not. Absent: the game's own.
+ */
+export interface Overview {
+  /** The eye, metres. */
+  pov: [number, number, number];
+  /** Its yaw (0 faces -z) and pitch (negative looks down), radians. */
+  yaw: number;
+  pitch: number;
+  /** Degrees added to the field of view at rest (FOV_DEG). */
+  fov: number;
+}
+
+export const overview: { at?: () => Overview | undefined } = {};

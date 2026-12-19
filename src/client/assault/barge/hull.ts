@@ -200,12 +200,12 @@ const stiffeners = (o: number[], s: number, sides: number) => {
     const h = outerAt(z);
     // Down to the chine: the half-section's first point under STIFF.low, lifted with the bottom.
     const end = HALF.findIndex(([, y]) => y <= STIFF.low);
+    // The plating is near straight: a bend at two of its points is enough.
+    const at = (i: number): Vec3 => [s * (h[i][0] + STIFF.out * 0.4), h[i][1], z];
     const path: Vec3[] = [
-      [s * (GUNWALE.x + 0.03), railAt(z), z],
-      ...h
-        .slice(1, end)
-        .filter((_, i) => HULL.side.includes(HALF[i + 1]))
-        .map(([x, y]): Vec3 => [s * (x + STIFF.out * 0.4), y, z]),
+      [s * (h[0][0] - 0.02), railAt(z) - 0.02, z],
+      at(HALF.indexOf(HULL.side[1])),
+      at(HALF.indexOf(HULL.side[3])),
       [s * (h[end][0] + 0.01), h[end][1], z],
     ];
     tube(
@@ -400,11 +400,16 @@ export const hull = (o: number[], lod: Lod) => {
     );
     if (lod > 0) {
       stiffeners(o, s, 4);
-      frames(o, s);
-      grab(o, s, lod);
+      // Inside, seen from aboard or close by only.
+      if (lod > 1) {
+        frames(o, s);
+        grab(o, s, lod);
+      }
       FENDERS.z.forEach(z => fender(o, s, z, lod));
     }
-    plate(o, s, lod);
+    if (lod > 0) {
+      plate(o, s, lod);
+    }
   }
   if (lod > 1) {
     ribs(o);

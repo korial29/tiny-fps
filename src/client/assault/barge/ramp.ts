@@ -22,8 +22,8 @@ export const ramp = (o: number[], lod: Lod) => {
   const steel = flat(PAINT.hull);
   // The plate, its every edge rounded.
   slab(o, [0, 0.02, 0], [0, long, 0], [1, 0, 0], half, thick / 2, steel, lod ? 16 : 10, 0.12, 0.04);
-  // The ribs across the outer face.
-  for (const y of RAMP.ribs) {
+  // The ribs across the outer face (far, the plate alone).
+  for (const y of lod ? RAMP.ribs : []) {
     slab(
       o,
       [-half + 0.1, y, -thick / 2],

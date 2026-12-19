@@ -115,7 +115,7 @@ const tub = (o: number[], s: number, lod: Lod) => {
     -1,
     UPRIGHT,
     1,
-    lod * 4 + 2,
+    lod * 3 + 1,
   );
   ring(o, r - 0.025, 0.035, lod, [at[0], at[1] + tall - 0.02, at[2]], UPRIGHT, PAINT.hull);
   // The turret's pedestal.
@@ -328,13 +328,15 @@ const aerial = (o: number[], lod: Lod) => {
 /** The stern's kit at a level of detail. */
 export const stern = (o: number[], lod: Lod) => {
   helm(o, lod);
+  // The round pieces with the far level's sides until close by.
+  const round: Lod = lod > 1 ? lod : 0;
   for (const s of [-1, 1]) {
-    tub(o, s, lod);
+    tub(o, s, round);
     if (lod > 0) {
       winch(o, s, lod);
     }
   }
-  stack(o, lod);
+  stack(o, round);
   transom(o, lod);
   if (lod > 0) {
     aerial(o, lod);

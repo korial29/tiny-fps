@@ -67,11 +67,30 @@ const plateOf = (k: number) => {
   return v;
 };
 
-/** Builds every kit now: in the match's load, not in the frame a barge first shows (2026-12-19 rule). */
+/** The model's axes as the world's: what the store keeps, turned when placed. */
+const STRAIGHT: Vec3[] = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, -1],
+];
+
+/** A rigid part as a piece of the store (store.ts): written there once, under `key`. */
+const stored = (key: string, src: number[]) =>
+  mesh(`barge ${key}`, o => place(o, src, ORIGIN, STRAIGHT, [0, 0, 0], 1));
+
+/**
+ * Builds every kit and writes it to the store now: in the match's load, not in the frame a barge
+ * first shows (the 2026-12-19 rule; about 50 ms for the three levels).
+ */
 export const warmBarges = (lanes: number) => {
-  ([0, 1, 2] as Lod[]).forEach(kitOf);
-  for (let k = 0; k < lanes; k++) {
-    plateOf(k);
+  for (const lod of [0, 1, 2] as Lod[]) {
+    const k = kitOf(lod);
+    stored(`hull ${lod}`, k.hull);
+    stored(`ramp ${lod}`, k.ramp);
+    stored(`turret ${lod}`, k.turret);
+    for (let n = 0; n < lanes && lod > 0; n++) {
+      stored(`plate ${n} ${lod}`, plateOf(n));
+    }
   }
 };
 
@@ -94,13 +113,6 @@ const rampAxes = ([r, u, f]: Vec3[], a: number): [Vec3, Vec3, Vec3] => {
   ];
 };
 
-/** The model's axes as the world's: what the store keeps, turned when placed. */
-const STRAIGHT: Vec3[] = [
-  [1, 0, 0],
-  [0, 1, 0],
-  [0, 0, -1],
-];
-
 /**
  * One barge at level `lod`, `s` seconds into the round: its rigid parts as pieces of the store
  * (built on the GPU once, placed by a turn: store.ts) when `pieces` is given, else into `out`;
@@ -112,12 +124,7 @@ const one = (out: Out, p: BargePose, lod: Lod, s: number, pieces?: Pieces) => {
   const [r, u, f] = axes;
   const put = (key: string, src: number[], at: Vec3, ax: Vec3[]) =>
     pieces
-      ? pieces.push({
-          m: mesh(`barge ${key} ${lod}`, o => place(o, src, ORIGIN, STRAIGHT, [0, 0, 0], 1)),
-          q: quatOf(ax),
-          t: at,
-          k: 1,
-        })
+      ? pieces.push({ m: stored(`${key} ${lod}`, src), q: quatOf(ax), t: at, k: 1 })
       : place(out, src, at, ax, [0, 0, 0], 1);
   const bow = world([0, 0, 0]);
   put('hull', kit.hull, bow, axes);

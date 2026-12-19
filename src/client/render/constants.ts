@@ -45,6 +45,12 @@ export const [SHIP_NEAR, SHIP_MID] = [45, 160];
 /** Texels a row of the store's data texture (flesh.ts). */
 export const TEXELS = 2048;
 
+/**
+ * A crowd's excitement when none is given (Renderer.setCrowd(), boss/crowd.ts): the calm baseline of
+ * the palace's stands (the user, 2026-12-19: alive at rest, standing, jumping and waving at 1).
+ */
+export const CROWD_CALM = 0.15;
+
 /** R of the frame's own vertices (see VERT): no turn, a scale of 1, at the origin. */
 export const STILL = [0, 0, 0, 1, 0, 0, 0, 1];
 

@@ -52,6 +52,7 @@ export const UNIFORMS = [
   'Fc',
   'Gf',
   'Gn',
+  'Cw',
 ];
 /** The vertex shader's uniforms (VERT): all the depth passes' program reads. */
 export const DEPTH_UNIFORMS = [
@@ -71,6 +72,7 @@ export const DEPTH_UNIFORMS = [
   'Ak',
   'Fz',
   'Hs',
+  'Cw',
 ];
 
 /** A scene program (fragOf()): its uniforms' places and the arguments last sent to each. */

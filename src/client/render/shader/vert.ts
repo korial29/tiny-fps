@@ -44,6 +44,8 @@ import { CHITIN_X } from '../../xeno/data/common';
 // the crown down (TOP), and Wa from -0.47 at a corner with no hair to -0.04 at one all hair: frag.ts
 // fades the hair look into the skin's by it, across the triangles, instead of switching per
 // triangle in steps, and gives the short hair a duller sheen than a woman's long hair.
+// //CROWD takes a map's crowd (Decor.crowd, palace/crowd.ts), which defines CROWD and crowd(): the
+// frame's own vertices it marks (their layer) moved and given their layer back, each frame.
 // fz() is dissolve() in grasp.ts for a piece the bolt burns (Fz of the way): a triangle past its
 // share collapses to a point, the others drift up and out and glow violet white (ARC), unlit.
 export const VERT = `#version 300 es
@@ -51,7 +53,8 @@ layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec
 uniform mat4 m,Hh[2];uniform float Y;uniform vec3 J[3];uniform vec4 R[2];
 uniform highp sampler2D Sg;uniform int Sm;uniform ivec4 Sb;uniform vec4 Sq[${2 * Math.max(JOINTS + 2, FRAMES)}],Sw[${Math.ceil(CHANNELS / 4)}];uniform vec3 Sp[${COLOURS}],Sc[2],Hc;uniform float Ak,Fz;uniform vec4 Hs;
 out vec3 P,N,Rp;out vec4 C;out float Wa;
-${INST_VERT_HEAD}vec3 r(vec3 v){vec3 t=2.*cross(R[0].xyz,v);return v+R[0].w*t+cross(R[0].xyz,t);}
+${INST_VERT_HEAD}//CROWD
+vec3 r(vec3 v){vec3 t=2.*cross(R[0].xyz,v);return v+R[0].w*t+cross(R[0].xyz,t);}
 vec4 g(int i){return texelFetch(Sg,ivec2(i&2047,i>>11),0);}
 float sh,ry;vec2 hb;vec3 kr;
 void k(int i,out vec3 x,out vec3 y){
@@ -96,7 +99,11 @@ if(c.x<0.){i=0;l=0.;}l=clamp(l,0.,1.);int u=i*2,v=u+2;float s=dot(Sq[u],Sq[v])<0
 vec4 E=(1.-l)*Sq[u]+s*Sq[v],F=(1.-l)*Sq[u+1]+s*Sq[v+1];float L=length(E);E/=L;F/=L;
 vec3 q=p+vec3(0,c.y,c.w)*(R[0].x-1.),t=cross(E.xyz,q);P=q+2.*(E.w*t+cross(E.xyz,t)+E.w*F.xyz-F.w*E.xyz-cross(F.xyz,E.xyz));t=cross(E.xyz,n);N=n+2.*(E.w*t+cross(E.xyz,t));
 Rp=p;Wa=Ak;C=vec4(${CHITIN_X[0]},${CHITIN_X[1]},c.z,${CHITIN_X[2]});fz();gl_Position=m*vec4(P,1);return;}
-${INST_VERT}P=R[1].xyz+r(p*R[1].w);Rp=p*R[1].w;Wa=Ak;N=r(n);C=c;if(Sm==6)C.xyw=Sc[0]*(c.x+c.y+c.w)*${SHADE.toFixed(4)};fz();gl_Position=m*vec4(P,1);
+${INST_VERT}P=R[1].xyz+r(p*R[1].w);Rp=p*R[1].w;Wa=Ak;N=r(n);C=c;
+#ifdef CROWD
+crowd();
+#endif
+if(Sm==6)C.xyw=Sc[0]*(c.x+c.y+c.w)*${SHADE.toFixed(4)};fz();gl_Position=m*vec4(P,1);
 ${DIST_FADE_VERT}if(c.z<-1.03&&c.z>-1.08&&R[1]==vec4(0,0,0,1)){vec3 a=(Hh[0]*vec4(P,1)).xyz,b=(Hh[1]*vec4(P,1)).xyz;Rp=(dot(a,a)<dot(b,b)?a:b)+vec3(${HAND_MARK}.,0,0);}}`;
 
 // A fullscreen triangle from gl_VertexID, no buffer.

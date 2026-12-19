@@ -2,6 +2,7 @@ import { buildOf } from '../../../shared/kit';
 import { PHASE, armable } from '../../../shared/station';
 import { lookMode } from '../../survival/look';
 import { gather } from '../../render/lights';
+import { driveCrowd } from '../../boss/crowd';
 import { STEPS } from '../../hud/loading';
 import { hullHud, titleOf } from '../hudwire';
 import { matchHud } from '../mission';
@@ -53,6 +54,10 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     if (s.step == 2) {
       progress((s.step = 3));
       return true;
+    }
+    // The palace's crowd (boss/crowd.ts), on the frame's own clock as drawn below.
+    if (world.def.scenery === 'palace') {
+      driveCrowd(rd, melee.clock(now) / 1000);
     }
     const painted = rd.frame(
       pov,

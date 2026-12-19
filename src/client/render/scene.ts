@@ -132,6 +132,12 @@ export type Decor = {
    * Landfall's inked metal and wood (landfall/drawn.ts, 2026-12-19).
    */
   layers?: Uint8ClampedArray;
+  /**
+   * GLSL of VERT at //CROWD, which its chunk brings: the palace's crowd on its stands (palace/crowd.ts),
+   * marked in Decor.land by its layer and moved by the scene's Cw uniform (render.ts: the clock,
+   * Renderer.setCrowd()'s excitement and wave).
+   */
+  crowd?: string;
   motes?: (def: Pick<WorldDef, 'fires'>) => (out: Out, eye: Vec3, fwd: Vec3, now: number) => void;
 };
 /** What Highline's chunk brings to a map drawn as the city (townly()): see highline.ts. */

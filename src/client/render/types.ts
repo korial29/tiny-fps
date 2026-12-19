@@ -162,6 +162,13 @@ export interface Renderer {
     /** The roster's colours (CSS): with them, each ninja's own pieces are made too (fitting()). */
     colors?: ReadonlyMap<number, string>,
   ): void;
+  /**
+   * The map's crowd from the next frame on (Decor.crowd, the palace's stands): its excitement, 0 to
+   * 1 (CROWD_CALM until told), and when its wave round the stands started, in seconds on the frame's
+   * clock (FrameView.now / 1000, else performance.now() / 1000), none before. Numbers, not an object:
+   * called each frame, it allocates nothing. Optional: a renderer of a tree from before has none.
+   */
+  setCrowd?(excite: number, olaStart?: number): void;
   /** The players drawn in gold, from the roster (PlayerInfo.champion): none by default. */
   gild(ids: ReadonlySet<number>): void;
   /**

@@ -226,6 +226,10 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
     rovers: undefined,
     drives: undefined,
     look: `${forest ? 'forest' : 'plain'}:${PALETTES.indexOf(palette)}`,
+    // Its bots' path search counts their route's cheaper links (nav/path.ts): forest captures 1.29 ->
+    // 4.71 a match, plain 2.60 -> 4.60 over 12 bot matches. Not on the other generated maps, where it
+    // gained nothing and doubled Tranquility's falls (the user, 2026-12-19; all maps in #934).
+    routed: true,
     tag: `${forest ? 'Forest' : 'Beach'} · ${f.set.kind} · ${f.rocks.length} rocks · ${f.pieces.length + f.centre.length} wrecks`,
     brushes: [
       ...half,

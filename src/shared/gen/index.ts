@@ -39,7 +39,7 @@ export const generated = (key: string, seed: number): WorldDef | undefined => {
   for (let k = 0; k < SEEDS && !def; k++) {
     // Off a stride of the golden ratio, not seed + 1: a seed that fails never takes its neighbour's map.
     const d = gen((seed + k * 0x9e3779b9) >>> 0);
-    def = d && !faults(d).length ? { ...d, routed: true } : undefined;
+    def = d && !faults(d).length ? d : undefined;
   }
   if (kept.size >= KEPT) {
     kept.delete(kept.keys().next().value!);

@@ -69,6 +69,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     () => import('../hud/inventory/slots'),
     () => import('../profile/summary'),
     () => import('../profile/hud'),
+    // The bunkers' guns of the landing (assault/gunpost.ts, on a map with its places).
+    () => import('../assault/gunpost'),
   ].forEach(later);
   const tally = createTally();
   const emit = (ev: TinyFpsEvent) => listeners[ev].forEach(cb => cb());

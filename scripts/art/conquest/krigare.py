@@ -1,5 +1,9 @@
 """The Krigare intro: the war band snatched whole, trophies and all. Their poles came down with them,
-and their chief raises his claw at the throne. Laid out at 320 x 120 (Z() scales it)."""
+and their chief raises his claw at the throne. Laid out at 320 x 120 (Z() scales it).
+
+Since the realistic pilot (the user, 2026-12-19) the game shows krigare_hd.py's picture, drawn on
+this layout at 960 x 360; intro_krigare() here stays the 480 x 180 version to compare against or
+fall back to, and its pole() and skull() draw that picture's trophies."""
 import math
 import random
 
@@ -206,16 +210,20 @@ def intro_krigare():
     p, rnd = Scene(IW, IH), random.Random(17)
     arena(p, rnd, ((104, 100), (368, 168)), banners=(208, 280))
     landing(p, 368, 156, 68, rnd)
-    landing(p, 104, 168, 44, rnd)
-    # The band behind, in the wide beam with its trophy poles, smaller for the distance.
+    # The chief's ring under his boots, not at his shins: his feet reach the frame's bottom row, and a
+    # ring above them read as if he stood in front of it (review, 2026-12-19).
+    landing(p, 104, 174, 44, rnd)
+    # The band behind, in the wide beam with its trophy poles, smaller for the distance. Every pole
+    # stands behind the two hunters: the middle one drawn over them crossed both chests with its
+    # crossbar (review, 2026-12-19).
     pole(p, (312, 156), (320, 72), rnd, ['beast', 'hide', 'man'])
+    pole(p, (372, 164), (364, 88), rnd, ['man', 'man', 'hide'])
     side = hunter(p, 'hunter_side', 328, 76, 80, flip=True)
     small_mask(p, side, SIDE_MASK)
     pole(p, (428, 158), (416, 68), rnd, ['man', 'hide', 'beast'])
     front = hunter(p, 'hunter_front', 380, 74, 84)
     small_mask(p, front, FRONT_MASK)
     net(p, side | front)
-    pole(p, (372, 164), (364, 88), rnd, ['man', 'man', 'hide'])
     # A pole that came down on its side on the sand between them and their chief, a skull rolled off it.
     p.line([(196, 165), (272, 151)], INK, 6)
     p.line([(196, 165), (272, 151)], SAND[2], 4)

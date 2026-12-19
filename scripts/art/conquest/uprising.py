@@ -72,35 +72,43 @@ def hall(p, rnd):
     p.line([(244, top + 22), (244, top + 4)], WOOD[2])
     p.pxs([(242, top + 3), (243, top + 2), (245, top + 3)], LIGHT[3])
     p.line([(244, top + 4), (262, top + 30)], WOOD[3])
-    # Our banner hanging down from the stump, ripped, one corner burning.
+    # Our banner hanging down from the stump, ripped, one corner burning. Grown from 18 x 44 to
+    # 24 x 56 so the story's point reads over the crowd at the size the briefing shows it (review,
+    # 2026-12-19).
+    bw, bh = 24, 56
     cloth = set()
     shade = {}
-    for i in range(18):
-        for j in range(44):
-            u, v = i / 18, j / 44
-            x = 245 + i + round(math.sin(v * 3 + 1) * 2 * v)
+    wobble = lambda v: round(math.sin(v * 3 + 1) * 2 * v)
+    for i in range(bw):
+        for j in range(bh):
+            u, v = i / bw, j / bh
+            x = 245 + i + wobble(v)
             y = top + 6 + j
-            if v > 0.55 and (abs(u - 0.5) < (v - 0.55) * 0.9 or math.sin(i * 1.9 + j * 0.5) > 0.6 + (1 - v) * 0.8):
+            if v > 0.55 and (abs(u - 0.5) < (v - 0.55) * 0.9 or math.sin(i * 1.9 * 18 / bw + j * 0.5 * 44 / bh) > 0.6 + (1 - v) * 0.8):
                 continue  # torn in two below, shredded
-            if u > 0.7 and v > 0.25 and math.sin(j * 1.3) > 0.2:
+            if u > 0.7 and v > 0.25 and math.sin(j * 1.3 * 44 / bh) > 0.2:
                 continue
             cloth.add((x, y))
-            shade[(x, y)] = 0.7 - u * 0.3 + 0.22 * math.sin(i * 0.5 + 0.6) - v * 0.15
+            shade[(x, y)] = 0.7 - u * 0.3 + 0.22 * math.sin(i * 0.5 * 18 / bw + 0.6) - v * 0.15
     p.tone(cloth, OURS, lambda x, y: shade[(x, y)], 0.5)
-    for k in range(-6, 7):  # its chevron
+    cx = 245 + bw // 2 - 3
+    for k in range(-8, 9):  # its chevron
+        j = 18 + abs(k) * 2 // 3
         for d in (0, 1):
-            q = (254 + k + round(math.sin((14 + abs(k) // 2) / 44 * 3 + 1) * 2 * (14 + abs(k) // 2) / 44), top + 14 + abs(k) // 2 + d)
+            q = (cx + k + wobble(j / bh), top + 6 + j + d)
             if q in cloth:
                 p.px(*q, OURS[4] if d == 0 else OURS[3])
-    p.pxs([(x, y) for x, y in cloth if (x, y + 1) not in cloth and y > top + 30], NIGHT[1])  # the scorched hem
+    p.pxs([(x, y) for x, y in cloth if (x, y + 1) not in cloth and y > top + 34], NIGHT[1])  # the scorched hem
     outline(p, cloth)
-    flame(p, 260, top + 36, 12, 6, rnd)
-    flame(p, 251, top + 50, 8, 4, rnd)
+    flame(p, 263, top + 42, 14, 7, rnd)
+    flame(p, 252, top + 60, 10, 5, rnd)
 
 
-def rebel(p, x, y, s, rnd, lit):
+def rebel(p, x, y, s, rnd, lit, far=False):
     """One of the crowd at scale s, head at (x, y): head and shoulders in dark rags, the face lit from
-    below by the fires; half of them shake a fist over their heads, some hold up a torch."""
+    below by the fires; half of them shake a fist over their heads, some hold up a torch. The `far`
+    rows keep their faces in the dark and raise fewer fists: lit alike, every row made one carpet of
+    pale dots that buried the banner (review, 2026-12-19)."""
     cloth = CLOTH[min(4, int(1 + lit * 3))]
     hw, hh = max(1, round(2.4 * s)), max(1, round(1.6 * s))
     shoulders = ell(x - hw * 1.7, y + hh * 0.9, x + hw * 1.7, y + hh * 3.8)
@@ -110,10 +118,15 @@ def rebel(p, x, y, s, rnd, lit):
     p.pxs([(a, b) for a, b in shoulders if (a, b - 1) not in shoulders and (a, b) not in head], FIRE[1] if lit > 0.6 else CLOTH[4])
     p.fill(head, (NIGHT[2], CLOTH[1], CLOTH[2], NIGHT[1])[rnd.randrange(4)])
     face = [(a, b) for a, b in head if b >= y - hh * 0.2 and abs(a - x) < hw * 0.6]
-    p.pxs(face, SKIN[1] if lit < 0.6 else SKIN[2])
-    p.pxs([(a, b) for a, b in face if b >= y + hh * 0.5], SKIN[2] if lit < 0.6 else SKIN[3])
+    if far:
+        p.pxs([(a, b) for a, b in face if b >= y + hh * 0.5], SKIN[0])
+    else:
+        p.pxs(face, SKIN[1] if lit < 0.6 else SKIN[2])
+        p.pxs([(a, b) for a, b in face if b >= y + hh * 0.5], SKIN[2] if lit < 0.6 else SKIN[3])
     outline(p, head, NIGHT[0], keep=shoulders)
     up = rnd.random()
+    if far and up < 0.5:
+        up = 0.64 + up * 0.7  # a far fist dropped, no torch gained: fewer arms up
     side = rnd.choice((-1, 1))
     t = max(1, round(s * 0.9))
     sx = round(x + side * hw * 1.25)
@@ -124,7 +137,7 @@ def rebel(p, x, y, s, rnd, lit):
         p.fill(arm, cloth)
         k = max(1, round(s * 0.8))
         fist = box(fx - k, fy - k - 1, fx + k - (k > 1), fy)
-        p.fill(fist, SKIN[2] if lit < 0.6 else SKIN[3])
+        p.fill(fist, SKIN[1] if far else SKIN[2] if lit < 0.6 else SKIN[3])
         p.pxs([(a, fy - k - 1) for a in range(fx - k, fx + k)], SKIN[4] if lit > 0.5 else SKIN[3])  # the knuckles lit
         outline(p, arm | fist, NIGHT[0], keep=shoulders | head)
     elif up < 0.64:  # a torch held high
@@ -190,7 +203,7 @@ def intro_uprising():
         x = rnd.uniform(0, 5)
         while x < IW:
             if rnd.random() > 0.12 and not (232 <= x <= 254 and k < 2):
-                rebel(p, round(x), y + rnd.randint(-1, 1), s, rnd, 0.3 + k * 0.18 + rnd.uniform(0, 0.2))
+                rebel(p, round(x), y + rnd.randint(-1, 1), s, rnd, 0.3 + k * 0.18 + rnd.uniform(0, 0.2), far=k < 2)
             x += 6.6 * s * rnd.uniform(0.85, 1.25)
     # Their own rag waving over them.
     flag(p, 318, 128, 50, RAG, w=26, wave=1.3, side=-1, phase=0.3, torn=0.4, sign=False, pole=WOOD[1:])

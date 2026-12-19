@@ -178,9 +178,11 @@ def crowd(p, rnd, lit_at, glow=0.0):
             x += step * rnd.uniform(0.85, 1.15)
 
 
-def arena(p, rnd, feet, banners=(144, 320), sitter=throne, glow=0.0):
+def arena(p, rnd, feet, banners=(144, 320), sitter=throne, glow=0.0, beams_drawn=True):
     """The arena every intro shares, its beams falling to `feet`, [(x, width at the foot)] (none: a
-    dark arena), `sitter` drawing the Dictator on his throne, `glow` a light on all the crowd."""
+    dark arena), `sitter` drawing the Dictator on his throne, `glow` a light on all the crowd.
+    `beams_drawn` False leaves the beams to a realistic picture's light (realism.py), the crowd
+    still lit by them."""
     every = box(0, 0, IW - 1, IH - 1)
     p.tone(every, NIGHT, lambda x, y: 0.9 - y / 140, 0.6)
     beams = [wedge(HALO, (x, FOOT), 7, w) for x, w in feet]
@@ -242,7 +244,7 @@ def arena(p, rnd, feet, banners=(144, 320), sitter=throne, glow=0.0):
     p.fill(box(CX - 52, 55, CX + 51, 57), IVORY[2])
     p.fill(box(CX - 52, 55, CX + 51, 55), IVORY[4])
     outline(p, bal)
-    for at in beams:
+    for at in beams if beams_drawn else ():
         beam(p, at)
     sitter(p, CX, 6)
     return beams

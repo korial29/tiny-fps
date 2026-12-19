@@ -3,6 +3,10 @@
 // region names its kind of motion (motion.ts); the pixels it moves are picked by colour inside it.
 import type { Region } from './motion';
 
+/** The width the regions below are laid out at: a picture drawn bigger (the realistic pilot at
+ * 960 x 360, the user, 2026-12-19) has them scaled to its own width (picture.ts). */
+export const LAYOUT_W = 480;
+
 /** The arena's stands, the same in the three intros and the lost conquest: the crowd shifts. */
 const STANDS: Region = {
   kind: 'crowd',

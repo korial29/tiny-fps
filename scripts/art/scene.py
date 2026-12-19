@@ -5,6 +5,7 @@ repo in ~/dev/tiny-fps-refs/ (or $ART_REFS): each kind of colour (armour, skin, 
 ramp chosen by hand, then the figure gets its outline and the light of the scene on its edges.
 """
 import os
+from contextlib import contextmanager
 
 from PIL import Image, ImageDraw
 
@@ -18,6 +19,20 @@ SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 def rgb(c):
     return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+
+
+@contextmanager
+def masks(w, h):
+    """Masks over w x h inside the block (a picture bigger than MW x MH, the conquest's 960 x 360
+    pilot, review 2026-12-19), MW x MH again after: the masks clip at the canvas they cover, and
+    the pictures drawn at 480 x 180 rely on that clipping at their edges."""
+    global MW, MH
+    was = MW, MH
+    MW, MH = w, h
+    try:
+        yield
+    finally:
+        MW, MH = was
 
 
 def mask(draw):

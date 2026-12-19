@@ -108,10 +108,12 @@ export const introScreen = (stage: Stage, role: number, next: () => void) => {
       stage.frame,
       `The ${FACTION_NAMES[role]} brought before the Dictator`,
       () =>
-        import('./story-art').then(a => ({
-          ...a,
-          pick: [a.TERRAN, a.HYOKO, a.KRIGARE][FACTIONS.indexOf(role)],
-        })),
+        import('./story-art').then(a => {
+          const k = FACTIONS.indexOf(role);
+          // The Krigare intro is the realistic pilot at its own size (the user, 2026-12-19).
+          const [w, h] = [undefined, undefined, a.KRIGARE_SIZE][k] ?? [a.STORY_W, a.STORY_H];
+          return { ...a, pick: [a.TERRAN, a.HYOKO, a.KRIGARE][k], STORY_W: w, STORY_H: h };
+        }),
       `intro-${factionKey(role)}`,
     ),
   );

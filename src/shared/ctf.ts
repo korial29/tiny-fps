@@ -23,6 +23,8 @@ import { Convoy } from './vip/match';
 import { routeOf } from './vip/route';
 import { isBoss } from './boss';
 import { Throne } from './boss/match';
+import { isAssault } from './assault';
+import { Assault } from './assault/match';
 import type { FlagState, PlayerState, Rules, Snapshot } from './types';
 import { ray } from './world';
 import type { World } from './world';
@@ -97,6 +99,11 @@ export class Ctf {
   public vip?: Convoy;
   /** The Dictator's fight (boss/): red's score is 1 once he is beaten; absent in the other modes. */
   public boss?: Throne;
+  /**
+   * The landing (assault/): its rounds, bunkers and summit; the score is each team's objectives
+   * taken. Absent in the other modes, and on a map with no landing's places (WorldDef.assault).
+   */
+  public assault?: Assault;
 
   public constructor(world: World, rules: Rules) {
     this.world = world;
@@ -113,6 +120,9 @@ export class Ctf {
     }
     if (isBoss(rules)) {
       this.boss = new Throne(rules.seed);
+    }
+    if (isAssault(rules) && world.def.assault) {
+      this.assault = new Assault(world.def.assault);
     }
   }
 
@@ -208,9 +218,13 @@ export class Ctf {
    * The winning team of a match that is over, or -1 for a draw: in deathmatch, the leader's own; in
    * king of the hill, the longer holder in whole seconds; in assassination, red with the officer
    * downed Rules.scoreLimit times, else blue (no draw); in escort, red with the VIP out, else blue
-   * (no draw); against the Dictator, red with him beaten, else blue (no draw).
+   * (no draw); against the Dictator, red with him beaten, else blue (no draw); in the landing, the
+   * faster to the summit, else the more bunkers (Assault.winner()).
    */
   public winner(): number {
+    if (this.assault) {
+      return this.assault.winner();
+    }
     if (this.boss) {
       return this.boss.winner();
     }
@@ -269,6 +283,7 @@ export class Ctf {
     this.hit?.reset();
     this.vip?.reset();
     this.boss?.reset();
+    this.assault?.reset();
     this.clock = this.rules.timeLimit * TICK_HZ;
     for (const m of this.mates.values()) {
       m.caps = m.returns = m.frags = 0;
@@ -292,14 +307,19 @@ export class Ctf {
   }
 
   /** The part of a snapshot that is the match's. */
-  public wire(): Pick<Snapshot, 'score' | 'clock' | 'over' | 'flags' | 'zone' | 'boss'> {
+  public wire(): Pick<
+    Snapshot,
+    'score' | 'clock' | 'over' | 'flags' | 'zone' | 'boss' | 'assault'
+  > {
     return {
       score: [...this.score],
-      clock: Math.ceil(this.clock / TICK_HZ),
+      // The landing's clock is its round's (the match's runs over both rounds).
+      clock: this.assault && !this.over ? this.assault.left() : Math.ceil(this.clock / TICK_HZ),
       over: this.over,
       flags: this.flags.map(f => ({ ...f })) as [FlagState, FlagState],
       ...(this.zone ? { zone: this.zone.holder } : {}),
       ...(this.boss ? { boss: this.boss.wire() } : {}),
+      ...(this.assault ? { assault: this.assault.wire() } : {}),
     };
   }
 
@@ -333,18 +353,23 @@ export class Ctf {
     } else if (this.boss) {
       // The Dictator's fight: red scores its one point when he is beaten (boss/).
       this.score = [this.boss.slain() ? 1 : 0, 0];
+    } else if (this.assault) {
+      // The landing: its rounds tick in the room (room/assault.ts), before this; the score is each
+      // team's objectives taken, and the last round's end ends the match, not a score.
+      this.score = this.assault.score();
     } else if (!deathmatch && !isSurvival(this.rules)) {
       this.flagsTick(players);
     }
     const scores = deathmatch
       ? [...this.mates.values()].map(m => m.frags)
-      : this.vip
+      : this.vip || this.assault
         ? []
         : this.score;
     if (
       this.lost ||
       this.survived ||
       !!this.vip?.done(this.rules.scoreLimit) ||
+      !!this.assault?.done ||
       scores.some(s => s >= this.rules.scoreLimit) ||
       --this.clock <= 0
     ) {

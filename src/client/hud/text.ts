@@ -5,6 +5,7 @@ import { DEATHMATCH_TIME, FRAG_LIMIT } from '../../shared/deathmatch';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
 import { ESCORT_R, ESCORT_TIME, VIP_DOWNS } from '../../shared/vip/data';
 import { BOSS_TIME, WAVES } from '../../shared/boss/data';
+import { HOLD, ROUND, TAKE, WAVE } from '../../shared/assault/data';
 import type { GameMode } from '../../shared/mode';
 import { ZONE_SCORE, ZONE_TIME } from '../../shared/zone/data';
 import { XENO_HP } from '../../shared/constants/health';
@@ -151,6 +152,13 @@ export const BOSS_GOAL = [
   `Bring his health to nothing within ${BOSS_TIME / 60} minutes. His guards and he never come back.`,
 ];
 
+/** The title screen's words on the landing (assault/), in place of GOAL's. */
+export const ASSAULT_GOAL = [
+  `The attackers land from the sea in barges, a wave every ${WAVE} s, and climb the hill.`,
+  `Hold a bunker's zone alone for ${TAKE} s to take it; that unlocks the summit. Hold the summit ${HOLD} s to win the round.`,
+  `Two rounds of ${ROUND / 60} minutes, the sides swapped: the faster to the summit wins.`,
+];
+
 /**
  * Each game mode's box on the title screen: its short name, its name and its rules in a few lines;
  * `ranked` as rolesOf()'s. A Record over GameMode, so that a new mode fails to compile until it has
@@ -169,6 +177,7 @@ export const modeGoal = (
       assassination: ['ASN', 'Assassination', ASSASSINATION_GOAL],
       escort: ['ESC', 'Escort', ESCORT_GOAL],
       boss: ['DIC', 'The Dictator', BOSS_GOAL],
+      assault: ['LND', 'The landing', ASSAULT_GOAL],
     } satisfies Record<GameMode, [string, string, string[]]>
   )[mode];
 

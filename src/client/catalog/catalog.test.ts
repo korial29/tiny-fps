@@ -13,12 +13,9 @@ describe('catalogue', () => {
     }
   });
 
-  it('lists the modes of MODES but king of the hill, assassination, escort and the Dictator, not offered yet', () => {
-    expect(MODES.map(m => m.key)).toEqual(
-      MODE_KEYS.filter(
-        k => k !== 'zone' && k !== 'assassination' && k !== 'escort' && k !== 'boss',
-      ),
-    );
+  it('lists the modes of MODES but king of the hill, assassination, escort, the Dictator and the landing, not offered yet', () => {
+    const hidden = ['zone', 'assassination', 'escort', 'boss', 'assault'];
+    expect(MODES.map(m => m.key)).toEqual(MODE_KEYS.filter(k => !hidden.includes(k)));
   });
 
   it('maps class names to ROLE numbers and back', () => {

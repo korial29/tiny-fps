@@ -30,3 +30,49 @@ export const HERO_COLOR = '#ffd23f';
 export const SHADOW_SPAN = 2.6;
 /** The fog's density in the tactics view, times the map's: from 70 m up Highline's haze washed the city out. The hero's eyes keep the map's. */
 export const FOG = 0.35;
+
+// ---- The tactics layer (lot 1, 2026-12-19, decided by the main session after Ground Control):
+// squads, orders, control points, an enemy commander; no base building, no respawn.
+
+type Vec3 = [number, number, number];
+
+/** Squads a side and fighters a squad: 3 × 4, 12 a side. */
+export const [SQUADS, SQUAD_SIZE] = [3, 4];
+/** Each squad's class (ROLE in shared/kit.ts: marine 0, ninja 1, hunter 4) and its name. */
+export const SQUAD_ROLES = [0, 1, 4] as const;
+export const SQUAD_NAMES = ['Assault', 'Scouts', 'Heavy'] as const;
+/** Metres from a control point's middle that count as in it, and how far over or under. */
+export const [POINT_R, POINT_DY] = [5, 3];
+/** Seconds one side alone in a point takes from neutral to owning it (twice from the other side's). */
+export const CAPTURE = 8;
+/** Seconds the majority of the points must be held, all told, to win. */
+export const WIN_HOLD = 120;
+/** Seconds a match lasts at most (the room's clock): the points or a wipe end it first. */
+export const MATCH_TIME = 30 * 60;
+/** Metres round its spot a defensive squad fights within. */
+export const LEASH = 8;
+/** Metres between a squad's spot and its fighters' places (a loose ring). */
+export const SLOT_R = 2.5;
+/** Seconds between the enemy commander's looks at the field. */
+export const COMMAND_EVERY = 4;
+/** Seconds the move flag stands where an order lands. */
+export const FLAG_TIME = 1.5;
+/** CSS pixels of a mouse travel under which a press is a click, not a drag. */
+export const CLICK_PX = 5;
+/** CSS pixels from a marker a click picks it within. */
+export const PICK_PX = 14;
+/** Ticks a dead fighter's lying count is held at: no respawn in this mode, and enough to outlast a burst of inputs. */
+export const HELD_DOWN = 30;
+
+/**
+ * The control points of each map, red's approach first (red's base is at Highline's high z): on
+ * Highline the Midtown roofs before each tower, mirrored across z = 120, and the plaza's dais on the
+ * centre line. A map not listed gets points between its bases (points.ts pointsOf()).
+ */
+export const POINTS: Partial<Record<string, Vec3[]>> = {
+  highline: [
+    [48, 21.2, 174],
+    [44, 17.2, 120],
+    [48, 21.2, 66],
+  ],
+};

@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import { Room } from '../../src/shared/room';
+import { navOf, path } from '../../src/shared/nav';
+import { CAPTURE, WIN_HOLD } from './data';
+import { capture, majority, pointsOf, winnerOf } from './points';
+import type { Point, Runner } from './points';
+
+const at = (team: number, p: Point, down = 0): Runner => ({
+  team,
+  x: p.at[0] + 1,
+  y: p.at[1],
+  z: p.at[2],
+  down,
+});
+const run = (points: Point[], runners: Runner[], seconds: number) => {
+  for (let t = 0; t < seconds * 10; t++) {
+    capture(points, runners, 0.1);
+  }
+};
+
+describe('control points', () => {
+  const world = new Room({ map: 'highline' }).world;
+
+  it('puts Highline’s three points mirrored across z = 120, each reached on the nav from both spawns', () => {
+    const points = pointsOf('highline', world);
+    expect(points).toHaveLength(3);
+    const [a, mid, b] = points.map(p => p.at);
+    expect(a[0]).toBe(b[0]);
+    expect(a[1]).toBe(b[1]);
+    expect(a[2] + b[2]).toBe(240);
+    expect(mid[2]).toBe(120);
+    const nav = navOf(world);
+    for (const team of world.def.teams) {
+      const [x, y, z] = team.spawns[0];
+      for (const p of points) {
+        const end = path(nav, world, [x, y, z], p.at).at(-1)!.to;
+        expect(Math.hypot(end[0] - p.at[0], end[2] - p.at[2])).toBeLessThan(1);
+        expect(Math.abs(end[1] - p.at[1])).toBeLessThan(0.5);
+      }
+    }
+  });
+
+  it('is taken in CAPTURE seconds by one side alone, stands while contested, and is lost past the middle', () => {
+    const [p] = pointsOf('highline', world);
+    run([p], [at(0, p)], CAPTURE - 0.5);
+    expect(p.owner).toBe(-1);
+    run([p], [at(0, p)], 1);
+    expect(p).toMatchObject({ owner: 0, bar: 1 });
+    run([p], [at(0, p), at(1, p)], 5);
+    expect(p.bar).toBe(1);
+    // A downed fighter counts for nothing.
+    run([p], [at(0, p, 30), at(1, p)], CAPTURE + 0.5);
+    expect(p.owner).toBe(-1);
+    run([p], [at(1, p)], CAPTURE);
+    expect(p).toMatchObject({ owner: 1, bar: -1 });
+  });
+
+  it('counts the majority, and wins on WIN_HOLD seconds held or on a wipe', () => {
+    const points = pointsOf('highline', world);
+    points[0].owner = points[1].owner = 1;
+    expect(majority(points)).toBe(1);
+    points[1].owner = 0;
+    expect(majority(points)).toBe(-1);
+    expect(winnerOf([WIN_HOLD - 1, 0], [3, 3])).toBe(-1);
+    expect(winnerOf([WIN_HOLD, 0], [3, 3])).toBe(0);
+    expect(winnerOf([0, 0], [0, 2])).toBe(1);
+    expect(winnerOf([0, 0], [0, 0])).toBe(-1);
+  });
+});

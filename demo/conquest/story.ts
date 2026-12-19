@@ -36,6 +36,8 @@ export const ADVICE = {
   uprising: 'The people we conquered have risen against us. Put the rebellion down.',
   assassination:
     'Their officer is the prize. Find the one in gold, break through his guards and bring him down twice.',
+  escort:
+    'The rebels hold the road to their base. Bring our man through: stay at his side, he will not walk alone.',
   zone: 'The fight is for one patch of ground. Take the zone, keep the enemy out of it, and watch the clock.',
 } as const;
 

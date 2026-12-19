@@ -133,8 +133,8 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         ? 'deathmatch'
         : m.lost !== undefined
           ? 'survival'
-          : played === 'assassination'
-            ? 'assassination'
+          : played === 'assassination' || played === 'escort'
+            ? played
             : 'ctf';
       const outcome = outcomeOf(m, you);
       run.end(
@@ -148,6 +148,8 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         limit: first,
         caps: m.players.find(p => p.id === you.id)?.caps ?? 0,
         officerDowns,
+        // Escort's end message carries the VIP's downs as blue's score (ctf.ts).
+        vipDowns: m.score[1],
         deaths,
       });
       const names = STAR_NAMES[mode];

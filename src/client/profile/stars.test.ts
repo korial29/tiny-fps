@@ -16,6 +16,7 @@ const base = (o: Partial<StarInput>): StarInput => ({
   limit: 300,
   caps: 0,
   officerDowns: 0,
+  vipDowns: 0,
   deaths: 0,
   ...o,
 });
@@ -121,6 +122,27 @@ describe('the stars in the XP events', () => {
       { on: true, name: 'Officer downed by you' },
     ]);
     expect(run(8).stars.map(x => x.on)).toEqual([true, true, false]);
+  });
+  it('escort: the win, the VIP never downed, then under half the clock', () => {
+    expect(starsOf(base({ mode: 'escort' }))).toEqual([true, true, true]);
+    expect(starsOf(base({ mode: 'escort', vipDowns: 2 }))).toEqual([true, false, true]);
+    expect(starsOf(base({ mode: 'escort', elapsed: 200 }))).toEqual([true, true, false]);
+    expect(starsOf(base({ mode: 'escort', outcome: 'loss' }))).toEqual([false, false, false]);
+  });
+  it('escort: the end message’s blue score is the VIP’s downs', () => {
+    const run = (downs: number) => {
+      const p = createProfile(mem());
+      const ev = createXpEvents(createRun(p), p);
+      ev.snap(snap(300), you);
+      ev.snap(snap(200), you);
+      return ev.end({ ...end(0), score: [100, downs], win: 0 }, you, 'escort');
+    };
+    expect(run(0).stars).toEqual([
+      { on: true, name: 'Mission accomplished' },
+      { on: true, name: 'VIP never downed' },
+      { on: true, name: 'Won in half the time' },
+    ]);
+    expect(run(1).stars.map(x => x.on)).toEqual([true, false, true]);
   });
   it('a ctf end message that carries a win is still ctf: the room mode decides', () => {
     const p = createProfile(mem());

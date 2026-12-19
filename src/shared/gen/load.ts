@@ -8,7 +8,7 @@ let loading: Promise<void> | undefined;
 /** Loads the chunk and registers its generator, once: await it before a world is built from a seed. */
 export const loadGenerators = (): Promise<void> =>
   (loading ??= import('./generators').then(
-    m => register(m.generated),
+    m => register(m.generated, m.routed),
     (e: unknown) => {
       // A failed load can be tried again (the match then plays the hand-made map, mapOf()).
       loading = undefined;

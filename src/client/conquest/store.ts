@@ -31,7 +31,7 @@ const MODE: Record<Pending['kind'], readonly string[]> = {
   attack: [],
   counter: POOLS.counter,
   raid: ['survival'],
-  uprising: ['deathmatch'],
+  uprising: POOLS.uprising,
 };
 const RIVAL_MODES: readonly string[] = POOLS.rival;
 const TURNS = 9999;

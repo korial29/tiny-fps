@@ -66,6 +66,8 @@ const SAG = [
 ];
 /** Metres round an arcing place the hull is scorched, and the share of its colour left at the place. */
 const SCORCH = [0.7, 0.25];
+/** SCORCH[0] squared, a little over: the places farther than it from a vertex are skipped (char()). */
+const REACH2 = (SCORCH[0] * 1.01) ** 2;
 /** The colours a piece glows in as it falls apart, and as it shimmers in. */
 const EMBER = [3, 1.1, 0.2];
 const GLINT = [0.5, 1.5, 2.4];
@@ -161,13 +163,20 @@ const crumble = (
     if (!k) {
       continue;
     }
-    const c = [0, 1, 2].map(a => (buf[i + a] + buf[i + STRIDE + a] + buf[i + 2 * STRIDE + a]) / 3);
+    // Scalars, not arrays: this runs per triangle and per corner each frame (docs/PERFORMANCE.md rule 4).
+    const cx = (buf[i] + buf[i + STRIDE] + buf[i + 2 * STRIDE]) / 3;
+    const cy = (buf[i + 1] + buf[i + STRIDE + 1] + buf[i + 2 * STRIDE + 1]) / 3;
+    const cz = (buf[i + 2] + buf[i + STRIDE + 2] + buf[i + 2 * STRIDE + 2]) / 3;
+    const glow = 1 - 0.5 * k;
+    const [r, g, b] = [rgb[0] * glow, rgb[1] * glow, rgb[2] * glow];
     for (let v = i; v < i + 3 * STRIDE; v += STRIDE) {
-      for (let a = 0; a < 3; a++) {
-        buf[v + a] = c[a] + (buf[v + a] - c[a]) * (1 - k);
-      }
+      buf[v] = cx + (buf[v] - cx) * (1 - k);
+      buf[v + 1] = cy + (buf[v + 1] - cy) * (1 - k);
+      buf[v + 2] = cz + (buf[v + 2] - cz) * (1 - k);
       buf[v + 1] -= fall * k * k;
-      [buf[v + 6], buf[v + 7], buf[v + 9]] = rgb.map(x => x * (1 - 0.5 * k));
+      buf[v + 6] = r;
+      buf[v + 7] = g;
+      buf[v + 9] = b;
       buf[v + 8] = -2;
     }
   }
@@ -188,16 +197,34 @@ export const char = (out: Out, from: number, r: Rover, k = 0): void => {
   }
   if (!w) {
     const at = (r.hp ?? VEHICLE.HP) < VEHICLE.HP ? spots(r, k) : [];
-    for (let i = from; at.length && i < out.length; i += STRIDE) {
+    // Per vertex, each frame a hurt vehicle is drawn: scalars only, no array made in the loop
+    // (docs/PERFORMANCE.md rule 4; a spread of a map() here took 6 % of Landfall's frame, 2026-12-19),
+    // the places' coordinates in a row.
+    const ps = new Float64Array(at.flat());
+    const m = ps.length;
+    for (let i = from; m && i < out.length; i += STRIDE) {
       if (buf[i + 8] <= -2) {
         continue;
       }
-      const d = Math.min(
-        ...at.map(([x, y, z]) => Math.hypot(buf[i] - x, buf[i + 1] - y, buf[i + 2] - z)),
-      );
+      // Math.hypot only for the places within reach (their square first, with a margin): one past
+      // it neither scorches nor is the nearest of one that does, so d is the same to the bit.
+      const x = buf[i];
+      const y = buf[i + 1];
+      const z = buf[i + 2];
+      let d = Infinity;
+      for (let j = 0; j < m; j += 3) {
+        const dx = x - ps[j];
+        const dy = y - ps[j + 1];
+        const dz = z - ps[j + 2];
+        if (dx * dx + dy * dy + dz * dz < REACH2) {
+          d = Math.min(d, Math.hypot(dx, dy, dz));
+        }
+      }
       if (d < SCORCH[0]) {
         const s = SCORCH[1] + (1 - SCORCH[1]) * (d / SCORCH[0]) ** 2;
-        [buf[i + 6], buf[i + 7], buf[i + 9]] = [buf[i + 6] * s, buf[i + 7] * s, buf[i + 9] * s];
+        buf[i + 6] *= s;
+        buf[i + 7] *= s;
+        buf[i + 9] *= s;
       }
     }
     return;
@@ -205,9 +232,9 @@ export const char = (out: Out, from: number, r: Rover, k = 0): void => {
   for (let i = from; i < out.length; i += STRIDE) {
     // Glass stays glass (layer -3: its opacity is in green).
     if (buf[i + 8] != -3) {
-      [buf[i + 6], buf[i + 7], buf[i + 9]] = [buf[i + 6], buf[i + 7], buf[i + 9]].map(
-        c => Math.min(c, 1) * SOOT,
-      );
+      buf[i + 6] = Math.min(buf[i + 6], 1) * SOOT;
+      buf[i + 7] = Math.min(buf[i + 7], 1) * SOOT;
+      buf[i + 9] = Math.min(buf[i + 9], 1) * SOOT;
       buf[i + 8] = -1;
     }
   }

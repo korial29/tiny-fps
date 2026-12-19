@@ -135,7 +135,7 @@ describe('the landing: the bunkers’ guns', () => {
     const at = gunSpot(SEAT);
     Object.assign(red.state, { x: at.x - 12, y: at.y, z: at.z, vx: 0, vy: 0, vz: 0, armor: 3 });
     red.state.hp = 8;
-    const life = () => red.state.hp + red.state.armor;
+    const life = () => red.state.hp + (red.state.armor ?? 0);
     for (let k = 0; k < 20 && life() === 11; k++) {
       step([b1, r1], KEY.FIRE);
     }

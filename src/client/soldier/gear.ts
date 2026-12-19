@@ -47,6 +47,12 @@ export const gear = (d: Dress) => {
   // The ninja's is a steel plate on a band over his brow (armor/rank/hachigane.ts).
   const banded = !!ranked?.helmet && !helmets && ninja && r.cut?.limb !== LIMB.HEAD;
   const { p } = r;
+  /** The piece just placed is of the rank's armour: gilt on a champion (Draw.g). */
+  const gilt = () => {
+    if (gpu?.length) {
+      gpu[gpu.length - 1].g = true;
+    }
+  };
   // Her hair, on her head while it is on her; tucked in under a helmet or the ninja's hood.
   if (build && !helmets && !helmed && !ninja && !xeno && !isHunter && r.cut?.limb !== LIMB.HEAD) {
     const from = out.length;
@@ -93,8 +99,8 @@ export const gear = (d: Dress) => {
       false,
       lod > 2,
     );
-    // And so are the bells and the pads.
-    gpu?.forEach((d, i) => i >= n0 && (d.w = true));
+    // And so are the bells and the pads, gilt on a champion too.
+    gpu?.forEach((d, i) => i >= n0 && (d.w = d.g = true));
     if (k > 0) {
       dissolve(out, from, k);
     }
@@ -151,6 +157,7 @@ export const gear = (d: Dress) => {
       build ? HEAD_SCALE : 1,
       true,
     );
+    gilt();
   }
   if (helmed) {
     const fine = Math.min(lod, 2);
@@ -162,6 +169,7 @@ export const gear = (d: Dress) => {
       build ? HEAD_SCALE : 1,
       true,
     );
+    gilt();
   }
   // The life support pack on the back of a space suit.
   if (helmets) {
@@ -183,5 +191,6 @@ export const gear = (d: Dress) => {
       1,
       true,
     );
+    gilt();
   }
 };

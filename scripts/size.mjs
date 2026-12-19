@@ -349,7 +349,11 @@ const LAZY = {
   // 131,584 B: +1,024 B for the xeno's feral claw swipe (xeno/swipe/) and flat wrists (skin/data/arm.ts);
   // 131,270 B measured in CI, about 1 KB over master; raised under 3 KB without asking, the user's rule
   // of 2026-12-10, 2026-12-15); before 130,560 B.
-  classes: 131_584,
+  // 132,096 B: +512 B for the gold armour pieces (Draw.g on the soldier's and the Hunter's plates and
+  // mask, split into their own pieces; 131,640 B measured locally, 56 B over the old budget, room left
+  // for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-19);
+  // before 131,584 B.
+  classes: 132_096,
   // The weapons' and vehicles' drawing code (weapons/weapons.ts, loaded by weapons/kit.ts next to
   // the classes' chunk) (the user, 2026-12-07).
   // 138,240 B: raised 2026-12-08 for the wall-run rework and the weapon stow on every parkour move

@@ -124,9 +124,9 @@ vec3 pxg(vec3 c){float l=max(dot(c,vec3(.3,.59,.11)),1e-4);return c*exp2(floor(l
 
 /**
  * The champion's gold (Au, GOLD): his lit brightness in the metal's colour, the sky it mirrors along
- * r (k), more at grazing (fr), and the sun's glint, head to foot: a statue's gold (his suit is
- * the skin's layer too, which left him half black); only on his pixels (rule 13), only in the
- * program of what moves (FLESH, rule 14).
+ * r (k), more at grazing (fr), and the sun's glint (his suit is the skin's layer too, which left
+ * him half black); only on his pixels (rule 13), only in the program of what moves (FLESH, rule
+ * 14). Au is set on his armour's draws alone (Draw.g, fill.ts; the user, 2026-12-19).
  */
 const GILD = `#ifdef FLESH
 if(Au>0.){float y=dot(c,vec3(.3,.59,.11)),ks=dot(k,vec3(.3,.4,.3));c=mix(c,${v3(GOLD.rgb)}*(${f(GOLD.lift)}+${f(GOLD.gain)}*y+ks*(${f(GOLD.sky[0])}+${f(GOLD.sky[1])}*fr))+${v3(GOLD.glint)}*X*sv*sd*${f(GOLD.shine)}*pow(max(dot(r,O),0.),${f(GOLD.sharp)}),Au);}

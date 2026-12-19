@@ -37,7 +37,7 @@ export const hunterKey = (lod: HunterLod, piece: HunterPiece, cover: number = CO
     // A ranked Hunter's pieces (hunterPieces()'s `cover`) are other meshes on the same joints.
     hunterKeys.set(
       piece,
-      (key = `hunter ${lod} ${piece.joint} ${+piece.thin} ${+piece.harpoon} ${+piece.cannon} ${+piece.disc} ${piece.strip?.i ?? ''} ${+!!piece.talon}${piece.stub ? ' claws' : ''}${cover == COVER.ALL ? '' : ` c${cover}`}`),
+      (key = `hunter ${lod} ${piece.joint} ${+piece.thin} ${+piece.harpoon} ${+piece.cannon} ${+piece.disc} ${piece.strip?.i ?? ''} ${+!!piece.talon}${piece.stub ? ' claws' : ''}${piece.gilt ? ' gilt' : ''}${cover == COVER.ALL ? '' : ` c${cover}`}`),
     );
   }
   return key;

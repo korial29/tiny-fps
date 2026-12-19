@@ -1,6 +1,7 @@
 import { fury, plate } from '../boons';
 import { GLORY_HP } from '../../shared/constants/health';
 import type { PlayerState, Rover } from '../../shared/types';
+import { ROLE } from '../../shared/kit';
 import type { World } from '../../shared/world';
 import type { Body } from '../body/types';
 import type { Tracer } from '../beams';
@@ -233,12 +234,33 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         horde?.wears(p, s, runners.get(p.id)!, pieces);
         const gold = S.gilded.has(p.id);
         if (flash || p.fury || gold) {
+          // A champion's armour pieces alone in gold (Draw.g, the user, 2026-12-19); the whole of
+          // a xenomorph, who wears none, else nothing of it would show it. A Hunter's bands of
+          // armour are drawn in the stream: their floats are his runner's `gilt` (hunterRig()).
+          const r = runners.get(p.id)!;
+          const role = r.look?.role;
+          const whole = gold && role === ROLE.XENO;
+          const bare = LIT[+flash | (+!!p.fury << 1) | (+whole << 2)];
           const lit = LIT[+flash | (+!!p.fury << 1) | (+gold << 2)];
-          if (v.length > start) {
-            glowRanges.push([start, v.length, ...lit]);
+          const glows = flash || p.fury || whole;
+          let at = start;
+          if (gold && role === ROLE.HUNTER && r.gilt) {
+            for (let i = 0; i < r.gilt.length; i += 2) {
+              const [a, b] = [r.gilt[i], r.gilt[i + 1]];
+              if (glows && a > at) {
+                glowRanges.push([at, a, ...bare]);
+              }
+              if (b > a) {
+                glowRanges.push([a, b, ...lit]);
+              }
+              at = b;
+            }
+          }
+          if (v.length > at && glows) {
+            glowRanges.push([at, v.length, ...bare]);
           }
           for (let i = firstPiece; i < pieces.length; i++) {
-            glowPieces[i] = lit;
+            glowPieces[i] = pieces[i].g ? lit : bare;
           }
         }
         if (s) {

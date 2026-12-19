@@ -119,6 +119,11 @@ export interface Runner {
   gaze?: number[];
   /** The muzzle of the long gun in his hands as last drawn, from his feet: where its shots are seen to leave (combat.ts). */
   tip?: Vec3;
+  /**
+   * The floats of the vertex stream his armour took as last drawn, in pairs from and past: the
+   * Hunter's gilt bands (HunterBand.gilt), drawn there rather than as pieces; fill.ts gilds them.
+   */
+  gilt?: number[];
   /** The BUILD of the body (rig.ts, PlayerInfo.body): the man's when absent. */
   build?: number;
   /** The skin and haircut the player picked (PlayerInfo.tone and hair): his id's when absent. */

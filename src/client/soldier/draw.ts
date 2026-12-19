@@ -91,11 +91,31 @@ export const soldier = (
     w = false,
     /** Too fine for a shadow (Draw.s). */
     thin = false,
-  ) =>
-    gpu
-      ? gpu.push({ m: mesh(key, o => make(o, ORIGIN, ID)), q, t: at, k: scale, w, s: thin })
-      : make(out, at, q);
+    /** Armour gilt on a champion (Draw.g); drawn in the stream, its floats go to `r.gilt`. */
+    g = false,
+  ) => {
+    if (gpu) {
+      gpu.push({
+        m: mesh(key, o => make(o, ORIGIN, ID)),
+        q,
+        t: at,
+        k: scale,
+        w,
+        s: thin,
+        g: g || undefined,
+      });
+    } else {
+      const from = out.length;
+      make(out, at, q);
+      if (g) {
+        r.gilt?.push(from, out.length);
+      }
+    }
+  };
   r.tip = undefined;
+  if (r.gilt) {
+    r.gilt.length = 0;
+  }
   const [build, picked] = [r.build ?? 0, r.look];
   // The ninja (the user, 2026-11-12): a tight black suit, his team's colour on its side stripes and
   // its belt, a hood and a guard over the mouth; an armour of his own (2026-11-13): armor.ts's
@@ -229,8 +249,8 @@ export const soldier = (
         xeno,
         ninja,
       );
-      // The armour's plates are worn.
-      gpu.forEach((d, i) => i >= n0 && d.f?.kind == 2 && (d.w = true));
+      // The armour's plates are worn, and gilt on a champion.
+      gpu.forEach((d, i) => i >= n0 && d.f?.kind == 2 && (d.w = d.g = true));
       return;
     }
     skin(out, sk, at, colors, face);
@@ -349,6 +369,7 @@ export const soldier = (
       const joints = kit.hunter.hunterPose(s.pos, s.rot, [p.x, p.y, p.z], yaw, hunterAt);
       // A zombie's talons on his own hands (hunter(), body/glove.ts 'hide-talon').
       const rig = hunterPieces(detail, kindOf(p.id) === KIND.ZOMBIE, cover);
+      r.gilt ??= [];
       /** His pieces and bands on the joints that `has` takes, in the pose `at`. */
       const put = (at: Pick<typeof s, 'pos' | 'rot'>, has: (joint: number) => boolean) => {
         for (const band of rig.bands) {
@@ -359,6 +380,9 @@ export const soldier = (
           kit.hunter.blendHunter(out, band, at.pos, at.rot);
           if (livery.hunter && band.painted) {
             repaint(out, start, band.painted, livery.hunter);
+          }
+          if (band.gilt) {
+            r.gilt!.push(start, out.length);
           }
         }
         for (const piece of rig.pieces) {
@@ -409,6 +433,7 @@ export const soldier = (
             1,
             true,
             piece.thin,
+            piece.gilt,
           );
           if (livery.hunter && piece.painted) {
             if (gpu) {

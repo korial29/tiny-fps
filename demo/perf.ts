@@ -398,6 +398,9 @@ const begin = async () => {
     if (def === MAPS[map]) {
       throw new Error(`no generated ${map} for seed ${seed}`);
     }
+  } else {
+    // The map's variant in this mode (Landfall in 'assault' is the BEACHHEAD), as the room and the client build it.
+    def = mapOf(map, mode);
   }
   room = new Room(
     {

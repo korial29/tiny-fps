@@ -1,14 +1,13 @@
-import { rankFrom } from './rank/ladder';
 import { INPUT_BURST, MAX_REWIND, RULES, SNAP_EVERY, TICK_HZ } from './constants/core';
 import { Ctf } from './ctf';
-import { DEATHMATCH_TIME, FRAG_LIMIT, isDeathmatch, sidearm } from './deathmatch';
+import { DEATHMATCH_TIME, FRAG_LIMIT, isDeathmatch } from './deathmatch';
 import { isZone } from './zone';
 import { ZONE_SCORE, ZONE_TIME } from './zone/data';
 import { isAssassination } from './assassination';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from './assassination/data';
 import { appoint } from './room/officer';
 import { swing } from './doors';
-import { MAPS, mapKey, mapOf } from './maps';
+import { mapKey, mapOf } from './maps';
 import { modeOf } from './mode';
 import { navOf } from './nav';
 import { fade } from './ninja/clouds';
@@ -16,23 +15,19 @@ import type { Cloud } from './ninja/clouds';
 import type { Body } from './physics';
 import { stepOf } from './plasma';
 import type { Flying } from './plasma';
-import { decodeInput } from './protocol/input';
 import { encodeSnapshot } from './protocol/encode';
-import { parseText } from './protocol/text';
-import type { ClientText } from './protocol/text';
 import { drive } from './rover/drive';
 import { park } from './rover/park';
 import { skid } from './rover/geometry';
 import { Station } from './station';
-import { ROLE, kitOf } from './kit';
-import { SURVIVAL_TIME, WAVE_BREAK, humanRole, isSurvival } from './survival';
+import { SURVIVAL_TIME, WAVE_BREAK, isSurvival } from './survival';
 import { NOBODY } from './types';
 import type { Conn, Every, PlayerState, Rover, Rules } from './types';
 import { build, platesOf, vestsOf } from './world';
 import type { World, WorldDef } from './world';
 import { TickStats } from './room/tickstats';
 import type { RoomStats } from './room/tickstats';
-import { MAX_CATCH_UP, chosen, setEvery, NEW } from './room/shared';
+import { MAX_CATCH_UP, setEvery, NEW } from './room/shared';
 import type { Player, Wear } from './room/shared';
 import { harming } from './room/harm';
 import { havensOf } from './deathmatch/havens';
@@ -47,6 +42,7 @@ import { thinking } from './room/bots';
 import type { Squad } from './bot/types';
 import { stepping } from './room/step';
 import { waving } from './room/waves';
+import { receiving } from './room/receive';
 export { chosen } from './room/shared';
 
 /**
@@ -278,66 +274,6 @@ export class Room {
   /** A peer opened. Nothing is sent until it joins. */
   public connect(conn: Conn): void {
     this.peers.set(conn, null);
-  }
-
-  /** A text (JSON) or binary frame from a peer. */
-  public receive(conn: Conn, data: string | ArrayBuffer): void {
-    const p = this.peers.get(conn);
-    if (typeof data === 'string') {
-      const msg = parseText<ClientText>(data);
-      if (p === null && msg?.t === 'join') {
-        this.join(conn, msg.name, msg);
-      } else if (
-        p &&
-        msg?.t === 'map' &&
-        !this.rules.lockMap &&
-        p === this.host() &&
-        Object.hasOwn(MAPS, msg.map)
-      ) {
-        this.next = msg.map === this.mapName ? undefined : msg.map;
-        this.roster();
-      } else if (p && msg?.t === 'watch') {
-        p.watch = typeof msg.id === 'number' ? msg.id : undefined;
-      } else if (p && msg?.t === 'body') {
-        // It changes at once, and the roster tells everyone; the class is the next step's. In a
-        // ranked room (conquest) the class is kept for a whole match (the user, 2026-12-16): a new
-        // one is taken on the end screen alone, and ignored while a match is on; the looks (body,
-        // tone, hair) change at any time. The next match's start puts everyone back at a spawn
-        // with the new class's weapons (restart()).
-        const { id, name, team, color, perks } = p.info;
-        let rank = p.info.rank;
-        const pick = chosen(msg);
-        if (this.ctf.over) {
-          // The profile's new rank gives the new loadout at the next spawn (the user, 2026-12-16).
-          if (msg.rank !== undefined) {
-            rank = rankFrom(msg.rank);
-          }
-        } else if (this.rules.ranked) {
-          delete pick.role;
-          if (p.info.role !== undefined) {
-            pick.role = p.info.role;
-          }
-        }
-        // The region bonuses are the join's, for the whole stay.
-        const info = { id, name, team, color, ...pick, rank, ...(perks ? { perks } : {}) };
-        if (isSurvival(this.rules)) {
-          info.role = p.bot ? ROLE.XENO : humanRole(info.role);
-        }
-        if (JSON.stringify(info) !== JSON.stringify(p.info)) {
-          // The marine's pistol does not go over to another class as its own gun.
-          if (isDeathmatch(this.rules) && info.role !== p.info.role && !p.state.down) {
-            Object.assign(p.state, sidearm(info.team, kitOf(info.role, this.world.def)));
-          }
-          p.info = info;
-          this.roster();
-        }
-      }
-      return;
-    }
-    const input = p && decodeInput(data);
-    if (input) {
-      this.apply(p, input);
-    }
   }
 
   /** A peer left: its player goes, the roster goes out again. */
@@ -621,6 +557,7 @@ export class Room {
   declare bite: (typeof waving)['bite'];
   declare sear: (typeof waving)['sear'];
   declare splash: (typeof waving)['splash'];
+  declare receive: (typeof receiving)['receive'];
 }
 
 Object.assign(
@@ -635,4 +572,5 @@ Object.assign(
   thinking,
   stepping,
   waving,
+  receiving,
 );

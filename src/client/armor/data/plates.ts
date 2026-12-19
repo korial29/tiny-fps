@@ -40,5 +40,12 @@ export const SCRATCH_W_MORE = 0.0006;
 export const SCRATCH_OVERLAP = 0.0008;
 /** The scratches on a plate lighter than this are grey, else white. */
 export const LIGHT_PLATE = 0.55;
+/**
+ * Plates darker than this at their brightest (the Dictator's burnished near black, dictator/data.ts)
+ * are scratched in their own colour brightened by DARK_SCRATCH, not in white: white streaks read as
+ * noise on them (2026-12-19).
+ */
+export const DARK_PLATE = 0.12;
+export const DARK_SCRATCH = 2.4;
 /** The accent when none is given: a light grey. */
 export const ACCENT = [0.8, 0.8, 0.82];

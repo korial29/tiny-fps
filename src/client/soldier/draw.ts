@@ -259,8 +259,9 @@ export const soldier = (
         xeno,
         ninja,
       );
-      // The armour's plates are worn, and gilt on a champion.
-      gpu.forEach((d, i) => i >= n0 && d.f?.kind == 2 && (d.w = d.g = true));
+      // The armour's plates are worn, and gilt on a champion; the Dictator's burnished, unscratched
+      // (their light scratches read as noise on his near black plates).
+      gpu.forEach((d, i) => i >= n0 && d.f?.kind == 2 && ((d.w = !dictator), (d.g = true)));
       return;
     }
     skin(out, sk, at, colors, face);

@@ -9,7 +9,7 @@ import { COVER } from './regions/types';
 import { SCRATCHED } from './clip';
 import { cooking } from './cooking';
 import { ASTRO, BREAST, MARINE, OWN } from './details';
-import { ACCENT, LIGHT_PLATE, WALL_SHADE } from './data/plates';
+import { ACCENT, DARK_PLATE, DARK_SCRATCH, LIGHT_PLATE, WALL_SHADE } from './data/plates';
 
 const recipes = [new WeakMap<Skin, Recipe>(), new WeakMap<Skin, Recipe>()];
 
@@ -216,7 +216,10 @@ const paint = (
         rgb = plate.map(v => v * WALL_SHADE);
       } else if (plate && t[i + 5] < 0) {
         // On coloured plates the scratches are white (the user, 2026-11-10); on white ones, grey.
-        rgb = SCRATCHED[+(rgb[0] > LIGHT_PLATE)];
+        rgb =
+          Math.max(...plate) < DARK_PLATE
+            ? plate.map(v => v * DARK_SCRATCH)
+            : SCRATCHED[+(rgb[0] > LIGHT_PLATE)];
       }
     }
     tint[n * 4] = rgb[0];

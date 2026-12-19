@@ -26,7 +26,16 @@ export const CHROME_ARGS = [
  * champion and the anti-aliasing (`base`: the renderer's own, whatever the kept choice); with
  * `generated`, the map's generated variant of that seed.
  */
-export const pageUrl = ({ url, group, pixel, art = 2, champion = false, rank = 0, aa = 'base', generated }) =>
+export const pageUrl = ({
+  url,
+  group,
+  pixel,
+  art = 2,
+  champion = false,
+  rank = 0,
+  aa = 'base',
+  generated,
+}) =>
   `${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}&pixel=${pixel ? 1 : 0}&art=${art}${champion ? '&champion=1' : ''}${rank ? `&rank=${rank}` : ''}&aa=${aa}${generated === undefined ? '' : `&generated=${generated}`}`;
 
 /**

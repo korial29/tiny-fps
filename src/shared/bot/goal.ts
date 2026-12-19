@@ -559,7 +559,11 @@ export class BotGoal extends BotCombat {
         // The way it was on led to the car: a new one, to where it goes.
         this.riding = true;
         this.plan(s.world, p, goal);
-        this.valet.start(t, roadOf(s.world, s.car, goal));
+        // Of several roads there, one drawn for this ride (the user, 2026-12-19).
+        this.valet.start(
+          t,
+          roadOf(s.world, s.car, goal, () => this.rnd()),
+        );
       }
       const way: Vec3[] = [];
       for (const st of this.steps.slice(this.step)) {

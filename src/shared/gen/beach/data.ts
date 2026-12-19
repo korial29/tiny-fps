@@ -356,8 +356,13 @@ export const PALETTES: Palette[] = [
 /**
  * The buggies' roads on a plain seed (the user, 2026-12-19: bots drive the buggy camp to camp):
  * red's from its parked buggy (BEACH.rovers, 79, 222) past the east crate to `out`, onto a lane at
- * its near turn, along it to the centre line and on by its twin to blue's camp front, the lanes tried
- * east first (the nearest the buggy). A road is kept only when nothing taller than a step stands
+ * its near turn, along it to the centre line and on by its twin to blue's camp front: a road a
+ * lane (the user, 2026-12-19: every clear lane, a bot drawing one a ride). A road is kept only when nothing taller than a step stands
  * within `clear` m of it: the buggy's half width (RB 1.05) and 1.5 m for a bot's cut corners.
  */
-export const ROAD = { out: [80, 204] as [number, number], clear: 2.6 };
+/**
+ * A road is no longer than `long` m from the buggy to the other camp's front: a bot's ride lasts
+ * RIDE.DRIVE ticks at most (valet.ts), and a road by the sea (lanes at x 36..40, 219..223 m) took
+ * 800..853 of its 900 over the thirty seeds, against 753 at most for 215 m.
+ */
+export const ROAD = { out: [80, 204] as [number, number], clear: 2.6, long: 216 };

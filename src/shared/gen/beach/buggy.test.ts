@@ -26,22 +26,30 @@ describe("a generated Landfall's buggies", () => {
       expect(d.rovers ?? [], `seed ${s}`).toEqual([]);
       expect(d.drives, `seed ${s}`).toBeUndefined();
     }
-    // Every plain seed finds a clear road: none of the thirty parks no buggy.
+    // Every plain seed finds a clear road, one a lane it keeps (two to four a team), blue's red's
+    // mirrors: none of the thirty parks no buggy.
     for (const [s, d] of plain) {
-      expect(d.drives, `seed ${s}`).toHaveLength(2);
+      const n = d.drives!.length / 2;
+      expect(n, `seed ${s}`).toBeGreaterThanOrEqual(1);
+      expect(n, `seed ${s}`).toBeLessThanOrEqual(d.routes!.length);
+      for (const [k, road] of d.drives!.slice(0, n).entries()) {
+        expect(d.drives![n + k]).toEqual(road.map(([x, y, z]) => [x, y, ZED - z]));
+      }
       expect(d.rovers, `seed ${s}`).toHaveLength(2);
     }
   });
 
-  it("drives each team's buggy along its road to the other camp's flag, as a bot does", () => {
+  it("drives each team's buggy along each of its roads to the other camp's flag, as a bot does", () => {
     for (const [s, d] of plain) {
       const w = build(d);
-      for (const team of [0, 1]) {
+      for (const [r, drives] of d.drives!.entries()) {
+        const team = +(r >= d.drives!.length / 2);
         const cars = park(w);
         const car = cars[team];
         const goal = d.teams[1 - team].base;
-        const road = roadOf(w, car, goal);
-        expect(road, `seed ${s}, team ${team}`).toBeDefined();
+        // That road alone, as roadOf() takes it from the car.
+        const road = roadOf({ ...w, def: { ...d, drives: [drives] } }, car, goal);
+        expect(road, `seed ${s}, road ${r}`).toBeDefined();
         const valet = new Valet();
         valet.start(0, road);
         let out = -1;
@@ -56,14 +64,13 @@ describe("a generated Landfall's buggies", () => {
           }
         }
         // Out by the flag before the ride's time is up, whole, its wheels on the sand all the way.
-        expect(out, `seed ${s}, team ${team}`).toBeGreaterThan(0);
-        expect(out, `seed ${s}, team ${team}`).toBeLessThan(RIDE.DRIVE * 0.9);
-        expect(
-          Math.hypot(car.x - goal[0], car.z - goal[2]),
-          `seed ${s}, team ${team}`,
-        ).toBeLessThan(10);
-        expect(car.hp, `seed ${s}, team ${team}`).toBe(10);
-        expect(low, `seed ${s}, team ${team}`).toBeGreaterThan(0.3);
+        expect(out, `seed ${s}, road ${r}`).toBeGreaterThan(0);
+        expect(out, `seed ${s}, road ${r}`).toBeLessThan(RIDE.DRIVE * 0.9);
+        expect(Math.hypot(car.x - goal[0], car.z - goal[2]), `seed ${s}, road ${r}`).toBeLessThan(
+          10,
+        );
+        expect(car.hp, `seed ${s}, road ${r}`).toBe(10);
+        expect(low, `seed ${s}, road ${r}`).toBeGreaterThan(0.3);
       }
     }
   });
@@ -130,5 +137,21 @@ describe("a generated Landfall's buggies", () => {
         expect(Math.abs(r.vy), `seed ${s}`).toBeLessThan(0.01);
       }
     }
+  });
+
+  it('lets a bot draw one of the roads from its camp: another for other dice, the same for the same', () => {
+    const [s, d] = plain.find(([, d]) => d.drives!.length >= 4)!;
+    const w = build(d);
+    const [car] = park(w);
+    const goal = d.teams[1].base;
+    const n = d.drives!.length / 2;
+    const picked = (u: number) => roadOf(w, car, goal, () => u);
+    const seen = new Set(Array.from({ length: n }, (_, k) => picked((k + 0.5) / n)![2][0]));
+    expect(seen.size, `seed ${s}`).toBe(n);
+    expect(picked(0.3)).toEqual(picked(0.3));
+    // A single road draws no dice: the hand-made map's bots keep their draws.
+    let draws = 0;
+    roadOf({ ...w, def: { ...d, drives: d.drives!.slice(0, 1) } }, car, goal, () => (draws++, 0.5));
+    expect(draws).toBe(0);
   });
 });

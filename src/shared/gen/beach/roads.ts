@@ -13,8 +13,9 @@ import type { P2 } from './types';
 type Ground = (x: number, z: number) => number;
 
 /**
- * Red's road along `lane` (its camp front first): from the buggy, out past the crate, the lane's
- * turns, the line, the twin turns and the other camp's front, its flag a few metres on: the bot
+ * Red's road along `lane` (its camp front first): from the buggy, out past the crate (and along
+ * the camp's front to the lane's start when its near turn is west of it: a bot cutting across
+ * from `out` to a west turn slid past it into the field, seed 23758), the lane's turns, the line, the twin turns and the other camp's front, its flag a few metres on: the bot
  * gets out there (valet.ts RIDE.END), not after a detour round the camp.
  */
 const along = (lane: P2[]): P2[] => {
@@ -22,26 +23,31 @@ const along = (lane: P2[]): P2[] => {
   const turns = lane.slice(1);
   const out: P2 = ROAD.out;
   const twin = ([a, b]: P2): P2 => [a, ZED - b];
-  return [[x, z], out, ...turns, ...turns.slice(0, -1).reverse().map(twin), twin(lane[0])];
+  const west = turns[0][0] < lane[0][0] ? [lane[0]] : [];
+  return [[x, z], out, ...west, ...turns, ...turns.slice(0, -1).reverse().map(twin), twin(lane[0])];
 };
 
 /**
- * The two roads, red's then blue's, along the first of the lanes from the east whose road no brush
- * taller than a step comes within ROAD.clear of; none when every lane's does.
+ * The roads, red's then their mirrors, blue's: one along each lane whose road is no longer than
+ * ROAD.long and no brush taller than a step comes within ROAD.clear of (the user, 2026-12-19: every clear lane, for variety; a
+ * bot draws one a ride, valet.ts roadOf()); none when every lane's does.
  */
 export const roadsOf = (lanes: P2[][], brushes: Brush[], gy: Ground): Vec3[][] | undefined => {
   const tall = brushes
     .filter(b => b.max[1] > gy((b.min[0] + b.max[0]) / 2, (b.min[2] + b.max[2]) / 2) + STEP_H)
     .map((b): Quad => [b.min[0], b.min[2], b.max[0], b.max[2]]);
-  for (const lane of [...lanes].reverse()) {
-    const road = along(lane);
-    const clear = road
-      .slice(1)
-      .every((p, i) => tall.every(q => quadToSegment(q, road[i], p) >= ROAD.clear));
-    if (clear) {
-      const red = road.map(([x, z]): Vec3 => [x, gy(x, z), z]);
-      return [red, red.map(([x, y, z]): Vec3 => [x, y, ZED - z])];
-    }
-  }
-  return undefined;
+  const red = lanes
+    .map(along)
+    .filter(
+      road =>
+        road
+          .slice(1)
+          .reduce((m, p, i) => m + Math.hypot(p[0] - road[i][0], p[1] - road[i][1]), 0) <=
+          ROAD.long &&
+        road.slice(1).every((p, i) => tall.every(q => quadToSegment(q, road[i], p) >= ROAD.clear)),
+    )
+    .map(road => road.map(([x, z]): Vec3 => [x, gy(x, z), z]));
+  return red.length
+    ? [...red, ...red.map(r => r.map(([x, y, z]): Vec3 => [x, y, ZED - z]))]
+    : undefined;
 };

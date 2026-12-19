@@ -4,7 +4,16 @@ import type { build } from '../../shared/world';
 import { brief, goal } from '../hud/mission';
 import { marks } from '../hud/marks';
 import { ATTACKERS } from '../../shared/assassination/data';
-import { hasFlags, isAssassinationLook, lookMode, officerId, zoneHeld } from '../survival/look';
+import { ESCORTS } from '../../shared/vip/data';
+import {
+  hasFlags,
+  isAssassinationLook,
+  isEscortLook,
+  lookMode,
+  officerId,
+  zoneHeld,
+} from '../survival/look';
+import { extractAt, vipId } from '../vip/state';
 import type { createHud } from '../hud/create';
 import type { Summary } from '../hud/types';
 import type { Renderer } from '../render';
@@ -41,6 +50,11 @@ export const matchHud = (
     // Assassination: the attackers see where the officer is while he is up.
     const id = isAssassinationLook() && you.team === ATTACKERS ? officerId() : undefined;
     const officer = id === undefined || id === you.id ? undefined : who(id);
+    // Escort: the VIP's team sees where he is while he is up; everyone sees the extraction.
+    const escort = isEscortLook();
+    const vipAt = escort && you.team === ESCORTS ? vipId() : undefined;
+    const vip = vipAt === undefined || vipAt === you.id ? undefined : who(vipAt);
+    const extract = escort ? extractAt() : undefined;
     hud.marks(
       me && rd
         ? marks({
@@ -59,6 +73,8 @@ export const matchHud = (
             goal: aim?.to && { kind: aim.to, at: goal(world.def.station!, aim.to) },
             zone: zoneHeld(match.zone),
             ...(officer && !officer.down ? { officer: [officer.x, officer.y, officer.z] } : {}),
+            ...(vip && !vip.down ? { vip: [vip.x, vip.y, vip.z] } : {}),
+            ...(extract ? { extract } : {}),
           })
         : [],
     );

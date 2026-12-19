@@ -18,6 +18,9 @@ import { isZone } from './zone';
 import { Zone } from './zone/match';
 import { isAssassination } from './assassination';
 import { Hit } from './assassination/match';
+import { isEscortMode } from './vip';
+import { Convoy } from './vip/match';
+import { routeOf } from './vip/route';
 import type { FlagState, PlayerState, Rules, Snapshot } from './types';
 import { ray } from './world';
 import type { World } from './world';
@@ -88,6 +91,8 @@ export class Ctf {
   public zone?: Zone;
   /** Assassination's officer and his downs (assassination/): the downs are red's score; absent in the other modes. */
   public hit?: Hit;
+  /** Escort's VIP, his route and progress (vip/): the progress is red's score, the downs blue's; absent in the other modes. */
+  public vip?: Convoy;
 
   public constructor(world: World, rules: Rules) {
     this.world = world;
@@ -98,6 +103,9 @@ export class Ctf {
     }
     if (isAssassination(rules)) {
       this.hit = new Hit();
+    }
+    if (isEscortMode(rules)) {
+      this.vip = new Convoy(routeOf(world));
     }
   }
 
@@ -192,9 +200,13 @@ export class Ctf {
   /**
    * The winning team of a match that is over, or -1 for a draw: in deathmatch, the leader's own; in
    * king of the hill, the longer holder in whole seconds; in assassination, red with the officer
-   * downed Rules.scoreLimit times, else blue (no draw).
+   * downed Rules.scoreLimit times, else blue (no draw); in escort, red with the VIP out, else blue
+   * (no draw).
    */
   public winner(): number {
+    if (this.vip) {
+      return this.vip.winner();
+    }
     if (this.zone) {
       return this.zone.winner();
     }
@@ -245,16 +257,21 @@ export class Ctf {
     this.hold = [0, 0];
     this.zone?.reset();
     this.hit?.reset();
+    this.vip?.reset();
     this.clock = this.rules.timeLimit * TICK_HZ;
     for (const m of this.mates.values()) {
       m.caps = m.returns = m.frags = 0;
     }
   }
 
-  /** Assassination: player `id` went down; one down more for red when he is the officer, while the round runs. */
+  /**
+   * Player `id` went down, while the round runs: in assassination one down more for red when he is
+   * the officer, in escort one more for blue when he is the VIP.
+   */
   public downed(id: number): void {
     if (!this.over) {
       this.hit?.down(id);
+      this.vip?.down(id);
     }
   }
 
@@ -287,7 +304,7 @@ export class Ctf {
       }
       return;
     }
-    // Survival, deathmatch, king of the hill and assassination have no flag: they stay home,
+    // Survival, deathmatch, king of the hill, assassination and escort have no flag: they stay home,
     // untouched. The zone's held seconds are its score, so that a hold of Rules.scoreLimit seconds
     // ends the match; the officer's downs are red's, and Rules.scoreLimit of them end the round.
     const deathmatch = isDeathmatch(this.rules);
@@ -296,13 +313,23 @@ export class Ctf {
       this.score = this.zone.seconds();
     } else if (this.hit) {
       this.score = [this.hit.downs, 0];
+    } else if (this.vip) {
+      // Escort: red's score is the VIP's progress in percents, blue's his downs; the match ends on
+      // the VIP out or downed Rules.scoreLimit times, not on a score (vip/match.ts).
+      this.vip.tick(players);
+      this.score = [this.vip.percent(), this.vip.downs];
     } else if (!deathmatch && !isSurvival(this.rules)) {
       this.flagsTick(players);
     }
-    const scores = deathmatch ? [...this.mates.values()].map(m => m.frags) : this.score;
+    const scores = deathmatch
+      ? [...this.mates.values()].map(m => m.frags)
+      : this.vip
+        ? []
+        : this.score;
     if (
       this.lost ||
       this.survived ||
+      !!this.vip?.done(this.rules.scoreLimit) ||
       scores.some(s => s >= this.rules.scoreLimit) ||
       --this.clock <= 0
     ) {

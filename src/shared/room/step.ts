@@ -13,6 +13,7 @@ import { EV, KEY, MODE } from '../types';
 import type { Input, PlayerState, Rover } from '../types';
 import { rejoin } from './escort';
 import { comeBack } from './haven';
+import { settle } from './vip';
 import { spot } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -67,6 +68,10 @@ export const stepping = {
         if (lying && p.state.ev & EV.RESPAWN && p.escort !== undefined) {
           // An escort comes back beside its owner (room/escort.ts).
           rejoin(this, p);
+        }
+        if (p.state.ev & EV.RESPAWN) {
+          // Escort's VIP comes back on his route, not at a spawn (room/vip.ts).
+          settle(this, p);
         }
         this.ctf.moved(p.state);
         // Up and put back at a spawn: he fell under the kill floor, a death that counts as the

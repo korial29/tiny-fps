@@ -13,9 +13,9 @@ describe('catalogue', () => {
     }
   });
 
-  it('lists the modes of MODES but king of the hill and assassination, whose bots come later', () => {
+  it('lists the modes of MODES but king of the hill, assassination and escort, whose bots come later', () => {
     expect(MODES.map(m => m.key)).toEqual(
-      MODE_KEYS.filter(k => k !== 'zone' && k !== 'assassination'),
+      MODE_KEYS.filter(k => k !== 'zone' && k !== 'assassination' && k !== 'escort'),
     );
   });
 

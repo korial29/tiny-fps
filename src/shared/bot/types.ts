@@ -8,6 +8,7 @@ import type { FlagState, PlayerState, Rover } from '../types';
 import type { World } from '../world';
 import type { HitSight } from './assassination';
 import type { ZoneSight } from './zone';
+import type { VipSight } from './vip/goal';
 
 /** A player as a bot sees him: the host's own state, no rewind. */
 export interface Seen {
@@ -52,6 +53,8 @@ export interface Sight {
   zone?: ZoneSight;
   /** Assassination: who the officer is, whom its team guards or hunts (bot/assassination/). */
   hit?: HitSight;
+  /** Escort: who the VIP is, whether he is escorted, and the extraction (bot/vip/). */
+  vip?: VipSight;
 }
 
 export type Intent = { keys: number; yaw: number; pitch: number };

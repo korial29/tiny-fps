@@ -6,6 +6,9 @@ import { ZONE_SCORE, ZONE_TIME } from './zone/data';
 import { isAssassination } from './assassination';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from './assassination/data';
 import { appoint } from './room/officer';
+import { isEscortMode } from './vip';
+import { ESCORT_TIME, VIP_DOWNS } from './vip/data';
+import { appointVip } from './room/vip';
 import { swing } from './doors';
 import { mapKey, mapOf } from './maps';
 import { modeOf } from './mode';
@@ -183,6 +186,7 @@ export class Room {
       ...(isAssassination(rules)
         ? { scoreLimit: OFFICER_DOWNS, timeLimit: ASSASSINATION_TIME }
         : {}),
+      ...(isEscortMode(rules) ? { scoreLimit: VIP_DOWNS, timeLimit: ESCORT_TIME } : {}),
       ...rules,
     };
     this.mapName = mapKey(this.rules.map);
@@ -370,6 +374,8 @@ export class Room {
     }
     // Assassination's officer, kept or chosen afresh (a new round, or he left): room/officer.ts.
     appoint(this, players);
+    // Escort's VIP, kept or chosen afresh (a new match, or he left): room/vip.ts.
+    appointVip(this, players);
     // For the steps of the ninja's grapple (ninja/grapple.ts).
     players.forEach(p => (p.state.laden = this.ctf.carrying(p.info.id) >= 0));
     this.seats();

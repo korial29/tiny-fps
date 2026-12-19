@@ -20,6 +20,7 @@ import { HUMANS, XENOS, isSurvival } from '../survival';
 import { lairsOf } from '../survival/lairs';
 import { isZombie } from '../survival/crawler/kits';
 import { crawlerKeys } from '../survival/crawler/latch';
+import { vipKeys } from './vip';
 import { zombies } from '../survival/crawler/zombie';
 import { NOBODY } from '../types';
 import { isZone } from '../zone';
@@ -51,8 +52,15 @@ export const thinking = {
     const plate = plates.filter((_, k) => !this.gone[first + furies.length + k]);
     const errands = this.errands(players.filter(p => !isEscort(p)));
     // Each team's roles, once a tick and before any bot moves: the same for all of them.
-    // Nobody has a team in deathmatch.
-    const solo = isDeathmatch(this.rules);
+    // Nobody has a team in deathmatch. Escort's bots take no role either: until they learn the
+    // escort (step 2), red's keep by the VIP and blue's hunt him (bot/vip/).
+    const solo = isDeathmatch(this.rules) || !!this.ctf.vip;
+    // Escort: who the VIP is, whether he is escorted, and the extraction (bot/vip/).
+    const vip = this.ctf.vip && {
+      id: this.ctf.vip.vip,
+      escorted: this.ctf.vip.escorted,
+      extract: this.ctf.vip.route.extract,
+    };
     // Assassination: who the officer is, instead of the flags (bot/assassination/).
     const hit = this.ctf.hit && { officer: this.ctf.hit.officer, downs: this.ctf.hit.downs };
     // King of the hill: the zone and who held it at the last tick, instead of the flags (bot/zone/).
@@ -104,6 +112,7 @@ export const thinking = {
           ...(solo ? { solo: true } : {}),
           ...(zone ? { zone } : {}),
           ...(hit ? { hit } : {}),
+          ...(vip ? { vip } : {}),
           ...(escort ? { lead: others.find(o => o.id === p.escort) } : {}),
         });
         p.seq = ((p.seq ?? -1) + 1) & 0xffff;
@@ -117,7 +126,8 @@ export const thinking = {
         }
         // A crawler in its leap, or stunned after it, steers nothing, and it fights with its leaps
         // alone (survival/crawler/latch.ts); a zombie rising from the body does not even turn.
-        const keys = crawlerKeys(this, p, i.keys);
+        // Escort's VIP never fights, and stops unescorted (room/vip.ts).
+        const keys = vipKeys(this, p, crawlerKeys(this, p, i.keys));
         const still = p.state.rise ? { yaw: p.state.yaw, pitch: p.state.pitch } : {};
         this.apply(p, onWire({ ...i, ...still, keys, seq: p.seq, view: this.ticks & 0xffff }));
       }
@@ -150,12 +160,12 @@ export const thinking = {
    * that are up and carry no flag, when that ship stands free on its pad; one in the station keeps
    * guard while its own team's strike counts down. A bot in its ship or in the station with no
    * errand goes home. Landfall's bunker is walked to (room/bunker.ts). No errand in deathmatch nor
-   * in king of the hill, where the zone is all a bot goes for (bot/zone/), nor in assassination.
+   * in king of the hill, where the zone is all a bot goes for (bot/zone/), nor in assassination or escort.
    * None to arm a button its team has used, none for a xenomorph (the user, 2026-12-11: armable()).
    */
   errands(this: Room, players: Player[]): Map<number, Errand> {
     const def =
-      isDeathmatch(this.rules) || isZone(this.rules) || this.ctf.hit
+      isDeathmatch(this.rules) || isZone(this.rules) || this.ctf.hit || this.ctf.vip
         ? undefined
         : this.world.def.station;
     if (def?.kind === 'bunker') {

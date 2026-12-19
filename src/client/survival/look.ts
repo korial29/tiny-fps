@@ -2,6 +2,7 @@
 // draws the runners, the bases, their lights and the HUD in white; the room's teams stay as they are.
 import { ZONE_SCORE } from '../../shared/zone/data';
 import { OFFICER_DOWNS } from '../../shared/assassination/data';
+import { VIP_DOWNS } from '../../shared/vip/data';
 import { RULES, TEAM_COLOR } from '../../shared/constants/core';
 import { ROLE, roleOf, rolesOf } from '../../shared/kit';
 import { TEAM_TINT } from '../../shared/map';
@@ -36,6 +37,9 @@ export const isZoneLook = (): boolean => mode === 'zone';
 /** Assassination (assassination/): red hunts blue's officer, no flag. */
 export const isAssassinationLook = (): boolean => mode === 'assassination';
 
+/** Escort (vip/): red walks its VIP to blue's stand, no flag. */
+export const isEscortLook = (): boolean => mode === 'escort';
+
 /** The xeno horde, its waves, the downed runners' 8 s and the white-and-red teams. */
 export const isSurvival = (): boolean => mode === 'survival';
 
@@ -48,10 +52,16 @@ export const setScoreLimit = (n: number | undefined): void => {
   limit = n;
 };
 
-/** The score that wins the match shown: the roster's, else king of the hill's, assassination's or capture the flag's default. */
+/** The score that wins the match shown: the roster's, else king of the hill's, assassination's, escort's (the VIP's downs) or capture the flag's default. */
 export const scoreLimitOf = (): number =>
   limit ??
-  (mode === 'zone' ? ZONE_SCORE : mode === 'assassination' ? OFFICER_DOWNS : RULES.scoreLimit);
+  (mode === 'zone'
+    ? ZONE_SCORE
+    : mode === 'assassination'
+      ? OFFICER_DOWNS
+      : mode === 'escort'
+        ? VIP_DOWNS
+        : RULES.scoreLimit);
 
 let officer: number | undefined;
 

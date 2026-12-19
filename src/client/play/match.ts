@@ -33,6 +33,7 @@ import { createMind } from './mind';
 import { createNet } from './net';
 import { createParts } from './parts';
 import { createTags } from './tags';
+import { vipId } from '../vip/state';
 import { createVision } from './vision';
 import { createPreview } from './preview';
 import { createFrame } from './state';
@@ -209,6 +210,7 @@ export const play = (
     () => s.colors,
     () => s.ranks,
     () => s.bars,
+    vipId,
   );
   const team = (id: number) => s.teams.get(id);
   /** Survival: a fallen xenomorph's body goes after a while. */

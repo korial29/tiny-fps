@@ -12,5 +12,9 @@ export const SHELL =
   `b{transform:translate(-50%,-100%);font-size:12px;white-space:nowrap}[hidden]{display:none}` +
   // A conquest champion's health under his name (tags.ts): a gold frame (the user, 2026-12-18).
   `b>.cb{display:block;width:72px;height:6px;margin:3px auto 0;border:1px solid #ffd76a;outline:1px solid #000a;background:#000b;box-shadow:0 0 5px #c9932a}` +
-  `b>.cb>span{display:block;width:100%;height:100%;background:linear-gradient(#fff2b0,#e6ac34 55%,#9c6a14)}</style>` +
+  `b>.cb>span{display:block;width:100%;height:100%;background:linear-gradient(#fff2b0,#e6ac34 55%,#9c6a14)}` +
+  // Escort's VIP: the same bar in his name's team colour, not gold (gold marks a foe's target), and
+  // his tag before the name (the main session, 2026-12-19).
+  `b>.vb{border-color:currentColor;box-shadow:none}b>.vb>span{background:currentColor}` +
+  `b>.vt{margin-right:4px;padding:0 3px;border:1px solid currentColor;font-size:10px}</style>` +
   `<div><canvas></canvas><i></i><p></p></div>`;

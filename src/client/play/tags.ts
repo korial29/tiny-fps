@@ -27,6 +27,8 @@ export const createTags = (
    * champion (the user, 2026-12-18: his health in view, in a gold frame).
    */
   bars: () => Map<number, number> = () => new Map(),
+  /** Escort's VIP: a "VIP" tag before his name, and his bar in his colour rather than gold (vip/). */
+  vip: () => number | undefined = () => undefined,
 ) => {
   /** Tags above the others, by player id. */
   const tags = new Map<number, HTMLElement>();
@@ -35,16 +37,29 @@ export const createTags = (
   const label = (id: number, el: HTMLElement) => {
     const r = ranks().get(id);
     fills.delete(id);
-    const bar = bars().has(id) ? barOf(id) : [];
+    const vt = id === vip();
+    const bar = bars().has(id) ? barOf(id, vt) : [];
     // A zombie or a crawler (no roster rank) has none.
-    el.replaceChildren(...(r ? [insigniaImg(r, 2, true)] : []), names().get(id) ?? '', ...bar);
+    el.replaceChildren(
+      ...(r ? [insigniaImg(r, 2, true)] : []),
+      ...(vt ? [vipTag()] : []),
+      names().get(id) ?? '',
+      ...bar,
+    );
     el.style.color = tagColor(id, colors());
   };
-  /** A champion's bar: a gold frame round his health's share, set each frame. */
-  const barOf = (id: number) => {
+  /** The VIP's tag before his name. */
+  const vipTag = () => {
+    const el = document.createElement('span');
+    el.className = 'vt';
+    el.textContent = 'VIP';
+    return el;
+  };
+  /** A champion's bar: a gold frame round his health's share, set each frame; the VIP's (`vt`) in his colour. */
+  const barOf = (id: number, vt = false) => {
     const frame = document.createElement('span');
     const fill = document.createElement('span');
-    frame.className = 'cb';
+    frame.className = vt ? 'cb vb' : 'cb';
     frame.append(fill);
     fills.set(id, [fill, -1]);
     return [frame];

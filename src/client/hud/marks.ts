@@ -1,8 +1,10 @@
 // The HUD's markers toward the flags, toward the own base while its flag is being carried home,
-// toward king of the hill's zone and toward assassination's officer: where on the screen each one goes. A target in view gets its mark over it; one off screen
+// toward king of the hill's zone, toward assassination's officer and toward escort's VIP and
+// extraction: where on the screen each one goes. A target in view gets its mark over it; one off screen
 // or behind gets an arrow on the edge of the screen, pointing the way to turn. Pure, no DOM.
 import { FLAG } from '../../shared/types';
 import { HOLD } from '../../shared/zone/data';
+import { ESCORTS } from '../../shared/vip/data';
 import type { FlagState } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 
@@ -10,10 +12,10 @@ export interface Mark {
   /**
    * The team whose flag or base it is, or who holds the zone: its colour; -1 for the station's and
    * a contested zone, in amber; EMPTY_MARK for a zone nobody is in, in white; OFFICER_MARK for
-   * assassination's officer, in his gold.
+   * assassination's officer, in his gold; red (ESCORTS) for escort's VIP and extraction.
    */
   team: number;
-  kind: 'flag' | 'base' | 'station' | 'post' | 'zone' | 'officer';
+  kind: 'flag' | 'base' | 'station' | 'post' | 'zone' | 'officer' | 'vip' | 'extract';
   /** Where it is on the screen, in [0, 1] from the top left. */
   x: number;
   y: number;
@@ -79,6 +81,9 @@ export interface MarkScene {
   zone?: { at: Vec3; holder: number };
   /** Assassination: the officer's feet, to the attackers alone while he is up (mission.ts). */
   officer?: Vec3;
+  /** Escort: the VIP's feet, to his team alone while he is up, and the extraction, to all (mission.ts). */
+  vip?: Vec3;
+  extract?: Vec3;
 }
 
 /** Height above a flag's foot the mark aims at: the top of the pole. */
@@ -134,6 +139,12 @@ export const marks = (s: MarkScene): Mark[] => {
   }
   if (s.officer) {
     one(OFFICER_MARK, 'officer', s.officer, HEAD);
+  }
+  if (s.vip) {
+    one(ESCORTS, 'vip', s.vip, HEAD);
+  }
+  if (s.extract) {
+    one(ESCORTS, 'extract', s.extract, 0.4);
   }
   return out;
 };

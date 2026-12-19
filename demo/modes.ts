@@ -24,9 +24,9 @@ type Mode = {
 };
 
 /**
- * Every game mode's name, zone and assassination included: a Record over GameMode, so that a new
- * mode fails to compile until it is named. The cards below are what the title page offers (king of
- * the hill and assassination have none yet).
+ * Every game mode's name, zone, assassination and escort included: a Record over GameMode, so that
+ * a new mode fails to compile until it is named. The cards below are what the title page offers
+ * (king of the hill, assassination and escort have none yet).
  */
 const NAMES: Record<GameMode, string> = {
   ctf: 'Capture the flag',
@@ -34,6 +34,7 @@ const NAMES: Record<GameMode, string> = {
   deathmatch: 'Deathmatch',
   zone: 'King of the hill',
   assassination: 'Assassination',
+  escort: 'Escort',
 };
 
 /** The name of a mode by its key; an unknown key is shown as it is. */

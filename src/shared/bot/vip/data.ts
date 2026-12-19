@@ -1,6 +1,8 @@
 // The bots' numbers in escort (bot/vip/, mode 'escort'; the behaviour and the figures set by the
 // main session on the user's delegation, 2026-12-19). Distances along the route are metres along
-// the VIP's route (vip/route.ts) from where he stands now.
+// the VIP's route (vip/route.ts) from where he stands now. Tuned on Highline's first rounds (8 bots,
+// skills 0 to 7): step 1's stopgap lost all 8 at 47 %; with these figures red won 3 of 8, and on
+// the bench (6 matches of 8 minutes) first rounds 3 to 3, all rounds blue 10 of 14 (2026-12-19).
 import { TICK_HZ } from '../../constants/core';
 
 /** Red's bots nearest the VIP that keep by him as his guards ('bodyguard'), inside ESCORT_R. */
@@ -73,7 +75,8 @@ export const HARASS_SHARE = 1 / 3;
 /**
  * The k-th ambusher, by id, waits by the point AMBUSH_AHEAD + k × AMBUSH_STEP metres on along the
  * route from the VIP: at a point of the mesh AMBUSH_SIDE metres off it (AMBUSH_RAYS round it) that
- * the VIP's eye cannot see and that sees the route there, else at the route itself.
+ * the VIP's eye cannot see and that sees the route there, else at the route itself. 30 m on and 6 m
+ * off, by the route, gave blue no fewer first rounds (8 of 8 as 45 and 12, before the regroup).
  */
 export const AMBUSH_AHEAD = 45;
 export const AMBUSH_STEP = 10;
@@ -82,20 +85,24 @@ export const AMBUSH_RAYS = 8;
 
 /**
  * Within DEFEND_R metres of the route's end, all of blue falls back to defend the extraction
- * ('defend', urgent): the k-th of n on a ring DEFEND_SPOT metres round it.
+ * ('defend', urgent): the k-th of n on a ring DEFEND_SPOT metres round it. 25 m gave blue 8 first
+ * rounds of 8 to 7: the VIP fell on the last run-up, to ambushers on the extraction's roof.
  */
 export const DEFEND_R = 45;
 export const DEFEND_SPOT = 6;
 
 /**
  * Ticks after each down of the VIP that blue leaves him to come back (on his comeback spot, among
- * those who downed him): no blade's run at prey, no harass, every bot to its ambush ahead.
+ * those who downed him): no blade's run at prey, no harass, every bot to its ambush ahead. Without
+ * it, blades downed him twice at the same spot, a few seconds apart; with it red won 3 first rounds
+ * of 8 to 1, as assassination's regroup did for its officer.
  */
 export const REGROUP_TICKS = 10 * TICK_HZ;
 
 /**
  * The share of its sight by which a blue bot counts the VIP nearer when it chooses whom to fight
- * (combat.ts fight()): 1 puts him with a carrier of its flag, first in sight.
+ * (combat.ts fight()): 1 puts him with a carrier of its flag, first in sight. 1, 0.5 and 0 each gave
+ * blue 7 first rounds of 8, before the regroup.
  */
 export const VIP_FIRST = 0.5;
 

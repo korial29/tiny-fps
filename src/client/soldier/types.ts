@@ -240,4 +240,6 @@ export interface Dress {
   /** The katana in hand, out (soldier()'s). */
   blade?: boolean;
   carry: ReturnType<typeof stance>['carry'];
+  /** The Dictator (dictator/): his robes, beard and throne, no cigar. */
+  dictator: boolean;
 }

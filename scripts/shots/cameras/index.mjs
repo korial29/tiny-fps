@@ -4,6 +4,7 @@ import astro from './astro.mjs';
 import buggy from './buggy.mjs';
 import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
+import { dictator, dictatorThrone } from './dictator.mjs';
 import effects from './effects.mjs';
 import { champion6, champion40, championHunter } from './champion.mjs';
 import { farfoe40, farfoe70 } from './farfoe.mjs';
@@ -44,6 +45,8 @@ export const TARGETS = {
   'champion-hunter': championHunter,
   astro,
   armor,
+  dictator,
+  'dictator-throne': dictatorThrone,
   ninja,
   marine,
   hunter,

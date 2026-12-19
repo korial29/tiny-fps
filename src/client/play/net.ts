@@ -71,6 +71,7 @@ import { ATTACKERS } from '../../shared/assassination/data';
 import type { XpEvents } from '../profile/events';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, setKin } from '../survival/crawler/kin';
+import { setPhase } from '../dictator/state';
 
 /** The match's state that the host's messages change and the frame reads: match.ts holds it, accessors lead here. */
 export interface NetState {
@@ -190,6 +191,8 @@ export const createNet = (
         s.players.forEach(p => (p.crawler = kindOf(p.id) === KIND.CRAWLER || undefined));
         predictor.snapshot(s, performance.now());
         bossBar?.show(s.boss);
+        // His model sits on his throne in phase 1 (dictator/).
+        setPhase(s.boss?.phase ?? 0);
         bossMusic?.(s.boss);
         excite?.see(
           seenOf(s, id => st.roster.find(p => p.id === id)?.team),
@@ -367,10 +370,8 @@ export const createNet = (
       // The champion in gold (the user, 2026-12-18), and the officer as he is; not the VIP, whom
       // gold would mark as a foe's target (the main session, 2026-12-19).
       const gilded = new Set([...st.bars.keys()].filter(id => id !== m.vip));
-      // The Dictator in the champions' gold, his bar at the top in place of one over his head.
-      if (m.boss !== undefined) {
-        gilded.add(m.boss);
-      }
+      // The Dictator wears his own robes (dictator/), not the champions' gold; his bar is at the
+      // top in place of one over his head.
       rd?.gild(gilded);
       rd?.wear(
         new Map(st.roster.map(p => [p.id, buildOf(p, world.def)])),

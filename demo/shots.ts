@@ -66,6 +66,7 @@ import { withKit } from './shots-kit';
 import { DOM_SHOT, createChampion } from './shots-champion';
 import { RANK_MAX } from '../src/shared/rank/data';
 import { pinOf } from './shots-pins';
+import { crown } from './shots-boss';
 import { TICK_HZ } from '../src/shared/constants/core';
 import { bargeSpot, phaseOf } from '../src/shared/assault';
 import { createGunShots } from './shots-gun';
@@ -173,6 +174,9 @@ if (role === ROLE.HUNTER) {
 /** The runner's kit: his class's, or a zombie's (the xenomorph's claws, as a match gives it). */
 const kitOf = () => (cfg.kind === 'zombie' && zombieKit ? zombieKit(KITS[ROLE.XENO]) : KITS[role!]);
 const id = 2;
+if (cfg.boss !== undefined) {
+  crown(rd, id, cfg.boss);
+}
 /** The `zap` foe as a capital's champion (cfg.zap.champion): in gold, his tag and bar over him. */
 const champ = cfg.zap?.champion;
 const champion = champ && createChampion(canvas, rd, world, id + 3, champ.rank, '#3b6be2');
@@ -305,7 +309,11 @@ const dress = () => {
       [RISER, body],
     ]),
     new Map([
-      [id, { role, body, ...(rank !== undefined && { rank }) }],
+      [
+        id,
+        // The Dictator wears the whole armour, whatever the camera's rank (net.ts armourRank()).
+        { role, body, ...(cfg.boss !== undefined ? { rank: RANK_MAX } : rank !== undefined && { rank }) },
+      ],
       [
         foeId,
         {

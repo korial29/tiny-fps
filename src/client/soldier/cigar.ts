@@ -27,7 +27,10 @@ export const smokes = (o: {
   xeno: boolean;
   isHunter: boolean;
   down: boolean;
-}) => !!o.lod && !o.build && !o.helmets && !o.ninja && !o.xeno && !o.isHunter && !o.down;
+  /** The Dictator (dictator/): his beard, never a cigar. */
+  dictator?: boolean;
+}) =>
+  !!o.lod && !o.build && !o.helmets && !o.ninja && !o.xeno && !o.isHunter && !o.down && !o.dictator;
 const [LEAF, BAND, ASH] = [
   [0.24, 0.13, 0.06],
   [0.55, 0.12, 0.08],

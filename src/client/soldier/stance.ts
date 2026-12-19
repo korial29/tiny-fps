@@ -56,6 +56,8 @@ import { kit } from '../classes/kit';
 import { crawled } from '../survival/crawler/kin';
 import { brood } from '../survival/kit';
 import { menace, prowl, stood } from './prowl';
+import { throned } from '../dictator/state';
+import { laughing } from '../dictator/laugh';
 
 /**
  * Appends a runner at level of detail `lod` (see body(): 0 far, 1 near, 3 close; its weapon is near
@@ -278,6 +280,10 @@ export const stance = (r: Runner) => {
   // A zombie getting up from the body it took, as that body was last drawn lying (survival/rise/).
   if (r.rise !== undefined && !lying) {
     pose = brood.riseFrom?.(r.corpse, pose, r.rise, (p.id * 0.382) % 1) ?? pose;
+  }
+  // The Dictator on his throne (phase 1): seated, laughing at the fighters (dictator/laugh.ts).
+  if (!busy && throned(p.id)) {
+    pose = laughing(pose, r.t);
   }
   // Down, kneeling or held by the xenomorph, nothing goes through the floor (it still sinks into
   // it at the end).

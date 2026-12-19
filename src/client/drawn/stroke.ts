@@ -183,5 +183,39 @@ export const chip = (k: Ink, x: number, y: number, r: number, s: number, a = 1) 
   }
 };
 
+/**
+ * A dent's rim (2026-12-19, Tranquility's panels): an arc of radius r texels about (x, y), from
+ * angle a0 to a1 (radians), in short straight runs of the pen, thinning toward both ends.
+ */
+export const arc = (
+  k: Ink,
+  x: number,
+  y: number,
+  r: number,
+  a0: number,
+  a1: number,
+  p: Pen,
+  s: number,
+  a = 1,
+) => {
+  const m = Math.max(2, Math.ceil((Math.abs(a1 - a0) * r) / 3));
+  for (let i = 0; i < m; i++) {
+    const t0 = a0 + ((a1 - a0) * i) / m;
+    const t1 = a0 + ((a1 - a0) * (i + 1)) / m;
+    const mid = Math.sin((Math.PI * (i + 0.5)) / m);
+    line(
+      k,
+      x + r * Math.cos(t0),
+      y + r * Math.sin(t0),
+      x + r * Math.cos(t1),
+      y + r * Math.sin(t1),
+      p,
+      s + 13 * i,
+      a * (0.5 + 0.5 * mid),
+      0.6 + 0.4 * mid,
+    );
+  }
+};
+
 /** Channel c (0-255) of a texel mixed toward the ink's channel `to` by weight w (0 to 1). */
 export const inked = (c: number, w: number, to: number) => c + (to - c) * w;

@@ -8,6 +8,7 @@ import { HEAVENS, heavens, moonscaping } from '.';
 import { hangar, satellite } from '../station/satellite';
 import { STATION } from '../station/draw';
 import { MOON_SHADER } from './shader';
+import { drawnLayers } from '../moonbase/drawn';
 
 /**
  * The moon's ground drawn once, its runners' colours by key (render.ts palette), and its Earth
@@ -23,8 +24,11 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     land = land.concat(satellite(def.station), hangar(def.station));
   }
   yield;
+  const layers = drawnLayers();
+  yield;
   return {
     land,
+    layers,
     sky: heavens(),
     heavens: HEAVENS,
     glaze: GLAZE,

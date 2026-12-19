@@ -213,7 +213,11 @@ const LAZY = {
   // for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-16).
   // 36,608 B: +512 B for the generated moon's rock shelves (moonscape/rocks.ts shelf(); CI read
   // 36,168 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-18).
-  tranquility: 36_608,
+  // 38,144 B: +1,622 B for the drawn strokes on the base's panels (moonbase/drawn.ts, the moon's own
+  // copy of the shared layers, and the stroke kit drawn/ now shared with Highline's chunk; 37,785 B
+  // measured locally over 36,163 B on master, room left for CI's 300 B; raised under 3 KB without
+  // asking, the user's rule of 2026-12-10, 2026-12-19); before 36,608 B.
+  tranquility: 38_144,
   // 14,464 B: the wreck's cockpit, troop seats and canopy glass (the user, 2026-11-26).
   // 15,616 B: Landfall's headland of granite blocks and the granite's shader, out of the main bundle (the user, 2026-11-26).
   // 15,744 B: the camps' torn tents, wooden poles and battens, the steel containers (the user, 2026-11-26).
@@ -427,7 +431,10 @@ const LAZY = {
   // cracks, chips, the walls' painted band; 19,893 B measured locally over 18,302 B on master,
   // room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10,
   // 2026-12-19); before 18,688 B.
-  highline: 20_224,
+  // 20,480 B: +239 B as the stroke kit (drawn/) went to a chunk shared with Tranquility's and gained
+  // arc() (20,132 B measured locally over 19,893 B on master, room left for CI's 300 B; raised under
+  // 3 KB without asking, the user's rule of 2026-12-10, 2026-12-19); before 20,224 B.
+  highline: 20_480,
   // The pixel-art mode's targets and resolve (render/pixel/pixel.ts, loaded by Renderer.pixel()).
   // 768 B: 313 B as first built, rounded up with room for CI's 300 B (2026-12-15).
   // 3,072 B: its G-buffer twins' GLSL, the lines' pass (outlines, creases, the foes' team line,

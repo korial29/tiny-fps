@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CRACK, SEAM } from './data';
-import { chip, crack, dab, ink, inked, line, rivets } from './stroke';
+import { arc, chip, crack, dab, ink, inked, line, rivets } from './stroke';
 
 const sum = (w: Float32Array) => w.reduce((a, b) => a + b, 0);
 
@@ -76,6 +76,18 @@ describe('drawn strokes', () => {
     chip(k, 40, 40, 3, 13);
     expect(sum(k.w)).toBeGreaterThan(cracked + 10);
     expect(sum(k.w)).toBeLessThan(n * n * 0.01);
+  });
+
+  it('draws a dent’s rim on its circle, fuller in its middle than at its ends', () => {
+    const n = 64;
+    const k = ink(n);
+    arc(k, 32, 32, 10, 0, Math.PI, { ...SEAM, wobble: 0, gap: 0 }, 17);
+    // Ink on the circle over the centre, none at the centre or under it.
+    expect(k.w[42 * n + 32]).toBeGreaterThan(0.5);
+    expect(k.w[32 * n + 32]).toBe(0);
+    expect(sum(k.w.subarray(0, 28 * n))).toBe(0);
+    const ends = k.w[32 * n + 42] + k.w[32 * n + 21];
+    expect(ends).toBeLessThan(2 * k.w[42 * n + 32]);
   });
 
   it('mixes a channel toward the ink by the weight', () => {

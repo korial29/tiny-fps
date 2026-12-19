@@ -45,6 +45,12 @@ def draw(backdrop=True):
     # The hood: its cloth smooth, lit from the upper left, a seam down the middle.
     hood = poly([(23, 8), (28, 4), (33, 3), (38, 4), (43, 8), (45, 15), (45, 20), (42, 14), (35, 14), (29, 17), (25, 16), (25, 36), (22, 30), (20, 20), (20, 13)]) & body
     p.ball(hood, 31, 16, 14, 16, 'h0 h1 h1 h2 h3 h4', amb=0.05)
+    # The moon behind him rims the hood (the user, 2026-12-19: realistic tiles, a rim light on
+    # the edge turned to the backdrop's light).
+    up = box(0, 0, 63, 22)
+    p.rim(hood, 'h4', ((0, -2), (2, 0), (-2, 0)), up)
+    p.rim(hood, 'q1', ((0, -1), (1, 0), (-1, 0)), up)
+    p.rim(hood, 'q2', ((0, -1),), box(26, 0, 40, 6))
     p.line([(34, 4), (38, 8), (40, 13)], 'h0')
     p.line([(29, 17), (35, 14), (42, 14), (45, 18)], 'h0')
     # The eyes in the slit of the hood.
@@ -64,10 +70,10 @@ def draw(backdrop=True):
     mask = poly([(25, 17), (28, 21), (32, 23), (36, 22), (39, 20), (42, 23), (45, 22), (44, 34), (36, 35), (30, 33), (27, 27)])
     p.tone(mask, 'h1 h2 h3 h4 h5', lambda x, y: 0.75 - abs(x - 35) / 16 - (y - 20) / 34)
     grille = poly([(27, 22), (33, 25), (34, 30), (31, 33), (29, 31)])
-    p.fill(grille, 'h1')
+    p.grad(grille, 'h4 h3 h2 h1', (28, 23), (33, 32))
     for x, y in grille:
-        if (x + y) % 2:
-            p.px(x, y, 'h4')
+        if (x + y) % 2 and x % 2:
+            p.px(x, y, 'h0')  # its holes
     p.line([(25, 16), (28, 21), (32, 23), (36, 23), (39, 21), (42, 23), (45, 22)], 'h6')
     p.line([(25, 17), (26, 24), (29, 32), (32, 34)], 'h5')
     p.line([(39, 23), (39, 27)], 'h1')

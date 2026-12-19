@@ -45,6 +45,7 @@ export const UNIFORMS = [
   'Hv',
   'Pl',
   'Gr',
+  'Ik',
   'Ha',
   'Og',
   'Fp',

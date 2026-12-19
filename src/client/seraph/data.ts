@@ -6,6 +6,7 @@ import { MID } from '../../shared/seraph/constants';
 import { FRAME, LEVEL, WING } from '../../shared/seraph/frame';
 import { LIMB_FLANK } from '../../shared/seraph/limb';
 import type { Vec3 } from '../mesh';
+import type { Pen } from '../drawn/stroke';
 
 // --- camp.ts ---
 
@@ -248,3 +249,70 @@ export const TURN = (20 * Math.PI) / 180;
 export const SKULL_EMBER = [0.95, 0.32, 0.07];
 /** A hollow's dark. */
 export const HOLLOW = [0.16, 0.1, 0.08];
+
+// --- drawn.ts and glsl.ts: strokes on the ruins' stone and the iron ---
+//
+// The user, 2026-12-19 (Highline's hand-drawn detail, #937, Tranquility's, #941, and Landfall's,
+// #942, carried to Seraphfall after a painted-comic reference; its stone and iron are drawn per
+// pixel, so the strokes are baked at load into a tile of their own that the stone's and the
+// iron's branches of mt() read once, the user agreeing to the shader change and its GPU run): the
+// ruins' ashlar (STONY) gets inked joints between its blocks, a few cracks, chipped corners and
+// worn carved lines (a drafted margin, a mason's mark); the laid and loose blocks (BLOCKY, still
+// bone's material) hairline cracks, chips and worn tool marks, their joints being the gaps between
+// them; the iron (IRONY: the chains, the stair, the sword) bright scratches and rust running down. Bone,
+// feathers, flesh, horn, gold, basalt and lava stay bare. Colour only: the relief stays. Texels of
+// the tile unless said.
+
+/** The ink's tile: texels a side (red: the ashlar's ink, green: the iron's scratches, blue: its rust, alpha: the blocks' weathering). */
+export const INK_TILE = 1024;
+/** The stone's part of the tile: this many of the ashlar's blocks along it and courses up it (ruins/data.ts ASHLAR), so no wall shows it twice (17.6 m by 16 m). */
+export const INK_BLOCKS = 16;
+export const INK_COURSES = 32;
+/** The iron's part: metres the tile spans (128 texels a metre); the blocks' (alpha), 64 texels a metre. */
+export const INK_IRON = 8;
+export const INK_BLOCK = 16;
+/** A joint: about 3.5 cm wide, swaying by under a texel and a half, its weight dropping, lifting off now and then. */
+export const JOINT: Pen = { width: 2.2, weight: 0.45, wobble: 0.7, wave: 26, gap: 0.16 };
+/** A drafted margin or a mason's mark, cut faint and worn: thin, lifting often. */
+export const CARVED: Pen = { width: 1.2, weight: 0.5, wobble: 0.4, wave: 14, gap: 0.35 };
+/** A scratch in the iron: a texel wide (under a centimetre), a little wavy, never lifting. */
+export const SCRATCH: Pen = { width: 1.1, weight: 0.4, wobble: 0.3, wave: 10, gap: 0 };
+/** Rust's drips down the iron: 3 cm wide, wavy (stroke.ts streak()). */
+export const RUST_DRIP: Pen = { width: 3.5, weight: 0, wobble: 0.6, wave: 16, gap: 0 };
+/**
+ * A block's chances: of a crack (from its bed or its top, up to `crack` texels long), of a chip on
+ * each corner, of a drafted margin `margin` texels in from its edges, of a mason's mark.
+ */
+export const ASHLAR_MARKS = {
+  cracks: 0.2,
+  crack: 22,
+  chips: 0.22,
+  margins: 0.18,
+  margin: 5,
+  marks: 0.03,
+};
+/**
+ * The blocks' weathering a tile (256 square metres, a face's in the world's metres): hairline
+ * cracks (each up to `crack` texels), chips knocked out, and the claw chisel's worn tool marks,
+ * groups of short parallel strokes.
+ */
+export const BLOCK_MARKS = { cracks: 300, crack: 48, chips: 360, tools: 260 };
+/** A block's crack: bolder than a hairline (4 cm at its root), to show at a few metres in the pixel mode's grain; its kinks are crack()'s. */
+export const BLOCK_CRACK: Pen = { width: 2.6, weight: 0.3, wobble: 0, wave: 12, gap: 0 };
+/** The iron tile's scratches and rust streaks (each up to RUST_LONG texels down, RUST_ACROSS across). */
+export const IRON_MARKS = { scratches: 900, rust: 260 };
+export const [RUST_LONG, RUST_ACROSS] = [44, 7];
+/**
+ * How far the strokes mix toward their ink where they are full: the stone's ink, the blocks', the iron's
+ * scratches (toward SCRATCH_LIFT), its rust toward RUST_INK; how much of the surface's own colour (scaled by the shade)
+ * the ink takes, so it reads as drawn on what it lies on.
+ */
+export const DRAWN_INK = { stone: 0.7, block: 0.85, scratch: 0.6, rust: 0.7 };
+export const [DRAWN_TINT, DRAWN_SHADE] = [0.3, 0.35];
+/**
+ * A scratch through the iron's dark and its rust shows the bare metal: its colour times the first,
+ * plus the second (brown ink would not show on it).
+ */
+export const SCRATCH_LIFT = [1.9, 0.07];
+/** Rust's colour, linear 0-1: an orange-brown. */
+export const RUST_INK = [0.36, 0.16, 0.07];

@@ -117,6 +117,18 @@ export const createGpu = (
       gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.activeTexture(gl.TEXTURE0);
     }
+    if (d.ink) {
+      // Unit 10 (9 is the rocket trails' pass's, rocket/pass.ts): the strokes of the map's own
+      // materials (Decor.ink); it repeats, mipmapped so no stroke shimmers.
+      const side = Math.sqrt(d.ink.length / 4);
+      uni('uniform1i', 'Ik', 10);
+      gl.activeTexture(gl.TEXTURE10);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, side, side, 0, gl.RGBA, gl.UNSIGNED_BYTE, d.ink);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.activeTexture(gl.TEXTURE0);
+    }
     uni('uniform4fv', 'R', STILL);
     // The crater's bound: its centre and one over its half axes, for the relief's edge fading into the globe.
     const b = world.relief?.bound ?? [0, 0, 1, 1];

@@ -6,8 +6,22 @@ import { GILT } from '../mesh';
 import { PLATES } from '../render/textures';
 import { GRAIN } from './grain';
 import { ASHLAR } from './ruins/data';
+import { INK_RGB } from '../drawn/data';
+import {
+  DRAWN_INK,
+  DRAWN_SHADE,
+  DRAWN_TINT,
+  INK_BLOCKS,
+  INK_BLOCK,
+  INK_COURSES,
+  INK_IRON,
+  INK_TILE,
+  RUST_INK,
+  SCRATCH_LIFT,
+} from './data';
 import {
   BASALT,
+  BLOCKY,
   BONY,
   FLESHY,
   HEAT,
@@ -48,7 +62,9 @@ const is = (l: number) => `abs(L-(${l}))<.004`;
  * on a feather seen along them.
  */
 export const MATTER = `#define MATTER
-uniform highp sampler3D Gr;
+uniform highp sampler3D Gr;uniform sampler2D Ik;
+vec4 ip(vec3 P,vec3 dx,vec3 dy,float m,float pw){vec3 a=abs(cross(dx,dy));return textureLod(Ik,(a.x>max(a.y,a.z)?P.zy:a.z>a.y?P.xy:P.xz)/m,max(0.,log2(pw*${INK_TILE}./m)));}
+vec3 di(vec3 c,float w){return mix(c,mix(vec3(${INK_RGB.map(v => (v / 255).toFixed(3))}),c*${DRAWN_SHADE.toFixed(3)},${DRAWN_TINT.toFixed(3)}),w);}
 vec3 mn(vec3 p){vec3 i=floor(p),f=p-i;return textureLod(Gr,(i+f*f*(3.-2.*f)+.5)/${GRAIN}.,0.).rgb-.5;}
 float ml(float d,float w,float pw){float u=max(w,1.6*pw);return(1.-smoothstep(0.,u,d))*w/u;}
 float ms(float d,float s,float pw){return ml(d*s,.055*s,pw);}
@@ -84,19 +100,23 @@ float po=smoothstep(.2,.44,d.y+.3*g.y);
 c*=1.+.45*a.z+.28*b.z+.34*g.z+.28*d.x+.35*e.x;
 c=mix(c,c*vec3(.68,.53,.38),.8*st);
 c*=(1.-.75*c1)*(1.-.6*c2)*(1.-.28*po);
-h+=.03*min(pl,.4)+.04*b.y+.012*g.y+.007*d.x+.002*e.y-.01*c1-.002*c2-.005*po;R=vec2(.18-.1*st,24.);}
+h+=.03*min(pl,.4)+.04*b.y+.012*g.y+.007*d.x+.002*e.y-.01*c1-.002*c2-.005*po;R=vec2(.18-.1*st,24.);
+if(abs(L-(${BLOCKY}))<.001)c=di(c,${DRAWN_INK.block.toFixed(3)}*FD(2.)*ip(P,dx,dy,${INK_BLOCK}.,pw).a);}
 else if(${is(STONY)}){
 float cy=(P.y-${ASHLAR.y.toFixed(3)})/${ASHLAR.h.toFixed(3)},ci=floor(cy),cu=(P.x+P.z)/${ASHLAR.block.toFixed(3)}+.5*mod(ci,2.)+.23*mod(ci,3.),bi=floor(cu);
 float jy=min(cy-ci,1.-cy+ci)*${ASHLAR.h.toFixed(3)},jx=min(cu-bi,1.-cu+bi)*${ASHLAR.block.toFixed(3)},jd=min(jx,jy),fj=FD(${(1 / ASHLAR.h).toFixed(2)});
 float jn=max(ml(jy,.022,pw),ml(jx,.022,pw))*fj,tb=mn(vec3(ci*3.1,bi*1.7,5.)).x,ed=smoothstep(.14,.0,jd)*fj;
 c*=1.+.3*a.z+.2*b.z+.3*g.z+.25*d.x+.3*e.x+.3*tb*fj;
 c*=(1.-.6*jn)*(1.-.12*ed);
+c=di(c,${DRAWN_INK.stone.toFixed(3)}*fj*textureLod(Ik,vec2(cu/${INK_BLOCKS}.,cy/${INK_COURSES}.),max(0.,log2(pw*${(INK_TILE / INK_COURSES / ASHLAR.h).toFixed(1)}))).r);
 h+=.012*g.y+.006*d.x+.002*e.y-.015*jn-.008*ed;R=vec2(.14,20.);}
 else if(${is(IRONY)}){
 float ru=smoothstep(.02,.3,a.x+.6*b.x+.5*g.x+.3*d.x),pl=PLATE(p*2.6+a),pi=smoothstep(.16,.3,d.y)*ru;
 c*=1.+.4*a.z+.5*b.z+.4*g.z+.4*d.z+.4*e.z;
 c=mix(c*1.1,vec3(.27,.13,.065)*(1.+.9*b.y+.8*d.x+.7*e.x),.75*ru);
 c*=1.-.45*pi;
+vec2 ik=ip(P,dx,dy,${INK_IRON}.,pw).gb*FD(2.);
+c=mix(mix(c,c*${SCRATCH_LIFT[0].toFixed(2)}+${SCRATCH_LIFT[1].toFixed(3)},${DRAWN_INK.scratch.toFixed(3)}*ik.x),vec3(${RUST_INK.map(v => v.toFixed(3))})*(1.+.6*b.y),${DRAWN_INK.rust.toFixed(3)}*ik.y);
 h+=.02*min(pl,.5)*(1.-ru)*FD(2.6)+.01*d.x*ru+.003*e.x-.01*pi;R=mix(vec2(.75,36.),vec2(.06,8.),ru);}
 else if(${is(FLESHY)}){
 vec3 q=p+b*.18;float fi=FD(9.)*mn(vec3(P.x,P.y*.12,P.z)*9.+b).x,ve=ms(PLATE(q*.9),.55,pw)*smoothstep(-.3,0.,a.y+.4*b.x);

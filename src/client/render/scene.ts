@@ -73,6 +73,11 @@ export type Decor = {
   veil?: number[];
   /** The grain those materials read (Gr): a cube of RGBA texels, GRAIN a side (seraph/grain.ts). */
   grain?: Uint8Array;
+  /**
+   * The strokes those materials read (Ik, 2026-12-19): a square tile of RGBA bytes, a weight of ink
+   * a channel, mipmapped and repeating (seraph/drawn.ts: the ruins' joints, the iron's scratches and rust).
+   */
+  ink?: Uint8ClampedArray;
   /** GLSL for the map's indoor windows under MOON, spliced in by fragOf(): Tranquility's traced reflections, which its chunk brings. */
   glaze?: string;
   /** How the map's rovers look, if not as the moon's: Landfall's buggy, which its chunk brings. */

@@ -283,3 +283,21 @@ export const stain = (
     }
   }
 };
+
+/**
+ * Up to four inks of one size packed into the channels of an RGBA tile of bytes (2026-12-19,
+ * Seraphfall's: its materials are drawn by the shader, which reads its strokes from such a tile):
+ * ink i's weight, 0 to 255, in channel i; a channel with no ink stays 0.
+ */
+export const pack = (inks: Ink[]): Uint8ClampedArray => {
+  const n = inks[0].n;
+  // Clamped: a weight's byte is rounded and held within 0 to 255 as it is stored.
+  const px = new Uint8ClampedArray(n * n * 4);
+  for (let c = 0; c < inks.length; c++) {
+    const { w } = inks[c];
+    for (let t = 0; t < n * n; t++) {
+      px[t * 4 + c] = 255 * w[t];
+    }
+  }
+  return px;
+};

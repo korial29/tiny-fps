@@ -11,7 +11,7 @@ import { PUFF_FRAG, PUFF_VERT } from './glsl';
 import { TEXELS, noise } from './noise';
 
 const NAMES = ['m', 'E', 'R', 'G', 'F', 'T', 'U', 'N', 'L', 'K', 'S', 'V', 'Pd'];
-/** The texture unit of the billows, for good: the scene's go up to 8. */
+/** The texture unit of the billows, for good: the scene's go up to 8, and 10 (render/gpu.ts, Decor.ink). */
 const UNIT = 9;
 
 export interface PuffPass {

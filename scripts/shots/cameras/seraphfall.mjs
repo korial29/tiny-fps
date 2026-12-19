@@ -43,6 +43,9 @@ export default {
     ruins_red_window: free([51, 17.7, 186.5], [53, 19.4, 193]),
     // Close before the arch behind red's flag: its piers and the haunches breaking off.
     ruins_red_arch: free([41.7, 17.7, 184], [41.7, 20.6, 193]),
+    // Close on red's perch before the inner face of its west side wall (x 21, z 183 to 192), lit:
+    // its laid blocks and its broken top; for the drawn strokes (seraph/drawn.ts, 2026-12-19).
+    ruins_red_wall: free([25.5, 17.7, 181], [21.5, 17.9, 183.5]),
     // Over the river of lava (y -15.5, z 85 to 115) from its bank on red's side, looking across
     // and along it: its crust, its glow.
     lava: free([60, -11, 80], [68, -15.5, 100]),

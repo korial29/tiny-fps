@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CRACK, SEAM } from './data';
-import { arc, chip, crack, dab, ink, inked, line, rivets, stain, streak } from './stroke';
+import { arc, chip, crack, dab, ink, inked, line, pack, rivets, stain, streak } from './stroke';
 
 const sum = (w: Float32Array) => w.reduce((a, b) => a + b, 0);
 
@@ -135,5 +135,16 @@ describe('drawn strokes', () => {
     expect(inked(200, 0, 60)).toBe(200);
     expect(inked(200, 1, 60)).toBe(60);
     expect(inked(200, 0.5, 60)).toBe(130);
+  });
+
+  it('packs inks into the channels of an RGBA byte tile, held within 0 to 255', () => {
+    const a = ink(4);
+    const b = ink(4);
+    a.w[0] = 1;
+    a.w[1] = 0.5;
+    b.w[2] = 1.7;
+    const px = pack([a, b]);
+    expect(px.length).toBe(64);
+    expect([px[0], px[4], px[9], px[3], px[2]]).toEqual([255, 128, 255, 0, 0]);
   });
 });

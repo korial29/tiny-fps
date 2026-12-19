@@ -6,11 +6,13 @@ import { set } from '../dom';
 import { BAR_TOP, BAR_W, BOSS_NAME, GOLD } from './data';
 import { bossLine } from './logic';
 
+// The match's shell styles every div, i and b (play/shell.ts: the screen, the crosshair, the tags):
+// the bar's own rules reset what they set.
 const CSS =
-  `div.bb{pointer-events:none;position:absolute;left:50%;top:${BAR_TOP}px;transform:translateX(-50%);width:min(${BAR_W}px,70vw);display:grid;gap:4px;text-align:center;color:#fff;text-shadow:0 1px 2px #000c}` +
+  `div.bb{pointer-events:none;position:absolute;left:50%;top:${BAR_TOP}px;transform:translateX(-50%);width:min(${BAR_W}px,70vw);height:auto;overflow:visible;background:none;display:grid;gap:4px;text-align:center;color:#fff;text-shadow:0 1px 2px #000c}` +
   `div.bb[hidden]{display:none}` +
-  `div.bb b{font:900 clamp(12px,3vw,15px)/1 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:${GOLD}}` +
-  `div.bb i{position:relative;display:block;height:10px;border-radius:2px;background:linear-gradient(90deg,${GOLD} calc(var(--f) * 100%),#0000 0),#000b;box-shadow:inset 0 0 0 1px #fff5,0 0 10px #000a}` +
+  `div.bb b{position:static;transform:none;font:900 clamp(12px,3vw,15px)/1 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:${GOLD}}` +
+  `div.bb i{position:relative;left:auto;top:auto;display:block;width:auto;height:10px;margin:0;border-radius:2px;background:linear-gradient(90deg,${GOLD} calc(var(--f) * 100%),#0000 0),#000b;box-shadow:inset 0 0 0 1px #fff5,0 0 10px #000a}` +
   `div.bb i::after{content:"";position:absolute;top:-3px;bottom:-3px;left:calc(var(--m) * 100%);width:2px;background:#fff}` +
   `div.bb.sh i{background:linear-gradient(90deg,#9fd8ff calc(var(--f) * 100%),#0000 0),#000b;box-shadow:inset 0 0 0 1px #bfe6ff,0 0 12px #6cc4ff}` +
   `div.bb small{font:800 clamp(9px,2.2vw,11px)/1 system-ui,sans-serif;letter-spacing:.16em;opacity:.9}`;

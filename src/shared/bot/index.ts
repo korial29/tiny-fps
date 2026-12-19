@@ -49,7 +49,7 @@ import { FOLLOW, WARD, astray, holds, leaderOf } from './follow';
 import { at, flat, keysFor, turn } from './geometry';
 import { BotBoss } from './boss/goal';
 import type { BotView, Intent, Sight } from './types';
-import { leashed } from './order';
+import { leashed, stale } from './order';
 import { HOP } from './zone/data';
 import { inZone } from '../zone';
 
@@ -261,7 +261,8 @@ export class Bot extends BotBoss {
             (lead || this.trails()) &&
             (this.steps[this.step]?.leg || this.steps[this.step + 1]?.leg)
           )) ||
-        (!this.steps.some(st => st.leg) && t - this.planned > REPLAN))
+        (!this.steps.some(st => st.leg) &&
+          (t - this.planned > REPLAN || stale(s.order, t, this.planned))))
     ) {
       this.plan(s.world, p, goal);
     }

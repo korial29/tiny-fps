@@ -11,6 +11,7 @@ import { BotCombat } from './combat';
 import { GIVE_UP } from './constants';
 import { FOLLOW, WARD } from './follow';
 import { at, flat } from './geometry';
+import { ordered } from './order';
 
 export class BotPlan extends BotCombat {
   /** Where the enemy was that its way ended in the water under (plan()), and the tick it may go for him again. */
@@ -34,9 +35,11 @@ export class BotPlan extends BotCombat {
     // The carrier and the bots on urgent flag duty go the quickest way: routes are for spreading
     // the attack. Not a body that jumps unlike the marine the links were flown with: it keeps to
     // the route it knows.
-    // So does an escort after its owner (follow.ts), and a bot on its way to a rack.
+    // So does an escort after its owner (follow.ts), a bot under a commander's order (order.ts),
+    // which keeps its squad together, and a bot on its way to a rack.
     const direct =
-      ((this.urgent() || this.why === FOLLOW || this.why === WARD) && !this.steer) ||
+      ((this.urgent() || this.why === FOLLOW || this.why === WARD || ordered(this.why)) &&
+        !this.steer) ||
       this.why.endsWith(' rack');
     const nav = navOf(w, this.climbs);
     // The route it prefers, one of the world's: the bots of a team spread over them.

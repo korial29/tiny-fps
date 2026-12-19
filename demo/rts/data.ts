@@ -53,6 +53,11 @@ export const MATCH_TIME = 30 * 60;
 export const LEASH = 8;
 /** Metres between a squad's spot and its fighters' places (a loose ring). */
 export const SLOT_R = 2.5;
+/**
+ * A follower farther than this many metres from the hero (Tab) runs straight for the hero's own
+ * place, his way planned afresh every RUSH_REPLAN ticks, rather than for his place in the ring.
+ */
+export const [RUSH, RUSH_REPLAN] = [25, 30];
 /** Seconds between the enemy commander's looks at the field. */
 export const COMMAND_EVERY = 4;
 /** Seconds the move flag stands where an order lands. */

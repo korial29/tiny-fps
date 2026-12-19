@@ -6,7 +6,7 @@ import type { Vec3 } from '../../src/shared/nav';
 import type { Order } from '../../src/shared/bot/order';
 import type { PlayerState } from '../../src/shared/types';
 import type { World } from '../../src/shared/world';
-import { LEASH, SLOT_R, SQUAD_ROLES, SQUAD_SIZE, SQUADS } from './data';
+import { LEASH, RUSH, RUSH_REPLAN, SLOT_R, SQUAD_ROLES, SQUAD_SIZE, SQUADS } from './data';
 
 /** What a squad was told: go and hold a spot, go for an enemy, hold where each stands, follow the hero. */
 export type Command =
@@ -116,6 +116,12 @@ export const ordersOf = (
     }
     const at: Vec3 | undefined = c.kind === 'follow' ? lead && [lead.x, lead.y, lead.z] : c.at;
     if (!at) {
+      return;
+    }
+    // Far behind the hero, a follower runs for the hero himself, his way kept fresh, and chases nobody.
+    const me = alive(id)!;
+    if (c.kind === 'follow' && Math.hypot(me.x - at[0], me.z - at[2]) > RUSH) {
+      out.set(id, { to: at, replan: RUSH_REPLAN });
       return;
     }
     // A follower keeps off the hero's own place: the ring round him, not its middle.

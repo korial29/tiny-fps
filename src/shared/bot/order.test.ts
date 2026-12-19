@@ -24,13 +24,13 @@ describe('orderGoal', () => {
 
   it('goes for the enemy the order names while he is up, else back to its spot', () => {
     const o = { ...spot, foe: 4 };
-    expect(orderGoal(o, [seen(4, 50, 60)], -1)).toEqual({ goal: [50, 0, 60], why: 'attack' });
+    expect(orderGoal(o, [seen(4, 50, 60)], -1)).toEqual({ goal: [50, 0, 60], why: 'order attack' });
     expect(orderGoal(o, [seen(4, 50, 60, 30)], -1).why).toBe('order');
   });
 
   it('chases the enemy it fights, aggressive, within CHASE of its spot', () => {
     const o = { ...spot, chase: true };
-    expect(orderGoal(o, [seen(4, 20, 10)], 4)).toEqual({ goal: [20, 0, 10], why: 'engage' });
+    expect(orderGoal(o, [seen(4, 20, 10)], 4)).toEqual({ goal: [20, 0, 10], why: 'order chase' });
     expect(orderGoal(o, [seen(4, 10 + CHASE + 1, 10)], 4).why).toBe('order');
     expect(orderGoal(o, [seen(4, 20, 10)], -1).why).toBe('order');
   });
@@ -63,6 +63,6 @@ describe('Room.orders', () => {
     expect(bot.bot!.view().why).toBe('order');
     room.orders.clear();
     ticks(room, 1);
-    expect(bot.bot!.view().why).not.toMatch(/^(order|attack|engage)$/);
+    expect(bot.bot!.view().why).not.toMatch(/^order/);
   });
 });

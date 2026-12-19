@@ -17,10 +17,7 @@ const maps = SEEDS.map(s => [s, generated('landfall', s)!] as const);
 const plain = maps.filter(([, d]) => !d.cove!.walked);
 /** How far the point (x, z) is from the box's footprint, 0 inside. */
 const off = (x: number, z: number, min: number[], max: number[]) =>
-  Math.hypot(
-    Math.max(min[0] - x, 0, x - max[0]),
-    Math.max(min[2] - z, 0, z - max[2]),
-  );
+  Math.hypot(Math.max(min[0] - x, 0, x - max[0]), Math.max(min[2] - z, 0, z - max[2]));
 
 describe("a generated Landfall's buggies", () => {
   it('parks none on a forest seed, and on every plain seed of the thirty two with their roads', () => {
@@ -61,7 +58,10 @@ describe("a generated Landfall's buggies", () => {
         // Out by the flag before the ride's time is up, whole, its wheels on the sand all the way.
         expect(out, `seed ${s}, team ${team}`).toBeGreaterThan(0);
         expect(out, `seed ${s}, team ${team}`).toBeLessThan(RIDE.DRIVE * 0.9);
-        expect(Math.hypot(car.x - goal[0], car.z - goal[2]), `seed ${s}, team ${team}`).toBeLessThan(10);
+        expect(
+          Math.hypot(car.x - goal[0], car.z - goal[2]),
+          `seed ${s}, team ${team}`,
+        ).toBeLessThan(10);
         expect(car.hp, `seed ${s}, team ${team}`).toBe(10);
         expect(low, `seed ${s}, team ${team}`).toBeGreaterThan(0.3);
       }
@@ -84,12 +84,12 @@ describe("a generated Landfall's buggies", () => {
     for (const [s, d] of plain) {
       const w = build(d);
       const pts = [
-        ...d.packs,
-        ...d.ammo,
+        ...(d.packs ?? []),
+        ...(d.ammo ?? []),
         ...(d.cells ?? []),
         ...(d.vests ?? []),
-        ...d.teams.flatMap(t => [t.base, t.rack, t.blade, t.flak!, t.rocket!, ...t.spawns]),
-      ];
+        ...d.teams.flatMap(t => [t.base, t.rack, t.blade, t.flak, t.rocket, ...t.spawns]),
+      ].filter(p => p !== undefined);
       for (const [x, y, z] of d.rovers!) {
         for (const [dx, dz] of [
           [-B, -A],

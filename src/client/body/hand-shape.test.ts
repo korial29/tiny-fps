@@ -3,6 +3,7 @@ import type { Vec3 } from '../mesh';
 import { Verts } from '../verts';
 import type { Claws } from './fingers';
 import { hand } from './glove';
+import { shape } from './hand-shape';
 
 /**
  * FNV-1a over the bytes of the values rounded to float32: one number for a whole sweep of hands.
@@ -98,5 +99,22 @@ describe('the hands built', () => {
       1391343654, 3330275267, 1135787296, 3243872913, 3402163568, 2618309903, 68978170, 1320177162,
       821642946, 4221703005, 1702015569, 2558605267,
     ]);
+  });
+
+  it('gives the same floats from the kept palm and gear as from a fresh build, for two glove colours', () => {
+    const build = (t: number[], curl: number) => {
+      const b = shape(curl, t, 0, 0, undefined, bare, 0, false, false);
+      return fnv(b.v);
+    };
+    for (const t of [tint, [0.6, 0.1, 0.1]]) {
+      build(t, 0.5);
+      // A new curl: the still parts come from the kept copy.
+      const kept = build(t, 0.3);
+      // More glove colours than the cache keeps push this one out, so the next build is fresh.
+      for (let i = 0; i < 80; i++) {
+        build([i / 100, 0.5, 0.5], 0.1);
+      }
+      expect(build(t, 0.3)).toBe(kept);
+    }
   });
 });

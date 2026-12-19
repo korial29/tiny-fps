@@ -56,7 +56,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     import('../render/pixel/pixel').catch(() => {});
   }
   // The vehicles' targeting (play/match.ts, on a map with rovers or ships), and in the page's idle
-  // time the HUD's chunks its screens open (cast art, rank panel, XP summary and bar): fetched and
+  // time the HUD's chunks its screens open (cast art, rank panel, armour slots, XP summary and bar): fetched and
   // run before they are asked for in a match (the user, 2026-12-18: warm all that is relevant).
   import('../vehicle/targeting').catch(() => {});
   const later = (load: () => Promise<unknown>) =>
@@ -66,6 +66,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   [
     () => import('../hud/cast-art'),
     () => import('../profile/panel'),
+    () => import('../hud/inventory/slots'),
     () => import('../profile/summary'),
     () => import('../profile/hud'),
   ].forEach(later);

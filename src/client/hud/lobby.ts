@@ -218,6 +218,8 @@ export const createLobby = (
   ];
   const look = $<HTMLElement>('.look');
   let rank = $<HTMLElement>('.rk');
+  /** The armour's paper doll over the picture (hud/inventory/): a ranked room's, not the xenomorph's. */
+  let doll: HTMLElement | undefined;
   /** The profile's XP, read once: a ranked room's screen shows the rank he joins with. */
   const xp = ranked ? loadProfile().xp : 0;
   const [figure, loader] = [$<HTMLElement>('figure'), $<HTMLElement>('figure span')];
@@ -271,6 +273,16 @@ export const createLobby = (
       void import('../profile/panel').then(({ rankPanel }) => {
         if (!gone && c.role === role) {
           rank.replaceWith((rank = rankPanel(role, xp)));
+        }
+      });
+      // The armour's slots round the picture (the user, 2026-12-19), in a chunk of their own too.
+      void import('./inventory/slots').then(({ dollSlots }) => {
+        if (!gone && c.role === role) {
+          doll?.remove();
+          doll = dollSlots(role, xp, MENU_SHOT);
+          if (doll) {
+            figure.after(doll);
+          }
         }
       });
     }

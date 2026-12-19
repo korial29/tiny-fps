@@ -33,9 +33,8 @@ const SHARED = {
     'client/profile/data.ts',
     'client/profile/insignia.ts',
     'client/profile/store.ts',
-    // The rank table and ROLE, which the join and the kits read in the entry.
+    // The rank table, which the join and the kits read in the entry.
     'shared/rank/data.ts',
-    'shared/kit.ts',
   ],
   // The live bar: the same shared pieces, and the rank's data and the run's Gain type.
   'client/profile/hud.ts': [
@@ -48,6 +47,15 @@ const SHARED = {
     'client/profile/data.ts',
     'client/profile/insignia.ts',
     'shared/rank/data.ts',
+  ],
+  // The character screen's armour paper doll (the user, 2026-12-19): the rank table and its
+  // ladder, which the join reads in the entry; the pictures' framing (render/shots.ts), which the
+  // renderer draws with; the profile's words, which the live bar's code in the entry reads.
+  'client/hud/inventory/slots.ts': [
+    'shared/rank/data.ts',
+    'shared/rank/ladder.ts',
+    'client/render/shots.ts',
+    'client/profile/data.ts',
   ],
   'client/render/pixel/pixel.ts': [
     // PIXEL, the programs' flag the pixel mode turns on (Programs.flag), beside the renderer's own.

@@ -21,6 +21,11 @@ export const PICTURE_MIN = 320;
 
 /** A character card's picture: how high over the map he stands (m), the camera's height over his feet and its distance (m), its angle off his front and his own off the sun (rad), its field of view (degrees), and how far it steps to its right (m). */
 export const PORTRAIT = { y: 500, eye: 1.3, away: 2.5, turn: -0.35, sun: 0.9, fov: 30, side: 0 };
+/**
+ * The Hunter's framing over any picture's (portrait()): the complete Hunter model is taller than a
+ * standard runner, so his mask and boots stay in the frame together.
+ */
+export const HUNTER_FRAME = { eye: 1.19, away: 4.6, turn: -0.1 };
 /** A haircut's picture: the head alone, seen three quarters from behind so a tail or a bun shows. */
 export const HEAD = { ...PORTRAIT, eye: 1.6, away: 1.5, turn: -0.9, fov: 20, side: -0.12 };
 /** A picture's framing, and whether he grins in it. */

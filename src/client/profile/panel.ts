@@ -1,21 +1,13 @@
 // The rank panel of the character screen (the user, 2026-12-16): the profile's insignia and rank,
 // its XP bar, and for the class picked every weapon with the rank that unlocks it (lit once
-// reached, grey with "rank N" before), the health steps and the escort soldier.
-import { ARMOR_STEPS, ESCORT_RANK, HP_STEPS, RANKS, UNLOCKS } from '../../shared/rank/data';
-import { ROLE } from '../../shared/kit';
+// reached, grey with "rank N" before), the health steps and the escort soldier. The armour pieces
+// are the paper doll's round the picture (hud/inventory/slots.ts, the user, 2026-12-19), not listed
+// here a second time.
+import { ESCORT_RANK, HP_STEPS, RANKS, UNLOCKS } from '../../shared/rank/data';
+import { classKey } from './class';
 import { PANEL, WEAPON_NAMES, WORDS } from './data';
 import { insigniaImg } from './insignia';
 import { standing } from './store';
-
-/** The class whose weapons a role unlocks: the astronaut is the marine's class on the moon. */
-export const classKey = (role: number): keyof typeof UNLOCKS =>
-  role == ROLE.NINJA
-    ? 'ninja'
-    : role == ROLE.HUNTER
-      ? 'hunter'
-      : role == ROLE.XENO
-        ? 'xeno'
-        : 'marine';
 
 /** The panel's styles, for the screen that holds it. */
 const PANEL_CSS =
@@ -92,10 +84,6 @@ export const rankPanel = (role: number, xp: number): HTMLElement => {
   }
   const more = grid(
     ...HP_STEPS.map(([at, hp]) => row(`+${hp} HP`, `rank ${at}`, s.rank >= at)),
-    // The classes that wear armour (not the xenomorph) earn a piece at each step.
-    ...(key === 'xeno'
-      ? []
-      : ARMOR_STEPS.map(([at, piece]) => row(WORDS.ARMOR[piece], `rank ${at}`, s.rank >= at))),
     row(WORDS.ESCORT, `rank ${ESCORT_RANK}`, s.rank >= ESCORT_RANK),
   );
   more.lastElementChild!.classList.add('wide');

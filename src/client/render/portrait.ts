@@ -9,7 +9,7 @@ import { HUNTER_GEAR } from '../soldier/data/hunter';
 import type { Runner } from '../soldier/types';
 import type { Offscreen } from './targets';
 import type { Session } from './state';
-import { PICTURE_MIN, PORTRAIT } from './shots';
+import { HUNTER_FRAME, PICTURE_MIN, PORTRAIT } from './shots';
 import type { Shot } from './shots';
 import type { Renderer } from './types';
 import { arms } from '../weapons/kit';
@@ -49,10 +49,7 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
     if (look?.role === ROLE.HUNTER) {
       arms.warmHunter();
     }
-    // The complete Hunter model is taller than a standard runner, so keep its mask and boots in
-    // the portrait frame together.
-    const shot =
-      look?.role === ROLE.HUNTER ? { ...inputShot, eye: 1.19, away: 4.6, turn: -0.1 } : inputShot;
+    const shot = look?.role === ROLE.HUNTER ? { ...inputShot, ...HUNTER_FRAME } : inputShot;
     // A runner of his own, with the player's id (his face and hair), standing still far above the map.
     const [crowd, worn, styled] = [S.runners, S.builds, S.looks];
     [S.runners, S.builds, S.looks] = [

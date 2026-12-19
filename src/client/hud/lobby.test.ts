@@ -88,6 +88,23 @@ describe('the character screen', () => {
     expect(group('Class')).toHaveLength(rolesOf(HIGHLINE).length);
   });
 
+  it("lays the armour's paper doll over the picture in a ranked room only, none for the xenomorph", async () => {
+    localStorage.setItem('tiny-fps-profile', JSON.stringify({ xp: 1200 }));
+    createLobby(host, HIGHLINE, () => {}, undefined, ROLE.MARINE, false, true);
+    await vi.dynamicImportSettled();
+    expect([...q('main').children].map(e => e.className)).toEqual(['', 'dl', 'in']);
+    expect(all('.sl.on').map(s => s.dataset.piece)).toEqual(['helmet', 'chest']);
+    // The panel lists the armour no more: the slots show it.
+    expect(q('.rk').textContent).not.toContain('Helmet');
+    group('Class')[rolesOf(HIGHLINE).indexOf(ROLE.XENO)].click();
+    await vi.dynamicImportSettled();
+    expect(all('.dl')).toEqual([]);
+    host.replaceChildren();
+    createLobby(host, HIGHLINE, () => {}, undefined, ROLE.MARINE);
+    await vi.dynamicImportSettled();
+    expect(all('.dl, .sl')).toEqual([]);
+  });
+
   it('titles the screen "Select your character"', () => {
     createLobby(host, HIGHLINE, () => {});
     expect(q('h2').textContent).toBe('Select your character');

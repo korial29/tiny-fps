@@ -36,7 +36,7 @@ export const post = (): number[] => {
   const o: number[] = [];
   const [x, z] = POST;
   const g = CP.ground;
-  const paint = concrete(CONCRETE.tower, g);
+  const paint = concrete(CONCRETE.tower, g, 0.75, CONCRETE.panel);
   // Rings marching up, round from +x toward +z: skin() faces them out.
   const ring = (r: number, y: number) =>
     section([x, g + y, z], [1, 0, 0], [0, 0, 1], r, r, ROUND, 1);

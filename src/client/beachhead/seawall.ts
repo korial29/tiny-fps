@@ -24,7 +24,7 @@ const HEAD_PROFILE: [number, number][] = [
 /** The seawall's runs and pier heads. */
 export const seawall = (): number[] => {
   const o: number[] = [];
-  const paint = concrete(CONCRETE.seawall, FRAME.sand + 0.2);
+  const paint = concrete(CONCRETE.seawall, FRAME.sand + 0.2, 0.75, CONCRETE.wallPanel);
   const mid = (PROFILE[0][0] + PROFILE[PROFILE.length - 1][0]) / 2;
   for (const [z0, z1] of WALL_RUNS) {
     // A run's drawn ends a pier head's radius short of a gap, where the head stands.

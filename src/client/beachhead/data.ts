@@ -15,7 +15,15 @@ export const BURLAP_WANDER = 0.22;
  * The concrete's light: the seawall's, the casemates' and the tower's, darker where the sea wets
  * the seawall (up to `wet` m over the sand), and a little darker at a wall's foot.
  */
-export const CONCRETE = { seawall: 0.4, casemate: 0.36, tower: 0.4, wet: 0.9 };
+export const CONCRETE = {
+  seawall: 0.4,
+  casemate: 0.36,
+  tower: 0.4,
+  wet: 0.9,
+  /** Metres a repeat of the texture, its panels (the main session, 2026-12-19: the 1 m grid read as tiles). */
+  panel: 2.5,
+  wallPanel: 3,
+};
 
 /** The ring of points round a swept section: how many, and its squareness (sweep.ts section()'s exponent). */
 export const SECTION = { n: 16, e: 0.35 };

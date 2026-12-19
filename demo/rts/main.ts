@@ -15,6 +15,7 @@ import '../perf-probe';
 import { newRec, probe } from '../perf-probe';
 import { eyeOf, pan, pitchOf, tilt, zoom } from './camera';
 import { tacticalHud } from './hud';
+import { createMarks } from './marks';
 import type { Box, Rts } from './camera';
 import {
   BASES_MARGIN,
@@ -83,6 +84,18 @@ overview.at = () => {
   return { pov, yaw, pitch, fov: FOV_ADD };
 };
 
+/** The runners' teams by id, from the room's roster (refreshed each second). */
+const teams = new Map<number, number>();
+setInterval(() => {
+  for (const p of room.players()) {
+    teams.set(p.info.id, p.info.team);
+  }
+}, 1000);
+const marks = createMarks(document.getElementById('marks') as HTMLCanvasElement, id =>
+  teams.get(id),
+);
+overview.seen = (others, me) => marks.draw(overview.at!()!, others, me);
+
 /** Puts the target on the hero (at the fights' level, so the zoom keeps its meaning). */
 const onHero = () => {
   const p = human();
@@ -111,6 +124,9 @@ const toggle = () => {
     onHero();
   }
   tacticalHud(document.getElementById('game')!, tactics);
+  if (!tactics) {
+    marks.clear();
+  }
 };
 window.addEventListener(
   'keydown',

@@ -22,3 +22,7 @@ export const EDGE = 8;
 export const [MARGIN, BASES_MARGIN] = [10, 60];
 /** The key that switches between the tactics view and the hero's eyes (free in the game, input.ts). */
 export const SWITCH = 'Tab';
+/** CSS pixels a pixel of the markers (marks.ts), their outline and the hero's colour. */
+export const MARK_PX = 2;
+export const OUTLINE = '#14161c';
+export const HERO_COLOR = '#ffd23f';

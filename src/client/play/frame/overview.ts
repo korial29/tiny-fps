@@ -1,3 +1,5 @@
+import type { PlayerState } from '../../../shared/types';
+
 /**
  * A view a page puts in place of the game's camera, frame by frame: the demo's tactics camera over a
  * match (demo/rts/, a proof of concept, 2026-12-19). While `at()` gives one, the own player is drawn
@@ -13,4 +15,8 @@ export interface Overview {
   fov: number;
 }
 
-export const overview: { at?: () => Overview | undefined } = {};
+export const overview: {
+  at?: () => Overview | undefined;
+  /** Called while a view is on, after the camera, with the runners the frame draws and the own player (the page's markers). */
+  seen?: (others: readonly PlayerState[], me: PlayerState | undefined) => void;
+} = {};

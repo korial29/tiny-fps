@@ -134,5 +134,6 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     fr.spy = undefined;
     fr.third = true;
     fr.lens = { ...fx, roll: 0, fov: o.fov };
+    overview.seen?.(fr.visible, me);
   }
 };

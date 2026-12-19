@@ -2,8 +2,9 @@
 // own. One byte, 0 for a room with no landing (every other mode), else bits 0-1 the round (1 or 2),
 // bit 2 the attacking team, bit 3 the summit locked, bits 4-7 the bunkers' count (15 at most); then,
 // with a landing, as u16: the round's ticks, the summit's ticks held, the first round's ticks to the
-// summit (0xffff: none); a byte, the first round's bunkers taken; and a u16 a bunker, bit 15 fallen,
-// bits 0-14 its ticks held.
+// summit (0xffff: none); a byte, the first round's bunkers taken; and BUNKER bytes a bunker: a u16,
+// bit 15 fallen, bits 0-14 its ticks held; its gun's gunner (u8, NOBODY: none); a u16, bit 15 its gun
+// overheated, bits 0-14 its heat (assault/gun.ts).
 import { NONE } from '../assault/data';
 import type { AssaultState } from '../types';
 
@@ -13,9 +14,12 @@ export const SNAP_ASSAULT = 1;
 /** The bytes after the head byte, but the bunkers': the clocks and the first round's bunkers. */
 const BODY = 7;
 
+/** The bytes of a bunker: its ticks held and fallen bit, its gunner, its gun's heat and overheat. */
+const BUNKER = 5;
+
 /** The bytes of Snapshot.assault at a frame's tail. */
 export const assaultBytes = (a: AssaultState | undefined): number =>
-  SNAP_ASSAULT + (a ? BODY + 2 * Math.min(15, a.bunkers.length) : 0);
+  SNAP_ASSAULT + (a ? BODY + BUNKER * Math.min(15, a.bunkers.length) : 0);
 
 const u16 = (n: number): number => Math.max(0, Math.min(0xffff, Math.round(n)));
 
@@ -31,9 +35,12 @@ export const writeAssault = (v: DataView, o: number, a: AssaultState | undefined
   v.setUint16(o + 3, u16(a.summit));
   v.setUint16(o + 5, a.first === NONE ? 0xffff : u16(a.first));
   v.setUint8(o + 7, Math.min(255, a.firstFell));
-  bunkers.forEach((b, k) =>
-    v.setUint16(o + 1 + BODY + 2 * k, Math.min(0x7fff, b.held) | (b.fallen ? 0x8000 : 0)),
-  );
+  bunkers.forEach((b, k) => {
+    const at = o + 1 + BODY + BUNKER * k;
+    v.setUint16(at, Math.min(0x7fff, b.held) | (b.fallen ? 0x8000 : 0));
+    v.setUint8(at + 2, b.gunner & 255);
+    v.setUint16(at + 3, Math.min(0x7fff, b.heat) | (b.hot ? 0x8000 : 0));
+  });
 };
 
 /**
@@ -52,7 +59,7 @@ export const readAssault = (
     return [undefined, SNAP_ASSAULT];
   }
   const n = b >> 4;
-  const bytes = SNAP_ASSAULT + BODY + 2 * n;
+  const bytes = SNAP_ASSAULT + BODY + BUNKER * n;
   if (!(b & 3) || o + bytes > v.byteLength) {
     return null;
   }
@@ -63,8 +70,15 @@ export const readAssault = (
       attack: (b >> 2) & 1,
       t: v.getUint16(o + 1),
       bunkers: Array.from({ length: n }, (_, k) => {
-        const w = v.getUint16(o + 1 + BODY + 2 * k);
-        return { held: w & 0x7fff, fallen: (w & 0x8000) !== 0 };
+        const at = o + 1 + BODY + BUNKER * k;
+        const [w, h] = [v.getUint16(at), v.getUint16(at + 3)];
+        return {
+          held: w & 0x7fff,
+          fallen: (w & 0x8000) !== 0,
+          gunner: v.getUint8(at + 2),
+          heat: h & 0x7fff,
+          hot: (h & 0x8000) !== 0,
+        };
       }),
       locked: (b & 8) !== 0,
       summit: v.getUint16(o + 3),

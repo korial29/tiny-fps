@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { IDLE } from '../../../../test/teams';
 import { RULES } from '../../../shared/constants/core';
-import { FLAG } from '../../../shared/types';
+import { FLAG, NOBODY } from '../../../shared/types';
 import { createHud } from '../create';
 import type { Hud } from '../types';
 import { SCOREBAR_CSS } from './css';
@@ -247,8 +247,8 @@ describe('the landing’s score bar', () => {
     attack: 0,
     t: 600,
     bunkers: [
-      { held: 6 * TICK_HZ, fallen: false },
-      { held: TAKE * TICK_HZ, fallen: true },
+      { held: 6 * TICK_HZ, fallen: false, gunner: NOBODY, heat: 0, hot: false },
+      { held: TAKE * TICK_HZ, fallen: true, gunner: NOBODY, heat: 0, hot: false },
     ],
     locked: false,
     summit: 5 * TICK_HZ,

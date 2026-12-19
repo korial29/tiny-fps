@@ -280,7 +280,7 @@ export const shooting = {
       }
     };
     if (b.power === BOLT) {
-      gun(BOLT_HP, false);
+      gun(b.hp ?? BOLT_HP, false);
     } else if (ninjaKind(b.power)) {
       // The ninja's (the user, 2026-11-30): each kind its own hit; the kusarigama's hooks him.
       gun(b.power === HOOK ? gripHp(foe.state, by?.state) : hpOf(b.power!));

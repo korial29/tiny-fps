@@ -71,6 +71,8 @@ export interface Flying extends Ball {
   /** The kusarigama's: it flies to the wall its ninja's throw catches, or is held there. */
   tied?: boolean;
   hold?: number;
+  /** A bunker's gun's bolt (assault/gun.ts): the health it takes, in place of BOLT_HP. Host only. */
+  hp?: number;
 }
 
 /** How far shot `n` drifts off the look, yaw and pitch: a pattern within `by` radians on each, the same for the host and every client. */

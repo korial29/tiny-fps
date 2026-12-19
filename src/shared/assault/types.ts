@@ -5,7 +5,7 @@
 type Vec3 = [number, number, number];
 
 /** A point and a heading: x, y (up), z in metres, yaw in radians (zero faces -z). */
-type Seat = [x: number, y: number, z: number, yaw: number];
+export type Seat = [x: number, y: number, z: number, yaw: number];
 
 /** A zone held by standing in it: its foot and its radius sideways, in metres. */
 export interface HoldZone {

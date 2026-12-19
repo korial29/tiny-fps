@@ -639,8 +639,11 @@ export interface AssaultState {
   attack: number;
   /** Ticks into the round (0 at its first tick). */
   t: number;
-  /** Each bunker of AssaultDef.bunkers: the ticks its zone was held by the attackers alone, and whether it fell. */
-  bunkers: { held: number; fallen: boolean }[];
+  /**
+   * Each bunker of AssaultDef.bunkers: the ticks its zone was held by the attackers alone, and
+   * whether it fell; its gun's gunner (NOBODY: none), heat (0 to GUN_HEAT) and overheat (assault/gun.ts).
+   */
+  bunkers: { held: number; fallen: boolean; gunner: number; heat: number; hot: boolean }[];
   /** The summit is locked: every bunker still holds. */
   locked: boolean;
   /** Ticks the summit was held by the attackers alone, this round. */

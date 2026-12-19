@@ -1,10 +1,12 @@
-// A story picture filling a scene's frame (the user, 2026-12-16): the 480 x 180 pixel art scaled
-// up with no smoothing, letterboxed at 8:3, a slow pan and zoom over it (CSS, cinema.css) and its
-// few moving pixels (motion.ts) at a console's frame rate. Reduced motion keeps it still.
+// A story picture filling a scene's frame (the user, 2026-12-16): the 480 x 180 pixel art (the
+// Krigare intro at 960 x 360, the realistic pilot, the user, 2026-12-19) scaled up with no
+// smoothing, letterboxed at 8:3, a slow pan and zoom over it (CSS, cinema.css) and its few moving
+// pixels (motion.ts) at a console's frame rate. Reduced motion keeps it still.
 import { decode } from '../../art';
 import type { ModePicture } from '../../mode-art';
-import { MOTION, MOTION_FPS } from './data';
+import { LAYOUT_W, MOTION, MOTION_FPS } from './data';
 import { createMotion } from './motion';
+import type { Rect, Region } from './motion';
 
 export interface StoryArt {
   STORY_W: number;
@@ -12,6 +14,12 @@ export interface StoryArt {
   STORY_KEYS: string;
   pick: ModePicture | undefined;
 }
+
+const at = (r: Rect, k: number): Rect => ({ x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k });
+
+/** A motion region laid out at LAYOUT_W, on a picture k times as wide. */
+const scaled = (r: Region, k: number): Region =>
+  k == 1 ? r : { ...r, ...at(r, k), sample: r.sample && at(r.sample, k) };
 
 export const reducedMotion = () =>
   typeof matchMedia == 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,7 +53,7 @@ export const showPicture = (
     const img = g.createImageData(art.STORY_W, art.STORY_H);
     img.data.set(base);
     g.putImageData(img, 0, 0);
-    const regions = MOTION[motion];
+    const regions = MOTION[motion]?.map(r => scaled(r, art.STORY_W / LAYOUT_W));
     if (still || !regions?.length) {
       return;
     }

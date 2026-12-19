@@ -1,5 +1,9 @@
 """The Krigare intro: the war band snatched whole, trophies and all. Their poles came down with them,
-and their chief raises his claw at the throne. Laid out at 320 x 120 (Z() scales it)."""
+and their chief raises his claw at the throne. Laid out at 320 x 120 (Z() scales it).
+
+Since the realistic pilot (the user, 2026-12-19) the game shows krigare_hd.py's picture, drawn on
+this layout at 960 x 360; intro_krigare() here stays the 480 x 180 version to compare against or
+fall back to, and its pole() and skull() draw that picture's trophies."""
 import math
 import random
 

@@ -139,6 +139,6 @@ export const STEEL_MARKS = { scratches: 3, chips: 3, rust: 2 };
 export const [RUST_RUN, RUST_WIDE] = [0.6, 0.1];
 /** Which way down runs on the steel's tile, radians: toward -u, as the containers wear it upright (hulk/debris.ts CASE; seen on the debrisclose camera). */
 export const STEEL_DOWN = Math.PI;
-/** The wood's grain strokes a plank (each 0.4 to 1.1 m long) and its knots a tile (rings of 5 and 8 cm round a dark core). */
+/** The wood's grain strokes a plank (each 0.4 to 1.1 m long) and its knots a tile (rings of 6 and 9.5 cm round a dark core, within its 25 cm plank). */
 export const [GRAIN_STROKES, KNOTS] = [2, 2];
-export const KNOT_RINGS = [0.05, 0.08];
+export const KNOT_RINGS = [0.06, 0.095];

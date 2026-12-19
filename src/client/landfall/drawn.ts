@@ -145,7 +145,7 @@ const wood = (s: number): Masks => {
     const r = Math.floor(4 * hash(i, 0, s + 80)) * 2 + (i & 1);
     const x = 10 + (SIZE - 20) * hash(i, 1, s + 80);
     const y = r * P + P / 2 + 0.5;
-    dab(m.marks, x, y, 1.7, BEACH_INK.knot);
+    dab(m.marks, x, y, 2, BEACH_INK.knot);
     KNOT_RINGS.forEach((ring, j) => {
       const a0 = 2 * Math.PI * hash(i, 2 + j, s + 80);
       arc(m.marks, x, y, ring * T, a0, a0 + 5, BEACH_SCRATCH, s + 85 + 3 * i + j, BEACH_INK.knot);

@@ -14,6 +14,7 @@
 import '../perf-probe';
 import { newRec, probe } from '../perf-probe';
 import { eyeOf, pan, pitchOf, tilt, zoom } from './camera';
+import { tacticalHud } from './hud';
 import type { Box, Rts } from './camera';
 import {
   BASES_MARGIN,
@@ -109,6 +110,7 @@ const toggle = () => {
   if (tactics) {
     onHero();
   }
+  tacticalHud(document.getElementById('game')!, tactics);
 };
 window.addEventListener(
   'keydown',
@@ -262,6 +264,7 @@ const begin = async () => {
     await new Promise(r => setTimeout(r, 100));
   }
   onHero();
+  tacticalHud(box, tactics);
   document.title = 'READY';
 };
 

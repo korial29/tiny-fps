@@ -8,7 +8,7 @@ import os
 
 from PIL import Image
 
-from art import N
+from art import BAYER, N
 
 REFS = os.environ.get('CAST_ART_REFS', os.path.expanduser('~/dev/tiny-fps-refs/cast-art'))
 
@@ -58,3 +58,57 @@ def halo(pic, body, dark, lit=None, side=((1, 0), (0, -1))):
     if lit:
         pic.rim(body, lit, side)
     pic.edge(body, dark)
+
+
+def chrome(pic, cap, region, centre, radii, sky, horizon, ground, spec, key=(-0.5, -0.6, 0.62), lo=0.05, hi=0.9, wear=0.35, band=(-0.5, 0.1), dither=0.0):
+    """Polished metal over the capture (the user, 2026-12-19: realistic tiles, as the conquest's
+    redraw): the shell as an ellipsoid round `centre` that mirrors its surroundings, the bright
+    `sky` on the faces turned up, a dark band of the `horizon` across the middle, the `ground`
+    under, a hard `spec` spot of the key light; the capture's own scratches and dents ride on it
+    (`wear`, in ramp steps of each ramp's 0..1)."""
+    (cx, cy), (rx, ry) = centre, radii
+    lx, ly, lz = key
+    hx, hy, hz = lx, ly, lz + 1
+    hn = (hx * hx + hy * hy + hz * hz) ** 0.5
+    hx, hy, hz = hx / hn, hy / hn, hz / hn
+    for x, y in region:
+        nx, ny = (x - cx) / rx, (y - cy) / ry
+        q = nx * nx + ny * ny
+        if q > 0.97:
+            nx, ny, q = nx / q ** 0.5 * 0.985, ny / q ** 0.5 * 0.985, 0.97
+        nz = (1 - q) ** 0.5
+        # The reflected view ray's height picks what the shell mirrors there.
+        ry_ = 2 * nz * ny
+        s = max(0.0, nx * hx + ny * hy + nz * hz) ** 40
+        c = (light(cap[(x, y)]) - lo) / (hi - lo) - 0.5 if (x, y) in cap else 0.0
+        if dither:
+            c += (BAYER[y & 3][x & 3] / 16 - 0.47) * dither
+        if s > 0.55:
+            ramp, v = spec, 0.6 + s
+        elif ry_ < band[0]:
+            ramp, v = sky, (band[0] - ry_) * 1.1 + max(0, nx * lx + ny * ly + nz * lz) * 0.45 - 0.1
+        elif ry_ < band[1]:
+            ramp, v = horizon, 0.85 - (ry_ - band[0]) / (band[1] - band[0]) * 0.7
+        else:
+            ramp, v = ground, 0.25 + max(0, nx * lx + ny * ly + nz * lz) * 0.7 - (q - 0.5) * 0.4
+        steps = ramp.split()
+        v = max(0.0, min(0.9999, v + c * wear))
+        pic.px(x, y, steps[int(v * len(steps))])
+
+
+def model(pic, cap, region, ramp, centre, radii, lo=0.0, hi=1.0, mix=0.5, key=(-0.5, -0.6, 0.62), amb=0.12, gamma=1.0, dither=0.0):
+    """The capture's light blended with a rounded form lit by the key (the user, 2026-12-19):
+    the capture keeps the features, the form gives the volume a flat capture lacks."""
+    (cx, cy), (rx, ry) = centre, radii
+    lx, ly, lz = key
+    steps = ramp.split()
+    for x, y in region:
+        nx, ny = (x - cx) / rx, (y - cy) / ry
+        q = min(1.0, nx * nx + ny * ny)
+        nz = (1 - q) ** 0.5
+        f = amb + (1 - amb) * max(0.0, nx * lx + ny * ly + nz * lz)
+        c = max(0.0, min(1.0, (light(cap[(x, y)]) - lo) / (hi - lo))) ** gamma if (x, y) in cap else f
+        v = mix * f + (1 - mix) * c
+        if dither:
+            v += (BAYER[y & 3][x & 3] / 16 - 0.47) * dither / len(steps)
+        pic.px(x, y, steps[max(0, min(len(steps) - 1, int(v * len(steps))))])

@@ -1,6 +1,6 @@
 """The marine: shaved head, a cigar in his teeth, red plates, the laser rifle across his chest."""
 from art import ALL, Pic, box, poly
-from trace import capture, clean, halo, trace, where
+from trace import capture, clean, halo, model, trace, where
 
 PAL = {
     'o': '#07060a',
@@ -11,6 +11,7 @@ PAL = {
     'r0': '#2c0810', 'r1': '#5e101a', 'r2': '#981c24', 'r3': '#cc3430', 'r4': '#f0605a', 'r5': '#ffa89a', 'r6': '#fff2ea',  # red plates
     'g0': '#0c0e14', 'g1': '#1c222e', 'g2': '#34404f', 'g3': '#566679', 'g4': '#7f93a8', 'g5': '#b4c8d8',  # rifle, gloves
     'f0': '#b8341a', 'f1': '#ff7a20', 'f2': '#ffd050', 'f3': '#fffbe0',  # the charge line, the ember
+    'sr': '#7e9a6c', 'sR': '#b4cc90',  # the skyline's green glow on the skin's far edge
     'w': '#f4efe4', 'i': '#3c5a34', 'c0': '#3a2014', 'c1': '#6c4022',  # the eyes, the cigar
 }
 SKIN = 's0 s1 s2 s3 s4 s5'
@@ -41,7 +42,9 @@ def draw(backdrop=True):
     p.fill(body - gun - head - red, 'g0')
     trace(p, cap, body - gun - head - red, 'g0 g1 g2 g3 g4', 0.04, 0.6)
     trace(p, cap, red, RED, 0.1, 0.98, 0.9)
-    trace(p, cap, head, SKIN, 0.06, 0.68)
+    # The head modelled (the user, 2026-12-19: realistic tiles): the capture's features over a
+    # rounded skull lit from the upper left, the far cheek and the jaw's underside in the shade.
+    model(p, cap, head, SKIN, (18, 16), (14, 19), 0.06, 0.68, mix=0.55, dither=0.6)
     clean(p, red | head, 2)
     halo(p, body, 'o')
     # The scalp's stubble, down to a hairline.
@@ -49,6 +52,11 @@ def draw(backdrop=True):
     trace(p, cap, scalp, 'h0 h1 h2 h3', 0.2, 0.6)
     clean(p, scalp, 2)
     p.line([(14, 5), (19, 3), (23, 4)], 'h3')
+    p.pxs([(15, 5), (16, 4), (17, 4), (16, 5)], 's5')
+    p.shift(head & box(0, 31, 63, 34), -1)  # the jaw's underside, turned from the light  # the shaved scalp's shine
+    # The green of the skyline behind him, along the back of his skull.
+    p.rim(head, 'sr', ((1, 0), (0, -1)), box(25, 3, 40, 13))
+    p.rim(head, 'sR', ((1, 0),), box(27, 6, 40, 10))
     # The face, three quarters right: the light on its left, the far cheek in the shade.
     p.rows(17, 12, '''
 ..kkk......kkk

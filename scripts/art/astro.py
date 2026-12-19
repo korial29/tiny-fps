@@ -59,6 +59,14 @@ def draw(backdrop=True):
     p.line([(32, 14), (30, 17)], 'v4')
     p.line([(37, 14), (35, 18)], 'v3')
     p.line([(42, 16), (47, 17)], 'v2')
+    # The Earth mirrored small in the visor's curve, and its blue light on the edges turned to it
+    # (the user, 2026-12-19: realistic tiles, a rim light from the backdrop).
+    p.pxs([(44, 18), (45, 18), (46, 19)], 'e2')
+    p.pxs([(45, 19), (44, 19)], 'l0')
+    p.px(46, 18, 'e3')
+    lit = {q for q in body if (q[0] + 1, q[1]) not in body and q[0] > 30 and q[1] < 48}
+    p.fill(lit, 'e3')
+    p.fill({(x - 1, y) for x, y in lit if (x - 1, y) in body and y < 40}, 'a4')
     # The breather: a lit cheek, a grille of dark slots.
     nose = poly([(36, 22), (40, 20), (45, 22), (47, 25), (47, 34), (44, 37), (33, 36), (34, 27)])
     p.edge(nose, 'a0')

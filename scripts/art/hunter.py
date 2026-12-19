@@ -1,6 +1,6 @@
 """The Hunter: battered steel mask and crest, ringed dreadlocks, his wrist blades raised."""
 from art import ALL, Pic, box, ell, poly, stroke
-from trace import capture, clean, halo, trace
+from trace import capture, chrome, clean, halo, trace
 
 PAL = {
     'o': '#050608',
@@ -11,6 +11,7 @@ PAL = {
     'y0': '#6a3c1c', 'y1': '#b87444', 'y2': '#eab488', 'y3': '#fff0d8',  # copper rings
     'r0': '#7a1008', 'r1': '#f03c18', 'r2': '#ffb070',  # the eyes, the cannon's light
     'h0': '#33280f', 'h1': '#5e4c24', 'h2': '#8c753c', 'h3': '#bca45e',  # his hand
+    'x0': '#1a2418', 'x1': '#34442c', 'x2': '#58684a',  # the jungle mirrored in the steel
     'w1': '#7890a2', 'w2': '#c0d4e0', 'w3': '#ffffff',  # wrist blades
 }
 STEEL = 'b0 b1 b2 b3 b4 b5 b6'
@@ -51,6 +52,11 @@ def draw(backdrop=True):
     body = set(cap)
     trace(p, cap, body, STEEL, 0.05, 0.92, 0.8)
     clean(p, body, 2)
+    # The crest as polished steel (the user, 2026-12-19: realistic tiles): it mirrors the sky on
+    # top, the jungle in a dark band across, the ground under, with the sun's hard spot.
+    crest = poly(MASK) & body
+    chrome(p, cap, crest, (29, 19), (18, 21), 'b3 b4 b4 b5', 'b1 x0 x1 x2', 'b2 b3 b3 b4', 'b5 b6', wear=0.9, band=(-0.8, -0.3))
+    p.rim(crest, 'k5', ((1, 0),), box(30, 0, 63, 30))  # the sun behind catches its far edge
     # Behind the mask: the dark of his neck and hood of hair, which the locks hang from.
     back = poly([(2, 30), (8, 22), (16, 19), (20, 34), (28, 48), (42, 50), (46, 28), (52, 36), (55, 63), (12, 63), (14, 46), (2, 46)]) - poly(MASK)
     p.fill(back, 'd0')
@@ -128,13 +134,17 @@ def claws(p):
     # The fist: the back of the hand, then four fingers closed towards us, the thumb across them.
     fist = poly([(9, 43), (11, 41), (17, 41), (20, 43), (20, 50), (17, 53), (9, 53)])
     p.edge(fist, 'o')
-    p.fill(fist, 'h1')
-    p.fill(box(9, 43, 12, 52) & fist, 'h2')
-    p.line([(9, 43), (9, 52)], 'h3')
+    p.grad(fist, 'h0 h1 h1 h2', (20, 47), (9, 45))
+    # The back of the hand turned to the key light, the four curled fingers each a rounded knuckle
+    # (the user, 2026-12-19: volume on the tiles), the thumb laid across the two lower ones.
+    p.grad(box(9, 42, 12, 52) & fist, 'h1 h2 h3', (12, 52), (9, 43))
     for y in (41, 44, 47, 50):
-        p.fill(box(13, y, 20, y + 1) & fist, 'h2')
-        p.line([(13, y), (16, y)], 'h3')
+        p.grad(box(13, y, 20, y + 1) & fist, 'h3 h2 h2 h1 h0', (13, y), (21, y + 1))
         p.line([(12, y + 2), (20, y + 2)], 'h0')
+        p.px(13, y, 'k5')  # the knuckle's shine
+    p.line([(10, 49), (16, 48)], 'h3')
+    p.line([(10, 50), (16, 49)], 'h2')
+    p.line([(10, 51), (16, 50)], 'h0')
     # The blades: two pixels wide, parallel, tapered to a point.
     for x, top in ((1, 14), (5, 9)):
         m = box(x, top + 4, x + 1, 53) | {(x + 1, top + k) for k in range(4)}

@@ -3,6 +3,7 @@
 import { generator } from '../../shared/gen/registry';
 import { hash } from '../../shared/maths/hash';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
+import { VIP_DOWNS } from '../../shared/vip/data';
 import type { GameMode } from '../../shared/mode';
 import type { Rules } from '../../shared/types';
 import { won } from './outcome';
@@ -308,6 +309,7 @@ const LIMITS: Record<GameMode, number> = {
   survival: 0,
   zone: ZONE_HOLD,
   assassination: OFFICER_DOWNS,
+  escort: VIP_DOWNS,
 };
 
 /** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */

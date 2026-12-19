@@ -54,6 +54,8 @@ export interface CtfScene {
   flags: readonly FlagDraw[];
   /** King of the hill's zone, when the room plays it: its foot and who holds it (HOLD, Snapshot.zone). */
   zone?: { at: Vec3; holder: number };
+  /** Escort's extraction, when the room plays it: its foot (blue's flag stand), ringed in red. */
+  extract?: Vec3;
   /** Each team's gun rack, where it has one, and the health packs that are there to take. */
   racks?: readonly (Vec3 | undefined)[];
   /** Each team's katana rack, where it has one. */
@@ -200,7 +202,8 @@ let zoneMesh: { key: string; v: Float64Array } | undefined;
  * the colour of the team that holds it (`holder` as HOLD says; `team` gives a team's colour),
  * white when nobody does and amber when both teams are in. It pulses faster when contested.
  * Drawn every frame, so it allocates nothing: the ring's vertices are built when the holder or the
- * place changes (a few times a match) and copied, with the pulse's brightness, into `out`.
+ * place changes (a few times a match) and copied, with the pulse's brightness, into `out`. Escort's
+ * extraction is the same ring, of radius `r` (EXTRACT_R), in the escorts' colour.
  */
 export const zoneRing = (
   out: Out,
@@ -208,13 +211,14 @@ export const zoneRing = (
   holder: number,
   team: (t: number) => number[],
   t: number,
+  r = ZONE_R,
 ) => {
-  const key = `${holder},${at[0]},${at[1]},${at[2]}`;
+  const key = `${holder},${at[0]},${at[1]},${at[2]},${r}`;
   if (zoneMesh?.key !== key) {
     const rgb =
       holder === HOLD.CONTESTED ? CONTESTED : holder === HOLD.EMPTY ? [1, 1, 1] : team(holder);
     const made: number[] = [];
-    ring(made, [at[0], at[1] + RING, at[2]], ZONE_R - 0.3, ZONE_R, rgb);
+    ring(made, [at[0], at[1] + RING, at[2]], r - 0.3, r, rgb);
     zoneMesh = { key, v: Float64Array.from(made) };
   }
   const { v } = zoneMesh;

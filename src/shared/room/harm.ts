@@ -12,6 +12,7 @@ import type { PlayerState } from '../types';
 import { acidless } from '../survival/crawler/kits';
 import { shielded } from '../survival/crawler/latch';
 import { officerKit } from '../assassination';
+import { vipKit } from '../vip';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -117,10 +118,17 @@ export const harming = {
     foe.by = p.info.id;
   },
 
-  /** The class `p` plays on this map (kit.ts); assassination's officer has more health (assassination/). */
+  /**
+   * The class `p` plays on this map (kit.ts); assassination's officer has more health
+   * (assassination/), escort's VIP more still and a walk (vip/).
+   */
   kit(this: Room, p: Player) {
     const kit = this.fierce(p);
-    return this.ctf.hit?.officer === p.info.id ? officerKit(kit) : kit;
+    return this.ctf.hit?.officer === p.info.id
+      ? officerKit(kit)
+      : this.ctf.vip?.vip === p.info.id
+        ? vipKit(kit)
+        : kit;
   },
 
   /**

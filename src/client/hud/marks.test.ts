@@ -4,6 +4,7 @@ import { FLAG } from '../../shared/types';
 import type { FlagState } from '../../shared/types';
 import { bearing, edge, marks } from './marks';
 import { EMPTY_MARK, OFFICER_MARK } from './marks';
+import { ESCORTS } from '../../shared/vip/data';
 import { HOLD } from '../../shared/zone/data';
 import type { MarkScene } from './marks';
 import type { Vec3 } from '../mesh';
@@ -194,5 +195,30 @@ describe('the officer mark (assassination)', () => {
 
   it('has no officer mark without one', () => {
     expect(marks({ ...scene, officer: undefined })).toEqual([]);
+  });
+});
+
+describe('the VIP and extraction marks (escort)', () => {
+  const scene: MarkScene = {
+    eye: [0, 1.6, 0],
+    id: 0,
+    team: 0,
+    yaw: 0,
+    flags: [],
+    bases: [],
+    where: () => undefined,
+    project: () => undefined,
+    vip: [0, 0, 30],
+    extract: [0, 0, -50],
+  };
+
+  it('marks the VIP and the extraction in red', () => {
+    const [vip, out] = marks(scene);
+    expect(vip).toMatchObject({ team: ESCORTS, kind: 'vip', text: '30 m' });
+    expect(out).toMatchObject({ team: ESCORTS, kind: 'extract', text: '50 m' });
+  });
+
+  it('has neither without them', () => {
+    expect(marks({ ...scene, vip: undefined, extract: undefined })).toEqual([]);
   });
 });

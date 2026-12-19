@@ -57,6 +57,8 @@ const LABEL = {
   post: 'Command post ',
   zone: 'Zone ',
   officer: 'Officer ',
+  vip: 'VIP ',
+  extract: 'Extraction ',
 };
 
 /**

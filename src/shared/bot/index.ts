@@ -44,12 +44,12 @@ import {
 import { drawing } from './arsenal';
 import { FOLLOW, WARD, astray, holds, leaderOf } from './follow';
 import { at, flat, keysFor, turn } from './geometry';
-import { BotHunt } from './assassination/goal';
+import { BotVip } from './vip/goal';
 import type { BotView, Intent, Sight } from './types';
 import { HOP } from './zone/data';
 import { inZone } from '../zone';
 
-export class Bot extends BotHunt {
+export class Bot extends BotVip {
   /** Ticks to its next click in a saber lock. */
   private click = 0;
 
@@ -174,6 +174,11 @@ export class Bot extends BotHunt {
       this.rackChecked = -REPLAN;
     }
     this.last = at(p);
+    // Escort's VIP walks his way or waits, and never fights (bot/vip/).
+    const vip = this.convoy(s);
+    if (vip) {
+      return vip;
+    }
     const lead = leaderOf(s)?.state;
     this.held = !!lead && holds(p, lead, this.held);
     if (lead && this.held) {

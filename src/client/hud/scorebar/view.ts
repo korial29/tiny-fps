@@ -3,12 +3,15 @@
 // in survival the wave and the clock; in deathmatch the clock, the chips being deathmatch/board.ts's;
 // in king of the hill the same panels, each with a bar filling toward ZONE_SCORE seconds held, and
 // under them who holds the zone; in assassination the officer's downs toward the limit on red's
-// side, and the clock that blue holds out against.
+// side, and the clock that blue holds out against; in escort the VIP's progress on red's side and
+// his downs on blue's.
 import { TEAM_NAME } from '../../../shared/constants/core';
 import { FLAG } from '../../../shared/types';
 import { HOLD } from '../../../shared/zone/data';
+import { downsLine, vipLine } from '../../vip/state';
 import {
   isAssassinationLook,
+  isEscortLook,
   isFfa,
   isNeutral,
   scoreLimitOf,
@@ -77,7 +80,8 @@ export const createScorebar = (bar: HTMLElement) => {
       // Deathmatch's score is two players' chips (deathmatch/board.ts), styled under nav.dm.
       bar.classList.toggle('dm', isFfa());
       const hunt = isAssassinationLook();
-      const ctf = !isFfa() && !isNeutral() && !hunt;
+      const escort = isEscortLook();
+      const ctf = !isFfa() && !isNeutral() && !hunt && !escort;
       bar.classList.toggle('ct', ctf);
       bar.classList.toggle('zn', m.zone !== undefined);
       clockOf(m);
@@ -93,6 +97,13 @@ export const createScorebar = (bar: HTMLElement) => {
         // Assassination: red's downs of the officer; blue has no score, only the clock.
         set(red, officerLine(m.score[0], scoreLimitOf()));
         set(blue, '');
+        smalls.forEach(el => set(el, ''));
+        return;
+      }
+      if (escort) {
+        // Escort: red's VIP progress along his route, blue's downs of him, round the clock.
+        set(red, vipLine(m.score[0]));
+        set(blue, downsLine(m.score[1], scoreLimitOf()));
         smalls.forEach(el => set(el, ''));
         return;
       }

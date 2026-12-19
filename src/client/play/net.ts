@@ -7,6 +7,9 @@ import type { ClientText, ServerText } from '../../shared/protocol/text';
 import { MODE } from '../../shared/types';
 import type { Choice, PlayerInfo, Snapshot, SocketLike } from '../../shared/types';
 import { officerKit } from '../../shared/assassination';
+import { vipKit } from '../../shared/vip';
+import { ESCORTS, STOPPERS } from '../../shared/vip/data';
+import { VIP_OUT, escortBeats, setVip, vipDown } from '../vip/state';
 import { ROLE, buildOf, kitOf, roleOf } from '../../shared/kit';
 import { sideOf } from '../../shared/deathmatch';
 import { endLine } from '../deathmatch/result';
@@ -46,6 +49,7 @@ import type { createWatch } from './watch';
 import { rocketOf } from '../../shared/rocket/shells';
 import {
   isAssassinationLook,
+  isEscortLook,
   isFfa,
   lookMode,
   officerId,
@@ -213,18 +217,25 @@ export const createNet = (
         for (const c of doors.snapshot(s.doors)) {
           audio.play(c.id, c.at, -0.9);
         }
-        const told = beats(st.match, s);
+        // Escort's progress rises without a capture: its beats go (vip/state.ts).
+        const escort = isEscortLook();
+        const told = escort ? escortBeats(beats(st.match, s)) : beats(st.match, s);
         for (const beat of told) {
-          // Assassination's "capture" is the officer downed: told in the banner and the kill feed.
-          const down =
-            beat.kind == 'capture' && isAssassinationLook()
-              ? officerDown(s.score[0], scoreLimitOf())
-              : undefined;
+          // Assassination's "capture" is the officer downed, escort's the VIP: told in the banner
+          // and the kill feed.
+          const [down, by] =
+            beat.kind != 'capture'
+              ? []
+              : isAssassinationLook()
+                ? [officerDown(s.score[0], scoreLimitOf()), ATTACKERS]
+                : escort
+                  ? [vipDown(s.score[1], scoreLimitOf()), STOPPERS]
+                  : [];
           if (down) {
-            hud.note(down, ATTACKERS);
+            hud.note(down, by!);
           }
           const line = down
-            ? { text: down, team: ATTACKERS }
+            ? { text: down, team: by! }
             : say(
                 beat,
                 st.you,
@@ -308,6 +319,7 @@ export const createNet = (
       setScoreLimit(m.scoreLimit);
       setZoneAt(m.zone);
       setOfficer(m.officer);
+      setVip(m.vip, m.extract);
       xp?.wave(m.wave ?? 0);
       setKin(m.players);
       st.colors = new Map(st.roster.map(p => [p.id, p.color]));
@@ -316,18 +328,23 @@ export const createNet = (
       st.teams = new Map(st.roster.map(p => [p.id, p.team]));
       // Ranks show in a ranked room alone (conquest, the user, 2026-12-16): no insignia elsewhere.
       st.ranks = new Map(world.ranked ? st.roster.map(p => [p.id, p.rank ?? 1]) : []);
-      // A champion's bar, and assassination's officer's, at his officer's health (assassination/).
+      // A champion's bar, and assassination's officer's, at his officer's health (assassination/);
+      // escort's VIP's at his VIP's (vip/).
       st.bars = new Map(
         st.roster
-          .filter(p => p.champion || p.id === m.officer)
+          .filter(p => p.champion || p.id === m.officer || p.id === m.vip)
           .map(p => {
             const kit = kitOf(p.role, world.def, world.ranked ? (p.rank ?? 1) : undefined);
-            return [p.id, (p.id === m.officer ? officerKit(kit) : kit).hp];
+            return [
+              p.id,
+              (p.id === m.officer ? officerKit(kit) : p.id === m.vip ? vipKit(kit) : kit).hp,
+            ];
           }),
       );
       tags.forEach((el, id) => label(id, el));
-      // The champion in gold (the user, 2026-12-18), and the officer as he is.
-      rd?.gild(new Set(st.bars.keys()));
+      // The champion in gold (the user, 2026-12-18), and the officer as he is; not the VIP, whom
+      // gold would mark as a foe's target (the main session, 2026-12-19).
+      rd?.gild(new Set([...st.bars.keys()].filter(id => id !== m.vip)));
       rd?.wear(
         new Map(st.roster.map(p => [p.id, buildOf(p, world.def)])),
         new Map(
@@ -452,6 +469,10 @@ export const createNet = (
         taunts.frag(m, st.you.id, performance.now() / 1000);
       }
     } else if (m?.t == 'end') {
+      if (isEscortLook() && m.win === ESCORTS) {
+        hud.note(VIP_OUT, ESCORTS);
+        hud.banner(VIP_OUT, ESCORTS);
+      }
       st.ended = {
         score: m.score,
         players: m.players,

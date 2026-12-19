@@ -54,7 +54,7 @@ interface Tally {
   rounds: number;
   redWins: number;
   blueWins: number;
-  /** Assassination: the officer's downs in the rounds played to their end. */
+  /** Assassination: the officer's downs in the rounds played to their end; escort: the VIP's. */
   downs: number;
 }
 
@@ -242,7 +242,13 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
   t.rounds = ends.length;
   t.redWins = ends.filter(e => e.win === 0).length;
   t.blueWins = ends.filter(e => e.win === 1).length;
-  t.downs = MODE === 'assassination' ? ends.reduce((a, e) => a + e.score[0], 0) : 0;
+  // The officer's downs are red's score, escort's VIP's blue's.
+  t.downs =
+    MODE === 'assassination'
+      ? ends.reduce((a, e) => a + e.score[0], 0)
+      : MODE === 'escort'
+        ? ends.reduce((a, e) => a + e.score[1], 0)
+        : 0;
   return { tally: t, ends };
 };
 

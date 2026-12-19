@@ -80,7 +80,8 @@ const SENS = 0.0025;
 const q = new URLSearchParams(location.search);
 const map = mapKey(q.get('map') ?? undefined);
 const survival = q.get('mode') === 'survival';
-const mode = survival ? 'survival' : 'ctf';
+// `&mode=escort` plays escort's VIP (shared/vip/), for its pictures.
+const mode = survival ? 'survival' : q.get('mode') === 'escort' ? 'escort' : 'ctf';
 const bots = survival ? HORDE_BOTS : +(q.get('bots') ?? 9);
 const wrapPi = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 

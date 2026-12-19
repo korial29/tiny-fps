@@ -4,9 +4,12 @@
 // in king of the hill the same panels, each with a bar filling toward ZONE_SCORE seconds held, and
 // under them who holds the zone; in assassination the officer's downs toward the limit on red's
 // side, and the clock that blue holds out against; in escort the VIP's progress on red's side and
-// his downs on blue's; against the Dictator the clock alone, his own bar under it (hud/boss/).
-import { TEAM_NAME } from '../../../shared/constants/core';
+// his downs on blue's; against the Dictator the clock alone, his own bar under it (hud/boss/); in the
+// landing its round and the team landing, the summit's lock or hold, and each bunker's state, in text.
+import { TEAM_NAME, TICK_HZ } from '../../../shared/constants/core';
+import { HOLD as SUMMIT_HOLD, TAKE } from '../../../shared/assault/data';
 import { FLAG } from '../../../shared/types';
+import type { AssaultState } from '../../../shared/types';
 import { HOLD } from '../../../shared/zone/data';
 import { downsLine, vipLine } from '../../vip/state';
 import {
@@ -59,6 +62,24 @@ export const officerLine = (downs: number, limit: number): string =>
 export const officerDown = (downs: number, limit: number): string =>
   `Officer down (${downsOf(downs, limit)})`;
 
+/** A share of `whole` ticks as whole percents, 100 at most. */
+const percent = (ticks: number, whole: number): number =>
+  Math.min(100, Math.floor((ticks * 100) / whole));
+
+/**
+ * The landing's lines (assault/): the round and the team landing, the summit locked or the share of
+ * its hold, and each bunker's share taken or FALLEN.
+ */
+export const assaultLines = (
+  a: AssaultState,
+): { round: string; summit: string; bunkers: string[] } => ({
+  round: `ROUND ${a.round} · ${TEAM_NAME[a.attack].toUpperCase()} LANDS`,
+  summit: a.locked ? 'SUMMIT LOCKED' : `SUMMIT ${percent(a.summit, SUMMIT_HOLD * TICK_HZ)}%`,
+  bunkers: a.bunkers.map((b, k) =>
+    b.fallen ? `BUNKER ${k + 1} FALLEN` : `BUNKER ${k + 1} ${percent(b.held, TAKE * TICK_HZ)}%`,
+  ),
+});
+
 /** The score bar in `bar` (the HUD's nav: two spans round a time, then two smalls). */
 export const createScorebar = (bar: HTMLElement) => {
   const [red, time, blue] = [...bar.querySelectorAll<HTMLElement>('span, time')];
@@ -83,7 +104,8 @@ export const createScorebar = (bar: HTMLElement) => {
       const hunt = isAssassinationLook();
       const escort = isEscortLook();
       const boss = isBossLook();
-      const ctf = !isFfa() && !isNeutral() && !hunt && !escort && !boss;
+      const landing = m.assault;
+      const ctf = !isFfa() && !isNeutral() && !hunt && !escort && !boss && !landing;
       bar.classList.toggle('ct', ctf);
       bar.classList.toggle('zn', m.zone !== undefined);
       clockOf(m);
@@ -107,6 +129,17 @@ export const createScorebar = (bar: HTMLElement) => {
         set(red, '');
         set(blue, '');
         smalls.forEach(el => set(el, ''));
+        return;
+      }
+      if (landing) {
+        // The landing: the round and the summit round the round's clock, a bunker under each side.
+        const lines = assaultLines(landing);
+        set(red, lines.round);
+        set(blue, lines.summit);
+        smalls.forEach((el, k) => {
+          set(el, k ? lines.bunkers.slice(1).join(' · ') : (lines.bunkers[0] ?? ''));
+          el.className = landing.bunkers[k]?.fallen ? 'tk' : '';
+        });
         return;
       }
       if (escort) {

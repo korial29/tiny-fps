@@ -7,7 +7,10 @@ import { createHud } from '../create';
 import type { Hud } from '../types';
 import { SCOREBAR_CSS } from './css';
 import { scoreLimitOf, setLook, setScoreLimit, setZoneAt, zoneHeld } from '../../survival/look';
-import { officerDown, officerLine, zoneLine } from './view';
+import { assaultLines, officerDown, officerLine, zoneLine } from './view';
+import { NONE, TAKE } from '../../../shared/assault/data';
+import { TICK_HZ } from '../../../shared/constants/core';
+import type { AssaultState } from '../../../shared/types';
 import { OFFICER_DOWNS } from '../../../shared/assassination/data';
 import { VIP_DOWNS } from '../../../shared/vip/data';
 import { VIP_OUT, downsLine, vipDown } from '../../vip/state';
@@ -227,5 +230,52 @@ describe('the Dictator’s score bar', () => {
     expect([...nav.querySelectorAll('small')].map(s => s.textContent)).toEqual(['', '']);
     expect(nav.querySelector('time')!.textContent).toBe('9:00');
     expect(nav.classList.contains('ct')).toBe(false);
+  });
+});
+
+describe('the landing’s score bar', () => {
+  let screen: HTMLElement;
+  let hud: Hud;
+  beforeEach(() => {
+    setLook('assault');
+    screen = document.createElement('div');
+    hud = createHud(screen);
+  });
+  afterEach(() => setLook('ctf'));
+  const landing = (over: Partial<AssaultState> = {}): AssaultState => ({
+    round: 1,
+    attack: 0,
+    t: 600,
+    bunkers: [
+      { held: 6 * TICK_HZ, fallen: false },
+      { held: TAKE * TICK_HZ, fallen: true },
+    ],
+    locked: false,
+    summit: 5 * TICK_HZ,
+    first: NONE,
+    firstFell: 1,
+    ...over,
+  });
+
+  it('writes the round and the team landing, the summit’s hold and each bunker, round the clock', () => {
+    hud.match({ ...IDLE, clock: 350, assault: landing() }, id => `P${id}`);
+    const nav = screen.querySelector('nav')!;
+    expect([...nav.querySelectorAll('span')].map(s => s.textContent)).toEqual([
+      'ROUND 1 · RED LANDS',
+      'SUMMIT 25%',
+    ]);
+    expect([...nav.querySelectorAll('small')].map(s => s.textContent)).toEqual([
+      'BUNKER 1 40%',
+      'BUNKER 2 FALLEN',
+    ]);
+    expect(nav.querySelector('time')!.textContent).toBe('5:50');
+    expect(nav.classList.contains('ct')).toBe(false);
+  });
+
+  it('says the summit locked while every bunker holds, and blue landing in round 2', () => {
+    const lines = assaultLines(
+      landing({ round: 2, attack: 1, locked: true, summit: 0, bunkers: [] }),
+    );
+    expect(lines).toEqual({ round: 'ROUND 2 · BLUE LANDS', summit: 'SUMMIT LOCKED', bunkers: [] });
   });
 });

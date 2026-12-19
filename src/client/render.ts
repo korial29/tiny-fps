@@ -34,6 +34,7 @@ import {
 } from './render/constants';
 import { cover, inView, lit, pack, project, sunAt, sunProj, viewProj } from './render/camera';
 import { BARE } from './render/scene';
+import { overhead } from './render/overhead';
 import { sceneryOf } from './render/scenery/decor';
 import type { Renderer } from './render/types';
 import { backing, outfit, through, warmSteps } from './render/shots';
@@ -255,7 +256,8 @@ export const createRenderer = (
       }
       const pk = pack(lit);
       const first = ground.length / STRIDE;
-      const sunM = sunProj(sunDir, sunAt(eye, yaw));
+      // A page's overhead camera (overhead.ts): the shadows where it looks.
+      const sunM = sunProj(sunDir, overhead.at ?? sunAt(eye, yaw), overhead.area);
       // The footprints' map follows the eye; a portrait's eye is elsewhere and leaves it be.
       if (X.prints && !S.posing) {
         X.prints.pass(dt, eye[0], eye[2]);

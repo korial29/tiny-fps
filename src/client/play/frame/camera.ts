@@ -6,6 +6,7 @@ import { kindOf } from '../../survival/crawler/kin';
 import { killerOf, victimShot } from '../victim/victim';
 import { SCOPE_FOV } from '../constants';
 import { overview } from './overview';
+import { overhead } from '../../render/overhead';
 import type { Vec3 } from '../../mesh';
 import type { Frame, Match } from '../state';
 
@@ -136,4 +137,6 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     fr.lens = { ...fx, roll: 0, fov: o.fov };
     overview.seen?.(fr.visible, me);
   }
+  overhead.at = o?.at;
+  overhead.area = o?.area;
 };

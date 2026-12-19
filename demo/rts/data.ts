@@ -26,3 +26,5 @@ export const SWITCH = 'Tab';
 export const MARK_PX = 2;
 export const OUTLINE = '#14161c';
 export const HERO_COLOR = '#ffd23f';
+/** The sun's shadow window in the tactics view: centred on the target, this many heights a side, SUN_AREA at least. */
+export const SHADOW_SPAN = 2.6;

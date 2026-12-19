@@ -24,11 +24,13 @@ import {
   FOV_ADD,
   MARGIN,
   PAN,
+  SHADOW_SPAN,
   START,
   SWITCH,
   TURN,
   ZOOM,
 } from './data';
+import { SUN_AREA } from '../../src/client/render/constants';
 import { tinyFps } from '../../src/client/play/entry';
 import { overview } from '../../src/client/play/frame/overview';
 import { loadClasses } from '../../src/client/classes/kit';
@@ -81,7 +83,8 @@ overview.at = () => {
     return undefined;
   }
   const { pov, yaw, pitch } = eyeOf(cam);
-  return { pov, yaw, pitch, fov: FOV_ADD };
+  const area = Math.max(SUN_AREA, SHADOW_SPAN * cam.h);
+  return { pov, yaw, pitch, fov: FOV_ADD, at: [cam.x, cam.y, cam.z], area };
 };
 
 /** The runners' teams by id, from the room's roster (refreshed each second). */

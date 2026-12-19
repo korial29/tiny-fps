@@ -13,6 +13,9 @@ export interface Overview {
   pitch: number;
   /** Degrees added to the field of view at rest (FOV_DEG). */
   fov: number;
+  /** The ground point looked at, metres: the sun's shadow window is centred there, `area` metres a side. */
+  at: [number, number, number];
+  area: number;
 }
 
 export const overview: {

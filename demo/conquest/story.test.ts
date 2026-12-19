@@ -134,6 +134,21 @@ describe('the briefing', () => {
     expect(objectiveOf('zone')).toBe(
       'Hold the zone alone for 60 s, or longer than them when the clock runs out. A draw is a defeat.',
     );
+    expect(objectiveOf('assassination')).toBe(
+      'Down their officer twice before the clock runs out. He is in gold; his guards protect him and he runs when hurt.',
+    );
+  });
+
+  it('names assassination and gives it its advice', () => {
+    const p: Pending = {
+      territory: 'salt-flats',
+      kind: 'attack',
+      mode: 'assassination',
+      enemy: ROLE.HUNTER,
+    };
+    const b = briefingOf(on(p));
+    expect(b.mode).toBe('Assassination');
+    expect(b.advice).toContain('Their officer is the prize');
   });
 });
 

@@ -34,6 +34,8 @@ export const ADVICE = {
   counter: 'The enemy has struck back and wants it back. Hold the line, commander!',
   raid: 'Xenomorphs are crawling out of the rift and heading for our land. Hold them off!',
   uprising: 'The people we conquered have risen against us. Put the rebellion down.',
+  assassination:
+    'Their officer is the prize. Find the one in gold, break through his guards and bring him down twice.',
   zone: 'The fight is for one patch of ground. Take the zone, keep the enemy out of it, and watch the clock.',
 } as const;
 

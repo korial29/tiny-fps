@@ -6,6 +6,7 @@ import type { Beat } from '../play/beats';
 import { winnerOf } from '../../shared/protocol/text';
 import type { ServerText } from '../../shared/protocol/text';
 import { FLAG } from '../../shared/types';
+import type { GameMode } from '../../shared/mode';
 import type { Snapshot } from '../../shared/types';
 import { standing } from './store';
 import type { Standing } from './store';
@@ -51,6 +52,8 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
   /** The own falls, and the clock (seconds to the end) at the match's first snapshot and its latest. */
   let deaths = 0;
   let down = false;
+  /** The times the own player downed the officer (assassination), from the kill feed. */
+  let officerDowns = 0;
   let [first, last]: (number | undefined)[] = [];
   return {
     /** The profile's rank now, for the host's roster (sent on the end screen). */
@@ -61,8 +64,10 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
       you: { id: number; team: number },
       teamOf: (id: number) => number | undefined,
       nemesisOf?: (id: number) => boolean,
+      officer?: number,
     ) {
       if (m.by === you.id && m.who !== you.id && teamOf(m.who) !== you.team) {
+        officerDowns += m.who === officer ? 1 : 0;
         run.deed('frag');
         if (nemesisOf?.(m.who)) {
           run.deed('nemesis');
@@ -78,7 +83,7 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         run.reset();
         before = standing(profile.xp());
         wave = 0;
-        [deaths, down, first, last] = [0, false, undefined, undefined];
+        [deaths, officerDowns, down, first, last] = [0, 0, false, undefined, undefined];
       } else if (beat.kind == 'capture' && beat.team === you.team) {
         const carried = prev?.flags[1 - beat.team];
         if (carried?.state === FLAG.CARRIED && carried.by === you.id) {
@@ -118,12 +123,19 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
       wave = n;
     },
     /** The host's end message: settles the match and returns what the end screen shows. */
-    end(m: End, you: { id: number; team: number }): XpSummary {
+    /** `played`: the room's mode (the roster's), which decides the stars' rules where the end message cannot. */
+    end(m: End, you: { id: number; team: number }, played?: GameMode): XpSummary {
       if (m.lost === false) {
         // Survival held to the end: the last wave counts too.
         run.deed('wave');
       }
-      const mode: StarMode = m.top ? 'deathmatch' : m.lost !== undefined ? 'survival' : 'ctf';
+      const mode: StarMode = m.top
+        ? 'deathmatch'
+        : m.lost !== undefined
+          ? 'survival'
+          : played === 'assassination'
+            ? 'assassination'
+            : 'ctf';
       const outcome = outcomeOf(m, you);
       run.end(
         outcome,
@@ -135,6 +147,7 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         elapsed: first !== undefined && last !== undefined ? first - last : undefined,
         limit: first,
         caps: m.players.find(p => p.id === you.id)?.caps ?? 0,
+        officerDowns,
         deaths,
       });
       const names = STAR_NAMES[mode];

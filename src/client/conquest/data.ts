@@ -244,7 +244,7 @@ export const BOTS: Readonly<Record<GameMode, readonly number[]>> = {
   deathmatch: [4, 6, 8],
   survival: [8, 8, 8], // 3 allies against the waves, always
   zone: [4, 6, 8], // king of the hill, two teams as in capture the flag
-  assassination: [4, 6, 8], // two teams, the officer among the defenders (in no pool yet)
+  assassination: [4, 6, 8], // two teams, the officer among the defenders
 };
 
 /**
@@ -259,11 +259,16 @@ export const LOOK_TRIES = 16;
 /**
  * The modes a match may draw by its situation (the user, 2026-12-18; step 3 of the zone): a neutral
  * attack deathmatch or zone, a rival's counter-attack capture the flag or zone. Other matches have
- * one mode: a rival's attack and a capital's stay capture the flag (an assassination mode comes
- * later), a raid survival, an uprising deathmatch. The draw is seeded and never gives the mode of
- * the conquest's previous match when the pool has another (Conquest.lastMode).
+ * one mode: a capital's attack stays capture the flag, with its champion, a raid survival, an
+ * uprising deathmatch. Step 3 of assassination (the user, 2026-12-18; details by the main session
+ * on his delegation, 2026-12-19): a rival's attack on a land that is not its capital draws capture
+ * the flag or assassination, the player's team hunting the officer (2 downs, MATCH_TIME), the
+ * rival's team guarding him. A capital never plays it: two gold bots, the champion and the officer,
+ * would be confusing. The draw is seeded and never gives the mode of the conquest's previous match
+ * when the pool has another (Conquest.lastMode).
  */
 export const POOLS = {
   neutral: ['deathmatch', 'zone'],
   counter: ['ctf', 'zone'],
+  rival: ['ctf', 'assassination'],
 } as const satisfies Record<string, readonly GameMode[]>;

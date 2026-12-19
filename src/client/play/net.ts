@@ -47,6 +47,8 @@ import { rocketOf } from '../../shared/rocket/shells';
 import {
   isAssassinationLook,
   isFfa,
+  lookMode,
+  officerId,
   offered,
   scoreLimitOf,
   setOfficer,
@@ -401,6 +403,7 @@ export const createNet = (
         st.you,
         id => st.teams.get(id),
         id => !!st.roster.find(p => p.id == id)?.nemesis,
+        isAssassinationLook() ? officerId() : undefined,
       );
       // The weapon that put him down throws his limp body its own way (ragdoll/blows.ts).
       tell(m.who, m.how, !!st.match?.players.find(q => q.id == m.by)?.rifled);
@@ -457,7 +460,7 @@ export const createNet = (
         top: m.top,
         win: m.win,
         // The own XP of the match and every player's rank, for the end screen.
-        xp: xp?.end(m, st.you),
+        xp: xp?.end(m, st.you, lookMode()),
         ranks: st.ranks,
       };
       // The match is over: the host takes the profile's rank now (a promotion), for the next spawn.

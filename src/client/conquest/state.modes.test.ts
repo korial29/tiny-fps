@@ -2,8 +2,9 @@
 // the draw's save and replay.
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
-import { MATCH_TIME, NEUTRAL, POOLS, TERRITORIES, ZONE_HOLD } from './data';
-import { attack, begin, record, rulesOf, targets } from './state';
+import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
+import { BOTS, CAPITAL, MATCH_TIME, NEUTRAL, POOLS, TERRITORIES, ZONE_HOLD } from './data';
+import { attack, begin, record, rulesOf, targets, tierOf } from './state';
 import { load, parse, save } from './store';
 import type { Conquest } from './types';
 
@@ -29,14 +30,68 @@ describe('conquest modes', () => {
     expect([...neutralModes(60)].sort()).toEqual([...POOLS.neutral].sort());
   });
 
-  it('keeps a rival attack in ctf', () => {
-    for (let seed = 0; seed < 40; seed++) {
+  /** A rival's land, offered whatever the borders say; `capital` picks a faction's capital or a land that is not. */
+  const rivalTarget = (c: Conquest, capital: boolean) =>
+    TERRITORIES.find(
+      t =>
+        c.owners[t.id] != NEUTRAL &&
+        c.owners[t.id] != c.role &&
+        (CAPITAL[c.owners[t.id]] == t.id) == capital,
+    )?.id;
+
+  it('draws a rival attack from ctf or assassination, both turning up, never the last twice', () => {
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 80; seed++) {
       const c = begin(ROLE.MARINE, 0, seed);
-      const id = targets(c).find(t => c.owners[t] != NEUTRAL);
+      const id = rivalTarget(c, false);
       if (id) {
-        expect(attack(c, id).pending!.mode).toBe('ctf');
+        seen.add(attack(offering(c, id), id).pending!.mode);
+        const last = POOLS.rival[seed & 1];
+        expect(attack({ ...offering(c, id), lastMode: last }, id).pending!.mode).not.toBe(last);
       }
     }
+    expect([...seen].sort()).toEqual([...POOLS.rival].sort());
+  });
+
+  it('keeps a rival capital in ctf, whatever the last mode', () => {
+    for (let seed = 0; seed < 40; seed++) {
+      const c = begin(ROLE.MARINE, 0, seed);
+      const id = rivalTarget(c, true);
+      expect(attack({ ...offering(c, id!), lastMode: 'ctf' }, id!).pending!.mode).toBe('ctf');
+    }
+  });
+
+  it('plays assassination hunting the officer: 2 downs, its own clock, team bots, no champion', () => {
+    let c: Conquest | undefined;
+    for (let seed = 0; seed < 80 && !c; seed++) {
+      const b = begin(ROLE.MARINE, 1, seed);
+      const id = rivalTarget(b, false);
+      const a = id ? attack(offering(b, id), id) : undefined;
+      c = a?.pending?.mode == 'assassination' ? a : undefined;
+    }
+    const rules = rulesOf(c!)!;
+    expect(rules).toMatchObject({
+      mode: 'assassination',
+      bots: BOTS.assassination[tierOf(c!)],
+      scoreLimit: OFFICER_DOWNS,
+      timeLimit: ASSASSINATION_TIME,
+      ranked: true,
+      botRoles: { mates: ROLE.MARINE, foes: [c!.pending!.enemy] },
+    });
+    expect(rules).not.toHaveProperty('champion');
+    expect(rules).not.toHaveProperty('waves');
+    const copy = parse(JSON.parse(JSON.stringify(c)))!;
+    expect(copy.pending).toEqual(c!.pending);
+    expect(record(c!, true).lastMode).toBe('assassination');
+  });
+
+  it('refuses a capital pending in assassination from a save', () => {
+    const c = begin(ROLE.MARINE, 0, 3);
+    const id = rivalTarget(c, true)!;
+    const f = JSON.parse(JSON.stringify(attack(offering(c, id), id)));
+    expect(parse(f)).toBeDefined();
+    f.pending.mode = 'assassination';
+    expect(parse(f)).toBeUndefined();
   });
 
   it('replays the same draw from the same save', () => {

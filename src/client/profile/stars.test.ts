@@ -15,6 +15,7 @@ const base = (o: Partial<StarInput>): StarInput => ({
   elapsed: 100,
   limit: 300,
   caps: 0,
+  officerDowns: 0,
   deaths: 0,
   ...o,
 });
@@ -40,6 +41,21 @@ describe('starsOf', () => {
     expect(s(0)).toEqual([true, true, true]);
     expect(s(1)).toEqual([true, true, false]);
     expect(s(2)).toEqual([true, false, false]);
+  });
+  it('assassination: the third star is the officer downed by the player himself', () => {
+    const a = (officerDowns: number) => starsOf(base({ mode: 'assassination', officerDowns }));
+    expect(a(0)).toEqual([true, true, false]);
+    expect(a(1)).toEqual([true, true, true]);
+    expect(starsOf(base({ mode: 'assassination', officerDowns: 1, elapsed: 150 }))).toEqual([
+      true,
+      false,
+      true,
+    ]);
+    expect(starsOf(base({ mode: 'assassination', officerDowns: 2, outcome: 'loss' }))).toEqual([
+      false,
+      false,
+      false,
+    ]);
   });
   it('makes a mask', () => {
     expect(maskOf([true, false, true])).toBe(5);
@@ -89,6 +105,29 @@ describe('the stars in the XP events', () => {
       s.lines.filter(l => l.deed.startsWith('star')).length,
     );
     expect(p.xp()).toBe(XP.CAPTURE + XP.MATCH + XP.WIN + 2 * XP.STAR);
+  });
+  it('assassination: the own frag on the officer earns the third star, another one does not', () => {
+    const run = (who: number) => {
+      const p = createProfile(mem());
+      const ev = createXpEvents(createRun(p), p);
+      ev.snap(snap(240), you);
+      ev.snap(snap(200), you);
+      ev.frag({ t: 'frag', by: 1, who, how: 0, n: 1 }, you, () => 1, undefined, 7);
+      return ev.end({ ...end(0), win: 0 }, you, 'assassination');
+    };
+    expect(run(7).stars).toEqual([
+      { on: true, name: 'Mission accomplished' },
+      { on: true, name: 'Won in half the time' },
+      { on: true, name: 'Officer downed by you' },
+    ]);
+    expect(run(8).stars.map(x => x.on)).toEqual([true, true, false]);
+  });
+  it('a ctf end message that carries a win is still ctf: the room mode decides', () => {
+    const p = createProfile(mem());
+    const ev = createXpEvents(createRun(p), p);
+    ev.snap(snap(300), you);
+    ev.snap(snap(200), you);
+    expect(ev.end({ ...end(1), win: 0 }, you, 'ctf').stars[2].name).toBe('Own capture');
   });
   it('a fast win without a capture earns the clock star', () => {
     const p = createProfile(mem());

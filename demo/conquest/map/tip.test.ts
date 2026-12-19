@@ -26,6 +26,21 @@ describe('the target tip', () => {
     expect(text).not.toContain('XP');
   });
 
+  it('says both modes of a rival land, only capture the flag for a capital', () => {
+    const land = TERRITORIES.find(t => c.owners[t.id] == rival && CAPITAL[rival] != t.id)?.id;
+    expect(land).toBeDefined();
+    expect(targetLines(c, land!, 4)[0]).toBe(
+      `${FACTION_NAMES[rival]} capture the flag or assassination`,
+    );
+    expect(targetLines({ ...c, lastMode: 'ctf' }, land!, 4)[0]).toBe(
+      `${FACTION_NAMES[rival]} assassination`,
+    );
+    expect(targetLines({ ...c, lastMode: 'assassination' }, land!, 4)[0]).toBe(
+      `${FACTION_NAMES[rival]} capture the flag`,
+    );
+    expect(targetLines(c, land!, 4)[1]).toMatch(/^2 foes/);
+  });
+
   it('clamps the ranks to 1..10', () => {
     expect(targetLines(c, capital, 1)[1]).toContain('rank 1-2');
     expect(targetLines(c, capital, 10)[1]).toContain('rank 8-10');

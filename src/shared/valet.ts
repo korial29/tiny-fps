@@ -46,24 +46,43 @@ const flat = (ax: number, az: number, bx: number, bz: number) => Math.hypot(bx -
 /**
  * The road of the world (WorldDef.drives) that takes `car` to `goal`: the rest of it from its point
  * nearest the car, then the goal; none when no road starts near the car and ends near the goal.
+ * Of several such roads (a generated Landfall's, one a lane: the user, 2026-12-19, variety), `rnd`
+ * (the bot's own dice, so that a match replays) picks one, drawn only when there is a choice;
+ * without it, the one passing nearest the car.
  */
-export const roadOf = (w: World, car: Rover, goal: Vec3): Vec3[] | undefined => {
-  let best: Vec3[] | undefined;
-  let near: number = RIDE.ROAD_NEAR;
+export const roadOf = (
+  w: World,
+  car: Rover,
+  goal: Vec3,
+  rnd?: () => number,
+): Vec3[] | undefined => {
+  const ways: { near: number; way: Vec3[] }[] = [];
   for (const road of w.def.drives ?? []) {
     const end = road.at(-1)!;
     if (flat(end[0], end[2], goal[0], goal[2]) > RIDE.ROAD_END) {
       continue;
     }
+    let near: number = RIDE.ROAD_NEAR;
+    let way: Vec3[] | undefined;
     road.forEach((q, i) => {
       const d = flat(car.x, car.z, q[0], q[2]);
       // Not its last point: what is left of the road is worth the drive.
       if (d < near && i < road.length - 1) {
-        [near, best] = [d, [...road.slice(i), goal]];
+        [near, way] = [d, [...road.slice(i), goal]];
       }
     });
+    if (way) {
+      ways.push({ near, way });
+    }
   }
-  return best;
+  if (ways.length > 1 && rnd) {
+    return ways[Math.min(Math.floor(rnd() * ways.length), ways.length - 1)].way;
+  }
+  // The first of the nearest, as a single pass over the roads found it.
+  return ways.reduce<(typeof ways)[number] | undefined>(
+    (best, o) => (!best || o.near < best.near ? o : best),
+    undefined,
+  )?.way;
 };
 const toward = (x0: number, z0: number, x1: number, z1: number) =>
   norm(Math.atan2(-(x1 - x0), -(z1 - z0)));

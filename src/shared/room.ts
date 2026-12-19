@@ -541,6 +541,7 @@ export class Room {
   declare recall: (typeof thinking)['recall'];
   declare errands: (typeof thinking)['errands'];
   declare carOf: (typeof thinking)['carOf'];
+  declare liftOf: (typeof thinking)['liftOf'];
   declare guide: (typeof thinking)['guide'];
   declare wanted: (typeof thinking)['wanted'];
   declare fill: (typeof thinking)['fill'];

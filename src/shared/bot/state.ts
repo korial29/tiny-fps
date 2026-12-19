@@ -2,6 +2,7 @@ import type { Arm } from './arsenal';
 import type { Step, Vec3 } from '../nav';
 import { Sortie } from '../sortie';
 import { Valet } from '../valet';
+import { Lift } from './lift';
 import type { World } from '../world';
 import { DASH_GAP, REPLAN, SKILL } from './constants';
 import { Lurk } from './lurk';
@@ -146,6 +147,9 @@ export class BotState {
   protected valet = new Valet();
 
   protected riding = false;
+
+  /** Its lifts in seat 1 beside a mate at the wheel (bot/lift/). */
+  protected lift = new Lift();
 
   /**
    * Whether it jumps unlike the marine the routes were flown with (the ninja, the xenomorph): it

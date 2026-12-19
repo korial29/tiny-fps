@@ -1,18 +1,15 @@
 import { FLAK_MAX } from '../flak/constants';
 import { STEP_H } from '../constants/core';
 import { touches } from '../ctf';
-import { ashore, locate, navOf, path } from '../nav';
+import { navOf, path } from '../nav';
 import type { Vec3 } from '../nav';
 import { unseen } from '../ninja/clouds';
-import { GRAB_MAX } from '../constants/movement';
 import { eyeHeight, floorAt, norm } from '../physics';
-import { surface } from '../physics/control';
 import { aimedAt } from '../survival/crawler/body';
 import { FLAG, MODE } from '../types';
 import type { FlagState, PlayerState } from '../types';
-import { driver, roadOf } from '../valet';
 import type { TeamDef, World } from '../world';
-import { BotCombat } from './combat';
+import { BotPlan } from './plan';
 import {
   ARM,
   BOON,
@@ -21,7 +18,6 @@ import {
   FLAK_FLAG,
   FLAK_OFF,
   FLAK_WAY,
-  GIVE_UP,
   HOVER,
   HUNT,
   HUNT_Y,
@@ -36,20 +32,17 @@ import {
 import { FOLLOW, WARD, leaderOf, spotBy } from './follow';
 import { at, flat, toward } from './geometry';
 import { round, squad } from './team';
-import type { Intent, Seen, Sight } from './types';
+import type { Seen, Sight } from './types';
 import { contested, sidePosts, spotIn, zoneSquad } from './zone';
 import type { ZoneSight } from './zone';
 import { SPOT_TICKS, ZONE_NEAR } from './zone/data';
 import { inZone } from '../zone';
 
-export class BotGoal extends BotCombat {
+export class BotGoal extends BotPlan {
   /** The power-up it went for at its last look, and those it gave up for this life (boon()). */
   protected sought: Vec3 | undefined;
 
   protected waived = new Set<Vec3>();
-
-  /** Where the enemy was that its way ended in the water under (plan()), and the tick it may go for him again. */
-  protected beyond: { at: Vec3; till: number } | undefined;
 
   /**
    * Whether the flak rack at `rack` lies on the attacker's way (the user, 2026-12-01: its detours
@@ -547,102 +540,5 @@ export class BotGoal extends BotCombat {
       }
     }
     return this.posts[this.post].at;
-  }
-
-  /**
-   * Its rides (valet.ts): to a free rover on a long way, at its wheel along its own way, out where
-   * the way turns to a leg. None when it is on foot and goes its way.
-   */
-  protected ride(s: Sight, p: PlayerState, goal: Vec3, t: number): Intent | undefined {
-    if (driver(p, s.car, this.id)) {
-      if (!this.riding) {
-        // The way it was on led to the car: a new one, to where it goes.
-        this.riding = true;
-        this.plan(s.world, p, goal);
-        this.valet.start(t, roadOf(s.world, s.car, goal));
-      }
-      const way: Vec3[] = [];
-      for (const st of this.steps.slice(this.step)) {
-        if (st.leg) {
-          break;
-        }
-        way.push(st.to);
-      }
-      const e = this.valet.drive(s.car, way.length ? way : [goal], s.world, t);
-      this.look = this.aim = e.yaw;
-      this.why = 'car';
-      return e;
-    }
-    if (this.riding) {
-      // Out of the car: a new way from where it stands.
-      [this.riding, this.goal] = [false, undefined];
-    }
-    if (
-      p.mode !== MODE.RIDE &&
-      this.why !== 'flag home' &&
-      // Not on an errand to the station: Landfall's bunker is down a forest path no car takes.
-      this.why !== 'station' &&
-      this.foe < 0 &&
-      // Where the world has roads for its cars (Landfall), a car only for a goal at a road's end:
-      // its way on foot goes where no car does. Once on its way to the car, it keeps to it.
-      (!!this.valet.board || !s.world.def.drives || (!!s.car && !!roadOf(s.world, s.car, goal))) &&
-      this.valet.wants(p, s.car, goal, t, this.persona.ride, () => this.rnd())
-    ) {
-      return s.car ? this.valet.approach(p, s.car, t) : undefined;
-    }
-    return undefined;
-  }
-
-  /** Whether its goal moves with someone it keeps by, beside an escort's owner (Bot.decide()). */
-  protected trails(): boolean {
-    return false;
-  }
-
-  protected urgent(why = this.why): boolean {
-    return (
-      why === 'flag home' || why === 'chase carrier' || why === 'return flag' || why === 'contest'
-    );
-  }
-
-  protected plan(w: World, p: PlayerState, goal: Vec3): void {
-    this.goal = goal;
-    this.plannedWhy = this.why;
-    this.planned = this.ticks;
-    // The carrier and the bots on urgent flag duty go the quickest way: routes are for spreading
-    // the attack. Not a body that jumps unlike the marine the links were flown with: it keeps to
-    // the route it knows.
-    // So does an escort after its owner (follow.ts), and a bot on its way to a rack.
-    const direct =
-      ((this.urgent() || this.why === FOLLOW || this.why === WARD) && !this.steer) ||
-      this.why.endsWith(' rack');
-    const nav = navOf(w, this.climbs);
-    // The route it prefers, one of the world's: the bots of a team spread over them.
-    const prefer = direct ? -1 : this.mate % nav.ways;
-    // A swimmer swims on the mesh's deep water (Poly.wet); off it (out at sea, a world with no
-    // relief) he first makes for the nearest sand he can wade out on.
-    const out =
-      p.mode === MODE.SWIM && !this.rackSteps && locate(nav, w, at(p))[0] < 0
-        ? ashore(nav, w, at(p))
-        : undefined;
-    this.steps =
-      this.rackSteps ??
-      (out ? [{ to: out }, ...path(nav, w, out, goal, prefer)] : path(nav, w, at(p), goal, prefer));
-    this.rackSteps = undefined;
-    // A way that ends in deep water under a top too high to pull itself onto leads nowhere, and round
-    // the column for ever: an enemy up there is left alone (strikes()).
-    const end = this.steps.at(-1)!.to;
-    if (w.def.water !== undefined && end[1] <= surface(w) && goal[1] > end[1] + GRAB_MAX) {
-      this.beyond = { at: goal, till: this.ticks + GIVE_UP };
-    }
-    // A dead end of the mesh (a ledge it came down on): the way stops where it stands, so it makes
-    // straight for the goal as a body off the mesh does, off a drop that does not hurt.
-    const [x, , z] = this.steps[0].to;
-    if (this.steps.length === 1 && this.steps[0].to !== goal && flat(p.x, p.z, x, z) < 1) {
-      this.steps = [{ to: goal }];
-    }
-    this.step = 0;
-    this.flight = undefined;
-    this.best = Infinity;
-    this.better = this.ticks;
   }
 }

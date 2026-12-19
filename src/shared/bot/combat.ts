@@ -188,7 +188,11 @@ export class BotCombat extends BotMove {
   }
 
   /** The look and the trigger at the enemy to fight now, if any. */
-  protected fight(s: Sight, free: boolean): { keys: number } | undefined {
+  /**
+   * `seated`: it rides in seat 1 of a mate's car (bot/lift/), off the ground, and fights from there,
+   * a flag it carries too: the car takes it home.
+   */
+  protected fight(s: Sight, free: boolean, seated = false): { keys: number } | undefined {
     this.flinch = 0;
     const { me, others, flags, world } = s;
     const p = me.state;
@@ -197,9 +201,12 @@ export class BotCombat extends BotMove {
     const theirs = flags[1 - side];
     // The xenomorph fights afloat too (gun.ts: its hands are free in the water).
     if (
-      !(p.ground || (s.kit?.xeno && p.mode === MODE.SWIM)) ||
+      !(p.ground || seated || (s.kit?.xeno && p.mode === MODE.SWIM)) ||
       !free ||
-      (theirs.state === FLAG.CARRIED && theirs.by === me.id && this.why !== 'chase carrier')
+      (!seated &&
+        theirs.state === FLAG.CARRIED &&
+        theirs.by === me.id &&
+        this.why !== 'chase carrier')
     ) {
       this.foe = -1;
       return undefined;

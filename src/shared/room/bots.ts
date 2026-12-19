@@ -14,6 +14,7 @@ import { championRank } from './champion';
 import { nemesisFor } from './nemesis';
 import { catchUp, dismiss, enlistEscort, isEscort, owners, unescorted } from './escort';
 import { RIDE } from '../valet';
+import { LIFT } from '../bot/lift/data';
 import { modeOf } from '../mode';
 import { PHASE, STATION, armable, inside, presses } from '../station';
 import { HUMANS, XENOS, isSurvival } from '../survival';
@@ -23,7 +24,7 @@ import { crawlerKeys } from '../survival/crawler/latch';
 import { vipKeys } from './vip';
 import { alongOf } from '../vip/route';
 import { zombies } from '../survival/crawler/zombie';
-import { NOBODY } from '../types';
+import { MODE, NOBODY } from '../types';
 import { isZone } from '../zone';
 import { zoneOf } from '../zone/place';
 import type { Conn, Rover } from '../types';
@@ -113,6 +114,8 @@ export const thinking = {
           errand: errands.get(p.info.id),
           // An escort drives no car away from its owner.
           car: escort ? undefined : this.carOf(p),
+          // Seat 1 beside a mate: none for an escort, nor with no team (deathmatch).
+          lift: escort || solo ? undefined : this.liftOf(p),
           kit: this.kit(p),
           hunters,
           packs: health,
@@ -252,6 +255,37 @@ export const thinking = {
           r.rider === NOBODY &&
           Math.abs(r.y - p.state.y) < 3 &&
           gap2(r, p.state) < RIDE.NEAR ** 2,
+      )
+      .sort((a, b) => gap2(a, p.state) - gap2(b, p.state))[0];
+  },
+
+  /**
+   * The ground car a bot may ride beside a mate (bot/lift/): the one in whose seat 1 it sits, or the
+   * nearest within LIFT.NEAR whose wheel a teammate holds, with seat 1 free; never a ship, nor a
+   * car for the xenomorph, who never gets in (enter()).
+   */
+  liftOf(this: Room, p: Player): Rover | undefined {
+    const [mine, s] = this.seatOf(p);
+    if (mine) {
+      return s === 1 && !mine.ship ? mine : undefined;
+    }
+    if (this.kit(p).xeno) {
+      return undefined;
+    }
+    const mates = new Set(
+      this.players()
+        .filter(q => q !== p && q.info.team === p.info.team && q.state.mode === MODE.RIDE)
+        .map(q => q.info.id),
+    );
+    return this.rovers
+      .filter(
+        r =>
+          !r.ship &&
+          !r.wreck &&
+          mates.has(r.driver) &&
+          r.rider === NOBODY &&
+          Math.abs(r.y - p.state.y) < 3 &&
+          gap2(r, p.state) < LIFT.NEAR ** 2,
       )
       .sort((a, b) => gap2(a, p.state) - gap2(b, p.state))[0];
   },

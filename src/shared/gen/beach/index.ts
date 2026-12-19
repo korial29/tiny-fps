@@ -2,8 +2,8 @@
 // territories. The camps, their spawns and flags, the headlands, the forest with its bunker, and
 // the lagoon's two spires with the power-ups stay as the hand-made map has them; the sand between
 // the camps (ground.ts), what stands on it and the islets (field.ts) are drawn, red's half written
-// and mirrored across z = 125 as the hand-made map is. No wreck, no buggy, no volcano: the crash's
-// debris lies strewn on the sand. It plays every mode the hand-made map does. A forest seed (two
+// and mirrored across z = 125 as the hand-made map is. No wreck, no volcano: the crash's debris
+// lies strewn on the sand. A plain seed parks the hand-made map's buggies (the user, 2026-12-19). It plays every mode the hand-made map does. A forest seed (two
 // in three since 2026-12-18, the user: the game played in the forest) moves the flags, the spawns
 // and the racks into a home clearing among the trees (forest/). No DOM, no Node API.
 import { BEACH } from '../../beach';
@@ -39,6 +39,7 @@ import { field, fullness } from './field';
 import { FOREST_CHANCE } from './forest/data';
 import { forestOf } from './forest';
 import { groundOf } from './ground';
+import { roadsOf } from './roads';
 import { routes } from './routes';
 import type { Field, Sand } from './types';
 
@@ -220,26 +221,34 @@ export const beachOf = (seed: number, look?: number): WorldDef | undefined => {
   // Armour on top of a container of the field, or at the middle lane's far turn.
   const crate = f.pieces.find(p => p.kind === 'container');
   const s = Math.hypot(...palette.sun.dir);
+  const brushes = [
+    ...half,
+    ...half.map(flip),
+    ...f.centre.map(p => p.brush),
+    ...(forest?.temple ?? []).map(stone),
+    ...BUNKER_BRUSHES,
+    ...(wild?.solid ?? FOREST_SOLID),
+    ...SPIRE_PARTS.map(brushOf),
+  ];
+  // A plain seed's roads, along a lane clear of the field (roads.ts); none on a forest seed.
+  const drives = forest ? undefined : roadsOf(drawnField.lanes, brushes, gy);
   return {
     ...BEACH,
     lore: undefined,
-    rovers: undefined,
-    drives: undefined,
+    // A buggy a camp on a plain seed, in every mode (the user, 2026-12-19: "le buggy partout"): its
+    // camp, level sand and racks are the hand-made map's, so is the spot by the east crate (BEACH.rovers,
+    // 8 m and more from every spawn, rack and pick-up). A forest seed's game is in its clearings: none.
+    // The bots drive it along its road (roads.ts); a seed with no clear road parks none, so that
+    // no buggy stands where no bot drives it.
+    rovers: drives && BEACH.rovers,
+    drives,
     look: `${forest ? 'forest' : 'plain'}:${PALETTES.indexOf(palette)}`,
     // Its bots' path search counts their route's cheaper links (nav/path.ts): forest captures 1.29 ->
     // 4.71 a match, plain 2.60 -> 4.60 over 12 bot matches. Not on the other generated maps, where it
     // gained nothing and doubled Tranquility's falls (the user, 2026-12-19; all maps in #934).
     routed: true,
     tag: `${forest ? 'Forest' : 'Beach'} · ${f.set.kind} · ${f.rocks.length} rocks · ${f.pieces.length + f.centre.length} wrecks`,
-    brushes: [
-      ...half,
-      ...half.map(flip),
-      ...f.centre.map(p => p.brush),
-      ...(forest?.temple ?? []).map(stone),
-      ...BUNKER_BRUSHES,
-      ...(wild?.solid ?? FOREST_SOLID),
-      ...SPIRE_PARTS.map(brushOf),
-    ],
+    brushes,
     tints: BEACH.tints,
     // The rail and rifle racks are left out (the field's lanes and packs pass where they stood); the others stand
     // on the hand-made sand and trees, here on this seed's ground. A ranked room (the conquest, the

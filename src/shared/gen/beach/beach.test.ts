@@ -99,7 +99,7 @@ describe('a generated Landfall', () => {
     expect(fit.length).toBeGreaterThanOrEqual(47);
   });
 
-  it("keeps the hand-made map's camps, headlands, forest and bunker, without its wreck and buggies", () => {
+  it("keeps the hand-made map's camps, headlands, forest and bunker, without its wreck, a plain seed with its buggies", () => {
     for (const [s, def] of maps.slice(0, 10)) {
       // A forest seed's flags and spawns stand in its home clearings (forest/forest.test.ts).
       if (!def.cove!.walked) {
@@ -110,8 +110,9 @@ describe('a generated Landfall', () => {
       }
       expect(def.station, `seed ${s}`).toBe(BEACH.station);
       expect(def.relief!.bound).toEqual(BEACH.relief!.bound);
-      expect(def.rovers ?? [], `seed ${s}`).toEqual([]);
-      expect(def.drives ?? [], `seed ${s}`).toEqual([]);
+      // A plain seed's buggies with their roads (buggy.test.ts), a forest seed's none.
+      expect(def.rovers ?? [], `seed ${s}`).toEqual(def.drives ? BEACH.rovers : []);
+      expect(!def.drives || !def.cove!.walked, `seed ${s}`).toBe(true);
       expect(
         def.cove!.pieces.some(p => ['skin', 'deck', 'wingpiece', 'fallen'].includes(p.kind)),
       ).toBe(false);

@@ -89,10 +89,10 @@ export const casemate = (bx: number, bz: number, f: number): Brush[] => {
 /** A casemate's wing walls, each its points x and z from the front's corner out (CASEMATE.wings). */
 export const wingsOf = (bx: number, bz: number): [number, number][][] =>
   [-1, 1].map(s => CASEMATE.wings.map(([x, z]): [number, number] => [bx + x, bz + s * z]));
-/** A wing wall's thickness, and its top at the share `t` of the way out (over the floor f, never under the ground `g` + 0.6). */
-export const WING = { half: 0.25 };
+/** A wing wall's half thickness and its batter (drawn: metres a metre), and its top at the share `t` of the way out (over the floor f, never under the ground `g` + 0.6). */
+export const WING = { half: 0.25, batter: 0.12 };
 export const wingTop = (t: number, f: number, g: number): number =>
-  Math.max(f + CASEMATE.wingTop * (1 - 0.6 * t), g + 0.6);
+  Math.max(f + CASEMATE.wingTop * (1 - 0.7 * t), g + 0.6);
 
 /** The points `step` apart along a line through `pts`. */
 export const along = (pts: [number, number][], step = BAG.step): [number, number][] => {

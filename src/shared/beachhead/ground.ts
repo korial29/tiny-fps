@@ -121,7 +121,7 @@ const wingX = (a: number): number => {
 };
 /** The berm's top over a casemate at (lx, |z| a) from its middle, on the floor f: lower out along the wings. */
 const bermOf = (lx: number, a: number, f: number): number =>
-  f + CASEMATE.berm - 0.7 * Math.max(a - CASEMATE.wings[0][1], 0) - 0.1 * Math.max(lx - 10, 0);
+  f + CASEMATE.berm - Math.max(a - CASEMATE.wings[0][1], 0) - 0.1 * Math.max(lx - 10, 0);
 /** How much of the berm stands at (lx, |z| a): behind the wings and the walls only, fading out round them. */
 const bermWeight = (lx: number, a: number): number =>
   sm((lx - wingX(Math.max(a, CASEMATE.inside[2])) - 0.2) / 1.2) *

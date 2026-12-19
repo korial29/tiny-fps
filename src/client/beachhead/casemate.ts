@@ -123,7 +123,8 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
   const gx = x0 + GUN.back;
   rod(o, 1, [gx, f, bz], [gx, f + GUN.up - 0.15, bz], [1, 0, 0], 0.14, STEEL);
   // The wing walls, splayed out from the front's corners, retaining the berm, falling as they go.
-  for (const w of wingsOf(bx, bz)) {
+  // Battered as the front is, their foot out toward the beach (the band's X turns with the side).
+  for (const [j, w] of wingsOf(bx, bz).entries()) {
     const pts = along(w, 0.5);
     band(
       o,
@@ -135,6 +136,8 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
         return [Math.min(g, f) - 0.6, wingTop(i / (pts.length - 1), f, g)];
       },
       paint,
+      false,
+      (j === 0 ? 1 : -1) * WING.batter,
     );
   }
 };

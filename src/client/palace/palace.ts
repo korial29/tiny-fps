@@ -1,0 +1,31 @@
+// The Dictator's palace's scenery (shared/palace/), loaded with its own chunk when a boss match
+// starts there: its brushes bevelled, the hall's columns, throne, banners and gates, the stands and
+// their crowd, and the volcano round it. Nothing else imports these meshes.
+import { TINT } from '../../shared/palace/layout';
+import type { WorldDef } from '../../shared/world';
+import { build } from '../../shared/world';
+import { bevel } from '../highline/bevel';
+import { palette } from '../render/level';
+import type { Decor } from '../render/scene';
+import { dress } from './dress';
+import { hall } from './hall';
+import { lightOf } from './kit';
+import { land } from './land';
+import { stands } from './stands';
+
+/** The scenery, a part at a time, a yield between two (tasks.ts drive()). */
+export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
+  const world = build(def);
+  const pal = palette(world);
+  const [steel, red] = [lightOf(pal, TINT.steel), lightOf(pal, TINT.red)];
+  // The brushes, their open edges chamfered as Highline's are (highline/bevel.ts).
+  const v = bevel(world, pal);
+  yield;
+  hall(v, red);
+  dress(v, red);
+  yield;
+  stands(v, steel, red);
+  yield;
+  land(v, steel);
+  return { land: v, sky: [] };
+}

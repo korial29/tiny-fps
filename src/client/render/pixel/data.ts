@@ -227,7 +227,13 @@ export const FOG_STEPS = 6;
  * user, 2026-12-15: 8 on the angle read as heavy arcs, 16 as scanlines). 0: none; Seraphfall's sky (seraph-sky/) is its own,
  * round its gate, not that gradient.
  */
-export const SKY_STEPS: Record<string, number> = { city: 7, moon: 7, beach: 7, seraph: 0 };
+export const SKY_STEPS: Record<string, number> = {
+  city: 7,
+  moon: 7,
+  beach: 7,
+  seraph: 0,
+  palace: 7,
+};
 /**
  * The runners' fill light (bands.ts, the bodies' program alone; the user, 2026-12-15: a runner seen
  * against the sun read as one flat tone): a soft key from the camera's side, raised by FILL_UP and

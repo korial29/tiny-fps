@@ -18,6 +18,9 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   tranquility: { all: 741759, detail: 0 },
   landfall: { all: 2031357, detail: 0 },
   seraphfall: { all: 445794, detail: 0 },
+  // The Dictator's palace, the boss mode's arena (the user, 2026-12-19: a new throne room, no
+  // budget limit for the boss): first built 2026-12-19, the crowd on its stands the most of it.
+  palace: { all: 254778, detail: 0 },
 };
 
 /**

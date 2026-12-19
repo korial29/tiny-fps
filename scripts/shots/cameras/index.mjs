@@ -19,6 +19,7 @@ import beachhead from './beachhead.mjs';
 import latch from './latch.mjs';
 import { latchAstro, latchHunter, latchNinja } from './latch-roles.mjs';
 import marine from './marine.mjs';
+import palace from './palace.mjs';
 import ninja from './ninja.mjs';
 import pistol from './pistol.mjs';
 import reload from './reload.mjs';
@@ -63,6 +64,8 @@ export const TARGETS = {
   beachhead,
   tranquility,
   seraphfall,
+  // The Dictator's palace, the boss mode's arena.
+  palace,
   tesla,
   effects,
   pistol,

@@ -1,0 +1,98 @@
+// The look of the Dictator's palace (shared/palace/ has its brushes): his colours and the numbers
+// of what is drawn round them, the stands and their crowd, the columns, the throne, the banners and
+// the volcano. Linear RGB. A high-tech fortress, cold and clean, in dark steel with gold and red
+// (demo/conquest/map/north.ts paints it so on the conquest's map); the lava's glow is the
+// volcano's, below and round it.
+
+/** Flat colours. */
+export const C: Record<'gold' | 'red' | 'deep' | 'iron' | 'steel' | 'void', number[]> = {
+  /** Polished gold (GILT): the throne, the columns' rings, the spires, the trims. */
+  gold: [0.95, 0.66, 0.2],
+  /** The Dictator's red: banners, cushions, the carpet's border, the beacons' housings. */
+  red: [0.62, 0.05, 0.04],
+  /** A darker red for the banners' backs and folds. */
+  deep: [0.32, 0.03, 0.03],
+  /** Gunmetal: frames, the bunker's shutters, the stands' rails. */
+  iron: [0.16, 0.17, 0.2],
+  /** Pale steel: the columns' shafts. */
+  steel: [0.46, 0.5, 0.56],
+  /** Black glass and shadowed doorways. */
+  void: [0.03, 0.03, 0.04],
+};
+
+/** Glowing colours (layer -2): lava, braziers' fire, the red beacons, the lit gate. */
+export const GLOW: Record<'lava' | 'crust' | 'fire' | 'beacon' | 'gate', number[]> = {
+  lava: [1.6, 0.42, 0.06],
+  crust: [0.5, 0.08, 0.02],
+  fire: [2.2, 0.9, 0.2],
+  beacon: [2.4, 0.12, 0.06],
+  gate: [1.6, 1.15, 0.6],
+};
+
+/**
+ * The stands round the east and west galleries: TIERS steps of `deep` metres rising `rise` each from
+ * the bounding wall's top (shared/palace/data.ts BOUND_TOP), along the hall from `z0` to `z1`, a back
+ * wall `back` metres over the last tier.
+ */
+export const STANDS = { tiers: 6, deep: 2, rise: 1.1, z0: -40, z1: 32, back: 4 } as const;
+
+/**
+ * The crowd on the stands: one figure every `gap` metres along a tier, `empty` of the places left
+ * free, `cheer` of them with an arm raised; their clothes drawn from CLOTHES, their skin from SKINS.
+ */
+export const CROWD = { gap: 0.9, empty: 0.14, cheer: 0.3 } as const;
+
+/** The crowd's uniforms: the regime's greys and olives, a few of his red. */
+export const CLOTHES: number[][] = [
+  [0.22, 0.24, 0.27],
+  [0.3, 0.31, 0.27],
+  [0.18, 0.2, 0.17],
+  [0.36, 0.36, 0.38],
+  [0.26, 0.22, 0.18],
+  [0.5, 0.06, 0.05],
+];
+
+export const SKINS: number[][] = [
+  [0.75, 0.52, 0.38],
+  [0.55, 0.36, 0.24],
+  [0.36, 0.22, 0.14],
+  [0.82, 0.62, 0.48],
+];
+
+/**
+ * The drawn round column round each shaft's ghost box (shared/palace/data.ts COLUMNS.shaft 0.6): its
+ * radius, the box's corner (0.85 m out) just inside it, so no shot stops on air.
+ */
+export const SHAFT_R = 0.86;
+
+/** The braziers on the columns: the bowl's radius and the flame's height. */
+export const BRAZIER = { r: 1, flame: 1.4 } as const;
+
+/**
+ * The banners hung down the tower's face over the bunker: how many, their width, and their top and
+ * foot heights (over the bunker's roof).
+ */
+export const BANNERS = { n: 3, w: 1.6, top: 9.4, foot: 4.2 } as const;
+
+/** The four corner towers outside the hall: their radius, height and the spire over them. */
+export const TOWERS = { r: 3.6, h: 20, spire: 12, x: 33, z: [-48, 39] } as const;
+
+/**
+ * The volcano round the palace: its plateau to `rim` metres from the hall's middle at the floor's
+ * level less `drop`, then its flank down to `foot` metres at `far` out; the caldera's lava lake north
+ * of the tower, `lake` round its middle, `down` metres under the floor.
+ */
+export const VOLCANO = {
+  rim: 70,
+  drop: 1,
+  far: 420,
+  foot: 260,
+  lake: { x: 0, z: -170, r: 80, down: 60 },
+} as const;
+
+/**
+ * The far ranges round the volcano, seen over the stands from the floor: a ring of peaks from `r0`
+ * to `r1` metres out, their crests from `low` to `high` over the floor, `n` of them round, the lava
+ * running down `veins` of their gullies.
+ */
+export const RANGES = { r0: 520, r1: 760, low: 40, high: 150, n: 34, veins: 9 } as const;

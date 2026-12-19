@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAPS, mapOf } from '../../shared/maps';
+import { ARENAS, MAPS, mapOf } from '../../shared/maps';
 import { build } from '../../shared/world';
 import { STRIDE } from '../mesh';
 import { decor, sceneryOf } from '../render/scenery/decor';
@@ -7,13 +7,16 @@ import { SCENERY, VARIANT_SCENERY } from './vertices.data';
 
 // A guard on what each map's scenery builder lays, with no GPU. To update a number on purpose, see
 // vertices.data.ts.
+// The maps and the arenas (the boss mode's palace).
+const ALL = { ...MAPS, ...ARENAS };
+
 describe('scenery vertices', () => {
   it('pins a count for every map', () => {
-    expect(Object.keys(SCENERY).sort()).toEqual(Object.keys(MAPS).sort());
+    expect(Object.keys(SCENERY).sort()).toEqual(Object.keys(ALL).sort());
   });
 
-  it.each(Object.keys(MAPS))('%s keeps its vertex counts', async key => {
-    const def = MAPS[key];
+  it.each(Object.keys(ALL))('%s keeps its vertex counts', async key => {
+    const def = ALL[key];
     const s = sceneryOf(build(def), await decor(def));
     const [all, detail] = [s.v.length / STRIDE, s.detail?.n ?? 0];
     const want = SCENERY[key];

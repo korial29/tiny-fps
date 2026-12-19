@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { peak, rms } from '../../../../test/sfx';
+import { key, music, MUSIC_RATE } from '../music';
+import { PALACE } from '../conquest/ends';
+import { sixteenth } from '../conquest/tracker';
+import { BPM, FILL_OF, PIECES, TUNE_OF } from './data';
+import type { PieceId } from './data';
+import { piece, SCORES } from './dictator';
+
+/** The seconds each piece lasts: the loops 16 to 32 bars, a fill one bar. */
+const LENGTH: Record<PieceId, [number, number]> = {
+  throne: [40, 60],
+  'saber-in': [1, 2],
+  saber: [40, 60],
+  'bunker-in': [1, 2],
+  bunker: [40, 60],
+};
+const FILLS = new Set(Object.values(FILL_OF));
+const DRUMS = new Set([...'ktshrz.-']);
+
+describe.each(PIECES)('the Dictator’s %s (the user, 2026-12-19: a final boss’s, 8-bit)', id => {
+  const song = SCORES[id];
+  const times: number[] = [];
+  const m = Array.from({ length: 2 }, () => {
+    const t0 = performance.now();
+    const out = piece(id);
+    times.push(performance.now() - t0);
+    return out;
+  })[0];
+
+  it('is whole bars of whole samples at its tempo, as long as asked', () => {
+    expect(song.bpm).toBe(BPM[id]);
+    expect(Number.isInteger(sixteenth(song.bpm))).toBe(true);
+    expect(song.steps % 16).toBe(0);
+    expect(m.length).toBe(song.steps * sixteenth(song.bpm));
+    const [lo, hi] = LENGTH[id];
+    expect(m.length / MUSIC_RATE).toBeGreaterThanOrEqual(lo);
+    expect(m.length / MUSIC_RATE).toBeLessThanOrEqual(hi);
+  });
+
+  it('has whole lines: each loops evenly over the piece, its chords and bars known', () => {
+    const lines = [
+      ...(song.parts ?? []).map(p => p.score),
+      ...(song.comps ?? []).map(c => c.pattern),
+      ...(song.kits ?? []).map(k => k.score),
+    ];
+    for (const l of lines) {
+      expect(song.steps % l.length).toBe(0);
+    }
+    for (const k of song.kits ?? []) {
+      expect([...k.score].every(d => DRUMS.has(d))).toBe(true);
+    }
+    for (const c of song.changes ?? '') {
+      expect(song.table?.[c]?.length).toBeGreaterThan(1);
+    }
+    for (const t of [...(song.parts ?? []), ...(song.comps ?? []), ...(song.kits ?? [])]) {
+      expect(t.bars ?? '9').toMatch(/^\d+$/);
+    }
+  });
+
+  it('is deterministic, finite and peaks as the maps’ music', () => {
+    expect(Buffer.from(piece(id).buffer).equals(Buffer.from(m.buffer))).toBe(true);
+    expect(m.every(Number.isFinite)).toBe(true);
+    expect(peak(m)).toBeCloseTo(0.26, 5);
+  });
+
+  if (FILLS.has(id)) {
+    it('ends before its bar does: nothing wraps onto its start', () => {
+      expect(peak(m.subarray(m.length - sixteenth(song.bpm)))).toBeLessThan(0.02);
+    });
+  } else {
+    it('loops without a jump, is never silent, and is about as loud as the other music', () => {
+      let most = 0;
+      for (let i = 1; i < m.length; i++) {
+        most = Math.max(most, Math.abs(m[i] - m[i - 1]));
+      }
+      expect(Math.abs(m[0] - m[m.length - 1])).toBeLessThanOrEqual(1.01 * most);
+      for (let a = 0; a + MUSIC_RATE <= m.length; a += MUSIC_RATE) {
+        expect(rms(m.subarray(a, a + MUSIC_RATE))).toBeGreaterThan(0.01);
+      }
+      const ratio = rms(m) / rms(music());
+      expect(ratio).toBeGreaterThan(0.55);
+      expect(ratio).toBeLessThan(1.3);
+    });
+  }
+
+  it('renders fast enough for the load', () => {
+    expect(Math.min(...times)).toBeLessThan(400);
+  });
+});
+
+it('opens every variation on the palace’s leitmotif, in D minor: its third flattened', () => {
+  // PALACE's first bar: D, D, F sharp, A; the variations' first five notes: D, F, A, its minor triad.
+  const notes = (score: string, bar: number) =>
+    [...score.slice(16 * bar, 16 * bar + 16)].filter(c => c >= 'a').map(c => key(c) % 12);
+  const palace = notes(PALACE.parts![0].score, 0);
+  expect(palace.slice(0, 4)).toEqual([2, 2, 6, 9]);
+  for (const id of ['throne', 'saber', 'bunker'] as const) {
+    // The bunker's score shifts a semitone up as it plays (Part.shift): the letters stay in D.
+    const motif = notes(SCORES[id].parts![0].score, 0).slice(0, 5);
+    expect(new Set(motif)).toEqual(new Set([2, 5, 9]));
+  }
+});
+
+it('rises in tempo phase by phase: the bunker the fastest', () => {
+  const [a, b, c] = [1, 2, 3].map(p => BPM[TUNE_OF[p]]);
+  expect(a).toBeLessThan(b);
+  expect(b).toBeLessThan(c);
+});

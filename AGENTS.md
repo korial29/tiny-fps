@@ -272,20 +272,29 @@ Measure with the `perf` agent (`.claude/agents/perf.md`), which runs
 `npm run perf` ([how to measure](docs/PERFORMANCE.md#how-to-measure)): a real
 bot match with every class, headed Chrome for the GPU time, on mains power and
 under `caffeinate`, the base's numbers cached by sha. Never write scratch
-benchmark scripts for a frame-time question the harness answers. Brief it
-with the change and a fixed base sha; it picks the run:
+benchmark scripts for a frame-time question the harness answers.
 
-- a character or a map detail: `--target`, close, near and far (and a crowd);
-- one map: `--maps <map> --quick`, its two worst spots;
-- shared render code: every map.
+Two kinds of measure (the user, 2026-12-19):
 
-Keep measurements short (the user, 2026-12-06): run only the checks the
-change needs, and say which were skipped and why. A GLSL change always gets a
-GPU run (the user, 2026-12-04). Report match-frame CPU time, GPU time, first
-draw and vertex counts for far, near and close in the PR. Recover regressions
-in the same change and consult the user about any remaining increase.
+- **A feature gets one feature check: about 5 minutes, aimed at the
+  feature alone.** It answers two questions: does the feature work in a real
+  match, and does it cause no major frame drop (a p99 above 16.7 ms, a burst
+  of long frames, a drop that repeats)? It is not a millisecond comparison.
+  Brief the `perf` agent with the change and a fixed base sha; it runs only
+  the feature's target (a character: `--target <role>`; a map detail:
+  `--target <map> --at x,y,z`; one map: the targeted pass on that map), in
+  Fine, never every map. A GLSL change gets the GPU time in that same run
+  (the user, 2026-12-04). The PR gives its numbers (frame median, CPU p99,
+  long frames, GPU, vertices) or says unmeasured where the brief skips it.
+- **The longer measures (quick `--hot` tour, targeted map, full every map)
+  run only when the user starts them**, when they notice a big frame loss in
+  play. Never start one on your own, not for shared render code, not before
+  a PR, not for a change of default: propose it in one line instead.
 
-What a measure looks at (the user, 2026-12-18):
+Recover a drop the feature check finds in the same change and consult the
+user about any remaining increase.
+
+What a measure the user starts looks at (the user, 2026-12-18):
 
 - Measure where the game lags, in the pixel mode's Fine grain (the default):
   high viewpoints over the map and the crowded middle with fighters
@@ -305,9 +314,8 @@ What a measure looks at (the user, 2026-12-18):
   rounds replaying its slowest scenes. Read the CPU p99 and the long frames,
   not only the median: a good median can hide stutters
   ([perf agent](.claude/agents/perf.md#the-targeted-pass-the-default-way-to-look-for-lag-the-user-2026-12-18)).
-- Three levels: quick (`--hot`, about 10 minutes) while iterating, targeted
-  (one map, about 15 minutes) before a one-map PR, full (every map) for
-  shared render code or a change of default
+- Three levels, all started by the user: quick (`--hot`, about 10 minutes),
+  targeted (one map, about 15 minutes), full (every map, about 40 minutes)
   ([perf agent](.claude/agents/perf.md)).
 
 ## Git, PRs and releases

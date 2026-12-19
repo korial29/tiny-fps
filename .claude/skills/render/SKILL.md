@@ -52,8 +52,10 @@ The brief holds, and nothing else:
 
 One heavy check at a time:
 1. `perf` (sonnet) with the agent's brief and the base sha, on mains power
-   (`--target`, `--maps <map> --quick` or `--maps all`; add `--pixel` for the
-   pixel mode, `--no-cache` for a decision). Any GLSL change gets the GPU run.
+   for the feature check only: about 5 minutes on the change's own target
+   (`--target <role>`, `--target <map> --at x,y,z` or the targeted pass on
+   one map, in Fine), to see it works with no major drop. Never `--maps all`
+   unless the user asks (2026-12-19). Any GLSL change gets the GPU time.
    A regression is fixed in the same change; consult the user about what
    remains.
 2. `checker` (sonnet): `npm run lint` (GLSL loop bounds, cycles) and `npm run

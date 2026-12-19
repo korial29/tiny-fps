@@ -57,8 +57,9 @@ On the user's OK, in this order, one heavy check at a time:
 1. `checker` (sonnet): a bot match on the affected map only when routes,
    racks or cover changed (`BOTMATCH_MINUTES=8`, 6 matches first, 12 if the
    gap is unclear), plus lint and size when it asks.
-2. `perf` (sonnet) when scenery changed: `--maps <map> --quick` or `--target
-   <map> --at x,y,z`, with the base sha.
+2. `perf` (sonnet) when scenery changed: the feature check, about 5 minutes
+   (`--target <map> --at x,y,z` or the targeted pass on the map), with the
+   base sha. Longer levels only when the user asks (2026-12-19).
 3. The `pr` agent (sonnet) in the background: worktree, branch, what changed
    and why with the user's dated words, release label, regression test,
    the shots command base against branch, vertex counts. No screenshots in

@@ -312,7 +312,11 @@ const dress = () => {
       [
         id,
         // The Dictator wears the whole armour, whatever the camera's rank (net.ts armourRank()).
-        { role, body, ...(cfg.boss !== undefined ? { rank: RANK_MAX } : rank !== undefined && { rank }) },
+        {
+          role,
+          body,
+          ...(cfg.boss !== undefined ? { rank: RANK_MAX } : rank !== undefined && { rank }),
+        },
       ],
       [
         foeId,

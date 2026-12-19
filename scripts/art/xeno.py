@@ -1,5 +1,5 @@
 """The xenomorph: the long black dome, teeth bared under it, blue chitin and back spines."""
-from art import ALL, Pic, ell, poly
+from art import ALL, Pic, box, ell, poly
 from trace import capture, clean, halo, trace
 
 PAL = {
@@ -32,6 +32,11 @@ def draw(backdrop=True):
     clean(p, body, 2)
     halo(p, body, 'o')
     p.edge(dome, 'o')
+    # The hive's acid haze behind it rims the chitin's edges turned to it (the user, 2026-12-19:
+    # realistic tiles, a rim light from the backdrop).
+    open_ = {q for q in body - dome if (q[0] + 1, q[1]) not in body or (q[0], q[1] - 1) not in body}
+    p.fill(open_ & box(0, 0, 63, 63), 'k4')
+    p.fill({q for q in open_ if (q[0] + 1, q[1]) not in body and q[0] > 30}, 'k5')
     # The back spines, thick and ringed, curving off the frame.
     for pts in ([(16, 41), (8, 38), (0, 31)], [(12, 50), (6, 47), (0, 43)]):
         p.tube(pts, 5, 'b1 b2 b3 b4 b5 b6', amb=0.2)

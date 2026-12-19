@@ -7,7 +7,8 @@ import { createHud } from '../create';
 import type { Hud } from '../types';
 import { SCOREBAR_CSS } from './css';
 import { scoreLimitOf, setLook, setScoreLimit, setZoneAt, zoneHeld } from '../../survival/look';
-import { zoneLine } from './view';
+import { officerDown, officerLine, zoneLine } from './view';
+import { OFFICER_DOWNS } from '../../../shared/assassination/data';
 import { HOLD, ZONE_SCORE } from '../../../shared/zone/data';
 
 describe('the capture the flag score bar', () => {
@@ -143,5 +144,37 @@ describe('the king of the hill score bar', () => {
     expect(nav().classList.contains('zn')).toBe(false);
     expect(smalls()[0].textContent).toBe('AT BASE');
     expect(zoneLine(HOLD.EMPTY, 0)).toEqual(['', '']);
+  });
+});
+
+describe('the assassination score bar', () => {
+  let screen: HTMLElement;
+  let hud: Hud;
+  beforeEach(() => {
+    setLook('assassination');
+    setScoreLimit(undefined);
+    screen = document.createElement('div');
+    hud = createHud(screen);
+  });
+  afterEach(() => setLook('ctf'));
+  const who = (id: number) => `P${id}`;
+  const spans = () => [...screen.querySelectorAll<HTMLElement>('nav span')];
+
+  it('shows the officer’s downs of the limit on red’s side and the clock, no capture panel', () => {
+    hud.match({ ...IDLE, score: [1, 0], clock: 200 }, who);
+    expect(spans().map(s => s.textContent)).toEqual(['OFFICER 1/2', '']);
+    expect(screen.querySelector('nav time')!.textContent).toBe('3:20');
+    expect(screen.querySelector('nav')!.classList.contains('ct')).toBe(false);
+    expect([...screen.querySelectorAll('nav small')].map(s => s.textContent)).toEqual(['', '']);
+  });
+
+  it('takes the limit from the roster: a conquest may want 3 downs', () => {
+    setScoreLimit(3);
+    hud.match({ ...IDLE, score: [2, 0] }, who);
+    expect(spans()[0].textContent).toBe(`OFFICER 2/3`);
+    setScoreLimit(undefined);
+    expect(scoreLimitOf()).toBe(OFFICER_DOWNS);
+    expect(officerLine(5, 2)).toBe('OFFICER 2/2');
+    expect(officerDown(1, 2)).toBe('Officer down (1/2)');
   });
 });

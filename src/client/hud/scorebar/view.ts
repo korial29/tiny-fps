@@ -2,11 +2,19 @@
 // capture up to the limit, the score) round the clock, and under each the state of that team's flag;
 // in survival the wave and the clock; in deathmatch the clock, the chips being deathmatch/board.ts's;
 // in king of the hill the same panels, each with a bar filling toward ZONE_SCORE seconds held, and
-// under them who holds the zone.
+// under them who holds the zone; in assassination the officer's downs toward the limit on red's
+// side, and the clock that blue holds out against.
 import { TEAM_NAME } from '../../../shared/constants/core';
 import { FLAG } from '../../../shared/types';
 import { HOLD } from '../../../shared/zone/data';
-import { isFfa, isNeutral, scoreLimitOf, teamColor, waveOf } from '../../survival/look';
+import {
+  isAssassinationLook,
+  isFfa,
+  isNeutral,
+  scoreLimitOf,
+  teamColor,
+  waveOf,
+} from '../../survival/look';
 import { set } from '../dom';
 import { clock } from '../format';
 import type { Hud } from '../types';
@@ -36,6 +44,17 @@ export const flagLine = (f: Match['flags'][number], who: (id: number) => string)
 export const zoneLine = (holder: number, team: number): [text: string, cls: string] =>
   holder === team ? ['HOLDING', 'tk'] : holder === HOLD.CONTESTED ? ['CONTESTED', 'dr'] : ['', ''];
 
+/** Assassination's downs of the officer of the limit, "1/2". */
+const downsOf = (downs: number, limit: number): string => `${Math.min(downs, limit)}/${limit}`;
+
+/** Assassination's line on red's side: the officer's downs of the limit. */
+export const officerLine = (downs: number, limit: number): string =>
+  `OFFICER ${downsOf(downs, limit)}`;
+
+/** The kill feed's and the banner's line when the officer goes down. */
+export const officerDown = (downs: number, limit: number): string =>
+  `Officer down (${downsOf(downs, limit)})`;
+
 /** The score bar in `bar` (the HUD's nav: two spans round a time, then two smalls). */
 export const createScorebar = (bar: HTMLElement) => {
   const [red, time, blue] = [...bar.querySelectorAll<HTMLElement>('span, time')];
@@ -57,7 +76,8 @@ export const createScorebar = (bar: HTMLElement) => {
       bar.toggleAttribute('hidden', false);
       // Deathmatch's score is two players' chips (deathmatch/board.ts), styled under nav.dm.
       bar.classList.toggle('dm', isFfa());
-      const ctf = !isFfa() && !isNeutral();
+      const hunt = isAssassinationLook();
+      const ctf = !isFfa() && !isNeutral() && !hunt;
       bar.classList.toggle('ct', ctf);
       bar.classList.toggle('zn', m.zone !== undefined);
       clockOf(m);
@@ -67,6 +87,13 @@ export const createScorebar = (bar: HTMLElement) => {
       }
       if (isFfa()) {
         // Deathmatch: ranking() writes the frags in place of the score; there is no flag.
+        return;
+      }
+      if (hunt) {
+        // Assassination: red's downs of the officer; blue has no score, only the clock.
+        set(red, officerLine(m.score[0], scoreLimitOf()));
+        set(blue, '');
+        smalls.forEach(el => set(el, ''));
         return;
       }
       if (isNeutral()) {

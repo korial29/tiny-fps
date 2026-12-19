@@ -3,7 +3,8 @@ import type { PlayerState, Snapshot } from '../../shared/types';
 import type { build } from '../../shared/world';
 import { brief, goal } from '../hud/mission';
 import { marks } from '../hud/marks';
-import { hasFlags, lookMode, zoneHeld } from '../survival/look';
+import { ATTACKERS } from '../../shared/assassination/data';
+import { hasFlags, isAssassinationLook, lookMode, officerId, zoneHeld } from '../survival/look';
 import type { createHud } from '../hud/create';
 import type { Summary } from '../hud/types';
 import type { Renderer } from '../render';
@@ -37,6 +38,9 @@ export const matchHud = (
       : undefined;
   if (match) {
     hud.match(match, id => names.get(id) ?? '?');
+    // Assassination: the attackers see where the officer is while he is up.
+    const id = isAssassinationLook() && you.team === ATTACKERS ? officerId() : undefined;
+    const officer = id === undefined || id === you.id ? undefined : who(id);
     hud.marks(
       me && rd
         ? marks({
@@ -54,6 +58,7 @@ export const matchHud = (
             project: rd.project,
             goal: aim?.to && { kind: aim.to, at: goal(world.def.station!, aim.to) },
             zone: zoneHeld(match.zone),
+            ...(officer && !officer.down ? { officer: [officer.x, officer.y, officer.z] } : {}),
           })
         : [],
     );

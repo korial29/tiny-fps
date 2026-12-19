@@ -182,6 +182,8 @@ export interface Hud {
    * the word "killed". The newest at the bottom, FEED_MAX at most, each gone after FEED_MS.
    */
   feed(by: [string, number], who: [string, number], how?: number, arm?: number): void;
+  /** A line of the kill feed that is no frag, `text` in `team`'s colour ("Officer down (1/2)"). */
+  note(text: string, team: number): void;
   /**
    * An ally on the radio: the small screen with `name` in `team`'s colour opens for `s` seconds
    * (and COMM_TAIL more), a newer one taking its place, and shows his `face` (COMM pixels square)

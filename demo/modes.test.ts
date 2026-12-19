@@ -10,6 +10,7 @@ describe('mode names', () => {
       expect(modeName(m)).toMatch(/^[A-Z]/);
     }
     expect(modeName('zone')).toBe('King of the hill');
+    expect(modeName('assassination')).toBe('Assassination');
     expect(modeName('plain')).toBe('plain');
   });
 });

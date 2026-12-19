@@ -245,6 +245,18 @@ describe('createHud', () => {
       expect(screen.querySelectorAll('ul li.e:not(.a)')).toHaveLength(HP_MAX - 1);
       expect(screen.querySelector('ol li.e')).toBeNull();
     });
+
+    it('takes a line that is no frag, in a team colour, gone as a frag is (assassination)', () => {
+      const lines = () => [...screen.querySelectorAll('ol li')].map(e => e.textContent);
+      hud.feed(['Ann', 0], ['Bob', 1]);
+      hud.note('Officer down (1/2)', 0);
+      expect(lines()).toEqual(['AnnkilledBob', 'Officer down (1/2)']);
+      expect(q<HTMLElement>('ol li:last-child span').style.color).toBe(
+        q<HTMLElement>('ol li:first-child span').style.color,
+      );
+      vi.advanceTimersByTime(FEED_MS);
+      expect(lines()).toEqual([]);
+    });
   });
 
   describe('the end screen', () => {

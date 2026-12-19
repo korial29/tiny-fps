@@ -92,3 +92,24 @@ describe('surfaces', () => {
     expect(Math.min(...gaps)).toBeGreaterThan(0.04);
   });
 });
+
+describe('drawn strokes in the surfaces (2026-12-19)', () => {
+  it('inks the walls’ form joints brown, and paints a band under a cream stripe at the storey’s foot', () => {
+    const px = surfaces();
+    const at = (x: number, y: number) => {
+      const k =
+        (INDEX.WALL * HS * HS + Math.floor((y / 4) * HS) * HS + Math.floor((x / 4) * HS)) * 4;
+      return [px[k], px[k + 1], px[k + 2]];
+    };
+    // Along the joint 2 m across: darker than the panel beside it, and warmer (red over blue).
+    let dark = 0;
+    for (let y = 1.5; y < 3.9; y += 0.1) {
+      const [r, , b] = at(2 + 0.5 / 128, y);
+      dark += r < at(2.3, y)[0] - 40 && r > b ? 1 : 0;
+    }
+    expect(dark).toBeGreaterThan(15);
+    // The band under BAND_TOP is darker than the bare concrete over its stripe, the stripe paler.
+    expect(at(0.6, 0.6)[1]).toBeLessThan(at(0.6, 1.7)[1] - 20);
+    expect(at(0.6, 1.28)[1]).toBeGreaterThan(at(0.6, 1.7)[1]);
+  });
+});

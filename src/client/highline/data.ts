@@ -252,3 +252,25 @@ export const FRAME_RGB = [176, 182, 190];
 export const CASING_PAINT = [228, 229, 225];
 /** The granite's grains: black mica, white quartz, pink feldspar, grey. */
 export const GRANITE = [58, 58, 60, 214, 210, 204, 176, 150, 142, 138, 136, 134];
+
+// --- Drawn strokes in the surfaces (src/client/drawn/, the user, 2026-12-19: hand-drawn detail after a painted-comic reference) ---
+
+/** How far each surface mixes toward the ink (drawn/data.ts INK_RGB) where its strokes are full: the walls' form joints and cracks, the roofs' chips and cracks, the painted plates' seams and rivets, the casing's seams. */
+export const DRAWN_INK = { wall: 0.75, crack: 0.6, roof: 0.45, paint: 0.62, casing: 0.6 };
+/** Hairline cracks a 4 m tile of wall (each 45 to 100 texels long, one branch), of roof (shorter, no branch), and chips at the form joints' crossings and the slabs' corners (the share of them that is chipped). */
+export const WALL_CRACKS = 4;
+export const ROOF_CRACKS = 2;
+export const WALL_CHIPS = 0.35;
+export const ROOF_CHIPS = 0.12;
+/**
+ * The walls' painted band at the foot of each storey (the tile holds one, ids.ts): its top in
+ * metres up the tile, the pale stripe over it, how far its edge sways (metres, over 8 waves a
+ * tile), and the two paints' scales of the concrete's colour: a darker warm grey, a cream.
+ */
+export const BAND_TOP = 1.25;
+export const BAND_STRIPE = 0.06;
+export const BAND_SWAY = 0.01;
+export const BAND_RGB = [0.8, 0.78, 0.7];
+export const STRIPE_RGB = [1.07, 1.05, 0.96];
+/** The painted plates' rivets: a row each side of a seam, this far off it, this far apart, this radius (metres). */
+export const PLATE_RIVETS = [0.04, 0.12, 0.013];

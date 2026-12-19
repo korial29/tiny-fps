@@ -7,7 +7,23 @@ import { HS } from './ids';
 import { clamp } from '../../../shared/maths/clamp';
 import { ease } from '../../shape/ease';
 import { fbm, grain, lattice, len } from './noise';
-import { GRANITE, TILE as M } from '../data';
+import {
+  BAND_RGB,
+  BAND_STRIPE,
+  BAND_SWAY,
+  BAND_TOP,
+  DRAWN_INK,
+  GRANITE,
+  ROOF_CHIPS,
+  ROOF_CRACKS,
+  STRIPE_RGB,
+  TILE as M,
+  WALL_CHIPS,
+  WALL_CRACKS,
+} from '../data';
+import { noise } from '../../../shared/maths/noise';
+import { chip, crack, ink, inked, line, type Ink } from '../../drawn/stroke';
+import { CRACK, INK_RGB, SEAM } from '../../drawn/data';
 
 export type Layer = (px: Uint8ClampedArray, o: number) => void;
 
@@ -28,13 +44,82 @@ export const put = (
   px[at + 3] = h * 255;
 };
 
+/** Texels a metre of a surface. */
+const T = HS / M;
+
+/**
+ * `count` hairline cracks drawn into k from seed s, each from a hashed point at a hashed heading,
+ * `from` to `to` texels long, of strength a; branched when `branch`.
+ */
+const cracks = (
+  k: Ink,
+  count: number,
+  from: number,
+  to: number,
+  s: number,
+  a: number,
+  branch: boolean,
+) => {
+  for (let c = 0; c < count; c++) {
+    const length = from + (to - from) * hash(c, 3, s);
+    crack(
+      k,
+      hash(c, 0, s) * HS,
+      hash(c, 1, s) * HS,
+      2 * Math.PI * hash(c, 2, s),
+      length,
+      CRACK,
+      s + 17 * c,
+      branch,
+      a,
+    );
+  }
+};
+
+/**
+ * The walls' ink (drawn/): each form joint drawn as a wobbly seam, a few hairline cracks, and a
+ * chip at some of the joints' crossings.
+ */
+const wallInk = () => {
+  const k = ink(HS);
+  for (let a = 0; a < M; a += 2) {
+    line(k, a * T, 0, a * T, HS, SEAM, 301 + a);
+  }
+  for (let b = 0; b < M; b++) {
+    line(k, 0, b * T, HS, b * T, SEAM, 311 + b);
+  }
+  cracks(k, WALL_CRACKS, 45, 100, 331, DRAWN_INK.crack / DRAWN_INK.wall, true);
+  for (let a = 0; a < M; a += 2) {
+    for (let b = 0; b < M; b++) {
+      if (hash(a, b, 341) < WALL_CHIPS) {
+        const dx = (hash(a, b, 343) - 0.5) * 6;
+        const dy = (hash(a, b, 345) - 0.5) * 6;
+        chip(k, a * T + dx, b * T + dy, 3 + 3 * hash(a, b, 347), 349 + a * 5 + b);
+      }
+    }
+  }
+  return k;
+};
+
 /**
  * Concrete cast against 2 m by 1 m form panels: a fine dark joint round each, six tie holes in two
  * rows with a faint drip under each, bugholes (small pits, more near a panel's top), a tone a panel,
  * a cloudy mottle, sand grain, and darker streaks hanging from the top of the tile: from under the
- * storey's band, where the rain runs off it.
+ * storey's band, where the rain runs off it. Drawn over it (the user, 2026-12-19): the joints in
+ * brown ink, a few cracks and chips, and a painted band at the storey's foot under a cream stripe,
+ * its edge swaying a little as a hand paints it.
  */
 export const wall: Layer = (px, o) => {
+  const drawn = wallInk().w;
+  const [dr, dg, db] = BAND_RGB;
+  const [sr, sg, sb] = STRIPE_RGB;
+  const [ir, ig, ib] = INK_RGB;
+  const wk = DRAWN_INK.wall;
+  // The band's top a column, swaying over 8 waves a tile.
+  const tops = new Float32Array(HS);
+  for (let i = 0; i < HS; i++) {
+    tops[i] = BAND_TOP + BAND_SWAY * (2 * noise(((i + 0.5) / HS) * 8, 0, 351, 8) - 1);
+  }
   const cloud = fbm(3, 4, 101);
   const sand = lattice(256, 103);
   const streakFine = lattice(96, 105);
@@ -87,20 +172,57 @@ export const wall: Layer = (px, o) => {
       }
       // The joint between form panels: a soft dark line with a faint lip of grout beside it.
       const joint = ease((edge - 0.0075) / (0.002 - 0.0075));
-      k *= (1 - 0.28 * joint) * (1 + 0.03 * ease((edge - 0.016) / (0.009 - 0.016)) * (1 - joint));
+      k *= (1 - 0.1 * joint) * (1 + 0.03 * ease((edge - 0.016) / (0.009 - 0.016)) * (1 - joint));
       h -= 0.08 * joint;
-      put(px, o, j * HS + i, 212 * k, 212 * k, 208 * k, clamp(h));
+      // The band and its stripe, each soft over a texel at its swaying top.
+      const top = tops[i];
+      const band = clamp((top - y) * T + 0.5);
+      const stripe = clamp((top + BAND_STRIPE - y) * T + 0.5) - band;
+      const paint = 1 - band - stripe;
+      const w = drawn[j * HS + i] * wk;
+      const c = 212 * k;
+      put(
+        px,
+        o,
+        j * HS + i,
+        inked(c * (paint + band * dr + stripe * sr), w, ir),
+        inked(c * (paint + band * dg + stripe * sg), w, ig),
+        inked((208 / 212) * c * (paint + band * db + stripe * sb), w, ib),
+        clamp(h),
+      );
     }
   }
+};
+
+/** The roofs' ink: a chip at one corner of some slabs, and a couple of short cracks. */
+const roofInk = () => {
+  const k = ink(HS);
+  for (let b = 0; b < M * 2; b++) {
+    for (let a = 0; a < M; a++) {
+      if (hash(a, b, 361) < ROOF_CHIPS) {
+        const cx = hash(a, b, 363) < 0.5 ? 0 : 1;
+        const cy = hash(a, b, 365) < 0.5 ? 0 : 1;
+        const x = (a - (b & 1) * 0.5 + cx) * T + (cx ? -3.5 : 3.5);
+        const y = (b + cy) * 0.5 * T + (cy ? -3.5 : 3.5);
+        chip(k, x, y, 2.5 + 2.5 * hash(a, b, 367), 369 + a * 3 + b * 11);
+      }
+    }
+  }
+  cracks(k, ROOF_CRACKS, 30, 60, 371, 1, false);
+  return k;
 };
 
 /**
  * Roof slabs of 1 m by 50 cm in a running bond, on pedestals: an open joint of 5 mm round each,
  * a rounded arris, a fine exposed aggregate (pale and dark grains in a pale matrix), a tone and a
  * slight tilt a slab, dust and a little moss gathered along the joints, and broad patches where
- * water stood.
+ * water stood; drawn over it (the user, 2026-12-19), a chip off a corner of some slabs, a couple of
+ * cracks, and the joints' shadow warmed toward the ink.
  */
 export const roof: Layer = (px, o) => {
+  const drawn = roofInk().w;
+  const [ir, ig, ib] = INK_RGB;
+  const wk = DRAWN_INK.roof;
   const cloud = fbm(2, 4, 121);
   const dust = fbm(16, 3, 123);
   const g = grain(HS, 125);
@@ -143,13 +265,14 @@ export const roof: Layer = (px, o) => {
       const r0 = 214 * (1 + warm);
       const g0 = 212;
       const b0 = 206 * (1 - warm);
+      const w = Math.max(drawn[j * HS + i], 0.5 * gap) * wk;
       put(
         px,
         o,
         j * HS + i,
-        (r0 * (1 - moss) + 110 * moss) * k,
-        (g0 * (1 - moss) + 120 * moss) * k,
-        (b0 * (1 - moss) + 84 * moss) * k,
+        inked((r0 * (1 - moss) + 110 * moss) * k, w, ir),
+        inked((g0 * (1 - moss) + 120 * moss) * k, w, ig),
+        inked((b0 * (1 - moss) + 84 * moss) * k, w, ib),
         clamp(h),
       );
     }

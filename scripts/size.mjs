@@ -423,7 +423,11 @@ const LAZY = {
   // imports split them anew (no code of its own; 18,314 B measured locally over 18,292 B on master,
   // room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10,
   // 2026-12-15); before 18,304 B.
-  highline: 18_688,
+  // 20,224 B: +1,591 B for the drawn strokes in its surfaces (src/client/drawn/: seams, rivets,
+  // cracks, chips, the walls' painted band; 19,893 B measured locally over 18,302 B on master,
+  // room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10,
+  // 2026-12-19); before 18,688 B.
+  highline: 20_224,
   // The pixel-art mode's targets and resolve (render/pixel/pixel.ts, loaded by Renderer.pixel()).
   // 768 B: 313 B as first built, rounded up with room for CI's 300 B (2026-12-15).
   // 3,072 B: its G-buffer twins' GLSL, the lines' pass (outlines, creases, the foes' team line,

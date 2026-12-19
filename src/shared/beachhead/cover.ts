@@ -66,6 +66,10 @@ export const ARCS: [number, number, number][] = [
   [66, 28, 0],
   [66, 50, 0.07],
   [66, 90, -0.05],
+  // The middle band's (see BOULDERS).
+  [47, 33, 0.1],
+  [47, 110, -0.08],
+  [56, 70, 0.04],
 ];
 
 /** Rounded rocks on the sand: x, z, radius, height and seed (beach/rocks.ts blockOf()'s form). */
@@ -82,6 +86,12 @@ export const BOULDERS: number[][] = [
   [66, 6, 2.2, 1.9, 410],
   [66, 68, 1.9, 1.6, 411],
   [66, 110, 2, 1.7, 412],
+  // Shoulder-high in the middle band, between the rows (the main session, 2026-12-19: cover within
+  // about 10 m of a runner all the way up, and seen as such from standing height), off the lanes.
+  [46, 50, 2.4, 2.2, 413],
+  [47, 67, 2.3, 2.1, 414],
+  [46, 86, 2.4, 2.2, 415],
+  [56, 18, 2.2, 2, 416],
 ];
 
 /**

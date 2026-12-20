@@ -7,7 +7,6 @@ import { TICK_HZ } from '../../src/shared/constants/core';
 import { ashore, navOf } from '../../src/shared/nav';
 import type { Vec3 } from '../../src/shared/nav';
 import type { Room } from '../../src/shared/room';
-import { respawn } from '../../src/shared/physics';
 import { grant } from '../../src/shared/rank';
 import { EV } from '../../src/shared/types';
 import type { PlayerState } from '../../src/shared/types';
@@ -15,6 +14,7 @@ import { command, reinforcing } from './commander';
 import {
   COMMAND_EVERY,
   COVER_EVERY,
+  DEATH_VIEW,
   DEFAULT_FORCE,
   DROP_RANK,
   FOG_EVERY,
@@ -31,13 +31,14 @@ import { resultOf } from './result';
 import type { Result } from './result';
 import { createSettle } from './settle';
 import { heroSight } from './hero';
+import { heirOf, swapBodies } from './takeover';
 import { holdsHigh } from './height';
 import { seenBy } from './fog';
-import { dropLanding } from './dropship/land';
+import { createDrops } from './drops';
 import { nextFormation } from './formation';
 import { centreOf, ordersOf, squadsOf, staged } from './squads';
-import { costOf, dropOf, holds, incomeOf, landingOf, landsAt } from './reinforce';
-import type { Bonus, Drop } from './reinforce';
+import { holds, incomeOf, landingOf } from './reinforce';
+import type { Bonus } from './reinforce';
 import type { Command, Squad } from './squads';
 
 /** Ticks between two refreshes of the fighters' orders (a follower's ring moves with the hero). */
@@ -70,8 +71,10 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   /** Each side's shop, by team: the hero's side's and the foe's once setup() knows his team. */
   let shops: Shop[] = [SHOP, SHOP];
   const kinds = (): Kinds[] => shops.map(sh => sh.kinds);
-  /** The hero's downs this match (mount.ts TacticsResult). */
+  /** The hero's downs this match (mount.ts TacticsResult), the tick of the last, and of the last takeover. */
   let downs = 0;
+  let downAt = 0;
+  let tookAt: number | undefined;
   /** Each side's requisition, by team, and the matches begun on the page (the enemy's pick moves on with them). */
   let forces: Force[] = [DEFAULT_FORCE, DEFAULT_FORCE];
   let matches = 0;
@@ -92,9 +95,8 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   let upNow = [0, 0];
   /** The match's end, from its last tick, while the end screen shows. */
   let result: Result | undefined;
-  /** Each side's reinforcement points, the drops under way, and the reinforcements each bought. */
+  /** Each side's reinforcement points and the reinforcements each bought (the drops: drops.ts). */
   const bank = [0, 0];
-  let drops: Drop[] = [];
   const bought = [0, 0];
   /** The enemies each side sees through the fog (fog.ts), looked at every FOG_EVERY seconds. */
   let fog: Set<number>[] = [new Set(), new Set()];
@@ -175,10 +177,11 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     }
     held.fill(0);
     downs = 0;
+    tookAt = undefined;
     // The points the requisition left unspent are the bank at the drop.
     forces.forEach((force, t) => (bank[t] = shops[t].budget - costOfForce(force, shops[t].kinds)));
     bought.fill(0);
-    drops = [];
+    reinforce.reset();
     winner = -1;
     played = 0;
     result = undefined;
@@ -309,6 +312,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
       if (p.state.down > 0 || (p.state.ev & EV.RESPAWN && !landed.has(p.info.id))) {
         if (p.info.id === hero && !dead.has(hero)) {
           downs++;
+          downAt = ticks;
         }
         dead.add(p.info.id);
       }
@@ -316,7 +320,10 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
         p.state.down = Math.max(p.state.down, HELD_DOWN);
       }
     }
-    // The hero's class, should his page's profile send another one.
+    if (heroStatus() === 'down' && !possessed) {
+      takeOver();
+    }
+    // The hero's class, should his page's profile send another one (or a takeover give him one).
     const me = hero === undefined ? undefined : byId.get(hero);
     const role = squads.find(s => s.ids.includes(hero!))?.role;
     if (me && role !== undefined && me.info.role !== role) {
@@ -358,92 +365,54 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     }
   };
 
-  /** A squad's fighters down, the reinforcement it may buy. */
   /**
-   * A squad's fighters down and not already in a drop: what a reinforcement brings. A second drop
-   * may follow one under way, so that a squad never counts more than its fighters, those in
-   * flight with them (the main session, 2026-12-20).
+   * Where the hero stands: up; down within the death view ('dying'); down past it with a fighter
+   * of his army up to take over ('down', done at the next tick out of his eyes); or none up.
    */
-  const flying = (sq: Squad) =>
-    new Set(drops.filter(d => d.team === sq.team && d.n === sq.n).flatMap(d => d.ids));
-  const missing = (sq: Squad) => {
-    const on = flying(sq);
-    return sq.ids.filter(id => !alive(id) && !on.has(id));
-  };
-  /** What reinforcing `sq` costs now, its fighters in flight counted up: Infinity, nothing to buy. */
-  const priceOf = (sq: Squad): number =>
-    costOf(
-      sq.ids.length - missing(sq).length,
-      holds(points, sq.team, 'generator'),
-      sq.type,
-      shops[sq.team].kinds,
-    );
-  /**
-   * Buys `sq` its reinforcement when its side can pay: its fighters down land DROP_DELAY seconds
-   * on, at the landing pad with `pad` (or when nearer its goal) if its side holds it, else at the
-   * side's landing zone. Whether it was bought.
-   */
-  const buy = (sq: Squad, pad = false): boolean => {
-    const cost = priceOf(sq);
-    if (!(cost <= bank[sq.team])) {
-      return false;
+  const heroStatus = (): 'up' | 'dying' | 'down' | 'none' => {
+    const me = hero === undefined ? undefined : byId.get(hero);
+    if (!me || alive(hero!)) {
+      return 'up';
     }
-    const c = sq.command;
-    const goal = c.kind === 'move' || c.kind === 'attack' ? c.at : centreOf(sq, alive);
-    bank[sq.team] -= cost;
-    bought[sq.team]++;
-    drops.push(
-      dropOf(
-        sq.team,
-        sq.n,
-        missing(sq),
-        landsAt(room.world, points, sq.team, goal, pad),
-        ticks,
-        TICK_HZ,
-      ),
-    );
-    return true;
+    if (ticks - downAt < DEATH_VIEW * TICK_HZ) {
+      return 'dying';
+    }
+    return heirOf(squads, hero!, alive, me.state) === undefined ? 'none' : 'down';
   };
-  /**
-   * The drops due this tick: each fighter back on his feet in a spread round the landing spot, his
-   * class's kit at DROP_RANK, the spawn's effect with him (EV.RESPAWN); he joins his squad's order.
-   */
-  const land = () => {
-    const due = drops.filter(d => d.due <= ticks);
-    if (!due.length) {
+  /** The hero takes over his heir's body (takeover.ts); the fighter lies where he fell. */
+  const takeOver = () => {
+    const me = byId.get(hero!)!;
+    const heir = heirOf(squads, hero!, alive, me.state);
+    const p = heir === undefined ? undefined : byId.get(heir);
+    if (!p) {
       return;
     }
-    drops = drops.filter(d => d.due > ticks);
-    for (const d of due) {
-      const sq = squads.find(q => q.team === d.team && q.n === d.n);
-      // Out of the dropship at the ramp's foot (dropship/land.ts), never under its hull.
-      const places = dropLanding(room.world, d.at, d.team).places;
-      d.ids.forEach((id, k) => {
-        const p = byId.get(id);
-        if (!p || alive(id)) {
-          return;
-        }
-        dead.delete(id);
-        landed.add(id);
-        respawn(p.state, room.world, p.info.team, room.kit(p));
-        Object.assign(p.state, {
-          x: places[k][0],
-          y: places[k][1],
-          z: places[k][2],
-          vx: 0,
-          vy: 0,
-          vz: 0,
-        });
-        armOne(p);
-        // A squad that holds: the newcomer holds by his mates, or where he landed.
-        const c = sq?.command;
-        if (c?.kind === 'hold') {
-          c.spots.set(id, centreOf(sq!, q => (q === id ? undefined : alive(q))) ?? places[k]);
-        }
-      });
-    }
+    swapBodies(me, p, squads);
+    reinforce.swap(hero!, p.info.id);
+    dead.delete(hero!);
+    dead.add(p.info.id);
+    heroBot = new Bot(hero!, SKILL);
+    tookAt = ticks;
+    room.roster();
     refresh();
   };
+
+  const reinforce = createDrops({
+    room,
+    squads: () => squads,
+    points: () => points,
+    shops: () => shops,
+    alive,
+    byId: () => byId,
+    dead,
+    landed,
+    bank,
+    bought,
+    ticks: () => ticks,
+    armOne,
+    refresh,
+  });
+  const { missing, priceOf, buy, land } = reinforce;
 
   const { takeCover, settle } = createSettle({
     room,
@@ -554,7 +523,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     bank: () => bank,
     income: (team: number) => incomeOf(team, points),
     /** The drops under way, and the seconds till each lands. */
-    drops: () => drops.map(d => ({ ...d, left: (d.due - ticks) / TICK_HZ })),
+    drops: () => reinforce.list().map(d => ({ ...d, left: (d.due - ticks) / TICK_HZ })),
     bought: () => bought,
     /** Whether `team` sees fighter `id`: its own, or an enemy out of the fog (fog.ts). */
     sees: (team: number, id: number) => byId.get(id)?.info.team === team || fog[team].has(id),
@@ -574,6 +543,9 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     kindOf: (sq: Squad) => shops[sq.team].kinds[sq.type],
     /** The times the hero went down this match. */
     heroDowns: () => downs,
+    heroStatus,
+    /** Seconds since the last takeover (undefined: none this match). */
+    sinceTakeover: () => (tookAt === undefined ? undefined : (ticks - tookAt) / TICK_HZ),
     points: () => points,
     held: () => held,
     winner: () => winner,

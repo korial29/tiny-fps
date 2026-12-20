@@ -178,3 +178,11 @@ export const HELD_DOWN = 30;
 export const POINTS: Partial<Record<string, Vec3[]>> = {
   highline: [RELAY_AT, PLANT_AT, PAD_AT],
 };
+
+/**
+ * The hero's takeover (the main session, 2026-12-20, after the user's play: a dead hero never came
+ * back): no resurrection, but once DEATH_VIEW seconds of the death view are over the player takes
+ * the nearest fighter of his army up (his squad first, takeover.ts). The Tab button (tab.ts) blinks
+ * TAKEOVER_BLINK seconds after each takeover.
+ */
+export const [DEATH_VIEW, TAKEOVER_BLINK] = [2, 5];

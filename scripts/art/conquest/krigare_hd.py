@@ -8,7 +8,7 @@ coordinates doubled), lit as one scene:
   bounce from the dark stands on the other, a soft shadow thrown towards us;
 - the stands sink into a violet haze with height, the arena darkens away from the light;
 - the hunters are traced from the game's captures at full size, each material its own: raspberry
-  lacquer that shines, steel masks with red eyes, netted hide, dark cloth;
+  lacquer that shines, steel masks with dark eye slits, netted hide, dark cloth;
 - the Dictator is modelled at full size (dictator_hd.py): a human face lit from his halo behind;
 - the stands and their crowd are drawn at full size (arena_hd.py, 2026-12-19), no longer the
   480 x 180 crowd doubled; the chief's raised claw is a lacquered gauntlet, its blades running out
@@ -28,9 +28,14 @@ W, H = 960, 360
 BEAMS = (((208, 320), 200), ((736, 320), 336))  # each beam's foot and width there
 POOLS = ((208, 348, 88), (736, 312, 136))  # where they strike the sand, and their reach
 # The hunters' eyes: too few pixels to survive a median cut, so kept in the palette as they are.
-EYES = ('#ff4a64', '#c41e50', '#5a0a24')
+# Dark slits in the steel masks, no longer red and glowing (the user, 2026-12-20: "supprimer les
+# yeux rouges du hunter"): the slit's depth, the shadow round it, the steel lip's lit lower edge.
+EYES = ('#050306', '#16121a', '#4a4c58')
 EYE = [(0, 0, EYES[0]), (1, 0, EYES[0]), (-1, 0, EYES[1]), (2, 0, EYES[1]), (0, -1, EYES[1]), (1, -1, EYES[1]),
        (0, 1, EYES[2]), (1, 1, EYES[2])]
+# The red the eyes kept in the palette, kept on for the lacquer that snapped to it (its highlights
+# and shades), so the armour's colour does not move with the eyes.
+LACQUER_KEEP = ('#ff4a64', '#c41e50', '#5a0a24')
 
 # Each material: dark, middle and light colour, how the capture's luma maps onto them (gain), and
 # where its shine starts (luma over it goes towards white).
@@ -155,4 +160,4 @@ def intro_krigare():
     gauntlet(c, fist, along)
     king(c, CX * 2, 12)
     motes(c, cover, BEAMS, rnd)
-    return Picture(quantise(np.clip(c, 0, 1), keep=EYES + ('#fff8e0',) + SKIN_KEEP))
+    return Picture(quantise(np.clip(c, 0, 1), keep=EYES + LACQUER_KEEP + ('#fff8e0',) + SKIN_KEEP))

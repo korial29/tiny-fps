@@ -9,8 +9,8 @@ after three rejected 3/4 versions). The composition of the 480 x 180 portrait, c
   dislocated). Its materials are the Krigare intro's (krigare_hd.py): raspberry lacquer that
   shines, a steel mask, netted hide, dark cloth.
 - His face is the mask, the band's own: a steel dome with its sheen and old scratches, the eyes
-  behind its slits alive (the HUD Hunter's glowing eyes, 2026-12-20): a raspberry iris, a dark
-  pupil and a catchlight; his locks fall on both sides in strands ringed with bone.
+  behind its slits dark and deep (the user, 2026-12-20: "supprimer les yeux rouges du hunter",
+  replacing the glowing raspberry irises of the same day); his locks fall on both sides in strands ringed with bone.
 - One lacquered gauntlet is raised with its claw, three straight parallel blades from its knuckles
   (krigare_hd.blades); the
   other hand rests as a fist on the hide map pinned to the table (fists, not open hands).
@@ -24,7 +24,7 @@ import numpy as np
 from .advisor_hd import H, W, blendm, dot, glow, lit_trace, noise, quantise_soft
 from .brief_kit import THEIRS
 from .dictator_hd import ramp
-from .krigare_hd import EYES, MATERIALS, blades
+from .krigare_hd import EYES, LACQUER_KEEP, MATERIALS, blades
 from .realism import Picture, blur, edge, grid, hexf, selout
 
 EDGE = 284  # the table's far edge
@@ -409,17 +409,19 @@ def chest(c):
 
 
 def eyes(c):
-    """His eyes behind the mask's slits, alive: each a dark socket, the raspberry iris glowing
-    from within, a dark pupil, a catchlight from the torch on its side."""
+    """The eye slits in his steel mask, dark and deep, no longer red and glowing (the user,
+    2026-12-20: "supprimer les yeux rouges du hunter"): the socket's shade round each, the slit's
+    depth black, the steel lip under it catching a faint edge of light, at most a dim speck of the
+    torch on its side."""
+    y, x = grid(H, W)
     for s, (ex, ey) in ((-1, (FX + 190, FY + 74)), (1, (FX + 219, FY + 74))):
-        y, x = grid(H, W)
         sock = np.hypot((x - ex) / 9, (y - ey) / 3.6) < 1
-        c[sock] = c[sock] * 0.25
-        iris = np.hypot((x - ex) / 3.6, (y - ey) / 2.6) < 1
-        c[iris] = ramp(0.75 - (y - ey + 2) / 6, ('#5a0a24', '#c41e50', '#ff4a64', '#ffb0c0'))[iris]
-        c[(np.abs(x - ex) < 0.8) & (np.abs(y - ey) < 1.8)] = hexf('#1a0008')
-        dot(c, ex + s * 2, ey - 1, '#fff4f0')
-        glow(c, ex, ey, 6, np.array([1.0, 0.25, 0.4]), 0.25)
+        c[sock] = c[sock] * 0.3
+        slit = np.hypot((x - ex) / 6.5, (y - ey) / 1.6) < 1
+        c[slit] = hexf('#050306')
+        rim = (np.hypot((x - ex) / 7.5, (y - ey - 1.6) / 1.6) < 1) & ~slit & (y > ey)
+        c[rim] = c[rim] * 0.4 + hexf('#6c6e7c') * 0.6
+        dot(c, ex + s * 3, ey, '#2a2a34', 0.8)  # the torch's dim speck deep in the slit
 
 
 def locks(c, body):
@@ -506,4 +508,4 @@ def advisor_krigare():
     # The claw: three blades out of the knuckle caps, the gauntlet under them left to be seen.
     blades(c, (knuckles[0], knuckles[1] - 8), (0.0, -1.0), length=100, gap=9)
     return Picture(quantise_soft(np.clip(c, 0, 1), body & (np.abs(np.arange(W) - 480) < 60)[None, :] & (np.arange(H) < FY + 130)[:, None],
-                                 keep=EYES + RASP[1:] + PLATE + BONE[2:] + ('#b8400c', '#f08a1c', '#ffd060', '#fff4f0', '#2a2a34', '#4a4c58', '#6c6e7c', '#9a9caa', '#c8cad6')))
+                                 keep=EYES + LACQUER_KEEP + RASP[1:] + PLATE + BONE[2:] + ('#b8400c', '#f08a1c', '#ffd060', '#fff4f0', '#2a2a34', '#4a4c58', '#6c6e7c', '#9a9caa', '#c8cad6')))

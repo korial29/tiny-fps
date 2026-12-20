@@ -176,9 +176,19 @@ the roles once a tick (`landSquad()`):
   back door (`BunkerDef.door`) in straight steps (`exitOf()`), and no holder's spot lies inside
   a bunker or on its roof.
 
-Measured on six 8-minute bot-only matches before the botmatch run: a bunker fell in every first
-round, about a minute in. The summit was never taken: about 2 attackers reach it against about
-2.5 defenders in the zone, who respawn 5 s and about 25 m away.
+- **Summit balance** (2026-12-20, the main session on the user's delegation). Before this change
+  the summit was never taken: about 2 attackers reached it against about 2.5 defenders in the
+  zone, who came back 5 s later and about 25 m away. Two rules now help the attackers:
+  - A fallen bunker is the attackers' forward spawn. From the next wave on, the dead come back at
+    its seats (`BunkerDef.forward`) instead of the barges. When both bunkers fell, the waves take
+    them in turn.
+  - Once the summit is unlocked, a downed defender stays down `DEFEND_LATE` (8 s) instead of 5 s.
+
+  Measured on 12 bot-only 8-minute matches (`BOTMATCH_MAP=landfall BOTMATCH_MODE=assault
+  BOTMATCH_MINUTES=8 BOTMATCH=12 npm run botmatch`). Only the first round ends within 8 minutes.
+  - A bunker fell in 12 of 12 rounds.
+  - The summit fell in 4 of 12 rounds, at 312 to 353 s of the 360.
+  - No bot was stuck.
 
 ## Pull requests, in order
 

@@ -63,12 +63,14 @@ interface Tally {
   progress: number;
   /**
    * The landing: its rounds played to their end, those in which the attackers took a bunker and
-   * those in which they took the summit; and the times a bot on its feet, on no barge and at no gun,
-   * stood STUCK ticks within a metre (issue #965: none more than 10 s).
+   * those in which they took the summit, and the seconds into those rounds they took it, summed;
+   * and the times a bot on its feet, on no barge and at no gun, stood STUCK ticks within a metre
+   * (issue #965: none more than 10 s).
    */
   landRounds: number;
   bunkerRounds: number;
   summitRounds: number;
+  summitSeconds: number;
   stuck: number;
 }
 
@@ -153,6 +155,7 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
     landRounds: 0,
     bunkerRounds: 0,
     summitRounds: 0,
+    summitSeconds: 0,
     stuck: 0,
   };
   // The landing's rounds counted so far in this match (a new match starts again at 0).
@@ -190,6 +193,7 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
         t.landRounds++;
         t.bunkerRounds += a.fell[counted] > 0 ? 1 : 0;
         t.summitRounds += a.took[counted] === NONE ? 0 : 1;
+        t.summitSeconds += a.took[counted] === NONE ? 0 : a.took[counted] / TICK_HZ;
       }
     }
     for (const p of players) {

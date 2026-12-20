@@ -130,7 +130,9 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   /** The definition of `key` played in `played` with the seed `drawn`: the page's own (`def`) where it is given, else MAPS'. */
   const defOf = (key: string, played?: GameMode, drawn?: number) =>
     looked(
-      opts.def && drawn === undefined && key === mapKey(opts.map) ? opts.def : mapOf(key, played, drawn),
+      opts.def && drawn === undefined && key === mapKey(opts.map)
+        ? opts.def
+        : mapOf(key, played, drawn),
     );
   const mount = (): void => {
     const n = ++mounts;

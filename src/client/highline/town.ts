@@ -22,10 +22,9 @@ export const town = (world: World): { base: number[]; detail: Detail | undefined
   const drawn = city(world);
   const n = world.def.brushes.length;
   // Highline's ledges are drawn cased as air-conditioning plant (highline/plant.ts).
-  const cased: World =
-    detailed(world.def)
-      ? { ...drawn, def: { ...drawn.def, brushes: encase(drawn.def.brushes, world.def.floor) } }
-      : drawn;
+  const cased: World = detailed(world.def)
+    ? { ...drawn, def: { ...drawn.def, brushes: encase(drawn.def.brushes, world.def.floor) } }
+    : drawn;
   const d = dress(world, drawn, n, palette(drawn), false);
   const f = dress(world, drawn, n, palette(drawn), true);
   // What the simple program cannot draw (a grate) goes back with the rest.

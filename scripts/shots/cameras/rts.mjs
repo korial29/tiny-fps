@@ -6,7 +6,8 @@
 // A ref without the buildings draws the bare roofs: the before.
 const free = (eye, at, fov = 50) => ({ eye, at, fov });
 /** An eye `h` metres over `at`, pitched `deg` down, from red's side (+z). */
-const over = (at, h, deg = 50) => free([at[0], at[1] + h, at[2] + h / Math.tan((deg * Math.PI) / 180)], at);
+const over = (at, h, deg = 50) =>
+  free([at[0], at[1] + h, at[2] + h / Math.tan((deg * Math.PI) / 180)], at);
 
 export default {
   kind: 'map',

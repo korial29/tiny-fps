@@ -2,6 +2,7 @@ import { mapKey, mapOf } from '../../shared/maps';
 import { generator } from '../../shared/gen/registry';
 import { loadGenerators } from '../../shared/gen/load';
 import { modeOf } from '../../shared/mode';
+import type { GameMode } from '../../shared/mode';
 import { isSurvival, looked, setLook } from '../survival/look';
 import { brood, loadBrood, withBrood } from '../survival/kit';
 import { parseText } from '../../shared/protocol/text';
@@ -126,6 +127,11 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   let mounts = 0;
   /** The generators' chunk failed to load: a seed's match plays the hand-made map (mapOf()). */
   let ungenerated = false;
+  /** The definition of `key` played in `played` with the seed `drawn`: the page's own (`def`) where it is given, else MAPS'. */
+  const defOf = (key: string, played?: GameMode, drawn?: number) =>
+    looked(
+      opts.def && drawn === undefined && key === mapKey(opts.map) ? opts.def : mapOf(key, played, drawn),
+    );
   const mount = (): void => {
     const n = ++mounts;
     // A map drawn from a seed waits for the generators' chunk (shared/gen/registry.ts), the
@@ -153,7 +159,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     const played = mode;
     const drawn = seed;
     const progress = ranked;
-    const loader = createLoader(container, looked(mapOf(key, played, drawn)));
+    const loader = createLoader(container, defOf(key, played, drawn));
     let live: Scene | undefined;
     /** What the scene is told before it starts: the last roster, then all that comes meanwhile. */
     const early: { data: string | ArrayBuffer }[] = told ? [{ data: told }] : [];
@@ -189,7 +195,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         () => !live,
       );
     };
-    const came = decor(looked(mapOf(key, played, drawn)));
+    const came = decor(defOf(key, played, drawn));
     if (came instanceof Promise) {
       void came.then(got, () => got(BARE));
     } else {
@@ -203,7 +209,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         armed = true;
         // Survival's crawlers and zombies too, before its first wave.
         withMode(() => {
-          const def = looked(mapOf(key, played, drawn));
+          const def = defOf(key, played, drawn);
           stepwise(
             [
               ...warmSteps(buildOf(picked ?? {}, def), false, def),
@@ -243,6 +249,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         progress,
         opts.pacing !== false,
         opts.xpBonus,
+        drawn === undefined && key === mapKey(opts.map) ? opts.def : undefined,
       );
       // The game first in its container, the loading screen over it.
       container.append(loader.el);
@@ -326,7 +333,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   const lobby = opts.cast
     ? createLobby(
         container,
-        looked(mapOf(map, mode, seed)),
+        defOf(map, mode, seed),
         c => {
           picked = c;
           // Start goes straight into the game, not to the pause menu: its click (or Enter) is the

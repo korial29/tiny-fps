@@ -84,10 +84,7 @@ export const GENSET: Box = [
   [56.6, DAIS + 2.3, 122],
 ];
 export const GENSET_ON: Box = [GENSET[0], [54, GENSET[1][1], GENSET[1][2]]];
-export const GENSET_OUT: Box = [
-  [54, PLAZA, GENSET[0][2]],
-  GENSET[1],
-];
+export const GENSET_OUT: Box = [[54, PLAZA, GENSET[0][2]], GENSET[1]];
 /** Its exhaust stack at the far end, up past the canopy's top (21.9). */
 export const STACK: Box = [
   [55.7, DAIS + 2.3, 121.0],

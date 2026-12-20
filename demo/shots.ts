@@ -158,10 +158,10 @@ const mapDef =
             : MAPS[mapKey];
 /**
  * The tactics demo's buildings (demo/rts/buildings/), with `rts` on Highline, where the tree has
- * them (a ref from before draws the bare roofs): put into Highline's definition before its world.
+ * them (a ref from before draws the bare roofs): Highline's definition with them, of its own.
  */
 const [rtsBrushes] = Object.values(
-  import.meta.glob<{ installBuildings: (def: typeof mapDef) => () => void }>(
+  import.meta.glob<{ withBuildings: (def: typeof mapDef) => typeof mapDef }>(
     './rts/buildings/brushes.ts',
     { eager: true },
   ),
@@ -172,12 +172,11 @@ const [rtsMesh] = Object.values(
     { eager: true },
   ),
 );
-if (cfg.rts && mapDef === MAPS.highline) {
-  rtsBrushes?.installBuildings(mapDef);
-}
+const shotDef =
+  cfg.rts && mapDef === MAPS.highline && rtsBrushes ? rtsBrushes.withBuildings(mapDef) : mapDef;
 const rtsDraw =
   cfg.rts && rtsMesh ? (v: Out) => rtsMesh.drawBuildings(v, cfg.owners ?? [0, -1, 1]) : undefined;
-const world = played ? withKit(yard, mapDef) : build(mapDef);
+const world = played ? withKit(yard, shotDef) : build(shotDef);
 const rd = createRenderer(canvas, world, await decor(world.def));
 /** The landing's bunker guns (Fly.gun), on a map with its places. */
 const guns = world.def.assault && createGunShots(world);

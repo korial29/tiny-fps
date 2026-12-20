@@ -158,6 +158,12 @@ export interface WorldDef {
    */
   jumps?: { from: Vec3; legs: Leg[] }[];
   /**
+   * The hand-made map this one is, with pieces added to its brushes: the tactics demo's buildings
+   * on Highline's control points (demo/rts/buildings/, 2026-12-20). The bots' routes (nav/build.ts)
+   * and Highline's dressing (client/highline/) take it as that map (ownOf()). Absent: its own.
+   */
+  of?: WorldDef;
+  /**
    * The routes of a generated map (gen/), as Highline's (routes/highline.ts): by route, chains of
    * legs from a point, both teams' and both ways. The bots' mesh links each as its route's
    * (nav/build.ts), so a team's bots spread over them. Absent: none.
@@ -246,6 +252,9 @@ export const vestsOf = (w: World): Vec3[] => (w.ranked ? [] : (w.def.vests ?? []
 
 /** The teams' racks of `w`, as TeamDef has them: none in a ranked room. */
 export const racksOf = (w: World): readonly TeamDef[] => (w.ranked ? [] : w.def.teams);
+
+/** The hand-made map a definition is (WorldDef.of), else the definition itself. */
+export const ownOf = <D extends Pick<WorldDef, 'of'>>(def: D): D | WorldDef => def.of ?? def;
 
 export const build = (def: WorldDef, cell = CELL): World => {
   const grid = new Map<number, number[]>();

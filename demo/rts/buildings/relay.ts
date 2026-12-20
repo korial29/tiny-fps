@@ -96,7 +96,11 @@ export const relay = (out: number[]) => {
       7,
     );
     // The feed horn on its strut before the dish.
-    const along = (k: number): Vec3 => [at[0] + f[0] * k * r, at[1] + f[1] * k * r, at[2] + f[2] * k * r];
+    const along = (k: number): Vec3 => [
+      at[0] + f[0] * k * r,
+      at[1] + f[1] * k * r,
+      at[2] + f[2] * k * r,
+    ];
     bar(out, along(0.15), along(0.75), 0.05, DARK_RGB);
   }
   // The shed: walls of steel plate, a roof slab over them, a door toward the point, the air
@@ -198,7 +202,13 @@ export const relay = (out: number[]) => {
     DARK_RGB,
   );
   const leg = corners(FOOT)[0];
-  bar(out, [leg[0] + 0.1, FOOT, leg[2] + 0.2], [leg[0] + 0.1, ROOF + 7.9, leg[2] + 0.2], 0.05, DARK_RGB);
+  bar(
+    out,
+    [leg[0] + 0.1, FOOT, leg[2] + 0.2],
+    [leg[0] + 0.1, ROOF + 7.9, leg[2] + 0.2],
+    0.05,
+    DARK_RGB,
+  );
 };
 
 /** The holder's colour: the beacon on the whip and one under the top deck, and the shed's roof painted. */

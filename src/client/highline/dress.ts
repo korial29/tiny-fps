@@ -3,6 +3,7 @@
 // ledges dressed as air-conditioning plant (plant.ts). The
 // map itself is bevelled by bevel.ts.
 import { HIGHLINE } from '../../shared/map';
+import { ownOf } from '../../shared/world';
 import type { Brush, World, WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { STRIDE } from '../mesh';
@@ -85,7 +86,8 @@ export const plain = (v: Out, full: Out): number[] => {
 };
 
 /** A map with Highline's detail: Highline itself. */
-export const detailed = (def: Pick<WorldDef, 'brushes'>) => def.brushes === HIGHLINE.brushes;
+export const detailed = (def: Pick<WorldDef, 'brushes' | 'of'>) =>
+  (ownOf(def) as Pick<WorldDef, 'brushes'>).brushes === HIGHLINE.brushes;
 
 /**
  * The detail of `world` drawn as `drawn` (city(), its first `n` brushes the map's, then the

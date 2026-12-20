@@ -1,20 +1,18 @@
-import { afterAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ROUTES, flyTrip } from '../../../src/client/maps/report/routes';
 import { MAPS } from '../../../src/shared/maps';
-import { build } from '../../../src/shared/world';
+import { build, ownOf } from '../../../src/shared/world';
 import { problems as pickupProblems } from '../../../test/pickups';
 import { POINT_R } from '../data';
-import { boxes, installBuildings } from './brushes';
+import { boxes, tacticsOf } from './brushes';
 import { RELAY_AT, PAD_AT, PLANT_AT } from './data';
 import { fixedParts, ownerParts } from './mesh';
 
-const def = MAPS.highline;
-const own = def.brushes.length;
+const highline = MAPS.highline;
+const own = highline.brushes.length;
+const def = tacticsOf(highline);
 
 describe('the control points’ buildings', () => {
-  const restore = installBuildings(def);
-  afterAll(restore);
-
   it('adds ghost brushes alone, into no brush of the map’s', () => {
     const added = def.brushes.slice(own);
     expect(added).toHaveLength(boxes().length);
@@ -47,13 +45,14 @@ describe('the control points’ buildings', () => {
     }
   });
 
-  it('puts Highline back as it was', () => {
-    const packs = def.packs;
-    restore();
-    expect(def.brushes).toHaveLength(own);
-    expect(def.packs).toContainEqual([48, 21.2, 68]);
-    installBuildings(def);
-    expect(def.packs).not.toBe(packs);
+  it('leaves Highline itself untouched, and is Highline to the bots’ routes and the dressing', () => {
+    expect(highline.brushes).toHaveLength(own);
+    expect(highline.packs).toContainEqual([48, 21.2, 68]);
+    expect(highline.of).toBeUndefined();
+    expect(def).not.toBe(highline);
+    expect(ownOf(def)).toBe(highline);
+    expect(tacticsOf(highline)).toBe(def);
+    expect(def.brushes.slice(0, own)).toEqual(highline.brushes);
   });
 
   it('builds the fixed parts once and the lights in each holder’s colour', () => {

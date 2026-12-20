@@ -9,6 +9,7 @@ import { UP, flip } from '../routes/highline';
 import { leap, mirror } from '../routes/legs';
 import type { Leg } from '../routes/legs';
 import { SERAPH, ZED as SERAPH_ZED } from '../seraph';
+import { ownOf } from '../world';
 import type { World } from '../world';
 import type { Nav, Vec3 } from './types';
 import { HIGH_ROAD, LEAP, PACE, PORTAL, TRICK } from './constants';
@@ -112,7 +113,7 @@ const build = (w: World, climbs: boolean): Nav => {
       }
     });
   }
-  if (w.def === HIGHLINE) {
+  if (ownOf(w.def) === HIGHLINE) {
     const [red] = w.def.teams;
     for (const f of [(l: Leg) => l, flip]) {
       const z = (p: Vec3): Vec3 => (f === flip ? [p[0], p[1], 240 - p[2]] : p);

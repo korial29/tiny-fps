@@ -25,7 +25,7 @@ import type { Box, Rts } from './camera';
 import type { Overlay } from './marks';
 import { createControl } from './control';
 import { createVoices } from './voices';
-import { installBuildings } from './buildings/brushes';
+import { tacticsOf } from './buildings/brushes';
 import { drawBuildings } from './buildings/mesh';
 import {
   BASES_MARGIN,
@@ -55,13 +55,10 @@ import type { Conn, SocketLike } from '../../src/shared/types';
 
 const q = new URLSearchParams(location.search);
 const map = mapKey(q.get('map') ?? undefined);
-// Highline's control points are buildings on this page alone (buildings/, lot 2, 2026-12-20): they
-// go into Highline's definition before the room and the game build their worlds from it, so the
-// host and the prediction collide with the same brushes; every other page keeps the map's own.
-if (map === 'highline') {
-  installBuildings(MAPS.highline);
-}
-const def = MAPS[map];
+// Highline's control points are buildings on this page alone (buildings/, lot 2, 2026-12-20): a
+// definition of their own, handed to the room and to the game, so the host and the prediction
+// collide with the same brushes; Highline itself, every other page's, is left as it is.
+const def = map === 'highline' ? tacticsOf(MAPS.highline) : MAPS[map];
 /** The fights' level: the flags' mean height. */
 const level = (def.teams[0].base[1] + def.teams[1].base[1]) / 2;
 /** Where the target may go: the brushes' box within the bases' box widened (the sea and the street stay out). */
@@ -97,7 +94,7 @@ const room = new Room({
   botSkill: 4,
   scoreLimit: WIN_HOLD,
   timeLimit: MATCH_TIME,
-});
+}, def);
 const human = () => room.players().find(p => !p.bot);
 const tactics = createTactics(room, map);
 // The tactics layer runs after each of the room's ticks.
@@ -293,7 +290,7 @@ const begin = async () => {
   room.connect(me);
   room.start();
   const box = document.getElementById('game')!;
-  tinyFps(box, { name: 'hero', map, mode: 'ctf', cast: false, voices: false, socket: sock });
+  tinyFps(box, { name: 'hero', map, def, mode: 'ctf', cast: false, voices: false, socket: sock });
   setTimeout(() => sock.onopen?.());
   // The lock (perf-probe's, granted at once) as soon as the game's canvas exists: no pause menu.
   const canvas = () => {

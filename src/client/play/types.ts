@@ -1,3 +1,4 @@
+import type { WorldDef } from '../../shared/world';
 import type { Result } from '../../shared/protocol/text';
 import type { GameMode } from '../../shared/mode';
 import type { PlayerInfo, SocketLike } from '../../shared/types';
@@ -19,6 +20,12 @@ export interface TinyFpsOptions {
    * it: the host picks it.
    */
   map?: string;
+  /**
+   * A definition played in place of `map`'s own, for that key alone and without a seed: a page's
+   * variant of a map (the tactics demo's Highline with its buildings, demo/rts/, 2026-12-20). The
+   * host's room must play the same one (Room's `def`) so the prediction agrees. Absent: MAPS'.
+   */
+  def?: WorldDef;
   /**
    * The seed of a generated variant of the map (Rules.seed, gen/): the conquest's lesser
    * territories. The roster's word wins, as for the map.

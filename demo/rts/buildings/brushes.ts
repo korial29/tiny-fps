@@ -73,19 +73,24 @@ export const buildingBrushes = (): Brush[] =>
   }));
 
 /**
- * Puts the buildings into Highline's own definition, in place: its brushes' list gets theirs and
- * its pack under the deck moves (PACK_ON). In place, not a copy, because the bots' mesh (nav/build.ts
- * `w.def === HIGHLINE`, its routes' links) and the city's dressing (highline/dress.ts
- * `def.brushes === HIGHLINE.brushes`) know Highline by identity. Only the tactics page (main.ts)
- * and the shots page with `rts` call it, before any world is built; a test calls the returned
- * function to put Highline back.
+ * Highline with the buildings: a definition of its own (`of` Highline, so the bots' routes and the
+ * city's dressing take it as Highline, world.ts ownOf()), its brushes Highline's and theirs, its
+ * pack under the deck moved (PACK_ON). Highline itself is left as it is: the tactics page hands
+ * this one to its room and its game (main.ts), the shots page with `rts` builds it (shots.ts).
  */
-export const installBuildings = (def: WorldDef): (() => void) => {
-  const [n, packs] = [def.brushes.length, def.packs];
-  def.brushes.push(...buildingBrushes());
-  def.packs = packs?.map(p => (p.every((v, i) => v === PACK_UNDER[i]) ? [...PACK_ON] : p));
-  return () => {
-    def.brushes.length = n;
-    def.packs = packs;
-  };
+export const withBuildings = (def: WorldDef): WorldDef => ({
+  ...def,
+  of: def,
+  brushes: [...def.brushes, ...buildingBrushes()],
+  packs: def.packs?.map(p => (p.every((v, i) => v === PACK_UNDER[i]) ? [...PACK_ON] : p)),
+});
+
+const built = new WeakMap<WorldDef, WorldDef>();
+/** withBuildings() of `def`, built once: one identity for the room, the game and the tests. */
+export const tacticsOf = (def: WorldDef): WorldDef => {
+  let out = built.get(def);
+  if (!out) {
+    built.set(def, (out = withBuildings(def)));
+  }
+  return out;
 };

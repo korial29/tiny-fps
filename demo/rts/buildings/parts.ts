@@ -13,7 +13,13 @@ import type { Box } from './data';
 const LIGHT = 1;
 
 /** The plan of (x0, z0)..(x1, z1) with its four corners cut by `c`, round it. */
-export const cut = (x0: number, z0: number, x1: number, z1: number, c: number): [number, number][] => [
+export const cut = (
+  x0: number,
+  z0: number,
+  x1: number,
+  z1: number,
+  c: number,
+): [number, number][] => [
   [x0 + c, z0],
   [x1 - c, z0],
   [x1, z0 + c],

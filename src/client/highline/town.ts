@@ -1,4 +1,3 @@
-import { HIGHLINE } from '../../shared/map';
 import type { World } from '../../shared/world';
 import type { Detail } from '../render/detail/detail';
 import { level, palette } from '../render/level';
@@ -24,7 +23,7 @@ export const town = (world: World): { base: number[]; detail: Detail | undefined
   const n = world.def.brushes.length;
   // Highline's ledges are drawn cased as air-conditioning plant (highline/plant.ts).
   const cased: World =
-    world.def.brushes === HIGHLINE.brushes
+    detailed(world.def)
       ? { ...drawn, def: { ...drawn.def, brushes: encase(drawn.def.brushes, world.def.floor) } }
       : drawn;
   const d = dress(world, drawn, n, palette(drawn), false);

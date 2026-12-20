@@ -8,6 +8,7 @@ import type { Scene } from './types';
 import { AIRS } from '../sfx/air';
 import { songOf } from '../sfx/songs/songs';
 import { build, racksOf } from '../../shared/world';
+import type { WorldDef } from '../../shared/world';
 import { nextLook, onLook, pixelOn } from '../options/pixel';
 import { aa, onAa } from '../options/aa';
 import { createAudio } from '../sfx/audio';
@@ -81,6 +82,8 @@ export const play = (
   paced = true,
   /** The win streak bonus on the XP of a won match (TinyFpsOptions.xpBonus). */
   xpBonus = 0,
+  /** The page's own definition of the map played (TinyFpsOptions.def), else MAPS'. */
+  def?: WorldDef,
 ): Scene => {
   const wrap = document.createElement('div');
   const root = wrap.attachShadow({ mode: 'open' });
@@ -110,7 +113,7 @@ export const play = (
     ranked,
   );
 
-  const world = build(looked(mapOf(key, lookMode(), seed)));
+  const world = build(looked(def ?? mapOf(key, lookMode(), seed)));
   if (ranked) {
     world.ranked = true;
   }

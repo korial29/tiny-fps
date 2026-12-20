@@ -96,5 +96,11 @@ export const FLIGHT = {
  * land.ts), and how far its skids' floor may step (metres) for it to set down there.
  */
 export const [BEHIND, LEVEL_TO] = [10, 0.25];
+/**
+ * On a map with a sea (Landfall's generated variants, lot 5, 2026-12-20, the main session: the
+ * ship never sets down in the water nor at its edge): the metres its skids, its ramp's lip and its
+ * squad's places stand over the water's surface at least (WorldDef.water).
+ */
+export const DRY_BY = 0.5;
 /** How far past the ramp's lip the squad's first pair stands (land.ts). */
 export const FOOT_OUT = 0.8;

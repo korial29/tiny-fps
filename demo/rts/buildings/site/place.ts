@@ -27,10 +27,15 @@ export interface Site {
   cleared: number[];
   /** On a map with relief (relief.ts), the slab each stands on, in POINTS' order: B's a deck across the rille. */
   slabs?: Box[];
+  /** On a map with a sea (relief.ts): B's slab a concrete plinth as A's and C's, no rille to deck. */
+  plinths?: true;
+  /** On a map with a sea, the steps round the slabs down to the sand (relief.ts Slab.steps). */
+  steps?: Box[];
   /**
    * The points standing bare, no building on them, by index (Seraphfall's partial sites, the main
    * session, 2026-12-20: where B finds no room, A and C stand and B is a bare point, its bonus off;
-   * its `placed` is the bare spot, at the floor).
+   * its `placed` is the bare spot, at the floor). On a map with a sea (Landfall, the main session,
+   * 2026-12-20) any one of the three, the two that fit standing.
    */
   bare?: number[];
 }

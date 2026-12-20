@@ -25,6 +25,15 @@ import {
   SITE_ITEM,
   SITE_LANE,
   SITE_STEP,
+  OFF_LINE,
+  SEA_SHIFT,
+  B_MORE,
+  SEA_FINALS,
+  BARE_R,
+  BARE_FAR,
+  BARE_SHIFT,
+  BARE_SLIDE,
+  BARE_GRID,
   RELIEF_STEP,
   SLACK,
   FINALS,
@@ -36,7 +45,8 @@ import { withSite } from './apply';
 import { floorAt, groundOf, inside, misfit, offRect, segOff, takenBy } from './ground';
 import type { Ground } from './ground';
 import { grown, pointOf } from './place';
-import { slabOf } from './relief';
+import { dryAround, slabOf } from './relief';
+import { ground } from '../../../../src/shared/relief';
 import type { Slab } from './relief';
 import type { Placed, Site } from './place';
 
@@ -278,30 +288,51 @@ export const siteOf = (
     seen.set(key, got);
     return got;
   };
-  const firstForm = (i: number, spots: [number, number][], turns: number[], n: number) => {
+  // On a sea's map (`pool`) every form's spots are drawn, n in all: their times sort them after.
+  const firstForm = (
+    i: number,
+    spots: [number, number][],
+    turns: number[],
+    n: number,
+    pool = false,
+  ) => {
+    const out: Placed[] = [];
     for (const form of FORMS[i].keys()) {
-      const out: Placed[] = [];
+      if (!pool) {
+        out.length = 0;
+      }
       for (const s of spots) {
         const p = placed(i, form, s, turns);
         if (p && out.push(p) >= n) {
           break;
         }
       }
-      if (out.length) {
-        return out;
+      if (out.length >= (pool ? n : 1)) {
+        return out.slice(0, n);
       }
     }
-    return [];
+    return out;
   };
-  // B on the line, as near the bases' x as it fits; turned 0 or a half turn, its own mirror.
+  // B on the line, as near the bases' x as it fits; turned 0 or a half turn, its own mirror. On a
+  // map with a sea (Landfall, lot 5, 2026-12-20, the main session) a quarter turn too, its length
+  // along the sand's contour between the lanes that cross the line: its point stays on the line,
+  // its times from both sides weighed as any B's.
+  // Off the line too on a sea's map, nearest it first (OFF_LINE): its times weigh it.
+  const offs =
+    def.water === undefined
+      ? [0]
+      : Array.from({ length: 2 * OFF_LINE + 1 }, (_, k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2));
   const bsAll = firstForm(
     1,
-    byAim(
-      xs.map(x => [x, zed]),
-      [red[0], zed],
+    offs.flatMap(d =>
+      byAim(
+        xs.map(x => [x, zed + d]),
+        [red[0], zed + d],
+      ),
     ),
-    [0, 2],
-    PAIRS,
+    def.water === undefined ? [0, 2] : [0, 2, 1, 3],
+    def.water === undefined ? PAIRS : PAIRS * B_MORE,
+    def.water !== undefined,
   );
   // A near AIM of the way from red's base; C as far from blue's landing zone, near A's mirror.
   const zs: number[] = [];
@@ -342,9 +373,11 @@ export const siteOf = (
         const d = off(pa, zones[0]);
         const cs = byAim(
           xs
-            .filter(x => Math.abs(x - pa[0]) <= SHIFT)
+            .filter(x => Math.abs(x - pa[0]) <= (def.water === undefined ? SHIFT : SEA_SHIFT))
             .flatMap(x => zs.map((z): [number, number] => [x, length - z]))
-            .filter(([x, z]) => Math.abs(off([x, 0, z], zones[1]) - d) <= EVEN),
+            .filter(
+              ([x, z]) => def.water !== undefined || Math.abs(off([x, 0, z], zones[1]) - d) <= EVEN,
+            ),
           [pa[0], length - pa[2]],
         );
         // Of TRIES spots that hold C, the fairest.
@@ -379,13 +412,15 @@ export const siteOf = (
     }
     return pairs.sort((u, v) => u.off - v.off);
   };
-  let bs = bsAll.filter(b => {
-    const p = pointOf(1, b);
-    return evenIn([
-      [0, time(0, p), 0],
-      [0, time(1, p), 0],
-    ]);
-  });
+  let bs = bsAll
+    .filter(b => {
+      const p = pointOf(1, b);
+      return evenIn([
+        [0, time(0, p), 0],
+        [0, time(1, p), 0],
+      ]);
+    })
+    .slice(0, PAIRS);
   // No fair spot for B's building: B bare at `bareB`'s spot, A and C standing (Site.bare).
   const bareAt = bs.length ? undefined : bareB?.(g.w);
   const bare = bareAt ? [1] : [];
@@ -395,60 +430,208 @@ export const siteOf = (
   // The first site whose pick-ups find room and that is still fair with the buildings standing;
   // when one is not, its buildings' toll on each way is measured on it and the pairs drawn again:
   // FINALS sites weighed at most.
-  let toll = [
+  const NO_TOLL = [
     [0, 0, 0],
     [0, 0, 0],
   ];
-  let finals = 0;
-  const failed = new Set<string>();
-  const keyOf = (...ps: Placed[]) => ps.map(p => `${p.at} ${p.turn} ${p.form}`).join(' ');
-  // On a relief, a B whose deck turns the ways round it unfairly (the nav's mesh about the rille
-  // is not its own mirror) is dropped for the next on the line.
-  const unfair = new Set<Placed>();
-  while (finals < FINALS) {
-    const pairs = pairsWith(toll);
-    const before = finals;
-    for (const b of bs) {
-      if (unfair.has(b)) {
-        continue;
-      }
-      for (const { a, c } of pairs) {
-        const all: Site['placed'] = [a, b, c];
-        if (failed.has(keyOf(...all))) {
-          continue;
-        }
-        const moves = movesOf(g, all, length, width, bare);
-        if (!moves) {
-          continue;
-        }
-        const site: Site = { placed: all, moves, cleared: clearedOf(def, g, all, length, bare) };
-        if (bare.length) {
-          site.bare = bare;
-        }
-        if (g.w.relief) {
-          site.slabs = all.map(
-            (p, i) => (slabOf(g, i, p.at[0], p.at[2], p.turn, p.form) as Slab).box,
-          );
-        }
-        const points = all.map((p, i) => (bare.includes(i) ? p.at : pointOf(i, p)));
-        const t = timesOn(withSite(def, site), points);
-        if (evenIn(t)) {
-          return site;
-        }
-        toll = t.map((row, team) => row.map((v, i) => v - time(team, points[i])));
-        failed.add(keyOf(...all));
-        if (g.w.relief && !evenIn([0, 1].map(team => [0, t[team][1], 0]))) {
-          unfair.add(b);
-        }
-        finals++;
-        break;
-      }
-      if (finals > before) {
-        break;
+  let toll = NO_TOLL;
+  const overlap = ([a0, a1]: Box, [b0, b1]: Box) =>
+    a0[0] < b1[0] && b0[0] < a1[0] && a0[2] < b1[2] && b0[2] < a1[2];
+  /** Whether the buildings of `all` (but `bare`'s) stand clear of one another. */
+  const apart = (all: Site['placed'], bare: number[] = []) => {
+    const envs = all.flatMap((p, i) => (bare.includes(i) ? [] : [grown(i, p)]));
+    return envs.every((u, i) => envs.every((v, j) => j <= i || !overlap(u, v)));
+  };
+  /** The site of `all`, `bare` those without their building (Site.bare); none when its pick-ups find no room. */
+  const siteFrom = (all: Site['placed'], bare: number[] = []): Site | undefined => {
+    const moves = movesOf(g, all, length, width, bare);
+    if (!moves) {
+      return undefined;
+    }
+    const site: Site = { placed: all, moves, cleared: clearedOf(def, g, all, length, bare) };
+    if (bare.length) {
+      site.bare = bare;
+    }
+    if (g.w.relief) {
+      const slabs = all.map((p, i): Slab =>
+        bare.includes(i)
+          ? { box: [p.at, p.at], top: p.at[1] }
+          : (slabOf(g, i, p.at[0], p.at[2], p.turn, p.form) as Slab),
+      );
+      site.slabs = slabs.map(s => s.box);
+      if (def.water !== undefined) {
+        site.plinths = true;
+        site.steps = slabs.flatMap(s => s.steps ?? []);
+        site.cleared = [...new Set(slabs.flatMap(s => s.cleared ?? []))].sort((a, b) => a - b);
       }
     }
-    if (finals === before) {
-      return undefined;
+    return site;
+  };
+  const pointsIn = (site: Site) =>
+    site.placed.map((p, i) => (site.bare?.includes(i) ? p.at : pointOf(i, p)));
+  const whole = (): Site | undefined => {
+    let finals = 0;
+    const failed = new Set<string>();
+    const keyOf = (...ps: Placed[]) => ps.map(p => `${p.at} ${p.turn} ${p.form}`).join(' ');
+    // On a relief, a B whose deck turns the ways round it unfairly (the nav's mesh about the rille
+    // is not its own mirror) is dropped for the next on the line.
+    const unfair = new Set<Placed>();
+    while (finals < (def.water === undefined ? FINALS : SEA_FINALS)) {
+      // A sea's map's buildings turn its ways each their own way (lanes and dunes): with no pair left
+      // fair under the last site's toll, the next are weighed on their own times, without it.
+      let pairs = pairsWith(toll);
+      if (
+        def.water !== undefined &&
+        pairs.every(({ a, c }) => bs.every(b => failed.has(keyOf(a, b, c))))
+      ) {
+        pairs = pairsWith(NO_TOLL);
+      }
+      const before = finals;
+      for (const b of bs) {
+        if (unfair.has(b)) {
+          continue;
+        }
+        for (const { a, c } of pairs) {
+          const all: Site['placed'] = [a, b, c];
+          // On a sea's map B may stand off the line, by A or C: none of the three into another.
+          if (failed.has(keyOf(...all)) || (def.water !== undefined && !apart(all, bare))) {
+            continue;
+          }
+          const site = siteFrom(all, bare);
+          if (!site) {
+            continue;
+          }
+          const points = pointsIn(site);
+          const t = timesOn(withSite(def, site), points);
+          if (evenIn(t)) {
+            return site;
+          }
+          toll = t.map((row, team) => row.map((v, i) => v - time(team, points[i])));
+          failed.add(keyOf(...all));
+          if (g.w.relief && !evenIn([0, 1].map(team => [0, t[team][1], 0]))) {
+            unfair.add(b);
+          }
+          finals++;
+          break;
+        }
+        if (finals > before) {
+          break;
+        }
+      }
+      if (finals === before) {
+        return undefined;
+      }
+    }
+    return undefined;
+  };
+  const full = whole();
+  if (full) {
+    return full;
+  }
+  // On a sea's map with no room for all three, the two that fit, the third a bare point (the main
+  // session, 2026-12-20): C's at A's mirror, A's at C's, B's on the line by the bases' x, each moved
+  // inland onto dry sand; the three as fairly timed as a whole site's, the two buildings apart and
+  // the bare point clear of both.
+  const sea = def.water;
+  if (sea === undefined) {
+    return undefined;
+  }
+  const inland = (x: number, z: number): Vec3 | undefined => {
+    for (let d = 0; d <= BARE_FAR; d++) {
+      const u = x + d;
+      if (dryAround(g.w, sea, [u - BARE_R, z - BARE_R, u + BARE_R, z + BARE_R])) {
+        return [u, ground(g.w, u, z), z];
+      }
+    }
+    return undefined;
+  };
+  // The bare point's spot: of the dry ones round `aim` (BARE_SHIFT across, BARE_SLIDE along), the
+  // one whose times weigh fairest against its partner's (crossed: red's to one as blue's to the
+  // other), or against its own from both sides when it has none (B).
+  const fairest = new Map<string, Vec3 | undefined>();
+  const bareNear = (aim: Vec3, partner?: Vec3): Vec3 | undefined => {
+    const key = `${aim} ${partner}`;
+    if (fairest.has(key)) {
+      return fairest.get(key);
+    }
+    let best: [Vec3, number] | undefined;
+    for (let dx = -BARE_SHIFT; dx <= BARE_SHIFT; dx += BARE_GRID) {
+      for (let dz = -BARE_SLIDE; dz <= BARE_SLIDE; dz += BARE_GRID) {
+        const [x, z] = [aim[0] + dx, aim[2] + dz];
+        if (!dryAround(g.w, sea, [x - BARE_R, z - BARE_R, x + BARE_R, z + BARE_R])) {
+          continue;
+        }
+        const q: Vec3 = [x, ground(g.w, x, z), z];
+        const p = partner ?? q;
+        const gap = Math.max(Math.abs(time(0, p) - time(1, q)), Math.abs(time(0, q) - time(1, p)));
+        if (!best || gap < best[1]) {
+          best = [q, gap];
+        }
+      }
+    }
+    fairest.set(key, best?.[0]);
+    return best?.[0];
+  };
+  const bares = new Set<Placed>();
+  const bareOf = (at: Vec3): Placed => {
+    const p: Placed = { at, turn: 0, form: 0 };
+    bares.add(p);
+    return p;
+  };
+  const fits = (all: Site['placed'], bare: number) => {
+    const at = all[bare].at;
+    return (
+      apart(all, [bare]) &&
+      all.every((p, k) => k === bare || offRect(grown(k, p), at[0], at[2]) > BARE_R)
+    );
+  };
+  const tried: Site['placed'][] = [];
+  const cs = byAim(
+    xs.flatMap(x => zs.map((z): [number, number] => [x, length - z])),
+    [red[0], length - along(AIM)],
+  );
+  const someAs = firstForm(0, as, [0, 1, 2, 3], TRIES, true);
+  const someCs = firstForm(2, cs, [2, 3, 0, 1], TRIES, true);
+  for (const b of bs) {
+    for (const a of someAs) {
+      const pa = pointOf(0, a);
+      const at = bareNear([pa[0], 0, length - pa[2]], pa);
+      if (at) {
+        tried.push([a, b, bareOf(at)]);
+      }
+    }
+    for (const c of someCs) {
+      const pc = pointOf(2, c);
+      const at = bareNear([pc[0], 0, length - pc[2]], pc);
+      if (at) {
+        tried.push([bareOf(at), b, c]);
+      }
+    }
+  }
+  const line = bareNear([inland(red[0], zed)?.[0] ?? red[0], 0, zed]);
+  for (const { a, c } of line ? pairsWith(NO_TOLL) : []) {
+    tried.push([a, bareOf(line!), c]);
+  }
+  let weighed = 0;
+  for (const all of tried) {
+    const bare = all.findIndex(p => bares.has(p));
+    if (!fits(all, bare)) {
+      continue;
+    }
+    const points = all.map((p, i) => (i === bare ? p.at : pointOf(i, p)));
+    const t0 = [0, 1].map(team => points.map(q => time(team, q)));
+    if (!evenIn(t0)) {
+      continue;
+    }
+    const site = siteFrom(all, [bare]);
+    if (!site) {
+      continue;
+    }
+    if (evenIn(timesOn(withSite(def, site), points))) {
+      return site;
+    }
+    if (++weighed >= SEA_FINALS) {
+      break;
     }
   }
   return undefined;

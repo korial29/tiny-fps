@@ -1,6 +1,6 @@
 import { groundOf, hitSquad, landSight, landSquad, squad, vipSquad, zoneSquad } from '../bot';
 import { coverOf } from '../bot/assault';
-import { lairOf } from '../boss';
+import { isBoss, lairOf } from '../boss';
 import { isDeathmatch } from '../deathmatch';
 import { havensOf } from '../deathmatch/havens';
 import { navOf } from '../nav';
@@ -408,7 +408,7 @@ export const thinking = {
 
   /**
    * The class Rules.botRoles fixes for a bot about to join, or undefined to choose as usual: `mates`
-   * when a human is on the bot's team (survival: the humans' side), `foes` on a team with none and
+   * when a human is on the bot's team (survival and the boss fight: the humans' side), `foes` on a team with none and
    * in deathmatch. The xenomorphs of survival keep their own class. A bot never changes team once
    * in (fill() only adds and removes bots), so its class stays coherent.
    */
@@ -425,7 +425,9 @@ export const thinking = {
     }
     const foe = () => (roles.foes?.length ? roles.foes[n % roles.foes.length] : undefined);
     if (!ctf) {
-      return isSurvival(this.rules) ? roles.mates : foe();
+      // Survival's and the Dictator's fight's bots on a side of their own are the humans' mates
+      // (the guards are the boss mode's own, room/boss.ts).
+      return isSurvival(this.rules) || isBoss(this.rules) ? roles.mates : foe();
     }
     const team = smallerTeam(players);
     return players.some(p => !p.bot && p.info.team === team) ? roles.mates : foe();

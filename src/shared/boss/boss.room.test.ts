@@ -9,6 +9,7 @@ import { mapOf } from '../maps';
 import { canStand, floorAt } from '../physics/collision';
 import { Room } from '../room';
 import type { Player } from '../room/shared';
+import { ROLE } from '../kit';
 import { KEY } from '../types';
 import type { Rules } from '../types';
 import { build } from '../world';
@@ -64,6 +65,18 @@ describe('the Dictator: the room', () => {
     const { room } = setup({ bots: 6 });
     const reds = room.players().filter(p => p.info.team === ATTACKERS);
     expect(reds.filter(p => p.bot)).toHaveLength(2);
+  });
+
+  it('gives red bots the class of Rules.botRoles’ mates (the conquest’s palace: never a xeno)', () => {
+    for (const mates of [ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER]) {
+      const { room, guards } = setup({ bots: 8, botRoles: { mates } });
+      const reds = room.players().filter(p => p.info.team === ATTACKERS && p.bot);
+      expect(reds).toHaveLength(3);
+      expect(reds.every(p => p.info.role === mates)).toBe(true);
+      expect(guards().every(g => (GUARD_ROLES as readonly number[]).includes(g.info.role!))).toBe(
+        true,
+      );
+    }
   });
 });
 

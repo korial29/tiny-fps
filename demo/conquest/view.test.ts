@@ -36,13 +36,32 @@ describe('viewOf', () => {
     expect(viewOf('map', won)).toBe('done');
   });
 
-  it('shows the victory over the Dictator only for a won conquest, when asked (2026-12-20)', () => {
-    expect(viewOf('victory', { ...c, phase: 'done' })).toBe('victory');
+  it('opens the palace once every territory is held, its retry once a fight was tried (2026-12-19)', () => {
+    const open: Conquest = { ...c, phase: 'done' };
+    expect(viewOf('map', open)).toBe('done');
+    expect(viewOf('palace', open)).toBe('palace');
+    expect(viewOf('retry', open)).toBe('palace');
+    expect(viewOf('victory', open)).toBe('done');
+    expect(viewOf('credits', open)).toBe('done');
+    const tried: Conquest = { ...open, palace: { tries: 1, won: false } };
+    expect(viewOf('palace', tried)).toBe('retry');
+    expect(viewOf('map', tried)).toBe('retry');
+    expect(viewOf('done', tried)).toBe('done');
+    expect(viewOf('palace', c)).toBe('map');
+  });
+
+  it('shows the victory, then the credits when asked, once the Dictator is beaten', () => {
+    const beaten: Conquest = { ...c, phase: 'done', palace: { tries: 2, won: true } };
+    for (const want of ['map', 'palace', 'retry', 'done', 'victory'] as View[]) {
+      expect(viewOf(want, beaten)).toBe('victory');
+    }
+    expect(viewOf('credits', beaten)).toBe('credits');
     expect(viewOf('victory', { ...c, phase: 'over' })).toBe('over');
     expect(viewOf('victory', c)).toBe('map');
+    expect(viewOf('credits', c)).toBe('map');
   });
 
   it('titles every screen', () => {
-    expect(Object.keys(TITLE)).toHaveLength(8);
+    expect(Object.keys(TITLE)).toHaveLength(11);
   });
 });

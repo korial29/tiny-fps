@@ -16,6 +16,9 @@ export const loopOf = (cue: SceneCue | undefined): ThemeId | undefined => {
     case 'briefing':
     case 'palace':
       return cue.scene;
+    // The end credits roll to the palace's theme (the user, 2026-12-19).
+    case 'credits':
+      return 'palace';
     case 'lost':
       return 'fallen';
     default:

@@ -123,38 +123,77 @@ export const briefingScreen = (stage: Stage, c: Conquest, fight: () => void, bac
   stage.actions.querySelector('[data-back]')?.addEventListener('click', () => back?.());
 };
 
-/** An ending: its picture, its words and a new conquest (on its button alone: a press does not wipe the save). */
+/** A way on from an ending: its button's words and what it does. */
+interface Way {
+  label: string;
+  go(): void;
+}
+
+/**
+ * An ending: its picture, its words and its ways on, the first the primary one. A press takes
+ * `next` when given; a new conquest is never one (on its button alone: a press does not wipe the save).
+ */
 const ending = (
   stage: Stage,
   label: string,
   text: readonly string[],
   load: () => Promise<StoryArt>,
   motion: string,
-  again: () => void,
+  ways: readonly Way[],
+  next?: () => void,
 ) => {
   story(stage, label, load, motion);
   stage.say(text);
-  stage.actions.innerHTML = `<button type="button" class="primary" data-go>Start a new conquest</button>`;
-  stage.actions.querySelector('[data-go]')!.addEventListener('click', again);
+  stage.actions.innerHTML = ways
+    .map((w, i) => `<button type="button"${i ? '' : ' class="primary"'}>${esc(w.label)}</button>`)
+    .join('');
+  stage.actions
+    .querySelectorAll('button')
+    .forEach((b, i) => b.addEventListener('click', ways[i].go));
+  stage.next = next;
 };
+
+const AGAIN = 'Start a new conquest';
 
 /** The capital has fallen. */
 export const overScreen = (stage: Stage, again: () => void) =>
+  ending(stage, 'The capital has fallen', OVER_TEXT, () => loadStory('conquest-lost'), 'lost', [
+    { label: AGAIN, go: again },
+  ]);
+
+/** Every territory held: the palace opens, the Dictator waits; the way on is his palace (the user, 2026-12-19). */
+export const doneScreen = (stage: Stage, storm: () => void, again: () => void) =>
   ending(
     stage,
-    'The capital has fallen',
-    OVER_TEXT,
-    () => loadStory('conquest-lost'),
-    'lost',
-    again,
+    'The palace opens',
+    DONE_TEXT,
+    () => loadStory('the-palace'),
+    'palace',
+    [
+      { label: 'Storm the palace →', go: storm },
+      { label: AGAIN, go: again },
+    ],
+    storm,
   );
 
-/** Every territory held: the palace opens, the Dictator is to come. */
-export const doneScreen = (stage: Stage, again: () => void) =>
-  ending(stage, 'The palace opens', DONE_TEXT, () => loadStory('the-palace'), 'palace', again);
-
-/** The Dictator beaten in his palace: the faction's own victory scene (2026-12-20). */
-export const victoryScreen = (stage: Stage, faction: number, again: () => void) => {
+/** The Dictator beaten in his palace: the faction's own victory scene (2026-12-20), then the credits. */
+export const victoryScreen = (
+  stage: Stage,
+  faction: number,
+  credits: () => void,
+  again: () => void,
+) => {
   const name = `victory-${factionKey(faction) as 'terran' | 'hyoko' | 'krigare'}` as const;
-  ending(stage, VICTORY_LABELS[faction], VICTORY_TEXT[faction], () => loadStory(name), name, again);
+  ending(
+    stage,
+    VICTORY_LABELS[faction],
+    VICTORY_TEXT[faction],
+    () => loadStory(name),
+    name,
+    [
+      { label: 'Credits →', go: credits },
+      { label: AGAIN, go: again },
+    ],
+    credits,
+  );
 };

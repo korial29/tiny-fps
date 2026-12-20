@@ -23,6 +23,10 @@ describe('the conquest’s scenes and their themes (the user, 2026-12-16)', () =
     ]);
   });
 
+  it('roll the credits to the palace’s theme, the one the victory plays (2026-12-19)', () => {
+    expect(loopOf({ scene: 'credits', faction: ROLE.NINJA })).toBe('palace');
+  });
+
   it('keep the title page’s theme at the pick, and stop in a match', () => {
     expect(loopOf({ scene: 'pick' })).toBeUndefined();
     expect(scored({ scene: 'pick' })).toBe(false);

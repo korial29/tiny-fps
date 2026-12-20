@@ -133,7 +133,7 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         ? 'deathmatch'
         : m.lost !== undefined
           ? 'survival'
-          : played === 'assassination' || played === 'escort'
+          : played === 'assassination' || played === 'escort' || played === 'boss'
             ? played
             : 'ctf';
       const outcome = outcomeOf(m, you);
@@ -141,6 +141,10 @@ export const createXpEvents = (run: Run, profile: LiveProfile) => {
         outcome,
         m.players.find(p => p.id === you.id),
       );
+      // The Dictator beaten: the conquest's last and richest win (XP.DICTATOR).
+      if (mode == 'boss' && outcome == 'win') {
+        run.deed('dictator');
+      }
       const earned: Stars = starsOf({
         mode,
         outcome,

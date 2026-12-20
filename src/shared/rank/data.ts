@@ -47,6 +47,11 @@ export const XP = {
    * user's delegation, 2026-12-18).
    */
   STAR: 50,
+  /**
+   * The Dictator beaten in his palace, the conquest's last fight (the main session on the user's
+   * delegation, 2026-12-20: generous, a capital and more), on top of the match and the win.
+   */
+  DICTATOR: 300,
 } as const;
 
 /**

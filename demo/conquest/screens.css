@@ -85,6 +85,16 @@
 .conquest-card .pic {
   font-size: clamp(28px, 3.4vw, 46px);
 }
+/* The Dictator beaten (card.ts markCard()): a gold line over the call to action. */
+.conquest-card .complete {
+  display: block;
+  margin: 6px 0 2px;
+  font-weight: 700;
+  color: #f2c14e;
+}
+.conquest-card .complete[hidden] {
+  display: none;
+}
 
 /* Faction tiles: the pick's scene, three large cards centred in the frame, each in its colour. */
 #conquest .cine-panel:has(.factions) {

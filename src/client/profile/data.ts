@@ -82,6 +82,7 @@ export const WORDS = {
     wave: 'Waves held',
     match: 'Match played',
     win: 'Victory',
+    dictator: 'The Dictator beaten',
     streak: 'Winning streak',
     loss: 'Defeat',
     // A star's line names its rule by mode (STAR_NAMES, stars.ts): these are the fall-back.

@@ -13,7 +13,8 @@ import { chooseServer, createUrl, defaultTitle, joinUrl, roomId } from './lobby/
 import type { RoomRow } from './lobby/rooms';
 import { load, save } from './lobby/saved';
 import { askedMode, landingOn, modeCards, modeName } from './modes';
-import { conquestCard } from './conquest/card';
+import { conquestCard, markCard } from './conquest/card';
+import { loadWins } from '../src/client/conquest/store';
 import { createConquest } from './conquest';
 import { scored } from './conquest/cinema/tracks';
 import type { View } from './conquest/view';
@@ -232,6 +233,8 @@ const at = (): number => history.state?.n ?? 0;
 const wayOf = (): Kind => history.state?.kind ?? 'solo';
 /** The step the page opened on: the history holds no entry before it. */
 let first = 0;
+/** The Conquest card, for its badge once a conquest is complete (set once the card is made). */
+const conquestBadge: { card?: HTMLElement } = {};
 const step = (n: number, way: Kind) => {
   if (way != kind) {
     kind = way;
@@ -251,6 +254,10 @@ const step = (n: number, way: Kind) => {
   $('step-title').textContent = camp ? conquest.show(camp) : titleOf(kind, id);
   if (!camp) {
     conquest.hide();
+    // Back on the title page after the credits: the badge of the conquest just completed.
+    if (conquestBadge.card) {
+      markCard(conquestBadge.card, loadWins());
+    }
   }
   form.dataset.way = kind;
   $('steps').replaceChildren(
@@ -334,7 +341,8 @@ const conquest = createConquest({
 });
 // The conquest's scenes play their own themes: the title page's waits under them.
 conquest.onScene(cue => theme.hold(scored(cue)));
-conquestCard($('play'), conquest.open);
+conquestBadge.card = conquestCard($('play'), conquest.open);
+markCard(conquestBadge.card, loadWins());
 $('back').addEventListener('click', () => back(at() - 1));
 $('next').addEventListener('click', () => ahead(at() + 1));
 $('create').addEventListener('click', () => ahead(at() + 1));
@@ -421,15 +429,17 @@ fields.title.value = defaultTitle(fields.name.value);
 first = q.has('game') || q.has('name') ? PATHS[way].indexOf('map') : 0;
 history.replaceState({ n: first, kind: way }, '');
 step(first, way);
-// ?conquest=level|faction|intro|map|briefing|defence|over|done|victory shows that screen on a sample
+// ?conquest=level|faction|intro|map|briefing|defence|over|done|palace|retry|victory|credits shows that screen on a sample
 // conquest (dev server only), &faction=terran|hyoko|krigare picks the intro's, the briefing's and
-// the victory's faction;
+// the palace's and the victory's faction;
 // ?conquest=map&state=start|mid|replay|won is the map alone (conquest/map/preview.ts).
 if (import.meta.env.DEV && q.has('conquest')) {
   if (q.get('conquest') == 'map' && q.has('state')) {
     void import('./conquest/map/preview').then(m => m.preview(q));
   } else {
     conquest.debug(q.get('conquest') as View | 'defence', q.get('faction') ?? undefined);
+    // The headless flow checks win a conquest match without playing it (dev server only).
+    Object.assign(globalThis, { conquestWin: conquest.debugWin });
   }
 }
 if (q.has('name')) {

@@ -569,38 +569,90 @@
       #games {
         grid-column: 1 / -1;
       }
-      /* Conquest, Battle or multiplayer: the first step's cards, a big word for a picture. Conquest
-         takes the first row, featured; the other two share the second and stack on a phone. */
+      /* Conquest, Battle or multiplayer: the first step's cards, stacked, each the same size, a big
+         word for a picture on the left; the three fit on the screen with the title (the user,
+         2026-12-20). Conquest comes first, lit. */
       #play {
-        max-width: 860px;
+        max-width: 820px;
         margin: 0 auto;
         width: 100%;
+        grid-template-columns: minmax(0, 1fr);
+        grid-auto-rows: 1fr;
+        gap: clamp(10px, 1.6vh, 16px);
+      }
+      #play .play-card {
+        grid-template-rows: none;
+        grid-template-columns: minmax(150px, 36%) minmax(0, 1fr);
+        height: clamp(104px, calc((100vh - 340px) / 3), 170px);
       }
       #play .conquest-card {
-        grid-column: 1 / -1;
         border-color: #f7782a99;
         box-shadow:
           0 0 0 1px #f7782a55,
           0 10px 40px #f7782a33;
       }
-      #play .conquest-card .pic {
-        aspect-ratio: 16 / 5;
-        font-size: clamp(44px, 12vw, 104px);
+      #play .play-card .art {
+        container-type: size;
+        border-bottom: 0;
+        border-right: 1px solid var(--line);
       }
+      #play .play-card .art b {
+        left: 10px;
+        top: 8px;
+        font-size: 11px;
+      }
+      /* The word filled with the title's fire gradient: an outline drawn with text-stroke crossed
+         itself inside the system font's overlapping contours (the N and the Q). */
       .play-card .pic {
         display: grid;
         place-items: center;
-        aspect-ratio: 16 / 7;
+        height: 100%;
+        padding-top: 14px;
         background:
-          radial-gradient(240px 140px at 70% 30%, #f7782a55, #0000),
-          radial-gradient(260px 160px at 20% 100%, #1d4a6e66, #0000), #0e151d;
+          radial-gradient(180px 100px at 70% 30%, #f7782a44, #0000),
+          radial-gradient(200px 120px at 20% 100%, #1d4a6e66, #0000), #0e151d;
+      }
+      .play-card .pic i {
         font:
-          900 clamp(40px, 7vw, 64px) / 1 system-ui,
+          italic 900 min(13cqi, 46cqb) / 1 system-ui,
           sans-serif;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.03em;
+        background: linear-gradient(#fe6, #f92 45%, #d21);
+        -webkit-background-clip: text;
+        background-clip: text;
         color: transparent;
-        -webkit-text-stroke: 2px #ffb347;
-        text-shadow: 0 0 30px #f7782a77;
+        filter: drop-shadow(0 0 14px #f9620066);
+      }
+      .play-card[data-kind='multi'] .pic i {
+        font-size: min(26cqi, 46cqb);
+      }
+      #play .play-card .body {
+        justify-content: center;
+        gap: 6px;
+        padding: 12px 20px;
+        min-width: 0;
+      }
+      #play .play-card strong {
+        font-size: 22px;
+      }
+      #play .play-card em {
+        margin-top: -4px;
+        font-size: 14px;
+      }
+      #play .play-card .facts span {
+        font-size: 11px;
+      }
+      #play .play-card .lore {
+        display: none;
+      }
+      /* Once won, the badge takes the facts' line, so the card keeps its height. */
+      #play .play-card:has(.complete:not([hidden])) .facts {
+        display: none;
+      }
+      #play .play-card .cta {
+        margin-top: 0;
+        padding-top: 2px;
+        font-size: 14px;
       }
       /* The panel that asks for a name before joining a game. */
       #join-dialog {

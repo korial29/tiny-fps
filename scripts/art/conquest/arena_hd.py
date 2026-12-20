@@ -33,7 +33,7 @@ def ramp3(s, cols):
     return np.where(s < 0.5, a + (b - a) * (s * 2), b + (c - b) * (s * 2 - 1))
 
 
-def spectator(c, free, x0, y0, r, rnd):
+def spectator(c, free, x0, y0, r, rnd, fists=0.18):
     """One of the crowd, its head of radius r centred at (x0, y0): shoulders in a garment of the
     crowd's colours, a head lit from above in front, hair or a bald crown, a face at the nearer rows,
     some cheering with a fist up. Painted only where `free` (the stands) is."""
@@ -54,7 +54,7 @@ def spectator(c, free, x0, y0, r, rnd):
     lam = np.clip(0.55 + 0.45 * np.cos(np.clip(sx, -1, 1) * math.pi / 2) - 0.35 * np.clip(dy - 1.4, 0, 3), 0.1, 1.2)
     body = cloth[None, None] * lam[..., None]
     arm = np.zeros_like(sh)
-    if r > 2.3 and rnd.random() < 0.18:  # a fist up, cheering
+    if r > 2.3 and rnd.random() < fists:  # a fist up, cheering
         side = rnd.choice((-1, 1))
         ax = side * (1.45 + 0.3 * rnd.random())
         arm = (np.abs(dx - ax - (dy - 2.0) * 0.12 * side) < 0.42) & (dy > -2.6) & (dy < 2.2)
@@ -86,9 +86,9 @@ def spectator(c, free, x0, y0, r, rnd):
     patch[ring & every] *= 0.55
 
 
-def stands(c, free, rnd):
+def stands(c, free, rnd, fists=lambda r: 0.18):
     """The tiers rising from the rail, far rows small at the top: the stone of each tier, its lit
-    ledge, then its crowd, back to front."""
+    ledge, then its crowd, back to front. `fists(r)`: the share with a fist up at a head's radius r."""
     y, x = grid(H, W)
     stone = ramp3(0.35 - y / 600 + 0.05 * np.sin(x * 0.7) * np.sin(y * 1.3), STONE[1:])
     c[free] = stone[free]
@@ -106,11 +106,11 @@ def stands(c, free, rnd):
         x0 = rnd.uniform(0, step)
         while x0 < W + step:
             if rnd.random() > 0.08:
-                spectator(c, free, x0 + rnd.uniform(-0.6, 0.6) * r, yy + rnd.uniform(-0.8, 0.4), r * rnd.uniform(0.92, 1.08), rnd)
+                spectator(c, free, x0 + rnd.uniform(-0.6, 0.6) * r, yy + rnd.uniform(-0.8, 0.4), r * rnd.uniform(0.92, 1.08), rnd, fists(r))
             x0 += step * rnd.uniform(0.85, 1.15)
 
 
-def background(rnd, feet, banners, sitter, extra=None):
+def background(rnd, feet, banners, sitter, extra=None, fists=lambda r: 0.18):
     """The arena at full size: arena.py's at 480 x 180 with empty stands (`feet`, `banners`,
     `sitter` as there; `extra(p)` draws the picture's own props at that size), Scale2x, the crowd
     drawn into the stands here."""
@@ -121,7 +121,7 @@ def background(rnd, feet, banners, sitter, extra=None):
             extra(p)
     big = scale2x(p.im)
     free = np.all(np.abs(big * 255 - np.array(rgb(EMPTY))) < 0.5, axis=-1)
-    stands(big, free, rnd)
+    stands(big, free, rnd, fists)
     return big
 
 

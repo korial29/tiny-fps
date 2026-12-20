@@ -138,7 +138,7 @@ export const HANDS: Vec3[] = [
  * The own gunner's eye as drawn, in the gun's frame: leaned in behind the sight slot, the cradle's
  * turn carrying it (the camera alone: the shots and the simulation keep the eye where it is).
  */
-export const EYE_IN: Vec3 = [0, 0.11, 0.62];
+export const EYE_IN: Vec3 = [0, 0.11, 0.7];
 
 /** How bright the vents and emitters glow cold, and how much more at full heat (GunHeat.heat / GUN_HEAT). */
 export const VENT_COLD = 0.05;

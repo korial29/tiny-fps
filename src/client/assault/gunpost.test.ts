@@ -158,13 +158,13 @@ describe('the bunkers’ guns: the gunner as drawn', () => {
       const eye = post.eye(held, yaw, p)!;
       const want = gunEye(SEAT, yaw, p);
       expect(eye).toEqual(want);
-      // A shoulder 0.2 m out and 0.22 m under the eye (a man's), the grip 0.25 to 0.56 m from it (a man's arm reaches 0.6).
+      // A shoulder 0.2 m out and 0.22 m under the eye (a man's), the grip 0.25 to 0.62 m from it (a man’s shoulder to fist is about 0.65).
       for (const [i, grip] of gripsAt(SEAT, yaw, p).entries()) {
         const out = i ? 1 : -1;
         const shoulder = onGun(SEAT, yaw, 0, [out * 0.19, EYE_IN[1] - 0.22, EYE_IN[2] + 0.05]);
         const d = Math.hypot(...[0, 1, 2].map(k => grip[k] - shoulder[k]));
         expect(d).toBeGreaterThan(0.25);
-        expect(d).toBeLessThan(0.56);
+        expect(d).toBeLessThan(0.62);
       }
     }
     expect(post.eye(undefined, 0, 0)).toBeUndefined();

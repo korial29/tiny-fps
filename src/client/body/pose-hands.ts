@@ -452,6 +452,13 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     const rot = frame(turn(ga[0]), turn(fh));
     q.rot[arm + 2] = slerp(q.rot[arm + 2], mul(inv(solve(q).rot[J.FOREARM_R]), rot), st.hold);
   }
+  if (gunned > ON) {
+    // Round the gun's upright spade grip, as in the third person (gait/reach.ts): the back of the
+    // hand to the gun's right, the knuckles ahead and a little down, so the fist wraps the handle
+    // and its thumb lies over the trigger bar instead of showing the view a flat block.
+    const rot = frame(turn([1, 0, 0]), unit(turn([0, GUN_KNUCKLES[1], -GUN_KNUCKLES[2]])));
+    q.rot[arm + 2] = slerp(q.rot[arm + 2], mul(inv(solve(q).rot[arm + 1]), rot), gunned);
+  }
   if (reading > ON) {
     // The forearm rolled so that the bracer's back, its local -x, faces up and toward the eye,
     // halfway (the user, 2026-11-23: less turned to the view); the hand straight on it.

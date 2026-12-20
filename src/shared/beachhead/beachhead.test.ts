@@ -130,7 +130,13 @@ describe('the landing (the user, 2026-12-19)', () => {
       const [x, , z] = b.door;
       const s = new Sim(Sim.at(world).p, world).put(x + 4, gy(x + 4, z), z);
       const g = gunSpot(b.gun);
-      expect(run(s, [[x, z], [g.x, g.z]]), log.join('; ')).toBe(true);
+      expect(
+        run(s, [
+          [x, z],
+          [g.x, g.z],
+        ]),
+        log.join('; '),
+      ).toBe(true);
       expect(nearGun(b.gun, s.p)).toBe(true);
     });
   }

@@ -122,7 +122,7 @@ player up a tower, left for later).
 ## How a change is judged
 
 Bot-only matches, headless, 16 minutes each, 8 bots (`npm run botmatch`: `BOTMATCH` matches,
-`BOTMATCH_MAP`, `BOTMATCH_MODE` (`zone` for king of the hill, `assassination`, `escort`), `BOTMATCH_OUT` for the numbers, `node_modules/.cache/botmatch.json` by default), with numbers for the captures, the flags
+`BOTMATCH_MAP`, `BOTMATCH_MODE` (`zone` for king of the hill, `assassination`, `escort`, `boss` with `BOTMATCH_MAP=palace`), `BOTMATCH_OUT` for the numbers, `node_modules/.cache/botmatch.json` by default), with numbers for the captures, the flags
 taken, the deaths, the falls, the blocks (5 s without moving), the time stopped on the way and the
 abrupt turns of the look, the bots' shots, hits and frags. The bench also records the total time
 both flags are carried and the longest uninterrupted exchange in each match. One match is noise:
@@ -414,3 +414,55 @@ fighting foes near him first and blue's regroup, 5 of 8 (most downs were
 blades at a metre, twice at the same comeback spot). On the bench (6 matches
 of 8 minutes, 2026-12-19): first rounds 3 to 3, all rounds blue 10 of 14,
 84 % progress a round, 2.4 falls a match.
+
+## The Dictator's fight (the main session's brief, 2026-12-20)
+
+In mode `boss` a bot plays by the fight's phase (`Sight.boss`: the phase, his
+id, his places, the map's ground and the match's seed), not the flags:
+`BotBoss` (`bot/boss/goal.ts`) takes over `goalOf()` between `vip/goal.ts` and
+`Bot`; the choices are pure functions in `bot/boss/`, the numbers in
+`bot/boss/data.ts`, the palace's posts, flanks and covers in its `GROUNDS`
+(a map without one rings his places, `groundOf()`). `fight()` has four hooks
+for it: `favour()` (a pull off a foe's score), `allRound()` (sight all round
+past the throne), `leadOf()` (his rockets lead by the whole flight) and
+`duel()` (his own katana keys, pressed with no strafe).
+
+- **Guards** (phase 1): health and their racks first, then their lane's posts
+  north to south (`postOf()`: up the rostrum and along the gallery east and
+  west, or behind the cover before the bunker then across the floor), each
+  held `HOLD_MIN` to `HOLD_MAX` ticks, then the nearest red. A guard with no
+  gun out (`closeIn()`) pushes at once.
+- **Red** (phase 1): the nearest guard, its blades at him, its guns from
+  `STANDOFF`. He, on his throne, is nobody's target (room/boss.ts `aloof()`).
+- **Red** (phase 2): counts him nearest in a fight, its blades `MELEE_R`
+  behind him `MELEE_SPREAD` apart, its guns at 6 to 15 m on red's side,
+  `DUEL_SPREAD` apart (`ringSpot()`).
+- **Red** (phase 3): its guns are dealt the flanks (`flanksOf()`: each door,
+  the roof by the hatch, the slit's angles at `SLIT` metres more), take cover
+  `COVER_TICKS` when hit (`coverOf()`), and go in by a door when blind
+  `BLIND` ticks at their spot; its blades go in by the nearest door
+  (`stormOf()`), the xenomorph down the hatch (it hangs from a door's
+  lintel; `hatch()` walks it in, its mesh has no way down there).
+- **The Dictator** (phase 2): duels the red least far less his pull
+  (`duelFoe()`: `DANGER` for one aiming at him, `LOW_PULL` for one low,
+  `NEMESIS` for the person in `NEMESIS_SHARE` of the windows,
+  `nemesisOn()`); his katana by distance (`duelKeys()`): a combo across,
+  across, down in reach, the lunge from 3 to 5.5 m, a dash in to 12 m, the
+  arc of energy now and then, each cut held a tick where it would strike
+  with his foe's and lock blades (`strikeIn()`); a step back when three reds
+  stand round him (`retreatOf()`), `RETREAT_GAP` between two.
+- **The Dictator** (phase 3): the launcher (`launcher()` in arsenal.ts, in no
+  class's list) at the reds in sight, two-rocket volleys aimed at the feet,
+  the bunched counted `CLUSTER` metres a mate nearer; thrown off his seat by
+  `OFF_SEAT` he walks back to it before he fires again.
+
+`BOTMATCH_MODE=boss BOTMATCH_MAP=palace` plays the bench with red's four bots
+beside the lying bench player, each match cut at its end: `saberAt`,
+`bunkerAt`, `endAt` (seconds), `redWon`, `bossHp`, `redDowns` (`downs1` to
+`downs3` by phase) and `idle` (a bot standing within a metre 10 s without a
+shot or a swing, his seated phases left out; `idlers` names them). On 6
+matches (2026-12-20): with 15 fighters' health he fell in 70 to 127 s before
+these bots, 77 to 120 s with them; at 220 (`BOSS_HP`), red wins 4 of 6 in 324 to 556 s,
+the bunker reached in all six, his health left 26 and 256 in the two lost,
+one bot idle 10 s once in 36. The bots before, at 220: 4 of 6 in 355 to 414 s,
+the Dictator firing no rocket in his bunker (no bot used the launcher).

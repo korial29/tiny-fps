@@ -4,13 +4,14 @@ import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NONE } from './assault/data';
 import { TICK_HZ } from './constants/core';
-import { MAPS } from './maps';
+import { DICTATOR, PHASE } from './boss/data';
+import { ARENAS, MAPS } from './maps';
 import { modeOf } from './mode';
 import { FRAG } from './protocol/text';
 import { decodeSnapshot } from './protocol/decode';
 import { Room } from './room';
 import { FLAG } from './types';
-import type { Conn, PlayerState } from './types';
+import type { Conn, PlayerInfo, PlayerState } from './types';
 
 const MATCHES = Number(process.env.BOTMATCH ?? 0);
 const MAP = process.env.BOTMATCH_MAP ?? 'highline';
@@ -26,6 +27,9 @@ const MODE =
 const BLOCK = 300;
 /** Ticks without a metre of way that make a bot stuck, in the landing. */
 const STUCK = 10 * TICK_HZ;
+/** The Dictator's fight (mode `boss`): ticks a bot stands within a metre that make it idle (10 s). */
+const IDLE = 600;
+const BOSS = MODE === 'boss';
 
 interface Tally {
   captures: number;
@@ -72,6 +76,22 @@ interface Tally {
   summitRounds: number;
   summitSeconds: number;
   stuck: number;
+  /**
+   * The Dictator's fight: the seconds the saber (phase 2) and the bunker (phase 3) began and the
+   * fight ended (-1: never), red's win (1) or not, his health at the end, red's downs, and the
+   * bots that stood idle IDLE ticks or more (his seated phases left out), as `id@seconds`.
+   */
+  saberAt: number;
+  bunkerAt: number;
+  endAt: number;
+  redWon: number;
+  bossHp: number;
+  redDowns: number;
+  /** Red's downs on the throne's phase, in the duel and at the bunker. */
+  downs1: number;
+  downs2: number;
+  downs3: number;
+  idle: number;
 }
 
 /** A round played to its end: its winner (0 red, 1 blue, -1 a draw) and its score. */
@@ -84,9 +104,10 @@ interface Round {
  * One match of 8 bots, 4 a side, at a skill drawn from the match's number: a person joins red so
  * the bots come, and lies down for the whole match (a lying player touches no flag, nobody shoots him).
  */
-const play = (n: number): { tally: Tally; ends: Round[] } => {
+const play = (n: number): { tally: Tally; ends: Round[]; idlers: string[] } => {
+  // The Dictator's fight: red's four bots beside the bench's lying person (Room.allies()).
   const room = new Room({
-    bots: 9,
+    bots: BOSS ? 11 : 9,
     map: MAP,
     botSkill: n % 8,
     ...(SEED === undefined ? {} : { seed: SEED + n }),
@@ -119,7 +140,7 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
   const players = [
     ...(
       room as unknown as {
-        peers: Map<Conn, { bot?: unknown; info: { id: number }; state: PlayerState }>;
+        peers: Map<Conn, { bot?: unknown; info: PlayerInfo; state: PlayerState }>;
       }
     ).peers.values(),
   ];
@@ -157,7 +178,18 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
     summitRounds: 0,
     summitSeconds: 0,
     stuck: 0,
+    saberAt: -1,
+    bunkerAt: -1,
+    endAt: -1,
+    redWon: 0,
+    bossHp: -1,
+    redDowns: 0,
+    downs1: 0,
+    downs2: 0,
+    downs3: 0,
+    idle: 0,
   };
+  const idlers: string[] = [];
   // The landing's rounds counted so far in this match (a new match starts again at 0).
   let counted = 0;
   const seen = new Map<
@@ -168,6 +200,8 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
       px: number;
       pz: number;
       since: number;
+      /** The tick it last moved a metre, for IDLE (BLOCK's `since` is the same in other modes). */
+      still: number;
       yaw: number;
       down: number;
       shots: number;
@@ -179,10 +213,11 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
   let score = 0;
   let teams = [0, 0];
   let exchange = 0;
-  for (let k = 0; k < 60 * 60 * MINUTES + n * 37; k++) {
+  const start = n * 37;
+  for (let k = 0; k < 60 * 60 * MINUTES + start; k++) {
     me.state.down = 999;
     room.tick();
-    if (k < n * 37) {
+    if (k < start) {
       continue;
     }
     const a = room.ctf.assault;
@@ -196,7 +231,23 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
         t.summitSeconds += a.took[counted] === NONE ? 0 : a.took[counted] / TICK_HZ;
       }
     }
-    for (const p of players) {
+    // The Dictator's guards come and go: the room's players of this tick.
+    const throne = room.ctf.boss;
+    if (BOSS && throne) {
+      const sec = Math.round((k - start) / TICK_HZ);
+      if (throne.phase >= PHASE.SABER && t.saberAt < 0) {
+        t.saberAt = sec;
+      }
+      if (throne.phase >= PHASE.BUNKER && t.bunkerAt < 0) {
+        t.bunkerAt = sec;
+      }
+      if (room.ctf.over) {
+        [t.endAt, t.redWon, t.bossHp] = [sec, throne.slain() ? 1 : 0, throne.hp];
+        break;
+      }
+      t.bossHp = throne.hp;
+    }
+    for (const p of BOSS ? room.players() : players) {
       const s = p.state;
       if (!p.bot) {
         continue;
@@ -207,6 +258,7 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
         px: s.x,
         pz: s.z,
         since: k,
+        still: k,
         yaw: s.yaw,
         down: s.down,
         shots: s.shots,
@@ -224,6 +276,10 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
       o.flak = s.flak ?? -1;
       if (s.down && !o.down) {
         t.deaths++;
+        if (BOSS && throne && p.info.team !== DICTATOR) {
+          t.redDowns++;
+          t[(['downs1', 'downs2', 'downs3'] as const)[throne.phase - 1]]++;
+        }
       }
       // Put back at a spawn up: a fall under the kill floor (a respawn after going down is no fall).
       if (!s.down && !o.down && (s.x - o.px) ** 2 + (s.z - o.pz) ** 2 > 20 ** 2) {
@@ -241,6 +297,15 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
         !a.guns.some(g => g.by === p.info.id)
       ) {
         t.stuck++;
+      }
+      // The Dictator stands seated on his throne and in his bunker.
+      const seated = throne?.boss === p.info.id && throne?.phase !== PHASE.SABER;
+      // Nor is one that shoots or swings.
+      if (s.down || distance2 > 1 || seated || s.shots !== o.shots || s.swing) {
+        o.still = k;
+      } else if (BOSS && k - o.still === IDLE) {
+        t.idle++;
+        idlers.push(`${p.info.name}#${p.info.id}@${Math.round((k - start) / TICK_HZ)}`);
       }
       if (!s.down && s.vx ** 2 + s.vz ** 2 < 0.5 ** 2) {
         t.stopped++;
@@ -296,13 +361,13 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
   // Escort's score is the VIP's progress, then his downs.
   t.progress =
     MODE === 'escort' && ends.length ? ends.reduce((a, e) => a + e.score[0], 0) / ends.length : 0;
-  return { tally: t, ends };
+  return { tally: t, ends, idlers };
 };
 
 describe.skipIf(!MATCHES)('bot matches', () => {
   it(`plays ${MATCHES} matches on ${MAP}`, () => {
     // An unknown key plays Highline (mapOf()): `seraph` for `seraphfall` measured the wrong map (#713).
-    expect(Object.keys(MAPS)).toContain(MAP);
+    expect([...Object.keys(MAPS), ...Object.keys(ARENAS)]).toContain(MAP);
     // An unknown mode plays capture the flag (modeOf()).
     expect(MODE ?? 'ctf').toBe(process.env.BOTMATCH_MODE ?? 'ctf');
     const played = Array.from({ length: MATCHES }, (_, n) => play(n));
@@ -320,6 +385,7 @@ describe.skipIf(!MATCHES)('bot matches', () => {
         mean,
         all,
         rounds: played.map(p => p.ends),
+        idlers: played.map(p => p.idlers),
       }),
     );
     expect(all).toHaveLength(MATCHES);

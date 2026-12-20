@@ -16,6 +16,7 @@ import {
   RING_COST,
 } from '../constants/guns';
 import { FLAK_LOAD, FLAK_SPEED } from '../flak/constants';
+import { ROCKET_RANGE, ROCKET_SPEED } from '../rocket/constants';
 import type { Kit } from '../kit';
 import { anchor } from '../ninja/grapple';
 import { reaping } from '../ninja/hook';
@@ -80,6 +81,8 @@ export interface Arm {
   has: (p: PlayerState, d: number) => boolean;
   /** What its SPECIAL or its wind-up lobs leaves at this speed, m/s: the look goes up by its fall. */
   lobs?: number;
+  /** Metres over his feet it aims at, for what bursts round him (the rocket's blast): else his chest or head. */
+  feet?: number;
   /** Whether each pull is a shot, the pistol's taps: the bot lets one through each GUN_COOLDOWN (paced()). */
   taps?: boolean;
   /** The trigger's keys this tick. */
@@ -264,6 +267,22 @@ const MARINE: readonly Arm[] = [
   },
   SHOTGUN,
 ];
+
+/**
+ * The rocket launcher (rocket/: KEY.BLADE with KEY.RAIL in hand), for the Dictator in his bunker
+ * (bot/boss/; no class's list holds it, its bots skip the rack): FIRE held loads its drum, `volley`
+ * rockets, then let go they leave together.
+ */
+export const launcher = (volley: number): Arm => ({
+  keys: BLADE | KEY.RAIL,
+  near: 0,
+  far: ROCKET_RANGE,
+  speed: ROCKET_SPEED,
+  // At his feet: a rocket that misses him bursts on the floor by him, its blast round him.
+  feet: 0.2,
+  has: p => (p.rockets ?? -1) > 0,
+  pull: ({ p, ready }) => (ready && (p.tubes ?? 0) < volley ? FIRE : 0),
+});
 
 /** Bare hands: the xenomorph's claws, and the marine's fists when he has nothing else. */
 const punch = (keys: number): Arm => ({

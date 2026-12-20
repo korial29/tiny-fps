@@ -1,5 +1,6 @@
-import { hitSquad, landSight, landSquad, squad, vipSquad, zoneSquad } from '../bot';
+import { groundOf, hitSquad, landSight, landSquad, squad, vipSquad, zoneSquad } from '../bot';
 import { coverOf } from '../bot/assault';
+import { lairOf } from '../boss';
 import { isDeathmatch } from '../deathmatch';
 import { havensOf } from '../deathmatch/havens';
 import { navOf } from '../nav';
@@ -102,8 +103,19 @@ export const thinking = {
         }
       }
     }
-    // Survival's bots, and both sides against the Dictator, hunt the nearest foe (bot/goal.ts).
-    const survival = isSurvival(this.rules) || !!this.ctf.boss;
+    // Survival's bots hunt the nearest foe (bot/goal.ts).
+    const survival = isSurvival(this.rules);
+    // The Dictator's fight: its phase, who he is, his places and the map's spots (bot/boss/).
+    const throne = this.ctf.boss;
+    const lair = throne && lairOf(this.mapName, this.world.def);
+    const boss = throne &&
+      lair && {
+        phase: throne.phase,
+        boss: throne.boss,
+        lair,
+        ground: groundOf(this.mapName, lair),
+        seed: throne.seed,
+      };
     for (const [index, p] of players.entries()) {
       if (p.bot) {
         const escort = isEscort(p);
@@ -135,6 +147,7 @@ export const thinking = {
           ...(land ? { assault: land } : {}),
           ...(hit ? { hit } : {}),
           ...(vip ? { vip } : {}),
+          ...(boss ? { boss } : {}),
           ...(escort ? { lead: others.find(o => o.id === p.escort) } : {}),
         });
         p.seq = ((p.seq ?? -1) + 1) & 0xffff;

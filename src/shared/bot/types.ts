@@ -8,6 +8,7 @@ import type { FlagState, PlayerState, Rover } from '../types';
 import type { World } from '../world';
 import type { AssaultSight } from './assault';
 import type { HitSight } from './assassination';
+import type { BossSight } from './boss';
 import type { ZoneSight } from './zone';
 import type { VipSight } from './vip';
 
@@ -63,6 +64,8 @@ export interface Sight {
   vip?: VipSight;
   /** The landing: its places, who attacks, the bunkers, their guns and the shell announced (bot/assault/). */
   assault?: AssaultSight;
+  /** The Dictator's fight: its phase, who he is, his places and the map's spots (bot/boss/). */
+  boss?: BossSight;
 }
 
 export type Intent = { keys: number; yaw: number; pitch: number };

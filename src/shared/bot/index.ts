@@ -15,6 +15,7 @@ export { hitSquad } from './assassination';
 export { vipSquad } from './vip';
 export { zoneSquad } from './zone';
 export { landSight, landSquad } from './assault';
+export { groundOf } from './boss';
 
 import { JUMP_SPEED } from '../constants/core';
 import { sabering } from '../gun';
@@ -46,12 +47,12 @@ import {
 import { drawing } from './arsenal';
 import { FOLLOW, WARD, astray, holds, leaderOf } from './follow';
 import { at, flat, keysFor, turn } from './geometry';
-import { BotLand } from './assault/goal';
+import { BotBoss } from './boss/goal';
 import type { BotView, Intent, Sight } from './types';
 import { HOP } from './zone/data';
 import { inZone } from '../zone';
 
-export class Bot extends BotLand {
+export class Bot extends BotBoss {
   /** Ticks to its next click in a saber lock. */
   private click = 0;
 
@@ -187,6 +188,11 @@ export class Bot extends BotLand {
     if (vip) {
       return vip;
     }
+    // The xenomorph on the Dictator's bunker drops down its hatch at him (bot/boss/).
+    const drop = this.hatch(s);
+    if (drop) {
+      return drop;
+    }
     const lead = leaderOf(s)?.state;
     this.held = !!lead && holds(p, lead, this.held);
     if (lead && this.held) {
@@ -281,7 +287,8 @@ export class Bot extends BotLand {
       return this.evade(s, { keys: keys | hop, yaw: this.look, pitch: 0 }, false);
     }
     this.look = this.aim;
-    if (fight.keys & DASH) {
+    // A dash, or a fighter's own cut (the Dictator's, bot/boss/), is pressed as it is.
+    if (fight.keys & DASH || fight.alone) {
       return { keys: fight.keys, yaw: this.aim, pitch: 0 };
     }
     // Aiming elsewhere: the move keys turn with the look, and the sprint goes (it wants forward).

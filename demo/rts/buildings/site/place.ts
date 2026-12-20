@@ -27,6 +27,12 @@ export interface Site {
   cleared: number[];
   /** On a map with relief (relief.ts), the slab each stands on, in POINTS' order: B's a deck across the rille. */
   slabs?: Box[];
+  /**
+   * The points standing bare, no building on them, by index (Seraphfall's partial sites, the main
+   * session, 2026-12-20: where B finds no room, A and C stand and B is a bare point, its bonus off;
+   * its `placed` is the bare spot, at the floor).
+   */
+  bare?: number[];
 }
 
 /** Building `i`'s form where `p` puts it. */

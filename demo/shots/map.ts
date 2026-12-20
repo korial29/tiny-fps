@@ -32,14 +32,14 @@ const mapDef =
  */
 const [rtsBrushes] = Object.values(
   import.meta.glob<{ withBuildings: (def: typeof mapDef) => typeof mapDef }>(
-    './rts/buildings/brushes.ts',
+    '../rts/buildings/brushes.ts',
     { eager: true },
   ),
 );
 const [rtsMesh] = Object.values(
   import.meta.glob<{
     drawBuildings: (v: Out, owners: readonly number[], site?: unknown) => void;
-  }>('./rts/buildings/mesh.ts', { eager: true }),
+  }>('../rts/buildings/mesh.ts', { eager: true }),
 );
 /**
  * A generated Highline with the buildings where its layout has room for them (lot 3, 2026-12-20,
@@ -50,7 +50,7 @@ const [rtsSite] = Object.values(
   import.meta.glob<{
     tacticsFor: (map: string, def: typeof mapDef) => typeof mapDef;
     siteIn: (def: typeof mapDef) => unknown;
-  }>('./rts/buildings/site/brushes.ts', { eager: true }),
+  }>('../rts/buildings/site/brushes.ts', { eager: true }),
 );
 export const shotDef =
   cfg.rts && mapDef === MAPS.highline && rtsBrushes
@@ -67,13 +67,13 @@ const [rtsShips] = Object.values(
       t: number,
       eye: Vec3,
     ) => void;
-  }>('./rts/dropship/draw.ts', { eager: true }),
+  }>('../rts/dropship/draw.ts', { eager: true }),
 );
 /** The tactics demo's requisition screen over the picture (cfg.req), where the tree has it. */
 const [rtsReq] = Object.values(
   import.meta.glob<{
     createRequisition: (o: { deploy: () => void }) => { show: (force: number[]) => void };
-  }>('./rts/requisition.ts', { eager: true }),
+  }>('../rts/requisition.ts', { eager: true }),
 );
 export const reqShown = cfg.rts && cfg.req && rtsReq;
 if (reqShown) {

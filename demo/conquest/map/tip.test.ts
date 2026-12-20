@@ -7,6 +7,7 @@ import {
   NEUTRAL,
   TERRITORIES,
 } from '../../../src/client/conquest/data';
+import { offensiveOn } from '../../../src/client/conquest/enemy';
 import { begin } from '../../../src/client/conquest/state';
 import { targetLines } from './tip';
 
@@ -28,16 +29,23 @@ describe('the target tip', () => {
   });
 
   it('says both modes of a rival land, only capture the flag for a capital', () => {
-    const land = TERRITORIES.find(t => c.owners[t.id] == rival && CAPITAL[rival] != t.id)?.id;
+    // A rival land outside the offensive's regions, whichever rival holds it.
+    const land = TERRITORIES.find(
+      t =>
+        c.owners[t.id] != NEUTRAL &&
+        c.owners[t.id] != c.role &&
+        CAPITAL[c.owners[t.id]] != t.id &&
+        !offensiveOn(t.id),
+    )?.id;
     expect(land).toBeDefined();
     expect(targetLines(c, land!, 4)[0]).toBe(
-      `${FACTION_NAMES[rival]} capture the flag or assassination`,
+      `${FACTION_NAMES[c.owners[land!]]} capture the flag or assassination`,
     );
     expect(targetLines({ ...c, lastMode: 'ctf' }, land!, 4)[0]).toBe(
-      `${FACTION_NAMES[rival]} assassination`,
+      `${FACTION_NAMES[c.owners[land!]]} assassination`,
     );
     expect(targetLines({ ...c, lastMode: 'assassination' }, land!, 4)[0]).toBe(
-      `${FACTION_NAMES[rival]} capture the flag`,
+      `${FACTION_NAMES[c.owners[land!]]} capture the flag`,
     );
     expect(targetLines(c, land!, 4)[1]).toMatch(/^2 foes/);
   });

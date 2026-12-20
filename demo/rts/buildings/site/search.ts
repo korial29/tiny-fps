@@ -41,6 +41,8 @@ import type { Slab } from './relief';
 import type { Placed, Site } from './place';
 
 type Vec3 = [number, number, number];
+/** Whether a building may stand on a map's floor at `h` over (x, z) (siteOf() `keep`). */
+export type Keep = (w: World, x: number, z: number, h: number) => boolean;
 
 /** Seconds a bot takes from `a` to `b` on `nav`: its runs at PACE, each crossing's toll LEAP. */
 export const timeOf = (nav: Nav, w: World, a: Vec3, b: Vec3) => {
@@ -121,8 +123,14 @@ const free = (g: Ground, envs: Box[], taken: Vec3[], at: Vec3) => {
  * the centre line along it; one of a half with its twin, to the nearest spot within PICK_MOVE on
  * its own floor whose mirror is free too. None when one finds no spot.
  */
-const movesOf = (g: Ground, placed: Site['placed'], length: number, width: number) => {
-  const envs = placed.map((p, i) => grown(i, p));
+const movesOf = (
+  g: Ground,
+  placed: Site['placed'],
+  length: number,
+  width: number,
+  bare: number[] = [],
+) => {
+  const envs = placed.flatMap((p, i) => (bare.includes(i) ? [] : [grown(i, p)]));
   const by = (q: Vec3) =>
     envs.some(e => q[1] > e[0][1] - 1 && q[1] < e[1][1] + 1 && offRect(e, q[0], q[2]) < SITE_ITEM);
   const twin = (q: Vec3): Vec3 => [q[0], q[1], length - q[2]];
@@ -189,9 +197,18 @@ const twinOf = (def: WorldDef, k: number, length: number): number | undefined =>
 };
 
 /** The props the three take the place of, each with its twin. */
-const clearedOf = (def: WorldDef, g: Ground, placed: Site['placed'], length: number) => {
+const clearedOf = (
+  def: WorldDef,
+  g: Ground,
+  placed: Site['placed'],
+  length: number,
+  bare: number[] = [],
+) => {
   const out = new Set<number>();
   placed.forEach((p, i) => {
+    if (bare.includes(i)) {
+      return;
+    }
     for (const k of takenBy(g, i, p)) {
       out.add(k);
       const t = twinOf(def, k, length);
@@ -208,8 +225,14 @@ const clearedOf = (def: WorldDef, g: Ground, placed: Site['placed'], length: num
  * blue's its mirror across the centre line between them, as gen/highline/index.ts and moon.ts draw
  * them), or none when one finds no room. The line is the bases' own: z at their middle, and the
  * search's x across it. A map whose bases do not face each other along z (none in MAPS) gets none.
+ * `keep`: whether a building may stand on the floor at `h` over (x, z) (Seraphfall's, seraph.ts).
+ * `bareB`: where B stands bare when no fair spot holds its building (Site.bare; Seraphfall's).
  */
-export const siteOf = (def: WorldDef): Site | undefined => {
+export const siteOf = (
+  def: WorldDef,
+  keep?: Keep,
+  bareB?: (w: World) => Vec3 | undefined,
+): Site | undefined => {
   const [red, blue] = def.teams.map(t => t.base);
   if (Math.abs(red[0] - blue[0]) > 1e-6 || red[2] <= blue[2]) {
     return undefined;
@@ -243,7 +266,7 @@ export const siteOf = (def: WorldDef): Site | undefined => {
       return got;
     }
     const h = floorAt(g.w, x, z);
-    if (Number.isFinite(h)) {
+    if (Number.isFinite(h) && (!keep || keep(g.w, x, z, h))) {
       for (const turn of turns) {
         const p: Placed = { at: [x, h, z], turn, form };
         if (!misfit(g, i, p)) {
@@ -356,13 +379,19 @@ export const siteOf = (def: WorldDef): Site | undefined => {
     }
     return pairs.sort((u, v) => u.off - v.off);
   };
-  const bs = bsAll.filter(b => {
+  let bs = bsAll.filter(b => {
     const p = pointOf(1, b);
     return evenIn([
       [0, time(0, p), 0],
       [0, time(1, p), 0],
     ]);
   });
+  // No fair spot for B's building: B bare at `bareB`'s spot, A and C standing (Site.bare).
+  const bareAt = bs.length ? undefined : bareB?.(g.w);
+  const bare = bareAt ? [1] : [];
+  if (bareAt) {
+    bs = [{ at: bareAt, turn: 0, form: 1 }];
+  }
   // The first site whose pick-ups find room and that is still fair with the buildings standing;
   // when one is not, its buildings' toll on each way is measured on it and the pairs drawn again:
   // FINALS sites weighed at most.
@@ -388,17 +417,20 @@ export const siteOf = (def: WorldDef): Site | undefined => {
         if (failed.has(keyOf(...all))) {
           continue;
         }
-        const moves = movesOf(g, all, length, width);
+        const moves = movesOf(g, all, length, width, bare);
         if (!moves) {
           continue;
         }
-        const site: Site = { placed: all, moves, cleared: clearedOf(def, g, all, length) };
+        const site: Site = { placed: all, moves, cleared: clearedOf(def, g, all, length, bare) };
+        if (bare.length) {
+          site.bare = bare;
+        }
         if (g.w.relief) {
           site.slabs = all.map(
             (p, i) => (slabOf(g, i, p.at[0], p.at[2], p.turn, p.form) as Slab).box,
           );
         }
-        const points = all.map((p, i) => pointOf(i, p));
+        const points = all.map((p, i) => (bare.includes(i) ? p.at : pointOf(i, p)));
         const t = timesOn(withSite(def, site), points);
         if (evenIn(t)) {
           return site;

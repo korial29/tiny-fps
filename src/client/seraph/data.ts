@@ -4,7 +4,8 @@
 // shared/seraph's. Metres unless said.
 import { MID } from '../../shared/seraph/constants';
 import { FRAME, LEVEL, WING } from '../../shared/seraph/frame';
-import { LIMB_FLANK } from '../../shared/seraph/limb';
+import { ARM, LIMB_FLANK } from '../../shared/seraph/limb';
+import { lerp } from '../shape/vec';
 import type { Vec3 } from '../mesh';
 import type { Pen } from '../drawn/stroke';
 
@@ -316,3 +317,26 @@ export const [DRAWN_TINT, DRAWN_SHADE] = [0.3, 0.35];
 export const SCRATCH_LIFT = [1.9, 0.07];
 /** Rust's colour, linear 0-1: an orange-brown. */
 export const RUST_INK = [0.36, 0.16, 0.07];
+
+/** The point of a limb's top at z, along its path. */
+export const along2 = (path: Vec3[], z: number): Vec3 => {
+  const k = Math.max(
+    1,
+    path.findIndex(p => p[2] >= z),
+  );
+  const [a, b] = [path[k - 1], path[k]];
+  const t = (z - a[2]) / (b[2] - a[2]);
+  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), z];
+};
+
+/**
+ * Where red's three chains to the Gate take the body: the arm past its wrist and past its elbow,
+ * each through the great link round it (a runner goes through the link too), and the shoulder
+ * blade, on the rib arch on the tail's side of the arcade (out of the routes' lines of sight).
+ * Here since the Seraphfall lot (2026-12-20), with along2(): the tactics' dropship keeps clear of
+ * them (demo/rts/dropship/seraph.ts) without the wing's meshes.
+ */
+export const RINGS: Vec3[] = [167, 138].map(z => {
+  const [x, top] = along2(ARM, z);
+  return [x, top - 2.5, z];
+});

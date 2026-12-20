@@ -18,7 +18,8 @@ type Vec3 = [number, number, number];
 /** The three where `site` puts them: their boxes as ghost brushes, and B's mat (its first form's) as the map's own. */
 export const siteBrushes = (site: Site): Brush[] => {
   const b = site.placed[1];
-  const mat = b.form === 0 ? [boxAt(1, b, MAT_PAD)] : [];
+  const built = (i: number) => !site.bare?.includes(i);
+  const mat = b.form === 0 && built(1) ? [boxAt(1, b, MAT_PAD)] : [];
   // On a relief, each on its slab: A and C a concrete plinth, B a deck as the generated moon's
   // bridges (gen/moon/index.ts), metal over steel.
   const slabs = (site.slabs ?? []).map(([lo, hi], i) =>
@@ -34,7 +35,9 @@ export const siteBrushes = (site: Site): Brush[] => {
     ),
   );
   return [
-    ...site.placed.flatMap((p, i) => boxesOf(i, p.form).map(b => ghostOf(boxAt(i, p, b)))),
+    ...site.placed.flatMap((p, i) =>
+      built(i) ? boxesOf(i, p.form).map(b => ghostOf(boxAt(i, p, b))) : [],
+    ),
     ...mat.map(([lo, hi]) => pad(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], ORANGE)),
     ...slabs,
   ];

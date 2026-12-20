@@ -3,14 +3,14 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../../shared/kit';
 import { UNLOCKS } from '../../../shared/rank/data';
-import { SQUAD_TYPES } from '../../../../demo/rts/data';
+import { DROP_RANK, SQUAD_TYPES } from '../../../../demo/rts/data';
 import { CAPITAL, FACTIONS, NEUTRAL, POOLS, TERRITORIES } from '../data';
 import { modeFrom, offensiveOn } from '../enemy';
 import { attack, begin, record } from '../state';
 import { parse } from '../store';
 import type { Conquest, Pending } from '../types';
 import { armyOf, enemyBudget, offensiveOf, offensiveStars, playerBudget } from './army';
-import { ENEMY_BUDGETS, KINDS, PLAYER_BUDGET } from './data';
+import { ENEMY_BUDGETS, ENEMY_RANKS, KINDS, PLAYER_BUDGET, SQUAD_RANK } from './data';
 
 const offering = (c: Conquest, id: string): Conquest => ({ ...c, offered: [id] });
 const highline = TERRITORIES.filter(t => t.region == 'highline').map(t => t.id);
@@ -102,14 +102,23 @@ describe('conquest offensive', () => {
         const unlocks = UNLOCKS[key[role]] as Record<string, number>;
         for (const k of army) {
           expect(k.role).toBe(role);
-          expect(k.rank).toBe(rank);
+          expect(k.rank).toBe(Math.max(rank, SQUAD_RANK));
           expect(k.weapons!.length).toBeGreaterThan(0);
-          expect(k.weapons!.every(w => unlocks[w] <= rank)).toBe(true);
+          expect(k.weapons!.every(w => unlocks[w] <= k.rank)).toBe(true);
         }
       }
     }
+    // Troops, not the hero: at rank 1 the line carries its rifle, bow or harpoon (SQUAD_RANK).
+    expect(armyOf(ROLE.MARINE, 1)[0].weapons).toContain('rifle');
+    expect(armyOf(ROLE.NINJA, 1)[0].weapons).toContain('yumi');
+    expect(armyOf(ROLE.HUNTER, 1)[0].weapons).toContain('harpoon');
     // The heavy guns once unlocked: the marine's flak and rocket at rank 7.
     expect(armyOf(ROLE.MARINE, 7)[2].weapons).toEqual(['flak', 'rocket', 'rifle']);
+  });
+
+  it("drops the troops at the tactics page's DROP_RANK at least", () => {
+    expect(SQUAD_RANK).toBe(DROP_RANK);
+    expect(ENEMY_RANKS.every(r => r >= SQUAD_RANK)).toBe(true);
   });
 
   it("keeps the tactics page's squad sizes and costs", () => {
@@ -132,6 +141,9 @@ describe('conquest offensive', () => {
     expect(a.player.kinds.every(k => k.role == ROLE.NINJA)).toBe(true);
     expect(a.enemy.kinds.every(k => k.role == ROLE.MARINE)).toBe(true);
     expect('defend' in a).toBe(false);
+    expect([a.heroRank, a.readout]).toEqual([3, false]);
+    expect(a.player.kinds[0].rank).toBe(SQUAD_RANK);
+    expect(a.enemy.kinds[0].rank).toBe(ENEMY_RANKS[0]);
     const d = offensiveOf(
       fighting(
         ROLE.MARINE,

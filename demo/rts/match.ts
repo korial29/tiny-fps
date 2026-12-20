@@ -57,6 +57,10 @@ export interface TacticsOptions {
   enemy?: Army;
   /** The player starts holding the point nearest his landing zone; the enemy's budget +DEFEND_BONUS. */
   defend?: boolean;
+  /** The player's own body's rank (TacticsSetup.heroRank): his squad's kind's when unset. */
+  heroRank?: number;
+  /** Shows the readout of the view and the frame's draws (panels.ts createReadout()): on when unset. */
+  readout?: boolean;
   /** Opens on the hero's eyes rather than the tactics view. */
   hero?: boolean;
   /** Passed to tinyFps() (mount.ts). */
@@ -103,6 +107,7 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
     foe: shopOf(o.enemy, o.defend ? 1 + DEFEND_BONUS : 1),
     ...(o.enemy?.force ? { foeForce: o.enemy.force } : {}),
     ...(o.defend ? { defend: true } : {}),
+    ...(o.heroRank === undefined ? {} : { heroRank: o.heroRank }),
   });
   const end = createEnd();
   /**

@@ -8,7 +8,15 @@ import { classOf, weaponsOf } from '../../../shared/rank';
 import { held } from '../enemy';
 import { rulesOf, tierOf } from '../state';
 import type { Conquest } from '../types';
-import { ENEMY_BUDGETS, FIGHTERS, KINDS, LOADOUTS, PLAYER_BUDGET } from './data';
+import {
+  ENEMY_BUDGETS,
+  ENEMY_RANKS,
+  FIGHTERS,
+  KINDS,
+  LOADOUTS,
+  PLAYER_BUDGET,
+  SQUAD_RANK,
+} from './data';
 
 /** A kind of squad, as the tactics take it (demo/rts/data.ts SquadKind). */
 export interface ArmyKind {
@@ -24,11 +32,12 @@ export interface ArmyKind {
 const NUMBERS = ['', 'One', 'Two', 'Three', 'Four'];
 
 /**
- * The three kinds of a faction's army (KINDS) at `rank`: its class alone, each squad with the
- * weapons of its loadout (LOADOUTS) that the rank unlocks, every one of the rank's when none is.
+ * The three kinds of a faction's army (KINDS) at `rank`, SQUAD_RANK at least: its class alone,
+ * each squad with the weapons of its loadout (LOADOUTS) that the rank unlocks, every one of the
+ * rank's when none is.
  */
 export const armyOf = (role: number, rank: number): ArmyKind[] => {
-  const r = Math.max(1, Math.min(RANK_MAX, Math.floor(rank)));
+  const r = Math.max(SQUAD_RANK, Math.min(RANK_MAX, Math.floor(rank)));
   const unlocked = weaponsOf(classOf(KITS[role]), r);
   return KINDS.map((k, i) => {
     const carried = LOADOUTS[role][i].filter(w => unlocked.includes(w));
@@ -58,7 +67,7 @@ export const enemyBudget = (c: Conquest): number => ENEMY_BUDGETS[tierOf(c)];
 /**
  * The tactics match of the pending offensive (demo/rts/match.ts TacticsOptions, without the game's
  * options, the page's): its territory's map (a generated variant's seed on a lesser territory),
- * both armies, the rival's force drawn from the turn's seed, and a defence on a counter-attack.
+ * both armies (troops at SQUAD_RANK at least, the rival's by ENEMY_RANKS), the rival's force drawn from the turn's seed, and a defence on a counter-attack.
  */
 export const offensiveOf = (c: Conquest, rank: number) => {
   const p = c.pending!;
@@ -68,8 +77,11 @@ export const offensiveOf = (c: Conquest, rank: number) => {
     ...(rules.seed === undefined ? {} : { mapSeed: rules.seed }),
     seed: Math.floor(hash(c.turn, c.seed, 0x0ff) * 2 ** 31),
     player: { kinds: armyOf(c.role, rank), budget: playerBudget(c, rank) },
-    enemy: { kinds: armyOf(p.enemy!, rank), budget: enemyBudget(c) },
+    enemy: { kinds: armyOf(p.enemy!, ENEMY_RANKS[tierOf(c)]), budget: enemyBudget(c) },
     ...(p.kind == 'counter' ? { defend: true } : {}),
+    // His own body as his profile arms him; the tactics' readout of draws is the page's alone.
+    heroRank: rank,
+    readout: false,
   };
 };
 

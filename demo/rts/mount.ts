@@ -191,6 +191,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
   };
   timers.push(setInterval(tick, 250));
   const readout = createReadout(page.info, map, cam, () => view);
+  page.info.hidden = opts.readout === false;
   timers.push(setInterval(readout.tick, 1000));
 
   // ---- The match, as demo/perf.ts starts one: the host's tab socket answers in a microtask.

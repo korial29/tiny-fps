@@ -21,6 +21,17 @@ export const PLAYER_BUDGET = { base: 240, rank: 15, held: 10, max: 400 } as cons
 export const ENEMY_BUDGETS: readonly number[] = [260, 300, 340];
 
 /**
+ * The squads are troops, not the hero (the main session, 2026-12-20): their fighters drop with
+ * their kind's loadout at SQUAD_RANK at least, the tactics page's DROP_RANK (demo/rts/data.ts,
+ * army.test.ts holds them equal), so no army is pistols and blades alone. The hero's own body
+ * keeps the player's rank.
+ */
+export const SQUAD_RANK = 5;
+
+/** The rival's troops' rank by the conquest's tier (state.ts tierOf()), SQUAD_RANK at least. */
+export const ENEMY_RANKS: readonly number[] = [5, 6, 7];
+
+/**
  * The three kinds of squad of an army, the faction's class alone (the user, 2026-12-20): sizes and
  * costs as the tactics page's (demo/rts/data.ts SQUAD_TYPES, army.test.ts holds them equal).
  */

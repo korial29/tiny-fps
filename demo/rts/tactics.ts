@@ -60,6 +60,11 @@ export interface TacticsSetup {
   foeForce?: Force;
   /** The hero's side starts each match holding the point nearest its landing zone. */
   defend?: boolean;
+  /**
+   * The player's own body armed at this rank with all its weapons, as his ranked profile gives
+   * (the conquest's offensive, 2026-12-20): his squads' fighters keep their kinds' loadouts.
+   */
+  heroRank?: number;
 }
 
 /**
@@ -124,6 +129,10 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
    * weapons), as dropped in (rank/index.ts grant()); one in no squad with his class's at DROP_RANK.
    */
   const armOne = (p: Player) => {
+    if (!p.bot && o.heroRank !== undefined) {
+      grant(p.state, { ...room.kit(p), rank: o.heroRank });
+      return;
+    }
     const sq = squads.find(q => q.ids.includes(p.info.id));
     const kind = sq && shops[sq.team].kinds[sq.type];
     grant(p.state, { ...room.kit(p), rank: kind?.rank ?? DROP_RANK }, kind?.weapons);

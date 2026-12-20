@@ -96,6 +96,17 @@ export const probe = {
   },
 };
 
+/**
+ * The browser's own pointer lock, kept before the fake below: the tactics page (demo/rts/) takes
+ * it for its own cursor while the game sees the fake one (2026-12-20).
+ */
+export const realLock = {
+  request: Element.prototype.requestPointerLock,
+  exit: document.exitPointerLock.bind(document),
+  element: Object.getOwnPropertyDescriptor(Document.prototype, 'pointerLockElement')!.get!.bind(
+    document,
+  ) as () => Element | null,
+};
 const lockPair = [Document.prototype, ShadowRoot.prototype];
 for (const proto of lockPair) {
   Object.defineProperty(proto, 'pointerLockElement', { get: () => probe.lock, configurable: true });

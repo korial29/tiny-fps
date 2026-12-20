@@ -49,12 +49,17 @@ import { FOLLOW, WARD, astray, holds, leaderOf } from './follow';
 import { at, flat, keysFor, turn } from './geometry';
 import { BotBoss } from './boss/goal';
 import type { BotView, Intent, Sight } from './types';
+import { CROUCH_AT, CROUCH_SPEED, stale } from './order';
+import { asides, Unstick } from './unstick';
+import { ashore, navOf } from '../nav';
 import { HOP } from './zone/data';
 import { inZone } from '../zone';
 
 export class Bot extends BotBoss {
   /** Ticks to its next click in a saber lock. */
   private click = 0;
+  /** An ordered bot's watch on its progress (unstick.ts). */
+  private progress = new Unstick();
 
   /** An escort standing in its band beside its owner (follow.ts holds()). */
   private held = false;
@@ -73,6 +78,17 @@ export class Bot extends BotBoss {
       weapon = BLADE;
     }
     i.keys |= weapon;
+    // Told to crouch at its spot (in cover lower than a man, order.ts), it keeps low once there and
+    // all but still: a crouch at a run would slide.
+    const o = s.order;
+    if (
+      o?.crouch &&
+      p.ground &&
+      flat(p.x, p.z, o.to[0], o.to[2]) < CROUCH_AT &&
+      Math.hypot(p.vx, p.vz) < CROUCH_SPEED
+    ) {
+      i.keys |= KEY.CROUCH;
+    }
     // Falling onto a floor from a big drop, it presses crouch in time to roll out of it (MODE.ROLL)
     // rather than land hard, where the floor holds the roll (rollRoom()).
     if (rollSoon(p, s.world, (s.kit ?? KITS[0]).jump, this.rollRoom(p))) {
@@ -155,6 +171,63 @@ export class Bot extends BotBoss {
     return { keys: 0, yaw: this.look, pitch: 0 };
   }
 
+  /**
+   * An ordered bot's watch on its progress (unstick.ts): stuck once, it plans its way afresh by
+   * another route;
+   * twice, it steps aside of what holds it before it goes on. The goal as is. The goal as is without an order.
+   */
+  private unstuck(s: Sight, goal: Vec3, t: number): Vec3 {
+    if (!s.order) {
+      this.reroute = 0;
+      return goal;
+    }
+    const p = s.me.state;
+    // Off the floor (a leap, a climb, the water) or fighting, it is not stuck; each plan starts the
+    // count afresh, its way being longer or shorter than the last.
+    const busy = this.foe >= 0 || !p.ground;
+    const u = this.progress.step(at(p), this.left(p, goal), goal, t, busy, this.planned);
+    if (u === 'new') {
+      this.reroute = 0;
+    } else if (u === 'replan') {
+      this.reroute++;
+      this.goal = undefined;
+    } else if (u === 'detour' && this.goal) {
+      // Square to the way's next point, not the goal's: the block stands on the way.
+      const next = this.steps[this.step]?.to ?? goal;
+      const nav = navOf(s.world, this.climbs);
+      const side = this.progress.detours % 2 ? 1 : -1;
+      const spot = asides(at(p), next, side)
+        .map(v => ashore(nav, s.world, v))
+        .find(v => !!v && Math.abs(v[1] - p.y) < 1.5 && flat(v[0], v[2], p.x, p.z) > 3);
+      if (spot) {
+        // It walks there, then on with its way: a fresh one from beside the block would lead
+        // back to the leg's start and the block again. A level leg becomes a walk to its end,
+        // straight from the side.
+        this.progress.aside(spot, t);
+        const st = this.steps[this.step];
+        if (st?.leg?.k === 'go') {
+          this.steps[this.step] = { to: st.to };
+        }
+        this.steps.splice(this.step, 0, { to: spot });
+        this.best = Infinity;
+        this.better = this.ticks;
+      }
+    }
+    return goal;
+  }
+
+  /** Metres along its planned way still ahead of a bot at `p`; as the crow flies without one. */
+  private left(p: PlayerState, goal: Vec3): number {
+    const ahead = this.goal ? this.steps.slice(this.step) : [];
+    let from: Vec3 = at(p);
+    let sum = 0;
+    for (const st of ahead) {
+      sum += Math.hypot(st.to[0] - from[0], st.to[2] - from[2]);
+      from = st.to;
+    }
+    return ahead.length ? sum : flat(p.x, p.z, goal[0], goal[2]);
+  }
+
   /** think()'s work. */
   private decide(s: Sight): Intent {
     const t = ++this.ticks;
@@ -216,7 +289,7 @@ export class Bot extends BotBoss {
       return { keys: 0, yaw: p.yaw, pitch: 0 };
     }
     this.gaze = undefined;
-    const target = this.goalOf(s);
+    const target = this.unstuck(s, this.goalOf(s), t);
     // The xenomorph lies in wait on a wall for an enemy who comes its way; flag duties call it off.
     if (this.climbs && this.lurk.busy && this.urgent()) {
       const l = this.lurk.end(p);
@@ -260,7 +333,8 @@ export class Bot extends BotBoss {
             (lead || this.trails()) &&
             (this.steps[this.step]?.leg || this.steps[this.step + 1]?.leg)
           )) ||
-        (!this.steps.some(st => st.leg) && t - this.planned > REPLAN))
+        (!this.steps.some(st => st.leg) &&
+          (t - this.planned > REPLAN || stale(s.order, t, this.planned))))
     ) {
       this.plan(s.world, p, goal);
     }

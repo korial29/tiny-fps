@@ -31,6 +31,7 @@ import {
 } from './constants';
 import { FOLLOW, WARD, leaderOf, spotBy } from './follow';
 import { at, flat, toward } from './geometry';
+import { orderGoal } from './order';
 import { round, squad } from './team';
 import type { Seen, Sight } from './types';
 import { contested, sidePosts, spotIn, zoneSquad } from './zone';
@@ -78,6 +79,12 @@ export class BotGoal extends BotPlan {
     if (lead) {
       this.why = lead.state.down ? WARD : FOLLOW;
       return spotBy(world, lead.state, me.id);
+    }
+    // A commander's order comes before the flags, the racks and the packs (bot/order.ts).
+    if (s.order) {
+      const { goal, why } = orderGoal(s.order, others, this.foe);
+      this.why = why;
+      return goal;
     }
     if (s.solo) {
       return this.alone(s);

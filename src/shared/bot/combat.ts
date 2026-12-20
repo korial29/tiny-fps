@@ -45,6 +45,7 @@ import {
 import type { Arm } from './arsenal';
 import { calm, chained, fitting, KEEP, sightOf } from './arsenal';
 import { flat, keysFor, toward, turn } from './geometry';
+import { edgeOf } from './height';
 import { BotMove } from './movement';
 import type { Intent, Seen, Sight } from './types';
 import { VIP_FIRST, VIP_GUARD } from './vip/data';
@@ -80,7 +81,8 @@ export class BotCombat extends BotMove {
       const keep = s.kit?.katana && this.arm && this.ticks < this.armed;
       return (this.arm = keep ? this.arm! : calm(s.kit, p));
     }
-    const d = flat(p.x, p.z, foe.x, foe.z);
+    // From the high ground under orders, its weapons reach farther (bot/height/: a factor of 1 else).
+    const d = flat(p.x, p.z, foe.x, foe.z) / edgeOf(s.order, p.y, foe.y).range;
     const fit = fitting(s.kit, p, d, foe.y - p.y, this.arm?.keys === BLADE);
     if (!this.arm || !fit.includes(this.arm) || this.ticks >= this.armed) {
       // No draw for a single one: its other draws stay as they were.
@@ -263,9 +265,10 @@ export class BotCombat extends BotMove {
         continue;
       }
       const d = flat(p.x, p.z, q.x, q.z);
-      // It sees ahead of its look and hears close by; the one it fights it follows round.
+      // It sees ahead of its look and hears close by; the one it fights it follows round. From the
+      // high ground under orders it engages farther (bot/height/: a factor of 1 else).
       if (
-        d >= range ||
+        d >= range * edgeOf(s.order, p.y, q.y).range ||
         (o.id !== this.foe &&
           !wide &&
           d >= HEAR &&
@@ -283,9 +286,10 @@ export class BotCombat extends BotMove {
       );
       // Escort (bot/vip/): blue counts the VIP VIP_FIRST of its sight nearer, red a foe within NEAR
       // of him VIP_GUARD of it.
+      // The enemy a commander's order names comes first (bot/order.ts).
       const score =
         this.favour(s, o, d, range) +
-        (o.id === carrier
+        (o.id === carrier || o.id === s.order?.foe
           ? d - range
           : o.id === vip?.id
             ? d - range * VIP_FIRST
@@ -343,7 +347,9 @@ export class BotCombat extends BotMove {
     // The aim wanders about him, never still on him, the more as he crosses its view or it moves.
     const [ux, uz] = [(q.x - p.x) / Math.max(d, 0.1), (q.z - p.z) / Math.max(d, 0.1)];
     const across = Math.abs((q.vx - p.vx) * uz - (q.vz - p.vz) * ux);
-    const shake = this.persona.shake * (1 + across / CROSS);
+    // Steadier from the high ground under orders (bot/height/: a factor of 1 else).
+    const edge = edgeOf(s.order, p.y, q.y);
+    const shake = this.persona.shake * (1 + across / CROSS) * edge.spread;
     this.err = this.err * 0.94 + (this.rnd() * 2 - 1) * shake * 0.35;
     this.errUp = this.errUp * 0.94 + (this.rnd() * 2 - 1) * shake * 0.2;
     // Shots past him first, and past him too when TOKENS of its team already shoot to hit him.
@@ -390,7 +396,7 @@ export class BotCombat extends BotMove {
       o.team !== me.team && !o.state.down && flat(p.x, p.z, o.state.x, o.state.z) < RING_R;
     const keys = arm.pull({
       p,
-      d: Math.hypot(d, ty - eye[1]),
+      d: Math.hypot(d, ty - eye[1]) / edge.range,
       yaw: norm(this.aim + (failing ? aside : 0)),
       pitch: this.pitch,
       ready,

@@ -37,6 +37,11 @@ export class BotState {
 
   protected flight: Flight | undefined;
 
+  /**
+   * The times a stuck ordered bot has planned afresh (unstick.ts): each takes the next of the
+   * world's routes in plan(), not the quickest way, till its order's goal moves. 0 without one.
+   */
+  protected reroute = 0;
   /** The best distance to the point it walks to, and the tick it was last bettered. */
   protected best = Infinity;
 

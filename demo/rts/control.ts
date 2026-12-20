@@ -1,0 +1,414 @@
+// The tactics view's input (moved out of main.ts in lot 1, 2026-12-19): the camera's keys, edges,
+// wheel and drags, and the commander's selection and orders. Taken at the window's capture,
+// before the game's listeners on the document.
+//
+// The cursor (lot 1d, 2026-12-20): the browser's pointer lock, taken on a click while the view is
+// on, keeps the mouse in the window; a cursor of ours, drawn by marks.ts at a place of its own held
+// inside the window, drives the edges, the clicks and the drags. The game keeps perf-probe's fake
+// lock meanwhile. Refused, the system's cursor drives them as before. The cursor's kind comes from
+// aim(), the right click's own hit test.
+import type { World } from '../../src/shared/world';
+import type { Vec3 } from '../../src/shared/nav';
+import { pan, tilt, zoom } from './camera';
+import type { Box, Rts } from './camera';
+import { CLICK_PX, DRAG_TURN, EDGE, FLAG_TIME, PAN, PICK_PX, SWITCH, TURN, ZOOM } from './data';
+import type { CursorKind } from './cursors';
+import { headOf, projector } from './marks';
+import type { View } from './marks';
+import { groundHit, rayOf } from './pick';
+import { ATTACK, MOVE, SELECT } from './voice-lines';
+import type { OrderKind } from './voice-lines';
+import type { Squad } from './squads';
+import type { Tactics } from './tactics';
+
+/** Keys the game keeps in the tactics view: mute and the render switch. */
+const PASS = new Set(['KeyM', 'KeyP']);
+const DIGITS = ['Digit1', 'Digit2', 'Digit3'];
+
+/** What the cursor is over (aim()). */
+type Aim =
+  | { kind: 'arrow' }
+  | { kind: 'move'; at: Vec3 }
+  | { kind: 'attack' | 'select'; id: number };
+
+/** An order's acknowledgement: a ring at the spot, or the target flashing. */
+export type Ack = ({ kind: 'move'; at: Vec3 } | { kind: 'attack'; id: number }) & { until: number };
+
+export const createControl = (o: {
+  cam: Rts;
+  box: Box;
+  world: World;
+  tactics: Tactics;
+  /** The tactics view's camera, undefined in the hero's eyes. */
+  view: () => View | undefined;
+  toggle: () => void;
+  /** The squad `n` of class `role` acknowledges: a kind of line (voices.ts). */
+  say?: (n: number, role: number, kind: OrderKind) => void;
+  /** The browser's own pointer lock (perf-probe.ts realLock), absent to keep the system's cursor. */
+  lock?: { request: () => void; element: () => Element | null };
+}) => {
+  const { cam, box, tactics } = o;
+  const held = new Set<string>();
+  let buttons = 0;
+  let mouse: [number, number] | undefined;
+  /** The press under way: where and with which button, and whether it moved into a drag. */
+  let press: { x: number; y: number; button: number; drag: boolean } | undefined;
+  let drag: [number, number, number, number] | undefined;
+  /** The right drag of a selected squad's move: from its spot to the way it is to face, CSS pixels. */
+  let face: [number, number, number, number] | undefined;
+  let selected: Squad | undefined;
+  let ack: Ack | undefined;
+  const on = () => !!o.view();
+  /** Our cursor, CSS pixels; it stays where it was while the hero's eyes are on. */
+  let cur: [number, number] = [innerWidth / 2, innerHeight / 2];
+  const locked = () => !!o.lock && o.lock.element() === document.body;
+  /**
+   * The lock asked for on each press while it is off (after Escape too). Refused (too soon after
+   * an Escape, or never granted), the system's cursor drives ours meanwhile.
+   */
+  const lockUp = () => {
+    if (o.lock && !locked()) {
+      Promise.resolve(o.lock.request.call(document.body) as unknown).catch(() => {});
+    }
+  };
+  /**
+   * The panel's reinforcement button under (x, y), CSS pixels: its squad bought (Shift: on the
+   * pad). The panel lets the mouse through (pointer-events: none), so the hit is ours.
+   */
+  const buyAt = (x: number, y: number, pad: boolean): boolean => {
+    for (const el of document.querySelectorAll<HTMLElement>('#panel [data-buy]')) {
+      const r = el.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+        const sq = mine()[Number(el.dataset.buy)];
+        if (sq) {
+          select(sq);
+          tactics.buy(sq, pad);
+        }
+        return true;
+      }
+    }
+    return false;
+  };
+  const clamp = (x: number, y: number): [number, number] => [
+    Math.max(0, Math.min(innerWidth - 1, x)),
+    Math.max(0, Math.min(innerHeight - 1, y)),
+  ];
+
+  const swallow = (e: Event) => {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  };
+  const mine = () => tactics.squads().filter(s => s.team === tactics.team());
+
+  /** The fighter up whose marker is nearest (x, y), within PICK_PX; an enemy in the fog has none. */
+  const pickAt = (x: number, y: number) => {
+    const view = o.view();
+    if (!view) {
+      return undefined;
+    }
+    const to = projector(view);
+    let best: { id: number; d: number } | undefined;
+    for (const sq of tactics.squads()) {
+      for (const id of sq.ids) {
+        const p = tactics.sees(tactics.team(), id) ? tactics.alive(id) : undefined;
+        const s = p && headOf(to, p);
+        const d = s ? Math.hypot(s[0] - x, s[1] - y + 4) : Infinity;
+        if (d < PICK_PX && (!best || d < best.d)) {
+          best = { id, d };
+        }
+      }
+    }
+    return best?.id;
+  };
+  const squadOf = (id: number) => tactics.squads().find(s => s.ids.includes(id));
+
+  /** The selected squad says a line of `kind`. */
+  const acknowledge = (kind: OrderKind) => {
+    if (selected) {
+      o.say?.(selected.n, selected.role, kind);
+    }
+  };
+  const select = (sq: Squad | undefined) => {
+    selected = sq && sq.team === tactics.team() ? sq : undefined;
+    acknowledge(SELECT);
+  };
+  /** The own squad with the most fighters' markers in the box. */
+  const selectBox = ([x0, y0, x1, y1]: [number, number, number, number]) => {
+    const view = o.view();
+    if (!view) {
+      return;
+    }
+    const to = projector(view);
+    const inBox = (sq: Squad) =>
+      sq.ids.filter(id => {
+        const p = tactics.alive(id);
+        const s = p && headOf(to, p);
+        return s && s[0] >= x0 && s[0] <= x1 && s[1] >= y0 && s[1] <= y1;
+      }).length;
+    const best = mine().sort((a, b) => inBox(b) - inBox(a))[0];
+    select(best && inBox(best) ? best : undefined);
+  };
+  /**
+   * What a right click at (x, y) does, the cursor's kind with it: at an enemy, the selected squad
+   * attacks him; on the ground, it goes there; over one of ours, a click selects his squad.
+   */
+  const aim = (x: number, y: number): Aim => {
+    const view = o.view();
+    if (!view) {
+      return { kind: 'arrow' };
+    }
+    const id = pickAt(x, y);
+    const target = id === undefined ? undefined : squadOf(id);
+    if (selected && id !== undefined && target && target.team !== selected.team) {
+      return { kind: 'attack', id };
+    }
+    if (id !== undefined && target?.team === tactics.team()) {
+      return { kind: 'select', id };
+    }
+    const hit =
+      selected &&
+      groundHit(o.world, rayOf(view, x / innerWidth, y / innerHeight, innerWidth / innerHeight));
+    return hit ? { kind: 'move', at: hit } : { kind: 'arrow' };
+  };
+  /** The right click: at an enemy, attack him; on the ground (one of ours: under him), go there. */
+  const orderAt = (x: number, y: number) => {
+    const view = o.view();
+    if (!selected || !view) {
+      return;
+    }
+    let a = aim(x, y);
+    if (a.kind === 'select') {
+      const p = tactics.alive(a.id);
+      a = p ? { kind: 'move', at: [p.x, p.y, p.z] } : { kind: 'arrow' };
+    }
+    const until = performance.now() + FLAG_TIME * 1000;
+    if (a.kind === 'attack') {
+      tactics.attack(selected, a.id);
+      acknowledge(ATTACK);
+      ack = { kind: 'attack', id: a.id, until };
+    } else if (a.kind === 'move') {
+      const at = tactics.landing(a.at);
+      tactics.move(selected, at);
+      acknowledge(MOVE);
+      ack = { kind: 'move', at, until };
+    }
+  };
+
+  /** The move of a right drag: to the ground under its start, facing the way it went on the ground. */
+  const faceAt = ([x0, y0, x1, y1]: [number, number, number, number]) => {
+    const view = o.view();
+    if (!selected || !view) {
+      return;
+    }
+    const ground = (x: number, y: number) =>
+      groundHit(o.world, rayOf(view, x / innerWidth, y / innerHeight, innerWidth / innerHeight));
+    const [a, b] = [ground(x0, y0), ground(x1, y1)];
+    if (!a) {
+      return;
+    }
+    const at = tactics.landing(a);
+    const facing = b ? Math.atan2(-(b[0] - a[0]), -(b[2] - a[2])) : undefined;
+    tactics.move(selected, at, facing);
+    acknowledge(MOVE);
+    ack = { kind: 'move', at, until: performance.now() + FLAG_TIME * 1000 };
+  };
+
+  window.addEventListener(
+    'keydown',
+    e => {
+      if (e.code === SWITCH) {
+        swallow(e);
+        if (!e.repeat) {
+          held.clear();
+          o.toggle();
+        }
+        return;
+      }
+      if (!on() || PASS.has(e.code)) {
+        return;
+      }
+      swallow(e);
+      held.add(e.code);
+      const n = DIGITS.indexOf(e.code);
+      if (n >= 0) {
+        select(mine()[n]);
+      } else if (e.code === 'KeyH' && selected) {
+        tactics.hold(selected);
+        acknowledge(MOVE);
+      } else if (e.code === 'KeyS' && selected) {
+        tactics.stop(selected);
+        acknowledge(MOVE);
+      } else if (e.code === 'KeyC' && selected) {
+        tactics.cover(selected);
+        acknowledge(MOVE);
+      } else if (e.code === 'KeyF' && selected && !e.repeat) {
+        tactics.formation(selected);
+        acknowledge(MOVE);
+      } else if (e.code === 'KeyV' && selected && !e.repeat) {
+        tactics.stance(selected);
+      } else if (e.code === 'KeyR' && selected && !e.repeat) {
+        // Shift with R: on the landing pad (C), when our side holds it.
+        if (tactics.buy(selected, e.shiftKey)) {
+          acknowledge(MOVE);
+        }
+      }
+    },
+    { capture: true },
+  );
+  window.addEventListener(
+    'keyup',
+    e => {
+      held.delete(e.code);
+      if (on() && !PASS.has(e.code)) {
+        swallow(e);
+      }
+    },
+    { capture: true },
+  );
+  for (const type of ['mousedown', 'mouseup', 'click', 'contextmenu', 'dblclick']) {
+    window.addEventListener(
+      type,
+      e => {
+        const m = e as MouseEvent;
+        if (type === 'mousedown' || type === 'mouseup') {
+          buttons = m.buttons;
+        }
+        if (on() && type === 'mousedown') {
+          if (!locked()) {
+            cur = clamp(m.clientX, m.clientY);
+          }
+          lockUp();
+        }
+        if (on() && type === 'mousedown' && !press) {
+          press = { x: cur[0], y: cur[1], button: m.button, drag: false };
+        }
+        if (on() && type === 'mouseup' && press?.button === m.button) {
+          const bought =
+            press.button === 0 && !press.drag ? buyAt(cur[0], cur[1], m.shiftKey) : false;
+          if (bought) {
+            // The panel's reinforcement button took the click.
+          } else if (press.button === 0) {
+            if (press.drag && drag) {
+              selectBox(drag);
+            } else {
+              const id = pickAt(cur[0], cur[1]);
+              select(id === undefined ? undefined : squadOf(id));
+            }
+          } else if (press.button === 2 && !press.drag) {
+            orderAt(cur[0], cur[1]);
+          } else if (press.button === 2 && face) {
+            faceAt(face);
+          }
+          press = drag = face = undefined;
+        }
+        if (on() || type === 'contextmenu') {
+          swallow(e);
+        }
+      },
+      { capture: true },
+    );
+  }
+  window.addEventListener(
+    'mousemove',
+    e => {
+      if (!on()) {
+        return;
+      }
+      cur = locked()
+        ? clamp(cur[0] + e.movementX, cur[1] + e.movementY)
+        : clamp(e.clientX, e.clientY);
+      mouse = cur;
+      swallow(e);
+      if (press && Math.hypot(cur[0] - press.x, cur[1] - press.y) > CLICK_PX) {
+        press.drag = true;
+      }
+      if (buttons & 2 && press?.drag && selected) {
+        // With a squad selected, a right drag sets the facing of its move: from the press, the way
+        // the cursor went.
+        face = [press.x, press.y, cur[0], cur[1]];
+      } else if (buttons & 2 && press?.drag) {
+        cam.yaw += e.movementX * DRAG_TURN;
+        tilt(cam, e.movementY * DRAG_TURN);
+      } else if (buttons & 4) {
+        // The ground follows the cursor, about: a pixel is the height over the window's height.
+        const k = (cam.h * 1.6) / innerHeight;
+        pan(cam, -e.movementX * k, e.movementY * k, box);
+      } else if (buttons & 1 && press?.drag) {
+        drag = [
+          Math.min(press.x, cur[0]),
+          Math.min(press.y, cur[1]),
+          Math.max(press.x, cur[0]),
+          Math.max(press.y, cur[1]),
+        ];
+      }
+    },
+    { capture: true },
+  );
+  window.addEventListener(
+    'wheel',
+    e => {
+      if (on()) {
+        swallow(e);
+        zoom(cam, Math.pow(ZOOM, e.deltaY / 100));
+      }
+    },
+    { capture: true, passive: false },
+  );
+  document.addEventListener('mouseleave', () => locked() || (mouse = undefined));
+
+  let last = performance.now();
+  const tick = (now: number) => {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (!on()) {
+      return;
+    }
+    const key = (...codes: string[]) => (codes.some(c => held.has(c)) ? 1 : 0);
+    // The arrows pan (the letters are the squads' orders: S stop, C cover, F formation).
+    let right = key('ArrowRight') - key('ArrowLeft');
+    let ahead = key('ArrowUp') - key('ArrowDown');
+    if (mouse && !buttons) {
+      right += (mouse[0] >= innerWidth - EDGE ? 1 : 0) - (mouse[0] <= EDGE ? 1 : 0);
+      ahead += (mouse[1] <= EDGE ? 1 : 0) - (mouse[1] >= innerHeight - EDGE ? 1 : 0);
+    }
+    const step = PAN * cam.h * dt;
+    if (right || ahead) {
+      pan(cam, right * step, ahead * step, box);
+    }
+    cam.yaw += (key('KeyQ') - key('KeyE')) * TURN * dt;
+  };
+  requestAnimationFrame(tick);
+
+  return {
+    selected: () => selected,
+    select,
+    /** For the picture script: a right click's order at the screen point (CSS pixels). */
+    orderAt,
+    /** The last order's acknowledgement while it shows, and how far through it is (0 to 1). */
+    ack: (): (Ack & { t: number }) | undefined => {
+      const now = performance.now();
+      return ack && ack.until > now
+        ? { ...ack, t: 1 - (ack.until - now) / (FLAG_TIME * 1000) }
+        : undefined;
+    },
+    /** Our cursor: where, and which. */
+    cursor: (): { at: [number, number]; kind: CursorKind } => ({
+      at: cur,
+      kind: aim(cur[0], cur[1]).kind,
+    }),
+    /** Whether the browser's pointer lock holds the mouse (else the system's cursor drives ours). */
+    locked,
+    /** For the picture script: puts our cursor at (x, y), CSS pixels. */
+    point: (x: number, y: number) => {
+      cur = mouse = clamp(x, y);
+    },
+    drag: () => drag,
+    /** The facing arrow of a right drag under way, CSS pixels. */
+    face: () => face,
+    /** For the picture script: shows a facing arrow (undefined: none), CSS pixels. */
+    showFace: (f?: [number, number, number, number]) => {
+      face = f;
+    },
+  };
+};

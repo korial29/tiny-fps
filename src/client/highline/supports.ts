@@ -3,6 +3,7 @@
 // carries, or inside a brush, so none stands where a player runs and none looks like a floor.
 // Red's half is written, its twin is the mirror (parts.ts); the centre line's pieces are written once.
 import { HIGHLINE } from '../../shared/map';
+import { ownOf } from '../../shared/world';
 import type { WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { BRIGHT, LOWLINE_ROOF, MIDTOWN_X, PLAZA_X, RAISED, SIGN_COLUMNS } from './data';
@@ -163,7 +164,7 @@ const half = (): number[] => {
 
 /** Highline's supports, both halves (vertices in the format of mesh.ts); none for another map. */
 export const supports = (def: WorldDef): number[] => {
-  if (def.brushes !== HIGHLINE.brushes) {
+  if (ownOf(def).brushes !== HIGHLINE.brushes) {
     return [];
   }
   const h = half();

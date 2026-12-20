@@ -1,6 +1,7 @@
 import { encodeInput } from '../../../shared/protocol/input';
 import { MAX_STEPS, STEP } from '../constants';
 import type { Match } from '../state';
+import { overview } from './overview';
 
 /** The fixed steps due since the last frame: each predicts the own player on the input and sends it. */
 export const simulate = (s: Match, now: number) => {
@@ -24,8 +25,14 @@ export const simulate = (s: Match, now: number) => {
   for (; s.ready && s.acc >= STEP; s.acc -= STEP) {
     const was = predictor.me(1);
     ctl.pilot = predictor.piloting();
+    // A page's driver (overview.ts) in place of the keys: the look follows it, the keys pressed meanwhile are dropped.
+    const keys = ctl.take();
+    const auto = overview.drive?.();
+    if (auto) {
+      [ctl.yaw, ctl.pitch] = [auto.yaw, auto.pitch];
+    }
     const input = predictor.step(
-      { keys: ctl.take(), yaw: ctl.yaw, pitch: ctl.pitch },
+      auto ?? { keys, yaw: ctl.yaw, pitch: ctl.pitch },
       now,
       s.displayed,
     );

@@ -44,6 +44,7 @@
 // A fake clock (performance.now, Date.now) is advanced 1/60 s a frame by hand: every picture is the
 // same from run to run, gaits never reset, and headless Chrome is not rushed by requestAnimationFrame.
 import { PORTRAIT, createRenderer, decor } from '../src/client/render';
+import type { Pieces } from '../src/client/render/store';
 import type { Shot } from '../src/client/render';
 import { RIFLE_CLIP } from '../src/shared/constants/guns';
 import { warmHunter } from '../src/client/soldier/hunter';
@@ -80,6 +81,7 @@ import { tumbling } from '../src/client/ninja/bomb/fuse';
 import { createRocketFx } from '../src/client/rocket/fx';
 import { createTracer } from '../src/client/beams';
 import { basis } from '../src/client/mesh';
+import type { Out } from '../src/client/verts';
 import { beam } from '../src/shared/rail';
 import { LINK_RAMP } from '../src/shared/tesla/link';
 import { LEHMER, lehmer } from '../src/shared/maths/rng';
@@ -155,7 +157,52 @@ const mapDef =
           : cfg.mode || cfg.seed !== undefined
             ? mapOf(mapKey, cfg.mode, cfg.seed)
             : MAPS[mapKey];
-const world = played ? withKit(yard, mapDef) : build(mapDef);
+/**
+ * The tactics demo's buildings (demo/rts/buildings/), with `rts` on Highline, where the tree has
+ * them (a ref from before draws the bare roofs): Highline's definition with them, of its own.
+ */
+const [rtsBrushes] = Object.values(
+  import.meta.glob<{ withBuildings: (def: typeof mapDef) => typeof mapDef }>(
+    './rts/buildings/brushes.ts',
+    { eager: true },
+  ),
+);
+const [rtsMesh] = Object.values(
+  import.meta.glob<{ drawBuildings: (v: Out, owners: readonly number[]) => void }>(
+    './rts/buildings/mesh.ts',
+    { eager: true },
+  ),
+);
+const shotDef =
+  cfg.rts && mapDef === MAPS.highline && rtsBrushes ? rtsBrushes.withBuildings(mapDef) : mapDef;
+const [rtsShips] = Object.values(
+  import.meta.glob<{
+    drawShip: (
+      v: Out,
+      f: { team: number; spot: Vec3; yaw: number; lands: number },
+      t: number,
+      eye: Vec3,
+    ) => void;
+  }>('./rts/dropship/draw.ts', { eager: true }),
+);
+/** The camera's eye this frame, for the dropships' level of detail. */
+let shotEye: Vec3 = [0, 0, 0];
+/**
+ * The clock when the dropships' `t` holds: each still (a render of more than one step) and each
+ * reset starts it again, so a still's ship does not depend on the cameras rendered before it.
+ */
+let shipFrom = 50_000;
+const rtsDraw =
+  cfg.rts && rtsMesh
+    ? (v: Out) => {
+        rtsMesh.drawBuildings(v, cfg.owners ?? [0, -1, 1]);
+        for (const s of rtsShips ? (cfg.ships ?? []) : []) {
+          const t = s.t + (now - shipFrom) / 1000;
+          rtsShips.drawShip(v, { team: s.team, spot: s.at, yaw: s.yaw, lands: 0 }, t, shotEye);
+        }
+      }
+    : undefined;
+const world = played ? withKit(yard, shotDef) : build(shotDef);
 const rd = createRenderer(canvas, world, await decor(world.def));
 /** The landing's bunker guns (Fly.gun), on a map with its places. */
 const guns = world.def.assault && createGunShots(world);
@@ -248,6 +295,7 @@ const landingOf = (cam: Fly) =>
   cam.landing === undefined ? undefined : cam.landing + (cam.sail ? elapsed * TICK_HZ : 0);
 
 const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
+  shipFrom = now;
   last = [set, speed];
   [turnedYaw, turnedPitch, since, sway, elapsed, ola] = [0, 0, 0, createSway(), 0, undefined];
   [feel, stunned] = [createEffects(), 0];
@@ -719,7 +767,13 @@ const step = (cam: Cam & Fly) => {
     cam.fly && me ? (flying(cam.fly) as never) : cfg.zap ? tracer : sparks,
     cfg.park ? park(world) : undefined,
     undefined,
-    cam.gun && guns ? guns.more(cam.gun, () => eye, me) : undefined,
+    cam.gun && guns
+      ? (gun => (v: Out, pieces: Pieces) => {
+          guns.more(gun, () => eye, me)(v, pieces);
+          shotEye = eye;
+          rtsDraw?.(v);
+        })(cam.gun)
+      : rtsDraw && ((v: Out) => ((shotEye = eye), rtsDraw(v))),
     { width: w, height: h, now },
   );
   if (champion && foe) {
@@ -751,6 +805,9 @@ const shots = {
     dt = 1 / n;
   },
   render: (cam: Cam & Fly, steps = 30) => {
+    if (steps > 1) {
+      shipFrom = now;
+    }
     // Another character for this camera (Fly.as): the page's own when absent.
     const [as, his] = [
       cam.as?.role === undefined

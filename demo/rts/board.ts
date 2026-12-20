@@ -1,0 +1,85 @@
+// The tactics page's own score bar and end screen (2026-12-19), in place of capture the flag's
+// (hidden by hud.ts): the points each side holds, the seconds counted toward WIN_HOLD and the
+// fighters up; at the end, the verdict, why, and each squad's survivors and kills. Plain DOM over
+// the game, outside its shadow root; the pause menu stays the game's.
+import { END_SCREEN } from '../../src/shared/constants/core';
+import { SQUAD_NAMES } from './data';
+import type { Result } from './tactics';
+
+const COLOURS = ['#ff3d4f', '#2f80ff'];
+const NEUTRAL = '#d9d4c7';
+const SIDE = ['Red', 'Blue'];
+/** Each point's building and the bonus it lends its holder (reinforce.ts BONUSES), A to C. */
+const BONUS_TAGS = [
+  ['relay', 'radio relay: every enemy on the map'],
+  ['-25%', 'generator: reinforcements 25 % cheaper'],
+  ['pad', 'landing pad: reinforcements land on C'],
+];
+const WHY = {
+  points: 'held the majority of the points',
+  time: 'had held the longer when the clock ran out',
+};
+
+export interface Score {
+  /** Each point's owner (-1 none). */
+  owners: readonly number[];
+  /** Each side's seconds held, and the goal. */
+  held: readonly number[];
+  goal: number;
+  /** Each side's fighters up, and how many it had. */
+  up: readonly number[];
+  of: number;
+  /** Each side's reinforcement points, and what it earns a second (reinforce.ts). */
+  bank: readonly number[];
+  income: readonly number[];
+}
+
+/** The score bar: red's count and fighters, the points' pips, blue's. */
+export const scoreBar = (el: HTMLElement, s: Score | undefined) => {
+  el.hidden = !s;
+  if (!s) {
+    return;
+  }
+  const side = (t: number) =>
+    `<span class="side" style="color:${COLOURS[t]}"><b>${Math.floor(s.held[t])}</b>/${s.goal} s` +
+    `<small>${s.up[t]}/${s.of} up</small>` +
+    `<small class="pts">${Math.floor(s.bank[t])} pts +${s.income[t]}/s</small></span>`;
+  // Each point's pip in its holder's colour, its building's bonus under it, lit for the holder.
+  const pips = s.owners
+    .map(
+      (o, k) =>
+        `<span class="pip" title="${BONUS_TAGS[k]?.[1] ?? ''}">` +
+        `<i style="background:${o >= 0 ? COLOURS[o] : '#3a3d48'};color:${o >= 0 ? '#fff' : NEUTRAL}">${'ABC'[k]}</i>` +
+        `<em style="color:${o >= 0 ? COLOURS[o] : '#6b6e78'}">${BONUS_TAGS[k]?.[0] ?? ''}</em></span>`,
+    )
+    .join('');
+  el.innerHTML = `${side(0)}<span class="pips">${pips}</span>${side(1)}`;
+};
+
+/** The end screen while `r` is given: shown at `since` (ms, performance.now()), for END_SCREEN seconds. */
+export const endScreen = (el: HTMLElement, r: Result | undefined, team: number, since: number) => {
+  el.hidden = !r;
+  if (!r) {
+    return;
+  }
+  const verdict = r.winner < 0 ? 'DRAW' : r.winner === team ? 'VICTORY' : 'DEFEAT';
+  const why =
+    r.winner < 0 ? 'Nobody held the points longer.' : `${SIDE[r.winner]} ${WHY[r.reason]}.`;
+  const m = Math.floor(r.seconds / 60);
+  const sec = `${Math.floor(r.seconds % 60)}`.padStart(2, '0');
+  const rows = [team, 1 - team].flatMap(t =>
+    r.squads
+      .filter(q => q.team === t)
+      .map(
+        q =>
+          `<tr style="color:${COLOURS[t]}"><td>${SIDE[t]} ${q.n + 1} ${SQUAD_NAMES[q.n]}</td>` +
+          `<td>${q.up}/${q.of}</td><td>${q.kills}</td></tr>`,
+      ),
+  );
+  const left = Math.max(0, Math.ceil(END_SCREEN - (performance.now() - since) / 1000));
+  el.innerHTML =
+    `<h1 style="color:${r.winner < 0 ? NEUTRAL : COLOURS[r.winner]}">${verdict}</h1>` +
+    `<p>${why} Match ${m}:${sec}. Reinforcements: red ${r.bought[0]}, blue ${r.bought[1]}.</p>` +
+    `<table><tr><th>Squad</th><th>Survivors</th><th>Kills</th></tr>${rows.join('')}</table>` +
+    `<p class="next">Next match in ${left}</p>`;
+};

@@ -1,4 +1,4 @@
-import { INPUT_BURST, MAX_REWIND, RULES, SNAP_EVERY, TICK_HZ } from './constants/core';
+import { INPUT_BURST, RULES, TICK_HZ } from './constants/core';
 import { Ctf } from './ctf';
 import { DEATHMATCH_TIME, FRAG_LIMIT, isDeathmatch } from './deathmatch';
 import { isZone } from './zone';
@@ -24,7 +24,6 @@ import type { Cloud } from './ninja/clouds';
 import type { Body } from './physics';
 import { stepOf } from './plasma';
 import type { Flying } from './plasma';
-import { encodeSnapshot } from './protocol/encode';
 import { drive } from './rover/drive';
 import { park } from './rover/park';
 import { skid } from './rover/geometry';
@@ -53,6 +52,7 @@ import type { Squad } from './bot/types';
 import { stepping } from './room/step';
 import { waving } from './room/waves';
 import { receiving } from './room/receive';
+import { broadcasting } from './room/broadcast';
 export { chosen } from './room/shared';
 
 /**
@@ -103,6 +103,13 @@ export class Room {
   ctf: Ctf;
 
   halt: (() => void) | undefined;
+
+  /**
+   * A hold before the match (the tactics demo's requisition screen, demo/rts/match.ts): the room
+   * ticks and sends its snapshots, so a joining client draws, and nothing else runs: no bot
+   * thinks, no shot flies, no clock, flag or wave moves. The humans' inputs still step them.
+   */
+  held = false;
 
   rules: Rules;
 
@@ -334,6 +341,10 @@ export class Room {
     for (const p of players) {
       p.bank = Math.min(INPUT_BURST, p.bank + 1);
     }
+    if (this.held) {
+      this.sendSnapshot(now, players);
+      return;
+    }
     this.clouds = fade(this.clouds);
     this.think(players);
     for (const p of players) {
@@ -413,34 +424,7 @@ export class Room {
       }
     }
     this.seats();
-    if (now % SNAP_EVERY === 0) {
-      this.history.push({
-        tick: now,
-        players: players.map(p => ({ ...p.state })),
-        rovers: this.rovers.map(r => ({ ...r })),
-      });
-      while (this.history[0].tick < now - MAX_REWIND) {
-        this.history.shift();
-      }
-      // One buffer for everyone: transports must not mutate it.
-      const snap = encodeSnapshot(
-        {
-          tick: now,
-          players: players.map(p => p.state),
-          ...this.ctf.wire(),
-          packs: this.gone.reduce((m, t, k) => (t ? m : m + 2 ** k), 0),
-          balls: this.balls,
-          rovers: this.rovers,
-          doors: this.world.doors?.map(d => d.open),
-          station: this.world.def.station && this.station.wire(),
-        },
-        players,
-      );
-      this.loop.snapBytes = snap.byteLength;
-      players.forEach(p => p.conn.send(snap));
-      // Every snapshot reaches every peer (WebSocket, BroadcastChannel): a burst is sent once.
-      this.balls = this.balls.filter(b => !b.burst && b.left > 0);
-    }
+    this.sendSnapshot(now, players);
   }
 
   /**
@@ -480,6 +464,14 @@ export class Room {
   public stats(): RoomStats {
     const humans = this.size;
     return this.loop.summary(humans, Math.max(0, this.players().length - humans));
+  }
+
+  /** Every SNAP_EVERY ticks, the snapshot to everyone (room/broadcast.ts), its size counted. */
+  private sendSnapshot(now: number, players: Player[]): void {
+    const bytes = this.broadcast(now, players);
+    if (bytes !== undefined) {
+      this.loop.snapBytes = bytes;
+    }
   }
 
   public stop(): void {
@@ -581,6 +573,7 @@ export class Room {
   declare sear: (typeof waving)['sear'];
   declare splash: (typeof waving)['splash'];
   declare receive: (typeof receiving)['receive'];
+  declare broadcast: (typeof broadcasting)['broadcast'];
 }
 
 Object.assign(
@@ -596,4 +589,5 @@ Object.assign(
   stepping,
   waving,
   receiving,
+  broadcasting,
 );

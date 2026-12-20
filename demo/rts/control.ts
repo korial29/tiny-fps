@@ -46,8 +46,10 @@ export const createControl = (o: {
   say?: (n: number, role: number, kind: OrderKind) => void;
   /** The browser's own pointer lock (perf-probe.ts realLock), absent to keep the system's cursor. */
   lock?: { request: () => void; element: () => Element | null };
+  /** Aborted, every listener and the pan's frame loop stop (mount.ts destroy()). */
+  signal?: AbortSignal;
 }) => {
-  const { cam, box, tactics } = o;
+  const { cam, box, tactics, signal } = o;
   const held = new Set<string>();
   let buttons = 0;
   let mouse: [number, number] | undefined;
@@ -86,6 +88,19 @@ export const createControl = (o: {
         }
         return true;
       }
+    }
+    return false;
+  };
+  /**
+   * The Tab button (tab.ts) under (x, y), CSS pixels: the views switched, as Tab does. It lets the
+   * mouse through too (our cursor is drawn, the lock may hold the system's).
+   */
+  const tabAt = (x: number, y: number): boolean => {
+    const el = document.getElementById('tab');
+    const r = el && !el.hidden && !el.classList.contains('off') && el.getBoundingClientRect();
+    if (r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+      o.toggle();
+      return true;
     }
     return false;
   };
@@ -253,7 +268,7 @@ export const createControl = (o: {
         }
       }
     },
-    { capture: true },
+    { capture: true, signal },
   );
   window.addEventListener(
     'keyup',
@@ -263,7 +278,7 @@ export const createControl = (o: {
         swallow(e);
       }
     },
-    { capture: true },
+    { capture: true, signal },
   );
   for (const type of ['mousedown', 'mouseup', 'click', 'contextmenu', 'dblclick']) {
     window.addEventListener(
@@ -284,9 +299,11 @@ export const createControl = (o: {
         }
         if (on() && type === 'mouseup' && press?.button === m.button) {
           const bought =
-            press.button === 0 && !press.drag ? buyAt(cur[0], cur[1], m.shiftKey) : false;
+            press.button === 0 && !press.drag
+              ? tabAt(cur[0], cur[1]) || buyAt(cur[0], cur[1], m.shiftKey)
+              : false;
           if (bought) {
-            // The panel's reinforcement button took the click.
+            // The Tab button or the panel's reinforcement button took the click.
           } else if (press.button === 0) {
             if (press.drag && drag) {
               selectBox(drag);
@@ -305,7 +322,7 @@ export const createControl = (o: {
           swallow(e);
         }
       },
-      { capture: true },
+      { capture: true, signal },
     );
   }
   window.addEventListener(
@@ -342,7 +359,7 @@ export const createControl = (o: {
         ];
       }
     },
-    { capture: true },
+    { capture: true, signal },
   );
   window.addEventListener(
     'wheel',
@@ -352,12 +369,15 @@ export const createControl = (o: {
         zoom(cam, Math.pow(ZOOM, e.deltaY / 100));
       }
     },
-    { capture: true, passive: false },
+    { capture: true, passive: false, signal },
   );
-  document.addEventListener('mouseleave', () => locked() || (mouse = undefined));
+  document.addEventListener('mouseleave', () => locked() || (mouse = undefined), { signal });
 
   let last = performance.now();
   const tick = (now: number) => {
+    if (signal?.aborted) {
+      return;
+    }
     requestAnimationFrame(tick);
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;

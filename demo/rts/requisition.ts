@@ -4,9 +4,9 @@
 // Enter deploys. While it is open it takes every key and mouse event that is not its own, so
 // the tactics view's controls (control.ts: digits select squads) stay still; the styles are the
 // page's HUD (rts.html). Plain DOM, outside the game's shadow root; the maths are force.ts's.
-import { BUDGET, DEFAULT_FORCE, MAX_SQUADS, SQUAD_TYPES } from './data';
-import { canAdd, costOfForce, leftOf, valid, withType, without } from './force';
-import type { Force } from './force';
+import { DEFAULT_FORCE, MAX_SQUADS } from './data';
+import { SHOP, canAdd, costOfForce, leftOf, valid, withType, without } from './force';
+import type { Force, Shop } from './force';
 
 const COLOUR = '#f2c94c';
 const STYLE = `
@@ -33,16 +33,18 @@ const STYLE = `
 #req .keys { margin-top: 8px; color: #9a968c; font-size: 10px; }
 `;
 
-/** The screen's HTML for `force`. */
-export const screenHtml = (force: Force): string => {
-  const cards = SQUAD_TYPES.map(
-    (t, k) =>
-      `<div class="card${canAdd(force, k) ? '' : ' off'}" data-add="${k}">` +
-      `<span class="cost">${t.cost}</span><b>${k + 1} ${t.name}</b>` +
-      `<small>${t.size} fighters</small><small>${t.about}</small></div>`,
-  ).join('');
+/** The screen's HTML for `force`, picked in `shop`. */
+export const screenHtml = (force: Force, shop: Shop = SHOP): string => {
+  const cards = shop.kinds
+    .map(
+      (t, k) =>
+        `<div class="card${canAdd(force, k, shop) ? '' : ' off'}" data-add="${k}">` +
+        `<span class="cost">${t.cost}</span><b>${k + 1} ${t.name}</b>` +
+        `<small>${t.size} fighters</small><small>${t.about}</small></div>`,
+    )
+    .join('');
   const slots = Array.from({ length: MAX_SQUADS }, (_, k) => {
-    const t = force[k] === undefined ? undefined : SQUAD_TYPES[force[k]];
+    const t = force[k] === undefined ? undefined : shop.kinds[force[k]];
     return t
       ? `<div class="slot full" data-slot="${k}"><b>${t.name}</b> ${t.cost}<small>click to remove</small></div>`
       : `<div class="slot">empty</div>`;
@@ -51,32 +53,41 @@ export const screenHtml = (force: Force): string => {
     `<div class="box"><h1>REQUISITION</h1>` +
     `<div class="sub">Pick up to ${MAX_SQUADS} squads. What you do not spend goes to the bank at the drop.</div>` +
     `<div class="row">${cards}</div><div class="row">${slots}</div>` +
-    `<div class="points">Points left <b>${leftOf(force)}</b> / ${BUDGET} (spent ${costOfForce(force)})</div>` +
-    `<button class="go" data-go ${valid(force) ? '' : 'disabled'}>Deploy</button>` +
-    `<div class="keys">1-${SQUAD_TYPES.length} add a squad · click a slot or Backspace remove · Enter deploy</div></div>`
+    `<div class="points">Points left <b>${leftOf(force, shop)}</b> / ${shop.budget} (spent ${costOfForce(force, shop.kinds)})</div>` +
+    `<button class="go" data-go ${valid(force, shop) ? '' : 'disabled'}>Deploy</button>` +
+    `<div class="keys">1-${shop.kinds.length} add a squad · click a slot or Backspace remove · Enter deploy</div></div>`
   );
 };
 
 export const createRequisition = (o: {
   /** The force chosen, when the player deploys. */
   deploy: (force: Force) => void;
-  /** The screen is shown or hidden: lets the pointer lock go and come back (main.ts). */
+  /** The screen is shown or hidden: lets the pointer lock go and come back (mount.ts). */
   shown?: (open: boolean) => void;
   host?: HTMLElement;
+  /** The budget and the kinds picked from: the demo's (SHOP) by default. */
+  shop?: Shop;
+  /** Aborted, every listener goes (mount.ts destroy()). */
+  signal?: AbortSignal;
 }) => {
+  const shop = o.shop ?? SHOP;
+  const signal = o.signal;
+  /** The screen's first pick: today's force (DEFAULT_FORCE) where the shop allows it, else none. */
+  const first: Force = valid(DEFAULT_FORCE, shop) ? DEFAULT_FORCE : [];
   const style = document.createElement('style');
   style.textContent = STYLE;
   const el = document.createElement('div');
   el.id = 'req';
   el.hidden = true;
   (o.host ?? document.body).append(style, el);
-  let force: Force = DEFAULT_FORCE;
+  signal?.addEventListener('abort', () => (style.remove(), el.remove()));
+  let force: Force = first;
   let open = false;
   const draw = () => {
-    el.innerHTML = screenHtml(force);
+    el.innerHTML = screenHtml(force, shop);
   };
   const go = () => {
-    if (open && valid(force)) {
+    if (open && valid(force, shop)) {
       open = false;
       el.hidden = true;
       o.shown?.(false);
@@ -96,8 +107,8 @@ export const createRequisition = (o: {
       }
       stop(e);
       const n = /^(?:Digit|Numpad)(\d)$/.exec(e.code)?.[1];
-      if (n !== undefined && Number(n) >= 1 && Number(n) <= SQUAD_TYPES.length) {
-        force = withType(force, Number(n) - 1);
+      if (n !== undefined && Number(n) >= 1 && Number(n) <= shop.kinds.length) {
+        force = withType(force, Number(n) - 1, shop);
         draw();
       } else if (e.code === 'Backspace') {
         force = without(force, force.length - 1);
@@ -106,7 +117,7 @@ export const createRequisition = (o: {
         go();
       }
     },
-    true,
+    { capture: true, signal },
   );
   for (const type of ['keyup', 'mouseup', 'wheel', 'contextmenu', 'mousemove'] as const) {
     window.addEventListener(
@@ -116,7 +127,7 @@ export const createRequisition = (o: {
           stop(e);
         }
       },
-      true,
+      { capture: true, signal },
     );
   }
   window.addEventListener(
@@ -129,7 +140,7 @@ export const createRequisition = (o: {
         stop(e);
       }
     },
-    true,
+    { capture: true, signal },
   );
   el.addEventListener('click', e => {
     const hit = (e.target as Element).closest<HTMLElement>('[data-add], [data-slot], [data-go]');
@@ -137,7 +148,7 @@ export const createRequisition = (o: {
       return;
     }
     if (hit.dataset.add !== undefined) {
-      force = withType(force, Number(hit.dataset.add));
+      force = withType(force, Number(hit.dataset.add), shop);
       draw();
     } else if (hit.dataset.slot !== undefined) {
       force = without(force, Number(hit.dataset.slot));
@@ -147,8 +158,8 @@ export const createRequisition = (o: {
     }
   });
   return {
-    /** Shows the screen with the default force (or `with`). */
-    show(from: Force = DEFAULT_FORCE) {
+    /** Shows the screen with the default force (or `from`). */
+    show(from: Force = first) {
       force = from;
       open = true;
       el.hidden = false;

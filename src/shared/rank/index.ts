@@ -109,8 +109,9 @@ export const weaponsOf = (cls: ClassKey, rank: number): string[] =>
 /**
  * Arms `p` as his kit's rank gives (Kit.rank): every weapon unlocked, full, and the rank's spawn
  * armour for a class that wears it. A kit without a rank (KITS, for tools and tests) gives nothing.
+ * `only`: of those weapons, the ones given (a tactics squad's loadout, demo/rts/data.ts SquadKind).
  */
-export const grant = (p: PlayerState, kit: Kit): void => {
+export const grant = (p: PlayerState, kit: Kit, only?: readonly string[]): void => {
   const rank = kit.rank;
   if (rank === undefined || !kit.gear) {
     return;
@@ -121,7 +122,9 @@ export const grant = (p: PlayerState, kit: Kit): void => {
   const cls = classOf(kit);
   const arms = ARMS[cls] as Record<string, Give>;
   for (const w of weaponsOf(cls, rank)) {
-    arms[w](p, kit);
+    if (!only || only.includes(w)) {
+      arms[w](p, kit);
+    }
   }
   // Full at every spawn and respawn (the user, 2026-12-17), with highline's bonus point (kit.armor).
   p.armor = Math.min(ARMOR_MAX, armorOf(rank) + (kit.armor ?? 0));

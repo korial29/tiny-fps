@@ -1,6 +1,6 @@
 // The buildings' collision (data.ts): ghost brushes under the drawn mesh (mesh.ts), so players,
 // bots, shots and the cover finder (cover.ts, which reads the world's brushes) meet them. Added to
-// Highline on the tactics page alone (main.ts, shots.ts with `rts`): the map of every other mode
+// Highline on the tactics page alone (match.ts, shots.ts with `rts`): the map of every other mode
 // keeps its own brushes. Pure, no DOM (buildings.test.ts).
 import { TEX } from '../../../src/shared/types';
 import type { Brush, WorldDef } from '../../../src/shared/world';
@@ -78,7 +78,7 @@ export const buildingBrushes = (): Brush[] =>
  * Highline with the buildings: a definition of its own (`of` Highline, so the bots' routes and the
  * city's dressing take it as Highline, world.ts ownOf()), its brushes Highline's and theirs, its
  * pack under the deck moved (PACK_ON). Highline itself is left as it is: the tactics page hands
- * this one to its room and its game (main.ts), the shots page with `rts` builds it (shots.ts).
+ * this one to its room and its game (match.ts), the shots page with `rts` builds it (shots.ts).
  */
 export const withBuildings = (def: WorldDef): WorldDef => ({
   ...def,

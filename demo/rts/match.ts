@@ -1,0 +1,184 @@
+// A tactics match without its page (2026-12-20, so that a page other than demo/rts.html may play
+// one: the conquest's next lot): the room and its bots, the tactics layer run after each of its
+// ticks, the player's side, and the match's end told once. No DOM (match.test.ts); mount.ts puts
+// the view, the controls and the game round it.
+import { TEAM_COLOR } from '../../src/shared/constants/core';
+import { MAPS, mapKey, mapOf } from '../../src/shared/maps';
+import type { Perk } from '../../src/shared/perks/data';
+import { Room } from '../../src/shared/room';
+import type { Every } from '../../src/shared/types';
+import type { WorldDef } from '../../src/shared/world';
+import { tacticsOf } from './buildings/brushes';
+import { BUDGET, MATCH_TIME, MAX_SIZE, MAX_SQUADS, SQUAD_TYPES, WIN_HOLD } from './data';
+import type { Kinds } from './data';
+import type { Force, Shop } from './force';
+import { createEnd, endOf } from './result';
+import type { TacticsResult } from './result';
+import { createTactics } from './tactics';
+
+/** The enemy's budget's raise when the player defends (`defend`): +30 %. */
+export const DEFEND_BONUS = 0.3;
+
+/** A side's army: the kinds it picks from (SQUAD_TYPES), its budget (BUDGET) and, set, its force. */
+export interface Army {
+  kinds?: Kinds;
+  budget?: number;
+  /** The player's: deployed at once, no requisition screen; the enemy's: drawn from `seed` when unset. */
+  force?: Force;
+}
+
+/** What tinyFps() is handed on top of the page's own (the conquest's progression). */
+export interface GameExtras {
+  ranked?: boolean;
+  perks?: Perk[];
+  xpBonus?: number;
+  quitNote?: string;
+}
+
+export interface TacticsOptions {
+  /** The map's key in MAPS (mapKey(): Highline when unknown). */
+  map?: string;
+  /**
+   * The definition played in place of the map's own: a generated variant (mapOf() with a seed).
+   * Highline's own is played with the tactics' buildings (buildings/brushes.ts tacticsOf()); any
+   * other definition without them, its points between the bases (points.ts pointsOf()).
+   */
+  def?: WorldDef;
+  /**
+   * The seed of a generated variant (Rules.seed), sent in the roster so that the game draws the
+   * same map; its definition is `def`, else mapOf()'s, whose generators' chunk must then be in.
+   */
+  mapSeed?: number;
+  /** The enemy commander's draws (force.ts enemyForce()): random when unset. */
+  seed?: number;
+  /** The player's team, 0 (red) or 1: where the room seats him (red, about always) when unset. */
+  side?: number;
+  player?: Army;
+  enemy?: Army;
+  /** The player starts holding the point nearest his landing zone; the enemy's budget +DEFEND_BONUS. */
+  defend?: boolean;
+  /** Opens on the hero's eyes rather than the tactics view. */
+  hero?: boolean;
+  /** Passed to tinyFps() (mount.ts). */
+  game?: GameExtras;
+}
+
+/** Everyone: room for the biggest force a side may requisition, MAX_SQUADS squads of MAX_SIZE. */
+export const ALL = 2 * MAX_SQUADS * MAX_SIZE;
+
+/** The shop of `army`, its budget times `raise`. */
+const shopOf = (army: Army | undefined, raise = 1): Shop => ({
+  budget: Math.round((army?.budget ?? BUDGET) * raise),
+  kinds: army?.kinds ?? SQUAD_TYPES,
+});
+
+/** The match: `every` drives the room's ticks (Room.start(), setInterval by default). */
+export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
+  const map = mapKey(o.map);
+  const side = o.side === undefined ? undefined : o.side === 1 ? 1 : 0;
+  const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
+  const drawn = o.def ?? (o.mapSeed === undefined ? MAPS[map] : mapOf(map, 'ctf', o.mapSeed));
+  // Highline's control points are buildings on this page alone (buildings/, lot 2, 2026-12-20): a
+  // definition of their own, handed to the room and to the game, so the host and the prediction
+  // collide with the same brushes; Highline itself, every other page's, is left as it is.
+  const def = drawn === MAPS.highline ? tacticsOf(drawn) : drawn;
+  const room = new Room(
+    {
+      map,
+      mode: 'ctf',
+      bots: ALL,
+      maxPlayers: ALL,
+      botSkill: 4,
+      scoreLimit: WIN_HOLD,
+      timeLimit: MATCH_TIME,
+      ...(o.mapSeed === undefined ? {} : { seed: o.mapSeed }),
+    },
+    def,
+  );
+  const player = shopOf(o.player);
+  const tactics = createTactics(room, map, seed, {
+    mine: player,
+    foe: shopOf(o.enemy, o.defend ? 1 + DEFEND_BONUS : 1),
+    ...(o.enemy?.force ? { foeForce: o.enemy.force } : {}),
+    ...(o.defend ? { defend: true } : {}),
+  });
+  const end = createEnd();
+  /**
+   * The room is held while the requisition screen is open (Room.held): it ticks and sends its
+   * snapshots, so the game joins and draws, but no bot moves, no shot flies, no clock runs; the
+   * tactics wait too. Until #998's fix (2026-12-20) the room did not tick at all, and the page
+   * never left "Joining the room".
+   */
+  room.held = true;
+  let running = false;
+  // The tactics layer runs after each of the room's ticks; the first end is told.
+  const roomTick = room.tick.bind(room);
+  room.tick = () => {
+    if (!running) {
+      return;
+    }
+    roomTick();
+    if (room.held) {
+      return;
+    }
+    tactics.after();
+    const r = tactics.result();
+    if (r && !end.done()) {
+      end.fire(endOf(r, tactics.team(), tactics.heroDowns()));
+    }
+  };
+
+  return {
+    map,
+    def,
+    /** Whether the tactics' buildings stand on the map (Highline's own alone). */
+    buildings: def === tacticsOf(MAPS.highline),
+    seed,
+    side,
+    player,
+    room,
+    tactics,
+    human: () => room.players().find(p => !p.bot),
+    /**
+     * Puts the human on the player's side: a bot of that side, if any, takes his place on the
+     * other. Before setup(), which spawns everyone on his side's base.
+     */
+    seat() {
+      const me = room.players().find(p => !p.bot);
+      if (!me || side === undefined || me.info.team === side) {
+        return;
+      }
+      const swap = room.players().find(p => p.bot && p.info.team === side);
+      if (swap) {
+        swap.info = { ...swap.info, team: me.info.team, color: TEAM_COLOR[me.info.team] };
+      }
+      me.info = { ...me.info, team: side, color: TEAM_COLOR[side] };
+      room.roster();
+    },
+    /** Starts the room's ticks (held till go()). */
+    start() {
+      running = true;
+      room.start(every);
+    },
+    held: () => room.held,
+    /** Unfreezes the room: the match is on. */
+    go() {
+      room.held = false;
+    },
+    /** `cb` is told the match's end once, the first match's (TacticsResult). */
+    on(ev: 'end', cb: (r: TacticsResult) => void) {
+      if (ev === 'end') {
+        end.on(cb);
+      }
+    },
+    /** Whether the room's ticks run. */
+    running: () => running,
+    /** Stops the room for good: its timer and the tactics after its ticks. */
+    destroy() {
+      running = false;
+      room.stop();
+    },
+  };
+};
+
+export type Match = ReturnType<typeof createMatch>;

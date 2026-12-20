@@ -1,4 +1,4 @@
-// The three buildings' vertices for the frame (main.ts and shots.ts hand draw() to the renderer,
+// The three buildings' vertices for the frame (view.ts and shots.ts hand draw() to the renderer,
 // play/frame/overview.ts draw): their fixed parts built once, and the parts in each holder's colour
 // (red, blue, or the neutral grey) built once per colour; a frame copies them into its store.
 import { teamRgb } from '../../../src/client/flag/flag';

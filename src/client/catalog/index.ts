@@ -2,7 +2,7 @@
 // A plain table, not MAPS: importing src/shared/maps.ts would pull every map's geometry into the
 // main bundle. catalog.test.ts checks the table against MAPS.
 import { ROLE, roleOf, rolesOf } from '../../shared/kit';
-import type { GameMode } from '../../shared/mode';
+import { defaultModeOn, type GameMode } from '../../shared/mode';
 
 export type ClassKey = 'marine' | 'ninja' | 'astronaut' | 'xeno' | 'hunter';
 
@@ -38,6 +38,20 @@ export const MODES: readonly { key: GameMode; name: string }[] = [
   { key: 'survival', name: 'Survival' },
   { key: 'deathmatch', name: 'Deathmatch' },
 ];
+
+/** The landing: offered on Landfall alone, where its own map is (docs/ASSAULT.md). */
+const LANDING = { key: 'assault', name: 'The landing' } as const;
+
+/** What the landing is, in a line (the mode list of a menu). */
+export const LANDING_PITCH = 'Attack from the sea, take a bunker, then the summit.';
+
+/** The modes a map offers: MODES, plus the landing on Landfall. */
+export const modesOn = (map?: string): readonly { key: GameMode; name: string }[] =>
+  map == 'landfall' ? [LANDING, ...MODES] : MODES;
+
+/** The mode played when `mode` is asked on the map: itself if the map offers it, else the map's default. */
+export const modeOn = (mode: string | undefined, map?: string): GameMode =>
+  modesOn(map).find(m => m.key == mode)?.key ?? defaultModeOn(map);
 
 export const CLASSES: readonly { key: ClassKey; name: string }[] = [
   { key: 'marine', name: 'Marine' },

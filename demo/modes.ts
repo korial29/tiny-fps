@@ -2,6 +2,8 @@
 // pixel-art picture, what the mode is in a few lines and a short story under it. Picking one goes
 // on to the maps.
 import { DEATHMATCH_TIME, FRAG_LIMIT } from '../src/shared/deathmatch';
+import { modeOn } from '../src/client/catalog';
+import { MODES as MODE_KEYS, defaultModeOn, modeOf } from '../src/shared/mode';
 import type { GameMode } from '../src/shared/mode';
 import { paint } from './art';
 import { ART_H, ART_W, CTF, DEATHMATCH, SURVIVAL } from './mode-art';
@@ -9,7 +11,7 @@ import type { ModePicture } from './mode-art';
 
 /** A game mode as its card tells it; `key` is `Rules.mode`. */
 type Mode = {
-  key: 'ctf' | 'survival' | 'deathmatch';
+  key: 'ctf' | 'survival' | 'deathmatch' | 'assault';
   /** The short badge, also shown beside the settings on the map screen. */
   tag: string;
   name: string;
@@ -94,6 +96,24 @@ export const MODES: Mode[] = [
       'ranking say yours.',
     picture: DEATHMATCH,
   },
+  // The landing: Landfall's own mode (the user, 2026-12-19: "Landfall partout"). Its picture is the
+  // capture the flag's for now; a hand-drawn one is open (the pixel artist's).
+  {
+    key: 'assault',
+    tag: 'LND',
+    name: 'The landing',
+    pitch: 'Attack from the sea, take a bunker, then the summit.',
+    rules: [
+      'Landfall only. One side lands from the barges under fire, the other holds the hill.',
+      'The attackers take a bunker, then the command post on the summit.',
+      'The sides swap after each round.',
+    ],
+    facts: ['2 teams', 'Landfall', 'Players and bots'],
+    lore:
+      'The tide is the only road in. Behind the wire, two bunkers and a hill that has not yet been ' +
+      'taken. The barges drop their ramps at dawn.',
+    picture: CTF,
+  },
 ];
 
 /** The card of each mode, appended to `root`; `pick` runs with the mode's key on a click. */
@@ -115,3 +135,11 @@ export const modeCards = (root: HTMLElement, pick: (key: string) => void) =>
     root.append(card);
     return card;
   });
+
+/** `mode` as the map plays it: the landing off Landfall is capture the flag, every other mode stays. */
+export const landingOn = (mode: string, map: string): GameMode =>
+  mode == 'assault' ? modeOn(mode, map) : modeOf(mode);
+
+/** The mode a link or the last visit asks for on `map`: none or an unknown one plays the map's default (the landing on Landfall). */
+export const askedMode = (asked: string | null | undefined, map: string): GameMode =>
+  MODE_KEYS.find(m => m == asked) ? landingOn(asked!, map) : defaultModeOn(map);

@@ -2,7 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { MAPS } from '../../shared/maps';
 import { ROLE } from '../../shared/kit';
 import { MODES as MODE_KEYS } from '../../shared/mode';
-import { CLASSES, MAP_KEYS, MAP_LIST, MODES, classOn, classesFor, roleKey, roleNumber } from '.';
+import {
+  CLASSES,
+  MAP_KEYS,
+  MAP_LIST,
+  MODES,
+  classOn,
+  modeOn,
+  modesOn,
+  classesFor,
+  roleKey,
+  roleNumber,
+} from '.';
 
 describe('catalogue', () => {
   it('lists the maps of MAPS, with their names and helmets', () => {
@@ -16,6 +27,19 @@ describe('catalogue', () => {
   it('lists the modes of MODES but king of the hill, assassination, escort, the Dictator and the landing, not offered yet', () => {
     const hidden = ['zone', 'assassination', 'escort', 'boss', 'assault'];
     expect(MODES.map(m => m.key)).toEqual(MODE_KEYS.filter(k => !hidden.includes(k)));
+  });
+
+  it('offers the landing on Landfall alone, and plays it there by default', () => {
+    expect(modesOn('landfall').map(m => m.key)).toEqual(['assault', ...MODES.map(m => m.key)]);
+    for (const map of ['highline', 'tranquility', 'seraphfall', undefined]) {
+      expect(modesOn(map)).toBe(MODES);
+      expect(modeOn(undefined, map)).toBe('ctf');
+      expect(modeOn('assault', map)).toBe('ctf');
+    }
+    expect(modeOn(undefined, 'landfall')).toBe('assault');
+    expect(modeOn('ctf', 'landfall')).toBe('ctf');
+    expect(modeOn('survival', 'landfall')).toBe('survival');
+    expect(modeOn('assault', 'landfall')).toBe('assault');
   });
 
   it('maps class names to ROLE numbers and back', () => {

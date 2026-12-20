@@ -730,6 +730,12 @@ export interface Rules {
    */
   champion?: number;
   /**
+   * The team that lands the first round of the landing (the user, 2026-12-19: "Landfall partout"):
+   * a conquest counter-attack on Landfall's capital has the rival, team 1, land from the sea while
+   * the player defends. Absent: team 0, the first human's.
+   */
+  landFirst?: number;
+  /**
    * A conquest's nemesis (the user's delegation, 2026-12-18): the bot that downed the human most in
    * his last lost match comes back, with this name, class (ROLE) and rank, as the first foe bot of
    * that class (the champion keeps priority). He is flagged in the roster (PlayerInfo.nemesis).

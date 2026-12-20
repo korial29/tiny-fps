@@ -4,13 +4,14 @@ import { modeOf } from '../shared/mode';
 import { queryRules } from './query';
 
 const port = Number(process.env.PORT) || 8787;
-// MODE is the game, 'ctf', 'survival', 'deathmatch', 'zone', 'assassination', 'escort', 'boss' or 'assault' (unset or unknown: ctf). MAP picks the map by its key (highline, tranquility, landfall, seraphfall); unset or unknown: highline. BOTS fills
+// MODE is the game, 'ctf', 'survival', 'deathmatch', 'zone', 'assassination', 'escort', 'boss' or 'assault' (unset: the landing on Landfall, else ctf; unknown: ctf). MAP picks the map by its key (highline, tranquility, landfall, seraphfall); unset or unknown: highline. BOTS fills
 // each room with bots up to that many players while someone plays; unset: none.
 // BOT_SKILL sets their skill, 0 to 7 (unset: 4).
 const botSkill = process.env.BOT_SKILL ? Number(process.env.BOT_SKILL) : undefined;
 const defaults = {
   map: process.env.MAP,
-  mode: modeOf(process.env.MODE),
+  // Unset, the mode follows the map that is played (query.ts: Landfall plays the landing).
+  mode: process.env.MODE ? modeOf(process.env.MODE) : undefined,
   bots: Number(process.env.BOTS) || 0,
   botSkill,
 } as const;
@@ -22,7 +23,7 @@ serve({
   port,
   rules:
     process.env.ROOM_QUERY === '0'
-      ? defaults
+      ? queryRules(defaults, new URLSearchParams())
       : (_room, url) => queryRules(defaults, url.searchParams),
 });
 console.log(

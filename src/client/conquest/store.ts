@@ -2,7 +2,7 @@
 // was left. Anything unreadable or inconsistent is no conquest at all.
 import { RANK_MAX } from '../../shared/rank/data';
 import { MODES } from '../../shared/mode';
-import { CAPITAL, FACTIONS, NEUTRAL, POOLS, SKILLS, TERRITORIES } from './data';
+import { CAPITAL, FACTIONS, NEUTRAL, POOLS, SKILLS, TERRITORIES, capitalMode } from './data';
 import { STAR_MAX } from './stars';
 import type { Cause, Change, Conquest, Pending, Phase } from './types';
 
@@ -46,11 +46,14 @@ const pendingOk = (p: Partial<Pending> | undefined, c: Conquest): boolean => {
       ? (POOLS.neutral as readonly string[]).includes(p.mode!) && c.owners[p.territory] == NEUTRAL
       : rival &&
           c.owners[p.territory] == p.enemy &&
-          // A capital's attack stays capture the flag (data.ts POOLS).
-          (CAPITAL[p.enemy!] == p.territory ? p.mode == 'ctf' : RIVAL_MODES.includes(p.mode!));
+          // A capital's attack stays its one mode (data.ts capitalMode).
+          (CAPITAL[p.enemy!] == p.territory
+            ? p.mode == capitalMode(p.territory)
+            : RIVAL_MODES.includes(p.mode!));
   }
   return (
-    MODE[p.kind!].includes(p.mode!) &&
+    (MODE[p.kind!].includes(p.mode!) ||
+      (p.kind == 'counter' && p.mode == 'assault' && capitalMode(p.territory) == 'assault')) &&
     c.owners[p.territory] == c.role &&
     (p.kind == 'counter' ? rival : p.enemy === undefined)
   );

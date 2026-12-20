@@ -26,7 +26,9 @@ export class Assault {
   /** The round, 1 to ROUNDS. */
   public round = 1;
   /** The team that lands this round. */
-  public attack = FIRST_ATTACK;
+  public attack: number;
+  /** The team that lands the first round (Rules.landFirst; FIRST_ATTACK by default). */
+  private readonly first: number;
   /** Ticks into the round: 0 at its first tick, -1 before the match's first. */
   public t = -1;
   /** Each bunker's ticks held by the attackers alone this round: kept while contested or empty. */
@@ -59,8 +61,10 @@ export class Assault {
   public shots = 0;
   public last = 0;
 
-  public constructor(def: AssaultDef, seed = 0) {
+  public constructor(def: AssaultDef, seed = 0, first = FIRST_ATTACK) {
     this.def = def;
+    this.first = first;
+    this.attack = first;
     this.seed = seed;
     this.held = def.bunkers.map(() => 0);
     this.fallen = def.bunkers.map(() => false);
@@ -140,7 +144,7 @@ export class Assault {
 
   /** The team that attacked round `k` (0 the first). */
   private attackerOf(k: number): number {
-    return (FIRST_ATTACK + k) % 2;
+    return (this.first + k) % 2;
   }
 
   /** Each team's objectives taken in its attack, red then blue: its bunkers, and 1 for the summit. */
@@ -202,7 +206,7 @@ export class Assault {
 
   /** A new match: round 1, red landing, before its first tick. */
   public reset(): void {
-    [this.round, this.attack, this.t, this.done] = [1, FIRST_ATTACK, -1, false];
+    [this.round, this.attack, this.t, this.done] = [1, this.first, -1, false];
     this.game++;
     this.took.fill(NONE);
     this.fell.fill(0);

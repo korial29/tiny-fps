@@ -122,7 +122,7 @@ export class Ctf {
       this.boss = new Throne(rules.seed);
     }
     if (isAssault(rules) && world.def.assault) {
-      this.assault = new Assault(world.def.assault, rules.seed);
+      this.assault = new Assault(world.def.assault, rules.seed, rules.landFirst);
     }
   }
 

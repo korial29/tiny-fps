@@ -63,13 +63,64 @@ lint`, the full suite, bot matches or `npm run perf`: only the narrow
   3 KB gzip you raise it, 3 KB or more is the user's call. The conquest's
   story pictures have no size limit (the user, 2026-12-16).
 
+## The user's look decisions (2026-12-19/20)
+
+Conquest story pictures:
+- **Realistic pixel art at 960 × 360.** This is the target for every
+  conquest picture (the user, 2026-12-19: "wow, beaucoup mieux"). Render the
+  scene in full colour, with real light, then cut it back to the palette
+  (`scripts/art/conquest/realism.py`). One key light a scene (the
+  Dictator's halo in the arena), a warm rim on the lit side, a cool edge on
+  the other, cast shadows on the ground, depth haze, and distinct materials
+  (lacquer, steel, hide, cloth, skin). The arena is shared
+  (`arena_hd.py`), with a full-size crowd. Each data file exports `SIZES`.
+- **Figures traced at full size from captures**, readable faces (eyes, nose,
+  mouth) and hands that hold what they hold. Pick the camera that shows
+  the pose (`backfull`, `fullq` were added for this).
+- **The Dictator is a human**, not geometric (the user: "trop
+  géométrique"). Organic skull, sunken temples and sockets, wrinkles, a
+  flowing silver beard, a plum robe with folds, on dark velvet in a gilded
+  frame (`dictator_hd.py`). There is no 3D model: follow the design sheet.
+- Keep the review fixes: uprising's dark far crowd and big banner,
+  defence's defenders in OURS, raid's lit rise, Krigare's pole behind the
+  hunters. Separate touching shapes of the same value, like an arm against
+  a rifle. Lift dark suits with rim light and folds, without leaving the
+  model's colours. Frontier's empty desert and terran's bald, blunt profile
+  are deliberate.
+
+HUD damage face (`src/client/face/`, procedural TS, the Doom-style face at
+the bottom of the match screen):
+- **The man and woman stay 24 × 29**, shown ×3 at 72 × 87, with the
+  original heads. They have pushed details: a key and rim light, irises
+  with a catchlight, lids that follow the expression, nostrils, a lit lower
+  lip, gums and teeth on rage, stubble on him and strands in her hair. The
+  wounds have three blood tones, a cut that runs further at each level, and
+  bruises from purple to yellow. The user rejected every higher-resolution
+  human head: redrawn after the 3D models, round "egg" heads at 36 and 48,
+  and angular 90s FPS heads.
+- **The Hunter and the xeno are 36 × 44**, shown ×2 at 72 × 88 in the same
+  72 px box. Each look's size is a constant read by `hud/create.ts`,
+  `hud/markup.ts` and `play/radio.ts`. No 48 × 58 size.
+- **Hunter**: light hide without speckle, dark dreads apart from the face,
+  glowing eyes, and fangs in the mouth with NO mandibles (the user removed
+  them after trying closed ones), green blood. No blocks around the mouth.
+- **Xeno**: a ridged glossy dome with a darker underside, ribbed cheek
+  plates, separate pointed teeth in two rows (never bars), a small inner
+  jaw on ouch and rage, and the dome's relief kept in grey when dead.
+- A user's photo of a film creature is a mood reference only: take the
+  general traits, never copy the design.
+
+Class tiles (64 × 64): key and rim light from each backdrop, a chrome crest
+on the Hunter. The user is happy with them; leave them unless asked.
+
 ## Where things live
 
 | Pictures | Size | Scripts | Data written |
 |---|---|---|---|
-| Conquest intros, advisors, briefings, endings | 480 × 180 | `scripts/art/conquest/` (`python -m conquest`) | `demo/conquest/story-{art,advisors,briefings,ends}.ts` |
+| Conquest intros, advisors, briefings, endings | 960 × 360 (480 × 180 until redrawn; `SIZES`) | `scripts/art/conquest/` (`python -m conquest`) | `demo/conquest/story-{art,advisors,briefings,ends}.ts` |
 | Title page modes (CTF, survival, deathmatch) | 240 × 135 | `scripts/art/modes.py`, `scene.py` | `demo/mode-art.ts` |
 | Character screen class tiles | 64 × 64 | `scripts/art/{marine,ninja,hunter,astro,xeno}.py`, `art.py`, `trace.py`, `export.py` | `src/client/hud/cast-art.ts` |
+| HUD damage face (57 frames a look) | 24 × 29 man/woman, 36 × 44 Hunter/xeno | procedural TS, `src/client/face/` (pilots in `~/dev/tiny-fps-refs/hud-face/hires/`) | the main bundle |
 
 Commands, run from `scripts/art/` with the venv's python:
 - `python -m conquest <folder> [names]`: PNGs at 1x and enlarged plus the

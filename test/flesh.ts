@@ -3,6 +3,7 @@
 import { GLOSS, WEAVE } from '../src/client/mesh';
 import { BREAST, OWN } from '../src/client/armor/details';
 import { SCRATCHED } from '../src/client/armor/clip';
+import { DARK_PLATE, DARK_SCRATCH } from '../src/client/armor/data/plates';
 import { PLATE, VERT } from '../src/client/render/flesh';
 import { BOOT_LAYER, SUIT } from '../src/client/render';
 import { BARE_REGIONS } from '../src/client/skin/pose';
@@ -162,7 +163,11 @@ export const pose = (out: number[], d: Draw) => {
     } else if (pl && K & 1) {
       l = f.plate!.map(c => c * 0.75);
     } else if (pl && G4[3] > 0) {
-      l = SCRATCHED[+(l[0] > 0.55)];
+      // Dark plates (the Dictator's) are scratched in their own colour, brightened.
+      l =
+        Math.max(...f.plate!) < DARK_PLATE
+          ? f.plate!.map(c => c * DARK_SCRATCH)
+          : SCRATCHED[+(l[0] > 0.55)];
     }
     out.push(...W3[j], ...q, l[0], l[1], h[3], l[2]);
   }

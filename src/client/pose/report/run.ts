@@ -30,6 +30,9 @@ import { anatomy } from './limits';
 import type { Violation } from './limits';
 import { MOVES } from './moves';
 import { yard } from './yard';
+import { setBoss } from '../../survival/look';
+import { setPhase } from '../../dictator/state';
+import { PHASE } from '../../../shared/boss/data';
 
 /** The classes by the names the command line takes. */
 export const ROLES: Record<string, number> = {
@@ -38,6 +41,8 @@ export const ROLES: Record<string, number> = {
   astronaut: ROLE.ASTRONAUT,
   xeno: ROLE.XENO,
   hunter: ROLE.HUNTER,
+  // The conquest's boss: the marine's body in his robes (dictator/), his moves the marine's.
+  dictator: ROLE.MARINE,
 };
 
 /** The weapons a run can hold, as the state's flags put them in hand; `kit` keeps the class's own. */
@@ -167,6 +172,10 @@ export const replay = (
   const n = frames ?? Math.round(m.secs * fps);
   const dt = 1 / fps;
   let tick = 0;
+  // The Dictator: the runner made the boss, in the move's phase of his fight (the saber's by default).
+  const boss = name === 'dictator';
+  setBoss(boss ? 1 : undefined);
+  setPhase(boss ? (m.boss ?? PHASE.SABER) : 0);
   for (let i = 0; i < n; i++) {
     // The physics' ticks up to the frame's time; the events of all of them seen by the frame.
     let ev = 0;
@@ -181,6 +190,8 @@ export const replay = (
     const { s } = stance(r);
     visit({ i, p, r, s, role, table });
   }
+  setBoss(undefined);
+  setPhase(0);
 };
 
 /** Plays the move and checks every frame. load() must have run. */

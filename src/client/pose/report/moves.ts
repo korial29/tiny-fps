@@ -25,6 +25,8 @@ export interface Move {
   keys: (k: number) => number;
   /** What the host does to him after the physics tick `k`, beside his keys (a bump). */
   host?: (k: number, p: PlayerState) => void;
+  /** The Dictator's fight's phase he plays it in (shared/boss/data.ts PHASE): the throne's seats him. */
+  boss?: number;
 }
 
 /**
@@ -45,6 +47,8 @@ const hold = (keys: number) => (): number => keys;
 
 /** Every move, by the name the command line takes. */
 export const MOVES: Record<string, Move> = {
+  // The Dictator on his throne (dictator/laugh.ts): one loop of his laugh.
+  throne: { secs: 9.2, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0), boss: 1 },
   idle: { secs: 4, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
   walk: { secs: 1, at: [-20, 0, 40], yaw: EAST, speed: 0, keys: hold(FORWARD) },
   run: { secs: 2, at: [-20, 0, 40], yaw: EAST, speed: RUN_SPEED, keys: hold(FORWARD) },
@@ -153,4 +157,4 @@ export const MOVES: Record<string, Move> = {
 };
 
 /** Moves only some roles have: the claws are the xenomorph's alone. */
-export const ONLY: Record<string, string[]> = { claw: ['xeno'] };
+export const ONLY: Record<string, string[]> = { claw: ['xeno'], throne: ['dictator'] };

@@ -112,4 +112,6 @@ export type Config = {
   pixel?: boolean;
   /** The anti-aliasing mode (Renderer.aa(), render/aa/): none keeps the renderer's own default. */
   aa?: Aa;
+  /** The runner is the Dictator in this phase of his fight (shots-boss.ts; shared/boss/data.ts PHASE). */
+  boss?: number;
 };

@@ -60,6 +60,11 @@ import { CLOTH } from '../ninja/data/mask';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { CHITIN_X } from '../xeno/data/common';
 import { kit } from '../classes/kit';
+import { isDictator, throned } from '../dictator/state';
+import { LIVERY, RANKED, robe } from '../dictator/look';
+import { mirthOf } from '../dictator/laugh';
+import { TONE } from '../dictator/data';
+import { regalia } from '../dictator/draw';
 
 /** Draws the runner and gives back its solved skeleton, or nothing once a bolt has burnt it away. */
 export const soldier = (
@@ -126,24 +131,29 @@ export const soldier = (
   // down its spine in the team's colour; no armour, hair or helmet.
   const xeno = picked?.role === ROLE.XENO;
   helmets &&= !xeno && !isHunter;
+  // The Dictator (dictator/, the conquest's boss): the marine's body in his own robes and colours.
+  const dictator = isDictator(p.id) && !ninja && !xeno && !isHunter;
   // In a ranked room the marine wears his rank's pieces alone (the user, 2026-12-17): the plates
   // they bring (COVER), the bells with the shoulder pads; without a plate, the jacket of a map with
   // no armour. The astronaut keeps his space suit and helmet.
-  const ranked = xeno ? undefined : rankedOf(picked?.rank);
+  const ranked = xeno ? undefined : dictator ? RANKED : rankedOf(picked?.rank);
   const cover = ranked?.cover ?? COVER.ALL;
   armored &&= !!(cover & ~COVER.HEAD) || helmets;
   const plated = armored && !xeno && !isHunter;
   armored &&= !ninja && !xeno && !isHunter;
-  const livery = liveryOf(color, picked?.role, helmets);
+  const livery = dictator ? LIVERY : liveryOf(color, picked?.role, helmets);
   const colors = palette(
     ninja || xeno ? CLOTH : color,
     xeno ? CHITIN_X : build ? tressOf(p.id, picked) : hairOf(p.id, picked),
     eyesOf(p.id, picked),
     armored,
-    xeno ? CHITIN_X : toneFor(p.id, picked),
+    xeno ? CHITIN_X : dictator ? TONE : toneFor(p.id, picked),
     build || xeno ? 0 : beardOf(p.id),
     !!build,
   );
+  if (dictator) {
+    robe(colors);
+  }
   if (xeno) {
     const { PANTS, UPPER, GLOVE, JACKET, TRIM, SOLE, FLESH, CAP, STRIPE, BELT } = REGION;
     // BELT: its spine up the back, the tail's smooth black (backOf() in xeno.ts).
@@ -204,9 +214,10 @@ export const soldier = (
     hurt: r.hurt / HURT,
     effort: Math.max(strain(p), r.clinch?.w ?? 0),
     focus: Math.max(r.aim, +!!p.charge),
-    bite: smokes({ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0 }),
+    bite: smokes({ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0, dictator }),
     shout: +(r.prog >= 0 || dashing(p) || !!r.mount),
-    grin: +(r.grin > 0),
+    // On his throne he laughs, wider in each burst (dictator/laugh.ts).
+    grin: dictator && throned(p.id) ? mirthOf(r.t) : +(r.grin > 0),
     anger: Math.min((2 * r.mad) / MAD, 1),
     gx: Math.atan2(look[0], -look[2]),
     gy: Math.atan2(look[1], Math.hypot(look[0], look[2])),
@@ -249,8 +260,9 @@ export const soldier = (
         xeno,
         ninja,
       );
-      // The armour's plates are worn, and gilt on a champion.
-      gpu.forEach((d, i) => i >= n0 && d.f?.kind == 2 && (d.w = d.g = true));
+      // The armour's plates are worn, and gilt on a champion; the Dictator's burnished, unscratched
+      // (their light scratches read as noise on his near black plates).
+      gpu.forEach((d, i) => i >= n0 && d.f?.kind == 2 && ((d.w = !dictator), (d.g = true)));
       return;
     }
     skin(out, sk, at, colors, face);
@@ -304,6 +316,7 @@ export const soldier = (
     cover,
     blade,
     carry,
+    dictator,
   };
   // A shred (limbs.ts): the trunk alone, every piece's stump where it is on it. Torn, not cauterized.
   const cuts = r.cut && (r.rest ? [r.cut, ...r.rest] : [r.cut]);
@@ -521,7 +534,7 @@ export const soldier = (
         ({ key, make, thin }, at, q) => rigid(key, at, q, make, 1, false, thin),
         lostOf(r),
       );
-    } else if (!isHunter) {
+    } else if (!isHunter && !dictator) {
       rigid('pouch', s.pos[J.PELVIS], s.rot[J.PELVIS], pouch);
     }
     if (ninja) {
@@ -552,6 +565,9 @@ export const soldier = (
     }
   }
   gear(d);
+  if (dictator) {
+    regalia(d, throned(p.id), yaw);
+  }
   armed(d);
   if (r.dash > 0.15) {
     const [s, c] = [Math.sin(yaw), Math.cos(yaw)];

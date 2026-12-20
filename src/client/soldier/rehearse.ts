@@ -7,6 +7,8 @@ import { palette } from '../skin/head';
 import { Verts } from '../verts';
 import { animate } from './animate';
 import { soldier } from './draw';
+import { LODS, warmDictator } from '../dictator/draw';
+import { isDictator } from '../dictator/state';
 import { gloves } from './hands';
 import { createRunner } from './runner';
 import type { Runner } from './types';
@@ -83,6 +85,8 @@ export const fitting = (
   const draw = (lod: number) => void soldier(new Verts(), r, color, lod, helmets, armor, []);
   return [
     ...[0, 1, 3].map(lod => () => draw(lod)),
+    // The Dictator's robes and throne (dictator/draw.ts), a level a step: 33 ms all at once.
+    ...(isDictator(id) ? LODS.map(lod => () => warmDictator(lod)) : []),
     // A ninja's hands are pieces a step of their curl (soldier/hands.ts ninjaHands()), near and
     // close, a thumb up a handguard (cup) or not: the steps his grips ease through (NINJA_GRIPS),
     // a step each (one a frame for one who joins the match, render.ts wear()).

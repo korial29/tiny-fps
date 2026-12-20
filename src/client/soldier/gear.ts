@@ -41,6 +41,7 @@ export const gear = (d: Dress) => {
     livery,
     ranked,
     cover,
+    dictator,
   } = d;
   // A ranked marine's combat helmet (armor/rank/): not under a space helmet, which wins.
   const helmed = !!ranked?.helmet && !helmets && !ninja && !isHunter && r.cut?.limb !== LIMB.HEAD;
@@ -75,7 +76,9 @@ export const gear = (d: Dress) => {
   // when he goes down (lying face down, it would go through the roof) or a survival crawler wraps
   // his face or rides his zombie's head (it would go through its belly, survival/crawler/grip.ts).
   const masked = kindOf(p.id) === KIND.ZOMBIE || crawled(p);
-  if (smokes({ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0 || masked })) {
+  if (
+    smokes({ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0 || masked, dictator })
+  ) {
     const from = out.length;
     const fine = lod > 2;
     rigid(`cigar ${fine}`, s.pos[J.HEAD], s.rot[J.HEAD], (o, a, q) => cigar(o, a, q, fine));

@@ -16,7 +16,11 @@ const HELD_MOVES = ['idle', 'run', 'jump'];
  * rolls (the user, 2026-12-09: "the xeno never rolls or slides in the game; when crouching it goes
  * down and walks on all fours", "it is too agile to need a roll").
  */
-const NEVER: Record<string, string[]> = { xeno: ['slide', 'roll'] };
+const NEVER: Record<string, string[]> = {
+  xeno: ['slide', 'roll'],
+  // The Dictator moves as the marine does (dictator/): only his throne is his own.
+  dictator: Object.keys(MOVES).filter(m => m !== 'throne'),
+};
 
 export const MATRIX: Case[] = [
   ...Object.keys(ROLES).flatMap(role =>

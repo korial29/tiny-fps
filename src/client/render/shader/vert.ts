@@ -18,6 +18,7 @@ import { CHANNELS } from '../../face/features';
 import { PLATE, VERT as VERT_TEXELS } from '../flesh';
 import { BREAST, OWN } from '../../armor/details';
 import { SCRATCHED } from '../../armor/clip';
+import { DARK_PLATE, DARK_SCRATCH } from '../../armor/data/plates';
 import { BOOT_LAYER, SUIT } from '../constants';
 import { CLOTH } from '../../ninja/data/mask';
 import { FRAMES } from '../../xeno/data/bend';
@@ -89,7 +90,7 @@ else if(G4.xyz!=vec3(0)){float l=length(R4.xyz);vec3 o=R4.xyz/(l>0.?l:1.),e=cros
 if(sn>1e-6){float cs=dot(o,q);vec3 u=e/sn;s=s*cs+cross(u,s)*sn+u*dot(u,s)*(1.-cs);}
 q-=s;l=length(q);q/=l>0.?l:1.;}
 vec3 l=g(b+6).xyz;bool pl=Sb.w!=0;
-if(l.x<0.)l=Sc[1];else if(Sb.w==5&&(K&${BREAST})!=0)l=(K&1)!=0?Sc[0]*.75:Sc[0];else if((K&${OWN})!=0){}else if(pl&&abs(h.w-(${GLOSS}))<.01)l=Sc[0];else if(pl&&(K&1)!=0)l=Sc[0]*.75;else if(pl&&G4.w>0.)l=l.x>.55?vec3(${SCRATCHED[1]}):vec3(${SCRATCHED[0]});
+if(l.x<0.)l=Sc[1];else if(Sb.w==5&&(K&${BREAST})!=0)l=(K&1)!=0?Sc[0]*.75:Sc[0];else if((K&${OWN})!=0){}else if(pl&&abs(h.w-(${GLOSS}))<.01)l=Sc[0];else if(pl&&(K&1)!=0)l=Sc[0]*.75;else if(pl&&G4.w>0.)l=max(Sc[0].x,max(Sc[0].y,Sc[0].z))<${DARK_PLATE}?Sc[0]*${DARK_SCRATCH}:l.x>.55?vec3(${SCRATCHED[1]}):vec3(${SCRATCHED[0]});
 Wa=(Ak>0.?((K&1)!=0?2.:1.):0.)+(Sb.w>3?4.:0.);N=q;C=vec4(l.xy,h.w,l.z);fz();gl_Position=m*vec4(P,1);return;}
 if(Sm==3){float f=c.y,ph=c.w<0.?-1.:floor((${CARD_BASE}-c.z)*${(1 / CARD_STEP).toFixed(1)})*1.7,T=Hs.w,fo=f*step(0.,ph),o2=fo*(.002+.0015*sin(T*2.7+ph));
 vec3 d=.6*f*Hs.xyz+fo*vec3(.005*sin(T*2.3+ph)+.003*sin(T*5.1+ph*1.7),.002*sin(T*3.1+ph*.7),.004*sin(T*1.9+ph*1.3)+.003)+n*o2;

@@ -146,10 +146,12 @@ def face(col, m, kind, rec):
             col[ey + dy, bx] = hexf(SKIN[1])  # the ear
 
 
-def lift(paint, grade, key, keep=(), light=0.22):
+def lift(paint, grade, key, keep=(), light=0.22, spare=None):
     """`paint` (a 480 x 180 picture's function) at 960 x 360: see the module's docstring. `grade(c)`
     lights the enlarged background (a float canvas, its FIXED pixels put back after); the figures
-    are lit from `key`; `keep` colours stay exact through the palette's cut."""
+    are lit from `key`; `keep` colours stay exact through the palette's cut. `spare` (x0, y0, x1, y1
+    of the 480 picture) is a face too small for the light and the cut, the endings' Dictator: it
+    stays as drawn, enlarged, its colours kept."""
     whole = np.asarray(paint().im.convert('RGB'))
     brief_kit.RECORD = []
     glows = []
@@ -165,6 +167,7 @@ def lift(paint, grade, key, keep=(), light=0.22):
     b = np.asarray(bare.im.convert('RGB'))
     with masks(W, H):
         c = scale2x(bare.im)
+        drawn = c.copy()
         big = np.clip(c * 255 + 0.5, 0, 255).astype(np.uint8)
         fixed = fixed_index(big)
         soften(c, b)
@@ -182,6 +185,14 @@ def lift(paint, grade, key, keep=(), light=0.22):
         was = c.copy()
         grade(c)
         c[fixed >= 0] = was[fixed >= 0]
+        if spare:
+            x0, y0, x1, y1 = spare
+            yy, xx = grid(H, W)
+            inside = np.minimum.reduce([xx - x0 * 2, x1 * 2 - 1 - xx, yy - y0 * 2, y1 * 2 - 1 - yy])
+            a = np.clip(inside / 8, 0, 1)[..., None]  # feathered over 8 pixels, no seam round it
+            c[:] = c * (1 - a) + drawn * a
+            keep = tuple(keep) + tuple('#%02x%02x%02x' % tuple(q) for q in np.unique(b[y0:y1, x0:x1].reshape(-1, 3), axis=0)
+                                       if tuple(q) not in {tuple(f) for f in FIXED_RGB})
         same = np.all(whole == b, -1)
         for rec in recs:
             x, y, m, col, fix = trace(c, fixed, rec, key, light)

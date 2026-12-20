@@ -9,4 +9,4 @@ KEY = (HALO[0] * 2, HALO[1] * 2)
 
 
 def the_palace():
-    return lift(drawn, glow(KEY, '#ffd27a', 120, 0.22, vignette=0.34, warm=0.8), KEY)
+    return lift(drawn, glow(KEY, '#ffd27a', 120, 0.22, vignette=0.34, warm=0.8), KEY, spare=(226, 86, 254, 118))

@@ -9,4 +9,4 @@ KEY = (HALO[0] * 2, HALO[1] * 2)
 
 
 def conquest_lost():
-    return lift(drawn, glow(KEY, '#e0b060', 70, 0.12, vignette=0.36), KEY)
+    return lift(drawn, glow(KEY, '#e0b060', 70, 0.12, vignette=0.36), KEY, spare=(222, 8, 262, 52))

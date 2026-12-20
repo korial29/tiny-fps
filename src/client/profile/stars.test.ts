@@ -144,6 +144,26 @@ describe('the stars in the XP events', () => {
     ]);
     expect(run(1).stars.map(x => x.on)).toEqual([true, false, true]);
   });
+  it('boss: the Dictator beaten pays XP.DICTATOR and its own stars; a defeat neither', () => {
+    const run = (score: [number, number]) => {
+      const p = createProfile(mem());
+      const ev = createXpEvents(createRun(p), p);
+      ev.snap(snap(600), you);
+      ev.snap(snap(400), you);
+      return { s: ev.end({ ...end(0), score, win: score[0] ? 0 : 1 }, you, 'boss'), p };
+    };
+    const won = run([1, 0]);
+    expect(won.s.stars).toEqual([
+      { on: true, name: 'The Dictator falls' },
+      { on: true, name: 'Won in half the time' },
+      { on: true, name: 'Two falls at most' },
+    ]);
+    expect(won.s.lines.find(l => l.deed == 'dictator')?.xp).toBe(XP.DICTATOR);
+    expect(won.p.xp()).toBe(XP.MATCH + XP.WIN + XP.DICTATOR + 3 * XP.STAR);
+    const lost = run([0, 1]);
+    expect(lost.s.stars.map(x => x.on)).toEqual([false, false, false]);
+    expect(lost.s.lines.some(l => l.deed == 'dictator')).toBe(false);
+  });
   it('a ctf end message that carries a win is still ctf: the room mode decides', () => {
     const p = createProfile(mem());
     const ev = createXpEvents(createRun(p), p);

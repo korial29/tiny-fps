@@ -14,6 +14,7 @@ export const DEEDS = [
   'wave',
   'match',
   'win',
+  'dictator',
   'streak',
   'loss',
   'star1',
@@ -30,6 +31,7 @@ const WORTH: Record<Deed, number> = {
   wave: XP.WAVE,
   match: XP.MATCH,
   win: XP.WIN,
+  dictator: XP.DICTATOR,
   // The streak bonus is a share of the match's gain (createRun's `bonus`), not a fixed deed.
   streak: 0,
   loss: XP.LOSS,

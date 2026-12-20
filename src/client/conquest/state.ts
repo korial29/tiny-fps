@@ -14,6 +14,7 @@ import { won } from './outcome';
 import {
   BOTS,
   CAPITAL,
+  capitalMode,
   CAPTURES,
   CHAMPION_RANKS,
   FACTIONS,
@@ -156,7 +157,7 @@ export const attack = (c: Conquest, id: string): Conquest => {
       : {
           territory: id,
           kind: 'attack',
-          mode: CAPITAL[enemy] == id ? 'ctf' : modeFrom(next, POOLS.rival),
+          mode: CAPITAL[enemy] == id ? capitalMode(id) : modeFrom(next, POOLS.rival),
           enemy,
         };
   return { ...next, phase: 'fight', offered: [], pending };

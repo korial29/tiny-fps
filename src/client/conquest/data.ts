@@ -160,6 +160,14 @@ export const CAPITAL: Readonly<Record<number, string>> = {
 };
 
 /**
+ * The mode of an attack on a rival's capital: capture the flag, with its champion (POOLS), except
+ * on Landfall's, which plays the landing on the beachhead, the map's own mode (the user,
+ * 2026-12-19: "Landfall partout"). Landfall's generated territories keep their pools' draws.
+ */
+export const capitalMode = (territory: string): GameMode =>
+  territory == CAPITAL[ROLE.HUNTER] ? 'assault' : 'ctf';
+
+/**
  * The territories that play their region's hand-made map, the first of each region: the three
  * capitals and Dust Basin. The others play a variant drawn afresh each match where the region's
  * map has a generator (shared/gen/), the hand-made one until then (the user, 2026-12-16).

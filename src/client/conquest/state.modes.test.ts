@@ -3,7 +3,16 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
-import { BOTS, CAPITAL, MATCH_TIME, NEUTRAL, POOLS, TERRITORIES, ZONE_HOLD } from './data';
+import {
+  BOTS,
+  CAPITAL,
+  capitalMode,
+  MATCH_TIME,
+  NEUTRAL,
+  POOLS,
+  TERRITORIES,
+  ZONE_HOLD,
+} from './data';
 import { attack, begin, record, rulesOf, targets, tierOf } from './state';
 import { load, parse, save } from './store';
 import type { Conquest } from './types';
@@ -53,11 +62,31 @@ describe('conquest modes', () => {
     expect([...seen].sort()).toEqual([...POOLS.rival].sort());
   });
 
-  it('keeps a rival capital in ctf, whatever the last mode', () => {
-    for (let seed = 0; seed < 40; seed++) {
-      const c = begin(ROLE.MARINE, 0, seed);
-      const id = rivalTarget(c, true);
-      expect(attack({ ...offering(c, id!), lastMode: 'ctf' }, id!).pending!.mode).toBe('ctf');
+  it('keeps a rival capital in one mode, whatever the last mode: ctf, the landing on Landfall (the user, 2026-12-19)', () => {
+    expect(capitalMode(CAPITAL[ROLE.HUNTER])).toBe('assault');
+    expect(capitalMode(CAPITAL[ROLE.NINJA])).toBe('ctf');
+    expect(capitalMode(CAPITAL[ROLE.MARINE])).toBe('ctf');
+    for (const rival of [ROLE.NINJA, ROLE.HUNTER]) {
+      const id = CAPITAL[rival];
+      for (let seed = 0; seed < 20; seed++) {
+        const c = begin(ROLE.MARINE, 0, seed);
+        expect(c.owners[id]).toBe(rival);
+        for (const lastMode of ['ctf', 'assault'] as const) {
+          const f = attack({ ...offering(c, id), lastMode }, id);
+          expect(f.pending!.mode).toBe(capitalMode(id));
+          expect(parse(JSON.parse(JSON.stringify(f)))).toBeTruthy();
+        }
+      }
+    }
+  });
+
+  it("keeps the draws of Landfall's other territories: the pools, never the landing", () => {
+    const lesser = TERRITORIES.filter(t => t.region == 'landfall' && t.id != CAPITAL[ROLE.HUNTER]);
+    expect(lesser.length).toBeGreaterThan(0);
+    for (const t of lesser) {
+      const c = { ...begin(ROLE.MARINE, 0, 4), owners: { [t.id]: ROLE.HUNTER } };
+      const mode = attack({ ...offering(c, t.id) }, t.id).pending!.mode;
+      expect(POOLS.rival as readonly string[]).toContain(mode);
     }
   });
 

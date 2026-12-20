@@ -25,7 +25,7 @@ export default {
     plaza: free([20, 17, 160], [45, 15, 120], 75),
     // Red's camp level, looking along the roof: scripts/perf/ stands runners 3 m ahead of it.
     close: free([18, 27.7, 217], [34, 27.7, 236]),
-    // The Spine's view turned by the first person's mouse script (demo/shots.ts TURNS): the pixel
+    // The Spine's view turned by the first person's mouse script (demo/shots/state.ts TURNS): the pixel
     // mode's map pixels as a player turns (scripts/shots/pops.mjs, 2026-12-16).
     spineturn: { ...free([10, 27.7, 205], [10, 27, 135], 70), turn: true },
     // The pixel mode's level-of-detail reach (2026-12-16): the Spine's east wall, riveted, 12, 25 and 45 m ahead of the eye.

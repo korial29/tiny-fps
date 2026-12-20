@@ -148,7 +148,7 @@ const drawGame = () => {
 };
 
 /**
- * The fixed mouse script of the shots harness's fpturn camera (demo/shots.ts TURNS): [from, to,
+ * The fixed mouse script of the shots harness's fpturn camera (demo/shots/state.ts TURNS): [from, to,
  * yaw rad/s, pitch rad/s], seconds from the start.
  */
 const TURNS = [

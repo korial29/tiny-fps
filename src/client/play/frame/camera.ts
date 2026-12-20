@@ -7,8 +7,12 @@ import { killerOf, victimShot } from '../victim/victim';
 import { SCOPE_FOV } from '../constants';
 import { overview } from './overview';
 import { overhead } from '../../render/overhead';
+import { createCut, cutRound } from '../../render/cut/spots';
 import type { Vec3 } from '../../mesh';
 import type { Frame, Match } from '../state';
+
+/** The overhead view's cut-away spots (render/cut/), one set for every frame. */
+const CUT = createCut();
 
 /** Where the view is drawn from: the head, the chase view, the kill camera or a bot's eyes, and its lens. */
 export const camera = (s: Match, fr: Frame, now: number) => {
@@ -144,4 +148,9 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   overhead.at = o?.at;
   overhead.area = o?.area;
   overhead.fog = o?.fog;
+  // The cut-away round the runners drawn and the own player, while the page asks for it: emptied
+  // in the page's other view, where the scenery is whole.
+  const r = overview.cut;
+  overhead.cut =
+    r === undefined ? undefined : o ? cutRound(CUT, fr.visible, me, o.at, r) : ((CUT.n = 0), CUT);
 };

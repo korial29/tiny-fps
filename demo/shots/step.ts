@@ -1,0 +1,240 @@
+// One frame of a camera: its eye and look, the fighters, and the renderer's call.
+import type { Pieces } from '../../src/client/render/store';
+import { park } from '../../src/shared/rover/park';
+import { cutFor } from '../shots-squad';
+import { bargeSpot, phaseOf } from '../../src/shared/assault';
+import { eyeHeight } from '../../src/shared/physics';
+import { basis } from '../../src/client/mesh';
+import type { Out } from '../../src/client/verts';
+import type { Cam, Fly, Vec3 } from '../shots-types';
+import { killerOf, victimShot } from '../shots-survival';
+import { cfg, w, h } from './config';
+import { st, id, LEECH, turning } from './state';
+import { rtsDraw } from './map';
+import {
+  played,
+  world,
+  squad,
+  rd,
+  guns,
+  champion,
+  pin,
+  sparks,
+  killcam,
+  deathcam,
+  colors,
+} from './scene';
+import { landingOf } from './reset';
+import { leech, riser } from './survival';
+import { zapFrame } from './zap';
+import { advance, flying } from './advance';
+
+export const step = (cam: Cam & Fly) => {
+  st.now += 1000 * st.dt;
+  const was = st.elapsed;
+  st.elapsed += st.dt;
+  sparks?.update(st.dt);
+  if (cam.then && st.me && was < cam.then[0] && st.elapsed >= cam.then[0]) {
+    Object.assign(st.me, cam.then[1]);
+  }
+  for (const [t, kind, p] of cam.fx ?? []) {
+    if (was < t && st.elapsed >= t) {
+      if (kind === 'smoke') {
+        st.tracer.smoke(p);
+      } else {
+        st.tracer.rockets.explode(p);
+      }
+    }
+  }
+  for (const [t, excite, wave] of cam.crowd ?? []) {
+    if (was < t && st.elapsed >= t) {
+      st.ola = wave ? st.now / 1000 : st.ola;
+      // A tree from before has no setCrowd().
+      (rd as Partial<typeof rd>).setCrowd?.(excite, st.ola);
+    }
+  }
+  let eye: Vec3;
+  let look: number;
+  let pitch: number;
+  let fov: number;
+  let hand: [number, number, number] = [0, 0, 0];
+  let roll = 0;
+  /** The look his own body is posed on, in first person (before `aim` turns the eye alone). */
+  let posed: [number, number] = [0, 0];
+  let outside = false;
+  if ('orbit' in cam) {
+    if (!st.me) {
+      throw new Error('an orbit camera needs a role');
+    }
+    advance();
+    const { away, deg, eye: up = 1, at = 1, zoom = 1, level, aside = 0 } = cam.orbit;
+    const a = st.me.yaw + (deg * Math.PI) / 180;
+    // `level`: at the played move's start height, not his feet's (which a vault lifts at once).
+    const y = level && played ? played.at[1] : st.me.y;
+    // `aside`: the camera and what it looks at moved that far to his right, the way kept.
+    const [rx, rz] = [Math.cos(st.me.yaw) * aside, -Math.sin(st.me.yaw) * aside];
+    eye = [st.me.x + rx - Math.sin(a) * away, y + up, st.me.z + rz - Math.cos(a) * away];
+    look = a + Math.PI;
+    // The camera at `eye` metres looks up or down to `at` metres over his feet.
+    pitch = Math.atan2(at - up, away);
+    fov = cam.orbit.fov / zoom;
+  } else if ('fp' in cam) {
+    if (!st.me) {
+      throw new Error('a first-person camera needs a role');
+    }
+    advance();
+    if (!st.own) {
+      throw new Error('reset() makes his body');
+    }
+    // Manning a bunker's gun (Fly.gun): his body round it, his eye behind its slot.
+    const manned = cam.gun?.man && guns ? cam.gun : undefined;
+    if (manned) {
+      guns!.seat(st.me, manned);
+    }
+    st.own.update(manned ? guns!.drawn(st.me, manned) : st.me, st.dt, st.feel.kick, w / h);
+    eye = [st.me.x, st.me.y + eyeHeight(st.me), st.me.z];
+    if (cam.fp.turn) {
+      turning();
+    }
+    look = st.me.yaw + st.turnedYaw;
+    pitch = cam.fp.pitch + st.turnedPitch;
+    if (manned) {
+      [eye, look, pitch] = guns!.eye(manned);
+    }
+    fov = cam.fp.fov;
+    // The hands' inertia as a match draws it (Effects.hand), unless turned off for a still reference.
+    if (cam.fp.sway !== false) {
+      st.sway.update(st.dt, look, pitch);
+    }
+    // With the feel on, the hands are its own (its sway, and a bump's dip).
+    hand = cam.fp.feel ? st.feel.hand : st.sway.hand;
+    if (cam.fp.feel) {
+      // The camera's feel as a match runs it (play/frame/feel.ts), and the jolt net.ts gives the
+      // own player at a tackle's beat: a stumble that starts (a bump's is the feel's own).
+      if (st.me.stun > st.stunned && !st.me.bump) {
+        st.feel.jolt();
+      }
+      st.stunned = st.me.stun;
+      st.feel.update(st.me, 0, st.dt, undefined, st.own.phase, [look, pitch]);
+      eye[1] += st.feel.dy;
+      [look, pitch, roll] = [look + st.feel.yaw, pitch + st.feel.pitch, st.feel.roll];
+      fov += st.feel.fov;
+    }
+    // The eye turned alone: the body is drawn at the look plus `hand`, so it takes the turn back.
+    const [ay, ap] = (cam.fp.aim ?? [0, 0]).map(d => (d * Math.PI) / 180);
+    posed = [look, pitch];
+    [look, pitch, hand] = [look + ay, pitch + ap, [hand[0] - ay, hand[1] - ap, hand[2]]];
+  } else if ('victim' in cam) {
+    // The victim's screen as a match draws it (play/frame/camera.ts): out of his eyes to the kill
+    // camera while the crawler or the xenomorph on him (cfg.latch, cfg.feast) kills him.
+    if (!st.me || !st.own) {
+      throw new Error('a victim camera needs a role');
+    }
+    advance();
+    leech();
+    st.own.update(st.me, st.dt, 0, w / h);
+    const head: Vec3 = [st.me.x, st.me.y + eyeHeight(st.me), st.me.z];
+    const shot = victimShot?.(
+      st.me,
+      killerOf?.(st.me, leech(), q => q === LEECH),
+    );
+    const kill =
+      deathcam?.frame(st.me, leech(), rd, st.dt) ??
+      killcam.frame(shot?.pair, shot?.yaw ?? st.me.yaw, head, st.dt);
+    const swing = Math.atan2(Math.sin(kill.yaw - st.me.yaw), Math.cos(kill.yaw - st.me.yaw));
+    [eye, look, pitch, fov] = [
+      kill.at,
+      st.me.yaw + swing * kill.k,
+      kill.pitch * kill.k,
+      cam.victim.fov,
+    ];
+    outside = kill.k > 0.2;
+  } else if ('eye' in cam) {
+    if (cam.gun?.man && st.me && guns) {
+      guns.seat(st.me, cam.gun);
+    }
+    // Aboard a barge (Fly.ride): the eye goes with its slot, `eye` and `at` as at its round tick.
+    const rode = cam.ride ? landingOf(cam) : undefined;
+    const deck = rode !== undefined && world.def.assault;
+    const on = deck && bargeSpot(deck.barges[cam.ride![0]], cam.ride![1], phaseOf(rode!));
+    const by =
+      on && cam.landing !== undefined
+        ? (() => {
+            const was = bargeSpot(deck.barges[cam.ride![0]], cam.ride![1], phaseOf(cam.landing));
+            return [on.x - was.x, on.y - was.y, on.z - was.z];
+          })()
+        : [0, 0, 0];
+    eye = [cam.eye[0] + by[0], cam.eye[1] + by[1], cam.eye[2] + by[2]];
+    const [dx, dy, dz] = [
+      cam.at[0] + by[0] - eye[0],
+      cam.at[1] + by[1] - eye[1],
+      cam.at[2] + by[2] - eye[2],
+    ];
+    look = Math.atan2(-dx, -dz);
+    pitch = Math.atan2(dy, Math.hypot(dx, dz));
+    fov = cam.fov;
+    if (cam.turn) {
+      turning();
+      [look, pitch] = [look + st.turnedYaw, pitch + st.turnedPitch];
+    }
+  } else {
+    throw new Error('a portrait is drawn by render()');
+  }
+  const first = 'fp' in cam || ('victim' in cam && !outside);
+  if (cfg.zap && st.me) {
+    // The own muzzle as the match has it (combat/events.ts muzzleOf()): from the camera's space in
+    // first person; the drawn runner's gun's tip in third (the last frame's, as a match reads it).
+    let a: Vec3 = [st.me.x, st.me.y + eyeHeight(st.me), st.me.z];
+    if (first && st.own) {
+      // On the look his body is posed on, not the eye turned alone (`aim`).
+      const [r, u, f] = basis(...posed);
+      const m = st.own.muzzle();
+      a = [0, 1, 2].map(i => eye[i] + r[i] * m[0] + u[i] * m[1] + f[i] * m[2]) as Vec3;
+    } else {
+      const d = rd.muzzle(id);
+      a = d ? [st.me.x + d[0], st.me.y + d[1], st.me.z + d[2]] : a;
+    }
+    zapFrame(a, first);
+  }
+  // A vision on this camera's frames, off on the others' (a tree from before has no `see`: none).
+  rd.vision(cam.see === 'xeno');
+  rd.hunterVision(typeof cam.see === 'number' ? cam.see : 0, st.foe ? [st.foe] : []);
+  // Each frame: the runner is made on the first one drawn. A tree from before has no pin().
+  if (pin) {
+    (rd as Partial<typeof rd>).pin?.(id, pin);
+  }
+  // The overhead view's cut-away round the fighters (Fly.cut): none on a camera without one.
+  cutFor(squad, 'at' in cam ? cam.at : eye, cam.cut);
+  rd.frame(
+    eye,
+    look,
+    pitch,
+    [
+      ...squad,
+      ...(st.me && !first ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : st.me] : []),
+      ...(st.foe ? [st.foe] : []),
+      ...leech(),
+      ...riser(),
+    ],
+    colors,
+    { fov: fov - 70, roll, lines: 0, hand } as never,
+    cfg.zap ? st.tracer.lights() : [],
+    first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
+    // The landing's barges at the camera's round tick (Fly.landing): none without it.
+    cam.landing === undefined ? undefined : { bases: [], flags: [], landing: landingOf(cam) },
+    cam.fly && st.me ? (flying(cam.fly) as never) : cfg.zap ? st.tracer : sparks,
+    cfg.park ? park(world) : undefined,
+    undefined,
+    cam.gun && guns
+      ? (gun => (v: Out, pieces: Pieces) => {
+          guns!.more(gun, () => eye, st.me)(v, pieces);
+          st.shotEye = eye;
+          rtsDraw?.(v);
+        })(cam.gun)
+      : rtsDraw && ((v: Out) => ((st.shotEye = eye), rtsDraw!(v))),
+    { width: w, height: h, now: st.now },
+  );
+  if (champion && st.foe) {
+    champion.frame(st.me, st.foe, eye);
+  }
+};

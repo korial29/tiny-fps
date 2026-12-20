@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { outDir, parseArgs, parseKeys } from './args.mjs';
 import { diffPercent } from './diff.mjs';
 import { encodeGif, lzw, planGif } from './gif.mjs';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CROP_CAMS } from './cameras/model.mjs';
@@ -264,7 +264,7 @@ describe('--pixel', () => {
 });
 
 describe('a played move', () => {
-  // demo/shots.ts draws the runner in the yard (--move) or on the map (standing): fill.ts dresses
+  // demo/shots/main.ts draws the runner in the yard (--move) or on the map (standing): fill.ts dresses
   // him by the world's flags, so both scenes must carry the same ones (armour, kit, helmets).
   const models = Object.entries(TARGETS).filter(([, t]) => t.kind === 'model');
   it('covers every model target', () => {
@@ -290,11 +290,24 @@ describe('a played move', () => {
 
 describe('the reference build', () => {
   it('copies every demo/ file the shots page imports', () => {
-    const src = readFileSync('demo/shots.ts', 'utf8');
-    const local = [...src.matchAll(/from '(\.\/[^']+)'/g)].map(m => `demo/${m[1].slice(2)}.ts`);
-    expect(local.length).toBeGreaterThan(0);
+    const pieces = ['main', ...readdirSync('demo/shots').map(f => f.replace(/\.ts$/, ''))];
+    const local = new Set();
+    for (const piece of new Set(pieces)) {
+      const src = readFileSync(`demo/shots/${piece}.ts`, 'utf8');
+      for (const m of src.matchAll(/from '(\.{1,2}\/[^']+)'/g)) {
+        if (m[1].startsWith('./')) {
+          local.add(`demo/shots/${m[1].slice(2)}.ts`);
+        } else if (!m[1].startsWith('../../')) {
+          local.add(`demo/${m[1].slice(3)}.ts`);
+        }
+      }
+    }
+    expect(local.size).toBeGreaterThan(0);
     for (const f of local) {
       expect(HARNESS_FILES).toContain(f);
+    }
+    for (const piece of pieces) {
+      expect(HARNESS_FILES).toContain(`demo/shots/${piece}.ts`);
     }
   });
 });

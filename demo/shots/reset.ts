@@ -1,0 +1,128 @@
+// Putting the runner back at his start, and dressing the roster.
+import { spawn, STILL } from '../../src/shared/physics';
+import { KITS, ROLE } from '../../src/shared/kit';
+import type { PlayerState } from '../../src/shared/types';
+import { arms } from '../../src/client/weapons/kit';
+import { RANK_MAX } from '../../src/shared/rank/data';
+import { TICK_HZ } from '../../src/shared/constants/core';
+import { createSway } from '../../src/client/play/sway/sway';
+import { createEffects } from '../../src/client/play/effects';
+import { createTracer } from '../../src/client/beams';
+import type { Fly } from '../shots-types';
+import { cfg, foeRole } from './config';
+import { st, id, foeId, RISER } from './state';
+import { played, world, squad, rd, kitOf, champ, champion } from './scene';
+
+/** The landing's round tick a camera draws the barges at: its own, run on by the clock with `sail`. */
+export const landingOf = (cam: Fly) =>
+  cam.landing === undefined ? undefined : cam.landing + (cam.sail ? st.elapsed * TICK_HZ : 0);
+
+export const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
+  st.shipFrom = st.now;
+  st.last = [set, speed];
+  [st.turnedYaw, st.turnedPitch, st.since, st.sway, st.elapsed, st.ola] = [
+    0,
+    0,
+    0,
+    createSway(),
+    0,
+    undefined,
+  ];
+  [st.feel, st.stunned] = [createEffects(), 0];
+  if (st.role === undefined) {
+    return;
+  }
+  // High over the map, as the menu's pictures: the sky behind him and no roof to clip the camera.
+  st.me = {
+    ...STILL,
+    ...spawn(id, world, 0, 0, kitOf()),
+    id,
+    y: 500,
+    yaw: 0,
+    pitch: 0,
+    ...{ vx: 0, vy: 0, vz: -speed, ammo: -1, wield: false, railed: false, blade: false },
+    ...(speed ? { ground: true } : {}),
+    // Down on his spawn's floor, which his body falls onto.
+    ...(cfg.rise ? { down: 400, hp: 0, y: spawn(id, world, 0, 0, kitOf()).y, ground: true } : {}),
+    ...(cfg.floor ? { y: spawn(id, world, 0, 0, kitOf()).y, ground: true } : {}),
+    ...set,
+  } as PlayerState;
+  if (played) {
+    // At the move's start in the yard, at its own speed along its way.
+    const [x, y, z] = played.at;
+    Object.assign(st.me, { x, y, z, yaw: played.yaw, ground: true, vy: 0 });
+    st.me.vx = Math.fround(-Math.sin(played.yaw) * played.speed);
+    st.me.vz = Math.fround(-Math.cos(played.yaw) * played.speed);
+    [st.tick, st.frames] = [0, 0];
+  }
+  if (cfg.keys) {
+    [st.tick, st.frames] = [0, 0];
+  }
+  [st.tracer, st.zapped] = [createTracer(), 0];
+  st.foe = cfg.zap
+    ? ({
+        ...STILL,
+        ...spawn(foeId, world, 1, 0, KITS[foeRole]),
+        id: foeId,
+        x: st.me.x - Math.sin(st.me.yaw) * cfg.zap.foe,
+        y: st.me.y,
+        z: st.me.z - Math.cos(st.me.yaw) * cfg.zap.foe,
+        yaw: st.me.yaw + Math.PI,
+        pitch: 0,
+        ...{ vx: 0, vy: 0, vz: 0, ammo: -1, wield: false, railed: false, blade: false },
+        ground: true,
+        ...(champion && { hp: Math.round(champion.max * champ!.hp) }),
+      } as PlayerState)
+    : undefined;
+  dress();
+};
+/** The runner's and the others' looks, and his own body, as a match's roster wears them. */
+export const dress = () => {
+  rd.wear(
+    new Map([
+      [id, st.body],
+      [foeId, 0],
+      [RISER, st.body],
+      ...squad.map((p): [number, number] => [p.id, 0]),
+    ]),
+    new Map([
+      [
+        id,
+        // The Dictator wears the whole armour, whatever the camera's rank (net.ts armourRank()).
+        {
+          role: st.role,
+          body: st.body,
+          ...(cfg.boss !== undefined
+            ? { rank: RANK_MAX }
+            : st.rank !== undefined && { rank: st.rank }),
+        },
+      ],
+      [
+        foeId,
+        {
+          role: foeRole,
+          body: 0, // Wearing all his armour, as a match's gilded runner does (armourRank(), net.ts).
+          ...(champ && { rank: RANK_MAX }),
+        },
+      ],
+      [RISER, { role: st.role, body: st.body }],
+      // The crawler a xenomorph, as a match's roster has it (shared/survival/crawler/zombie.ts).
+      ...(cfg.feast || cfg.latch ? [[id + 1, { role: ROLE.XENO, body: 0 }] as const] : []),
+      ...squad.map((p): [number, { role: number; body: number }] => [
+        p.id,
+        { role: ROLE.MARINE, body: 0 },
+      ]),
+    ]),
+  );
+  // A fresh body per reset, worn as net.ts wears the player's own (his build, ninja, xeno, hunter):
+  // otherwise a first-person view draws the marine's hands and gun whatever the role and set ask.
+  st.own = arms.createBody(world);
+  st.own.wear(
+    st.body,
+    undefined,
+    st.role === ROLE.NINJA,
+    st.role === ROLE.XENO,
+    st.role === ROLE.HUNTER,
+    st.rank,
+  );
+};

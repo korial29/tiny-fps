@@ -24,7 +24,17 @@ const here = dirname(fileURLToPath(import.meta.url));
  */
 export const HARNESS_FILES = [
   'demo/shots.html',
-  'demo/shots.ts',
+  'demo/shots/main.ts',
+  'demo/shots/advance.ts',
+  'demo/shots/config.ts',
+  'demo/shots/map.ts',
+  'demo/shots/menu.ts',
+  'demo/shots/reset.ts',
+  'demo/shots/scene.ts',
+  'demo/shots/state.ts',
+  'demo/shots/step.ts',
+  'demo/shots/survival.ts',
+  'demo/shots/zap.ts',
   'demo/shots-kit.ts',
   'demo/shots-types.ts',
   'demo/shots-survival.ts',
@@ -32,6 +42,7 @@ export const HARNESS_FILES = [
   'demo/shots-champion.ts',
   'demo/shots-gun.ts',
   'demo/shots-boss.ts',
+  'demo/shots-squad.ts',
   'demo/had.ts',
 ];
 
@@ -78,6 +89,7 @@ export const ensureRef = (root, cache, ref, page = 'shots') => {
   try {
     symlinkSync(join(root, 'node_modules'), join(wt, 'node_modules'));
     for (const f of files) {
+      mkdirSync(dirname(join(wt, f)), { recursive: true });
       cpSync(join(root, f), join(wt, f));
     }
     console.log(`building ${ref} (${sha.slice(0, 7)}) once for the cache...`);

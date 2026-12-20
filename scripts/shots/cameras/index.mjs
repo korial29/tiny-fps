@@ -33,6 +33,7 @@ import rts from './rts.mjs';
 import rtsDrop, { rtsDropFlight } from './rts-drop.mjs';
 import rtsGen from './rts-gen.mjs';
 import { rtsMoon, rtsMoonDrop, rtsMoonGen } from './rts-moon.mjs';
+import { rtsLandfall, rtsLandfallGen, rtsSeraph, rtsSeraphGen } from './rts-cut.mjs';
 import rtsReq, { rtsReqFull, rtsReqOne } from './rts-req.mjs';
 import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
@@ -72,6 +73,11 @@ export const TARGETS = {
   'rts-req': rtsReq,
   'rts-req-full': rtsReqFull,
   'rts-req-one': rtsReqOne,
+  // The tactics view's cut-away over the fighters (render/cut/): Landfall's forest, Seraphfall's chains.
+  'rts-landfall': rtsLandfall,
+  'rts-landfall-gen': rtsLandfallGen,
+  'rts-seraph': rtsSeraph,
+  'rts-seraph-gen': rtsSeraphGen,
   'highline-gen': highlineGen,
   'tranquility-gen': tranquilityGen,
   // The hand-made Tranquility from the generated one's cameras: the reference beside its seeds.

@@ -15,6 +15,11 @@ import type { FlatMaterial } from './detail/flat';
  */
 export const VISION = 1;
 export const PIXEL = 2;
+/**
+ * CUT: the overhead view's cut-away (render/cut/, 2026-12-20), FRAG's and the palms' CUT, for the
+ * map's programs only: never on what moves (the runners it shows), the shadow maps or the globe.
+ */
+export const CUT = 4;
 /** The flags a restored context and a vision frame keep: the frame's render. */
 const LOOK = PIXEL;
 
@@ -23,7 +28,11 @@ const LOOK = PIXEL;
  * see or band; the moon's globe draws into its own target (Targets.orb) before the frame's colour,
  * with no vision there (as before the flags) and no G-buffer to write.
  */
-const BARE: Record<string, number> = { DEPTH: VISION | LOOK, ORB: VISION | LOOK };
+const BARE: Record<string, number> = {
+  DEPTH: VISION | LOOK | CUT,
+  ORB: VISION | LOOK | CUT,
+  FLESH: CUT,
+};
 
 /** The scene's programs and the uniforms they share, set once and given to each as it is used. */
 export interface Programs {
@@ -124,7 +133,9 @@ export const createPrograms = (
               d,
             );
     const [code, more] = (flags & PIXEL && P.pix) || [(x: string) => x, []];
-    const [p, l] = link(vert, has(code(frag, world.def, flags)), [...names, ...more]);
+    // The cut-away's code (render/cut/glsl.ts) under its define, after the #version line.
+    const cut = (src: string) => (flags & CUT ? src.replace('\n', '\n#define CUT\n') : src);
+    const [p, l] = link(vert, has(code(cut(frag), world.def, flags)), [...names, ...more]);
     return { p, u: l, sent: new Map(), kind };
   };
   /** One uniform into its place in `v`, unless `v` already has these arguments. */
@@ -176,8 +187,12 @@ export const createPrograms = (
   const prime = (f: number) => {
     wanted |= f;
     for (const v of [P.land, P.faded, P.leaves, P.flat, P.bodies, P.globed, P.shade]) {
-      // The render's own twins (PIXEL: row 5 of the warm-up audit) and the visions' with them.
-      for (const flags of wanted ? [0, wanted] : [0]) {
+      // The render's own twins (PIXEL: row 5 of the warm-up audit) and the visions' with them:
+      // every set of the wanted flags (VISION, CUT), each with the render's.
+      for (let flags = 0; flags <= wanted; flags++) {
+        if ((flags & wanted) !== flags) {
+          continue;
+        }
         if (v) {
           twinOf(v, (flags | (mask & LOOK)) & ~(BARE[v.kind] ?? 0));
         }

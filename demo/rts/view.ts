@@ -9,7 +9,7 @@ import { drawBuildings } from './buildings/mesh';
 import { eyeOf } from './camera';
 import type { Rts } from './camera';
 import type { createControl } from './control';
-import { FOG, FOV_ADD, SHADOW_SPAN } from './data';
+import { CUTAWAY, FOG, FOV_ADD, SHADOW_SPAN } from './data';
 import { createDropships } from './dropship/draw';
 import { shipLanding } from './dropship/land';
 import type { Overlay, createMarks } from './marks';
@@ -55,6 +55,8 @@ export const installView = (o: {
     const eye = overview.at?.()?.pov ?? (me ? [me.x, me.y + 1.6, me.z] : [0, 0, 0]);
     ships.draw(v, seenDrops(), performance.now() / 1000, eye as Vec3);
   };
+  // The scenery cut open round the fighters where it hides them (data.ts CUTAWAY).
+  overview.cut = CUTAWAY[room.world.def.scenery ?? ''];
   // While the tactics view is on, the hero plays in his squad, driven by its bot.
   overview.drive = () => (o.on() ? tactics.heroIntent() : undefined);
 
@@ -100,6 +102,7 @@ export const installView = (o: {
   return {
     uninstall() {
       overview.at = overview.draw = overview.drive = overview.hide = overview.seen = undefined;
+      overview.cut = undefined;
     },
   };
 };

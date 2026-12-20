@@ -32,9 +32,9 @@ import {
   SHADOW,
   STILL,
 } from './render/constants';
-import { cover, inView, lit, pack, project, sunAt, sunProj, viewProj } from './render/camera';
-import { BARE, fogOf } from './render/scene';
-import { overhead } from './render/overhead';
+import { cover, inView, lit, pack, project, viewProj } from './render/camera';
+import { BARE } from './render/scene';
+import { createOverheadPass } from './render/cut/pass';
 import { sceneryOf } from './render/scenery/decor';
 import type { Renderer } from './render/types';
 import { backing, outfit, through, warmSteps } from './render/shots';
@@ -155,8 +155,8 @@ export const createRenderer = (
   let started = false;
   /** The last anti-aliasing mode asked for (Renderer.aa()), set once its pass is in. */
   let smoothing = Promise.resolve();
-  /** The fog's share the programs have (overhead.ts): undefined, the map's own. */
-  let fogK: number | undefined;
+  /** A page's overhead camera's work in each frame (overhead.ts): the sun, the fog, the cut-away. */
+  const aim = createOverheadPass(world, P, sunDir);
 
   const api: Renderer = {
     frame(
@@ -258,13 +258,7 @@ export const createRenderer = (
       }
       const pk = pack(lit);
       const first = ground.length / STRIDE;
-      // A page's overhead camera (overhead.ts): the shadows where it looks, a thinner fog.
-      const sunM = sunProj(sunDir, overhead.at ?? sunAt(eye, yaw), overhead.area);
-      if (overhead.fog !== fogK) {
-        fogK = overhead.fog;
-        const f = fogOf(world.def);
-        uni('uniform4fv', 'F', [f[0], f[1], f[2], f[3] * (fogK ?? 1)]);
-      }
+      const sunM = aim(eye, yaw);
       // The footprints' map follows the eye; a portrait's eye is elsewhere and leaves it be.
       if (X.prints && !S.posing) {
         X.prints.pass(dt, eye[0], eye[2]);

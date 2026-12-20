@@ -1,0 +1,91 @@
+// The map the page draws, and the tactics demo's buildings on it where the tree has them.
+import { MAPS, mapOf } from '../../src/shared/maps';
+import { loadGenerators } from '../../src/shared/gen/load';
+import { highlineOf } from '../../src/shared/gen/highline';
+import { moonOf } from '../../src/shared/gen/moon';
+import { beachOf } from '../../src/shared/gen/beach';
+import { seraphOf } from '../../src/shared/gen/seraph';
+import type { Out } from '../../src/client/verts';
+import type { Vec3 } from '../shots-types';
+import { cfg, mapKey } from './config';
+import { st } from './state';
+
+// A map drawn from a seed: the generators' chunk first (shared/gen/registry.ts).
+if (cfg.seed !== undefined) {
+  await loadGenerators();
+}
+const mapDef =
+  cfg.palette !== undefined && cfg.seed !== undefined && mapKey === 'highline'
+    ? highlineOf(cfg.seed, cfg.palette)!
+    : cfg.palette !== undefined && cfg.seed !== undefined && mapKey === 'tranquility'
+      ? moonOf(cfg.seed, cfg.palette)!
+      : cfg.palette !== undefined && cfg.seed !== undefined && mapKey === 'landfall'
+        ? beachOf(cfg.seed, cfg.palette)!
+        : cfg.palette !== undefined && cfg.seed !== undefined && mapKey === 'seraphfall'
+          ? seraphOf(cfg.seed, cfg.palette)!
+          : cfg.mode || cfg.seed !== undefined
+            ? mapOf(mapKey, cfg.mode, cfg.seed)
+            : MAPS[mapKey];
+/**
+ * The tactics demo's buildings (demo/rts/buildings/), with `rts` on Highline, where the tree has
+ * them (a ref from before draws the bare roofs): Highline's definition with them, of its own.
+ */
+const [rtsBrushes] = Object.values(
+  import.meta.glob<{ withBuildings: (def: typeof mapDef) => typeof mapDef }>(
+    './rts/buildings/brushes.ts',
+    { eager: true },
+  ),
+);
+const [rtsMesh] = Object.values(
+  import.meta.glob<{
+    drawBuildings: (v: Out, owners: readonly number[], site?: unknown) => void;
+  }>('./rts/buildings/mesh.ts', { eager: true }),
+);
+/**
+ * A generated Highline with the buildings where its layout has room for them (lot 3, 2026-12-20,
+ * demo/rts/buildings/site/), and since lot 4 Tranquility's own and generated, on their slabs, where
+ * the tree has it; a ref from before draws Highline's where they stand on Highline.
+ */
+const [rtsSite] = Object.values(
+  import.meta.glob<{
+    tacticsFor: (map: string, def: typeof mapDef) => typeof mapDef;
+    siteIn: (def: typeof mapDef) => unknown;
+  }>('./rts/buildings/site/brushes.ts', { eager: true }),
+);
+export const shotDef =
+  cfg.rts && mapDef === MAPS.highline && rtsBrushes
+    ? rtsBrushes.withBuildings(mapDef)
+    : cfg.rts && rtsSite
+      ? rtsSite.tacticsFor(mapKey, mapDef)
+      : mapDef;
+const shotSite = rtsSite?.siteIn(shotDef);
+const [rtsShips] = Object.values(
+  import.meta.glob<{
+    drawShip: (
+      v: Out,
+      f: { team: number; spot: Vec3; yaw: number; lands: number },
+      t: number,
+      eye: Vec3,
+    ) => void;
+  }>('./rts/dropship/draw.ts', { eager: true }),
+);
+/** The tactics demo's requisition screen over the picture (cfg.req), where the tree has it. */
+const [rtsReq] = Object.values(
+  import.meta.glob<{
+    createRequisition: (o: { deploy: () => void }) => { show: (force: number[]) => void };
+  }>('./rts/requisition.ts', { eager: true }),
+);
+export const reqShown = cfg.rts && cfg.req && rtsReq;
+if (reqShown) {
+  rtsReq.createRequisition({ deploy: () => {} }).show(cfg.req!);
+}
+export const rtsDraw =
+  cfg.rts && rtsMesh
+    ? (v: Out) => {
+        rtsMesh.drawBuildings(v, cfg.owners ?? [0, -1, 1], shotSite);
+        for (const s of rtsShips ? (cfg.ships ?? []) : []) {
+          const t = s.t + (st.now - st.shipFrom) / 1000;
+          rtsShips.drawShip(v, { team: s.team, spot: s.at, yaw: s.yaw, lands: 0 }, t, st.shotEye);
+        }
+      }
+    : undefined;

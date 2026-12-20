@@ -197,7 +197,9 @@ def lift(paint, grade, key, keep=(), light=0.22):
             at[y0:y1, x0:x1] = m[sub]
             hid = at & front
             at &= ~hid
+            shown = c[front].copy()  # what stands in front keeps its colours through the outline
             ring = selout(c, at, 0.3) & ~front
+            c[front] = shown
             fixed[ring] = -1
             region = (slice(y0, y1), slice(x0, x1))
             keep_c = c[region].copy()

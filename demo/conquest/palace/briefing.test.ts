@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../../src/shared/kit';
 import { sample } from '../sample';
 import { LAUGH_TEXT, PALACE_ADVICE, PALACE_STAKE } from '../story';
-import { PALACE_GOAL } from './briefing';
-import { palaceBriefingOf } from './briefing';
+import { PALACE_GOAL, palaceBriefingOf } from './briefing';
 
 describe('the palace briefing', () => {
   it('gives each faction its advisor’s palace line, the palace map and 3 mates of its faction', () => {

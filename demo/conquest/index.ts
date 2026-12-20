@@ -68,7 +68,7 @@ export const createConquest = (page: Page) => {
   /** An attack picked on the map and not fought yet: Back from the briefing drops it. */
   let draft: Conquest | undefined;
   /** The match under way: its quit counts as a defeat. */
-  let live: { quit: () => void } | undefined;
+  let live: { quit: () => void; win: (stars: number) => void } | undefined;
   /** The map to replay a turn on once it shows: set when a match has just ended. */
   let replay = false;
   /** Bumped at each screen: a replay that outlives its screen does nothing more. */
@@ -225,6 +225,11 @@ export const createConquest = (page: Page) => {
         settle(false);
         finish();
       },
+      // The dev previews' win (debugWin()): the match settled as the end event would, then left.
+      win: stars => {
+        settle(true, stars);
+        finish();
+      },
     };
     game.on('end', () => {
       settle(wonBy(game), game.stars());
@@ -354,6 +359,8 @@ export const createConquest = (page: Page) => {
     live: () => !!live,
     /** The page's Leave during a match: a defeat. */
     quit: () => live?.quit(),
+    /** ?conquest=<screen> (dev server only): the match under way won with `stars`, as its end would settle it. */
+    debugWin: (stars = 0b111) => live?.win(stars),
     /** ?conquest=<screen> (dev server only): a sample conquest to see a screen; not saved. */
     debug: (want: View | 'defence', faction?: string) => {
       const s = sample(want, faction);

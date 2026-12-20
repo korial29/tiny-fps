@@ -218,8 +218,8 @@ html.cinema {
   }
 }
 
-/* The end credits (credits.ts): the roll climbs from under the frame to over it, once, over a dark
-   sky of stars and rising embers. */
+/* The end credits (credits.ts): the roll climbs from under the frame until its last line, the
+   thanks, stands in the middle of the frame, once, over a dark sky of stars and rising embers. */
 .credits {
   position: absolute;
   inset: 0;
@@ -247,11 +247,13 @@ html.cinema {
 }
 @keyframes credits-roll {
   to {
-    transform: translateY(calc(-100% - 100cqh));
+    /* The roll's foot at the frame's middle, then up by half the last line (its h1, 6cqh high). */
+    transform: translateY(calc(-100% - 50cqh + 3cqh));
   }
 }
 .credits h1 {
   margin: 48px 0 24px;
+  line-height: 1;
   font-size: clamp(28px, 6cqh, 56px);
   letter-spacing: 0.12em;
   color: var(--hot);
@@ -260,6 +262,9 @@ html.cinema {
   margin: 36px 0 8px;
   font-size: clamp(18px, 3.6cqh, 30px);
   color: #f4ead0;
+}
+.credits h1:last-child {
+  margin-bottom: 0;
 }
 .credits p {
   margin: 4px 0;

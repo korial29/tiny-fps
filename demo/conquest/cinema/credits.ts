@@ -1,6 +1,7 @@
 // The end credits (the user, 2026-12-19): after the Dictator's fall, a slow scroll of text over a
-// dark sky where stars twinkle and embers drift up, to the palace's theme. A click or a key skips
-// them; at the end of the scroll they go on by themselves (`end`: back to the title page).
+// dark sky where stars twinkle and embers drift up, to the palace's theme. The scroll stops with its
+// last line, the thanks, in the middle of the frame, holds it HOLD seconds, then goes on by itself
+// (`end`: back to the title page). A click, Skip or a key skips them.
 import { esc } from '../frame';
 import type { CreditLine } from '../story';
 import { reducedMotion } from './picture';
@@ -8,6 +9,8 @@ import type { Stage } from './stage';
 
 /** Seconds a line of the roll takes to cross, about: the scroll's length follows the text's. */
 export const ROLL = { perLine: 2.2, min: 30 } as const;
+/** Seconds the last line holds in the middle of the frame before the title page. */
+export const HOLD = 4;
 /** The sky's stars, still but twinkling, and the embers drifting up (a share of the height a second). */
 export const SKY = { stars: 90, embers: 36, rise: 0.05, fps: 24 } as const;
 
@@ -98,7 +101,11 @@ export const creditsScreen = (
   if (!still) {
     stage.own(sky(stage.frame.querySelector<HTMLCanvasElement>('.sky')!));
   }
-  stage.frame.querySelector('.roll')!.addEventListener('animationend', done);
+  let hold: ReturnType<typeof setTimeout> | undefined;
+  stage.frame
+    .querySelector('.roll')!
+    .addEventListener('animationend', () => (hold = setTimeout(done, HOLD * 1000)));
+  stage.own(() => clearTimeout(hold));
   stage.actions.innerHTML = `<button type="button" class="primary" data-go>Skip</button>`;
   stage.actions.querySelector('[data-go]')!.addEventListener('click', done);
   // A click anywhere (the stage's own press), Enter or Space, and any other key but Escape (the pause menu's).

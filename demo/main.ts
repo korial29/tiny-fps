@@ -438,6 +438,8 @@ if (import.meta.env.DEV && q.has('conquest')) {
     void import('./conquest/map/preview').then(m => m.preview(q));
   } else {
     conquest.debug(q.get('conquest') as View | 'defence', q.get('faction') ?? undefined);
+    // The headless flow checks win a conquest match without playing it (dev server only).
+    Object.assign(globalThis, { conquestWin: conquest.debugWin });
   }
 }
 if (q.has('name')) {

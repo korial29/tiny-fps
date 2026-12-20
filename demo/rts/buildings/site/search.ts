@@ -41,6 +41,8 @@ import type { Slab } from './relief';
 import type { Placed, Site } from './place';
 
 type Vec3 = [number, number, number];
+/** Whether a building may stand on a map's floor at `h` over (x, z) (siteOf() `keep`). */
+export type Keep = (w: World, x: number, z: number, h: number) => boolean;
 
 /** Seconds a bot takes from `a` to `b` on `nav`: its runs at PACE, each crossing's toll LEAP. */
 export const timeOf = (nav: Nav, w: World, a: Vec3, b: Vec3) => {
@@ -208,8 +210,9 @@ const clearedOf = (def: WorldDef, g: Ground, placed: Site['placed'], length: num
  * blue's its mirror across the centre line between them, as gen/highline/index.ts and moon.ts draw
  * them), or none when one finds no room. The line is the bases' own: z at their middle, and the
  * search's x across it. A map whose bases do not face each other along z (none in MAPS) gets none.
+ * `keep`: whether a building may stand on the floor at `h` over (x, z) (Seraphfall's, seraph.ts).
  */
-export const siteOf = (def: WorldDef): Site | undefined => {
+export const siteOf = (def: WorldDef, keep?: Keep): Site | undefined => {
   const [red, blue] = def.teams.map(t => t.base);
   if (Math.abs(red[0] - blue[0]) > 1e-6 || red[2] <= blue[2]) {
     return undefined;
@@ -243,7 +246,7 @@ export const siteOf = (def: WorldDef): Site | undefined => {
       return got;
     }
     const h = floorAt(g.w, x, z);
-    if (Number.isFinite(h)) {
+    if (Number.isFinite(h) && (!keep || keep(g.w, x, z, h))) {
       for (const turn of turns) {
         const p: Placed = { at: [x, h, z], turn, form };
         if (!misfit(g, i, p)) {

@@ -199,7 +199,8 @@ const build = (w: World, climbs: boolean): Nav => {
       );
     }
   }
-  if (w.def === SERAPH) {
+  // The tactics' Seraphfall with its buildings (WorldDef.of) is Seraphfall's too (the Seraphfall lot, 2026-12-20).
+  if (own === SERAPH) {
     // Seraphfall's three routes (routes/seraph.ts), an index each as HIGHLINE's: the Halo over the
     // back, the Ribs through the chest, the Chains under it. The Chains' stair and its walk round
     // are the mesh's own, so a bot always has a way; the links are the fast lines. The floors on

@@ -24,6 +24,7 @@ import {
   SKID_Z0,
   SKID_Z1,
 } from './data';
+import { flightsFirst } from './seraph';
 
 /** Model-space points (x, z) that must stand on the floor: the skids' ends and middles. */
 const FEET: [number, number][] = [
@@ -174,8 +175,15 @@ export const dropLanding = (w: World, spot: Vec3, team: number): Landing => {
   const toward = Math.atan2(-(theirs[0] - mine[0]), -(theirs[2] - mine[2]));
   let best: Landing | undefined;
   let least = Infinity;
-  for (const [x, z, yaw] of centres(spot, toward)) {
+  // On Seraphfall, a flight through the hanging map is taken last (seraph.ts): the tries whose
+  // flight is clear first, the others with its toll.
+  const tries = flightsFirst(w, spot, centres(spot, toward));
+  for (const [x, z, yaw, toll] of tries) {
+    if (toll >= least) {
+      continue;
+    }
     const t = tryLanding(w, spot, [x, z], yaw);
+    t.bad += toll;
     // The squad's places only for a ship that stands: they cost the nav's look-ups.
     if (t.bad >= least) {
       continue;

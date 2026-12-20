@@ -13,21 +13,10 @@ import { ball, rnd } from './mesh';
 import { lerp } from '../shape/vec';
 import { old } from './rib';
 import { smooth, vane } from './underwing';
-import { SHOULDER } from './data';
+import { SHOULDER, along2 } from './data';
 
 /** Where the primaries leave from: under the perch's rim. */
 const QUILLS = PERCH.x[0] - 1;
-
-/** The point of a limb's top at z, along its path. */
-const along2 = (path: Vec3[], z: number): Vec3 => {
-  const k = Math.max(
-    1,
-    path.findIndex(p => p[2] >= z),
-  );
-  const [a, b] = [path[k - 1], path[k]];
-  const t = (z - a[2]) / (b[2] - a[2]);
-  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), z];
-};
 
 /** Red's wing: its bones to `o`, its feathers to `veil`, which is drawn see-through. */
 export const wing = (o: number[], veil: number[]) => {
@@ -135,13 +124,3 @@ export const hangers = (o: number[]) => {
     chain(o, a, b, size, undefined, 1, 0, [6, 5]);
   }
 };
-
-/**
- * Where red's three chains to the Gate take the body: the arm past its wrist and past its elbow, each
- * through the great link round it (a runner goes through the link too), and the shoulder blade, on
- * the rib arch on the tail's side of the arcade (out of the routes' lines of sight).
- */
-export const RINGS: Vec3[] = [167, 138].map(z => {
-  const [x, top] = along2(ARM, z);
-  return [x, top - 2.5, z];
-});

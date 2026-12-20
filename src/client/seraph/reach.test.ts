@@ -27,7 +27,7 @@ const UNDERSIDE = 2;
  */
 const ALLOW: { min: Vec3; max: Vec3; most: number; why: string }[] = [
   {
-    // wing.ts RINGS: the great links of the chains to the Gate round the arm, past its elbow and its wrist.
+    // data.ts RINGS: the great links of the chains to the Gate round the arm, past its elbow and its wrist.
     why: 'a runner on the arm goes through the great links round it',
     min: [70, 11, 133],
     max: [80, 18, 142],

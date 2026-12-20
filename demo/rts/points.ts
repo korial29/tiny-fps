@@ -8,6 +8,7 @@ import { ownOf } from '../../src/shared/world';
 import type { World } from '../../src/shared/world';
 import { siteIn } from './buildings/site/brushes';
 import { pointOf } from './buildings/site/place';
+import { seraphSpots } from './buildings/site/seraph';
 import { CAPTURE, POINT_DY, POINT_R, POINTS, WIN_HOLD } from './data';
 
 export interface Point {
@@ -39,7 +40,9 @@ export const pointsOf = (map: string, w: World): Point[] => {
   const listed = site ? site.placed.map((p, i) => pointOf(i, p)) : own ? POINTS[map] : undefined;
   const [r, b] = w.def.teams.map(t => t.base);
   const along = (k: number): Vec3 => r.map((v, i) => v + (b[i] - v) * k) as Vec3;
-  const spots = listed ?? [0.3, 0.5, 0.7].map(k => ashore(navOf(w), w, along(k)) ?? along(k));
+  // Seraphfall's bare points on its stone, A and C in Hell as its buildings (the Seraphfall lot, 2026-12-20).
+  const spots = listed ??
+    seraphSpots(map, w) ?? [0.3, 0.5, 0.7].map(k => ashore(navOf(w), w, along(k)) ?? along(k));
   return spots.map(at => ({ at, owner: -1, bar: 0 }));
 };
 

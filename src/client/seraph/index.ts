@@ -18,8 +18,8 @@ import { arches } from './rib';
 import { shroud, spine } from './spine';
 import { bodies, crossguard, strands, tinted } from './remains';
 import { carriers } from './stair';
-import { hangers, RINGS, wing } from './wing';
-import { GATE, HOLD, RISE } from './data';
+import { hangers, wing } from './wing';
+import { GATE, HOLD, RINGS, RISE } from './data';
 
 /** How many vertices each family has, for the budget (docs/PERFORMANCE.md): filled by sculpture(). */
 export const COUNT: Record<string, number> = {};

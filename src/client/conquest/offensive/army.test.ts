@@ -17,9 +17,9 @@ const offering = (c: Conquest, id: string): Conquest => ({ ...c, offered: [id] }
 const highline = TERRITORIES.filter(t => t.region == 'highline').map(t => t.id);
 const lesser = highline.filter(id => id != CAPITAL[ROLE.MARINE]);
 const moon = TERRITORIES.filter(t => t.region == 'tranquility').map(t => t.id);
-const elsewhere = TERRITORIES.filter(t => t.region != 'highline' && t.region != 'tranquility').map(
-  t => t.id,
-);
+const seraph = TERRITORIES.filter(t => t.region == 'seraphfall').map(t => t.id);
+const OPEN = ['highline', 'tranquility', 'seraphfall'];
+const elsewhere = TERRITORIES.filter(t => !OPEN.includes(t.region)).map(t => t.id);
 
 /** A conquest of `role` fighting `pending`, the territory set to its owner. */
 const fighting = (role: number, pending: Pending, owner: number): Conquest => {
@@ -38,6 +38,9 @@ describe('conquest offensive', () => {
     expect(highline.every(offensiveOn)).toBe(true);
     expect(moon.length).toBeGreaterThan(0);
     expect(moon.every(offensiveOn)).toBe(true);
+    // Seraphfall's since the Seraphfall lot (2026-12-20).
+    expect(seraph.length).toBeGreaterThan(0);
+    expect(seraph.every(offensiveOn)).toBe(true);
     expect(elsewhere.some(offensiveOn)).toBe(false);
     for (const pool of [POOLS.rival, POOLS.counter]) {
       const on = new Set<string>();

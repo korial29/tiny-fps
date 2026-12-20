@@ -16,6 +16,7 @@ import type { Force, Shop } from './force';
 import { createEnd, endOf } from './result';
 import type { TacticsResult } from './result';
 import { createTactics } from './tactics';
+import { warmFlights } from './dropship/seraph';
 
 /** The enemy's budget's raise when the player defends (`defend`): +30 %. */
 export const DEFEND_BONUS = 0.3;
@@ -105,6 +106,8 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
     },
     def,
   );
+  // Seraphfall's space for the dropship's flights, built while the match loads, not at its first drop.
+  warmFlights(room.world);
   const player = shopOf(o.player);
   const tactics = createTactics(room, map, seed, {
     mine: player,

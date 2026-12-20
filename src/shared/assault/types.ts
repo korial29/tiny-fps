@@ -30,6 +30,11 @@ export interface BunkerDef {
    * on the roof.
    */
   door: Vec3;
+  /**
+   * The attackers' forward spawn once the bunker fell: seats inside it and behind it, facing up the
+   * hill, where the dead come back at each wave in place of the barges (room/assault.ts).
+   */
+  forward: Seat[];
 }
 
 /** The landing's places. */

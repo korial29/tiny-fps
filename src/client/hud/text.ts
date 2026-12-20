@@ -155,7 +155,7 @@ export const BOSS_GOAL = [
 /** The title screen's words on the landing (assault/), in place of GOAL's. */
 export const ASSAULT_GOAL = [
   `The attackers land from the sea in barges, a wave every ${WAVE} s, and climb the hill.`,
-  `Hold a bunker's zone alone for ${TAKE} s to take it; that unlocks the summit. Hold the summit ${HOLD} s to win the round.`,
+  `Hold a bunker's zone alone for ${TAKE} s to take it: that unlocks the summit, and the next waves come back there. Hold the summit ${HOLD} s to win the round.`,
   `Two rounds of ${ROUND / 60} minutes, the sides swapped: the faster to the summit wins.`,
 ];
 

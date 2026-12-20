@@ -9,7 +9,9 @@ import { LOW_EYE } from '../../constants/movement';
 import { BEACHHEAD as LANDFALL } from '../../beachhead/level';
 import { build, hidden } from '../../world';
 import { spawn } from '../../physics';
+import { locate, navOf } from '../../nav';
 import type { Vec3 } from '../../nav';
+import { canStand } from '../../physics/collision';
 import type { Seen } from '../types';
 import { BEACHHEAD, LANDING } from '../../../../test/assault';
 import { flat } from '../geometry';
@@ -183,6 +185,20 @@ describe('Landfall’s beachhead', () => {
         }
       }
     });
+  });
+
+  it('gives each bunker forward seats a body stands on, on the mesh, facing up the hill', () => {
+    const nav = navOf(world);
+    for (const b of def.bunkers) {
+      expect(b.forward.length).toBeGreaterThanOrEqual(4);
+      for (const [x, y, z, yaw] of b.forward) {
+        expect(canStand({ x, y, z }, world)).toBe(true);
+        const [i, on] = locate(nav, world, [x, y, z]);
+        expect(i).toBeGreaterThanOrEqual(0);
+        expect(Math.hypot(on[0] - x, on[1] - y, on[2] - z)).toBeLessThan(0.5);
+        expect(Math.sin(yaw)).toBeCloseTo(-1);
+      }
+    }
   });
 
   it('knows a bot inside a bunker from one at its door, in front of it or behind it', () => {

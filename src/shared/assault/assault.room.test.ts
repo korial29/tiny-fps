@@ -13,7 +13,7 @@ import { join, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { encodeInput } from '../protocol/input';
 import { RUN_TICKS, WAVE_TICKS, bargeSpot } from '.';
-import { ASSAULT_TIME, DEFEND_DOWN, HOLD, NONE, ROUND, TAKE } from './data';
+import { ASSAULT_TIME, DEFEND_DOWN, DEFEND_LATE, HOLD, NONE, ROUND, TAKE } from './data';
 import type { HoldZone } from './types';
 
 /** A red attacker and a blue defender in the arena's landing, after the round's first tick. */
@@ -96,6 +96,29 @@ describe('the landing: the barges', () => {
     expect(feet(red)).toEqual({ x: spot.x, y: spot.y, z: spot.z });
   });
 
+  it('brings the dead back at a fallen bunker from the next wave, the fallen taken in turn', () => {
+    const { room, rc, red, a, step } = setup();
+    ticks(room, RUN_TICKS + 10);
+    a.fallen[1] = true;
+    room.harm(red, 100);
+    while (a.t < WAVE_TICKS) {
+      step(rc);
+    }
+    expect(red.state.down).toBe(0);
+    expect(a.aboard.has(red.info.id)).toBe(false);
+    const at = ([x, y, z]: readonly number[]) => ({ x, y, z });
+    expect(feet(red)).toEqual(at(LANDING.bunkers[1].forward[0]));
+    // Facing up the hill (east, +x).
+    expect(Math.sin(red.state.yaw)).toBeCloseTo(-1);
+    // Both fell: the next wave comes back at the other bunker.
+    a.fallen[0] = true;
+    room.harm(red, 100);
+    while (a.t < 2 * WAVE_TICKS) {
+      step(rc);
+    }
+    expect(feet(red)).toEqual(at(LANDING.bunkers[0].forward[0]));
+  });
+
   it('fills the barges four a barge, lane by lane, in join order', () => {
     const room = new Room({ mode: 'assault', bots: 0, maxPlayers: 16 }, BEACHHEAD);
     for (let k = 0; k < 12; k++) {
@@ -131,6 +154,20 @@ describe('the landing: the barges', () => {
     expect(blue.state.down).toBe(0);
     const [x, y, z] = LANDING.rear[blue.info.id % LANDING.rear.length];
     expect(feet(blue)).toEqual({ x, y, z });
+  });
+  it('keeps a defender down DEFEND_LATE seconds once the summit is unlocked', () => {
+    const { room, bc, blue, a, step } = setup();
+    a.fallen[0] = true;
+    away(blue);
+    room.harm(blue, 100);
+    for (let k = 1; k < DEFEND_LATE * TICK_HZ; k++) {
+      step(bc);
+      expect(blue.state.down).toBeGreaterThan(0);
+    }
+    for (let k = 0; k < 3 && blue.state.down; k++) {
+      step(bc);
+    }
+    expect(blue.state.down).toBe(0);
   });
 });
 

@@ -13,6 +13,7 @@ import {
   targets,
   tierOf,
 } from './state';
+import { offensiveOn } from './enemy';
 import type { Conquest } from './types';
 import { count, ids, lose } from '../../../test/conquest';
 
@@ -79,7 +80,7 @@ describe('conquest attack', () => {
   it('plays deathmatch on a neutral territory and ctf against a rival, on its region', () => {
     const c = begin(ROLE.MARINE, 5, 3);
     const neutral = targets(c).find(id => c.owners[id] == NEUTRAL);
-    const rival = targets(c).find(id => c.owners[id] != NEUTRAL);
+    const rival = targets(c).find(id => c.owners[id] != NEUTRAL && !offensiveOn(id));
     if (neutral) {
       const f = attack(c, neutral);
       expect(f.pending).toEqual({ territory: neutral, kind: 'attack', mode: 'deathmatch' });

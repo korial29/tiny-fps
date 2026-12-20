@@ -38,4 +38,9 @@ export const LAYERS: Voice[][] = [
   [],
   ...PLASMA,
   ...HEAD,
+  // SHELL_WHISTLE, SHELL_BLAST, SHELL_RING: the landing's shell fire (shell/), which the landing's
+  // chunk brings (Audio.bank()).
+  [],
+  [],
+  [],
 ];

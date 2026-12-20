@@ -125,6 +125,12 @@ export const play = (
     import('../assault/gunpost')
       .then(({ createGunPost }) => (s.guns = createGunPost(screen, world)))
       .catch(() => {});
+    // Its shell fire: the marks, the whistles, the bursts and the craters (assault/shells/).
+    import('../assault/shells')
+      .then(
+        ({ createShells }) => (s.shells = createShells(world, s.audio, s.parts.tracer, s.parts.fx)),
+      )
+      .catch(() => {});
   }
   const predictor = createPredictor(world);
   const audio = createAudio(
@@ -288,6 +294,7 @@ export const play = (
     vision,
     targeting: undefined,
     guns: undefined,
+    shells: undefined,
     recast: undefined,
     lock,
     started: cast,

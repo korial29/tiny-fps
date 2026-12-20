@@ -10,6 +10,10 @@ export const LOUD: Record<number, number> = {
   [SOUND.FLAK_BUCK]: 5,
   // The rocket launcher's explosion carries: over the guns, under the flak shotgun's blasts.
   [SOUND.ROCKET_BLAST]: 3,
+  // A shell's blast on the landing's beach, a gun's of the hill: over the rocket's (issue #964).
+  [SOUND.SHELL_BLAST]: 5,
+  // The ringing in the ears near a shell's blast: under the fight, the fight still heard.
+  [SOUND.SHELL_RING]: -6,
   // A crawler's leap cry over the other voices, to cut through gunfire (the user, 2026-12-13).
   [SOUND.CRAWLER_LEAP]: 6,
   // The thud of a hit taken, a little under the weapons, so that the own cry (OWN_CRY_DB) is heard
@@ -56,4 +60,6 @@ export const GROUP =
   // PLASMA_TAIL: the pistol cooling after a series, with the weapons.
   '2' +
   // HEAD_HIT: the own headshot, with the weapons.
-  '2';
+  '2' +
+  // SHELL_WHISTLE, SHELL_BLAST, SHELL_RING: the landing's shell fire, with the weapons.
+  '222';

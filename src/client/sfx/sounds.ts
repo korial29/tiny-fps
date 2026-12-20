@@ -302,4 +302,12 @@ export const SOUND = {
    * HIT's single ping.
    */
   HEAD_HIT: 155,
+  /**
+   * The landing's shell fire (shell/; issue #964, the user, 2026-12-19): the whistle rising as a
+   * shell comes down on its mark, its blast in the sand, and the ringing in the ears of who stood
+   * near it. The landing's chunk banks them (Audio.bank()).
+   */
+  SHELL_WHISTLE: 156,
+  SHELL_BLAST: 157,
+  SHELL_RING: 158,
 } as const;

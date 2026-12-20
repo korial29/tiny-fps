@@ -60,6 +60,7 @@ describe('snapshot: the landing', () => {
         ],
       }),
       state({ locked: false, summit: 1199, firstFell: 1 }),
+      state({ t: 300, shell: { x: 47.23, y: 1.07, z: -3.5, hit: 390 } }),
       state({ round: 2, attack: 1, t: 21600, first: 13579, firstFell: 2, bunkers: [] }),
     ]) {
       const back = decodeSnapshot(encodeSnapshot(frame({ assault, balls: [], doors: [0.5] })))!;
@@ -68,7 +69,7 @@ describe('snapshot: the landing', () => {
     }
   });
 
-  it('is a byte, 0, in every other mode, and 8 bytes and 5 a bunker with it', () => {
+  it('is a byte, 0, in every other mode, and 16 bytes and 5 a bunker with it', () => {
     expect(SNAP_ASSAULT).toBe(1);
     expect(bytes(encodeSnapshot(frame()))[AT]).toBe(0);
     expect(decodeSnapshot(encodeSnapshot(frame()))).not.toHaveProperty('assault');
@@ -79,7 +80,7 @@ describe('snapshot: the landing', () => {
         }),
       ),
     );
-    expect(buf).toHaveLength(AT + 8 + 10);
+    expect(buf).toHaveLength(AT + 16 + 10);
     expect(buf.slice(AT)).toEqual([
       2 | 4 | 8 | (2 << 4),
       1,
@@ -89,6 +90,8 @@ describe('snapshot: the landing', () => {
       0,
       1,
       2,
+      // No shell: its tick 0xffff, its spot zeros.
+      ...[255, 255, 0, 0, 0, 0, 0, 0],
       ...[0, 0, NOBODY, 0, 0],
       ...[0, 0, NOBODY, 0, 0],
     ]);
@@ -100,5 +103,13 @@ describe('snapshot: the landing', () => {
     expect(decodeSnapshot(buf.buffer)).toBeNull();
     const cut = new Uint8Array(encodeSnapshot(frame({ assault: state() })));
     expect(decodeSnapshot(cut.slice(0, AT + 10).buffer)).toBeNull();
+  });
+
+  it('carries the announced shell: its hit tick, its spot to the centimetre (issue #964)', () => {
+    const shell = { x: 61.07, y: 2.38, z: 117.95, hit: 21599 };
+    const back = decodeSnapshot(encodeSnapshot(frame({ assault: state({ shell }) })))!;
+    expect(back.assault!.shell).toEqual(shell);
+    const none = decodeSnapshot(encodeSnapshot(frame({ assault: state() })))!;
+    expect(none.assault).not.toHaveProperty('shell');
   });
 });

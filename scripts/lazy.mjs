@@ -68,6 +68,16 @@ const SHARED = {
     'client/flag/flag.ts',
     'client/hud/text.ts',
   ],
+  // The landing's shell fire (issue #964): the shells' numbers, which the host's room reads in the
+  // entry; the kit's hub and its glow, as the guns'; the rocket's fireball kept off the faces
+  // (combat/rocket.ts clear()), which the balls' code in the entry uses; the sound ids.
+  'client/assault/shells/index.ts': [
+    'shared/assault/data.ts',
+    'client/combat/rocket.ts',
+    'client/flag/flag.ts',
+    'client/mesh.ts',
+    'client/sfx/sounds.ts',
+  ],
   'client/render/pixel/pixel.ts': [
     // PIXEL, the programs' flag the pixel mode turns on (Programs.flag), beside the renderer's own.
     'client/render/programs.ts',

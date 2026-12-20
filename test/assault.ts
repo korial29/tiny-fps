@@ -11,14 +11,15 @@ import { ARENA } from './room';
 export const LANDING: AssaultDef = {
   barges: [-30, 0, 30].map(z => ({ from: [-90, 1, z], to: [-40, 1, z] })),
   bunkers: [
-    { zone: { at: [20, 1, -30], r: 5 }, gun: [20, 2.4, -30, Math.PI / 2] },
-    { zone: { at: [20, 1, 30], r: 5 }, gun: [20, 2.4, 30, Math.PI / 2] },
+    { zone: { at: [20, 1, -30], r: 5 }, gun: [20, 2.4, -30, Math.PI / 2], door: [24, 1, -30] },
+    { zone: { at: [20, 1, 30], r: 5 }, gun: [20, 2.4, 30, Math.PI / 2], door: [24, 1, 30] },
   ],
   summit: { at: [60, 1, 0], r: 6 },
   rear: [
     [85, 1, -4, Math.PI / 2],
     [85, 1, 4, Math.PI / 2],
   ],
+  gullies: [-30, 0, 30].map(z => [0, 1, z]),
   shells: [-40, -50, 40, 50],
 };
 

@@ -24,6 +24,12 @@ export interface BunkerDef {
   zone: HoldZone;
   /** The gunner's seat: the gun's pivot and the middle of its arc. */
   gun: Seat;
+  /**
+   * The way in to the gun, on the ground: a point outside its back door, from which the gunner's
+   * place is a straight walk. The bots go by it (bot/assault/): the mesh's way over the berm ends
+   * on the roof.
+   */
+  door: Vec3;
 }
 
 /** The landing's places. */
@@ -34,6 +40,11 @@ export interface AssaultDef {
   summit: HoldZone;
   /** The defenders' spawns, behind the crest, out of sight of the beach. */
   rear: Seat[];
+  /**
+   * The attack's ways up the hill, one a gully: a point on the ground just past the seawall's gap
+   * that faces it. The attackers' bots spread over them (bot/assault/).
+   */
+  gullies: Vec3[];
   /** The band the shells fall in, x0, z0, x1, z1: the beach and the slope's foot. */
   shells: [x0: number, z0: number, x1: number, z1: number];
 }

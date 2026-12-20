@@ -45,3 +45,28 @@ export const rtsMoonGen = {
   cams,
   defaults: ['moon-overview', 'moon-along', 'moon-red', 'moon-line', 'moon-blue'],
 };
+
+/**
+ * The dropships on the hand-made crater, set down as dropship/land.ts places them: red's on its
+ * landing zone, the west landing pad's (47, 0.25, 227), 10 m north of it, nose to -z; blue's on
+ * C's deck (53, 1.21, 96), nose to +z (zone.test.ts, land.test.ts).
+ */
+const RED_SHIP = [47, 0.25, 217];
+const BLUE_SHIP = [53, 1.21, 96];
+export const rtsMoonDrop = {
+  kind: 'map',
+  page: {
+    ...rtsMoon.page,
+    ships: [
+      { at: RED_SHIP, team: 0, yaw: 0, t: 0 },
+      { at: BLUE_SHIP, team: 1, yaw: -Math.PI, t: 0 },
+    ],
+  },
+  cams: {
+    ...rtsMoon.cams,
+    'moon-lz': over([47, 0.25, 222], 28),
+    'moon-lz-low': over([47, 0.25, 222], 15, 40),
+    'moon-pad-drop': over([53, 1.2, 94], 15, 40),
+  },
+  defaults: ['moon-lz', 'moon-lz-low', 'moon-pad-drop'],
+};

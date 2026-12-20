@@ -32,7 +32,7 @@ import rifle from './rifle.mjs';
 import rts from './rts.mjs';
 import rtsDrop, { rtsDropFlight } from './rts-drop.mjs';
 import rtsGen from './rts-gen.mjs';
-import { rtsMoon, rtsMoonGen } from './rts-moon.mjs';
+import { rtsMoon, rtsMoonDrop, rtsMoonGen } from './rts-moon.mjs';
 import rtsReq, { rtsReqFull, rtsReqOne } from './rts-req.mjs';
 import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
@@ -64,6 +64,7 @@ export const TARGETS = {
   // The same on Tranquility, hand-made and generated (`--seed`), on their slabs (demo/rts/buildings/site/relief.ts).
   'rts-moon': rtsMoon,
   'rts-moon-gen': rtsMoonGen,
+  'rts-moon-drop': rtsMoonDrop,
   // The dropship that brings the tactics demo's reinforcements (demo/rts/dropship/).
   'rts-drop': rtsDrop,
   'rts-drop-flight': rtsDropFlight,

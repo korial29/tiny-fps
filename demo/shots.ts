@@ -44,6 +44,7 @@
 // A fake clock (performance.now, Date.now) is advanced 1/60 s a frame by hand: every picture is the
 // same from run to run, gaits never reset, and headless Chrome is not rushed by requestAnimationFrame.
 import { PORTRAIT, createRenderer, decor } from '../src/client/render';
+import type { Pieces } from '../src/client/render/store';
 import type { Shot } from '../src/client/render';
 import { RIFLE_CLIP } from '../src/shared/constants/guns';
 import { warmHunter } from '../src/client/soldier/hunter';
@@ -767,11 +768,11 @@ const step = (cam: Cam & Fly) => {
     cfg.park ? park(world) : undefined,
     undefined,
     cam.gun && guns
-      ? (v, pieces) => {
-          guns.more(cam.gun, () => eye, me)(v, pieces);
+      ? (gun => (v: Out, pieces: Pieces) => {
+          guns.more(gun, () => eye, me)(v, pieces);
           shotEye = eye;
           rtsDraw?.(v);
-        }
+        })(cam.gun)
       : rtsDraw && ((v: Out) => ((shotEye = eye), rtsDraw(v))),
     { width: w, height: h, now },
   );

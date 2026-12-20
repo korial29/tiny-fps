@@ -11,7 +11,7 @@ import type { Rect, Region } from './motion';
 export interface StoryArt {
   STORY_KEYS: string;
   pick: ModePicture | undefined;
-  /** The picture's width and height (its file's SIZES: 480 x 180, or 960 x 360 redrawn). */
+  /** The picture's width and height (its file's SIZE: 480 x 180, or 960 x 360 redrawn). */
   size: readonly [number, number];
 }
 

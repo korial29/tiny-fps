@@ -20,6 +20,7 @@ import { createConquestMap } from './map';
 import type { ConquestMap } from './map';
 import { recolour } from './recolour';
 import { DONE_TEXT, OVER_TEXT, SCENE_LABELS } from './story';
+import { loadStory } from './story/load';
 
 /** Territories held by each faction and by none. */
 export const countsOf = (c: Conquest): { faction: number; n: number }[] => [
@@ -97,18 +98,7 @@ export const briefingScreen = (stage: Stage, c: Conquest, fight: () => void, bac
     stage,
     SCENE_LABELS[scene],
     () =>
-      import('./story-briefings').then(a => {
-        const name = (
-          {
-            assault: 'ASSAULT',
-            frontier: 'FRONTIER',
-            defence: 'DEFENCE',
-            uprising: 'UPRISING',
-            raid: 'RAID',
-          } as const
-        )[scene];
-        return { ...a, pick: recolour(a[name], c.role, p.enemy), size: a.SIZES[name] };
-      }),
+      loadStory(`briefing-${scene}`).then(a => ({ ...a, pick: recolour(a.pick, c.role, p.enemy) })),
     `briefing-${scene}`,
   );
   stage.head.innerHTML =
@@ -153,24 +143,11 @@ export const overScreen = (stage: Stage, again: () => void) =>
     stage,
     'The capital has fallen',
     OVER_TEXT,
-    () =>
-      import('./story-ends').then(a => ({
-        ...a,
-        pick: a.CONQUEST_LOST,
-        size: a.SIZES.CONQUEST_LOST,
-      })),
+    () => loadStory('conquest-lost'),
     'lost',
     again,
   );
 
 /** Every territory held: the palace opens, the Dictator is to come. */
 export const doneScreen = (stage: Stage, again: () => void) =>
-  ending(
-    stage,
-    'The palace opens',
-    DONE_TEXT,
-    () =>
-      import('./story-ends').then(a => ({ ...a, pick: a.THE_PALACE, size: a.SIZES.THE_PALACE })),
-    'palace',
-    again,
-  );
+  ending(stage, 'The palace opens', DONE_TEXT, () => loadStory('the-palace'), 'palace', again);

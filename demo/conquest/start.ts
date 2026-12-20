@@ -7,6 +7,7 @@ import { FACTION_INTRO } from './story';
 import { esc } from './frame';
 import { showPicture } from './cinema/picture';
 import type { Stage } from './cinema/stage';
+import { loadStory, prefetchStory } from './story/load';
 
 /** The default level: a fight, not a wall. */
 export const DEFAULT_SKILL = 2;
@@ -101,21 +102,19 @@ export const factionScreen = (stage: Stage, lock: (role: number) => void) => {
 export const factionKey = (role: number): string =>
   ['terran', 'hyoko', 'krigare'][FACTIONS.indexOf(role)];
 
-/** The opening of the story, by faction, over its picture (scripts/art/conquest; the three are 46 KB gzip, loaded on demand). */
+/** The opening of the story, by faction, over its picture (scripts/art/conquest; each its own chunk, loaded on demand). */
 export const introScreen = (stage: Stage, role: number, next: () => void) => {
   stage.own(
     showPicture(
       stage.frame,
       `The ${FACTION_NAMES[role]} brought before the Dictator`,
-      () =>
-        import('./story-art').then(a => {
-          const name = (['TERRAN', 'HYOKO', 'KRIGARE'] as const)[FACTIONS.indexOf(role)];
-          return { ...a, pick: a[name], size: a.SIZES[name] };
-        }),
+      () => loadStory(`intro-${factionKey(role) as 'terran' | 'hyoko' | 'krigare'}`),
       `intro-${factionKey(role)}`,
     ),
   );
   stage.say(FACTION_INTRO[role]);
+  // The map comes next, then the first attack's briefing: a free territory or a rival's.
+  prefetchStory('briefing-frontier', 'briefing-assault');
   stage.actions.innerHTML = `<button type="button" class="primary" data-go>To the map →</button>`;
   stage.next = next;
   stage.actions.querySelector('[data-go]')!.addEventListener('click', next);

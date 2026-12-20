@@ -6,6 +6,7 @@ import type { Quat } from '../../rig';
 import { ID, ORIGIN, mesh } from '../../render/store';
 import type { Pieces } from '../../render/store';
 import type { Out } from '../../verts';
+import { axes } from '../reload';
 import { REACH, SIXTH } from './constants';
 import { REST, rocketAt } from './cycle';
 import type { Cycle } from './cycle';
@@ -16,11 +17,17 @@ import { lights } from './screen';
 
 /** The gun's axes [right, up, forward] in the hand's own space, as reload.ts's axes() gives them. */
 type Axes = Vec3[];
+/**
+ * The launcher's axes in an unturned hand (kind 5). The stored parts are built in them, whoever
+ * draws first: the load's warm-up (warm.ts) once built them in the world's axes, and the own view
+ * then showed the launcher upright, its rockets alone in sight (2026-12-20).
+ */
+const HAND: Axes = axes(ID, 5);
 
 /**
  * Appends the launcher whose grip is at `at` with axes `ax`, `k` times its size, its drum as `c`
- * has it, and its screen's lights if `ammo` is given: one lit a rocket loaded for the volley. With `list` its parts come from the store, turned by
- * the hand's `q`, `ax0` the gun's axes in the hand's space.
+ * has it, and its screen's lights if `ammo` is given: one lit a rocket loaded for the volley. With `list` its parts come from the store, built
+ * in HAND and turned by the hand's `q`.
  */
 export const drawLauncher = (
   out: Out,
@@ -32,19 +39,18 @@ export const drawLauncher = (
   ammo?: number,
   list?: Pieces,
   q: Quat = ID,
-  ax0: Axes = ax,
 ) => {
-  /** A point of the gun in the hand's space (`a0`) or the world's, from its grip. */
+  /** A point of the gun in the hand's space (HAND) or the world's (`ax`), from its grip. */
   const on = (a: Axes, p: Vec3): Vec3 =>
     [0, 1, 2].map(i => k * (a[0][i] * p[0] + a[1][i] * p[1] - a[2][i] * p[2])) as Vec3;
   const spun = -SIXTH * c.turn;
   const part = (key: string, model: () => number[], p: Vec3, by = 0) => {
     if (list) {
       list.push({
-        m: mesh(`rocket launcher ${key} ${lod}`, o => place(o, model(), ORIGIN, ax0, [0, 0, 0], 1)),
+        m: mesh(`rocket launcher ${key} ${lod}`, o => place(o, model(), ORIGIN, HAND, [0, 0, 0], 1)),
         // Turned about the drum's axis: the gun's forward, the model's -z.
-        q: by ? mul(q, axis(ax0[2], -by)) : q,
-        t: add(at, turn(q, on(ax0, p))),
+        q: by ? mul(q, axis(HAND[2], -by)) : q,
+        t: add(at, turn(q, on(HAND, p))),
         k,
         // Worn finely: the shader scuffs its paint, its chips small enough for a gun held close.
         w: 3,

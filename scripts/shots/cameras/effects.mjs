@@ -15,6 +15,12 @@ export default {
     // The same view half a second after the explosion: its smoke puffs rising.
     puffs: { eye: [-7.5, 1.7, 35.5], at: [0.5, 1.1, 31], fov: 70, fx: BOOM, settle: 130 },
     // Over his right shoulder at the foe, in the xenomorph's vision and in the Hunter's two modes.
+    // His own eyes, level, the rocket launcher up on his shoulder, loaded.
+    launcherfp: {
+      fp: { pitch: 0, fov: 70, sway: false },
+      then: [0.05, { rocketed: true, rockets: 24, tubes: 6 }],
+      settle: 90,
+    },
     xeno: { orbit: { away: 3.2, fov: 50, deg: -160, eye: 1.9, at: 1.2 }, see: 'xeno', settle: 30 },
     thermal: { orbit: { away: 3.2, fov: 50, deg: -160, eye: 1.9, at: 1.2 }, see: 1, settle: 30 },
     amber: { orbit: { away: 3.2, fov: 50, deg: -160, eye: 1.9, at: 1.2 }, see: 2, settle: 30 },

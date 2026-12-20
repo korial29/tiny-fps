@@ -31,7 +31,7 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
  * given cover, 449,460 with its brow and lips (the main session, 2026-12-19). No vertex cap on a map's look (the user).
  */
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
-  'landfall:assault': { all: 449460, detail: 0 },
+  'landfall:assault': { all: 449292, detail: 0 },
 };
 
 /** Levels of detail of a runner: 0 far, 1 near, 3 close (the Hunter has no level 3 of his own: it draws as 1). */

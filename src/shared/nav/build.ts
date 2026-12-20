@@ -34,10 +34,16 @@ const links = (
   let at = start;
   legs.forEach((l, k) => {
     const next = legs[k + 1];
-    if (l.k === 'go' && next?.k === 'leap' && next.sprint) {
+    if (l.k === 'go' && ((next?.k === 'leap' && next.sprint) || l.bend)) {
       return;
     }
     const run = legs[k - 1]?.k === 'go' && l.k === 'leap' && l.sprint;
+    // The run-up: the run before the jump and the corners (Leg.bend) before that run.
+    let first = run ? k - 1 : k;
+    const bends = (b: Leg | undefined) => b?.k === 'go' && !!b.bend;
+    while (run && bends(legs[first - 1])) {
+      first--;
+    }
     // A run-up's start: the run before the jump left `at` where it was.
     const from = at;
     if (l.k !== 'go' || drops) {
@@ -48,7 +54,7 @@ const links = (
           l.k === 'hang' ||
           (l.k === 'leap' &&
             (l.dash !== undefined || l.double !== undefined || l.run || !!l.kicks));
-        const pts = run ? [from, end(legs[k - 1]), end(l)] : [from, end(l)];
+        const pts = [from, ...legs.slice(first, k + 1).map(end)];
         let len = 0;
         for (let n = 1; n < pts.length; n++) {
           len += flat(pts[n - 1][0], pts[n - 1][2], pts[n][0], pts[n][2]);
@@ -57,7 +63,7 @@ const links = (
           to: j,
           from,
           end: end(l),
-          legs: run ? [legs[k - 1], l] : [l],
+          legs: legs.slice(first, k + 1),
           route,
           cost: len / PACE + (tricky ? TRICK : LEAP),
           ...(toll && k === 0 ? { toll } : {}),

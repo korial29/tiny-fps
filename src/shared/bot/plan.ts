@@ -43,7 +43,12 @@ export class BotPlan extends BotCombat {
       this.why.endsWith(' rack');
     const nav = navOf(w, this.climbs);
     // The route it prefers, one of the world's: the bots of a team spread over them.
-    const prefer = direct ? -1 : this.mate % nav.ways;
+    // A stuck ordered bot takes the routes in turn (unstick.ts).
+    const prefer = this.reroute
+      ? (this.mate + this.reroute) % nav.ways
+      : direct
+        ? -1
+        : this.mate % nav.ways;
     // A swimmer swims on the mesh's deep water (Poly.wet); off it (out at sea, a world with no
     // relief) he first makes for the nearest sand he can wade out on.
     const out =

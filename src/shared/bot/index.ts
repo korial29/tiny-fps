@@ -50,12 +50,16 @@ import { at, flat, keysFor, turn } from './geometry';
 import { BotBoss } from './boss/goal';
 import type { BotView, Intent, Sight } from './types';
 import { stale } from './order';
+import { asides, Unstick } from './unstick';
+import { ashore, navOf } from '../nav';
 import { HOP } from './zone/data';
 import { inZone } from '../zone';
 
 export class Bot extends BotBoss {
   /** Ticks to its next click in a saber lock. */
   private click = 0;
+  /** An ordered bot's watch on its progress (unstick.ts). */
+  private progress = new Unstick();
 
   /** An escort standing in its band beside its owner (follow.ts holds()). */
   private held = false;
@@ -156,6 +160,48 @@ export class Bot extends BotBoss {
     return { keys: 0, yaw: this.look, pitch: 0 };
   }
 
+  /**
+   * An ordered bot's goal, or a detour point beside its way while it walks round what holds it
+   * (unstick.ts); a stuck bot plans afresh by another route. The goal as is without an order.
+   */
+  private unstuck(s: Sight, goal: Vec3, t: number): Vec3 {
+    if (!s.order) {
+      this.reroute = 0;
+      return goal;
+    }
+    const p = s.me.state;
+    const u = this.progress.step(at(p), this.left(p, goal), goal, t, this.foe >= 0);
+    if (u === 'new') {
+      this.reroute = 0;
+    } else if (u === 'replan') {
+      this.reroute++;
+      this.goal = undefined;
+    } else if (u === 'detour') {
+      const nav = navOf(s.world, this.climbs);
+      const side = this.reroute % 2 ? 1 : -1;
+      const spot = asides(at(p), goal, side)
+        .map(v => ashore(nav, s.world, v))
+        .find(v => !!v && Math.abs(v[1] - p.y) < 1.5 && flat(v[0], v[2], p.x, p.z) > 3);
+      if (spot) {
+        this.progress.aside(spot, t);
+        this.goal = undefined;
+      }
+    }
+    return this.progress.detour ?? goal;
+  }
+
+  /** Metres along its planned way still ahead of a bot at `p`; as the crow flies without one. */
+  private left(p: PlayerState, goal: Vec3): number {
+    const ahead = this.goal ? this.steps.slice(this.step) : [];
+    let from: Vec3 = at(p);
+    let sum = 0;
+    for (const st of ahead) {
+      sum += Math.hypot(st.to[0] - from[0], st.to[2] - from[2]);
+      from = st.to;
+    }
+    return ahead.length ? sum : flat(p.x, p.z, goal[0], goal[2]);
+  }
+
   /** think()'s work. */
   private decide(s: Sight): Intent {
     const t = ++this.ticks;
@@ -217,7 +263,7 @@ export class Bot extends BotBoss {
       return { keys: 0, yaw: p.yaw, pitch: 0 };
     }
     this.gaze = undefined;
-    const target = this.goalOf(s);
+    const target = this.unstuck(s, this.goalOf(s), t);
     // The xenomorph lies in wait on a wall for an enemy who comes its way; flag duties call it off.
     if (this.climbs && this.lurk.busy && this.urgent()) {
       const l = this.lurk.end(p);

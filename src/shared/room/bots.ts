@@ -1,4 +1,5 @@
-import { hitSquad, squad, vipSquad, zoneSquad } from '../bot';
+import { hitSquad, landSight, landSquad, squad, vipSquad, zoneSquad } from '../bot';
+import { coverOf } from '../bot/assault';
 import { isDeathmatch } from '../deathmatch';
 import { havensOf } from '../deathmatch/havens';
 import { navOf } from '../nav';
@@ -75,14 +76,18 @@ export const thinking = {
     const hit = this.ctf.hit && { officer: this.ctf.hit.officer, downs: this.ctf.hit.downs };
     // King of the hill: the zone and who held it at the last tick, instead of the flags (bot/zone/).
     const zone = this.ctf.zone && { at: zoneOf(this.world), holder: this.ctf.zone.holder };
+    // The landing: its places, who attacks, the bunkers, their guns and the shell announced (bot/assault/).
+    const land = this.ctf.assault && !this.ctf.over ? landSight(this.ctf.assault) : undefined;
     const squads = (solo ? [] : [0, 1]).map(team =>
-      vip
-        ? vipSquad(team, others, vip, this.squads[team])
-        : hit
-          ? hitSquad(team, others, hit, this.world, this.squads[team])
-          : zone
-            ? zoneSquad(team, others, zone, this.squads[team])
-            : squad(team, others, this.ctf.flags, this.world, this.squads[team]),
+      land
+        ? landSquad(team, others, land, this.squads[team])
+        : vip
+          ? vipSquad(team, others, vip, this.squads[team])
+          : hit
+            ? hitSquad(team, others, hit, this.world, this.squads[team])
+            : zone
+              ? zoneSquad(team, others, zone, this.squads[team])
+              : squad(team, others, this.ctf.flags, this.world, this.squads[team]),
     );
     this.squads = squads;
     // Who shot to hit whom last tick: a few of them hit, the others shoot past (bot.ts, TOKENS).
@@ -127,6 +132,7 @@ export const thinking = {
           ...(survival ? { swarm: true } : {}),
           ...(solo ? { solo: true } : {}),
           ...(zone ? { zone } : {}),
+          ...(land ? { assault: land } : {}),
           ...(hit ? { hit } : {}),
           ...(vip ? { vip } : {}),
           ...(escort ? { lead: others.find(o => o.id === p.escort) } : {}),
@@ -312,6 +318,9 @@ export const thinking = {
     if (this.rules.bots) {
       navOf(this.world);
       navOf(this.world, true);
+      // The landing's cover spots up each gully (bot/assault/).
+      const def = this.ctf.assault?.def;
+      def?.gullies.forEach((_, g) => coverOf(this.world, def, g));
     }
   },
 

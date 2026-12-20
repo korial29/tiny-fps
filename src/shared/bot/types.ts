@@ -6,6 +6,7 @@ import type { Air, Hold, Leg } from '../routes/legs';
 import type { Errand } from '../sortie';
 import type { FlagState, PlayerState, Rover } from '../types';
 import type { World } from '../world';
+import type { AssaultSight } from './assault';
 import type { HitSight } from './assassination';
 import type { ZoneSight } from './zone';
 import type { VipSight } from './vip';
@@ -60,6 +61,8 @@ export interface Sight {
   hit?: HitSight;
   /** Escort: who the VIP is, whether he is escorted, the extraction and his route (bot/vip/). */
   vip?: VipSight;
+  /** The landing: its places, who attacks, the bunkers, their guns and the shell announced (bot/assault/). */
+  assault?: AssaultSight;
 }
 
 export type Intent = { keys: number; yaw: number; pitch: number };
@@ -117,7 +120,7 @@ export interface Persona {
 
 /**
  * What a bot of a team does, handed out by squad(), in king of the hill by zoneSquad(), in
- * assassination by hitSquad(), in escort by vipSquad().
+ * assassination by hitSquad(), in escort by vipSquad(), in the landing by landSquad().
  */
 export type Role =
   | 'chase'
@@ -135,9 +138,13 @@ export type Role =
   | 'engage'
   | 'scout'
   | 'harass'
-  | 'ambush';
-/** A team's roles by bot id, and the teammate the 'help' goes to. */
-export type Squad = { roles: Map<number, Role>; trouble?: Seen };
+  | 'ambush'
+  | 'gunner';
+/**
+ * A team's roles by bot id, and the teammate the 'help' goes to; in the landing, each bot's place
+ * (landSquad()): the bunker it mans or holds (-1: the summit), or the gully it climbs.
+ */
+export type Squad = { roles: Map<number, Role>; trouble?: Seen; posts?: Map<number, number> };
 
 /** A step of the pilot: its keys and yaw, whether it may look away to shoot, and whether its yaw is to the letter. */
 export interface Move {

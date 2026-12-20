@@ -53,6 +53,17 @@ export default {
 
     // The whole hall from high over red's gate, looking north to the bunker and the throne.
     overview: free([0, 34, 52], [0, 2, -18], 70),
+    // The conquest's victory scenes (scripts/art/conquest/victory*.py, 2026-12-20): the throne on
+    // its tower, the sun screen behind, from over the bunker's roof at a standing eye on the tower,
+    // straight on and from its west side.
+    victory: free([0, 12.2, -21], [0, 13.2, -34], 62),
+    victoryq: free([-6, 12.4, -22], [1, 13, -34], 62),
+    victorylow: free([0, 7, -10], [0, 11.5, -32], 50),
+    victorywide: free([0, 12, -17], [0, 12.6, -34], 70),
+    victoryclose: free([0, 11.9, -25], [0, 12.1, -34], 60),
+    victorythrone: free([0, 11.6, -26], [0, 12, -34], 40),
+    victorycheer: { ...free([0, 12, -17], [0, 12.6, -34], 70), crowd: [[0.01, 1]] },
+    victorythroneq: free([2.5, 11.6, -27], [-0.3, 11.3, -33], 55),
     // From red's spawn on the terrace (2, 1.2, 29.5), looking at the throne over the floor.
     spawn: free([2, 2.9, 29.5], [0, 10.5, -32], 75),
     // On the floor before the bunker, at the barricade's east end, looking at its slit and roof.

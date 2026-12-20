@@ -45,6 +45,62 @@ const PINS: Record<string, Partial<Record<number, Quat>>> = {
     [J.FOREARM_R]: turns(['x', 32]),
     [J.HAND_R]: turns(['z', 20]),
   },
+  // The conquest's victory scenes (scripts/art/conquest/victory*.py, 2026-12-20). The fallen
+  // Dictator on his right knee, the left foot planted, bowed, his right fist on the floor and his
+  // left on his knee.
+  kneel: {
+    [J.PELVIS]: turns(),
+    [J.SPINE]: turns(['x', -14]),
+    [J.CHEST]: turns(['x', -12]),
+    [J.NECK]: turns(['x', -12]),
+    [J.HEAD]: turns(['x', -22]),
+    [J.THIGH_L]: turns(['x', 80]),
+    [J.SHIN_L]: turns(['x', -85]),
+    [J.FOOT_L]: turns(),
+    [J.THIGH_R]: turns(['x', -5]),
+    [J.SHIN_R]: turns(['x', -85]),
+    [J.FOOT_R]: turns(['x', 40]),
+    [J.ARM_R]: turns(['x', 30], ['z', -10]),
+    [J.FOREARM_R]: turns(['x', 10]),
+    [J.HAND_R]: turns(),
+    [J.ARM_L]: turns(['x', 35], ['z', 10]),
+    [J.FOREARM_L]: turns(['x', 50]),
+    [J.HAND_L]: turns(),
+  },
+  // A marine raising the banner: the right arm straight up, its fist round the pole.
+  banner: {
+    [J.ARM_R]: turns(['z', 165]),
+    [J.FOREARM_R]: turns(['x', 10]),
+    [J.HAND_R]: turns(),
+  },
+  // The Krigare chief on the throne: seated, the knees apart, the left forearm on the armrest, the
+  // right arm raised, its fist up.
+  seated: {
+    ...Object.fromEntries(UPRIGHT.map(j => [j, turns()])),
+    [J.THIGH_L]: turns(['x', 88], ['z', -12]),
+    [J.SHIN_L]: turns(['x', -84]),
+    [J.FOOT_L]: turns(),
+    [J.THIGH_R]: turns(['x', 88], ['z', 12]),
+    [J.SHIN_R]: turns(['x', -80]),
+    [J.FOOT_R]: turns(),
+    [J.ARM_R]: turns(['z', 150]),
+    [J.FOREARM_R]: turns(['x', 20]),
+    [J.HAND_R]: turns(),
+    [J.ARM_L]: turns(['z', -18], ['x', 10]),
+    [J.FOREARM_L]: turns(['x', 80]),
+    [J.HAND_L]: turns(),
+  },
+  // The Hyoko master, calm, his blade lowered: the right arm down at his side, a little ahead,
+  // the left arm hanging, the body upright.
+  lowered: {
+    ...Object.fromEntries(UPRIGHT.map(j => [j, turns()])),
+    [J.ARM_R]: turns(['x', 12], ['z', -8]),
+    [J.FOREARM_R]: turns(['x', 22]),
+    [J.HAND_R]: turns(['x', -55]),
+    [J.ARM_L]: turns(['x', 4], ['z', 6]),
+    [J.FOREARM_L]: turns(['x', 12]),
+    [J.HAND_L]: turns(),
+  },
 };
 
 /** The pin named `name`: the pose with its joints' rotations replaced. */

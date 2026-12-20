@@ -1,0 +1,156 @@
+// The offensive in the conquest (the user, 2026-12-20): drawn on Highline's territories alone,
+// never twice in a row, saved, and its armies, budgets and stars.
+import { describe, expect, it } from 'vitest';
+import { ROLE } from '../../../shared/kit';
+import { UNLOCKS } from '../../../shared/rank/data';
+import { SQUAD_TYPES } from '../../../../demo/rts/data';
+import { CAPITAL, FACTIONS, NEUTRAL, POOLS, TERRITORIES } from '../data';
+import { modeFrom, offensiveOn } from '../enemy';
+import { attack, begin, record } from '../state';
+import { parse } from '../store';
+import type { Conquest, Pending } from '../types';
+import { armyOf, enemyBudget, offensiveOf, offensiveStars, playerBudget } from './army';
+import { ENEMY_BUDGETS, KINDS, PLAYER_BUDGET } from './data';
+
+const offering = (c: Conquest, id: string): Conquest => ({ ...c, offered: [id] });
+const highline = TERRITORIES.filter(t => t.region == 'highline').map(t => t.id);
+const lesser = highline.filter(id => id != CAPITAL[ROLE.MARINE]);
+const elsewhere = TERRITORIES.filter(t => t.region != 'highline').map(t => t.id);
+
+/** A conquest of `role` fighting `pending`, the territory set to its owner. */
+const fighting = (role: number, pending: Pending, owner: number): Conquest => {
+  const c = begin(role, 1, 5);
+  return {
+    ...c,
+    phase: 'fight',
+    offered: [],
+    owners: { ...c.owners, [pending.territory]: owner },
+    pending,
+  };
+};
+
+describe('conquest offensive', () => {
+  it('may be drawn on Highline territories alone', () => {
+    expect(highline.every(offensiveOn)).toBe(true);
+    expect(elsewhere.some(offensiveOn)).toBe(false);
+    for (const pool of [POOLS.rival, POOLS.counter]) {
+      const on = new Set<string>();
+      const off = new Set<string>();
+      for (let rng = 0; rng < 200; rng++) {
+        on.add(modeFrom({ ...begin(ROLE.NINJA, 0, 1), rng }, pool, lesser[0]));
+        off.add(modeFrom({ ...begin(ROLE.NINJA, 0, 1), rng }, pool, elsewhere[0]));
+      }
+      expect([...on].sort()).toEqual([...pool].sort());
+      expect(off.has('offensive')).toBe(false);
+    }
+  });
+
+  it('turns up in a rival attack on Highline, never twice in a row', () => {
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 80; seed++) {
+      const c = begin(ROLE.NINJA, 0, seed);
+      const id = lesser[seed % lesser.length];
+      expect(c.owners[id]).toBe(ROLE.MARINE);
+      seen.add(attack(offering(c, id), id).pending!.mode);
+      const again = attack({ ...offering(c, id), lastMode: 'offensive' }, id);
+      expect(again.pending!.mode).not.toBe('offensive');
+    }
+    expect([...seen].sort()).toEqual([...POOLS.rival].sort());
+  });
+
+  it('keeps a saved offensive and its last mode, and refuses one off Highline', () => {
+    const c = fighting(
+      ROLE.MARINE,
+      { territory: lesser[0], kind: 'counter', mode: 'offensive', enemy: ROLE.NINJA },
+      ROLE.MARINE,
+    );
+    const back = parse(JSON.parse(JSON.stringify({ ...c, lastMode: 'offensive' })))!;
+    expect(back.pending).toEqual(c.pending);
+    expect(back.lastMode).toBe('offensive');
+    const off = elsewhere.find(id => c.owners[id] == NEUTRAL)!;
+    const wrong = fighting(
+      ROLE.MARINE,
+      { territory: off, kind: 'counter', mode: 'offensive', enemy: ROLE.NINJA },
+      ROLE.MARINE,
+    );
+    expect(parse(JSON.parse(JSON.stringify(wrong)))).toBeUndefined();
+    // Its record remembers the mode, so the next draw differs.
+    expect(record(c, true).lastMode).toBe('offensive');
+  });
+
+  it('gives the player 240 + 15 a rank + 10 a territory held, 400 at most', () => {
+    const c = begin(ROLE.MARINE, 0, 2);
+    const n = TERRITORIES.filter(t => c.owners[t.id] == c.role).length;
+    expect(playerBudget(c, 1)).toBe(240 + 15 + 10 * n);
+    expect(playerBudget(c, 4)).toBe(240 + 60 + 10 * n);
+    const all = { ...c, owners: Object.fromEntries(TERRITORIES.map(t => [t.id, c.role])) };
+    expect(playerBudget(all, 10)).toBe(PLAYER_BUDGET.max);
+    expect(enemyBudget(c)).toBe(ENEMY_BUDGETS[0]);
+    expect(enemyBudget(all)).toBe(ENEMY_BUDGETS.at(-1));
+  });
+
+  it("fields each faction's class alone, in three kinds, with what its rank unlocks", () => {
+    const key: Record<number, 'marine' | 'ninja' | 'hunter'> = {
+      [ROLE.MARINE]: 'marine',
+      [ROLE.NINJA]: 'ninja',
+      [ROLE.HUNTER]: 'hunter',
+    };
+    for (const role of FACTIONS) {
+      for (let rank = 1; rank <= 10; rank++) {
+        const army = armyOf(role, rank);
+        expect(army.map(k => k.name)).toEqual(['Assault', 'Scouts', 'Heavy']);
+        const unlocks = UNLOCKS[key[role]] as Record<string, number>;
+        for (const k of army) {
+          expect(k.role).toBe(role);
+          expect(k.rank).toBe(rank);
+          expect(k.weapons!.length).toBeGreaterThan(0);
+          expect(k.weapons!.every(w => unlocks[w] <= rank)).toBe(true);
+        }
+      }
+    }
+    // The heavy guns once unlocked: the marine's flak and rocket at rank 7.
+    expect(armyOf(ROLE.MARINE, 7)[2].weapons).toEqual(['flak', 'rocket', 'rifle']);
+  });
+
+  it("keeps the tactics page's squad sizes and costs", () => {
+    expect(KINDS.map(k => [k.name, k.size, k.cost])).toEqual(
+      SQUAD_TYPES.map(k => [k.name, k.size, k.cost]),
+    );
+  });
+
+  it('plays the rival on attack and on counter, a counter as a defence', () => {
+    const a = offensiveOf(
+      fighting(
+        ROLE.NINJA,
+        { territory: lesser[0], kind: 'attack', mode: 'offensive', enemy: ROLE.MARINE },
+        ROLE.MARINE,
+      ),
+      3,
+    );
+    expect(a.map).toBe('highline');
+    expect(a.mapSeed).toBeTypeOf('number');
+    expect(a.player.kinds.every(k => k.role == ROLE.NINJA)).toBe(true);
+    expect(a.enemy.kinds.every(k => k.role == ROLE.MARINE)).toBe(true);
+    expect('defend' in a).toBe(false);
+    const d = offensiveOf(
+      fighting(
+        ROLE.MARINE,
+        { territory: CAPITAL[ROLE.MARINE], kind: 'counter', mode: 'offensive', enemy: ROLE.HUNTER },
+        ROLE.MARINE,
+      ),
+      3,
+    );
+    expect(d.defend).toBe(true);
+    expect(d.mapSeed).toBeUndefined();
+    expect(d.enemy.kinds.every(k => k.role == ROLE.HUNTER)).toBe(true);
+  });
+
+  it('earns a star for no squad lost, a win before the clock, the hero never down', () => {
+    const win = { won: true, reason: 'points', squadsLost: 0, heroDowns: 0 } as const;
+    expect(offensiveStars(win)).toBe(0b111);
+    expect(offensiveStars({ ...win, squadsLost: 1 })).toBe(0b110);
+    expect(offensiveStars({ ...win, reason: 'time' })).toBe(0b101);
+    expect(offensiveStars({ ...win, heroDowns: 2 })).toBe(0b011);
+    expect(offensiveStars({ ...win, won: false })).toBe(0);
+  });
+});

@@ -12,9 +12,9 @@ import {
   TERRITORIES,
   UPRISING_TURNS,
 } from './data';
-import type { GameMode } from '../../shared/mode';
+import { OFFENSIVE_REGIONS } from './offensive/data';
 import { draw, pick } from './rand';
-import type { Cause, Conquest, Pending } from './types';
+import type { Cause, Conquest, Mission, Pending } from './types';
 
 /** The territory ids a faction holds. */
 export const held = (c: Conquest, who: number): string[] =>
@@ -55,11 +55,21 @@ export const expand = (c: Conquest) => {
   }
 };
 
+/** Whether `territory` may draw the offensive (offensive/data.ts OFFENSIVE_REGIONS). */
+export const offensiveOn = (territory: string): boolean =>
+  OFFENSIVE_REGIONS.has(TERRITORIES.find(t => t.id == territory)?.region ?? '');
+
+/** The modes of `pool` a match on `territory` may draw: the offensive where offensiveOn() alone. */
+export const poolOn = <M extends Mission>(pool: readonly M[], territory: string): M[] =>
+  pool.filter(m => m != 'offensive' || offensiveOn(territory));
+
 /**
- * The mode of a match drawn from `pool`, seeded by the conquest's generator: not the one just
- * played (Conquest.lastMode) when the pool has another. A single mode draws nothing.
+ * The mode of a match on `territory` drawn from `pool` (poolOn()), seeded by the conquest's
+ * generator: not the one just played (Conquest.lastMode) when the pool has another. A single mode
+ * draws nothing.
  */
-export const modeFrom = (c: Conquest, pool: readonly GameMode[]): GameMode => {
+export const modeFrom = (c: Conquest, all: readonly Mission[], territory: string): Mission => {
+  const pool = poolOn(all, territory);
   const fresh = pool.filter(m => m != c.lastMode);
   const from = fresh.length ? fresh : pool;
   return from.length > 1 ? pick(c, from) : from[0];
@@ -95,14 +105,15 @@ export const event = (c: Conquest, avoid?: string): Pending | undefined => {
     return {
       territory: id,
       kind: 'counter',
-      mode: capitalMode(id) == 'assault' ? 'assault' : modeFrom(c, POOLS.counter),
+      mode: capitalMode(id) == 'assault' ? 'assault' : modeFrom(c, POOLS.counter, id),
       enemy,
     };
   }
   if (o.kind == 'raid') {
     return { territory: pick(c, mine), kind: 'raid', mode: 'survival' };
   }
-  return { territory: pick(c, rebels), kind: 'uprising', mode: modeFrom(c, POOLS.uprising) };
+  const id = pick(c, rebels);
+  return { territory: id, kind: 'uprising', mode: modeFrom(c, POOLS.uprising, id) };
 };
 
 /**

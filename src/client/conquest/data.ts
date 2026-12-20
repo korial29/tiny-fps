@@ -4,6 +4,7 @@
 // from the same day, agreed with the design.
 import { ROLE } from '../../shared/kit';
 import type { GameMode } from '../../shared/mode';
+import type { Mission } from './types';
 
 /** The three factions; the xenomorph is none (it only raids). Also the playable classes. */
 export const FACTIONS: readonly number[] = [ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER];
@@ -288,10 +289,13 @@ export const LOOK_TRIES = 16;
  * flag stands (the generated maps' and the hand-made ones'): where the territory's map has none,
  * the match is deathmatch (state.ts record()), settled when the Pending is made so a reload
  * replays it.
+ * The offensive (the user, 2026-12-20): a rival's attack and a counter-attack may draw the tactics
+ * layer (demo/rts/), on the territories of OFFENSIVE_REGIONS alone for now (offensive/data.ts);
+ * elsewhere it is left out of the pool before the draw, so their draws stay as they were.
  */
 export const POOLS = {
   neutral: ['deathmatch', 'zone'],
-  counter: ['ctf', 'zone'],
-  rival: ['ctf', 'assassination'],
+  counter: ['ctf', 'zone', 'offensive'],
+  rival: ['ctf', 'assassination', 'offensive'],
   uprising: ['deathmatch', 'escort'],
-} as const satisfies Record<string, readonly GameMode[]>;
+} as const satisfies Record<string, readonly Mission[]>;

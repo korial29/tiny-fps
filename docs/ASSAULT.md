@@ -157,6 +157,29 @@ Attackers move from cover to cover, wait out the gun's bursts, avoid marked shel
 nearest bunker, then the summit. Defenders man the guns first, then hold the bunkers' zones and
 the summit. Judged on bot-only matches (captures → summits taken, time to take).
 
+As built (issue #965, `src/shared/bot/assault/`, tuned numbers in its `data.ts`). The room deals
+the roles once a tick (`landSquad()`):
+
+- **Attackers.** Each takes a gully (`AssaultDef.gullies`), spread by id. On the beach a bot goes
+  from cover spot to cover spot (`coverOf()`: points hidden from every gun to a crouched eye,
+  worked out once a world), about 9 m a step. At a spot it crouches. While a gun fires at it in
+  its arc, it waits (5 s at most) and moves on during the gun's overheat or pauses. It shuns a
+  marked shell spot within 7 m during the warning. Past the seawall it pushes the nearest
+  standing bunker's zone, and goes in by the door when its gun is manned. Once the summit
+  unlocks, the attackers gather at one rally point a gully, then storm. An attacker within 6 m of
+  a fallen bunker's gun may mount it, and leaves it after 4 s with no target.
+- **Defenders.** The nearest bot mans each standing bunker's gun. The one that had it keeps it,
+  so two bots at one distance do not swap. A gunner aims at the nearest enemy chest it sees in
+  the arc, with its persona's reaction and shake. The others split between the standing
+  bunkers' zones, then all hold the summit once it unlocks.
+- **Bunkers.** The nav mesh runs under the casemates' walls. Bots therefore go in and out by the
+  back door (`BunkerDef.door`) in straight steps (`exitOf()`), and no holder's spot lies inside
+  a bunker or on its roof.
+
+Measured on six 8-minute bot-only matches before the botmatch run: a bunker fell in every first
+round, about a minute in. The summit was never taken: about 2 attackers reach it against about
+2.5 defenders in the zone, who respawn 5 s and about 25 m away.
+
 ## Pull requests, in order
 
 1. Rules: the `assault` mode (phases, bunker and summit zones, rounds, swapped sides) on the host.

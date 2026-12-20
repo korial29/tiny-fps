@@ -63,6 +63,13 @@ export const [INCOME_BASE, INCOME_POINT] = [1, 1];
 export const [TOP_UP_AT, TOP_UP, REBUY, DROP_DELAY] = [3, 20, 40, 15];
 export const [GENERATOR_CUT, LANDING] = [0.25, 6];
 /**
+ * The enemy commander spends its bank as soon as it covers a buy (lot 4, 2026-12-20: buying at
+ * most every COMMAND_EVERY seconds, it banked up to ~588 points): a wiped squad first, then the
+ * weakest. A top-up keeps RESERVE (one REBUY) in the bank while another squad is down to NEAR_WIPE
+ * fighters or fewer, close to wiping, so that its buy-back is not starved.
+ */
+export const [NEAR_WIPE, RESERVE] = [1, REBUY];
+/**
  * The fog over the enemy's markers (lot 2): an enemy shows within FOG_R metres of a fighter of
  * ours, or in his line of sight up to SIGHT_R; the relay (A) shows them all. Seconds between two
  * looks.

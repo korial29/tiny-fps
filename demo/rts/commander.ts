@@ -5,6 +5,7 @@
 import type { Vec3 } from '../../src/shared/nav';
 import type { Point, Runner } from './points';
 import { crowd } from './points';
+import { NEAR_WIPE, RESERVE } from './data';
 
 const dist = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 
@@ -52,19 +53,27 @@ export const command = (
 };
 
 /**
- * The squad the commander reinforces (lot 2, 2026-12-20), by its place in `squads`: its weakest
- * (fewest up) of those with a reinforcement to buy, once `bank` pays for it; undefined while it
- * saves up, so that a wiped squad's buy-back is not put off by cheaper top-ups.
+ * The squad the commander reinforces (lot 2, 2026-12-20; spends at once since lot 4), by its place
+ * in `squads`: of those with a reinforcement to buy, a wiped squad first, then the weakest (fewest
+ * up), once `bank` pays for it; undefined while it saves up for that one, so that a wiped squad's
+ * buy-back is not put off by cheaper top-ups. A top-up leaves RESERVE in the bank while another
+ * squad stands at NEAR_WIPE or fewer, so that its buy-back follows at once.
  */
 export const reinforcing = (
   squads: readonly { up: number; cost: number }[],
   bank: number,
 ): number | undefined => {
-  let weakest: number | undefined;
+  let first: number | undefined;
   squads.forEach((s, k) => {
-    if (s.cost < Infinity && (weakest === undefined || s.up < squads[weakest].up)) {
-      weakest = k;
+    if (s.cost < Infinity && (first === undefined || s.up < squads[first].up)) {
+      first = k;
     }
   });
-  return weakest !== undefined && squads[weakest].cost <= bank ? weakest : undefined;
+  if (first === undefined) {
+    return undefined;
+  }
+  const s = squads[first];
+  const close = squads.some((q, k) => k !== first && q.up > 0 && q.up <= NEAR_WIPE);
+  const keep = s.up > 0 && close ? RESERVE : 0;
+  return s.cost + keep <= bank ? first : undefined;
 };

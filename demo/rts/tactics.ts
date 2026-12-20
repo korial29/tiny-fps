@@ -180,15 +180,25 @@ export const createTactics = (room: Room, map: string) => {
         sq.command = { kind: 'move', at: points[i].at };
       }
     });
-    // Its weakest squad reinforced once it can pay, on the landing pad (C) when it holds it.
-    const k = reinforcing(
+  };
+
+  /**
+   * The enemy commander's buys, every tick (lot 4, 2026-12-20): a wiped squad, then its weakest,
+   * reinforced as soon as it can pay (commander.ts reinforcing()), on the landing pad (C) when it
+   * holds it; as many as the bank covers.
+   */
+  const spendEnemy = () => {
+    const team = 1 - heroTeam();
+    const mine = squads.filter(s => s.team === team);
+    for (let k = pick(mine, team); k !== undefined && buy(mine[k], true); k = pick(mine, team)) {
+      // Bought: the next one, if the bank still covers it.
+    }
+  };
+  const pick = (mine: readonly Squad[], team: number) =>
+    reinforcing(
       mine.map(sq => ({ up: sq.ids.length - missing(sq).length, cost: priceOf(sq) })),
       bank[team],
     );
-    if (k !== undefined) {
-      buy(mine[k], true);
-    }
-  };
 
   /** After each room tick. */
   const after = () => {
@@ -253,6 +263,7 @@ export const createTactics = (room: Room, map: string) => {
     if (ticks % (COMMAND_EVERY * TICK_HZ) === 1) {
       commandEnemy();
     }
+    spendEnemy();
     if (ticks % (COVER_EVERY * TICK_HZ) === 0) {
       settle();
     }

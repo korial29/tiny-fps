@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '../../src/shared/nav';
 import { command, reinforcing } from './commander';
+import { SQUADS, SQUAD_SIZE } from './data';
+import { costOf } from './reinforce';
 import type { Point, Runner } from './points';
 
 const pt = (z: number, owner = -1): Point => ({ at: [0, 0, z], owner, bar: 0 });
@@ -41,5 +43,75 @@ describe('the commander’s reinforcements', () => {
     expect(reinforcing(squads, 40)).toBe(2);
     expect(reinforcing(squads.slice(0, 2), 20)).toBe(1);
     expect(reinforcing(squads.slice(0, 1), 100)).toBeUndefined();
+  });
+
+  it('buys a wiped squad back first, and keeps a buy-back in the bank while a squad nears a wipe', () => {
+    expect(
+      reinforcing(
+        [
+          { up: 1, cost: 20 },
+          { up: 0, cost: 40 },
+        ],
+        40,
+      ),
+    ).toBe(1);
+    // The weakest's top-up waits for the reserve while another squad stands at one.
+    expect(
+      reinforcing(
+        [
+          { up: 1, cost: 20 },
+          { up: 1, cost: 20 },
+        ],
+        59,
+      ),
+    ).toBeUndefined();
+    expect(
+      reinforcing(
+        [
+          { up: 1, cost: 20 },
+          { up: 1, cost: 20 },
+        ],
+        60,
+      ),
+    ).toBe(0);
+    expect(
+      reinforcing(
+        [
+          { up: 3, cost: 20 },
+          { up: 4, cost: Infinity },
+        ],
+        20,
+      ),
+    ).toBe(0);
+  });
+
+  it('never banks over 80 while it has something to buy, over a simulated income run', () => {
+    const hz = 10;
+    // Fighters up a squad, those in flight counted (a drop's DROP_DELAY changes nothing to the bank).
+    const up = Array.from({ length: SQUADS }, () => SQUAD_SIZE);
+    let bank = 0;
+    let seed = 7;
+    const rnd = () => ((seed = Math.imul(seed, 1103515245) + 12345) >>> 8) / 2 ** 24;
+    let [worst, buys] = [0, 0];
+    for (let t = 0; t < 20 * 60 * hz; t++) {
+      // Losses now and then, and an income of 1 to 4 a second (0 to 3 points held).
+      const k = Math.floor(rnd() * SQUADS);
+      if (up[k] > 0 && rnd() < 0.4 / hz) {
+        up[k]--;
+      }
+      bank += (1 + Math.floor((t / (60 * hz)) % 4)) / hz;
+      const squads = up.map(u => ({ up: u, cost: costOf(u, false) }));
+      for (let b = reinforcing(squads, bank); b !== undefined; b = reinforcing(squads, bank)) {
+        bank -= squads[b].cost;
+        buys++;
+        up[b] = SQUAD_SIZE;
+        squads[b] = { up: SQUAD_SIZE, cost: Infinity };
+      }
+      if (squads.some(s => s.cost < Infinity)) {
+        worst = Math.max(worst, bank);
+      }
+    }
+    expect(buys).toBeGreaterThan(20);
+    expect(worst).toBeLessThanOrEqual(80);
   });
 });

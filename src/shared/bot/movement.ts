@@ -80,7 +80,11 @@ export class BotMove extends BotState {
     // A point where a jump lands may stand against a wall: blocked close to it is there.
     const near = d < 2 && this.ticks - this.better > STUCK_JUMP;
     // Over a point it drops to (a hole in the floor it stands on, a wing's edge) it is not there yet.
-    if (d < (last ? 1 : p.y < y + 1 ? 0.5 : 0) || (near && !last)) {
+    // Nor over its goal on a floor a drop under it: a ninja on the palace's gallery stood at a
+    // parapet gap's edge for good over the Dictator at its foot, 0.6 m off flat (the user,
+    // 2026-12-20: "corrige le ninja coincé"); it steps off to it.
+    const under = p.y > y + 1 && Math.abs(floorAt(this.world!, x, z, y + STEP_H) - y) < 0.3;
+    if (d < (last ? (under ? 0 : 1) : p.y < y + 1 ? 0.5 : 0) || (near && !last)) {
       if (!last) {
         this.next();
         return this.pilot(p);

@@ -20,7 +20,7 @@ import type { Rules } from '../../src/shared/types';
 import { quitNoteOf, sceneOf } from './briefing';
 import { CREDITS, PALACE_QUIT } from './story';
 import { briefingScreen, doneScreen, mapScreen, overScreen, victoryScreen } from './screens';
-import { after, afterPalace, offensiveResult, once, roomOf, wonBy } from './run';
+import { after, afterPalace, offensiveResult, offensiveXp, once, roomOf, wonBy } from './run';
 import { offensiveOf } from '../../src/client/conquest/offensive/army';
 import { loadProfile, standing } from '../../src/client/profile/store';
 import type { TacticsMatch } from '../rts/mount';
@@ -296,6 +296,7 @@ export const createConquest = (page: Page) => {
         },
       });
       tactics.on('end', r => {
+        offensiveXp(r, c.streak);
         f.settle(...offensiveResult(r));
         f.later();
       });

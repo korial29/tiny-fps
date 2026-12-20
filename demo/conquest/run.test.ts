@@ -4,7 +4,9 @@ import { attack, begin, targets } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
 import { enterPalace } from '../../src/client/conquest/palace';
-import { after, afterPalace, offensiveResult, once, roomOf, wonBy } from './run';
+import { after, afterPalace, offensiveResult, offensiveXp, once, roomOf, wonBy } from './run';
+import { createProfile } from '../../src/client/profile/store';
+import { XP } from '../../src/shared/rank/data';
 import { sample } from './sample';
 import { viewOf } from './view';
 
@@ -184,5 +186,30 @@ describe('an offensive', () => {
       mode: 'offensive',
       enemy: ROLE.MARINE,
     });
+  });
+});
+
+describe("an offensive's XP", () => {
+  const profile = () => {
+    const m = new Map<string, string>();
+    return createProfile({ getItem: k => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) });
+  };
+  const end = { won: true, reason: 'points', squadsLost: 0, heroDowns: 0 } as const;
+
+  it('gives the match, the win and a star each, the streak bonus on top', () => {
+    expect(offensiveXp(end, 0, profile())).toBe(XP.MATCH + XP.WIN + 3 * XP.STAR);
+    expect(offensiveXp({ ...end, heroDowns: 1 }, 0, profile())).toBe(
+      XP.MATCH + XP.WIN + 2 * XP.STAR,
+    );
+    // The streak's share of the match's gain, the stars after it, as the game's end counts them.
+    const match = XP.MATCH + XP.WIN;
+    expect(offensiveXp(end, 2, profile())).toBe(match + Math.round(0.2 * match) + 3 * XP.STAR);
+  });
+
+  it('gives a draw the match alone, and takes a loss back from a profile that has XP', () => {
+    expect(offensiveXp({ ...end, won: false, winner: -1 }, 0, profile())).toBe(XP.MATCH);
+    const p = profile();
+    p.add(1000);
+    expect(offensiveXp({ ...end, won: false, winner: 1 }, 0, p)).toBe(XP.MATCH + XP.LOSS);
   });
 });

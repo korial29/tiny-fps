@@ -76,6 +76,8 @@ export const offensiveOf = (c: Conquest, rank: number) => {
 /** What the tactics tell of a match's end (demo/rts/result.ts TacticsResult). */
 export interface OffensiveEnd {
   won: boolean;
+  /** The winning team, -1 for a draw; unset, a defeat is a loss. */
+  winner?: number;
   reason: 'points' | 'time';
   squadsLost: number;
   heroDowns: number;

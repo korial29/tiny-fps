@@ -14,3 +14,10 @@ export const CUT_LIFT = [2.3, 1.6];
 
 /** The share of the cut's radius cut clean: past it, out to the radius, a dither keeps more and more of the scenery. */
 export const CUT_CORE = 0.8;
+
+/**
+ * From how level a surface's normal is (its y, 0 to 1) to how clean its cut is: past the first a
+ * floor's or a step's rim goes from dithered to cut clean by the second, where the stipple read as
+ * noise on the ground (Seraphfall's stairs, 2026-12-20).
+ */
+export const CUT_FLAT = [0.6, 0.85];

@@ -55,7 +55,7 @@ const [ACK_R0, ACK_R1, ACK_SEGS, ACK_FLASH, MOVE_ACK, ATTACK_ACK] = [
  * A drop's light column: metres high, marker pixels wide, its alpha at the foot (pulsing, full in
  * the last BEAM_LAST seconds), pulses a second.
  */
-const [BEAM_UP, BEAM_W, BEAM_ALPHA, BEAM_LAST, BEAM_PULSE] = [40, 3, 0.45, 3, 2];
+const [BEAM_UP, BEAM_W, BEAM_ALPHA, BEAM_LAST, BEAM_PULSE] = [40, 5, 0.9, 3, 2];
 /** Marker pixels from the facing arrow's tip to its barbs. */
 const ARROW_HEAD = 4;
 /** The cursors with their outlines, made once. */
@@ -222,11 +222,14 @@ export const createMarks = (
     const strength = d.left <= BEAM_LAST ? 1 : 0.55 + 0.25 * pulse;
     const [x0, y0, y1] = [a[0] / MARK_PX, a[1] / MARK_PX, b[1] / MARK_PX];
     const n = Math.max(1, Math.round(y0 - y1));
-    pen.fillStyle = TEAM_COLOR[d.team];
+    // The team's colour round a white core, fading as it rises.
     for (let k = 0; k < n; k++) {
-      pen.globalAlpha = BEAM_ALPHA * strength * (1 - k / n);
-      const x = Math.round(x0 + ((b[0] - a[0]) / MARK_PX) * (k / n)) - (BEAM_W >> 1);
-      pen.fillRect(x, Math.round(y0) - k, BEAM_W, 1);
+      pen.globalAlpha = BEAM_ALPHA * strength * Math.sqrt(1 - k / n);
+      const x = Math.round(x0 + ((b[0] - a[0]) / MARK_PX) * (k / n));
+      pen.fillStyle = TEAM_COLOR[d.team];
+      pen.fillRect(x - (BEAM_W >> 1), Math.round(y0) - k, BEAM_W, 1);
+      pen.fillStyle = '#ffffff';
+      pen.fillRect(x, Math.round(y0) - k, 1, 1);
     }
     pen.globalAlpha = Math.min(1, 0.6 + 0.4 * strength);
     pen.fillStyle = '#ffffff';

@@ -525,7 +525,7 @@ export const createTactics = (room: Room, map: string) => {
     /** Each side's reinforcement points and what they earn a second. */
     bank: () => bank,
     income: (team: number) => incomeOf(team, points),
-    /** The drops under way, and the ticks till each lands. */
+    /** The drops under way, and the seconds till each lands. */
     drops: () => drops.map(d => ({ ...d, left: (d.due - ticks) / TICK_HZ })),
     bought: () => bought,
     /** Whether `team` sees fighter `id`: its own, or an enemy out of the fog (fog.ts). */

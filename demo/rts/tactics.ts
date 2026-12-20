@@ -261,12 +261,20 @@ export const createTactics = (room: Room, map: string) => {
   };
 
   /** A squad's fighters down, the reinforcement it may buy. */
-  const missing = (sq: Squad) => sq.ids.filter(id => !alive(id));
-  /** What reinforcing `sq` costs now: Infinity when it has too many up or a drop under way. */
+  /**
+   * A squad's fighters down and not already in a drop: what a reinforcement brings. A second drop
+   * may follow one under way, so that a squad never counts more than its fighters, those in
+   * flight with them (the main session, 2026-12-20).
+   */
+  const flying = (sq: Squad) =>
+    new Set(drops.filter(d => d.team === sq.team && d.n === sq.n).flatMap(d => d.ids));
+  const missing = (sq: Squad) => {
+    const on = flying(sq);
+    return sq.ids.filter(id => !alive(id) && !on.has(id));
+  };
+  /** What reinforcing `sq` costs now, its fighters in flight counted up: Infinity, nothing to buy. */
   const priceOf = (sq: Squad): number =>
-    drops.some(d => d.team === sq.team && d.n === sq.n)
-      ? Infinity
-      : costOf(sq.ids.length - missing(sq).length, holds(points, sq.team, 'generator'));
+    costOf(sq.ids.length - missing(sq).length, holds(points, sq.team, 'generator'));
   /**
    * Buys `sq` its reinforcement when its side can pay: its fighters down land DROP_DELAY seconds
    * on, at the landing pad with `pad` (or when nearer its goal) if its side holds it, else at the

@@ -95,6 +95,23 @@ describe('the reinforcements', () => {
     expect(lost.every(id => t.alive(id))).toBe(true);
   });
 
+  it('queues a second drop behind one under way, never more than the squad', () => {
+    const { room, t, sq } = setUp();
+    down(room, sq.ids.slice(0, 2));
+    t.bank()[sq.team] = 100;
+    expect(t.buy(sq)).toBe(true);
+    expect(t.priceOf(sq)).toBe(Infinity);
+    down(room, sq.ids.slice(2, 3));
+    expect(t.priceOf(sq)).toBe(TOP_UP);
+    expect(t.buy(sq)).toBe(true);
+    expect(t.drops().map(d => d.ids.length)).toEqual([2, 1]);
+    expect(t.buy(sq)).toBe(false);
+    for (let k = 0; k < DROP_DELAY * TICK_HZ + 2; k++) {
+      room.tick();
+    }
+    expect(sq.ids.filter(id => t.alive(id)).length).toBe(4);
+  });
+
   it('buys a wiped squad back whole', () => {
     const { room, t, sq } = setUp();
     down(room, sq.ids);

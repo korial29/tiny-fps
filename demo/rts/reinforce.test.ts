@@ -17,15 +17,15 @@ describe('reinforcements', () => {
     expect(incomeOf(1, points)).toBe(INCOME_BASE + INCOME_POINT);
   });
 
-  it('tops up a squad with 2 up or fewer, buys a wiped one back, and the generator cuts both', () => {
+  it('tops up a squad with 3 up or fewer, buys a wiped one back, and the generator cuts both', () => {
     expect(costOf(4, false)).toBe(Infinity);
-    expect(costOf(3, false)).toBe(Infinity);
+    expect(costOf(3, false)).toBe(TOP_UP);
     expect(costOf(2, false)).toBe(TOP_UP);
     expect(costOf(1, false)).toBe(TOP_UP);
     expect(costOf(0, false)).toBe(REBUY);
     expect(costOf(2, true)).toBe(TOP_UP * (1 - GENERATOR_CUT));
     expect(costOf(0, true)).toBe(REBUY * (1 - GENERATOR_CUT));
-    expect(costOf(3, true)).toBe(Infinity);
+    expect(costOf(3, true)).toBe(TOP_UP * (1 - GENERATOR_CUT));
     const points = pointsOf('highline', world());
     points[1].owner = 1;
     expect(holds(points, 1, 'generator')).toBe(true);

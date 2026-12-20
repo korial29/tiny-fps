@@ -59,7 +59,8 @@ export const WIN_HOLD = 240;
  * base toward the middle. The generator (B) cuts the price by GENERATOR_CUT.
  */
 export const [INCOME_BASE, INCOME_POINT] = [1, 1];
-export const [TOP_UP_AT, TOP_UP, REBUY, DROP_DELAY] = [2, 20, 40, 15];
+// TOP_UP_AT 3 (the main session, 2026-12-20; 2 at first): a squad one short may be topped up.
+export const [TOP_UP_AT, TOP_UP, REBUY, DROP_DELAY] = [3, 20, 40, 15];
 export const [GENERATOR_CUT, LANDING] = [0.25, 6];
 /**
  * The fog over the enemy's markers (lot 2): an enemy shows within FOG_R metres of a fighter of

@@ -32,8 +32,8 @@ export const incomeOf = (team: number, points: readonly Point[]): number =>
   INCOME_BASE + INCOME_POINT * points.filter(p => p.owner === team).length;
 
 /**
- * What a squad with `up` fighters standing costs to reinforce: topped up with TOP_UP_AT up or
- * fewer, bought back whole when wiped out, nothing to buy otherwise (Infinity); the generator's cut
+ * What a squad with `up` fighters standing or in flight costs to reinforce: topped up with
+ * TOP_UP_AT or fewer, bought back whole when wiped out with none in flight, nothing to buy otherwise (Infinity); the generator's cut
  * off with `cheaper`.
  */
 export const costOf = (up: number, cheaper: boolean): number => {

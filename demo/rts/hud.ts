@@ -61,13 +61,13 @@ export const panel = (el: HTMLElement, p: Panel | undefined) => {
   if (!p) {
     return;
   }
-  // The squad's reinforcement: its drop's countdown, else its price, lit when we can pay it.
+  // The squad's reinforcement: its drop's countdown, and its price, lit when we can pay it
+  // (both while a second drop may follow the first).
   const call = (s: Panel['squads'][number], k: number) =>
-    s.coming !== undefined
-      ? ` <span class="drop">drop ${Math.ceil(s.coming)}s</span>`
-      : s.cost < Infinity
-        ? ` <b data-buy="${k}" class="${s.cost <= p.bank ? 'can' : ''}">R +${s.cost}</b>`
-        : '';
+    (s.coming !== undefined ? ` <span class="drop">drop ${Math.ceil(s.coming)}s</span>` : '') +
+    (s.cost < Infinity
+      ? ` <b data-buy="${k}" class="${s.cost <= p.bank ? 'can' : ''}">R +${s.cost}</b>`
+      : '');
   const rows = p.squads.map(
     (s, k) =>
       `<div class="${s.selected ? 'sel' : ''}">${k + 1} ${s.name.padEnd(7)} ${s.up}/${s.of} ` +

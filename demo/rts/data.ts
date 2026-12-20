@@ -46,8 +46,11 @@ export const SQUAD_NAMES = ['Assault', 'Scouts', 'Heavy'] as const;
 export const [POINT_R, POINT_DY] = [5, 3];
 /** Seconds one side alone in a point takes from neutral to owning it (twice from the other side's). */
 export const CAPTURE = 8;
-/** Seconds the majority of the points must be held, all told, to win. */
-export const WIN_HOLD = 120;
+/**
+ * Seconds the majority of the points must be held, all told, to win: 240 s (the main session,
+ * 2026-12-20: 120 s gave 3.3-5.9 min matches once a wipe stopped winning, against 6-10 min aimed at).
+ */
+export const WIN_HOLD = 240;
 /**
  * Reinforcements (lot 2, 2026-12-20, after Ground Control): each side's points come in at
  * INCOME_BASE a second and INCOME_POINT more for each control point it holds. A squad with

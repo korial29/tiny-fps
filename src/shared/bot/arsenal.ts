@@ -16,6 +16,7 @@ import {
   RING_COST,
 } from '../constants/guns';
 import { FLAK_LOAD, FLAK_SPEED } from '../flak/constants';
+import { ROCKET_RANGE, ROCKET_SPEED } from '../rocket/constants';
 import type { Kit } from '../kit';
 import { anchor } from '../ninja/grapple';
 import { reaping } from '../ninja/hook';
@@ -264,6 +265,20 @@ const MARINE: readonly Arm[] = [
   },
   SHOTGUN,
 ];
+
+/**
+ * The rocket launcher (rocket/: KEY.BLADE with KEY.RAIL in hand), for the Dictator in his bunker
+ * (bot/boss/; no class's list holds it, its bots skip the rack): FIRE held loads its drum, `volley`
+ * rockets, then let go they leave together.
+ */
+export const launcher = (volley: number): Arm => ({
+  keys: BLADE | KEY.RAIL,
+  near: 0,
+  far: ROCKET_RANGE,
+  speed: ROCKET_SPEED,
+  has: p => (p.rockets ?? -1) > 0,
+  pull: ({ p, ready }) => (ready && (p.tubes ?? 0) < volley ? FIRE : 0),
+});
 
 /** Bare hands: the xenomorph's claws, and the marine's fists when he has nothing else. */
 const punch = (keys: number): Arm => ({

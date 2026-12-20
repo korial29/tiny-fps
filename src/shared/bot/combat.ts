@@ -187,12 +187,44 @@ export class BotCombat extends BotMove {
     return out;
   }
 
+  /**
+   * A mode's pull toward the enemy `o`, `d` metres off, taken off his score in fight() (the lower
+   * the score, the sooner he is fought; `range` its sight): none outside the Dictator's fight
+   * (bot/boss/).
+   */
+  protected favour(_s: Sight, _o: Seen, _d: number, _range: number): number {
+    return 0;
+  }
+
+  /** Whether it sees all round, not only ahead of its look: the Dictator does (bot/boss/). */
+  protected allRound(_s: Sight): boolean {
+    return false;
+  }
+
+  /** The share of its target's flight time it leads him by: its Persona's (bot/boss/ more). */
+  protected leadOf(_s: Sight): number {
+    return this.persona.lead;
+  }
+
+  /**
+   * The katana's keys of a fighter's own at `foe`, `d` metres off, pressed as they are with no strafe
+   * (the Dictator's combos, lunges and arcs, bot/boss/; 0: none this tick, it moves on), else
+   * undefined: the plain cut below.
+   */
+  protected duel(_s: Sight, _foe: Seen, _d: number, _ready: boolean): number | undefined {
+    return undefined;
+  }
+
   /** The look and the trigger at the enemy to fight now, if any. */
   /**
    * `seated`: it rides in seat 1 of a mate's car (bot/lift/), off the ground, and fights from there,
    * a flag it carries too: the car takes it home.
    */
-  protected fight(s: Sight, free: boolean, seated = false): { keys: number } | undefined {
+  protected fight(
+    s: Sight,
+    free: boolean,
+    seated = false,
+  ): { keys: number; alone?: boolean } | undefined {
     this.flinch = 0;
     const { me, others, flags, world } = s;
     const p = me.state;
@@ -217,6 +249,7 @@ export class BotCombat extends BotMove {
     const carrier = flags[side].state === FLAG.CARRIED ? flags[side].by : -1;
     // Escort's VIP, ours or theirs, while he is up.
     const vip = s.vip && others.find(o => o.id === s.vip!.id && !o.state.down);
+    const wide = this.allRound(s);
     let foe: Seen | undefined;
     let best = Infinity;
     for (const o of others) {
@@ -234,6 +267,7 @@ export class BotCombat extends BotMove {
       if (
         d >= range ||
         (o.id !== this.foe &&
+          !wide &&
           d >= HEAR &&
           Math.abs(turn(p.yaw, toward(p.x, p.z, q.x, q.z))) >= VIEW)
       ) {
@@ -250,7 +284,8 @@ export class BotCombat extends BotMove {
       // Escort (bot/vip/): blue counts the VIP VIP_FIRST of its sight nearer, red a foe within NEAR
       // of him VIP_GUARD of it.
       const score =
-        o.id === carrier
+        this.favour(s, o, d, range) +
+        (o.id === carrier
           ? d - range
           : o.id === vip?.id
             ? d - range * VIP_FIRST
@@ -258,7 +293,7 @@ export class BotCombat extends BotMove {
               ? d - range * VIP_GUARD
               : onMate
                 ? d - range / 2
-                : d;
+                : d);
       if (score < best && !unseen(s, eye, [q.x, q.y + aimedAt(q, 1.2), q.z])) {
         [foe, best] = [o, score];
       }
@@ -299,7 +334,7 @@ export class BotCombat extends BotMove {
       v[2] + (q.vz - v[2]) * k,
     ];
     const pace = arm.paceAt?.(Math.hypot(d, q.y - p.y)) ?? arm.speed;
-    const lead = blade || !pace ? 0 : (this.persona.lead * d) / pace;
+    const lead = blade || !pace ? 0 : (this.leadOf(s) * d) / pace;
     // At his chest, or Persona.head of its shots at his head (the user, 2026-12-09).
     const up = heads(this.id, p.shots, this.persona.head) ? HEAD_AIM * tallOf(q) : aimedAt(q, 1.1);
     const [tx, ty, tz] = [q.x + v[0] * lead, q.y + up + v[1] * lead, q.z + v[2] * lead];
@@ -336,6 +371,10 @@ export class BotCombat extends BotMove {
       return { keys: FORWARD | DASH };
     }
     if (blade) {
+      const own = this.duel(s, foe, d, ready);
+      if (own !== undefined) {
+        return own ? { keys: own, alone: true } : { keys: 0 };
+      }
       const inReach = d < CUTS[CUT.SLASH].reach && Math.abs(q.y - p.y) < HUNT_Y;
       return { keys: ready && inReach && !p.swing ? (this.rnd() < 0.25 ? SPECIAL : FIRE) : 0 };
     }

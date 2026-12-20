@@ -87,6 +87,10 @@ interface Tally {
   redWon: number;
   bossHp: number;
   redDowns: number;
+  /** Red's downs on the throne's phase, in the duel and at the bunker. */
+  downs1: number;
+  downs2: number;
+  downs3: number;
   idle: number;
 }
 
@@ -180,6 +184,9 @@ const play = (n: number): { tally: Tally; ends: Round[]; idlers: string[] } => {
     redWon: 0,
     bossHp: -1,
     redDowns: 0,
+    downs1: 0,
+    downs2: 0,
+    downs3: 0,
     idle: 0,
   };
   const idlers: string[] = [];
@@ -269,7 +276,10 @@ const play = (n: number): { tally: Tally; ends: Round[]; idlers: string[] } => {
       o.flak = s.flak ?? -1;
       if (s.down && !o.down) {
         t.deaths++;
-        t.redDowns += BOSS && p.info.team !== DICTATOR ? 1 : 0;
+        if (BOSS && throne && p.info.team !== DICTATOR) {
+          t.redDowns++;
+          t[(['downs1', 'downs2', 'downs3'] as const)[throne.phase - 1]]++;
+        }
       }
       // Put back at a spawn up: a fall under the kill floor (a respawn after going down is no fall).
       if (!s.down && !o.down && (s.x - o.px) ** 2 + (s.z - o.pz) ** 2 > 20 ** 2) {
@@ -290,7 +300,8 @@ const play = (n: number): { tally: Tally; ends: Round[]; idlers: string[] } => {
       }
       // The Dictator stands seated on his throne and in his bunker.
       const seated = throne?.boss === p.info.id && throne?.phase !== PHASE.SABER;
-      if (s.down || distance2 > 1 || seated) {
+      // Nor is one that shoots or swings.
+      if (s.down || distance2 > 1 || seated || s.shots !== o.shots || s.swing) {
         o.still = k;
       } else if (BOSS && k - o.still === IDLE) {
         t.idle++;

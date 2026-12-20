@@ -3,7 +3,9 @@ import { clear, load, save } from '../../src/client/conquest/store';
 import { attack, begin, targets } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
-import { after, once, roomOf, wonBy } from './run';
+import { enterPalace } from '../../src/client/conquest/palace';
+import { after, afterPalace, once, roomOf, wonBy } from './run';
+import { sample } from './sample';
 import { viewOf } from './view';
 
 describe('once', () => {
@@ -104,5 +106,47 @@ describe('a picked attack, saved when Fight is pressed', () => {
     const next = settle.mock.calls[0][0].c;
     expect(next.taken[fight.pending!.territory]).toBeUndefined();
     expect(next.owners[fight.pending!.territory]).toBe(fight.owners[fight.pending!.territory]);
+  });
+});
+
+describe('the palace fight, through the flow (the user, 2026-12-19)', () => {
+  const memory = () => {
+    const m = new Map<string, string>();
+    return {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+      removeItem: (k: string) => void m.delete(k),
+    };
+  };
+  const open = sample('palace').c!;
+
+  it('opens after the 12th territory: the palace scene leads in, then its briefing', () => {
+    expect(viewOf('map', open)).toBe('done');
+    expect(viewOf('palace', open)).toBe('palace');
+  });
+
+  it('keeps the conquest won after a defeat, a quit or a reload, and offers the retry', () => {
+    const store = memory();
+    // Fight pressed: the try saved before the match.
+    const fighting = enterPalace(open);
+    save(fighting, store);
+    const reloaded = load(store)!;
+    expect(viewOf('palace', reloaded)).toBe('retry');
+    const lost = afterPalace(reloaded, false);
+    expect(lost.view).toBe('retry');
+    expect(lost.c.phase).toBe('done');
+    expect(lost.c.owners).toEqual(open.owners);
+    expect(roomOf(enterPalace(lost.c), 'x')).not.toBe(roomOf(fighting, 'x'));
+  });
+
+  it('shows the victory scene after a win, then the credits, the complete flag saved', () => {
+    const store = memory();
+    const won = afterPalace(enterPalace(open), true, 1);
+    expect(won.view).toBe('victory');
+    save(won.c, store);
+    const back = load(store)!;
+    expect(back.palace?.won).toBe(true);
+    expect(viewOf('credits', back)).toBe('credits');
+    expect(viewOf('map', back)).toBe('victory');
   });
 });

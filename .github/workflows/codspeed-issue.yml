@@ -1,0 +1,59 @@
+name: CodSpeed issue
+
+# When the CodSpeed app reports a performance loss on a master commit (its
+# "CodSpeed Performance Analysis" check run ends in `failure`, as its docs
+# describe for a regression past the threshold), open a high-priority factory
+# issue for the agents (the user, 2026-12-20). Never blocks anything.
+on:
+  check_run:
+    types: [completed]
+
+permissions:
+  contents: read
+  issues: write
+  checks: read
+  pull-requests: read
+
+jobs:
+  issue:
+    name: issue
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.check_run.app.slug == 'codspeed' &&
+      github.event.check_run.conclusion == 'failure' &&
+      github.event.check_run.check_suite.head_branch == 'master'
+    steps:
+      - name: Open the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.check_run.head_sha }}
+          URL: ${{ github.event.check_run.details_url }}
+          SUMMARY: ${{ github.event.check_run.output.summary }}
+          TEXT: ${{ github.event.check_run.output.text }}
+        run: |
+          short="${SHA:0:8}"
+          title="perf: CodSpeed regression on $short"
+          if [ -n "$(gh issue list -R "$REPO" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')" ]; then
+            echo "Issue for $short already open."
+            exit 0
+          fi
+          pulls="$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[] | "#\(.number) \(.title)"')"
+          {
+            echo "CodSpeed reports a performance loss on master commit $SHA."
+            echo
+            echo "- Pull request: ${pulls:-none found}"
+            echo "- CodSpeed report: $URL"
+            echo
+            echo "## CodSpeed summary"
+            echo
+            echo "$SUMMARY"
+            echo
+            echo "$TEXT"
+            echo
+            echo "## Done when"
+            echo
+            echo "- [ ] The regressed benchmarks are back within CodSpeed's threshold of the base on a master run, or the cost is justified in this issue and the user accepts it."
+          } > body.md
+          gh issue create -R "$REPO" --title "$title" --body-file body.md \
+            --label priority:high --label factory --label bug

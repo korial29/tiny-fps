@@ -665,8 +665,9 @@ program and the near-eye tiles. See rule 16 above.
 decode, each map's world build, and the JavaScript of a match frame (runners animated and skinned,
 the own body, the upload copy) and the client's prediction replaying 10 unacknowledged inputs
 (`predict.bench.ts`). The CodSpeed workflow (`.github/workflows/codspeed.yml`) runs them
-in CPU simulation on every pull request and on `master`, and its report on the pull request flags a
-benchmark that got slower against `master` (https://app.codspeed.io/korial29/tiny-fps).
+in CPU simulation on each merge to `master` only, never on a pull request, and never as a required
+check (the user, 2026-12-20). When CodSpeed reports a loss (its check run fails), `codspeed-issue.yml`
+opens a `priority:high` `factory` issue for the agents (https://app.codspeed.io/korial29/tiny-fps).
 
 - `npm run bench` runs them locally with Vitest's own timings; one file with
   `npm run bench -- bench/room.bench.ts`, one benchmark with `-t <test name>`.

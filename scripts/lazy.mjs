@@ -92,6 +92,9 @@ const SHARED = {
   'client/render/pixel/pixel.ts': [
     // PIXEL, the programs' flag the pixel mode turns on (Programs.flag), beside the renderer's own.
     'client/render/programs.ts',
+    // The Options tab's grain (pixelSize()), which the entry reads too: the pictures draw at it
+    // (the user, 2026-12-20).
+    'client/options/pixel.ts',
   ],
 };
 

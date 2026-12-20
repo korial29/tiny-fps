@@ -18,11 +18,13 @@ describe('the Tab button', () => {
       label: '[Tab] FPS — Assault',
       blink: true,
       off: false,
+      aside: false,
     });
     expect(tabState({ ...base, switched: true })).toMatchObject({ blink: false });
     expect(tabState({ ...base, tactics: false, switched: true })).toMatchObject({
       label: '[Tab] Tactics',
       blink: false,
+      aside: true,
     });
   });
 
@@ -44,6 +46,7 @@ describe('the Tab button', () => {
       label: 'No fighter left — reinforce (R)',
       blink: false,
       off: true,
+      aside: false,
     });
     expect(tabState({ ...base, status: 'dying' })).toMatchObject({ off: true, blink: false });
     expect(tabState({ ...base, shown: false }).hidden).toBe(true);

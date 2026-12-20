@@ -154,6 +154,10 @@ const STYLE = `
   pointer-events: none;
   white-space: nowrap;
 }
+#tab.aside {
+  left: calc(50% + 48px);
+  transform: none;
+}
 #tab.blink {
   animation: rts-tab-pulse 1s ease-in-out infinite;
 }

@@ -12,6 +12,8 @@ export interface TabState {
   blink: boolean;
   /** Greyed: Tab does nothing now. */
   off: boolean;
+  /** In the hero's eyes: beside the game's face, which sits bottom centre (page.ts #tab.aside). */
+  aside: boolean;
 }
 
 export const tabState = (o: {
@@ -28,13 +30,15 @@ export const tabState = (o: {
   squad: string;
 }): TabState => {
   if (!o.shown) {
-    return { hidden: true, label: '', blink: false, off: true };
+    return { hidden: true, label: '', blink: false, off: true, aside: false };
   }
+  const aside = !o.tactics;
   if (o.status === 'none') {
-    return { hidden: false, label: 'No fighter left — reinforce (R)', blink: false, off: true };
+    const label = 'No fighter left — reinforce (R)';
+    return { hidden: false, label, blink: false, off: true, aside };
   }
   if (o.status !== 'up') {
-    return { hidden: false, label: 'Hero down', blink: false, off: true };
+    return { hidden: false, label: 'Hero down', blink: false, off: true, aside };
   }
   const fresh = o.sinceTakeover !== undefined && o.sinceTakeover < TAKEOVER_BLINK;
   const label = !o.tactics
@@ -42,7 +46,7 @@ export const tabState = (o: {
     : fresh
       ? `Hero down — [Tab] takes over ${o.squad}`
       : `[Tab] FPS — ${o.squad}`;
-  return { hidden: false, label, blink: !o.switched || fresh, off: false };
+  return { hidden: false, label, blink: !o.switched || fresh, off: false, aside };
 };
 
 /** Draws `s` on the button, touching only what changed (a class put back restarts the pulse). */
@@ -54,7 +58,9 @@ export const drawTab = (el: HTMLElement, s: TabState): void => {
   if (el.classList.contains('blink') !== s.blink) {
     el.classList.toggle('blink', s.blink);
   }
-  if (el.classList.contains('off') !== s.off) {
-    el.classList.toggle('off', s.off);
+  for (const k of ['off', 'aside'] as const) {
+    if (el.classList.contains(k) !== s[k]) {
+      el.classList.toggle(k, s[k]);
+    }
   }
 };

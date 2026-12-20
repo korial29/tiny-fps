@@ -16,11 +16,14 @@ export const DICTATOR = 1;
 export const PHASE = { THRONE: 1, SABER: 2, BUNKER: 3 } as const;
 
 /**
- * The Dictator's health: 15 times a fighter's (HP_MAX), "an enormous lot of health" (the user,
- * 2026-12-19). It is his own pool (Throne.hp), sent in its own snapshot field: a PlayerState's
- * 5 bits of health hold no more than 31.
+ * The Dictator's health: 220 times a fighter's (HP_MAX), "an enormous lot of health" (the user,
+ * 2026-12-19). It is his own pool (Throne.hp), sent in its own snapshot field (16 bits): a
+ * PlayerState's 5 bits of health hold no more than 31. 15 times at first (the main session's
+ * proposal): red's four bots then beat him in 77 to 120 s, the duel over in 10 to 25 s. 220 (the
+ * boss bots' step, 2026-12-20, `npm run botmatch` on the palace, 6 matches): red wins 4 of 6 in
+ * 324 to 556 s, the bunker reached in every match, his health left 26 and 256 in the two lost.
  */
-export const BOSS_HP = 15 * HP_MAX;
+export const BOSS_HP = 220 * HP_MAX;
 
 /** The share of BOSS_HP at or under which he falls back to his bunker (phase 3). */
 export const BUNKER_AT = 0.3;

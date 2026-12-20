@@ -9,7 +9,7 @@ import { ROLE } from '../../src/shared/kit';
  */
 const menu = Object.values(
   import.meta.glob<{ MENU_SHOT?: Shot; MENU_ARMS?: Partial<Record<number, Partial<Shot>>> }>(
-    '../src/client/hud/lobby.ts',
+    '../../src/client/hud/lobby.ts',
     { eager: true },
   ),
 )[0];

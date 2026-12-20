@@ -16,7 +16,7 @@ import { world } from './scene';
  */
 type Strike = (w: typeof world, a: Vec3, b: Vec3, rnd: () => number) => unknown;
 const striking = Object.values(
-  import.meta.glob<{ strike: Strike }>('../src/client/tesla/strike.ts', { eager: true }),
+  import.meta.glob<{ strike: Strike }>('../../src/client/tesla/strike.ts', { eager: true }),
 )[0]?.strike;
 /** A pistol ball's jolt (combat/pistol.ts) and how hard its shot kicks, where the tree has them. */
 const pistol = Object.values(
@@ -24,7 +24,7 @@ const pistol = Object.values(
     ROUND?: { jolt: number };
     joltOf: (p: PlayerState, at: Vec3, d: Vec3, k?: number) => [number, number];
     PUNCH: number;
-  }>('../src/client/combat/pistol.ts', { eager: true }),
+  }>('../../src/client/combat/pistol.ts', { eager: true }),
 )[0];
 const strikeNext = lehmer(11);
 const strikeRnd = () => (strikeNext() / LEHMER) * 2 - 1;

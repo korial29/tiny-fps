@@ -107,7 +107,7 @@ def dot(c, x, y, col, k=1.0):
 
 
 def eye(c, ex, ey, w, hgt, iris, look=0.0, key=-1, lid=0.5, lash='#140a0a', lidcol=None, white='#d8cfc6',
-        squint=0.0, fs=1.0):
+        squint=0.0, fs=1.0, drop=0.0, iris_r=None):
     """One eye, its middle at (ex, ey), w pixels from corner to corner (times `fs`, its turn away
     from us), the opening hgt pixels high at most: an almond, its upper lid a dark line of lashes
     heavier at the outer corner, the lid's lit fold above it (`lidcol`), the white shaded under
@@ -127,8 +127,8 @@ def eye(c, ex, ey, w, hgt, iris, look=0.0, key=-1, lid=0.5, lash='#140a0a', lidc
     wc = hexf(white)
     c[opening] = (wc * (0.45 + 0.5 * sh)[..., None])[opening]
     # The iris and the pupil.
-    ix, iy = ex + look * hw * 0.5, ey - hgt * 0.05
-    ri = hgt * 0.62
+    ix, iy = ex + look * hw * 0.5, ey - hgt * 0.05 + drop
+    ri = hgt * 0.62 if iris_r is None else iris_r
     d = np.hypot(x - ix, y - iy)
     ir = opening & (d < ri)
     t = d / ri
@@ -192,3 +192,116 @@ def quantise_soft(canvas, soft, n=88, dither=0.7, soft_dither=0.25, keep=()):
         better = d < bd
         best[better], bd[better] = k, d[better]
     return Image.fromarray(pal[best].astype(np.uint8))
+
+
+def unit(v):
+    v = np.asarray(v, dtype=float)
+    return v / np.linalg.norm(v)
+
+
+def bump(X, Y, x0, y0, sx, sy, a):
+    return a * np.exp(-(((X - x0) / sx) ** 2 + ((Y - y0) / sy) ** 2))
+
+
+def features(F, Y, soft=1.0):
+    """A face's relief as heights over its own coordinates (F across, -1..1, turning with the face;
+    Y down, the eyes' line at 0, the chin near 1): brow, sockets, cheekbones, the nose's bridge,
+    tip and wings, the lips and the chin. `soft` (under 1) smooths a young face's bones."""
+    h = bump(F, Y, 0, -0.2, 0.5, 0.08, 0.07 * soft)  # the brow ridge
+    for s in (-1, 1):
+        h = h + bump(F, Y, s * 0.36, 0.02, 0.2, 0.1, -0.13 * soft)  # the eye sockets
+        h = h + bump(F, Y, s * 0.36, 0.03, 0.11, 0.05, 0.06)  # the eyeball under the lids
+        h = h + bump(F, Y, s * 0.55, 0.24, 0.17, 0.11, 0.09)  # the cheekbones
+        h = h + bump(F, Y, s * 0.13, 0.38, 0.07, 0.05, 0.07)  # the nose's wings
+        h = h + bump(F, Y, s * 0.27, 0.5, 0.05, 0.14, -0.03 * soft)  # the folds from nose to mouth
+    h = h + bump(F, Y, 0, 0.14, 0.09, 0.22, 0.15)  # the nose's bridge and ridge
+    h = h + bump(F, Y, 0, 0.33, 0.1, 0.07, 0.1)  # its tip
+    h = h + bump(F, Y, 0, 0.53, 0.2, 0.04, 0.05)  # the upper lip
+    h = h + bump(F, Y, 0, 0.635, 0.17, 0.045, 0.07)  # the lower lip
+    h = h + bump(F, Y, 0, 0.7, 0.13, 0.03, -0.03)  # the hollow under it
+    h = h + bump(F, Y, 0, 0.86, 0.2, 0.09, 0.07)  # the chin
+    return h
+
+
+def shade_head(n, light):
+    """A surface's light (normals n): the key's wrapped diffuse, its shine, the rim from behind on
+    the key's side and the cool edge on the other. Returns (diffuse 0..1, shine, rim, cool)."""
+    key = unit(light['key'])
+    wrap = light.get('wrap', 0.25)
+    diff = np.clip((n @ key + wrap) / (1 + wrap), 0, 1)
+    half = unit(key + np.array([0, 0, 1.0]))
+    shine = np.clip(n @ half, 0, 1) ** light.get('gloss', 24)
+    rim = np.clip(n @ unit(light['rim']), 0, 1) ** 3
+    cool = np.clip(n @ unit(light['cool']), 0, 1) ** 3
+    return diff, shine, rim, cool
+
+
+def normals(h, scale):
+    gy, gx = np.gradient(h * scale)
+    n = np.stack([-gx, -gy, np.ones_like(h)], -1)
+    return n / np.linalg.norm(n, axis=-1, keepdims=True)
+
+
+def human_head(c, hd, light, skin, lips, jaw=0.74, soft=1.0, shape_extra=None):
+    """A bare head painted at hd (dictator_hd.Head): its skull and face as one height field, lit
+    by `light` (key, its colour, ambient, rim and cool directions and colours) along the `skin`
+    ramp (dark to light), the lips tinted along `lips`; the jaw `jaw` wide. Returns its mask and
+    the head's normals (for the hair)."""
+    from .dictator_hd import dome
+    X, Y, F = hd.X, hd.Y, hd.F
+    chin = np.clip(Y - 0.3, 0, 9)
+    shape = (np.hypot(X, (Y + 0.15) / 1.12) < 1) | ((np.abs(X) < jaw - chin * 0.42 - chin ** 3 * 0.9) & (Y > -0.2) & (Y < 1.0))
+    if shape_extra is not None:
+        shape |= shape_extra
+    h = dome(X, np.minimum(Y, 0.2)) * 1.0 + features(F, Y, soft) * np.clip(hd.front * 1.4, 0, 1)
+    h = h + np.where(Y > 0.2, -((Y - 0.2) ** 2) * 0.25 - np.abs(X) ** 2 * 0.35 * (Y - 0.2), 0)  # the jaw rounding under
+    n = normals(h, hd.rx * 0.9)
+    diff, shine, rim, cool = shade_head(n, light)
+    ao = np.clip(1 + (h - blur(h, 3)) * 2.0, 0.6, 1.1)
+    s = (light['amb'] + (1 - light['amb']) * diff ** 1.3) * ao
+    col = ramp(s, skin) * np.array(light['key_col'])
+    col += np.array([0.12, 0.02, 0.0]) * (diff * (1 - diff) * 4 * 0.22)[..., None]  # the warm where light turns to shade
+    col += np.array(light['key_col']) * (shine * light.get('oil', 0.18))[..., None]
+    col += np.array(light['rim_col']) * (rim * light.get('rim_k', 0.7))[..., None]
+    col += np.array(light['cool_col']) * (cool * light.get('cool_k', 0.4))[..., None]
+    # The lips: the upper in shade (it faces down), the lower lit, the line between them dark.
+    on = shape & (hd.front > 0.2)
+    lipm = on & (np.abs(F) < 0.2 - 2.2 * np.clip(Y - 0.58, -0.08, 0.08) ** 2 * 0) & (Y > 0.5) & (Y < 0.68)
+    lipm &= np.abs(F) < 0.21 * np.sqrt(np.clip(1 - ((Y - 0.59) / 0.1) ** 2, 0, 1)) + 0.02
+    lc = ramp(s * 0.95, lips) * np.array(light['key_col'])
+    lc += np.array(light['key_col']) * (shine * 0.35)[..., None]
+    k = np.clip(1 - np.abs(F) / 0.22, 0, 1) ** 0.4
+    col[lipm] = col[lipm] * (1 - 0.75 * k[lipm, None]) + lc[lipm] * 0.75 * k[lipm, None]
+    line = on & (np.abs(Y - (0.585 + 0.18 * F ** 2)) < 0.5 / hd.ry) & (np.abs(F) < 0.21)
+    col[line] = col[line] * 0.35
+    c[shape] = col[shape]
+    return shape, n, s
+
+
+def face_marks(c, hd, light, skin, iris, brow, lash='#100808', white='#ddd4cc', look=(0.0, 0.0), eye_w=0.3,
+               eye_h=0.075, squint=0.0, brow_k=0.85, brow_arch=0.04, brow_thick=1.0, key_side=-1, frown=0.0):
+    """The eyes, brows and nostrils over a painted head: each eye `eye_w` of the face wide,
+    `eye_h` of its height open, the lids, the iris (`look`: across in half widths, then down in pixels)
+    its catchlight on the key's side; the brows in `brow`; the nostrils' shade."""
+    for s in (-1, 1):
+        (ex, ey), fs = hd.at(s * 0.36, 0.02)
+        if fs < 0.25:
+            continue
+        w = eye_w * hd.rx
+        eye(c, ex, ey, w, eye_h * hd.ry * 2, iris, look=look[0], key=key_side, lid=0.5, lash=lash, lidcol=skin[3],
+            white=white, fs=fs, squint=squint, drop=look[1], iris_r=w * 0.23)
+        # The brow: hair strokes along an arch, thick at the inner end, thinning out.
+        n = int(w * fs * 1.4) + 3
+        for i in range(n + 1):
+            t = i / n  # 0 at the inner end, 1 at the outer
+            Fb = s * (0.12 + 0.48 * t)
+            (bx, by), fb = hd.at(Fb, -0.19 - brow_arch * math.sin(t * math.pi) * 2 + 0.03 * t + frown * (1 - t) ** 2)
+            thick = brow_thick * (2.2 - 1.4 * t)
+            for j in range(int(math.ceil(thick))):
+                kk = brow_k * min(1.0, thick - j)
+                dot(c, bx, by - j, brow, kk)
+    for s in (-1, 1):  # the nostrils
+        (nx, ny), fs = hd.at(s * 0.08, 0.41)
+        if fs > 0.3:
+            dot(c, nx, ny, skin[0], 0.85)
+            dot(c, nx + s, ny, skin[0], 0.45)

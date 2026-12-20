@@ -38,7 +38,7 @@ PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyok
             ('conquest-lost', conquest_lost), ('the-palace', the_palace),
             ('victory-terran', victory_terran), ('victory-hyoko', victory_hyoko), ('victory-krigare', victory_krigare))
 
-ZOOM = {'dictator': 3, 'intro-terran': 1, 'intro-hyoko': 1, 'intro-krigare': 1, 'advisor-terran': 1, 'advisor-hyoko': 2,
+ZOOM = {'dictator': 3, 'intro-terran': 1, 'intro-hyoko': 1, 'intro-krigare': 1, 'advisor-terran': 1, 'advisor-hyoko': 1,
         'advisor-krigare': 2, 'briefing-assault': 1, 'briefing-frontier': 1, 'briefing-defence': 1, 'briefing-uprising': 1,
         'briefing-raid': 1,
         'conquest-lost': 1, 'the-palace': 1,

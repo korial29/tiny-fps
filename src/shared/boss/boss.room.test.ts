@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { HIGHLINE } from '../map';
-import { MAPS } from '../maps';
+import { mapOf } from '../maps';
 import { canStand, floorAt } from '../physics/collision';
 import { Room } from '../room';
 import type { Player } from '../room/shared';
@@ -201,7 +201,7 @@ describe('the Dictator: phases 2 and 3', () => {
 describe('the Dictator: his lairs', () => {
   it('stands over a floor at each of his places, with room to stand', () => {
     for (const [key, lair] of Object.entries(LAIRS)) {
-      const w = build(MAPS[key]);
+      const w = build(mapOf(key));
       for (const [x, y, z] of [lair.throne, lair.arena, lair.bunker]) {
         expect(floorAt(w, x, z, y + 0.5)).toBe(y);
         expect(canStand({ x, y, z } as never, w)).toBe(true);

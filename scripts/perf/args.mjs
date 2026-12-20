@@ -1,6 +1,7 @@
 // Command line of `npm run perf`.
 export const USAGE = `usage: npm run perf -- [options]       (a real match, headed Chrome, on AC power)
-  --maps all|a,b        the maps (highline, tranquility, landfall, seraphfall; default all)
+  --maps all|a,b        the maps (highline, tranquility, landfall, seraphfall; default all), or the
+                        boss arena palace, named alone and always played in --game boss
   --spots all|a,b       the spots: base, busy, heavy, close, hot (the user's lag spot; not on Highline;
                         default all)
   --target <name>       a targeted run instead of the map sweep: a map (with --at or --cams) or a character
@@ -89,6 +90,11 @@ export const GAME_NAMES = [
   'assault',
 ];
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
+/**
+ * The arenas (src/shared/maps.ts ARENAS): named alone (--maps palace, --target palace), never in
+ * `all`, each played in its own game mode whatever --game says (spots.mjs plan()).
+ */
+export const ARENA_MODES = { palace: 'boss' };
 /** `hot` is the user's own lag spot (2026-12-18), on the maps that have one (not Highline: smooth). */
 /** The spots of a generated map, derived from its world by the page (demo/perf.ts derive()). */
 export const GENERATED_SPOTS = ['over', 'busy'];
@@ -124,11 +130,11 @@ export const parseArgs = argv => {
   return o;
 };
 
-const list = (text, all, what) => {
+const list = (text, all, what, more = []) => {
   const names = !text || text === 'all' ? all : text.split(',');
-  const bad = names.find(n => !all.includes(n));
+  const bad = names.find(n => !all.includes(n) && !more.includes(n));
   if (bad) {
-    throw new Error(`unknown ${what} ${bad}: ${all.join(', ')}`);
+    throw new Error(`unknown ${what} ${bad}: ${[...all, ...more].join(', ')}`);
   }
   return names;
 };
@@ -201,7 +207,7 @@ export const settle = o => {
     throw new Error('--generated plays the map sweep alone: no --target, --monkey or --counters');
   }
   return {
-    maps: list(o.maps, MAP_NAMES, 'map'),
+    maps: list(o.maps, MAP_NAMES, 'map', Object.keys(ARENA_MODES)),
     mapsGiven: o.maps !== undefined && o.maps !== 'all',
     // --hot (2026-12-18, the user: a quick profile of about 10 min): its defaults, under the flags given.
     // A generated map has no hand-made `hot`: its spots are over and busy (spots.mjs).

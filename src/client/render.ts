@@ -23,6 +23,7 @@ import { GRIN } from './soldier/data/runner';
 import { seen } from './render/cells';
 import type { Marks } from './render/pixel/marks';
 import {
+  CROWD_CALM,
   FOV_DEG,
   GLOBE_FROM,
   GLOBE_IN,
@@ -120,6 +121,9 @@ export const createRenderer = (
   let sight = vp;
   /** The pixel mode's take on each frame while it is on: the foes, the camera (render/pixel/marks.ts). */
   let marks: Marks | undefined;
+
+  /** The crowd's state (Renderer.setCrowd()): excitement, its wave's start and the clock's first frame, s. */
+  const stands = { excite: CROWD_CALM, ola: -1e9, t0: undefined as number | undefined };
 
   const place = (depth = false) =>
     placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, depth);
@@ -260,6 +264,12 @@ export const createRenderer = (
         // be refused for its size, and the bodies be drawn from the frame before the first step.
         gl.bindBuffer(gl.ARRAY_BUFFER, B.frameBuf);
         P.fresh();
+      }
+      // The crowd's clock, excitement and wave (Decor.crowd), before the shadow maps it moves in
+      // too: seconds since the first frame, for float32 to keep the sines smooth all match long.
+      if (d.crowd) {
+        stands.t0 ??= now;
+        uni('uniform4f', 'Cw', now - stands.t0, stands.excite, stands.ola - stands.t0, 0);
       }
       // Layer 0: the sun, once; then one layer per mapped light.
       uni('uniform1f', 'Z', -1);
@@ -542,6 +552,10 @@ export const createRenderer = (
     },
     edge: on => (S.keen = on),
     gild: ids => (S.gilded = ids),
+    setCrowd: (excite, ola = -1e9) => {
+      stands.excite = excite;
+      stands.ola = ola;
+    },
     parried: (id, late) => {
       const r = S.runners.get(id);
       if (r) {

@@ -10,7 +10,7 @@ import { isEscortMode } from './vip';
 import { ESCORT_TIME, VIP_DOWNS } from './vip/data';
 import { appointVip } from './room/vip';
 import { isBoss } from './boss';
-import { BOSS_DOWNS, BOSS_TIME } from './boss/data';
+import { BOSS_DOWNS, BOSS_MAP, BOSS_TIME } from './boss/data';
 import { reign } from './room/boss';
 import { isAssault } from './assault';
 import { ASSAULT_TIME } from './assault/data';
@@ -193,7 +193,7 @@ export class Room {
         ? { scoreLimit: OFFICER_DOWNS, timeLimit: ASSASSINATION_TIME }
         : {}),
       ...(isEscortMode(rules) ? { scoreLimit: VIP_DOWNS, timeLimit: ESCORT_TIME } : {}),
-      ...(isBoss(rules) ? { scoreLimit: BOSS_DOWNS, timeLimit: BOSS_TIME } : {}),
+      ...(isBoss(rules) ? { scoreLimit: BOSS_DOWNS, timeLimit: BOSS_TIME, map: BOSS_MAP } : {}),
       ...(isAssault(rules) ? { timeLimit: ASSAULT_TIME } : {}),
       ...rules,
     };

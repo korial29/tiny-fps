@@ -1007,3 +1007,43 @@ describe('--game and --champion (2026-12-19)', () => {
     );
   });
 });
+
+describe('the palace, the boss arena', () => {
+  it('is named alone, never in all, and always played in the boss mode', () => {
+    expect(settle(parseArgs([])).maps).not.toContain('palace');
+    const o = settle(parseArgs(['--maps', 'palace']));
+    expect(o.maps).toEqual(['palace']);
+    const [g] = plan(o);
+    expect(g.mode).toBe('boss');
+    expect(g.spots.map(s => [s.name, s.cam])).toEqual([
+      ['base', 'bunker'],
+      ['busy', 'perf_floor'],
+      ['heavy', 'overview'],
+      ['close', 'perf_stands'],
+      ['hot', 'perf_hot'],
+    ]);
+    // The close spot stages its row of runners on the floor; the busy and hot ones fight.
+    expect(g.spots.find(s => s.name === 'close').runners).toHaveLength(5);
+    expect(eventsIn('attack', g)).toBe(true);
+    expect(plan(settle(parseArgs(['--maps', 'palace', '--game', 'boss'])))[0].mode).toBe('boss');
+    expect(() => settle(parseArgs(['--maps', 'nowhere']))).toThrow(/palace/);
+  });
+
+  it('takes --target palace and --hot on it, each scene moving or fighting', () => {
+    const t = plan(settle(parseArgs(['--target', 'palace', '--spots', 'hot,heavy'])));
+    expect(t.map(g => [g.map, g.mode, g.spots.map(s => s.name)])).toEqual([
+      ['palace', 'boss', ['heavy', 'hot']],
+    ]);
+    const cams = plan(settle(parseArgs(['--target', 'palace', '--cams', 'stands'])));
+    expect(cams[0]).toMatchObject({ map: 'palace', mode: 'boss' });
+    const at = plan(settle(parseArgs(['--target', 'palace', '--at', '0,0,0'])));
+    expect(at[0].mode).toBe('boss');
+    const [hot] = plan(settle(parseArgs(['--hot', '--maps', 'palace'])));
+    expect(hot.spots.map(s => s.name)).toEqual(['hot', 'over', 'floor', 'stands']);
+    for (const s of tourSpots('palace')) {
+      expect(s.move || s.runners?.some(r => r.attack)).toBeTruthy();
+    }
+    // A change to the palace or the boss's client measures the palace.
+    expect(affectedMaps(['src/client/palace/crowd.ts'])).toEqual(['palace']);
+  });
+});

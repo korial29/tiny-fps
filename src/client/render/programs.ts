@@ -99,7 +99,10 @@ export const createPrograms = (
     const sight = !!(flags & VISION);
     // Instances only where the map has them (INSTANCES), its own code for them spliced in.
     const has = (src: string) => (d.instances ? src.replace('\n', '\n#define INSTANCES\n') : src);
-    const vert = has(VERT.replace('//INSTANCE', d.instanced ?? ''));
+    // A crowd's motion (Decor.crowd) only on the map that brings one: elsewhere VERT compiles as before.
+    const vert = has(
+      VERT.replace('//INSTANCE', d.instanced ?? '').replace('//CROWD', d.crowd ?? ''),
+    );
     const frag =
       kind == 'FLAT'
         ? d.city!.flat(FLAT_PIECES, flat!, sight, mirrors(world.def.brushes))

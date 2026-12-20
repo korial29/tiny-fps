@@ -8,12 +8,15 @@ import { SERAPH_SHADER } from '../src/client/seraph-sky/shader';
 import { BARE, fragOf } from '../src/client/render';
 import type { Decor } from '../src/client/render';
 import type { CityGlsl } from '../src/client/render/shader/variants';
+import type { SceneryShader } from '../src/client/render/scenery/types';
 
-const SHADERS = {
+const SHADERS: Record<NonNullable<WorldDef['scenery']>, SceneryShader | undefined> = {
   moon: MOON_SHADER,
   beach: BEACH_SHADER,
   seraph: SERAPH_SHADER,
   city: CITY_SHADER,
+  // The palace brings no shader code of its own: the scene's default sky and fog.
+  palace: undefined,
 };
 
 /** No scenery but the shader code of the chunk that draws the map `def` (render/scenery/decor.ts). */

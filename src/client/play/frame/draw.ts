@@ -54,6 +54,10 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
       progress((s.step = 3));
       return true;
     }
+    // The palace's crowd (boss/crowd.ts), on the frame's own clock as drawn below.
+    if (world.def.scenery === 'palace') {
+      s.crowd(rd, melee.clock(now) / 1000);
+    }
     const painted = rd.frame(
       pov,
       view,

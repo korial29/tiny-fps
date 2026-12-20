@@ -17,7 +17,7 @@ import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
 import { FFA } from '../../shared/deathmatch';
 import { step } from '../../shared/gun';
 import { officerKit } from '../../shared/assassination';
-import { RUN_TICKS, aboardAt, carry, phaseOf } from '../../shared/assault';
+import { RUN_TICKS, aboardAt, bargeSpot, carry, phaseOf } from '../../shared/assault';
 import { man } from '../../shared/assault/gun';
 import type { GunHeat } from '../../shared/assault/gun';
 import { kitOf } from '../../shared/kit';
@@ -95,6 +95,12 @@ export interface Predictor {
    * way a lag behind, has caught up with it.
    */
   rovers(now: number, alpha: number): Rover[];
+  /**
+   * The landing's round tick the barges are drawn at (assault/), fractional: while a barge carries
+   * the own player his own, eased by the last alpha me() took, else the others' at now -
+   * INTERP_DELAY. Undefined outside the landing.
+   */
+  landing(now: number): number | undefined;
   /** The rover the own player is seated in (its index) and his seat (0 the driver's), or undefined on foot. */
   riding(): { rover: number; seat: 0 | 1 } | undefined;
   /** The bunker whose gun the own player holds (its index) and the gun's predicted heat, or undefined. */
@@ -211,6 +217,8 @@ export const createPredictor = (world: World): Predictor => {
    * snapshot and replayed with his inputs, as the host runs them. Undefined off a gun.
    */
   let post: { k: number; g: GunHeat } | undefined;
+  /** The share of a step me() last eased the own player by: the own barge's clock goes with it. */
+  let eased = 0;
   /** The time of the last step, or of the last snapshot when steps carry none. */
   let clock = 0;
   let timed = false;
@@ -333,12 +341,21 @@ export const createPredictor = (world: World): Predictor => {
       return [];
     }
     const { a, b, u } = around(now);
+    // Aboard, the own barge runs on his clock: the others it carries ride on it, on their slots.
+    const def = world.def.assault;
+    const on = boat && def && b.s.assault ? b.s.assault.t : undefined;
     return last.s.players
       .filter(p => p.id !== id)
       .map(p => {
         const pa = a.s.players.find(q => q.id === p.id);
         const pb = b.s.players.find(q => q.id === p.id);
-        return pa && pb ? lerp(state(pa), state(pb), u) : state(pb ?? pa ?? p);
+        const drawn = pa && pb ? lerp(state(pa), state(pb), u) : state(pb ?? pa ?? p);
+        const at = on !== undefined && pb ? aboardAt(def!, pb, on) : undefined;
+        if (at && boat) {
+          const ticks = phaseOf(Math.max(0, boat.t - 1 + eased));
+          Object.assign(drawn, bargeSpot(def!.barges[at[0]], at[1], ticks));
+        }
+        return drawn;
       });
   };
 
@@ -399,6 +416,7 @@ export const createPredictor = (world: World): Predictor => {
       return undefined;
     }
     const t = Math.max(0, Math.min(1, alpha));
+    eased = t;
     const p = lerp(prev, own, t);
     const at = riding();
     const r = at && rovers(clock + t * STEP, t)[at.rover];
@@ -527,6 +545,21 @@ export const createPredictor = (world: World): Predictor => {
     },
 
     others,
+    landing: now => {
+      if (boat) {
+        return Math.max(0, boat.t - 1 + eased);
+      }
+      if (!snaps.at(-1)?.s.assault) {
+        return undefined;
+      }
+      const { a, b, u } = around(now);
+      const [ta, tb] = [a.s.assault?.t, b.s.assault?.t];
+      if (ta === undefined || tb === undefined) {
+        return ta ?? tb;
+      }
+      // A new round between the two snapshots: the later one's clock.
+      return tb >= ta ? ta + (tb - ta) * u : tb;
+    },
     viewTick: view,
     piloting: () => driving() && !!car?.ship,
     rovers,

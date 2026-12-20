@@ -51,6 +51,18 @@ export type Fly = {
   rank?: number;
   /** The runner dressed as another character than the page's (Config's role and body), for this camera. */
   as?: { role?: string; body?: number };
+  /** The landing's round tick the barges are drawn at (CtfScene.landing, assault/barge/): none when absent. */
+  landing?: number;
+  /** The barges' clock runs on from `landing` with the page's (a motion's frames); absent, it stands. */
+  sail?: boolean;
+  /** The camera rides barge [lane, slot]: `eye` and `at` as at `landing`, carried with the slot. */
+  ride?: [number, number];
+  /**
+   * The gun of the landing's bunker `k` (demo/shots-gun.ts): turned `aim` degrees off its seat (yaw
+   * to the left, pitch up), `heat` (0 to 1) of the way to overheating; manned by the page's runner
+   * when `man`, his own eyes on it for an `fp` camera.
+   */
+  gun?: { k: number; aim?: [number, number]; heat?: number; man?: boolean };
 };
 export type Config = {
   map?: string;

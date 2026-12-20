@@ -92,7 +92,7 @@ export const ride = (s: Match, fr: Frame, now: number) => {
   radio.frame(now, others, s.roster, s.colors, s.names, rd, s.you.id);
   // The flags and the bases for the renderer and the lights, and the HUD that goes with them.
   const who = (id: number) => (id == s.you.id ? me : others.find(p => p.id == id));
-  const ctf = s.match && ctfOf(world, s.match, who, lists, s.rackSet);
+  const ctf = s.match && ctfOf(world, s.match, who, lists, s.rackSet, predictor.landing(now));
   // What the live steps did, once: the camera and the sounds read it, the inputs sent do not.
   const hit = predictor.events();
   s.thud = hit.ev & EV.LAND && bruise(hit.fall) ? now : s.thud;

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 // The bunkers' guns on the client (assault/gunpost.ts, issue #961): the prompt of E at a free gun of
 // the own side within reach and none elsewhere, the way off shown for a while after mounting, the
-// held gun's heat bar, and the placeholder drawn at each pivot, turned to its gunner's look.
+// held gun's heat bar, the gun drawn at each pivot, turned to its gunner's look (gun/model.ts), and
+// its gunners as drawn round it, their hands on the grips (gun/rider.ts).
 import { describe, expect, it } from 'vitest';
-import { GUN_HEAT, GUN_REACH } from '../../shared/assault/data';
+import { GUN_BACK, GUN_HEAT, GUN_PITCH, GUN_REACH, GUN_YAW } from '../../shared/assault/data';
 import { gunSpot } from '../../shared/assault/gun';
 import { STRIDE } from '../mesh';
 import { NOBODY } from '../../shared/types';
@@ -13,7 +14,11 @@ import { BEACHHEAD, LANDING } from '../../../test/assault';
 import { OUT_HINT } from '../hud/text';
 import { createGunPost } from './gunpost';
 import { LEAVE_ACT, MAN_ACT, gunAct } from './hint';
-import { gunModel } from './model';
+import { gunModel } from './gun/model';
+import { EYE_IN, NEAR } from './gun/data';
+import { gripsAt, gunEye, gunnerAt, onGun } from './gun/rider';
+import { FAR } from './data';
+import type { Vec3 } from '../mesh';
 
 const SEAT = LANDING.bunkers[0].gun;
 
@@ -77,34 +82,91 @@ describe('the bunkers’ guns: the prompt', () => {
   });
 });
 
-describe('the bunkers’ guns: the placeholder', () => {
-  it('draws both guns near the eye at their pivots, the held one turned to its gunner', () => {
+describe('the bunkers’ guns: the model', () => {
+  const sizeOf = (m: ReturnType<typeof gunModel>) =>
+    m.mount.length + m.yoke.length + m.cradle.length + m.emitters.length + m.vents.length;
+
+  it('draws both guns near the eye at their pivots, near ones in detail, the held one turned to its gunner', () => {
     const post = createGunPost(document.createElement('div'), build(BEACHHEAD));
-    const { base, head, emitters } = gunModel();
-    const one = base.length + head.length + emitters.length;
-    const near: number[] = [];
-    post.draw(near, [0, 2, 0], [], landing());
-    expect(near.length).toBe(2 * one);
-    const far: number[] = [];
-    post.draw(far, [500, 2, 0], [], landing());
-    expect(far).toHaveLength(0);
-    // The held gun turns its barrels to the gunner's look: the first gun's head moves.
+    const [far, near] = [gunModel(0), gunModel(2)];
+    const at: Vec3 = [SEAT[0], SEAT[1], SEAT[2] + 2];
+    const drawn: number[] = [];
+    post.draw(drawn, at, [], landing());
+    const expected = LANDING.bunkers.reduce((n, { gun: [x, y, z] }) => {
+      const d = Math.hypot(x - at[0], y - at[1], z - at[2]);
+      return n + (d > FAR ? 0 : sizeOf(d < NEAR ? near : far));
+    }, 0);
+    expect(drawn.length).toBe(expected);
+    expect(drawn.length).toBeGreaterThan(sizeOf(near) - 1);
+    const none: number[] = [];
+    post.draw(none, [500, 2, 0], [], landing());
+    expect(none).toHaveLength(0);
+    // The held gun turns its cradle to the gunner's look; its mount on the sill stays.
     const turned: number[] = [];
     post.draw(
       turned,
-      [0, 2, 0],
+      at,
       [body(0, { id: 7, yaw: SEAT[3] + 0.6, pitch: 0.2 })],
       landing({ gunner: 7 }),
     );
-    const span = [base.length, base.length + head.length];
-    expect(turned.slice(...span)).not.toEqual(near.slice(...span));
-    expect(turned.slice(0, 3)).toEqual(near.slice(0, 3));
+    const cradle = [
+      near.mount.length + near.yoke.length,
+      near.mount.length + near.yoke.length + near.cradle.length,
+    ];
+    expect(turned.slice(...cradle)).not.toEqual(drawn.slice(...cradle));
+    expect(turned.slice(0, near.mount.length)).toEqual(drawn.slice(0, near.mount.length));
   });
 
-  it('keeps the placeholder to a few thousand vertices a gun', () => {
-    const { base, head, emitters } = gunModel();
-    const n = (base.length + head.length + emitters.length) / STRIDE;
-    expect(n).toBeGreaterThan(500);
-    expect(n).toBeLessThan(4000);
+  it('keeps each level to its budget, the far one under half the near', () => {
+    const [far, near] = [gunModel(0), gunModel(2)].map(m => sizeOf(m) / STRIDE);
+    expect(near).toBeLessThan(22000);
+    expect(far).toBeLessThan(near / 2);
+    expect(far).toBeGreaterThan(800);
+  });
+});
+
+describe('the bunkers’ guns: the gunner as drawn', () => {
+  it('puts the gunner round the pivot with the gun’s yaw, empty-handed, and the own one by his prediction', () => {
+    const post = createGunPost(document.createElement('div'), build(BEACHHEAD));
+    const me = body(0, { id: 3, yaw: SEAT[3] + 0.5, rifled: true });
+    const other = body(0, { id: 4 });
+    const [a, b] = post.mount([me, other], landing({ gunner: 4 }), 3, {
+      k: 0,
+      heat: 0,
+      hot: false,
+    });
+    expect(a.gun).toBe(0);
+    expect(a.rifled).toBe(false);
+    const feet = gunnerAt(SEAT, me.yaw);
+    expect([a.x, a.z]).toEqual([feet[0], feet[2]]);
+    expect(Math.hypot(a.x - SEAT[0], a.z - SEAT[2])).toBeCloseTo(GUN_BACK, 6);
+    // The other gunner is on the snapshot's gun; nobody on a gun is left as he is.
+    expect(b.gun).toBe(0);
+    const free = post.mount([other], landing(), 3, undefined);
+    expect(free[0]).toBe(other);
+  });
+
+  it('leans the own eye in behind the slot and keeps the grips in an arm’s bent reach', () => {
+    const post = createGunPost(document.createElement('div'), build(BEACHHEAD));
+    const held = { k: 0, heat: 0, hot: false };
+    for (const [dy, p] of [
+      [0, 0],
+      [GUN_YAW, -GUN_PITCH],
+      [-GUN_YAW, GUN_PITCH],
+    ]) {
+      const yaw = SEAT[3] + dy;
+      const eye = post.eye(held, yaw, p)!;
+      const want = gunEye(SEAT, yaw, p);
+      expect(eye).toEqual(want);
+      // A shoulder 0.2 m out and 0.22 m under the eye (a man's), the grip 0.25 to 0.62 m from it (a man’s shoulder to fist is about 0.65).
+      for (const [i, grip] of gripsAt(SEAT, yaw, p).entries()) {
+        const out = i ? 1 : -1;
+        const shoulder = onGun(SEAT, yaw, 0, [out * 0.19, EYE_IN[1] - 0.22, EYE_IN[2] + 0.05]);
+        const d = Math.hypot(...[0, 1, 2].map(k => grip[k] - shoulder[k]));
+        expect(d).toBeGreaterThan(0.25);
+        expect(d).toBeLessThan(0.62);
+      }
+    }
+    expect(post.eye(undefined, 0, 0)).toBeUndefined();
   });
 });

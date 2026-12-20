@@ -96,12 +96,20 @@ import {
 } from './data/pose';
 import { brushOf } from '../gait/wallrun';
 import { ON } from './data/left-hand';
+import { EYE_IN, HANDS } from '../assault/gun/data';
+import { GUN_ELBOW, GUN_KNUCKLES, GUN_PALM } from '../gait/data/gun';
 import { SPRINT_SWAY } from './data/aim';
 import { FIRE_KEY } from '../hunter/data/computer';
 import { DISC_CURL } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
 import { RAKE_BACK as RAKE_END_T, RAKE_ROLL, SPREAD, VIEW_PAW } from '../xeno/swipe/data';
 
+/** The right fist on its grip in the gunner's view (right, up, ahead of the eye); the left's mirrored. */
+const GUN_VIEW: Vec3 = [
+  HANDS[1][0] - EYE_IN[0],
+  HANDS[1][1] - EYE_IN[1] - GUN_KNUCKLES[1] * GUN_PALM,
+  EYE_IN[2] - HANDS[1][2] + GUN_KNUCKLES[2] * GUN_PALM,
+];
 /** The own view's swipe hands (rakeHands()), written each frame; none when no swipe plays. */
 const RAKED = [0, 0, 0, 0];
 const NO_RAKE = [0, 0, 0, 0];
@@ -340,6 +348,13 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
       taken +
     (GUARD_CURL + TUCK_CURL * tucked - curl) * guard +
     (READ_CURL - curl) * reading;
+  // At a bunker's gun the fists close round its spade grips (assault/gun/): the eye rides with its
+  // cradle, so they lie at one place in the view.
+  const gunned = st.gait.mount;
+  if (gunned > ON) {
+    h = mix(h, GUN_VIEW, gunned);
+    st.curls[(sd + 1) / 2] += (GRIP_CURL - st.curls[(sd + 1) / 2]) * gunned;
+  }
   let to = add(eye, stroke([h[0] * sd, h[1], h[2]]));
   // The right hand over the wrist computer, its fingers on the fire key: pressed in the first
   // 4 ticks of the cannon's 15 between shots (`cool`), let go over the next 6, else hovering
@@ -376,6 +391,9 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   }
   if (ledge > ON) {
     bend = unit(mix(bend, ledgeBend(st, sd, r), ledge));
+  }
+  if (gunned > ON) {
+    bend = unit(mix(bend, stroke([GUN_ELBOW[0] * sd, GUN_ELBOW[1], -GUN_ELBOW[2]]), gunned));
   }
   const off = sd > 0 && slip ? along([0, 0, 0], turn(slip), st.hold) : undefined;
   reach(q, s, arm, to, bend, false, off);
@@ -433,6 +451,13 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     // The back of the hand along the gun's right, the fingers around the grip.
     const rot = frame(turn(ga[0]), turn(fh));
     q.rot[arm + 2] = slerp(q.rot[arm + 2], mul(inv(solve(q).rot[J.FOREARM_R]), rot), st.hold);
+  }
+  if (gunned > ON) {
+    // Round the gun's upright spade grip, as in the third person (gait/reach.ts): the back of the
+    // hand to the gun's right, the knuckles ahead and a little down, so the fist wraps the handle
+    // and its thumb lies over the trigger bar instead of showing the view a flat block.
+    const rot = frame(turn([1, 0, 0]), unit(turn([0, GUN_KNUCKLES[1], -GUN_KNUCKLES[2]])));
+    q.rot[arm + 2] = slerp(q.rot[arm + 2], mul(inv(solve(q).rot[arm + 1]), rot), gunned);
   }
   if (reading > ON) {
     // The forearm rolled so that the bracer's back, its local -x, faces up and toward the eye,

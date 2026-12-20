@@ -46,6 +46,7 @@ import { SHIFT, SHRUG } from './fidget';
 import type { State } from './state';
 import type { Foot } from './types';
 import { reach } from './reach';
+import { GUN_ALIVE, GUN_DROP, GUN_KNEE, GUN_LEAN } from './data/gun';
 import { wallRow, wallTwist } from './wallrun';
 import { slideTwist } from './slide';
 import { leapPose, leapRow } from './leap';
@@ -350,6 +351,18 @@ export const build = (me: State) => {
       const t = 0.3 * ride * clamp(arc(me.yaw, me.look), -1.3, 1.3);
       [J.SPINE, J.CHEST].forEach(j => (rot[j] = mul(rot[j], axis(Y, t))));
     }
+  }
+  const gunned = me.gun ? me.mount : 0;
+  if (gunned > 0.002 && me.gun) {
+    // At a bunker's gun: leaned in over its grips, more as the barrels go down, the hips a little
+    // back and down; a slow breath through the chest keeps the held aim alive. The hands go on
+    // the grips in `reach`, the head keeps the look.
+    const bend = (GUN_LEAN.bend - GUN_LEAN.down * me.gun.pitch) * gunned;
+    const breath = GUN_ALIVE.sway * gunned * Math.sin(TAU * GUN_ALIVE.hz * me.time + me.who[1] * 5);
+    rot[J.SPINE] = mul(rot[J.SPINE], axis(X, -bend * GUN_LEAN.spine));
+    rot[J.CHEST] = mul(rot[J.CHEST], axis(X, -bend * (1 - GUN_LEAN.spine) + breath));
+    rot[J.PELVIS] = mul(rot[J.PELVIS], axis(X, -GUN_KNEE * 0.3 * gunned));
+    me.out.hips[1] -= GUN_DROP * gunned;
   }
   // The ledge's pelvis under the top, and the hang kept alive (ledge.ts). The hands go on the top in `reach`.
   ledgeHips(me, sw(MOVE.HANG), sw(MOVE.CLIMB));

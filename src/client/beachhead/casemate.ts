@@ -3,17 +3,16 @@
 // at the back onto the passage up to the trench, sandbag wings each side of the front. In plan a
 // superellipse, round at the front and squarer at the back, over the ghost boxes of
 // shared/beachhead/works.ts casemate(); its walls swept with bevelled edges, its roof a rounded lid.
-// Large surfaces: TEX.CONCRETE. The gun on its pivot is the weapon's own model (not here): only its
-// pedestal.
+// Large surfaces: TEX.CONCRETE. The gun on its pivot, and its mount bolted to the sill, are the
+// weapon's own model (assault/gun/, not here).
 import { BUNKERS, CASEMATE } from '../../shared/beachhead/frame';
 import { FLOORS, gy } from '../../shared/beachhead/ground';
-import { along, GUN, WING, wingTop, wingsOf } from '../../shared/beachhead/works';
+import { along, WING, wingTop, wingsOf } from '../../shared/beachhead/works';
 import type { Vec3 } from '../mesh';
-import { rod } from '../shape/lathe';
 import { skin } from '../shape/sweep';
 import { pow } from '../shape/vec';
 import { band } from './band';
-import { CONCRETE, SOD, STEEL } from './data';
+import { CONCRETE, SOD } from './data';
 import { concrete, flat } from './paint';
 
 /** The front's roundness (a superellipse's exponent: 1 an ellipse, less squarer), and metres between two points of a straight. */
@@ -124,9 +123,6 @@ const casemate = (o: number[], bx: number, bz: number, f: number) => {
     .filter(([, z]) => Math.abs(z - bz) < hz + 0.4)
     .map(([x, z]): [number, number] => [x - (visor + wall / 2) / 2 - 0.05, z]);
   band(o, brow, (visor + wall / 2) / 2 + 0.05, () => [y1 - CASEMATE.brow, y1], paint);
-  // The gun's pedestal in the slit: the gun itself is the weapon's model.
-  const gx = x0 + GUN.back;
-  rod(o, 1, [gx, f, bz], [gx, f + GUN.up - 0.15, bz], [1, 0, 0], 0.14, STEEL);
   // The lips, low concrete splayed out from the front's corners at the berm's grass foot.
   for (const [j, w] of wingsOf(bx, bz).entries()) {
     const pts = along(w, 0.5);

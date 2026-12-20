@@ -60,8 +60,11 @@ const SHARED = {
   // The landing's bunker guns (issue #961): the guns' numbers and the snapshot's types, which the
   // host's room and the predictor read in the entry; the kit's hub (mesh.ts) and its glow
   // (flag/flag.ts), which the renderer draws with; the prompt's time (hud/text.ts OUT_HINT), which
-  // the rovers' prompt reads.
+  // the rovers' prompt reads; the piece store and the quaternion maths, which the renderer draws
+  // the rigid parts with (render/store.ts, shape/vec.ts), the model's parts being stored there.
   'client/assault/gunpost.ts': [
+    'client/render/store.ts',
+    'client/shape/vec.ts',
     'shared/assault/data.ts',
     'shared/types.ts',
     'client/mesh.ts',

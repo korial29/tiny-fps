@@ -27,7 +27,10 @@ export const ctfOf = (
   who: (id: number) => PlayerState | undefined,
   { bases, racks, blades, rails, rifles, flaks, rockets }: TeamLists,
   rackSet: RackSet,
+  /** The landing's round tick the barges are drawn at (Predictor.landing()). */
+  landing?: number,
 ) => ({
+  landing,
   bases,
   flags: flagDraws(match.flags, bases, who),
   zone: zoneHeld(match.zone),

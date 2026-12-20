@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { RUN_TICKS, WAVE_TICKS, bargeSpot } from '../../../shared/assault';
+import { SLOTS } from '../../../shared/assault/data';
+import { BEACHHEAD } from '../../../shared/beachhead/level';
+import { STRIDE } from '../../mesh';
+import { DECK_SLACK, HULL, PIVOT } from './data';
+import { frameOf, kitOf } from './draw';
+import { barges } from './motion';
+import type { BargePose } from './motion';
+
+const LANES = BEACHHEAD.assault!.barges;
+
+/** The corners of a barge's footprint on the water, inflated by `m` metres. */
+const footprint = (p: BargePose, m: number) => {
+  const { world } = frameOf({ ...p, pitch: 0, roll: 0 });
+  return [
+    [-2 - m, -m],
+    [2 + m, -m],
+    [2 + m, HULL.stern + m],
+    [-2 - m, HULL.stern + m],
+  ].map(([x, z]) => world([x, 0, z]));
+};
+
+/** Two convex footprints overlap (separating axes on their edges). */
+const overlap = (a: number[][], b: number[][]) =>
+  [a, b].every(poly =>
+    poly.every((p, i) => {
+      const q = poly[(i + 1) % poly.length];
+      const [nx, nz] = [q[2] - p[2], p[0] - q[0]];
+      const span = (s: number[][]) => s.map(v => v[0] * nx + v[2] * nz);
+      const [sa, sb] = [span(a), span(b)];
+      return Math.max(...sa) >= Math.min(...sb) && Math.max(...sb) >= Math.min(...sa);
+    }),
+  );
+
+describe('the landing barges', () => {
+  it('draws the deck under the carried feet all the run, within DECK_SLACK', () => {
+    let most = 0;
+    for (let t = 0; t <= RUN_TICKS; t += 0.25) {
+      const running = barges(LANES, t).filter(p => p.running || t >= RUN_TICKS);
+      LANES.forEach((lane, k) => {
+        const p = running.find(q => q.lane === k)!;
+        const { world } = frameOf(p);
+        SLOTS.forEach(([across, back], s) => {
+          const feet = bargeSpot(lane, s, t);
+          const deck = world([across, 0, back]);
+          most = Math.max(
+            most,
+            Math.abs(deck[1] - feet.y),
+            Math.hypot(deck[0] - feet.x, deck[2] - feet.z),
+          );
+        });
+      });
+    }
+    expect(most).toBeLessThanOrEqual(DECK_SLACK);
+  });
+
+  it('puts the deck at the carry floor and the bow at the lane point at the grounding', () => {
+    const p = barges(LANES, RUN_TICKS).find(q => q.lane === 1)!;
+    const bow = frameOf({ ...p, pitch: 0, roll: 0 }).world([0, 0, 0]);
+    expect(bow[0]).toBeCloseTo(LANES[1].to[0], 5);
+    expect(bow[1]).toBeCloseTo(LANES[1].to[1], 5);
+    expect(PIVOT).toBeGreaterThan(SLOTS[0][1]);
+  });
+
+  it('hands the barge backing off over to the next wave but one with no jump', () => {
+    const t = 2 * WAVE_TICKS;
+    const before = barges(LANES, t - 1e-3).filter(p => !p.running && p.at[0] < 0);
+    const after = barges(LANES, t).filter(p => p.running);
+    LANES.forEach((_, k) => {
+      const [a, b] = [before.find(p => p.lane === k)!, after.find(p => p.lane === k)!];
+      expect(Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2])).toBeLessThan(0.05);
+      expect(Math.abs(Math.sin((a.yaw - b.yaw) / 2))).toBeLessThan(1e-3);
+      expect(Math.abs(a.roll - b.roll) + Math.abs(a.pitch - b.pitch)).toBeLessThan(2e-3);
+    });
+  });
+
+  it('keeps the barge backing off clear of the one running in, and of the other lanes', () => {
+    for (let t = WAVE_TICKS; t < 2 * WAVE_TICKS; t += 2) {
+      const all = barges(LANES, t);
+      for (let i = 0; i < all.length; i++) {
+        for (let j = i + 1; j < all.length; j++) {
+          expect(overlap(footprint(all[i], 0.5), footprint(all[j], 0.5)), `tick ${t}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('builds fewer vertices far than near', () => {
+    const counts = ([0, 1, 2] as const).map(l => {
+      const k = kitOf(l);
+      return (k.hull.length + k.ramp.length + 2 * k.turret.length) / STRIDE;
+    });
+    expect(counts[0]).toBeLessThan(counts[1]);
+    expect(counts[1]).toBeLessThan(counts[2]);
+    expect(counts[2]).toBeLessThan(40000);
+  });
+});

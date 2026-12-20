@@ -67,6 +67,8 @@ import { DOM_SHOT, createChampion } from './shots-champion';
 import { RANK_MAX } from '../src/shared/rank/data';
 import { pinOf } from './shots-pins';
 import { TICK_HZ } from '../src/shared/constants/core';
+import { bargeSpot, phaseOf } from '../src/shared/assault';
+import { createGunShots } from './shots-gun';
 import { eyeHeight, move as physics } from '../src/shared/physics';
 import { onWire } from '../src/shared/protocol/input';
 import { step as weapon } from '../src/shared/gun';
@@ -154,6 +156,8 @@ const mapDef =
             : MAPS[mapKey];
 const world = played ? withKit(yard, mapDef) : build(mapDef);
 const rd = createRenderer(canvas, world, await decor(world.def));
+/** The landing's bunker guns (Fly.gun), on a map with its places. */
+const guns = world.def.assault && createGunShots(world);
 if (cfg.pixel) {
   // In place before the page says it is ready. A tree from before the mode has no such call.
   await (rd as Partial<typeof rd>).pixel?.(true);
@@ -235,6 +239,10 @@ const strikeNext = lehmer(11);
 const strikeRnd = () => (strikeNext() / LEHMER) * 2 - 1;
 /** The last reset's fields and speed: a camera that dresses another character (Fly.as) resets again. */
 let last: [Record<string, number | boolean>, number] = [{}, 0];
+/** The landing's round tick a camera draws the barges at: its own, run on by the clock with `sail`. */
+const landingOf = (cam: Fly) =>
+  cam.landing === undefined ? undefined : cam.landing + (cam.sail ? elapsed * TICK_HZ : 0);
+
 const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   last = [set, speed];
   [turnedYaw, turnedPitch, since, sway, elapsed, ola] = [0, 0, 0, createSway(), 0, undefined];
@@ -563,13 +571,21 @@ const step = (cam: Cam & Fly) => {
     if (!own) {
       throw new Error('reset() makes his body');
     }
-    own.update(me, dt, feel.kick, w / h);
+    // Manning a bunker's gun (Fly.gun): his body round it, his eye behind its slot.
+    const manned = cam.gun?.man && guns ? cam.gun : undefined;
+    if (manned) {
+      guns!.seat(me, manned);
+    }
+    own.update(manned ? guns!.drawn(me, manned) : me, dt, feel.kick, w / h);
     eye = [me.x, me.y + eyeHeight(me), me.z];
     if (cam.fp.turn) {
       turning();
     }
     look = me.yaw + turnedYaw;
     pitch = cam.fp.pitch + turnedPitch;
+    if (manned) {
+      [eye, look, pitch] = guns!.eye(manned);
+    }
     fov = cam.fp.fov;
     // The hands' inertia as a match draws it (Effects.hand), unless turned off for a still reference.
     if (cam.fp.sway !== false) {
@@ -619,8 +635,26 @@ const step = (cam: Cam & Fly) => {
     ];
     outside = kill.k > 0.2;
   } else if ('eye' in cam) {
-    eye = cam.eye;
-    const [dx, dy, dz] = [cam.at[0] - eye[0], cam.at[1] - eye[1], cam.at[2] - eye[2]];
+    if (cam.gun?.man && me && guns) {
+      guns.seat(me, cam.gun);
+    }
+    // Aboard a barge (Fly.ride): the eye goes with its slot, `eye` and `at` as at its round tick.
+    const rode = cam.ride ? landingOf(cam) : undefined;
+    const deck = rode !== undefined && world.def.assault;
+    const on = deck && bargeSpot(deck.barges[cam.ride![0]], cam.ride![1], phaseOf(rode!));
+    const by =
+      on && cam.landing !== undefined
+        ? (() => {
+            const was = bargeSpot(deck.barges[cam.ride![0]], cam.ride![1], phaseOf(cam.landing));
+            return [on.x - was.x, on.y - was.y, on.z - was.z];
+          })()
+        : [0, 0, 0];
+    eye = [cam.eye[0] + by[0], cam.eye[1] + by[1], cam.eye[2] + by[2]];
+    const [dx, dy, dz] = [
+      cam.at[0] + by[0] - eye[0],
+      cam.at[1] + by[1] - eye[1],
+      cam.at[2] + by[2] - eye[2],
+    ];
     look = Math.atan2(-dx, -dz);
     pitch = Math.atan2(dy, Math.hypot(dx, dz));
     fov = cam.fov;
@@ -658,16 +692,22 @@ const step = (cam: Cam & Fly) => {
     eye,
     look,
     pitch,
-    [...(me && !first ? [me] : []), ...(foe ? [foe] : []), ...leech(), ...riser()],
+    [
+      ...(me && !first ? [cam.gun?.man && guns ? guns.drawn(me, cam.gun) : me] : []),
+      ...(foe ? [foe] : []),
+      ...leech(),
+      ...riser(),
+    ],
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
     cfg.zap ? tracer.lights() : [],
     first && !('fp' in cam && cam.fp.bare) ? own : undefined,
-    undefined,
+    // The landing's barges at the camera's round tick (Fly.landing): none without it.
+    cam.landing === undefined ? undefined : { bases: [], flags: [], landing: landingOf(cam) },
     cam.fly && me ? (flying(cam.fly) as never) : cfg.zap ? tracer : sparks,
     cfg.park ? park(world) : undefined,
     undefined,
-    undefined,
+    cam.gun && guns ? guns.more(cam.gun, () => eye, me) : undefined,
     { width: w, height: h, now },
   );
   if (champion && foe) {

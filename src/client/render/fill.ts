@@ -64,7 +64,7 @@ export interface Fill {
     tracer: Tracer | undefined,
     rovers: Rover[],
     self: PlayerState | undefined,
-    more: ((v: Out) => void) | undefined,
+    more: ((v: Out, pieces: Pieces) => void) | undefined,
     now: number,
     dt: number,
     prints: Prints | undefined,
@@ -85,6 +85,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const dust = arms.createDust();
   // Seraphfall's embers and feathers (seraph-sky/motes.ts), which its chunk brings.
   const motes = d.motes?.(world.def);
+  // The landing's barges (assault/barge/), which its map's chunk brings.
+  const sail = d.barges?.(world.def);
   const rgb = createRgb();
   // Only the city has traffic (city/traffic.ts), which Highline's chunk brings.
   const drive = (world.def.scenery ? undefined : d.traffic?.(world.def)) ?? (() => {});
@@ -168,7 +170,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       ctf?.vests?.forEach(at => vest(v, at, now, pieces));
       ctf?.furies?.forEach(at => fury(v, at, now));
       ctf?.plates?.forEach(at => plate(v, at, now, pieces));
-      more?.(v);
+      more?.(v, pieces);
       // The rovers, then the ships: of each kind the first half of the map's are red's, the others
       // blue's. The wheels turn by the way the rover went along its nose since the last frame.
       const cars = rovers.filter(r => !r.ship);
@@ -203,6 +205,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       dust.update(cars, world, dt, eye);
       dust.draw(v);
       motes?.(v, eye, fwd, now);
+      sail?.(v, eye, fwd, ctf?.landing, now, pieces);
       // A carried flag is strapped to its carrier's chest.
       const chests = new Map<number, [Vec3, Quat]>();
       const own = colors.get(body?.id ?? self?.id ?? -1);

@@ -139,6 +139,21 @@ export type Decor = {
    */
   crowd?: string;
   motes?: (def: Pick<WorldDef, 'fires'>) => (out: Out, eye: Vec3, fwd: Vec3, now: number) => void;
+  /**
+   * The drawer of the landing's barges (assault/barge/draw.ts), which the landing's map's chunk
+   * brings: each frame at the round's tick `t` (CtfScene.landing; none drawn without it) and the
+   * frame's time `now` (s), its rigid parts as `pieces` of the store.
+   */
+  barges?: (
+    def: Pick<WorldDef, 'assault'>,
+  ) => (
+    out: Out,
+    eye: Vec3,
+    fwd: Vec3,
+    t: number | undefined,
+    now: number,
+    pieces?: Pieces,
+  ) => void;
 };
 /** What Highline's chunk brings to a map drawn as the city (townly()): see highline.ts. */
 export interface City {

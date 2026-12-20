@@ -1,7 +1,9 @@
 import { wallGoals } from './wallrun';
 import type { Goal } from './wallrun';
 import type { Vec3 } from '../mesh';
-import { cross, dot } from '../mesh';
+import { basis, cross, dot } from '../mesh';
+import { gripsAt } from '../assault/gun/rider';
+import { GUN_ELBOW, GUN_KNUCKLES, GUN_PALM } from './data/gun';
 import type { Quat } from '../rig';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import { arms } from '../weapons/kit';
@@ -174,6 +176,22 @@ export const reach = (me: State) => {
             ],
       );
     }
+  }
+  const gun = me.gun;
+  if (gun && me.mount > 0.002) {
+    // At a bunker's gun: each fist round its spade grip, the knuckles out, the elbows out and down.
+    const [r, u, f] = basis(gun.yaw, gun.pitch);
+    const G = ([x, y, z]: Vec3): Vec3 => lin(lin(r, x, u, y), 1, f, -z);
+    const fist = frame(G(X), unit(G(GUN_KNUCKLES)));
+    gripsAt(gun.seat, gun.yaw, gun.pitch).forEach((at, i) =>
+      goals.push([
+        hand(i ? 1 : -1),
+        me.mount,
+        lin(at, 1, G(GUN_KNUCKLES), -GUN_PALM),
+        G([(i ? 1 : -1) * GUN_ELBOW[0], GUN_ELBOW[1], GUN_ELBOW[2]]),
+        fist,
+      ]),
+    );
   }
   goals.forEach((goal, g) => {
     const [j, k, , h] = goal;

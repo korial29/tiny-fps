@@ -30,6 +30,9 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
   } = s;
   const { me, pov, view, pitch, spy, visible, lens, ctf, third, shown, k, dt, st } = fr;
   const { width, height, car, rovers, others, driving } = fr;
+  const held = predictor.gunning();
+  const mount = (bodies: typeof visible) =>
+    s.guns?.mount(bodies, s.match?.assault, s.you.id, held) ?? bodies;
   // A message for the title screen (no WebGL, a closed connection, a full room) ends the loading.
   if (s.msg && s.step < STEPS.length) {
     progress((s.step = STEPS.length));
@@ -62,7 +65,8 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
       pov,
       view,
       pitch,
-      spy ? visible.filter(p => p !== spy) : visible,
+      // A bunker's gunners round their guns, their hands on the grips (assault/gunpost.ts).
+      mount(spy ? visible.filter(p => p !== spy) : visible),
       s.colors,
       lens,
       [
@@ -77,8 +81,8 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
       tracer,
       shown,
       // Not while the camera is still in the head: it would see the inside of it.
-      k > 0.2 || spy ? me : undefined,
-      v => {
+      k > 0.2 || spy ? me && mount([me])[0] : undefined,
+      (v, pieces) => {
         doors.draw(v, pov, dt);
         melee.draw(v, visible);
         // A button his side may no longer arm (the user, 2026-12-11: it serves once) is drawn
@@ -95,7 +99,9 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
         );
         wrecks.draw(v);
         // The landing's bunker guns, turned to their gunners (assault/gunpost.ts).
-        s.guns?.draw(v, pov, me ? [me, ...others] : others, s.match?.assault);
+        // The own gun on his look as the camera has it, not a tick behind (play/frame/camera.ts).
+        const own = me && held ? { ...me, yaw: ctl.yaw, pitch: ctl.pitch } : me;
+        s.guns?.draw(v, pov, own ? [own, ...others] : others, s.match?.assault, pieces);
         // Its shell fire: the mark of the shell coming and the round's craters (assault/shells/).
         s.shells?.draw(v, pov, now);
       },

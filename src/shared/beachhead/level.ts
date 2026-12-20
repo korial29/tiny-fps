@@ -63,8 +63,8 @@ const BLUE: TeamDef = {
 /** The landing's places (assault/types.ts). */
 const ASSAULT: AssaultDef = {
   barges: LANES.map(z => ({
-    from: [FRAME.sea, FRAME.water, z],
-    to: [FRAME.ground, FRAME.water, z],
+    from: [FRAME.sea, FRAME.water + FRAME.deck, z],
+    to: [FRAME.ground, FRAME.water + FRAME.deck, z],
   })),
   bunkers: BUNKERS.map(([bx, bz], k) => ({
     // Inside and round the casemate.

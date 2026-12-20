@@ -24,6 +24,10 @@ export const FRAME = {
   rear: 176,
   wide: 120,
   water: 0,
+  // The barges' well deck over the water, where the carried stand (BargeLane's height): the drawn
+  // hull's freeboard (client/assault/barge/), and clear of Landfall's sea sheet (LIFT 0.05 m),
+  // which would flood the well were the deck at the waterline (the sculptor, 2026-12-19).
+  deck: 0.3,
 };
 /** The middle of the beach along z: the middle gully, the command post. */
 export const MID = FRAME.wide / 2;

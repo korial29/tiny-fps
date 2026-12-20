@@ -48,6 +48,7 @@ export const installView = (o: {
       drawBuildings(
         v,
         tactics.points().map(p => p.owner),
+        m.site,
       );
     }
     const me = m.human()?.state;

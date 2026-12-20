@@ -8,6 +8,7 @@ import {
   CABINET,
   CRATES,
   DECK,
+  GENSET,
   GENSET_ON,
   GENSET_OUT,
   MAST,
@@ -47,32 +48,34 @@ export const steps = (): Box[] => {
   }).flat();
 };
 
-/** Every box of the three buildings. */
-export const boxes = (): Box[] => [
-  MAST,
-  SHED,
-  CABINET,
-  GENSET_ON,
-  GENSET_OUT,
-  ...STACKS,
-  ...TRANSFORMERS,
-  ...YARD,
-  DECK,
-  ...steps(),
-  TANK,
-  ...CRATES,
-  SOCK_POST,
-];
+/**
+ * Each building's boxes, A, B, C: on Highline (`form` -1), B's on the dais, its far end and yard
+ * on the plaza; else in that form on a generated Highline's flat floor (site/data.ts FORMS): B's
+ * genset whole, with its switchgear (0) or without (1); C with its tank (0) or without (1).
+ */
+export const boxesOf = (i: number, form = -1): Box[] =>
+  i === 0
+    ? [MAST, SHED, CABINET]
+    : i === 1
+      ? form < 0
+        ? [GENSET_ON, GENSET_OUT, ...STACKS, ...TRANSFORMERS, ...YARD]
+        : [GENSET, ...STACKS, ...(form === 0 ? TRANSFORMERS : [])]
+      : [DECK, ...steps(), ...(form === 1 ? [] : [TANK]), ...CRATES, SOCK_POST];
+
+/** Every box of the three buildings on Highline. */
+export const boxes = (): Box[] => [0, 1, 2].flatMap(i => boxesOf(i));
+
+/** A box as a ghost brush: collided with, not drawn by the city (mesh.ts draws it). */
+export const ghostOf = ([min, max]: Box): Brush => ({
+  min: [...min],
+  max: [...max],
+  top: TEX.METAL,
+  side: TEX.METAL,
+  ghost: true,
+});
 
 /** The boxes as ghost brushes: collided with, not drawn by the city (mesh.ts draws them). */
-export const buildingBrushes = (): Brush[] =>
-  boxes().map(([min, max]) => ({
-    min: [...min],
-    max: [...max],
-    top: TEX.METAL,
-    side: TEX.METAL,
-    ghost: true,
-  }));
+export const buildingBrushes = (): Brush[] => boxes().map(ghostOf);
 
 /**
  * Highline with the buildings: a definition of its own (`of` Highline, so the bots' routes and the

@@ -127,10 +127,14 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   let mounts = 0;
   /** The generators' chunk failed to load: a seed's match plays the hand-made map (mapOf()). */
   let ungenerated = false;
-  /** The definition of `key` played in `played` with the seed `drawn`: the page's own (`def`) where it is given, else MAPS'. */
+  /**
+   * The definition of `key` played in `played` with the seed `drawn`: the page's own (`def`) where
+   * it is given for that key and seed (a generated variant's with the tactics' buildings, demo/rts/),
+   * else mapOf()'s.
+   */
   const defOf = (key: string, played?: GameMode, drawn?: number) =>
     looked(
-      opts.def && drawn === undefined && key === mapKey(opts.map)
+      opts.def && drawn === opts.seed && key === mapKey(opts.map)
         ? opts.def
         : mapOf(key, played, drawn),
     );
@@ -251,7 +255,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         progress,
         opts.pacing !== false,
         opts.xpBonus,
-        drawn === undefined && key === mapKey(opts.map) ? opts.def : undefined,
+        drawn === opts.seed && key === mapKey(opts.map) ? opts.def : undefined,
       );
       // The game first in its container, the loading screen over it.
       container.append(loader.el);

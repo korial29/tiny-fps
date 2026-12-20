@@ -217,7 +217,10 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
       ...opts.game,
       name: 'hero',
       map,
-      ...(opts.mapSeed === undefined ? { def: m.def } : { seed: opts.mapSeed }),
+      // The room's definition, with the seed it was drawn from (a generated Highline carries the
+      // buildings too, lot 3): the game collides with what the room does.
+      def: m.def,
+      ...(opts.mapSeed === undefined ? {} : { seed: opts.mapSeed }),
       mode: 'ctf',
       cast: false,
       voices: false,

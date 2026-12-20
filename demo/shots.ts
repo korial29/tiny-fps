@@ -168,13 +168,28 @@ const [rtsBrushes] = Object.values(
   ),
 );
 const [rtsMesh] = Object.values(
-  import.meta.glob<{ drawBuildings: (v: Out, owners: readonly number[]) => void }>(
-    './rts/buildings/mesh.ts',
-    { eager: true },
-  ),
+  import.meta.glob<{
+    drawBuildings: (v: Out, owners: readonly number[], site?: unknown) => void;
+  }>('./rts/buildings/mesh.ts', { eager: true }),
+);
+/**
+ * A generated Highline with the buildings where its layout has room for them (lot 3, 2026-12-20,
+ * demo/rts/buildings/site/), where the tree has it; a ref from before draws Highline's where
+ * they stand on Highline.
+ */
+const [rtsSite] = Object.values(
+  import.meta.glob<{
+    tacticsFor: (map: string, def: typeof mapDef) => typeof mapDef;
+    siteIn: (def: typeof mapDef) => unknown;
+  }>('./rts/buildings/site/brushes.ts', { eager: true }),
 );
 const shotDef =
-  cfg.rts && mapDef === MAPS.highline && rtsBrushes ? rtsBrushes.withBuildings(mapDef) : mapDef;
+  cfg.rts && mapDef === MAPS.highline && rtsBrushes
+    ? rtsBrushes.withBuildings(mapDef)
+    : cfg.rts && mapKey === 'highline' && rtsSite
+      ? rtsSite.tacticsFor(mapKey, mapDef)
+      : mapDef;
+const shotSite = rtsSite?.siteIn(shotDef);
 const [rtsShips] = Object.values(
   import.meta.glob<{
     drawShip: (
@@ -205,7 +220,7 @@ let shipFrom = 50_000;
 const rtsDraw =
   cfg.rts && rtsMesh
     ? (v: Out) => {
-        rtsMesh.drawBuildings(v, cfg.owners ?? [0, -1, 1]);
+        rtsMesh.drawBuildings(v, cfg.owners ?? [0, -1, 1], shotSite);
         for (const s of rtsShips ? (cfg.ships ?? []) : []) {
           const t = s.t + (now - shipFrom) / 1000;
           rtsShips.drawShip(v, { team: s.team, spot: s.at, yaw: s.yaw, lands: 0 }, t, shotEye);

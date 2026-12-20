@@ -20,7 +20,7 @@ import numpy as np
 
 from .advisor_hd import H, W, blendm, dot, eye, glow, lit_trace, noise, quantise_soft
 from .dictator_hd import ramp
-from .realism import Picture, grid, hexf, selout
+from .realism import Picture, blur, edge, grid, hexf, selout
 from .terran_hd import MATERIALS, marine_kinds
 
 GLOBE = (388, 240, 56)  # the hologram's centre and radius
@@ -33,7 +33,7 @@ SCREEN = np.array([0.30, 0.42, 0.85])
 WALL = ['#04060c', '#0a0e1c', '#111a2e', '#1a2742', '#2a3e62']
 GREY = ('#1c1c22', '#46464e', '#7c7c84', '#b4b4ba', '#e4e4e8')  # his crew cut and brows
 SKIN = ('#2a1414', '#6e3e30', '#a8705a', '#d8a486', '#f4d0b4')
-LIPS = ('#3a1a1c', '#7a4440', '#a86a60')
+LIPS = ('#2a0e10', '#6e3432', '#c46c62')
 IRIS = ('#1e2a26', '#4e6a5c', '#8aa894')
 CATCH = '#fff8f0'
 # The marines' materials (terran_hd.py), his skin warmer and lighter: a face seen close.
@@ -260,7 +260,10 @@ def face(c, body):
     blendm(c, cap & ~np.roll(cap, 1, 0) & (Y > 10), SKIN[2], 0.4)  # the hairline thinning into the skin
     for ex, ey, fs in ((FX + 257, FY + 61, 0.8), (FX + 288, FY + 61, 1.0)):
         eye(c, ex, ey, 14, 4.6, IRIS, look=-0.5, key=-1, lid=0.5, lash='#1a0c0c', lidcol=SKIN[3], white='#d6cbc0', fs=fs,
-            squint=0.15)
+            squint=0.15, iris_r=3.0)
+        ix = ex - 1.75 * fs  # the catchlight: the globe's light, high on the iris towards it
+        dot(c, ix - 1, ey - 1, CATCH)
+        dot(c, ix, ey - 1, CATCH, 0.7)
         for i in range(-9, 10):  # the brow: grey hair, heavier at the inner end
             bx = ex + i * fs
             by = ey - 9 + abs(i + 3) * 0.12 + (0.9 if i > 4 else 0)
@@ -285,25 +288,27 @@ def face(c, body):
 
 
 def mouth(c):
-    """A closed mouth, set hard: the dark line between the lips, the upper lip in shade, the
-    lower one lit by the globe with its own highlight, the shade under it on the chin."""
+    """A closed mouth, set hard: a clear dark line between the lips, the upper lip in shade (it
+    faces down), the lower one fuller and lit by the globe with its own highlight, the shade under
+    it on the chin, the corners pressed in."""
     mx, my, mw = FX + 270, FY + 96, 13
     for i in range(-mw, mw + 1):
         t = i / mw
         yy = my + 1.2 * t * t - 0.6 * t
         k = 1 - abs(t) ** 3
-        dot(c, mx + i, yy, LIPS[0], 0.9 * k + 0.1)
-        dot(c, mx + i, yy - 1, LIPS[1], 0.65 * k)
-        dot(c, mx + i, yy - 2, LIPS[1], 0.3 * k)
-        if abs(t) < 0.8:
-            dot(c, mx + i, yy + 1, LIPS[2], 0.7 * k)
-            dot(c, mx + i, yy + 2, LIPS[2], 0.45 * k)
-            dot(c, mx + i, yy + 3, LIPS[1], 0.3 * k)
-            dot(c, mx + i, yy + 5, SKIN[0], 0.35 * k)
-    for i in (-4, -3, -2):
-        dot(c, mx + i, my + 1.5, '#d8a090', 0.6)  # the lower lip's highlight, towards the globe
-    for s in (-1, 1):
-        dot(c, mx + s * (mw + 1), my + 0.6, SKIN[0], 0.6)
+        dot(c, mx + i, yy, LIPS[0], 0.95)
+        dot(c, mx + i, yy - 1, LIPS[1], 0.75 * k)
+        dot(c, mx + i, yy - 2, LIPS[1], 0.4 * k)
+        if abs(t) < 0.85:
+            dot(c, mx + i, yy + 1, LIPS[2], 0.85 * k)
+            dot(c, mx + i, yy + 2, LIPS[2], 0.7 * k)
+            dot(c, mx + i, yy + 3, LIPS[1], 0.5 * k)
+            dot(c, mx + i, yy + 5, SKIN[0], 0.4 * k)
+    for i in (-6, -5, -4, -3):
+        dot(c, mx + i, my + 2, '#f0c0b0', 0.85)  # the lower lip's highlight, towards the globe
+    for s_ in (-1, 1):
+        dot(c, mx + s_ * (mw + 1), my + 0.6, SKIN[0], 0.8)
+        dot(c, mx + s_ * (mw + 2), my + 1.2, SKIN[0], 0.4)
 
 
 def scar(c):
@@ -321,6 +326,42 @@ def scar(c):
             dot(c, sx + 1, sy, SKIN[0], 0.45)
 
 
+def form_light(c, body):
+    """The hologram's light modelled on his head (the review of the first pass, 2026-12-20: the
+    skin read flat): the head taken as an egg turned to the globe, its near cheek and brow cold and
+    bright where they face the globe low on our left, the far side falling into a warm shade."""
+    y, x = grid(H, W)
+    skin = body & (y < FY + 134) & (x > FX + 236) & (c[..., 0] > c[..., 2] + 0.04)
+    hx, hy, rx, ry = FX + 284, FY + 70, 50, 68
+    nx, ny = (x - hx) / rx, (y - hy) / ry
+    nz = np.sqrt(np.clip(1 - nx ** 2 - ny ** 2, 0.05, 1))
+    n = np.stack([nx, ny, nz], -1)
+    L = np.array([-0.75, 0.35, 0.55])
+    L /= np.linalg.norm(L)
+    diff = np.clip(n @ L, 0, 1)
+    lum = c @ np.array([0.3, 0.59, 0.11])
+    relief = np.clip((lum - blur(lum, 3)) * 2.5, -0.15, 0.15)  # the capture's own planes kept
+    k = (0.72 + 0.5 * diff + relief)[..., None]
+    lit = c * k * (1 + np.array([-0.06, 0.04, 0.16]) * diff[..., None] ** 2) + np.array([0.07, 0.025, 0.0]) * (1 - diff)[..., None]
+    c[skin] = lit[skin]
+    return skin
+
+
+def plates(c, body):
+    """His dress armour as plates: where the cobalt meets the black suit, a bevel lit on the
+    edges turned up and to the globe, a dark one on the others, so each plate stands proud."""
+    y, x = grid(H, W)
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    m = body & (b > r + 0.15) & (b > g + 0.05) & (y < TOP) & (y > FY + 120)
+    # The plates whole: their scuffs and decals filled, so only a plate's own edges take a bevel.
+    m = body & (blur(m.astype(float), 3) > 0.45) & (y < TOP) & (y > FY + 120)
+    for reach, k in ((1, 0.7), (2, 0.35)):
+        lit = (edge(m, -1, 0, reach) | edge(m, 0, -1, reach)) & m
+        dark = (edge(m, 1, 0, reach) | edge(m, 0, 1, reach)) & m & ~lit
+        blendm(c, lit, '#a8b8ff', k * 0.8)
+        blendm(c, dark, '#050a2a', k * 0.8)
+
+
 def advisor_terran():
     c = bridge(random.Random(7))
     table(c)
@@ -329,6 +370,8 @@ def advisor_terran():
     body = officer(c, cover)
     cigar(c, body, back)
     glove(c, body)
+    form_light(c, body)
+    plates(c, body)
     face(c, body)
     selout(c, body, 0.3)
     y, x = grid(H, W)
@@ -337,4 +380,4 @@ def advisor_terran():
     c[spill] += HOLO_LIGHT * 0.12 * np.exp(-d[spill] / 120)[..., None]
     hologram(c)
     head = body & (y < FY + 132) & (x > FX + 236)
-    return Picture(quantise_soft(np.clip(c, 0, 1), head, keep=(CATCH,) + SKIN_STEPS + LIPS + GREY[1:4] + tuple(HOLO[2:])))
+    return Picture(quantise_soft(np.clip(c, 0, 1), head, keep=(CATCH, '#f0c0b0') + SKIN_STEPS + LIPS + GREY[1:4] + ('#a8b8ff',) + tuple(HOLO[2:])))

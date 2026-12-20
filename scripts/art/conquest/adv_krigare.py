@@ -22,6 +22,7 @@ import random
 import numpy as np
 
 from .advisor_hd import H, W, blendm, dot, glow, lit_trace, noise, quantise_soft
+from .brief_kit import THEIRS
 from .dictator_hd import ramp
 from .krigare_hd import EYES, MATERIALS, blades
 from .realism import Picture, blur, edge, grid, hexf, selout
@@ -178,6 +179,7 @@ OWN = dict(MATERIALS, locks=(('#0a0808', '#3a2e24', '#94806a'), 1.9, 2.0), mask=
 PLATES = (((26, 108), (64, 110), (54, 206), (0, 208), (2, 170)),
           ((20, 50), (76, 50), (74, 112), (22, 112)),  # the raised fist: his lacquered gauntlet
           ((276, 246), (336, 250), (338, 286), (282, 284)))
+
 BACK = ((268, 92), (300, 98), (304, 172), (274, 168))
 
 
@@ -217,7 +219,7 @@ def chief(c, cover):
     y, x = grid(H, W)
     # Down the middle, away from both torches: deep shadow; his flanks lit.
     mid = np.exp(-((x - 480) / 70) ** 2) * np.clip((y - 150) / 80, 0, 1)
-    c[body] *= (1 - 0.45 * mid[body])[..., None]
+    c[body] *= (1 - 0.22 * mid[body])[..., None]
     for s in (-1, 1):
         for reach, k in ((1, 0.65), (2, 0.35), (3, 0.15)):
             rim = edge(body, s, 0, reach) & ~edge(body, s, 0, reach - 1) if reach > 1 else edge(body, s, 0, 1)
@@ -230,6 +232,48 @@ def chief(c, cover):
     return body, place(m & (kind == 'locks'), FX, FY, H, W)
 
 
+# The rival's ramp (brief_kit.THEIRS, the Krigare's raspberry), a deep shade under it: the armour's
+# lacquer, matte, its plates' bevels and scratches drawn, no blown-out gloss (the user's review of the
+# first pass, 2026-12-20: the pads read as boxing gloves).
+PLATE = ('#2a040f',) + tuple(THEIRS)
+
+
+def plate(c, m, light, base, rnd, seams=(), across=None, scratches=6):
+    """A lacquered armour plate over mask m: a matte face (`base` 0..1 along PLATE, `across` a
+    gentle curve across it), its bevel lit on the edges facing `light` (dx, dy), dark on the others,
+    `seams` (masks) where one plate laps the next: a dark line, a lit lip under it; a few scratches."""
+    if not m.any():
+        return
+    y, x = grid(H, W)
+    s = np.full((H, W), float(base)) if np.isscalar(base) else base
+    if across is not None:
+        s = s + across
+    col = ramp(np.clip(s, 0.05, 0.62), PLATE)
+    c[m] = col[m]
+    lx, ly = light
+    for reach, k in ((1, 0.75), (2, 0.4)):
+        lit = edge(m, int(np.sign(lx)), 0, reach) | edge(m, 0, int(np.sign(ly)), reach)
+        dark = edge(m, -int(np.sign(lx)), 0, reach) | edge(m, 0, -int(np.sign(ly)), reach)
+        blendm(c, m & lit & ~dark, PLATE[4], k * 0.8)
+        blendm(c, m & dark & ~lit, PLATE[0], k * 0.8)
+    for sm in seams:
+        line = m & sm
+        c[line] = hexf(PLATE[0])
+        lip = m & np.roll(sm, 1, 0) & ~sm
+        blendm(c, lip, PLATE[4], 0.6)
+    ys, xs = np.nonzero(m)
+    for _ in range(scratches):
+        k = rnd.randrange(len(ys))
+        ax, ay = xs[k], ys[k]
+        ang = rnd.uniform(-0.6, 0.6) + (math.pi / 4 if rnd.random() < 0.5 else -math.pi / 4)
+        for j in range(rnd.randint(4, 9)):
+            qx, qy = int(round(ax + math.cos(ang) * j)), int(round(ay + math.sin(ang) * j))
+            if 0 <= qy < H and 0 <= qx < W and m[qy, qx]:
+                c[qy, qx] = c[qy, qx] * 0.4 + hexf(PLATE[3]) * 0.6
+                if qy + 1 < H and m[qy + 1, qx]:
+                    c[qy + 1, qx] *= 0.6
+
+
 def pauldrons(c, body, locks):
     """His layered raspberry pauldrons, one a shoulder, square on: three lames each, the top one
     over the others, lit by the torch on its side, a steel trim along each lame's edge; his locks
@@ -238,33 +282,130 @@ def pauldrons(c, body, locks):
     arm = body & (x < 404) & (y > 150)  # the raised arm, drawn again over its pauldron
     keep = c[arm].copy()
     every = np.zeros((H, W), bool)
+    rnd = random.Random(41)
     for s in (-1, 1):
         cx, cy = 481 + s * 92, 196
-        for k in (2, 1, 0):
+        for k in (2, 1, 0):  # the lowest lame first, each laid under the one above
             ex, ey = cx + s * k * 7, cy + k * 12
             rx, ry = 42 - k * 3, 24
             nx, ny = (x - ex) / rx, (y - ey) / ry
             d = nx ** 2 + ny ** 2
-            lame = (d < 1) & (ny < 0.55 + 0.25 * s * nx) & (s * (x - 481) > 56)
-            nz = np.sqrt(np.clip(1 - d, 0, 1))
-            n = np.stack([nx, ny, nz], -1)
-            L = np.array([s * 0.7, -0.6, 0.45])
-            L /= np.linalg.norm(L)
-            diff = np.clip(n @ L, 0, 1)
-            spec = np.clip(n @ (L + np.array([0, 0, 1.0])) / np.linalg.norm(L + np.array([0, 0, 1.0])), 0, 1) ** 18
-            shade = 0.18 + 0.7 * diff - 0.15 * k
-            col = ramp(shade, ('#1a020a', '#6a0a28', '#b8143c', '#ff2f6e', '#ff8aa4'))
-            col += FIRE * (0.6 * spec)[..., None]
-            lame &= ~locks
-            c[lame] = col[lame]
+            lame = (d < 1) & (ny < 0.55 + 0.25 * s * nx) & (s * (x - 481) > 56) & ~locks
+            # A plate, not a ball: flat across its face, rolling over only near its rim; lit from
+            # the torch on its side and from above.
+            roll = np.clip((np.sqrt(np.clip(d, 0, 1)) - 0.6) / 0.4, 0, 1)
+            face = 0.34 + 0.1 * s * nx * (1 - roll) - 0.14 * ny - 0.07 * k - 0.18 * roll * (ny > -0.2)
+            plate(c, lame, (s, -1), face, rnd, scratches=5)
             trim = lame & (np.abs(ny - 0.55 - 0.25 * s * nx) < 1.6 / ry)
-            c[trim] = ramp(0.35 + 0.5 * diff, ('#16161e', '#7c7e8c', '#e4e6f0'))[trim]
+            c[trim] = ramp(0.45 - 0.2 * ny[trim] + 0 * x[trim], ('#16161e', '#7c7e8c', '#c8cad6'))
+            for r_ in (0.3, 0.75):  # rivets along the lame
+                (qx, qy) = (ex + s * r_ * rx * 0.8, ey + (0.55 + 0.25 * r_ * 0.8) * ry - 4)
+                if 0 <= int(qy) < H and lame[int(qy), int(qx)]:
+                    dot(c, qx, qy, '#c8cad6')
+                    dot(c, qx + 1, qy + 1, '#16161e')
             selout(c, lame, 0.3)
             every |= lame
     c[arm] = keep
     shade = every & ~arm & (np.roll(arm, -2, 1) | np.roll(arm, -3, 1))  # the arm's shadow on the plate beside it
     c[shade] *= 0.45
     return every
+
+
+def on_canvas(poly_):
+    """A polygon of the capture (its pixels at FH high) as a mask on the canvas."""
+    from .realism import figure, place
+    _, _, m = figure('conquest-art/hunter_wartable', FH)
+    return place(plates_of(m.shape, (poly_,)), FX, FY, H, W)
+
+
+def arms(c, body):
+    """His forearms' armour drawn as plates over the capture's smooth bracers: the raised one in
+    three lapped segments down to the elbow, the gauntlet on the raised fist (a plated back of the
+    hand, a row of steel knuckle caps the blades leave from, the curled fingers over them); the
+    other bracer over the table in two. Returns the raised fist's knuckles' row (its top)."""
+    rnd = random.Random(43)
+    y, x = grid(H, W)
+    fore = body & on_canvas(PLATES[0])
+    fist = body & on_canvas(PLATES[1]) & ~fore
+    ys, xs = np.nonzero(fore)
+    y0, y1 = ys.min(), ys.max()
+    seams = [fore & (np.abs(y - (y0 + (y1 - y0) * f) - (x - 320) * 0.25) < 0.8) for f in (0.33, 0.66)]
+    left = np.array([np.nonzero(fore[r])[0].min() if fore[r].any() else W for r in range(H)])[:, None]
+    right = np.array([np.nonzero(fore[r])[0].max() if fore[r].any() else 0 for r in range(H)])[:, None]
+    u = np.clip((x - left) / np.maximum(right - left, 1), 0, 1)
+    plate(c, fore, (-1, -1), 0.36 - 0.1 * (y - y0) / max(1, y1 - y0), rnd, seams, across=0.12 * np.sin(u * math.pi) - 0.1 * u)
+    # The gauntlet: the back of the hand a plate, a steel cap on each knuckle along its top, the
+    # fingers curled over them in dark lacquer, a cuff seam at the wrist.
+    fy = np.nonzero(fist.any(1))[0]
+    top, bot = fy.min(), fy.max()
+    fx = np.nonzero(fist.any(0))[0]
+    l_, r_ = fx.min(), fx.max()
+    back = fist & (y > top + 15)
+    plate(c, back, (-1, -1), 0.4 - 0.12 * (y - top) / max(1, bot - top), rnd, [fist & (np.abs(y - bot + 8) < 0.8)], scratches=3)
+    fingers = fist & (y <= top + 15)
+    fu = (x - l_) / max(1, r_ - l_) * 4
+    f = fu - np.floor(fu)
+    fs = 0.2 + 0.2 * np.sin(np.clip(f, 0, 1) * math.pi) - 0.08 * ((y - top) > 7)
+    c[fingers] = ramp(fs, PLATE)[fingers]
+    c[fingers & (f < 0.12)] = hexf(PLATE[0])
+    for k in range(4):  # the knuckle caps
+        kx = l_ + (k + 0.5) * (r_ - l_) / 4
+        cap = fist & (np.hypot((x - kx) / 5.5, (y - top - 15) / 3.4) < 1)
+        c[cap] = ramp(0.7 - (y - top - 12) / 8 - (x - kx) / 14, ('#16161e', '#7c7e8c', '#e4e6f0'))[cap]
+    selout(c, fist | fore, 0.3)
+    # The bracer over the table, in two plates.
+    low = body & on_canvas(PLATES[2])
+    if low.any():
+        lx = np.nonzero(low.any(0))[0]
+        plate(c, low, (-1, -1), 0.34, rnd, [low & (np.abs(x - (lx.min() + lx.max()) / 2) < 0.8)], scratches=3)
+    return (l_ + r_) / 2, top + 13
+
+
+def chest(c):
+    """His chest under the locks: a steel plate over the breastbone, its edges bevelled, the net
+    round it; the necklace of teeth hung over it, a raspberry stone at its middle."""
+    rnd = random.Random(47)
+    y, x = grid(H, W)
+    t = (y - 210) / 60
+    half = 26 - 10 * t
+    breast = (t >= 0) & (t <= 1) & (np.abs(x - 482) < half)
+    sh = ramp(0.42 - 0.25 * t + 0.08 * (482 - x) / 26 + 0 * y, ('#0a0a10', '#3a3c48', '#7c7e8c', '#c8cad6'))
+    c[breast] = sh[breast]
+    blendm(c, breast & ~np.roll(breast, 1, 0), '#c8cad6', 0.7)
+    blendm(c, breast & ~np.roll(breast, -1, 1), '#c8cad6', 0.4)
+    blendm(c, breast & ~np.roll(breast, 1, 1), '#0a0a10', 0.6)
+    ridge = breast & (np.abs(x - 482) < 1)
+    blendm(c, ridge, '#0a0a10', 0.5)
+    for _ in range(4):
+        ax, ay, ln = rnd.uniform(464, 500), rnd.uniform(220, 258), rnd.randint(4, 8)
+        for j in range(ln):
+            qx, qy = int(ax + j), int(ay + j * 0.6)
+            if breast[qy, qx]:
+                c[qy, qx] = c[qy, qx] * 0.5 + 0.35
+    selout(c, breast, 0.3)
+    # The necklace: a cord dipping under the mask, a fang every few pixels, the stone at its middle.
+    cord = lambda xx: 190 + 14 * (1 - ((xx - 482) / 40) ** 2)
+    for xx in range(443, 522):
+        dot(c, xx, cord(xx), '#1a1008')
+    for k, xx in enumerate(range(447, 520, 6)):
+        if abs(xx - 482) < 5:
+            continue
+        cy = cord(xx)
+        ln = 14 - abs(xx - 482) / 7
+        lean = (xx - 482) / 60
+        for j in range(int(ln)):
+            w = 1.6 * (1 - j / ln)
+            for dx in np.arange(-w, w + 0.01, 1):
+                col = BONE[3] if dx < 0 else BONE[2]
+                if j > ln * 0.7:
+                    col = BONE[2]
+                dot(c, xx + dx + lean * j, cy + 1 + j, col)
+        dot(c, xx + 1, cy + 1, BONE[1])
+    sx, sy = 482, cord(482) + 6
+    stone = np.hypot(x - sx, y - sy) < 5
+    c[stone] = hexf('#c8902c')
+    c[np.hypot(x - sx, y - sy) < 3.6] = ramp(0.7 - (y - sy + 3) / 8 + 0 * x, ('#2a040f', '#a8143e', '#ff7fa2'))[np.hypot(x - sx, y - sy) < 3.6]
+    dot(c, sx - 1, sy - 2, '#ffd0de')
 
 
 def eyes(c):
@@ -353,21 +494,16 @@ def advisor_krigare():
     back = c.copy()
     cover = np.zeros((H, W), bool)
     body, lk = chief(c, cover)
+    hair = c[lk].copy()
+    chest(c)
+    c[lk] = hair  # his locks hang in front of the plate and the teeth
     body |= pauldrons(c, body, lk)
+    knuckles = arms(c, body)
     body = held_fist(c, body, back)
     eyes(c)
     scratches(c)
     selout(c, body, 0.3)
-    # The raised fist: the top of his raised arm; the blades, then the gauntlet over their roots.
-    ys, xs = np.nonzero(body[:, :FX + 120])
-    top = ys.min()
-    fist = (xs[ys <= top + 12].mean(), top + 14)
-    along = (0.0, -1.0)
-    blades(c, (fist[0], fist[1] + 2), along, length=100, gap=9)
-    for k in (-1, 0, 1):  # the blades' housing on the knuckles: a steel block each
-        bx = fist[0] + k * 9
-        dot(c, bx - 1, fist[1] + 3, '#e4e6f0')
-        dot(c, bx, fist[1] + 3, '#7c7e8c')
-        dot(c, bx + 1, fist[1] + 3, '#16161e')
+    # The claw: three blades out of the knuckle caps, the gauntlet under them left to be seen.
+    blades(c, (knuckles[0], knuckles[1] - 8), (0.0, -1.0), length=100, gap=9)
     return Picture(quantise_soft(np.clip(c, 0, 1), body & (np.abs(np.arange(W) - 480) < 60)[None, :] & (np.arange(H) < FY + 130)[:, None],
-                                 keep=EYES + RASP[1:] + BONE[2:] + ('#b8400c', '#f08a1c', '#ffd060', '#fff4f0', '#2a2a34', '#4a4c58', '#6c6e7c', '#9a9caa', '#c8cad6')))
+                                 keep=EYES + RASP[1:] + PLATE + BONE[2:] + ('#b8400c', '#f08a1c', '#ffd060', '#fff4f0', '#2a2a34', '#4a4c58', '#6c6e7c', '#9a9caa', '#c8cad6')))

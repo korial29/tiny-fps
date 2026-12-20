@@ -9,7 +9,7 @@ import { tacticsOf } from '../brushes';
 import { withSite } from './apply';
 import type { Site } from './place';
 import { siteOf } from './search';
-import { keepOf } from './seraph';
+import { bareOf, keepOf } from './seraph';
 
 /** The maps whose drawings carry the buildings where search.ts finds them room: their own and their generated variants'. */
 export const SITED = new Set(['highline', 'tranquility', 'seraphfall']);
@@ -38,7 +38,7 @@ export const tacticsFor = (map: string, def: WorldDef): WorldDef => {
   let out = placed.get(def);
   if (!out) {
     const base = def === MAPS.tranquility ? MOON_SURVIVAL : def;
-    const site = siteOf(base, keepOf(map));
+    const site = siteOf(base, keepOf(map), bareOf(map));
     out = site ? withSite(base, site) : base;
     if (site) {
       sites.set(out, site);

@@ -27,8 +27,11 @@ export const BONUSES = ['relay', 'generator', 'pad'] as const;
 export type Bonus = (typeof BONUSES)[number];
 
 /** Whether `team` holds the point whose building lends `b`. */
-export const holds = (points: readonly Point[], team: number, b: Bonus): boolean =>
-  points[BONUSES.indexOf(b)]?.owner === team;
+export const holds = (points: readonly Point[], team: number, b: Bonus): boolean => {
+  const p = points[BONUSES.indexOf(b)];
+  // A bare point (Point.bare) has no building to lend its bonus.
+  return p?.owner === team && !p.bare;
+};
 
 /** A side's points a second: the base, and more for each control point it holds. */
 export const incomeOf = (team: number, points: readonly Point[]): number =>
@@ -129,7 +132,7 @@ export const landsAt = (
 ): Vec3 => {
   const zone = landingOf(w, team);
   const c = points[BONUSES.indexOf('pad')];
-  if (!c || c.owner !== team) {
+  if (!c || c.owner !== team || c.bare) {
     return zone;
   }
   const far = (v: Vec3) => (goal ? Math.hypot(v[0] - goal[0], v[2] - goal[2]) : Infinity);

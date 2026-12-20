@@ -1,5 +1,5 @@
 // The tactics on Seraphfall (the Seraphfall lot, 2026-12-20): a mounted match on the hand-made map
-// and on generated ones (seed 4 with the buildings, seed 1 with bare points) lands both sides on
+// and on generated ones (seed 4 with the buildings, seed 1 with A and C, B bare) lands both sides on
 // their perches and sends their squads off, few lost into the river of lava on the way.
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../../src/shared/constants/core';
@@ -14,7 +14,7 @@ const every: Every = () => () => {};
 describe.each([
   [undefined, true],
   [4, true],
-  [1, false],
+  [1, true],
 ])('a tactics match on Seraphfall (seed %s)', (mapSeed, sited) => {
   it('drops both sides and sends their squads off, few into the lava', () => {
     const m = createMatch({ map: 'seraphfall', seed: 5, mapSeed }, every);

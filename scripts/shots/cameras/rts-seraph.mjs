@@ -101,3 +101,25 @@ export const rtsSeraphSiteGen = {
   },
   defaults: ['seraph-overview', 'seraph-a', 'seraph-b', 'seraph-c-blue', 'seraph-a-near'],
 };
+
+/** Seed 1's (B bare, Site.bare): A at (17.5, -14, 154.5), B's bare point on the sternum at (40, 12, 100), C A's mirror. */
+const PA = [17.5, -14, 154.5];
+const PB = [40, 12, 100];
+const PC = [17.5, -13.1, 45.5];
+export const rtsSeraphSiteBare = {
+  kind: 'map',
+  page: {
+    map: 'seraphfall',
+    seed: 1,
+    rts: true,
+    owners: [0, -1, 1],
+    squad: [...squadAt([PA], RED), ...squadAt([PC], BLUE)],
+  },
+  cams: {
+    ...cams,
+    'seraph-a': over(PA, 60, 50),
+    'seraph-b': over(PB, 30, 50),
+    'seraph-c-blue': under(PC, 60, 50),
+  },
+  defaults: ['seraph-overview', 'seraph-a', 'seraph-b', 'seraph-c-blue'],
+};

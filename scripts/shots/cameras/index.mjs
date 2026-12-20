@@ -34,7 +34,7 @@ import rtsDrop, { rtsDropFlight } from './rts-drop.mjs';
 import rtsGen from './rts-gen.mjs';
 import { rtsMoon, rtsMoonDrop, rtsMoonGen } from './rts-moon.mjs';
 import { rtsLandfall, rtsLandfallGen, rtsSeraph, rtsSeraphGen } from './rts-cut.mjs';
-import { rtsSeraphSite, rtsSeraphSiteGen } from './rts-seraph.mjs';
+import { rtsSeraphSite, rtsSeraphSiteBare, rtsSeraphSiteGen } from './rts-seraph.mjs';
 import rtsReq, { rtsReqFull, rtsReqOne } from './rts-req.mjs';
 import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
@@ -82,6 +82,7 @@ export const TARGETS = {
   // The buildings on Seraphfall, hand-made and generated, A and C in Hell (demo/rts/buildings/site/seraph.ts).
   'rts-seraph-site': rtsSeraphSite,
   'rts-seraph-site-gen': rtsSeraphSiteGen,
+  'rts-seraph-site-bare': rtsSeraphSiteBare,
   'highline-gen': highlineGen,
   'tranquility-gen': tranquilityGen,
   // The hand-made Tranquility from the generated one's cameras: the reference beside its seeds.

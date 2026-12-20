@@ -87,7 +87,9 @@ const siteParts = (site: Site) => {
 const fixedOn = (site: Site) => {
   const s = siteParts(site);
   return (s.fixed ??= Float64Array.from(
-    FORMED.flatMap(([b], i) => [...moved(made(b(site.placed[i].form)), i, site)]),
+    FORMED.flatMap(([b], i) =>
+      site.bare?.includes(i) ? [] : [...moved(made(b(site.placed[i].form)), i, site)],
+    ),
   ));
 };
 const ownedOn = (site: Site, i: number, owner: number) => {
@@ -116,6 +118,9 @@ const ownedOn = (site: Site, i: number, owner: number) => {
 export const drawBuildings = (out: Out, owners: readonly number[], site?: Site) => {
   copy(out, site ? fixedOn(site) : fixedParts());
   owners.forEach(
-    (o, i) => i < BUILDINGS.length && copy(out, site ? ownedOn(site, i, o) : ownerParts(i, o)),
+    (o, i) =>
+      i < BUILDINGS.length &&
+      !site?.bare?.includes(i) &&
+      copy(out, site ? ownedOn(site, i, o) : ownerParts(i, o)),
   );
 };

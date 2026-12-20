@@ -17,6 +17,8 @@ export interface Point {
   owner: number;
   /** The capture's bar: +1 red's full, -1 blue's, 0 neutral. */
   bar: number;
+  /** No building stands on it (a partial site's, Site.bare): holding it lends no bonus. */
+  bare?: boolean;
 }
 
 /** A runner as the points see him. */
@@ -37,7 +39,13 @@ export interface Runner {
 export const pointsOf = (map: string, w: World): Point[] => {
   const own = Object.hasOwn(MAPS, map) && ownOf(w.def) === MAPS[map];
   const site = siteIn(w.def);
-  const listed = site ? site.placed.map((p, i) => pointOf(i, p)) : own ? POINTS[map] : undefined;
+  // A bare point of a partial site (Site.bare) at its spot, no building's point over it.
+  const bare = (i: number) => !!site?.bare?.includes(i);
+  const listed = site
+    ? site.placed.map((p, i) => (bare(i) ? p.at : pointOf(i, p)))
+    : own
+      ? POINTS[map]
+      : undefined;
   const [r, b] = w.def.teams.map(t => t.base);
   const along = (k: number): Vec3 => r.map((v, i) => v + (b[i] - v) * k) as Vec3;
   // Seraphfall's bare points on its stone, A and C in Hell as its buildings (the Seraphfall lot, 2026-12-20).
@@ -45,7 +53,9 @@ export const pointsOf = (map: string, w: World): Point[] => {
     listed ??
     seraphSpots(map, w) ??
     [0.3, 0.5, 0.7].map(k => ashore(navOf(w), w, along(k)) ?? along(k));
-  return spots.map(at => ({ at, owner: -1, bar: 0 }));
+  return spots.map((at, i) =>
+    bare(i) ? { at, owner: -1, bar: 0, bare: true } : { at, owner: -1, bar: 0 },
+  );
 };
 
 /** `team` holds the point nearest `at` (a defence's start, mount.ts `defend`), its bar full. */

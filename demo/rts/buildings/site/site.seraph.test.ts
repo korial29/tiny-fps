@@ -21,10 +21,12 @@ import { BANK, seraphKeep } from './seraph';
 
 /**
  * The seeds weighed, and those whose middle has no room for the generator (2026-12-20: their
- * lanes' legs cross the back and the sternum; the nave's seeds have it), which play bare points.
+ * lanes' legs run down the middle of the back and the sternum, 6.5 m of stone a side where the
+ * genset asks 6.6; the nave's seeds have it): A and C stand, B a bare point (Site.bare, the main
+ * session, 2026-12-20).
  */
 const SEEDS = Array.from({ length: 12 }, (_, k) => k + 1);
-const SITED = [4, 6, 10, 11];
+const BARE_B = [1, 2, 3, 5, 7, 8, 9, 12];
 /** As site.test.ts: a share of the longer time, or SLACK seconds, whichever is more. */
 const [FAIR, SLACK] = [0.12, 0.75];
 
@@ -40,9 +42,9 @@ const ALL: [string, () => WorldDef][] = [
   ['hand-made', () => MAPS.seraphfall],
   ...SEEDS.map((s): [string, () => WorldDef] => [`seed ${s}`, () => variant(s)]),
 ];
-const WITH: [string, () => WorldDef][] = ALL.filter(
-  ([n]) => n === 'hand-made' || SITED.includes(Number(n.slice(5))),
-);
+const WITH = ALL;
+/** Whether building `i` stands on the map drawn as `name`. */
+const built = (name: string, i: number) => i !== 1 || !BARE_B.includes(Number(name.slice(5)));
 
 describe('the buildings on Seraphfall', () => {
   it('stand on the hand-made map where the shots cameras look, the map left as it is', () => {
@@ -60,21 +62,43 @@ describe('the buildings on Seraphfall', () => {
     );
   });
 
-  it('find room on the nave’s seeds, the others playing bare points', () => {
+  it('find room on every seed, B bare where the middle has none', () => {
     for (const s of SEEDS) {
       const plain = variant(s);
       const def = tacticsFor('seraphfall', plain);
-      expect(!!siteIn(def), `seed ${s}`).toBe(SITED.includes(s));
-      expect(def.of ?? def, `seed ${s}`).toBe(plain);
+      expect(siteIn(def)?.bare ?? [], `seed ${s}`).toEqual(BARE_B.includes(s) ? [1] : []);
+      expect(def.of, `seed ${s}`).toBe(plain);
+      // A bare B lends no bonus, and draws no brush of its building.
+      const points = pointsOf('seraphfall', build(def));
+      expect(points.map(p => !!p.bare)).toEqual([false, BARE_B.includes(s), false]);
     }
   });
 
-  it.each(WITH)('%s: each on stone, into nothing of the map, A and C in Hell', (_, plainOf) => {
+  it.each(BARE_B)('seed %s: A and C apart from each other and from the bare B', s => {
+    const site = siteIn(tacticsFor('seraphfall', variant(s)))!;
+    const boxes = [0, 2].map(i =>
+      boxesOf(i, site.placed[i].form).map(b => boxAt(i, site.placed[i], b)),
+    );
+    const meet = (a: number[][], b: number[][]) =>
+      [0, 1, 2].every(k => a[0][k] < b[1][k] && b[0][k] < a[1][k]);
+    expect(boxes[0].some(a => boxes[1].some(b => meet(a, b)))).toBe(false);
+    const [x, , z] = site.placed[1].at;
+    for (const box of boxes.flat()) {
+      expect(Math.max(box[0][0] - x, x - box[1][0], box[0][2] - z, z - box[1][2])).toBeGreaterThan(
+        5,
+      );
+    }
+  });
+
+  it.each(WITH)('%s: each on stone, into nothing of the map, A and C in Hell', (name, plainOf) => {
     const plain = plainOf();
     const def = tacticsFor('seraphfall', plain);
     const site = siteIn(def)!;
     const w = build(plain);
     site.placed.forEach((p, i) => {
+      if (!built(name, i)) {
+        return;
+      }
       const [x, y, z] = p.at;
       expect(seraphKeep(w, x, z, y), `building ${i}`).toBe(true);
       for (const box of boxesOf(i, p.form).map(b => boxAt(i, p, b))) {
@@ -108,6 +132,21 @@ describe('the buildings on Seraphfall', () => {
     expect(site.placed[1].at[1]).toBeGreaterThanOrEqual(LEVEL.keel);
     expect(site.placed[1].at[2]).toBe(MID);
     expect([0, 2]).toContain(site.placed[1].turn);
+    // No building's brush over a bare B's spot.
+    if (!built(name, 1)) {
+      const [x, y, z] = site.placed[1].at;
+      expect(seraphKeep(w, x, z, y)).toBe(true);
+      expect(
+        def.brushes.filter(
+          b =>
+            !plain.brushes.includes(b) &&
+            b.min[0] < x &&
+            x < b.max[0] &&
+            b.min[2] < z &&
+            z < b.max[2],
+        ),
+      ).toEqual([]);
+    }
     expect(pickupProblems(def)).toEqual([]);
   });
 
@@ -121,7 +160,7 @@ describe('the buildings on Seraphfall', () => {
       points.map(p => {
         const [x, y, z] = p.at;
         // A building's point stands on its floor (the pad's deck); a bare one on the map's stone.
-        if (!siteIn(def)) {
+        if (!siteIn(def) || p.bare) {
           expect(seraphKeep(w, x, z, y), `${p.at}`).toBe(true);
         }
         expect(y).toBeGreaterThan(LEVEL.crust - 0.01);

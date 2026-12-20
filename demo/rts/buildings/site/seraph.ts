@@ -126,6 +126,12 @@ const firstOn = (w: World, spots: [number, number][], r: number, open: boolean) 
   return undefined;
 };
 
+/** Seraphfall's bare B: on the centre line over the river, nearest the bases' x, on level stone. */
+const bareB = (w: World) => {
+  const [red, blue] = w.def.teams.map(t => t.base);
+  return firstOn(w, round([red[0], (red[2] + blue[2]) / 2], true), POINT_SPAN, false);
+};
+
 /** Seraphfall's bare points (A, B, C), none elsewhere or where one finds no floor. */
 export const seraphSpots = (map: string, w: World): Vec3[] | undefined => {
   if (map !== 'seraphfall') {
@@ -134,9 +140,15 @@ export const seraphSpots = (map: string, w: World): Vec3[] | undefined => {
   const [red, blue] = w.def.teams.map(t => t.base);
   const length = red[2] + blue[2];
   const a = firstOn(w, round([red[0], red[2] + (blue[2] - red[2]) * AIM], false), ZONE_R, true);
-  const b = firstOn(w, round([red[0], length / 2], true), POINT_SPAN, false);
+  const b = bareB(w);
   return a && b ? [a, b, [a[0], a[1], length - a[2]]] : undefined;
 };
+
+/**
+ * Where B stands bare on `map` when its building finds no fair room (search.ts siteOf() `bareB`):
+ * on Seraphfall the bare point's spot, A and C standing (the main session, 2026-12-20); none elsewhere.
+ */
+export const bareOf = (map: string) => (map === 'seraphfall' ? bareB : undefined);
 
 /** The floors `map`'s buildings may stand on (search.ts siteOf() `keep`): any but on Seraphfall. */
 export const keepOf = (map: string): Keep | undefined =>

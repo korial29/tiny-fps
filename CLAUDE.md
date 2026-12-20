@@ -100,6 +100,8 @@ on the top model that fans out pays the top price on every branch.
   materials, render modes (pixel, comic), level of detail, engine cost;
   `pixel-artist` (`.claude/agents/pixel-artist.md`, opus) = hand-drawn pixel
   art (conquest story scenes, mode pictures, class tiles; the user, 2026-12-19);
+  `sound-designer` (`.claude/agents/sound-designer.md`, opus) = voices, music
+  and sound effects (the user, 2026-12-20);
   `perf` and `checker` = measures and checks; `builder` = factory tickets;
   `pr` = pull requests. The level designer and the render engineer never run
   bot matches or perf: their report names the `checker` and `perf` runs to hand

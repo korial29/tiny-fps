@@ -139,6 +139,10 @@ The architecture refactor ([plan](docs/REFACTOR.md)) adds six rules:
   (`.claude/agents/pixel-artist.md`): drawn in Python from captures of the
   models, retouched by the user in Pixelorama, free tools only (the user,
   2026-12-19).
+  Voices, music and sound effects go to the `sound-designer` agent
+  (`.claude/agents/sound-designer.md`): Kokoro voices from `~/models/kokoro/`
+  in the venv `~/.venvs/kokoro`, 8-bit music synthesised at load (the user,
+  2026-12-20).
 
 ## Session workflow
 

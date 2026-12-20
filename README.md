@@ -11,7 +11,7 @@
 
 **▶ Play it now: https://korial29.github.io/tiny-fps/**
 
-A tiny multiplayer first-person game for the browser, written in TypeScript with raw WebGL2, no game library and no runtime dependency. It plays three ways: capture the flag between two teams of players on rooftops, inspired by Mirror's Edge, with parkour movement; survival, where the humans hold out together against waves of xenomorph bots; or deathmatch, everyone for himself with no flag, first to 20 frags. Four maps: Highline, a symmetric rooftop map, Tranquility, a moon base in a crater, Landfall, a Caribbean beach with a crashed ship across it, and Seraphfall, a fallen angel hung in chains between Heaven and Hell. You move with the parkour moves and a tackle, and fight with a plasma gun, an electric katana, a rail gun, a laser rifle, a flak shotgun and a rocket launcher, or with the ninja's bow and throwing blades and the Hunter's harpoon, disc, cannon and wrist laser. Five classes to play: the marine, the ninja, the astronaut, the xenomorph and the Hunter ([`docs/PLAN.md`](docs/PLAN.md), [`docs/WEAPON.md`](docs/WEAPON.md), [`docs/CHARACTERS.md`](docs/CHARACTERS.md), [`docs/HUNTER.md`](docs/HUNTER.md)). Everything is generated in code: geometry, textures, lights. There are no images, fonts or assets to serve.
+A tiny multiplayer first-person game for the browser, written in TypeScript with raw WebGL2, no game library and no runtime dependency. It plays three ways: capture the flag between two teams of players on rooftops, inspired by Mirror's Edge, with parkour movement; survival, where the humans hold out together against waves of xenomorph bots; or deathmatch, everyone for himself with no flag, first to 20 frags. Landfall also plays the landing, a D-Day assault from the sea, and the rules offer king of the hill, assassination, escort and the Dictator's fight. The demo adds a solo conquest of a planet, territory by territory, with ranks, armour and a final fight in the Dictator's palace. Four maps: Highline, a symmetric rooftop map, Tranquility, a moon base in a crater, Landfall, a Caribbean beach with a crashed ship across it, and Seraphfall, a fallen angel hung in chains between Heaven and Hell. You move with the parkour moves and a tackle, and fight with a plasma gun, an electric katana, a rail gun, a laser rifle, a flak shotgun and a rocket launcher, or with the ninja's bow and throwing blades and the Hunter's harpoon, disc, cannon and wrist laser. Five classes to play: the marine, the ninja, the astronaut, the xenomorph and the Hunter ([`docs/PLAN.md`](docs/PLAN.md), [`docs/WEAPON.md`](docs/WEAPON.md), [`docs/CHARACTERS.md`](docs/CHARACTERS.md), [`docs/HUNTER.md`](docs/HUNTER.md)). The pixel-art look, drawn in code with a painted palette and ink lines, is the default; the classic render stays one key away. Everything is generated in code: geometry, textures, lights. There are no images, fonts or assets to serve.
 
 It started as a co-op shooter inspired by carlini's [Yet Another Doom Clone](https://github.com/carlini/js13k2019-yet-another-doom-clone) (js13k 2019). Only the ideas were reused, not the code. The renderer, the netcode and the sound come from that first game.
 
@@ -31,8 +31,8 @@ It started as a co-op shooter inspired by carlini's [Yet Another Doom Clone](htt
 
 | Entry                       | What it is                                                             | Size (gzip) |
 | --------------------------- | ---------------------------------------------------------------------- | ----------- |
-| `@korial29/tiny-fps`        | The game client: rendering, lights and shadows, input, prediction, HUD | ~347 KB     |
-| `@korial29/tiny-fps/local`  | Same-browser multiplayer, no server: the host runs in a tab            | ~73 KB      |
+| `@korial29/tiny-fps`        | The game client: rendering, lights and shadows, input, prediction, HUD | ~274 KB     |
+| `@korial29/tiny-fps/local`  | Same-browser multiplayer, no server: the host runs in a tab            | ~122 KB     |
 | `@korial29/tiny-fps/server` | Node WebSocket server (needs `ws`)                                     | Node only   |
 | `@korial29/tiny-fps/room`   | The authoritative `Room` alone, no `ws`: bring your own transport      | Node only   |
 
@@ -132,19 +132,27 @@ The canvas fills its container, at any size and ratio. Give the container a size
 
 ### `tinyFps(container, options)`
 
-Mounts the game and joins. Returns `{ on, players, frags, result, setRole, destroy }`.
+Mounts the game and joins. Returns `{ on, players, you, frags, result, nemesis, stars, setRole, destroy }`.
 
-| Option   | Type         | Description                                                                                                                                                                                                      |
-| -------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`   | `string`     | Player name shown above your head (16 characters max). A taken name gets a suffix (`Bob 2`).                                                                                                                     |
-| `url`    | `string`     | WebSocket URL, room in the path. Ignored when `socket` is given.                                                                                                                                                 |
-| `socket` | `SocketLike` | Any WebSocket-like object, e.g. `localSocket('room')`.                                                                                                                                                           |
-| `map`    | `string`     | The map's key, built until the roster names the one the room plays (the roster's wins).                                                                                                                          |
-| `mode`   | `string`     | `'ctf'` (the default), `'survival'` or `'deathmatch'`, until the roster names the room's (the roster's wins).                                                                                                    |
-| `body`   | `number`     | The character's look: the man (0, the default) or the woman (1).                                                                                                                                                 |
-| `role`   | `ClassKey`   | `'marine'`, `'ninja'`, `'astronaut'`, `'xeno'` or `'hunter'`: the class sent in the join and preselected on the title and character screens. One the map or mode does not offer falls back to the map's default. |
-| `cast`   | `boolean`    | Opens on the character screen; the map loads once its Start is pressed.                                                                                                                                          |
-| `voices` | `boolean`    | `false`: no announcer and no players' voices, and their sprites (about 190 KB) are never downloaded.                                                                                                             |
+| Option     | Type         | Description                                                                                                                                                                                                      |
+| ---------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`     | `string`     | Player name shown above your head (16 characters max). A taken name gets a suffix (`Bob 2`).                                                                                                                     |
+| `url`      | `string`     | WebSocket URL, room in the path. Ignored when `socket` is given.                                                                                                                                                 |
+| `socket`   | `SocketLike` | Any WebSocket-like object, e.g. `localSocket('room')`.                                                                                                                                                           |
+| `map`      | `string`     | The map's key (`'highline'`, the default, `'tranquility'`, `'landfall'` or `'seraphfall'`), built until the roster names the one the room plays (the roster's wins).                                             |
+| `mode`     | `GameMode`   | `'ctf'` (the default), `'survival'`, `'deathmatch'`, `'zone'`, `'assassination'`, `'escort'`, `'boss'` or `'assault'`, until the roster names the room's (the roster's wins).                                    |
+| `body`     | `number`     | The character's look: the man (0, the default) or the woman (1).                                                                                                                                                 |
+| `role`     | `ClassKey`   | `'marine'`, `'ninja'`, `'astronaut'`, `'xeno'` or `'hunter'`: the class sent in the join and preselected on the title and character screens. One the map or mode does not offer falls back to the map's default. |
+| `cast`     | `boolean`    | Opens on the character screen; the map loads once its Start is pressed.                                                                                                                                          |
+| `seed`     | `number`     | The seed of a generated variant of the map (`Rules.seed`), until the roster names the room's (the roster's wins).                                                                                                |
+| `def`      | `WorldDef`   | A definition played in place of the map's own, for that key alone and without a seed. The host's room must play the same one (`new Room(rules, def)`, `localSocket(room, rules, def)`).                          |
+| `lockRole` | `boolean`    | With `role`: the class is final. The character screen offers its tile alone and the pause menu no other class.                                                                                                   |
+| `ranked`   | `boolean`    | Plays the conquest's progression (`Rules.ranked`): rank panel on the character screen, the rank's kit and armour, no racks, the XP bar. The roster's word wins.                                                  |
+| `perks`    | `Perk[]`     | The conquest's region bonuses held (`'highline'`, `'landfall'`, `'tranquility'`, `'seraphfall'`), sent in the join: only a ranked room plays them.                                                               |
+| `xpBonus`  | `number`     | A fraction added to a won match's XP (the conquest's win streak).                                                                                                                                                |
+| `quitNote` | `string`     | A line under the pause menu's Quit, to warn of what it costs.                                                                                                                                                    |
+| `pacing`   | `boolean`    | `false`: every animation frame draws, whatever the display's refresh (for measures). On by default.                                                                                                              |
+| `voices`   | `boolean`    | `false`: no announcer and no players' voices, and their sprites (about 190 KB) are never downloaded.                                                                                                             |
 
 The player can still change the class in the game, on the title screen or, with `cast`, on the character screen (with the body, the skin and the haircut).
 
@@ -170,7 +178,7 @@ The events carry no payload: read the state they announce with `players()`, `fra
 
 ### `frags()` and `result()`
 
-`frags()` is a live `ReadonlyMap` of each player's frags by id this match, filled in deathmatch and empty in the other modes; follow it with the `frag` and `roster` events (a roster at each new match resets it). `result()` is how the last match ended, `undefined` before the first one does (read it on `end`): `{ score, players, top?, wave?, lost? }`. `score` is red's and blue's captures, `[0, 0]` outside capture the flag. `players` holds each player's `{ id, name, team, caps, returns, frags }`. In deathmatch `top` lists the ids at the top: one id is the winner, several a draw. `wave` and `lost` are survival's.
+`frags()` is a live `ReadonlyMap` of each player's frags by id this match, filled in deathmatch and empty in the other modes; follow it with the `frag` and `roster` events (a roster at each new match resets it). `result()` is how the last match ended, `undefined` before the first one does (read it on `end`): `{ score, players, top?, wave?, lost?, win? }`. `score` is red's and blue's captures, `[0, 0]` outside capture the flag. `players` holds each player's `{ id, name, team, caps, returns, frags }`. In deathmatch `top` lists the ids at the top: one id is the winner, several a draw. `wave` and `lost` are survival's, and `win` is assassination's winning team, which the score does not tell.
 
 ```ts
 game.on('end', () => {
@@ -182,7 +190,15 @@ game.on('end', () => {
 
 ### `players()`
 
-Everyone in the room, you included: `{ id, name, team, color, bot?, body?, tone?, hair?, role? }[]`. `team` is 0 (red) or 1 (blue), and `color` is the team's CSS colour. In deathmatch every player is a team of his own: `team` is 2 or more and unique to him while he is in the room, and `color` is his own colour. `bot` is set for a bot, `body`, `tone` and `hair` for the look picked (absent: the man, or one picked by the id), and `role` for the class on the maps that offer the choice (absent: the map's default). In survival the humans are team 0 and the xenomorphs team 1.
+Everyone in the room, you included: `{ id, name, team, color, body?, tone?, hair?, role?, rank?, perks?, bot?, champion?, nemesis?, kind?, of? }[]`. `team` is 0 (red) or 1 (blue), and `color` is the team's CSS colour. In deathmatch every player is a team of his own: `team` is 2 or more and unique to him while he is in the room, and `color` is his own colour. `bot` is set for a bot, `body`, `tone` and `hair` for the look picked (absent: the man, or one picked by the id), and `role` for the class on the maps that offer the choice (absent: the map's default). `rank` (1 to 10) and `perks` are the conquest's: in a ranked room the rank sets the weapons, the health and the armour worn. `champion` marks a capital's champion and `nemesis` the conquest's grudge, a foe that comes back. `kind` and `of` are survival's crawlers and the zombie of a player's body. In survival the humans are team 0 and the xenomorphs team 1.
+
+### `you()`
+
+Your own player's id in `players()`, `undefined` before the room's first roster.
+
+### `nemesis()` and `stars()`
+
+The conquest's reading of the last match, to read on `end`. `nemesis()` is `{ foe?, slain }`: the foe that downed you most, and whether you put the match's nemesis down. `stars()` is the stars the last match earned, as a bit mask (1, 2, 4), 0 outside the conquest or before an end.
 
 ### `setRole(role)`
 
@@ -190,7 +206,7 @@ Changes the class at once, keeping the build, tone and hair. A class the map or 
 
 ### Catalogue
 
-For your own menus, exported from the client entry without the maps' geometry: `MAP_LIST` (`{ key, name, helmets }[]`, the keys the `map` option takes) and `MAP_KEYS`, `MODES` (`{ key: 'ctf' | 'survival' | 'deathmatch', name }[]`), `CLASSES` (`{ key, name }[]`) and `classesFor(map, mode)`, the class keys a map offers in a mode, the default first. The moon (Tranquility) offers the astronaut instead of the marine and the ninja, and survival keeps the xenomorph to the bots (deathmatch offers every class, the xenomorph too).
+For your own menus, exported from the client entry without the maps' geometry: `MAP_LIST` (`{ key, name, helmets }[]`, the keys the `map` option takes) and `MAP_KEYS`, `MODES` (`{ key: GameMode, name }[]`, the three the title page picks: capture the flag, survival and deathmatch; the other modes are set by `Rules.mode`), `CLASSES` (`{ key, name }[]`) and `classesFor(map, mode)`, the class keys a map offers in a mode, the default first. The moon (Tranquility) offers the astronaut instead of the marine and the ninja, and survival keeps the xenomorph to the bots (deathmatch offers every class, the xenomorph too). The entry also exports the types `TinyFpsOptions`, `TinyFps`, `TinyFpsEvent`, `MatchResult`, `PlayerInfo`, `SocketLike` and `ClassKey`, and three loaders that fetch a lazy chunk ahead of the game: `loadClasses()` (the classes' models), `loadWeapons()` (the weapons' and vehicles' drawing code) and `loadGenerators()` (the maps drawn from a seed). `tinyFps()` calls them itself; a page may ask earlier, once its menu is painted.
 
 ```ts
 import { classesFor, tinyFps } from '@korial29/tiny-fps';
@@ -204,9 +220,9 @@ game.setRole('astronaut');
 
 Leaves the game, stops rendering, releases the pointer and removes the game's DOM. Safe to call twice.
 
-### `localSocket(room, rules?)`: `@korial29/tiny-fps/local`
+### `localSocket(room, rules?, map?)`: `@korial29/tiny-fps/local`
 
-A same-browser socket for `tinyFps`. `rules` apply to the game the tab hosts, so pass the same ones from every tab.
+A same-browser socket for `tinyFps`. `rules` apply to the game the tab hosts, so pass the same ones from every tab. `map` is the `WorldDef` the room plays when the page has it already: a map drawn from `rules.seed`, built with the client's generators (`loadGenerators()` fetches them), so that this entry carries none. A seed without it plays the hand-made map.
 
 ### `serve({ port | server, rules? })`: `@korial29/tiny-fps/server`
 
@@ -221,7 +237,7 @@ serve({
 
 ### `Room`: `@korial29/tiny-fps/room`
 
-The host without the WebSocket server, to run behind a transport you already have (Socket.io, a worker…). Each peer is a `Conn` (`{ send(data) }`): pass it to `connect()`, its frames to `receive()` (text as a string, binary as an `ArrayBuffer` of exactly its bytes) and call `disconnect()` when it leaves. `start()` runs the clock, `stop()` ends it. In deathmatch `room.ctf.top()` gives the ids of the leaders, `room.ctf.winner()` the leader's own team number (-1 for a draw) and `room.ctf.tally()` the frags of each player. `MAPS` lists the maps, each with its `name`, and `RULES` holds the default rules.
+The host without the WebSocket server, to run behind a transport you already have (Socket.io, a worker…). Each peer is a `Conn` (`{ send(data) }`): pass it to `connect()`, its frames to `receive()` (text as a string, binary as an `ArrayBuffer` of exactly its bytes) and call `disconnect()` when it leaves. `start()` runs the clock, `stop()` ends it. In deathmatch `room.ctf.top()` gives the ids of the leaders, `room.ctf.winner()` the leader's own team number (-1 for a draw) and `room.ctf.tally()` the frags of each player. `new Room(rules?, def?)` takes `Partial<Rules>` and, optionally, the `WorldDef` the room plays instead of the map's own (a seeded map the page built). The entry also exports `MAPS` (the maps, each with its `name`), `RULES` (the default rules) and the types `Conn` and `Rules`.
 
 ```ts
 import { Room } from '@korial29/tiny-fps/room';
@@ -248,16 +264,38 @@ The subset of `WebSocket` the client uses: `binaryType`, `onopen`, `onclose`, `o
 
 ### Rules
 
-| Rule         | Default      | Description                                                                                                                                           |
-| ------------ | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `maxPlayers` | `16`         | Players in a room; the next ones are told the room is full.                                                                                           |
-| `scoreLimit` | `3`          | Captures that end a match at once; in deathmatch one player's frags (default 20).                                                                     |
-| `timeLimit`  | `480`        | Seconds a match lasts. The team with more captures wins, a level score is a draw (deathmatch: the most frags, a tie at the top is a draw; 480 s too). |
-| `map`        | `'highline'` | The map's key: `highline`, `tranquility`, `landfall` or `seraphfall`.                                                                                 |
-| `lockMap`    | `false`      | The room plays `map` for its whole life: the host's picks are ignored.                                                                                |
-| `mode`       | `'ctf'`      | `'ctf'`, `'survival'` or `'deathmatch'`.                                                                                                              |
-| `bots`       | none         | Fills the room with bots up to this many players while a person is in it.                                                                             |
-| `botSkill`   | `4`          | The bots' skill, 0 (novice) to 7 (godlike).                                                                                                           |
+| Rule            | Default      | Description                                                                                                                                           |
+| --------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maxPlayers`    | `16`         | Players in a room; the next ones are told the room is full.                                                                                           |
+| `scoreLimit`    | `3`          | Captures that end a match at once; in deathmatch one player's frags (default 20).                                                                     |
+| `timeLimit`     | `480`        | Seconds a match lasts. The team with more captures wins, a level score is a draw (deathmatch: the most frags, a tie at the top is a draw; 480 s too). |
+| `map`           | `'highline'` | The map's key: `highline`, `tranquility`, `landfall` or `seraphfall`.                                                                                 |
+| `lockMap`       | `false`      | The room plays `map` for its whole life: the host's picks are ignored.                                                                                |
+| `mode`          | `'ctf'`      | `'ctf'`, `'survival'`, `'deathmatch'`, `'zone'`, `'assassination'`, `'escort'`, `'boss'` or `'assault'` (see below).                                  |     |
+| `bots`          | none         | Fills the room with bots up to this many players while a person is in it.                                                                             |
+| `botSkill`      | `4`          | The bots' skill, 0 (novice) to 7 (godlike).                                                                                                           |
+| `seed`          | none         | Plays a variant of `map` drawn from this seed (the conquest's lesser territories). A map with no generator plays the hand-made one.                   |
+| `waves`         | none         | Survival: the match is won once this many waves are over. Absent, only the clock and being overrun end it.                                            |
+| `ranked`        | `false`      | The conquest's progression: rank loadouts and health, armour by rank, class lock, escort, no racks.                                                   |
+| `botRoles`      | none         | `{ mates?, foes? }`: the class (a `ROLE` number) the bots play on the humans' side, and the ones taken in turn by the others.                         |
+| `botRankSpread` | none         | The bots' ranks as offsets round the lead human's, counted apart on each side. Absent, a bot's rank comes from its skill.                             |
+| `champion`      | none         | The first foe bot in comes this many ranks over the lead human's and is flagged in the roster (a conquest capital's champion).                        |
+| `nemesis`       | none         | `{ name, role, rank }`: the conquest's grudge, the first foe bot of that class, flagged in the roster.                                                |
+| `landFirst`     | `0`          | The team that lands in the first round of the landing (`1`: the conquest's counter-attack on Landfall).                                               |
+| `crawlers`      | none         | `'only'`: a debug switch of survival, every bot of every wave a crawler.                                                                              |
+
+Each mode sets its own `scoreLimit` and `timeLimit` when you leave them unset:
+
+| Mode            | Goal                                                                                                                        | `scoreLimit`, `timeLimit` |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `ctf`           | Captures between two teams.                                                                                                 | 3, 480 s                  |
+| `survival`      | The humans hold out against xenomorph waves.                                                                                | none, 300 s               |
+| `deathmatch`    | One player's frags.                                                                                                         | 20, 480 s                 |
+| `zone`          | King of the hill: a team alone in the zone in the middle of the map scores; the seconds held.                               | 90, 300 s                 |
+| `assassination` | Red hunts the blue officer, drawn in gold: the times he is downed. Blue wins at the end of the clock; no draw.              | 2, 240 s                  |
+| `escort`        | Red escorts its VIP, who walks on only with a red player within 6 m, to blue's flag stand; blue downs him 3 times or waits. | 3, 300 s                  |
+| `boss`          | The Dictator's fight in his palace (the map is `palace`): guards in waves, then the saber, then his bunker and rockets.     | 1, 600 s                  |
+| `assault`       | The landing, offered on Landfall: two rounds of 6 minutes with the sides swapped, bunkers, then the summit.                 | none, 722 s               |
 
 In deathmatch the rules read differently: `scoreLimit` counts one player's frags and `timeLimit` the seconds, and when you leave them unset the defaults are 20 frags and 480 s. A value you set wins, so `{ ...RULES, mode: 'deathmatch' }` carries `RULES.scoreLimit` (3) over and ends the match at 3 frags: pass only `{ mode: 'deathmatch' }` (or set `scoreLimit` yourself).
 
@@ -277,12 +315,13 @@ In deathmatch the rules read differently: `scoreLimit` counts one player's frags
 | Weapon  | Marine, astronaut: 1 the fists, 2 the katana, 3 the gun, 4 the laser rifle, 5 the rail gun, 6 the flak shotgun, 7 the rocket launcher, or the wheel                                                                                                                                                         |
 | Class   | Ninja: 1 katana, 2 shuriken, 3 yumi, 4 kusarigama, 5 bombs. Hunter: 1 wrist blades, 2 pistol, 3 harpoon, 4 cannon, 5 disc, 6 wrist laser                                                                                                                                                                    |
 | Reload  | R: a new battery in the gun or the rifle, a new capsule on the rail gun, two shells in the flak shotgun (also dry)                                                                                                                                                                                          |
-| Use     | E: get in and out of a rover or a ship                                                                                                                                                                                                                                                                      |
+| Use     | E: get in and out of a rover or a ship, man or leave a bunker's gun                                                                                                                                                                                                                                         |
 | Special | G or right click: the gun's burst of 3, the rail gun's shock ring, the laser rifle's grenade, the flak shotgun's both barrels, the rocket launcher's bouncing grenades, the shuriken's volley, the kusarigama's hook, a smoke bomb with the bombs, the yumi's and the harpoon's zoom (the xenomorph's tail) |
 | Vision  | V: the Hunter's thermal and xenomorph-detecting visions                                                                                                                                                                                                                                                     |
 | Bots    | B: see through a bot's eyes, again for the next one                                                                                                                                                                                                                                                         |
 | Swim    | In the sea on Landfall: forward and back dive and climb where you look                                                                                                                                                                                                                                      |
 | Mute    | M (remembered)                                                                                                                                                                                                                                                                                              |
+| Render  | P: Classic or Pixel, in turn (remembered)                                                                                                                                                                                                                                                                   |
 
 Facing a ledge between 1.2 and 2.4 m above your feet in the air, you take hold of it: forward or Space climbs, back or C lets go, and Space looking away jumps off it. Jumping while running next to a wall, up to half a metre away and not more than about 50 degrees off it, starts a wall-run along its side (about a second, hold forward, Space kicks off). Ctrl is not used, since Ctrl+W closes the tab.
 
@@ -296,8 +335,16 @@ Keys are read by their position (`KeyboardEvent.code`), so on an AZERTY keyboard
 
 The game is the movement and a capture the flag on top of it, with a tackle, a gun and a katana to stop a carrier ([`docs/PLAN.md`](docs/PLAN.md), [`docs/WEAPON.md`](docs/WEAPON.md)).
 
-- **Game modes**: three, picked on the demo's title page, which goes in three steps (the mode, the map, the settings). **Capture the flag** is the default and what the rest of this section describes. In **survival** ([`src/shared/survival/`](src/shared/survival/index.ts)) the humans play together, in white, against waves of xenomorph bots, in red: there are no flags, and the humans win when they hold out for 300 seconds. Each wave brings one more xenomorph per human than the last, in lairs at least 30 m from every human where the map allows, and the bots' skill goes up a level a wave. A human who goes down is back after 8 seconds, so a group can be overrun, and may not play the xenomorph. A fallen xenomorph lies in a pool of acid until the next wave, which burns whoever stands in it, and one killed at close range splashes the humans around it.
+- **Game modes**: three, plus the landing on Landfall, picked on the demo's title page, which goes in three steps (the mode, the map, the settings). A room's rules (`Rules.mode`) offer four more, which the conquest plays: king of the hill, assassination, escort and the Dictator's fight (below). **Capture the flag** is the default and what the rest of this section describes. In **survival** ([`src/shared/survival/`](src/shared/survival/index.ts)) the humans play together, in white, against waves of xenomorph bots, in red: there are no flags, and the humans win when they hold out for 300 seconds. Each wave brings one more xenomorph per human than the last, in lairs at least 30 m from every human where the map allows, and the bots' skill goes up a level a wave. A human who goes down is back after 8 seconds, so a group can be overrun, and may not play the xenomorph. A fallen xenomorph lies in a pool of acid until the next wave, which burns whoever stands in it, and one killed at close range splashes the humans around it.
 - **Deathmatch** ([`src/shared/deathmatch/`](src/shared/deathmatch/index.ts)): everyone for himself. Each player is a team of his own with his own colour on his armour, his name tag, the kill feed and the ranking, and every other player is a foe. There are no flags and no bases. A match starts with everybody spread over the map, and a player put down comes back at a random place far from his enemies and out of their sight. The marine (the astronaut on the moon) comes in with his pistol loaded; the other weapons are on the racks. The HUD shows your frags and the leader's, with the top five and your own line in player colours. A match ends at 20 frags or after 8 minutes, when the most frags win and a tie at the top is a draw; the end screen names the winner in his colour and tables every player by frags. Every class can be picked, the xenomorph too. His colour is painted on part of his armour: the marine's and the astronaut's plates, the ninja's breastplate, the Hunter's shoulder plates and chest armour. The xenomorph wears it on its tail's sting alone.
+- **The landing** (`'assault'`, Landfall's default mode when none is asked; capture the flag stays in the list; [`docs/ASSAULT.md`](docs/ASSAULT.md)): a D-Day assault on a map of its own, asymmetric, from the sea to a hill. The attackers land from barges, a wave every 10 s, cross a beach of cover and shell fire, and hold a bunker's zone alone for 15 s to take it. That unlocks the summit and brings the next waves back at the fallen bunker; holding the summit for 20 s wins the round. The defenders man the bunkers' laser machine guns, which only a player or a bot fires; a fallen bunker's gun turns on the hill. Two rounds of 6 minutes, the sides swapped: the faster to the summit wins. Bots land, defend and man the guns.
+- **King of the hill** (`'zone'`): a zone in the middle of the map; a team alone in it scores, both inside is contested. First to 90 seconds held wins, or the longer holder after 5 minutes.
+- **Assassination** (`'assassination'`): red hunts the blue officer, drawn in gold with his health over his head (half as much again as his class). Red wins once he is down twice; blue, if he holds out 4 minutes. Other kills score nothing.
+- **Escort** (`'escort'`): red escorts its VIP from its flag stand to blue's. He walks on only with a red player within 6 m and never fights back; he has double health. Red wins when he gets there; blue, once he is down three times or after 5 minutes.
+- **The Dictator** (`'boss'`, [`docs/PALACE.md`](docs/PALACE.md)): the conquest's final fight, in his palace on the rim of a volcano. He watches from his throne while his guards attack in three waves of 3, 4 and 5, comes down to fight with the saber, then falls back to his bunker and fires rockets. His health is 220 times a fighter's, shown in a bar; he and his guards are bots and never come back. Ten minutes to bring him down.
+- **The conquest** (the demo, solo, a faction picked once: Terran with the marine, Hyōkō with the ninja, Krigare with the Hunter): a planet of 12 territories in 4 regions, the Highline, Landfall, Tranquility and Seraphfall regions, taken one match at a time in a mode each territory sets. A capital keeps its hand-made map, a lesser territory plays a generated variant of it. A rival may counter-attack, a region held whole gives a bonus (an armour point, health, a shorter count down, an escort), a capital has a champion, the foe that downed you most may come back as a nemesis, and each territory keeps up to three stars. Story scenes in pixel art tell the factions and the territories; taking every territory opens the Dictator's palace and, once he falls, the credits.
+- **Ranks and armour** (conquest only, `Rules.ranked`): XP from frags, flags, stars and wins climbs ten ranks, from Recruit to General, one rank for every class. A rank unlocks the weapons of each class and more health, and no weapon lies on the racks: a player spawns with all he has unlocked. The armour is worn and drawn by rank: a helmet at rank 2, a chest plate at 5, shoulder plates at 9. The character screen shows these slots on a paper doll, beside the body, skin, haircut and class.
+- **Looks**: the Options tab picks the render, the anti-aliasing and the pixel grain, each kept for the next visit. Pixel (the default, P switches) draws the game in 3D pixel art, with a painted palette, painted strokes on the textures of every map, ambient occlusion and a thin brown ink line; Classic is the full-resolution render. The pixel grain (Quality: Low, Medium or High, the default) sets the CSS pixels to an art pixel. The anti-aliasing is FXAA by default, or MSAA 2×, MSAA 4× or SMAA.
 - **Teams**: red and blue in capture the flag. A joiner goes to the smaller team (red on a tie), up to 16 players in all. Each team starts on its own tower and wears its colour, name tags included.
 - **Capture the flag**: touch the enemy flag, at its base or where it was dropped, to take it, and carry it to your own base while your own flag is there: that is a capture, and the flag goes home. Touch your own dropped flag to send it home at once; left alone it goes home after 10 seconds. A carrier who falls off the roofs or leaves drops it where he last stood. A tackled carrier drops it too, and it lies there for 2 seconds: nobody can send it home, and the carrier's teammates can grab it. There is a ring of light on each base, a marker toward each flag (and toward your base while you carry), a banner for each event and a sound for a take, a drop, a return and a capture.
 - **A match** ends at 3 captures or after 8 minutes, then everyone sees the result and each player's captures and returns for 10 seconds, and a new match starts with everyone back at their spawn, on the map the host picked.
@@ -340,13 +387,20 @@ The game is the movement and a capture the flag on top of it, with a tackle, a g
 - [x] The strike, a mission to arm a laser (the orbital station, the bunker) that the other team has 60 seconds to cancel
 - [x] Power-ups on every map: double damage and super armour
 - [x] Ragdolls: limp bodies thrown by the weapon that put them down, with cut limbs
+- [x] The landing, a D-Day assault on Landfall: barges from the sea, bunkers with laser machine guns, a summit to hold, two rounds with the sides swapped
+- [x] King of the hill, assassination and escort, three more modes played by a room's rules and by the conquest
+- [x] A solo conquest of a planet: 12 territories in 4 regions, three factions, generated map variants, region bonuses, a champion and a nemesis, stars, story scenes in pixel art
+- [x] The Dictator, the conquest's final fight: a palace arena, three phases (throne and guards, saber, bunker and rockets), bots, victory scene and credits
+- [x] Ranks and armour: ten ranks with XP, weapons and health unlocked by rank, a helmet, a chest plate and shoulder plates worn by rank, shown on a paper doll in the character screen
+- [x] A pixel-art render, the default: painted palette, ambient occlusion, ink lines, a grain to pick (Low, Medium, High); the classic render one key away (P)
+- [x] A tactics view, a proof of concept in the dev demo (`demo/rts.html`, not shipped): a Ground Control-style camera over a bot match, three squads a side, orders, control points, and Tab into the hero's eyes
 - [x] Seraphfall, a parkour map on a fallen angel hung in chains: three routes, nine passages, a sculpted body, wings and chains, its air and its music
 - [x] Five classes: marine, ninja, astronaut, xenomorph and Hunter, each with its own body, kit and weapons, and a character screen (body, skin, haircut, class)
 - [x] Bots that fill a room, run the routes, carry the flag and fight, miss a share of shots by skill, and as xenomorphs climb walls and lie in wait (`BOTS`, `BOT_SKILL`)
 - [x] Client-side prediction, exact to the bit, and the other players interpolated
 - [x] A per-tick history of the players on the host, for lag compensation
 - [x] Daylight: a sky with a blooming sun, a sun shadow that follows you, a light colour per box, haze toward the horizon
-- [x] Post-processing: bloom, tone mapping, vignette, film grain, 4x antialiasing
+- [x] Post-processing: bloom, tone mapping, vignette, film grain; anti-aliasing to pick (FXAA by default, MSAA 2×/4×, SMAA)
 - [x] Parkour moves, predicted exactly: momentum, sprint, dash, double jump, ledge grab and climb, wall-run, slide, coyote time and jump buffer
 - [x] Your own body in first person, Mirror's Edge style: arms that pump with the stride, hands on the ledge, legs when you look down; a camera that kicks its field of view, dips on landings, leans into wall-runs; speed lines
 - [x] The other players as skinned runners: one continuous skin on a rig, a natural walk, run and sprint with planted feet, and every parkour move

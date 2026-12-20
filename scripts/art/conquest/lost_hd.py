@@ -28,7 +28,8 @@ from .realism import Picture, blur, grid, hexf, quantise, selout
 MOON = np.array([0.62, 0.68, 1.0])  # the moonlight's colour
 TO_MOON = unit((0.55, -0.75, 0.6))  # towards it: high on our right, a little in front
 NIGHT_HAZE = np.array([0.07, 0.07, 0.13])
-POOL = (520, 318, 330, 62)  # the moon's pool on the sand: centre, half width, half height
+POOL = (500, 306, 300, 62)  # the halo's pool on the sand where the banner lies: centre, half width, half height
+EMBER_LIGHT = np.array([1.0, 0.74, 0.46])  # the halo burning low
 ASH = ('#0a0912', '#24213a', '#66607c', '#dcd8e4')
 CLOTH = ('#16141e', '#544e5e', '#a49c9c', '#dcd2c4')  # the banner's ivory under the moon
 BAND = ('#0e0812', '#2a1430', '#4e2852', '#7a4a78')  # its plum bands
@@ -60,36 +61,42 @@ def noise(h, w, cells, rnd, octaves=3):
     return out
 
 
-def night(c, spare):
-    """The arena's colours at night: a cold grey-violet at their lightness, 30 % of their own; but
-    the throne in `spare` (x0, y0, x1, y1), its halo burning low."""
+def night(c, spare, rim):
+    """The arena's colours at night: a cold grey-violet at their lightness, 45 % of their own kept
+    so the heads stay apart; the rows sinking darker towards the back; but the throne in `spare`
+    (x0, y0, x1, y1), its halo burning low, and the crowd's edges lit by it (`rim`, a mask), which
+    keep their warmth."""
     lum = c @ np.array([0.3, 0.59, 0.11])
     y, _ = grid(H, W)
-    # The near rows lighter, so their raised fists read; the far rows sink into the night.
-    lift = np.where(y < SANDY * 2, 1.3 + 1.6 * np.clip((y - 90) / 100, 0, 1) ** 1.5, 1.45)
-    cold = ramp(np.clip(lum * lift, 0, 1), ASH)
+    depth = np.where(y < SANDY * 2, 0.85 + 1.6 * np.clip((y - 40) / 150, 0, 1) ** 1.3, 1.3)
+    cold = ramp(np.clip(lum * depth, 0, 1), ASH)
     x0, y0, x1, y1 = spare
     keep = c[y0:y1, x0:x1].copy()
-    c[:] = cold * 0.7 + c * 0.3 * 0.85
+    warm = c[rim].copy()
+    c[:] = cold * 0.55 + c * 0.45 * depth[..., None] * 0.8
+    c[rim] = warm * 0.9
     c[y0:y1, x0:x1] = keep
 
 
-def moonlight(c):
-    """The moon's light from the right, its pool on the sand, haze up the stands, the halo's last
-    warmth round the throne, the dark at the edges."""
+def light(c):
+    """The night's light: the halo's last glow, high in the middle, pooling on the sand where the
+    banner fell; a cold moon from our right filling the rest; haze up the stands, the dark at the
+    edges."""
     y, x = grid(H, W)
     sand = y >= SANDY * 2
-    lit = 0.62 + 0.38 * (x / W)  # the moon is on our right
+    lit = 0.55 + 0.3 * (x / W)  # the moon, on our right
     px_, py_, rx, ry = POOL
     q = np.hypot((x - px_) / rx, (y - py_) / ry)
-    pool = sand * np.exp(-q ** 2 * 1.6)
-    lit = lit + 0.75 * pool
+    pool = sand * np.exp(-q ** 2 * 1.4)
+    lit = lit + 0.7 * pool
     haze = np.clip((SANDY * 2 - 40 - y) / 200, 0, 1)[..., None]
-    c[:] = c * (1 - 0.5 * haze) + NIGHT_HAZE * 0.5 * haze
+    c[:] = c * (1 - 0.4 * haze) + NIGHT_HAZE * 0.4 * haze
     r = np.hypot(x - CX * 2, (y - 40) * 1.3)
-    warm = np.array([0.9, 0.6, 0.32]) * (0.16 * np.exp(-(r / 70) ** 2))[..., None]
-    vig = 1 - 0.42 * (((x - W * 0.55) / (W / 2)) ** 2 + ((y - H * 0.5) / H) ** 2)
-    c[:] = c * (lit * vig)[..., None] * (0.55 + 0.45 * MOON) + warm + MOON * (0.1 * pool)[..., None]
+    glow = EMBER_LIGHT * (0.16 * np.exp(-(r / 80) ** 2))[..., None]
+    vig = 1 - 0.28 * (((x - W * 0.5) / (W / 2)) ** 2 + ((y - H * 0.5) / H) ** 2)
+    pw = 0.55 * pool[..., None]  # the halo's warmth in its pool, the moon's cold round it
+    tint = (0.55 + 0.45 * MOON) * (1 - pw) + EMBER_LIGHT * pw
+    c[:] = c * (lit * vig)[..., None] * tint + glow + EMBER_LIGHT * (0.09 * pool)[..., None]
 
 
 def shade(nrm):
@@ -119,14 +126,14 @@ def banner(c, rnd):
     """The fallen banner: its cloth along the snapped pole, crumpled by a height field, ripped up
     its middle, its swallowtail end shredded, no crest; the pole's two halves with their splinters,
     the finial at its head. Returns its mask."""
-    a, b = (660, 274), (672, 330)  # the crossbar: its far end and its near end
-    L, Wd, slope = 300, 56, 0.06  # along the pole, across it, the pole's slope on the sand
+    a, b = (694, 258), (712, 334)  # the crossbar: its far end and its near end
+    L, Wd, slope = 380, 72, 0.05  # along the pole, across it, the pole's slope on the sand
     on = lambda u, dv=0: (a[0] - u, a[1] + slope * u - 3 + dv)
     every = np.zeros((H, W), bool)
     # The pole: the shaft under the cloth's head, the broken butt beyond it; a gilt finial.
-    every |= cylinder(c, on(-24), on(224), 4.2, GOLDS)
-    every |= cylinder(c, on(244, 2), on(500, 5), 4.2, GOLDS)
-    for (sx, sy), d in ((on(224), 1), (on(244, 2), -1)):  # the splinters of the break
+    every |= cylinder(c, on(-24), on(270), 5.5, GOLDS)
+    every |= cylinder(c, on(292, 3), on(600, 7), 5.5, GOLDS)
+    for (sx, sy), d in ((on(270), 1), (on(292, 3), -1)):  # the splinters of the break
         for k in range(5):
             ex, ey = sx + d * rnd.uniform(3, 9), sy + rnd.uniform(-4, 4)
             every |= cylinder(c, (sx, sy + (k - 2) * 1.5), (ex, ey), 1.0, GOLDS)
@@ -146,7 +153,7 @@ def banner(c, rnd):
     amp = 3.6
     h = np.sin(fold) * amp
     tail = us > L - 44 * (1 - np.abs(2 * vs / Wd - 1)) + np.sin(vs * 0.85) * 5  # the swallowtail, torn
-    rip_w = np.where(us > 104, 1.5 + (us - 104) / (L - 104) * 7.5, 0)
+    rip_w = np.where(us > 130, 1.5 + (us - 130) / (L - 130) * 7.5, 0)
     mid = Wd * 0.52 + np.sin(us * 0.135) * 2.6
     rip = np.abs(vs - mid) < rip_w
     keep = ~tail & ~rip
@@ -163,7 +170,7 @@ def banner(c, rnd):
     col = np.where(edge_band[..., None], ramp(0.05 + 0.95 * lv, BAND), ramp(lv, CLOTH))
     stitch = ((np.abs(vs - 9) < 0.6) | (np.abs(vs - (Wd - 9)) < 0.6)) & (us > 10)
     col[stitch] = ramp(lv[stitch] * 0.9, GOLDS)
-    lips = ~rip & (np.abs(vs - mid) < rip_w + 1.2) & (us > 104)
+    lips = ~rip & (np.abs(vs - mid) < rip_w + 1.2) & (us > 130)
     col[lips] = col[lips] * 0.55  # the rip's frayed lips in shade
     xi, yi = np.round(sx[keep]).astype(int), np.round(sy[keep]).astype(int)
     order = np.argsort(-h[keep], kind='stable')  # the folds' crests over their troughs
@@ -206,50 +213,53 @@ def bevel(c, m, cols, base, k=0.35):
     c[down] *= 0.6
 
 
-def rifle(c):
+def rifle(c, ox=0, oy=0, k=1.0):
     """A rifle snapped in two beside the banner: the wooden stock with its butt plate, the steel
     receiver with its rail, grip and curved magazine, torn at the break; the barrel apart with its
-    sight. Lit by the moon from the right, its top edges catching it."""
+    sight. Lit by the moon from the right, its top edges catching it. Drawn k times its size,
+    moved by (ox, oy)."""
+    T = lambda px_, py_: (724 + ox + (px_ - 724) * k, 336 + oy + (py_ - 336) * k)
     y, x = grid(H, W)
-    stock = poly([(722, 340), (728, 330), (764, 322), (770, 334), (732, 348)])
-    wood = 0.35 + 0.35 * np.clip(1 - (y - 322) / 26, 0, 1) + 0.08 * np.sin(x * 0.7 + y * 0.25)
+    stock = poly([T(722, 340), T(728, 330), T(764, 322), T(770, 334), T(732, 348)])
+    wood = 0.35 + 0.35 * np.clip(1 - (y - T(0, 322)[1]) / (26 * k), 0, 1) + 0.08 * np.sin(x * 0.7 + y * 0.25)
     bevel(c, stock, WOOD, wood[stock])
-    butt = stock & (x < 731)
+    butt = stock & (x < T(731, 0)[0])
     c[butt] = hexf(STEEL[1])
-    recv = poly([(764, 322), (806, 313), (809, 318), (804, 326), (770, 334)])
+    recv = poly([T(764, 322), T(806, 313), T(809, 318), T(804, 326), T(770, 334)])
     bevel(c, recv, STEEL, 0.45)
-    rail = poly([(770, 319), (804, 312), (805, 314), (771, 321)])
+    rail = poly([T(770, 319), T(804, 312), T(805, 314), T(771, 321)])
     bevel(c, rail, STEEL, 0.75, 0.5)
-    teeth = rail & ((x.astype(int) % 3) == 0)
+    teeth = rail & ((x.astype(int) % 4) == 0)
     c[teeth] *= 0.6
-    grip = poly([(772, 333), (779, 331), (783, 342), (777, 344)])
+    grip = poly([T(772, 333), T(779, 331), T(783, 342), T(777, 344)])
     bevel(c, grip, WOOD, 0.3)
-    mag = poly([(786, 329), (795, 327), (801, 337), (800, 346), (792, 347), (792, 338)])
+    mag = poly([T(786, 329), T(795, 327), T(801, 337), T(800, 346), T(792, 347), T(792, 338)])
     bevel(c, mag, STEEL, 0.3)
     every = stock | recv | grip | mag
-    every |= cylinder(c, (826, 317), (884, 309), 2.4, STEEL)
-    every |= cylinder(c, (868, 309), (872, 305), 1.2, STEEL)  # the front sight
+    every |= cylinder(c, T(826, 317), T(884, 309), 2.4 * k, STEEL)
+    every |= cylinder(c, T(868, 309), T(872, 305), 1.2 * k, STEEL)  # the front sight
     for gx, gy in ((808, 315), (810, 318), (807, 322), (827, 314), (825, 318)):  # the torn ends
-        c[gy, gx] = hexf(STEEL[3])
+        tx, ty = T(gx, gy)
+        c[round(ty), round(tx)] = hexf(STEEL[3])
     selout(c, every, 0.25)
     return every
 
 
-def helmet(c, cx, cy):
+def helmet(c, cx, cy, k=1.0):
     """A helmet fallen on its side: its shell lit by the moon, the dark opening turned to us with
     its padded rim, the visor's band catching a sliver of the light."""
     y, x = grid(H, W)
-    q = np.hypot((x - cx) / 17, (y - cy) / 13)
+    q = np.hypot((x - cx) / (17 * k), (y - cy) / (13 * k))
     shell = q < 1
-    nrm = np.stack([(x - cx) / 17, (y - cy) / 13, np.sqrt(np.clip(1 - q ** 2, 0, 1))], -1)
+    nrm = np.stack([(x - cx) / (17 * k), (y - cy) / (13 * k), np.sqrt(np.clip(1 - q ** 2, 0, 1))], -1)
     lam = shade(nrm)
     c[shell] = ramp(0.08 + 0.85 * lam, STEEL)[shell]
-    hole = np.hypot((x - cx + 9) / 9, (y - cy - 4) / 9) < 1
+    hole = np.hypot((x - cx + 9 * k) / (9 * k), (y - cy - 4 * k) / (9 * k)) < 1
     opening = shell & hole
-    c[opening] = ramp(0.05 + 0.15 * np.clip((x - cx + 18) / 18, 0, 1), STEEL)[opening]
-    lip = shell & ~hole & (np.hypot((x - cx + 9) / 10.5, (y - cy - 4) / 10.5) < 1)
+    c[opening] = ramp(0.05 + 0.15 * np.clip((x - cx + 18 * k) / (18 * k), 0, 1), STEEL)[opening]
+    lip = shell & ~hole & (np.hypot((x - cx + 9 * k) / (10.5 * k), (y - cy - 4 * k) / (10.5 * k)) < 1)
     c[lip] = hexf('#2a2c3a')
-    visor = shell & ~hole & (np.abs(np.hypot((x - cx + 9) / 13, (y - cy - 4) / 13) - 1.05) < 0.16)
+    visor = shell & ~hole & (np.abs(np.hypot((x - cx + 9) / (13 * k), (y - cy - 4) / (13 * k)) - 1.05) < 0.16)
     c[visor] = ramp(0.1 + 0.6 * lam, ('#04040a', '#0e1222', '#2a3450', '#8a9cc8'))[visor]
     glint = visor & (lam > 0.85)
     c[glint] = hexf('#c4d2f0')
@@ -273,28 +283,34 @@ def crater(c, cx, cy, r, rnd):
 
 
 def tracks(c, pts):
-    """Boot prints along a path: each a dark sole pressed in, its back edge catching the moon."""
+    """Boot prints along a path, left and right: each sole an oval pressed into the sand, dark, its
+    heel apart, its near lip catching the light."""
     for k in range(len(pts) - 1):
         (x0, y0), (x1, y1) = pts[k], pts[k + 1]
-        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / 10))
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / 14))
         for i in range(n):
             t = i / n
             x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
             side = 1 if (k * 31 + i) % 2 else -1
-            fx, fy = round(x), round(y + side * 2.4)
-            c[fy, fx:fx + 6] *= 0.55
-            c[fy + 1, fx + 1:fx + 5] *= 0.75
-            c[fy - 1, fx:fx + 5] = c[fy - 1, fx:fx + 5] * 0.7 + 0.12
+            fx, fy = x, y + side * 3.5
+            yy, xx = np.mgrid[int(fy) - 4:int(fy) + 5, int(fx) - 7:int(fx) + 8].astype(float)
+            sole = np.hypot((xx - fx - 1.5) / 4.2, (yy - fy) / 1.8) < 1
+            heel = np.hypot((xx - fx + 4.5) / 2.0, (yy - fy) / 1.6) < 1
+            m = sole | heel
+            lip = np.roll(m, 1, 0) & ~m
+            patch = c[int(fy) - 4:int(fy) + 5, int(fx) - 7:int(fx) + 8]
+            patch[m] *= 0.42
+            patch[lip] = patch[lip] * 1.3 + 0.04
 
 
 def drag(c, pts):
     """Two grooves where a body was dragged: the far edge in shade, the near edge lit."""
-    for off in (0, 8):
+    for off in (0, 9):
         for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
             for xx in range(min(x0, x1), max(x0, x1)):
                 yy = round(y0 + (y1 - y0) * (xx - x0) / (x1 - x0)) + off
-                c[yy, xx] *= 0.55
-                c[yy + 1, xx] *= 0.8
+                c[yy, xx] *= 0.4
+                c[yy + 1, xx] *= 0.6
                 c[yy + 2, xx] = c[yy + 2, xx] * 0.8 + 0.08
 
 
@@ -321,10 +337,17 @@ def smoke(c, rnd, cover):
     c[:] = c * (1 - a) + col * a
 
 
-def ground_shadow(c, m, dx=-5, dy=3, k=0.5):
-    """What a prop on the sand throws away from the moon: its mask shifted and softened."""
-    s = np.roll(np.roll(m.astype(float), dy, 0), dx, 1)
-    s = np.clip(blur(s, 2) * 1.6, 0, 1) * ~m
+def ground_shadow(c, m, k=0.65):
+    """What the props throw on the sand from the halo, high behind them: their masks pushed
+    towards us and away from the middle, softened, with a dark contact line under each."""
+    y, x = grid(H, W)
+    s = np.zeros((H, W))
+    for d in range(1, 9):
+        sh = np.roll(m, d, 0)
+        s = np.maximum(s, sh * (1 - d / 10))
+    s = np.clip(blur(s, 2) * 1.5, 0, 1) * ~m
+    contact = np.roll(m, 1, 0) & ~m
+    s[contact] = 1
     c *= (1 - k * s)[..., None]
 
 
@@ -337,19 +360,22 @@ def empty_throne(p, cx, top):
 @with_masks
 def conquest_lost():
     rnd = random.Random(11)
-    # The near rows on their feet, roaring: half of them with a fist up.
-    c = background(rnd, (), (144, 320), empty_throne, fists=lambda r: 0.05 if r < 3 else 0.5)
-    night(c, (434, 0, 527, 94))
-    # The sand's marks first, then the props over them.
-    for cx, cy, r in ((68, 308, 30), (384, 254, 20), (712, 254, 22), (892, 324, 28), (192, 340, 18)):
+    # The intros' crowd: the near rows larger, a few fists still up, heads hung (a defeat), every
+    # head's edge lit by the halo; graded to the night after.
+    rim = np.zeros((H, W), bool)
+    mood = {'bowed': 0.3, 'rim': (np.array([1.0, 0.72, 0.4]), 0.55), 'mask': rim}
+    c = background(rnd, (), (144, 320), empty_throne, fists=lambda r: 0.03 if r < 3 else 0.22, mood=mood, grow=1.13)
+    night(c, (434, 0, 527, 94), rim)
+    # The sand's marks first, then the props over them, then the light on all.
+    for cx, cy, r in ((70, 300, 30), (900, 320, 28), (150, 346, 18), (830, 262, 20)):
         crater(c, cx, cy, r, rnd)
-    tracks(c, [(8, 262), (80, 268), (156, 266), (240, 276)])
-    tracks(c, [(940, 258), (860, 266), (790, 262)])
-    drag(c, [(320, 248), (400, 256), (500, 254), (600, 260)])
-    for cx, cy, n in ((140, 284, 10), (600, 252, 7), (880, 280, 9)):
+    tracks(c, [(40, 262), (120, 270), (200, 268), (280, 262), (360, 254), (440, 250)])  # the last of them, walking off
+    tracks(c, [(930, 268), (860, 262), (790, 268), (740, 262)])
+    drag(c, [(120, 336), (190, 330), (260, 334), (330, 336)])  # where a body was dragged from the banner
+    for cx, cy, n in ((260, 270, 10), (640, 262, 7), (820, 346, 9)):
         casings(c, cx, cy, n, rnd)
-    props = helmet(c, 808, 282) | rifle(c) | banner(c, rnd)
-    moonlight(c)
+    props = helmet(c, 236, 316, 1.5) | rifle(c, 40, 6, 1.15) | banner(c, rnd)
+    light(c)
     ground_shadow(c, props)
     smoke(c, rnd, props)
     king(c, CX * 2, 12, pose='bored', light='ember')

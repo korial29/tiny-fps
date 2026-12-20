@@ -48,8 +48,8 @@ KEEP = SKIN + BEARD[1:] + (PINPRICK, IRIS[1], IRIS[2])
 LIGHTS = {
     'halo': dict(rim=GOLD_RIM, rim_k=1.0, fill=FILL, to=(-0.35, 0.25, 1.0), fill_k=1.0, amb=0.05, crown=0.4),
     # The conquest lost: the halo burns low, the night comes from our right, cold.
-    'ember': dict(rim=np.array([0.88, 0.6, 0.34]), rim_k=0.7, fill=np.array([0.72, 0.74, 0.95]), to=(0.5, -0.2, 1.0),
-                  fill_k=1.1, amb=0.1, crown=0.1),
+    'ember': dict(rim=np.array([1.0, 0.72, 0.4]), rim_k=1.0, fill=np.array([0.72, 0.74, 0.95]), to=(0.5, -0.2, 1.0),
+                  fill_k=1.1, amb=0.1, crown=0.22),
 }
 
 

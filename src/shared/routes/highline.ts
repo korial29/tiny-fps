@@ -1,5 +1,5 @@
 // HIGHLINE's three routes and its ways back up (docs/PLAN.md), as legs: red's half, mirrored for blue.
-import { go, leap, mirror } from './legs';
+import { bend, go, leap, mirror } from './legs';
 import type { Leg } from './legs';
 
 /** The mirror image of a leg across HIGHLINE's centre line. */
@@ -51,8 +51,9 @@ export const MID: Route = {
   out: [
     // East of the steel crate at x 42-45, z 222-225 first: the straight run from the spawn at
     // (40, 236) to the take-off ran into its north face, and bots crawled along it for seconds,
-    // Hunters the longest (2026-12-20, a stall seen in play).
-    go(46.5, 228, 26),
+    // Hunters the longest (2026-12-20, a stall seen in play). A corner of the run-up (Leg.bend):
+    // the bots' link still starts at the spawn, so both ends reach it alike.
+    bend(46.5, 228, 26),
     go(45.5, 214, 26),
     leap([45.5, 212.2], [45.5, 196], 19),
     go(45.5, 188, 19),

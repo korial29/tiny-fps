@@ -38,6 +38,13 @@ export type Leg =
        * generated conquest maps only).
        */
       rush?: boolean;
+      /**
+       * A corner of a jump's run-up: the bots' nav flies it within the jump's link, from the
+       * link's start, instead of walking the mesh to it (nav/build.ts links()). The mesh's
+       * rectangles are not each other's mirror on HIGHLINE, so a link that starts at the corner
+       * would be reached by unlike ways from the two ends (2026-12-20).
+       */
+      bend?: boolean;
     }
   | {
       k: 'leap';
@@ -71,6 +78,15 @@ export const go = (x: number, z: number, y: number, sprint = true, dash = false)
   y,
   sprint,
   ...(dash ? { dash } : {}),
+});
+
+/** A corner of a jump's run-up, flown with the jump (Leg.bend). */
+export const bend = (x: number, z: number, y: number): Leg => ({
+  k: 'go',
+  to: [x, z],
+  y,
+  sprint: true,
+  bend: true,
 });
 
 export const leap = (

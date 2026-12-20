@@ -14,7 +14,16 @@ import { bodyTop, build, ray } from '../world';
 import { Sim, toward } from '../../../test/pilot';
 import { fly } from '../../../test/routes';
 import { join } from '../../../test/room';
-import { BUNKER, PALACE_KEY, SPOTS, TOWER } from './data';
+import { Bot } from '../bot';
+import type { Sight } from '../bot/types';
+import { PLAYER_R } from '../constants/core';
+import { KITS, ROLE } from '../kit';
+import { move, spawn } from '../physics';
+import { leap } from '../routes/legs';
+import { FLAG } from '../types';
+import type { FlagState, PlayerState } from '../types';
+import { BUNKER, GALLERY, PALACE_KEY, PARAPET, SPOTS, TOWER } from './data';
+import type { Vec3 } from './data';
 import { JUMPS } from './jumps';
 import { PALACE } from './level';
 
@@ -63,6 +72,97 @@ describe('the palace: the map', () => {
       const f = fly(sim, legs);
       if (!f.ok) {
         failed.push(`line ${k} from ${from}: ${JSON.stringify(f.failed)}`);
+      }
+    }
+    expect(failed).toEqual([]);
+  });
+});
+
+/** The gaps of the east gallery's parapet, [z0, z1], north to south, the walk's ends included. */
+const gaps = (): [number, number][] => {
+  const ends = [GALLERY.north, ...PARAPET.runs.flat(), GALLERY.south];
+  return Array.from({ length: ends.length / 2 }, (_, k) => [ends[2 * k], ends[2 * k + 1]]);
+};
+
+/** A bot sent to a fixed point: the boss mode's goals put aside. */
+class Sent extends Bot {
+  public to: Vec3 = [0, 0, 0];
+
+  protected goalOf(_s: Sight): Vec3 {
+    return this.to;
+  }
+}
+
+/** Ticks a bot of the class takes from `from` to within a metre of `to` on its floor, or -1 past 20 s. */
+const reach = (role: number, from: Vec3, to: Vec3): number => {
+  const kit = KITS[role];
+  const home: FlagState = { state: FLAG.HOME, by: 0, x: 0, y: 0, z: 0, left: 0 };
+  const me: PlayerState = { ...spawn(1, w, 0, 0), ammo: 10, mag: 5, blade: true };
+  [me.x, me.y, me.z] = from;
+  const bot = new Sent(1);
+  bot.to = to;
+  for (let k = 0; k < 20 * 60; k++) {
+    if (Math.hypot(me.x - to[0], me.z - to[2]) < 1 && Math.abs(me.y - to[1]) < 0.3) {
+      return k;
+    }
+    const s = { me: { id: 1, team: 0, state: me }, others: [], flags: [home, home], world: w, kit };
+    move(me, { ...bot.think(s as never), seq: k & 0xffff }, w, 0, [], kit);
+  }
+  return -1;
+};
+
+// A ninja bot stood for good on the gallery at a parapet gap's edge, over its goal on the floor at
+// the gallery's foot (the user, 2026-12-20: "corrige le ninja coincé"): it took itself there, 0.6 m
+// off flat (bot/movement.ts pilot()).
+describe("the palace: the galleries' parapet gaps", () => {
+  it('leaves each gap a body and a metre wide', () => {
+    for (const [z0, z1] of gaps()) {
+      expect(z1 - z0, `${z0} to ${z1}`).toBeGreaterThanOrEqual(2 * PLAYER_R + 1);
+    }
+  });
+
+  it('is pulled up through each gap by every class, east and west, with the real physics', () => {
+    const failed: string[] = [];
+    for (const role of [ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER]) {
+      for (const s of [1, -1]) {
+        for (const [z0, z1] of gaps()) {
+          const z = (z0 + z1) / 2;
+          const sim = new Sim({ ...Sim.at(w).p }, w).put(s * (GALLERY.x - 0.9), 0, z);
+          sim.kit = KITS[role];
+          sim.p.yaw = toward(sim.p.x, z, s * GALLERY.x, z);
+          const f = fly(sim, [
+            leap([s * (GALLERY.x - 0.9), z], [s * (GALLERY.x + 0.75), z], GALLERY.top, {
+              sprint: false,
+            }),
+          ]);
+          if (!f.ok) {
+            failed.push(`role ${role} at ${s * GALLERY.x}, ${z}: ${JSON.stringify(f.failed?.at)}`);
+          }
+        }
+      }
+    }
+    expect(failed).toEqual([]);
+  });
+
+  it('takes a ninja bot up and down through each gap, and off its edge to a goal at its foot', () => {
+    const failed: string[] = [];
+    for (const s of [1, -1]) {
+      for (const [z0, z1] of gaps()) {
+        const z = (z0 + z1) / 2;
+        const [floor, walk, foot]: Vec3[] = [
+          [s * 16, 0, z],
+          [s * 22, GALLERY.top, z],
+          [s * (GALLERY.x - 0.6), 0, z],
+        ];
+        for (const [a, b] of [
+          [floor, walk],
+          [walk, floor],
+          [walk, foot],
+        ]) {
+          if (reach(ROLE.NINJA, a, b) < 0) {
+            failed.push(`${a} to ${b}`);
+          }
+        }
       }
     }
     expect(failed).toEqual([]);

@@ -52,8 +52,12 @@ const sky = (canvas: HTMLCanvasElement): (() => void) => {
       return;
     }
     last = now;
-    const w = (canvas.width = canvas.clientWidth);
-    const h = (canvas.height = canvas.clientHeight);
+    // Resized only when the frame is: a new size reallocates the canvas.
+    const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+    if (canvas.width != w || canvas.height != h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
     const t = now / 1000;
     g.clearRect(0, 0, w, h);
     for (const s of stars) {

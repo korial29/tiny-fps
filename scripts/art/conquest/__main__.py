@@ -22,7 +22,7 @@ from .dictator import dictator
 from .frontier_hd import briefing_frontier
 from .hyoko_hd import intro_hyoko
 from .krigare_hd import intro_krigare
-from .lost import conquest_lost
+from .lost_hd import conquest_lost
 from .palace import the_palace
 from .raid_hd import briefing_raid
 from .terran_hd import intro_terran
@@ -37,7 +37,7 @@ PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyok
 ZOOM = {'dictator': 3, 'intro-terran': 1, 'intro-hyoko': 1, 'intro-krigare': 1, 'advisor-terran': 2, 'advisor-hyoko': 2,
         'advisor-krigare': 2, 'briefing-assault': 1, 'briefing-frontier': 1, 'briefing-defence': 1, 'briefing-uprising': 1,
         'briefing-raid': 1,
-        'conquest-lost': 2, 'the-palace': 2}
+        'conquest-lost': 1, 'the-palace': 2}
 
 # The pictures the game shows, one data file each so a screen loads only its own picture (the
 # user, 2026-12-16; one file a picture since the 960 x 360 redraw, 2026-12-20, when the three

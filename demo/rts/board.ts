@@ -11,7 +11,6 @@ const NEUTRAL = '#d9d4c7';
 const SIDE = ['Red', 'Blue'];
 const WHY = {
   points: 'held the majority of the points',
-  wipe: 'wiped out the other side',
   time: 'had held the longer when the clock ran out',
 };
 

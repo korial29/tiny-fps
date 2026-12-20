@@ -48,7 +48,23 @@ export const [POINT_R, POINT_DY] = [5, 3];
 export const CAPTURE = 8;
 /** Seconds the majority of the points must be held, all told, to win. */
 export const WIN_HOLD = 120;
-/** Seconds a match lasts at most (the room's clock): the points or a wipe end it first. */
+/**
+ * Reinforcements (lot 2, 2026-12-20, after Ground Control): each side's points come in at
+ * INCOME_BASE a second and INCOME_POINT more for each control point it holds. A squad with
+ * TOP_UP_AT fighters up or fewer is topped up for TOP_UP; one wiped out is bought back whole for
+ * REBUY; they land DROP_DELAY seconds later at its side's landing zone, LANDING metres from its
+ * base toward the middle. The generator (B) cuts the price by GENERATOR_CUT.
+ */
+export const [INCOME_BASE, INCOME_POINT] = [1, 1];
+export const [TOP_UP_AT, TOP_UP, REBUY, DROP_DELAY] = [2, 20, 40, 15];
+export const [GENERATOR_CUT, LANDING] = [0.25, 6];
+/**
+ * The fog over the enemy's markers (lot 2): an enemy shows within FOG_R metres of a fighter of
+ * ours, or in his line of sight up to SIGHT_R; the relay (A) shows them all. Seconds between two
+ * looks.
+ */
+export const [FOG_R, SIGHT_R, FOG_EVERY] = [35, 120, 0.25];
+/** Seconds a match lasts at most (the room's clock): the points end it first. */
 export const MATCH_TIME = 30 * 60;
 /**
  * A squad sent onto a point it does not hold waits STAGE metres short of it until its fighters stand

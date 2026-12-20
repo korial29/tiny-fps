@@ -59,15 +59,14 @@ describe('control points', () => {
     expect(p).toMatchObject({ owner: 1, bar: -1 });
   });
 
-  it('counts the majority, and wins on WIN_HOLD seconds held or on a wipe', () => {
+  it('counts the majority, and wins on WIN_HOLD seconds held alone, never on a wipe', () => {
     const points = pointsOf('highline', world);
     points[0].owner = points[1].owner = 1;
     expect(majority(points)).toBe(1);
     points[1].owner = 0;
     expect(majority(points)).toBe(-1);
-    expect(winnerOf([WIN_HOLD - 1, 0], [3, 3])).toBe(-1);
-    expect(winnerOf([WIN_HOLD, 0], [3, 3])).toBe(0);
-    expect(winnerOf([0, 0], [0, 2])).toBe(1);
-    expect(winnerOf([0, 0], [0, 0])).toBe(-1);
+    expect(winnerOf([WIN_HOLD - 1, 0])).toBe(-1);
+    expect(winnerOf([WIN_HOLD, 0])).toBe(0);
+    expect(winnerOf([0, WIN_HOLD])).toBe(1);
   });
 });

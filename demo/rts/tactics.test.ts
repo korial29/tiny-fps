@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../../src/shared/constants/core';
 import { Room } from '../../src/shared/room';
 import { join } from '../../test/bot';
+import { DROP_DELAY, REBUY, TOP_UP } from './data';
+import { landingOf } from './reinforce';
 import { createTactics } from './tactics';
 
 const setUp = () => {
@@ -49,5 +51,59 @@ describe('the squads’ commands', () => {
     expect(sq.formation).toBe('line');
     const zs = sq.ids.map(id => room.orders.get(id)!.to[2].toFixed(1));
     expect(new Set(zs).size).toBe(1);
+  });
+});
+
+describe('the reinforcements', () => {
+  const down = (room: Room, ids: number[]) => {
+    for (const p of room.players().filter(q => ids.includes(q.info.id))) {
+      p.state.hp = 0;
+      p.state.down = 120;
+    }
+    room.tick();
+  };
+
+  it('earns each second, tops up a squad 15 s after the call, and the newcomers take its order', () => {
+    const { room, t, sq } = setUp();
+    for (let k = 0; k < TICK_HZ; k++) {
+      room.tick();
+    }
+    expect(t.bank()[sq.team]).toBeCloseTo(t.income(sq.team), 1);
+    const lost = sq.ids.slice(0, 2);
+    down(room, lost);
+    expect(t.priceOf(sq)).toBe(TOP_UP);
+    expect(t.buy(sq)).toBe(false);
+    t.bank()[sq.team] = TOP_UP + 1;
+    expect(t.buy(sq)).toBe(true);
+    expect(t.bank()[sq.team]).toBeCloseTo(1, 3);
+    expect(t.priceOf(sq)).toBe(Infinity);
+    for (let k = 0; k < DROP_DELAY * TICK_HZ - 2; k++) {
+      room.tick();
+    }
+    expect(lost.some(id => t.alive(id))).toBe(false);
+    room.tick();
+    room.tick();
+    const zone = landingOf(room.world, sq.team);
+    for (const id of lost) {
+      const p = t.alive(id)!;
+      expect(Math.hypot(p.x - zone[0], p.z - zone[2])).toBeLessThan(8);
+      expect(room.orders.get(id)).toBeDefined();
+    }
+    expect(t.bought()[sq.team]).toBe(1);
+    // Back up, and no death counted for the landing: they stay up on the next ticks.
+    room.tick();
+    expect(lost.every(id => t.alive(id))).toBe(true);
+  });
+
+  it('buys a wiped squad back whole', () => {
+    const { room, t, sq } = setUp();
+    down(room, sq.ids);
+    expect(t.priceOf(sq)).toBe(REBUY);
+    t.bank()[sq.team] = REBUY;
+    expect(t.buy(sq)).toBe(true);
+    for (let k = 0; k < DROP_DELAY * TICK_HZ + 1; k++) {
+      room.tick();
+    }
+    expect(sq.ids.every(id => t.alive(id))).toBe(true);
   });
 });

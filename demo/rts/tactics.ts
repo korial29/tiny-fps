@@ -8,6 +8,7 @@ import { TICK_HZ } from '../../src/shared/constants/core';
 import { ashore, navOf } from '../../src/shared/nav';
 import type { Vec3 } from '../../src/shared/nav';
 import type { Room } from '../../src/shared/room';
+import { respawn } from '../../src/shared/physics';
 import { grant } from '../../src/shared/rank';
 import { EV } from '../../src/shared/types';
 import type { PlayerState } from '../../src/shared/types';
@@ -24,8 +25,10 @@ import {
 import { capture, majority, pointsOf, winnerOf } from './points';
 import type { Point } from './points';
 import { coverFor } from './cover';
-import { nextFormation } from './formation';
+import { formationSlots, nextFormation } from './formation';
 import { centreOf, ordersOf, squadsOf, staged } from './squads';
+import { costOf, dropOf, holds, incomeOf, landsAt } from './reinforce';
+import type { Drop } from './reinforce';
 import type { Command, Squad } from './squads';
 
 /** Ticks between two refreshes of the fighters' orders (a follower's ring moves with the hero). */
@@ -39,11 +42,16 @@ type Player = ReturnType<Room['players']>[number];
 export interface Result {
   /** The winning team, or -1 for a draw. */
   winner: number;
-  /** The majority held WIN_HOLD seconds, the other side wiped out, or the clock ran out. */
-  reason: 'points' | 'wipe' | 'time';
+  /**
+   * The majority held WIN_HOLD seconds, or the clock ran out. No win on a wipe since the
+   * reinforcements (lot 2): a side wiped out buys its squads back (REBUY), the points decide.
+   */
+  reason: 'points' | 'time';
   /** Seconds the match lasted. */
   seconds: number;
   squads: { team: number; n: number; up: number; of: number; kills: number }[];
+  /** The reinforcements each side bought. */
+  bought: number[];
 }
 
 export const createTactics = (room: Room, map: string) => {
@@ -63,6 +71,12 @@ export const createTactics = (room: Room, map: string) => {
   let upNow = [0, 0];
   /** The match's end, from its last tick, while the end screen shows. */
   let result: Result | undefined;
+  /** Each side's reinforcement points, the drops under way, and the reinforcements each bought. */
+  const bank = [0, 0];
+  let drops: Drop[] = [];
+  const bought = [0, 0];
+  /** The fighters landed this tick: their EV.RESPAWN (the spawn's effect) is no death. */
+  const landed = new Set<number>();
   /** Each enemy squad's point, so that the commander's orders do not start a march afresh. */
   const goingTo = new Map<Squad, number | undefined>();
 
@@ -102,6 +116,9 @@ export const createTactics = (room: Room, map: string) => {
     byId = new Map(room.players().map(p => [p.info.id, p]));
     points = pointsOf(map, room.world);
     held.fill(0);
+    bank.fill(0);
+    bought.fill(0);
+    drops = [];
     winner = -1;
     played = 0;
     result = undefined;
@@ -178,7 +195,7 @@ export const createTactics = (room: Room, map: string) => {
     byId = new Map(players.map(p => [p.info.id, p]));
     // No respawn: a fighter down stays down, and one the kill floor put back at a spawn is out too.
     for (const p of players) {
-      if (p.state.down > 0 || p.state.ev & EV.RESPAWN) {
+      if (p.state.down > 0 || (p.state.ev & EV.RESPAWN && !landed.has(p.info.id))) {
         dead.add(p.info.id);
       }
       if (dead.has(p.info.id)) {
@@ -198,9 +215,13 @@ export const createTactics = (room: Room, map: string) => {
     if (m >= 0) {
       held[m] = Math.min(WIN_HOLD, held[m] + 1 / TICK_HZ);
     }
-    const up = [0, 1].map(t => players.filter(p => p.info.team === t && !p.state.down).length);
-    upNow = up;
-    winner = winnerOf(held, up);
+    for (const t of [0, 1]) {
+      bank[t] += incomeOf(t, points) / TICK_HZ;
+    }
+    landed.clear();
+    land();
+    upNow = [0, 1].map(t => players.filter(p => p.info.team === t && !p.state.down).length);
+    winner = winnerOf(held);
     // The counts stay out of the room's score: each change of it is a 'capture' beat with its sound
     // on the client (play/beats.ts), one a second; the page's own bar shows them (board.ts). The
     // winner's score is set once, at WIN_HOLD (Rules.scoreLimit), and the room ends the match.
@@ -217,6 +238,79 @@ export const createTactics = (room: Room, map: string) => {
     if (ticks % REFRESH === 0) {
       refresh();
     }
+  };
+
+  /** A squad's fighters down, the reinforcement it may buy. */
+  const missing = (sq: Squad) => sq.ids.filter(id => !alive(id));
+  /** What reinforcing `sq` costs now: Infinity when it has too many up or a drop under way. */
+  const priceOf = (sq: Squad): number =>
+    drops.some(d => d.team === sq.team && d.n === sq.n)
+      ? Infinity
+      : costOf(sq.ids.length - missing(sq).length, holds(points, sq.team, 'generator'));
+  /**
+   * Buys `sq` its reinforcement when its side can pay: its fighters down land DROP_DELAY seconds
+   * on, at the landing pad with `pad` (or when nearer its goal) if its side holds it, else at the
+   * side's landing zone. Whether it was bought.
+   */
+  const buy = (sq: Squad, pad = false): boolean => {
+    const cost = priceOf(sq);
+    if (!(cost <= bank[sq.team])) {
+      return false;
+    }
+    const c = sq.command;
+    const goal = c.kind === 'move' || c.kind === 'attack' ? c.at : centreOf(sq, alive);
+    bank[sq.team] -= cost;
+    bought[sq.team]++;
+    drops.push(
+      dropOf(
+        sq.team,
+        sq.n,
+        missing(sq),
+        landsAt(room.world, points, sq.team, goal, pad),
+        ticks,
+        TICK_HZ,
+      ),
+    );
+    return true;
+  };
+  /**
+   * The drops due this tick: each fighter back on his feet in a spread round the landing spot, his
+   * class's kit at DROP_RANK, the spawn's effect with him (EV.RESPAWN); he joins his squad's order.
+   */
+  const land = () => {
+    const due = drops.filter(d => d.due <= ticks);
+    if (!due.length) {
+      return;
+    }
+    drops = drops.filter(d => d.due > ticks);
+    for (const d of due) {
+      const sq = squads.find(q => q.team === d.team && q.n === d.n);
+      const places = formationSlots(room.world, d.at, 0, 'spread', d.ids.length);
+      d.ids.forEach((id, k) => {
+        const p = byId.get(id);
+        if (!p || alive(id)) {
+          return;
+        }
+        dead.delete(id);
+        landed.add(id);
+        respawn(p.state, room.world, p.info.team, room.kit(p));
+        Object.assign(p.state, {
+          x: places[k][0],
+          y: places[k][1],
+          z: places[k][2],
+          vx: 0,
+          vy: 0,
+          vz: 0,
+        });
+        grant(p.state, { ...room.kit(p), rank: DROP_RANK });
+        // A squad that holds: the newcomer holds by his mates, or where he landed.
+        const c = sq?.command;
+        if (c?.kind === 'hold') {
+          c.spots.set(id, centreOf(sq!, q => (q === id ? undefined : alive(q))) ?? places[k]);
+        }
+      });
+    }
+    refresh();
   };
 
   /** The nearest enemy up to `at`, else his side's base: where the threat comes from. */
@@ -293,7 +387,7 @@ export const createTactics = (room: Room, map: string) => {
     const team = winner >= 0 ? winner : room.ctf.winner();
     return {
       winner: team,
-      reason: winner < 0 ? 'time' : held[winner] >= WIN_HOLD ? 'points' : 'wipe',
+      reason: winner < 0 ? 'time' : 'points',
       seconds: played / TICK_HZ,
       squads: squads.map(sq => ({
         team: sq.team,
@@ -302,6 +396,7 @@ export const createTactics = (room: Room, map: string) => {
         of: sq.ids.length,
         kills: sq.ids.reduce((k, id) => k + (frags.get(id) ?? 0), 0),
       })),
+      bought: [...bought],
     };
   };
 
@@ -403,6 +498,16 @@ export const createTactics = (room: Room, map: string) => {
       sq.aggressive = !sq.aggressive;
       refresh();
     },
+    /** Reinforces `sq` (R; `pad`: Shift with R, on the landing pad if its side holds it). */
+    buy: (sq: Squad, pad = false) => buy(sq, pad),
+    /** What reinforcing `sq` costs now (Infinity: nothing to buy, or a drop under way). */
+    priceOf,
+    /** Each side's reinforcement points and what they earn a second. */
+    bank: () => bank,
+    income: (team: number) => incomeOf(team, points),
+    /** The drops under way, and the ticks till each lands. */
+    drops: () => drops.map(d => ({ ...d, left: (d.due - ticks) / TICK_HZ })),
+    bought: () => bought,
     alive,
     team: heroTeam,
     hero: () => hero,

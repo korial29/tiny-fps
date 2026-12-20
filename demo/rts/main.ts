@@ -86,15 +86,18 @@ let view = q.get('view') !== 'hero';
 
 /** Everyone: both sides' squads, the hero in the first of his. */
 const ALL = 2 * SQUADS * SQUAD_SIZE;
-const room = new Room({
-  map,
-  mode: 'ctf',
-  bots: ALL,
-  maxPlayers: ALL,
-  botSkill: 4,
-  scoreLimit: WIN_HOLD,
-  timeLimit: MATCH_TIME,
-}, def);
+const room = new Room(
+  {
+    map,
+    mode: 'ctf',
+    bots: ALL,
+    maxPlayers: ALL,
+    botSkill: 4,
+    scoreLimit: WIN_HOLD,
+    timeLimit: MATCH_TIME,
+  },
+  def,
+);
 const human = () => room.players().find(p => !p.bot);
 const tactics = createTactics(room, map);
 // The tactics layer runs after each of the room's ticks.
@@ -113,7 +116,11 @@ overview.at = () => {
 };
 // The buildings in either view, each point's lights in its holder's colour.
 if (map === 'highline') {
-  overview.draw = v => drawBuildings(v, tactics.points().map(p => p.owner));
+  overview.draw = v =>
+    drawBuildings(
+      v,
+      tactics.points().map(p => p.owner),
+    );
 }
 // While the tactics view is on, the hero plays in his squad, driven by its bot.
 overview.drive = () => (view ? tactics.heroIntent() : undefined);

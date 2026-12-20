@@ -82,14 +82,8 @@ export const majority = (points: readonly Point[]): number => {
 };
 
 /**
- * The winner, or -1: the first to hold the majority WIN_HOLD seconds all told, or the side still
- * standing once the other is wiped out (`alive` a side's fighters up).
+ * The team that has won: the one that has held the majority WIN_HOLD seconds, else -1. Since the
+ * reinforcements (lot 2, 2026-12-20) a wipe wins nothing: the side buys its squads back.
  */
-export const winnerOf = (held: readonly number[], alive: readonly number[]): number => {
-  for (const team of [0, 1]) {
-    if (held[team] >= WIN_HOLD || (alive[team] > 0 && alive[1 - team] === 0)) {
-      return team;
-    }
-  }
-  return -1;
-};
+export const winnerOf = (held: readonly number[]): number =>
+  [0, 1].find(team => held[team] >= WIN_HOLD) ?? -1;

@@ -66,7 +66,7 @@ def night(c, spare):
     lum = c @ np.array([0.3, 0.59, 0.11])
     y, _ = grid(H, W)
     # The near rows lighter, so their raised fists read; the far rows sink into the night.
-    lift = np.where(y < SANDY * 2, 1.3 + 1.0 * np.clip((y - 90) / 100, 0, 1), 1.45)
+    lift = np.where(y < SANDY * 2, 1.3 + 1.6 * np.clip((y - 90) / 100, 0, 1) ** 1.5, 1.45)
     cold = ramp(np.clip(lum * lift, 0, 1), ASH)
     x0, y0, x1, y1 = spare
     keep = c[y0:y1, x0:x1].copy()

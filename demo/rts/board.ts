@@ -55,8 +55,17 @@ export const scoreBar = (el: HTMLElement, s: Score | undefined) => {
   el.innerHTML = `${side(0)}<span class="pips">${pips}</span>${side(1)}`;
 };
 
-/** The end screen while `r` is given: shown at `since` (ms, performance.now()), for END_SCREEN seconds. */
-export const endScreen = (el: HTMLElement, r: Result | undefined, team: number, since: number) => {
+/**
+ * The end screen while `r` is given: shown at `since` (ms, performance.now()), for END_SCREEN
+ * seconds; `next` says what follows (a page that mounts the tactics, the conquest's map).
+ */
+export const endScreen = (
+  el: HTMLElement,
+  r: Result | undefined,
+  team: number,
+  since: number,
+  next = 'Next match in',
+) => {
   el.hidden = !r;
   if (!r) {
     return;
@@ -80,5 +89,5 @@ export const endScreen = (el: HTMLElement, r: Result | undefined, team: number, 
     `<h1 style="color:${r.winner < 0 ? NEUTRAL : COLOURS[r.winner]}">${verdict}</h1>` +
     `<p>${why} Match ${m}:${sec}. Reinforcements: red ${r.bought[0]}, blue ${r.bought[1]}.</p>` +
     `<table><tr><th>Squad</th><th>Survivors</th><th>Kills</th></tr>${rows.join('')}</table>` +
-    `<p class="next">Next match in ${left}</p>`;
+    `<p class="next">${next} ${left}</p>`;
 };

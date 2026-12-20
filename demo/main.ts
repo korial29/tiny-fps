@@ -328,6 +328,12 @@ const conquest = createConquest({
     game.on('start', () => bar.classList.remove('cast'));
     return game;
   },
+  // The offensive's tactics (conquest/index.ts offend()) mount their own game in the box.
+  stage: () => {
+    playing(true);
+    status.textContent = 'Conquest';
+    return $('game');
+  },
   leave: () => leave(),
   // The first step, entry 0: back through the history when it holds it, else in its place.
   title: () => {
@@ -429,7 +435,7 @@ fields.title.value = defaultTitle(fields.name.value);
 first = q.has('game') || q.has('name') ? PATHS[way].indexOf('map') : 0;
 history.replaceState({ n: first, kind: way }, '');
 step(first, way);
-// ?conquest=level|faction|intro|map|briefing|defence|over|done|palace|retry|victory|credits shows that screen on a sample
+// ?conquest=level|faction|intro|map|briefing|defence|offensive|over|done|palace|retry|victory|credits shows that screen on a sample
 // conquest (dev server only), &faction=terran|hyoko|krigare picks the intro's, the briefing's and
 // the palace's and the victory's faction;
 // ?conquest=map&state=start|mid|replay|won is the map alone (conquest/map/preview.ts).
@@ -437,7 +443,10 @@ if (import.meta.env.DEV && q.has('conquest')) {
   if (q.get('conquest') == 'map' && q.has('state')) {
     void import('./conquest/map/preview').then(m => m.preview(q));
   } else {
-    conquest.debug(q.get('conquest') as View | 'defence', q.get('faction') ?? undefined);
+    conquest.debug(
+      q.get('conquest') as View | 'defence' | 'offensive',
+      q.get('faction') ?? undefined,
+    );
     // The headless flow checks win a conquest match without playing it (dev server only).
     Object.assign(globalThis, { conquestWin: conquest.debugWin });
   }

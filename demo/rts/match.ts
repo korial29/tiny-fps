@@ -61,6 +61,8 @@ export interface TacticsOptions {
   hero?: boolean;
   /** Passed to tinyFps() (mount.ts). */
   game?: GameExtras;
+  /** What the end screen says follows it, before its countdown: "Next match in" when unset. */
+  next?: string;
 }
 
 /** Everyone: room for the biggest force a side may requisition, MAX_SQUADS squads of MAX_SIZE. */

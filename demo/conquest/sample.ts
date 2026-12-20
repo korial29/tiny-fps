@@ -41,14 +41,36 @@ const defence = (): Conquest => {
   }
 };
 
+/**
+ * An offensive waiting (?conquest=offensive): the Hyōkō's attack on a Highline land of the Terran's
+ * (a Terran's, &faction=terran, is a counter-attack by the Hyōkō there), at its briefing.
+ */
+const offensive = (role: number): Conquest => {
+  const c = START(29, role);
+  const id = 'antenna-row';
+  const enemy = role == ROLE.MARINE ? ROLE.NINJA : ROLE.MARINE;
+  return {
+    ...c,
+    phase: 'fight',
+    offered: [],
+    pending:
+      role == ROLE.MARINE
+        ? { territory: id, kind: 'counter', mode: 'offensive', enemy }
+        : { territory: id, kind: 'attack', mode: 'offensive', enemy },
+  };
+};
+
 /** A conquest whose capital fell. */
 const lost = (): Conquest => play(START(3), () => false, false);
 
 /** The sample conquest of a screen, the intro's and the briefing's of `faction` (Terran by default); `target` tells the target the briefing is for. */
 export const sample = (
-  want: View | 'defence',
+  want: View | 'defence' | 'offensive',
   faction?: string,
 ): { c?: Conquest; target?: string } => {
+  if (want == 'offensive') {
+    return { c: offensive(FACTION[faction ?? ''] ?? ROLE.NINJA) };
+  }
   const role = FACTION[faction ?? ''] ?? ROLE.MARINE;
   if (want == 'level' || want == 'faction') {
     return {};

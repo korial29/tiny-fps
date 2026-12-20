@@ -36,6 +36,8 @@ export type { TacticsResult } from './result';
 export interface TacticsMatch {
   /** `cb` is told the first match's end, once. */
   on(ev: 'end', cb: (r: TacticsResult) => void): void;
+  /** `cb` is told the player quit from the game's pause menu (TinyFps 'quit'). */
+  on(ev: 'quit', cb: () => void): void;
   /** Resolves once the game draws and the requisition screen (or the match) is up. */
   ready: Promise<void>;
   /** Takes everything down: the room's ticks, the listeners, the lock, the elements, the game. */
@@ -145,7 +147,16 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     signal,
   });
   const hooks = installView({ m, cam, on: () => view, control, marks });
-  const show = createPanels({ page, m, control, on: () => view, requisition: req.isOpen });
+  const show = createPanels({
+    page,
+    m,
+    control,
+    on: () => view,
+    requisition: req.isOpen,
+    ...(opts.next === undefined ? {} : { next: opts.next }),
+  });
+  /** Who hears the pause menu's Quit. */
+  const quits: (() => void)[] = [];
   /**
    * Four times a second: the boards, the Tab button, and the hero's eyes left for the tactics view
    * once his death view is over (takeover.ts: the takeover waits for it).
@@ -202,6 +213,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
       voices: false,
       socket: sock,
     });
+    game.on('quit', () => quits.forEach(cb => cb()));
     setTimeout(() => sock.onopen?.());
     // The lock (perf-probe's, granted at once) as soon as the game's canvas exists: no pause menu.
     const canvas = () => {
@@ -293,5 +305,12 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     document.body.style.cursor = '';
     page.remove();
   };
-  return { on: (ev, cb) => m.on(ev, cb), ready: begin(), debug: { ...debug, destroy }, destroy };
+  const on: TacticsMatch['on'] = (ev: 'end' | 'quit', cb: (r: TacticsResult) => void) => {
+    if (ev === 'quit') {
+      quits.push(cb as () => void);
+    } else {
+      m.on(ev, cb);
+    }
+  };
+  return { on, ready: begin(), debug: { ...debug, destroy }, destroy };
 };

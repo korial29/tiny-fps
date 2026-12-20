@@ -4,7 +4,7 @@ import { attack, begin, targets } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
 import { enterPalace } from '../../src/client/conquest/palace';
-import { after, afterPalace, once, roomOf, wonBy } from './run';
+import { after, afterPalace, offensiveResult, once, roomOf, wonBy } from './run';
 import { sample } from './sample';
 import { viewOf } from './view';
 
@@ -148,5 +148,41 @@ describe('the palace fight, through the flow (the user, 2026-12-19)', () => {
     expect(back.palace?.won).toBe(true);
     expect(viewOf('credits', back)).toBe('credits');
     expect(viewOf('map', back)).toBe('victory');
+  });
+});
+
+describe('an offensive', () => {
+  const end = { won: true, reason: 'points', squadsLost: 0, heroDowns: 1 } as const;
+
+  it('settles once with its won flag and stars, the territory taken on a win', () => {
+    const c = sample('offensive').c!;
+    const settle = vi.fn((w: boolean, stars: number) => after(c, w, stars));
+    const one = once(settle);
+    one(...offensiveResult(end));
+    // The quit that follows the end changes nothing.
+    one(false);
+    expect(settle).toHaveBeenCalledTimes(1);
+    expect(settle).toHaveBeenCalledWith(true, 0b011);
+    const next = settle.mock.results[0].value.c as Conquest;
+    expect(next.owners[c.pending!.territory]).toBe(c.role);
+    expect(next.stars?.[c.pending!.territory]).toBe(0b011);
+    expect(next.lastMode).toBe('offensive');
+  });
+
+  it('counts a defeat or a draw as a loss, with no star', () => {
+    expect(offensiveResult({ ...end, won: false })).toEqual([false, 0]);
+    expect(offensiveResult({ ...end, won: false, reason: 'time' })).toEqual([false, 0]);
+  });
+
+  it('is a counter-attack on Highline for the Terran sample, a rival attack for the others', () => {
+    expect(sample('offensive', 'terran').c!.pending).toMatchObject({
+      kind: 'counter',
+      mode: 'offensive',
+    });
+    expect(sample('offensive', 'krigare').c!.pending).toMatchObject({
+      kind: 'attack',
+      mode: 'offensive',
+      enemy: ROLE.MARINE,
+    });
   });
 });

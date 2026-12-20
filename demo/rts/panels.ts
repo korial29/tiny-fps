@@ -18,6 +18,8 @@ export const createPanels = (o: {
   /** Whether the tactics view is on, and whether the requisition screen is open. */
   on: () => boolean;
   requisition: () => boolean;
+  /** What the end screen says follows it (board.ts endScreen()). */
+  next?: string;
 }) => {
   const { tactics } = o.m;
   /** When the end screen came up (performance.now()), for its countdown. */
@@ -75,7 +77,7 @@ export const createPanels = (o: {
           }
         : undefined,
     );
-    endScreen(o.page.end, result, team, endSince);
+    endScreen(o.page.end, result, team, endSince, o.next);
   };
 };
 

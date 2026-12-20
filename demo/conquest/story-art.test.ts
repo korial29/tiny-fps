@@ -28,12 +28,23 @@ describe("the conquest's story pictures", () => {
     expect(await loadStory('briefing-raid')).toBe(await loadStory('briefing-raid'));
   });
 
-  it('keep 8:3, the intros redrawn at 960 x 360 (the user, 2026-12-19)', async () => {
+  it('keep 8:3, the intros and batch 2 redrawn at 960 x 360 (the user, 2026-12-19)', async () => {
     for (const name of STORY_NAMES) {
       const [w, h] = (await loadStory(name)).size;
       expect(w * 3).toBe(h * 8);
     }
-    for (const name of ['intro-terran', 'intro-hyoko', 'intro-krigare'] as const) {
+    for (const name of [
+      'intro-terran',
+      'intro-hyoko',
+      'intro-krigare',
+      'conquest-lost',
+      'the-palace',
+      'briefing-uprising',
+      'briefing-assault',
+      'briefing-frontier',
+      'briefing-defence',
+      'briefing-raid',
+    ] as const) {
       expect((await loadStory(name)).size).toEqual([960, 360]);
     }
   });

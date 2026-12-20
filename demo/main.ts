@@ -3,7 +3,7 @@ import type { TinyFps } from '../src/client';
 import { localSocket } from '../src/local';
 import { BOSS_MAP } from '../src/shared/boss/data';
 import { MAPS } from '../src/shared/maps';
-import { MODES as MODE_KEYS, modeOf } from '../src/shared/mode';
+
 import { serverBrowser } from './lobby/browser';
 import { playCards } from './lobby/cards';
 import { ALLIES, BOTS, FEEL, FFA_BOTS, LEVELS, VERSUS } from './lobby/labels';
@@ -12,7 +12,7 @@ import type { Kind } from './lobby/path';
 import { chooseServer, createUrl, defaultTitle, joinUrl, roomId } from './lobby/rooms';
 import type { RoomRow } from './lobby/rooms';
 import { load, save } from './lobby/saved';
-import { modeCards, modeName } from './modes';
+import { askedMode, landingOn, modeCards, modeName } from './modes';
 import { conquestCard } from './conquest/card';
 import { createConquest } from './conquest';
 import { scored } from './conquest/cinema/tracks';
@@ -119,8 +119,10 @@ const pick = <T extends string>(v: string | null | undefined, ok: T[], or: T): T
 const apply = (k: Kind, link = false) => {
   const was = load(k);
   const q = link ? new URLSearchParams(location.search) : new URLSearchParams();
-  fields.game.value = pick(q.get('game') ?? was.game, [...MODE_KEYS], 'ctf');
   fields.map.value = pick(q.get('map') ?? was.map, Object.keys(MAPS), 'highline');
+  // A link that names the map without a mode plays the map's own default: the landing on Landfall.
+  const asked = q.get('game') ?? (q.has('map') ? undefined : was.game);
+  fields.game.value = askedMode(asked, fields.map.value);
   fields.bots.value = pick(q.get('bots') ?? was.bots, ['0', '4', '8'], k == 'solo' ? '4' : '0');
   fields.skill.value = pick(
     q.get('skill') ?? was.skill,
@@ -132,7 +134,7 @@ const apply = (k: Kind, link = false) => {
 
 /** Plays: a local room, or the server at `url`. */
 const start = (options: { url: string } | { local: true }, text: string) => {
-  const mode = modeOf(fields.game.value);
+  const mode = landingOn(fields.game.value, fields.map.value);
   // The Dictator's fight is played in his palace, whatever map the menu holds (the user,
   // 2026-12-19: a new throne room).
   const map = mode == 'boss' ? BOSS_MAP : fields.map.value;
@@ -295,6 +297,10 @@ const back = (n: number) => {
 };
 const pickMode = (key: string) => {
   fields.game.value = key;
+  // The landing is Landfall's alone: picking it sets the map.
+  if (key == 'assault') {
+    fields.map.value = 'landfall';
+  }
   ahead(at() + 1);
 };
 // The way picked brings its own last choices (step() applies them); the name stays.
@@ -358,6 +364,10 @@ form.addEventListener('input', e => {
   sync();
 });
 form.addEventListener('change', e => {
+  // The landing is played on Landfall alone: another map plays capture the flag.
+  if (e.target instanceof HTMLInputElement && e.target.name == 'map') {
+    fields.game.value = landingOn(fields.game.value, fields.map.value);
+  }
   // An emptied game name goes back to following the player's.
   if (e.target == fields.title && !fields.title.value.trim()) {
     titleAuto = true;

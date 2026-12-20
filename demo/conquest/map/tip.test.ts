@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CAPITAL,
+  capitalMode,
   FACTIONS,
   FACTION_NAMES,
   NEUTRAL,
@@ -39,6 +40,14 @@ describe('the target tip', () => {
       `${FACTION_NAMES[rival]} capture the flag`,
     );
     expect(targetLines(c, land!, 4)[1]).toMatch(/^2 foes/);
+  });
+
+  it('names the mode of each rival capital: the landing on Landfall, else capture the flag', () => {
+    for (const f of FACTIONS.slice(1)) {
+      const word = capitalMode(CAPITAL[f]) == 'assault' ? 'the landing' : 'capture the flag';
+      expect(targetLines(c, CAPITAL[f], 4)[0]).toBe(`${FACTION_NAMES[f]} ${word}`);
+    }
+    expect(FACTIONS.slice(1).map(f => capitalMode(CAPITAL[f]))).toContain('assault');
   });
 
   it('clamps the ranks to 1..10', () => {

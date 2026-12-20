@@ -9,6 +9,7 @@ import {
   NEUTRAL,
   RANK_SPREAD,
   streakBonus,
+  capitalMode,
 } from '../../../src/client/conquest/data';
 import { glyphs } from '../../../src/client/conquest/stars';
 import { tierOf } from '../../../src/client/conquest/state';
@@ -33,11 +34,15 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
   const enemy = c.owners[id] ?? NEUTRAL;
   // The modes the attack may draw (state.ts attack()), the last played one left out when another
   // is possible: a neutral land says both until the pick, a rival's capture the flag or assassination (a
-  // capital's only capture the flag).
+  // capital's only capture the flag, the landing on Landfall's).
   const fresh = (pool: readonly GameMode[]) =>
     pool.some(m => m != c.lastMode) ? pool.filter(m => m != c.lastMode) : pool;
   const modes: readonly GameMode[] =
-    enemy == NEUTRAL ? fresh(POOLS.neutral) : CAPITAL[enemy] == id ? ['ctf'] : fresh(POOLS.rival);
+    enemy == NEUTRAL
+      ? fresh(POOLS.neutral)
+      : CAPITAL[enemy] == id
+        ? [capitalMode(id)]
+        : fresh(POOLS.rival);
   const foes = [
     ...new Set(
       modes.map(m => (m == 'deathmatch' ? BOTS[m][tierOf(c)] - 1 : BOTS[m][tierOf(c)] / 2)),

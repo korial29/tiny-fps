@@ -52,13 +52,15 @@ def steps(t, ramp_, y, x):
 
 
 def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.6), dark=0.0, far=0.0, haze=(0.5, 0.4, 0.4),
-          face=True, rim_k=0.75):
+          face=True, rim_k=0.75, silhouette=False):
     """A marine traced from its capture (mode-art/`ref`) at h pixels high, its top left at (x, y):
     plates along `plates` (OURS or THEIRS as exact steps, else a blend), the black suit, steel, skin,
     the rifle's glow; lit from `key` (a point on the canvas): brighter on that side and on top, a rim
     of `rim` on the edges facing it, a cool bounce on the others. `dark` sinks him against the light
     (a silhouette, his plates' darkest steps still showing the faction), `far` into the haze. His
     face drawn when his head is big enough: the eye under its brow, the glint, nostril and mouth.
+    `silhouette`: seen against the light, front or back unreadable, as defence.py's `shadowed`: no
+    face, all but his plates near black.
     Returns his mask on the canvas."""
     rgbf, luma, m = figure('mode-art/' + ref, h, flip)
     hh, ww = m.shape
@@ -77,6 +79,8 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
     for name, (cols, gain, shine) in (('suit', SUIT), ('skin', SKINS), ('steel', STEELS), ('glow', GLOW)):
         k = kind == name
         part = ramp3(luma * gain * (lit if name != 'glow' else 1), cols)
+        if silhouette:
+            part = ramp3(luma * 0.6, ('#040306', '#0e0a12', '#221820'))
         part = part + (1 - part) * np.clip((luma - shine) * 3.2, 0, 1)[..., None]
         col[k] = part[k]
     k = kind == 'plate'
@@ -89,7 +93,7 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
         col[k] = FIXED_RGB[idx[k]] / 255
     else:
         col[k] = ramp(t, plates)[k]
-    if face and hh >= 70:
+    if face and hh >= 70 and not silhouette:
         heads(col, fix, m, kind, flip, hh)
     side = 1 if dx >= 0 else -1
     up = -1 if dy < 0 else 0
@@ -321,12 +325,12 @@ def smoke(c, rnd, columns, dark, lit, glow_from=0.0, alpha=0.75):
         c[:] = c * (1 - a) + col * a
 
 
-def blast(c, fixed, x0, y0, r, rnd, glows):
+def blast(c, fixed, x0, y0, r, rnd, glows, rough=0.35):
     """A shell bursting: a fireball, its hot core, debris thrown out, dirt spraying up."""
     y, x = grid(H, W)
     n = noise(H, W, 40, rnd, 2)
     d = np.hypot(x - x0, (y - y0) * 1.2) / r
-    ball = d < 1 + 0.35 * n
+    ball = d < 1 + rough * n
     t = np.clip(1.1 - d * 0.8 + 0.2 * n, 0, 1)
     c[ball] = ramp(t, FIRE)[ball]
     fixed[ball] = -1

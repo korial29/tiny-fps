@@ -32,7 +32,7 @@ afterEach(() => {
 
 /** A sprite that decodes (the fake decodes 'ok'), and the announcer's. */
 const ORDERS_OK: Sprite = [() => Promise.resolve(btoa('ok'))];
-const unlocked = (announcer: Sprite = []) => {
+const unlocked = (announcer: Parameters<typeof createAudio>[1] = []) => {
   install();
   const a = createAudio(LAYERS, announcer, undefined, []);
   a.unlock();

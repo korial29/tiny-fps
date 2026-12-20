@@ -95,7 +95,7 @@ def scroll(c):
     d = np.hypot(x - CANDLE[0], (y - CANDLE[1]) * 1.5)
     s = 0.95 - d / 520 + 0.03 * noise(H, W, 21, 5)
     c[sheet] = ramp(s, IVORY)[sheet]
-    u = (x - left) / (right - left)  # across the sheet 0..1
+    u = (x - left) / np.maximum(right - left, 1)  # across the sheet 0..1
     coast = 0.5 + 0.17 * np.sin(u * 9.4 + 0.6) + 0.08 * np.sin(u * 23 + 1.3) + 0.05 * np.sin(u * 47)
     inland = sheet & (np.abs(t - 0.5) < 0.36 * (0.6 + 0.4 * np.sin(u * math.pi)) * (0.8 + 0.25 * np.sin(u * 13)))
     rim = inland & ~(np.roll(inland, 1, 0) & np.roll(inland, -1, 0) & np.roll(inland, 1, 1) & np.roll(inland, -1, 1))

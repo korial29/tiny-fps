@@ -42,6 +42,7 @@ describe("the conquest's story pictures", () => {
       'intro-krigare',
       'advisor-terran',
       'advisor-hyoko',
+      'advisor-krigare',
       'conquest-lost',
       'the-palace',
       'briefing-uprising',

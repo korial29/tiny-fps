@@ -98,6 +98,16 @@ describe('per-room rules', () => {
 describe('queryRules', () => {
   const q = (s: string, base: Partial<Rules> = {}) => queryRules(base, new URLSearchParams(s));
 
+  it('plays the landing on Landfall without a mode, a mode asked stays (the user, 2026-12-19)', () => {
+    expect(q('map=landfall').mode).toBe('assault');
+    expect(q('map=landfall', { map: 'highline' }).mode).toBe('assault');
+    expect(q('map=landfall&mode=ctf').mode).toBe('ctf');
+    expect(q('map=landfall', { mode: 'survival' }).mode).toBe('survival');
+    expect(q('map=highline').mode).toBe('ctf');
+    expect(q('map=landfall&bots=2').bots).toBe(2);
+    expect(q('bots=2').mode).toBeUndefined();
+  });
+
   it('validates map, mode, bots and botSkill', () => {
     expect(q('map=nowhere').map).toBe('highline');
     expect(q('map=seraphfall').map).toBe('seraphfall');

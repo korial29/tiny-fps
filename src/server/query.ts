@@ -1,12 +1,12 @@
 import { RULES } from '../shared/constants/core';
 import { mapKey } from '../shared/maps';
-import { modeOf } from '../shared/mode';
+import { defaultModeOn, modeOf } from '../shared/mode';
 import type { Rules } from '../shared/types';
 
 /**
  * Lets the creator's URL query (`?map=landfall&mode=survival&bots=6&botSkill=5`) set a room's
  * map, mode, bots and bot skill over `base`. Every value is validated: an unknown map plays the
- * default, a mode is ctf unless 'survival', 'deathmatch', 'zone', 'assassination', 'escort', 'boss' or 'assault', bots are clamped to maxPlayers, botSkill to 0..7 (a
+ * default, a mode is ctf (the landing on Landfall when none is given) unless 'survival', 'deathmatch', 'zone', 'assassination', 'escort', 'boss' or 'assault', bots are clamped to maxPlayers, botSkill to 0..7 (a
  * non-number is dropped). Never sets maxPlayers, the limits or lockMap.
  */
 export const queryRules = (base: Partial<Rules>, query: URLSearchParams): Partial<Rules> => {
@@ -18,6 +18,11 @@ export const queryRules = (base: Partial<Rules>, query: URLSearchParams): Partia
   const mode = query.get('mode');
   if (mode !== null) {
     rules.mode = modeOf(mode);
+  }
+  // Landfall without a mode plays the landing (the user, 2026-12-19); a mode set by the server's
+  // own defaults (MODE) or by the query stays.
+  if (rules.mode === undefined && rules.map !== undefined) {
+    rules.mode = defaultModeOn(rules.map);
   }
   const num = (key: string): number | undefined => {
     const v = query.get(key);

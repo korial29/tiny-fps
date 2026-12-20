@@ -11,8 +11,7 @@ import { FRAG } from './protocol/text';
 import { decodeSnapshot } from './protocol/decode';
 import { Room } from './room';
 import { FLAG } from './types';
-import type { Player } from './room/shared';
-import type { Conn, PlayerState } from './types';
+import type { Conn, PlayerInfo, PlayerState } from './types';
 
 const MATCHES = Number(process.env.BOTMATCH ?? 0);
 const MAP = process.env.BOTMATCH_MAP ?? 'highline';
@@ -77,6 +76,7 @@ interface Tally {
   summitRounds: number;
   summitSeconds: number;
   stuck: number;
+  /**
    * The Dictator's fight: the seconds the saber (phase 2) and the bunker (phase 3) began and the
    * fight ended (-1: never), red's win (1) or not, his health at the end, red's downs, and the
    * bots that stood idle IDLE ticks or more (his seated phases left out), as `id@seconds`.
@@ -140,7 +140,7 @@ const play = (n: number): { tally: Tally; ends: Round[]; idlers: string[] } => {
   const players = [
     ...(
       room as unknown as {
-        peers: Map<Conn, { bot?: unknown; info: { id: number }; state: PlayerState }>;
+        peers: Map<Conn, { bot?: unknown; info: PlayerInfo; state: PlayerState }>;
       }
     ).peers.values(),
   ];

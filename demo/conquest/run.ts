@@ -1,4 +1,5 @@
 // One conquest match: how it ends and what follows. Pure, so the page's wiring stays thin.
+import { recordPalace } from '../../src/client/conquest/palace';
 import { record } from '../../src/client/conquest/state';
 import { won } from '../../src/client/conquest/outcome';
 import { settleNemesis } from '../../src/client/conquest/nemesis';
@@ -41,6 +42,17 @@ export const after = (
   return { c: next, view: viewOf('map', next) };
 };
 
+/**
+ * The conquest after the palace fight, and the screen that tells it (the user, 2026-12-19): the
+ * faction's victory, the credits to follow; else the retry, the Dictator laughing.
+ */
+export const afterPalace = (c: Conquest, w: boolean, stars = 0): { c: Conquest; view: View } => {
+  const next = recordPalace(c, w, stars);
+  return { c: next, view: viewOf(w ? 'victory' : 'retry', next) };
+};
+
 /** A local room of its own per fight: a room left from an earlier one would keep its score and its map. */
 export const roomOf = (c: Conquest, build: string): string =>
-  `conquest-${c.seed}-${c.turn}-${c.pending?.kind}-${c.pending?.territory}-${build}`;
+  c.phase == 'done'
+    ? `conquest-${c.seed}-palace-${c.palace?.tries ?? 0}-${build}`
+    : `conquest-${c.seed}-${c.turn}-${c.pending?.kind}-${c.pending?.territory}-${build}`;

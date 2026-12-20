@@ -1,5 +1,6 @@
 // Conquests to look at a screen with (?conquest=<screen>, dev server only): played from fixed
 // seeds, not saved.
+import { enterPalace, recordPalace } from '../../src/client/conquest/palace';
 import { attack, begin, done, record, targets } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
@@ -65,8 +66,17 @@ export const sample = (
   if (want == 'over') {
     return { c: lost() };
   }
-  if (want == 'done' || want == 'victory') {
+  if (want == 'done' || want == 'palace') {
     return { c: play(START(5, role), () => false, true) };
+  }
+  // The palace after a defeat: the Dictator laughs.
+  if (want == 'retry') {
+    return { c: recordPalace(enterPalace(play(START(5, role), () => false, true)), false) };
+  }
+  if (want == 'victory' || want == 'credits') {
+    return {
+      c: recordPalace(enterPalace(play(START(5, role), () => false, true)), true, 0b011),
+    };
   }
   return { c: mid() };
 };

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../src/shared/kit';
 import { sample } from './sample';
+import { viewOf } from './view';
+import type { View } from './view';
 
 describe('the dev samples', () => {
   it('give each screen the conquest it needs', () => {
@@ -27,6 +29,12 @@ describe('the dev samples', () => {
       const c = sample('victory', faction).c;
       expect(c?.phase).toBe('done');
       expect(c?.role).toBe(role);
+    }
+  });
+
+  it('show the palace’s screens: its briefing, its retry, the victory and the credits', () => {
+    for (const want of ['palace', 'retry', 'victory', 'credits'] as View[]) {
+      expect(viewOf(want, sample(want).c)).toBe(want);
     }
   });
 });

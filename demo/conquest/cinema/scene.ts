@@ -3,7 +3,7 @@
 // it shows, and undefined when it shows none (a match, the title page).
 import type { View } from '../view';
 
-export type SceneId = 'pick' | 'intro' | 'map' | 'briefing' | 'lost' | 'palace';
+export type SceneId = 'pick' | 'intro' | 'map' | 'briefing' | 'lost' | 'palace' | 'credits';
 
 /** The scene of each screen: the level and the faction are one pick. */
 export const SCENE: Readonly<Record<View, SceneId>> = {
@@ -14,8 +14,12 @@ export const SCENE: Readonly<Record<View, SceneId>> = {
   briefing: 'briefing',
   over: 'lost',
   done: 'palace',
-  // The victory over the Dictator plays the palace's theme until it has its own (2026-12-20).
+  // The palace's briefing and its retry, the victory over the Dictator and the credits play the
+  // palace's theme (the credits are a scene of their own for their look, cinema.css).
+  palace: 'palace',
+  retry: 'palace',
   victory: 'palace',
+  credits: 'credits',
 };
 
 /**

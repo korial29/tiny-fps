@@ -12,12 +12,17 @@ import { END_SCREEN } from '../../src/shared/constants/core';
 import { attack, begin, lastLog, rulesOf, targets } from '../../src/client/conquest/state';
 import { TERRITORIES, streakBonus } from '../../src/client/conquest/data';
 import { perksOf } from '../../src/client/conquest/perks';
-import { clear, load, save } from '../../src/client/conquest/store';
+import { beaten, enterPalace, palaceRules } from '../../src/client/conquest/palace';
+import { clear, load, save, saveWin } from '../../src/client/conquest/store';
 import type { Conquest } from '../../src/client/conquest/types';
 import type { TinyFps, TinyFpsOptions } from '../../src/client';
+import type { Rules } from '../../src/shared/types';
 import { quitNoteOf, sceneOf } from './briefing';
+import { CREDITS, PALACE_QUIT } from './story';
 import { briefingScreen, doneScreen, mapScreen, overScreen, victoryScreen } from './screens';
-import { after, once, roomOf, wonBy } from './run';
+import { after, afterPalace, once, roomOf, wonBy } from './run';
+import { palaceScreen } from './palace/screens';
+import { creditsScreen } from './cinema/credits';
 import { sample } from './sample';
 import { factionScreen, introScreen, levelScreen } from './start';
 import { createBlip } from './cinema/blip';
@@ -138,15 +143,43 @@ export const createConquest = (page: Page) => {
         .then(() => fight(c));
       return;
     }
-    // Saved at once, the attack too: a page reloaded mid-match comes back to this fight's
-    // briefing, not to a fresh pick (which would skip the enemy phase).
+    play(c, rulesOf(c)!, quitNoteOf(c.pending!), (won, stars, game) =>
+      after(c, won, stars, game.nemesis()),
+    );
+  };
+
+  /**
+   * The palace fight (the user, 2026-12-19): the try counted and saved first, so a page reloaded
+   * or quit mid-fight finds a defeat and offers the retry; a win marks the faction's badge.
+   */
+  const storm = (c0: Conquest): void => {
+    const c = enterPalace(c0);
+    play(c, palaceRules(c)!, PALACE_QUIT, (won, stars) => {
+      const next = afterPalace(c, won, stars);
+      if (beaten(next.c)) {
+        saveWin(c.role);
+      }
+      return next;
+    });
+  };
+
+  /**
+   * Plays the match of `c` with `rules` and shows what `result` says follows: `c` saved at once,
+   * the attack too, so a page reloaded mid-match comes back to this fight's briefing, not to a
+   * fresh pick (which would skip the enemy phase).
+   */
+  const play = (
+    c: Conquest,
+    rules: Partial<Rules>,
+    quitNote: string,
+    result: (won: boolean, stars: number, game: TinyFps) => { c: Conquest; view: View },
+  ): void => {
     current = c;
     draft = undefined;
     keep(c);
-    const rules = rulesOf(c)!;
     let view: View = 'map';
     const settle = once((won, stars) => {
-      const next = after(c, won, stars, game.nemesis());
+      const next = result(won, stars, game);
       // Saved at once: closing the tab on the end screen keeps the result.
       keep(next.c);
       current = next.c;
@@ -176,7 +209,7 @@ export const createConquest = (page: Page) => {
       // A win in a row earns more XP (streakBonus(); the main session on the user's delegation, 2026-12-18).
       xpBonus: streakBonus(c.streak),
       cast: true,
-      quitNote: quitNoteOf(c.pending!),
+      quitNote,
       // The host's room plays the map the page drew from the seed, the very object the client
       // builds from: the local host's library carries no generator (shared/gen/registry.ts).
       socket: localSocket(
@@ -287,10 +320,21 @@ export const createConquest = (page: Page) => {
       );
     } else if (v == 'over') {
       overScreen(screen, fresh);
+    } else if (v == 'palace' || v == 'retry') {
+      palaceScreen(screen, c, { fight: () => storm(c), quit: () => page.title() });
     } else if (v == 'victory') {
-      victoryScreen(screen, c.role, fresh);
+      victoryScreen(screen, c.role, () => push('credits'), fresh);
+    } else if (v == 'credits') {
+      // Over or skipped, the credits end on the title page, the conquest's card marked complete.
+      creditsScreen(
+        screen,
+        CREDITS,
+        () => page.title(),
+        () => pause.open,
+      );
     } else {
-      doneScreen(screen, fresh);
+      prefetchStory('the-palace');
+      doneScreen(screen, () => push('palace'), fresh);
     }
     return TITLE[v];
   };

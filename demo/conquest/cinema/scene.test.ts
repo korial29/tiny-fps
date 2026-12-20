@@ -11,7 +11,7 @@ describe('the scenes', () => {
     }
     expect(SCENE.level).toBe(SCENE.faction);
     expect(new Set(Object.values(SCENE))).toEqual(
-      new Set(['pick', 'intro', 'map', 'briefing', 'lost', 'palace']),
+      new Set(['pick', 'intro', 'map', 'briefing', 'lost', 'palace', 'credits']),
     );
   });
 

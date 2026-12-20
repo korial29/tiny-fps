@@ -121,3 +121,58 @@ export const VICTORY_LABELS: Readonly<Record<number, string>> = {
   [ROLE.HUNTER]:
     'The Krigare chief sits on the throne under the Dictator’s coat, his claw raised, his band on guard',
 };
+
+/**
+ * The advisor's line before the palace fight, by faction (its class): short, the last briefing of
+ * the conquest (the main session on the user's delegation, 2026-12-20).
+ */
+export const PALACE_ADVICE: Readonly<Record<number, string>> = {
+  [ROLE.MARINE]:
+    'This is it, commander. Three waves of his guards, then the man himself. Take your squad in and end his show.',
+  [ROLE.NINJA]:
+    'The old man has hidden behind his guards long enough. Cut through them, and he must face you himself.',
+  [ROLE.HUNTER]:
+    'The last trophy sits on that throne. His guards first, then him. Hunt well, chief.',
+};
+
+/** The briefing's line after a defeat in the palace: the Dictator laughs (the user, 2026-12-19). */
+export const LAUGH_TEXT =
+  'The Dictator laughs from his throne, and the crowd laughs with him. “Again!” he calls. “Come again!”';
+
+/** What a defeat in the palace costs: nothing but the fight. */
+export const PALACE_STAKE =
+  'A defeat costs nothing: the planet stays yours and the palace stays open. Quitting the fight counts as a defeat.';
+
+/** The pause menu's Quit note in the palace. */
+export const PALACE_QUIT =
+  'Quitting counts as a defeat: the Dictator laughs, and you may try again.';
+
+/** What the palace briefing's picture shows, for its label. */
+export const PALACE_LABEL = 'The gates of the Dictator’s palace open on his throne room';
+
+/** One line of the credits (cinema/credits.ts): a heading, a name in large type, or a plain line. */
+export type CreditLine = readonly ['title' | 'head' | 'line', string];
+
+/**
+ * The end credits after the Dictator's fall (the user, 2026-12-19): the game, the factions and
+ * their advisors, the Dictator, the crowd, and thanks. No personal names.
+ */
+export const CREDITS: readonly CreditLine[] = [
+  ['title', 'TINY FPS'],
+  ['line', 'The Dictator’s game is over.'],
+  ['head', 'The Terran'],
+  ['line', 'The fleet’s marines, called down by a distress call'],
+  ['line', 'Their advisor: the veteran officer on the bridge'],
+  ['head', 'The Hyōkō'],
+  ['line', 'The clan of the old chapel'],
+  ['line', 'Their advisor: the clan’s weapon-master'],
+  ['head', 'The Krigare'],
+  ['line', 'The war band snared on the hunt'],
+  ['line', 'Their advisor: the band’s old chief'],
+  ['head', 'The Dictator'],
+  ['line', 'On his throne, in his saber duel, in his bunker'],
+  ['line', 'And his guards, three waves of them'],
+  ['head', 'The crowd'],
+  ['line', 'Every seat, every fight, every night'],
+  ['title', 'Thanks for playing'],
+];

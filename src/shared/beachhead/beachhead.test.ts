@@ -3,6 +3,7 @@
 // physics from the beach through each gully to each bunker's zone and to the summit. The map is not
 // mirrored: the symmetry checks of the other maps do not apply.
 import { describe, expect, it } from 'vitest';
+import { gunSpot, nearGun } from '../assault/gun';
 import { KEY } from '../types';
 import { Sim, toward } from '../../../test/pilot';
 import { mapOf, MAPS } from '../maps';
@@ -121,6 +122,18 @@ describe('the landing (the user, 2026-12-19)', () => {
       expect(s.p.x, `z ${z}, wall top ${wallTop(z).toFixed(2)}`).toBeGreaterThan(wallX(z) + 2);
     }
   });
+
+  // The passage climbed from the door's inner face: 0.8 m under the lintel at the outer one, and
+  // nobody, standing or crouched, got in to the gun (issue #965).
+  for (const [k, b] of A.bunkers.entries()) {
+    it(`walks in by bunker ${k}'s back door to its gunner's place`, () => {
+      const [x, , z] = b.door;
+      const s = new Sim(Sim.at(world).p, world).put(x + 4, gy(x + 4, z), z);
+      const g = gunSpot(b.gun);
+      expect(run(s, [[x, z], [g.x, g.z]]), log.join('; ')).toBe(true);
+      expect(nearGun(b.gun, s.p)).toBe(true);
+    });
+  }
 
   for (const g of GULLIES) {
     it(`climbs from the beach by the gully at z ${g} to a bunker's zone and to the summit`, () => {

@@ -118,7 +118,8 @@ export const CELL = 2;
  * face looks down 29° over the wall and the apron: the beach to the seawall), under a ceiling at
  * `ceil` and a roof `roof` thick, its brow `brow` thick and out `visor` past the front, following the front's curve, its top under the berm's sod.
  * A door `door` wide and `doorH` high in the back wall opens into a passage `passage[0]` m either
- * side of its line, climbing `passage[2]` m a metre to x `passage[1]`, where the trench runs. The
+ * side of its line, level through the back wall, then climbing `passage[2]` m a metre to x
+ * `passage[1]`, where the trench runs. The
  * berm's grass flanks slope down the spur's sides to a low concrete lip splayed out from each of the
  * front's corners (`wings`, x and |z| of its ends), showing `lip` m over the ground before it (the
  * main session, 2026-12-19: earth, not grey slabs, beside the mouth). The lattice is level at the floor over `flat`

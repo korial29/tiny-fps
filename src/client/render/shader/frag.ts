@@ -29,6 +29,7 @@ import { STEEL_GLSL, STEEL_SHEEN, STEEL_SPEC } from '../../ninja/steel';
 import { CLAY_GLSL, CLAY_SHEEN, TWINE_GLSL } from '../../ninja/bomb/glsl';
 import { N as PRINT_TEXELS, SPAN } from '../prints';
 import { FADE_DEPTH, FADE_FRAG_HEAD, FADE_PIXEL } from '../../instances/glsl';
+import { CUT_HEAD, CUT_PIXEL } from '../cut/glsl';
 import { DULL } from '../../hulk/paint';
 import { LAYERS, PLATES, SIZE } from '../textures';
 import { BOOT_LAYER, MAX_TINTS, SHADOW, TILE } from '../constants';
@@ -157,8 +158,8 @@ vec4 bc(sampler2DArray s,vec2 u,float l,float n){vec2 g,a,b;bqw(u,n,g,a,b);retur
 vec4 bp(vec2 u){vec2 g,a,b;bqw(u,${PRINT_TEXELS}.,g,a,b);return mix(mix(textureLod(Fp,b,0.),textureLod(Fp,vec2(a.x,b.y),0.),g.x),mix(textureLod(Fp,vec2(b.x,a.y),0.),textureLod(Fp,a,0.),g.x),g.y);}
 #endif
 //MATTER
-void main(){
-${FADE_PIXEL}#ifdef ORB
+${CUT_HEAD}void main(){
+${CUT_PIXEL}${FADE_PIXEL}#ifdef ORB
 ${hook('orb', d)}#else
 vec3 kd=Y>.5?normalize(P):-normalize(E-P);float kp=length(fwidth(kd)),fa=Y;
 ${hook('skyFade', d)}vec3 gk=fa>.002?K0(kd,kp):vec3(0);

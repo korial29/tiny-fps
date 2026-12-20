@@ -1,4 +1,5 @@
 import { FADE_FRAG_HEAD } from '../instances/glsl';
+import { CUT_HEAD, CUT_PIXEL } from '../render/cut/glsl';
 import {
   EASE,
   FOG_AT,
@@ -36,8 +37,8 @@ export const LEAVES = `#version 300 es
 ${HEAD}${FADE_FRAG_HEAD}${EASE}${NOISE}${FY_LAND}
 ${SPECS}#ifdef VISION
 ${VISION_HEAD}#endif
-void main(){
-if(dz())discard;
+${CUT_HEAD}void main(){
+${CUT_PIXEL}if(dz())discard;
 float L=C.z,s=0.,g=0.,kb=0.,h=0.,pw=max(length(dFdx(P)),length(dFdy(P)));vec3 c=C.xyw,n=normalize(N),m=n,w=n,y=vec3(1),sw=y,V=normalize(E-P);
 //FOREST
 ${SUN}

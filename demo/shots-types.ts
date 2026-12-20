@@ -63,6 +63,8 @@ export type Fly = {
    * when `man`, his own eyes on it for an `fp` camera.
    */
   gun?: { k: number; aim?: [number, number]; heat?: number; man?: boolean };
+  /** The overhead view's cut-away round the page's fighters (Config.squad), this radius in metres (render/cut/): none when absent. */
+  cut?: number;
 };
 export type Config = {
   map?: string;
@@ -116,6 +118,8 @@ export type Config = {
   rise?: boolean;
   /** The runner on his spawn's floor, not high over the map: what falls off him lands (survival/burst/). */
   floor?: boolean;
+  /** Fighters standing in the map (shots-squad.ts): each [x, y over its floor, z, team, yaw in degrees]. */
+  squad?: [number, number, number, number, number][];
   /** A fixed pose laid over the runner, by name (shots-pins.ts). */
   pin?: string;
   /** The pixel-art mode on (Renderer.pixel(), render/pixel/): a ref from before it draws the classic picture. */

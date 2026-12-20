@@ -64,6 +64,7 @@ import { arms, loadWeapons } from '../src/client/weapons/kit';
 import { MOVES } from '../src/client/pose/report/moves';
 import { yard } from '../src/client/pose/report/yard';
 import { withKit } from './shots-kit';
+import { SQUAD_COLORS, cutFor, squadOf } from './shots-squad';
 import { DOM_SHOT, createChampion } from './shots-champion';
 import { RANK_MAX } from '../src/shared/rank/data';
 import { pinOf } from './shots-pins';
@@ -228,6 +229,8 @@ const rtsDraw =
       }
     : undefined;
 const world = played ? withKit(yard, shotDef) : build(shotDef);
+/** The fighters standing in the map (Config.squad, shots-squad.ts). */
+const squad = squadOf(world, cfg.squad);
 const rd = createRenderer(canvas, world, await decor(world.def));
 /** The landing's bunker guns (Fly.gun), on a map with its places. */
 const guns = world.def.assault && createGunShots(world);
@@ -380,6 +383,7 @@ const dress = () => {
       [id, body],
       [foeId, 0],
       [RISER, body],
+      ...squad.map((p): [number, number] => [p.id, 0]),
     ]),
     new Map([
       [
@@ -402,6 +406,10 @@ const dress = () => {
       [RISER, { role, body }],
       // The crawler a xenomorph, as a match's roster has it (shared/survival/crawler/zombie.ts).
       ...(cfg.feast || cfg.latch ? [[id + 1, { role: ROLE.XENO, body: 0 }] as const] : []),
+      ...squad.map((p): [number, { role: number; body: number }] => [
+        p.id,
+        { role: ROLE.MARINE, body: 0 },
+      ]),
     ]),
   );
   // A fresh body per reset, worn as net.ts wears the player's own (his build, ninja, xeno, hunter):
@@ -505,6 +513,7 @@ const colors = new Map([
   [foeId, '#3b6be2'],
   [RISER, color],
   [LEECH, '#ff3d4f'],
+  ...squad.map((p, i): [number, string] => [p.id, SQUAD_COLORS[cfg.squad![i][3]]]),
 ]);
 /**
  * The `zap` scene's frame: the bolt from the muzzle `a` to where beam() ends on the foe, held
@@ -773,11 +782,14 @@ const step = (cam: Cam & Fly) => {
   if (pin) {
     (rd as Partial<typeof rd>).pin?.(id, pin);
   }
+  // The overhead view's cut-away round the fighters (Fly.cut): none on a camera without one.
+  cutFor(squad, 'at' in cam ? cam.at : eye, cam.cut);
   rd.frame(
     eye,
     look,
     pitch,
     [
+      ...squad,
       ...(me && !first ? [cam.gun?.man && guns ? guns.drawn(me, cam.gun) : me] : []),
       ...(foe ? [foe] : []),
       ...leech(),

@@ -193,3 +193,11 @@ export const POINTS: Partial<Record<string, Vec3[]>> = {
  * TAKEOVER_BLINK seconds after each takeover.
  */
 export const [DEATH_VIEW, TAKEOVER_BLINK] = [2, 5];
+
+/**
+ * The cut-away's radius round each fighter drawn, metres, on the maps whose scenery hides the
+ * fights from over them (overview.ts `cut`, render/cut/, 2026-12-20): Landfall's palms and canopy,
+ * Seraphfall's chains and the floors over its lower lanes; generated variants by their scenery.
+ * Highline's and Tranquility's are seen from over them as they are: not listed, never cut.
+ */
+export const CUTAWAY: Partial<Record<string, number>> = { beach: 4.5, seraph: 4.5 };

@@ -42,4 +42,12 @@ export const overview: {
    * on its control points, demo/rts/buildings/, 2026-12-20). Absent: nothing more.
    */
   draw?: (v: Out) => void;
+  /**
+   * The radius, metres, the scenery is cut open round each runner drawn while the page's view is
+   * on (render/cut/, 2026-12-20): what stands over his head between him and the eye goes, so a
+   * squad under Landfall's palms or behind Seraphfall's chains reads from the tactics camera. Set
+   * from the page's start (its programs are linked then), even while the view is off. Absent:
+   * never cut.
+   */
+  cut?: number;
 } = {};

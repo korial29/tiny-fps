@@ -53,6 +53,8 @@ export const UNIFORMS = [
   'Gf',
   'Gn',
   'Cw',
+  // The overhead view's cut-away (render/cut/glsl.ts), in its twins only.
+  'Cu',
 ];
 /** The vertex shader's uniforms (VERT): all the depth passes' program reads. */
 export const DEPTH_UNIFORMS = [

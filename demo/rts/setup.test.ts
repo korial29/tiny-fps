@@ -29,9 +29,15 @@ describe('what a match is played with', () => {
     expect(mine.map(s => t.kindOf(s).name)).toEqual(['Rifles', 'Shotguns', 'Rails']);
     const state = (id: number) => room.players().find(p => p.info.id === id)!.state;
     const [rifles, shotguns, rails] = mine.map(s => s.ids.map(state));
-    expect(rifles.every(p => p.rifle > 0 && p.flak < 0 && p.rail < 0)).toBe(true);
-    expect(shotguns.every(p => p.flak > 0 && p.rifle < 0 && p.rail < 0)).toBe(true);
-    expect(rails.every(p => p.rail >= 0 && p.rifle < 0 && p.flak < 0)).toBe(true);
+    // Each weapon's count: -1 for one not carried.
+    const has = (p: (typeof rifles)[number]) => [p.rifle ?? -1, p.flak ?? -1, p.rail ?? -1];
+    expect(rifles.map(p => has(p).map(n => n >= 0))).toEqual(
+      rifles.map(() => [true, false, false]),
+    );
+    expect(shotguns.map(p => has(p).map(n => n >= 0))).toEqual(
+      shotguns.map(() => [false, true, false]),
+    );
+    expect(rails.map(p => has(p).map(n => n >= 0))).toEqual(rails.map(() => [false, false, true]));
     // The rank's armour comes with the kind's rank: the helmet at 2, the chest plate at 5.
     expect([rifles[0].armor, shotguns[0].armor]).toEqual([1, 2]);
   });

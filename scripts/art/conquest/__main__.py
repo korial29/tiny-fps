@@ -19,7 +19,7 @@ from .adv_terran import advisor_terran
 from .assault_hd import briefing_assault
 from .defence import intro_defence
 from .dictator import dictator
-from .frontier import intro_frontier
+from .frontier_hd import briefing_frontier
 from .hyoko_hd import intro_hyoko
 from .krigare_hd import intro_krigare
 from .lost import conquest_lost
@@ -30,12 +30,12 @@ from .uprising import intro_uprising
 
 PICTURES = (('dictator', dictator), ('intro-terran', intro_terran), ('intro-hyoko', intro_hyoko), ('intro-krigare', intro_krigare),
             ('advisor-terran', advisor_terran), ('advisor-hyoko', advisor_hyoko), ('advisor-krigare', advisor_krigare),
-            ('briefing-assault', briefing_assault), ('briefing-frontier', intro_frontier), ('briefing-defence', intro_defence),
+            ('briefing-assault', briefing_assault), ('briefing-frontier', briefing_frontier), ('briefing-defence', intro_defence),
             ('briefing-uprising', intro_uprising), ('briefing-raid', intro_raid),
             ('conquest-lost', conquest_lost), ('the-palace', the_palace))
 
 ZOOM = {'dictator': 3, 'intro-terran': 1, 'intro-hyoko': 1, 'intro-krigare': 1, 'advisor-terran': 2, 'advisor-hyoko': 2,
-        'advisor-krigare': 2, 'briefing-assault': 1, 'briefing-frontier': 2, 'briefing-defence': 2, 'briefing-uprising': 2,
+        'advisor-krigare': 2, 'briefing-assault': 1, 'briefing-frontier': 1, 'briefing-defence': 2, 'briefing-uprising': 2,
         'briefing-raid': 2,
         'conquest-lost': 2, 'the-palace': 2}
 

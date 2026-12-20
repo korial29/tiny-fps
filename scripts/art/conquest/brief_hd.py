@@ -17,6 +17,7 @@
 import numpy as np
 from PIL import Image
 
+import scene
 from scene import masks, rgb
 
 from . import brief_kit
@@ -96,12 +97,21 @@ def trace(c, fixed, rec, key, light=0.22):
     return x, y, m, col, fix
 
 
-def soften(c, reach=2, step=0.16):
+def soften(c, small, reach=2, step=0.05):
     """The 480 picture's dither, doubled by the enlargement into checks of 2 x 2, smoothed back into
-    the gradient it stood for where its colours are near (a ramp's neighbouring steps), edges kept:
-    the palette's cut dithers it again, a pixel fine."""
+    the gradient it stood for: where a pixel of the 480 picture `small` is unlike its four
+    neighbours and those are alike two by two (a check of two colours), and where neighbouring
+    colours are within `step` (a ramp's next step on a dark ground would not be). Shapes and edges
+    are kept; the palette's cut dithers the gradient again, a pixel fine."""
+    a = small.astype(int)
+    p = np.pad(a, ((1, 1), (1, 1), (0, 0)), mode='edge')
+    L, R, U, D, E = p[1:-1, :-2], p[1:-1, 2:], p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, 1:-1]
+    same = lambda q, r: (np.abs(q - r).sum(-1) < 24)
+    check = same(L, R) & same(U, D) & same(L, U) & ~same(E, L) & (np.abs(E - L).sum(-1) < 150)
+    check = np.repeat(np.repeat(check, 2, 0), 2, 1)
+    check |= np.roll(check, 1, 0) | np.roll(check, -1, 0) | np.roll(check, 1, 1) | np.roll(check, -1, 1)
     soft = np.stack([blur(c[..., k], reach) for k in range(3)], -1)
-    near = np.abs(c - soft).max(-1) < step
+    near = (np.abs(c - soft).max(-1) < step) | check
     c[near] = soft[near]
 
 
@@ -142,16 +152,33 @@ def lift(paint, grade, key, keep=(), light=0.22):
     are lit from `key`; `keep` colours stay exact through the palette's cut."""
     whole = np.asarray(paint().im.convert('RGB'))
     brief_kit.RECORD = []
+    glows = []
+    plain = scene.Scene.glow
+    # The glows too are taken out of the 480 drawing (their dots would double into a coarse
+    # pattern) and laid again as smooth light at full size.
+    scene.Scene.glow = lambda self, cx, cy, r, c, share=0.8, only=None, flat=1.0: glows.append((cx, cy, r, c, share, only, flat))
     try:
         bare = paint()
     finally:
         recs, brief_kit.RECORD = brief_kit.RECORD, None
+        scene.Scene.glow = plain
     b = np.asarray(bare.im.convert('RGB'))
     with masks(W, H):
         c = scale2x(bare.im)
         big = np.clip(c * 255 + 0.5, 0, 255).astype(np.uint8)
         fixed = fixed_index(big)
-        soften(c)
+        soften(c, b)
+        y, x = grid(H, W)
+        for cx, cy, r, colour, share, only, flat in glows:
+            d = np.hypot(x - cx * 2, (y - cy * 2) / flat) / (r * 2)
+            a = np.clip((1 - d) * share, 0, 1) ** 1.4 * 0.6  # the dots covered about (1 - d) * share of it
+            if only is not None:
+                o = np.zeros((180, 480), bool)
+                for i, j in only:
+                    if 0 <= i < 480 and 0 <= j < 180:
+                        o[j, i] = True
+                a = a * np.repeat(np.repeat(o, 2, 0), 2, 1)
+            c[:] = c * (1 - a[..., None]) + hexf(colour) * a[..., None]
         was = c.copy()
         grade(c)
         c[fixed >= 0] = was[fixed >= 0]

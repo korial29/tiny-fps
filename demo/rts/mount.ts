@@ -144,7 +144,9 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     box,
     world: room.world,
     tactics,
-    view: () => overview.at?.(),
+    // Off while the game's pause menu shows (the game let its lock go, Escape in the conquest): its
+    // buttons take the clicks.
+    view: () => (probe.lock ? overview.at?.() : undefined),
     toggle,
     lock: realLock,
     signal,
@@ -165,6 +167,10 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
    * once his death view is over (takeover.ts: the takeover waits for it).
    */
   const tick = () => {
+    // The system's cursor over the game's pause menu, ours in the tactics view (control.ts).
+    if (!req.isOpen() && game) {
+      document.body.style.cursor = view && probe.lock ? 'none' : '';
+    }
     const status = tactics.heroStatus();
     if (!view && (status === 'down' || status === 'none')) {
       flip();

@@ -272,10 +272,22 @@ export const createConquest = (page: Page) => {
    */
   const offend = (c: Conquest): void => {
     let tactics: TacticsMatch | undefined;
+    /**
+     * Escape opens the game's pause menu, whose Quit is the defeat: the tactics grant the game a lock
+     * that never lets go (perf-probe.ts), so it is let go here. Listened to before the tactics'
+     * controls, which take the keys of their view.
+     */
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code == 'Escape' && tactics) {
+        document.exitPointerLock();
+      }
+    };
+    addEventListener('keydown', onKey, true);
     const f = engage(
       c,
       (won, stars) => after(c, won, stars),
       () => {
+        removeEventListener('keydown', onKey, true);
         tactics?.destroy();
         tactics = undefined;
       },

@@ -18,7 +18,7 @@ from .brief_hd import finish
 from .brief_kit import FIRE, OURS, THEIRS
 from .field_hd import blast, bloom, drone, flag, flame, muzzle, ridge, selout, sky, smoke, steps, terrain, tip, tracer, troop
 from .lost_hd import noise, poly, ramp
-from .realism import Picture, edge, grid, hexf
+from .realism import Picture, blur, edge, grid, hexf
 
 W, H = 960, 360
 FLARE = (636, 52)
@@ -101,23 +101,40 @@ def wreck(c, fixed, rnd, x0, y0, glows):
     flame(c, fixed, x0 + 8, y0 - 6, 12, 8, rnd, glows, 0.5)
 
 
-def sandbags(c, f, x0, x1, y0, rows):
-    """Our parapet right across: rows of bags, stuffed pillows, their tops catching the flare."""
+def sandbags(c, f, rnd, x0, x1, y0, rows):
+    """Our parapet right across, in light (the review of 2026-12-20: the small bags read as scales):
+    rows of large bags laid like bricks, each its own size and slump, rounded (a cushion's normal
+    lit from the flare above), its top catching the flare, its tied end creased, dark seams
+    between them and the row below in their shade."""
     y, x = grid(H, W)
     m = np.zeros((H, W), bool)
-    bw, bh = 28, 12
+    grain = noise(H, W, 90, rnd, 2)
+    bh = 22
     for r in range(rows):
-        off = (r % 2) * bw / 2
-        by = y0 + r * (bh - 3)
-        for bx in np.arange(x0 - off, x1, bw):
-            u, v = (x - bx - bw / 2) / (bw / 2), (y - by - bh / 2) / (bh / 2)
-            bag = (np.abs(u) ** 2.4 + np.abs(v) ** 2.4 < 1) & ~m
-            t = 0.42 - 0.38 * v + 0.05 * np.sin(u * 9) - r * 0.04
-            c[bag] = ramp(np.clip(t, 0, 1), BAGS)[bag]
-            top = bag & (v < -0.55)
-            c[top] = c[top] * 0.6 + FLARE_L * 0.45 * f[top][..., None]
+        by = y0 + r * (bh - 4)
+        bx = x0 - (r % 2) * 30 - rnd.uniform(0, 10)
+        while bx < x1:
+            bw = rnd.uniform(52, 64)
+            hh = bh * rnd.uniform(0.9, 1.08)
+            u, v = (x - bx - bw / 2) / (bw / 2 - 1), (y - by - hh / 2) / (hh / 2 - 1)
+            v = v - 0.12 * u * u  # it sags at its ends
+            bag = (np.abs(u) ** 2.2 + np.abs(v) ** 2.6 < 1) & ~m
+            nz = np.sqrt(np.clip(1 - np.abs(u) ** 2.2 - np.abs(v) ** 2.6, 0, 1))
+            lam = np.clip(0.25 + 0.55 * (-v) * 0.8 + 0.35 * nz + 0.06 * grain - 0.06 * r, 0, 1)
+            col = ramp(lam, BAGS)
+            col = col * (1 + FLARE_L * (0.55 * f * np.clip(-v, 0, 1))[..., None])
+            crease = (np.abs(np.abs(u) - 0.8) < 0.035) & (np.abs(v) < 0.6)  # the tied end's fold
+            col[crease] *= 0.6
+            c[bag] = col[bag]
+            top = bag & ~np.roll(bag, 2, 0)
+            c[top] = c[top] * 0.5 + (hexf('#d88a58') * (0.4 + 0.6 * np.clip(f, 0, 1))[..., None])[top]
             m |= bag
-    selout(c, m, 0.3)
+            bx += bw - 1
+    seams = ~m & (y >= y0) & (np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1))
+    c[(y >= y0) & ~m] = hexf('#0a0608')
+    c[seams] = hexf('#0a0608')
+    under = m & (np.roll(~m, -3, 0)) & (y > y0 + 8)  # each bag's lower lip in the shade of the one over it
+    c[under] *= 0.6
     return m
 
 
@@ -153,17 +170,29 @@ def briefing_defence():
     # Our line: hedgehogs, our banner on its lit base in the middle.
     hedgehog(c, 104, 292, 2.0)
     hedgehog(c, 860, 296, 2.2)
-    # Our defenders, dark against the flare: OURS's darkest steps, its fire on their tops and sides.
+    # Our defenders, from behind, facing the wave (the review of 2026-12-20: traced from the back
+    # capture, conquest-art/marine_aimback, the shots harness's `backfull` camera with the rifle up):
+    # their plates modelled in OURS's darker steps, the flare's red on their tops and on the side
+    # turned to it, their shadows thrown towards us over the parapet.
     guns = []
-    for ref, dx, dy, h in (('aim_f', 168, 198, 142), ('aim_q', 512, 206, 134), ('aim_f', 720, 198, 146)):
-        m = troop(c, fixed, ref, dx, dy, h, False, OURS, FLARE, FIRE[3], bounce=(0.5, 0.16, 0.1), dark=0.75, rim_k=0.85,
-                  silhouette=True)
-        side = (edge(m, 1, 0, 2) | edge(m, -1, 0, 2)) & m & (y < dy + h * 0.6)
-        c[side] = c[side] * 0.5 + hexf(FIRE[1]) * 0.5  # the flare's glow on their sides too (review, 2026-12-19)
-        fixed[side] = -1
+    for dx, dy, h in ((184, 196, 158), (524, 204, 150), (734, 194, 162)):
+        m = troop(c, fixed, 'conquest-art/marine_aimback', dx, dy, h, False, OURS, FLARE, '#ff8a5a', bounce=(0.32, 0.12, 0.16),
+                  dark=0.35, rim_k=0.8, crown=0.095)
+        top = edge(m, 0, -1, 2) & m & (y < dy + h * 0.55)
+        c[top] = c[top] * 0.35 + hexf('#ffa070') * 0.65
+        fixed[top] = -1
         guns.append(m)
-    bags = sandbags(c, f, -12, W + 12, 284, 9)
-    fixed[bags | np.roll(bags, 1, 0) | np.roll(bags, -1, 0)] = -1  # they stand in front of the defenders' legs
+    bags = sandbags(c, f, rnd, -12, W + 12, 282, 5)
+    for m in guns:  # their shadows, thrown towards us over the bags by the flare high behind them
+        ys, xs = np.nonzero(m)
+        sh = np.zeros((H, W))
+        k = (ys < 300)
+        ty = np.clip(284 + (ys[k] - ys.min()) * 0.35, 0, H - 1).astype(int)
+        tx = np.clip(xs[k] + (xs[k] - FLARE[0]) * 0.12, 0, W - 1).astype(int)
+        sh[ty, tx] = 1
+        sh = np.clip(blur(sh, 3) * 2.5, 0, 1) * bags
+        c *= (1 - 0.55 * sh)[..., None]
+    fixed[y >= 282] = -1  # the parapet stands in front of the defenders' legs
     base = np.hypot((x - 408) / 56, (y - 280) / 10) < 1  # on the parapet's top
     c[base] = ramp(np.clip(0.6 - (y - 270) / 30, 0, 1), ('#1e140c', '#5c4420', '#a88440', '#efd68c'))[base]
     ring = (np.abs(np.hypot((x - 408) / 44, (y - 280) / 7) - 1) < 0.12) & (y < 280)
@@ -178,7 +207,8 @@ def briefing_defence():
         fixed[crate | selout(c, crate, 0.3)] = -1
     for m, (tx, ty) in zip(guns, ((600, 220), (840, 216), (940, 236))):
         ys, xs = np.nonzero(m)
-        mx, my = (xs.min() + xs.max()) // 2 + 10, ys.min() + 24  # from their rifles, past their shoulders
+        mx, my = xs.max() - 6, ys.min() + 42  # their rifles' muzzles, seen past their right forearms
+        muzzle(c, fixed, mx, my, 1, glows, 0.7)
         tracer(c, fixed, (mx, my), (tx, ty), '#ffd27a', '#fff8e0', (0.2, 0.6), glows)
     drone(c, fixed, 240, 52, glows)
     bloom(c, fixed, glows)

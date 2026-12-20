@@ -52,7 +52,7 @@ def steps(t, ramp_, y, x):
 
 
 def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.6), dark=0.0, far=0.0, haze=(0.5, 0.4, 0.4),
-          face=True, rim_k=0.75, silhouette=False):
+          face=True, rim_k=0.75, silhouette=False, crown=0.0):
     """A marine traced from its capture (mode-art/`ref`) at h pixels high, its top left at (x, y):
     plates along `plates` (OURS or THEIRS as exact steps, else a blend), the black suit, steel, skin,
     the rifle's glow; lit from `key` (a point on the canvas): brighter on that side and on top, a rim
@@ -62,13 +62,13 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
     `silhouette`: seen against the light, front or back unreadable, as defence.py's `shadowed`: no
     face, all but his plates near black.
     Returns his mask on the canvas."""
-    rgbf, luma, m = figure('mode-art/' + ref, h, flip)
+    rgbf, luma, m = figure(ref if '/' in ref else 'mode-art/' + ref, h, flip)  # a bare name: a mode picture's capture
     hh, ww = m.shape
     v, u = grid(hh, ww)
     yy, xx = v + y, u + x
     v, u = v / hh, u / ww
     us = 1 - u if flip else u
-    kind = marine_kinds(0.13)(rgbf, luma, us, v)
+    kind = marine_kinds(0.13, crown)(rgbf, luma, us, v)  # `crown`: a bald crown seen from behind is all skin
     kx, ky = key
     dx, dy = kx - (x + ww / 2), ky - (y + hh / 2)
     n = max(1.0, math.hypot(dx, dy))

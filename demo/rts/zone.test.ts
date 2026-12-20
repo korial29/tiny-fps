@@ -52,3 +52,22 @@ describe('the landing zones', () => {
     expect(blue[2]).toBeCloseTo(280 - red[2], 6);
   });
 });
+
+describe('the landing zones on Landfall (lot 5, 2026-12-20)', () => {
+  it.each([1, 2, 7])('lie on seed %s on dry open sand by each camp, mirrored', seed => {
+    const def = tacticsFor('landfall', mapOf('landfall', 'ctf', seed));
+    const w = build(def);
+    const [red, blue] = [0, 1].map(team => landingOf(w, team));
+    for (const [team, z] of [
+      [0, red],
+      [1, blue],
+    ] as const) {
+      const base = def.teams[team].base;
+      expect(openAt(w, z[0], z[1], z[2], 3)).toBe(true);
+      expect(z[1]).toBeGreaterThan(def.water! + 0.5);
+      expect(Math.hypot(z[0] - base[0], z[2] - base[2])).toBeLessThanOrEqual(LANDING + 1);
+    }
+    expect(blue[0]).toBeCloseTo(red[0], 6);
+    expect(blue[2]).toBeCloseTo(250 - red[2], 6);
+  });
+});

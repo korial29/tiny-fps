@@ -7,7 +7,7 @@ import type { Leg } from '../../../../src/shared/routes/legs';
 import { atPoint, bodyTop, build, near } from '../../../../src/shared/world';
 import type { Brush, World, WorldDef } from '../../../../src/shared/world';
 import type { Box } from '../data';
-import { PROP_H, PROP_SIDE, SITE_ITEM, SITE_LANE } from './data';
+import { CAMP_R, DEBRIS, PROP_H, PROP_SIDE, SITE_ITEM, SITE_LANE } from './data';
 import { moonJumps } from './moon';
 import { formOf, grown } from './place';
 import type { Placed } from './place';
@@ -208,6 +208,58 @@ const propsOf = (w: World, lanes: [Vec3, Vec3][]): Map<number, number[]> => {
   return out;
 };
 
+/**
+ * On a map with a sea (Landfall's variants, lot 5, 2026-12-20, the main session): the field's
+ * debris a building may take the place of (WorldDef.cove's pieces of DEBRIS' kinds), each with its
+ * mirror twin across the bases' middle line, as Highline's props; never the set piece on that line
+ * (its own twin), the camps' crates, the boulders, the palms nor anything of a route. Elsewhere none.
+ */
+const debrisOf = (def: WorldDef): Map<number, number[]> => {
+  const out = new Map<number, number[]>();
+  if (def.water === undefined || !def.cove) {
+    return out;
+  }
+  const mid = (def.teams[0].base[2] + def.teams[1].base[2]) / 2;
+  const same = (u: number, v: number) => Math.abs(u - v) < 1e-6;
+  const at = (min: Vec3, max: Vec3) =>
+    def.brushes.findIndex(b =>
+      [0, 1, 2].every(i => same(b.min[i], min[i]) && same(b.max[i], max[i])),
+    );
+  // Never one a pick-up stands on (the armour on a container's top).
+  const picks = [def.packs, def.ammo, def.cells, def.vests, def.plates, def.furies].flatMap(
+    l => l ?? [],
+  );
+  const holds = (p: { min: readonly number[]; max: readonly number[] }) =>
+    picks.some(
+      q =>
+        q[0] >= p.min[0] - 1 &&
+        q[0] <= p.max[0] + 1 &&
+        q[2] >= p.min[2] - 1 &&
+        q[2] <= p.max[2] + 1 &&
+        Math.abs(q[1] - p.max[1]) < 1.5,
+    );
+  for (const p of def.cove.pieces) {
+    if (holds(p)) {
+      continue;
+    }
+    const camp = def.teams.some(
+      t => Math.hypot(t.base[0] - p.min[0], t.base[2] - p.min[2]) < CAMP_R,
+    );
+    if (!DEBRIS.includes(p.kind) || camp || (p.min[2] < mid && p.max[2] > mid)) {
+      continue;
+    }
+    const k = at(p.min as Vec3, p.max as Vec3);
+    const t = at(
+      [p.min[0], p.min[1], 2 * mid - p.max[2]],
+      [p.max[0], p.max[1], 2 * mid - p.min[2]],
+    );
+    if (k >= 0 && t >= 0 && k !== t) {
+      out.set(k, [k, t]);
+    }
+  }
+  return out;
+};
+
 export const groundOf = (def: WorldDef, w = build(def)): Ground => {
   const lanes = lanesOf(def, w);
   const picks: Vec3[] = [
@@ -225,7 +277,7 @@ export const groundOf = (def: WorldDef, w = build(def)): Ground => {
     return {
       w,
       lanes,
-      props: new Map(),
+      props: debrisOf(def),
       picks: [],
       fixed: [...fixed, ...picks, ...(def.furies ?? [])],
       rovers: (def.rovers ?? []).map(([x, y, z]): Vec3 => [x, y, z]),

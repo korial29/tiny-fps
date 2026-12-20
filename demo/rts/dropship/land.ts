@@ -4,7 +4,8 @@
 // enemy's way (its nose toward them); else anywhere within FAR of the spot, the nearest first.
 // It needs its skids and the ramp's lip on a level floor, its nose and pods over neither a box
 // nor a roof's edge, and the squad's line at the ramp's foot on walkable floor near its own, clear
-// of its footprint. tactics.ts land() puts the squad there; draw.ts the ship.
+// of its footprint. On a map with a sea, all of it on dry ground (DRY_BY over the water). tactics.ts
+// land() puts the squad there; draw.ts the ship.
 import type { Vec3 } from '../../../src/client/mesh';
 import { floorAt } from '../../../src/shared/physics/collision';
 import type { World } from '../../../src/shared/world';
@@ -12,6 +13,7 @@ import { MAX_SIZE } from '../data';
 import { formationSlots } from '../formation';
 import {
   BEHIND,
+  DRY_BY,
   FOOT_OUT,
   HULL,
   LEVEL_TO,
@@ -114,6 +116,11 @@ const tryLanding = (w: World, spot: Vec3, c: [number, number], yaw: number) => {
   }
   // Nothing up into the nose and pods, and no overhang past a roof's edge.
   bad += CLEAR.filter(p => !(floor(p) <= at[1] + LEVEL_TO && floor(p) >= at[1] - OVER)).length * 5;
+  // On a sea's map, none of it over the water or its edge (Landfall, lot 5).
+  const sea = w.def.water;
+  if (sea !== undefined) {
+    bad += [...feet, floor(LIP), ...CLEAR.map(floor)].filter(f => !(f >= sea + DRY_BY)).length * 10;
+  }
   return { at, yaw, bad, world };
 };
 
@@ -127,6 +134,7 @@ const placesOf = (w: World, t: ReturnType<typeof tryLanding>) => {
     (p, k) =>
       !clearOf(t.at, t.yaw, p) ||
       Math.abs(p[1] - t.at[1]) > PLACE_TO ||
+      (w.def.water !== undefined && !(p[1] >= w.def.water + DRY_BY)) ||
       places.some((q, j) => j !== k && Math.hypot(p[0] - q[0], p[2] - q[2]) < 1),
   ).length;
   return { places, bad: bad * 3 };

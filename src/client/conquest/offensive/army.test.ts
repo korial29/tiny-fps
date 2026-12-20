@@ -1,5 +1,5 @@
 // The offensive in the conquest (the user, 2026-12-20): drawn on Highline's and, since lot 4
-// (2026-12-20), Tranquility's territories alone,
+// (2026-12-20), Tranquility's territories alone, since lot 5 Landfall's but its capital's,
 // never twice in a row, saved, and its armies, budgets and stars.
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../../shared/kit';
@@ -18,7 +18,8 @@ const highline = TERRITORIES.filter(t => t.region == 'highline').map(t => t.id);
 const lesser = highline.filter(id => id != CAPITAL[ROLE.MARINE]);
 const moon = TERRITORIES.filter(t => t.region == 'tranquility').map(t => t.id);
 const seraph = TERRITORIES.filter(t => t.region == 'seraphfall').map(t => t.id);
-const OPEN = ['highline', 'tranquility', 'seraphfall'];
+const beach = TERRITORIES.filter(t => t.region == 'landfall').map(t => t.id);
+const OPEN = ['highline', 'tranquility', 'seraphfall', 'landfall'];
 const elsewhere = TERRITORIES.filter(t => !OPEN.includes(t.region)).map(t => t.id);
 
 /** A conquest of `role` fighting `pending`, the territory set to its owner. */
@@ -34,13 +35,16 @@ const fighting = (role: number, pending: Pending, owner: number): Conquest => {
 };
 
 describe('conquest offensive', () => {
-  it('may be drawn on Highline and Tranquility territories alone', () => {
+  it('may be drawn on Highline, Tranquility and Landfall’s lesser territories alone', () => {
     expect(highline.every(offensiveOn)).toBe(true);
     expect(moon.length).toBeGreaterThan(0);
     expect(moon.every(offensiveOn)).toBe(true);
     // Seraphfall's since the Seraphfall lot (2026-12-20).
     expect(seraph.length).toBeGreaterThan(0);
     expect(seraph.every(offensiveOn)).toBe(true);
+    // Landfall's generated territories; its capital plays the assault (data.ts capitalMode()).
+    expect(beach.filter(offensiveOn)).toEqual(beach.filter(id => id != CAPITAL[ROLE.HUNTER]));
+    expect(beach.filter(offensiveOn)).toHaveLength(2);
     expect(elsewhere.some(offensiveOn)).toBe(false);
     for (const pool of [POOLS.rival, POOLS.counter]) {
       const on = new Set<string>();

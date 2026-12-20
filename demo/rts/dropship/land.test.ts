@@ -6,6 +6,7 @@ import { build } from '../../../src/shared/world';
 import { tacticsOf } from '../buildings/brushes';
 import { tacticsFor } from '../buildings/site/brushes';
 import { MAX_SIZE } from '../data';
+import { DRY_BY } from './data';
 import { pointsOf } from '../points';
 import { BONUSES, landingOf } from '../reinforce';
 import { openAt } from '../zone';
@@ -77,6 +78,39 @@ describe('where the dropship sets down on Tranquility (lot 4, 2026-12-20)', () =
       expect(places).toHaveLength(MAX_SIZE);
       for (const p of places) {
         expect(clearOf(at, yaw, p), `${p} under the ship at ${at}`).toBe(true);
+        expect(Math.abs(floorAt(w, p[0], p[2], at[1] + 1.5) - at[1])).toBeLessThan(1);
+        const on = ashore(navOf(w), w, p);
+        expect(on && Math.hypot(on[0] - p[0], on[2] - p[2]), `${p} off the floor`).toBeLessThan(
+          0.5,
+        );
+      }
+    },
+  );
+});
+
+describe('where the dropship sets down on Landfall (lot 5, 2026-12-20)', () => {
+  const worlds = [1, 2, 7].map(
+    s => [`seed ${s}`, tacticsFor('landfall', mapOf('landfall', 'ctf', s))] as const,
+  );
+  const drops = worlds.flatMap(([name, def]) => {
+    const w = build(def);
+    const points = pointsOf('landfall', w);
+    return [0, 1].flatMap(team => [
+      { w, team, spot: landingOf(w, team), name: `${name} zone ${team}` },
+      ...points.map((p, i) => ({ w, team, spot: p.at, name: `${name} point ${i} ${team}` })),
+    ]);
+  });
+
+  it.each(drops)(
+    '$name: on dry sand, the squad out of the hull’s footprint on walkable floor',
+    ({ w, team, spot }) => {
+      const { at, yaw, places } = dropLanding(w, spot, team);
+      expect(Math.hypot(at[0] - spot[0], at[2] - spot[2])).toBeLessThanOrEqual(21.01);
+      expect(at[1]).toBeGreaterThanOrEqual(w.def.water! + DRY_BY);
+      expect(places).toHaveLength(MAX_SIZE);
+      for (const p of places) {
+        expect(clearOf(at, yaw, p), `${p} under the ship at ${at}`).toBe(true);
+        expect(p[1], `${p} in the water`).toBeGreaterThanOrEqual(w.def.water! + DRY_BY);
         expect(Math.abs(floorAt(w, p[0], p[2], at[1] + 1.5) - at[1])).toBeLessThan(1);
         const on = ashore(navOf(w), w, p);
         expect(on && Math.hypot(on[0] - p[0], on[2] - p[2]), `${p} off the floor`).toBeLessThan(

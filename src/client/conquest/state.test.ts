@@ -13,7 +13,6 @@ import {
   targets,
   tierOf,
 } from './state';
-import { offensiveOn } from './enemy';
 import type { Conquest } from './types';
 import { count, ids, lose } from '../../../test/conquest';
 
@@ -80,7 +79,15 @@ describe('conquest attack', () => {
   it('plays deathmatch on a neutral territory and ctf against a rival, on its region', () => {
     const c = begin(ROLE.MARINE, 5, 3);
     const neutral = targets(c).find(id => c.owners[id] == NEUTRAL);
-    const rival = targets(c).find(id => c.owners[id] != NEUTRAL && !offensiveOn(id));
+    // A rival's mission is drawn from its pool (ctf, assassination, and the offensive on every
+    // region since Landfall's, lot 5): the first of these seeds whose draw is capture the flag.
+    const lesser = (k: Conquest) =>
+      targets(k).find(id => k.owners[id] != NEUTRAL && CAPITAL[k.owners[id]] != id);
+    const r = Array.from({ length: 40 }, (_, k) => begin(ROLE.MARINE, 5, 3 + k)).find(k => {
+      const id = lesser(k);
+      return id !== undefined && attack(k, id).pending?.mode == 'ctf';
+    });
+    const rival = r && lesser(r);
     if (neutral) {
       const f = attack(c, neutral);
       expect(f.pending).toEqual({ territory: neutral, kind: 'attack', mode: 'deathmatch' });
@@ -100,18 +107,19 @@ describe('conquest attack', () => {
       expect(enemyOf(f)).toBeUndefined();
     }
     if (rival) {
-      const f = attack(c, rival);
-      expect(f.pending).toMatchObject({ kind: 'attack', mode: 'ctf', enemy: c.owners[rival] });
+      const f = attack(r!, rival);
+      expect(f.pending).toMatchObject({ kind: 'attack', mode: 'ctf', enemy: r!.owners[rival] });
       expect(rulesOf(f)).toMatchObject({
         mode: 'ctf',
         bots: 4,
-        botRoles: { mates: ROLE.MARINE, foes: [c.owners[rival]] },
+        botRoles: { mates: ROLE.MARINE, foes: [r!.owners[rival]] },
         scoreLimit: 2,
         timeLimit: 300,
       });
-      expect(enemyOf(f)).toBe(c.owners[rival]);
+      expect(enemyOf(f)).toBe(r!.owners[rival]);
     }
-    expect(neutral ?? rival).toBeDefined();
+    // Seed 3's targets may hold no neutral land: the rival's draw is checked whatever they are.
+    expect(rival).toBeDefined();
     expect(targets(attack(c, targets(c)[0]))).toEqual([]);
   });
 

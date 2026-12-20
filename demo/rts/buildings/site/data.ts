@@ -161,3 +161,44 @@ export const DECK_HOLD = 0.5;
 export const SLAB_LIFT = 0.1;
 /** Metres between two spots the search tries on a relief (each weighs its slab's ground). */
 export const RELIEF_STEP = 1;
+/**
+ * On a map with a sea (Landfall's generated variants, lot 5, 2026-12-20, the main session: no
+ * building, point or landing zone in the water nor at its edge): the metres the ground under a slab
+ * and SHORE metres round it stands over the water's surface at least (WorldDef.water, y 0; the
+ * waterline's sand is at 0.1 or less).
+ */
+export const [DRY, SHORE] = [0.5, 4];
+/**
+ * On a map with a sea, the sand rises a metre in about 24 from the waterline to the trees (docs/
+ * BEACH.md, Frame), more than a slab's SLAB_STEP across a building (lot 5, 2026-12-20): a slab
+ * stands with up to STEPS steps round it, each TREAD metres wide and SLAB_STEP lower than the one
+ * above (relief.ts slabOf()), so that its top may stand (STEPS + 1) SLAB_STEP over the lowest sand.
+ */
+export const [STEPS, TREAD] = [3, 1];
+/** Metres a step stays in from the slab's face on a side it does not step down (no face against face). */
+export const INSET = 0.05;
+/**
+ * The field's debris a building may take the place of on a map with a sea, with its twin (ground.ts
+ * debrisOf(), lot 5, 2026-12-20, the main session: as Highline's props): crates, containers, torn
+ * panels and landing gear; none within CAMP_R metres of a base (the camps' own).
+ */
+export const DEBRIS = ['crate', 'container', 'panel', 'gear'];
+export const CAMP_R = 30;
+/**
+ * On a map with a sea, the most B's point may stand off the line between the bases (metres, a
+ * metre at a time, nearest first): fairness is the nav's times from both landing zones (search.ts
+ * evenIn()), not the geometry (lot 5, 2026-12-20, the main session). A and C likewise: C within
+ * SEA_SHIFT across of A's mirror.
+ */
+export const [OFF_LINE, SEA_SHIFT] = [15, 40];
+/** On a map with a sea, how many times PAIRS spots B is drawn on before its times sort them (search.ts). */
+export const B_MORE = 6;
+/** On a map with a sea, the sites weighed with their buildings standing at most (FINALS elsewhere). */
+export const SEA_FINALS = 10;
+/**
+ * On a map with a sea, a point left bare when its building finds no room (search.ts, the main
+ * session, 2026-12-20): dry sand BARE_R metres round it, moved inland a metre at a time, BARE_FAR at most.
+ */
+export const [BARE_R, BARE_FAR] = [5, 40];
+/** Round its aim, how far across and along a bare point's spot is sought, on a grid of BARE_GRID metres (search.ts). */
+export const [BARE_SHIFT, BARE_SLIDE, BARE_GRID] = [12, 6, 2];

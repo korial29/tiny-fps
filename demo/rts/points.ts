@@ -8,6 +8,7 @@ import { ownOf } from '../../src/shared/world';
 import type { World } from '../../src/shared/world';
 import { siteIn } from './buildings/site/brushes';
 import { pointOf } from './buildings/site/place';
+import { dryAround } from './buildings/site/relief';
 import { seraphSpots } from './buildings/site/seraph';
 import { CAPTURE, POINT_DY, POINT_R, POINTS, WIN_HOLD } from './data';
 
@@ -34,8 +35,34 @@ export interface Runner {
  * The map's points, neutral: POINTS' where the world is that hand-made map (or built on it, as the
  * tactics' Highline with its buildings); on a generated Highline with its buildings (lot 3,
  * 2026-12-20, buildings/site/), where they stand; else, on any other definition (a variant
- * without them), red's approach, the middle and blue's, on the nav's floor.
+ * without them), red's approach, the middle and blue's, on the nav's floor; on a map with a sea
+ * (Landfall's variants, lot 5, 2026-12-20), each moved inland along x to the first dry sand
+ * (dryOf()), the twins alike on the mirrored sand.
  */
+/** Metres a bare point steps inland at a time to dry sand, and the most it goes. */
+const [INLAND, INLAND_FAR] = [1, 40];
+
+/**
+ * `at` on a map with a sea, where the sand round it is wet (relief.ts dryAround(), a point's
+ * POINT_R): the first spot inland along x (+x, away from the sea at x 0) whose sand is dry, on the
+ * nav's floor; else `at`.
+ */
+const dryOf = (w: World, at: Vec3): Vec3 => {
+  const sea = w.def.water;
+  if (sea === undefined || !w.relief) {
+    return at;
+  }
+  const r = POINT_R;
+  for (let d = 0; d <= INLAND_FAR; d += INLAND) {
+    const x = at[0] + d;
+    if (dryAround(w, sea, [x - r, at[2] - r, x + r, at[2] + r])) {
+      const v: Vec3 = [x, at[1], at[2]];
+      return d ? (ashore(navOf(w), w, v) ?? v) : at;
+    }
+  }
+  return at;
+};
+
 export const pointsOf = (map: string, w: World): Point[] => {
   const own = Object.hasOwn(MAPS, map) && ownOf(w.def) === MAPS[map];
   const site = siteIn(w.def);
@@ -52,7 +79,7 @@ export const pointsOf = (map: string, w: World): Point[] => {
   const spots =
     listed ??
     seraphSpots(map, w) ??
-    [0.3, 0.5, 0.7].map(k => ashore(navOf(w), w, along(k)) ?? along(k));
+    [0.3, 0.5, 0.7].map(k => dryOf(w, ashore(navOf(w), w, along(k)) ?? along(k)));
   return spots.map((at, i) =>
     bare(i) ? { at, owner: -1, bar: 0, bare: true } : { at, owner: -1, bar: 0 },
   );

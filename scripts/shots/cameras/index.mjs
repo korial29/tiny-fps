@@ -32,6 +32,7 @@ import rifle from './rifle.mjs';
 import rts from './rts.mjs';
 import rtsDrop, { rtsDropFlight } from './rts-drop.mjs';
 import rtsGen from './rts-gen.mjs';
+import rtsBeach from './rts-beach.mjs';
 import { rtsMoon, rtsMoonDrop, rtsMoonGen } from './rts-moon.mjs';
 import { rtsLandfall, rtsLandfallGen, rtsSeraph, rtsSeraphGen } from './rts-cut.mjs';
 import { rtsSeraphSite, rtsSeraphSiteBare, rtsSeraphSiteGen } from './rts-seraph.mjs';
@@ -67,6 +68,8 @@ export const TARGETS = {
   'rts-moon': rtsMoon,
   'rts-moon-gen': rtsMoonGen,
   'rts-moon-drop': rtsMoonDrop,
+  // The same on a generated Landfall (`--seed`), on plinths on dry sand (demo/rts/buildings/site/relief.ts).
+  'rts-beach': rtsBeach,
   // The dropship that brings the tactics demo's reinforcements (demo/rts/dropship/).
   'rts-drop': rtsDrop,
   'rts-drop-flight': rtsDropFlight,

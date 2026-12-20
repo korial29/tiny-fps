@@ -6,12 +6,16 @@ import { ROLE } from '../../../shared/kit';
  * The regions whose territories may draw the offensive (data.ts POOLS): Highline, the map the
  * tactics were built on (the user, 2026-12-20), and Tranquility, whose buildings stand on slabs
  * over its crater (lot 4, 2026-12-20, the main session: demo/rts/buildings/site/relief.ts), and
- * Seraphfall, A and C in Hell, B on the body (the Seraphfall lot, 2026-12-20: demo/rts/buildings/site/seraph.ts).
+ * Seraphfall, A and C in Hell, B on the body (the Seraphfall lot, 2026-12-20: demo/rts/buildings/site/seraph.ts), and
+ * Landfall, on its generated variants' dry sand (lot 5, 2026-12-20, the main session): its
+ * capital, which plays the assault on the beachhead (data.ts capitalMode()), never draws it
+ * (enemy.ts offensiveOn()).
  */
 export const OFFENSIVE_REGIONS: ReadonlySet<string> = new Set([
   'highline',
   'tranquility',
   'seraphfall',
+  'landfall',
 ]);
 
 /**

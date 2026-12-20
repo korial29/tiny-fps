@@ -48,7 +48,7 @@ describe('conquest modes', () => {
         (CAPITAL[c.owners[t.id]] == t.id) == capital,
     )?.id;
 
-  it('draws a rival attack off Highline from ctf or assassination, both turning up, never the last twice', () => {
+  it('draws a rival attack off Highline from its pool, each mode turning up, never the last twice', () => {
     const seen = new Set<string>();
     for (let seed = 0; seed < 80; seed++) {
       const c = begin(ROLE.MARINE, 0, seed);
@@ -59,8 +59,9 @@ describe('conquest modes', () => {
         expect(attack({ ...offering(c, id), lastMode: last }, id).pending!.mode).not.toBe(last);
       }
     }
-    // The marine's rivals hold no Highline land: no offensive (offensive/data.ts OFFENSIVE_REGIONS).
-    expect([...seen].sort()).toEqual(POOLS.rival.filter(m => m != 'offensive').sort());
+    // The marine's rivals hold no Highline land, but since lot 5 (2026-12-20) the hunter's lesser
+    // Landfall lands draw the offensive too (offensive/data.ts OFFENSIVE_REGIONS).
+    expect([...seen].sort()).toEqual([...POOLS.rival].sort());
   });
 
   it('keeps a rival capital in one mode, whatever the last mode: ctf, the landing on Landfall (the user, 2026-12-19)', () => {

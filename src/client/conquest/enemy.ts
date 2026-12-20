@@ -55,9 +55,14 @@ export const expand = (c: Conquest) => {
   }
 };
 
-/** Whether `territory` may draw the offensive (offensive/data.ts OFFENSIVE_REGIONS). */
+/**
+ * Whether `territory` may draw the offensive (offensive/data.ts OFFENSIVE_REGIONS): never the
+ * capital whose attacks play the assault (Landfall's, data.ts capitalMode(); lot 5, 2026-12-20),
+ * though a rival holding it might else draw it from the pools.
+ */
 export const offensiveOn = (territory: string): boolean =>
-  OFFENSIVE_REGIONS.has(TERRITORIES.find(t => t.id == territory)?.region ?? '');
+  OFFENSIVE_REGIONS.has(TERRITORIES.find(t => t.id == territory)?.region ?? '') &&
+  capitalMode(territory) != 'assault';
 
 /** The modes of `pool` a match on `territory` may draw: the offensive where offensiveOn() alone. */
 export const poolOn = <M extends Mission>(pool: readonly M[], territory: string): M[] =>

@@ -28,24 +28,23 @@ describe('the target tip', () => {
     expect(text).not.toContain('XP');
   });
 
-  it('says both modes of a rival land, only capture the flag for a capital', () => {
-    // A rival land outside the offensive's regions, whichever rival holds it.
+  it('says the modes of a rival land, only capture the flag for a capital', () => {
+    // A rival's lesser land, whichever rival holds it: every region draws the offensive too since
+    // Landfall's (lot 5, 2026-12-20), so its pool is capture the flag, assassination and the offensive.
     const land = TERRITORIES.find(
-      t =>
-        c.owners[t.id] != NEUTRAL &&
-        c.owners[t.id] != c.role &&
-        CAPITAL[c.owners[t.id]] != t.id &&
-        !offensiveOn(t.id),
+      t => c.owners[t.id] != NEUTRAL && c.owners[t.id] != c.role && CAPITAL[c.owners[t.id]] != t.id,
     )?.id;
     expect(land).toBeDefined();
+    expect(offensiveOn(land!)).toBe(true);
+    const who = FACTION_NAMES[c.owners[land!]];
     expect(targetLines(c, land!, 4)[0]).toBe(
-      `${FACTION_NAMES[c.owners[land!]]} capture the flag or assassination`,
+      `${who} capture the flag or assassination or offensive`,
     );
     expect(targetLines({ ...c, lastMode: 'ctf' }, land!, 4)[0]).toBe(
-      `${FACTION_NAMES[c.owners[land!]]} assassination`,
+      `${who} assassination or offensive`,
     );
-    expect(targetLines({ ...c, lastMode: 'assassination' }, land!, 4)[0]).toBe(
-      `${FACTION_NAMES[c.owners[land!]]} capture the flag`,
+    expect(targetLines({ ...c, lastMode: 'offensive' }, land!, 4)[0]).toBe(
+      `${who} capture the flag or assassination`,
     );
     expect(targetLines(c, land!, 4)[1]).toMatch(/^2 foes/);
   });

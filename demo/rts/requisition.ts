@@ -62,7 +62,7 @@ export const screenHtml = (force: Force, shop: Shop = SHOP): string => {
 export const createRequisition = (o: {
   /** The force chosen, when the player deploys. */
   deploy: (force: Force) => void;
-  /** The screen is shown or hidden: lets the pointer lock go and come back (main.ts). */
+  /** The screen is shown or hidden: lets the pointer lock go and come back (mount.ts). */
   shown?: (open: boolean) => void;
   host?: HTMLElement;
   /** The budget and the kinds picked from: the demo's (SHOP) by default. */

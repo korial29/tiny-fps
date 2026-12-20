@@ -1,7 +1,7 @@
 // The tactics layer over the page's room (lot 1, 2026-12-19): the squads and their orders
 // (Room.orders, src/shared/bot/order.ts), the control points and the 120 s count, no respawn, the
 // enemy commander, and the hero driven by a bot of his squad while the tactics view is on. Run
-// after each room tick (main.ts wraps Room.tick); no DOM.
+// after each room tick (match.ts wraps Room.tick); no DOM.
 import { Bot } from '../../src/shared/bot';
 import { TICK_HZ } from '../../src/shared/constants/core';
 import { ashore, navOf } from '../../src/shared/nav';
@@ -196,7 +196,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     look();
   };
 
-  /** Everyone in no squad is out of the match, and stays down (the draw hides him, main.ts). */
+  /** Everyone in no squad is out of the match, and stays down (the draw hides him, view.ts). */
   const bench = () => {
     const inSquad = new Set(squads.flatMap(s => s.ids));
     benched = new Set(room.players().flatMap(p => (inSquad.has(p.info.id) ? [] : [p.info.id])));

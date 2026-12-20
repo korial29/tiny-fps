@@ -22,7 +22,8 @@ from .arena_hd import CLOTHS, HAIRS, SKINS, ramp3
 from .brief_hd import finish
 from .brief_kit import FIRE, OURS
 from .lost_hd import noise, poly, ramp
-from .realism import B4, Picture, edge, grid, hexf, selout
+from .field_hd import selout
+from .realism import B4, Picture, edge, grid, hexf
 
 W, H = 960, 360
 FEET = 252  # the houses' feet, the square's back edge

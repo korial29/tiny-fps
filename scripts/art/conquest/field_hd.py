@@ -13,17 +13,32 @@ from .arena_hd import ramp3
 from .brief_hd import FIXED, FIXED_RGB
 from .brief_kit import FIRE
 from .lost_hd import noise, ramp
-from .realism import B4, blur, edge, figure, grid, hexf, selout
+from .realism import B4, blur, edge, figure, grid, hexf
+from .realism import selout as wrapped
 from .terran_hd import marine_kinds
 
 W, H = 960, 360
+
+
+def selout(c, m, dark=0.3):
+    """realism.selout without its wrap: a shape touching one edge of the canvas outlined the
+    opposite edge too (np.roll), a dark line along the top of the picture. The canvas's border rows
+    and columns keep their colours."""
+    rows, cols = c[[0, -1]].copy(), c[:, [0, -1]].copy()
+    ring = wrapped(c, m, dark)
+    c[[0, -1]] = rows
+    c[:, [0, -1]] = cols
+    ring[[0, -1]] = False
+    ring[:, [0, -1]] = False
+    return ring
+
 
 # The marine's materials (terran_hd.py's, the approved intro): the plates are each picture's own.
 SUIT = (('#04050a', '#171a26', '#3a4054'), 2.4, 2.0)
 SKINS = (('#3a2028', '#a87660', '#f4d4b8'), 1.25, 0.95)
 STEELS = (('#16161e', '#7c7e8c', '#e8eaf2'), 0.7, 0.92)
 GLOW = (('#c8903c', '#ffd27a', '#fff2c8'), 1.0, 2.0)
-EYES = (('#2a1418', '#3a2028', '#5a3a34'), '#f4f0ea')  # dark, deep, brow; the glint
+EYES = (('#140a0c', '#2a1418', '#3a2020'), '#f4f0ea')  # dark, deep, brow; the glint
 
 
 def bayer(y, x):

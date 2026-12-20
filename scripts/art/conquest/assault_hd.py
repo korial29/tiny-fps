@@ -16,7 +16,8 @@ from .brief_kit import FIRE, OURS, THEIRS, fbm
 from .field_hd import (blast, bloom, clouds, drone, flag, flame, muzzle, ridge, sky, smoke, steps, sun, terrain, tip, tracer,
                        troop)
 from .lost_hd import noise, poly, ramp
-from .realism import Picture, edge, grid, hexf, selout, shadow
+from .field_hd import selout
+from .realism import Picture, edge, grid, hexf, shadow
 
 W, H = 960, 360
 SUN = (128, 172)

@@ -4,9 +4,10 @@
 //
 // perf-probe.ts grants the game a pointer lock without taking the pointer (the pause menu stays
 // shut) and counts the draw calls and vertices of each frame; the tactics view takes the browser's
-// own lock on a click for its cursor (control.ts), which the hero's mouse look keeps.
+// own lock on a click for its cursor (control.ts), which the hero's mouse look keeps. destroy()
+// takes the probe's wraps off the page, a new mount puts them back.
 import '../perf-probe';
-import { probe, realLock } from '../perf-probe';
+import { installProbe, probe, realLock, removeProbe } from '../perf-probe';
 import { boxOf, startOf } from './camera';
 import type { Rts } from './camera';
 import { createControl } from './control';
@@ -48,6 +49,8 @@ export interface TacticsMatch {
 
 /** Mounts a tactics match in `host` (its elements are fixed over the window). */
 export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): TacticsMatch => {
+  // The probe's wraps, put back by an earlier destroy() (a page that mounts the tactics again).
+  installProbe();
   const m = createMatch(opts);
   const { room, tactics, map } = m;
   const aborter = new AbortController();
@@ -304,6 +307,8 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     }
     document.body.style.cursor = '';
     page.remove();
+    // The rest of the page (the conquest's other matches) runs on the browser's own entry points.
+    removeProbe();
   };
   const on: TacticsMatch['on'] = (ev: 'end' | 'quit', cb: (r: TacticsResult) => void) => {
     if (ev === 'quit') {

@@ -108,15 +108,12 @@ export const realLock = {
   ) as () => Element | null,
 };
 const lockPair = [Document.prototype, ShadowRoot.prototype];
-for (const proto of lockPair) {
-  Object.defineProperty(proto, 'pointerLockElement', { get: () => probe.lock, configurable: true });
-}
-Element.prototype.requestPointerLock = function (this: Element) {
+const fakeRequest = function (this: Element) {
   probe.lock = this;
   queueMicrotask(() => document.dispatchEvent(new Event('pointerlockchange')));
   return Promise.resolve();
 };
-document.exitPointerLock = () => {
+const fakeExit = () => {
   probe.lock = null;
   document.dispatchEvent(new Event('pointerlockchange'));
 };
@@ -230,11 +227,7 @@ const wrap = (g: WebGL2RenderingContext) => {
 };
 
 const getContext = HTMLCanvasElement.prototype.getContext;
-HTMLCanvasElement.prototype.getContext = function (
-  this: HTMLCanvasElement,
-  type: string,
-  ...a: unknown[]
-) {
+const probedContext = function (this: HTMLCanvasElement, type: string, ...a: unknown[]) {
   const c = (getContext as (...x: unknown[]) => unknown).call(this, type, ...a);
   if (type === 'webgl2' && c && !gl) {
     wrap(c as WebGL2RenderingContext);
@@ -277,7 +270,7 @@ const tag = (rec: Rec) => {
 const raf = window.requestAnimationFrame.bind(window);
 let last = 0;
 let frame = 0;
-window.requestAnimationFrame = cb =>
+const probedRaf = (cb: FrameRequestCallback) =>
   raf(t => {
     const now = performance.now();
     const rec = probe.rec;
@@ -370,6 +363,71 @@ window.requestAnimationFrame = cb =>
     }
     collect();
   });
+
+/** What install() replaces, to put back (remove()). */
+const own = {
+  lock: lockPair.map(p => Object.getOwnPropertyDescriptor(p, 'pointerLockElement')),
+  request: Element.prototype.requestPointerLock,
+  exit: Object.getOwnPropertyDescriptor(document, 'exitPointerLock'),
+  getContext,
+  raf: window.requestAnimationFrame,
+};
+let installed = false;
+
+/**
+ * Wraps the browser's entry points (done once at import, for the perf pages). A page that mounts
+ * the tactics among others (the conquest's offensive, 2026-12-20) calls it again after remove():
+ * the next WebGL2 context made is the one counted.
+ */
+export const installProbe = () => {
+  if (installed) {
+    return;
+  }
+  installed = true;
+  for (const proto of lockPair) {
+    Object.defineProperty(proto, 'pointerLockElement', {
+      get: () => probe.lock,
+      configurable: true,
+    });
+  }
+  Element.prototype.requestPointerLock = fakeRequest;
+  document.exitPointerLock = fakeExit;
+  HTMLCanvasElement.prototype.getContext = probedContext;
+  window.requestAnimationFrame = probedRaf;
+};
+
+/**
+ * Puts the browser's own entry points back, so that the rest of a page (the conquest's other
+ * matches, whose pause menu opens when the lock is let go) runs as without the probe.
+ */
+export const removeProbe = () => {
+  if (!installed) {
+    return;
+  }
+  installed = false;
+  lockPair.forEach((proto, i) => {
+    const d = own.lock[i];
+    if (d) {
+      Object.defineProperty(proto, 'pointerLockElement', d);
+    } else {
+      delete (proto as unknown as Record<string, unknown>).pointerLockElement;
+    }
+  });
+  Element.prototype.requestPointerLock = own.request;
+  if (own.exit) {
+    Object.defineProperty(document, 'exitPointerLock', own.exit);
+  } else {
+    delete (document as unknown as Record<string, unknown>).exitPointerLock;
+  }
+  HTMLCanvasElement.prototype.getContext = own.getContext;
+  window.requestAnimationFrame = own.raf;
+  probe.lock = null;
+  probe.drawn = 0;
+  gl = undefined;
+  ext = null;
+};
+
+installProbe();
 
 /** Waits until the queries of `rec` are all read back (or `ms` passed): the GPU runs some frames behind. */
 export const settled = async (ms = 1500) => {

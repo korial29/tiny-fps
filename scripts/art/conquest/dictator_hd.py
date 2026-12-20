@@ -46,10 +46,10 @@ KEEP = SKIN + BEARD[1:] + (PINPRICK, IRIS[1], IRIS[2])
 # The light on him in each picture: the halo's rim behind (colour, strength), the fill in front
 # (colour, direction towards it, strength) and the ambient left in the shadows.
 LIGHTS = {
-    'halo': dict(rim=GOLD_RIM, rim_k=1.0, fill=FILL, to=(-0.35, 0.25, 1.0), fill_k=1.0, amb=0.05),
+    'halo': dict(rim=GOLD_RIM, rim_k=1.0, fill=FILL, to=(-0.35, 0.25, 1.0), fill_k=1.0, amb=0.05, crown=0.4),
     # The conquest lost: the halo burns low, the night comes from our right, cold.
-    'ember': dict(rim=np.array([0.88, 0.6, 0.34]), rim_k=0.6, fill=np.array([0.66, 0.68, 0.92]), to=(0.6, -0.15, 1.0),
-                  fill_k=0.8, amb=0.04),
+    'ember': dict(rim=np.array([0.88, 0.6, 0.34]), rim_k=0.7, fill=np.array([0.72, 0.74, 0.95]), to=(0.5, -0.2, 1.0),
+                  fill_k=1.1, amb=0.1, crown=0.1),
 }
 
 
@@ -222,7 +222,7 @@ def eye(c, hd, side, L, open_=2, look=0):
         t = i * side / (w + 1)
         y0 = ey - 4 + round(max(0.0, t - 0.4) * 2)
         if t > -0.75:
-            px(c, ex + i, y0, BEARD[3 if t < 0.5 else 2], 0.9)
+            px(c, ex + i, y0, BEARD[3 if -0.3 < t < 0.4 else 2], 0.85)
         if t > 0.0:
             px(c, ex + i, y0 - 1, BEARD[2], 0.8)
 
@@ -242,7 +242,7 @@ def head(c, x, y, hd, L, lids=2, look=0):
     fill, back = lit(h, L)
     ao = np.clip(1 + (h - blur(h, 3)) * 2.5, 0.55, 1.1)
     s = (L['amb'] + 0.6 * L['fill_k'] * fill ** 1.6) * ao
-    skin = ramp(s, SKIN) * (0.9 + 0.1 * L['fill']) + L['rim'] * (0.4 * L['rim_k'] * back ** 3)[..., None]
+    skin = ramp(s, SKIN) * (0.9 + 0.1 * L['fill']) + L['rim'] * (L['crown'] * L['rim_k'] * back ** 3)[..., None]
     c[shape] = skin[shape]
     c[ears] = ramp(0.45 - 0.15 * (x < hd.hx), SKIN)[ears] * (0.9 + 0.1 * L['fill'])
     on = shape & (hd.front > 0.35)
@@ -251,8 +251,8 @@ def head(c, x, y, hd, L, lids=2, look=0):
     for fy in (-0.66, -0.52, -0.39):
         bend = fy + 0.035 * np.cos(F * 3)
         span = (np.abs(F) < 0.5) & (np.abs(F) > 0.05)
-        blend(c, on & span & (np.abs(Y - bend) < k), SKIN[1], 0.5)
-        blend(c, on & span & (np.abs(Y - bend - 2 * k) < k), SKIN[3], 0.22)
+        blend(c, on & span & (np.abs(Y - bend) < k), SKIN[1], 0.4)
+        blend(c, on & span & (np.abs(Y - bend - 2 * k) < k), SKIN[3], 0.15)
     # The nose: its bridge lit on the side towards the fill, shaded on the other; nostrils, the tip.
     ls = 1 if L['to'][0] > 0 else -1
     bridge = on & (Y > -0.08) & (Y < 0.3)
@@ -269,7 +269,7 @@ def head(c, x, y, hd, L, lids=2, look=0):
     # The white hair left over the ears.
     for s_ in (-1, 1):
         tuft = on & (np.abs(F - s_ * 0.9) < 0.12) & (Y > -0.45) & (Y < 0.08)
-        strands = 0.55 + 0.35 * np.sin(Y * 16 + F * 5)
+        strands = 0.45 + 0.25 * np.sin(Y * 16 + F * 5)
         c[tuft] = ramp(strands, BEARD)[tuft]
     for s_ in (-1, 1):
         eye(c, hd, s_, L, lids, look)
@@ -303,37 +303,41 @@ def beard(c, x, y, hd, L, length=2.7):
     tip = length - 0.3 * ((np.sin(np.floor((F / 0.86 + 1) * 5) * 7.1) * 99) % 1)  # the strands end at their own lengths
     m = (np.abs(F) < width) & (Y > 0.42 + 0.3 * (1 - np.abs(F) / 0.86)) & (Y < tip)
     m &= ~((np.abs(F) < 0.26) & (Y < 0.8))  # the mouth clear, the moustache over it
-    m &= (hd.front > 0.05) | (Y > 1.0)
+    m &= ((hd.front > 0.05) | (Y > 1.0)) & (np.abs(X) < 1.05)
     P = np.clip(F / np.maximum(width, 0.1), -1, 1)
     strands(c, m, P, (Y - 0.4) / (length - 0.4), L, max(4, round(hd.rx * 1.72 / 3.2)), 3, dark_root=1.0)
     # The lips: the mouth's dark line, the lower lip lit under it, its shade on the chin.
     my = 0.62
-    mouth = (np.abs(F) < 0.22) & (np.abs(Y - (my - 0.1 * F ** 2)) < 0.5 / hd.ry) & ~m
+    near = np.abs(X) < 1.0
+    mouth = near & (np.abs(F) < 0.22) & (np.abs(Y - (my - 0.1 * F ** 2)) < 0.5 / hd.ry) & ~m
     c[mouth] = hexf(SKIN[0])
-    lip = (np.abs(F) < 0.17) & (np.abs(Y - my - 1.0 / hd.ry) < 0.5 / hd.ry) & ~m
+    lip = near & (np.abs(F) < 0.17) & (np.abs(Y - my - 1.0 / hd.ry) < 0.5 / hd.ry) & ~m
     c[lip] = ramp(0.78 - np.abs(F[lip]) * 1.5, SKIN)
-    under = (np.abs(F) < 0.14) & (np.abs(Y - my - 2.0 / hd.ry) < 0.5 / hd.ry) & ~m
+    under = near & (np.abs(F) < 0.14) & (np.abs(Y - my - 2.0 / hd.ry) < 0.5 / hd.ry) & ~m
     c[under] = c[under] * 0.6
     mo_all = np.zeros(X.shape, bool)
     for s_ in (-1, 1):  # the moustache: two curls from under the nose over the corners of the mouth
         t = (s_ * F - 0.02) / 0.44
         tt = np.clip(t, 0, 1)
         mid = 0.5 + 0.26 * tt ** 1.6
-        mo = (t > 0) & (t < 1) & (np.abs(Y - mid) < 0.06 + 0.05 * np.sin(t * math.pi)) & (hd.front > 0.1)
+        mo = (t > 0) & (t < 1) & (np.abs(Y - mid) < 0.06 + 0.05 * np.sin(t * math.pi)) & (hd.front > 0.1) & (np.abs(X) < 1.0)
         c[mo] = ramp(0.82 - 0.3 * tt - 2.0 * (Y - mid) + 0.06 * np.sin(F * 30), BEARD)[mo] * (0.88 + 0.12 * L['fill'])
         mo_all |= mo
     return m | mo_all
 
 
-def fist(c, fx, fy, w, L, ring_at=1, facing=1, thumb=True):
+def fist(c, fx, fy, w, L, ring_at=1, facing=1, thumb=True, round_=False):
     """A fist gripping, its knuckles to us, w pixels wide, its top left at (fx, fy): four fingers
-    curled under the knuckle row, the thumb across, a gold ring on one finger. Returns its mask."""
+    curled under the knuckle row, the thumb across, a gold ring on one finger. `round_`: the fist
+    seen end on under his jaw, an oval, its knuckles up. Returns its mask."""
     H, W_, _ = c.shape
     y, x = np.mgrid[0:H, 0:W_].astype(float)
     h = w * 0.85
     u, v = (x - fx) / w, (y - fy) / h
     m = (u >= 0) & (u <= 1) & (v >= 0) & (v <= 1)
     m &= ~(((u < 0.12) | (u > 0.88)) & ((v < 0.12) | (v > 0.9)))  # rounded corners
+    if round_:
+        m &= np.hypot((u - 0.5) / 0.52, (v - 0.5) / 0.55) < 1
     if not m.any():
         return m
     finger = np.floor(u * 4)
@@ -344,9 +348,10 @@ def fist(c, fx, fy, w, L, ring_at=1, facing=1, thumb=True):
     s = L['amb'] + 0.25 + 0.5 * L['fill_k'] * fill - 0.15 * v
     col = ramp(s, SKIN) * (0.9 + 0.1 * L['fill']) + L['rim'] * (0.5 * L['rim_k'] * back ** 2)[..., None]
     c[m] = col[m]
-    gaps = m & ((fu < 0.12) | (fu > 0.94)) & (v > 0.32)
+    gaps = m & ((fu < 0.12) | (fu > 0.94)) & (v > 0.32) & ((v < 0.6) | (not round_))
     c[gaps] = c[gaps] * 0.45 + hexf(SKIN[0]) * 0.3
-    c[m & (np.abs(v - 0.62) < 0.5 / h)] *= 0.72  # the fingers' middle joints
+    if not round_:
+        c[m & (np.abs(v - 0.62) < 0.5 / h)] *= 0.72  # the fingers' middle joints
     if thumb:  # the thumb laid across the fingers' front
         tm = m & (np.abs(v - 0.78) < 0.13) & ((u * facing if facing > 0 else 1 - u) < 0.6)
         c[tm] = ramp(s[tm] + 0.1, SKIN)
@@ -424,8 +429,9 @@ def armour(c, x, y, cx, sh, bottom, L, lean=0.0, tilt=0.0):
     return collar | paul | plate | gem
 
 
-def sleeve(c, x, y, a, b, r, L):
-    """A plum sleeve from a to b, r thick, lit across like a cylinder, its gold cuff at b."""
+def sleeve(c, x, y, a, b, r, L, cols=PLUM):
+    """A sleeve from a to b (plum, or the bracer's ivory in `cols`), r thick, lit across like a
+    cylinder, its gold cuff at b."""
     (ax, ay), (bx_, by_) = a, b
     dx, dy = bx_ - ax, by_ - ay
     ln = math.hypot(dx, dy)
@@ -434,7 +440,7 @@ def sleeve(c, x, y, a, b, r, L):
     m = (t >= 0) & (t <= 1) & (np.abs(s) < 1)
     ls = L['to'][0] * (1 if dy >= 0 else -1)
     lv = 0.25 + 0.35 * np.cos(np.clip(s, -1, 1) * 1.3) - 0.2 * s * np.sign(ls) * 0.6
-    c[m] = ramp(lv, PLUM)[m]
+    c[m] = ramp(lv, cols)[m]
     cuff = m & (t > 1 - 3.5 / ln)
     c[cuff] = ramp(0.55 + 0.3 * np.cos(np.clip(s, -1, 1) * 1.3), GILT)[cuff]
     return m
@@ -460,18 +466,18 @@ def king(c, cx, top, pose='throne', light='halo'):
     sh, bottom = top + 52, top + 82  # the shoulders' line, the robe's foot behind the throne's
     if pose == 'bored':
         lean, tilt = -0.12, -0.07
-        hd = Head(x, y, cx + 7, top + 29, 11.5, 15.0, yaw=0.5, roll=0.2)
+        hd = Head(x, y, cx + 5, top + 27, 11.5, 15.0, yaw=0.38, roll=0.12)
     else:
         lean, tilt = 0.0, 0.0
         hd = Head(x, y, cx - 1, top + 25, 11.5, 15.0)
     body = robe(c, x, y, cx, sh, bottom, L, lean, tilt)
     hands = np.zeros((H, W), bool)
-    (chx, chy), _ = hd.at(0.25, 0.95)
+    (chx, chy), _ = hd.at(0.62, 0.92)  # his jaw on the side he leans to, where the fist props it
     elbow = (cx + 40, top + 70)
     # The upper arms go under the pauldrons, the fists and the raised forearm over the armour.
     if pose == 'bored':
-        hands |= sleeve(c, x, y, (cx - 34, sh + 8), (cx - 40, top + 63), 5.5, L)
-        hands |= sleeve(c, x, y, (cx + 30, sh + 6), elbow, 6.5, L)
+        hands |= sleeve(c, x, y, (cx - 33, sh + 7), (cx - 40, top + 62), 5.5, L)
+        hands |= sleeve(c, x, y, (cx + 28, sh + 4), elbow, 5.5, L)
     else:
         for s in (-1, 1):
             hands |= sleeve(c, x, y, (cx + s * 33, sh + 7), (cx + s * 40, top + 62), 5.5, L)
@@ -479,15 +485,15 @@ def king(c, cx, top, pose='throne', light='halo'):
     if pose == 'bored':
         # His left fist loose round the armrest's end at our left; his right elbow on the other
         # armrest, the forearm rising to the fist under his jaw.
-        hands |= fist(c, cx - 46, top + 62, 11, L, ring_at=1)
-        hands |= sleeve(c, x, y, elbow, (chx + 3, chy + 9), 5.0, L)
+        hands |= fist(c, cx - 48, top + 61, 12, L, ring_at=1, facing=1)
+        hands |= sleeve(c, x, y, elbow, (chx + 1, chy + 8), 4.2, L, cols=IVORY)
     else:
         for s, ring_at in ((-1, 1), (1, 2)):
             hands |= fist(c, cx + s * 42 - 6 + (1 if s > 0 else 0), top + 61, 12, L, ring_at=ring_at, facing=-s)
-    fig_head = head(c, x, y, hd, L, lids=1 if pose == 'bored' else 2, look=2 if pose == 'bored' else 0)
-    hair = beard(c, x, y, hd, L, length=2.2 if pose == 'bored' else 2.7)
+    fig_head = head(c, x, y, hd, L, lids=1 if pose == 'bored' else 2, look=1 if pose == 'bored' else 0)
+    hair = beard(c, x, y, hd, L, length=2.6 if pose == 'bored' else 2.7)
     if pose == 'bored':  # the fist under his jaw, over the beard's top
-        hands |= fist(c, chx - 6, chy - 2, 12, L, ring_at=2, thumb=False)
+        hands |= fist(c, chx - 6, chy - 1, 11, L, ring_at=None, thumb=False, round_=True)
     figure = body | hands | fig_head | hair
     rim(c, figure, y, top, L)
     selout(c, figure, 0.3)

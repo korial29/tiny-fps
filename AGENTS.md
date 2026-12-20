@@ -251,9 +251,10 @@ the fact.
   that dims or sleeps mid-run clocks the GPU down: renders stall, frames lock
   at 30 fps and screenshots or timings come out wrong.
 
-For 3D modelling and animation, brief the `sculptor`
-(`.claude/agents/sculptor.md`); for maps the `level-designer`; for rendering
-the `render-engineer`. Each holds these rules and its loop.
+For 3D modelling (shapes, weapons, held props), brief the `sculptor`
+(`.claude/agents/sculptor.md`); for every animation and pose in motion the
+`animator` (`.claude/agents/animator.md`, the user, 2026-12-19); for maps the
+`level-designer`; for rendering the `render-engineer`. Each holds these rules and its loop.
 
 ## Character animation
 
@@ -262,7 +263,10 @@ flexible and natural: stiff movements and postures are not allowed. The rules
 (whole-body motion, staggered joints, `pose-report` before rendering, GIFs for
 the user, the user, 2026-12-08) are in
 [character animation rules](docs/CHARACTERS.md#character-animation-rules); the
-`sculptor` agent holds them.
+`animator` agent holds them (the user, 2026-12-19). Always add imperfections
+to the movement to soften stiffness, and move the whole body even where it is
+barely visible; `npm run motion-report` gates both (frozen joints, single
+sines, chains in lockstep, mirrored sides) beside `pose-report`.
 
 ## Rendering performance
 

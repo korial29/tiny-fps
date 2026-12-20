@@ -31,7 +31,7 @@ Ledge grab, hang and climb (the user, 2026-12-09, after a Mirror's Edge referenc
 
 ## Character animation rules
 
-Moved from `AGENTS.md` (2026-12-17); the `sculptor` agent holds them.
+Moved from `AGENTS.md` (2026-12-17); the `animator` agent holds them (the `sculptor` keeps shapes).
 
 Character movement follows the human anatomy and skeleton, and looks fluid, flexible and natural.
 Stiff movements and stiff postures are not allowed.
@@ -41,6 +41,11 @@ Stiff movements and stiff postures are not allowed.
 - Stagger the joints: the hips lead, then the chest, the arms and the head. Let each move overshoot
   a little and settle.
 - Keep a held pose alive with breathing, weight shifts and small tremors.
+- Always add imperfections to the movement to soften stiffness, and move the whole body even where
+  it is barely visible (the user, 2026-12-19, on the Dictator's throne laugh, which passed
+  pose-report and still read as stiff): layered frequencies that do not divide each other,
+  amplitudes that vary from burst to burst, irregular timing, a little left/right asymmetry, a
+  smooth seeded drift. `npm run motion-report` ([motion-report](#motion-report)) gates it.
 - Judge it in motion, at normal speed and slowed down, as well as on stills.
 - Before rendering a pose or a clip, run `npm run pose-report -- --role <r> --move <m>`
   ([pose-report](#pose-report)) and fix the joints out of range and the contacts off that the
@@ -215,6 +220,26 @@ The limits are judgment calls at the wide end of the clinical tables: a deep gua
 allowed 45 degrees of dorsiflexion, the shoulder 95 of rotation. The angles are measured on the
 skeleton's segments, not on the skin, and the floor is the yard's. First-person poses are not
 checked yet: only the runner as others see him.
+
+### motion-report
+
+`npm run motion-report -- --role marine --move idle [--frames n] [--fps n] [--allow-symmetric] [--json]`
+plays a move as pose-report does and reads, for each of the rig's 21 joints, one angle curve (its
+rotation in its parent's frame, away from the first frame, along the axis it moves about most). It
+flags, with the thresholds of `src/client/pose/report/motion/data.ts`, and exits 1 on any flag:
+
+- `frozen`: the joint never leaves its first or middle frame's rotation by 0.5 degrees.
+- `periodic`: over 90 % of its energy (Hann window, no DC) in one frequency and its two
+  neighbouring bins: a single sine. Judged from 2 degrees of range up.
+- `lockstep`: two joints of a chain (spine, arm, leg) at a correlation over 0.98 at zero lag, the
+  best lag within 20 ms: no follow-through. Judged when both move 2 degrees or more.
+- `mirror`: a left and a right joint of alike amplitude (over 85 %) at a correlation over 0.98,
+  at zero lag or half a cycle apart. `--allow-symmetric` skips it for a move symmetric by design.
+
+pose-report says a pose is possible, this says the motion is alive; run both before any render.
+The rig has no finger joints (hands are drawn by `body/fingers.ts`): fingers are not read. A
+move with no frame range (a cyclic one) is read over `--frames`, or the move's own seconds.
+`scripts/motion-report.test.ts` holds each flag on synthetic curves.
 
 ### Blender for agents: keeping the tokens down
 

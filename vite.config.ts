@@ -66,7 +66,12 @@ export default defineConfig({
   plugins: [codspeed()],
   test: {
     root,
-    include: ['src/**/*.test.ts', 'demo/**/*.test.ts', 'scripts/**/*.test.mjs'],
+    include: [
+      'src/**/*.test.ts',
+      'demo/**/*.test.ts',
+      'scripts/**/*.test.mjs',
+      'scripts/**/*.test.ts',
+    ],
     benchmark: { include: ['bench/**/*.bench.ts'] },
     environment: 'node',
     // The classes' models, the weapons' code and survival's in their registries before every file

@@ -37,11 +37,38 @@ export const FOG = 0.35;
 
 type Vec3 = [number, number, number];
 
-/** Squads a side and fighters a squad: 3 × 4, 12 a side. */
-export const [SQUADS, SQUAD_SIZE] = [3, 4];
-/** Each squad's class (ROLE in shared/kit.ts: marine 0, ninja 1, hunter 4) and its name. */
-export const SQUAD_ROLES = [0, 1, 4] as const;
-export const SQUAD_NAMES = ['Assault', 'Scouts', 'Heavy'] as const;
+/**
+ * The requisition (Claude's design, 2026-12-20, after Ground Control): before the first drop each
+ * side picks 1 to MAX_SQUADS squads of the types below on a budget of BUDGET points. `role` is the
+ * class (ROLE in shared/kit.ts: marine 0, ninja 1, hunter 4), `size` the fighters a squad has,
+ * `cost` its price in points, `about` the line the requisition screen shows. What is not spent goes
+ * to the bank at the drop; a wiped squad is bought back for REBUY_SHARE of its type's price.
+ */
+export const [BUDGET, MAX_SQUADS, MAX_SIZE, REBUY_SHARE] = [300, 4, 4, 0.5];
+export const SQUAD_TYPES = [
+  {
+    name: 'Assault',
+    role: 0,
+    size: 4,
+    cost: 80,
+    about: 'Four marines: rifles and flak, the line.',
+  },
+  { name: 'Scouts', role: 1, size: 3, cost: 60, about: 'Three ninjas: fast, bows and bombs.' },
+  { name: 'Heavy', role: 4, size: 4, cost: 110, about: 'Four hunters: harpoons and discs, tough.' },
+] as const;
+/** Today's force (Assault, Scouts, Heavy: 250 points), the screen's first pick: Deploy keeps the old match. */
+export const DEFAULT_FORCE: readonly number[] = [0, 1, 2];
+/**
+ * The forces the enemy commander picks from, by index into SQUAD_TYPES, each within BUDGET
+ * (force.test.ts): today's, 2 Assault and a Heavy (270), 2 Assault and 2 Scouts (280), a Heavy and
+ * 2 Scouts (230).
+ */
+export const ENEMY_FORCES: readonly (readonly number[])[] = [
+  [0, 1, 2],
+  [0, 0, 2],
+  [0, 1, 1, 0],
+  [2, 1, 1],
+];
 /** Metres from a control point's middle that count as in it, and how far over or under. */
 export const [POINT_R, POINT_DY] = [5, 3];
 /** Seconds one side alone in a point takes from neutral to owning it (twice from the other side's). */
@@ -55,20 +82,21 @@ export const WIN_HOLD = 240;
  * Reinforcements (lot 2, 2026-12-20, after Ground Control): each side's points come in at
  * INCOME_BASE a second and INCOME_POINT more for each control point it holds. A squad with
  * TOP_UP_AT fighters up or fewer is topped up for TOP_UP; one wiped out is bought back whole for
- * REBUY; they land DROP_DELAY seconds later at its side's landing zone, LANDING metres from its
+ * REBUY_SHARE of its type's cost (force.ts rebuyOf()); they land DROP_DELAY seconds later at its side's landing zone, LANDING metres from its
  * base toward the middle. The generator (B) cuts the price by GENERATOR_CUT.
  */
 export const [INCOME_BASE, INCOME_POINT] = [1, 1];
 // TOP_UP_AT 3 (the main session, 2026-12-20; 2 at first): a squad one short may be topped up.
-export const [TOP_UP_AT, TOP_UP, REBUY, DROP_DELAY] = [3, 20, 40, 15];
+export const [TOP_UP_AT, TOP_UP, DROP_DELAY] = [3, 20, 15];
 export const [GENERATOR_CUT, LANDING] = [0.25, 6];
 /**
  * The enemy commander spends its bank as soon as it covers a buy (lot 4, 2026-12-20: buying at
  * most every COMMAND_EVERY seconds, it banked up to ~588 points): a wiped squad first, then the
- * weakest. A top-up keeps RESERVE (one REBUY) in the bank while another squad is down to NEAR_WIPE
+ * weakest. A top-up keeps RESERVE (the dearest rebuy, Heavy's) in the bank while another squad is down to NEAR_WIPE
  * fighters or fewer, close to wiping, so that its buy-back is not starved.
  */
-export const [NEAR_WIPE, RESERVE] = [1, REBUY];
+export const NEAR_WIPE = 1;
+export const RESERVE = Math.max(...SQUAD_TYPES.map(t => Math.round(t.cost * REBUY_SHARE)));
 /**
  * The fog over the enemy's markers (lot 2): an enemy shows within FOG_R metres of a fighter of
  * ours, or in his line of sight up to SIGHT_R; the relay (A) shows them all. Seconds between two

@@ -8,7 +8,7 @@
 import type { Vec3 } from '../../../src/client/mesh';
 import { floorAt } from '../../../src/shared/physics/collision';
 import type { World } from '../../../src/shared/world';
-import { SQUAD_SIZE } from '../data';
+import { MAX_SIZE } from '../data';
 import { formationSlots } from '../formation';
 import {
   BEHIND,
@@ -70,7 +70,7 @@ export interface Landing {
   /** The ship's middle on the floor, and its yaw (0 faces -z). */
   at: Vec3;
   yaw: number;
-  /** SQUAD_SIZE places at the ramp's foot, abreast, walking out. */
+  /** MAX_SIZE places at the ramp's foot, abreast, walking out. */
   places: Vec3[];
 }
 
@@ -119,7 +119,7 @@ const tryLanding = (w: World, spot: Vec3, c: [number, number], yaw: number) => {
 /** The squad's places at the ramp's foot of a ship tried, abreast and facing it, and what fails. */
 const placesOf = (w: World, t: ReturnType<typeof tryLanding>) => {
   const [x, z] = t.world([0, FOOT_Z]);
-  const places = formationSlots(w, [x, t.at[1], z], t.yaw, 'line', SQUAD_SIZE);
+  const places = formationSlots(w, [x, t.at[1], z], t.yaw, 'line', MAX_SIZE);
   // Each on floor of his own: floorNear() pulls a place with no floor back toward the foot, so
   // two that end within a metre of each other found none.
   const bad = places.filter(

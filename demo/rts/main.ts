@@ -25,6 +25,9 @@ import type { Box, Rts } from './camera';
 import type { Overlay } from './marks';
 import { createControl } from './control';
 import { createVoices } from './voices';
+import { createRequisition } from './requisition';
+import { valid } from './force';
+import type { Force } from './force';
 import { tacticsOf } from './buildings/brushes';
 import { drawBuildings } from './buildings/mesh';
 import { createDropships } from './dropship/draw';
@@ -37,9 +40,9 @@ import {
   MARGIN,
   MATCH_TIME,
   SHADOW_SPAN,
-  SQUAD_NAMES,
-  SQUAD_SIZE,
-  SQUADS,
+  MAX_SIZE,
+  MAX_SQUADS,
+  SQUAD_TYPES,
   START,
   WIN_HOLD,
 } from './data';
@@ -87,8 +90,11 @@ const cam: Rts = { x: mid[0], y: level, z: mid[2], yaw: 0, h: START };
 // ?view=hero starts in the hero's eyes.
 let view = q.get('view') !== 'hero';
 
-/** Everyone: both sides' squads, the hero in the first of his. */
-const ALL = 2 * SQUADS * SQUAD_SIZE;
+/**
+ * Everyone: room for the biggest force a side may requisition, 4 squads of 4 (2026-12-20); the
+ * fighters a smaller force leaves are benched (tactics.ts), out of the match and undrawn.
+ */
+const ALL = 2 * MAX_SQUADS * MAX_SIZE;
 const room = new Room(
   {
     map,
@@ -102,10 +108,17 @@ const room = new Room(
   def,
 );
 const human = () => room.players().find(p => !p.bot);
-const tactics = createTactics(room, map);
+/** The enemy commander's requisition is drawn from this seed (?seed=), random by default. */
+const seed = Number(q.get('seed') ?? Math.floor(Math.random() * 2 ** 31));
+const tactics = createTactics(room, map, seed);
+/** The room waits, frozen, while the requisition screen is open. */
+let frozen = true;
 // The tactics layer runs after each of the room's ticks.
 const roomTick = room.tick.bind(room);
 room.tick = () => {
+  if (frozen) {
+    return;
+  }
   roomTick();
   tactics.after();
 };
@@ -169,6 +182,31 @@ const toggle = () => {
   }
   showPanel();
 };
+/**
+ * The requisition (requisition.ts), made before the controls so that its capture listeners come
+ * first. The pointer lock is let go while it is open and taken back on Deploy (a key or a click,
+ * a user gesture), as control.ts takes it (the browser's own, perf-probe.ts realLock).
+ */
+const req = createRequisition({
+  deploy: (force: Force) => {
+    tactics.setup(human()!.info.id, force);
+    tactics.possess(!view);
+    onHero();
+    frozen = false;
+    showPanel();
+  },
+  shown: open => {
+    if (open) {
+      if (realLock.element() === document.body) {
+        realLock.exit();
+      }
+      document.body.style.cursor = '';
+    } else {
+      document.body.style.cursor = view ? 'none' : '';
+      Promise.resolve(realLock.request.call(document.body) as unknown).catch(() => {});
+    }
+  },
+});
 const voices = createVoices();
 const control = createControl({
   say: voices.say,
@@ -221,7 +259,7 @@ const overlay = (): Overlay => {
 };
 // The fog of war (fog.ts): an enemy is drawn, model and marker, only once our side sees him or
 // holds the relay; his shots and sounds still give a fight away.
-overview.hide = id => !tactics.sees(tactics.team(), id);
+overview.hide = id => tactics.benched(id) || !tactics.sees(tactics.team(), id);
 overview.seen = (others, me) => marks.draw(overview.at!()!, others, me, overlay());
 
 const panelEl = document.getElementById('panel')!;
@@ -242,13 +280,13 @@ const showPanel = () => {
   }
   panel(
     panelEl,
-    on && view && !result
+    on && view && !result && !req.isOpen()
       ? {
           squads: tactics
             .squads()
             .filter(s => s.team === team)
             .map(s => ({
-              name: SQUAD_NAMES[s.n],
+              name: SQUAD_TYPES[s.type].name,
               up: tactics.up(s),
               of: s.ids.length,
               doing: s.command.kind === 'hold' ? (s.command.why ?? 'hold') : what[s.command.kind],
@@ -265,13 +303,18 @@ const showPanel = () => {
   );
   scoreBar(
     barEl,
-    on && !result
+    on && !result && !req.isOpen()
       ? {
           owners: tactics.points().map(p => p.owner),
           held: tactics.held(),
           goal: WIN_HOLD,
           up: tactics.sides(),
-          of: SQUADS * SQUAD_SIZE,
+          of: [0, 1].map(t =>
+            tactics
+              .squads()
+              .filter(s => s.team === t)
+              .reduce((n, s) => n + s.ids.length, 0),
+          ),
           bank: tactics.bank(),
           income: [0, 1].map(t => tactics.income(t)),
         }
@@ -338,11 +381,20 @@ const begin = async () => {
   while (!human() || probe.drawn < 30) {
     await new Promise(r => setTimeout(r, 100));
   }
+  // The squads of today's force stand frozen under the screen; Deploy starts the match with the
+  // force picked (?force=0,1,2 skips the screen: the types' indexes).
   tactics.setup(human()!.info.id);
   tactics.possess(!view);
   onHero();
   tacticalHud(box, view);
   document.body.style.cursor = view ? 'none' : '';
+  const asked = q.get('force')?.split(',').map(Number);
+  if (asked && valid(asked)) {
+    req.show(asked);
+    req.deploy();
+  } else {
+    req.show();
+  }
   showPanel();
   document.title = 'READY';
 };

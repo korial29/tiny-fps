@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Room } from '../../src/shared/room';
 import { spawn } from '../../src/shared/physics';
 import type { PlayerState } from '../../src/shared/types';
-import { FORMATION_GAP, SQUAD_ROLES } from './data';
+import { DEFAULT_FORCE, FORMATION_GAP, SQUAD_TYPES } from './data';
 import { centreOf, ordersOf, slot, squadsOf, staged } from './squads';
 import type { Member } from './squads';
 
@@ -16,19 +16,33 @@ const players: Member[] = Array.from({ length: 24 }, (_, id) => ({
 const alive = (id: number): PlayerState | undefined => players[id]?.state;
 
 describe('squads', () => {
-  it('splits each side into 3 squads of 4, one class each, the hero first in squad 1', () => {
+  it('splits each side into Assault 4, Scouts 3, Heavy 4, one class each, the hero first in squad 1', () => {
     const squads = squadsOf(players, 7);
     expect(squads.map(s => [s.team, s.n, s.ids.length])).toEqual([
       [0, 0, 4],
-      [0, 1, 4],
+      [0, 1, 3],
       [0, 2, 4],
       [1, 0, 4],
-      [1, 1, 4],
+      [1, 1, 3],
       [1, 2, 4],
     ]);
     expect(squads[3].ids[0]).toBe(7);
-    expect(squads.map(s => s.role)).toEqual([...SQUAD_ROLES, ...SQUAD_ROLES]);
-    expect(new Set(squads.flatMap(s => s.ids)).size).toBe(24);
+    expect(squads.map(s => s.role)).toEqual(
+      [...DEFAULT_FORCE, ...DEFAULT_FORCE].map(t => SQUAD_TYPES[t].role),
+    );
+    expect(new Set(squads.flatMap(s => s.ids)).size).toBe(22);
+  });
+
+  it('makes 1 to 4 squads a side from each side’s force, the surplus in none', () => {
+    const squads = squadsOf(players, 7, [[1, 1, 1, 1], [2]]);
+    expect(squads.map(s => [s.team, s.n, s.type, s.ids.length])).toEqual([
+      [0, 0, 1, 3],
+      [0, 1, 1, 3],
+      [0, 2, 1, 3],
+      [0, 3, 1, 3],
+      [1, 0, 2, 4],
+    ]);
+    expect(squads[4].ids[0]).toBe(7);
   });
 
   it('holds each fighter where he stood until told otherwise', () => {

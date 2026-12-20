@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../../src/shared/constants/core';
 import { Room } from '../../src/shared/room';
 import { join } from '../../test/bot';
-import { DROP_DELAY, GENERATOR_CUT, REBUY, TOP_UP } from './data';
+import { BUDGET, DROP_DELAY, GENERATOR_CUT, TOP_UP } from './data';
+import type { Force } from './force';
+import { costOfForce, enemyForce, rebuyOf } from './force';
 import { landingOf } from './reinforce';
 import { createTactics } from './tactics';
 
@@ -16,7 +18,10 @@ const setUp = () => {
     t.after();
   };
   t.setup(room.players().find(p => !p.bot)!.info.id);
-  const sq = t.squads().filter(s => s.team === t.team())[1];
+  // The bank starts at the requisition's leftover: these tests count from nothing. The squad is
+  // the Heavy's, four fighters, so that a top-up and a rebuy are the whole of its price list.
+  t.bank().fill(0);
+  const sq = t.squads().filter(s => s.team === t.team())[2];
   return { room, t, sq };
 };
 
@@ -115,8 +120,8 @@ describe('the reinforcements', () => {
   it('buys a wiped squad back whole', () => {
     const { room, t, sq } = setUp();
     down(room, sq.ids);
-    expect(t.priceOf(sq)).toBe(REBUY);
-    t.bank()[sq.team] = REBUY;
+    expect(t.priceOf(sq)).toBe(rebuyOf(sq.type));
+    t.bank()[sq.team] = rebuyOf(sq.type);
     expect(t.buy(sq)).toBe(true);
     for (let k = 0; k < DROP_DELAY * TICK_HZ + 1; k++) {
       room.tick();
@@ -171,12 +176,64 @@ describe('the enemy commander’s reinforcements', () => {
       p.state.down = 120;
     }
     Object.assign(t.points()[2], { owner: foe[2].team, bar: foe[2].team ? -1 : 1 });
-    t.bank()[foe[2].team] = REBUY + 5;
+    t.bank()[foe[2].team] = rebuyOf(foe[2].type) + 5;
     for (let k = 0; k < 5 * TICK_HZ; k++) {
       room.tick();
     }
     expect(t.bought()[foe[2].team]).toBe(1);
-    expect(t.bank()[foe[2].team]).toBeLessThan(REBUY);
+    expect(t.bank()[foe[2].team]).toBeLessThan(rebuyOf(foe[2].type));
     expect(t.drops()[0]).toMatchObject({ n: foe[2].n, at: t.points()[2].at });
+  });
+});
+
+describe('the requisition’s forces', () => {
+  /** A room with the room's full 32, the hero's force `mine`, the enemy's from seed `seed`. */
+  const deployed = (mine: Force, seed: number) => {
+    const room = new Room({ map: 'highline', bots: 32, maxPlayers: 32, botSkill: 4 });
+    join(room, 'hero');
+    const t = createTactics(room, 'highline', seed);
+    const tick = room.tick.bind(room);
+    room.tick = () => {
+      tick();
+      t.after();
+    };
+    t.setup(room.players().find(p => !p.bot)!.info.id, mine);
+    return { room, t };
+  };
+
+  it.each([
+    ['four Scouts', [1, 1, 1, 1]],
+    ['one Heavy', [2]],
+    ['Assault, Heavy, Assault', [0, 2, 0]],
+  ])('runs a few hundred ticks with %s against the enemy’s pick, no error', (_, mine) => {
+    const { room, t } = deployed(mine, 3);
+    const foes = enemyForce(3);
+    const side = (team: number) => t.squads().filter(s => s.team === team);
+    expect(side(t.team()).map(s => s.type)).toEqual(mine);
+    expect(side(1 - t.team()).map(s => s.type)).toEqual(foes);
+    // Each side's bank starts at what its requisition left unspent.
+    expect(t.bank()[t.team()]).toBe(BUDGET - costOfForce(mine));
+    expect(t.bank()[1 - t.team()]).toBe(BUDGET - costOfForce(foes));
+    for (let k = 0; k < 400; k++) {
+      room.tick();
+    }
+    // The fighters in no squad stay benched: down, and out of the count.
+    const benched = room.players().filter(p => t.benched(p.info.id));
+    const fielded = t.squads().reduce((n, s) => n + s.ids.length, 0);
+    expect(benched.length).toBe(32 - fielded);
+    expect(benched.every(p => !t.alive(p.info.id))).toBe(true);
+    expect(t.sides()[t.team()]).toBeGreaterThan(0);
+  });
+
+  it('gives the enemy the same force for a seed, whatever the hero picks', () => {
+    const foes = (mine: Force) => {
+      const { t } = deployed(mine, 5);
+      return t
+        .squads()
+        .filter(s => s.team !== t.team())
+        .map(s => s.type);
+    };
+    expect(foes([0])).toEqual(enemyForce(5));
+    expect(foes([1, 1, 1, 1])).toEqual(enemyForce(5));
   });
 });

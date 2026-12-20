@@ -23,7 +23,7 @@ import type { Tactics } from './tactics';
 
 /** Keys the game keeps in the tactics view: mute and the render switch. */
 const PASS = new Set(['KeyM', 'KeyP']);
-const DIGITS = ['Digit1', 'Digit2', 'Digit3'];
+const DIGITS = ['Digit1', 'Digit2', 'Digit3', 'Digit4'];
 
 /** What the cursor is over (aim()). */
 type Aim =

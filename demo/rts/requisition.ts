@@ -1,0 +1,163 @@
+// The requisition screen (Claude's design, 2026-12-20, after Ground Control): before the first drop
+// the player picks 1 to MAX_SQUADS squads on a budget of BUDGET points, over the frozen overview.
+// Click a type to add a squad, a slot to remove it; keys 1-3 add, Backspace removes the last,
+// Enter deploys. While it is open it takes every key and mouse event that is not its own, so
+// the tactics view's controls (control.ts: digits select squads) stay still; the styles are the
+// page's HUD (rts.html). Plain DOM, outside the game's shadow root; the maths are force.ts's.
+import { BUDGET, DEFAULT_FORCE, MAX_SQUADS, SQUAD_TYPES } from './data';
+import { canAdd, costOfForce, leftOf, valid, withType, without } from './force';
+import type { Force } from './force';
+
+const COLOUR = '#f2c94c';
+const STYLE = `
+#req { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  background: #0a0b0fa0; font: 12px/1.4 monospace; color: #e8e4da; user-select: none; }
+#req[hidden] { display: none; }
+#req .box { width: 640px; max-width: 94vw; padding: 14px 18px 16px; background: #14161cf0; border: 1px solid #3a3d48; }
+#req h1 { margin: 0 0 2px; font-size: 16px; letter-spacing: 2px; color: ${COLOUR}; }
+#req .sub { color: #9a968c; margin-bottom: 10px; }
+#req .points { margin: 8px 0; font-size: 13px; }
+#req .points b { color: ${COLOUR}; }
+#req .row { display: flex; gap: 8px; margin-bottom: 8px; }
+#req .card, #req .slot { flex: 1; padding: 6px 8px; border: 1px solid #3a3d48; background: #1b1e26; cursor: pointer; }
+#req .card:hover:not(.off), #req .slot.full:hover { border-color: ${COLOUR}; }
+#req .card.off { opacity: 0.4; cursor: not-allowed; }
+#req .card b, #req .slot b { color: #fff; }
+#req .card .cost { float: right; color: ${COLOUR}; }
+#req .card small, #req .slot small { display: block; color: #9a968c; font-size: 10px; margin-top: 2px; }
+#req .slot { text-align: center; min-height: 34px; cursor: default; border-style: dashed; color: #6b6e78; }
+#req .slot.full { cursor: pointer; border-style: solid; text-align: left; color: #e8e4da; }
+#req .go { display: block; margin: 12px 0 0 auto; padding: 6px 22px; font: 13px monospace; color: #14161c; background: ${COLOUR};
+  border: 0; cursor: pointer; }
+#req .go:disabled { background: #3a3d48; color: #6b6e78; cursor: not-allowed; }
+#req .keys { margin-top: 8px; color: #9a968c; font-size: 10px; }
+`;
+
+/** The screen's HTML for `force`. */
+export const screenHtml = (force: Force): string => {
+  const cards = SQUAD_TYPES.map(
+    (t, k) =>
+      `<div class="card${canAdd(force, k) ? '' : ' off'}" data-add="${k}">` +
+      `<span class="cost">${t.cost}</span><b>${k + 1} ${t.name}</b>` +
+      `<small>${t.size} fighters</small><small>${t.about}</small></div>`,
+  ).join('');
+  const slots = Array.from({ length: MAX_SQUADS }, (_, k) => {
+    const t = force[k] === undefined ? undefined : SQUAD_TYPES[force[k]];
+    return t
+      ? `<div class="slot full" data-slot="${k}"><b>${t.name}</b> ${t.cost}<small>click to remove</small></div>`
+      : `<div class="slot">empty</div>`;
+  }).join('');
+  return (
+    `<div class="box"><h1>REQUISITION</h1>` +
+    `<div class="sub">Pick up to ${MAX_SQUADS} squads. What you do not spend goes to the bank at the drop.</div>` +
+    `<div class="row">${cards}</div><div class="row">${slots}</div>` +
+    `<div class="points">Points left <b>${leftOf(force)}</b> / ${BUDGET} (spent ${costOfForce(force)})</div>` +
+    `<button class="go" data-go ${valid(force) ? '' : 'disabled'}>Deploy</button>` +
+    `<div class="keys">1-${SQUAD_TYPES.length} add a squad · click a slot or Backspace remove · Enter deploy</div></div>`
+  );
+};
+
+export const createRequisition = (o: {
+  /** The force chosen, when the player deploys. */
+  deploy: (force: Force) => void;
+  /** The screen is shown or hidden: lets the pointer lock go and come back (main.ts). */
+  shown?: (open: boolean) => void;
+  host?: HTMLElement;
+}) => {
+  const style = document.createElement('style');
+  style.textContent = STYLE;
+  const el = document.createElement('div');
+  el.id = 'req';
+  el.hidden = true;
+  (o.host ?? document.body).append(style, el);
+  let force: Force = DEFAULT_FORCE;
+  let open = false;
+  const draw = () => {
+    el.innerHTML = screenHtml(force);
+  };
+  const go = () => {
+    if (open && valid(force)) {
+      open = false;
+      el.hidden = true;
+      o.shown?.(false);
+      o.deploy(force);
+    }
+  };
+  // Capture phase, before the tactics controls': what is not the screen's own is swallowed.
+  const stop = (e: Event) => {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  };
+  window.addEventListener(
+    'keydown',
+    e => {
+      if (!open) {
+        return;
+      }
+      stop(e);
+      const n = /^(?:Digit|Numpad)(\d)$/.exec(e.code)?.[1];
+      if (n !== undefined && Number(n) >= 1 && Number(n) <= SQUAD_TYPES.length) {
+        force = withType(force, Number(n) - 1);
+        draw();
+      } else if (e.code === 'Backspace') {
+        force = without(force, force.length - 1);
+        draw();
+      } else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat) {
+        go();
+      }
+    },
+    true,
+  );
+  for (const type of ['keyup', 'mouseup', 'wheel', 'contextmenu', 'mousemove'] as const) {
+    window.addEventListener(
+      type,
+      e => {
+        if (open && !(e.target instanceof Node && el.contains(e.target))) {
+          stop(e);
+        }
+      },
+      true,
+    );
+  }
+  window.addEventListener(
+    'mousedown',
+    e => {
+      if (!open) {
+        return;
+      }
+      if (!(e.target instanceof Element && el.contains(e.target))) {
+        stop(e);
+      }
+    },
+    true,
+  );
+  el.addEventListener('click', e => {
+    const hit = (e.target as Element).closest<HTMLElement>('[data-add], [data-slot], [data-go]');
+    if (!hit) {
+      return;
+    }
+    if (hit.dataset.add !== undefined) {
+      force = withType(force, Number(hit.dataset.add));
+      draw();
+    } else if (hit.dataset.slot !== undefined) {
+      force = without(force, Number(hit.dataset.slot));
+      draw();
+    } else {
+      go();
+    }
+  });
+  return {
+    /** Shows the screen with the default force (or `with`). */
+    show(from: Force = DEFAULT_FORCE) {
+      force = from;
+      open = true;
+      el.hidden = false;
+      draw();
+      o.shown?.(true);
+    },
+    /** Deploys the force now, as the Deploy button does. */
+    deploy: go,
+    isOpen: () => open,
+    force: () => force,
+  };
+};

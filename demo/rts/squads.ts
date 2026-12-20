@@ -1,4 +1,4 @@
-// The squads (lot 1, 2026-12-19): 3 a side of 4 fighters, one class each, and the orders a
+// The squads (lot 1, 2026-12-19; 1 to 4 a side of 3 or 4 fighters, one class each, by the requisition since 2026-12-20), and the orders a
 // commander gives them, turned into each fighter's Order (src/shared/bot/order.ts) round a loose
 // ring. Pure, no DOM (squads.test.ts).
 import { ashore, navOf } from '../../src/shared/nav';
@@ -15,10 +15,10 @@ import {
   RUSH_REPLAN,
   SLOT_R,
   STAGE,
-  SQUAD_ROLES,
-  SQUAD_SIZE,
-  SQUADS,
+  DEFAULT_FORCE,
+  SQUAD_TYPES,
 } from './data';
+import type { Force } from './force';
 
 /** What a squad was told: go and hold a spot, go for an enemy, hold where each stands, follow the hero. */
 export type Command =
@@ -36,8 +36,10 @@ export type Command =
 
 export interface Squad {
   team: number;
-  /** 0 to SQUADS - 1: its key (1, 2, 3) and its class (SQUAD_ROLES). */
+  /** 0 to MAX_SQUADS - 1: its place in its side's force and its key (1 to 4). */
   n: number;
+  /** Its type (index into SQUAD_TYPES) and the class that type's fighters have. */
+  type: number;
   role: number;
   /** Its fighters' ids, the hero first in his. */
   ids: number[];
@@ -57,22 +59,31 @@ export interface Member {
 
 /**
  * Each team's squads from its players in id order (the hero first on his side): squad n takes the
- * next SQUAD_SIZE ids; each holds where it stands until told otherwise.
+ * next of its type's size ids, by the side's `forces` entry (the requisition's); players past the
+ * force are in no squad. Each holds where it stands until told otherwise.
  */
-export const squadsOf = (players: readonly Member[], hero: number | undefined): Squad[] =>
+export const squadsOf = (
+  players: readonly Member[],
+  hero: number | undefined,
+  forces: readonly Force[] = [DEFAULT_FORCE, DEFAULT_FORCE],
+): Squad[] =>
   [0, 1].flatMap(team => {
     const mine = players
       .filter(p => p.team === team)
       .sort((a, b) => (a.id === hero ? -1 : b.id === hero ? 1 : a.id - b.id));
-    return Array.from({ length: SQUADS }, (_, n) => {
-      const ids = mine.slice(n * SQUAD_SIZE, (n + 1) * SQUAD_SIZE).map(p => p.id);
+    let from = 0;
+    return forces[team].map((type, n) => {
+      const { size, role } = SQUAD_TYPES[type];
+      const ids = mine.slice(from, from + size).map(p => p.id);
+      from += size;
       const spots = new Map<number, Vec3>(
         mine.filter(p => ids.includes(p.id)).map(p => [p.id, [p.state.x, p.state.y, p.state.z]]),
       );
       return {
         team,
         n,
-        role: SQUAD_ROLES[n],
+        type,
+        role,
         ids,
         command: { kind: 'hold', spots },
         aggressive: true,

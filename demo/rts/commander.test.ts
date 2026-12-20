@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '../../src/shared/nav';
 import { command, reinforcing } from './commander';
-import { SQUADS, SQUAD_SIZE } from './data';
+import { DEFAULT_FORCE, RESERVE, SQUAD_TYPES } from './data';
 import { costOf } from './reinforce';
 import type { Point, Runner } from './points';
 
@@ -62,7 +62,7 @@ describe('the commander’s reinforcements', () => {
           { up: 1, cost: 20 },
           { up: 1, cost: 20 },
         ],
-        59,
+        RESERVE + 19,
       ),
     ).toBeUndefined();
     expect(
@@ -71,7 +71,7 @@ describe('the commander’s reinforcements', () => {
           { up: 1, cost: 20 },
           { up: 1, cost: 20 },
         ],
-        60,
+        RESERVE + 20,
       ),
     ).toBe(0);
     expect(
@@ -85,33 +85,35 @@ describe('the commander’s reinforcements', () => {
     ).toBe(0);
   });
 
-  it('never banks over 80 while it has something to buy, over a simulated income run', () => {
+  it('never banks over a rebuy and the reserve while it has something to buy, over a simulated income run', () => {
     const hz = 10;
     // Fighters up a squad, those in flight counted (a drop's DROP_DELAY changes nothing to the bank).
-    const up = Array.from({ length: SQUADS }, () => SQUAD_SIZE);
+    const sizes = DEFAULT_FORCE.map(t => SQUAD_TYPES[t].size);
+    const up = [...sizes];
     let bank = 0;
     let seed = 7;
     const rnd = () => ((seed = Math.imul(seed, 1103515245) + 12345) >>> 8) / 2 ** 24;
     let [worst, buys] = [0, 0];
     for (let t = 0; t < 20 * 60 * hz; t++) {
       // Losses now and then, and an income of 1 to 4 a second (0 to 3 points held).
-      const k = Math.floor(rnd() * SQUADS);
+      const k = Math.floor(rnd() * sizes.length);
       if (up[k] > 0 && rnd() < 0.4 / hz) {
         up[k]--;
       }
       bank += (1 + Math.floor((t / (60 * hz)) % 4)) / hz;
-      const squads = up.map(u => ({ up: u, cost: costOf(u, false) }));
+      const squads = up.map((u, k) => ({ up: u, cost: costOf(u, false, DEFAULT_FORCE[k]) }));
       for (let b = reinforcing(squads, bank); b !== undefined; b = reinforcing(squads, bank)) {
         bank -= squads[b].cost;
         buys++;
-        up[b] = SQUAD_SIZE;
-        squads[b] = { up: SQUAD_SIZE, cost: Infinity };
+        up[b] = sizes[b];
+        squads[b] = { up: sizes[b], cost: Infinity };
       }
       if (squads.some(s => s.cost < Infinity)) {
         worst = Math.max(worst, bank);
       }
     }
     expect(buys).toBeGreaterThan(20);
-    expect(worst).toBeLessThanOrEqual(80);
+    // The dearest rebuy (Heavy's, 55) and the reserve kept for it, one squad's top-up over.
+    expect(worst).toBeLessThanOrEqual(2 * RESERVE);
   });
 });

@@ -239,7 +239,10 @@ const showPanel = () => {
               formation: s.formation,
               aggressive: s.aggressive,
               selected: s === sel,
+              cost: tactics.priceOf(s),
+              coming: tactics.drops().find(d => d.team === team && d.n === s.n)?.left,
             })),
+          bank: tactics.bank()[team],
         }
       : undefined,
   );
@@ -252,6 +255,8 @@ const showPanel = () => {
           goal: WIN_HOLD,
           up: tactics.sides(),
           of: SQUADS * SQUAD_SIZE,
+          bank: tactics.bank(),
+          income: [0, 1].map(t => tactics.income(t)),
         }
       : undefined,
   );

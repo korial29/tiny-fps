@@ -71,6 +71,24 @@ export const createControl = (o: {
       Promise.resolve(o.lock.request.call(document.body) as unknown).catch(() => {});
     }
   };
+  /**
+   * The panel's reinforcement button under (x, y), CSS pixels: its squad bought (Shift: on the
+   * pad). The panel lets the mouse through (pointer-events: none), so the hit is ours.
+   */
+  const buyAt = (x: number, y: number, pad: boolean): boolean => {
+    for (const el of document.querySelectorAll<HTMLElement>('#panel [data-buy]')) {
+      const r = el.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+        const sq = mine()[Number(el.dataset.buy)];
+        if (sq) {
+          select(sq);
+          tactics.buy(sq, pad);
+        }
+        return true;
+      }
+    }
+    return false;
+  };
   const clamp = (x: number, y: number): [number, number] => [
     Math.max(0, Math.min(innerWidth - 1, x)),
     Math.max(0, Math.min(innerHeight - 1, y)),
@@ -228,6 +246,11 @@ export const createControl = (o: {
         acknowledge(MOVE);
       } else if (e.code === 'KeyV' && selected && !e.repeat) {
         tactics.stance(selected);
+      } else if (e.code === 'KeyR' && selected && !e.repeat) {
+        // Shift with R: on the landing pad (C), when our side holds it.
+        if (tactics.buy(selected, e.shiftKey)) {
+          acknowledge(MOVE);
+        }
       }
     },
     { capture: true },
@@ -260,7 +283,11 @@ export const createControl = (o: {
           press = { x: cur[0], y: cur[1], button: m.button, drag: false };
         }
         if (on() && type === 'mouseup' && press?.button === m.button) {
-          if (press.button === 0) {
+          const bought =
+            press.button === 0 && !press.drag ? buyAt(cur[0], cur[1], m.shiftKey) : false;
+          if (bought) {
+            // The panel's reinforcement button took the click.
+          } else if (press.button === 0) {
             if (press.drag && drag) {
               selectBox(drag);
             } else {

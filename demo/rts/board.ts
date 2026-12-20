@@ -23,6 +23,9 @@ export interface Score {
   /** Each side's fighters up, and how many it had. */
   up: readonly number[];
   of: number;
+  /** Each side's reinforcement points, and what it earns a second (reinforce.ts). */
+  bank: readonly number[];
+  income: readonly number[];
 }
 
 /** The score bar: red's count and fighters, the points' pips, blue's. */
@@ -33,7 +36,8 @@ export const scoreBar = (el: HTMLElement, s: Score | undefined) => {
   }
   const side = (t: number) =>
     `<span class="side" style="color:${COLOURS[t]}"><b>${Math.floor(s.held[t])}</b>/${s.goal} s` +
-    `<small>${s.up[t]}/${s.of} up</small></span>`;
+    `<small>${s.up[t]}/${s.of} up</small>` +
+    `<small class="pts">${Math.floor(s.bank[t])} pts +${s.income[t]}/s</small></span>`;
   const pips = s.owners
     .map(
       (o, k) =>
@@ -66,7 +70,7 @@ export const endScreen = (el: HTMLElement, r: Result | undefined, team: number, 
   const left = Math.max(0, Math.ceil(END_SCREEN - (performance.now() - since) / 1000));
   el.innerHTML =
     `<h1 style="color:${r.winner < 0 ? NEUTRAL : COLOURS[r.winner]}">${verdict}</h1>` +
-    `<p>${why} Match ${m}:${sec}.</p>` +
+    `<p>${why} Match ${m}:${sec}. Reinforcements: red ${r.bought[0]}, blue ${r.bought[1]}.</p>` +
     `<table><tr><th>Squad</th><th>Survivors</th><th>Kills</th></tr>${rows.join('')}</table>` +
     `<p class="next">Next match in ${left}</p>`;
 };

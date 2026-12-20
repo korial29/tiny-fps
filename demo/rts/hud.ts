@@ -47,7 +47,12 @@ export interface Panel {
     aggressive: boolean;
     selected: boolean;
     formation: string;
+    /** What reinforcing it costs now (Infinity: nothing to buy), and its drop's seconds to land. */
+    cost: number;
+    coming?: number;
   }[];
+  /** Our side's reinforcement points. */
+  bank: number;
 }
 
 /** The tactical panel: the hero's squads and the keys (the points and counts are the score bar's, board.ts). */
@@ -56,12 +61,19 @@ export const panel = (el: HTMLElement, p: Panel | undefined) => {
   if (!p) {
     return;
   }
+  // The squad's reinforcement: its drop's countdown, else its price, lit when we can pay it.
+  const call = (s: Panel['squads'][number], k: number) =>
+    s.coming !== undefined
+      ? ` <span class="drop">drop ${Math.ceil(s.coming)}s</span>`
+      : s.cost < Infinity
+        ? ` <b data-buy="${k}" class="${s.cost <= p.bank ? 'can' : ''}">R +${s.cost}</b>`
+        : '';
   const rows = p.squads.map(
     (s, k) =>
       `<div class="${s.selected ? 'sel' : ''}">${k + 1} ${s.name.padEnd(7)} ${s.up}/${s.of} ` +
-      `${s.doing.padEnd(6)} ${s.aggressive ? 'agg' : 'def'} ${s.formation}</div>`,
+      `${s.doing.padEnd(6)} ${s.aggressive ? 'agg' : 'def'} ${s.formation}${call(s, k)}</div>`,
   );
   el.innerHTML =
     rows.join('') +
-    `<div class="keys">1-3, click, drag: select\nright click: move, attack\nright drag: facing\nH hold · S stop · C cover\nF formation · V stance · Tab hero</div>`;
+    `<div class="keys">1-3, click, drag: select\nright click: move, attack\nright drag: facing\nH hold · S stop · C cover\nF formation · V stance · Tab hero\nR reinforce · Shift+R on pad (C)</div>`;
 };

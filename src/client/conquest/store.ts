@@ -3,6 +3,7 @@
 import { RANK_MAX } from '../../shared/rank/data';
 import { MODES } from '../../shared/mode';
 import { CAPITAL, FACTIONS, NEUTRAL, POOLS, SKILLS, TERRITORIES, capitalMode } from './data';
+import { offensiveOn } from './enemy';
 import { STAR_MAX } from './stars';
 import type { Cause, Change, Conquest, Pending, Phase } from './types';
 
@@ -41,6 +42,10 @@ const pendingOk = (p: Partial<Pending> | undefined, c: Conquest): boolean => {
     return false;
   }
   const rival = FACTIONS.includes(p.enemy as number) && p.enemy != c.role;
+  // The offensive is drawn on OFFENSIVE_REGIONS' territories alone (enemy.ts poolOn()).
+  if (p.mode == 'offensive' && !offensiveOn(p.territory)) {
+    return false;
+  }
   if (p.kind == 'attack') {
     return p.enemy === undefined
       ? (POOLS.neutral as readonly string[]).includes(p.mode!) && c.owners[p.territory] == NEUTRAL
@@ -130,7 +135,7 @@ export const parse = (v: unknown): Conquest | undefined => {
       t.map(e => ({ territory: e.territory, from: e.from, to: e.to, cause: e.cause })),
     ),
   };
-  if (MODES.includes(c.lastMode as never)) {
+  if (MODES.includes(c.lastMode as never) || c.lastMode == 'offensive') {
     out.lastMode = c.lastMode;
   }
   if (whole(c.broke, 1, TURNS)) {

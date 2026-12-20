@@ -1,6 +1,14 @@
 // One conquest match: how it ends and what follows. Pure, so the page's wiring stays thin.
 import { recordPalace } from '../../src/client/conquest/palace';
+import { offensiveStars } from '../../src/client/conquest/offensive/army';
+import type { OffensiveEnd } from '../../src/client/conquest/offensive/army';
 import { record } from '../../src/client/conquest/state';
+import { streakBonus } from '../../src/client/conquest/data';
+import { STAR_COUNT } from '../../src/client/conquest/stars';
+import { createRun } from '../../src/client/profile/run';
+import type { Deed } from '../../src/client/profile/run';
+import { createProfile } from '../../src/client/profile/store';
+import type { LiveProfile } from '../../src/client/profile/store';
 import { won } from '../../src/client/conquest/outcome';
 import { settleNemesis } from '../../src/client/conquest/nemesis';
 import type { NemesisReport } from '../../src/client/conquest/nemesis';
@@ -40,6 +48,36 @@ export const after = (
   // The foe that downed him most becomes his nemesis; the nemesis slain is forgiven (nemesis.ts).
   const next = grudge ? settleNemesis(record(c, w, stars), w, grudge) : record(c, w, stars);
   return { c: next, view: viewOf('map', next) };
+};
+
+/**
+ * The won flag and the stars of an offensive's end (offensive/army.ts offensiveStars()), what its
+ * settle (once()) takes: a draw is a defeat, as in the other matches.
+ */
+export const offensiveResult = (r: OffensiveEnd): [won: boolean, stars: number] => [
+  r.won,
+  offensiveStars(r),
+];
+
+/**
+ * The XP of an offensive's end on the profile (the user, 2026-12-20: as a ranked match gives): its
+ * tactics room is not ranked, so the game counts none. The match, the win or the loss (a draw the
+ * match alone), the streak's bonus on a win and a star's XP each; what the profile gained.
+ */
+export const offensiveXp = (
+  r: OffensiveEnd,
+  streak: number,
+  profile: LiveProfile = createProfile(),
+): number => {
+  const run = createRun(profile, undefined, streakBonus(streak));
+  run.end(r.won ? 'win' : r.winner === -1 ? 'draw' : 'loss');
+  const stars = offensiveStars(r);
+  for (let i = 0; i < STAR_COUNT; i++) {
+    if (stars & (1 << i)) {
+      run.deed(`star${i + 1}` as Deed);
+    }
+  }
+  return run.total();
 };
 
 /**

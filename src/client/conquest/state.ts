@@ -153,11 +153,11 @@ export const attack = (c: Conquest, id: string): Conquest => {
   const next = structuredClone(c);
   const pending: Pending =
     enemy == NEUTRAL
-      ? { territory: id, kind: 'attack', mode: modeFrom(next, POOLS.neutral) }
+      ? { territory: id, kind: 'attack', mode: modeFrom(next, POOLS.neutral, id) }
       : {
           territory: id,
           kind: 'attack',
-          mode: CAPITAL[enemy] == id ? capitalMode(id) : modeFrom(next, POOLS.rival),
+          mode: CAPITAL[enemy] == id ? capitalMode(id) : modeFrom(next, POOLS.rival, id),
           enemy,
         };
   return { ...next, phase: 'fight', offered: [], pending };
@@ -349,13 +349,16 @@ const TIMES: Partial<Record<GameMode, number>> = {
 /** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */
 export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
   const p = c.phase == 'fight' ? c.pending : undefined;
+  // The offensive's room plays capture the flag (demo/rts/match.ts): its map and seed are the ones
+  // the tactics take (offensive/army.ts), the rest only tells the briefing.
+  const mode: GameMode = p?.mode == 'offensive' ? 'ctf' : (p?.mode ?? 'ctf');
   return (
     p && {
       map: regionOf(p.territory),
       ...(MAIN.has(p.territory) ? {} : { seed: seedOf(c, p) }),
       lockMap: true,
-      mode: p.mode,
-      bots: BOTS[p.mode][tierOf(c)],
+      mode,
+      bots: BOTS[mode][tierOf(c)],
       botSkill: c.skill,
       botRoles: botRolesOf(c, p),
       // The progression's rules, the officer's escort among them, in every conquest match: ranks, XP
@@ -368,11 +371,11 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       ...(p.kind == 'counter' && p.mode == 'assault' ? { landFirst: 1 } : {}),
       // The foe that downed him most comes back when his class can be among the bots (nemesis.ts).
       ...nemesisRules(c, botRolesOf(c, p)?.foes),
-      ...(p.mode == 'survival'
+      ...(mode == 'survival'
         ? { waves: SURVIVE_WAVES }
         : {
-            scoreLimit: LIMITS[p.mode],
-            timeLimit: TIMES[p.mode] ?? MATCH_TIME,
+            scoreLimit: LIMITS[mode],
+            timeLimit: TIMES[mode] ?? MATCH_TIME,
           }),
     }
   );

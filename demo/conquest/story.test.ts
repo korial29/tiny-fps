@@ -3,6 +3,7 @@ import { attack, begin, rulesOf, targets } from '../../src/client/conquest/state
 import { FACTIONS } from '../../src/client/conquest/data';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
+import { WIN_HOLD } from '../rts/data';
 import { briefingOf, objectiveOf, quitNoteOf, sceneOf, streakLineOf } from './briefing';
 import {
   DONE_TEXT,
@@ -88,6 +89,25 @@ describe('the briefing', () => {
     );
     expect([b.foe, b.mode, b.bots]).toEqual(['Krigare troops', 'Capture the flag', '2 against 2']);
     expect(b.region).toBe('Landfall');
+  });
+
+  it("tells an offensive in its own name, the advisor in each faction's voice", () => {
+    const b = briefingOf(
+      on({ territory: 'gutter-mile', kind: 'counter', mode: 'offensive', enemy: ROLE.NINJA }),
+    );
+    expect([b.mode, b.foe, b.region]).toEqual(['Offensive', 'Hyōkō troops', 'Highline']);
+    expect(b.objective).toContain(`${WIN_HOLD / 60} minutes`);
+    const lines = FACTIONS.map(role => {
+      const mine = {
+        ...on({ territory: 'gutter-mile', kind: 'counter', mode: 'offensive', enemy: ROLE.NINJA }),
+        role,
+      };
+      return briefingOf(mine).advice;
+    });
+    expect(new Set(lines).size).toBe(FACTIONS.length);
+    expect(sceneOf({ territory: 'gutter-mile', kind: 'attack', mode: 'offensive', enemy: 1 })).toBe(
+      'assault',
+    );
   });
 
   it('tells each defence by its kind: what attacks, what is lost', () => {

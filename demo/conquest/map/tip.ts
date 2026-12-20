@@ -12,13 +12,13 @@ import {
   capitalMode,
 } from '../../../src/client/conquest/data';
 import { glyphs } from '../../../src/client/conquest/stars';
+import { poolOn } from '../../../src/client/conquest/enemy';
 import { tierOf } from '../../../src/client/conquest/state';
-import type { GameMode } from '../../../src/shared/mode';
-import type { Conquest } from '../../../src/client/conquest/types';
+import type { Conquest, Mission } from '../../../src/client/conquest/types';
 import { RANK_MAX } from '../../../src/shared/rank/data';
 
 /** A mode in a tip's words. */
-const MODE_WORDS: Record<GameMode, string> = {
+const MODE_WORDS: Record<Mission, string> = {
   ctf: 'capture the flag',
   deathmatch: 'deathmatch',
   survival: 'survival',
@@ -27,6 +27,7 @@ const MODE_WORDS: Record<GameMode, string> = {
   escort: 'escort',
   boss: 'the Dictator',
   assault: 'the landing',
+  offensive: 'offensive',
 };
 
 /** The extra lines of an offered target `id`, for a player of rank `rank`. */
@@ -35,9 +36,11 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
   // The modes the attack may draw (state.ts attack()), the last played one left out when another
   // is possible: a neutral land says both until the pick, a rival's capture the flag or assassination (a
   // capital's only capture the flag, the landing on Landfall's).
-  const fresh = (pool: readonly GameMode[]) =>
-    pool.some(m => m != c.lastMode) ? pool.filter(m => m != c.lastMode) : pool;
-  const modes: readonly GameMode[] =
+  const fresh = (all: readonly Mission[]) => {
+    const pool = poolOn(all, id);
+    return pool.some(m => m != c.lastMode) ? pool.filter(m => m != c.lastMode) : pool;
+  };
+  const modes: readonly Mission[] =
     enemy == NEUTRAL
       ? fresh(POOLS.neutral)
       : CAPITAL[enemy] == id
@@ -45,7 +48,10 @@ export const targetLines = (c: Conquest, id: string, rank: number): string[] => 
         : fresh(POOLS.rival);
   const foes = [
     ...new Set(
-      modes.map(m => (m == 'deathmatch' ? BOTS[m][tierOf(c)] - 1 : BOTS[m][tierOf(c)] / 2)),
+      // The offensive's foes are squads (offensive/army.ts): the other modes' bots are counted.
+      modes.flatMap(m =>
+        m == 'offensive' ? [] : m == 'deathmatch' ? BOTS[m][tierOf(c)] - 1 : BOTS[m][tierOf(c)] / 2,
+      ),
     ),
   ].sort((x, y) => x - y);
   const count = foes.length > 1 ? `${foes[0]}-${foes.at(-1)}` : `${foes[0]}`;

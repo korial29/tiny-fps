@@ -4,9 +4,10 @@
 //
 // perf-probe.ts grants the game a pointer lock without taking the pointer (the pause menu stays
 // shut) and counts the draw calls and vertices of each frame; the tactics view takes the browser's
-// own lock on a click for its cursor (control.ts), which the hero's mouse look keeps.
+// own lock on a click for its cursor (control.ts), which the hero's mouse look keeps. destroy()
+// takes the probe's wraps off the page, a new mount puts them back.
 import '../perf-probe';
-import { probe, realLock } from '../perf-probe';
+import { installProbe, probe, realLock, removeProbe } from '../perf-probe';
 import { boxOf, startOf } from './camera';
 import type { Rts } from './camera';
 import { createControl } from './control';
@@ -36,6 +37,8 @@ export type { TacticsResult } from './result';
 export interface TacticsMatch {
   /** `cb` is told the first match's end, once. */
   on(ev: 'end', cb: (r: TacticsResult) => void): void;
+  /** `cb` is told the player quit from the game's pause menu (TinyFps 'quit'). */
+  on(ev: 'quit', cb: () => void): void;
   /** Resolves once the game draws and the requisition screen (or the match) is up. */
   ready: Promise<void>;
   /** Takes everything down: the room's ticks, the listeners, the lock, the elements, the game. */
@@ -46,6 +49,8 @@ export interface TacticsMatch {
 
 /** Mounts a tactics match in `host` (its elements are fixed over the window). */
 export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): TacticsMatch => {
+  // The probe's wraps, put back by an earlier destroy() (a page that mounts the tactics again).
+  installProbe();
   const m = createMatch(opts);
   const { room, tactics, map } = m;
   const aborter = new AbortController();
@@ -139,18 +144,33 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     box,
     world: room.world,
     tactics,
-    view: () => overview.at?.(),
+    // Off while the game's pause menu shows (the game let its lock go, Escape in the conquest): its
+    // buttons take the clicks.
+    view: () => (probe.lock ? overview.at?.() : undefined),
     toggle,
     lock: realLock,
     signal,
   });
   const hooks = installView({ m, cam, on: () => view, control, marks });
-  const show = createPanels({ page, m, control, on: () => view, requisition: req.isOpen });
+  const show = createPanels({
+    page,
+    m,
+    control,
+    on: () => view,
+    requisition: req.isOpen,
+    ...(opts.next === undefined ? {} : { next: opts.next }),
+  });
+  /** Who hears the pause menu's Quit. */
+  const quits: (() => void)[] = [];
   /**
    * Four times a second: the boards, the Tab button, and the hero's eyes left for the tactics view
    * once his death view is over (takeover.ts: the takeover waits for it).
    */
   const tick = () => {
+    // The system's cursor over the game's pause menu, ours in the tactics view (control.ts).
+    if (!req.isOpen() && game) {
+      document.body.style.cursor = view && probe.lock ? 'none' : '';
+    }
     const status = tactics.heroStatus();
     if (!view && (status === 'down' || status === 'none')) {
       flip();
@@ -171,6 +191,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
   };
   timers.push(setInterval(tick, 250));
   const readout = createReadout(page.info, map, cam, () => view);
+  page.info.hidden = opts.readout === false;
   timers.push(setInterval(readout.tick, 1000));
 
   // ---- The match, as demo/perf.ts starts one: the host's tab socket answers in a microtask.
@@ -202,6 +223,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
       voices: false,
       socket: sock,
     });
+    game.on('quit', () => quits.forEach(cb => cb()));
     setTimeout(() => sock.onopen?.());
     // The lock (perf-probe's, granted at once) as soon as the game's canvas exists: no pause menu.
     const canvas = () => {
@@ -292,6 +314,15 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     }
     document.body.style.cursor = '';
     page.remove();
+    // The rest of the page (the conquest's other matches) runs on the browser's own entry points.
+    removeProbe();
   };
-  return { on: (ev, cb) => m.on(ev, cb), ready: begin(), debug: { ...debug, destroy }, destroy };
+  const on: TacticsMatch['on'] = (ev: 'end' | 'quit', cb: (r: TacticsResult) => void) => {
+    if (ev === 'quit') {
+      quits.push(cb as () => void);
+    } else {
+      m.on(ev, cb);
+    }
+  };
+  return { on, ready: begin(), debug: { ...debug, destroy }, destroy };
 };

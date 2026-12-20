@@ -11,11 +11,18 @@ export interface Change {
   cause: Cause;
 }
 
+/**
+ * What a conquest match plays: a room's mode, or 'offensive', the tactics layer (demo/rts/, the
+ * user, 2026-12-20): squads under the player's orders and his hero among them. Conquest's alone,
+ * not a room's mode (shared/mode.ts): the tactics match runs its own room, which plays 'ctf'.
+ */
+export type Mission = GameMode | 'offensive';
+
 /** A match waiting to be played: the player's attack or a defence against an enemy event. */
 export interface Pending {
   territory: string;
   kind: 'attack' | 'counter' | 'raid' | 'uprising';
-  mode: GameMode;
+  mode: Mission;
   /** The rival faction played against (an attack on its territory, a counter-attack); absent for mercenaries, raiders and rebels. */
   enemy?: number;
 }
@@ -66,7 +73,7 @@ export interface Conquest {
   /** The streak the last defeat ended (0 after a win or a defeat with no streak), for the advisor. */
   broke?: number;
   /** The mode of the last match played, so the next draw differs when its pool allows (data.ts POOLS); absent in older saves. */
-  lastMode?: GameMode;
+  lastMode?: Mission;
   /** The foe that downed the player most in his last defeat, back for the next match whose bots can include his class (nemesis.ts); absent in older saves. */
   nemesis?: Nemesis;
   /** The faction holding each territory id, or NEUTRAL. */

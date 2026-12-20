@@ -4,7 +4,9 @@ import { attack, begin, targets } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
 import { enterPalace } from '../../src/client/conquest/palace';
-import { after, afterPalace, once, roomOf, wonBy } from './run';
+import { after, afterPalace, offensiveResult, offensiveXp, once, roomOf, wonBy } from './run';
+import { createProfile } from '../../src/client/profile/store';
+import { XP } from '../../src/shared/rank/data';
 import { sample } from './sample';
 import { viewOf } from './view';
 
@@ -148,5 +150,66 @@ describe('the palace fight, through the flow (the user, 2026-12-19)', () => {
     expect(back.palace?.won).toBe(true);
     expect(viewOf('credits', back)).toBe('credits');
     expect(viewOf('map', back)).toBe('victory');
+  });
+});
+
+describe('an offensive', () => {
+  const end = { won: true, reason: 'points', squadsLost: 0, heroDowns: 1 } as const;
+
+  it('settles once with its won flag and stars, the territory taken on a win', () => {
+    const c = sample('offensive').c!;
+    const settle = vi.fn((w: boolean, stars: number) => after(c, w, stars));
+    const one = once(settle);
+    one(...offensiveResult(end));
+    // The quit that follows the end changes nothing.
+    one(false);
+    expect(settle).toHaveBeenCalledTimes(1);
+    expect(settle).toHaveBeenCalledWith(true, 0b011);
+    const next = settle.mock.results[0].value.c as Conquest;
+    expect(next.owners[c.pending!.territory]).toBe(c.role);
+    expect(next.stars?.[c.pending!.territory]).toBe(0b011);
+    expect(next.lastMode).toBe('offensive');
+  });
+
+  it('counts a defeat or a draw as a loss, with no star', () => {
+    expect(offensiveResult({ ...end, won: false })).toEqual([false, 0]);
+    expect(offensiveResult({ ...end, won: false, reason: 'time' })).toEqual([false, 0]);
+  });
+
+  it('is a counter-attack on Highline for the Terran sample, a rival attack for the others', () => {
+    expect(sample('offensive', 'terran').c!.pending).toMatchObject({
+      kind: 'counter',
+      mode: 'offensive',
+    });
+    expect(sample('offensive', 'krigare').c!.pending).toMatchObject({
+      kind: 'attack',
+      mode: 'offensive',
+      enemy: ROLE.MARINE,
+    });
+  });
+});
+
+describe("an offensive's XP", () => {
+  const profile = () => {
+    const m = new Map<string, string>();
+    return createProfile({ getItem: k => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) });
+  };
+  const end = { won: true, reason: 'points', squadsLost: 0, heroDowns: 0 } as const;
+
+  it('gives the match, the win and a star each, the streak bonus on top', () => {
+    expect(offensiveXp(end, 0, profile())).toBe(XP.MATCH + XP.WIN + 3 * XP.STAR);
+    expect(offensiveXp({ ...end, heroDowns: 1 }, 0, profile())).toBe(
+      XP.MATCH + XP.WIN + 2 * XP.STAR,
+    );
+    // The streak's share of the match's gain, the stars after it, as the game's end counts them.
+    const match = XP.MATCH + XP.WIN;
+    expect(offensiveXp(end, 2, profile())).toBe(match + Math.round(0.2 * match) + 3 * XP.STAR);
+  });
+
+  it('gives a draw the match alone, and takes a loss back from a profile that has XP', () => {
+    expect(offensiveXp({ ...end, won: false, winner: -1 }, 0, profile())).toBe(XP.MATCH);
+    const p = profile();
+    p.add(1000);
+    expect(offensiveXp({ ...end, won: false, winner: 1 }, 0, p)).toBe(XP.MATCH + XP.LOSS);
   });
 });

@@ -41,6 +41,24 @@ export const ADVICE = {
   zone: 'The fight is for one patch of ground. Take the zone, keep the enemy out of it, and watch the clock.',
 } as const;
 
+/**
+ * The advisor's words before an offensive (the user, 2026-12-20: the tactics layer in the
+ * conquest), by the player's faction (its class): his squads to requisition and command.
+ */
+export const OFFENSIVE_ADVICE: Readonly<Record<number, string>> = {
+  [ROLE.MARINE]:
+    'This one is a battle, commander, not a skirmish. Requisition your squads, send them onto the points, and drop in beside them when it counts.',
+  [ROLE.NINJA]:
+    'The clan wins this one together, not one blade alone. Choose your squads, take the points, and walk among your warriors when they need you.',
+  [ROLE.HUNTER]:
+    'A war band hunts as one. Pick your squads, drive them onto the points, and take the kill in your own hands when the prey is close.',
+};
+
+/** The offensive's name on the briefing and its goal (demo/rts/data.ts WIN_HOLD, 240 s). */
+export const OFFENSIVE_NAME = 'Offensive';
+export const OFFENSIVE_GOAL =
+  'Hold most of the control points for 4 minutes in all. Your hero fights among your squads: Tab switches between them.';
+
 /** The advisor's line after wins in a row, and after a defeat that ended three or more (2026-12-18). */
 export const STREAK_ADVICE = {
   two: 'Two wins in a row. Three would shake them.',

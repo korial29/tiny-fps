@@ -20,7 +20,10 @@ import type { Rules } from '../../src/shared/types';
 import { quitNoteOf, sceneOf } from './briefing';
 import { CREDITS, PALACE_QUIT } from './story';
 import { briefingScreen, doneScreen, mapScreen, overScreen, victoryScreen } from './screens';
-import { after, afterPalace, once, roomOf, wonBy } from './run';
+import { after, afterPalace, offensiveResult, offensiveXp, once, roomOf, wonBy } from './run';
+import { offensiveOf } from '../../src/client/conquest/offensive/army';
+import { loadProfile, standing } from '../../src/client/profile/store';
+import type { TacticsMatch } from '../rts/mount';
 import { palaceScreen } from './palace/screens';
 import { creditsScreen } from './cinema/credits';
 import { sample } from './sample';
@@ -43,6 +46,8 @@ export interface Page {
   change(): void;
   /** Builds the game with the options, in the page's play layout. */
   launch(options: Omit<TinyFpsOptions, 'name'>): TinyFps;
+  /** The page's play layout without a game: the box a page of its own mounts in (the offensive's tactics). */
+  stage(): HTMLElement;
   /** Destroys the game and shows the title page again. */
   leave(): void;
   /** Back to the title page's modes, the conquest saved as it stands (the pause menu's Quit). */
@@ -143,6 +148,10 @@ export const createConquest = (page: Page) => {
         .then(() => fight(c));
       return;
     }
+    if (c.pending!.mode == 'offensive') {
+      offend(c);
+      return;
+    }
     play(c, rulesOf(c)!, quitNoteOf(c.pending!), (won, stars, game) =>
       after(c, won, stars, game.nemesis()),
     );
@@ -164,22 +173,21 @@ export const createConquest = (page: Page) => {
   };
 
   /**
-   * Plays the match of `c` with `rules` and shows what `result` says follows: `c` saved at once,
-   * the attack too, so a page reloaded mid-match comes back to this fight's briefing, not to a
-   * fresh pick (which would skip the enemy phase).
+   * Starts the fight of `c`: `c` saved at once, the attack too, so a page reloaded mid-match comes
+   * back to this fight's briefing, not to a fresh pick (which would skip the enemy phase). `result`
+   * says what follows its end; `close` takes the match down on the way back to the map.
    */
-  const play = (
+  const engage = (
     c: Conquest,
-    rules: Partial<Rules>,
-    quitNote: string,
-    result: (won: boolean, stars: number, game: TinyFps) => { c: Conquest; view: View },
-  ): void => {
+    result: (won: boolean, stars: number) => { c: Conquest; view: View },
+    close: () => void = () => {},
+  ) => {
     current = c;
     draft = undefined;
     keep(c);
     let view: View = 'map';
     const settle = once((won, stars) => {
-      const next = result(won, stars, game);
+      const next = result(won, stars);
       // Saved at once: closing the tab on the end screen keeps the result.
       keep(next.c);
       current = next.c;
@@ -191,12 +199,42 @@ export const createConquest = (page: Page) => {
     const finish = () => {
       clearTimeout(timer);
       live = undefined;
+      close();
       // The page's leave() shows the entry once, with the menu back: the replay starts there.
       history.replaceState({ n: page.at(), kind: 'solo', camp: view }, '');
       page.leave();
     };
     drop();
     cinema(false);
+    const me = {
+      quit: () => {
+        settle(false);
+        finish();
+      },
+      // The dev previews' win (debugWin()): the match settled as the end event would, then left.
+      win: (stars: number) => {
+        settle(true, stars);
+        finish();
+      },
+    };
+    live = me;
+    return {
+      settle,
+      /** The end screen's time, then back to the map. */
+      later: () => (timer = setTimeout(finish, END_SCREEN * 1000)),
+      /** Whether this match is still the one under way. */
+      on: () => live === me,
+    };
+  };
+
+  /** Plays the match of `c` with `rules` and shows what `result` says follows. */
+  const play = (
+    c: Conquest,
+    rules: Partial<Rules>,
+    quitNote: string,
+    result: (won: boolean, stars: number, game: TinyFps) => { c: Conquest; view: View },
+  ): void => {
+    const f = engage(c, (won, stars) => result(won, stars, game));
     const game = page.launch({
       map: rules.map,
       seed: rules.seed,
@@ -220,22 +258,66 @@ export const createConquest = (page: Page) => {
           : mapOf(mapKey(rules.map), modeOf(rules.mode), rules.seed),
       ),
     });
-    live = {
-      quit: () => {
-        settle(false);
-        finish();
-      },
-      // The dev previews' win (debugWin()): the match settled as the end event would, then left.
-      win: stars => {
-        settle(true, stars);
-        finish();
-      },
-    };
     game.on('end', () => {
-      settle(wonBy(game), game.stars());
-      timer = setTimeout(finish, END_SCREEN * 1000);
+      f.settle(wonBy(game), game.stars());
+      f.later();
     });
     game.on('quit', () => live?.quit());
+  };
+
+  /**
+   * The offensive (the user, 2026-12-20): the tactics layer (demo/rts/mount.ts) in the game's box,
+   * its chunk loaded on demand, so the conquest's carries none of it. Its room plays the match's
+   * XP as a ranked one; its end settles the stars (offensive/army.ts); a quit is a defeat.
+   */
+  const offend = (c: Conquest): void => {
+    let tactics: TacticsMatch | undefined;
+    /**
+     * Escape opens the game's pause menu, whose Quit is the defeat: the tactics grant the game a lock
+     * that never lets go (perf-probe.ts), so it is let go here. Listened to before the tactics'
+     * controls, which take the keys of their view.
+     */
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code == 'Escape' && tactics) {
+        document.exitPointerLock();
+      }
+    };
+    addEventListener('keydown', onKey, true);
+    const f = engage(
+      c,
+      (won, stars) => after(c, won, stars),
+      () => {
+        removeEventListener('keydown', onKey, true);
+        tactics?.destroy();
+        tactics = undefined;
+      },
+    );
+    const host = page.stage();
+    void import('../rts/mount').then(({ mountTactics }) => {
+      if (!f.on()) {
+        return;
+      }
+      tactics = mountTactics(host, {
+        ...offensiveOf(c, standing(loadProfile().xp).rank),
+        next: 'Back to the map in',
+        game: {
+          ranked: true,
+          perks: perksOf(c),
+          xpBonus: streakBonus(c.streak),
+          quitNote: quitNoteOf(c.pending!),
+        },
+      });
+      tactics.on('end', r => {
+        offensiveXp(r, c.streak);
+        f.settle(...offensiveResult(r));
+        f.later();
+      });
+      tactics.on('quit', () => live?.quit());
+      if (import.meta.env.DEV) {
+        // The headless flow checks end an offensive without playing it (dev server only).
+        Object.assign(globalThis, { offensive: tactics.debug });
+      }
+    });
   };
 
   /** The map: the turn replayed first after a match, then the way on to a defence waiting. */
@@ -362,12 +444,12 @@ export const createConquest = (page: Page) => {
     /** ?conquest=<screen> (dev server only): the match under way won with `stars`, as its end would settle it. */
     debugWin: (stars = 0b111) => live?.win(stars),
     /** ?conquest=<screen> (dev server only): a sample conquest to see a screen; not saved. */
-    debug: (want: View | 'defence', faction?: string) => {
+    debug: (want: View | 'defence' | 'offensive', faction?: string) => {
       const s = sample(want, faction);
       current = s.c;
       draft = s.target && s.c ? attack(s.c, s.target) : undefined;
       skill = want == 'faction' ? 2 : undefined;
-      push(want == 'defence' ? 'map' : want);
+      push(want == 'defence' ? 'map' : want == 'offensive' ? 'briefing' : want);
     },
   };
 };

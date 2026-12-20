@@ -14,7 +14,17 @@ import {
   ZONE_HOLD,
 } from '../../src/client/conquest/data';
 import { perksOf } from '../../src/client/conquest/perks';
-import { ADVICE, FOE, HEADLINE, NO_PERK, PERK_WORDS, STREAK_ADVICE } from './story';
+import {
+  ADVICE,
+  FOE,
+  HEADLINE,
+  NO_PERK,
+  OFFENSIVE_ADVICE,
+  OFFENSIVE_GOAL,
+  OFFENSIVE_NAME,
+  PERK_WORDS,
+  STREAK_ADVICE,
+} from './story';
 import type { SCENE_LABELS } from './story';
 
 export interface Briefing {
@@ -50,15 +60,17 @@ export const sceneOf = (p: Pending): BriefingScene =>
       ? 'defence'
       : p.kind;
 
-/** The advisor's line for a pending match. */
-const adviceOf = (p: Pending): string =>
-  p.mode == 'zone' || p.mode == 'assassination' || p.mode == 'escort'
-    ? ADVICE[p.mode]
-    : p.kind == 'attack'
-      ? p.enemy === undefined
-        ? ADVICE.neutral
-        : ADVICE.attack
-      : ADVICE[p.kind];
+/** The advisor's line for a pending match of the player's faction `role`. */
+const adviceOf = (p: Pending, role: number): string =>
+  p.mode == 'offensive'
+    ? OFFENSIVE_ADVICE[role]
+    : p.mode == 'zone' || p.mode == 'assassination' || p.mode == 'escort'
+      ? ADVICE[p.mode]
+      : p.kind == 'attack'
+        ? p.enemy === undefined
+          ? ADVICE.neutral
+          : ADVICE.attack
+        : ADVICE[p.kind];
 
 /** The advisor's extra line on the streak: 2 wins, 3 or 4, 5 or more; after a defeat that ended 3 or more. */
 export const streakLineOf = (c: Pick<Conquest, 'streak' | 'broke'>): string =>
@@ -84,17 +96,19 @@ const foeOf = (p: Pending): string =>
 
 /** What a match is won by, by its mode. */
 export const objectiveOf = (mode: Pending['mode']): string =>
-  mode == 'deathmatch'
-    ? `Finish first, alone: ${FRAGS} frags, or the most after ${MATCH_TIME / 60} minutes. A tie is a defeat.`
-    : mode == 'survival'
-      ? `Hold out ${SURVIVE_WAVES} waves. If all of you fall, it is a defeat.`
-      : mode == 'zone'
-        ? `Hold the zone alone for ${ZONE_HOLD} s, or longer than them when the clock runs out. A draw is a defeat.`
-        : mode == 'assassination'
-          ? 'Down their officer twice before the clock runs out. He is in gold; his guards protect him and he runs when hurt.'
-          : mode == 'escort'
-            ? 'Escort the VIP to their base. He only moves with one of you beside him; three downs or the clock and the uprising wins.'
-            : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
+  mode == 'offensive'
+    ? OFFENSIVE_GOAL
+    : mode == 'deathmatch'
+      ? `Finish first, alone: ${FRAGS} frags, or the most after ${MATCH_TIME / 60} minutes. A tie is a defeat.`
+      : mode == 'survival'
+        ? `Hold out ${SURVIVE_WAVES} waves. If all of you fall, it is a defeat.`
+        : mode == 'zone'
+          ? `Hold the zone alone for ${ZONE_HOLD} s, or longer than them when the clock runs out. A draw is a defeat.`
+          : mode == 'assassination'
+            ? 'Down their officer twice before the clock runs out. He is in gold; his guards protect him and he runs when hurt.'
+            : mode == 'escort'
+              ? 'Escort the VIP to their base. He only moves with one of you beside him; three downs or the clock and the uprising wins.'
+              : `Score ${CAPTURES} captures first, or the most after ${MATCH_TIME / 60} minutes. A draw is a defeat.`;
 
 /** The bots in words, from the room's player count (Rules.bots, the player included). */
 export const botsOf = (mode: Pending['mode'], bots: number): string =>
@@ -134,11 +148,12 @@ export const briefingOf = (c: Conquest, rank = 1): Briefing => {
     headline: HEADLINE[p.kind],
     territory: TERRITORIES.find(t => t.id == p.territory)!.name,
     region: MAPS[rules.map!].name!,
-    mode: modeName(p.mode),
+    mode: p.mode == 'offensive' ? OFFENSIVE_NAME : modeName(p.mode),
     objective: objectiveOf(p.mode),
     foe: foeOf(p),
-    bots: botsOf(p.mode, rules.bots!),
-    advice: [adviceOf(p), streakLineOf(c)].filter(Boolean).join(' '),
+    // The offensive's foes are the rival's squads (offensive/army.ts), drawn at the deploy.
+    bots: p.mode == 'offensive' ? 'Squads against squads' : botsOf(p.mode, rules.bots!),
+    advice: [adviceOf(p, c.role), streakLineOf(c)].filter(Boolean).join(' '),
     stake: stakeOf(c, p),
     bonuses: bonusesOf(c),
     // As the room ranks him (room/champion.ts).

@@ -180,6 +180,10 @@ const overlay = (): Overlay => {
     ack: ackOf(),
     box: control.drag(),
     face: control.face(),
+    places: sel?.ids.flatMap(id => {
+      const o = tactics.alive(id) && room.orders.get(id);
+      return o ? [o.to] : [];
+    }),
     cursor: control.cursor(),
   };
 };

@@ -75,6 +75,8 @@ export interface Overlay {
   ack?: { kind: 'move' | 'attack'; at: Vec3; t: number };
   /** The facing arrow of a right drag, CSS pixels: from the move's spot the way it is to face. */
   face?: [number, number, number, number];
+  /** The selected squad's places (its fighters' orders): its formation or its cover, on the ground. */
+  places?: readonly Vec3[];
   /** Our cursor, CSS pixels, drawn over everything. */
   cursor?: { at: [number, number]; kind: CursorKind };
   /** The selection box being dragged, CSS pixels. */
@@ -217,6 +219,16 @@ export const createMarks = (
         return s && [s[0] / MARK_PX, s[1] / MARK_PX];
       };
       overlay?.points.forEach((p, k) => point(to, p, k));
+      for (const v of overlay?.places ?? []) {
+        const s = to(v[0], v[1] + 0.05, v[2]);
+        if (s) {
+          const [x, y] = [Math.round(s[0] / MARK_PX), Math.round(s[1] / MARK_PX)];
+          pen.fillStyle = OUTLINE;
+          pen.fillRect(x - 2, y - 2, 4, 4);
+          pen.fillStyle = MOVE_ACK;
+          pen.fillRect(x - 1, y - 1, 2, 2);
+        }
+      }
       const ack = overlay?.ack;
       if (ack?.kind === 'move') {
         const r = ACK_R0 + (ACK_R1 - ACK_R0) * ack.t;

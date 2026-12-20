@@ -361,5 +361,9 @@ export const createControl = (o: {
     drag: () => drag,
     /** The facing arrow of a right drag under way, CSS pixels. */
     face: () => face,
+    /** For the picture script: shows a facing arrow (undefined: none), CSS pixels. */
+    showFace: (f?: [number, number, number, number]) => {
+      face = f;
+    },
   };
 };

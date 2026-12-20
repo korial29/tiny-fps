@@ -157,7 +157,9 @@ export const ordersOf = (
     if (c.kind === 'hold') {
       const p = alive(id)!;
       const low = c.low?.has(id) ? { crouch: true } : {};
-      out.set(id, { to: c.spots.get(id) ?? [p.x, p.y, p.z], ...stance, ...low });
+      // In cover or stopped, it fires from where it is and never runs after an enemy.
+      const keep = c.why === 'cover' || c.why === 'stop' ? {} : stance;
+      out.set(id, { to: c.spots.get(id) ?? [p.x, p.y, p.z], ...keep, ...low });
       return;
     }
     const at: Vec3 | undefined = c.kind === 'follow' ? lead && [lead.x, lead.y, lead.z] : c.at;

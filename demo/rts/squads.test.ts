@@ -112,3 +112,23 @@ describe('regroup', () => {
     ).toBe(sq.command);
   });
 });
+
+describe('a hold in cover or stopped', () => {
+  it('never chases, aggressive as the squad may be', () => {
+    const [sq] = squadsOf(players, undefined);
+    const spots = new Map(
+      sq.ids.map(id => [
+        id,
+        [alive(id)!.x, alive(id)!.y, alive(id)!.z] as [number, number, number],
+      ]),
+    );
+    for (const why of ['cover', 'stop'] as const) {
+      sq.command = { kind: 'hold', spots, why, low: new Set([sq.ids[0]]) };
+      const o = ordersOf(world, sq, alive);
+      expect(o.get(sq.ids[1])).not.toHaveProperty('chase');
+      expect(o.get(sq.ids[0])!.crouch).toBe(true);
+    }
+    sq.command = { kind: 'hold', spots, why: 'hold' };
+    expect(ordersOf(world, sq, alive).get(sq.ids[1])).toMatchObject({ chase: true });
+  });
+});

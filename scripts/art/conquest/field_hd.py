@@ -93,7 +93,7 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
         col[k] = FIXED_RGB[idx[k]] / 255
     else:
         col[k] = ramp(t, plates)[k]
-    if face and hh >= 70 and not silhouette:
+    if face and hh >= (70 if face is True else face) and not silhouette:  # `face`: True, or the least height for one
         heads(col, fix, m, kind, flip, hh)
     side = 1 if dx >= 0 else -1
     up = -1 if dy < 0 else 0

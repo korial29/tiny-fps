@@ -6,10 +6,12 @@ import {
   FRAMES,
   FW,
   GLOW,
+  IRIS,
   LOOK,
   MORE,
   PALETTE,
   RIM,
+  SIZES,
   SKIN_HI,
   frame,
 } from './constants';
@@ -35,6 +37,10 @@ describe('the face in the HUD', () => {
     expect(sprite(7)).toBe(sprite(7));
   });
 
+  it('gives the man green irises: his ahead frame at full health has an iris pixel', () => {
+    expect(sprite(frame(0, EXPR.AHEAD)).some(c => c == IRIS)).toBe(true);
+  });
+
   it('is lit: the man looking ahead has a rim light on his far side and a highlight on his near side', () => {
     const p = sprite(frame(0, EXPR.AHEAD));
     const at = (c: number) => [...p.keys()].filter(i => p[i] == c).map(i => i % FW);
@@ -42,6 +48,28 @@ describe('the face in the HUD', () => {
     expect(at(RIM).length).toBeGreaterThan(0);
     expect(Math.min(...at(RIM))).toBeGreaterThan(Math.min(...at(SKIN_HI)));
     expect(sprite(0, LOOK.XENO).some(c => c == RIM)).toBe(true);
+  });
+
+  it('draws the xenomorph finer, 36 by 44, its cheek plates ribbed (the user, 2026-12-20)', () => {
+    const [w, h] = SIZES[LOOK.XENO];
+    expect([w, h]).toEqual([36, 44]);
+    for (let n = 0; n < FRAMES; n++) {
+      expect(sprite(n, LOOK.XENO)).toHaveLength(w * h);
+    }
+    // The top rib on its lit cheek, an outline under a catch of light.
+    const rest = sprite(frame(0, EXPR.AHEAD), LOOK.XENO);
+    expect([rest[20 * w + 8], rest[21 * w + 8]]).toEqual([44, 1]);
+  });
+
+  it('draws the Hunter finer, 36 by 44, his fangs in the mouth at rest (the user, 2026-12-20)', () => {
+    const [w, h] = SIZES[LOOK.HUNTER];
+    expect([w, h]).toEqual([36, 44]);
+    expect(SIZES[LOOK.MAN]).toEqual([FW, FH]);
+    for (let n = 0; n < FRAMES; n++) {
+      expect(sprite(n, LOOK.HUNTER)).toHaveLength(w * h);
+    }
+    // The tip of his left canine over the lower lip, bone white.
+    expect(sprite(frame(0, EXPR.AHEAD), LOOK.HUNTER)[32 * w + 15]).toBe(6);
   });
 
   it('is a face: an opaque head with a clear margin round it, two eyes and a mouth', () => {

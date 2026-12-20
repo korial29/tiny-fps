@@ -1,7 +1,7 @@
 import { ROLE, roleOf } from '../../shared/kit';
 import type { PlayerInfo, PlayerState } from '../../shared/types';
 import type { build } from '../../shared/world';
-import { FH, FW, GLOW, LOOK, PALETTE } from '../face/constants';
+import { GLOW, LOOK, PALETTE, SIZES } from '../face/constants';
 import { sprite } from '../face/sprite';
 import { pixelsOf } from '../hud/comm';
 import { COMM } from '../hud/format';
@@ -50,11 +50,11 @@ export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
   /** The Hunter's face: his mask's sprite, no portrait (a 2D canvas, cheap in any frame). */
   const mask = (key: string) => {
     const face = document.createElement('canvas');
-    face.width = FW;
-    face.height = FH;
+    const [w, h] = SIZES[LOOK.HUNTER];
+    [face.width, face.height] = [w, h];
     const g = face.getContext('2d');
     if (g) {
-      const image = g.createImageData(FW, FH);
+      const image = g.createImageData(w, h);
       const pixels = new Uint32Array(image.data.buffer);
       sprite(GLOW, LOOK.HUNTER).forEach((c, i) => (pixels[i] = PALETTE[c]));
       g.putImageData(image, 0, 0);

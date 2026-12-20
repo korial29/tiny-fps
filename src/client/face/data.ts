@@ -18,14 +18,54 @@ export const BEAST_W = 8.6;
 export const BEAST_DOME_TO = 12;
 export const BEAST_DOME_Y = 11.5;
 export const BEAST_DOME_H = 10.5;
+/** The xenomorph drawn at 36 by 44, this many pixels a design pixel (the user, 2026-12-20). */
+export const BEAST_SCALE = 1.5;
+/**
+ * Its inner jaw thrust out of the mouth on an ouch, a rage and the shout, in pixels (the user,
+ * 2026-12-20: a small second mouth with its own lip and tiny teeth, not a pale blob): k the
+ * outline, l its lip of chitin, t a tooth, m the mouth, c its chin.
+ */
+export const BEAST_INNER = ['.kkkkk.', 'klllllk', 'ktmtmtk', 'kmmmmmk', 'kccccck', '.kkkkk.'];
 export const SNOUT = 5.4;
 export const SNOUT_LEN = 15;
-/** The Hunter's head: this half wide, a dome round this row and this half high; his mandibles flared this wide; his chin narrowing this much a row past its first. */
+/** The Hunter's head: this half wide, a dome round this row and this half high; his chin narrowing this much a row past its first. */
 export const HUNTER_W = 6.5;
 export const HUNTER_DOME_Y = 12;
 export const HUNTER_DOME_H = 9;
-export const MANDIBLES = 8.5;
 export const CHIN_NARROW = 0.5;
+/**
+ * The Hunter drawn finer (the user, 2026-12-20: "le 36x44 est parfait"): his face in the 24 by 29
+ * design's coordinates (a pixel's centre at its integer index), drawn this many pixels a design
+ * pixel, 36 by 44, shown twice over in the HUD's box.
+ */
+export const HUNTER_SCALE = 1.5;
+/** His dreadlocks, three a side: the column, the first and last row, the rows of a copper band. */
+export const HUNTER_DREADS: [number, number, number, number[]][] = [
+  [1, 8, 27, [18]],
+  [3, 6, 28, [13]],
+  [5, 8, 25, []],
+];
+/** The spikes of his crown, left half mirrored: the tip's column and row, the base's row, half the base's width. */
+export const HUNTER_SPIKES: [number, number, number, number][] = [
+  [11.5, -0.4, 8.0, 2.2],
+  [7.6, 2.4, 8.0, 1.8],
+  [4.5, 4.4, 8.5, 1.6],
+  [2.6, 6.2, 8.8, 1.2],
+];
+/** His open mouth's fangs (the user, 2026-12-19: no mandibles, fangs in the mouth): the column and length of each, upper and lower. */
+export const HUNTER_FANGS_UP: [number, number][] = [
+  [8.9, 2.2],
+  [10.1, 1.3],
+  [11.5, 1.0],
+  [12.9, 1.3],
+  [14.1, 2.2],
+];
+export const HUNTER_FANGS_DOWN: [number, number][] = [
+  [9.3, 1.6],
+  [10.8, 1.0],
+  [12.2, 1.0],
+  [13.7, 1.6],
+];
 /**
  * The mood: a hit from nearer ahead than this (the side's share) enrages, and shows this long; a
  * grin, this long; the eyes glance somewhere new after this long, and up to this much longer.

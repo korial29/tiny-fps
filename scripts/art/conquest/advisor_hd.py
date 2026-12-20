@@ -287,13 +287,14 @@ def human_head(c, hd, light, skin, lips, jaw=0.74, soft=1.0, shape_extra=None, r
 
 
 def face_marks(c, hd, light, skin, iris, brow, lash='#100808', white='#ddd4cc', look=(0.0, 0.0), eye_w=0.3,
-               eye_h=0.075, squint=0.0, brow_k=0.85, brow_arch=0.04, brow_thick=1.0, key_side=-1, frown=0.0, even=0.0):
+               eye_h=0.075, squint=0.0, brow_k=0.85, brow_arch=0.04, brow_thick=1.0, key_side=-1, frown=0.0, even=0.0, eye_f=0.36):
     """The eyes, brows and nostrils over a painted head: each eye `eye_w` of the face wide,
     `eye_h` of its height open, the lids, the iris (`look`: across in half widths, then down in pixels)
     its catchlight on the key's side; the brows in `brow`; the nostrils' shade. `even` (0..1) takes
-    back that much of the far eye's foreshortening, so both eyes read the same size."""
+    back that much of the far eye's foreshortening, so both eyes read the same size; `eye_f` is
+    where the eyes' middles sit across the face."""
     for s in (-1, 1):
-        (ex, ey), fs = hd.at(s * 0.36, 0.02)
+        (ex, ey), fs = hd.at(s * eye_f, 0.02)
         if fs < 0.25:
             continue
         fs = fs + (1 - fs) * even

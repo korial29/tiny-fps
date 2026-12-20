@@ -32,12 +32,12 @@ describe('Unstick', () => {
     expect(go(u, [0, 0, -48], 7 * STUCK, false)).toBe('go');
   });
 
-  it('walks a detour till it is reached, then replans; a new goal starts afresh', () => {
+  it('walks a detour till it is reached, then goes on; a new goal starts afresh', () => {
     const u = new Unstick();
     go(u, [0, 0, 0], 0, false);
     u.aside([5, 0, 0], 10);
     expect(go(u, [2, 0, 0], 20, false)).toBe('go');
-    expect(go(u, [4.5, 0, 0], 30, false)).toBe('replan');
+    expect(go(u, [4.5, 0, 0], 30, false)).toBe('go');
     expect(u.detour).toBeUndefined();
     expect(go(u, [4.5, 0, 0], 31, false, [40, 0, 0])).toBe('new');
   });
@@ -61,5 +61,31 @@ describe('Unstick on a way that leads off first', () => {
     for (let t = 1; t < 3 * STUCK; t++) {
       expect(u.step([0, 0, t / 20], 60 - t / 20, goal, t, false)).not.toBe('replan');
     }
+  });
+});
+
+describe('Unstick on a new way', () => {
+  it('starts the count afresh when the way is planned again, longer than the last', () => {
+    const u = new Unstick();
+    u.step([0, 0, 0], 50, goal, 0, false, 0);
+    // Planned at tick 5: 80 m along the way, never a metre under the first 50.
+    for (let t = 5; t < 3 * STUCK; t++) {
+      expect(u.step([0, 0, -t / 30], 80 - t / 30, goal, t, false, 5)).not.toBe('replan');
+    }
+  });
+});
+
+describe('Unstick on a way that goes back and comes again', () => {
+  it('detours on the second time it is held at the same spot, though it gained on the way back to it', () => {
+    const u = new Unstick();
+    u.step([0, 0, 0], 100, goal, 0, false, 0);
+    expect(u.step([0, 0, 0], 100, goal, STUCK + 1, false, 0)).toBe('replan');
+    // Its new way starts back at the entry, 110 m, and gains up to the same spot.
+    let t = STUCK + 2;
+    u.step([0, 0, 0], 110, goal, t, false, t);
+    for (let m = 109; m >= 100; m--) {
+      expect(u.step([0, 0, 0], m, goal, ++t, false, STUCK + 2)).toBe('go');
+    }
+    expect(u.step([0, 0, 0], 100, goal, t + STUCK + 1, false, STUCK + 2)).toBe('detour');
   });
 });

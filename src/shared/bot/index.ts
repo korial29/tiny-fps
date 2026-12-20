@@ -161,8 +161,9 @@ export class Bot extends BotBoss {
   }
 
   /**
-   * An ordered bot's goal, or a detour point beside its way while it walks round what holds it
-   * (unstick.ts); a stuck bot plans afresh by another route. The goal as is without an order.
+   * An ordered bot's watch on its progress (unstick.ts): stuck once, it plans its way afresh by
+   * another route;
+   * twice, it steps aside of what holds it before it goes on. The goal as is. The goal as is without an order.
    */
   private unstuck(s: Sight, goal: Vec3, t: number): Vec3 {
     if (!s.order) {
@@ -170,24 +171,38 @@ export class Bot extends BotBoss {
       return goal;
     }
     const p = s.me.state;
-    const u = this.progress.step(at(p), this.left(p, goal), goal, t, this.foe >= 0);
+    // Off the floor (a leap, a climb, the water) or fighting, it is not stuck; each plan starts the
+    // count afresh, its way being longer or shorter than the last.
+    const busy = this.foe >= 0 || !p.ground;
+    const u = this.progress.step(at(p), this.left(p, goal), goal, t, busy, this.planned);
     if (u === 'new') {
       this.reroute = 0;
     } else if (u === 'replan') {
       this.reroute++;
       this.goal = undefined;
-    } else if (u === 'detour') {
+    } else if (u === 'detour' && this.goal) {
+      // Square to the way's next point, not the goal's: the block stands on the way.
+      const next = this.steps[this.step]?.to ?? goal;
       const nav = navOf(s.world, this.climbs);
-      const side = this.reroute % 2 ? 1 : -1;
-      const spot = asides(at(p), goal, side)
+      const side = this.progress.detours % 2 ? 1 : -1;
+      const spot = asides(at(p), next, side)
         .map(v => ashore(nav, s.world, v))
         .find(v => !!v && Math.abs(v[1] - p.y) < 1.5 && flat(v[0], v[2], p.x, p.z) > 3);
       if (spot) {
+        // It walks there, then on with its way: a fresh one from beside the block would lead
+        // back to the leg's start and the block again. A level leg becomes a walk to its end,
+        // straight from the side.
         this.progress.aside(spot, t);
-        this.goal = undefined;
+        const st = this.steps[this.step];
+        if (st?.leg?.k === 'go') {
+          this.steps[this.step] = { to: st.to };
+        }
+        this.steps.splice(this.step, 0, { to: spot });
+        this.best = Infinity;
+        this.better = this.ticks;
       }
     }
-    return this.progress.detour ?? goal;
+    return goal;
   }
 
   /** Metres along its planned way still ahead of a bot at `p`; as the crow flies without one. */

@@ -19,15 +19,17 @@ export const DETOURS = [5, 4, 6] as const;
 export const REACHED = 1.5;
 
 /**
- * What a stuck ordered bot does: the first time, it plans its way afresh by another route
- * ('replan'); the second time in a row, it walks to a point DETOURS to the side ('detour') before
- * planning its way again from there. 'new': a new goal, the count starts afresh.
+ * What a stuck ordered bot does: the first time, it plans its way afresh ('replan', by the
+ * next route); the second time in a row, it walks to a point DETOURS to the side ('detour') and goes on
+ * with its way from there. 'new': a new goal, the count starts afresh.
  */
 export type Unstuck = 'go' | 'new' | 'replan' | 'detour';
 
 export class Unstick {
   /** Stuck windows in a row, without progress between them. */
   fails = 0;
+  /** Detours taken: each goes to the other side from the last. */
+  detours = 0;
   /** The point to the side it walks to. */
   detour?: Vec3;
   /** The tick it gives the detour up. */
@@ -35,30 +37,40 @@ export class Unstick {
   private aim?: Vec3;
   private best = Infinity;
   private since = 0;
+  private planned = 0;
+  /** The way left where it was last stuck: only progress past it clears the fails. */
+  private mark = Infinity;
 
   /**
    * One think of a bot at `at` going to `goal` at tick `t`, `left` metres along its way from it
-   * (its way may first lead off from the goal: a run-up, a roof's way down); `busy` while it fights.
+   * (its way may first lead off from the goal: a run-up, a roof's way down); `busy` while it fights
+   * or is off the floor; `planned` the tick its way was planned (a new way starts the count afresh).
    */
-  step(at: Vec3, left: number, goal: Vec3, t: number, busy: boolean): Unstuck {
+  step(at: Vec3, left: number, goal: Vec3, t: number, busy: boolean, planned = 0): Unstuck {
+    if (planned !== this.planned) {
+      this.planned = planned;
+      this.restart(left, goal, t);
+    }
     if (this.detour) {
       if (flat(at[0], at[2], this.detour[0], this.detour[2]) < REACHED || t > this.till) {
         this.detour = undefined;
         this.restart(left, goal, t);
-        return 'replan';
+        return 'go';
       }
       return 'go';
     }
     const d = left;
     if (!this.aim || flat(goal[0], goal[2], this.aim[0], this.aim[2]) > MOVED) {
       this.fails = 0;
+      this.mark = Infinity;
       this.restart(d, goal, t);
       return 'new';
     }
     const gained = d < this.best - GAIN;
     if (busy || flat(at[0], at[2], goal[0], goal[2]) < THERE || gained) {
-      if (gained && !busy) {
+      if (gained && !busy && d < this.mark - GAIN) {
         this.fails = 0;
+        this.mark = Infinity;
       }
       this.restart(d, goal, t);
       return 'go';
@@ -67,15 +79,18 @@ export class Unstick {
       return 'go';
     }
     this.fails++;
+    this.mark = d;
     this.restart(d, goal, t);
     return this.fails >= 2 ? 'detour' : 'replan';
   }
 
-  /** Walks to `p` till it is reached or STUCK ticks pass, then plans afresh. */
+  /** Walks to `p` till it is reached or STUCK ticks pass: the count waits meanwhile. */
   aside(p: Vec3, t: number): void {
     this.detour = p;
+    this.detours++;
     this.till = t + STUCK;
     this.fails = 0;
+    this.mark = Infinity;
   }
 
   private restart(left: number, goal: Vec3, t: number): void {

@@ -97,6 +97,9 @@ export interface Ground {
   covers: Vec3[];
 }
 
+/** Ticks at its bunker spot with nobody in sight before a red gun goes in at him (a door, the hatch). */
+export const BLIND = 180;
+
 /** What a spot in front of the slit costs over a flank, in metres: the brief's "not in front of the slit". */
 export const SLIT = 12;
 

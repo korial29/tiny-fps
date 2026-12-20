@@ -4,7 +4,7 @@
 // within the keys his phase leaves him (bossKeys()); his real fight is step 2's.
 import { DOWN_TICKS } from '../constants/guns';
 import { lairOf } from '../boss';
-import { ATTACKERS, BOSS_ROLE, BUNKER_ROCKETS, DICTATOR, PHASE } from '../boss/data';
+import { ATTACKERS, BOSS_ROLE, BUNKER_ROCKETS, DICTATOR, OFF_SEAT, PHASE } from '../boss/data';
 import { norm } from '../physics/maths';
 import { rankFrom } from '../rank/ladder';
 import { KEY } from '../types';
@@ -14,6 +14,9 @@ import type { Player } from './shared';
 
 /** The keys he keeps in his bunker: he stays in it, and loads and fires his rockets. */
 const BUNKER_KEYS = KEY.FIRE | KEY.SPECIAL;
+
+/** Thrown off his bunker seat (OFF_SEAT), he walks back to it: no jump, dash nor sprint. */
+const WALK_KEYS = KEY.FORWARD | KEY.BACK | KEY.LEFT | KEY.RIGHT;
 
 /** Every weapon out of his hands, as at a down: the throne's empty hands. */
 const UNARMED: Partial<PlayerState> = {
@@ -187,12 +190,14 @@ export const bossKeys = (room: Room, p: Player, keys: number): number => {
   if (!throne || throne.boss !== p.info.id) {
     return keys;
   }
-  // On his throne he watches; in his bunker he stays and fires; in the arena he fights as he likes.
-  return throne.phase === PHASE.THRONE
-    ? 0
-    : throne.phase === PHASE.BUNKER
-      ? keys & BUNKER_KEYS
-      : keys;
+  // On his throne he watches; in his bunker he stays and fires, and walks back to his seat when
+  // thrown off it; in the arena he fights as he likes.
+  if (throne.phase !== PHASE.BUNKER) {
+    return throne.phase === PHASE.THRONE ? 0 : keys;
+  }
+  const [x, , z] = lairOf(room.mapName, room.world.def).bunker;
+  const off = Math.hypot(p.state.x - x, p.state.z - z) > OFF_SEAT;
+  return keys & (off ? BUNKER_KEYS | WALK_KEYS : BUNKER_KEYS);
 };
 
 /**

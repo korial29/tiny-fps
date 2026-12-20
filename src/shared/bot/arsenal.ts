@@ -81,6 +81,8 @@ export interface Arm {
   has: (p: PlayerState, d: number) => boolean;
   /** What its SPECIAL or its wind-up lobs leaves at this speed, m/s: the look goes up by its fall. */
   lobs?: number;
+  /** Metres over his feet it aims at, for what bursts round him (the rocket's blast): else his chest or head. */
+  feet?: number;
   /** Whether each pull is a shot, the pistol's taps: the bot lets one through each GUN_COOLDOWN (paced()). */
   taps?: boolean;
   /** The trigger's keys this tick. */
@@ -276,6 +278,8 @@ export const launcher = (volley: number): Arm => ({
   near: 0,
   far: ROCKET_RANGE,
   speed: ROCKET_SPEED,
+  // At his feet: a rocket that misses him bursts on the floor by him, its blast round him.
+  feet: 0.2,
   has: p => (p.rockets ?? -1) > 0,
   pull: ({ p, ready }) => (ready && (p.tubes ?? 0) < volley ? FIRE : 0),
 });

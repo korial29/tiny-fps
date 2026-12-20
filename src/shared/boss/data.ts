@@ -44,6 +44,12 @@ export const BOSS_DOWNS = 1;
  */
 export const BOSS_TIME = 600;
 
+/**
+ * Metres off his bunker seat past which he walks back to it (room/boss.ts bossKeys(), bot/boss/):
+ * a blast or a lock's knock throws him, and from off it the doors and the hatch no longer see him.
+ */
+export const OFF_SEAT = 0.75;
+
 /** The rockets he carries in his bunker, given again each tick: he never runs out. */
 export const BUNKER_ROCKETS = 24;
 

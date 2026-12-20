@@ -5,7 +5,7 @@
 // bots spread round him, blades behind him, guns at 6 to 15 m. Phase 3, he holds his bunker and
 // leads his rockets at the reds bunched or in sight; red's guns flank it (a door, the roof by the
 // hatch, the slit's angles last) and take cover when hit, its blades go in by the doors.
-import { ATTACKERS, DICTATOR, PHASE } from '../../boss/data';
+import { ATTACKERS, DICTATOR, OFF_SEAT, PHASE } from '../../boss/data';
 import type { Seat } from '../../boss/data';
 import type { Vec3 } from '../../nav';
 import { launcher } from '../arsenal';
@@ -34,6 +34,7 @@ import {
 } from '.';
 import type { BossSight } from '.';
 import {
+  BLIND,
   BUNKER_LEAD,
   COVER_TICKS,
   HATCH_IN,
@@ -68,6 +69,9 @@ export class BotBoss extends BotLand {
   private coverTill = 0;
 
   private hpWas = -1;
+
+  /** Red at its bunker spot: ticks it has seen nobody to fight there. */
+  private blind = 0;
 
   /** The Dictator's katana: his last lunge, dash and arc, and his combo (duelKeys()). */
   private blade = blade();
@@ -123,8 +127,16 @@ export class BotBoss extends BotLand {
       this.why = 'cover';
       return cover;
     }
+    const spot = flanksOf(reds, b.ground).get(me.id);
+    // At its spot with him out of sight (thrown off his seat) BLIND ticks, it goes in at him.
+    const there = !!spot && flat(p.x, p.z, spot[0], spot[2]) < POST_AT;
+    this.blind = there && this.foe < 0 ? this.blind + 1 : there ? 0 : this.blind;
+    if (!spot || this.blind > BLIND) {
+      this.why = 'storm';
+      return stormOf(me, seat(b.lair.bunker), him, b.ground, this.climbs);
+    }
     this.why = 'flank';
-    return flanksOf(reds, b.ground).get(me.id) ?? at(him.state);
+    return spot;
   }
 
   /**
@@ -145,6 +157,16 @@ export class BotBoss extends BotLand {
     }
     this.look = this.aim = toward(p.x, p.z, x, z);
     return { keys: FORWARD, yaw: this.aim, pitch: 0 };
+  }
+
+  /** Thrown off his bunker seat, he walks back to it before he fires again. */
+  protected flees(s: Sight): boolean {
+    const b = s.boss;
+    if (b?.boss !== s.me.id || b.phase !== PHASE.BUNKER) {
+      return super.flees(s);
+    }
+    const [x, , z] = b.lair.bunker;
+    return flat(s.me.state.x, s.me.state.z, x, z) > OFF_SEAT;
   }
 
   /**

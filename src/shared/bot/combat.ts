@@ -336,7 +336,9 @@ export class BotCombat extends BotMove {
     const pace = arm.paceAt?.(Math.hypot(d, q.y - p.y)) ?? arm.speed;
     const lead = blade || !pace ? 0 : (this.leadOf(s) * d) / pace;
     // At his chest, or Persona.head of its shots at his head (the user, 2026-12-09).
-    const up = heads(this.id, p.shots, this.persona.head) ? HEAD_AIM * tallOf(q) : aimedAt(q, 1.1);
+    const up =
+      arm.feet ??
+      (heads(this.id, p.shots, this.persona.head) ? HEAD_AIM * tallOf(q) : aimedAt(q, 1.1));
     const [tx, ty, tz] = [q.x + v[0] * lead, q.y + up + v[1] * lead, q.z + v[2] * lead];
     // The aim wanders about him, never still on him, the more as he crosses its view or it moves.
     const [ux, uz] = [(q.x - p.x) / Math.max(d, 0.1), (q.z - p.z) / Math.max(d, 0.1)];

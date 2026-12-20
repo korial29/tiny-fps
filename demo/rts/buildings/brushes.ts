@@ -16,13 +16,14 @@ import {
   ROOF,
   SOCK_POST,
   SHED,
-  STACK,
+  STACKS,
   STEP_RISE,
   STEP_RUN,
   STEP_X0,
   STEP_X1,
   TANK,
   TRANSFORMERS,
+  YARD,
 } from './data';
 import type { Box } from './data';
 
@@ -53,8 +54,9 @@ export const boxes = (): Box[] => [
   CABINET,
   GENSET_ON,
   GENSET_OUT,
-  STACK,
+  ...STACKS,
   ...TRANSFORMERS,
+  ...YARD,
   DECK,
   ...steps(),
   TANK,

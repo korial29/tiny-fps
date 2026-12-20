@@ -21,78 +21,114 @@ export type Box = [lo: Vec3, hi: Vec3];
 export const [ROOF, DAIS, MAT] = [21.2, 17.2, 17.3];
 
 /**
- * The points' middles (data.ts POINTS reads them), red's approach first: A's and C's at x 51, the
- * middle of the roof east of the route's lane, mirrored in z; C's on the pad's deck. B's on the mat
- * at x 49, between the generator and the transformers.
+ * The points' middles (data.ts POINTS reads them), red's approach first: A's and C's at x 53, east
+ * of the route's lane, mirrored in z (A's at the hut's corner, between it and the mast; C's on the
+ * pad's deck). B's on the mat at x 49, before the generator's end under the canopy.
  */
-export const RELAY_AT: Vec3 = [51, ROOF, 174];
+export const RELAY_AT: Vec3 = [53, ROOF, 176];
 export const PLANT_AT: Vec3 = [49, MAT, 120];
-/** The pad's deck: 8 m (x, the lane and the crate at x 56 either side) by 10 m, 0.9 m over the roof, three steps of 0.3 (STEP_H 0.5) each end. */
+/**
+ * The pad's deck: 8 m across x (the lane at x 45.5 and the crate at x 56 either side: no more room)
+ * by 12 m, 0.9 m over the roof, three steps of 0.3 (STEP_H 0.5) at each end. The H in its middle.
+ */
 export const DECK: Box = [
-  [47, ROOF, 61],
-  [55, ROOF + 0.9, 71],
+  [47, ROOF, 60],
+  [55, ROOF + 0.9, 72],
 ];
-export const PAD_AT: Vec3 = [51, DECK[1][1], 66];
+export const PAD_AT: Vec3 = [53, DECK[1][1], 64];
+export const PAD_MARK: Vec3 = [51, DECK[1][1], 66];
 
 // ---- A, the radio relay.
 
-/** The mast's concrete footing (drawn), and its brush: the footing's box, 10 m high. */
+/**
+ * The mast (pass 2, the main session: a landmark from 70 m up, not a prop): 14 m on a footing
+ * 2.6 m square in the roof's free north-east part (x 47.5..64, z 175..182, past the crates), its
+ * brush the footing's box, 14 m high.
+ */
 export const PLINTH: Box = [
-  [52.5, ROOF, 176.3],
-  [54.7, ROOF + 0.35, 178.5],
+  [55.1, ROOF, 177.1],
+  [57.7, ROOF + 0.4, 179.7],
 ];
 export const MAST: Box = [
-  [52.5, ROOF, 176.3],
-  [54.7, ROOF + 12, 178.5],
+  [55.1, ROOF, 177.1],
+  [57.7, ROOF + 14, 179.7],
 ];
 /** The lattice's half width at its feet and at its top, its bays (an X on each face of each). */
-export const [MAST_FOOT, MAST_TOP, BAYS] = [0.95, 0.32, 6];
+export const [MAST_FOOT, MAST_TOP, BAYS] = [1.2, 0.4, 7];
 /** The legs' and the braces' radii: thick enough not to shimmer from 70 m up (a pixel ~0.15 m). */
-export const [LEG_R, BRACE_R] = [0.09, 0.06];
+export const [LEG_R, BRACE_R] = [0.13, 0.08];
 /**
- * The dishes: height over the roof, radius, yaw (0 faces -z, toward the middle; -PI/2 faces +x),
- * each tipped up 15° so its white face shows to the tactics camera over it.
+ * The dishes, about twice pass 1's: height over the roof, radius, yaw (0 faces -z, toward the
+ * middle; PI faces +z, the roof's edge; -PI/2 faces +x, the street), each facing out of the side it
+ * hangs on, tipped up 15° so its white face shows to the tactics camera over it.
  */
 export const DISHES: [y: number, r: number, yaw: number][] = [
-  [7.4, 1.0, 0],
-  [9.6, 0.8, -Math.PI / 2],
-  [5.4, 0.7, Math.PI / 2],
+  [10.2, 1.9, Math.PI],
+  [7.8, 1.7, -Math.PI / 2],
+  [12.3, 1.3, 0],
 ];
 export const DISH_TIP = (15 * Math.PI) / 180;
-/** The equipment shed: walls 2.6 m high under a roof 0.2 thick overhanging 0.15 (its brush). */
+/**
+ * The equipment hut: 5.4 m by 4 m, walls 3 m high under a roof 0.2 thick overhanging 0.15 (its
+ * brush), west of the mast, east of the route's lane.
+ */
 export const SHED: Box = [
-  [47.6, ROOF, 175],
-  [51.2, ROOF + 2.8, 178.4],
+  [47.8, ROOF, 176.6],
+  [53.2, ROOF + 3.2, 180.6],
 ];
 export const SHED_EAVE = 0.15;
 /** The battery cabinet against the footing's -z face. */
 export const CABINET: Box = [
-  [52.9, ROOF, 175.5],
-  [54.3, ROOF + 1.3, 176.3],
+  [55.6, ROOF, 176.3],
+  [57.2, ROOF + 1.3, 177.1],
 ];
 
 // ---- B, the generator.
 
 /**
- * The generator: 6 m long out of the canopy (x to 52.2) over the dais's east edge (x 54), where a
- * steel frame carries it from the plaza (top 15), so the tactics camera sees most of it; 2.3 m
- * high, 2 m under the canopy. Two brushes: on the dais, and the frame's from the plaza up.
+ * The generator (pass 2, the main session: the central point, bigger than A's hut, read from 70 m
+ * up): 9 m long, from under the canopy (x to 52.2) out over the dais's east edge (x 54) above the
+ * plaza (top 15), where a steel frame carries it, so most of it shows to the tactics camera; 4 m
+ * wide (the plaza's planters at z 114..117 and 123..126 stand 1 m off), 3 m high, 1.3 m under the
+ * canopy. Two brushes: on the dais, and the frame's from the plaza up.
  */
 export const PLAZA = 15;
 export const GENSET: Box = [
-  [50.6, DAIS, 118],
-  [56.6, DAIS + 2.3, 122],
+  [50.5, DAIS, 118],
+  [59.5, DAIS + 3, 122],
 ];
 export const GENSET_ON: Box = [GENSET[0], [54, GENSET[1][1], GENSET[1][2]]];
 export const GENSET_OUT: Box = [[54, PLAZA, GENSET[0][2]], GENSET[1]];
-/** Its exhaust stack at the far end, up past the canopy's top (21.9). */
-export const STACK: Box = [
-  [55.7, DAIS + 2.3, 121.0],
-  [56.14, 23.6, 121.44],
+/** Its two exhaust stacks at the far end, mirrored across z = 120, up to 25 m. */
+export const STACKS: Box[] = [
+  [
+    [58.4, DAIS + 3, 118.55],
+    [58.9, 25, 119.05],
+  ],
+  [
+    [58.4, DAIS + 3, 120.95],
+    [58.9, 25, 121.45],
+  ],
+];
+/** Its fans on the roof (x, radius), along its middle line. */
+export const FANS: [x: number, r: number][] = [
+  [54.6, 0.85],
+  [56.6, 0.85],
+];
+/** The transformer yard on the plaza east of the dais, mirrored across z = 120, 1.5 m off the planters. */
+export const YARD: Box[] = [
+  [
+    [55, PLAZA, 108.5],
+    [59, PLAZA + 2.4, 112.5],
+  ],
+  [
+    [55, PLAZA, 127.5],
+    [59, PLAZA + 2.4, 131.5],
+  ],
 ];
 /** The canopy's roof (layout.ts): its outline, where the holder's colour runs round its edge. */
 export const CANOPY: [x0: number, z0: number, x1: number, z1: number] = [34.6, 112.6, 52.2, 127.4];
-/** The two transformer cabinets on the mat, mirrored across z = 120. */
+/** The switchgear: two cabinets on the mat under the canopy, mirrored across z = 120 (cover in the ring). */
 export const TRANSFORMERS: Box[] = [
   [
     [45.8, MAT, 116.2],
@@ -123,16 +159,16 @@ export const TANK: Box = [
 ];
 export const CRATES: Box[] = [
   [
-    [52.4, DECK[1][1], 62],
-    [53.6, DECK[1][1] + 1.2, 63.2],
+    [53.2, DECK[1][1], 69.2],
+    [54.4, DECK[1][1] + 1.2, 70.4],
   ],
   [
-    [52.6, DECK[1][1], 63.2],
-    [53.5, DECK[1][1] + 0.9, 64.1],
+    [53.4, DECK[1][1], 70.4],
+    [54.3, DECK[1][1] + 0.9, 71.3],
   ],
 ];
 /** The windsock's pole on the deck's north-west corner, its height, and its brush (a post). */
-export const SOCK: [x: number, z: number, h: number] = [47.5, 70.5, 3.2];
+export const SOCK: [x: number, z: number, h: number] = [47.5, 71.5, 3.2];
 export const SOCK_POST: Box = [
   [SOCK[0] - 0.1, DECK[1][1], SOCK[1] - 0.1],
   [SOCK[0] + 0.1, DECK[1][1] + SOCK[2], SOCK[1] + 0.1],
@@ -154,5 +190,5 @@ export const YELLOW_RGB = [0.93, 0.7, 0.12];
 export const CONCRETE_RGB = [0.66, 0.65, 0.62];
 export const CRATE_RGB = [0.36, 0.42, 0.28];
 export const COPPER_RGB = [0.55, 0.36, 0.22];
-/** A point nobody holds: its lights a neutral grey (marks.ts NEUTRAL's tone). */
-export const NEUTRAL_RGB = [0.78, 0.77, 0.72];
+/** A point nobody holds: its lights near white, so they show against the grey roofs (pass 2). */
+export const NEUTRAL_RGB = [0.95, 0.95, 0.9];

@@ -10,7 +10,7 @@ import {
   CRATES,
   DARK_RGB,
   DECK,
-  PAD_AT,
+  PAD_MARK,
   ROOF,
   SOCK,
   STEEL_RGB,
@@ -86,8 +86,8 @@ export const pad = (out: number[]) => {
   // The marks: the yellow touchdown circle, the white H (its legs along z, upright to the tactics
   // camera's first facing); the edge stripe is the holder's (padOwner()).
   const y = top + LIFT;
-  ring(out, [PAD_AT[0], y, PAD_AT[2]], 2.95, 3.3, YELLOW_RGB);
-  const [hx, hz] = [PAD_AT[0], PAD_AT[2]];
+  ring(out, [PAD_MARK[0], y, PAD_MARK[2]], 3.0, 3.35, YELLOW_RGB);
+  const [hx, hz] = [PAD_MARK[0], PAD_MARK[2]];
   paint(out, hx - 1, hz - 1.5, hx - 0.55, hz + 1.5, y, WHITE_RGB);
   paint(out, hx + 0.55, hz - 1.5, hx + 1, hz + 1.5, y, WHITE_RGB);
   paint(out, hx - 0.55, hz - 0.22, hx + 0.55, hz + 0.22, y, WHITE_RGB);

@@ -1,6 +1,6 @@
 // A, the radio relay (data.ts): a galvanised lattice mast on its footing, three dishes, a whip and a
-// beacon on top, the equipment shed with its air conditioner, the battery cabinet and the cable
-// tray between them. The beacon and the band under the shed's eave take the holder's colour.
+// beacon on top, the equipment hut with its air conditioners, the battery cabinet and the cable
+// tray between them. The beacons and the hut's roof take the holder's colour.
 import { basis } from '../../../src/client/mesh';
 import type { Vec3 } from '../../../src/client/mesh';
 import { TEX } from '../../../src/shared/types';
@@ -37,7 +37,7 @@ const corners = (y: number): Vec3[] =>
     [-1, 1],
   ].map(([i, k]): Vec3 => [MX + i * half(y), y, MZ + k * half(y)]);
 
-/** The shed's walls, inside its eave. */
+/** The hut's walls, inside its eave. */
 const WALLS: [Vec3, Vec3] = [
   [SHED[0][0] + SHED_EAVE, ROOF, SHED[0][2] + SHED_EAVE],
   [SHED[1][0] - SHED_EAVE, SHED[1][1] - 0.2, SHED[1][2] - SHED_EAVE],
@@ -70,14 +70,14 @@ export const relay = (out: number[]) => {
     0.03,
     DARK_RGB,
   );
-  bar(out, [MX, TOP, MZ], [MX, TOP + 1.8, MZ], 0.06, STEEL_RGB);
+  bar(out, [MX, TOP, MZ], [MX, TOP + 2, MZ], 0.08, STEEL_RGB);
   // The dishes, each on an arm off the face it looks out of.
   for (const [h, r, yaw] of DISHES) {
     const y = ROOF + h;
     const f = basis(yaw, DISH_TIP)[2];
-    const w = half(y) + 0.35;
+    const w = half(y) + 0.45;
     const at: Vec3 = [MX + f[0] * w, y, MZ + f[2] * w];
-    bar(out, [MX + f[0] * half(y), y, MZ + f[2] * half(y)], at, 0.08, STEEL_RGB);
+    bar(out, [MX + f[0] * half(y), y, MZ + f[2] * half(y)], at, 0.12, STEEL_RGB);
     turned(
       out,
       [
@@ -101,47 +101,55 @@ export const relay = (out: number[]) => {
       at[1] + f[1] * k * r,
       at[2] + f[2] * k * r,
     ];
-    bar(out, along(0.15), along(0.75), 0.05, DARK_RGB);
+    bar(out, along(0.15), along(0.75), 0.07, DARK_RGB);
   }
-  // The shed: walls of steel plate, a roof slab over them, a door toward the point, the air
-  // conditioner and a vent on the roof.
+  // The hut: walls of steel plate, a roof slab over them, a door toward the point, two air
+  // conditioners and a vent on the roof.
   texBlock(out, WALLS, 0.1, TEX.METAL);
   texBlock(out, [[SHED[0][0], WALLS[1][1], SHED[0][2]], SHED[1]], 0.06, TEX.STEEL);
-  const z0 = WALLS[0][2];
+  const [[hx0, , hz0], [hx1, , hz1]] = WALLS;
   block(
     out,
     [
-      [48.6, ROOF, z0 - 0.05],
-      [49.7, ROOF + 2.1, z0 + 0.02],
+      [hx0 + 0.8, ROOF, hz0 - 0.05],
+      [hx0 + 1.9, ROOF + 2.2, hz0 + 0.02],
     ],
     0.03,
     DARK_RGB,
   );
-  bar(out, [49.5, ROOF + 1.05, z0 - 0.1], [49.5, ROOF + 1.05, z0 - 0.04], 0.04, STEEL_RGB);
+  bar(
+    out,
+    [hx0 + 1.7, ROOF + 1.1, hz0 - 0.1],
+    [hx0 + 1.7, ROOF + 1.1, hz0 - 0.04],
+    0.04,
+    STEEL_RGB,
+  );
   const roof = SHED[1][1];
-  block(
-    out,
-    [
-      [48.1, roof, 176.1],
-      [49.5, roof + 0.55, 177.3],
-    ],
-    0.08,
-    [0.74, 0.75, 0.73],
-  );
-  turned(
-    out,
-    [
-      [0, 0],
-      [0.45, 0],
-      [0.45, 0.04],
-      [0, 0.04],
-    ],
-    [48.8, roof + 0.55, 176.7],
-    0,
-    Math.PI / 2,
-    DARK_RGB,
-    5,
-  );
+  for (const x of [hx0 + 0.4, hx0 + 2.2]) {
+    block(
+      out,
+      [
+        [x, roof, hz0 + 0.5],
+        [x + 1.4, roof + 0.6, hz0 + 1.7],
+      ],
+      0.08,
+      [0.74, 0.75, 0.73],
+    );
+    turned(
+      out,
+      [
+        [0, 0],
+        [0.45, 0],
+        [0.45, 0.04],
+        [0, 0.04],
+      ],
+      [x + 0.7, roof + 0.6, hz0 + 1.1],
+      0,
+      Math.PI / 2,
+      DARK_RGB,
+      5,
+    );
+  }
   turned(
     out,
     [
@@ -152,42 +160,44 @@ export const relay = (out: number[]) => {
       [0.28, 0.65],
       [0, 0.7],
     ],
-    [50.5, roof, 177.6],
+    [hx1 - 0.7, roof, hz1 - 0.7],
     0,
     Math.PI / 2,
     STEEL_RGB,
   );
-  // On the back wall (+z, the face the tactics camera first sees): a louvred vent, the power
+  // On the back wall (+z, the face the tactics camera first sees): two louvred vents, the power
   // meter's box and its conduit down to the roof.
-  const z1 = WALLS[1][2];
-  for (let i = 0; i < 4; i++) {
-    block(
-      out,
-      [
-        [48.2, ROOF + 1.2 + i * 0.22, z1 - 0.02],
-        [49.4, ROOF + 1.33 + i * 0.22, z1 + 0.06],
-      ],
-      0.02,
-      DARK_RGB,
-    );
+  for (const x of [hx0 + 0.5, hx1 - 1.7]) {
+    for (let i = 0; i < 4; i++) {
+      block(
+        out,
+        [
+          [x, ROOF + 1.3 + i * 0.24, hz1 - 0.02],
+          [x + 1.2, ROOF + 1.44 + i * 0.24, hz1 + 0.06],
+        ],
+        0.02,
+        DARK_RGB,
+      );
+    }
   }
+  const mx = (hx0 + hx1) / 2;
   block(
     out,
     [
-      [49.9, ROOF + 0.9, z1],
-      [50.6, ROOF + 1.8, z1 + 0.22],
+      [mx - 0.35, ROOF + 0.9, hz1],
+      [mx + 0.35, ROOF + 1.8, hz1 + 0.14],
     ],
     0.04,
     [0.74, 0.75, 0.73],
   );
-  bar(out, [50.25, ROOF + 0.9, z1 + 0.11], [50.25, ROOF + 0.05, z1 + 0.11], 0.05, DARK_RGB);
-  // The battery cabinet and its vent; the cable tray from the shed to the mast, and the cables up a leg.
+  bar(out, [mx, ROOF + 0.9, hz1 + 0.07], [mx, ROOF + 0.05, hz1 + 0.07], 0.05, DARK_RGB);
+  // The battery cabinet and its vent; the cable tray from the hut to the mast, and the cables up a leg.
   block(out, CABINET, 0.06, [0.7, 0.72, 0.7]);
   block(
     out,
     [
-      [53.1, ROOF + 0.7, CABINET[0][2] - 0.03],
-      [54.1, ROOF + 1.1, CABINET[0][2]],
+      [CABINET[0][0] + 0.2, ROOF + 0.7, CABINET[0][2] - 0.03],
+      [CABINET[1][0] - 0.2, ROOF + 1.1, CABINET[0][2]],
     ],
     0.01,
     DARK_RGB,
@@ -195,8 +205,8 @@ export const relay = (out: number[]) => {
   block(
     out,
     [
-      [SHED[1][0] - SHED_EAVE, ROOF, 176.9],
-      [PLINTH[0][0], ROOF + 0.14, 177.4],
+      [hx1, ROOF, MZ - 0.25],
+      [PLINTH[0][0], ROOF + 0.14, MZ + 0.25],
     ],
     0.03,
     DARK_RGB,
@@ -205,16 +215,16 @@ export const relay = (out: number[]) => {
   bar(
     out,
     [leg[0] + 0.1, FOOT, leg[2] + 0.2],
-    [leg[0] + 0.1, ROOF + 7.9, leg[2] + 0.2],
+    [leg[0] + 0.1, ROOF + DISHES[1][0], leg[2] + 0.2],
     0.05,
     DARK_RGB,
   );
 };
 
-/** The holder's colour: the beacon on the whip and one under the top deck, and the shed's roof painted. */
+/** The holder's colour: the beacon on the whip and one under the top deck, and the hut's roof painted. */
 export const relayOwner = (out: number[], rgb: number[]) => {
-  ball(out, [MX, TOP + 1.95, MZ], 0.32, rgb);
-  ball(out, [MX, TOP + 0.25, MZ], 0.22, rgb);
+  ball(out, [MX, TOP + 2.2, MZ], 0.45, rgb);
+  ball(out, [MX, TOP + 0.3, MZ], 0.3, rgb);
   const [[x0, , z0], [x1, y, z1]] = SHED;
   const e = 0.22;
   paint(out, x0 + e, z0 + e, x1 - e, z1 - e, y + 0.005, rgb);

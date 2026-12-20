@@ -145,3 +145,21 @@ describe('the buildings’ bonuses', () => {
     expect(t.drops()[0].at).toEqual(t.points()[2].at);
   });
 });
+
+describe('the enemy commander’s reinforcements', () => {
+  it('buys its weakest squad back when it can pay, on the pad (C) when it holds it', () => {
+    const { room, t } = setUp();
+    const foe = t.squads().filter(s => s.team !== t.team());
+    for (const p of room.players().filter(q => foe[2].ids.includes(q.info.id))) {
+      p.state.down = 120;
+    }
+    Object.assign(t.points()[2], { owner: foe[2].team, bar: foe[2].team ? -1 : 1 });
+    t.bank()[foe[2].team] = REBUY + 5;
+    for (let k = 0; k < 5 * TICK_HZ; k++) {
+      room.tick();
+    }
+    expect(t.bought()[foe[2].team]).toBe(1);
+    expect(t.bank()[foe[2].team]).toBeLessThan(REBUY);
+    expect(t.drops()[0]).toMatchObject({ n: foe[2].n, at: t.points()[2].at });
+  });
+});

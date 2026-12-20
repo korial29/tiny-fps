@@ -50,3 +50,21 @@ export const command = (
   }
   return out;
 };
+
+/**
+ * The squad the commander reinforces (lot 2, 2026-12-20), by its place in `squads`: its weakest
+ * (fewest up) of those with a reinforcement to buy, once `bank` pays for it; undefined while it
+ * saves up, so that a wiped squad's buy-back is not put off by cheaper top-ups.
+ */
+export const reinforcing = (
+  squads: readonly { up: number; cost: number }[],
+  bank: number,
+): number | undefined => {
+  let weakest: number | undefined;
+  squads.forEach((s, k) => {
+    if (s.cost < Infinity && (weakest === undefined || s.up < squads[weakest].up)) {
+      weakest = k;
+    }
+  });
+  return weakest !== undefined && squads[weakest].cost <= bank ? weakest : undefined;
+};

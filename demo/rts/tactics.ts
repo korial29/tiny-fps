@@ -12,7 +12,7 @@ import { respawn } from '../../src/shared/physics';
 import { grant } from '../../src/shared/rank';
 import { EV } from '../../src/shared/types';
 import type { PlayerState } from '../../src/shared/types';
-import { command } from './commander';
+import { command, reinforcing } from './commander';
 import {
   COMMAND_EVERY,
   COVER_EVERY,
@@ -179,6 +179,14 @@ export const createTactics = (room: Room, map: string) => {
         sq.command = { kind: 'move', at: points[i].at };
       }
     });
+    // Its weakest squad reinforced once it can pay, on the landing pad (C) when it holds it.
+    const k = reinforcing(
+      mine.map(sq => ({ up: sq.ids.length - missing(sq).length, cost: priceOf(sq) })),
+      bank[team],
+    );
+    if (k !== undefined) {
+      buy(mine[k], true);
+    }
   };
 
   /** After each room tick. */

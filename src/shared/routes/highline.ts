@@ -49,6 +49,10 @@ export const MID: Route = {
   start: 4,
   flag: [],
   out: [
+    // East of the steel crate at x 42-45, z 222-225 first: the straight run from the spawn at
+    // (40, 236) to the take-off ran into its north face, and bots crawled along it for seconds,
+    // Hunters the longest (2026-12-20, a stall seen in play).
+    go(46.5, 228, 26),
     go(45.5, 214, 26),
     leap([45.5, 212.2], [45.5, 196], 19),
     go(45.5, 188, 19),

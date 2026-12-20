@@ -35,6 +35,9 @@ export default {
     // Drawn strokes in the surfaces (2026-12-19): Midtown's concrete east wall from the Lowline's
     // roof (14.5 m), 4 to 8 m off, its storey band and seams.
     wallclose: free([81, 16.2, 199], [76, 16.4, 193], 70),
+    // Red's spawn roof from above its back edge, down onto the steel crate at x 42-45, z 222-225
+    // and Midtown's take-off at z 212 (2026-12-20: the bots' start of that route ran into it).
+    spawncrate: free([44, 38, 238], [44, 26, 219], 70),
   },
   defaults: ['wide', 'camp_red', 'camp_blue', 'spine'],
   // scripts/perf/'s spots (the user's rule for them, 2026-12-11: fixed, never moved to flatter a

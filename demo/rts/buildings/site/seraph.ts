@@ -4,12 +4,13 @@
 // and the generated lanes have no floor broad enough for the relay and the helipad off the routes'
 // legs: A and C stand in Hell, under open sky, B on the body over the river. Pure, no DOM
 // (site.seraph.test.ts).
+import { bodyBox } from '../../../../src/shared/gen/seraph/bodies';
 import { ashore, navOf } from '../../../../src/shared/nav';
-import { MID, METAL } from '../../../../src/shared/seraph/constants';
+import { MID, METAL, ZED } from '../../../../src/shared/seraph/constants';
 import { LEVEL } from '../../../../src/shared/seraph/frame';
 import { RIVER } from '../../../../src/shared/seraph/hell';
-import { atPoint } from '../../../../src/shared/world';
-import type { World } from '../../../../src/shared/world';
+import { atPoint, ownOf } from '../../../../src/shared/world';
+import type { World, WorldDef } from '../../../../src/shared/world';
 import { ZONE_R } from '../../data';
 import { openAt } from '../../zone';
 import { AIM } from './data';
@@ -42,14 +43,34 @@ const topAt = (w: World, x: number, z: number, h: number) =>
         z <= b.max[2],
     );
 
-/** Seraphfall's floors a building may stand on: stone, not a chain's iron; on the crust, BANK off the river. */
+/** A generated variant's bodies drawn in the void (gen/seraph/bodies.ts), both halves: [x0, z0, x1, z1]. */
+const bodiesOf = (def: WorldDef): [number, number, number, number][] =>
+  (ownOf(def).remains?.bodies ?? []).flatMap(b => {
+    const { min, max } = bodyBox(b);
+    return [
+      [min[0], min[2], max[0], max[2]],
+      [min[0], ZED - max[2], max[0], ZED - min[2]],
+    ];
+  });
+
+/** Whether a drawn body comes within OPEN_R of (x, z). */
+const byBody = (def: WorldDef, x: number, z: number) =>
+  bodiesOf(def).some(
+    ([x0, z0, x1, z1]) => x0 < x + OPEN_R && x - OPEN_R < x1 && z0 < z + OPEN_R && z - OPEN_R < z1,
+  );
+
+/**
+ * Seraphfall's floors a building may stand on: stone, not a chain's iron; on the crust, BANK off
+ * the river, under open sky and OPEN_R off the bodies a variant draws there.
+ */
 export const seraphKeep: Keep = (w, x, z, h) => {
   const b = topAt(w, x, z, h);
   if (!b || b.top === METAL) {
     return false;
   }
   return (
-    h > LEVEL.crust + 1e-6 || (Math.abs(z - MID) >= RIVER + BANK && openAt(w, x, h, z, OPEN_R))
+    h > LEVEL.crust + 1e-6 ||
+    (Math.abs(z - MID) >= RIVER + BANK && openAt(w, x, h, z, OPEN_R) && !byBody(w.def, x, z))
   );
 };
 

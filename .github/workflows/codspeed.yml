@@ -1,9 +1,9 @@
 name: CodSpeed
 
+# Only on merges to master, never on pull requests (the user, 2026-12-20): the
+# job is not a required check and never blocks a merge. A regression is turned
+# into a high-priority issue by codspeed-issue.yml.
 on:
-  pull_request:
-    branches:
-      - master
   push:
     branches:
       - master
@@ -12,7 +12,8 @@ on:
 
 concurrency:
   group: codspeed-${{ github.ref }}
-  cancel-in-progress: true
+  # Each merge needs its own point in the history: never cancel a master run.
+  cancel-in-progress: false
 
 permissions:
   contents: read

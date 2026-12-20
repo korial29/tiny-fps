@@ -213,6 +213,10 @@ Use Node 24 (`.nvmrc`). Run `npm start` for the Vite demo and
   type-only imports are erased and skipped) and lazy chunks (`scripts/lazy.mjs`:
   an entry that reaches a chunk's code at run time fails; see
   [lazy chunks](docs/ARCHITECTURE.md#lazy-chunks)).
+- CodSpeed (`bench/`, `npm run bench`) runs only on merges to `master`, never on
+  pull requests, and is not a required check (the user, 2026-12-20): a `pr`
+  agent never waits for it. A regression opens a `priority:high` `factory`
+  issue (`.github/workflows/codspeed-issue.yml`) that `/ticket` takes.
 - Mute every browser launched for a test, a measurement or a screenshot
   (`--mute-audio` for Chrome), headless or not. Otherwise the game's sound plays
   on the user's speakers.

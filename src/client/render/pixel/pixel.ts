@@ -12,6 +12,7 @@ import { createMarks } from './marks';
 import type { Marks } from './marks';
 import { BAND_NAMES, bands } from './bands';
 import { NAMES, twin } from './gbuffer';
+import { pixelSize } from '../../options/pixel';
 import { artSize, drawnSize } from './size';
 import { createUpscale } from './upscale';
 import { createTurn, shown as onCanvas } from './turn';
@@ -113,10 +114,10 @@ const upscale = (
     if (shown) {
       const [x0, y0, x1, y1] =
         T.at ?? onCanvas(shown.w, shown.h, gl.drawingBufferWidth, gl.drawingBufferHeight, turn.off);
-      if ((UPSCALE && !T.at) || L) {
-        // A picture's (Targets.at) too when it has lines: the pass draws their ink, its art pixels
-        // kept square (way 0).
-        pass(shown, [x0, y0, x1, y1], T.at ? 0 : UPSCALE, !!L);
+      if (UPSCALE || L) {
+        // A picture's (Targets.at) as the frame's: its diagonals' stairs cut as UPSCALE's way (the
+        // user, 2026-12-20: the character screen's figure read as blocks, its art pixels square).
+        pass(shown, [x0, y0, x1, y1], UPSCALE, !!L);
       } else {
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, shown.f);
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
@@ -175,7 +176,10 @@ export const pixel = (
           }
         }
       : undefined;
-    T.picture = on ? (w, h) => picture(w, h, ART) : undefined;
+    // A picture at the match's grain (the Options tab's quality, High by default), read at each
+    // draw: at ART (2 CSS pixels, Low) the character screen's figure read coarse beside the match
+    // (the user, 2026-12-20: "assez laide en mode pixel").
+    T.picture = on ? (w, h) => picture(w, h, pixelSize()) : undefined;
     T.post(on ? upscale(gl, T, lines, marks, turn) : undefined);
     P.pix ??= [(frag, def) => twin(bands(frag, def)), [...NAMES, ...BAND_NAMES]];
     P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));

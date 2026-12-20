@@ -6,6 +6,7 @@ import { createEffects } from '../../play/effects';
 import { createRenderer } from '../../render';
 import { K, ROOM, fakeGl, hooks, rig } from '../../renderer.moon.setup';
 import { setPixelSize } from '../../options/pixel';
+import { UPSCALE } from './data';
 
 describe('Renderer.portrait in the pixel mode', () => {
   hooks();
@@ -37,7 +38,7 @@ describe('Renderer.portrait in the pixel mode', () => {
     frame(rd);
     rig.calls.length = 0;
     expect(rd.portrait(into(), me, 1, '#e23b3b')).toBe(true);
-    // An art pixel to 2 CSS pixels, as the match's: 50 x 75, no MSAA, no margins.
+    // An art pixel to 2 CSS pixels, the match's grain (Low here): 50 x 75, no MSAA, no margins.
     expect(named('renderbufferStorageMultisample').map(c => c.slice(2))).toEqual([
       [0, K('R11F_G11F_B10F'), 50, 75],
       [0, K('DEPTH_COMPONENT24'), 50, 75],
@@ -52,11 +53,11 @@ describe('Renderer.portrait in the pixel mode', () => {
       75,
     ]);
     // Blown up to the card's 200 x 300 device pixels at the canvas's bottom left by the scale-up
-    // pass, its art pixels square (way 0) and its lines inked at the canvas's resolution (the user,
-    // 2026-12-17); then copied into the card without smoothing.
+    // pass, its diagonals cut as the match's (UPSCALE, the user, 2026-12-20) and its lines inked at
+    // the canvas's resolution (the user, 2026-12-17); then copied into the card without smoothing.
     expect(named('viewport').at(-1)).toEqual(['viewport', 0, 0, 200, 300]);
     const way = named('uniform1i').filter(c => (c[1] as { u: string }).u == 'M');
-    expect(way.at(-1)?.[2]).toBe(0);
+    expect(way.at(-1)?.[2]).toBe(UPSCALE);
     const ink = named('uniform1f').filter(c => (c[1] as { u: string }).u == 'W');
     expect(ink.at(-1)?.[2]).toBeGreaterThan(0);
     expect(card.drawImage).toHaveBeenCalledExactlyOnceWith(
@@ -80,6 +81,20 @@ describe('Renderer.portrait in the pixel mode', () => {
     frame(rd);
     expect(named('createFramebuffer')).toEqual([]);
     expect(named('viewport').at(-1)).toEqual(['viewport', -4, -4, 648, 408]);
+  });
+
+  it("draws at the match's grain: an art pixel to a CSS pixel in High", async () => {
+    const [rd] = screen();
+    setPixelSize(1);
+    frame(rd);
+    await rd.pixel(true);
+    frame(rd);
+    rig.calls.length = 0;
+    expect(rd.portrait(into(), me, 1, '#e23b3b')).toBe(true);
+    expect(named('renderbufferStorageMultisample').map(c => c.slice(2))).toEqual([
+      [0, K('R11F_G11F_B10F'), 100, 150],
+      [0, K('DEPTH_COMPONENT24'), 100, 150],
+    ]);
   });
 
   it('draws at the classic size again once the mode is off, its pixel sets freed', async () => {

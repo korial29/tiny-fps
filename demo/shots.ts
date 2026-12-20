@@ -186,12 +186,17 @@ const [rtsShips] = Object.values(
 );
 /** The camera's eye this frame, for the dropships' level of detail. */
 let shotEye: Vec3 = [0, 0, 0];
+/**
+ * The clock when the dropships' `t` holds: each still (a render of more than one step) and each
+ * reset starts it again, so a still's ship does not depend on the cameras rendered before it.
+ */
+let shipFrom = 50_000;
 const rtsDraw =
   cfg.rts && rtsMesh
     ? (v: Out) => {
         rtsMesh.drawBuildings(v, cfg.owners ?? [0, -1, 1]);
         for (const s of rtsShips ? (cfg.ships ?? []) : []) {
-          const t = s.t + (now - 50_000) / 1000;
+          const t = s.t + (now - shipFrom) / 1000;
           rtsShips.drawShip(v, { team: s.team, spot: s.at, yaw: s.yaw, lands: 0 }, t, shotEye);
         }
       }
@@ -289,6 +294,7 @@ const landingOf = (cam: Fly) =>
   cam.landing === undefined ? undefined : cam.landing + (cam.sail ? elapsed * TICK_HZ : 0);
 
 const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
+  shipFrom = now;
   last = [set, speed];
   [turnedYaw, turnedPitch, since, sway, elapsed, ola] = [0, 0, 0, createSway(), 0, undefined];
   [feel, stunned] = [createEffects(), 0];
@@ -798,6 +804,9 @@ const shots = {
     dt = 1 / n;
   },
   render: (cam: Cam & Fly, steps = 30) => {
+    if (steps > 1) {
+      shipFrom = now;
+    }
     // Another character for this camera (Fly.as): the page's own when absent.
     const [as, his] = [
       cam.as?.role === undefined

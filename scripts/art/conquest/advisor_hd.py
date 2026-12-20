@@ -242,18 +242,19 @@ def normals(h, scale):
     return n / np.linalg.norm(n, axis=-1, keepdims=True)
 
 
-def human_head(c, hd, light, skin, lips, jaw=0.74, soft=1.0, shape_extra=None):
+def human_head(c, hd, light, skin, lips, jaw=0.74, soft=1.0, shape_extra=None, relief=None):
     """A bare head painted at hd (dictator_hd.Head): its skull and face as one height field, lit
     by `light` (key, its colour, ambient, rim and cool directions and colours) along the `skin`
-    ramp (dark to light), the lips tinted along `lips`; the jaw `jaw` wide. Returns its mask and
-    the head's normals (for the hair)."""
+    ramp (dark to light), the lips tinted along `lips`; the jaw `jaw` wide; `relief(F, Y)` adds a
+    face's own heights to `features`. Returns its mask and the head's normals (for the hair)."""
     from .dictator_hd import dome
     X, Y, F = hd.X, hd.Y, hd.F
     chin = np.clip(Y - 0.3, 0, 9)
     shape = (np.hypot(X, (Y + 0.15) / 1.12) < 1) | ((np.abs(X) < jaw - chin * 0.42 - chin ** 3 * 0.9) & (Y > -0.2) & (Y < 1.0))
     if shape_extra is not None:
         shape |= shape_extra
-    h = dome(X, np.minimum(Y, 0.2)) * 1.0 + features(F, Y, soft) * np.clip(hd.front * 1.4, 0, 1)
+    face = features(F, Y, soft) + (0 if relief is None else relief(F, Y))
+    h = dome(X, np.minimum(Y, 0.2)) * 1.0 + face * np.clip(hd.front * 1.4, 0, 1)
     h = h + np.where(Y > 0.2, -((Y - 0.2) ** 2) * 0.25 - np.abs(X) ** 2 * 0.35 * (Y - 0.2), 0)  # the jaw rounding under
     n = normals(h, hd.rx * 0.9)
     diff, shine, rim, cool = shade_head(n, light)

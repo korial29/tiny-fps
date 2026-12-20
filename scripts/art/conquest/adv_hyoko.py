@@ -14,6 +14,11 @@ portrait, coordinates doubled.
   2026-12-20). The game's ninja wears a hood; her head is painted at the capture's place and turn,
   a woman's face lit by the candle low on our left, the moon's cool edge on the other side, her
   hair drawn back hard into the knot, in strands with the moon's sheen.
+- Her head at her body's scale and an adult woman's face (the user, 2026-12-20: "la tete du Hyoko
+  est trop petite et mal faite"): the head about 15 % larger, its jaw seated in the collar on a
+  short neck with its sterno-mastoid cords; cheekbones, the hollow under them and the jaw's angle,
+  the nose's bridge in planes, the philtrum over the lips; the ear half under the hair; the hair in
+  clumps of strands with a sheen; the lowered mask a fold of cloth round her throat, lit on its own.
 - One key light: the candle. A warm rim on the side towards it, a cool edge from the screens on
   the other, the room's light falling off away from the flame."""
 import math
@@ -42,7 +47,7 @@ IRIS = ('#140c0a', '#4a2e1e', '#8a5a36')  # dark brown eyes
 HAIR = ('#030308', '#0a0a14', '#161828', '#262c44', '#46567a', '#8aa4c8')
 LIGHT = dict(key=(-0.8, 0.3, 0.6), key_col=(1.0, 0.9, 0.78), amb=0.05, rim=(-1.0, -0.1, -0.15), rim_col=(1.0, 0.62, 0.3),
              cool=(1.0, -0.35, 0.05), cool_col=(0.32, 0.6, 0.85), rim_k=0.55, cool_k=0.55, oil=0.12, wrap=0.12)
-HEAD = (728, 86, 32, 41.5, -0.42, -0.06)  # the head's centre, half sizes, turn and tilt
+HEAD = (725, 84, 37.5, 48, -0.42, -0.05)  # the head's centre, half sizes, turn and tilt
 # Her lacquered half-mask: lowered round her throat so her face reads (Claude, 2026-12-20, asked of
 # the user), or up over her nose and mouth as in the 480 x 180 portrait when True.
 MASK_UP = False
@@ -192,26 +197,56 @@ def master(c, cover):
                      MOONC, rim=0.55, cool=0.45, front=0.7, falloff=320, detail=1.2, smooth=0.4, clip=clip)
 
 
-def tied_hair(c, hd, head, n, knot):
-    """Her hair drawn back hard from her brow to the knot: strands running to it, each lit along
-    its crown, the head's light kept under them, the moon's sheen in a band across them."""
+def adult(F, Y):
+    """Her face's own relief over the shared one: high cheekbones and the hollow under them, the
+    jaw's angle, the temples, the nose's bridge narrowed into planes, the philtrum's two ridges."""
+    from .advisor_hd import bump
+    h = 0
+    for s in (-1, 1):
+        h = h + bump(F, Y, s * 0.6, 0.16, 0.13, 0.07, 0.045)  # the cheekbone's crest
+        h = h + bump(F, Y, s * 0.52, 0.44, 0.12, 0.1, -0.03)  # the hollow under it
+        h = h + bump(F, Y, s * 0.66, 0.8, 0.1, 0.1, 0.05)  # the jaw's angle
+        h = h + bump(F, Y, s * 0.8, -0.12, 0.1, 0.16, -0.04)  # the temple
+        h = h + bump(F, Y, s * 0.05, 0.12, 0.035, 0.2, -0.03)  # the bridge's flanks, its planes
+        h = h + bump(F, Y, s * 0.035, 0.47, 0.018, 0.035, 0.018)  # the philtrum's ridges
+        h = h + bump(F, Y, s * 0.38, 0.14, 0.14, 0.05, 0.04)  # the cheek's top under the lower lid
+    h = h + bump(F, Y, 0, 0.66, 0.06, 0.03, 0.015)  # the lower lip's fullness
+    return h
+
+
+def tied_hair(c, hd, head, n, knot, ear_m):
+    """Her hair drawn back hard from her brow to the knot: strands running to it gathered in
+    clumps, each clump lit along its crown, the head's light kept under them, the moon's sheen in
+    a band across them; a lock over the top of her ear."""
     y, x = grid(H, W)
     X, Y, F = hd.X, hd.Y, hd.F
     line = -0.6 + 0.28 * F ** 2 + 0.05 * np.sin(F * 9)
-    hair = head & ((Y < line) | ((hd.front < 0.32) & (Y < 0.4)) | ((F > 0.8) & (Y < 0.15)))
+    # The side: hair from the temple back, its edge in front of the ear, over the ear's top; the
+    # nape behind it.
+    side = (hd.front < 0.46 + 0.03 * np.sin(Y * 40)) & (Y < 0.12 - 0.5 * np.clip(0.46 - hd.front, 0, 1))
+    hair = head & ((Y < line) | side | ((hd.front < 0.1) & (Y < 0.45)))
+    ys = np.nonzero(ear_m.any(1))[0]
+    if len(ys):
+        hair &= ~(ear_m & (y > ys.min() + 0.3 * (ys.max() - ys.min())))
     kx, ky = knot
     a = np.arctan2(y - ky, x - kx)
     r = np.hypot(x - kx, y - ky)
-    f, jit = strands_shade((a + math.pi) / (2 * math.pi), r / 20, 90, 5)
+    P = (a + math.pi) / (2 * math.pi)
+    f, jit = strands_shade(P, r / 20, 110, 5)
+    g, gj = strands_shade(P, r / 40, 26, 11)  # the clumps
     diff, shine, rim, cool = shade_head(n, LIGHT)
-    s = 0.08 + 0.42 * diff * (0.55 + 0.45 * np.sin(f * math.pi)) + 0.12 * jit - 0.12 * (f < 0.16)
+    clump = np.sin(g * math.pi)
+    s = 0.06 + 0.42 * diff * (0.35 + 0.35 * clump + 0.3 * np.sin(f * math.pi)) + 0.1 * jit - 0.14 * (g < 0.12)
     col = ramp(s, HAIR)
-    sheen = np.exp(-((r - hd.ry * 0.9) / 7) ** 2) * (0.45 + 0.55 * np.sin(f * math.pi)) * np.clip(-n[..., 1] + 0.3, 0, 1)
-    col += MOONC * (0.55 * sheen)[..., None]
-    col += WARM * (0.45 * rim)[..., None]
+    band = np.exp(-((r - hd.ry * 0.95) / 8) ** 2) + 0.5 * np.exp(-((r - hd.ry * 1.45) / 6) ** 2)
+    sheen = band * clump ** 2 * (0.4 + 0.6 * np.sin(f * math.pi)) * np.clip(-n[..., 1] + n[..., 0] * 0.4 + 0.35, 0, 1)
+    col += MOONC * (0.6 * sheen)[..., None]
+    col += WARM * (0.5 * rim * (0.5 + 0.5 * clump))[..., None]
     c[hair] = col[hair]
     edge = hair & ~np.roll(hair, 1, 0) & (Y > -0.9)
     blendm(c, edge & (F < 0.7), SKIN[2], 0.45)  # the hairline thinning into the skin
+    front_edge = hair & ~np.roll(hair, 1, 1) & (Y > -0.5) & (Y < 0.1)  # in front of the ear
+    blendm(c, front_edge, SKIN[2], 0.4)
     return hair
 
 
@@ -253,39 +288,61 @@ def knot_and_tail(c, knot, hd):
 
 
 def neck(c, hd):
-    """Her neck from under the jaw down into the collar: a cylinder lit from the candle's side,
-    the jaw's shadow across its top."""
+    """Her short neck from under the jaw into the collar: a cylinder lit from the candle low on
+    our left, the jaw's shadow across its top, the sterno-mastoid cord running from behind her ear
+    to the notch of the throat, lit on its front and shaded behind."""
     y, x = grid(H, W)
-    cx = hd.hx + 0.12 * hd.rx
-    top, bot = hd.hy + 0.45 * hd.ry, hd.hy + 1.9 * hd.ry
-    half = hd.rx * (0.56 + 0.1 * (y - top) / (bot - top))
+    cx = hd.hx + 0.1 * hd.rx
+    top, bot = hd.hy + 0.45 * hd.ry, hd.hy + 1.5 * hd.ry
+    half = hd.rx * (0.5 + 0.12 * (y - top) / (bot - top))
     m = (y >= top) & (y <= bot) & (np.abs(x - cx - (y - top) * 0.05) < half)
     u = (x - cx) / half
-    s = 0.15 + 0.45 * np.clip(-u * 0.8 + 0.4, 0, 1) - 0.25 * np.clip(1 - (y - hd.hy - 0.95 * hd.ry) / 10, 0, 1)
+    t = np.clip((y - top) / (bot - top), 0, 1)
+    s = 0.2 + 0.5 * np.clip(-u * 0.7 + 0.45, 0, 1) - 0.32 * np.clip(1 - (y - hd.hy - 0.9 * hd.ry) / 9, 0, 1)
+    # The cord: from behind the ear (u 0.75 high) down to the notch (u -0.1 low).
+    cu = 0.7 - 0.8 * t
+    d = (u - cu) * half / 3.2
+    s = s + 0.14 * np.exp(-(d + 0.6) ** 2) - 0.16 * np.exp(-(d - 1.1) ** 2)
+    s = s - 0.1 * np.exp(-((u + 0.1) / 0.12) ** 2 - ((t - 0.95) / 0.12) ** 2)  # the notch
     col = ramp(s, SKIN) * np.array(LIGHT['key_col'])
-    col[np.abs(u) > 0.85] = col[np.abs(u) > 0.85] * 0.8 + MOONC * 0.1
+    edge = np.clip((u - 0.72) / 0.28, 0, 1)
+    col = col * (1 - 0.25 * edge)[..., None] + MOONC * (0.16 * edge)[..., None]
     c[m] = col[m]
     return m
 
 
 def lowered_mask(c, hd):
-    """Her lacquered half-mask pulled down round her throat: a band of ice-blue lacquer wrapping
-    the neck over the collar, lit on the candle's side, its rim catching the light, the slits that
-    sat over her mouth now under her chin."""
+    """Her half-mask pulled down round her throat as cloth: the slate fabric gathered in folds
+    that sag towards the front, lit warm on the candle's side, the screens' cool on the other, its
+    rolled upper edge catching the light, the clan's ice in a thin hem."""
     y, x = grid(H, W)
-    cx = hd.hx + 0.12 * hd.rx + 4
-    half = hd.rx * 0.72
+    cx = hd.hx + 0.12 * hd.rx + 3
+    half = hd.rx * 0.8
     u = (x - cx) / half
-    base = FY + 122 - 7 * u ** 2  # it sits on the collar, lower in front
-    m = (np.abs(u) < 1) & (y <= base) & (y >= base - 13 + 2 * u ** 2)
-    v = (base - y) / 13
-    s = 0.62 - 0.42 * u + 0.18 * np.sqrt(np.clip(1 - u ** 2, 0, 1)) - 0.1 * v
-    c[m] = ramp(s * 0.7, ('#0a1424', '#2c4c66', '#6a9cbc', '#c8eef8'))[m]
+    base = FY + 124 - 6 * u ** 2  # it sits on the collar, lower in front
+    tall = 15 - 3 * u ** 2
+    m = (np.abs(u) < 1) & (y <= base) & (y >= base - tall)
+    v = np.clip((base - y) / tall, 0, 1)  # 0 at its foot, 1 at its rolled edge
+    round_ = np.sqrt(np.clip(1 - u ** 2, 0, 1))
+    fold = (np.sin(v * 2.5 * math.pi + u * 2.6 + 0.7 * np.sin(u * 5)) * 0.5 + 0.5) ** 1.5
+    lit = np.clip(-u * 0.75 + 0.35, 0, 1) * (0.6 + 0.4 * round_)
+    s = 0.16 + 0.8 * lit * (0.3 + 0.7 * fold) + 0.08 * fold + 0.12 * np.clip(v - 0.8, 0, 1) * 5 * (1 - u) / 2
+    cloth = ('#06080e', '#141c2a', '#2a384c', '#4c6078', '#8296ae')
+    col = ramp(s, cloth) + WARM * (0.12 * lit * fold)[..., None]
+    col += MOONC * (0.22 * np.clip(u - 0.5, 0, 1) * 2 * fold)[..., None]
+    c[m] = col[m]
     top = m & ~np.roll(m, 1, 0)
-    c[top] = hexf('#c8f8ff') * 0.5 + c[top] * 0.5
-    for k in range(3):
-        sl = m & (np.abs(y - (base - 4 - k * 3)) < 0.6) & (np.abs(u + 0.15) < 0.3 - k * 0.06)
-        c[sl] = hexf('#05060c')
+    c[top] = c[top] * 0.4 + ramp(0.45 + 0.5 * lit, cloth)[top] * 0.6
+    under = m & ~np.roll(m, -1, 0)  # its shadow on the collar
+    c[under] *= 0.6
+    for k, (vk, wk) in enumerate(((0.35, 0.9), (0.62, 0.7))):  # the creases between the folds
+        cr = m & (np.abs(v - vk - 0.08 * np.sin(u * 4 + k)) < 0.5 / tall) & (np.abs(u - 0.1 * k) < wk)
+        c[cr] *= 0.55
+        lip = np.roll(cr, -1, 0) & m & ~cr & (u < 0.3)
+        c[lip] = c[lip] * 0.6 + ramp(0.55 + 0.35 * lit, cloth)[lip] * 0.4
+    hem = m & (np.abs(y - (base - 2)) < 0.6)
+    c[hem] = hexf(ICE_KEEP[0])
+    c[hem & (u < -0.2)] = hexf(ICE_KEEP[1])
     return m
 
 
@@ -308,14 +365,18 @@ def raised_mask(c, hd, head, n):
 
 
 def ear(c, hd):
-    """Her near ear, uncovered by the hair drawn back: its rim lit, the hollow in shade."""
+    """Her near ear, drawn before the hair that covers its top: the helix lit by the candle along
+    its front, the hollow in shade, the lobe."""
     y, x = grid(H, W)
-    (ax, ay), fs = hd.at(0.97, 0.1)
-    ex, ey = ax + 0.05 * hd.rx, ay
-    m = np.hypot((x - ex) / (hd.rx * 0.15), (y - ey) / (hd.ry * 0.25)) < 1
-    inner = np.hypot((x - ex - 1) / (hd.rx * 0.08), (y - ey) / (hd.ry * 0.15)) < 1
-    c[m] = ramp(0.45 - (x - ex) / 20, SKIN)[m]
-    c[inner] = ramp(0.32, SKIN)
+    (ax, ay), fs = hd.at(0.97, 0.14)
+    ex, ey = ax + 0.04 * hd.rx, ay
+    e = np.hypot((x - ex) / (hd.rx * 0.15), (y - ey) / (hd.ry * 0.24))
+    m = e < 1
+    inner = np.hypot((x - ex - 0.5) / (hd.rx * 0.075), (y - ey + 1) / (hd.ry * 0.13)) < 1
+    s = 0.42 - (x - ex) / 18 + 0.12 * (e > 0.75)
+    c[m] = (ramp(s, SKIN) * np.array(LIGHT['key_col']))[m]
+    c[inner] = ramp(0.2, SKIN)
+    c[m & (x > ex + 0.1 * hd.rx) & (e > 0.7)] = c[m & (x > ex + 0.1 * hd.rx) & (e > 0.7)] * 0.7 + MOONC * 0.12
     return m
 
 
@@ -369,12 +430,19 @@ def advisor_hyoko():
     cover = np.zeros((H, W), bool)
     body = master(c, cover)
     body = fist(c, body, back)
-    head, n, _ = human_head(c, hd, LIGHT, SKIN, LIPS, jaw=0.7, soft=0.6)
-    hair = tied_hair(c, hd, head, n, knot)
-    face_marks(c, hd, LIGHT, SKIN, IRIS, HAIR[1], lash='#06040a', look=(-0.5, 1.0), eye_w=0.36, eye_h=0.06, squint=0.3,
-               brow_arch=0.02, brow_thick=1.3, frown=0.05)
-    ea = ear(c, hd)
+    head, n, _ = human_head(c, hd, LIGHT, SKIN, LIPS, jaw=0.72, soft=0.65, relief=adult)
+    # The candle low on our left warms the underside of her jaw and the near cheek's lower plane.
+    under = head & (hd.Y > 0.45) & (hd.front > 0.15)
+    k = np.clip(n[..., 1] * 1.6 - n[..., 0] * 0.6, 0, 1) * np.clip((hd.Y - 0.45) * 3, 0, 1)
+    c[under] += (WARM * 0.22 * k[..., None])[under]
+    ea = ear(c, hd)  # under the hair, which covers its top
+    hair = tied_hair(c, hd, head, n, knot, ea)
+    face_marks(c, hd, LIGHT, SKIN, IRIS, HAIR[1], lash='#06040a', look=(-0.5, 1.0), eye_w=0.34, eye_h=0.055, squint=0.35,
+               brow_arch=0.02, brow_thick=1.25, frown=0.04)
     collar = raised_mask(c, hd, head, n) if MASK_UP else lowered_mask(c, hd)
+    jaw_line = nk & np.roll(head, 1, 0) & ~head
+    for k in range(1, 4):
+        c[np.roll(jaw_line, k - 1, 0) & nk & ~head] *= 0.6 + 0.12 * k
     fig = body | tail | nk | head | hair | ea | collar
     selout(c, fig & ~body, 0.3)
     candle(c)

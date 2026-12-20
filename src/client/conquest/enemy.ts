@@ -2,6 +2,7 @@
 // then one event strikes the player. Works on a draft, which the caller owns.
 import {
   EVENT_WEIGHTS,
+  capitalMode,
   FACTIONS,
   NEIGHBOURS,
   NEUTRAL,
@@ -91,7 +92,12 @@ export const event = (c: Conquest, avoid?: string): Pending | undefined => {
   const o = options.find(o => (r -= o.w) < 0) ?? options[options.length - 1];
   if (o.kind == 'counter') {
     const { id, enemy } = pick(c, counters);
-    return { territory: id, kind: 'counter', mode: modeFrom(c, POOLS.counter), enemy };
+    return {
+      territory: id,
+      kind: 'counter',
+      mode: capitalMode(id) == 'assault' ? 'assault' : modeFrom(c, POOLS.counter),
+      enemy,
+    };
   }
   if (o.kind == 'raid') {
     return { territory: pick(c, mine), kind: 'raid', mode: 'survival' };

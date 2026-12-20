@@ -161,7 +161,8 @@ export const CAPITAL: Readonly<Record<number, string>> = {
 
 /**
  * The mode of an attack on a rival's capital: capture the flag, with its champion (POOLS), except
- * on Landfall's, which plays the landing on the beachhead, the map's own mode (the user,
+ * on Landfall's, which plays the landing on the beachhead (a counter-attack on it too, the rival
+ * landing first: Rules.landFirst), the map's own mode (the user,
  * 2026-12-19: "Landfall partout"). Landfall's generated territories keep their pools' draws.
  */
 export const capitalMode = (territory: string): GameMode =>

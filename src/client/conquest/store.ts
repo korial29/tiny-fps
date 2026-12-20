@@ -52,7 +52,8 @@ const pendingOk = (p: Partial<Pending> | undefined, c: Conquest): boolean => {
             : RIVAL_MODES.includes(p.mode!));
   }
   return (
-    MODE[p.kind!].includes(p.mode!) &&
+    (MODE[p.kind!].includes(p.mode!) ||
+      (p.kind == 'counter' && p.mode == 'assault' && capitalMode(p.territory) == 'assault')) &&
     c.owners[p.territory] == c.role &&
     (p.kind == 'counter' ? rival : p.enemy === undefined)
   );

@@ -80,6 +80,27 @@ describe('conquest modes', () => {
     }
   });
 
+  it("plays a counter-attack on Landfall's capital as the landing, the rival landing first", () => {
+    const id = CAPITAL[ROLE.HUNTER];
+    const c = begin(ROLE.HUNTER, 0, 3);
+    const counter: Conquest = {
+      ...c,
+      phase: 'fight',
+      offered: [],
+      pending: { territory: id, kind: 'counter', mode: 'assault', enemy: ROLE.MARINE },
+    };
+    expect(rulesOf(counter)).toMatchObject({ mode: 'assault', map: 'landfall', landFirst: 1 });
+    expect(
+      rulesOf({ ...counter, pending: { ...counter.pending!, kind: 'attack' } })!.landFirst,
+    ).toBeUndefined();
+    // A save keeps it; the landing is refused on another capital's counter-attack.
+    expect(parse(JSON.parse(JSON.stringify(counter)))?.pending).toEqual(counter.pending);
+    const other = { ...counter.pending!, territory: CAPITAL[ROLE.MARINE] };
+    expect(
+      parse(JSON.parse(JSON.stringify({ ...counter, pending: other })))?.pending,
+    ).toBeUndefined();
+  });
+
   it("keeps the draws of Landfall's other territories: the pools, never the landing", () => {
     const lesser = TERRITORIES.filter(t => t.region == 'landfall' && t.id != CAPITAL[ROLE.HUNTER]);
     expect(lesser.length).toBeGreaterThan(0);

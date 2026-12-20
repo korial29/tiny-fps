@@ -163,7 +163,9 @@ export const at = (x: number, z: number): number => {
     }
     h = bermAt(lx, lz, FLOORS[k], h);
     if (lx > fx1 && lx <= px + 1e-6 && lz <= ph + 1e-6) {
-      h = Math.min(h, FLOORS[k] + (lx - fx1) * climbs);
+      // Level through the back wall, then climbing: the door's 2.2 m clear a standing body (the
+      // climb from the inner face left 0.8 m under the lintel at the outer one, and nobody got in).
+      h = Math.min(h, FLOORS[k] + Math.max(0, lx - fx1 - CASEMATE.side) * climbs);
     }
   }
   return h;

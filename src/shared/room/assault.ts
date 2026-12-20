@@ -1,10 +1,11 @@
 // The landing in the room (assault/): the attackers boarded in barge waves and carried to the shore,
-// a dead attacker waiting for the next wave, the defenders sent to the rear and back there DEFEND_DOWN
-// seconds after a down. Assault (assault/match.ts) keeps the rules; this moves the bodies by them.
+// a dead attacker waiting for the next wave (back at a fallen bunker once one fell), the defenders
+// sent to the rear and back there DEFEND_DOWN seconds after a down (DEFEND_LATE at the summit). Assault (assault/match.ts) keeps the rules; this moves the bodies by them.
 import { TICK_HZ } from '../constants/core';
 import { DOWN_TICKS } from '../constants/guns';
-import { RUN_TICKS, carry, phaseOf } from '../assault';
-import { DEFEND_DOWN, SLOTS } from '../assault/data';
+import { RUN_TICKS, WAVE_TICKS, carry, phaseOf } from '../assault';
+import { DEFEND_DOWN, DEFEND_LATE, SLOTS } from '../assault/data';
+import type { Seat } from '../assault/types';
 import type { Assault } from '../assault/match';
 import { respawn } from '../physics';
 import { norm } from '../physics/maths';
@@ -21,7 +22,11 @@ const toRear = (room: Room, a: Assault, p: Player, fresh: boolean): void => {
     respawn(p.state, room.world, p.info.team, room.kit(p));
   }
   const rear = a.def.rear;
-  const [x, y, z, yaw] = rear[p.info.id % rear.length];
+  toSeat(room, p, rear[p.info.id % rear.length]);
+};
+
+/** Puts `p` at `seat`, still, on the ground. */
+const toSeat = (room: Room, p: Player, [x, y, z, yaw]: Seat): void => {
   Object.assign(p.state, {
     x: Math.fround(x),
     y: Math.fround(y),
@@ -33,6 +38,21 @@ const toRear = (room: Room, a: Assault, p: Player, fresh: boolean): void => {
     mode: MODE.GROUND,
   });
   room.ctf.place(p.info.id, p.state);
+};
+
+/**
+ * The forward spawn of this wave (BunkerDef.forward): a fallen bunker's seats, the fallen taken in
+ * turn wave after wave when both fell; none while every bunker holds.
+ */
+const forwardOf = (a: Assault): Seat[] | undefined => {
+  const fallen = a.def.bunkers.filter((_, k) => a.fallen[k]);
+  return fallen.length ? fallen[Math.floor(a.t / WAVE_TICKS) % fallen.length].forward : undefined;
+};
+
+/** Brings `p` back at the `n`th seat of `seats`, kit whole. */
+const forward = (room: Room, p: Player, seats: readonly Seat[], n: number): void => {
+  respawn(p.state, room.world, p.info.team, room.kit(p));
+  toSeat(room, p, seats[n % seats.length]);
 };
 
 /** The slots of this wave no one rides, barge by barge: [lane, slot]. */
@@ -60,8 +80,9 @@ const board = (room: Room, a: Assault, p: Player, ticks: number): boolean => {
 /**
  * One tick of the landing, before the match's (Ctf.tick): the rules' tick over the living (Assault),
  * then the bodies. At a round's tick 0 every attacker boards and every defender goes to the rear,
- * kit whole; at each wave the attackers down board; the barges carry their riders until they
- * ground; an attacker down waits for the next wave, a defender DEFEND_DOWN seconds. Nothing outside
+ * kit whole; at each wave the attackers down board, or come back at a fallen bunker's forward spawn
+ * (forwardOf()); the barges carry their riders until they ground; an attacker down waits for the
+ * next wave, a defender DEFEND_DOWN seconds (DEFEND_LATE once the summit is unlocked). Nothing outside
  * this mode, nor once the match is over.
  */
 export const land = (room: Room, players: readonly Player[]): void => {
@@ -95,6 +116,8 @@ export const land = (room: Room, players: readonly Player[]): void => {
   }
   // Join order: the same boarding on every run.
   const sorted = [...players].sort((p, q) => p.info.id - q.info.id);
+  const ahead = a.t > 0 ? forwardOf(a) : undefined;
+  let seated = 0;
   for (const p of sorted) {
     const id = p.info.id;
     const start = a.t === 0 || !a.seen.has(id);
@@ -105,8 +128,12 @@ export const land = (room: Room, players: readonly Player[]): void => {
       // A wave sets out: the round's start boards everyone, a later one the dead and the newcomers.
       const due = ticks === 0 && (start || p.state.down > 0);
       // A newcomer boards the barges on their way, if a slot is free.
-      const late = start && ticks < RUN_TICKS;
-      if ((due || late) && board(room, a, p, ticks)) {
+      const late = start && ticks < RUN_TICKS && !ahead;
+      if (due && ahead) {
+        // A bunker fell: the wave comes back at its forward spawn, not in the barges.
+        a.seen.add(id);
+        forward(room, p, ahead, seated++);
+      } else if ((due || late) && board(room, a, p, ticks)) {
         a.seen.add(id);
       } else if (start) {
         // No slot, or the barges have grounded: he waits for the next wave, as the dead do.
@@ -119,8 +146,10 @@ export const land = (room: Room, players: readonly Player[]): void => {
       a.seen.add(id);
       toRear(room, a, p, a.t === 0);
     } else if (p.state.down) {
-      // A defender lies DEFEND_DOWN in all: his own count (DOWN_TICKS) waits until the rest is over.
-      const left = a.rest.get(id) ?? DEFEND_DOWN * TICK_HZ - DOWN_TICKS;
+      // A defender lies DEFEND_DOWN in all, DEFEND_LATE once the summit is unlocked: his own count
+      // (DOWN_TICKS) waits until the rest is over.
+      const lie = a.locked() ? DEFEND_DOWN : DEFEND_LATE;
+      const left = a.rest.get(id) ?? lie * TICK_HZ - DOWN_TICKS;
       if (left > 0) {
         p.state.down = DOWN_TICKS;
       }

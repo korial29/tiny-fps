@@ -14,6 +14,7 @@ export type { BotView, Intent, Persona, Seen, Sight, Squad } from './types';
 export { hitSquad } from './assassination';
 export { vipSquad } from './vip';
 export { zoneSquad } from './zone';
+export { landSight, landSquad } from './assault';
 
 import { JUMP_SPEED } from '../constants/core';
 import { sabering } from '../gun';
@@ -45,12 +46,12 @@ import {
 import { drawing } from './arsenal';
 import { FOLLOW, WARD, astray, holds, leaderOf } from './follow';
 import { at, flat, keysFor, turn } from './geometry';
-import { BotVip } from './vip/goal';
+import { BotLand } from './assault/goal';
 import type { BotView, Intent, Sight } from './types';
 import { HOP } from './zone/data';
 import { inZone } from '../zone';
 
-export class Bot extends BotVip {
+export class Bot extends BotLand {
   /** Ticks to its next click in a saber lock. */
   private click = 0;
 
@@ -176,6 +177,11 @@ export class Bot extends BotVip {
       this.rackChecked = -REPLAN;
     }
     this.last = at(p);
+    // The landing: carried by a barge, or at a bunker's gun (bot/assault/).
+    const landed = this.landing(s);
+    if (landed) {
+      return landed;
+    }
     // Escort's VIP walks his way or waits, and never fights (bot/vip/).
     const vip = this.convoy(s);
     if (vip) {
@@ -260,7 +266,7 @@ export class Bot extends BotVip {
       this.pitch = 0;
       // The carrier turns at once: a swing would cost him the sprint as he runs for it.
       const runs = this.why === 'flag home';
-      const hop = s.zone ? this.hop(s.zone.at, p) : 0;
+      const hop = s.zone ? this.hop(s.zone.at, p) : this.stance(p);
       if (move.exact || runs) {
         this.look = this.aim = move.yaw;
         return this.evade(s, { keys: move.keys | hop, yaw: move.yaw, pitch: 0 }, move.exact);

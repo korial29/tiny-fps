@@ -5,12 +5,12 @@
 // the hill. Landfall's sea, sand, rocks and palette, its scenery's 'beach'. No DOM, no Node API.
 import { BEACH } from '../beach/level';
 import { DEPTH } from '../beach/frame';
-import type { AssaultDef } from '../assault/types';
+import type { AssaultDef, Seat } from '../assault/types';
 import type { Cove } from '../beach/cove';
 import { PALETTES } from '../gen/beach/data';
 import type { Spawn, TeamDef, WorldDef } from '../world';
 import { COVER } from './cover';
-import { BUNKERS, CASEMATE, FRAME, MID, POST, type Vec3 } from './frame';
+import { BUNKERS, CASEMATE, FRAME, GULLIES, MID, POST, type Vec3 } from './frame';
 import { FLOORS, gy, RELIEF } from './ground';
 import { CP, GUN, WORKS } from './works';
 
@@ -70,9 +70,26 @@ const ASSAULT: AssaultDef = {
     // Inside and round the casemate.
     zone: { at: [bx, FLOORS[k], bz], r: 8 },
     gun: [bx + CASEMATE.inside[0] + GUN.back, FLOORS[k] + GUN.up, bz, SEAWARD],
+    // In the passage, 2 m behind the back wall.
+    door: on(bx + CASEMATE.inside[1] + CASEMATE.side + 2, bz),
+    // Once it fell: four seats on its floor by the back wall, two in the passage by the door.
+    forward: [
+      ...[-3, -1.2, 1.2, 3].map((dz): Seat => [
+        bx + CASEMATE.inside[1] - 1.5,
+        FLOORS[k],
+        bz + dz,
+        HILLWARD,
+      ]),
+      ...[-1, 1].map((dz): Seat => {
+        const [x, y, z] = on(bx + CASEMATE.inside[1] + CASEMATE.side + 1, bz + dz);
+        return [x, y, z, HILLWARD];
+      }),
+    ],
   })),
   summit: { at: [POST[0], CP.ground, POST[1]], r: CP.ring + 1 },
   rear: REAR,
+  // Past each gap of the seawall, at the hill's foot.
+  gullies: GULLIES.map(z => on(FRAME.foot, z)),
   // The beach and the slope's foot, clear of the barges' groundings.
   shells: [25, 4, 85, FRAME.wide - 4],
 };

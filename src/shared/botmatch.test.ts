@@ -2,6 +2,7 @@
 // is judged on. Skipped unless BOTMATCH gives the number of matches: `npm run botmatch`.
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { NONE } from './assault/data';
 import { TICK_HZ } from './constants/core';
 import { MAPS } from './maps';
 import { modeOf } from './mode';
@@ -23,6 +24,8 @@ const MODE =
   process.env.BOTMATCH_MODE === undefined ? undefined : modeOf(process.env.BOTMATCH_MODE);
 /** Ticks without a metre of way that make a block. */
 const BLOCK = 300;
+/** Ticks without a metre of way that make a bot stuck, in the landing. */
+const STUCK = 10 * TICK_HZ;
 
 interface Tally {
   captures: number;
@@ -58,6 +61,17 @@ interface Tally {
   downs: number;
   /** Escort: the VIP's progress along his route, in percents, on average over the rounds played to their end. */
   progress: number;
+  /**
+   * The landing: its rounds played to their end, those in which the attackers took a bunker and
+   * those in which they took the summit, and the seconds into those rounds they took it, summed;
+   * and the times a bot on its feet, on no barge and at no gun, stood STUCK ticks within a metre
+   * (issue #965: none more than 10 s).
+   */
+  landRounds: number;
+  bunkerRounds: number;
+  summitRounds: number;
+  summitSeconds: number;
+  stuck: number;
 }
 
 /** A round played to its end: its winner (0 red, 1 blue, -1 a draw) and its score. */
@@ -104,7 +118,9 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
   room.receive(c, JSON.stringify({ t: 'join', name: 'bench' }));
   const players = [
     ...(
-      room as unknown as { peers: Map<Conn, { bot?: unknown; state: PlayerState }> }
+      room as unknown as {
+        peers: Map<Conn, { bot?: unknown; info: { id: number }; state: PlayerState }>;
+      }
     ).peers.values(),
   ];
   const me = players.find(p => !p.bot)!;
@@ -136,7 +152,14 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
     blueWins: 0,
     downs: 0,
     progress: 0,
+    landRounds: 0,
+    bunkerRounds: 0,
+    summitRounds: 0,
+    summitSeconds: 0,
+    stuck: 0,
   };
+  // The landing's rounds counted so far in this match (a new match starts again at 0).
+  let counted = 0;
   const seen = new Map<
     PlayerState,
     {
@@ -161,6 +184,17 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
     room.tick();
     if (k < n * 37) {
       continue;
+    }
+    const a = room.ctf.assault;
+    if (a) {
+      const ended = a.done ? a.round : a.round - 1;
+      counted = ended < counted ? 0 : counted;
+      for (; counted < ended; counted++) {
+        t.landRounds++;
+        t.bunkerRounds += a.fell[counted] > 0 ? 1 : 0;
+        t.summitRounds += a.took[counted] === NONE ? 0 : 1;
+        t.summitSeconds += a.took[counted] === NONE ? 0 : a.took[counted] / TICK_HZ;
+      }
     }
     for (const p of players) {
       const s = p.state;
@@ -200,6 +234,13 @@ const play = (n: number): { tally: Tally; ends: Round[] } => {
         Object.assign(o, { x: s.x, z: s.z, since: k });
       } else if (k - o.since === BLOCK) {
         t.blocks++;
+      } else if (
+        k - o.since === STUCK &&
+        a &&
+        !a.aboard.has(p.info.id) &&
+        !a.guns.some(g => g.by === p.info.id)
+      ) {
+        t.stuck++;
       }
       if (!s.down && s.vx ** 2 + s.vz ** 2 < 0.5 ** 2) {
         t.stopped++;

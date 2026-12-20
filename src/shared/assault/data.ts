@@ -38,6 +38,15 @@ export const HOLD = 20;
 /** Seconds a defender lies down before he comes back at the rear (Assault.rear). */
 export const DEFEND_DOWN = 5;
 
+/**
+ * The summit's fight (2026-12-20, the main session on the user's delegation, issue #965): in
+ * bot-only matches the summit was never taken, the defenders back 5 s after a down and 25 m away
+ * while the attackers came from the beach. Once the summit is unlocked a defender lies DEFEND_LATE
+ * seconds instead of DEFEND_DOWN, and a fallen bunker is the attackers' forward spawn
+ * (BunkerDef.forward): from the next wave on, the dead come back there in place of the barges.
+ */
+export const DEFEND_LATE = 8;
+
 /** How high a zone (HoldZone) reaches over its foot, metres: a body whose feet are higher is out. */
 export const HOLD_H = 4;
 

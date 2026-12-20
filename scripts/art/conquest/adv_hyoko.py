@@ -48,7 +48,10 @@ IRIS = ('#140c0a', '#4a2e1e', '#8a5a36')  # dark brown eyes
 HAIR = ('#030308', '#0a0a14', '#161828', '#262c44', '#46567a', '#8aa4c8')
 LIGHT = dict(key=(-0.8, 0.3, 0.6), key_col=(1.0, 0.9, 0.78), amb=0.05, rim=(-1.0, -0.1, -0.15), rim_col=(1.0, 0.62, 0.3),
              cool=(1.0, -0.35, 0.05), cool_col=(0.32, 0.6, 0.85), rim_k=0.55, cool_k=0.55, oil=0.12, wrap=0.12)
-HEAD = (725, 84, 33, 48, -0.42, -0.05)  # the head's centre, half sizes, turn and tilt
+HEAD = (725, 79, 37.3, 54.2, -0.42, -0.05)  # the head's centre, half sizes, turn and tilt
+# The whole head 13 % larger, its chin kept where it was over the collar (the user, 2026-12-20:
+# "sa tete est un peu petite par rapport au corps"), the knot lowered to stay in the frame.
+KNOT_UP = 1.15
 # Her face's proportions (the user, 2026-12-20: "affiner les proportions de son visage"): a fine
 # oval 12 % narrower than the round v3, a tapered jaw; the eyes on the head's middle line one eye
 # width apart (EYE_F) and 10 % larger, the mouth's corners under the pupils, the brow to the
@@ -377,7 +380,8 @@ def knot_and_tail(c, knot, hd):
     s = 0.12 + 0.4 * (1 - rr) * wind + 0.25 * np.clip(-(y - ky) / rk, 0, 1) * wind
     col = ramp(s, HAIR) + MOONC * (0.3 * np.clip(((x - kx) / rk) * 1.2, 0, 1) * wind)[..., None]
     # The tail: from the knot back and down behind her head.
-    pts = [(kx + 2, ky + 2), (kx + 16, ky + 14), (kx + 22, ky + 40), (kx + 18, ky + 76)]
+    k_ = hd.rx / 33  # the tail drawn at the head's scale
+    pts = [(kx + 2 * k_, ky + 2 * k_), (kx + 16 * k_, ky + 14 * k_), (kx + 22 * k_, ky + 40 * k_), (kx + 18 * k_, ky + 76 * k_)]
     tail = np.zeros((H, W), bool)
     tf = np.zeros((H, W))
     for k in range(len(pts) - 1):
@@ -387,7 +391,7 @@ def knot_and_tail(c, knot, hd):
         t = (x - ax) * dx + (y - ay) * dy
         sv = (x - ax) * -dy + (y - ay) * dx
         g = (k + np.clip(t / L, 0, 1)) / (len(pts) - 1)
-        wdt = 7 * (1 - 0.65 * g)
+        wdt = 7 * k_ * (1 - 0.65 * g)
         seg = (t >= -1) & (t <= L + 1) & (np.abs(sv) < wdt)
         tf = np.where(seg & ~tail, sv / wdt, tf)
         tail |= seg
@@ -538,7 +542,7 @@ def advisor_hyoko():
     back = c.copy()
     y, x = grid(H, W)
     hd = Head(x, y, *HEAD)
-    knot = (hd.hx + 0.62 * hd.rx, hd.hy - 1.25 * hd.ry)
+    knot = (hd.hx + 0.62 * hd.rx, hd.hy - KNOT_UP * hd.ry)
     tail = knot_and_tail(c, knot, hd)
     nk = neck(c, hd)  # behind the suit's collar
     cover = np.zeros((H, W), bool)

@@ -19,7 +19,8 @@ import { esc } from './frame';
 import { createConquestMap } from './map';
 import type { ConquestMap } from './map';
 import { recolour } from './recolour';
-import { DONE_TEXT, OVER_TEXT, SCENE_LABELS } from './story';
+import { DONE_TEXT, OVER_TEXT, SCENE_LABELS, VICTORY_LABELS, VICTORY_TEXT } from './story';
+import { factionKey } from './start';
 import { loadStory } from './story/load';
 
 /** Territories held by each faction and by none. */
@@ -151,3 +152,9 @@ export const overScreen = (stage: Stage, again: () => void) =>
 /** Every territory held: the palace opens, the Dictator is to come. */
 export const doneScreen = (stage: Stage, again: () => void) =>
   ending(stage, 'The palace opens', DONE_TEXT, () => loadStory('the-palace'), 'palace', again);
+
+/** The Dictator beaten in his palace: the faction's own victory scene (2026-12-20). */
+export const victoryScreen = (stage: Stage, faction: number, again: () => void) => {
+  const name = `victory-${factionKey(faction) as 'terran' | 'hyoko' | 'krigare'}` as const;
+  ending(stage, VICTORY_LABELS[faction], VICTORY_TEXT[faction], () => loadStory(name), name, again);
+};

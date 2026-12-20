@@ -17,4 +17,16 @@ describe('the dev samples', () => {
     expect(sample('briefing', 'hyoko').c?.role).toBe(ROLE.NINJA);
     expect(sample('briefing').c?.role).toBe(ROLE.MARINE);
   });
+
+  it('give each faction a won conquest for its victory', () => {
+    for (const [faction, role] of [
+      ['terran', ROLE.MARINE],
+      ['hyoko', ROLE.NINJA],
+      ['krigare', ROLE.HUNTER],
+    ] as const) {
+      const c = sample('victory', faction).c;
+      expect(c?.phase).toBe('done');
+      expect(c?.role).toBe(role);
+    }
+  });
 });

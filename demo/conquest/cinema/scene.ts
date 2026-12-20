@@ -14,6 +14,8 @@ export const SCENE: Readonly<Record<View, SceneId>> = {
   briefing: 'briefing',
   over: 'lost',
   done: 'palace',
+  // The victory over the Dictator plays the palace's theme until it has its own (2026-12-20).
+  victory: 'palace',
 };
 
 /**

@@ -65,8 +65,8 @@ export const sample = (
   if (want == 'over') {
     return { c: lost() };
   }
-  if (want == 'done') {
-    return { c: play(START(5), () => false, true) };
+  if (want == 'done' || want == 'victory') {
+    return { c: play(START(5, role), () => false, true) };
   }
   return { c: mid() };
 };

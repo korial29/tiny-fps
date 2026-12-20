@@ -4,7 +4,15 @@ import { FACTIONS } from '../../src/client/conquest/data';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
 import { briefingOf, objectiveOf, quitNoteOf, sceneOf, streakLineOf } from './briefing';
-import { FACTION_INTRO, NO_PERK, PERK_WORDS, STREAK_ADVICE } from './story';
+import {
+  DONE_TEXT,
+  FACTION_INTRO,
+  NO_PERK,
+  PERK_WORDS,
+  STREAK_ADVICE,
+  VICTORY_LABELS,
+  VICTORY_TEXT,
+} from './story';
 
 const c = begin(ROLE.MARINE, 3, 29);
 
@@ -17,6 +25,16 @@ describe('the story', () => {
       expect(FACTION_INTRO[f].length).toBeGreaterThanOrEqual(2);
       expect(FACTION_INTRO[f].length).toBeLessThanOrEqual(4);
     }
+  });
+
+  it('ends each faction with its own victory over the Dictator, short (2026-12-20)', () => {
+    for (const f of FACTIONS) {
+      expect(VICTORY_TEXT[f].length).toBeGreaterThanOrEqual(2);
+      expect(VICTORY_TEXT[f].length).toBeLessThanOrEqual(3);
+      expect(VICTORY_LABELS[f]).toBeTruthy();
+    }
+    expect(new Set(FACTIONS.map(f => VICTORY_TEXT[f][0])).size).toBe(FACTIONS.length);
+    expect(DONE_TEXT.join(' ')).not.toMatch(/to be continued/i);
   });
 });
 

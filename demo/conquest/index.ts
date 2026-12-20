@@ -16,7 +16,7 @@ import { clear, load, save } from '../../src/client/conquest/store';
 import type { Conquest } from '../../src/client/conquest/types';
 import type { TinyFps, TinyFpsOptions } from '../../src/client';
 import { quitNoteOf, sceneOf } from './briefing';
-import { briefingScreen, doneScreen, mapScreen, overScreen } from './screens';
+import { briefingScreen, doneScreen, mapScreen, overScreen, victoryScreen } from './screens';
 import { after, once, roomOf, wonBy } from './run';
 import { sample } from './sample';
 import { factionScreen, introScreen, levelScreen } from './start';
@@ -287,6 +287,8 @@ export const createConquest = (page: Page) => {
       );
     } else if (v == 'over') {
       overScreen(screen, fresh);
+    } else if (v == 'victory') {
+      victoryScreen(screen, c.role, fresh);
     } else {
       doneScreen(screen, fresh);
     }

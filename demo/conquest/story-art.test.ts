@@ -20,6 +20,9 @@ describe("the conquest's story pictures", () => {
       'briefing-raid',
       'conquest-lost',
       'the-palace',
+      'victory-terran',
+      'victory-hyoko',
+      'victory-krigare',
     ]);
   });
 
@@ -44,6 +47,9 @@ describe("the conquest's story pictures", () => {
       'briefing-frontier',
       'briefing-defence',
       'briefing-raid',
+      'victory-terran',
+      'victory-hyoko',
+      'victory-krigare',
     ] as const) {
       expect((await loadStory(name)).size).toEqual([960, 360]);
     }

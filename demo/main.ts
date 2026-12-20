@@ -421,8 +421,9 @@ fields.title.value = defaultTitle(fields.name.value);
 first = q.has('game') || q.has('name') ? PATHS[way].indexOf('map') : 0;
 history.replaceState({ n: first, kind: way }, '');
 step(first, way);
-// ?conquest=level|faction|intro|map|briefing|defence|over|done shows that screen on a sample conquest
-// (dev server only), &faction=terran|hyoko|krigare picks the intro's and the briefing's faction;
+// ?conquest=level|faction|intro|map|briefing|defence|over|done|victory shows that screen on a sample
+// conquest (dev server only), &faction=terran|hyoko|krigare picks the intro's, the briefing's and
+// the victory's faction;
 // ?conquest=map&state=start|mid|replay|won is the map alone (conquest/map/preview.ts).
 if (import.meta.env.DEV && q.has('conquest')) {
   if (q.get('conquest') == 'map' && q.has('state')) {

@@ -1,7 +1,7 @@
 // The conquest's words, provisional (the user, 2026-12-16; the pictures come later). A mad
 // dictator rules a planet and pits three factions against each other for it, for the amusement of
 // his people, who watch every battle. Whoever holds the whole planet is let into his palace: the
-// final boss, fought in a later chapter.
+// final boss, and each faction's victory over him (VICTORY_TEXT, 2026-12-20).
 import { ROLE } from '../../src/shared/kit';
 import { TICK_HZ } from '../../src/shared/constants/core';
 import { PERK_ARMOR, PERK_EARLY, PERK_HP } from '../../src/shared/perks/data';
@@ -89,5 +89,35 @@ export const OVER_TEXT: readonly string[] = [
 export const DONE_TEXT: readonly string[] = [
   'Every territory is yours. The crowd is silent, and for the first time the Dictator is on his feet.',
   'The gates of his palace grind open. Beyond them, the throne room.',
-  'The Dictator awaits… To be continued.',
+  'The Dictator waits on his throne, in the hall where his crowd has watched so many die.',
 ];
+
+/**
+ * The end of the conquest, by faction (its class): the Dictator beaten in his palace, and his last
+ * words, calm (Claude on the user's delegation, 2026-12-20; the pictures in
+ * scripts/art/conquest/victory_*.py).
+ */
+export const VICTORY_TEXT: Readonly<Record<number, string[]>> = {
+  [ROLE.MARINE]: [
+    'The Dictator kneels below his empty throne. “You have taken my world,” he says softly. “Now try to keep it.”',
+    'The crowd rises to its feet, and the Terran banner goes up over the palace.',
+  ],
+  [ROLE.NINJA]: [
+    'The hall falls silent. The master lowers his blade before the empty throne, the Dictator’s broken collar at his feet.',
+    '“I chose my fighters well,” the old man whispers. Ash falls like snow on the steps.',
+  ],
+  [ROLE.HUNTER]: [
+    'The chief takes the throne, the Dictator’s coat thrown over it like a pelt, his claw raised to the stands.',
+    '“Good hunting,” the old man says, almost smiling. Every territory was a trophy; this one is the last.',
+  ],
+};
+
+/** What each victory picture shows, for its label. */
+export const VICTORY_LABELS: Readonly<Record<number, string>> = {
+  [ROLE.MARINE]:
+    'The Dictator kneels below his empty throne as a marine raises the Terran banner and the crowd rises',
+  [ROLE.NINJA]:
+    'The Hyōkō master stands before the empty throne, blade lowered, ash falling on the broken collar',
+  [ROLE.HUNTER]:
+    'The Krigare chief sits on the throne under the Dictator’s coat, his claw raised, his band on guard',
+};

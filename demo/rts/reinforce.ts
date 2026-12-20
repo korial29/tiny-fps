@@ -17,6 +17,7 @@ import {
   TOP_UP,
   TOP_UP_AT,
 } from './data';
+import type { Kinds } from './data';
 import { rebuyOf } from './force';
 import type { Point } from './points';
 
@@ -35,14 +36,19 @@ export const incomeOf = (team: number, points: readonly Point[]): number =>
 /**
  * What a squad with `up` fighters standing or in flight costs to reinforce: topped up with
  * TOP_UP_AT or fewer (and short of its type's size), bought back whole (at half its `type`'s price, rebuyOf()) when wiped out with none in flight, nothing to buy otherwise (Infinity); the generator's cut
- * off with `cheaper`.
+ * off with `cheaper`. `type` indexes `kinds`.
  */
-export const costOf = (up: number, cheaper: boolean, type: number): number => {
+export const costOf = (
+  up: number,
+  cheaper: boolean,
+  type: number,
+  kinds: Kinds = SQUAD_TYPES,
+): number => {
   const full =
-    up >= SQUAD_TYPES[type].size
+    up >= kinds[type].size
       ? Infinity
       : up === 0
-        ? rebuyOf(type)
+        ? rebuyOf(type, kinds)
         : up <= TOP_UP_AT
           ? TOP_UP
           : Infinity;

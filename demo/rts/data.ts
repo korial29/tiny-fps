@@ -45,7 +45,27 @@ type Vec3 = [number, number, number];
  * to the bank at the drop; a wiped squad is bought back for REBUY_SHARE of its type's price.
  */
 export const [BUDGET, MAX_SQUADS, MAX_SIZE, REBUY_SHARE] = [300, 4, 4, 0.5];
-export const SQUAD_TYPES = [
+
+/**
+ * A kind of squad a side may requisition. `rank` and `weapons` are its loadout (2026-12-20, so that
+ * one class may field several kinds, e.g. three marine squads): the rank whose kit its fighters drop
+ * with (DROP_RANK when unset) and, of that rank's weapons (rank/data.ts UNLOCKS), the ones they
+ * carry (all when unset).
+ */
+export interface SquadKind {
+  name: string;
+  role: number;
+  /** Fighters, MAX_SIZE at most. */
+  size: number;
+  cost: number;
+  about: string;
+  rank?: number;
+  weapons?: readonly string[];
+}
+/** The kinds a side picks from, by index (a Force's entries). */
+export type Kinds = readonly SquadKind[];
+
+export const SQUAD_TYPES: Kinds = [
   {
     name: 'Assault',
     role: 0,
@@ -55,7 +75,7 @@ export const SQUAD_TYPES = [
   },
   { name: 'Scouts', role: 1, size: 3, cost: 60, about: 'Three ninjas: fast, bows and bombs.' },
   { name: 'Heavy', role: 4, size: 4, cost: 110, about: 'Four hunters: harpoons and discs, tough.' },
-] as const;
+];
 /** Today's force (Assault, Scouts, Heavy: 250 points), the screen's first pick: Deploy keeps the old match. */
 export const DEFAULT_FORCE: readonly number[] = [0, 1, 2];
 /**

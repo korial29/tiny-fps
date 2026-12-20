@@ -3,7 +3,6 @@
 // enemy commander, and the hero driven by a bot of his squad while the tactics view is on. Run
 // after each room tick (main.ts wraps Room.tick); no DOM.
 import { Bot } from '../../src/shared/bot';
-import type { Seen, Sight } from '../../src/shared/bot';
 import { TICK_HZ } from '../../src/shared/constants/core';
 import { ashore, navOf } from '../../src/shared/nav';
 import type { Vec3 } from '../../src/shared/nav';
@@ -16,8 +15,6 @@ import { command, reinforcing } from './commander';
 import {
   COMMAND_EVERY,
   COVER_EVERY,
-  COVER_MOVED,
-  BUDGET,
   DEFAULT_FORCE,
   DROP_RANK,
   FOG_EVERY,
@@ -25,17 +22,21 @@ import {
   POINT_R,
   WIN_HOLD,
 } from './data';
-import { costOfForce, enemyForce } from './force';
-import type { Force } from './force';
-import { capture, majority, pointsOf, winnerOf } from './points';
+import type { Kinds } from './data';
+import { SHOP, costOfForce, enemyForce, reserveOf } from './force';
+import type { Force, Shop } from './force';
+import { capture, defended, majority, pointsOf, winnerOf } from './points';
 import type { Point } from './points';
-import { coverFor } from './cover';
+import { resultOf } from './result';
+import type { Result } from './result';
+import { createSettle } from './settle';
+import { heroSight } from './hero';
 import { holdsHigh } from './height';
 import { seenBy } from './fog';
 import { dropLanding } from './dropship/land';
 import { nextFormation } from './formation';
 import { centreOf, ordersOf, squadsOf, staged } from './squads';
-import { costOf, dropOf, holds, incomeOf, landsAt } from './reinforce';
+import { costOf, dropOf, holds, incomeOf, landingOf, landsAt } from './reinforce';
 import type { Bonus, Drop } from './reinforce';
 import type { Command, Squad } from './squads';
 
@@ -46,28 +47,31 @@ const SKILL = 4;
 
 type Player = ReturnType<Room['players']>[number];
 
-/** How a match ended (the end screen, board.ts). */
-export interface Result {
-  /** The winning team, or -1 for a draw. */
-  winner: number;
-  /**
-   * The majority held WIN_HOLD seconds, or the clock ran out. No win on a wipe since the
-   * reinforcements (lot 2): a side wiped out buys its squads back (rebuyOf()), the points decide.
-   */
-  reason: 'points' | 'time';
-  /** Seconds the match lasted. */
-  seconds: number;
-  squads: { team: number; n: number; type: number; up: number; of: number; kills: number }[];
-  /** The reinforcements each side bought. */
-  bought: number[];
+/**
+ * What a match is played with (mount.ts, 2026-12-20), by side: the hero's (`mine`) and the enemy
+ * commander's (`foe`). Each unset part is the demo's.
+ */
+export interface TacticsSetup {
+  /** Each side's budget and kinds (SHOP: BUDGET over SQUAD_TYPES). */
+  mine?: Shop;
+  foe?: Shop;
+  /** The enemy's force, by index into its kinds: drawn from `seed` in its shop when unset. */
+  foeForce?: Force;
+  /** The hero's side starts each match holding the point nearest its landing zone. */
+  defend?: boolean;
 }
 
 /**
  * `seed` picks the enemy commander's force for the match (force.ts enemyForce()); each match
  * after the first, on the same page, draws the next.
  */
-export const createTactics = (room: Room, map: string, seed = 0) => {
+export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup = {}) => {
   let squads: Squad[] = [];
+  /** Each side's shop, by team: the hero's side's and the foe's once setup() knows his team. */
+  let shops: Shop[] = [SHOP, SHOP];
+  const kinds = (): Kinds[] => shops.map(sh => sh.kinds);
+  /** The hero's downs this match (mount.ts TacticsResult). */
+  let downs = 0;
   /** Each side's requisition, by team, and the matches begun on the page (the enemy's pick moves on with them). */
   let forces: Force[] = [DEFAULT_FORCE, DEFAULT_FORCE];
   let matches = 0;
@@ -113,10 +117,18 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
   /** The commands whose squad has regrouped short of its point (squads.ts staged()). */
   const grouped = new WeakSet<Command>();
 
-  /** Every fighter armed with his class's loadout at DROP_RANK, as dropped in (rank/index.ts grant()). */
+  /**
+   * Fighter `p` armed with his squad's kind's loadout (its rank, DROP_RANK by default, and its
+   * weapons), as dropped in (rank/index.ts grant()); one in no squad with his class's at DROP_RANK.
+   */
+  const armOne = (p: Player) => {
+    const sq = squads.find(q => q.ids.includes(p.info.id));
+    const kind = sq && shops[sq.team].kinds[sq.type];
+    grant(p.state, { ...room.kit(p), rank: kind?.rank ?? DROP_RANK }, kind?.weapons);
+  };
   const arm = () => {
     for (const p of room.players()) {
-      grant(p.state, { ...room.kit(p), rank: DROP_RANK });
+      armOne(p);
     }
   };
 
@@ -158,9 +170,13 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
   const reset = () => {
     byId = new Map(room.players().map(p => [p.info.id, p]));
     points = pointsOf(map, room.world);
+    if (o.defend) {
+      defended(points, landingOf(room.world, heroTeam()), heroTeam());
+    }
     held.fill(0);
+    downs = 0;
     // The points the requisition left unspent are the bank at the drop.
-    forces.forEach((force, t) => (bank[t] = BUDGET - costOfForce(force)));
+    forces.forEach((force, t) => (bank[t] = shops[t].budget - costOfForce(force, shops[t].kinds)));
     bought.fill(0);
     drops = [];
     winner = -1;
@@ -168,12 +184,13 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
     result = undefined;
     dead.clear();
     goingTo.clear();
-    arm();
     squads = squadsOf(
       room.players().map(p => ({ id: p.info.id, team: p.info.team, state: p.state })),
       hero,
       forces,
+      kinds(),
     );
+    arm();
     bench();
     refresh();
     look();
@@ -194,6 +211,7 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
       room.players().map(p => ({ id: p.info.id, team: p.info.team, state: p.state })),
       hero,
       forces,
+      kinds(),
     );
     for (const sq of squads) {
       for (const id of sq.ids) {
@@ -208,7 +226,8 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
     hero = heroId;
     heroBot = new Bot(heroId, SKILL);
     const team = room.players().find(p => p.info.id === heroId)?.info.team ?? 0;
-    forces = [0, 1].map(t => (t === team ? force : enemyForce(seed + matches)));
+    shops = [0, 1].map(t => (t === team ? (o.mine ?? SHOP) : (o.foe ?? SHOP)));
+    forces = [0, 1].map(t => (t === team ? force : foeForce(1 - team)));
     matches++;
     dress();
     room.roster();
@@ -216,6 +235,9 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
     reset();
     ready = true;
   };
+
+  /** The enemy commander's force for the next match: the setup's, else drawn from the seed. */
+  const foeForce = (team: number): Force => o.foeForce ?? enemyForce(seed + matches, shops[team]);
 
   /** The enemy commander's look at the field: each of its squads toward its point. */
   const commandEnemy = () => {
@@ -253,6 +275,7 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
     reinforcing(
       mine.map(sq => ({ up: sq.ids.length - missing(sq).length, cost: priceOf(sq) })),
       bank[team],
+      reserveOf(shops[team].kinds),
     );
 
   /** After each room tick. */
@@ -262,7 +285,7 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
     }
     if (room.ctf.over) {
       if (!over) {
-        result = resultOf();
+        result = endNow();
       }
       over = true;
       return;
@@ -271,7 +294,8 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
       // The end screen is over: the room put everyone back at a spawn for a new match.
       over = false;
       // The enemy commander requisitions afresh for the new match.
-      forces[1 - heroTeam()] = enemyForce(seed + matches++);
+      forces[1 - heroTeam()] = foeForce(1 - heroTeam());
+      matches++;
       dress();
       room.roster();
       reset();
@@ -283,6 +307,9 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
     // No respawn: a fighter down stays down, and one the kill floor put back at a spawn is out too.
     for (const p of players) {
       if (p.state.down > 0 || (p.state.ev & EV.RESPAWN && !landed.has(p.info.id))) {
+        if (p.info.id === hero && !dead.has(hero)) {
+          downs++;
+        }
         dead.add(p.info.id);
       }
       if (dead.has(p.info.id)) {
@@ -345,7 +372,12 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
   };
   /** What reinforcing `sq` costs now, its fighters in flight counted up: Infinity, nothing to buy. */
   const priceOf = (sq: Squad): number =>
-    costOf(sq.ids.length - missing(sq).length, holds(points, sq.team, 'generator'), sq.type);
+    costOf(
+      sq.ids.length - missing(sq).length,
+      holds(points, sq.team, 'generator'),
+      sq.type,
+      shops[sq.team].kinds,
+    );
   /**
    * Buys `sq` its reinforcement when its side can pay: its fighters down land DROP_DELAY seconds
    * on, at the landing pad with `pad` (or when nearer its goal) if its side holds it, else at the
@@ -402,7 +434,7 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
           vy: 0,
           vz: 0,
         });
-        grant(p.state, { ...room.kit(p), rank: DROP_RANK });
+        armOne(p);
         // A squad that holds: the newcomer holds by his mates, or where he landed.
         const c = sq?.command;
         if (c?.kind === 'hold') {
@@ -413,93 +445,26 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
     refresh();
   };
 
-  /** The nearest enemy up to `at`, else his side's base: where the threat comes from. */
-  const threatTo = (team: number, at: Vec3): Vec3 => {
-    let best: { at: Vec3; d: number } | undefined;
-    for (const p of room.players()) {
-      if (p.info.team !== team && !p.state.down) {
-        const d = Math.hypot(p.state.x - at[0], p.state.z - at[2]);
-        if (!best || d < best.d) {
-          best = { at: [p.state.x, p.state.y, p.state.z], d };
-        }
-      }
-    }
-    return best?.at ?? room.world.def.teams[1 - team].base;
-  };
-  /** Where each threat to a squad in cover was when its cover was taken. */
-  const coverFrom = new Map<Squad, Vec3>();
-  /** Every fighter of `sq` up behind cover from the nearest threat (cover.ts), or where he stands. */
-  const takeCover = (sq: Squad) => {
-    const middle = centreOf(sq, alive);
-    if (!middle) {
-      return;
-    }
-    const threat = threatTo(sq.team, middle);
-    const takers = sq.ids.flatMap(id => {
-      const p = alive(id);
-      return p ? [{ id, at: [p.x, p.y, p.z] as Vec3 }] : [];
-    });
-    const { spots, low } = coverFor(room.world, takers, threat);
-    for (const t of takers) {
-      if (!spots.has(t.id)) {
-        spots.set(t.id, t.at);
-      }
-    }
-    coverFrom.set(sq, threat);
-    sq.command = { kind: 'hold', spots, why: 'cover', low };
-  };
-  /**
-   * A squad that stands on a point of its side's it was sent to takes cover there; one in cover
-   * takes it afresh once its threat has moved COVER_MOVED metres.
-   */
-  const settle = () => {
-    for (const sq of squads) {
-      const c = sq.command;
-      if (c.kind === 'hold' && c.why === 'cover') {
-        const middle = centreOf(sq, alive);
-        const was = coverFrom.get(sq);
-        const now = middle && threatTo(sq.team, middle);
-        if (was && now && Math.hypot(now[0] - was[0], now[2] - was[2]) > COVER_MOVED) {
-          takeCover(sq);
-        }
-        continue;
-      }
-      if (c.kind !== 'move' || (possessed && hero !== undefined && sq.ids.includes(hero))) {
-        continue;
-      }
-      const on = points.find(
-        p => p.owner === sq.team && Math.hypot(p.at[0] - c.at[0], p.at[2] - c.at[2]) <= POINT_R,
-      );
-      const up = sq.ids.map(alive).filter(p => !!p);
-      if (
-        on &&
-        up.length &&
-        up.every(p => Math.hypot(p.x - on.at[0], p.z - on.at[2]) <= POINT_R + 3)
-      ) {
-        takeCover(sq);
-      }
-    }
-  };
+  const { takeCover, settle } = createSettle({
+    room,
+    squads: () => squads,
+    points: () => points,
+    alive,
+    led: sq => possessed && hero !== undefined && sq.ids.includes(hero),
+  });
 
   /** The match's end as it stands at its last tick: who won, why, each squad's survivors and kills. */
-  const resultOf = (): Result => {
-    const frags = new Map(room.ctf.tally().map(t => [t.id, t.frags]));
-    const team = winner >= 0 ? winner : room.ctf.winner();
-    return {
-      winner: team,
-      reason: winner < 0 ? 'time' : 'points',
+  const endNow = (): Result =>
+    resultOf({
+      winner,
+      byTime: room.ctf.winner(),
       seconds: played / TICK_HZ,
-      squads: squads.map(sq => ({
-        team: sq.team,
-        n: sq.n,
-        type: sq.type,
-        up: sq.ids.filter(id => !dead.has(id) && !byId.get(id)?.state.down).length,
-        of: sq.ids.length,
-        kills: sq.ids.reduce((k, id) => k + (frags.get(id) ?? 0), 0),
-      })),
-      bought: [...bought],
-    };
-  };
+      squads,
+      kinds: kinds(),
+      up: id => !dead.has(id) && !byId.get(id)?.state.down,
+      frags: new Map(room.ctf.tally().map(t => [t.id, t.frags])),
+      bought,
+    });
 
   /** The hero's input while the tactics view is on: his squad's bot plays him. */
   const heroIntent = () => {
@@ -510,25 +475,7 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
     if (!me) {
       return undefined;
     }
-    const seen = (q: Player): Seen => ({
-      id: q.info.id,
-      team: q.info.team,
-      state: q.state,
-      ...(q.bot ? { bot: true } : {}),
-    });
-    const order = room.orders.get(hero);
-    const sight: Sight = {
-      me: seen(me),
-      others: [...byId.values()].filter(q => q !== me).map(seen),
-      flags: room.ctf.flags,
-      world: room.world,
-      balls: room.balls,
-      clouds: room.clouds,
-      kit: room.kit(me),
-      squad: room.squads[me.info.team],
-      ...(order ? { order } : {}),
-    };
-    return heroBot.think(sight);
+    return heroBot.think(heroSight(room, me, byId.values()));
   };
 
   /** Where an order lands: a control point clicked near is the point itself, else the nav's floor. */
@@ -621,6 +568,12 @@ export const createTactics = (room: Room, map: string, seed = 0) => {
     benched: (id: number) => benched.has(id),
     /** Each side's requisition, by team. */
     forces: () => forces,
+    /** Each side's budget and kinds, by team. */
+    shops: () => shops,
+    /** The kind of squad `sq` (data.ts SquadKind). */
+    kindOf: (sq: Squad) => shops[sq.team].kinds[sq.type],
+    /** The times the hero went down this match. */
+    heroDowns: () => downs,
     points: () => points,
     held: () => held,
     winner: () => winner,

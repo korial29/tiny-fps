@@ -57,11 +57,13 @@ export const command = (
  * in `squads`: of those with a reinforcement to buy, a wiped squad first, then the weakest (fewest
  * up), once `bank` pays for it; undefined while it saves up for that one, so that a wiped squad's
  * buy-back is not put off by cheaper top-ups. A top-up leaves RESERVE in the bank while another
- * squad stands at NEAR_WIPE or fewer, so that its buy-back follows at once.
+ * squad stands at NEAR_WIPE or fewer, so that its buy-back follows at once (`reserve`: its kinds'
+ * dearest rebuy, force.ts reserveOf()).
  */
 export const reinforcing = (
   squads: readonly { up: number; cost: number }[],
   bank: number,
+  reserve = RESERVE,
 ): number | undefined => {
   let first: number | undefined;
   squads.forEach((s, k) => {
@@ -74,6 +76,6 @@ export const reinforcing = (
   }
   const s = squads[first];
   const close = squads.some((q, k) => k !== first && q.up > 0 && q.up <= NEAR_WIPE);
-  const keep = s.up > 0 && close ? RESERVE : 0;
+  const keep = s.up > 0 && close ? reserve : 0;
   return s.cost + keep <= bank ? first : undefined;
 };

@@ -18,6 +18,7 @@ import {
   DEFAULT_FORCE,
   SQUAD_TYPES,
 } from './data';
+import type { Kinds } from './data';
 import type { Force } from './force';
 
 /** What a squad was told: go and hold a spot, go for an enemy, hold where each stands, follow the hero. */
@@ -38,7 +39,7 @@ export interface Squad {
   team: number;
   /** 0 to MAX_SQUADS - 1: its place in its side's force and its key (1 to 4). */
   n: number;
-  /** Its type (index into SQUAD_TYPES) and the class that type's fighters have. */
+  /** Its type (index into its side's Kinds, SQUAD_TYPES by default) and the class that type's fighters have. */
   type: number;
   role: number;
   /** Its fighters' ids, the hero first in his. */
@@ -66,6 +67,7 @@ export const squadsOf = (
   players: readonly Member[],
   hero: number | undefined,
   forces: readonly Force[] = [DEFAULT_FORCE, DEFAULT_FORCE],
+  kinds: readonly Kinds[] = [SQUAD_TYPES, SQUAD_TYPES],
 ): Squad[] =>
   [0, 1].flatMap(team => {
     const mine = players
@@ -73,7 +75,7 @@ export const squadsOf = (
       .sort((a, b) => (a.id === hero ? -1 : b.id === hero ? 1 : a.id - b.id));
     let from = 0;
     return forces[team].map((type, n) => {
-      const { size, role } = SQUAD_TYPES[type];
+      const { size, role } = kinds[team][type];
       const ids = mine.slice(from, from + size).map(p => p.id);
       from += size;
       const spots = new Map<number, Vec3>(

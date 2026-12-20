@@ -3,6 +3,8 @@
 // no DOM (points.test.ts).
 import { ashore, navOf } from '../../src/shared/nav';
 import type { Vec3 } from '../../src/shared/nav';
+import { MAPS } from '../../src/shared/maps';
+import { ownOf } from '../../src/shared/world';
 import type { World } from '../../src/shared/world';
 import { CAPTURE, POINT_DY, POINT_R, POINTS, WIN_HOLD } from './data';
 
@@ -23,13 +25,28 @@ export interface Runner {
   down: number;
 }
 
-/** The map's points, neutral: POINTS', else red's approach, the middle and blue's, on the nav's floor. */
+/**
+ * The map's points, neutral: POINTS' where the world is that hand-made map (or built on it, as the
+ * tactics' Highline with its buildings); else, on any other definition (a generated variant,
+ * mapOf() with a seed), red's approach, the middle and blue's, on the nav's floor.
+ */
 export const pointsOf = (map: string, w: World): Point[] => {
-  const listed = POINTS[map];
+  const own = Object.hasOwn(MAPS, map) && ownOf(w.def) === MAPS[map];
+  const listed = own ? POINTS[map] : undefined;
   const [r, b] = w.def.teams.map(t => t.base);
   const along = (k: number): Vec3 => r.map((v, i) => v + (b[i] - v) * k) as Vec3;
   const spots = listed ?? [0.3, 0.5, 0.7].map(k => ashore(navOf(w), w, along(k)) ?? along(k));
   return spots.map(at => ({ at, owner: -1, bar: 0 }));
+};
+
+/** `team` holds the point nearest `at` (a defence's start, mount.ts `defend`), its bar full. */
+export const defended = (points: Point[], at: Vec3, team: number): void => {
+  const d = (p: Point) => Math.hypot(p.at[0] - at[0], p.at[2] - at[2]);
+  const p = points.reduce<Point | undefined>((a, q) => (!a || d(q) < d(a) ? q : a), undefined);
+  if (p) {
+    p.owner = team;
+    p.bar = team === 0 ? 1 : -1;
+  }
 };
 
 /** Whether a runner stands in the point. */

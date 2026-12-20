@@ -3,8 +3,7 @@
 // fighters up; at the end, the verdict, why, and each squad's survivors and kills. Plain DOM over
 // the game, outside its shadow root; the pause menu stays the game's.
 import { END_SCREEN } from '../../src/shared/constants/core';
-import { SQUAD_TYPES } from './data';
-import type { Result } from './tactics';
+import type { Result } from './result';
 
 const COLOURS = ['#ff3d4f', '#2f80ff'];
 const NEUTRAL = '#d9d4c7';
@@ -72,7 +71,7 @@ export const endScreen = (el: HTMLElement, r: Result | undefined, team: number, 
       .filter(q => q.team === t)
       .map(
         q =>
-          `<tr style="color:${COLOURS[t]}"><td>${SIDE[t]} ${q.n + 1} ${SQUAD_TYPES[q.type].name}</td>` +
+          `<tr style="color:${COLOURS[t]}"><td>${SIDE[t]} ${q.n + 1} ${q.name}</td>` +
           `<td>${q.up}/${q.of}</td><td>${q.kills}</td></tr>`,
       ),
   );

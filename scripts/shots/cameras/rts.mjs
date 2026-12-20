@@ -16,6 +16,10 @@ export default {
     'rts-a': over([51, 21.2, 174], 28),
     'rts-b': over([48, 17.3, 120], 28),
     'rts-c': over([51, 22.1, 66], 28),
+    // The tactics view's nearest zoom (15 m, pitched 40°): the pieces' detail.
+    'rts-a-low': over([51, 21.2, 174], 15, 40),
+    'rts-b-low': over([49, 17.3, 120], 15, 40),
+    'rts-c-low': over([51, 22.1, 66], 15, 40),
     // The three from 70 m up, as the tactics view's farthest zoom (pitched 60°), turned to look
     // east along x so the 108 m from A to C fit across the frame.
     'rts-overview': free([48 - 70 / Math.tan(Math.PI / 3), 19 + 70, 120], [48, 19, 120]),

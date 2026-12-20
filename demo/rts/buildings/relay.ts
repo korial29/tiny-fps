@@ -153,6 +153,30 @@ export const relay = (out: number[]) => {
     Math.PI / 2,
     STEEL_RGB,
   );
+  // On the back wall (+z, the face the tactics camera first sees): a louvred vent, the power
+  // meter's box and its conduit down to the roof.
+  const z1 = WALLS[1][2];
+  for (let i = 0; i < 4; i++) {
+    block(
+      out,
+      [
+        [48.2, ROOF + 1.2 + i * 0.22, z1 - 0.02],
+        [49.4, ROOF + 1.33 + i * 0.22, z1 + 0.06],
+      ],
+      0.02,
+      DARK_RGB,
+    );
+  }
+  block(
+    out,
+    [
+      [49.9, ROOF + 0.9, z1],
+      [50.6, ROOF + 1.8, z1 + 0.22],
+    ],
+    0.04,
+    [0.74, 0.75, 0.73],
+  );
+  bar(out, [50.25, ROOF + 0.9, z1 + 0.11], [50.25, ROOF + 0.05, z1 + 0.11], 0.05, DARK_RGB);
   // The battery cabinet and its vent; the cable tray from the shed to the mast, and the cables up a leg.
   block(out, CABINET, 0.06, [0.7, 0.72, 0.7]);
   block(

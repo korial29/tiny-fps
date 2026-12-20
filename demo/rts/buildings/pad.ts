@@ -154,7 +154,17 @@ export const padOwner = (out: number[], rgb: number[]) => {
   paint(out, x0 + e, z0 + e + w, x0 + e + w, z1 - e - w, y, rgb);
   paint(out, x1 - e - w, z0 + e + w, x1 - e, z1 - e - w, y, rgb);
   for (const [x, z] of LIGHTS) {
-    ball(out, [x, top + 0.06, z], 0.13, rgb);
+    // A flush lens: a low bevelled block, glowing (a sphere's 300 vertices each would be wasted).
+    block(
+      out,
+      [
+        [x - 0.13, top, z - 0.13],
+        [x + 0.13, top + 0.09, z + 0.13],
+      ],
+      0.06,
+      rgb,
+      true,
+    );
   }
   const [sx, sh, sz] = [SOCK[0], top + SOCK[2] - 0.2, SOCK[1]];
   // Three stripes, blown toward +x, each narrower than the last.

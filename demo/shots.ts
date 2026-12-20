@@ -174,8 +174,28 @@ const [rtsMesh] = Object.values(
 );
 const shotDef =
   cfg.rts && mapDef === MAPS.highline && rtsBrushes ? rtsBrushes.withBuildings(mapDef) : mapDef;
+const [rtsShips] = Object.values(
+  import.meta.glob<{
+    drawShip: (
+      v: Out,
+      f: { team: number; spot: Vec3; yaw: number; lands: number },
+      t: number,
+      eye: Vec3,
+    ) => void;
+  }>('./rts/dropship/draw.ts', { eager: true }),
+);
+/** The camera's eye this frame, for the dropships' level of detail. */
+let shotEye: Vec3 = [0, 0, 0];
 const rtsDraw =
-  cfg.rts && rtsMesh ? (v: Out) => rtsMesh.drawBuildings(v, cfg.owners ?? [0, -1, 1]) : undefined;
+  cfg.rts && rtsMesh
+    ? (v: Out) => {
+        rtsMesh.drawBuildings(v, cfg.owners ?? [0, -1, 1]);
+        for (const s of rtsShips ? (cfg.ships ?? []) : []) {
+          const t = s.t + (now - 50_000) / 1000;
+          rtsShips.drawShip(v, { team: s.team, spot: s.at, yaw: s.yaw, lands: 0 }, t, shotEye);
+        }
+      }
+    : undefined;
 const world = played ? withKit(yard, shotDef) : build(shotDef);
 const rd = createRenderer(canvas, world, await decor(world.def));
 /** The landing's bunker guns (Fly.gun), on a map with its places. */
@@ -743,9 +763,10 @@ const step = (cam: Cam & Fly) => {
     cam.gun && guns
       ? (v, pieces) => {
           guns.more(cam.gun, () => eye, me)(v, pieces);
+          shotEye = eye;
           rtsDraw?.(v);
         }
-      : rtsDraw,
+      : rtsDraw && ((v: Out) => ((shotEye = eye), rtsDraw(v))),
     { width: w, height: h, now },
   );
   if (champion && foe) {

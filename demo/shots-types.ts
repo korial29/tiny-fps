@@ -75,6 +75,11 @@ export type Config = {
   /** Highline with the tactics demo's buildings on its control points (demo/rts/buildings/), their lights in `owners`' colours (A, B, C; -1 nobody). */
   rts?: boolean;
   owners?: number[];
+  /**
+   * With `rts`: dropships (demo/rts/dropship/) set down at `at` (their centre on the ground),
+   * heading `yaw` (radians), `t` seconds from their landing at the first frame (dropship/flight.ts).
+   */
+  ships?: { at: [number, number, number]; team: number; yaw: number; t: number }[];
   mode?: GameMode;
   role?: string;
   body?: number;

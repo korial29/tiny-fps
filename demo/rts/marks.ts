@@ -3,8 +3,8 @@
 // as at 15. Drawn on a canvas of their own over the game's, nearest-neighbour: crisp in either render.
 // Lot 1 (2026-12-19) adds the selected squad's white outline, the squads' numbers, the control
 // points' rings and capture bars, the move flag and the selection box; lot 1d (2026-12-20) the
-// cursors (cursors.ts) and the orders' acknowledgements in place of the flag; lot 2 (2026-12-20) the
-// reinforcements' light columns, a placeholder till the dropship.
+// cursors (cursors.ts) and the orders' acknowledgements in place of the flag. Lot 2's light columns
+// over the drops gave way to the dropship (dropship/, lot 3, 2026-12-20).
 import { project, viewProj } from '../../src/client/render/camera';
 import { FOV_DEG } from '../../src/client/render/constants';
 import { TEAM_COLOR } from '../../src/shared/constants/core';
@@ -51,11 +51,6 @@ const [ACK_R0, ACK_R1, ACK_SEGS, ACK_FLASH, MOVE_ACK, ATTACK_ACK] = [
   '#7dff6a',
   '#ff4436',
 ];
-/**
- * A drop's light column: metres high, marker pixels wide, its alpha at the foot (pulsing, full in
- * the last BEAM_LAST seconds), pulses a second.
- */
-const [BEAM_UP, BEAM_W, BEAM_ALPHA, BEAM_LAST, BEAM_PULSE] = [40, 5, 0.9, 3, 2];
 /** Marker pixels from the facing arrow's tip to its barbs. */
 const ARROW_HEAD = 4;
 /** The cursors with their outlines, made once. */
@@ -85,8 +80,6 @@ export interface Overlay {
   places?: readonly Vec3[];
   /** Our cursor, CSS pixels, drawn over everything. */
   cursor?: { at: [number, number]; kind: CursorKind };
-  /** The reinforcements under way that we see: a light column at each, `left` seconds to land. */
-  drops?: readonly { at: Vec3; team: number; left: number }[];
   /** The selection box being dragged, CSS pixels. */
   box?: [number, number, number, number];
 }
@@ -212,30 +205,6 @@ export const createMarks = (
     pen.fillRect(x + BAR_W / 2, y - 1, 1, BAR_H + 2);
     glyph('ABC'[k], x + BAR_W / 2 - 1, y - 7, colour);
   };
-  /** A drop's light column in its team's colour, fading upward, brighter as it nears. */
-  const beam = (to: Project, d: { at: Vec3; team: number; left: number }) => {
-    const [a, b] = [to(...d.at), to(d.at[0], d.at[1] + BEAM_UP, d.at[2])];
-    if (!a || !b) {
-      return;
-    }
-    const pulse = 0.5 + 0.5 * Math.sin((performance.now() / 1000) * BEAM_PULSE * 2 * Math.PI);
-    const strength = d.left <= BEAM_LAST ? 1 : 0.55 + 0.25 * pulse;
-    const [x0, y0, y1] = [a[0] / MARK_PX, a[1] / MARK_PX, b[1] / MARK_PX];
-    const n = Math.max(1, Math.round(y0 - y1));
-    // The team's colour round a white core, fading as it rises.
-    for (let k = 0; k < n; k++) {
-      pen.globalAlpha = BEAM_ALPHA * strength * Math.sqrt(1 - k / n);
-      const x = Math.round(x0 + ((b[0] - a[0]) / MARK_PX) * (k / n));
-      pen.fillStyle = TEAM_COLOR[d.team];
-      pen.fillRect(x - (BEAM_W >> 1), Math.round(y0) - k, BEAM_W, 1);
-      pen.fillStyle = '#ffffff';
-      pen.fillRect(x, Math.round(y0) - k, 1, 1);
-    }
-    pen.globalAlpha = Math.min(1, 0.6 + 0.4 * strength);
-    pen.fillStyle = '#ffffff';
-    pen.fillRect(Math.round(x0) - 2, Math.round(y0) - 1, 5, 2);
-    pen.globalAlpha = 1;
-  };
   return {
     draw(
       view: View,
@@ -251,7 +220,6 @@ export const createMarks = (
         return s && [s[0] / MARK_PX, s[1] / MARK_PX];
       };
       overlay?.points.forEach((p, k) => point(to, p, k));
-      overlay?.drops?.forEach(d => beam(to, d));
       for (const v of overlay?.places ?? []) {
         const s = to(v[0], v[1] + 0.05, v[2]);
         if (s) {

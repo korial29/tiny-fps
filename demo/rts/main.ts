@@ -27,6 +27,9 @@ import { createControl } from './control';
 import { createVoices } from './voices';
 import { tacticsOf } from './buildings/brushes';
 import { drawBuildings } from './buildings/mesh';
+import { createDropships } from './dropship/draw';
+import type { Vec3 } from '../../src/client/mesh';
+import { shipLanding } from './dropship/land';
 import {
   BASES_MARGIN,
   FOG,
@@ -114,14 +117,20 @@ overview.at = () => {
   const area = Math.max(SUN_AREA, SHADOW_SPAN * cam.h);
   return { pov, yaw, pitch, fov: FOV_ADD, at: [cam.x, cam.y, cam.z], area, fog: FOG };
 };
-// The buildings in either view, each point's lights in its holder's colour.
-if (map === 'highline') {
-  overview.draw = v =>
+// The buildings in either view, each point's lights in its holder's colour; and the dropships of
+// the drops we see: ours always, the enemy's while the relay (A) shows us their side.
+const ships = createDropships((spot, team) => shipLanding(room.world, spot, team));
+overview.draw = v => {
+  if (map === 'highline') {
     drawBuildings(
       v,
       tactics.points().map(p => p.owner),
     );
-}
+  }
+  const me = human()?.state;
+  const eye = overview.at?.()?.pov ?? (me ? [me.x, me.y + 1.6, me.z] : [0, 0, 0]);
+  ships.draw(v, seenDrops(), performance.now() / 1000, eye as Vec3);
+};
 // While the tactics view is on, the hero plays in his squad, driven by its bot.
 overview.drive = () => (view ? tactics.heroIntent() : undefined);
 
@@ -182,6 +191,10 @@ const ackOf = (): Overlay['ack'] => {
   return a && p ? { kind: 'attack', at: [p.x, p.y, p.z], t: a.t } : undefined;
 };
 
+/** The drops whose ships we see: ours always, the enemy's while the relay (A) shows us their side. */
+const seenDrops = () =>
+  tactics.drops().filter(d => d.team === tactics.team() || tactics.holds(tactics.team(), 'relay'));
+
 /** The selected squad's fighters, and a number over the first one up of each of the hero's squads. */
 const overlay = (): Overlay => {
   const sel = control.selected();
@@ -204,10 +217,6 @@ const overlay = (): Overlay => {
       return o ? [o.to] : [];
     }),
     cursor: control.cursor(),
-    // Our drops always; the enemy's while the relay (A) shows us their side.
-    drops: tactics
-      .drops()
-      .filter(d => d.team === tactics.team() || tactics.holds(tactics.team(), 'relay')),
   };
 };
 // The fog of war (fog.ts): an enemy is drawn, model and marker, only once our side sees him or

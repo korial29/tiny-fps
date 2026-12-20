@@ -203,7 +203,8 @@ def master(c, cover):
                      MOONC, rim=0.55, cool=0.45, front=0.7, falloff=320, detail=1.2, smooth=0.4, clip=clip)
 
 
-MOUTH = 0.58  # the line between her lips, a third of the way from the nose's foot to the chin
+CHIN = 0.89  # the chin's foot, the nose's foot to it as long as the brow to the nose's foot (2026-12-20)
+MOUTH = 0.565  # the line between her lips, a third of the way from the nose's foot to the chin
 
 
 def adult(F, Y):
@@ -214,9 +215,10 @@ def adult(F, Y):
     h = -bump(F, Y, 0, 0.53, 0.2, 0.04, 0.05) - bump(F, Y, 0, 0.635, 0.17, 0.045, 0.07)  # the shared lips off
     h = h + bump(F, Y, 0, MOUTH - 0.04, 0.26, 0.035, 0.04) + bump(F, Y, 0, MOUTH + 0.045, 0.22, 0.04, 0.06)
     h = h - bump(F, Y, 0, MOUTH + 0.12, 0.1, 0.03, 0.02)  # the hollow under the lower lip
+    h = h - bump(F, Y, 0, 0.86, 0.2, 0.09, 0.07) + bump(F, Y, 0, CHIN - 0.1, 0.13, 0.07, 0.06)  # the chin, lifted
     for s in (-1, 1):
         h = h + bump(F, Y, s * 0.58, 0.2, 0.18, 0.12, 0.04)  # the cheekbone, broad and soft
-        h = h + bump(F, Y, s * 0.66, 0.8, 0.1, 0.1, 0.04)  # the jaw's angle
+        h = h + bump(F, Y, s * 0.5, 0.42, 0.16, 0.12, 0.035)  # the cheek's fullness under the cheekbone
         h = h + bump(F, Y, s * 0.8, -0.12, 0.1, 0.16, -0.03)  # the temple
         h = h + bump(F, Y, s * 0.035, 0.47, 0.018, 0.03, 0.012)  # the philtrum's ridges
         h = h + bump(F, Y, s * 0.36, 0.12, 0.16, 0.06, 0.05)  # the cheek's top filling the socket under the eye
@@ -249,7 +251,7 @@ def planes(c, hd, m):
     t = np.exp(-(((F + 0.5) / 0.16) ** 2 + ((Y - 0.2) / 0.08) ** 2))
     c[m] = (c * (1 - 0.22 * t[..., None]) + hexf('#f4caa8') * 0.22 * t[..., None])[m]
     u = np.exp(-(((F + 0.55) / 0.14) ** 2 + ((Y - 0.47) / 0.1) ** 2))
-    c[m] = (c * (1 - 0.1 * u[..., None]))[m]
+    c[m] = (c * (1 - 0.04 * u[..., None]))[m]
     below = m & ~np.roll(m, -2, 0) & (Y > 0.55)
     c[below] = c[below] * 0.8 + np.array([0.02, 0.03, 0.05])
 
@@ -272,9 +274,9 @@ def nose_and_mouth(c, hd, m):
     u = F / hw
     inside = m & (np.abs(u) < 1)
     line_y = MOUTH - 0.006 * u ** 2
-    upper = inside & (Y < line_y) & (Y > line_y - 0.06 * np.sqrt(np.clip(1 - u ** 2, 0, 1)) - 0.005) \
+    upper = inside & (Y < line_y) & (Y > line_y - 0.07 * np.sqrt(np.clip(1 - u ** 2, 0, 1)) - 0.005) \
         & ~((np.abs(u) < 0.18) & (Y < line_y - 0.045))  # the bow's dip
-    lower = inside & (Y >= line_y) & (Y < line_y + 0.075 * np.sqrt(np.clip(1 - u ** 2, 0, 1)))
+    lower = inside & (Y >= line_y) & (Y < line_y + 0.09 * np.sqrt(np.clip(1 - u ** 2, 0, 1)))
     lit = np.clip(0.75 - 0.5 * u, 0, 1)  # the candle on our left
     c[upper] = ramp(0.15 + 0.35 * lit, LIP_TONES)[upper]
     c[lower] = ramp(0.45 + 0.55 * lit, LIP_TONES)[lower]
@@ -286,6 +288,28 @@ def nose_and_mouth(c, hd, m):
         (cx, cy), fs = hd.at(s * hw, MOUTH + 0.01)
         if fs > 0.25:
             dot(c, cx, cy, LIPS[0], 0.7)
+            dot(c, cx + s, cy, SKIN[1], 0.3)
+    shade = m & ~lower & (np.abs(F / (hw * 0.8)) < 1) & (Y > line_y + 0.09) & (Y < line_y + 0.14)
+    blendm(c, shade, SKIN[1], 0.25)  # the soft shade under the lower lip
+    gl = np.exp(-(((F + 0.06) / 0.08) ** 2 + ((Y - CHIN + 0.1) / 0.04) ** 2))
+    c[m] = (c * (1 - 0.3 * gl[..., None]) + hexf('#f4caa8') * 0.3 * gl[..., None])[m]  # the chin's light
+
+
+def jaw_outline(hd):
+    """Her head's outline with a fine jaw: the skull's oval above the cheekbones, then a soft V
+    narrowing to a small round chin under the face's middle, no square corners (the user,
+    2026-12-20: "affiner le bas du visage"). Returns each pixel's coverage, 0..1, the edge
+    anti-aliased."""
+    X, Y = hd.X, hd.Y
+    skull = (1 - np.hypot(X, (Y + 0.15) / 1.12)) * hd.rx
+    y0 = 0.2
+    t = np.clip((Y - y0) / (CHIN - y0), 0, 1)
+    xc = math.sin(hd.yaw) * 0.85
+    edge = lambda w0, p: w0 * np.clip(1 - t ** p, 0, 1) ** (1 / p)
+    left = (X - xc + edge(xc + 0.96, 1.6)) * hd.rx
+    right = (xc + edge(0.96 - xc, 1.45) - X) * hd.rx
+    d = np.where(Y < y0, skull, np.minimum(left, right) - 9 * (Y > CHIN + 0.05))
+    return np.clip(d + 0.5, 0, 1)
 
 
 def tied_hair(c, hd, head, n, knot, ear_m):
@@ -520,8 +544,9 @@ def advisor_hyoko():
     cover = np.zeros((H, W), bool)
     body = master(c, cover)
     body = fist(c, body, back)
-    chin = (hd.Y > 0.55) & (np.abs(hd.X - math.sin(hd.yaw) * 0.95) < 0.4 * np.sqrt(np.clip(1 - ((hd.Y - 0.55) / 0.38) ** 2, 0, 1)) ** 0.8)  # the jaw tapering down to the canon's chin
-    head, n, _ = human_head(c, hd, LIGHT, SKIN, None, jaw=0.64, soft=0.5, relief=adult, shape_extra=chin)
+    cover_ = jaw_outline(hd)
+    under_ = c.copy()
+    head, n, _ = human_head(c, hd, LIGHT, SKIN, None, soft=0.5, relief=adult, own_shape=cover_ > 0.02)
     # The candle low on our left warms the underside of her jaw and the near cheek's lower plane.
     under = head & (hd.Y > 0.45) & (hd.front > 0.15)
     k = np.clip(n[..., 1] * 1.6 - n[..., 0] * 0.6, 0, 1) * np.clip((hd.Y - 0.45) * 3, 0, 1)
@@ -531,6 +556,9 @@ def advisor_hyoko():
     core_shadow(c, hd, skin)
     planes(c, hd, skin)
     nose_and_mouth(c, hd, skin)
+    rim_px = head & (cover_ < 1)  # the outline anti-aliased over what lies behind
+    a_ = cover_[..., None]
+    c[rim_px] = (c * a_ + under_ * (1 - a_))[rim_px]
     ea = ear(c, hd)  # under the hair, which covers its top
     hair = tied_hair(c, hd, head, n, knot, ea)
     face_marks(c, hd, LIGHT, SKIN, IRIS, HAIR[1], lash='#06040a', look=(-0.5, 1.0), eye_w=EYE_W, eye_h=0.058, squint=0.3,

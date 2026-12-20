@@ -47,7 +47,7 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
       return false;
     }
     if (look?.role === ROLE.HUNTER) {
-      arms.warmHunter();
+      arms.warmHunterPicture();
     }
     const shot = look?.role === ROLE.HUNTER ? { ...inputShot, ...HUNTER_FRAME } : inputShot;
     // A runner of his own, with the player's id (his face and hair), standing still far above the map.

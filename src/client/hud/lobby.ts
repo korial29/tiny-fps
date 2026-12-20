@@ -12,7 +12,6 @@ import { ROLE, buildOf } from '../../shared/kit';
 import { HUNTER_GEAR } from '../soldier/data/hunter';
 import { STILL, spawn } from '../../shared/physics';
 import type { Choice, PlayerState } from '../../shared/types';
-import { build } from '../../shared/world';
 import type { WorldDef } from '../../shared/world';
 import { TONES } from '../face/features';
 import { CAST, HAIR_NAMES, swatch } from './text';
@@ -30,6 +29,7 @@ import {
   warmSteps,
 } from '../render';
 import { createQueue } from '../render/tasks';
+import { SAVED, loadCast, lodOf, studioOf } from './cast/warm';
 import { CSS } from './lobby-css';
 import { look as render, nextLook, onLook, pixelOn } from '../options/pixel';
 import { aa, onAa } from '../options/aa';
@@ -94,8 +94,6 @@ export const TRAITS: { name: string; tag: string; pros: string[]; cons: string[]
   },
 ];
 
-/** Where the last choice is kept, so the next visit starts with it. */
-const SAVED = 'tiny-fps-cast';
 /** The side of a tile's pixel art (cast-art.ts), in its own pixels. */
 const ART_SIZE = 64;
 /**
@@ -123,22 +121,8 @@ export const MENU_ARMS: Partial<Record<number, Partial<Shot>>> = {
   [ROLE.HUNTER]: { hold: { blade: true, wield: true, clip: 1 }, spin: 0.45 },
 };
 
-/**
- * The level a class's big picture draws him at (render/fill.ts): close (3) within CLOSE's 4 m, as
- * MENU_SHOT's 3.9 m; the Hunter's own shot stands back 4.6 m (render/portrait.ts), near (1).
- */
-const lodOf = (role: number) => (role === ROLE.HUNTER ? 1 : 3);
-
 /** No lens effect on the frame that sizes the targets. */
 const BLANK = { fov: 0, roll: 0, lines: 0 } as unknown as Parameters<Renderer['frame']>[5];
-
-const load = (): Partial<Cast> => {
-  try {
-    return JSON.parse(localStorage.getItem(SAVED) ?? '{}') as Partial<Cast>;
-  } catch {
-    return {};
-  }
-};
 
 export interface Lobby {
   destroy(): void;
@@ -171,7 +155,7 @@ export const createLobby = (
   const roles = offered(def, lock ? role : undefined);
   const again = !!now;
   // A part the player never picked is undefined in a match (JSON drops it): the default stays.
-  const was = JSON.parse(JSON.stringify(now ?? load())) as Partial<Cast>;
+  const was = JSON.parse(JSON.stringify(now ?? loadCast())) as Partial<Cast>;
   let c: Cast = {
     body: 0,
     tone: 0,
@@ -333,11 +317,7 @@ export const createLobby = (
   lit();
 
   // The pictures: a renderer over an empty studio under the map's sky, made once the screen is painted.
-  const studio = build({
-    ...{ name: def.name, sun: def.sun, sky: def.sky, fog: def.fog, gravity: def.gravity },
-    ...{ helmets: def.helmets, armor: def.armor, teams: def.teams, floor: 0 },
-    brushes: [def.brushes[0]],
-  });
+  const studio = studioOf(def);
   const stand = (role: number): PlayerState => ({
     ...STILL,
     ...spawn(idOf(role), studio, 0, 0),
@@ -453,82 +433,85 @@ export const createLobby = (
   // chunk coming meanwhile; the rest of the warm-up (warmSteps()) after it (rest()).
   const timer =
     again ||
-    setTimeout(
-      () =>
-        // The classes' models and the weapons' code first (classes/kit.ts, weapons/kit.ts): the
-        // portraits draw them.
-        withClasses(() =>
-          withWeapons(() => {
+    setTimeout(() => {
+      // The studio is drawn as the city: with Highline's look, which comes in its chunk. Asked
+      // with the pixel mode's beside the classes' and weapons' chunks, not after them (the user,
+      // 2026-12-20: the picture took long to show).
+      const came = decor(studio.def);
+      if (came instanceof Promise) {
+        came.catch(() => {});
+      }
+      if (pixelOn()) {
+        void loadPixel().catch(() => {});
+      }
+      // The classes' models and the weapons' code first (classes/kit.ts, weapons/kit.ts): the
+      // portraits draw them.
+      withClasses(() =>
+        withWeapons(() => {
+          if (gone) {
+            return;
+          }
+          const made = (d: Decor) => {
             if (gone) {
               return;
             }
-            const made = (d: Decor) => {
-              if (gone) {
-                return;
-              }
-              fit();
-              try {
-                // Without warmSteps(): this screen runs them after its first picture.
-                const r = createRenderer(gl, studio, d, false);
-                // Its anti-aliasing as the match's (options/aa.ts).
-                void r.aa(aa());
-                // The picture in the pixel-art mode when it is on (options/pixel.ts), as in a
-                // match. The renderer goes to tick() only once the mode's chunk is in, so the
-                // loader stays up instead of a second of classic picture first (the user,
-                // 2026-12-16).
-                const asked = render();
-                const take = () => {
-                  if (gone) {
-                    r.destroy();
-                    return;
-                  }
-                  rd = r;
-                  // The render switched while the chunk came (onLook() below had no renderer).
-                  if (render() != asked) {
-                    void r.pixel(pixelOn()).then(() => (next = 0));
-                  }
-                };
-                void (pixelOn() ? r.pixel(true) : Promise.resolve()).then(take, take);
-              } catch {
-                loader.textContent = 'WebGL2 is not available';
-              }
-            };
-            // The renderer is made once the studio's look, its surfaces and the class's builds
-            // are all in.
-            let look: Decor | undefined;
-            let [steps, surfaced] = [false, false];
-            const both = () => {
-              if (look && steps && surfaced) {
-                made(look);
-              }
-            };
-            const got = (d: Decor) => {
-              look = d;
-              // Highline's surfaces a layer a task (City.surfacing()), as play/entry.ts makes
-              // them: 250 ms in all, in the renderer's first task otherwise.
-              warm.first(d.city ? [d.city.surfacing] : [], () => {
-                surfaced = true;
-                both();
-              });
-            };
-            // The studio is drawn as the city: with Highline's look, which comes in its chunk.
-            const came = decor(studio.def);
-            if (came instanceof Promise) {
-              void came.then(got, () => got(BARE));
-            } else {
-              got(came);
+            fit();
+            try {
+              // Without warmSteps(): this screen runs them after its first picture.
+              const r = createRenderer(gl, studio, d, false);
+              // Its anti-aliasing as the match's (options/aa.ts).
+              void r.aa(aa());
+              // The picture in the pixel-art mode when it is on (options/pixel.ts), as in a
+              // match. The renderer goes to tick() only once the mode's chunk is in, so the
+              // loader stays up instead of a second of classic picture first (the user,
+              // 2026-12-16).
+              const asked = render();
+              const take = () => {
+                if (gone) {
+                  r.destroy();
+                  return;
+                }
+                rd = r;
+                // The render switched while the chunk came (onLook() below had no renderer).
+                if (render() != asked) {
+                  void r.pixel(pixelOn()).then(() => (next = 0));
+                }
+              };
+              void (pixelOn() ? r.pixel(true) : Promise.resolve()).then(take, take);
+            } catch {
+              loader.textContent = 'WebGL2 is not available';
             }
-            if (pixelOn()) {
-              void loadPixel().catch(() => {});
+          };
+          // The renderer is made once the studio's look, its surfaces and the class's builds
+          // are all in.
+          let look: Decor | undefined;
+          let [steps, surfaced] = [false, false];
+          const both = () => {
+            if (look && steps && surfaced) {
+              made(look);
             }
-            ready(c.role!, true, () => {
-              steps = true;
+          };
+          const got = (d: Decor) => {
+            look = d;
+            // Highline's surfaces a layer a task (City.surfacing()), as play/entry.ts makes
+            // them: 250 ms in all, in the renderer's first task otherwise.
+            warm.first(d.city ? [d.city.surfacing] : [], () => {
+              surfaced = true;
               both();
             });
-          }),
-        ),
-      50,
-    );
+          };
+          if (came instanceof Promise) {
+            void came.then(got, () => got(BARE));
+          } else {
+            got(came);
+          }
+          ready(c.role!, true, () => {
+            steps = true;
+            both();
+          });
+        }),
+      );
+    }, 50);
   if (!again) {
     raf = requestAnimationFrame(tick);
   }

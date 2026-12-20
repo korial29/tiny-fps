@@ -6,8 +6,8 @@ import { BAND, CLIP } from '../../src/client/sfx/radio';
 import type { Faction, OrderKind } from './voice-lines';
 import { FACTION_OF_ROLE, SELECT, lineCount, createPicker, RESELECT } from './voice-lines';
 
-/** The acknowledgement's loudness: the radio band and clip take body off it. */
-const LEVEL = 0.9;
+/** The acknowledgement's loudness: it goes straight to the speakers, past the game's mix and limiter, so it stays low (the user, 2026-12-20: 0.9 was far too loud). */
+const LEVEL = 0.25;
 
 export const createVoices = (now: () => number = () => performance.now() / 1000) => {
   const picker = createPicker(Math.random);

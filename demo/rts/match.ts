@@ -9,6 +9,7 @@ import { Room } from '../../src/shared/room';
 import type { Every } from '../../src/shared/types';
 import type { WorldDef } from '../../src/shared/world';
 import { tacticsOf } from './buildings/brushes';
+import { siteIn, tacticsFor } from './buildings/site/brushes';
 import { BUDGET, MATCH_TIME, MAX_SIZE, MAX_SQUADS, SQUAD_TYPES, WIN_HOLD } from './data';
 import type { Kinds } from './data';
 import type { Force, Shop } from './force';
@@ -40,7 +41,8 @@ export interface TacticsOptions {
   map?: string;
   /**
    * The definition played in place of the map's own: a generated variant (mapOf() with a seed).
-   * Highline's own is played with the tactics' buildings (buildings/brushes.ts tacticsOf()); any
+   * Highline's own is played with the tactics' buildings (buildings/brushes.ts tacticsOf()), a
+   * generated Highline with them where they fit (buildings/site/brushes.ts tacticsFor()); any
    * other definition without them, its points between the bases (points.ts pointsOf()).
    */
   def?: WorldDef;
@@ -87,7 +89,9 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   // Highline's control points are buildings on this page alone (buildings/, lot 2, 2026-12-20): a
   // definition of their own, handed to the room and to the game, so the host and the prediction
   // collide with the same brushes; Highline itself, every other page's, is left as it is.
-  const def = drawn === MAPS.highline ? tacticsOf(drawn) : drawn;
+  // A generated Highline gets them too where its layout has room (lot 3, 2026-12-20,
+  // buildings/site/): a definition of its own as well, the variant left as it is.
+  const def = tacticsFor(map, drawn);
   const room = new Room(
     {
       map,
@@ -138,8 +142,10 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   return {
     map,
     def,
-    /** Whether the tactics' buildings stand on the map (Highline's own alone). */
-    buildings: def === tacticsOf(MAPS.highline),
+    /** Whether the tactics' buildings stand on the map: Highline's own, or a generated Highline with room for them. */
+    buildings: def === tacticsOf(MAPS.highline) || !!siteIn(def),
+    /** Where they stand on a generated Highline (buildings/site/), none on Highline's own. */
+    site: siteIn(def),
     seed,
     side,
     player,

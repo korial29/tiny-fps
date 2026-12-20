@@ -36,7 +36,8 @@ const LIGHTS: [number, number][] = (() => {
   return out;
 })();
 
-export const pad = (out: number[]) => {
+/** `tank`: the fuel tank beside the deck, left out where a generated Highline's roof has no room for it (site/data.ts FORMS). */
+export const pad = (out: number[], tank = true) => {
   // The skirt and its posts under the slab.
   block(
     out,
@@ -104,7 +105,15 @@ export const pad = (out: number[]) => {
       CRATE_RGB.map(c => c * 0.7),
     );
   }
-  // The fuel tank on two saddles, a band round it, and its hose to the deck.
+  if (tank) {
+    fuel(out);
+  }
+  // The windsock's pole.
+  bar(out, [SOCK[0], top, SOCK[1]], [SOCK[0], top + SOCK[2], SOCK[1]], 0.07, STEEL_RGB);
+};
+
+/** The fuel tank on two saddles, a band round it, and its hose to the deck. */
+const fuel = (out: number[]) => {
   const [[tx0, , tz0], [tx1, ty1, tz1]] = TANK;
   const r = (tx1 - tx0) / 2 - 0.1;
   const [cx, cy] = [(tx0 + tx1) / 2, ty1 - r];
@@ -141,8 +150,6 @@ export const pad = (out: number[]) => {
   bar(out, [cx, cy, tz0 + 1.6], [cx, cy, tz0 + 1.9], r + 0.02, YELLOW_RGB);
   bar(out, [cx, ty1 - 0.05, tz0 + 1.2], [cx, ty1 + 0.25, tz0 + 1.2], 0.1, DARK_RGB);
   bar(out, [tx0 + 0.05, cy - 0.3, tz0 + 2.6], [x1 + 0.02, top - 0.3, tz0 + 2.6], 0.06, DARK_RGB);
-  // The windsock's pole.
-  bar(out, [SOCK[0], top, SOCK[1]], [SOCK[0], top + SOCK[2], SOCK[1]], 0.07, STEEL_RGB);
 };
 
 /** The holder's colour: the edge stripe, the edge lights, and the windsock's stripes (white between). */

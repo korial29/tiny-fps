@@ -22,9 +22,10 @@ export interface TinyFpsOptions {
    */
   map?: string;
   /**
-   * A definition played in place of `map`'s own, for that key alone and without a seed: a page's
-   * variant of a map (the tactics demo's Highline with its buildings, demo/rts/, 2026-12-20). The
-   * host's room must play the same one (Room's `def`) so the prediction agrees. Absent: MAPS'.
+   * A definition played in place of `map`'s own, for that key alone and with `seed` alone (none
+   * when unset): a page's variant of a map (the tactics demo's Highline with its buildings,
+   * demo/rts/, 2026-12-20; a generated Highline with them, given with its seed, lot 3). The host's
+   * room must play the same one (Room's `def`) so the prediction agrees. Absent: mapOf()'s.
    */
   def?: WorldDef;
   /**

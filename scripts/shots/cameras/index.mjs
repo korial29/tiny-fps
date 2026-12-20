@@ -31,6 +31,7 @@ import reloadHunter from './reload-hunter.mjs';
 import rifle from './rifle.mjs';
 import rts from './rts.mjs';
 import rtsDrop, { rtsDropFlight } from './rts-drop.mjs';
+import rtsGen from './rts-gen.mjs';
 import rtsReq, { rtsReqFull, rtsReqOne } from './rts-req.mjs';
 import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
@@ -57,6 +58,8 @@ export const TARGETS = {
   highline,
   // The tactics demo's buildings on Highline's control points (demo/rts/buildings/).
   rts,
+  // The same on a generated Highline, where each variant has room for them (demo/rts/buildings/site/).
+  'rts-gen': rtsGen,
   // The dropship that brings the tactics demo's reinforcements (demo/rts/dropship/).
   'rts-drop': rtsDrop,
   'rts-drop-flight': rtsDropFlight,

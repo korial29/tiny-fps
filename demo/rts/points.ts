@@ -6,6 +6,8 @@ import type { Vec3 } from '../../src/shared/nav';
 import { MAPS } from '../../src/shared/maps';
 import { ownOf } from '../../src/shared/world';
 import type { World } from '../../src/shared/world';
+import { siteIn } from './buildings/site/brushes';
+import { pointOf } from './buildings/site/place';
 import { CAPTURE, POINT_DY, POINT_R, POINTS, WIN_HOLD } from './data';
 
 export interface Point {
@@ -27,12 +29,14 @@ export interface Runner {
 
 /**
  * The map's points, neutral: POINTS' where the world is that hand-made map (or built on it, as the
- * tactics' Highline with its buildings); else, on any other definition (a generated variant,
- * mapOf() with a seed), red's approach, the middle and blue's, on the nav's floor.
+ * tactics' Highline with its buildings); on a generated Highline with its buildings (lot 3,
+ * 2026-12-20, buildings/site/), where they stand; else, on any other definition (a variant
+ * without them), red's approach, the middle and blue's, on the nav's floor.
  */
 export const pointsOf = (map: string, w: World): Point[] => {
   const own = Object.hasOwn(MAPS, map) && ownOf(w.def) === MAPS[map];
-  const listed = own ? POINTS[map] : undefined;
+  const site = siteIn(w.def);
+  const listed = site ? site.placed.map((p, i) => pointOf(i, p)) : own ? POINTS[map] : undefined;
   const [r, b] = w.def.teams.map(t => t.base);
   const along = (k: number): Vec3 => r.map((v, i) => v + (b[i] - v) * k) as Vec3;
   const spots = listed ?? [0.3, 0.5, 0.7].map(k => ashore(navOf(w), w, along(k)) ?? along(k));

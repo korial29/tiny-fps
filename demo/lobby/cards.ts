@@ -25,7 +25,7 @@ export const playCards = (root: HTMLElement, pick: (kind: Kind) => void) => {
     card.className = 'mode-card play-card';
     card.dataset.kind = c.kind;
     card.innerHTML =
-      `<span class="art"><span class="pic">${c.pic}</span><b>${c.tag}</b></span>` +
+      `<span class="art"><span class="pic"><i>${c.pic}</i></span><b>${c.tag}</b></span>` +
       `<span class="body"><strong>${c.name}</strong><em>${c.pitch}</em>` +
       `<span class="cta">Choose ${c.name.toLowerCase()} →</span></span>`;
     card.addEventListener('click', () => pick(c.kind));

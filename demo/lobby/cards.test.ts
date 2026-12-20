@@ -38,6 +38,10 @@ describe('first step cards', () => {
     expect(kids[1].innerHTML).toContain('<strong>Battle</strong>');
     expect(kids[1].innerHTML).not.toContain('Solo');
     expect(kids[2].innerHTML).toContain('<strong>Multiplayer</strong>');
+    // Each big word sits in an <i>, filled with the title gradient (no outlined stroke).
+    expect(kids[0].innerHTML).toContain('<span class="pic"><i>CONQUEST</i></span>');
+    expect(kids[1].innerHTML).toContain('<span class="pic"><i>BATTLE</i></span>');
+    expect(kids[2].innerHTML).toContain('<span class="pic"><i>VS</i></span>');
     kids[0].click();
     kids[1].click();
     kids[2].click();

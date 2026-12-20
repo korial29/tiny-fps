@@ -8,7 +8,7 @@ export const conquestCard = (root: HTMLElement, open: () => void): HTMLButtonEle
   card.type = 'button';
   card.className = 'mode-card play-card conquest-card';
   card.innerHTML =
-    `<span class="art"><span class="pic">CONQUEST</span><b>CAMPAIGN</b></span>` +
+    `<span class="art"><span class="pic"><i>CONQUEST</i></span><b>CAMPAIGN</b></span>` +
     `<span class="body"><strong>Conquest</strong><em>Three factions, one planet, a mad dictator.</em>` +
     `<span class="facts"><span>Solo</span><span>12 territories</span><span>Turn by turn</span></span>` +
     `<span class="lore"><small>Story</small>A dictator pits three factions against each other for his planet, while his people watch. Pick a faction once, take territory after territory, and hold your capital.</span>` +

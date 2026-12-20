@@ -18,7 +18,7 @@ import { CAST } from '../voice/cast';
 import { CLIPS } from '../voice/clips';
 import { silent } from './mute';
 import { SPRITES, VOICED } from './sprites';
-import { BAND, CLIP, RADIO, SQUELCH } from './radio';
+import { RADIO, SQUELCH, banded } from './radio';
 
 /** A sound that plays on and on, started on its first set. */
 export interface Loop {
@@ -62,6 +62,12 @@ export interface Audio {
     radio?: boolean,
     mimic?: boolean,
   ): boolean;
+  /**
+   * Says `clip` of the lazy `sprite` (decoded once) banded and clipped as the radio, centred, at the
+   * voices' level plus RADIO (voice/orders-play.ts). One speaker at a time with the announcer, the
+   * music lowered under both: a new radio line cuts the last and waits for his. None before unlock.
+   */
+  radio(sprite: Sprite, clip: Clip): void;
   /** The sound `id` (one of LOOPED) as a loop, silent until its first set; the own player's, centred. */
   loop(id: number): Loop;
   /** Fades the music out (true) or back in (false), the other sounds untouched: the Hunter's visions. */
@@ -88,6 +94,10 @@ export interface Audio {
   /** Stops the music and closes the AudioContext. */
   destroy(): void;
 }
+
+/** A lazy sprite's formats, the first the browser decodes taken; and a line's start and length in it, seconds. */
+export type Sprite = readonly (() => Promise<string>)[];
+export type Clip = readonly [number, number];
 
 /** Metres past which a sound is not played (the user, 2026-11-20: 80, from 40). */
 const RANGE = 80;
@@ -197,9 +207,13 @@ export const createAudio = (
   /** The players' voices once decoded, and the radio's noise, made on its first line. */
   let cast: AudioBuffer | undefined;
   let noise: AudioBuffer | undefined;
+  /** The radio's lines (radio()): their sprites as decoded, the newest waiting its turn, the one said. */
+  const relayed = new Map<Sprite, Promise<AudioBuffer | undefined>>();
+  let waiting: [AudioBuffer, Clip] | undefined;
+  let relaying: AudioBufferSourceNode | undefined;
 
   /** The first of `formats` the browser decodes; none if it decodes none. */
-  const decode = async (formats: (() => Promise<string>)[]) => {
+  const decode = async (formats: Sprite) => {
     for (const load of formats) {
       try {
         // The browser reads the base64 off the main thread: a loop over its megabyte of text took
@@ -264,11 +278,20 @@ export const createAudio = (
     title.gain.setTargetAtTime(menu ? v : 0, ctx.currentTime, fade);
   };
   mixed();
+  /** The next to speak: a radio line waiting first, then the announcer's. */
   const next = () => {
-    const id = lines.shift();
-    talking = id !== undefined && !!speech;
+    const o = waiting;
+    const id = o ? undefined : lines.shift();
+    waiting = relaying = undefined;
+    talking = !!o || (id !== undefined && !!speech);
     mixed();
-    if (talking) {
+    if (o) {
+      const src = (relaying = source(o[0]));
+      banded(ctx, src)[1].connect(out(master, gain(LEVELS[0] + RADIO)));
+      // A line cut by the next has its end come later: not this one's turn to end then.
+      src.onended = () => relaying == src && next();
+      src.start(0, ...o[1]);
+    } else if (talking) {
       const src = source(speech!);
       src.connect(out(master, SPEECH * gain(LEVELS[0])));
       src.onended = next;
@@ -408,18 +431,8 @@ export const createAudio = (
       head = sum;
     }
     if (radio) {
-      const shaper = ctx.createWaveShaper();
-      shaper.curve = CLIP;
-      head = head.connect(shaper);
-      for (const [type, hz] of [
-        ['highpass', BAND[0]],
-        ['lowpass', BAND[1]],
-      ] as const) {
-        const f = ctx.createBiquadFilter();
-        f.type = type;
-        f.frequency.value = hz;
-        head = head.connect(f);
-      }
+      const [shaper, end] = banded(ctx, head);
+      head = end;
       // The squelch and the hiss: white noise through the same amplifier, loud at the two ends.
       const [pre, post, loud, low] = SQUELCH;
       const t = ctx.currentTime;
@@ -517,6 +530,24 @@ export const createAudio = (
           next();
         }
       }
+    },
+    radio(sprite, clip) {
+      if (!started) {
+        return;
+      }
+      let d = relayed.get(sprite);
+      if (!d) {
+        relayed.set(sprite, (d = decode(sprite)));
+      }
+      void d.then(b => {
+        if (b) {
+          relaying?.stop();
+          waiting = [b, clip];
+          if (relaying || !talking) {
+            next();
+          }
+        }
+      });
     },
     speak(id, at, db = 0, rate = 1, radio = false, mimic = false) {
       return (

@@ -278,13 +278,14 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         }
       },
       stars: () => live?.stars() ?? 0,
+      radio: (sprite, clip) => live?.radio(sprite, clip),
       destroy() {
         cancelAnimationFrame(raf);
         timers.forEach(clearTimeout);
         live?.destroy();
         // What survival's warm-up kept goes with its scene; the next one's builds its own.
         arms.keepHands?.(0);
-        live = { destroy() {}, setRole() {}, stars: () => 0 };
+        live = { destroy() {}, setRole() {}, stars: () => 0, radio() {} };
         loader.destroy();
       },
     };
@@ -362,6 +363,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     stars: () => scene?.stars() ?? 0,
     you: tally.you,
     nemesis: tally.nemesis,
+    radio: (sprite, clip) => scene?.radio(sprite, clip),
     setRole(role) {
       const n = roleNumber(role);
       if (n !== undefined) {

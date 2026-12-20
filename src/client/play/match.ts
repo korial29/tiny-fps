@@ -403,6 +403,10 @@ export const play = (
     /** Changes the class at once, as the character screen does: the build, tone and hair stay. */
     setRole: role => pick({ ...s.picked, role }),
     stars: () => maskOf(s.ended?.xp?.stars.map(x => x.on) ?? []),
+    radio(sprite, clip) {
+      audio.unlock();
+      audio.radio(sprite, clip);
+    },
     destroy() {
       if (s.dead) {
         return;

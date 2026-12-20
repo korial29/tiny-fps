@@ -52,6 +52,7 @@ import { createMarks, projector } from './marks';
 import { createTactics } from './tactics';
 import { SUN_AREA } from '../../src/client/render/constants';
 import { tinyFps } from '../../src/client/play/entry';
+import type { TinyFps } from '../../src/client/play/types';
 import { overview } from '../../src/client/play/frame/overview';
 import { loadClasses } from '../../src/client/classes/kit';
 import { loadWeapons } from '../../src/client/weapons/kit';
@@ -207,7 +208,9 @@ const req = createRequisition({
     }
   },
 });
-const voices = createVoices();
+/** The game, once begin() mounts it: the squads speak through its sound (voices.ts). */
+let game: TinyFps | undefined;
+const voices = createVoices(() => game);
 const control = createControl({
   say: voices.say,
   cam,
@@ -362,7 +365,15 @@ const begin = async () => {
   room.connect(me);
   room.start();
   const box = document.getElementById('game')!;
-  tinyFps(box, { name: 'hero', map, def, mode: 'ctf', cast: false, voices: false, socket: sock });
+  game = tinyFps(box, {
+    name: 'hero',
+    map,
+    def,
+    mode: 'ctf',
+    cast: false,
+    voices: false,
+    socket: sock,
+  });
   setTimeout(() => sock.onopen?.());
   // The lock (perf-probe's, granted at once) as soon as the game's canvas exists: no pause menu.
   const canvas = () => {

@@ -5,6 +5,7 @@ import type { PlayerInfo, SocketLike } from '../../shared/types';
 import type { Perk } from '../../shared/perks/data';
 import type { ClassKey } from '../catalog';
 import type { NemesisReport } from '../conquest/nemesis';
+import type { Clip, Sprite } from '../sfx/audio';
 
 export type { PlayerInfo, SocketLike } from '../../shared/types';
 
@@ -114,6 +115,8 @@ export interface Scene {
   setRole(role: number): void;
   /** The stars the last match earned, as a bit mask (conquest/stars.ts); 0 outside conquest or before an end. */
   stars(): number;
+  /** Says a line over the game's radio (Audio.radio()), unlocking the sound: it comes on a gesture. */
+  radio(sprite: Sprite, clip: Clip): void;
 }
 
 export interface TinyFps {
@@ -138,6 +141,12 @@ export interface TinyFps {
   setRole(role: ClassKey): void;
   /** The stars the own player earned in the last match, as a bit mask (conquest/stars.ts), 0 when none. Read it on the 'end' event. */
   stars(): number;
+  /**
+   * Says `clip` of the lazy `sprite` over the game's radio, at the voices' level and through the
+   * player's volume and mute, one speaker at a time with the announcer (Audio.radio()). Call it on
+   * a gesture: it lets the sound start. Silent before the match's scene.
+   */
+  radio(sprite: Sprite, clip: Clip): void;
   /** Closes the socket, stops the loop and removes the canvas. */
   destroy(): void;
 }

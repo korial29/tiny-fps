@@ -16,6 +16,8 @@ import type { CursorKind } from './cursors';
 import { headOf, projector } from './marks';
 import type { View } from './marks';
 import { groundHit, rayOf } from './pick';
+import { ATTACK, MOVE, SELECT } from './voice-lines';
+import type { OrderKind } from './voice-lines';
 import type { Squad } from './squads';
 import type { Tactics } from './tactics';
 
@@ -40,6 +42,8 @@ export const createControl = (o: {
   /** The tactics view's camera, undefined in the hero's eyes. */
   view: () => View | undefined;
   toggle: () => void;
+  /** The squad `n` of class `role` acknowledges: a kind of line (voices.ts). */
+  say?: (n: number, role: number, kind: OrderKind) => void;
   /** The browser's own pointer lock (perf-probe.ts realLock), absent to keep the system's cursor. */
   lock?: { request: () => void; element: () => Element | null };
 }) => {
@@ -100,8 +104,15 @@ export const createControl = (o: {
   };
   const squadOf = (id: number) => tactics.squads().find(s => s.ids.includes(id));
 
+  /** The selected squad says a line of `kind`. */
+  const acknowledge = (kind: OrderKind) => {
+    if (selected) {
+      o.say?.(selected.n, selected.role, kind);
+    }
+  };
   const select = (sq: Squad | undefined) => {
     selected = sq && sq.team === tactics.team() ? sq : undefined;
+    acknowledge(SELECT);
   };
   /** The own squad with the most fighters' markers in the box. */
   const selectBox = ([x0, y0, x1, y1]: [number, number, number, number]) => {
@@ -155,10 +166,12 @@ export const createControl = (o: {
     const until = performance.now() + FLAG_TIME * 1000;
     if (a.kind === 'attack') {
       tactics.attack(selected, a.id);
+      acknowledge(ATTACK);
       ack = { kind: 'attack', id: a.id, until };
     } else if (a.kind === 'move') {
       const at = tactics.landing(a.at);
       tactics.move(selected, at);
+      acknowledge(MOVE);
       ack = { kind: 'move', at, until };
     }
   };
@@ -178,6 +191,7 @@ export const createControl = (o: {
     const at = tactics.landing(a);
     const facing = b ? Math.atan2(-(b[0] - a[0]), -(b[2] - a[2])) : undefined;
     tactics.move(selected, at, facing);
+    acknowledge(MOVE);
     ack = { kind: 'move', at, until: performance.now() + FLAG_TIME * 1000 };
   };
 
@@ -202,12 +216,16 @@ export const createControl = (o: {
         select(mine()[n]);
       } else if (e.code === 'KeyH' && selected) {
         tactics.hold(selected);
+        acknowledge(MOVE);
       } else if (e.code === 'KeyS' && selected) {
         tactics.stop(selected);
+        acknowledge(MOVE);
       } else if (e.code === 'KeyC' && selected) {
         tactics.cover(selected);
+        acknowledge(MOVE);
       } else if (e.code === 'KeyF' && selected && !e.repeat) {
         tactics.formation(selected);
+        acknowledge(MOVE);
       } else if (e.code === 'KeyV' && selected && !e.repeat) {
         tactics.stance(selected);
       }

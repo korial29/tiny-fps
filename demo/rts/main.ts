@@ -24,6 +24,7 @@ import { eyeOf, pitchOf } from './camera';
 import type { Box, Rts } from './camera';
 import type { Overlay } from './marks';
 import { createControl } from './control';
+import { createVoices } from './voices';
 import {
   BASES_MARGIN,
   FOG,
@@ -143,7 +144,9 @@ const toggle = () => {
   }
   showPanel();
 };
+const voices = createVoices();
 const control = createControl({
+  say: voices.say,
   cam,
   box,
   world: room.world,

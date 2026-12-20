@@ -71,7 +71,7 @@ const main = async () => {
     return;
   }
   const base = TARGETS[o.target];
-  // A played move (demo/shots.ts `move`): the runner in the pose-report yard, the physics running;
+  // A played move (demo/shots/main.ts `move`): the runner in the pose-report yard, the physics running;
   // a game mode's variant of the map (`mode`); a generated one (`seed`); the pixel-art mode (`pixel`); a fixed pose (`pin`);
   // an anti-aliasing mode (`aa`).
   const target =

@@ -1,7 +1,7 @@
 // The ranked marine's armour (the user, 2026-12-17: none at rank 1, the combat helmet from rank 2,
 // the chest plate from 5, the shoulder pads from 9; armor/rank/): the same fixed views at each
 // rank, his own eyes at the lowest and the highest, and the character screen's picture. Each
-// camera's `rank` dresses him (demo/shots.ts); a tree from before draws the map's armour.
+// camera's `rank` dresses him (demo/shots/main.ts); a tree from before draws the map's armour.
 const RANKS = [1, 2, 5, 9];
 // From ahead on his left and from behind on his right, three quarters, 4.5 m, the whole body.
 const FRONT = { orbit: { away: 4.5, fov: 26, deg: 35, eye: 1.4, at: 1.0 } };
@@ -28,7 +28,7 @@ for (const rank of [1, 5, 9]) {
 }
 
 // The woman marine's helmet (her hair under it), and the ninja's and the Hunter's pieces in their
-// own styles, each camera dressing the runner as that character (demo/shots.ts Fly.as).
+// own styles, each camera dressing the runner as that character (demo/shots/main.ts Fly.as).
 const WOMAN = { role: 'marine', body: 1 };
 for (const rank of [1, 2]) {
   cams[`fhead${rank}`] = { ...HEAD, rank, as: WOMAN };

@@ -1,4 +1,4 @@
-// What demo/shots.ts takes from survival and the glory kill's victim, where the tree has them
+// What demo/shots/main.ts takes from survival and the glory kill's victim, where the tree has them
 // (had()): a ref from before them draws the runner alone.
 import { had } from './had';
 import type * as Crawlers from '../src/shared/survival/crawler/data';

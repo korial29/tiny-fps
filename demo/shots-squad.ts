@@ -8,7 +8,7 @@ import type { PlayerState } from '../src/shared/types';
 import type { World } from '../src/shared/world';
 import type { Vec3 } from './shots-types';
 
-/** The first fighter's id: past the page's own runners (shots.ts id to id + 3). */
+/** The first fighter's id: past the page's own runners (shots/state.ts id to id + 3). */
 export const SQUAD = 40;
 /** Each side's colour, red's first, as the page's runner and foe have them. */
 export const SQUAD_COLORS = ['#e23b3b', '#3b6be2'];

@@ -16,7 +16,7 @@ export const parseSet = text =>
 
 /**
  * The page's address on `base` for a target, a size, extra PlayerState fields and a key script
- * ([[KEY name, from s, to s], ...], see demo/shots.ts).
+ * ([[KEY name, from s, to s], ...], see demo/shots/main.ts).
  */
 export const pageUrl = (base, target, [w, h], set, keys) => {
   const cfg = { ...target.page, w, h, set: { ...target.page.set, ...set }, ...(keys && { keys }) };

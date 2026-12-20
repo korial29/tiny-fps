@@ -1,4 +1,4 @@
-// The types of the page scripts/shots/ drives (demo/shots.ts): its cameras and its cfg.
+// The types of the page scripts/shots/ drives (demo/shots/main.ts): its cameras and its cfg.
 import type { GameMode } from '../src/shared/mode';
 import type { KEY } from '../src/shared/types';
 import type { Aa } from '../src/client/render/aa/data';

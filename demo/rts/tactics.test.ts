@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../../src/shared/constants/core';
 import { Room } from '../../src/shared/room';
 import { join } from '../../test/bot';
-import { DROP_DELAY, REBUY, TOP_UP } from './data';
+import { DROP_DELAY, GENERATOR_CUT, REBUY, TOP_UP } from './data';
 import { landingOf } from './reinforce';
 import { createTactics } from './tactics';
 
@@ -105,5 +105,43 @@ describe('the reinforcements', () => {
       room.tick();
     }
     expect(sq.ids.every(id => t.alive(id))).toBe(true);
+  });
+});
+
+describe('the buildings’ bonuses', () => {
+  const own = (t: ReturnType<typeof setUp>['t'], k: number, team: number) => {
+    Object.assign(t.points()[k], { owner: team, bar: team ? -1 : 1 });
+  };
+
+  it('hides the enemy far from ours, and the relay (A) shows him', () => {
+    const { room, t } = setUp();
+    const team = t.team();
+    const foe = room.players().find(p => p.info.team !== team)!;
+    for (let k = 0; k < TICK_HZ; k++) {
+      room.tick();
+    }
+    expect(t.sees(team, foe.info.id)).toBe(false);
+    own(t, 0, team);
+    for (let k = 0; k < TICK_HZ; k++) {
+      room.tick();
+    }
+    expect(t.sees(team, foe.info.id)).toBe(true);
+    expect(t.sees(1 - team, room.players().find(p => p.info.team === team)!.info.id)).toBe(false);
+  });
+
+  it('cuts the price with the generator (B), and lands on the pad (C) with Shift', () => {
+    const { room, t, sq } = setUp();
+    for (const p of room.players().filter(q => sq.ids.slice(0, 2).includes(q.info.id))) {
+      p.state.down = 120;
+    }
+    room.tick();
+    expect(t.priceOf(sq)).toBe(TOP_UP);
+    own(t, 1, sq.team);
+    own(t, 2, sq.team);
+    expect(t.priceOf(sq)).toBe(TOP_UP * (1 - GENERATOR_CUT));
+    t.bank()[sq.team] = TOP_UP;
+    expect(t.buy(sq, true)).toBe(true);
+    expect(t.bank()[sq.team]).toBeCloseTo(TOP_UP * GENERATOR_CUT, 3);
+    expect(t.drops()[0].at).toEqual(t.points()[2].at);
   });
 });

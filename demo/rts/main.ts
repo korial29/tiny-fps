@@ -204,9 +204,20 @@ const overlay = (): Overlay => {
       return o ? [o.to] : [];
     }),
     cursor: control.cursor(),
+    // Our drops always; the enemy's while the relay (A) shows us their side.
+    drops: tactics
+      .drops()
+      .filter(d => d.team === tactics.team() || tactics.holds(tactics.team(), 'relay')),
   };
 };
-overview.seen = (others, me) => marks.draw(overview.at!()!, others, me, overlay());
+// The fog of war (fog.ts): an enemy's marker shows only once our side sees him, or holds the relay.
+overview.seen = (others, me) =>
+  marks.draw(
+    overview.at!()!,
+    others.filter(p => tactics.sees(tactics.team(), p.id)),
+    me,
+    overlay(),
+  );
 
 const panelEl = document.getElementById('panel')!;
 const barEl = document.getElementById('score')!;

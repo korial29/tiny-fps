@@ -9,6 +9,12 @@ import type { Result } from './tactics';
 const COLOURS = ['#ff3d4f', '#2f80ff'];
 const NEUTRAL = '#d9d4c7';
 const SIDE = ['Red', 'Blue'];
+/** Each point's building and the bonus it lends its holder (reinforce.ts BONUSES), A to C. */
+const BONUS_TAGS = [
+  ['relay', 'radio relay: every enemy on the map'],
+  ['-25%', 'generator: reinforcements 25 % cheaper'],
+  ['pad', 'landing pad: reinforcements land on C'],
+];
 const WHY = {
   points: 'held the majority of the points',
   time: 'had held the longer when the clock ran out',
@@ -38,10 +44,13 @@ export const scoreBar = (el: HTMLElement, s: Score | undefined) => {
     `<span class="side" style="color:${COLOURS[t]}"><b>${Math.floor(s.held[t])}</b>/${s.goal} s` +
     `<small>${s.up[t]}/${s.of} up</small>` +
     `<small class="pts">${Math.floor(s.bank[t])} pts +${s.income[t]}/s</small></span>`;
+  // Each point's pip in its holder's colour, its building's bonus under it, lit for the holder.
   const pips = s.owners
     .map(
       (o, k) =>
-        `<i style="background:${o >= 0 ? COLOURS[o] : '#3a3d48'};color:${o >= 0 ? '#fff' : NEUTRAL}">${'ABC'[k]}</i>`,
+        `<span class="pip" title="${BONUS_TAGS[k]?.[1] ?? ''}">` +
+        `<i style="background:${o >= 0 ? COLOURS[o] : '#3a3d48'};color:${o >= 0 ? '#fff' : NEUTRAL}">${'ABC'[k]}</i>` +
+        `<em style="color:${o >= 0 ? COLOURS[o] : '#6b6e78'}">${BONUS_TAGS[k]?.[0] ?? ''}</em></span>`,
     )
     .join('');
   el.innerHTML = `${side(0)}<span class="pips">${pips}</span>${side(1)}`;

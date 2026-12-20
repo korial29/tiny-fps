@@ -100,7 +100,7 @@ export const createControl = (o: {
   };
   const mine = () => tactics.squads().filter(s => s.team === tactics.team());
 
-  /** The fighter up whose marker is nearest (x, y), within PICK_PX. */
+  /** The fighter up whose marker is nearest (x, y), within PICK_PX; an enemy in the fog has none. */
   const pickAt = (x: number, y: number) => {
     const view = o.view();
     if (!view) {
@@ -110,7 +110,7 @@ export const createControl = (o: {
     let best: { id: number; d: number } | undefined;
     for (const sq of tactics.squads()) {
       for (const id of sq.ids) {
-        const p = tactics.alive(id);
+        const p = tactics.sees(tactics.team(), id) ? tactics.alive(id) : undefined;
         const s = p && headOf(to, p);
         const d = s ? Math.hypot(s[0] - x, s[1] - y + 4) : Infinity;
         if (d < PICK_PX && (!best || d < best.d)) {

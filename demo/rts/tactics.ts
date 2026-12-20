@@ -18,6 +18,7 @@ import {
   COVER_EVERY,
   COVER_MOVED,
   DROP_RANK,
+  FOG_EVERY,
   HELD_DOWN,
   POINT_R,
   WIN_HOLD,
@@ -25,10 +26,11 @@ import {
 import { capture, majority, pointsOf, winnerOf } from './points';
 import type { Point } from './points';
 import { coverFor } from './cover';
+import { seenBy } from './fog';
 import { formationSlots, nextFormation } from './formation';
 import { centreOf, ordersOf, squadsOf, staged } from './squads';
 import { costOf, dropOf, holds, incomeOf, landsAt } from './reinforce';
-import type { Drop } from './reinforce';
+import type { Bonus, Drop } from './reinforce';
 import type { Command, Squad } from './squads';
 
 /** Ticks between two refreshes of the fighters' orders (a follower's ring moves with the hero). */
@@ -75,6 +77,12 @@ export const createTactics = (room: Room, map: string) => {
   const bank = [0, 0];
   let drops: Drop[] = [];
   const bought = [0, 0];
+  /** The enemies each side sees through the fog (fog.ts), looked at every FOG_EVERY seconds. */
+  let fog: Set<number>[] = [new Set(), new Set()];
+  const look = () => {
+    const fighters = room.players().map(p => ({ team: p.info.team, ...p.state }));
+    fog = [0, 1].map(t => seenBy(room.world, t, fighters, holds(points, t, 'relay')));
+  };
   /** The fighters landed this tick: their EV.RESPAWN (the spawn's effect) is no death. */
   const landed = new Set<number>();
   /** Each enemy squad's point, so that the commander's orders do not start a march afresh. */
@@ -130,6 +138,7 @@ export const createTactics = (room: Room, map: string) => {
       hero,
     );
     refresh();
+    look();
   };
 
   /** The squads made from the room's players, each fighter given his squad's class, and the match restarted. */
@@ -228,6 +237,9 @@ export const createTactics = (room: Room, map: string) => {
     if (winner >= 0) {
       room.ctf.score = [0, 0];
       room.ctf.score[winner] = WIN_HOLD;
+    }
+    if (ticks % Math.round(FOG_EVERY * TICK_HZ) === 0) {
+      look();
     }
     if (ticks % (COMMAND_EVERY * TICK_HZ) === 1) {
       commandEnemy();
@@ -508,6 +520,10 @@ export const createTactics = (room: Room, map: string) => {
     /** The drops under way, and the ticks till each lands. */
     drops: () => drops.map(d => ({ ...d, left: (d.due - ticks) / TICK_HZ })),
     bought: () => bought,
+    /** Whether `team` sees fighter `id`: its own, or an enemy out of the fog (fog.ts). */
+    sees: (team: number, id: number) => byId.get(id)?.info.team === team || fog[team].has(id),
+    /** Whether `team` holds the building that lends `b` (reinforce.ts BONUSES). */
+    holds: (team: number, b: Bonus) => holds(points, team, b),
     alive,
     team: heroTeam,
     hero: () => hero,

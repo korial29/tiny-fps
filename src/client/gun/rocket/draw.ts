@@ -47,7 +47,9 @@ export const drawLauncher = (
   const part = (key: string, model: () => number[], p: Vec3, by = 0) => {
     if (list) {
       list.push({
-        m: mesh(`rocket launcher ${key} ${lod}`, o => place(o, model(), ORIGIN, HAND, [0, 0, 0], 1)),
+        m: mesh(`rocket launcher ${key} ${lod}`, o =>
+          place(o, model(), ORIGIN, HAND, [0, 0, 0], 1),
+        ),
         // Turned about the drum's axis: the gun's forward, the model's -z.
         q: by ? mul(q, axis(HAND[2], -by)) : q,
         t: add(at, turn(q, on(HAND, p))),

@@ -8,6 +8,8 @@
 
 /** The sprite's size, pixels. */
 export const [FW, FH] = [24, 29];
+/** The Hunter's sprite, drawn finer (the user, 2026-12-20): 36 by 44, shown at the same size in the HUD. */
+export const [HUNTER_FW, HUNTER_FH] = [36, 44];
 /** The expressions of a wound level, in frame order. */
 export const EXPR = {
   AHEAD: 0,
@@ -108,3 +110,10 @@ export const [
 
 /** The faces of sprite(): the man's, the woman's, the xenomorph's and the Hunter's. */
 export const LOOK = { MAN: 0, WOMAN: 1, XENO: 2, HUNTER: 3 } as const;
+/** Each look's sprite size, pixels, by LOOK: the Hunter's finer than the others'. */
+export const SIZES: readonly (readonly [number, number])[] = [
+  [FW, FH],
+  [FW, FH],
+  [FW, FH],
+  [HUNTER_FW, HUNTER_FH],
+];

@@ -1,6 +1,6 @@
 import { HP_MAX, SUPER_ARMOR } from '../../shared/constants/health';
 import { TONES } from '../face/features';
-import { FH, FW } from '../face/constants';
+import { LOOK, SIZES } from '../face/constants';
 import { LOOKS, LOOK_NAMES, PIXEL_SIZES } from '../options/pixel';
 import { AA_MODES, AA_NAMES } from '../render/aa/data';
 import { ARM } from '../../shared/protocol/arm';
@@ -66,7 +66,7 @@ export const markupOf = (ranked: boolean): string =>
     '',
   )}<button>Reset</button></form><form role="tabpanel" hidden><div class="dp"><span>Render</span><select aria-label="Render">${LOOKS.map(l => `<option value="${l}">${LOOK_NAMES[l]}</option>`).join('')}</select><span>P</span></div><div class="dp"><span>Quality</span><select aria-label="Quality">${PIXEL_SIZES.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><span></span></div><div class="dp"><span>Anti-aliasing</span><select aria-label="Anti-aliasing">${AA_MODES.map(m => `<option value="${m}">${AA_NAMES[m]}</option>`).join('')}</select><span></span></div></form></article></main></aside>` +
   `<del hidden></del><u></u><u class=s></u><h5 hidden>Muted (M)</h5>` +
-  `<ul>${'<li></li>'.repeat(HP_MAX)}${'<li class=a></li>'.repeat(SUPER_ARMOR)}</ul><bdi hidden>2× damage</bdi><figure hidden><canvas width="${FW}" height="${FH}"></canvas></figure>` +
+  `<ul>${'<li></li>'.repeat(HP_MAX)}${'<li class=a></li>'.repeat(SUPER_ARMOR)}</ul><bdi hidden>2× damage</bdi><figure hidden><canvas width="${SIZES[LOOK.MAN][0]}" height="${SIZES[LOOK.MAN][1]}"></canvas></figure>` +
   // The weapon counter's glyphs: the gun's (tinted for the rail gun and the rifle), the katana's,
   // the Hunter's five in one (h0 to h4, in his slots' order), the flak shotgun's, the rocket launcher's.
   `<dl hidden>${glyph(ARM.PISTOL)}${glyph(ARM.KATANA)}` +

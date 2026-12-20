@@ -20,7 +20,7 @@ import { EMPTY_MARK, OFFICER_GOLD, OFFICER_MARK } from './marks';
 import { slotted, WEAPON } from '../play/input';
 import { ROLE } from '../../shared/kit';
 import { SHURIKEN_HAND, SMOKES } from '../../shared/ninja/constants';
-import { FH, FW, LOOK, PALETTE } from '../face/constants';
+import { LOOK, PALETTE, SIZES } from '../face/constants';
 import { sprite } from '../face/sprite';
 import { createSignal, scramble } from './signal';
 import { isLow, lowAt } from './low';
@@ -420,7 +420,12 @@ export const createHud = (
       shown = n;
       pen ??= mug.getContext('2d');
       if (pen) {
-        const img = pen.createImageData(FW, FH);
+        // Each look at its own size (the Hunter finer, the user, 2026-12-20), the box as wide.
+        const [w, h] = SIZES[fem];
+        if (mug.width != w || mug.height != h) {
+          [mug.width, mug.height] = [w, h];
+        }
+        const img = pen.createImageData(w, h);
         const px = new Uint32Array(img.data.buffer);
         sprite(n, fem).forEach((c, i) => (px[i] = PALETTE[c]));
         pen.putImageData(img, 0, 0);

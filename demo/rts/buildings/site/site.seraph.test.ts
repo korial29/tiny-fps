@@ -55,7 +55,9 @@ describe('the buildings on Seraphfall', () => {
       [40, 22, 100],
       [11, -14, 67],
     ];
-    siteIn(def)!.placed.forEach((p, i) => p.at.forEach((v, k) => expect(v).toBeCloseTo(at[i][k], 2)));
+    siteIn(def)!.placed.forEach((p, i) =>
+      p.at.forEach((v, k) => expect(v).toBeCloseTo(at[i][k], 2)),
+    );
   });
 
   it('find room on the nave’s seeds, the others playing bare points', () => {
@@ -85,7 +87,10 @@ describe('the buildings on Seraphfall', () => {
             b.top === METAL &&
             [0, 2].every(k => b.min[k] < box[1][k] - 1e-6 && box[0][k] < b.max[k] - 1e-6),
         );
-        expect(over.filter(b => b.max[1] <= y + 1e-6 && b.max[1] > y - 2), `${i}`).toEqual([]);
+        expect(
+          over.filter(b => b.max[1] <= y + 1e-6 && b.max[1] > y - 2),
+          `${i}`,
+        ).toEqual([]);
         const into = plain.brushes.filter(b =>
           [0, 1, 2].every(k => b.min[k] < box[1][k] - 1e-6 && box[0][k] < b.max[k] - 1e-6),
         );

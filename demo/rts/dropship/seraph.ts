@@ -55,7 +55,13 @@ const drawn = (def: WorldDef): Drawn => {
     });
     const bodies = (own.remains?.bodies ?? []).flatMap(b => {
       const box = bodyBox(b);
-      return [box, { min: [box.min[0], box.min[1], ZED - box.max[2]], max: [box.max[0], box.max[1], ZED - box.min[2]] }];
+      return [
+        box,
+        {
+          min: [box.min[0], box.min[1], ZED - box.max[2]],
+          max: [box.max[0], box.max[1], ZED - box.min[2]],
+        },
+      ];
     });
     drawnOf.set(def, (d = { chains, bodies }));
   }
@@ -80,7 +86,10 @@ const segOff = (p: Vec3, [a, b]: [Vec3, Vec3]) => {
   const ap = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
   const t = Math.max(
     0,
-    Math.min(1, (ab[0] * ap[0] + ab[1] * ap[1] + ab[2] * ap[2]) / (ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2)),
+    Math.min(
+      1,
+      (ab[0] * ap[0] + ab[1] * ap[1] + ab[2] * ap[2]) / (ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2),
+    ),
   );
   return Math.hypot(ap[0] - ab[0] * t, ap[1] - ab[1] * t, ap[2] - ab[2] * t);
 };

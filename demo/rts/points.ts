@@ -41,8 +41,10 @@ export const pointsOf = (map: string, w: World): Point[] => {
   const [r, b] = w.def.teams.map(t => t.base);
   const along = (k: number): Vec3 => r.map((v, i) => v + (b[i] - v) * k) as Vec3;
   // Seraphfall's bare points on its stone, A and C in Hell as its buildings (the Seraphfall lot, 2026-12-20).
-  const spots = listed ??
-    seraphSpots(map, w) ?? [0.3, 0.5, 0.7].map(k => ashore(navOf(w), w, along(k)) ?? along(k));
+  const spots =
+    listed ??
+    seraphSpots(map, w) ??
+    [0.3, 0.5, 0.7].map(k => ashore(navOf(w), w, along(k)) ?? along(k));
   return spots.map(at => ({ at, owner: -1, bar: 0 }));
 };
 

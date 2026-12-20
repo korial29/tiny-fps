@@ -105,7 +105,17 @@ const firstOn = (w: World, spots: [number, number][], r: number, open: boolean) 
     if (!Number.isFinite(h) || !seraphKeep(w, x, z, h) || (open && h > LEVEL.crust + 1e-6)) {
       continue;
     }
-    if (!level(w, [[x - r, h, z - r], [x + r, h, z + r]], h) || (open && !openAt(w, x, h, z, r))) {
+    if (
+      !level(
+        w,
+        [
+          [x - r, h, z - r],
+          [x + r, h, z + r],
+        ],
+        h,
+      ) ||
+      (open && !openAt(w, x, h, z, r))
+    ) {
       continue;
     }
     const on = ashore(nav, w, [x, h, z]);

@@ -242,26 +242,22 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     stats: readout.stats,
   };
 
-  return {
-    on: (ev, cb) => m.on(ev, cb),
-    ready: begin(),
-    debug,
-    destroy() {
-      if (signal.aborted) {
-        return;
-      }
-      aborter.abort();
-      timers.forEach(clearInterval);
-      readout.stop();
-      hooks.uninstall();
-      m.destroy();
-      game?.destroy();
-      game = undefined;
-      if (realLock.element() === document.body) {
-        realLock.exit();
-      }
-      document.body.style.cursor = '';
-      page.remove();
-    },
+  const destroy = () => {
+    if (signal.aborted) {
+      return;
+    }
+    aborter.abort();
+    timers.forEach(clearInterval);
+    readout.stop();
+    hooks.uninstall();
+    m.destroy();
+    game?.destroy();
+    game = undefined;
+    if (realLock.element() === document.body) {
+      realLock.exit();
+    }
+    document.body.style.cursor = '';
+    page.remove();
   };
+  return { on: (ev, cb) => m.on(ev, cb), ready: begin(), debug: { ...debug, destroy }, destroy };
 };

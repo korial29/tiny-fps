@@ -43,6 +43,40 @@ HAIR = ('#030308', '#0a0a14', '#161828', '#262c44', '#46567a', '#8aa4c8')
 LIGHT = dict(key=(-0.8, 0.3, 0.6), key_col=(1.0, 0.9, 0.78), amb=0.05, rim=(-1.0, -0.1, -0.15), rim_col=(1.0, 0.62, 0.3),
              cool=(1.0, -0.35, 0.05), cool_col=(0.32, 0.6, 0.85), rim_k=0.55, cool_k=0.55, oil=0.12, wrap=0.12)
 HEAD = (728, 86, 32, 41.5, -0.42, -0.06)  # the head's centre, half sizes, turn and tilt
+# Her lacquered half-mask: lowered round her throat so her face reads (Claude, 2026-12-20, asked of
+# the user), or up over her nose and mouth as in the 480 x 180 portrait when True.
+MASK_UP = False
+
+
+def bamboo(c, x, y):
+    """The bamboo outside, its shadow cast by the moon on the paper: long stems in one stroke each,
+    leaning a little, swelling at their nodes, and sprays of slender leaves from the nodes."""
+    rnd = random.Random(12)
+    shade = np.zeros((H, W))
+    for k in range(7):
+        bx = 40 + k * 44 + rnd.uniform(-10, 10)
+        lean = rnd.uniform(-0.08, 0.08)
+        cx = bx + lean * (y - 30) + 3 * np.sin(y * 0.02 + k)
+        stem = (np.abs(x - cx) < 1.7) & (y > 24) & (y < 226)
+        shade = np.maximum(shade, stem * 0.5)
+        for ny in range(40 + (k * 17) % 30, 220, 34):  # the nodes: a swelling, a spray of leaves
+            node = (np.abs(y - ny) < 1) & (np.abs(x - (bx + lean * (ny - 30))) < 3)
+            shade = np.maximum(shade, node * 0.55)
+            if rnd.random() < 0.65:
+                side = rnd.choice((-1, 1))
+                for j in range(rnd.randint(2, 4)):
+                    ang = math.radians(rnd.uniform(15, 55)) * side
+                    ln = rnd.uniform(16, 26)
+                    ax, ay = bx + lean * (ny - 30), ny
+                    dx, dy = math.sin(ang), math.cos(ang) * 0.6 + 0.25
+                    L = math.hypot(dx, dy)
+                    dx, dy = dx / L, dy / L
+                    t = (x - ax) * dx + (y - ay) * dy
+                    sv = (x - ax) * -dy + (y - ay) * dx
+                    leaf = (t > 0) & (t < ln) & (np.abs(sv) < 2.4 * np.sin(np.clip(t / ln, 0, 1) * math.pi) ** 0.7 + 0.3)
+                    shade = np.maximum(shade, leaf * 0.42)
+    paper = c[..., 2] > 0.2
+    c[paper] *= (1 - shade[paper])[..., None]
 
 
 def chapel(rnd):
@@ -60,15 +94,7 @@ def chapel(rnd):
         post = (x >= x0) & (x < x0 + 16) & (y >= 12) & (y <= 240)
         c[post] = ramp(0.25 + (x - x0) / 40 + 0.05 * noise(H, W, 9, 3), WOOD)[post]
         c[post & (x == x0 + 15)] = hexf(WOOD[0])
-    for k in range(6):  # the bamboo outside, its shadow on the paper
-        bx = 60 + k * 46 + (k % 2) * 18
-        stem = (np.abs(x - bx - 6 * np.sin(y * 0.025 + k)) < 1.6) & (y > 30) & (y < 222)
-        stem &= ((y + k * 7) % 34) > 2
-        c[stem & (c[..., 2] > 0.2)] *= 0.55
-        for ly in range(48 + k * 13, 222, 42):
-            leaf = (np.abs((y - ly) + (x - bx) * 0.45 * (1 if k % 2 else -1)) < 1.4 + 1.2 * np.sin(np.clip((x - bx) * (1 if k % 2 else -1), 0, 26) / 26 * math.pi)) \
-                & (np.abs(x - bx - 13 * (1 if k % 2 else -1)) < 13)
-            c[leaf & (c[..., 2] > 0.2)] *= 0.6
+    bamboo(c, x, y)
     beam = y < 20
     c[beam] = ramp(0.5 - y / 50, WOOD)[beam]
     c[y == 20] = hexf(WOOD[0])
@@ -263,6 +289,24 @@ def lowered_mask(c, hd):
     return m
 
 
+def raised_mask(c, hd, head, n):
+    """Her lacquered half-mask up over her nose and mouth: ice-blue lacquer moulded on the face
+    under the eyes, lit by the candle like the skin under it would be, its rim catching the light,
+    the slits over her mouth."""
+    from .advisor_hd import shade_head
+    X, Y, F = hd.X, hd.Y, hd.F
+    m = head & (Y > 0.2 + 0.08 * np.abs(F)) & (Y < 1.02) & (hd.front > 0.12)
+    diff, shine, _, _ = shade_head(n, LIGHT)
+    c[m] = ramp(0.12 + 0.6 * diff + 0.3 * shine, ('#0a1424', '#2c4c66', '#6a9cbc', '#c8eef8'))[m]
+    top = m & ~np.roll(m, 1, 0)
+    c[top] = hexf('#c8f8ff') * 0.6 + c[top] * 0.4
+    for k in range(3):
+        sl = m & (np.abs(Y - 0.6 - k * 0.09) < 0.6 / hd.ry) & (np.abs(F + 0.02) < 0.22 - k * 0.04)
+        c[sl] = hexf('#05060c')
+    selout(c, m, 0.35)
+    return m
+
+
 def ear(c, hd):
     """Her near ear, uncovered by the hair drawn back: its rim lit, the hollow in shade."""
     y, x = grid(H, W)
@@ -330,7 +374,7 @@ def advisor_hyoko():
     face_marks(c, hd, LIGHT, SKIN, IRIS, HAIR[1], lash='#06040a', look=(-0.5, 1.0), eye_w=0.36, eye_h=0.06, squint=0.3,
                brow_arch=0.02, brow_thick=1.3, frown=0.05)
     ea = ear(c, hd)
-    collar = lowered_mask(c, hd)
+    collar = raised_mask(c, hd, head, n) if MASK_UP else lowered_mask(c, hd)
     fig = body | tail | nk | head | hair | ea | collar
     selout(c, fig & ~body, 0.3)
     candle(c)

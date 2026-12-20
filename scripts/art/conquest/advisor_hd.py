@@ -262,8 +262,11 @@ def human_head(c, hd, light, skin, lips, jaw=0.74, soft=1.0, shape_extra=None):
     col = ramp(s, skin) * np.array(light['key_col'])
     col += np.array([0.12, 0.02, 0.0]) * (diff * (1 - diff) * 4 * 0.22)[..., None]  # the warm where light turns to shade
     col += np.array(light['key_col']) * (shine * light.get('oil', 0.18))[..., None]
-    col += np.array(light['rim_col']) * (rim * light.get('rim_k', 0.7))[..., None]
-    col += np.array(light['cool_col']) * (cool * light.get('cool_k', 0.4))[..., None]
+    # The rim and the cool edge only along the head's outline, not on the slopes of its features
+    # (a cheekbone's flank read as a lit stripe down her cheek, the review of 2026-12-20).
+    outline = np.clip((np.abs(X) - 0.72) / 0.25, 0, 1)
+    col += np.array(light['rim_col']) * (rim * outline * light.get('rim_k', 0.7))[..., None]
+    col += np.array(light['cool_col']) * (cool * outline * light.get('cool_k', 0.4))[..., None]
     # The lips: the upper in shade (it faces down), the lower lit, the line between them dark.
     on = shape & (hd.front > 0.2)
     lipm = on & (np.abs(F) < 0.2 - 2.2 * np.clip(Y - 0.58, -0.08, 0.08) ** 2 * 0) & (Y > 0.5) & (Y < 0.68)

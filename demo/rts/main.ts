@@ -13,10 +13,11 @@
 // defensive. The hero plays in his squad meanwhile, driven by a bot. Tab: the hero's eyes (his
 // squad follows him), Tab again: back.
 //
-// perf-probe.ts grants the pointer lock without taking the pointer (the pause menu stays shut and
-// the cursor is free for the edges) and counts the draw calls and vertices of each frame.
+// perf-probe.ts grants the game a pointer lock without taking the pointer (the pause menu stays
+// shut) and counts the draw calls and vertices of each frame; the tactics view takes the browser's
+// own lock on a click for its cursor (control.ts), which the hero's mouse look keeps.
 import '../perf-probe';
-import { newRec, probe } from '../perf-probe';
+import { newRec, probe, realLock } from '../perf-probe';
 import { eyeOf, pitchOf } from './camera';
 import type { Box, Rts } from './camera';
 import type { Overlay } from './marks';
@@ -133,6 +134,8 @@ const toggle = () => {
     onHero();
   }
   tacticalHud(document.getElementById('game')!, view);
+  // Our cursor shows in the tactics view (control.ts), the system's nowhere.
+  document.body.style.cursor = view ? 'none' : '';
   if (!view) {
     marks.clear();
   }
@@ -145,7 +148,18 @@ const control = createControl({
   tactics,
   view: () => overview.at?.(),
   toggle,
+  lock: realLock,
 });
+
+/** The last order's acknowledgement where it shows: the spot, or the target while he is up. */
+const ackOf = (): Overlay['ack'] => {
+  const a = control.ack();
+  if (a?.kind === 'move') {
+    return { kind: 'move', at: a.at, t: a.t };
+  }
+  const p = a && tactics.alive(a.id);
+  return a && p ? { kind: 'attack', at: [p.x, p.y, p.z], t: a.t } : undefined;
+};
 
 /** The selected squad's fighters, and a number over the first one up of each of the hero's squads. */
 const overlay = (): Overlay => {
@@ -161,8 +175,9 @@ const overlay = (): Overlay => {
     points: tactics.points(),
     selected: new Set(sel?.ids ?? []),
     labels,
-    flag: control.flag(),
+    ack: ackOf(),
     box: control.drag(),
+    cursor: control.cursor(),
   };
 };
 overview.seen = (others, me) => marks.draw(overview.at!()!, others, me, overlay());
@@ -278,6 +293,7 @@ const begin = async () => {
   tactics.possess(!view);
   onHero();
   tacticalHud(box, view);
+  document.body.style.cursor = view ? 'none' : '';
   showPanel();
   document.title = 'READY';
 };

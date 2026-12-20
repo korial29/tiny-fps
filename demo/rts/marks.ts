@@ -2,7 +2,8 @@
 // the hero, in screen pixels (MARK_PX CSS pixels a pixel of theirs), so that a fighter reads at 70 m
 // as at 15. Drawn on a canvas of their own over the game's, nearest-neighbour: crisp in either render.
 // Lot 1 (2026-12-19) adds the selected squad's white outline, the squads' numbers, the control
-// points' rings and capture bars, the move flag and the selection box.
+// points' rings and capture bars, the move flag and the selection box; lot 1d (2026-12-20) the
+// cursors (cursors.ts) and the orders' acknowledgements in place of the flag.
 import { project, viewProj } from '../../src/client/render/camera';
 import { FOV_DEG } from '../../src/client/render/constants';
 import { TEAM_COLOR } from '../../src/shared/constants/core';
@@ -10,6 +11,8 @@ import type { Vec3 } from '../../src/shared/nav';
 import type { PlayerState } from '../../src/shared/types';
 import { HERO_COLOR, MARK_PX, OUTLINE, POINT_R } from './data';
 import type { Point } from './points';
+import { outlined, SHAPES } from './cursors';
+import type { CursorKind } from './cursors';
 
 /** 1 fill, 2 outline, by rows: the chevron points down at the runner, the diamond at the hero. */
 const CHEVRON = ['2222222', '2111112', '.21112.', '..212..', '...2...'];
@@ -24,8 +27,6 @@ const DIAMOND = [
   '...212...',
   '....2....',
 ];
-/** The move flag: a pole and its pennant, its foot at the bottom row's left. */
-const FLAG = ['2222.', '21112', '21112', '2222.', '2....', '2....', '2....', '2....'];
 /** A 3 × 5 font for the points' letters and the squads' numbers. */
 const GLYPHS: Record<string, string[]> = {
   A: ['111', '1.1', '111', '1.1', '1.1'],
@@ -40,6 +41,19 @@ const HEAD = 2.3;
 /** Metres over a point its bar stands, its width and height in marker pixels, the ring's segments. */
 const [BAR_UP, BAR_W, BAR_H, RING] = [3.5, 24, 4, 40];
 const [SELECTED, NEUTRAL, SHADE] = ['#ffffff', '#d9d4c7', '#14161ccc'];
+/** The acknowledgements: a move's ring, metres, shrinking to its last; an attack's flashes a second. */
+const [ACK_R0, ACK_R1, ACK_SEGS, ACK_FLASH, MOVE_ACK, ATTACK_ACK] = [
+  2.2,
+  0.8,
+  24,
+  6,
+  '#7dff6a',
+  '#ff4436',
+];
+/** The cursors with their outlines, made once. */
+const CURSORS = Object.fromEntries(
+  Object.entries(SHAPES).map(([k, s]) => [k, { ...outlined(s), fill: s.fill }]),
+) as Record<CursorKind, ReturnType<typeof outlined> & { fill: string }>;
 
 export interface View {
   pov: [number, number, number];
@@ -55,8 +69,10 @@ export interface Overlay {
   selected: ReadonlySet<number>;
   /** A number over a fighter: his squad's key, over the first one up of each of the hero's squads. */
   labels: ReadonlyMap<number, number>;
-  /** The last order's spot, while its flag stands. */
-  flag?: Vec3;
+  /** The last order's acknowledgement, `t` 0 to 1 through it: a ring at the spot, the target flashing. */
+  ack?: { kind: 'move' | 'attack'; at: Vec3; t: number };
+  /** Our cursor, CSS pixels, drawn over everything. */
+  cursor?: { at: [number, number]; kind: CursorKind };
   /** The selection box being dragged, CSS pixels. */
   box?: [number, number, number, number];
 }
@@ -89,6 +105,23 @@ export const createMarks = (
       for (let i = 0; i < w; i++) {
         if (row[i] !== '.') {
           pen.fillStyle = row[i] === '1' ? fill : edge;
+          pen.fillRect(x0 + i, y0 + j, 1, 1);
+        }
+      }
+    });
+  };
+  /** An outlined shape with its hot spot at (x, y), marker pixels. */
+  const stamp = (
+    k: { rows: string[]; hot: [number, number] },
+    x: number,
+    y: number,
+    fill: string,
+  ) => {
+    const [x0, y0] = [Math.floor(x) - k.hot[0], Math.floor(y) - k.hot[1]];
+    k.rows.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) {
+        if (row[i] !== '.') {
+          pen.fillStyle = row[i] === '1' ? fill : OUTLINE;
           pen.fillRect(x0 + i, y0 + j, 1, 1);
         }
       }
@@ -180,10 +213,26 @@ export const createMarks = (
         return s && [s[0] / MARK_PX, s[1] / MARK_PX];
       };
       overlay?.points.forEach((p, k) => point(to, p, k));
-      if (overlay?.flag) {
-        const s = to(...overlay.flag);
-        if (s) {
-          sprite(FLAG, s[0] / MARK_PX + 2, s[1] / MARK_PX, HERO_COLOR);
+      const ack = overlay?.ack;
+      if (ack?.kind === 'move') {
+        const r = ACK_R0 + (ACK_R1 - ACK_R0) * ack.t;
+        const ring: ([number, number] | undefined)[] = [];
+        for (let i = 0; i <= ACK_SEGS; i++) {
+          const a = (2 * Math.PI * i) / ACK_SEGS;
+          const s = to(ack.at[0] + r * Math.sin(a), ack.at[1] + 0.1, ack.at[2] + r * Math.cos(a));
+          ring.push(s && [s[0] / MARK_PX, s[1] / MARK_PX]);
+        }
+        for (const [dy, col] of [
+          [1, OUTLINE],
+          [0, MOVE_ACK],
+        ] as const) {
+          pen.fillStyle = col;
+          for (let i = 0; i < ACK_SEGS; i++) {
+            const [a, b] = [ring[i], ring[i + 1]];
+            if (a && b) {
+              line([a[0], a[1] + dy], [b[0], b[1] + dy]);
+            }
+          }
         }
       }
       const label = (p: PlayerState, s: number[], up: number) => {
@@ -208,6 +257,13 @@ export const createMarks = (
         sprite(DIAMOND, s[0], s[1], HERO_COLOR, edge);
         label(me!, s, 16);
       }
+      // The attack's target: the red reticle over him, flashing.
+      if (ack?.kind === 'attack' && Math.floor(ack.t * ACK_FLASH * 2) % 2 === 0) {
+        const s = to(ack.at[0], ack.at[1] + 1, ack.at[2]);
+        if (s) {
+          stamp(CURSORS.attack, s[0] / MARK_PX, s[1] / MARK_PX, ATTACK_ACK);
+        }
+      }
       const b = overlay?.box;
       if (b) {
         pen.fillStyle = SELECTED;
@@ -219,6 +275,11 @@ export const createMarks = (
           [x0, y1],
         ];
         corners.forEach((c, i) => line(c, corners[(i + 1) % 4]));
+      }
+      const c = overlay?.cursor;
+      if (c) {
+        const k = CURSORS[c.kind];
+        stamp(k, c.at[0] / MARK_PX, c.at[1] / MARK_PX, k.fill);
       }
     },
     clear() {

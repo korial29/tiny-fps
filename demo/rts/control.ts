@@ -1,11 +1,18 @@
 // The tactics view's input (moved out of main.ts in lot 1, 2026-12-19): the camera's keys, edges,
 // wheel and drags, and the commander's selection and orders. Taken at the window's capture,
 // before the game's listeners on the document.
+//
+// The cursor (lot 1d, 2026-12-20): the browser's pointer lock, taken on a click while the view is
+// on, keeps the mouse in the window; a cursor of ours, drawn by marks.ts at a place of its own held
+// inside the window, drives the edges, the clicks and the drags. The game keeps perf-probe's fake
+// lock meanwhile. Refused, the system's cursor drives them as before. The cursor's kind comes from
+// aim(), the right click's own hit test.
 import type { World } from '../../src/shared/world';
 import type { Vec3 } from '../../src/shared/nav';
 import { pan, tilt, zoom } from './camera';
 import type { Box, Rts } from './camera';
 import { CLICK_PX, DRAG_TURN, EDGE, FLAG_TIME, PAN, PICK_PX, SWITCH, TURN, ZOOM } from './data';
+import type { CursorKind } from './cursors';
 import { headOf, projector } from './marks';
 import type { View } from './marks';
 import { groundHit, rayOf } from './pick';
@@ -16,6 +23,15 @@ import type { Tactics } from './tactics';
 const PASS = new Set(['KeyM', 'KeyP']);
 const DIGITS = ['Digit1', 'Digit2', 'Digit3'];
 
+/** What the cursor is over (aim()). */
+type Aim =
+  | { kind: 'arrow' }
+  | { kind: 'move'; at: Vec3 }
+  | { kind: 'attack' | 'select'; id: number };
+
+/** An order's acknowledgement: a ring at the spot, or the target flashing. */
+export type Ack = ({ kind: 'move'; at: Vec3 } | { kind: 'attack'; id: number }) & { until: number };
+
 export const createControl = (o: {
   cam: Rts;
   box: Box;
@@ -24,6 +40,8 @@ export const createControl = (o: {
   /** The tactics view's camera, undefined in the hero's eyes. */
   view: () => View | undefined;
   toggle: () => void;
+  /** The browser's own pointer lock (perf-probe.ts realLock), absent to keep the system's cursor. */
+  lock?: { request: () => void; element: () => Element | null };
 }) => {
   const { cam, box, tactics } = o;
   const held = new Set<string>();
@@ -33,8 +51,24 @@ export const createControl = (o: {
   let press: { x: number; y: number; button: number; drag: boolean } | undefined;
   let drag: [number, number, number, number] | undefined;
   let selected: Squad | undefined;
-  let flag: { at: Vec3; until: number } | undefined;
+  let ack: Ack | undefined;
   const on = () => !!o.view();
+  /** Our cursor, CSS pixels; it stays where it was while the hero's eyes are on. */
+  let cur: [number, number] = [innerWidth / 2, innerHeight / 2];
+  const locked = () => !!o.lock && o.lock.element() === document.body;
+  /**
+   * The lock asked for on each press while it is off (after Escape too). Refused (too soon after
+   * an Escape, or never granted), the system's cursor drives ours meanwhile.
+   */
+  const lockUp = () => {
+    if (o.lock && !locked()) {
+      Promise.resolve(o.lock.request.call(document.body) as unknown).catch(() => {});
+    }
+  };
+  const clamp = (x: number, y: number): [number, number] => [
+    Math.max(0, Math.min(innerWidth - 1, x)),
+    Math.max(0, Math.min(innerHeight - 1, y)),
+  ];
 
   const swallow = (e: Event) => {
     e.stopImmediatePropagation();
@@ -83,28 +117,47 @@ export const createControl = (o: {
     const best = mine().sort((a, b) => inBox(b) - inBox(a))[0];
     select(best && inBox(best) ? best : undefined);
   };
-  /** The right click: at an enemy, attack him; on the ground, go there. */
+  /**
+   * What a right click at (x, y) does, the cursor's kind with it: at an enemy, the selected squad
+   * attacks him; on the ground, it goes there; over one of ours, a click selects his squad.
+   */
+  const aim = (x: number, y: number): Aim => {
+    const view = o.view();
+    if (!view) {
+      return { kind: 'arrow' };
+    }
+    const id = pickAt(x, y);
+    const target = id === undefined ? undefined : squadOf(id);
+    if (selected && id !== undefined && target && target.team !== selected.team) {
+      return { kind: 'attack', id };
+    }
+    if (id !== undefined && target?.team === tactics.team()) {
+      return { kind: 'select', id };
+    }
+    const hit =
+      selected &&
+      groundHit(o.world, rayOf(view, x / innerWidth, y / innerHeight, innerWidth / innerHeight));
+    return hit ? { kind: 'move', at: hit } : { kind: 'arrow' };
+  };
+  /** The right click: at an enemy, attack him; on the ground (one of ours: under him), go there. */
   const orderAt = (x: number, y: number) => {
     const view = o.view();
     if (!selected || !view) {
       return;
     }
-    const id = pickAt(x, y);
-    const target = id === undefined ? undefined : squadOf(id);
-    if (id !== undefined && target && target.team !== selected.team) {
-      tactics.attack(selected, id);
-      const p = tactics.alive(id)!;
-      flag = { at: [p.x, p.y, p.z], until: performance.now() + FLAG_TIME * 1000 };
-      return;
+    let a = aim(x, y);
+    if (a.kind === 'select') {
+      const p = tactics.alive(a.id);
+      a = p ? { kind: 'move', at: [p.x, p.y, p.z] } : { kind: 'arrow' };
     }
-    const hit = groundHit(
-      o.world,
-      rayOf(view, x / innerWidth, y / innerHeight, innerWidth / innerHeight),
-    );
-    if (hit) {
-      const at = tactics.landing(hit);
+    const until = performance.now() + FLAG_TIME * 1000;
+    if (a.kind === 'attack') {
+      tactics.attack(selected, a.id);
+      ack = { kind: 'attack', id: a.id, until };
+    } else if (a.kind === 'move') {
+      const at = tactics.landing(a.at);
       tactics.move(selected, at);
-      flag = { at, until: performance.now() + FLAG_TIME * 1000 };
+      ack = { kind: 'move', at, until };
     }
   };
 
@@ -153,19 +206,25 @@ export const createControl = (o: {
         if (type === 'mousedown' || type === 'mouseup') {
           buttons = m.buttons;
         }
+        if (on() && type === 'mousedown') {
+          if (!locked()) {
+            cur = clamp(m.clientX, m.clientY);
+          }
+          lockUp();
+        }
         if (on() && type === 'mousedown' && !press) {
-          press = { x: m.clientX, y: m.clientY, button: m.button, drag: false };
+          press = { x: cur[0], y: cur[1], button: m.button, drag: false };
         }
         if (on() && type === 'mouseup' && press?.button === m.button) {
           if (press.button === 0) {
             if (press.drag && drag) {
               selectBox(drag);
             } else {
-              const id = pickAt(m.clientX, m.clientY);
+              const id = pickAt(cur[0], cur[1]);
               select(id === undefined ? undefined : squadOf(id));
             }
           } else if (press.button === 2 && !press.drag) {
-            orderAt(m.clientX, m.clientY);
+            orderAt(cur[0], cur[1]);
           }
           press = drag = undefined;
         }
@@ -179,12 +238,15 @@ export const createControl = (o: {
   window.addEventListener(
     'mousemove',
     e => {
-      mouse = [e.clientX, e.clientY];
       if (!on()) {
         return;
       }
+      cur = locked()
+        ? clamp(cur[0] + e.movementX, cur[1] + e.movementY)
+        : clamp(e.clientX, e.clientY);
+      mouse = cur;
       swallow(e);
-      if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > CLICK_PX) {
+      if (press && Math.hypot(cur[0] - press.x, cur[1] - press.y) > CLICK_PX) {
         press.drag = true;
       }
       if (buttons & 2 && press?.drag) {
@@ -196,10 +258,10 @@ export const createControl = (o: {
         pan(cam, -e.movementX * k, e.movementY * k, box);
       } else if (buttons & 1 && press?.drag) {
         drag = [
-          Math.min(press.x, e.clientX),
-          Math.min(press.y, e.clientY),
-          Math.max(press.x, e.clientX),
-          Math.max(press.y, e.clientY),
+          Math.min(press.x, cur[0]),
+          Math.min(press.y, cur[1]),
+          Math.max(press.x, cur[0]),
+          Math.max(press.y, cur[1]),
         ];
       }
     },
@@ -215,7 +277,7 @@ export const createControl = (o: {
     },
     { capture: true, passive: false },
   );
-  document.addEventListener('mouseleave', () => (mouse = undefined));
+  document.addEventListener('mouseleave', () => locked() || (mouse = undefined));
 
   let last = performance.now();
   const tick = (now: number) => {
@@ -245,7 +307,24 @@ export const createControl = (o: {
     select,
     /** For the picture script: a right click's order at the screen point (CSS pixels). */
     orderAt,
-    flag: () => (flag && flag.until > performance.now() ? flag.at : undefined),
+    /** The last order's acknowledgement while it shows, and how far through it is (0 to 1). */
+    ack: (): (Ack & { t: number }) | undefined => {
+      const now = performance.now();
+      return ack && ack.until > now
+        ? { ...ack, t: 1 - (ack.until - now) / (FLAG_TIME * 1000) }
+        : undefined;
+    },
+    /** Our cursor: where, and which. */
+    cursor: (): { at: [number, number]; kind: CursorKind } => ({
+      at: cur,
+      kind: aim(cur[0], cur[1]).kind,
+    }),
+    /** Whether the browser's pointer lock holds the mouse (else the system's cursor drives ours). */
+    locked,
+    /** For the picture script: puts our cursor at (x, y), CSS pixels. */
+    point: (x: number, y: number) => {
+      cur = mouse = clamp(x, y);
+    },
     drag: () => drag,
   };
 };

@@ -1,4 +1,4 @@
-import { loadClasses, loadWeapons, tinyFps } from '../src/client';
+import { loadClasses, loadWeapons, tinyFps, warmLobby } from '../src/client';
 import type { TinyFps } from '../src/client';
 import { localSocket } from '../src/local';
 import { BOSS_MAP } from '../src/shared/boss/data';
@@ -456,5 +456,10 @@ requestAnimationFrame(() =>
   setTimeout(() => {
     void loadClasses();
     void loadWeapons();
+    // The character screen's first picture, built while the menu idles (the user, 2026-12-20);
+    // a link that plays at once has its screen open already.
+    if (!game) {
+      warmLobby(fields.map.value);
+    }
   }),
 );

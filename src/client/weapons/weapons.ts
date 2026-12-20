@@ -26,7 +26,13 @@ import { createPuffPass } from '../rocket/pass';
 import { grips, headlights, rolled, rover } from '../rover/draw';
 import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
-import { hunterAt, hunterSteps, warmHunter } from '../soldier/hunter';
+import {
+  hunterAt,
+  hunterPictureSteps,
+  hunterSteps,
+  warmHunter,
+  warmHunterPicture,
+} from '../soldier/hunter';
 import { PACK } from '../soldier/pack';
 import { fitting, rehearse } from '../soldier/rehearse';
 import { armsSteps } from '../gun/warm';
@@ -57,6 +63,9 @@ export const weapons = {
   // The Hunter's joints this frame: a crawler latched on him holds his own head (render/fill.ts).
   hunterAt,
   hunterSteps,
+  // The Hunter's pieces his pictures draw (render/shots.ts pictureSteps(), render/portrait.ts).
+  hunterPictureSteps,
+  warmHunterPicture,
   // How many built hands are kept: more in survival (survival/warm.ts), none of them past it (play/entry.ts).
   keepHands,
   PACK,

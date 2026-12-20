@@ -146,15 +146,16 @@ export const warmSteps = (
 /**
  * What a character screen's picture of `role` in `build` draws at the level `lod`, and nothing
  * else, as steps (hud/lobby.ts): the textures, the skin's armour recipe at that level, the ninja's
- * guard, the xenomorph's skin and pieces, the Hunter's models (portrait() warms them whole). The
- * screen runs these before its first picture and the rest of warmSteps() after it (the user,
- * 2026-12-19: the picture took seconds, waiting for every class's and weapon's builds). What is
- * left (the held weapon, a rank's armour) is built by the picture's own frame.
+ * guard, the xenomorph's skin and pieces, the Hunter's pieces (hunterPictureSteps(), which
+ * portrait() warms too). The screen runs these before its first picture and the rest of
+ * warmSteps() after it (the user, 2026-12-19: the picture took seconds, waiting for every class's
+ * and weapon's builds). What is left (the held weapon, a rank's armour) is built by the picture's
+ * own frame.
  */
 export const pictureSteps = (role: number, build: number, lod: number): Step[] => [
   () => void textures(),
   plating,
-  ...(role === ROLE.HUNTER ? arms.hunterSteps() : []),
+  ...(role === ROLE.HUNTER ? arms.hunterPictureSteps() : []),
   ...(role === ROLE.XENO
     ? [
         () => void beast(lod),

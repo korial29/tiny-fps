@@ -69,41 +69,74 @@ const AXES: Vec3[] = [
 export const hunterAt: Vec3[] = [];
 
 let hunterWarmed = false;
+/** Whether his picture's pieces are built (hunterPictureSteps()). */
+let hunterPictured = false;
 
 /** Build and index the Hunter models before they can be drawn during a match. */
 export const warmHunter = () => hunterSteps().forEach(step => step());
+
+/** His pieces at the level `lod` (0 far, 1 near): some 100 ms each. */
+const pieceStep = (lod: 0 | 1) => () => {
+  for (const piece of hunterPieces(lod).pieces) {
+    mesh(hunterKey(lod, piece), o => placeHunterPart(o, piece.vertices, ORIGIN, ID));
+  }
+};
+
+/** His repeater's pieces. */
+const repeaterStep = () => {
+  for (const [key, vertices] of kit.hunter.repeaterAll()) {
+    mesh(key, o => placeHunterPart(o, vertices, ORIGIN, ID));
+  }
+};
+
+/**
+ * His harpoon's shell, slide and stock, far, near and in his own hands (2), not on the frame it
+ * first comes to hand (the user, 2026-12-18).
+ */
+const harpoonStep = () =>
+  ([0, 1, 2] as const).forEach(lod =>
+    kit.hunter.drawHarpoon(new Verts(), lod, ORIGIN, AXES, 1, 1, true, 1, []),
+  );
 
 /** warmHunter() a level at a time, a step each (render.ts warmSteps()): some 150 ms each on an M2. */
 export const hunterSteps = (): (() => void)[] =>
   hunterWarmed
     ? []
     : [
-        ...([0, 1] as const).map(lod => () => {
-          for (const piece of hunterPieces(lod).pieces) {
-            mesh(hunterKey(lod, piece), o => placeHunterPart(o, piece.vertices, ORIGIN, ID));
-          }
-        }),
-        () => {
-          for (const [key, vertices] of kit.hunter.repeaterAll()) {
-            mesh(key, o => placeHunterPart(o, vertices, ORIGIN, ID));
-          }
-        },
+        pieceStep(0),
+        ...(hunterPictured ? [] : [pieceStep(1), repeaterStep]),
         // What his kills leave (PlayerState.shred): some 30 ms for the trunks, 100 for the husks, not
         // in the frame of the first.
         // A level a step: the four husks in one took over a second, a task the character screen,
         // drawn by then, would freeze for (hud/lobby.ts).
         ...[0, 1, 2, 3].map(lod => () => [0, 1].forEach(build => trunk(lod, build))),
         ...[0, 1, 2, 3].map(lod => () => void husk(lod)),
-        // His harpoon's shell, slide and stock, far, near and in his own hands (2), not on the frame
-        // it first comes to hand (the user, 2026-12-18).
-        () =>
-          ([0, 1, 2] as const).forEach(lod =>
-            kit.hunter.drawHarpoon(new Verts(), lod, ORIGIN, AXES, 1, 1, true, 1, []),
-          ),
+        ...(hunterPictured ? [] : [harpoonStep]),
         () => {
-          hunterWarmed = true;
+          hunterWarmed = hunterPictured = true;
         },
       ];
+
+/**
+ * What a picture of him draws of hunterSteps() (render/shots.ts pictureSteps(), render/portrait.ts):
+ * his near pieces (HUNTER_FRAME's 4.6 m), repeater and harpoon, without his far pieces nor what his
+ * kills leave, whose husks took a second before the character screen's Hunter showed (the user,
+ * 2026-12-20).
+ */
+export const hunterPictureSteps = (): (() => void)[] =>
+  hunterWarmed || hunterPictured
+    ? []
+    : [
+        pieceStep(1),
+        repeaterStep,
+        harpoonStep,
+        () => {
+          hunterPictured = true;
+        },
+      ];
+
+/** hunterPictureSteps() at once. */
+export const warmHunterPicture = () => hunterPictureSteps().forEach(step => step());
 
 /** A hand's talons `k` grown, between `stub` and `full`, vertex for vertex: one buffer, reused. */
 export const growing = (stub: number[], full: number[], k: number): number[] => {

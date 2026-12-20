@@ -8,14 +8,14 @@ spread on the throne's back behind him like a pelt.
   claw blades from his gauntlet (the user: straight, not hooked; krigare_hd.blades);
 - the coat, red lacquered cloth with its gold edging, is spread on the backrest, its sleeves hung
   over the armrests: a trophy;
-- two of the band stand guard at the front corners, near and big, their masks' red eyes lit
+- two of the band stand guard at the front corners, near and big, their masks' eye slits dark
   (the intro's captures, conquest-art/hunter_front and hunter_side)."""
 import random
 
 import numpy as np
 
 from .dictator_hd import ramp
-from .krigare_hd import EYE, EYES, MATERIALS, blades, hunter_kinds
+from .krigare_hd import EYE, EYES, LACQUER_KEEP, MATERIALS, blades, hunter_kinds
 from .realism import Picture, grid, hexf, quantise
 from .victory_kit import H, W, backdrop, cast, grade, outline, specks, trace
 
@@ -88,4 +88,4 @@ def victory_krigare():
     outline(c, left | right, 0.25)
     # Embers drifting up from the volcano past the columns.
     specks(c, cover, rnd, 90, (1.0, 0.55, 0.25), (0, 0, W, H), fall=(0.2, 1.0), length=3, glow=0.3)
-    return Picture(quantise(np.clip(c, 0, 1), keep=EYES + ('#fff8e0',)))
+    return Picture(quantise(np.clip(c, 0, 1), keep=EYES + LACQUER_KEEP + ('#fff8e0',)))

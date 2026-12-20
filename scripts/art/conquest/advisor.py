@@ -1,6 +1,6 @@
-"""What the advisors' portraits share: a skin ramp, hair painted over a traced head, steps along a
-ramp for painted lines, and the palette's cap. Each advisor is a half figure at 480 x 180, traced
-from a capture of the game's model (adv_*.py)."""
+"""What the 480 x 180 advisors shared (the advisors are realistic at 960 x 360 since 2026-12-20,
+advisor_hd.py; lost.py still uses step()): a skin ramp, hair painted over a traced head, steps along a
+ramp for painted lines, and the palette's cap."""
 
 # Skin, from the crease to the lit forehead: seven steps, warm, for faces lit by a cold light too.
 SKIN7 = ['#241216', '#4a2824', '#74422f', '#a06446', '#c68866', '#e4ae8a', '#f6d2b0']

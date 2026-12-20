@@ -31,7 +31,7 @@ describe("the conquest's story pictures", () => {
     expect(await loadStory('briefing-raid')).toBe(await loadStory('briefing-raid'));
   });
 
-  it('keep 8:3, the intros and batch 2 redrawn at 960 x 360 (the user, 2026-12-19)', async () => {
+  it('keep 8:3, the intros, batch 2 and the advisors redrawn at 960 x 360 (the user, 2026-12-19, 2026-12-20)', async () => {
     for (const name of STORY_NAMES) {
       const [w, h] = (await loadStory(name)).size;
       expect(w * 3).toBe(h * 8);
@@ -40,6 +40,9 @@ describe("the conquest's story pictures", () => {
       'intro-terran',
       'intro-hyoko',
       'intro-krigare',
+      'advisor-terran',
+      'advisor-hyoko',
+      'advisor-krigare',
       'conquest-lost',
       'the-palace',
       'briefing-uprising',

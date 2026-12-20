@@ -15,7 +15,7 @@ import { perksOf } from '../../src/client/conquest/perks';
 import { clear, load, save } from '../../src/client/conquest/store';
 import type { Conquest } from '../../src/client/conquest/types';
 import type { TinyFps, TinyFpsOptions } from '../../src/client';
-import { quitNoteOf } from './briefing';
+import { quitNoteOf, sceneOf } from './briefing';
 import { briefingScreen, doneScreen, mapScreen, overScreen } from './screens';
 import { after, once, roomOf, wonBy } from './run';
 import { sample } from './sample';
@@ -26,6 +26,7 @@ import { createScore } from './cinema/score';
 import { SCENE, createScenes } from './cinema/scene';
 import { createStage } from './cinema/stage';
 import type { Stage } from './cinema/stage';
+import { prefetchStory } from './story/load';
 import { TITLE, viewOf } from './view';
 import type { View } from './view';
 
@@ -215,6 +216,12 @@ export const createConquest = (page: Page) => {
     });
     const mine = ++token;
     const defending = c.phase == 'fight';
+    // The briefing comes next: the fight waiting's scene, or an attack's on a free or a rival's land.
+    if (defending) {
+      prefetchStory(`briefing-${sceneOf(c.pending!)}`);
+    } else {
+      prefetchStory('briefing-frontier', 'briefing-assault');
+    }
     me.say(
       !defending
         ? 'Pick a flashing territory to attack.'

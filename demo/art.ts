@@ -1,5 +1,5 @@
 // Draws the pixel art of the pages: the game modes' pictures (mode-art.ts, made by
-// scripts/art/modes.py) and the conquest's story pictures (conquest/story-art.ts, made by
+// scripts/art/modes.py) and the conquest's story pictures (conquest/story/, made by
 // scripts/art/conquest), shown scaled up with no smoothing (`image-rendering: pixelated`).
 import { ART_H, ART_W, MODE_KEYS } from './mode-art';
 import type { ModePicture } from './mode-art';

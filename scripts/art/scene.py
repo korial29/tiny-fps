@@ -165,7 +165,7 @@ class Scene:
 
 
 # The characters a picture's pixel is written with in the game's data (demo/mode-art.ts,
-# demo/conquest/story-art.ts): printable, no quote, no backslash.
+# demo/conquest/story/): printable, no quote, no backslash.
 KEYS = ''.join(chr(c) for c in range(35, 127) if chr(c) not in "'\\")
 
 

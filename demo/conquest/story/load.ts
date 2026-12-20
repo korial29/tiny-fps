@@ -1,0 +1,51 @@
+// The conquest's story pictures, each its own lazy chunk (the user, 2026-12-20: the three intros at
+// 960 x 360 came to 392 KB gzip in one file, all of it before the first cinematic). A screen loads
+// its own picture with loadStory() and starts the next one's download with prefetchStory() while it
+// shows. The data files beside this one are generated (python -m conquest --export, scripts/art).
+import type { ModePicture } from '../../mode-art';
+import type { StoryArt } from '../cinema/picture';
+import { STORY_KEYS } from './keys';
+
+/** One loader a picture: each `import()` is a chunk of its own. */
+const LOADERS = {
+  'intro-terran': () => import('./intro-terran'),
+  'intro-hyoko': () => import('./intro-hyoko'),
+  'intro-krigare': () => import('./intro-krigare'),
+  'advisor-terran': () => import('./advisor-terran'),
+  'advisor-hyoko': () => import('./advisor-hyoko'),
+  'advisor-krigare': () => import('./advisor-krigare'),
+  'briefing-assault': () => import('./briefing-assault'),
+  'briefing-frontier': () => import('./briefing-frontier'),
+  'briefing-defence': () => import('./briefing-defence'),
+  'briefing-uprising': () => import('./briefing-uprising'),
+  'briefing-raid': () => import('./briefing-raid'),
+  'conquest-lost': () => import('./conquest-lost'),
+  'the-palace': () => import('./the-palace'),
+};
+
+export type StoryName = keyof typeof LOADERS;
+
+export const STORY_NAMES = Object.keys(LOADERS) as StoryName[];
+
+/** A loaded picture: its keys, its pixels and its size. */
+export type Story = StoryArt & { pick: ModePicture };
+
+const loading = new Map<StoryName, Promise<Story>>();
+
+/** The picture `name` with its keys and size, loaded once; a failed load is tried again next time. */
+export const loadStory = (name: StoryName): Promise<Story> => {
+  let p = loading.get(name);
+  if (!p) {
+    p = LOADERS[name]().then(m => ({ STORY_KEYS, pick: m.PICTURE, size: m.SIZE }));
+    p.catch(() => loading.delete(name));
+    loading.set(name, p);
+  }
+  return p;
+};
+
+/** Starts loading the pictures a screen may lead to, without waiting or failing. */
+export const prefetchStory = (...names: StoryName[]) => {
+  for (const name of names) {
+    loadStory(name).catch(() => {});
+  }
+};

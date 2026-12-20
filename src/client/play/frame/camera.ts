@@ -135,6 +135,10 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     fr.spy = undefined;
     fr.third = true;
     fr.lens = { ...fx, roll: 0, fov: o.fov };
+    const { hide } = overview;
+    if (hide) {
+      fr.visible = fr.visible.filter(p => !hide(p.id));
+    }
     overview.seen?.(fr.visible, me);
   }
   overhead.at = o?.at;

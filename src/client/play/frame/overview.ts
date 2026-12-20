@@ -23,6 +23,12 @@ export interface Overview {
 
 export const overview: {
   at?: () => Overview | undefined;
+  /**
+   * The runners the page's view leaves out while it is on: the tactics demo's fog of war hides the
+   * enemies its side does not see (demo/rts/fog.ts, 2026-12-20). Their shots, effects and sounds
+   * stay. Absent: every runner.
+   */
+  hide?: (id: number) => boolean;
   /** Called while a view is on, after the camera, with the runners the frame draws and the own player (the page's markers). */
   seen?: (others: readonly PlayerState[], me: PlayerState | undefined) => void;
   /**

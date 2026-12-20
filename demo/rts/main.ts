@@ -210,14 +210,10 @@ const overlay = (): Overlay => {
       .filter(d => d.team === tactics.team() || tactics.holds(tactics.team(), 'relay')),
   };
 };
-// The fog of war (fog.ts): an enemy's marker shows only once our side sees him, or holds the relay.
-overview.seen = (others, me) =>
-  marks.draw(
-    overview.at!()!,
-    others.filter(p => tactics.sees(tactics.team(), p.id)),
-    me,
-    overlay(),
-  );
+// The fog of war (fog.ts): an enemy is drawn, model and marker, only once our side sees him or
+// holds the relay; his shots and sounds still give a fight away.
+overview.hide = id => !tactics.sees(tactics.team(), id);
+overview.seen = (others, me) => marks.draw(overview.at!()!, others, me, overlay());
 
 const panelEl = document.getElementById('panel')!;
 const barEl = document.getElementById('score')!;

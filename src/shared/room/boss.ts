@@ -1,7 +1,7 @@
 // The Dictator's fight in the room (boss/): his bots in and out, where he stands and what he holds in
 // each phase, his health taken from his own pool, and his guards lying where they fell. Throne
 // (boss/match.ts) keeps the state; this moves the bodies by it. His bot plays him as any other
-// within the keys his phase leaves him (bossKeys()); his real fight is step 2's.
+// within the keys his phase leaves him (bossKeys()); his fight's choices are bot/boss/'s.
 import { DOWN_TICKS } from '../constants/guns';
 import { lairOf } from '../boss';
 import { ATTACKERS, BOSS_ROLE, BUNKER_ROCKETS, DICTATOR, OFF_SEAT, PHASE } from '../boss/data';

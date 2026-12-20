@@ -268,7 +268,11 @@ def human_head(c, hd, light, skin, lips, jaw=0.74, soft=1.0, shape_extra=None, r
     outline = np.clip((np.abs(X) - 0.72) / 0.25, 0, 1)
     col += np.array(light['rim_col']) * (rim * outline * light.get('rim_k', 0.7))[..., None]
     col += np.array(light['cool_col']) * (cool * outline * light.get('cool_k', 0.4))[..., None]
-    # The lips: the upper in shade (it faces down), the lower lit, the line between them dark.
+    # The lips: the upper in shade (it faces down), the lower lit, the line between them dark
+    # (none when `lips` is None: the caller paints its own mouth).
+    if lips is None:
+        c[shape] = col[shape]
+        return shape, n, s
     on = shape & (hd.front > 0.2)
     lipm = on & (np.abs(F) < 0.2 - 2.2 * np.clip(Y - 0.58, -0.08, 0.08) ** 2 * 0) & (Y > 0.5) & (Y < 0.68)
     lipm &= np.abs(F) < 0.21 * np.sqrt(np.clip(1 - ((Y - 0.59) / 0.1) ** 2, 0, 1)) + 0.02
@@ -283,14 +287,16 @@ def human_head(c, hd, light, skin, lips, jaw=0.74, soft=1.0, shape_extra=None, r
 
 
 def face_marks(c, hd, light, skin, iris, brow, lash='#100808', white='#ddd4cc', look=(0.0, 0.0), eye_w=0.3,
-               eye_h=0.075, squint=0.0, brow_k=0.85, brow_arch=0.04, brow_thick=1.0, key_side=-1, frown=0.0):
+               eye_h=0.075, squint=0.0, brow_k=0.85, brow_arch=0.04, brow_thick=1.0, key_side=-1, frown=0.0, even=0.0):
     """The eyes, brows and nostrils over a painted head: each eye `eye_w` of the face wide,
     `eye_h` of its height open, the lids, the iris (`look`: across in half widths, then down in pixels)
-    its catchlight on the key's side; the brows in `brow`; the nostrils' shade."""
+    its catchlight on the key's side; the brows in `brow`; the nostrils' shade. `even` (0..1) takes
+    back that much of the far eye's foreshortening, so both eyes read the same size."""
     for s in (-1, 1):
         (ex, ey), fs = hd.at(s * 0.36, 0.02)
         if fs < 0.25:
             continue
+        fs = fs + (1 - fs) * even
         w = eye_w * hd.rx
         eye(c, ex, ey, w, eye_h * hd.ry * 2, iris, look=look[0], key=key_side, lid=0.5, lash=lash, lidcol=skin[3],
             white=white, fs=fs, squint=squint, drop=look[1], iris_r=w * 0.23)

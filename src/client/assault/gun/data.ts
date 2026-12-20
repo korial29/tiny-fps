@@ -100,8 +100,8 @@ export const SHIELD = {
   spread: 0.5,
   thick: 0.014,
   low: -0.15,
-  top: 0.235,
-  slot: [0.07, 0.185] as [number, number],
+  top: 0.225,
+  slot: [0.06, 0.175] as [number, number],
   slotHalf: 0.25,
   bevel: 0.012,
 };
@@ -118,15 +118,15 @@ export const SHIELD_ARMS: [Vec3, Vec3][] = [
 ];
 
 /** The ring sight over the receiver, on its post: its middle, its radius and its wire. */
-export const SIGHT = { at: [0, 0.12, -0.2] as Vec3, r: 0.026, wire: 0.004 };
+export const SIGHT = { at: [0, 0.11, -0.2] as Vec3, r: 0.024, wire: 0.004 };
 
 /**
  * The spade grips at the back: each from the receiver's back out to its handle, the handle upright
  * from `low` to `high` at x ±`x`, z `z`; `r` round, ribbed. The trigger bar between them, under
  * the thumbs, at `trigger` (y, z).
  */
-export const GRIP = { x: 0.19, z: 0.24, low: -0.2, high: -0.08, r: 0.019, ribs: 4 };
-export const TRIGGER = { y: -0.085, z: 0.225, r: 0.009 };
+export const GRIP = { x: 0.19, z: 0.24, low: -0.17, high: -0.05, r: 0.019, ribs: 4 };
+export const TRIGGER = { y: -0.055, z: 0.225, r: 0.009 };
 
 /** Where the gunner's hands close: each handle's middle, left then right. */
 export const HANDS: Vec3[] = [
@@ -138,7 +138,7 @@ export const HANDS: Vec3[] = [
  * The own gunner's eye as drawn, in the gun's frame: leaned in behind the sight slot, the cradle's
  * turn carrying it (the camera alone: the shots and the simulation keep the eye where it is).
  */
-export const EYE_IN: Vec3 = [0, 0.12, 0.62];
+export const EYE_IN: Vec3 = [0, 0.11, 0.62];
 
 /** How bright the vents and emitters glow cold, and how much more at full heat (GunHeat.heat / GUN_HEAT). */
 export const VENT_COLD = 0.05;

@@ -110,6 +110,13 @@ export const [INCOME_BASE, INCOME_POINT] = [1, 1];
 export const [TOP_UP_AT, TOP_UP, DROP_DELAY] = [3, 20, 15];
 export const [GENERATOR_CUT, LANDING] = [0.25, 6];
 /**
+ * A landing zone under open sky (zone.ts, lot 4, 2026-12-20: Tranquility's base is inside its
+ * dome): the radius of level floor it needs, how level (metres), the height over the floor from
+ * which a brush is a roof, the farthest from the base it is looked for and the step it is looked
+ * for at.
+ */
+export const [ZONE_R, ZONE_LEVEL, ZONE_ROOF, ZONE_FAR, ZONE_STEP] = [6, 0.05, 2.5, 60, 1];
+/**
  * The enemy commander spends its bank as soon as it covers a buy (lot 4, 2026-12-20: buying at
  * most every COMMAND_EVERY seconds, it banked up to ~588 points): a wiped squad first, then the
  * weakest. A top-up keeps RESERVE (the dearest rebuy, Heavy's) in the bank while another squad is down to NEAR_WIPE

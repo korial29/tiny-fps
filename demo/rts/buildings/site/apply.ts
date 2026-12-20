@@ -3,6 +3,8 @@
 // with their twins, the pick-ups and racks by them moved. A definition of its own (`of` the
 // variant); the variant itself is left as it is. Pure, no DOM (site.test.ts).
 import { pad } from '../../../../src/shared/highline/brushes';
+import { box } from '../../../../src/shared/moon/boxes';
+import { CONCRETE, METAL, STEEL } from '../../../../src/shared/moon/constants';
 import { ORANGE } from '../../../../src/shared/highline/constants';
 import type { Brush, TeamDef, WorldDef } from '../../../../src/shared/world';
 import { boxesOf, ghostOf } from '../brushes';
@@ -17,9 +19,24 @@ type Vec3 = [number, number, number];
 export const siteBrushes = (site: Site): Brush[] => {
   const b = site.placed[1];
   const mat = b.form === 0 ? [boxAt(1, b, MAT_PAD)] : [];
+  // On a relief, each on its slab: A and C a concrete plinth, B a deck as the generated moon's
+  // bridges (gen/moon/index.ts), metal over steel.
+  const slabs = (site.slabs ?? []).map(([lo, hi], i) =>
+    box(
+      lo[0],
+      lo[1],
+      lo[2],
+      hi[0],
+      hi[1],
+      hi[2],
+      i === 1 ? METAL : CONCRETE,
+      i === 1 ? STEEL : CONCRETE,
+    ),
+  );
   return [
-    ...site.placed.flatMap((p, i) => boxesOf(i, p.form).map(box => ghostOf(boxAt(i, p, box)))),
+    ...site.placed.flatMap((p, i) => boxesOf(i, p.form).map(b => ghostOf(boxAt(i, p, b)))),
     ...mat.map(([lo, hi]) => pad(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], ORANGE)),
+    ...slabs,
   ];
 };
 

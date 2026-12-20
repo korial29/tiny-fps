@@ -174,8 +174,8 @@ const [rtsMesh] = Object.values(
 );
 /**
  * A generated Highline with the buildings where its layout has room for them (lot 3, 2026-12-20,
- * demo/rts/buildings/site/), where the tree has it; a ref from before draws Highline's where
- * they stand on Highline.
+ * demo/rts/buildings/site/), and since lot 4 Tranquility's own and generated, on their slabs, where
+ * the tree has it; a ref from before draws Highline's where they stand on Highline.
  */
 const [rtsSite] = Object.values(
   import.meta.glob<{
@@ -186,7 +186,7 @@ const [rtsSite] = Object.values(
 const shotDef =
   cfg.rts && mapDef === MAPS.highline && rtsBrushes
     ? rtsBrushes.withBuildings(mapDef)
-    : cfg.rts && mapKey === 'highline' && rtsSite
+    : cfg.rts && rtsSite
       ? rtsSite.tacticsFor(mapKey, mapDef)
       : mapDef;
 const shotSite = rtsSite?.siteIn(shotDef);

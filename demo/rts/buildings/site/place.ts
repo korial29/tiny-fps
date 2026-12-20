@@ -25,6 +25,8 @@ export interface Site {
   placed: [a: Placed, b: Placed, c: Placed];
   moves: [from: Vec3, to: Vec3][];
   cleared: number[];
+  /** On a map with relief (relief.ts), the slab each stands on, in POINTS' order: B's a deck across the rille. */
+  slabs?: Box[];
 }
 
 /** Building `i`'s form where `p` puts it. */

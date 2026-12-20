@@ -142,3 +142,22 @@ export const [PROP_H, PROP_SIDE] = [5, 9.5];
  * with C the search weighs, nearest their aims first.
  */
 export const [PICK_MOVE, PAIRS] = [20, 8];
+/**
+ * The slabs on a map with relief (relief.ts, lot 4, 2026-12-20: Tranquility's crater floor): the
+ * most a slab's top stands over the lowest ground at its edge (a step under STEP_H 0.5), how deep
+ * it goes under that ground, a deck's depth across the rille (the generated moon's bridges', 1.5),
+ * how far the deck rests on each lip, the metres it keeps from any brush, and the metres a parked
+ * rover asks on top of SITE_ITEM.
+ */
+export const [SLAB_STEP, SLAB_SINK, DECK_DEPTH, DECK_BEAR, SLAB_GAP, ROVER_ROOM] = [
+  0.4, 0.3, 1.5, 1, 0.5, 3,
+];
+/** The share of each lip's samples under a deck that has ground (the rest a notch it spans). */
+export const DECK_HOLD = 0.5;
+/**
+ * Metres a slab's top stands over the highest ground under it: never level with the relief, whose
+ * triangles would show through it (the first render, 2026-12-20).
+ */
+export const SLAB_LIFT = 0.1;
+/** Metres between two spots the search tries on a relief (each weighs its slab's ground). */
+export const RELIEF_STEP = 1;

@@ -43,11 +43,11 @@ const defence = (): Conquest => {
 
 /**
  * An offensive waiting (?conquest=offensive): the Hyōkō's attack on a Highline land of the Terran's
- * (a Terran's, &faction=terran, is a counter-attack by the Hyōkō there), at its briefing.
+ * (a Terran's, &faction=terran, is a counter-attack by the Hyōkō there), at its briefing;
+ * &territory=<id> plays it on that territory instead (e.g. dust-basin, a Tranquility land).
  */
-const offensive = (role: number): Conquest => {
+const offensive = (role: number, id = 'antenna-row'): Conquest => {
   const c = START(29, role);
-  const id = 'antenna-row';
   const enemy = role == ROLE.MARINE ? ROLE.NINJA : ROLE.MARINE;
   return {
     ...c,
@@ -67,9 +67,10 @@ const lost = (): Conquest => play(START(3), () => false, false);
 export const sample = (
   want: View | 'defence' | 'offensive',
   faction?: string,
+  territory?: string,
 ): { c?: Conquest; target?: string } => {
   if (want == 'offensive') {
-    return { c: offensive(FACTION[faction ?? ''] ?? ROLE.NINJA) };
+    return { c: offensive(FACTION[faction ?? ''] ?? ROLE.NINJA, territory) };
   }
   const role = FACTION[faction ?? ''] ?? ROLE.MARINE;
   if (want == 'level' || want == 'faction') {

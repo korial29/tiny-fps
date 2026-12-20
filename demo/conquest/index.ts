@@ -444,8 +444,8 @@ export const createConquest = (page: Page) => {
     /** ?conquest=<screen> (dev server only): the match under way won with `stars`, as its end would settle it. */
     debugWin: (stars = 0b111) => live?.win(stars),
     /** ?conquest=<screen> (dev server only): a sample conquest to see a screen; not saved. */
-    debug: (want: View | 'defence' | 'offensive', faction?: string) => {
-      const s = sample(want, faction);
+    debug: (want: View | 'defence' | 'offensive', faction?: string, territory?: string) => {
+      const s = sample(want, faction, territory);
       current = s.c;
       draft = s.target && s.c ? attack(s.c, s.target) : undefined;
       skill = want == 'faction' ? 2 : undefined;

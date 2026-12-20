@@ -25,6 +25,7 @@ import {
   SITE_ITEM,
   SITE_LANE,
   SITE_STEP,
+  RELIEF_STEP,
   SLACK,
   FINALS,
   TRIES,
@@ -35,6 +36,8 @@ import { withSite } from './apply';
 import { floorAt, groundOf, inside, misfit, offRect, segOff, takenBy } from './ground';
 import type { Ground } from './ground';
 import { grown, pointOf } from './place';
+import { slabOf } from './relief';
+import type { Slab } from './relief';
 import type { Placed, Site } from './place';
 
 type Vec3 = [number, number, number];
@@ -201,16 +204,23 @@ const clearedOf = (def: WorldDef, g: Ground, placed: Site['placed'], length: num
 };
 
 /**
- * The three buildings' places on a generated Highline (red's base at high z, blue's its mirror
- * across the centre line, as gen/highline/index.ts draws it), or none when one finds no room.
+ * The three buildings' places on a map drawn as Highline and Tranquility are (red's base at high z,
+ * blue's its mirror across the centre line between them, as gen/highline/index.ts and moon.ts draw
+ * them), or none when one finds no room. The line is the bases' own: z at their middle, and the
+ * search's x across it. A map whose bases do not face each other along z (none in MAPS) gets none.
  */
 export const siteOf = (def: WorldDef): Site | undefined => {
-  const g = groundOf(def);
   const [red, blue] = def.teams.map(t => t.base);
+  if (Math.abs(red[0] - blue[0]) > 1e-6 || red[2] <= blue[2]) {
+    return undefined;
+  }
+  const g = groundOf(def);
   const length = red[2] + blue[2];
   const zed = length / 2;
   const width = Math.max(...def.brushes.map(b => b.max[0]));
-  const xs = Array.from({ length: Math.floor(width / SITE_STEP) + 1 }, (_, k) => k * SITE_STEP);
+  // On a relief, a metre between spots (each weighs its slab's ground, relief.ts).
+  const step = g.w.relief ? RELIEF_STEP : SITE_STEP;
+  const xs = Array.from({ length: Math.floor(width / step) + 1 }, (_, k) => k * step);
   const along = (k: number) => red[2] + (blue[2] - red[2]) * k;
   // Each spot weighed once: C's spots come back for each of A's.
   const seen = new Map<string, Placed | undefined>();
@@ -219,8 +229,20 @@ export const siteOf = (def: WorldDef): Site | undefined => {
     if (seen.has(key)) {
       return seen.get(key);
     }
-    const h = floorAt(g.w, x, z);
     let got: Placed | undefined;
+    if (g.w.relief) {
+      // On a relief, the building's slab sets its floor (relief.ts).
+      for (const turn of turns) {
+        const s = slabOf(g, i, x, z, turn, form);
+        if (typeof s !== 'string') {
+          got = { at: [x, s.top, z], turn, form };
+          break;
+        }
+      }
+      seen.set(key, got);
+      return got;
+    }
+    const h = floorAt(g.w, x, z);
     if (Number.isFinite(h)) {
       for (const turn of turns) {
         const p: Placed = { at: [x, h, z], turn, form };
@@ -260,8 +282,8 @@ export const siteOf = (def: WorldDef): Site | undefined => {
   );
   // A near AIM of the way from red's base; C as far from blue's landing zone, near A's mirror.
   const zs: number[] = [];
-  for (let z = along(AIM_TO); z <= along(AIM_FROM); z += SITE_STEP) {
-    zs.push(Math.round(z / SITE_STEP) * SITE_STEP);
+  for (let z = along(AIM_TO); z <= along(AIM_FROM); z += step) {
+    zs.push(Math.round(z / step) * step);
   }
   const as = byAim(
     xs.flatMap(x => zs.map((z): [number, number] => [x, z])),
@@ -351,10 +373,16 @@ export const siteOf = (def: WorldDef): Site | undefined => {
   let finals = 0;
   const failed = new Set<string>();
   const keyOf = (...ps: Placed[]) => ps.map(p => `${p.at} ${p.turn} ${p.form}`).join(' ');
+  // On a relief, a B whose deck turns the ways round it unfairly (the nav's mesh about the rille
+  // is not its own mirror) is dropped for the next on the line.
+  const unfair = new Set<Placed>();
   while (finals < FINALS) {
     const pairs = pairsWith(toll);
     const before = finals;
     for (const b of bs) {
+      if (unfair.has(b)) {
+        continue;
+      }
       for (const { a, c } of pairs) {
         const all: Site['placed'] = [a, b, c];
         if (failed.has(keyOf(...all))) {
@@ -365,6 +393,11 @@ export const siteOf = (def: WorldDef): Site | undefined => {
           continue;
         }
         const site: Site = { placed: all, moves, cleared: clearedOf(def, g, all, length) };
+        if (g.w.relief) {
+          site.slabs = all.map(
+            (p, i) => (slabOf(g, i, p.at[0], p.at[2], p.turn, p.form) as Slab).box,
+          );
+        }
         const points = all.map((p, i) => pointOf(i, p));
         const t = timesOn(withSite(def, site), points);
         if (evenIn(t)) {
@@ -372,6 +405,9 @@ export const siteOf = (def: WorldDef): Site | undefined => {
         }
         toll = t.map((row, team) => row.map((v, i) => v - time(team, points[i])));
         failed.add(keyOf(...all));
+        if (g.w.relief && !evenIn([0, 1].map(team => [0, t[team][1], 0]))) {
+          unfair.add(b);
+        }
         finals++;
         break;
       }

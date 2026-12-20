@@ -192,7 +192,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
         return;
       }
     }
-    // The squads of today's force stand frozen under the screen; Deploy starts the match with the
+    // The squads of today's force stand held under the screen; Deploy starts the match with the
     // force picked (the player's `force` skips the screen).
     m.seat();
     tactics.setup(human()!.info.id);

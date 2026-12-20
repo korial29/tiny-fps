@@ -103,16 +103,24 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
     ...(o.defend ? { defend: true } : {}),
   });
   const end = createEnd();
-  /** The room waits, frozen, while the requisition screen is open. */
-  let frozen = true;
+  /**
+   * The room is held while the requisition screen is open (Room.held): it ticks and sends its
+   * snapshots, so the game joins and draws, but no bot moves, no shot flies, no clock runs; the
+   * tactics wait too. Until #998's fix (2026-12-20) the room did not tick at all, and the page
+   * never left "Joining the room".
+   */
+  room.held = true;
   let running = false;
   // The tactics layer runs after each of the room's ticks; the first end is told.
   const roomTick = room.tick.bind(room);
   room.tick = () => {
-    if (frozen || !running) {
+    if (!running) {
       return;
     }
     roomTick();
+    if (room.held) {
+      return;
+    }
     tactics.after();
     const r = tactics.result();
     if (r && !end.done()) {
@@ -147,15 +155,15 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
       me.info = { ...me.info, team: side, color: TEAM_COLOR[side] };
       room.roster();
     },
-    /** Starts the room's ticks (frozen till go()). */
+    /** Starts the room's ticks (held till go()). */
     start() {
       running = true;
       room.start(every);
     },
-    frozen: () => frozen,
+    held: () => room.held,
     /** Unfreezes the room: the match is on. */
     go() {
-      frozen = false;
+      room.held = false;
     },
     /** `cb` is told the match's end once, the first match's (TacticsResult). */
     on(ev: 'end', cb: (r: TacticsResult) => void) {

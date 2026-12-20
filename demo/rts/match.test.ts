@@ -92,6 +92,39 @@ describe('a mounted match', () => {
     expect(m.tactics.bank()[foe]).toBe(390 - 80);
   });
 
+  it('ticks the room and sends snapshots before the deploy, the match held still', () => {
+    const { timer, every } = manual();
+    const m = createMatch({ seed: 3 }, every);
+    const tab = join(m.room, 'hero');
+    m.start();
+    m.tactics.setup(m.human()!.info.id);
+    const where = () => m.room.players().map(p => [p.state.x, p.state.y, p.state.z]);
+    const before = { at: where(), clock: m.room.ctf.wire().clock, ticks: m.room.ticks };
+    const sent = tab.bins.length;
+    for (let k = 0; k < 2 * TICK_HZ; k++) {
+      m.room.tick();
+    }
+    expect(timer.on).toBe(true);
+    expect(m.room.ticks).toBe(before.ticks + 2 * TICK_HZ);
+    expect(tab.bins.length).toBeGreaterThan(sent);
+    expect(where()).toEqual(before.at);
+    expect(m.room.ctf.wire().clock).toBe(before.clock);
+    expect(m.tactics.seconds()).toBe(0);
+    expect(m.tactics.held()).toEqual([0, 0]);
+    expect(m.tactics.points().map(p => [p.owner, p.bar])).toEqual([
+      [-1, 0],
+      [-1, 0],
+      [-1, 0],
+    ]);
+    m.go();
+    for (let k = 0; k < 2 * TICK_HZ; k++) {
+      m.room.tick();
+    }
+    expect(m.tactics.seconds()).toBe(2);
+    expect(m.room.ctf.wire().clock).toBeLessThan(before.clock);
+    expect(where()).not.toEqual(before.at);
+  });
+
   it('leaves no tick running once destroyed', () => {
     const { m, timer } = setUp();
     m.room.tick();

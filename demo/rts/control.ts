@@ -46,8 +46,10 @@ export const createControl = (o: {
   say?: (n: number, role: number, kind: OrderKind) => void;
   /** The browser's own pointer lock (perf-probe.ts realLock), absent to keep the system's cursor. */
   lock?: { request: () => void; element: () => Element | null };
+  /** Aborted, every listener and the pan's frame loop stop (mount.ts destroy()). */
+  signal?: AbortSignal;
 }) => {
-  const { cam, box, tactics } = o;
+  const { cam, box, tactics, signal } = o;
   const held = new Set<string>();
   let buttons = 0;
   let mouse: [number, number] | undefined;
@@ -253,7 +255,7 @@ export const createControl = (o: {
         }
       }
     },
-    { capture: true },
+    { capture: true, signal },
   );
   window.addEventListener(
     'keyup',
@@ -263,7 +265,7 @@ export const createControl = (o: {
         swallow(e);
       }
     },
-    { capture: true },
+    { capture: true, signal },
   );
   for (const type of ['mousedown', 'mouseup', 'click', 'contextmenu', 'dblclick']) {
     window.addEventListener(
@@ -305,7 +307,7 @@ export const createControl = (o: {
           swallow(e);
         }
       },
-      { capture: true },
+      { capture: true, signal },
     );
   }
   window.addEventListener(
@@ -342,7 +344,7 @@ export const createControl = (o: {
         ];
       }
     },
-    { capture: true },
+    { capture: true, signal },
   );
   window.addEventListener(
     'wheel',
@@ -352,12 +354,15 @@ export const createControl = (o: {
         zoom(cam, Math.pow(ZOOM, e.deltaY / 100));
       }
     },
-    { capture: true, passive: false },
+    { capture: true, passive: false, signal },
   );
-  document.addEventListener('mouseleave', () => locked() || (mouse = undefined));
+  document.addEventListener('mouseleave', () => locked() || (mouse = undefined), { signal });
 
   let last = performance.now();
   const tick = (now: number) => {
+    if (signal?.aborted) {
+      return;
+    }
     requestAnimationFrame(tick);
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;

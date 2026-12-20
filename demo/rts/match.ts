@@ -51,7 +51,7 @@ export interface TacticsOptions {
   mapSeed?: number;
   /** The enemy commander's draws (force.ts enemyForce()): random when unset. */
   seed?: number;
-  /** The player's team: 0 (red, the default) or 1. */
+  /** The player's team, 0 (red) or 1: where the room seats him (red, about always) when unset. */
   side?: number;
   player?: Army;
   enemy?: Army;
@@ -75,7 +75,7 @@ const shopOf = (army: Army | undefined, raise = 1): Shop => ({
 /** The match: `every` drives the room's ticks (Room.start(), setInterval by default). */
 export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   const map = mapKey(o.map);
-  const side = o.side === 1 ? 1 : 0;
+  const side = o.side === undefined ? undefined : o.side === 1 ? 1 : 0;
   const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
   const drawn = o.def ?? (o.mapSeed === undefined ? MAPS[map] : mapOf(map, 'ctf', o.mapSeed));
   // Highline's control points are buildings on this page alone (buildings/, lot 2, 2026-12-20): a
@@ -137,7 +137,7 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
      */
     seat() {
       const me = room.players().find(p => !p.bot);
-      if (!me || me.info.team === side) {
+      if (!me || side === undefined || me.info.team === side) {
         return;
       }
       const swap = room.players().find(p => p.bot && p.info.team === side);

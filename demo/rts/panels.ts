@@ -1,0 +1,114 @@
+// The page's boards (moved out of main.ts, 2026-12-20): the squads' panel, the score bar and the
+// end screen, drawn afresh by show() (four times a second, and at each change of view), and the
+// readout of the view and of the last frame's draws (perf-probe.ts), once a second.
+import { newRec, probe } from '../perf-probe';
+import { endScreen, scoreBar } from './board';
+import { pitchOf } from './camera';
+import type { Rts } from './camera';
+import type { createControl } from './control';
+import { WIN_HOLD } from './data';
+import { panel } from './hud';
+import type { Match } from './match';
+import type { Page } from './page';
+
+export const createPanels = (o: {
+  page: Page;
+  m: Match;
+  control: ReturnType<typeof createControl>;
+  /** Whether the tactics view is on, and whether the requisition screen is open. */
+  on: () => boolean;
+  requisition: () => boolean;
+}) => {
+  const { tactics } = o.m;
+  /** When the end screen came up (performance.now()), for its countdown. */
+  let endSince = 0;
+  const what = { move: 'move', attack: 'attack', hold: 'hold', follow: 'follow' } as const;
+  return () => {
+    const team = tactics.team();
+    const sel = o.control.selected();
+    const on = tactics.hero() !== undefined;
+    const result = tactics.result();
+    if (!result) {
+      endSince = 0;
+    } else if (!endSince) {
+      endSince = performance.now();
+    }
+    panel(
+      o.page.panel,
+      on && o.on() && !result && !o.requisition()
+        ? {
+            squads: tactics
+              .squads()
+              .filter(s => s.team === team)
+              .map(s => ({
+                name: tactics.kindOf(s).name,
+                up: tactics.up(s),
+                of: s.ids.length,
+                doing: s.command.kind === 'hold' ? (s.command.why ?? 'hold') : what[s.command.kind],
+                formation: s.formation,
+                aggressive: s.aggressive,
+                selected: s === sel,
+                cost: tactics.priceOf(s),
+                coming: tactics.drops().find(d => d.team === team && d.n === s.n)?.left,
+                high: tactics.high(s),
+              })),
+            bank: tactics.bank()[team],
+          }
+        : undefined,
+    );
+    scoreBar(
+      o.page.score,
+      on && !result && !o.requisition()
+        ? {
+            owners: tactics.points().map(p => p.owner),
+            held: tactics.held(),
+            goal: WIN_HOLD,
+            up: tactics.sides(),
+            of: [0, 1].map(t =>
+              tactics
+                .squads()
+                .filter(s => s.team === t)
+                .reduce((n, s) => n + s.ids.length, 0),
+            ),
+            bank: tactics.bank(),
+            income: [0, 1].map(t => tactics.income(t)),
+          }
+        : undefined,
+    );
+    endScreen(o.page.end, result, team, endSince);
+  };
+};
+
+/**
+ * The readout: the view, and the draws and vertices of the last frame drawn. perf-probe.ts opens a
+ * GPU timer query for each frame it records: headless Chrome never resolves them, and a page
+ * recording every frame died after 25 s. So it records 8 frames a second only. Call each second.
+ */
+export const createReadout = (info: HTMLElement, map: string, cam: Rts, on: () => boolean) => {
+  let rec = newRec();
+  let last8 = { draws: 0, verts: 0, cpu: 0 };
+  let stop: ReturnType<typeof setTimeout> | undefined;
+  return {
+    tick() {
+      const n = rec.draws.length;
+      if (n) {
+        const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+        last8 = { draws: rec.draws[n - 1], verts: rec.verts[n - 1], cpu: avg(rec.cpu) };
+      }
+      rec = newRec();
+      probe.rec = rec;
+      stop = setTimeout(() => (probe.rec = undefined), 130);
+      const { draws, verts, cpu } = last8;
+      const stats = `${draws} draws · ${(verts / 1000).toFixed(0)}k verts · ${cpu.toFixed(1)} ms js`;
+      info.textContent = on()
+        ? `${map} · tactics · ${cam.h.toFixed(0)} m up · pitch ${((pitchOf(cam) * 180) / Math.PI).toFixed(0)}° · ${stats} · Tab: hero`
+        : `${map} · hero · ${stats} · Tab: tactics`;
+    },
+    stats: () => last8,
+    /** Stops recording. */
+    stop() {
+      clearTimeout(stop);
+      probe.rec = undefined;
+    },
+  };
+};

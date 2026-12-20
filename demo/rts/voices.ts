@@ -2,12 +2,18 @@
 // order, in its faction's voice (src/client/voice/orders.ts, scripts/orders.py). The sprite loads
 // on the first order with import(), never in the main bundle. One voice at a time: a new
 // acknowledgement cuts the one before. Over the game's radio band, clip and all (sfx/radio.ts).
-import { BAND, CLIP } from '../../src/client/sfx/radio';
+import { gain, LEVELS } from '../../src/client/sfx/audio';
+import { BAND, CLIP, RADIO } from '../../src/client/sfx/radio';
 import type { Faction, OrderKind } from './voice-lines';
 import { FACTION_OF_ROLE, SELECT, lineCount, createPicker, RESELECT } from './voice-lines';
 
-/** The acknowledgement's loudness: it goes straight to the speakers, past the game's mix and limiter, so it stays low (the user, 2026-12-20: 0.9 was far too loud). */
-const LEVEL = 0.25;
+/**
+ * The acknowledgement's loudness: the game's own radio line against its music (the user,
+ * 2026-12-20: 0.9 then 0.25 were too loud, "aligne sur le son de la musique"): the voices' bus,
+ * the radio's lift and the master, as the player's mix keeps them (audio.ts LEVELS, read at each
+ * line so the Options menu's Volume part applies).
+ */
+const level = () => gain(LEVELS[0] + RADIO + LEVELS[7]);
 
 export const createVoices = (now: () => number = () => performance.now() / 1000) => {
   const picker = createPicker(Math.random);
@@ -60,7 +66,7 @@ export const createVoices = (now: () => number = () => performance.now() / 1000)
     lp.type = 'lowpass';
     lp.frequency.value = BAND[1];
     const out = c.createGain();
-    out.gain.value = LEVEL;
+    out.gain.value = level();
     src.connect(shaper).connect(hp).connect(lp).connect(out).connect(c.destination);
     src.start(0, at, len);
     voice = src;

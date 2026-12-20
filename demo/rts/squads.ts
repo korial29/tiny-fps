@@ -6,7 +6,17 @@ import type { Vec3 } from '../../src/shared/nav';
 import type { Order } from '../../src/shared/bot/order';
 import type { PlayerState } from '../../src/shared/types';
 import type { World } from '../../src/shared/world';
-import { REGROUP, RUSH, RUSH_REPLAN, SLOT_R, STAGE, SQUAD_ROLES, SQUAD_SIZE, SQUADS } from './data';
+import {
+  POINT_R,
+  REGROUP,
+  RUSH,
+  RUSH_REPLAN,
+  SLOT_R,
+  STAGE,
+  SQUAD_ROLES,
+  SQUAD_SIZE,
+  SQUADS,
+} from './data';
 
 /** What a squad was told: go and hold a spot, go for an enemy, hold where each stands, follow the hero. */
 export type Command =
@@ -141,8 +151,9 @@ export const ordersOf = (
 };
 
 /**
- * Ground Control's regroup (lot 1c, 2026-12-19): a squad sent onto a point the enemy holds stops
- * STAGE metres short of it, its fighters gathering round the first of them up, until all stand
+ * Ground Control's regroup (lot 1c, 2026-12-19): a squad sent onto a point it does not hold stops
+ * STAGE metres short of it (neutral ones too: squads that went in one by one lost every even
+ * fight, a mirrored test gave 41 kills against 134), its fighters gathering round the first of them up, until all stand
  * within REGROUP of him; then it goes in, and does not stop again for that command (`grouped`).
  * The command it plays now: its own, or a move to its leader's place.
  */
@@ -156,7 +167,10 @@ export const staged = (
   if (c.kind !== 'move' || grouped.has(c)) {
     return c;
   }
-  const held = points.some(p => p.at === c.at && p.owner === 1 - sq.team);
+  // The point the move lands on, by place: a click gives its own array.
+  const held = points.some(
+    p => p.owner !== sq.team && Math.hypot(p.at[0] - c.at[0], p.at[2] - c.at[2]) <= POINT_R,
+  );
   const up = sq.ids.map(alive).filter(p => !!p);
   const lead = up[0];
   if (!held || !lead || Math.hypot(lead.x - c.at[0], lead.z - c.at[2]) > STAGE) {

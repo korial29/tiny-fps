@@ -50,7 +50,7 @@ export const WIN_HOLD = 120;
 /** Seconds a match lasts at most (the room's clock): the points or a wipe end it first. */
 export const MATCH_TIME = 30 * 60;
 /**
- * A squad sent onto a point the enemy holds waits STAGE metres short of it until its fighters stand
+ * A squad sent onto a point it does not hold waits STAGE metres short of it until its fighters stand
  * within REGROUP of its leader (squads.ts staged(), after Ground Control). DROP_RANK: the rank whose
  * loadout every fighter is dropped with (rank/data.ts UNLOCKS: the marine's rifle and flak, the
  * ninja's bow and bombs, the Hunter's harpoon and disc; armour to the chest plate): the room's racks

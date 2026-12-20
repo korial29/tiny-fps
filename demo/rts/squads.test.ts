@@ -78,9 +78,9 @@ describe('regroup', () => {
   const B: [number, number, number] = [44, 17.2, 120];
   const at = (x: number, z: number) => ({ ...spawn(0, world, 0), x, y: 17.2, z });
 
-  it('stops a squad STAGE short of a point the enemy holds until it stands together, then lets it go in', () => {
+  it('stops a squad STAGE short of a point it does not hold until it stands together, then lets it go in', () => {
     const [sq] = squadsOf(players, undefined);
-    sq.command = { kind: 'move', at: B };
+    sq.command = { kind: 'move', at: [45, 17.2, 121] };
     const points = [{ at: B, owner: 1 }];
     const grouped = new WeakSet<object>();
     const spots = new Map([
@@ -89,6 +89,7 @@ describe('regroup', () => {
       [sq.ids[2], at(45, 141)],
       [sq.ids[3], at(43, 139)],
     ]);
+    // A click near the point, not on its centre, counts as the point.
     const c = staged(sq, id => spots.get(id), points, grouped);
     expect(c).toEqual({ kind: 'move', at: [44, 17.2, 140] });
     spots.set(sq.ids[1], at(44, 144));
@@ -98,11 +99,11 @@ describe('regroup', () => {
     expect(staged(sq, id => spots.get(id), points, grouped)).toBe(sq.command);
   });
 
-  it('never stops for a point of its own or a neutral one, nor far from it', () => {
+  it('never stops for a point of its own, nor far from it', () => {
     const [sq] = squadsOf(players, undefined);
     sq.command = { kind: 'move', at: B };
     const far = (id: number) => (id === sq.ids[0] ? at(44, 140) : at(44, 200));
-    expect(staged(sq, far, [{ at: B, owner: -1 }], new WeakSet())).toBe(sq.command);
+    expect(staged(sq, far, [{ at: B, owner: 0 }], new WeakSet())).toBe(sq.command);
     expect(
       staged(sq, id => at(44, id === sq.ids[0] ? 180 : 230), [{ at: B, owner: 1 }], new WeakSet()),
     ).toBe(sq.command);

@@ -18,7 +18,7 @@ import {
   WHITE_RGB,
   YELLOW_RGB,
 } from './data';
-import { ball, bar, block, paint, texBlock, turned } from './parts';
+import { bar, block, paint, texBlock, turned } from './parts';
 
 const [[x0, , z0], [x1, top, z1]] = DECK;
 /** The deck's slab, the skirt's inset under it, the paint's lift over the slab. */

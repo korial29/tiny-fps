@@ -33,10 +33,12 @@ def ramp3(s, cols):
     return np.where(s < 0.5, a + (b - a) * (s * 2), b + (c - b) * (s * 2 - 1))
 
 
-def spectator(c, free, x0, y0, r, rnd):
+def spectator(c, free, x0, y0, r, rnd, fists=0.18, mood=None):
     """One of the crowd, its head of radius r centred at (x0, y0): shoulders in a garment of the
     crowd's colours, a head lit from above in front, hair or a bald crown, a face at the nearer rows,
-    some cheering with a fist up. Painted only where `free` (the stands) is."""
+    some cheering with a fist up. Painted only where `free` (the stands) is. `mood` (the conquest
+    lost): {'bowed': share of heads hung, their faces hidden; 'rim': (colour, strength) of a lit edge
+    on the side facing the halo}."""
     R = int(r * 6) + 2
     xa, xb, ya, yb = max(0, int(x0) - R), min(W, int(x0) + R), max(0, int(y0) - R), min(H, int(y0) + R)
     if xa >= xb or ya >= yb:
@@ -54,7 +56,7 @@ def spectator(c, free, x0, y0, r, rnd):
     lam = np.clip(0.55 + 0.45 * np.cos(np.clip(sx, -1, 1) * math.pi / 2) - 0.35 * np.clip(dy - 1.4, 0, 3), 0.1, 1.2)
     body = cloth[None, None] * lam[..., None]
     arm = np.zeros_like(sh)
-    if r > 2.3 and rnd.random() < 0.18:  # a fist up, cheering
+    if r > 2.3 and rnd.random() < fists:  # a fist up, cheering
         side = rnd.choice((-1, 1))
         ax = side * (1.45 + 0.3 * rnd.random())
         arm = (np.abs(dx - ax - (dy - 2.0) * 0.12 * side) < 0.42) & (dy > -2.6) & (dy < 2.2)
@@ -64,6 +66,9 @@ def spectator(c, free, x0, y0, r, rnd):
         body[fist] = ramp3(np.full(fist.sum(), 0.7), skin)
     m = (sh | arm) & ok
     patch[m] = body[m]
+    bowed = bool(mood) and r > 2.0 and rnd.random() < mood.get('bowed', 0)
+    if bowed:  # the head hung: lower between the shoulders, the crown to us
+        dy = dy - 0.45
     # Head: a sphere lit from above, in front.
     q = np.hypot(dx / 0.82, dy)
     head = q < 1
@@ -73,7 +78,11 @@ def spectator(c, free, x0, y0, r, rnd):
     if hair:
         cap = head & (dy < -0.15 + 0.35 * np.abs(dx)) if rnd.random() < 0.7 else head & (dy < 0.2)
         face[cap] = hexf(hair) * (0.6 + 0.7 * lam[cap])[..., None]
-    if r > 3.2 and not (hair and rnd.random() < 0.25):  # a face at the nearest rows: the brow's shade over the eyes
+    if bowed:  # the crown or the hair to us, the face down in its own shade
+        if hair:
+            face[head & (dy < 0.55)] = hexf(hair) * (0.6 + 0.7 * lam[head & (dy < 0.55)])[..., None]
+        face[head & (dy > 0.2)] *= 0.45
+    elif r > 3.2 and not (hair and rnd.random() < 0.25):  # a face at the nearest rows: the brow's shade over the eyes
         e = (np.abs(dx) < 0.55) & (np.abs(dy - 0.05) < 0.13) & (np.abs(dx) > 0.12)
         face[e] = face[e] * 0.6 + hexf(skin[0]) * 0.4
         if rnd.random() < 0.4:  # a mouth open in a shout
@@ -84,11 +93,19 @@ def spectator(c, free, x0, y0, r, rnd):
     every = (sh | arm | head) & ok
     ring = edge(every, 1, 0) | edge(every, -1, 0) | edge(every, 0, 1)
     patch[ring & every] *= 0.55
+    if mood and mood.get('rim'):  # the halo's light on the edge turned to it
+        col, k = mood['rim']
+        sd = 1 if HALO[0] > x0 else -1
+        lit = (edge(every, sd, 0) | edge(every, 0, -1)) & every & ok
+        lit &= (y < y0 + 1.2 * r) | arm  # on the head, the shoulders' top and the raised arm
+        patch[lit] = patch[lit] * (1 - k) + col * k
+        if 'mask' in mood:
+            mood['mask'][ya:yb, xa:xb] |= lit
 
 
-def stands(c, free, rnd):
+def stands(c, free, rnd, fists=lambda r: 0.18, mood=None, grow=1.1):
     """The tiers rising from the rail, far rows small at the top: the stone of each tier, its lit
-    ledge, then its crowd, back to front."""
+    ledge, then its crowd, back to front. `fists(r)`: the share with a fist up at a head's radius r."""
     y, x = grid(H, W)
     stone = ramp3(0.35 - y / 600 + 0.05 * np.sin(x * 0.7) * np.sin(y * 1.3), STONE[1:])
     c[free] = stone[free]
@@ -96,7 +113,7 @@ def stands(c, free, rnd):
     while yy < RAIL * 2 - 8:
         rows.append((yy, r))
         yy += 4.3 * r
-        r *= 1.1
+        r *= grow
     for yy, r in rows:
         ledge = int(yy + 3.2 * r)
         band = free & (y >= ledge) & (y <= ledge + max(1, round(r * 0.6)))
@@ -106,11 +123,11 @@ def stands(c, free, rnd):
         x0 = rnd.uniform(0, step)
         while x0 < W + step:
             if rnd.random() > 0.08:
-                spectator(c, free, x0 + rnd.uniform(-0.6, 0.6) * r, yy + rnd.uniform(-0.8, 0.4), r * rnd.uniform(0.92, 1.08), rnd)
+                spectator(c, free, x0 + rnd.uniform(-0.6, 0.6) * r, yy + rnd.uniform(-0.8, 0.4), r * rnd.uniform(0.92, 1.08), rnd, fists(r), mood)
             x0 += step * rnd.uniform(0.85, 1.15)
 
 
-def background(rnd, feet, banners, sitter, extra=None):
+def background(rnd, feet, banners, sitter, extra=None, fists=lambda r: 0.18, mood=None, grow=1.1):
     """The arena at full size: arena.py's at 480 x 180 with empty stands (`feet`, `banners`,
     `sitter` as there; `extra(p)` draws the picture's own props at that size), Scale2x, the crowd
     drawn into the stands here."""
@@ -121,7 +138,7 @@ def background(rnd, feet, banners, sitter, extra=None):
             extra(p)
     big = scale2x(p.im)
     free = np.all(np.abs(big * 255 - np.array(rgb(EMPTY))) < 0.5, axis=-1)
-    stands(big, free, rnd)
+    stands(big, free, rnd, fists, mood, grow)
     return big
 
 

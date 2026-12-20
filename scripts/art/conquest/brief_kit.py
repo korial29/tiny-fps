@@ -95,9 +95,29 @@ def shadowed(armour):
     ]
 
 
+# While a picture is lifted to 960 x 360 (brief_hd.py), its traced figures are taken out of the
+# 480 x 180 drawing and kept here, to be traced again at full size: a list, else None.
+RECORD = None
+
+
+def traced(p, ref, x, y, h, kinds, flip=False, rim=None, side=(1, 0), o=INK):
+    """A figure traced from a capture onto p; while RECORD is a list, what it drew is wiped again
+    and the figure kept there (its arguments and the pixels it took), its mask still returned."""
+    if RECORD is None:
+        return p.figure(ref, x, y, h, kinds, flip=flip, rim=rim, side=side, o=o, stable=True)
+    before = p.im.copy()
+    body = p.figure(ref, x, y, h, kinds, flip=flip, rim=rim, side=side, o=o, stable=True)
+    xs, ys = [q[0] for q in body] or [x], [q[1] for q in body] or [y]
+    took = [(i, j) for i in range(max(0, min(xs) - 2), min(p.w, max(xs) + 3)) for j in range(max(0, min(ys) - 2), min(p.h, max(ys) + 3))
+            if p.a[i, j] != before.getpixel((i, j))]
+    p.im.paste(before)
+    RECORD.append(dict(ref=ref, x=x, y=y, h=h, kinds=kinds, flip=flip, rim=rim, side=side, o=o, took=took, body=body))
+    return body
+
+
 def trooper(p, ref, x, y, h, kinds, flip=False, rim=None, side=(1, 0)):
     """A marine traced from the mode pictures' captures (mode-art/), its top left at (x, y), h tall."""
-    return p.figure('mode-art/' + ref, x, y, h, kinds, flip=flip, rim=rim, side=side, o=INK, stable=True)
+    return traced(p, 'mode-art/' + ref, x, y, h, kinds, flip=flip, rim=rim, side=side)
 
 
 def xeno(chitin, dome, acid=('#58d040', '#c8ff80')):
@@ -110,7 +130,7 @@ def xeno(chitin, dome, acid=('#58d040', '#c8ff80')):
 
 
 def crawler(p, ref, x, y, h, kinds, flip=False, rim=None, side=(0, -1), o=INK):
-    return p.figure('mode-art/' + ref, x, y, h, kinds, flip=flip, rim=rim, side=side, o=o, stable=True)
+    return traced(p, 'mode-art/' + ref, x, y, h, kinds, flip=flip, rim=rim, side=side, o=o)
 
 
 def flag(p, x, foot, h, ramp, w=None, wave=1.0, side=1, phase=0.0, torn=0.0, sign=True, pole=STEEL, finial=GOLD):

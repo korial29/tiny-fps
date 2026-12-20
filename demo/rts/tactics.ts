@@ -17,12 +17,16 @@ import {
   COMMAND_EVERY,
   COVER_EVERY,
   COVER_MOVED,
+  BUDGET,
+  DEFAULT_FORCE,
   DROP_RANK,
   FOG_EVERY,
   HELD_DOWN,
   POINT_R,
   WIN_HOLD,
 } from './data';
+import { costOfForce, enemyForce } from './force';
+import type { Force } from './force';
 import { capture, majority, pointsOf, winnerOf } from './points';
 import type { Point } from './points';
 import { coverFor } from './cover';
@@ -48,18 +52,27 @@ export interface Result {
   winner: number;
   /**
    * The majority held WIN_HOLD seconds, or the clock ran out. No win on a wipe since the
-   * reinforcements (lot 2): a side wiped out buys its squads back (REBUY), the points decide.
+   * reinforcements (lot 2): a side wiped out buys its squads back (rebuyOf()), the points decide.
    */
   reason: 'points' | 'time';
   /** Seconds the match lasted. */
   seconds: number;
-  squads: { team: number; n: number; up: number; of: number; kills: number }[];
+  squads: { team: number; n: number; type: number; up: number; of: number; kills: number }[];
   /** The reinforcements each side bought. */
   bought: number[];
 }
 
-export const createTactics = (room: Room, map: string) => {
+/**
+ * `seed` picks the enemy commander's force for the match (force.ts enemyForce()); each match
+ * after the first, on the same page, draws the next.
+ */
+export const createTactics = (room: Room, map: string, seed = 0) => {
   let squads: Squad[] = [];
+  /** Each side's requisition, by team, and the matches begun on the page (the enemy's pick moves on with them). */
+  let forces: Force[] = [DEFAULT_FORCE, DEFAULT_FORCE];
+  let matches = 0;
+  /** The fighters of the room in no squad (a side's force is smaller than the room's): out of the match from the start. */
+  let benched = new Set<number>();
   let points: Point[] = pointsOf(map, room.world);
   const held = [0, 0];
   let winner = -1;
@@ -146,7 +159,8 @@ export const createTactics = (room: Room, map: string) => {
     byId = new Map(room.players().map(p => [p.info.id, p]));
     points = pointsOf(map, room.world);
     held.fill(0);
-    bank.fill(0);
+    // The points the requisition left unspent are the bank at the drop.
+    forces.forEach((force, t) => (bank[t] = BUDGET - costOfForce(force)));
     bought.fill(0);
     drops = [];
     winner = -1;
@@ -158,18 +172,28 @@ export const createTactics = (room: Room, map: string) => {
     squads = squadsOf(
       room.players().map(p => ({ id: p.info.id, team: p.info.team, state: p.state })),
       hero,
+      forces,
     );
+    bench();
     refresh();
     look();
   };
 
-  /** The squads made from the room's players, each fighter given his squad's class, and the match restarted. */
-  const setup = (heroId: number) => {
-    hero = heroId;
-    heroBot = new Bot(heroId, SKILL);
+  /** Everyone in no squad is out of the match, and stays down (the draw hides him, main.ts). */
+  const bench = () => {
+    const inSquad = new Set(squads.flatMap(s => s.ids));
+    benched = new Set(room.players().flatMap(p => (inSquad.has(p.info.id) ? [] : [p.info.id])));
+    for (const id of benched) {
+      dead.add(id);
+    }
+  };
+
+  /** The squads of the forces, each fighter given his squad's class. */
+  const dress = () => {
     squads = squadsOf(
       room.players().map(p => ({ id: p.info.id, team: p.info.team, state: p.state })),
       hero,
+      forces,
     );
     for (const sq of squads) {
       for (const id of sq.ids) {
@@ -177,6 +201,16 @@ export const createTactics = (room: Room, map: string) => {
         p.info = { ...p.info, role: sq.role };
       }
     }
+  };
+
+  /** The squads made from the room's players, each fighter given his squad's class, and the match restarted. */
+  const setup = (heroId: number, force: Force = DEFAULT_FORCE) => {
+    hero = heroId;
+    heroBot = new Bot(heroId, SKILL);
+    const team = room.players().find(p => p.info.id === heroId)?.info.team ?? 0;
+    forces = [0, 1].map(t => (t === team ? force : enemyForce(seed + matches)));
+    matches++;
+    dress();
     room.roster();
     room.restart(room.players());
     reset();
@@ -236,6 +270,10 @@ export const createTactics = (room: Room, map: string) => {
     if (over) {
       // The end screen is over: the room put everyone back at a spawn for a new match.
       over = false;
+      // The enemy commander requisitions afresh for the new match.
+      forces[1 - heroTeam()] = enemyForce(seed + matches++);
+      dress();
+      room.roster();
       reset();
     }
     ticks++;
@@ -307,7 +345,7 @@ export const createTactics = (room: Room, map: string) => {
   };
   /** What reinforcing `sq` costs now, its fighters in flight counted up: Infinity, nothing to buy. */
   const priceOf = (sq: Squad): number =>
-    costOf(sq.ids.length - missing(sq).length, holds(points, sq.team, 'generator'));
+    costOf(sq.ids.length - missing(sq).length, holds(points, sq.team, 'generator'), sq.type);
   /**
    * Buys `sq` its reinforcement when its side can pay: its fighters down land DROP_DELAY seconds
    * on, at the landing pad with `pad` (or when nearer its goal) if its side holds it, else at the
@@ -454,6 +492,7 @@ export const createTactics = (room: Room, map: string) => {
       squads: squads.map(sq => ({
         team: sq.team,
         n: sq.n,
+        type: sq.type,
         up: sq.ids.filter(id => !dead.has(id) && !byId.get(id)?.state.down).length,
         of: sq.ids.length,
         kills: sq.ids.reduce((k, id) => k + (frags.get(id) ?? 0), 0),
@@ -578,6 +617,10 @@ export const createTactics = (room: Room, map: string) => {
     team: heroTeam,
     hero: () => hero,
     squads: () => squads,
+    /** Whether fighter `id` is in no squad: out of the match, to be left undrawn. */
+    benched: (id: number) => benched.has(id),
+    /** Each side's requisition, by team. */
+    forces: () => forces,
     points: () => points,
     held: () => held,
     winner: () => winner,

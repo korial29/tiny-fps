@@ -4,7 +4,7 @@ import { ashore, navOf } from '../../../src/shared/nav';
 import { floorAt } from '../../../src/shared/physics/collision';
 import { build } from '../../../src/shared/world';
 import { tacticsOf } from '../buildings/brushes';
-import { SQUAD_SIZE } from '../data';
+import { MAX_SIZE } from '../data';
 import { pointsOf } from '../points';
 import { BONUSES, landingOf } from '../reinforce';
 import { clearOf, dropLanding } from './land';
@@ -22,7 +22,7 @@ describe('where the dropship sets down and lets its squad out', () => {
     '$name: the squad stands out of the hull’s footprint, on the roof',
     ({ team, spot }) => {
       const { at, yaw, places } = dropLanding(w, spot, team);
-      expect(places).toHaveLength(SQUAD_SIZE);
+      expect(places).toHaveLength(MAX_SIZE);
       // Each his own place, not one heap at the ramp's foot.
       places.forEach((p, k) =>
         places

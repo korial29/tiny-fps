@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Room } from '../../src/shared/room';
-import { DROP_DELAY, GENERATOR_CUT, INCOME_BASE, INCOME_POINT, REBUY, TOP_UP } from './data';
+import { DROP_DELAY, GENERATOR_CUT, INCOME_BASE, INCOME_POINT, TOP_UP } from './data';
+import { rebuyOf } from './force';
 import { pointsOf } from './points';
 import { costOf, dropOf, holds, incomeOf, landingOf, landsAt } from './reinforce';
 
@@ -18,14 +19,16 @@ describe('reinforcements', () => {
   });
 
   it('tops up a squad with 3 up or fewer, buys a wiped one back, and the generator cuts both', () => {
-    expect(costOf(4, false)).toBe(Infinity);
-    expect(costOf(3, false)).toBe(TOP_UP);
-    expect(costOf(2, false)).toBe(TOP_UP);
-    expect(costOf(1, false)).toBe(TOP_UP);
-    expect(costOf(0, false)).toBe(REBUY);
-    expect(costOf(2, true)).toBe(TOP_UP * (1 - GENERATOR_CUT));
-    expect(costOf(0, true)).toBe(REBUY * (1 - GENERATOR_CUT));
-    expect(costOf(3, true)).toBe(TOP_UP * (1 - GENERATOR_CUT));
+    expect(costOf(4, false, 0)).toBe(Infinity);
+    expect(costOf(3, false, 0)).toBe(TOP_UP);
+    expect(costOf(2, false, 0)).toBe(TOP_UP);
+    expect(costOf(1, false, 0)).toBe(TOP_UP);
+    expect(costOf(0, false, 0)).toBe(40);
+    expect(costOf(0, false, 1)).toBe(30);
+    expect(costOf(0, false, 2)).toBe(rebuyOf(2));
+    expect(costOf(2, true, 0)).toBe(TOP_UP * (1 - GENERATOR_CUT));
+    expect(costOf(0, true, 0)).toBe(40 * (1 - GENERATOR_CUT));
+    expect(costOf(3, true, 0)).toBe(TOP_UP * (1 - GENERATOR_CUT));
     const points = pointsOf('highline', world());
     points[1].owner = 1;
     expect(holds(points, 1, 'generator')).toBe(true);

@@ -12,11 +12,12 @@ import {
   INCOME_BASE,
   INCOME_POINT,
   LANDING,
-  REBUY,
-  SQUAD_SIZE,
+  MAX_SIZE,
+  SQUAD_TYPES,
   TOP_UP,
   TOP_UP_AT,
 } from './data';
+import { rebuyOf } from './force';
 import type { Point } from './points';
 
 /** The bonus of each point's building, A to C. */
@@ -33,11 +34,18 @@ export const incomeOf = (team: number, points: readonly Point[]): number =>
 
 /**
  * What a squad with `up` fighters standing or in flight costs to reinforce: topped up with
- * TOP_UP_AT or fewer, bought back whole when wiped out with none in flight, nothing to buy otherwise (Infinity); the generator's cut
+ * TOP_UP_AT or fewer (and short of its type's size), bought back whole (at half its `type`'s price, rebuyOf()) when wiped out with none in flight, nothing to buy otherwise (Infinity); the generator's cut
  * off with `cheaper`.
  */
-export const costOf = (up: number, cheaper: boolean): number => {
-  const full = up === 0 ? REBUY : up <= TOP_UP_AT ? TOP_UP : Infinity;
+export const costOf = (up: number, cheaper: boolean, type: number): number => {
+  const full =
+    up >= SQUAD_TYPES[type].size
+      ? Infinity
+      : up === 0
+        ? rebuyOf(type)
+        : up <= TOP_UP_AT
+          ? TOP_UP
+          : Infinity;
   return cheaper ? Math.round(full * (1 - GENERATOR_CUT)) : full;
 };
 
@@ -62,7 +70,7 @@ export const dropOf = (
 ): Drop => ({
   team,
   n,
-  ids: ids.slice(0, SQUAD_SIZE),
+  ids: ids.slice(0, MAX_SIZE),
   at,
   due: now + DROP_DELAY * hz,
 });

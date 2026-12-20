@@ -75,6 +75,8 @@ export type Config = {
   /** Highline with the tactics demo's buildings on its control points (demo/rts/buildings/), their lights in `owners`' colours (A, B, C; -1 nobody). */
   rts?: boolean;
   owners?: number[];
+  /** With `rts`: the requisition screen (demo/rts/requisition.ts) over the picture, with this force (the squad types' indexes) picked; the page's own screen is what the harness takes. */
+  req?: number[];
   /**
    * With `rts`: dropships (demo/rts/dropship/) set down at `at` (their centre on the ground),
    * heading `yaw` (radians), `t` seconds from their landing at the first frame (dropship/flight.ts).

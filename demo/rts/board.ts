@@ -3,7 +3,7 @@
 // fighters up; at the end, the verdict, why, and each squad's survivors and kills. Plain DOM over
 // the game, outside its shadow root; the pause menu stays the game's.
 import { END_SCREEN } from '../../src/shared/constants/core';
-import { SQUAD_NAMES } from './data';
+import { SQUAD_TYPES } from './data';
 import type { Result } from './tactics';
 
 const COLOURS = ['#ff3d4f', '#2f80ff'];
@@ -28,7 +28,7 @@ export interface Score {
   goal: number;
   /** Each side's fighters up, and how many it had. */
   up: readonly number[];
-  of: number;
+  of: readonly number[];
   /** Each side's reinforcement points, and what it earns a second (reinforce.ts). */
   bank: readonly number[];
   income: readonly number[];
@@ -42,7 +42,7 @@ export const scoreBar = (el: HTMLElement, s: Score | undefined) => {
   }
   const side = (t: number) =>
     `<span class="side" style="color:${COLOURS[t]}"><b>${Math.floor(s.held[t])}</b>/${s.goal} s` +
-    `<small>${s.up[t]}/${s.of} up</small>` +
+    `<small>${s.up[t]}/${s.of[t]} up</small>` +
     `<small class="pts">${Math.floor(s.bank[t])} pts +${s.income[t]}/s</small></span>`;
   // Each point's pip in its holder's colour, its building's bonus under it, lit for the holder.
   const pips = s.owners
@@ -72,7 +72,7 @@ export const endScreen = (el: HTMLElement, r: Result | undefined, team: number, 
       .filter(q => q.team === t)
       .map(
         q =>
-          `<tr style="color:${COLOURS[t]}"><td>${SIDE[t]} ${q.n + 1} ${SQUAD_NAMES[q.n]}</td>` +
+          `<tr style="color:${COLOURS[t]}"><td>${SIDE[t]} ${q.n + 1} ${SQUAD_TYPES[q.type].name}</td>` +
           `<td>${q.up}/${q.of}</td><td>${q.kills}</td></tr>`,
       ),
   );

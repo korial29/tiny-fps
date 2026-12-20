@@ -78,5 +78,5 @@ export const panel = (el: HTMLElement, p: Panel | undefined) => {
   );
   el.innerHTML =
     rows.join('') +
-    `<div class="keys">1-3, click, drag: select\nright click: move, attack\nright drag: facing\nH hold · S stop · C cover\nF formation · V stance · Tab hero\nR reinforce · Shift+R on pad (C)</div>`;
+    `<div class="keys">1-4, click, drag: select\nright click: move, attack\nright drag: facing\nH hold · S stop · C cover\nF formation · V stance · Tab hero\nR reinforce · Shift+R on pad (C)</div>`;
 };

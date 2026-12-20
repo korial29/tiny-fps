@@ -31,6 +31,7 @@ import reloadHunter from './reload-hunter.mjs';
 import rifle from './rifle.mjs';
 import rts from './rts.mjs';
 import rtsDrop, { rtsDropFlight } from './rts-drop.mjs';
+import rtsReq, { rtsReqFull, rtsReqOne } from './rts-req.mjs';
 import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
 import tranquility from './tranquility.mjs';
@@ -59,6 +60,10 @@ export const TARGETS = {
   // The dropship that brings the tactics demo's reinforcements (demo/rts/dropship/).
   'rts-drop': rtsDrop,
   'rts-drop-flight': rtsDropFlight,
+  // The tactics demo's requisition screen (demo/rts/requisition.ts).
+  'rts-req': rtsReq,
+  'rts-req-full': rtsReqFull,
+  'rts-req-one': rtsReqOne,
   'highline-gen': highlineGen,
   'tranquility-gen': tranquilityGen,
   // The hand-made Tranquility from the generated one's cameras: the reference beside its seeds.

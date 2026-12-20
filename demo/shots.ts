@@ -185,6 +185,16 @@ const [rtsShips] = Object.values(
     ) => void;
   }>('./rts/dropship/draw.ts', { eager: true }),
 );
+/** The tactics demo's requisition screen over the picture (cfg.req), where the tree has it. */
+const [rtsReq] = Object.values(
+  import.meta.glob<{
+    createRequisition: (o: { deploy: () => void }) => { show: (force: number[]) => void };
+  }>('./rts/requisition.ts', { eager: true }),
+);
+const reqShown = cfg.rts && cfg.req && rtsReq;
+if (reqShown) {
+  rtsReq.createRequisition({ deploy: () => {} }).show(cfg.req!);
+}
 /** The camera's eye this frame, for the dropships' level of detail. */
 let shotEye: Vec3 = [0, 0, 0];
 /**
@@ -846,7 +856,7 @@ const shots = {
     for (let i = 0; i < steps; i++) {
       step(cam);
     }
-    return champion ? DOM_SHOT : canvas.toDataURL('image/png');
+    return champion || reqShown ? DOM_SHOT : canvas.toDataURL('image/png');
   },
 };
 (window as unknown as { shots: typeof shots }).shots = shots;

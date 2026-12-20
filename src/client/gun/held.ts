@@ -146,7 +146,7 @@ export const held = (
   const w = kindOf(kind);
   if (w == 5) {
     // The rocket launcher: no battery, no light to boot, no button.
-    drawLauncher(out, at, ax, lod, k, drum, ammo, list, q, axes(ID, w));
+    drawLauncher(out, at, ax, lod, k, drum, ammo, list, q);
     return;
   }
   const rail = w == 2;

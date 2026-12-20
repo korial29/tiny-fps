@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sword } from '../katana/sword';
 import { wristBlades, wristHousing } from '../katana/wrist';
 import { axis } from '../rig';
+import { STRIDE } from '../mesh';
 import { through, warmSteps } from '../render/shots';
 import * as store from '../render/store';
 import type { Pieces } from '../render/store';
@@ -41,4 +42,23 @@ describe('the weapons at load (gun/warm.ts)', () => {
     expect(list.length).toBeGreaterThan(0);
     expect(store.filled).toBe(filled);
   }, 120000);
+
+  it("builds the launcher's stored parts in the hand's axes: held in a turned hand, it lies as when placed whole", () => {
+    // The warm-up once stored them in the world's axes: the own view showed the launcher upright (2026-12-20).
+    warmSteps().forEach(through);
+    const q = axis([0.3, 0.9, 0.2], 1.1);
+    for (const lod of [1, 2]) {
+      const [whole, pieced] = [new Verts(), new Verts()];
+      const list: Pieces = [];
+      held(whole, [3, 1, 2], q, lod, 0.9, undefined, 0, 5, 0);
+      held(pieced, [3, 1, 2], q, lod, 0.9, undefined, 0, 5, 0, { list });
+      list.forEach(d => store.expand(pieced, d));
+      expect(pieced.length).toBe(whole.length);
+      for (let i = 0; i < whole.length; i += STRIDE) {
+        for (let c = 0; c < 3; c++) {
+          expect(pieced.a[i + c]).toBeCloseTo(whole.a[i + c], 4);
+        }
+      }
+    }
+  });
 });

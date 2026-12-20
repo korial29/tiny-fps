@@ -40,6 +40,7 @@ import {
   MID,
 } from './data';
 import { lit, RAMPS, tone } from './light';
+import { raster } from './raster';
 
 const [W, H, S] = [HUNTER_FW, HUNTER_FH, HUNTER_SCALE];
 /** One pixel, in design pixels. */
@@ -49,9 +50,6 @@ const O = Math.max(1, Math.round(S * 0.8)) / S;
 const HIDE = [H_SHADE, H_SKIN, H_LIGHT];
 /** A pixel's centre in the 24 by 29 design's coordinates. */
 const at = (i: number) => (i + 0.5) / S - 0.5;
-/** The first pixel to look at for design coordinate v, a pixel of margin before it, and past the last. */
-const from = (v: number) => Math.trunc((v + 0.5) * S) - 1;
-const to = (v: number) => Math.trunc((v + 0.5) * S) + 2;
 
 /**
  * The Hunter's head, unmasked (the user, 2026-11-24, after a reference sheet), drawn finer than the
@@ -64,7 +62,6 @@ const to = (v: number) => Math.trunc((v + 0.5) * S) + 2;
  * design's coordinates and drawn at HUNTER_SCALE.
  */
 export const hunter = (n: number): Uint8Array => {
-  const p = new Uint8Array(W * H);
   const dead = n == DEAD;
   const more = n >= MORE;
   const level = dead ? 4 : n == GLOW ? 0 : more ? Math.floor((n - MORE) / 3) : Math.floor(n / 8);
@@ -81,86 +78,9 @@ export const hunter = (n: number): Uint8Array => {
   const light = dead ? GREY : H_LIGHT;
   const ramp = dead ? RAMPS[1] : HIDE;
 
-  const put = (x: number, y: number, c: number) => {
-    if (x >= 0 && x < W && y >= 0 && y < H) {
-      p[y * W + x] = c;
-    }
-  };
-  /** Each pixel near the design's box [x0, x1] by [y0, y1]: fn(pixel x, y, design X, Y). */
-  const each = (
-    x0: number,
-    y0: number,
-    x1: number,
-    y1: number,
-    fn: (px: number, py: number, X: number, Y: number) => void,
-  ) => {
-    for (let py = Math.max(0, from(y0)); py < Math.min(H, to(y1)); py++) {
-      for (let px = Math.max(0, from(x0)); px < Math.min(W, to(x1)); px++) {
-        fn(px, py, at(px), at(py));
-      }
-    }
-  };
-  /** The design's box of w by h design pixels from (x, y). */
-  const box = (x: number, y: number, w: number, h: number, c: number) =>
-    each(x - 0.5, y - 0.5, x + w - 0.5, y + h - 0.5, (px, py, X, Y) => {
-      if (X >= x - 0.5 && X < x + w - 0.5 && Y >= y - 0.5 && Y < y + h - 0.5) {
-        p[py * W + px] = c;
-      }
-    });
-  /** An ellipse, its colour c or c(the colour under it). */
-  const ell = (
-    cx: number,
-    cy: number,
-    rx: number,
-    ry: number,
-    c: number | ((o: number) => number),
-  ) =>
-    each(cx - rx, cy - ry, cx + rx, cy + ry, (px, py, X, Y) => {
-      if (((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2 < 1) {
-        const i = py * W + px;
-        p[i] = typeof c == 'number' ? c : c(p[i]);
-      }
-    });
-  /** A line from (x0, y0) to (x1, y1), w pixels wide; one pixel wide, walked to the nearest pixels. */
-  const seg = (x0: number, y0: number, x1: number, y1: number, c: number, w = 1) => {
-    if (w <= 1.01) {
-      const steps = Math.trunc(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * S * 3) + 1;
-      for (let j = 0; j <= steps; j++) {
-        const [X, Y] = [x0 + ((x1 - x0) * j) / steps, y0 + ((y1 - y0) * j) / steps];
-        put(Math.trunc((X + 0.5) * S), Math.trunc((Y + 0.5) * S), c);
-      }
-      return;
-    }
-    const [dx, dy] = [x1 - x0, y1 - y0];
-    const len = dx * dx + dy * dy || 1;
-    each(
-      Math.min(x0, x1) - 1,
-      Math.min(y0, y1) - 1,
-      Math.max(x0, x1) + 1,
-      Math.max(y0, y1) + 1,
-      (px, py, X, Y) => {
-        const u = Math.max(0, Math.min(1, ((X - x0) * dx + (Y - y0) * dy) / len));
-        if (Math.hypot(X - x0 - u * dx, Y - y0 - u * dy) * S < w / 2) {
-          p[py * W + px] = c;
-        }
-      },
-    );
-  };
+  const { p, each, box, ell, seg, fang: tooth } = raster(W, H, S);
   /** A pointed fang from its root at row y0 to its tip at y1, w design pixels wide at the root. */
-  const fang = (x: number, y0: number, y1: number, w: number) => {
-    const steps = 12;
-    for (let j = 0; j <= steps; j++) {
-      const [Y, hw] = [y0 + ((y1 - y0) * j) / steps, (w / 2) * (1 - j / steps)];
-      each(x - w, Math.min(y0, y1), x + w, Math.max(y0, y1), (px, py, X, YY) => {
-        if (
-          Math.abs(X - x) <= Math.max(hw, 0.5 / S) &&
-          Math.abs(YY - Y) <= Math.abs(y1 - y0) / steps
-        ) {
-          p[py * W + px] = WHITE;
-        }
-      });
-    }
-  };
+  const fang = (x: number, y0: number, y1: number, w: number) => tooth(x, y0, y1, w, WHITE, 12);
   const mirror = (x: number, s: number) => (s > 0 ? x : 23 - x);
 
   // The dreadlocks: ropes two design pixels wide, rounded at the tip, the one by the face dark.

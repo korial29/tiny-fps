@@ -36,6 +36,7 @@ describe('the face in the HUD', () => {
     expect(sprite(7)).toBe(sprite(7));
   });
 
+<<<<<<< HEAD
   it('is lit: the man looking ahead has a rim light on his far side and a highlight on his near side', () => {
     const p = sprite(frame(0, EXPR.AHEAD));
     const at = (c: number) => [...p.keys()].filter(i => p[i] == c).map(i => i % FW);
@@ -45,6 +46,18 @@ describe('the face in the HUD', () => {
     expect(sprite(0, LOOK.XENO).some(c => c == RIM)).toBe(true);
   });
 
+=======
+  it('draws the xenomorph finer, 36 by 44, its cheek plates ribbed (the user, 2026-12-20)', () => {
+    const [w, h] = SIZES[LOOK.XENO];
+    expect([w, h]).toEqual([36, 44]);
+    for (let n = 0; n < FRAMES; n++) {
+      expect(sprite(n, LOOK.XENO)).toHaveLength(w * h);
+    }
+    // The top rib on its lit cheek, an outline under a catch of light.
+    const rest = sprite(frame(0, EXPR.AHEAD), LOOK.XENO);
+    expect([rest[20 * w + 8], rest[21 * w + 8]]).toEqual([44, 1]);
+  });
+>>>>>>> 4b6b12f1 (feat(face): draw the xeno's HUD face at 36 by 44)
   it('draws the Hunter finer, 36 by 44, his fangs in the mouth at rest (the user, 2026-12-20)', () => {
     const [w, h] = SIZES[LOOK.HUNTER];
     expect([w, h]).toEqual([36, 44]);

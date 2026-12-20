@@ -18,6 +18,14 @@ export const BEAST_W = 8.6;
 export const BEAST_DOME_TO = 12;
 export const BEAST_DOME_Y = 11.5;
 export const BEAST_DOME_H = 10.5;
+/** The xenomorph drawn at 36 by 44, this many pixels a design pixel (the user, 2026-12-20). */
+export const BEAST_SCALE = 1.5;
+/**
+ * Its inner jaw thrust out of the mouth on an ouch, a rage and the shout, in pixels (the user,
+ * 2026-12-20: a small second mouth with its own lip and tiny teeth, not a pale blob): k the
+ * outline, l its lip of chitin, t a tooth, m the mouth, c its chin.
+ */
+export const BEAST_INNER = ['.kkkkk.', 'klllllk', 'ktmtmtk', 'kmmmmmk', 'kccccck', '.kkkkk.'];
 export const SNOUT = 5.4;
 export const SNOUT_LEN = 15;
 /** The Hunter's head: this half wide, a dome round this row and this half high; his chin narrowing this much a row past its first. */

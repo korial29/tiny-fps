@@ -6,7 +6,7 @@ import type { ClientText } from '../../shared/protocol/text';
 import type { Choice, SocketLike } from '../../shared/types';
 import type { Scene } from './types';
 import { AIRS } from '../sfx/air';
-import { SONGS } from '../sfx/songs/songs';
+import { songOf } from '../sfx/songs/songs';
 import { build, racksOf } from '../../shared/world';
 import { nextLook, onLook, pixelOn } from '../options/pixel';
 import { aa, onAa } from '../options/aa';
@@ -130,7 +130,7 @@ export const play = (
   const audio = createAudio(
     undefined,
     voices ? undefined : [],
-    SONGS[key],
+    songOf(key, lookMode()),
     voices ? undefined : [],
     undefined,
     AIRS[key],

@@ -179,7 +179,7 @@ export const MAIN: ReadonlySet<string> = new Set(
   ),
 );
 
-/** The dictator's palace: locked until the player holds every territory (the boss comes later). */
+/** The dictator's palace: locked until the player holds every territory, then the boss fight (palace.ts). */
 export const PALACE = 'palace';
 
 /** Targets offered each turn: 2 or 3 (all when fewer are within reach). */
@@ -255,9 +255,10 @@ export const BOTS: Readonly<Record<GameMode, readonly number[]>> = {
   zone: [4, 6, 8], // king of the hill, two teams as in capture the flag
   assassination: [4, 6, 8], // two teams, the officer among the defenders
   escort: [4, 6, 8], // two teams, the VIP among the escorts (the uprising's, in teams)
-  // The Dictator's fight (boss/, not in the conquest until its step 5): red's side, the player and
-  // half of these as bots; the Dictator and his guards come on top.
-  boss: [4, 4, 4],
+  // The Dictator's fight (boss/, palace.ts): red's side is half of these, the player and his bots;
+  // the Dictator and his guards come on top. 8, the full conquest's count: the player and 3 mates
+  // of his faction (the main session on the user's delegation, 2026-12-20).
+  boss: [8, 8, 8],
   // The landing (assault/, not in the conquest yet, #967): two teams, the sides swapped.
   assault: [4, 6, 8],
 };

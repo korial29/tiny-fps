@@ -30,6 +30,19 @@ export interface Nemesis {
   rank: number;
 }
 
+/**
+ * The Dictator's fight in his palace, once every territory is held (palace.ts; the user,
+ * 2026-12-19): the fights started and whether he is beaten. A defeat costs nothing but a try.
+ */
+export interface Palace {
+  /** Fights started, a page reloaded or quit mid-fight included: 1 or more is a retry. */
+  tries: number;
+  /** The Dictator beaten: the conquest is complete. */
+  won: boolean;
+  /** The best stars won against him, a bit each (stars.ts); absent before any. */
+  stars?: number;
+}
+
 /** The whole conquest: plain data, saved as it is (store.ts). */
 export interface Conquest {
   /** The player's faction, one of FACTIONS. */
@@ -64,6 +77,8 @@ export interface Conquest {
   looks?: Record<string, string>;
   /** The best stars won in each territory fought, a bit each (stars.ts); absent in older saves. */
   stars?: Record<string, number>;
+  /** The palace's fight, in phase 'done' once the first starts; absent before it and in older saves. */
+  palace?: Palace;
   /** The changes of owner of each turn, in order; log[turn] is the current one. */
   log: Change[][];
 }

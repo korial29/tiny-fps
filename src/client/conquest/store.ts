@@ -161,6 +161,20 @@ export const parse = (v: unknown): Conquest | undefined => {
       out.stars = Object.fromEntries(stars);
     }
   }
+  // The palace's fight (palace.ts), once every territory is held.
+  const palace = c.palace;
+  if (
+    phase == 'done' &&
+    palace &&
+    typeof palace == 'object' &&
+    whole(palace.tries, 0, TURNS) &&
+    typeof palace.won == 'boolean'
+  ) {
+    out.palace = { tries: palace.tries, won: palace.won };
+    if (whole(palace.stars, 1, STAR_MAX)) {
+      out.palace.stars = palace.stars;
+    }
+  }
   if (
     (phase == 'pick' || phase == 'fight') &&
     c.forecast &&
@@ -193,6 +207,31 @@ export const save = (c: Conquest, store?: Store) => {
     (store ?? localStorage).setItem(KEY, JSON.stringify(c));
   } catch {
     // No storage (a private window): the conquest lasts as long as the page.
+  }
+};
+
+/** The factions that beat the Dictator, kept apart from the conquest: a new one does not wipe them. */
+const WON_KEY = 'tiny-fps-conquest-won';
+
+/** The factions (their classes) that completed a conquest, in the order they did. */
+export const loadWins = (store?: Store): number[] => {
+  try {
+    const v: unknown = JSON.parse((store ?? localStorage).getItem(WON_KEY) ?? '[]');
+    return Array.isArray(v) ? [...new Set(v.filter(f => FACTIONS.includes(f as number)))] : [];
+  } catch {
+    return [];
+  }
+};
+
+/** Marks a conquest completed by `role`'s faction. */
+export const saveWin = (role: number, store?: Store) => {
+  const wins = loadWins(store);
+  try {
+    if (!wins.includes(role)) {
+      (store ?? localStorage).setItem(WON_KEY, JSON.stringify([...wins, role]));
+    }
+  } catch {
+    // No storage: the badge lasts as long as the page.
   }
 };
 

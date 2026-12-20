@@ -46,6 +46,7 @@ export interface Panel {
     doing: string;
     aggressive: boolean;
     selected: boolean;
+    formation: string;
   }[];
 }
 
@@ -58,9 +59,9 @@ export const panel = (el: HTMLElement, p: Panel | undefined) => {
   const rows = p.squads.map(
     (s, k) =>
       `<div class="${s.selected ? 'sel' : ''}">${k + 1} ${s.name.padEnd(7)} ${s.up}/${s.of} ` +
-      `${s.doing.padEnd(6)} ${s.aggressive ? 'agg' : 'def'}</div>`,
+      `${s.doing.padEnd(6)} ${s.aggressive ? 'agg' : 'def'} ${s.formation}</div>`,
   );
   el.innerHTML =
     rows.join('') +
-    `<div class="keys">1-3, click, drag: select\nright click: move, attack\nH hold · V stance · Tab hero</div>`;
+    `<div class="keys">1-3, click, drag: select\nright click: move, attack\nright drag: facing\nH hold · S stop · C cover\nF formation · V stance · Tab hero</div>`;
 };

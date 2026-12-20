@@ -50,6 +50,8 @@ export const createControl = (o: {
   /** The press under way: where and with which button, and whether it moved into a drag. */
   let press: { x: number; y: number; button: number; drag: boolean } | undefined;
   let drag: [number, number, number, number] | undefined;
+  /** The right drag of a selected squad's move: from its spot to the way it is to face, CSS pixels. */
+  let face: [number, number, number, number] | undefined;
   let selected: Squad | undefined;
   let ack: Ack | undefined;
   const on = () => !!o.view();
@@ -161,6 +163,24 @@ export const createControl = (o: {
     }
   };
 
+  /** The move of a right drag: to the ground under its start, facing the way it went on the ground. */
+  const faceAt = ([x0, y0, x1, y1]: [number, number, number, number]) => {
+    const view = o.view();
+    if (!selected || !view) {
+      return;
+    }
+    const ground = (x: number, y: number) =>
+      groundHit(o.world, rayOf(view, x / innerWidth, y / innerHeight, innerWidth / innerHeight));
+    const [a, b] = [ground(x0, y0), ground(x1, y1)];
+    if (!a) {
+      return;
+    }
+    const at = tactics.landing(a);
+    const facing = b ? Math.atan2(-(b[0] - a[0]), -(b[2] - a[2])) : undefined;
+    tactics.move(selected, at, facing);
+    ack = { kind: 'move', at, until: performance.now() + FLAG_TIME * 1000 };
+  };
+
   window.addEventListener(
     'keydown',
     e => {
@@ -182,6 +202,12 @@ export const createControl = (o: {
         select(mine()[n]);
       } else if (e.code === 'KeyH' && selected) {
         tactics.hold(selected);
+      } else if (e.code === 'KeyS' && selected) {
+        tactics.stop(selected);
+      } else if (e.code === 'KeyC' && selected) {
+        tactics.cover(selected);
+      } else if (e.code === 'KeyF' && selected && !e.repeat) {
+        tactics.formation(selected);
       } else if (e.code === 'KeyV' && selected && !e.repeat) {
         tactics.stance(selected);
       }
@@ -225,8 +251,10 @@ export const createControl = (o: {
             }
           } else if (press.button === 2 && !press.drag) {
             orderAt(cur[0], cur[1]);
+          } else if (press.button === 2 && face) {
+            faceAt(face);
           }
-          press = drag = undefined;
+          press = drag = face = undefined;
         }
         if (on() || type === 'contextmenu') {
           swallow(e);
@@ -249,7 +277,11 @@ export const createControl = (o: {
       if (press && Math.hypot(cur[0] - press.x, cur[1] - press.y) > CLICK_PX) {
         press.drag = true;
       }
-      if (buttons & 2 && press?.drag) {
+      if (buttons & 2 && press?.drag && selected) {
+        // With a squad selected, a right drag sets the facing of its move: from the press, the way
+        // the cursor went.
+        face = [press.x, press.y, cur[0], cur[1]];
+      } else if (buttons & 2 && press?.drag) {
         cam.yaw += e.movementX * DRAG_TURN;
         tilt(cam, e.movementY * DRAG_TURN);
       } else if (buttons & 4) {
@@ -288,8 +320,9 @@ export const createControl = (o: {
       return;
     }
     const key = (...codes: string[]) => (codes.some(c => held.has(c)) ? 1 : 0);
-    let right = key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft');
-    let ahead = key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown');
+    // The arrows pan (the letters are the squads' orders: S stop, C cover, F formation).
+    let right = key('ArrowRight') - key('ArrowLeft');
+    let ahead = key('ArrowUp') - key('ArrowDown');
     if (mouse && !buttons) {
       right += (mouse[0] >= innerWidth - EDGE ? 1 : 0) - (mouse[0] <= EDGE ? 1 : 0);
       ahead += (mouse[1] <= EDGE ? 1 : 0) - (mouse[1] >= innerHeight - EDGE ? 1 : 0);
@@ -326,5 +359,7 @@ export const createControl = (o: {
       cur = mouse = clamp(x, y);
     },
     drag: () => drag,
+    /** The facing arrow of a right drag under way, CSS pixels. */
+    face: () => face,
   };
 };

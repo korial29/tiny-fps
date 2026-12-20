@@ -6,6 +6,8 @@ import type { Vec3 } from '../../src/shared/nav';
 import type { Order } from '../../src/shared/bot/order';
 import type { PlayerState } from '../../src/shared/types';
 import type { World } from '../../src/shared/world';
+import { FORMATIONS, formationSlots } from './formation';
+import type { Formation } from './formation';
 import {
   POINT_R,
   REGROUP,
@@ -20,9 +22,16 @@ import {
 
 /** What a squad was told: go and hold a spot, go for an enemy, hold where each stands, follow the hero. */
 export type Command =
-  | { kind: 'move'; at: Vec3 }
+  | { kind: 'move'; at: Vec3; facing?: number }
   | { kind: 'attack'; at: Vec3; foe: number }
-  | { kind: 'hold'; spots: Map<number, Vec3> }
+  | {
+      kind: 'hold';
+      spots: Map<number, Vec3>;
+      /** Why it holds, for the panel: told to hold (H), stopped (S), or in cover (C, cover.ts). */
+      why?: 'hold' | 'stop' | 'cover';
+      /** The fighters who crouch at their spots: behind cover lower than a man standing. */
+      low?: ReadonlySet<number>;
+    }
   | { kind: 'follow'; lead: number };
 
 export interface Squad {
@@ -35,6 +44,8 @@ export interface Squad {
   command: Command;
   /** Aggressive: it chases what it fights; defensive: it shoots on its way but never leaves it. */
   aggressive: boolean;
+  /** How it stands at the spot it is sent to (formation.ts, key F). */
+  formation: Formation;
 }
 
 /** A player as the squads see him. */
@@ -65,6 +76,7 @@ export const squadsOf = (players: readonly Member[], hero: number | undefined): 
         ids,
         command: { kind: 'hold', spots },
         aggressive: true,
+        formation: FORMATIONS[0],
       } satisfies Squad;
     });
   });
@@ -83,6 +95,18 @@ export const slot = (w: World, at: Vec3, k: number, n: number): Vec3 => {
   return on && Math.abs(on[1] - at[1]) < 0.6 && Math.hypot(on[0] - v[0], on[2] - v[2]) < 1
     ? on
     : at;
+};
+
+/** The yaw from the squad's middle to `at` (0 faces -z), 0 when it stands on it. */
+export const wayOf = (
+  sq: Squad,
+  alive: (id: number) => PlayerState | undefined,
+  at: Vec3,
+): number => {
+  const c = centreOf(sq, alive);
+  return c && Math.hypot(at[0] - c[0], at[2] - c[2]) > 0.5
+    ? Math.atan2(-(at[0] - c[0]), -(at[2] - c[2]))
+    : 0;
 };
 
 /** The squad's fighters up, by `alive`. */
@@ -118,10 +142,22 @@ export const ordersOf = (
   const c = sq.command;
   const stance = sq.aggressive ? { chase: true } : {};
   const lead = c.kind === 'follow' ? alive(c.lead) : undefined;
+  // A move or an attack: the formation's places, facing the way given, else the way there.
+  const places =
+    c.kind === 'move' || c.kind === 'attack'
+      ? formationSlots(
+          w,
+          c.at,
+          (c.kind === 'move' ? c.facing : undefined) ?? wayOf(sq, alive, c.at),
+          sq.formation,
+          up.length,
+        )
+      : undefined;
   up.forEach((id, k) => {
     if (c.kind === 'hold') {
       const p = alive(id)!;
-      out.set(id, { to: c.spots.get(id) ?? [p.x, p.y, p.z], ...stance });
+      const low = c.low?.has(id) ? { crouch: true } : {};
+      out.set(id, { to: c.spots.get(id) ?? [p.x, p.y, p.z], ...stance, ...low });
       return;
     }
     const at: Vec3 | undefined = c.kind === 'follow' ? lead && [lead.x, lead.y, lead.z] : c.at;
@@ -134,18 +170,16 @@ export const ordersOf = (
       out.set(id, { to: at, replan: RUSH_REPLAN });
       return;
     }
+    if (c.kind !== 'follow') {
+      out.set(id, {
+        to: places![k],
+        ...(c.kind === 'attack' ? { foe: c.foe } : {}),
+        ...stance,
+      });
+      return;
+    }
     // A follower keeps off the hero's own place: the ring round him, not its middle.
-    const place = slot(
-      w,
-      at,
-      c.kind === 'follow' ? k + 1 : k,
-      up.length + (c.kind === 'follow' ? 1 : 0),
-    );
-    out.set(id, {
-      to: place,
-      ...(c.kind === 'attack' ? { foe: c.foe } : {}),
-      ...stance,
-    });
+    out.set(id, { to: slot(w, at, k + 1, up.length + 1), ...stance });
   });
   return out;
 };

@@ -57,6 +57,22 @@ export const MATCH_TIME = 30 * 60;
  * are never visited under orders, and the marine with his pistol alone scored next to nothing.
  */
 export const [STAGE, REGROUP, DROP_RANK] = [25, 6, 5];
+/**
+ * The formations (formation.ts): metres between neighbours, a spread's (one grenade, one fighter),
+ * how far a place may sit above or below the order's floor (a roof's, not the street's), and the
+ * step back toward the order's spot a place without floor takes.
+ */
+export const [FORMATION_GAP, SPREAD_GAP, LEVEL, FALLBACK_STEP] = [2.5, 5.5, 0.6, 0.5];
+/**
+ * Cover (cover.ts): metres round a fighter it looks for an obstacle in, out from the obstacle's
+ * face its spot stands (a body's radius and a little), between two samples along a face, between
+ * two fighters' spots; an obstacle's least height over the floor (a knee), the threat's eyes', a
+ * fighter's chest standing and crouched (PLAYER_H 1.8, LOW_H 0.9).
+ */
+export const [COVER_R, COVER_OFF, COVER_STEP, COVER_GAP] = [10, 0.7, 1, 1.5];
+export const [MIN_COVER, EYE_UP, STAND_UP, LOW_UP] = [0.8, 1.6, 1.4, 0.7];
+/** Seconds between two looks at the squads' cover, and the metres a threat moves to take it afresh. */
+export const [COVER_EVERY, COVER_MOVED] = [2, 8];
 /** Metres between a squad's spot and its fighters' places (a loose ring). */
 export const SLOT_R = 2.5;
 /**

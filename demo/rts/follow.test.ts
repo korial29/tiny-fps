@@ -30,6 +30,7 @@ const catchUp = (from: Vec3, moves?: Vec3, limit = 90): number => {
     ids: [hero.info.id, ...mates.map(p => p.info.id)],
     command: { kind: 'follow', lead: hero.info.id },
     aggressive: true,
+    formation: 'wedge',
   };
   const alive = (id: number) => room.players().find(p => p.info.id === id)?.state;
   for (let t = 0; t < limit * TICK_HZ; t++) {

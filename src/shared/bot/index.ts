@@ -49,7 +49,7 @@ import { FOLLOW, WARD, astray, holds, leaderOf } from './follow';
 import { at, flat, keysFor, turn } from './geometry';
 import { BotBoss } from './boss/goal';
 import type { BotView, Intent, Sight } from './types';
-import { stale } from './order';
+import { CROUCH_AT, CROUCH_SPEED, stale } from './order';
 import { asides, Unstick } from './unstick';
 import { ashore, navOf } from '../nav';
 import { HOP } from './zone/data';
@@ -78,6 +78,17 @@ export class Bot extends BotBoss {
       weapon = BLADE;
     }
     i.keys |= weapon;
+    // Told to crouch at its spot (in cover lower than a man, order.ts), it keeps low once there and
+    // all but still: a crouch at a run would slide.
+    const o = s.order;
+    if (
+      o?.crouch &&
+      p.ground &&
+      flat(p.x, p.z, o.to[0], o.to[2]) < CROUCH_AT &&
+      Math.hypot(p.vx, p.vz) < CROUCH_SPEED
+    ) {
+      i.keys |= KEY.CROUCH;
+    }
     // Falling onto a floor from a big drop, it presses crouch in time to roll out of it (MODE.ROLL)
     // rather than land hard, where the floor holds the roll (rollRoom()).
     if (rollSoon(p, s.world, (s.kit ?? KITS[0]).jump, this.rollRoom(p))) {

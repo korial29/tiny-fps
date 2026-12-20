@@ -6,11 +6,13 @@
 // ?map=highline|landfall|tranquility|seraphfall (Highline has its own points, the others get
 // points between the bases) ?look=pixel|classic and ?art= as the game reads them (options/pixel.ts);
 // P switches in play.
-// Controls in the tactics view: WASD or the arrows or the window's edges pan, Q/E turn, the wheel
-// zooms, the right button dragged turns and tilts, the middle one dragged pans. 1/2/3, a click on a
-// marker or a box dragged with the left button select a squad; a right click on the ground moves it
-// there (on a point: the point), on an enemy sends it at him; H holds, V switches aggressive and
-// defensive. The hero plays in his squad meanwhile, driven by a bot. Tab: the hero's eyes (his
+// Controls in the tactics view: the arrows or the window's edges pan, Q/E turn, the wheel zooms,
+// the right button dragged turns and tilts (a squad selected: sets its move's facing), the middle
+// one dragged pans. 1/2/3, a click on a marker or a box dragged with the left button select a
+// squad; a right click on the ground moves it there (on a point: the point), on an enemy sends it
+// at him; H holds, S stops, C takes cover, F cycles the formation (lot 1d: wedge, line, column,
+// spread), V switches aggressive and defensive. The hero plays in his squad meanwhile, driven by
+// a bot. Tab: the hero's eyes (his
 // squad follows him), Tab again: back.
 //
 // perf-probe.ts grants the game a pointer lock without taking the pointer (the pause menu stays
@@ -177,6 +179,7 @@ const overlay = (): Overlay => {
     labels,
     ack: ackOf(),
     box: control.drag(),
+    face: control.face(),
     cursor: control.cursor(),
   };
 };
@@ -209,7 +212,8 @@ const showPanel = () => {
               name: SQUAD_NAMES[s.n],
               up: tactics.up(s),
               of: s.ids.length,
-              doing: what[s.command.kind],
+              doing: s.command.kind === 'hold' ? (s.command.why ?? 'hold') : what[s.command.kind],
+              formation: s.formation,
               aggressive: s.aggressive,
               selected: s === sel,
             })),

@@ -50,6 +50,8 @@ const [ACK_R0, ACK_R1, ACK_SEGS, ACK_FLASH, MOVE_ACK, ATTACK_ACK] = [
   '#7dff6a',
   '#ff4436',
 ];
+/** Marker pixels from the facing arrow's tip to its barbs. */
+const ARROW_HEAD = 4;
 /** The cursors with their outlines, made once. */
 const CURSORS = Object.fromEntries(
   Object.entries(SHAPES).map(([k, s]) => [k, { ...outlined(s), fill: s.fill }]),
@@ -71,6 +73,8 @@ export interface Overlay {
   labels: ReadonlyMap<number, number>;
   /** The last order's acknowledgement, `t` 0 to 1 through it: a ring at the spot, the target flashing. */
   ack?: { kind: 'move' | 'attack'; at: Vec3; t: number };
+  /** The facing arrow of a right drag, CSS pixels: from the move's spot the way it is to face. */
+  face?: [number, number, number, number];
   /** Our cursor, CSS pixels, drawn over everything. */
   cursor?: { at: [number, number]; kind: CursorKind };
   /** The selection box being dragged, CSS pixels. */
@@ -275,6 +279,34 @@ export const createMarks = (
           [x0, y1],
         ];
         corners.forEach((c, i) => line(c, corners[(i + 1) % 4]));
+      }
+      const f = overlay?.face;
+      if (f) {
+        const [x0, y0, x1, y1] = f.map(v => v / MARK_PX);
+        const n = Math.hypot(x1 - x0, y1 - y0) || 1;
+        const [ux, uy] = [(x1 - x0) / n, (y1 - y0) / n];
+        // The head's two barbs, ARROW_HEAD marker pixels back from the tip, either side.
+        const barb = (k: number): [number, number] => [
+          x1 - ux * ARROW_HEAD - uy * ARROW_HEAD * k,
+          y1 - uy * ARROW_HEAD + ux * ARROW_HEAD * k,
+        ];
+        for (const [d, col] of [
+          [1, OUTLINE],
+          [0, MOVE_ACK],
+        ] as const) {
+          pen.fillStyle = col;
+          for (const [a, b] of [
+            [
+              [x0, y0],
+              [x1, y1],
+            ],
+            [barb(1), [x1, y1]],
+            [barb(-1), [x1, y1]],
+          ] as [number, number][][]) {
+            line([a[0] + d, a[1] + d], [b[0] + d, b[1] + d]);
+            line([a[0], a[1] + d], [b[0], b[1] + d]);
+          }
+        }
       }
       const c = overlay?.cursor;
       if (c) {

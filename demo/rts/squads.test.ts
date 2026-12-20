@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Room } from '../../src/shared/room';
 import { spawn } from '../../src/shared/physics';
 import type { PlayerState } from '../../src/shared/types';
-import { SLOT_R, SQUAD_ROLES } from './data';
+import { FORMATION_GAP, SQUAD_ROLES } from './data';
 import { centreOf, ordersOf, slot, squadsOf, staged } from './squads';
 import type { Member } from './squads';
 
@@ -39,13 +39,16 @@ describe('squads', () => {
     }
   });
 
-  it('spreads a move round its spot on the floor, with the stance and the target', () => {
+  it('lays a move in the squad’s formation on the floor, with the stance and the target', () => {
     const [sq] = squadsOf(players, undefined);
     sq.command = { kind: 'move', at: DAIS };
     const places = [...ordersOf(world, sq, alive).values()].map(o => o.to);
     expect(places[0]).toEqual(DAIS);
     for (const p of places) {
-      expect(Math.hypot(p[0] - DAIS[0], p[2] - DAIS[2])).toBeLessThanOrEqual(SLOT_R + 0.01);
+      // A wedge of 4: its point on the spot, the last a row further, FORMATION_GAP a row.
+      expect(Math.hypot(p[0] - DAIS[0], p[2] - DAIS[2])).toBeLessThanOrEqual(
+        Math.SQRT2 * 2 * FORMATION_GAP + 0.01,
+      );
       expect(Math.abs(p[1] - DAIS[1])).toBeLessThan(0.2);
     }
     expect(new Set(places.map(p => p.join())).size).toBe(4);

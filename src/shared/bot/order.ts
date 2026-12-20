@@ -22,11 +22,16 @@ export interface Order {
    * moves: the way to where he was goes stale). Absent: the bot's own replanning.
    */
   replan?: number;
+  /** Crouched at its spot (behind cover lower than a man standing, demo/rts/cover.ts). */
+  crouch?: boolean;
 }
 
 /** Whether an ordered bot's way is older than its order's `replan` and may be planned afresh. */
 export const stale = (o: Order | undefined, ticks: number, planned: number): boolean =>
   o?.replan !== undefined && ticks - planned > o.replan;
+
+/** Metres from its spot, and the speed under which, a bot told to crouch there keeps low. */
+export const [CROUCH_AT, CROUCH_SPEED] = [1.2, 2];
 
 /** Metres from its spot an aggressive bot follows the enemy it fights. */
 export const CHASE = 30;

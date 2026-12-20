@@ -5,6 +5,7 @@ import type { Seen } from './types';
 import { Room } from '../room';
 import { TICK_HZ } from '../constants/core';
 import { spawn } from '../physics';
+import { MODE } from '../types';
 import { join, ticks } from '../../../test/bot';
 
 const world = new Room({ map: 'highline' }).world;
@@ -54,5 +55,20 @@ describe('Room.orders', () => {
     room.orders.clear();
     ticks(room, 1);
     expect(bot.bot!.view().why).not.toMatch(/^order/);
+  });
+});
+
+describe('Order.crouch', () => {
+  it('keeps a bot low once it stands at its spot', () => {
+    const room = new Room({ map: 'highline', bots: 2 });
+    join(room, 'me');
+    const bot = room.players().find(p => p.bot)!;
+    // Behind its side's east air-conditioning unit, on its spawn roof (cover.ts): blue's is red's
+    // mirrored across z 120.
+    const spot: [number, number, number] = [43.5, 26, bot.info.team ? 14 : 226];
+    room.orders.set(bot.info.id, { to: spot, crouch: true });
+    ticks(room, 20 * TICK_HZ);
+    expect(Math.hypot(bot.state.x - spot[0], bot.state.z - spot[2])).toBeLessThan(1.2);
+    expect(bot.state.mode).toBe(MODE.CROUCH);
   });
 });

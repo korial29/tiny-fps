@@ -12,9 +12,19 @@ import { grant } from '../../src/shared/rank';
 import { EV } from '../../src/shared/types';
 import type { PlayerState } from '../../src/shared/types';
 import { command } from './commander';
-import { COMMAND_EVERY, DROP_RANK, HELD_DOWN, POINT_R, WIN_HOLD } from './data';
+import {
+  COMMAND_EVERY,
+  COVER_EVERY,
+  COVER_MOVED,
+  DROP_RANK,
+  HELD_DOWN,
+  POINT_R,
+  WIN_HOLD,
+} from './data';
 import { capture, majority, pointsOf, winnerOf } from './points';
 import type { Point } from './points';
+import { coverFor } from './cover';
+import { nextFormation } from './formation';
 import { centreOf, ordersOf, squadsOf, staged } from './squads';
 import type { Command, Squad } from './squads';
 
@@ -201,8 +211,79 @@ export const createTactics = (room: Room, map: string) => {
     if (ticks % (COMMAND_EVERY * TICK_HZ) === 1) {
       commandEnemy();
     }
+    if (ticks % (COVER_EVERY * TICK_HZ) === 0) {
+      settle();
+    }
     if (ticks % REFRESH === 0) {
       refresh();
+    }
+  };
+
+  /** The nearest enemy up to `at`, else his side's base: where the threat comes from. */
+  const threatTo = (team: number, at: Vec3): Vec3 => {
+    let best: { at: Vec3; d: number } | undefined;
+    for (const p of room.players()) {
+      if (p.info.team !== team && !p.state.down) {
+        const d = Math.hypot(p.state.x - at[0], p.state.z - at[2]);
+        if (!best || d < best.d) {
+          best = { at: [p.state.x, p.state.y, p.state.z], d };
+        }
+      }
+    }
+    return best?.at ?? room.world.def.teams[1 - team].base;
+  };
+  /** Where each threat to a squad in cover was when its cover was taken. */
+  const coverFrom = new Map<Squad, Vec3>();
+  /** Every fighter of `sq` up behind cover from the nearest threat (cover.ts), or where he stands. */
+  const takeCover = (sq: Squad) => {
+    const middle = centreOf(sq, alive);
+    if (!middle) {
+      return;
+    }
+    const threat = threatTo(sq.team, middle);
+    const takers = sq.ids.flatMap(id => {
+      const p = alive(id);
+      return p ? [{ id, at: [p.x, p.y, p.z] as Vec3 }] : [];
+    });
+    const { spots, low } = coverFor(room.world, takers, threat);
+    for (const t of takers) {
+      if (!spots.has(t.id)) {
+        spots.set(t.id, t.at);
+      }
+    }
+    coverFrom.set(sq, threat);
+    sq.command = { kind: 'hold', spots, why: 'cover', low };
+  };
+  /**
+   * A squad that stands on a point of its side's it was sent to takes cover there; one in cover
+   * takes it afresh once its threat has moved COVER_MOVED metres.
+   */
+  const settle = () => {
+    for (const sq of squads) {
+      const c = sq.command;
+      if (c.kind === 'hold' && c.why === 'cover') {
+        const middle = centreOf(sq, alive);
+        const was = coverFrom.get(sq);
+        const now = middle && threatTo(sq.team, middle);
+        if (was && now && Math.hypot(now[0] - was[0], now[2] - was[2]) > COVER_MOVED) {
+          takeCover(sq);
+        }
+        continue;
+      }
+      if (c.kind !== 'move' || (possessed && hero !== undefined && sq.ids.includes(hero))) {
+        continue;
+      }
+      const on = points.find(
+        p => p.owner === sq.team && Math.hypot(p.at[0] - c.at[0], p.at[2] - c.at[2]) <= POINT_R,
+      );
+      const up = sq.ids.map(alive).filter(p => !!p);
+      if (
+        on &&
+        up.length &&
+        up.every(p => Math.hypot(p.x - on.at[0], p.z - on.at[2]) <= POINT_R + 3)
+      ) {
+        takeCover(sq);
+      }
     }
   };
 
@@ -286,14 +367,29 @@ export const createTactics = (room: Room, map: string) => {
       }
       refresh();
     },
-    move: (sq: Squad, at: Vec3) => give(sq, { kind: 'move', at }),
+    move: (sq: Squad, at: Vec3, facing?: number) =>
+      give(sq, facing === undefined ? { kind: 'move', at } : { kind: 'move', at, facing }),
+    /** The next formation for the squad (key F): its present order laid again. */
+    formation(sq: Squad) {
+      sq.formation = nextFormation(sq.formation);
+      refresh();
+    },
+    /** Stop (key S): no more order, each holds where he stands and still fires at what he sees. */
+    stop(sq: Squad) {
+      this.hold(sq, 'stop');
+    },
+    /** Cover (key C): each behind the obstacle nearest him from the threat (cover.ts). */
+    cover(sq: Squad) {
+      takeCover(sq);
+      refresh();
+    },
     attack: (sq: Squad, foe: number) => {
       const p = alive(foe);
       if (p) {
         give(sq, { kind: 'attack', at: [p.x, p.y, p.z], foe });
       }
     },
-    hold(sq: Squad) {
+    hold(sq: Squad, why: 'hold' | 'stop' = 'hold') {
       const spots = new Map<number, Vec3>();
       for (const id of sq.ids) {
         const p = alive(id);
@@ -301,7 +397,7 @@ export const createTactics = (room: Room, map: string) => {
           spots.set(id, [p.x, p.y, p.z]);
         }
       }
-      give(sq, { kind: 'hold', spots });
+      give(sq, { kind: 'hold', spots, why });
     },
     stance(sq: Squad) {
       sq.aggressive = !sq.aggressive;

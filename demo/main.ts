@@ -446,6 +446,7 @@ if (import.meta.env.DEV && q.has('conquest')) {
     conquest.debug(
       q.get('conquest') as View | 'defence' | 'offensive',
       q.get('faction') ?? undefined,
+      q.get('territory') ?? undefined,
     );
     // The headless flow checks win a conquest match without playing it (dev server only).
     Object.assign(globalThis, { conquestWin: conquest.debugWin });

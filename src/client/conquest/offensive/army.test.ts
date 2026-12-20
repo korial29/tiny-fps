@@ -1,4 +1,5 @@
-// The offensive in the conquest (the user, 2026-12-20): drawn on Highline's territories alone,
+// The offensive in the conquest (the user, 2026-12-20): drawn on Highline's and, since lot 4
+// (2026-12-20), Tranquility's territories alone,
 // never twice in a row, saved, and its armies, budgets and stars.
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../../shared/kit';
@@ -15,7 +16,10 @@ import { ENEMY_BUDGETS, ENEMY_RANKS, KINDS, PLAYER_BUDGET, SQUAD_RANK } from './
 const offering = (c: Conquest, id: string): Conquest => ({ ...c, offered: [id] });
 const highline = TERRITORIES.filter(t => t.region == 'highline').map(t => t.id);
 const lesser = highline.filter(id => id != CAPITAL[ROLE.MARINE]);
-const elsewhere = TERRITORIES.filter(t => t.region != 'highline').map(t => t.id);
+const moon = TERRITORIES.filter(t => t.region == 'tranquility').map(t => t.id);
+const elsewhere = TERRITORIES.filter(t => t.region != 'highline' && t.region != 'tranquility').map(
+  t => t.id,
+);
 
 /** A conquest of `role` fighting `pending`, the territory set to its owner. */
 const fighting = (role: number, pending: Pending, owner: number): Conquest => {
@@ -30,8 +34,10 @@ const fighting = (role: number, pending: Pending, owner: number): Conquest => {
 };
 
 describe('conquest offensive', () => {
-  it('may be drawn on Highline territories alone', () => {
+  it('may be drawn on Highline and Tranquility territories alone', () => {
     expect(highline.every(offensiveOn)).toBe(true);
+    expect(moon.length).toBeGreaterThan(0);
+    expect(moon.every(offensiveOn)).toBe(true);
     expect(elsewhere.some(offensiveOn)).toBe(false);
     for (const pool of [POOLS.rival, POOLS.counter]) {
       const on = new Set<string>();

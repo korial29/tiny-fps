@@ -18,6 +18,7 @@ import {
   TOP_UP_AT,
 } from './data';
 import type { Kinds } from './data';
+import { openAt, openZone } from './zone';
 import { rebuyOf } from './force';
 import type { Point } from './points';
 
@@ -81,11 +82,23 @@ export const dropOf = (
   due: now + DROP_DELAY * hz,
 });
 
+const zones = new WeakMap<World, Vec3[]>();
+
 /**
  * Each side's landing zone: LANDING metres from its base toward the other's, on the nav's floor,
- * so that the two lie mirrored on a mirrored map.
+ * so that the two lie mirrored on a mirrored map; where that spot has a roof over it (Tranquility's
+ * base in its dome, lot 4, 2026-12-20), the nearest level floor under open sky out toward the
+ * other base (zone.ts). Found once a world.
  */
 export const landingOf = (w: World, team: number): Vec3 => {
+  let known = zones.get(w);
+  if (!known) {
+    zones.set(w, (known = []));
+  }
+  const had = known[team];
+  if (had) {
+    return [...had];
+  }
   const [mine, theirs] = [w.def.teams[team].base, w.def.teams[1 - team].base];
   const d = Math.hypot(theirs[0] - mine[0], theirs[2] - mine[2]) || 1;
   const v: Vec3 = [
@@ -93,7 +106,13 @@ export const landingOf = (w: World, team: number): Vec3 => {
     mine[1],
     mine[2] + ((theirs[2] - mine[2]) * LANDING) / d,
   ];
-  return ashore(navOf(w), w, v) ?? v;
+  let at = ashore(navOf(w), w, v) ?? v;
+  if (!openAt(w, at[0], at[1], at[2], 1)) {
+    const open = openZone(w, mine, theirs);
+    at = open ? (ashore(navOf(w), w, open) ?? open) : at;
+  }
+  known[team] = at;
+  return [...at];
 };
 
 /**

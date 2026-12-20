@@ -3,10 +3,11 @@
 import { ROLE } from '../../../shared/kit';
 
 /**
- * The regions whose territories may draw the offensive (data.ts POOLS): Highline alone for now, the
- * map the tactics were built on (the user, 2026-12-20).
+ * The regions whose territories may draw the offensive (data.ts POOLS): Highline, the map the
+ * tactics were built on (the user, 2026-12-20), and Tranquility, whose buildings stand on slabs
+ * over its crater (lot 4, 2026-12-20, the main session: demo/rts/buildings/site/relief.ts).
  */
-export const OFFENSIVE_REGIONS: ReadonlySet<string> = new Set(['highline']);
+export const OFFENSIVE_REGIONS: ReadonlySet<string> = new Set(['highline', 'tranquility']);
 
 /**
  * The player's requisition budget (the user, 2026-12-20): BASE, RANK more for each rank of his

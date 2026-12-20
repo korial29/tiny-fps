@@ -130,7 +130,9 @@ const build = (w: World, climbs: boolean): Nav => {
       }
     }
   }
-  if (w.def === MOON || w.def === MOON_SURVIVAL) {
+  // A definition built on the moon's own (WorldDef.of: the tactics' with its buildings) is the moon's too.
+  const own = ownOf(w.def);
+  if (own === MOON || own === MOON_SURVIVAL) {
     // A rectangle across the rille's middle line, within one of them.
     polys.forEach(({ q }, i) => {
       const a = ACROSS.find(([x0, x1]) => q[0] < x1 && q[2] > x0 && q[1] < 140 && q[3] > 140);

@@ -2,11 +2,13 @@
 // its brushes, its route legs and its pick-ups, and the props it may take the place of. Pure, no
 // DOM.
 import { end } from '../../../../src/shared/nav/crossings';
+import { ground } from '../../../../src/shared/relief';
 import type { Leg } from '../../../../src/shared/routes/legs';
 import { atPoint, bodyTop, build, near } from '../../../../src/shared/world';
 import type { Brush, World, WorldDef } from '../../../../src/shared/world';
 import type { Box } from '../data';
 import { PROP_H, PROP_SIDE, SITE_ITEM, SITE_LANE } from './data';
+import { moonJumps } from './moon';
 import { formOf, grown } from './place';
 import type { Placed } from './place';
 
@@ -15,9 +17,13 @@ type Vec3 = [number, number, number];
 /** The racks of a team (TeamDef) that may move out of a building's way, each with its twin. */
 export const RACKS = ['rack', 'blade', 'rail', 'rifle', 'flak', 'rocket'] as const;
 
-/** The highest top over (x, z) that is not above `y` (the floor a body there stands on), or -Infinity. */
+/**
+ * The highest top over (x, z) that is not above `y` (the floor a body there stands on), the
+ * relief's ground too (none on Highline), or -Infinity.
+ */
 const floorUnder = (w: World, x: number, z: number, y = Infinity): number => {
-  let top = -Infinity;
+  const g = ground(w, x, z);
+  let top = g <= y + 1e-3 ? g : -Infinity;
   for (const k of atPoint(w, x, z)) {
     const b = w.def.brushes[k];
     if (b.min[0] <= x && x <= b.max[0] && b.min[2] <= z && z <= b.max[2]) {
@@ -104,7 +110,11 @@ export const segOff = (r: Box, a: Vec3, b: Vec3): number => {
  */
 const lanesOf = (def: WorldDef, w: World): [Vec3, Vec3][] => {
   const out: [Vec3, Vec3][] = [];
-  for (const { from, legs } of [...(def.routes ?? []).flat(), ...(def.jumps ?? [])]) {
+  for (const { from, legs } of [
+    ...(def.routes ?? []).flat(),
+    ...(def.jumps ?? []),
+    ...moonJumps(def),
+  ]) {
     let at = from;
     for (const [k, l] of (legs as Leg[]).entries()) {
       const to = end(l);
@@ -137,6 +147,11 @@ export interface Ground {
   fixed: Vec3[];
   /** The brushes a building may take the place of (propsOf()), each with its group. */
   props: Map<number, number[]>;
+  /**
+   * On a map with relief (relief.ts): its parked rovers. Its pick-ups and racks stand where they
+   * are (`fixed`, `picks` empty), and no prop goes.
+   */
+  rovers: Vec3[];
 }
 
 const touch = (a: Brush, b: Brush) =>
@@ -195,22 +210,28 @@ const propsOf = (w: World, lanes: [Vec3, Vec3][]): Map<number, number[]> => {
 
 export const groundOf = (def: WorldDef, w = build(def)): Ground => {
   const lanes = lanesOf(def, w);
-  return {
-    w,
-    lanes,
-    props: propsOf(w, lanes),
-    picks: [
-      ...(def.packs ?? []),
-      ...(def.ammo ?? []),
-      ...(def.cells ?? []),
-      ...(def.vests ?? []),
-      ...def.teams.flatMap(t => RACKS.flatMap(k => (t[k] ? [t[k]] : []))),
-    ],
-    fixed: [
-      ...(def.plates ?? []),
-      ...def.teams.flatMap(t => [t.base, ...t.spawns.map(([x, y, z]): Vec3 => [x, y, z])]),
-    ],
-  };
+  const picks: Vec3[] = [
+    ...(def.packs ?? []),
+    ...(def.ammo ?? []),
+    ...(def.cells ?? []),
+    ...(def.vests ?? []),
+    ...def.teams.flatMap(t => RACKS.flatMap(k => (t[k] ? [t[k]] : []))),
+  ];
+  const fixed: Vec3[] = [
+    ...(def.plates ?? []),
+    ...def.teams.flatMap(t => [t.base, ...t.spawns.map(([x, y, z]): Vec3 => [x, y, z])]),
+  ];
+  if (def.relief) {
+    return {
+      w,
+      lanes,
+      props: new Map(),
+      picks: [],
+      fixed: [...fixed, ...picks, ...(def.furies ?? [])],
+      rovers: (def.rovers ?? []).map(([x, y, z]): Vec3 => [x, y, z]),
+    };
+  }
+  return { w, lanes, props: propsOf(w, lanes), picks, fixed, rovers: [] };
 };
 
 /** The props (Ground.props) building `i` takes the place of where `p` puts it, with their groups. */

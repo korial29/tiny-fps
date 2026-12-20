@@ -11,12 +11,12 @@ const over = (at, h, deg = 50) =>
   free([at[0], at[1] + h, at[2] + h / Math.tan((deg * Math.PI) / 180)], at);
 /**
  * Red's ship, set down as dropship/land.ts places it for red's landing zone (32, 26, 218): 10 m
- * west of it, nose to -x, ramp toward the spot. Blue's comes down on the pad (C), where no level
- * spot 10 m off takes it: it sets down on the deck.
+ * west of it, nose to -x, ramp toward the spot. Blue's sets down on the pad's (C) deck, nose to -z,
+ * its ramp onto the deck's north steps where the squad comes out (land.ts dropLanding()).
  */
 const RED = [22, 26, 218];
 const MID = [27, 26, 218];
-const PAD = [51, 22.1, 66];
+const PAD = [51, 22.1, 65];
 
 export const dropCams = {
   'rts-lz': over(MID, 28),
@@ -31,7 +31,7 @@ const page = t => ({
   ...rts.page,
   ships: [
     { at: RED, team: 0, yaw: Math.PI / 2, t },
-    { at: PAD, team: 1, yaw: -Math.PI, t: t - 2.4 },
+    { at: PAD, team: 1, yaw: 0, t },
   ],
 });
 

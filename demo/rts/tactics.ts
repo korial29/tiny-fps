@@ -27,7 +27,8 @@ import { capture, majority, pointsOf, winnerOf } from './points';
 import type { Point } from './points';
 import { coverFor } from './cover';
 import { seenBy } from './fog';
-import { formationSlots, nextFormation } from './formation';
+import { dropLanding } from './dropship/land';
+import { nextFormation } from './formation';
 import { centreOf, ordersOf, squadsOf, staged } from './squads';
 import { costOf, dropOf, holds, incomeOf, landsAt } from './reinforce';
 import type { Bonus, Drop } from './reinforce';
@@ -313,7 +314,8 @@ export const createTactics = (room: Room, map: string) => {
     drops = drops.filter(d => d.due > ticks);
     for (const d of due) {
       const sq = squads.find(q => q.team === d.team && q.n === d.n);
-      const places = formationSlots(room.world, d.at, 0, 'spread', d.ids.length);
+      // Out of the dropship at the ramp's foot (dropship/land.ts), never under its hull.
+      const places = dropLanding(room.world, d.at, d.team).places;
       d.ids.forEach((id, k) => {
         const p = byId.get(id);
         if (!p || alive(id)) {

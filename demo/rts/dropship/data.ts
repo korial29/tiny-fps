@@ -96,3 +96,5 @@ export const FLIGHT = {
  * land.ts), and how far its skids' floor may step (metres) for it to set down there.
  */
 export const [BEHIND, LEVEL_TO] = [10, 0.25];
+/** How far past the ramp's lip the squad's first pair stands (land.ts). */
+export const FOOT_OUT = 0.8;

@@ -6,7 +6,6 @@ import type { Conquest } from '../../../src/client/conquest/types';
 import { BOSS_TIME, WAVES } from '../../../src/shared/boss/data';
 import { ARENAS } from '../../../src/shared/maps';
 import { modeName } from '../../modes';
-import { bonusesOf } from '../briefing';
 import { LAUGH_TEXT, PALACE_ADVICE, PALACE_STAKE } from '../story';
 
 export interface PalaceBriefing {
@@ -15,7 +14,10 @@ export interface PalaceBriefing {
   mode: string;
   foe: string;
   bots: string;
-  /** The words in the band, in order: the laugh after a defeat, the advisor, the goal, the stake, the bonuses. */
+  /**
+   * The words in the band, short enough to fit unscrolled: the advisor, the goal and the stake; after
+   * a defeat the laugh, the advisor and the goal. No region bonuses: every one is held by now.
+   */
   lines: string[];
   /** A defeat came before: the screen offers Retry. */
   retry: boolean;
@@ -35,13 +37,9 @@ export const palaceBriefingOf = (c: Conquest): PalaceBriefing => {
     mode: modeName('boss'),
     foe: 'The Dictator and his guards',
     bots: `You and ${mates} ${FACTION_NAMES[c.role]} mates`,
-    lines: [
-      ...(retry ? [LAUGH_TEXT] : []),
-      PALACE_ADVICE[c.role],
-      PALACE_GOAL,
-      PALACE_STAKE,
-      bonusesOf(c),
-    ],
+    lines: retry
+      ? [LAUGH_TEXT, PALACE_ADVICE[c.role], PALACE_GOAL]
+      : [PALACE_ADVICE[c.role], PALACE_GOAL, PALACE_STAKE],
     retry,
   };
 };

@@ -55,6 +55,23 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
   lost: [STANDS],
   // The light through the gates, and the throne room beyond.
   palace: [{ kind: 'pulse', x: 150, y: 0, w: 180, h: 180 }],
+  // The victories (scripts/art/conquest/victory_*.py, 2026-12-20). The Terran's: the crowd on its
+  // feet in both stands, the pylons' flames and the gold of the empty throne.
+  'victory-terran': [
+    { kind: 'crowd', x: 0, y: 70, w: 74, h: 64, sample: { x: 2, y: 80, w: 30, h: 40 } },
+    { kind: 'crowd', x: 396, y: 76, w: 84, h: 62, sample: { x: 448, y: 84, w: 30, h: 40 } },
+    { kind: 'flicker', x: 94, y: 0, w: 22, h: 22 },
+    { kind: 'flicker', x: 364, y: 0, w: 22, h: 22 },
+    { kind: 'glow', x: 190, y: 0, w: 100, h: 120 },
+  ],
+  // The Hyoko's: the light of the great column breathing, slow, in the silence.
+  'victory-hyoko': [{ kind: 'pulse', x: 360, y: 0, w: 70, h: 180 }],
+  // The Krigare's: the gilded columns flickering in the fires on either side of the throne.
+  'victory-krigare': [
+    { kind: 'flicker', x: 0, y: 0, w: 70, h: 180 },
+    { kind: 'flicker', x: 410, y: 0, w: 70, h: 180 },
+    { kind: 'glow', x: 130, y: 0, w: 220, h: 160 },
+  ],
 };
 
 /** How strong each kind moves: a brightness swing of this share either way. */

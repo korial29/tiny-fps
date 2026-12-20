@@ -21,6 +21,10 @@ const LOADERS = {
   'briefing-raid': () => import('./briefing-raid'),
   'conquest-lost': () => import('./conquest-lost'),
   'the-palace': () => import('./the-palace'),
+  // The Dictator beaten in his palace, one a faction (2026-12-20).
+  'victory-terran': () => import('./victory-terran'),
+  'victory-hyoko': () => import('./victory-hyoko'),
+  'victory-krigare': () => import('./victory-krigare'),
 };
 
 export type StoryName = keyof typeof LOADERS;

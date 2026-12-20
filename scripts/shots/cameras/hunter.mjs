@@ -11,6 +11,9 @@ export default {
     fplow: { fp: { pitch: -0.7, fov: 70 } },
     // Square on, waist to over his head: the posed Krigare advisor (scene wartable, 2026-12-16).
     wartable: { orbit: { away: 4, fov: 17, deg: 0, eye: 1.75, at: 1.75 } },
+    // Head to boots and the raised fist over him, seated (pin seated): the Krigare chief on the
+    // throne of the conquest's victory (scripts/art/conquest/victory_krigare.py, 2026-12-20).
+    throne: { orbit: { away: 8, fov: 22, deg: 0, eye: 1.4, at: 1.25 } },
   },
   // No overhead scene: his camera is framed on a standing hunter (eye 1.2 m), so a ledge hang's raised
   // arms leave the frame (rendered 2026-12-11: elbows bent beside the head).

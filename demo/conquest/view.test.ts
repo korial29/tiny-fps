@@ -36,7 +36,13 @@ describe('viewOf', () => {
     expect(viewOf('map', won)).toBe('done');
   });
 
+  it('shows the victory over the Dictator only for a won conquest, when asked (2026-12-20)', () => {
+    expect(viewOf('victory', { ...c, phase: 'done' })).toBe('victory');
+    expect(viewOf('victory', { ...c, phase: 'over' })).toBe('over');
+    expect(viewOf('victory', c)).toBe('map');
+  });
+
   it('titles every screen', () => {
-    expect(Object.keys(TITLE)).toHaveLength(7);
+    expect(Object.keys(TITLE)).toHaveLength(8);
   });
 });

@@ -3,7 +3,7 @@
 import { done, over } from '../../src/client/conquest/state';
 import type { Conquest } from '../../src/client/conquest/types';
 
-export type View = 'level' | 'faction' | 'intro' | 'map' | 'briefing' | 'over' | 'done';
+export type View = 'level' | 'faction' | 'intro' | 'map' | 'briefing' | 'over' | 'done' | 'victory';
 
 export interface Drafts {
   /** The bot level is picked: the faction screen may show. */
@@ -15,8 +15,10 @@ export interface Drafts {
 /**
  * The screen to show for `want`. With no conquest saved, only its start shows: the level, then
  * the faction once a level is picked. With one, the level and the faction are final, so Back onto
- * them shows the map; a lost conquest shows its end, a won one its own; the briefing shows only
- * with a match waiting (a defence saved, or an attack just picked).
+ * them shows the map; a lost conquest shows its end, a won one its own (the palace opening, or
+ * the faction's victory over the Dictator when asked for: the boss match is not yet hooked to the
+ * flow, 2026-12-20); the briefing shows only with a match waiting (a defence saved, or an attack
+ * just picked).
  */
 export const viewOf = (want: View, c: Conquest | undefined, drafts: Drafts = {}): View => {
   if (!c) {
@@ -26,7 +28,7 @@ export const viewOf = (want: View, c: Conquest | undefined, drafts: Drafts = {})
     return 'over';
   }
   if (done(c)) {
-    return 'done';
+    return want == 'victory' ? 'victory' : 'done';
   }
   if (want == 'briefing') {
     return c.phase == 'fight' || drafts.attack ? 'briefing' : 'map';
@@ -42,4 +44,5 @@ export const TITLE: Record<View, string> = {
   briefing: 'Briefing',
   over: 'Conquest lost',
   done: 'The planet is yours',
+  victory: 'The Dictator has fallen',
 };

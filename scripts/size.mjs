@@ -290,7 +290,10 @@ const LAZY = {
   // asking, the user's rule of 2026-12-10, 2026-12-19); before 57,088 B.
   // 61,696 B: +2,304 B for the buggy's rounded hull, humps, seats and boxes (src/client/buggy/; 61,308 B measured in CI,
   // about 2.1 KB over master; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-19); before 59,392 B.
-  landfall: 71_168, // 71,168 B: +6,144 B for the landing's barge (client/assault/barge/; 70,722 B measured locally over 64,731 B; raised over 3 KB, the user's delegation for the landing project to the main session, 2026-12-20); before 65,024 B: +3,328 B for the landing's scenery (client/beachhead/; 64,731 B measured in CI over 61,696 B; raised over 3 KB, the user's delegation for the landing project, 2026-12-19); before 61,696 B:
+  // 72,192 B: +1,024 B for the Dictator's model (his armour's dark scratches in armor/data/plates.ts and the
+  // skin's shader land in a chunk Landfall's counts too; +662 B measured locally; raised without asking, the
+  // user's rule of 2026-12-19: no budget limit for the boss work); before 71,168 B.
+  landfall: 72_192, // 71,168 B: +6,144 B for the landing's barge (client/assault/barge/; 70,722 B measured locally over 64,731 B; raised over 3 KB, the user's delegation for the landing project to the main session, 2026-12-20); before 65,024 B: +3,328 B for the landing's scenery (client/beachhead/; 64,731 B measured in CI over 61,696 B; raised over 3 KB, the user's delegation for the landing project, 2026-12-19); before 61,696 B:
   // Seraphfall's sculpture (seraph/, render/scenery/decor.ts decor()): the angel over the map's ghost brushes.
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built, 11,361 B
   // with the underwing, the curtain and the stair's collars (polish pass 2, 2026-12-01).
@@ -449,7 +452,10 @@ const LAZY = {
   // 162,816 B.
   // 163,584 B: +512 B for the landing's shell fire (163,161 B measured locally; raised under 3 KB, 2026-12-20); before 163,072 B.
   // 164,864 B: +1,280 B for the laser gun's first-person gloves and gunner pose (164,474 B measured locally; raised under 3 KB, 2026-12-20).
-  weapons: 164_864,
+  // 171,776 B: +6,912 B for the Dictator's model (dictator/: collar, mantle, belt, coat tails, beard, throne and
+  // seated laugh; +6,828 B measured locally; raised without asking, the user's rule of 2026-12-19: no budget
+  // limit for the boss work); before 164,864 B.
+  weapons: 171_776,
   // Survival's crawlers and zombies (survival/survival.ts, loaded by survival/kit.ts for that game
   // alone; the user, 2026-12-13: their own chunk, of about 13 KB). 14,336 B: 13,864 B as first built,
   // room left for CI's 300 B.

@@ -64,7 +64,7 @@ export interface Fill {
     tracer: Tracer | undefined,
     rovers: Rover[],
     self: PlayerState | undefined,
-    more: ((v: Out) => void) | undefined,
+    more: ((v: Out, pieces: Pieces) => void) | undefined,
     now: number,
     dt: number,
     prints: Prints | undefined,
@@ -170,7 +170,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       ctf?.vests?.forEach(at => vest(v, at, now, pieces));
       ctf?.furies?.forEach(at => fury(v, at, now));
       ctf?.plates?.forEach(at => plate(v, at, now, pieces));
-      more?.(v);
+      more?.(v, pieces);
       // The rovers, then the ships: of each kind the first half of the map's are red's, the others
       // blue's. The wheels turn by the way the rover went along its nose since the last frame.
       const cars = rovers.filter(r => !r.ship);

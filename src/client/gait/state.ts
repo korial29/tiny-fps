@@ -1,3 +1,4 @@
+import type { Seat as GunSeat } from '../../shared/assault/types';
 import type { PlayerState } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, RESTS, rest } from '../rig';
@@ -81,6 +82,12 @@ export interface State {
   swimPh: number;
   swimRow: number[];
   sat: Seat | undefined;
+  /**
+   * At a bunker's gun (PlayerState.gun, assault/gun/rider.ts): its pivot and the cradle's yaw and
+   * pitch as last seen, and how far the pose has gone onto it (0 to 1).
+   */
+  gun: { seat: GunSeat; yaw: number; pitch: number } | undefined;
+  mount: number;
   armed: boolean;
   how: number;
   dead: number;
@@ -174,6 +181,8 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
   const swimRow = MOVES[MOVE.SWIM].slice();
   /** The seat he rides in, and whether a weapon keeps his right hand. */
   const sat: Seat | undefined = undefined;
+  const gun: State['gun'] = undefined;
+  const mount = 0;
   const armed = false;
   /**
    * Down shot or struck: the FALL (0 otherwise), the seconds since, its side (shot: 1 thrown face
@@ -237,6 +246,8 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
     swimPh,
     swimRow,
     sat,
+    gun,
+    mount,
     armed,
     how,
     dead,

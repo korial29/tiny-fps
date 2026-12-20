@@ -57,6 +57,12 @@ export type Fly = {
   sail?: boolean;
   /** The camera rides barge [lane, slot]: `eye` and `at` as at `landing`, carried with the slot. */
   ride?: [number, number];
+  /**
+   * The gun of the landing's bunker `k` (demo/shots-gun.ts): turned `aim` degrees off its seat (yaw
+   * to the left, pitch up), `heat` (0 to 1) of the way to overheating; manned by the page's runner
+   * when `man`, his own eyes on it for an `fp` camera.
+   */
+  gun?: { k: number; aim?: [number, number]; heat?: number; man?: boolean };
 };
 export type Config = {
   map?: string;

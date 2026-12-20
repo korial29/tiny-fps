@@ -1,3 +1,4 @@
+import type { Pieces } from './store';
 import type { Choice, PlayerState, Rover } from '../../shared/types';
 import type { Body } from '../body/types';
 import type { Tracer } from '../beams';
@@ -131,8 +132,11 @@ export interface Renderer {
     rovers?: Rover[],
     /** The own player when the camera is not in his head (seated in a rover): drawn whole, like the others. */
     self?: PlayerState,
-    /** Adds what else moves in the map (the doors): drawn lit, casting shadows, with the other players. */
-    more?: (v: Out) => void,
+    /**
+     * Adds what else moves in the map (the doors): drawn lit, casting shadows, with the other
+     * players; rigid parts may go as `pieces` of the store (store.ts) instead of vertices.
+     */
+    more?: (v: Out, pieces: Pieces) => void,
     view?: FrameView,
   ): boolean;
   /** A world point on screen as of the last frame, in [0, 1] from the top left. */

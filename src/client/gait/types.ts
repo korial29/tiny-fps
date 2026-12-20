@@ -46,6 +46,8 @@ export interface Gait {
   readonly land: Readonly<Land>;
   /** The vault under way, if any (vault.ts): one object, rewritten each frame. */
   readonly vault: Readonly<Vault>;
+  /** How far the pose is on a bunker's gun, its hands on the grips (0 to 1; PlayerState.gun). */
+  readonly mount: number;
   /** The ledge's grab, hang and climb (ledge.ts): one object, rewritten each frame. */
   readonly ledge: Readonly<Ledge>;
   /** A bump's stagger on his feet (stagger.ts): one object, rewritten each frame. */

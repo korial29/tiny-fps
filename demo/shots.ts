@@ -68,6 +68,7 @@ import { RANK_MAX } from '../src/shared/rank/data';
 import { pinOf } from './shots-pins';
 import { TICK_HZ } from '../src/shared/constants/core';
 import { bargeSpot, phaseOf } from '../src/shared/assault';
+import { createGunShots } from './shots-gun';
 import { eyeHeight, move as physics } from '../src/shared/physics';
 import { onWire } from '../src/shared/protocol/input';
 import { step as weapon } from '../src/shared/gun';
@@ -155,6 +156,8 @@ const mapDef =
             : MAPS[mapKey];
 const world = played ? withKit(yard, mapDef) : build(mapDef);
 const rd = createRenderer(canvas, world, await decor(world.def));
+/** The landing's bunker guns (Fly.gun), on a map with its places. */
+const guns = world.def.assault && createGunShots(world);
 if (cfg.pixel) {
   // In place before the page says it is ready. A tree from before the mode has no such call.
   await (rd as Partial<typeof rd>).pixel?.(true);
@@ -568,13 +571,21 @@ const step = (cam: Cam & Fly) => {
     if (!own) {
       throw new Error('reset() makes his body');
     }
-    own.update(me, dt, feel.kick, w / h);
+    // Manning a bunker's gun (Fly.gun): his body round it, his eye behind its slot.
+    const manned = cam.gun?.man && guns ? cam.gun : undefined;
+    if (manned) {
+      guns!.seat(me, manned);
+    }
+    own.update(manned ? guns!.drawn(me, manned) : me, dt, feel.kick, w / h);
     eye = [me.x, me.y + eyeHeight(me), me.z];
     if (cam.fp.turn) {
       turning();
     }
     look = me.yaw + turnedYaw;
     pitch = cam.fp.pitch + turnedPitch;
+    if (manned) {
+      [eye, look, pitch] = guns!.eye(manned);
+    }
     fov = cam.fp.fov;
     // The hands' inertia as a match draws it (Effects.hand), unless turned off for a still reference.
     if (cam.fp.sway !== false) {
@@ -624,6 +635,9 @@ const step = (cam: Cam & Fly) => {
     ];
     outside = kill.k > 0.2;
   } else if ('eye' in cam) {
+    if (cam.gun?.man && me && guns) {
+      guns.seat(me, cam.gun);
+    }
     // Aboard a barge (Fly.ride): the eye goes with its slot, `eye` and `at` as at its round tick.
     const rode = cam.ride ? landingOf(cam) : undefined;
     const deck = rode !== undefined && world.def.assault;
@@ -678,7 +692,12 @@ const step = (cam: Cam & Fly) => {
     eye,
     look,
     pitch,
-    [...(me && !first ? [me] : []), ...(foe ? [foe] : []), ...leech(), ...riser()],
+    [
+      ...(me && !first ? [cam.gun?.man && guns ? guns.drawn(me, cam.gun) : me] : []),
+      ...(foe ? [foe] : []),
+      ...leech(),
+      ...riser(),
+    ],
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
     cfg.zap ? tracer.lights() : [],
@@ -688,7 +707,7 @@ const step = (cam: Cam & Fly) => {
     cam.fly && me ? (flying(cam.fly) as never) : cfg.zap ? tracer : sparks,
     cfg.park ? park(world) : undefined,
     undefined,
-    undefined,
+    cam.gun && guns ? guns.more(cam.gun, () => eye, me) : undefined,
     { width: w, height: h, now },
   );
   if (champion && foe) {

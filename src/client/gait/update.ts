@@ -39,6 +39,7 @@ import { vaultOn } from './vault';
 import { ledgeOn, standing } from './ledge';
 import type { World } from '../../shared/world';
 import type { State } from './state';
+import { MOUNT_RATE } from './data/gun';
 import { BACK_TD, BACK_TO, BULGE, KEEP_SIDE, LATERAL, PULL, STRAFE_GAP } from './data/moves';
 
 const WIDE_REACH = LATERAL * LATERAL - 1;
@@ -168,6 +169,12 @@ export const update = (
   set(W + 2 * MOVE.CLING, +cling, 12);
   set(W + 2 * MOVE.SWIM, +(p.mode == MODE.SWIM), 8);
   me.sat = rides ? (seat ?? { yaw: p.yaw, pitch: 0, roll: 0, steer: 0, s: 1 }) : me.sat;
+  // On a bunker's gun (as drawn, assault/gun/rider.ts): the hands go onto its grips (reach.ts).
+  const post = p.gun === undefined ? undefined : world?.def.assault?.bunkers[p.gun]?.gun;
+  me.mount = me.fresh
+    ? +!!post
+    : me.mount + (+!!post - me.mount) * (1 - Math.exp(-dt * MOUNT_RATE));
+  me.gun = post ? { seat: post, yaw: p.yaw, pitch: p.pitch } : me.mount > 0.01 ? me.gun : undefined;
   me.armed =
     !p.fists &&
     (p.ammo >= 0 || !!p.railed || !!p.rifled || !!p.flaked || !!p.rocketed || !!p.wield);

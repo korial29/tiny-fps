@@ -1,4 +1,5 @@
 import { EXEC } from '../../../shared/constants/health';
+import { arc } from '../../../shared/assault/gun';
 import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
 import { kindOf } from '../../survival/crawler/kin';
@@ -21,7 +22,20 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const { eye, rovers, driving, dt, me, others } = fr;
   // The camera moves for the eye only: the inputs keep sending the real height and angles. A
   // cut's twist turns the drawn view a little with the body.
-  const cam: [number, number, number] = [eye[0], eye[1] + fx.dy, eye[2]];
+  // At a bunker's gun the look stops at its arc, as the host holds the gun's, and the eye rides with
+  // the cradle behind the shield's slot (assault/gun/rider.ts).
+  const held = s.predictor.gunning();
+  const seat = held && s.world.def.assault?.bunkers[held.k]?.gun;
+  if (seat) {
+    // By the clamp's own turn: the look's yaw is not wrapped (a wrap would flick the hands' sway).
+    const [yaw, pitch] = arc(seat, ctl.yaw, ctl.pitch);
+    ctl.yaw += Math.atan2(Math.sin(yaw - ctl.yaw), Math.cos(yaw - ctl.yaw));
+    ctl.pitch = pitch;
+  }
+  const rides = seat && s.guns?.eye(held, ctl.yaw, ctl.pitch);
+  const cam: [number, number, number] = rides
+    ? [rides[0], rides[1] + fx.dy, rides[2]]
+    : [eye[0], eye[1] + fx.dy, eye[2]];
   // At the wheel the camera leaves the head for the chase view, and comes back on the way out:
   // what shakes the head (the bob, the dips, the rolls) fades with the share of it.
   const shot = chase.frame(

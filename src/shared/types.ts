@@ -259,6 +259,11 @@ export interface PlayerState {
   vz: number;
   yaw: number;
   pitch: number;
+  /**
+   * The landing's bunker gun he holds (its index in AssaultDef.bunkers), on the client's drawn copy
+   * alone (client/assault/gun/rider.ts mounted()): never sent, never simulated.
+   */
+  gun?: number;
   /** On a floor, derived from mode (ground, slide, crouch): not sent. */
   ground: boolean;
   /** MODE, and the ticks spent in it (saturates at 255). */

@@ -35,6 +35,9 @@ export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0, own = false):
     get fidget() {
       return me.fid;
     },
+    get mount() {
+      return me.mount;
+    },
     get slid() {
       return clamp(me.sp[W + 2 * MOVE.SLIDE]);
     },

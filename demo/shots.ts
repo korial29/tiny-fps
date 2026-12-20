@@ -80,6 +80,7 @@ import { tumbling } from '../src/client/ninja/bomb/fuse';
 import { createRocketFx } from '../src/client/rocket/fx';
 import { createTracer } from '../src/client/beams';
 import { basis } from '../src/client/mesh';
+import type { Out } from '../src/client/verts';
 import { beam } from '../src/shared/rail';
 import { LINK_RAMP } from '../src/shared/tesla/link';
 import { LEHMER, lehmer } from '../src/shared/maths/rng';
@@ -155,6 +156,27 @@ const mapDef =
           : cfg.mode || cfg.seed !== undefined
             ? mapOf(mapKey, cfg.mode, cfg.seed)
             : MAPS[mapKey];
+/**
+ * The tactics demo's buildings (demo/rts/buildings/), with `rts` on Highline, where the tree has
+ * them (a ref from before draws the bare roofs): put into Highline's definition before its world.
+ */
+const [rtsBrushes] = Object.values(
+  import.meta.glob<{ installBuildings: (def: typeof mapDef) => () => void }>(
+    './rts/buildings/brushes.ts',
+    { eager: true },
+  ),
+);
+const [rtsMesh] = Object.values(
+  import.meta.glob<{ drawBuildings: (v: Out, owners: readonly number[]) => void }>(
+    './rts/buildings/mesh.ts',
+    { eager: true },
+  ),
+);
+if (cfg.rts && mapDef === MAPS.highline) {
+  rtsBrushes?.installBuildings(mapDef);
+}
+const rtsDraw =
+  cfg.rts && rtsMesh ? (v: Out) => rtsMesh.drawBuildings(v, cfg.owners ?? [0, -1, 1]) : undefined;
 const world = played ? withKit(yard, mapDef) : build(mapDef);
 const rd = createRenderer(canvas, world, await decor(world.def));
 /** The landing's bunker guns (Fly.gun), on a map with its places. */
@@ -719,7 +741,12 @@ const step = (cam: Cam & Fly) => {
     cam.fly && me ? (flying(cam.fly) as never) : cfg.zap ? tracer : sparks,
     cfg.park ? park(world) : undefined,
     undefined,
-    cam.gun && guns ? guns.more(cam.gun, () => eye, me) : undefined,
+    cam.gun && guns
+      ? (v, pieces) => {
+          guns.more(cam.gun, () => eye, me)(v, pieces);
+          rtsDraw?.(v);
+        }
+      : rtsDraw,
     { width: w, height: h, now },
   );
   if (champion && foe) {

@@ -1,4 +1,5 @@
 import type { PlayerState } from '../../../shared/types';
+import type { Out } from '../../verts';
 
 /**
  * A view a page puts in place of the game's camera, frame by frame: the demo's tactics camera over a
@@ -30,4 +31,9 @@ export const overview: {
    * prediction agree. Absent or undefined: the player's own.
    */
   drive?: () => { keys: number; yaw: number; pitch: number } | undefined;
+  /**
+   * The page's own pieces into each frame's vertices, in either view (the tactics demo's buildings
+   * on its control points, demo/rts/buildings/, 2026-12-20). Absent: nothing more.
+   */
+  draw?: (v: Out) => void;
 } = {};

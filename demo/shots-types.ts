@@ -72,6 +72,9 @@ export type Config = {
   palette?: number;
   /** The map's rovers and ships parked on their spawns and pads, as a match starts (rover/park.ts). */
   park?: boolean;
+  /** Highline with the tactics demo's buildings on its control points (demo/rts/buildings/), their lights in `owners`' colours (A, B, C; -1 nobody). */
+  rts?: boolean;
+  owners?: number[];
   mode?: GameMode;
   role?: string;
   body?: number;

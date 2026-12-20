@@ -1,6 +1,7 @@
 // The tactics camera's numbers (a proof of concept, 2026-12-19: does the engine draw a Ground
 // Control-like view of a match?). Heights are over the flags' mean height, the level the fights
 // keep to on every map (Highline's roofs stand 94 m over its street).
+import { PAD_AT, PLANT_AT, RELAY_AT } from './buildings/data';
 
 /** Metres over the fights' level: the closest and the farthest zoom, and the start. */
 export const [LOW, HIGH, START] = [15, 70, 40];
@@ -94,12 +95,11 @@ export const HELD_DOWN = 30;
 /**
  * The control points of each map, red's approach first (red's base is at Highline's high z): on
  * Highline the Midtown roofs before each tower, mirrored across z = 120, and the plaza's dais on the
- * centre line. A map not listed gets points between its bases (points.ts pointsOf()).
+ * centre line. A map not listed gets points between its bases (points.ts pointsOf()). Since lot 2
+ * (2026-12-20, the user: "a strategic building, not an empty roof") each of Highline's is a
+ * building (buildings/data.ts): A the radio relay, B the generator, C the landing pad, whose deck
+ * lifts C's middle 0.9 m over A's.
  */
 export const POINTS: Partial<Record<string, Vec3[]>> = {
-  highline: [
-    [48, 21.2, 174],
-    [44, 17.2, 120],
-    [48, 21.2, 66],
-  ],
+  highline: [RELAY_AT, PLANT_AT, PAD_AT],
 };

@@ -29,6 +29,7 @@ import reload from './reload.mjs';
 import reloadRifle from './reload-rifle.mjs';
 import reloadHunter from './reload-hunter.mjs';
 import rifle from './rifle.mjs';
+import rts from './rts.mjs';
 import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
 import tranquility from './tranquility.mjs';
@@ -52,6 +53,8 @@ export const TARGETS = {
   hunter,
   xeno,
   highline,
+  // The tactics demo's buildings on Highline's control points (demo/rts/buildings/).
+  rts,
   'highline-gen': highlineGen,
   'tranquility-gen': tranquilityGen,
   // The hand-made Tranquility from the generated one's cameras: the reference beside its seeds.

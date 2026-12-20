@@ -7,6 +7,7 @@ import { hullHud, titleOf } from '../hudwire';
 import { matchHud } from '../mission';
 import { zombieOf } from '../../survival/crawler/kin';
 import type { Frame, Match } from '../state';
+import { overview } from './overview';
 
 /**
  * The loading steps, then the scene on the canvas with what is drawn over it (the aim, the Hunter's
@@ -104,6 +105,8 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
         s.guns?.draw(v, pov, own ? [own, ...others] : others, s.match?.assault, pieces);
         // Its shell fire: the mark of the shell coming and the round's craters (assault/shells/).
         s.shells?.draw(v, pov, now);
+        // A page's own pieces (the tactics demo's buildings, overview.ts).
+        overview.draw?.(v);
       },
       { width, height, now: melee.clock(now), fury: !!me?.fury },
     );

@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { Room } from '../../src/shared/room';
 import { navOf, path } from '../../src/shared/nav';
 import { CAPTURE, WIN_HOLD } from './data';
-import { capture, majority, pointsOf, winnerOf } from './points';
+import { capture, inside, majority, pointsOf, winnerOf } from './points';
+import { installBuildings } from './buildings/brushes';
+import { MAPS } from '../../src/shared/maps';
 import type { Point, Runner } from './points';
 
 const at = (team: number, p: Point, down = 0): Runner => ({
@@ -19,14 +21,16 @@ const run = (points: Point[], runners: Runner[], seconds: number) => {
 };
 
 describe('control points', () => {
+  // The tactics page's Highline: its points are buildings (buildings/, lot 2, 2026-12-20).
+  const restore = installBuildings(MAPS.highline);
   const world = new Room({ map: 'highline' }).world;
+  afterAll(restore);
 
   it('puts Highline’s three points mirrored across z = 120, each reached on the nav from both spawns', () => {
     const points = pointsOf('highline', world);
     expect(points).toHaveLength(3);
     const [a, mid, b] = points.map(p => p.at);
     expect(a[0]).toBe(b[0]);
-    expect(a[1]).toBe(b[1]);
     expect(a[2] + b[2]).toBe(240);
     expect(mid[2]).toBe(120);
     const nav = navOf(world);
@@ -36,6 +40,8 @@ describe('control points', () => {
         const end = path(nav, world, [x, y, z], p.at).at(-1)!.to;
         expect(Math.hypot(end[0] - p.at[0], end[2] - p.at[2])).toBeLessThan(1);
         expect(Math.abs(end[1] - p.at[1])).toBeLessThan(0.5);
+        // Standing there counts as in the point: C's middle is on the pad's deck.
+        expect(inside(p, { team: 0, x: end[0], y: end[1], z: end[2], down: 0 })).toBe(true);
       }
     }
   });

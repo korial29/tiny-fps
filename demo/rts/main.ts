@@ -25,6 +25,8 @@ import type { Box, Rts } from './camera';
 import type { Overlay } from './marks';
 import { createControl } from './control';
 import { createVoices } from './voices';
+import { installBuildings } from './buildings/brushes';
+import { drawBuildings } from './buildings/mesh';
 import {
   BASES_MARGIN,
   FOG,
@@ -53,6 +55,12 @@ import type { Conn, SocketLike } from '../../src/shared/types';
 
 const q = new URLSearchParams(location.search);
 const map = mapKey(q.get('map') ?? undefined);
+// Highline's control points are buildings on this page alone (buildings/, lot 2, 2026-12-20): they
+// go into Highline's definition before the room and the game build their worlds from it, so the
+// host and the prediction collide with the same brushes; every other page keeps the map's own.
+if (map === 'highline') {
+  installBuildings(MAPS.highline);
+}
 const def = MAPS[map];
 /** The fights' level: the flags' mean height. */
 const level = (def.teams[0].base[1] + def.teams[1].base[1]) / 2;
@@ -106,6 +114,10 @@ overview.at = () => {
   const area = Math.max(SUN_AREA, SHADOW_SPAN * cam.h);
   return { pov, yaw, pitch, fov: FOV_ADD, at: [cam.x, cam.y, cam.z], area, fog: FOG };
 };
+// The buildings in either view, each point's lights in its holder's colour.
+if (map === 'highline') {
+  overview.draw = v => drawBuildings(v, tactics.points().map(p => p.owner));
+}
 // While the tactics view is on, the hero plays in his squad, driven by its bot.
 overview.drive = () => (view ? tactics.heroIntent() : undefined);
 

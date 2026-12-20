@@ -24,6 +24,11 @@ export interface Order {
   replan?: number;
   /** Crouched at its spot (behind cover lower than a man standing, demo/rts/cover.ts). */
   crouch?: boolean;
+  /**
+   * The high-ground bonus (bot/height/): standing HIGH_GROUND metres or more over the enemy it
+   * shoots at, its aim wanders less and it engages farther. Absent, none.
+   */
+  high?: boolean;
 }
 
 /** Whether an ordered bot's way is older than its order's `replan` and may be planned afresh. */

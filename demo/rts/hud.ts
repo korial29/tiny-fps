@@ -50,6 +50,8 @@ export interface Panel {
     /** What reinforcing it costs now (Infinity: nothing to buy), and its drop's seconds to land. */
     cost: number;
     coming?: number;
+    /** Most of its fighters up hold the high ground over their enemy (height.ts). */
+    high?: boolean;
   }[];
   /** Our side's reinforcement points. */
   bank: number;
@@ -71,7 +73,8 @@ export const panel = (el: HTMLElement, p: Panel | undefined) => {
   const rows = p.squads.map(
     (s, k) =>
       `<div class="${s.selected ? 'sel' : ''}">${k + 1} ${s.name.padEnd(7)} ${s.up}/${s.of} ` +
-      `${s.doing.padEnd(6)} ${s.aggressive ? 'agg' : 'def'} ${s.formation}${call(s, k)}</div>`,
+      `${s.doing.padEnd(6)} ${s.aggressive ? 'agg' : 'def'} ${s.formation}` +
+      `${s.high ? ' <span class="high">▲ high</span>' : ''}${call(s, k)}</div>`,
   );
   el.innerHTML =
     rows.join('') +

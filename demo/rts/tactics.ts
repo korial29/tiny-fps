@@ -26,6 +26,7 @@ import {
 import { capture, majority, pointsOf, winnerOf } from './points';
 import type { Point } from './points';
 import { coverFor } from './cover';
+import { holdsHigh } from './height';
 import { seenBy } from './fog';
 import { dropLanding } from './dropship/land';
 import { nextFormation } from './formation';
@@ -114,10 +115,30 @@ export const createTactics = (room: Room, map: string) => {
       const s: Squad = led
         ? { ...sq, command: { kind: 'follow', lead: hero! } }
         : { ...sq, command: staged(sq, alive, points, grouped) };
+      // Every order lends the high-ground bonus (src/shared/bot/height/, lot 4).
       for (const [id, o] of ordersOf(room.world, s, alive, led ? hero : undefined)) {
-        room.orders.set(id, o);
+        room.orders.set(id, { ...o, high: true });
       }
     }
+    lookHigh();
+  };
+
+  /** The squads most of whose fighters up hold the high ground over their enemy, at the last refresh. */
+  let high = new Set<Squad>();
+  const lookHigh = () => {
+    const foeOf = (id: number) =>
+      (id === hero && !possessed ? heroBot : byId.get(id)?.bot)?.view().foe ?? -1;
+    high = new Set(
+      squads.filter(sq =>
+        holdsHigh(
+          sq.ids.flatMap(id => {
+            const p = alive(id);
+            const q = p && alive(foeOf(id));
+            return p ? [{ y: p.y, ...(q ? { foeY: q.y } : {}) }] : [];
+          }),
+        ),
+      ),
+    );
   };
 
   /** Everyone up and placed afresh, the points neutral, the count at 0, every squad holding. */
@@ -561,6 +582,8 @@ export const createTactics = (room: Room, map: string) => {
     held: () => held,
     winner: () => winner,
     up: (sq: Squad) => sq.ids.filter(id => alive(id)).length,
+    /** Whether most of `sq`'s fighters up hold the high ground over their enemy (height.ts). */
+    high: (sq: Squad) => high.has(sq),
     /** Each side's fighters up. */
     sides: () => upNow,
     /** The match's end while the end screen shows, else undefined. */

@@ -257,6 +257,7 @@ const showPanel = () => {
               selected: s === sel,
               cost: tactics.priceOf(s),
               coming: tactics.drops().find(d => d.team === team && d.n === s.n)?.left,
+              high: tactics.high(s),
             })),
           bank: tactics.bank()[team],
         }

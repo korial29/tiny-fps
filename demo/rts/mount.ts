@@ -20,6 +20,7 @@ import { createPage } from './page';
 import { createPanels, createReadout } from './panels';
 import { createRequisition } from './requisition';
 import type { TacticsResult } from './result';
+import { drawTab, tabState } from './tab';
 import { installView } from './view';
 import { createVoices } from './voices';
 import { overview } from '../../src/client/play/frame/overview';
@@ -75,7 +76,17 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     }, 1000),
   );
   const marks = createMarks(page.marks, id => teams.get(id));
+  /** Whether the player has switched views once: the Tab button pulses till then (tab.ts). */
+  let switched = false;
+  /** The player's switch (Tab, the Tab button): never into a hero with no body (takeover.ts). */
   const toggle = () => {
+    if (view && tactics.heroStatus() !== 'up') {
+      return;
+    }
+    switched = true;
+    flip();
+  };
+  const flip = () => {
     view = !view;
     tactics.possess(!view);
     // The game lets go of what it held (input.ts release()), so the hero stops.
@@ -135,7 +146,30 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
   });
   const hooks = installView({ m, cam, on: () => view, control, marks });
   const show = createPanels({ page, m, control, on: () => view, requisition: req.isOpen });
-  timers.push(setInterval(show, 250));
+  /**
+   * Four times a second: the boards, the Tab button, and the hero's eyes left for the tactics view
+   * once his death view is over (takeover.ts: the takeover waits for it).
+   */
+  const tick = () => {
+    const status = tactics.heroStatus();
+    if (!view && (status === 'down' || status === 'none')) {
+      flip();
+    }
+    show();
+    const sq = tactics.squads().find(s => s.ids.includes(tactics.hero()!));
+    drawTab(
+      page.tab,
+      tabState({
+        shown: tactics.hero() !== undefined && !req.isOpen() && !tactics.result(),
+        tactics: view,
+        switched,
+        status,
+        sinceTakeover: tactics.sinceTakeover(),
+        squad: sq ? tactics.kindOf(sq).name : '',
+      }),
+    );
+  };
+  timers.push(setInterval(tick, 250));
   const readout = createReadout(page.info, map, cam, () => view);
   timers.push(setInterval(readout.tick, 1000));
 
@@ -214,7 +248,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     cam,
     box,
     set: (c: Partial<Rts>) => Object.assign(cam, c),
-    tactics: (on: boolean) => on !== view && toggle(),
+    tactics: (on: boolean) => on !== view && flip(),
     /** The tactics layer and the commander's input, for the picture script. */
     layer: tactics,
     control,

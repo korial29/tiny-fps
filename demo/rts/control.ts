@@ -91,6 +91,19 @@ export const createControl = (o: {
     }
     return false;
   };
+  /**
+   * The Tab button (tab.ts) under (x, y), CSS pixels: the views switched, as Tab does. It lets the
+   * mouse through too (our cursor is drawn, the lock may hold the system's).
+   */
+  const tabAt = (x: number, y: number): boolean => {
+    const el = document.getElementById('tab');
+    const r = el && !el.hidden && !el.classList.contains('off') && el.getBoundingClientRect();
+    if (r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+      o.toggle();
+      return true;
+    }
+    return false;
+  };
   const clamp = (x: number, y: number): [number, number] => [
     Math.max(0, Math.min(innerWidth - 1, x)),
     Math.max(0, Math.min(innerHeight - 1, y)),
@@ -286,9 +299,11 @@ export const createControl = (o: {
         }
         if (on() && type === 'mouseup' && press?.button === m.button) {
           const bought =
-            press.button === 0 && !press.drag ? buyAt(cur[0], cur[1], m.shiftKey) : false;
+            press.button === 0 && !press.drag
+              ? tabAt(cur[0], cur[1]) || buyAt(cur[0], cur[1], m.shiftKey)
+              : false;
           if (bought) {
-            // The panel's reinforcement button took the click.
+            // The Tab button or the panel's reinforcement button took the click.
           } else if (press.button === 0) {
             if (press.drag && drag) {
               selectBox(drag);

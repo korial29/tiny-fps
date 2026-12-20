@@ -1,6 +1,6 @@
 // The tactics page's own elements (moved out of demo/rts.html, 2026-12-20, so that any page may
 // mount the tactics, mount.ts): the game's box, the markers' canvas, the readout, the squads'
-// panel, the score bar and the end screen, with their styles. Each is fixed over the window; the
+// panel, the score bar, the end screen and the Tab button, with their styles. Each is fixed over the window; the
 // ids are the ones the controls look the panel up by (control.ts buyAt()).
 
 const STYLE = `
@@ -140,6 +140,35 @@ const STYLE = `
 #end .next {
   color: #9a968c;
 }
+#tab {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 5px 14px;
+  font: 12px monospace;
+  color: #e8e4da;
+  background: #14161cd0;
+  border: 1px solid #3a3d48;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#tab.blink {
+  animation: rts-tab-pulse 1s ease-in-out infinite;
+}
+#tab.off {
+  color: #6b6e78;
+  border-style: dashed;
+}
+@keyframes rts-tab-pulse {
+  50% {
+    color: #14161c;
+    background: #f2c94c;
+    border-color: #f2c94c;
+    box-shadow: 0 0 10px 2px #f2c94c88;
+  }
+}
 `;
 
 /** The page's elements, added to `host`, and their styles to the document's head. */
@@ -165,6 +194,8 @@ export const createPage = (host: HTMLElement) => {
     panel: el('div', 'panel', true),
     score: el('div', 'score', true),
     end: el('div', 'end', true),
+    /** The Tab button (tab.ts). */
+    tab: el('div', 'tab', true),
     /** Takes the elements and their styles away. */
     remove() {
       root.remove();

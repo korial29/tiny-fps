@@ -76,6 +76,8 @@ export const createControl = (o: {
   toggle: () => void;
   /** The squad `n` of class `role` acknowledges: a kind of line (voices.ts). */
   say?: (n: number, role: number, kind: OrderKind) => void;
+  /** The selection or an order changed: the consoles are drawn at once (mount.ts). */
+  changed?: () => void;
   /** The browser's own pointer lock (perf-probe.ts realLock), absent to keep the system's cursor. */
   lock?: { request: () => void; element: () => Element | null };
   /** Aborted, every listener and the pan's frame loop stop (mount.ts destroy()). */
@@ -116,7 +118,7 @@ export const createControl = (o: {
   const recruit = (kind: number, pad = false) => o.send({ t: 'recruit', kind, pad });
   /**
    * A click on the page's own (hits.ts) with `button`: a squad bought or reinforced (`shift`: on a
-   * flank), a squad selected (`shift`: with the others), an order of the menu; on the radar, the
+   * flank), a squad selected (`shift`: with the others), an order of the command bar; on the radar, the
    * camera goes there or, with the right button, the selected squads.
    */
   const act = (hit: Hit, button: number, shift: boolean) => {
@@ -199,6 +201,7 @@ export const createControl = (o: {
   const select = (squads: readonly Squad[]) => {
     selected = squads.filter(s => s.team === tactics.team()).sort((a, b) => a.n - b.n);
     acknowledge(SELECT);
+    o.changed?.();
   };
   /** Selects `sq` alone or, with `add`, with the others (one already in goes out); none clears. */
   const pick = (sq: Squad | undefined, add = false) => {
@@ -238,7 +241,7 @@ export const createControl = (o: {
       give(sq, { kind: 'move', at: floorNear(o.world, at, spots[k]), facing: yaw }),
     );
   };
-  /** The menu's order, or a key's, to every selected squad. */
+  /** The command bar's order, or a key's, to every selected squad. */
   const command = (order: MenuOrder) => {
     for (const sq of selected) {
       give(sq, order);
@@ -249,6 +252,7 @@ export const createControl = (o: {
     if (order.kind !== 'stance') {
       acknowledge(MOVE);
     }
+    o.changed?.();
   };
   /** The selected squads to `hit`, each a spot of its own (group.ts), facing `facing` or their way there. */
   const march = (hit: Vec3, facing?: number) => {
@@ -286,7 +290,7 @@ export const createControl = (o: {
     if (!view) {
       return { kind: 'arrow' };
     }
-    // No fighter nor ground behind the sidebar.
+    // No fighter nor ground behind the consoles.
     if (hitAt(x, y)) {
       return { kind: 'arrow' };
     }
@@ -414,7 +418,7 @@ export const createControl = (o: {
         if (on() && type === 'mousedown' && !press) {
           const hit = hitAt(cur[0], cur[1]);
           press = { x: cur[0], y: cur[1], button: m.button, drag: false, ...(hit ? { hit } : {}) };
-          // The sidebar answers the press; the Tab button its release, or the game would take it.
+          // The consoles answer the press; the Tab button its release, or the game would take it.
           if (hit && hit.kind !== 'tab') {
             act(hit, m.button, m.shiftKey);
           }
@@ -462,7 +466,7 @@ export const createControl = (o: {
       }
       hoverAt(cur[0], cur[1]);
       if (press?.hit) {
-        // Held on the radar, the camera follows; nothing else of the sidebar drags.
+        // Held on the radar, the camera follows; nothing else of the consoles drags.
         const hit = buttons & 1 && press.hit.kind === 'radar' && hitAt(cur[0], cur[1]);
         if (hit && hit.kind === 'radar') {
           act(hit, 0, false);
@@ -540,6 +544,8 @@ export const createControl = (o: {
         ? { ...ack, t: 1 - (ack.until - now) / (FLAG_TIME * 1000) }
         : undefined;
     },
+    /** Tells again of what our cursor is on: the consoles were drawn afresh. */
+    hover: () => on() && hoverAt(cur[0], cur[1]),
     /** Our cursor: where, and which. */
     cursor: (): { at: [number, number]; kind: CursorKind } => ({
       at: cur,

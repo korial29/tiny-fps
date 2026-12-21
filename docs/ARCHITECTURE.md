@@ -1276,11 +1276,13 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   controls and boards read. The host's side is the layer itself; a remote
   page's (`link/side.ts`) is made of the frames, the roster and the runners the
   game draws (`overview.runners`).
-- **Sidebar** (the user, 2026-12-21, after Dune 2000). The tactics view's right
-  side: `sidebar.ts` (points, a card for each kind to buy, our squads),
-  `commands.ts` (orders, stance and formations of every selected squad) and
-  `radar.ts` (the floors from above, painted once, then points, fighters seen,
-  drops and the camera's outline). It lets the mouse through: `hits.ts` finds
+- **Consoles** (the user, 2026-12-21, after Dune 2000 and the genre's own). On
+  the right the sidebar: `radar.ts` (the floors from above, painted once, then
+  points, fighters seen, drops and the camera's outline) and `sidebar.ts`
+  (points, a card for each kind to buy, our squads). At the bottom, while
+  squads are selected, the command bar, `commands.ts`: their orders, stance and
+  formations as icons. A part's words show on hover (`tip.ts`).
+  `skin.ts` holds their look and sizes. They let the mouse through: `hits.ts` finds
   the part under our drawn cursor and `control.ts` does it. Several squads sent
   to one spot stand side by side (`group.ts`).
 - **Room hooks.** `Room.view` (`room/view.ts` `TeamView`) sends each team its own

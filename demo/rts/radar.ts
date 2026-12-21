@@ -11,7 +11,7 @@ import type { View } from './marks';
 import { rayOf } from './pick';
 
 /** The radar's size, CSS pixels, and its canvas pixels to one of them. */
-export const [RADAR_W, RADAR_H] = [214, 190];
+export const [RADAR_W, RADAR_H] = [276, 292];
 const SCALE = 2;
 /** Metres under and over the fights' level that the shades span. */
 const [UNDER, OVER] = [14, 14];

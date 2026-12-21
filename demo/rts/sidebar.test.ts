@@ -4,17 +4,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Box, Rts } from './camera';
 import { createControl } from './control';
-import { hitAt } from './hits';
+import { hitAt, hoverAt } from './hits';
 import type { View } from './marks';
 import { RADAR_H, RADAR_W, fitOf, fromRadar, toRadar } from './radar';
 import { buildHtml, createSidebar, squadsHtml } from './sidebar';
 import type { Sidebar } from './sidebar';
 import type { TacticsText } from '../../src/shared/protocol/tactics';
+import type { Squad } from '../../src/shared/tactics/squads';
 import type { Tactics } from '../../src/shared/tactics/tactics';
 import type { World } from '../../src/shared/world';
 
 const squad: Sidebar['squads'][number] = {
   name: 'Scouts',
+  role: 1,
   up: 2,
   of: 3,
   doing: 'hold',
@@ -27,8 +29,8 @@ const shown = (bank: number, squads = 1): Sidebar => ({
   bank,
   income: 2,
   kinds: [
-    { name: 'Assault', role: 0, size: 4, cost: 80, price: squads < 4 ? 80 : Infinity },
-    { name: 'Heavy', role: 4, size: 4, cost: 110, price: squads < 4 ? 110 : Infinity },
+    { name: 'Assault', about: '', role: 0, size: 4, cost: 80, price: squads < 4 ? 80 : Infinity },
+    { name: 'Heavy', about: '', role: 4, size: 4, cost: 110, price: squads < 4 ? 110 : Infinity },
   ],
   squads: Array.from({ length: squads }, () => squad),
   selected: [],
@@ -50,11 +52,13 @@ describe('the sidebar', () => {
 
   it('tells a squad’s fighters, its reinforcement and its drop', () => {
     const s = shown(50);
-    expect(squadsHtml(s)).toContain('Reinforce 40');
-    expect(squadsHtml(s).match(/class="up"/g)).toHaveLength(2);
+    const html = (v: Sidebar) => squadsHtml(v, () => undefined);
+    expect(html(s)).toContain('>+40</b>');
+    expect(html(s).match(/class="up"/g)).toHaveLength(2);
+    expect(html(s).match(/class="slot"/g)).toHaveLength(3);
     const coming = { ...s, squads: [{ ...squad, up: 0, cost: Infinity, coming: 7.2 }] };
-    expect(squadsHtml(coming)).toContain('lands in 8 s');
-    expect(squadsHtml(coming)).not.toContain('data-buy');
+    expect(html(coming)).toContain('<span class="drop">8</span>');
+    expect(html(coming)).not.toContain('data-buy');
   });
 });
 
@@ -105,16 +109,25 @@ describe('a click on the sidebar', () => {
       );
     }
     document.body.innerHTML =
-      '<div class="rts-page"><div id="side"><canvas id="radar"></canvas><div></div><div></div><div></div></div></div>';
+      '<div class="rts-page"><div id="side"><canvas id="radar"></canvas><div></div><div></div></div><div id="bar"></div><div id="tip" hidden></div></div>';
     const root = document.querySelector<HTMLElement>('#side')!;
-    const [build, squads, menu] = root.querySelectorAll('div');
-    createSidebar({ root, build, squads, menu }, () => undefined)(shown(90));
+    const [build, squads] = root.querySelectorAll('div');
+    const held = { team: 0, n: 0, command: { kind: 'hold' } } as unknown as Squad;
+    const bar = document.querySelector<HTMLElement>('#bar')!;
+    const draw = createSidebar({ root, build, squads, bar }, () => undefined);
+    // The command bar shows with a squad selected only.
+    draw(shown(90));
+    expect(bar.hidden).toBe(true);
+    draw({ ...shown(90), selected: [held] });
+    expect(bar.hidden).toBe(false);
     rects({
       '#side': [800, 0, 200, 700],
       '#radar': [800, 0, 200, 100],
       '[data-recruit="1"]': [900, 200, 50, 50],
       '[data-squad="0"]': [800, 300, 200, 40],
       '[data-buy="0"]': [950, 300, 50, 20],
+      '#bar': [0, 600, 800, 100],
+      '[data-cmd="circle"]': [300, 620, 50, 50],
     });
     const sent: TacticsText[] = [];
     const cam = { x: 0, y: 0, z: 0 } as Rts;
@@ -158,6 +171,15 @@ describe('a click on the sidebar', () => {
     expect(hitAt(850, 600)).toEqual({ kind: 'bar' });
     expect(control.selected()).toEqual([sq]);
     expect(sent).toHaveLength(3);
+    // What a part is comes on hover.
+    hoverAt(310, 630);
+    expect(document.querySelector<HTMLElement>('#tip')!.hidden).toBe(false);
+    expect(document.querySelector('#tip strong')!.textContent).toBe('circle');
+    hoverAt(400, 300);
+    expect(document.querySelector<HTMLElement>('#tip')!.hidden).toBe(true);
+    // The command bar gives the selected squad its order.
+    click(310, 630);
+    expect(sent.at(-1)).toEqual({ t: 'order', squads: [0], kind: 'formation', arg: 'circle' });
     // The radar's middle is the box's.
     click(900, 50);
     expect([cam.x, cam.z]).toEqual([expect.closeTo(50), expect.closeTo(100)]);

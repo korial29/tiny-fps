@@ -6,6 +6,7 @@ import { endScreen, scoreBar } from './board';
 import { pitchOf } from './camera';
 import type { Rts } from './camera';
 import type { createControl } from './control';
+import { TEAM_COLOR } from '../../src/shared/constants/core';
 import { WIN_HOLD } from '../../src/shared/tactics/data';
 import type { Kinds } from '../../src/shared/tactics/data';
 import { recruitCost } from '../../src/shared/tactics/recruit';
@@ -27,7 +28,7 @@ export const createPanels = (o: {
   next?: string;
 }) => {
   const tactics = o.side;
-  const sidebar = createSidebar(o.page.side, createPortraits());
+  const sidebar = createSidebar({ ...o.page.side, bar: o.page.bar }, createPortraits());
   /** When the end screen came up (performance.now()), for its countdown. */
   let endSince = 0;
   const what = { move: 'move', attack: 'attack', hold: 'hold', follow: 'follow' } as const;
@@ -41,6 +42,8 @@ export const createPanels = (o: {
     } else if (!endSince) {
       endSince = performance.now();
     }
+    // The consoles' edges in our side's colour (skin.ts).
+    o.page.root.style.setProperty('--team', TEAM_COLOR[team]);
     const squads = tactics.squads().filter(s => s.team === team);
     sidebar(
       on && o.on() && !result && !o.requisition()
@@ -50,6 +53,7 @@ export const createPanels = (o: {
             kinds: o.kinds.map((k, t) => ({ ...k, price: recruitCost(squads.length, t, o.kinds) })),
             squads: squads.map(s => ({
               name: tactics.kindOf(s).name,
+              role: s.role,
               up: tactics.up(s),
               of: s.ids.length,
               doing:

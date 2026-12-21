@@ -1,11 +1,13 @@
-// The orders' menu (the user, 2026-12-21: formations, cover and stances hid behind keys, and no
-// retreat): the selected squads' orders, stance and formations as buttons at the sidebar's foot
-// (sidebar.ts), each with its key, the ones in force lit. control.ts takes the clicks (hits.ts) and
-// sends the same messages as the keys.
+// The command bar (the user, 2026-12-21: formations, cover and stances hid behind keys, there was no
+// retreat, and every RTS has them at the bottom): a menu of its own that shows while squads are
+// selected, their portraits then their orders, stance and formations as plain icons, the ones in
+// force lit; what each does and its key come on hover (tip.ts). control.ts takes the clicks
+// (hits.ts) and sends the same messages as the keys.
 import { FORMATIONS, offsetOf } from '../../src/shared/tactics/formation';
 import type { Formation } from '../../src/shared/tactics/formation';
 import type { SeatOrder } from '../../src/shared/tactics/seats';
 import type { Squad } from '../../src/shared/tactics/squads';
+import { tip } from './tip';
 
 /** A button's order: the seat order it gives each selected squad. */
 export type MenuOrder = Extract<
@@ -13,28 +15,100 @@ export type MenuOrder = Extract<
   { kind: 'hold' | 'stop' | 'cover' | 'retreat' | 'formation' | 'stance' }
 >;
 
-/** The buttons, by their `data-cmd`. */
-export const COMMANDS: Readonly<Record<string, { label: string; order: MenuOrder }>> = {
-  hold: { label: 'Hold <u>H</u>', order: { kind: 'hold' } },
-  stop: { label: 'Stop <u>S</u>', order: { kind: 'stop' } },
-  cover: { label: 'Cover <u>C</u>', order: { kind: 'cover' } },
-  retreat: { label: 'Retreat <u>X</u>', order: { kind: 'retreat' } },
-  attack: { label: 'Auto attack', order: { kind: 'stance', aggressive: true } },
-  defend: { label: 'Defend', order: { kind: 'stance', aggressive: false } },
-  ...Object.fromEntries(
-    FORMATIONS.map(f => [f, { label: f, order: { kind: 'formation' as const, to: f } }]),
-  ),
-};
+const svg = (body: string) =>
+  `<svg viewBox="-8 -8 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${body}</svg>`;
 
 /** The formation's places as dots, seen from above, its front up. */
-const icon = (f: Formation): string => {
+const dots = (f: Formation): string => {
   const at = Array.from({ length: 4 }, (_, k) => offsetOf(f, k, 4));
   const mid = (i: 0 | 1) => (Math.min(...at.map(p => p[i])) + Math.max(...at.map(p => p[i]))) / 2;
-  const [x, y] = [mid(0), mid(1)];
-  const dots = at
-    .map(([r, b]) => `<circle cx="${(r - x).toFixed(1)}" cy="${(b - y).toFixed(1)}" r="0.9"/>`)
-    .join('');
-  return `<svg viewBox="-5 -5 10 10" width="22" height="22" fill="currentColor">${dots}</svg>`;
+  const span = Math.max(...([0, 1] as const).flatMap(i => at.map(p => Math.abs(p[i] - mid(i)))));
+  // The block is the spread order closed up: its dots keep close too.
+  const k = (f === 'block' ? 2.6 : 5.6) / span;
+  return svg(
+    at
+      .map(
+        ([r, b]) =>
+          `<circle cx="${((r - mid(0)) * k).toFixed(1)}" cy="${((b - mid(1)) * k).toFixed(1)}" r="1.6" fill="currentColor" stroke="none"/>`,
+      )
+      .join(''),
+  );
+};
+
+/** What each formation is for. */
+const FOR: Readonly<Record<Formation, string>> = {
+  wedge: 'Leader ahead, the others behind on both sides: good to advance.',
+  line: 'Side by side: every gun faces the enemy.',
+  column: 'One behind the other: for bridges and narrow ways.',
+  spread: 'Far apart: one grenade, one fighter.',
+  circle: 'Round the spot: guards every side.',
+  block: 'Two abreast, close together: holds a small spot.',
+};
+
+/** The buttons, by their `data-cmd`: label, key, what it does, icon and order. */
+export const COMMANDS: Readonly<
+  Record<string, { label: string; key: string; about: string; icon: string; order: MenuOrder }>
+> = {
+  hold: {
+    label: 'Hold',
+    key: 'H',
+    about: 'Stay here and keep the formation.',
+    // A flag planted.
+    icon: svg('<path d="M-4 7V-7M-4-6.500H5L2.500-3 5 .5H-4M-7 7H0"/>'),
+    order: { kind: 'hold' },
+  },
+  stop: {
+    label: 'Stop',
+    key: 'S',
+    about: 'Drop the order and stay on the spot.',
+    icon: svg(
+      '<path d="M-2.700-6.500H2.700L6.500-2.700V2.700L2.700 6.500H-2.700L-6.500 2.700V-2.700ZM-3 0H3"/>',
+    ),
+    order: { kind: 'stop' },
+  },
+  cover: {
+    label: 'Cover',
+    key: 'C',
+    about: 'Take cover from the enemy nearby.',
+    // A man behind a wall.
+    icon: svg(
+      '<circle cx="0" cy="-4.500" r="2"/><path d="M-7 0H7V6.500H-7ZM-7 3.200H7M-2.500 0V3.200M2.500 3.200V6.500"/>',
+    ),
+    order: { kind: 'cover' },
+  },
+  retreat: {
+    label: 'Retreat',
+    key: 'X',
+    about: 'Fall back to the landing zone or a point you hold, chasing nobody.',
+    icon: svg('<path d="M-2-6.500-6.500-2.500-2 1.500M-6.500-2.500H2.500A4 4 0 0 1 2.500 6H-3"/>'),
+    order: { kind: 'retreat' },
+  },
+  attack: {
+    label: 'Attack',
+    key: 'V',
+    about: 'Auto attack: chase the enemies in sight.',
+    icon: svg('<circle r="4.500"/><path d="M0-7.500V-2M0 7.500V2M-7.500 0H-2M7.500 0H2"/>'),
+    order: { kind: 'stance', aggressive: true },
+  },
+  defend: {
+    label: 'Defend',
+    key: 'V',
+    about: 'Keep the position, shoot without chasing.',
+    icon: svg('<path d="M0-7 6-4.500V0C6 3.500 3.500 6 0 7.200-3.500 6-6 3.500-6 0V-4.500Z"/>'),
+    order: { kind: 'stance', aggressive: false },
+  },
+  ...Object.fromEntries(
+    FORMATIONS.map(f => [
+      f,
+      {
+        label: f,
+        key: 'F: next',
+        about: FOR[f],
+        icon: dots(f),
+        order: { kind: 'formation' as const, to: f },
+      },
+    ]),
+  ),
 };
 
 /** Whether button `cmd` is in force for `sq`. */
@@ -57,20 +131,19 @@ const lit = (cmd: string, sq: Squad): boolean => {
   }
 };
 
-/** The menu for the selected `squads`: a word on how to select with none. */
-export const menuHtml = (squads: readonly Squad[]): string => {
-  if (!squads.length) {
-    return '<h2>Orders</h2><small>Select a squad: 1-4, a click or a drag; 0 for all.</small>';
-  }
-  const button = (cmd: string, text: string) =>
-    `<b data-cmd="${cmd}" class="${squads.every(s => lit(cmd, s)) ? 'on' : ''}">${text}</b>`;
-  const row = (title: string, cmds: readonly string[]) =>
-    `<h2>${title}</h2><div class="cmds">${cmds.map(c => button(c, COMMANDS[c].label)).join('')}</div>`;
-  return (
-    row('Orders', ['hold', 'stop', 'cover', 'retreat']) +
-    row('Stance <u>V</u>', ['attack', 'defend']) +
-    `<h2>Formation <u>F</u></h2><div class="cmds forms">` +
-    FORMATIONS.map(f => button(f, `${icon(f)}<span>${f}</span>`)).join('') +
-    '</div>'
-  );
+/** The bar for the selected `squads`; `faces` their portraits (sidebar.ts). */
+export const barHtml = (squads: readonly Squad[], faces: string): string => {
+  const button = (cmd: string) => {
+    const { label, key, about, icon } = COMMANDS[cmd];
+    const on = squads.every(s => lit(cmd, s));
+    return `<b data-cmd="${cmd}" class="${on ? 'on' : ''}" data-tip="${tip(label, key, about)}">${icon}</b>`;
+  };
+  return [
+    faces,
+    ...[['hold', 'stop', 'cover', 'retreat'], ['attack', 'defend'], FORMATIONS].map(cmds =>
+      cmds.map(button).join(''),
+    ),
+  ]
+    .map(group => `<div>${group}</div>`)
+    .join('');
 };

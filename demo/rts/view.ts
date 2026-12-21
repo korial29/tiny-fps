@@ -14,7 +14,6 @@ import { createDropships } from './dropship/draw';
 import { shipLanding } from '../../src/shared/tactics/dropship/land';
 import type { Overlay, createMarks } from './marks';
 import type { TacticsLink } from './link/types';
-import { SIDEBAR_W } from './sidebar';
 
 export const installView = (o: {
   link: TacticsLink;
@@ -23,6 +22,8 @@ export const installView = (o: {
   on: () => boolean;
   control: ReturnType<typeof createControl>;
   marks: ReturnType<typeof createMarks>;
+  /** The consoles shown, which the markers leave clear. */
+  covered: () => Overlay['covered'];
 }) => {
   const { link, cam, control } = o;
   const { world, side: tactics } = link;
@@ -81,7 +82,7 @@ export const installView = (o: {
       }
     }
     return {
-      covered: SIDEBAR_W,
+      covered: o.covered(),
       points: tactics.points(),
       selected: new Set(ids),
       labels,

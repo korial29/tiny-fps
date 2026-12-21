@@ -67,9 +67,11 @@ export interface View {
 }
 
 /** What the tactics layer adds over the runners. */
+type Rect = [number, number, number, number];
+
 export interface Overlay {
-  /** CSS pixels of the window's right side the sidebar covers. */
-  covered: number;
+  /** The consoles shown, CSS pixels (skin.ts). */
+  covered: readonly { left: number; top: number; width: number; height: number }[];
   points: readonly Point[];
   /** Ids of the selected squad's fighters. */
   selected: ReadonlySet<number>;
@@ -324,9 +326,9 @@ export const createMarks = (
           }
         }
       }
-      // The sidebar's strip is clear of the markers; our cursor goes over it.
-      if (overlay?.covered) {
-        pen.clearRect(w - overlay.covered / MARK_PX, 0, w, h);
+      // The consoles are clear of the markers; our cursor goes over them.
+      for (const r of overlay?.covered ?? []) {
+        pen.clearRect(...([r.left, r.top, r.width, r.height].map(v => v / MARK_PX) as Rect));
       }
       const c = overlay?.cursor;
       if (c) {

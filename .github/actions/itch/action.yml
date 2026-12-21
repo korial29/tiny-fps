@@ -1,0 +1,58 @@
+name: Publish to itch.io
+description: Build the browser game with relative paths and push it to itch.io with butler.
+
+# The itch.io page korial29/tiny-fps serves the game from its own sub-path, so the build
+# uses a relative base (npm run build:itch). butler uploads only the diff against the
+# previous push. The API key is a repository secret the user sets with
+# `gh secret set BUTLER_API_KEY`; without it the push is skipped, not failed.
+inputs:
+  version:
+    description: Version to show on itch.io, with or without a leading v
+    required: true
+  api-key:
+    description: The BUTLER_API_KEY secret (may be empty)
+    required: false
+    default: ''
+  server:
+    description: The VITE_SERVER repository variable (hosted game server, may be empty)
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node
+      uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci
+
+    - name: Build for itch.io
+      shell: bash
+      run: npm run build:itch
+      env:
+        VITE_SERVER: ${{ inputs.server }}
+
+    - name: Install butler
+      shell: bash
+      run: |
+        curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+        unzip -o butler.zip -d butler-bin
+        chmod +x butler-bin/butler
+        butler-bin/butler -V
+
+    - name: Push to itch.io
+      shell: bash
+      env:
+        BUTLER_API_KEY: ${{ inputs.api-key }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        if [ -z "${BUTLER_API_KEY}" ]; then
+          echo "::notice::BUTLER_API_KEY is not set: skipping the itch.io push."
+          exit 0
+        fi
+        butler-bin/butler push dist-itch korial29/tiny-fps:html5 --userversion "${VERSION#v}"

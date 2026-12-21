@@ -1,0 +1,29 @@
+name: Publish to itch.io
+
+# Manual run: pushes the current master to itch.io under the latest v* tag's version.
+# Releases do it on their own (release.yml, job itch).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  itch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Latest release tag
+        id: tag
+        run: echo "version=$(git tag --list 'v*' --sort=-v:refname | head -n1)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push
+        uses: ./.github/actions/itch
+        with:
+          version: ${{ steps.tag.outputs.version }}
+          api-key: ${{ secrets.BUTLER_API_KEY }}
+          server: ${{ vars.VITE_SERVER }}

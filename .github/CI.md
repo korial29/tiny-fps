@@ -57,6 +57,19 @@ On every push to `master`: builds the demo (`npm run build:demo`) and force-push
 `dist-demo/` as an orphan commit on `gh-pages`, served at https://korial29.github.io/tiny-fps/.
 The demo plays over `BroadcastChannel` between tabs of the same browser, so it needs no server.
 
+### `itch.yml` and the `itch` job — itch.io
+After each release, the `itch` job of `release.yml` builds the browser game with
+relative paths (`npm run build:itch`, into `dist-itch/`; itch.io serves it from its own
+sub-path) and pushes it with butler to `korial29/tiny-fps:html5`, with the release's
+version. It is a separate job (`continue-on-error`): a failure never touches the npm
+release. `itch.yml` (manual `workflow_dispatch`) does the same with the latest `v*`
+tag. Both use the composite action `.github/actions/itch/`.
+
+One-time setup: create an API key on itch.io (Settings → API keys), then
+`gh secret set BUTLER_API_KEY`. Without the secret the push is skipped with a notice.
+After the first push, tick "This file will be played in the browser" on the `html5`
+upload of the page and delete the old manual zip.
+
 ## One-time setup
 
 Run the helper (requires `gh` with admin rights):

@@ -3,7 +3,7 @@ import { generator } from '../../shared/gen/registry';
 import { loadGenerators } from '../../shared/gen/load';
 import { modeOf } from '../../shared/mode';
 import type { GameMode } from '../../shared/mode';
-import { isSurvival, looked, setLook } from '../survival/look';
+import { isSurvival, looked, setLook, setTold } from '../survival/look';
 import { brood, loadBrood, withBrood } from '../survival/kit';
 import { parseText } from '../../shared/protocol/text';
 import type { ClientText, ServerText } from '../../shared/protocol/text';
@@ -90,6 +90,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   /** The room plays conquest's progression (TinyFpsOptions.ranked): the roster's word wins. */
   let ranked = !!opts.ranked;
   setLook(mode);
+  setTold(opts.goal);
   if (isSurvival()) {
     // Survival's crawlers and zombies too: on their way while the character screen shows.
     loadBrood().catch(() => {});

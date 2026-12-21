@@ -223,6 +223,8 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
       def: m.def,
       ...(opts.mapSeed === undefined ? {} : { seed: opts.mapSeed }),
       mode: 'ctf',
+      // The room plays capture the flag under the squads; the Game mode panel tells tactics.
+      goal: 'tactics',
       cast: false,
       voices: false,
       socket: sock,

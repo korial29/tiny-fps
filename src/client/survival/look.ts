@@ -25,6 +25,20 @@ export const setLook = (m: GameMode): void => {
 /** The game the scene and the HUD show (setLook()). */
 export const lookMode = (): GameMode => mode;
 
+let told: GameMode | undefined;
+
+/**
+ * The mode the HUD's Game mode panel tells in place of the mode played (TinyFpsOptions.goal):
+ * tactics, whose room plays capture the flag under the squads (demo/rts/, 2026-12-21). Unset, the
+ * mode played.
+ */
+export const setTold = (m?: GameMode): void => {
+  told = m;
+};
+
+/** The mode the Game mode panel tells (setTold(), else lookMode()). */
+export const toldMode = (): GameMode => told ?? mode;
+
 /** No flag, white bases, neutral map accents: survival and deathmatch. Survival-only things use isSurvival. */
 export const isNeutral = (): boolean => mode === 'survival' || mode === 'deathmatch';
 

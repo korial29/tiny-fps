@@ -85,6 +85,15 @@ class Volumes:
         n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
         self.put(inside, z0 + h, n, mat, 1 - fade * t ** 1.5)
 
+    def dome(self, cx, cy, R, keep, mat, z0=0.0):
+        """A piece of a sphere of radius R round (cx, cy), cut to the mask `keep`: shaded as the
+        sphere, whatever its outline."""
+        X, Y = (self.x - cx) / R, (self.y - cy) / R
+        zz = np.sqrt(np.clip(1 - X * X - Y * Y, 0, None))
+        n = np.stack([X, Y, zz + 1e-3], -1)
+        n /= np.linalg.norm(n, axis=-1, keepdims=True)
+        self.put(keep & (X * X + Y * Y < 1), z0 + zz * R, n, mat)
+
     def slab(self, centre, u, a, b, depth, mat, z0=0.0, p=3.0, keep=None):
         """A rounded slab (a superellipse a by b along u and its normal), domed by `depth`; `keep`
         a mask it is cut to."""
@@ -190,16 +199,23 @@ def build():
     forearm(v, ELBOW_L, WRIST_L, -1)
     fist(v, WRIST_R, KNUCKLE_R, HAND)
     cupped(v, WRIST_L, KNUCKLE_L, HAND * 1.02, 12)
-    # The pauldrons painted whole (the user, 2026-12-21: not cropped where the arm comes out; then
-    # not two round discs floating over the arm): each one shell hugging the top of the shoulder
-    # and the upper arm, about a head wide, short of the neck, its lowest edge over the arm; its
-    # lames drawn in arm() as steps across it. Not mirrored: the left one longer and steeper, the
-    # shoulder turned more to us.
-    for (cx, cy), (ux, uy), a_, b_ in (((579, 208), (0.94, -0.34), 42, 30), ((793, 224), (0.93, 0.37), 46, 34)):
-        n = np.hypot(ux, uy)
-        u = (ux / n, uy / n)
-        v.slab((cx, cy), u, a_, b_, 15, 0, z0=34, p=2.0)
-        v.shells.append(((cx, cy), u, a_, b_))
+    # The pauldrons painted whole (the user, 2026-12-21: not cropped where the arm comes out; not
+    # two round discs; then not stacked pancakes): each one shell wrapping the round of the
+    # shoulder, a piece of a sphere about a head wide shaded as one, its top on the shoulder's
+    # line, short of the neck, its lower edge curving down across the arm; one lame under it
+    # following the same curve. Not mirrored: the left one bigger and lower, turned more to us.
+    for (cx, cy, R), (ax, neck, top), (rim, sag, half), (tx, ty) in (
+            ((582, 210, 44), (570, 622, 1), (238, 7, 40), (586, 174)),
+            ((797, 226, 47), (812, 752, -1), (257, 7, 42), (792, 189))):
+        X, Y = v.x, v.y
+        edge_ = rim + sag * (1 - np.clip((X - ax) / half, -1, 1) ** 2)  # the lower edge, sagging over the arm
+        crown = ty + 26 * ((X - tx) / R) ** 2  # its top, the shoulder's gentle arch, not the sphere's
+        bow = 14 * ((Y - cy + 6) / R) ** 2  # the inner edge rounded towards the chest
+        inner = (X < neck - bow) if top > 0 else (X > neck + bow)
+        v.dome(cx, cy, R, inner & (Y < edge_) & (Y > crown), 0, z0=34)
+        lame = inner & (Y >= edge_ - 1) & (Y < edge_ + 10) & (np.abs(X - ax) < half * 0.85)
+        v.dome(cx, cy + 3, R + 2, lame, 0, z0=33.5)
+        v.shells.append((edge_, inner))
     return v
 
 
@@ -307,22 +323,14 @@ def arm(c, body, back, top):
         near = np.maximum(near, np.roll(over, k, 0) * (1 - k / 9))
     col[~shell] *= (1 - 0.6 * near[~shell])[..., None]
     # Each pauldron's rolled rim along its lower edge: a lit lip, a dark groove just inside it.
-    below = shell & (np.roll(v.id, -1, 0) != v.id)
-    lip = np.roll(below, -2, 0) & shell
-    groove = np.roll(below, -4, 0) & shell & ~lip
-    col[lip] = col[lip] * 0.5 + hexf('#8aa0ff') * 0.45
-    col[groove] *= 0.45
-    # The lames: two steps across each shell parallel to its lower rim, each upper lame's edge lit,
-    # the lame under it shaded where it slides beneath.
-    for (cx, cy), (ux, uy), a_, b_ in v.shells:
-        for step in (10, 20):
-            X, Y = x - cx, y - (cy - step)
-            d = np.hypot((X * ux + Y * uy) / a_, (-X * uy + Y * ux) / b_)
-            edge_ = shell & (np.abs(d - 1) < 0.035) & (Y > -b_ * 0.2)
-            col[edge_] = col[edge_] * 0.45 + hexf('#a8b8ff') * 0.5
-            for k, f in ((1, 0.4), (2, 0.6), (3, 0.8)):
-                sh_ = np.roll(edge_, k, 0) & shell & ~edge_
-                col[sh_] *= f
+    # The shell's single trim, a little above its lower edge, and its edge's shade over the lame.
+    for edge_, inner in v.shells:
+        for off, k, colr in ((-6, 0.45, '#a8b8ff'), (-5, 0.5, '#050a2a')):
+            t = shell & inner & (np.abs(y - (edge_ + off)) < 0.5)
+            col[t] = col[t] * (1 - k) + hexf(colr) * k
+        for k, f in ((0, 0.45), (1, 0.65), (2, 0.85)):
+            t = shell & inner & (np.abs(y - (edge_ + 1 + k)) < 0.5)
+            col[t] *= f
     # The shadow: the hands and the forearms cast away from the globe, down on the table.
     cast = np.roll(np.roll(m, 3, 0), 7, 1) | np.roll(np.roll(m, 1, 0), 3, 1)
     sh = blur((cast & (y >= top + 2)).astype(float), 3) * (y >= top + 2)

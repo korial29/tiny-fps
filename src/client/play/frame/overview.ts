@@ -32,11 +32,12 @@ export const overview: {
   /** Called while a view is on, after the camera, with the runners the frame draws and the own player (the page's markers). */
   seen?: (others: readonly PlayerState[], me: PlayerState | undefined) => void;
   /**
-   * The own player's input of each fixed step, in place of the keys and the mouse while it gives
-   * one (the page's bot drives the hero): predicted and sent as a typed one, so the host and the
-   * prediction agree. Absent or undefined: the player's own.
+   * Whether the host plays the own player (a tactics hero his squad's bot plays while the view is
+   * on, multiplayer lot 5): not predicted but drawn from the snapshots (predict.ts follow()), his
+   * look following him, no input sent and the keys pressed meanwhile dropped. Absent or false: the
+   * player's own.
    */
-  drive?: () => { keys: number; yaw: number; pitch: number } | undefined;
+  follow?: () => boolean;
   /**
    * The page's own pieces into each frame's vertices, in either view (the tactics demo's buildings
    * on its control points, demo/rts/buildings/, 2026-12-20). Absent: nothing more.

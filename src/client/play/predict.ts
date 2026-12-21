@@ -105,6 +105,12 @@ export interface Predictor {
   riding(): { rover: number; seat: 0 | 1 } | undefined;
   /** The bunker whose gun the own player holds (its index) and the gun's predicted heat, or undefined. */
   gunning(): { k: number; heat: number; hot: boolean } | undefined;
+  /**
+   * The own player played by the host (`on`: a tactics hero his squad's bot plays): me() draws him
+   * from the snapshots as others() does, and step() keeps nothing. Off, the prediction starts
+   * afresh from the last snapshot, the next one replaying the inputs since.
+   */
+  follow(on: boolean): void;
 }
 
 /** Unacked inputs kept at most (2 s at 60 Hz): a stalled host does not grow the list. */
@@ -228,6 +234,7 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
   /** The time of the last step, or of the last snapshot when steps carry none. */
   let clock = 0;
   let timed = false;
+  let following = false;
 
   /**
    * The map's rovers as the own steps meet them: the latest snapshot's, the predicted ones instead.
@@ -417,11 +424,21 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
     return k < 0 ? undefined : { rover: k, seat: 1 };
   };
 
+  /** The own player as the snapshots have him at `now`, as others() draws the others (follow()). */
+  const self = (now: number): PlayerState | undefined => {
+    const { a, b, u } = around(now);
+    const [pa, pb] = [a, b].map(n => n.s.players.find(p => p.id === id));
+    return pa && pb ? lerp(state(pa), state(pb), u) : own;
+  };
+
   const me = (alpha: number): PlayerState | undefined => {
     if (!own || !prev) {
       return undefined;
     }
     const t = Math.max(0, Math.min(1, alpha));
+    if (following) {
+      return self(clock + t * STEP);
+    }
     eased = t;
     const p = lerp(prev, own, t);
     const at = riding();
@@ -442,6 +459,10 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
 
     step: (i, now, displayed = now === undefined ? undefined : view(now)) => {
       const input = onWire({ ...i, seq, view: displayed });
+      if (following) {
+        [clock, timed] = [now ?? clock, timed || now !== undefined];
+        return input;
+      }
       seq = (seq + 1) & 0xffff;
       pending.push(input);
       if (input.view !== undefined) {
@@ -537,7 +558,7 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
         return undefined;
       }
       // Vehicle seats, knockdowns and locked animations keep their established interpolation.
-      if (own.mode === MODE.RIDE || own.down || own.lock || boat || post) {
+      if (following || own.mode === MODE.RIDE || own.down || own.lock || boat || post) {
         return me(alpha);
       }
       const future = state(own);
@@ -571,5 +592,8 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
     rovers,
     riding,
     gunning: () => post && { k: post.k, heat: post.g.heat, hot: post.g.hot },
+    follow: on => {
+      [following, pending] = [on, on === following ? pending : []];
+    },
   };
 };

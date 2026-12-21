@@ -1,0 +1,136 @@
+// The room's side of a commander's page (multiplayer lot 5, 2026-12-21): the tactics text messages
+// (protocol/tactics.ts) each page sends, read for the sender's seat, the seat of his team, and the
+// hero his squad's bot plays while his commander looks through the tactics view (Player.driven).
+// Set on the match's room by match.ts (room.tactics = tacticsHook(...)); the room only holds the
+// callbacks (room/view.ts TacticsHook). No DOM.
+import { parseTacticsText } from '../protocol/tactics';
+import type { TacticsText } from '../protocol/tactics';
+import type { Room } from '../room';
+import type { TacticsHook } from '../room/view';
+import { valid } from './force';
+import type { Force } from './force';
+import type { SeatOrder, SeatPlan } from './seats';
+import type { Tactics } from './tactics';
+
+/** The `arg` of a buy order that lands it on the landing pad (Shift with R). */
+export const PAD = 'pad';
+
+type Order = Extract<TacticsText, { t: 'order' }>;
+
+/** The message of seat order `o` to squad `n`, as a commander's page sends it (control.ts). */
+export const orderText = (n: number, o: SeatOrder): Order => {
+  const order = { t: 'order' as const, squads: [n] };
+  switch (o.kind) {
+    case 'move':
+      return {
+        ...order,
+        kind: 'move',
+        to: o.at,
+        ...(o.facing === undefined ? {} : { arg: o.facing }),
+      };
+    case 'attack':
+      return { ...order, kind: 'attack', foe: o.foe };
+    case 'buy':
+      return { ...order, kind: 'buy', ...(o.pad ? { arg: PAD } : {}) };
+    default:
+      return { ...order, kind: o.kind };
+  }
+};
+
+/** The seat order an order message gives each of its squads (orderText()'s back). */
+const seatOrder = (m: Order): SeatOrder => {
+  switch (m.kind) {
+    case 'move':
+      return typeof m.arg === 'number'
+        ? { kind: 'move', at: m.to!, facing: m.arg }
+        : { kind: 'move', at: m.to! };
+    case 'attack':
+      return { kind: 'attack', foe: m.foe! };
+    case 'buy':
+      return m.arg === PAD ? { kind: 'buy', pad: true } : { kind: 'buy' };
+    default:
+      return { kind: m.kind };
+  }
+};
+
+/**
+ * The hook of match `t` on `room`: seat t is team t's, so a page commands its own team's squads,
+ * and only while that seat is a human's (the AI commander plays the others). `start` is called
+ * once every human seat is ready (its requisition sent while the room is held): the match is on.
+ */
+export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}): TacticsHook => {
+  /** Each human seat's force once its commander is ready, by team; cleared at each start. */
+  let forces: (Force | undefined)[] = [];
+
+  const ready = (seat: number, force: Force) => {
+    if (!room.held || !valid(force, t.shops()[seat])) {
+      return;
+    }
+    forces[seat] = force;
+    const seats = t.seats();
+    if (seats.some((s, k) => s.kind === 'human' && !forces[k])) {
+      return;
+    }
+    const plans = seats.map((s, k): SeatPlan =>
+      s.kind === 'ai'
+        ? { kind: 'ai' }
+        : { kind: 'human', ...(s.hero === undefined ? {} : { hero: s.hero }), force: forces[k] },
+    ) as [SeatPlan, SeatPlan];
+    forces = [];
+    t.setupSeats(plans, t.team());
+    start();
+  };
+
+  const apply = (id: number, seat: number, m: TacticsText) => {
+    switch (m.t) {
+      case 'order': {
+        const o = seatOrder(m);
+        for (const n of m.squads) {
+          t.order(seat, n, o);
+        }
+        return;
+      }
+      case 'buy': {
+        // The first squad of that type its side can buy for.
+        const pad = m.pad ? { pad: true } : {};
+        t.squads().some(
+          sq =>
+            sq.team === seat && sq.type === m.kind && t.order(seat, sq.n, { kind: 'buy', ...pad }),
+        );
+        return;
+      }
+      case 'ready':
+        ready(seat, m.force);
+        return;
+      case 'possess':
+        // His own body alone, and never into a hero who is not up (takeover.ts).
+        if (t.hero(seat) === id && (!m.on || t.heroStatus(seat) === 'up')) {
+          t.possess(m.on, seat);
+        }
+        return;
+      case 'drop':
+        // No page sends it (2026-12-21): a drop lands at the side's zone or, Shift+R, on the pad
+        // (C), a buy's `arg` PAD; no spot is chosen in a match yet.
+        return;
+    }
+  };
+
+  return {
+    text(id, raw) {
+      const m = parseTacticsText(raw);
+      if (!m) {
+        return false;
+      }
+      const seat = room.players().find(p => p.info.id === id)?.info.team;
+      // The sim refuses an AI seat's orders too (tactics.ts order()); here every message is.
+      if (seat !== undefined && t.seats()[seat]?.kind === 'human') {
+        apply(id, seat, m);
+      }
+      return true;
+    },
+    drive(id) {
+      const seat = t.seats().findIndex(s => s.hero === id);
+      return seat < 0 ? undefined : t.heroIntent(seat);
+    },
+  };
+};

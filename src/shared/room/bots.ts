@@ -40,6 +40,12 @@ import type { Room } from '../room';
 export const thinking = {
   /** Each bot's input of this tick, applied as a client's would be on arrival. */
   think(this: Room, players: Player[]): void {
+    // The heroes the tactics drive first, as their page's inputs came before the tick (lot 5).
+    for (const p of players) {
+      if (p.driven === false) {
+        this.steer(p);
+      }
+    }
     const others = players.map(q => ({
       id: q.info.id,
       team: q.info.team,
@@ -170,6 +176,18 @@ export const thinking = {
         const still = p.state.rise ? { yaw: p.state.yaw, pitch: p.state.pitch } : {};
         this.apply(p, onWire({ ...i, ...still, keys, seq: p.seq, view: this.ticks & 0xffff }));
       }
+    }
+  },
+
+  /**
+   * A tactics hero his squad's bot plays (Player.driven false): the mode's input for him this tick
+   * (Room.tactics drive()), numbered as his page's last input: his ack stays that one's, so that
+   * once he is played by hand again (Tab) his page's prediction picks up from its own seq.
+   */
+  steer(this: Room, p: Player): void {
+    const i = this.tactics?.drive(p.info.id);
+    if (i) {
+      this.apply(p, onWire({ ...i, seq: p.ack, view: this.ticks & 0xffff }));
     }
   },
 

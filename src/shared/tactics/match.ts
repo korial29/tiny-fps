@@ -10,12 +10,14 @@ import type { Every } from '../types';
 import type { WorldDef } from '../world';
 import { tacticsOf } from './buildings/brushes';
 import { siteIn, tacticsFor } from './buildings/site/brushes';
-import { BUDGET, MATCH_TIME, MAX_SIZE, MAX_SQUADS, SQUAD_TYPES, WIN_HOLD } from './data';
+import { ALL, BUDGET, MATCH_TIME, SQUAD_TYPES, WIN_HOLD } from './data';
 import type { Kinds } from './data';
 import type { Force, Shop } from './force';
 import { createEnd, endOf } from './result';
 import type { TacticsResult } from './result';
 import { createTactics } from './tactics';
+import { tacticsHook } from './hook';
+import { tacticsView } from './view';
 import { warmFlights } from './dropship/seraph';
 
 /** The enemy's budget's raise when the player defends (`defend`): +30 %. */
@@ -72,9 +74,6 @@ export interface TacticsOptions {
   next?: string;
 }
 
-/** Everyone: room for the biggest force a side may requisition, MAX_SQUADS squads of MAX_SIZE. */
-export const ALL = 2 * MAX_SQUADS * MAX_SIZE;
-
 /** The shop of `army`, its budget times `raise`. */
 const shopOf = (army: Army | undefined, raise = 1): Shop => ({
   budget: Math.round((army?.budget ?? BUDGET) * raise),
@@ -116,6 +115,11 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
     ...(o.defend ? { defend: true } : {}),
     ...(o.heroRank === undefined ? {} : { heroRank: o.heroRank }),
   });
+  // Over the wire as for a remote page (multiplayer lot 5, 2026-12-21): each team's snapshot leaves
+  // out the enemies in its fog, with its MSG_TACTICS frame; the commanders' messages are read for
+  // their seats, and the match starts once each human seat is ready.
+  room.view = tacticsView(room, tactics);
+  room.tactics = tacticsHook(room, tactics, () => (room.held = false));
   const end = createEnd();
   /**
    * The room is held while the requisition screen is open (Room.held): it ticks and sends its

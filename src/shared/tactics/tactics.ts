@@ -33,7 +33,7 @@ import { endOf, resultOf } from './result';
 import type { Result, TacticsResult } from './result';
 import { createSettle } from './settle';
 import { createAi } from './ai';
-import { SKILL, createHeroes } from './heroes';
+import { SKILL, createHeroes, reins } from './heroes';
 import { seatOf } from './seats';
 import type { Seat, SeatOrder, SeatPlan } from './seats';
 import { holdsHigh } from './height';
@@ -244,6 +244,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     seats = plans.map(seatOf);
     for (const s of seats) {
       s.bot = s.hero === undefined ? undefined : new Bot(s.hero, SKILL);
+      reins(room, s);
     }
     const first = plans.findIndex(p => p.kind === 'human');
     side = mine ?? Math.max(0, first);
@@ -508,6 +509,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
       return;
     }
     st.possessed = on;
+    reins(room, st);
     const hero = st.hero;
     if (!on && hero !== undefined) {
       // Back to the tactics view: his squad holds where it is until told otherwise.

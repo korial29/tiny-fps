@@ -20,6 +20,8 @@ import { ATTACK, MOVE, SELECT } from './voice-lines';
 import type { OrderKind } from './voice-lines';
 import type { Squad } from '../../src/shared/tactics/squads';
 import type { SeatOrder } from '../../src/shared/tactics/seats';
+import { orderText } from '../../src/shared/tactics/hook';
+import type { TacticsText } from '../../src/shared/protocol/tactics';
 import type { Tactics } from '../../src/shared/tactics/tactics';
 
 /** Keys the game keeps in the tactics view: mute and the render switch. */
@@ -40,6 +42,11 @@ export const createControl = (o: {
   box: Box;
   world: World;
   tactics: Tactics;
+  /**
+   * Sends a tactics message to the room (multiplayer lot 5): the orders and buys go over the wire,
+   * as a remote page's do; the host reads them for our seat (tactics/hook.ts).
+   */
+  send: (m: TacticsText) => void;
   /** The tactics view's camera, undefined in the hero's eyes. */
   view: () => View | undefined;
   toggle: () => void;
@@ -121,8 +128,15 @@ export const createControl = (o: {
     e.preventDefault();
   };
   const mine = () => tactics.squads().filter(s => s.team === tactics.team());
-  /** Our seat's order to its squad `sq` (tactics.ts order()): whether it was given. */
-  const give = (sq: Squad, order: SeatOrder) => tactics.order(tactics.team(), sq.n, order);
+  /**
+   * Our seat's order to its squad `sq`, sent to the room (tactics/hook.ts orderText()): whether it
+   * goes. A buy goes when our bank pays for it (drops.ts buy()), read before it is sent.
+   */
+  const give = (sq: Squad, order: SeatOrder) => {
+    const paid = order.kind !== 'buy' || tactics.priceOf(sq) <= tactics.bank()[sq.team];
+    o.send(orderText(sq.n, order));
+    return paid;
+  };
 
   /** The fighter up whose marker is nearest (x, y), within PICK_PX; an enemy in the fog has none. */
   const pickAt = (x: number, y: number) => {

@@ -30,6 +30,9 @@ import type { TinyFps } from '../../src/client/play/types';
 import { loadClasses } from '../../src/client/classes/kit';
 import { loadWeapons } from '../../src/client/weapons/kit';
 import type { Conn, SocketLike } from '../../src/shared/types';
+import { MSG_TACTICS } from '../../src/shared/protocol/constants';
+import { decodeTactics } from '../../src/shared/protocol/tactics';
+import type { TacticsFrame, TacticsText } from '../../src/shared/protocol/tactics';
 
 export type { TacticsOptions } from '../../src/shared/tactics/match';
 export type { TacticsResult } from '../../src/shared/tactics/result';
@@ -62,6 +65,29 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
   const timers: ReturnType<typeof setInterval>[] = [];
   const human = m.human;
 
+  // The host tab's socket (multiplayer lot 5): the game's inputs and our tactics messages go to the
+  // room as a remote page's do, and the room's frames come back in a microtask. Our team's
+  // MSG_TACTICS frame stops here (the game has no use of it), kept for the remote page's boards.
+  let frame: TacticsFrame | undefined;
+  const deliver = (data: string | ArrayBuffer) => {
+    if (typeof data !== 'string' && new Uint8Array(data)[0] === MSG_TACTICS) {
+      frame = decodeTactics(data) ?? frame;
+      return;
+    }
+    sock.onmessage?.({ data });
+  };
+  const me: Conn = { send: data => queueMicrotask(() => deliver(data)) };
+  const sock: SocketLike = {
+    binaryType: 'arraybuffer',
+    onopen: null,
+    onclose: null,
+    onmessage: null,
+    send: data => room.receive(me, data),
+    close: () => room.stop(),
+  };
+  /** A tactics message of ours to the room (tactics/hook.ts reads it for our seat). */
+  const send = (msg: TacticsText) => sock.send(JSON.stringify(msg));
+
   /** Puts the target on the hero (at the fights' level, so the zoom keeps its meaning). */
   const onHero = () => {
     const p = human();
@@ -93,7 +119,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
   };
   const flip = () => {
     view = !view;
-    tactics.possess(!view);
+    send({ t: 'possess', on: !view });
     // The game lets go of what it held (input.ts release()), so the hero stops.
     window.dispatchEvent(new Event('blur'));
     if (view) {
@@ -117,10 +143,10 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     shop: m.player,
     signal,
     deploy: (force: Force) => {
-      tactics.setup(human()!.info.id, force);
-      tactics.possess(!view);
+      // The room starts the match on our ready (tactics/hook.ts), then plays the hero by hand if we look through his eyes.
+      send({ t: 'ready', force: [...force] });
+      send({ t: 'possess', on: !view });
       onHero();
-      m.go();
       show();
     },
     shown: open => {
@@ -144,6 +170,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     box,
     world: room.world,
     tactics,
+    send,
     // Off while the game's pause menu shows (the game let its lock go, Escape in the conquest): its
     // buttons take the clicks.
     view: () => (probe.lock ? overview.at?.() : undefined),
@@ -202,16 +229,6 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     if (signal.aborted) {
       return;
     }
-    const deliver = (data: string | ArrayBuffer) => sock.onmessage?.({ data });
-    const me: Conn = { send: data => queueMicrotask(() => deliver(data)) };
-    const sock: SocketLike = {
-      binaryType: 'arraybuffer',
-      onopen: null,
-      onclose: null,
-      onmessage: null,
-      send: data => room.receive(me, data),
-      close: () => room.stop(),
-    };
     room.connect(me);
     m.start();
     game = tinyFps(page.game, {
@@ -258,7 +275,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     // force picked (the player's `force` skips the screen).
     m.seat();
     tactics.setup(human()!.info.id);
-    tactics.possess(!view);
+    send({ t: 'possess', on: !view });
     onHero();
     tacticalHud(page.game, view);
     document.body.style.cursor = view ? 'none' : '';
@@ -301,6 +318,8 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
       return best;
     },
     players: () => room.players().length,
+    /** Our team's last MSG_TACTICS frame from the room. */
+    frame: () => frame,
     stats: readout.stats,
   };
 

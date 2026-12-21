@@ -30,6 +30,7 @@ describe('the requisition under the tactics controls', () => {
       tactics: { squads: () => [], team: () => 0 } as unknown as Tactics,
       view: () => ({}) as View,
       toggle: () => {},
+      send: () => {},
       signal,
       owns: req.owns,
     });

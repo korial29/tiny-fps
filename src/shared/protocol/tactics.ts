@@ -11,8 +11,7 @@
 //     or the attack's spot in 1/16 m (POS), 0 for the other orders.
 //   bank: the team's points, rounded, to 65535. seen: bit n set when fighter n (ids go below ALL,
 //     up to ALL, 32) is an enemy this team sees through the fog.
-import { MAX_SQUADS } from '../tactics/data';
-import { ALL } from '../tactics/match';
+import { ALL, MAX_SQUADS } from '../tactics/data';
 import { MSG_TACTICS } from './constants';
 import { clamp16, POS } from './wire';
 

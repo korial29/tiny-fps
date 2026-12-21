@@ -1,6 +1,6 @@
 // The tactics view's hooks in the game's frame (play/frame/overview.ts; moved out of main.ts,
 // 2026-12-20): the camera while the view is on, the buildings and the dropships drawn in either
-// view, the hero driven by his squad's bot, the fog over the enemy, and the markers. uninstall()
+// view, the hero driven by his squad's bot (the host's), the fog over the enemy, and the markers. uninstall()
 // gives the frame back as it was.
 import { SUN_AREA } from '../../src/client/render/constants';
 import type { Vec3 } from '../../src/client/mesh';
@@ -57,8 +57,9 @@ export const installView = (o: {
   };
   // The scenery cut open round the fighters where it hides them (data.ts CUTAWAY).
   overview.cut = CUTAWAY[room.world.def.scenery ?? ''];
-  // While the tactics view is on, the hero plays in his squad, driven by its bot.
-  overview.drive = () => (o.on() ? tactics.heroIntent() : undefined);
+  // While the tactics view is on, the hero plays in his squad, driven by its bot: the host plays
+  // him (Player.driven), the game draws him from the snapshots.
+  overview.follow = o.on;
 
   /** The last order's acknowledgement where it shows: the spot, or the target while he is up. */
   const ackOf = (): Overlay['ack'] => {
@@ -101,7 +102,7 @@ export const installView = (o: {
 
   return {
     uninstall() {
-      overview.at = overview.draw = overview.drive = overview.hide = overview.seen = undefined;
+      overview.at = overview.draw = overview.follow = overview.hide = overview.seen = undefined;
       overview.cut = undefined;
     },
   };

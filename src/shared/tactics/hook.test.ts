@@ -1,0 +1,173 @@
+import { describe, expect, it } from 'vitest';
+import type { Every } from '../types';
+import type { TacticsText } from '../protocol/tactics';
+import { join } from '../../../test/bot';
+import type { Peer } from '../../../test/bot';
+import { input } from '../../../test/room';
+import { KEY } from '../types';
+import { createMatch } from './match';
+import { PAD, orderText } from './hook';
+import { parseTacticsText } from '../protocol/tactics';
+import type { SeatOrder } from './seats';
+
+const every: Every = () => () => {};
+
+/** A solo match on Highline held at the requisition, the hero's page `c` (red, seat 0). */
+const setUp = () => {
+  const m = createMatch({ seed: 3, side: 0 }, every);
+  const c = join(m.room, 'hero');
+  m.seat();
+  m.start();
+  m.tactics.setup(m.human()!.info.id);
+  const send = (msg: TacticsText | Record<string, unknown> | string, from: Peer = c) =>
+    m.room.receive(from, typeof msg === 'string' ? msg : JSON.stringify(msg));
+  const squad = (team: number, n: number) =>
+    m.tactics.squads().find(s => s.team === team && s.n === n)!;
+  return { m, c, send, squad, room: m.room, t: m.tactics };
+};
+
+/** The match deployed by its page's ready, as the requisition's Deploy sends it. */
+const deployed = () => {
+  const s = setUp();
+  s.send({ t: 'ready', force: [...s.t.forces()[0]] });
+  return s;
+};
+
+describe('the room reads a commander’s messages (tactics/hook.ts)', () => {
+  it('starts the match on the ready of the human seat, with its force', () => {
+    const { send, room, t } = setUp();
+    expect(room.held).toBe(true);
+    send({ t: 'ready', force: [0] });
+    expect(room.held).toBe(false);
+    expect(t.forces()[0]).toEqual([0]);
+    // Once on, a second ready does not restart it.
+    send({ t: 'ready', force: [0, 0] });
+    expect(t.forces()[0]).toEqual([0]);
+  });
+
+  it('applies an order to the sender’s own squad', () => {
+    const { send, squad, room } = deployed();
+    room.tick();
+    send({ t: 'order', squads: [0], kind: 'move', to: [1, 2, 3], arg: 0.5 });
+    expect(squad(0, 0).command).toEqual({ kind: 'move', at: [1, 2, 3], facing: 0.5 });
+    const was = squad(0, 1).aggressive;
+    send({ t: 'order', squads: [1], kind: 'stance' });
+    expect(squad(0, 1).aggressive).toBe(!was);
+  });
+
+  it('never reaches the other team’s squads, nor lets the AI’s team command', () => {
+    const { send, squad, room } = deployed();
+    room.tick();
+    const blue = squad(1, 0).command;
+    send({ t: 'order', squads: [0], kind: 'move', to: [9, 0, 9] });
+    expect(squad(1, 0).command).toBe(blue);
+    // A page on the blue side, whose seat the AI plays: refused, and not the room's either.
+    const spy = join(room, 'spy');
+    const me = room.players().find(p => p.conn === spy)!;
+    me.info = { ...me.info, team: 1 };
+    const red = squad(0, 0).command;
+    send({ t: 'order', squads: [0], kind: 'move', to: [5, 0, 5] }, spy);
+    send({ t: 'possess', on: true }, spy);
+    expect(squad(1, 0).command).toBe(blue);
+    expect(squad(0, 0).command).toBe(red);
+    expect(room.tactics!.text(me.info.id, JSON.stringify({ t: 'possess', on: true }))).toBe(true);
+  });
+
+  it('ignores a malformed or unknown message', () => {
+    const { send, squad, room, t } = deployed();
+    room.tick();
+    const before = squad(0, 0).command;
+    send({ t: 'order', squads: [9], kind: 'move', to: [1, 2, 3] });
+    send({ t: 'order', squads: [0], kind: 'move' });
+    send({ t: 'order', squads: [0], kind: 'fly', to: [1, 2, 3] });
+    send('{not json');
+    send({ t: 'possess', on: 'yes' });
+    expect(squad(0, 0).command).toBe(before);
+    expect(t.seats()[0].possessed).toBe(false);
+    expect(room.tactics!.text(0, JSON.stringify({ t: 'join', name: 'x' }))).toBe(false);
+  });
+
+  it('buys a squad by order (Shift: on the pad) and by type', () => {
+    const { send, room, t } = deployed();
+    room.tick();
+    t.bank()[0] = 10_000;
+    const sq = t.squads().find(s => s.team === 0)!;
+    t.alive(sq.ids[1])!.down = 1;
+    room.tick();
+    send({ t: 'order', squads: [sq.n], kind: 'buy', arg: PAD });
+    expect(t.bought()[0]).toBe(1);
+    expect(t.drops().some(d => d.team === 0 && d.n === sq.n)).toBe(true);
+  });
+
+  it('lands a Shift+R buy on the landing pad (C) its side holds: the forward drop', () => {
+    const { send, room, t } = deployed();
+    room.tick();
+    t.bank()[0] = 10_000;
+    const pad = t.points()[2];
+    pad.owner = 0;
+    const sq = t.squads().find(s => s.team === 0)!;
+    t.alive(sq.ids[1])!.down = 1;
+    room.tick();
+    send({ t: 'order', squads: [sq.n], kind: 'buy', arg: PAD });
+    expect(t.drops().find(d => d.team === 0 && d.n === sq.n)?.at).toEqual(pad.at);
+  });
+});
+
+describe('orderText(): a seat order as its page sends it', () => {
+  it('parses back on the room for every kind', () => {
+    const orders: SeatOrder[] = [
+      { kind: 'move', at: [1, 2, 3] },
+      { kind: 'move', at: [1, 2, 3], facing: -1 },
+      { kind: 'attack', foe: 7 },
+      { kind: 'hold' },
+      { kind: 'stop' },
+      { kind: 'cover' },
+      { kind: 'formation' },
+      { kind: 'stance' },
+      { kind: 'buy' },
+      { kind: 'buy', pad: true },
+    ];
+    for (const o of orders) {
+      const m = orderText(2, o);
+      expect(parseTacticsText(JSON.stringify(m)), o.kind).toEqual(m);
+    }
+  });
+});
+
+describe('possession drives the hero (Player.driven)', () => {
+  it('drops the page’s inputs while his bot plays him, and takes them once possessed', () => {
+    const { send, m, c, room, t } = deployed();
+    const me = m.human()!;
+    expect(me.driven).toBe(false);
+    for (let k = 0; k < 30; k++) {
+      room.tick();
+    }
+    // His squad's bot plays him: his ack stays his page's (none yet).
+    const ack = me.ack;
+    room.receive(c, input(0, KEY.FORWARD, 1));
+    expect(me.ack).toBe(ack);
+    expect(room.tactics!.drive(me.info.id)).toBeDefined();
+
+    send({ t: 'possess', on: true });
+    expect(me.driven).toBe(true);
+    expect(t.seats()[0].possessed).toBe(true);
+    expect(room.tactics!.drive(me.info.id)).toBeUndefined();
+    room.tick();
+    room.receive(c, input(1, KEY.FORWARD, 1));
+    expect(me.ack).toBe(1);
+
+    send({ t: 'possess', on: false });
+    expect(me.driven).toBe(false);
+    room.tick();
+    room.receive(c, input(2, KEY.FORWARD, 1));
+    expect(me.ack).toBe(1);
+  });
+
+  it('refuses another player’s possession of the hero', () => {
+    const { m, room, t } = deployed();
+    const other = room.players().find(p => p.bot && p.info.team === 0)!;
+    room.tactics!.text(other.info.id, JSON.stringify({ t: 'possess', on: true }));
+    expect(t.seats()[0].possessed).toBe(false);
+    expect(m.human()!.driven).toBe(false);
+  });
+});

@@ -1,6 +1,6 @@
+import { ALL } from '../tactics/data';
 import { describe, expect, it } from 'vitest';
 import { MSG_INPUT, MSG_SNAPSHOT, MSG_TACTICS } from './constants';
-import { ALL } from '../tactics/match';
 import { decodeTactics, encodeTactics, parseTacticsText, TACTICS_MAX_BYTES } from './tactics';
 import type { TacticsFrame } from './tactics';
 

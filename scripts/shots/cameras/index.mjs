@@ -15,6 +15,7 @@ import tranquilityGen from './tranquility-gen.mjs';
 import landfallGen from './landfall-gen.mjs';
 import seraphGen from './seraph-gen.mjs';
 import hunter from './hunter.mjs';
+import { itchTactics, itchCover, itchHighline, itchLandfall, itchSeraph, itchTranquility } from './itch.mjs';
 import landfall from './landfall.mjs';
 import beachhead from './beachhead.mjs';
 import barge from './barge.mjs';
@@ -46,6 +47,13 @@ import rise, { riseHunter, riseNinja } from './rise.mjs';
 import { zombieHunter } from './zombie-roles.mjs';
 
 export const TARGETS = {
+  // Marketing pictures for the itch.io page (itch.mjs).
+  'itch-cover': itchCover,
+  'itch-highline': itchHighline,
+  'itch-tranquility': itchTranquility,
+  'itch-landfall': itchLandfall,
+  'itch-seraph': itchSeraph,
+  'itch-tactics': itchTactics,
   farfoe40,
   farfoe70,
   champion6,

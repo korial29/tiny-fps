@@ -29,6 +29,7 @@ import { creditsScreen } from './cinema/credits';
 import { sample } from './sample';
 import { factionScreen, introScreen, levelScreen } from './start';
 import { createBlip } from './cinema/blip';
+import { createNarrator } from './origins/narrator';
 import { createPause } from './cinema/pause';
 import { createScore } from './cinema/score';
 import { SCENE, createScenes } from './cinema/scene';
@@ -52,6 +53,8 @@ export interface Page {
   leave(): void;
   /** Back to the title page's modes, the conquest saved as it stands (the pause menu's Quit). */
   title(): void;
+  /** Lowers the title page's theme, which plays on at the pick, under a voice (true); back up (false). */
+  duck(on: boolean): void;
   /** The page's build stamp, for a room of its own. */
   build: string;
 }
@@ -88,7 +91,17 @@ export const createConquest = (page: Page) => {
   /** The match just over, won or lost, for the next scene's fanfare or defeat theme. */
   let ended: boolean | undefined;
   const blip = createBlip();
-  const pause = createPause({ quit: () => page.title(), toggled: score.duck });
+  const pause = createPause({
+    quit: () => {
+      // The menu has just closed, which gives a voice back: silent again until the scene goes.
+      stage?.onHold?.(true);
+      page.title();
+    },
+    toggled: open => {
+      score.duck(open);
+      stage?.onHold?.(open);
+    },
+  });
   /** Takes the scene down: a new one, a match or the title page. */
   const drop = () => {
     stage?.destroy();
@@ -387,11 +400,12 @@ export const createConquest = (page: Page) => {
         push('faction');
       });
     } else if (v == 'faction') {
-      factionScreen(screen, role => {
+      const lock = (role: number) => {
         current = begin(role, skill!);
         keep(current);
         push('intro');
-      });
+      };
+      factionScreen(screen, lock, createNarrator({ duck: page.duck }));
     } else if (v == 'intro') {
       introScreen(screen, c.role, () => push('map'));
     } else if (v == 'map') {

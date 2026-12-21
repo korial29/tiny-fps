@@ -1,7 +1,7 @@
 // The menus' theme on the title page too (the user, 2026-11-30): the game's own (sfx/anthem.ts),
 // at the music's level of the game's mix, silent when the game's sound is muted. A browser lets
 // sound start only after a gesture on the page: the theme starts on the first click or key.
-import { LEVELS, gain } from '../src/client/sfx/audio';
+import { DUCK, LEVELS, gain } from '../src/client/sfx/audio';
 import { savedMute } from '../src/client/sfx/mute';
 import { anthem } from '../src/client/sfx/anthem';
 import { MUSIC_RATE } from '../src/client/sfx/music';
@@ -16,6 +16,8 @@ export interface Theme {
   on(play: boolean): void;
   /** Holds the theme silent (true) while the conquest plays its own music, lets it back (false). */
   hold(on: boolean): void;
+  /** Lowers the theme under a voice (true), back up (false). */
+  duck(on: boolean): void;
 }
 
 export const createTheme = (page: EventTarget): Theme => {
@@ -23,7 +25,9 @@ export const createTheme = (page: EventTarget): Theme => {
   let bus: GainNode | undefined;
   let want = true;
   let held = false;
-  const level = () => (want && !held && !savedMute() ? MUSIC * gain(LEVELS[6]) : 0);
+  let ducked = false;
+  const level = () =>
+    want && !held && !savedMute() ? MUSIC * gain(LEVELS[6]) * (ducked ? DUCK : 1) : 0;
   /** Fades to the level; a silent theme's context sleeps once faded out. */
   const apply = () => {
     if (ctx && bus) {
@@ -73,6 +77,10 @@ export const createTheme = (page: EventTarget): Theme => {
     },
     hold(on) {
       held = on;
+      apply();
+    },
+    duck(on) {
+      ducked = on;
       apply();
     },
   };

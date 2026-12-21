@@ -71,9 +71,32 @@ export interface TacticsOptions {
   hero?: boolean;
   /** Passed to tinyFps() (mount.ts). */
   game?: GameExtras;
+  /** The player's name in the room ('hero' when unset): a server's roster shows it. */
+  name?: string;
   /** What the end screen says follows it, before its countdown: "Next match in" when unset. */
   next?: string;
 }
+
+/**
+ * The definition a tactics match on `map` plays (`own`, else the map's or its variant of `mapSeed`),
+ * with its buildings where they stand: the room's and every page's, the host's or a remote one's.
+ */
+export const tacticsDef = (map: string, mapSeed?: number, own?: WorldDef) => {
+  const drawn = own ?? (mapSeed === undefined ? MAPS[map] : mapOf(map, 'ctf', mapSeed));
+  // Highline's control points are buildings on this page alone (buildings/, lot 2, 2026-12-20): a
+  // definition of their own, handed to the room and to the game, so the host and the prediction
+  // collide with the same brushes; Highline itself, every other page's, is left as it is.
+  // A generated Highline gets them too where its layout has room (lot 3, 2026-12-20,
+  // buildings/site/): a definition of its own as well, the variant left as it is.
+  const def = tacticsFor(map, drawn);
+  return {
+    def,
+    /** Whether the tactics' buildings stand on the map: Highline's own, or a generated Highline with room for them. */
+    buildings: def === tacticsOf(MAPS.highline) || !!siteIn(def),
+    /** Where they stand on a generated Highline (buildings/site/), none on Highline's own. */
+    site: siteIn(def),
+  };
+};
 
 /** The shop of `army`, its budget times `raise`. */
 const shopOf = (army: Army | undefined, raise = 1): Shop => ({
@@ -86,13 +109,7 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   const map = mapKey(o.map);
   const side = o.side === undefined ? undefined : o.side === 1 ? 1 : 0;
   const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
-  const drawn = o.def ?? (o.mapSeed === undefined ? MAPS[map] : mapOf(map, 'ctf', o.mapSeed));
-  // Highline's control points are buildings on this page alone (buildings/, lot 2, 2026-12-20): a
-  // definition of their own, handed to the room and to the game, so the host and the prediction
-  // collide with the same brushes; Highline itself, every other page's, is left as it is.
-  // A generated Highline gets them too where its layout has room (lot 3, 2026-12-20,
-  // buildings/site/): a definition of its own as well, the variant left as it is.
-  const def = tacticsFor(map, drawn);
+  const { def, buildings, site } = tacticsDef(map, o.mapSeed, o.def);
   const room = new Room(
     {
       map,
@@ -163,10 +180,8 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   return {
     map,
     def,
-    /** Whether the tactics' buildings stand on the map: Highline's own, or a generated Highline with room for them. */
-    buildings: def === tacticsOf(MAPS.highline) || !!siteIn(def),
-    /** Where they stand on a generated Highline (buildings/site/), none on Highline's own. */
-    site: siteIn(def),
+    buildings,
+    site,
     seed,
     side,
     player,

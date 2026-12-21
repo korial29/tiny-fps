@@ -2,16 +2,22 @@
 // mountTactics(), the lobby told once at the pause menu's Quit or after the end screen.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { END_SCREEN } from '../../src/shared/constants/core';
-import type { TacticsMatch, TacticsOptions } from '../rts/mount';
+import type { RemoteOptions, TacticsMatch, TacticsOptions } from '../rts/mount';
+import type { TacticsLink } from '../rts/link/types';
 import { TACTICS_NEXT, playTactics } from './tactics';
 
 /** A stand-in for mountTactics(): records its calls and fires the match's events on demand. */
 const fakeMount = () => {
-  const calls: { host: HTMLElement; opts: TacticsOptions }[] = [];
+  const calls: { host: HTMLElement; opts: TacticsOptions; link?: TacticsLink }[] = [];
+  const links: RemoteOptions[] = [];
   const cbs: Record<string, ((r?: never) => void)[]> = { end: [], quit: [] };
   const destroy = vi.fn();
-  const mountTactics = (host: HTMLElement, opts: TacticsOptions): TacticsMatch => {
-    calls.push({ host, opts });
+  const mountTactics = (
+    host: HTMLElement,
+    opts: TacticsOptions,
+    link?: TacticsLink,
+  ): TacticsMatch => {
+    calls.push({ host, opts, ...(link ? { link } : {}) });
     return {
       on: ((ev: string, cb: () => void) => void cbs[ev].push(cb)) as unknown as TacticsMatch['on'],
       ready: Promise.resolve(),
@@ -20,7 +26,17 @@ const fakeMount = () => {
     };
   };
   const fire = (ev: 'end' | 'quit') => cbs[ev].forEach(cb => cb());
-  return { calls, fire, destroy, load: () => Promise.resolve({ mountTactics }) };
+  const socketLink = (o: RemoteOptions) => {
+    links.push(o);
+    return { remote: o.url } as unknown as TacticsLink;
+  };
+  return {
+    calls,
+    links,
+    fire,
+    destroy,
+    load: { load: () => Promise.resolve({ mountTactics, socketLink }) },
+  };
 };
 
 beforeEach(() => {
@@ -67,6 +83,17 @@ describe('tactics from the Battle lobby', () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(leave).toHaveBeenCalledTimes(1);
     expect(f.destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it('plays a server’s room through its socket link, under the player’s name', async () => {
+    const f = fakeMount();
+    const url = 'ws://localhost:8787/ann-1234?mode=tactics&map=landfall';
+    playTactics({} as HTMLElement, 'landfall', () => {}, { ...f.load, url, name: 'Ann' });
+    await vi.runAllTimersAsync();
+    expect(f.links).toEqual([{ url, map: 'landfall' }]);
+    expect(f.calls).toHaveLength(1);
+    expect(f.calls[0].opts).toEqual({ map: 'landfall', next: TACTICS_NEXT, name: 'Ann' });
+    expect(f.calls[0].link).toEqual({ remote: url });
   });
 
   it('mounts nothing when the lobby leaves before the chunk is in', async () => {

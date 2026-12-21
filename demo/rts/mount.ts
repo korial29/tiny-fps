@@ -1,6 +1,8 @@
 // The tactics mounted in a page (2026-12-20; main.ts's body until then): the match (match.ts), the
 // game in the hero's eyes, the tactics view's camera and controls, the requisition screen, the
 // boards and the squads' voices. destroy() takes it all down, so that a page may mount it again.
+// The match comes through a link (link/, lot 7, 2026-12-21): the room in this tab (hostLink(), by
+// default) or a server's tactics room (socketLink()), commander against commander; one code path.
 //
 // perf-probe.ts grants the game a pointer lock without taking the pointer (the pause menu stays
 // shut) and counts the draw calls and vertices of each frame; the tactics view takes the browser's
@@ -15,8 +17,9 @@ import { valid } from '../../src/shared/tactics/force';
 import type { Force } from '../../src/shared/tactics/force';
 import { tacticalHud } from './hud';
 import { createMarks, projector } from './marks';
-import { createMatch } from '../../src/shared/tactics/match';
 import type { TacticsOptions } from '../../src/shared/tactics/match';
+import { hostLink } from './link/host';
+import type { TacticsLink } from './link/types';
 import { createPage } from './page';
 import { createPanels, createReadout } from './panels';
 import { createRequisition } from './requisition';
@@ -29,18 +32,17 @@ import { tinyFps } from '../../src/client/play/entry';
 import type { TinyFps } from '../../src/client/play/types';
 import { loadClasses } from '../../src/client/classes/kit';
 import { loadWeapons } from '../../src/client/weapons/kit';
-import type { Conn, SocketLike } from '../../src/shared/types';
-import { MSG_TACTICS } from '../../src/shared/protocol/constants';
-import { decodeTactics } from '../../src/shared/protocol/tactics';
-import type { TacticsFrame, TacticsText } from '../../src/shared/protocol/tactics';
+import type { PlayerState } from '../../src/shared/types';
 
 export type { TacticsOptions } from '../../src/shared/tactics/match';
 export type { TacticsResult } from '../../src/shared/tactics/result';
+export { socketLink } from './link/remote';
+export type { RemoteOptions } from './link/remote';
 
 export interface TacticsMatch {
-  /** `cb` is told the first match's end, once. */
+  /** `cb` is told the first match's end, once (a server's room tells each, the first alone here too). */
   on(ev: 'end', cb: (r: TacticsResult) => void): void;
-  /** `cb` is told the player quit from the game's pause menu (TinyFps 'quit'). */
+  /** `cb` is told the player quit from the game's pause menu (TinyFps 'quit'), or the room refused him. */
   on(ev: 'quit', cb: () => void): void;
   /** Resolves once the game draws and the requisition screen (or the match) is up. */
   ready: Promise<void>;
@@ -50,62 +52,51 @@ export interface TacticsMatch {
   debug: Record<string, unknown>;
 }
 
-/** Mounts a tactics match in `host` (its elements are fixed over the window). */
-export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): TacticsMatch => {
+/** The seconds the seats-taken word shows before the page leaves. */
+const FULL_SHOWN = 4;
+
+/**
+ * Mounts a tactics match in `host` (its elements are fixed over the window), played through
+ * `link`: the room in this tab by default (hostLink()), a server's with socketLink().
+ */
+export const mountTactics = (
+  host: HTMLElement,
+  opts: TacticsOptions = {},
+  link: TacticsLink = hostLink(opts),
+): TacticsMatch => {
   // The probe's wraps, put back by an earlier destroy() (a page that mounts the tactics again).
   installProbe();
-  const m = createMatch(opts);
-  const { room, tactics, map } = m;
+  const { side: tactics, map, send } = link;
   const aborter = new AbortController();
   const { signal } = aborter;
   const page = createPage(host);
-  const box = boxOf(m.def);
-  const cam: Rts = startOf(m.def);
+  const box = boxOf(link.def);
+  const cam: Rts = startOf(link.def);
   let view = !opts.hero;
   const timers: ReturnType<typeof setInterval>[] = [];
-  const human = m.human;
-
-  // The host tab's socket (multiplayer lot 5): the game's inputs and our tactics messages go to the
-  // room as a remote page's do, and the room's frames come back in a microtask. Our team's
-  // MSG_TACTICS frame stops here (the game has no use of it), kept for the remote page's boards.
-  let frame: TacticsFrame | undefined;
-  const deliver = (data: string | ArrayBuffer) => {
-    if (typeof data !== 'string' && new Uint8Array(data)[0] === MSG_TACTICS) {
-      frame = decodeTactics(data) ?? frame;
-      return;
-    }
-    sock.onmessage?.({ data });
-  };
-  const me: Conn = { send: data => queueMicrotask(() => deliver(data)) };
-  const sock: SocketLike = {
-    binaryType: 'arraybuffer',
-    onopen: null,
-    onclose: null,
-    onmessage: null,
-    send: data => room.receive(me, data),
-    close: () => room.stop(),
-  };
-  /** A tactics message of ours to the room (tactics/hook.ts reads it for our seat). */
-  const send = (msg: TacticsText) => sock.send(JSON.stringify(msg));
+  /** Whether our requisition went: the word waits for the other commander while the room is held. */
+  let deployed = false;
 
   /** Puts the target on the hero (at the fights' level, so the zoom keeps its meaning). */
   const onHero = () => {
-    const p = human();
+    const p = link.me();
     if (p) {
-      cam.x = Math.max(box.x0, Math.min(box.x1, p.state.x));
-      cam.z = Math.max(box.z0, Math.min(box.z1, p.state.z));
+      cam.x = Math.max(box.x0, Math.min(box.x1, p.x));
+      cam.z = Math.max(box.z0, Math.min(box.z1, p.z));
     }
   };
 
-  /** The runners' teams by id, from the room's roster (refreshed each second). */
+  /** The runners' teams by id, from the game's roster (refreshed each second). */
   const teams = new Map<number, number>();
   timers.push(
     setInterval(() => {
-      for (const p of room.players()) {
-        teams.set(p.info.id, p.info.team);
+      for (const p of game?.players() ?? []) {
+        teams.set(p.id, p.team);
       }
     }, 1000),
   );
+  /** The last frame's runners, for the checks' crowd. */
+  let runners: readonly PlayerState[] = [];
   const marks = createMarks(page.marks, id => teams.get(id));
   /** Whether the player has switched views once: the Tab button pulses till then (tab.ts). */
   let switched = false;
@@ -140,10 +131,12 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
    */
   const req = createRequisition({
     host: page.root,
-    shop: m.player,
+    shop: link.shop,
     signal,
     deploy: (force: Force) => {
-      // The room starts the match on our ready (tactics/hook.ts), then plays the hero by hand if we look through his eyes.
+      // The room starts the match on our ready (tactics/hook.ts), on the other commander's too over
+      // a server, then plays the hero by hand if we look through his eyes.
+      deployed = true;
       send({ t: 'ready', force: [...force] });
       send({ t: 'possess', on: !view });
       onHero();
@@ -168,7 +161,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     say: voices.say,
     cam,
     box,
-    world: room.world,
+    world: link.world,
     tactics,
     send,
     // Off while the game's pause menu shows (the game let its lock go, Escape in the conquest): its
@@ -179,10 +172,22 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     signal,
     owns: req.owns,
   });
-  const hooks = installView({ m, cam, on: () => view, control, marks });
+  const hooks = installView({
+    link: {
+      ...link,
+      look: (all, me) => {
+        runners = all;
+        link.look(all, me);
+      },
+    },
+    cam,
+    on: () => view,
+    control,
+    marks,
+  });
   const show = createPanels({
     page,
-    m,
+    side: tactics,
     control,
     on: () => view,
     requisition: req.isOpen,
@@ -195,6 +200,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
    * once his death view is over (takeover.ts: the takeover waits for it).
    */
   const tick = () => {
+    note();
     // The system's cursor over the game's pause menu, ours in the tactics view (control.ts).
     if (!req.isOpen() && game) {
       document.body.style.cursor = view && probe.lock ? 'none' : '';
@@ -218,6 +224,26 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     );
   };
   timers.push(setInterval(tick, 250));
+  /** Leaves once, the room refused us (both seats taken). */
+  let refused = false;
+  /** The word over the view: the seats taken, or our requisition sent and the room still held. */
+  const note = () => {
+    const why = link.full();
+    const wait = link.wait();
+    const text = why
+      ? `<h1>NO SEAT</h1>${why}.`
+      : deployed && link.held()
+        ? `<h1>WAITING</h1>for the other commander${wait === undefined ? '' : ` · ${wait} s`}`
+        : '';
+    if (page.note.innerHTML !== text) {
+      page.note.innerHTML = text;
+    }
+    page.note.hidden = !text;
+    if (why && !refused) {
+      refused = true;
+      setTimeout(() => quits.forEach(cb => cb()), FULL_SHOWN * 1000);
+    }
+  };
   const readout = createReadout(page.info, map, cam, () => view);
   page.info.hidden = opts.readout === false;
   timers.push(setInterval(readout.tick, 1000));
@@ -229,25 +255,23 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     if (signal.aborted) {
       return;
     }
-    room.connect(me);
-    m.start();
+    link.open();
     game = tinyFps(page.game, {
       ...opts.game,
-      name: 'hero',
+      name: opts.name ?? 'hero',
       map,
       // The room's definition, with the seed it was drawn from (a generated Highline carries the
       // buildings too, lot 3): the game collides with what the room does.
-      def: m.def,
-      ...(opts.mapSeed === undefined ? {} : { seed: opts.mapSeed }),
+      def: link.def,
+      ...(link.mapSeed === undefined ? {} : { seed: link.mapSeed }),
       mode: 'ctf',
       // The room plays capture the flag under the squads; the Game mode panel tells tactics.
       goal: 'tactics',
       cast: false,
       voices: false,
-      socket: sock,
+      socket: link.socket,
     });
     game.on('quit', () => quits.forEach(cb => cb()));
-    setTimeout(() => sock.onopen?.());
     // The lock (perf-probe's, granted at once) as soon as the game's canvas exists: no pause menu.
     const canvas = () => {
       for (const el of [page.game, ...page.game.querySelectorAll('*')]) {
@@ -265,22 +289,24 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
       }
     }
     canvas()!.requestPointerLock();
-    while (!human() || probe.drawn < 30) {
+    while (!link.seated() || probe.drawn < 30) {
       await wait(100);
-      if (signal.aborted) {
+      if (signal.aborted || link.full()) {
         return;
       }
     }
     // The squads of today's force stand held under the screen; Deploy starts the match with the
-    // force picked (the player's `force` skips the screen).
-    m.seat();
-    tactics.setup(human()!.info.id);
+    // force picked (the player's `force` skips the screen). A seat taken back mid-match (its
+    // commander left) has no requisition: the match is on.
+    link.seat();
     send({ t: 'possess', on: !view });
     onHero();
     tacticalHud(page.game, view);
     document.body.style.cursor = view ? 'none' : '';
     const asked = opts.player?.force;
-    if (asked && valid(asked, m.player)) {
+    if (!link.held()) {
+      deployed = true;
+    } else if (asked && valid(asked, link.shop)) {
       req.show(asked);
       req.deploy();
     } else {
@@ -294,32 +320,27 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     box,
     set: (c: Partial<Rts>) => Object.assign(cam, c),
     tactics: (on: boolean) => on !== view && flip(),
-    /** The tactics layer and the commander's input, for the picture script. */
-    layer: tactics,
+    /** The match as our seat sees it and the commander's input, for the picture script. */
+    side: tactics,
     control,
-    room,
+    ...link.debug,
     /** Where a world point shows, CSS pixels, in the tactics view. */
     screen: (x: number, y: number, z: number) => {
       const v = overview.at?.();
       return v && projector(v)(x, y, z);
     },
-    /** The densest spot: the player with the most others within 12 m, and how many. */
+    /** The densest spot of the last frame drawn: the runner with the most others within 12 m, and how many. */
     crowd: () => {
-      const ps = room.players().filter(p => !p.state.down);
+      const ps = runners.filter(p => !p.down);
       let best = { x: cam.x, z: cam.z, n: 0 };
       for (const a of ps) {
-        const n = ps.filter(
-          b => Math.hypot(a.state.x - b.state.x, a.state.z - b.state.z) < 12,
-        ).length;
+        const n = ps.filter(b => Math.hypot(a.x - b.x, a.z - b.z) < 12).length;
         if (n > best.n) {
-          best = { x: a.state.x, z: a.state.z, n };
+          best = { x: a.x, z: a.z, n };
         }
       }
       return best;
     },
-    players: () => room.players().length,
-    /** Our team's last MSG_TACTICS frame from the room. */
-    frame: () => frame,
     stats: readout.stats,
   };
 
@@ -331,7 +352,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     timers.forEach(clearInterval);
     readout.stop();
     hooks.uninstall();
-    m.destroy();
+    link.destroy();
     game?.destroy();
     game = undefined;
     if (realLock.element() === document.body) {
@@ -346,7 +367,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     if (ev === 'quit') {
       quits.push(cb as () => void);
     } else {
-      m.on(ev, cb);
+      link.onEnd(cb);
     }
   };
   return { on, ready: begin(), debug: { ...debug, destroy }, destroy };

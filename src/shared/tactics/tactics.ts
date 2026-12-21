@@ -8,7 +8,6 @@
 // room drives a seat through order() and possess(); solo is setup(), the player's seat human.
 import { Bot } from '../bot/index';
 import { TICK_HZ } from '../constants/core';
-import { ashore, navOf } from '../nav';
 import type { Vec3 } from '../nav';
 import type { Room } from '../room';
 import { grant } from '../rank/index';
@@ -21,13 +20,12 @@ import {
   DROP_RANK,
   FOG_EVERY,
   HELD_DOWN,
-  POINT_R,
   WIN_HOLD,
 } from './data';
 import type { Kinds } from './data';
 import { SHOP, costOfForce, enemyForce } from './force';
 import type { Force, Shop } from './force';
-import { capture, defended, majority, pointsOf, winnerOf } from './points';
+import { capture, defended, landingAt, majority, pointsOf, winnerOf } from './points';
 import type { Point } from './points';
 import { endOf, resultOf } from './result';
 import type { Result, TacticsResult } from './result';
@@ -426,14 +424,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     });
 
   /** Where an order lands: a control point clicked near is the point itself, else the nav's floor. */
-  const landing = (hit: Vec3): Vec3 => {
-    const p = points.find(
-      q =>
-        Math.hypot(q.at[0] - hit[0], q.at[2] - hit[2]) < POINT_R * 1.5 &&
-        Math.abs(q.at[1] - hit[1]) < 6,
-    );
-    return p ? p.at : (ashore(navOf(room.world), room.world, hit) ?? hit);
-  };
+  const landing = (hit: Vec3): Vec3 => landingAt(points, room.world, hit);
 
   const give = (sq: Squad, c: Command) => {
     sq.command = c;

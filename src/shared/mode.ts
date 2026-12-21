@@ -10,6 +10,8 @@ export const MODES = [
   'assault',
   // Tactics (the user, 2026-12-21): the tactics view's match (demo/rts/mount.ts) from the title
   // page's Battle, as the conquest's offensive plays it; its room itself plays capture the flag.
+  // Multiplayer opened 2026-12-21 (lot 7): commander against commander on a server's tactics room
+  // (src/server/tactics.ts), offered in both pickers.
   'tactics',
 ] as const;
 export type GameMode = (typeof MODES)[number];
@@ -22,10 +24,3 @@ export const defaultModeOn = (map?: string): GameMode => (map == 'landfall' ? 'a
 
 /** The mode of a rule set or of a roster's word: anything unknown plays capture the flag. */
 export const modeOf = (mode: unknown): GameMode => MODES.find(m => m === mode) ?? 'ctf';
-
-/**
- * The modes played offline alone, kept out of the multiplayer picker: tactics (the user,
- * 2026-12-21, asked it in Battle and Multiplayer; the multiplayer lots open it, taking it out of
- * this list once a server room plays it).
- */
-export const OFFLINE_MODES: readonly GameMode[] = ['tactics'];

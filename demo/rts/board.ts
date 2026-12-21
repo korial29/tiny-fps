@@ -33,7 +33,7 @@ export interface Score {
   /** Each side's fighters up, and how many it had. */
   up: readonly number[];
   of: readonly number[];
-  /** Each side's reinforcement points, and what it earns a second (reinforce.ts). */
+  /** Each side's reinforcement points (NaN: not known, the enemy's over a server), and what it earns a second (reinforce.ts). */
   bank: readonly number[];
   income: readonly number[];
 }
@@ -47,7 +47,7 @@ export const scoreBar = (el: HTMLElement, s: Score | undefined) => {
   const side = (t: number) =>
     `<span class="side" style="color:${COLOURS[t]}"><b>${Math.floor(s.held[t])}</b>/${s.goal} s` +
     `<small>${s.up[t]}/${s.of[t]} up</small>` +
-    `<small class="pts">${Math.floor(s.bank[t])} pts +${s.income[t]}/s</small></span>`;
+    `<small class="pts">${Number.isFinite(s.bank[t]) ? `${Math.floor(s.bank[t])} pts ` : ''}+${s.income[t]}/s</small></span>`;
   // Each point's pip in its holder's colour, its building's bonus under it, lit for the holder.
   const pips = s.owners
     .map(

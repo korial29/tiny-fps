@@ -129,6 +129,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   fr.view = view;
   fr.pitch = pitch;
   fr.lens = lens;
+  overview.runners?.(fr.visible, me);
   // A page's own camera (overview.ts): the own player seen from outside, no arms.
   const o = overview.at?.();
   if (o) {

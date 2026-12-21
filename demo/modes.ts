@@ -3,10 +3,9 @@
 // on to the maps.
 import { DEATHMATCH_TIME, FRAG_LIMIT } from '../src/shared/deathmatch';
 import { modeOn } from '../src/client/catalog';
-import { MODES as MODE_KEYS, OFFLINE_MODES, defaultModeOn, modeOf } from '../src/shared/mode';
+import { MODES as MODE_KEYS, defaultModeOn, modeOf } from '../src/shared/mode';
 import type { GameMode } from '../src/shared/mode';
 import { paint } from './art';
-import type { Kind } from './lobby/path';
 import { ART_H, ART_W, CTF, DEATHMATCH, SURVIVAL } from './mode-art';
 import type { ModePicture } from './mode-art';
 
@@ -117,19 +116,19 @@ export const MODES: Mode[] = [
       'taken. The barges drop their ramps at dawn.',
     picture: CTF,
   },
-  // Tactics (the user, 2026-12-21): the conquest's offensive as a Battle of its own, offline alone
-  // until the multiplayer lots (OFFLINE_MODES). No picture yet: the pixel artist draws it.
+  // Tactics (the user, 2026-12-21): the conquest's offensive as a Battle of its own, and commander
+  // against commander in Multiplayer since 2026-12-21. No picture yet: the pixel artist draws it.
   {
     key: 'tactics',
     tag: 'TAC',
     name: 'Tactics',
     pitch: 'Command squads from above, fight in the hero’s boots.',
     rules: [
-      'Requisition your squads, then deploy them against an AI commander.',
+      'Requisition your squads, then deploy them against the AI or another player’s commander.',
       'Hold the majority of 3 strategic points: two flanks that land your drops and show the enemy near them, and a generator.',
       'Command from above; Tab takes the hero in his squad, Tab again goes back.',
     ],
-    facts: ['Squads', '3 points', 'Offline'],
+    facts: ['Squads', '3 points', 'Players and AI'],
     lore:
       'The front has no lines left, only three sites worth holding. Your squads drop where you send ' +
       'them, and the one you lead in person is the one that must not fall.',
@@ -167,7 +166,3 @@ export const landingOn = (mode: string, map: string): GameMode =>
 /** The mode a link or the last visit asks for on `map`: none or an unknown one plays the map's default (the landing on Landfall). */
 export const askedMode = (asked: string | null | undefined, map: string): GameMode =>
   MODE_KEYS.find(m => m == asked) ? landingOn(asked!, map) : defaultModeOn(map);
-
-/** Whether the way to play `kind` offers the mode `key`: multiplayer leaves the offline ones (tactics) out. */
-export const offered = (key: string, kind: Kind): boolean =>
-  kind == 'solo' || !OFFLINE_MODES.includes(key as GameMode);

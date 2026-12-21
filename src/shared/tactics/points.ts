@@ -150,3 +150,16 @@ export const majority = (points: readonly Point[]): number => {
  */
 export const winnerOf = (held: readonly number[]): number =>
   [0, 1].find(team => held[team] >= WIN_HOLD) ?? -1;
+
+/**
+ * Where an order at `hit` lands (the host's layer and a remote commander's page): a control point
+ * clicked near is the point itself, else the nav's floor.
+ */
+export const landingAt = (points: readonly Point[], w: World, hit: Vec3): Vec3 => {
+  const p = points.find(
+    q =>
+      Math.hypot(q.at[0] - hit[0], q.at[2] - hit[2]) < POINT_R * 1.5 &&
+      Math.abs(q.at[1] - hit[1]) < 6,
+  );
+  return p ? p.at : (ashore(navOf(w), w, hit) ?? hit);
+};

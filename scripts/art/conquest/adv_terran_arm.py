@@ -31,7 +31,9 @@ ELBOW_L, WRIST_L, KNUCKLE_L = (812, 292), (738, 311), (694, 305)
 HAND = 1.38
 PLATE = ('#03061c', '#0c1a66', '#1c32a8', '#3a5ad8', '#6a88ff', '#b8c8ff')
 SUIT = ('#030408', '#0a0c14', '#171a26', '#262a3a', '#3a4054')
-LEATHER = ('#06070c', '#151a28', '#283048', '#425070', '#7080b0', '#b0c8f0')  # lighter, to read on the table
+# Black leather, warm in its shade, lit enough to read on the table (the user, 2026-12-21: not the
+# lavender grey of the first gauntlets).
+LEATHER = ('#060606', '#121011', '#1f1b1c', '#332d2d', '#564c4a', '#8e807c')
 HOLO_LIGHT = np.array([0.45, 0.75, 1.0])
 DAWN = np.array([1.0, 0.66, 0.38])
 SCREEN = np.array([0.30, 0.42, 0.85])
@@ -94,14 +96,15 @@ def forearm(v, elbow, wrist, side):
     dx, dy = wrist[0] - ex, wrist[1] - ey
     n = np.hypot(dx, dy)
     dx, dy = dx / n, dy / n
-    # An armoured forearm about as thick as his shoulder plate is tall (the user, 2026-12-21).
+    # An armoured forearm about as thick as his shoulder plate is tall (the user, 2026-12-21,
+    # twice: still a little thin).
     cuff = (wrist[0] - dx * 11, wrist[1] - dy * 11)
-    v.tube(elbow, cuff, 20, 16, 0, flat=0.8)
-    v.tube((ex + dx * 8, ey + dy * 8), (ex + dx * 26, ey + dy * 26), 21, 19.5, 0, z0=0.5, flat=0.8)
-    v.tube((ex - dx * 4 - side, ey + 3), (ex - dx * 4 - side, ey + 3), 15, 15, 0, z0=1, flat=0.8)
-    v.tube(cuff, (wrist[0] + dx * 2, wrist[1] + dy * 2), 17, 16.5, 2, z0=1.5)
+    v.tube(elbow, cuff, 23, 18.5, 0, flat=0.8)
+    v.tube((ex + dx * 8, ey + dy * 8), (ex + dx * 28, ey + dy * 28), 24, 22.5, 0, z0=0.5, flat=0.8)
+    v.tube((ex - dx * 4 - side, ey + 3), (ex - dx * 4 - side, ey + 3), 17, 17, 0, z0=1, flat=0.8)
+    v.tube(cuff, (wrist[0] + dx * 2, wrist[1] + dy * 2), 19.5, 19, 2, z0=1.5)
     g = (cuff[0] - dx * 6, cuff[1] - dy * 6)  # the vambrace's groove short of the cuff
-    v.folds.append(((g[0] + dy * 15, g[1] - dx * 15), (g[0] - dy * 15, g[1] + dx * 15), 0.5))
+    v.folds.append(((g[0] + dy * 17, g[1] - dx * 17), (g[0] - dy * 17, g[1] + dx * 17), 0.5))
     v.trims.append((elbow, cuff))
 
 
@@ -135,7 +138,8 @@ def fist(v, wrist, knuckle, scale):
     # running along it (the separate rolls read as lumps where the light caught them).
     v.slab(at(L - 9, 1.5), u, 11.5 * scale, 17.5 * scale, 6.5 * scale, 2, z0=1.5 * scale, p=2.4)
     for q in (-8.6, 0.2, 8.6):
-        v.folds.append((at(L - 19, q + 0.3), at(L + 1, q - 0.3), 0.5))
+        v.folds.append((at(L - 19, q + 0.3), at(L + 1, q - 0.3), 0.7))
+        v.folds.append((at(L - 19, q + 1.1), at(L + 1, q + 0.5), 0.3))
     tube(at(10, -9), at(L - 20, -13), 6.0, 6.1, z0=5)
     tube(at(L - 20, -13), at(L - 13, -5), 5.8, 4.8, z0=7)
     c0 = at(L - 20, -13)
@@ -153,9 +157,10 @@ def cupped(v, wrist, knuckle, scale, z0):
         v.tube(a, b, ra * scale, rb * scale, 2, z0=z0 + dz * scale, flat=flat, fade=fade)
 
     v.slab(at(L * 0.5, 1), u, L * 0.55 * scale, 16 * scale, 5 * scale, 2, z0=z0)
-    for q, length, r, fan in ((-11.5, 26, 5.0, -1.5), (-3.6, 29, 5.0, 0.0), (4.2, 27, 4.7, 1.5), (11.4, 21, 4.1, 3.0)):
+    # Shorter, the tips tucked behind the right fist (the user, 2026-12-21: the glove reached too far).
+    for q, length, r, fan in ((-11.5, 19, 5.0, -1.0), (-3.6, 21, 5.0, 0.0), (4.2, 20, 4.7, 1.0), (11.4, 16, 4.1, 2.0)):
         mcp, pip, tip = at(L, q), at(L + length * 0.5, q + 1.2 + fan * 0.5), at(L + length, q + 5.5 + fan)
-        tube(pip, tip, r * 0.93, r * 0.72, dz=2.0, flat=0.85, fade=0.55)
+        tube(pip, tip, r * 0.93, r * 0.72, dz=-2.5, flat=0.85, fade=0.6)
         tube(mcp, pip, r * 0.98, r * 0.9, dz=1.9, flat=0.85)
         tube(mcp, mcp, r * 1.12, r * 1.12, dz=2.3, flat=0.5)  # the knuckle, proud on the back
         c0 = at(L + length * 0.5, q + 1.2)
@@ -165,14 +170,14 @@ def cupped(v, wrist, knuckle, scale, z0):
 def build():
     v = Volumes()
     # His right upper arm: the black undersuit at the elbow's bend.
-    v.tube((ELBOW_R[0] + 10, ELBOW_R[1] - 30), ELBOW_R, 16, 16, 1, z0=-6)
+    v.tube((ELBOW_R[0] + 10, ELBOW_R[1] - 30), ELBOW_R, 18, 18, 1, z0=-6)
     # Its cobalt plate down the outside of the arm, as on his left (the traced one), stopping
     # short of the elbow's bend; slightly bowed at the deltoid, slimmer to the elbow.
     mid = (SHOULDER[0] - 9, SHOULDER[1] + 38)
-    v.tube(SHOULDER, mid, 24, 22.5, 0, z0=-3, flat=0.85)
-    v.tube(mid, (ELBOW_R[0] + 7, ELBOW_R[1] - 22), 22.5, 20, 0, z0=-3, flat=0.85)
+    v.tube(SHOULDER, mid, 27, 25.5, 0, z0=-3, flat=0.85)
+    v.tube(mid, (ELBOW_R[0] + 7, ELBOW_R[1] - 22), 25.5, 23, 0, z0=-3, flat=0.85)
     # His left upper arm: the traced one thickened to match, its plate from under the shoulder's.
-    v.tube((806, 262), (ELBOW_L[0] - 1, ELBOW_L[1] - 14), 21, 20, 0, z0=-3, flat=0.85)
+    v.tube((802, 238), (ELBOW_L[0] - 1, ELBOW_L[1] - 14), 25, 23, 0, z0=-3, flat=0.85)
     forearm(v, ELBOW_R, WRIST_R, 1)
     forearm(v, ELBOW_L, WRIST_L, -1)
     fist(v, WRIST_R, KNUCKLE_R, HAND)
@@ -237,6 +242,28 @@ def light(v):
     return c, m
 
 
+def pauldrons(c, body):
+    """The traced shoulder plates (the cobalt reached from a point on each, holes of their shine
+    filled): the modelled arms pass under them (the user, 2026-12-21: an arm drawn over its
+    shoulder plate)."""
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    cob = body & (b > r + 0.12) & (b > g + 0.03)
+    out = np.zeros((H, W), bool)
+    for seed, (x0, x1, y0, y1) in (((590, 195), (530, 630, 150, 300)), ((790, 200), (720, 850, 150, 300))):
+        lim = np.zeros((H, W), bool)
+        lim[y0:y1, x0:x1] = cob[y0:y1, x0:x1]
+        m = np.zeros((H, W), bool)
+        m[seed[1], seed[0]] = True
+        while True:
+            n = (m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)) & lim
+            if (n == m).all():
+                break
+            m = n
+        out |= m
+    closed = blur(out.astype(float), 3) > 0.35
+    return (closed & body) | out
+
+
 def arm(c, body, back, top):
     """The traced arm taken out (the room behind it again) and the modelled one put in; its shadow
     on the table. Returns the body's new mask."""
@@ -244,8 +271,15 @@ def arm(c, body, back, top):
     old = body & (x < 563) & (y > 195)  # his traced right arm
     c[old] = back[old]
     body = body & ~old
+    pads = pauldrons(c, body)
     v = build()
     col, m = light(v)
+    m &= ~pads  # the arms come out from under the shoulder plates
+    # The plates' lower rims shade the arms under them.
+    near = np.zeros((H, W))
+    for k in range(1, 7):
+        near = np.maximum(near, np.roll(pads, k, 0) * (1 - k / 7))
+    col *= (1 - 0.6 * near)[..., None]
     # The shadow: the hands and the forearms cast away from the globe, down on the table.
     cast = np.roll(np.roll(m, 3, 0), 7, 1) | np.roll(np.roll(m, 1, 0), 3, 1)
     sh = blur((cast & (y >= top + 2)).astype(float), 3) * (y >= top + 2)

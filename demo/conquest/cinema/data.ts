@@ -97,6 +97,32 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
     { who: 'lead', run: { rate: 5.2, from: 0 }, fire: { slot: 19, shots: 3, gap: 3, seed: 5 } },
     { who: 'point', run: { rate: 5.6, from: 2.7 }, fire: { slot: 26, shots: 3, gap: 2, seed: 6 } },
   ],
+  'briefing-defence': [
+    // Their wave running at us, the near man a longer stride. Three only run: two far
+    // back, and the first, whose flash would light the head of our man in front of him.
+    { who: 'first', run: { rate: 5.1, from: 0 } },
+    {
+      who: 'second',
+      run: { rate: 5.5, from: 1.3 },
+      fire: { slot: 37, shots: 2, gap: 3, seed: 12 },
+    },
+    { who: 'third', run: { rate: 5.8, from: 2.6 }, fire: { slot: 41, shots: 3, gap: 2, seed: 13 } },
+    {
+      who: 'fourth',
+      run: { rate: 4.8, from: 0.7 },
+      fire: { slot: 23, shots: 3, gap: 3, seed: 14 },
+    },
+    { who: 'fifth', run: { rate: 5.4, from: 3.2 }, fire: { slot: 47, shots: 2, gap: 4, seed: 15 } },
+    { who: 'sixth', run: { rate: 5.7, from: 1.9 } },
+    { who: 'last', run: { rate: 5.3, from: 2.2 } },
+    // The two flags, theirs small and quick, ours big and slower.
+    { who: 'colours', run: { rate: 6, from: 1.1 } },
+    { who: 'banner', run: { rate: 4.8, from: 0 } },
+    // Our line behind the sandbags, in short bursts.
+    { who: 'left', fire: { slot: 27, shots: 3, gap: 3, seed: 16 } },
+    { who: 'middle', fire: { slot: 21, shots: 2, gap: 3, seed: 17 } },
+    { who: 'right', fire: { slot: 25, shots: 3, gap: 2, seed: 18 } },
+  ],
   'victory-krigare': [
     // The chief pumps his claw (the user, 2026-12-21): pose 0 is the top, 3 the lowest. Six
     // lifts in the round, two of them only a quick half pump after the one before (a double pump),

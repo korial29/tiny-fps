@@ -8,15 +8,20 @@ at its head, their tracers reaching for us; our defenders fire back.
 One key light: the flare, high over no man's land, red. It washes the ground near it, rims the
 tops of everything, and leaves our defenders dark against it, in OURS's darkest steps with its fire
 on their edges (the review of 2026-12-19). The wrecks burn on the far ground and their smoke is
-drawn again as lit billows."""
+drawn again as lit billows.
+
+In motion (the user, 2026-12-21: the scenery frozen, only the figures move; actors.py): their wave
+runs on the spot in the assault's run cycle, four of them firing as they come; our three defenders
+fire back, only their shoulders and heads thrown back; the two flags wave."""
 import random
 
 import numpy as np
 
-from .assault_hd import hedgehog
+from .actors import STILL, Actor, cut_first
+from .assault_hd import LEAD, POINT, REAR, WAVES, hedgehog
 from .brief_hd import finish
 from .brief_kit import FIRE, OURS, THEIRS
-from .field_hd import blast, bloom, drone, flag, flame, muzzle, ridge, selout, sky, smoke, steps, terrain, tip, tracer, troop
+from .field_hd import BELT, blast, bloom, drone, flag, flame, muzzle, ridge, selout, sky, smoke, steps, terrain, tip, tracer, troop
 from .lost_hd import noise, poly, ramp
 from .realism import Picture, blur, edge, grid, hexf
 
@@ -29,6 +34,18 @@ HILLS = ('#0c0810', '#160e16', '#22141a', '#30181c', '#4a2224')
 FIELD = ('#0e0a0e', '#1a1216', '#281a1a', '#3a241e', '#523224', '#6e442c', '#92603a')
 BAGS = ('#120c0e', '#261a18', '#402a22', '#5e3e2c', '#845838', '#a87448')
 TOP = 208  # the field's far edge
+# Their wave: each man's name in ACTORS, his run (the assault's captures), his place, his height, and
+# where his tracer goes and shows on its way (None: he only runs).
+WAVE = (('first', LEAD, 752, 240, 46, ((420, 300), (0.2, 0.45))), ('second', POINT, 828, 232, 38, ((500, 284), (0.35, 0.6))),
+        ('third', REAR, 680, 224, 32, ((300, 292), (0.1, 0.3))), ('fourth', LEAD, 888, 252, 54, ((600, 300), (0.3, 0.55))),
+        ('fifth', POINT, 592, 232, 36, ((240, 272), (0.45, 0.7))), ('sixth', LEAD, 472, 220, 28, None),
+        ('last', REAR, 912, 220, 30, None))
+# Our defenders: name, place, height and what each fires at.
+LINE = (('left', 184, 196, 158, (600, 220)), ('middle', 524, 204, 150, (840, 216)), ('right', 734, 194, 162, (940, 236)))
+# The first runs right behind our right man's head, where his flash would read as a hit on ours: his
+# shot shows on the still picture only.
+ACTORS = (*(Actor(who, len(run), bool(shot) and who != 'first') for who, run, *_, shot in WAVE), Actor('colours', WAVES, False),
+          Actor('banner', WAVES, False), *(Actor(who, 1, True) for who, *_ in LINE))
 
 
 def glow_field():
@@ -138,7 +155,14 @@ def sandbags(c, f, rnd, x0, x1, y0, rows):
     return m
 
 
-def briefing_defence():
+def briefing_defence(act=STILL):
+    """The picture; `act`: another moment of it (actors.py). Its palette is cut with the flags as first
+    painted: keeping the cloth clear round their emblems moves no pixel outside them."""
+    return cut_first(scene, act, lambda first: scene(first, clear=False))
+
+
+def scene(act, clear=True):
+    """The picture at the moment `act`; `clear`: the flags' cloth kept darker round their emblems."""
     rnd = random.Random(5)
     fixed = np.full((H, W), -1)
     glows = []
@@ -154,14 +178,15 @@ def briefing_defence():
         wreck(c, fixed, rnd, wx, wy, glows)
     # Their wave coming on from the right, small with distance, the flare on their tops.
     shots = []
-    for ref, wx, foot, h in (('chaser1', 752, 240, 46), ('chaser2', 828, 232, 38), ('chaser2', 680, 224, 32),
-                             ('chaser1', 888, 252, 54), ('chaser2', 592, 232, 36), ('chaser1', 472, 220, 28),
-                             ('chaser2', 912, 220, 30)):
-        m = troop(c, fixed, ref, wx, foot - h, h, True, THEIRS, FLARE, FIRE[3], far=0.15, haze=(0.3, 0.12, 0.14), face=False)
-        shots.append(tip(m, -1))
-    flag(c, fixed, 808, 232, 70, 38, THEIRS, side=1, phase=0.4, key=FLARE)
-    for (sx, sy), (tx, ty), at in zip(shots, ((420, 300), (500, 284), (300, 292), (600, 300), (240, 272)),
-                                      ((0.2, 0.45), (0.35, 0.6), (0.1, 0.3), (0.3, 0.55), (0.45, 0.7))):
+    for who, run, wx, foot, h, shot in WAVE:
+        ref, lift = run[act.pose(who)]
+        lift = round(lift * h / 82)  # the lifts are the assault's, on a man of 82 pixels
+        m = troop(c, fixed, ref, wx, foot - h - lift, h, True, THEIRS, FLARE, FIRE[3], far=0.15, haze=(0.3, 0.12, 0.14), face=False,
+                  grow=h // 7 if '/' in ref else 0, kick=act.kick(who) // 2, lean=BELT)
+        if shot and act.fires(who):
+            shots.append((tip(m, -1), *shot))
+    flag(c, fixed, 808, 232, 70, 38, THEIRS, side=1, phase=0.4, key=FLARE, blown=act.pose('colours') / WAVES, clear=2 * clear)
+    for (sx, sy), (tx, ty), at in shots:
         muzzle(c, fixed, sx - 1, sy, -1, glows, 0.6)
         tracer(c, fixed, (sx - 4, sy), (tx, ty), THEIRS[3], THEIRS[4], at, glows)
     blast(c, fixed, 280, 238, 20, rnd, glows, rough=0.7)
@@ -174,16 +199,20 @@ def briefing_defence():
     # capture, conquest-art/marine_aimback, the shots harness's `backfull` camera with the rifle up):
     # their plates modelled in OURS's darker steps, the flare's red on their tops and on the side
     # turned to it, their shadows thrown towards us over the parapet.
-    guns = []
-    for dx, dy, h in ((184, 196, 158), (524, 204, 150), (734, 194, 162)):
-        m = troop(c, fixed, 'conquest-art/marine_aimback', dx, dy, h, False, OURS, FLARE, '#ff8a5a', bounce=(0.32, 0.12, 0.16),
-                  dark=0.35, rim_k=0.8, crown=0.095)
+    guns, bodies = [], []
+    for who, dx, dy, h, _ in LINE:
+        stand = lambda c, fixed, kick: troop(c, fixed, 'conquest-art/marine_aimback', dx, dy, h, False, OURS, FLARE, '#ff8a5a',
+                                             bounce=(0.32, 0.12, 0.16), dark=0.35, rim_k=0.8, crown=0.095, kick=kick, lean=0.27)
+        kick = act.kick(who)
+        bodies.append(stand(c.copy(), fixed.copy(), 0) if kick else None)  # what throws his shadow: it stays put
+        m = stand(c, fixed, kick)
         top = edge(m, 0, -1, 2) & m & (y < dy + h * 0.55)
         c[top] = c[top] * 0.35 + hexf('#ffa070') * 0.65
         fixed[top] = -1
         guns.append(m)
+        bodies[-1] = m if bodies[-1] is None else bodies[-1]
     bags = sandbags(c, f, rnd, -12, W + 12, 282, 5)
-    for m in guns:  # their shadows, thrown towards us over the bags by the flare high behind them
+    for m in bodies:  # their shadows, thrown towards us over the bags by the flare high behind them
         ys, xs = np.nonzero(m)
         sh = np.zeros((H, W))
         k = (ys < 300)
@@ -198,14 +227,17 @@ def briefing_defence():
     ring = (np.abs(np.hypot((x - 408) / 44, (y - 280) / 7) - 1) < 0.12) & (y < 280)
     c[ring] = hexf('#ffe8a0')
     glows.append((408, 278, 40, 0.5, np.array([1.0, 0.85, 0.5])))
-    flag(c, fixed, 408, 278, 200, 120, OURS, side=-1, phase=2.6, wave=1.1, key=FLARE)
+    flag(c, fixed, 408, 278, 200, 120, OURS, side=-1, phase=2.6, wave=1.1, key=FLARE, blown=act.pose('banner') / WAVES,
+         clear=5 * clear)
     for x0 in (60, 600):  # ammunition boxes on the parapet
         crate = (x >= x0) & (x < x0 + 32) & (y >= 270) & (y < 288)
         c[crate] = ramp(np.clip(0.6 - (y - 270) / 30, 0, 1), BAGS)[crate]
         c[crate & (y < 272)] = c[crate & (y < 272)] * 0.4 + FLARE_L * 0.5
         c[(x >= x0 + 12) & (x < x0 + 20) & (y >= 276) & (y < 281)] = hexf('#a88440')
         fixed[crate | selout(c, crate, 0.3)] = -1
-    for m, (tx, ty) in zip(guns, ((600, 220), (840, 216), (940, 236))):
+    for m, (who, *_, (tx, ty)) in zip(guns, LINE):
+        if not act.fires(who):
+            continue
         ys, xs = np.nonzero(m)
         mx, my = xs.max() - 6, ys.min() + 42  # their rifles' muzzles, seen past their right forearms
         muzzle(c, fixed, mx, my, 1, glows, 0.7)
@@ -214,4 +246,4 @@ def briefing_defence():
     bloom(c, fixed, glows)
     vig = 1 - 0.3 * ((x - W / 2) / (W / 2)) ** 2 - 0.15 * np.clip((y - 320) / 40, 0, 1)
     c *= np.where((fixed >= 0)[..., None], 1, vig[..., None])
-    return Picture(finish(np.clip(c, 0, 1), fixed, keep=(FIRE[5],)))
+    return Picture(finish(np.clip(c, 0, 1), fixed, keep=(FIRE[5],), look=act.look))

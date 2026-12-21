@@ -56,7 +56,7 @@ BOOTS = 0.7  # and his boots' tops
 
 
 def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.6), dark=0.0, far=0.0, haze=(0.5, 0.4, 0.4),
-          face=True, rim_k=0.75, silhouette=False, crown=0.0, grow=0, kick=0):
+          face=True, rim_k=0.75, silhouette=False, crown=0.0, grow=0, kick=0, lean=0):
     """A marine traced from its capture (mode-art/`ref`) at h pixels high, its top left at (x, y):
     plates along `plates` (OURS or THEIRS as exact steps, else a blend), the black suit, steel, skin,
     the rifle's glow; lit from `key` (a point on the canvas): brighter on that side and on top, a rim
@@ -68,13 +68,21 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
     `grow`: the capture is a pose with room round it (realism.figure), its box still at (x, y).
     The sun's shine on a pose's thighs is his plates' and on his boots the suit's (no steel below the
     belt), not a bare patch that would blink as he runs.
-    `kick`: his recoil, everything over his belt that many pixels back from where he aims.
+    `kick`: his recoil, everything over his belt that many pixels back from where he aims. `lean`: only what is over
+    that share of his height goes all the way, the rest down to his belt half of it.
+    (The assault's two men on the wall fire without it, as approved.)
     Returns his mask on the canvas."""
     rgbf, luma, m = figure(ref if '/' in ref else 'mode-art/' + ref, h, flip, grow)  # a bare name: a mode picture's capture
+    posed = grow > 0
     if kick:
+        if lean and not posed:  # room for him to move in, round a capture cut close
+            grow = kick
+            rgbf, luma, m = (np.pad(a, [(grow, grow)] * 2 + [(0, 0)] * (a.ndim - 2)) for a in (rgbf, luma, m))
         belt = grow + round(h * BELT)
+        chest = grow + round(h * lean) if lean else belt
         for part in (rgbf, luma, m):
-            part[:belt] = np.roll(part[:belt], kick if flip else -kick, 1)
+            for rows, by in ((slice(0, chest), kick), (slice(chest, belt), kick // 2)):
+                part[rows] = np.roll(part[rows], by if flip else -by, 1)
     (gh, gw), hh, ww = m.shape, m.shape[0] - 2 * grow, m.shape[1] - 2 * grow
     v, u = grid(gh, gw)
     v, u = v - grow, u - grow
@@ -82,7 +90,7 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
     v, u = v / hh, u / ww
     us = 1 - u if flip else u
     kind = marine_kinds(0.13, crown)(rgbf, luma, us, v)  # `crown`: a bald crown seen from behind is all skin
-    if grow:
+    if posed:
         shine = (kind == 'steel') & (v > BELT)
         kind[shine] = np.where(v[shine] < BOOTS, 'plate', 'suit')
     kx, ky = key

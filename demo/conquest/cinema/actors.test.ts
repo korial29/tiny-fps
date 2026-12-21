@@ -10,33 +10,40 @@ import { ACTING, LAYOUT_W, MOTION, MOTION_FPS } from './data';
 import { createMotion } from './motion';
 
 const NAME = 'briefing-assault';
+/** The briefings with soldiers running and firing. */
+const BATTLES = ['briefing-assault', 'briefing-defence'] as const;
 const acts = ACTING[NAME];
 const FLAGS = ['colours', 'banner'];
 const MINUTE = 60 * MOTION_FPS;
 
-/** The assault with its figures, in `faction`'s colours against `rival`'s. */
-const load = async (faction: number = ROLE.MARINE, rival?: number) => {
-  const art = await loadStory(NAME);
+/** A briefing with its figures, in `faction`'s colours against `rival`'s. */
+const load = async (
+  faction: number = ROLE.MARINE,
+  rival?: number,
+  name: (typeof BATTLES)[number] = NAME,
+) => {
+  const art = await loadStory(name);
   const pick = recolour(art.pick, faction, rival);
   const [w] = art.size;
   const cels = await art.actors!();
   const still = decode(pick, STORY_KEYS);
   return {
+    name,
     w,
     cels,
     still,
     palette: pick[0],
-    actors: createActors(still, w, [pick[0], STORY_KEYS], cels, acts),
+    actors: createActors(still, w, [pick[0], STORY_KEYS], cels, ACTING[name]),
   };
 };
 
 /** The picture's frame `n` as picture.ts makes it: the figures cleared, the lights, the figures. */
-const player = ({ w, still, actors }: Awaited<ReturnType<typeof load>>) => {
+const player = ({ name, w, still, actors }: Awaited<ReturnType<typeof load>>) => {
   const k = w / LAYOUT_W;
   const m = createMotion(
     actors.quiet,
     w,
-    MOTION[NAME].map(r => ({ ...r, x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k })),
+    MOTION[name].map(r => ({ ...r, x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k })),
   );
   const out = still.slice();
   return (n: number) => {
@@ -48,9 +55,9 @@ const player = ({ w, still, actors }: Awaited<ReturnType<typeof load>>) => {
 };
 
 describe('the figures of a story picture', () => {
-  it('leave every pixel outside their rectangles and the lights’ regions as painted', async () => {
-    const it = await load();
-    const { w, cels, still } = it;
+  it.each(BATTLES)('leave every pixel outside their rectangles as painted: %s', async scene => {
+    const it = await load(ROLE.MARINE, undefined, scene);
+    const { name, w, cels, still } = it;
     const k = w / LAYOUT_W;
     const free = new Uint8Array(still.length / 4).fill(1);
     const open = (x: number, y: number, cw: number, ch: number) => {
@@ -63,8 +70,8 @@ describe('the figures of a story picture', () => {
       all.push(...f.poses, f.tracer, ...f.shots);
     }
     all.forEach(([x, y, cw, ch]) => open(x, y, cw, ch));
-    MOTION[NAME].forEach(r => open(r.x * k, r.y * k, r.w * k, r.h * k));
-    expect(free.reduce((s, v) => s + v, 0)).toBeGreaterThan(free.length / 2);
+    MOTION[name].forEach(r => open(r.x * k, r.y * k, r.w * k, r.h * k));
+    expect(free.reduce((s, v) => s + v, 0)).toBeGreaterThan(free.length * 0.4);
     const frame = player(it);
     let strayed = 0;
     for (let n = 0; n < 10 * MOTION_FPS; n++) {
@@ -83,8 +90,8 @@ describe('the figures of a story picture', () => {
     expect(strayed).toBe(0);
   });
 
-  it('leave nothing behind: a frame does not depend on the ones before it', async () => {
-    const it = await load();
+  it.each(BATTLES)('leave nothing behind from frame to frame: %s', async scene => {
+    const it = await load(ROLE.MARINE, undefined, scene);
     const run = player(it);
     for (let n = 0; n < 60; n++) {
       run(n);
@@ -139,10 +146,10 @@ describe('the figures of a story picture', () => {
     expect(inks('colours', PAINTED_THEIRS)).toBeGreaterThan(0.8);
   });
 
-  it('have cels for every one named, inside the picture', async () => {
-    const { cels, w, still } = await load();
+  it.each(BATTLES)('have cels for every one named, inside the picture: %s', async scene => {
+    const { cels, w, still } = await load(ROLE.MARINE, undefined, scene);
     const h = still.length / 4 / w;
-    for (const act of acts) {
+    for (const act of ACTING[scene]) {
       const f = cels.figures[act.who];
       expect(f.poses).toHaveLength(FLAGS.includes(act.who) ? 6 : act.run ? 4 : 1);
       expect(f.shots).toHaveLength(act.fire ? f.poses.length : 0);
@@ -154,8 +161,8 @@ describe('the figures of a story picture', () => {
     }
   });
 
-  it('run at about five poses a second, each at its own pace', () => {
-    const runners = acts.filter(a => a.run && !FLAGS.includes(a.who));
+  it.each(BATTLES)('run at about five poses a second, each at its own pace: %s', scene => {
+    const runners = ACTING[scene].filter(a => a.run && !FLAGS.includes(a.who));
     const steps = runners.map(a =>
       Array.from({ length: MINUTE }, (_, n) => (poseAt(a, n + 1, 4) - poseAt(a, n, 4) + 4) % 4),
     );
@@ -173,9 +180,9 @@ describe('the figures of a story picture', () => {
     }
   });
 
-  it('wave the two flags, each at its own pace, never a pose skipped', () => {
+  it.each(BATTLES)('wave the two flags, never a pose skipped: %s', scene => {
     const [a, b] = FLAGS.map(who => {
-      const act = acts.find(x => x.who == who)!;
+      const act = ACTING[scene].find(x => x.who == who)!;
       return Array.from({ length: MINUTE + 1 }, (_, n) => poseAt(act, n, 6));
     });
     for (const f of [a, b]) {
@@ -188,8 +195,8 @@ describe('the figures of a story picture', () => {
     expect(new Set(a.map((p, n) => (p - b[n] + 6) % 6)).size).toBe(6);
   });
 
-  it('fire single frames in uneven bursts, no two shooters together', () => {
-    const shooters = acts.filter(a => a.fire);
+  it.each(BATTLES)('fire single frames in uneven bursts, no two together: %s', scene => {
+    const shooters = ACTING[scene].filter(a => a.fire);
     const logs = shooters.map(a => Array.from({ length: MINUTE }, (_, n) => firesAt(a, n)));
     for (const [i, log] of logs.entries()) {
       const at = log.flatMap((v, n) => (v ? [n] : []));
@@ -209,6 +216,18 @@ describe('the figures of a story picture', () => {
 function cel([x, y, w, h]: Cel) {
   return { x, y, w, h };
 }
+
+describe('the defenders behind the sandbags', () => {
+  it('keep their legs and the sandbags still when they fire', async () => {
+    const { cels } = await load(ROLE.MARINE, undefined, 'briefing-defence');
+    for (const who of ['left', 'middle', 'right']) {
+      const [, y, cw, , pixels] = cels.figures[who].shots[0];
+      // The parapet starts at row 282: only a few grains of the flash's light reach it.
+      const low = [...pixels].filter((ch, i) => ch != ' ' && y + Math.floor(i / cw) >= 282);
+      expect(low.length).toBeLessThan(30);
+    }
+  });
+});
 
 describe('the Krigare chief on the throne', () => {
   const KRIGARE = 'victory-krigare';

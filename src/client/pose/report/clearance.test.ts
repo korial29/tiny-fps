@@ -38,7 +38,7 @@ describe('pose-report --clearance', () => {
   // picture) until the skin blended through a third joint was left out (bridges()).
   it('leaves out the skin two parts blend through a third joint', () => {
     const [left, right] = clearance(
-      { role: 'xeno', move: 'idle', frames: 71 },
+      { role: 'xeno', move: 'idle', frames: 71, plain: true },
       pairsOf('chest:arm_l,chest:arm_r', 0, partsOf(skinOf('xeno', 1))),
     );
     // The deltoid's ball sits in the trunk as in a socket: that hidden root is left out too

@@ -3,6 +3,7 @@
 import { TAU } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
+import { tipping } from '../ready/coil';
 import { arc, reach } from '../body/reach';
 import { inv } from '../body/constants';
 import { basis } from '../mesh';
@@ -61,7 +62,8 @@ export const stood = (r: Runner) => {
   // Not in its kill, its meal or its threat (feast/, menace()): those keep the prowl.
   const feast =
     r.menace || r.p.lock || (r.mount ?? 0) > 0 || r.feed || r.low || r.maul !== undefined;
-  const want = feast ? 0 : standing(r.p);
+  // Nor where it stands coiled instead (ready/coil.ts, the user 2026-12-21): only one at ease is upright.
+  const want = feast || r.gait.stance ? 0 : standing(r.p);
   const [w, at] = r.stand ?? [want, r.t];
   const dt = Math.min(Math.max(r.t - at, 0), 0.1);
   const k = w + (want - w) * (1 - Math.exp(-dt / STAND_EASE));
@@ -76,6 +78,8 @@ export const prowl = (
   now = 0,
   w = standing(p),
   slid = 0,
+  /** How far it stands coiled (ready/coil.ts): its heels work under it. */
+  ready = 0,
 ): Pose => {
   const rot = pose.rot.slice();
   const X: Vec3 = [1, 0, 0];
@@ -155,15 +159,15 @@ export const prowl = (
   ];
   const t = solve(q);
   const [fx, , fz] = basis(pose.yaw, 0)[2];
-  // Standing, the foot's long bone slants further down to the toes (STAND_TIP): a long sloping
-  // metatarsal under a heel off the ground, the reversed Z of its leg.
-  const tip = FOOT_UP - STAND_TIP * w;
   const across = turn(t.rot[J.PELVIS], X);
-  const ANKLE = ankle(tip);
   for (const [thigh, foot, toe] of [
     [J.THIGH_L, J.FOOT_L, J.TOE_L],
     [J.THIGH_R, J.FOOT_R, J.TOE_R],
   ]) {
+    // Standing, the foot's long bone slants further down to the toes (STAND_TIP): a long sloping
+    // metatarsal under a heel off the ground, the reversed Z of its leg.
+    const tip = FOOT_UP - STAND_TIP * w + (ready && ready * tipping(now, p.id, foot));
+    const ANKLE = ankle(tip);
     // The long bone of the foot near upright over the ball, which stays where the gait put it: a third
     // segment to the leg (the user, 2026-11-15: longer legs); the toes flat on the floor ahead.
     // Standing (STAND_FEET), side by side under the hips, the ankle behind the hip: the thigh near

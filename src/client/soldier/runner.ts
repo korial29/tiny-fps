@@ -26,6 +26,7 @@ import type { Runner } from './types';
 import { FEMALE } from '../skin/traits';
 import { LENGTHS, WATCH } from './data/runner';
 import { kit } from '../classes/kit';
+import { stanceOf } from '../ready/stance';
 export { LENGTHS, SEATED, AIMING, HURT, GRIN, MAD, WATCH } from './data/runner';
 
 /** Whether two looks draw the same runner. */
@@ -58,18 +59,23 @@ export const femme = (w: Float32Array) => {
 };
 
 /** A runner as first seen: in the pose its state asks for, no ease. */
-/** `calm`: at ease, not in a fighter's guard (the menu's picture, the user 2026-11-12). */
+/**
+ * `calm`: at ease, not in a fighter's guard (the menu's picture, the user 2026-11-12). `plain`: never in his
+ * class's combat-ready stance, over which nothing would be measured (pose-report --measure).
+ */
 export const createRunner = (
   p: PlayerState,
   seat?: Seat,
   build = 0,
   look?: Choice,
   calm = false,
+  plain = false,
 ): Runner => {
   // The gestures standing still are a man's: the xenomorph on all fours makes none (nor as it eats).
   // On its skeleton (skeletonOf()): the xenomorph's its own, longer armed (the user, 2026-12-08).
   const xeno = look?.role === ROLE.XENO;
   const gait = createGait(calm ? 0 : undefined, skeletonOf(build, xeno), !xeno);
+  gait.stance = plain ? undefined : stanceOf(p.id, look);
   const face = createFace(p.id);
   face.w[CH.HAIR] =
     !build && look?.hair !== undefined ? LENGTHS[look.hair] : face.w[CH.HAIR] * +!shaved(p.id);
@@ -111,6 +117,7 @@ export const createRunner = (
     flinch: 0,
     face,
     dt: 0,
+    plain,
     build,
     look,
   };

@@ -105,7 +105,7 @@ const idOf = (role: number) => 10 + role;
 /** Pictures a second at most: the runner breathes, nothing more. */
 const HZ = 30;
 /** The whole runner, feet to head, in a picture about as wide as high (the Hunter has his own in portrait()). */
-export const MENU_SHOT: Shot = { ...PORTRAIT, eye: 0.95, away: 3.9, turn: -0.35, fov: 30 };
+export const MENU_SHOT: Shot = { ...PORTRAIT, eye: 0.88, away: 3.95, turn: -0.35, fov: 30 };
 /**
  * The weapon each class holds in its big picture (the user, 2026-11-24): the marine's assault
  * rifle, the ninja's katana, the Hunter's wrist blades; the others empty-handed.

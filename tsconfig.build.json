@@ -8,5 +8,5 @@
     "outDir": "dist/types"
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.setup.ts", "src/**/testing.ts", "src/client/maps/report"]
+  "exclude": ["src/**/*.test.ts", "src/**/*.setup.ts", "src/**/*.check.ts", "src/**/testing.ts", "src/client/maps/report"]
 }

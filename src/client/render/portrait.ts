@@ -88,11 +88,12 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
           ...(look?.role === ROLE.HUNTER && HUNTER_GEAR),
           ...shot.hold,
         };
-    // At ease, the arms down: no fighter's guard. The xenomorph is never at ease: it threatens.
-    const r = again ? kept.r : arms.createRunner(model, undefined, build, look ?? {}, true);
+    // Ready to fight, as he stands in a match (the user, 2026-12-21); a head alone is at ease, the
+    // arms down, the xenomorph's threatening (menace()).
+    const r = again ? kept.r : arms.createRunner(model, undefined, build, look ?? {}, !!shot.calm);
     posed.set(into, { key, r, model, at });
     if (!again) {
-      r.menace = look?.role === ROLE.XENO;
+      r.menace = !!shot.calm && look?.role === ROLE.XENO;
       if (shot.grin) {
         // Eased in at once: a moment of the face's time, under its first blink's half second.
         r.grin = GRIN;

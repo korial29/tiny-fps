@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { pose } from '../../../test/flesh';
+import { plainly } from '../../../test/plain';
 import { ROLE } from '../../shared/kit';
 import { MAPS } from '../../shared/maps';
 import { spawn } from '../../shared/physics';
@@ -21,6 +22,8 @@ const BLUE = [0.1, 0.2, 0.9];
 const drawn = (role: number, lod: number, helmets = false): { list: Pieces; out: number[] } => {
   const p = { ...spawn(1, world, 1, 0), x: 0, y: 0, z: 0, yaw: 0 };
   const book = new Map<number, Runner>();
+  // The plain guard: the armour's place is read on the old upright stand, not the combat-ready stance.
+  plainly(book, [p], new Map([[1, { role }]]));
   animate(book, [p], 1 / 60, world, undefined, [], new Map([[1, 0]]), new Map([[1, { role }]]));
   const list: Pieces = [];
   const out: number[] = [];

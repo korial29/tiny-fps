@@ -60,6 +60,7 @@ import { CLOTH } from '../ninja/data/mask';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { CHITIN_X } from '../xeno/data/common';
 import { kit } from '../classes/kit';
+import { restless } from '../ready/coil';
 import { isDictator, throned } from '../dictator/state';
 import { LIVERY, RANKED, robe } from '../dictator/look';
 import { mirthOf } from '../dictator/laugh';
@@ -531,7 +532,7 @@ export const soldier = (
     if (xeno) {
       // Bent by the shader into the store's list (bend.ts), else swept on the CPU.
       const run = Math.min(Math.hypot(p.vx, p.vz) / 18, 1);
-      const hang = kit.xeno.lashOf(p, r.t);
+      const hang = restless(kit.xeno.lashOf(p, r.t), r);
       const lash =
         r.maul === undefined || p.swing ? hang : kit.xeno.trailing(hang, r.maul, r.fate ?? 0);
       if (gpu) {

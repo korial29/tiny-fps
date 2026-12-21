@@ -56,6 +56,10 @@ export interface Runner {
   /** Seconds since its last shot, and how far its gun arm is raised to aim, eased from 0 to 1. */
   since: number;
   aim: number;
+  /** How much his hands are the ready stance's (ready/), 0 to 1: they give way to a shot and to a reload, and come back slowly. */
+  guard?: number;
+  /** Never in his class's combat-ready stance (createRunner()). */
+  plain?: boolean;
   /** How far its weapon is put away (stowed()), eased from 0 to 1 at the first person's rate. */
   stow: number;
   /** The clock of a ninja's throws, from the click that winds one up (ninja/wind.ts). */

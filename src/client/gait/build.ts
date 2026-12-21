@@ -42,7 +42,9 @@ import {
   W,
   YAW,
 } from './constants';
-import { SHIFT, SHRUG } from './fidget';
+import { SHIFT, SHRUG, checks } from './fidget';
+import { STAGGERED, UPRIGHT } from '../ready/data';
+import { poised, readyArms, readyHips, readyNeck, readyTrunk } from '../ready/trunk';
 import type { State } from './state';
 import type { Foot } from './types';
 import { reach } from './reach';
@@ -57,6 +59,7 @@ import { ledgeHips, ledgeRow } from './ledge';
 import { floorPose } from './floor';
 import { balanceOf, staggerHead, staggerHips, staggerLoose, staggerTrunk } from './stagger';
 import { ANKLE_UP } from './data/floor';
+import { ANKLE_DOWN } from './data/stagger';
 
 /** The sines of the ankle's turn in and out: past them a leg's lean tips the foot (build()). */
 const [SIN_IN, SIN_OUT] = [Math.sin(ANKLE_IN), Math.sin(ANKLE_OUT)];
@@ -113,6 +116,8 @@ const leg = (me: State, f: Foot, n: number, hip: Vec3, pw: Quat, hinge: Vec3) =>
   // Nor ever past the ankle's bend, near the floor or not: the foot that left a deep crouch's
   // floor on its ball goes on from there.
   th = Math.min(th, ANKLE_UP[1] - back);
+  // Nor pointed past its other end as a bump throws the hips off a wide stance's back foot.
+  th = me.stagger.t >= 0 ? Math.max(th, ANKLE_DOWN - back) : th;
   // A leg that leans out or in further than the ankle turns tips the foot onto its edge.
   // The sole's across is (cos fy, 0, -sin fy) whatever its pitch; the shin's up is -shin.
   const sole = mul(axis(Y, fy), axis(X, th));
@@ -145,25 +150,37 @@ export const build = (me: State) => {
   const idle = 1 - g;
   // Standing still, the weight goes onto one leg now and then: the hips over it, the other side
   // of the pelvis down (SHIFT); or the shoulders roll up, forward and back (SHRUG).
-  const wt = me.fid.kind == SHIFT ? me.fid.k * me.fid.side * idle : 0;
-  const shrug = me.fid.kind == SHRUG ? me.fid.k * idle : 0;
+
+  // The class's combat-ready stance, over the plain guard as much as he stands in it (ready/).
+  const poise = poised(me);
+  const rd = poise.w;
+  // Thrown by a bump, the hips leave its depth and its turn: the legs could not follow them.
+  const footed = rd * (1 - STAGGERED * Math.min(1, balanceOf(me.stagger)));
+  // His own sway goes from leg to leg already: a gesture's shift adds less to it.
+  const wt = me.fid.kind == SHIFT ? me.fid.k * me.fid.side * idle * (1 - 0.65 * rd) : 0;
+  const st = me.stance;
+  const shrug = me.fid.kind == SHRUG ? me.fid.k * idle * (st ? 1 + (st.shrug - 1) * rd : 1) : 0;
   const [rise, back] = [Math.sin(Math.PI * me.fid.u), Math.sin(TAU * me.fid.u)].map(v => v * shrug);
   const obl = me.P.po * g * side + FIDGETS.tip * wt;
   const tilt = me.P.pt + me.who[3] + me.P.pa * g * c2;
   const turn_ = (me.P.cc + me.P.pr) * g * c1;
   // In faster than out: a second harmonic leans the wave.
   const wave = TAU * BREATH[0] * me.time + me.who[1] * 5;
-  const air = idle * (Math.sin(wave) + 0.25 * Math.sin(2 * wave));
+  const even = Math.sin(wave) + 0.25 * Math.sin(2 * wave);
+  const air = idle * even * (1 - rd) + poise.air * rd;
   const breath = air * BREATH[1];
   const shift = idle * 0.012 * Math.sin(TAU * 0.17 * me.time + me.who[1] * 9);
   const ken = me.sp[me.KEN];
   // A bump's catching steps keep the guard's lean: they are no stride (stagger.ts).
+  const bow = me.bow * (1 - (1 - KAMAE[2]) * ken) + LOW_GUARD[2] * me.sp[me.BARE];
   const guard =
-    Math.max(idle, Math.min(1, balanceOf(me.stagger))) *
-    (me.bow * (1 - (1 - KAMAE[2]) * ken) + LOW_GUARD[2] * me.sp[me.BARE]);
-  const hipX = me.P.sw * g * side + shift + FIDGETS.hip * wt;
+    Math.max(idle, Math.min(1, balanceOf(me.stagger))) * bow * (1 - rd) +
+    (st
+      ? st.lean * rd * (1 - UPRIGHT[2] * ease((Math.abs(me.pitch) - UPRIGHT[0]) / UPRIGHT[1]))
+      : 0);
+  const hipX = me.P.sw * g * side + shift + FIDGETS.hip * wt + poise.x;
   // The chest of a guard leans forward and the hips go back under it: the weight stays over the feet.
-  const sit = 0.3 * guard;
+  const sit = (st ? 0.3 * guard * (1 - rd) + st.sit * rd : 0.3 * guard) - poise.z;
   /** The trunk's twist back onto the look, over hips that trail it. */
   const tw = me.sp[me.TRAIL] * me.loose;
   // Each footfall goes up the trunk a moment late: the chest nods and the shoulders drop after it.
@@ -177,6 +194,9 @@ export const build = (me: State) => {
     mul(axis(Y, -me.P.pr * g * c1), axis(Z, obl + 0.4 * bank)),
     axis(X, -(tilt + 0.25 * (lean + guard) + 0.3 * crouch + 0.5 * dip)),
   );
+  if (st && rd) {
+    readyHips(me, rot, footed, st);
+  }
   // A bump throws the hips first, before the legs are set under them (stagger.ts).
   staggerHips(me);
   const body = tilt - 0.75 * (lean + guard) - 0.7 * crouch - 0.8 * dip;
@@ -194,6 +214,9 @@ export const build = (me: State) => {
     ),
     axis(X, 0.55 * body + breath - 0.5 * nod + FIDGETS.lift * rise),
   );
+  if (st && rd) {
+    readyTrunk(me, rot, rd, st);
+  }
   const bare = idle * me.sp[me.BARE];
   [-1, 1].forEach(s => {
     const at_ = me.ph - (s < 0 ? 0.5 : 0);
@@ -238,19 +261,29 @@ export const build = (me: State) => {
     rot[s < 0 ? J.HAND_L : J.HAND_R] = axis(X, 0.2 * me.P.aa * g * kh * free);
   });
 
+  const taut = st ? me.sp[me.READY] : 0;
+  if (st && taut > 0.002) {
+    // His arms go last, still in his guard as his legs set off.
+    // His own guard with nothing in his hands, or a gun held in one: a long gun or a blade is laid over it.
+    const { railed, rifled, flaked, rocketed } = me.q;
+    const one = checks(me.q) && !railed && !rifled && !flaked && !rocketed;
+    readyArms(me, rot, rd, st, taut * (one || st.free ? 1 : me.sp[me.BARE]));
+  }
+
   // Pelvis: as high as the stance legs allow, then the legs by IK.
   const R = axis(Y, me.yaw);
   const pw = mul(R, rot[J.PELVIS]);
   const [rx, rz] = [Math.cos(me.yaw), -Math.sin(me.yaw)];
   const base: Vec3 = [me.at[0] + rx * hipX, 0, me.at[2] + rz * hipX];
   const off = [J.THIGH_L, J.THIGH_R].map(j => turn(pw, me.REST[j]));
+  const give = GIVE + KAMAE[3] * ken + LOW_GUARD[3] * me.sp[me.BARE];
   const stand =
     1 -
     0.25 * crouch -
     0.7 * dip -
-    (GIVE + KAMAE[3] * ken + LOW_GUARD[3] * me.sp[me.BARE]) * idle -
+    (give * idle * (1 - rd) + (st ? st.give * footed : 0)) -
     0.03 * me.odd * g +
-    (air * BREATH[3] - FIDGETS.sink * Math.abs(wt)) / LEG;
+    (air * BREATH[3] - FIDGETS.sink * Math.abs(wt) - poise.drop) / LEG;
   const flight =
     me.at[1] +
     0.05 +
@@ -417,8 +450,10 @@ export const build = (me: State) => {
   const chest = mul(mul(R, rot[J.PELVIS]), mul(rot[J.SPINE], rot[J.CHEST]));
   // A neck turns so far: seated, the trunk does not follow the look.
   const aim = mul(
-    axis(Y, ride > 0.5 ? me.yaw + clamp(arc(me.yaw, me.look), -1.3, 1.3) : me.look),
-    axis(X, clamp(me.pitch, -1, 1) * 0.9),
+    axis(Y, ride > 0.5 ? me.yaw + clamp(arc(me.yaw, me.look), -1.3, 1.3) : me.look + poise.turn),
+    rd
+      ? mul(axis(X, clamp(me.pitch, -1, 1) * 0.9 + poise.nod), axis(Z, poise.tilt))
+      : axis(X, clamp(me.pitch, -1, 1) * 0.9),
   );
   const rel = mul(
     inv(chest),
@@ -429,6 +464,9 @@ export const build = (me: State) => {
     ),
   );
   rot[J.NECK] = slerp([0, 0, 0, 1], rel, 0.4);
+  if (rd) {
+    readyNeck(me, rot, rd);
+  }
   rot[J.HEAD] = mul(inv(rot[J.NECK]), rel);
   staggerHead(me);
   // A wall jump's hand pushing off the wall (kick.ts).

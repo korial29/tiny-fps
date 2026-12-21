@@ -1,3 +1,4 @@
+import { plainly } from '../../../../test/plain';
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../../shared/kit';
 import { STILL } from '../../../shared/physics';
@@ -58,6 +59,8 @@ describe('a glory kill drawn', () => {
     return r;
   };
   const frames = (book: Map<number, Runner>, ps: PlayerState[], n: number) => {
+    // Over its prowl: coiled (ready/coil.ts) only a while after a lock (AFTER_LOCK).
+    plainly(book, ps, looks);
     for (let k = 0; k < n; k++) {
       animate(book, ps, 1 / 60, undefined, tracer, undefined, undefined, looks);
     }

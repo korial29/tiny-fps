@@ -1,3 +1,4 @@
+import { plainly } from '../../../test/plain';
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
@@ -56,6 +57,7 @@ const hipLine = () => {
     ...STILL,
   } as PlayerState;
   const book = new Map();
+  plainly(book, [state], new Map([[1, { role: ROLE.XENO }]]));
   for (let k = 0; k < 60; k++) {
     animate(
       book,

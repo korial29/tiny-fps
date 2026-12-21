@@ -21,6 +21,7 @@ describe('the standing xeno shoulders', () => {
       fps: 60,
       build: 0,
       weapon: 'none',
+      plain: true,
     });
     const { height: H, shoulder_h } = proportions(s, ground, HEAD.xeno);
     // PR #723's height; #728's unrolled collarbones had lifted it to 87.1 %.
@@ -81,6 +82,7 @@ describe('the standing xeno shoulders', () => {
       fps: 60,
       build: 0,
       weapon: 'none',
+      plain: true,
     });
     const ARMS: number[] = [
       J.ARM_L,

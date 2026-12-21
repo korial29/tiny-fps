@@ -1,3 +1,4 @@
+import { plainRunner, plainly } from '../../../test/plain';
 import { RUBBER as SOLE } from '../fatigues/data';
 import { describe, expect, it } from 'vitest';
 import { CUTS } from '../../shared/constants/blade';
@@ -65,9 +66,12 @@ const rows = (v: number[]) =>
   });
 
 /** A runner that has held the state `o` for `n` frames, run along -z when it has a speed, ending at z = -3. */
-const hold = (o: Partial<PlayerState>, n = 90) => {
+const hold = (o: Partial<PlayerState>, n = 90, plain = false) => {
   const book = new Map<number, Runner>();
   let p = man({ ...o, z: -3 - (o.vz ?? 0) * DT * (n - 1) });
+  if (plain) {
+    plainly(book, [p]);
+  }
   for (let i = 0; i < n; i++) {
     animate(book, [p], DT);
     p = man({ ...o, z: p.z + (o.vz ?? 0) * DT });
@@ -272,10 +276,10 @@ describe('soldier', () => {
       // up to 35 cm past the cylinder (a wall he stands against does not stop it).
       const far = Math.max(...v.map(p => Math.hypot(p[0] - 5, p[2] + 3)));
       expect(far).toBeLessThan(PLAYER_R + 0.35);
-      // And the feet of his long stance, some centimetres past it.
+      // And the feet of his braced stance (ready/, 2026-12-21), some centimetres past it.
       const legs = v.filter(p => p[1] < 1 + 1 || p[1] > 1 + 1.5);
       const wide = Math.max(...legs.map(p => Math.hypot(p[0] - 5, p[2] + 3)));
-      expect(wide).toBeLessThan(PLAYER_R + 0.15);
+      expect(wide).toBeLessThan(PLAYER_R + 0.17);
     }
   });
 
@@ -394,7 +398,8 @@ describe('soldier', () => {
 
     it('are fists with nothing in them and open in the air', () => {
       const reach = (o: Partial<PlayerState>) => {
-        const { out, s } = drawn(hold(o), 3);
+        // In the plain guard: at the ready the forearms cross near them.
+        const { out, s } = drawn(hold(o, 90, true), 3);
         return Math.max(
           ...tips(out, s, J.HAND_R).map(p =>
             Math.hypot(...sub(p.slice(0, 3) as Vec3, s.pos[J.HAND_R])),
@@ -479,13 +484,13 @@ describe('the gun on a runner', () => {
     expect(far.length).toBeLessThan(near.length);
   });
 
-  it('carries it at the side: low, beside the hip, not in front of the chest', () => {
+  it('carries it low in his guard, under the chest (the ready stance, 2026-12-21: it hung by the hip)', () => {
     const r = run(() => armed({ yaw: 0 }), 90);
     const c = centre(glow(drawn(r)));
     expect(c[1] - 1).toBeLessThan(1.1);
     expect(c[1] - 1).toBeGreaterThan(0.3);
     // The right hand is on the runner's right: +x when he looks along -z.
-    expect(c[0] - 5).toBeGreaterThan(0.1);
+    expect(c[0] - 5).toBeGreaterThan(0.02);
     expect(r.aim).toBe(0);
   });
 
@@ -648,7 +653,7 @@ describe('a runner’s face (expression.ts): what he does shows on it', () => {
     // Two players, two heads; the same player twice, the same head.
     const head = (id: number) => {
       const out: number[] = [];
-      soldier(out, createRunner(man({ id })), GREEN, 3);
+      soldier(out, plainRunner(man({ id })), GREEN, 3);
       return rows(out).filter(p => p[1] > 1 + 1.6);
     };
     expect(head(3)).toEqual(head(3));
@@ -815,12 +820,12 @@ describe('a runner who punches (the user, 2026-11-11: hit with the fists)', () =
   it('drives the rear fist straight out at the strike, draws the lead one back to the hip, and is back in his guard after', () => {
     const { book, guard, frames } = swing();
     const strike = frames[PUNCH.strike + 1];
-    // The left fist: from half way out in the guard to an arm's length ahead, at the chest's height.
-    expect(ahead(strike, J.HAND_L)).toBeGreaterThan(ahead(guard, J.HAND_L) + 0.2);
+    // The left fist: from its tight guard before him to an arm's length ahead, at the chest's height.
+    expect(ahead(strike, J.HAND_L)).toBeGreaterThan(ahead(guard, J.HAND_L) + 0.15);
     expect(ahead(strike, J.HAND_L)).toBeGreaterThan(0.5);
-    expect(Math.abs(strike.pos[J.HAND_L][1] - strike.pos[J.ARM_L][1])).toBeLessThan(0.22);
+    expect(Math.abs(strike.pos[J.HAND_L][1] - strike.pos[J.ARM_L][1])).toBeLessThan(0.28);
     // The right one comes back from ahead of him to his side.
-    expect(ahead(strike, J.HAND_R)).toBeLessThan(ahead(guard, J.HAND_R) - 0.3);
+    expect(ahead(strike, J.HAND_R)).toBeLessThan(ahead(guard, J.HAND_R) - 0.15);
     expect(strike.pos[J.HAND_R][1]).toBeLessThan(strike.pos[J.ARM_R][1] - 0.15);
     // No joint jumps on the way: under 9 cm a frame, the fist at its fastest.
     frames.forEach((s, i) => {

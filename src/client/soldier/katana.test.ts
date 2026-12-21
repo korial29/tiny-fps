@@ -1,3 +1,4 @@
+import { plainly } from '../../../test/plain';
 import { describe, expect, it } from 'vitest';
 import { CUTS } from '../../shared/constants/blade';
 import { RUN_SPEED } from '../../shared/constants/core';
@@ -41,9 +42,12 @@ const rows = (v: number[]) =>
   });
 
 /** A runner that has held the state `o` for `n` frames, run along -z when it has a speed, ending at z = -3. */
-const hold = (o: Partial<PlayerState>, n = 90) => {
+const hold = (o: Partial<PlayerState>, n = 90, plain = false) => {
   const book = new Map<number, Runner>();
   let p = man({ ...o, z: -3 - (o.vz ?? 0) * DT * (n - 1) });
+  if (plain) {
+    plainly(book, [p]);
+  }
   for (let i = 0; i < n; i++) {
     animate(book, [p], DT);
     p = man({ ...o, z: p.z + (o.vz ?? 0) * DT });
@@ -112,7 +116,8 @@ describe('a runner with the katana', () => {
       (Math.acos(Math.min(1, dot(a, b) / Math.hypot(...a) / Math.hypot(...b))) * 180) / Math.PI;
     /** The runner in the guard and his stance; `at` puts a point in his own frame: to his right, up from his feet, ahead. */
     const guard = (o: Partial<PlayerState> = {}) => {
-      const r = hold(blade(o), 90);
+      // The plain guard: standing, his class's stance is lower (ready/ready.test.ts, 2026-12-21).
+      const r = hold(blade(o), 90, true);
       const { s } = stance(r);
       const [c, sn] = [Math.cos(r.p.yaw), Math.sin(r.p.yaw)];
       const at = (v: number[]) => {
@@ -194,7 +199,7 @@ describe('a runner with the katana', () => {
         expect(Math.abs(Math.atan2(dir[0], dir[2]))).toBeLessThan(0.1);
         // The point between a throat and the eyes of a man his height, a blade's length ahead.
         const out: number[] = [];
-        const r = hold(blade({ vz }), 90);
+        const r = hold(blade({ vz }), 90, true);
         soldier(out, r, GREEN, 1);
         const point = tipOf(out, r.p);
         expect(point[1] - r.p.y).toBeGreaterThan(1.35);

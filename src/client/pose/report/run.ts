@@ -17,6 +17,7 @@ import { loadClasses } from '../../classes/kit';
 import { kindOf } from '../../gun/kinds';
 import { swapOf } from '../../gun/reload';
 import { animate } from '../../soldier/animate';
+import { createRunner } from '../../soldier/runner';
 import { stance } from '../../soldier/stance';
 import type { Runner } from '../../soldier/types';
 import { loadBrood } from '../../survival/kit';
@@ -72,6 +73,8 @@ export interface Options {
   weapon?: string;
   /** Also the elbows' and the knees' bend off their parent's frame (measure()'s `twist`). */
   twist?: boolean;
+  /** In the plain guard, not the class's combat-ready stance: what the body's proportions are measured on. */
+  plain?: boolean;
 }
 
 /** A frame checked: its index, the mode the physics had it in, and what is out of range. */
@@ -145,7 +148,7 @@ export interface Frame {
 
 /** Plays the move, handing each frame to `visit` (the physics and the runner as in a match). */
 export const replay = (
-  { role: name, move: which, frames, fps = 60, build = 0, weapon = 'kit' }: Options,
+  { role: name, move: which, frames, fps = 60, build = 0, weapon = 'kit', plain }: Options,
   visit: (f: Frame) => void,
 ): void => {
   const role = ROLES[name];
@@ -169,6 +172,9 @@ export const replay = (
   const book = new Map<number, Runner>();
   const looks = new Map<number, Choice>([[1, { role, body: build, tone: 0, hair: 0 }]]);
   const builds = new Map([[1, build]]);
+  if (plain) {
+    book.set(1, createRunner(p, undefined, build, looks.get(1), false, true));
+  }
   const n = frames ?? Math.round(m.secs * fps);
   const dt = 1 / fps;
   let tick = 0;

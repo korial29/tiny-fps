@@ -27,17 +27,34 @@ export const PORTRAIT = { y: 500, eye: 1.3, away: 2.5, turn: -0.35, sun: 0.9, fo
  */
 export const HUNTER_FRAME = { eye: 1.19, away: 4.6, turn: -0.1 };
 /** A haircut's picture: the head alone, seen three quarters from behind so a tail or a bun shows. */
-export const HEAD = { ...PORTRAIT, eye: 1.6, away: 1.5, turn: -0.9, fov: 20, side: -0.12 };
+export const HEAD: Shot = {
+  ...PORTRAIT,
+  ...{ eye: 1.6, away: 1.5, turn: -0.9, fov: 20, side: -0.12 },
+  calm: true,
+};
 /** A picture's framing, and whether he grins in it. */
 export type Shot = typeof PORTRAIT & {
   grin?: boolean;
+  /**
+   * At ease, the arms down: a picture of the head alone, which the class's combat-ready stance
+   * (ready/, 2026-12-21) would take out of its frame. The others stand ready as in a match.
+   */
+  calm?: boolean;
   /** What he holds, over the empty hands of a picture (the character screen's weapon). */
   hold?: Partial<PlayerState>;
   /** Radians he is turned from his usual pose, towards his left: a weapon held ahead then shows across the picture. */
   spin?: number;
 };
 /** An ally's face on the radio screen: the head nearly from the front, grinning. */
-export const FACE: Shot = { ...PORTRAIT, eye: 1.64, away: 1.4, turn: -0.3, fov: 14, grin: true };
+export const FACE: Shot = {
+  ...PORTRAIT,
+  eye: 1.64,
+  away: 1.4,
+  turn: -0.3,
+  fov: 14,
+  grin: true,
+  calm: true,
+};
 
 /** Pixels drawn at most (1080p): every one is lit per light and shadow map, so a 4K screen at a pixel ratio of 2 would pay for 8 million. */
 export const MAX_PIXELS = 1920 * 1080;

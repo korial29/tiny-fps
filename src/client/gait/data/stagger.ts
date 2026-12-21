@@ -65,3 +65,6 @@ export const STAGGER_PACE = 3;
 export const VIEW_JOLT = [1.6, 1.4, -0.8];
 /** The weapon dipped away in the own view (Effects.hand): radians of pitch down, of yaw and roll along the push. */
 export const VIEW_DIP = [0.13, 0.1, 0.2];
+
+/** How far a foot points off its shin while he staggers, at most (radians; a man's ankle: 50 degrees). */
+export const ANKLE_DOWN = -0.8;

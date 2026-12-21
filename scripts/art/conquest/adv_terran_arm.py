@@ -40,6 +40,9 @@ SUIT = ('#030408', '#0a0c14', '#171a26', '#262a3a', '#3a4054')
 # Black leather, warm in its shade, lit enough to read on the table (the user, 2026-12-21: not the
 # lavender grey of the first gauntlets).
 LEATHER = ('#060606', '#121011', '#1f1b1c', '#332d2d', '#564c4a', '#8e807c')
+# The glove's cuff, between the vambrace's dark cobalt and the leather, matte: no bright band at
+# the wrist (the user, 2026-12-21: the wrists stood out).
+CUFF = ('#05060c', '#10121e', '#1c2032', '#2a3048', '#3e4864', '#5c6886')
 HOLO_LIGHT = np.array([0.45, 0.75, 1.0])
 DAWN = np.array([1.0, 0.66, 0.38])
 SCREEN = np.array([0.30, 0.42, 0.85])
@@ -82,8 +85,9 @@ class Volumes:
         n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
         self.put(inside, z0 + h, n, mat, 1 - fade * t ** 1.5)
 
-    def slab(self, centre, u, a, b, depth, mat, z0=0.0, p=3.0):
-        """A rounded slab (a superellipse a by b along u and its normal), domed by `depth`."""
+    def slab(self, centre, u, a, b, depth, mat, z0=0.0, p=3.0, keep=None):
+        """A rounded slab (a superellipse a by b along u and its normal), domed by `depth`; `keep`
+        a mask it is cut to."""
         ux, uy = u
         X, Y = self.x - centre[0], self.y - centre[1]
         s, q = (X * ux + Y * uy) / a, (-X * uy + Y * ux) / b
@@ -93,6 +97,8 @@ class Volumes:
         gy, gx = np.gradient(np.where(inside, h, 0))
         n = np.stack([-gx, -gy, np.ones_like(h)], -1)
         n /= np.linalg.norm(n, axis=-1, keepdims=True)
+        if keep is not None:
+            inside = inside & keep
         self.put(inside, z0 + h, n, mat)
 
 
@@ -109,9 +115,9 @@ def forearm(v, elbow, wrist, side):
     v.tube(elbow, cuff, 26, 21, 0, flat=0.8)
     v.tube((ex + dx * 9, ey + dy * 9), (ex + dx * 32, ey + dy * 32), 27, 25.5, 0, z0=0.5, flat=0.8)
     v.tube((ex - dx * 5 - side, ey + 3), (ex - dx * 5 - side, ey + 3), 19, 19, 0, z0=1, flat=0.8)
-    v.tube(cuff, (wrist[0] + dx * 2, wrist[1] + dy * 2), 23, 22.5, 2, z0=1.5)
+    v.tube(cuff, (wrist[0] + dx * 2, wrist[1] + dy * 2), 21.5, 21, 3, z0=0.5)
     g = (cuff[0] - dx * 6, cuff[1] - dy * 6)  # the vambrace's groove short of the cuff
-    v.folds.append(((g[0] + dy * 20, g[1] - dx * 20), (g[0] - dy * 20, g[1] + dx * 20), 0.5))
+    v.folds.append(((g[0] + dy * 20, g[1] - dx * 20), (g[0] - dy * 20, g[1] + dx * 20), 0.25))
     v.trims.append((elbow, cuff))
 
 
@@ -184,14 +190,16 @@ def build():
     forearm(v, ELBOW_L, WRIST_L, -1)
     fist(v, WRIST_R, KNUCKLE_R, HAND)
     cupped(v, WRIST_L, KNUCKLE_L, HAND * 1.02, 12)
-    # The pauldrons painted whole over the traced ones (the user, 2026-12-21: not cropped where the
-    # arm comes out): each a rounded shell over the shoulder's top and outer side, its lower rim
-    # curving round the upper arm, above it; the left one bigger, turned more to us (not mirrored).
-    for centre, u, a_, b_, depth in (((583, 203), (0.5, -0.866), 45, 33, 14), ((790, 222), (0.28, -0.96), 48, 44, 15)):
-        n = np.hypot(*u)
-        u = (u[0] / n, u[1] / n)
-        v.slab(centre, u, a_, b_, depth, 0, z0=34, p=2.2)
-        v.shells.append((centre, u, a_, b_))
+    # The pauldrons painted whole (the user, 2026-12-21: not cropped where the arm comes out; then
+    # not two round discs floating over the arm): each one shell hugging the top of the shoulder
+    # and the upper arm, about a head wide, short of the neck, its lowest edge over the arm; its
+    # lames drawn in arm() as steps across it. Not mirrored: the left one longer and steeper, the
+    # shoulder turned more to us.
+    for (cx, cy), (ux, uy), a_, b_ in (((579, 208), (0.94, -0.34), 42, 30), ((793, 224), (0.93, 0.37), 46, 34)):
+        n = np.hypot(ux, uy)
+        u = (ux / n, uy / n)
+        v.slab((cx, cy), u, a_, b_, 15, 0, z0=34, p=2.0)
+        v.shells.append(((cx, cy), u, a_, b_))
     return v
 
 
@@ -228,7 +236,8 @@ def light(v):
     ao = np.clip((blur(zz, 2) / np.maximum(w, 1e-3) - zf) / 7, 0, 1)
     ao = np.nan_to_num(ao)
     c = np.zeros((H, W, 3))
-    for mat, cols, gain, shine, power in ((0, PLATE, 0.78, 0.18, 14), (1, SUIT, 0.85, 0.18, 6), (2, LEATHER, 1.25, 0.16, 4)):
+    for mat, cols, gain, shine, power in ((0, PLATE, 0.78, 0.18, 14), (1, SUIT, 0.85, 0.18, 6), (2, LEATHER, 1.25, 0.16, 4),
+                                         (3, CUFF, 0.85, 0.05, 4)):
         k = m & (v.mat == mat)
         s = (0.1 + 0.14 * (mat == 2)) + gain * diff * (0.35 + 0.9 * att) - 0.25 * ao
         col = ramp(s, cols)
@@ -286,6 +295,11 @@ def arm(c, body, back, top):
     col, m = light(v)
     shell = m & (v.z > 33)
     m &= ~(pads & ~shell)  # the arms come out from under the shoulder plates
+    # What the lames leave of the traced plates is the undersuit's shoulder under them.
+    lum = c @ np.array([0.3, 0.59, 0.11])
+    grey = body & (np.abs(c[..., 0] - c[..., 2]) < 0.14) & (lum > 0.3) & (x > 560) & (x < 645) & (y > 165) & (y < 215)
+    rest = (pads | grey) & ~shell  # with the traced plate's grey shine
+    c[rest] = ramp(np.clip(lum * 1.3, 0, 1), SUIT)[rest]
     # The plates' lower rims shade the arms under them.
     over = pads | shell
     near = np.zeros((H, W))
@@ -293,11 +307,22 @@ def arm(c, body, back, top):
         near = np.maximum(near, np.roll(over, k, 0) * (1 - k / 9))
     col[~shell] *= (1 - 0.6 * near[~shell])[..., None]
     # Each pauldron's rolled rim along its lower edge: a lit lip, a dark groove just inside it.
-    below = shell & ~np.roll(shell, -1, 0)
+    below = shell & (np.roll(v.id, -1, 0) != v.id)
     lip = np.roll(below, -2, 0) & shell
     groove = np.roll(below, -4, 0) & shell & ~lip
     col[lip] = col[lip] * 0.5 + hexf('#8aa0ff') * 0.45
     col[groove] *= 0.45
+    # The lames: two steps across each shell parallel to its lower rim, each upper lame's edge lit,
+    # the lame under it shaded where it slides beneath.
+    for (cx, cy), (ux, uy), a_, b_ in v.shells:
+        for step in (10, 20):
+            X, Y = x - cx, y - (cy - step)
+            d = np.hypot((X * ux + Y * uy) / a_, (-X * uy + Y * ux) / b_)
+            edge_ = shell & (np.abs(d - 1) < 0.035) & (Y > -b_ * 0.2)
+            col[edge_] = col[edge_] * 0.45 + hexf('#a8b8ff') * 0.5
+            for k, f in ((1, 0.4), (2, 0.6), (3, 0.8)):
+                sh_ = np.roll(edge_, k, 0) & shell & ~edge_
+                col[sh_] *= f
     # The shadow: the hands and the forearms cast away from the globe, down on the table.
     cast = np.roll(np.roll(m, 3, 0), 7, 1) | np.roll(np.roll(m, 1, 0), 3, 1)
     sh = blur((cast & (y >= top + 2)).astype(float), 3) * (y >= top + 2)

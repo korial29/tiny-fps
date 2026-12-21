@@ -52,6 +52,8 @@ export const WEAPONS: Record<string, Partial<PlayerState>> = {
   none: { ammo: -1, blade: false, wield: false },
   fists: { ammo: -1, blade: false, wield: false, fists: true },
   pistol: { ammo: 30, mag: 15, wield: false },
+  // The Hunter's own pistol (gun/hunter-pistol), held in his one hand.
+  sidearm: { ammo: 30, mag: 15, wield: false, sided: true },
   katana: { blade: true, wield: true },
   rail: { railed: true, rail: RAIL_MAX, cap: 60, wield: false },
   rifle: { rifled: true, rifle: RIFLE_MAX, clip: RIFLE_CLIP, wield: false },

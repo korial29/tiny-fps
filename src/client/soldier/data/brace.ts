@@ -81,3 +81,14 @@ export const BRACE_LEAN = {
   reach: [0.08, 0.1],
   shrug: [0.24, 0.3],
 };
+
+/**
+ * The Hunter's free left arm while his pistol is out in his right (loosen()), radians: how far each
+ * joint wanders (the upper arm forward and out, the elbow, the wrist up and round) and at what pace
+ * (Hz, none a multiple of another), and how much more the elbow bends.
+ */
+export const FREE_ARM = {
+  amp: [0.12, 0.09, 0.11, 0.09, 0.08],
+  hz: [0.97, 1.31, 1.13, 1.63, 1.21],
+  bend: -0.12,
+};

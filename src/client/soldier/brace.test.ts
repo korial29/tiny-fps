@@ -28,9 +28,9 @@ interface Hold {
 }
 
 /** The hold on every frame of `move` once aimed, between two shots' kicks. */
-const holds = (move: string): Hold[] => {
+const holds = (move: string, role = 'marine', weapon = 'pistol'): Hold[] => {
   const out: Hold[] = [];
-  replay({ role: 'marine', move, weapon: 'pistol' }, ({ i, p, r, s }) => {
+  replay({ role, move, weapon }, ({ i, p, r, s }) => {
     if (i < 20 || r.since < BRACE_KICK.secs) {
       return;
     }
@@ -83,6 +83,16 @@ describe('the pistol held in both hands in third person', () => {
       expect(elbow).toBeLessThanOrEqual(130);
       expect(ahead).toBeGreaterThanOrEqual(0.3);
       expect(gap).toBeLessThanOrEqual(0.045);
+    }
+  });
+
+  it("puts the Hunter's own pistol out in his one hand at his eyes, the arm near straight", () => {
+    const h = holds('shoot', 'hunter', 'sidearm');
+    expect(h.length).toBeGreaterThan(25);
+    for (const { elbow, ahead, muzzle } of h) {
+      expect(elbow).toBeGreaterThanOrEqual(140);
+      expect(ahead).toBeGreaterThanOrEqual(0.45);
+      expect(Math.abs(muzzle)).toBeLessThanOrEqual(0.06);
     }
   });
 });

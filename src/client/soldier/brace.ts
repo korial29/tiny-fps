@@ -23,6 +23,7 @@ import {
   BRACE_NEAR,
   BRACE_REACH,
   BRACE_SIGHT,
+  FREE_ARM,
   EYES,
   BRACE_RUN,
   SUPPORT,
@@ -146,4 +147,23 @@ export const braceElbow = (p: PlayerState): Vec3 => {
   const [right, top, ahead] = basis(p.yaw, 0);
   const [x, y, z] = BRACE_POLE;
   return unit([0, 1, 2].map(i => right[i] * x + top[i] * y + ahead[i] * z) as Vec3);
+};
+
+/**
+ * The free left arm of one holding the pistol in one hand (the Hunter), `w` of the way: it is not
+ * left on its idle's single wave while he aims, but drifts on seeded noise of its own at each joint
+ * (FREE_ARM), the elbow a little bent, the fist a little turned.
+ */
+export const loosen = (pose: Pose, p: PlayerState, r: Runner, w: number): Pose => {
+  if (w < 0.002) {
+    return pose;
+  }
+  const rot = pose.rot.slice();
+  const s = p.id * 17 + 9;
+  const [amp, hz] = [FREE_ARM.amp, FREE_ARM.hz];
+  const n = (i: number) => w * amp[i] * drift(r.t, s + 7 * i, hz[i]);
+  rot[J.ARM_L] = mul(rot[J.ARM_L], mul(axis(X, n(0)), axis(Z, n(1))));
+  rot[J.FOREARM_L] = mul(rot[J.FOREARM_L], axis(X, w * FREE_ARM.bend + n(2)));
+  rot[J.HAND_L] = mul(rot[J.HAND_L], mul(axis(X, n(3)), axis(Y, n(4))));
+  return { ...pose, rot };
 };

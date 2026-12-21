@@ -3,12 +3,13 @@ import { decode } from '../art';
 import type { ModePicture } from '../mode-art';
 import { DEFAULT_LEVEL, DIFFICULTIES, levelStep } from './levels';
 import { FACTION_COLOURS, FACTION_NAMES, FACTIONS } from '../../src/client/conquest/data';
-import { drawCrest } from './crest';
 import { TRAITS } from '../../src/client/hud/lobby';
 import { FACTION_INTRO } from './story';
 import { esc } from './frame';
 import { showPicture } from './cinema/picture';
 import type { Stage } from './cinema/stage';
+import { WORLDS } from './origins/data';
+import { createOrigins } from './origins/scene';
 import { loadStory, prefetchStory } from './story/load';
 
 /** Draws one of level-art.ts's pictures: a space is a pixel with nothing on it. */
@@ -74,60 +75,81 @@ export const levelScreen = (stage: Stage, pick: (skill: number) => void) => {
   show(at);
 };
 
-/** The 64 px tile of a class, drawn from the character screen's pixel art. */
-const paintTile = (canvas: HTMLCanvasElement, role: number) =>
-  void import('../../src/client/hud/cast-art').then(({ ART, ART_KEYS }) => {
-    const [palette, pixels] = ART[role];
-    const size = Math.round(Math.sqrt(pixels.length));
-    const g = canvas.getContext('2d');
-    if (!g) {
-      return;
-    }
-    const img = g.createImageData(size, size);
-    for (let k = 0; k < pixels.length; k++) {
-      const at = ART_KEYS.indexOf(pixels[k]) * 6;
-      if (at >= 0) {
-        const n = parseInt(palette.slice(at, at + 6), 16);
-        img.data.set([n >> 16, (n >> 8) & 255, n & 255, 255], k * 4);
-      }
-    }
-    canvas.width = canvas.height = size;
-    g.putImageData(img, 0, 0);
-  });
-
-/** The faction, picked once for the whole conquest: its class's picture, crest, colour and traits. */
+/**
+ * The faction, picked once for the whole conquest: three emblems, then the picked one's home
+ * world (origins/), with the way back to the choice until it is locked in.
+ */
 export const factionScreen = (stage: Stage, lock: (role: number) => void) => {
-  let role: number | undefined;
-  stage.frame.innerHTML = `<div class="cine-panel"><div class="factions" role="radiogroup" aria-label="Faction">${FACTIONS.map(
+  const scene = createOrigins(stage.frame, stage.held);
+  stage.own(scene.destroy);
+  const list = document.createElement('div');
+  list.className = 'factions';
+  list.setAttribute('role', 'group');
+  list.setAttribute('aria-label', 'Faction');
+  list.innerHTML = FACTIONS.map(
     r =>
-      `<button type="button" role="radio" data-role="${r}" style="--faction:${FACTION_COLOURS[r].main};--light:${FACTION_COLOURS[r].light}">` +
-      `<span class="head"><canvas class="tile" width="64" height="64"></canvas><canvas class="crest"></canvas></span>` +
+      `<button type="button" style="--faction:${FACTION_COLOURS[r].main};--light:${FACTION_COLOURS[r].light}">` +
       `<strong>${FACTION_NAMES[r]}</strong><em>${TRAITS[r].name} · ${TRAITS[r].tag}</em>` +
       `<ul>${TRAITS[r].pros
         .slice(0, 3)
         .map(p => `<li>${esc(p)}</li>`)
         .join('')}</ul></button>`,
-  ).join('')}</div></div>`;
-  stage.say([
-    'This choice is final. Your faction fights with its class for the whole conquest and cannot be changed. On the moon, a Terran or a Hyōkō wears the astronaut’s suit and fights with the marine’s kit.',
-  ]);
-  stage.actions.innerHTML = `<button type="button" class="primary" data-go disabled>Pick a faction</button>`;
-  const tiles = [...stage.frame.querySelectorAll<HTMLButtonElement>('[role=radio]')];
-  const go = stage.actions.querySelector<HTMLButtonElement>('[data-go]')!;
-  tiles.forEach(t => {
-    const r = +t.dataset.role!;
-    paintTile(t.querySelector<HTMLCanvasElement>('.tile')!, r);
-    drawCrest(t.querySelector<HTMLCanvasElement>('.crest')!, r);
-    t.addEventListener('click', () => {
-      role = r;
-      tiles.forEach(o => o.setAttribute('aria-checked', `${o == t}`));
-      go.disabled = false;
-      go.textContent = `Lead the ${FACTION_NAMES[r]}`;
+  ).join('');
+  const home = document.createElement('div');
+  home.className = 'homeworld';
+  stage.frame.append(list, home);
+  scene.onName = k => void (home.style.opacity = `${k}`);
+  const tiles = [...list.querySelectorAll('button')];
+
+  const choose = () => {
+    list.classList.remove('away');
+    stage.next = undefined;
+    stage.actions.innerHTML = '';
+    stage.say([
+      'Pick a faction to see where it comes from. It fights with its class for the whole conquest. On the moon, a Terran or a Hyōkō wears the astronaut’s suit and fights with the marine’s kit.',
+    ]);
+  };
+  const present = (i: number) => {
+    const role = FACTIONS[i];
+    const world = WORLDS[role];
+    list.classList.add('away');
+    scene.hover(-1);
+    home.style.setProperty('--light', FACTION_COLOURS[role].light);
+    home.innerHTML =
+      `<small>Home world of the ${FACTION_NAMES[role]}</small><strong>${esc(world.name)}</strong>` +
+      `<em>${esc(world.kind)}</em>`;
+    stage.say([]);
+    stage.actions.innerHTML = '';
+    // A press while it plays goes straight to the world.
+    stage.next = scene.skip;
+    scene.show(i, () => {
+      stage.say([...world.lines, 'This choice is final for the whole conquest.']);
+      stage.actions.innerHTML =
+        `<button type="button" data-back>← Another faction</button>` +
+        `<button type="button" class="primary" data-go>Lead the ${FACTION_NAMES[role]}</button>`;
+      const go = stage.actions.querySelector<HTMLButtonElement>('[data-go]')!;
+      stage.next = () => lock(role);
+      go.addEventListener('click', () => lock(role));
+      go.focus({ preventScroll: true });
+      stage.actions.querySelector('[data-back]')!.addEventListener('click', () => {
+        stage.say([]);
+        stage.actions.innerHTML = '';
+        stage.next = scene.skip;
+        scene.back(() => {
+          choose();
+          tiles[i].focus({ preventScroll: true });
+        });
+      });
     });
+  };
+  tiles.forEach((t, i) => {
+    t.addEventListener('pointerenter', () => scene.hover(i));
+    t.addEventListener('pointerleave', () => scene.hover(-1));
+    t.addEventListener('focus', () => scene.hover(i));
+    t.addEventListener('blur', () => scene.hover(-1));
+    t.addEventListener('click', () => present(i));
   });
-  const lockIn = () => role !== undefined && lock(role);
-  stage.next = lockIn;
-  go.addEventListener('click', lockIn);
+  choose();
 };
 
 /** A faction's picture key in the motion data (cinema/data.ts), by its class. */

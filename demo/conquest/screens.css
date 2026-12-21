@@ -139,96 +139,6 @@
   display: none;
 }
 
-/* Faction tiles: the pick's scene, three large cards centred in the frame, each in its colour. */
-#conquest .cine-panel:has(.factions) {
-  display: grid;
-  align-content: center;
-  height: 100%;
-}
-#conquest .factions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 340px));
-  justify-content: center;
-  gap: clamp(14px, 2.4vw, 32px);
-}
-#conquest .factions button {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 8px;
-  padding: 22px 20px 20px;
-  border: 2px solid color-mix(in srgb, var(--faction) 45%, #000);
-  border-radius: 4px;
-  background:
-    radial-gradient(
-      120% 70% at 50% 0%,
-      color-mix(in srgb, var(--faction) 28%, transparent),
-      transparent 70%
-    ),
-    #0b0a12;
-  text-align: center;
-  transition:
-    box-shadow 0.15s,
-    border-color 0.15s,
-    transform 0.15s;
-}
-#conquest .factions .head {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-}
-#conquest .factions canvas.tile {
-  width: clamp(112px, 12vw, 168px);
-  height: auto;
-  aspect-ratio: 1;
-  image-rendering: pixelated;
-  border: 2px solid color-mix(in srgb, var(--faction) 60%, #000);
-  background: #05060a;
-}
-#conquest .factions canvas.crest {
-  width: clamp(66px, 7vw, 99px);
-  image-rendering: pixelated;
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--faction) 60%, transparent));
-}
-#conquest .factions strong {
-  margin-top: 6px;
-  font-size: clamp(24px, 2.6vw, 34px);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--light);
-}
-#conquest .factions em {
-  margin-top: -6px;
-  font-style: normal;
-  color: var(--hot);
-  font-weight: 700;
-  font-size: 14px;
-}
-#conquest .factions ul {
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-  color: #b9c2cc;
-  font-size: 13.5px;
-  line-height: 1.55;
-}
-#conquest .factions button:hover,
-#conquest .factions button:focus-visible,
-#conquest .factions [role='radio'][aria-checked='true'] {
-  outline: none;
-  border-color: var(--faction);
-  box-shadow:
-    0 0 0 2px var(--faction),
-    0 0 36px color-mix(in srgb, var(--faction) 55%, transparent);
-  transform: translateY(-3px);
-}
-@media (prefers-reduced-motion: reduce) {
-  #conquest .factions button {
-    transition: none;
-    transform: none !important;
-  }
-}
 #conquest .panel .held {
   display: flex;
   flex-wrap: wrap;
@@ -281,9 +191,4 @@
 #conquest dl.facts dd {
   margin: 0;
   font-weight: 800;
-}
-@media (max-width: 860px) {
-  #conquest .factions {
-    grid-template-columns: minmax(0, 420px);
-  }
 }

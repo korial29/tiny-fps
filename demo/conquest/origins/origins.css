@@ -1,0 +1,130 @@
+/* The faction's pick (the user, 2026-12-21): three emblems on their draperies among the stars,
+   then the picked one's home world. The canvas fills the frame, the words lie over it. */
+.cine-frame canvas.origins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+#conquest .factions {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  transition: opacity 0.3s;
+}
+#conquest .factions.away {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+#conquest .factions button {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 63cqh 10px 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 8px #000;
+}
+#conquest .factions strong {
+  padding: 5px 24px 6px;
+  border: 1px solid color-mix(in srgb, var(--light) 45%, transparent);
+  border-radius: 50% / 50%;
+  background: #05060ac0;
+  font-size: clamp(17px, 4.4cqh, 30px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--light);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+#conquest .factions em {
+  font-style: normal;
+  color: var(--hot);
+  font-weight: 700;
+  font-size: 14px;
+}
+#conquest .factions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #cfd6de;
+  font-size: 13px;
+  line-height: 1.45;
+}
+#conquest .factions button:hover,
+#conquest .factions button:focus-visible {
+  outline: none;
+}
+#conquest .factions button:hover strong,
+#conquest .factions button:focus-visible strong {
+  border-color: var(--faction);
+  box-shadow:
+    0 0 0 1px var(--faction),
+    0 0 24px color-mix(in srgb, var(--faction) 70%, transparent);
+}
+#conquest .homeworld {
+  position: absolute;
+  top: 6cqh;
+  left: 81%;
+  width: 36%;
+  transform: translateX(-50%);
+  opacity: 0;
+  text-align: center;
+  text-shadow: 0 0 10px #000;
+  pointer-events: none;
+}
+#conquest .homeworld small {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b9c2cc;
+}
+#conquest .homeworld strong {
+  display: block;
+  margin: 2px 0;
+  font-size: clamp(22px, 7.5cqh, 52px);
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--light);
+}
+#conquest .homeworld em {
+  font-style: normal;
+  font-size: 14px;
+  color: var(--hot);
+}
+@container (max-height: 420px) {
+  #conquest .factions ul {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  #conquest .factions ul {
+    display: none;
+  }
+  #conquest .factions strong {
+    padding: 4px 10px;
+    font-size: 15px;
+  }
+}
+/* One height for the band whatever it says: the frame must not jump while the picture moves. */
+#conquest[data-view='faction'] .cine-band {
+  min-height: 194px;
+  align-content: start;
+}
+#conquest[data-view='faction'] .cine-actions {
+  align-self: end;
+}

@@ -17,7 +17,13 @@ const FLAGS = ['colours', 'banner'];
 const MINUTE = 60 * MOTION_FPS;
 
 /** Every briefing with figures. */
-const SCENES = [...BATTLES, 'briefing-uprising', 'briefing-raid', 'briefing-frontier'] as const;
+const SCENES = [
+  ...BATTLES,
+  'briefing-uprising',
+  'briefing-raid',
+  'briefing-frontier',
+  'victory-terran',
+] as const;
 /** A briefing with its figures, in `faction`'s colours against `rival`'s. */
 const load = async (
   faction: number = ROLE.MARINE,
@@ -419,5 +425,36 @@ describe('the Krigare chief on the throne', () => {
     const apart = a.filter((p, n) => p != b[n]).length / MINUTE;
     expect(apart).toBeGreaterThan(0.25);
     expect(apart).toBeLessThan(0.75);
+  });
+});
+
+describe('the Terran triumph', () => {
+  const NAME = 'victory-terran';
+  const act = (who: string) => ACTING[NAME].find(a => a.who == who)!;
+
+  it('pumps the fist a pose at a time, with uneven holds, and lets the king breathe', () => {
+    for (const [who, count] of [
+      ['fist', 4],
+      ['king', 3],
+    ] as const) {
+      const { poses: order, frames } = act(who).play!;
+      expect(frames).toHaveLength(order.length);
+      const seen = Array.from({ length: MINUTE }, (_, n) => poseAt(act(who), n, count));
+      const steps = seen.slice(1).map((p, n) => Math.abs(p - seen[n]));
+      expect(Math.max(...steps)).toBe(1);
+      expect(new Set(seen).size).toBe(count);
+      const tops = frames.filter((_, k) => order[k] == 0);
+      expect(new Set(tops).size).toBe(tops.length);
+    }
+  });
+
+  it('keeps the rifle, the pole and the hand on it still', async () => {
+    const { figures } = (await load(ROLE.MARINE, undefined, NAME)).cels;
+    for (const [, y, , h] of figures.guard.poses) {
+      expect(y + h).toBeLessThanOrEqual(116 + 38); // his head and collar alone
+    }
+    for (const [x, , w] of figures.bearer.poses) {
+      expect(w ? x : 999).toBeGreaterThan(640); // right of the pole and his raised arm
+    }
   });
 });

@@ -6,14 +6,21 @@ and the Terran banner goes up.
   both sides (harness camera victorycheer), graded warm: the volcano's dusk behind;
 - the Dictator kneels in the middle under his empty throne, bowed, traced from his model (pin
   kneel); his sun banner lies torn on the floor before him;
-- left, a marine keeps his rifle on him (the title page's aiming marine, mode-art/aim_q); right,
-  the bearer raises the cobalt banner on its pole (pin banner), a third cheers with his fist up;
+- left, a marine cheers with his fist up; right, the bearer raises the cobalt banner on its pole,
+  another keeps his rifle on the king;
 - the crowd in the stands is on its feet, fists up.
-The banner is the Terran ramp (brief_kit.OURS, exact through the palette's cut)."""
+The banner is the Terran ramp (brief_kit.OURS, exact through the palette's cut).
+
+In motion (the user, 2026-12-21; actors.py): the left marine pumps his fist, the banner waves, the king breathes
+heavily, his head and shoulders sinking; the bearer and the rifleman only breathe, the
+hand on the pole and the rifle still. The still picture had its arms wrong and was redrawn then: the raised arms leave
+the body at a lifted shoulder (pins fist0 to fist3 and bearer), and the marine at the back, first
+painted with an empty fist, aims the rifle (victory-art/tools/terran.py)."""
 import random
 
 import numpy as np
 
+from .actors import STILL, Actor, cut_first
 from .brief_kit import OURS
 from .dictator_hd import KEEP as SKIN_KEEP
 from .realism import Picture, grid, hexf, quantise
@@ -25,6 +32,32 @@ LIGHT = (480, 40)  # the dusk behind the throne, the gold of the throne under it
 SUN = ('#ffd27a', '#c8902c')
 # The marines in the dusk behind them: their fronts in shade, the cobalt warmed.
 LIT = dict(front=0.6, tint=(0.95, 0.85, 0.85), rim=0.6)
+ROOM = 40  # figure()'s room round an arm or a rifle that leaves its box
+# What each pose lets sink (victory_kit.trace's `breath`): under the ribs, then at the neck; the
+# bearer's from his collar rightwards, so his arm and the hand on the pole stay; the rifleman's head and collar alone.
+PUMP = (None, None, 150, 150)
+KING = (None, 86, ((60, 86), 0))
+BEARER = (None, ((143,), 42))
+GUARD = (None, 34)
+POLE = 614 + 14 / 15  # the banner's pole at its top: the middle of the first cut's fist
+WAVES = 6  # the banner's poses, one wave down its cloth
+ACTORS = (Actor('banner', WAVES, False), Actor('king', len(KING), False), Actor('guard', len(GUARD), False),
+          Actor('bearer', len(BEARER), False), Actor('fist', len(PUMP), False))
+
+# The rear marine's rifle in his capture (shares of its box, clockwise): blue-black steel, lighter than
+# the pylon behind it, where the capture's red sheen would make it a plate.
+RIFLE = ((-0.25, 0.335), (0.07, 0.2), (0.26, 0.155), (0.37, 0.165), (0.375, 0.24), (0.27, 0.275), (0.04, 0.305), (-0.24, 0.35))
+GUN = {**MATERIALS, 'gun': (('#0c0e18', '#3c4358', '#a4aec4'), 2.3, 0.75)}
+
+
+def rifleman(rgbf, luma, us, v):
+    """marine_kinds with the rifle in one piece, but for its orange line."""
+    kind = marine_kinds(0.13, 0.05)(rgbf, luma, us, v)
+    held = np.ones(luma.shape, bool)
+    for (ax, ay), (bx, by) in zip(RIFLE, RIFLE[1:] + RIFLE[:1]):
+        held &= (bx - ax) * (v - ay) - (by - ay) * (us - ax) >= 0
+    kind[held & (kind != 'glow')] = 'gun'
+    return kind
 
 
 def stands(bg):
@@ -64,43 +97,67 @@ def torn_banner(c, cover):
     outline(c, body, 0.35)
 
 
-def victory_terran():
+def victory_terran(act=STILL):
+    """The picture; `act`: another moment of it (actors.py). Its palette is cut from the scene as first painted,
+    so the redrawn arms and rifle move no other pixel."""
+    return cut_first(scene, act, lambda first: scene(first, redrawn=False))
+
+
+def scene(act, redrawn=True):
+    """The picture at the moment `act`; `redrawn`: the marines' arms and rifle of 2026-12-21."""
     rnd = random.Random(31)
     bg = backdrop('bg_wide')
     c = grade(bg, sat=1.05, tint=(1.04, 0.98, 0.92), gamma=1.1, vignette=0.45, centre=(480, 140))
     crowd(c, stands(bg), rnd, 260, lambda yy: 2.4 + (yy - 150) / 50, fists=0.45)
     cover = np.zeros((H, W), bool)
+    masks = {}
+
+    def draw(who, first, ref, x, y, h, flip=False, breath=None, **how):
+        """The figure `who`, its capture `first` in the picture as first painted; its shadow is always the still
+        pose's."""
+        name, room = ('victory-art/' + ref, ROOM) if redrawn and ref else ('victory-art/' + first, 0)
+        go = lambda c, cover, name, breath: trace(c, cover, name, x, y, h, flip, light=LIGHT, grow=room, breath=breath, **how)
+        if act.pose(who):
+            masks[who] = go(c.copy(), cover.copy(), name.replace('%d', '0'), None)
+        body = go(c, cover, name.replace('%d', str(act.pose(who))), breath)
+        masks.setdefault(who, body)
+        return body
+
     dh = 184
     kw = round(269 * dh / 673)  # the capture's cut is 269 x 673
-    king = trace(c, cover, 'victory-art/dict_kneel', 480 - kw // 2, 352 - dh, dh, light=LIGHT, rim=0.55, front=0.8, sat=1.1,
-                 contrast=1.15)
+    king = draw('king', 'dict_kneel', None, 480 - kw // 2, 352 - dh, dh, rim=0.55, front=0.8, sat=1.1, contrast=1.15,
+                breath=KING[act.pose('king')])
     outline(c, king, 0.3)
     torn_banner(c, cover)
-    # The one at the back, right, his fist out at the kneeling king.
-    point = trace(c, cover, 'victory-art/marine_idleq', 760, 116, 236, False, marine_kinds(0.13), MATERIALS, light=LIGHT, far=0.1,
-                  **LIT)
-    outline(c, point, 0.3)
+    # The one at the back, right, his rifle on the kneeling king.
+    guard = draw('guard', 'marine_idleq', 'guard', 760, 116, 236, classify=rifleman if redrawn else marine_kinds(0.13),
+                 materials=GUN, far=0.1, breath=GUARD[act.pose('guard')], **LIT)
+    outline(c, guard, 0.3)
     # The bearer: right, his raised fist round the pole, the banner flying out over the stands.
     bh = 296
-    bw = round(280 * bh / 756)
     bx, by = 606, 360 - bh - 4
-    bearer = trace(c, cover, 'victory-art/marine_banner', bx, by, bh, False, marine_kinds(0.24), MATERIALS, light=LIGHT, **LIT)
-    ys, xs = np.nonzero(bearer)
-    top = ys.min()
-    fx = xs[ys <= top + 8].mean()
-    pm = pole(c, (fx, 2), (fx - 6, top + 250), 4)
-    fm = flag(c, (fx + 2, 6), 168, 84, OURS, wave=0.6, folds=1.6, light=0.7)
+
+    def draw_bearer(c, cover, breath):
+        return trace(c, cover, 'victory-art/' + ('bearer' if redrawn else 'marine_banner'), bx, by, bh, False,
+                     marine_kinds(0.24), MATERIALS, light=LIGHT, grow=ROOM * redrawn, breath=breath, **LIT)
+
+    masks['bearer'] = draw_bearer(c.copy(), cover.copy(), None)
+    body = draw_bearer(c, cover, BEARER[act.pose('bearer')])
+    fx = POLE
+    pm = pole(c, (fx, 2), (fx - 6, by + 250), 4)
+    fm = flag(c, (fx + 2, 6), 168, 84, OURS, wave=0.6, folds=1.6, light=0.7, blown=act.pose('banner') / WAVES)
     # The dusk through the cloth from behind: the blue warmed and dimmed, its top edge rimmed.
     c[fm] = c[fm] * np.array([0.92, 0.8, 0.78])
     rim = fm & ~np.roll(fm, 2, 0)
     c[rim] = c[rim] * 0.4 + np.array([1.0, 0.72, 0.42]) * 0.6
-    # The fist over the pole: the capture's fist drawn again on top.
-    trace(c, cover, 'victory-art/marine_banner', bx, by, bh, False, marine_kinds(0.24), MATERIALS, light=LIGHT, **LIT)
-    outline(c, bearer | pm | fm, 0.3)
+    # The fist over the pole: the bearer drawn again on top.
+    draw_bearer(c, cover, BEARER[act.pose('bearer')])
+    outline(c, body | pm | fm, 0.3)
     # Left, one cheering, his fist up, turned in to the throne.
-    cheer = trace(c, cover, 'victory-art/marine_bannerq', 150, 74, 280, True, marine_kinds(0.26), MATERIALS, light=LIGHT, **LIT)
+    cheer = draw('fist', 'marine_bannerq', 'fist%d', 150, 74, 280, True, classify=marine_kinds(0.26), materials=MATERIALS,
+                 breath=PUMP[act.pose('fist')], **LIT)
     outline(c, cheer, 0.25)
-    for body in (king, cheer, bearer, point):
-        cast(c, body, np.nonzero(body)[0].max(), lean=0.0)
+    for who in ('king', 'fist', 'bearer', 'guard'):
+        cast(c, masks[who], np.nonzero(masks[who])[0].max(), lean=0.0)
     specks(c, cover, rnd, 70, (1.0, 0.72, 0.38), (0, 0, W, 300), fall=(0.3, 1.0), length=2, glow=0.3)
-    return Picture(quantise(np.clip(c, 0, 1), keep=tuple(OURS) + SUN + (EYE_WHITE,) + SKIN_KEEP[:4]))
+    return Picture(quantise(np.clip(c, 0, 1), keep=tuple(OURS) + SUN + (EYE_WHITE,) + SKIN_KEEP[:4], look=act.look))

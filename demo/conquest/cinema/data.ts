@@ -60,7 +60,8 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
   // feet in both stands, the pylons' flames and the gold of the empty throne.
   'victory-terran': [
     { kind: 'crowd', x: 0, y: 70, w: 74, h: 64, sample: { x: 2, y: 80, w: 30, h: 40 } },
-    { kind: 'crowd', x: 396, y: 76, w: 84, h: 62, sample: { x: 448, y: 84, w: 30, h: 40 } },
+    // From the rifleman's back: his dark suit has the crowd's colours and crawled with it (2026-12-21).
+    { kind: 'crowd', x: 434, y: 76, w: 46, h: 62, sample: { x: 448, y: 84, w: 30, h: 40 } },
     { kind: 'flicker', x: 94, y: 0, w: 22, h: 22 },
     { kind: 'flicker', x: 364, y: 0, w: 22, h: 22 },
     { kind: 'glow', x: 190, y: 0, w: 100, h: 120 },
@@ -212,6 +213,27 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
       play: {
         poses: [0, 3, 0, 1, 2, 1, 2, 1, 0, 3, 0],
         frames: [10, 20, 8, 8, 20, 14, 14, 18, 31, 13, 12],
+      },
+    },
+  ],
+  // The triumph (the user, 2026-12-21): the left marine pumps his fist (pose 0 the top, 3 the lowest)
+  // with uneven lifts and holds, as the Krigare chief does; the king kneels, breathing heavily.
+  'victory-terran': [
+    { who: 'banner', run: { rate: 4.4, from: 0 } },
+    {
+      who: 'king',
+      play: {
+        poses: [0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0],
+        frames: [7, 4, 9, 3, 11, 3, 12, 4, 8, 5, 10, 3, 5],
+      },
+    },
+    { who: 'guard', run: { rate: 0.59, from: 0.4 } },
+    { who: 'bearer', run: { rate: 0.67, from: 0 } },
+    {
+      who: 'fist',
+      play: {
+        poses: [0, 1, 2, 3, 2, 1, 0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0],
+        frames: [11, 2, 3, 6, 2, 2, 5, 2, 4, 2, 24, 3, 3, 8, 2, 1, 15, 2, 2, 4, 2, 2, 9],
       },
     },
   ],

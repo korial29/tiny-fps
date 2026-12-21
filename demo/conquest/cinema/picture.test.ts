@@ -35,7 +35,12 @@ describe('a story picture on show', () => {
   it('stays the still one under reduced motion, its poses not even loaded', async () => {
     const { put, raf } = page(true);
     const actors = vi.fn();
-    showPicture({ append: () => {} } as never, '', async () => art(actors), 'briefing-assault');
+    showPicture(
+      { append: () => {} } as never,
+      '',
+      () => Promise.resolve(art(actors)),
+      'briefing-assault',
+    );
     await new Promise(r => setTimeout(r));
     expect(put).toHaveBeenCalledTimes(1);
     expect(actors).not.toHaveBeenCalled();
@@ -45,7 +50,12 @@ describe('a story picture on show', () => {
   it('still moves its lights when its poses fail to load', async () => {
     const { raf } = page(false);
     const actors = vi.fn(() => Promise.reject(new Error('offline')));
-    showPicture({ append: () => {} } as never, '', async () => art(actors), 'briefing-assault');
+    showPicture(
+      { append: () => {} } as never,
+      '',
+      () => Promise.resolve(art(actors)),
+      'briefing-assault',
+    );
     await new Promise(r => setTimeout(r));
     expect(actors).toHaveBeenCalledTimes(1);
     expect(raf).toHaveBeenCalled();

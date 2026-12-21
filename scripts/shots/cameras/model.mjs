@@ -30,6 +30,10 @@ export const modelCams = (view = {}, tile = {}) => {
     // his waist: the opening screen's heroes (scripts/art/title.py, 2026-12-21). Not moved by `view`.
     posterl: { orbit: { away: 6, fov: 27, deg: 25, eye: 1, at: 1.05 } },
     posterr: { orbit: { away: 6, fov: 27, deg: -25, eye: 1, at: 1.05 } },
+    // The same head to soles from behind on his right, so the rifle he aims shows past his shoulder:
+    // the defenders of the conquest's defence briefing, holding it (2026-12-21).
+    backq150: { orbit: { away: 9, fov: 15.5, deg: -150, eye: 1.0, at: 0.92 } },
+    backq135: { orbit: { away: 9, fov: 15.5, deg: -135, eye: 1.0, at: 0.92 } },
     // Head to soles from straight on his right, the rifle's length ahead of him in the frame: the run
     // cycle's poses traced for the animated conquest assault (--frames, --speed 7, 2026-12-21).
     runr: { orbit: { away: 9, fov: 15.5, deg: -90, eye: 1.0, at: 0.92 } },

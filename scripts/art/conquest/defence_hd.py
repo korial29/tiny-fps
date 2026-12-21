@@ -40,8 +40,23 @@ WAVE = (('first', LEAD, 752, 240, 46, ((420, 300), (0.2, 0.45))), ('second', POI
         ('third', REAR, 680, 224, 32, ((300, 292), (0.1, 0.3))), ('fourth', LEAD, 888, 252, 54, ((600, 300), (0.3, 0.55))),
         ('fifth', POINT, 592, 232, 36, ((240, 272), (0.45, 0.7))), ('sixth', LEAD, 472, 220, 28, None),
         ('last', REAR, 912, 220, 30, None))
-# Our defenders: name, place, height and what each fires at.
-LINE = (('left', 184, 196, 158, (600, 220)), ('middle', 524, 204, 150, (840, 216)), ('right', 734, 194, 162, (940, 236)))
+# How our defenders aim (the review of 2026-12-21: from straight behind his body hid his rifle, and he
+# seemed to fire from his elbow): turned a little, so the rifle shows past his shoulder. The capture
+# (the shots harness's `backq150` and `backq135`), how much farther right his head stands in it than
+# in the back one (a share of his height), the rifle's outline in it and the
+# creases of his arms: the upper arm over the forearm, the forearm over the other one, its cuff.
+TURNED = ('conquest-art/marine_aimq150', 0.019, (
+    (0.5, 0.135), (0.64, 0.11), (0.72, 0.11), (0.72, 0.14), (1.01, 0.145), (1.01, 0.17), (0.89, 0.19), (0.89, 0.235),
+    (0.82, 0.235), (0.8, 0.2), (0.77, 0.185), (0.7, 0.178), (0.63, 0.183), (0.57, 0.17), (0.515, 0.162)),
+          (((0.54, 0.175), (0.61, 0.215), (0.595, 0.24), (0.5, 0.245)), ((0.6, 0.243), (0.78, 0.257)), ((0.71, 0.19), (0.77, 0.21), (0.77, 0.25))))
+ACROSS = ('conquest-art/marine_aimq135', 0.016, (
+    (0.42, 0.135), (0.58, 0.11), (0.64, 0.11), (0.64, 0.135), (1.01, 0.14), (1.01, 0.17), (0.87, 0.185), (0.86, 0.21),
+    (0.81, 0.235), (0.73, 0.245), (0.715, 0.2), (0.68, 0.177), (0.6, 0.178), (0.555, 0.183), (0.5, 0.172), (0.43, 0.163)),
+          (((0.42, 0.17), (0.47, 0.215), (0.44, 0.24), (0.36, 0.24)), ((0.45, 0.243), (0.69, 0.257)), ((0.57, 0.185), (0.63, 0.205), (0.63, 0.25))))
+# Our defenders: name, where his back capture stands, height, what each fires at and how he aims (the
+# right one past the pole of their flag).
+LINE = (('left', 184, 196, 158, (600, 220), TURNED), ('middle', 524, 204, 150, (840, 216), TURNED),
+        ('right', 734, 194, 162, (940, 236), ACROSS))
 # The first runs right behind our right man's head, where his flash would read as a hit on ours: his
 # shot shows on the still picture only.
 ACTORS = (*(Actor(who, len(run), bool(shot) and who != 'first') for who, run, *_, shot in WAVE), Actor('colours', WAVES, False),
@@ -195,22 +210,21 @@ def scene(act, clear=True):
     # Our line: hedgehogs, our banner on its lit base in the middle.
     hedgehog(c, 104, 292, 2.0)
     hedgehog(c, 860, 296, 2.2)
-    # Our defenders, from behind, facing the wave (the review of 2026-12-20: traced from the back
-    # capture, conquest-art/marine_aimback, the shots harness's `backfull` camera with the rifle up):
+    # Our defenders, from behind, facing the wave (the review of 2026-12-20: traced from a
+    # capture of the rifle up, TURNED or ACROSS; the shadows and the palette from the straight back one):
     # their plates modelled in OURS's darker steps, the flare's red on their tops and on the side
     # turned to it, their shadows thrown towards us over the parapet.
     guns, bodies = [], []
-    for who, dx, dy, h, _ in LINE:
-        stand = lambda c, fixed, kick: troop(c, fixed, 'conquest-art/marine_aimback', dx, dy, h, False, OURS, FLARE, '#ff8a5a',
-                                             bounce=(0.32, 0.12, 0.16), dark=0.35, rim_k=0.8, crown=0.095, kick=kick, lean=0.27)
-        kick = act.kick(who)
-        bodies.append(stand(c.copy(), fixed.copy(), 0) if kick else None)  # what throws his shadow: it stays put
-        m = stand(c, fixed, kick)
+    for who, dx, dy, h, _, (aim, ahead, *arms) in LINE:
+        stand = lambda c, fixed, ref, x, **more: troop(c, fixed, ref, x, dy, h, False, OURS, FLARE, '#ff8a5a', bounce=(0.32, 0.12, 0.16),
+                                                     dark=0.35, rim_k=0.8, crown=0.095, lean=0.27, face=not clear, **more)
+        back = 'conquest-art/marine_aimback', dx
+        bodies.append(stand(c.copy(), fixed.copy(), *back))  # what throws his shadow on the bags: it stays put
+        m = stand(c, fixed, aim, dx - round(ahead * h), kick=act.kick(who), gun=arms[0], creases=arms[1]) if clear else stand(c, fixed, *back)
         top = edge(m, 0, -1, 2) & m & (y < dy + h * 0.55)
         c[top] = c[top] * 0.35 + hexf('#ffa070') * 0.65
         fixed[top] = -1
         guns.append(m)
-        bodies[-1] = m if bodies[-1] is None else bodies[-1]
     bags = sandbags(c, f, rnd, -12, W + 12, 282, 5)
     for m in bodies:  # their shadows, thrown towards us over the bags by the flare high behind them
         ys, xs = np.nonzero(m)
@@ -235,15 +249,20 @@ def scene(act, clear=True):
         c[crate & (y < 272)] = c[crate & (y < 272)] * 0.4 + FLARE_L * 0.5
         c[(x >= x0 + 12) & (x < x0 + 20) & (y >= 276) & (y < 281)] = hexf('#a88440')
         fixed[crate | selout(c, crate, 0.3)] = -1
-    for m, (who, *_, (tx, ty)) in zip(guns, LINE):
+    for m, (who, *_, (tx, ty), _) in zip(guns, LINE):
         if not act.fires(who):
             continue
         ys, xs = np.nonzero(m)
-        mx, my = xs.max() - 6, ys.min() + 42  # their rifles' muzzles, seen past their right forearms
+        mx, my = tip(m) if clear else (xs.max() - 6, ys.min() + 42)
         muzzle(c, fixed, mx, my, 1, glows, 0.7)
-        tracer(c, fixed, (mx, my), (tx, ty), '#ffd27a', '#fff8e0', (0.2, 0.6), glows)
+        tracer(c, fixed, (mx, my), (tx, ty), '#ffd27a', '#fff8e0', (0.03, 0.4) if clear else (0.2, 0.6), glows)
     drone(c, fixed, 240, 52, glows)
     bloom(c, fixed, glows)
     vig = 1 - 0.3 * ((x - W / 2) / (W / 2)) ** 2 - 0.15 * np.clip((y - 320) / 40, 0, 1)
     c *= np.where((fixed >= 0)[..., None], 1, vig[..., None])
+    front = np.s_[282:]
+    if clear:  # no shot flickers on the parapet: its light stays the one of the picture as first painted
+        c[front], fixed[front] = act.look['bags']
+    elif act.look is not None:
+        act.look['bags'] = c[front].copy(), fixed[front].copy()
     return Picture(finish(np.clip(c, 0, 1), fixed, keep=(FIRE[5],), look=act.look))

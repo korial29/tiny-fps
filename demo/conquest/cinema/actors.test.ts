@@ -222,9 +222,9 @@ describe('the defenders behind the sandbags', () => {
     const { cels } = await load(ROLE.MARINE, undefined, 'briefing-defence');
     for (const who of ['left', 'middle', 'right']) {
       const [, y, cw, , pixels] = cels.figures[who].shots[0];
-      // The parapet starts at row 282: only a few grains of the flash's light reach it.
+      // The parapet starts at row 282: no shot flickers on it.
       const low = [...pixels].filter((ch, i) => ch != ' ' && y + Math.floor(i / cw) >= 282);
-      expect(low.length).toBeLessThan(30);
+      expect(low.length).toBe(0);
     }
   });
 });

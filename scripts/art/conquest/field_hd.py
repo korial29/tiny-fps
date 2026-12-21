@@ -8,6 +8,7 @@ recolour.ts swaps them for the factions' colours."""
 import math
 
 import numpy as np
+from PIL import Image, ImageDraw
 
 from .arena_hd import ramp3
 from .brief_hd import FIXED, FIXED_RGB
@@ -56,7 +57,7 @@ BOOTS = 0.7  # and his boots' tops
 
 
 def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.6), dark=0.0, far=0.0, haze=(0.5, 0.4, 0.4),
-          face=True, rim_k=0.75, silhouette=False, crown=0.0, grow=0, kick=0, lean=0):
+          face=True, rim_k=0.75, silhouette=False, crown=0.0, grow=0, kick=0, lean=0, gun=None, creases=()):
     """A marine traced from its capture (mode-art/`ref`) at h pixels high, its top left at (x, y):
     plates along `plates` (OURS or THEIRS as exact steps, else a blend), the black suit, steel, skin,
     the rifle's glow; lit from `key` (a point on the canvas): brighter on that side and on top, a rim
@@ -71,6 +72,9 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
     `kick`: his recoil, everything over his belt that many pixels back from where he aims. `lean`: only what is over
     that share of his height goes all the way, the rest down to his belt half of it.
     (The assault's two men on the wall fire without it, as approved.)
+    `gun`: the rifle's outline in shares of the capture, where its red sheen (its glow's) is steel and,
+    outside it, the arms' white shine is plate; a dark line keeps the arm off it. `creases`: the lines, in the same shares, where one part of
+    the arms passes over another, that the shine burns out of the capture.
     Returns his mask on the canvas."""
     rgbf, luma, m = figure(ref if '/' in ref else 'mode-art/' + ref, h, flip, grow)  # a bare name: a mode picture's capture
     posed = grow > 0
@@ -93,6 +97,19 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
     if posed:
         shine = (kind == 'steel') & (v > BELT)
         kind[shine] = np.where(v[shine] < BOOTS, 'plate', 'suit')
+    if gun:
+        held = Image.new('1', (gw, gh))
+        ImageDraw.Draw(held).polygon([(gx * ww + grow - kick, gy * hh + grow) for gx, gy in gun], fill=1)
+        folds = Image.new('1', (gw, gh))
+        for line in creases:
+            ImageDraw.Draw(folds).line([(gx * ww + grow - kick, gy * hh + grow) for gx, gy in line], fill=1)
+        held, folds = np.array(held), np.array(folds)
+        kind[held & (kind == 'plate')] = 'steel'
+        kind[~held & (kind == 'steel')] = 'plate'
+        kind[~held & (kind == 'skin') & (v > 0.15)] = 'plate'
+        folds = (folds | np.roll(held, 1, 0)) & ~held & (kind == 'plate')
+        kind[folds] = 'suit'
+        luma = np.where(folds, 0, luma)
     kx, ky = key
     dx, dy = kx - (x + ww / 2), ky - (y + hh / 2)
     n = max(1.0, math.hypot(dx, dy))

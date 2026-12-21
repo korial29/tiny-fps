@@ -24,6 +24,9 @@ import type { Room } from '../room';
 /** A coordinate to the centimetre, as the roster tells the zone's foot. */
 const cm = (v: number): number => Math.round(v * 100) / 100;
 
+/** A tactics roster's `tactics` field: the seat, when the player holds one. */
+const seatOf = (seat: number | undefined) => (seat === undefined ? {} : { seat });
+
 /** Joining, leaving the roster and the match's start and end. */
 export const flowing = {
   /**
@@ -208,7 +211,7 @@ export const flowing = {
     }
   },
 
-  /** Each joined peer gets the full roster with its own id. */
+  /** Each joined peer gets the full roster with its own id (and his commander seat in tactics). */
   roster(this: Room): void {
     const list = this.players()
       .map(p => p.info)
@@ -225,6 +228,7 @@ export const flowing = {
           next: this.next,
           ...(this.rules.seed !== undefined ? { seed: this.rules.seed } : {}),
           ...(this.rules.ranked ? { ranked: true as const } : {}),
+          ...(this.tactics ? { tactics: seatOf(this.tactics.seat(p.info.id)) } : {}),
           ...(isSurvival(this.rules) ? { mode: 'survival' as const, wave: this.wave } : {}),
           ...(isDeathmatch(this.rules) ? { mode: 'deathmatch' as const, frags } : {}),
           ...(isZone(this.rules)

@@ -119,7 +119,8 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   // out the enemies in its fog, with its MSG_TACTICS frame; the commanders' messages are read for
   // their seats, and the match starts once each human seat is ready.
   room.view = tacticsView(room, tactics);
-  room.tactics = tacticsHook(room, tactics, () => (room.held = false));
+  const hook = tacticsHook(room, tactics, () => (room.held = false));
+  room.tactics = hook;
   const end = createEnd();
   /**
    * The room is held while the requisition screen is open (Room.held): it ticks and sends its
@@ -158,6 +159,8 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
     player,
     room,
     tactics,
+    /** The room's side of the commanders' pages (hook.ts): its seats' requisition, for a server's seats. */
+    hook,
     human: () => room.players().find(p => !p.bot),
     /**
      * Puts the human on the player's side: a bot of that side, if any, takes his place on the

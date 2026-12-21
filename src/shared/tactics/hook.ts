@@ -7,6 +7,7 @@ import { parseTacticsText } from '../protocol/tactics';
 import type { TacticsText } from '../protocol/tactics';
 import type { Room } from '../room';
 import type { TacticsHook } from '../room/view';
+import { DEFAULT_FORCE } from './data';
 import { valid } from './force';
 import type { Force } from './force';
 import type { SeatOrder, SeatPlan } from './seats';
@@ -58,18 +59,19 @@ const seatOrder = (m: Order): SeatOrder => {
  * and only while that seat is a human's (the AI commander plays the others). `start` is called
  * once every human seat is ready (its requisition sent while the room is held): the match is on.
  */
-export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}): TacticsHook => {
+export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}) => {
   /** Each human seat's force once its commander is ready, by team; cleared at each start. */
   let forces: (Force | undefined)[] = [];
 
-  const ready = (seat: number, force: Force) => {
-    if (!room.held || !valid(force, t.shops()[seat])) {
-      return;
-    }
-    forces[seat] = force;
+  /** The match on, once every human seat is ready (one at least), its force each: false while held otherwise. */
+  const settle = (): boolean => {
     const seats = t.seats();
-    if (seats.some((s, k) => s.kind === 'human' && !forces[k])) {
-      return;
+    if (
+      !room.held ||
+      !seats.some(s => s.kind === 'human') ||
+      seats.some((s, k) => s.kind === 'human' && !forces[k])
+    ) {
+      return false;
     }
     const plans = seats.map((s, k): SeatPlan =>
       s.kind === 'ai'
@@ -79,6 +81,15 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
     forces = [];
     t.setupSeats(plans, t.team());
     start();
+    return true;
+  };
+
+  const ready = (seat: number, force: Force) => {
+    if (!room.held || !valid(force, t.shops()[seat])) {
+      return;
+    }
+    forces[seat] = force;
+    settle();
   };
 
   const apply = (id: number, seat: number, m: TacticsText) => {
@@ -115,8 +126,8 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
     }
   };
 
-  return {
-    text(id, raw) {
+  const hook = {
+    text(id: number, raw: string): boolean {
       const m = parseTacticsText(raw);
       if (!m) {
         return false;
@@ -128,9 +139,34 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
       }
       return true;
     },
-    drive(id) {
+    drive(id: number) {
       const seat = t.seats().findIndex(s => s.hero === id);
       return seat < 0 ? undefined : t.heroIntent(seat);
     },
+    /** The seat player `id` commands (a human seat whose hero he is), else undefined. */
+    seat(id: number): number | undefined {
+      const seat = t.seats().findIndex(s => s.kind === 'human' && s.hero === id);
+      return seat < 0 ? undefined : seat;
+    },
+    /**
+     * Seat `seat`'s requisition forgotten (its commander left, or another took his place while
+     * held), then the match on if every human seat left is ready (a server's seats, lot 6).
+     */
+    unready(seat: number): boolean {
+      forces[seat] = undefined;
+      return settle();
+    },
+    /** The requisition's time out: each human seat not ready yet deploys DEFAULT_FORCE, and the match is on. */
+    lapse(): boolean {
+      t.seats().forEach((s, k) => {
+        if (s.kind === 'human' && !forces[k]) {
+          forces[k] = DEFAULT_FORCE;
+        }
+      });
+      return settle();
+    },
   };
+  return hook satisfies TacticsHook;
 };
+
+export type Hook = ReturnType<typeof tacticsHook>;

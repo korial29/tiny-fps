@@ -84,6 +84,11 @@ export const play = (
   xpBonus = 0,
   /** The page's own definition of the map played (TinyFpsOptions.def), else MAPS'. */
   def?: WorldDef,
+  /**
+   * The character is kept for the match: the pause menu has no Character. A ranked room's, and the
+   * conquest's offensive's, whose tactics room is not ranked (the user, 2026-12-21).
+   */
+  kept = ranked,
 ): Scene => {
   const wrap = document.createElement('div');
   const root = wrap.attachShadow({ mode: 'open' });
@@ -103,14 +108,14 @@ export const play = (
     // After the character screen, the pause menu's Character opens that screen again (the user,
     // 2026-11-25), over the paused game, on what the player wears. Not in a ranked room
     // (conquest): the class is kept for the match (the user, 2026-12-16).
-    cast && !ranked
+    cast && !kept
       ? () => {
           s.recast?.destroy();
           s.recast = createLobby(screen, world.def, pick, s.worn, lock, lock !== undefined);
         }
       : undefined,
     quitNote,
-    ranked,
+    kept,
   );
 
   const world = build(looked(def ?? mapOf(key, lookMode(), seed)));

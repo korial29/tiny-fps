@@ -1,15 +1,61 @@
 // The landing's scenery's tuned numbers (docs/ASSAULT.md, the user, 2026-12-19: no cubes or boxes on
 // this map, every piece round or bevelled). Colours are linear RGB.
 
-/** The hedgehogs' rusty steel, and how much a beam's shade wanders either way. */
-export const RUST = [0.3, 0.13, 0.07];
-export const RUST_WANDER = 0.25;
+/**
+ * The hedgehogs' steel (the user, 2026-12-21: modern, not WWII's rust): galvanised grey, each
+ * beam's shade wandering either way, its ends `tip` m painted hazard yellow.
+ */
+export const RUST = [0.36, 0.37, 0.38];
+export const RUST_WANDER = 0.18;
+export const HAZARD = { rgb: [0.62, 0.45, 0.04], tip: 0.3 };
 /** A hedgehog's beams: their half width across and their sides round (rounded square tubes). */
 export const BEAM = { half: 0.11, sides: 8, e: 0.45 };
 
-/** The sandbags' burlap, wet and darker at the foot, and how much a bag's shade wanders. */
-export const BURLAP = [0.5, 0.42, 0.27];
-export const BURLAP_WANDER = 0.22;
+/**
+ * The beach's precast concrete barriers (barrier.ts jersey(), the user, 2026-12-21: modern cover
+ * in place of the sandbags): a segment about `long` m, `gap` m between two, its ends chamfered
+ * `chamfer` m, its light wandering `wander` either way. Its profile from the right toe to the
+ * crown, across (m) and up (a share of its height; under 0, metres sunk into the sand): the plumb
+ * toe, the steep lower face, the near-plumb upper one, the rounded crown. Its cap, dark armoured
+ * steel along the crown: half width, half height, how far over the crown, its sides and
+ * squareness, and how far short of the ends.
+ */
+export const BARRIER = {
+  long: 1.3,
+  gap: 0.06,
+  chamfer: 0.05,
+  wander: 0.16,
+  profile: [
+    [0.28, -0.25],
+    [0.28, 0.08],
+    [0.26, 0.13],
+    [0.17, 0.38],
+    [0.1, 0.9],
+    [0.085, 0.97],
+    [0.05, 1],
+  ] as [number, number][],
+  cap: { half: 0.075, high: 0.035, lift: 0.01, sides: 8, e: 0.4, inset: 0.12 },
+  steel: [0.16, 0.17, 0.17],
+};
+
+/**
+ * The gabion cells on the trench's rims and round the command post (barrier.ts gabion()): about
+ * `long` m along, `half` m either side of the line, a superellipse in plan (`sides`, `e`), bulging
+ * `bulge` at mid height; the geotextile's colour and its wander, the earth on top, the posts'
+ * steel and their half width.
+ */
+export const GABION = {
+  long: 1,
+  half: 0.27,
+  sides: 12,
+  e: 0.3,
+  bulge: 0.04,
+  cloth: [0.46, 0.42, 0.31],
+  wander: 0.14,
+  earth: [0.24, 0.19, 0.12],
+  steel: [0.33, 0.34, 0.33],
+  post: 0.03,
+};
 
 /**
  * The concrete's light: the seawall's, the casemates' and the tower's, darker where the sea wets
@@ -18,6 +64,7 @@ export const BURLAP_WANDER = 0.22;
 export const CONCRETE = {
   seawall: 0.4,
   casemate: 0.36,
+  barrier: 0.46,
   tower: 0.4,
   wet: 0.9,
   /** Metres a repeat of the texture, its panels (the main session, 2026-12-19: the 1 m grid read as tiles). */

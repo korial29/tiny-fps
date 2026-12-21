@@ -19,19 +19,20 @@ import { GRANITE } from '../landfall/granite';
 import { BEACH_SHADER } from '../landfall/shader';
 import { lagoon, shore } from '../landfall/shore';
 import { bargeDrawer, warmBarges } from '../assault/barge/draw';
-import { bags } from './bags';
+import { gabion, jersey } from './barrier';
 import { casemates } from './casemate';
 import { hedgehog } from './hedgehog';
 import { post } from './post';
 import { seawall } from './seawall';
 
-/** The beach's cover: hedgehogs, sandbag arcs, boulders; and the trench's parapet. */
+/** The beach's cover: hedgehogs, concrete barriers, boulders; and the trench's gabion rims. */
 const cover = (): number[] => {
   const o: number[] = [];
   HEDGEHOGS.forEach((h, s) => hedgehog(o, h, gy, s));
-  ARCS.forEach((a, s) => bags(o, arcLine(a, arcSteps()), BAG.courses, gy, s));
-  PARAPET_RUNS.forEach((r, s) => bags(o, parapetLine(r), 2, gy, 300 + s));
-  PARADOS_RUNS.forEach((r, s) => bags(o, parapetLine(r, 1), 1, gy, 400 + s));
+  // Concrete barriers on the beach, gabions on the trench's rims (the user, 2026-12-21: no sandbags).
+  ARCS.forEach((a, s) => jersey(o, arcLine(a, arcSteps()), BAG.courses * BAG.course, gy, s));
+  PARAPET_RUNS.forEach((r, s) => gabion(o, parapetLine(r), 2 * BAG.course, gy, 300 + s));
+  PARADOS_RUNS.forEach((r, s) => gabion(o, parapetLine(r, 1), BAG.course + 0.05, gy, 400 + s));
   BOULDERS.forEach(b => rock(o, gy, b, 3));
   HEADLANDS.forEach(b => rock(o, gy, b, 4));
   return o;

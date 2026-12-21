@@ -100,6 +100,11 @@ from one to the next. No line from a bunker's gun sees a whole path at once.
 - Rocks and burnt buggy wrecks (Landfall's rocks and buggy reused).
 - Shell holes: hollows in the sand, cover when crouched or sliding in.
 - The seawall: the last cover, climbed by parkour, with two or three gaps.
+- Modern, not WWII (the user, 2026-12-21: "it looks very WWII, notably the stacked sandbags"): the
+  sandbag arcs are drawn as precast concrete barriers (a safety-shape profile, an armoured steel cap),
+  the trench's rims and the command post's ring as earth-filled gabion cells, the hedgehogs in
+  galvanised steel with hazard-yellow ends (`client/beachhead/barrier.ts`, `hedgehog.ts`). Their
+  ghost boxes, and so the cover, are unchanged (`shared/beachhead/cover.ts` bagBoxes()).
 
 ## Shell fire
 

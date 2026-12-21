@@ -1,5 +1,5 @@
 // The landing's command post on the plateau (docs/ASSAULT.md "The summit"): a round concrete tower
-// with a cornice and a parapet round its roof, vision slits all round, a ring of sandbags with four
+// with a cornice and a parapet round its roof, vision slits all round, a ring of gabions with four
 // ways in, and on the roof a mast with a flag and a dish turned to the sea. Over the ghost boxes of
 // shared/beachhead/works.ts (TOWER, RING).
 import { POST } from '../../shared/beachhead/frame';
@@ -10,7 +10,7 @@ import { basis, type Vec3 } from '../mesh';
 import { lathe, rod } from '../shape/lathe';
 import { grid } from '../shape/grid';
 import { section, skin } from '../shape/sweep';
-import { bags } from './bags';
+import { gabion } from './barrier';
 import { band } from './band';
 import { CONCRETE, DARK, FLAG, STEEL } from './data';
 import { concrete, flat, repaint } from './paint';
@@ -81,8 +81,8 @@ export const post = (): number[] => {
     10,
   );
   repaint(o, from, flat(STEEL.map(v => v * 1.25)));
-  // The sandbag ring.
-  RING_RUNS.forEach((r, q) => bags(o, r, BAG.courses, gy, 800 + q));
+  // The gabion ring (the user, 2026-12-21: no sandbags).
+  RING_RUNS.forEach((r, q) => gabion(o, r, BAG.courses * BAG.course, gy, 800 + q));
   return o;
 };
 

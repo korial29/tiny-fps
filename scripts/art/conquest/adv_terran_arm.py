@@ -23,12 +23,18 @@ from .dictator_hd import ramp
 from .realism import blur, grid, hexf
 
 LIGHT = np.array([388.0, 240.0, 140.0])  # the hologram's centre, in front of the table
-SHOULDER = (592, 220)  # his right shoulder, under the traced plate
-ELBOW_R, WRIST_R, KNUCKLE_R = (560, 292), (622, 314), (669, 322)
-ELBOW_L, WRIST_L, KNUCKLE_L = (812, 292), (738, 311), (694, 305)
+SHOULDER = (588, 216)  # his right shoulder, under the traced plate
+# The proportions measured on the picture against an adult canon (the user, 2026-12-21: arms small
+# for his head and chest; keep a humanoid's proportions). His head is 112 px high (crown 40, chin
+# 152) and 95 wide. Upper arm 0.65 head width thick (62 px at the shoulder), forearm 0.55 (52 px
+# at the elbow, 42 at the wrist), a fist 0.6 head width across (57 px) and about half a head long
+# from the wrist to the knuckles (an open hand would be 0.75). The upper arms lean forward to the
+# table (91 px seen of about 168) and the forearms come towards us (about 85 px seen of 140).
+ELBOW_R, WRIST_R, KNUCKLE_R = (552, 300), (640, 311), (693, 316)
+ELBOW_L, WRIST_L, KNUCKLE_L = (834, 298), (752, 309), (702, 304)
 # The hands' scale: armoured gauntlets to match the forearms, each about as wide as his face
 # (the user, 2026-12-21: the arms far too thin, the hands to grow with them).
-HAND = 1.38
+HAND = 1.55
 PLATE = ('#03061c', '#0c1a66', '#1c32a8', '#3a5ad8', '#6a88ff', '#b8c8ff')
 SUIT = ('#030408', '#0a0c14', '#171a26', '#262a3a', '#3a4054')
 # Black leather, warm in its shade, lit enough to read on the table (the user, 2026-12-21: not the
@@ -53,6 +59,7 @@ class Volumes:
         self.count = 0
         self.folds = []  # (a, b, depth): a crease drawn across a volume
         self.trims = []  # (a, b): a plate's raised trim line along it
+        self.shells = []  # (centre, u, a, b): the pauldrons, whole
 
     def put(self, inside, z, n, mat, dim=1.0):
         win = inside & (z > self.z)
@@ -98,13 +105,13 @@ def forearm(v, elbow, wrist, side):
     dx, dy = dx / n, dy / n
     # An armoured forearm about as thick as his shoulder plate is tall (the user, 2026-12-21,
     # twice: still a little thin).
-    cuff = (wrist[0] - dx * 11, wrist[1] - dy * 11)
-    v.tube(elbow, cuff, 23, 18.5, 0, flat=0.8)
-    v.tube((ex + dx * 8, ey + dy * 8), (ex + dx * 28, ey + dy * 28), 24, 22.5, 0, z0=0.5, flat=0.8)
-    v.tube((ex - dx * 4 - side, ey + 3), (ex - dx * 4 - side, ey + 3), 17, 17, 0, z0=1, flat=0.8)
-    v.tube(cuff, (wrist[0] + dx * 2, wrist[1] + dy * 2), 19.5, 19, 2, z0=1.5)
+    cuff = (wrist[0] - dx * 13, wrist[1] - dy * 13)
+    v.tube(elbow, cuff, 26, 21, 0, flat=0.8)
+    v.tube((ex + dx * 9, ey + dy * 9), (ex + dx * 32, ey + dy * 32), 27, 25.5, 0, z0=0.5, flat=0.8)
+    v.tube((ex - dx * 5 - side, ey + 3), (ex - dx * 5 - side, ey + 3), 19, 19, 0, z0=1, flat=0.8)
+    v.tube(cuff, (wrist[0] + dx * 2, wrist[1] + dy * 2), 23, 22.5, 2, z0=1.5)
     g = (cuff[0] - dx * 6, cuff[1] - dy * 6)  # the vambrace's groove short of the cuff
-    v.folds.append(((g[0] + dy * 17, g[1] - dx * 17), (g[0] - dy * 17, g[1] + dx * 17), 0.5))
+    v.folds.append(((g[0] + dy * 20, g[1] - dx * 20), (g[0] - dy * 20, g[1] + dx * 20), 0.5))
     v.trims.append((elbow, cuff))
 
 
@@ -165,18 +172,26 @@ def cupped(v, wrist, knuckle, scale, z0):
 def build():
     v = Volumes()
     # His right upper arm: the black undersuit at the elbow's bend.
-    v.tube((ELBOW_R[0] + 10, ELBOW_R[1] - 30), ELBOW_R, 18, 18, 1, z0=-6)
+    v.tube((ELBOW_R[0] + 10, ELBOW_R[1] - 32), ELBOW_R, 22, 22, 1, z0=-6)
     # Its cobalt plate, one smooth volume from under the shoulder plate, stopping short of the
     # elbow's bend (the user, 2026-12-21: the two bowed pieces read as a lumpy mass).
-    v.tube(SHOULDER, (ELBOW_R[0] + 7, ELBOW_R[1] - 22), 25, 23, 0, z0=-3, flat=0.85)
-    v.trims.append((SHOULDER, (ELBOW_R[0] + 7, ELBOW_R[1] - 22)))
+    v.tube(SHOULDER, (ELBOW_R[0] + 7, ELBOW_R[1] - 24), 31, 28, 0, z0=-3, flat=0.85)
+    v.trims.append((SHOULDER, (ELBOW_R[0] + 7, ELBOW_R[1] - 24)))
     # His left upper arm: the traced one thickened to match, its plate from under the shoulder's.
-    v.tube((802, 238), (ELBOW_L[0] - 1, ELBOW_L[1] - 14), 25, 23, 0, z0=-3, flat=0.85)
-    v.trims.append(((802, 238), (ELBOW_L[0] - 1, ELBOW_L[1] - 14)))
+    v.tube((802, 236), (ELBOW_L[0] - 2, ELBOW_L[1] - 18), 31, 28, 0, z0=-3, flat=0.85)
+    v.trims.append(((802, 236), (ELBOW_L[0] - 2, ELBOW_L[1] - 18)))
     forearm(v, ELBOW_R, WRIST_R, 1)
     forearm(v, ELBOW_L, WRIST_L, -1)
     fist(v, WRIST_R, KNUCKLE_R, HAND)
     cupped(v, WRIST_L, KNUCKLE_L, HAND * 1.02, 12)
+    # The pauldrons painted whole over the traced ones (the user, 2026-12-21: not cropped where the
+    # arm comes out): each a rounded shell over the shoulder's top and outer side, its lower rim
+    # curving round the upper arm, above it; the left one bigger, turned more to us (not mirrored).
+    for centre, u, a_, b_, depth in (((583, 203), (0.5, -0.866), 45, 33, 14), ((790, 222), (0.28, -0.96), 48, 44, 15)):
+        n = np.hypot(*u)
+        u = (u[0] / n, u[1] / n)
+        v.slab(centre, u, a_, b_, depth, 0, z0=34, p=2.2)
+        v.shells.append((centre, u, a_, b_))
     return v
 
 
@@ -269,12 +284,20 @@ def arm(c, body, back, top):
     pads = pauldrons(c, body)
     v = build()
     col, m = light(v)
-    m &= ~pads  # the arms come out from under the shoulder plates
+    shell = m & (v.z > 33)
+    m &= ~(pads & ~shell)  # the arms come out from under the shoulder plates
     # The plates' lower rims shade the arms under them.
+    over = pads | shell
     near = np.zeros((H, W))
-    for k in range(1, 7):
-        near = np.maximum(near, np.roll(pads, k, 0) * (1 - k / 7))
-    col *= (1 - 0.6 * near)[..., None]
+    for k in range(1, 9):
+        near = np.maximum(near, np.roll(over, k, 0) * (1 - k / 9))
+    col[~shell] *= (1 - 0.6 * near[~shell])[..., None]
+    # Each pauldron's rolled rim along its lower edge: a lit lip, a dark groove just inside it.
+    below = shell & ~np.roll(shell, -1, 0)
+    lip = np.roll(below, -2, 0) & shell
+    groove = np.roll(below, -4, 0) & shell & ~lip
+    col[lip] = col[lip] * 0.5 + hexf('#8aa0ff') * 0.45
+    col[groove] *= 0.45
     # The shadow: the hands and the forearms cast away from the globe, down on the table.
     cast = np.roll(np.roll(m, 3, 0), 7, 1) | np.roll(np.roll(m, 1, 0), 3, 1)
     sh = blur((cast & (y >= top + 2)).astype(float), 3) * (y >= top + 2)
@@ -302,9 +325,9 @@ def arm(c, body, back, top):
         L = np.hypot(dx, dy)
         dx, dy = dx / L, dy / L
         for t in np.arange(4, L - 4, 0.5):
-            for off, k, colr in ((-9.5, 0.5, '#a8b8ff'), (-8.5, 0.55, '#050a2a')):
+            for off, k, colr in ((-13.5, 0.5, '#a8b8ff'), (-12.5, 0.55, '#050a2a')):
                 px, py = int(round(ax + dx * t + dy * off)), int(round(ay + dy * t - dx * off))
-                if plate[py, px]:
+                if plate[py, px] and v.z[py, px] < 33:  # not across the pauldrons
                     col[py, px] = col[py, px] * (1 - k) + hexf(colr) * k
     lit = plate & ~np.roll(plate, 1, 0)
     col[lit] = col[lit] * 0.45 + hexf('#a8b8ff') * 0.55

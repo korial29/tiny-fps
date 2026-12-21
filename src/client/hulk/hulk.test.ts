@@ -86,7 +86,8 @@ describe('hulk', () => {
     // 80,000, luggage 18,600, trim 15,000, the dead captain the marine's body at LOD 1, 11,736).
     // The carpet burnt round the passengers' decks' holes (the user, 2026-11-27): inside 32,268.
     expect(count(made.inside)).toBeLessThan(33_000);
-    expect(count(made.cabin)).toBeLessThan(130_000);
+    // The marine's combat uniform (2026-12-21): the dead captain's body 11,736 -> 20,760, cabin 136,314.
+    expect(count(made.cabin)).toBeLessThan(137_000);
     expect(count(made.wings)).toBeLessThan(8_000);
     expect(count(made.debris)).toBeLessThan(46_500);
     // The tarpaulins' hems and the crates' corner battens (2026-11-26), and the sand round the crates.
@@ -94,7 +95,7 @@ describe('hulk', () => {
     // The pod gone for the survivors' camp (the user, 2026-11-27): camps 15,012, in all 259,314,
     // both budgets raised with the user. The torn turbofan (2026-12-06): debris 45,930, in all 272,298.
     expect(count(made.camps)).toBeLessThan(15_500);
-    expect(count(hulk(BEACH))).toBeLessThan(273_500);
+    expect(count(hulk(BEACH))).toBeLessThan(282_500);
   });
 
   it('keeps the seats, galleys and luggage against the flanks, clear of the ways through, the doors and the tears', () => {

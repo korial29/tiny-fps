@@ -31,6 +31,7 @@ const LOADERS = {
 /** The pictures whose figures move (the user, 2026-12-21): their poses, a chunk beside the picture's. */
 const ACTORS: Partial<Record<keyof typeof LOADERS, () => Promise<ActorCels>>> = {
   'briefing-assault': () => import('./briefing-assault-actors').then(m => m.ACTORS),
+  'victory-krigare': () => import('./victory-krigare-actors').then(m => m.ACTORS),
 };
 
 export type StoryName = keyof typeof LOADERS;

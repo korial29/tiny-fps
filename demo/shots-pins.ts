@@ -103,6 +103,20 @@ const PINS: Record<string, Partial<Record<number, Quat>>> = {
   },
 };
 
+// The chief pumping his raised claw (the animated victory, 2026-12-21): the seated pose with the
+// right arm lowered by degrees, the elbow coming to the shoulder's height while the forearm bends
+// up over it, its gauntlet and fist facing us as they do raised. `arm` from hanging to straight up, `bend` at the elbow, in degrees.
+const pump = (arm: number, bend: number, twist = -90): Partial<Record<number, Quat>> => ({
+  ...PINS.seated,
+  [J.ARM_R]: turns(['z', arm], ['y', twist]),
+  [J.FOREARM_R]: turns(['x', bend], ['y', -twist]),
+});
+Object.assign(PINS, {
+  pump1: pump(136, 25),
+  pump2: pump(116, 52),
+  pump3: pump(94, 80),
+});
+
 /** The pin named `name`: the pose with its joints' rotations replaced. */
 export const pinOf = (name: string): ((pose: Pose) => Pose) => {
   const pin = PINS[name];

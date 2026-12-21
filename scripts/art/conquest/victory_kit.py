@@ -55,25 +55,32 @@ def own_kinds(rgbf, luma, us, v):
 
 
 def trace(c, cover, ref, x, y, h, flip=False, classify=own_kinds, materials=None, light=(480, 60), rim=0.7,
-          front=0.75, sat=1.0, contrast=1.0, marks=(), fringe=None, far=0.0, haze=(0.3, 0.12, 0.1), tint=(1, 1, 1)):
+          front=0.75, sat=1.0, contrast=1.0, marks=(), fringe=None, far=0.0, haze=(0.3, 0.12, 0.1), tint=(1, 1, 1),
+          grow=0, breath=None):
     """A figure traced from its capture (victory-art/<ref> or another folder of the refs) at h
     pixels high, its top left at (x, y). `classify` names each pixel's material: 'own' keeps the
     capture's colour (its saturation `sat`, its `contrast`), any other is shaded along its ramp in
     `materials` (name -> (dark, middle, light), gain, shine), as arena_hd.trace does. The light
     behind (`light`) rims its top and the side towards it in gold, a cool bounce on the other
     side; its front, away from the light, is `front` as bright. `marks` as arena_hd.trace's (eyes).
-    `far` sinks it into the `haze`; `tint` puts it in the scene's light. Returns its mask on the canvas."""
-    rgbf, luma, m = figure(ref, h, flip)
+    `far` sinks it into the `haze`; `tint` puts it in the scene's light.
+    For the figures that move (actors.py): `grow` is figure()'s room round a pose, the box still at
+    (x, y); `breath`, a row of the capture, lets the breath out: all above it a pixel lower. Returns its mask on the canvas."""
+    rgbf, luma, m = figure(ref, h, flip, grow)
     if fringe:
         stray = fringe(rgbf, luma)
         for _ in range(2):
             m &= ~(stray & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)))
+    if breath:
+        rgbf, luma, m = (np.concatenate((a[:1], a[:breath], a[breath + 1:])) for a in (rgbf, luma, m))
+        m[0] = False
     hh, ww = m.shape
     v, u = grid(hh, ww)
-    v, u = v / hh, u / ww
+    x, y, hh, ww = x - grow, y - grow, hh - 2 * grow, ww - 2 * grow  # the figure's box, its room left out
+    v, u = (v - grow) / hh, (u - grow) / ww
     us = 1 - u if flip else u
     kind = classify(rgbf, luma, us, v)
-    col = np.zeros((hh, ww, 3))
+    col = np.zeros((*m.shape, 3))
     own = kind == 'own'
     if own.any():
         l3 = luma[..., None]
@@ -87,7 +94,7 @@ def trace(c, cover, ref, x, y, h, flip=False, classify=own_kinds, materials=None
         part = part + (1 - part) * spec
         col[k] = part[k]
     col *= np.array(tint)
-    side = np.sign(light[0] - (x + ww / 2)) or 1
+    side = np.sign(light[0] - (x + grow + ww / 2)) or 1
     # Away from the light: darker in front and low down, lighter up and towards it.
     col *= (front + (1 - front) * (1 - v) * 0.9 + 0.12 * (u - 0.5) * side)[..., None]
     rimm = edge(m, 0, -1, 2) | edge(m, int(side), 0, 2) | edge(m, int(side), -1, 1)
@@ -95,10 +102,10 @@ def trace(c, cover, ref, x, y, h, flip=False, classify=own_kinds, materials=None
     cool = edge(m, -int(side), 0, 1) & ~rimm
     col[cool] = col[cool] * 0.6 + COOL * 0.4
     for mu, mv, dots in marks:
-        mx, my = round((1 - mu if flip else mu) * ww), round(mv * hh)
+        mx, my = grow + round((1 - mu if flip else mu) * ww), grow + round(mv * hh) + bool(breath)
         for dx, dy, colour in dots:
             px, py = mx + (-dx if flip else dx), my + dy
-            if 0 <= py < hh and 0 <= px < ww and m[py, px]:
+            if 0 <= py < m.shape[0] and 0 <= px < m.shape[1] and m[py, px]:
                 col[py, px] = hexf(colour)
     col = col * (1 - far) + np.array(haze) * far
     paste(c, cover, col, m, x, y)

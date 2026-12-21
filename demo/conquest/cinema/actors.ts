@@ -24,6 +24,11 @@ export interface Act {
   /** Through its poses in a ring: poses a second, and where in the ring it starts. */
   run?: { rate: number; from: number };
   /**
+   * Through `poses` in the order given, each held for its count of `frames`, then over again: a
+   * gesture with its own rhythm, there and back (a fist pumped, a pause). Used instead of `run`.
+   */
+  play?: { poses: readonly number[]; frames: readonly number[] };
+  /**
    * One burst a `slot` of so many frames (MOTION_FPS a second), at a place in it drawn from `seed`:
    * 1 to `shots` shots, `gap` frames apart.
    */
@@ -40,7 +45,11 @@ const hash = (a: number, b: number) => {
 };
 
 /** The pose shown on frame `n`, of `count`. */
-export const poseAt = ({ run }: Act, n: number, count: number) => {
+export const poseAt = ({ run, play }: Act, n: number, count: number) => {
+  if (play) {
+    let left = n % play.frames.reduce((sum, f) => sum + f, 0);
+    return play.poses[play.frames.findIndex(f => (left -= f) < 0)];
+  }
   if (!run) {
     return 0;
   }

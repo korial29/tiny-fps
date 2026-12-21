@@ -19,6 +19,7 @@ import { groundHit, rayOf } from './pick';
 import { ATTACK, MOVE, SELECT } from './voice-lines';
 import type { OrderKind } from './voice-lines';
 import type { Squad } from '../../src/shared/tactics/squads';
+import type { SeatOrder } from '../../src/shared/tactics/seats';
 import type { Tactics } from '../../src/shared/tactics/tactics';
 
 /** Keys the game keeps in the tactics view: mute and the render switch. */
@@ -90,7 +91,7 @@ export const createControl = (o: {
         const sq = mine()[Number(el.dataset.buy)];
         if (sq) {
           select(sq);
-          tactics.buy(sq, pad);
+          give(sq, { kind: 'buy', pad });
         }
         return true;
       }
@@ -120,6 +121,8 @@ export const createControl = (o: {
     e.preventDefault();
   };
   const mine = () => tactics.squads().filter(s => s.team === tactics.team());
+  /** Our seat's order to its squad `sq` (tactics.ts order()): whether it was given. */
+  const give = (sq: Squad, order: SeatOrder) => tactics.order(tactics.team(), sq.n, order);
 
   /** The fighter up whose marker is nearest (x, y), within PICK_PX; an enemy in the fog has none. */
   const pickAt = (x: number, y: number) => {
@@ -204,12 +207,12 @@ export const createControl = (o: {
     }
     const until = performance.now() + FLAG_TIME * 1000;
     if (a.kind === 'attack') {
-      tactics.attack(selected, a.id);
+      give(selected, { kind: 'attack', foe: a.id });
       acknowledge(ATTACK);
       ack = { kind: 'attack', id: a.id, until };
     } else if (a.kind === 'move') {
       const at = tactics.landing(a.at);
-      tactics.move(selected, at);
+      give(selected, { kind: 'move', at });
       acknowledge(MOVE);
       ack = { kind: 'move', at, until };
     }
@@ -229,7 +232,7 @@ export const createControl = (o: {
     }
     const at = tactics.landing(a);
     const facing = b ? Math.atan2(-(b[0] - a[0]), -(b[2] - a[2])) : undefined;
-    tactics.move(selected, at, facing);
+    give(selected, facing === undefined ? { kind: 'move', at } : { kind: 'move', at, facing });
     acknowledge(MOVE);
     ack = { kind: 'move', at, until: performance.now() + FLAG_TIME * 1000 };
   };
@@ -254,22 +257,22 @@ export const createControl = (o: {
       if (n >= 0) {
         select(mine()[n]);
       } else if (e.code === 'KeyH' && selected) {
-        tactics.hold(selected);
+        give(selected, { kind: 'hold' });
         acknowledge(MOVE);
       } else if (e.code === 'KeyS' && selected) {
-        tactics.stop(selected);
+        give(selected, { kind: 'stop' });
         acknowledge(MOVE);
       } else if (e.code === 'KeyC' && selected) {
-        tactics.cover(selected);
+        give(selected, { kind: 'cover' });
         acknowledge(MOVE);
       } else if (e.code === 'KeyF' && selected && !e.repeat) {
-        tactics.formation(selected);
+        give(selected, { kind: 'formation' });
         acknowledge(MOVE);
       } else if (e.code === 'KeyV' && selected && !e.repeat) {
-        tactics.stance(selected);
+        give(selected, { kind: 'stance' });
       } else if (e.code === 'KeyR' && selected && !e.repeat) {
         // Shift with R: on the landing pad (C), when our side holds it.
-        if (tactics.buy(selected, e.shiftKey)) {
+        if (give(selected, { kind: 'buy', pad: e.shiftKey })) {
           acknowledge(MOVE);
         }
       }

@@ -150,6 +150,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     toggle,
     lock: realLock,
     signal,
+    owns: req.owns,
   });
   const hooks = installView({ m, cam, on: () => view, control, marks });
   const show = createPanels({

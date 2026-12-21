@@ -177,6 +177,8 @@ export const createRequisition = (o: {
     /** Deploys the force now, as the Deploy button does. */
     deploy: go,
     isOpen: () => open,
+    /** Whether `target` is in the screen while it is open: the tactics' controls leave it its clicks. */
+    owns: (target: EventTarget | null) => open && target instanceof Node && el.contains(target),
     force: () => force,
   };
 };

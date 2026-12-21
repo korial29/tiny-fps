@@ -53,6 +53,7 @@ import { stepping } from './room/step';
 import { waving } from './room/waves';
 import { receiving } from './room/receive';
 import { broadcasting } from './room/broadcast';
+import type { TeamView } from './room/view';
 export { chosen } from './room/shared';
 
 /**
@@ -166,6 +167,9 @@ export class Room {
 
   /** Each team's bot roles last tick (squad()): a bot keeps its job against a teammate as near. */
   squads: Squad[] = [];
+
+  /** Each team's view through a fog of war (room/view.ts, the tactics layer sets it): undefined, one snapshot for all. */
+  view: TeamView | undefined;
 
   /** A commander's order for each bot by id (bot/order.ts, the tactics page): empty, the bots play their own game. */
   orders = new Map<number, Order>();

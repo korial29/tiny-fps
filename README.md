@@ -11,10 +11,10 @@
 
 **▶ Play it now: https://korial29.github.io/tiny-fps/** (also on itch.io: https://korial29.itch.io/tiny-fps)
 
-A tiny multiplayer first-person shooter for the browser, with Mirror's Edge-style parkour. It is written in TypeScript on raw WebGL2, with zero runtime dependencies. All geometry, textures and lights are generated in code, so there are no images or fonts to serve.
+A tiny multiplayer first-person shooter for the browser, with free-running parkour across rooftops. It is written in TypeScript on raw WebGL2, with zero runtime dependencies. All geometry, textures and lights are generated in code, so there are no images or fonts to serve.
 
-- **Main modes**: capture the flag between two teams, survival together against waves of xenomorph bots, and deathmatch, first to 20 frags.
-- **More modes**: a D-Day-style landing on Landfall, king of the hill, assassination, escort and a boss fight against the Dictator.
+- **Main modes**: capture the flag between two teams, survival together against waves of xeno bots, and deathmatch, first to 20 frags.
+- **More modes**: a beach assault on Landfall, king of the hill, assassination, escort and a boss fight against the Dictator.
 - **Solo conquest** (in the demo): take a planet territory by territory, earn ranks and armour, and finish in the Dictator's palace.
 - **Tactics**: command squads from above in real time, then press Tab to fight through your hero's eyes. Play it against the computer, or in the conquest as the offensive.
 - **Four maps**:
@@ -22,7 +22,7 @@ A tiny multiplayer first-person shooter for the browser, with Mirror's Edge-styl
   - Tranquility: a moon base in a crater ([moon](docs/MOON.md)).
   - Landfall: a Caribbean beach split by a crashed ship ([beach](docs/BEACH.md)).
   - Seraphfall: a fallen angel hung in chains between Heaven and Hell ([seraph](docs/SERAPH.md)).
-- **Five classes**: marine, ninja, astronaut, xenomorph and Hunter ([characters](docs/CHARACTERS.md), [Hunter](docs/HUNTER.md)).
+- **Five classes**: marine, ninja, astronaut, xeno and Hunter ([characters](docs/CHARACTERS.md), [Hunter](docs/HUNTER.md)).
 - **Weapons by class**: from the plasma gun, rail gun and rocket launcher to the ninja's bow and the Hunter's harpoon ([weapons](docs/WEAPON.md)).
 - **Two looks**: painted pixel art with ink lines by default, or the classic render (P switches).
 
@@ -247,17 +247,17 @@ game.on('end', () => {
 
 Everyone in the room, you included. Fields marked `?` may be absent.
 
-| Field                     | What it holds                                                                                                                       |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `id`, `name`              | The player's id and name.                                                                                                           |
-| `team`                    | 0 (red) or 1 (blue). In survival, 0 is the humans and 1 the xenomorphs. In deathmatch, a number of 2 or more, unique to the player. |
-| `color`                   | The CSS colour of the team, or of the player in deathmatch.                                                                         |
-| `body?`, `tone?`, `hair?` | The look picked. Absent: the man, or a look drawn from the id.                                                                      |
-| `role?`                   | The class. Absent: the map's default.                                                                                               |
-| `bot?`                    | Set for a bot.                                                                                                                      |
-| `rank?`, `perks?`         | Conquest: the rank (1 to 10), which sets the weapons, health and armour, and the bonuses.                                           |
-| `champion?`, `nemesis?`   | Conquest: a capital's champion, and the foe that comes back.                                                                        |
-| `kind?`, `of?`            | Survival: a crawler, and the zombie of a player's body.                                                                             |
+| Field                     | What it holds                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `id`, `name`              | The player's id and name.                                                                                                      |
+| `team`                    | 0 (red) or 1 (blue). In survival, 0 is the humans and 1 the xenos. In deathmatch, a number of 2 or more, unique to the player. |
+| `color`                   | The CSS colour of the team, or of the player in deathmatch.                                                                    |
+| `body?`, `tone?`, `hair?` | The look picked. Absent: the man, or a look drawn from the id.                                                                 |
+| `role?`                   | The class. Absent: the map's default.                                                                                          |
+| `bot?`                    | Set for a bot.                                                                                                                 |
+| `rank?`, `perks?`         | Conquest: the rank (1 to 10), which sets the weapons, health and armour, and the bonuses.                                      |
+| `champion?`, `nemesis?`   | Conquest: a capital's champion, and the foe that comes back.                                                                   |
+| `kind?`, `of?`            | Survival: a crawler, and the zombie of a player's body.                                                                        |
 
 ### `you()`
 
@@ -380,7 +380,7 @@ Each mode sets its own `scoreLimit` and `timeLimit` when you leave them unset:
 | Mode            | Goal                                                                                                                        | `scoreLimit`, `timeLimit` |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
 | `ctf`           | Captures between two teams.                                                                                                 | 3, 480 s                  |
-| `survival`      | The humans hold out against xenomorph waves.                                                                                | none, 300 s               |
+| `survival`      | The humans hold out against xeno waves.                                                                                     | none, 300 s               |
 | `deathmatch`    | One player's frags.                                                                                                         | 20, 480 s                 |
 | `zone`          | King of the hill: a team alone in the zone in the middle of the map scores; the seconds held.                               | 90, 300 s                 |
 | `assassination` | Red hunts the blue officer, drawn in gold: the times he is downed. Blue wins at the end of the clock; no draw.              | 2, 240 s                  |
@@ -394,25 +394,25 @@ A value you set wins over the mode's. `{ ...RULES, mode: 'deathmatch' }` therefo
 
 ## Controls
 
-| Action  | Keys                                                                                                                                                                                                                                                                                                        |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Look    | Mouse (click the game to lock the pointer, Esc to release it)                                                                                                                                                                                                                                               |
-| Move    | WASD, or the arrow keys                                                                                                                                                                                                                                                                                     |
-| Sprint  | Shift, with forward: the top speed builds over about a second                                                                                                                                                                                                                                               |
-| Jump    | Space. Press it again in the air for a second jump                                                                                                                                                                                                                                                          |
-| Dash    | A move key pressed twice quickly, or Q (A on AZERTY): a short burst, once a second                                                                                                                                                                                                                          |
-| Crouch  | C. At sprint speed it is a slide, low enough to go under a 1.2 m slot                                                                                                                                                                                                                                       |
-| Fire    | Left button: click to fire the gun, hold to charge it; click to cut with the katana                                                                                                                                                                                                                         |
-| Weapon  | Marine, astronaut: 1 the fists, 2 the katana, 3 the gun, 4 the laser rifle, 5 the rail gun, 6 the flak shotgun, 7 the rocket launcher, or the wheel                                                                                                                                                         |
-| Class   | Ninja: 1 katana, 2 shuriken, 3 yumi, 4 kusarigama, 5 bombs. Hunter: 1 wrist blades, 2 pistol, 3 harpoon, 4 cannon, 5 disc, 6 wrist laser                                                                                                                                                                    |
-| Reload  | R: a new battery in the gun or the rifle, a new capsule on the rail gun, two shells in the flak shotgun (also dry)                                                                                                                                                                                          |
-| Use     | E: get in and out of a rover or a ship, man or leave a bunker's gun                                                                                                                                                                                                                                         |
-| Special | G or right click: the gun's burst of 3, the rail gun's shock ring, the laser rifle's grenade, the flak shotgun's both barrels, the rocket launcher's bouncing grenades, the shuriken's volley, the kusarigama's hook, a smoke bomb with the bombs, the yumi's and the harpoon's zoom (the xenomorph's tail) |
-| Vision  | V: the Hunter's thermal and xenomorph-detecting visions                                                                                                                                                                                                                                                     |
-| Bots    | B: see through a bot's eyes, again for the next one                                                                                                                                                                                                                                                         |
-| Swim    | In the sea on Landfall: forward and back dive and climb where you look                                                                                                                                                                                                                                      |
-| Mute    | M (remembered)                                                                                                                                                                                                                                                                                              |
-| Render  | P: Classic or Pixel, in turn (remembered)                                                                                                                                                                                                                                                                   |
+| Action  | Keys                                                                                                                                                                                                                                                                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Look    | Mouse (click the game to lock the pointer, Esc to release it)                                                                                                                                                                                                                                          |
+| Move    | WASD, or the arrow keys                                                                                                                                                                                                                                                                                |
+| Sprint  | Shift, with forward: the top speed builds over about a second                                                                                                                                                                                                                                          |
+| Jump    | Space. Press it again in the air for a second jump                                                                                                                                                                                                                                                     |
+| Dash    | A move key pressed twice quickly, or Q (A on AZERTY): a short burst, once a second                                                                                                                                                                                                                     |
+| Crouch  | C. At sprint speed it is a slide, low enough to go under a 1.2 m slot                                                                                                                                                                                                                                  |
+| Fire    | Left button: click to fire the gun, hold to charge it; click to cut with the katana                                                                                                                                                                                                                    |
+| Weapon  | Marine, astronaut: 1 the fists, 2 the katana, 3 the gun, 4 the laser rifle, 5 the rail gun, 6 the flak shotgun, 7 the rocket launcher, or the wheel                                                                                                                                                    |
+| Class   | Ninja: 1 katana, 2 shuriken, 3 yumi, 4 kusarigama, 5 bombs. Hunter: 1 wrist blades, 2 pistol, 3 harpoon, 4 cannon, 5 disc, 6 wrist laser                                                                                                                                                               |
+| Reload  | R: a new battery in the gun or the rifle, a new capsule on the rail gun, two shells in the flak shotgun (also dry)                                                                                                                                                                                     |
+| Use     | E: get in and out of a rover or a ship, man or leave a bunker's gun                                                                                                                                                                                                                                    |
+| Special | G or right click: the gun's burst of 3, the rail gun's shock ring, the laser rifle's grenade, the flak shotgun's both barrels, the rocket launcher's bouncing grenades, the shuriken's volley, the kusarigama's hook, a smoke bomb with the bombs, the yumi's and the harpoon's zoom (the xeno's tail) |
+| Vision  | V: the Hunter's thermal and xeno-detecting visions                                                                                                                                                                                                                                                     |
+| Bots    | B: see through a bot's eyes, again for the next one                                                                                                                                                                                                                                                    |
+| Swim    | In the sea on Landfall: forward and back dive and climb where you look                                                                                                                                                                                                                                 |
+| Mute    | M (remembered)                                                                                                                                                                                                                                                                                         |
+| Render  | P: Classic or Pixel, in turn (remembered)                                                                                                                                                                                                                                                              |
 
 **Ledges**: in the air, facing a ledge 1.2 to 2.4 m above your feet, you take hold of it. Forward or Space climbs, back or C lets go, and Space while looking away jumps off.
 
@@ -446,7 +446,7 @@ The title page offers capture the flag, survival, deathmatch, tactics (offline o
 | Mode                                | Goal                                                                                        | A match ends                                                                                     |
 | ----------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | **Capture the flag** (`ctf`)        | Bring the enemy flag to your base while yours is there.                                     | At 3 captures or after 8 minutes.                                                                |
-| **Survival** (`survival`)           | The humans hold out together against waves of xenomorph bots.                               | After 5 minutes, or when the humans are overrun.                                                 |
+| **Survival** (`survival`)           | The humans hold out together against waves of xeno bots.                                    | After 5 minutes, or when the humans are overrun.                                                 |
 | **Deathmatch** (`deathmatch`)       | Everyone for himself, the most frags.                                                       | At 20 frags or after 8 minutes.                                                                  |
 | **The landing** (`assault`)         | Land from the sea, take a bunker, then the summit.                                          | After two rounds of 6 minutes, sides swapped: the faster to the summit wins.                     |
 | **Tactics** (`tactics`)             | Command squads against a computer commander and hold most of the three control points.      | When one side has held most of them for 4 minutes in all or is wiped out, or when time runs out. |
@@ -464,9 +464,9 @@ The title page offers capture the flag, survival, deathmatch, tactics (offline o
 
 **Survival** ([`docs/SURVIVAL.md`](docs/SURVIVAL.md))
 
-- Each wave brings one more xenomorph per human than the last, and the bots' skill goes up a level.
-- A human who goes down is back after 8 seconds. Humans may not play the xenomorph.
-- A fallen xenomorph leaves a pool of acid that burns until the next wave. Killed at close range, it splashes the humans around it.
+- Each wave brings one more xeno per human than the last, and the bots' skill goes up a level.
+- A human who goes down is back after 8 seconds. Humans may not play the xeno.
+- A fallen xeno leaves a pool of acid that burns until the next wave. Killed at close range, it splashes the humans around it.
 
 **Deathmatch**
 
@@ -543,7 +543,7 @@ A miss costs time: ledges lead back up, and only a fall into the street puts you
 | **Marine**    | The guns, the katana and the flak shotgun.                         | Every map but Tranquility    |
 | **Ninja**     | Faster, with a parry. Spawns with a katana that runs down quickly. | Every map but Tranquility    |
 | **Astronaut** | The marine's counterpart on the moon.                              | Tranquility                  |
-| **Xenomorph** | Runs on all fours, walks on walls, fights with its claws and tail. | Every map (bots in survival) |
+| **Xeno**      | Runs on all fours, walks on walls, fights with its claws and tail. | Every map (bots in survival) |
 | **Hunter**    | Spawns with wrist blades and has a thermal vision.                 | Every map                    |
 
 The character screen (`cast`) also picks a body, a skin and a haircut ([`docs/CHARACTERS.md`](docs/CHARACTERS.md), [`docs/HUNTER.md`](docs/HUNTER.md)).
@@ -563,7 +563,7 @@ In capture the flag you spawn without a gun. Weapons wait on racks in your team'
 
 - **Ninja**: a bow with a sniper zoom, shuriken, explosive and smoke bombs, and a kusarigama that reaps enemies around him, hooks one from afar or pulls him to a wall.
 - **Hunter**: a pistol, a harpoon, a shoulder cannon, a returning disc and a wrist laser.
-- **Xenomorph**: claws and a tail only.
+- **Xeno**: claws and a tail only.
 
 ### Health and packs
 
@@ -590,12 +590,12 @@ In capture the flag you spawn without a gun. Weapons wait on racks in your team'
 - [x] A solo conquest: 12 territories, three factions, ranks, armour, story scenes and real-time tactics battles
 - [x] Four maps, plus the Dictator's palace and generated variants
 - [x] Five classes, each with its own body, kit and weapons, and a character screen
-- [x] Bots that run the routes, carry the flag, fight, and climb walls as xenomorphs (`BOTS`, `BOT_SKILL`)
+- [x] Bots that run the routes, carry the flag, fight, and climb walls as xenos (`BOTS`, `BOT_SKILL`)
 - [x] Rovers, buggies and ships to drive, and a sea to swim
 
 **Feel**
 
-- [x] Parkour moves predicted exactly, and your own body in first person, Mirror's Edge style
+- [x] Parkour moves predicted exactly, and your own body in first person
 - [x] Melee specials and saber locks, reloads animated by hand, ragdolls and cut limbs
 - [x] A pixel face over the health that shows wounds, glances, rage and the flag, in the spirit of DOOM's
 - [x] Synthesised effects in stereo, music for each map and a spoken announcer

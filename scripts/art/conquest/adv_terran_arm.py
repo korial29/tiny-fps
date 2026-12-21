@@ -128,21 +128,17 @@ def fist(v, wrist, knuckle, scale):
     the hand turned to us (the palm and the curled fingers face his chest, as a right fist does
     with the thumb up; the user, 2026-12-21: the first one showed its fingers to us, back to
     front), the knuckle row at its far end under the left hand, the fingers bent away from us
-    beyond it, the thumb along the top."""
+    beyond it; the back a calm dome from the cuff to the knuckles, the thumb tucked out of sight
+    behind (the user, 2026-12-21: on top it read as a bulge across the hand)."""
     at, L, u, w = frame(wrist, knuckle, scale)
 
     def tube(a, b, ra, rb, z0=0.0, flat=1.0, fade=0.0):
         v.tube(a, b, ra * scale, rb * scale, 2, z0=z0 * scale, flat=flat, fade=fade)
 
-    v.slab(at(L * 0.5, 1), u, L * 0.56 * scale, 17.5 * scale, 7 * scale, 2, z0=scale)
+    v.slab(at(L * 0.5, 0), u, L * 0.56 * scale, 18.5 * scale, 6 * scale, 2, z0=scale, p=2.6)
     for q, r in ((-12.0, 5.4), (-4.0, 5.4), (4.0, 5.0), (11.5, 4.4)):
         tube(at(L - 2, q), at(L - 2, q), r, r, z0=3.2, flat=0.55)  # the knuckles
         tube(at(L, q), at(L + 3, q + 0.5), r * 0.95, r * 0.85, z0=1.5, flat=0.8, fade=0.5)  # bent away
-        v.folds.append((at(L - 16, q * 0.7), at(L - 6, q * 0.92), 0.12))  # the tendon's shade
-    tube(at(5, -12), at(L - 12, -17.5), 6.4, 5.8, z0=5.5)
-    tube(at(L - 12, -17.5), at(L - 3, -16), 5.8, 4.8, z0=6)
-    c0 = at(L - 12, -17.5)
-    v.folds.append(((c0[0] - w[0] * 5, c0[1] - w[1] * 5), (c0[0] + w[0] * 5, c0[1] + w[1] * 5), 0.45))
 
 
 def cupped(v, wrist, knuckle, scale, z0):

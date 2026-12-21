@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Box, Rts } from './camera';
 import { createControl } from './control';
 import { createRequisition } from './requisition';
-import type { Tactics } from './tactics';
+import type { Tactics } from '../../src/shared/tactics/tactics';
 import type { View } from './marks';
 import type { World } from '../../src/shared/world';
 

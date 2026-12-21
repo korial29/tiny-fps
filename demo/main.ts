@@ -22,6 +22,7 @@ import { scored } from './conquest/cinema/tracks';
 import type { View } from './conquest/view';
 import './conquest/screens.css';
 import './conquest/cinema/cinema.css';
+import './conquest/origins/origins.css';
 import { createTheme } from './theme';
 import { backdrop, opening } from './title';
 

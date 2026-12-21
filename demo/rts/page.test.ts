@@ -12,7 +12,7 @@ describe('the tactics page ids', () => {
     const host = document.createElement('div');
     document.body.append(host);
     const page = createPage(host);
-    const ids = [...page.root.querySelectorAll('[id]')].map((e) => e.id);
+    const ids = [...page.root.querySelectorAll('[id]')].map(e => e.id);
     expect(ids.length).toBeGreaterThan(8);
     for (const id of ids) expect(id.startsWith('rts-')).toBe(true);
     const html = readFileSync('demo/index.html', 'utf8');

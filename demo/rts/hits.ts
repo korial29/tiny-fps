@@ -29,9 +29,9 @@ const partAt = (x: number, y: number): [Hit, Element] | undefined => {
   if (tab && inside(tab, x, y)) {
     return [{ kind: 'tab' }, tab];
   }
-  const side = [...document.querySelectorAll('#rts-side:not([hidden]), #rts-bar:not([hidden])')].find(e =>
-    inside(e, x, y),
-  );
+  const side = [
+    ...document.querySelectorAll('#rts-side:not([hidden]), #rts-bar:not([hidden])'),
+  ].find(e => inside(e, x, y));
   if (!side) {
     return undefined;
   }

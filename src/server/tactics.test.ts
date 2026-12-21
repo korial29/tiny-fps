@@ -12,6 +12,7 @@ import type { Match } from '../shared/tactics/match';
 import { SEATS_TAKEN } from '../shared/tactics/seating';
 import type { Conn } from '../shared/types';
 import { serve } from './index';
+import { COMMANDERS, roomList } from './list';
 import { queryRules } from './query';
 import { tacticsRoom } from './tactics';
 
@@ -144,6 +145,26 @@ describe('a tactics room on the server (multiplayer lot 6)', () => {
       30000,
     );
   }, 40000);
+});
+
+describe('the list of a server’s games', () => {
+  it('says a tactics room is full with its two commanders (lot 7, the Join button’s Full)', () => {
+    const r = tacticsRoom({ map: 'highline', seed: 1 });
+    try {
+      const entry = { room: r.match.room, tactics: r, conns: 2, title: 'War' };
+      for (const name of ['Ann', 'Bob']) {
+        const conn: Conn = { send: () => {} };
+        r.match.room.connect(conn);
+        r.receive(conn, JSON.stringify({ t: 'join', name }));
+      }
+      expect(roomList(new Map([['war', entry]]))).toMatchObject([
+        { id: 'war', title: 'War', mode: 'tactics', players: 2, max: COMMANDERS },
+      ]);
+      expect(COMMANDERS).toBe(2);
+    } finally {
+      r.stop();
+    }
+  });
 });
 
 describe('tacticsRoom', () => {

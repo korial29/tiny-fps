@@ -35,6 +35,9 @@ export const cleanTitle = (raw: string | null, key: string): string =>
     .slice(0, 32)
     .trim() || key;
 
+/** The people a tactics room takes: its two commander seats (lot 7, 2026-12-21). */
+export const COMMANDERS = 2;
+
 /** The rooms with at least one human, in creation order. */
 export const roomList = (rooms: ReadonlyMap<string, RoomEntry>): RoomInfo[] =>
   [...rooms]
@@ -46,7 +49,8 @@ export const roomList = (rooms: ReadonlyMap<string, RoomEntry>): RoomInfo[] =>
       // A tactics match's room plays capture the flag's rules under its layer.
       mode: tactics ? 'tactics' : (room.rules.mode ?? 'ctf'),
       players: room.size,
-      max: room.rules.maxPlayers,
+      // A tactics room seats its two commanders alone (tactics/seating.ts): the list says Full past them.
+      max: tactics ? COMMANDERS : room.rules.maxPlayers,
       bots: room.rules.bots ?? 0,
     }));
 

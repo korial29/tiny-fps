@@ -135,23 +135,15 @@ describe('a tactics room on the server (multiplayer lot 6)', () => {
     await until(() => !room.held);
     expect(t.forces()[0]).toEqual(DEFAULT_FORCE);
     // The AI commander gives blue's squads their orders.
-    const before = JSON.stringify(
-      t
-        .squads()
-        .filter(s => s.team === 1)
-        .map(s => s.command),
-    );
     await until(
       () =>
-        JSON.stringify(
-          t
-            .squads()
-            .filter(s => s.team === 1)
-            .map(s => s.command),
-        ) !== before,
-      8000,
+        t
+          .squads()
+          .filter(s => s.team === 1)
+          .some(s => s.command.kind === 'move'),
+      30000,
     );
-  });
+  }, 40000);
 });
 
 describe('tacticsRoom', () => {

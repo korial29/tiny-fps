@@ -313,6 +313,6 @@ export const RAMP_JUMP: Range = [10, 14.5];
 /** Between two ramps' points, m; two facing each other over one crack may share it, as the hand-made ones do. */
 export const RAMP_APART = 12;
 /** The swells and the hummocks are back this far past a ramp, its run-up and its landing, m. */
-export const RAMP_FADE = 4;
+export const RAMP_FADE = 9;
 /** How far a ramp's slope and flanks keep from a lane, m: the ground a bot runs on is not raised. */
 export const RAMP_LANE = 1.5;

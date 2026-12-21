@@ -273,6 +273,19 @@ wreck on the Bowl's floor).
   brushes with the station (cap 2,500), budgets: main 300,288 B, local 62,208 B, tranquility
   24,192 B.
 
+### The generated maps' ramps (the user, 2026-12-21)
+
+The user: the generated Tranquilities lacked the light ramps the hand-made map has by its ravines.
+`src/shared/gen/moon/kickers.ts` places them last, on draws of their own (the rest of a seed's map
+stays as it was), numbers in `gen/moon/data.ts` (`RAMP*`): the same slope and orange band
+(`rampsOf()` in `moon/rift.ts`), 4 to 6 aimed for a half, along the 4 m lattice so that the top is
+a full 1.2 m, over a void of 2 to 7.5 m with 10 m of unbroken ground before it and 5 m after, none
+where a jump would come down in another crack. They keep off the lanes (1.5 m), the level ground
+and the crossings' strips, the craters, sinkholes, mounds, shelves and boulders. The swells give
+way under a ramp, its run-up and its landing, but not under a boulder. About one seed in twenty
+has cracks too few or too hemmed in for two. `gen/moon/kickers.test.ts` flies each one on foot (a
+sprint and a jump; a sprint alone clears about three in four) and in a rover, both sides.
+
 ## The combat ships (2026-11-11)
 
 The user: the draft shuttle on each pad becomes a combat ship a player boards and flies, up to a limit. Their choices: arcade controls, lasers and missiles, a ceiling plus the crater's edge, a ship that can be shot down and comes back.

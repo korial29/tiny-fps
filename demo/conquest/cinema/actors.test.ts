@@ -209,3 +209,65 @@ describe('the figures of a story picture', () => {
 function cel([x, y, w, h]: Cel) {
   return { x, y, w, h };
 }
+
+describe('the Krigare chief on the throne', () => {
+  const KRIGARE = 'victory-krigare';
+  const scene = async () => {
+    const art = await loadStory(KRIGARE);
+    const [w] = art.size;
+    const cels = await art.actors!();
+    const still = decode(art.pick, STORY_KEYS);
+    const colours = [art.pick[0], STORY_KEYS] as const;
+    return { w, cels, still, actors: createActors(still, w, colours, cels, ACTING[KRIGARE]) };
+  };
+  const act = (who: string) => ACTING[KRIGARE].find(a => a.who == who)!;
+  const poses = (who: string, count: number, frames = MINUTE) =>
+    Array.from({ length: frames }, (_, n) => poseAt(act(who), n, count));
+
+  it('starts on the picture as painted, and comes back to it at the top of each pump', async () => {
+    const { still, actors, cels } = await scene();
+    expect(cels.quiet[4]).toBe('');
+    expect(actors.quiet).toEqual(still);
+    for (const f of Object.values(cels.figures)) {
+      expect(f.poses[0][4]).toBe('');
+      expect(f.shots).toHaveLength(0);
+    }
+    const out = still.slice();
+    actors.clear(out);
+    actors.step(0, out);
+    expect(out).toEqual(still);
+  });
+
+  it('pumps his claw a pose at a time, with uneven holds and a double pump', () => {
+    const { poses: order, frames } = act('chief').play!;
+    expect(frames).toHaveLength(order.length);
+    const seen = poses('chief', 4);
+    const steps = seen.slice(1).map((p, n) => Math.abs(p - seen[n]));
+    expect(Math.max(...steps)).toBe(1);
+    expect(new Set(seen).size).toBe(4);
+    const tops = frames.filter((_, k) => order[k] == 0);
+    expect(new Set(tops).size).toBe(tops.length);
+    expect(Math.max(...tops)).toBeLessThanOrEqual(2.5 * MOTION_FPS);
+    expect(Math.min(...tops)).toBeLessThan(MOTION_FPS / 2); // the double pump
+  });
+
+  it('leaves the throne, his legs and his left fist where they are', async () => {
+    const { cels } = await scene();
+    for (const [, y, cw, , pixels] of cels.figures.chief.poses) {
+      const low = [...pixels].filter((ch, i) => ch != ' ' && y + Math.floor(i / cw) > 185);
+      expect(low.length).toBeLessThan(15); // the odd dot where the capture's rounding differs
+    }
+  });
+
+  it('has the two guards breathe about every three seconds, out of step', () => {
+    const [a, b] = ['left', 'right'].map(who => poses(who, 2));
+    for (const g of [a, b]) {
+      const breaths = g.slice(1).filter((p, n) => p > g[n]).length;
+      expect(60 / breaths).toBeGreaterThan(2.5);
+      expect(60 / breaths).toBeLessThan(3.7);
+    }
+    const apart = a.filter((p, n) => p != b[n]).length / MINUTE;
+    expect(apart).toBeGreaterThan(0.25);
+    expect(apart).toBeLessThan(0.75);
+  });
+});

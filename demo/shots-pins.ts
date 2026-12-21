@@ -103,6 +103,25 @@ const PINS: Record<string, Partial<Record<number, Quat>>> = {
   },
 };
 
+// The chief pumping his raised claw (the animated victory, 2026-12-21): the seated pose with the
+// right arm coming down by degrees from pump0, the picture's own, to the elbow at the shoulder's
+// height, the forearm bending up over it, its gauntlet and fist facing us. The shoulder blade
+// carries a third of the lift, as a body's does: with the clavicle left flat (pin seated) the arm
+// turned over at the joint and its deltoid hung at the ribs (the user: "le bras est trop bas").
+// `clavicle` and `arm` from hanging to straight up, `bend` at the elbow, in degrees.
+const pump = (clavicle: number, arm: number, bend: number): Partial<Record<number, Quat>> => ({
+  ...PINS.seated,
+  [J.CLAVICLE_R]: turns(['z', clavicle]),
+  [J.ARM_R]: turns(['z', arm], ['y', -60]),
+  [J.FOREARM_R]: turns(['x', bend], ['y', 60]),
+});
+Object.assign(PINS, {
+  pump0: pump(31, 78, 45),
+  pump1: pump(29, 73, 57),
+  pump2: pump(26, 66, 72),
+  pump3: pump(21, 58, 89),
+});
+
 /** The pin named `name`: the pose with its joints' rotations replaced. */
 export const pinOf = (name: string): ((pose: Pose) => Pose) => {
   const pin = PINS[name];

@@ -11,7 +11,7 @@ import random
 
 import numpy as np
 
-from .actors import STILL, Actor
+from .actors import STILL, Act, Actor
 from .brief_hd import finish
 from .brief_kit import FIRE, OURS, THEIRS, fbm
 from .field_hd import (blast, bloom, clouds, drone, flag, flame, muzzle, ridge, sky, smoke, steps, sun, terrain, tip, tracer,
@@ -160,7 +160,17 @@ ACTORS = (Actor('colours', WAVES, False), Actor('banner', WAVES, False),
 
 
 def briefing_assault(act=STILL):
-    """The picture; `act`: another moment of it, its figures in other poses (actors.py)."""
+    """The picture; `act`: another moment of it, its figures in other poses (actors.py). Its palette is
+    cut from the scene with the flags' emblems not cleared, as first painted, so the clearing (the user,
+    2026-12-21) moves no pixel outside the flags."""
+    look = {} if act.look is None else act.look
+    if not look:
+        scene(Act(look=look), clear=False)
+    return scene(Act(act.poses, act.firing, look))
+
+
+def scene(act, clear=True):
+    """The picture at the moment `act`; `clear`: the cloth of the flags kept darker round their emblems."""
     rnd = random.Random(11)
     fixed = np.full((H, W), -1)
     glows = []
@@ -175,7 +185,8 @@ def briefing_assault(act=STILL):
     ridge(c, 226, 30, 18, rnd, FAR[:4], lambda x, y: 0.3 + 0.6 * near(x, y), haze=((0.5, 0.28, 0.3), 0.2))
     c += SUN_L * (0.18 * np.exp(-((y - 214) / 30) ** 2) * near(x, 0))[..., None]  # the haze on the horizon
     slits, guns = fort(c, fixed, rnd, act)
-    flag(c, fixed, 800, 52, 44, 66, THEIRS, side=-1, phase=0.8, wave=1.1, key=SUN, blown=act.pose('colours') / WAVES)
+    flag(c, fixed, 800, 52, 44, 66, THEIRS, side=-1, phase=0.8, wave=1.1, key=SUN, blown=act.pose('colours') / WAVES,
+         clear=4 * clear)
     # The ground: the crest, the long slope up to it, lit across by the low sun.
     top = np.array([slope(i) for i in range(W)])
     ground = y >= top[None, :]
@@ -221,7 +232,8 @@ def briefing_assault(act=STILL):
     smoke(c, rnd, [(524, 206, 14, -0.4, 90)], (0.2, 0.14, 0.14), (0.6, 0.4, 0.3), glow_from=0.3, alpha=0.5)
     # Our trench, our banner standing in it, the sun through its cloth.
     sandbags(c, -8, 136, 292, 5)
-    flag(c, fixed, 60, 302, 130, 84, OURS, side=1, phase=2.2, key=SUN, blown=act.pose('banner') / WAVES)
+    flag(c, fixed, 60, 302, 130, 84, OURS, side=1, phase=2.2, key=SUN, blown=act.pose('banner') / WAVES,
+         clear=5 * clear)
     # Our soldiers charge up the slope, the low sun on their backs, their shadows thrown ahead.
     for who, poses, sx, foot, h, shot in TROOPS:
         ref, lift = poses[act.pose(who)]

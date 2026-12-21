@@ -77,9 +77,9 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
 
 /**
  * The figures that move on a picture, the scenery frozen (the user, 2026-12-21: the most economical
- * animation, just to strengthen the action; piloted on the assault), in the order they are drawn,
- * under their names in the picture's cels (story/<name>-actors.ts). Each has its own pace, its own
- * place in the cycle and its own bursts, so no two move together.
+ * animation, just to strengthen the action; piloted on the assault, then the Krigare's victory),
+ * in the order they are drawn, under their names in the picture's cels (story/<name>-actors.ts).
+ * Each has its own pace, its own place in the cycle and its own bursts, so no two move together.
  */
 export const ACTING: Readonly<Record<string, readonly Act[]>> = {
   'briefing-assault': [
@@ -96,6 +96,27 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
     { who: 'rear', run: { rate: 4.7, from: 1.4 } },
     { who: 'lead', run: { rate: 5.2, from: 0 }, fire: { slot: 19, shots: 3, gap: 3, seed: 5 } },
     { who: 'point', run: { rate: 5.6, from: 2.7 }, fire: { slot: 26, shots: 3, gap: 2, seed: 6 } },
+  ],
+  'victory-krigare': [
+    // The chief pumps his claw (the user, 2026-12-21): pose 0 is the top, 3 the lowest. Six
+    // lifts in the round, two of them only a quick half pump after the one before (a double pump),
+    // each with its own pace and its own hold at the top.
+    {
+      who: 'chief',
+      play: {
+        poses: [
+          0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 1, 0, 1, 2, 3,
+          2, 1, 0,
+        ],
+        frames: [
+          14, 3, 3, 9, 4, 3, 22, 2, 3, 5, 3, 2, 4, 2, 4, 3, 17, 3, 4, 12, 4, 4, 26, 2, 5, 2, 3, 2,
+          2, 6, 3, 3, 6,
+        ],
+      },
+    },
+    // The two guards only breathe, about three seconds a breath, each at his own pace.
+    { who: 'left', run: { rate: 0.7, from: 0.1 } },
+    { who: 'right', run: { rate: 0.61, from: 0.5 } },
   ],
 };
 /** A runner's pace drifts either way by this many poses, over this many seconds: never quite even. */

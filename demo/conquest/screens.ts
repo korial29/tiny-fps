@@ -9,7 +9,7 @@ import {
 import { held } from '../../src/client/conquest/enemy';
 import type { Conquest } from '../../src/client/conquest/types';
 import { loadProfile, standing } from '../../src/client/profile/store';
-import { LEVELS } from '../lobby/labels';
+import { levelName } from './levels';
 import { briefingOf, sceneOf } from './briefing';
 import { drawCrest } from './crest';
 import { showPicture } from './cinema/picture';
@@ -55,7 +55,7 @@ export const mapScreen = (
   stage.head.innerHTML =
     `<div class="panel"><b class="turn">Turn ${c.turn + 1}</b>` +
     `<ul class="held" aria-label="Territories held">${rows}</ul>` +
-    `<span class="who">${esc(LEVELS[c.skill])} bots</span></div>`;
+    `<span class="who">${esc(levelName(c.skill))}</span></div>`;
   stage.actions.innerHTML =
     `<button type="button" class="primary" data-brief hidden>Briefing</button>` +
     `<button type="button" data-abandon>Abandon…</button>` +

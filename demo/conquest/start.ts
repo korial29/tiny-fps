@@ -1,6 +1,8 @@
-// The screens that begin a campaign: the bots' level, the class, then the story's opening.
-import { LEVELS, FEEL } from '../lobby/labels';
-import { FACTION_COLOURS, FACTION_NAMES, FACTIONS, SKILLS } from '../../src/client/conquest/data';
+// The screens that begin a campaign: the difficulty, the class, then the story's opening.
+import { decode } from '../art';
+import type { ModePicture } from '../mode-art';
+import { DEFAULT_LEVEL, DIFFICULTIES, levelStep } from './levels';
+import { FACTION_COLOURS, FACTION_NAMES, FACTIONS } from '../../src/client/conquest/data';
 import { drawCrest } from './crest';
 import { TRAITS } from '../../src/client/hud/lobby';
 import { FACTION_INTRO } from './story';
@@ -9,37 +11,67 @@ import { showPicture } from './cinema/picture';
 import type { Stage } from './cinema/stage';
 import { loadStory, prefetchStory } from './story/load';
 
-/** The default level: a fight, not a wall. */
-export const DEFAULT_SKILL = 2;
+/** Draws one of level-art.ts's pictures: a space is a pixel with nothing on it. */
+const stamp = (canvas: HTMLCanvasElement, picture: ModePicture, w: number, h: number) => {
+  canvas.width = w;
+  canvas.height = h;
+  const g = canvas.getContext('2d')!;
+  const img = g.createImageData(w, h);
+  img.data.set(decode(picture));
+  for (let k = 0; k < w * h; k++) {
+    if (picture[1][k] == ' ') {
+      img.data[k * 4 + 3] = 0;
+    }
+  }
+  g.putImageData(img, 0, 0);
+};
 
-/** The bots' level: 8 choices, one text for the pair next to it (FEEL), and the way on. */
+/**
+ * The difficulty: four levels stacked, each in its own pixel lettering, a skull beside the one
+ * picked. The arrows move it; Enter, or a click on the level already picked, goes on.
+ */
 export const levelScreen = (stage: Stage, pick: (skill: number) => void) => {
-  let skill = DEFAULT_SKILL;
-  stage.frame.innerHTML =
-    `<div class="cine-panel"><div class="levels" role="radiogroup" aria-label="Bot level">${LEVELS.map(
-      (n, i) => `<button type="button" role="radio" data-i="${i}">${n}</button>`,
-    ).join('')}</div>` + `<p class="feel" aria-live="polite"></p></div>`;
+  let at = DEFAULT_LEVEL;
+  stage.frame.innerHTML = `<div class="cine-panel"><div class="levels" role="radiogroup" aria-label="Difficulty">${DIFFICULTIES.map(
+    d =>
+      `<button type="button" role="radio" aria-label="${d.name}"><canvas class="skull"></canvas><canvas class="skull lit"></canvas><canvas class="word"></canvas></button>`,
+  ).join('')}</div><p class="feel" aria-live="polite"></p></div>`;
   stage.say([
     'Every bot you meet, ally or foe, plays at this level for the whole conquest. You cannot change it later.',
   ]);
   stage.actions.innerHTML = `<button type="button" class="primary" data-go>Choose a faction →</button>`;
   const buttons = [...stage.frame.querySelectorAll<HTMLButtonElement>('[role=radio]')];
-  const show = () => {
-    buttons.forEach((b, i) => b.setAttribute('aria-checked', `${i == skill}`));
-    stage.frame.querySelector('.feel')!.textContent = `${LEVELS[skill]}. ${FEEL[skill >> 1]}`;
-  };
-  buttons.forEach((b, i) =>
-    b.addEventListener('click', () => {
-      skill = i;
-      show();
+  void import('./level-art').then(({ LEVEL_ART, LEVEL_W, LEVEL_H, SKULL_ART, SKULL_PX }) =>
+    buttons.forEach((b, i) => {
+      const [dim, lit, word] = b.querySelectorAll('canvas');
+      stamp(dim, SKULL_ART[0], SKULL_PX, SKULL_PX);
+      stamp(lit, SKULL_ART[1], SKULL_PX, SKULL_PX);
+      stamp(word, LEVEL_ART[i], LEVEL_W, LEVEL_H);
     }),
   );
-  stage.next = () => pick(skill);
-  stage.actions.querySelector('[data-go]')!.addEventListener('click', () => pick(skill));
-  show();
-  if (buttons.length != SKILLS) {
-    throw new Error('the levels and the labels differ');
-  }
+  const go = () => pick(DIFFICULTIES[at].skill);
+  const show = (i: number) => {
+    at = i;
+    buttons.forEach((b, k) => {
+      b.setAttribute('aria-checked', `${k == at}`);
+      b.tabIndex = k == at ? 0 : -1;
+    });
+    stage.frame.querySelector('.feel')!.textContent = DIFFICULTIES[at].feel;
+  };
+  buttons.forEach((b, i) => b.addEventListener('click', () => (i == at ? go() : show(i))));
+  const onKey = (e: KeyboardEvent) => {
+    const to = levelStep(at, e.code);
+    if (to !== undefined && !stage.held()) {
+      e.preventDefault();
+      show(to);
+      buttons[to].focus();
+    }
+  };
+  addEventListener('keydown', onKey);
+  stage.own(() => removeEventListener('keydown', onKey));
+  stage.next = go;
+  stage.actions.querySelector('[data-go]')!.addEventListener('click', go);
+  show(at);
 };
 
 /** The 64 px tile of a class, drawn from the character screen's pixel art. */

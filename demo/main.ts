@@ -23,6 +23,7 @@ import type { View } from './conquest/view';
 import './conquest/screens.css';
 import './conquest/cinema/cinema.css';
 import { createTheme } from './theme';
+import { backdrop, opening } from './title';
 
 /** When this page was built or served (vite.config.ts): tabs of another build do not share a local room. */
 declare const __BUILD__: string;
@@ -46,10 +47,13 @@ const serverNow = () =>
 const status = $('status');
 /** The menus' theme while the title page shows; the game plays its own. */
 const theme = createTheme($('menu'));
+/** The scenery behind the menus; the game hides it and stops its embers. */
+const behind = backdrop($('backdrop'));
 /** Shown while playing; the menu the rest of the time. */
 const playing = (on: boolean) => {
   ['game', 'bar'].forEach(id => ($(id).hidden = !on));
   $('menu').hidden = on;
+  behind.on(!on);
   theme.on(!on);
   if (on) {
     games.stop();
@@ -454,6 +458,7 @@ fields.title.value = defaultTitle(fields.name.value);
 first = q.has('game') || q.has('name') ? PATHS[way].indexOf('map') : 0;
 history.replaceState({ n: first, kind: way }, '');
 step(first, way);
+opening($('opening'), q, $('step-title'));
 // ?conquest=level|faction|intro|map|briefing|defence|offensive|over|done|palace|retry|victory|credits shows that screen on a sample
 // conquest (dev server only), &faction=terran|hyoko|krigare picks the intro's, the briefing's and
 // the palace's and the victory's faction;

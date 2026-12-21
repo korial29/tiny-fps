@@ -26,6 +26,10 @@ export const modelCams = (view = {}, tile = {}) => {
     // The same head to soles from ahead on his left, three quarters: the conquest intro's swordsman
     // standing with his blade drawn (2026-12-19).
     fullq: { orbit: { away: 9, fov: 15.5, deg: 35, eye: 1.0, at: 0.92 } },
+    // Head to soles with room for a held weapon, from ahead on his left and on his right, the eye at
+    // his waist: the opening screen's heroes (scripts/art/title.py, 2026-12-21). Not moved by `view`.
+    posterl: { orbit: { away: 6, fov: 27, deg: 25, eye: 1, at: 1.05 } },
+    posterr: { orbit: { away: 6, fov: 27, deg: -25, eye: 1, at: 1.05 } },
     // The soles and the ground, 0.7 m of frame low at 7 m, from ahead and from his left (--crop feet
     // only takes the lowest band of the other cameras, which cut the soles). Not moved by `view`.
     feet: { orbit: { away: 7, fov: 5.8, deg: 0, eye: 0.3, at: 0.3 } },

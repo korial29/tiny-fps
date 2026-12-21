@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>tiny-fps</title>
+    <link rel="stylesheet" href="./title/title.css" />
     <style>
       :root {
         color-scheme: dark;
@@ -247,6 +248,8 @@
       }
       /* What to do on this step, in big letters under the steps (the user, 2026-11-30: the small grey steps alone were missed). */
       h2.step-title {
+        /* Takes the focus after the opening screen, for the keyboard and screen readers. */
+        outline: none;
         margin: 18px 0 0;
         font:
           900 clamp(26px, 4.5vw, 40px) / 1.1 system-ui,
@@ -1037,12 +1040,22 @@
     </style>
   </head>
   <body>
+    <div id="backdrop" class="backdrop" aria-hidden="true">
+      <canvas></canvas>
+      <canvas class="embers"></canvas>
+    </div>
     <main id="menu">
+      <button type="button" id="opening" class="opening">
+        <canvas aria-hidden="true"></canvas>
+        <canvas class="embers" aria-hidden="true"></canvas>
+        <strong>TINY FPS</strong>
+        <span>Press any key</span>
+      </button>
       <header>
         <h1>TINY FPS</h1>
         <p>A tiny multiplayer parkour shooter in the browser.</p>
         <ol class="steps" id="steps" aria-label="Steps"></ol>
-        <h2 id="step-title" class="step-title">How do you want to play?</h2>
+        <h2 id="step-title" class="step-title" tabindex="-1">How do you want to play?</h2>
       </header>
       <section id="play" aria-label="Conquest, battle or multiplayer"></section>
       <section id="lobby" aria-label="Games" hidden>

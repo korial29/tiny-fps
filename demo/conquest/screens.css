@@ -10,23 +10,69 @@
   border-color: #b3402a;
   background: #5a1d12;
 }
-/* Level */
+/* Difficulty: the four letterings stacked, a skull beside the picked one, the others dimmed. */
 #conquest .levels {
+  --px: 2;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  gap: 10px;
+  justify-content: center;
 }
 #conquest .levels button {
-  padding: 14px 8px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: calc(8px * var(--px));
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  filter: brightness(0.68) saturate(0.8);
 }
-#conquest .levels [role='radio'][aria-checked='true'] {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-  background: #1d150f;
+#conquest .levels canvas {
+  image-rendering: pixelated;
+}
+#conquest .levels .word {
+  width: calc(320px * var(--px));
+  height: calc(40px * var(--px));
+}
+#conquest .levels .skull {
+  width: calc(24px * var(--px));
+  height: calc(24px * var(--px));
+  visibility: hidden;
+}
+/* The skull with the lit eyes lies over the other and blinks. */
+#conquest .levels .lit {
+  margin-left: calc(-32px * var(--px));
+}
+#conquest .levels button:hover {
+  filter: brightness(0.85);
+}
+#conquest .levels [aria-checked='true'],
+#conquest .levels [aria-checked='true']:hover {
+  filter: none;
+}
+#conquest .levels [aria-checked='true'] .skull {
+  visibility: visible;
+}
+#conquest .levels [aria-checked='true'] .lit {
+  animation: cine-blink 1s steps(1) infinite;
+}
+/* The focus is always on the picked level: the skull shows it. */
+#conquest .levels button:focus-visible {
+  outline: none;
+}
+@media (max-width: 760px), (max-height: 620px) {
+  #conquest .levels {
+    --px: 1;
+  }
+}
+@media (max-width: 400px) {
+  #conquest .levels {
+    --px: 0.9;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #conquest .levels [aria-checked='true'] .lit {
+    animation: none;
+  }
 }
 /* Stage */
 #conquest .stage-head {
@@ -72,9 +118,6 @@
   margin: 0;
 }
 @media (max-width: 720px) {
-  #conquest .levels {
-    grid-template-columns: repeat(2, 1fr);
-  }
   #conquest .stage-head h3 {
     font-size: 28px;
   }

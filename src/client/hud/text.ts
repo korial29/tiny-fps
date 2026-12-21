@@ -78,7 +78,7 @@ export const rolesOf = (
     'Moon only',
   ],
   [
-    'Xenomorph',
+    'Xeno',
     `${XENO_HP} health, slightly faster, double jump height, runs up walls. Chains 3 longer dashes that pin foes. A head bite heals it. Claws, a chargeable tail, acid blood and vision through walls.`,
     'Melee only. No armour or vehicles.',
     'Every map',
@@ -101,7 +101,7 @@ export const swatch = (t: number[]) =>
 /** Capture the flag in a few lines, with the room's default rules. */
 /** The title screen's words on survival, in place of GOAL's. */
 export const SURVIVAL_GOAL = [
-  'Everyone on one team against waves of xenomorphs, stronger with each wave.',
+  'Everyone on one team against waves of xenos, stronger with each wave.',
   'Hold out 5 minutes. The match is lost if everyone is down at once.',
   'Shots burst their limbs, and their acid blood burns: kill them at range.',
 ];
@@ -262,7 +262,7 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
     ],
   ],
   [
-    'Xenomorph',
+    'Xeno',
     [
       ['Shift|+|W', 'facing a wall: cling to it, then W goes where you look on it, A and D across'],
       ['Space', 'on a wall: leap off along the look'],

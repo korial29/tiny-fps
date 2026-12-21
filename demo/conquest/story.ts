@@ -32,7 +32,7 @@ export const ADVICE = {
   attack: 'Our scouts say this ground can be taken. Strike while the rivals look elsewhere.',
   neutral: 'Mercenaries hold this ground and sell it to whoever beats them. Beat them.',
   counter: 'The enemy has struck back and wants it back. Hold the line, commander!',
-  raid: 'Xenomorphs are crawling out of the rift and heading for our land. Hold them off!',
+  raid: 'Xenos are crawling out of the rift and heading for our land. Hold them off!',
   uprising: 'The people we conquered have risen against us. Put the rebellion down.',
   assassination:
     'Their officer is the prize. Find the one in gold, break through his guards and bring him down twice.',
@@ -68,7 +68,7 @@ export const STREAK_ADVICE = {
 } as const;
 
 /** What the player's foe is called in the briefing, for a match that is not against a rival faction. */
-export const FOE = { neutral: 'Mercenaries', raid: 'Xenomorphs', uprising: 'Rebels' } as const;
+export const FOE = { neutral: 'Mercenaries', raid: 'Xenos', uprising: 'Rebels' } as const;
 
 /** What each region bonus gives, in the briefing (shared/perks/data.ts; the user, 2026-12-18). */
 export const PERK_WORDS: Record<Perk, string> = {
@@ -85,7 +85,7 @@ export const NO_PERK = 'No region bonus: hold all three territories of a region 
 export const HEADLINE: Record<Pending['kind'], string> = {
   attack: 'Attack',
   counter: 'Counter-attack',
-  raid: 'Xenomorph raid',
+  raid: 'Xeno raid',
   uprising: 'Uprising',
 };
 
@@ -96,7 +96,7 @@ export const SCENE_LABELS = {
     'Our soldiers look over a mercenary camp on the frontier, our banner staked beside them',
   defence: 'Our defenders hold the line round our banner as the enemy wave comes on',
   uprising: 'A crowd with torches and fists raised behind a barricade, our banner torn on the hall',
-  raid: 'Xenomorphs pour out of a burning rift towards our outpost',
+  raid: 'Xenos pour out of a burning rift towards our outpost',
 } as const;
 
 export const OVER_TEXT: readonly string[] = [

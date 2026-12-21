@@ -117,7 +117,7 @@ describe('the character screen', () => {
     createLobby(host, MOON, () => {});
     expect(group('Class').map(b => b.querySelector('b')!.textContent)).toEqual([
       'Astronaut',
-      'Xenomorph',
+      'Xeno',
       'Hunter',
     ]);
     group('Class')[2].click();

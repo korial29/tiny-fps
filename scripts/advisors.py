@@ -18,7 +18,7 @@ AMERICAN = {
     "attack": ["ˌWəɹ skˈWts sˈA ðɪs ɡɹˈWnd kæn bi tˈAkᵊn.", "stɹˈIk wˌIl ðə ɹˈIvᵊlz lˌʊk ˈɛlswˌɛɹ."],
     "neutral": ["mˈɜɹsᵊnˌɛɹiz hˈOld ðɪs ɡɹˈWnd ænd sˈɛl ɪt tə huˈɛvəɹ bˈits ðəm.", "bˈit ðˌɛm."],
     "counter": ["ði ˈɛnəmi hæz stɹˈʌk bˈæk ænd wˈɑnts ɪt bˈæk.", "hˈOld ðə lˈIn, kəmˈændəɹ!"],
-    "raid": ["zˈinəmˌɔɹfs ɑɹ kɹˈɔlɪŋ ˈWt ʌv ðə ɹˈɪft ænd hˈɛdɪŋ fɔɹ ˌWəɹ lˈænd.", "hˈOld ðəm ˈɔf!"],
+    "raid": ["zˈinOz ɑɹ kɹˈɔlɪŋ ˈWt ʌv ðə ɹˈɪft ænd hˈɛdɪŋ fɔɹ ˌWəɹ lˈænd.", "hˈOld ðəm ˈɔf!"],
     "uprising": ["ðə pˈipᵊl wi kˈɑŋkəɹd hæv ɹˈɪzᵊn əɡˈɛnst ˌʌs.", "pˌʊt ðə ɹəbˈɛljən dˈWn."],
     "assassination": [
         "ðɛɹ ˈɔfəsəɹ ɪz ðə pɹˈIz.",

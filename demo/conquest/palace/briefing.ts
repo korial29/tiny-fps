@@ -21,7 +21,7 @@ export interface PalaceBriefing {
    * a defeat the laugh, the advisor and the goal. No region bonuses: every one is held by now.
    */
   lines: string[];
-  /** The narrator's lines, the first of `lines`. */
+  /** What is read, the first of `lines`. */
   read: Reading[];
   /** A defeat came before: the screen offers Retry. */
   retry: boolean;
@@ -30,7 +30,7 @@ export interface PalaceBriefing {
 /** The goal of the boss fight in words. */
 export const PALACE_GOAL = `The challenge: break his ${WAVES.length} waves of guards, then bring the Dictator down before the clock runs out (${BOSS_TIME / 60} minutes).`;
 
-/** The narrator's lines in the palace: after a defeat the laugh, then the faction's advice. */
+/** What is read in the palace: after a defeat the narrator's laugh, then the faction's advisor. */
 export const palaceReadingsOf = (c: Conquest): Reading[] => [
   ...(triesOf(c) > 0 ? ['laugh' as const] : []),
   `palace-${factionKey(c.role)}`,

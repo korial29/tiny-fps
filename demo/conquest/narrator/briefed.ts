@@ -1,11 +1,11 @@
-// A briefing read by the narrator: its words typed in step with her, her voice cut on the way out.
+// A briefing read aloud: its words typed in step with the voice, cut on the way out.
 import type { Stage } from '../cinema/stage';
 import type { Narrator } from './narrator';
 import type { Reading } from './reading';
 
 /**
- * Types `lines` in the band, the narrator reading `ids`, the first of them. Returns a wrapper for
- * the ways out: each cuts her at once, before the match's map is drawn or the page goes back.
+ * Types `lines` in the band, `ids` read aloud, the first of them. Returns a wrapper for
+ * the ways out: each cuts the voice at once, before the match's map is drawn or the page goes back.
  */
 export const briefed = (
   stage: Stage,

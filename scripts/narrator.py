@@ -1,6 +1,7 @@
 """The conquest's narrator (the user, 2026-12-21): one woman, Kokoro-82M's bf_emma (Apache-2.0; the
-announcer keeps af_heart), reads the home worlds at the faction pick (origins) and the advisor's words
-in the briefings (briefings), one file a line.
+announcer keeps af_heart), reads the home worlds at the faction pick (origins) and, in the briefings,
+the Hyoko advisor's words and the Dictator's laugh (briefings), one file a line. The Terran and Krigare
+advisors speak for themselves: scripts/advisors.py, with the words of BRIEFINGS and this file's code.
 
 Writes demo/conquest/narrator/voice/<set>/: <line>-opus.ts and <line>-mp3.ts (the reading as base64:
 Ogg Opus first, MP3 for the browsers that cannot decode it) and cues.ts (when each phrase is said, for
@@ -69,7 +70,7 @@ ORIGINS = {
         ],
     ],
 }
-# The advisor's words, each a paragraph.
+# The advisors' words, each a paragraph; a line of one faction's own in the sounds of who says it.
 BRIEFINGS = {
     "attack": [
         [
@@ -141,11 +142,11 @@ BRIEFINGS = {
         [
             (
                 "This one is a battle, commander, not a skirmish.",
-                "ðˈɪs wˌʌn ɪz ə bˈatᵊl, kəmˈɑːndə, nˌɒt ə skˈɜːmɪʃ.",
+                "ðˈɪs wˌʌn ɪz ə bˈæTᵊl, kəmˈændəɹ, nˌɑt ə skˈɜɹmɪʃ.",
             ),
             (
                 "Requisition your squads, send them onto the points, and drop in beside them when it counts.",
-                "ɹˌɛkwɪzˈɪʃᵊn jɔː skwˈɒdz, sˈɛnd ðəm ˌɒntə ðə pˈYnts, and dɹˈɒp ˌɪn bɪsˈId ðəm wˌɛn ɪt kˈWnts.",
+                "ɹˌɛkwəzˈɪʃᵊn jʊɹ skwˈɑdz, sˈɛnd ðəm ˌɔntu ðə pˈYnts, ænd dɹˈɑp ˌɪn bəsˈId ðəm wˌɛn ɪt kˈWnts.",
             ),
         ]
     ],
@@ -205,12 +206,12 @@ BRIEFINGS = {
     ],
     "palace-terran": [
         [
-            ("This is it, commander.", "ðˈɪs ɪz ˈɪt, kəmˈɑːndə."),
+            ("This is it, commander.", "ðˈɪs ɪz ˈɪt, kəmˈændəɹ."),
             (
                 "Three waves of his guards, then the man himself.",
-                "θɹˈiː wˈAvz ɒv hɪz ɡˈɑːdz, ðˌɛn ðə mˈan hɪmsˈɛlf.",
+                "θɹˈi wˈAvz ʌv hɪz ɡˈɑɹdz, ðˌɛn ðə mˈæn hɪmsˈɛlf.",
             ),
-            ("Take your squad in and end his show.", "tˈAk jɔː skwˈɒd ˈɪn and ˈɛnd hɪz ʃˈQ."),
+            ("Take your squad in and end his show.", "tˈAk jʊɹ skwˈɑd ˈɪn ænd ˈɛnd hɪz ʃˈO."),
         ]
     ],
     "palace-hyoko": [
@@ -285,13 +286,13 @@ def loudness(a):
     return level(e[level(e) > level(e.mean()) - 10].mean())
 
 
-def say(kokoro, phonemes):
+def say(kokoro, phonemes, voice=VOICE, speed=SPEED, head=HEAD):
     unknown = [c for c in phonemes if c not in kokoro.tokenizer.vocab]
     assert not unknown, f"not in Kokoro's alphabet: {unknown}"
-    a, sr = kokoro.create(phonemes, voice=VOICE, speed=SPEED, lang="en-gb", is_phonemes=True, trim=False)
+    a, sr = kokoro.create(phonemes, voice=voice, speed=speed, lang="en-gb", is_phonemes=True, trim=False)
     assert sr == RATE
     loud = np.where(np.abs(a) > 0.01 * np.abs(a).max())[0]
-    a = a[max(loud[0] - int(HEAD * RATE), 0) : loud[-1] + int(TAIL * RATE)].copy()
+    a = a[max(loud[0] - int(head * RATE), 0) : loud[-1] + int(TAIL * RATE)].copy()
     ramp = RATE // 200
     a[:ramp] *= np.linspace(0, 1, ramp)
     a[-ramp:] *= np.linspace(1, 0, ramp)
@@ -318,42 +319,74 @@ def read(kokoro, paragraphs):
     return a, cues
 
 
-if __name__ == "__main__":
-    kind = sys.argv[1]
-    models = sys.argv[2] if len(sys.argv) > 2 else "."
-    copies = sys.argv[3] if len(sys.argv) > 3 else None
-    lines, written = SETS[kind]
+def encode(a):
+    """The two files' bytes, by format."""
+    files = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, "voice.wav")
+        sf.write(wav, a, RATE)
+        for ext, cmd in [
+            ("opus", ["opusenc", "--quiet", "--speech", "--bitrate", "12", wav]),
+            ("mp3", ["lame", "--quiet", "-m", "m", "-b", "32", wav]),
+        ]:
+            dst = os.path.join(tmp, f"voice.{ext}")
+            subprocess.run(cmd + [dst], check=True)
+            files[ext] = open(dst, "rb").read()
+    return files
+
+
+def decode(data, ext):
+    """What a player hears of a file, at RATE (lame writes 22.05 kHz)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        src, wav = os.path.join(tmp, f"voice.{ext}"), os.path.join(tmp, "voice.wav")
+        open(src, "wb").write(data)
+        cmd = ["opusdec", "--quiet", "--rate", str(RATE)] if ext == "opus" else ["lame", "--quiet", "--decode"]
+        subprocess.run(cmd + [src, wav], check=True)
+        a, sr = sf.read(wav)
+    if sr == RATE:
+        return a
+    n = round(len(a) * RATE / sr)
+    return np.fft.irfft(np.fft.rfft(a), n) * n / len(a)
+
+
+def record(script, kind, lines, read, copies=None):
+    """Writes a set's files and cues; `read` gives a line's sound and cues, `copies` keeps the decoded Opus."""
     out = os.path.join(DEMO, "narrator", "voice", kind)
-    said = [[" ".join(text for text, _ in p) for p in line] for line in lines.values()]
-    assert said == written(), "the words differ from the game's"
-    kokoro = Kokoro(os.path.join(models, "kokoro-v1.0.onnx"), os.path.join(models, "voices-v1.0.bin"))
-    head = "// Generated by scripts/narrator.py: do not edit.\n"
+    head = f"// Generated by scripts/{script}: do not edit.\n"
     table = ""
     os.makedirs(out, exist_ok=True)
     for name, paragraphs in lines.items():
-        a, cues = read(kokoro, paragraphs)
-        sizes = {}
-        with tempfile.TemporaryDirectory() as tmp:
-            wav = os.path.join(tmp, "voice.wav")
-            sf.write(wav, a, RATE)
-            for ext, cmd in [
-                ("opus", ["opusenc", "--quiet", "--speech", "--bitrate", "12", wav]),
-                ("mp3", ["lame", "--quiet", "-m", "m", "-b", "32", wav]),
-            ]:
-                dst = os.path.join(tmp, f"voice.{ext}")
-                subprocess.run(cmd + [dst], check=True)
-                data = open(dst, "rb").read()
-                sizes[ext] = len(data)
-                with open(os.path.join(out, f"{name}-{ext}.ts"), "w") as f:
-                    f.write(head + f"/** The reading of {name}, {ext.upper()} as base64 ({len(data)} B). */\n")
-                    f.write(f"export default '{base64.b64encode(data).decode()}';\n")
-            if copies:
-                opus, copy = os.path.join(tmp, "voice.opus"), os.path.join(copies, f"{name}.wav")
-                subprocess.run(["opusdec", "--quiet", opus, copy], check=True)
+        a, cues = read(paragraphs)
+        files = encode(a)
+        for ext, data in files.items():
+            with open(os.path.join(out, f"{name}-{ext}.ts"), "w") as f:
+                f.write(head + f"/** The reading of {name}, {ext.upper()} as base64 ({len(data)} B). */\n")
+                f.write(f"export default '{base64.b64encode(data).decode()}';\n")
+        heard = {ext: decode(data, ext) for ext, data in files.items()}
+        if copies:
+            sf.write(os.path.join(copies, f"{name}.wav"), heard["opus"], RATE)
         key = f"'{name}'" if "-" in name else name
         table += f"  {key}: [\n" + "".join(f"    [{n}, {s!r}, {e!r}],\n" for n, s, e in cues) + "  ],\n"
-        print(name, f"{len(a) / RATE:.2f} s, peak {np.abs(a).max():.2f}, {loudness(a):.1f} LUFS", sizes, cues)
+        levels = [f"{ext} {len(files[ext])} B, {loudness(b):.1f} LUFS, peak {np.abs(b).max():.2f}" for ext, b in heard.items()]
+        print(name, f"{len(a) / RATE:.2f} s;", "; ".join(levels), cues)
     with open(os.path.join(out, "cues.ts"), "w") as f:
         f.write(head)
         f.write("/** Characters of the text (its paragraphs joined by a line break) out by a phrase's end, its start and its end, seconds. */\n")
         f.write(f"export const {kind.upper()} = {{\n{table}}} as const;\n")
+
+
+def words(line):
+    return [" ".join(text for text, _ in p) for p in line]
+
+
+def load(models):
+    return Kokoro(os.path.join(models, "kokoro-v1.0.onnx"), os.path.join(models, "voices-v1.0.bin"))
+
+
+if __name__ == "__main__":
+    kind = sys.argv[1]
+    lines, written = SETS[kind]
+    assert [words(line) for line in lines.values()] == written(), "the words differ from the game's"
+    kokoro = load(sys.argv[2] if len(sys.argv) > 2 else ".")
+    hers = {name: line for name, line in lines.items() if kind == "origins" or not name.endswith(("-terran", "-krigare"))}
+    record("narrator.py", kind, hers, lambda line: read(kokoro, line), sys.argv[3] if len(sys.argv) > 3 else None)

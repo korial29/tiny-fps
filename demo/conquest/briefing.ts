@@ -6,6 +6,7 @@ import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { MAPS } from '../../src/shared/maps';
 import { rankFrom } from '../../src/shared/rank/ladder';
 import { modeName } from '../modes';
+import { spokenBy } from './narrator/reading';
 import type { Reading } from './narrator/reading';
 import { factionKey } from './start';
 import {
@@ -90,13 +91,14 @@ export const streakLineOf = (c: Pick<Conquest, 'streak' | 'broke'>): string => {
   return key ? STREAK_ADVICE[key] : '';
 };
 
-/** The narrator's lines for the match waiting: the advice, then the streak's. */
+/** What is read for the match waiting, by the faction's advisor: the advice, then the streak's. */
 export const readingsOf = (c: Conquest): Reading[] => {
   const advice = adviceKeyOf(c.pending!);
   const streak = streakKeyOf(c);
+  const faction = factionKey(c.role);
   return [
-    advice == 'offensive' ? `offensive-${factionKey(c.role)}` : advice,
-    ...(streak ? [`streak-${streak}` as const] : []),
+    advice == 'offensive' ? `offensive-${faction}` : spokenBy(faction, advice),
+    ...(streak ? [spokenBy(faction, `streak-${streak}`)] : []),
   ];
 };
 

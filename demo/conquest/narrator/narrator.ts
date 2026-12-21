@@ -1,5 +1,5 @@
-// The conquest's narrator (the user, 2026-12-21): a woman reads the home worlds at the faction pick
-// and the advisor's words in the briefings, the text typed in step with her. Each line comes in a
+// The conquest's voices (the user, 2026-12-21): the narrator, a woman, reads the home worlds at the
+// faction pick; in the briefings each faction's advisor says his words. The text is typed in step. Each line comes in a
 // chunk of its own, asked for ahead; without sound, or before it is in, the text types by itself.
 import { LEVELS, SPEECH, gain } from '../../../src/client/sfx/audio';
 import { decode } from '../../../src/client/sfx/decode';

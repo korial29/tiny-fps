@@ -9,6 +9,7 @@ describe('the dev samples', () => {
     expect(sample('level').c).toBeUndefined();
     expect(sample('defence').c?.phase).toBe('fight');
     expect(sample('uprising').c?.pending?.kind).toBe('uprising');
+    expect(sample('raid').c?.pending?.kind).toBe('raid');
     expect(sample('over').c?.phase).toBe('over');
     expect(sample('done').c?.phase).toBe('done');
     expect(sample('map').c?.phase).toBe('pick');

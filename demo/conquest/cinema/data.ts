@@ -173,6 +173,26 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
       },
     },
   ],
+  // The xenomorphs run (the user, 2026-12-21: "les xeno courent"), quick and none in step, the near
+  // one a heavier stride; our flag waves and the two on the wall fire down into them.
+  'briefing-raid': [
+    { who: 'banner', run: { rate: 5.2, from: 0 } },
+    { who: 'climber', run: { rate: 6.3, from: 0.4 } },
+    { who: 'second', run: { rate: 5.8, from: 2.1 } },
+    { who: 'third', run: { rate: 6.1, from: 3.3 } },
+    { who: 'fourth', run: { rate: 5.9, from: 1.2 } },
+    { who: 'fifth', run: { rate: 6.2, from: 2.7 } },
+    { who: 'sixth', run: { rate: 6.4, from: 0.9 } },
+    { who: 'front', run: { rate: 5.7, from: 3.6 } },
+    { who: 'low', run: { rate: 5.6, from: 1.7 } },
+    { who: 'first', run: { rate: 6.5, from: 2.4 } },
+    { who: 'far', run: { rate: 6.0, from: 0.2 } },
+    { who: 'west', run: { rate: 6.6, from: 3.0 } },
+    { who: 'rift', run: { rate: 5.5, from: 1.5 } },
+    { who: 'near', run: { rate: 5.3, from: 0 } },
+    { who: 'left', fire: { slot: 23, shots: 3, gap: 3, seed: 21 } },
+    { who: 'right', fire: { slot: 29, shots: 3, gap: 2, seed: 22 } },
+  ],
   'victory-krigare': [
     // The chief pumps his claw (the user, 2026-12-21): pose 0 is the top, 3 the lowest. Six
     // lifts in the round, two of them only a quick half pump after the one before (a double pump),
@@ -204,6 +224,12 @@ export const DRIFT = { poses: 0.35, period: 7.3 } as const;
  * feet at row 302, cut at 1280 x 720 (the user, 2026-12-21); the rest leaves room for the zoom.
  */
 export const KEEP: Readonly<Record<string, number>> = { 'briefing-assault': 330 };
+
+/**
+ * Pictures zoomed from their top left corner, with no pan: the raid's near xenomorph has its tail at
+ * the left edge and our flag flies at the top, both cut by the usual pan (2026-12-21).
+ */
+export const CORNER: ReadonlySet<string> = new Set(['briefing-raid']);
 
 /** How strong each kind moves: a brightness swing of this share either way. */
 export const SWING = { glow: 0.12, pulse: 0.14, flicker: 0.2, scan: 0.35 } as const;

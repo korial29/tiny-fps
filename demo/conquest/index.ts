@@ -492,7 +492,11 @@ export const createConquest = (page: Page) => {
       draft = s.target && s.c ? attack(s.c, s.target) : undefined;
       skill = want == 'faction' ? 2 : undefined;
       push(
-        want == 'defence' ? 'map' : want == 'offensive' || want == 'uprising' ? 'briefing' : want,
+        want == 'defence'
+          ? 'map'
+          : want == 'offensive' || want == 'uprising' || want == 'raid'
+            ? 'briefing'
+            : want,
       );
     },
   };

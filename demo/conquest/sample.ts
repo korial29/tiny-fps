@@ -7,7 +7,7 @@ import { ROLE } from '../../src/shared/kit';
 import type { View } from './view';
 
 /** What ?conquest= takes: a screen, or a match waiting at the map or at its briefing. */
-export type Sample = View | 'defence' | 'offensive' | 'uprising';
+export type Sample = View | 'defence' | 'offensive' | 'uprising' | 'raid';
 
 const START = (seed: number, role: number = ROLE.MARINE) => begin(role, 3, seed);
 
@@ -76,11 +76,11 @@ export const sample = (
     return { c: offensive(FACTION[faction ?? ''] ?? ROLE.NINJA, territory) };
   }
   const role = FACTION[faction ?? ''] ?? ROLE.MARINE;
-  if (want == 'uprising') {
+  if (want == 'uprising' || want == 'raid') {
     const pending = {
       territory: territory ?? 'antenna-row',
       kind: want,
-      mode: 'deathmatch',
+      mode: want == 'raid' ? 'survival' : 'deathmatch',
     } as const;
     return { c: { ...START(29, role), phase: 'fight', offered: [], pending } };
   }

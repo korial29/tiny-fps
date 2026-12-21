@@ -11,7 +11,8 @@ import { CONCRETE, METAL, PAINT, STEEL, STONE } from '../../moon/constants';
 import type { Crater } from '../../moon/crater';
 import { ORANGE } from '../../moon/dome';
 import { WEST_GAP } from '../../moon/layout';
-import { lipOf, riftOf } from '../../moon/rift';
+import { lipOf, rampsOf, riftOf } from '../../moon/rift';
+import type { Rift } from '../../moon/rift';
 import { cragOn, ghosts, lump } from '../../moon/rocks';
 import { DISHES, SITES } from '../../moon/sites';
 import type { Brush, WorldDef } from '../../world';
@@ -31,6 +32,7 @@ import {
 } from './data';
 import { crackLength, field, hollowOf } from './field';
 import { groundOf } from './ground';
+import { kickersOf } from './kickers';
 import { rille } from './rille';
 import type { Field } from './types';
 import { routes } from './routes';
@@ -107,7 +109,7 @@ export const moonOf = (seed: number, look?: number): WorldDef | undefined => {
   const palette = look === undefined ? drawn : PALETTES[look];
   // The lip meanders along a row of the noise of its own.
   const lip = lipOf(r.straight, ...meander);
-  const rift = riftOf({
+  const bare = riftOf({
     lip,
     cracks: f.cracks,
     sinks: f.sinks,
@@ -116,7 +118,12 @@ export const moonOf = (seed: number, look?: number): WorldDef | undefined => {
     kickers: [],
     hollows: f.bowls.map(b => [b.x, b.z, hollowOf(b), Math.ceil(b.deep + 0.5)]),
   });
-  const at = groundOf(f, lip);
+  // The jump ramps by the cracks, placed once all the rest is: on draws of their own, so that a
+  // seed keeps the layout it had before them (the user, 2026-12-21).
+  const { kickers, level } = kickersOf(seed, r, f, bare);
+  const ramps = rampsOf(kickers);
+  const rift: Rift = { ...bare, ...ramps, spec: { ...bare.spec, kickers } };
+  const at = groundOf(f, lip, ramps.ramped, [...ramps.kickerRects, ...level]);
   const crag = cragOn(at);
   // None of the hand-made map's boulders out of the arena: over a generated field's lower relief,
   // seen from blue's camp, they stood dark on the skyline.

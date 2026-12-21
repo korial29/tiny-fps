@@ -109,9 +109,8 @@ export interface Rift {
 
 const far = (a: number, b: number) => Math.sqrt(a * a + b * b);
 
-/** The rift of `spec`. */
-export const riftOf = (spec: RiftSpec): Rift => {
-  const { lip, cracks, sinks, crossings, kickers, hollows } = spec;
+/** The ramps of `kickers` (RiftSpec): the rectangles round them and their relief. */
+export const rampsOf = (kickers: RiftSpec['kickers']): Pick<Rift, 'kickerRects' | 'ramped'> => {
   const kickerRects = kickers.map(([rx, rz, ux, uz]) => {
     const [xs, zs] = [
       [rx - 9 * ux, rx + ux],
@@ -131,6 +130,13 @@ export const riftOf = (spec: RiftSpec): Rift => {
     }
     return h;
   };
+  return { kickerRects, ramped };
+};
+
+/** The rift of `spec`. */
+export const riftOf = (spec: RiftSpec): Rift => {
+  const { lip, cracks, sinks, crossings, kickers, hollows } = spec;
+  const { kickerRects, ramped } = rampsOf(kickers);
   /** The broken edge at a corner: half a metre of noise, shared by the cracks and the sinkholes. */
   const jag = (x: number, z: number) => 0.5 * (noise(x / 1.3, z / 1.3, 93) - 0.5);
   /**

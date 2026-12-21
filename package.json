@@ -63,6 +63,7 @@
     "dev:server": "tsx watch src/server/cli.ts",
     "build": "rm -rf dist && vite build && BUILD_LOCAL=true vite build && BUILD_SERVER=true vite build && tsc -p tsconfig.build.json",
     "build:demo": "BUILD_DEMO=true vite build",
+    "build:itch": "BUILD_DEMO=true vite build --base ./ --outDir ../dist-itch --emptyOutDir",
     "size": "node scripts/size.mjs",
     "bench": "vitest bench --run",
     "shots": "node scripts/shots/cli.mjs",

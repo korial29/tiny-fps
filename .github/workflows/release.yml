@@ -92,6 +92,8 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
     steps:
       # The PR's merge commit, not master's tip: a later merge must not ship
       # under this PR's version.
@@ -166,3 +168,30 @@ jobs:
           echo "### Released ${{ steps.bump.outputs.version }} :rocket:" >> "$GITHUB_STEP_SUMMARY"
           echo "- npm: published" >> "$GITHUB_STEP_SUMMARY"
           echo "- GitHub Release: created" >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------------------
+  # 3. Publish the browser build to the itch.io page korial29/tiny-fps (channel
+  #    html5). Apart from the release job, so a failure here never touches npm or
+  #    the tag. The build uses relative paths (itch serves it from its own
+  #    sub-path); butler uploads only the diff. The user sets the key once with
+  #    `gh secret set BUTLER_API_KEY`; without it the push is skipped.
+  # ---------------------------------------------------------------------------
+  itch:
+    name: itch
+    needs: release
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the merged commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || 'master' }}
+
+      - name: Build and push
+        uses: ./.github/actions/itch
+        with:
+          version: ${{ needs.release.outputs.version }}
+          api-key: ${{ secrets.BUTLER_API_KEY }}
+          server: ${{ vars.VITE_SERVER }}

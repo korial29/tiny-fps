@@ -162,8 +162,8 @@ export const XENO: Stance = {
   settle: 0.06,
   shrug: 0.5,
   arms: [
-    [1.65, 0.8, -0.1, 0.75],
-    [1.35, 0.95, -0.1, 0.95],
+    [1.75, 0.3, -1.2, 1.1],
+    [1.5, 0.35, -1.2, 1.3],
   ],
 };
 
@@ -237,7 +237,7 @@ export interface Guard {
 export const KATANA_READY: Guard = {
   hold: [0.01, -0.5, 0.28, -0.12, 0.47, 0.87],
   out: 0,
-  turn: [0.035, 0.03, -0.015, 0.16, 0.1, -0.08],
+  turn: [0.03, 0.03, -0.015, 0.09, 0.08, -0.05],
   every: 3.9,
   go: 1.1,
   live: [0.014, 0.07, 2.2],
@@ -245,8 +245,8 @@ export const KATANA_READY: Guard = {
 };
 /** The Hunter's wrist blades out from his sides, low, the elbows wide of his ribs. */
 export const CLAWS_READY: Guard = {
-  hold: [0.42, -0.52, 0.36, -0.1, 0.35, 0.9],
-  left: [-0.46, -0.6, 0.31],
+  hold: [0.4, -0.46, 0.3, -0.1, 0.35, 0.9],
+  left: [-0.44, -0.52, 0.28],
   out: 0.7,
   turn: [0.03, 0.035, 0.03, 0, 0, 0],
   every: 3.3,

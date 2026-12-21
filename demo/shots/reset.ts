@@ -110,7 +110,7 @@ export const dress = () => {
       ...(cfg.feast || cfg.latch ? [[id + 1, { role: ROLE.XENO, body: 0 }] as const] : []),
       ...squad.map((p): [number, { role: number; body: number }] => [
         p.id,
-        { role: ROLE.MARINE, body: 0 },
+        { role: p.role ?? ROLE.MARINE, body: 0 },
       ]),
     ]),
   );

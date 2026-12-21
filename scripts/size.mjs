@@ -555,7 +555,10 @@ const LAZY = {
   // court, terraces, routes flag to flag; 36,459 B measured locally, under 3 KB over master, room
   // left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10,
   // 2026-12-19). Before 35,328 B.
-  generators: 36_864,
+  // 37,120 B: +256 B for the generated Tranquility's jump ramps (gen/moon/kickers.ts, rampsOf() out of
+  // rift.ts; CI read 36,914 B, 50 B over the old budget; raised under 3 KB without asking, the user's
+  // rule of 2026-12-10, 2026-12-21). Before 36,864 B.
+  generators: 37_120,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

@@ -6,6 +6,7 @@ import { SOUND } from '../src/client/sfx/sounds';
 import { leapCry } from '../src/client/sfx/cry/render';
 import { render } from '../src/client/sfx/render';
 import { SHELL_SOUNDS, shellSamples } from '../src/client/sfx/shell/render';
+import { BARGE_SOUNDS, bargeSamples } from '../src/client/sfx/barge/render';
 
 export const peak = (s: Float32Array) => s.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
 
@@ -19,7 +20,9 @@ export const samplesOf = (id: number) =>
     ? leapCry()
     : SHELL_SOUNDS.includes(id)
       ? shellSamples(id)
-      : render(id, LAYERS);
+      : BARGE_SOUNDS.includes(id)
+        ? bargeSamples(id)
+        : render(id, LAYERS);
 /** The sound by its name in SOUND. */
 export const sound = (name: keyof typeof SOUND) => samplesOf(SOUND[name]);
 /**

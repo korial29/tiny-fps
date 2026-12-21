@@ -6,7 +6,7 @@ import { SOUND } from './sounds';
 import { crossings, peak, pitch, rms, samplesOf, sound } from '../../../test/sfx';
 
 describe('the sounds of the game', () => {
-  it('are one entry per id, and the looped ones are the wind, the scrape, the hum, the buzz, the gun’s charge, the rover’s engine and skid, the ship’s jet, the Hunter’s radio static, his cannon’s tracking hum, the swim and the Tesla bolt’s snarl', () => {
+  it('are one entry per id, and the looped ones are the wind, the scrape, the hum, the buzz, the gun’s charge, the rover’s engine and skid, the ship’s jet, the Hunter’s radio static, his cannon’s tracking hum, the swim, the Tesla bolt’s snarl and a landing barge’s engine', () => {
     expect(LAYERS).toHaveLength(Object.keys(SOUND).length);
     expect(Object.values(SOUND).sort((a, b) => a - b)).toEqual(LAYERS.map((_, i) => i));
     expect(LOOPED).toEqual([
@@ -22,6 +22,7 @@ describe('the sounds of the game', () => {
       SOUND.HUNTER_SEEK,
       SOUND.SWIM,
       SOUND.TESLA_SNARL,
+      SOUND.BARGE_ENGINE,
     ]);
   });
 
@@ -44,7 +45,8 @@ describe('the sounds of the game', () => {
       const flak = id == SOUND.FLAK_SHOT || id == SOUND.FLAK_BUCK || id == SOUND.ROCKET_BLAST;
       // A shell's whistle lasts its warning (SHELL_WARN, 1.5 s), its blast rolls on, the ringing
       // in the ears fades over 2 s (issue #964).
-      const shell = id >= SOUND.SHELL_WHISTLE && id <= SOUND.SHELL_RING;
+      // A barge's ramp falls for 0.8 s before it crashes and rings on (the user, 2026-12-22).
+      const shell = id >= SOUND.SHELL_WHISTLE && id <= SOUND.BARGE_RAMP;
       expect(s.length).toBeLessThan(
         (id == SOUND.HARPOON_OPEN ? 1.4 : shell ? 2 : flak ? 1.7 : id >= SOUND.TAKE ? 1 : 0.4) *
           RATE,

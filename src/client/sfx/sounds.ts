@@ -310,4 +310,11 @@ export const SOUND = {
   SHELL_WHISTLE: 156,
   SHELL_BLAST: 157,
   SHELL_RING: 158,
+  /**
+   * A landing barge heard (sfx/barge/; the user, 2026-12-22): its diesel's drone, looped and
+   * placed at its stern while it runs, and its bow ramp dropped open, the chains let go and the
+   * steel crashing onto the sand and the surf. The landing's chunk banks them (Audio.bank()).
+   */
+  BARGE_ENGINE: 159,
+  BARGE_RAMP: 160,
 } as const;

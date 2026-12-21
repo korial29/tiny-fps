@@ -43,4 +43,7 @@ export const LAYERS: Voice[][] = [
   [],
   [],
   [],
+  // BARGE_ENGINE, BARGE_RAMP: the landing's barges (barge/), which the landing's chunk brings.
+  [],
+  [],
 ];

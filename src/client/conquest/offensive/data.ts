@@ -5,8 +5,8 @@ import { ROLE } from '../../../shared/kit';
 /**
  * The regions whose territories may draw the offensive (data.ts POOLS): Highline, the map the
  * tactics were built on (the user, 2026-12-20), and Tranquility, whose buildings stand on slabs
- * over its crater (lot 4, 2026-12-20, the main session: demo/rts/buildings/site/relief.ts), and
- * Seraphfall, A and C in Hell, B on the body (the Seraphfall lot, 2026-12-20: demo/rts/buildings/site/seraph.ts), and
+ * over its crater (lot 4, 2026-12-20, the main session: src/shared/tactics/buildings/site/relief.ts), and
+ * Seraphfall, A and C in Hell, B on the body (the Seraphfall lot, 2026-12-20: src/shared/tactics/buildings/site/seraph.ts), and
  * Landfall, on its generated variants' dry sand (lot 5, 2026-12-20, the main session): its
  * capital, which plays the assault on the beachhead (data.ts capitalMode()), never draws it
  * (enemy.ts offensiveOn()).
@@ -32,7 +32,7 @@ export const ENEMY_BUDGETS: readonly number[] = [260, 300, 340];
 
 /**
  * The squads are troops, not the hero (the main session, 2026-12-20): their fighters drop with
- * their kind's loadout at SQUAD_RANK at least, the tactics page's DROP_RANK (demo/rts/data.ts,
+ * their kind's loadout at SQUAD_RANK at least, the tactics page's DROP_RANK (src/shared/tactics/data.ts,
  * army.test.ts holds them equal), so no army is pistols and blades alone. The hero's own body
  * keeps the player's rank.
  */
@@ -43,7 +43,7 @@ export const ENEMY_RANKS: readonly number[] = [5, 6, 7];
 
 /**
  * The three kinds of squad of an army, the faction's class alone (the user, 2026-12-20): sizes and
- * costs as the tactics page's (demo/rts/data.ts SQUAD_TYPES, army.test.ts holds them equal).
+ * costs as the tactics page's (src/shared/tactics/data.ts SQUAD_TYPES, army.test.ts holds them equal).
  */
 export const KINDS = [
   { name: 'Assault', size: 4, cost: 80, about: 'the line' },

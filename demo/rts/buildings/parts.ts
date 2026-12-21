@@ -7,7 +7,7 @@ import { layer } from '../../../src/client/shape/emit';
 import { lathe, rod } from '../../../src/client/shape/lathe';
 import { facets } from '../../../src/client/shape/sweep';
 import { texSweep } from '../../../src/client/shape/textured';
-import type { Box } from './data';
+import type { Box } from '../../../src/shared/tactics/buildings/data';
 
 /** The light of a textured vertex: Highline has no tints, so the palette's first (lightOf()). */
 const LIGHT = 1;

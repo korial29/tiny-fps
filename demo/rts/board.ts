@@ -3,7 +3,7 @@
 // fighters up; at the end, the verdict, why, and each squad's survivors and kills. Plain DOM over
 // the game, outside its shadow root; the pause menu stays the game's.
 import { END_SCREEN } from '../../src/shared/constants/core';
-import type { Result } from './result';
+import type { Result } from '../../src/shared/tactics/result';
 
 const COLOURS = ['#ff3d4f', '#2f80ff'];
 const NEUTRAL = '#d9d4c7';

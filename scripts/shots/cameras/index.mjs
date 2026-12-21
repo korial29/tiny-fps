@@ -62,13 +62,13 @@ export const TARGETS = {
   highline,
   // The tactics demo's buildings on Highline's control points (demo/rts/buildings/).
   rts,
-  // The same on a generated Highline, where each variant has room for them (demo/rts/buildings/site/).
+  // The same on a generated Highline, where each variant has room for them (src/shared/tactics/buildings/site/).
   'rts-gen': rtsGen,
-  // The same on Tranquility, hand-made and generated (`--seed`), on their slabs (demo/rts/buildings/site/relief.ts).
+  // The same on Tranquility, hand-made and generated (`--seed`), on their slabs (src/shared/tactics/buildings/site/relief.ts).
   'rts-moon': rtsMoon,
   'rts-moon-gen': rtsMoonGen,
   'rts-moon-drop': rtsMoonDrop,
-  // The same on a generated Landfall (`--seed`), on plinths on dry sand (demo/rts/buildings/site/relief.ts).
+  // The same on a generated Landfall (`--seed`), on plinths on dry sand (src/shared/tactics/buildings/site/relief.ts).
   'rts-beach': rtsBeach,
   // The dropship that brings the tactics demo's reinforcements (demo/rts/dropship/).
   'rts-drop': rtsDrop,
@@ -82,7 +82,7 @@ export const TARGETS = {
   'rts-landfall-gen': rtsLandfallGen,
   'rts-seraph': rtsSeraph,
   'rts-seraph-gen': rtsSeraphGen,
-  // The buildings on Seraphfall, hand-made and generated, A and C in Hell (demo/rts/buildings/site/seraph.ts).
+  // The buildings on Seraphfall, hand-made and generated, A and C in Hell (src/shared/tactics/buildings/site/seraph.ts).
   'rts-seraph-site': rtsSeraphSite,
   'rts-seraph-site-gen': rtsSeraphSiteGen,
   'rts-seraph-site-bare': rtsSeraphSiteBare,

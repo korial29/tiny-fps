@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../../shared/kit';
 import { UNLOCKS } from '../../../shared/rank/data';
-import { DROP_RANK, SQUAD_TYPES } from '../../../../demo/rts/data';
+import { DROP_RANK, SQUAD_TYPES } from '../../../shared/tactics/data';
 import { CAPITAL, FACTIONS, NEUTRAL, POOLS, TERRITORIES } from '../data';
 import { modeFrom, offensiveOn } from '../enemy';
 import { attack, begin, record } from '../state';

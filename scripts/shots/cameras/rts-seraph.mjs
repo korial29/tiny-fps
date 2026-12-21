@@ -1,4 +1,4 @@
-// The tactics demo's buildings on Seraphfall (demo/rts/buildings/site/seraph.ts, the Seraphfall lot,
+// The tactics demo's buildings on Seraphfall (src/shared/tactics/buildings/site/seraph.ts, the Seraphfall lot,
 // 2026-12-20): A on Hell's crust under red's wing (high z), B on the back over the river of lava on
 // the centre line z = 100, C on blue's crust; on the hand-made map (`rts-seraph-site`) and a
 // generated nave (`rts-seraph-site-gen`, seed 4); the map x 0 to 80, z 0 to 200. The tactics camera

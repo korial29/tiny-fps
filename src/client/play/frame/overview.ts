@@ -25,7 +25,7 @@ export const overview: {
   at?: () => Overview | undefined;
   /**
    * The runners the page's view leaves out while it is on: the tactics demo's fog of war hides the
-   * enemies its side does not see (demo/rts/fog.ts, 2026-12-20). Their shots, effects and sounds
+   * enemies its side does not see (src/shared/tactics/fog.ts, 2026-12-20). Their shots, effects and sounds
    * stay. Absent: every runner.
    */
   hide?: (id: number) => boolean;

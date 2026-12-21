@@ -32,7 +32,7 @@ const mapDef =
  */
 const [rtsBrushes] = Object.values(
   import.meta.glob<{ withBuildings: (def: typeof mapDef) => typeof mapDef }>(
-    '../rts/buildings/brushes.ts',
+    '../../src/shared/tactics/buildings/brushes.ts',
     { eager: true },
   ),
 );
@@ -43,14 +43,14 @@ const [rtsMesh] = Object.values(
 );
 /**
  * A generated Highline with the buildings where its layout has room for them (lot 3, 2026-12-20,
- * demo/rts/buildings/site/), and since lot 4 Tranquility's own and generated, on their slabs, where
+ * src/shared/tactics/buildings/site/), and since lot 4 Tranquility's own and generated, on their slabs, where
  * the tree has it; a ref from before draws Highline's where they stand on Highline.
  */
 const [rtsSite] = Object.values(
   import.meta.glob<{
     tacticsFor: (map: string, def: typeof mapDef) => typeof mapDef;
     siteIn: (def: typeof mapDef) => unknown;
-  }>('../rts/buildings/site/brushes.ts', { eager: true }),
+  }>('../../src/shared/tactics/buildings/site/brushes.ts', { eager: true }),
 );
 export const shotDef =
   cfg.rts && mapDef === MAPS.highline && rtsBrushes

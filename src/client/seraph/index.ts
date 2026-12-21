@@ -19,7 +19,7 @@ import { shroud, spine } from './spine';
 import { bodies, crossguard, strands, tinted } from './remains';
 import { carriers } from './stair';
 import { hangers, wing } from './wing';
-import { GATE, HOLD, RINGS, RISE } from './data';
+import { GATE, HOLD, RINGS, RISE } from '../../shared/seraph/route';
 
 /** How many vertices each family has, for the budget (docs/PERFORMANCE.md): filled by sculpture(). */
 export const COUNT: Record<string, number> = {};

@@ -4,19 +4,19 @@ import { navOf, path } from '../../../../src/shared/nav';
 import { build } from '../../../../src/shared/world';
 import type { WorldDef } from '../../../../src/shared/world';
 import { problems as pickupProblems } from '../../../../test/pickups';
-import { POINT_R } from '../../data';
-import { inside as inPoint, pointsOf } from '../../points';
-import { landingOf } from '../../reinforce';
-import { boxesOf, tacticsOf } from '../brushes';
+import { POINT_R } from '../../../../src/shared/tactics/data';
+import { inside as inPoint, pointsOf } from '../../../../src/shared/tactics/points';
+import { landingOf } from '../../../../src/shared/tactics/reinforce';
+import { boxesOf, tacticsOf } from '../../../../src/shared/tactics/buildings/brushes';
 import { fixedParts } from '../mesh';
 import { pad } from '../pad';
 import { plant } from '../plant';
 import { relay } from '../relay';
-import { siteIn, tacticsFor } from './brushes';
-import { FORMS, PIVOTS } from './data';
-import { level } from './ground';
-import { boxAt } from './place';
-import { timeOf } from './search';
+import { siteIn, tacticsFor } from '../../../../src/shared/tactics/buildings/site/brushes';
+import { FORMS, PIVOTS } from '../../../../src/shared/tactics/buildings/site/data';
+import { level } from '../../../../src/shared/tactics/buildings/site/ground';
+import { boxAt } from '../../../../src/shared/tactics/buildings/site/place';
+import { timeOf } from '../../../../src/shared/tactics/buildings/site/search';
 
 /** The seeds whose variants must carry the buildings (variant.test.ts plays 1 to 3; site.wide.test.ts weighs more). */
 const SEEDS = Array.from({ length: 12 }, (_, k) => k + 1);

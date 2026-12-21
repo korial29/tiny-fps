@@ -22,7 +22,7 @@ export interface Order {
    * moves: the way to where he was goes stale). Absent: the bot's own replanning.
    */
   replan?: number;
-  /** Crouched at its spot (behind cover lower than a man standing, demo/rts/cover.ts). */
+  /** Crouched at its spot (behind cover lower than a man standing, src/shared/tactics/cover.ts). */
   crouch?: boolean;
   /**
    * The high-ground bonus (bot/height/): standing HIGH_GROUND metres or more over the enemy it

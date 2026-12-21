@@ -1,4 +1,4 @@
-// The tactics demo's buildings on a generated Landfall (demo/rts/buildings/site/relief.ts, lot 5,
+// The tactics demo's buildings on a generated Landfall (src/shared/tactics/buildings/site/relief.ts, lot 5,
 // 2026-12-20, `--seed <n>`): A on red's half (high z), B on the centre line (z 125), C on blue's,
 // each on a concrete plinth on dry sand, stepped down to the sand on its low sides; the sea at
 // x 0, the waterline at x 30, the first palms at x 90, z 0..250. Never moved to flatter a result;

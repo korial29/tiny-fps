@@ -21,7 +21,7 @@ import {
   SLITS,
   SPINE,
   STEEL,
-} from './data';
+} from '../../../src/shared/tactics/dropship/data';
 import { LEVEL, plate, slab } from './parts';
 
 /** A station's six corners (x, y), from the bottom left round by the right. */

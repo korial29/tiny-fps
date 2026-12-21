@@ -3,9 +3,9 @@ import { ROUTES, flyTrip } from '../../../src/client/maps/report/routes';
 import { MAPS } from '../../../src/shared/maps';
 import { build, ownOf } from '../../../src/shared/world';
 import { problems as pickupProblems } from '../../../test/pickups';
-import { POINT_R } from '../data';
-import { boxes, tacticsOf } from './brushes';
-import { RELAY_AT, PAD_AT, PLANT_AT } from './data';
+import { POINT_R } from '../../../src/shared/tactics/data';
+import { boxes, tacticsOf } from '../../../src/shared/tactics/buildings/brushes';
+import { RELAY_AT, PAD_AT, PLANT_AT } from '../../../src/shared/tactics/buildings/data';
 import { fixedParts, ownerParts } from './mesh';
 
 const highline = MAPS.highline;

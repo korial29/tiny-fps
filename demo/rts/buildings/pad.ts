@@ -4,7 +4,7 @@
 // holder's colour.
 import { ring } from '../../../src/client/flag/flag';
 import { TEX } from '../../../src/shared/types';
-import { steps } from './brushes';
+import { steps } from '../../../src/shared/tactics/buildings/brushes';
 import {
   CRATE_RGB,
   CRATES,
@@ -17,7 +17,7 @@ import {
   TANK,
   WHITE_RGB,
   YELLOW_RGB,
-} from './data';
+} from '../../../src/shared/tactics/buildings/data';
 import { bar, block, paint, texBlock, turned } from './parts';
 
 const [[x0, , z0], [x1, top, z1]] = DECK;

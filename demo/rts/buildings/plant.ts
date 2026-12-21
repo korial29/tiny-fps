@@ -23,8 +23,8 @@ import {
   WHITE_RGB,
   YARD,
   YELLOW_RGB,
-} from './data';
-import type { Box } from './data';
+} from '../../../src/shared/tactics/buildings/data';
+import type { Box } from '../../../src/shared/tactics/buildings/data';
 import { ball, bar, block, paint, turned } from './parts';
 
 const [[x0, , z0], [x1, y1, z1]] = GENSET;

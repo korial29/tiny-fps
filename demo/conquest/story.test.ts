@@ -3,7 +3,7 @@ import { attack, begin, rulesOf, targets } from '../../src/client/conquest/state
 import { FACTIONS } from '../../src/client/conquest/data';
 import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
-import { WIN_HOLD } from '../rts/data';
+import { WIN_HOLD } from '../../src/shared/tactics/data';
 import { briefingOf, objectiveOf, quitNoteOf, sceneOf, streakLineOf } from './briefing';
 import {
   DONE_TEXT,

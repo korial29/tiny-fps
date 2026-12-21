@@ -18,8 +18,8 @@ import type { View } from './marks';
 import { groundHit, rayOf } from './pick';
 import { ATTACK, MOVE, SELECT } from './voice-lines';
 import type { OrderKind } from './voice-lines';
-import type { Squad } from './squads';
-import type { Tactics } from './tactics';
+import type { Squad } from '../../src/shared/tactics/squads';
+import type { Tactics } from '../../src/shared/tactics/tactics';
 
 /** Keys the game keeps in the tactics view: mute and the render switch. */
 const PASS = new Set(['KeyM', 'KeyP']);

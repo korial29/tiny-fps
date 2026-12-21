@@ -21,7 +21,7 @@ import {
   SHED_EAVE,
   STEEL_RGB,
   WHITE_RGB,
-} from './data';
+} from '../../../src/shared/tactics/buildings/data';
 import { ball, bar, block, paint, texBlock, turned } from './parts';
 
 const [MX, MZ] = [(MAST[0][0] + MAST[1][0]) / 2, (MAST[0][2] + MAST[1][2]) / 2];

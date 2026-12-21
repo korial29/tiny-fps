@@ -54,7 +54,7 @@ export const OFFENSIVE_ADVICE: Readonly<Record<number, string>> = {
     'A war band hunts as one. Pick your squads, drive them onto the points, and take the kill in your own hands when the prey is close.',
 };
 
-/** The offensive's name on the briefing and its goal (demo/rts/data.ts WIN_HOLD, 240 s). */
+/** The offensive's name on the briefing and its goal (src/shared/tactics/data.ts WIN_HOLD, 240 s). */
 export const OFFENSIVE_NAME = 'Offensive';
 export const OFFENSIVE_GOAL =
   'Hold most of the control points for 4 minutes in all. Your hero fights among your squads: Tab switches between them.';

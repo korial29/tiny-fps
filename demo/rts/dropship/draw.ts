@@ -6,8 +6,16 @@
 import { basis, place } from '../../../src/client/mesh';
 import type { Vec3 } from '../../../src/client/mesh';
 import type { Out } from '../../../src/client/verts';
-import { FAR_AT, FLIGHT, POD_H, RAMP_L, RAMP_Y, RAMP_Z, SPIN } from './data';
-import { poseAt } from './flight';
+import {
+  FAR_AT,
+  FLIGHT,
+  POD_H,
+  RAMP_L,
+  RAMP_Y,
+  RAMP_Z,
+  SPIN,
+} from '../../../src/shared/tactics/dropship/data';
+import { poseAt } from '../../../src/shared/tactics/dropship/flight';
 import { shipOf } from './model';
 import { podFrames } from './pods';
 

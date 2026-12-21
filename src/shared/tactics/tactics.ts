@@ -1,0 +1,573 @@
+// The tactics layer over the page's room (lot 1, 2026-12-19): the squads and their orders
+// (Room.orders, src/shared/bot/order.ts), the control points and the 120 s count, no respawn, the
+// enemy commander, and the hero driven by a bot of his squad while the tactics view is on. Run
+// after each room tick (match.ts wraps Room.tick); no DOM.
+import { Bot } from '../bot/index';
+import { TICK_HZ } from '../constants/core';
+import { ashore, navOf } from '../nav';
+import type { Vec3 } from '../nav';
+import type { Room } from '../room';
+import { grant } from '../rank/index';
+import { EV } from '../types';
+import type { PlayerState } from '../types';
+import { command, reinforcing } from './commander';
+import {
+  COMMAND_EVERY,
+  COVER_EVERY,
+  DEATH_VIEW,
+  DEFAULT_FORCE,
+  DROP_RANK,
+  FOG_EVERY,
+  HELD_DOWN,
+  POINT_R,
+  WIN_HOLD,
+} from './data';
+import type { Kinds } from './data';
+import { SHOP, costOfForce, enemyForce, reserveOf } from './force';
+import type { Force, Shop } from './force';
+import { capture, defended, majority, pointsOf, winnerOf } from './points';
+import type { Point } from './points';
+import { resultOf } from './result';
+import type { Result } from './result';
+import { createSettle } from './settle';
+import { heroSight } from './hero';
+import { heirOf, swapBodies } from './takeover';
+import { holdsHigh } from './height';
+import { seenBy } from './fog';
+import { createDrops } from './drops';
+import { nextFormation } from './formation';
+import { centreOf, ordersOf, squadsOf, staged } from './squads';
+import { holds, incomeOf, landingOf } from './reinforce';
+import type { Bonus } from './reinforce';
+import type { Command, Squad } from './squads';
+
+/** Ticks between two refreshes of the fighters' orders (a follower's ring moves with the hero). */
+const REFRESH = 15;
+/** The hero's bot's skill (the room's bots play at 4 on this page). */
+const SKILL = 4;
+
+type Player = ReturnType<Room['players']>[number];
+
+/**
+ * What a match is played with (mount.ts, 2026-12-20), by side: the hero's (`mine`) and the enemy
+ * commander's (`foe`). Each unset part is the demo's.
+ */
+export interface TacticsSetup {
+  /** Each side's budget and kinds (SHOP: BUDGET over SQUAD_TYPES). */
+  mine?: Shop;
+  foe?: Shop;
+  /** The enemy's force, by index into its kinds: drawn from `seed` in its shop when unset. */
+  foeForce?: Force;
+  /** The hero's side starts each match holding the point nearest its landing zone. */
+  defend?: boolean;
+  /**
+   * The player's own body armed at this rank with all its weapons, as his ranked profile gives
+   * (the conquest's offensive, 2026-12-20): his squads' fighters keep their kinds' loadouts.
+   */
+  heroRank?: number;
+}
+
+/**
+ * `seed` picks the enemy commander's force for the match (force.ts enemyForce()); each match
+ * after the first, on the same page, draws the next.
+ */
+export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup = {}) => {
+  let squads: Squad[] = [];
+  /** Each side's shop, by team: the hero's side's and the foe's once setup() knows his team. */
+  let shops: Shop[] = [SHOP, SHOP];
+  const kinds = (): Kinds[] => shops.map(sh => sh.kinds);
+  /** The hero's downs this match (mount.ts TacticsResult), the tick of the last, and of the last takeover. */
+  let downs = 0;
+  let downAt = 0;
+  let tookAt: number | undefined;
+  /** Each side's requisition, by team, and the matches begun on the page (the enemy's pick moves on with them). */
+  let forces: Force[] = [DEFAULT_FORCE, DEFAULT_FORCE];
+  let matches = 0;
+  /** The fighters of the room in no squad (a side's force is smaller than the room's): out of the match from the start. */
+  let benched = new Set<number>();
+  let points: Point[] = pointsOf(map, room.world);
+  const held = [0, 0];
+  let winner = -1;
+  const dead = new Set<number>();
+  let hero: number | undefined;
+  let heroBot: Bot | undefined;
+  let possessed = false;
+  let ticks = 0;
+  let over = false;
+  let ready = false;
+  /** Ticks of the match on, and each side's fighters up at the last tick. */
+  let played = 0;
+  let upNow = [0, 0];
+  /** The match's end, from its last tick, while the end screen shows. */
+  let result: Result | undefined;
+  /** Each side's reinforcement points and the reinforcements each bought (the drops: drops.ts). */
+  const bank = [0, 0];
+  const bought = [0, 0];
+  /** The enemies each side sees through the fog (fog.ts), looked at every FOG_EVERY seconds. */
+  let fog: Set<number>[] = [new Set(), new Set()];
+  const look = () => {
+    const fighters = room.players().map(p => ({ team: p.info.team, ...p.state }));
+    fog = [0, 1].map(t => seenBy(room.world, t, fighters, holds(points, t, 'relay')));
+  };
+  /** The fighters landed this tick: their EV.RESPAWN (the spawn's effect) is no death. */
+  const landed = new Set<number>();
+  /** Each enemy squad's point, so that the commander's orders do not start a march afresh. */
+  const goingTo = new Map<Squad, number | undefined>();
+
+  let byId = new Map<number, Player>();
+  const alive = (id: number): PlayerState | undefined => {
+    const p = byId.get(id)?.state;
+    return p && !p.down ? p : undefined;
+  };
+  const heroTeam = () => (hero === undefined ? 0 : (byId.get(hero)?.info.team ?? 0));
+
+  /** The commands whose squad has regrouped short of its point (squads.ts staged()). */
+  const grouped = new WeakSet<Command>();
+
+  /**
+   * Fighter `p` armed with his squad's kind's loadout (its rank, DROP_RANK by default, and its
+   * weapons), as dropped in (rank/index.ts grant()); one in no squad with his class's at DROP_RANK.
+   */
+  const armOne = (p: Player) => {
+    if (!p.bot && o.heroRank !== undefined) {
+      grant(p.state, { ...room.kit(p), rank: o.heroRank });
+      return;
+    }
+    const sq = squads.find(q => q.ids.includes(p.info.id));
+    const kind = sq && shops[sq.team].kinds[sq.type];
+    grant(p.state, { ...room.kit(p), rank: kind?.rank ?? DROP_RANK }, kind?.weapons);
+  };
+  const arm = () => {
+    for (const p of room.players()) {
+      armOne(p);
+    }
+  };
+
+  /** The fighters' orders afresh from their squads' commands. */
+  const refresh = () => {
+    room.orders.clear();
+    for (const sq of squads) {
+      const led = possessed && hero !== undefined && sq.ids.includes(hero);
+      const s: Squad = led
+        ? { ...sq, command: { kind: 'follow', lead: hero! } }
+        : { ...sq, command: staged(sq, alive, points, grouped) };
+      // Every order lends the high-ground bonus (src/shared/bot/height/, lot 4).
+      for (const [id, o] of ordersOf(room.world, s, alive, led ? hero : undefined)) {
+        room.orders.set(id, { ...o, high: true });
+      }
+    }
+    lookHigh();
+  };
+
+  /** The squads most of whose fighters up hold the high ground over their enemy, at the last refresh. */
+  let high = new Set<Squad>();
+  const lookHigh = () => {
+    const foeOf = (id: number) =>
+      (id === hero && !possessed ? heroBot : byId.get(id)?.bot)?.view().foe ?? -1;
+    high = new Set(
+      squads.filter(sq =>
+        holdsHigh(
+          sq.ids.flatMap(id => {
+            const p = alive(id);
+            const q = p && alive(foeOf(id));
+            return p ? [{ y: p.y, ...(q ? { foeY: q.y } : {}) }] : [];
+          }),
+        ),
+      ),
+    );
+  };
+
+  /** Everyone up and placed afresh, the points neutral, the count at 0, every squad holding. */
+  const reset = () => {
+    byId = new Map(room.players().map(p => [p.info.id, p]));
+    points = pointsOf(map, room.world);
+    if (o.defend) {
+      defended(points, landingOf(room.world, heroTeam()), heroTeam());
+    }
+    held.fill(0);
+    downs = 0;
+    tookAt = undefined;
+    // The points the requisition left unspent are the bank at the drop.
+    forces.forEach((force, t) => (bank[t] = shops[t].budget - costOfForce(force, shops[t].kinds)));
+    bought.fill(0);
+    reinforce.reset();
+    winner = -1;
+    played = 0;
+    result = undefined;
+    dead.clear();
+    goingTo.clear();
+    squads = squadsOf(
+      room.players().map(p => ({ id: p.info.id, team: p.info.team, state: p.state })),
+      hero,
+      forces,
+      kinds(),
+    );
+    arm();
+    bench();
+    refresh();
+    look();
+  };
+
+  /** Everyone in no squad is out of the match, and stays down (the draw hides him, view.ts). */
+  const bench = () => {
+    const inSquad = new Set(squads.flatMap(s => s.ids));
+    benched = new Set(room.players().flatMap(p => (inSquad.has(p.info.id) ? [] : [p.info.id])));
+    for (const id of benched) {
+      dead.add(id);
+    }
+  };
+
+  /** The squads of the forces, each fighter given his squad's class. */
+  const dress = () => {
+    squads = squadsOf(
+      room.players().map(p => ({ id: p.info.id, team: p.info.team, state: p.state })),
+      hero,
+      forces,
+      kinds(),
+    );
+    for (const sq of squads) {
+      for (const id of sq.ids) {
+        const p = room.players().find(q => q.info.id === id)!;
+        p.info = { ...p.info, role: sq.role };
+      }
+    }
+  };
+
+  /** The squads made from the room's players, each fighter given his squad's class, and the match restarted. */
+  const setup = (heroId: number, force: Force = DEFAULT_FORCE) => {
+    hero = heroId;
+    heroBot = new Bot(heroId, SKILL);
+    const team = room.players().find(p => p.info.id === heroId)?.info.team ?? 0;
+    shops = [0, 1].map(t => (t === team ? (o.mine ?? SHOP) : (o.foe ?? SHOP)));
+    forces = [0, 1].map(t => (t === team ? force : foeForce(1 - team)));
+    matches++;
+    dress();
+    room.roster();
+    room.restart(room.players());
+    reset();
+    ready = true;
+  };
+
+  /** The enemy commander's force for the next match: the setup's, else drawn from the seed. */
+  const foeForce = (team: number): Force => o.foeForce ?? enemyForce(seed + matches, shops[team]);
+
+  /** The enemy commander's look at the field: each of its squads toward its point. */
+  const commandEnemy = () => {
+    const team = 1 - heroTeam();
+    const mine = squads.filter(s => s.team === team);
+    const runners = room.players().map(p => ({ team: p.info.team, ...p.state }));
+    const to = command(
+      team,
+      points,
+      runners,
+      mine.map(s => centreOf(s, alive)),
+    );
+    mine.forEach((sq, k) => {
+      const i = to[k];
+      if (i !== undefined && goingTo.get(sq) !== i) {
+        goingTo.set(sq, i);
+        sq.command = { kind: 'move', at: points[i].at };
+      }
+    });
+  };
+
+  /**
+   * The enemy commander's buys, every tick (lot 4, 2026-12-20): a wiped squad, then its weakest,
+   * reinforced as soon as it can pay (commander.ts reinforcing()), on the landing pad (C) when it
+   * holds it; as many as the bank covers.
+   */
+  const spendEnemy = () => {
+    const team = 1 - heroTeam();
+    const mine = squads.filter(s => s.team === team);
+    for (let k = pick(mine, team); k !== undefined && buy(mine[k], true); k = pick(mine, team)) {
+      // Bought: the next one, if the bank still covers it.
+    }
+  };
+  const pick = (mine: readonly Squad[], team: number) =>
+    reinforcing(
+      mine.map(sq => ({ up: sq.ids.length - missing(sq).length, cost: priceOf(sq) })),
+      bank[team],
+      reserveOf(shops[team].kinds),
+    );
+
+  /** After each room tick. */
+  const after = () => {
+    if (!ready) {
+      return;
+    }
+    if (room.ctf.over) {
+      if (!over) {
+        result = endNow();
+      }
+      over = true;
+      return;
+    }
+    if (over) {
+      // The end screen is over: the room put everyone back at a spawn for a new match.
+      over = false;
+      // The enemy commander requisitions afresh for the new match.
+      forces[1 - heroTeam()] = foeForce(1 - heroTeam());
+      matches++;
+      dress();
+      room.roster();
+      reset();
+    }
+    ticks++;
+    played++;
+    const players = room.players();
+    byId = new Map(players.map(p => [p.info.id, p]));
+    // No respawn: a fighter down stays down, and one the kill floor put back at a spawn is out too.
+    for (const p of players) {
+      if (p.state.down > 0 || (p.state.ev & EV.RESPAWN && !landed.has(p.info.id))) {
+        if (p.info.id === hero && !dead.has(hero)) {
+          downs++;
+          downAt = ticks;
+        }
+        dead.add(p.info.id);
+      }
+      if (dead.has(p.info.id)) {
+        p.state.down = Math.max(p.state.down, HELD_DOWN);
+      }
+    }
+    if (heroStatus() === 'down' && !possessed) {
+      takeOver();
+    }
+    // The hero's class, should his page's profile send another one (or a takeover give him one).
+    const me = hero === undefined ? undefined : byId.get(hero);
+    const role = squads.find(s => s.ids.includes(hero!))?.role;
+    if (me && role !== undefined && me.info.role !== role) {
+      me.info = { ...me.info, role };
+      room.roster();
+    }
+    const runners = players.map(p => ({ team: p.info.team, ...p.state }));
+    capture(points, runners, 1 / TICK_HZ);
+    const m = majority(points);
+    if (m >= 0) {
+      held[m] = Math.min(WIN_HOLD, held[m] + 1 / TICK_HZ);
+    }
+    for (const t of [0, 1]) {
+      bank[t] += incomeOf(t, points) / TICK_HZ;
+    }
+    landed.clear();
+    land();
+    upNow = [0, 1].map(t => players.filter(p => p.info.team === t && !p.state.down).length);
+    winner = winnerOf(held);
+    // The counts stay out of the room's score: each change of it is a 'capture' beat with its sound
+    // on the client (play/beats.ts), one a second; the page's own bar shows them (board.ts). The
+    // winner's score is set once, at WIN_HOLD (Rules.scoreLimit), and the room ends the match.
+    if (winner >= 0) {
+      room.ctf.score = [0, 0];
+      room.ctf.score[winner] = WIN_HOLD;
+    }
+    if (ticks % Math.round(FOG_EVERY * TICK_HZ) === 0) {
+      look();
+    }
+    if (ticks % (COMMAND_EVERY * TICK_HZ) === 1) {
+      commandEnemy();
+    }
+    spendEnemy();
+    if (ticks % (COVER_EVERY * TICK_HZ) === 0) {
+      settle();
+    }
+    if (ticks % REFRESH === 0) {
+      refresh();
+    }
+  };
+
+  /**
+   * Where the hero stands: up; down within the death view ('dying'); down past it with a fighter
+   * of his army up to take over ('down', done at the next tick out of his eyes); or none up.
+   */
+  const heroStatus = (): 'up' | 'dying' | 'down' | 'none' => {
+    const me = hero === undefined ? undefined : byId.get(hero);
+    if (!me || alive(hero!)) {
+      return 'up';
+    }
+    if (ticks - downAt < DEATH_VIEW * TICK_HZ) {
+      return 'dying';
+    }
+    return heirOf(squads, hero!, alive, me.state) === undefined ? 'none' : 'down';
+  };
+  /** The hero takes over his heir's body (takeover.ts); the fighter lies where he fell. */
+  const takeOver = () => {
+    const me = byId.get(hero!)!;
+    const heir = heirOf(squads, hero!, alive, me.state);
+    const p = heir === undefined ? undefined : byId.get(heir);
+    if (!p) {
+      return;
+    }
+    swapBodies(me, p, squads);
+    reinforce.swap(hero!, p.info.id);
+    dead.delete(hero!);
+    dead.add(p.info.id);
+    heroBot = new Bot(hero!, SKILL);
+    tookAt = ticks;
+    room.roster();
+    refresh();
+  };
+
+  const reinforce = createDrops({
+    room,
+    squads: () => squads,
+    points: () => points,
+    shops: () => shops,
+    alive,
+    byId: () => byId,
+    dead,
+    landed,
+    bank,
+    bought,
+    ticks: () => ticks,
+    armOne,
+    refresh,
+  });
+  const { missing, priceOf, buy, land } = reinforce;
+
+  const { takeCover, settle } = createSettle({
+    room,
+    squads: () => squads,
+    points: () => points,
+    alive,
+    led: sq => possessed && hero !== undefined && sq.ids.includes(hero),
+  });
+
+  /** The match's end as it stands at its last tick: who won, why, each squad's survivors and kills. */
+  const endNow = (): Result =>
+    resultOf({
+      winner,
+      byTime: room.ctf.winner(),
+      seconds: played / TICK_HZ,
+      squads,
+      kinds: kinds(),
+      up: id => !dead.has(id) && !byId.get(id)?.state.down,
+      frags: new Map(room.ctf.tally().map(t => [t.id, t.frags])),
+      bought,
+    });
+
+  /** The hero's input while the tactics view is on: his squad's bot plays him. */
+  const heroIntent = () => {
+    if (!ready || possessed || hero === undefined || !heroBot || room.ctf.over) {
+      return undefined;
+    }
+    const me = byId.get(hero);
+    if (!me) {
+      return undefined;
+    }
+    return heroBot.think(heroSight(room, me, byId.values()));
+  };
+
+  /** Where an order lands: a control point clicked near is the point itself, else the nav's floor. */
+  const landing = (hit: Vec3): Vec3 => {
+    const p = points.find(
+      q =>
+        Math.hypot(q.at[0] - hit[0], q.at[2] - hit[2]) < POINT_R * 1.5 &&
+        Math.abs(q.at[1] - hit[1]) < 6,
+    );
+    return p ? p.at : (ashore(navOf(room.world), room.world, hit) ?? hit);
+  };
+
+  const give = (sq: Squad, c: Command) => {
+    sq.command = c;
+    refresh();
+  };
+
+  return {
+    setup,
+    after,
+    heroIntent,
+    landing,
+    /** The hero played by hand (Tab): his squad follows him. */
+    possess(on: boolean) {
+      possessed = on;
+      if (!on && hero !== undefined) {
+        // Back to the tactics view: his squad holds where it is until told otherwise.
+        const sq = squads.find(s => s.ids.includes(hero!));
+        if (sq) {
+          this.hold(sq);
+        }
+      }
+      refresh();
+    },
+    move: (sq: Squad, at: Vec3, facing?: number) =>
+      give(sq, facing === undefined ? { kind: 'move', at } : { kind: 'move', at, facing }),
+    /** The next formation for the squad (key F): its present order laid again. */
+    formation(sq: Squad) {
+      sq.formation = nextFormation(sq.formation);
+      refresh();
+    },
+    /** Stop (key S): no more order, each holds where he stands and still fires at what he sees. */
+    stop(sq: Squad) {
+      this.hold(sq, 'stop');
+    },
+    /** Cover (key C): each behind the obstacle nearest him from the threat (cover.ts). */
+    cover(sq: Squad) {
+      takeCover(sq);
+      refresh();
+    },
+    attack: (sq: Squad, foe: number) => {
+      const p = alive(foe);
+      if (p) {
+        give(sq, { kind: 'attack', at: [p.x, p.y, p.z], foe });
+      }
+    },
+    hold(sq: Squad, why: 'hold' | 'stop' = 'hold') {
+      const spots = new Map<number, Vec3>();
+      for (const id of sq.ids) {
+        const p = alive(id);
+        if (p) {
+          spots.set(id, [p.x, p.y, p.z]);
+        }
+      }
+      give(sq, { kind: 'hold', spots, why });
+    },
+    stance(sq: Squad) {
+      sq.aggressive = !sq.aggressive;
+      refresh();
+    },
+    /** Reinforces `sq` (R; `pad`: Shift with R, on the landing pad if its side holds it). */
+    buy: (sq: Squad, pad = false) => buy(sq, pad),
+    /** What reinforcing `sq` costs now (Infinity: nothing to buy, or a drop under way). */
+    priceOf,
+    /** Each side's reinforcement points and what they earn a second. */
+    bank: () => bank,
+    income: (team: number) => incomeOf(team, points),
+    /** The drops under way, and the seconds till each lands. */
+    drops: () => reinforce.list().map(d => ({ ...d, left: (d.due - ticks) / TICK_HZ })),
+    bought: () => bought,
+    /** Whether `team` sees fighter `id`: its own, or an enemy out of the fog (fog.ts). */
+    sees: (team: number, id: number) => byId.get(id)?.info.team === team || fog[team].has(id),
+    /** Whether `team` holds the building that lends `b` (reinforce.ts BONUSES). */
+    holds: (team: number, b: Bonus) => holds(points, team, b),
+    alive,
+    team: heroTeam,
+    hero: () => hero,
+    squads: () => squads,
+    /** Whether fighter `id` is in no squad: out of the match, to be left undrawn. */
+    benched: (id: number) => benched.has(id),
+    /** Each side's requisition, by team. */
+    forces: () => forces,
+    /** Each side's budget and kinds, by team. */
+    shops: () => shops,
+    /** The kind of squad `sq` (data.ts SquadKind). */
+    kindOf: (sq: Squad) => shops[sq.team].kinds[sq.type],
+    /** The times the hero went down this match. */
+    heroDowns: () => downs,
+    heroStatus,
+    /** Seconds since the last takeover (undefined: none this match). */
+    sinceTakeover: () => (tookAt === undefined ? undefined : (ticks - tookAt) / TICK_HZ),
+    points: () => points,
+    held: () => held,
+    winner: () => winner,
+    up: (sq: Squad) => sq.ids.filter(id => alive(id)).length,
+    /** Whether most of `sq`'s fighters up hold the high ground over their enemy (height.ts). */
+    high: (sq: Squad) => high.has(sq),
+    /** Each side's fighters up. */
+    sides: () => upNow,
+    /** The match's end while the end screen shows, else undefined. */
+    result: () => (over ? result : undefined),
+    /** Seconds of the match so far. */
+    seconds: () => played / TICK_HZ,
+  };
+};
+
+export type Tactics = ReturnType<typeof createTactics>;

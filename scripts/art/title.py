@@ -17,14 +17,14 @@ picture to its window, down to a phone, so the marine and the Dictator stay in t
 - Far off, faint: Highline's towers on the left, Landfall's crashed ship and its smoke on the right,
   the moon.
 
-The first version was approved, the marine's blue with it (the user, 2026-12-21: "wow parfait ton
-image !!!"): it is commit 875249f9 and what demo/title/art.ts holds. This is the second pass the user
-then asked for on its defects ("continue si tu as vu des défauts"): the Dictator under the logo, lit
-from below, the marine forward, the depth staggered, a broken roof, no chain. Run --export only once
-the user has chosen it.
+The first version (875249f9) was approved, the marine's blue with it (the user, 2026-12-21: "wow
+parfait ton image !!!"). The second pass on its defects (the Dictator under the logo, lit from below,
+the marine forward, the depth staggered, a broken roof, the Hunter's blades turned, no chain) is the
+one the user chose the same day ("parfait !"), with the Dictator's collar given its folds (title-v3.png,
+what demo/title/art.ts holds): do not change a pixel without asking.
 
-Usage: python title.py [out.png] draws it, python title.py --export writes demo/title/art.ts (the
-venv of ~/dev/tiny-fps-refs)."""
+Usage: python title.py [out.png] draws it, python title.py --export writes demo/title/art.ts and
+backdrop.ts (the venv of ~/dev/tiny-fps-refs)."""
 import gzip
 import os
 import random
@@ -35,7 +35,7 @@ from PIL import Image
 
 from conquest import dictator_hd as king
 from conquest.lost_hd import noise, ramp
-from conquest.realism import B4, PALETTE, blur, edge, figure, grid, hexf, paste, selout
+from conquest.realism import B4, blur, edge, figure, grid, hexf, paste, selout
 from scene import REFS, coded
 
 W, H = 960, 540
@@ -48,6 +48,16 @@ SKY = ('#0b0a1c', '#1c1230', '#43183a', '#86263a', '#cf4a34', '#f59a4e')
 HAZE = hexf('#8a2c3c')
 CLAWS = ((47, 94), (73, 94))  # where the blades leave his fist, on the capture
 BLADE = ('#1f8fd0', '#7fe4ff', '#f2ffff')
+# The approved picture's colours (title-v2.png's), frozen: a retouch moves its own pixels alone.
+PAL = '''
+010102 020204 030306 040307 060509 090816 0a080c 0b0919 0c0911 0c0a1c 0e0b1d 0f0d0d 100c20 110c15
+121317 130d22 141111 160f25 161518 180f1a 18181c 182146 1b1129 1b1b1f 1d1e24 1e1714 1e3181 1f2e60
+1f8fd0 20131f 22152e 221e1e 222228 233ca6 27282f 281f18 2a1426 2c1832 2d2e37 2f2821 333542 35150d
+36162b 381d36 383028 3a3737 3a3e50 3a4b8a 3c4562 3e5cbb 411a2e 434042 482239 4b3b2e 4d4a52 4d5267
+501e2f 551e10 5a253e 5c5e73 5f4939 602530 6c5856 6e2839 6f6d7f 7c2e32 7f3543 7fe4ff 886a65 8d8eba
+905f41 927d86 953938 9f3e44 af7553 b2948a b84b41 bdf2fd ca8b5f cab0a9 d89a70 d95f48 eea96d f2c098
+f2ffff fb7d53 ffb060 ffd27a
+'''.split()
 
 
 def soft(c, m, col, a):
@@ -91,6 +101,40 @@ def moon(c, mx, my, r, rnd):
     c += hexf('#e8a088') * (0.14 * np.exp(-(np.clip(d - 1, 0, 9) / 0.5) ** 2) * ~disc)[..., None]
 
 
+def collar(b, X, Y):
+    """His collar, a thick stiff cloth standing from the shoulders and flaring behind his head (the
+    user's second pass approved, 2026-12-21, but for this: it read as two flat wings). Its inside
+    faces us, pleated, lit red from below; its border rolls outward, its outer face in the dark; the
+    fold between them and the cut along the top catch the light. (X, Y): his units, the shoulders at
+    27. Returns its mask."""
+    out = np.zeros(X.shape, bool)
+    for s in (-1, 1):
+        t = np.clip((30 - Y) / 26, 0, 1)
+        inner, outer = 5 + 14 * t ** 2.8, 21 + 3 * t + 10 * t ** 2.2
+        p = (s * X - inner) / (outer - inner)  # 0 at the neck, 1 at the outer edge
+        q = np.clip(p, 0, 1)
+        brim = 5.5 - 5.5 * q ** 1.3 + 2.2 * np.sin(np.pi * q)  # the top, dipping, up to the point
+        plates = (np.hypot((X - s * 23) / 15, (Y - 32 - s * (X - s * 23) * 0.25) / 6.5) < 1) & (Y >= 25) | (np.abs(X) < 13) & (Y >= 27)
+        m = (p > 0) & (p < 1) & (Y > brim) & (Y < 30) & ~plates
+        roll = 0.80 - 0.10 * t  # where it folds over
+        pleat = np.sin(q / roll * np.pi * 4.5 + 0.8 * t)
+        light = 0.62 - 0.34 * t + 0.17 * pleat * (0.4 + 0.6 * t)
+        light *= np.clip(0.30 + q * 2.6, 0, 1)  # his head's and neck's shade
+        light *= np.clip((30 - Y) / 5, 0.35, 1)  # the crease at its root, on the shoulders
+        light -= 0.16 * np.exp(-((q - roll) / 0.05) ** 2) * (q < roll)
+        inside = ramp(np.clip(light, 0, 1), ('#16081a', '#4e1628', '#9c3432', '#e06a44'))
+        back = ramp(np.clip(0.42 - 0.35 * (q - roll) / (1 - roll) - 0.15 * t, 0, 1), ('#200a1c', '#3a1428', '#742634'))
+        b[m] = np.where((q < roll)[..., None], inside, back)[m]
+        fold = m & (np.abs((q - roll) * (outer - inner)) < 0.22)
+        b[fold] = ramp(np.clip(0.9 - 0.4 * t, 0, 1), ('#6a2030', '#c04c38', '#ff9a66'))[fold]
+        lip = m & (Y - brim < 0.9)  # the cloth's thickness along the top
+        b[lip] = ramp(np.clip(0.75 - 0.5 * (Y - brim) / 0.9 - 0.3 * (q > roll), 0, 1), ('#4e1628', '#a83c34', '#e87850'))[lip]
+        out |= m
+        under = plates & (np.abs(s * X - 20) < 9) & (Y < 28)  # its shade on the plate it stands on
+        b[under] *= 0.7
+    return out
+
+
 def dictator(c):
     """His head and shoulders sunk into the haze, lit red from below by the burning horizon: the
     crown lost in the night, the eyes two sparks in black sockets (second pass, 2026-12-21: he read
@@ -107,6 +151,8 @@ def dictator(c):
     lum = (b @ np.array([0.3, 0.59, 0.11]))[..., None]
     up = np.clip((y - 130) / 200, 0, 1)[..., None]
     b = np.where(body[..., None], (hexf('#1a0a1c') + lum * fire * (0.35 + 0.75 * up)), b)
+    body &= Y >= 25  # dictator_hd.py's own collar goes: flat at this size
+    body |= collar(b, X, Y)
     rx, ry = 11.4 * S, 12.9 * S
     hd = king.Head(x, y, CX, hy, rx, ry)
     HX, HY, F = hd.X, hd.Y, hd.F
@@ -462,29 +508,38 @@ def embers(c, cover, rnd):
             c[ey, ex] = c[ey, ex] * (1 - k) + hexf('#ffb060') * k
 
 
-def cut(c, cover, keep):
-    """The canvas in 88 colours. The heroes count four times in the palette's choice (the sky's wide
-    gradients would take it all) and are dithered less."""
+def cut(c, cover):
+    """The canvas in PAL's colours, the heroes dithered less than the sky."""
     y, x = grid(H, W)
-    rgb8 = (c * 255 + 0.5).astype(np.uint8)
-    pts = np.concatenate([rgb8.reshape(-1, 3)] + [rgb8[cover]] * 4)
-    pts = pts[:len(pts) // 1000 * 1000].reshape(1000, -1, 3)
-    n = PALETTE - len(keep)
-    q = Image.fromarray(pts).quantize(colors=n, method=Image.Quantize.MEDIANCUT, kmeans=3, dither=Image.Dither.NONE)
-    pal = np.array(q.getpalette()[:3 * n], dtype=float).reshape(-1, 3)
-    pal = np.unique(np.vstack([pal] + [hexf(k)[None] * 255 for k in keep]), axis=0).round()
+    pal = np.array([hexf('#' + p) for p in PAL]) * 255
     src = c * 255 + (B4[y.astype(int) & 3, x.astype(int) & 3] * np.where(cover, 5, 11))[..., None]
+    d = np.stack([((src - p) ** 2 * np.array([0.9, 1.77, 0.33])).sum(-1) for p in pal])
+    return Image.fromarray(pal[d.argmin(0)].round().astype(np.uint8))
+
+
+def few(c, n, keep=('#4e3a48', '#6e5a62', '#92786f', '#b0937f')):
+    """The canvas in n colours of its own, dithered: the scenery alone, shown dimmed. `keep`: the
+    moon's greys, too few pixels for the median cut."""
+    n -= len(keep)
+    y, x = grid(H, W)
+    q = Image.fromarray((c * 255 + 0.5).astype(np.uint8)).quantize(colors=n, method=Image.Quantize.MEDIANCUT, kmeans=3, dither=Image.Dither.NONE)
+    pal = np.unique(np.vstack([np.array(q.getpalette()[:3 * n], dtype=float).reshape(-1, 3)] + [hexf(k)[None] * 255 for k in keep]).round(), axis=0)
+    src = c * 255 + (B4[y.astype(int) & 3, x.astype(int) & 3] * 13)[..., None]
     d = np.stack([((src - p) ** 2 * np.array([0.9, 1.77, 0.33])).sum(-1) for p in pal])
     return Image.fromarray(pal[d.argmin(0)].astype(np.uint8))
 
 
-def title():
+def title(scenery=False):
+    """The key art; `scenery`: its place alone, no hero, no Dictator, no shadow of theirs, everything
+    else where the key art has it, so the opening screen fades into the menus' background (the user,
+    2026-12-21: "un léger fond sur ce thème dans les écrans de menu")."""
     rnd = random.Random(21)
     c = sky(rnd)
     moon(c, 806, 118, 40, rnd)
     towers(c, rnd)
     wreck(c, rnd)
-    dictator(c)
+    if not scenery:
+        dictator(c)
     ground(c, rnd)
     ruins(c, rnd)
     cover = np.zeros((H, W), bool)
@@ -492,6 +547,7 @@ def title():
     def mix(**k):
         return {s: col * w for s, (col, w) in k.items()}
     places = dict(hunter=(382, 468, 0.312), astro=(628, 470, 0.330), ninja=(256, 485, 0.350), xeno=(754, 495, 0.440), marine=(492, 562, 0.435))
+    place = c.copy() if scenery else None  # the figures are still drawn, on c, for the embers they hide
     # Soles first: the shadows lie on the slab before any figure stands on it.
     shapes = []
     for n, (x, foot, s) in places.items():
@@ -520,36 +576,47 @@ def title():
     s = places['marine'][2]
     d = np.hypot(x - mx - 279 * s, y - my - 250 * s)  # the rifle's tip, warm: it does not fire
     c += hexf('#ff7a30') * (0.35 * np.exp(-(d / 4) ** 2))[..., None]
+    if scenery:
+        c = place
     ledge(c, rnd)
     embers(c, cover, rnd)
     c *= (1 - 0.6 * np.clip((y - 500) / 26, 0, 1))[..., None]
-    return cut(np.clip(c, 0, 1), cover, BLADE + (king.PINPRICK, '#ffb060', '#d89a70', '#f2c098'))
+    c = np.clip(c, 0, 1)
+    return few(c, 32) if scenery else cut(c, cover)
 
 
-def export(path):
-    palette, pixels = coded(title())
-    ts = """// Generated by scripts/art/title.py --export: the opening screen's key art, approved by the user on
-// 2026-12-21, TITLE_W x TITLE_H pixels. A palette of #rrggbb colours, then one character a pixel, row
-// by row from the top: the palette's colour at the character's place in MODE_KEYS (../mode-art).
-import type { ModePicture } from '../mode-art';
-
-export const TITLE_W = %d;
-export const TITLE_H = %d;
-export const TITLE: ModePicture = [
-  '%s',
-  '%s',
-];
-""" % (W, H, palette, pixels)
+def write(path, head, name, im):
+    palette, pixels = coded(im)
+    ts = head + "export const %s: ModePicture = [\n  '%s',\n  '%s',\n];\n" % (name, palette, pixels)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w') as f:
         f.write(ts)
     print(path, len(palette) // 6, 'colours', len(gzip.compress(ts.encode(), 9)), 'B gzip')
 
 
+def export(folder):
+    write(os.path.join(folder, 'art.ts'), """// Generated by scripts/art/title.py --export: the opening screen's key art, approved by the user on
+// 2026-12-21, TITLE_W x TITLE_H pixels. A palette of #rrggbb colours, then one character a pixel, row
+// by row from the top: the palette's colour at the character's place in MODE_KEYS (../mode-art).
+import type { ModePicture } from '../mode-art';
+
+export const TITLE_W = %d;
+export const TITLE_H = %d;
+""" % (W, H), 'TITLE', title())
+    write(os.path.join(folder, 'backdrop.ts'), """// Generated by scripts/art/title.py --export: the key art's scenery alone, behind the menus (the user,
+// 2026-12-21), TITLE_W x TITLE_H pixels, coded as TITLE (art.ts).
+import type { ModePicture } from '../mode-art';
+
+""", 'BACKDROP', title(scenery=True))
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['--export']:
-        export(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'demo', 'title', 'art.ts'))
+        export(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'demo', 'title')))
+    elif len(sys.argv) > 1:
+        title().save(sys.argv[1])
     else:
-        out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REFS, 'title-art', 'title-v2.png')
-        title().save(out)
-        print(out)
+        for name, scenery in (('title-v3', False), ('backdrop', True)):
+            out = os.path.join(REFS, 'title-art', name + '.png')
+            title(scenery).save(out)
+            print(out)

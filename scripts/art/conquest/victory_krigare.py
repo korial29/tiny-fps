@@ -12,7 +12,7 @@ spread on the throne's back behind him like a pelt.
   (the intro's captures, conquest-art/hunter_front and hunter_side).
 
 In motion (the user, 2026-12-21: "le hunter bouge son bras avec sa griffe en signe de triomphe";
-actors.py): the chief pumps his claw, PUMP's three poses below the picture's own, the top one, his
+actors.py): the chief pumps his claw, PUMP's poses, the picture's own the top one, his
 chest and head rising with it, all below the belt still; the two guards only breathe, so he keeps
 the eye."""
 import math
@@ -20,10 +20,10 @@ import random
 
 import numpy as np
 
-from .actors import STILL, Actor
+from .actors import STILL, Act, Actor
 from .dictator_hd import ramp
 from .krigare_hd import EYE, EYES, LACQUER_KEEP, MATERIALS, blades, hunter_kinds
-from .realism import Picture, figure, grid, hexf, place, quantise
+from .realism import Picture, grid, hexf, quantise
 from .victory_kit import H, W, backdrop, cast, grade, outline, specks, trace
 
 LIGHT = (480, 0)  # the dusk over the canopy, behind the throne
@@ -32,11 +32,14 @@ GILT = ('#3a2810', '#8a6424', '#d4a64a', '#ffe8a8')
 LIT = dict(front=0.62, tint=(1.0, 0.86, 0.84), rim=0.6)
 SHADE = dict(front=0.5, tint=(0.78, 0.62, 0.64), rim=0.5)
 SEAT = 'victory-art/hunter_seat'
-# The chief's arm coming down, a pose a row (victory-art/tools/pump.py: the seated model's own arm):
-# how far the wrist blades' roots move from the picture's (x, y), how far the forearm turns from its
-# lean there, in degrees, and how far the head sinks, all read off the captures. The blades keep
-# their place on the gauntlet and turn with it, straight.
-PUMP = (((0, 0), 0, 0), ((-6, 7), 11, 1), ((-4, 17), 18, 1.5), ((1, 30), 24, 2))
+# The chief's raised arm and its way down, a pose a row, the first the picture's own
+# (victory-art/tools/pump.py: the seated model's own arm on SEAT's body): how far the wrist blades'
+# roots stand from SEAT's (x, y), how far the forearm turns from its lean there, in degrees, and how far
+# the head sinks, all read off the captures. The blades keep their place on the gauntlet and turn
+# with it, straight. SEAT's own arm is not shown any more: turned over at the shoulder without its
+# blade, it left the body at the ribs (the user, 2026-12-21: "le bras est trop bas").
+PUMP = (((-27, 1), 0, 0), ((-23, 6), 2, 1), ((-18, 14), 8, 1.5), ((-12, 24), 14, 2))
+BELT, SEAM = 182, 461  # below the one and, in the picture's own pose, right of the other he is SEAT's
 ROOM = 40  # figure()'s room round an arm that leaves the seated box
 BREATH = (102, 110)  # the row of each guard's capture, under the ribs, over which a breath moves him
 
@@ -79,11 +82,11 @@ def coat(c, cover):
 
 
 def claw(c, seat, pose):
-    """The chief's wrist blades: from over the raised fist of the picture's own pose (his mask there,
-    `seat`), moved and turned with the forearm in the others."""
+    """The chief's wrist blades: from over the raised fist of SEAT (his mask there,
+    `seat`), moved and turned with the forearm."""
     ys, xs = np.nonzero(seat)
     top = ys.min()
-    (mx, my), turn, _ = PUMP[pose]
+    (mx, my), turn, _ = ((0, 0), 0, 0) if pose is None else PUMP[pose]
     cos, sin = math.cos(math.radians(turn)), math.sin(math.radians(turn))
     turned = lambda x, y: (x * cos - y * sin, x * sin + y * cos)
     tip = xs[ys <= top + 8].mean() + 2
@@ -94,6 +97,16 @@ def claw(c, seat, pose):
 
 
 def victory_krigare(act=STILL):
+    """The picture; `act`: another moment of it (actors.py). Its palette is cut from the scene with the
+    chief's arm as first painted, so the raised shoulder (the user, 2026-12-21) moves no other pixel."""
+    look = {} if act.look is None else act.look
+    if not look:
+        scene(Act(look=look), raised=False)
+    return scene(Act(act.poses, act.firing, look))
+
+
+def scene(act, raised=True):
+    """The picture at the moment `act`; `raised`: the chief's arm from its shoulder, not SEAT's."""
     rnd = random.Random(53)
     bg = backdrop('bg_throne', 2)
     c = grade(bg, sat=1.0, tint=(1.0, 0.82, 0.80), gamma=1.25, vignette=0.6, centre=(480, 120))
@@ -103,13 +116,26 @@ def victory_krigare(act=STILL):
     ch = 252
     at = 480 - round(295 * ch / 509) // 2 + 4, 300 - ch
     pose = act.pose('chief')
-    eyes = 0.225 + PUMP[pose][2] / ch
-    chief = trace(c, cover, 'victory-art/pump%d' % pose if pose else SEAT, *at, ch, False,
-                  hunter_kinds((0.37, 0.08, 0.72, 0.3)), MATERIALS, light=LIGHT, marks=((0.48, eyes, EYE), (0.62, eyes, EYE)),
-                  grow=ROOM if pose else 0, **LIT)
-    outline(c, chief, 0.25)
-    seat = place(figure(SEAT, ch)[2], *at, H, W)
-    claw(c, seat, pose)
+
+    def chief(c, cover, ref, sunk, grow):
+        eyes = 0.225 + sunk / ch
+        body = trace(c, cover, ref, *at, ch, False, hunter_kinds((0.37, 0.08, 0.72, 0.3)), MATERIALS, light=LIGHT,
+                     marks=((0.48, eyes, EYE), (0.62, eyes, EYE)), grow=grow, **LIT)
+        outline(c, body, 0.25)
+        return body
+
+    bare = c.copy()
+    seat = chief(bare, cover.copy(), SEAT, 0, 0)
+    if raised:
+        chief(c, cover, 'victory-art/pump%d' % pose, PUMP[pose][2], ROOM)
+        y, x = grid(H, W)
+        own = (y >= BELT) | ((pose == 0) & (x >= SEAM))
+        c[own] = bare[own]
+        claw(c, seat, pose)
+    else:
+        c[:] = bare
+        cover |= seat
+        claw(c, seat, None)
     cast(c, seat, 300, strength=0.45, length=0.12)  # the raised arm's shadow falls behind him: it stays
     # The band at the front corners, near, cut by the frame.
     # In the shade of the canopy's edge, darker than the chief so he stays the one lit; the right

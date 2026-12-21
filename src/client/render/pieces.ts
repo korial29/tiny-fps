@@ -54,7 +54,7 @@ export const placePieces = (
       gl.bindVertexArray(kept);
       uni('uniform4fv', 'R', [...q, ...t, k]);
       if (b) {
-        // A xenomorph's tail, bent along its frames (mode 5): R[0].x its stretch, R[1] its vertebrae's length and count, the rings of one and how many have a frame at each.
+        // A xeno's tail, bent along its frames (mode 5): R[0].x its stretch, R[1] its vertebrae's length and count, the rings of one and how many have a frame at each.
         uni('uniform1i', 'Sm', 5);
         uni('uniform4fv', 'Sq', b.d);
         uni('uniform4fv', 'R', [b.k, 0, 0, 1, b.z, b.n, b.s, DENSE]);

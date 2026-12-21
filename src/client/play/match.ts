@@ -251,7 +251,7 @@ export const play = (
     bossId,
   );
   const team = (id: number) => s.teams.get(id);
-  /** Survival: a fallen xenomorph's body goes after a while. */
+  /** Survival: a fallen xeno's body goes after a while. */
   const rot = createRot();
   /** The bot view (watch.ts): B looks through a bot's eyes, the next one, then the own again. */
   const botcam = createWatch(screen);

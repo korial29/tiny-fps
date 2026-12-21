@@ -48,7 +48,7 @@ describe("the character screen's paper doll", () => {
     ]);
   });
 
-  it('has no slot for the xenomorph, who wears no armour', () => {
+  it('has no slot for the xeno, who wears no armour', () => {
     expect(dollSlots(ROLE.XENO, XP_RANKS[9], MENU_SHOT)).toBeUndefined();
   });
 

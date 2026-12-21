@@ -203,7 +203,7 @@ export const createLobby = (
   ];
   const look = $<HTMLElement>('.look');
   let rank = $<HTMLElement>('.rk');
-  /** The armour's paper doll over the picture (hud/inventory/): a ranked room's, not the xenomorph's. */
+  /** The armour's paper doll over the picture (hud/inventory/): a ranked room's, not the xeno's. */
   let doll: HTMLElement | undefined;
   /** The profile's XP, read once: a ranked room's screen shows the rank he joins with. */
   const xp = ranked ? loadProfile().xp : 0;

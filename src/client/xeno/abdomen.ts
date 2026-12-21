@@ -1,4 +1,4 @@
-// The xenomorph's abdomen after human anatomy (2026-12-10, the user): the costal margin,
+// The xeno's abdomen after human anatomy (2026-12-10, the user): the costal margin,
 // in chitin on the trunk's skin (hug.ts) under ribs() in body.ts. Its muscles: abs.ts.
 import type { Vec3 } from '../mesh';
 import { MARGIN, MARGIN_END } from './data/body';

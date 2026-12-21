@@ -21,7 +21,7 @@ export const createCombat = (
   voice: (id: number) => number = voiceOf,
   /** A player's BODY: his death cries' voice. */
   bodyOf: (id: number) => number | undefined = () => undefined,
-  /** Whether a player is a xenomorph: its own cries, its acid, its hiss at a tail's charge, its shriek at a dash. */
+  /** Whether a player is a xeno: its own cries, its acid, its hiss at a tail's charge, its shriek at a dash. */
   beast: (id: number) => boolean = () => false,
   /** Whether a player fires the Hunter's harpoon rather than a plasma ball. */
   hunter: (id: number) => boolean = () => false,

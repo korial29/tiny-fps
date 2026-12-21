@@ -1,5 +1,5 @@
 // The camera of a glory kill (the user, 2026-11-16): out of the killer's head, it watches the two
-// from the side, turning slowly round them, while the xenomorph holds and eats its prey or the
+// from the side, turning slowly round them, while the xeno holds and eats its prey or the
 // katana's beheaded foe flies back, then comes back to the eye. Pure, no DOM, unit-tested.
 import { GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
@@ -18,7 +18,7 @@ export const KILLCAM = {
   /** The camera's side angle from behind the killer at the start (rad), and the turn it makes over SPAN. */
   FROM: 1.35,
   SWEEP: 0.6,
-  /** Seconds the turn takes: a xenomorph's lock and the hold after the kill. */
+  /** Seconds the turn takes: a xeno's lock and the hold after the kill. */
   SPAN: GLORY_TICKS / TICK_HZ + 1.1,
   /** Seconds the camera stays after the kill: the head eaten, or the body thrown back. */
   HOLD: 1.1,
@@ -29,7 +29,7 @@ export const KILLCAM = {
 } as const;
 
 /**
- * Whether the xenomorph's vision (grey-blue world, glowing enemies) is on with the kill camera `k`
+ * Whether the xeno's vision (grey-blue world, glowing enemies) is on with the kill camera `k`
  * of the way out: it is its eyes', so out of its head the world and the prey keep their colours
  * (the user, 2026-11-16), from halfway out.
  */

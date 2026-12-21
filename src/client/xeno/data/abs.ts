@@ -1,4 +1,4 @@
-// The xenomorph's abdomen as numbers (abs.ts builds it): heights are the man's rest trunk's, metres
+// The xeno's abdomen as numbers (abs.ts builds it): heights are the man's rest trunk's, metres
 // from the floor (the lofts', TRUNK_X), widths metres over the skin off the middle.
 
 /**

@@ -1,4 +1,4 @@
-// The xenomorph's plates of bone laid on its joints (the user, 2026-12-08, after a reference
+// The xeno's plates of bone laid on its joints (the user, 2026-12-08, after a reference
 // sculpt): plates down the thighs and one over the front of the pelvis. Numbers in data/plates.ts.
 
 import { sub, unit } from '../mesh';

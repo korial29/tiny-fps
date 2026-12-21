@@ -91,7 +91,7 @@ describe('the character screen', () => {
     expect(group('Class')).toHaveLength(rolesOf(HIGHLINE).length);
   });
 
-  it("lays the armour's paper doll over the picture in a ranked room only, none for the xenomorph", async () => {
+  it("lays the armour's paper doll over the picture in a ranked room only, none for the xeno", async () => {
     localStorage.setItem('tiny-fps-profile', JSON.stringify({ xp: 1200 }));
     createLobby(host, HIGHLINE, () => {}, undefined, ROLE.MARINE, false, true);
     await vi.dynamicImportSettled();

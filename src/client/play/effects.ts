@@ -157,7 +157,7 @@ const STRAFE = 0.03;
 const TILT = 0.05;
 /**
  * A wall-run's roll, radians: away from the wall, the head leaning out with the body as the third
- * person's does (gait/wallrun.ts, the user, 2026-12-08: Mirror's Edge's). It settles on a spring
+ * person's does (gait/wallrun.ts, the user, 2026-12-08). It settles on a spring
  * (rad/s, damping) that overshoots a little on the entry. Then per step on the wall the eye's dip
  * (metres) and the roll's pulse toward the foot that lands.
  */
@@ -216,7 +216,7 @@ const STRIKE = [-0.5, 1.5, 1.2];
 const FIST = [-0.3, 0.3, 0.7];
 const KNOCKED = [-1.4, 1.8, 1.6];
 /**
- * A swipe of the xenomorph's claws at its strike (the user, 2026-12-15): the eye's speed down and
+ * A swipe of the xeno's claws at its strike (the user, 2026-12-15): the eye's speed down and
  * the roll's away from the striking side, so that the view dips and rolls after the slash across
  * it. The look's pitch is left alone: the crosshair stays on the aim.
  */

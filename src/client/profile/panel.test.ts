@@ -33,7 +33,7 @@ describe("the preview's rank panel", () => {
     ]);
   });
 
-  it('has the xenomorph nothing to unlock but health and the escort', () => {
+  it('has the xeno nothing to unlock but health and the escort', () => {
     const el = rankPanel(ROLE.XENO, 0);
     expect(rows(el)).toHaveLength(3);
     expect(el.textContent).toContain('nothing to unlock');

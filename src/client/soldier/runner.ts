@@ -71,8 +71,8 @@ export const createRunner = (
   calm = false,
   plain = false,
 ): Runner => {
-  // The gestures standing still are a man's: the xenomorph on all fours makes none (nor as it eats).
-  // On its skeleton (skeletonOf()): the xenomorph's its own, longer armed (the user, 2026-12-08).
+  // The gestures standing still are a man's: the xeno on all fours makes none (nor as it eats).
+  // On its skeleton (skeletonOf()): the xeno's its own, longer armed (the user, 2026-12-08).
   const xeno = look?.role === ROLE.XENO;
   const gait = createGait(calm ? 0 : undefined, skeletonOf(build, xeno), !xeno);
   gait.stance = plain ? undefined : stanceOf(p.id, look);

@@ -266,7 +266,7 @@ describe('tinyFps, the match through the socket', () => {
     expect(sent.at(-1)).toBeInstanceOf(ArrayBuffer);
   });
 
-  it('shows a space helmet’s visor round the astronaut’s view on the moon, and none round the xenomorph’s', () => {
+  it('shows a space helmet’s visor round the astronaut’s view on the moon, and none round the xeno’s', () => {
     text({ t: 'roster', you: 0, players: roster, map: 'tranquility', host: 0 });
     snap();
     frames();

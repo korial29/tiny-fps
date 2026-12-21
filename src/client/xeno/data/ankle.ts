@@ -1,4 +1,4 @@
-// The xenomorph's ankle as numbers (ankle.ts sweeps it): metres in the foot joint's rest frame,
+// The xeno's ankle as numbers (ankle.ts sweeps it): metres in the foot joint's rest frame,
 // from the ankle (y up, z back; the metatarsal runs forward along -z at rest, down when it stands).
 //
 // The eleventh pass (the user, 2026-12-08: the shin and the metatarsal met as two straight rods at

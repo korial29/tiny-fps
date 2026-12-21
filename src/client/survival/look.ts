@@ -121,7 +121,7 @@ export const setWave = (n: number): void => {
 export const waveOf = (): number => wave;
 
 /**
- * The classes a person may pick on the map: in survival the xenomorph is the bots' alone. With
+ * The classes a person may pick on the map: in survival the xeno is the bots' alone. With
  * `lock`, the one class he plays.
  */
 export const offered = (def: WorldDef, lock?: number): number[] => {
@@ -130,12 +130,12 @@ export const offered = (def: WorldDef, lock?: number): number[] => {
     return all;
   }
   // Locked (TinyFpsOptions.lockRole): the one class, as the map plays it (the moon's astronaut), or
-  // the map's default where the mode keeps the class out (the xenomorph in survival).
+  // the map's default where the mode keeps the class out (the xeno in survival).
   const own = roleOf(lock, def);
   return [all.includes(own) ? own : all[0]];
 };
 
-/** A team's CSS colour: in survival white for the humans, red for the xenomorphs, in deathmatch the player's own. */
+/** A team's CSS colour: in survival white for the humans, red for the xenos, in deathmatch the player's own. */
 export const teamColor = (team: number): string =>
   mode === 'deathmatch'
     ? team >= FFA

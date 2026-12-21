@@ -6,7 +6,7 @@ import { ROLE } from '../../shared/kit';
 import type { GameMode } from '../../shared/mode';
 import type { Mission } from './types';
 
-/** The three factions; the xenomorph is none (it only raids). Also the playable classes. */
+/** The three factions; the xeno is none (it only raids). Also the playable classes. */
 export const FACTIONS: readonly number[] = [ROLE.MARINE, ROLE.NINJA, ROLE.HUNTER];
 
 /** Each faction's name by its class (the user, 2026-12-16). */

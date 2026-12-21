@@ -1,5 +1,5 @@
 // The sounds of the glory kills (the user, 2026-11-17), cued on the ticks of the lock as the
-// killer counts them, so they fall with what is drawn (feast.ts): the xenomorph landing on its prey,
+// killer counts them, so they fall with what is drawn (feast.ts): the xeno landing on its prey,
 // his cries, its claws, its hiss, its bite and its chewing; the katana's cut biting, his cry, his knee
 // on the roof, his panting, the blade coming round; the fists' bound in, the punch in his belly, his
 // knee, his panting, the hand on his head, the effort and the whoosh of the punch down. After the
@@ -26,7 +26,7 @@ export type Cue = [
   voiced?: boolean,
 ];
 
-/** The xenomorph's, over GLORY_TICKS: on him at 18, its head back from 46, the bite home at 114. */
+/** The xeno's, over GLORY_TICKS: on him at 18, its head back from 46, the bite home at 114. */
 export const FEAST_CUES: Cue[] = [
   [18, SOUND.TACKLE, 1, 0.9, 0.8],
   [19, SOUND.PAIN, 1, 1, 1.2, 0, 0, true],
@@ -117,7 +117,7 @@ export const createGloryFx = (
         const foe = players.find(q => q.id === p.foe);
         const was = kills.get(p.id);
         const exec = p.exec === EXEC.KILLER;
-        // The killer: the swordsman, or the xenomorph on one who is not.
+        // The killer: the swordsman, or the xeno on one who is not.
         if (p.lock && foe && (exec || (!p.exec && xeno(p.id) && !xeno(foe.id)))) {
           const k: Kill = {
             lock: p.lock,

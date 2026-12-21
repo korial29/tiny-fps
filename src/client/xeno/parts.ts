@@ -28,7 +28,7 @@ const TUBES_Y = 0.095;
 /** A rigid piece made at the origin of its joint's frame, then only placed (store.ts). */
 export type Make = (o: Out, at: Vec3, q: Quat) => void;
 /**
- * A rigid piece of the xenomorph at a level of detail: its key in the store (all its vertices
+ * A rigid piece of the xeno at a level of detail: its key in the store (all its vertices
  * depend on), how it is made, and whether it is `thin`, too fine for a shadow: left out of the
  * depth passes.
  */
@@ -51,7 +51,7 @@ export const shell = (o: Out, from: number) => {
 const lifted = (q: Quat) => mul(q, axis([1, 0, 0], LIFT));
 /** The head joint at `a` turned `q`, moved NECK along its frame: where the head's pieces hang from. */
 const raised = (a: Vec3, q: Quat) => turn(q, NECK as Vec3).map((v, i) => a[i] + v) as Vec3;
-/** The xenomorph's rigid pieces at `lod`, in PART's order; render.ts makes them all at the map's load. */
+/** The xeno's rigid pieces at `lod`, in PART's order; render.ts makes them all at the map's load. */
 export const partsOf = (lod: number): Part[] =>
   (parts[lod] ??= (
     [

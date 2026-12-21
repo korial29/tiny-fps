@@ -1,4 +1,4 @@
-// The xenomorph's ankle: one loft swept round the bend from the shin's skin into the metatarsal,
+// The xeno's ankle: one loft swept round the bend from the shin's skin into the metatarsal,
 // baked into the skin (shape() in skin/shape/build.ts) so the shader bends it with the ankle.
 import type { Vec3 } from '../mesh';
 import { JOINT as J, REST, XENO_SHIN, rest, solve } from '../rig';
@@ -77,7 +77,7 @@ export const archBack = (t: number): Vec3 => {
  * Both ankles at a level of detail, the right's first: the shin's ring at ANKLE_FROM, exactly as
  * the leg's loft makes it, swept round a quarter circle of ANKLE_R (its front the corner's side,
  * its back round the heel) and on along the metatarsal's top. Each ring hangs on the shin and the
- * foot, the foot's share eased in along the bend. Built on the xenomorph's rest skeleton, then
+ * foot, the foot's share eased in along the bend. Built on the xeno's rest skeleton, then
  * carried back onto the man's rest mesh, as the skin is built (retarget() takes it on).
  */
 export const ankleOf = (lod: number): Baked[] => (ankles[lod] ??= [1, -1].map(m => sweep(lod, m)));
@@ -130,7 +130,7 @@ const fine = (all: number[][]) =>
   all.flatMap((r, i) => (i ? [r.map((v, k) => (v + all[i - 1][k]) / 2), r] : [r]));
 
 /**
- * A point of the xenomorph's rest skeleton back on the man's rest mesh: where retarget() (skin/
+ * A point of the xeno's rest skeleton back on the man's rest mesh: where retarget() (skin/
  * pose.ts) takes it to `p` on the shin's and the foot's scales about their joints, mixed by `w`.
  */
 const back = (p: Vec3, man: Vec3[], xeno: Vec3[], a: number, b: number, w: number): Vec3 =>

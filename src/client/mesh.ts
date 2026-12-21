@@ -57,7 +57,7 @@ export const WALNUT = -0.45;
  */
 export const GLOSS = -1.12;
 /**
- * A glossy shell in colours of its own (the xenomorph's mottled dome, its lips and cheek folds, 2026-12-08, the user: head
+ * A glossy shell in colours of its own (the xeno's mottled dome, its lips and cheek folds, 2026-12-08, the user: head
  * reshaped after a reference sculpt): within GLOSS's band of the fragment shader, so it keeps the
  * clear coat and the sharp highlight, but out of the vertex shader's narrower one, where a player's
  * GLOSS pieces all take the livery's one colour.
@@ -106,7 +106,7 @@ export const SKIN_LAYER = -1.06;
 export const HAND_MARK = 50;
 export const HAND_GRAIN = [0.3, 0.2, 0.14];
 /**
- * The xenomorph's chitin (the user, 2026-11-16: a texture), on its rest place: a shell of small
+ * The xeno's chitin (the user, 2026-11-16: a texture), on its rest place: a shell of small
  * plates with fine seams, a grain, a mottled tone and a wet gloss that varies over it. Its rigid
  * pieces and its skin; not its tail, drawn in the world's frame each frame (it would swim on it).
  * Within SHINE's band of the shader (0.1 round it): it takes polished metal's sky reflection, a

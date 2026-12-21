@@ -53,7 +53,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     ctl.pitch,
     dt,
   );
-  // A glory kill of the own player's is watched from outside (killcam.ts): the xenomorph's lock
+  // A glory kill of the own player's is watched from outside (killcam.ts): the xeno's lock
   // on its prey, then the kill a moment longer, the katana's too (the user, 2026-11-16).
   const victim =
     me && !driving
@@ -64,7 +64,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
         )
       : undefined;
   // A glory kill he suffers is watched from outside too, for its whole length (victim/victim.ts,
-  // the user 2026-12-12): a zombie is of the xenomorphs' side whatever class it wears. A crawler's
+  // the user 2026-12-12): a zombie is of the xenos' side whatever class it wears. A crawler's
   // latch has its own camera, from its first frame to his respawn (victim/death.ts).
   const killer = driving ? undefined : killerOf(me, others, id => beast(id) || !!kindOf(id));
   const suffered = victimShot(me, killer);
@@ -101,7 +101,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     : watch.k
       ? watch.at
       : [shot.at[0] + tilt[0], shot.at[1] + tilt[1], shot.at[2] + tilt[2]];
-  // On a wall the xenomorph's view turns over onto it, its floor (crawl.ts).
+  // On a wall the xeno's view turns over onto it, its floor (crawl.ts).
   crawl.update(me, dt);
   const [turned, tilted, roll] = crawl.view(
     ctl.yaw + (body.spun() + fx.yaw) * (1 - k),

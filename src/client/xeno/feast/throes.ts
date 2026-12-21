@@ -1,4 +1,4 @@
-// The xenomorph's prey as a body under a weight, laid over clutched(): he staggers as it lands on
+// The xeno's prey as a body under a weight, laid over clutched(): he staggers as it lands on
 // him, his back arches and is wrenched with each of its pulls, his knees give and catch him, his arms
 // push one after the other and tire.
 import { basis } from '../../mesh';

@@ -34,9 +34,9 @@ export const hand = (
   lite = false,
   /** The marine's: lit buttons on the strap round the wrist (WRIST_LIGHTS). */
   lights = false,
-  /** The xenomorph's claws on the fingertips (Grip). */
+  /** The xeno's claws on the fingertips (Grip). */
   claws: Claws = false,
-  /** Its size: the xenomorph's grows from the wrist over 4 cm, hers is smaller (hands()). */
+  /** Its size: the xeno's grows from the wrist over 4 cm, hers is smaller (hands()). */
   grow = 1,
   /** How far the fingers fan out, times an open hand's (phalanges()). */
   spread = 1,

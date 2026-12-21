@@ -1,4 +1,4 @@
-// The xenomorph's body as numbers (body.ts builds it): metres in each joint's frame unless said.
+// The xeno's body as numbers (body.ts builds it): metres in each joint's frame unless said.
 import { CHITIN_X } from './common';
 
 /** Bone: its claws and teeth, nothing else. */

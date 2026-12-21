@@ -117,7 +117,7 @@ export const SLIDE_NOSE = 0.5;
 /**
  * Where a one-handed gun goes in a slide, from its usual hold (metres right, up, ahead in the
  * view): down to the lower right by the lead knee, as the reference's right hand (the user,
- * 2026-12-08, Mirror's Edge's slide).
+ * 2026-12-08, a slide).
  */
 export const SLIDE_HOLD = [0.02, -0.04, 0.02];
 /**

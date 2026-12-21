@@ -81,7 +81,7 @@ export const createCues = (
       }
       return;
     }
-    // The xenomorph screeches, never speaks, and its blood sizzles where it was hit.
+    // The xeno screeches, never speaks, and its blood sizzles where it was hit.
     if (beast(id)) {
       audio.play(died ? SOUND.XENO_DEATH : SOUND.XENO_PAIN, at, at ? -0.9 : OWN_CRY_DB, r);
       audio.play(SOUND.ACID, at, at ? -4.4 : -6.9, r);

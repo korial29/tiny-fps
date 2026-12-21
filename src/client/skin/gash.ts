@@ -1,4 +1,4 @@
-// The xenomorph's skin less a limb a shot burst (PlayerState.lost, limbs.ts). Its lofts are not
+// The xeno's skin less a limb a shot burst (PlayerState.lost, limbs.ts). Its lofts are not
 // labelled as the man's: its head is the trunk's loft run up into the dome (PROFILE), so each
 // triangle is labelled here by the limb its corners hang on most. No DOM.
 import { LIMB } from '../../shared/types';
@@ -24,12 +24,12 @@ export const sorted = (s: Skin): Skin => {
   return { ...s, l };
 };
 
-/** The xenomorph's skin at a level of detail without the LIMB `limb`, then the limb alone, as cut()'s. Built once. */
+/** The xeno's skin at a level of detail without the LIMB `limb`, then the limb alone, as cut()'s. Built once. */
 export const gash = (lod: number, limb: number) =>
   // After the two builds' cuts in `parts`.
   (parts[(lod + 8) * 8 + limb] ??= sever(sorted(beast(lod)), limb));
 
 const husks: Skin[] = [];
-/** The xenomorph's skin at a level of detail without its head and four limbs, as trunk()'s. Built once. */
+/** The xeno's skin at a level of detail without its head and four limbs, as trunk()'s. Built once. */
 export const husk = (lod: number) =>
   (husks[lod] ??= SHRED.reduce((s, limb) => sever(s, limb)[0], sorted(beast(lod))));

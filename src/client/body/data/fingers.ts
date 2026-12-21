@@ -13,7 +13,7 @@ export const TOWARD = [
 
 /** Finger thicknesses against FINGER_R, index to little: the little finger is thinner. */
 export const THICK = [1, 1.02, 0.95, 0.82];
-/** The xenomorph's, as the fingers were before the man's were reworked (2026-11-17): its hand was tuned on them. */
+/** The xeno's, as the fingers were before the man's were reworked (2026-11-17): its hand was tuned on them. */
 export const THICK_X = [1, 1, 0.96, 0.86];
 export const LENGTH_X = [1, 1.1, 1, 0.82];
 /** Finger lengths against 4 cm, index to little. */
@@ -44,21 +44,21 @@ export const THUMB: [Vec3, Vec3][] = [
 ];
 /** The woman's hand to the man's, about the wrist (SCALE in skin.ts has her glove's). */
 export const HAND_F = 0.92;
-/** The xenomorph's hands against the man's, about the wrist (the user, 2026-12-09: normal hands; 1.3 before). */
+/** The xeno's hands against the man's, about the wrist (the user, 2026-12-09: normal hands; 1.3 before). */
 export const CLAW_HAND = 1;
 
 /** Sides around a finger (6 until the user, 2026-11-09: more detail on the hands). */
 export const FINGER_SIDES = 10;
 
-/** The xenomorph's fingers against a man's (the user, 2026-12-09: human fingers; 1.28 before, long). */
+/** The xeno's fingers against a man's (the user, 2026-12-09: human fingers; 1.28 before, long). */
 export const LANK = 1;
 /**
- * The curl the xenomorph's fingers close to at most: 0.6 with its short nails (the user,
+ * The curl the xeno's fingers close to at most: 0.6 with its short nails (the user,
  * 2026-12-09: the hands closing naturally; 0.35 before, its long claws through its palm).
  */
 export const RAKE = 0.6;
 /**
- * How far each of the xenomorph's claws reaches past the root of its last phalanx, metres (the
+ * How far each of the xeno's claws reaches past the root of its last phalanx, metres (the
  * user, 2026-12-09: short, very sharp nails, not claws; 0.042 before).
  */
 export const CLAW_L = 0.03;

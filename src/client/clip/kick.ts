@@ -1,4 +1,4 @@
-// The wall jump (a jump off a wall-run, physics/wall.ts) in the style of Mirror's Edge's side
+// The wall jump (a jump off a wall-run, physics/wall.ts) in the style of a free runner's side
 // wall-run jump (the user, 2026-12-08), in seconds from the kick, radians and metres. Rows as the
 // jump's (data.ts LEAP_W), for a wall on the right (the left is its mirror): the right leg, planted
 // on the wall, extends hard, the hips push off first, the chest turns away from the wall, then the

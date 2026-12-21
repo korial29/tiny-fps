@@ -1,4 +1,4 @@
-// The xenomorph's shoulder spurs as numbers (peak.ts builds them).
+// The xeno's shoulder spurs as numbers (peak.ts builds them).
 import type { Vec3 } from '../../mesh';
 
 /**

@@ -1,4 +1,4 @@
-// The xenomorph's bent tail as numbers (bend.ts sweeps it).
+// The xeno's bent tail as numbers (bend.ts sweeps it).
 
 /** The vertebrae from the root with a frame at each ring (bent()): there the curve turns hardest. */
 export const DENSE = 2;

@@ -102,7 +102,7 @@ describe('a death by a crawler, watched by its victim', () => {
     expect(Math.hypot(s.at[0] - BODY[0], s.at[2] - 3)).toBeLessThan(WIDE.BACK + 0.6);
   });
 
-  it('holds on the last of a zombie put down and gone, a plain xenomorph since', () => {
+  it('holds on the last of a zombie put down and gone, a plain xeno since', () => {
     const { latch, frames, middles, shots } = story();
     latch();
     frames(60, DOWN, []);

@@ -49,7 +49,7 @@ const sprites: Uint8Array[] = [];
 /**
  * Frame `n`'s pixels, FW by FH palette indices, row by row; built once. `fem` (LOOK.WOMAN) is the
  * woman's face: the same frames, a bob over the scalp and down the cheeks, a narrower jaw, lashes,
- * lips; LOOK.XENO the xenomorph's head (beast()).
+ * lips; LOOK.XENO the xeno's head (beast()).
  */
 export const sprite = (n: number, fem = 0): Uint8Array => {
   const key = n + FRAMES * fem;

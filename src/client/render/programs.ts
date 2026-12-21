@@ -9,7 +9,7 @@ import type { FlatMaterial } from './detail/flat';
 
 /**
  * The flags of a program's twins (Programs.use): each one a twin of a variant is linked with,
- * cached per variant and per set of flags. VISION: a xenomorph's or the Hunter's vision (VISION in
+ * cached per variant and per set of flags. VISION: a xeno's or the Hunter's vision (VISION in
  * FRAG). PIXEL: the pixel-art mode, its code handed in by the mode's chunk (Programs.pix) and put at
  * the shaders' PIXEL_LIGHT and PIXEL_OUT (shader/pieces.ts).
  */
@@ -94,7 +94,7 @@ export const createPrograms = (
   /** The scene program in use, the values given to the scene's uniforms by name (setter, arguments). */
   let live: Variant | undefined;
   /**
-   * The frame's flags. VISION: a frame in a xenomorph's or the Hunter's vision, where the map and
+   * The frame's flags. VISION: a frame in a xeno's or the Hunter's vision, where the map and
    * the runners are drawn with the programs that have its code, made the first time, and the rest
    * of the time with the ones that do not.
    */

@@ -203,7 +203,7 @@ describe('the ninja', () => {
     expect(far.length * 2).toBeLessThan(near.length);
   });
 
-  it('draws the xenomorph far away under 11 000 vertices and a quarter of its near ones (the user, 2026-11-16: lags)', () => {
+  it('draws the xeno far away under 11 000 vertices and a quarter of its near ones (the user, 2026-11-16: lags)', () => {
     const r = hold({}, 5);
     r.look = { role: ROLE.XENO };
     const [far, near] = [[], []] as number[][];

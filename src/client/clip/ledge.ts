@@ -1,4 +1,4 @@
-// The ledge's grab, hang and climb (MODE.HANG, MODE.CLIMB; the user, 2026-12-08: Mirror's Edge's,
+// The ledge's grab, hang and climb (MODE.HANG, MODE.CLIMB; the user, 2026-12-08:
 // first person): both arms thrown up onto the top, the left hand a beat before the right, the legs
 // swung in under the body and the feet onto the wall, the weight taken with a dip that settles;
 // a hang that breathes, sways and shifts its feet; then the climb, a pull-up with the chest to the
@@ -211,7 +211,7 @@ export const ROLL_MAX = 1.5;
 /**
  * First person, the hand's pitch on the top, radians down (negative: up): the heel of the palm on
  * the lip, the hand tipped up on it, its back to the eye and the fingers pointing ahead up the
- * view, as Mirror's Edge draws its hands on a ledge (the user, 2026-12-08). The eye is a few
+ * view, as a free runner's hands show on a ledge (the user, 2026-12-08). The eye is a few
  * centimetres over the hands: a hand lying flat on the top showed only its knuckles, the fingers
  * end-on, and they show from about 35 degrees up.
  */

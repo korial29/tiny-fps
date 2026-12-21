@@ -1,4 +1,4 @@
-// The classes' models (the ninja's, the xenomorph's and the Hunter's pieces built once, and the
+// The classes' models (the ninja's, the xeno's and the Hunter's pieces built once, and the
 // code that poses them each frame) come in a chunk of their own (classes.ts), loaded on demand
 // right after the menu's first picture: the page's first paint does without them (the user,
 // 2026-12-07). The code in the entry reaches them

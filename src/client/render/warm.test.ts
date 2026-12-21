@@ -11,7 +11,7 @@ import * as store from './store';
 import type { Pieces } from './store';
 
 describe('the load warm-up', () => {
-  it('builds the xenomorph’s stumps and its straight tail, so its first kill does not stall', () => {
+  it('builds the xeno’s stumps and its straight tail, so its first kill does not stall', () => {
     const slot = (lod: number, limb: number) => parts[(lod + 8) * 8 + limb];
     expect(slot(1, LIMB.HEAD)).toBeUndefined();
     warmSteps().forEach(through);

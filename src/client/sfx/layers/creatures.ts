@@ -1,6 +1,6 @@
 import type { Voice } from '../synth';
 
-/** LAYERS from AMMO to HER_GROAN: the pickups, the strike and the xenomorph. */
+/** LAYERS from AMMO to HER_GROAN: the pickups, the strike and the xeno. */
 export const CREATURES: Voice[][] = [
   // AMMO: two clacks of metal, and a square blip that steps up a fifth.
   [

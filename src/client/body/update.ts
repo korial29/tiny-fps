@@ -109,7 +109,7 @@ export const updateOf =
       // the pistol is still in the bag.
       gun: +(!stowed(p) && (now === 0 || now >= 2)),
       blade: +(!!p.wield && !p.down && p.mode != MODE.SWIM),
-      // A glory kill's hold (room.ts feast()): the xenomorph's, with no blade in it.
+      // A glory kill's hold (room.ts feast()): the xeno's, with no blade in it.
       feast: +(st.xeno && !!p.lock && !p.down),
       swim: +(p.mode == MODE.SWIM),
     };

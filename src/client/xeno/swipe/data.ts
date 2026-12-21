@@ -1,4 +1,4 @@
-// The xenomorph's claw swipe (BLOW.CLAW_L, CLAW_R) as numbers: a feral predator's slash, not a
+// The xeno's claw swipe (BLOW.CLAW_L, CLAW_R) as numbers: a feral predator's slash, not a
 // punch (the user, 2026-12-15: "des mouvements animaux et sauvages"). swipe.ts poses the third
 // person with them, view.ts the own view. Times are seconds from the swing's first tick; the
 // strike lands at 5 ticks of 14 (PUNCHES' CLAW, 60 Hz): 0.083 s. Visual only.

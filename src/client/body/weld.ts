@@ -129,7 +129,7 @@ export const weld = (
       sum.set(x, add(sum.get(x) ?? [0, 0, 0], n));
     }
   }
-  // The xenomorph's (the user, 2026-11-17: a seam where its fingers leave the palm): a root's
+  // The xeno's (the user, 2026-11-17: a seam where its fingers leave the palm): a root's
   // vertex takes the very normal its finger's tube gives it (tube()), so the light does not break
   // across the joint.
   // A spread hand's too (the user, 2026-11-23: a sharp line across the index's root): its

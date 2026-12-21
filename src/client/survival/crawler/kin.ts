@@ -25,7 +25,7 @@ export const kindOf = (id: number): number => kinds.get(id) ?? 0;
 
 /**
  * Whether the player `id` prints its feet into the soil: not a crawler, whose long thin legs leave
- * no mark (the user, 2026-12-12: no footprints). It still treads with a xenomorph's soft steps.
+ * no mark (the user, 2026-12-12: no footprints). It still treads with a xeno's soft steps.
  */
 export const printsFeet = (id: number): boolean => kindOf(id) !== KIND.CRAWLER;
 

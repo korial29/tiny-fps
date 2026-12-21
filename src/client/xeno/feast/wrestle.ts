@@ -1,4 +1,4 @@
-// What the xenomorph and its prey do to each other in its glory kill, on the lock's ticks `e` and the
+// What the xeno and its prey do to each other in its glory kill, on the lock's ticks `e` and the
 // kill's `v` (fateOf()): both are drawn from the same pulls and shoves, so one's moves the other.
 import { clamp, ease } from './helpers';
 import { swell } from './flex';

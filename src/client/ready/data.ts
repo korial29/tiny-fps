@@ -255,7 +255,7 @@ export const CLAWS_READY: Guard = {
   drop: [0.05, 0.1],
 };
 
-/** The xenomorph's coil over its prowl (coil.ts): the bends of the spine, the chest, the neck and the head, the wrists', and the
+/** The xeno's coil over its prowl (coil.ts): the bends of the spine, the chest, the neck and the head, the wrists', and the
  * heels' unrest over the balls of its feet: how far, its pace, and how far a settle drops them; the turn of a foot a bump throws it over. */
 export const COIL = {
   bends: [-0.2, -0.26, 0.2, 0.06],

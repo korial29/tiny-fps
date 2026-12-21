@@ -87,7 +87,7 @@ export const retarget = (s: Skin, build: number): Skin => {
   const n = s.w.length;
   const v = s.v.slice();
   const [from, to] = [BINDS[0], BINDS[build]];
-  // The xenomorph's (SKELETON.XENO) only stretched onto its longer arms: no bust, no hips.
+  // The xeno's (SKELETON.XENO) only stretched onto its longer arms: no bust, no hips.
   const xeno = build == SKELETON.XENO;
   const scale = xeno ? SCALE_X : SCALE;
   const ARMS: number[] = [J.ARM_L, J.FOREARM_L, J.HAND_L, J.ARM_R, J.FOREARM_R, J.HAND_R];
@@ -97,7 +97,7 @@ export const retarget = (s: Skin, build: number): Skin => {
     const [a, b, w] = [s.j[2 * i], s.j[2 * i + 1], s.w[i]];
     return [0, 1, 2].map(r => scale[a][r] * (1 - w) + scale[b][r] * w);
   };
-  // Where joint `j` carries coordinate `r` of `p`. The xenomorph's skin bound to the neck above its
+  // Where joint `j` carries coordinate `r` of `p`. The xeno's skin bound to the neck above its
   // head joint (the skull's base, up to 0.125 m higher) goes up as the head's own (HEAD_SHRINK,
   // 2026-12-09), or it stood out of the smaller dome.
   const neckTop = from[J.HEAD][1] - from[J.NECK][1];
@@ -149,7 +149,7 @@ export const retarget = (s: Skin, build: number): Skin => {
     }
   }
   normals(s, v);
-  // The xenomorph's deltoids grown out of its skin where they finally meet it, then their normals anew.
+  // The xeno's deltoids grown out of its skin where they finally meet it, then their normals anew.
   if (xeno && s.d) {
     graft(v, s.j, s.w, s.d);
     normals(s, v);
@@ -199,7 +199,7 @@ export const generate = (lod: number, build: number, xeno = false, pit = false):
   eyes(sex(fem).eyes);
   try {
     const s = shape(lod, xeno, pit);
-    // On its skeleton (skeletonOf()): the xenomorph's its own, whatever its build.
+    // On its skeleton (skeletonOf()): the xeno's its own, whatever its build.
     const k = skeletonOf(build, xeno);
     return k ? retarget(s, k) : s;
   } finally {
@@ -223,7 +223,7 @@ export const body = (lod: number, build = 0, pit = false): Skin =>
       ))
     : (skins[lod + 4 * build] ??= generate(lod, build));
 /**
- * The xenomorph's skin at a level of detail, as body()'s: shaped on the man's rest mesh, carried onto
+ * The xeno's skin at a level of detail, as body()'s: shaped on the man's rest mesh, carried onto
  * its own skeleton (SKELETON.XENO, retarget()), no face.
  */
 export const beast = (lod: number) => (skins[lod + 8] ??= generate(lod, 0, true));

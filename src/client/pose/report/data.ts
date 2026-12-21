@@ -46,7 +46,7 @@ export const HUMAN: Limits = {
 };
 
 /**
- * The xenomorph's ranges where its body is not a man's (the user, 2026-11-15: an animal's legs,
+ * The xeno's ranges where its body is not a man's (the user, 2026-11-15: an animal's legs,
  * the foot's long bone near upright over its ball, FOOT_UP in xeno/data/fours.ts; on all fours its
  * arms are forelegs, its back bends and its head looks ahead from a level spine). These are the
  * design's, not an anatomy's: the human table with the joints that design moves opened up.

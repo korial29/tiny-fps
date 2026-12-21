@@ -1,4 +1,4 @@
-// The xenomorph's plates of bone (the user, 2026-12-08, after a reference sculpt): the forearms'
+// The xeno's plates of bone (the user, 2026-12-08, after a reference sculpt): the forearms'
 // blades and the plates hanging over the hips and down the thighs. Each one
 // thin leaf along a curve, its edges rounded, its ends drawn to a point.
 

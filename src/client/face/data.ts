@@ -13,12 +13,12 @@ export const JAW_FROM = 16;
 export const JAW_NARROW = 0.05;
 /** The outline round it, past this share of its radius (squared). */
 export const OUTLINE = 0.84;
-/** The xenomorph's head: a dome this half wide down to this row, round about this row and this half high; then the jaw narrowing this much over this many rows to a snout. */
+/** The xeno's head: a dome this half wide down to this row, round about this row and this half high; then the jaw narrowing this much over this many rows to a snout. */
 export const BEAST_W = 8.6;
 export const BEAST_DOME_TO = 12;
 export const BEAST_DOME_Y = 11.5;
 export const BEAST_DOME_H = 10.5;
-/** The xenomorph drawn at 36 by 44, this many pixels a design pixel (the user, 2026-12-20). */
+/** The xeno drawn at 36 by 44, this many pixels a design pixel (the user, 2026-12-20). */
 export const BEAST_SCALE = 1.5;
 /**
  * Its inner jaw thrust out of the mouth on an ouch, a rage and the shout, in pixels (the user,

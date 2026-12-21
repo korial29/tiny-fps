@@ -1,4 +1,4 @@
-// The xenomorph standing (prowl() in soldier/prowl.ts), as numbers: radians, metres and seconds.
+// The xeno standing (prowl() in soldier/prowl.ts), as numbers: radians, metres and seconds.
 // Upright and stooped after a reference sculpt (the user, 2026-12-08): the standing pose (idle,
 // turntable) straightens its legs and lets its arms hang, its back hunched so the head sits ahead
 // of the chest; on the move (run, fours, crawl, swim, feast) it is the prowl as before.
@@ -80,7 +80,7 @@ export const STAND_KNEE_IN = 0.04;
 export const STAND_TIP = 0.4;
 /** How far the collarbones drop at the shoulder, radians: slumped, the hands reaching lower. */
 // 0.28 before; 0.38 on the third pass (2026-12-08) for lower hands on the man's arms, 0.3 since
-// the xenomorph has its own longer ones (SKELETON.XENO in rig.ts). 0.1 on 2026-12-09: the
+// the xeno has its own longer ones (SKELETON.XENO in rig.ts). 0.1 on 2026-12-09: the
 // shoulders' tops higher, as the reference's, under the forward roll (STAND_PROTRACT). 0.25 with
 // its shorter arms (the user, 2026-12-09): the hands lower, inside the collarbone's range.
 // -0.05 later that day (the user: "raise the shoulders and arms higher"): shrugged up 3.6 cm.

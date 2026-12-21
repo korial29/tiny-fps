@@ -1,4 +1,4 @@
-// The xenomorph's deltoids: a muscular ball over each shoulder joint, drawn down the arm's outside
+// The xeno's deltoids: a muscular ball over each shoulder joint, drawn down the arm's outside
 // into a point, banded, baked into the skin (shape() in skin/shape/build.ts) so the shader poses it
 // with the collarbone and the arm.
 import type { Vec3 } from '../mesh';
@@ -79,7 +79,7 @@ const ball = (lod: number, m: number): Baked => {
 };
 
 /**
- * A point of the xenomorph's rest skeleton back on the man's rest mesh (as back() in ankle.ts),
+ * A point of the xeno's rest skeleton back on the man's rest mesh (as back() in ankle.ts),
  * less the shoulder's shift out that retarget() (skin/pose.ts) gives the collarbone's share of
  * the skin over the shoulder's opening (SHOULDER_OUT).
  */

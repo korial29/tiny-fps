@@ -11,7 +11,7 @@ import { unpile } from './piles/unpile';
 import type { Placed } from './piles/unpile';
 
 /**
- * The colour of the name over the player `id`: his own (`colors`), but a zombie's in the xenomorphs'
+ * The colour of the name over the player `id`: his own (`colors`), but a zombie's in the xenos'
  * red, its body in its victim's colours (the user, 2026-12-12, round 5).
  */
 export const tagColor = (id: number, colors: ReadonlyMap<number, string>): string =>
@@ -83,7 +83,7 @@ export const createTags = (
   return {
     tags,
     label,
-    /** Puts each tag over its player, seen from `pov`; `gone` tells one down whose name is not shown (disintegrated by the strike, a fallen xenomorph in survival); `own` is the zombie of his own body as he watches it from outside (victim/death.ts): no name over it, it would run into the count and the wave at the top (the user, 2026-12-13). */
+    /** Puts each tag over its player, seen from `pov`; `gone` tells one down whose name is not shown (disintegrated by the strike, a fallen xeno in survival); `own` is the zombie of his own body as he watches it from outside (victim/death.ts): no name over it, it would run into the count and the wave at the top (the user, 2026-12-13). */
     frame(
       me: PlayerState | undefined,
       others: PlayerState[],

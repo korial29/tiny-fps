@@ -215,8 +215,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       const horde = hordeOf();
       horde?.begin(crowd, self, eye);
       for (const p of crowd) {
-        // A crawler, drawn here in place of the xenomorph it plays as, or the body a zombie rose
-        // from. Without the chunk it shows as that xenomorph: no one is killed by what he can't see.
+        // A crawler, drawn here in place of the xeno it plays as, or the body a zombie rose
+        // from. Without the chunk it shows as that xeno: no one is killed by what he can't see.
         if (horde?.takes(v, p)) {
           continue;
         }
@@ -238,7 +238,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         const gold = S.gilded.has(p.id);
         if (flash || p.fury || gold) {
           // A champion's armour pieces alone in gold (Draw.g, the user, 2026-12-19); the whole of
-          // a xenomorph, who wears none, else nothing of it would show it. A Hunter's bands of
+          // a xeno, who wears none, else nothing of it would show it. A Hunter's bands of
           // armour are drawn in the stream: their floats are his runner's `gilt` (hunterRig()).
           const r = runners.get(p.id)!;
           const role = r.look?.role;

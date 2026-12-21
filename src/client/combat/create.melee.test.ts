@@ -123,7 +123,7 @@ describe('the fists’ feel (the user, 2026-11-13: their own, not the katana’s
   });
 });
 
-describe('the xenomorph’s sounds', () => {
+describe('the xeno’s sounds', () => {
   const beastly = () => {
     const t = setup();
     const audio = { play: vi.fn(), speak: vi.fn(() => true) };

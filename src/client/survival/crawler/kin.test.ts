@@ -5,7 +5,7 @@ import { printsFeet, setKin } from './kin';
 // The user, 2026-12-12: crawlers leave no footprints (render/fill.ts feeds the soil only the feet
 // that print).
 describe('the soil under the crawlers', () => {
-  it('takes the footprints of men, xenomorphs and zombies, none of a crawler', () => {
+  it('takes the footprints of men, xenos and zombies, none of a crawler', () => {
     setKin([
       { id: 1, name: 'a', team: 0, color: '#fff' },
       { id: 4, name: 'Xeno', team: 1, color: '#f00', kind: KIND.CRAWLER },

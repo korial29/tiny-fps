@@ -1,6 +1,6 @@
 // What of a runner's body wears his player's colour in deathmatch (the user, 2026-12-03): painted
 // armour, a few pieces a class. The marine's plates and the astronaut's, the ninja's breastplate,
-// the Hunter's shoulder plates and chest armour (hunter/paint.ts), the xenomorph's sting (its tail).
+// the Hunter's shoulder plates and chest armour (hunter/paint.ts), the xeno's sting (its tail).
 import { ROLE } from '../../shared/kit';
 import { isFfa } from '../survival/look';
 
@@ -15,7 +15,7 @@ export interface Livery {
   hunter?: number[];
   /** The ideograms on the ninja's mask. */
   sign: number[];
-  /** A xenomorph's stumps: its team's colour glows there. */
+  /** A xeno's stumps: its team's colour glows there. */
   stump: number[];
 }
 
@@ -25,7 +25,7 @@ const [LIGHT, DARK] = [
 ];
 /** How bright a colour is to the eye, from which the details on it go dark. */
 const BRIGHT = 0.62;
-/** A xenomorph's flesh where it is cut. */
+/** A xeno's flesh where it is cut. */
 const FLESH = [0.12, 0.13, 0.1];
 
 /** Where a runner of the class `role` wears `color`, on a map of space suits with `helmets`. */

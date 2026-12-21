@@ -1,4 +1,4 @@
-// The xenomorph's mauling of its prey as numbers (maul.ts plays it): ticks of the lock and radians.
+// The xeno's mauling of its prey as numbers (maul.ts plays it): ticks of the lock and radians.
 import type { Spine } from '../back';
 import { IN, KILL } from './wrestle';
 

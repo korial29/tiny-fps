@@ -10,7 +10,7 @@
 export const [FW, FH] = [24, 29];
 /** The Hunter's sprite, drawn finer (the user, 2026-12-20): 36 by 44, shown at the same size in the HUD. */
 export const [HUNTER_FW, HUNTER_FH] = [36, 44];
-/** The xenomorph's sprite, drawn as finely (the user, 2026-12-20: "parfait"), 36 by 44. */
+/** The xeno's sprite, drawn as finely (the user, 2026-12-20: "parfait"), 36 by 44. */
 export const [XENO_FW, XENO_FH] = [36, 44];
 /** The expressions of a wound level, in frame order. */
 export const EXPR = {
@@ -38,7 +38,7 @@ export const PALETTE = [
   0xffe0eff2, 0xff1a12b0, 0xff5a3f7d, 0xff362f2a, 0xffffd93f, 0xff4ad3ff, 0xff86908a, 0xff18243a,
   // The woman's: her hair, its light, her lips.
   0xff1c2f5e, 0xff2f4c8a, 0xff4a45cc,
-  // The xenomorph's: its chitin, the chitin's sheen, a red no longer used, its acid.
+  // The xeno's: its chitin, the chitin's sheen, a red no longer used, its acid.
   0xff1c1412, 0xff604e46, 0xff3246ff, 0xff28e696,
   // The Hunter's: his hide, its shade and light, the spikes of his crown and their sheen, his
   // dreadlocks, their shade and copper bands (pale until 2026-12-19: the user wanted the face read
@@ -110,9 +110,9 @@ export const [
   ACID_D,
 ] = PALETTE.map((_, i) => i);
 
-/** The faces of sprite(): the man's, the woman's, the xenomorph's and the Hunter's. */
+/** The faces of sprite(): the man's, the woman's, the xeno's and the Hunter's. */
 export const LOOK = { MAN: 0, WOMAN: 1, XENO: 2, HUNTER: 3 } as const;
-/** Each look's sprite size, pixels, by LOOK: the Hunter's and the xenomorph's finer than the others'. */
+/** Each look's sprite size, pixels, by LOOK: the Hunter's and the xeno's finer than the others'. */
 export const SIZES: readonly (readonly [number, number])[] = [
   [FW, FH],
   [FW, FH],

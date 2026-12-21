@@ -9,7 +9,7 @@ import type { Runner } from '../soldier/types';
 import { LYING, lowest, state } from './footing.setup';
 
 describe('a body down on the floor (footing())', () => {
-  it('keeps the xenomorph’s prey out of it, held and as he falls on his side', () => {
+  it('keeps the xeno’s prey out of it, held and as he falls on his side', () => {
     const book = new Map<number, Runner>();
     const looks = new Map([
       [1, { role: ROLE.XENO }],

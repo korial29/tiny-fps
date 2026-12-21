@@ -1,4 +1,4 @@
-// The xenomorph's prowl over the gait's pose, standing upright at rest (the user, 2026-12-08), and
+// The xeno's prowl over the gait's pose, standing upright at rest (the user, 2026-12-08), and
 // its threat for the menu's picture; stance() in stance.ts lays them on its runner.
 import { TAU } from '../../shared/physics';
 import { MODE } from '../../shared/types';
@@ -32,7 +32,7 @@ import {
 } from '../xeno/data/stand';
 
 /**
- * The xenomorph's crouch over the gait's pose: the back bent forward and the head held up level, and
+ * The xeno's crouch over the gait's pose: the back bent forward and the head held up level, and
  * on a floor the hips lower with the heels lifted off it, the balls of the feet where they were:
  * the legs read as an animal's: the hips a little higher, the foot's long bone near upright over its
  * ball, the bones straight (the user, 2026-11-15: a deeper crouch bowed the legs into an arc).
@@ -44,7 +44,7 @@ const ankle = (up: number) => [
 ];
 
 /**
- * How much the xenomorph stands upright (STAND_SPEED, the user 2026-12-08): wholly at rest on a
+ * How much the xeno stands upright (STAND_SPEED, the user 2026-12-08): wholly at rest on a
  * floor, none on the move; eased by its speed, so the idle runs into the gait without a jump.
  */
 const standing = (p: PlayerState) => {
@@ -172,7 +172,7 @@ export const prowl = (
     // segment to the leg (the user, 2026-11-15: longer legs); the toes flat on the floor ahead.
     // Standing (STAND_FEET), side by side under the hips, the ankle behind the hip: the thigh near
     // upright, the knee a little ahead, the shin slanting back down to it.
-    // The gait's legs are the man's (gait/data/maths.ts): on the xenomorph's shorter shin
+    // The gait's legs are the man's (gait/data/maths.ts): on the xeno's shorter shin
     // (XENO_SHIN) its ball stands where the man's shin would have put it.
     const kn = s.pos[foot - 1];
     const d = s.pos[foot].map((v, i) => v - kn[i]);
@@ -206,7 +206,7 @@ export const prowl = (
 };
 
 /**
- * The xenomorph threatening, for the menu's picture (the user, 2026-11-16: an offensive posture):
+ * The xeno threatening, for the menu's picture (the user, 2026-11-16: an offensive posture):
  * bent lower over the prowl, the head pushed forward at the camera, the arms raised forward, the
  * elbows bent so the claws open ahead of the chest.
  */

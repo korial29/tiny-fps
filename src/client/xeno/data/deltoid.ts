@@ -1,4 +1,4 @@
-// The xenomorph's deltoids as numbers (deltoid.ts bakes them): metres on its rest skeleton, about
+// The xeno's deltoids as numbers (deltoid.ts bakes them): metres on its rest skeleton, about
 // each shoulder joint (y up, x out from the middle, z back).
 //
 // 2026-12-10 (the user: the shoulders read as a flat horizontal shelf; "two muscular balls where

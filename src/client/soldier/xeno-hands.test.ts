@@ -11,9 +11,9 @@ import { soldier } from './draw';
 import { warmXenoHands } from './hands';
 import type { Runner } from './types';
 
-// 2026-12-17: a dying xenomorph's hands going limp were built on the frames of its death, two pieces
+// 2026-12-17: a dying xeno's hands going limp were built on the frames of its death, two pieces
 // a frame (some 2 ms close up), and one of them grew the store, which was then sent whole (44 ms).
-describe('the xenomorph’s hands at the warm-up', () => {
+describe('the xeno’s hands at the warm-up', () => {
   it('leave nothing to build in its death, near or close, at an uneven time step', () => {
     // Its other pieces, as the warm-up makes them (render/shots.ts warmSteps()).
     [0, 1, 3].forEach(lod =>

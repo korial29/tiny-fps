@@ -28,10 +28,10 @@ export const FLAK_GLOW: [number, number[]][] = [
 export const STREAK = 0.18;
 /** A flak shard's sparks off a brush it bounces on, and off one it bursts on (the user, 2026-12-01). */
 export const RICOCHET_SPARKS = [4, 2];
-/** Seconds a drop of blood flies, and its colour (the user, 2026-11-16: blood as the xenomorph eats). */
+/** Seconds a drop of blood flies, and its colour (the user, 2026-11-16: blood as the xeno eats). */
 export const GORE = 0.6;
 export const BLOOD = [0.55, 0.02, 0.015];
-/** A xenomorph's blood, acid: unlit and over 1 in green, so that it glows (survival/acid.ts's pools). */
+/** A xeno's blood, acid: unlit and over 1 in green, so that it glows (survival/acid.ts's pools). */
 export const ACID = [0.7, 1.3, 0.1];
 export const EMBERS = 40;
 /** The fireball's radius at its widest, as a share of NADE_R, its puffs, and its colours from the outside in. */

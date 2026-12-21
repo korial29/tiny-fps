@@ -14,7 +14,7 @@ export interface VisionDeps {
   ctl: Controls;
   /** A player's team, from the roster. */
   team: (id: number) => number | undefined;
-  /** Whether a player of the roster is a xenomorph. */
+  /** Whether a player of the roster is a xeno. */
   beast: (id: number) => boolean;
   /** Whether a player fires the Hunter's harpoon. */
   hunter: (id: number) => boolean;
@@ -50,11 +50,11 @@ export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDep
         p =>
           team(p.id) !== youTeam &&
           !p.down &&
-          // Thermal shows the humans (marines, ninjas, astronauts), the alien scan the xenomorphs
+          // Thermal shows the humans (marines, ninjas, astronauts), the alien scan the xenos
           // (the user, 2026-11-23); neither shows another Hunter.
           (hunterMode === 1 ? !beast(p.id) && !hunter(p.id) : hunterMode === 2 && beast(p.id)),
       );
-      // The thermal view shows the xenomorphs cold, all in blue (the user, 2026-11-23).
+      // The thermal view shows the xenos cold, all in blue (the user, 2026-11-23).
       const cold =
         hunterMode === 1
           ? others.filter(p => team(p.id) !== youTeam && !p.down && beast(p.id))

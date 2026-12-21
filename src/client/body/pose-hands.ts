@@ -191,7 +191,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   ];
   h = mix(h, brush, toWall);
   h = mix(h, sd > 0 ? SLIDE_R : SLIDE_L, st.w.slide);
-  // The xenomorph swims as an eel, its arms back along its flanks (xeno/swim/hand.ts).
+  // The xeno swims as an eel, its arms back along its flanks (xeno/swim/hand.ts).
   const swum = st.xeno
     ? kit.xeno.swimHand(st.swim, sd)
     : strokeHand(st.swimPh, sd, strokeShare(st.me ? speedOf(st.me) : 0));
@@ -210,7 +210,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
       : blow == BLOW.LUNGE
         ? LUNGE
         : JAB;
-  // The xenomorph's claws swipe as a predator's (the user, 2026-12-15, xeno/swipe/): the striking
+  // The xeno's claws swipe as a predator's (the user, 2026-12-15, xeno/swipe/): the striking
   // hand rises out of the view's upper corner on its side, claws spread, slashes along an arc
   // down and across the view, the wrist flexing through it, then comes back; the other stays low
   // ahead as a forepaw. `clutch`: the striking hand's share of the swipe, `paw` the other's.

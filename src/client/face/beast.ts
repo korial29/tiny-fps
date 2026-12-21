@@ -53,7 +53,7 @@ const spec = (nx: number, ny: number) => {
 };
 
 /**
- * The xenomorph's head in the frame `n`, the frames as the runner's, drawn at 36 by 44 (the user,
+ * The xeno's head in the frame `n`, the frames as the runner's, drawn at 36 by 44 (the user,
  * 2026-12-20): its long skull seen from the front, a dome of glossy black chitin with a sheen
  * streak down its lit flank, a crest down its middle (gold in the GLOW frame), the rim light on the
  * right, ribbed cheek plates under the dome's overhang; no eyes (the user, 2026-11-24). Its jaws,

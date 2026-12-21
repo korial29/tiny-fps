@@ -1,4 +1,4 @@
-// The xenomorph's deltoids grown out of its skin (GRAFT in data/deltoid.ts): run by retarget()
+// The xeno's deltoids grown out of its skin (GRAFT in data/deltoid.ts): run by retarget()
 // (skin/pose.ts) on its own rest mesh, where the balls and the skin under them finally meet.
 import { JOINT as J } from '../rig';
 import { SWING_L, SWING_R } from '../skin/lofts';

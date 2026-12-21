@@ -1,10 +1,10 @@
 // The slide's side-on body as numbers (slide.ts turns it): radians and metres.
 
 /**
- * A baseball slide (the user, 2026-12-08: "with the legs on the side", after Mirror's Edge): the
+ * A baseball slide (the user, 2026-12-08: "with the legs on the side"): the
  * pelvis turns this far toward the folded right leg (negative: to the right), so that the left
  * leg reaches ahead and a little across, and rolls this far onto the right hip. The lead was the
- * right leg; Mirror's Edge's frames show the lead thigh in the lower left and the other knee to
+ * right leg; the reference frames show the lead thigh in the lower left and the other knee to
  * its right (the user, 2026-12-08). The spine and the chest turn back the
  * shares of it given, so the shoulders still face the way he slides and looks.
  */

@@ -1,5 +1,5 @@
 /**
- * Drawing a face finer than the 24 by 29 design (the Hunter and the xenomorph at 36 by 44, the
+ * Drawing a face finer than the 24 by 29 design (the Hunter and the xeno at 36 by 44, the
  * user, 2026-12-20): shapes placed in the design's coordinates (a pixel's centre at its integer
  * index) and rasterised at `s` pixels a design pixel into a w by h sprite of palette indices.
  */

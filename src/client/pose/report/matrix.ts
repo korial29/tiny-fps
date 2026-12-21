@@ -12,7 +12,7 @@ const WIELDED = ['rail', 'rifle', 'flak', 'rocket', 'katana'];
 const HELD_MOVES = ['idle', 'run', 'jump'];
 
 /**
- * Moves a role never performs in the game, left out of its runs: the xenomorph neither slides nor
+ * Moves a role never performs in the game, left out of its runs: the xeno neither slides nor
  * rolls (the user, 2026-12-09: "the xeno never rolls or slides in the game; when crouching it goes
  * down and walks on all fours", "it is too agile to need a roll").
  */

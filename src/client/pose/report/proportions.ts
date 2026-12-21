@@ -22,7 +22,7 @@ export interface Head {
 
 /**
  * Per class: the man's skull, crown 1.803 over a jaw line at the neck's top (skin/data/head.ts),
- * the head joint at REST's sum; the xenomorph's face under its joint and the egg's top over it
+ * the head joint at REST's sum; the xeno's face under its joint and the egg's top over it
  * (dome and head tables: an estimate, the egg's top is not exactly its centre line plus half).
  */
 export const HEAD: Record<'human' | 'xeno', Head> = {

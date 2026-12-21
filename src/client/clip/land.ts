@@ -1,4 +1,4 @@
-// The landings of a big drop (the user, 2026-12-08: Mirror's Edge's), in seconds from the floor,
+// The landings of a big drop (the user, 2026-12-08), in seconds from the floor,
 // radians and metres: the roll (MODE.ROLL) and the hard landing (MODE.HARD). Third person, rows
 // as the jump's (data.ts LEAP_W): drop of the pelvis, lean forward, lean to the left, hip and knee
 // flexion of the left then the right leg, shoulder and elbow flexion of the left then the right

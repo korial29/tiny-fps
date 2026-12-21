@@ -1,4 +1,4 @@
-// The bony folds on the xenomorph's cheeks, between its mouth and the ribbed tubes under its dome
+// The bony folds on the xeno's cheeks, between its mouth and the ribbed tubes under its dome
 // (2026-12-08, the user: head reshaped after a reference sculpt).
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';

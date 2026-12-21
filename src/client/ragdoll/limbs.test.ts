@@ -177,7 +177,7 @@ describe('a limb cut off', () => {
     expect(t.spit).not.toHaveBeenCalled();
   });
 
-  it('draws a head a xenomorph ate as the head cut off, with no piece, no sparks and a raw neck', () => {
+  it('draws a head a xeno ate as the head cut off, with no piece, no sparks and a raw neck', () => {
     const t = tracer();
     const r = felled(LIMB.EATEN, 120, t).get(1)!;
     expect([r.cut?.limb, r.cut?.eaten]).toEqual([LIMB.HEAD, true]);
@@ -245,7 +245,7 @@ describe('a Hunter’s kill (PlayerState.shred, the user 2026-11-29)', () => {
   });
 });
 
-describe('a xenomorph’s limb cut off', () => {
+describe('a xeno’s limb cut off', () => {
   const xeno = (lost: number) => {
     const book = new Map<number, Runner>();
     const looks = new Map([[1, { role: ROLE.XENO }]]);

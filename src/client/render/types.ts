@@ -153,7 +153,7 @@ export interface Renderer {
   cheer(ids: number[]): void;
   /** The katana of player `id` struck a ball back, seen `late` s before he is drawn there: his runner parries. */
   parried(id: number, late: number): void;
-  /** The xenomorph's vision (the own player is one): a grey-blue world, the enemies in sight glowing. */
+  /** The xeno's vision (the own player is one): a grey-blue world, the enemies in sight glowing. */
   vision(on: boolean): void;
   /** The Hunter's local vision filter and the players it can detect. */
   hunterVision(mode: number, targets: PlayerState[], cold?: PlayerState[]): void;

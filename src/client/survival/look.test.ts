@@ -58,7 +58,7 @@ describe('survival look', () => {
     expect(teamTint(0)).toBe(NEUTRAL_TINT);
   });
 
-  it('offers the people every class of the map but the xenomorph in survival', () => {
+  it('offers the people every class of the map but the xeno in survival', () => {
     expect(rolesOf(HIGHLINE)).toContain(ROLE.XENO);
     expect(offered(HIGHLINE)).toEqual(rolesOf(HIGHLINE));
     setLook('survival');

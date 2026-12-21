@@ -10,7 +10,7 @@ import { FOOT_TIP } from './data/limbs';
 import { nailLine, soleRings, toeLine, toes } from './foot';
 import { shankBow } from './shank';
 
-describe('the xenomorph’s standing lower leg and foot', () => {
+describe('the xeno’s standing lower leg and foot', () => {
   it('bows the upright lower leg back as a C: its middle behind the line from its top to its bottom', () => {
     // -z runs down the foot joint; none at the ankle, none past the segment's length.
     expect(shankBow(0)).toBeCloseTo(0, 9);

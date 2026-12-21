@@ -13,12 +13,12 @@ export interface Session {
   /** The players drawn in gold (gild()): a conquest capital's champion. */
   gilded: ReadonlySet<number>;
   clock: number | undefined;
-  /** The xenomorph's vision is on (vision()). */
+  /** The xeno's vision is on (vision()). */
   seeing: boolean;
   /** Hunter vision is local; only the caller supplies eligible enemies. */
   hunterMode: number;
   hunterTargets: PlayerState[];
-  /** Who the thermal view shows cold, all in blue: the xenomorphs (the user, 2026-11-23). */
+  /** Who the thermal view shows cold, all in blue: the xenos (the user, 2026-11-23). */
   hunterCold: PlayerState[];
   /** Whether weak enemies flash outside of portraits. */
   keen: boolean;

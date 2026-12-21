@@ -333,7 +333,7 @@ describe('prediction against the room', () => {
   })();
 
   it('flies a course that uses every move: a guard, so the run below is not a trivial one', () => {
-    // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xenomorph's, SWIM
+    // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xeno's, SWIM
     // Landfall's sea, TOW and DANGLE the kusarigama's; a big drop rolls here, and lands hard in the
     // run of its own below. ROOFTOPS has no low obstacle: the vault has its run in
     // predict.seeds.test.ts, over a hurdle added to it.
@@ -402,8 +402,8 @@ describe('prediction against the room', () => {
     );
   }, 60_000);
 
-  it('agrees with the host exactly for a xenomorph, who crouches where the marine rolls and slides', () => {
-    // A guard: on the course's slide and drops the xenomorph lands and crouches, never rolls,
+  it('agrees with the host exactly for a xeno, who crouches where the marine rolls and slides', () => {
+    // A guard: on the course's slide and drops the xeno lands and crouches, never rolls,
     // slides or lands hard (kitOf: the same kit the room and the predictor move it with).
     const s = Sim.at(world, 0);
     s.kit = kitOf(ROLE.XENO, ROOFTOPS);

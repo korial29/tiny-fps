@@ -118,7 +118,7 @@ export const reach = (me: State) => {
   const way: Vec3 = [me.wn[0], 0, me.wn[1]];
   const slide = sw(MOVE.SLIDE);
   if (slide > 0.002) {
-    // Side-on (the user, 2026-12-08, after Mirror's Edge): the left leg out ahead and across, its
+    // Side-on (the user, 2026-12-08): the left leg out ahead and across, its
     // knee bent up toward the eye; the right folded under, its knee out to the right; the left
     // hand down on the floor by the hip.
     const y = me.at[1];

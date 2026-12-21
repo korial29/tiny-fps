@@ -1,4 +1,4 @@
-// The xenomorph's head kept off its back: its long dome tipped snout down when the back of the head
+// The xeno's head kept off its back: its long dome tipped snout down when the back of the head
 // would lie along its back or under it (NAPE in data/head.ts), whatever the pose (on all fours, in
 // the feast).
 import { JOINT as J, axis, mul, turn } from '../rig';

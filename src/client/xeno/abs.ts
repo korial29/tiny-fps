@@ -1,4 +1,4 @@
-// The xenomorph's belly as muscle (data/abs.ts): the rectus abdominis and the obliques in one sheet
+// The xeno's belly as muscle (data/abs.ts): the rectus abdominis and the obliques in one sheet
 // over the trunk's skin, baked into it (shape() in skin/shape/build.ts) on the skin's own joints,
 // so it bends with the spine as the skin under it does: nothing sinks in or lifts off.
 import type { Spot } from '../helmet/maths';

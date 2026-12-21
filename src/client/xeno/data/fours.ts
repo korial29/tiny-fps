@@ -1,6 +1,6 @@
-// The xenomorph's run on all fours as numbers (fours.ts plays it): metres, seconds and radians unless said.
+// The xeno's run on all fours as numbers (fours.ts plays it): metres, seconds and radians unless said.
 
-/** How far the xenomorph's foot is tipped down from flat on its ball, radians: steep, the arch of its sole showing. */
+/** How far the xeno's foot is tipped down from flat on its ball, radians: steep, the arch of its sole showing. */
 export const FOOT_UP = 1.0;
 
 /** Floor speeds, m/s: past the first it drops on all fours (a sprint: its run is 12), under the second it stands again. */

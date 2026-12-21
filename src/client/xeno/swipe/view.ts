@@ -1,4 +1,4 @@
-// The xenomorph's claw swipe in its own view (data.ts): the striking hand's path, and its hands'
+// The xeno's claw swipe in its own view (data.ts): the striking hand's path, and its hands'
 // bend, spread and paw, by the play head of swipe.ts. Writes into rows the caller keeps.
 import { sample } from '../../clip/clip';
 import { ease, span } from '../../shape/ease';

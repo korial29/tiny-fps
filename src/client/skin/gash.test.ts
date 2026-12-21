@@ -5,7 +5,7 @@ import { beast } from './pose';
 
 const tris = (lod: number, limb: number) => gash(lod, limb).map(s => s.t.length / 3);
 
-describe('the xenomorph less a burst limb', () => {
+describe('the xeno less a burst limb', () => {
   it.each([0, 1, 3])('cuts each limb off its skin at level of detail %i', lod => {
     const all = beast(lod).t.length / 3;
     for (const limb of [LIMB.HEAD, LIMB.ARM_L, LIMB.ARM_R, LIMB.LEG_L, LIMB.LEG_R]) {

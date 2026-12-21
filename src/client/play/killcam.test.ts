@@ -6,7 +6,7 @@ import type { Vec3 } from '../mesh';
 
 const DT = 1 / 60;
 const EYE: Vec3 = [0, 1.6, 0];
-/** The xenomorph at the origin looking along -z (yaw 0), its prey a metre ahead. */
+/** The xeno at the origin looking along -z (yaw 0), its prey a metre ahead. */
 const PAIR: [Vec3, Vec3] = [
   [0, 0, 0],
   [0, 0, -1],
@@ -102,7 +102,7 @@ describe('the glory kill camera', () => {
     expect(run(c, PAIR, 30).yaw).toBeCloseTo(first.yaw, 6);
   });
 
-  it('takes the xenomorph out of its vision: the prey in his own colours from halfway out', () => {
+  it('takes the xeno out of its vision: the prey in his own colours from halfway out', () => {
     expect([0, 0.49, 0.5, 1].map(k => sees(true, k))).toEqual([true, true, false, false]);
     expect(sees(false, 0)).toBe(false);
   });

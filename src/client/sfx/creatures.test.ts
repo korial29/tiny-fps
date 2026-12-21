@@ -5,7 +5,7 @@ import { RATE } from './synth';
 import { SOUND } from './sounds';
 import { peak, rms } from '../../../test/sfx';
 
-describe('the xenomorph’s sounds', () => {
+describe('the xeno’s sounds', () => {
   it('come after all the others, none looped: a screech for pain, a big roar for death', () => {
     expect([
       SOUND.XENO_HISS,

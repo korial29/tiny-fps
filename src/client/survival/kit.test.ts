@@ -129,7 +129,7 @@ describe('a survival frame before its chunk is in', () => {
       const riser = { ...up, id: RISER, rise: 100 };
       draw(man);
       const bare = fill.pieces.length;
-      // The crawler is the xenomorph it plays as, and its latch and the rise are drawn all the same.
+      // The crawler is the xeno it plays as, and its latch and the rise are drawn all the same.
       draw(man, bug);
       expect(fill.pieces.length).toBeGreaterThan(bare);
       for (let i = 0; i < 4; i++) {
@@ -138,7 +138,7 @@ describe('a survival frame before its chunk is in', () => {
       draw({ ...man, hp: 0, down: 200 }, riser);
       draw({ ...man, hp: 0, down: 200 }, riser);
       fillBrood(code);
-      // The crawler now, its thousands of vertices of its own, not a xenomorph's pieces.
+      // The crawler now, its thousands of vertices of its own, not a xeno's pieces.
       const there = draw(man);
       const pieces = fill.pieces.length;
       expect(draw(man, bug)).toBeGreaterThan(there + 10_000);

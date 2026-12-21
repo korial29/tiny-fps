@@ -61,7 +61,7 @@ export interface Skin {
    * weight: the position's shift, then the normal's. skin() adds them to the rest mesh.
    */
   m: { i: Uint16Array; d: Float32Array }[];
-  /** The xenomorph's: its lofts' vertices and its deltoids', which retarget() grows out of them (graft()). */
+  /** The xeno's: its lofts' vertices and its deltoids', which retarget() grows out of them (graft()). */
   d?: Grafts;
   /**
    * The eye's own body only: the vertices round its shoulders that skin() relaxes once posed, how
@@ -232,7 +232,7 @@ export const CUFF_NEAR = ARM.n[1];
 /**
  * The rings with one more between each two, on a Catmull-Rom curve through them, for the near
  * level. None across a split (two rings at one height) or out of a limb's first ring (the trunk's
- * row), nor out of its second with `cap` (the xenomorph's arm, a straight cone under its deltoid);
+ * row), nor out of its second with `cap` (the xeno's arm, a straight cone under its deltoid);
  * the new ring takes the colour and the rules of the strip it splits.
  */
 export const finer = (rings: Ring[], limb: boolean, cap = false): Ring[] => {

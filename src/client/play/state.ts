@@ -50,7 +50,7 @@ export interface Match extends NetState {
   team: (id: number) => number | undefined;
   /** The palace crowd's driver (boss/crowd.ts): its excitement and wave, each frame drawn there. */
   crowd: ReturnType<typeof crowdDriver>;
-  /** Survival: a fallen xenomorph's body goes after a while. */
+  /** Survival: a fallen xeno's body goes after a while. */
   rot: ReturnType<typeof createRot>;
   /** The bot view (watch.ts): B looks through a bot's eyes, the next one, then the own again. */
   botcam: ReturnType<typeof createWatch>;

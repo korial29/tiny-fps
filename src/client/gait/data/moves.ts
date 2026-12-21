@@ -58,7 +58,7 @@ export const MOVE = {
   DOWN: 10,
   /** Seated in a rover: the rough of it, the hands and the feet are placed in `reach`. */
   RIDE: 11,
-  /** The xenomorph on a wall (MODE.CLING): facing it, the hands and the feet on it (`reach`). */
+  /** The xeno on a wall (MODE.CLING): facing it, the hands and the feet on it (`reach`). */
   CLING: 12,
   /** Swimming (MODE.SWIM): prone on the water, a breaststroke (see STROKE). */
   SWIM: 13,

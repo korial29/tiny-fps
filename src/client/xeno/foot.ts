@@ -1,4 +1,4 @@
-// The xenomorph's foot: its long metatarsal on the foot joint down to the rounded knuckle at the
+// The xeno's foot: its long metatarsal on the foot joint down to the rounded knuckle at the
 // ground, and its forefoot on the toe joint, out of that knuckle along the floor (data/foot.ts).
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';

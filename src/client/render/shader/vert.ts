@@ -34,7 +34,7 @@ import { CHITIN_X } from '../../xeno/data/common';
 // whether the plates take Sc[0] (Sc[1] the accent); Sq the joints' dual quaternions, Sp the
 // palette, Sw the face's weights. k() is skin() for one vertex (and hb the ninja's hood over it,
 // dress()), the rest armor() for one corner.
-// Sm 5 bends a xenomorph's tail (xeno/bend.ts): the store's mesh straight along +z, each vertex
+// Sm 5 bends a xeno's tail (xeno/bend.ts): the store's mesh straight along +z, each vertex
 // between the two frames its z lies between: Sq's first the first ring's, then one at each ring
 // (R[1].z a vertebra) of the first R[1].w vertebrae, then each other vertebra's end, R[1].x apart
 // (R[1].y vertebrae); their dual

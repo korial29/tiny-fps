@@ -42,8 +42,8 @@ export const tauntOf = (speaker: number, how: number, n: number): number =>
 
 /**
  * What a Hunter says after his `n`th frag, in turn (the user, 2026-11-24: sounds and radio voices
- * of his own): -1 the victim's own voice mimicked (a taunt of his, as the Predator says back what
- * he heard), else a sound of his. A victim with no voice (a xenomorph, a Hunter) gets the next.
+ * of his own): -1 the victim's own voice mimicked (a taunt of his, as it says back what
+ * he heard), else a sound of his. A victim with no voice (a xeno, a Hunter) gets the next.
  */
 export const HUNTER_CALLS = [-1, SOUND.HUNTER_CLICKS, SOUND.HUNTER_TAUNT, -1, SOUND.HUNTER_GROWL];
 
@@ -71,7 +71,7 @@ export interface Taunts {
   /**
    * Says the taunts due at `now` (s): the own centred, an ally's and the one aimed at the own
    * player over the radio wherever their author is, any other enemy's from where `where` draws him
-   * (feet), unheard when it does not draw him; a xenomorph roars in their place. Returns the
+   * (feet), unheard when it does not draw him; a xeno roars in their place. Returns the
    * radio's lines that began.
    */
   frame(now: number, where: (id: number) => Vec3 | undefined): Said[];
@@ -83,7 +83,7 @@ export const createTaunts = (
   speaker: (id: number) => number,
   /** A player's team from the roster. */
   team: (id: number) => number | undefined = () => undefined,
-  /** Whether a player is a xenomorph: it roars (ROAR), with no words, over the radio all the same. */
+  /** Whether a player is a xeno: it roars (ROAR), with no words, over the radio all the same. */
   beast: (id: number) => boolean = () => false,
   /** Whether a player is a Hunter: its original click-call plays as a radio taunt. */
   hunter: (id: number) => boolean = () => false,
@@ -96,7 +96,7 @@ export const createTaunts = (
     t: number;
     by: number;
     clip: number;
-    /** The sound in place of a clip (clip -1): a xenomorph's roar, a Hunter's call. */
+    /** The sound in place of a clip (clip -1): a xeno's roar, a Hunter's call. */
     sound: number;
     /** The clip is a Hunter's mimicry of his victim's voice. */
     mimic: boolean;

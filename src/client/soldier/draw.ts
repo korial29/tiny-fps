@@ -128,7 +128,7 @@ export const soldier = (
   // `alone` plates, and the shoulder pads and collar of pads.ts.
   const ninja = picked?.role === ROLE.NINJA;
   const isHunter = picked?.role === ROLE.HUNTER;
-  // The xenomorph: a body of its own (beast() in skin.ts, xeno.ts) in black chitin, a glowing line
+  // The xeno: a body of its own (beast() in skin.ts, xeno.ts) in black chitin, a glowing line
   // down its spine in the team's colour; no armour, hair or helmet.
   const xeno = picked?.role === ROLE.XENO;
   helmets &&= !xeno && !isHunter;
@@ -509,7 +509,7 @@ export const soldier = (
         r.trail.mark(base, tip, cutting(r.prog) || (r.parry >= 0 && r.parry < 2 * PARRY_IN));
       }
     } else {
-      // A xenomorph down with a limb burst (limbs.ts): its skin without it, the stump glowing.
+      // A xeno down with a limb burst (limbs.ts): its skin without it, the stump glowing.
       const bs = xeno
         ? r.cut
           ? r.rest

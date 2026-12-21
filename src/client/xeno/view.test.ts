@@ -14,7 +14,7 @@ import { JOINT as J } from '../rig';
 import { lashOf } from './tail';
 import { HOOKED } from './data/tail';
 
-// The xenomorph's own first-person body (the user, 2026-11-16): on a wall it heads where it looks,
+// The xeno's own first-person body (the user, 2026-11-16): on a wall it heads where it looks,
 // and its tail answers a click at once, coiled in an S on its side while it charges.
 const DT = 1 / 60;
 const [TAN, ASPECT] = [Math.tan((35 * Math.PI) / 180), 16 / 9];
@@ -60,7 +60,7 @@ const inView = (body: Body, p: PlayerState, yaw = p.yaw, pitch = 0): number => {
   return n;
 };
 
-describe('the xenomorph’s own body on a wall', () => {
+describe('the xeno’s own body on a wall', () => {
   // On the wall east of it (x = 0.4), clinging.
   const on = (yaw: number) =>
     beast({ mode: MODE.CLING, ground: false, y: 2, wall: SIDE.EAST, yaw });

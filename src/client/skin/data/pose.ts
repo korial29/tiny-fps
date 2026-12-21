@@ -13,7 +13,7 @@ export const HEAD_SHRINK = 0.85;
 /** How much lower again the neck's top runs into the smaller skull, against HEAD_SHRINK. */
 export const NECK_TOP = 0.55;
 /**
- * Per joint how the xenomorph's parts scale about it from the man's, as SCALE below (the user,
+ * Per joint how the xeno's parts scale about it from the man's, as SCALE below (the user,
  * 2026-12-08: its own skeleton, longer arms; XENO_ARM in rig.ts): its upper arms and forearms
  * stretched along their bones, its thighs lengthened (XENO_THIGH), its shins shortened
  * (XENO_SHIN), its trunk shortened (XENO_TRUNK) and its head smaller (HEAD_SHRINK); its neck the
@@ -114,7 +114,7 @@ export const SHRINK = 0.5;
 export const INFLATE = -0.53;
 
 /**
- * The xenomorph's leg as sections (LEG_X in xeno.ts), from the hip down to the ankle: [height on
+ * The xeno's leg as sections (LEG_X in xeno.ts), from the hip down to the ankle: [height on
  * the man's rest leg, metres (the shin's shortened about the knee by XENO_SHIN when posed); the
  * section's middle out from the body's middle; its middle ahead of the bone (negative: behind it); its half width across; its half depth;
  * its place along the chain, 1 the thigh, 2 the shin, between them blended]. Each an ellipse: one

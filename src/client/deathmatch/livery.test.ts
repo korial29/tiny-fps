@@ -99,7 +99,7 @@ describe("a player's colour on his armour in deathmatch (the user, 2026-12-03)",
     expect(accent).not.toEqual(BLUE);
   });
 
-  it('leaves the skin of a xenomorph without it', () => {
+  it('leaves the skin of a xeno without it', () => {
     setLook('deathmatch');
     const skin = drawn(ROLE.XENO, 3).list.find(d => d.f?.kind == 1)!.f!;
     for (let i = 0; i < skin.pal.length; i += 3) {

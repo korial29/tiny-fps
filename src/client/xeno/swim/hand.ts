@@ -1,4 +1,4 @@
-// The xenomorph's own hands as it swims (swim.ts), in the view's frame as body/pose.ts places them.
+// The xeno's own hands as it swims (swim.ts), in the view's frame as body/pose.ts places them.
 // No DOM.
 import { TAU } from '../../../shared/physics';
 import type { Vec3 } from '../../mesh';
@@ -6,7 +6,7 @@ import type { Swim } from './swim';
 
 /**
  * Where the right hand is (right, up, forward from the eye, metres; mirrored for the left with
- * `sd` -1) as the xenomorph swims: pinned back along its flank, under the view, swayed a little by
+ * `sd` -1) as the xeno swims: pinned back along its flank, under the view, swayed a little by
  * the wave; treading water, sculling forward and out in turn at the bottom of the view.
  */
 export const swimHand = ({ wave, share }: Pick<Swim, 'wave' | 'share'>, sd: number): Vec3 => {

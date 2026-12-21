@@ -87,13 +87,13 @@ REST_F[4] = [0, 0.095, 0];
 
 /**
  * The skeletons, the indices of RESTS: the two builds' (BUILD, the same numbers) and the
- * xenomorph's. A skeleton is only bone lengths: what reads a build as the woman (her hair, her
- * head's scale, her face) keeps the build, the man's for the xenomorph (skeletonOf()).
+ * xeno's. A skeleton is only bone lengths: what reads a build as the woman (her hair, her
+ * head's scale, her face) keeps the build, the man's for the xeno (skeletonOf()).
  */
 export const SKELETON = { MAN: BUILD.MALE, WOMAN: BUILD.FEMALE, XENO: 2 } as const;
 
 /**
- * The xenomorph's own skeleton (the user, 2026-12-08: longer arms, the hands hanging at mid-thigh
+ * The xeno's own skeleton (the user, 2026-12-08: longer arms, the hands hanging at mid-thigh
  * standing, after a reference sculpt): the man's, its upper arms XENO_ARM and its forearms
  * XENO_FORE times as long, each along the man's bone, so every bone's way is the man's.
  */
@@ -159,10 +159,10 @@ for (const j of [JOINT.SHIN_L, JOINT.SHIN_R]) {
   REST_X[j] = REST[j].map(v => v * XENO_THIGH) as Vec3;
 }
 
-/** Each skeleton's rest offsets (SKELETON): the man's, the woman's, the xenomorph's. */
+/** Each skeleton's rest offsets (SKELETON): the man's, the woman's, the xeno's. */
 export const RESTS: Vec3[][] = [REST, REST_F, REST_X];
 
-/** The skeleton of a runner of build `build` (BUILD), the xenomorph's whatever its build when `xeno`. */
+/** The skeleton of a runner of build `build` (BUILD), the xeno's whatever its build when `xeno`. */
 export const skeletonOf = (build: number, xeno = false): number => (xeno ? SKELETON.XENO : build);
 
 /** A pose: where the runner stands, how it faces, and each joint's rotation from its rest. */

@@ -18,7 +18,7 @@ const at = (id: number, over: Partial<PlayerState> = {}): PlayerState =>
     ground: true,
     ...over,
   }) as PlayerState;
-/** Player 1 is a xenomorph (or a crawler: of its side), the others are not. */
+/** Player 1 is a xeno (or a crawler: of its side), the others are not. */
 const beast = (id: number) => id === 1;
 
 // The user, 2026-12-12: friends online were glory killed and never saw it; then, not in their own
@@ -29,7 +29,7 @@ describe('the victim of a glory kill', () => {
     const xeno = at(1, { lock: GLORY_TICKS, foe: 2, z: -1 });
     expect(killerOf(prey, [xeno], beast)).toBe(xeno);
     expect(killerOf(xeno, [prey], beast)).toBeUndefined();
-    // An execution, by a man on a man, or by a man on a xenomorph.
+    // An execution, by a man on a man, or by a man on a xeno.
     const cut = at(3, { lock: EXEC.TICKS, foe: 2, exec: EXEC.KILLER });
     const cutDown = at(2, { lock: EXEC.TICKS, foe: 3, exec: EXEC.VICTIM });
     expect(killerOf(cutDown, [cut], beast)).toBe(cut);

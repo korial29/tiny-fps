@@ -187,7 +187,7 @@ export const poseOf =
     for (const j of [J.THIGH_L, J.THIGH_R]) {
       // On all fours the paws go with the body, which is laid out round its head. In a slide the
       // knee keeps the gait's bend, the lead one up toward the eye (the user, 2026-12-08: the leg
-      // shows, as in Mirror's Edge), not ahead along the floor.
+      // shows), not ahead along the floor.
       const knee = mix(fwd, sub(s0.pos[j + 1], s0.pos[j]), st.w.slide);
       reach(q, s, j, along(s0.pos[j + 2], shift, wf), knee, true);
     }
@@ -266,7 +266,7 @@ export const poseOf =
     // Aiming low the gun goes where the arm can take it with the wrist within a man's bend
     // (keepWrist()): down and out ahead of the chest, the elbow opening, rather than the hand
     // bent back on the forearm (the user, 2026-12-08). Not the Hunter's cannon, disc or wrist
-    // laser, nor the ninja's or the xenomorph's throws, which are not held in that grip; the ninja's
+    // laser, nor the ninja's or the xeno's throws, which are not held in that grip; the ninja's
     // bow is. Nor the flak shotgun, whose arm folds on purpose short of its grip (`slip` below):
     // its wrist needs that fold redone.
     const kept =

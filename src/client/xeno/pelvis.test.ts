@@ -43,7 +43,7 @@ const legOut = (h: number) => {
 const side = (h: number) => skin(h, Math.PI / 2)[0];
 const HS = Array.from({ length: 33 }, (_, k) => 0.92 + k * 0.005);
 
-/** The standing xenomorph's thighs' width from the front over 0.86 to 0.96 m (the hip line). */
+/** The standing xeno's thighs' width from the front over 0.86 to 0.96 m (the hip line). */
 const hipLine = () => {
   const state = {
     id: 1,
@@ -88,7 +88,7 @@ const hipLine = () => {
 // 2026-12-12, the user: the pelvis' front one even skin after the human body, "more hollow in
 // the middle, hips that stand out", not wider thighs. On the trunk's skin at the man's rest
 // heights: the hip bone's point (ASIS) at 1.0 m, 0.82 radians round each side.
-describe('the xenomorph’s pelvis', () => {
+describe('the xeno’s pelvis', () => {
   it('sinks the lower belly behind the hip bones’ points, which stand out of the skin beside them', () => {
     const asis = ahead(0.975, 0.82);
     // How far the midline lies behind the line joining the two points, at its deepest under

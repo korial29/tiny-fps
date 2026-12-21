@@ -4,7 +4,7 @@
 // icons' grids and palettes, where each slot stands on the body, and the slots' look.
 import type { ArmorPiece } from '../../../shared/rank/data';
 
-/** The classes that wear armour, by their key in UNLOCKS (profile/class.ts classKey()); the xenomorph wears none. */
+/** The classes that wear armour, by their key in UNLOCKS (profile/class.ts classKey()); the xeno wears none. */
 export type Wearer = 'marine' | 'ninja' | 'hunter';
 
 /**

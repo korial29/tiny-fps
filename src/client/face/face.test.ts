@@ -50,7 +50,7 @@ describe('the face in the HUD', () => {
     expect(sprite(0, LOOK.XENO).some(c => c == RIM)).toBe(true);
   });
 
-  it('draws the xenomorph finer, 36 by 44, its cheek plates ribbed (the user, 2026-12-20)', () => {
+  it('draws the xeno finer, 36 by 44, its cheek plates ribbed (the user, 2026-12-20)', () => {
     const [w, h] = SIZES[LOOK.XENO];
     expect([w, h]).toEqual([36, 44]);
     for (let n = 0; n < FRAMES; n++) {

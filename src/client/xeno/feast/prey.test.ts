@@ -198,7 +198,7 @@ describe('the katana’s execution drawn', () => {
     expect(book.get(V)!.bleed).toBeLessThan(EXECUTE.BLEEDING);
   });
 
-  it('bleeds an executed xenomorph acid, not red blood', () => {
+  it('bleeds an executed xeno acid, not red blood', () => {
     const [K, V] = [1, 2];
     const looks = new Map([
       [K, { role: ROLE.NINJA }],

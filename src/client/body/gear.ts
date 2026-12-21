@@ -64,7 +64,7 @@ import {
 import { kit } from '../classes/kit';
 
 /**
- * The xenomorph's tendons over the back of its hand, through `put`: each from the wrist straight
+ * The xeno's tendons over the back of its hand, through `put`: each from the wrist straight
  * to its finger's root and on along the finger's first bone, `first(f)` (the user, 2026-11-17: in
  * line with it). `PALM` is the palm's rows and `roots` the fingers' (weld()).
  */

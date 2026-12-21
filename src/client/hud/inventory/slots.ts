@@ -1,7 +1,7 @@
 // The paper doll of the character screen (the user, 2026-12-19): in a ranked room (conquest), a
 // framed slot per armour piece round the 3D figure, at the height of the part it covers and joined
 // to it by a thin line, the piece's icon in full colour once the rank has it, a dark silhouette
-// with a padlock and its rank before. The xenomorph wears no armour: no slots. Loaded on demand
+// with a padlock and its rank before. The xeno wears no armour: no slots. Loaded on demand
 // (hud/lobby.ts), laid over the picture in its grid cell.
 import { ARMOR_STEPS } from '../../../shared/rank/data';
 import { rankOf } from '../../../shared/rank/ladder';
@@ -68,7 +68,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') 
 /**
  * The paper doll for `role` at `xp`, over a picture shot with `shot` (the character screen's
  * MENU_SHOT; the Hunter's own framing taken over it as portrait() does), as a fresh element to
- * lay in the picture's grid cell; undefined for a class that wears no armour (the xenomorph).
+ * lay in the picture's grid cell; undefined for a class that wears no armour (the xeno).
  */
 export const dollSlots = (role: number, xp: number, shot: Shot): HTMLElement | undefined => {
   const key = classKey(role);

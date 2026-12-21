@@ -55,7 +55,7 @@ describe('the mission brief', () => {
     );
   });
 
-  it('reads spent to a side that has armed it this match, and to a xenomorph (the user, 2026-12-11)', () => {
+  it('reads spent to a side that has armed it this match, and to a xeno (the user, 2026-12-11)', () => {
     // Red (bit 0) has armed it: spent for red, the mission still for blue.
     expect(brief(at(PHASE.READY, 0, 0, 1), 0, false, true)).toEqual({
       text: 'Orbital station spent for this match',
@@ -72,7 +72,7 @@ describe('the mission brief', () => {
     expect(brief(at(PHASE.ARMED, 7, 9, 3), 4, false, false, undefined, 'deathmatch')?.text).toBe(
       'Enemy strike in 0:09 · cancel it at the station',
     );
-    // Survival: a xenomorph is told of the flash, never sent to cancel it.
+    // Survival: a xeno is told of the flash, never sent to cancel it.
     expect(brief(at(PHASE.READY), 1, false, true, 'bunker', 'survival')?.text).toBe(
       'Bunker spent for this match',
     );

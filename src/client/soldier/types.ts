@@ -33,19 +33,19 @@ export interface Runner {
   hold?: Hold;
   /** The player as last seen. */
   p: PlayerState;
-  /** Seconds a survival xenomorph has lain in its pool of acid (survival/acid.ts); none while up. */
+  /** Seconds a survival xeno has lain in its pool of acid (survival/acid.ts); none while up. */
   pool?: number;
   gait: Gait;
-  /** The xenomorph's gait on all fours (fours.ts): none for the others. */
+  /** The xeno's gait on all fours (fours.ts): none for the others. */
   fours?: Fours;
-  /** The xenomorph swimming (xeno/swim/swim.ts): none for the others. */
+  /** The xeno swimming (xeno/swim/swim.ts): none for the others. */
   swim?: Swim;
-  /** The xenomorph's claw swipe's play head (xeno/swipe/swipe.ts): none for the others. */
+  /** The xeno's claw swipe's play head (xeno/swipe/swipe.ts): none for the others. */
   swipe?: Swiping;
-  /** Posed to threaten, the xenomorph of the menu's picture (menace()). */
+  /** Posed to threaten, the xeno of the menu's picture (menace()). */
   menace?: boolean;
   /**
-   * How much the xenomorph stands upright (prowl() in prowl.ts), eased toward its speed's share,
+   * How much the xeno stands upright (prowl() in prowl.ts), eased toward its speed's share,
    * and the clock (r.t) it was last eased at: its run is off the mark in a frame or two.
    */
   stand?: [w: number, at: number];
@@ -133,15 +133,15 @@ export interface Runner {
   /** The skin and haircut the player picked (PlayerInfo.tone and hair): his id's when absent. */
   look?: Choice;
   /**
-   * A xenomorph's glory kill (feast.ts): the id of the other one, how far the xenomorph is on its
+   * A xeno's glory kill (feast.ts): the id of the other one, how far the xeno is on its
    * prey (mounted(), then down to 0 over FEAST.DROP once it has fed), and the other's feet.
    */
   mate?: number;
   mount?: number;
-  /** The size of its prey's body to a man's (Kit size), for the xenomorph's holds on him. */
+  /** The size of its prey's body to a man's (Kit size), for the xeno's holds on him. */
   size?: number;
   with?: Vec3;
-  /** The xenomorph's belly as last drawn, for its prey's hands; the seconds it eats on after the kill. */
+  /** The xeno's belly as last drawn, for its prey's hands; the seconds it eats on after the kill. */
   bust?: Vec3;
   feed?: number;
   /** Where its prey's feet were as it last held him (FEAST.FEED); the seconds left of its head coming up after (FEAST.LOW). */
@@ -156,7 +156,7 @@ export interface Runner {
   /** The execution's victim: the swordsman's feet while he kneels; once beheaded, them and the seconds since. */
   killer?: Vec3;
   slain?: { at: Vec3; t: number; pivot?: number };
-  /** The execution's victim's pose as he last knelt, or the xenomorph's prey's as it last held him: the dead body tips over from it. */
+  /** The execution's victim's pose as he last knelt, or the xeno's prey's as it last held him: the dead body tips over from it. */
   knelt?: Pose;
   /** Down: the pose as last drawn, lying, which a zombie rising from the body gets up from. */
   laid?: Pose;
@@ -179,9 +179,9 @@ export interface Runner {
   /** Where the small motions of the execution he is in, or was last in, start (feast/flex.ts fateOf()). */
   fate?: number;
   fist?: boolean;
-  /** The xenomorph's glory kill, either of the two: its ticks into the lock, smoothed as `pum`; the xenomorph's run on past the kill. */
+  /** The xeno's glory kill, either of the two: its ticks into the lock, smoothed as `pum`; the xeno's run on past the kill. */
   maul?: number;
-  /** The xenomorph's prey's joints as last drawn, for its holds on him. */
+  /** The xeno's prey's joints as last drawn, for its holds on him. */
   held?: Vec3[];
   /** Where that prey is, as its eyes follow him (feast/glare.ts). */
   eyed?: Vec3;

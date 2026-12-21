@@ -136,7 +136,7 @@ export const MOVES: Record<string, Move> = {
     speed: 0,
     keys: k => (k == 0 ? FORWARD | JUMP : FORWARD),
   },
-  // Standing, the xenomorph's two claw swipes from 0.5 s, the left then the right (BLOW.CLAW_L,
+  // Standing, the xeno's two claw swipes from 0.5 s, the left then the right (BLOW.CLAW_L,
   // CLAW_R; xeno/swipe/), back to back as FIRE held makes them, and the settle into its prowl. The
   // physics alone does not swing them (the host's weapon step does): the host starts each here.
   claw: {
@@ -156,5 +156,5 @@ export const MOVES: Record<string, Move> = {
   },
 };
 
-/** Moves only some roles have: the claws are the xenomorph's alone. */
+/** Moves only some roles have: the claws are the xeno's alone. */
 export const ONLY: Record<string, string[]> = { claw: ['xeno'], throne: ['dictator'] };

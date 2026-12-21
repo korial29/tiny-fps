@@ -1,4 +1,4 @@
-// The xenomorph's mouth and belly as numbers (mouth.ts builds them): metres in the head's frame unless said.
+// The xeno's mouth and belly as numbers (mouth.ts builds them): metres in the head's frame unless said.
 import type { Vec3 } from '../../mesh';
 import { TUBE_SHADE } from './common';
 

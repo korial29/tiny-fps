@@ -3,15 +3,16 @@
 // on to the maps.
 import { DEATHMATCH_TIME, FRAG_LIMIT } from '../src/shared/deathmatch';
 import { modeOn } from '../src/client/catalog';
-import { MODES as MODE_KEYS, defaultModeOn, modeOf } from '../src/shared/mode';
+import { MODES as MODE_KEYS, OFFLINE_MODES, defaultModeOn, modeOf } from '../src/shared/mode';
 import type { GameMode } from '../src/shared/mode';
 import { paint } from './art';
+import type { Kind } from './lobby/path';
 import { ART_H, ART_W, CTF, DEATHMATCH, SURVIVAL } from './mode-art';
 import type { ModePicture } from './mode-art';
 
 /** A game mode as its card tells it; `key` is `Rules.mode`. */
 type Mode = {
-  key: 'ctf' | 'survival' | 'deathmatch' | 'assault';
+  key: 'ctf' | 'survival' | 'deathmatch' | 'assault' | 'tactics';
   /** The short badge, also shown beside the settings on the map screen. */
   tag: string;
   name: string;
@@ -22,7 +23,8 @@ type Mode = {
   /** Three facts at a glance. */
   facts: string[];
   lore: string;
-  picture: ModePicture;
+  /** The pixel-art picture; none yet: the card shows its word instead, as the first step's cards. */
+  picture?: ModePicture;
 };
 
 /**
@@ -40,6 +42,7 @@ const NAMES: Record<GameMode, string> = {
   escort: 'Escort',
   boss: 'The Dictator',
   assault: 'The landing',
+  tactics: 'Tactics',
 };
 
 /** The name of a mode by its key; an unknown key is shown as it is. */
@@ -114,6 +117,23 @@ export const MODES: Mode[] = [
       'taken. The barges drop their ramps at dawn.',
     picture: CTF,
   },
+  // Tactics (the user, 2026-12-21): the conquest's offensive as a Battle of its own, offline alone
+  // until the multiplayer lots (OFFLINE_MODES). No picture yet: the pixel artist draws it.
+  {
+    key: 'tactics',
+    tag: 'TAC',
+    name: 'Tactics',
+    pitch: 'Command squads from above, fight in the hero’s boots.',
+    rules: [
+      'Requisition your squads, then deploy them against an AI commander.',
+      'Hold the majority of 3 strategic points: the relay, the generator and the landing pad.',
+      'Command from above; Tab takes the hero in his squad, Tab again goes back.',
+    ],
+    facts: ['Squads', '3 points', 'Offline'],
+    lore:
+      'The front has no lines left, only three sites worth holding. Your squads drop where you send ' +
+      'them, and the one you lead in person is the one that must not fall.',
+  },
 ];
 
 /** The card of each mode, appended to `root`; `pick` runs with the mode's key on a click. */
@@ -124,13 +144,17 @@ export const modeCards = (root: HTMLElement, pick: (key: string) => void) =>
     card.className = 'mode-card';
     card.dataset.game = mode.key;
     card.innerHTML =
-      `<span class="art"><canvas width="${ART_W}" height="${ART_H}"></canvas><b>${mode.tag}</b></span>` +
+      (mode.picture
+        ? `<span class="art"><canvas width="${ART_W}" height="${ART_H}"></canvas><b>${mode.tag}</b></span>`
+        : `<span class="art text"><span class="pic"><i>${mode.name.toUpperCase()}</i></span><b>${mode.tag}</b></span>`) +
       `<span class="body"><strong>${mode.name}</strong><em>${mode.pitch}</em>` +
       `<span class="facts">${mode.facts.map(f => `<span>${f}</span>`).join('')}</span>` +
       `<span class="rules">${mode.rules.map(r => `<span>${r}</span>`).join('')}</span>` +
       `<span class="lore"><small>Story</small>${mode.lore}</span>` +
       `<span class="cta">Choose ${mode.name.toLowerCase()} →</span></span>`;
-    paint(card.querySelector('canvas')!.getContext('2d')!, mode.picture);
+    if (mode.picture) {
+      paint(card.querySelector('canvas')!.getContext('2d')!, mode.picture);
+    }
     card.addEventListener('click', () => pick(mode.key));
     root.append(card);
     return card;
@@ -143,3 +167,7 @@ export const landingOn = (mode: string, map: string): GameMode =>
 /** The mode a link or the last visit asks for on `map`: none or an unknown one plays the map's default (the landing on Landfall). */
 export const askedMode = (asked: string | null | undefined, map: string): GameMode =>
   MODE_KEYS.find(m => m == asked) ? landingOn(asked!, map) : defaultModeOn(map);
+
+/** Whether the way to play `kind` offers the mode `key`: multiplayer leaves the offline ones (tactics) out. */
+export const offered = (key: string, kind: Kind): boolean =>
+  kind == 'solo' || !OFFLINE_MODES.includes(key as GameMode);

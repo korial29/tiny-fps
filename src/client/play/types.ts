@@ -69,6 +69,11 @@ export interface TinyFpsOptions {
   /** A line under the pause menu's Quit, to warn of what it costs. None by default. */
   quitNote?: string;
   /**
+   * The mode the HUD's Game mode panel tells, when it is not the one played (tactics, whose room
+   * plays capture the flag: demo/rts/mount.ts, 2026-12-21). The mode played by default.
+   */
+  goal?: GameMode;
+  /**
    * Opens on the character screen (lobby.ts): the room is joined and the map loads only once its
    * Start is pressed, with the character picked there. Without it, the room is joined at once.
    */

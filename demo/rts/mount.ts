@@ -150,6 +150,7 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
     toggle,
     lock: realLock,
     signal,
+    owns: req.owns,
   });
   const hooks = installView({ m, cam, on: () => view, control, marks });
   const show = createPanels({
@@ -222,6 +223,8 @@ export const mountTactics = (host: HTMLElement, opts: TacticsOptions = {}): Tact
       def: m.def,
       ...(opts.mapSeed === undefined ? {} : { seed: opts.mapSeed }),
       mode: 'ctf',
+      // The room plays capture the flag under the squads; the Game mode panel tells tactics.
+      goal: 'tactics',
       cast: false,
       voices: false,
       socket: sock,

@@ -27,6 +27,7 @@ const MODE_WORDS: Record<Mission, string> = {
   escort: 'escort',
   boss: 'the Dictator',
   assault: 'the landing',
+  tactics: 'tactics',
   offensive: 'offensive',
 };
 

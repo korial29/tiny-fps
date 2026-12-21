@@ -383,6 +383,11 @@
         letter-spacing: 0.1em;
       }
       /* Over a game mode's picture, low: the faces are at the top (the user, 2026-12-13). */
+      /* A mode with no picture yet (tactics, 2026-12-21): its word, as on the first step's cards. */
+      .mode-card .art.text {
+        container-type: size;
+        aspect-ratio: 16 / 9;
+      }
       .mode-card .art canvas + b {
         top: auto;
         bottom: 10px;
@@ -603,7 +608,8 @@
       }
       /* The word filled with the title's fire gradient: an outline drawn with text-stroke crossed
          itself inside the system font's overlapping contours (the N and the Q). */
-      .play-card .pic {
+      .play-card .pic,
+      .mode-card .pic {
         display: grid;
         place-items: center;
         height: 100%;
@@ -612,7 +618,8 @@
           radial-gradient(180px 100px at 70% 30%, #f7782a44, #0000),
           radial-gradient(200px 120px at 20% 100%, #1d4a6e66, #0000), #0e151d;
       }
-      .play-card .pic i {
+      .play-card .pic i,
+      .mode-card .pic i {
         font:
           italic 900 min(13cqi, 46cqb) / 1 system-ui,
           sans-serif;
@@ -1139,6 +1146,11 @@
               <label hidden><input type="radio" name="game" value="escort" />Escort</label>
               <!-- The Dictator: reached by ?game=boss alone until the conquest plays it (step 5). -->
               <label hidden><input type="radio" name="game" value="boss" />The Dictator</label>
+              <!-- The landing: its mode card's alone; without its radio, picking the card kept the last
+                   mode (capture the flag on Landfall, 2026-12-21). -->
+              <label hidden><input type="radio" name="game" value="assault" />The landing</label>
+              <!-- Tactics: its mode card's alone (the tactics view, lobby/tactics.ts). -->
+              <label hidden><input type="radio" name="game" value="tactics" />Tactics</label>
             </div>
           </fieldset>
           <label class="field" id="name-field"

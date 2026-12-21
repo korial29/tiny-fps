@@ -159,6 +159,13 @@ export const ASSAULT_GOAL = [
   `Two rounds of ${ROUND / 60} minutes, the sides swapped: the faster to the summit wins.`,
 ];
 
+/** The title screen's words on tactics (the title page's Battle, 2026-12-21), in place of GOAL's. */
+export const TACTICS_GOAL = [
+  'Hold the majority of the 3 strategic points: the relay, the generator and the landing pad.',
+  'Command your squads from above: select a squad, send it to a point or at the enemy.',
+  'Tab takes the hero, who fights in his squad; Tab again goes back above.',
+];
+
 /**
  * Each game mode's box on the title screen: its short name, its name and its rules in a few lines;
  * `ranked` as rolesOf()'s. A Record over GameMode, so that a new mode fails to compile until it has
@@ -178,6 +185,7 @@ export const modeGoal = (
       escort: ['ESC', 'Escort', ESCORT_GOAL],
       boss: ['DIC', 'The Dictator', BOSS_GOAL],
       assault: ['LND', 'The landing', ASSAULT_GOAL],
+      tactics: ['TAC', 'Tactics', TACTICS_GOAL],
     } satisfies Record<GameMode, [string, string, string[]]>
   )[mode];
 

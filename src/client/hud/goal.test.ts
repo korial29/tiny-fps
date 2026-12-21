@@ -4,12 +4,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { MODES } from '../../shared/mode';
 import { ESCORT_R, ESCORT_TIME, VIP_DOWNS } from '../../shared/vip/data';
-import { setLook } from '../survival/look';
+import { setLook, setTold } from '../survival/look';
 import { createHud } from './create';
-import { modeGoal } from './text';
+import { TACTICS_GOAL, modeGoal } from './text';
 
 describe('the game mode box', () => {
-  afterEach(() => setLook('ctf'));
+  afterEach(() => (setLook('ctf'), setTold()));
 
   it('gives every mode its own name and rules, apart from the others', () => {
     const boxes = MODES.map(m => modeGoal(m));
@@ -39,5 +39,21 @@ describe('the game mode box', () => {
     expect(box.querySelector('abbr')!.textContent).toBe(abbr);
     expect(box.querySelector('strong')!.textContent).toBe(name);
     expect([...box.querySelectorAll('span')].map(s => s.textContent)).toEqual(lines);
+  });
+
+  it('tells tactics while their room plays capture the flag (TinyFpsOptions.goal)', () => {
+    setLook('ctf');
+    setTold('tactics');
+    const screen = document.createElement('div');
+    createHud(screen);
+    const box = screen.querySelector('aside blockquote')!;
+    expect(box.querySelector('abbr')!.textContent).toBe('TAC');
+    expect(box.querySelector('strong')!.textContent).toBe('Tactics');
+    expect([...box.querySelectorAll('span')].map(s => s.textContent)).toEqual(TACTICS_GOAL);
+    // The next game without one tells the mode it plays.
+    setTold();
+    const next = document.createElement('div');
+    createHud(next);
+    expect(next.querySelector('aside blockquote strong')!.textContent).toBe('Capture the flag');
   });
 });

@@ -88,6 +88,7 @@ export const GAME_NAMES = [
   'escort',
   'boss',
   'assault',
+  'tactics',
 ];
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
 /**

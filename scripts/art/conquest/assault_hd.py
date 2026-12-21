@@ -11,7 +11,7 @@ import random
 
 import numpy as np
 
-from .actors import STILL, Act, Actor
+from .actors import STILL, Actor, cut_first
 from .brief_hd import finish
 from .brief_kit import FIRE, OURS, THEIRS, fbm
 from .field_hd import (blast, bloom, clouds, drone, flag, flame, muzzle, ridge, sky, smoke, steps, sun, terrain, tip, tracer,
@@ -163,10 +163,7 @@ def briefing_assault(act=STILL):
     """The picture; `act`: another moment of it, its figures in other poses (actors.py). Its palette is
     cut from the scene with the flags' emblems not cleared, as first painted, so the clearing (the user,
     2026-12-21) moves no pixel outside the flags."""
-    look = {} if act.look is None else act.look
-    if not look:
-        scene(Act(look=look), clear=False)
-    return scene(Act(act.poses, act.firing, look))
+    return cut_first(scene, act, lambda first: scene(first, clear=False))
 
 
 def scene(act, clear=True):

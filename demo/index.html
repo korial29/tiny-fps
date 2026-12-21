@@ -3,7 +3,53 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>tiny-fps</title>
+    <title>Tiny FPS – Free browser multiplayer parkour shooter</title>
+    <meta
+      name="description"
+      content="Play Tiny FPS free in your browser, no download: rooftop capture the flag with parkour, a solo conquest campaign, tactics, bots and a pixel-art look."
+    />
+    <link rel="canonical" href="https://korial29.github.io/tiny-fps/" />
+    <meta name="google-site-verification" content="i8r7bFEpz1Kstd6DwqDu8Xm6okjXWr-LKulEcfaQWjI" />
+    <meta name="theme-color" content="#0b1016" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tiny FPS" />
+    <meta property="og:title" content="Tiny FPS – Free browser multiplayer parkour shooter" />
+    <meta
+      property="og:description"
+      content="Play Tiny FPS free in your browser, no download: rooftop capture the flag with parkour, a solo conquest campaign, tactics, bots and a pixel-art look."
+    />
+    <meta property="og:url" content="https://korial29.github.io/tiny-fps/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tiny FPS – Free browser multiplayer parkour shooter" />
+    <meta
+      name="twitter:description"
+      content="Play Tiny FPS free in your browser, no download: rooftop capture the flag with parkour, a solo conquest campaign, tactics, bots and a pixel-art look."
+    />
+    <!-- og:image and twitter:image go here once the preview picture is chosen. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "Tiny FPS",
+        "description": "Play Tiny FPS free in your browser, no download: rooftop capture the flag with parkour, a solo conquest campaign, tactics, bots and a pixel-art look.",
+        "url": "https://korial29.github.io/tiny-fps/",
+        "genre": ["First-person shooter", "Parkour", "Capture the flag"],
+        "gamePlatform": "Web browser",
+        "playMode": ["MultiPlayer", "SinglePlayer"],
+        "applicationCategory": "Game",
+        "operatingSystem": "Any",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "korial29"
+        },
+        "license": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    </script>
     <link rel="stylesheet" href="./title/title.css" />
     <style>
       :root {
@@ -1041,6 +1087,34 @@
           bottom: 50px;
         }
       }
+      /* Plain text for readers and search engines; muted so the menu stays the focus. */
+      #about {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+      }
+      #about h2 {
+        color: var(--fg);
+        font-size: 16px;
+        margin: 0 0 8px;
+      }
+      #about h3 {
+        color: var(--fg);
+        font-size: 14px;
+        margin: 16px 0 4px;
+      }
+      #about p {
+        margin: 0 0 8px;
+      }
+      #about details {
+        margin: 4px 0;
+      }
+      #about summary {
+        cursor: pointer;
+        color: var(--fg);
+      }
     </style>
   </head>
   <body>
@@ -1208,6 +1282,46 @@
         Pick your character on the next screen. <kbd>Esc</kbd> in the game lists every key.
         <span id="tab-hint">Open this page in another tab to join the game.</span>
       </p>
+      <section id="about" aria-labelledby="about-title">
+        <h2 id="about-title">About Tiny FPS</h2>
+        <p>
+          Tiny FPS is a free multiplayer first-person shooter with free-running parkour across
+          rooftops. It runs in your browser and draws everything in code, in a painted pixel-art
+          look. Play capture the flag, survival against waves of alien bots, deathmatch, a beach
+          assault on Landfall, or Tactics, where you command squads from above and then fight
+          through your hero's eyes.
+        </p>
+        <p>
+          Four maps: Highline, symmetric city rooftops; Tranquility, a moon base in a crater;
+          Landfall, a Caribbean beach split by a crashed ship; and Seraphfall, a fallen angel hung
+          in chains between Heaven and Hell. Pick one of five classes: marine, ninja, astronaut,
+          xeno or Hunter.
+        </p>
+        <p>
+          The solo conquest campaign takes you across a planet territory by territory, earning ranks
+          and armour, up to the Dictator's palace.
+        </p>
+        <h3>Questions</h3>
+        <details>
+          <summary>Is Tiny FPS free?</summary>
+          <p>Yes. It is free and open source under the Apache-2.0 licence.</p>
+        </details>
+        <details>
+          <summary>Do I need to download anything?</summary>
+          <p>No. Open this page and play in any modern browser.</p>
+        </details>
+        <details>
+          <summary>Can I play with friends?</summary>
+          <p>
+            Yes. Join or host a multiplayer game, or open the page in another tab to join a local
+            game.
+          </p>
+        </details>
+        <details>
+          <summary>Are there bots?</summary>
+          <p>Yes. Bots fill the teams, so you can play alone at any time.</p>
+        </details>
+      </section>
     </main>
     <dialog id="join-dialog" aria-labelledby="join-title">
       <form id="join-form" method="dialog">

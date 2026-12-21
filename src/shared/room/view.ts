@@ -28,4 +28,6 @@ export interface TacticsHook {
   drive(id: number): Intent | undefined;
   /** The commander seat of player `id`, which the roster tells him (`tactics.seat`), else undefined. */
   seat(id: number): number | undefined;
+  /** Seconds left of the requisition's wait while the room is held (a server's seats), else undefined. */
+  wait?(): number | undefined;
 }

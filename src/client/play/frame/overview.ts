@@ -29,6 +29,11 @@ export const overview: {
    * stay. Absent: every runner.
    */
   hide?: (id: number) => boolean;
+  /**
+   * Called each frame, in either view, with every runner the frame has (before `hide`) and the own
+   * player: a remote commander's page reads the fighters' places from them (demo/rts/link/, lot 7).
+   */
+  runners?: (all: readonly PlayerState[], me: PlayerState | undefined) => void;
   /** Called while a view is on, after the camera, with the runners the frame draws and the own player (the page's markers). */
   seen?: (others: readonly PlayerState[], me: PlayerState | undefined) => void;
   /**

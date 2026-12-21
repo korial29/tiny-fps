@@ -1257,6 +1257,51 @@ Bots play it (step 2, `src/shared/bot/zone/`, [bots](BOTS.md#king-of-the-hill-th
 the room deals `zoneSquad()` roles once a tick and hands the zone and its
 holder in `Sight.zone`.
 
+### Tactics (commander vs commander)
+
+(mode `tactics`, the user's 2026-12-21 mode, Battle and Multiplayer.) Squads
+commanded from above, the hero played by hand with Tab. The room plays capture
+the flag under a layer of its own; nothing of it is in the main bundle (the
+`demo/rts/` chunk, the server's `src/server/tactics.ts`).
+
+- **Modules.** `src/shared/tactics/`: `match.ts` (`createMatch()`: the room, its
+  definition with the control points' buildings, `tacticsDef()`, the layer run
+  after each tick), `tactics.ts` (squads, points, bank, drops, fog, heroes, the
+  end), `seats.ts` (two commander seats, a human's or the AI's), `hook.ts` (the
+  pages' messages), `view.ts` (what each team is sent), `seating.ts` (a
+  server's seats). The page: `demo/rts/mount.ts` (game, view, controls,
+  requisition, boards) over a link, `demo/rts/link/`: `host.ts` (the room in
+  the tab: solo, the conquest's offensive) or `remote.ts` (a server's room over
+  a WebSocket), both a `TacticsLink` (`link/types.ts`) whose `Side` the view,
+  controls and boards read. The host's side is the layer itself; a remote
+  page's (`link/side.ts`) is made of the frames, the roster and the runners the
+  game draws (`overview.runners`).
+- **Room hooks.** `Room.view` (`room/view.ts` `TeamView`) sends each team its own
+  snapshot, without the enemies in its fog, and its MSG_TACTICS frame;
+  `Room.tactics` (`TacticsHook`) reads the commanders' text messages, drives a
+  hero his squad's bot plays and gives the roster each page's seat and the
+  requisition's wait; `Room.held` freezes the room while the requisition is
+  open; `Player.driven` false lets the room play the hero (the page follows him
+  from the snapshots, `predict.ts`).
+- **Protocol** (`protocol/tactics.ts`). Page to room, JSON: `order`, `buy`,
+  `ready` (the requisition's force), `possess` (Tab). Room to page: the binary
+  MSG_TACTICS frame each `FRAME_EVERY` (0.5 s): points, bank, seen enemies, each
+  side's hold, reinforcements and fighters, our squads (order, kind, fighters,
+  formation, stance, high ground) and the drops we may see; the roster's
+  `tactics: { seat, held, wait }`; and each match's end, `{ t: 'tactics', end }`.
+- **Seats** (`seating.ts`). The first person to join takes red, the second blue,
+  each in a bot's body of his team; a third is refused (`{ t: 'full', why }`).
+  The match starts once both are ready, or `READY_WAIT` (60 s) after the first
+  joined, an unready seat deploying the default force. A leaver's seat goes to
+  the AI commander, his body to a bot, and the next person takes both back.
+  The lobby creates a room with `?mode=tactics&map=…` (`mapSeed`, `seed`
+  optional, `src/server/query.ts`).
+- **Fog** (`fog.ts`). A team sees an enemy in a line of sight of one of its
+  fighters or under the radar of a flank it holds; the snapshot leaves the
+  others out (bodies down stay in), the frame's `seen` names those it carries,
+  and the client predicts with `{ fog: true }` (`play/predict.ts`), so that one
+  coming out of the fog never slides from where he was last seen.
+
 ### Movement
 
 (`physics.ts`, constants in `constants.ts`): `move()` is one step of a state

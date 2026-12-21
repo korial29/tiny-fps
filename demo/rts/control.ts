@@ -22,7 +22,7 @@ import type { Squad } from '../../src/shared/tactics/squads';
 import type { SeatOrder } from '../../src/shared/tactics/seats';
 import { orderText } from '../../src/shared/tactics/hook';
 import type { TacticsText } from '../../src/shared/protocol/tactics';
-import type { Tactics } from '../../src/shared/tactics/tactics';
+import type { Side } from './link/types';
 
 /** Keys the game keeps in the tactics view: mute and the render switch. */
 const PASS = new Set(['KeyM', 'KeyP']);
@@ -41,7 +41,8 @@ export const createControl = (o: {
   cam: Rts;
   box: Box;
   world: World;
-  tactics: Tactics;
+  /** What the controls read of the match (the host's layer or a remote page's side). */
+  tactics: Pick<Side, 'squads' | 'team' | 'alive' | 'sees' | 'bank' | 'priceOf' | 'landing'>;
   /**
    * Sends a tactics message to the room (multiplayer lot 5): the orders and buys go over the wire,
    * as a remote page's do; the host reads them for our seat (tactics/hook.ts).

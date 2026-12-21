@@ -14,7 +14,8 @@ import { ALL, BUDGET, MATCH_TIME, SQUAD_TYPES, WIN_HOLD } from './data';
 import type { Kinds } from './data';
 import type { Force, Shop } from './force';
 import { createEnd, endOf } from './result';
-import type { TacticsResult } from './result';
+import type { Result, TacticsResult } from './result';
+import type { ServerText } from '../protocol/text';
 import { createTactics } from './tactics';
 import { tacticsHook } from './hook';
 import { tacticsView } from './view';
@@ -70,9 +71,32 @@ export interface TacticsOptions {
   hero?: boolean;
   /** Passed to tinyFps() (mount.ts). */
   game?: GameExtras;
+  /** The player's name in the room ('hero' when unset): a server's roster shows it. */
+  name?: string;
   /** What the end screen says follows it, before its countdown: "Next match in" when unset. */
   next?: string;
 }
+
+/**
+ * The definition a tactics match on `map` plays (`own`, else the map's or its variant of `mapSeed`),
+ * with its buildings where they stand: the room's and every page's, the host's or a remote one's.
+ */
+export const tacticsDef = (map: string, mapSeed?: number, own?: WorldDef) => {
+  const drawn = own ?? (mapSeed === undefined ? MAPS[map] : mapOf(map, 'ctf', mapSeed));
+  // Highline's control points are buildings on this page alone (buildings/, lot 2, 2026-12-20): a
+  // definition of their own, handed to the room and to the game, so the host and the prediction
+  // collide with the same brushes; Highline itself, every other page's, is left as it is.
+  // A generated Highline gets them too where its layout has room (lot 3, 2026-12-20,
+  // buildings/site/): a definition of its own as well, the variant left as it is.
+  const def = tacticsFor(map, drawn);
+  return {
+    def,
+    /** Whether the tactics' buildings stand on the map: Highline's own, or a generated Highline with room for them. */
+    buildings: def === tacticsOf(MAPS.highline) || !!siteIn(def),
+    /** Where they stand on a generated Highline (buildings/site/), none on Highline's own. */
+    site: siteIn(def),
+  };
+};
 
 /** The shop of `army`, its budget times `raise`. */
 const shopOf = (army: Army | undefined, raise = 1): Shop => ({
@@ -85,13 +109,7 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   const map = mapKey(o.map);
   const side = o.side === undefined ? undefined : o.side === 1 ? 1 : 0;
   const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
-  const drawn = o.def ?? (o.mapSeed === undefined ? MAPS[map] : mapOf(map, 'ctf', o.mapSeed));
-  // Highline's control points are buildings on this page alone (buildings/, lot 2, 2026-12-20): a
-  // definition of their own, handed to the room and to the game, so the host and the prediction
-  // collide with the same brushes; Highline itself, every other page's, is left as it is.
-  // A generated Highline gets them too where its layout has room (lot 3, 2026-12-20,
-  // buildings/site/): a definition of its own as well, the variant left as it is.
-  const def = tacticsFor(map, drawn);
+  const { def, buildings, site } = tacticsDef(map, o.mapSeed, o.def);
   const room = new Room(
     {
       map,
@@ -119,7 +137,11 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   // out the enemies in its fog, with its MSG_TACTICS frame; the commanders' messages are read for
   // their seats, and the match starts once each human seat is ready.
   room.view = tacticsView(room, tactics);
-  const hook = tacticsHook(room, tactics, () => (room.held = false));
+  // The match on: the roster tells each commander's page that the room no longer waits (lot 7).
+  const hook = tacticsHook(room, tactics, () => {
+    room.held = false;
+    room.roster();
+  });
   room.tactics = hook;
   const end = createEnd();
   /**
@@ -130,6 +152,8 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
    */
   room.held = true;
   let running = false;
+  /** The last end told the pages. */
+  let told: Result | undefined;
   // The tactics layer runs after each of the room's ticks; the first end is told.
   const roomTick = room.tick.bind(room);
   room.tick = () => {
@@ -142,6 +166,12 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
     }
     tactics.after();
     const r = tactics.result();
+    if (r && r !== told) {
+      // Each match's end to every page: a remote commander's end screen reads it (lot 7).
+      told = r;
+      const text = JSON.stringify({ t: 'tactics', end: r } satisfies ServerText);
+      room.humans().forEach(p => p.conn.send(text));
+    }
     if (r && !end.done()) {
       end.fire(endOf(r, tactics.team(), tactics.heroDowns()));
     }
@@ -150,10 +180,8 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   return {
     map,
     def,
-    /** Whether the tactics' buildings stand on the map: Highline's own, or a generated Highline with room for them. */
-    buildings: def === tacticsOf(MAPS.highline) || !!siteIn(def),
-    /** Where they stand on a generated Highline (buildings/site/), none on Highline's own. */
-    site: siteIn(def),
+    buildings,
+    site,
     seed,
     side,
     player,

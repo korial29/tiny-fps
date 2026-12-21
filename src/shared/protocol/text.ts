@@ -2,6 +2,7 @@ import type { BotView } from '../bot';
 import type { GameMode } from '../mode';
 import type { Choice, PlayerInfo } from '../types';
 import type { Perk } from '../perks/data';
+import type { Result as TacticsEnd } from '../tactics/result';
 
 /**
  * join: the first frame of a peer, with what he picked on the title screen (Choice: the body, BODY,
@@ -95,9 +96,17 @@ export type ServerText =
        * team's (absent: none). The map's tactics definition comes from `map` and `seed`
        * (tactics/buildings/site/brushes.ts tacticsFor()), the kit from the roster's classes.
        */
-      tactics?: { seat?: number };
+      tactics?: {
+        seat?: number;
+        /** The requisition holds the room: the match starts once both commanders are ready (lot 7). */
+        held?: true;
+        /** Seconds left before it starts anyway, each seat not ready deploying the default force. */
+        wait?: number;
+      };
     }
   /** The room has no place for one more: `why` tells it when it is not the player count (both commander seats taken). */
+  /** Tactics (lot 7): a match's end, both sides' account of it, for a remote commander's end screen. */
+  | { t: 'tactics'; end: TacticsEnd }
   | { t: 'full'; why?: string }
   /**
    * Player `by` put his enemy `who` down with `how` (FRAG), the weapon `arm` (ARM, protocol/arm.ts;

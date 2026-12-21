@@ -108,7 +108,8 @@ const STYLE = `
   text-align: center;
   border: 1px solid #14161c;
 }
-#end {
+#end,
+#note {
   position: fixed;
   left: 50%;
   top: 50%;
@@ -121,6 +122,11 @@ const STYLE = `
   background: #14161ce8;
   border: 1px solid #3a3d48;
   pointer-events: none;
+}
+#note h1 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  letter-spacing: 3px;
 }
 #end h1 {
   margin: 0;
@@ -198,6 +204,8 @@ export const createPage = (host: HTMLElement) => {
     panel: el('div', 'panel', true),
     score: el('div', 'score', true),
     end: el('div', 'end', true),
+    /** A word over the frozen view: waiting for the other commander, or the seats taken (lot 7). */
+    note: el('div', 'note', true),
     /** The Tab button (tab.ts). */
     tab: el('div', 'tab', true),
     /** Takes the elements and their styles away. */

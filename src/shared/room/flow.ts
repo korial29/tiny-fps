@@ -26,6 +26,17 @@ const cm = (v: number): number => Math.round(v * 100) / 100;
 
 /** A tactics roster's `tactics` field: the seat, when the player holds one. */
 const seatOf = (seat: number | undefined) => (seat === undefined ? {} : { seat });
+/**
+ * The roster's word of a tactics room to player `id` (multiplayer lot 7): his seat, and while the
+ * requisition holds the room, that it does and the seconds its wait has left.
+ */
+const tacticsOf = (room: Room, id: number) => {
+  const wait = room.tactics?.wait?.();
+  return {
+    ...seatOf(room.tactics?.seat(id)),
+    ...(room.held ? { held: true as const, ...(wait === undefined ? {} : { wait }) } : {}),
+  };
+};
 
 /** Joining, leaving the roster and the match's start and end. */
 export const flowing = {
@@ -228,7 +239,7 @@ export const flowing = {
           next: this.next,
           ...(this.rules.seed !== undefined ? { seed: this.rules.seed } : {}),
           ...(this.rules.ranked ? { ranked: true as const } : {}),
-          ...(this.tactics ? { tactics: seatOf(this.tactics.seat(p.info.id)) } : {}),
+          ...(this.tactics ? { tactics: tacticsOf(this, p.info.id) } : {}),
           ...(isSurvival(this.rules) ? { mode: 'survival' as const, wave: this.wave } : {}),
           ...(isDeathmatch(this.rules) ? { mode: 'deathmatch' as const, frags } : {}),
           ...(isZone(this.rules)

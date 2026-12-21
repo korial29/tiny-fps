@@ -3,7 +3,6 @@ import type { TinyFps } from '../src/client';
 import { localSocket } from '../src/local';
 import { BOSS_MAP } from '../src/shared/boss/data';
 import { MAPS } from '../src/shared/maps';
-import { defaultModeOn } from '../src/shared/mode';
 
 import { serverBrowser } from './lobby/browser';
 import { playCards } from './lobby/cards';
@@ -14,7 +13,7 @@ import { chooseServer, createUrl, defaultTitle, joinUrl, roomId } from './lobby/
 import type { RoomRow } from './lobby/rooms';
 import { load, save } from './lobby/saved';
 import { playTactics } from './lobby/tactics';
-import { askedMode, landingOn, modeCards, modeName, offered } from './modes';
+import { askedMode, landingOn, modeCards, modeName } from './modes';
 import { conquestCard, markCard } from './conquest/card';
 import { loadWins } from '../src/client/conquest/store';
 import { createConquest } from './conquest';
@@ -123,7 +122,7 @@ const sync = () => {
         ? FFA_BOTS[fields.bots.value][0].replace('bot', `${level.toLowerCase()} bot`)
         : `${level.toLowerCase()} bots ${VERSUS[fields.bots.value]}`;
   $('summary').textContent =
-    `${MAPS[fields.map.value].name} · ${title.toLowerCase()} · ${squads ? 'your squads against the AI commander' : bots}`;
+    `${MAPS[fields.map.value].name} · ${title.toLowerCase()} · ${squads ? (multi ? 'your squads against another commander' : 'your squads against the AI commander') : bots}`;
 };
 
 const pick = <T extends string>(v: string | null | undefined, ok: T[], or: T): T =>
@@ -136,9 +135,7 @@ const apply = (k: Kind, link = false) => {
   fields.map.value = pick(q.get('map') ?? was.map, Object.keys(MAPS), 'highline');
   // A link that names the map without a mode plays the map's own default: the landing on Landfall.
   const asked = q.get('game') ?? (q.has('map') ? undefined : was.game);
-  const mode = askedMode(asked, fields.map.value);
-  // The offline modes (tactics) are not offered to multiplayer: its map's default instead.
-  fields.game.value = offered(mode, k) ? mode : defaultModeOn(fields.map.value);
+  fields.game.value = askedMode(asked, fields.map.value);
   fields.bots.value = pick(q.get('bots') ?? was.bots, ['0', '4', '8'], k == 'solo' ? '4' : '0');
   fields.skill.value = pick(
     q.get('skill') ?? was.skill,
@@ -148,20 +145,29 @@ const apply = (k: Kind, link = false) => {
   serverField.value = was.server ?? '';
 };
 
-/** Plays: a local room, or the server at `url`. */
-const start = (options: { url: string } | { local: true }, text: string) => {
-  const mode = landingOn(fields.game.value, fields.map.value);
+/** Plays: a local room, or the server at `url` (a joined room's own mode and map with it). */
+const start = (options: { url: string; room?: RoomRow } | { local: true }, text: string) => {
+  const room = 'url' in options ? options.room : undefined;
+  const mode = room
+    ? landingOn(room.mode, room.map)
+    : landingOn(fields.game.value, fields.map.value);
   // The Dictator's fight is played in his palace, whatever map the menu holds (the user,
   // 2026-12-19: a new throne room).
-  const map = mode == 'boss' ? BOSS_MAP : fields.map.value;
+  const map = mode == 'boss' ? BOSS_MAP : (room?.map ?? fields.map.value);
   const bots = +fields.bots.value;
   const botSkill = +fields.skill.value;
   const crawlers = q.get('crawlers') == 'only' ? ('only' as const) : undefined;
   playing(true);
-  // Tactics play offline, in the tactics view's own game (lobby/tactics.ts).
-  if (mode == 'tactics' && 'local' in options) {
-    status.textContent = 'Tactics';
-    tactics = playTactics($('game'), map, leave);
+  // Tactics play in the tactics view's own game (lobby/tactics.ts): this tab's room, or a server's,
+  // commander against commander (since 2026-12-21).
+  if (mode == 'tactics') {
+    status.textContent = 'url' in options ? text : 'Tactics';
+    tactics = playTactics(
+      $('game'),
+      map,
+      leave,
+      'url' in options ? { url: options.url, name: fields.name.value.trim() } : {},
+    );
     return;
   }
   // A local room per map picked and per build of the page: a tab left open on another map, or on
@@ -224,7 +230,7 @@ const joinRoom = (room: RoomRow, server: string) => {
   pending = () => {
     fields.name.value = name.value.trim();
     remember();
-    start({ url: joinUrl(server, room.id) }, `Playing on ${server}`);
+    start({ url: joinUrl(server, room.id), room }, `Playing on ${server}`);
   };
   dialog.showModal();
   name.select();
@@ -299,8 +305,6 @@ const step = (n: number, way: Kind) => {
   $('next').textContent = `${path[here + 1] ? labelOf(kind, path[here + 1]) : ''} →`;
   for (const card of document.querySelectorAll<HTMLElement>('.mode-card[data-game]')) {
     card.classList.toggle('last', card.dataset.game == fields.game.value);
-    // The offline modes' cards (tactics) are Battle's alone, until the multiplayer lots.
-    card.hidden = !offered(card.dataset.game!, kind);
   }
   if (id == 'games') {
     games.start();

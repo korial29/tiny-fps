@@ -40,11 +40,28 @@ export const frameOf = (room: Room, t: Tactics, team: number): TacticsFrame => (
         order: orderOf(c),
         aggressive: sq.aggressive,
         formation: FORMATIONS.indexOf(sq.formation),
+        high: t.high(sq),
+        type: sq.type,
+        ids: sq.ids,
         ...(c.kind === 'move' || c.kind === 'attack' ? { at: c.at } : {}),
       };
     }),
+  // Its own drops, and the enemy's landing under the radar of a flank it holds (view.ts on the page).
+  drops: t
+    .drops()
+    .filter(d => d.team === team || t.onRadar(team, d.at))
+    .map(d => ({ team: d.team, n: d.n, left: d.left, due: d.due & 0xffff, at: d.at })),
   bank: t.bank()[team] ?? 0,
   seen: seenOf(room, t, team),
+  held: t.held(),
+  bought: t.bought(),
+  up: t.sides(),
+  of: [0, 1].map(k =>
+    t
+      .squads()
+      .filter(sq => sq.team === k)
+      .reduce((n, sq) => n + sq.ids.length, 0),
+  ),
 });
 
 /**

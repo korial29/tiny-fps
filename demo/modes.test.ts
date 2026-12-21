@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MODES as ALL } from '../src/shared/mode';
-import { MODES, askedMode, landingOn, modeName, offered } from './modes';
+import * as shared from '../src/shared/mode';
+import { MODES, askedMode, landingOn, modeName } from './modes';
 
 describe('mode names', () => {
   it('names every game mode, and shows an unknown key as it is', () => {
@@ -49,12 +50,12 @@ describe('tactics on the title page', () => {
     );
   });
 
-  it('is offered in Battle and not in Multiplayer, every other mode in both', () => {
-    expect(offered('tactics', 'solo')).toBe(true);
-    expect(offered('tactics', 'multi')).toBe(false);
-    for (const m of ALL.filter(m => m != 'tactics')) {
-      expect(offered(m, 'solo') && offered(m, 'multi')).toBe(true);
-    }
+  it('is offered in Battle and Multiplayer, as every mode: no mode is kept offline', () => {
+    expect(Object.keys(shared)).not.toContain('OFFLINE_MODES');
+    expect(readFileSync('demo/main.ts', 'utf8')).not.toMatch(/\boffered\(/);
+    const card = MODES.find(m => m.key == 'tactics')!;
+    expect(card.facts).not.toContain('Offline');
+    expect(card.rules.join(' ')).toMatch(/another player’s commander/);
   });
 
   it('plays tactics on any map it is picked on', () => {

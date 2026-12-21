@@ -1,26 +1,38 @@
 // Tactics' own wire messages (multiplayer lot 3, 2026-12-21): what a commander's page sends the room
 // (JSON text, validated here; the sender's team check is the room's, lot 5) and the MSG_TACTICS
-// frame the room sends each team about twice a second. Encode and decode only: no room wiring yet.
+// frame the room sends each team about twice a second. Encode and decode only.
 //
-// Frame, 9 + 2 × points + 8 × squads bytes (47 for 3 points and 4 squads; TACTICS_MAX_BYTES caps it):
-//   [type u8 = MSG_TACTICS][points u8][squads u8][bank u16][seen u32]
+// Frame (lot 7, 2026-12-21: what a remote commander's boards need, the hold, the counts, the
+// squads' fighters and the drops in sight), 20 + 2 × points + 13 × squads + 11 × drops bytes
+// (78 for 3 points and 4 squads; TACTICS_MAX_BYTES caps it):
+//   [type u8 = MSG_TACTICS][points u8][squads u8][drops u8][bank u16][seen u32]
+//   [held u16 × 2][bought u8 × 2][up u8 × 2][of u8 × 2]
 //   points × [owner u8][progress u8]: owner is the holding team, NO_OWNER (255) for none; progress is
 //     the capture bar (+1 red's full, -1 blue's) in 254ths from 0 (blue's full) to 254 (red's), 127 neutral.
-//   squads × [order u8][flags u8][x i16][y i16][z i16], in squad order (n): order is an ORDER_KIND;
-//     flags bit 0 aggressive, bits 1-2 the formation (FORMATIONS' index); the target is the move's
-//     or the attack's spot in 1/16 m (POS), 0 for the other orders.
+//   squads × [order u8][flags u8][x i16][y i16][z i16][type u8][ids u32], in squad order (n): order
+//     is an ORDER_KIND; flags bit 0 aggressive, bits 1-2 the formation (FORMATIONS' index), bit 3
+//     on the high ground; the target is the move's or the attack's spot in 1/16 m (POS), 0 for the
+//     other orders; type its kind's index; ids bit k set for fighter k in it.
+//   drops × [team u8][n u8][left u8][due u16][x i16][y i16][z i16]: a drop under way the team may
+//     see (its own, the enemy's under its radar), its squad, its seconds left in tenths, the tick
+//     it lands (its key, modulo 65536) and its spot in 1/16 m.
 //   bank: the team's points, rounded, to 65535. seen: bit n set when fighter n (ids go below ALL,
-//     up to ALL, 32) is an enemy this team sees through the fog.
+//     up to ALL, 32) is an enemy this team sees through the fog. held: each side's seconds holding
+//     the majority, in tenths; bought: each side's reinforcements; up and of: each side's fighters
+//     up, and in its squads.
 import { ALL, MAX_SQUADS } from '../tactics/data';
 import { MSG_TACTICS } from './constants';
 import { clamp16, POS } from './wire';
 
-export const [TACTICS_HEAD, TACTICS_POINT, TACTICS_SQUAD] = [9, 2, 8];
-/** The most points and squads a frame carries (MAX_SQUADS is 4; maps have three points). */
-export const [MAX_POINTS, MAX_SQUADS_WIRE] = [8, MAX_SQUADS];
-/** The biggest frame: 8 points and 4 squads. */
+export const [TACTICS_HEAD, TACTICS_POINT, TACTICS_SQUAD, TACTICS_DROP] = [20, 2, 13, 11];
+/** The most points, squads and drops a frame carries (MAX_SQUADS is 4; maps have three points). */
+export const [MAX_POINTS, MAX_SQUADS_WIRE, MAX_DROPS] = [8, MAX_SQUADS, 2 * MAX_SQUADS];
+/** The biggest frame: 8 points, 4 squads and 8 drops. */
 export const TACTICS_MAX_BYTES =
-  TACTICS_HEAD + TACTICS_POINT * MAX_POINTS + TACTICS_SQUAD * MAX_SQUADS_WIRE;
+  TACTICS_HEAD +
+  TACTICS_POINT * MAX_POINTS +
+  TACTICS_SQUAD * MAX_SQUADS_WIRE +
+  TACTICS_DROP * MAX_DROPS;
 export const NO_OWNER = 255;
 /** A squad's order on the wire. */
 export const ORDER_KIND = { move: 0, attack: 1, hold: 2, stop: 3, cover: 4, follow: 5 } as const;
@@ -29,6 +41,8 @@ const KIND_NAMES = Object.keys(ORDER_KIND) as OrderKind[];
 const BAR = 127;
 /** The most squad types a side picks from (an index bound, a buy's kind and a force's entries). */
 const MAX_TYPES = 16;
+/** Tenths of a second, the hold's and a drop's quantum. */
+const TENTH = 10;
 
 export interface TacticsPoint {
   /** The holding team, or -1. */
@@ -41,30 +55,75 @@ export interface TacticsSquad {
   aggressive: boolean;
   /** FORMATIONS' index, 0 to 3. */
   formation: number;
+  /** Most of its fighters up hold the high ground over their enemy. */
+  high: boolean;
+  /** Its kind's index in its side's kinds. */
+  type: number;
+  /** Its fighters' ids, ascending (the hero's place first is the receiver's to know). */
+  ids: number[];
   /** The spot of a move or an attack, metres. */
   at?: [number, number, number];
+}
+export interface TacticsDrop {
+  team: number;
+  /** The squad's key (Squad.n). */
+  n: number;
+  /** Seconds till it lands. */
+  left: number;
+  /** The tick it lands, modulo 65536: its key. */
+  due: number;
+  at: [number, number, number];
 }
 export interface TacticsFrame {
   points: TacticsPoint[];
   squads: TacticsSquad[];
+  drops: TacticsDrop[];
   bank: number;
   /** Ids of the enemies this team sees. */
   seen: number[];
+  /** Each side's seconds holding the majority. */
+  held: number[];
+  /** Each side's reinforcements bought. */
+  bought: number[];
+  /** Each side's fighters up, and in its squads. */
+  up: number[];
+  of: number[];
 }
+
+const maskOf = (ids: readonly number[]) =>
+  ids.reduce((m, id) => (id >= 0 && id < ALL ? (m | (1 << id)) >>> 0 : m), 0);
+const idsOf = (mask: number) =>
+  Array.from({ length: ALL }, (_, id) => id).filter(id => (mask >>> id) & 1);
+const u8 = (x: number) => Math.max(0, Math.min(255, Math.round(x)));
+const u16 = (x: number) => Math.max(0, Math.min(0xffff, Math.round(x)));
+const spotTo = (v: DataView, o: number, at: readonly number[]) =>
+  at.forEach((m, i) => v.setInt16(o + 2 * i, clamp16(m * POS)));
+const spotOf = (v: DataView, o: number): [number, number, number] => [
+  v.getInt16(o) / POS,
+  v.getInt16(o + 2) / POS,
+  v.getInt16(o + 4) / POS,
+];
 
 export const encodeTactics = (f: TacticsFrame): ArrayBuffer => {
   const np = Math.min(f.points.length, MAX_POINTS);
   const ns = Math.min(f.squads.length, MAX_SQUADS_WIRE);
-  const buf = new ArrayBuffer(TACTICS_HEAD + TACTICS_POINT * np + TACTICS_SQUAD * ns);
+  const nd = Math.min(f.drops.length, MAX_DROPS);
+  const buf = new ArrayBuffer(
+    TACTICS_HEAD + TACTICS_POINT * np + TACTICS_SQUAD * ns + TACTICS_DROP * nd,
+  );
   const v = new DataView(buf);
   v.setUint8(0, MSG_TACTICS);
   v.setUint8(1, np);
   v.setUint8(2, ns);
-  v.setUint16(3, Math.max(0, Math.min(0xffff, Math.round(f.bank))));
-  v.setUint32(
-    5,
-    f.seen.reduce((m, id) => (id >= 0 && id < ALL ? (m | (1 << id)) >>> 0 : m), 0),
-  );
+  v.setUint8(3, nd);
+  v.setUint16(4, u16(f.bank));
+  v.setUint32(6, maskOf(f.seen));
+  [0, 1].forEach(t => {
+    v.setUint16(10 + 2 * t, u16((f.held[t] ?? 0) * TENTH));
+    v.setUint8(14 + t, u8(f.bought[t] ?? 0));
+    v.setUint8(16 + t, u8(f.up[t] ?? 0));
+    v.setUint8(18 + t, u8(f.of[t] ?? 0));
+  });
   let o = TACTICS_HEAD;
   for (const p of f.points.slice(0, np)) {
     v.setUint8(o, p.owner < 0 ? NO_OWNER : p.owner);
@@ -73,9 +132,21 @@ export const encodeTactics = (f: TacticsFrame): ArrayBuffer => {
   }
   for (const q of f.squads.slice(0, ns)) {
     v.setUint8(o, ORDER_KIND[q.order]);
-    v.setUint8(o + 1, (q.aggressive ? 1 : 0) | ((q.formation & 3) << 1));
-    q.at?.forEach((m, i) => v.setInt16(o + 2 + 2 * i, clamp16(m * POS)));
+    v.setUint8(o + 1, (q.aggressive ? 1 : 0) | ((q.formation & 3) << 1) | (q.high ? 8 : 0));
+    if (q.at) {
+      spotTo(v, o + 2, q.at);
+    }
+    v.setUint8(o + 8, q.type & 0xff);
+    v.setUint32(o + 9, maskOf(q.ids));
     o += TACTICS_SQUAD;
+  }
+  for (const d of f.drops.slice(0, nd)) {
+    v.setUint8(o, d.team & 0xff);
+    v.setUint8(o + 1, d.n & 0xff);
+    v.setUint8(o + 2, u8(d.left * TENTH));
+    v.setUint16(o + 3, d.due & 0xffff);
+    spotTo(v, o + 5, d.at);
+    o += TACTICS_DROP;
   }
   return buf;
 };
@@ -86,16 +157,16 @@ export const decodeTactics = (buf: ArrayBuffer): TacticsFrame | null => {
     return null;
   }
   const v = new DataView(buf);
-  const [np, ns] = [v.getUint8(1), v.getUint8(2)];
+  const [np, ns, nd] = [v.getUint8(1), v.getUint8(2), v.getUint8(3)];
   if (
     v.getUint8(0) !== MSG_TACTICS ||
     np > MAX_POINTS ||
     ns > MAX_SQUADS_WIRE ||
-    buf.byteLength !== TACTICS_HEAD + TACTICS_POINT * np + TACTICS_SQUAD * ns
+    nd > MAX_DROPS ||
+    buf.byteLength !== TACTICS_HEAD + TACTICS_POINT * np + TACTICS_SQUAD * ns + TACTICS_DROP * nd
   ) {
     return null;
   }
-  const mask = v.getUint32(5);
   let o = TACTICS_HEAD;
   const points = Array.from({ length: np }, (_, i): TacticsPoint => {
     const owner = v.getUint8(o + i * TACTICS_POINT);
@@ -112,20 +183,38 @@ export const decodeTactics = (buf: ArrayBuffer): TacticsFrame | null => {
       return null;
     }
     const flags = v.getUint8(o + 1);
-    const at: [number, number, number] = [
-      v.getInt16(o + 2) / POS,
-      v.getInt16(o + 4) / POS,
-      v.getInt16(o + 6) / POS,
-    ];
     squads.push({
       order,
       aggressive: (flags & 1) === 1,
       formation: (flags >> 1) & 3,
-      ...(order === 'move' || order === 'attack' ? { at } : {}),
+      high: (flags & 8) === 8,
+      type: v.getUint8(o + 8),
+      ids: idsOf(v.getUint32(o + 9)),
+      ...(order === 'move' || order === 'attack' ? { at: spotOf(v, o + 2) } : {}),
     });
   }
-  const seen = Array.from({ length: ALL }, (_, id) => id).filter(id => (mask >>> id) & 1);
-  return { points, squads, bank: v.getUint16(3), seen };
+  const drops: TacticsDrop[] = [];
+  for (let i = 0; i < nd; i++, o += TACTICS_DROP) {
+    drops.push({
+      team: v.getUint8(o),
+      n: v.getUint8(o + 1),
+      left: v.getUint8(o + 2) / TENTH,
+      due: v.getUint16(o + 3),
+      at: spotOf(v, o + 5),
+    });
+  }
+  const both = (read: (t: number) => number) => [read(0), read(1)];
+  return {
+    points,
+    squads,
+    drops,
+    bank: v.getUint16(4),
+    seen: idsOf(v.getUint32(6)),
+    held: both(t => v.getUint16(10 + 2 * t) / TENTH),
+    bought: both(t => v.getUint8(14 + t)),
+    up: both(t => v.getUint8(16 + t)),
+    of: both(t => v.getUint8(18 + t)),
+  };
 };
 
 /** The orders a commander's page sends as text: SeatOrder's kinds (a buy has its own message). */

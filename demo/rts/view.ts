@@ -13,18 +13,18 @@ import { CUTAWAY, FOG, FOV_ADD, SHADOW_SPAN } from './data';
 import { createDropships } from './dropship/draw';
 import { shipLanding } from '../../src/shared/tactics/dropship/land';
 import type { Overlay, createMarks } from './marks';
-import type { Match } from '../../src/shared/tactics/match';
+import type { TacticsLink } from './link/types';
 
 export const installView = (o: {
-  m: Match;
+  link: TacticsLink;
   cam: Rts;
   /** Whether the tactics view is on (else the hero's eyes). */
   on: () => boolean;
   control: ReturnType<typeof createControl>;
   marks: ReturnType<typeof createMarks>;
 }) => {
-  const { m, cam, control } = o;
-  const { room, tactics } = m;
+  const { link, cam, control } = o;
+  const { world, side: tactics } = link;
   overview.at = () => {
     if (!o.on()) {
       return undefined;
@@ -40,21 +40,21 @@ export const installView = (o: {
 
   // The buildings in either view, each point's lights in its holder's colour; and the dropships of
   // the drops we see: ours always, the enemy's landing under a flank's radar of ours.
-  const ships = createDropships((spot, team) => shipLanding(room.world, spot, team));
+  const ships = createDropships((spot, team) => shipLanding(world, spot, team));
   overview.draw = v => {
-    if (m.buildings) {
+    if (link.buildings) {
       drawBuildings(
         v,
         tactics.points().map(p => p.owner),
-        m.site,
+        link.site,
       );
     }
-    const me = m.human()?.state;
+    const me = link.me();
     const eye = overview.at?.()?.pov ?? (me ? [me.x, me.y + 1.6, me.z] : [0, 0, 0]);
     ships.draw(v, seenDrops(), performance.now() / 1000, eye as Vec3);
   };
   // The scenery cut open round the fighters where it hides them (data.ts CUTAWAY).
-  overview.cut = CUTAWAY[room.world.def.scenery ?? ''];
+  overview.cut = CUTAWAY[world.def.scenery ?? ''];
   // While the tactics view is on, the hero plays in his squad, driven by its bot: the host plays
   // him (Player.driven), the game draws him from the snapshots.
   overview.follow = o.on;
@@ -87,8 +87,8 @@ export const installView = (o: {
       box: control.drag(),
       face: control.face(),
       places: sel?.ids.flatMap(id => {
-        const ord = tactics.alive(id) && room.orders.get(id);
-        return ord ? [ord.to] : [];
+        const to = tactics.alive(id) && link.orderTo(id);
+        return to ? [to] : [];
       }),
       cursor: control.cursor(),
     };
@@ -97,10 +97,13 @@ export const installView = (o: {
   // he stands under the radar of a flank we hold; his shots and sounds still give a fight away.
   overview.hide = id => tactics.benched(id) || !tactics.sees(tactics.team(), id);
   overview.seen = (others, me) => o.marks.draw(overview.at!()!, others, me, overlay());
+  // Every frame's runners to the link: a remote page's side reads where each fighter stands.
+  overview.runners = link.look;
 
   return {
     uninstall() {
       overview.at = overview.draw = overview.follow = overview.hide = overview.seen = undefined;
+      overview.runners = undefined;
       overview.cut = undefined;
     },
   };

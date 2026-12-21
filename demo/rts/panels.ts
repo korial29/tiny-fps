@@ -8,12 +8,12 @@ import type { Rts } from './camera';
 import type { createControl } from './control';
 import { WIN_HOLD } from '../../src/shared/tactics/data';
 import { panel } from './hud';
-import type { Match } from '../../src/shared/tactics/match';
+import type { Side } from './link/types';
 import type { Page } from './page';
 
 export const createPanels = (o: {
   page: Page;
-  m: Match;
+  side: Side;
   control: ReturnType<typeof createControl>;
   /** Whether the tactics view is on, and whether the requisition screen is open. */
   on: () => boolean;
@@ -21,7 +21,7 @@ export const createPanels = (o: {
   /** What the end screen says follows it (board.ts endScreen()). */
   next?: string;
 }) => {
-  const { tactics } = o.m;
+  const tactics = o.side;
   /** When the end screen came up (performance.now()), for its countdown. */
   let endSince = 0;
   const what = { move: 'move', attack: 'attack', hold: 'hold', follow: 'follow' } as const;
@@ -66,12 +66,7 @@ export const createPanels = (o: {
             held: tactics.held(),
             goal: WIN_HOLD,
             up: tactics.sides(),
-            of: [0, 1].map(t =>
-              tactics
-                .squads()
-                .filter(s => s.team === t)
-                .reduce((n, s) => n + s.ids.length, 0),
-            ),
+            of: tactics.strength(),
             bank: tactics.bank(),
             income: [0, 1].map(t => tactics.income(t)),
           }

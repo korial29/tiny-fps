@@ -9,8 +9,7 @@ import { esc } from './frame';
 import { showPicture } from './cinema/picture';
 import type { Stage } from './cinema/stage';
 import { WORLDS } from './origins/data';
-import { createNarrator } from './origins/narrator';
-import type { Reading } from './origins/narrator';
+import type { Narrator } from './narrator/narrator';
 import { createOrigins } from './origins/scene';
 import { loadStory, prefetchStory } from './story/load';
 
@@ -81,12 +80,8 @@ export const levelScreen = (stage: Stage, pick: (skill: number) => void) => {
  * The faction, picked once for the whole conquest: three emblems, then the picked one's home
  * world (origins/), read by the narrator, with the way back to the choice until it is locked in.
  */
-export const factionScreen = (
-  stage: Stage,
-  lock: (role: number) => void,
-  narrator = createNarrator(),
-) => {
-  stage.own(narrator.destroy);
+export const factionScreen = (stage: Stage, lock: (role: number) => void, narrator: Narrator) => {
+  stage.own(narrator.stop);
   stage.onHold = narrator.hold;
   const scene = createOrigins(stage.frame, stage.held);
   stage.own(scene.destroy);
@@ -169,7 +164,7 @@ export const factionScreen = (
 };
 
 /** A faction's picture key in the motion data (cinema/data.ts), by its class. */
-export const factionKey = (role: number): Reading =>
+export const factionKey = (role: number): 'terran' | 'hyoko' | 'krigare' =>
   (['terran', 'hyoko', 'krigare'] as const)[FACTIONS.indexOf(role)];
 
 /** The opening of the story, by faction, over its picture (scripts/art/conquest; each its own chunk, loaded on demand). */

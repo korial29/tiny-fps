@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FACTIONS } from '../../src/client/conquest/data';
+import { createNarrator } from './narrator/narrator';
 import { createStage } from './cinema/stage';
 import { factionScreen } from './start';
 
@@ -37,7 +38,7 @@ const make = () => {
     blip: () => {},
   });
   const lock = vi.fn();
-  factionScreen(stage, lock);
+  factionScreen(stage, lock, createNarrator({ level: () => 0 }));
   return { stage, lock };
 };
 const buttons = (stage: ReturnType<typeof make>['stage']) => ({

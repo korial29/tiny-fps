@@ -17,19 +17,20 @@ import { clear, load, save, saveWin } from '../../src/client/conquest/store';
 import type { Conquest } from '../../src/client/conquest/types';
 import type { TinyFps, TinyFpsOptions } from '../../src/client';
 import type { Rules } from '../../src/shared/types';
-import { quitNoteOf, sceneOf } from './briefing';
+import { quitNoteOf, readingsOf, sceneOf } from './briefing';
 import { CREDITS, PALACE_QUIT } from './story';
 import { briefingScreen, doneScreen, mapScreen, overScreen, victoryScreen } from './screens';
 import { after, afterPalace, offensiveResult, offensiveXp, once, roomOf, wonBy } from './run';
 import { offensiveOf } from '../../src/client/conquest/offensive/army';
 import { loadProfile, standing } from '../../src/client/profile/store';
 import type { TacticsMatch } from '../rts/mount';
+import { palaceReadingsOf } from './palace/briefing';
 import { palaceScreen } from './palace/screens';
 import { creditsScreen } from './cinema/credits';
 import { sample } from './sample';
 import { factionScreen, introScreen, levelScreen } from './start';
 import { createBlip } from './cinema/blip';
-import { createNarrator } from './origins/narrator';
+import { createNarrator } from './narrator/narrator';
 import { createPause } from './cinema/pause';
 import { createScore } from './cinema/score';
 import { SCENE, createScenes } from './cinema/scene';
@@ -88,6 +89,13 @@ export const createConquest = (page: Page) => {
   /** Each scene's 8-bit theme (cinema/score.ts), lowered under the pause menu. */
   const score = createScore();
   scenes.on(score.cue);
+  /** Reads the faction pick's worlds and the briefings, over the scene's theme or the title page's. */
+  const narrator = createNarrator({
+    duck: on => {
+      score.duck(on, 'voice');
+      page.duck(on);
+    },
+  });
   /** The match just over, won or lost, for the next scene's fanfare or defeat theme. */
   let ended: boolean | undefined;
   const blip = createBlip();
@@ -113,6 +121,7 @@ export const createConquest = (page: Page) => {
     document.documentElement.classList.toggle('cinema', on);
     if (!on) {
       scenes.set(undefined);
+      narrator.close();
     }
   };
   // Escape opens the pause menu over a scene, and closes it; a match has its own.
@@ -180,6 +189,9 @@ export const createConquest = (page: Page) => {
       const next = afterPalace(c, won, stars);
       if (beaten(next.c)) {
         saveWin(c.role);
+      } else {
+        // The retry's briefing comes right after the end screen.
+        narrator.load(...palaceReadingsOf(next.c));
       }
       return next;
     });
@@ -355,6 +367,10 @@ export const createConquest = (page: Page) => {
     } else {
       prefetchStory('briefing-frontier', 'briefing-assault');
     }
+    // Its voice too, decoded by the time the briefing opens: the text then follows it.
+    narrator.load(
+      ...(defending ? [c] : targets(c).map(id => attack(c, id))).flatMap(b => readingsOf(b)),
+    );
     me.say(
       !defending
         ? 'Pick a flashing territory to attack.'
@@ -405,7 +421,7 @@ export const createConquest = (page: Page) => {
         keep(current);
         push('intro');
       };
-      factionScreen(screen, lock, createNarrator({ duck: page.duck }));
+      factionScreen(screen, lock, narrator);
     } else if (v == 'intro') {
       introScreen(screen, c.role, () => push('map'));
     } else if (v == 'map') {
@@ -416,13 +432,13 @@ export const createConquest = (page: Page) => {
       briefingScreen(
         screen,
         b,
-        () => fight(b),
-        c.phase == 'fight' ? undefined : () => history.back(),
+        { fight: () => fight(b), back: c.phase == 'fight' ? undefined : () => history.back() },
+        narrator,
       );
     } else if (v == 'over') {
       overScreen(screen, fresh);
     } else if (v == 'palace' || v == 'retry') {
-      palaceScreen(screen, c, { fight: () => storm(c), quit: () => page.title() });
+      palaceScreen(screen, c, { fight: () => storm(c), quit: () => page.title() }, narrator);
     } else if (v == 'victory') {
       victoryScreen(screen, c.role, () => push('credits'), fresh);
     } else if (v == 'credits') {
@@ -435,6 +451,7 @@ export const createConquest = (page: Page) => {
       );
     } else {
       prefetchStory('the-palace');
+      narrator.load(...palaceReadingsOf(c));
       doneScreen(screen, () => push('palace'), fresh);
     }
     return TITLE[v];

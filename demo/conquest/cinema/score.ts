@@ -13,7 +13,7 @@ import { NEXT, loopOf, stingOf } from './tracks';
 
 /** The crossfade's time constant (s): a theme is gone, or in, after about three of them. */
 export const FADE = 0.3;
-/** The music's share under the pause menu. */
+/** The music's share under the pause menu or a voice. */
 export const DUCKED = 0.3;
 /** The music's and the master's buses, in LEVELS' order (audio.ts). */
 const BUS = 6;
@@ -41,11 +41,14 @@ export interface ScoreOptions {
   level?: () => number;
 }
 
+/** What lowers the music: each lets it back up for itself only. */
+export type Ducker = 'pause' | 'voice';
+
 export interface Score {
   /** The scene on show (scene.ts); undefined stops the music: a match, the title page. */
   cue(cue: SceneCue | undefined): void;
-  /** Lowers the music under the pause menu (true), back up (false). */
-  duck(on: boolean): void;
+  /** Lowers the music under the pause menu or a voice (true), back up (false) once neither holds it. */
+  duck(on: boolean, by?: Ducker): void;
 }
 
 interface Playing {
@@ -70,7 +73,7 @@ export const createScore = ({
   /** A sting on its way (being rendered): the loop waits for it. Bumped to drop one. */
   let waiting = false;
   let stingDue = 0;
-  let ducked = false;
+  const duckers = new Set<Ducker>();
 
   const open = (): boolean => {
     if (!ctx) {
@@ -94,7 +97,7 @@ export const createScore = ({
   };
   const mixed = () => {
     if (ctx && bus) {
-      bus.gain.setTargetAtTime(level() * (ducked ? DUCKED : 1), ctx.currentTime, 0.1);
+      bus.gain.setTargetAtTime(level() * (duckers.size ? DUCKED : 1), ctx.currentTime, 0.1);
     }
   };
   const get = (id: ThemeId): Promise<AudioBuffer | undefined> => {
@@ -198,8 +201,8 @@ export const createScore = ({
       }
       sing();
     },
-    duck(on) {
-      ducked = on;
+    duck(on, by = 'pause') {
+      duckers[on ? 'add' : 'delete'](by);
       mixed();
     },
   };

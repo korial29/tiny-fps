@@ -25,7 +25,7 @@ import {
 import type { Kinds } from './data';
 import { SHOP, costOfForce, enemyForce } from './force';
 import type { Force, Shop } from './force';
-import { capture, defended, landingAt, majority, pointsOf, winnerOf, wipedOf } from './points';
+import { capture, defended, majority, pointsOf, winnerOf, wipedOf } from './points';
 import type { Point } from './points';
 import { endOf, resultOf } from './result';
 import type { Result, TacticsResult } from './result';
@@ -37,7 +37,8 @@ import type { Seat, SeatOrder, SeatPlan } from './seats';
 import { holdsHigh } from './height';
 import { onRadar, seenBy } from './fog';
 import { createDrops } from './drops';
-import { nextFormation } from './formation';
+import { createOrders } from './orders';
+import { createRecruits } from './recruit';
 import { ordersOf, squadsOf, staged } from './squads';
 import { flanksOf, holds, incomeOf, landingOf } from './reinforce';
 import type { Bonus } from './reinforce';
@@ -376,6 +377,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     alive,
     byId: () => byId,
     dead,
+    benched: () => benched,
     landed,
     bank,
     bought,
@@ -384,6 +386,13 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     refresh,
   });
   const { missing, priceOf, buy, land } = reinforce;
+  const { recruit } = createRecruits({
+    room,
+    squads: () => squads,
+    shops: () => shops,
+    bank,
+    send: reinforce.send,
+  });
 
   const { seatOfHero, leadOf, botOf, downed, heroStatus, takeOver, heroIntent } = createHeroes({
     room,
@@ -426,54 +435,21 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
       wiped,
       byTime: room.ctf.winner(),
       seconds: played / TICK_HZ,
-      squads,
+      // A squad bought whose dropship never landed is no squad lost.
+      squads: squads.filter(sq => !sq.ids.every(id => benched.has(id))),
       kinds: kinds(),
       up: id => !dead.has(id) && !byId.get(id)?.state.down,
       frags: new Map(room.ctf.tally().map(t => [t.id, t.frags])),
       bought,
     });
 
-  /** Where an order lands: a control point clicked near is the point itself, else the nav's floor. */
-  const landing = (hit: Vec3): Vec3 => landingAt(points, room.world, hit);
-
-  const give = (sq: Squad, c: Command) => {
-    sq.command = c;
-    refresh();
-  };
-  const move = (sq: Squad, at: Vec3, facing?: number) =>
-    give(sq, facing === undefined ? { kind: 'move', at } : { kind: 'move', at, facing });
-  /** The next formation for the squad (key F): its present order laid again. */
-  const formation = (sq: Squad) => {
-    sq.formation = nextFormation(sq.formation);
-    refresh();
-  };
-  const hold = (sq: Squad, why: 'hold' | 'stop' = 'hold') => {
-    const spots = new Map<number, Vec3>();
-    for (const id of sq.ids) {
-      const p = alive(id);
-      if (p) {
-        spots.set(id, [p.x, p.y, p.z]);
-      }
-    }
-    give(sq, { kind: 'hold', spots, why });
-  };
-  /** Stop (key S): no more order, each holds where he stands and still fires at what he sees. */
-  const stop = (sq: Squad) => hold(sq, 'stop');
-  /** Cover (key C): each behind the obstacle nearest him from the threat (cover.ts). */
-  const cover = (sq: Squad) => {
-    takeCover(sq);
-    refresh();
-  };
-  const attack = (sq: Squad, foe: number) => {
-    const p = alive(foe);
-    if (p) {
-      give(sq, { kind: 'attack', at: [p.x, p.y, p.z], foe });
-    }
-  };
-  const stance = (sq: Squad) => {
-    sq.aggressive = !sq.aggressive;
-    refresh();
-  };
+  const { landing, move, formation, hold, stop, cover, attack, stance } = createOrders({
+    room,
+    points: () => points,
+    alive,
+    takeCover,
+    refresh,
+  });
   /** Whether `team` sees fighter `id`: its own, or an enemy out of the fog (fog.ts). */
   const sees = (team: number, id: number) => byId.get(id)?.info.team === team || fog[team].has(id);
 
@@ -544,6 +520,9 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     stance,
     /** Reinforces `sq` (R; `pad`: Shift with R, on a flank its side holds, A or C). */
     buy: (sq: Squad, pad = false) => buy(sq, pad),
+    /** Buys seat `seat` a new squad of `type` (recruit.ts): refused to the AI's. Whether it was bought. */
+    recruit: (seat: number, type: number, pad = false) =>
+      seats[seat]?.kind === 'human' && recruit(seat, type, pad),
     /** What reinforcing `sq` costs now (Infinity: nothing to buy, or a drop under way). */
     priceOf,
     /** Each side's reinforcement points and what they earn a second. */

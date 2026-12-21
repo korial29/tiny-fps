@@ -24,6 +24,8 @@ export const createDrops = (o: {
   byId: () => ReadonlyMap<number, Player>;
   /** The fighters out of the match, and those landed this tick (their EV.RESPAWN is no death). */
   dead: Set<number>;
+  /** The fighters in no squad yet, or in a new one not landed (recruit.ts): undrawn. */
+  benched: () => Set<number>;
   landed: Set<number>;
   bank: number[];
   bought: number[];
@@ -53,18 +55,13 @@ export const createDrops = (o: {
       o.shops()[sq.team].kinds,
     );
   /**
-   * Buys `sq` its reinforcement when its side can pay: its fighters down land DROP_DELAY seconds
-   * on, at a flank its side holds (A or C) with `pad` or when nearer its goal, else at the side's
-   * landing zone (reinforce.ts landsAt()). Whether it was bought.
+   * `sq`'s fighters down on their way: they land DROP_DELAY seconds on, at a flank its side holds
+   * (A or C) with `pad` or when nearer its goal, else at the side's landing zone (reinforce.ts
+   * landsAt()).
    */
-  const buy = (sq: Squad, pad = false): boolean => {
-    const cost = priceOf(sq);
-    if (!(cost <= o.bank[sq.team])) {
-      return false;
-    }
+  const send = (sq: Squad, pad: boolean): void => {
     const c = sq.command;
     const goal = c.kind === 'move' || c.kind === 'attack' ? c.at : centreOf(sq, alive);
-    o.bank[sq.team] -= cost;
     o.bought[sq.team]++;
     drops.push(
       dropOf(
@@ -76,6 +73,15 @@ export const createDrops = (o: {
         TICK_HZ,
       ),
     );
+  };
+  /** Buys `sq` its reinforcement when its side can pay (send()). Whether it was bought. */
+  const buy = (sq: Squad, pad = false): boolean => {
+    const cost = priceOf(sq);
+    if (!(cost <= o.bank[sq.team])) {
+      return false;
+    }
+    o.bank[sq.team] -= cost;
+    send(sq, pad);
     return true;
   };
   /**
@@ -98,6 +104,7 @@ export const createDrops = (o: {
           return;
         }
         o.dead.delete(id);
+        o.benched().delete(id);
         o.landed.add(id);
         respawn(p.state, o.room.world, p.info.team, o.room.kit(p));
         Object.assign(p.state, {
@@ -123,6 +130,7 @@ export const createDrops = (o: {
     missing,
     priceOf,
     buy,
+    send,
     land,
     /** The drops under way. */
     list: (): readonly Drop[] => drops,

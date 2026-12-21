@@ -65,6 +65,8 @@ export const remoteSide = (o: {
   };
   const high = new Set<Squad>();
   let frame: TacticsFrame | undefined;
+  /** The fighters seen up once: one of a squad bought and still in flight (recruit.ts) is not drawn. */
+  const landed = new Set<number>();
   let states = new Map<number, PlayerState>();
   let result: Result | undefined;
   /** When our hero went down (now()), his downs this match, and our last takeover's time. */
@@ -106,7 +108,10 @@ export const remoteSide = (o: {
     strength: () => frame?.of ?? [0, 0],
     kindOf: sq => o.shop.kinds[sq.type],
     up: sq => sq.ids.filter(id => alive(id)).length,
-    benched: id => o.teamOf(id) === o.team() && !!frame && !mine().some(s => s.ids.includes(id)),
+    benched: id =>
+      o.teamOf(id) === o.team() &&
+      !!frame &&
+      !(landed.has(id) && mine().some(s => s.ids.includes(id))),
     onRadar: (team, at) =>
       onRadar(
         flanksOf(points, team).map(p => p.at),
@@ -169,6 +174,11 @@ export const remoteSide = (o: {
       states = new Map(all.map(p => [p.id, p]));
       if (me) {
         states.set(me.id, me);
+      }
+      for (const p of states.values()) {
+        if (!p.down) {
+          landed.add(p.id);
+        }
       }
       foe.ids = all.filter(p => o.teamOf(p.id) === 1 - o.team()).map(p => p.id);
       const hero = o.hero();

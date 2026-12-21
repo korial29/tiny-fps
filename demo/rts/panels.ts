@@ -7,6 +7,8 @@ import { pitchOf } from './camera';
 import type { Rts } from './camera';
 import type { createControl } from './control';
 import { WIN_HOLD } from '../../src/shared/tactics/data';
+import type { Kinds } from '../../src/shared/tactics/data';
+import { recruitCost } from '../../src/shared/tactics/recruit';
 import { panel } from './hud';
 import type { Side } from './link/types';
 import type { Page } from './page';
@@ -14,6 +16,8 @@ import type { Page } from './page';
 export const createPanels = (o: {
   page: Page;
   side: Side;
+  /** The kinds our side buys squads in. */
+  kinds: Kinds;
   control: ReturnType<typeof createControl>;
   /** Whether the tactics view is on, and whether the requisition screen is open. */
   on: () => boolean;
@@ -55,6 +59,11 @@ export const createPanels = (o: {
                 high: tactics.high(s),
               })),
             bank: tactics.bank()[team],
+            recruits: o.kinds.filter(
+              (_, t) =>
+                recruitCost(tactics.squads().filter(s => s.team === team).length, t, o.kinds) <
+                Infinity,
+            ),
           }
         : undefined,
     );

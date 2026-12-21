@@ -190,6 +190,7 @@ export const mountTactics = (
   const show = createPanels({
     page,
     side: tactics,
+    kinds: link.shop.kinds,
     control,
     on: () => view,
     // Nothing of the match before our seat is taken (a server's roster seats us before the game draws).

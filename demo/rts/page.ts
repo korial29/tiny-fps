@@ -44,11 +44,13 @@ const STYLE = `
   color: #fff;
   background: #ffffff22;
 }
-#panel [data-buy] {
+#panel [data-buy],
+#panel [data-recruit] {
   color: #9a968c;
   font-weight: normal;
 }
-#panel [data-buy].can {
+#panel [data-buy].can,
+#panel [data-recruit].can {
   color: #14161c;
   background: #f2c94c;
 }

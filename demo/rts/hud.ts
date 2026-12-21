@@ -55,6 +55,8 @@ export interface Panel {
   }[];
   /** Our side's reinforcement points. */
   bank: number;
+  /** The kinds a new squad may be bought in while a slot is free (recruit.ts), by type; empty: none. */
+  recruits: readonly { name: string; size: number; cost: number }[];
 }
 
 /** The tactical panel: the hero's squads and the keys (the points and counts are the score bar's, board.ts). */
@@ -76,7 +78,14 @@ export const panel = (el: HTMLElement, p: Panel | undefined) => {
       `${s.doing.padEnd(6)} ${s.aggressive ? 'agg' : 'def'} ${s.formation}` +
       `${s.high ? ' <span class="high">▲ high</span>' : ''}${call(s, k)}</div>`,
   );
+  const recruits = p.recruits.map(
+    (r, k) =>
+      `<div>+ ${r.name.padEnd(7)} ${r.size} up ` +
+      `<b data-recruit="${k}" class="${r.cost <= p.bank ? 'can' : ''}">Shift+${k + 1} +${r.cost}</b></div>`,
+  );
   el.innerHTML =
     rows.join('') +
+    (recruits.length ? `<div class="keys">new squad, bank ${Math.floor(p.bank)}:</div>` : '') +
+    recruits.join('') +
     `<div class="keys">1-4, click, drag: select\nright click: move, attack\nright drag: facing\nH hold · S stop · C cover\nF formation · V stance · Tab hero\nR reinforce · Shift+R on a flank (A, C)</div>`;
 };

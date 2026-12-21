@@ -247,6 +247,8 @@ export type TacticsText =
     }
   /** Reinforce squad type `kind` (an index into the side's kinds), on the landing pad when `pad`. */
   | { t: 'buy'; kind: number; pad?: boolean }
+  /** A new squad of type `kind` while a slot is free (tactics/recruit.ts), on a flank held when `pad`. */
+  | { t: 'recruit'; kind: number; pad?: boolean }
   /** The drop's spot, metres. */
   | { t: 'drop'; at: [number, number, number] }
   /** The requisition's force (the types of its squads) and the commander ready. */
@@ -301,8 +303,9 @@ export const parseTacticsText = (raw: string): TacticsText | null => {
       };
     }
     case 'buy':
+    case 'recruit':
       return index(m.kind, MAX_TYPES) && (m.pad === undefined || typeof m.pad === 'boolean')
-        ? { t: 'buy', kind: m.kind, ...(m.pad !== undefined ? { pad: m.pad as boolean } : {}) }
+        ? { t: m.t, kind: m.kind, ...(m.pad !== undefined ? { pad: m.pad as boolean } : {}) }
         : null;
     case 'drop':
       return spot(m.at) ? { t: 'drop', at: m.at } : null;

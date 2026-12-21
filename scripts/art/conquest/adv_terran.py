@@ -19,6 +19,7 @@ import random
 import numpy as np
 
 from .advisor_hd import H, W, blendm, dot, eye, glow, lit_trace, noise, quantise_soft
+from .adv_terran_arm import arm
 from .dictator_hd import ramp
 from .realism import Picture, blur, edge, grid, hexf, selout
 from .terran_hd import MATERIALS, marine_kinds
@@ -369,10 +370,10 @@ def advisor_terran():
     cover = np.zeros((H, W), bool)
     body = officer(c, cover)
     cigar(c, body, back)
-    glove(c, body)
     form_light(c, body)
     plates(c, body)
     face(c, body)
+    body = arm(c, body, back, TOP)
     selout(c, body, 0.3)
     y, x = grid(H, W)
     d = np.hypot(x - GLOBE[0], y - GLOBE[1])

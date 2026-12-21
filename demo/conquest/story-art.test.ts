@@ -81,7 +81,7 @@ describe("the conquest's story pictures", () => {
     const [palette, pixels] = (await loadStory('advisor-terran')).pick;
     expect(palette.length / 6).toBe(88);
     const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
-    expect(hash).toBe('TODO');
+    expect(hash).toBe('116035032d8aa7bbef87bb3551e46a28a127b5a61e33167588987fe657a13c40');
   });
 
   it('give each faction its own advisor', async () => {

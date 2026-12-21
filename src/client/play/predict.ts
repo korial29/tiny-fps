@@ -179,7 +179,13 @@ const mix = (a: Rover, b: Rover, t: number): Rover => {
   return out;
 };
 
-export const createPredictor = (world: World): Predictor => {
+/**
+ * `fog`: the room leaves out of each snapshot the enemies the own team does not see (a tactics
+ * match, shared/room/view.ts). A player missing then is hidden, not gone: he is drawn only while
+ * the snapshot after the drawn time shows him, from its spot when the one before did not, so that
+ * one coming out of the fog never slides from where he was last seen nor jumps back in time.
+ */
+export const createPredictor = (world: World, { fog = false } = {}): Predictor => {
   let id: number | undefined;
   let team = 0;
   /** The rank the kit is built at: a ranked room's alone (World.ranked), as the host's Room.kit(). */
@@ -344,7 +350,7 @@ export const createPredictor = (world: World): Predictor => {
     // Aboard, the own barge runs on his clock: the others it carries ride on it, on their slots.
     const def = world.def.assault;
     const on = boat && def && b.s.assault ? b.s.assault.t : undefined;
-    return last.s.players
+    return (fog ? b : last).s.players
       .filter(p => p.id !== id)
       .map(p => {
         const pa = a.s.players.find(q => q.id === p.id);

@@ -35,11 +35,25 @@ const STYLE = `
 #req .card small, #req .slot small { display: block; color: #9a968c; font-size: 10px; margin-top: 2px; }
 #req .slot { text-align: center; min-height: 34px; cursor: default; border-style: dashed; color: #6b6e78; }
 #req .slot.full { cursor: pointer; border-style: solid; text-align: left; color: #e8e4da; }
+#req .warn { color: #ff9d5c; }
 #req .go { display: block; margin: 12px 0 0 auto; padding: 6px 22px; font: 13px monospace; color: #14161c; background: ${COLOUR};
   border: 0; cursor: pointer; }
 #req .go:disabled { background: #3a3d48; color: #6b6e78; cursor: not-allowed; }
 #req .keys { margin-top: 8px; color: #9a968c; font-size: 10px; }
 `;
+
+/**
+ * The word under the slots (the user, 2026-12-21: deployed with 3 fighters against 14 unawares): a
+ * squad may still be added, or why every card is off.
+ */
+const adviceOf = (force: Force, shop: Shop): string => {
+  if (force.length >= MAX_SQUADS) {
+    return 'Every slot is taken: click a squad to remove it.';
+  }
+  return shop.kinds.some((_, k) => canAdd(force, k, shop))
+    ? '<span class="warn">You can still afford a squad.</span>'
+    : 'Not enough points for another squad: click one to remove it.';
+};
 
 /** The screen's HTML for `force`, picked in `shop`. */
 export const screenHtml = (force: Force, shop: Shop = SHOP): string => {
@@ -57,10 +71,13 @@ export const screenHtml = (force: Force, shop: Shop = SHOP): string => {
       ? `<div class="slot full" data-slot="${k}"><b>${t.name}</b> ${t.cost}<small>click to remove</small></div>`
       : `<div class="slot">empty</div>`;
   }).join('');
+  const fighters = force.reduce((n, t) => n + shop.kinds[t].size, 0);
   return (
     `<div class="box"><h1>REQUISITION</h1>` +
-    `<div class="sub">Pick up to ${MAX_SQUADS} squads. What you do not spend goes to the bank at the drop.</div>` +
+    `<div class="sub">Pick up to ${MAX_SQUADS} squads. Points left reinforce or buy squads in the match.</div>` +
     `<div class="row">${cards}</div><div class="row">${slots}</div>` +
+    `<div class="points"><b>${fighters}</b> fighters · <b>${force.length}</b> / ${MAX_SQUADS} squads</div>` +
+    `<div>${adviceOf(force, shop)}</div>` +
     `<div class="points">Points left <b>${leftOf(force, shop)}</b> / ${shop.budget} (spent ${costOfForce(force, shop.kinds)})</div>` +
     `<button class="go" data-go ${valid(force, shop) ? '' : 'disabled'}>Deploy</button>` +
     `<div class="keys">1-${shop.kinds.length} add a squad · click a slot or Backspace remove · Enter deploy</div></div>`

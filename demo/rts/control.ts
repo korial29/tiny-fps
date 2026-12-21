@@ -88,14 +88,22 @@ export const createControl = (o: {
       Promise.resolve(o.lock.request.call(document.body) as unknown).catch(() => {});
     }
   };
+  /** Asks the room for a new squad of `kind` (recruit.ts): it refuses what our side cannot buy. */
+  const recruit = (kind: number, pad = false) => o.send({ t: 'recruit', kind, pad });
   /**
-   * The panel's reinforcement button under (x, y), CSS pixels: its squad bought (Shift: on the
-   * pad). The panel lets the mouse through (pointer-events: none), so the hit is ours.
+   * The panel's button under (x, y), CSS pixels: a squad reinforced or a new one bought (Shift: on
+   * a flank). The panel lets the mouse through (pointer-events: none), so the hit is ours.
    */
   const buyAt = (x: number, y: number, pad: boolean): boolean => {
-    for (const el of document.querySelectorAll<HTMLElement>('#panel [data-buy]')) {
+    for (const el of document.querySelectorAll<HTMLElement>(
+      '#panel [data-buy], #panel [data-recruit]',
+    )) {
       const r = el.getBoundingClientRect();
       if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+        if (el.dataset.recruit !== undefined) {
+          recruit(Number(el.dataset.recruit), pad);
+          return true;
+        }
         const sq = mine()[Number(el.dataset.buy)];
         if (sq) {
           select(sq);
@@ -269,7 +277,11 @@ export const createControl = (o: {
       swallow(e);
       held.add(e.code);
       const n = DIGITS.indexOf(e.code);
-      if (n >= 0) {
+      if (n >= 0 && e.shiftKey) {
+        if (!e.repeat) {
+          recruit(n);
+        }
+      } else if (n >= 0) {
         select(mine()[n]);
       } else if (e.code === 'KeyH' && selected) {
         give(selected, { kind: 'hold' });

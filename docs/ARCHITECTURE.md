@@ -1284,7 +1284,8 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   open; `Player.driven` false lets the room play the hero (the page follows him
   from the snapshots, `predict.ts`).
 - **Protocol** (`protocol/tactics.ts`). Page to room, JSON: `order`, `buy`,
-  `ready` (the requisition's force), `possess` (Tab). Room to page: the binary
+  `recruit` (a new squad from the bank while a side has fewer than 4,
+  `tactics/recruit.ts`; the AI commander buys none), `ready` (the requisition's force), `possess` (Tab). Room to page: the binary
   MSG_TACTICS frame each `FRAME_EVERY` (0.5 s): points, bank, seen enemies, each
   side's hold, reinforcements and fighters, our squads (order, kind, fighters,
   formation, stance, high ground) and the drops we may see; the roster's

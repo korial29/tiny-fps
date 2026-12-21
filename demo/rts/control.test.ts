@@ -44,10 +44,12 @@ describe('the tactics controls over the wire', () => {
     key('KeyH');
     key('KeyV');
     key('KeyR', true);
+    key('Digit3', true);
     expect(sent).toEqual([
       { t: 'order', squads: [1], kind: 'hold' },
       { t: 'order', squads: [1], kind: 'stance' },
       { t: 'order', squads: [1], kind: 'buy', arg: PAD },
+      { t: 'recruit', kind: 2, pad: false },
     ]);
     expect(order).not.toHaveBeenCalled();
   });

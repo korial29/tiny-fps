@@ -96,8 +96,8 @@ BRIEFINGS = {
     "raid": [
         [
             (
-                "Xenomorphs are crawling out of the rift and heading for our land.",
-                "zˈiːnəmˌɔːfs ɑː kɹˈɔːlɪŋ ˈWt ɒv ðə ɹˈɪft and hˈɛdɪŋ fɔːɹ ˌWə lˈand.",
+                "Xenos are crawling out of the rift and heading for our land.",
+                "zˈiːnQz ɑː kɹˈɔːlɪŋ ˈWt ɒv ðə ɹˈɪft and hˈɛdɪŋ fɔːɹ ˌWə lˈand.",
             ),
             ("Hold them off!", "hˈQld ðəm ˈɒf!"),
         ]

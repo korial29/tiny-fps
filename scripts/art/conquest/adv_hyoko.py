@@ -1,14 +1,14 @@
 """The Hyoko advisor, realistic, at 960 x 360 (Claude on the user's delegation, 2026-12-20: the
 advisors redrawn like the intros; advisor_hd.py): the clan's weapon-master in the old chapel at
 night, traced from a capture of the ninja turned three quarters: her black hair in a topknot, her
-bare fist round the near roller of the clan's map brushed in ink on a scroll. A candle lights the
+bare hand flat on the near roller of the clan's map brushed in ink on a scroll. A candle lights the
 scroll and her face, the moon the paper screens behind her. The composition of the 480 x 180
 portrait, coordinates doubled.
 
 - The body is the game's ninja posed on the shots harness, the arm pinned (demo/shots-pins.ts,
   hyoko): reaching down to the scroll, the fist closed round its near roller (the user,
   2026-12-16). The capture's hand is a mitten, too big near the camera: it is taken out and her
-  bare hand modelled in its place, at her size, in adv_hyoko_hand.py (the user, 2026-12-21: "sa
+  bare hand modelled in its place, at her size and flat on the scroll, in adv_hyoko_hand.py (the user, 2026-12-21: "sa
   main est très moche").
 - Her face is bare, so it reads (the faces must be human: eyes, lids, the nose's planes, lips):
   her lacquered half-mask is lowered round her throat, no longer over nose and mouth (Claude,
@@ -50,10 +50,15 @@ IRIS = ('#140c0a', '#4a2e1e', '#8a5a36')  # dark brown eyes
 HAIR = ('#030308', '#0a0a14', '#161828', '#262c44', '#46567a', '#8aa4c8')
 LIGHT = dict(key=(-0.8, 0.3, 0.6), key_col=(1.0, 0.9, 0.78), amb=0.05, rim=(-1.0, -0.1, -0.15), rim_col=(1.0, 0.62, 0.3),
              cool=(1.0, -0.35, 0.05), cool_col=(0.32, 0.6, 0.85), rim_k=0.55, cool_k=0.55, oil=0.12, wrap=0.12)
-HEAD = (725, 79, 37.3, 54.2, -0.42, -0.05)  # the head's centre, half sizes, turn and tilt
+# Her head's centre, half sizes, turn and tilt. 6 to 7 % larger again (the user, 2026-12-21: "augmenter un
+# peu la taille de la tête aussi"; from 725, 79, 37.3, 54.2), the chin kept at its height over the
+# collar, so it grows up and sideways; at 8 % the crown touched the picture's top edge.
+HEAD = (725.4, 76.2, 39.8, 57.4, -0.42, -0.05)
 # The whole head 13 % larger, its chin kept where it was over the collar (the user, 2026-12-20:
 # "sa tete est un peu petite par rapport au corps"), the knot lowered to stay in the frame.
-KNOT_UP = 1.15
+# Then lower and further back on the skull, whole in the frame over the larger head (2026-12-21).
+KNOT_UP, KNOT_BACK = 1.05, 0.74
+MASK_X, MASK_HALF = 732.5, 29.8  # the lowered mask stays the collar's size, not the head's (2026-12-21)
 # Her face's proportions (the user, 2026-12-20: "affiner les proportions de son visage"): a fine
 # oval 12 % narrower than the round v3, a tapered jaw; the eyes on the head's middle line one eye
 # width apart (EYE_F) and 10 % larger, the mouth's corners under the pupils, the brow to the
@@ -450,8 +455,7 @@ def lowered_mask(c, hd):
     that sag towards the front, lit warm on the candle's side, the screens' cool on the other, its
     rolled upper edge catching the light, the clan's ice in a thin hem."""
     y, x = grid(H, W)
-    cx = hd.hx + 0.12 * hd.rx + 3
-    half = hd.rx * 0.8
+    cx, half = MASK_X, MASK_HALF
     u = (x - cx) / half
     base = FY + 124 - 6 * u ** 2  # it sits on the collar, lower in front
     tall = 15 - 3 * u ** 2
@@ -520,7 +524,7 @@ def advisor_hyoko():
     back = c.copy()
     y, x = grid(H, W)
     hd = Head(x, y, *HEAD)
-    knot = (hd.hx + 0.62 * hd.rx, hd.hy - KNOT_UP * hd.ry)
+    knot = (hd.hx + KNOT_BACK * hd.rx, hd.hy - KNOT_UP * hd.ry)
     tail = knot_and_tail(c, knot, hd)
     nk = neck(c, hd)  # behind the suit's collar
     cover = np.zeros((H, W), bool)
@@ -543,7 +547,7 @@ def advisor_hyoko():
     c[rim_px] = (c * a_ + under_ * (1 - a_))[rim_px]
     ea = ear(c, hd)  # under the hair, which covers its top
     hair = tied_hair(c, hd, head, n, knot, ea)
-    face_marks(c, hd, LIGHT, SKIN, IRIS, HAIR[1], lash='#06040a', look=(-0.5, 1.0), eye_w=EYE_W, eye_h=0.058, squint=0.3,
+    face_marks(c, hd, LIGHT, SKIN, IRIS, HAIR[1], lash='#06040a', look=(-0.66, 1.0), eye_w=EYE_W, eye_h=0.058, squint=0.3,
                brow_arch=0.045, brow_thick=1.4, brow_k=0.75, frown=0.0, even=0.5, eye_f=EYE_F)
     collar = raised_mask(c, hd, head, n) if MASK_UP else lowered_mask(c, hd)
     jaw_line = nk & np.roll(head, 1, 0) & ~head

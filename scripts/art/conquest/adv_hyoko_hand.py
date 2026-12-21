@@ -14,6 +14,8 @@ Terran's arms are (adv_terran_arm.py), as rounded volumes, melted together so it
   left, the index and the thumb are on our side, the little finger on hers, behind and higher.
   The thumb lies forward beside the palm, its end on the roller (no bulge: the user turned down
   odd thumbs on the Terran, 2026-12-21).
+- The size: 81 px from the wrist to the bent fingers' ends, 0.7 of her head's height as enlarged
+  the same day (0.75 for an open hand, straight).
 - The roller stays the scroll's own drawing; it goes in under the little finger's side and comes
   out under the thumb.
 - The candle behind and above lights the hand's top; the side towards us is in soft shade.

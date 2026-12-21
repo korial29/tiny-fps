@@ -262,6 +262,9 @@ export const BOTS: Readonly<Record<GameMode, readonly number[]>> = {
   boss: [8, 8, 8],
   // The landing (assault/, not in the conquest yet, #967): two teams, the sides swapped.
   assault: [4, 6, 8],
+  // Tactics (the title page's Battle, 2026-12-21): the conquest plays it as its offensive
+  // (offensive/), never as a match of its own; listed for the Record alone.
+  tactics: [4, 6, 8],
 };
 
 /**

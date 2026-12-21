@@ -336,6 +336,8 @@ const LIMITS: Record<GameMode, number> = {
   boss: BOSS_DOWNS,
   // The landing ends on its rounds, not on a score (assault/).
   assault: 0,
+  // Tactics end on their points, and the conquest plays them as its offensive (offensive/).
+  tactics: 0,
 };
 
 /** The clock of the modes whose own rules set one (the others play MATCH_TIME). */

@@ -2,7 +2,7 @@
 // sync() and the conquest briefing crashed on a mode with no card ('zone').
 import { describe, expect, it } from 'vitest';
 import { MODES as ALL } from '../src/shared/mode';
-import { askedMode, landingOn, modeName } from './modes';
+import { MODES, askedMode, landingOn, modeName, offered } from './modes';
 
 describe('mode names', () => {
   it('names every game mode, and shows an unknown key as it is', () => {
@@ -14,6 +14,7 @@ describe('mode names', () => {
     expect(modeName('escort')).toBe('Escort');
     expect(modeName('boss')).toBe('The Dictator');
     expect(modeName('assault')).toBe('The landing');
+    expect(modeName('tactics')).toBe('Tactics');
     expect(modeName('plain')).toBe('plain');
   });
 
@@ -34,5 +35,29 @@ describe('mode names', () => {
     expect(askedMode('assault', 'highline')).toBe('ctf');
     expect(askedMode(undefined, 'highline')).toBe('ctf');
     expect(askedMode('survival', 'highline')).toBe('survival');
+  });
+});
+
+describe('tactics on the title page', () => {
+  it('has a card of its own, its word in place of a picture until one is drawn', () => {
+    const card = MODES.find(m => m.key == 'tactics')!;
+    expect(card.name).toBe('Tactics');
+    expect(card.picture).toBeUndefined();
+    expect(card.rules.join(' ')).toMatch(/relay, the generator and the landing pad/);
+  });
+
+  it('is offered in Battle and not in Multiplayer, every other mode in both', () => {
+    expect(offered('tactics', 'solo')).toBe(true);
+    expect(offered('tactics', 'multi')).toBe(false);
+    for (const m of ALL.filter(m => m != 'tactics')) {
+      expect(offered(m, 'solo') && offered(m, 'multi')).toBe(true);
+    }
+  });
+
+  it('plays tactics on any map it is picked on', () => {
+    for (const map of ['highline', 'tranquility', 'landfall', 'seraphfall']) {
+      expect(landingOn('tactics', map)).toBe('tactics');
+      expect(askedMode('tactics', map)).toBe('tactics');
+    }
   });
 });

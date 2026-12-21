@@ -3,6 +3,7 @@ import type { TinyFps } from '../src/client';
 import { localSocket } from '../src/local';
 import { BOSS_MAP } from '../src/shared/boss/data';
 import { MAPS } from '../src/shared/maps';
+import { defaultModeOn } from '../src/shared/mode';
 
 import { serverBrowser } from './lobby/browser';
 import { playCards } from './lobby/cards';
@@ -12,7 +13,8 @@ import type { Kind } from './lobby/path';
 import { chooseServer, createUrl, defaultTitle, joinUrl, roomId } from './lobby/rooms';
 import type { RoomRow } from './lobby/rooms';
 import { load, save } from './lobby/saved';
-import { askedMode, landingOn, modeCards, modeName } from './modes';
+import { playTactics } from './lobby/tactics';
+import { askedMode, landingOn, modeCards, modeName, offered } from './modes';
 import { conquestCard, markCard } from './conquest/card';
 import { loadWins } from '../src/client/conquest/store';
 import { createConquest } from './conquest';
@@ -70,6 +72,8 @@ const remember = () =>
   });
 
 let game: TinyFps | undefined;
+/** Takes the tactics down (lobby/tactics.ts), while they play. */
+let tactics: (() => void) | undefined;
 
 /** The hints and the summary under Play follow the choices, kept for the next visit. */
 const sync = () => {
@@ -89,6 +93,9 @@ const sync = () => {
         ? FFA_BOTS[input.value][0]
         : VERSUS[input.value];
   }
+  // Tactics field their own squads (the requisition screen): no bots to set.
+  const squads = fields.game.value == 'tactics';
+  $('bots').hidden = squads;
   const none = fields.bots.value == '0';
   // The level waits with no bots, kept for when some come back.
   $('skill').classList.toggle('off', none);
@@ -110,7 +117,7 @@ const sync = () => {
         ? FFA_BOTS[fields.bots.value][0].replace('bot', `${level.toLowerCase()} bot`)
         : `${level.toLowerCase()} bots ${VERSUS[fields.bots.value]}`;
   $('summary').textContent =
-    `${MAPS[fields.map.value].name} · ${title.toLowerCase()} · ${bots}` + '';
+    `${MAPS[fields.map.value].name} · ${title.toLowerCase()} · ${squads ? 'your squads against the AI commander' : bots}`;
 };
 
 const pick = <T extends string>(v: string | null | undefined, ok: T[], or: T): T =>
@@ -123,7 +130,9 @@ const apply = (k: Kind, link = false) => {
   fields.map.value = pick(q.get('map') ?? was.map, Object.keys(MAPS), 'highline');
   // A link that names the map without a mode plays the map's own default: the landing on Landfall.
   const asked = q.get('game') ?? (q.has('map') ? undefined : was.game);
-  fields.game.value = askedMode(asked, fields.map.value);
+  const mode = askedMode(asked, fields.map.value);
+  // The offline modes (tactics) are not offered to multiplayer: its map's default instead.
+  fields.game.value = offered(mode, k) ? mode : defaultModeOn(fields.map.value);
   fields.bots.value = pick(q.get('bots') ?? was.bots, ['0', '4', '8'], k == 'solo' ? '4' : '0');
   fields.skill.value = pick(
     q.get('skill') ?? was.skill,
@@ -143,6 +152,12 @@ const start = (options: { url: string } | { local: true }, text: string) => {
   const botSkill = +fields.skill.value;
   const crawlers = q.get('crawlers') == 'only' ? ('only' as const) : undefined;
   playing(true);
+  // Tactics play offline, in the tactics view's own game (lobby/tactics.ts).
+  if (mode == 'tactics' && 'local' in options) {
+    status.textContent = 'Tactics';
+    tactics = playTactics($('game'), map, leave);
+    return;
+  }
   // A local room per map picked and per build of the page: a tab left open on another map, or on
   // an older build, hosted the one room there was, and its map and its rules won over the choice
   // made here (the user, 2026-11-11: always Tranquility whatever I pick). A server has its own
@@ -278,6 +293,8 @@ const step = (n: number, way: Kind) => {
   $('next').textContent = `${path[here + 1] ? labelOf(kind, path[here + 1]) : ''} →`;
   for (const card of document.querySelectorAll<HTMLElement>('.mode-card[data-game]')) {
     card.classList.toggle('last', card.dataset.game == fields.game.value);
+    // The offline modes' cards (tactics) are Battle's alone, until the multiplayer lots.
+    card.hidden = !offered(card.dataset.game!, kind);
   }
   if (id == 'games') {
     games.start();
@@ -360,6 +377,8 @@ $('join-form').addEventListener('submit', () => {
 addEventListener('popstate', () => step(at(), wayOf()));
 
 const leave = () => {
+  tactics?.();
+  tactics = undefined;
   game?.destroy();
   game = undefined;
   playing(false);

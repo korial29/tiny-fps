@@ -24,8 +24,8 @@ describe('catalogue', () => {
     }
   });
 
-  it('lists the modes of MODES but king of the hill, assassination, escort, the Dictator and the landing, not offered yet', () => {
-    const hidden = ['zone', 'assassination', 'escort', 'boss', 'assault'];
+  it('lists the modes of MODES but king of the hill, assassination, escort, the Dictator, the landing and tactics, not offered in the game', () => {
+    const hidden = ['zone', 'assassination', 'escort', 'boss', 'assault', 'tactics'];
     expect(MODES.map(m => m.key)).toEqual(MODE_KEYS.filter(k => !hidden.includes(k)));
   });
 

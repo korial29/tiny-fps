@@ -12,6 +12,8 @@ import { loadProfile, standing } from '../../src/client/profile/store';
 import { levelName } from './levels';
 import { briefingOf, sceneOf } from './briefing';
 import { drawCrest } from './crest';
+import { briefed } from './narrator/briefed';
+import type { Narrator } from './narrator/narrator';
 import { showPicture } from './cinema/picture';
 import type { StoryArt } from './cinema/picture';
 import type { Stage } from './cinema/stage';
@@ -91,7 +93,12 @@ const story = (stage: Stage, label: string, load: () => Promise<StoryArt>, motio
   stage.own(showPicture(stage.frame, label, load, motion));
 
 /** The match waiting: its scene in the player's colours (and the rival's), the territory, the mode, the goal, the foe, and Fight (and Back for an attack). */
-export const briefingScreen = (stage: Stage, c: Conquest, fight: () => void, back?: () => void) => {
+export const briefingScreen = (
+  stage: Stage,
+  c: Conquest,
+  on: { fight(): void; back?(): void },
+  narrator: Narrator,
+) => {
   const b = briefingOf(c, standing(loadProfile().xp).rank);
   const p = c.pending!;
   const scene = sceneOf(p);
@@ -107,7 +114,7 @@ export const briefingScreen = (stage: Stage, c: Conquest, fight: () => void, bac
     `<span class="mode">${esc(b.mode)}</span></div>` +
     `<dl class="facts"><div><dt>Region</dt><dd>${esc(b.region)}</dd></div><div><dt>Foe</dt><dd>${esc(b.foe)}</dd></div>` +
     `<div><dt>Bots</dt><dd>${esc(b.bots)}</dd></div></dl>`;
-  stage.say([
+  const cut = briefed(stage, narrator, b.read, [
     b.advice,
     ...(b.champion ? [b.champion] : []),
     ...(b.nemesis ? [b.nemesis] : []),
@@ -115,12 +122,16 @@ export const briefingScreen = (stage: Stage, c: Conquest, fight: () => void, bac
     `${b.stake} Quitting a match counts as a defeat.`,
     b.bonuses,
   ]);
+  const fight = cut(on.fight);
   stage.actions.innerHTML =
     `<button type="button" class="primary" data-go>Fight</button>` +
-    `${back ? '<button type="button" data-back>Back</button>' : ''}`;
+    `${on.back ? '<button type="button" data-back>Back</button>' : ''}`;
   stage.next = fight;
   stage.actions.querySelector('[data-go]')!.addEventListener('click', fight);
-  stage.actions.querySelector('[data-back]')?.addEventListener('click', () => back?.());
+  stage.actions.querySelector('[data-back]')?.addEventListener(
+    'click',
+    cut(() => on.back?.()),
+  );
 };
 
 /** A way on from an ending: its button's words and what it does. */

@@ -1,126 +1,41 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createStage } from '../cinema/stage';
 import { factionScreen } from '../start';
 import { FACTIONS } from '../../../src/client/conquest/data';
-import { WORLDS } from './data';
-import { createNarrator } from './narrator';
-import { CUES } from './voice/cues';
+import { WORLDS } from '../origins/data';
+import { clock, flush, frames, motion, stand, stub, unstub } from './fake';
+import type { How } from './fake';
+import { CUES } from './reading';
 
-let queue: FrameRequestCallback[] = [];
-let now = 0;
-let still = false;
-/** Web Audio by hand: its clock is the frames', its sources end when told. */
-const audio = (state = 'running') => {
-  const sources: { from: number; stopped: boolean; onended: (() => void) | null }[] = [];
-  const ctx = {
-    state,
-    stuck: false,
-    get currentTime() {
-      return this.stuck ? 1 : now / 1000;
-    },
-    destination: {},
-    resume: () => (state == 'running' ? Promise.resolve() : new Promise(() => {})),
-    close: vi.fn(async () => {}),
-    createGain: () => ({ gain: { value: 1, setTargetAtTime() {} }, connect: (to: unknown) => to }),
-    createBufferSource() {
-      const s = {
-        from: 0,
-        stopped: false,
-        onended: null as (() => void) | null,
-        connect: (to: unknown) => to,
-        start: (_: number, from: number) => void ((s.from = from), sources.push(s)),
-        stop: () => void (s.stopped = true),
-      };
-      return s;
-    },
-  };
-  return { ctx, sources };
-};
-const frames = (seconds: number, ms = 50) => {
-  for (let t = 0; t < seconds * 1000; t += ms) {
-    now += ms;
-    const q = queue;
-    queue = [];
-    q.forEach(f => f(now));
-  }
-};
-const flush = () => new Promise(r => setTimeout(r, 0));
-
-beforeEach(() => {
-  queue = [];
-  now = 0;
-  still = false;
-  vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => queue.push(f));
-  vi.stubGlobal('cancelAnimationFrame', () => {});
-  vi.stubGlobal('matchMedia', () => ({ matches: still }));
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
-  vi.spyOn(performance, 'now').mockImplementation(() => now);
-  HTMLCanvasElement.prototype.getContext = (() => null) as never;
-});
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-  document.body.replaceChildren();
-});
+beforeEach(stub);
+afterEach(unstub);
 
 /** The faction screen, the first faction picked and its world in place. */
-const setup = async ({ state = 'running', level = 1, file = true, quick = false } = {}) => {
-  const { ctx, sources } = audio(state);
-  const duck = vi.fn();
-  const blip = vi.fn();
+const setup = async ({ quick = false, ...how }: How & { quick?: boolean } = {}) => {
+  const on = stand('pick', how);
+  const { stage, blip } = on;
   const lock = vi.fn();
-  let held = false;
-  const stage = createStage(document.body, {
-    caption: 'Faction',
-    scene: 'pick',
-    held: () => held,
-    blip,
-  });
-  const narrator = createNarrator({
-    duck,
-    context: () => ctx as unknown as AudioContext,
-    take: () => Promise.resolve(file ? ({} as AudioBuffer) : undefined),
-    level: () => level,
-  });
-  factionScreen(stage, lock, narrator);
+  factionScreen(stage, lock, on.narrator);
   stage.root.querySelector<HTMLButtonElement>('.factions button')!.click();
   if (!quick) {
     await flush();
   }
   // With reduced motion the world is there at once: a press would lock it in.
-  if (!still) {
+  if (!motion.still) {
     stage.next!();
   }
   blip.mockClear();
-  return {
-    ...{ ctx, sources, duck, blip, lock, stage },
-    hold(on: boolean) {
-      held = on;
-      stage.onHold!(on);
-    },
-    shown: () =>
-      [...stage.root.querySelectorAll('.cine-lines p')]
-        .map(p => p.firstElementChild!.textContent)
-        .join('\n')
-        .trimEnd(),
-  };
+  return { ...on, lock };
 };
 const text = WORLDS[FACTIONS[0]].lines.join('\n');
 const cues = CUES.terran;
 
-describe('the narrator', () => {
+describe('the narrator at the faction pick', () => {
   it('leads the text without a blip, then the last line types as usual', async () => {
     const { sources, shown, blip, duck, stage } = await setup();
     expect(duck.mock.calls).toEqual([[true]]);
     for (const [to, , end] of cues) {
-      frames(end + 0.05 - now / 1000);
+      frames(end + 0.05 - clock.now());
       expect(shown()).toBe(text.slice(0, to));
     }
     expect(blip).not.toHaveBeenCalled();
@@ -133,7 +48,7 @@ describe('the narrator', () => {
 
   it.each([
     ['muted', { level: 0 }],
-    ['missing', { file: false }],
+    ['missing', { missing: () => true }],
     ['blocked', { state: 'suspended' }],
   ])('types as without a voice when the sound is %s', async (_, how) => {
     const { sources, shown, blip } = await setup(how);
@@ -153,13 +68,13 @@ describe('the narrator', () => {
     expect(soon.shown().length).toBeGreaterThan(15);
     expect(soon.blip).not.toHaveBeenCalled();
     const late = await setup({ quick: true });
-    now += 5000;
+    clock.skip(5);
     await flush();
     expect(late.sources).toHaveLength(0);
   });
 
   it('shows the whole text at once with reduced motion, and still reads', async () => {
-    still = true;
+    motion.still = true;
     const { stage, sources } = await setup({ quick: true });
     expect(stage.typed).toBe(true);
     await flush();

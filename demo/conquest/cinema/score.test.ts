@@ -172,6 +172,22 @@ describe('the conquest’s music (the user, 2026-12-16)', () => {
     expect(bus().gain.value).toBe(0.25);
   });
 
+  it('stays low until both the pause menu and the voice have let it go', async () => {
+    const { score, cue, bus } = setup();
+    score.duck(true, 'voice');
+    // A voice that begins with the scene, a fanfare just started: low from its first note.
+    await cue({ scene: 'palace', faction: ROLE.MARINE, after: false });
+    expect(bus().gain.value).toBeCloseTo(0.25 * DUCKED);
+    score.duck(true);
+    score.duck(false);
+    expect(bus().gain.value).toBeCloseTo(0.25 * DUCKED);
+    score.duck(true);
+    score.duck(false, 'voice');
+    expect(bus().gain.value).toBeCloseTo(0.25 * DUCKED);
+    score.duck(false);
+    expect(bus().gain.value).toBe(0.25);
+  });
+
   it('renders each theme once, and the likely next one while idle', async () => {
     const { renders, idle, cue } = setup();
     await cue({ scene: 'intro', faction: ROLE.NINJA });

@@ -6,6 +6,8 @@ import type { Conquest, Pending } from '../../src/client/conquest/types';
 import { MAPS } from '../../src/shared/maps';
 import { rankFrom } from '../../src/shared/rank/ladder';
 import { modeName } from '../modes';
+import type { Reading } from './narrator/reading';
+import { factionKey } from './start';
 import {
   CAPTURES,
   FRAGS,
@@ -37,6 +39,8 @@ export interface Briefing {
   foe: string;
   bots: string;
   advice: string;
+  /** The narrator's lines of `advice`, in its order. */
+  read: Reading[];
   /** What a defeat costs. */
   stake: string;
   /** The region bonuses the player brings to the match (perksOf()), in words. */
@@ -60,29 +64,41 @@ export const sceneOf = (p: Pending): BriefingScene =>
       ? 'defence'
       : p.kind;
 
-/** The advisor's line for a pending match of the player's faction `role`. */
-const adviceOf = (p: Pending, role: number): string =>
-  p.mode == 'offensive'
-    ? OFFENSIVE_ADVICE[role]
-    : p.mode == 'zone' || p.mode == 'assassination' || p.mode == 'escort'
-      ? ADVICE[p.mode]
-      : p.kind == 'attack'
-        ? p.enemy === undefined
-          ? ADVICE.neutral
-          : ADVICE.attack
-        : ADVICE[p.kind];
+/** The advisor's line for a pending match: a key of ADVICE, or the faction's own before an offensive. */
+const adviceKeyOf = (p: Pending): keyof typeof ADVICE | 'offensive' =>
+  p.mode == 'offensive' || p.mode == 'zone' || p.mode == 'assassination' || p.mode == 'escort'
+    ? p.mode
+    : p.kind == 'attack' && p.enemy === undefined
+      ? 'neutral'
+      : p.kind;
 
 /** The advisor's extra line on the streak: 2 wins, 3 or 4, 5 or more; after a defeat that ended 3 or more. */
-export const streakLineOf = (c: Pick<Conquest, 'streak' | 'broke'>): string =>
+const streakKeyOf = (
+  c: Pick<Conquest, 'streak' | 'broke'>,
+): keyof typeof STREAK_ADVICE | undefined =>
   c.streak >= 5
-    ? STREAK_ADVICE.five
+    ? 'five'
     : c.streak >= 3
-      ? STREAK_ADVICE.three
+      ? 'three'
       : c.streak == 2
-        ? STREAK_ADVICE.two
+        ? 'two'
         : (c.broke ?? 0) >= 3
-          ? STREAK_ADVICE.broke
-          : '';
+          ? 'broke'
+          : undefined;
+export const streakLineOf = (c: Pick<Conquest, 'streak' | 'broke'>): string => {
+  const key = streakKeyOf(c);
+  return key ? STREAK_ADVICE[key] : '';
+};
+
+/** The narrator's lines for the match waiting: the advice, then the streak's. */
+export const readingsOf = (c: Conquest): Reading[] => {
+  const advice = adviceKeyOf(c.pending!);
+  const streak = streakKeyOf(c);
+  return [
+    advice == 'offensive' ? `offensive-${factionKey(c.role)}` : advice,
+    ...(streak ? [`streak-${streak}` as const] : []),
+  ];
+};
 
 /** The foe in words: a rival faction by its name, else the mercenaries, raiders or rebels. */
 const foeOf = (p: Pending): string =>
@@ -143,6 +159,7 @@ export const bonusesOf = (c: Conquest): string => {
 export const briefingOf = (c: Conquest, rank = 1): Briefing => {
   const p = c.pending!;
   const rules = rulesOf(c)!;
+  const advice = adviceKeyOf(p);
   const up = p.mode == 'survival' ? undefined : rules.champion;
   return {
     headline: HEADLINE[p.kind],
@@ -153,7 +170,10 @@ export const briefingOf = (c: Conquest, rank = 1): Briefing => {
     foe: foeOf(p),
     // The offensive's foes are the rival's squads (offensive/army.ts), drawn at the deploy.
     bots: p.mode == 'offensive' ? 'Squads against squads' : botsOf(p.mode, rules.bots!),
-    advice: [adviceOf(p, c.role), streakLineOf(c)].filter(Boolean).join(' '),
+    advice: [advice == 'offensive' ? OFFENSIVE_ADVICE[c.role] : ADVICE[advice], streakLineOf(c)]
+      .filter(Boolean)
+      .join(' '),
+    read: readingsOf(c),
     stake: stakeOf(c, p),
     bonuses: bonusesOf(c),
     // As the room ranks him (room/champion.ts).

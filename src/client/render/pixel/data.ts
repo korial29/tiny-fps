@@ -245,6 +245,14 @@ export const FILL = 0.3;
 export const FILL_UP = 0.7;
 export const FILL_SIDE = 0.5;
 export const FILL_BANDS = 3;
+/**
+ * The skin's shadow (bands.ts SKIN_LIGHT; the user, 2026-12-21: the marine's face had black shadows
+ * under the jaw, the brows and the nose): in the sun's shadow band, SKIN_SHADE of the light that
+ * bleeds through skin past the terminator (the classic picture's wrap, a soft red-brown), in
+ * SKIN_SHADE_STEPS flat steps.
+ */
+export const SKIN_SHADE = 1;
+export const SKIN_SHADE_STEPS = 2;
 
 // The effects in the pixel mode (the user, 2026-12-15: crisp pixel art, hard edges, few flat levels).
 

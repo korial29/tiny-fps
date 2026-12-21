@@ -41,7 +41,7 @@ export const squadOf = (world: World, at: SquadSpot[] = []) =>
           blade: false,
         },
         ground: true,
-      }) as PlayerState,
+      }) as PlayerState & { role: number },
   );
 
 type Cuts = {

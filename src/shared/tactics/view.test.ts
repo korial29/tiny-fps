@@ -33,9 +33,11 @@ const twoHumans = () => {
   const [a, b] = room.players().filter(p => !p.bot);
   b.info = { ...b.info, team: 1 - a.info.team };
   const of = (c: Peer) => room.players().find(p => p.conn === c)!;
-  t.setupSeats(
-    [0, 1].map(team => ({ kind: 'human', hero: (a.info.team === team ? a : b).info.id })),
-  );
+  const hero = (team: number) => (a.info.team === team ? a : b).info.id;
+  t.setupSeats([
+    { kind: 'human', hero: hero(0) },
+    { kind: 'human', hero: hero(1) },
+  ]);
   room.view = tacticsView(room, t);
   return { room, t, peers, of };
 };

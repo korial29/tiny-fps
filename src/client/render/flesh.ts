@@ -263,7 +263,7 @@ export const flesh = (
   hood?: number,
   /** The runner's id: his skin's marks. */
   seed = 0,
-  /** The xenomorph's: its chitin. */
+  /** The xeno's: its chitin. */
   chitin = false,
   /** The ninja's: his suit is woven cloth. */
   woven = false,

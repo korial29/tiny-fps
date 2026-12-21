@@ -52,7 +52,7 @@ export interface Audio {
    * Says clip `id` of the players' voices (CAST): placed and fainter with distance as play() with
    * `at`, centred without; over the `radio`, clipped and thin as through a cheap headset, a burst
    * of squelch before and after it and a hiss under it. False, and silent, until the voices are
-   * decoded. As a Hunter's `mimic` (the Predator's: he says back what he heard), deeper, through a
+   * decoded. As a Hunter's `mimic` (he says back what he heard), deeper, through a
    * ring modulator, its first syllable stuttered twice.
    */
   speak(

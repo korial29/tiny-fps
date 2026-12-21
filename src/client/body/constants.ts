@@ -9,7 +9,7 @@ import type { Part } from '../xeno/parts';
 import type { Out } from '../verts';
 import { ID, ORIGIN } from '../render/store';
 
-/** The xenomorph's feet: each foot's joint and its toes'. */
+/** The xeno's feet: each foot's joint and its toes'. */
 export const FEET = [
   [J.FOOT_L, J.TOE_L],
   [J.FOOT_R, J.TOE_R],

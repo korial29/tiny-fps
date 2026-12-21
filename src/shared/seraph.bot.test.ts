@@ -49,7 +49,7 @@ describe('SERAPHFALL, the bots’ map', () => {
     }
   });
 
-  it('has a xenomorph give up a power-up whose way leads out of reach, not turn back at the edge (#713)', () => {
+  it('has a xeno give up a power-up whose way leads out of reach, not turn back at the edge (#713)', () => {
     // Blue's Sword run-up, 45 m under the Halo's double damage: it went for it, its way led back
     // out of BOON, it made for the flag again, and so on, never leaping.
     const kit = KITS[ROLE.XENO];

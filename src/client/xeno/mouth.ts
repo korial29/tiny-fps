@@ -36,7 +36,7 @@ export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
   if (lod) {
     strand(out, head, q, THROAT_COL[0], THROAT_COL[1], SIDES[1][lod], THROAT_DARK, -1, false);
   }
-  // Fewer far, where the tubes' mass covers it (2026-12-08: the far xenomorph under 11 000).
+  // Fewer far, where the tubes' mass covers it (2026-12-08: the far xeno under 11 000).
   const [K, N] = [
     [6, 6],
     [12, 10],

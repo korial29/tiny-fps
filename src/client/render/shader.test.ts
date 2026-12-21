@@ -3,7 +3,7 @@ import { INST_VERT } from '../instances/glsl';
 import { VERT } from './shader';
 
 describe('the vertex shader modes', () => {
-  it('gives each Sm mode one branch, so the xenomorph tail does not take the instanced copies', () => {
+  it('gives each Sm mode one branch, so the xeno tail does not take the instanced copies', () => {
     const modes = [...VERT.matchAll(/if\(Sm==(\d+)\)/g)].map(m => m[1]);
     expect(modes.length).toBeGreaterThan(0);
     expect(new Set(modes).size).toBe(modes.length);

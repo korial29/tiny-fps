@@ -40,7 +40,7 @@ CHITIN = ('#04050a', '#141c34', '#4a6088')
 DOME = ('#030406', '#182024', '#6a8484')
 ACID = ('#2a6a20', '#58d040', '#c8ff80')
 
-# What moves (the user, 2026-12-21: "les xeno courent", the scenery frozen). Each xenomorph runs on the
+# What moves (the user, 2026-12-21: "les xeno courent", the scenery frozen). Each xeno runs on the
 # spot through four poses of the game's own run (conquest-art/xrun, traced from the shots harness's
 # `runq`), its bob and its lagging tail in them; the first is the capture the picture always had.
 RUNS = {ref: (f'mode-art/{ref}', *(f'conquest-art/xrun/{ref}_{k}' for k in (1, 2, 3))) for ref in ('xeno0', 'xeno1', 'xeno2')}

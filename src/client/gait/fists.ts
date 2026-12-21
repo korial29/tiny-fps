@@ -21,7 +21,7 @@ export const bare = (p: PlayerState): boolean =>
   !!p.fists || (p.ammo < 0 && !p.blade && (p.rail ?? -1) < 0 && (p.rifle ?? -1) < 0);
 
 /**
- * The blow (BLOW) of a bare-handed swing. The xenomorph's (`xeno`) cut reads TAILS: its claws, else
+ * The blow (BLOW) of a bare-handed swing. The xeno's (`xeno`) cut reads TAILS: its claws, else
  * its tail's TAIL_BLOW.
  */
 export const blowOf = (p: Pick<PlayerState, 'cut'>, xeno = false): number => {
@@ -29,13 +29,13 @@ export const blowOf = (p: Pick<PlayerState, 'cut'>, xeno = false): number => {
   return xeno ? (c == BLOW.CLAW_L || c == BLOW.CLAW_R ? c : TAIL_BLOW) : PUNCHES[c] ? c : BLOW.JAB;
 };
 
-/** The numbers of the swing a bare-handed player is in: the blow's, or the xenomorph's (TAILS, a heavy one's own). */
+/** The numbers of the swing a bare-handed player is in: the blow's, or the xeno's (TAILS, a heavy one's own). */
 export const blowing = (p: Pick<PlayerState, 'cut' | 'heavy'>, xeno = false) =>
   xeno ? swingOf(p, TAILS) : PUNCHES[blowOf(p)];
 
 /**
  * How far out the fist of a punch is, 0 to 1, by the swing of a player with no weapon at all: out
- * at the strike of its blow, back by the swing's end. None for the xenomorph's tail.
+ * at the strike of its blow, back by the swing's end. None for the xeno's tail.
  */
 export const thrown = (p: PlayerState, xeno = false): number => {
   if (!bare(p) || !p.swing || p.down || blowOf(p, xeno) == TAIL_BLOW) {

@@ -1,12 +1,12 @@
 // The limb a katana's finishing cut takes off (PlayerState.lost), drawn: the skin's limb (cut() in
 // skin.ts) frozen in the pose of the cut and thrown off the body as one rigid piece that tumbles,
 // bounces on the roof and lies there until the body is gone. Both cut faces glow, cauterized; the
-// cut bursts in cyan sparks and the stump spits a few more for a second. A head a xenomorph ate
+// cut bursts in cyan sparks and the stump spits a few more for a second. A head a xeno ate
 // (LIMB.EATEN), or one the fists' execution burst (LIMB.BURST), is the head's cut with no piece, no
-// sparks and a raw stump. A xenomorph's limb (a shot's, burstOf() in shared/survival) bursts: no
+// sparks and a raw stump. A xeno's limb (a shot's, burstOf() in shared/survival) bursts: no
 // piece either, a spray of its acid blood at the cut and drops out of the stump. A Hunter's kill
 // (PlayerState.shred) takes the head and all four limbs: thrown as pieces by the harpoon, burst in
-// blood (acid on a xenomorph) by his pistol or shoulder cannon. Changes no rule. No DOM.
+// blood (acid on a xeno) by his pistol or shoulder cannon. Changes no rule. No DOM.
 import { GRAVITY } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
 import { LIMB } from '../../shared/types';
@@ -38,7 +38,7 @@ const STRUCK = 0.4;
 /** Seconds a piece first seen lying has fallen for. */
 const LAIN = 4;
 const SPITS = 12;
-/** The drops of a xenomorph's limb bursting, and how fast they fly, m/s. */
+/** The drops of a xeno's limb bursting, and how fast they fly, m/s. */
 const [BURST_DROPS, BURST_SPRAY] = [40, 3];
 /** The drops of each stump of a shred's burst (five share the sparks' pool), and how fast they fly. */
 const [SHRED_DROPS, SHRED_SPRAY] = [30, 4];
@@ -72,7 +72,7 @@ export const ground =
 
 export interface Piece {
   limb: number;
-  /** The head a xenomorph ate (LIMB.EATEN), a punch burst (LIMB.BURST) or a xenomorph's limb burst: the stump is drawn, not the piece. */
+  /** The head a xeno ate (LIMB.EATEN), a punch burst (LIMB.BURST) or a xeno's limb burst: the stump is drawn, not the piece. */
   eaten?: boolean;
   /** Cut off by steel, the kusarigama's sickle: the cut bleeds and does not glow. */
   raw?: boolean;
@@ -253,7 +253,7 @@ export const track = (
     r.cut = r.rest = undefined;
     return;
   }
-  // A head eaten or burst by a punch: no piece, a raw stump. A xenomorph's limb bursts.
+  // A head eaten or burst by a punch: no piece, a raw stump. A xeno's limb bursts.
   const eaten = k == LIMB.EATEN || k == LIMB.BURST;
   const xeno = r.look?.role === ROLE.XENO;
   const shred = !!r.p.shred;

@@ -1,4 +1,4 @@
-// The xenomorph's limbs as numbers (limbs.ts builds them): metres in each joint's frame unless said.
+// The xeno's limbs as numbers (limbs.ts builds them): metres in each joint's frame unless said.
 import type { Vec3 } from '../../mesh';
 
 /** Where the metatarsal (the foot) ends, from the ankle, in the foot joint's frame: longer than the rig's foot. */

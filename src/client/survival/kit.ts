@@ -32,7 +32,7 @@ export const AGAIN = [1, 30] as const;
 
 /**
  * Runs `then` with survival's code in, or once its first load has failed: the match starts without
- * it, crawlers shown as the xenomorphs they play as, and the load is tried again as long as
+ * it, crawlers shown as the xenos they play as, and the load is tried again as long as
  * `wanted()`. Chrome keeps a failed import() for the page's life (measured, 2026-12-13): there it
  * takes a reload.
  */

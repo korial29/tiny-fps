@@ -4,7 +4,7 @@ import type { Vec3 } from '../../mesh';
 
 /** How many hands built in their own space are kept; past it, the least used lately is forgotten (a grip closing makes a new one a frame). */
 export const KEPT = 128;
-/** How far from the wrist the xenomorph's claws grow to their full size (hand()'s `grow`). */
+/** How far from the wrist the xeno's claws grow to their full size (hand()'s `grow`). */
 export const GROW_REACH = 0.04;
 /** The Hunter's nail: the share of the last phalanx its bed covers, how far it goes on past the fingertip (metres) and how much of that it curves toward the palm. */
 export const NAIL = { bed: 0.62, free: 0.02, curve: 0.22, sides: 6 };
@@ -26,13 +26,13 @@ export const NAIL_RINGS = [
 /** How much narrower toward its tip the nail's bed is, against the finger's half thickness from its middle. */
 export const NAIL_TAPER = 0.1;
 /**
- * A claw for the nail: the Hunter's short ones' length (the xenomorph's: CLAW_L), how far along the
- * last phalanx it leaves the finger, how high on it (the Hunter's, the xenomorph's), how far it
+ * A claw for the nail: the Hunter's short ones' length (the xeno's: CLAW_L), how far along the
+ * last phalanx it leaves the finger, how high on it (the Hunter's, the xeno's), how far it
  * hooks down, how much it straightens with a harder hook, and how much its direction turns down.
  */
 export const SHORT_CLAW = 0.022;
 export const CLAW_FROM = 0.68;
-// The xenomorph's nail from halfway down its last phalanx and up on its back, as a nail (the user,
+// The xeno's nail from halfway down its last phalanx and up on its back, as a nail (the user,
 // 2026-12-09: short sharp nails; CLAW_FROM and a CLAW_UP of 0.04 before, a long claw out of the
 // finger's axis, a horn on a short one).
 export const CLAW_FROM_X = 0.5;
@@ -115,7 +115,7 @@ export const PALM_RINGS = [
   [0.06, -0.0049, 0.045, 0.0144],
   [0.092, -0.00485, 0.046, 0.01165],
 ];
-/** The xenomorph's, a lean hand. */
+/** The xeno's, a lean hand. */
 export const PALM_RINGS_X = [
   [0.025, 0, 0.043, 0.024],
   [0.06, -0.002, 0.046, 0.019],
@@ -124,13 +124,13 @@ export const PALM_RINGS_X = [
 export const PALM_TIP = [0.104, -0.004, 0, 0];
 /** How far the palm's first ring's normals lean toward the fingers. */
 export const PALM_LEAN = 0.75;
-/** How much of a man's flesh the xenomorph's palm keeps (palmSkin()): a lean hand. */
+/** How much of a man's flesh the xeno's palm keeps (palmSkin()): a lean hand. */
 export const FLESH_X = 0.5;
 /** The thumb's root on the palm. */
 export const THUMB_ROOT: Vec3 = [0.032, -0.01, 0.025];
 /**
  * The thumb's thickness, the spread of its foot on the palm and its mound's height: the man's, and
- * the xenomorph's as they were.
+ * the xeno's as they were.
  */
 export const THUMB_MAN = [0.0116, 2, 0.0065];
 export const THUMB_X = [0.0124, 1.7, 0.003];
@@ -144,7 +144,7 @@ export const WIDE_THICK = 0.1;
 export const WIDE_MOUND = 0.5;
 /** The thumb's claw: short, curled, fine (digit()'s reach, hook and root width). */
 export const THUMB_CLAW = [0.6, 2.2, 0.7];
-/** The xenomorph's tendons over the back of its hand, lighter than its skin by this. */
+/** The xeno's tendons over the back of its hand, lighter than its skin by this. */
 // 1 on 2026-12-09 (the user: normal hands; 1.5 before, pale rods across the back of the hand):
 // relief only.
 export const SINEW_LIGHT = 1;

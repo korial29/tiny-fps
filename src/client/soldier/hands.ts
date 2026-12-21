@@ -53,7 +53,7 @@ export const gloves = (
   suit: boolean,
   limb: number = LIMB.NONE,
   lights = false,
-  /** The xenomorph's claws, or a zombie's talons out of his fingers ('talon'). */
+  /** The xeno's claws, or a zombie's talons out of his fingers ('talon'). */
   claws: Claws = false,
 ) => {
   if (!lod) {
@@ -62,7 +62,7 @@ export const gloves = (
   const { p } = r;
   const glove = colors[REGION.GLOVE];
   // The plasma pistol in his right hand (not the Hunter's pistol, a ninja's weapons or a
-  // xenomorph's claws): the index on its trigger, the thumb along its left flank, as the own body.
+  // xeno's claws): the index on its trigger, the thumb along its left flank, as the own body.
   const role = r.look?.role;
   const plasma =
     !claws &&
@@ -119,10 +119,10 @@ export const gloves = (
   );
 };
 
-/** The store's key of the xenomorph's hand `i` (0 left, 1 right), `lite` near, closed `curl` (a notch). */
+/** The store's key of the xeno's hand `i` (0 left, 1 right), `lite` near, closed `curl` (a notch). */
 const xenoKey = (lite: boolean, i: number, curl: number) => `xeno hand ${lite} ${i} ${curl}`;
 
-/** The xenomorph's hand `j` closed `curl`, in its chitin `glove`, made at `a` turned `q`: a piece of the store. */
+/** The xeno's hand `j` closed `curl`, in its chitin `glove`, made at `a` turned `q`: a piece of the store. */
 const xenoHand = (
   o: Out,
   s: ReturnType<typeof solve>,
@@ -156,7 +156,7 @@ const xenoHand = (
   }
 };
 
-/** The xenomorph's hands, in its chitin: none for an arm a shot burst. */
+/** The xeno's hands, in its chitin: none for an arm a shot burst. */
 export const xenoHands = (d: Dress) => {
   const { r, s, colors, lod, rigid } = d;
   // Its hands in its chitin (the user, 2026-11-17: the skin's texture on them): each a rigid
@@ -176,9 +176,9 @@ export const xenoHands = (d: Dress) => {
 };
 
 /**
- * The xenomorph's hands at every step of their curl (notch(), up to RAKE), near (`lite`) or close,
+ * The xeno's hands at every step of their curl (notch(), up to RAKE), near (`lite`) or close,
  * made into the store at the renderer's warm-up (render/shots.ts warmSteps()). Built as they came, a
- * dying xenomorph's hands going limp made two new pieces a frame for half a second: some 2 ms a frame
+ * dying xeno's hands going limp made two new pieces a frame for half a second: some 2 ms a frame
  * close up, and once 44 ms when they grew the store past its room (render/buffers.ts sent it whole).
  * A piece depends on the hand, the level and the curl alone (its glove is always CHITIN_X).
  */
@@ -198,7 +198,7 @@ export const warmXenoHands = (lite: boolean) => {
 export const ninjaHands = (d: Dress) => {
   const { r, s, colors, lod, rigid, build } = d;
   const { p } = r;
-  // His hands as the xenomorph's, rigid pieces a step of the curl (the user, 2026-11-17: improve
+  // His hands as the xeno's, rigid pieces a step of the curl (the user, 2026-11-17: improve
   // the hands), so the shader's textures lie on them: the glove woven as his suit, and the
   // plate on the back of the hand and the knuckles' shell in the guard's brushed metal.
   const glove = colors[REGION.GLOVE];

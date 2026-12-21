@@ -4,7 +4,7 @@ import { onHead } from '../head';
 import type { Skin } from '../lofts';
 import type { Shape } from './types';
 
-/** The head's channels (none far, on the eye's own body or on the xenomorph); `near` from armpits(). */
+/** The head's channels (none far, on the eye's own body or on the xeno); `near` from armpits(). */
 export const channels = (s: Shape, near: Set<number>[]): Skin['m'] => {
   const { lod, xeno, tier, v, w, t, l, g, uvs } = s;
   // The channels: each field of features.ts on the vertices it moves, and what it does to the

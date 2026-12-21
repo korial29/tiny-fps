@@ -49,7 +49,7 @@ const OUT_AT = 0.42;
 const WIND_UP = 1.5;
 const CALM_DOWN = 6;
 
-/** The xenomorph's footfalls' rates, foot by foot. */
+/** The xeno's footfalls' rates, foot by foot. */
 export const PAWS = [0.9, 1.08, 0.96, 1.13];
 
 /** A fall slower than this (m/s) makes no sound on the others. */
@@ -69,7 +69,7 @@ const SOFT_THUD = 2;
 
 export const createFoley = (
   a: Audio,
-  /** Whether a player is a xenomorph: chitin feet that click, and a shriek for its dash. */
+  /** Whether a player is a xeno: chitin feet that click, and a shriek for its dash. */
   beast: (id: number) => boolean = () => false,
   /** The height of the water's surface on this map, if it has any (WorldDef.water): feet under it splash. */
   water?: number,
@@ -109,7 +109,7 @@ export const createFoley = (
       a.play(SOUND.WADE, at, run ? 0 : -4, (run ? 0.95 : 1.05) * (n & 1 ? 1.08 : 0.92));
       return;
     }
-    // The xenomorph's footfall, played softly (it moves stealthily); its four feet each a pitch.
+    // The xeno's footfall, played softly (it moves stealthily); its four feet each a pitch.
     if (beast(p.id)) {
       a.play(SOUND.CHITIN, at, run ? -6.9 : p.mode === MODE.CROUCH ? -16.5 : -11.1, PAWS[n & 3]);
       return;
@@ -123,7 +123,7 @@ export const createFoley = (
   };
   /**
    * A landing of p at `fall` m/s: by the height it fell from, on the surface under it (a splash in
-   * the water). The xenomorph's is its own, by the speed.
+   * the water). The xeno's is its own, by the speed.
    */
   const land = (p: PlayerState, fall: number, at?: Vec3) => {
     if (beast(p.id)) {

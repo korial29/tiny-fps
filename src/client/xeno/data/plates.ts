@@ -1,4 +1,4 @@
-// The xenomorph's plates of bone as numbers (plates.ts lays them, plate.ts shapes them), after a
+// The xeno's plates of bone as numbers (plates.ts lays them, plate.ts shapes them), after a
 // reference sculpt (the user, 2026-12-08: big bony shoulder plates rising to a point behind,
 // bone hanging over the hips; the forearms' blades gone on 2026-12-13, the user): metres in each joint's frame,
 // the right side's (x out), unless said.

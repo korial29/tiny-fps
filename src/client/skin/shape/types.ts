@@ -33,7 +33,7 @@ export type Shape = {
 export type Trunk = {
   T: number[][];
   N: number;
-  /** The vertices of the xenomorph's arms' openings (ARM_HOLE), which armpits() leaves in place. */
+  /** The vertices of the xeno's arms' openings (ARM_HOLE), which armpits() leaves in place. */
   hole: number[];
 };
 

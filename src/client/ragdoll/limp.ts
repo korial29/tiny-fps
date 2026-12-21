@@ -4,7 +4,7 @@
 // body so fast that, taken as the start's speed, it flung the body over its head. A limb or the
 // head cut off (limbs.ts) leaves the ragdoll as it leaves the body, thrown by the same weapon, and
 // the pieces meet the walls as the body does. The deaths that have their own staging (a glory
-// kill, an execution, the bolt that fries him, the xenomorph's) keep it.
+// kill, an execution, the bolt that fries him, the xeno's) keep it.
 import { ROLE } from '../../shared/kit';
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';

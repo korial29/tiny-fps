@@ -1,6 +1,6 @@
 // The jump's clips (clip.ts plays them), in seconds from the take-off, radians and metres. The
 // take-off is the sim's, at once on the key: the clips only lay the body's move over it, in the
-// style of a free runner's (Mirror's Edge): the push-off leg straight behind, the other knee driven
+// style of a free runner's : the push-off leg straight behind, the other knee driven
 // up, the hips first, then the chest, then the arms swung forward and up, past the pose and back;
 // at the top the legs tuck a little and the arms open for balance; before the floor the legs reach
 // for it and the arms come down, timed on the time left to it (flight.ts).

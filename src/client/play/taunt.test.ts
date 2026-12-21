@@ -115,7 +115,7 @@ describe('createTaunts', () => {
     expect(speak.mock.calls[2][4]).toBeFalsy();
   });
 
-  it('has a xenomorph roar after its frag, from where it is drawn, with no words', () => {
+  it('has a xeno roar after its frag, from where it is drawn, with no words', () => {
     const speak = vi.fn(() => true);
     const play = vi.fn();
     const taunts = createTaunts(
@@ -133,7 +133,7 @@ describe('createTaunts', () => {
     expect(play.mock.calls[0][1]).toEqual([5, 0, 0]);
   });
 
-  it('brings the roar of a xenomorph who fragged the own player over the radio, its face on the screen', () => {
+  it('brings the roar of a xeno who fragged the own player over the radio, its face on the screen', () => {
     const speak = vi.fn(() => true);
     const play = vi.fn();
     const taunts = createTaunts(
@@ -153,7 +153,7 @@ describe('createTaunts', () => {
   it('has a Hunter who fragged the own player mimic his voice over the radio, then his own calls', () => {
     const speak = vi.fn((..._: [number, Vec3?, number?, number?, boolean?, boolean?]) => true);
     const play = vi.fn();
-    // Hunter 5 is an enemy; player 7 is a xenomorph, with no voice to mimic.
+    // Hunter 5 is an enemy; player 7 is a xeno, with no voice to mimic.
     const taunts = createTaunts(
       { speak, play },
       id => speakerOf(id),
@@ -173,7 +173,7 @@ describe('createTaunts', () => {
     taunts.frame(40, () => undefined);
     expect(play.mock.calls[0][0]).toBe(HUNTER_CALLS[1]);
     expect(play.mock.calls[0][0]).toBe(SOUND.HUNTER_CLICKS);
-    // A xenomorph has no voice to mimic: the next call in its place.
+    // A xeno has no voice to mimic: the next call in its place.
     taunts.frag(frag(5, 7, 5), ME, 50);
     taunts.frame(60, id => [id, 0, 0]);
     expect(speak).toHaveBeenCalledTimes(1);

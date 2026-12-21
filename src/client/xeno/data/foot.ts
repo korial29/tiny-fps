@@ -1,4 +1,4 @@
-// The xenomorph's foot at the ground as numbers (foot.ts builds it): metres.
+// The xeno's foot at the ground as numbers (foot.ts builds it): metres.
 //
 // The twelfth pass (the user, 2026-12-08, after a close reference of the feet: "the ankle" meant
 // this, the joint at the very bottom, where the long metatarsal meets the toes on the ground; a thin

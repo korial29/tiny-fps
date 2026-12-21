@@ -16,7 +16,7 @@ export interface Grip {
   cup?: number;
   /** The marine's lit buttons on the wrists' straps. */
   lights?: boolean;
-  /** The xenomorph's: a hooked claw of bone on each fingertip, for the nail. */
+  /** The xeno's: a hooked claw of bone on each fingertip, for the nail. */
   claws?: Claws;
   /** The right hand's fingers fanned out this many times an open hand's (the Hunter's disc). */
   spread?: number;
@@ -89,7 +89,7 @@ export const hands = (
       lite,
       lights,
       claws,
-      // The xenomorph's hands larger (CLAW_HAND), but at the wrist, where they meet the arm's
+      // The xeno's hands larger (CLAW_HAND), but at the wrist, where they meet the arm's
       // cuff, and growing from it over 4 cm; hers smaller.
       claws === true ? CLAW_HAND : build ? HAND_F : 1,
       i ? spread : fan,

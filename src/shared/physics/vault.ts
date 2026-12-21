@@ -1,4 +1,4 @@
-// The vault over a low obstacle while running (MODE.VAULT; the user, 2026-12-08: Mirror's Edge's,
+// The vault over a low obstacle while running (MODE.VAULT; the user, 2026-12-08:
 // automatic): where it starts, and its steps. The body rises onto the top before it meets the face,
 // the hands carry it over with the speed kept, and it comes down beyond, or ends on the top of a
 // deep one. The obstacle is found again at each step from `edge` (its top) and `wall` (its side),

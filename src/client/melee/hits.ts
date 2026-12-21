@@ -8,7 +8,7 @@ import type { World } from '../../shared/world';
 import { blowing } from '../gait/fists';
 import { SLACK } from './constants';
 
-/** The weapon of a landed blow: the katana's cut, or the xenomorph's claws or tail. */
+/** The weapon of a landed blow: the katana's cut, or the xeno's claws or tail. */
 export type Kind = 'blade' | 'claw';
 
 export interface Landed {

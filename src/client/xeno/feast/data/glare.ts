@@ -1,4 +1,4 @@
-// The xenomorph's glare at its prey as numbers (glare.ts turns its head): ticks of the lock and radians.
+// The xeno's glare at its prey as numbers (glare.ts turns its head): ticks of the lock and radians.
 import { KILL } from './wrestle';
 
 /** The ticks its head takes to come back to the player's look. */

@@ -37,7 +37,7 @@ export interface Result {
 }
 
 /** What put a player down, in a frag message. */
-/** CLAW is all the xenomorph's: claws, tail, pounce, and its acid. */
+/** CLAW is all the xeno's: claws, tail, pounce, and its acid. */
 export const FRAG = {
   GUN: 0,
   BLADE: 1,
@@ -46,7 +46,7 @@ export const FRAG = {
   NADE: 4,
   VEHICLE: 5,
   CLAW: 6,
-  /** The xenomorph's pounce that ate his head (GLORY_HP). */
+  /** The xeno's pounce that ate his head (GLORY_HP). */
   GLORY: 7,
   /** The flak shotgun's shards or pellets (the user, 2026-12-01). */
   FLAK: 8,

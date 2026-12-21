@@ -15,7 +15,7 @@ const dry = (w: World, climbs: boolean): Edge[] => {
     nav.polys[i].wet ? [] : es.filter(e => e.legs?.[0].k === 'climb'),
   );
 };
-/** The xenomorph's climbs of a world: its mesh's links flown as a climb. */
+/** The xeno's climbs of a world: its mesh's links flown as a climb. */
 const climbsOf = (w: World): Edge[] => dry(w, true);
 
 /** The metres of a way from `from`. */
@@ -28,7 +28,7 @@ const length = (from: Vec3, steps: Step[]): number => {
   return d;
 };
 
-describe("the xenomorph's climbs (nav.ts)", () => {
+describe("the xeno's climbs (nav.ts)", () => {
   for (const key of Object.keys(MAPS)) {
     it(`are each climbed with the real physics on ${key}`, () => {
       const w = build(MAPS[key]);
@@ -45,7 +45,7 @@ describe("the xenomorph's climbs (nav.ts)", () => {
     });
   }
 
-  it("are the xenomorph's alone: the other classes' mesh has none", () => {
+  it("are the xeno's alone: the other classes' mesh has none", () => {
     for (const def of Object.values(MAPS)) {
       expect(dry(build(def), false)).toEqual([]);
     }

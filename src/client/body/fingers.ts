@@ -242,7 +242,7 @@ export const counter = (p: Pick<PlayerState, 'cut'>, prog: number): [number, num
   return [ease(span(prog, 0, st)) * (1 - snap), snap * back];
 };
 /**
- * The xenomorph's claws (true), the Hunter's nails ('short'), a zombie's talons out of a man's
+ * The xeno's claws (true), the Hunter's nails ('short'), a zombie's talons out of a man's
  * fingers ('talon'), or out of the Hunter's hide as his zombie's ('hide-talon').
  */
 export type Claws = boolean | 'short' | 'talon' | 'hide-talon';
@@ -260,7 +260,7 @@ export const finger = (
   l: number,
   r: number,
   t: Vec3,
-  /** 0 to 1: a skeleton's finger (the xenomorph's), thin bones between swollen knuckles, a fine tip. */
+  /** 0 to 1: a skeleton's finger (the xeno's), thin bones between swollen knuckles, a fine tip. */
   bony = 0,
   /** How far each joint's curve reaches along the bones, a share of them: less, a sharper joint. */
   knee = KNEE,
@@ -286,7 +286,7 @@ export const finger = (
     ];
   };
   // A man's finger (the user, 2026-11-26: a more real hand): flesh under each phalanx, and at each
-  // joint a head on the back, a crease under it and more width. The xenomorph's bones have none.
+  // joint a head on the back, a crease under it and more width. The xeno's bones have none.
   const [PAD, KNOB, WIDE] = [FLESH * (1 - CREASE_FLESH * crease), JOINT_HEAD, JOINT_WIDE].map(
     v => v * taper * (r / FINGER_R),
   );
@@ -326,7 +326,7 @@ export const finger = (
   // out of the back of the hand, further the more the finger is bent (KNUCKLE).
   const rise = KNUCKLE[0] + KNUCKLE[1] * (1 - dot(unit(d1), unit(t)));
   return [
-    // The xenomorph's thin finger leaves the palm thinner too: no step down just past its root.
+    // The xeno's thin finger leaves the palm thinner too: no step down just past its root.
     ring(along(p, unit(t), -ROOT_SINK), t, ROOT_FLARE * (1 - ROOT_THIN * bony)),
     ring(p, t, ROOT_RING * (1 - ROOT_THIN * bony), 1, rise),
     ...KNUCKLE_RINGS.map(([f, turn, k, up]) =>
@@ -360,7 +360,7 @@ export const finger = (
       0,
       BEND2_HEAD,
     ),
-    // The xenomorph's last phalanx as wide as its claw's root, which goes on from it.
+    // The xeno's last phalanx as wide as its claw's root, which goes on from it.
     ring(b2, d3, (LAST_K - LAST_TAPER * taper) * (1 - BONY_LAST * bony), 1, 0, PAD),
     // Its tip thinner inside the claw, which sheathes it: none of it through the claw.
     // A round tip: the pad of the finger, not a cone.

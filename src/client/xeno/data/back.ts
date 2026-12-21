@@ -1,4 +1,4 @@
-// The xenomorph's back, its spines and pipes, as numbers (back.ts builds it).
+// The xeno's back, its spines and pipes, as numbers (back.ts builds it).
 
 /**
  * Vertebrae down the whole column, far and nearer, and the rings of one (the user, 2026-11-17: a

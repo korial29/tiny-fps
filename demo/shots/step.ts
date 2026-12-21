@@ -126,7 +126,7 @@ export const step = (cam: Cam & Fly) => {
     [look, pitch, hand] = [look + ay, pitch + ap, [hand[0] - ay, hand[1] - ap, hand[2]]];
   } else if ('victim' in cam) {
     // The victim's screen as a match draws it (play/frame/camera.ts): out of his eyes to the kill
-    // camera while the crawler or the xenomorph on him (cfg.latch, cfg.feast) kills him.
+    // camera while the crawler or the xeno on him (cfg.latch, cfg.feast) kills him.
     if (!st.me || !st.own) {
       throw new Error('a victim camera needs a role');
     }

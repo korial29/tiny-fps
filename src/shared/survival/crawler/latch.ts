@@ -2,7 +2,7 @@
 // within LEAP_FAR of a man up and in sight, leaps at his face (leap.ts); its keys do nothing until
 // it lands. Reaching the face, it takes LEAP_HP from him and hops back off him, to leap at him again
 // LEAP_COOL later, and again (the user: it harasses him), unless he has LATCH_HP or less: then it
-// latches onto his head, a glory kill of the xenomorph's (room/duel.ts, GLORY_TICKS) that no shot
+// latches onto his head, a glory kill of the xeno's (room/duel.ts, GLORY_TICKS) that no shot
 // stops; at its end he dies and his body rises as a zombie (zombie.ts). A leap that reaches no face
 // leaves it stunned on the ground (LEAP_MISS). Its leap is its only attack: no claws, tail or dash.
 import { GLORY_TICKS } from '../../constants/health';
@@ -34,7 +34,7 @@ import { arcTo, faceOf, midOf, onFace, steer } from './leap';
  */
 export const leaping = (p: Player): boolean => !!p.leap || !!p.state.rise;
 
-/** The keys a crawler fights with: none of the xenomorph's claws, tail or dash. */
+/** The keys a crawler fights with: none of the xeno's claws, tail or dash. */
 const ARMS = KEY.FIRE | KEY.BLADE | KEY.SPECIAL | KEY.DASH | KEY.USE;
 
 /** The keys a zombie never presses: it only shambles (the user, 2026-12-13: slow, no burst of speed). */
@@ -97,7 +97,7 @@ const preyOf = (room: Room, c: Player, players: Player[]) => {
   return best;
 };
 
-/** The crawler `c` latches onto the head of `v`: the two locked as the xenomorph's glory kill. */
+/** The crawler `c` latches onto the head of `v`: the two locked as the xeno's glory kill. */
 export const latch = (room: Room, c: Player, v: Player): void => {
   room.drop(v.info.id);
   for (const [a, b] of [

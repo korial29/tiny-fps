@@ -1,4 +1,4 @@
-// The xenomorph swimming (wave.ts): its whole pose laid over the gait's while it is in the water,
+// The xeno swimming (wave.ts): its whole pose laid over the gait's while it is in the water,
 // as fours.ts lays the body on all fours. Stretched out along the water, the head ahead, the arms
 // pinned back along the flanks, the legs together trailing with the toes pointed, the spine, the
 // pelvis and the legs bending with the wave the tail carries on. Treading water it hangs tilted

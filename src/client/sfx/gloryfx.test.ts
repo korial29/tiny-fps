@@ -45,7 +45,7 @@ const times = ([tick, , , , , every, last]: Cue) =>
   every ? Math.floor((last! - tick) / every) + 1 : 1;
 /**
  * The two locked with `lock` ticks left, the killer at the origin, his victim 1 m ahead: the
- * xenomorph's (`exec` false), an execution with the katana in hand (true), or with the fists.
+ * xeno's (`exec` false), an execution with the katana in hand (true), or with the fists.
  */
 const pair = (lock: number, exec: boolean | 'fist'): PlayerState[] => [
   state(K, { lock, foe: V, exec: exec ? EXEC.KILLER : 0, wield: exec === true }),
@@ -53,7 +53,7 @@ const pair = (lock: number, exec: boolean | 'fist'): PlayerState[] => [
 ];
 
 describe('the glory kills’ sounds', () => {
-  it('plays the xenomorph’s cues on their ticks, on the one each is for, his cries in his voice', () => {
+  it('plays the xeno’s cues on their ticks, on the one each is for, his cries in his voice', () => {
     const { fx, played } = rig([K]);
     for (let lock = GLORY_TICKS; lock > 0; lock--) {
       fx.frame(pair(lock, false));

@@ -99,7 +99,7 @@ describe('Landfall islets', () => {
     }
   });
 
-  it('lets the xenomorph climb out onto a low one with forward, and up any islet, column or spire square on with the sprint (the user, 2026-12-06)', () => {
+  it('lets the xeno climb out onto a low one with forward, and up any islet, column or spire square on with the sprint (the user, 2026-12-06)', () => {
     for (const l of [...ISLETS, ...STEPS, ...SPIRES]) {
       const { top } = isletOf(l);
       for (const [k, [ux, uz]] of BEARINGS.entries()) {

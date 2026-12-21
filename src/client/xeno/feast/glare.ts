@@ -1,4 +1,4 @@
-// The xenomorph's eyes on its prey from its bite on (the user, 2026-12-03: its head tipped back at the
+// The xeno's eyes on its prey from its bite on (the user, 2026-12-03: its head tipped back at the
 // end; calmly on him is scarier): its head stays on him over whatever its back does, through its hop,
 // its meal and its crouch, then goes back to the player's look.
 import { inv } from '../../body/constants';
@@ -21,7 +21,7 @@ export const shaking = (e: number): number => 1 - ease(clamp((e - IN + 4) / 16))
 /** A head looking `yaw` to its left and `pitch` up. */
 const aimed = (yaw: number, pitch: number): Quat => mul(axis([0, 1, 0], yaw), axis(X, pitch));
 
-/** The xenomorph's `pose` `e` ticks into the kill, its head on its prey at `at`, the share `w` of it. */
+/** The xeno's `pose` `e` ticks into the kill, its head on its prey at `at`, the share `w` of it. */
 export const glare = (pose: Pose, at: Vec3, e: number, v: number, w: number): Pose => {
   const s = solve(pose);
   const [head, neck] = [s.pos[J.HEAD], s.rot[J.NECK]];

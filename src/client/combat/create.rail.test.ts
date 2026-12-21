@@ -107,7 +107,7 @@ describe('the rail gun’s bolts', () => {
     expect(whine[whine.length - 1].v).toBe(0);
   });
 
-  it('whine for no xenomorph: its charge is its tail’s (the user, 2026-11-23)', () => {
+  it('whine for no xeno: its charge is its tail’s (the user, 2026-11-23)', () => {
     const t = setup();
     const loops = new Map<number, { v: number; r: number }[]>();
     const audio = {
@@ -130,7 +130,7 @@ describe('the rail gun’s bolts', () => {
       undefined,
       id => id == 1,
     );
-    // The gun's loop is made while a gun is in hand; the xenomorph charges its tail after.
+    // The gun's loop is made while a gun is in hand; the xeno charges its tail after.
     const charges = [0, ...Array.from({ length: 40 }, (_, k) => CHARGE_TAP + k)];
     charges.forEach((charge, k) =>
       combat.frame(VIEW, player({ charge }), [], 0, 1 / 60, 1000 + (k * 1000) / 60),

@@ -1,4 +1,4 @@
-// The xenomorph coiled to spring as it stands (the user, 2026-12-21; upright since 2026-12-08 before
+// The xeno coiled to spring as it stands (the user, 2026-12-21; upright since 2026-12-08 before
 // it): over its prowl (soldier/prowl.ts), its back hunched, its claws open, its tail lashing.
 import { JOINT as J, axis, mul, slerp } from '../rig';
 import type { Pose } from '../rig';

@@ -177,7 +177,7 @@ describe('red round the Dictator', () => {
     expect(DUEL_MAX).toBeGreaterThan(12);
   });
 
-  it('the xenomorph (no gun) counts as a blade', () => {
+  it('the xeno (no gun) counts as a blade', () => {
     const xeno = at(2, 0, 0, 5, { ammo: -1, rail: -1, rifle: -1, flak: -1, rockets: -1 });
     const s = ringSpot(xeno, [xeno], him, home);
     expect(flat(s[0], s[2], 0, 0)).toBeCloseTo(MELEE_R);
@@ -204,7 +204,7 @@ describe('the bunker', () => {
     expect(flanksOf([at(2, 0, 11, -20, { wield: true })], ground).size).toBe(0);
   });
 
-  it('sends a blade through the nearest door to him, and the xenomorph down the hatch', () => {
+  it('sends a blade through the nearest door to him, and the xeno down the hatch', () => {
     const out = at(2, 0, 12, -15, { wield: true });
     expect(stormOf(out, seat, him, ground)).toEqual([10, 0, -28]);
     const door = at(2, 0, 10, -28, { wield: true });

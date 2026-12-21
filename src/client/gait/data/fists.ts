@@ -15,8 +15,8 @@ export const JAB = { out: [1.42, 0, 0.1, 0], back: [0.1, 0.12, 0.25, 1.9], twist
 export const HOOK = { out: [1.2, 1.1, 0.1, 1.5], twist: 0.45 };
 export const LUNGE = { out: [1.52, -0.05, 0.05, 0], twist: 0.55 };
 
-/** Any strike of the xenomorph's tail, as a blow: none of BLOW's, told apart for its arm and its sound. */
+/** Any strike of the xeno's tail, as a blow: none of BLOW's, told apart for its arm and its sound. */
 export const TAIL_BLOW = 6;
 
-/** The striking arm of each blow (BLOW): -1 the left, 1 the right; the xenomorph's claws, and its tail (TAIL_BLOW), which takes no arm (0). */
+/** The striking arm of each blow (BLOW): -1 the left, 1 the right; the xeno's claws, and its tail (TAIL_BLOW), which takes no arm (0). */
 export const SIDE = [-1, 1, -1, 1, -1, 1, 0];

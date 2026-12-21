@@ -1,4 +1,4 @@
-// The xenomorph's shared numbers as data (common.ts and the pieces read them).
+// The xeno's shared numbers as data (common.ts and the pieces read them).
 
 /**
  * Its chitin: a near black with a cold sheen, one colour from the skull to the tail: a lighter head
@@ -35,7 +35,7 @@ export const SIDES = [
 ];
 
 /**
- * The xenomorph's ribbed tubes under its dome (2026-12-08, the user: head reshaped after a
+ * The xeno's ribbed tubes under its dome (2026-12-08, the user: head reshaped after a
  * reference sculpt; a dark blue-grey metallic): TUBE's grooves (mesh.ts) within its band, painted TUBE_TINT
  * instead of its grey.
  */

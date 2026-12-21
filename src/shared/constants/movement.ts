@@ -147,10 +147,10 @@ export const BUMP_SPEED = 4;
 export const BUMP_COOLDOWN = 60;
 
 /**
- * The landing of a big drop, as in Mirror's Edge (the user, 2026-12-08). A drop from ROLL_DROP m or
+ * The landing of a big drop (the user, 2026-12-08). A drop from ROLL_DROP m or
  * more (for the base class: the height goes as the square of the class's jump, so that no class's
  * jump and double jump on a flat floor ever reach it: 2.1 m at most for the base class, its own
- * 3.6 m for the 1.3 times jump against 5.9 m, 4.25 m for the xenomorph's against 7 m; on any map's
+ * 3.6 m for the 1.3 times jump against 5.9 m, 4.25 m for the xeno's against 7 m; on any map's
  * gravity, as the height is measured from the landing's speed and the map's own pull) ends in a
  * roll when crouch was held or let go at most ROLL_WINDOW ticks before the touchdown, and in a
  * hard landing otherwise. No damage: fall damage stays FALL_SAFE's.
@@ -175,7 +175,7 @@ export const HARD_KEEP = 0.2;
 export const HARD_SPEED = 2;
 
 /**
- * The vault over a low obstacle (MODE.VAULT), as in Mirror's Edge: automatic while running (the
+ * The vault over a low obstacle (MODE.VAULT): automatic while running (the
  * user, 2026-12-08). Running on the ground with forward held at VAULT_MIN_SPEED or more (a run is
  * 6 m/s; a crouch walk, a stumble or a hard landing's stagger never vault) toward a box whose top
  * is more than a step (STEP_H) and at most VAULT_HIGH over the feet, the body goes over it with

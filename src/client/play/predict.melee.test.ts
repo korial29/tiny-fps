@@ -1,4 +1,4 @@
-// The prediction against the room in melee: fists, the xenomorph, the Hunter, the katana and a
+// The prediction against the room in melee: fists, the xeno, the Hunter, the katana and a
 // course with fire held. The harness is test/arms.ts.
 import { describe, expect, it } from 'vitest';
 import { DOWN_TICKS } from '../../shared/constants/guns';
@@ -66,7 +66,7 @@ describe('prediction against the room', () => {
     }
   }, 60_000);
 
-  it('agrees with the host exactly for a xenomorph: walls climbed, dashes chained, claws and tail, under every lag', () => {
+  it('agrees with the host exactly for a xeno: walls climbed, dashes chained, claws and tail, under every lag', () => {
     let s = 1337;
     const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
     // First up the wall north of the start, and onto the roof above it; then at random.

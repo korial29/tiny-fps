@@ -118,7 +118,7 @@ export const createDeathCam = (world: World): DeathCam => {
       if (held) {
         latched(me, others, drawn?.head(me.id) ?? [me.x, me.y + CLOSE.EYES, me.z], dt);
       } else {
-        // The next wave makes his zombie a plain xenomorph again: it is nothing of his any more.
+        // The next wave makes his zombie a plain xeno again: it is nothing of his any more.
         const his = zombie === undefined || zombieOf(me.id) === zombie;
         const body = others.find(q => q.id === risen) ?? me;
         lying(his ? drawn?.middle(body.id) : undefined, body.y, dt);

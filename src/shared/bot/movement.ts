@@ -402,7 +402,7 @@ export class BotMove extends BotState {
   }
 
   /**
-   * A climb, the xenomorph's: to the wall's foot, then into the wall with the sprint held facing
+   * A climb, the xeno's: to the wall's foot, then into the wall with the sprint held facing
    * the top (clingTo), up it (cling) and over (MODE.CLIMB). Off the wall or held at its foot too
    * long, the climb has failed: landed() makes it dearer and plans anew.
    */

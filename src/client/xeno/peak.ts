@@ -1,4 +1,4 @@
-// The xenomorph's shoulder spurs: a short fin rising out of the top-back of each shoulder's muscle
+// The xeno's shoulder spurs: a short fin rising out of the top-back of each shoulder's muscle
 // mass (the arm's deltoid, ARM_X in skin/xeno.ts; a separate hood shell over it until pass 20,
 // 2026-12-08). Numbers in data/peak.ts.
 

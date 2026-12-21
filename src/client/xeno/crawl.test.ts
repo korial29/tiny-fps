@@ -12,7 +12,7 @@ const QUARTER = Math.PI / 2;
 const frame = ([y, p, r]: number[]) => basis(y, p, r);
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 5));
 
-describe('the view turned over onto a wall (the user, 2026-11-16, after Aliens versus Predator)', () => {
+describe('the view turned over onto a wall (the user, 2026-11-16)', () => {
   it('sees the wall as its floor: up out of it, forward up it looking at it', () => {
     const [, up, fwd] = frame(turned(EAST, 0, 0, SIDE.EAST, QUARTER));
     close(up, [-1, 0, 0]);
@@ -37,7 +37,7 @@ describe('the view turned over onto a wall (the user, 2026-11-16, after Aliens v
     }
   });
 
-  it('turns over as the xenomorph takes hold, and back when it lets go', () => {
+  it('turns over as the xeno takes hold, and back when it lets go', () => {
     const crawl = createCrawl();
     const p: PlayerState = {
       id: 1,

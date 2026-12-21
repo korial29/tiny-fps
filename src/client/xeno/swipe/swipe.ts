@@ -1,4 +1,4 @@
-// The xenomorph's claw swipe in the third person (data.ts): a feral slash laid over the prowl's
+// The xeno's claw swipe in the third person (data.ts): a feral slash laid over the prowl's
 // pose, and the play head both views share. Visual only: the swing's ticks (PUNCHES' CLAW) and its
 // strike stay the host's.
 import { BLOW, PUNCHES } from '../../../shared/constants/health';

@@ -69,7 +69,7 @@ const clear = (r: Room, h: Player, d: number): [number, number] => {
   throw new Error('no clear floor round the spawn');
 };
 
-/** The first xenomorph made a crawler `d` metres from the human, on his floor; the others down. */
+/** The first xeno made a crawler `d` metres from the human, on his floor; the others down. */
 const crawler = (r: Room, d = 3) => {
   const [h] = humans(r);
   const [c, ...rest] = xenos(r);
@@ -108,7 +108,7 @@ const latchKill = (r: Room, c: Player, h: Player) => {
 };
 
 describe('survival crawlers: in the waves', () => {
-  it('mixes about one crawler to three xenomorphs from wave 2', () => {
+  it('mixes about one crawler to three xenos from wave 2', () => {
     expect([1, 2, 3].map(n => crawlersOf(n, 4))).toEqual([0, 1, 1]);
     expect(crawlersOf(2, 3)).toBe(1);
     expect(crawlersOf(4, 12)).toBe(3);
@@ -264,7 +264,7 @@ describe('survival crawlers: the latch', () => {
     expect(c.state.crawler).toBe(true);
     expect(glory(h.state, [c.state])).toBeUndefined();
     expect(r.feast(h, r.ticks & 0xffff)).toBe(false);
-    // A plain xenomorph there is one.
+    // A plain xeno there is one.
     c.state.crawler = false;
     expect(glory(h.state, [c.state])?.id).toBe(c.info.id);
     expect(r.feast(h, r.ticks & 0xffff)).toBe(true);
@@ -327,7 +327,7 @@ describe('survival crawlers: the zombie', () => {
   };
 
   // The user, 2026-12-12, round 5: in the victim's own colours (only its name is written in the
-  // xenomorphs' red, by the clients), and named Zombie wherever a name shows (roster, over its
+  // xenos' red, by the clients), and named Zombie wherever a name shows (roster, over its
   // head, kill feed), not the victim's name nor the bot's.
   it('rises where the victim fell, in his class, body and colours, named Zombie, slow, in the crawler place', () => {
     const { r, h, z, fell, count } = zombie();
@@ -546,7 +546,7 @@ describe('survival crawlers: in a real match', () => {
     }
     return { r, texts };
   };
-  /** The first xenomorph a crawler `d` m from `h` on his floor, a bot run by the room; the others down. */
+  /** The first xeno a crawler `d` m from `h` on his floor, a bot run by the room; the others down. */
   const loose = (r: Room, h: Player, d = 8) => {
     const [c, ...rest] = xenos(r);
     rest.forEach(p => r.harm(p, Infinity));

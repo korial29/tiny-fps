@@ -58,7 +58,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   hud.fling?.(me?.rifled && !me.down ? drawnOf(me.charge ?? 0, me.burst ?? 0) : 0);
   const carrying = !!s.match?.flags.some(f => f.state === FLAG.CARRIED && f.by == s.you.id);
   const car = driving ? rovers[s.wheel] : undefined;
-  // Anyone but the xenomorph sees the foes weak enough for an execution flash, the katana's or
+  // Anyone but the xeno sees the foes weak enough for an execution flash, the katana's or
   // the fists' (the user, 2026-11-17).
   rd?.edge(!!me && !ctl.beast && !me.down);
   // E on a foe close and ahead (weak enough for an execution): the host tries the glory kill before a seat.
@@ -140,7 +140,7 @@ export const animate = (s: Match, fr: Frame) => {
     dt,
     driving ? ctl.keys : 0,
   );
-  // Its breath in a helmet: never the xenomorph's, who wears none.
+  // Its breath in a helmet: never the xeno's, who wears none.
   if (world.def.helmets && !ctl.beast) {
     foley.breathe(me, dt);
   }

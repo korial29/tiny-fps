@@ -9,7 +9,7 @@ export const ICONS: Readonly<Record<Cause | 'lock', readonly string[]>> = {
   expand: ['.waaa..', '.waaaa.', '.waaa..', '.w.....', '.w.....', '.w.....', 'www....'],
   // A bolt: the rivals fight each other.
   clash: ['...aw..', '..aw...', '.aw....', 'awwwww.', '....wa.', '...wa..', '..wa...'],
-  // Claw marks: the xenomorphs raid.
+  // Claw marks: the xenos raid.
   raid: ['a.a.a..', 'w.w.w..', '.w.w.w.', '.w.w.w.', '..w.w.w', '..w.w.w', '...a.a.'],
   // A torch raised: the people rise.
   uprising: ['...a...', '..aaa..', '..awa..', '...w...', '...w...', '..www..', '..www..'],

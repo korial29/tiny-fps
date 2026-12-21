@@ -53,7 +53,7 @@ export const swung = (a?: Blade, b?: Blade, xeno = false): number => {
   if (!a || !b || !(b.swing ?? 0)) {
     return -1;
   }
-  // The xenomorph's tail whips at its release, not at the press that coils it (the user,
+  // The xeno's tail whips at its release, not at the press that coils it (the user,
   // 2026-11-23: a first blow was heard before the charge): a tap let go strikes from the top.
   const coiled = (s: Blade) => !!s.charge && !s.heavy;
   if (xeno && coiled(b)) {
@@ -69,7 +69,7 @@ export const swung = (a?: Blade, b?: Blade, xeno = false): number => {
 
 /**
  * Whether the step from a to b is the strike of its cut: `swing` went down through the strike tick
- * (CUTS; the xenomorph's, `xeno`, TAILS).
+ * (CUTS; the xeno's, `xeno`, TAILS).
  */
 export const struck = (a?: Blade, b?: Blade, xeno = false): boolean => {
   // With no blade the swing is a punch.

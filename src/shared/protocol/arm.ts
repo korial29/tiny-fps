@@ -38,11 +38,11 @@ export const ARM = {
   KUSARIGAMA: 16,
   /** The ninja's explosive bomb. */
   BOMB: 17,
-  /** The xenomorph's claws, tail and pounce (a zombie's claws too). */
+  /** The xeno's claws, tail and pounce (a zombie's claws too). */
   CLAWS: 18,
-  /** A xenomorph's acid blood, its pool and its splash. */
+  /** A xeno's acid blood, its pool and its splash. */
   ACID: 19,
-  /** A glory kill: the xenomorph's bite, an execution. */
+  /** A glory kill: the xeno's bite, an execution. */
   GLORY: 20,
   /** A vehicle: run over, or aboard it when it blew up. */
   ROVER: 21,

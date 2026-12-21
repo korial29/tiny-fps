@@ -1,4 +1,4 @@
-// The xenomorph's glory kill as drawn (the user, 2026-11-16: it climbs onto its prey and eats his
+// The xeno's glory kill as drawn (the user, 2026-11-16: it climbs onto its prey and eats his
 // head; not as high as his chest, its head over his, its knees bent as knees bend): after its dash
 // it lunges into him and climbs a little on him, its feet on his thighs, its claws over his
 // shoulders, leaning over his head, rears its head back and bites; he bends back under it, his
@@ -15,12 +15,12 @@ import type { Pose } from '../../rig';
 import { FEAST } from './constants';
 import { clamp, ease, facing, off, seized, wrap, X } from './helpers';
 
-/** How far onto its prey the xenomorph is with `lock` ticks of its glory kill left: 0 on its feet, 1 on him. */
+/** How far onto its prey the xeno is with `lock` ticks of its glory kill left: 0 on its feet, 1 on him. */
 export const mounted = (lock: number): number =>
   ease(clamp((GLORY_TICKS - lock - FEAST.LEAP[0]) / FEAST.LEAP[1]));
 
 /**
- * The xenomorph's `pose` on its prey, whose feet are at `prey`, by the share `m` (mounted()): turned
+ * The xeno's `pose` on its prey, whose feet are at `prey`, by the share `m` (mounted()): turned
  * to him and up on him, its feet on his thighs, its claws over his shoulders, leaning over his head.
  * `size` is his body's to a man's (Kit size): its holds and its climb go with it.
  */
@@ -73,7 +73,7 @@ export const seize = (pose: Pose, prey: Vec3, m: number, sway = 0, hop = 0, size
 };
 
 /**
- * The prey's `pose` under the xenomorph whose feet are at `eater`, by the share `m`: turned to it,
+ * The prey's `pose` under the xeno whose feet are at `eater`, by the share `m`: turned to it,
  * bent back with his hips sunk, his feet where they were, his arms raised against it (his hands on
  * its belly `bust` as drawn, when it is known), jerked
  * back as it seizes him, then fighting it, his head thrown about in panic, at `t` seconds (the
@@ -145,13 +145,13 @@ export const clutched = (
 };
 
 /**
- * How hard the xenomorph eats, 0 to 1: from its strike (BITE[1]) to the kill with `lock` ticks
+ * How hard the xeno eats, 0 to 1: from its strike (BITE[1]) to the kill with `lock` ticks
  * left, then `mount` as it lets go of him (lock 0).
  */
 export const eating = (lock: number, mount: number): number =>
   lock ? +(GLORY_TICKS - lock >= BITE[1]) * mount : mount;
 
-/** The xenomorph's `pose` with its head shaken left and right, `a` of the way (eating()), at `t` seconds. */
+/** The xeno's `pose` with its head shaken left and right, `a` of the way (eating()), at `t` seconds. */
 export const chew = (pose: Pose, a: number, t: number): Pose => {
   if (a <= 0) {
     return pose;
@@ -171,7 +171,7 @@ export const swaying = (lock: number, m: number): number =>
   m * Math.sin((2 * Math.PI * FEAST.SWAY[2] * (GLORY_TICKS - lock)) / TICK_HZ);
 
 /**
- * The xenomorph's `pose` turned to its prey at `prey`, `w` of the way, its neck and head with its
+ * The xeno's `pose` turned to its prey at `prey`, `w` of the way, its neck and head with its
  * body rather than after the player's look (the user, 2026-11-17: its head on him all along).
  */
 export const intent = (pose: Pose, prey: Vec3, w: number): Pose => {
@@ -187,7 +187,7 @@ export const intent = (pose: Pose, prey: Vec3, w: number): Pose => {
 };
 
 /**
- * The xenomorph's `pose` down in a low hunting crouch, `w` of the way (CROUCH): its hips sunk and
+ * The xeno's `pose` down in a low hunting crouch, `w` of the way (CROUCH): its hips sunk and
  * back, its feet where they were, its back bent forward and its head kept up, its claws ahead and low.
  */
 export const crouch = (pose: Pose, w: number): Pose => {

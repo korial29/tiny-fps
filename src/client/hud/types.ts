@@ -67,7 +67,7 @@ export interface Hud {
    * is shown with it, blinking in the plain view.
    */
   hunterVision(text?: string, scoped?: boolean, hint?: boolean, bow?: boolean): void;
-  /** The Predator-style shoulder-laser sight, at a screen point and progressing to a lock. */
+  /** The shoulder-laser sight, at a screen point and progressing to a lock. */
   hunterAim(at?: [number, number], progress?: number, now?: number): void;
   /** The dark rim of a space helmet's visor around the screen: on while the own player wears one, off otherwise. */
   visor(on: boolean): void;

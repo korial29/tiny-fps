@@ -1,4 +1,4 @@
-// The xenomorph's own bone lengths on its chitin (rig.ts, 2026-12-09): the pieces on the chest and
+// The xeno's own bone lengths on its chitin (rig.ts, 2026-12-09): the pieces on the chest and
 // spine joints made for the man's trunk squashed down their joint's y (XENO_TRUNK), those on the
 // thighs stretched along them (XENO_THIGH).
 import { STRIDE, add } from '../mesh';

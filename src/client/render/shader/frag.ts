@@ -94,7 +94,7 @@ import { BANDS, PITCH, PLEATS, QUILT, RELIEF, SEAM } from './tuning';
 // (FOG_FAR, FOG_CLIMB): where a thin face only grazes a pixel's samples, P is extrapolated to the
 // pixel's centre, kilometres off, and exp(-x) overflowed to infinity; times the moon's density of 0
 // that is NaN (a grey rectangle over its horizon for a frame, the user 2026-11-13). Vn switches on
-// the xenomorph's vision: the world and the sky grey-blue (xv), the fog 60 %
+// the xeno's vision: the world and the sky grey-blue (xv), the fog 60 %
 // thinner; the Vn - 1 enemies in Ve (feet and height) glow orange and take no fog (ht), on what lies
 // inside their cylinder: their bodies. Through a wall (the user, 2026-11-16) one whose chest and
 // head a brush hides (a negative Ve.w, hidden() on the CPU) glows as a soft orange column (xr) on
@@ -105,7 +105,7 @@ import { BANDS, PITCH, PLEATS, QUILT, RELIEF, SEAM } from './tuning';
 // FragHook), what its chunk brings (Decor.shader) under its own define: frag(d) for the map's Decor d.
 // MATTER is defined by a map's own materials (Decor.matter), which mt() gives to the pixels of their layers;
 // it may make a pixel glow (g), as Seraphfall's lava and the cracks of its basalt.
-// The xenomorph's chitin (CHITIN) keeps its plates and grain over the shoulders too: a patch round
+// The xeno's chitin (CHITIN) keeps its plates and grain over the shoulders too: a patch round
 // the joints went without them, and the deltoids grown out of the body read as glossy pads stuck on
 // (the user, 2026-12-10: "better integrated with the rest of the body").
 /** Metres from the eye where the mirrors begin to fade to the sky, and where they end. */

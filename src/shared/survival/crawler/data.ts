@@ -1,29 +1,29 @@
-// Survival's crawlers and zombies (the user, 2026-12-12): a small long-legged xenomorph that leaps
+// Survival's crawlers and zombies (the user, 2026-12-12): a small long-legged xeno that leaps
 // at a human's face; one that lands on a weak one latches onto his head and kills him, and his body
 // rises as a zombie with the crawler riding it. The tuned numbers, read by kits.ts, leap.ts and the
 // room's waves (room/waves.ts, latch.ts, zombie.ts). Health is in the game's points: a man has
 // HP_MAX (8), so the user's "15 damage" and "30 HP or less" (of a hundred) are read as shares of it.
 
-/** PlayerInfo.kind: what a survival bot of the xenomorphs' side is, beyond its class. */
+/** PlayerInfo.kind: what a survival bot of the xenos' side is, beyond its class. */
 export const KIND = { CRAWLER: 1, ZOMBIE: 2 } as const;
 
 /** The first wave that brings crawlers (the user, 2026-12-12: from wave 2). */
 export const CRAWLER_FROM = 2;
 
 /**
- * One bot in CRAWLER_SHARE of a wave is a crawler: one to three xenomorphs (the user, 2026-12-12),
+ * One bot in CRAWLER_SHARE of a wave is a crawler: one to three xenos (the user, 2026-12-12),
  * rounded, so that a lone marine's second wave of three already has one.
  */
 export const CRAWLER_SHARE = 4;
 
-/** A crawler's health: low, one or two shots (a survival xenomorph has 6). */
+/** A crawler's health: low, one or two shots (a survival xeno has 6). */
 export const CRAWLER_HP = 2;
 
-/** How much faster than a man a crawler runs on the ground (the xenomorph's XENO_PACE is 1.25). */
+/** How much faster than a man a crawler runs on the ground (the xeno's XENO_PACE is 1.25). */
 export const CRAWLER_PACE = 1.5;
 
 /**
- * The crawler's body to a man's, as the client draws it until its own model (lot 2): the xenomorph
+ * The crawler's body to a man's, as the client draws it until its own model (lot 2): the xeno
  * scaled down about its feet.
  */
 export const CRAWLER_SCALE = 0.4;
@@ -115,5 +115,5 @@ export const ZOMBIE_SPEED = 2.5;
 /** A zombie's health: a man's (HP_MAX). A shot in the head kills it at once. */
 export const ZOMBIE_HP = 8;
 
-/** How much harder a zombie's claws strike than a xenomorph's (XENO_CLAW 2): 3 a swipe. */
+/** How much harder a zombie's claws strike than a xeno's (XENO_CLAW 2): 3 a swipe. */
 export const ZOMBIE_BITE = 1.5;

@@ -1,4 +1,4 @@
-// The xenomorph's dome: the egg of its carapace behind the face (skull() in head.ts), a rigid piece
+// The xeno's dome: the egg of its carapace behind the face (skull() in head.ts), a rigid piece
 // on the head joint, and the mottle over the whole carapace. It was a loft of the skin (CREST in
 // skin/lofts.ts) in one region colour; a piece of its own takes a colour at each vertex.
 import { fbm } from '../../shared/maths/noise';

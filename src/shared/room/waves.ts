@@ -41,11 +41,11 @@ import { isEscort } from './escort';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
-/** The xenomorph's kit of each wave past the first, built once: faster (wavePace). */
+/** The xeno's kit of each wave past the first, built once: faster (wavePace). */
 const paced = new Map<string, Kit>();
 
 /**
- * Survival's waves (the user, 2026-11-29). The xenomorphs are bots of team XENOS: the room fills up
+ * Survival's waves (the user, 2026-11-29). The xenos are bots of team XENOS: the room fills up
  * to the wave's size, and one put down lies until the next wave, which brings it back at a lair far
  * from the humans, with the others it needs. A wave is over when all of it is down, or after
  * WAVE_TIME; WAVE_BREAK later the next one comes, larger, sharper, faster and harder hitting. A
@@ -66,7 +66,7 @@ export const waving = {
     // The crawlers' leaps, and the bodies they latched rising as zombies (survival/crawler/).
     crawl(this, players);
     haunt(this, xenos);
-    // The fallen xenomorphs lie until the next wave comes.
+    // The fallen xenos lie until the next wave comes.
     for (const p of xenos) {
       if (p.state.down) {
         p.state.down = DOWN_TICKS;
@@ -119,14 +119,14 @@ export const waving = {
   },
 
   /**
-   * The next wave: its size against `humans`, the bots in or out to it, and every xenomorph, the
+   * The next wave: its size against `humans`, the bots in or out to it, and every xeno, the
    * fallen back on their feet at a lair, given the wave's skill.
    */
   rise(this: Room, humans: number): void {
     this.wave++;
     this.fought = 0;
     this.horde = waveSize(this.wave, humans, this.rules.maxPlayers);
-    // The zombies up stay in the horde; the fallen ones come back as plain xenomorphs, and the
+    // The zombies up stay in the horde; the fallen ones come back as plain xenos, and the
     // crawlers are picked among those that come back or come in (survival/crawler/zombie.ts).
     cast(this, this.wave);
     const before = new Set(this.players().map(p => p.info.id));
@@ -158,7 +158,7 @@ export const waving = {
     calmAll(this);
   },
 
-  /** Where the xenomorph `id` comes in: a lair (lairs.ts), facing the nearest human. */
+  /** Where the xeno `id` comes in: a lair (lairs.ts), facing the nearest human. */
   lair(this: Room, id: number): Partial<PlayerState> {
     const humans = this.players()
       .filter(p => p.info.team !== XENOS && !p.state.down)
@@ -185,7 +185,7 @@ export const waving = {
   },
 
   /**
-   * A survival xenomorph's kit: the class's with SURVIVAL_XENO_HP health, run faster each wave; a
+   * A survival xeno's kit: the class's with SURVIVAL_XENO_HP health, run faster each wave; a
    * crawler's or a zombie's of its own (survival/crawler/kits.ts), whatever class the zombie wears.
    */
   fierce(this: Room, p: Player): Kit {
@@ -219,7 +219,7 @@ export const waving = {
     return out;
   },
 
-  /** Each human up standing in a fallen xenomorph's pool of acid, for XENO_ROT, loses POOL_HP to it. */
+  /** Each human up standing in a fallen xeno's pool of acid, for XENO_ROT, loses POOL_HP to it. */
   sear(this: Room, humans: Player[], xenos: Player[]): void {
     // A zombie's body is a man's, a crawler bleeds none (kits.ts): no acid.
     const pools = xenos.filter(
@@ -236,7 +236,7 @@ export const waving = {
   },
 
   /**
-   * The survival xenomorph `x` just put down by `by`: within SPLASH_REACH of it, its acid splashes
+   * The survival xeno `x` just put down by `by`: within SPLASH_REACH of it, its acid splashes
    * SPLASH_HP on every human up within SPLASH_R, thrown back from it.
    */
   splash(this: Room, x: Player, by: Player | undefined): void {
@@ -263,7 +263,7 @@ export const waving = {
   },
 
   /**
-   * The `hp` a blow of `by` deals: a survival xenomorph's claws strike harder each wave, a zombie's
+   * The `hp` a blow of `by` deals: a survival xeno's claws strike harder each wave, a zombie's
    * ZOMBIE_BITE times as hard again.
    */
   bite(this: Room, by: Player | undefined, hp: number): number {

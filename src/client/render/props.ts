@@ -23,7 +23,7 @@ export const packsOf = (all: readonly Vec3[] = [], mask = 0, from = 0): Vec3[] =
  * Which weapons a player's racks show: the standard ones (marine, astronaut), the Hunter's own (his
  * pistol, harpoon, shoulder cannon and disc on the gun, katana, rail gun and rifle points), the
  * ninja's (his shuriken, yumi, kusarigama and bombs on the same points, the user, 2026-11-30), or none
- * for a class that takes nothing from them (the xenomorph). The flak shotgun's rack is shown to
+ * for a class that takes nothing from them (the xeno). The flak shotgun's rack is shown to
  * the standard set ('gear': the marine's kit, the astronaut's too), and to the Hunter with his wrist
  * laser on it.
  */
@@ -426,7 +426,7 @@ export const kit = (out: Out, at: Vec3, t: number) =>
  * violet box with a glowing cyan cartridge, the gun's colours (marine, astronaut); a black lacquer
  * box with a glowing orange arrow for the ninja (it fills his arrows, bombs and shuriken); a bronze
  * box with a glowing red harpoon for the Hunter (it fills his harpoon alone); nothing for the
- * xenomorph, which takes none (room/duel.ts `wants`).
+ * xeno, which takes none (room/duel.ts `wants`).
  */
 export const cell = (out: Out, at: Vec3, t: number, set: RackSet = 'gear') => {
   const h = 0.15 * BIG;
@@ -442,7 +442,7 @@ export const cell = (out: Out, at: Vec3, t: number, set: RackSet = 'gear') => {
 /**
  * A rail cell at `at`, as the own class sees it: a gunmetal box with a glowing violet-white bolt,
  * the rail gun's colours; nothing for the Hunter (his cannon charges itself), the ninja (his
- * kusarigama needs none) or the xenomorph.
+ * kusarigama needs none) or the xeno.
  */
 export const battery = (out: Out, at: Vec3, t: number, set: RackSet = 'gear') => {
   if (set == 'gear') {

@@ -54,7 +54,7 @@ describe('the gun on the HUD', () => {
     expect(pips()).toEqual(Array(HP_MAX).fill(false));
   });
 
-  it('shows as many pips as the class has health, the xenomorph’s XENO_HP, before the armour’s', () => {
+  it('shows as many pips as the class has health, the xeno’s XENO_HP, before the armour’s', () => {
     hud.life(XENO_HP);
     expect(pips()).toHaveLength(XENO_HP);
     hud.vitals(10, -1);

@@ -269,7 +269,7 @@ const layers = (): Uint8ClampedArray => {
 export const [PLATES, PLATE_TEXELS] = [6, 16];
 let plated: Uint8Array | undefined;
 /**
- * The xenomorph's chitin plates, worked out once (the user, 2026-11-16: in a texture, to cost the
+ * The xeno's chitin plates, worked out once (the user, 2026-11-16: in a texture, to cost the
  * GPU less; the shader read 27 cells a pixel): a cube of PLATES cells a side, a jittered point in
  * each, wrapping round; each texel how far it is from the edge between its two nearest points (the
  * second's distance less the first's, in cells, 1 at most) times 255. Its V down to an edge is the

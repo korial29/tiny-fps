@@ -74,7 +74,7 @@ export const backing = (cw: number, ch: number, dpr: number): [number, number] =
  * quarter of a second close up; the own body's, close and of the own `build`, a third of a second
  * on the first frame), the halves a katana's cut makes of each (cut(), some 40 ms for every level
  * and limb), her close hair, every style (half a second for the five: a style can come with a
- * player who joins or change in the menu mid-match), the xenomorph's skins and rigid pieces (its
+ * player who joins or change in the menu mid-match), the xeno's skins and rigid pieces (its
  * close skull alone took a frame of 70 ms), the racks' weapons and the textures. An armour's
  * recipe is a step of many (preparing()), a slice of its skin at a time. createRenderer()
  * runs them at once; play/entry.ts runs them one task each before, so the loading screen paints on.
@@ -171,7 +171,7 @@ export const warmSteps = (
 /**
  * What a character screen's picture of `role` in `build` draws at the level `lod`, and nothing
  * else, as steps (hud/lobby.ts): the textures, the skin's armour recipe at that level, the ninja's
- * guard, the xenomorph's skin and pieces, the Hunter's pieces (hunterPictureSteps(), which
+ * guard, the xeno's skin and pieces, the Hunter's pieces (hunterPictureSteps(), which
  * portrait() warms too). The screen runs these before its first picture and the rest of
  * warmSteps() after it (the user, 2026-12-19: the picture took seconds, waiting for every class's
  * and weapon's builds). What is left (the held weapon, a rank's armour) is built by the picture's

@@ -29,7 +29,7 @@ export const observe = (s: Match, fr: Frame, now: number) => {
   const bunker = world.def.station?.kind === 'bunker';
   const flashed = (id: number) => st?.phase === PHASE.STRUCK && team(id) != st.team;
   const struck = st?.phase === PHASE.STRUCK && !bunker;
-  // In survival a fallen xenomorph's body goes XENO_ROT after it fell, its name at once.
+  // In survival a fallen xeno's body goes XENO_ROT after it fell, its name at once.
   const horde = isSurvival();
   const xeno = (id: number) => team(id) === XENOS;
   if (horde) {

@@ -262,7 +262,7 @@ export const drawOf =
               ((tk == 1 && st.grasp > IN_HAND) || (tk == 0 && st.hold > IN_HAND))
             ? poke(st.since, st.pressOf(tk))
             : 0;
-      // The plasma pistol in the hand (not the Hunter's, the ninja's or a xenomorph's): the index
+      // The plasma pistol in the hand (not the Hunter's, the ninja's or a xeno's): the index
       // on its trigger, the thumb laid along its left flank toward the button it presses.
       const plasma = tk == 0 && !st.hunter && !st.ninja && !st.xeno ? st.hold : 0;
       const thrown =
@@ -297,7 +297,7 @@ export const drawOf =
         st.bow ? st.bow.hook : st.hunter && st.me?.rifled && st.discIn() ? DISC_HOOK : 0,
       ]);
       // Her hand: the same one, smaller about the wrist, so it closes on the same grips.
-      // The xenomorph's hands stay half open, its claws out: it rakes, it does not punch.
+      // The xeno's hands stay half open, its claws out: it rakes, it does not punch.
       hands(
         out,
         s,

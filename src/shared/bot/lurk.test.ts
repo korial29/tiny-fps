@@ -35,7 +35,7 @@ const put = (id: number, x: number, z: number, yaw: number): PlayerState => ({
 });
 
 /**
- * A survival xenomorph bot of this id by the wall, and a marine who runs `off` metres off the wall
+ * A survival xeno bot of this id by the wall, and a marine who runs `off` metres off the wall
  * along `yaw` (toward the bot by default), for `secs`: the ticks the bot waited still on the wall,
  * and whether its dash's burst reached him.
  */
@@ -56,7 +56,7 @@ const ambush = (id: number, off: number, secs = 8, yaw = Math.PI) => {
   return { waited, struck };
 };
 
-describe('Bot: a xenomorph lies in wait on a wall (lurk.ts)', () => {
+describe('Bot: a xeno lies in wait on a wall (lurk.ts)', () => {
   it('waits on walls its mesh climbs, high enough', () => {
     const perches = perchesOf(yard);
     expect(perches.length).toBeGreaterThan(0);
@@ -98,7 +98,7 @@ describe('Bot: a xenomorph lies in wait on a wall (lurk.ts)', () => {
     expect(dropped).toBeGreaterThan(5);
   });
 
-  /** A xenomorph bot with `hp` by the wall, and an armed marine standing 14 m off it: where it is after `secs`. */
+  /** A xeno bot with `hp` by the wall, and an armed marine standing 14 m off it: where it is after `secs`. */
   const shot = (hp: number, secs = 4) => {
     const me = { id: 1, team: 0, state: { ...put(1, 0, 0, Math.PI), hp } };
     const him = { id: 99, team: 1, state: { ...put(2, -14, 0, -Math.PI / 2), ammo: 10, mag: 5 } };

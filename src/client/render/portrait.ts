@@ -89,7 +89,7 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
           ...shot.hold,
         };
     // Ready to fight, as he stands in a match (the user, 2026-12-21); a head alone is at ease, the
-    // arms down, the xenomorph's threatening (menace()).
+    // arms down, the xeno's threatening (menace()).
     const r = again ? kept.r : arms.createRunner(model, undefined, build, look ?? {}, !!shot.calm);
     posed.set(into, { key, r, model, at });
     if (!again) {
@@ -108,7 +108,7 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
       model.z - Math.cos(a) * d - Math.sin(a) * shot.side,
     ];
     const lens = { fov: shot.fov - FOV_DEG, roll: 0, lines: 0 } as Effects;
-    // A picture, not the view: never through the xenomorph's eyes.
+    // A picture, not the view: never through the xeno's eyes.
     const shoot = () => {
       const saw = S.seeing;
       S.seeing = false;

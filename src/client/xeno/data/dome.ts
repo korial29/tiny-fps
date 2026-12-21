@@ -1,4 +1,4 @@
-// The xenomorph's dome as numbers (dome.ts builds it): metres in the head's frame before the head is
+// The xeno's dome as numbers (dome.ts builds it): metres in the head's frame before the head is
 // grown (HEAD_K, HEAD_X in skin/xeno.ts), its origin the middle of the face (EY over HEAD_UP).
 
 /**
@@ -75,7 +75,7 @@ export const DUSK = { rear: 0.35, low: 0.35, z: 0.12, y: 0.03, span: 0.25 };
 export const CAP = 0.82;
 export const CAP_RINGS = [2, 3, 3, 6];
 /** The dome's rings along it and points round each, at each level of detail (far, near, own, close). */
-// Far, 6 rings of 10 (2026-12-08: the far xenomorph under 11 000 vertices, the user's 2026-11-16 cap).
+// Far, 6 rings of 10 (2026-12-08: the far xeno under 11 000 vertices, the user's 2026-11-16 cap).
 export const DOME_STEPS = [
   [6, 10],
   [16, 22],

@@ -88,7 +88,7 @@ export const createRenderer = (
     throw new Error('createRenderer: the weapons are not loaded, await loadWeapons() first');
   }
   const S = createSession();
-  // The runners' skins, armour, cuts, hair and the xenomorph, built now (warmSteps()): a frame of
+  // The runners' skins, armour, cuts, hair and the xeno, built now (warmSteps()): a frame of
   // the match would stall on them. Done already when play/entry.ts ran the steps one task each.
   if (warm) {
     warmSteps(undefined, false, world.def).forEach(through);
@@ -310,7 +310,7 @@ export const createRenderer = (
       X.mirror(eye[0], eye[2]);
       uni('uniform1f', 'T', now);
       uni('uniform1f', 'Z', 1);
-      // Xenomorph vision uses enemy positions to reveal them through walls.
+      // Xeno vision uses enemy positions to reveal them through walls.
       const activeHunterMode = S.seeing ? 0 : S.hunterMode;
       const prey = S.seeing
         ? crowd.filter(p => !p.down && colors.get(p.id) !== own)
@@ -332,7 +332,7 @@ export const createRenderer = (
           prey.flatMap(p => {
             const h = heightOf(p);
             const seen = [0.6, 0.95].some(k => !hidden(world, eye, [p.x, p.y + h * k, p.z]));
-            // A cold one (thermal, a xenomorph) is told by its height 100 m too tall: all blue.
+            // A cold one (thermal, a xeno) is told by its height 100 m too tall: all blue.
             const cold = activeHunterMode === 1 && S.hunterCold.includes(p) ? 100 : 0;
             return [p.x, p.y, p.z, seen ? h + 0.3 + cold : -h - 0.3 - cold];
           }),

@@ -21,7 +21,7 @@ describe('the crawler’s leap cry', () => {
     expect(Math.abs(s.at(-1)!)).toBeLessThan(0.01);
     // The attack: half its peak within 10 ms.
     expect(peak(s.subarray(0, RATE / 100))).toBeGreaterThan(peak(s) / 2);
-    // Over the rifle's bass, and fuller than a xenomorph's shriek.
+    // Over the rifle's bass, and fuller than a xeno's shriek.
     expect(crossings(s)).toBeGreaterThan(5 * crossings(sound('LASE')));
     expect(rms(s)).toBeGreaterThan(rms(sound('SHRIEK')));
   });

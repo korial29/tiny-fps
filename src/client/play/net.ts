@@ -434,7 +434,7 @@ export const createNet = (
       if (!ctl.hunter) {
         ctl.vision = 0;
       }
-      // The xenomorph breathes no air: no helmet, so no visor round its view (the user, 2026-11-16).
+      // The xeno breathes no air: no helmet, so no visor round its view (the user, 2026-11-16).
       hud.visor(!!world.def.helmets && !kit.xeno);
       // No map to pick in the game's menu (the user, 2026-11-13): it is the join page's choice.
       count.textContent = `Players: ${st.roster.length}`;
@@ -458,7 +458,7 @@ export const createNet = (
         const v = st.match?.players.find(q => q.id == m.who);
         const at: [number, number, number] | undefined =
           v && m.who != st.you.id ? [v.x, v.y + 1.6, v.z] : undefined;
-        // The xenomorph's bite, or the katana's stroke through the neck; the fists' punch that
+        // The xeno's bite, or the katana's stroke through the neck; the fists' punch that
         // bursts the head (no katana in the killer's hand) is gloryfx.ts's.
         if (beast(m.by)) {
           audio.play(SOUND.TACKLE, at, 0, 0.6);

@@ -74,7 +74,7 @@ const STOWED = 0.99;
 /** A pose with nothing in it, for one wholly laid over: shared, so frozen. */
 const BARE: Pose = Object.freeze({ ...rest(), rot: Object.freeze(rest().rot) as Quat[] });
 
-/** How far the xenomorph and its prey rock together (swaying()), still as its teeth go in. */
+/** How far the xeno and its prey rock together (swaying()), still as its teeth go in. */
 const rocking = (r: Runner): number => {
   const e = r.maul ?? 0;
   return (
@@ -91,7 +91,7 @@ export const stance = (r: Runner) => {
   const lying = !!p.down || floored(p) || driving(r);
   // In a glory kill (feast.ts) the arms are the kill's: no weapon is held up.
   const mate = (r.mount ?? 0) > 0 ? r.with : undefined;
-  // A crawler on his face from the latch's first tick, before a xenomorph's leap would be on him.
+  // A crawler on his face from the latch's first tick, before a xeno's leap would be on him.
   const crawler = !lying && crawled(p) && r.maul !== undefined;
   const busy =
     lying || !!mate || crawler || (p.exec === EXEC.VICTIM && !!p.lock) || r.pum !== undefined;
@@ -132,7 +132,7 @@ export const stance = (r: Runner) => {
   }
   if (r.jab > 0.002 && !lying && r.blow != TAIL_BLOW && !r.swipe) {
     // A punch: the striking fist out (the blow's), the other back to the hip, the chest behind it.
-    // The xenomorph's sting is its tail's (xeno.ts), not an arm's; its claws swipe (Runner.swipe).
+    // The xeno's sting is its tail's (xeno.ts), not an arm's; its claws swipe (Runner.swipe).
     const rot = pose.rot.slice();
     const sd = SIDE[r.blow];
     const blow = r.blow == BLOW.HOOK ? HOOK : r.blow == BLOW.LUNGE ? LUNGE : JAB;
@@ -269,7 +269,7 @@ export const stance = (r: Runner) => {
   if (!busy && throned(p.id)) {
     pose = laughing(pose, r.t);
   }
-  // Down, kneeling or held by the xenomorph, nothing goes through the floor (it still sinks into
+  // Down, kneeling or held by the xeno, nothing goes through the floor (it still sinks into
   // it at the end).
   const held = (!!mate || crawler) && r.look?.role !== ROLE.XENO;
   if ((p.down && !rag) || (p.exec === EXEC.VICTIM && p.lock) || held) {

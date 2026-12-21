@@ -178,7 +178,7 @@ export const createMenu = (
       turn(radios(g), 'aria-checked', on);
       radios(g)[0].tabIndex = on < 0 ? 0 : radios(g)[0].tabIndex;
     });
-    // The xenomorph has no body, skin or haircut to pick (the user, 2026-11-16): one creature.
+    // The xeno has no body, skin or haircut to pick (the user, 2026-11-16): one creature.
     const fixedLook = picked.role == ROLE.XENO || picked.role == ROLE.HUNTER;
     // Nor the astronaut a skin or haircut (the user, 2026-11-29): the helmet hides both.
     const helmet = fixedLook || picked.role == ROLE.ASTRONAUT;

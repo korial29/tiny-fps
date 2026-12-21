@@ -29,12 +29,12 @@ export interface BodyState {
   /** Where the two hands were at the last draw() (Body.palms). */
   readonly palms: Float32Array;
   build: number;
-  /** The skeleton its gait stands on (skeletonOf() in rig.ts): its build's, or the xenomorph's. */
+  /** The skeleton its gait stands on (skeletonOf() in rig.ts): its build's, or the xeno's. */
   skeleton: number;
   tone: number[] | undefined;
   /** The ninja's black suit, with no armour (soldier.ts). */
   ninja: boolean;
-  /** The xenomorph: its own body (beast()) in chitin, claws on its fingertips (hand()). */
+  /** The xeno: its own body (beast()) in chitin, claws on its fingertips (hand()). */
   xeno: boolean;
   /** The Hunter's wrist blades use the same deterministic cut timing as the shared blade. */
   hunter: boolean;
@@ -43,13 +43,13 @@ export interface BodyState {
   /** The own player as last seen. */
   me: PlayerState | undefined;
   /**
-   * The xenomorph on a wall: on all fours over it as the others see it (fours.ts), heading where it
+   * The xeno on a wall: on all fours over it as the others see it (fours.ts), heading where it
    * looks, so the body turns with the mouse (the user, 2026-11-16); and until that has blended out.
    */
   readonly fours: Fours;
-  /** The xenomorph swimming (xeno/swim/swim.ts): its own hands pinned back, not a man's stroke. */
+  /** The xeno swimming (xeno/swim/swim.ts): its own hands pinned back, not a man's stroke. */
   readonly swim: Swim;
-  /** The xenomorph's claw swipe's play head (xeno/swipe/swipe.ts). */
+  /** The xeno's claw swipe's play head (xeno/swipe/swipe.ts). */
   readonly swipe: Swiping;
   clung: boolean;
   readonly w: {

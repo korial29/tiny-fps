@@ -106,7 +106,7 @@ export const dress = () => {
         },
       ],
       [RISER, { role: st.role, body: st.body }],
-      // The crawler a xenomorph, as a match's roster has it (shared/survival/crawler/zombie.ts).
+      // The crawler a xeno, as a match's roster has it (shared/survival/crawler/zombie.ts).
       ...(cfg.feast || cfg.latch ? [[id + 1, { role: ROLE.XENO, body: 0 }] as const] : []),
       ...squad.map((p): [number, { role: number; body: number }] => [
         p.id,

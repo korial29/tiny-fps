@@ -63,7 +63,7 @@ export const HAZE_K = `1.-exp(-F.a*(1.-.6*step(1.,float(Vn)))*(1.-max(ht,xr))*D*
 /** The colour c in the haze fc (HAZE_K). */
 export const HAZE = `mix(c,fc,${HAZE_K})`;
 
-/** The vision's colour maps (VISION): xv the xenomorph's grey-blue, tv and av the Hunter's two modes, hv the one of Hv, hpal the heat palette. */
+/** The vision's colour maps (VISION): xv the xeno's grey-blue, tv and av the Hunter's two modes, hv the one of Hv, hpal the heat palette. */
 export const VISION_HEAD = `vec3 xv(vec3 c){return dot(c,vec3(.3,.59,.11))*vec3(.55,.8,1.2);}
 vec3 tv(vec3 c){float l=dot(c,vec3(.3,.59,.11));return vec3(.02,.06,.22)+min(l,1.5)*vec3(.06,.2,.5);}
 vec3 av(vec3 c){float l=dot(c,vec3(.3,.59,.11));return vec3(.25,.08,.01)+min(l,1.5)*vec3(1.1,.5,.12);}

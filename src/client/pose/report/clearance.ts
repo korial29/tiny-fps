@@ -29,7 +29,7 @@ const owner = (s: Skin, i: number) => s.j[i * 2 + (s.w[i] < 0.5 ? 0 : 1)];
 const weightOn = (s: Skin, i: number, joint: number) =>
   (s.j[i * 2] == joint ? 1 - s.w[i] : 0) + (s.j[i * 2 + 1] == joint ? s.w[i] : 0);
 
-/** The skin a role is drawn with at `lod` (soldier/draw.ts): the xenomorph's or the man's. */
+/** The skin a role is drawn with at `lod` (soldier/draw.ts): the xeno's or the man's. */
 export const skinOf = (role: string, lod: number, build = 0): Skin =>
   ROLES[role] === ROLES.xeno ? beast(lod) : body(lod, build);
 
@@ -74,7 +74,7 @@ const bridges = (s: Skin, a: number, b: number): number[] => {
 /**
  * Part `joint` of `s` less its skin tied to `other` or to a joint both are tied to (bridges(),
  * CLEARANCE.tied): the blend between two neighbouring parts is both's and neither's surface, and
- * so is the blend through a third (the xenomorph's arm and chest through the collarbone: the
+ * so is the blend through a third (the xeno's arm and chest through the collarbone: the
  * arm's root sank 4 cm under the shoulder's cap in idle, hidden on the picture, 2026-12-10).
  */
 const patchOf = (s: Skin, joint: number, other: number): Patch => {
@@ -215,7 +215,7 @@ const ARMS: number[] = [
 ];
 
 /**
- * The hidden root of the xenomorph's arms: where each deltoid's ball (Skin.d) sits in the trunk as
+ * The hidden root of the xeno's arms: where each deltoid's ball (Skin.d) sits in the trunk as
  * in a socket, in the rest mesh. The ball's vertices inside the trunk, the trunk's inside the ball,
  * and the socket's rim: the other corners of the trunk's triangles that run into the ball, over
  * which its edge slides in a pose. The rest of the ball, in the open, is still measured. unburied()

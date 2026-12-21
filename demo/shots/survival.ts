@@ -9,9 +9,9 @@ import { cfg } from './config';
 import { st, id, RISER, LEECH } from './state';
 import { world } from './scene';
 
-/** The lock of the crawler or the xenomorph on him, counted down since the reset. */
+/** The lock of the crawler or the xeno on him, counted down since the reset. */
 export const locked = () => Math.max(1, GLORY_TICKS - Math.round(st.elapsed * TICK_HZ));
-/** The crawler on his face this frame, or the xenomorph feasting on him, him locked with it. */
+/** The crawler on his face this frame, or the xeno feasting on him, him locked with it. */
 export const leech = (): PlayerState[] => {
   if (cfg.feast && st.me) {
     Object.assign(st.me, { lock: locked(), foe: LEECH });

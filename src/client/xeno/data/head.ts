@@ -1,4 +1,4 @@
-// The xenomorph's head as numbers (head.ts builds it): metres in the head's frame unless said.
+// The xeno's head as numbers (head.ts builds it): metres in the head's frame unless said.
 import type { Vec3 } from '../../mesh';
 
 // Its face, a human skull's (the user, 2026-11-15), on the head joint, in front of the dome and in

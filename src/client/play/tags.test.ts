@@ -12,7 +12,7 @@ import type { Renderer } from '../render';
 
 describe('name tags', () => {
   // The user, 2026-12-12, round 5: a zombie wears its victim's colours, its name alone is red.
-  it("writes a zombie's name in the xenomorphs' red, the others' in their own colour", () => {
+  it("writes a zombie's name in the xenos' red, the others' in their own colour", () => {
     setKin([
       { id: 1, kind: KIND.ZOMBIE, of: 2 },
       { id: 3, kind: KIND.CRAWLER },

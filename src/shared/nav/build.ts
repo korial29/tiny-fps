@@ -241,7 +241,7 @@ const climbed = new WeakMap<World, Nav>();
 export const navBuilt = (w: World, climbs = false): boolean => (climbs ? climbed : built).has(w);
 
 /**
- * The bots' map of a world, built once per world: with `climbs`, the xenomorph's, where it climbs
+ * The bots' map of a world, built once per world: with `climbs`, the xeno's, where it climbs
  * the walls it holds instead of jumping up the low ones (climb.ts).
  */
 export const navOf = (w: World, climbs = false): Nav => {

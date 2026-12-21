@@ -58,7 +58,7 @@ export const WALL: Vec3 = [0.42, -0.16, 0.42];
  */
 export const WALL_OFF: Vec3 = [0.1, 0.07, 0.4];
 export const SLIDE_R: Vec3 = [0.36, -0.26, 0.38];
-/** The left hand down on the floor by the hip, out of the view, as Mirror's Edge's (2026-12-08). */
+/** The left hand down on the floor by the hip, out of the view, (2026-12-08). */
 export const SLIDE_L: Vec3 = [0.4, -0.6, 0.15];
 /** Reeling from a tackle: how fast the hands flail (radians a second). */
 export const FLAIL_HZ = 12;

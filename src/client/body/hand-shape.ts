@@ -6,7 +6,7 @@ import type { Vec3 } from '../mesh';
 import { CUFF, CUFF_NEAR, CUFF_SIDES } from '../skin/lofts';
 import { WRIST_X } from '../skin/data/arm';
 
-/** The xenomorph's cuff, the last ring of its wrist. */
+/** The xeno's cuff, the last ring of its wrist. */
 const CUFF_X = WRIST_X[WRIST_X.length - 1];
 import { X } from './constants';
 import {
@@ -267,7 +267,7 @@ export const shape = (
   };
   // The palm starts as the sleeve's cuff does, vertex for vertex, its normals leaning to the fingers.
   const PALM = [
-    // The xenomorph's on its flat wrist (WRIST_X): its width across the thumb's way, its depth the back's.
+    // The xeno's on its flat wrist (WRIST_X): its width across the thumb's way, its depth the back's.
     claws
       ? [WRIST[1] - CUFF_X[0], CUFF_X[1] - WRIST[0], CUFF_X[4], CUFF_X[3]]
       : [WRIST[1] - CUFF[0], CUFF[1] - WRIST[0], CUFF[3], CUFF[4]],
@@ -281,7 +281,7 @@ export const shape = (
   ];
   // The palm up to WELD; from there a skin welds it to the four fingers' roots (weld(), below).
   // A whole hand's palm has a man's flesh on it (palmSkin()), a near runner's is a plain tube.
-  // The xenomorph's keeps half of it: a lean hand.
+  // The xeno's keeps half of it: a lean hand.
   const FLESH_K = claws ? FLESH_X : 1;
   // The Hunter's bare hand shows its tendons on its back (TENDON), in a skin twice as fine round.
   const tendons = hunter
@@ -450,7 +450,7 @@ export const shape = (
     // A spread hand's lifted first bones leave the palm along it, not tilted with them: no dip
     // behind their root (the user, 2026-11-23).
     const t = unit(add(ds[0], [0, 0, 1 + ROOT_TILT * wide]));
-    // The xenomorph's long and lean (the user's picture, 2026-11-17: a skeleton's hand).
+    // The xeno's long and lean (the user's picture, 2026-11-17: a skeleton's hand).
     const [fl, fr] = claws
       ? [0.04 * LENGTH_X[i] * LANK, FINGER_R * THICK_X[i]]
       : [0.04 * LENGTH[i], FINGER_R * THICK[i]];
@@ -516,7 +516,7 @@ export const shape = (
   // skin swells into the thumb halfway along its first bone. One piece with the palm.
   paint = () => tint;
   mound(put, {
-    // As the thumb is drawn (digit()): the xenomorph's thin bone, or the mound ended in a step.
+    // As the thumb is drawn (digit()): the xeno's thin bone, or the mound ended in a step.
     rings: thumb,
     tp,
     spread: SPREAD,
@@ -528,13 +528,13 @@ export const shape = (
     flesh: FLESH_K,
     tendons,
   });
-  // The xenomorph's tendons over the back of its hand: each from the wrist straight to its
+  // The xeno's tendons over the back of its hand: each from the wrist straight to its
   // finger's root and on along the finger's first bone (the user, 2026-11-17: in line with it).
   if (claws && !lite) {
     paint = () => tint.map(c => c * SINEW_LIGHT);
     sinews(put, PALM, roots, (f: number) => bones(f)[0]);
   }
-  // No glove's shell, plate or strap on a near hand, nor on the xenomorph's bare one; a zombie keeps
+  // No glove's shell, plate or strap on a near hand, nor on the xeno's bare one; a zombie keeps
   // his glove's.
   if (lite || (clawStyle && clawStyle !== 'talon')) {
     return { v: into.slice(0, o), claws: grown };

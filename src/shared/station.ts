@@ -137,12 +137,12 @@ export const mouths = ({ hull: [x, , z], deck: Y }: StationDef): Vec3[][] =>
  * Whether a player of `team` may arm the mission, `used` the Station's mask of the sides that have
  * armed it this match (Station.used). The button serves once (the user, 2026-12-11): in capture the
  * flag each team arms it once a match; in deathmatch and survival it is armed once a match in all,
- * and in survival only by the humans' side, never by the xenomorphs.
+ * and in survival only by the humans' side, never by the xenos.
  */
 export const armable = (used: number, team: number, mode: GameMode): boolean =>
   presses(team, mode) && !((used >> (team & 1)) & 1);
 
-/** Whether a player of `team` may press the button at all: in survival a xenomorph never does. */
+/** Whether a player of `team` may press the button at all: in survival a xeno never does. */
 export const presses = (team: number, mode: GameMode): boolean =>
   mode !== 'survival' || team === HUMANS;
 

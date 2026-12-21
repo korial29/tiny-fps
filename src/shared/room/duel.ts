@@ -82,12 +82,12 @@ export const duelling = {
         infest(this, eater, prey);
         return;
       }
-      // An executed xenomorph's acid blood burns its executioner (survival's close kill splashes
+      // An executed xeno's acid blood burns its executioner (survival's close kill splashes
       // it already, waves.ts splash()).
       if (exec && !isSurvival(this.rules)) {
         this.acid(prey, eater);
       }
-      // The xenomorph that ate him gets XENO_FEED health back (the user, 2026-11-17).
+      // The xeno that ate him gets XENO_FEED health back (the user, 2026-11-17).
       if (!exec) {
         eater.state.hp = Math.min(eater.state.hp + XENO_FEED, this.kit(eater).hp);
       }
@@ -215,7 +215,7 @@ export const duelling = {
    * the other team's. False when he is not there to press it. The button serves once (the user,
    * 2026-12-11, Station.press): each team arms it once a match in capture the flag, anyone once a
    * match in all in deathmatch (each player is a team of his own there, so any other player
-   * cancels), the humans once in survival; a xenomorph never presses it, false for him.
+   * cancels), the humans once in survival; a xeno never presses it, false for him.
    */
   press(this: Room, p: Player): boolean {
     const def = this.world.def.station;

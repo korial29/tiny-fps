@@ -1,5 +1,5 @@
 // The feedback of a melee hit (the user, 2026-11-28: the most there can be), for the katana and
-// the xenomorph's claws and tail, whoever strikes: a glowing scar on the victim (scars.ts), blood
+// the xeno's claws and tail, whoever strikes: a glowing scar on the victim (scars.ts), blood
 // thrown the way of the blow, sparks, its own sound, a kill's and a severed limb's; and for the
 // own blow a hit-stop (the drawn clock stands still), a shake and a zoom of the view.
 import { tallOf } from '../../shared/survival/crawler/body';

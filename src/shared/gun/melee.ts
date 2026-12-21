@@ -1,4 +1,4 @@
-// The xenomorph's blows and the steps of a saber lock or a glory kill, which gun.ts's step() hands
+// The xeno's blows and the steps of a saber lock or a glory kill, which gun.ts's step() hands
 // over to. No DOM, no Node API.
 import { cutOf } from '../blade';
 import { BLOW, EXEC, STING, TAILS } from '../constants/health';
@@ -9,7 +9,7 @@ import { STRIKE } from './strike';
 import type { Strike } from './strike';
 
 /**
- * The xenomorph's blows: FIRE swipes the left claws, then the right while it goes on, a fresh press
+ * The xeno's blows: FIRE swipes the left claws, then the right while it goes on, a fresh press
  * after a swipe's strike throwing the next at once (BLOW). The right button (KEY.BLADE) strikes with
  * the tail as FIRE cuts with the katana (TAILS): by the keys (cutOf()), its special with SPECIAL (a
  * double click), which can replace the first tap before it strikes. All tail attacks pause

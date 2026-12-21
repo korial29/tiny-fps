@@ -186,7 +186,7 @@ describe('chosen, what a player picked', () => {
 });
 
 describe('buildOf', () => {
-  it('draws the build picked, but the xenomorph on the man’s skeleton whatever was picked', () => {
+  it('draws the build picked, but the xeno on the man’s skeleton whatever was picked', () => {
     expect(buildOf({ role: ROLE.MARINE, body: 1 }, MAPS.highline)).toBe(1);
     expect(buildOf({ role: ROLE.NINJA }, MAPS.highline)).toBe(0);
     expect(buildOf({ role: ROLE.XENO, body: 1 }, MAPS.highline)).toBe(0);

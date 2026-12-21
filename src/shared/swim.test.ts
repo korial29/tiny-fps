@@ -129,7 +129,7 @@ describe('swimming', () => {
   });
 });
 
-describe('the xenomorph in the water (the user, 2026-12-06)', () => {
+describe('the xeno in the water (the user, 2026-12-06)', () => {
   const xeno = (x: number, z: number, yaw: number) => {
     const s = new Sim(spawn(0, world, 0, 0, KITS[ROLE.XENO]), world).put(x, -3, z, yaw);
     s.kit = KITS[ROLE.XENO];
@@ -157,7 +157,7 @@ describe('the xenomorph in the water (the user, 2026-12-06)', () => {
     s.until(p => p.mode === MODE.GROUND, KEY.FORWARD | KEY.SPRINT, SOUTH, 300);
     expect(s.modes.has(MODE.CLING)).toBe(true);
     expect(s.p.y).toBeCloseTo(3, 4);
-    // A man, and the xenomorph with forward alone, stay in the water.
+    // A man, and the xeno with forward alone, stay in the water.
     const man = new Sim(spawn(0, world, 0), world).put(-7, -3, 12, SOUTH).run(2, 0);
     const walk = xeno(-7, 12, SOUTH);
     for (const t of [man.run(300, KEY.FORWARD | KEY.SPRINT), walk.run(300, KEY.FORWARD)]) {

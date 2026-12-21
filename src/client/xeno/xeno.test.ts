@@ -60,7 +60,7 @@ const at = (over: Partial<PlayerState> = {}): PlayerState => ({
 const points = (v: number[]) =>
   Array.from({ length: v.length / 10 }, (_, i) => v.slice(i * 10, i * 10 + 3));
 
-describe('the xenomorph’s skin', () => {
+describe('the xeno’s skin', () => {
   it('is built at every level on the rig’s joints, with no human head, and fewer vertices than the man close up', () => {
     for (const lod of [0, 1, 2, 3]) {
       const s = beast(lod);
@@ -445,7 +445,7 @@ describe('its blows on the arms', () => {
     const { BLOW, STING } = await import('../../shared/constants/health');
     const { SIDE, TAIL_BLOW, blowOf, thrown } = await import('../gait/fists');
     expect([SIDE[BLOW.CLAW_L], SIDE[BLOW.CLAW_R], SIDE[TAIL_BLOW]]).toEqual([-1, 1, 0]);
-    // A tail's strike shares its cut with a fist's blow: the xenomorph's is the tail's.
+    // A tail's strike shares its cut with a fist's blow: the xeno's is the tail's.
     const p = { ...at({}), ammo: -1, swing: 12, cut: STING.STAB };
     expect([blowOf(p), blowOf(p, true)]).toEqual([BLOW.JAB, TAIL_BLOW]);
     expect(thrown(p)).toBeGreaterThan(0);

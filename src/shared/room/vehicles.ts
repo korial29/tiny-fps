@@ -95,7 +95,7 @@ export const driving = {
   /**
    * A press of USE on foot: the nearest rover within ROVER.ENTER_R on the floor plane with a seat
    * for him, the wheel first; a flag carrier only rides. Not while down, stumbling or in a lock, and
-   * never the xenomorph (the user, 2026-11-17).
+   * never the xeno (the user, 2026-11-17).
    */
   enter(this: Room, p: Player): void {
     const q = p.state;

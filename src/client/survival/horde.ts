@@ -1,5 +1,5 @@
 // Survival's crawlers and zombies among a frame's runners, in the order render/fill.ts draws them: a
-// crawler in place of the xenomorph it plays as, on its victim's face while it is latched, one
+// crawler in place of the xeno it plays as, on its victim's face while it is latched, one
 // seated on each zombie's head, the bodies zombies rose from left out, the bursts as they die. No GL.
 import { ROLE } from '../../shared/kit';
 import { KIND } from '../../shared/survival/crawler/data';

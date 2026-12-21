@@ -1,4 +1,4 @@
-// The xenomorph's view on a wall (the user, 2026-11-16, after Aliens versus Predator, 1999): the
+// The xeno's view on a wall (the user, 2026-11-16): the
 // camera turns over onto the wall it clings to, which it sees as its floor. The inputs keep the
 // world's yaw and pitch (physics.ts reads the look's heading on the wall from them); only the drawn
 // view turns, a quarter turn about the wall's horizontal that takes the way into the wall up and

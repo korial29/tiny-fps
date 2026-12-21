@@ -159,7 +159,7 @@ const FLOP: [number, number, number][] = [
 
 /**
  * The kneeling `pose` `t` seconds after his head went: tipped onto its right side about its right
- * knee on the floor (toppled()), or about `pivot` (the xenomorph's prey, standing: his right foot),
+ * knee on the floor (toppled()), or about `pivot` (the xeno's prey, standing: his right foot),
  * going limp as it goes (the user, 2026-11-17: not stiff): the trunk jolted by the blow, then left
  * behind by the fall and whipped down after it, the raised leg stretching out, the arms falling.
  */

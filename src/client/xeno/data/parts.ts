@@ -1,4 +1,4 @@
-// The xenomorph's rigid pieces as data (parts.ts makes them).
+// The xeno's rigid pieces as data (parts.ts makes them).
 
 /** Its pieces by the joint they go on (partsOf()), those on one joint merged: one draw each a pass. */
 export const PART = {

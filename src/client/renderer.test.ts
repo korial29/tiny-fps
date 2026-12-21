@@ -489,7 +489,7 @@ describe('createRenderer', () => {
     expect(eye.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('draws with the vision’s code only in a frame of the xenomorph’s vision', () => {
+  it('draws with the vision’s code only in a frame of the xeno’s vision', () => {
     const rd = createRenderer(canvas, ROOM);
     const p: PlayerState = {
       id: 1,
@@ -626,7 +626,7 @@ describe('createRenderer', () => {
 
     it('keeps the Hunter vision but glows as no enemy, even standing inside one', () => {
       const rd = createRenderer(canvas, ROOM);
-      // A xenomorph half a metre ahead: the own arms are inside his alien scan cylinder.
+      // A xeno half a metre ahead: the own arms are inside his alien scan cylinder.
       const xeno = { ...STILL, ...spawn(10, ROOM, 0, 0), id: 10, x: 1, y: 0, z: 0.5 };
       rd.wear(new Map(), new Map([[10, { role: ROLE.XENO }]]) as never);
       rd.hunterVision(2, [xeno]);
@@ -641,7 +641,7 @@ describe('createRenderer', () => {
         (c, i) => c[0] == 'drawArrays' && vn(i) !== undefined && c[3] != 3,
       );
       const own = calls.findIndex(c => c[0] == 'drawArrays' && c[3] == 36);
-      // The world with the xenomorph listed, the own body with the filter alone, then back.
+      // The world with the xeno listed, the own body with the filter alone, then back.
       expect(vn(map)).toBe(2);
       expect(vn(own)).toBe(1);
       expect(vn(calls.length)).toBe(2);

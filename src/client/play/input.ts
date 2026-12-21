@@ -57,7 +57,7 @@ export const dashKeys = (keys: number, dir: number): number => (keys & ~DIRS) | 
 /** The KEY bit of a KeyboardEvent.code, 0 for a key the game ignores. */
 export const keyBit = (code: string): number => BITS[code] ?? 0;
 
-/** A second press within this of the first (ms) is a double click: the katana's special of the cut (left), the xenomorph's tail special (right or G). */
+/** A second press within this of the first (ms) is a double click: the katana's special of the cut (left), the xeno's tail special (right or G). */
 export const DOUBLE_CLICK_MS = 300;
 
 /** The wheel swaps the weapon at most this often (ms): a trackpad's flick is a hundred events, one swap. */
@@ -222,7 +222,7 @@ export interface Controls {
   /** At a ship's stick (the client sets it): a press of G or of the right button is a missile whatever the weapon. */
   pilot: boolean;
   /**
-   * Playing the xenomorph (the client sets it): the right button strikes with the tail as FIRE cuts
+   * Playing the xeno (the client sets it): the right button strikes with the tail as FIRE cuts
    * with the katana, KEY.BLADE while it is held (a charge at the strike's top), with SPECIAL on the
    * step after a double click of it (the special); G is a short press of it.
    */
@@ -274,7 +274,7 @@ export const createInput = (
   const tapped = new Map<string, number>();
   let pending = 0;
   let swapped = -Infinity;
-  /** G (or the right button, but for the xenomorph) pressed, waiting for its step: the katana's special, a grenade with the rifle, a missile at a ship's stick. */
+  /** G (or the right button, but for the xeno) pressed, waiting for its step: the katana's special, a grenade with the rifle, a missile at a ship's stick. */
   let nade = false;
   /** The right button (2) and G held now: with the rocket launcher in hand SPECIAL is held with them. */
   const alt = new Set<number | string>();
@@ -295,7 +295,7 @@ export const createInput = (
   /** A double left click, waiting for its step, and when the left button was last pressed (ms): the katana's special of the cut. */
   let special = false;
   let clicked = -Infinity;
-  /** The right button pressed, waiting for its step, held now, and when it was last pressed (ms): the xenomorph's tail. */
+  /** The right button pressed, waiting for its step, held now, and when it was last pressed (ms): the xeno's tail. */
   let sting = false;
   let stinging = false;
   let stung = -Infinity;
@@ -379,7 +379,7 @@ export const createInput = (
       c.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, c.pitch - e.movementY * sensitivity));
     }
   });
-  // The xenomorph's tail: held, it charges at the top of its strike; it strikes on the release.
+  // The xeno's tail: held, it charges at the top of its strike; it strikes on the release.
   const tail = () => {
     const now = performance.now();
     [sting, stinging] = [true, true];
@@ -387,7 +387,7 @@ export const createInput = (
     stung = twist ? -Infinity : now;
   };
   // The left button fires, under the lock only; a release always counts. The right one stings
-  // with the xenomorph's tail.
+  // with the xeno's tail.
   on(document, 'mousedown', (e: MouseEvent) => {
     if (c.locked() && e.button == 2) {
       alt.add(e.button);
@@ -397,7 +397,7 @@ export const createInput = (
         c.scoped = true;
         return;
       }
-      // On every weapon and vehicle the right button is G (the user, 2026-11-16); the xenomorph's is its tail.
+      // On every weapon and vehicle the right button is G (the user, 2026-11-16); the xeno's is its tail.
       nade ||= !c.beast;
       tail();
     }
@@ -449,7 +449,7 @@ export const createInput = (
     }
     if (e.code == NADE && !e.repeat && c.locked()) {
       alt.add(e.code);
-      // The xenomorph's G is its tail, held as the right button is (the user, 2026-11-17).
+      // The xeno's G is its tail, held as the right button is (the user, 2026-11-17).
       if (c.beast) {
         tail();
       } else if (scopeReady()) {

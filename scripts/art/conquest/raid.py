@@ -1,4 +1,4 @@
-"""The briefing of a xenomorph raid (survival): night on the edge of our land. A rift has torn the
+"""The briefing of a xeno raid (survival): night on the edge of our land. A rift has torn the
 plain open, burning violet and orange like the one at Seraphfall, and the xenos pour out of it and
 race for our outpost on the rise, where our banner flies over the wall, a searchlight sweeps the
 swarm and our defenders fire into it. The nearest of them leaps past in the foreground."""

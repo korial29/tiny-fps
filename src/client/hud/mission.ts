@@ -45,7 +45,7 @@ const LINES = {
 /**
  * The brief of the own player of `team`: `flying` a ship, `inside` the station (Landfall's
  * bunker's when `kind` says so: no ship flies to it), in the game `mode`. The button serves once
- * (the user, 2026-12-11, armable()): once his side has armed it, or in survival for a xenomorph,
+ * (the user, 2026-12-11, armable()): once his side has armed it, or in survival for a xeno,
  * who never presses it, the station reads as spent where it would offer the mission, and the
  * enemy's countdown sends nobody who cannot cancel it.
  */

@@ -71,7 +71,7 @@ const shots = (s: CombatState, p: PlayerState, at: Vec3, zaps: Zap[], dt: number
   s.seen.set(p.id, p.shots);
 };
 
-/** His cry when hurt, a xenomorph's hiss and shriek, and his muzzle charging, added to `hot`. */
+/** His cry when hurt, a xeno's hiss and shriek, and his muzzle charging, added to `hot`. */
 const lifeAndCharge = (s: CombatState, p: PlayerState, at: Vec3, hot: { p: Vec3; k: number }[]) => {
   const { audio, beast } = s;
   const { rate } = s.cues;
@@ -80,7 +80,7 @@ const lifeAndCharge = (s: CombatState, p: PlayerState, at: Vec3, hot: { p: Vec3;
     s.cues.cry(p.id, p.down > 0 && !lived[1], at, dreadful({ life: lived[0], vy: lived[2] }, p));
   }
   s.lives.set(p.id, [life(p), p.down > 0, p.vy]);
-  // Another xenomorph: a hiss as its tail charges, a shriek as it dashes (its timer went up).
+  // Another xeno: a hiss as its tail charges, a shriek as it dashes (its timer went up).
   const charged = s.charges.get(p.id);
   if (charged !== undefined && beast(p.id) && !p.down) {
     if (!charged && (p.charge ?? 0) > 0) {

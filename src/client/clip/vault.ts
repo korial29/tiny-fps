@@ -1,4 +1,4 @@
-// The vault over a low obstacle (MODE.VAULT; the user, 2026-12-08: Mirror's Edge's speed vault):
+// The vault over a low obstacle (MODE.VAULT; the user, 2026-12-08: a speed vault):
 // the right hand planted on the top takes the weight, the pelvis turns and rolls over it, and both
 // legs pass together to its left, knees a little bent, in a sideways arc over the top; then they
 // swing back under the body, the left foot lands first and the run goes on (gait/vault.ts plays it).

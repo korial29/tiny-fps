@@ -32,7 +32,7 @@ export interface Draw {
    * 2026-12-19: "juste les pièces d'armure en doré"; fill.ts).
    */
   g?: boolean;
-  /** Thin: too fine for a shadow, left out of the depth passes (the xenomorph's teeth and hoses). */
+  /** Thin: too fine for a shadow, left out of the depth passes (the xeno's teeth and hoses). */
   s?: boolean;
   /** Close hair (hair.ts), coloured `rgb`, swung by `sw` in the head's frame at the time `t`: the shader sways it (swayOf()). */
   h?: { rgb: number[]; sw: Vec3; t: number };
@@ -42,7 +42,7 @@ export interface Draw {
   c?: { rgb: number[]; run: [number, number] };
   /**
    * Bent by the shader (Sm 5, xeno/bend.ts): a mesh straight along +z, `n` vertebrae `z` long,
-   * between frames whose dual quaternions (eight numbers each) carry it onto a xenomorph's tail:
+   * between frames whose dual quaternions (eight numbers each) carry it onto a xeno's tail:
    * its first ring's, those of the first DENSE vertebrae's rings (`s` a vertebra), then each
    * other vertebra's end; `k` how much longer than at rest the tail is, its fins' chords with it.
    */
@@ -65,7 +65,7 @@ export interface Flesh {
   accent?: number[];
   /** The runner's id: the marks of his skin (moles, freckles, scars) in the shader. */
   seed?: number;
-  /** The xenomorph's skin: its chitin (CHITIN in mesh.ts). */
+  /** The xeno's skin: its chitin (CHITIN in mesh.ts). */
   chitin?: boolean;
   /** The ninja's skin: his suit is woven cloth (WEAVE in mesh.ts). */
   woven?: boolean;

@@ -14,7 +14,7 @@ export default {
     boom: { eye: [-7.5, 1.7, 35.5], at: [0.5, 1.1, 31], fov: 70, fx: BOOM, settle: 102 },
     // The same view half a second after the explosion: its smoke puffs rising.
     puffs: { eye: [-7.5, 1.7, 35.5], at: [0.5, 1.1, 31], fov: 70, fx: BOOM, settle: 130 },
-    // Over his right shoulder at the foe, in the xenomorph's vision and in the Hunter's two modes.
+    // Over his right shoulder at the foe, in the xeno's vision and in the Hunter's two modes.
     // His own eyes, level, the rocket launcher up on his shoulder, loaded.
     launcherfp: {
       fp: { pitch: 0, fov: 70, sway: false },

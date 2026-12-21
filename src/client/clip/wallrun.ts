@@ -1,4 +1,4 @@
-// The wall-run's stride in third person (gait/wallrun.ts), in the style of Mirror's Edge's side
+// The wall-run's stride in third person (gait/wallrun.ts), in the style of a free runner's side
 // wall-run (the user, 2026-12-08: "too stiff, twisted, not human"). Metres, radians, seconds, for
 // a wall on the right (the left is its mirror). The body leans out from the wall over feet that
 // plant on its face; each foot sprints along it: a short stance, flat and still on the wall while

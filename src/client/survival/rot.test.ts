@@ -5,7 +5,7 @@ import { createRot } from './rot';
 
 const p = (id: number, down: number) => ({ id, down }) as PlayerState;
 
-describe('survival: a fallen xenomorph rots (rot.ts)', () => {
+describe('survival: a fallen xeno rots (rot.ts)', () => {
   it('is gone XENO_ROT after it was first seen down, back once up', () => {
     const rot = createRot();
     const xeno = (id: number) => id < 10;

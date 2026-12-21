@@ -49,7 +49,7 @@ export const cells = (q: Rect, m: number, f: (k: number) => void): void => {
 /**
  * Joins the rectangles that touch, or face each other across a crack of PORTAL at most, along a
  * side: walked either way when their heights are a step apart, dropped down when the lower is a
- * fall that does not hurt, jumped up onto a box of HOP at most. With `climbs` (the xenomorph's
+ * fall that does not hurt, jumped up onto a box of HOP at most. With `climbs` (the xeno's
  * mesh), a wall it climbs (climb.ts) is a link up whatever its height, in place of a pull up. Deep
  * water (Poly.wet) is jumped into from any top, and left onto a top where a swimmer of the class
  * climbs out with the real physics (swim.ts).
@@ -165,7 +165,7 @@ export const portals = (
           if (pull || h <= DROP || (h <= deep && depth(d) >= SPAN)) {
             join(up, down, PASS.DROP);
           }
-          // The xenomorph's climb: from FOOT off the face, square to it, onto the top.
+          // The xeno's climb: from FOOT off the face, square to it, onto the top.
           const foot = at2(e - s * FOOT);
           const side = n === 0 ? (s > 0 ? 1 : 2) : s > 0 ? 3 : 4;
           if (hop) {

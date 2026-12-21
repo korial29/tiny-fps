@@ -1,4 +1,4 @@
-// The xenomorph's swim (after the swimming aliens of Alien Resurrection): an eel's, anguilliform.
+// The xeno's swim (after the swimming aliens of Alien Resurrection): an eel's, anguilliform.
 // The body lies stretched out along the water, and a wave runs down it from the head to the tail's
 // tip, small at the shoulders, larger through the pelvis and largest at the tip. This is the wave's
 // shape, shared by the body's pose (swim.ts) and the tail's curve (bonesOf() in back.ts). No DOM.

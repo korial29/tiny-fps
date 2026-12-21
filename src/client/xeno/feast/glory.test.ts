@@ -66,7 +66,7 @@ describe('a glory kill drawn', () => {
     }
   };
 
-  it('puts the xenomorph up on its prey while locked, then lets go of him over DROP', () => {
+  it('puts the xeno up on its prey while locked, then lets go of him over DROP', () => {
     const book = new Map();
     const free = [state(XENO, {}), state(PREY_ID, { z: -1, yaw: Math.PI })];
     frames(book, free, 2);
@@ -209,7 +209,7 @@ describe('a glory kill drawn', () => {
   });
 
   // The user, 2026-12-12: a glory kill's victim did not see it. In his own eyes he is not one of
-  // the others, and the xenomorph found no prey: it stood idle before him.
+  // the others, and the xeno found no prey: it stood idle before him.
   it('climbs on its prey when he is the own player, seen from his eyes', () => {
     const book = new Map();
     const me = state(PREY_ID, { z: -1, yaw: Math.PI, lock: 30, foe: XENO });

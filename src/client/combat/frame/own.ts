@@ -23,7 +23,7 @@ import type { CombatState } from '../state';
 import { arms } from '../../weapons/kit';
 import { lerp } from '../../shape/vec';
 
-/** The own hits that landed, the xenomorph's hiss, and the weapon drawn or reloaded. */
+/** The own hits that landed, the xeno's hiss, and the weapon drawn or reloaded. */
 const hitsAndHands = (
   s: CombatState,
   me: PlayerState,
@@ -55,7 +55,7 @@ const hitsAndHands = (
       audio.play(hunter(me.id) ? SOUND.HUNTER_BLADE_HIT : SOUND.ZAP);
     }
   }
-  // The xenomorph hisses as it starts to charge its tail (its dash's shriek is foley.ts's).
+  // The xeno hisses as it starts to charge its tail (its dash's shriek is foley.ts's).
   if (was && beast(me.id) && !(was.charge ?? 0) && (me.charge ?? 0) > 0 && !me.down) {
     audio.play(SOUND.XENO_HISS, undefined, -5.2, rate());
   }
@@ -188,7 +188,7 @@ const loops = (s: CombatState, me: PlayerState, keys: number, now: number) => {
   // charge, louder as it fills.
   if (me.ammo >= 0 || s.charging) {
     s.charging ??= audio.loop?.(SOUND.CHARGE);
-    // The xenomorph's charge is its tail's: no gun whine (the user, 2026-11-23).
+    // The xeno's charge is its tail's: no gun whine (the user, 2026-11-23).
     const off =
       me.wield ||
       me.down ||

@@ -1,4 +1,4 @@
-// The xenomorph's rigid chitin pieces on its joints (partsOf() in xeno.ts), over its skin, but for
+// The xeno's rigid chitin pieces on its joints (partsOf() in xeno.ts), over its skin, but for
 // those of a limb a shot burst (PlayerState.lost, limbs.ts). No DOM.
 import { LIMB } from '../../shared/types';
 import { add } from '../mesh';
@@ -30,7 +30,7 @@ const off = (lost: number, limb: number) => lost === limb || lost === ALL;
 export const handless = (j: number, lost = 0): boolean =>
   off(lost, j == J.HAND_L ? LIMB.ARM_L : LIMB.ARM_R);
 
-/** Puts each piece of the xenomorph posed as `s` at level of detail `lod`, less those of the LIMB `lost`. */
+/** Puts each piece of the xeno posed as `s` at level of detail `lod`, less those of the LIMB `lost`. */
 export const chitin = (
   s: ReturnType<typeof solve>,
   lod: number,

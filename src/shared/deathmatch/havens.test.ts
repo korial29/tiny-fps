@@ -1,5 +1,5 @@
 // Nobody comes in on a bound of the play area (the user, 2026-12-07: on Landfall he came back 40 m
-// over the forest, on the top of its ghost solid): neither a deathmatch player nor a xenomorph.
+// over the forest, on the top of its ghost solid): neither a deathmatch player nor a xeno.
 import { describe, expect, it } from 'vitest';
 import { EDGE } from '../beach/frame';
 import { walked } from '../beach/ground';

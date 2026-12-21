@@ -52,17 +52,17 @@ const run = (r: Room, ticks: number, spare = false) => {
     r.tick();
   }
 };
-/** Puts every xenomorph down, as a kill would. */
+/** Puts every xeno down, as a kill would. */
 const slay = (r: Room) => xenos(r).forEach(p => r.harm(p, Infinity));
 
 describe('survival: the wave numbers', () => {
-  it('grows each wave by one xenomorph a human, within the room', () => {
+  it('grows each wave by one xeno a human, within the room', () => {
     expect([1, 2, 3].map(n => waveSize(n, 1, 16))).toEqual([2, 3, 4]);
     expect([1, 2, 3].map(n => waveSize(n, 4, 16))).toEqual([8, 12, 12]);
     expect(waveSize(1, 16, 16)).toBe(0);
   });
 
-  it('sharpens, speeds up and hardens the xenomorphs each wave', () => {
+  it('sharpens, speeds up and hardens the xenos each wave', () => {
     expect([1, 2, 9].map(n => waveSkill(n, 2))).toEqual([2, 3, 7]);
     expect(wavePace(1)).toBe(1);
     expect(wavePace(3)).toBeCloseTo(1.1);
@@ -72,7 +72,7 @@ describe('survival: the wave numbers', () => {
 });
 
 describe('survival: the waves', () => {
-  it('starts with no xenomorph, then brings the first wave after the break', () => {
+  it('starts with no xeno, then brings the first wave after the break', () => {
     const { r, peers } = survival();
     expect(xenos(r)).toHaveLength(0);
     run(r, WAVE_BREAK * TICK_HZ);
@@ -83,7 +83,7 @@ describe('survival: the waves', () => {
     expect(last).toMatchObject({ mode: 'survival', wave: 1 });
   });
 
-  it('brings the xenomorphs in at a lair far from the humans, not at the blue base', () => {
+  it('brings the xenos in at a lair far from the humans, not at the blue base', () => {
     const { r } = survival(1, 2, HIGHLINE);
     expect(lairsOf(r.world).length).toBeGreaterThan(100);
     run(r, WAVE_BREAK * TICK_HZ);
@@ -98,7 +98,7 @@ describe('survival: the waves', () => {
     }
   });
 
-  it('keeps a fallen xenomorph down until the next wave, which is larger and sharper', () => {
+  it('keeps a fallen xeno down until the next wave, which is larger and sharper', () => {
     const { r } = survival();
     run(r, WAVE_BREAK * TICK_HZ);
     const [first] = xenos(r);
@@ -115,7 +115,7 @@ describe('survival: the waves', () => {
     expect(r.kit(plain).run).toBeCloseTo(r.kit(humans(r)[0]).run * 1.25 * wavePace(2));
   });
 
-  it('brings the next wave after WAVE_TIME even with xenomorphs left', () => {
+  it('brings the next wave after WAVE_TIME even with xenos left', () => {
     const { r } = survival();
     run(r, WAVE_BREAK * TICK_HZ);
     run(r, (WAVE_TIME + WAVE_BREAK) * TICK_HZ, true);

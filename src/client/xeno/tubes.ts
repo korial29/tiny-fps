@@ -1,4 +1,4 @@
-// The xenomorph's dorsal tubes (TUBES): two pairs of thick horns out of its upper back, faceted
+// The xeno's dorsal tubes (TUBES): two pairs of thick horns out of its upper back, faceted
 // (the user, 2026-12-08: angular shapes rather than round ones). Numbers in data/tubes.ts.
 
 import type { Vec3 } from '../mesh';

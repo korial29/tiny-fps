@@ -10,7 +10,7 @@ import { RAKE_BOW, RAKE_END, RAKE_RISE, RAKE_SLASH, RAKE_WIND } from './data';
 /** The strike's moment, seconds into the swing (PUNCHES' CLAW): the host's, untouched. */
 const STRIKE = PUNCHES[BLOW.CLAW_R].strike / TICK_HZ;
 
-describe('the xenomorph swipes as a predator, not a boxer', () => {
+describe('the xeno swipes as a predator, not a boxer', () => {
   beforeAll(load);
 
   it('raises the striking hand over its head, then slashes it low across past the midline', () => {

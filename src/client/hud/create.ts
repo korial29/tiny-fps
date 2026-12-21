@@ -114,7 +114,7 @@ export const createHud = (
   const [frame, mug] = [one('figure'), one<HTMLCanvasElement>('figure canvas')];
   let pen: CanvasRenderingContext2D | null | undefined;
   let shown = -1;
-  /** The own player's face (LOOK in face.ts): the man's, the woman's, the xenomorph's head. */
+  /** The own player's face (LOOK in face.ts): the man's, the woman's, the xeno's head. */
   let fem = 0;
   const banner = one('output');
   const [prompt, act, meter, speed] = ['samp', 'samp span', 'cite', 'cite span'].map(t => one(t));
@@ -405,7 +405,7 @@ export const createHud = (
     },
     wear(body, c = {}, roles) {
       pick(body, c, roles);
-      // The face's look: the man's, the woman's, the xenomorph's or the Hunter's head (face.ts).
+      // The face's look: the man's, the woman's, the xeno's or the Hunter's head (face.ts).
       const look =
         c.role === ROLE.XENO ? LOOK.XENO : c.role === ROLE.HUNTER ? LOOK.HUNTER : +!!body;
       if (look != fem) {

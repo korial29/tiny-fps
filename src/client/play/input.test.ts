@@ -279,7 +279,7 @@ describe('createInput', () => {
     lock(false);
   });
 
-  it('takes the right button for G with every weapon and at a ship’s stick, the xenomorph’s for its tail', () => {
+  it('takes the right button for G with every weapon and at a ship’s stick, the xeno’s for its tail', () => {
     make();
     lock(true);
     const right = () => {
@@ -329,7 +329,7 @@ describe('createInput', () => {
     }
   });
 
-  it('holds the xenomorph’s tail on G while it is down, and lets it go only at the release', () => {
+  it('holds the xeno’s tail on G while it is down, and lets it go only at the release', () => {
     make();
     lock(true);
     ctl.beast = true;
@@ -519,7 +519,7 @@ describe('createInput', () => {
       ['KeyA', KEY.LEFT],
       ['KeyD', KEY.RIGHT],
       ['KeyS', KEY.BACK],
-    ])('of %s as the xenomorph is a dash that way, as a man’s: no charge', (code, bit) => {
+    ])('of %s as the xeno is a dash that way, as a man’s: no charge', (code, bit) => {
       make();
       lock(true);
       ctl.beast = true;

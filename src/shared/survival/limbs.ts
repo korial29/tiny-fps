@@ -1,4 +1,4 @@
-// The limb a shot that puts a xenomorph down bursts (PlayerState.lost), by where it hit the body:
+// The limb a shot that puts a xeno down bursts (PlayerState.lost), by where it hit the body:
 // the head over the shoulders, an arm at the chest, a leg below the hips, the side the one of the
 // victim's own that the hit is on. Changes no rule: only the body drawn down shows it (limbs.ts).
 // An arrow or a harpoon severs the limb it hit, or nothing at the torso (pieceOf()).

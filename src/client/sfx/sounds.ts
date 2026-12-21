@@ -98,7 +98,7 @@ export const SOUND = {
   ALARM: 58,
   STRIKE: 59,
   /**
-   * The xenomorph's own (the user, 2026-11-16: not a runner's): a hiss with a growl under it as it
+   * The xeno's own (the user, 2026-11-16: not a runner's): a hiss with a growl under it as it
    * charges its tail, a shriek as it dashes, its claws' swipe and the whip of its tail, a screech of
    * pain and a big roar going down, its footfall (claws, wet pad, weight) at each step, the sizzle of
    * its acid blood, a roar after a kill, and the heavier footfall of a landing.
@@ -153,8 +153,8 @@ export const SOUND = {
   HEARTBEAT: 89,
   STATIC: 90,
   /**
-   * The shoulder cannon taking a foe in its sight, after the Predator's (the user, 2026-11-23; the
-   * first 5 s of "Predator Target lock and Plasma weapon sound FX", analysed): three dry clicks round
+   * The shoulder cannon taking a foe in its sight (the user, 2026-11-23; the
+   * first 5 s of a reference recording, analysed): three dry clicks round
    * 700 Hz 75 ms apart and a breath of noise, then HUNTER_SEEK, looped until the lock: a steady
    * electronic hum at 1.5 kHz over a fainter 1.2 kHz, each buzzing at 65 Hz.
    */

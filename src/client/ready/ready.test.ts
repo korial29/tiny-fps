@@ -77,7 +77,7 @@ describe('the combat-ready idle of each class', () => {
     }
   });
 
-  it('coils the xenomorph, its head low and its claws ahead: 0.34 m, 18° and 25° before, the head at 1.53 m', () => {
+  it('coils the xeno, its head low and its claws ahead: 0.34 m, 18° and 25° before, the head at 1.53 m', () => {
     const m = measured('xeno');
     expect(m.spread).toBeGreaterThan(0.6);
     expect(m.knee).toBeGreaterThan(70);

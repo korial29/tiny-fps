@@ -90,7 +90,7 @@ describe('the station serves once', () => {
     expect(room.station.phase).toBe(PHASE.COOL);
   });
 
-  it('in survival, is armed once by the humans and never pressed by a xenomorph', () => {
+  it('in survival, is armed once by the humans and never pressed by a xeno', () => {
     const { room, people, press } = setup({ map: 'landfall', mode: 'survival' }, 2);
     const [human, other] = people();
     expect(human.info.team).toBe(HUMANS);
@@ -99,7 +99,7 @@ describe('the station serves once', () => {
     expect(room.station.phase).toBe(PHASE.READY);
     expect(press(human)).toBe(true);
     expect(room.station.phase).toBe(PHASE.ARMED);
-    // Nor does a xenomorph cancel it.
+    // Nor does a xeno cancel it.
     expect(press(other)).toBe(false);
     expect(room.station.phase).toBe(PHASE.ARMED);
     // The station alone ticked: the horde would end the match, and a new match resets it.
@@ -110,9 +110,9 @@ describe('the station serves once', () => {
     expect(room.station.phase).toBe(PHASE.READY);
   });
 
-  it('sends no xenomorph bot to the bunker in survival, even to cancel', () => {
+  it('sends no xeno bot to the bunker in survival, even to cancel', () => {
     const { room, people, press } = setup({ map: 'landfall', mode: 'survival', bots: 6 }, 1);
-    // The horde comes in waves: one of the humans' bots stands in for a xenomorph bot.
+    // The horde comes in waves: one of the humans' bots stands in for a xeno bot.
     const xeno = room.players().find(p => p.bot)!;
     xeno.info.team = XENOS;
     (room.ctf as unknown as { clock: number }).clock -= 160 * 60;

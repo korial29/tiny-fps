@@ -1,4 +1,4 @@
-// The xenomorph on all fours (the user, 2026-11-16, after the gait of running animals): a gallop
+// The xeno on all fours (the user, 2026-11-16, after the gait of running animals): a gallop
 // on a floor once it runs past a run, a lizard's crawl on a wall it clings to. The body is laid out
 // in the frame of the surface it is on (ahead along it, to its right, out of it), so a floor and a
 // wall are the same sum: the trunk along the surface, each paw planted on it until its stride lifts

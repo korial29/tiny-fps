@@ -1,4 +1,4 @@
-// The xenomorph's shoulders and arms as muscle (ARM_X and TRUNK_X in skin/xeno.ts): heights on the
+// The xeno's shoulders and arms as muscle (ARM_X and TRUNK_X in skin/xeno.ts): heights on the
 // man's rest arm and trunk, metres; angles round from the front, radians, outward positive.
 //
 // Pass 20 (the user, 2026-12-08, on the shoulder hood of pass 18: "it looks like an armour's
@@ -100,7 +100,7 @@ export const ARM_GROOVES = [
   [0.965, 0.025, 0.14],
 ];
 /**
- * The xenomorph's wrist, near and close, under its forearm's last ring (lofts.ts takes them for the
+ * The xeno's wrist, near and close, under its forearm's last ring (lofts.ts takes them for the
  * man's round [0.95, 0.035, 0.036] ring and CUFF; the user, 2026-12-15: "les poignets du xeno
  * ressemblent à des boules"): [height, centre across, centre ahead, half depth (x, the back of the
  * hand's way), half width (z, the thumb's way), bone]. Tapered from the forearm and flattened, wider
@@ -166,7 +166,7 @@ export const TRUNK_LOBES = [
 // TRUNK_LOBES at the sides since 2026-12-10: narrowing the whole ring narrowed the chest's front
 // under the shoulders too, and the shoulders' rings stood out over it as a shelf.
 /**
- * Which of the trunk's skin goes out with the xenomorph's shoulder joints (XENO_SHOULDER in
+ * Which of the trunk's skin goes out with the xeno's shoulder joints (XENO_SHOULDER in
  * rig.ts; retarget() in skin/pose.ts), on the man's rest mesh: from half width x0 (none) to x1
  * (all), from height y0 up: the arms' openings and the shoulders' tops, not the ribs under them.
  */
@@ -174,7 +174,7 @@ export const TRUNK_LOBES = [
 // with the skin fixed: the chest's skin round the openings left behind drew a web to the arms.
 export const SHOULDER_OUT = [0.07, 0.13, 1.4];
 /**
- * The xenomorph's arm's root on the man's rest mesh, where the trunk's ring at the split makes the
+ * The xeno's arm's root on the man's rest mesh, where the trunk's ring at the split makes the
  * inside of the arm's opening (shape/lofts.ts): its centre's half width, and its half width and
  * half depth there, metres.
  */

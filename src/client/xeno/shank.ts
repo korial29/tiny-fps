@@ -1,4 +1,4 @@
-// The bow of the xenomorph's upright segment, shared by the ankle's arch (ankle.ts) and the
+// The bow of the xeno's upright segment, shared by the ankle's arch (ankle.ts) and the
 // metatarsal (foot.ts) so the two stay one line.
 import { SHANK_BOW, SHANK_LEN } from './data/foot';
 

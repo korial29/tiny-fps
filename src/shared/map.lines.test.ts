@@ -192,7 +192,7 @@ describe('ROOFTOPS, the lines the course is laid out for', () => {
     expect(onRoof(s.p, 8, G)).toBe(true);
     // Never fell to the kill floor: every line was made, not rescued.
     expect(s.low).toBeGreaterThan(7.9);
-    // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xenomorph's, SWIM
+    // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xeno's, SWIM
     // Landfall's sea, TOW and DANGLE the ninja's chain; the lines press no crouch before the big
     // drop off the beam, which they take on the feet (HARD), so none rolls; ROOFTOPS has no low
     // obstacle to vault (physics/vault.test.ts has its own).

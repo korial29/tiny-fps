@@ -87,7 +87,7 @@ export const animate = (
       // and the victim, doubled over, at no one.
       const struck = p.exec && p.lock && EXEC.TICKS - p.lock >= EXECUTE.KNEEL[0];
       const head = p.exec === EXEC.KILLER ? book.get(p.foe ?? -1)?.s?.pos[J.HEAD] : undefined;
-      // The xenomorph's on its prey (feast/glare.ts), at no one else.
+      // The xeno's on its prey (feast/glare.ts), at no one else.
       const eating = seen.eyed && kit.xeno.glaring(seen.maul ?? 0);
       seen.watch = struck ? head : eating ? undefined : w?.at;
       seen.watching = w?.id;
@@ -231,7 +231,7 @@ export const animate = (
         const [a, b] = [r.jolt, r.joltTo];
         r.jolt = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
       }
-      // A glory kill: the two locked, a xenomorph and its prey; after it, it slides off him. Or the
+      // A glory kill: the two locked, a xeno and its prey; after it, it slides off him. Or the
       // katana's execution (exec): the other one is where the victim faces.
       // The own player in his own eyes is not one of the others, but he may be the one locked
       // with: his killer is drawn feasting on him or executing him all the same (the user,
@@ -284,7 +284,7 @@ export const animate = (
       if (victim(r.p) && p.down && r.killer) {
         r.slain = { at: r.killer, t: 0 };
       }
-      // The xenomorph's prey, let go of as his head goes: he falls on his side from where it
+      // The xeno's prey, let go of as his head goes: he falls on his side from where it
       // held him, about his right foot.
       if (!xeno && r.p.lock && !r.p.exec && p.down && r.mount && r.with) {
         // Off a crawler's latch he is already on his knee, as the execution's victim (struggle.ts).
@@ -409,7 +409,7 @@ export const animate = (
     book.get(p.id)!.empty = empty;
     track(book.get(p.id)!, dt, ground(world, p.y), !r, tracer);
     // A crawler bleeds none.
-    // A survival xenomorph's pool spreads from when it fell; one first seen down lies in a full one.
+    // A survival xeno's pool spreads from when it fell; one first seen down lies in a full one.
     const run = book.get(p.id)!;
     const fell = run.pool === undefined;
     run.pool =

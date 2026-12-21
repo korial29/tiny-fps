@@ -7,7 +7,7 @@ import { seam } from './voices';
 import { LOUD } from './levels';
 import { peak, rms, sound } from '../../../test/sfx';
 
-describe('the shoulder cannon’s tracking (the user, 2026-11-23: after the Predator’s)', () => {
+describe('the shoulder cannon’s tracking (the user, 2026-11-23)', () => {
   it('clicks three times 75 ms apart, then breathes', () => {
     const s = sound('HUNTER_TRACK');
     const at = (t: number) => rms(s.subarray(Math.round(t * RATE), Math.round((t + 0.012) * RATE)));

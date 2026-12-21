@@ -1,4 +1,4 @@
-// The xenomorph's skin lofts (ROLE.XENO): the man's lofts as they were before his body was
+// The xeno's skin lofts (ROLE.XENO): the man's lofts as they were before his body was
 // reworked, and its own made from them (TRUNK_X, LEG_X, ARM_X), with its head's and pelvis' numbers.
 import { TAU } from '../../shared/physics';
 import {
@@ -25,7 +25,7 @@ import { ARM, LEG, SIDE, SIDE_LOW, SPLIT, TRUNK, remake } from './lofts';
 import type { Loft } from './lofts';
 import { JACKET, TRIM, PANTS, FLESH, UPPER, SOLE, GLOVE, BELT, clamp } from './head';
 
-// The lofts the xenomorph was shaped on: the man's as they were before his body was reworked (the
+// The lofts the xeno was shaped on: the man's as they were before his body was reworked (the
 // user, 2026-11-17 and 18: muscled legs and arms, a waist). Its own shape is a scale of these
 // (TRUNK_X, LEG_X, ARM_X), tuned on them, so they stay as they were.
 export const TRUNK_0: Loft = {
@@ -134,7 +134,7 @@ const facet = (count: number, q: number, n: number, d: number) => {
   const off = Math.min(f, 1 - f);
   return off < 1e-3 ? 1 - d : Math.abs(off - 0.5) < 1e-3 ? 1 + ARM_CREST * d : 1;
 };
-// The xenomorph (ROLE.XENO, the user 2026-11-15): the runner's lofts made gaunt, on the same joints,
+// The xeno (ROLE.XENO, the user 2026-11-15): the runner's lofts made gaunt, on the same joints,
 // so the gait and the skinning are the man's. A narrow waist under banded ribs, thin limbs with
 // straight shins (a curve down them read as a bowed leg) over a long narrow foot, the neck closed
 // under a skull of its own (CREST).
@@ -372,7 +372,7 @@ export const ARM_X = remake(
 // The arm's top closing in under the deltoid's ball, toward the hole it starts from (ARM_HOLE).
 ARM_X.rings.splice(1, 0, [...ARM_CAP, JACKET]);
 /**
- * The exponent of the xenomorph's dome's sections (dome.ts) and of its face's (head.ts), 2 an
+ * The exponent of the xeno's dome's sections (dome.ts) and of its face's (head.ts), 2 an
  * ellipse: over it, a flatter top and fuller corners (the user, 2026-11-24: flatten the top a
  * little, no egg). 2026-12-08, the user: head reshaped after a reference sculpt; the dome is a
  * rigid piece of its own (dome() in xeno/dome.ts), no longer a loft of the skin.
@@ -392,7 +392,7 @@ export const HEAD_K = 1.52 * HEAD_SHRINK;
 export const HEAD_X = 0.78;
 
 /**
- * The xenomorph's armpit blend, the trunk's skin shared with the arm: [where the arm's side starts
+ * The xeno's armpit blend, the trunk's skin shared with the arm: [where the arm's side starts
  * across, metres; how fast it falls off toward the front, per metre of depth; toward the back; how
  * wide the blend is]. The human's is [0.19, 1.2, 1.2, 0.13]. Wider (the user, 2026-11-15: a fold in
  * front of the armpit as its arms reach forward), round its narrower shoulders. Then cut off at the
@@ -402,7 +402,7 @@ export const HEAD_X = 0.78;
  */
 export const PIT_X = [0.175, 6, 0.6, 0.22];
 
-/** How high the xenomorph's hip bones rise at their outer ends, metres. */
+/** How high the xeno's hip bones rise at their outer ends, metres. */
 export const WING = 0.05;
 /** How deep the front of its pelvis is sunk in at the middle, metres. */
 export const BOWL = 0.05;

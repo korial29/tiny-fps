@@ -33,7 +33,7 @@ export type Cam =
   | { portrait: true };
 /**
  * A bomb in flight before the camera (Cam's `fly`), and PlayerState fields set `then[0]` seconds
- * after the reset (`then`). `see`: a vision on, the xenomorph's ('xeno') or the Hunter's mode (1, 2),
+ * after the reset (`then`). `see`: a vision on, the xeno's ('xeno') or the Hunter's mode (1, 2),
  * the scene's foe its prey. `fx`: effects set off in a `zap` scene, each [seconds after the reset,
  * 'smoke' (a ninja's smoke bomb's cloud) or 'boom' (a rocket's explosion), where in the map].
  */
@@ -109,7 +109,7 @@ export type Config = {
   kind?: 'crawler' | 'zombie';
   /** A crawler latched on the runner's face from the reset (survival/crawler/grip.ts), its 2 s lock running. */
   latch?: boolean;
-  /** A xenomorph feasting on the runner from the reset, beside him on his right: its glory kill's lock running. */
+  /** A xeno feasting on the runner from the reset, beside him on his right: its glory kill's lock running. */
   feast?: boolean;
   /**
    * The runner down from the reset, his body taken by a crawler: at ZOMBIE_RISE seconds it is the

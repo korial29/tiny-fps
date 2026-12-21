@@ -67,7 +67,7 @@ const helmetsOf = (map?: string) => ({
 
 /**
  * The class keys a person may pick on the map in the mode, the default first. An unknown map is
- * Highline. In survival the xenomorph is the bots' alone.
+ * Highline. In survival the xeno is the bots' alone.
  */
 export const classesFor = (map?: string, mode?: GameMode): ClassKey[] =>
   rolesOf(helmetsOf(map))

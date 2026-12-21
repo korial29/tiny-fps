@@ -31,7 +31,7 @@ export const gap = (b: Brush, x: number, z: number): [dx: number, dz: number] =>
  * A centre inside a footprint (it never gets there by walking, see below) leaves by the nearest
  * side. Returns the whole push, for the caller to take the speed into the wall away.
  *
- * Tunnelling is impossible: a step is at most the xenomorph's dash, DASH_SPEED * XENO_DASH / TICK_HZ
+ * Tunnelling is impossible: a step is at most the xeno's dash, DASH_SPEED * XENO_DASH / TICK_HZ
  * = 0.37 m (a man's 0.27), and each push leaves
  * the centre at least PLAYER_R = 0.4 m from the footprint of every box it started beside, so a
  * step of that size cannot bring the centre across one, however thin. The candidates come from

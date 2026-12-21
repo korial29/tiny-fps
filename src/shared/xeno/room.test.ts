@@ -32,7 +32,7 @@ import type { Conn, Input, PlayerState } from '../types';
 import { build } from '../world';
 import { XENO, EAST, WEST, at, box, pit } from '../../../test/xeno';
 
-describe('the xenomorph in a room', () => {
+describe('the xeno in a room', () => {
   type Pl = {
     info: { name: string; id: number; team: number };
     state: PlayerState;
@@ -65,7 +65,7 @@ describe('the xenomorph in a room', () => {
     Object.assign(b, { x: 20, y: 10, z: 50, yaw: Math.PI, pitch: 0, mode: MODE.GROUND, stun: 0 });
   };
 
-  it('never takes a vehicle: E by a rover seats a marine, not the xenomorph (the user, 2026-11-17)', () => {
+  it('never takes a vehicle: E by a rover seats a marine, not the xeno (the user, 2026-11-17)', () => {
     const [sx, sy, sz] = ROOFTOPS.teams[0].spawns[0];
     const r = new Room({}, { ...ROOFTOPS, rovers: [[sx + 3, sy, sz, 0]] });
     const conns = [ROLE.XENO, ROLE.MARINE].map((role, k) => {
@@ -110,7 +110,7 @@ describe('the xenomorph in a room', () => {
   });
 
   it('strikes with its tail as hard as it charged, never a kill on a fresh marine; the spin all round it', () => {
-    // The user, 2026-11-16, after Aliens versus Predator: let go at once it takes little, a full
+    // The user, 2026-11-16: let go at once it takes little, a full
     // charge much, and none of it puts a marine with full health down.
     const lost = (charge: number, armor = 0) => {
       const r = room(ROLE.XENO, ROLE.MARINE);
@@ -153,7 +153,7 @@ describe('the xenomorph in a room', () => {
     expect(Math.max(TAILS[STING.SPIN].hp, TAILS[STING.LEAP].hp)).toBeLessThan(HP_MAX);
   });
 
-  it('burns who strikes it with a blade or a fist with its acid, not another xenomorph', () => {
+  it('burns who strikes it with a blade or a fist with its acid, not another xeno', () => {
     const { inner, ps } = room(ROLE.MARINE, ROLE.XENO, ROLE.XENO);
     const [m, x] = ps;
     face(m.state, x.state);

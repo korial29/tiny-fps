@@ -118,7 +118,7 @@ export const HUD_CSS =
   // The Hunter's V: a key cap before the view's name; blinking while the view is the plain one, to
   // tell the player the view can change (the user, 2026-11-23).
   `i.hv kbd{display:inline-block;font:inherit;margin-right:10px;padding:5px 9px;border:1px solid #a4ffcf;border-radius:4px;color:#00130d;background:#a4ffcf}i.hv.idle{animation:blink .5s steps(2) infinite alternate}` +
-  // The Hunter's shoulder cannon: Predator-like red brackets close around one target, then lock.
+  // The Hunter's shoulder cannon: red brackets close around one target, then lock.
   `i.hl{z-index:2;width:0;height:0;color:#ff3029;filter:drop-shadow(0 0 4px #f21);transition:filter .12s}` +
   // The three sides of a triangle round the foe (the user, 2026-11-23), each a bar 14 px from his
   // centre, 3 px thick and mitred at 60 degrees so the three meet in clean corners: 2 × 17 × tan 60

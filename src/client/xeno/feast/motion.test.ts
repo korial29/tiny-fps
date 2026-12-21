@@ -88,7 +88,7 @@ describe('the killer’s motion in an execution', () => {
   });
 });
 
-describe('the xenomorph after its kill', () => {
+describe('the xeno after its kill', () => {
   let kill: Frame[];
   const LAND = GLORY_TICKS + 30;
   beforeAll(() => {

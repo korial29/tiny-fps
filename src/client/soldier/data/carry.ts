@@ -156,7 +156,7 @@ export const CARRY = [-0.02, -0.5, 0.26, 0, 0.45, 0.89];
 export const OFF_HAND = 0.26;
 /**
  * The Hunter's guard, as CARRY: the claw higher and further ahead than a katana's grip, a
- * predator's (the user, 2026-11-24: more aggressive), its blades rising toward a foe.
+ * hunter's (the user, 2026-11-24: more aggressive), its blades rising toward a foe.
  */
 export const HUNT = [0, -0.36, 0.42, 0, 0.6, 0.8];
 /** How far the Hunter's trunk bends forward over his guard, radians (none through a cut). */

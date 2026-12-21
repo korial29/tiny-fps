@@ -28,7 +28,7 @@ import { grab } from './ledge';
 import { onGround, air } from './ground';
 
 /**
- * A body that sank (walked out along the bed, fell in, or the xenomorph climbed down a wall into
+ * A body that sank (walked out along the bed, fell in, or the xeno climbed down a wall into
  * it) more than the margin under the swimming level starts to swim, put back on the level at once. The margin is above the one fly() takes
  * for a floor, so a swimmer over a bed that rises to the level lands and does not turn back.
  */
@@ -91,7 +91,7 @@ export const swim = (p: PlayerState, w: World, c: Ctl): void => {
     enter(p, MODE.CLIMB);
     return;
   }
-  // The xenomorph takes hold of a wall too high to pull itself onto, as it does from a floor
+  // The xeno takes hold of a wall too high to pull itself onto, as it does from a floor
   // (clingTo: forward and the sprint held), and climbs out up it (the user, 2026-12-06: the rocks
   // of the power-ups were out of its reach from the water).
   if (p.y >= top - 0.3 && clingTo(p, w, c, speed)) {
@@ -170,7 +170,7 @@ export const free = (p: PlayerState, w: World, c: Ctl): void => {
       p.wall = SIDE.NONE;
       const tuck = (p.tuck ?? 0) > 0;
       p.tuck = 0;
-      // The xenomorph never rolls nor slides and takes a big drop on its feet at once (the user,
+      // The xeno never rolls nor slides and takes a big drop on its feet at once (the user,
       // 2026-12-09): it lands as from a small one.
       if (!c.kit.xeno && big(hit, w, c.kit.jump)) {
         // A big drop: rolled out with crouch pressed in time, the speed kept up to the sprint's and

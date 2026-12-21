@@ -1,4 +1,4 @@
-// The trunk's skin under the xenomorph's ribs (ribs() in body.ts): where a rib's point lies on
+// The trunk's skin under the xeno's ribs (ribs() in body.ts): where a rib's point lies on
 // it, so the ribs wrap tight round the body as a carapace instead of standing off it.
 import type { Vec3 } from '../mesh';
 import { TRUNK_X } from '../skin/xeno';

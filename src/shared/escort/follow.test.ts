@@ -44,7 +44,7 @@ describe('the escort on the way', () => {
     const caught: number[] = [];
     let [lx, lz] = [owner.state.x, owner.state.z];
     for (let t = 0; t < SECONDS * TICK_HZ; t++) {
-      // No wave gets in the way: the xenomorphs are put down as they come.
+      // No wave gets in the way: the xenos are put down as they come.
       room
         .players()
         .filter(p => p.info.team === XENOS && !p.state.down)

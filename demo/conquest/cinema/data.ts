@@ -179,7 +179,7 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
       },
     },
   ],
-  // The xenomorphs run (the user, 2026-12-21: "les xeno courent"), quick and none in step, the near
+  // The xenos run (the user, 2026-12-21: "les xeno courent"), quick and none in step, the near
   // one a heavier stride; our flag waves and the two on the wall fire down into them.
   'briefing-raid': [
     { who: 'banner', run: { rate: 5.2, from: 0 } },
@@ -281,7 +281,7 @@ export const DRIFT = { poses: 0.35, period: 7.3 } as const;
 export const KEEP: Readonly<Record<string, number>> = { 'briefing-assault': 330 };
 
 /**
- * Pictures zoomed from their top left corner, with no pan: the raid's near xenomorph has its tail at
+ * Pictures zoomed from their top left corner, with no pan: the raid's near xeno has its tail at
  * the left edge and our flag flies at the top, both cut by the usual pan (2026-12-21).
  */
 export const CORNER: ReadonlySet<string> = new Set(['briefing-raid']);

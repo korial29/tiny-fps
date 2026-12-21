@@ -60,7 +60,7 @@ export const faceDist = (
 /**
  * The gap between the cylinder and a wall on `side` that covers the body from the knees to the
  * head and is within WALL_REACH (the nearest one), or undefined when there is none. Never a bound
- * (Brush.sheer: nobody runs along it). With `grip`, only a wall the xenomorph can hold: never a
+ * (Brush.sheer: nobody runs along it). With `grip`, only a wall the xeno can hold: never a
  * `slick` one.
  */
 export const wallGap = (p: Pos, w: World, side: number, grip = false): number | undefined => {
@@ -249,7 +249,7 @@ interface Hold {
 }
 
 /**
- * The wall on `side` the xenomorph can hold: faces within WALL_REACH that rise CLING_HOLD over its
+ * The wall on `side` the xeno can hold: faces within WALL_REACH that rise CLING_HOLD over its
  * feet and start under its head, none `slick` nor `sheer` (the user, 2026-12-06: on Landfall it
  * climbed the forest's 40 m solid and walked over the trees); undefined when there is none.
  */

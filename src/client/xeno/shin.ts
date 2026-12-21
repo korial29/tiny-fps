@@ -1,4 +1,4 @@
-// The xenomorph's shin pieces that lie on the leg's skin (LEG_SECTIONS, the loft of LEG_X): its
+// The xeno's shin pieces that lie on the leg's skin (LEG_SECTIONS, the loft of LEG_X): its
 // heel's cord and its tendons, and the striated tube down its front.
 import { CHITIN_X } from './data/common';
 import type { Vec3 } from '../mesh';

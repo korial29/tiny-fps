@@ -25,7 +25,7 @@ export const EYE_LEAP: Clip = {
   ease: [0, OUT, BACK, SMOOTH],
 };
 /**
- * A wall jump's eye over the jump's (the user, 2026-12-08: Mirror's Edge's), for a wall on the
+ * A wall jump's eye over the jump's (the user, 2026-12-08), for a wall on the
  * right (mirrored for the left): the look's pitch, its roll away from the wall, which takes the
  * wall-run's lean past level a little as it unwinds, and its yaw toward the way the kick throws
  * the body; all back to nothing. The view's offset only: the aim stays.
@@ -45,7 +45,7 @@ export const EYE_KICK: Clip = {
 export const EYE_REACH = [-0.035, 0, 0, 0];
 
 /**
- * The roll out of a big drop (MODE.ROLL, the user, 2026-12-08: Mirror's Edge's), seconds from the
+ * The roll out of a big drop (MODE.ROLL, the user, 2026-12-08), seconds from the
  * floor: the spin's share of a whole forward turn (0 to 1, played as a pitch of -2π, which the
  * body's tumble follows too: gait/land.ts), the look's pitch over it (down at the hands' plant,
  * then level), its roll toward the shoulder it goes over (a diagonal, never more) and the eye's

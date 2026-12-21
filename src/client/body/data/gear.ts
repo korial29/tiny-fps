@@ -1,8 +1,8 @@
-// The glove's gear and the xenomorph's sinews as numbers (gear.ts builds them): metres in the
+// The glove's gear and the xeno's sinews as numbers (gear.ts builds them): metres in the
 // hand's space (x toward the thumb, y the back, z toward the fingers) unless said.
 
 /**
- * The xenomorph's sinews: how far over the back of the hand they lie; how far along the finger's
+ * The xeno's sinews: how far over the back of the hand they lie; how far along the finger's
  * first bone their two last points are and how high on it (of its half thickness); where along the
  * hand their points back to the wrist are; and how much they are drawn in toward its middle there.
  */

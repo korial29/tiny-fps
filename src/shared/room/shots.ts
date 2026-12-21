@@ -243,7 +243,7 @@ export const shooting = {
     if (by) {
       by.state.hits = (by.state.hits + 1) & 255;
     }
-    // A xenomorph a shot puts down loses the limb it hit, burst (burstOf()). A Hunter's pistol
+    // A xeno a shot puts down loses the limb it hit, burst (burstOf()). A Hunter's pistol
     // (`rips`) takes them all and the head (shred(), the user 2026-11-29); his disc does not. An
     // arrow or a harpoon severs the head or the limb it hit, nothing at the torso, on any class
     // (pieceOf(), the user 2026-12-10: the harpoon shredded before).

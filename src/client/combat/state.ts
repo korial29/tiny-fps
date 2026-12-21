@@ -61,7 +61,7 @@ export interface CombatState {
   tracer: CombatTracer;
   ctl: { pitch: number };
   balls: CombatBalls;
-  /** Whether a player is a xenomorph. */
+  /** Whether a player is a xeno. */
   beast: (id: number) => boolean;
   /** Whether a player fires the Hunter's harpoon rather than a plasma ball. */
   hunter: (id: number) => boolean;
@@ -100,7 +100,7 @@ export interface CombatState {
   cuts: number[];
   /** Each other player's charge at the last frame: the strength of his next shot. */
   charges: Map<number, number>;
-  /** Each other player's dash timer at the last frame: a xenomorph's dash is heard as it goes up. */
+  /** Each other player's dash timer at the last frame: a xeno's dash is heard as it goes up. */
   dashed: Map<number, number>;
   /** The own rail gun's hum, its bolt's growl (BUZZ) and snarl, started when it is first in hand. */
   hum: Loop | undefined;

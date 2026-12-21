@@ -1,4 +1,4 @@
-// The xenomorph's tail and its lashes as numbers (tail.ts builds and plays them).
+// The xeno's tail and its lashes as numbers (tail.ts builds and plays them).
 import { STING } from '../../../shared/constants/health';
 import type { Lash } from '../tail';
 
@@ -18,7 +18,7 @@ export const HOOKED: Lash = [0, 0, 0, 0, 1, 0, 0, 0];
 
 /**
  * By the cut (STING): the pose the tail is poised in, then the one it is driven to. The stab and
- * the sweeps after Aliens versus Predator's first person (the user, 2026-11-16): poised up on its
+ * the sweeps from the first person (the user, 2026-11-16): poised up on its
  * side of the view, in sight from the click (the user, 2026-11-16: it answered late, round the hip),
  * driven into the view, curling in to the middle; the lash and the leap poised over the right
  * shoulder, in the top of the view, down from above.

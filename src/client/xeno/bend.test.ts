@@ -69,7 +69,7 @@ const PERMS = [
   [2, 1, 0],
 ];
 
-describe('the xenomorph’s tail bent by the shader', () => {
+describe('the xeno’s tail bent by the shader', () => {
   const s = solve(rest([1, 2, 3], 0.7));
   const hue = [0.9, 0.2, 0.1];
 

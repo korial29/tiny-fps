@@ -49,7 +49,7 @@ export const CLOSE = 1.3;
 export const DUCK_GAP = 60;
 /** Ticks without a metre of progress before a point close by counts as reached, and before a new way. */
 export const STUCK_JUMP = 45;
-/** Ticks a xenomorph pushes into a wall at its foot for a hold before the climb has failed. */
+/** Ticks a xeno pushes into a wall at its foot for a hold before the climb has failed. */
 export const CLIMB_TRY = 30;
 /** Ticks a swimmer swims at a top it climbs out onto (nav/swim.ts: the climb out takes fewer) before it has failed. */
 export const SWIM_TRY = 240;
@@ -135,7 +135,7 @@ export const KEEP = 5;
 /** Times MEND a bot keeps going for the pack it went for (mend()): its way there may lead away first. */
 export const MEND_KEEP = 2;
 /**
- * Metres a xenomorph goes out of its way to a power-up there now (Landfall's spires; the user,
+ * Metres a xeno goes out of its way to a power-up there now (Landfall's spires; the user,
  * 2026-12-06): it swims to the rock and climbs it, where a man has the columns' jumps to make.
  */
 export const BOON = 45;

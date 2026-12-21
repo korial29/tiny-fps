@@ -312,7 +312,7 @@ describe('the racks each class sees', () => {
   const at: Vec3 = [4, 3, 8];
   const all = (set: RackSet) => drawn(out => racks(out, [at], [at], 0, [at], [at], undefined, set));
 
-  it('gives the marine the standard weapons, the Hunter and the ninja their own and the xenomorph none', () => {
+  it('gives the marine the standard weapons, the Hunter and the ninja their own and the xeno none', () => {
     expect(rackSetOf(KITS[ROLE.MARINE])).toBe('gear');
     expect(rackSetOf(KITS[ROLE.ASTRONAUT])).toBe('gear');
     expect(rackSetOf(KITS[ROLE.NINJA])).toBe('ninja');
@@ -342,7 +342,7 @@ describe('the racks each class sees', () => {
     expect(rocket('hunter')).not.toEqual(rocket('gear'));
   });
 
-  it('draws nothing for the xenomorph', () => {
+  it('draws nothing for the xeno', () => {
     expect(all('none')).toEqual([]);
     expect(all('gear').length).toBeGreaterThan(0);
   });
@@ -383,7 +383,7 @@ describe('ammo packs and rail cells per class', () => {
   const pack = (set?: RackSet) => (out: number[]) => cell(out, [4, 3, 8], 0, set);
   const rail = (set?: RackSet) => (out: number[]) => battery(out, [4, 3, 8], 0, set);
 
-  it('draw nothing for the xenomorph', () => {
+  it('draw nothing for the xeno', () => {
     expect(drawn(pack('none'))).toEqual([]);
     expect(drawn(rail('none'))).toEqual([]);
   });

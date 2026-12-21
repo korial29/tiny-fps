@@ -1,4 +1,4 @@
-// The pool of acid under a fallen xenomorph in survival (POOL_R in shared/survival/acid.ts, where it
+// The pool of acid under a fallen xeno in survival (POOL_R in shared/survival/acid.ts, where it
 // burns): a flat blob on the floor where it fell, spreading out over POOL_GROW seconds, glowing
 // a sickly yellow green at its middle, darker at its ragged rim. No DOM, no GL.
 import { POOL_R } from '../../shared/survival/acid';
@@ -6,7 +6,7 @@ import type { PlayerState } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 
-/** The burst of acid out of a xenomorph as it falls: from that height (metres), its drops and their speed (m/s). */
+/** The burst of acid out of a xeno as it falls: from that height (metres), its drops and their speed (m/s). */
 export const [SPLASH_AT, SPLASH_DROPS, SPLASH_SPEED] = [0.9, 36, 4];
 /** Seconds a pool takes to spread to its full size. */
 export const POOL_GROW = 1.2;

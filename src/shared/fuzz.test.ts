@@ -108,7 +108,7 @@ describe('random play on ROOFTOPS, with obstacles to vault', () => {
       }
     }
     // The run went through every mode and every event, or it proves little.
-    // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xenomorph's, SWIM
+    // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xeno's, SWIM
     // Landfall's sea, TOW and DANGLE the ninja's chain.
     const off: number[] = [MODE.RIDE, MODE.CLING, MODE.SWIM, MODE.TOW, MODE.DANGLE];
     expect([...seen].sort()).toEqual(

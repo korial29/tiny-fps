@@ -57,7 +57,7 @@ const gallop = () => {
 };
 
 // 2026-12-13, the user: "create a coherent belly with muscles", no ribs on it.
-describe('the xenomorph’s abs and obliques', () => {
+describe('the xeno’s abs and obliques', () => {
   beforeAll(load);
 
   it('is one sheet at every level of detail but far', () => {

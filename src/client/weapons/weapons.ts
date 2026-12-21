@@ -77,7 +77,7 @@ export const weapons = {
   // A map's space suits dressed at the renderer's warm-up (render/shots.ts warmSteps()).
   suits,
   warmHunter,
-  // The xenomorph's hands at every step of their curl, at the renderer's warm-up (render/shots.ts).
+  // The xeno's hands at every step of their curl, at the renderer's warm-up (render/shots.ts).
   warmXenoHands,
   // Landfall's dead: the bunker's man, skinned and gloved on his solved skeleton
   // (bunker/corpse.ts), and the airliner's pilot (hulk/pilot.ts, createRunner and soldier above);

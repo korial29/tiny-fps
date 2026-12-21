@@ -1,6 +1,6 @@
 import { XENO_SWIM } from '../../../shared/constants/health';
 import type { Wave } from './wave';
-// The xenomorph's swim as numbers (swim.ts and wave.ts play it): metres, seconds and radians unless said.
+// The xeno's swim as numbers (swim.ts and wave.ts play it): metres, seconds and radians unless said.
 
 /**
  * The trunk's tilt from upright, radians: swimming, near flat on the water (its head a little up),
@@ -38,7 +38,7 @@ export const LENGTH = 0.8;
 /** The bend's amplitude, radians, at the head and the share it grows by to the tip (squared along). */
 export const [NOSE, GROW] = [0.07, 1.1];
 
-/** The xenomorph's top swimming speed, m/s, that the wave is scaled to: faster than a man's SWIM_SPEED. */
+/** The xeno's top swimming speed, m/s, that the wave is scaled to: faster than a man's SWIM_SPEED. */
 export const TOP = XENO_SWIM;
 
 /** Waves per second: treading water, and at TOP (about 0.6 of a body length gained per wave, an eel's). */

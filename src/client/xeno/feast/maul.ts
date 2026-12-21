@@ -1,4 +1,4 @@
-// The xenomorph as an animal in its glory kill, laid over seize(), chew() and crouch(): its back coils
+// The xeno as an animal in its glory kill, laid over seize(), chew() and crouch(): its back coils
 // and whips, its weight goes from one gripping foot to the other, its claws slip and dig in again, its
 // tail swings against all of it. After the kill it lands, and stays over him, still but for its breath.
 import { basis, mix } from '../../mesh';
@@ -36,7 +36,7 @@ const HOLDS: [number, number, number][] = [
   [J.THIGH_R, J.THIGH_L, J.SHIN_L],
 ];
 
-/** The xenomorph's `pose` `e` ticks into the kill and on past it, the share `w` of it; `him`: its prey's joints as last drawn. */
+/** The xeno's `pose` `e` ticks into the kill and on past it, the share `w` of it; `him`: its prey's joints as last drawn. */
 export const maul = (pose: Pose, e: number, v: number, w: number, him?: Vec3[]): Pose => {
   if (w <= 0 || e <= BACK[0][0] - 4 || e >= END) {
     return pose;

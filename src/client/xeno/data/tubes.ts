@@ -1,4 +1,4 @@
-// The xenomorph's dorsal tubes as numbers (tubes.ts builds them).
+// The xeno's dorsal tubes as numbers (tubes.ts builds them).
 import type { Vec3 } from '../../mesh';
 
 /**

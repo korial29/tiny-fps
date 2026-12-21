@@ -13,7 +13,7 @@ import type { Shape, Trunk } from './types';
  * (the shoulders' side, the pelvis' half), then each limb, both sides of a mirrored one. The head
  * goes on from the trunk's last row, so its rows are returned.
  */
-/** The man's armpit blend, as the xenomorph's PIT_X. */
+/** The man's armpit blend, as the xeno's PIT_X. */
 const PIT = [0.19, 1.2, 1.2, 0.13];
 
 export const lofts = (s: Shape): Trunk => {
@@ -52,7 +52,7 @@ export const lofts = (s: Shape): Trunk => {
         : lod && L === AR
           ? [
               ...L.rings.filter(r => r[0] > 0.96 && (holed || r[0] != ARM_CAP[0])),
-              // The xenomorph's wrist flat and tapered into its hand (WRIST_X), not a ball.
+              // The xeno's wrist flat and tapered into its hand (WRIST_X), not a ball.
               ...(xeno
                 ? WRIST_X.map(r => [...r, GLOVE])
                 : [[0.95, 0.222, 0, 0.035, 0.036, 2.6, GLOVE], CUFF]),
@@ -63,7 +63,7 @@ export const lofts = (s: Shape): Trunk => {
             : L.far.map(i => L.rings[i]);
     // Close, the trunk's rings doubled; the eye's arms' too.
     // Not the eye's trunk: doubled, its rings would come in front of the near plane.
-    // The xenomorph's legs and arms, their rings doubled near and close: a smooth outline.
+    // The xeno's legs and arms, their rings doubled near and close: a smooth outline.
     const rings =
       (lod == 3 && L === TR) || arm || (xeno && lod && (L === LG || L === AR))
         ? finer(base, arm || L === LG || L === AR, holed && L === AR)
@@ -107,7 +107,7 @@ export const lofts = (s: Shape): Trunk => {
               clamp((y - SPLIT + 0.03) / 0.04)
             : 0;
         // The ninja's armpit goes up with his arm (PIT_FLOOR): not the marine's, whose plates are cut
-        // along the armhole under it, nor the xenomorph's, whose opening is its own (ARM_ROOT).
+        // along the armhole under it, nor the xeno's, whose opening is its own (ARM_ROOT).
         const F = PIT_FLOOR;
         const floor =
           L === TR && s.pit && y <= SPLIT + F.over
@@ -117,7 +117,7 @@ export const lofts = (s: Shape): Trunk => {
               ease((y - SPLIT + F.drop) / F.drop)
             : 0;
         const q = Math.max(lift, floor);
-        // The xenomorph's collarbone carries the arm's opening too (2026-12-10): on the chest, the
+        // The xeno's collarbone carries the arm's opening too (2026-12-10): on the chest, the
         // opening stayed behind when the shoulders rolled forward and shrugged (STAND_PROTRACT), and
         // the cap over it stood out as a shelf over the arm hanging ahead of it.
         const k =
@@ -183,7 +183,7 @@ export const lofts = (s: Shape): Trunk => {
                 ? lod == 2
                   ? 2.6
                   : 1.9 + 0.1 * clamp((at - SPLIT) / 0.07)
-                : // The shoe's square; the xenomorph's ankle round.
+                : // The shoe's square; the xeno's ankle round.
                   (L.e ?? 2) * (L === LEG && at < 0.12 ? 2 : 1);
             // The back widens over the 12 cm under the armpits toward the shoulders' ring, whose
             // vertices it takes at the split: no ridge across the shoulder blades. The chest does
@@ -196,7 +196,7 @@ export const lofts = (s: Shape): Trunk => {
                     clamp((Math.abs(Math.cos(q)) - 0.83) / 0.03)
                 : 1;
             const k = L.bulge?.(at, q, n) ?? 1;
-            // The xenomorph's torso at the split, whose sides are the inside of each arm's
+            // The xeno's torso at the split, whose sides are the inside of each arm's
             // opening: the inner half of the arm's own section round its root (ARM_ROOT), not the
             // trunk's whole side, or the arm's first strip webbed it to the chest (pass 20g).
             // The shoulders' ring there makes the outside of the opening, its front and back

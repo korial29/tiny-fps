@@ -11,7 +11,7 @@ import { kit } from '../../classes/kit';
 import type { Baked } from '../../xeno/back';
 
 /**
- * The skin's mesh at a level of detail, the xenomorph's or the runner's: each stage pushes into
+ * The skin's mesh at a level of detail, the xeno's or the runner's: each stage pushes into
  * one context made here, in this order; the stages that read what an earlier one left take it
  * as an argument (the trunk's rows, the vertices' neighbours).
  */
@@ -26,7 +26,7 @@ export const shape = (lod: number, xeno = false, pit = false): Skin => {
   const o = occlusion(s);
   const m = channels(s, near);
   const r = shoulders(s, near);
-  // The xenomorph's spine down its back and the pipes up its neck (backOf() in xeno.ts), and its
+  // The xeno's spine down its back and the pipes up its neck (backOf() in xeno.ts), and its
   // ankles' arches (ankleOf() in xeno/ankle.ts), each on its leg: baked in, so the shader poses
   // them with the rest of it. In the open: no shade.
   let shade = o;

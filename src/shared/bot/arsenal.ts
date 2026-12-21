@@ -284,7 +284,7 @@ export const launcher = (volley: number): Arm => ({
   pull: ({ p, ready }) => (ready && (p.tubes ?? 0) < volley ? FIRE : 0),
 });
 
-/** Bare hands: the xenomorph's claws, and the marine's fists when he has nothing else. */
+/** Bare hands: the xeno's claws, and the marine's fists when he has nothing else. */
 const punch = (keys: number): Arm => ({
   keys,
   near: 0,

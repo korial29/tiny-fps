@@ -1,4 +1,4 @@
-// Test helper: the xenomorph tests' pit, its walk on the ground and the player placed in it.
+// Test helper: the xeno tests' pit, its walk on the ground and the player placed in it.
 import { KITS, ROLE } from '../src/shared/kit';
 import { STILL, move } from '../src/shared/physics';
 import { TEX } from '../src/shared/types';

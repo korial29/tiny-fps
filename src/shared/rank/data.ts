@@ -56,7 +56,7 @@ export const XP = {
 
 /**
  * The rank at which each weapon of a class is given (the user, 2026-12-16). The astronaut is the
- * marine's class on the moon; the xenomorph has his claws alone and nothing to unlock. The keys
+ * marine's class on the moon; the xeno has his claws alone and nothing to unlock. The keys
  * name the weapon; rank/index.ts says which PlayerState fields carry it.
  * The marine's katana, which took a rack of its own before, comes at rank 3 (the user,
  * 2026-12-16).

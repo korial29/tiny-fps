@@ -167,7 +167,7 @@ export const classes = {
     partsOf,
     straightOf,
     tail,
-    // Posed each frame: the xenomorph's gallop and swim, and its glory kill (feast/). Its view on a
+    // Posed each frame: the xeno's gallop and swim, and its glory kill (feast/). Its view on a
     // wall (crawl.ts) is play/'s, and stays in the entry.
     breathing,
     chew,

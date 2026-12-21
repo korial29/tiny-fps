@@ -38,7 +38,7 @@ export interface PartsDeps {
 export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: PartsDeps) => {
   const fx = createEffects();
   const announcer = createAnnouncer();
-  /** Whether a player of the roster is a xenomorph: its own sounds (foley, combat, taunts). */
+  /** Whether a player of the roster is a xeno: its own sounds (foley, combat, taunts). */
   const beast = (id: number) =>
     roleOf(roster().find(p => p.id == id)?.role, world.def) == ROLE.XENO;
   /** Whether a player fires the Hunter's harpoon. */

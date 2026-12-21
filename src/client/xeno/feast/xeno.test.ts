@@ -7,7 +7,7 @@ import type { Vec3 } from '../../mesh';
 import { JOINT as J, rest, solve, turn } from '../../rig';
 import { dist, PREY, xeno } from './testing';
 
-describe('the xenomorph on its prey (mounted())', () => {
+describe('the xeno on its prey (mounted())', () => {
   it('stays on its feet through its dash, leaps after it and is on him for the bite', () => {
     const at = (e: number) => mounted(GLORY_TICKS - e);
     expect(at(0)).toBe(0);
@@ -59,7 +59,7 @@ describe('clutched()', () => {
     const p = rest([0, 0, -1], 2);
     const before = solve(p);
     const q = clutched(p, [0, 0, 0], 1);
-    // Facing the xenomorph along +z.
+    // Facing the xeno along +z.
     expect(Math.sin(q.yaw)).toBeCloseTo(0, 6);
     expect(Math.cos(q.yaw)).toBeCloseTo(-1, 6);
     const s = solve(q);

@@ -1,4 +1,4 @@
-// The xenomorph bot's ambush (the user, 2026-12-02: climbing for its goal, and for tactics too).
+// The xeno bot's ambush (the user, 2026-12-02: climbing for its goal, and for tactics too).
 // An enemy comes its way: it makes for a wall near by that its mesh climbs (nav.ts's climbs), goes
 // up it PERCH metres and waits there, still, watching him. When he passes within LEAP under it, it
 // leaps off the wall at him and, in the air, dashes into him: a pounce (tackle.ts), its claws

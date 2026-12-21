@@ -72,7 +72,7 @@ export const fly = (
 
 /**
  * A step along its speed, through the boxes and bodies as fly() takes it, with no gravity and no
- * control: the xenomorph's dash to its glory kill's prey (gun.ts).
+ * control: the xeno's dash to its glory kill's prey (gun.ts).
  */
 export const coast = (p: PlayerState, w: World, bodies: readonly Body[]): void => {
   fly(p, w, heightOf(p), 0, false, bodies);

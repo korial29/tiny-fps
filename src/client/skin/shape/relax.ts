@@ -21,7 +21,7 @@ export const armpits = (s: Shape, { hole }: Trunk) => {
   }
   const pull = Array.from({ length: w.length }, (_, k) => {
     const [ax, y] = [Math.abs(v[k * 6]), v[k * 6 + 1]];
-    // The xenomorph's: a taller region round its narrower shoulders, near too (the user,
+    // The xeno's: a taller region round its narrower shoulders, near too (the user,
     // 2026-11-15: the joint of the shoulder and the arm still odd).
     return xeno
       ? soft((0.11 - Math.abs(y - SPLIT + 0.005)) / 0.05) *

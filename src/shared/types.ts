@@ -140,7 +140,7 @@ export const LIMB = {
   ARM_R: 3,
   LEG_L: 4,
   LEG_R: 5,
-  /** The head a xenomorph's glory kill ate (GLORY_HP): gone, not thrown. */
+  /** The head a xeno's glory kill ate (GLORY_HP): gone, not thrown. */
   EATEN: 6,
   /** The head the fists' glory kill burst with its punch down (EXEC): gone in blood, not thrown. */
   BURST: 7,
@@ -171,7 +171,7 @@ export const MODE = {
   CROUCH: 6,
   /** Seated in a rover (rover.ts): the body follows the seat, move() leaves it there. */
   RIDE: 7,
-  /** The xenomorph on a wall (`wall` the side): it climbs, goes down and along it with no gravity. */
+  /** The xeno on a wall (`wall` the side): it climbs, goes down and along it with no gravity. */
   CLING: 8,
   /** Swimming (WorldDef.water): afloat on the surface, slow, unarmed. */
   SWIM: 9,
@@ -186,7 +186,7 @@ export const MODE = {
   /** A big drop taken on the feet: the speed cut (HARD_KEEP), a stagger at a walk, no jump or dash, for HARD_TICKS. */
   HARD: 13,
   /**
-   * A vault over a low obstacle while running (the user, 2026-12-08: Mirror's Edge's, automatic):
+   * A vault over a low obstacle while running (the user, 2026-12-08: automatic):
    * the hands on its top (`edge` its height, `wall` the SIDE it is on), the speed kept, then down
    * beyond it, or onto it when it is deep (physics/vault.ts).
    */
@@ -711,7 +711,7 @@ export interface Rules {
    * The class (a ROLE number) the room's bots play, for the solo conquest (the user, 2026-12-16).
    * `mates`: a bot that joins a team with a human on it (survival: the humans' side). `foes`: the
    * classes, taken in turn by the bot's name, of a bot on a team with no human and of every bot in
-   * deathmatch (mercenaries or rebels of several factions). Survival's xenomorphs keep theirs. A
+   * deathmatch (mercenaries or rebels of several factions). Survival's xenos keep theirs. A
    * missing field leaves that choice as it was (even classes in capture the flag, by name
    * elsewhere); the class still goes through the map's roleOf() fallback.
    */
@@ -720,7 +720,7 @@ export interface Rules {
    * The bots' ranks around the human's, for the solo conquest (the user, 2026-12-18): a bot takes
    * the lead human's rank plus these offsets in turn, counted apart on each side (bots with a human
    * on their team, the others), so both teams get the same ranks. Clamped to 1..RANK_MAX. Absent, a
-   * bot's rank comes from its skill (botRank()). Survival's xenomorphs keep theirs.
+   * bot's rank comes from its skill (botRank()). Survival's xenos keep theirs.
    */
   botRankSpread?: readonly number[];
   /**

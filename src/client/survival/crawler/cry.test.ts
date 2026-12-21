@@ -118,7 +118,7 @@ describe('a crawler’s leap cry', () => {
     expect(leapt(was, { ...up, lock: 100 })).toBe(false);
   });
 
-  it('is no xenomorph’s nor a zombie’s, and none for one first seen in the air', () => {
+  it('is no xeno’s nor a zombie’s, and none for one first seen in the air', () => {
     const play = vi.fn();
     const cries = createLeapCries({ play });
     const was = player({ id: 1, mode: MODE.GROUND });

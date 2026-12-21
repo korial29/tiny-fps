@@ -37,7 +37,7 @@ const swimFor = (o: Partial<PlayerState>, secs: number) => {
   return s;
 };
 
-describe('the xenomorph swimming', () => {
+describe('the xeno swimming', () => {
   it('blends in, in the water, and out of it', () => {
     const s = swimFor({ vz: -4 }, 1);
     expect(s.weight).toBeGreaterThan(0.99);

@@ -32,7 +32,7 @@ describe('Room: bots in king of the hill', () => {
   }, 120_000);
 
   // Survival's calmAll() turned every bot of team 1 (XENOS in survival, blue here) into a
-  // xenomorph at each match end, in every mode: red held the zone 173 s a match to blue's 109.
+  // xeno at each match end, in every mode: red held the zone 173 s a match to blue's 109.
   for (const mode of ['ctf', 'zone'] as const) {
     it(`${mode}: keeps each bot's class and colour across a match end`, () => {
       const room = new Room({ mode, bots: 9 }, HIGHLINE);

@@ -1,4 +1,4 @@
-// The own player's body in first person, Mirror's Edge style: the runners' skin (skin.ts) on the rig
+// The own player's body in first person, free-running style: the runners' skin (skin.ts) on the rig
 // (rig.ts), posed by its own gait (gait.ts) from the predicted state and seen from its head, which
 // is left out. The gait gives the stride, the trunk and the feet it plants. Here the body is moved
 // so that its head sits at the camera, leaned with the look, the legs are solved again onto the
@@ -46,7 +46,7 @@ export const createBody = (world?: World): Body => {
     wear(b, t, n = false, x = false, h = false, rank) {
       [st.tone, st.ninja, st.xeno] = [x ? CHITIN_X : t, n, x];
       [st.hunter, st.rank] = [h, rank];
-      // Its own skeleton (skeletonOf(): hers, or the xenomorph's longer arms, the user 2026-12-08):
+      // Its own skeleton (skeletonOf(): hers, or the xeno's longer arms, the user 2026-12-08):
       // a gait of its own, in the pose of the player at once.
       const k = skeletonOf(b, x);
       if (b != st.build || k != st.skeleton) {

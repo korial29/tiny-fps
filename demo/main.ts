@@ -190,7 +190,7 @@ const start = (options: { url: string; room?: RoomRow } | { local: true }, text:
     ...('url' in options
       ? { url: options.url }
       : {
-          // ?crawlers=only, a debug switch of survival: every xenomorph a crawler (Rules.crawlers).
+          // ?crawlers=only, a debug switch of survival: every xeno a crawler (Rules.crawlers).
           socket: localSocket(
             `demo-${mode}-${map}-${bots}-${botSkill}${crawlers ? '-crawlers' : ''}-${__BUILD__}`,
             { map, mode, bots, botSkill, ...(crawlers ? { crawlers } : {}) },

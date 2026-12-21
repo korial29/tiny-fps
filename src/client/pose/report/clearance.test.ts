@@ -33,7 +33,7 @@ describe('pose-report --clearance', () => {
     expect(side.least).toBeCloseTo(0.1057, 3);
   });
 
-  // The xenomorph's arm and chest are both tied to the collarbone: the arm's root under the
+  // The xeno's arm and chest are both tied to the collarbone: the arm's root under the
   // shoulder's cap, blended through it, read 4.3 cm deep at idle's frame 70 (hidden on the
   // picture) until the skin blended through a third joint was left out (bridges()).
   it('leaves out the skin two parts blend through a third joint', () => {

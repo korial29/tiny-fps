@@ -7,9 +7,16 @@ import { ARCS, BAG, BOULDERS, HEDGEHOGS, arcLine, arcSteps } from '../../shared/
 import { FRAME } from '../../shared/beachhead/frame';
 import { gy } from '../../shared/beachhead/ground';
 import { HEADLANDS, PARADOS_RUNS, PARAPET_RUNS, parapetLine } from '../../shared/beachhead/works';
+import { GROVE } from '../../shared/beachhead/level';
 import type { WorldDef } from '../../shared/world';
 import { FOREST_GLSL } from '../foliage/layers';
 import { rock } from '../jungle/rocks';
+import { fern } from '../jungle/models';
+import { mound } from '../jungle/mound';
+import { flowers } from '../foliage/flower';
+import { tiled } from '../render/detail/tiles';
+import { GRASS_TILE } from '../landfall/constants';
+import { STRIDE } from '../mesh';
 import { planter } from '../palms/build';
 import { BARK_PIXEL, FERN_BLADE, FERN_VEINS, PALM_INSTANCE } from '../palms/glsl';
 import { LEAVES } from '../palms/leaves';
@@ -38,7 +45,7 @@ const cover = (): number[] => {
   return o;
 };
 
-/** Palms where nobody goes: on the headlands and behind the rear's wall, the beach's look round the fight. */
+/** Palms where nobody goes: on the headlands and behind the rear's wall, the beach's look round the fight; and the hill's. */
 const palms = () => {
   const p = planter();
   const spots: [number, number][] = [];
@@ -49,6 +56,22 @@ const palms = () => {
   for (let i = 0; i < 14; i++) {
     const h = (k: number) => hash(i, k, 98);
     spots.push([FRAME.rear + 6 + 16 * h(1), 8 * i + 6 * h(2)]);
+  }
+  // The hill's palms (shared/beachhead/flora.ts), each trunk solid, leaning a little downhill.
+  for (const [x, z, r, s, size] of GROVE.palms) {
+    const lean = 0.5 + 1.6 * hash(s, 1, 133);
+    const down = x < FRAME.crest ? -1 : 1;
+    p.add(
+      x,
+      gy(x, z),
+      z,
+      r,
+      s,
+      1,
+      down * lean + hash(s, 2, 133) - 0.5,
+      2 * hash(s, 3, 133) - 1,
+      size,
+    );
   }
   spots.forEach(([x, z], s) => {
     const lean = 0.6 + 2 * hash(s, 1, 99);
@@ -66,6 +89,25 @@ const palms = () => {
   return p.done();
 };
 
+/**
+ * The hill's undergrowth (shared/beachhead/flora.ts): ferns and banana plants, a clump of flowers by
+ * one in four, drawn near the eye (Decor.grass); their far shapes and blocks first (Decor.grassFar).
+ */
+const undergrowth = () => {
+  const [brush, low]: number[][] = [[], []];
+  for (const [x, z, big, s] of GROVE.plants) {
+    const y = gy(x, z);
+    // Seen from the beach, the way down the hill.
+    mound(low, x, y, z, s, [-1, 0], big ? 1.25 : 1);
+    fern(brush, x, y, z, s, big, big ? 6 : 7, big ? 8 : 4, low);
+    if (hash(s, 5, 139) < 0.25) {
+      flowers(brush, x + 0.5, gy(x + 0.5, z), z + 0.4, s + 1, low);
+    }
+  }
+  const far = tiled(low, GRASS_TILE);
+  return { grass: far.concat(tiled(brush, GRASS_TILE)), grassFar: far.length / STRIDE };
+};
+
 export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined> {
   const land = cover();
   yield;
@@ -74,14 +116,16 @@ export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined
   // The barges' kits, built while the match loads (the 2026-12-19 rule): drawn each frame after.
   warmBarges(def.assault?.barges.length ?? 0);
   yield;
+  const { grass, grassFar } = undergrowth();
+  yield;
   return {
     land: land.concat(works),
     sky: [],
     layers: drawnLayers(),
     glass: [],
     rock: GRANITE,
-    grass: [],
-    grassFar: 0,
+    grass,
+    grassFar,
     instances: palms(),
     instanced: PALM_INSTANCE,
     fade: FERN_BLADE,

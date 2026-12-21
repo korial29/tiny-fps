@@ -106,6 +106,17 @@ from one to the next. No line from a bunker's gun sees a whole path at once.
   galvanised steel with hazard-yellow ends (`client/beachhead/barrier.ts`, `hedgehog.ts`). Their
   ghost boxes, and so the cover, are unchanged (`shared/beachhead/cover.ts` bagBoxes()).
 
+## Trees and undergrowth (the user, 2026-12-21: "add trees and vegetation")
+
+Landfall's palms, ferns and banana plants on the hill (`shared/beachhead/flora.ts`, drawn by
+`client/beachhead/index.ts`): on the headlands' flanks, behind the trench, on the plateau's ends
+and in the defenders' rear. None in a gully, on a leg climbed from the beach, in the trench,
+within 14 m of a bunker or along its passage, round the command post, or within 4 m of a spawn,
+rack or pickup; the rear's yard where the defenders spawn and arm stays bare. Each one stays under
+every line from a bunker's gun to the sand at the seawall and in the gun's dead ground (more than
+3° under GUN_PITCH), so none blinds a gun or hides a runner it would see. A palm's trunk is a
+ghost box a body meets (from 1 m under the ground to 4 m over it); the undergrowth is drawn only.
+
 ## Shell fire
 
 - The host draws each shell's spot from the match's seed: every player sees the same shells.

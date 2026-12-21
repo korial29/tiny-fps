@@ -12,6 +12,7 @@ import type { Spawn, TeamDef, WorldDef } from '../world';
 import { COVER } from './cover';
 import { BUNKERS, CASEMATE, FRAME, GULLIES, MID, POST, type Vec3 } from './frame';
 import { FLOORS, gy, RELIEF } from './ground';
+import { palmsOf, plantsOf, trunkBox } from './flora';
 import { CP, GUN, WORKS } from './works';
 
 /** A point on the ground. */
@@ -59,6 +60,29 @@ const BLUE: TeamDef = {
   flak: on(162, 56),
   rocket: on(162, 64),
 };
+
+const PACKS = [on(68, 30), on(68, 90), on(92, 20), on(92, 100), on(127, 48), on(127, 72)];
+const AMMO = [on(48, 24), on(48, 96), on(72, 60), on(110, 60), on(136, 30), on(136, 90)];
+const CELLS = [on(30, MID), on(158, MID)];
+const VESTS = [on(88, MID)];
+
+/** The points the trees and the undergrowth keep clear of (flora.ts): spawns, racks, pickups. */
+const KEEP: number[][] = [
+  ...[RED, BLUE].flatMap(t => [
+    t.base,
+    ...t.spawns,
+    ...[t.rack, t.blade, t.rifle, t.rail, t.flak, t.rocket].filter(p => !!p),
+  ]),
+  ...PACKS,
+  ...AMMO,
+  ...CELLS,
+  ...VESTS,
+].map(p => [p[0], p[2]]);
+/**
+ * The trees and the undergrowth on the hill (the user, 2026-12-21: "add trees and vegetation"):
+ * palms, x, z, trunk radius and seed, each trunk solid; plants, x, z, kind and seed, drawn only.
+ */
+export const GROVE = { palms: palmsOf(KEEP), plants: plantsOf(KEEP) };
 
 /** The landing's places (assault/types.ts). */
 const ASSAULT: AssaultDef = {
@@ -115,12 +139,12 @@ export const BEACHHEAD: WorldDef = {
   name: 'Landfall',
   tag: 'Beach · landing',
   lore: 'The barges run in under the guns. Cross the sand, climb the hill, silence its two bunkers and take the command post on the crest.',
-  brushes: [...COVER, ...WORKS],
+  brushes: [...COVER, ...WORKS, ...GROVE.palms.map(trunkBox)],
   teams: [RED, BLUE],
-  packs: [on(68, 30), on(68, 90), on(92, 20), on(92, 100), on(127, 48), on(127, 72)],
-  ammo: [on(48, 24), on(48, 96), on(72, 60), on(110, 60), on(136, 30), on(136, 90)],
-  cells: [on(30, MID), on(158, MID)],
-  vests: [on(88, MID)],
+  packs: PACKS,
+  ammo: AMMO,
+  cells: CELLS,
+  vests: VESTS,
   furies: [],
   plates: [],
   rovers: undefined,

@@ -30,10 +30,11 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
  * build; 441,588 once its casemates were buried, its seawall panels widened and the middle band
  * given cover, 449,460 with its brow and lips (the main session, 2026-12-19); 449,292 -> 372,000
  * (-77,292) with the sandbags replaced by concrete barriers and gabions and the hedgehogs' yellow
- * tips (the user, 2026-12-21). No vertex cap on a map's look (the user).
+ * tips (the user, 2026-12-21); 464,940 (+92,940) with the hill's palms, ferns and banana plants
+ * (shared/beachhead/flora.ts, the user, 2026-12-21: "add trees and vegetation"). No vertex cap on a map's look (the user).
  */
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
-  'landfall:assault': { all: 372000, detail: 0 },
+  'landfall:assault': { all: 464940, detail: 0 },
 };
 
 /** Levels of detail of a runner: 0 far, 1 near, 3 close (the Hunter has no level 3 of his own: it draws as 1). */

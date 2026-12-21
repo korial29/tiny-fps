@@ -49,6 +49,13 @@ html.cinema #menu > :not(#conquest, .opening) {
   object-fit: contain;
   image-rendering: pixelated;
 }
+/* A picture whose lower rows matter (data.ts KEEP): cut no higher than them in a low frame, the zoom
+   from its top edge. */
+.cine-frame canvas.keep {
+  width: min(100%, 100cqh * var(--aspect));
+  height: auto;
+  transform-origin: 50% 0;
+}
 /* A slow pan and zoom, a few per cent over 20 s and back (picture.ts adds it unless reduced). */
 .cine-frame canvas.pan {
   animation: cine-pan 20s ease-in-out infinite alternate;

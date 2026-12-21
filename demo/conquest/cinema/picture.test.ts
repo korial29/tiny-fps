@@ -6,8 +6,8 @@ import { showPicture } from './picture';
 const page = (still: boolean) => {
   const put = vi.fn();
   const canvas = {
-    style: {},
-    classList: { toggle: () => {} },
+    style: { setProperty: () => {} },
+    classList: { toggle: () => {}, add: () => {} },
     setAttribute: () => {},
     getContext: () => ({
       createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),

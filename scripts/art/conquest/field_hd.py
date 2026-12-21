@@ -169,10 +169,11 @@ def heads(col, fix, m, kind, flip, hh, grow=0):
 
 
 def flag(c, fixed, x, foot, h, w, cloth, side=1, phase=0.0, wave=1.0, key=None, pole=('#2a2a34', '#8a8c98', '#e0e2ea'),
-         emblem=True, torn=0.0, finial='#efd68c'):
+         emblem=True, torn=0.0, finial='#efd68c', blown=0.0):
     """A flag on its pole planted at (x, foot), h tall: its cloth (w long, two thirds as high)
     flying to `side`, in waves whose faces turn to the light and away from it; an emblem in its
-    lightest step. Exact steps when `cloth` is a FIXED ramp. Returns its mask."""
+    lightest step. Exact steps when `cloth` is a FIXED ramp. `blown`: how much of a wave has run down
+    the cloth since the picture, 0 to 1 (its poses, actors.py), its hoist held where it was. Returns its mask."""
     y, X = grid(H, W)
     top = foot - h
     poles = (np.abs(X - x) < 1.6) & (y >= top - 2) & (y < foot)
@@ -183,7 +184,9 @@ def flag(c, fixed, x, foot, h, w, cloth, side=1, phase=0.0, wave=1.0, key=None, 
     fixed[fin] = -1
     hc = w * 0.62
     u = (X - x) * side / w
-    wv = np.sin(u * 5.2 + phase) * wave * 4 * (0.25 + u)
+    fold = lambda ph: np.sin(u * 5.2 + ph) * wave * 4 * (0.25 + u)
+    held, phase = fold(phase), phase - 2 * math.pi * blown
+    wv = held + (fold(phase) - held) * np.clip((u - 0.04) / 0.3, 0, 1)
     v = (y - top - wv) / hc
     m = (u >= 0) & (u < 1) & (v >= 0) & (v < 1)
     if torn:

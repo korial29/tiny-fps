@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../../src/shared/kit';
 import { decode } from '../../art';
-import { PAINTED_OURS, RAMPS, recolour } from '../recolour';
+import { PAINTED_OURS, PAINTED_THEIRS, RAMPS, recolour } from '../recolour';
 import { STORY_KEYS } from '../story/keys';
 import { loadStory } from '../story/load';
 import { createActors, firesAt, poseAt } from './actors';
@@ -11,6 +11,7 @@ import { createMotion } from './motion';
 
 const NAME = 'briefing-assault';
 const acts = ACTING[NAME];
+const FLAGS = ['colours', 'banner'];
 const MINUTE = 60 * MOTION_FPS;
 
 /** The assault with its figures, in `faction`'s colours against `rival`'s. */
@@ -20,7 +21,13 @@ const load = async (faction: number = ROLE.MARINE, rival?: number) => {
   const [w] = art.size;
   const cels = await art.actors!();
   const still = decode(pick, STORY_KEYS);
-  return { w, cels, still, actors: createActors(still, w, [pick[0], STORY_KEYS], cels, acts) };
+  return {
+    w,
+    cels,
+    still,
+    palette: pick[0],
+    actors: createActors(still, w, [pick[0], STORY_KEYS], cels, acts),
+  };
 };
 
 /** The picture's frame `n` as picture.ts makes it: the figures cleared, the lights, the figures. */
@@ -91,7 +98,8 @@ describe('the figures of a story picture', () => {
     const [a, b] = [player(painted), player(hyoko)];
     const ours = PAINTED_OURS.map(c => parseInt(c, 16));
     const theirs = RAMPS[ROLE.NINJA].map(c => parseInt(c, 16));
-    const lead = cel(painted.cels.figures.lead.poses[1]);
+    const { figures } = painted.cels;
+    const lead = cel(figures.lead.poses[1]);
     // A frame with no light over the figure: his recoloured pixels are the ramp's same steps.
     const n = [...Array(MINUTE).keys()].find(
       i =>
@@ -118,6 +126,17 @@ describe('the figures of a story picture', () => {
       }
     }
     expect(swapped).toBeGreaterThan(500);
+    // Every colour of the flags' folds is one the recolouring swaps, but for their outlines.
+    const inks = (who: string, ramp: readonly string[]) => {
+      const pixels = figures[who].poses.flatMap(c => [...c[4]].filter(ch => ch != ' '));
+      const own = pixels.filter(ch => {
+        const at = STORY_KEYS.indexOf(ch) * 6;
+        return ramp.includes(painted.palette.slice(at, at + 6));
+      });
+      return own.length / pixels.length;
+    };
+    expect(inks('banner', PAINTED_OURS)).toBeGreaterThan(0.8);
+    expect(inks('colours', PAINTED_THEIRS)).toBeGreaterThan(0.8);
   });
 
   it('have cels for every one named, inside the picture', async () => {
@@ -125,7 +144,7 @@ describe('the figures of a story picture', () => {
     const h = still.length / 4 / w;
     for (const act of acts) {
       const f = cels.figures[act.who];
-      expect(f.poses).toHaveLength(act.run ? 4 : 1);
+      expect(f.poses).toHaveLength(FLAGS.includes(act.who) ? 6 : act.run ? 4 : 1);
       expect(f.shots).toHaveLength(act.fire ? f.poses.length : 0);
       for (const [x, y, cw, ch, pixels] of [...f.poses, f.tracer, ...f.shots]) {
         expect(pixels).toHaveLength(cw * ch);
@@ -136,7 +155,7 @@ describe('the figures of a story picture', () => {
   });
 
   it('run at about five poses a second, each at its own pace', () => {
-    const runners = acts.filter(a => a.run);
+    const runners = acts.filter(a => a.run && !FLAGS.includes(a.who));
     const steps = runners.map(a =>
       Array.from({ length: MINUTE }, (_, n) => (poseAt(a, n + 1, 4) - poseAt(a, n, 4) + 4) % 4),
     );
@@ -152,6 +171,21 @@ describe('the figures of a story picture', () => {
         expect(both).toBeLessThan(a.filter(Boolean).length * 0.6);
       }
     }
+  });
+
+  it('wave the two flags, each at its own pace, never a pose skipped', () => {
+    const [a, b] = FLAGS.map(who => {
+      const act = acts.find(x => x.who == who)!;
+      return Array.from({ length: MINUTE + 1 }, (_, n) => poseAt(act, n, 6));
+    });
+    for (const f of [a, b]) {
+      const steps = f.slice(1).map((p, n) => (p - f[n] + 6) % 6);
+      expect(Math.max(...steps)).toBe(1);
+      expect(steps.filter(Boolean).length / 60).toBeGreaterThan(4.5);
+      expect(steps.filter(Boolean).length / 60).toBeLessThan(6.5);
+    }
+    // Their gap drifts through the whole wave.
+    expect(new Set(a.map((p, n) => (p - b[n] + 6) % 6)).size).toBe(6);
   });
 
   it('fire single frames in uneven bursts, no two shooters together', () => {

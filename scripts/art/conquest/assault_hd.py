@@ -146,11 +146,16 @@ def sandbags(c, x0, x1, y0, rows):
 # picture's; the others are the same run's next poses (conquest-art/run/cut.py: the upper body kept,
 # the legs of the model's run cycle at 7 m/s), each lifted by so many pixels: the head's bob, his
 # planted foot kept on the same line.
-FLANK = (('chaser2', 0), ('conquest-art/run/flank1', 1), ('conquest-art/run/flank2', 0), ('conquest-art/run/flank3', 2))
+# Shoulders, head and rifle swing a pixel or two against the legs, each man his own way (cut.py's SWING).
+REAR = (('chaser2', 0), ('conquest-art/run/rear1', 1), ('conquest-art/run/rear2', 0), ('conquest-art/run/rear3', 2))
+POINT = (('chaser2', 0), ('conquest-art/run/point1', 1), ('conquest-art/run/point2', 0), ('conquest-art/run/point3', 2))
 LEAD = (('chaser1', 0), ('conquest-art/run/lead1', 1), ('conquest-art/run/lead2', 0), ('conquest-art/run/lead3', 1))
-TROOPS = (('rear', FLANK, 148, 300, 82, None), ('lead', LEAD, 256, 302, 104, (636, 160)), ('point', FLANK, 396, 258, 70, (784, 104)))
+TROOPS = (('rear', REAR, 148, 300, 82, None), ('lead', LEAD, 256, 302, 104, (636, 160)), ('point', POINT, 396, 258, 70, (784, 104)))
+# The two flags wave (the user, 2026-12-21): WAVES poses of one wave running down the cloth.
+WAVES = 6
 # Who moves, in the order they are drawn: his poses and whether he fires (actors.py).
-ACTORS = (Actor('slit', 1, True), Actor('port', 1, True), Actor('gunner', 1, True), Actor('sentry', 1, True),
+ACTORS = (Actor('colours', WAVES, False), Actor('banner', WAVES, False),
+          Actor('slit', 1, True), Actor('port', 1, True), Actor('gunner', 1, True), Actor('sentry', 1, True),
           Actor('rear', 4, False), Actor('lead', 4, True), Actor('point', 4, True))
 
 
@@ -170,7 +175,7 @@ def briefing_assault(act=STILL):
     ridge(c, 226, 30, 18, rnd, FAR[:4], lambda x, y: 0.3 + 0.6 * near(x, y), haze=((0.5, 0.28, 0.3), 0.2))
     c += SUN_L * (0.18 * np.exp(-((y - 214) / 30) ** 2) * near(x, 0))[..., None]  # the haze on the horizon
     slits, guns = fort(c, fixed, rnd, act)
-    flag(c, fixed, 800, 52, 44, 66, THEIRS, side=-1, phase=0.8, wave=1.1, key=SUN)
+    flag(c, fixed, 800, 52, 44, 66, THEIRS, side=-1, phase=0.8, wave=1.1, key=SUN, blown=act.pose('colours') / WAVES)
     # The ground: the crest, the long slope up to it, lit across by the low sun.
     top = np.array([slope(i) for i in range(W)])
     ground = y >= top[None, :]
@@ -216,7 +221,7 @@ def briefing_assault(act=STILL):
     smoke(c, rnd, [(524, 206, 14, -0.4, 90)], (0.2, 0.14, 0.14), (0.6, 0.4, 0.3), glow_from=0.3, alpha=0.5)
     # Our trench, our banner standing in it, the sun through its cloth.
     sandbags(c, -8, 136, 292, 5)
-    flag(c, fixed, 60, 302, 130, 84, OURS, side=1, phase=2.2, key=SUN)
+    flag(c, fixed, 60, 302, 130, 84, OURS, side=1, phase=2.2, key=SUN, blown=act.pose('banner') / WAVES)
     # Our soldiers charge up the slope, the low sun on their backs, their shadows thrown ahead.
     for who, poses, sx, foot, h, shot in TROOPS:
         ref, lift = poses[act.pose(who)]
@@ -227,8 +232,7 @@ def briefing_assault(act=STILL):
         if shot and act.fires(who):
             mx, my = tip(m)
             muzzle(c, fixed, mx + 2, my, 1, glows, 1.0)
-            fx, fy = tip(first)  # the streak is the same from every pose: far from the muzzle, kept once
-            tracer(c, fixed, (fx + 8, fy), shot, '#ffd27a', '#fff8e0', (0.3, 0.55), glows, 1.2)
+            tracer(c, fixed, (mx + 8, my), shot, '#ffd27a', '#fff8e0', (0.3, 0.55), glows, 1.2)
     # A shell hole still burning on the right, smoke leaning off it.
     q = np.hypot((x - 704) / 28, (y - 300) / 8)
     c[q < 1] *= 0.2

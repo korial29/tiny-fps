@@ -83,6 +83,10 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
  */
 export const ACTING: Readonly<Record<string, readonly Act[]>> = {
   'briefing-assault': [
+    // The two flags (the user, 2026-12-21), a wave running down the cloth in six poses: the
+    // rival's on the tower, higher in the wind, and ours by the trench.
+    { who: 'colours', run: { rate: 6, from: 2.2 } },
+    { who: 'banner', run: { rate: 5, from: 0 } },
     // The fort's: two gun slits, then the two men on the wall walk.
     { who: 'slit', fire: { slot: 31, shots: 3, gap: 3, seed: 1 } },
     { who: 'port', fire: { slot: 43, shots: 2, gap: 4, seed: 2 } },
@@ -96,6 +100,13 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
 };
 /** A runner's pace drifts either way by this many poses, over this many seconds: never quite even. */
 export const DRIFT = { poses: 0.35, period: 7.3 } as const;
+
+/**
+ * The rows of a picture (of its 360, from the top) a screen too low for all of it still shows: the
+ * picture is drawn narrower rather than cut higher. The assault's two nearest soldiers have their
+ * feet at row 302, cut at 1280 x 720 (the user, 2026-12-21); the rest leaves room for the zoom.
+ */
+export const KEEP: Readonly<Record<string, number>> = { 'briefing-assault': 330 };
 
 /** How strong each kind moves: a brightness swing of this share either way. */
 export const SWING = { glow: 0.12, pulse: 0.14, flicker: 0.2, scan: 0.35 } as const;

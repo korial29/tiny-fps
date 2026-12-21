@@ -2,22 +2,23 @@
 // (JSON text, validated here; the sender's team check is the room's, lot 5) and the MSG_TACTICS
 // frame the room sends each team about twice a second. Encode and decode only: no room wiring yet.
 //
-// Frame, 7 + 2 × points + 8 × squads bytes (45 for 3 points and 4 squads; TACTICS_MAX_BYTES caps it):
-//   [type u8 = MSG_TACTICS][points u8][squads u8][bank u16][seen u16]
+// Frame, 9 + 2 × points + 8 × squads bytes (47 for 3 points and 4 squads; TACTICS_MAX_BYTES caps it):
+//   [type u8 = MSG_TACTICS][points u8][squads u8][bank u16][seen u32]
 //   points × [owner u8][progress u8]: owner is the holding team, NO_OWNER (255) for none; progress is
 //     the capture bar (+1 red's full, -1 blue's) in 254ths from 0 (blue's full) to 254 (red's), 127 neutral.
 //   squads × [order u8][flags u8][x i16][y i16][z i16], in squad order (n): order is an ORDER_KIND;
 //     flags bit 0 aggressive, bits 1-2 the formation (FORMATIONS' index); the target is the move's
 //     or the attack's spot in 1/16 m (POS), 0 for the other orders.
-//   bank: the team's points, rounded, to 65535. seen: bit n set when fighter n (ids go to 15,
-//     MAX_PLAYERS is 16) is an enemy this team sees through the fog.
-import { MAX_PLAYERS } from '../constants/core';
+//   bank: the team's points, rounded, to 65535. seen: bit n set when fighter n (ids go below ALL,
+//     up to ALL, 32) is an enemy this team sees through the fog.
+import { MAX_SQUADS } from '../tactics/data';
+import { ALL } from '../tactics/match';
 import { MSG_TACTICS } from './constants';
 import { clamp16, POS } from './wire';
 
-export const [TACTICS_HEAD, TACTICS_POINT, TACTICS_SQUAD] = [7, 2, 8];
+export const [TACTICS_HEAD, TACTICS_POINT, TACTICS_SQUAD] = [9, 2, 8];
 /** The most points and squads a frame carries (MAX_SQUADS is 4; maps have three points). */
-export const [MAX_POINTS, MAX_SQUADS_WIRE] = [8, 4];
+export const [MAX_POINTS, MAX_SQUADS_WIRE] = [8, MAX_SQUADS];
 /** The biggest frame: 8 points and 4 squads. */
 export const TACTICS_MAX_BYTES =
   TACTICS_HEAD + TACTICS_POINT * MAX_POINTS + TACTICS_SQUAD * MAX_SQUADS_WIRE;
@@ -61,9 +62,9 @@ export const encodeTactics = (f: TacticsFrame): ArrayBuffer => {
   v.setUint8(1, np);
   v.setUint8(2, ns);
   v.setUint16(3, Math.max(0, Math.min(0xffff, Math.round(f.bank))));
-  v.setUint16(
+  v.setUint32(
     5,
-    f.seen.reduce((m, id) => (id >= 0 && id < MAX_PLAYERS ? m | (1 << id) : m), 0),
+    f.seen.reduce((m, id) => (id >= 0 && id < ALL ? (m | (1 << id)) >>> 0 : m), 0),
   );
   let o = TACTICS_HEAD;
   for (const p of f.points.slice(0, np)) {
@@ -95,7 +96,7 @@ export const decodeTactics = (buf: ArrayBuffer): TacticsFrame | null => {
   ) {
     return null;
   }
-  const mask = v.getUint16(5);
+  const mask = v.getUint32(5);
   let o = TACTICS_HEAD;
   const points = Array.from({ length: np }, (_, i): TacticsPoint => {
     const owner = v.getUint8(o + i * TACTICS_POINT);
@@ -124,7 +125,7 @@ export const decodeTactics = (buf: ArrayBuffer): TacticsFrame | null => {
       ...(order === 'move' || order === 'attack' ? { at } : {}),
     });
   }
-  const seen = Array.from({ length: MAX_PLAYERS }, (_, id) => id).filter(id => mask & (1 << id));
+  const seen = Array.from({ length: ALL }, (_, id) => id).filter(id => (mask >>> id) & 1);
   return { points, squads, bank: v.getUint16(3), seen };
 };
 
@@ -194,7 +195,7 @@ export const parseTacticsText = (raw: string): TacticsText | null => {
         !list(m.squads, MAX_SQUADS_WIRE, MAX_SQUADS_WIRE) ||
         new Set(m.squads).size !== m.squads.length ||
         (m.to !== undefined && !spot(m.to)) ||
-        (m.foe !== undefined && !index(m.foe, MAX_PLAYERS)) ||
+        (m.foe !== undefined && !index(m.foe, ALL)) ||
         (arg !== undefined &&
           !(typeof arg === 'string' ? arg.length <= ARG_LEN : Number.isFinite(arg))) ||
         (kind === 'move' && m.to === undefined) ||
@@ -227,3 +228,8 @@ export const parseTacticsText = (raw: string): TacticsText | null => {
       return null;
   }
 };
+
+// The seen mask is a u32: ALL must fit it.
+if (ALL > 32) {
+  throw new Error('protocol/tactics: ALL ids no longer fit the u32 seen mask');
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MSG_INPUT, MSG_SNAPSHOT, MSG_TACTICS } from './constants';
+import { ALL } from '../tactics/match';
 import { decodeTactics, encodeTactics, parseTacticsText, TACTICS_MAX_BYTES } from './tactics';
 import type { TacticsFrame } from './tactics';
 
@@ -35,16 +36,16 @@ describe('the tactics frame', () => {
     expect(Math.abs(f.points[0].bar - 0.3333)).toBeLessThan(1 / 254);
   });
 
-  it('takes 45 bytes for 3 points and 4 squads, and never more than the bound', () => {
-    expect(encodeTactics(frame).byteLength).toBe(45);
-    expect(TACTICS_MAX_BYTES).toBe(7 + 16 + 32);
+  it('takes 47 bytes for 3 points and 4 squads, and never more than the bound', () => {
+    expect(encodeTactics(frame).byteLength).toBe(47);
+    expect(TACTICS_MAX_BYTES).toBe(9 + 16 + 32);
     expect(TACTICS_MAX_BYTES).toBeLessThanOrEqual(64);
     const big = { ...frame, points: Array(20).fill(frame.points[0]) };
     expect(encodeTactics(big).byteLength).toBeLessThanOrEqual(TACTICS_MAX_BYTES);
   });
 
   it('clamps the bank and drops ids that are not a player', () => {
-    const f = decodeTactics(encodeTactics({ ...frame, bank: 1e9, seen: [-1, 16, 3] }))!;
+    const f = decodeTactics(encodeTactics({ ...frame, bank: 1e9, seen: [-1, ALL, 3] }))!;
     expect([f.bank, f.seen]).toEqual([65535, [3]]);
   });
 
@@ -56,8 +57,19 @@ describe('the tactics frame', () => {
     new DataView(other).setUint8(0, MSG_SNAPSHOT);
     expect(decodeTactics(other)).toBeNull();
     const bad = buf.slice(0);
-    new DataView(bad).setUint8(7 + 6, 99);
+    new DataView(bad).setUint8(9 + 6, 99);
     expect(decodeTactics(bad)).toBeNull();
+  });
+});
+
+describe('ids up to ALL', () => {
+  it('fits the seen mask and a foe', () => {
+    expect(ALL).toBeLessThanOrEqual(32);
+    const f = decodeTactics(encodeTactics({ ...frame, seen: [0, ALL - 1] }))!;
+    expect(f.seen).toEqual([0, ALL - 1]);
+    const m = { t: 'order', squads: [0], kind: 'attack', foe: ALL - 1 };
+    expect(parseTacticsText(JSON.stringify(m))).toEqual(m);
+    expect(parseTacticsText(JSON.stringify({ ...m, foe: ALL }))).toBeNull();
   });
 });
 
@@ -102,7 +114,7 @@ describe('the tactics text messages', () => {
       { t: 'order', squads: [0], kind: 'move', to: [1, 2, 1e9] },
       { t: 'order', squads: [0], kind: 'move', to: [1, null, 3] },
       { t: 'order', squads: [0], kind: 'attack' },
-      { t: 'order', squads: [0], kind: 'attack', foe: 16 },
+      { t: 'order', squads: [0], kind: 'attack', foe: ALL },
       { t: 'order', squads: [0], kind: 'hold', arg: 'x'.repeat(17) },
       { t: 'order', squads: [0], kind: 'hold', arg: {} },
       { t: 'buy', kind: -1 },

@@ -18,6 +18,18 @@ export const SKILL = 4;
 
 type Player = ReturnType<Room['players']>[number];
 
+/**
+ * Seat `seat`'s hero played by hand (Tab, Seat.possessed) or by his squad's bot, as the room reads
+ * his page's inputs (Player.driven, multiplayer lot 5): only while possessed.
+ */
+export const reins = (room: Room, seat: Seat): void => {
+  const me =
+    seat.hero === undefined ? undefined : room.players().find(p => p.info.id === seat.hero);
+  if (me) {
+    me.driven = seat.possessed;
+  }
+};
+
 /** Where a hero stands (createHeroes().heroStatus()). */
 export type HeroStatus = 'up' | 'dying' | 'down' | 'none';
 

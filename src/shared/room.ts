@@ -53,7 +53,7 @@ import { stepping } from './room/step';
 import { waving } from './room/waves';
 import { receiving } from './room/receive';
 import { broadcasting } from './room/broadcast';
-import type { TeamView } from './room/view';
+import type { TacticsHook, TeamView } from './room/view';
 export { chosen } from './room/shared';
 
 /**
@@ -170,6 +170,8 @@ export class Room {
 
   /** Each team's view through a fog of war (room/view.ts, the tactics layer sets it): undefined, one snapshot for all. */
   view: TeamView | undefined;
+  /** A commander's messages and the heroes his mode drives (room/view.ts, the tactics layer sets it). */
+  tactics: TacticsHook | undefined;
 
   /** A commander's order for each bot by id (bot/order.ts, the tactics page): empty, the bots play their own game. */
   orders = new Map<number, Order>();
@@ -551,6 +553,7 @@ export class Room {
   declare roster: (typeof flowing)['roster'];
   declare think: (typeof thinking)['think'];
   declare recall: (typeof thinking)['recall'];
+  declare steer: (typeof thinking)['steer'];
   declare errands: (typeof thinking)['errands'];
   declare carOf: (typeof thinking)['carOf'];
   declare liftOf: (typeof thinking)['liftOf'];

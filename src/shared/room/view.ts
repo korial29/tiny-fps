@@ -2,6 +2,10 @@
 // (tactics) sets Room.view, and the snapshot then goes out once per team, without the enemies that
 // team does not see, so that no client ever receives a hidden enemy's place. Types only: the room
 // holds the callbacks and never imports the mode that provides them (the tactics chunk stays lazy).
+//
+// And what a commander's page tells the room (multiplayer lot 5, 2026-12-21): Room.tactics, set by
+// the same layer, reads the tactics text messages and drives a hero his squad's bot plays.
+import type { Intent } from '../bot/types';
 
 export interface TeamView {
   /** The enemies of `team` its snapshot carries, by id: its own fighters always go. */
@@ -12,3 +16,14 @@ export interface TeamView {
 
 /** The teams a view splits the snapshot by. */
 export const VIEW_TEAMS = [0, 1] as const;
+
+/** A mode's commands over the room (tactics/hook.ts sets Room.tactics). */
+export interface TacticsHook {
+  /**
+   * A text frame from player `id`: true when it is the mode's message (applied, or refused for a
+   * sender who may not give it), false to leave it to the room.
+   */
+  text(id: number, raw: string): boolean;
+  /** The input of player `id` this tick while the mode drives him (Player.driven false), else undefined. */
+  drive(id: number): Intent | undefined;
+}

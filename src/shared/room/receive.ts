@@ -16,6 +16,10 @@ export const receiving = {
   receive(this: Room, conn: Conn, data: string | ArrayBuffer): void {
     const p = this.peers.get(conn);
     if (typeof data === 'string') {
+      // A commander's order, buy, drop, ready or Tab (tactics/hook.ts): the mode's, not the room's.
+      if (p && this.tactics?.text(p.info.id, data)) {
+        return;
+      }
       const msg = parseText<ClientText>(data);
       if (p === null && msg?.t === 'join') {
         this.join(conn, msg.name, msg);
@@ -67,7 +71,8 @@ export const receiving = {
       return;
     }
     const input = p && decodeInput(data);
-    if (input) {
+    // A hero his squad's bot plays (Player.driven false) takes no input of his page's.
+    if (input && p.driven !== false) {
       this.apply(p, input);
     }
   },

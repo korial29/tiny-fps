@@ -15,6 +15,11 @@ export interface Player {
   escort?: number;
   /** An escort's ticks in a row farther than CATCH_UP from its owner (room/escort.ts catchUp()). */
   lost?: number;
+  /**
+   * A tactics hero (Room.tactics): false while his squad's bot plays him (the commander looks
+   * through the tactics view), and his own inputs are dropped; true (Tab) or unset, his inputs.
+   */
+  driven?: boolean;
   /** A bot's last seq. */
   seq?: number;
   /** The bot this player watches, told what it is up to (the 'bot' text). */

@@ -24,6 +24,10 @@ const trip = (mapSeed: number | undefined, goal: number) => {
   m.start();
   m.tactics.setup(m.human()!.info.id);
   m.go();
+  // The hero stands at the spawn, as when these trips were measured: since the room drives him
+  // (multiplayer lot 5, Player.driven), his bot would walk him with his squad, as the page's view
+  // always had him do; then on seed 1 he and 5 of them get hurt on the way to B (2026-12-21).
+  m.human()!.driven = true;
   const side = m.human()!.info.team;
   const at = m.tactics.points()[goal].at;
   // The other side out of the way, high over the map and down: no fight knocks anyone off.

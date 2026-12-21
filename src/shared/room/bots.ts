@@ -169,7 +169,23 @@ export const thinking = {
         const keys = bossKeys(this, p, vipKeys(this, p, crawlerKeys(this, p, i.keys)));
         const still = p.state.rise ? { yaw: p.state.yaw, pitch: p.state.pitch } : {};
         this.apply(p, onWire({ ...i, ...still, keys, seq: p.seq, view: this.ticks & 0xffff }));
+      } else if (p.driven === false) {
+        this.steer(p);
       }
+    }
+  },
+
+  /**
+   * A tactics hero his squad's bot plays (Player.driven false): the mode's input for him this tick
+   * (Room.tactics drive()). His ack stays his page's last input, so that once he is played by hand
+   * again (Tab) his page's prediction picks up from its own seq.
+   */
+  steer(this: Room, p: Player): void {
+    const i = this.tactics?.drive(p.info.id);
+    if (i) {
+      const ack = p.ack;
+      this.apply(p, onWire({ ...i, seq: ack, view: this.ticks & 0xffff }));
+      p.ack = ack;
     }
   },
 

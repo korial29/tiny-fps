@@ -9,7 +9,7 @@
 [![license](https://img.shields.io/npm/l/@korial29/tiny-fps.svg)](LICENSE)
 [![play the demo](https://img.shields.io/badge/demo-play%20now-ff6b35)](https://korial29.github.io/tiny-fps/)
 
-**▶ Play it now: https://korial29.github.io/tiny-fps/**
+**▶ Play it now: https://korial29.github.io/tiny-fps/** (also on itch.io: https://korial29.itch.io/tiny-fps)
 
 A tiny multiplayer first-person shooter for the browser, with Mirror's Edge-style parkour. It is written in TypeScript on raw WebGL2, with zero runtime dependencies. All geometry, textures and lights are generated in code, so there are no images or fonts to serve.
 

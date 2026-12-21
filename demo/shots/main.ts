@@ -63,6 +63,9 @@ setKin?.([
   ...(cfg.latch ? [{ id: LEECH, kind: KIND?.CRAWLER }] : []),
 ] as never);
 
+/** The character screen's picture last drawn (`portrait` cameras), kept from frame to frame. */
+let picture: HTMLCanvasElement | undefined;
+
 const shots = {
   reset,
   fps: (n: number) => {
@@ -93,8 +96,13 @@ const shots = {
     }
     if ('portrait' in cam) {
       // The character screen's picture (hud/lobby.ts), drawn as it draws it: its frame and weapon.
-      const into = document.createElement('canvas');
-      [into.width, into.height] = [w, h];
+      // A frame on (motion) is drawn into the same picture, whose runner lives on as in the menu.
+      const on = steps === 1 && picture;
+      const into = on || document.createElement('canvas');
+      if (!on) {
+        [into.width, into.height] = [w, h];
+        picture = into;
+      }
       const look = {
         role: st.role,
         body: st.body,
@@ -103,7 +111,7 @@ const shots = {
       for (let i = 0; i < steps * 4 && st.me; i++) {
         st.now += 1000 * st.dt;
         if (
-          i >= steps &&
+          i >= (on ? 0 : steps) &&
           rd.portrait(into, st.me, st.body, color, look, { ...MENU_SHOT, ...MENU_ARMS[st.role!] })
         ) {
           break;

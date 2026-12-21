@@ -4,7 +4,7 @@ import { TAU } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import { ROLE } from '../../shared/kit';
 import type { PlayerState } from '../../shared/types';
-import { KATANA_LEFT, KATANA_TILT, reach, shrug } from '../body/reach';
+import { KATANA_LEFT, KATANA_TILT, S0, reach, shrug } from '../body/reach';
 import { clasp, wield } from '../body/wield';
 import { inv } from '../body/constants';
 import { FLAK_STEPS } from '../gun/flak';
@@ -23,6 +23,9 @@ import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose } from '../rig';
 import { lifted } from './animate';
 import { checking } from './check';
+import { GUN_READY } from '../ready/data';
+import type { HELD } from '../ready/blade';
+import { elbowed, muzzle, tightness } from '../ready/gun';
 import { far } from './common';
 import type { Runner } from './types';
 import { HEAT_MAX } from '../../shared/constants/guns';
@@ -78,6 +81,8 @@ export const lowered = (r: Runner): number =>
   Math.max(
     ease((Math.hypot(r.p.vx, r.p.vz) - RUN_SPEED - 0.5) / 1.5) * (1 - r.aim),
     RESTED * checking(r),
+    // Standing ready, a tight low ready of its own (GUN_READY) until he aims or fires.
+    kindOf(r.p) < 4 ? tightness(r) * (1 - r.aim) : 0,
     // Not a gun at the hip (the flak shotgun, the rocket launcher): it is low already.
     kindOf(r.p) < 4 ? Math.min(1, balanceOf(r.gait.stagger)) : 0,
   );
@@ -95,7 +100,8 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   const low = lowered(r);
   const [side, top, look] = basis(p.yaw, p.pitch);
   const [x, u, f] = basis(p.yaw, 0);
-  const d = basis(p.yaw + LOW[1], -LOW[0])[2];
+  const [round, up] = muzzle(r, LOW);
+  const d = basis(p.yaw + round, up)[2];
   const way = unit([0, 1, 2].map(i => look[i] + (d[i] - look[i]) * low) as Vec3);
   const riding = p.mode == MODE.RIDE;
   // The Tesla gun's bolt out (the user, 2026-12-12): he braces into it, the gun fights his arms,
@@ -111,7 +117,11 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   const ahead = far(p);
   // The left elbow under the gun: under a handguard further back and less out (FORE_POLE).
   const [px, pu, pf] = kind == 3 || kind == 4 ? FORE_POLE : [0.4, 1, 0.2];
-  const pole = [0, 1, 2].map(i => -px * x[i] - pu * u[i] - pf * f[i]) as Vec3;
+  // Standing ready it is in under the gun and back (GUN_READY.pole), the muzzle down.
+  const tight = kind < 4 ? tightness(r) : 0;
+  const [qx, , qf] = GUN_READY.pole;
+  const [out, aft] = [px + (qx - px) * tight, pf + (qf - pf) * tight];
+  const pole = [0, 1, 2].map(i => -out * x[i] - pu * u[i] - aft * f[i]) as Vec3;
   // The rifle reloaded is cradled up before the shoulder (CRADLE), its beats in the trunk too.
   const swap =
     kind == 3 && r.look?.role !== ROLE.HUNTER && r.look?.role !== ROLE.NINJA ? swapOf(p) : -1;
@@ -196,7 +206,7 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     }
     let [right, above] = [side, top];
     // The rifle's elbow, as a way from the arm's line: beside the stock in the aim, under it in the cradle.
-    let tuck = RIFLE_ELBOW;
+    let tuck = tight ? mix(RIFLE_ELBOW, elbowed(r), tight) : RIFLE_ELBOW;
     if (beat) {
       const { at: off, nose, roll, sky, low } = CRADLE;
       // The way past the shoulder is another looking up, and with the chest leant over (crouched).
@@ -235,8 +245,12 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       1,
       kind,
       false,
-      kind == 3
-        ? [unit([0, 1, 2].map(i => x[i] * tuck[0] + u[i] * tuck[1] + f[i] * tuck[2]) as Vec3), 1]
+      // The rail gun's goes to the ready's too, and only then.
+      kind == 3 || (kind == 2 && tight > 0)
+        ? [
+            unit([0, 1, 2].map(i => x[i] * tuck[0] + u[i] * tuck[1] + f[i] * tuck[2]) as Vec3),
+            kind == 3 ? 1 : tight,
+          ]
         : undefined,
     );
     s = solve(q);
@@ -254,7 +268,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     // report had it 45 degrees toward the little finger). The rocket launcher's upright grip is
     // taken from over it (ROCKET_TILT). The elbow goes down under the gun (FORE_DOWN) in wield()
     // itself, so the arm's frames lie on its bend, not wrung.
-    const slant = FORE_TILT[kind];
+    // The rail gun's own is taken squarer as it hangs at the ready (GUN_READY.square).
+    const slant =
+      FORE_TILT[kind] ?? (kind == 2 && tight ? GUN_READY.square * tight + S0 * (1 - tight) : 0);
     wield(
       q,
       s,
@@ -317,14 +333,20 @@ export const brandish = (
   t = 0,
   parry = Infinity,
   oneHand = false,
+  /** The guard of one standing ready (ready/blade.ts), its share `k`. */
+  held?: typeof HELD,
 ): Pose => {
   const e = prog < 0 ? 0 : ease(prog * 6) * ease((1 - prog) * 5);
   const k = poised(p, Math.max(prog, 0), t);
   // A parry snaps the blade across from whatever hold it is in, and holds its line (clasp()).
   const pe = parrying(parry);
   const base = oneHand ? HUNT : CARRY;
+  const [at_, rest, wide] = held?.k ? [held.k, held.hold, held.out * held.k] : [0, base, 0];
   const g = deflect(
-    base.map((v, i) => v + (k[i] - v) * e),
+    base.map((b, i) => {
+      const v = b + (rest[i] - b) * at_;
+      return v + (k[i] - v) * e;
+    }),
     pe,
     DEFLECT_LOW,
   );
@@ -337,7 +359,7 @@ export const brandish = (
   const pose = { ...from, yaw: from.yaw + spin };
   // The Hunter running: his guard gives way to the run (RUN_GUARD), the fists low, each swinging
   // against its leg, the right one ahead as the left foot lands (phase 0). Not through a cut.
-  const run = oneHand ? pumping(Math.hypot(p.vx, p.vz)) * (1 - e) : 0;
+  const run = oneHand ? pumping(Math.hypot(p.vx, p.vz)) * (1 - e) * (1 - at_) : 0;
   const sw = Math.cos(TAU * ph);
   const walk = oneHand ? Math.min(Math.hypot(p.vx, p.vz) / 1.2, 1) * (1 - run) * (1 - e) : 0;
   const pumped = PUMP_TWIST * sw * (run + STEP[2] * walk);
@@ -385,16 +407,24 @@ export const brandish = (
   const at = add(eye, turn(guard(g, 1)));
   const dir = unit(turn(g.slice(3, 6)));
   shrug(q, s, J.ARM_R, at);
-  const poles: [Vec3, Vec3] = [turn([0.5, -1, -0.35]), turn([-0.5, -1, -0.35])];
+  const poles: [Vec3, Vec3] = [turn([0.5 + wide, -1, -0.35]), turn([-0.5 - wide, -1, -0.35])];
   if (oneHand) {
     // The claw rides the forearm: each fist straight in line with its arm (the user, 2026-11-24),
     // the wrist left as the pose has it rather than turned onto a handle as wield() does. The
     // left hand up in the guard too, at the right one's height beside it, held there through a cut.
     reach(q, solve(q), J.ARM_R, at, poles[0]);
-    const rest = [HUNT[0] - OFF_HAND, HUNT[1] - LEFT[0] * live, HUNT[2] - LEFT[1] * live];
-    const left = add(eye, turn(guard(rest, -1)));
+    const off = [HUNT[0] - OFF_HAND, HUNT[1] - LEFT[0] * live, HUNT[2] - LEFT[1] * live];
+    if (held && at_) {
+      [0, 1, 2].forEach(i => (off[i] += (held.left[i] - off[i]) * at_ * (1 - e)));
+    }
+    const left = add(eye, turn(guard(off, -1)));
     shrug(q, s, J.ARM_L, left);
     reach(q, solve(q), J.ARM_L, left, poles[1]);
+    if (held && at_) {
+      [J.HAND_L, J.HAND_R].forEach((j, i) => {
+        rot[j] = mul(rot[j], axis([1, 0, 0], held.wrist[i] * at_ * (1 - e)));
+      });
+    }
     if (run > 0.002) {
       const speed = Math.hypot(p.vx, p.vz);
       for (const [a, side] of [

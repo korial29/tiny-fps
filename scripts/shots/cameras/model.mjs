@@ -40,6 +40,10 @@ export const modelCams = (view = {}, tile = {}) => {
     // Head to soles from ahead on his right, three quarters: the xenomorph's run, traced for the
     // animated conquest raid (--frames, --speed 7, 2026-12-21).
     runq: { orbit: { away: 7, fov: 18.9, deg: -50, eye: 1.2, at: 1.0 } },
+    // The character screen's own picture of the class (hud/lobby.ts), its weapon in hand, and the
+    // whole body as a foe 8 m off sees it, from ahead on his left: the idles (2026-12-21).
+    menu: { portrait: true },
+    foe8: { orbit: { away: 8, fov: 24, deg: 30, eye: 1.6, at: 0.95 } },
     // The soles and the ground, 0.7 m of frame low at 7 m, from ahead and from his left (--crop feet
     // only takes the lowest band of the other cameras, which cut the soles). Not moved by `view`.
     feet: { orbit: { away: 7, fov: 5.8, deg: 0, eye: 0.3, at: 0.3 } },

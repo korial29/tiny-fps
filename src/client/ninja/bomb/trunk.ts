@@ -59,6 +59,19 @@ const soled = (q: Pose, was: ReturnType<typeof solve>, soles: [number, number][]
 };
 
 /**
+ * Where the knee of the thigh `j` goes: ahead (`f`) and up, turned out as far as it stood before the
+ * throw (2026-12-21: the ready stance's back foot turns out, and a knee straight ahead of it knocked in).
+ */
+const kneed = (was: ReturnType<typeof solve>, j: number, f: Vec3): Vec3 => {
+  const [hip, knee, foot] = [was.pos[j], was.pos[j + 1], was.pos[j + 2]];
+  const [x, z] = [0, 2].map(i => knee[i] - (hip[i] + foot[i]) / 2);
+  // Straight ahead while the leg is near straight, whose knee points nowhere.
+  const w = Math.min(1, Math.hypot(x, z) / 0.12);
+  const n = Math.hypot(x, z) || 1;
+  return [f[0] + (x / n - f[0]) * w, KNEE_UP, f[2] + (z / n - f[2]) * w];
+};
+
+/**
  * The body in the draw from the sash `th` (DRAW_TRUNK): the trunk turns and leans to the right hip
  * and back, the hips first and the chest, then the head after them; the weight sways onto the right
  * leg as he stands, the feet kept where they were.
@@ -98,7 +111,7 @@ const drawBody = (pose: Pose, th: Throw, k: number, speed: number): Pose => {
     const moved = solve(q);
     const [, , f] = basis(q.yaw, 0);
     for (const j of [J.THIGH_L, J.THIGH_R]) {
-      reach(q, moved, j, was.pos[j + 2], [f[0], KNEE_UP, f[2]]);
+      reach(q, moved, j, was.pos[j + 2], kneed(was, j, f));
     }
     soled(q, was, [
       [J.THIGH_L, 0],
@@ -158,7 +171,7 @@ export const throwBody = (pose: Pose, th: Throw, k: number, speed: number): Pose
     const [o, under] = [was.pos[j + 2], was.pos[J.PELVIS]];
     const go = plant * Math.min(1, Math.max(0, gone));
     const to = [0, 2].map(i => o[i] + go * (under[i] + out * r[i] + ahead * f[i] - o[i]));
-    reach(q, moved, j, [to[0], o[1] + plant * Math.max(0, up), to[1]], [f[0], KNEE_UP, f[2]]);
+    reach(q, moved, j, [to[0], o[1] + plant * Math.max(0, up), to[1]], kneed(was, j, f));
     soles.push([j, plant * tip]);
   }
   soled(q, was, soles);

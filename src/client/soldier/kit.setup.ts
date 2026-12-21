@@ -1,3 +1,4 @@
+import { plainly } from '../../../test/plain';
 import { STILL } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { STRIDE } from '../mesh';
@@ -26,9 +27,12 @@ export const rows = (v: number[]) =>
   });
 
 /** A runner that has held the state `o` for `n` frames, run along -z when it has a speed, ending at z = -3. */
-export const hold = (o: Partial<PlayerState>, n = 90) => {
+export const hold = (o: Partial<PlayerState>, n = 90, plain = false) => {
   const book = new Map<number, Runner>();
   let p = man({ ...o, z: -3 - (o.vz ?? 0) * DT * (n - 1) });
+  if (plain) {
+    plainly(book, [p]);
+  }
   for (let i = 0; i < n; i++) {
     animate(book, [p], DT);
     p = man({ ...o, z: p.z + (o.vz ?? 0) * DT });

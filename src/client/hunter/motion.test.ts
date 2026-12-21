@@ -80,13 +80,13 @@ describe('supple()', () => {
 
 describe('a Hunter with nothing in his hands (the user, 2026-11-30: too stiff)', () => {
   const bare = (n: number) => live({ fists: false }, n);
-  it('lets his arms hang, not in the fists’ guard, and each its own way', () => {
+  it('holds his arms off his sides and down, not in the fists’ guard, and each its own way (the ready stance, 2026-12-21)', () => {
     const r = bare(240);
     const { j } = joints(r);
     const hand = [J.HAND_R, J.HAND_L].map(k => j[k][1] - r.p.y);
     const chest = j[J.CHEST][1] - r.p.y;
-    expect(hand[0]).toBeLessThan(chest - 0.4);
-    expect(hand[1]).toBeLessThan(chest - 0.4);
+    expect(hand[0]).toBeLessThan(chest - 0.2);
+    expect(hand[1]).toBeLessThan(chest - 0.2);
     // Not mirror images: the two hands differ in height or in reach.
     expect(Math.abs(hand[0] - hand[1]) + Math.abs(j[J.HAND_R][2] - j[J.HAND_L][2])).toBeGreaterThan(
       0.005,

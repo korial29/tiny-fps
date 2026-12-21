@@ -148,6 +148,8 @@ if (o.measure || o.targets) {
       fps: Number(o.fps),
       build: +(o.build == 'female'),
       weapon: weaponName,
+      // The body's own, whatever stance its class stands in (ready/, 2026-12-21).
+      plain: true,
     });
     const m = proportions(s, ground, HEAD[role == 'xeno' ? 'xeno' : 'human']);
     const checks = file ? check(m, targets as Targets) : [];

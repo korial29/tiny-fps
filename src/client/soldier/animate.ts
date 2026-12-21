@@ -45,6 +45,9 @@ import { disarmed, emptied } from './disarm';
 import { brood } from '../survival/kit';
 import { kit } from '../classes/kit';
 import { throned } from '../dictator/state';
+import { working } from '../ready/coil';
+import { guarding, lowering, tightness } from '../ready/gun';
+import { stanceOf } from '../ready/stance';
 import { curlsOf } from '../dictator/laugh';
 export { FLINCH } from './data/animate';
 
@@ -102,6 +105,7 @@ export const animate = (
     if (r) {
       r.seat = seat;
       const floor = world && floorOf(world, p.y);
+      r.gait.stance = r.plain ? undefined : stanceOf(p.id, look);
       r.gait.update(p, dt, floor, seat, world);
       r.fours?.update(p, dt, floor);
       r.swim?.update(p, dt);
@@ -119,6 +123,9 @@ export const animate = (
       // Bumped, he cannot fire (shared/gun.ts): the gun comes down whatever the last shot.
       const aiming = r.since < AIMING && !(p.bump && p.stun > 0);
       r.aim = r.since == 0 ? 1 : r.aim + (+aiming - r.aim) * (1 - Math.exp(-dt * 12));
+      // His hands leave the ready stance to aim, fire or reload.
+      const calm = !aiming && !p.reload && !p.swing && !p.charge && r.prog < 0 && r.parry > 0.4;
+      r.guard = guarding(r.guard, calm ? lowering(p) : 0, dt);
       r.focus = r.since < AIMING ? (world ? focus(p, world)[0] : far(p)) : r.focus;
       r.prog = Math.max(progress(r.prog, p, dt), r.clinch ? breaking(r.clinch) : -1);
       r.parry += dt;
@@ -190,6 +197,11 @@ export const animate = (
       if (throned(p.id) && !p.down) {
         // The Dictator's hands lie open on his throne, drifting, the slapping one opening (dictator/laugh.ts).
         [g[0], g[1]] = curlsOf(r.t);
+      }
+      if ((xeno || (role === ROLE.HUNTER && (p.wield || bare(p)))) && r.gait.taut > 0) {
+        // Its claws, and the Hunter's fingers under his blades, open and working as they stand ready.
+        const k = tightness(r);
+        [g[0], g[1]] = g.map((c, i) => c + (working(r, i) - c) * k);
       }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
       // A wall jump's pushing hand open flat on the wall at once, then back to the air's curl

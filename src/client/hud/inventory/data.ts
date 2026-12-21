@@ -658,27 +658,29 @@ export const ICONS: Record<Wearer, Record<ArmorPiece, string[]>> = {
   },
 };
 
-const RUNNER = {
-  helmet: { y: 1.7, x: -0.09, right: false },
-  chest: { y: 1.2, x: -0.14, right: false },
-  shoulders: { y: 1.44, x: 0.22, right: true },
-};
-
 /**
  * Where each slot points on the body (the user, 2026-12-19: the slot by the part it covers, a thin
  * line to it): the part's height over the feet and its offset across the picture (metres, + to
  * the viewer's right), and the side of the picture the slot stands on. Helmet and chest plate on
  * the left, the shoulder pads on the right: slots stacked on one side would overlap in the short
  * picture of a narrow screen. The Hunter stands taller (his own framing, render/shots.ts
- * HUNTER_FRAME); the marine and the ninja share a runner's body.
+ * HUNTER_FRAME). Taken on the combat-ready stances (ready/, the user, 2026-12-21).
  */
 export const DOLL: Record<Wearer, Record<ArmorPiece, { y: number; x: number; right: boolean }>> = {
-  marine: RUNNER,
-  ninja: RUNNER,
+  marine: {
+    helmet: { y: 1.6, x: -0.02, right: false },
+    chest: { y: 1.15, x: -0.1, right: false },
+    shoulders: { y: 1.31, x: 0.2, right: true },
+  },
+  ninja: {
+    helmet: { y: 1.55, x: 0.03, right: false },
+    chest: { y: 1.12, x: -0.06, right: false },
+    shoulders: { y: 1.31, x: 0.27, right: true },
+  },
   hunter: {
-    helmet: { y: 1.86, x: -0.12, right: false },
-    chest: { y: 1.38, x: -0.18, right: false },
-    shoulders: { y: 1.64, x: 0.3, right: true },
+    helmet: { y: 1.82, x: 0.08, right: false },
+    chest: { y: 1.36, x: -0.05, right: false },
+    shoulders: { y: 1.5, x: 0.38, right: true },
   },
 };
 

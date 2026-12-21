@@ -1,3 +1,4 @@
+import type { Stance } from '../ready/data';
 import type { PlayerState } from '../../shared/types';
 import type { Plant } from '../render/prints';
 import type { Pose } from '../rig';
@@ -38,6 +39,12 @@ export interface Gait {
   readonly fidget: Fidget;
   /** How much of the slide is in the pose now, 0 to 1: it eases out over the crouch after it. */
   readonly slid: number;
+  /** The class's combat-ready stance he stands still in (ready/stance.ts); none for the eye's own body or one at ease. */
+  stance: Stance | undefined;
+  /** How far he stands in it, 0 to 1: none on the move, crouched or in a lock. */
+  readonly ready: number;
+  /** The same for his arms, which leave it after his legs have set off. */
+  readonly taut: number;
   /** The last foot set down flat (not along a wall): one object, rewritten at each footfall. */
   readonly plant: Plant;
   /** The jump under way, if any (leap.ts): one object, rewritten each frame. */

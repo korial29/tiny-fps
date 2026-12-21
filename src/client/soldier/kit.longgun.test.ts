@@ -59,7 +59,9 @@ describe('a runner shouldering a long gun (the user, 2026-11-10: it hung across 
     Math.acos(Math.min(1, dot(a, b) / Math.hypot(...a) / Math.hypot(...b)));
   /** The runner in the pose `o` through `n` more frames, firing on each when asked: his solved stance each frame. */
   const frames = (o: Partial<PlayerState>, fires: boolean, n = 24) => {
-    const r = hold(o);
+    // Standing on the level without a shot he has it at his class's low ready (ready/ready.test.ts,
+    // 2026-12-21): the hold on the look is the plain guard's.
+    const r = hold(o, 90, !fires);
     const book = new Map([[1, r]]);
     return Array.from({ length: n }, (_, i) => {
       const p = { ...r.p, z: r.p.z + (o.vz ?? 0) * DT, shots: r.p.shots + +(fires && i % 6 == 0) };
@@ -140,7 +142,8 @@ describe('a runner shouldering a long gun (the user, 2026-11-10: it hung across 
       expect(bend).toBeGreaterThan(1.3);
       // The right arm a little straighter since a long gun's grip is held further into the hand
       // (LONG_HOLD): 2.361 with the rail gun looking far down, where it was under 2.35.
-      expect(bend).toBeLessThan(2.4);
+      // 2.462 firing at his feet out of the braced stance (2026-12-21), whose trunk leans in more.
+      expect(bend).toBeLessThan(2.5);
     }
     // The butt in the pocket: before the joint, against the chest plate, a little inside it. The
     // rifle's higher and nearer the neck (RIFLE_POCKET, the user, 2026-12-14): out of the upper arm.

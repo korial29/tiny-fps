@@ -12,7 +12,6 @@ import { wrestle } from '../duel/wrestle';
 import { FEAST } from '../xeno/feast/constants';
 import { footing } from '../ragdoll/footing';
 import { posed } from '../ragdoll/create';
-import { limit } from '../ragdoll/limits';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';
 import { shafted } from './harpoon';
 import {
@@ -56,6 +55,10 @@ import { kit } from '../classes/kit';
 import { crawled } from '../survival/crawler/kin';
 import { brood } from '../survival/kit';
 import { menace, prowl, stood } from './prowl';
+import { ARMS, letGo } from './letgo';
+import { readied } from '../ready/blade';
+import { coil } from '../ready/coil';
+import { tightness } from '../ready/gun';
 import { throned } from '../dictator/state';
 import { laughing } from '../dictator/laugh';
 
@@ -80,27 +83,6 @@ const rocking = (r: Runner): number => {
     (1 - kit.xeno.swell(e, BITE[1], BITE[2], 999, 1000))
   );
 };
-
-/** The left arm's joints: off a long gun's grip in a bump's stagger. */
-const LEFT_ARM: number[] = [J.CLAVICLE_L, J.ARM_L, J.FOREARM_L, J.HAND_L];
-const RIGHT_ARM: number[] = [J.ARM_R, J.FOREARM_R];
-/** Both arms': off the katana's guard in it. */
-const ARMS: number[] = [...LEFT_ARM, J.CLAVICLE_R, J.ARM_R, J.FOREARM_R, J.HAND_R];
-/** The right wrist's and the left arm's: the gait's in it, the long gun left to the right arm. */
-const UNHELD: number[] = [J.HAND_R, ...LEFT_ARM];
-
-/**
- * Joint `j` of a long gun's hold (`q`) as a bump's stagger lets go of it by `free` toward the gait's
- * (`gait`): the left arm off the grip, the right arm keeping the gun inside a body's reach
- * (ragdoll/limits.ts) as the trunk is thrown. The left wrist comes off first: turned with the
- * forearm, it was wrung.
- */
-const letGo = (q: Quat, j: number, gait: Quat, free: number): Quat =>
-  UNHELD.includes(j)
-    ? limit(j, slerp(q, gait, j == J.HAND_L ? Math.min(1, 2 * free) : free))
-    : RIGHT_ARM.includes(j)
-      ? slerp(q, limit(j, q), free)
-      : q;
 
 export const stance = (r: Runner) => {
   const { p } = r;
@@ -138,7 +120,9 @@ export const stance = (r: Runner) => {
     const hand = handOf(p);
     // The pistol as the disc: low before him standing, trailed on the run, not pumped up to his head.
     const held = (hand === 3 && !p.clip && r.disc >= DISC_DRAW.grab) || (hand === 0 && !!p.sided);
-    const ease = r.ease ?? kit.hunter.settle([0, 0], p, Infinity);
+    const [still, own] = r.ease ?? kit.hunter.settle([0, 0], p, Infinity);
+    // Standing ready, his empty arms are the stance's, off his sides (ready/), not at ease.
+    const ease: [number, number] = [still * (held ? 1 : 1 - tightness(r)), own];
     pose = kit.hunter.supple(pose, ease, r.t, r.gait.phase, Math.hypot(p.vx, p.vz), held);
   }
   // Gone limp: the ragdoll's pose, wherever the body has fallen to.
@@ -189,7 +173,7 @@ export const stance = (r: Runner) => {
   if (r.look?.role === ROLE.XENO && !lying) {
     // On all fours in a sprint and on a wall, which leaves nothing of the prowl once it is all in.
     if (!fours) {
-      pose = prowl(pose, solve(pose), p, r.t, stood(r), r.gait.slid);
+      pose = coil(prowl(pose, solve(pose), p, r.t, stood(r), r.gait.slid, tightness(r)), r);
     }
     // A swipe of its claws: a feral slash over the prowl, not a punch (xeno/swipe/swipe.ts).
     if (r.swipe) {
@@ -318,6 +302,7 @@ export const stance = (r: Runner) => {
       r.t,
       r.parry,
       r.look?.role === ROLE.HUNTER,
+      up < 0 ? readied(r, r.look?.role === ROLE.HUNTER) : undefined,
     );
     // A saber lock takes the whole body.
     if (r.clinch?.w) {

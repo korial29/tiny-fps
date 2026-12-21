@@ -40,6 +40,9 @@ import { ledgeOn, standing } from './ledge';
 import type { World } from '../../shared/world';
 import type { State } from './state';
 import { MOUNT_RATE } from './data/gun';
+import { AFTER_LOCK, EASE, LIVE } from '../ready/data';
+import { drift } from '../ready/life';
+import { seedOf } from '../ready/trunk';
 import { BACK_TD, BACK_TO, BULGE, KEEP_SIDE, LATERAL, PULL, STRAFE_GAP } from './data/moves';
 
 const WIDE_REACH = LATERAL * LATERAL - 1;
@@ -303,6 +306,19 @@ export const update = (
   // No gesture in a stumble or a lock (a saber lock, a glory kill): the count starts again after.
   me.stood =
     me.fidgets && idle && walks && !p.down && !p.stun && !p.lock && !me.fresh ? me.stood + dt : 0;
+  // The class's stance: standing on his feet, not crouched, thrown, locked nor at a bunker's gun.
+  me.tame = p.lock ? AFTER_LOCK : Math.max(me.tame - dt, 0);
+  // A bump's stagger leaves it as it was: he is back in it as he stands again (stagger.ts).
+  const stands =
+    p.mode == MODE.GROUND &&
+    !p.down &&
+    !me.tame &&
+    !post &&
+    (me.stagger.t >= 0 ? me.braced : idle && !p.stun);
+  me.braced = stands;
+  const stance = stands ? me.stance : undefined;
+  const taut = !!stance && !(stance.yields && p.reload);
+  set(me.READY, +taut, EASE[+!taut]);
   me.fid = fidget(me.stood, p.id, checks(p));
   const settled = Math.abs(arc(me.yaw, me.faced)) < 1e-4;
   me.faced = me.yaw;
@@ -310,17 +326,29 @@ export const update = (
   /** Where a foot stands at rest and on the move, and the way it points. */
   const home = (n: number) => {
     const s = n ? 1 : -1;
-    const [wide, fore] = idle
-      ? [
-          WIDE + LOW_GUARD[0] * me.sp[me.BARE],
-          s * (STEP + KAMAE[0] * me.sp[me.KEN] + LOW_GUARD[1] * me.sp[me.BARE]),
-        ]
-      : [HIP, 0];
+    const [wide, fore] = stance
+      ? [stance.wide[n], stance.fore[n]]
+      : idle
+        ? [
+            WIDE + LOW_GUARD[0] * me.sp[me.BARE],
+            s * (STEP + KAMAE[0] * me.sp[me.KEN] + LOW_GUARD[1] * me.sp[me.BARE]),
+          ]
+        : [HIP, 0];
     return [
       p.x + rx * s * wide - Math.sin(me.yaw) * fore,
       p.z + rz * s * wide - Math.cos(me.yaw) * fore,
-      me.yaw - s * me.who[4],
+      me.yaw - s * (me.who[4] + (stance?.toe[n] ?? 0)),
     ];
+  };
+  /** How far a heel is off the floor standing: the sword guard's left one, or the stance's, alive. */
+  const heel = (n: number) => {
+    const guard = n ? 0 : KAMAE[1] * me.sp[me.KEN];
+    const k = me.sp[me.READY];
+    if (!me.stance || k < 0.002) {
+      return guard;
+    }
+    const own = 1 + LIVE.heel[0] * drift(me.time, seedOf(p.id) + 50 + n, LIVE.heel[1]);
+    return guard + (me.stance.heel[n] * own - guard) * k;
   };
   let [step, hurry] = [-1, 0];
   if (both && idle) {
@@ -425,7 +453,7 @@ export const update = (
       // In the sword guard the left heel is off the floor.
       f.th =
         me.gate * (me.P.td * (1 - ease(f.x0 / 0.25)) + me.P.to * ease((f.x0 - 0.55) / 0.45)) -
-        (n ? 0 : KAMAE[1] * me.sp[me.KEN] * (1 - me.gate));
+        heel(n) * (1 - me.gate);
       const [df, dy] = roll(f.th);
       [f.x, f.y, f.z] = [f.px + fx * df, f.gy + SOLE + dy, f.pz + fz * df];
       // A foot left far behind by a change of direction carries no weight: the body does not sink to it.

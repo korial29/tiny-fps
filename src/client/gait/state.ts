@@ -12,6 +12,7 @@ import { fidget } from './fidget';
 import type { Fidget } from './fidget';
 import type { Plant } from '../render/prints';
 import type { Pose } from '../rig';
+import type { Stance } from '../ready/data';
 import { cue } from '../clip/clip';
 import type { Cue } from '../clip/clip';
 import { createLeap } from './leap';
@@ -41,6 +42,12 @@ export interface State {
   BARE: number;
   TRAIL: number;
   GO: number;
+  READY: number;
+  /** The class's combat-ready stance, if any (ready/), and the seconds before he may take it after a lock. */
+  stance: Stance | undefined;
+  tame: number;
+  /** Whether he stood in it last frame. */
+  braced: boolean;
   sp: number[];
   plant: { -readonly [K in keyof Plant]: Plant[K] };
   feet: Foot[];
@@ -128,7 +135,9 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
   const TRAIL = BARE + 2;
   /** After it, the speed the stride runs at (update.ts). */
   const GO = TRAIL + 2;
-  const sp = new Array<number>(GO + 2).fill(0);
+  /** After it, how far he stands in his class's stance (ready/). */
+  const READY = GO + 2;
+  const sp = new Array<number>(READY + 2).fill(0);
   const plant = { n: 0, x: 0, y: 0, z: 0, yaw: 0, side: 1 };
   const feet: Foot[] = [0, 1].map(() => ({
     x: 0,
@@ -205,6 +214,10 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
     BARE,
     TRAIL,
     GO,
+    READY,
+    stance: undefined,
+    tame: 0,
+    braced: false,
     sp,
     plant,
     feet,

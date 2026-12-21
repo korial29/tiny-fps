@@ -41,6 +41,18 @@ export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0, own = false):
     get slid() {
       return clamp(me.sp[W + 2 * MOVE.SLIDE]);
     },
+    get stance() {
+      return me.stance;
+    },
+    set stance(to) {
+      me.stance = bow > 0 ? to : undefined;
+    },
+    get taut() {
+      return me.stance ? me.sp[me.READY] : 0;
+    },
+    get ready() {
+      return me.stance ? clamp(me.sp[me.READY] * (1 - me.gate)) : 0;
+    },
     plant: me.plant,
     leap: me.leap,
     land: me.land,

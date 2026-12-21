@@ -24,12 +24,14 @@ from .realism import blur, grid, hexf
 
 LIGHT = np.array([388.0, 240.0, 140.0])  # the hologram's centre, in front of the table
 SHOULDER = (592, 220)  # his right shoulder, under the traced plate
-ELBOW_R, WRIST_R, KNUCKLE_R = (566, 293), (624, 314), (662, 320)
-ELBOW_L, WRIST_L, KNUCKLE_L = (810, 292), (716, 312), (681, 307)
-HAND = 1.1  # the hands' scale: each a little narrower than his face
+ELBOW_R, WRIST_R, KNUCKLE_R = (560, 292), (622, 314), (669, 322)
+ELBOW_L, WRIST_L, KNUCKLE_L = (812, 292), (738, 311), (694, 305)
+# The hands' scale: armoured gauntlets to match the forearms, each about as wide as his face
+# (the user, 2026-12-21: the arms far too thin, the hands to grow with them).
+HAND = 1.38
 PLATE = ('#03061c', '#0c1a66', '#1c32a8', '#3a5ad8', '#6a88ff', '#b8c8ff')
 SUIT = ('#030408', '#0a0c14', '#171a26', '#262a3a', '#3a4054')
-LEATHER = ('#040508', '#0e1018', '#1c2030', '#323a54', '#5a6a90', '#9ab4e0')
+LEATHER = ('#06070c', '#151a28', '#283048', '#425070', '#7080b0', '#b0c8f0')  # lighter, to read on the table
 HOLO_LIGHT = np.array([0.45, 0.75, 1.0])
 DAWN = np.array([1.0, 0.66, 0.38])
 SCREEN = np.array([0.30, 0.42, 0.85])
@@ -48,6 +50,7 @@ class Volumes:
         self.dim = np.ones((H, W))
         self.count = 0
         self.folds = []  # (a, b, depth): a crease drawn across a volume
+        self.trims = []  # (a, b): a plate's raised trim line along it
 
     def put(self, inside, z, n, mat, dim=1.0):
         win = inside & (z > self.z)
@@ -91,13 +94,15 @@ def forearm(v, elbow, wrist, side):
     dx, dy = wrist[0] - ex, wrist[1] - ey
     n = np.hypot(dx, dy)
     dx, dy = dx / n, dy / n
-    cuff = (wrist[0] - dx * 9, wrist[1] - dy * 9)
-    v.tube(elbow, cuff, 14.5, 11.5, 0, flat=0.8)
-    v.tube((ex + dx * 6, ey + dy * 6), (ex + dx * 20, ey + dy * 20), 15, 14, 0, z0=0.5, flat=0.8)
-    v.tube((ex - dx * 3 - side * 1, ey + 3), (ex - dx * 3 - side * 1, ey + 3), 11, 11, 0, z0=1, flat=0.8)
-    v.tube(cuff, (wrist[0] + dx * 2, wrist[1] + dy * 2), 12.5, 12, 2, z0=1.5)
-    g = (cuff[0] - dx * 5, cuff[1] - dy * 5)  # the vambrace's groove short of the cuff
-    v.folds.append(((g[0] + dy * 11, g[1] - dx * 11), (g[0] - dy * 11, g[1] + dx * 11), 0.5))
+    # An armoured forearm about as thick as his shoulder plate is tall (the user, 2026-12-21).
+    cuff = (wrist[0] - dx * 11, wrist[1] - dy * 11)
+    v.tube(elbow, cuff, 20, 16, 0, flat=0.8)
+    v.tube((ex + dx * 8, ey + dy * 8), (ex + dx * 26, ey + dy * 26), 21, 19.5, 0, z0=0.5, flat=0.8)
+    v.tube((ex - dx * 4 - side, ey + 3), (ex - dx * 4 - side, ey + 3), 15, 15, 0, z0=1, flat=0.8)
+    v.tube(cuff, (wrist[0] + dx * 2, wrist[1] + dy * 2), 17, 16.5, 2, z0=1.5)
+    g = (cuff[0] - dx * 6, cuff[1] - dy * 6)  # the vambrace's groove short of the cuff
+    v.folds.append(((g[0] + dy * 15, g[1] - dx * 15), (g[0] - dy * 15, g[1] + dx * 15), 0.5))
+    v.trims.append((elbow, cuff))
 
 
 def frame(wrist, knuckle, scale):
@@ -126,11 +131,11 @@ def fist(v, wrist, knuckle, scale):
         v.tube(a, b, ra * scale, rb * scale, 2, z0=z0 * scale, flat=flat)
 
     v.slab(at(L * 0.4, 0.5), u, L * 0.46 * scale, 19 * scale, 6 * scale, 2, z0=scale)
-    for q, k, r in ((-13.4, 1.0, 5.9), (-4.4, 1.0, 5.9), (4.5, 0.93, 5.5), (12.8, 0.82, 4.9)):
-        mcp, pip, tip = at(L - 1 + 2 * (1 - k), q), at(L - 1 - 12 * k, q + 0.5), at(L - 1 - 19 * k, q + 1.2)
-        tube(pip, tip, r * 0.95, r * 0.85, z0=4.4)
-        tube(mcp, pip, r * 1.02, r, z0=5)
-        tube(mcp, mcp, r * 1.06, r * 1.06, z0=4.5, flat=0.7)
+    # The curled fingers as one rounded block under the left hand's, the creases between them
+    # running along it (the separate rolls read as lumps where the light caught them).
+    v.slab(at(L - 9, 1.5), u, 11.5 * scale, 17.5 * scale, 6.5 * scale, 2, z0=1.5 * scale, p=2.4)
+    for q in (-8.6, 0.2, 8.6):
+        v.folds.append((at(L - 19, q + 0.3), at(L + 1, q - 0.3), 0.5))
     tube(at(10, -9), at(L - 20, -13), 6.0, 6.1, z0=5)
     tube(at(L - 20, -13), at(L - 13, -5), 5.8, 4.8, z0=7)
     c0 = at(L - 20, -13)
@@ -140,7 +145,8 @@ def fist(v, wrist, knuckle, scale):
 def cupped(v, wrist, knuckle, scale, z0):
     """His left hand laid over the right fist's knuckles: the back of the hand turned to us, its
     knuckle row, the four fingers lying over the fist's front and curling round it at the tips
-    (sinking, a little lower each), the thumb along the fist's top."""
+    (sinking, a little lower each); its thumb out of sight behind (the user, 2026-12-21: it stuck
+    out of the hand)."""
     at, L, u, w = frame(wrist, knuckle, scale)
 
     def tube(a, b, ra, rb, dz=0.0, flat=1.0, fade=0.0):
@@ -151,23 +157,22 @@ def cupped(v, wrist, knuckle, scale, z0):
         mcp, pip, tip = at(L, q), at(L + length * 0.5, q + 1.2 + fan * 0.5), at(L + length, q + 5.5 + fan)
         tube(pip, tip, r * 0.93, r * 0.72, dz=2.0, flat=0.85, fade=0.55)
         tube(mcp, pip, r * 0.98, r * 0.9, dz=1.9, flat=0.85)
-        tube(mcp, mcp, r * 1.12, r * 1.12, dz=1.7, flat=0.6)  # the knuckle, proud on the back
+        tube(mcp, mcp, r * 1.12, r * 1.12, dz=2.3, flat=0.5)  # the knuckle, proud on the back
         c0 = at(L + length * 0.5, q + 1.2)
         v.folds.append(((c0[0] - u[0], c0[1] - r * scale * 0.7), (c0[0] + u[0], c0[1] + r * scale * 0.6), 0.45))
-    tube(at(4, -12), at(L - 6, -17), 6.4, 5.6, dz=5)
-    tube(at(L - 6, -17), at(L + 6, -18), 5.6, 4.6, dz=5.5)
 
 
 def build():
     v = Volumes()
-    # His right upper arm: the black undersuit from under the shoulder plate to the elbow at the
-    # table's edge.
-    v.tube(SHOULDER, ELBOW_R, 17, 14, 1, z0=-6)
+    # His right upper arm: the black undersuit at the elbow's bend.
+    v.tube((ELBOW_R[0] + 10, ELBOW_R[1] - 30), ELBOW_R, 16, 16, 1, z0=-6)
     # Its cobalt plate down the outside of the arm, as on his left (the traced one), stopping
     # short of the elbow's bend; slightly bowed at the deltoid, slimmer to the elbow.
     mid = (SHOULDER[0] - 9, SHOULDER[1] + 38)
-    v.tube(SHOULDER, mid, 18.5, 16.5, 0, z0=-3, flat=0.85)
-    v.tube(mid, (ELBOW_R[0] + 6, ELBOW_R[1] - 18), 16.5, 14.5, 0, z0=-3, flat=0.85)
+    v.tube(SHOULDER, mid, 24, 22.5, 0, z0=-3, flat=0.85)
+    v.tube(mid, (ELBOW_R[0] + 7, ELBOW_R[1] - 22), 22.5, 20, 0, z0=-3, flat=0.85)
+    # His left upper arm: the traced one thickened to match, its plate from under the shoulder's.
+    v.tube((806, 262), (ELBOW_L[0] - 1, ELBOW_L[1] - 14), 21, 20, 0, z0=-3, flat=0.85)
     forearm(v, ELBOW_R, WRIST_R, 1)
     forearm(v, ELBOW_L, WRIST_L, -1)
     fist(v, WRIST_R, KNUCKLE_R, HAND)
@@ -208,9 +213,9 @@ def light(v):
     ao = np.clip((blur(zz, 2) / np.maximum(w, 1e-3) - zf) / 7, 0, 1)
     ao = np.nan_to_num(ao)
     c = np.zeros((H, W, 3))
-    for mat, cols, gain, shine, power in ((0, PLATE, 1.0, 0.22, 14), (1, SUIT, 0.85, 0.18, 6), (2, LEATHER, 1.25, 0.16, 4)):
+    for mat, cols, gain, shine, power in ((0, PLATE, 0.78, 0.18, 14), (1, SUIT, 0.85, 0.18, 6), (2, LEATHER, 1.25, 0.16, 4)):
         k = m & (v.mat == mat)
-        s = (0.1 + 0.08 * (mat == 2)) + gain * diff * (0.35 + 0.9 * att) - 0.25 * ao
+        s = (0.1 + 0.14 * (mat == 2)) + gain * diff * (0.35 + 0.9 * att) - 0.25 * ao
         col = ramp(s, cols)
         col += (shine * spec ** power * att * 1.6)[..., None] * HOLO_LIGHT
         col += (0.18 * top ** 3)[..., None] * DAWN * (0.6 if mat == 2 else 1.0)
@@ -246,17 +251,36 @@ def arm(c, body, back, top):
     sh = blur((cast & (y >= top + 2)).astype(float), 3) * (y >= top + 2)
     c *= (1 - 0.7 * np.clip(sh * 1.6, 0, 1))[..., None]
     plate = m & (v.mat == 0)
-    # The leather's grain and the plate's wear, as on the traced armour round it.
-    col *= (1 + 0.05 * noise(H, W, 21, 2) * (v.mat == 2) + 0.06 * noise(H, W, 22, 1) * (v.mat == 0))[..., None]
-    for sx, sy, n in ((588, 300, 3), (604, 316, 2), (760, 304, 2), (784, 312, 2), (742, 318, 1)):
-        for k in range(n):
-            px, py = sx + k, sy + (k % 2)
+    # The leather's grain; the plates' wear as on the traced armour round them (the user,
+    # 2026-12-21: not smooth plastic): a grain, scuffs, pale scratches, the trim along the top,
+    # each plate's bevel lit on its top and dark under it (plates() in adv_terran.py).
+    col *= (1 + 0.05 * noise(H, W, 21, 2) * (v.mat == 2) + 0.1 * noise(H, W, 22, 1) * (v.mat == 0))[..., None]
+    rnd = np.random.default_rng(29)
+    ys, xs = np.nonzero(plate)
+    for i in rnd.choice(len(xs), len(xs) // 110, replace=False):  # scuffs, a few pixels each
+        for k in range(rnd.integers(1, 4)):
+            px, py = xs[i] + k, ys[i] + rnd.integers(0, 2)
             if plate[py, px]:
-                col[py, px] *= 0.45
-    # The vambrace's bevel on its lit top, as on the traced plates (plates() in adv_terran.py).
-    plate = m & (v.mat == 0)
+                col[py, px] = col[py, px] * 0.35 + hexf('#050a2a') * 0.4
+    for i in rnd.choice(len(xs), len(xs) // 420, replace=False):  # scratches, thin and pale
+        ang, n = rnd.uniform(-0.6, 0.6) + (rnd.random() < 0.5) * np.pi / 2, rnd.integers(3, 7)
+        for k in range(n):
+            px, py = int(round(xs[i] + np.cos(ang) * k)), int(round(ys[i] + np.sin(ang) * k))
+            if plate[py, px]:
+                col[py, px] = col[py, px] * 0.45 + hexf('#9ab0ff') * 0.55
+    for (ax, ay), (bx, by) in v.trims:  # a raised trim along the vambrace's top
+        dx, dy = bx - ax, by - ay
+        L = np.hypot(dx, dy)
+        dx, dy = dx / L, dy / L
+        for t in np.arange(4, L - 4, 0.5):
+            for off, k, colr in ((-9.5, 0.5, '#a8b8ff'), (-8.5, 0.55, '#050a2a')):
+                px, py = int(round(ax + dx * t + dy * off)), int(round(ay + dy * t - dx * off))
+                if plate[py, px]:
+                    col[py, px] = col[py, px] * (1 - k) + hexf(colr) * k
     lit = plate & ~np.roll(plate, 1, 0)
-    col[lit] = col[lit] * 0.5 + hexf('#a8b8ff') * 0.5
+    col[lit] = col[lit] * 0.45 + hexf('#a8b8ff') * 0.55
+    under = plate & ~np.roll(plate, -1, 0)
+    col[under] = col[under] * 0.4 + hexf('#050a2a') * 0.4
     for (ax, ay), (bx, by), depth in v.folds:
         n = int(max(abs(bx - ax), abs(by - ay)) * 2) + 1
         for t in np.linspace(0, 1, n):

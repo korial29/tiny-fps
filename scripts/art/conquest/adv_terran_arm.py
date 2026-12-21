@@ -16,13 +16,14 @@ far side, like the traced body round it.
   vambrace), the glove black leather."""
 import numpy as np
 
-from .advisor_hd import H, W
+from .advisor_hd import H, W, noise
 from .dictator_hd import ramp
 from .realism import blur, grid, hexf
 
 LIGHT = np.array([388.0, 240.0, 140.0])  # the hologram's centre, in front of the table
-SHOULDER, ELBOW, WRIST = (592, 220), (565, 268), (514, 287)
-KNUCKLE = (476, 302)  # the middle of the knuckle row
+SHOULDER, ELBOW, WRIST = (592, 220), (568, 266), (518, 286)
+KNUCKLE = (479, 302)  # the middle of the knuckle row
+FIST = 1.2  # the hand's scale: a fist a little narrower than his face
 PLATE = ('#03061c', '#0c1a66', '#1c32a8', '#3a5ad8', '#6a88ff', '#b8c8ff')
 SUIT = ('#030408', '#0a0c14', '#171a26', '#262a3a', '#3a4054')
 LEATHER = ('#040508', '#0e1018', '#1c2030', '#323a54', '#5a6a90', '#9ab4e0')
@@ -79,50 +80,57 @@ class Volumes:
 
 def build():
     v = Volumes()
-    # The upper arm: the black undersuit from under the shoulder plate down to the elbow.
-    v.tube(SHOULDER, ELBOW, 16, 13, 1, z0=-6)
+    # The upper arm: the black undersuit from under the shoulder plate down to the elbow, as thick
+    # as the armour round it asks.
+    v.tube(SHOULDER, ELBOW, 18.5, 15, 1, z0=-6)
     # The forearm: the muscle full by the elbow, slimmer to the wrist, the vambrace's section a
     # little flattened; the elbow's cop a dome over the joint's point.
-    cuff = (WRIST[0] + 9, WRIST[1] - 3)
-    v.tube((ELBOW[0] - 2, ELBOW[1]), cuff, 13.5, 10.5, 0, flat=0.85)
-    v.tube((ELBOW[0] - 6, ELBOW[1] - 1), (ELBOW[0] - 16, ELBOW[1] + 3), 14, 13, 0, z0=0.5, flat=0.85)
-    v.tube((ELBOW[0] + 4, ELBOW[1] + 5), (ELBOW[0] + 4, ELBOW[1] + 5), 10, 10, 0, z0=1, flat=0.8)
+    cuff = (WRIST[0] + 10, WRIST[1] - 4)
+    v.tube((ELBOW[0] - 2, ELBOW[1]), cuff, 15, 12, 0, flat=0.85)
+    v.tube((ELBOW[0] - 6, ELBOW[1] - 1), (ELBOW[0] - 18, ELBOW[1] + 3), 15.5, 14.5, 0, z0=0.5, flat=0.85)
+    v.tube((ELBOW[0] + 4, ELBOW[1] + 5), (ELBOW[0] + 4, ELBOW[1] + 5), 11, 11, 0, z0=1, flat=0.8)
     # The glove's cuff flaring over the vambrace's end.
-    v.tube(cuff, (WRIST[0] + 1, WRIST[1] - 1), 12.5, 12, 2, z0=1.5)
-    # The hand's frame: u from the wrist to the knuckles, w from the thumb down to the little finger.
+    v.tube(cuff, (WRIST[0] + 2, WRIST[1] - 1), 13, 12.5, 2, z0=1.5)
+    # The hand's frame: u from the wrist to the knuckles, w from the thumb down to the little
+    # finger, in a hand's own units (FIST pixels each).
     ux, uy = KNUCKLE[0] - WRIST[0], KNUCKLE[1] - WRIST[1]
     L = np.hypot(ux, uy)
     ux, uy = ux / L, uy / L
+    L /= FIST
     wx, wy = -uy, ux
     if wy < 0:
         wx, wy = -wx, -wy
 
     def at(s, q):
-        return WRIST[0] + ux * s + wx * q, WRIST[1] + uy * s + wy * q
+        return WRIST[0] + (ux * s + wx * q) * FIST, WRIST[1] + (uy * s + wy * q) * FIST
+
+    def tube(a, b, ra, rb, z0=0.0, flat=1.0):
+        v.tube(a, b, ra * FIST, rb * FIST, 2, z0=z0 * FIST, flat=flat)
 
     # The palm's heel and the thumb's root behind the fingers, from the cuff to the middle joints.
-    v.slab(at(L * 0.36, 0.5), (ux, uy), L * 0.42, 19, 6, 2, z0=1)
+    v.slab(at(L * 0.4, 0.5), (ux, uy), L * 0.46 * FIST, 19 * FIST, 6 * FIST, 2, z0=FIST)
     # The four fingers seen from their front, index on top to little on the table: the knuckle on
     # the globe's side, the first bone back towards his body, the middle joint, the second bone
     # curling in to the palm (sinking); each finger a little thinner and shorter than the last.
-    for q, k, r in ((-13.4, 1.0, 5.9), (-4.4, 1.0, 5.9), (4.5, 0.93, 5.5), (12.8, 0.8, 4.9)):
-        mcp, pip, tip = at(L - 1 + 2 * (1 - k), q), at(L - 1 - 15 * k, q + 0.5), at(L - 1 - 24 * k, q + 1.2)
-        v.tube(pip, tip, r * 0.95, r * 0.85, 2, z0=3)
-        v.tube(mcp, pip, r * 1.02, r, 2, z0=5)
-        v.tube(mcp, mcp, r * 1.06, r * 1.06, 2, z0=4.5, flat=0.7)  # the knuckle itself
+    for q, k, r in ((-13.4, 1.0, 5.9), (-4.4, 1.0, 5.9), (4.5, 0.93, 5.5), (12.8, 0.82, 4.9)):
+        mcp, pip, tip = at(L - 1 + 2 * (1 - k), q), at(L - 1 - 12 * k, q + 0.5), at(L - 1 - 19 * k, q + 1.2)
+        tube(pip, tip, r * 0.95, r * 0.85, z0=3)
+        tube(mcp, pip, r * 1.02, r, z0=5)
+        tube(mcp, mcp, r * 1.06, r * 1.06, z0=4.5, flat=0.7)  # the knuckle itself
         # The leather's folds over the middle joint, across the finger.
         for d, depth in ((1.5, 0.55), (-1.2, 0.35)):
-            c0 = at(L - 1 - 15 * k + d, q + 0.5)
-            v.folds.append(((c0[0] - wx * r * 0.7, c0[1] - wy * r * 0.7), (c0[0] + wx * r * 0.6, c0[1] + wy * r * 0.6), depth))
-    # The thumb across the top, from its root by the wrist over the index's second bone, its tip
-    # bent down by the index's middle joint.
-    v.tube(at(4, -10), at(L - 20, -13.5), 7.6, 6.2, 2, z0=9)
-    v.tube(at(L - 20, -13.5), at(L - 13, -9.5), 6.2, 5.0, 2, z0=10)
-    c0 = at(L - 20, -13.5)  # the thumb's knuckle fold
-    v.folds.append(((c0[0] + ux * 1 - wx * 5, c0[1] + uy * 1 - wy * 5), (c0[0] - ux * 1 + wx * 4, c0[1] - uy * 1 + wy * 4), 0.5))
+            c0 = at(L - 1 - 12 * k + d, q + 0.5)
+            e = r * FIST
+            v.folds.append(((c0[0] - wx * e * 0.7, c0[1] - wy * e * 0.7), (c0[0] + wx * e * 0.6, c0[1] + wy * e * 0.6), depth))
+    # The thumb along the top over the index's second bone, from its root by the wrist, its last
+    # bone bent down over the middle finger, the tip by its middle joint.
+    tube(at(5, -11), at(L - 20, -13), 6.9, 6.1, z0=9)
+    tube(at(L - 20, -13), at(L - 13, -5), 5.8, 4.8, z0=10)
+    c0 = at(L - 20, -13)  # the thumb's knuckle fold
+    v.folds.append(((c0[0] + ux - wx * 6, c0[1] + uy - wy * 6), (c0[0] - ux + wx * 5, c0[1] - uy + wy * 5), 0.5))
     # The vambrace's groove short of the cuff, round the forearm's section.
     gx, gy = cuff[0] + (ELBOW[0] - cuff[0]) * 0.2, cuff[1] + (ELBOW[1] - cuff[1]) * 0.2
-    v.folds.append(((gx - 3, gy - 10), (gx + 3, gy + 10), 0.6))
+    v.folds.append(((gx - 3.5, gy - 12), (gx + 3.5, gy + 12), 0.6))
     return v
 
 
@@ -164,6 +172,12 @@ def light(v):
         nz = np.roll(np.roll(v.z, dy, 0), dx, 1)
         crease |= m & (nid >= 0) & (nid != v.id) & (nz > v.z + 1.0)
     c[crease] *= 0.35
+    # Under a volume well in front (the thumb over the fingers), the crease runs a pixel deeper.
+    deep = np.zeros((H, W), bool)
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        nz = np.roll(np.roll(np.where(crease, -1e9, v.z), dy, 0), dx, 1)
+        deep |= m & ~crease & (np.roll(np.roll(crease, dy, 0), dx, 1)) & (nz < v.z + 0.5) & (v.z < np.roll(np.roll(v.z, 2 * dy, 0), 2 * dx, 1) - 3)
+    c[deep] *= 0.6
     return c, m
 
 
@@ -180,6 +194,14 @@ def arm(c, body, back, top):
     cast = np.roll(np.roll(m, 3, 0), 7, 1) | np.roll(np.roll(m, 1, 0), 3, 1)
     sh = blur((cast & (y >= top + 2)).astype(float), 3) * (y >= top + 2)
     c *= (1 - 0.7 * np.clip(sh * 1.6, 0, 1))[..., None]
+    plate = m & (v.mat == 0)
+    # The leather's grain and the plate's wear, as on the traced armour round it.
+    col *= (1 + 0.05 * noise(H, W, 21, 2) * (v.mat == 2))[..., None]
+    for sx, sy, n in ((548, 262, 3), (533, 276, 2), (556, 280, 2), (541, 285, 1)):
+        for k in range(n):
+            px, py = sx + k, sy + (k % 2)
+            if plate[py, px]:
+                col[py, px] *= 0.45
     # The vambrace's bevel on its lit top, as on the traced plates (plates() in adv_terran.py).
     plate = m & (v.mat == 0)
     lit = plate & ~np.roll(plate, 1, 0)

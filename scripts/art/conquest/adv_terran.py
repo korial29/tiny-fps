@@ -6,7 +6,10 @@ it. The composition of the 480 x 180 portrait, coordinates doubled.
 
 - The body is the game's marine posed on the shots harness, the arm pinned (demo/shots-pins.ts,
   terran): reaching ahead, the fist planted on the table beside the globe (the user, 2026-12-16).
-  One capture (conquest-art/marine_advisor) gives the whole figure at full size.
+  One capture (conquest-art/marine_advisor) gives the whole figure at full size, but for the arm
+  from under the shoulder plate down: the model's mitten gave a slab for a fist, so the arm and
+  the fist are modelled and lit in adv_terran_arm.py (the user, 2026-12-21: "more human and
+  natural").
 - The key light is the hologram, cold, low on our left: it lights the side of his face and his
   fist that turn to it and falls off away from it; the planet's dawn through the viewport rims his
   crown and shoulders warm; the wall's screens leave a cool edge on his right.
@@ -191,43 +194,6 @@ def officer(c, cover):
     return lit_trace(c, cover, 'conquest-art/marine_advisor', FX, FY, FH, kinds, OWN, (GLOBE[0], GLOBE[1]),
                      HOLO_LIGHT, SCREEN, rim=0.5, cool=0.35, front=0.7, falloff=260, smooth=0.7,
                      clip=lambda X, Y: (Y < TOP) | (X < 604), top_col=DAWN)
-
-
-GLOVE = ('#040508', '#0e1018', '#1c2030', '#323a54', '#5a6a90', '#9ab4e0')
-
-
-def glove(c, body):
-    """His gloved fist planted on the table: black leather, its knuckles and the backs of the
-    fingers lit by the globe on their side, the creases between the fingers drawn from the
-    capture's own; its shadow on the table under it."""
-    y, x = grid(H, W)
-    lum = c @ np.array([0.3, 0.59, 0.11])
-    fist = body & (x < FX + 128) & (y > FY + 214) & (lum < 0.16)
-    if not fist.any():
-        return
-    left = np.full(H, W)
-    for yy in range(H):
-        xs = np.nonzero(fist[yy])[0]
-        if len(xs):
-            left[yy] = xs.min()
-    dl = x - left[:, None]
-    ys = np.nonzero(fist.any(1))[0]
-    y0, y1 = ys.min(), ys.max()
-    h = y1 - y0
-    # Four fingers stacked under the thumb, index to little, each a lit cylinder, a dark crease
-    # between them; the knuckles on the globe's side, the curled tips turned in, away from it.
-    by = (y - y0 - 0.24 * h) / (0.76 * h) * 4 + (x - left[:, None]) * 0.03
-    f = by - np.floor(by)
-    s = 0.18 + 0.32 * np.sin(np.clip(f, 0, 1) * math.pi) + 0.5 * np.exp(-dl / 10) - 0.15 * (f > 0.75)
-    s = np.where(f < 0.14, 0.06, s)
-    thumb = (y - y0) < 0.24 * h
-    ft = (y - y0) / (0.24 * h)
-    s = np.where(thumb, 0.2 + 0.4 * np.sin(np.clip(ft, 0, 1) * math.pi) * (1 - 0.3 * ft) + 0.3 * np.exp(-dl / 14), s)
-    s = np.where(thumb & (ft > 0.85), 0.05, s)
-    c[fist] = ramp(s, GLOVE)[fist]
-    from .realism import blur
-    sh = blur((np.roll(np.roll(fist, 4, 0), 6, 1) & ~fist & (y >= TOP)).astype(float), 3)
-    c *= (1 - 0.6 * np.clip(sh * 2, 0, 1))[..., None]
 
 
 def cigar(c, body, back):

@@ -123,6 +123,20 @@ describe('queryRules', () => {
     expect(q('botSkill=').botSkill).toBeUndefined();
   });
 
+  it('sets a tactics match from its map, variant and seed (multiplayer lot 6)', () => {
+    expect(q('mode=tactics&map=landfall&mapSeed=12&seed=7').tactics).toEqual({
+      map: 'landfall',
+      mapSeed: 12,
+      seed: 7,
+    });
+    expect(q('mode=tactics&map=landfall').mode).toBe('tactics');
+    const plain = q('mode=tactics&seed=x').tactics!;
+    expect(plain.map).toBe('highline');
+    expect(plain.mapSeed).toBeUndefined();
+    expect(Number.isInteger(plain.seed)).toBe(true);
+    expect(q('mode=ctf&seed=7').tactics).toBeUndefined();
+  });
+
   it('keeps the defaults when a key is absent and never sets limits', () => {
     const base: Partial<Rules> = { map: 'landfall', bots: 2, mode: 'survival' };
     expect(q('', base)).toEqual(base);

@@ -13,7 +13,8 @@ import { ball, rnd } from './mesh';
 import { lerp } from '../shape/vec';
 import { old } from './rib';
 import { smooth, vane } from './underwing';
-import { SHOULDER, along2 } from './data';
+import { SHOULDER } from './data';
+import { along2 } from '../../shared/seraph/route';
 
 /** Where the primaries leave from: under the perch's rim. */
 const QUILLS = PERCH.x[0] - 1;

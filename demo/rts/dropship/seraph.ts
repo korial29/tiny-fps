@@ -4,7 +4,7 @@
 // generated variant, the bodies drawn in the void. land.ts dropLanding() weighs each landing it
 // tries with flightToll(): one whose flight passes through any of them is taken last. Highline's
 // and Tranquility's are weighed as before (no toll). Pure, no DOM (land.seraph.test.ts).
-import { GATE, HOLD, RINGS, RISE } from '../../../src/client/seraph/data';
+import { GATE, HOLD, RINGS, RISE } from '../../../src/shared/seraph/route';
 import { bodyBox } from '../../../src/shared/gen/seraph/bodies';
 import { MAPS } from '../../../src/shared/maps';
 import { MID, ZED } from '../../../src/shared/seraph/constants';

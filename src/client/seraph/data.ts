@@ -2,10 +2,8 @@
 // each family's builder reads, by the file that reads them. The colours every family shares and
 // ROUND are constants.ts'; the materials' layers are matter.ts'; where the map's pieces stand is
 // shared/seraph's. Metres unless said.
-import { MID } from '../../shared/seraph/constants';
-import { FRAME, LEVEL, WING } from '../../shared/seraph/frame';
-import { ARM, LIMB_FLANK } from '../../shared/seraph/limb';
-import { lerp } from '../shape/vec';
+import { LEVEL } from '../../shared/seraph/frame';
+import { LIMB_FLANK } from '../../shared/seraph/limb';
 import type { Vec3 } from '../mesh';
 import type { Pen } from '../drawn/stroke';
 
@@ -179,10 +177,6 @@ export const LIMB_CAP = [
 
 // --- index.ts ---
 
-/** Where the seven chains lead: the Gate, the opening of light the sky draws far over the heart. */
-export const GATE: Vec3 = [FRAME.chest, 400, MID];
-/** The height a chain is drawn up to, metres: it thins into the haze well before the Gate. */
-export const RISE = 120;
 
 // --- rib.ts ---
 
@@ -228,7 +222,6 @@ export const SWORD_EDGE = 1.3;
  * root to the basin's rim goes over it.
  */
 export const SHOULDER: Vec3 = [62.4, 11, 110.2];
-export const HOLD: Vec3 = [30.5, 19.5, WING.root + 7.5];
 
 // --- stair.ts ---
 
@@ -317,26 +310,3 @@ export const [DRAWN_TINT, DRAWN_SHADE] = [0.3, 0.35];
 export const SCRATCH_LIFT = [1.9, 0.07];
 /** Rust's colour, linear 0-1: an orange-brown. */
 export const RUST_INK = [0.36, 0.16, 0.07];
-
-/** The point of a limb's top at z, along its path. */
-export const along2 = (path: Vec3[], z: number): Vec3 => {
-  const k = Math.max(
-    1,
-    path.findIndex(p => p[2] >= z),
-  );
-  const [a, b] = [path[k - 1], path[k]];
-  const t = (z - a[2]) / (b[2] - a[2]);
-  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), z];
-};
-
-/**
- * Where red's three chains to the Gate take the body: the arm past its wrist and past its elbow,
- * each through the great link round it (a runner goes through the link too), and the shoulder
- * blade, on the rib arch on the tail's side of the arcade (out of the routes' lines of sight).
- * Here since the Seraphfall lot (2026-12-20), with along2(): the tactics' dropship keeps clear of
- * them (demo/rts/dropship/seraph.ts) without the wing's meshes.
- */
-export const RINGS: Vec3[] = [167, 138].map(z => {
-  const [x, top] = along2(ARM, z);
-  return [x, top - 2.5, z];
-});

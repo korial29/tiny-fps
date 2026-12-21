@@ -17,6 +17,8 @@ import { clear, load, save, saveWin } from '../../src/client/conquest/store';
 import type { Conquest } from '../../src/client/conquest/types';
 import type { TinyFps, TinyFpsOptions } from '../../src/client';
 import type { Rules } from '../../src/shared/types';
+import { ADVISORS } from './advisor/data';
+import { isMoment, momentOf } from './advisor/moment';
 import { quitNoteOf, readingsOf, sceneOf } from './briefing';
 import { CREDITS, PALACE_QUIT } from './story';
 import { briefingScreen, doneScreen, mapScreen, overScreen, victoryScreen } from './screens';
@@ -76,6 +78,8 @@ export const createConquest = (page: Page) => {
   let skill: number | undefined;
   /** An attack picked on the map and not fought yet: Back from the briefing drops it. */
   let draft: Conquest | undefined;
+  /** The last big moment the advisor spoke at, full screen (advisor/moment.ts): once each. */
+  let heard: string | undefined;
   /** The match under way: its quit counts as a defeat. */
   let live: { quit: () => void; win: (stars: number) => void } | undefined;
   /** The map to replay a turn on once it shows: set when a match has just ended. */
@@ -367,6 +371,7 @@ export const createConquest = (page: Page) => {
     } else {
       prefetchStory('briefing-frontier', 'briefing-assault');
     }
+    prefetchStory(ADVISORS[c.role].art);
     // Its voice too, decoded by the time the briefing opens: the text then follows it.
     narrator.load(
       ...(defending ? [c] : targets(c).map(id => attack(c, id))).flatMap(b => readingsOf(b)),
@@ -429,11 +434,16 @@ export const createConquest = (page: Page) => {
     } else if (v == 'briefing') {
       // A defence is saved; an attack waits in the draft, and Back drops it.
       const b = c.phase == 'fight' ? c : draft!;
+      const moment = isMoment(b) && heard != momentOf(b);
+      if (moment) {
+        heard = momentOf(b);
+      }
       briefingScreen(
         screen,
         b,
         { fight: () => fight(b), back: c.phase == 'fight' ? undefined : () => history.back() },
         narrator,
+        moment,
       );
     } else if (v == 'over') {
       overScreen(screen, fresh);
@@ -450,7 +460,7 @@ export const createConquest = (page: Page) => {
         () => pause.open,
       );
     } else {
-      prefetchStory('the-palace');
+      prefetchStory('the-palace', ADVISORS[c.role].art);
       narrator.load(...palaceReadingsOf(c));
       doneScreen(screen, () => push('palace'), fresh);
     }

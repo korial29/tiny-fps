@@ -1,17 +1,18 @@
 """The Terran advisor, realistic, at 960 x 360 (Claude on the user's delegation, 2026-12-20: the
 advisors redrawn like the intros; advisor_hd.py): a veteran marine officer on his ship's bridge,
 traced from a capture of the marine turned three quarters: scarred, grey crew cut, in cobalt dress
-armour, his gloved fist planted on the war table beside the hologram of the planet that turns over
-it. The composition of the 480 x 180 portrait, coordinates doubled.
+armour, both forearms on the war table and his gloved hands joined, beside the hologram of the
+planet that turns over it. The composition of the 480 x 180 portrait, coordinates doubled.
 
-- The body is the game's marine posed on the shots harness, the arm pinned (demo/shots-pins.ts,
-  terran): reaching ahead, the fist planted on the table beside the globe (the user, 2026-12-16).
-  One capture (conquest-art/marine_advisor) gives the whole figure at full size, but for the arm
-  from under the shoulder plate down: the model's mitten gave a slab for a fist, so the arm and
-  the fist are modelled and lit in adv_terran_arm.py (the user, 2026-12-21: "more human and
-  natural").
+- The body is the game's marine posed on the shots harness (demo/shots-pins.ts, terran); one
+  capture (conquest-art/marine_advisor) gives the figure at full size: his head, shoulders, chest
+  and left upper arm. The pinned arm once planted a fist beside the globe (the user, 2026-12-16);
+  the traced fist read as a striped slab ("ugly", the user, 2026-12-21: "more human and natural"),
+  then both arms went on the table, the hands joined (the user, 2026-12-21). The model has
+  mittens, so his right arm from under the shoulder plate, both forearms and the hands are
+  modelled and lit in adv_terran_arm.py over the trace; the pin is left as it was.
 - The key light is the hologram, cold, low on our left: it lights the side of his face and his
-  fist that turn to it and falls off away from it; the planet's dawn through the viewport rims his
+  hands that turn to it and falls off away from it; the planet's dawn through the viewport rims his
   crown and shoulders warm; the wall's screens leave a cool edge on his right.
 - His face is the capture's, its light kept, the cigar gone and the officer's own traits painted
   over it: a grey crew cut in short strands, grey brows, lids, irises and catchlights, a closed
@@ -186,7 +187,7 @@ def hologram(c):
 
 def officer(c, cover):
     """The marine's capture as the officer: cobalt plates, the black undersuit, his skin; the
-    table hides him below its edge but for the arm reaching out over it, the fist planted on it."""
+    table hides him below its edge; his arms and hands on it are adv_terran_arm.py's."""
     def kinds(rgbf, luma, u, v):
         kind = marine_kinds(0.39)(rgbf, luma, u, v)
         kind[(kind == 'skin') & ((u < 0.53) | (u > 0.8))] = 'plate'  # the shoulders' pink shine is no skin

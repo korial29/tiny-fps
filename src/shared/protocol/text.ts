@@ -90,8 +90,15 @@ export type ServerText =
       wave?: number;
       /** Deathmatch: the frags of each player, by id, sent afresh at each new match. */
       frags?: [id: number, n: number][];
+      /**
+       * Tactics (Rules.tactics, the server's lot 6): the commander seat the receiver holds, his
+       * team's (absent: none). The map's tactics definition comes from `map` and `seed`
+       * (tactics/buildings/site/brushes.ts tacticsFor()), the kit from the roster's classes.
+       */
+      tactics?: { seat?: number };
     }
-  | { t: 'full' }
+  /** The room has no place for one more: `why` tells it when it is not the player count (both commander seats taken). */
+  | { t: 'full'; why?: string }
   /**
    * Player `by` put his enemy `who` down with `how` (FRAG), the weapon `arm` (ARM, protocol/arm.ts;
    * absent from an older host): his `n`th frag this match, and `first` when it is the match's first.

@@ -757,6 +757,13 @@ export interface Rules {
   ranked?: boolean;
   /** A debug switch of survival: 'only' makes every bot of every wave a crawler (survival/crawler/), from wave 1. */
   crawlers?: 'only';
+  /**
+   * A tactics match on the server (multiplayer lot 6, 2026-12-21, src/server/tactics.ts): the
+   * server builds it (tactics/match.ts createMatch()) in place of a plain room, two commander
+   * seats. `map` a MAPS key, `mapSeed` its generated variant (absent: the hand-made map), `seed`
+   * the AI commanders' draws (force.ts enemyForce()).
+   */
+  tactics?: { map: string; mapSeed?: number; seed: number };
 }
 
 /**

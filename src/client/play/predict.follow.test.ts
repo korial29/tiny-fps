@@ -121,6 +121,7 @@ describe('the hero followed while his bot plays him, predicted while possessed',
         return true;
       },
       drive: () => ({ keys: KEY.FORWARD, yaw: (t++ / 40) % 6, pitch: 0 }),
+      seat: () => undefined,
     };
     const r = race(room, c, build(ROOFTOPS));
     expect(t).toBeGreaterThan(60);

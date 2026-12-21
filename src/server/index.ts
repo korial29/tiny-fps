@@ -6,6 +6,8 @@ import type { Conn, Rules } from '../shared/types';
 import { cleanTitle, listing, roomList } from './list';
 import type { RoomEntry } from './list';
 import { processMeter, serverStats, statsLines } from './stats';
+import { tacticsRoom } from './tactics';
+import type { Match } from '../shared/tactics/match';
 
 /** Seconds between the stats lines in the log. */
 const LOG_EVERY = 60;
@@ -28,7 +30,34 @@ export interface ServeOptions {
    * and the creator's URL, so each room can play its own map, mode or bots.
    */
   rules?: Partial<Rules> | ((room: string, url: URL) => Partial<Rules>);
+  /**
+   * Rules with `tactics` make a tactics room (tactics.ts): its requisition waits this many seconds
+   * for its commanders (READY_WAIT when unset), and `onTactics` is told each match made.
+   */
+  tacticsWait?: number;
+  onTactics?: (room: string, match: Match) => void;
 }
+
+/** A room made for `rules`: a tactics match's when they carry Rules.tactics, started. */
+const entryOf = (
+  rules: Partial<Rules> | undefined,
+  name: string,
+  title: string,
+  opts: ServeOptions,
+): RoomEntry => {
+  if (rules?.tactics) {
+    const tactics = tacticsRoom(rules.tactics, opts.tacticsWait);
+    opts.onTactics?.(name, tactics.match);
+    return { room: tactics.match.room, tactics, conns: 0, title };
+  }
+  const room = new Room(rules);
+  room.start();
+  return { room, conns: 0, title };
+};
+
+/** Stops the room of `entry` for good. */
+const stopEntry = (entry: RoomEntry): void =>
+  entry.tactics ? entry.tactics.stop() : entry.room.stop();
 
 /** `/demo?x=1` → "demo", `/` → "default": the query is not part of the key. Undecodable paths are kept as is. */
 const roomName = (url: URL): string => {
@@ -77,15 +106,17 @@ export const serve = (opts: ServeOptions): (() => Promise<void>) => {
     const name = roomName(url);
     // Rooms are dropped as soon as they empty, so conns === 0 means a new one: the rules
     // function runs for it only, so later joiners' queries change nothing.
-    const entry = rooms.get(name) ?? {
-      room: new Room(typeof opts.rules === 'function' ? opts.rules(name, url) : opts.rules),
-      conns: 0,
-      title: cleanTitle(url.searchParams.get('title'), name),
-    };
-    const { room } = entry;
+    const entry =
+      rooms.get(name) ??
+      entryOf(
+        typeof opts.rules === 'function' ? opts.rules(name, url) : opts.rules,
+        name,
+        cleanTitle(url.searchParams.get('title'), name),
+        opts,
+      );
+    const { room, tactics } = entry;
     if (!entry.conns++) {
       rooms.set(name, entry);
-      room.start();
     }
     const conn: Conn = {
       send: data => {
@@ -99,15 +130,24 @@ export const serve = (opts: ServeOptions): (() => Promise<void>) => {
     ws.on('message', (data, isBinary) => {
       const buf = data as Buffer;
       // Copy the exact bytes: a Buffer is often a view into a larger pooled ArrayBuffer.
-      room.receive(conn, isBinary ? new Uint8Array(buf).buffer : buf.toString());
+      const frame = isBinary ? new Uint8Array(buf).buffer : buf.toString();
+      if (tactics) {
+        tactics.receive(conn, frame);
+      } else {
+        room.receive(conn, frame);
+      }
     });
     ws.on('error', () => {
       // 'close' follows; nothing else to do.
     });
     ws.on('close', () => {
-      room.disconnect(conn);
+      if (tactics) {
+        tactics.leave(conn);
+      } else {
+        room.disconnect(conn);
+      }
       if (!--entry.conns && rooms.get(name) === entry) {
-        room.stop();
+        stopEntry(entry);
         rooms.delete(name);
       }
     });
@@ -119,7 +159,7 @@ export const serve = (opts: ServeOptions): (() => Promise<void>) => {
       clearInterval(logger);
       meter.stop();
       wss.clients.forEach(ws => ws.terminate());
-      rooms.forEach(({ room }) => room.stop());
+      rooms.forEach(stopEntry);
       rooms.clear();
       wss.close(err => {
         if (!own) {

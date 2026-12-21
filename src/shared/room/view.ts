@@ -26,4 +26,6 @@ export interface TacticsHook {
   text(id: number, raw: string): boolean;
   /** The input of player `id` this tick while the mode drives him (Player.driven false), else undefined. */
   drive(id: number): Intent | undefined;
+  /** The commander seat of player `id`, which the roster tells him (`tactics.seat`), else undefined. */
+  seat(id: number): number | undefined;
 }

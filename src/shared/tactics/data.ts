@@ -20,6 +20,13 @@ export const [BUDGET, MAX_SQUADS, MAX_SIZE, REBUY_SHARE] = [300, 4, 4, 0.5];
 export const ALL = 2 * MAX_SQUADS * MAX_SIZE;
 
 /**
+ * Seconds a server's requisition waits for its commanders (multiplayer lot 6, 2026-12-21, chosen by
+ * the lot's agent): from the first seat taken, a human seat not ready by then deploys
+ * DEFAULT_FORCE, so that a page left open never holds the other side for good.
+ */
+export const READY_WAIT = 60;
+
+/**
  * A kind of squad a side may requisition. `rank` and `weapons` are its loadout (2026-12-20, so that
  * one class may field several kinds, e.g. three marine squads): the rank whose kit its fighters drop
  * with (DROP_RANK when unset) and, of that rank's weapons (rank/data.ts UNLOCKS), the ones they

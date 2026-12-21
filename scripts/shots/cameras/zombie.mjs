@@ -14,7 +14,7 @@ export default {
   },
   defaults: ['threeq'],
   scenes: {
-    // A swipe of its claws (the xenomorph's, its kit's), from the reset: half a second at 60 fps
+    // A swipe of its claws (the xeno's, its kit's), from the reset: half a second at 60 fps
     // (scenes take no `fps`).
     swipe: {
       cams: 'threeq',

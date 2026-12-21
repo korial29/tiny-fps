@@ -1,5 +1,5 @@
-// A xenomorph's glory kill on a man (shared/room/hunter.ts feast()), seen from the victim's own
-// eyes: the xenomorph a metre on his right, its lock running from the reset (demo/shots/main.ts
+// A xeno's glory kill on a man (shared/room/hunter.ts feast()), seen from the victim's own
+// eyes: the xeno a metre on his right, its lock running from the reset (demo/shots/main.ts
 // cfg.feast). Fixed camera, never moved to flatter a result. `--fps 6 --frames 8` spans its
 // first 1.5 s.
 export default {

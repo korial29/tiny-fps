@@ -76,7 +76,7 @@ const fly1 = (s: Sim, l: Leg, soon = false): void => {
     return;
   }
   if (l.k === 'climb') {
-    // To the wall's foot, then into the wall facing the top, up it and over (the xenomorph's).
+    // To the wall's foot, then into the wall facing the top, up it and over (the xeno's).
     s.goTo(l.at[0], l.at[1], { sprint: true, r: 0.4 });
     s.until(
       p => p.ground && p.y > l.y - 0.3,

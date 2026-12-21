@@ -1,4 +1,4 @@
-"""The xenomorph: the long black dome, teeth bared under it, blue chitin and back spines."""
+"""The xeno: the long black dome, teeth bared under it, blue chitin and back spines."""
 from art import ALL, Pic, box, ell, poly
 from trace import capture, clean, halo, trace
 

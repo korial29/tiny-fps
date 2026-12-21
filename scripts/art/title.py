@@ -471,7 +471,7 @@ def claws(c, x0, y0, s):
 
 
 def dull(f, m):
-    """The xenomorph without the team's red ring on its tail."""
+    """The xeno without the team's red ring on its tail."""
     out = f.copy()
     red = f[..., 0] > f[..., 1] * 1.25 + 0.05
     out[red] = (f[..., 1:2] * np.array([0.5, 0.52, 0.6]))[red]

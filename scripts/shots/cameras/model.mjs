@@ -37,7 +37,7 @@ export const modelCams = (view = {}, tile = {}) => {
     // Head to soles from straight on his right, the rifle's length ahead of him in the frame: the run
     // cycle's poses traced for the animated conquest assault (--frames, --speed 7, 2026-12-21).
     runr: { orbit: { away: 9, fov: 15.5, deg: -90, eye: 1.0, at: 0.92 } },
-    // Head to soles from ahead on his right, three quarters: the xenomorph's run, traced for the
+    // Head to soles from ahead on his right, three quarters: the xeno's run, traced for the
     // animated conquest raid (--frames, --speed 7, 2026-12-21).
     runq: { orbit: { away: 7, fov: 18.9, deg: -50, eye: 1.2, at: 1.0 } },
     // The character screen's own picture of the class (hud/lobby.ts), its weapon in hand, and the
@@ -89,30 +89,30 @@ export const modelCams = (view = {}, tile = {}) => {
     // A landing followed at his height, from ahead on his left: the crouch, the planted hand, the
     // free arm against the face and the sky.
     landside: { orbit: { away: 3.5, fov: 34, deg: 40, eye: 1.1, at: 0.7 } },
-    // The head and neck close from his left, level with them (the xenomorph's neck, 2026-12-09).
+    // The head and neck close from his left, level with them (the xeno's neck, 2026-12-09).
     headside: { orbit: { away: 2.2, fov: 30, deg: 90, eye: 1.55, at: 1.5 } },
-    // The jaw and neck large (the xenomorph's tubes, 2026-12-13): from his left, from ahead on his
+    // The jaw and neck large (the xeno's tubes, 2026-12-13): from his left, from ahead on his
     // left below the jaw, and from behind on his left below the skull.
     neckside: { orbit: { away: 1.3, fov: 30, deg: 90, eye: 1.55, at: 1.62 } },
     neckunder: { orbit: { away: 1.1, fov: 32, deg: 55, eye: 1.1, at: 1.55 } },
     neckback: { orbit: { away: 1.3, fov: 34, deg: 125, eye: 1.3, at: 1.62 } },
     // The whole standing body from his left, level, head to feet with room: its proportions
-    // measured against a reference's side view (the xenomorph's, 2026-12-09).
+    // measured against a reference's side view (the xeno's, 2026-12-09).
     sidefull: { orbit: { away: 9, fov: 15, deg: 90, eye: 1, at: 1, level: true } },
-    // The xenomorph's left forearm and hand close, from ahead on its left, level with them
+    // The xeno's left forearm and hand close, from ahead on its left, level with them
     // (2026-12-09: its forearm's muscles, its hands and nails).
     forearm: { orbit: { away: 1.3, fov: 30, deg: 60, eye: 1, at: 0.95, level: true } },
     hand: { orbit: { away: 0.8, fov: 30, deg: 50, eye: 0.78, at: 0.75, level: true } },
     // Its left forefoot close, from its left a little ahead, a little over it (2026-12-09: real feet).
     foot: { orbit: { away: 0.8, fov: 30, deg: 70, eye: 0.35, at: 0.1 } },
     // Both feet close and low, from ahead on his left, a little over the floor: the right foot's
-    // inner side, its arch lifted off the floor (the xenomorph's foot, 2026-12-12).
+    // inner side, its arch lifted off the floor (the xeno's foot, 2026-12-12).
     'feet-inner': { orbit: { away: 1.1, fov: 24, deg: 35, eye: 0.07, at: 0.04 } },
     // The shoulders and the chest close, level with the shoulders: straight ahead and in three
-    // quarters from ahead on his left (the xenomorph's deltoids and rib carapace, 2026-12-10).
+    // quarters from ahead on his left (the xeno's deltoids and rib carapace, 2026-12-10).
     bust: { orbit: { away: 2, fov: 30, deg: 0, eye: 1.5, at: 1.4, level: true } },
     bustq: { orbit: { away: 2, fov: 30, deg: 45, eye: 1.6, at: 1.4 } },
-    // The belly close, straight ahead and level with it (the xenomorph's abs under its carapace).
+    // The belly close, straight ahead and level with it (the xeno's abs under its carapace).
     belly: { orbit: { away: 1.4, fov: 30, deg: 15, eye: 1.1, at: 1.1, level: true } },
     // The belly on all fours (--speed 16, over the sky, 2026-12-14), straight under the body,
     // looking up between its limbs.

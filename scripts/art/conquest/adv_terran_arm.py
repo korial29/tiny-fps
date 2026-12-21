@@ -159,8 +159,8 @@ def fist(v, wrist, knuckle, scale):
 
     v.slab(at(L * 0.5, 0), u, L * 0.56 * scale, 18.5 * scale, 6 * scale, 2, z0=scale, p=2.6)
     for q, r in ((-12.0, 5.4), (-4.0, 5.4), (4.0, 5.0), (11.5, 4.4)):
-        tube(at(L - 2, q), at(L - 2, q), r, r, z0=3.2, flat=0.55)  # the knuckles
-        tube(at(L, q), at(L + 3, q + 0.5), r * 0.95, r * 0.85, z0=1.5, flat=0.8, fade=0.5)  # bent away
+        tube(at(L - 2, q), at(L - 2, q), r, r, z0=2.0, flat=0.45)  # the knuckles
+        tube(at(L, q), at(L + 3, q + 0.5), r * 0.95, r * 0.85, z0=1.0, flat=0.8, fade=0.5)  # bent away
 
 
 def cupped(v, wrist, knuckle, scale, z0):
@@ -179,9 +179,9 @@ def cupped(v, wrist, knuckle, scale, z0):
         mcp, pip, tip = at(L, q), at(L + length * 0.5, q + 1.2 + fan * 0.5), at(L + length, q + 5.5 + fan)
         tube(pip, tip, r * 0.93, r * 0.72, dz=-2.5, flat=0.85, fade=0.6)
         tube(mcp, pip, r * 0.98, r * 0.9, dz=1.9, flat=0.85)
-        tube(mcp, mcp, r * 1.12, r * 1.12, dz=2.3, flat=0.5)  # the knuckle, proud on the back
+        tube(mcp, mcp, r * 1.12, r * 1.12, dz=1.2, flat=0.5)  # the knuckle, proud on the back
         c0 = at(L + length * 0.5, q + 1.2)
-        v.folds.append(((c0[0] - u[0], c0[1] - r * scale * 0.7), (c0[0] + u[0], c0[1] + r * scale * 0.6), 0.22))
+        v.folds.append(((c0[0] - u[0], c0[1] - r * scale * 0.7), (c0[0] + u[0], c0[1] + r * scale * 0.6), 0.11))
 
 
 def build():
@@ -232,12 +232,12 @@ def light(v):
     # The glove's segments read as one skin: its normals taken half from the smoothed heights, so a
     # finger's joints round over instead of catching the light as beads.
     glove = m & (v.mat == 2)
-    zs = blur(np.where(glove, v.z, 0), 1) / np.maximum(blur(glove.astype(float), 1), 1e-3)
+    zs = blur(np.where(glove, v.z, 0), 2) / np.maximum(blur(glove.astype(float), 2), 1e-3)
     gy, gx = np.gradient(zs)
     ns = np.stack([-gx, -gy, np.ones_like(gx)], -1)
     ns /= np.linalg.norm(ns, axis=-1, keepdims=True)
     inner = glove & (blur(glove.astype(float), 1) > 0.99)
-    n[inner] = n[inner] * 0.4 + ns[inner] * 0.6
+    n[inner] = n[inner] * 0.2 + ns[inner] * 0.8
     n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
     diff = np.clip((n * Ld).sum(-1), 0, 1)
     att = np.exp(-dist[..., 0] / 420)
@@ -252,10 +252,10 @@ def light(v):
     ao = np.clip((blur(zz, 2) / np.maximum(w, 1e-3) - zf) / 7, 0, 1)
     ao = np.nan_to_num(ao)
     c = np.zeros((H, W, 3))
-    for mat, cols, gain, shine, power in ((0, PLATE, 0.78, 0.18, 14), (1, SUIT, 0.85, 0.18, 6), (2, LEATHER, 1.1, 0.08, 4),
+    for mat, cols, gain, shine, power in ((0, PLATE, 0.78, 0.18, 14), (1, SUIT, 0.85, 0.18, 6), (2, LEATHER, 1.0, 0.04, 4),
                                          (3, CUFF, 0.85, 0.05, 4)):
         k = m & (v.mat == mat)
-        s = (0.1 + 0.14 * (mat == 2)) + gain * diff * (0.35 + 0.9 * att) - (0.12 if mat == 2 else 0.25) * ao
+        s = (0.1 + 0.14 * (mat == 2)) + gain * diff * (0.35 + 0.9 * att) - (0.06 if mat == 2 else 0.25) * ao
         col = ramp(s, cols)
         col += (shine * spec ** power * att * 1.6)[..., None] * HOLO_LIGHT
         col += (0.18 * top ** 3)[..., None] * DAWN * (0.6 if mat == 2 else 1.0)
@@ -267,14 +267,14 @@ def light(v):
         nid = np.roll(np.roll(v.id, dy, 0), dx, 1)
         nz = np.roll(np.roll(v.z, dy, 0), dx, 1)
         crease |= m & (nid >= 0) & (nid != v.id) & (nz > v.z + 1.0)
-    # The creases, softer on the gloves (the user, 2026-12-21: the fingers' relief too strong).
-    c[crease] *= np.where(v.mat[crease] == 2, 0.7, 0.35)[:, None]
+    # The creases, softer on the gloves (the user, 2026-12-21: the fingers' relief too strong, then halved again: gentle bumps on one smooth glove).
+    c[crease] *= np.where(v.mat[crease] == 2, 0.85, 0.35)[:, None]
     # Under a volume well in front (the thumb over the fingers), the crease runs a pixel deeper.
     deep = np.zeros((H, W), bool)
     for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         nz = np.roll(np.roll(np.where(crease, -1e9, v.z), dy, 0), dx, 1)
         deep |= m & ~crease & (np.roll(np.roll(crease, dy, 0), dx, 1)) & (nz < v.z + 0.5) & (v.z < np.roll(np.roll(v.z, 2 * dy, 0), 2 * dx, 1) - 3)
-    c[deep] *= np.where(v.mat[deep] == 2, 0.85, 0.6)[:, None]
+    c[deep] *= np.where(v.mat[deep] == 2, 0.93, 0.6)[:, None]
     return c, m
 
 
@@ -319,6 +319,11 @@ def arm(c, body, back, top):
     # 2026-12-21: it had gone).
     rest = (pads | grey) & ~shell & (x < 700)  # with the traced plate's grey shine
     c[rest] = ramp(np.clip(lum * 1.3, 0, 1), SUIT)[rest]
+    # The traced pad's tip left above the shell on his right is the room again (the user,
+    # 2026-12-21: a dark spike over the pauldron by the neck).
+    above = rest & (x < 618) & (np.cumsum(shell, axis=0) == 0)
+    c[above] = back[above]
+    body = body & ~above
     # The plates' lower rims shade the arms under them.
     over = pads | shell
     near = np.zeros((H, W))
@@ -377,5 +382,11 @@ def arm(c, body, back, top):
                 col[py, px] *= 1 - depth
                 if m[py, px - 1]:  # its lip catching the globe's light, on the left
                     col[py, px - 1] = col[py, px - 1] * (1 - depth * 0.1) + HOLO_LIGHT * 0.06 * depth
+    # The gloves' local contrast halved: half of each pixel taken from the glove's own blur, so the
+    # fingers read as gentle bumps on one smooth glove (the user, 2026-12-21).
+    g = m & (v.mat == 2)
+    w = blur(g.astype(float), 3)
+    soft = np.stack([blur(np.where(g, col[..., k], 0), 3) for k in range(3)], -1) / np.maximum(w, 1e-3)[..., None]
+    col[g] = col[g] * 0.5 + soft[g] * 0.5
     c[m] = col[m]
-    return body | m, m & (v.mat == 2)
+    return body | m, g

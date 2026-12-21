@@ -46,7 +46,7 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
     'tranquility.hot': { draws: 1744, verts: 10736898, programs: 52, bytes: 21825360, textures: 0 },
     'landfall.base': { draws: 1219, verts: 2825944, programs: 61, bytes: 8283856, textures: 0 },
     'landfall.busy': { draws: 1257, verts: 4288684, programs: 61, bytes: 8280976, textures: 0 },
-    'landfall.heavy': { draws: 1234, verts: 3135964, programs: 62, bytes: 8832856, textures: 0 },
+    'landfall.heavy': { draws: 1235, verts: 3135980, programs: 63, bytes: 8832872, textures: 0 },
     'landfall.close': { draws: 1596, verts: 8759844, programs: 60, bytes: 17075040, textures: 0 },
     'landfall.hot': { draws: 1497, verts: 5989942, programs: 61, bytes: 8864976, textures: 0 },
     'seraphfall.base': { draws: 1340, verts: 5472480, programs: 48, bytes: 10847520, textures: 0 },

@@ -210,7 +210,7 @@ export const floors = (w: World): Poly[] => {
   };
   brushes.forEach((b, i) => {
     // A road's top (Brush.road) is the vehicles': no floor of a way on foot. A bound's
-    // (Brush.sheer) is nobody's: no bot plans over it, no xenomorph or player comes in on it.
+    // (Brush.sheer) is nobody's: no bot plans over it, no xeno or player comes in on it.
     if (b.max[1] > floor && !b.road && !b.sheer) {
       add([b.min[0], b.min[2], b.max[0], b.max[2]], b.max[1], false, i);
     }

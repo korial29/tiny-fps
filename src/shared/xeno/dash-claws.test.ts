@@ -14,7 +14,7 @@ import type { PlayerState } from '../types';
 import { build } from '../world';
 import { MARINE, XENO, at, go, pit } from '../../../test/xeno';
 
-/** One step of the xenomorph's weapons on the open ground. */
+/** One step of the xeno's weapons on the open ground. */
 const hit = (p: PlayerState, keys: number, yaw = 0) =>
   step(p, { seq: 0, keys, yaw, pitch: 0 }, pit, 0, true, [], XENO);
 

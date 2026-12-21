@@ -3,7 +3,7 @@
 // to the console of its bots that are up and carry no flag, once SORTIE_AFTER has passed: sent to
 // cancel the other team's flash while it counts down, and to arm the flash only while its team is
 // not ahead on the score. It keeps guard at the console while its own team's flash counts down.
-// None to arm a button its team has used, none for a xenomorph (the user, 2026-12-11: armable()).
+// None to arm a button its team has used, none for a xeno (the user, 2026-12-11: armable()).
 import { modeOf } from '../mode';
 import { PHASE, armable, inside, presses } from '../station';
 import type { StationDef } from '../station';

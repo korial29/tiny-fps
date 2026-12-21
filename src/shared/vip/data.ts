@@ -21,7 +21,7 @@ export const VIP_DOWNS = 3;
 export const ESCORT_TIME = 300;
 
 /**
- * The VIP's health over his class's (kit.ts): double. 8 becomes 16, a xenomorph's 12 becomes 24,
+ * The VIP's health over his class's (kit.ts): double. 8 becomes 16, a xeno's 12 becomes 24,
  * inside the snapshot's 5 bits of health (protocol/encode.ts).
  */
 export const VIP_HP = 2;

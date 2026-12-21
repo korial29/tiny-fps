@@ -11,7 +11,7 @@ import { build } from '../world';
 const XENO = KITS[ROLE.XENO];
 
 /**
- * A xenomorph bot put at the foot of a climb with that climb its way, piloted (movement.ts) with
+ * A xeno bot put at the foot of a climb with that climb its way, piloted (movement.ts) with
  * the real physics: whether it stands on the top within `secs`, and whether it went by the wall.
  */
 const scale = (key: string, e: Edge, secs = 20) => {
@@ -33,7 +33,7 @@ const scale = (key: string, e: Edge, secs = 20) => {
   return { up: p.ground && Math.abs(p.y - e.end![1]) < 0.3, clung, fails: e.fails ?? 0 };
 };
 
-describe('Bot: a xenomorph up a wall (movement.ts)', () => {
+describe('Bot: a xeno up a wall (movement.ts)', () => {
   for (const key of Object.keys(MAPS)) {
     it(`climbs each wall of its mesh on ${key}`, () => {
       // Not out of the water: Landfall's ways out of it are beach/swim.bot.test.ts's.

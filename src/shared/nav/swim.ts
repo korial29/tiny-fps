@@ -20,7 +20,7 @@ const STUCK = 10;
 
 /**
  * The ticks a swimmer of the class takes from (x, z), facing `yaw`, to stand on a top at `hi`
- * holding forward and the sprint (a man pulls himself onto a low top, the xenomorph climbs any:
+ * holding forward and the sprint (a man pulls himself onto a low top, the xeno climbs any:
  * swim() in physics/modes.ts), or -1 when it does not get there: blocked, or up onto another.
  */
 export const outOf = (
@@ -31,9 +31,9 @@ export const outOf = (
   yaw: number,
   hi: number,
 ): number => {
-  // A man pulls himself onto a top GRAB_MAX over his feet at most (ledgeAt()), and the xenomorph,
+  // A man pulls himself onto a top GRAB_MAX over his feet at most (ledgeAt()), and the xeno,
   // with his body, as he does (ledgeAt() comes before its hold in swim()): a low top is flown once
-  // for both meshes, a man's way, and the xenomorph flies its own where he finds none.
+  // for both meshes, a man's way, and the xeno flies its own where he finds none.
   if (hi - surface(w) <= GRAB_MAX + 0.05) {
     let known = pulls.get(w);
     if (!known) {
@@ -64,7 +64,7 @@ const fly = (w: World, kit: Kit, x: number, z: number, yaw: number, hi: number):
     if (p.mode === MODE.GROUND) {
       return Math.abs(p.y - hi) < 0.05 ? k + 1 : -1;
     }
-    // On the wall, the xenomorph's: up it as the mesh's climbs are checked (climb.ts), at its sprint.
+    // On the wall, the xeno's: up it as the mesh's climbs are checked (climb.ts), at its sprint.
     if (p.mode === MODE.CLING) {
       return holds(w, p.x, p.z, p.wall, p.y, hi)
         ? k + 1 + Math.ceil(((hi - p.y) / kit.sprint + 0.2) * TICK_HZ)

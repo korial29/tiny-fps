@@ -10,7 +10,7 @@ import type { Conn, PlayerState } from '../types';
 import { HUMANS, SURVIVAL_XENO_HP, WAVE_BREAK, XENOS } from '.';
 import { HIPS, SHOULDERS, burstOf } from './limbs';
 
-/** A xenomorph standing at the origin, facing -z: its right is +x. */
+/** A xeno standing at the origin, facing -z: its right is +x. */
 const xeno = { ...STILL, x: 0, y: 0, z: 0, yaw: 0, mode: MODE.GROUND } as PlayerState;
 const H = heightOf(xeno);
 
@@ -45,7 +45,7 @@ const survival = () => {
   return { r, h, xs };
 };
 
-describe('survival: the xenomorphs', () => {
+describe('survival: the xenos', () => {
   it('come in with SURVIVAL_XENO_HP health, under the class’s', () => {
     const { r, xs } = survival();
     expect(SURVIVAL_XENO_HP).toBeLessThan(XENO_HP);

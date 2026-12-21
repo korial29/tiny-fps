@@ -121,7 +121,7 @@ describe('the landing of a big drop', () => {
   });
 });
 
-describe('the xenomorph', () => {
+describe('the xeno', () => {
   const xeno = KITS[ROLE.XENO];
   const ROLLED = EV.ROLL | EV.HARD | EV.SLIDE_START;
 

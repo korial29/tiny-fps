@@ -158,7 +158,7 @@ describe('the bow and the harpoon sever what they hit (the user, 2026-12-10)', (
     expect(m.sent()).toMatchObject({ lost: limb, shred: false });
   });
 
-  it('severs the head of any class, the xenomorph and the Hunter too', () => {
+  it('severs the head of any class, the xeno and the Hunter too', () => {
     for (const role of [ROLE.NINJA, ROLE.XENO, ROLE.HUNTER]) {
       const m = duel(ROLE.HUNTER, role);
       harpoon(m, aim(m.foe, 0.95));

@@ -135,7 +135,7 @@ export const flowing = {
       id++;
     }
     // The smaller team, red when they are equal. In survival the humans and their allied bots are
-    // one team in white, the xenomorph bots the other in red. In deathmatch each is his own. Against
+    // one team in white, the xeno bots the other in red. In deathmatch each is his own. Against
     // the Dictator the people are red, and each bot comes on the side it is called to (room/boss.ts).
     const survival = isSurvival(this.rules);
     const deathmatch = isDeathmatch(this.rules);
@@ -190,7 +190,7 @@ export const flowing = {
           players.map(p => p.state),
           kitOf(choice.role, this.world.def, this.rules.ranked ? rank : undefined, perks),
         ),
-        // A survival xenomorph comes in at a lair, far from the humans (room/waves.ts).
+        // A survival xeno comes in at a lair, far from the humans (room/waves.ts).
         ...(survival && team === XENOS ? this.lair(id) : {}),
         // An escort comes in beside its owner.
         ...(owner ? besideOwner(this, owner, flank(id)) : {}),

@@ -230,7 +230,7 @@ export const duelKeys = (
 };
 
 /**
- * Whether `p` fights hand to hand: its katana out, or no gun loaded (the xenomorph's claws, the
+ * Whether `p` fights hand to hand: its katana out, or no gun loaded (the xeno's claws, the
  * fists).
  */
 export const closeIn = (p: PlayerState): boolean =>
@@ -322,7 +322,7 @@ export const postOf = (ground: Ground, id: number, stage: number): Vec3 | undefi
 
 /**
  * Where a red blade goes in the bunker phase: to the entry spot nearest it (a flank: a door on his
- * floor, or for a `climber` the roof by the hatch: the xenomorph does not stoop through a door, it
+ * floor, or for a `climber` the roof by the hatch: the xeno does not stoop through a door, it
  * hangs from its lintel), through it (a door: on to INSIDE metres from his `seat`), then at him
  * once within the walls (DOOR_IN metres nearer his seat across than the door spot) or on the roof.
  */

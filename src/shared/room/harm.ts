@@ -93,7 +93,7 @@ export const harming = {
   },
 
   /**
-   * A xenomorph's dash `p` meets an enemy who is up, where `p` drew him: he is pinned, POUNCE_HP
+   * A xeno's dash `p` meets an enemy who is up, where `p` drew him: he is pinned, POUNCE_HP
    * of health, his flag dropped and a stumble of POUNCE_STUN thrown the way it went. The burst
    * ends on him, and the next pin waits TACKLE_COOLDOWN: three dashes in a row are not three pins.
    */
@@ -133,7 +133,7 @@ export const harming = {
   },
 
   /**
-   * An enemy's katana or fists struck the xenomorph `foe`: its acid takes ACID_HP from `by`, unless
+   * An enemy's katana or fists struck the xeno `foe`: its acid takes ACID_HP from `by`, unless
    * he is one too or already down.
    */
   acid(this: Room, foe: Player, by: Player): void {
@@ -290,7 +290,7 @@ export const harming = {
       } satisfies ServerText);
       this.players().forEach(p => p.conn.send(msg));
     }
-    // A survival xenomorph killed close splashes its acid (survival/acid.ts).
+    // A survival xeno killed close splashes its acid (survival/acid.ts).
     this.splash(foe, by);
     return true;
   },

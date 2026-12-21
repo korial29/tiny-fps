@@ -51,7 +51,7 @@ describe('a map in a game mode', () => {
     expect(ctf.world.def).toBe(MOON);
     expect(ctf.world.def.station).toBeDefined();
     expect(ctf.rovers.some(r => r.ship)).toBe(true);
-    // No xenomorph comes in where the station was.
+    // No xeno comes in where the station was.
     for (const [x, y, z] of lairsOf(survival.world)) {
       expect(inside(MOON.station!, x, y, z)).toBe(false);
     }

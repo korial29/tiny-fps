@@ -46,7 +46,7 @@ describe('survival: the mode', () => {
     ]);
   });
 
-  it('makes a human xenomorph pick a marine and leaves the other classes alone', () => {
+  it('makes a human xeno pick a marine and leaves the other classes alone', () => {
     expect(humanRole(ROLE.XENO)).toBe(ROLE.MARINE);
     expect(humanRole(ROLE.NINJA)).toBe(ROLE.NINJA);
     expect(humanRole(undefined)).toBeUndefined();
@@ -54,10 +54,10 @@ describe('survival: the mode', () => {
 });
 
 describe('survival: the room', () => {
-  it('puts the humans on one white team and the xenomorph bots on the other in red, for 300 s', () => {
+  it('puts the humans on one white team and the xeno bots on the other in red, for 300 s', () => {
     const r = room({ mode: 'survival', bots: 0 });
     const a = join(r);
-    // The xenomorphs come with the first wave (waves.test.ts).
+    // The xenos come with the first wave (waves.test.ts).
     for (let k = 0; k < WAVE_BREAK * TICK_HZ; k++) {
       r.tick();
     }
@@ -109,7 +109,7 @@ describe('survival: the room', () => {
     expect(room({ mode: 'survival', timeLimit: 60 }).rules.timeLimit).toBe(60);
   });
 
-  it('turns a human xenomorph into a marine, on joining and on a later pick', () => {
+  it('turns a human xeno into a marine, on joining and on a later pick', () => {
     const r = room({ mode: 'survival' });
     const a = join(r, { role: ROLE.XENO });
     expect(roster(a).players[0].role).toBe(ROLE.MARINE);

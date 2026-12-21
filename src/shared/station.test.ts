@@ -99,7 +99,7 @@ describe('the station, its rules', () => {
     }
   });
 
-  it('is armed once a match by the humans in survival, never by the xenomorphs', () => {
+  it('is armed once a match by the humans in survival, never by the xenos', () => {
     const s = new Station();
     expect(armable(s.used, XENOS, 'survival')).toBe(false);
     expect(s.press(XENOS, 'survival')).toBeUndefined();

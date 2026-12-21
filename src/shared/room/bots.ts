@@ -218,7 +218,7 @@ export const thinking = {
    * guard while its own team's strike counts down. A bot in its ship or in the station with no
    * errand goes home. Landfall's bunker is walked to (room/bunker.ts). No errand in deathmatch nor
    * in king of the hill, where the zone is all a bot goes for (bot/zone/), nor in assassination, escort or the Dictator's fight.
-   * None to arm a button its team has used, none for a xenomorph (the user, 2026-12-11: armable()).
+   * None to arm a button its team has used, none for a xeno (the user, 2026-12-11: armable()).
    */
   errands(this: Room, players: Player[]): Map<number, Errand> {
     const def =
@@ -310,7 +310,7 @@ export const thinking = {
   /**
    * The ground car a bot may ride beside a mate (bot/lift/): the one in whose seat 1 it sits, or the
    * nearest within LIFT.NEAR whose wheel a teammate holds, with seat 1 free; never a ship, nor a
-   * car for the xenomorph, who never gets in (enter()).
+   * car for the xeno, who never gets in (enter()).
    */
   liftOf(this: Room, p: Player): Rover | undefined {
     const [mine, s] = this.seatOf(p);
@@ -341,7 +341,7 @@ export const thinking = {
   /** The bots' map of the world, built when it loads rather than in the tick of a bot's first plan. */
   guide(this: Room): void {
     if (isSurvival(this.rules)) {
-      // The xenomorphs' lairs, with the mesh they are found on.
+      // The xenos' lairs, with the mesh they are found on.
       lairsOf(this.world);
       navOf(this.world, true);
       return;
@@ -369,7 +369,7 @@ export const thinking = {
     const owed = owners(this).length;
     const room = this.rules.maxPlayers - owed;
     if (isSurvival(this.rules)) {
-      // The humans' side, allies included, and the wave's xenomorphs (room/waves.ts).
+      // The humans' side, allies included, and the wave's xenos (room/waves.ts).
       return Math.min(this.size + this.allies(this.size) + this.horde, room) + owed;
     }
     return Math.min(this.rules.bots ?? 0, room) + owed;
@@ -385,7 +385,7 @@ export const thinking = {
   },
 
   /**
-   * Survival's bots in and out: the allies beside the people (allies()) and the wave's xenomorphs
+   * Survival's bots in and out: the allies beside the people (allies()) and the wave's xenos
    * (horde), within `room` players. Allies go first when the room is short: a person who joins
    * takes an ally's place.
    */
@@ -430,7 +430,7 @@ export const thinking = {
   /**
    * The class Rules.botRoles fixes for a bot about to join, or undefined to choose as usual: `mates`
    * when a human is on the bot's team (survival and the boss fight: the humans' side), `foes` on a team with none and
-   * in deathmatch. The xenomorphs of survival keep their own class. A bot never changes team once
+   * in deathmatch. The xenos of survival keep their own class. A bot never changes team once
    * in (fill() only adds and removes bots), so its class stays coherent.
    */
   fixedRole(

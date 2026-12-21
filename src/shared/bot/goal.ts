@@ -289,7 +289,7 @@ export class BotGoal extends BotPlan {
   }
 
   /**
-   * Whether it can strike an enemy where he is: only the xenomorph's hands are free afloat (gun.ts).
+   * Whether it can strike an enemy where he is: only the xeno's hands are free afloat (gun.ts).
    * Two ninjas or Hunters who met in Landfall's lagoon swam at each other for the rest of the match,
    * neither able to strike (#795): a swimmer is left to them who shoot him from the shore. So is,
    * for GIVE_UP, one on a top whose way ends in the water under it (`beyond`).
@@ -372,7 +372,7 @@ export class BotGoal extends BotPlan {
   }
 
   /**
-   * The nearest power-up there now within BOON metres, for the xenomorph: its mesh climbs out of
+   * The nearest power-up there now within BOON metres, for the xeno: its mesh climbs out of
    * the water up the spires' rock (nav/swim.ts), a man's has no way up the columns.
    */
   protected boon(s: Sight): Vec3 | undefined {
@@ -393,7 +393,7 @@ export class BotGoal extends BotPlan {
       }
     }
     // Its way there led it out of BOON: it gives that one up for this life, or it would turn back
-    // at the edge of BOON, again and again (#713: the xenomorph at the Sword's run-up, 45 m under
+    // at the edge of BOON, again and again (#713: the xeno at the Sword's run-up, 45 m under
     // the Halo's double damage, never leapt).
     if (this.sought && this.sought !== best && boons.includes(this.sought)) {
       this.waived.add(this.sought);

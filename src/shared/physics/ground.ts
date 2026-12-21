@@ -41,7 +41,7 @@ export const onGround = (p: PlayerState, w: World, c: Ctl, burst: boolean): void
   }
   const speed = len(p.vx, p.vz);
   if (p.mode === MODE.GROUND && low) {
-    // The xenomorph crouches at any speed: it never slides (the user, 2026-12-09).
+    // The xeno crouches at any speed: it never slides (the user, 2026-12-09).
     const slide = !c.kit.xeno && speed >= SLIDE_MIN_SPEED;
     enter(p, slide ? MODE.SLIDE : MODE.CROUCH);
     p.ev |= slide ? EV.SLIDE_START : 0;

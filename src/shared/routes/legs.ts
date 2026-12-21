@@ -22,7 +22,7 @@ export type P = [x: number, z: number];
  * - `slide`: run to `from`, then toward `to`, crouched between `c` metres along the way;
  * - `hang`: come to `at`, beside an edge, and stop; back off the edge looking away from `to`, catch
  *   it with the hands and hang; then let go, or (`vault`) turn and jump off it toward `to`;
- * - `climb`: the xenomorph's, run to `at` at a wall's foot, take hold of the wall facing `to` over
+ * - `climb`: the xeno's, run to `at` at a wall's foot, take hold of the wall facing `to` over
  *   its top and climb it, then up onto the top (nav's climbs, never a route's).
  */
 export type Leg =

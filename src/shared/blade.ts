@@ -79,7 +79,7 @@ export const cutOf = (keys: number, thrust = true): number => {
 };
 
 /**
- * The swing `p` is in, its numbers as CUTS has them (`table`; the xenomorph's is TAILS): the cut's
+ * The swing `p` is in, its numbers as CUTS has them (`table`; the xeno's is TAILS): the cut's
  * own, or, for a heavy release (`heavy`), the rest of it from the top of its wind-up, HEAVY times as
  * slow, with its own timer from there, and harder and wider. The tail's (TAILS) is fast and long
  * instead: TAIL_FAST times its time, TAIL_FAR metres further.
@@ -101,7 +101,7 @@ export const swingOf = (p: Pick<PlayerState, 'cut' | 'heavy'>, table: typeof CUT
 };
 
 /**
- * The health a xenomorph's swing `p` takes: its base damage on a tap, and for a tail strike
+ * The health a xeno's swing `p` takes: its base damage on a tap, and for a tail strike
  * up to TAIL_HP[1] on a full charge (`charge`
  * stays through the release, gun.ts).
  */

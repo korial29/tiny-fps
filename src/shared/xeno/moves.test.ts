@@ -43,7 +43,7 @@ describe('its speed and its jumps', () => {
   });
 });
 
-describe('the xenomorph on a wall', () => {
+describe('the xeno on a wall', () => {
   it('clings to a wall it walks into, climbs it and pulls itself up onto its top', () => {
     const p = at(0, 0);
     const modes = new Set<number>();
@@ -211,7 +211,7 @@ describe('the xenomorph on a wall', () => {
     expect((p.y - y) * 60).toBeGreaterThan(v - 0.1);
   });
 
-  it('leaps where the view turned over onto the wall looks (the user, 2026-11-16, after Aliens versus Predator)', () => {
+  it('leaps where the view turned over onto the wall looks (the user, 2026-11-16)', () => {
     const jump = (yaw: number, pitch: number) => {
       const p = at(0.2, 3, { mode: MODE.AIR, ground: false });
       go(p, RUN);

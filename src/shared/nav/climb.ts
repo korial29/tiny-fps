@@ -1,4 +1,4 @@
-// The xenomorph's climbs (its own mesh, `navOf(w, true)`; the user, 2026-12-02: it has no limit
+// The xeno's climbs (its own mesh, `navOf(w, true)`; the user, 2026-12-02: it has no limit
 // on a wall): the checks that a wall between two floors is one it climbs with the real physics.
 import { CLING_HOLD } from '../constants/health';
 import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
@@ -20,7 +20,7 @@ export const CLIMB_COST = 1;
 export const CLIMB_MIN = PLAYER_H + STEP_H;
 
 /**
- * Whether the xenomorph takes hold of a wall from its foot at (x, lo, z) on `side` (one box from
+ * Whether the xeno takes hold of a wall from its foot at (x, lo, z) on `side` (one box from
  * its knees to its head, as clingTo wants) and holds it up to where the top is under its head,
  * with no box over it on the way (a cornice, a balcony).
  */

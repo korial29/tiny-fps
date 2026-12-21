@@ -1,4 +1,4 @@
-// Where the xenomorphs of a wave come in (the user, 2026-11-29): far from the humans and out of their
+// Where the xenos of a wave come in (the user, 2026-11-29): far from the humans and out of their
 // sight, anywhere on the map but the two bases, on a floor from which the bots can walk to them.
 import { HUMANS, LAIR_CLEAR } from '.';
 import { heightAt, locate, navOf } from '../nav';
@@ -8,10 +8,10 @@ import type { PlayerState } from '../types';
 import { hidden } from '../world';
 import type { World } from '../world';
 
-/** Metres round each base where no xenomorph comes in: the humans' start and the old blue one. */
+/** Metres round each base where no xeno comes in: the humans' start and the old blue one. */
 const BASE_CLEAR = 20;
 
-/** The smallest floor a xenomorph comes in on, metres a side. */
+/** The smallest floor a xeno comes in on, metres a side. */
 const ROOM = 2;
 
 const cache = new WeakMap<World, Vec3[]>();
@@ -57,7 +57,7 @@ export const lairsOf = (w: World): Vec3[] => {
 };
 
 /**
- * The lair the `n`th xenomorph comes in at: one LAIR_CLEAR from every human and that none of them
+ * The lair the `n`th xeno comes in at: one LAIR_CLEAR from every human and that none of them
  * sees, else the far ones alone, else the farthest. `n` walks the list with a large step so that a
  * wave spreads over the map. Undefined on a map whose bots have no floor.
  */

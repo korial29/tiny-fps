@@ -142,11 +142,11 @@ export const striking = {
    * up once. A jab or a cross takes half a point, 1 hp every PUNCH_HITS of them; a hook or a lunge a
    * whole one. The PUNCH_STUN-th blow he takes with no more than PUNCH_MEMORY ticks between two, or
    * a blow with a `knock`, stuns him as a tackle does: a stumble thrown the way `p` faces (`knock`
-   * times as hard), the flag dropped, `by` the puncher. The xenomorph's swings (TAILS) take their
+   * times as hard), the flag dropped, `by` the puncher. The xeno's swings (TAILS) take their
    * whole `hp` and never stun: its claws XENO_CLAW, its tail as hard as it charged (sting()).
    */
   punch(this: Room, p: Player, view: number | undefined): void {
-    // The xenomorph's claws and tail: their own table and frag, and they never stun.
+    // The xeno's claws and tail: their own table and frag, and they never stun.
     const xeno = this.kit(p).xeno;
     const blow = xeno
       ? { ...swingOf(p.state, TAILS), hp: sting(p.state), knock: 0 }

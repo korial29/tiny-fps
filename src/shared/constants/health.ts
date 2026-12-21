@@ -1,4 +1,4 @@
-// Health, armour, falls and the blows: fists, the xenomorph's claws and tail.
+// Health, armour, falls and the blows: fists, the xeno's claws and tail.
 import { TICK_HZ } from './core';
 
 // The gun (gun.ts) and health. Ticks of 1 / TICK_HZ s. On the wire (protocol.ts) HP_MAX takes 4
@@ -51,7 +51,7 @@ export const BLOW = {
   CROSS: 1,
   HOOK: 2,
   LUNGE: 3,
-  /** The xenomorph's (kit.ts): a swipe of the left claws, then of the right, while FIRE goes on. */
+  /** The xeno's (kit.ts): a swipe of the left claws, then of the right, while FIRE goes on. */
   CLAW_L: 4,
   CLAW_R: 5,
 } as const;
@@ -68,17 +68,17 @@ export const PUNCHES = [
   CLAW,
 ];
 /**
- * The xenomorph's tail (the user, 2026-11-16: it fights as the katana does, slower, and its sting
+ * The xeno's tail (the user, 2026-11-16: it fights as the katana does, slower, and its sting
  * kills). The right button (KEY.BLADE, input.ts) starts a strike by the keys as cutOf() reads them:
  * a STAB ahead with FORWARD, a SWEEP across from LEFT or RIGHT, else a LASH down from above. Held at
  * the top of its wind-up (`hold`) it charges as a cut does (HEAVY, swingOf()), and the strike takes
  * more the longer it charged (TAIL_HP, sting()). A double click of the right button (KEY.SPECIAL
  * with it) is its special: a sweep's is the SPIN, the tail whipped all round the body; the stab's
  * and the lash's the LEAP, up TAIL_LEAP m/s once released and down on the foe; each takes its own
- * `hp`. The xenomorph's `cut` reads this table: CLAW_L and CLAW_R are its claws, at their place in it.
+ * `hp`. The xeno's `cut` reads this table: CLAW_L and CLAW_R are its claws, at their place in it.
  */
 /**
- * The tail's strike (the user, 2026-11-16, after Aliens versus Predator, 1999: held, it charges; let
+ * The tail's strike (the user, 2026-11-16: held, it charges; let
  * go, it strikes as hard as it charged; full, it hurts a lot but kills no one fresh): TAIL_HP[0]
  * health let go before a charge (HEAVY_TAP), up to TAIL_HP[1] at a full one (HEAVY_MAX), under HP_MAX.
  */
@@ -103,7 +103,7 @@ export const TAIL_LEAP = 10;
 export const [TAIL_FAST, TAIL_FAR] = [0.75, 1];
 export const [PUNCH_HITS, PUNCH_STUN, PUNCH_MEMORY] = [2, 3, 180];
 /**
- * The xenomorph (the user, 2026-11-15; kit.ts). XENO_HP health. It clings to a wall it faces with
+ * The xeno (the user, 2026-11-15; kit.ts). XENO_HP health. It clings to a wall it faces with
  * forward and the sprint held (MODE.CLING, physics.ts; the sprint since the user, 2026-11-16):
  * up, down or along it at a walk (CLING_WALK of its run), with the sprint key at its run then its
  * sprint as on a floor (the user, 2026-11-16) while the wall rises CLING_HOLD m over its feet; a jump kicks it off along the look at CLING_LEAP
@@ -123,9 +123,9 @@ export const XENO_DASH = 1.4;
 export const [POUNCE_HP, POUNCE_STUN] = [2, 60];
 /**
  * The glory kill (the user, 2026-11-16, after DOOM 2016): an enemy with GLORY_HP health or less, up,
- * flashes to anyone but the xenomorph, who executes him on E within GLORY_REACH metres (the user,
+ * flashes to anyone but the xeno, who executes him on E within GLORY_REACH metres (the user,
  * 2026-11-17: the fists for everyone, the katana with it in hand; EXEC). The
- * xenomorph's takes any enemy up, with no flash (the user, 2026-11-16): E within GLORY_REACH metres
+ * xeno's takes any enemy up, with no flash (the user, 2026-11-16): E within GLORY_REACH metres
  * of him too (the user, 2026-11-17: only very close; 8 m before), in sight, and GLORY_ARC radians
  * of its look locks the two (`lock`, `foe`, as a saber
  * lock) for GLORY_TICKS, where he does not move and it dashes to him, then it eats his head: he
@@ -134,11 +134,11 @@ export const [POUNCE_HP, POUNCE_STUN] = [2, 60];
  */
 export const [GLORY_HP, GLORY_REACH, GLORY_ARC, GLORY_TICKS] = [3, 2.5, 1, 120];
 /**
- * The ticks a glory kill's killer dashes to its prey over, at the start of the lock: the xenomorph
+ * The ticks a glory kill's killer dashes to its prey over, at the start of the lock: the xeno
  * to a metre of him, the swordsman to EXEC.REACH.
  */
 export const GLORY_DASH = 20;
-/** The health the xenomorph gets back for a foe it ate (the user, 2026-11-17), up to XENO_HP. */
+/** The health the xeno gets back for a foe it ate (the user, 2026-11-17), up to XENO_HP. */
 export const XENO_FEED = 1;
 /**
  * The katana's glory kill, an execution (room.ts feast(), the user 2026-11-17: 1.5 s, not at once):
@@ -162,10 +162,10 @@ export const EXEC = {
   KILLER: 1,
   VICTIM: 2,
 } as const;
-/** How much faster than a man the xenomorph runs (the user, 2026-11-16: a little, not twice). */
+/** How much faster than a man the xeno runs (the user, 2026-11-16: a little, not twice). */
 export const XENO_PACE = 1.25;
 /**
- * The xenomorph in the water (the user, 2026-12-06: "xenos should swim better than that"): its top
+ * The xeno in the water (the user, 2026-12-06: "xenos should swim better than that"): its top
  * speed (m/s) and the rate (1/s) its speed follows the wished one, against a man's SWIM_SPEED and
  * SWIM_ACCEL. A little slower than its run, quicker off the mark.
  */

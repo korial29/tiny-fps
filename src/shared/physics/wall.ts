@@ -105,7 +105,7 @@ export const startRun = (p: PlayerState, w: World, c: Ctl): void => {
 };
 
 /**
- * The xenomorph takes hold of a wall it faces with forward and the sprint held (the user,
+ * The xeno takes hold of a wall it faces with forward and the sprint held (the user,
  * 2026-11-16: running into a wall, not walking): in the air within WALL_REACH, on a floor touching
  * it, a wall from the knees to the head (wallGap). Not the side it just kicked off.
  */
@@ -115,7 +115,7 @@ export const clingTo = (
   c: Ctl,
   speed: [number, number, number],
 ): boolean => {
-  // A zombie (survival/crawler/) has the xenomorph's claws, not its grip on a wall.
+  // A zombie (survival/crawler/) has the xeno's claws, not its grip on a wall.
   if (!c.kit.xeno || c.kit.zombie || !c.fwd || !(c.keys & KEY.SPRINT) || c.stumble) {
     return false;
   }

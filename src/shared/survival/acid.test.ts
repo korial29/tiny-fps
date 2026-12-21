@@ -21,7 +21,7 @@ import {
 const at = (x: number, y: number, z: number) => ({ x, y, z }) as PlayerState;
 
 describe('survival: acid, the geometry', () => {
-  it('holds whoever stands within POOL_R and POOL_DEPTH of the fallen xenomorph', () => {
+  it('holds whoever stands within POOL_R and POOL_DEPTH of the fallen xeno', () => {
     const x = at(0, 2, 0);
     expect(inPool(at(POOL_R - 0.01, 2, 0), x)).toBe(true);
     expect(inPool(at(0.5, 2 + POOL_DEPTH - 0.01, 0.5), x)).toBe(true);
@@ -53,7 +53,7 @@ const team = (r: Room, t: number) => r.players().filter(p => p.info.team === t);
 const place = (p: Player, x: number, y: number, z: number) =>
   Object.assign(p.state, { x, y, z, vx: 0, vy: 0, vz: 0 });
 
-/** A survival room past the first wave's break, `n` humans and one fallen xenomorph. */
+/** A survival room past the first wave's break, `n` humans and one fallen xeno. */
 const fallen = (n: number) => {
   const r = room(n);
   for (let k = 0; k < WAVE_BREAK * TICK_HZ; k++) {
@@ -84,10 +84,10 @@ describe('survival: acid pools', () => {
     expect(h.state.hp).toBe(before - 2 * POOL_HP);
   });
 
-  it('dries up XENO_ROT after the xenomorph fell, counted by the room', () => {
+  it('dries up XENO_ROT after the xeno fell, counted by the room', () => {
     const { r, x, humans } = fallen(1);
     const [h] = humans;
-    // The next wave held off, so the xenomorph keeps lying.
+    // The next wave held off, so the xeno keeps lying.
     r.lull = 10 * XENO_ROT * TICK_HZ;
     // Out of the pool while the room counts how long it has lain.
     place(h, x.state.x + 20, x.state.y, x.state.z);
@@ -117,7 +117,7 @@ describe('survival: acid pools', () => {
 });
 
 describe('survival: acid splash', () => {
-  it('splashes SPLASH_HP on the humans round a xenomorph killed close', () => {
+  it('splashes SPLASH_HP on the humans round a xeno killed close', () => {
     const { r, x, humans } = fallen(3);
     const [by, near, far] = humans;
     const hp = near.state.hp;
@@ -152,7 +152,7 @@ describe('survival: acid splash', () => {
     const hp = [a.state.hp, b.state.hp];
     r.harm(foe, Infinity, a);
     expect([a.state.hp, b.state.hp]).toEqual(hp);
-    // No pool either: a full minute by the fallen xenomorph.
+    // No pool either: a full minute by the fallen xeno.
     for (let k = 0; k < 60 * TICK_HZ && foe.state.down; k++) {
       place(a, foe.state.x, foe.state.y, foe.state.z);
       r.tick();

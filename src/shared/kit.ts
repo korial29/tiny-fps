@@ -1,5 +1,5 @@
 // The classes (the user, 2026-11-12): the marine and the ninja on the city's maps, the astronaut on
-// the moon's (a map with `helmets`), the xenomorph on both (the user, 2026-11-15). A kit is what a class changes in move() and step(): the host and
+// the moon's (a map with `helmets`), the xeno on both (the user, 2026-11-15). A kit is what a class changes in move() and step(): the host and
 // the predictor take it from the player's `role` and the map, so both run the same numbers.
 import {
   AMMO_MAX,
@@ -60,7 +60,7 @@ export interface Kit {
   burst?: number;
   /**
    * The shells the flak rack gives him (FLAK_MAX), 0 or unset for a class that never takes the flak
-   * shotgun: the marine's alone (the user, 2026-12-01), not the xenomorph's. The Hunter's are his
+   * shotgun: the marine's alone (the user, 2026-12-01), not the xeno's. The Hunter's are his
    * wrist laser's rounds (REPEATER_ROUNDS).
    */
   flak?: number;
@@ -92,7 +92,7 @@ export interface Kit {
   /** Carries a katana from spawn. */
   katana?: boolean;
   /**
-   * The xenomorph's body: claws and a tail for weapons (PUNCHES from BLOW.CLAW_L), clinging to the
+   * The xeno's body: claws and a tail for weapons (PUNCHES from BLOW.CLAW_L), clinging to the
    * walls (MODE.CLING), a dash's burst that pins an enemy it reaches, acid for blood (room.ts).
    */
   xeno: boolean;
@@ -105,9 +105,9 @@ export interface Kit {
    * than a man's would, front to back, so the two do not go into each other (the user, 2026-11-24).
    */
   girth?: number;
-  /** His body's size to a man's (the Hunter's model is 1.2 times as tall): the xenomorph climbs him to scale. */
+  /** His body's size to a man's (the Hunter's model is 1.2 times as tall): the xeno climbs him to scale. */
   size?: number;
-  /** Survival's crawler (survival/crawler/): a small xenomorph that leaps at a face. */
+  /** Survival's crawler (survival/crawler/): a small xeno that leaps at a face. */
   crawler?: boolean;
   /** Survival's zombie (survival/crawler/): claws, no acid, no clinging to walls, no dash, its run's speed in the air too. */
   zombie?: boolean;
@@ -244,7 +244,7 @@ export const DASH_GAP = 16;
 
 /**
  * The classes a map offers, the first one the default: on a map with space helmets the astronaut
- * and the xenomorph, who breathes none.
+ * and the xeno, who breathes none.
  */
 export const rolesOf = (def: Pick<WorldDef, 'helmets'>): number[] =>
   def.helmets
@@ -258,7 +258,7 @@ export const roleOf = (role: number | undefined, def: Pick<WorldDef, 'helmets'>)
 };
 
 /**
- * The build (BODY) a player is drawn with: the one picked, but the xenomorph's skin is cut on the
+ * The build (BODY) a player is drawn with: the one picked, but the xeno's skin is cut on the
  * man's skeleton (the user, 2026-11-16: no gender for it). The choice is kept for another class.
  */
 export const buildOf = (

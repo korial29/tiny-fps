@@ -261,7 +261,7 @@ export class Bot extends BotBoss {
     if (vip) {
       return vip;
     }
-    // The xenomorph on the Dictator's bunker drops down its hatch at him (bot/boss/).
+    // The xeno on the Dictator's bunker drops down its hatch at him (bot/boss/).
     const drop = this.hatch(s);
     if (drop) {
       return drop;
@@ -290,7 +290,7 @@ export class Bot extends BotBoss {
     }
     this.gaze = undefined;
     const target = this.unstuck(s, this.goalOf(s), t);
-    // The xenomorph lies in wait on a wall for an enemy who comes its way; flag duties call it off.
+    // The xeno lies in wait on a wall for an enemy who comes its way; flag duties call it off.
     if (this.climbs && this.lurk.busy && this.urgent()) {
       const l = this.lurk.end(p);
       if (l) {

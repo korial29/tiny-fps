@@ -39,7 +39,7 @@ describe('Room: teams', () => {
 
   it('gives each team’s bots one of each class, whatever side the person takes', () => {
     // The classes taken in turn by name gave red the ninjas and Hunters, blue the marines and
-    // xenomorphs: one side won every bot match (#690).
+    // xenos: one side won every bot match (#690).
     for (const people of [1, 2]) {
       const room = new Room({ bots: 8 + people }, ARENA);
       const peers = Array.from({ length: people }, (_, k) => join(room, `p${k}`));
@@ -96,7 +96,7 @@ describe('Room: teams', () => {
       expect([...roles].sort()).toEqual([...foes].sort());
     });
 
-    it('gives survival’s allied bots the mates class and leaves the xenomorphs alone', () => {
+    it('gives survival’s allied bots the mates class and leaves the xenos alone', () => {
       const room = new Room({ mode: 'survival', bots: 5, botRoles: { mates: ROLE.HUNTER } }, ARENA);
       const c = join(room, 'me');
       room.tick();

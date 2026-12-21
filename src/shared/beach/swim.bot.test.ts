@@ -1,4 +1,4 @@
-// Landfall's bots in the water (the user, 2026-12-06): the xenomorph swims out to the islets and
+// Landfall's bots in the water (the user, 2026-12-06): the xeno swims out to the islets and
 // climbs to their power-ups, and in survival swims out to a man in the lagoon to kill him.
 import { describe, expect, it } from 'vitest';
 import { BEACH, walked } from '../beach';
@@ -20,7 +20,7 @@ const home: FlagState = { state: FLAG.HOME, by: 0, x: 0, y: 0, z: 0, left: 0 };
 const FURY = BEACH.furies![0] as Vec3;
 const LEVEL = BEACH.water! - SWIM_DEPTH;
 
-describe('LANDFALL, the xenomorph’s way through the water', () => {
+describe('LANDFALL, the xeno’s way through the water', () => {
   it('has deep water on its map, and ways out of it onto the islets and up the spires', () => {
     const nav = navOf(world, true);
     const wet = nav.polys.filter(p => p.wet);
@@ -102,13 +102,13 @@ describe('LANDFALL, the xenomorph’s way through the water', () => {
 });
 
 describe('LANDFALL survival, a man out in the lagoon', () => {
-  it('is no longer safe there: the xenomorphs swim out to him and kill him', () => {
+  it('is no longer safe there: the xenos swim out to him and kill him', () => {
     const r = new Room({ mode: 'survival', bots: 0, botSkill: 2 }, BEACH);
     const c: Conn = { send: () => {} };
     r.connect(c);
     r.receive(c, JSON.stringify({ t: 'join', name: 'p0' }));
     const man = r.players().find(p => p.info.team === HUMANS)!.state;
-    // Afloat 8 m past the last of the shallows, where the xenomorphs stayed on the sand before.
+    // Afloat 8 m past the last of the shallows, where the xenos stayed on the sand before.
     Object.assign(man, { x: 8, y: LEVEL, z: 175, vx: 0, vy: 0, vz: 0, mode: MODE.SWIM });
     const full = man.hp;
     let [hurt, down] = [-1, -1];

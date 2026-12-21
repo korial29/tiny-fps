@@ -111,7 +111,7 @@ export const WATCH = 6;
 export const BOT_NAMES = ['Ada', 'Bix', 'Cog', 'Dot', 'Echo', 'Flux', 'Gear', 'Hex'];
 /**
  * The classes the bots take in turn by their name (the user, 2026-11-16: bots play the ninja and
- * the xenomorph too). A map that does not offer one gives its default (roleOf()): the moon's
+ * the xeno too). A map that does not offer one gives its default (roleOf()): the moon's
  * ninja is an astronaut.
  */
 export const BOT_ROLES = [ROLE.MARINE, ROLE.NINJA, ROLE.XENO, ROLE.HUNTER];
@@ -126,7 +126,7 @@ export const smallerTeam = (players: readonly Player[]): number => {
  * The class of a team's next bot in capture the flag: the BOT_ROLES one its bots have the fewest of,
  * the first in BOT_ROLES on a tie, so four bots a side take one of each (the user, 2026-12-09: the
  * classes taken in turn by name went red, blue, red… and gave red the ninjas and the Hunters, blue
- * the marines and the xenomorphs: one side won every match on Seraphfall, the other on Highline).
+ * the marines and the xenos: one side won every match on Seraphfall, the other on Highline).
  */
 export const evenRole = (players: readonly Player[], team: number): number => {
   const mine = players.filter(p => p.bot && p.info.team === team);

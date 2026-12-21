@@ -233,7 +233,7 @@ export class BotCombat extends BotMove {
     // A route leg and a carrier heading home keep their movement keys instead of fighting.
     const side = sideOf(me.team);
     const theirs = flags[1 - side];
-    // The xenomorph fights afloat too (gun.ts: its hands are free in the water).
+    // The xeno fights afloat too (gun.ts: its hands are free in the water).
     if (
       !(p.ground || seated || (s.kit?.xeno && p.mode === MODE.SWIM)) ||
       !free ||

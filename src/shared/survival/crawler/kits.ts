@@ -1,4 +1,4 @@
-// The crawler's and the zombie's kits, both built on the xenomorph's (kit.ts): its claws and tail,
+// The crawler's and the zombie's kits, both built on the xeno's (kit.ts): its claws and tail,
 // its acid for the crawler. The room gives them to its bots (room/waves.ts fierce()); no person plays
 // them, so no predictor runs them.
 import { JUMP_SPEED, RUN_SPEED, SWIM_SPEED } from '../../constants/core';
@@ -15,7 +15,7 @@ import {
   ZOMBIE_SPEED,
 } from './data';
 
-/** The crawler's kit from the xenomorph's `xeno`, its speeds times the wave's `pace`. */
+/** The crawler's kit from the xeno's `xeno`, its speeds times the wave's `pace`. */
 export const crawlerKit = (xeno: Kit, pace = 1): Kit => ({
   ...xeno,
   run: RUN_SPEED * CRAWLER_PACE * pace,
@@ -27,7 +27,7 @@ export const crawlerKit = (xeno: Kit, pace = 1): Kit => ({
 });
 
 /**
- * The zombie's kit from the xenomorph's `xeno`: its claws and tail, at ZOMBIE_SPEED whether it
+ * The zombie's kit from the xeno's `xeno`: its claws and tail, at ZOMBIE_SPEED whether it
  * runs, sprints or jumps, a low jump, a man's health. No double jump, and no dash nor wall-run
  * (`zombie`, read by the physics).
  */
@@ -46,7 +46,7 @@ export const zombieKit = (xeno: Kit): Kit => ({
   zombie: true,
 });
 
-/** The crawlers among the `size` xenomorphs of wave `n` (from 1): none before CRAWLER_FROM. */
+/** The crawlers among the `size` xenos of wave `n` (from 1): none before CRAWLER_FROM. */
 export const crawlersOf = (n: number, size: number): number =>
   n < CRAWLER_FROM ? 0 : Math.round(size / CRAWLER_SHARE);
 

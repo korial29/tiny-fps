@@ -164,7 +164,7 @@ const PLANS: [string, Plan][] = [
       0,
     ],
   ],
-  // Running into it with the sprint held: the xenomorph's cling, a climb.
+  // Running into it with the sprint held: the xeno's cling, a climb.
   ['cling', (t, y) => [FORWARD | SPRINT | (t % 60 === 10 ? JUMP : 0), y, -0.8]],
   // The ninja's chain thrown up at it, again and again, then pulled up and jumped from.
   [

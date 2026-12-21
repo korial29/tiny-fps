@@ -182,7 +182,7 @@ export class Room {
   /** Survival's wave, from 1; 0 before the first (room/waves.ts). */
   wave = 0;
 
-  /** The xenomorphs the wave brought, the bots the room fills up to in survival. */
+  /** The xenos the wave brought, the bots the room fills up to in survival. */
   horde = 0;
 
   /** Ticks the wave has been fought. */
@@ -193,7 +193,7 @@ export class Room {
 
   /** Ticks each human down in survival waits before his own count runs (rest()). */
   downs = new Map<number, number>();
-  /** Survival: the ticks each fallen xenomorph has lain, for its pool of acid (XENO_ROT). */
+  /** Survival: the ticks each fallen xeno has lain, for its pool of acid (XENO_ROT). */
   rots = new Map<number, number>();
 
   /** Lairs given so far, so that the next one is elsewhere. */

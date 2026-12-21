@@ -18,7 +18,7 @@ import { Room } from '../room';
 import { CUT, KEY, LIMB, MODE } from '../types';
 import type { Conn, Input, PlayerState } from '../types';
 
-describe('the xenomorph in a room', () => {
+describe('the xeno in a room', () => {
   type Pl = {
     info: { name: string; id: number; team: number };
     state: PlayerState;
@@ -114,7 +114,7 @@ describe('the xenomorph in a room', () => {
     expect(frag).toMatchObject({ by: k.info.id, who: m.info.id, how: FRAG.GLORY });
   });
 
-  it('burns with its acid blood the one who executes a xenomorph', () => {
+  it('burns with its acid blood the one who executes a xeno', () => {
     const { inner, ps } = room(ROLE.MARINE, ROLE.XENO);
     const [k, m] = ps;
     face(k.state, m.state);
@@ -218,7 +218,7 @@ describe('the xenomorph in a room', () => {
     expect([m.state.lock, m.state.exec, m.state.down, m.state.hp]).toEqual([0, 0, 0, GLORY_HP]);
   });
 
-  it('ends a glory kill when the xenomorph goes down, the prey free; a dash into a weak foe only pins', () => {
+  it('ends a glory kill when the xeno goes down, the prey free; a dash into a weak foe only pins', () => {
     const { inner, ps } = room(ROLE.XENO, ROLE.MARINE);
     const [x, m] = ps;
     face(x.state, m.state);

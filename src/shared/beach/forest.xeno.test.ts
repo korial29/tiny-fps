@@ -1,4 +1,4 @@
-// The xenomorph and Landfall's forest (the user, 2026-12-06): it climbed a palm trunk, clung to the
+// The xeno and Landfall's forest (the user, 2026-12-06): it climbed a palm trunk, clung to the
 // forest's invisible 40 m solid (a `slick` brush) and walked on its top above the trees.
 import { describe, expect, it } from 'vitest';
 import { Sim, toward } from '../../../test/pilot';
@@ -15,7 +15,7 @@ const xeno = (): Sim => {
   return s;
 };
 
-describe('LANDFALL, the xenomorph cannot cling to slick walls', () => {
+describe('LANDFALL, the xeno cannot cling to slick walls', () => {
   it('stays near the ground at the foot of a palm trunk', () => {
     const [x, z] = TRUNKS[3];
     const s = xeno().put(x - 2, walked(x - 2, z), z, toward(x - 2, z, x, z));

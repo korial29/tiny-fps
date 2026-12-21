@@ -208,8 +208,8 @@ export const hunting = {
   /**
    * E pressed by `p`: the nearest enemy who is up, within GLORY_ARC of its look where `p` drew him,
    * and in no lock, is glory killed (glory()): within GLORY_REACH, with GLORY_HP or less, the
-   * xenomorph's in sight, at any health (the user, 2026-11-16). The two are locked (`lock`, `foe`),
-   * his flag dropped, `p` dashing in front of him: the xenomorph to a metre for GLORY_TICKS (the
+   * xeno's in sight, at any health (the user, 2026-11-16). The two are locked (`lock`, `foe`),
+   * his flag dropped, `p` dashing in front of him: the xeno to a metre for GLORY_TICKS (the
    * user, 2026-11-16), anyone else for an execution of EXEC.TICKS (`exec`, the user 2026-11-17: no
    * longer at once), to EXEC.REACH with the katana in hand, else to EXEC.FIST with the fists (the
    * user, 2026-11-17: a glory kill for everyone); duel() ends it. True when it happened.

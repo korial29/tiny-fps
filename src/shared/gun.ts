@@ -154,7 +154,7 @@ const act = (
   if (down || locked) {
     unhook(p);
   }
-  // A glory kill, the xenomorph's or an execution: it dashes to its prey over the lock's
+  // A glory kill, the xeno's or an execution: it dashes to its prey over the lock's
   // first GLORY_DASH ticks (feast() in room.ts gives it the speed), then stays. The two of a saber
   // lock close in on each other the same way (close() in room/melee.ts).
   const saber = sabering(p) && !!p.wield;
@@ -216,7 +216,7 @@ const act = (
   const sideMag = ninja ? SHURIKEN_HAND : GUN_MAG;
   p.cool = Math.max(0, p.cool - 1);
   p.lob = Math.max(0, (p.lob ?? 0) - 1);
-  // The xenomorph fights in the water as on a wall (the user, 2026-12-06: it swims out to a swimmer
+  // The xeno fights in the water as on a wall (the user, 2026-12-06: it swims out to a swimmer
   // and kills him); a man swimming has his hands full.
   const busy =
     p.mode === MODE.HANG ||
@@ -230,7 +230,7 @@ const act = (
   // (gun/stow.ts). The guns, the grenades and the ninja's throws wait; no reload starts, one under
   // way goes on; a charge is dropped, and FIRE held fires once the draw is over. The katana and
   // the fists are not put away: `busy` alone holds them. The kusarigama's grapple is movement,
-  // thrown as before; the xenomorph has no weapon to put away (beast()).
+  // thrown as before; the xeno has no weapon to put away (beast()).
   stowOn(p);
   const away = busy || holstered(p);
   // 2026-12-11, the user: the bump. While a bump's stumble runs his hands stop: no shot, reload,
@@ -246,7 +246,7 @@ const act = (
   // The katana's swing runs down, but stays at the top of a cut's wind-up while FIRE is held there:
   // a charge. Let go after HEAVY_TAP, the rest of the cut is the heavy release, its own timer; busy
   // hands or the end of the match drop the charge and the cut goes on.
-  // The xenomorph's tail strikes as the katana cuts, from its own table, and charges on the right
+  // The xeno's tail strikes as the katana cuts, from its own table, and charges on the right
   // button (KEY.BLADE) where the katana does on FIRE; its claws never hold.
   const table = kit.xeno ? TAILS : CUTS;
   const { ticks, hold } = table[p.cut ?? 0];
@@ -267,7 +267,7 @@ const act = (
     p.charge = 0;
     p.swing = ticks - hold - 1;
   } else {
-    // The xenomorph's charge is its tail's alone, held at the top or let go: anywhere else it is gone.
+    // The xeno's charge is its tail's alone, held at the top or let go: anywhere else it is gone.
     p.charge = top || (kit.xeno && !p.heavy) ? 0 : p.charge;
     // A hastier class runs the swing down faster, but stops on the tick of the wind-up's top and of
     // the strike (the cut's, or the punch's), so neither is skipped.

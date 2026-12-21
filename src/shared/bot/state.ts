@@ -157,15 +157,15 @@ export class BotState {
   protected lift = new Lift();
 
   /**
-   * Whether it jumps unlike the marine the routes were flown with (the ninja, the xenomorph): it
+   * Whether it jumps unlike the marine the routes were flown with (the ninja, the xeno): it
    * steers every leap in the air to come down on its point, as the moon's (`land`).
    */
   protected steer = false;
 
-  /** Whether it climbs the walls it holds, the xenomorph: it goes by its own mesh (`navOf`). */
+  /** Whether it climbs the walls it holds, the xeno: it goes by its own mesh (`navOf`). */
   protected climbs = false;
 
-  /** Its ambush from a wall, the xenomorph's (lurk.ts). */
+  /** Its ambush from a wall, the xeno's (lurk.ts). */
   protected lurk = new Lurk();
 
   /**

@@ -15,7 +15,7 @@ export const ASSASSINATION_TIME = 240;
 
 /**
  * The officer's health over his class's (kit.ts): half as much again, as no rank lifts it outside
- * conquest (the champion's extra health is his rank's). 8 becomes 12, a xenomorph's 12 becomes 18,
+ * conquest (the champion's extra health is his rank's). 8 becomes 12, a xeno's 12 becomes 18,
  * inside the snapshot's 5 bits of health (protocol/encode.ts).
  */
 export const OFFICER_HP = 1.5;

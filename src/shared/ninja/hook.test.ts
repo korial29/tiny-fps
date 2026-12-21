@@ -152,7 +152,7 @@ describe('the kusarigama’s chain through the room', () => {
     }
   });
 
-  it('pulls a marine or a xenomorph who runs away and jumps', () => {
+  it('pulls a marine or a xeno who runs away and jumps', () => {
     for (const role of [ROLE.MARINE, ROLE.XENO]) {
       const d = duel(FLAT, { x: 8 }, role);
       while (!d.foe.stun) {

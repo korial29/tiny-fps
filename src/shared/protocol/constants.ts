@@ -15,7 +15,7 @@
 //   [side u8][sideMag u8][daze u8][flak u8][shotgun u8]
 //   [tow u8][biteX i16][biteY i16][biteZ i16][rockets u8][volley u8][tuck u8][draw u8][ram u8]
 //   [bloom u8][rest u8]
-//   mode: bits 0-2 MODE (its high bit is bit 6 of foe: the xenomorph's CLING), bits 3-5 wall (SIDE), bit 6 jumps left, bit 7 the low bit of the dashes left
+//   mode: bits 0-2 MODE (its high bit is bit 6 of foe: the xeno's CLING), bits 3-5 wall (SIDE), bit 6 jumps left, bit 7 the low bit of the dashes left
 //   (its high bit is bit 4 of foe: a ninja chains three)
 //   dash: bits 0-5 the dash timer, bits 6-7 the high bits of the tackler's id (see stun)
 //   timers: bits 0-2 coyote ticks, bits 3-5 jump buffer ticks, bit 6 jump held, bit 7 dash held
@@ -64,7 +64,7 @@
 //   draw: the ticks before the weapon put away for a parkour move fires again (gun/stow.ts).
 //   ram: bits 0-5 the ticks before the player may bump again (BUMP_COOLDOWN), bit 6 `bump` (the
 //   stumble is a bump's: his hands stop; tackle.ts), bit 7 the fifth bit of hp (16: a ranked
-//   xenomorph's, conquest). bloom: how open the aim is from shots fired
+//   xeno's, conquest). bloom: how open the aim is from shots fired
 //   fast (BLOOM_MAX at most; gun/spread.ts). rest: the ticks left resting after a saber lock
 //   (LOCK_REST; constants/blade.ts).
 //   Then the rovers, rovers × 57 bytes, in the order of WorldDef.rovers then WorldDef.ships:

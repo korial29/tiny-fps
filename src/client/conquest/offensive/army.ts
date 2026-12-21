@@ -1,5 +1,5 @@
 // The offensive's armies and budgets (data.ts; the user, 2026-12-20): what the tactics match of a
-// conquest's pending offensive is handed (demo/rts/match.ts TacticsOptions), and the stars its end
+// conquest's pending offensive is handed (src/shared/tactics/match.ts TacticsOptions), and the stars its end
 // earns. Pure, no DOM; the conquest's page mounts the tactics with it.
 import { KITS } from '../../../shared/kit';
 import { hash } from '../../../shared/maths/hash';
@@ -18,7 +18,7 @@ import {
   SQUAD_RANK,
 } from './data';
 
-/** A kind of squad, as the tactics take it (demo/rts/data.ts SquadKind). */
+/** A kind of squad, as the tactics take it (src/shared/tactics/data.ts SquadKind). */
 export interface ArmyKind {
   name: string;
   role: number;
@@ -65,7 +65,7 @@ export const playerBudget = (c: Conquest, rank: number): number =>
 export const enemyBudget = (c: Conquest): number => ENEMY_BUDGETS[tierOf(c)];
 
 /**
- * The tactics match of the pending offensive (demo/rts/match.ts TacticsOptions, without the game's
+ * The tactics match of the pending offensive (src/shared/tactics/match.ts TacticsOptions, without the game's
  * options, the page's): its territory's map (a generated variant's seed on a lesser territory),
  * both armies (troops at SQUAD_RANK at least, the rival's by ENEMY_RANKS), the rival's force drawn from the turn's seed, and a defence on a counter-attack.
  */
@@ -85,7 +85,7 @@ export const offensiveOf = (c: Conquest, rank: number) => {
   };
 };
 
-/** What the tactics tell of a match's end (demo/rts/result.ts TacticsResult). */
+/** What the tactics tell of a match's end (src/shared/tactics/result.ts TacticsResult). */
 export interface OffensiveEnd {
   won: boolean;
   /** The winning team, -1 for a draw; unset, a defeat is a loss. */

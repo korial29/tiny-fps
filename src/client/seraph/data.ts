@@ -177,7 +177,6 @@ export const LIMB_CAP = [
 
 // --- index.ts ---
 
-
 // --- rib.ts ---
 
 /** The lintel's stations past each end of its box, as a share of LINTEL_HEAD: how wide and how deep the bone is there, as a share of the box's. */

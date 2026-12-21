@@ -18,7 +18,7 @@ import {
   WING_ROOT_Z,
   WING_T,
   WING_Y,
-} from './data';
+} from '../../../src/shared/tactics/dropship/data';
 import type { Axes } from './parts';
 import { slab, turned } from './parts';
 

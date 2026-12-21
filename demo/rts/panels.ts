@@ -6,9 +6,9 @@ import { endScreen, scoreBar } from './board';
 import { pitchOf } from './camera';
 import type { Rts } from './camera';
 import type { createControl } from './control';
-import { WIN_HOLD } from './data';
+import { WIN_HOLD } from '../../src/shared/tactics/data';
 import { panel } from './hud';
-import type { Match } from './match';
+import type { Match } from '../../src/shared/tactics/match';
 import type { Page } from './page';
 
 export const createPanels = (o: {

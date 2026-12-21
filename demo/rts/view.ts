@@ -11,9 +11,9 @@ import type { Rts } from './camera';
 import type { createControl } from './control';
 import { CUTAWAY, FOG, FOV_ADD, SHADOW_SPAN } from './data';
 import { createDropships } from './dropship/draw';
-import { shipLanding } from './dropship/land';
+import { shipLanding } from '../../src/shared/tactics/dropship/land';
 import type { Overlay, createMarks } from './marks';
-import type { Match } from './match';
+import type { Match } from '../../src/shared/tactics/match';
 
 export const installView = (o: {
   m: Match;

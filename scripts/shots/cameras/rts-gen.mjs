@@ -1,4 +1,4 @@
-// The tactics demo's buildings on a generated Highline (demo/rts/buildings/site/, lot 3,
+// The tactics demo's buildings on a generated Highline (src/shared/tactics/buildings/site/, lot 3,
 // 2026-12-20, `--seed <n>`): A on red's half (high z), B on the centre line (z 75 to 105), C on
 // blue's, where each variant has room for them; the map 70 to 90 m wide, 150 to 210 m long. Never
 // moved to flatter a result; add a camera under a new name instead. A ref from before lot 3 draws

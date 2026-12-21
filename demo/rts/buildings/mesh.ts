@@ -3,12 +3,12 @@
 // (red, blue, or the neutral grey) built once per colour; a frame copies them into its store.
 import { teamRgb } from '../../../src/client/flag/flag';
 import type { Out } from '../../../src/client/verts';
-import { NEUTRAL_RGB } from './data';
+import { NEUTRAL_RGB } from '../../../src/shared/tactics/buildings/data';
 import { pad, padOwner } from './pad';
 import { plant, plantOwner } from './plant';
 import { relay, relayOwner } from './relay';
-import { placeAt, turnBy } from './site/place';
-import type { Site } from './site/place';
+import { placeAt, turnBy } from '../../../src/shared/tactics/buildings/site/place';
+import type { Site } from '../../../src/shared/tactics/buildings/site/place';
 
 /** Each point's building, in POINTS' order (A, B, C), and its parts in the holder's colour. */
 const BUILDINGS = [

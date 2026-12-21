@@ -10,8 +10,9 @@ import { FOV_DEG } from '../../src/client/render/constants';
 import { TEAM_COLOR } from '../../src/shared/constants/core';
 import type { Vec3 } from '../../src/shared/nav';
 import type { PlayerState } from '../../src/shared/types';
-import { HERO_COLOR, MARK_PX, OUTLINE, POINT_R } from './data';
-import type { Point } from './points';
+import { HERO_COLOR, MARK_PX, OUTLINE } from './data';
+import { POINT_R } from '../../src/shared/tactics/data';
+import type { Point } from '../../src/shared/tactics/points';
 import { outlined, SHAPES } from './cursors';
 import type { CursorKind } from './cursors';
 

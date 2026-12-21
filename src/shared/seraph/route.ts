@@ -28,7 +28,7 @@ export const along2 = (path: Vec3[], z: number): Vec3 => {
  * each through the great link round it (a runner goes through the link too), and the shoulder
  * blade, on the rib arch on the tail's side of the arcade (out of the routes' lines of sight).
  * Here since the Seraphfall lot (2026-12-20), with along2(): the tactics' dropship keeps clear of
- * them (demo/rts/dropship/seraph.ts) without the wing's meshes.
+ * them (src/shared/tactics/dropship/seraph.ts) without the wing's meshes.
  */
 export const RINGS: Vec3[] = [167, 138].map(z => {
   const [x, top] = along2(ARM, z);

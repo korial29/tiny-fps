@@ -1,4 +1,4 @@
-// The tactics demo's buildings on Tranquility (demo/rts/buildings/site/relief.ts, lot 4,
+// The tactics demo's buildings on Tranquility (src/shared/tactics/buildings/site/relief.ts, lot 4,
 // 2026-12-20): A on red's half (high z), B on a deck across the rille (z 131 to 149), C on blue's,
 // each on its slab, on the hand-made crater (`rts-moon`) and a generated one (`rts-moon-gen`,
 // `--seed <n>`); the arena x 0 to 160, z 0 to 280. Never moved to flatter a result; add a camera

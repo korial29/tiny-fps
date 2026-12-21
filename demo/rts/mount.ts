@@ -11,16 +11,16 @@ import { installProbe, probe, realLock, removeProbe } from '../perf-probe';
 import { boxOf, startOf } from './camera';
 import type { Rts } from './camera';
 import { createControl } from './control';
-import { valid } from './force';
-import type { Force } from './force';
+import { valid } from '../../src/shared/tactics/force';
+import type { Force } from '../../src/shared/tactics/force';
 import { tacticalHud } from './hud';
 import { createMarks, projector } from './marks';
-import { createMatch } from './match';
-import type { TacticsOptions } from './match';
+import { createMatch } from '../../src/shared/tactics/match';
+import type { TacticsOptions } from '../../src/shared/tactics/match';
 import { createPage } from './page';
 import { createPanels, createReadout } from './panels';
 import { createRequisition } from './requisition';
-import type { TacticsResult } from './result';
+import type { TacticsResult } from '../../src/shared/tactics/result';
 import { drawTab, tabState } from './tab';
 import { installView } from './view';
 import { createVoices } from './voices';
@@ -31,8 +31,8 @@ import { loadClasses } from '../../src/client/classes/kit';
 import { loadWeapons } from '../../src/client/weapons/kit';
 import type { Conn, SocketLike } from '../../src/shared/types';
 
-export type { TacticsOptions } from './match';
-export type { TacticsResult } from './result';
+export type { TacticsOptions } from '../../src/shared/tactics/match';
+export type { TacticsResult } from '../../src/shared/tactics/result';
 
 export interface TacticsMatch {
   /** `cb` is told the first match's end, once. */

@@ -19,7 +19,7 @@ import {
   SKID_Z1,
   STEEL,
   STRUTS_Z,
-} from './data';
+} from '../../../src/shared/tactics/dropship/data';
 import { podFrames } from './pods';
 import { LEVEL, slab } from './parts';
 

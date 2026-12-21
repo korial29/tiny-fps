@@ -109,7 +109,7 @@ export const weaponsOf = (cls: ClassKey, rank: number): string[] =>
 /**
  * Arms `p` as his kit's rank gives (Kit.rank): every weapon unlocked, full, and the rank's spawn
  * armour for a class that wears it. A kit without a rank (KITS, for tools and tests) gives nothing.
- * `only`: of those weapons, the ones given (a tactics squad's loadout, demo/rts/data.ts SquadKind).
+ * `only`: of those weapons, the ones given (a tactics squad's loadout, src/shared/tactics/data.ts SquadKind).
  */
 export const grant = (p: PlayerState, kit: Kit, only?: readonly string[]): void => {
   const rank = kit.rank;

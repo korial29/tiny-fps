@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STRIDE } from '../../../src/client/mesh';
-import { FLIGHT } from './data';
-import { poseAt } from './flight';
+import { FLIGHT } from '../../../src/shared/tactics/dropship/data';
+import { poseAt } from '../../../src/shared/tactics/dropship/flight';
 import { shipOf } from './model';
 
 const tris = (lod: number) => {

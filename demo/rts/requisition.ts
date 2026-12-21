@@ -4,9 +4,17 @@
 // Enter deploys. While it is open it takes every key and mouse event that is not its own, so
 // the tactics view's controls (control.ts: digits select squads) stay still; the styles are the
 // page's HUD (rts.html). Plain DOM, outside the game's shadow root; the maths are force.ts's.
-import { DEFAULT_FORCE, MAX_SQUADS } from './data';
-import { SHOP, canAdd, costOfForce, leftOf, valid, withType, without } from './force';
-import type { Force, Shop } from './force';
+import { DEFAULT_FORCE, MAX_SQUADS } from '../../src/shared/tactics/data';
+import {
+  SHOP,
+  canAdd,
+  costOfForce,
+  leftOf,
+  valid,
+  withType,
+  without,
+} from '../../src/shared/tactics/force';
+import type { Force, Shop } from '../../src/shared/tactics/force';
 
 const COLOUR = '#f2c94c';
 const STYLE = `

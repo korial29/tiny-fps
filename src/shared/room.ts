@@ -105,7 +105,7 @@ export class Room {
   halt: (() => void) | undefined;
 
   /**
-   * A hold before the match (the tactics demo's requisition screen, demo/rts/match.ts): the room
+   * A hold before the match (the tactics demo's requisition screen, src/shared/tactics/match.ts): the room
    * ticks and sends its snapshots, so a joining client draws, and nothing else runs: no bot
    * thinks, no shot flies, no clock, flag or wave moves. The humans' inputs still step them.
    */

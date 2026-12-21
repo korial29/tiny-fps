@@ -349,7 +349,7 @@ const TIMES: Partial<Record<GameMode, number>> = {
 /** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */
 export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
   const p = c.phase == 'fight' ? c.pending : undefined;
-  // The offensive's room plays capture the flag (demo/rts/match.ts): its map and seed are the ones
+  // The offensive's room plays capture the flag (src/shared/tactics/match.ts): its map and seed are the ones
   // the tactics take (offensive/army.ts), the rest only tells the briefing.
   const mode: GameMode = p?.mode == 'offensive' ? 'ctf' : (p?.mode ?? 'ctf');
   return (

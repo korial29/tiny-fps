@@ -70,7 +70,7 @@ export const createSettle = (o: {
         }
         continue;
       }
-      if (c.kind !== 'move' || o.led(sq)) {
+      if (c.kind !== 'move' || c.why === 'form' || o.led(sq)) {
         continue;
       }
       const on = o

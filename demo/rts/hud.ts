@@ -74,7 +74,7 @@ export const panel = (el: HTMLElement, p: Panel | undefined) => {
       : '');
   const rows = p.squads.map(
     (s, k) =>
-      `<div class="${s.selected ? 'sel' : ''}">${k + 1} ${s.name.padEnd(7)} ${s.up}/${s.of} ` +
+      `<div data-squad="${k}" class="${s.selected ? 'sel' : ''}">${k + 1} ${s.name.padEnd(7)} ${s.up}/${s.of} ` +
       `${s.doing.padEnd(6)} ${s.aggressive ? 'agg' : 'def'} ${s.formation}` +
       `${s.high ? ' <span class="high">▲ high</span>' : ''}${call(s, k)}</div>`,
   );
@@ -87,5 +87,5 @@ export const panel = (el: HTMLElement, p: Panel | undefined) => {
     rows.join('') +
     (recruits.length ? `<div class="keys">new squad, bank ${Math.floor(p.bank)}:</div>` : '') +
     recruits.join('') +
-    `<div class="keys">1-4, click, drag: select\nright click: move, attack\nright drag: facing\nH hold · S stop · C cover\nF formation · V stance · Tab hero\nR reinforce · Shift+R on a flank (A, C)</div>`;
+    `<div class="keys">1-4, click, drag: select · 0 all\nShift+click: add a squad\nright click: move, attack\nright drag: facing\nTab hero\nR reinforce · Shift+R on a flank (A, C)</div>`;
 };

@@ -443,7 +443,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
       bought,
     });
 
-  const { landing, move, formation, hold, stop, cover, attack, stance } = createOrders({
+  const { landing, move, formation, hold, stop, cover, retreat, attack, stance } = createOrders({
     room,
     points: () => points,
     alive,
@@ -475,8 +475,14 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
         return true;
       case 'buy':
         return buy(sq, o.pad ?? false);
+      case 'formation':
+        formation(sq, o.to);
+        return true;
+      case 'stance':
+        stance(sq, o.aggressive);
+        return true;
       default:
-        ({ hold, stop, cover, formation, stance })[o.kind](sq);
+        ({ hold, stop, cover, retreat })[o.kind](sq);
         return true;
     }
   };
@@ -515,6 +521,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     formation,
     stop,
     cover,
+    retreat,
     attack,
     hold,
     stance,

@@ -9,6 +9,7 @@ import type { createControl } from './control';
 import { WIN_HOLD } from '../../src/shared/tactics/data';
 import type { Kinds } from '../../src/shared/tactics/data';
 import { recruitCost } from '../../src/shared/tactics/recruit';
+import { drawMenu } from './commands';
 import { panel } from './hud';
 import type { Side } from './link/types';
 import type { Page } from './page';
@@ -50,10 +51,15 @@ export const createPanels = (o: {
                 name: tactics.kindOf(s).name,
                 up: tactics.up(s),
                 of: s.ids.length,
-                doing: s.command.kind === 'hold' ? (s.command.why ?? 'hold') : what[s.command.kind],
+                doing:
+                  s.command.kind === 'hold'
+                    ? (s.command.why ?? 'hold')
+                    : s.command.kind === 'move' && s.command.why === 'retreat'
+                      ? 'back'
+                      : what[s.command.kind],
                 formation: s.formation,
                 aggressive: s.aggressive,
-                selected: s === sel,
+                selected: sel.includes(s),
                 cost: tactics.priceOf(s),
                 coming: tactics.drops().find(d => d.team === team && d.n === s.n)?.left,
                 high: tactics.high(s),
@@ -67,6 +73,7 @@ export const createPanels = (o: {
           }
         : undefined,
     );
+    drawMenu(o.page.menu, on && o.on() && !result && !o.requisition() ? sel : undefined);
     scoreBar(
       o.page.score,
       on && !result && !o.requisition()

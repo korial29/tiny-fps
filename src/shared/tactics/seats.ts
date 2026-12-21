@@ -6,6 +6,7 @@
 import type { Bot } from '../bot/index';
 import type { Vec3 } from '../nav';
 import type { Force } from './force';
+import type { Formation } from './formation';
 
 /** Who sits at a seat: a commander on a page, or the AI commander. */
 export type SeatKind = 'human' | 'ai';
@@ -41,8 +42,12 @@ export type SeatOrder =
   | { kind: 'move'; at: Vec3; facing?: number }
   /** Go for enemy fighter `foe`: one this seat sees through the fog. */
   | { kind: 'attack'; foe: number }
-  /** Hold (H), stop (S), take cover (C), the next formation (F), the other stance (V). */
-  | { kind: 'hold' | 'stop' | 'cover' | 'formation' | 'stance' }
+  /** Hold (H), stop (S), take cover (C), fall back (X: orders.ts retreat()). */
+  | { kind: 'hold' | 'stop' | 'cover' | 'retreat' }
+  /** The formation `to`, or the next one (F). */
+  | { kind: 'formation'; to?: Formation }
+  /** Aggressive or not, or the other stance (V). */
+  | { kind: 'stance'; aggressive?: boolean }
   /** Reinforce (R; `pad`: Shift with R, on a flank, A or C, this side holds: reinforce.ts landsAt()). */
   | { kind: 'buy'; pad?: boolean };
 

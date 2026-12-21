@@ -64,6 +64,47 @@ const STYLE = `
   color: #9a968c;
   font-size: 10px;
 }
+#menu {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 10;
+  padding: 6px 8px;
+  font: 11px monospace;
+  color: #e8e4da;
+  background: #14161cd0;
+  border: 1px solid #3a3d48;
+  pointer-events: none;
+}
+#menu > div {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 2px 0;
+}
+#menu small {
+  min-width: 68px;
+  color: #9a968c;
+}
+#menu b {
+  padding: 4px 7px;
+  font-weight: normal;
+  background: #1b1e26;
+  border: 1px solid #3a3d48;
+}
+#menu .forms b {
+  padding: 2px 0;
+  width: 44px;
+  text-align: center;
+}
+#menu .forms span {
+  display: block;
+  font-size: 9px;
+}
+#menu b.on {
+  color: #14161c;
+  background: #f2c94c;
+}
 #score {
   position: fixed;
   left: 50%;
@@ -204,6 +245,8 @@ export const createPage = (host: HTMLElement) => {
     marks: el('canvas', 'marks'),
     info: el('div', 'info'),
     panel: el('div', 'panel', true),
+    /** The selected squads' orders (commands.ts). */
+    menu: el('div', 'menu', true),
     score: el('div', 'score', true),
     end: el('div', 'end', true),
     /** A word over the frozen view: waiting for the other commander, or the seats taken (lot 7). */

@@ -9,9 +9,9 @@ const ROOF: [number, number, number] = [26, 26, 228];
 const flat = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 
 describe('formations', () => {
-  it('cycles wedge, line, column, spread', () => {
+  it('cycles through every formation and back to the wedge', () => {
     expect(FORMATIONS[0]).toBe('wedge');
-    expect(nextFormation('spread')).toBe('wedge');
+    expect(nextFormation('block')).toBe('wedge');
     expect(nextFormation('wedge')).toBe('line');
   });
 
@@ -44,6 +44,17 @@ describe('formations', () => {
         expect(flat(s[i], s[j])).toBeGreaterThanOrEqual(Math.min(5, SPREAD_GAP) - 0.01);
       }
     }
+  });
+
+  it('lays a circle round the spot and a block two abreast', () => {
+    const ring = formationSlots(world, ROOF, 0.4, 'circle', 4);
+    for (const v of ring) {
+      expect(flat(v, ROOF)).toBeCloseTo(FORMATION_GAP, 1);
+    }
+    expect(flat(ring[0], ring[2])).toBeCloseTo(2 * FORMATION_GAP, 1);
+    const block = formationSlots(world, ROOF, 0, 'block', 4);
+    expect(flat(block[0], block[1])).toBeCloseTo(FORMATION_GAP, 1);
+    expect(flat(block[0], block[2])).toBeCloseTo(FORMATION_GAP, 1);
   });
 
   it('never puts a place off the roof: one past the edge comes back onto its floor', () => {

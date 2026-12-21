@@ -18,7 +18,13 @@ const EVERY = Math.max(SNAP_EVERY, Math.round((FRAME_EVERY * TICK_HZ) / SNAP_EVE
 
 /** A squad's command as the wire names it: a hold tells why it holds. */
 const orderOf = (c: Command): OrderKind =>
-  c.kind === 'hold' ? (c.why === 'stop' || c.why === 'cover' ? c.why : 'hold') : c.kind;
+  c.kind === 'hold'
+    ? c.why === 'stop' || c.why === 'cover'
+      ? c.why
+      : 'hold'
+    : c.kind === 'move' && c.why === 'retreat'
+      ? 'retreat'
+      : c.kind;
 
 /** The enemies `team` sees through the fog (tactics.sees()), by id. */
 export const seenOf = (room: Room, t: Tactics, team: number): number[] =>

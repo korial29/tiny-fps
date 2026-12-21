@@ -12,14 +12,19 @@ import type { Vec3 } from '../../src/shared/nav';
 import { pan, tilt, zoom } from './camera';
 import type { Box, Rts } from './camera';
 import { CLICK_PX, DRAG_TURN, EDGE, FLAG_TIME, PAN, PICK_PX, SWITCH, TURN, ZOOM } from './data';
+import { COMMANDS } from './commands';
+import type { MenuOrder } from './commands';
 import type { CursorKind } from './cursors';
+import { STANDS, groupSpots } from './group';
 import { headOf, projector } from './marks';
 import type { View } from './marks';
 import { groundHit, rayOf } from './pick';
 import { ATTACK, MOVE, SELECT } from './voice-lines';
 import type { OrderKind } from './voice-lines';
+import { centreOf } from '../../src/shared/tactics/squads';
 import type { Squad } from '../../src/shared/tactics/squads';
 import type { SeatOrder } from '../../src/shared/tactics/seats';
+import { floorNear, nextFormation } from '../../src/shared/tactics/formation';
 import { orderText } from '../../src/shared/tactics/hook';
 import type { TacticsText } from '../../src/shared/protocol/tactics';
 import type { Side } from './link/types';
@@ -27,6 +32,14 @@ import type { Side } from './link/types';
 /** Keys the game keeps in the tactics view: mute and the render switch. */
 const PASS = new Set(['KeyM', 'KeyP']);
 const DIGITS = ['Digit1', 'Digit2', 'Digit3', 'Digit4'];
+
+/** The orders' keys: hold, stop, take cover, fall back. */
+const KEYS: Readonly<Record<string, 'hold' | 'stop' | 'cover' | 'retreat'>> = {
+  KeyH: 'hold',
+  KeyS: 'stop',
+  KeyC: 'cover',
+  KeyX: 'retreat',
+};
 
 /** What the cursor is over (aim()). */
 type Aim =
@@ -42,7 +55,10 @@ export const createControl = (o: {
   box: Box;
   world: World;
   /** What the controls read of the match (the host's layer or a remote page's side). */
-  tactics: Pick<Side, 'squads' | 'team' | 'alive' | 'sees' | 'bank' | 'priceOf' | 'landing'>;
+  tactics: Pick<
+    Side,
+    'squads' | 'team' | 'alive' | 'sees' | 'bank' | 'priceOf' | 'landing' | 'points'
+  >;
   /**
    * Sends a tactics message to the room (multiplayer lot 5): the orders and buys go over the wire,
    * as a remote page's do; the host reads them for our seat (tactics/hook.ts).
@@ -73,7 +89,8 @@ export const createControl = (o: {
   let drag: [number, number, number, number] | undefined;
   /** The right drag of a selected squad's move: from its spot to the way it is to face, CSS pixels. */
   let face: [number, number, number, number] | undefined;
-  let selected: Squad | undefined;
+  /** The squads under orders, in the panel's order. */
+  let selected: readonly Squad[] = [];
   let ack: Ack | undefined;
   const on = () => !!o.view();
   /** Our cursor, CSS pixels; it stays where it was while the hero's eyes are on. */
@@ -106,13 +123,37 @@ export const createControl = (o: {
         }
         const sq = mine()[Number(el.dataset.buy)];
         if (sq) {
-          select(sq);
+          select([sq]);
           give(sq, { kind: 'buy', pad });
         }
         return true;
       }
     }
     return false;
+  };
+  /** Whether (x, y), CSS pixels, is on `el`. */
+  const over = (el: Element, x: number, y: number): boolean => {
+    const r = el.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  };
+  const underAt = (query: string, x: number, y: number): HTMLElement | undefined =>
+    [...document.querySelectorAll<HTMLElement>(query)].find(el => over(el, x, y));
+  /**
+   * The orders' menu (commands.ts) or a squad's line of the panel under (x, y): the order given or
+   * the squad selected (`add`: with the others). The menu takes every click on it.
+   */
+  const commandAt = (x: number, y: number, add: boolean): boolean => {
+    const cmd = underAt('#menu [data-cmd]', x, y)?.dataset.cmd;
+    if (cmd) {
+      command(COMMANDS[cmd].order);
+      return true;
+    }
+    const row = underAt('#panel [data-squad]', x, y)?.dataset.squad;
+    if (row !== undefined) {
+      pick(mine()[Number(row)], add);
+      return true;
+    }
+    return !!underAt('#menu:not([hidden])', x, y);
   };
   /**
    * The Tab button (tab.ts) under (x, y), CSS pixels: the views switched, as Tab does. It lets the
@@ -169,17 +210,79 @@ export const createControl = (o: {
   };
   const squadOf = (id: number) => tactics.squads().find(s => s.ids.includes(id));
 
-  /** The selected squad says a line of `kind`. */
+  /** The first selected squad says a line of `kind`, for them all. */
   const acknowledge = (kind: OrderKind) => {
-    if (selected) {
-      o.say?.(selected.n, selected.role, kind);
+    if (selected.length) {
+      o.say?.(selected[0].n, selected[0].role, kind);
     }
   };
-  const select = (sq: Squad | undefined) => {
-    selected = sq && sq.team === tactics.team() ? sq : undefined;
+  const select = (squads: readonly Squad[]) => {
+    selected = squads.filter(s => s.team === tactics.team()).sort((a, b) => a.n - b.n);
     acknowledge(SELECT);
   };
-  /** The own squad with the most fighters' markers in the box. */
+  /** Selects `sq` alone or, with `add`, with the others (one already in goes out); none clears. */
+  const pick = (sq: Squad | undefined, add = false) => {
+    if (add && sq) {
+      select(selected.includes(sq) ? selected.filter(s => s !== sq) : [...selected, sq]);
+    } else if (!add) {
+      select(sq ? [sq] : []);
+    }
+  };
+  /** The middle of `squads`' fighters up, undefined with none. */
+  const middleOf = (squads: readonly Squad[]): Vec3 | undefined =>
+    centreOf({ ...squads[0], ids: squads.flatMap(s => s.ids) }, tactics.alive);
+  /**
+   * Several squads told a formation where they stand: each on a spot of its own beside the others,
+   * their formations laid over one another otherwise. Those on a march keep it.
+   */
+  const sideBySide = () => {
+    const middle = selected.length > 1 ? middleOf(selected) : undefined;
+    const stands = (sq: Squad) => {
+      const c = sq.command;
+      const at = centreOf(sq, tactics.alive);
+      return (
+        c.kind === 'hold' ||
+        (c.kind === 'move' && !!at && Math.hypot(at[0] - c.at[0], at[2] - c.at[2]) < STANDS)
+      );
+    };
+    const lead = selected.flatMap(s => s.ids).flatMap(id => tactics.alive(id) ?? [])[0];
+    if (middle && lead && selected.every(stands)) {
+      place(middle, lead.yaw);
+    }
+  };
+  /** Each selected squad to its spot round `at` (group.ts), on its floor, all facing `yaw`. */
+  const place = (at: Vec3, yaw: number) => {
+    const spots = groupSpots(at, yaw, selected.length, tactics.points());
+    // On the spot's own floor: a place past a roof's edge comes back toward it.
+    selected.forEach((sq, k) =>
+      give(sq, { kind: 'move', at: floorNear(o.world, at, spots[k]), facing: yaw }),
+    );
+  };
+  /** The menu's order, or a key's, to every selected squad. */
+  const command = (order: MenuOrder) => {
+    for (const sq of selected) {
+      give(sq, order);
+    }
+    if (order.kind === 'formation') {
+      sideBySide();
+    }
+    if (order.kind !== 'stance') {
+      acknowledge(MOVE);
+    }
+  };
+  /** The selected squads to `hit`, each a spot of its own (group.ts), facing `facing` or their way there. */
+  const march = (hit: Vec3, facing?: number) => {
+    const at = tactics.landing(hit);
+    if (selected.length === 1) {
+      give(selected[0], { kind: 'move', at, ...(facing === undefined ? {} : { facing }) });
+    } else {
+      const from = middleOf(selected) ?? at;
+      place(at, facing ?? Math.atan2(-(at[0] - from[0]), -(at[2] - from[2])));
+    }
+    acknowledge(MOVE);
+    ack = { kind: 'move', at, until: performance.now() + FLAG_TIME * 1000 };
+  };
+  /** The own squads with fighters' markers in the box. */
   const selectBox = ([x0, y0, x1, y1]: [number, number, number, number]) => {
     const view = o.view();
     if (!view) {
@@ -192,8 +295,7 @@ export const createControl = (o: {
         const s = p && headOf(to, p);
         return s && s[0] >= x0 && s[0] <= x1 && s[1] >= y0 && s[1] <= y1;
       }).length;
-    const best = mine().sort((a, b) => inBox(b) - inBox(a))[0];
-    select(best && inBox(best) ? best : undefined);
+    select(mine().filter(inBox));
   };
   /**
    * What a right click at (x, y) does, the cursor's kind with it: at an enemy, the selected squad
@@ -206,21 +308,21 @@ export const createControl = (o: {
     }
     const id = pickAt(x, y);
     const target = id === undefined ? undefined : squadOf(id);
-    if (selected && id !== undefined && target && target.team !== selected.team) {
+    if (selected.length && id !== undefined && target && target.team !== tactics.team()) {
       return { kind: 'attack', id };
     }
     if (id !== undefined && target?.team === tactics.team()) {
       return { kind: 'select', id };
     }
     const hit =
-      selected &&
+      selected.length > 0 &&
       groundHit(o.world, rayOf(view, x / innerWidth, y / innerHeight, innerWidth / innerHeight));
     return hit ? { kind: 'move', at: hit } : { kind: 'arrow' };
   };
   /** The right click: at an enemy, attack him; on the ground (one of ours: under him), go there. */
   const orderAt = (x: number, y: number) => {
     const view = o.view();
-    if (!selected || !view) {
+    if (!selected.length || !view) {
       return;
     }
     let a = aim(x, y);
@@ -230,21 +332,20 @@ export const createControl = (o: {
     }
     const until = performance.now() + FLAG_TIME * 1000;
     if (a.kind === 'attack') {
-      give(selected, { kind: 'attack', foe: a.id });
+      for (const sq of selected) {
+        give(sq, { kind: 'attack', foe: a.id });
+      }
       acknowledge(ATTACK);
       ack = { kind: 'attack', id: a.id, until };
     } else if (a.kind === 'move') {
-      const at = tactics.landing(a.at);
-      give(selected, { kind: 'move', at });
-      acknowledge(MOVE);
-      ack = { kind: 'move', at, until };
+      march(a.at);
     }
   };
 
   /** The move of a right drag: to the ground under its start, facing the way it went on the ground. */
   const faceAt = ([x0, y0, x1, y1]: [number, number, number, number]) => {
     const view = o.view();
-    if (!selected || !view) {
+    if (!selected.length || !view) {
       return;
     }
     const ground = (x: number, y: number) =>
@@ -253,11 +354,7 @@ export const createControl = (o: {
     if (!a) {
       return;
     }
-    const at = tactics.landing(a);
-    const facing = b ? Math.atan2(-(b[0] - a[0]), -(b[2] - a[2])) : undefined;
-    give(selected, facing === undefined ? { kind: 'move', at } : { kind: 'move', at, facing });
-    acknowledge(MOVE);
-    ack = { kind: 'move', at, until: performance.now() + FLAG_TIME * 1000 };
+    march(a, b ? Math.atan2(-(b[0] - a[0]), -(b[2] - a[2])) : undefined);
   };
 
   window.addEventListener(
@@ -282,26 +379,23 @@ export const createControl = (o: {
           recruit(n);
         }
       } else if (n >= 0) {
-        select(mine()[n]);
-      } else if (e.code === 'KeyH' && selected) {
-        give(selected, { kind: 'hold' });
-        acknowledge(MOVE);
-      } else if (e.code === 'KeyS' && selected) {
-        give(selected, { kind: 'stop' });
-        acknowledge(MOVE);
-      } else if (e.code === 'KeyC' && selected) {
-        give(selected, { kind: 'cover' });
-        acknowledge(MOVE);
-      } else if (e.code === 'KeyF' && selected && !e.repeat) {
-        give(selected, { kind: 'formation' });
-        acknowledge(MOVE);
-      } else if (e.code === 'KeyV' && selected && !e.repeat) {
-        give(selected, { kind: 'stance' });
-      } else if (e.code === 'KeyR' && selected && !e.repeat) {
+        pick(mine()[n]);
+      } else if (e.code === 'Digit0') {
+        select(mine());
+      } else if (e.repeat || !selected.length) {
+        return;
+      } else if (e.code === 'KeyF') {
+        // The same one for them all, after the first's.
+        command({ kind: 'formation', to: nextFormation(selected[0].formation) });
+      } else if (e.code === 'KeyV') {
+        command({ kind: 'stance', aggressive: !selected[0].aggressive });
+      } else if (e.code === 'KeyR') {
         // Shift with R: on the landing pad (C), when our side holds it.
-        if (give(selected, { kind: 'buy', pad: e.shiftKey })) {
+        if (selected.map(sq => give(sq, { kind: 'buy', pad: e.shiftKey })).some(Boolean)) {
           acknowledge(MOVE);
         }
+      } else if (KEYS[e.code]) {
+        command({ kind: KEYS[e.code] });
       }
     },
     { capture: true, signal },
@@ -339,16 +433,19 @@ export const createControl = (o: {
         if (on() && type === 'mouseup' && press?.button === m.button) {
           const bought =
             press.button === 0 && !press.drag
-              ? tabAt(cur[0], cur[1]) || buyAt(cur[0], cur[1], m.shiftKey)
+              ? tabAt(cur[0], cur[1]) ||
+                buyAt(cur[0], cur[1], m.shiftKey) ||
+                commandAt(cur[0], cur[1], m.shiftKey)
               : false;
           if (bought) {
-            // The Tab button or the panel's reinforcement button took the click.
+            // The Tab button, the panel or the orders' menu took the click.
           } else if (press.button === 0) {
             if (press.drag && drag) {
               selectBox(drag);
             } else {
               const id = pickAt(cur[0], cur[1]);
-              select(id === undefined ? undefined : squadOf(id));
+              const sq = id === undefined ? undefined : squadOf(id);
+              pick(sq?.team === tactics.team() ? sq : undefined, m.shiftKey);
             }
           } else if (press.button === 2 && !press.drag) {
             orderAt(cur[0], cur[1]);
@@ -378,7 +475,7 @@ export const createControl = (o: {
       if (press && Math.hypot(cur[0] - press.x, cur[1] - press.y) > CLICK_PX) {
         press.drag = true;
       }
-      if (buttons & 2 && press?.drag && selected) {
+      if (buttons & 2 && press?.drag && selected.length) {
         // With a squad selected, a right drag sets the facing of its move: from the press, the way
         // the cursor went.
         face = [press.x, press.y, cur[0], cur[1]];

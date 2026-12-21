@@ -23,7 +23,16 @@ import type { Force } from './force';
 
 /** What a squad was told: go and hold a spot, go for an enemy, hold where each stands, follow the hero. */
 export type Command =
-  | { kind: 'move'; at: Vec3; facing?: number }
+  | {
+      kind: 'move';
+      at: Vec3;
+      facing?: number;
+      /**
+       * Not a plain move: a retreat (X), which chases nobody on its way, or a formation laid where
+       * the squad stood (orders.ts), which does not take cover on its own (settle.ts).
+       */
+      why?: 'retreat' | 'form';
+    }
   | { kind: 'attack'; at: Vec3; foe: number }
   | {
       kind: 'hold';
@@ -156,7 +165,8 @@ export const ordersOf = (
   const out = new Map<number, Order>();
   const up = upOf(sq, alive).filter(id => id !== skip);
   const c = sq.command;
-  const stance = sq.aggressive ? { chase: true } : {};
+  const away = c.kind === 'move' && c.why === 'retreat';
+  const stance = sq.aggressive && !away ? { chase: true } : {};
   const lead = c.kind === 'follow' ? alive(c.lead) : undefined;
   // A move or an attack: the formation's places, facing the way given, else the way there.
   const places =

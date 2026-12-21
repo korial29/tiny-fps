@@ -10,6 +10,7 @@ import type { TacticsHook } from '../room/view';
 import { DEFAULT_FORCE } from './data';
 import { valid } from './force';
 import type { Force } from './force';
+import { FORMATIONS } from './formation';
 import type { SeatOrder, SeatPlan } from './seats';
 import type { Tactics } from './tactics';
 
@@ -33,6 +34,14 @@ export const orderText = (n: number, o: SeatOrder): Order => {
       return { ...order, kind: 'attack', foe: o.foe };
     case 'buy':
       return { ...order, kind: 'buy', ...(o.pad ? { arg: PAD } : {}) };
+    case 'formation':
+      return { ...order, kind: 'formation', ...(o.to ? { arg: o.to } : {}) };
+    case 'stance':
+      return {
+        ...order,
+        kind: 'stance',
+        ...(o.aggressive === undefined ? {} : { arg: o.aggressive ? 1 : 0 }),
+      };
     default:
       return { ...order, kind: o.kind };
   }
@@ -49,6 +58,14 @@ const seatOrder = (m: Order): SeatOrder => {
       return { kind: 'attack', foe: m.foe! };
     case 'buy':
       return m.arg === PAD ? { kind: 'buy', pad: true } : { kind: 'buy' };
+    case 'formation': {
+      const to = FORMATIONS.find(f => f === m.arg);
+      return to ? { kind: 'formation', to } : { kind: 'formation' };
+    }
+    case 'stance':
+      return typeof m.arg === 'number'
+        ? { kind: 'stance', aggressive: m.arg !== 0 }
+        : { kind: 'stance' };
     default:
       return { kind: m.kind };
   }

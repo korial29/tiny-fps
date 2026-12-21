@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Room } from '../shared/room';
+import type { TacticsRoom } from './tactics';
 
 /** A game of the server as `GET /rooms` lists it. */
 export interface RoomInfo {
@@ -19,6 +20,8 @@ export interface RoomInfo {
 /** A room as the server keeps it: the Room, its title and how many sockets it has. */
 export interface RoomEntry {
   room: Room;
+  /** A tactics room's match and seats (tactics.ts): its `room` is the match's. */
+  tactics?: TacticsRoom;
   conns: number;
   title: string;
 }
@@ -36,11 +39,12 @@ export const cleanTitle = (raw: string | null, key: string): string =>
 export const roomList = (rooms: ReadonlyMap<string, RoomEntry>): RoomInfo[] =>
   [...rooms]
     .filter(([, { room }]) => room.size > 0)
-    .map(([id, { room, title }]) => ({
+    .map(([id, { room, title, tactics }]) => ({
       id,
       title,
       map: room.mapName,
-      mode: room.rules.mode ?? 'ctf',
+      // A tactics match's room plays capture the flag's rules under its layer.
+      mode: tactics ? 'tactics' : (room.rules.mode ?? 'ctf'),
       players: room.size,
       max: room.rules.maxPlayers,
       bots: room.rules.bots ?? 0,

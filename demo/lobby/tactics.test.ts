@@ -13,7 +13,7 @@ const fakeMount = () => {
   const mountTactics = (host: HTMLElement, opts: TacticsOptions): TacticsMatch => {
     calls.push({ host, opts });
     return {
-      on: ((ev: string, cb: () => void) => cbs[ev].push(cb)) as TacticsMatch['on'],
+      on: ((ev: string, cb: () => void) => void cbs[ev].push(cb)) as unknown as TacticsMatch['on'],
       ready: Promise.resolve(),
       destroy,
       debug: {},

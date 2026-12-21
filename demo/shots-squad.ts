@@ -35,7 +35,11 @@ export const squadOf = (world: World, at: SquadSpot[] = []) =>
           vx: -Math.sin((deg * Math.PI) / 180) * speed,
           vy: 0,
           vz: -Math.cos((deg * Math.PI) / 180) * speed,
-          ammo: -1, wield: true, railed: false, blade: false },
+          ammo: -1,
+          wield: true,
+          railed: false,
+          blade: false,
+        },
         ground: true,
       }) as PlayerState,
   );

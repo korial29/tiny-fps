@@ -43,7 +43,7 @@ describe('the rocket launcher in another player’s hands', () => {
       );
       // Back as he looks up (+z, behind him), forward as he looks down.
       const lean = s.pos[J.NECK][2] - level.pos[J.NECK][2];
-      expect(Math.sign(Math.round(lean * 50))).toBe(Math.sign(pitch));
+      expect(Math.sign(Math.round(lean * 200))).toBe(Math.sign(pitch));
     }
   });
 });

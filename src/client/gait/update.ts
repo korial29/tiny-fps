@@ -41,7 +41,7 @@ import type { World } from '../../shared/world';
 import type { State } from './state';
 import { MOUNT_RATE } from './data/gun';
 import { AFTER_LOCK, EASE, LIVE } from '../ready/data';
-import { drift } from '../ready/life';
+import { drift, paced } from '../ready/life';
 import { seedOf } from '../ready/trunk';
 import { BACK_TD, BACK_TO, BULGE, KEEP_SIDE, LATERAL, PULL, STRAFE_GAP } from './data/moves';
 
@@ -347,7 +347,7 @@ export const update = (
     if (!me.stance || k < 0.002) {
       return guard;
     }
-    const own = 1 + LIVE.heel[0] * drift(me.time, seedOf(p.id) + 50 + n, LIVE.heel[1]);
+    const own = 1 + LIVE.heel[0] * drift(paced(me.time), seedOf(p.id) + 50 + n, LIVE.heel[1]);
     return guard + (me.stance.heel[n] * own - guard) * k;
   };
   let [step, hurry] = [-1, 0];

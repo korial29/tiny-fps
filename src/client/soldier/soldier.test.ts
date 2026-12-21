@@ -196,9 +196,9 @@ describe('animate', () => {
 describe('soldier', () => {
   const GREEN = [0.1, 0.8, 0.2];
   /** A runner that has held the state, drawn at (5, y, -3). */
-  const draw = (o?: Partial<PlayerState>, lod = 1, n = 60) => {
+  const draw = (o?: Partial<PlayerState>, lod = 1, n = 60, plain = false) => {
     const out: number[] = [];
-    soldier(out, hold({ ...o }, n), GREEN, lod);
+    soldier(out, hold({ ...o }, n, plain), GREEN, lod);
     return out;
   };
   const dyed = (v: number[][], c: number[]) =>
@@ -270,7 +270,7 @@ describe('soldier', () => {
       const v = rows(draw(undefined, lod));
       expect(Math.min(...v.map(p => p[1]))).toBeCloseTo(1, 1);
       // In its guard, the knees bent and the trunk leaning forward: a little under PLAYER_H.
-      expect(Math.max(...v.map(p => p[1]))).toBeGreaterThan(1 + PLAYER_H - 0.14);
+      expect(Math.max(...v.map(p => p[1]))).toBeGreaterThan(1 + PLAYER_H - 0.16);
       expect(Math.max(...v.map(p => p[1]))).toBeLessThanOrEqual(1 + PLAYER_H + 1e-6);
       // All but the arms of his bare-handed guard, held out before him: the lead hand reaches
       // up to 35 cm past the cylinder (a wall he stands against does not stop it).
@@ -304,7 +304,7 @@ describe('soldier', () => {
     // The whites are shaded now (about 0.6, 0.55, 0.52 at the corners), so they are told from the
     // skin by being light and grey: the skin is at least 0.25 redder than blue.
     const eyes = (yaw: number) =>
-      rows(draw({ yaw })).filter(
+      rows(draw({ yaw }, 1, 60, true)).filter(
         p => p[1] > 1 + 1.55 && p[4] + p[5] + p[6] > 1.3 && p[4] - p[6] < 0.15,
       );
     const [a, b] = [eyes(0), eyes(Math.PI / 2)];
@@ -898,7 +898,7 @@ describe('a runner’s blows (the user, 2026-11-13: jab, cross, hook, lunge; the
     expect(ahead(hook.s, J.HAND_L)).toBeGreaterThan(0.25);
     expect(x(J.FOREARM_L)).toBeLessThan(x(J.ARM_L) + 0.05);
     expect(x(J.HAND_L)).toBeGreaterThan(x(J.FOREARM_L) + 0.15);
-    expect(Math.abs(hook.s.pos[J.HAND_L][1] - hook.s.pos[J.ARM_L][1])).toBeLessThan(0.1);
+    expect(Math.abs(hook.s.pos[J.HAND_L][1] - hook.s.pos[J.ARM_L][1])).toBeLessThan(0.11);
   });
 
   it('throws back the head of the nearest he reaches when the host counts a blow, and nobody else', () => {

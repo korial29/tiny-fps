@@ -8,7 +8,7 @@ import type { Runner } from '../soldier/types';
 import type { Lash } from '../xeno/tail';
 import { CLAWS, COIL, LAG, LIVE, TAIL_READY } from './data';
 import { tightness } from './gun';
-import { drift, dwell, settling } from './life';
+import { drift, dwell, paced, settling } from './life';
 import { seedOf } from './trunk';
 
 /** The prowl `pose` coiled, as much as the runner stands ready. */
@@ -19,7 +19,7 @@ export const coil = (pose: Pose, r: Runner): Pose => {
     return pose;
   }
   const rot = pose.rot.slice();
-  const [t, id] = [r.t, seedOf(r.p.id)];
+  const [t, id] = [paced(r.t), seedOf(r.p.id)];
   COIL.bends.forEach((v, i) => {
     const live = 0.04 * drift(t - 0.09 * i, id + 90 + 3 * i, 1.5 + 0.23 * i);
     rot[J.SPINE + i] = mul(rot[J.SPINE + i], axis(X, w * (v + live)));
@@ -53,14 +53,14 @@ export const coil = (pose: Pose, r: Runner): Pose => {
 
 /** How far the heel of joint `foot` works up and down over its ball at rest, radians. */
 export const tipping = (t: number, id: number, foot: number): number =>
-  COIL.heel[0] * drift(t, seedOf(id) + 140 + foot, COIL.heel[1]) -
-  COIL.heel[2] * settling(t, seedOf(id));
+  COIL.heel[0] * drift(paced(t), seedOf(id) + 140 + foot, COIL.heel[1]) -
+  COIL.heel[2] * settling(paced(t), seedOf(id));
 
 /** How closed the claws of hand `n` (0 left, 1 right) are at rest, working on their own, shut now and then. */
 export const working = (r: Runner, n: number): number => {
   const s = seedOf(r.p.id) + 130 + 5 * n;
-  const flex = Math.max(0, dwell(r.t, s, 2.3 + 0.7 * n, 0.3));
-  return CLAWS.open + CLAWS.work * drift(r.t, s + 1, CLAWS.pace) + CLAWS.flex * flex * flex;
+  const flex = Math.max(0, dwell(paced(r.t), s, 2.3 + 0.7 * n, 0.3));
+  return CLAWS.open + CLAWS.work * drift(paced(r.t), s + 1, CLAWS.pace) + CLAWS.flex * flex * flex;
 };
 
 /** The tail's pose `hang` (lashOf()), whipping from side to side at no even beat as it stands ready. */
@@ -69,7 +69,7 @@ export const restless = (hang: Lash, r: Runner): Lash => {
   if (w < 0.002) {
     return hang;
   }
-  const [t, s] = [r.t, seedOf(r.p.id) + 150];
+  const [t, s] = [paced(r.t), seedOf(r.p.id) + 150];
   const { side, every, go, twitch, arch, lean, rise } = TAIL_READY;
   const over = dwell(t, s, every, go);
   return [

@@ -67,7 +67,7 @@ export const createPreview = ({
         // frame takes the canvas back. At most PREVIEW_HZ: the menu's picture is small.
         // From the time it was due, not the frame's: at 60 frames a second every second one.
         previewNext = Math.max(previewNext, now - 1000 / PREVIEW_HZ) + 1000 / PREVIEW_HZ;
-        const look = { ...picked, role: roleOf(picked().role, world.def) };
+        const look = { ...picked(), role: roleOf(picked().role, world.def) };
         posed = rd.portrait(avatar, me, picked().body, colors().get(youId())!, look, PORTRAIT);
       } else if (
         mine &&
@@ -77,7 +77,7 @@ export const createPreview = ({
         !previewJobs.length
       ) {
         const color = colors().get(youId())!;
-        const look = { ...picked, role: roleOf(picked().role, world.def) };
+        const look = { ...picked(), role: roleOf(picked().role, world.def) };
         hud.previewLoading(true);
         queuePreview(() => {
           const current =
@@ -93,7 +93,7 @@ export const createPreview = ({
       }
       if (mine && drawn === mine && previewActive && !world.def.helmets) {
         const color = colors().get(youId())!;
-        const look = { ...picked, role: roleOf(picked().role, world.def) };
+        const look = { ...picked(), role: roleOf(picked().role, world.def) };
         const hairKey = mine;
         if (
           hairKey !== headKey &&

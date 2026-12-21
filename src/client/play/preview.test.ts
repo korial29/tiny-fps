@@ -10,7 +10,7 @@ import type { PreviewDeps } from './preview';
 describe('the menu picture in a match', () => {
   it('shows the haircut and the skin the player chose, still and animated', () => {
     const world = build(HIGHLINE);
-    const picked = { body: 0, role: ROLE.MARINE, hair: 2, skin: 3 };
+    const picked = { body: 0, role: ROLE.MARINE, hair: 2, tone: 3 };
     const portrait = vi.fn((..._: unknown[]) => true);
     const avatar = document.createElement('canvas');
     let open = (_: boolean) => {};

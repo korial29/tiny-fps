@@ -17,7 +17,17 @@ export interface Region extends Rect {
   kind: MotionKind;
   /** A crowd's: a patch of it alone, whose colours tell the crowd from what stands before it. */
   sample?: Rect;
+  /** A pulse's: it fades out to the region's inscribed ellipse, for a light in an open sky, whose
+   * region would show as a square (the frontier's sun, 2026-12-21). */
+  round?: boolean;
 }
+
+/** A round pulse's strength at a pixel: 1 at the region's centre, 0 from its ellipse out. */
+const roundness = (r: Rect, x: number, y: number) => {
+  const dx = (x + 0.5 - r.x) / (r.w / 2) - 1;
+  const dy = (y + 0.5 - r.y) / (r.h / 2) - 1;
+  return Math.max(0, 1 - dx * dx - dy * dy) ** 2;
+};
 
 const rgb = (d: Uint8ClampedArray, i: number) =>
   (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2];
@@ -105,7 +115,12 @@ export const createMotion = (
           for (const i of at) {
             // A glow's wave runs along the beams; a pulse breathes as one, rising up the gate.
             const phase = r.kind == 'glow' ? ((i % w) + i / w) * 0.06 : (i / w) * 0.012;
-            shade(out, i, 1 + SWING[r.kind] * Math.sin(t * k - phase));
+            const wave = Math.sin(t * k - phase);
+            // A round one only brightens: dimmed, a yellow sky turns to a green ring round its sun.
+            const swing = r.round
+              ? roundness(r, i % w, Math.floor(i / w)) * (0.5 + wave / 2)
+              : wave;
+            shade(out, i, 1 + SWING[r.kind] * swing);
           }
         } else if (r.kind == 'flicker') {
           const tick = Math.floor(t * 12);

@@ -20,7 +20,7 @@ import random
 
 import numpy as np
 
-from .actors import STILL, Act, Actor
+from .actors import STILL, Actor, cut_first
 from .dictator_hd import ramp
 from .krigare_hd import EYE, EYES, LACQUER_KEEP, MATERIALS, blades, hunter_kinds
 from .realism import Picture, grid, hexf, quantise
@@ -99,10 +99,7 @@ def claw(c, seat, pose):
 def victory_krigare(act=STILL):
     """The picture; `act`: another moment of it (actors.py). Its palette is cut from the scene with the
     chief's arm as first painted, so the raised shoulder (the user, 2026-12-21) moves no other pixel."""
-    look = {} if act.look is None else act.look
-    if not look:
-        scene(Act(look=look), raised=False)
-    return scene(Act(act.poses, act.firing, look))
+    return cut_first(scene, act, lambda first: scene(first, raised=False))
 
 
 def scene(act, raised=True):

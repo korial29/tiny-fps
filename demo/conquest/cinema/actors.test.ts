@@ -10,33 +10,42 @@ import { ACTING, LAYOUT_W, MOTION, MOTION_FPS } from './data';
 import { createMotion } from './motion';
 
 const NAME = 'briefing-assault';
+/** The briefings with soldiers running and firing. */
+const BATTLES = ['briefing-assault', 'briefing-defence'] as const;
 const acts = ACTING[NAME];
 const FLAGS = ['colours', 'banner'];
 const MINUTE = 60 * MOTION_FPS;
 
-/** The assault with its figures, in `faction`'s colours against `rival`'s. */
-const load = async (faction: number = ROLE.MARINE, rival?: number) => {
-  const art = await loadStory(NAME);
+/** Every briefing with figures. */
+const SCENES = [...BATTLES, 'briefing-uprising', 'briefing-raid', 'briefing-frontier'] as const;
+/** A briefing with its figures, in `faction`'s colours against `rival`'s. */
+const load = async (
+  faction: number = ROLE.MARINE,
+  rival?: number,
+  name: (typeof SCENES)[number] = NAME,
+) => {
+  const art = await loadStory(name);
   const pick = recolour(art.pick, faction, rival);
   const [w] = art.size;
   const cels = await art.actors!();
   const still = decode(pick, STORY_KEYS);
   return {
+    name,
     w,
     cels,
     still,
     palette: pick[0],
-    actors: createActors(still, w, [pick[0], STORY_KEYS], cels, acts),
+    actors: createActors(still, w, [pick[0], STORY_KEYS], cels, ACTING[name]),
   };
 };
 
 /** The picture's frame `n` as picture.ts makes it: the figures cleared, the lights, the figures. */
-const player = ({ w, still, actors }: Awaited<ReturnType<typeof load>>) => {
+const player = ({ name, w, still, actors }: Awaited<ReturnType<typeof load>>) => {
   const k = w / LAYOUT_W;
   const m = createMotion(
     actors.quiet,
     w,
-    MOTION[NAME].map(r => ({ ...r, x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k })),
+    MOTION[name].map(r => ({ ...r, x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k })),
   );
   const out = still.slice();
   return (n: number) => {
@@ -48,9 +57,9 @@ const player = ({ w, still, actors }: Awaited<ReturnType<typeof load>>) => {
 };
 
 describe('the figures of a story picture', () => {
-  it('leave every pixel outside their rectangles and the lights’ regions as painted', async () => {
-    const it = await load();
-    const { w, cels, still } = it;
+  it.each(SCENES)('leave every pixel outside their rectangles as painted: %s', async scene => {
+    const it = await load(ROLE.MARINE, undefined, scene);
+    const { name, w, cels, still } = it;
     const k = w / LAYOUT_W;
     const free = new Uint8Array(still.length / 4).fill(1);
     const open = (x: number, y: number, cw: number, ch: number) => {
@@ -63,8 +72,8 @@ describe('the figures of a story picture', () => {
       all.push(...f.poses, f.tracer, ...f.shots);
     }
     all.forEach(([x, y, cw, ch]) => open(x, y, cw, ch));
-    MOTION[NAME].forEach(r => open(r.x * k, r.y * k, r.w * k, r.h * k));
-    expect(free.reduce((s, v) => s + v, 0)).toBeGreaterThan(free.length / 2);
+    MOTION[name].forEach(r => open(r.x * k, r.y * k, r.w * k, r.h * k));
+    expect(free.reduce((s, v) => s + v, 0)).toBeGreaterThan(free.length * 0.4);
     const frame = player(it);
     let strayed = 0;
     for (let n = 0; n < 10 * MOTION_FPS; n++) {
@@ -83,8 +92,8 @@ describe('the figures of a story picture', () => {
     expect(strayed).toBe(0);
   });
 
-  it('leave nothing behind: a frame does not depend on the ones before it', async () => {
-    const it = await load();
+  it.each(SCENES)('leave nothing behind from frame to frame: %s', async scene => {
+    const it = await load(ROLE.MARINE, undefined, scene);
     const run = player(it);
     for (let n = 0; n < 60; n++) {
       run(n);
@@ -139,23 +148,26 @@ describe('the figures of a story picture', () => {
     expect(inks('colours', PAINTED_THEIRS)).toBeGreaterThan(0.8);
   });
 
-  it('have cels for every one named, inside the picture', async () => {
-    const { cels, w, still } = await load();
-    const h = still.length / 4 / w;
-    for (const act of acts) {
-      const f = cels.figures[act.who];
-      expect(f.poses).toHaveLength(FLAGS.includes(act.who) ? 6 : act.run ? 4 : 1);
-      expect(f.shots).toHaveLength(act.fire ? f.poses.length : 0);
-      for (const [x, y, cw, ch, pixels] of [...f.poses, f.tracer, ...f.shots]) {
-        expect(pixels).toHaveLength(cw * ch);
-        expect(x + cw).toBeLessThanOrEqual(w);
-        expect(y + ch).toBeLessThanOrEqual(h);
+  it.each([...BATTLES, 'briefing-raid'] as const)(
+    'have cels for every one named, inside the picture: %s',
+    async scene => {
+      const { cels, w, still } = await load(ROLE.MARINE, undefined, scene);
+      const h = still.length / 4 / w;
+      for (const act of ACTING[scene]) {
+        const f = cels.figures[act.who];
+        expect(f.poses).toHaveLength(FLAGS.includes(act.who) ? 6 : act.run ? 4 : 1);
+        expect(f.shots).toHaveLength(act.fire ? f.poses.length : 0);
+        for (const [x, y, cw, ch, pixels] of [...f.poses, f.tracer, ...f.shots]) {
+          expect(pixels).toHaveLength(cw * ch);
+          expect(x + cw).toBeLessThanOrEqual(w);
+          expect(y + ch).toBeLessThanOrEqual(h);
+        }
       }
-    }
-  });
+    },
+  );
 
-  it('run at about five poses a second, each at its own pace', () => {
-    const runners = acts.filter(a => a.run && !FLAGS.includes(a.who));
+  it.each(BATTLES)('run at about five poses a second, each at its own pace: %s', scene => {
+    const runners = ACTING[scene].filter(a => a.run && !FLAGS.includes(a.who));
     const steps = runners.map(a =>
       Array.from({ length: MINUTE }, (_, n) => (poseAt(a, n + 1, 4) - poseAt(a, n, 4) + 4) % 4),
     );
@@ -173,9 +185,9 @@ describe('the figures of a story picture', () => {
     }
   });
 
-  it('wave the two flags, each at its own pace, never a pose skipped', () => {
+  it.each(BATTLES)('wave the two flags, never a pose skipped: %s', scene => {
     const [a, b] = FLAGS.map(who => {
-      const act = acts.find(x => x.who == who)!;
+      const act = ACTING[scene].find(x => x.who == who)!;
       return Array.from({ length: MINUTE + 1 }, (_, n) => poseAt(act, n, 6));
     });
     for (const f of [a, b]) {
@@ -188,27 +200,165 @@ describe('the figures of a story picture', () => {
     expect(new Set(a.map((p, n) => (p - b[n] + 6) % 6)).size).toBe(6);
   });
 
-  it('fire single frames in uneven bursts, no two shooters together', () => {
-    const shooters = acts.filter(a => a.fire);
-    const logs = shooters.map(a => Array.from({ length: MINUTE }, (_, n) => firesAt(a, n)));
-    for (const [i, log] of logs.entries()) {
-      const at = log.flatMap((v, n) => (v ? [n] : []));
-      expect(at.length).toBeGreaterThan(15);
-      expect(at.length).toBeLessThan(MINUTE / 5);
-      const gaps = at.slice(1).map((n, k) => n - at[k]);
-      expect(Math.min(...gaps)).toBeGreaterThan(1); // dark between two shots
-      expect(new Set(gaps).size).toBeGreaterThan(5);
-      for (const other of logs.slice(i + 1)) {
-        expect(at.filter(n => other[n]).length).toBeLessThan(at.length * 0.4);
+  it.each([...BATTLES, 'briefing-raid'] as const)(
+    'fire single frames in uneven bursts, no two together: %s',
+    scene => {
+      const shooters = ACTING[scene].filter(a => a.fire);
+      const logs = shooters.map(a => Array.from({ length: MINUTE }, (_, n) => firesAt(a, n)));
+      for (const [i, log] of logs.entries()) {
+        const at = log.flatMap((v, n) => (v ? [n] : []));
+        expect(at.length).toBeGreaterThan(15);
+        expect(at.length).toBeLessThan(MINUTE / 5);
+        const gaps = at.slice(1).map((n, k) => n - at[k]);
+        expect(Math.min(...gaps)).toBeGreaterThan(1); // dark between two shots
+        expect(new Set(gaps).size).toBeGreaterThan(5);
+        for (const other of logs.slice(i + 1)) {
+          expect(at.filter(n => other[n]).length).toBeLessThan(at.length * 0.4);
+        }
       }
-    }
-  });
+    },
+  );
 });
 
 /** A cel's rectangle. */
 function cel([x, y, w, h]: Cel) {
   return { x, y, w, h };
 }
+
+describe('the defenders behind the sandbags', () => {
+  it('keep their legs and the sandbags still when they fire', async () => {
+    const { cels } = await load(ROLE.MARINE, undefined, 'briefing-defence');
+    for (const who of ['left', 'middle', 'right']) {
+      const [, y, cw, , pixels] = cels.figures[who].shots[0];
+      // The parapet starts at row 282: no shot flickers on it.
+      const low = [...pixels].filter((ch, i) => ch != ' ' && y + Math.floor(i / cw) >= 282);
+      expect(low.length).toBe(0);
+    }
+  });
+});
+
+describe('the watch on the frontier', () => {
+  const NAME = 'briefing-frontier';
+  const act = (who: string) => ACTING[NAME].find(a => a.who == who)!;
+
+  it('fires no shot', () => {
+    expect(ACTING[NAME].some(a => a.fire)).toBe(false);
+  });
+
+  it.each([
+    ['scout', 'second'],
+    ['west', 'east'],
+  ])('never moves %s and %s together, and holds each pose', (a, b) => {
+    const moves = [a, b].map(who => {
+      const p = Array.from({ length: MINUTE }, (_, n) => poseAt(act(who), n, 4));
+      return p.flatMap((v, n) => (n && v != p[n - 1] ? [n] : []));
+    });
+    for (const m of moves) {
+      expect(m.length).toBeGreaterThan(20);
+      expect(Math.min(...m.slice(1).map((n, i) => n - m[i]))).toBeGreaterThanOrEqual(4);
+    }
+    const gaps = moves[0].flatMap(n => moves[1].map(k => Math.abs(n - k)));
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4);
+  });
+
+  it('keeps everybody’s legs still', async () => {
+    const { figures } = (await load(ROLE.MARINE, undefined, NAME)).cels;
+    for (const [who, hips] of [
+      ['scout', 136 + 0.51 * 124],
+      ['second', 154 + 0.51 * 118],
+      ['west', 182 + 0.51 * 50],
+      ['east', 186 + 0.51 * 48],
+    ] as const) {
+      for (const [, y, , h] of figures[who].poses) {
+        expect(y + h).toBeLessThanOrEqual(Math.ceil(hips));
+      }
+    }
+  });
+});
+
+describe('the xenomorphs of the raid', () => {
+  const NAME = 'briefing-raid';
+  const swarm = ACTING[NAME].filter(a => a.run && a.who != 'banner');
+
+  it('run at about six poses a second, never two in step', () => {
+    expect(swarm).toHaveLength(13);
+    const logs = swarm.map(a => Array.from({ length: MINUTE + 1 }, (_, n) => poseAt(a, n, 4)));
+    for (const [i, a] of logs.entries()) {
+      const steps = a.slice(1).map((p, n) => (p - a[n] + 4) % 4);
+      expect(Math.max(...steps)).toBe(1);
+      const rate = steps.reduce((x, v) => x + v, 0) / 60;
+      expect(rate).toBeGreaterThan(5);
+      expect(rate).toBeLessThan(7);
+      for (const b of logs.slice(i + 1)) {
+        expect(new Set(a.map((p, n) => (p - b[n] + 4) % 4)).size).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it('keep the near one’s tail inside the picture', async () => {
+    const { cels } = await load(ROLE.MARINE, undefined, NAME);
+    for (const [x, , w] of cels.figures.near.poses) {
+      expect(w ? x : 1).toBeGreaterThan(0);
+    }
+  });
+
+  it('leave no tracer hanging in the quiet picture', async () => {
+    const { still, actors, w } = await load(ROLE.MARINE, undefined, NAME);
+    // Where the still picture shows its two tracers, between the hills and the wall.
+    const bright = (d: Uint8ClampedArray) => {
+      let n = 0;
+      for (let y = 190; y < 230; y++) {
+        for (let x = 605; x < 670; x++) {
+          n += d[(y * w + x) * 4] > 230 ? 1 : 0;
+        }
+      }
+      return n;
+    };
+    expect(bright(still)).toBeGreaterThan(50);
+    expect(bright(actors.quiet)).toBe(0);
+  });
+});
+
+describe('the crowd of the uprising', () => {
+  const NAMES = ACTING['briefing-uprising'];
+  const arms = NAMES.filter(a => a.play);
+
+  it('starts on the picture’s own pose, each arm in reach of its next one', async () => {
+    const { cels } = await load(ROLE.MARINE, undefined, 'briefing-uprising');
+    expect(Object.keys(cels.figures).sort()).toEqual(NAMES.map(a => a.who).sort());
+    for (const { who, play } of arms) {
+      expect(play!.poses).toHaveLength(play!.frames.length);
+      expect(play!.poses[0]).toBe(0);
+      expect(play!.poses.at(-1)! * 2).toBeLessThan(3);
+      expect(Math.max(...play!.poses)).toBeLessThan(cels.figures[who].poses.length);
+    }
+  });
+
+  it('never shakes its arms in unison, and rests more than it moves', () => {
+    const moves = arms.map(a =>
+      Array.from({ length: 2 * MINUTE }, (_, n) => poseAt(a, n + 1, 3) != poseAt(a, n, 3)),
+    );
+    // Three lead: at most five of the ten change in one frame, and most frames move two or fewer.
+    const busy = moves[0].map((_, n) => moves.filter(m => m[n]).length);
+    expect(Math.max(...busy)).toBeLessThanOrEqual(5);
+    expect(busy.filter(b => b <= 2).length / busy.length).toBeGreaterThan(0.7);
+    for (const [i, a] of moves.entries()) {
+      for (const b of moves.slice(i + 1)) {
+        expect(a.filter((v, n) => v && b[n]).length).toBeLessThan(a.filter(Boolean).length * 0.5);
+      }
+    }
+  });
+
+  it('keeps the far rows still under the banner', async () => {
+    const { cels } = await load(ROLE.MARINE, undefined, 'briefing-uprising');
+    // A fist, however high, stays under the far rows' heads (rows 232 to 250).
+    for (const who of ['back', 'deep', 'near', 'tall', 'under', 'pump', 'west', 'middle', 'east']) {
+      for (const [, y, w] of cels.figures[who].poses) {
+        expect(w ? y : 999).toBeGreaterThan(245);
+      }
+    }
+  });
+});
 
 describe('the Krigare chief on the throne', () => {
   const KRIGARE = 'victory-krigare';

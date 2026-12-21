@@ -6,7 +6,7 @@ import { decode } from '../../art';
 import type { ModePicture } from '../../mode-art';
 import { createActors } from './actors';
 import type { ActorCels } from './actors';
-import { ACTING, KEEP, LAYOUT_W, MOTION, MOTION_FPS } from './data';
+import { ACTING, CORNER, KEEP, LAYOUT_W, MOTION, MOTION_FPS } from './data';
 import { createMotion } from './motion';
 import type { Rect, Region } from './motion';
 
@@ -43,6 +43,7 @@ export const showPicture = (
   canvas.setAttribute('aria-label', label);
   const still = reducedMotion();
   canvas.classList.toggle('pan', !still);
+  canvas.classList.toggle('corner', CORNER.has(motion));
   if (KEEP[motion]) {
     canvas.classList.add('keep');
     canvas.style.setProperty('--aspect', String(960 / KEEP[motion]));

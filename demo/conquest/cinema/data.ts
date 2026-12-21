@@ -40,7 +40,7 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
     { kind: 'flicker', x: 336, y: 130, w: 30, h: 24 },
     { kind: 'flicker', x: 246, y: 92, w: 32, h: 30 },
   ],
-  'briefing-frontier': [{ kind: 'pulse', x: 380, y: 32, w: 48, h: 48 }],
+  'briefing-frontier': [{ kind: 'pulse', x: 380, y: 32, w: 48, h: 48, round: true }],
   'briefing-defence': [
     { kind: 'flicker', x: 294, y: 2, w: 48, h: 48 },
     { kind: 'flicker', x: 198, y: 88, w: 26, h: 20 },
@@ -97,6 +97,124 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
     { who: 'lead', run: { rate: 5.2, from: 0 }, fire: { slot: 19, shots: 3, gap: 3, seed: 5 } },
     { who: 'point', run: { rate: 5.6, from: 2.7 }, fire: { slot: 26, shots: 3, gap: 2, seed: 6 } },
   ],
+  'briefing-defence': [
+    // Their wave running at us, the near man a longer stride. Three only run: two far
+    // back, and the first, whose flash would light the head of our man in front of him.
+    { who: 'first', run: { rate: 5.1, from: 0 } },
+    {
+      who: 'second',
+      run: { rate: 5.5, from: 1.3 },
+      fire: { slot: 37, shots: 2, gap: 3, seed: 12 },
+    },
+    { who: 'third', run: { rate: 5.8, from: 2.6 }, fire: { slot: 41, shots: 3, gap: 2, seed: 13 } },
+    {
+      who: 'fourth',
+      run: { rate: 4.8, from: 0.7 },
+      fire: { slot: 23, shots: 3, gap: 3, seed: 14 },
+    },
+    { who: 'fifth', run: { rate: 5.4, from: 3.2 }, fire: { slot: 47, shots: 2, gap: 4, seed: 15 } },
+    { who: 'sixth', run: { rate: 5.7, from: 1.9 } },
+    { who: 'last', run: { rate: 5.3, from: 2.2 } },
+    // The two flags, theirs small and quick, ours big and slower.
+    { who: 'colours', run: { rate: 6, from: 1.1 } },
+    { who: 'banner', run: { rate: 4.8, from: 0 } },
+    // Our line behind the sandbags, in short bursts.
+    { who: 'left', fire: { slot: 27, shots: 3, gap: 3, seed: 16 } },
+    { who: 'middle', fire: { slot: 21, shots: 2, gap: 3, seed: 17 } },
+    { who: 'right', fire: { slot: 25, shots: 3, gap: 2, seed: 18 } },
+  ],
+  // The crowd (the user, 2026-12-21). The burning banner leads, with the two near torches and the
+  // dark fist right of it; the others lift an arm now and then, so the crowd is angry and not a blur.
+  'briefing-uprising': [
+    // Ours sways from its fixing, four seconds there and back; the rebels' rag flaps.
+    { who: 'banner', run: { rate: 1.5, from: 0 } },
+    { who: 'rag', run: { rate: 5, from: 0 } },
+    // A few heads that bob a pixel, group by group.
+    { who: 'west', run: { rate: 1.3, from: 0 } },
+    { who: 'middle', run: { rate: 1.1, from: 0.6 } },
+    { who: 'east', run: { rate: 1.5, from: 0.3 } },
+    // The arms, the back ones first. Pose 0 is the picture's. A fist is highest in it and drops to
+    // 2 before it goes up again; a torch is highest in 1 and lowest, tipped outwards, in 2.
+    {
+      who: 'back',
+      play: { poses: [0, 1, 2, 1, 0, 1, 0], frames: [31, 2, 3, 1, 26, 3, 15] },
+    },
+    {
+      who: 'deep',
+      play: { poses: [0, 1, 2, 1, 0, 1, 2, 1], frames: [44, 2, 2, 1, 5, 2, 4, 2] },
+    },
+    {
+      who: 'near',
+      play: { poses: [0, 1, 2, 1, 0, 1, 2, 1, 0], frames: [14, 2, 4, 2, 6, 2, 3, 1, 37] },
+    },
+    { who: 'tall', play: { poses: [0, 1, 2, 1, 0], frames: [38, 3, 4, 2, 20] } },
+    {
+      who: 'under',
+      play: { poses: [0, 1, 0, 1, 2, 1, 0], frames: [9, 3, 34, 2, 4, 2, 29] },
+    },
+    { who: 'edge', play: { poses: [0, 1, 0, 2, 0], frames: [27, 7, 5, 8, 24] } },
+    { who: 'right', play: { poses: [0, 2, 0, 1, 0], frames: [12, 9, 32, 6, 14] } },
+    {
+      who: 'sway',
+      play: {
+        poses: [0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0],
+        frames: [5, 6, 2, 5, 3, 8, 3, 7, 2, 5, 17],
+      },
+    },
+    {
+      who: 'brand',
+      play: { poses: [0, 2, 0, 1, 0, 2, 0, 1, 0], frames: [13, 6, 3, 9, 2, 5, 3, 7, 21] },
+    },
+    {
+      who: 'pump',
+      play: {
+        poses: [0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0],
+        frames: [6, 2, 4, 1, 5, 2, 3, 1, 4, 2, 5, 1, 22],
+      },
+    },
+  ],
+  // The xenomorphs run (the user, 2026-12-21: "les xeno courent"), quick and none in step, the near
+  // one a heavier stride; our flag waves and the two on the wall fire down into them.
+  'briefing-raid': [
+    { who: 'banner', run: { rate: 5.2, from: 0 } },
+    { who: 'climber', run: { rate: 6.3, from: 0.4 } },
+    { who: 'second', run: { rate: 5.8, from: 2.1 } },
+    { who: 'third', run: { rate: 6.1, from: 3.3 } },
+    { who: 'fourth', run: { rate: 5.9, from: 1.2 } },
+    { who: 'fifth', run: { rate: 6.2, from: 2.7 } },
+    { who: 'sixth', run: { rate: 6.4, from: 0.9 } },
+    { who: 'front', run: { rate: 5.7, from: 3.6 } },
+    { who: 'low', run: { rate: 5.6, from: 1.7 } },
+    { who: 'first', run: { rate: 6.5, from: 2.4 } },
+    { who: 'far', run: { rate: 6.0, from: 0.2 } },
+    { who: 'west', run: { rate: 6.6, from: 3.0 } },
+    { who: 'rift', run: { rate: 5.5, from: 1.5 } },
+    { who: 'near', run: { rate: 5.3, from: 0 } },
+    { who: 'left', fire: { slot: 23, shots: 3, gap: 3, seed: 21 } },
+    { who: 'right', fire: { slot: 29, shots: 3, gap: 2, seed: 22 } },
+  ],
+  // A calm watch (the user, 2026-12-21): rifles that turn slowly from their pose 0 to 2 and back, a
+  // breath (the scouts' 3), long holds. Each pair shares one round, so its two never move together.
+  'briefing-frontier': [
+    { who: 'pennant', run: { rate: 5.3, from: 0 } },
+    { who: 'west', play: { poses: [0, 1, 0, 2, 0, 1, 0], frames: [30, 28, 23, 15, 24, 18, 12] } },
+    { who: 'east', play: { poses: [0, 2, 0, 1, 0, 2, 0], frames: [14, 30, 26, 38, 19, 18, 5] } },
+    { who: 'banner', run: { rate: 4.6, from: 0 } },
+    {
+      who: 'scout',
+      play: {
+        poses: [0, 1, 2, 1, 0, 3, 0, 1, 0, 3, 0],
+        frames: [21, 5, 31, 4, 13, 11, 17, 26, 9, 13, 18],
+      },
+    },
+    {
+      who: 'second',
+      play: {
+        poses: [0, 3, 0, 1, 2, 1, 2, 1, 0, 3, 0],
+        frames: [10, 20, 8, 8, 20, 14, 14, 18, 31, 13, 12],
+      },
+    },
+  ],
   'victory-krigare': [
     // The chief pumps his claw (the user, 2026-12-21): pose 0 is the top, 3 the lowest. Six
     // lifts in the round, two of them only a quick half pump after the one before (a double pump),
@@ -128,6 +246,12 @@ export const DRIFT = { poses: 0.35, period: 7.3 } as const;
  * feet at row 302, cut at 1280 x 720 (the user, 2026-12-21); the rest leaves room for the zoom.
  */
 export const KEEP: Readonly<Record<string, number>> = { 'briefing-assault': 330 };
+
+/**
+ * Pictures zoomed from their top left corner, with no pan: the raid's near xenomorph has its tail at
+ * the left edge and our flag flies at the top, both cut by the usual pan (2026-12-21).
+ */
+export const CORNER: ReadonlySet<string> = new Set(['briefing-raid']);
 
 /** How strong each kind moves: a brightness swing of this share either way. */
 export const SWING = { glow: 0.12, pulse: 0.14, flicker: 0.2, scan: 0.35 } as const;

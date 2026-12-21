@@ -15,6 +15,7 @@ import random
 
 import numpy as np
 
+from .actors import STILL, Actor, cut_first
 from .brief_hd import finish
 from .brief_kit import OURS
 from .field_hd import bloom, drone, flag, muzzle, ridge, selout, sky, terrain, tip, tracer, troop
@@ -38,6 +39,22 @@ STEELW = ('#0a0c16', '#161a28', '#242a3c', '#363e54', '#4c5670', '#7a86a4')
 CHITIN = ('#04050a', '#141c34', '#4a6088')
 DOME = ('#030406', '#182024', '#6a8484')
 ACID = ('#2a6a20', '#58d040', '#c8ff80')
+
+# What moves (the user, 2026-12-21: "les xeno courent", the scenery frozen). Each xenomorph runs on the
+# spot through four poses of the game's own run (conquest-art/xrun, traced from the shots harness's
+# `runq`), its bob and its lagging tail in them; the first is the capture the picture always had.
+RUNS = {ref: (f'mode-art/{ref}', *(f'conquest-art/xrun/{ref}_{k}' for k in (1, 2, 3))) for ref in ('xeno0', 'xeno1', 'xeno2')}
+# The swarm, out of the rift and running for the rise, small with distance: name, run, place, height.
+SWARM = (('climber', 'xeno1', 392, 248, 28), ('second', 'xeno0', 444, 256, 32), ('third', 'xeno2', 500, 252, 30),
+         ('fourth', 'xeno1', 428, 284, 44), ('fifth', 'xeno2', 524, 292, 52), ('sixth', 'xeno0', 600, 272, 44),
+         ('front', 'xeno1', 636, 316, 60), ('low', 'xeno2', 356, 332, 68), ('first', 'xeno0', 684, 256, 36),
+         ('far', 'xeno1', 552, 244, 24), ('west', 'xeno2', 240, 256, 26), ('rift', 'xeno0', 320, 260, 30))
+# Ours on the wall, from the nearest: his place, where his tracer goes in the still picture and in motion
+# (from his muzzle to one far in the swarm: his rifle is level, a nearer one would bend the shot).
+GUNNERS = (('left', 720, (600, 264), (404, 224)), ('right', 772, (524, 272), (518, 226)))
+WAVES = 6  # the flag's poses
+ACTORS = (Actor('banner', WAVES, False), *(Actor(who, 4, False) for who, *_ in SWARM), Actor('near', 4, False),
+          *(Actor(who, 1, True) for who, *_ in GUNNERS))
 
 
 def rift_light():
@@ -96,18 +113,19 @@ def moon(c, glows):
         c[cr & disc] *= 0.82
 
 
-def beast(c, fixed, ref, x0, y0, h, flip, rnd, near=False):
+def beast(c, fixed, ref, x0, y0, h, flip, rnd, near=False, grow=0):
     """A xeno traced from its capture (mode-art/`ref`): glossy chitin, its domed head, the acid on its
     tail; lit from below by the rift (warm, by how near it runs) and on its back by the moon (cold),
-    the searchlight white on those in its beam. Returns its mask."""
-    rgbf, luma, m = figure('mode-art/' + ref, h, flip)
-    hh, ww = m.shape
-    v, u = grid(hh, ww)
-    v, u = v / hh, u / ww
+    the searchlight white on those in its beam. `grow`: the
+    capture is a pose with that much room round it (realism.figure). Returns its mask."""
+    rgbf, luma, m = figure(ref, h, flip, grow)
+    gh, gw = m.shape
+    hh, ww = gh - 2 * grow, gw - 2 * grow
+    v = (grid(gh, gw)[0] - grow) / hh
     r8, g8, b8 = (rgbf * 255).transpose(2, 0, 1)
     acid = (r8 > 150) & (g8 < 140)
     dome = (v < 0.2) & (b8 < g8 * 1.12) & ~acid
-    col = np.zeros((hh, ww, 3))
+    col = np.zeros((gh, gw, 3))
     gain = 2.2 if near else 1.8
     for mask, cols in ((~acid & ~dome, CHITIN), (dome, DOME), (acid, ACID)):
         part = ramp(np.clip(luma * gain, 0, 1), cols)
@@ -121,9 +139,9 @@ def beast(c, fixed, ref, x0, y0, h, flip, rnd, near=False):
     col[under | toward] = col[under | toward] * 0.4 + RIFT_L * (0.25 + 0.6 * warm)
     back = edge(m, 0, -1, 1) & m
     col[back] = col[back] * 0.4 + MOON_L * 0.55
-    ys, xs = np.nonzero(m)
+    x0, y0 = x0 - grow, y0 - grow
     ax, ay = max(0, x0), max(0, y0)
-    bx, by = min(W, x0 + ww), min(H, y0 + hh)
+    bx, by = min(W, x0 + gw), min(H, y0 + gh)
     sub = (slice(ay - y0, by - y0), slice(ax - x0, bx - x0))
     mm = m[sub]
     c[ay:by, ax:bx][mm] = col[sub][mm]
@@ -134,7 +152,7 @@ def beast(c, fixed, ref, x0, y0, h, flip, rnd, near=False):
     return out
 
 
-def outpost(c, fixed, rnd, glows):
+def outpost(c, fixed, rnd, glows, act, clear):
     """Our outpost on the rise: the slope catching the moon in patches, rocks, sharpened stakes; a
     steel wall with spikes, a tower with lit windows and its searchlight, our banner; two of ours on
     the wall firing down, the parapet in front of them."""
@@ -188,11 +206,13 @@ def outpost(c, fixed, rnd, glows):
     c += np.array([0.6, 0.7, 0.95])[None, None] * (pool ** 1.2 * 0.5)[..., None]
     c[np.hypot((x - lamp[0]) / 6, (y - lamp[1]) / 5) < 1] = np.array([0.95, 0.97, 1.0])
     glows.append((lamp[0], lamp[1], 18, 0.6, np.array([0.8, 0.88, 1.0])))
-    flag(c, fixed, 900, 76, 64, 60, OURS, side=-1, phase=1.2, key=MOON)
+    flag(c, fixed, 900, 76, 64, 60, OURS, side=-1, phase=1.2, key=MOON, blown=act.pose('banner') / WAVES,
+         clear=2.5 * clear)
     shots = []
-    for gx in (720, 772):
-        m = troop(c, fixed, 'aim_r', gx, 128, 58, True, OURS, MOON, '#9cb4d8', bounce=(0.7, 0.36, 0.2), face=50)
-        shots.append(tip(m, -1, (0.1, 0.4)))
+    for who, gx, *_ in GUNNERS:
+        m = troop(c, fixed, 'aim_r', gx, 128, 58, True, OURS, MOON, '#9cb4d8', bounce=(0.7, 0.36, 0.2), face=50,
+                  kick=act.kick(who), lean=0.27)
+        shots.append((tip(m, -1, (0.1, 0.4)), m))
     para = (x >= 744) & (x < 868) & (y >= 168) & (y < 208)
     c[para] = ramp(np.clip(0.45 - (y - 168) / 100, 0, 1), STEELW)[para]
     c[para & (y < 170)] = hexf(STEELW[5])
@@ -203,7 +223,14 @@ def outpost(c, fixed, rnd, glows):
     return shots
 
 
-def briefing_raid():
+def briefing_raid(act=STILL):
+    """The picture; `act`: another moment of it (actors.py). Its palette is cut with the flag as first
+    painted: keeping its cloth clear round the emblem moves no pixel outside it."""
+    return cut_first(scene, act, lambda first: scene(first, clear=False))
+
+
+def scene(act, clear=True):
+    """The picture at the moment `act`; `clear`: the flag's cloth kept darker round its emblem."""
     rnd = random.Random(47)
     fixed = np.full((H, W), -1)
     glows = []
@@ -219,19 +246,26 @@ def briefing_raid():
     c[(y == HORIZON)] = hexf(HILLS[3])
     c += VIOLET * (0.12 * f * (y < HORIZON))[..., None]  # the haze over the rift
     rift(c, fixed, rnd, glows)
-    shots = outpost(c, fixed, rnd, glows)
-    # The swarm: out of the rift and running for the rise, small with distance.
-    for ref, bx, foot, h in (('xeno1', 392, 248, 28), ('xeno0', 444, 256, 32), ('xeno2', 500, 252, 30), ('xeno1', 428, 284, 44),
-                             ('xeno2', 524, 292, 52), ('xeno0', 600, 272, 44), ('xeno1', 636, 316, 60), ('xeno2', 356, 332, 68),
-                             ('xeno0', 684, 256, 36), ('xeno1', 552, 244, 24), ('xeno2', 240, 256, 26), ('xeno0', 320, 260, 30)):
-        beast(c, fixed, ref, bx, foot - h, h, False, rnd)
-    for (sx, sy), (tx, ty) in zip(shots, ((600, 264), (524, 272))):
-        muzzle(c, fixed, sx, sy, -1, glows, 0.8)
-        tracer(c, fixed, (sx - 6, sy), (tx, ty), '#ffd27a', '#fff8e0', (0.45, 0.65), glows, 0.8)
+    shots = outpost(c, fixed, rnd, glows, act, clear)
+    for who, run, bx, foot, h in SWARM:
+        pose = act.pose(who)
+        beast(c, fixed, RUNS[run][pose], bx, foot - h, h, False, rnd, grow=h // 5 if pose else 0)
+    for ((sx, sy), _), (who, _, still, aim) in zip(shots, GUNNERS):
+        if act.fires(who):
+            man = shots[0][1] if who == 'right' else np.zeros((H, W), bool)  # the one before him hides his tracer
+            before = c[man], fixed[man]
+            muzzle(c, fixed, sx, sy, -1, glows, 0.8)
+            # In motion it leaves the muzzle, with no halo: so long, it would light the beam and the hills.
+            # The still picture keeps it in the air.
+            to, at = (still, (0.45, 0.65)) if act.firing is None else (aim, (0, 0.97))
+            tracer(c, fixed, (sx - 6, sy), to, '#ffd27a', '#fff8e0', at,
+                   glows if act.firing is None else [], 0.8)
+            c[man], fixed[man] = before
     # The nearest one, leaping through the foreground, the rift's light along its side.
-    beast(c, fixed, 'xeno0', 4, 196, 172, False, rnd, near=True)
+    pose = act.pose('near')
+    beast(c, fixed, RUNS['xeno0'][pose], 4, 196, 172, False, rnd, near=True, grow=34 if pose else 0)
     drone(c, fixed, 600, 80, glows)
     bloom(c, fixed, glows)
     vig = 1 - 0.3 * ((x - W / 2) / (W / 2)) ** 2 - 0.15 * np.clip((y - 320) / 40, 0, 1)
     c *= np.where((fixed >= 0)[..., None], 1, vig[..., None])
-    return Picture(finish(np.clip(c, 0, 1), fixed, keep=(RIFT[6], '#e8ecf8', '#c0c8e0', '#8a94b4')))
+    return Picture(finish(np.clip(c, 0, 1), fixed, keep=(RIFT[6], '#e8ecf8', '#c0c8e0', '#8a94b4'), look=act.look))

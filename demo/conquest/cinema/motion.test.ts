@@ -63,4 +63,27 @@ describe('the pictures’ motion', () => {
     }
     expect(moved).toBe(true);
   });
+
+  it('fades a round pulse out before its region’s edges, and never dims', () => {
+    const w = 20;
+    const d = new Uint8ClampedArray(w * w * 4);
+    for (let i = 0; i < w * w; i++) {
+      d.set([200, 160, 80, 255], i * 4);
+    }
+    const m = createMotion(d, w, [{ kind: 'pulse', x: 0, y: 0, w, h: w, round: true }]);
+    let centre = 0;
+    let edge = 0;
+    for (let t = 0; t < 4; t += 0.1) {
+      const out = d.slice();
+      m.step(t, out);
+      const off = (x: number, y: number) => Math.abs(out[(y * w + x) * 4] - d[(y * w + x) * 4]);
+      centre = Math.max(centre, off(10, 10));
+      expect(out[(10 * w + 10) * 4]).toBeGreaterThanOrEqual(200);
+      for (let k = 0; k < w; k++) {
+        edge = Math.max(edge, off(k, 0), off(k, w - 1), off(0, k), off(w - 1, k));
+      }
+    }
+    expect(centre).toBeGreaterThan(20);
+    expect(edge).toBeLessThanOrEqual(1);
+  });
 });

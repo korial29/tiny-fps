@@ -31,6 +31,10 @@ const LOADERS = {
 /** The pictures whose figures move (the user, 2026-12-21): their poses, a chunk beside the picture's. */
 const ACTORS: Partial<Record<keyof typeof LOADERS, () => Promise<ActorCels>>> = {
   'briefing-assault': () => import('./briefing-assault-actors').then(m => m.ACTORS),
+  'briefing-defence': () => import('./briefing-defence-actors').then(m => m.ACTORS),
+  'briefing-uprising': () => import('./briefing-uprising-actors').then(m => m.ACTORS),
+  'briefing-frontier': () => import('./briefing-frontier-actors').then(m => m.ACTORS),
+  'briefing-raid': () => import('./briefing-raid-actors').then(m => m.ACTORS),
   'victory-krigare': () => import('./victory-krigare-actors').then(m => m.ACTORS),
 };
 

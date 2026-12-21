@@ -20,6 +20,7 @@ import { loadWins } from '../src/client/conquest/store';
 import { createConquest } from './conquest';
 import { scored } from './conquest/cinema/tracks';
 import type { View } from './conquest/view';
+import type { Sample } from './conquest/sample';
 import './conquest/screens.css';
 import './conquest/cinema/cinema.css';
 import './conquest/origins/origins.css';
@@ -461,7 +462,7 @@ first = q.has('game') || q.has('name') ? PATHS[way].indexOf('map') : 0;
 history.replaceState({ n: first, kind: way }, '');
 step(first, way);
 opening($('opening'), q, $('step-title'));
-// ?conquest=level|faction|intro|map|briefing|defence|offensive|over|done|palace|retry|victory|credits shows that screen on a sample
+// ?conquest=level|faction|intro|map|briefing|defence|offensive|uprising|raid|frontier|over|done|palace|retry|victory|credits shows that screen on a sample
 // conquest (dev server only), &faction=terran|hyoko|krigare picks the intro's, the briefing's and
 // the palace's and the victory's faction;
 // ?conquest=map&state=start|mid|replay|won is the map alone (conquest/map/preview.ts).
@@ -470,7 +471,7 @@ if (import.meta.env.DEV && q.has('conquest')) {
     void import('./conquest/map/preview').then(m => m.preview(q));
   } else {
     conquest.debug(
-      q.get('conquest') as View | 'defence' | 'offensive',
+      q.get('conquest') as Sample,
       q.get('faction') ?? undefined,
       q.get('territory') ?? undefined,
     );

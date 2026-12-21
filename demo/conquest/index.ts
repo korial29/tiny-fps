@@ -30,6 +30,7 @@ import { palaceReadingsOf } from './palace/briefing';
 import { palaceScreen } from './palace/screens';
 import { creditsScreen } from './cinema/credits';
 import { sample } from './sample';
+import type { Sample } from './sample';
 import { factionScreen, introScreen, levelScreen } from './start';
 import { createBlip } from './cinema/blip';
 import { createNarrator } from './narrator/narrator';
@@ -485,12 +486,18 @@ export const createConquest = (page: Page) => {
     /** ?conquest=<screen> (dev server only): the match under way won with `stars`, as its end would settle it. */
     debugWin: (stars = 0b111) => live?.win(stars),
     /** ?conquest=<screen> (dev server only): a sample conquest to see a screen; not saved. */
-    debug: (want: View | 'defence' | 'offensive', faction?: string, territory?: string) => {
+    debug: (want: Sample, faction?: string, territory?: string) => {
       const s = sample(want, faction, territory);
       current = s.c;
       draft = s.target && s.c ? attack(s.c, s.target) : undefined;
       skill = want == 'faction' ? 2 : undefined;
-      push(want == 'defence' ? 'map' : want == 'offensive' ? 'briefing' : want);
+      push(
+        want == 'defence'
+          ? 'map'
+          : want == 'offensive' || want == 'uprising' || want == 'raid' || want == 'frontier'
+            ? 'briefing'
+            : want,
+      );
     },
   };
 };

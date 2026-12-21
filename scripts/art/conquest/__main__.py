@@ -101,17 +101,32 @@ def export_actors(folder, name, paint, palette):
     """The figures' cels in the picture's own keys and palette, so the game's recolour reaches them."""
     code = {tuple(bytes.fromhex(palette[i:i + 6])): KEYS[i // 6] for i in range(0, len(palette), 6)}
     drawn = cels(paint, ACTING[name], code)
-    row = lambda c: "[%d, %d, %d, %d, '%s']" % c
+
+    def row(lead, c):
+        """A cel after `lead`, as oxfmt lays it out: on one line, or a line a part where that is over 100 wide."""
+        parts = [str(v) for v in c[:4]] + ["'%s'" % c[4]]
+        line = '%s[%s],' % (lead, ', '.join(parts))
+        if len(line) <= 100:
+            return line + '\n'
+        pad = ' ' * (len(lead) - len(lead.lstrip()))
+        return lead + '[\n' + ''.join('%s  %s,\n' % (pad, v) for v in parts) + pad + '],\n'
+
     ts = HEAD % ("the figures that move\n// on the story picture beside this file (cinema/actors.ts): each cel a rectangle [x, y, w, h, pixels], a\n"
                  "// character a pixel in the picture's palette, a space where the pixel stays.\n")
-    ts += "import type { ActorCels } from '../cinema/actors';\n\nexport const ACTORS: ActorCels = {\n  quiet: %s,\n  figures: {\n" % row(drawn['quiet'])
+    ts += "import type { ActorCels } from '../cinema/actors';\n\nexport const ACTORS: ActorCels = {\n"
+    ts += row('  quiet: ', drawn['quiet']) + '  figures: {\n'
     for a in ACTING[name]:
         poses, tracer, shots = drawn[a.name]
-        ts += "    %s: {\n" % a.name
+        ts += '    %s: {\n' % a.name
         for key, frames in (('poses', poses), ('shots', shots)):
-            ts += "      %s: [%s],\n" % (key, ''.join('\n        %s,' % row(c) for c in frames) + ('\n      ' if frames else ''))
-        ts += "      tracer: %s,\n    },\n" % row(tracer)
-    ts += "  },\n};\n"
+            cells = ''.join(row(' ' * 8, c) for c in frames)
+            if len(frames) == 1 and cells.count('\n') == 1 and len(cells) <= 88:  # a list of one stays on its line
+                cells = cells.strip()[:-1]
+            elif frames:
+                cells = '\n' + cells + '      '
+            ts += '      %s: [%s],\n' % (key, cells)
+        ts += row('      tracer: ', tracer) + '    },\n'
+    ts += '  },\n};\n'
     with open(os.path.join(folder, name + '-actors.ts'), 'w') as f:
         f.write(ts)
     print(name + '-actors', 'gzip', len(gzip.compress(ts.encode(), 9)))

@@ -17,8 +17,28 @@ export const PAD = 'pad';
 
 type Order = Extract<TacticsText, { t: 'order' }>;
 
-/** The seat order an order message gives each of its squads, or undefined for one it lacks. */
-const seatOrder = (m: Order): SeatOrder | undefined => {
+/** The message of seat order `o` to squad `n`, as a commander's page sends it (control.ts). */
+export const orderText = (n: number, o: SeatOrder): Order => {
+  const order = { t: 'order' as const, squads: [n] };
+  switch (o.kind) {
+    case 'move':
+      return {
+        ...order,
+        kind: 'move',
+        to: o.at,
+        ...(o.facing === undefined ? {} : { arg: o.facing }),
+      };
+    case 'attack':
+      return { ...order, kind: 'attack', foe: o.foe };
+    case 'buy':
+      return { ...order, kind: 'buy', ...(o.pad ? { arg: PAD } : {}) };
+    default:
+      return { ...order, kind: o.kind };
+  }
+};
+
+/** The seat order an order message gives each of its squads (orderText()'s back). */
+const seatOrder = (m: Order): SeatOrder => {
   switch (m.kind) {
     case 'move':
       return typeof m.arg === 'number'
@@ -65,8 +85,8 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
     switch (m.t) {
       case 'order': {
         const o = seatOrder(m);
-        for (const n of o ? m.squads : []) {
-          t.order(seat, n, o!);
+        for (const n of m.squads) {
+          t.order(seat, n, o);
         }
         return;
       }

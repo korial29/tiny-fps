@@ -177,15 +177,13 @@ export const thinking = {
 
   /**
    * A tactics hero his squad's bot plays (Player.driven false): the mode's input for him this tick
-   * (Room.tactics drive()). His ack stays his page's last input, so that once he is played by hand
-   * again (Tab) his page's prediction picks up from its own seq.
+   * (Room.tactics drive()), numbered as his page's last input: his ack stays that one's, so that
+   * once he is played by hand again (Tab) his page's prediction picks up from its own seq.
    */
   steer(this: Room, p: Player): void {
     const i = this.tactics?.drive(p.info.id);
     if (i) {
-      const ack = p.ack;
-      this.apply(p, onWire({ ...i, seq: ack, view: this.ticks & 0xffff }));
-      p.ack = ack;
+      this.apply(p, onWire({ ...i, seq: p.ack, view: this.ticks & 0xffff }));
     }
   },
 

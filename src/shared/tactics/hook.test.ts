@@ -6,7 +6,9 @@ import type { Peer } from '../../../test/bot';
 import { input } from '../../../test/room';
 import { KEY } from '../types';
 import { createMatch } from './match';
-import { PAD } from './hook';
+import { PAD, orderText } from './hook';
+import { parseTacticsText } from '../protocol/tactics';
+import type { SeatOrder } from './seats';
 
 const every: Every = () => () => {};
 
@@ -95,6 +97,27 @@ describe('the room reads a commander’s messages (tactics/hook.ts)', () => {
     send({ t: 'order', squads: [sq.n], kind: 'buy', arg: PAD });
     expect(t.bought()[0]).toBe(1);
     expect(t.drops().some(d => d.team === 0 && d.n === sq.n)).toBe(true);
+  });
+});
+
+describe('orderText(): a seat order as its page sends it', () => {
+  it('parses back on the room for every kind', () => {
+    const orders: SeatOrder[] = [
+      { kind: 'move', at: [1, 2, 3] },
+      { kind: 'move', at: [1, 2, 3], facing: -1 },
+      { kind: 'attack', foe: 7 },
+      { kind: 'hold' },
+      { kind: 'stop' },
+      { kind: 'cover' },
+      { kind: 'formation' },
+      { kind: 'stance' },
+      { kind: 'buy' },
+      { kind: 'buy', pad: true },
+    ];
+    for (const o of orders) {
+      const m = orderText(2, o);
+      expect(parseTacticsText(JSON.stringify(m)), o.kind).toEqual(m);
+    }
   });
 });
 

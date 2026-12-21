@@ -14,6 +14,7 @@ import { createDropships } from './dropship/draw';
 import { shipLanding } from '../../src/shared/tactics/dropship/land';
 import type { Overlay, createMarks } from './marks';
 import type { TacticsLink } from './link/types';
+import { SIDEBAR_W } from './sidebar';
 
 export const installView = (o: {
   link: TacticsLink;
@@ -80,6 +81,7 @@ export const installView = (o: {
       }
     }
     return {
+      covered: SIDEBAR_W,
       points: tactics.points(),
       selected: new Set(ids),
       labels,

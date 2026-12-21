@@ -17,6 +17,8 @@ import { valid } from '../../src/shared/tactics/force';
 import type { Force } from '../../src/shared/tactics/force';
 import { tacticalHud } from './hud';
 import { createMarks, projector } from './marks';
+import { createRadar } from './radar';
+import { SIDEBAR_W } from './sidebar';
 import type { TacticsOptions } from '../../src/shared/tactics/match';
 import { hostLink } from './link/host';
 import type { TacticsLink } from './link/types';
@@ -59,6 +61,9 @@ const FULL_SHOWN = 4;
  * Mounts a tactics match in `host` (its elements are fixed over the window), played through
  * `link`: the room in this tab by default (hostLink()), a server's with socketLink().
  */
+/** The radar's draws a second. */
+const RADAR_HZ = 15;
+
 export const mountTactics = (
   host: HTMLElement,
   opts: TacticsOptions = {},
@@ -197,6 +202,18 @@ export const mountTactics = (
     requisition: () => req.isOpen() || !seated,
     ...(opts.next === undefined ? {} : { next: opts.next }),
   });
+  const radar = createRadar({
+    canvas: page.side.radar,
+    world: link.world,
+    box,
+    cam,
+    side: tactics,
+    // Not under the requisition: the sidebar waits for the match.
+    view: () => (page.side.root.hidden ? undefined : overview.at?.()),
+    selected: control.selected,
+    covered: SIDEBAR_W,
+  });
+  timers.push(setInterval(radar.draw, 1000 / RADAR_HZ));
   /** Who hears the pause menu's Quit. */
   const quits: (() => void)[] = [];
   /**

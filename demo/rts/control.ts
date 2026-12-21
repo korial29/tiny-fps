@@ -9,6 +9,7 @@
 // aim(), the right click's own hit test.
 import type { World } from '../../src/shared/world';
 import type { Vec3 } from '../../src/shared/nav';
+import { floorAt } from '../../src/shared/physics';
 import { pan, tilt, zoom } from './camera';
 import type { Box, Rts } from './camera';
 import { CLICK_PX, DRAG_TURN, EDGE, FLAG_TIME, PAN, PICK_PX, SWITCH, TURN, ZOOM } from './data';
@@ -18,7 +19,10 @@ import type { CursorKind } from './cursors';
 import { STANDS, groupSpots } from './group';
 import { headOf, projector } from './marks';
 import type { View } from './marks';
+import { hitAt, hoverAt } from './hits';
+import type { Hit } from './hits';
 import { groundHit, rayOf } from './pick';
+import { RADAR_H, RADAR_W, fitOf, fromRadar } from './radar';
 import { ATTACK, MOVE, SELECT } from './voice-lines';
 import type { OrderKind } from './voice-lines';
 import { centreOf } from '../../src/shared/tactics/squads';
@@ -40,6 +44,9 @@ const KEYS: Readonly<Record<string, 'hold' | 'stop' | 'cover' | 'retreat'>> = {
   KeyC: 'cover',
   KeyX: 'retreat',
 };
+
+/** Metres over the fights' level an order on the radar still finds a floor. */
+const RADAR_UP = 4;
 
 /** What the cursor is over (aim()). */
 type Aim =
@@ -84,8 +91,8 @@ export const createControl = (o: {
   const held = new Set<string>();
   let buttons = 0;
   let mouse: [number, number] | undefined;
-  /** The press under way: where and with which button, and whether it moved into a drag. */
-  let press: { x: number; y: number; button: number; drag: boolean } | undefined;
+  /** The press under way: where and with which button, and whether it moved into a drag; `hit`: on the page's own (hits.ts). */
+  let press: { x: number; y: number; button: number; drag: boolean; hit?: Hit } | undefined;
   let drag: [number, number, number, number] | undefined;
   /** The right drag of a selected squad's move: from its spot to the way it is to face, CSS pixels. */
   let face: [number, number, number, number] | undefined;
@@ -108,65 +115,38 @@ export const createControl = (o: {
   /** Asks the room for a new squad of `kind` (recruit.ts): it refuses what our side cannot buy. */
   const recruit = (kind: number, pad = false) => o.send({ t: 'recruit', kind, pad });
   /**
-   * The panel's button under (x, y), CSS pixels: a squad reinforced or a new one bought (Shift: on
-   * a flank). The panel lets the mouse through (pointer-events: none), so the hit is ours.
+   * A click on the page's own (hits.ts) with `button`: a squad bought or reinforced (`shift`: on a
+   * flank), a squad selected (`shift`: with the others), an order of the menu; on the radar, the
+   * camera goes there or, with the right button, the selected squads.
    */
-  const buyAt = (x: number, y: number, pad: boolean): boolean => {
-    for (const el of document.querySelectorAll<HTMLElement>(
-      '#panel [data-buy], #panel [data-recruit]',
-    )) {
-      const r = el.getBoundingClientRect();
-      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
-        if (el.dataset.recruit !== undefined) {
-          recruit(Number(el.dataset.recruit), pad);
-          return true;
-        }
-        const sq = mine()[Number(el.dataset.buy)];
-        if (sq) {
-          select([sq]);
-          give(sq, { kind: 'buy', pad });
-        }
-        return true;
+  const act = (hit: Hit, button: number, shift: boolean) => {
+    if (hit.kind === 'radar') {
+      const [x, z] = fromRadar(fitOf(box), hit.u * RADAR_W, hit.v * RADAR_H);
+      if (button === 2 && selected.length) {
+        march([x, floorAt(o.world, x, z, cam.y + RADAR_UP), z]);
+      } else if (button === 0) {
+        lookAt(x, z);
       }
+    } else if (button !== 0) {
+      return;
+    } else if (hit.kind === 'recruit') {
+      recruit(hit.n, shift);
+    } else if (hit.kind === 'buy') {
+      const sq = mine()[hit.n];
+      if (sq) {
+        select([sq]);
+        give(sq, { kind: 'buy', pad: shift });
+      }
+    } else if (hit.kind === 'squad') {
+      pick(mine()[hit.n], shift);
+    } else if (hit.kind === 'cmd') {
+      command(COMMANDS[hit.cmd].order);
     }
-    return false;
   };
-  /** Whether (x, y), CSS pixels, is on `el`. */
-  const over = (el: Element, x: number, y: number): boolean => {
-    const r = el.getBoundingClientRect();
-    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-  };
-  const underAt = (query: string, x: number, y: number): HTMLElement | undefined =>
-    [...document.querySelectorAll<HTMLElement>(query)].find(el => over(el, x, y));
-  /**
-   * The orders' menu (commands.ts) or a squad's line of the panel under (x, y): the order given or
-   * the squad selected (`add`: with the others). The menu takes every click on it.
-   */
-  const commandAt = (x: number, y: number, add: boolean): boolean => {
-    const cmd = underAt('#menu [data-cmd]', x, y)?.dataset.cmd;
-    if (cmd) {
-      command(COMMANDS[cmd].order);
-      return true;
-    }
-    const row = underAt('#panel [data-squad]', x, y)?.dataset.squad;
-    if (row !== undefined) {
-      pick(mine()[Number(row)], add);
-      return true;
-    }
-    return !!underAt('#menu:not([hidden])', x, y);
-  };
-  /**
-   * The Tab button (tab.ts) under (x, y), CSS pixels: the views switched, as Tab does. It lets the
-   * mouse through too (our cursor is drawn, the lock may hold the system's).
-   */
-  const tabAt = (x: number, y: number): boolean => {
-    const el = document.getElementById('tab');
-    const r = el && !el.hidden && !el.classList.contains('off') && el.getBoundingClientRect();
-    if (r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
-      o.toggle();
-      return true;
-    }
-    return false;
+  /** The camera over (x, z), kept in its box. */
+  const lookAt = (x: number, z: number) => {
+    cam.x = Math.max(box.x0, Math.min(box.x1, x));
+    cam.z = Math.max(box.z0, Math.min(box.z1, z));
   };
   const clamp = (x: number, y: number): [number, number] => [
     Math.max(0, Math.min(innerWidth - 1, x)),
@@ -306,6 +286,10 @@ export const createControl = (o: {
     if (!view) {
       return { kind: 'arrow' };
     }
+    // No fighter nor ground behind the sidebar.
+    if (hitAt(x, y)) {
+      return { kind: 'arrow' };
+    }
     const id = pickAt(x, y);
     const target = id === undefined ? undefined : squadOf(id);
     if (selected.length && id !== undefined && target && target.team !== tactics.team()) {
@@ -428,17 +412,18 @@ export const createControl = (o: {
           lockUp();
         }
         if (on() && type === 'mousedown' && !press) {
-          press = { x: cur[0], y: cur[1], button: m.button, drag: false };
+          const hit = hitAt(cur[0], cur[1]);
+          press = { x: cur[0], y: cur[1], button: m.button, drag: false, ...(hit ? { hit } : {}) };
+          // The sidebar answers the press; the Tab button its release, or the game would take it.
+          if (hit && hit.kind !== 'tab') {
+            act(hit, m.button, m.shiftKey);
+          }
         }
         if (on() && type === 'mouseup' && press?.button === m.button) {
-          const bought =
-            press.button === 0 && !press.drag
-              ? tabAt(cur[0], cur[1]) ||
-                buyAt(cur[0], cur[1], m.shiftKey) ||
-                commandAt(cur[0], cur[1], m.shiftKey)
-              : false;
-          if (bought) {
-            // The Tab button, the panel or the orders' menu took the click.
+          if (press.hit) {
+            if (press.hit.kind === 'tab' && press.button === 0 && !press.drag) {
+              o.toggle();
+            }
           } else if (press.button === 0) {
             if (press.drag && drag) {
               selectBox(drag);
@@ -475,7 +460,14 @@ export const createControl = (o: {
       if (press && Math.hypot(cur[0] - press.x, cur[1] - press.y) > CLICK_PX) {
         press.drag = true;
       }
-      if (buttons & 2 && press?.drag && selected.length) {
+      hoverAt(cur[0], cur[1]);
+      if (press?.hit) {
+        // Held on the radar, the camera follows; nothing else of the sidebar drags.
+        const hit = buttons & 1 && press.hit.kind === 'radar' && hitAt(cur[0], cur[1]);
+        if (hit && hit.kind === 'radar') {
+          act(hit, 0, false);
+        }
+      } else if (buttons & 2 && press?.drag && selected.length) {
         // With a squad selected, a right drag sets the facing of its move: from the press, the way
         // the cursor went.
         face = [press.x, press.y, cur[0], cur[1]];

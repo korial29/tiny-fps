@@ -1,7 +1,7 @@
 // The orders' menu (the user, 2026-12-21: formations, cover and stances hid behind keys, and no
-// retreat): the selected squads' orders, stance and formations as buttons at the bottom right,
-// each with its key, the ones in force lit. The page lets the mouse through; control.ts takes the
-// clicks (commandAt()) and sends the same messages as the keys.
+// retreat): the selected squads' orders, stance and formations as buttons at the sidebar's foot
+// (sidebar.ts), each with its key, the ones in force lit. control.ts takes the clicks (hits.ts) and
+// sends the same messages as the keys.
 import { FORMATIONS, offsetOf } from '../../src/shared/tactics/formation';
 import type { Formation } from '../../src/shared/tactics/formation';
 import type { SeatOrder } from '../../src/shared/tactics/seats';
@@ -34,7 +34,7 @@ const icon = (f: Formation): string => {
   const dots = at
     .map(([r, b]) => `<circle cx="${(r - x).toFixed(1)}" cy="${(b - y).toFixed(1)}" r="0.9"/>`)
     .join('');
-  return `<svg viewBox="-5 -5 10 10" width="26" height="26" fill="currentColor">${dots}</svg>`;
+  return `<svg viewBox="-5 -5 10 10" width="22" height="22" fill="currentColor">${dots}</svg>`;
 };
 
 /** Whether button `cmd` is in force for `sq`. */
@@ -60,27 +60,17 @@ const lit = (cmd: string, sq: Squad): boolean => {
 /** The menu for the selected `squads`: a word on how to select with none. */
 export const menuHtml = (squads: readonly Squad[]): string => {
   if (!squads.length) {
-    return '<small>Select a squad for its orders: 1-4, click, drag · 0 all</small>';
+    return '<h2>Orders</h2><small>Select a squad: 1-4, a click or a drag; 0 for all.</small>';
   }
   const button = (cmd: string, text: string) =>
     `<b data-cmd="${cmd}" class="${squads.every(s => lit(cmd, s)) ? 'on' : ''}">${text}</b>`;
   const row = (title: string, cmds: readonly string[]) =>
-    `<div><small>${title}</small>${cmds.map(c => button(c, COMMANDS[c].label)).join('')}</div>`;
+    `<h2>${title}</h2><div class="cmds">${cmds.map(c => button(c, COMMANDS[c].label)).join('')}</div>`;
   return (
     row('Orders', ['hold', 'stop', 'cover', 'retreat']) +
     row('Stance <u>V</u>', ['attack', 'defend']) +
-    `<div class="forms"><small>Formation <u>F</u></small>` +
+    `<h2>Formation <u>F</u></h2><div class="cmds forms">` +
     FORMATIONS.map(f => button(f, `${icon(f)}<span>${f}</span>`)).join('') +
     '</div>'
   );
-};
-
-/** Draws the menu, hidden while `squads` is undefined; touches the page only on a change. */
-export const drawMenu = (el: HTMLElement, squads: readonly Squad[] | undefined): void => {
-  el.hidden = !squads;
-  const html = squads ? menuHtml(squads) : '';
-  if (el.dataset.drawn !== html) {
-    el.dataset.drawn = html;
-    el.innerHTML = html;
-  }
 };

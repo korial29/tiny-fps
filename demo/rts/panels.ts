@@ -1,4 +1,4 @@
-// The page's boards (moved out of main.ts, 2026-12-20): the squads' panel, the score bar and the
+// The page's boards (moved out of main.ts, 2026-12-20): the sidebar, the score bar and the
 // end screen, drawn afresh by show() (four times a second, and at each change of view), and the
 // readout of the view and of the last frame's draws (perf-probe.ts), once a second.
 import { newRec, probe } from '../perf-probe';
@@ -9,10 +9,10 @@ import type { createControl } from './control';
 import { WIN_HOLD } from '../../src/shared/tactics/data';
 import type { Kinds } from '../../src/shared/tactics/data';
 import { recruitCost } from '../../src/shared/tactics/recruit';
-import { drawMenu } from './commands';
-import { panel } from './hud';
 import type { Side } from './link/types';
 import type { Page } from './page';
+import { createPortraits } from './portraits';
+import { createSidebar } from './sidebar';
 
 export const createPanels = (o: {
   page: Page;
@@ -27,6 +27,7 @@ export const createPanels = (o: {
   next?: string;
 }) => {
   const tactics = o.side;
+  const sidebar = createSidebar(o.page.side, createPortraits());
   /** When the end screen came up (performance.now()), for its countdown. */
   let endSince = 0;
   const what = { move: 'move', attack: 'attack', hold: 'hold', follow: 'follow' } as const;
@@ -40,40 +41,34 @@ export const createPanels = (o: {
     } else if (!endSince) {
       endSince = performance.now();
     }
-    panel(
-      o.page.panel,
+    const squads = tactics.squads().filter(s => s.team === team);
+    sidebar(
       on && o.on() && !result && !o.requisition()
         ? {
-            squads: tactics
-              .squads()
-              .filter(s => s.team === team)
-              .map(s => ({
-                name: tactics.kindOf(s).name,
-                up: tactics.up(s),
-                of: s.ids.length,
-                doing:
-                  s.command.kind === 'hold'
-                    ? (s.command.why ?? 'hold')
-                    : s.command.kind === 'move' && s.command.why === 'retreat'
-                      ? 'back'
-                      : what[s.command.kind],
-                formation: s.formation,
-                aggressive: s.aggressive,
-                selected: sel.includes(s),
-                cost: tactics.priceOf(s),
-                coming: tactics.drops().find(d => d.team === team && d.n === s.n)?.left,
-                high: tactics.high(s),
-              })),
             bank: tactics.bank()[team],
-            recruits: o.kinds.filter(
-              (_, t) =>
-                recruitCost(tactics.squads().filter(s => s.team === team).length, t, o.kinds) <
-                Infinity,
-            ),
+            income: tactics.income(team),
+            kinds: o.kinds.map((k, t) => ({ ...k, price: recruitCost(squads.length, t, o.kinds) })),
+            squads: squads.map(s => ({
+              name: tactics.kindOf(s).name,
+              up: tactics.up(s),
+              of: s.ids.length,
+              doing:
+                s.command.kind === 'hold'
+                  ? (s.command.why ?? 'hold')
+                  : s.command.kind === 'move' && s.command.why === 'retreat'
+                    ? 'retreat'
+                    : what[s.command.kind],
+              formation: s.formation,
+              aggressive: s.aggressive,
+              selected: sel.includes(s),
+              cost: tactics.priceOf(s),
+              coming: tactics.drops().find(d => d.team === team && d.n === s.n)?.left,
+              high: tactics.high(s),
+            })),
+            selected: sel,
           }
         : undefined,
     );
-    drawMenu(o.page.menu, on && o.on() && !result && !o.requisition() ? sel : undefined);
     scoreBar(
       o.page.score,
       on && !result && !o.requisition()

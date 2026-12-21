@@ -44,7 +44,9 @@ describe('tactics on the title page', () => {
     const card = MODES.find(m => m.key == 'tactics')!;
     expect(card.name).toBe('Tactics');
     expect(card.picture).toBeUndefined();
-    expect(card.rules.join(' ')).toMatch(/relay, the generator and the landing pad/);
+    expect(card.rules.join(' ')).toMatch(
+      /two flanks that land your drops and show the enemy near them, and a generator/,
+    );
   });
 
   it('is offered in Battle and not in Multiplayer, every other mode in both', () => {

@@ -27,6 +27,9 @@ import {
   FILL_BANDS,
   FOG_STEPS,
   PUFF_STEPS,
+  SKIN_FLOOR,
+  SKIN_SHADE,
+  SKIN_SHADE_STEPS,
   SKY_STEPS,
   SMOKE_BODY,
 } from './data';
@@ -41,6 +44,7 @@ import {
   glowStep,
   hue,
   puffStep,
+  skinShade,
   smokeGrey,
   smokeShows,
   skyOf,
@@ -102,6 +106,21 @@ describe('the bands', () => {
     expect(fill(1, band(0.5))).toBeLessThan(fill(1, 0));
   });
 
+  it("keeps skin's own light in the shadow band, in flat steps, never black", () => {
+    // The user, 2026-12-21: black shadows under the marine's jaw, brows and nose.
+    const seen = new Set<number>();
+    for (let d = -1; d < 0.09; d += 0.01) {
+      const s = skinShade(d);
+      expect(s).toBeGreaterThanOrEqual(SKIN_SHADE * SKIN_FLOOR);
+      seen.add(s);
+    }
+    expect(seen.size).toBe(SKIN_SHADE_STEPS + 1);
+    expect(Math.max(...seen)).toBeCloseTo(SKIN_SHADE, 9);
+    // The lit bands have the sun's own term; a cast shadow none of it, as in the classic picture.
+    expect(skinShade(0.2)).toBe(0);
+    expect(skinShade(0.5, 0)).toBe(0);
+  });
+
   it('steps the haze and the sky', () => {
     expect(fogStep(0)).toBe(0);
     expect(fogStep(1)).toBe(1);
@@ -159,6 +178,17 @@ describe('the bands in the twins', () => {
     const b = bands(sources[0], MAPS.highline);
     expect(b).toMatch(/#ifdef FLESH\n\{vec3 fd=normalize\(V/);
     expect(bands(LEAVES, MAPS.highline)).toContain('#ifdef FLESH\n{vec3 fd');
+  });
+
+  it("puts the skin's shadow on skin alone, in the bodies' program, before the light is applied", () => {
+    const b = bands(sources[0], MAPS.highline);
+    const at = b.search(/#ifdef FLESH\nif\(kb>0\.&&pt<=0\.\)lq\+=y\*X\*sv\*kb\*/);
+    expect(at).toBeGreaterThan(b.indexOf('pt=pxb(pn)'));
+    expect(at).toBeLessThan(b.indexOf('c*=mix((e(lq)'));
+    // The wrap it takes is the classic skin's, declared before.
+    expect(b.slice(at, b.indexOf('#endif', at))).toContain('wr/(1.+wr)');
+    expect(b.indexOf('vec3 wr=vec3(')).toBeLessThan(at);
+    expect(b.indexOf('vec3 wr=vec3(')).toBeGreaterThan(-1);
   });
 
   it('leaves the classic shaders as they were, the seams comments', () => {

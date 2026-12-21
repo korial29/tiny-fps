@@ -55,6 +55,7 @@ import {
   PUFF_STEPS,
   SEA_STEPS,
   HUE_SHIFT,
+  SKIN_FLOOR,
   SKIN_SHADE,
   SKIN_SHADE_STEPS,
   SKY_STEPS,
@@ -187,10 +188,10 @@ export const fill = (f: number, t: number) =>
  * The skin's own shadow (FLESH, skin by kb; SKIN_SHADE*): in the sun's shadow band LIGHT_BANDS drops
  * the whole sun term, and on skin that term is the wrapped sw (frag.ts), which still lights what
  * turns a little away from the sun. Its wrap wr is put back there, in SKIN_SHADE_STEPS flat steps
- * of its fade past the terminator; what stands in a cast shadow (sv) gets none, as in the classic.
+ * of its fade past the terminator, down to SKIN_FLOOR of it; what stands in a cast shadow (sv) gets none, as in the classic.
  */
 const SKIN_LIGHT = `#ifdef FLESH
-if(kb>0.&&pt<=0.)lq+=y*X*sv*kb*${f(SKIN_SHADE)}*wr/(1.+wr)*floor(smoothstep(-.35,.1,dot(n,O))*${SKIN_SHADE_STEPS}.+.5)/${SKIN_SHADE_STEPS}.;
+if(kb>0.&&pt<=0.)lq+=y*X*sv*kb*${f(SKIN_SHADE)}*wr/(1.+wr)*mix(${f(SKIN_FLOOR)},1.,floor(smoothstep(-.35,.1,dot(n,O))*${SKIN_SHADE_STEPS}.+.5)/${SKIN_SHADE_STEPS}.);
 #endif
 `;
 
@@ -200,9 +201,8 @@ export const skinShade = (d: number, sv = 1) => {
     return 0;
   }
   const u = Math.min(Math.max((d + 0.35) / 0.45, 0), 1);
-  return (
-    (sv * SKIN_SHADE * Math.floor(u * u * (3 - 2 * u) * SKIN_SHADE_STEPS + 0.5)) / SKIN_SHADE_STEPS
-  );
+  const q = Math.floor(u * u * (3 - 2 * u) * SKIN_SHADE_STEPS + 0.5) / SKIN_SHADE_STEPS;
+  return sv * SKIN_SHADE * (SKIN_FLOOR + (1 - SKIN_FLOOR) * q);
 };
 
 /**

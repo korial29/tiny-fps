@@ -340,7 +340,7 @@ def advisor_terran():
     form_light(c, body)
     plates(c, body)
     face(c, body)
-    body = arm(c, body, back, TOP)
+    body, gloves = arm(c, body, back, TOP)
     selout(c, body, 0.3)
     y, x = grid(H, W)
     d = np.hypot(x - GLOBE[0], y - GLOBE[1])
@@ -348,4 +348,7 @@ def advisor_terran():
     c[spill] += HOLO_LIGHT * 0.12 * np.exp(-d[spill] / 120)[..., None]
     hologram(c)
     head = body & (y < FY + 132) & (x > FX + 236)
+    # The gloves dithered as softly as his face: their leather keeps to its own colours, not the
+    # skin's (the user, 2026-12-21).
+    head |= gloves
     return Picture(quantise_soft(np.clip(c, 0, 1), head, keep=(CATCH, '#f0c0b0') + SKIN_STEPS + LIPS + GREY[1:4] + ('#a8b8ff',) + tuple(HOLO[2:])))

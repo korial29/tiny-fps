@@ -124,26 +124,25 @@ def frame(wrist, knuckle, scale):
 
 
 def fist(v, wrist, knuckle, scale):
-    """His right hand closed, lying on its little finger: the palm's heel, the four fingers seen
-    from their front (the knuckle at the far end, the first bone back towards the wrist, the
-    middle joint, the second bone curling in to the palm), each a little thinner and shorter
-    than the last; the thumb along the top over the index."""
+    """His right hand closed, lying on its little finger, its forearm across his front: the back of
+    the hand turned to us (the palm and the curled fingers face his chest, as a right fist does
+    with the thumb up; the user, 2026-12-21: the first one showed its fingers to us, back to
+    front), the knuckle row at its far end under the left hand, the fingers bent away from us
+    beyond it, the thumb along the top."""
     at, L, u, w = frame(wrist, knuckle, scale)
 
-    def tube(a, b, ra, rb, z0=0.0, flat=1.0):
-        v.tube(a, b, ra * scale, rb * scale, 2, z0=z0 * scale, flat=flat)
+    def tube(a, b, ra, rb, z0=0.0, flat=1.0, fade=0.0):
+        v.tube(a, b, ra * scale, rb * scale, 2, z0=z0 * scale, flat=flat, fade=fade)
 
-    v.slab(at(L * 0.4, 0.5), u, L * 0.46 * scale, 19 * scale, 6 * scale, 2, z0=scale)
-    # The curled fingers as one rounded block under the left hand's, the creases between them
-    # running along it (the separate rolls read as lumps where the light caught them).
-    v.slab(at(L - 9, 1.5), u, 11.5 * scale, 17.5 * scale, 6.5 * scale, 2, z0=1.5 * scale, p=2.4)
-    for q in (-8.6, 0.2, 8.6):
-        v.folds.append((at(L - 19, q + 0.3), at(L + 1, q - 0.3), 0.7))
-        v.folds.append((at(L - 19, q + 1.1), at(L + 1, q + 0.5), 0.3))
-    tube(at(10, -9), at(L - 20, -13), 6.0, 6.1, z0=5)
-    tube(at(L - 20, -13), at(L - 13, -5), 5.8, 4.8, z0=7)
-    c0 = at(L - 20, -13)
-    v.folds.append(((c0[0] - w[0] * 6, c0[1] - w[1] * 6), (c0[0] + w[0] * 5, c0[1] + w[1] * 5), 0.5))
+    v.slab(at(L * 0.5, 1), u, L * 0.56 * scale, 17.5 * scale, 7 * scale, 2, z0=scale)
+    for q, r in ((-12.0, 5.4), (-4.0, 5.4), (4.0, 5.0), (11.5, 4.4)):
+        tube(at(L - 2, q), at(L - 2, q), r, r, z0=3.2, flat=0.55)  # the knuckles
+        tube(at(L, q), at(L + 3, q + 0.5), r * 0.95, r * 0.85, z0=1.5, flat=0.8, fade=0.5)  # bent away
+        v.folds.append((at(L - 16, q * 0.7), at(L - 6, q * 0.92), 0.12))  # the tendon's shade
+    tube(at(5, -12), at(L - 12, -17.5), 6.4, 5.8, z0=5.5)
+    tube(at(L - 12, -17.5), at(L - 3, -16), 5.8, 4.8, z0=6)
+    c0 = at(L - 12, -17.5)
+    v.folds.append(((c0[0] - w[0] * 5, c0[1] - w[1] * 5), (c0[0] + w[0] * 5, c0[1] + w[1] * 5), 0.45))
 
 
 def cupped(v, wrist, knuckle, scale, z0):
@@ -171,13 +170,13 @@ def build():
     v = Volumes()
     # His right upper arm: the black undersuit at the elbow's bend.
     v.tube((ELBOW_R[0] + 10, ELBOW_R[1] - 30), ELBOW_R, 18, 18, 1, z0=-6)
-    # Its cobalt plate down the outside of the arm, as on his left (the traced one), stopping
-    # short of the elbow's bend; slightly bowed at the deltoid, slimmer to the elbow.
-    mid = (SHOULDER[0] - 9, SHOULDER[1] + 38)
-    v.tube(SHOULDER, mid, 27, 25.5, 0, z0=-3, flat=0.85)
-    v.tube(mid, (ELBOW_R[0] + 7, ELBOW_R[1] - 22), 25.5, 23, 0, z0=-3, flat=0.85)
+    # Its cobalt plate, one smooth volume from under the shoulder plate, stopping short of the
+    # elbow's bend (the user, 2026-12-21: the two bowed pieces read as a lumpy mass).
+    v.tube(SHOULDER, (ELBOW_R[0] + 7, ELBOW_R[1] - 22), 25, 23, 0, z0=-3, flat=0.85)
+    v.trims.append((SHOULDER, (ELBOW_R[0] + 7, ELBOW_R[1] - 22)))
     # His left upper arm: the traced one thickened to match, its plate from under the shoulder's.
     v.tube((802, 238), (ELBOW_L[0] - 1, ELBOW_L[1] - 14), 25, 23, 0, z0=-3, flat=0.85)
+    v.trims.append(((802, 238), (ELBOW_L[0] - 1, ELBOW_L[1] - 14)))
     forearm(v, ELBOW_R, WRIST_R, 1)
     forearm(v, ELBOW_L, WRIST_L, -1)
     fist(v, WRIST_R, KNUCKLE_R, HAND)
@@ -324,4 +323,4 @@ def arm(c, body, back, top):
                 if m[py, px - 1]:  # its lip catching the globe's light, on the left
                     col[py, px - 1] = col[py, px - 1] * (1 - depth * 0.1) + HOLO_LIGHT * 0.06 * depth
     c[m] = col[m]
-    return body | m
+    return body | m, m & (v.mat == 2)

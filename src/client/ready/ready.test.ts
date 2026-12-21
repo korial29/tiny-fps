@@ -9,7 +9,8 @@ import type { Frame } from '../pose/report/run';
 import { JOINT as J } from '../rig';
 import type { Vec3 } from '../mesh';
 import { createRunner } from '../soldier/runner';
-import { drift, dwell, settling } from './life';
+import { PACE } from './data';
+import { drift, dwell, paced, settling } from './life';
 import { stanceOf } from './stance';
 
 beforeAll(load);
@@ -167,6 +168,19 @@ describe('the life of a pose held still', () => {
         expect(Math.abs(f(t))).toBeLessThan(1.5);
         expect(Math.abs(f(t + 1 / 60) - f(t))).toBeLessThan(0.25);
       }
+    }
+  });
+});
+
+describe('the idles pace', () => {
+  it('runs their clocks slower than the match', () => {
+    expect(PACE).toBeLessThan(1);
+    expect(paced(10)).toBe(10 * PACE);
+  });
+
+  it('looks the same at match time t / PACE as the unpaced clock at t', () => {
+    for (const t of [0.3, 1.7, 4.2, 9.9]) {
+      expect(dwell(paced(t / PACE), 7, 2.9, 0.9)).toBeCloseTo(dwell(t, 7, 2.9, 0.9), 9);
     }
   });
 });

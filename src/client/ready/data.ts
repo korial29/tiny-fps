@@ -278,3 +278,9 @@ export const TAIL_READY = {
   lean: 0.25,
   rise: 0.25,
 };
+
+/**
+ * The pace of every ready idle's clock against the match's (the user, 2026-12-21: at 1, then 0.6, they read as
+ * over-excited, "surexcités"): its looks, sways, breaths, settles and small life all go this much slower.
+ */
+export const PACE = 0.45;

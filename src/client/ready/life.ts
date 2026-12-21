@@ -2,7 +2,10 @@
 // settles, all from the clock and a seed (the player's own), so that every client sees the same.
 // Integer hashes and a few sines at most: read for every runner standing in view, every frame.
 import { ease } from '../gait/maths';
-import { SETTLES } from './data';
+import { PACE, SETTLES } from './data';
+
+/** The idle's own clock at the match's `t` seconds: slower than it (PACE). */
+export const paced = (t: number): number => t * PACE;
 
 /** A hash of `i` and `seed`, 0 to 1. */
 const hash = (i: number, seed: number): number => {

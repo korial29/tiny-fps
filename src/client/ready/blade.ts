@@ -3,7 +3,7 @@
 import type { Runner } from '../soldier/types';
 import { CLAWS_READY, KATANA_READY, LAG, LIVE, NINJA } from './data';
 import { tightness } from './gun';
-import { drift, dwell, settling } from './life';
+import { drift, dwell, paced, settling } from './life';
 import { seedOf } from './trunk';
 
 /** The guard this frame, rewritten by readied(): its share, the right hand's hold (as CARRY), the left fist's, the wrists' flex (left, right) and the elbows'. */
@@ -18,7 +18,7 @@ export const readied = (r: Runner, claws: boolean): typeof HELD => {
     return HELD;
   }
   const g = claws ? CLAWS_READY : KATANA_READY;
-  const [t, s] = [r.t, seedOf(r.p.id)];
+  const [t, s] = [paced(r.t), seedOf(r.p.id)];
   const on = dwell(t, s + 70, g.every, g.go);
   const down = settling(t - LAG.arms, s);
   const [near, swing, pace] = g.live;

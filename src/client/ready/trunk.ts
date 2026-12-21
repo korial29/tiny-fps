@@ -6,7 +6,7 @@ import { TAU, X, Y, Z } from '../gait/maths';
 import type { State } from '../gait/state';
 import { GLANCE, LAG, LIVE } from './data';
 import type { Stance } from './data';
-import { drift, dwell, settling } from './life';
+import { drift, dwell, paced, settling } from './life';
 
 /** What the stance does to the hips and the head this frame, rewritten by poised(). */
 export const POISE = { w: 0, x: 0, z: 0, drop: 0, air: 0, turn: 0, tilt: 0, nod: 0 };
@@ -34,7 +34,7 @@ export const poised = (me: State): typeof POISE => {
     POISE.w = POISE.x = POISE.z = POISE.drop = POISE.air = POISE.turn = POISE.tilt = POISE.nod = 0;
     return POISE;
   }
-  const [t, s] = [me.time, seedOf(me.q.id)];
+  const [t, s] = [paced(me.time), seedOf(me.q.id)];
   nerve = st.nerve;
   const on = dwell(t, s + 1, st.dwell, st.go);
   const down = settling(t, s);
@@ -60,7 +60,7 @@ const following = (t: number, s: number, st: Stance): number =>
 
 /** The pelvis of the stance over the gait's, before a stagger throws it and the legs are set under it. */
 export const readyHips = (me: State, rot: Quat[], w: number, st: Stance): void => {
-  const [t, s] = [me.time, seedOf(me.q.id)];
+  const [t, s] = [paced(me.time), seedOf(me.q.id)];
   const on = dwell(t, s + 1, st.dwell, st.go);
   const yaw = st.turn + 0.2 * following(t, s, st) + live(t, s + 10, 'pelvis');
   const roll = SAG * st.sway[0] * on + 0.5 * live(t, s + 11, 'pelvis');
@@ -69,7 +69,7 @@ export const readyHips = (me: State, rot: Quat[], w: number, st: Stance): void =
 
 /** The trunk of the stance over the pose, once the gait has set it. */
 export const readyTrunk = (me: State, rot: Quat[], w: number, st: Stance): void => {
-  const [t, s] = [me.time, seedOf(me.q.id)];
+  const [t, s] = [paced(me.time), seedOf(me.q.id)];
   const late = dwell(t - LAG.chest, s + 1, st.dwell, st.go);
   const down = settling(t - LAG.chest, s);
   const follow = following(t, s, st);
@@ -98,7 +98,7 @@ export const readyTrunk = (me: State, rot: Quat[], w: number, st: Stance): void 
 
 /** The arms' life, each on its own waves; the guard of one with nothing, or a pistol, in his hands, as much as `free`. */
 export const readyArms = (me: State, rot: Quat[], w: number, st: Stance, free: number): void => {
-  const [t, id] = [me.time, seedOf(me.q.id)];
+  const [t, id] = [paced(me.time), seedOf(me.q.id)];
   for (const n of [0, 1]) {
     const s = n ? 1 : -1;
     const seed = id + 20 + 10 * n;
@@ -130,7 +130,7 @@ export const readyArms = (me: State, rot: Quat[], w: number, st: Stance, free: n
 
 /** The neck's own life, which the head takes back: it carries the head, and does not turn as one piece with it. */
 export const readyNeck = (me: State, rot: Quat[], w: number): void => {
-  const [t, s] = [me.time, seedOf(me.q.id)];
+  const [t, s] = [paced(me.time), seedOf(me.q.id)];
   rot[J.NECK] = mul(
     rot[J.NECK],
     mul(axis(X, w * live(t, s + 40, 'neck')), axis(Y, w * live(t, s + 41, 'neck'))),

@@ -2,6 +2,10 @@
 // (Room.orders, src/shared/bot/order.ts), the control points and the 120 s count, no respawn, the
 // enemy commander, and the hero driven by a bot of his squad while the tactics view is on. Run
 // after each room tick (match.ts wraps Room.tick); no DOM.
+//
+// Two commander seats (multiplayer lot 2, 2026-12-21, seats.ts): seat t commands team t, its hero,
+// requisition, bank and fog held by that index; the AI commander (ai.ts) plays each 'ai' seat. A
+// room drives a seat through order() and possess(); solo is setup(), the player's seat human.
 import { Bot } from '../bot/index';
 import { TICK_HZ } from '../constants/core';
 import { ashore, navOf } from '../nav';
@@ -10,11 +14,9 @@ import type { Room } from '../room';
 import { grant } from '../rank/index';
 import { EV } from '../types';
 import type { PlayerState } from '../types';
-import { command, reinforcing } from './commander';
 import {
   COMMAND_EVERY,
   COVER_EVERY,
-  DEATH_VIEW,
   DEFAULT_FORCE,
   DROP_RANK,
   FOG_EVERY,
@@ -23,28 +25,28 @@ import {
   WIN_HOLD,
 } from './data';
 import type { Kinds } from './data';
-import { SHOP, costOfForce, enemyForce, reserveOf } from './force';
+import { SHOP, costOfForce, enemyForce } from './force';
 import type { Force, Shop } from './force';
 import { capture, defended, majority, pointsOf, winnerOf } from './points';
 import type { Point } from './points';
-import { resultOf } from './result';
-import type { Result } from './result';
+import { endOf, resultOf } from './result';
+import type { Result, TacticsResult } from './result';
 import { createSettle } from './settle';
-import { heroSight } from './hero';
-import { heirOf, swapBodies } from './takeover';
+import { createAi } from './ai';
+import { SKILL, createHeroes } from './heroes';
+import { seatOf } from './seats';
+import type { Seat, SeatOrder, SeatPlan } from './seats';
 import { holdsHigh } from './height';
 import { seenBy } from './fog';
 import { createDrops } from './drops';
 import { nextFormation } from './formation';
-import { centreOf, ordersOf, squadsOf, staged } from './squads';
+import { ordersOf, squadsOf, staged } from './squads';
 import { holds, incomeOf, landingOf } from './reinforce';
 import type { Bonus } from './reinforce';
 import type { Command, Squad } from './squads';
 
 /** Ticks between two refreshes of the fighters' orders (a follower's ring moves with the hero). */
 const REFRESH = 15;
-/** The hero's bot's skill (the room's bots play at 4 on this page). */
-const SKILL = 4;
 
 type Player = ReturnType<Room['players']>[number];
 
@@ -76,10 +78,10 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   /** Each side's shop, by team: the hero's side's and the foe's once setup() knows his team. */
   let shops: Shop[] = [SHOP, SHOP];
   const kinds = (): Kinds[] => shops.map(sh => sh.kinds);
-  /** The hero's downs this match (mount.ts TacticsResult), the tick of the last, and of the last takeover. */
-  let downs = 0;
-  let downAt = 0;
-  let tookAt: number | undefined;
+  /** The commander seats, by team (seats.ts): both the AI's until setup(). */
+  let seats: Seat[] = [seatOf({ kind: 'ai' }), seatOf({ kind: 'ai' })];
+  /** The player's seat: the setup's `mine` shop and `defend` are its; the default seat of the API. */
+  let side = 0;
   /** Each side's requisition, by team, and the matches begun on the page (the enemy's pick moves on with them). */
   let forces: Force[] = [DEFAULT_FORCE, DEFAULT_FORCE];
   let matches = 0;
@@ -89,9 +91,6 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   const held = [0, 0];
   let winner = -1;
   const dead = new Set<number>();
-  let hero: number | undefined;
-  let heroBot: Bot | undefined;
-  let possessed = false;
   let ticks = 0;
   let over = false;
   let ready = false;
@@ -111,7 +110,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   };
   /** The fighters landed this tick: their EV.RESPAWN (the spawn's effect) is no death. */
   const landed = new Set<number>();
-  /** Each enemy squad's point, so that the commander's orders do not start a march afresh. */
+  /** Each AI squad's point, so that the commander's orders do not start a march afresh. */
   const goingTo = new Map<Squad, number | undefined>();
 
   let byId = new Map<number, Player>();
@@ -119,7 +118,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     const p = byId.get(id)?.state;
     return p && !p.down ? p : undefined;
   };
-  const heroTeam = () => (hero === undefined ? 0 : (byId.get(hero)?.info.team ?? 0));
+  const heroes = () => seats.map(s => s.hero);
 
   /** The commands whose squad has regrouped short of its point (squads.ts staged()). */
   const grouped = new WeakSet<Command>();
@@ -147,12 +146,13 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   const refresh = () => {
     room.orders.clear();
     for (const sq of squads) {
-      const led = possessed && hero !== undefined && sq.ids.includes(hero);
-      const s: Squad = led
-        ? { ...sq, command: { kind: 'follow', lead: hero! } }
-        : { ...sq, command: staged(sq, alive, points, grouped) };
+      const lead = leadOf(sq);
+      const s: Squad =
+        lead !== undefined
+          ? { ...sq, command: { kind: 'follow', lead } }
+          : { ...sq, command: staged(sq, alive, points, grouped) };
       // Every order lends the high-ground bonus (src/shared/bot/height/, lot 4).
-      for (const [id, o] of ordersOf(room.world, s, alive, led ? hero : undefined)) {
+      for (const [id, o] of ordersOf(room.world, s, alive, lead)) {
         room.orders.set(id, { ...o, high: true });
       }
     }
@@ -162,8 +162,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   /** The squads most of whose fighters up hold the high ground over their enemy, at the last refresh. */
   let high = new Set<Squad>();
   const lookHigh = () => {
-    const foeOf = (id: number) =>
-      (id === hero && !possessed ? heroBot : byId.get(id)?.bot)?.view().foe ?? -1;
+    const foeOf = (id: number) => botOf(id)?.view().foe ?? -1;
     high = new Set(
       squads.filter(sq =>
         holdsHigh(
@@ -182,11 +181,13 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     byId = new Map(room.players().map(p => [p.info.id, p]));
     points = pointsOf(map, room.world);
     if (o.defend) {
-      defended(points, landingOf(room.world, heroTeam()), heroTeam());
+      defended(points, landingOf(room.world, side), side);
     }
     held.fill(0);
-    downs = 0;
-    tookAt = undefined;
+    for (const s of seats) {
+      s.downs = 0;
+      s.tookAt = undefined;
+    }
     // The points the requisition left unspent are the bank at the drop.
     forces.forEach((force, t) => (bank[t] = shops[t].budget - costOfForce(force, shops[t].kinds)));
     bought.fill(0);
@@ -198,7 +199,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     goingTo.clear();
     squads = squadsOf(
       room.players().map(p => ({ id: p.info.id, team: p.info.team, state: p.state })),
-      hero,
+      heroes(),
       forces,
       kinds(),
     );
@@ -221,7 +222,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   const dress = () => {
     squads = squadsOf(
       room.players().map(p => ({ id: p.info.id, team: p.info.team, state: p.state })),
-      hero,
+      heroes(),
       forces,
       kinds(),
     );
@@ -233,13 +234,21 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     }
   };
 
-  /** The squads made from the room's players, each fighter given his squad's class, and the match restarted. */
-  const setup = (heroId: number, force: Force = DEFAULT_FORCE) => {
-    hero = heroId;
-    heroBot = new Bot(heroId, SKILL);
-    const team = room.players().find(p => p.info.id === heroId)?.info.team ?? 0;
-    shops = [0, 1].map(t => (t === team ? (o.mine ?? SHOP) : (o.foe ?? SHOP)));
-    forces = [0, 1].map(t => (t === team ? force : foeForce(1 - team)));
+  /**
+   * The match restarted with seats `plans`, by team (a human's force, the AI's drawn: foeForce()),
+   * the squads made from the room's players, each fighter given his squad's class. `mine`, the
+   * player's seat, gets the setup's `mine` shop (the other `foe`) and its `defend`: the first human
+   * seat's when unset, else 0.
+   */
+  const setupSeats = (plans: readonly [SeatPlan, SeatPlan], mine?: number) => {
+    seats = plans.map(seatOf);
+    for (const s of seats) {
+      s.bot = s.hero === undefined ? undefined : new Bot(s.hero, SKILL);
+    }
+    const first = plans.findIndex(p => p.kind === 'human');
+    side = mine ?? Math.max(0, first);
+    shops = [0, 1].map(t => (t === side ? (o.mine ?? SHOP) : (o.foe ?? SHOP)));
+    forces = plans.map((p, t) => (p.kind === 'human' ? (p.force ?? DEFAULT_FORCE) : foeForce(t)));
     matches++;
     dress();
     room.roster();
@@ -248,47 +257,16 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     ready = true;
   };
 
-  /** The enemy commander's force for the next match: the setup's, else drawn from the seed. */
+  /** The solo match: `heroId`'s seat human with `force`, the other the AI's. */
+  const setup = (heroId: number, force: Force = DEFAULT_FORCE) => {
+    const team = room.players().find(p => p.info.id === heroId)?.info.team === 1 ? 1 : 0;
+    const me: SeatPlan = { kind: 'human', hero: heroId, force };
+    const ai: SeatPlan = { kind: 'ai' };
+    setupSeats(team === 0 ? [me, ai] : [ai, me], team);
+  };
+
+  /** An AI commander's force for the next match: the setup's, else drawn from the seed. */
   const foeForce = (team: number): Force => o.foeForce ?? enemyForce(seed + matches, shops[team]);
-
-  /** The enemy commander's look at the field: each of its squads toward its point. */
-  const commandEnemy = () => {
-    const team = 1 - heroTeam();
-    const mine = squads.filter(s => s.team === team);
-    const runners = room.players().map(p => ({ team: p.info.team, ...p.state }));
-    const to = command(
-      team,
-      points,
-      runners,
-      mine.map(s => centreOf(s, alive)),
-    );
-    mine.forEach((sq, k) => {
-      const i = to[k];
-      if (i !== undefined && goingTo.get(sq) !== i) {
-        goingTo.set(sq, i);
-        sq.command = { kind: 'move', at: points[i].at };
-      }
-    });
-  };
-
-  /**
-   * The enemy commander's buys, every tick (lot 4, 2026-12-20): a wiped squad, then its weakest,
-   * reinforced as soon as it can pay (commander.ts reinforcing()), on the landing pad (C) when it
-   * holds it; as many as the bank covers.
-   */
-  const spendEnemy = () => {
-    const team = 1 - heroTeam();
-    const mine = squads.filter(s => s.team === team);
-    for (let k = pick(mine, team); k !== undefined && buy(mine[k], true); k = pick(mine, team)) {
-      // Bought: the next one, if the bank still covers it.
-    }
-  };
-  const pick = (mine: readonly Squad[], team: number) =>
-    reinforcing(
-      mine.map(sq => ({ up: sq.ids.length - missing(sq).length, cost: priceOf(sq) })),
-      bank[team],
-      reserveOf(shops[team].kinds),
-    );
 
   /** After each room tick. */
   const after = () => {
@@ -305,8 +283,12 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     if (over) {
       // The end screen is over: the room put everyone back at a spawn for a new match.
       over = false;
-      // The enemy commander requisitions afresh for the new match.
-      forces[1 - heroTeam()] = foeForce(1 - heroTeam());
+      // Each AI commander requisitions afresh for the new match.
+      seats.forEach((st, t) => {
+        if (st.kind === 'ai') {
+          forces[t] = foeForce(t);
+        }
+      });
       matches++;
       dress();
       room.roster();
@@ -319,25 +301,26 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     // No respawn: a fighter down stays down, and one the kill floor put back at a spawn is out too.
     for (const p of players) {
       if (p.state.down > 0 || (p.state.ev & EV.RESPAWN && !landed.has(p.info.id))) {
-        if (p.info.id === hero && !dead.has(hero)) {
-          downs++;
-          downAt = ticks;
-        }
+        downed(p.info.id);
         dead.add(p.info.id);
       }
       if (dead.has(p.info.id)) {
         p.state.down = Math.max(p.state.down, HELD_DOWN);
       }
     }
-    if (heroStatus() === 'down' && !possessed) {
-      takeOver();
+    for (const st of seats) {
+      if (heroStatus(st) === 'down' && !st.possessed) {
+        takeOver(st);
+      }
     }
-    // The hero's class, should his page's profile send another one (or a takeover give him one).
-    const me = hero === undefined ? undefined : byId.get(hero);
-    const role = squads.find(s => s.ids.includes(hero!))?.role;
-    if (me && role !== undefined && me.info.role !== role) {
-      me.info = { ...me.info, role };
-      room.roster();
+    // Each hero's class, should his page's profile send another one (or a takeover give him one).
+    for (const { hero } of seats) {
+      const me = hero === undefined ? undefined : byId.get(hero);
+      const role = squads.find(s => s.ids.includes(hero!))?.role;
+      if (me && role !== undefined && me.info.role !== role) {
+        me.info = { ...me.info, role };
+        room.roster();
+      }
     }
     const runners = players.map(p => ({ team: p.info.team, ...p.state }));
     capture(points, runners, 1 / TICK_HZ);
@@ -362,48 +345,17 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     if (ticks % Math.round(FOG_EVERY * TICK_HZ) === 0) {
       look();
     }
+    const ais = [0, 1].filter(t => seats[t].kind === 'ai');
     if (ticks % (COMMAND_EVERY * TICK_HZ) === 1) {
-      commandEnemy();
+      ais.forEach(commandEnemy);
     }
-    spendEnemy();
+    ais.forEach(spendEnemy);
     if (ticks % (COVER_EVERY * TICK_HZ) === 0) {
       settle();
     }
     if (ticks % REFRESH === 0) {
       refresh();
     }
-  };
-
-  /**
-   * Where the hero stands: up; down within the death view ('dying'); down past it with a fighter
-   * of his army up to take over ('down', done at the next tick out of his eyes); or none up.
-   */
-  const heroStatus = (): 'up' | 'dying' | 'down' | 'none' => {
-    const me = hero === undefined ? undefined : byId.get(hero);
-    if (!me || alive(hero!)) {
-      return 'up';
-    }
-    if (ticks - downAt < DEATH_VIEW * TICK_HZ) {
-      return 'dying';
-    }
-    return heirOf(squads, hero!, alive, me.state) === undefined ? 'none' : 'down';
-  };
-  /** The hero takes over his heir's body (takeover.ts); the fighter lies where he fell. */
-  const takeOver = () => {
-    const me = byId.get(hero!)!;
-    const heir = heirOf(squads, hero!, alive, me.state);
-    const p = heir === undefined ? undefined : byId.get(heir);
-    if (!p) {
-      return;
-    }
-    swapBodies(me, p, squads);
-    reinforce.swap(hero!, p.info.id);
-    dead.delete(hero!);
-    dead.add(p.info.id);
-    heroBot = new Bot(hero!, SKILL);
-    tookAt = ticks;
-    room.roster();
-    refresh();
   };
 
   const reinforce = createDrops({
@@ -423,12 +375,38 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   });
   const { missing, priceOf, buy, land } = reinforce;
 
+  const { seatOfHero, leadOf, botOf, downed, heroStatus, takeOver, heroIntent } = createHeroes({
+    room,
+    seats: () => seats,
+    squads: () => squads,
+    alive,
+    byId: () => byId,
+    ticks: () => ticks,
+    dead,
+    swap: reinforce.swap,
+    refresh,
+    ready: () => ready,
+  });
+
+  const { commandEnemy, spendEnemy } = createAi({
+    room,
+    squads: () => squads,
+    points: () => points,
+    shops: () => shops,
+    alive,
+    bank,
+    goingTo,
+    missing,
+    priceOf,
+    buy,
+  });
+
   const { takeCover, settle } = createSettle({
     room,
     squads: () => squads,
     points: () => points,
     alive,
-    led: sq => possessed && hero !== undefined && sq.ids.includes(hero),
+    led: sq => leadOf(sq) !== undefined,
   });
 
   /** The match's end as it stands at its last tick: who won, why, each squad's survivors and kills. */
@@ -444,18 +422,6 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
       bought,
     });
 
-  /** The hero's input while the tactics view is on: his squad's bot plays him. */
-  const heroIntent = () => {
-    if (!ready || possessed || hero === undefined || !heroBot || room.ctf.over) {
-      return undefined;
-    }
-    const me = byId.get(hero);
-    if (!me) {
-      return undefined;
-    }
-    return heroBot.think(heroSight(room, me, byId.values()));
-  };
-
   /** Where an order lands: a control point clicked near is the point itself, else the nav's floor. */
   const landing = (hit: Vec3): Vec3 => {
     const p = points.find(
@@ -470,60 +436,107 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     sq.command = c;
     refresh();
   };
+  const move = (sq: Squad, at: Vec3, facing?: number) =>
+    give(sq, facing === undefined ? { kind: 'move', at } : { kind: 'move', at, facing });
+  /** The next formation for the squad (key F): its present order laid again. */
+  const formation = (sq: Squad) => {
+    sq.formation = nextFormation(sq.formation);
+    refresh();
+  };
+  const hold = (sq: Squad, why: 'hold' | 'stop' = 'hold') => {
+    const spots = new Map<number, Vec3>();
+    for (const id of sq.ids) {
+      const p = alive(id);
+      if (p) {
+        spots.set(id, [p.x, p.y, p.z]);
+      }
+    }
+    give(sq, { kind: 'hold', spots, why });
+  };
+  /** Stop (key S): no more order, each holds where he stands and still fires at what he sees. */
+  const stop = (sq: Squad) => hold(sq, 'stop');
+  /** Cover (key C): each behind the obstacle nearest him from the threat (cover.ts). */
+  const cover = (sq: Squad) => {
+    takeCover(sq);
+    refresh();
+  };
+  const attack = (sq: Squad, foe: number) => {
+    const p = alive(foe);
+    if (p) {
+      give(sq, { kind: 'attack', at: [p.x, p.y, p.z], foe });
+    }
+  };
+  const stance = (sq: Squad) => {
+    sq.aggressive = !sq.aggressive;
+    refresh();
+  };
+  /** Whether `team` sees fighter `id`: its own, or an enemy out of the fog (fog.ts). */
+  const sees = (team: number, id: number) => byId.get(id)?.info.team === team || fog[team].has(id);
+
+  /**
+   * Seat `seat`'s order `o` to its squad `n` (Squad.n), as a room receives it: refused (false) for
+   * a squad of another side, a seat the AI plays, or an attack on a fighter of its own side or in
+   * its fog. Whether it was given (a buy: bought).
+   */
+  const order = (seat: number, n: number, o: SeatOrder): boolean => {
+    const sq = squads.find(q => q.team === seat && q.n === n);
+    if (!sq || seats[seat]?.kind !== 'human') {
+      return false;
+    }
+    switch (o.kind) {
+      case 'move':
+        move(sq, o.at, o.facing);
+        return true;
+      case 'attack':
+        if (byId.get(o.foe)?.info.team === seat || !sees(seat, o.foe) || !alive(o.foe)) {
+          return false;
+        }
+        attack(sq, o.foe);
+        return true;
+      case 'buy':
+        return buy(sq, o.pad ?? false);
+      default:
+        ({ hold, stop, cover, formation, stance })[o.kind](sq);
+        return true;
+    }
+  };
+
+  /** Seat `seat`'s hero played by hand (Tab, `on`) or by his squad's bot: his squad follows him. */
+  const possess = (on: boolean, seat = side) => {
+    const st = seats[seat];
+    if (!st) {
+      return;
+    }
+    st.possessed = on;
+    const hero = st.hero;
+    if (!on && hero !== undefined) {
+      // Back to the tactics view: his squad holds where it is until told otherwise.
+      const sq = squads.find(s => s.ids.includes(hero));
+      if (sq) {
+        hold(sq);
+      }
+    }
+    refresh();
+  };
 
   return {
     setup,
+    setupSeats,
     after,
-    heroIntent,
+    /** Seat `seat`'s hero's input while the tactics view is on: his squad's bot plays him. */
+    heroIntent: (seat = side) => heroIntent(seats[seat]),
     landing,
-    /** The hero played by hand (Tab): his squad follows him. */
-    possess(on: boolean) {
-      possessed = on;
-      if (!on && hero !== undefined) {
-        // Back to the tactics view: his squad holds where it is until told otherwise.
-        const sq = squads.find(s => s.ids.includes(hero!));
-        if (sq) {
-          this.hold(sq);
-        }
-      }
-      refresh();
-    },
-    move: (sq: Squad, at: Vec3, facing?: number) =>
-      give(sq, facing === undefined ? { kind: 'move', at } : { kind: 'move', at, facing }),
-    /** The next formation for the squad (key F): its present order laid again. */
-    formation(sq: Squad) {
-      sq.formation = nextFormation(sq.formation);
-      refresh();
-    },
-    /** Stop (key S): no more order, each holds where he stands and still fires at what he sees. */
-    stop(sq: Squad) {
-      this.hold(sq, 'stop');
-    },
-    /** Cover (key C): each behind the obstacle nearest him from the threat (cover.ts). */
-    cover(sq: Squad) {
-      takeCover(sq);
-      refresh();
-    },
-    attack: (sq: Squad, foe: number) => {
-      const p = alive(foe);
-      if (p) {
-        give(sq, { kind: 'attack', at: [p.x, p.y, p.z], foe });
-      }
-    },
-    hold(sq: Squad, why: 'hold' | 'stop' = 'hold') {
-      const spots = new Map<number, Vec3>();
-      for (const id of sq.ids) {
-        const p = alive(id);
-        if (p) {
-          spots.set(id, [p.x, p.y, p.z]);
-        }
-      }
-      give(sq, { kind: 'hold', spots, why });
-    },
-    stance(sq: Squad) {
-      sq.aggressive = !sq.aggressive;
-      refresh();
-    },
+    possess,
+    order,
+    /** The commander seats, by team (seats.ts). */
+    seats: (): readonly Seat[] => seats,
+    move,
+    formation,
+    stop,
+    cover,
+    attack,
+    hold,
+    stance,
     /** Reinforces `sq` (R; `pad`: Shift with R, on the landing pad if its side holds it). */
     buy: (sq: Squad, pad = false) => buy(sq, pad),
     /** What reinforcing `sq` costs now (Infinity: nothing to buy, or a drop under way). */
@@ -534,13 +547,16 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     /** The drops under way, and the seconds till each lands. */
     drops: () => reinforce.list().map(d => ({ ...d, left: (d.due - ticks) / TICK_HZ })),
     bought: () => bought,
-    /** Whether `team` sees fighter `id`: its own, or an enemy out of the fog (fog.ts). */
-    sees: (team: number, id: number) => byId.get(id)?.info.team === team || fog[team].has(id),
+    sees,
     /** Whether `team` holds the building that lends `b` (reinforce.ts BONUSES). */
     holds: (team: number, b: Bonus) => holds(points, team, b),
     alive,
-    team: heroTeam,
-    hero: () => hero,
+    /** The player's seat's team. */
+    team: () => side,
+    /** Seat `seat`'s hero (the player's by default). */
+    hero: (seat = side) => seats[seat]?.hero,
+    /** The seat whose hero is fighter `id`, if any. */
+    seatOfHero,
     squads: () => squads,
     /** Whether fighter `id` is in no squad: out of the match, to be left undrawn. */
     benched: (id: number) => benched.has(id),
@@ -550,11 +566,15 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     shops: () => shops,
     /** The kind of squad `sq` (data.ts SquadKind). */
     kindOf: (sq: Squad) => shops[sq.team].kinds[sq.type],
-    /** The times the hero went down this match. */
-    heroDowns: () => downs,
-    heroStatus,
-    /** Seconds since the last takeover (undefined: none this match). */
-    sinceTakeover: () => (tookAt === undefined ? undefined : (ticks - tookAt) / TICK_HZ),
+    /** The times seat `seat`'s hero went down this match. */
+    heroDowns: (seat = side) => seats[seat]?.downs ?? 0,
+    /** Where seat `seat`'s hero stands (heroes.ts). */
+    heroStatus: (seat = side) => heroStatus(seats[seat]),
+    /** Seconds since seat `seat`'s last takeover (undefined: none this match). */
+    sinceTakeover: (seat = side) => {
+      const at = seats[seat]?.tookAt;
+      return at === undefined ? undefined : (ticks - at) / TICK_HZ;
+    },
     points: () => points,
     held: () => held,
     winner: () => winner,
@@ -565,6 +585,9 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     sides: () => upNow,
     /** The match's end while the end screen shows, else undefined. */
     result: () => (over ? result : undefined),
+    /** The match's end from seat `seat`'s side, its hero's downs with it, while the end screen shows. */
+    end: (seat = side): TacticsResult | undefined =>
+      over && result ? endOf(result, seat, seats[seat]?.downs ?? 0) : undefined,
     /** Seconds of the match so far. */
     seconds: () => played / TICK_HZ,
   };

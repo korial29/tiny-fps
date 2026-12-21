@@ -59,20 +59,23 @@ export interface Member {
 }
 
 /**
- * Each team's squads from its players in id order (the hero first on his side): squad n takes the
+ * Each team's squads from its players in id order (the hero first on his side; `hero` may list
+ * each seat's, multiplayer lot 2): squad n takes the
  * next of its type's size ids, by the side's `forces` entry (the requisition's); players past the
  * force are in no squad. Each holds where it stands until told otherwise.
  */
 export const squadsOf = (
   players: readonly Member[],
-  hero: number | undefined,
+  hero: number | readonly (number | undefined)[] | undefined,
   forces: readonly Force[] = [DEFAULT_FORCE, DEFAULT_FORCE],
   kinds: readonly Kinds[] = [SQUAD_TYPES, SQUAD_TYPES],
 ): Squad[] =>
   [0, 1].flatMap(team => {
+    const heroes: readonly (number | undefined)[] = typeof hero === 'object' ? hero : [hero];
+    const lead = (id: number) => heroes.includes(id);
     const mine = players
       .filter(p => p.team === team)
-      .sort((a, b) => (a.id === hero ? -1 : b.id === hero ? 1 : a.id - b.id));
+      .sort((a, b) => (lead(a.id) ? -1 : lead(b.id) ? 1 : a.id - b.id));
     let from = 0;
     return forces[team].map((type, n) => {
       const { size, role } = kinds[team][type];

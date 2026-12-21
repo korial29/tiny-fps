@@ -1,0 +1,65 @@
+// The tactics match as each team sees it over the wire (multiplayer lot 4, 2026-12-21): the room's
+// view (room/view.ts) that leaves the enemies in a team's fog out of its snapshot, and the
+// MSG_TACTICS frame (protocol/tactics.ts) each team gets every FRAME_EVERY seconds: its bank, the
+// points, its squads' orders and the enemies it sees. Set by the tactics layer on its room
+// (room.view = tacticsView(...)); the room only holds the callbacks. No DOM.
+import { SNAP_EVERY, TICK_HZ } from '../constants/core';
+import { encodeTactics } from '../protocol/tactics';
+import type { OrderKind, TacticsFrame } from '../protocol/tactics';
+import type { Room } from '../room';
+import type { TeamView } from '../room/view';
+import { FORMATIONS } from './formation';
+import { FRAME_EVERY } from './data';
+import type { Command } from './squads';
+import type { Tactics } from './tactics';
+
+/** Snapshot ticks between two frames: a frame goes with a snapshot. */
+const EVERY = Math.max(SNAP_EVERY, Math.round((FRAME_EVERY * TICK_HZ) / SNAP_EVERY) * SNAP_EVERY);
+
+/** A squad's command as the wire names it: a hold tells why it holds. */
+const orderOf = (c: Command): OrderKind =>
+  c.kind === 'hold' ? (c.why === 'stop' || c.why === 'cover' ? c.why : 'hold') : c.kind;
+
+/** The enemies `team` sees through the fog (tactics.sees()), by id. */
+export const seenOf = (room: Room, t: Tactics, team: number): number[] =>
+  room
+    .players()
+    .filter(p => p.info.team !== team && t.sees(team, p.state.id))
+    .map(p => p.state.id);
+
+/** Team `team`'s MSG_TACTICS frame as the match stands. */
+export const frameOf = (room: Room, t: Tactics, team: number): TacticsFrame => ({
+  points: t.points().map(p => ({ owner: p.owner, bar: p.bar })),
+  squads: t
+    .squads()
+    .filter(sq => sq.team === team)
+    .sort((a, b) => a.n - b.n)
+    .map(sq => {
+      const c = sq.command;
+      return {
+        order: orderOf(c),
+        aggressive: sq.aggressive,
+        formation: FORMATIONS.indexOf(sq.formation),
+        ...(c.kind === 'move' || c.kind === 'attack' ? { at: c.at } : {}),
+      };
+    }),
+  bank: t.bank()[team] ?? 0,
+  seen: seenOf(room, t, team),
+});
+
+/**
+ * The room's view of match `t`: each team's snapshot carries the enemies it sees, and those down
+ * (a fighter shot in sight falls rather than vanishes, and a body tells nothing of the enemy's
+ * plans); its frame goes every FRAME_EVERY seconds.
+ */
+export const tacticsView = (room: Room, t: Tactics): TeamView => ({
+  seen: team =>
+    new Set([
+      ...seenOf(room, t, team),
+      ...room
+        .players()
+        .filter(p => p.info.team !== team && p.state.down)
+        .map(p => p.state.id),
+    ]),
+  frame: (team, tick) => (tick % EVERY ? undefined : encodeTactics(frameOf(room, t, team))),
+});

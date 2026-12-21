@@ -157,3 +157,9 @@ export const POINTS: Partial<Record<string, Vec3[]>> = {
  * blinks TAKEOVER_BLINK (demo/rts/data.ts) seconds after each takeover.
  */
 export const DEATH_VIEW = 2;
+
+/**
+ * Seconds between two MSG_TACTICS frames to each team in a room (multiplayer lot 4, 2026-12-21,
+ * view.ts): about twice a second, as protocol/tactics.ts plans it.
+ */
+export const FRAME_EVERY = 0.5;

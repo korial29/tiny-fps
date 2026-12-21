@@ -57,7 +57,7 @@ export const OFFENSIVE_ADVICE: Readonly<Record<number, string>> = {
 /** The offensive's name on the briefing and its goal (src/shared/tactics/data.ts WIN_HOLD, 240 s). */
 export const OFFENSIVE_NAME = 'Offensive';
 export const OFFENSIVE_GOAL =
-  'Hold most of the control points for 4 minutes in all. Your hero fights among your squads: Tab switches between them.';
+  'Hold most of the control points for 4 minutes in all, or wipe out the enemy. Your hero fights among your squads: Tab switches between them.';
 
 /** The advisor's line after wins in a row, and after a defeat that ended three or more (2026-12-18). */
 export const STREAK_ADVICE = {

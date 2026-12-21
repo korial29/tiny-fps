@@ -9,10 +9,9 @@ export interface Result {
   /** The winning team, or -1 for a draw. */
   winner: number;
   /**
-   * The majority held WIN_HOLD seconds, or the clock ran out. No win on a wipe since the
-   * reinforcements (lot 2): a side wiped out buys its squads back (rebuyOf()), the points decide.
+   * The majority held WIN_HOLD seconds, a side wiped out (points.ts wipedOf()), or the clock ran out.
    */
-  reason: 'points' | 'time';
+  reason: 'points' | 'wipe' | 'time';
   /** Seconds the match lasted. */
   seconds: number;
   squads: {
@@ -30,11 +29,13 @@ export interface Result {
 }
 
 /**
- * The match's end as it stands at its last tick: `winner` the side that held the points (-1: the
- * clock ran out, `byTime` decides), each squad's survivors (`up`) and kills.
+ * The match's end as it stands at its last tick: `winner` the side that held the points or, with
+ * `wiped`, the one left standing (-1: a draw on a wipe, else the clock ran out and `byTime`
+ * decides), each squad's survivors (`up`) and kills.
  */
 export const resultOf = (o: {
   winner: number;
+  wiped: boolean;
   byTime: number;
   seconds: number;
   squads: readonly Squad[];
@@ -44,7 +45,7 @@ export const resultOf = (o: {
   bought: readonly number[];
 }): Result => ({
   winner: o.winner >= 0 ? o.winner : o.byTime,
-  reason: o.winner < 0 ? 'time' : 'points',
+  reason: o.wiped ? 'wipe' : o.winner < 0 ? 'time' : 'points',
   seconds: o.seconds,
   squads: o.squads.map(sq => ({
     team: sq.team,

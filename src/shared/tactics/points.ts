@@ -145,11 +145,19 @@ export const majority = (points: readonly Point[]): number => {
 };
 
 /**
- * The team that has won: the one that has held the majority WIN_HOLD seconds, else -1. Since the
- * reinforcements (lot 2, 2026-12-20) a wipe wins nothing: the side buys its squads back.
+ * The team that has won: the one that has held the majority WIN_HOLD seconds, else -1. A
+ * side wiped out loses at once as well (wipedOf()).
  */
 export const winnerOf = (held: readonly number[]): number =>
   [0, 1].find(team => held[team] >= WIN_HOLD) ?? -1;
+
+/**
+ * The teams wiped out: nobody up (`up`, by team) and no drop under way (`drops`). Such a side loses
+ * at once, whatever its bank (the user, 2026-12-21: no waiting for the enemy's count to run);
+ * from lot 2 (2026-12-20) until then a wipe ended nothing, the side could buy its squads back.
+ */
+export const wipedOf = (up: readonly number[], drops: readonly { team: number }[]): number[] =>
+  [0, 1].filter(team => up[team] === 0 && !drops.some(d => d.team === team));
 
 /**
  * Where an order at `hit` lands (the host's layer and a remote commander's page): a control point

@@ -15,10 +15,13 @@ picture to its window, down to a phone, so the marine and the Dictator stay in t
 - The Dictator is dictator_hd.py's design drawn at nearly five times its size, sunk into the haze: he is
   atmosphere, never sharper than the heroes.
 - Far off, faint: Highline's towers on the left, Landfall's crashed ship and its smoke on the right,
-  the moon, one of Seraphfall's chains.
+  the moon.
 
-The first version is approved as it is, the marine's blue with it (the user, 2026-12-21: "wow
-parfait ton image !!!"): do not change a pixel without asking.
+The first version was approved, the marine's blue with it (the user, 2026-12-21: "wow parfait ton
+image !!!"): it is commit 875249f9 and what demo/title/art.ts holds. This is the second pass the user
+then asked for on its defects ("continue si tu as vu des défauts"): the Dictator under the logo, lit
+from below, the marine forward, the depth staggered, a broken roof, no chain. Run --export only once
+the user has chosen it.
 
 Usage: python title.py [out.png] draws it, python title.py --export writes demo/title/art.ts (the
 venv of ~/dev/tiny-fps-refs)."""
@@ -88,80 +91,76 @@ def moon(c, mx, my, r, rnd):
     c += hexf('#e8a088') * (0.14 * np.exp(-(np.clip(d - 1, 0, 9) / 0.5) ** 2) * ~disc)[..., None]
 
 
-def chain(c, x0, y0, x1, y1, size, a):
-    """One of Seraphfall's great chains, far off: links in turn face on and edge on."""
-    y, x = grid(H, W)
-    n = int(np.hypot(x1 - x0, y1 - y0) / (size * 1.5))
-    ux, uy = np.array([x1 - x0, y1 - y0]) / np.hypot(x1 - x0, y1 - y0)
-    m = np.zeros((H, W), bool)
-    for k in range(n + 1):
-        px, py = x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n
-        u, v = (x - px) * ux + (y - py) * uy, -(x - px) * uy + (y - py) * ux
-        if k % 2:
-            m |= (np.abs(u) < size) & (np.abs(v) < size * 0.17)
-        else:
-            e = np.hypot(u / size, v / (size * 0.58))
-            m |= (e < 1) & (np.hypot(u / (size * 0.66), v / (size * 0.27)) > 1)
-    soft(c, m, hexf('#160c20'), a)
-    lit = edge(m, 1, 0, 1)
-    soft(c, lit, hexf('#a84a4a'), 0.5)
-
-
 def dictator(c):
-    """His head and shoulders, nearly five times dictator_hd.py's size, then sunk into the haze."""
+    """His head and shoulders sunk into the haze, lit red from below by the burning horizon: the
+    crown lost in the night, the eyes two sparks in black sockets (second pass, 2026-12-21: he read
+    as a floating bald head). Nothing of him above y 82, the logo's foot."""
     y, x = grid(H, W)
-    S, hy = 4.8, 144
-    L = dict(king.LIGHTS['halo'], to=(-0.3, -0.35, 1.0), rim=np.array([1.0, 0.62, 0.34]), fill=np.array([1.0, 0.72, 0.66]))
+    S, hy = 4.9, 162  # his head's scale and centre
+    B, sy = 5.9, 296  # his body's, wider than life, and his shoulders' line
+    fire = np.array([1.0, 0.42, 0.22])
+    L = dict(king.LIGHTS['halo'], to=(-0.25, 0.75, 0.6), rim=np.array([1.0, 0.45, 0.28]), fill=np.array([1.0, 0.5, 0.42]), rim_k=0.55)
     b = c.copy()
-    X, Y = (x - CX) / S, (y - hy) / S  # his own units, the head's centre at 0
-    sh, foot = 27, 90
-    body = king.robe(b, X, Y, 0, sh, foot, L) | king.armour(b, X, Y, 0, sh, foot, L)
-    rx, ry = 11.2 * S, 13.4 * S
+    X, Y = (x - CX) / B, (y - sy) / B + 27  # his own units: the shoulders at 27
+    body = king.robe(b, X, Y, 0, 27, 90, L) | king.armour(b, X, Y, 0, 27, 90, L)
+    # The collar's and the plates' ivory and gold, in his own shadow but where the fire reaches.
+    lum = (b @ np.array([0.3, 0.59, 0.11]))[..., None]
+    up = np.clip((y - 130) / 200, 0, 1)[..., None]
+    b = np.where(body[..., None], (hexf('#1a0a1c') + lum * fire * (0.35 + 0.75 * up)), b)
+    rx, ry = 11.4 * S, 12.9 * S
     hd = king.Head(x, y, CX, hy, rx, ry)
     HX, HY, F = hd.X, hd.Y, hd.F
-    neck = (np.abs(HX) < 0.62) & (HY > 0.5) & (HY < 2)
-    b[neck] = hexf('#2e1618')
+    neck = (np.abs(HX) < 0.7) & (HY > 0.5) & (HY < 2.4)
+    b[neck] = hexf('#1c0a16')
     shape = (np.hypot(HX, (HY + 0.15) / 1.12) < 1) | ((np.abs(HX) < 0.82 - np.clip(HY - 0.35, 0, 9) * 0.55) & (HY > -0.2) & (HY < 1.0))
     ears = np.zeros((H, W), bool)
     for s in (-1, 1):
-        ears |= (np.hypot((HX - s * 1.0) / 0.15, (HY - 0.08) / 0.27) < 1) & ~shape
-    h = king.dome(HX, HY) + king.face(F, HY)
-    for fy in (-0.68, -0.54, -0.40):  # the forehead's lines
-        h -= 0.03 * np.exp(-((HY - fy - 0.04 * np.cos(F * 3)) / 0.022) ** 2) * (np.abs(F) < 0.55)
-    fill, back = king.lit(h, L, 9.0 * S)
-    ao = np.clip(1 + (h - blur(h, 12)) * 1.6, 0.6, 1.1)
-    skin = ramp(np.clip((0.05 + 0.6 * fill ** 1.6) * ao, 0, 1), king.SKIN) + L['rim'] * (0.4 * back ** 3)[..., None]
-    b[shape] = skin[shape]
-    b[ears] = ramp(np.full((H, W), 0.4), king.SKIN)[ears]
-    for s in (-1, 1):  # the eyes: a heavy lid over a pale iris, the gold pinprick burning in it
-        u, v = (s * F - 0.36) / 0.18, (HY - 0.05) / 0.09
-        lid = -0.75 + 0.55 * u ** 2 + 0.25 * u
-        ball = (v > lid) & (v < 1.1 - 1.1 * u ** 2) & (np.abs(u) < 1)
-        b[(np.abs(v - lid + 0.25) < 0.32) & (np.abs(u) < 1.15)] = hexf(king.SKIN[0])
-        b[ball] = hexf('#a89a92') * 0.8
-        r = np.hypot((F - s * 0.35) * rx, (HY - 0.045) * ry)
-        b[ball & (r < 5)] = hexf('#1a1016')
-        b[r < 1.9] = hexf(king.PINPRICK)
-        b += hexf('#ff9a40') * (0.22 * np.exp(-(r / 6) ** 2))[..., None]
-        # The brow: white hair, low over the inner corner (he frowns).
-        by = -0.17 - 0.05 * u + 0.05 * u ** 2
-        brow = (np.abs(HY - by) < 0.055 * (1.15 - 0.5 * np.abs(u))) & (np.abs(u) < 1.35)
-        b[brow] = ramp(0.55 + 0.3 * np.sin(F * 70 + HY * 40), king.BEARD)[brow]
-        hair = shape & (np.abs(F - s * 0.93) < 0.1) & (HY > -0.45) & (HY < 0.1)
-        b[hair] = ramp(0.42 + 0.2 * np.sin(F * 90 + HY * 7), king.BEARD)[hair]
-        b[np.hypot((F - s * 0.10) / 0.045, (HY - 0.415) / 0.025) < 1] = hexf(king.SKIN[0])
-    beard = king.beard(b, x, y, hd, L, length=2.9)
+        ears |= (np.hypot((HX - s * 0.99) / 0.13, (HY - 0.08) / 0.25) < 1) & ~shape
+    h = king.dome(HX, HY) + king.face(F, HY) * 1.25
+    for fy in (-0.62, -0.49, -0.37):  # the forehead's lines
+        h -= 0.022 * np.exp(-((HY - fy - 0.07 * np.cos(F * 4 + fy * 3)) / 0.028) ** 2) * np.clip(1.5 - np.abs(F) / 0.36, 0, 1)
+    fill, _ = king.lit(h, L, 9.0 * S)
+    side, _ = king.lit(h, dict(L, to=(-0.8, 0.1, 0.45)), 9.0 * S)
+    ao = np.clip(1 + (h - blur(h, 12)) * 2.2, 0.45, 1.15)
+    high = np.clip((HY + 1.45) / 1.35, 0.2, 1)  # the light dies towards the crown
+    t = (0.10 + 0.60 * fill ** 1.4 + 0.30 * side ** 2) * ao * high
+    socket = sum(np.exp(-((F - s * 0.35) / 0.21) ** 2 - ((HY - 0.0) / 0.15) ** 2) for s in (-1, 1))
+    t *= 1 - 0.92 * np.clip(socket, 0, 1)
+    flesh = ('#140816', '#4a1626', '#a83a34', '#f08458')
+    b[shape] = ramp(np.clip(t, 0, 1), flesh)[shape]
+    b[ears] = ramp(np.clip(0.16 + 0.3 * (HY - 0.0), 0, 1), flesh)[ears]
+    silver = ('#2a1826', '#6a4450', '#b08088', '#f4ccc0')
+    for s in (-1, 1):
+        u = (s * F - 0.36) / 0.18
+        r = np.hypot((F - s * 0.33) * rx, (HY - 0.045) * ry)
+        b += hexf('#ff7a30') * (0.45 * np.exp(-(r / 5) ** 2))[..., None]
+        b[r < 2.1] = hexf(king.PINPRICK)
+        # The brow: white hair, low over the inner corner (he frowns), lit from under.
+        by = -0.15 - 0.07 * u + 0.04 * u ** 2
+        brow = (np.abs(HY - by) < 0.058 * (1.15 - 0.5 * np.abs(u))) & (np.abs(u) < 1.35)
+        b[brow] = ramp(np.clip(0.52 + 0.14 * np.sin(F * 46 + s * HY * 60) * np.sin(F * 23) + 5 * (HY - by), 0, 1), silver)[brow]
+        hair = shape & (np.abs(F) > 0.86) & (s * F > 0) & (HY > -0.42) & (HY < 0.15)
+        b[hair] = ramp(0.28 + 0.16 * np.sin(F * 90 + HY * 7), silver)[hair]
+        b[np.hypot((F - s * 0.10) / 0.045, (HY - 0.415) / 0.025) < 1] = hexf(flesh[0])
+    beard = king.beard(b, x, y, hd, L, length=3.1)
+    # The beard in its own steps of silver, dark in the middle behind the marine's head.
+    lum = b @ np.array([0.3, 0.59, 0.11])
+    shade = 1.0 - 0.5 * np.exp(-((x - CX - 14) / 30) ** 2) * np.clip((y - 196) / 14, 0, 1)
+    lum = lum * 0.75 + 0.25 * blur(lum, 2)
+    b[beard] = ramp(np.clip(0.08 + 0.9 * lum * shade, 0, 1), silver)[beard]
+    lip = shape & ~beard & (HY > 0.5)
+    b[lip] = b[lip] * 0.55
     fig = body | neck | shape | ears | beard
-    for reach, k in ((2, 0.55), (4, 0.3)):  # the dusk behind rims him
-        out = edge(fig, 0, -1, reach) | edge(fig, 1, 0, reach) | edge(fig, -1, 0, reach)
-        out &= y < 330
-        b[out] = b[out] * (1 - k) + L['rim'] * k
-    # The air between: his contrast falls, more so towards the horizon.
-    for k in range(3):
-        b[..., k] = blur(b[..., k], 1)
-    sunk = np.clip(0.36 + 0.55 * np.clip((y - 215) / 190, 0, 1) ** 1.3, 0, 0.95)[..., None]
+    for reach, k in ((1, 0.55), (2, 0.3)):  # the dusk behind rims him, the crown least
+        out = edge(fig, 1, 0, reach) | edge(fig, -1, 0, reach) | edge(fig, 0, -1, reach)
+        a = (k * np.clip((y - 84) / 90, 0.12, 1) * (y < 360))[..., None]
+        b = np.where(out[..., None], b * (1 - a) + L['rim'] * a, b)
+    # The air between: his contrast falls, and his chest melts into the glow.
+    sunk = np.clip(0.20 + 0.66 * np.clip((y - 250) / 170, 0, 1) ** 1.2, 0, 0.92)[..., None]
     low = np.clip((y - 90) / 200, 0, 1)[..., None]
-    veil = c * 0.6 + (hexf('#4a1836') * (1 - low) + HAZE * low) * 0.4
+    veil = c * 0.6 + (hexf('#3a1230') * (1 - low) + HAZE * low) * 0.4
+    soft_ = np.stack([blur(b[..., k], 1) for k in range(3)], -1)
+    b = b * 0.6 + soft_ * 0.4
     f = blur(fig.astype(float), 1)[..., None]
     c[:] = c * (1 - f) + (b * (1 - sunk) + veil * sunk) * f
 
@@ -252,19 +251,84 @@ def ground(c, rnd):
     c[face] = ramp(np.clip(0.30 - 0.32 * dep + 0.06 * g, 0, 1), ('#050409', '#120c18', '#2c1c2a'))[face]
     edge_ = face & (y < near + 1)
     c[edge_] = hexf('#4a2a32')
-    for bx in (64, 78, 300, 662, 676, 902):  # bent reinforcing bars out of the break
-        ln = rnd.randint(9, 17)
-        for k in range(ln):
-            px, py = int(bx + k * 0.5 + (k / ln) ** 2 * 5), int(near[bx] + 3 + k * 0.7)
-            if 0 <= px < W - 1 and py < H:
-                c[py, px] = hexf('#6a3a34')
-                c[py, px + 1] = hexf('#1a0e16')
-    for _ in range(46):  # rubble, more of it at the sides
-        rx = int(np.clip(CX + rnd.choice((-1, 1)) * rnd.uniform(60, 480), 4, W - 8))
-        ry, s = rnd.uniform(BACK + 6, FRONT - 6), rnd.uniform(1.5, 5)
-        q = np.abs(x - rx) / s + np.abs(y - ry) / (s * 0.7) + 0.12 * ((x + y) % 2) < 1.2
-        c[q] = ramp(np.clip(0.42 - (y[q] - ry) / s * 0.42, 0, 1), slab)
-    return near
+
+
+def bar(c, pts, w=1.5):
+    """A reinforcing bar bent through pts, its lit side towards the dusk."""
+    y, x = grid(H, W)
+    P = np.array(pts, dtype=float)
+    t = np.linspace(0, len(P) - 1, 90)
+    k = np.clip(t.astype(int), 0, len(P) - 2)
+    f = (t - k)
+    f = f * f * (3 - 2 * f) * 0.4 + f * 0.6
+    q = P[k] * (1 - f)[:, None] + P[k + 1] * f[:, None]
+    d = np.min([np.hypot(x - a, y - b) for a, b in q], 0)
+    m = d < w
+    c[m] = hexf('#140a14')
+    lit = m & (~np.roll(m, 1 if P[:, 0].mean() > CX else -1, 1) | ~np.roll(m, 1, 0))
+    c[lit] = hexf('#d06a48')
+
+
+def stone(c, cx, cy, w, h, lean, rnd):
+    """A lump of broken concrete: a lit top facet, a dark face, a side in half light."""
+    y, x = grid(H, W)
+    a = np.radians(lean)
+    u, v = ((x - cx) * np.cos(a) + (y - cy) * np.sin(a)) / w, (-(x - cx) * np.sin(a) + (y - cy) * np.cos(a)) / h
+    n = noise(H, W, 90, rnd, 2) * 0.10
+    m = (np.abs(u + 0.12 * v) + n < 1) & (v + n > -1) & (v < 1.6) & (np.abs(u) + np.maximum(0, -v - 0.45) * 0.9 < 1.1)
+    top = m & (v + n < -0.45)
+    turned = m & ~top & (u * (1 if cx < CX else -1) > 0.45)  # the face towards the glow
+    c[m] = ramp(np.clip(0.42 - 0.25 * v + n, 0, 1), ('#07050c', '#1c121e', '#38222e'))[m]
+    c[turned] = ramp(np.clip(0.6 - 0.35 * v + n, 0, 1), ('#1a1018', '#4a2830', '#94503f'))[turned]
+    c[top] = ramp(np.clip(0.65 + n * 2, 0, 1), ('#5c3436', '#a85c48', '#f0a070'))[top]
+    selout(c, m, 0.15)
+
+
+def ruins(c, rnd):
+    """What is left of the parapet at both ends of the roof, its bars bent out of the break."""
+    y, x = grid(H, W)
+    for side, pts in ((-1, ((0, 414), (26, 411), (38, 423), (61, 420), (73, 436), (96, 439), (108, 452), (132, 455), (140, 470))),
+                      (1, ((960, 408), (934, 412), (922, 426), (897, 424), (886, 441), (862, 446), (850, 461), (838, 470)))):
+        pts = sorted(pts)
+        prof = np.interp(x[0], [p[0] for p in pts], [p[1] for p in pts], left=999 if side > 0 else pts[0][1], right=999 if side < 0 else pts[-1][1])
+        prof = prof + 1.5 * noise(1, W, 160, rnd, 2)[0]
+        m = (y > prof) & (y < 486)
+        g = noise(H, W, 60, rnd, 3)
+        c[m] = ramp(np.clip(0.62 - (y - prof) / 70 + 0.14 * g, 0, 1), ('#0a0812', '#22141f', '#4a2a32'))[m]
+        for k in (442, 460):  # the blocks' courses
+            c[m & (np.abs(y - k - side * 0.02 * (x - CX)) < 0.6)] *= 0.55
+        lit = m & (y < prof + 1.6)
+        c[lit] = c[lit] * 0.25 + hexf('#ff9a60') * 0.75
+        face = m & ~np.roll(m, side, 1)
+        c[face] = hexf('#d06a48')
+    bar(c, ((40, 424), (42, 404), (50, 390), (64, 384)))
+    bar(c, ((68, 432), (72, 414), (69, 400)))
+    bar(c, ((104, 450), (112, 432), (126, 425), (134, 429)))
+    bar(c, ((918, 426), (914, 402), (902, 388), (889, 388)))
+    bar(c, ((890, 436), (886, 418), (890, 404)))
+    bar(c, ((856, 455), (846, 440), (834, 437)))
+
+
+def ledge(c, rnd):
+    """The roof's near edge, in front of them all: broken into teeth, lumps of concrete on it, black
+    below for the prompt. The marine stands down in its break, so it hides his boots."""
+    y, x = grid(H, W)
+    pts = ((0, 484), (44, 480), (58, 491), (110, 488), (128, 497), (190, 494), (214, 499), (318, 498), (336, 492), (384, 490), (398, 499),
+           (452, 503), (520, 502), (560, 498), (574, 491), (628, 493), (640, 500), (742, 503), (820, 499), (836, 489), (896, 486), (908, 477), (960, 474))
+    prof = np.interp(x[0], [p[0] for p in pts], [p[1] for p in pts]) + 1.6 * noise(1, W, 120, rnd, 3)[0]
+    m = y >= prof
+    g = noise(H, W, 50, rnd, 3)
+    c[m] = ramp(np.clip(0.55 - (y - prof) / 34 + 0.10 * g, 0, 1), ('#050409', '#110b16', '#2a1a26', '#4a2a32'))[m]
+    lit = m & (y < prof + 1.3)
+    glow = 0.35 + 0.45 * np.exp(-((x - CX) / 330) ** 2)
+    k = (glow * lit)[..., None]
+    c[:] = c * (1 - k) + hexf('#ff9a60') * k
+    for cx, cy, w, h, lean in ((36, 474, 26, 12, -9), (150, 487, 17, 8, 12), (356, 487, 15, 7, -8), (410, 495, 9, 5, 14), (566, 493, 11, 6, -12),
+                               (603, 488, 17, 8, 7), (866, 480, 22, 10, 8), (932, 468, 28, 13, -6), (822, 494, 10, 5, -10), (196, 492, 8, 4, -14),
+                               (462, 505, 15, 8, 9), (490, 510, 11, 6, -10), (541, 505, 16, 9, -7)):
+        stone(c, cx, cy, w, h, lean, rnd)
+    bar(c, ((170, 492), (176, 476), (188, 468), (198, 470)))
+    return m
 
 
 def lin(a):
@@ -304,12 +368,14 @@ def hero(c, cover, name, x, foot, scale, lights, lift=1.0, dye=None, glow=None):
         col[cold] = col[cold] * 0.6 + np.array([0.24, 0.32, 0.55]) * 0.55
     body = np.zeros((H, W), bool)
     paste(c, body, col, m, X, Y)
+    row = c[0].copy()  # selout wraps: feet past the bottom edge would outline the top one
     selout(c, body, 0.18)
+    c[0] = row
     cover |= body
     return body, (X, Y)
 
 
-def cast(c, bodies, near):
+def cast(c, bodies):
     """Their shadows, thrown towards us by the light behind; the dark under their soles."""
     y, x = grid(H, W)
     s = np.zeros((H, W))
@@ -342,15 +408,17 @@ def streak(c, a, b, r, cols, reach, k):
 
 def claws(c, x0, y0, s):
     """The Hunter's two wrist blades past the capture's stubs, up from his raised fist: a dark back,
-    the steel's flat, the edge lit by the dusk."""
+    the steel's flat, the edge lit by the dusk. They curve in towards his head, no longer away from it
+    (the user, 2026-12-21: "la griffe du hunter doit être courbée dans l'autre sens"), the way the
+    model's own blades lean from this camera."""
     y, x = grid(H, W)
     every = np.zeros((H, W), bool)
     for rx, ry in CLAWS:
         px, py = x0 + rx * s, y0 + ry * s
         t = (py - y) / 40
-        u = x - px + 5 * t ** 2  # they curve in towards his head
+        u = x - px - 5 * t ** 2
         half = 2.3 * np.clip((1 - t) * 1.6, 0, 1)
-        m = (t > -0.12) & (t < 1) & (np.abs(u) < half)
+        m = (t > -0.12) & (t < 0.97) & (np.abs(u) < half)
         c[m] = ramp(np.clip(0.5 + u / 4.6, 0, 1), ('#2c3044', '#8a90a8', '#fff0dc'))[m]
         every |= m
     selout(c, every, 0.18)
@@ -380,6 +448,8 @@ def blue(f, m):
     r, g, b = f[..., 0], f[..., 1], f[..., 2]
     v = np.arange(f.shape[0])[:, None] / f.shape[0]
     plate = (r > g * 1.25) & (b > g * 0.72) & (v > 0.125)
+    head = (v < 0.135) & ~plate
+    out[head] = np.clip(f[head] * np.array([1.25, 1.16, 1.03]), 0, 1)  # his face lifted, to read at half size
     out[plate] = np.stack([g * 0.55, g * 0.62 + r * 0.16, r * 1.1], -1)[plate]
     return out
 
@@ -412,16 +482,16 @@ def title():
     rnd = random.Random(21)
     c = sky(rnd)
     moon(c, 806, 118, 40, rnd)
-    chain(c, 74, -14, 22, 222, 11, 0.8)
     towers(c, rnd)
     wreck(c, rnd)
     dictator(c)
-    near = ground(c, rnd)
+    ground(c, rnd)
+    ruins(c, rnd)
     cover = np.zeros((H, W), bool)
 
     def mix(**k):
         return {s: col * w for s, (col, w) in k.items()}
-    places = dict(hunter=(374, 473, 0.318), astro=(584, 474, 0.335), ninja=(270, 482, 0.335), xeno=(706, 491, 0.420), marine=(480, 489, 0.358))
+    places = dict(hunter=(382, 468, 0.312), astro=(628, 470, 0.330), ninja=(256, 485, 0.350), xeno=(754, 495, 0.440), marine=(492, 562, 0.435))
     # Soles first: the shadows lie on the slab before any figure stands on it.
     shapes = []
     for n, (x, foot, s) in places.items():
@@ -430,7 +500,7 @@ def title():
         body = np.zeros((H, W), bool)
         paste(np.zeros((H, W, 3)), body, np.zeros(m.shape + (3,)), m, round(x - m.shape[1] / 2), foot - h)
         shapes.append((body, foot))
-    cast(c, shapes, near)
+    cast(c, shapes)
 
     _, (qx, qy) = hero(c, cover, 'hunter', *places['hunter'], mix(right=(WARM, 0.75), back=(WARM, 0.35), front=(COOL, 0.16)))
     claws(c, qx, qy, places['hunter'][2])
@@ -448,12 +518,12 @@ def title():
     _, (mx, my) = hero(c, cover, 'marine', *places['marine'], mix(left=(WARM, 0.35), right=(WARM, 0.45), back=(WARM + 0.2, 0.4), front=(COOL + 0.25, 0.42)), dye=blue, glow=lambda f: (f[..., 0] > 0.8) & (f[..., 1] > 0.3) & (f[..., 2] < 0.45))
     y, x = grid(H, W)
     s = places['marine'][2]
-    d = np.hypot(x - mx - 280 * s, y - my - 251 * s)  # the rifle's muzzle, hot
-    c += hexf('#ff7a30') * (0.8 * np.exp(-(d / 9) ** 1.4))[..., None]
-    c[d < 3] = hexf('#fff2c8')
+    d = np.hypot(x - mx - 279 * s, y - my - 250 * s)  # the rifle's tip, warm: it does not fire
+    c += hexf('#ff7a30') * (0.35 * np.exp(-(d / 4) ** 2))[..., None]
+    ledge(c, rnd)
     embers(c, cover, rnd)
-    c *= (1 - 0.55 * np.clip((y - 492) / 34, 0, 1))[..., None]
-    return cut(np.clip(c, 0, 1), cover, BLADE + (king.PINPRICK, '#ffb060'))
+    c *= (1 - 0.6 * np.clip((y - 500) / 26, 0, 1))[..., None]
+    return cut(np.clip(c, 0, 1), cover, BLADE + (king.PINPRICK, '#ffb060', '#d89a70', '#f2c098'))
 
 
 def export(path):
@@ -480,6 +550,6 @@ if __name__ == '__main__':
     if sys.argv[1:] == ['--export']:
         export(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'demo', 'title', 'art.ts'))
     else:
-        out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REFS, 'title-art', 'title.png')
+        out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REFS, 'title-art', 'title-v2.png')
         title().save(out)
         print(out)

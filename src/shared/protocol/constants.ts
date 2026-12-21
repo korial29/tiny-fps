@@ -106,6 +106,8 @@
 
 export const MSG_INPUT = 1;
 export const MSG_SNAPSHOT = 2;
+/** Tactics' team frame, about twice a second (protocol/tactics.ts). */
+export const MSG_TACTICS = 3;
 
 export const INPUT_BYTES = 12;
 export const SNAP_HEAD = 5;

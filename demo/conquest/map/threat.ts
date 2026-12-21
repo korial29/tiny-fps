@@ -1,6 +1,6 @@
 // The defence waiting on the map: where its attack comes from, for the arrow shown before the
 // briefing. Pure: points and a colour. A counter-attack comes from the rival's nearest territory
-// next to the threatened one; a xenomorph raid or an uprising from the wild, as a raid replays.
+// next to the threatened one; a xeno raid or an uprising from the wild, as a raid replays.
 import {
   FACTION_COLOURS,
   FACTION_NAMES,

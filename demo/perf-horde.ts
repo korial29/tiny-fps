@@ -1,5 +1,5 @@
 // The perf page's survival room (perf.ts, ?mode=survival; scripts/perf/ --target crawler, zombie and
-// the runners they are measured against): the wave is as many xenomorphs as the spot holds, all of the
+// the runners they are measured against): the wave is as many xenos as the spot holds, all of the
 // kind it asks for, and no bot fights, so that nothing but the held runners changes between two runs.
 import type * as Crawlers from '../src/shared/survival/crawler/data';
 import type * as Latch from '../src/shared/survival/crawler/latch';
@@ -54,7 +54,7 @@ const still = (p: Player) => {
   p.bot!.think = () => ({ seq: 0, keys: 0, yaw: p.state.yaw, pitch: 0 });
 };
 
-/** The room's wave made of `runners`, a xenomorph bot each: the bots in, with their kinds, in order. */
+/** The room's wave made of `runners`, a xeno bot each: the bots in, with their kinds, in order. */
 export const muster = (room: Room, runners: readonly Runner[]): Player[] => {
   const horde = () => room.players().filter(p => p.bot && p.info.team === XENOS);
   // A zombie never leaves its wave: plain ones first (room/bots.ts muster()).

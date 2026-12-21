@@ -289,7 +289,7 @@ describe('the watch on the frontier', () => {
   });
 });
 
-describe('the xenomorphs of the raid', () => {
+describe('the xenos of the raid', () => {
   const NAME = 'briefing-raid';
   const swarm = ACTING[NAME].filter(a => a.run && a.who != 'banner');
 

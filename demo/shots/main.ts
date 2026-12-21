@@ -5,7 +5,7 @@
 //   cfg={...}   JSON: { map, role, body, color, set, w, h, move, kind }. `kind` (crawler, zombie)
 //               draws the runner as survival draws that kind (src/client/survival/crawler/);
 //               `latch` puts a crawler on his face from the reset, its lock running down; `feast`
-//               a xenomorph on him, a metre on his right: the first-person cameras then look as
+//               a xeno on him, a metre on his right: the first-person cameras then look as
 //               the victim's eyes do in a match (play/victim/). `role` puts one runner high over the map
 //               (as turntable.html); without it the map is drawn empty. `set` is PlayerState fields.
 //               `move` plays a pose-report move (src/client/pose/report/moves.ts) with the real

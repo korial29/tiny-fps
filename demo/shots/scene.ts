@@ -47,7 +47,7 @@ if (st.role === ROLE.HUNTER) {
   warmHunter();
 }
 
-/** The runner's kit: his class's, or a zombie's (the xenomorph's claws, as a match gives it). */
+/** The runner's kit: his class's, or a zombie's (the xeno's claws, as a match gives it). */
 export const kitOf = () =>
   cfg.kind === 'zombie' && zombieKit ? zombieKit(KITS[ROLE.XENO]) : KITS[st.role!];
 if (cfg.boss !== undefined) {

@@ -43,7 +43,7 @@ export type SeatOrder =
   | { kind: 'attack'; foe: number }
   /** Hold (H), stop (S), take cover (C), the next formation (F), the other stance (V). */
   | { kind: 'hold' | 'stop' | 'cover' | 'formation' | 'stance' }
-  /** Reinforce (R; `pad`: Shift with R, on the landing pad when this side holds it). */
+  /** Reinforce (R; `pad`: Shift with R, on a flank, A or C, this side holds: reinforce.ts landsAt()). */
   | { kind: 'buy'; pad?: boolean };
 
 /** A seat as `plan` sets it up, its hero not yet down. */

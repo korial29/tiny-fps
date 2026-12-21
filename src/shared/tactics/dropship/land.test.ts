@@ -8,17 +8,20 @@ import { tacticsFor } from '../buildings/site/brushes';
 import { MAX_SIZE } from '../data';
 import { DRY_BY } from './data';
 import { pointsOf } from '../points';
-import { BONUSES, landingOf } from '../reinforce';
+import { ROLES, landingOf } from '../reinforce';
 import { openAt } from '../zone';
 import { clearOf, dropLanding } from './land';
 
 describe('where the dropship sets down and lets its squad out', () => {
   const w = build(tacticsOf(MAPS.highline));
-  const pad = pointsOf('highline', w)[BONUSES.indexOf('pad')].at;
-  // Every drop point: each side's landing zone, and the pad (C) for whichever side holds it.
+  // Every drop point: each side's landing zone, and either flank (A, C) for whichever side holds
+  // it (the user's identical flanks, 2026-12-21).
+  const flanks = pointsOf('highline', w).flatMap((p, i) =>
+    ROLES[i] === 'flank' ? [[i, p.at] as const] : [],
+  );
   const drops = [0, 1].flatMap(team => [
     { team, spot: landingOf(w, team), name: `zone ${team}` },
-    { team, spot: pad, name: `pad ${team}` },
+    ...flanks.map(([i, spot]) => ({ team, spot, name: `flank ${'ABC'[i]} ${team}` })),
   ]);
 
   it.each(drops)(
@@ -62,10 +65,12 @@ describe('where the dropship sets down on Tranquility (lot 4, 2026-12-20)', () =
   ] as const;
   const drops = worlds.flatMap(([name, def]) => {
     const w = build(def);
-    const pad = pointsOf('tranquility', w)[BONUSES.indexOf('pad')].at;
+    const flanks = pointsOf('tranquility', w).flatMap((p, i) =>
+      ROLES[i] === 'flank' ? [[i, p.at] as const] : [],
+    );
     return [0, 1].flatMap(team => [
       { w, team, spot: landingOf(w, team), name: `${name} zone ${team}` },
-      { w, team, spot: pad, name: `${name} pad ${team}` },
+      ...flanks.map(([i, spot]) => ({ w, team, spot, name: `${name} flank ${'ABC'[i]} ${team}` })),
     ]);
   });
 

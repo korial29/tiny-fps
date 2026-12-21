@@ -99,10 +99,18 @@ export const NEAR_WIPE = 1;
 export const RESERVE = Math.max(...SQUAD_TYPES.map(t => Math.round(t.cost * REBUY_SHARE)));
 /**
  * The fog over the enemy's markers (lot 2): an enemy shows within FOG_R metres of a fighter of
- * ours, or in his line of sight up to SIGHT_R; the relay (A) shows them all. Seconds between two
- * looks.
+ * ours, or in his line of sight up to SIGHT_R. Seconds between two looks.
  */
 export const [FOG_R, SIGHT_R, FOG_EVERY] = [35, 120, 0.25];
+/**
+ * Identical flanks (the user, 2026-12-21, after AI-against-AI matches that blue won 35 of 48:
+ * A near red only lifted the fog, which the AI never reads, while C near blue landed its drops
+ * 47 m forward): each flank point, A and C alike, lends its holder a forward drop on it and a radar
+ * that shows every enemy up within RADAR_R metres of it, across the ground (no line of sight). The
+ * relay's old lift was the whole map; 40 m reads as the flank and its approaches, not the middle
+ * (B lies 56 m from either flank on Highline).
+ */
+export const RADAR_R = 40;
 /** Seconds a match lasts at most (the room's clock): the points end it first. */
 export const MATCH_TIME = 30 * 60;
 /**

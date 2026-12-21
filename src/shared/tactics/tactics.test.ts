@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import { Room } from '../room';
 import { join } from '../../../test/bot';
-import { BUDGET, DROP_DELAY, GENERATOR_CUT, TOP_UP } from './data';
+import { BUDGET, DROP_DELAY, GENERATOR_CUT, RADAR_R, TOP_UP } from './data';
 import type { Force } from './force';
 import { costOfForce, enemyForce, rebuyOf } from './force';
 import { landingOf } from './reinforce';
@@ -135,23 +135,36 @@ describe('the buildings’ bonuses', () => {
     Object.assign(t.points()[k], { owner: team, bar: team ? -1 : 1 });
   };
 
-  it('hides the enemy far from ours, and the relay (A) shows him', () => {
+  // The user's identical flanks (2026-12-21): A's radar and C's alike, RADAR_R round the flank.
+  it('hides the enemy far from ours, and a flank held shows him near it', () => {
     const { room, t } = setUp();
     const team = t.team();
     const foe = room.players().find(p => p.info.team !== team)!;
-    for (let k = 0; k < TICK_HZ; k++) {
+    const C = t.points()[2].at;
+    // On C, 150 m and more from our base: past our sight.
+    Object.assign(foe.state, { x: C[0], y: C[1], z: C[2] });
+    for (let k = 0; k < TICK_HZ / 2; k++) {
       room.tick();
     }
     expect(t.sees(team, foe.info.id)).toBe(false);
-    own(t, 0, team);
-    for (let k = 0; k < TICK_HZ; k++) {
+    own(t, 2, team);
+    for (let k = 0; k < TICK_HZ / 2; k++) {
       room.tick();
     }
     expect(t.sees(team, foe.info.id)).toBe(true);
     expect(t.sees(1 - team, room.players().find(p => p.info.team === team)!.info.id)).toBe(false);
+    for (const k of [0, 2]) {
+      const at = t.points()[k].at;
+      own(t, 0, -1);
+      own(t, 2, -1);
+      own(t, k, team);
+      expect(t.onRadar(team, [at[0] + RADAR_R - 1, at[1], at[2]])).toBe(true);
+      expect(t.onRadar(team, [at[0], at[1], at[2] + RADAR_R + 1])).toBe(false);
+      expect(t.onRadar(1 - team, at)).toBe(false);
+    }
   });
 
-  it('cuts the price with the generator (B), and lands on the pad (C) with Shift', () => {
+  it.each([0, 2])('cuts the price with the generator (B), and lands on flank %i with Shift', k => {
     const { room, t, sq } = setUp();
     for (const p of room.players().filter(q => sq.ids.slice(0, 2).includes(q.info.id))) {
       p.state.down = 120;
@@ -159,31 +172,34 @@ describe('the buildings’ bonuses', () => {
     room.tick();
     expect(t.priceOf(sq)).toBe(TOP_UP);
     own(t, 1, sq.team);
-    own(t, 2, sq.team);
+    own(t, k, sq.team);
     expect(t.priceOf(sq)).toBe(TOP_UP * (1 - GENERATOR_CUT));
     t.bank()[sq.team] = TOP_UP;
     expect(t.buy(sq, true)).toBe(true);
     expect(t.bank()[sq.team]).toBeCloseTo(TOP_UP * GENERATOR_CUT, 3);
-    expect(t.drops()[0].at).toEqual(t.points()[2].at);
+    expect(t.drops()[0].at).toEqual(t.points()[k].at);
   });
 });
 
 describe('the enemy commander’s reinforcements', () => {
-  it('buys its weakest squad back when it can pay, on the pad (C) when it holds it', () => {
-    const { room, t } = setUp();
-    const foe = t.squads().filter(s => s.team !== t.team());
-    for (const p of room.players().filter(q => foe[2].ids.includes(q.info.id))) {
-      p.state.down = 120;
-    }
-    Object.assign(t.points()[2], { owner: foe[2].team, bar: foe[2].team ? -1 : 1 });
-    t.bank()[foe[2].team] = rebuyOf(foe[2].type) + 5;
-    for (let k = 0; k < 5 * TICK_HZ; k++) {
-      room.tick();
-    }
-    expect(t.bought()[foe[2].team]).toBe(1);
-    expect(t.bank()[foe[2].team]).toBeLessThan(rebuyOf(foe[2].type));
-    expect(t.drops()[0]).toMatchObject({ n: foe[2].n, at: t.points()[2].at });
-  });
+  it.each([0, 2])(
+    'buys its weakest squad back when it can pay, on flank %i when it holds it',
+    k => {
+      const { room, t } = setUp();
+      const foe = t.squads().filter(s => s.team !== t.team());
+      for (const p of room.players().filter(q => foe[2].ids.includes(q.info.id))) {
+        p.state.down = 120;
+      }
+      Object.assign(t.points()[k], { owner: foe[2].team, bar: foe[2].team ? -1 : 1 });
+      t.bank()[foe[2].team] = rebuyOf(foe[2].type) + 5;
+      for (let k = 0; k < 5 * TICK_HZ; k++) {
+        room.tick();
+      }
+      expect(t.bought()[foe[2].team]).toBe(1);
+      expect(t.bank()[foe[2].team]).toBeLessThan(rebuyOf(foe[2].type));
+      expect(t.drops()[0]).toMatchObject({ n: foe[2].n, at: t.points()[k].at });
+    },
+  );
 });
 
 describe('the requisition’s forces', () => {

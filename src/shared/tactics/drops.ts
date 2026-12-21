@@ -54,8 +54,8 @@ export const createDrops = (o: {
     );
   /**
    * Buys `sq` its reinforcement when its side can pay: its fighters down land DROP_DELAY seconds
-   * on, at the landing pad with `pad` (or when nearer its goal) if its side holds it, else at the
-   * side's landing zone. Whether it was bought.
+   * on, at a flank its side holds (A or C) with `pad` or when nearer its goal, else at the side's
+   * landing zone (reinforce.ts landsAt()). Whether it was bought.
    */
   const buy = (sq: Squad, pad = false): boolean => {
     const cost = priceOf(sq);

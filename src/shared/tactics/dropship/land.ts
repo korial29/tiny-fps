@@ -6,6 +6,7 @@
 // nor a roof's edge, and the squad's line at the ramp's foot on walkable floor near its own, clear
 // of its footprint. On a map with a sea, all of it on dry ground (DRY_BY over the water). tactics.ts
 // land() puts the squad there; draw.ts the ship.
+import { ashore, navOf } from '../../nav';
 import type { Vec3 } from '../../nav';
 import { floorAt } from '../../physics/collision';
 import type { World } from '../../world';
@@ -68,6 +69,11 @@ const [GRID, FAR] = [1, 21];
 const [LIP_TO, OVER] = [1.0, 1.5];
 /** How far a fighter's place may sit off the ship's floor (the ramp's lip may come down a step). */
 const PLACE_TO = 1;
+/**
+ * Metres a place may lie off the nav's floor (ashore()): a drop on either flank (the user's
+ * identical flanks, 2026-12-21) set blue's squad down on Tranquility's A with a place 1.5 m off it.
+ */
+const NAV_TO = 0.5;
 
 export interface Landing {
   /** The ship's middle on the floor, and its yaw (0 faces -z). */
@@ -124,6 +130,12 @@ const tryLanding = (w: World, spot: Vec3, c: [number, number], yaw: number) => {
   return { at, yaw, bad, world };
 };
 
+/** Whether place `p` lies more than NAV_TO off the nav's walkable floor. */
+const offNav = (w: World, p: Vec3) => {
+  const on = ashore(navOf(w), w, p);
+  return !on || Math.hypot(on[0] - p[0], on[2] - p[2]) > NAV_TO;
+};
+
 /** The squad's places at the ramp's foot of a ship tried, abreast and facing it, and what fails. */
 const placesOf = (w: World, t: ReturnType<typeof tryLanding>) => {
   const [x, z] = t.world([0, FOOT_Z]);
@@ -134,6 +146,7 @@ const placesOf = (w: World, t: ReturnType<typeof tryLanding>) => {
     (p, k) =>
       !clearOf(t.at, t.yaw, p) ||
       Math.abs(p[1] - t.at[1]) > PLACE_TO ||
+      offNav(w, p) ||
       (w.def.water !== undefined && !(p[1] >= w.def.water + DRY_BY)) ||
       places.some((q, j) => j !== k && Math.hypot(p[0] - q[0], p[2] - q[2]) < 1),
   ).length;

@@ -3,7 +3,7 @@ import { Room } from '../room';
 import { DROP_DELAY, GENERATOR_CUT, INCOME_BASE, INCOME_POINT, TOP_UP } from './data';
 import { rebuyOf } from './force';
 import { pointsOf } from './points';
-import { costOf, dropOf, holds, incomeOf, landingOf, landsAt } from './reinforce';
+import { ROLES, costOf, dropOf, flanksOf, holds, incomeOf, landingOf, landsAt } from './reinforce';
 
 const world = () => new Room({ map: 'highline' }).world;
 
@@ -40,7 +40,7 @@ describe('reinforcements', () => {
     expect(d.due).toBe(600 + DROP_DELAY * 60);
   });
 
-  it('lays the two landing zones mirrored near each base, and takes the pad only to its holder', () => {
+  it('lays the two landing zones mirrored near each base', () => {
     const w = world();
     const [red, blue] = [landingOf(w, 0), landingOf(w, 1)];
     expect(red[0]).toBeCloseTo(blue[0], 1);
@@ -48,13 +48,49 @@ describe('reinforcements', () => {
     expect(
       Math.hypot(red[0] - w.def.teams[0].base[0], red[2] - w.def.teams[0].base[2]),
     ).toBeLessThan(10);
-    const points = pointsOf('highline', w);
-    const goal = points[2].at;
-    expect(landsAt(w, points, 0, goal, true)).toEqual(red);
-    points[2].owner = 0;
-    expect(landsAt(w, points, 0, goal, false)).toEqual(points[2].at);
-    expect(landsAt(w, points, 0, w.def.teams[0].base, false)).toEqual(red);
-    expect(landsAt(w, points, 0, w.def.teams[0].base, true)).toEqual(points[2].at);
-    expect(landsAt(w, points, 1, goal, true)).toEqual(blue);
+  });
+
+  // The user's identical flanks (2026-12-21): A and C lend the same, B the generator alone.
+  it('lends the same bonus from either flank, and none from a bare one', () => {
+    expect(ROLES).toEqual(['flank', 'centre', 'flank']);
+    for (const k of [0, 2]) {
+      const points = pointsOf('highline', world());
+      points[k].owner = 1;
+      expect(holds(points, 1, 'flank')).toBe(true);
+      expect(holds(points, 1, 'generator')).toBe(false);
+      expect(flanksOf(points, 1).map(p => p.at)).toEqual([points[k].at]);
+      expect(holds(points, 0, 'flank')).toBe(false);
+      points[k].bare = true;
+      expect(holds(points, 1, 'flank')).toBe(false);
+    }
+  });
+
+  it('lands on either flank its holder holds, mirrored for both sides', () => {
+    const w = world();
+    const [red, blue] = [landingOf(w, 0), landingOf(w, 1)];
+    const [A, B, C] = [0, 1, 2];
+    for (const [team, home, near, far] of [
+      [0, red, A, C],
+      [1, blue, C, A],
+    ] as const) {
+      const points = pointsOf('highline', w);
+      // None held: the landing zone, Shift or not.
+      expect(landsAt(w, points, team, points[B].at, true)).toEqual(home);
+      // Its own flank alone: there with Shift whatever the goal, and without it when nearer.
+      points[near].owner = team;
+      expect(landsAt(w, points, team, points[B].at, true)).toEqual(points[near].at);
+      expect(landsAt(w, points, team, points[B].at, false)).toEqual(points[near].at);
+      expect(landsAt(w, points, team, w.def.teams[team].base, false)).toEqual(home);
+      expect(landsAt(w, points, 1 - team, points[B].at, true)).toEqual(landingOf(w, 1 - team));
+      // The enemy's flank alone: the same.
+      points[near].owner = -1;
+      points[far].owner = team;
+      expect(landsAt(w, points, team, points[B].at, true)).toEqual(points[far].at);
+      expect(landsAt(w, points, team, w.def.teams[team].base, true)).toEqual(points[far].at);
+      // Both: the one nearer the goal; B, as near either, the one nearer home.
+      points[near].owner = team;
+      expect(landsAt(w, points, team, points[far].at, true)).toEqual(points[far].at);
+      expect(landsAt(w, points, team, points[B].at, true)).toEqual(points[near].at);
+    }
   });
 });

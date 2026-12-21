@@ -10,7 +10,7 @@ import type { Every } from '../types';
 import type { WorldDef } from '../world';
 import { tacticsOf } from './buildings/brushes';
 import { siteIn, tacticsFor } from './buildings/site/brushes';
-import { ALL, BUDGET, MATCH_TIME, SQUAD_TYPES, WIN_HOLD } from './data';
+import { ALL, BUDGET, FOE_BUDGET, MATCH_TIME, SQUAD_TYPES, WIN_HOLD } from './data';
 import type { Kinds } from './data';
 import type { Force, Shop } from './force';
 import { createEnd, endOf } from './result';
@@ -63,6 +63,11 @@ export interface TacticsOptions {
   enemy?: Army;
   /** The player starts holding the point nearest his landing zone; the enemy's budget +DEFEND_BONUS. */
   defend?: boolean;
+  /**
+   * The level played, 0 to 7 (Rules.botSkill): the enemy's fighters' aim and its share of its budget
+   * (data.ts FOE_BUDGET), the player's troops left as they are; 4, the full budget, when unset.
+   */
+  foeSkill?: number;
   /** The player's own body's rank (TacticsSetup.heroRank): his squad's kind's when unset. */
   heroRank?: number;
   /** Shows the readout of the view and the frame's draws (panels.ts createReadout()): on when unset. */
@@ -128,7 +133,11 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   const player = shopOf(o.player);
   const tactics = createTactics(room, map, seed, {
     mine: player,
-    foe: shopOf(o.enemy, o.defend ? 1 + DEFEND_BONUS : 1),
+    foe: shopOf(
+      o.enemy,
+      (o.defend ? 1 + DEFEND_BONUS : 1) * (o.foeSkill === undefined ? 1 : FOE_BUDGET[o.foeSkill]),
+    ),
+    ...(o.foeSkill === undefined ? {} : { foeSkill: o.foeSkill }),
     ...(o.enemy?.force ? { foeForce: o.enemy.force } : {}),
     ...(o.defend ? { defend: true } : {}),
     ...(o.heroRank === undefined ? {} : { heroRank: o.heroRank }),

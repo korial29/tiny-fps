@@ -154,6 +154,8 @@ describe('conquest offensive', () => {
     expect(a.player.kinds.every(k => k.role == ROLE.NINJA)).toBe(true);
     expect(a.enemy.kinds.every(k => k.role == ROLE.MARINE)).toBe(true);
     expect('defend' in a).toBe(false);
+    // The conquest's level (fighting()'s 1) is the rival's.
+    expect(a.foeSkill).toBe(1);
     expect([a.heroRank, a.readout]).toEqual([3, false]);
     expect(a.player.kinds[0].rank).toBe(SQUAD_RANK);
     expect(a.enemy.kinds[0].rank).toBe(ENEMY_RANKS[0]);

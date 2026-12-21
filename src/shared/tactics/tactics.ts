@@ -66,6 +66,8 @@ export interface TacticsSetup {
    * (the conquest's offensive, 2026-12-20): his squads' fighters keep their kinds' loadouts.
    */
   heroRank?: number;
+  /** The level the fighters of the side opposite the player's play at (0 to 7): the room's when unset. */
+  foeSkill?: number;
 }
 
 /**
@@ -253,6 +255,13 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     const first = plans.findIndex(p => p.kind === 'human');
     side = mine ?? Math.max(0, first);
     shops = [0, 1].map(t => (t === side ? (o.mine ?? SHOP) : (o.foe ?? SHOP)));
+    if (o.foeSkill !== undefined) {
+      for (const p of room.players()) {
+        if (p.bot && p.info.team !== side) {
+          p.bot = new Bot(p.info.id, o.foeSkill);
+        }
+      }
+    }
     forces = plans.map((p, t) => (p.kind === 'human' ? (p.force ?? DEFAULT_FORCE) : foeForce(t)));
     matches++;
     dress();

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { BUDGET, DEFAULT_FORCE, ENEMY_FORCES, MAX_SQUADS, RESERVE, SQUAD_TYPES } from './data';
 import {
+  BUDGET,
+  DEFAULT_FORCE,
+  ENEMY_FORCES,
+  MAX_SQUADS,
+  RESERVE,
+  SMALL_FORCES,
+  SQUAD_TYPES,
+} from './data';
+import {
+  SHOP,
   canAdd,
   costOfForce,
   enemyForce,
@@ -56,5 +65,12 @@ describe('the enemy commander’s force', () => {
     }
     expect(seen.size).toBe(ENEMY_FORCES.length);
     expect(ENEMY_FORCES.every(f => valid(f))).toBe(true);
+  });
+
+  it('picks a smaller force, still mixed, on a low level’s budget', () => {
+    const shop = { ...SHOP, budget: 210 };
+    const seen = new Set(Array.from({ length: 60 }, (_, seed) => enemyForce(seed, shop).join()));
+    expect(seen.size).toBe(SMALL_FORCES.length);
+    expect(SMALL_FORCES.every(f => valid(f, shop))).toBe(true);
   });
 });

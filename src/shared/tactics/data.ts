@@ -69,6 +69,19 @@ export const ENEMY_FORCES: readonly (readonly number[])[] = [
   [0, 1, 1, 0],
   [2, 1, 1],
 ];
+/** The forces it picks from when its budget pays for none of those (a low level's, FOE_BUDGET). */
+export const SMALL_FORCES: readonly (readonly number[])[] = [
+  [0, 1, 1],
+  [0, 0],
+  [2, 1],
+];
+/**
+ * The enemy's share of its budget by the level played (Rules.botSkill, 0 to 7; the user, 2026-12-21:
+ * the mode was hard to win, and played its bots at 4 whatever the level): 30 % less at 0
+ * ("Rooftop tourist"), 15 % at 2 ("Run and gun"), whole from 4 up. The player's own troops keep
+ * their level (heroes.ts SKILL).
+ */
+export const FOE_BUDGET: readonly number[] = [0.7, 0.78, 0.85, 0.93, 1, 1, 1, 1];
 /** Metres from a control point's middle that count as in it, and how far over or under. */
 export const [POINT_R, POINT_DY] = [5, 3];
 /** Seconds one side alone in a point takes from neutral to owning it (twice from the other side's). */

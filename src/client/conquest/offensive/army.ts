@@ -78,6 +78,8 @@ export const offensiveOf = (c: Conquest, rank: number) => {
     seed: Math.floor(hash(c.turn, c.seed, 0x0ff) * 2 ** 31),
     player: { kinds: armyOf(c.role, rank), budget: playerBudget(c, rank) },
     enemy: { kinds: armyOf(p.enemy!, ENEMY_RANKS[tierOf(c)]), budget: enemyBudget(c) },
+    // The conquest's level (the user, 2026-12-21): the rival's fighters and budget follow it.
+    foeSkill: c.skill,
     ...(p.kind == 'counter' ? { defend: true } : {}),
     // His own body as his profile arms him; the tactics' readout of draws is the page's alone.
     heroRank: rank,

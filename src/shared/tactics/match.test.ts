@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { END_SCREEN, TICK_HZ } from '../constants/core';
 import type { Every } from '../types';
 import { join } from '../../../test/bot';
+import { personaOf } from '../bot/persona';
+import type { Persona } from '../bot/types';
 import { WIN_HOLD } from './data';
 import { createMatch } from './match';
 import type { TacticsOptions } from './match';
@@ -62,6 +64,27 @@ describe('a mounted match', () => {
     }
     expect(m.tactics.result()?.winner).toBe(0);
     expect(ends).toHaveLength(1);
+  });
+
+  it('plays the enemy at the level given, in aim and points, the player’s troops untouched', () => {
+    const at = (foeSkill?: number) => {
+      const { m } = setUp({ side: 0, ...(foeSkill === undefined ? {} : { foeSkill }) });
+      // How fast each bot follows its aim: by the level alone (bot/persona.ts).
+      const bots = (team: number) =>
+        m.room
+          .players()
+          .filter(p => p.bot && p.info.team === team)
+          .map(p => (p.bot as unknown as { persona: Persona }).persona.track);
+      return { budget: m.tactics.shops().map(s => s.budget), bots };
+    };
+    expect(at().budget).toEqual([300, 300]);
+    expect(at(0).budget).toEqual([300, 210]);
+    expect(at(2).budget).toEqual([300, 255]);
+    expect(at(7).budget).toEqual([300, 300]);
+    const [easy, asBefore] = [at(0), at()];
+    expect(new Set(easy.bots(1))).toEqual(new Set([personaOf(0, 0).track]));
+    expect(easy.bots(0)).toEqual(asBefore.bots(0));
+    expect(new Set(asBefore.bots(1))).toEqual(new Set([personaOf(0, 4).track]));
   });
 
   it('tells a defeat as lost for the player', () => {

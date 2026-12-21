@@ -6,7 +6,7 @@ import { STORY_KEYS } from '../story/keys';
 import { loadStory } from '../story/load';
 import { createActors, firesAt, poseAt } from './actors';
 import type { Cel } from './actors';
-import { ACTING, LAYOUT_W, MOTION, MOTION_FPS } from './data';
+import { ACTING, ASH, LAYOUT_W, MOTION, MOTION_FPS } from './data';
 import { createMotion } from './motion';
 
 const NAME = 'briefing-assault';
@@ -17,7 +17,14 @@ const FLAGS = ['colours', 'banner'];
 const MINUTE = 60 * MOTION_FPS;
 
 /** Every briefing with figures. */
-const SCENES = [...BATTLES, 'briefing-uprising', 'briefing-raid', 'briefing-frontier'] as const;
+const SCENES = [
+  ...BATTLES,
+  'briefing-uprising',
+  'briefing-raid',
+  'briefing-frontier',
+  'victory-terran',
+  'victory-hyoko',
+] as const;
 /** A briefing with its figures, in `faction`'s colours against `rival`'s. */
 const load = async (
   faction: number = ROLE.MARINE,
@@ -72,12 +79,18 @@ describe('the figures of a story picture', () => {
       all.push(...f.poses, f.tracer, ...f.shots);
     }
     all.forEach(([x, y, cw, ch]) => open(x, y, cw, ch));
-    MOTION[name].forEach(r => open(r.x * k, r.y * k, r.w * k, r.h * k));
+    // Falling ash crosses the whole picture: a fleck a path may change, no more.
+    const falls = MOTION[name].filter(r => r.kind == 'fall');
+    const flecks = falls.reduce((s, r) => s + Math.round((r.w * k) / ASH.apart), 0);
+    MOTION[name]
+      .filter(r => r.kind != 'fall')
+      .forEach(r => open(r.x * k, r.y * k, r.w * k, r.h * k));
     expect(free.reduce((s, v) => s + v, 0)).toBeGreaterThan(free.length * 0.4);
     const frame = player(it);
     let strayed = 0;
     for (let n = 0; n < 10 * MOTION_FPS; n++) {
       const out = frame(n);
+      strayed = 0;
       for (let i = 0; i < free.length; i++) {
         if (
           free[i] &&
@@ -88,8 +101,8 @@ describe('the figures of a story picture', () => {
           strayed++;
         }
       }
+      expect(strayed).toBeLessThanOrEqual(flecks);
     }
-    expect(strayed).toBe(0);
   });
 
   it.each(SCENES)('leave nothing behind from frame to frame: %s', async scene => {
@@ -419,5 +432,61 @@ describe('the Krigare chief on the throne', () => {
     const apart = a.filter((p, n) => p != b[n]).length / MINUTE;
     expect(apart).toBeGreaterThan(0.25);
     expect(apart).toBeLessThan(0.75);
+  });
+});
+
+describe('the Terran triumph', () => {
+  const NAME = 'victory-terran';
+  const act = (who: string) => ACTING[NAME].find(a => a.who == who)!;
+
+  it('pumps the fist a pose at a time, with uneven holds, and lets the king breathe', () => {
+    for (const [who, count] of [
+      ['fist', 4],
+      ['king', 3],
+    ] as const) {
+      const { poses: order, frames } = act(who).play!;
+      expect(frames).toHaveLength(order.length);
+      const seen = Array.from({ length: MINUTE }, (_, n) => poseAt(act(who), n, count));
+      const steps = seen.slice(1).map((p, n) => Math.abs(p - seen[n]));
+      expect(Math.max(...steps)).toBe(1);
+      expect(new Set(seen).size).toBe(count);
+      const tops = frames.filter((_, k) => order[k] == 0);
+      expect(new Set(tops).size).toBe(tops.length);
+    }
+  });
+
+  it('keeps the rifle, the pole and the hand on it still', async () => {
+    const { figures } = (await load(ROLE.MARINE, undefined, NAME)).cels;
+    for (const [, y, , h] of figures.guard.poses) {
+      expect(y + h).toBeLessThanOrEqual(116 + 38); // his head and collar alone
+    }
+    for (const [x, , w] of figures.bearer.poses) {
+      expect(w ? x : 999).toBeGreaterThan(640); // right of the pole and his raised arm
+    }
+  });
+});
+
+describe('the Hyoko silence', () => {
+  const NAME = 'victory-hyoko';
+
+  it('breathes slowly and moves the blade now and then, nothing else', () => {
+    const [master, blade] = ACTING[NAME].map(a =>
+      Array.from({ length: MINUTE }, (_, n) => poseAt(a, n, 3)),
+    );
+    expect(ACTING[NAME].map(a => a.who)).toEqual(['master', 'blade']);
+    const breaths = master.slice(1).filter((p, n) => p > master[n]).length;
+    expect(60 / breaths).toBeGreaterThan(4.5);
+    expect(blade.filter(p => p == 0).length / MINUTE).toBeGreaterThan(0.6);
+    expect(MOTION[NAME].some(r => r.kind == 'crowd')).toBe(false);
+  });
+
+  it('keeps the breath above the belt and the blade’s swing off his other leg', async () => {
+    const { cels } = await load(ROLE.MARINE, undefined, NAME);
+    for (const [, y, , h] of cels.figures.master.poses) {
+      expect(y + h).toBeLessThanOrEqual(150);
+    }
+    for (const [x, , w] of cels.figures.blade.poses) {
+      expect(x + w).toBeLessThan(675); // his other leg stands still
+    }
   });
 });

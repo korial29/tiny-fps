@@ -122,6 +122,22 @@ Object.assign(PINS, {
   pump3: pump(21, 58, 89),
 });
 
+// The Terran victory's marines (animated, 2026-12-21), standing: the raised fist pumped, fist0 the top, and
+// the bearer's hand on the banner's pole, his elbow bent. The clavicle lifts with the arm as the
+// chief's: in pin banner the arm left the body at the neck, the pauldron hanging beside it.
+const fist = (clavicle: number, arm: number, bend: number): Partial<Record<number, Quat>> => ({
+  [J.CLAVICLE_R]: turns(['z', clavicle]),
+  [J.ARM_R]: turns(['z', arm], ['y', -60]),
+  [J.FOREARM_R]: turns(['x', bend], ['y', 60]),
+});
+Object.assign(PINS, {
+  fist0: fist(31, 124, 10),
+  fist1: fist(29, 110, 32),
+  fist2: fist(26, 94, 56),
+  fist3: fist(22, 78, 82),
+  bearer: fist(28, 92, 84),
+});
+
 /** The pin named `name`: the pose with its joints' rotations replaced. */
 export const pinOf = (name: string): ((pose: Pose) => Pose) => {
   const pin = PINS[name];

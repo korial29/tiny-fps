@@ -56,7 +56,7 @@ def own_kinds(rgbf, luma, us, v):
 
 def trace(c, cover, ref, x, y, h, flip=False, classify=own_kinds, materials=None, light=(480, 60), rim=0.7,
           front=0.75, sat=1.0, contrast=1.0, marks=(), fringe=None, far=0.0, haze=(0.3, 0.12, 0.1), tint=(1, 1, 1),
-          grow=0, breath=None):
+          grow=0, breath=None, tilt=None):
     """A figure traced from its capture (victory-art/<ref> or another folder of the refs) at h
     pixels high, its top left at (x, y). `classify` names each pixel's material: 'own' keeps the
     capture's colour (its saturation `sat`, its `contrast`), any other is shaded along its ramp in
@@ -65,15 +65,23 @@ def trace(c, cover, ref, x, y, h, flip=False, classify=own_kinds, materials=None
     side; its front, away from the light, is `front` as bright. `marks` as arena_hd.trace's (eyes).
     `far` sinks it into the `haze`; `tint` puts it in the scene's light.
     For the figures that move (actors.py): `grow` is figure()'s room round a pose, the box still at
-    (x, y); `breath`, a row of the capture, lets the breath out: all above it a pixel lower. Returns its mask on the canvas."""
+    (x, y); `breath`, a row of the figure, lets the breath out: all above it a pixel lower. Several rows as a tuple of
+    them, a pixel each, and the first column that moves: ((row, ...), column). `tilt`: a held thing moved, a function of the figure's colours, luma and mask. Returns its mask on the canvas."""
     rgbf, luma, m = figure(ref, h, flip, grow)
     if fringe:
         stray = fringe(rgbf, luma)
         for _ in range(2):
             m &= ~(stray & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)))
     if breath:
-        rgbf, luma, m = (np.concatenate((a[:1], a[:breath], a[breath + 1:])) for a in (rgbf, luma, m))
-        m[0] = False
+        rows, left = breath if isinstance(breath, tuple) else ((breath,), 0)
+        left += grow if left else 0
+        rgbf, luma, m = rgbf.copy(), luma.copy(), m.copy()
+        for row in rows:
+            for a in (rgbf, luma, m):
+                a[1:row + grow + 1, left:] = a[:row + grow, left:].copy()
+            m[0, left:] = False
+    if tilt:
+        rgbf, luma, m = tilt(rgbf.copy(), luma.copy(), m.copy())
     hh, ww = m.shape
     v, u = grid(hh, ww)
     x, y, hh, ww = x - grow, y - grow, hh - 2 * grow, ww - 2 * grow  # the figure's box, its room left out
@@ -162,17 +170,19 @@ def crowd(c, free, rnd, n, radius, fists=0.5):
         del state
 
 
-def flag(c, top, w, h, ramp_cols, wave=0.0, side=1, folds=3.0, light=1.0):
+def flag(c, top, w, h, ramp_cols, wave=0.0, side=1, folds=3.0, light=1.0, blown=0.0):
     """A cloth flying from a pole at `top` (x, y), `w` out towards `side` and `h` down, in `folds`
     waves that grow towards its free end: each fold's flank towards the light lit along its `ramp_cols`
     (dark to light; `light` scales it), the troughs dark, the lower edge in shade, the free end cut in a swallowtail.
+    `blown`: how much of a wave has run down it since the picture, 0 to 1, its hoist held (actors.py).
     Returns its mask."""
     y, x = grid(H, W)
     tx, ty = top
     t = (x - tx) * side / w  # 0 at the pole, 1 at the free end
     ph = t * folds * 2 * math.pi + wave
     amp = 3 + 9 * t
-    s = (y - ty - amp * np.sin(ph) - 10 * t) / (h * (1 - 0.18 * t))
+    held, ph = np.sin(ph), ph - 2 * math.pi * blown
+    s = (y - ty - amp * (held + (np.sin(ph) - held) * np.clip(t / 0.25, 0, 1)) - 10 * t) / (h * (1 - 0.18 * t))
     m = (t >= 0) & (t <= 1) & (s >= 0) & (s <= 1)
     m &= ~((t > 0.86) & (np.abs(s - 0.5) < (t - 0.86) * 2.2))  # the swallowtail
     slope = np.cos(ph)  # the fold's flank: towards the light where positive

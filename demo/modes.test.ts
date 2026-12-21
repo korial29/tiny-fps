@@ -1,5 +1,6 @@
 // Every game mode resolves to a name, the conquest's zone matches included: the title page's
 // sync() and the conquest briefing crashed on a mode with no card ('zone').
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MODES as ALL } from '../src/shared/mode';
 import { MODES, askedMode, landingOn, modeName, offered } from './modes';
@@ -58,6 +59,17 @@ describe('tactics on the title page', () => {
     for (const map of ['highline', 'tranquility', 'landfall', 'seraphfall']) {
       expect(landingOn('tactics', map)).toBe('tactics');
       expect(askedMode('tactics', map)).toBe('tactics');
+    }
+  });
+});
+
+describe('the settings form', () => {
+  // The form's game field is a set of radios (main.ts fields.game): a value with no radio of its own
+  // is not taken, and the landing's card played capture the flag (2026-12-21).
+  it('has a radio for the mode of every card', () => {
+    const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+    for (const m of MODES) {
+      expect(page).toContain(`<input type="radio" name="game" value="${m.key}" />`);
     }
   });
 });

@@ -10,9 +10,10 @@ import { palaceScreen } from '../palace/screens';
 import { sample } from '../sample';
 import { briefingScreen } from '../screens';
 import { factionKey } from '../start';
+import type { ADVICE } from '../story';
 import { clock, flush, frames, stand, stub, unstub } from './fake';
 import type { How } from './fake';
-import { sequence } from './reading';
+import { sequence, spokenBy } from './reading';
 
 beforeEach(stub);
 afterEach(unstub);
@@ -27,7 +28,7 @@ const fightOf = (p: Partial<Pending>, role: number = ROLE.MARINE, over: Partial<
 
 describe('what is read in a briefing', () => {
   const enemy = ROLE.HUNTER;
-  it.each<[string, Partial<Pending>]>([
+  it.each<[keyof typeof ADVICE, Partial<Pending>]>([
     ['neutral', { kind: 'attack' }],
     ['neutral', { kind: 'attack', mode: 'deathmatch' }],
     ['attack', { kind: 'attack', enemy }],
@@ -39,7 +40,9 @@ describe('what is read in a briefing', () => {
     ['assassination', { kind: 'attack', mode: 'assassination', enemy }],
     ['escort', { kind: 'uprising', mode: 'escort' }],
   ])('%s for %o', (line, p) => {
-    expect(readingsOf(fightOf(p))).toEqual([line]);
+    expect(FACTIONS.map(role => readingsOf(fightOf(p, role)))).toEqual(
+      FACTIONS.map(role => [spokenBy(factionKey(role), line)]),
+    );
   });
 
   it('is the faction’s own line before an offensive', () => {
@@ -54,10 +57,10 @@ describe('what is read in a briefing', () => {
       readingsOf(fightOf({}, ROLE.MARINE, { streak, broke })).slice(1);
     expect([at(1), at(2), at(4), at(5), at(0, 3), at(0, 2)]).toEqual([
       [],
-      ['streak-two'],
-      ['streak-three'],
-      ['streak-five'],
-      ['streak-broke'],
+      ['streak-two-terran'],
+      ['streak-three-terran'],
+      ['streak-five-terran'],
+      ['streak-broke-terran'],
       [],
     ]);
   });
@@ -117,7 +120,7 @@ describe('a briefing read', () => {
   it('reads beside the text when not asked for ahead, and stops at a line that is missing', async () => {
     const { sources, blip, shown } = await briefing({
       preload: false,
-      missing: id => id == 'streak-two',
+      missing: id => id == 'streak-two-terran',
     });
     await flush();
     expect(sources).toHaveLength(1);

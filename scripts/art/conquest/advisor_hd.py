@@ -171,16 +171,20 @@ def strands_shade(P, Q, n, seed):
     return f, jit
 
 
-def quantise_soft(canvas, soft, n=88, dither=0.7, soft_dither=0.25, keep=()):
+def quantise_soft(canvas, soft, n=88, dither=0.7, soft_dither=0.25, keep=(), palette=None):
     """realism.quantise with less dither where `soft` is (the faces): a skin's gradient stays in
-    its own colours instead of picking up the room's in a checker."""
+    its own colours instead of picking up the room's in a checker. `palette`: a finished
+    picture's colours, used as they are, so a retouch of one piece leaves every other pixel."""
     from PIL import Image
     from .realism import B4
     from scene import rgb
-    rgb8 = np.clip(canvas * 255 + 0.5, 0, 255).astype(np.uint8)
-    q = Image.fromarray(rgb8).quantize(colors=n - len(keep), method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-    pal = np.array(q.getpalette()[:3 * (n - len(keep))], dtype=float).reshape(-1, 3)
-    pal = np.unique(np.vstack([pal] + [np.array(rgb(c), dtype=float)[None] for c in keep]), axis=0)
+    if palette is None:
+        rgb8 = np.clip(canvas * 255 + 0.5, 0, 255).astype(np.uint8)
+        q = Image.fromarray(rgb8).quantize(colors=n - len(keep), method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        pal = np.array(q.getpalette()[:3 * (n - len(keep))], dtype=float).reshape(-1, 3)
+        pal = np.unique(np.vstack([pal] + [np.array(rgb(c), dtype=float)[None] for c in keep]), axis=0)
+    else:
+        pal = np.unique(np.array([rgb(c) for c in palette], dtype=float), axis=0)
     h, w, _ = canvas.shape
     y, x = grid(h, w)
     amount = np.where(soft, soft_dither, dither)[..., None]

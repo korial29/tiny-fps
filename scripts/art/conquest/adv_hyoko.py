@@ -1,14 +1,15 @@
 """The Hyoko advisor, realistic, at 960 x 360 (Claude on the user's delegation, 2026-12-20: the
 advisors redrawn like the intros; advisor_hd.py): the clan's weapon-master in the old chapel at
 night, traced from a capture of the ninja turned three quarters: her black hair in a topknot, her
-bare fist round the near roller of the clan's map brushed in ink on a scroll. A candle lights the
+bare hand flat on the near roller of the clan's map brushed in ink on a scroll. A candle lights the
 scroll and her face, the moon the paper screens behind her. The composition of the 480 x 180
 portrait, coordinates doubled.
 
 - The body is the game's ninja posed on the shots harness, the arm pinned (demo/shots-pins.ts,
   hyoko): reaching down to the scroll, the fist closed round its near roller (the user,
-  2026-12-16); the capture's hand, near the camera and oversized, is brought down to her size, as
-  the 480 x 180 portrait did (the user, 2026-12-16: it came out as big as her head).
+  2026-12-16). The capture's hand is a mitten, too big near the camera: it is taken out and her
+  bare hand modelled in its place, at her size and flat on the scroll, in adv_hyoko_hand.py (the user, 2026-12-21: "sa
+  main est très moche").
 - Her face is bare, so it reads (the faces must be human: eyes, lids, the nose's planes, lips):
   her lacquered half-mask is lowered round her throat, no longer over nose and mouth (Claude,
   2026-12-20). The game's ninja wears a hood; her head is painted at the capture's place and turn,
@@ -28,6 +29,7 @@ import numpy as np
 
 from .advisor_hd import H, W, blendm, dot, face_marks, glow, human_head, lit_trace, noise, normals, quantise_soft, \
     shade_head, strands_shade
+from .adv_hyoko_hand import hand
 from .dictator_hd import Head, ramp
 from .hyoko_hd import ICE_KEEP, MATERIALS, ninja_kinds
 from .realism import Picture, blur, grid, hexf, selout
@@ -48,10 +50,15 @@ IRIS = ('#140c0a', '#4a2e1e', '#8a5a36')  # dark brown eyes
 HAIR = ('#030308', '#0a0a14', '#161828', '#262c44', '#46567a', '#8aa4c8')
 LIGHT = dict(key=(-0.8, 0.3, 0.6), key_col=(1.0, 0.9, 0.78), amb=0.05, rim=(-1.0, -0.1, -0.15), rim_col=(1.0, 0.62, 0.3),
              cool=(1.0, -0.35, 0.05), cool_col=(0.32, 0.6, 0.85), rim_k=0.55, cool_k=0.55, oil=0.12, wrap=0.12)
-HEAD = (725, 79, 37.3, 54.2, -0.42, -0.05)  # the head's centre, half sizes, turn and tilt
+# Her head's centre, half sizes, turn and tilt. 6 to 7 % larger again (the user, 2026-12-21: "augmenter un
+# peu la taille de la tête aussi"; from 725, 79, 37.3, 54.2), the chin kept at its height over the
+# collar, so it grows up and sideways; at 8 % the crown touched the picture's top edge.
+HEAD = (725.4, 76.2, 39.8, 57.4, -0.42, -0.05)
 # The whole head 13 % larger, its chin kept where it was over the collar (the user, 2026-12-20:
 # "sa tete est un peu petite par rapport au corps"), the knot lowered to stay in the frame.
-KNOT_UP = 1.15
+# Then lower and further back on the skull, whole in the frame over the larger head (2026-12-21).
+KNOT_UP, KNOT_BACK = 1.05, 0.74
+MASK_X, MASK_HALF = 732.5, 29.8  # the lowered mask stays the collar's size, not the head's (2026-12-21)
 # Her face's proportions (the user, 2026-12-20: "affiner les proportions de son visage"): a fine
 # oval 12 % narrower than the round v3, a tapered jaw; the eyes on the head's middle line one eye
 # width apart (EYE_F) and 10 % larger, the mouth's corners under the pupils, the brow to the
@@ -60,6 +67,20 @@ EYE_F, EYE_W = 0.4, 0.4
 # Her lacquered half-mask: lowered round her throat so her face reads (Claude, 2026-12-20, asked of
 # the user), or up over her nose and mouth as in the 480 x 180 portrait when True.
 MASK_UP = False
+# The finished picture's 88 colours, frozen so the hand's redraw (2026-12-21) moves no pixel of
+# her face, her armour or the room: a new median cut shifted a third of the picture. Set to None
+# to cut a new palette when the whole scene is redrawn.
+COLOURS = (
+    '#050406', '#05060b', '#06060c', '#07080e', '#090707', '#0a0606', '#0a0806', '#0a090f', '#0a4f60', '#0b1019',
+    '#0c0908', '#0d0c0f', '#101621', '#101b29', '#111015', '#122130', '#132b3e', '#161828', '#163449', '#1a100e',
+    '#1a222e', '#1a2635', '#1a3c53', '#1a8ca4', '#1b1514', '#1d2c3d', '#1f465e', '#201c1f', '#211711', '#213444',
+    '#223f52', '#235169', '#244a60', '#262c44', '#271712', '#28556e', '#2b1e16', '#2c2b2f', '#2f1915', '#2f251e',
+    '#2f556a', '#2f6079', '#303e4c', '#304c5f', '#305b72', '#366278', '#37687f', '#381e17', '#3b6f86', '#3c1e1e',
+    '#3e261c', '#3e5564', '#44697b', '#44788e', '#46382e', '#46567a', '#492a1e', '#4b8398', '#4e7281', '#4fe6ff',
+    '#522a26', '#568b9e', '#593c29', '#68382e', '#6a2c2c', '#734b33', '#7e4838', '#828d83', '#8a3a3c', '#8a7156',
+    '#8aa4c8', '#94463e', '#945a44', '#aa6e52', '#b79773', '#b8645a', '#b8b396', '#c0605a', '#c08462', '#c8f8ff',
+    '#cfcbac', '#d49a76', '#d88a7a', '#e6b28e', '#f3d3a6', '#f4caa8', '#feefc3', '#fff8f0',
+)
 
 
 def bamboo(c, x, y):
@@ -434,8 +455,7 @@ def lowered_mask(c, hd):
     that sag towards the front, lit warm on the candle's side, the screens' cool on the other, its
     rolled upper edge catching the light, the clan's ice in a thin hem."""
     y, x = grid(H, W)
-    cx = hd.hx + 0.12 * hd.rx + 3
-    half = hd.rx * 0.8
+    cx, half = MASK_X, MASK_HALF
     u = (x - cx) / half
     base = FY + 124 - 6 * u ** 2  # it sits on the collar, lower in front
     tall = 15 - 3 * u ** 2
@@ -498,56 +518,18 @@ def ear(c, hd):
     return m
 
 
-def fist(c, body, back):
-    """Her bare fist round the near roller, the capture's hand brought down to her size about the
-    wrist: the four curled fingers stacked, each knuckle lit by the candle, a crease between them,
-    the thumb wrapped over the index."""
-    y, x = grid(H, W)
-    old = body & (x < FX + 104) & (y > FY + 244)
-    if not old.any():
-        return body
-    c[old] = back[old]
-    body = body & ~old
-    wx, wy = FX + 100, FY + 286  # the wrist
-    k = 0.66
-    sx, sy = wx + (x - wx) / k, wy + (y - wy) / k
-    inside = (sx >= 0) & (sx < W) & (sy >= 0) & (sy < H)
-    src = np.zeros((H, W), bool)
-    sxi, syi = np.clip(np.round(sx).astype(int), 0, W - 1), np.clip(np.round(sy).astype(int), 0, H - 1)
-    src[inside] = old[syi[inside], sxi[inside]]
-    new = src & (x < wx + 2)
-    ys = np.nonzero(new.any(1))[0]
-    y0, y1 = ys.min(), ys.max()
-    h = max(1, y1 - y0)
-    left = np.array([np.nonzero(new[r])[0].min() if new[r].any() else W for r in range(H)])
-    dl = x - left[:, None]
-    by = (y - y0 - 0.26 * h) / (0.74 * h) * 4 + dl * 0.02
-    f = by - np.floor(by)
-    s = 0.25 + 0.3 * np.sin(np.clip(f, 0, 1) * math.pi) + 0.42 * np.exp(-dl / 8) - 0.12 * (f > 0.78)
-    s = np.where(f < 0.15, 0.1, s)
-    ft = (y - y0) / (0.26 * h)
-    thumb = ft < 1
-    s = np.where(thumb, 0.3 + 0.45 * np.sin(np.clip(ft, 0, 1) * math.pi) + 0.2 * np.exp(-dl / 10), s)
-    s = np.where(thumb & (ft > 0.85), 0.1, s)
-    s = s - 0.2 * np.clip((x - wx + 14) / 14, 0, 1)  # the back of the hand into the cuff's shade
-    col = ramp(s, SKIN) * np.array(LIGHT['key_col'])
-    c[new] = col[new]
-    selout(c, new, 0.3)
-    return body | new
-
-
 def advisor_hyoko():
     c = chapel(random.Random(3))
     scroll(c)
     back = c.copy()
     y, x = grid(H, W)
     hd = Head(x, y, *HEAD)
-    knot = (hd.hx + 0.62 * hd.rx, hd.hy - KNOT_UP * hd.ry)
+    knot = (hd.hx + KNOT_BACK * hd.rx, hd.hy - KNOT_UP * hd.ry)
     tail = knot_and_tail(c, knot, hd)
     nk = neck(c, hd)  # behind the suit's collar
     cover = np.zeros((H, W), bool)
     body = master(c, cover)
-    body = fist(c, body, back)
+    body, grip = hand(c, body, back, SKIN, WARM, MOONC)
     cover_ = jaw_outline(hd)
     under_ = c.copy()
     head, n, _ = human_head(c, hd, LIGHT, SKIN, None, soft=0.5, relief=adult, own_shape=cover_ > 0.02)
@@ -565,7 +547,7 @@ def advisor_hyoko():
     c[rim_px] = (c * a_ + under_ * (1 - a_))[rim_px]
     ea = ear(c, hd)  # under the hair, which covers its top
     hair = tied_hair(c, hd, head, n, knot, ea)
-    face_marks(c, hd, LIGHT, SKIN, IRIS, HAIR[1], lash='#06040a', look=(-0.5, 1.0), eye_w=EYE_W, eye_h=0.058, squint=0.3,
+    face_marks(c, hd, LIGHT, SKIN, IRIS, HAIR[1], lash='#06040a', look=(-0.66, 1.0), eye_w=EYE_W, eye_h=0.058, squint=0.3,
                brow_arch=0.045, brow_thick=1.4, brow_k=0.75, frown=0.0, even=0.5, eye_f=EYE_F)
     collar = raised_mask(c, hd, head, n) if MASK_UP else lowered_mask(c, hd)
     jaw_line = nk & np.roll(head, 1, 0) & ~head
@@ -574,5 +556,5 @@ def advisor_hyoko():
     fig = body | tail | nk | head | hair | ea | collar
     selout(c, fig & ~body, 0.3)
     candle(c)
-    face = (head | nk) & ~hair
-    return Picture(quantise_soft(np.clip(c, 0, 1), face, soft_dither=0.45, keep=('#fff8f0',) + SKIN_STEPS + LIPS[1:] + LIP_TONES + ICE_KEEP + HAIR[2:]))
+    face = (head | nk) & ~hair | grip
+    return Picture(quantise_soft(np.clip(c, 0, 1), face, soft_dither=0.45, palette=COLOURS, keep=('#fff8f0',) + SKIN_STEPS + LIPS[1:] + LIP_TONES + ICE_KEEP + HAIR[2:]))

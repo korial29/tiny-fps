@@ -17,7 +17,7 @@ const FLAGS = ['colours', 'banner'];
 const MINUTE = 60 * MOTION_FPS;
 
 /** Every briefing with figures. */
-const SCENES = [...BATTLES, 'briefing-uprising', 'briefing-raid'] as const;
+const SCENES = [...BATTLES, 'briefing-uprising', 'briefing-raid', 'briefing-frontier'] as const;
 /** A briefing with its figures, in `faction`'s colours against `rival`'s. */
 const load = async (
   faction: number = ROLE.MARINE,
@@ -233,6 +233,45 @@ describe('the defenders behind the sandbags', () => {
       // The parapet starts at row 282: no shot flickers on it.
       const low = [...pixels].filter((ch, i) => ch != ' ' && y + Math.floor(i / cw) >= 282);
       expect(low.length).toBe(0);
+    }
+  });
+});
+
+describe('the watch on the frontier', () => {
+  const NAME = 'briefing-frontier';
+  const act = (who: string) => ACTING[NAME].find(a => a.who == who)!;
+
+  it('fires no shot', () => {
+    expect(ACTING[NAME].some(a => a.fire)).toBe(false);
+  });
+
+  it.each([
+    ['scout', 'second'],
+    ['west', 'east'],
+  ])('never moves %s and %s together, and holds each pose', (a, b) => {
+    const moves = [a, b].map(who => {
+      const p = Array.from({ length: MINUTE }, (_, n) => poseAt(act(who), n, 4));
+      return p.flatMap((v, n) => (n && v != p[n - 1] ? [n] : []));
+    });
+    for (const m of moves) {
+      expect(m.length).toBeGreaterThan(20);
+      expect(Math.min(...m.slice(1).map((n, i) => n - m[i]))).toBeGreaterThanOrEqual(4);
+    }
+    const gaps = moves[0].flatMap(n => moves[1].map(k => Math.abs(n - k)));
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4);
+  });
+
+  it('keeps everybody’s legs still', async () => {
+    const { figures } = (await load(ROLE.MARINE, undefined, NAME)).cels;
+    for (const [who, hips] of [
+      ['scout', 136 + 0.51 * 124],
+      ['second', 154 + 0.51 * 118],
+      ['west', 182 + 0.51 * 50],
+      ['east', 186 + 0.51 * 48],
+    ] as const) {
+      for (const [, y, , h] of figures[who].poses) {
+        expect(y + h).toBeLessThanOrEqual(Math.ceil(hips));
+      }
     }
   });
 });

@@ -57,7 +57,7 @@ BOOTS = 0.7  # and his boots' tops
 
 
 def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.6), dark=0.0, far=0.0, haze=(0.5, 0.4, 0.4),
-          face=True, rim_k=0.75, silhouette=False, crown=0.0, grow=0, kick=0, lean=0, gun=None, creases=()):
+          face=True, rim_k=0.75, silhouette=False, crown=0.0, grow=0, kick=0, lean=0, gun=None, creases=(), sway=None):
     """A marine traced from its capture (mode-art/`ref`) at h pixels high, its top left at (x, y):
     plates along `plates` (OURS or THEIRS as exact steps, else a blend), the black suit, steel, skin,
     the rifle's glow; lit from `key` (a point on the canvas): brighter on that side and on top, a rim
@@ -75,9 +75,11 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
     `gun`: the rifle's outline in shares of the capture, where its red sheen (its glow's) is steel and,
     outside it, the arms' white shine is plate; a dark line keeps the arm off it. `creases`: the lines, in the same shares, where one part of
     the arms passes over another, that the shine burns out of the capture.
+    `sway`: his upper body moved, for a capture cut close (realism.swayed).
     Returns his mask on the canvas."""
-    rgbf, luma, m = figure(ref if '/' in ref else 'mode-art/' + ref, h, flip, grow)  # a bare name: a mode picture's capture
     posed = grow > 0
+    grow = 6 if sway else grow
+    rgbf, luma, m = figure(ref if '/' in ref else 'mode-art/' + ref, h, flip, grow, sway)  # a bare name: a mode picture's capture
     if kick:
         if lean and not posed:  # room for him to move in, round a capture cut close
             grow = kick

@@ -193,6 +193,28 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
     { who: 'left', fire: { slot: 23, shots: 3, gap: 3, seed: 21 } },
     { who: 'right', fire: { slot: 29, shots: 3, gap: 2, seed: 22 } },
   ],
+  // A calm watch (the user, 2026-12-21): rifles that turn slowly from their pose 0 to 2 and back, a
+  // breath (the scouts' 3), long holds. Each pair shares one round, so its two never move together.
+  'briefing-frontier': [
+    { who: 'pennant', run: { rate: 5.3, from: 0 } },
+    { who: 'west', play: { poses: [0, 1, 0, 2, 0, 1, 0], frames: [30, 28, 23, 15, 24, 18, 12] } },
+    { who: 'east', play: { poses: [0, 2, 0, 1, 0, 2, 0], frames: [14, 30, 26, 38, 19, 18, 5] } },
+    { who: 'banner', run: { rate: 4.6, from: 0 } },
+    {
+      who: 'scout',
+      play: {
+        poses: [0, 1, 2, 1, 0, 3, 0, 1, 0, 3, 0],
+        frames: [21, 5, 31, 4, 13, 11, 17, 26, 9, 13, 18],
+      },
+    },
+    {
+      who: 'second',
+      play: {
+        poses: [0, 3, 0, 1, 2, 1, 2, 1, 0, 3, 0],
+        frames: [10, 20, 8, 8, 20, 14, 14, 18, 31, 13, 12],
+      },
+    },
+  ],
   'victory-krigare': [
     // The chief pumps his claw (the user, 2026-12-21): pose 0 is the top, 3 the lowest. Six
     // lifts in the round, two of them only a quick half pump after the one before (a double pump),

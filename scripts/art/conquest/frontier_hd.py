@@ -14,6 +14,7 @@ import random
 
 import numpy as np
 
+from .actors import STILL, Actor, cut_first
 from .brief_hd import finish
 from .brief_kit import FIRE, KHAKI, OURS
 from .field_hd import bloom, clouds, drone, flag, ridge, sky, smoke, sun, terrain, troop
@@ -35,6 +36,16 @@ STEEL = ('#1e1e28', '#4a4c58', '#7c7e8c', '#b4b6c2', '#e8eaf2')
 TENT = ('#2a2418', '#4c4230', '#786a48', '#a89868', '#d4c494')
 GOLD_ = '#efd68c'
 RIM = '#ffe0a0'
+
+
+# The figures in motion (the user, 2026-12-21; actors.py): a calm watch, nobody fires. Each pose of a
+# rifleman: how far his rifle, arms and head turn down (degrees), how far his reach stays out as he looks aside, and
+# how far a breath lifts him (realism.swayed); None is the picture's.
+SCOUT = (None, (2.4, 0.985, 0), (4.6, 0.96, 0.002), (-1.6, 1, 0.008))
+SENTRY = (None, (4.5, 0.97, 0), (-4, 0.93, 0.012))
+WAVES = 6  # a flag's poses, one wave down its cloth
+ACTORS = (Actor('pennant', WAVES, False), Actor('west', len(SENTRY), False), Actor('east', len(SENTRY), False),
+          Actor('banner', WAVES, False), Actor('scout', len(SCOUT), False), Actor('second', len(SCOUT), False))
 
 
 def lit(alb, k):
@@ -114,7 +125,7 @@ def stone(c, x0, y0, w):
     selout(c, m, 0.3)
 
 
-def camp(c, fixed, rnd, glows):
+def camp(c, fixed, rnd, glows, act):
     """The mercenaries' camp: tents over a wall of scrap sheets, a gate of two burnt truck halves, a
     watchtower of girders with its hut, searchlight and their flag; two of them on the wall walk,
     rifles over the sheets. The sun behind it on the right: right edges bright, faces in a warm
@@ -159,13 +170,17 @@ def camp(c, fixed, rnd, glows):
     ring = selout(c, tower | hut | roof | lamp, 0.3)
     fixed[ring] = -1
     flag(c, fixed, tx, 76, 44, 40, KHAKI[1:] + [GOLD_], side=-1, phase=1.0, wave=0.8, key=SUN, emblem=False,
-         pole=('#2a2a34', '#8a8c98', '#e0e2ea'))
-    coin = np.hypot(x - tx + 18, y - 44) < 4.5  # their coin on it
+         pole=('#2a2a34', '#8a8c98', '#e0e2ea'), blown=act.pose('pennant') / WAVES)
+    # Their coin on it, riding the cloth's wave (field_hd.flag's fold, 18 of its 40 px out).
+    fold = lambda blown: 0.8 * 4 * 0.7 * math.sin(0.45 * 5.2 + 1.0 - 2 * math.pi * blown)
+    cy = 44 + round(fold(act.pose('pennant') / WAVES) - fold(0))
+    coin = np.hypot(x - tx + 18, y - cy) < 4.5
     c[coin] = hexf(GOLD_)
-    c[coin & (np.hypot(x - tx + 18, y - 44) < 2)] = hexf('#a88440')
+    c[coin & (np.hypot(x - tx + 18, y - cy) < 2)] = hexf('#a88440')
     # Two of them on the wall walk, rifles up over the sheets, the sun on their right.
-    for ref, mx, my, h in (('aim_q', 476, 182, 50), ('aim_r', 820, 186, 48)):
-        troop(c, fixed, ref, mx, my, h, True, KHAKI, SUN, RIM, bounce=(0.38, 0.42, 0.62))
+    for who, ref, mx, my, h in (('west', 'aim_q', 476, 182, 50), ('east', 'aim_r', 820, 186, 48)):
+        troop(c, fixed, ref, mx, my, h, True, KHAKI, SUN, RIM, bounce=(0.38, 0.42, 0.62),
+              sway=SENTRY[act.pose(who)])
     # The wall of scrap sheets, each its own height, rust or steel, rivets, spikes on some.
     wall = np.zeros((H, W), bool)
     sx = 432
@@ -243,7 +258,14 @@ def rocks(c, fixed, rnd):
     return rock
 
 
-def briefing_frontier():
+def briefing_frontier(act=STILL):
+    """The picture; `act`: another moment of it (actors.py). Its palette is cut with our flag as first
+    painted: keeping its cloth clear round the emblem moves no pixel outside it."""
+    return cut_first(scene, act, lambda first: scene(first, clear=False))
+
+
+def scene(act, clear=True):
+    """The picture at the moment `act`; `clear`: our flag's cloth kept darker round its emblem."""
     rnd = random.Random(23)
     fixed = np.full((H, W), -1)
     glows = []
@@ -258,16 +280,20 @@ def briefing_frontier():
     for sx, sy, w in ((412, 300, 28), (796, 320, 40), (904, 280, 24), (500, 344, 32), (340, 232, 16), (880, 232, 16)):
         stone(c, sx, sy, w)
     smoke(c, rnd, [(548, 216, 14, -0.6, 120), (704, 216, 10, -0.6, 80)], (0.5, 0.42, 0.42), (0.85, 0.7, 0.58), alpha=0.7)
-    camp(c, fixed, rnd, glows)
+    camp(c, fixed, rnd, glows, act)
     barrier(c, fixed)
     rock = rocks(c, fixed, rnd)
     # Our banner on its stake in a cairn, the two scouts sizing the camp up, the sun on their fronts.
-    flag(c, fixed, 68, 244, 108, 72, OURS, side=1, phase=1.6, wave=0.9, key=SUN)
+    flag(c, fixed, 68, 244, 108, 72, OURS, side=1, phase=1.6, wave=0.9, key=SUN,
+         blown=act.pose('banner') / WAVES, clear=2.5 * clear)
     cairn = (np.abs(x - 68) < 9) & (y >= 238) & (y < 248)
     c[cairn] = lit(ramp(np.clip(0.4 + (x - 60) / 30, 0, 1), ROCK), 0.4)[cairn]
     c[cairn & (y < 240)] = hexf(ROCK[5])
-    for ref, sx, sy, h in (('aim_q', 128, 136, 124), ('aim_r', 196, 154, 118)):  # larger than the 480's, to read their faces
-        m = troop(c, fixed, ref, sx, sy, h, False, OURS, SUN, RIM, bounce=(0.38, 0.44, 0.7), rim_k=0.6)
+    for who, ref, sx, sy, h in (('scout', 'aim_q', 128, 136, 124), ('second', 'aim_r', 196, 154, 118)):  # larger than the 480's, to read their faces
+        man = lambda c, fixed, sway: troop(c, fixed, ref, sx, sy, h, False, OURS, SUN, RIM, bounce=(0.38, 0.44, 0.7),
+                                           rim_k=0.6, sway=sway)
+        m = man(c.copy(), fixed.copy(), None)  # the picture's pose casts the shadow, so the rocks stay still
+        man(c, fixed, SCOUT[act.pose(who)])
         shadow(c, m, np.nonzero(m)[0].max(), SUN, 0, strength=0.45, length=0.12, soft=2)
     rock([(108, H), (120, 248), (176, 236), (240, 244), (292, 260), (320, H)], 0.55)  # the ledge they stand behind
     smoke(c, rnd, [(360, 262, 16, 0.2, 40)], (0.55, 0.42, 0.32), (0.9, 0.74, 0.54), alpha=0.5)  # dust off the track
@@ -277,4 +303,4 @@ def briefing_frontier():
     c += np.where((fixed >= 0)[..., None], 0, sunlight)
     vig = 1 - 0.22 * ((x - W / 2) / (W / 2)) ** 2 - 0.12 * np.clip((y - 300) / 60, 0, 1)
     c *= np.where((fixed >= 0)[..., None], 1, vig[..., None])
-    return Picture(finish(np.clip(c, 0, 1), fixed, keep=(FIRE[5],)))
+    return Picture(finish(np.clip(c, 0, 1), fixed, keep=(FIRE[5],), look=act.look))

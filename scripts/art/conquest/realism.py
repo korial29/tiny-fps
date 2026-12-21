@@ -10,6 +10,7 @@ brought back to a pixel-art palette.
   their volume, each material (lacquer, steel, hide, cloth) its colour and its shine.
 - The end: at most PALETTE colours (the game codes a pixel as one of scene.KEYS' 90 characters),
   picked by median cut and laid with an ordered dither, so gradients stay pixel art."""
+import math
 import os
 
 import numpy as np
@@ -72,12 +73,39 @@ def beam_field(h, w, top, foot, w0, w1):
 GROW = 160  # figure()'s room round a pose's capture, in its pixels (conquest-art/run/cut.py's PAD)
 
 
-def figure(ref, h, flip=False, grow=0):
+def swayed(src, pitch, turn, rise):
+    """A rifleman's capture (facing right, RGBa) with GROW of room round it and his upper body moved
+    (the user, 2026-12-21: a watch that breathes): his head, arms and rifle turn as one round his
+    shoulders, `pitch` degrees down, his reach drawn in to `turn` of itself as he looks aside, and rise by `rise` of
+    his height; it fades out down his waist, so his hips and feet stay and nothing comes apart."""
+    a = np.asarray(src).astype(float)
+    bh, bw = a.shape[:2]
+    a = np.pad(a, ((GROW + 1, GROW + 1), (GROW + 1, GROW + 1), (0, 0)))
+    y, x = np.mgrid[0:bh + 2 * GROW, 0:bw + 2 * GROW].astype(float)
+    x, y = x - GROW, y - GROW
+    px, py, r = 0.14 * bh, 0.2 * bh, math.radians(pitch)
+    k = np.clip((0.45 - y / bh) / 0.13, 0, 1)
+    k = k * k * (3 - 2 * k)
+    dx, dy = x - px, y + rise * bh - py  # where each pixel comes from
+    fx, fy = (dx * math.cos(r) + dy * math.sin(r)), dy * math.cos(r) - dx * math.sin(r)
+    fx = np.where(fx > 0, fx / turn, fx)
+    sx, sy = x + k * (px + fx - x) + GROW + 1, y + k * (py + fy - y) + GROW + 1
+    sx, sy = np.clip(sx, 0, a.shape[1] - 2), np.clip(sy, 0, a.shape[0] - 2)
+    ix, iy = sx.astype(int), sy.astype(int)
+    tx, ty = (sx - ix)[..., None], (sy - iy)[..., None]
+    out = (a[iy, ix] * (1 - tx) + a[iy, ix + 1] * tx) * (1 - ty) + (a[iy + 1, ix] * (1 - tx) + a[iy + 1, ix + 1] * tx) * ty
+    return Image.frombytes('RGBa', (out.shape[1], out.shape[0]), np.round(out).astype('uint8').tobytes())
+
+
+def figure(ref, h, flip=False, grow=0, sway=None):
     """A capture scaled to h pixels high (premultiplied, so its edge does not bleed): its colours
     (0..1), its luma and its mask. `grow`: the capture has GROW of its own pixels of room on each side
     (a pose whose limbs leave the box of the picture's own, actors.py); h is still the box's height
-    without it, and `grow` pixels of that room are kept round the figure, on the same pixel grid."""
+    without it, and `grow` pixels of that room are kept round the figure, on the same pixel grid.
+    `sway`: swayed()'s move, for a capture cut close; it makes the room."""
     src = Image.open(os.path.join(REFS, ref + '.png'))
+    if sway:
+        src = swayed(src.convert('RGBa'), *sway)
     if grow:
         bw, bh = src.width - 2 * GROW, src.height - 2 * GROW
         w = round(bw * h / bh)

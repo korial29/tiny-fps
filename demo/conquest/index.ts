@@ -494,7 +494,7 @@ export const createConquest = (page: Page) => {
       push(
         want == 'defence'
           ? 'map'
-          : want == 'offensive' || want == 'uprising' || want == 'raid'
+          : want == 'offensive' || want == 'uprising' || want == 'raid' || want == 'frontier'
             ? 'briefing'
             : want,
       );

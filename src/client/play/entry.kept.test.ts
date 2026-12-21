@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 /** The pause menu's Character once the roster of an unranked room mounted its scene. */
-const character = async (ranked: boolean) => {
+const character = (ranked: boolean) => {
   game = tinyFps(box, { name: 'Ann', socket: sock, mode: 'ctf', ranked });
   sock.onmessage!({ data: JSON.stringify({ t: 'roster', you: 0, mode: 'ctf', players: [] }) });
   return vi.waitFor(() => {

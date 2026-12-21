@@ -11,7 +11,7 @@ const GAP = 10;
 
 /** Shows the card of `part` (none: hidden), left of the sidebar's parts, over the command bar's. */
 export const showTip = (part: Element | undefined): void => {
-  const card = document.getElementById('tip');
+  const card = document.getElementById('rts-tip');
   if (!card) {
     return;
   }
@@ -28,11 +28,11 @@ export const showTip = (part: Element | undefined): void => {
   }
   const r = part.getBoundingClientRect();
   const c = card.getBoundingClientRect();
-  const beside = !!part.closest('#side');
+  const beside = !!part.closest('#rts-side');
   const x = beside
-    ? part.closest('#side')!.getBoundingClientRect().left - c.width - GAP
+    ? part.closest('#rts-side')!.getBoundingClientRect().left - c.width - GAP
     : r.left + r.width / 2 - c.width / 2;
-  const y = beside ? r.top : part.closest('#bar')!.getBoundingClientRect().top - c.height - GAP;
+  const y = beside ? r.top : part.closest('#rts-bar')!.getBoundingClientRect().top - c.height - GAP;
   card.style.left = `${Math.max(4, x)}px`;
   card.style.top = `${Math.max(4, Math.min(innerHeight - c.height - 4, y))}px`;
 };

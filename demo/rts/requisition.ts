@@ -18,28 +18,28 @@ import type { Force, Shop } from '../../src/shared/tactics/force';
 
 const COLOUR = '#f2c94c';
 const STYLE = `
-#req { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+#rts-req { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
   background: #0a0b0fa0; font: 12px/1.4 monospace; color: #e8e4da; user-select: none; }
-#req[hidden] { display: none; }
-#req .box { width: 640px; max-width: 94vw; padding: 14px 18px 16px; background: #14161cf0; border: 1px solid #3a3d48; }
-#req h1 { margin: 0 0 2px; font-size: 16px; letter-spacing: 2px; color: ${COLOUR}; }
-#req .sub { color: #9a968c; margin-bottom: 10px; }
-#req .points { margin: 8px 0; font-size: 13px; }
-#req .points b { color: ${COLOUR}; }
-#req .row { display: flex; gap: 8px; margin-bottom: 8px; }
-#req .card, #req .slot { flex: 1; padding: 6px 8px; border: 1px solid #3a3d48; background: #1b1e26; cursor: pointer; }
-#req .card:hover:not(.off), #req .slot.full:hover { border-color: ${COLOUR}; }
-#req .card.off { opacity: 0.4; cursor: not-allowed; }
-#req .card b, #req .slot b { color: #fff; }
-#req .card .cost { float: right; color: ${COLOUR}; }
-#req .card small, #req .slot small { display: block; color: #9a968c; font-size: 10px; margin-top: 2px; }
-#req .slot { text-align: center; min-height: 34px; cursor: default; border-style: dashed; color: #6b6e78; }
-#req .slot.full { cursor: pointer; border-style: solid; text-align: left; color: #e8e4da; }
-#req .warn { color: #ff9d5c; }
-#req .go { display: block; margin: 12px 0 0 auto; padding: 6px 22px; font: 13px monospace; color: #14161c; background: ${COLOUR};
+#rts-req[hidden] { display: none; }
+#rts-req .box { width: 640px; max-width: 94vw; padding: 14px 18px 16px; background: #14161cf0; border: 1px solid #3a3d48; }
+#rts-req h1 { margin: 0 0 2px; font-size: 16px; letter-spacing: 2px; color: ${COLOUR}; }
+#rts-req .sub { color: #9a968c; margin-bottom: 10px; }
+#rts-req .points { margin: 8px 0; font-size: 13px; }
+#rts-req .points b { color: ${COLOUR}; }
+#rts-req .row { display: flex; gap: 8px; margin-bottom: 8px; }
+#rts-req .card, #rts-req .slot { flex: 1; padding: 6px 8px; border: 1px solid #3a3d48; background: #1b1e26; cursor: pointer; }
+#rts-req .card:hover:not(.off), #rts-req .slot.full:hover { border-color: ${COLOUR}; }
+#rts-req .card.off { opacity: 0.4; cursor: not-allowed; }
+#rts-req .card b, #rts-req .slot b { color: #fff; }
+#rts-req .card .cost { float: right; color: ${COLOUR}; }
+#rts-req .card small, #rts-req .slot small { display: block; color: #9a968c; font-size: 10px; margin-top: 2px; }
+#rts-req .slot { text-align: center; min-height: 34px; cursor: default; border-style: dashed; color: #6b6e78; }
+#rts-req .slot.full { cursor: pointer; border-style: solid; text-align: left; color: #e8e4da; }
+#rts-req .warn { color: #ff9d5c; }
+#rts-req .go { display: block; margin: 12px 0 0 auto; padding: 6px 22px; font: 13px monospace; color: #14161c; background: ${COLOUR};
   border: 0; cursor: pointer; }
-#req .go:disabled { background: #3a3d48; color: #6b6e78; cursor: not-allowed; }
-#req .keys { margin-top: 8px; color: #9a968c; font-size: 10px; }
+#rts-req .go:disabled { background: #3a3d48; color: #6b6e78; cursor: not-allowed; }
+#rts-req .keys { margin-top: 8px; color: #9a968c; font-size: 10px; }
 `;
 
 /**
@@ -102,7 +102,7 @@ export const createRequisition = (o: {
   const style = document.createElement('style');
   style.textContent = STYLE;
   const el = document.createElement('div');
-  el.id = 'req';
+  el.id = 'rts-req';
   el.hidden = true;
   (o.host ?? document.body).append(style, el);
   signal?.addEventListener('abort', () => (style.remove(), el.remove()));

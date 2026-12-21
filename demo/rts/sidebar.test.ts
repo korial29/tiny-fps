@@ -109,11 +109,11 @@ describe('a click on the sidebar', () => {
       );
     }
     document.body.innerHTML =
-      '<div class="rts-page"><div id="side"><canvas id="radar"></canvas><div></div><div></div></div><div id="bar"></div><div id="tip" hidden></div></div>';
-    const root = document.querySelector<HTMLElement>('#side')!;
+      '<div class="rts-page"><div id="rts-side"><canvas id="rts-radar"></canvas><div></div><div></div></div><div id="rts-bar"></div><div id="rts-tip" hidden></div></div>';
+    const root = document.querySelector<HTMLElement>('#rts-side')!;
     const [build, squads] = root.querySelectorAll('div');
     const held = { team: 0, n: 0, command: { kind: 'hold' } } as unknown as Squad;
-    const bar = document.querySelector<HTMLElement>('#bar')!;
+    const bar = document.querySelector<HTMLElement>('#rts-bar')!;
     const draw = createSidebar({ root, build, squads, bar }, () => undefined);
     // The command bar shows with a squad selected only.
     draw(shown(90));
@@ -121,12 +121,12 @@ describe('a click on the sidebar', () => {
     draw({ ...shown(90), selected: [held] });
     expect(bar.hidden).toBe(false);
     rects({
-      '#side': [800, 0, 200, 700],
-      '#radar': [800, 0, 200, 100],
+      '#rts-side': [800, 0, 200, 700],
+      '#rts-radar': [800, 0, 200, 100],
       '[data-recruit="1"]': [900, 200, 50, 50],
       '[data-squad="0"]': [800, 300, 200, 40],
       '[data-buy="0"]': [950, 300, 50, 20],
-      '#bar': [0, 600, 800, 100],
+      '#rts-bar': [0, 600, 800, 100],
       '[data-cmd="circle"]': [300, 620, 50, 50],
     });
     const sent: TacticsText[] = [];
@@ -173,10 +173,10 @@ describe('a click on the sidebar', () => {
     expect(sent).toHaveLength(3);
     // What a part is comes on hover.
     hoverAt(310, 630);
-    expect(document.querySelector<HTMLElement>('#tip')!.hidden).toBe(false);
-    expect(document.querySelector('#tip strong')!.textContent).toBe('circle');
+    expect(document.querySelector<HTMLElement>('#rts-tip')!.hidden).toBe(false);
+    expect(document.querySelector('#rts-tip strong')!.textContent).toBe('circle');
     hoverAt(400, 300);
-    expect(document.querySelector<HTMLElement>('#tip')!.hidden).toBe(true);
+    expect(document.querySelector<HTMLElement>('#rts-tip')!.hidden).toBe(true);
     // The command bar gives the selected squad its order.
     click(310, 630);
     expect(sent.at(-1)).toEqual({ t: 'order', squads: [0], kind: 'formation', arg: 'circle' });

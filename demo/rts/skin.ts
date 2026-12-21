@@ -25,8 +25,8 @@ const METAL =
   'repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px), linear-gradient(160deg, #474d5b, #2b2f39 45%, #23262f)';
 
 export const SKIN = `
-#side,
-#bar {
+#rts-side,
+#rts-bar {
   position: fixed;
   /* Under the markers' canvas, where our cursor is drawn. */
   z-index: 4;
@@ -36,7 +36,7 @@ export const SKIN = `
   background: ${RIVETS}, ${METAL};
   pointer-events: none;
 }
-#side {
+#rts-side {
   right: 0;
   top: 0;
   bottom: 0;
@@ -46,12 +46,12 @@ export const SKIN = `
   border-left: 3px solid var(--team, #f2c94c);
   box-shadow: ${RAISED}, -4px 0 12px #0009;
 }
-#side[hidden],
-#bar[hidden],
-#tip[hidden] {
+#rts-side[hidden],
+#rts-bar[hidden],
+#rts-tip[hidden] {
   display: none !important;
 }
-#bar {
+#rts-bar {
   left: calc(50% - ${SIDEBAR_W / 2}px);
   bottom: 14px;
   transform: translateX(-50%);
@@ -61,7 +61,7 @@ export const SKIN = `
   border-top: 3px solid var(--team, #f2c94c);
   box-shadow: ${RAISED}, 0 4px 14px #000b;
 }
-#side h2 {
+#rts-side h2 {
   margin: 0;
   font-size: 11px;
   line-height: 16px;
@@ -71,32 +71,32 @@ export const SKIN = `
   text-shadow: 0 1px 0 #000;
   white-space: nowrap;
 }
-#side h2 {
+#rts-side h2 {
   margin: 11px 0 5px;
   padding: 2px 7px;
   background: linear-gradient(90deg, #14161c, #14161c66);
   border-left: 3px solid #f2c94c;
 }
-#side small {
+#rts-side small {
   font-size: 12px;
   color: #b4b0a4;
 }
-#side .well {
+#rts-side .well {
   padding: 3px;
   background: #07080b;
   box-shadow: ${SUNK};
 }
-#radar {
+#rts-radar {
   display: block;
   width: ${RADAR_W}px;
   height: ${RADAR_H}px;
   margin: 0 auto;
 }
 /* The glass over the radar: its lines and its glow. */
-#side .glass {
+#rts-side .glass {
   position: relative;
 }
-#side .glass::after {
+#rts-side .glass::after {
   content: '';
   position: absolute;
   inset: 3px;
@@ -105,7 +105,7 @@ export const SKIN = `
     radial-gradient(circle, #0000 60%, #0008);
   box-shadow: inset 0 0 14px #5fd0a033;
 }
-#side .points {
+#rts-side .points {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -114,16 +114,16 @@ export const SKIN = `
   background: #07080b;
   box-shadow: ${SUNK};
 }
-#side .points b {
+#rts-side .points b {
   font-size: 22px;
   color: #f2c94c;
   text-shadow: 0 0 8px #f2c94c66;
 }
-#side .cards {
+#rts-side .cards {
   display: flex;
   gap: 6px;
 }
-#side .card {
+#rts-side .card {
   flex: 1;
   box-sizing: border-box;
   padding: 5px 5px 6px;
@@ -131,7 +131,7 @@ export const SKIN = `
   background: linear-gradient(#3a3f4c, #262a33);
   box-shadow: ${RAISED};
 }
-#side .card img {
+#rts-side .card img {
   display: block;
   width: 80px;
   height: 80px;
@@ -140,44 +140,44 @@ export const SKIN = `
   outline: 1px solid #07080b;
   filter: grayscale(0.8) brightness(0.6);
 }
-#side .card.can img {
+#rts-side .card.can img {
   filter: none;
 }
-#side .card.can {
+#rts-side .card.can {
   background: linear-gradient(#5d5127, #332d1a);
   box-shadow:
     ${RAISED},
     0 0 0 1px #f2c94c;
 }
-#side .card.full {
+#rts-side .card.full {
   opacity: 0.5;
 }
-#side .card strong {
+#rts-side .card strong {
   font-size: 16px;
   line-height: 22px;
 }
-#side .card.can strong {
+#rts-side .card.can strong {
   color: #f2c94c;
 }
-#side .bar {
+#rts-side .bar {
   display: block;
   height: 4px;
   margin-top: 2px;
   background: #07080b;
 }
-#side .bar i {
+#rts-side .bar i {
   display: block;
   height: 100%;
   background: linear-gradient(#ffe08a, #c99a1e);
 }
-#side .squads {
+#rts-side .squads {
   display: flex;
   gap: 5px;
 }
-#side .squads > div {
+#rts-side .squads > div {
   flex: 1;
 }
-#side .slot {
+#rts-side .slot {
   box-sizing: border-box;
   height: 67px;
   background: #07080b66;
@@ -247,7 +247,7 @@ export const SKIN = `
 .rts-page .face .pips u.up {
   background: linear-gradient(#b4ec92, #5da33a);
 }
-#side [data-buy] {
+#rts-side [data-buy] {
   display: block;
   margin-top: 4px;
   text-align: center;
@@ -255,46 +255,46 @@ export const SKIN = `
   background: #1b1e26;
   box-shadow: ${RAISED};
 }
-#side [data-buy].can {
+#rts-side [data-buy].can {
   color: #14161c;
   background: linear-gradient(#ffe08a, #d9ab33);
 }
-#bar > div {
+#rts-bar > div {
   display: flex;
   gap: 4px;
 }
-#bar > div + div {
+#rts-bar > div + div {
   padding-left: 8px;
   border-left: 1px solid #15171d;
   box-shadow: inset 1px 0 0 #596072;
 }
-#bar .face,
-#bar b {
+#rts-bar .face,
+#rts-bar b {
   width: 50px;
   height: 50px;
 }
-#bar .face .drop {
+#rts-bar .face .drop {
   inset: 12px 0 10px;
   font: bold 18px/28px monospace;
 }
-#bar b {
+#rts-bar b {
   box-sizing: border-box;
   padding: 8px;
   color: #d8d4c8;
   background: linear-gradient(#454b59, #2a2e38);
   box-shadow: ${RAISED};
 }
-#bar b svg {
+#rts-bar b svg {
   display: block;
   width: 34px;
   height: 34px;
 }
-#bar b.on {
+#rts-bar b.on {
   color: #14161c;
   background: linear-gradient(#ffe08a, #d9ab33);
   box-shadow: ${SUNK};
 }
-#tip {
+#rts-tip {
   position: fixed;
   z-index: 10;
   box-sizing: border-box;
@@ -308,81 +308,81 @@ export const SKIN = `
   box-shadow: 0 4px 12px #000b;
   pointer-events: none;
 }
-#tip strong {
+#rts-tip strong {
   color: #f2c94c;
   text-transform: capitalize;
 }
-#tip kbd {
+#rts-tip kbd {
   float: right;
   padding: 0 5px;
   font: inherit;
   background: #343949;
 }
-#tip p {
+#rts-tip p {
   margin: 4px 0 0;
 }
-.rts-page:not(.side) #tip {
+.rts-page:not(.side) #rts-tip {
   display: none;
 }
-#side .card.hover,
-#side [data-buy].hover,
+#rts-side .card.hover,
+#rts-side [data-buy].hover,
 .rts-page .face.hover,
-#bar b.hover {
+#rts-bar b.hover {
   filter: brightness(1.3);
 }
 /* A low window: the radar and the portraits give way, so that four squads stay in it. */
 @media (max-height: 699px) {
-  #radar {
+  #rts-radar {
     width: ${(RADAR_W * 0.62).toFixed(0)}px;
     height: ${(RADAR_H * 0.62).toFixed(0)}px;
   }
-  #side .card img {
+  #rts-side .card img {
     width: 56px;
     height: 56px;
   }
-  #side h2 {
+  #rts-side h2 {
     margin: 6px 0 3px;
   }
 }
 /* A narrow one: the bar's buttons close up. */
 @media (max-width: 1279px) {
-  #bar {
+  #rts-bar {
     gap: 5px;
     padding: 7px;
   }
-  #bar > div {
+  #rts-bar > div {
     gap: 2px;
   }
-  #bar > div + div {
+  #rts-bar > div + div {
     padding-left: 5px;
   }
-  #bar .face,
-  #bar b {
+  #rts-bar .face,
+  #rts-bar b {
     width: 36px;
     height: 36px;
   }
-  #bar b {
+  #rts-bar b {
     padding: 5px;
   }
-  #bar b svg {
+  #rts-bar b svg {
     width: 26px;
     height: 26px;
   }
-  #bar .face .drop {
+  #rts-bar .face .drop {
     inset: 8px 0 6px;
     font: bold 14px/20px monospace;
   }
 }
 /* The boards over the view, clear of the consoles. */
-.side #score,
-.side #tab {
+.side #rts-score,
+.side #rts-tab {
   left: calc(50% - ${SIDEBAR_W / 2}px);
 }
-.side #info {
+.side #rts-info {
   top: 6px;
   bottom: auto;
 }
-.orders #tab {
+.orders #rts-tab {
   bottom: 98px;
 }
 `;

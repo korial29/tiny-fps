@@ -25,17 +25,17 @@ const inside = (el: Element, x: number, y: number): DOMRect | undefined => {
 
 /** The part under (x, y), CSS pixels, and its element. */
 const partAt = (x: number, y: number): [Hit, Element] | undefined => {
-  const tab = document.querySelector('#tab:not([hidden]):not(.off)');
+  const tab = document.querySelector('#rts-tab:not([hidden]):not(.off)');
   if (tab && inside(tab, x, y)) {
     return [{ kind: 'tab' }, tab];
   }
-  const side = [...document.querySelectorAll('#side:not([hidden]), #bar:not([hidden])')].find(e =>
+  const side = [...document.querySelectorAll('#rts-side:not([hidden]), #rts-bar:not([hidden])')].find(e =>
     inside(e, x, y),
   );
   if (!side) {
     return undefined;
   }
-  const radar = side.querySelector('#radar');
+  const radar = side.querySelector('#rts-radar');
   const r = radar && inside(radar, x, y);
   if (r) {
     return [{ kind: 'radar', u: (x - r.left) / r.width, v: (y - r.top) / r.height }, radar];

@@ -12,7 +12,7 @@ export interface TabState {
   blink: boolean;
   /** Greyed: Tab does nothing now. */
   off: boolean;
-  /** In the hero's eyes: beside the game's face, which sits bottom centre (page.ts #tab.aside). */
+  /** In the hero's eyes: beside the game's face, which sits bottom centre (page.ts #rts-tab.aside). */
   aside: boolean;
 }
 

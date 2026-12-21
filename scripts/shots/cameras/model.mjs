@@ -30,6 +30,9 @@ export const modelCams = (view = {}, tile = {}) => {
     // his waist: the opening screen's heroes (scripts/art/title.py, 2026-12-21). Not moved by `view`.
     posterl: { orbit: { away: 6, fov: 27, deg: 25, eye: 1, at: 1.05 } },
     posterr: { orbit: { away: 6, fov: 27, deg: -25, eye: 1, at: 1.05 } },
+    // Head to soles from straight on his right, the rifle's length ahead of him in the frame: the run
+    // cycle's poses traced for the animated conquest assault (--frames, --speed 7, 2026-12-21).
+    runr: { orbit: { away: 9, fov: 15.5, deg: -90, eye: 1.0, at: 0.92 } },
     // The soles and the ground, 0.7 m of frame low at 7 m, from ahead and from his left (--crop feet
     // only takes the lowest band of the other cameras, which cut the soles). Not moved by `view`.
     feet: { orbit: { away: 7, fov: 5.8, deg: 0, eye: 0.3, at: 0.3 } },

@@ -1,0 +1,79 @@
+"""The figures of a story picture in motion (the user, 2026-12-21: the scenery frozen, only the
+characters change between a few drawn poses). A scene that has some takes an Act (which pose each
+figure is in, who fires) and lists its ACTORS; cels() renders it again for each pose and each shot
+with the picture's own palette and random draws, and keeps only the pixels that changed, as small
+rectangles. demo/conquest/cinema/actors.ts plays them, on the timing of cinema/data.ts."""
+from collections import namedtuple
+
+import numpy as np
+
+# A figure: its name, its poses (the first is the picture's) and whether it fires.
+Actor = namedtuple('Actor', 'name poses fires')
+KICK = 2  # a shot's recoil, in pixels
+# A shot's light flips the palette's dither far round it: a change this small on every channel does not
+# show in the tenth of a second it lasts, and would cost most of the data.
+FAINT = 40
+
+
+class Act:
+    """A moment of a scene: `poses` {name: pose}, `firing` the names whose muzzle flashes (None: all
+    of them and none thrown back, the picture as it is shown still). `look` keeps its palette."""
+    def __init__(self, poses=None, firing=None, look=None):
+        self.poses, self.firing, self.look = poses or {}, firing, look
+
+    def pose(self, who):
+        return self.poses.get(who, 0)
+
+    def fires(self, who):
+        return self.firing is None or who in self.firing
+
+    def kick(self, who):
+        return KICK if self.firing and who in self.firing else 0
+
+
+STILL = Act()
+
+
+def cel(diff, over, code):
+    """The pixels `diff` of the picture `over`: (x, y, w, h, a character a pixel, a space where it stays)."""
+    if not diff.any():
+        return 0, 0, 0, 0, ''
+    ys, xs = np.nonzero(diff)
+    x0, x1, y0, y1 = int(xs.min()), int(xs.max()) + 1, int(ys.min()), int(ys.max()) + 1
+    return x0, y0, x1 - x0, y1 - y0, ''.join(
+        code[tuple(over[y, x])] if diff[y, x] else ' ' for y in range(y0, y1) for x in range(x0, x1))
+
+
+def changed(under, over, faint=0):
+    """The pixels that differ by more than `faint` on a channel."""
+    return np.abs(under.astype(int) - over).max(-1) > faint
+
+
+def cels(paint, actors, code):
+    """The picture's cels: `quiet` (the picture with no one firing, over the still one), then each
+    figure's poses over it, what a shot of his lights in every pose alike (its `tracer`) and the rest
+    of the shot in each pose, over that pose. `code`: a colour's character, from the exported
+    picture's palette (a colour out of it would be a KeyError)."""
+    look = {}
+    still = np.asarray(paint(Act(look=look)).im)
+    shown = lambda poses, firing=(): np.asarray(paint(Act(poses, firing, look)).im)
+    drawn = shown({})
+    dark = changed(still, drawn)  # on show all along: nothing of the still picture's flashes may linger
+    quiet = np.where(dark[..., None], drawn, still)
+    out = {'quiet': cel(dark, drawn, code)}
+    for a in actors:
+        poses = [drawn if k == 0 else shown({a.name: k}) for k in range(a.poses)]
+        # A pose is what it changes on the picture as drawn: laid on the quiet one, its own pixels whole.
+        moved = [changed(drawn, p) for p in poses]
+        after = [np.where(d[..., None], p, quiet) for d, p in zip(moved, poses)]
+        tracer, shots = cel(np.zeros(dark.shape, bool), still, code), []
+        if a.fires:
+            fired = [shown({a.name: k}, (a.name,)) for k in range(a.poses)]
+            lit = [changed(p, f, FAINT) for p, f in zip(after, fired)]
+            same = np.logical_and.reduce([l & (f == fired[0]).all(-1) for l, f in zip(lit, fired)])
+            if a.poses > 1:
+                tracer = cel(same, fired[0], code)
+                lit = [l & ~same for l in lit]
+            shots = [cel(l, f, code) for l, f in zip(lit, fired)]
+        out[a.name] = [cel(d, p, code) for d, p in zip(moved, poses)], tracer, shots
+    return out

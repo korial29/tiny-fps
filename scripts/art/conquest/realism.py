@@ -69,12 +69,24 @@ def beam_field(h, w, top, foot, w0, w1):
     return np.abs(x - cx) / hw / lean, t
 
 
-def figure(ref, h, flip=False):
+GROW = 160  # figure()'s room round a pose's capture, in its pixels (conquest-art/run/cut.py's PAD)
+
+
+def figure(ref, h, flip=False, grow=0):
     """A capture scaled to h pixels high (premultiplied, so its edge does not bleed): its colours
-    (0..1), its luma and its mask."""
+    (0..1), its luma and its mask. `grow`: the capture has GROW of its own pixels of room on each side
+    (a pose whose limbs leave the box of the picture's own, actors.py); h is still the box's height
+    without it, and `grow` pixels of that room are kept round the figure, on the same pixel grid."""
     src = Image.open(os.path.join(REFS, ref + '.png'))
-    w = round(src.width * h / src.height)
-    s = np.asarray(src.convert('RGBa').resize((w, h), Image.BOX).convert('RGBA')).astype(float) / 255
+    if grow:
+        bw, bh = src.width - 2 * GROW, src.height - 2 * GROW
+        w = round(bw * h / bh)
+        kx, ky = grow * bw / w, grow * bh / h
+        s = src.convert('RGBa').resize((w + 2 * grow, h + 2 * grow), Image.BOX,
+                                       box=(GROW - kx, GROW - ky, GROW + bw + kx, GROW + bh + ky))
+    else:
+        s = src.convert('RGBa').resize((round(src.width * h / src.height), h), Image.BOX)
+    s = np.asarray(s.convert('RGBA')).astype(float) / 255
     if flip:
         s = s[:, ::-1]
     rgbf, alpha = s[..., :3], s[..., 3]
@@ -130,12 +142,14 @@ def selout(canvas, m, dark=0.3):
     return out
 
 
-def shadow(canvas, body, foot, light, ground, strength=0.62, length=0.34, soft=3):
+def shadow(canvas, body, foot, light, ground, strength=0.62, length=0.34, soft=3, cast=None):
     """The soft shadow a figure (mask `body`, its feet at row `foot`) throws on the ground (rows
-    below `ground`) from a light at `light`, high behind it: towards us and away from the light."""
+    below `ground`) from a light at `light`, high behind it: towards us and away from the light.
+    `cast`: the mask that throws it when it is not the body's own, whose feet alone then touch the
+    ground (another pose of a figure: its long faint shadow would twinkle, actors.py)."""
     H, W = body.shape
     lx, ly = light
-    ys, xs = np.nonzero(body)
+    ys, xs = np.nonzero(body if cast is None else cast)
     hgt = foot - ys
     keep = hgt >= 0
     xs, ys, hgt = xs[keep], ys[keep], hgt[keep]
@@ -155,15 +169,18 @@ def shadow(canvas, body, foot, light, ground, strength=0.62, length=0.34, soft=3
     canvas *= (1 - strength * s)[..., None]
 
 
-def quantise(canvas, n=PALETTE, dither=0.7, keep=()):
+def quantise(canvas, n=PALETTE, dither=0.7, keep=(), look=None):
     """The float canvas as a PIL picture of at most n colours: a median cut palette (plus the
     `keep` colours, exact), each pixel the nearest after an ordered dither of `dither` of the
-    palette's step."""
+    palette's step. `look`: a dict that keeps the palette of the first picture cut with it for the
+    ones after, so another pose of a scene changes only its own pixels (actors.py)."""
     rgb8 = np.clip(canvas * 255 + 0.5, 0, 255).astype(np.uint8)
     im = Image.fromarray(rgb8)
     q = im.quantize(colors=n - len(keep), method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     pal = np.array(q.getpalette()[:3 * (n - len(keep))], dtype=float).reshape(-1, 3)
     pal = np.unique(np.vstack([pal] + [np.array(rgb(c), dtype=float)[None] for c in keep]), axis=0)
+    if look is not None:
+        pal = look.setdefault('palette', pal)
     H, W, _ = canvas.shape
     y, x = grid(H, W)
     off = B4[y.astype(int) & 3, x.astype(int) & 3][..., None] * dither * 22

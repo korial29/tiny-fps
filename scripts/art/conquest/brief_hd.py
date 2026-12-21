@@ -222,15 +222,15 @@ def lift(paint, grade, key, keep=(), light=0.22, spare=None):
         return Picture(finish(c, fixed, keep))
 
 
-def finish(c, fixed, keep=()):
+def finish(c, fixed, keep=(), look=None):
     """The palette: the FIXED colours in use exact where they stand, the rest cut to what is left
-    of 88 colours, none of which may be a FIXED colour (it would be recoloured)."""
+    of 88 colours, none of which may be a FIXED colour (it would be recoloured). `look`: realism.quantise's."""
     used = sorted(set(fixed[fixed >= 0].ravel().tolist()))
     free = fixed < 0
     n = 88 - len(used)
     rest = c.copy()
     rest[~free] = rest[free].mean(0) if free.any() else 0
-    im = np.asarray(quantise(np.clip(rest, 0, 1), n=n, keep=keep)).copy()
+    im = np.asarray(quantise(np.clip(rest, 0, 1), n=n, keep=keep, look=look)).copy()
     # A cut colour equal to a FIXED one is nudged off it by one step of blue.
     for k in range(len(FIXED)):
         hit = free & np.all(im == FIXED_RGB[k], -1)

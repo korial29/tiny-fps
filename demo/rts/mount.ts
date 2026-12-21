@@ -195,6 +195,7 @@ export const mountTactics = (
     control,
     marks,
     covered: () => covered,
+    paused: () => !probe.lock,
   });
   const panels = createPanels({
     page,

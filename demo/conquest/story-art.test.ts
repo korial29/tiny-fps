@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { decode } from '../art';
 import { PAINTED_OURS, PAINTED_THEIRS } from './recolour';
@@ -74,6 +75,13 @@ describe("the conquest's story pictures", () => {
     const last = STORY_KEYS.indexOf(pixels[pixels.length - 1]) * 6;
     const hex = [...data.slice(-4, -1)].map(n => n.toString(16).padStart(2, '0')).join('');
     expect(hex).toBe(palette.slice(last, last + 6));
+  });
+
+  it('pin the Terran advisor with both forearms on the table, hands joined (the user, 2026-12-21)', async () => {
+    const [palette, pixels] = (await loadStory('advisor-terran')).pick;
+    expect(palette.length / 6).toBe(88);
+    const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
+    expect(hash).toBe('TODO');
   });
 
   it('give each faction its own advisor', async () => {

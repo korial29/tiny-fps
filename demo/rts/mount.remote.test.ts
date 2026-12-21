@@ -117,19 +117,19 @@ describe('the tactics page on a server’s room', () => {
     expect(JSON.parse(s.sent[0])).toMatchObject({ t: 'join', name: 'Ann' });
     s.say(rosterOf({ seat: 1, held: true, wait: 60 }));
     await match.ready;
-    const req = host.querySelector<HTMLElement>('#req')!;
+    const req = host.querySelector<HTMLElement>('#rts-req')!;
     expect(req.hidden).toBe(false);
     host.querySelector<HTMLButtonElement>('[data-go]')!.click();
     expect(req.hidden).toBe(true);
     expect(s.sent.map(m => JSON.parse(m))).toContainEqual({ t: 'ready', force: expect.any(Array) });
-    const note = host.querySelector<HTMLElement>('#note')!;
+    const note = host.querySelector<HTMLElement>('#rts-note')!;
     await vi.waitFor(() => expect(note.hidden).toBe(false));
     expect(note.textContent).toMatch(/WAITING.*other commander · (60|59) s/);
     // The other commander is ready: the room no longer waits.
     s.say(rosterOf({ seat: 1 }));
     s.bin(encodeTactics(frame));
     await vi.waitFor(() => expect(note.hidden).toBe(true));
-    const score = host.querySelector<HTMLElement>('#score')!;
+    const score = host.querySelector<HTMLElement>('#rts-score')!;
     await vi.waitFor(() => expect(score.hidden).toBe(false));
     // Blue's hold, its fighters up of all, its bank and income; red's bank is not ours to know.
     expect(score.textContent).toMatch(/42\/240 s.*7\/7 up.*77 pts \+/);
@@ -169,10 +169,10 @@ describe('the tactics page on a server’s room', () => {
       s.ws.onopen?.();
       s.say({ t: 'full', why: SEATS_TAKEN });
       await vi.advanceTimersByTimeAsync(500);
-      const note = host.querySelector<HTMLElement>('#note')!;
+      const note = host.querySelector<HTMLElement>('#rts-note')!;
       expect(note.hidden).toBe(false);
       expect(note.textContent).toContain(SEATS_TAKEN);
-      expect(host.querySelector<HTMLElement>('#req')!.hidden).toBe(true);
+      expect(host.querySelector<HTMLElement>('#rts-req')!.hidden).toBe(true);
       await vi.advanceTimersByTimeAsync(4000);
       expect(quit).toHaveBeenCalledTimes(1);
       match.destroy();

@@ -8,7 +8,8 @@ import type { Runner } from '../soldier/types';
 import type { Lash } from '../xeno/tail';
 import { CLAWS, COIL, LAG, LIVE, TAIL_READY } from './data';
 import { tightness } from './gun';
-import { drift, dwell, paced, settling } from './life';
+import { drift, dwell, jolting, paced, settling } from './life';
+import { RIDE } from '../gait/data/deck';
 import { seedOf } from './trunk';
 
 /** The prowl `pose` coiled, as much as the runner stands ready. */
@@ -20,9 +21,12 @@ export const coil = (pose: Pose, r: Runner): Pose => {
   }
   const rot = pose.rot.slice();
   const [t, id] = [paced(r.t), seedOf(r.p.id)];
+  const aboard = r.gait.aboard;
   COIL.bends.forEach((v, i) => {
     const live = 0.04 * drift(t - 0.09 * i, id + 90 + 3 * i, 1.5 + 0.23 * i);
-    rot[J.SPINE + i] = mul(rot[J.SPINE + i], axis(X, w * (v + live)));
+    // On a barge's deck the chop's jolts go up its hunched back, one bend after the other.
+    const jolt = aboard * RIDE.jolt.hunch * jolting(r.t - 0.06 * i, id + 70, RIDE.chop);
+    rot[J.SPINE + i] = mul(rot[J.SPINE + i], axis(X, w * (v + live + (i % 2 ? -jolt : jolt))));
   });
   // Thrown by a bump over its wide feet, its sole comes up on its edge before the ankle is wrung.
   const thrown = Math.min(1, balanceOf(r.gait.stagger));

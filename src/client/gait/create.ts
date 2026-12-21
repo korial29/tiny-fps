@@ -47,6 +47,15 @@ export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0, own = false):
     set stance(to) {
       me.stance = bow > 0 ? to : undefined;
     },
+    get deck() {
+      return me.deck;
+    },
+    set deck(to) {
+      me.deck = to;
+    },
+    get aboard() {
+      return me.aboard;
+    },
     get taut() {
       return me.stance ? me.sp[me.READY] : 0;
     },

@@ -62,6 +62,7 @@ export const femme = (w: Float32Array) => {
 /**
  * `calm`: at ease, not in a fighter's guard (the menu's picture, the user 2026-11-12). `plain`: never in his
  * class's combat-ready stance, over which nothing would be measured (pose-report --measure).
+ * `deck`: the landing barge's deck he is first seen on (gait/deck.ts), braced on it from then.
  */
 export const createRunner = (
   p: PlayerState,
@@ -70,6 +71,7 @@ export const createRunner = (
   look?: Choice,
   calm = false,
   plain = false,
+  deck?: Vec3,
 ): Runner => {
   // The gestures standing still are a man's: the xeno on all fours makes none (nor as it eats).
   // On its skeleton (skeletonOf()): the xeno's its own, longer armed (the user, 2026-12-08).
@@ -82,6 +84,7 @@ export const createRunner = (
   if (build) {
     femme(face.w);
   }
+  gait.deck = deck;
   gait.update(p, 0, undefined, seat);
   const fours = look?.role === ROLE.XENO ? kit.xeno.createFours() : undefined;
   fours?.update(p, 0);

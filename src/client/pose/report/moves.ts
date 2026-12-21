@@ -7,6 +7,7 @@ import { BLOW, PUNCHES } from '../../../shared/constants/health';
 import { stumble } from '../../../shared/physics';
 import { KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
+import type { BargeLane } from '../../../shared/assault/types';
 
 const { FORWARD, BACK, RIGHT, JUMP, SPRINT, CROUCH } = KEY;
 
@@ -25,6 +26,11 @@ export interface Move {
   keys: (k: number) => number;
   /** What the host does to him after the physics tick `k`, beside his keys (a bump). */
   host?: (k: number, p: PlayerState) => void;
+  /**
+   * A landing barge's lane that carries him from the first tick, on its first slot (shared/assault
+   * carry()), in place of the physics: the yard is given that lane (run.ts).
+   */
+  lane?: BargeLane;
   /** The Dictator's fight's phase he plays it in (shared/boss/data.ts PHASE): the throne's seats him. */
   boss?: number;
 }
@@ -148,6 +154,16 @@ export const MOVES: Record<string, Move> = {
     speed: RUN_SPEED,
     keys: hold(FORWARD),
     host: shooting,
+  },
+  // Riding a landing barge in to the beach, its whole run (6 s at 13 m/s, as Landfall's lanes): braced on
+  // the deck, his feet still on it, never a stride (gait/deck.ts, the user, 2026-12-21).
+  barge: {
+    secs: 6,
+    at: [-62.5, 0, 40.8],
+    yaw: EAST,
+    speed: 0,
+    keys: hold(0),
+    lane: { from: [-60, 0, 40], to: [18, 0, 40] },
   },
   // The same drop with no crouch: the hard landing (MODE.HARD).
   land: { secs: 2.5, at: [157, 5, 0], yaw: EAST, speed: RUN_SPEED, keys: hold(FORWARD) },

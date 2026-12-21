@@ -17,6 +17,7 @@ import { dashing, felled } from '../face/expression';
 import { EXECUTE, FEAST, PUMMEL } from '../xeno/feast/constants';
 import { bare, blowOf, blowing, thrown } from '../gait/fists';
 import { frame } from '../gait/maths';
+import { deckOf, onDeck } from '../gait/deck';
 import { focus } from '../gun/held';
 import { ease, handOf, palming, span, swapOf } from '../gun/reload';
 import { holdOf, kindOf, tiltOf } from '../gun/kinds';
@@ -74,11 +75,14 @@ export const animate = (
     const seen = book.get(shown.id);
     // A survival crawler's kill puts the weapon away: nothing in hand until he is back (disarm.ts).
     const empty = emptied(shown, seen?.empty);
+    // A running landing barge carries him: he stands on its deck, and moves against it (deck.ts).
+    const deck = deckOf(world, shown, seen?.gait.deck);
+    const aboard = onDeck(shown, deck);
     const free = empty
-      ? disarmed(shown)
+      ? disarmed(aboard)
       : looks?.get(shown.id)?.role === ROLE.HUNTER
-        ? kit.hunter.handsFree(shown)
-        : shown;
+        ? kit.hunter.handsFree(aboard)
+        : aboard;
     // In a saber lock he is drawn closed in on his foe.
     const p = seen ? locking(seen, free, others, own, dt, looks) : free;
     if (seen) {
@@ -106,6 +110,7 @@ export const animate = (
       r.seat = seat;
       const floor = world && floorOf(world, p.y);
       r.gait.stance = r.plain ? undefined : stanceOf(p.id, look);
+      r.gait.deck = deck;
       r.gait.update(p, dt, floor, seat, world);
       r.fours?.update(p, dt, floor);
       r.swim?.update(p, dt);
@@ -402,7 +407,7 @@ export const animate = (
       limp(r, p, dt, world);
       r.p = { ...p };
     } else {
-      const made = createRunner(p, seat, build, look);
+      const made = createRunner(p, seat, build, look, false, false, deck);
       brood.rouse?.(made, p, dt, book);
       book.set(p.id, made);
     }

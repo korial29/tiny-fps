@@ -18,6 +18,7 @@ import type { Body } from './types';
 import type { BodyState } from './state';
 import { rocketed } from '../../shared/repeater/rounds';
 import { kit } from '../classes/kit';
+import { deckOf, onDeck } from '../gait/deck';
 
 export const updateOf =
   (st: BodyState): Body['update'] =>
@@ -41,6 +42,10 @@ export const updateOf =
     if (st.railed || st.repeating) {
       p = kit.hunter.handsFree(p);
     }
+    // A running landing barge carries him: he stands on its deck, and moves against it (deck.ts).
+    const deck = deckOf(st.world, p, st.gait.deck);
+    p = onDeck(p, deck);
+    st.gait.deck = deck;
     const floor = st.world && floorOf(st.world, p.y);
     st.gait.update(p, dt, floor, undefined, st.world);
     if (st.xeno) {

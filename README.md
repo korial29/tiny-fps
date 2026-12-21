@@ -11,7 +11,19 @@
 
 **▶ Play it now: https://korial29.github.io/tiny-fps/**
 
-A tiny multiplayer first-person game for the browser, written in TypeScript with raw WebGL2, no game library and no runtime dependency. It plays three ways: capture the flag between two teams of players on rooftops, inspired by Mirror's Edge, with parkour movement; survival, where the humans hold out together against waves of xenomorph bots; or deathmatch, everyone for himself with no flag, first to 20 frags. Landfall also plays the landing, a D-Day assault from the sea, and the rules offer king of the hill, assassination, escort and the Dictator's fight. The demo adds a solo conquest of a planet, territory by territory, with ranks, armour and a final fight in the Dictator's palace. Four maps: Highline, a symmetric rooftop map, Tranquility, a moon base in a crater, Landfall, a Caribbean beach with a crashed ship across it, and Seraphfall, a fallen angel hung in chains between Heaven and Hell. You move with the parkour moves and a tackle, and fight with a plasma gun, an electric katana, a rail gun, a laser rifle, a flak shotgun and a rocket launcher, or with the ninja's bow and throwing blades and the Hunter's harpoon, disc, cannon and wrist laser. Five classes to play: the marine, the ninja, the astronaut, the xenomorph and the Hunter ([`docs/PLAN.md`](docs/PLAN.md), [`docs/WEAPON.md`](docs/WEAPON.md), [`docs/CHARACTERS.md`](docs/CHARACTERS.md), [`docs/HUNTER.md`](docs/HUNTER.md)). The pixel-art look, drawn in code with a painted palette and ink lines, is the default; the classic render stays one key away. Everything is generated in code: geometry, textures, lights. There are no images, fonts or assets to serve.
+A tiny multiplayer first-person shooter for the browser, with Mirror's Edge-style parkour. It is written in TypeScript on raw WebGL2, with zero runtime dependencies. All geometry, textures and lights are generated in code, so there are no images or fonts to serve.
+
+- **Main modes**: capture the flag between two teams, survival together against waves of xenomorph bots, and deathmatch, first to 20 frags.
+- **More modes**: a D-Day-style landing on Landfall, king of the hill, assassination, escort and a boss fight against the Dictator.
+- **Solo conquest** (in the demo): take a planet territory by territory, earn ranks and armour, and finish in the Dictator's palace.
+- **Four maps**:
+  - Highline: symmetric city rooftops ([plan](docs/PLAN.md)).
+  - Tranquility: a moon base in a crater ([moon](docs/MOON.md)).
+  - Landfall: a Caribbean beach split by a crashed ship ([beach](docs/BEACH.md)).
+  - Seraphfall: a fallen angel hung in chains between Heaven and Hell ([seraph](docs/SERAPH.md)).
+- **Five classes**: marine, ninja, astronaut, xenomorph and Hunter ([characters](docs/CHARACTERS.md), [Hunter](docs/HUNTER.md)).
+- **Weapons by class**: from the plasma gun, rail gun and rocket launcher to the ninja's bow and the Hunter's harpoon ([weapons](docs/WEAPON.md)).
+- **Two looks**: painted pixel art with ink lines by default, or the classic render (P switches).
 
 It started as a co-op shooter inspired by carlini's [Yet Another Doom Clone](https://github.com/carlini/js13k2019-yet-another-doom-clone) (js13k 2019). Only the ideas were reused, not the code. The renderer, the netcode and the sound come from that first game.
 

@@ -68,7 +68,7 @@ export const TRAITS: { name: string; tag: string; pros: string[]; cons: string[]
     cons: ['Standard moves: one dash', 'Moon only'],
   },
   {
-    name: 'Xenomorph',
+    name: 'Xeno',
     tag: 'Wall-crawling beast',
     pros: [
       `${XENO_HP} health, slightly faster`,

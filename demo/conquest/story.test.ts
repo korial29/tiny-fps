@@ -118,7 +118,7 @@ describe('the briefing', () => {
     expect(counter.stake).toContain('Hyōkō');
     const raid = briefingOf(on({ territory: 'antenna-row', kind: 'raid', mode: 'survival' }));
     expect([raid.foe, raid.mode, raid.bots]).toEqual([
-      'Xenomorphs',
+      'Xenos',
       'Survival',
       '3 allied bots at your side',
     ]);

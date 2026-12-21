@@ -70,7 +70,7 @@ export const MODES: Mode[] = [
     name: 'Survival',
     pitch: 'Everyone together, against the hive.',
     rules: [
-      'One side of players and allied bots against waves of xenomorphs.',
+      'One side of players and allied bots against waves of xenos.',
       'Each wave is stronger than the last. Hold out 5 minutes.',
       'If everyone is down at once, the match is lost. Their acid blood burns: kill them at range.',
     ],
@@ -89,7 +89,7 @@ export const MODES: Mode[] = [
     rules: [
       'No teams and no flag: every other player is a foe, and each has his own colour.',
       `First to ${FRAG_LIMIT} frags wins, or the most frags after ${DEATHMATCH_TIME / 60} minutes.`,
-      'A tie at the top is a draw. Every class can be picked, the xenomorph too.',
+      'A tie at the top is a draw. Every class can be picked, the xeno too.',
     ],
     facts: ['Free for all', `${DEATHMATCH_TIME / 60} min`, `${FRAG_LIMIT} frags`],
     lore:

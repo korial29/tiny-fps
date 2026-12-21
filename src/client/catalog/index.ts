@@ -57,7 +57,7 @@ export const CLASSES: readonly { key: ClassKey; name: string }[] = [
   { key: 'marine', name: 'Marine' },
   { key: 'ninja', name: 'Ninja' },
   { key: 'astronaut', name: 'Astronaut' },
-  { key: 'xeno', name: 'Xenomorph' },
+  { key: 'xeno', name: 'Xeno' },
   { key: 'hunter', name: 'Hunter' },
 ];
 

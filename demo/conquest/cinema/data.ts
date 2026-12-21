@@ -1,6 +1,7 @@
 // Where the story pictures move (the user, 2026-12-16: a few animated pixels, subtle), in the
 // pictures' own pixels (480 x 180, scripts/art/conquest), read off the exported pictures. Each
 // region names its kind of motion (motion.ts); the pixels it moves are picked by colour inside it.
+import type { Act } from './actors';
 import type { Region } from './motion';
 
 /** The width the regions below are laid out at: a picture drawn bigger (the realistic pilot at
@@ -73,6 +74,28 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
     { kind: 'glow', x: 130, y: 0, w: 220, h: 160 },
   ],
 };
+
+/**
+ * The figures that move on a picture, the scenery frozen (the user, 2026-12-21: the most economical
+ * animation, just to strengthen the action; piloted on the assault), in the order they are drawn,
+ * under their names in the picture's cels (story/<name>-actors.ts). Each has its own pace, its own
+ * place in the cycle and its own bursts, so no two move together.
+ */
+export const ACTING: Readonly<Record<string, readonly Act[]>> = {
+  'briefing-assault': [
+    // The fort's: two gun slits, then the two men on the wall walk.
+    { who: 'slit', fire: { slot: 31, shots: 3, gap: 3, seed: 1 } },
+    { who: 'port', fire: { slot: 43, shots: 2, gap: 4, seed: 2 } },
+    { who: 'gunner', fire: { slot: 22, shots: 3, gap: 3, seed: 3 } },
+    { who: 'sentry', fire: { slot: 27, shots: 2, gap: 3, seed: 4 } },
+    // Ours, running up the slope: the one behind does not fire, the leader fires most.
+    { who: 'rear', run: { rate: 4.7, from: 1.4 } },
+    { who: 'lead', run: { rate: 5.2, from: 0 }, fire: { slot: 19, shots: 3, gap: 3, seed: 5 } },
+    { who: 'point', run: { rate: 5.6, from: 2.7 }, fire: { slot: 26, shots: 3, gap: 2, seed: 6 } },
+  ],
+};
+/** A runner's pace drifts either way by this many poses, over this many seconds: never quite even. */
+export const DRIFT = { poses: 0.35, period: 7.3 } as const;
 
 /** How strong each kind moves: a brightness swing of this share either way. */
 export const SWING = { glow: 0.12, pulse: 0.14, flicker: 0.2, scan: 0.35 } as const;

@@ -1,0 +1,177 @@
+import { describe, expect, it } from 'vitest';
+import { ROLE } from '../../../src/shared/kit';
+import { decode } from '../../art';
+import { PAINTED_OURS, RAMPS, recolour } from '../recolour';
+import { STORY_KEYS } from '../story/keys';
+import { loadStory } from '../story/load';
+import { createActors, firesAt, poseAt } from './actors';
+import type { Cel } from './actors';
+import { ACTING, LAYOUT_W, MOTION, MOTION_FPS } from './data';
+import { createMotion } from './motion';
+
+const NAME = 'briefing-assault';
+const acts = ACTING[NAME];
+const MINUTE = 60 * MOTION_FPS;
+
+/** The assault with its figures, in `faction`'s colours against `rival`'s. */
+const load = async (faction: number = ROLE.MARINE, rival?: number) => {
+  const art = await loadStory(NAME);
+  const pick = recolour(art.pick, faction, rival);
+  const [w] = art.size;
+  const cels = await art.actors!();
+  const still = decode(pick, STORY_KEYS);
+  return { w, cels, still, actors: createActors(still, w, [pick[0], STORY_KEYS], cels, acts) };
+};
+
+/** The picture's frame `n` as picture.ts makes it: the figures cleared, the lights, the figures. */
+const player = ({ w, still, actors }: Awaited<ReturnType<typeof load>>) => {
+  const k = w / LAYOUT_W;
+  const m = createMotion(
+    actors.quiet,
+    w,
+    MOTION[NAME].map(r => ({ ...r, x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k })),
+  );
+  const out = still.slice();
+  return (n: number) => {
+    actors.clear(out);
+    m.step(n / MOTION_FPS, out);
+    actors.step(n, out);
+    return out;
+  };
+};
+
+describe('the figures of a story picture', () => {
+  it('leave every pixel outside their rectangles and the lights’ regions as painted', async () => {
+    const it = await load();
+    const { w, cels, still } = it;
+    const k = w / LAYOUT_W;
+    const free = new Uint8Array(still.length / 4).fill(1);
+    const open = (x: number, y: number, cw: number, ch: number) => {
+      for (let j = y; j < y + ch; j++) {
+        free.fill(0, j * w + x, j * w + x + cw);
+      }
+    };
+    const all: Cel[] = [cels.quiet];
+    for (const f of Object.values(cels.figures)) {
+      all.push(...f.poses, f.tracer, ...f.shots);
+    }
+    all.forEach(([x, y, cw, ch]) => open(x, y, cw, ch));
+    MOTION[NAME].forEach(r => open(r.x * k, r.y * k, r.w * k, r.h * k));
+    expect(free.reduce((s, v) => s + v, 0)).toBeGreaterThan(free.length / 2);
+    const frame = player(it);
+    let strayed = 0;
+    for (let n = 0; n < 10 * MOTION_FPS; n++) {
+      const out = frame(n);
+      for (let i = 0; i < free.length; i++) {
+        if (
+          free[i] &&
+          (out[i * 4] != still[i * 4] ||
+            out[i * 4 + 1] != still[i * 4 + 1] ||
+            out[i * 4 + 2] != still[i * 4 + 2])
+        ) {
+          strayed++;
+        }
+      }
+    }
+    expect(strayed).toBe(0);
+  });
+
+  it('leave nothing behind: a frame does not depend on the ones before it', async () => {
+    const it = await load();
+    const run = player(it);
+    for (let n = 0; n < 60; n++) {
+      run(n);
+    }
+    expect(run(60)).toEqual(player(it)(60));
+  });
+
+  it('wear the factions’ colours of the picture', async () => {
+    const painted = await load();
+    const hyoko = await load(ROLE.NINJA, ROLE.HUNTER);
+    const [a, b] = [player(painted), player(hyoko)];
+    const ours = PAINTED_OURS.map(c => parseInt(c, 16));
+    const theirs = RAMPS[ROLE.NINJA].map(c => parseInt(c, 16));
+    const lead = cel(painted.cels.figures.lead.poses[1]);
+    // A frame with no light over the figure: his recoloured pixels are the ramp's same steps.
+    const n = [...Array(MINUTE).keys()].find(
+      i =>
+        poseAt(
+          acts.find(x => x.who == 'lead')!,
+          i,
+          4,
+        ) == 1,
+    )!;
+    const [p, q] = [a(n), b(n)];
+    const at = (d: Uint8ClampedArray, i: number) =>
+      (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2];
+    let swapped = 0;
+    for (let y = lead.y; y < lead.y + lead.h; y++) {
+      for (let x = lead.x; x < lead.x + lead.w; x++) {
+        const i = y * painted.w + x;
+        const s = ours.indexOf(at(p, i));
+        if (s >= 0) {
+          swapped++;
+          expect(at(q, i)).toBe(theirs[s]);
+        } else {
+          expect(at(q, i)).toBe(at(p, i));
+        }
+      }
+    }
+    expect(swapped).toBeGreaterThan(500);
+  });
+
+  it('have cels for every one named, inside the picture', async () => {
+    const { cels, w, still } = await load();
+    const h = still.length / 4 / w;
+    for (const act of acts) {
+      const f = cels.figures[act.who];
+      expect(f.poses).toHaveLength(act.run ? 4 : 1);
+      expect(f.shots).toHaveLength(act.fire ? f.poses.length : 0);
+      for (const [x, y, cw, ch, pixels] of [...f.poses, f.tracer, ...f.shots]) {
+        expect(pixels).toHaveLength(cw * ch);
+        expect(x + cw).toBeLessThanOrEqual(w);
+        expect(y + ch).toBeLessThanOrEqual(h);
+      }
+    }
+  });
+
+  it('run at about five poses a second, each at its own pace', () => {
+    const runners = acts.filter(a => a.run);
+    const steps = runners.map(a =>
+      Array.from({ length: MINUTE }, (_, n) => (poseAt(a, n + 1, 4) - poseAt(a, n, 4) + 4) % 4),
+    );
+    for (const s of steps) {
+      expect(Math.max(...s)).toBe(1); // never a pose skipped, nor one back
+      const rate = s.reduce((x, v) => x + v, 0) / 60;
+      expect(rate).toBeGreaterThan(4.5);
+      expect(rate).toBeLessThan(6);
+    }
+    for (const [i, a] of steps.entries()) {
+      for (const b of steps.slice(i + 1)) {
+        const both = a.filter((v, n) => v && b[n]).length;
+        expect(both).toBeLessThan(a.filter(Boolean).length * 0.6);
+      }
+    }
+  });
+
+  it('fire single frames in uneven bursts, no two shooters together', () => {
+    const shooters = acts.filter(a => a.fire);
+    const logs = shooters.map(a => Array.from({ length: MINUTE }, (_, n) => firesAt(a, n)));
+    for (const [i, log] of logs.entries()) {
+      const at = log.flatMap((v, n) => (v ? [n] : []));
+      expect(at.length).toBeGreaterThan(15);
+      expect(at.length).toBeLessThan(MINUTE / 5);
+      const gaps = at.slice(1).map((n, k) => n - at[k]);
+      expect(Math.min(...gaps)).toBeGreaterThan(1); // dark between two shots
+      expect(new Set(gaps).size).toBeGreaterThan(5);
+      for (const other of logs.slice(i + 1)) {
+        expect(at.filter(n => other[n]).length).toBeLessThan(at.length * 0.4);
+      }
+    }
+  });
+});
+
+/** A cel's rectangle. */
+function cel([x, y, w, h]: Cel) {
+  return { x, y, w, h };
+}

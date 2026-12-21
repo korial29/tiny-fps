@@ -169,11 +169,13 @@ def heads(col, fix, m, kind, flip, hh, grow=0):
 
 
 def flag(c, fixed, x, foot, h, w, cloth, side=1, phase=0.0, wave=1.0, key=None, pole=('#2a2a34', '#8a8c98', '#e0e2ea'),
-         emblem=True, torn=0.0, finial='#efd68c', blown=0.0):
+         emblem=True, torn=0.0, finial='#efd68c', blown=0.0, clear=0):
     """A flag on its pole planted at (x, foot), h tall: its cloth (w long, two thirds as high)
     flying to `side`, in waves whose faces turn to the light and away from it; an emblem in its
     lightest step. Exact steps when `cloth` is a FIXED ramp. `blown`: how much of a wave has run down
-    the cloth since the picture, 0 to 1 (its poses, actors.py), its hoist held where it was. Returns its mask."""
+    the cloth since the picture, 0 to 1 (its poses, actors.py), its hoist held where it was.
+    `clear`: the lightest step is the emblem's alone and the cloth stays at its middle one this many
+    pixels round it, so it reads when a lit fold passes behind it (the user, 2026-12-21; the assault's two flags). Returns its mask."""
     y, X = grid(H, W)
     top = foot - h
     poles = (np.abs(X - x) < 1.6) & (y >= top - 2) & (y < foot)
@@ -197,6 +199,9 @@ def flag(c, fixed, x, foot, h, w, cloth, side=1, phase=0.0, wave=1.0, key=None, 
         t += 0.12 * np.sign(key[0] - x) * side
     if emblem:  # a chevron
         cv = np.abs(v * hc - (hc * 0.3 + np.abs((u - 0.55) * w) * 0.55))
+        if clear:
+            off = np.hypot(cv, np.maximum(np.abs(u - 0.55) - 0.3, 0) * w)
+            t = np.minimum(t, 0.48 + 0.19 * np.clip((off - clear) / (2 * clear), 0, 1))
         t = np.where((cv < 1.6) & (np.abs(u - 0.55) < 0.3), 0.99, t)
     if cloth[0] in FIXED:
         idx = steps(t, cloth, y, X)

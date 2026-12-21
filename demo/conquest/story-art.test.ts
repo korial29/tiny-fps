@@ -84,6 +84,13 @@ describe("the conquest's story pictures", () => {
     expect(hash).toBe('116035032d8aa7bbef87bb3551e46a28a127b5a61e33167588987fe657a13c40');
   });
 
+  it('pin the Hyoko advisor with her hand flat on the scroll and a larger head (the user, 2026-12-21)', async () => {
+    const [palette, pixels] = (await loadStory('advisor-hyoko')).pick;
+    expect(palette.length / 6).toBe(88);
+    const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
+    expect(hash).toBe('48eb9e983d27a8c26bfda2fd90818b84af44b509c292c3840f5efba167732a7f');
+  });
+
   it('give each faction its own advisor', async () => {
     const all = await Promise.all(
       (['advisor-terran', 'advisor-hyoko', 'advisor-krigare'] as const).map(

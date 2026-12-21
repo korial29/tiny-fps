@@ -34,6 +34,11 @@ for (const rank of [1, 2]) {
   cams[`fhead${rank}`] = { ...HEAD, rank, as: WOMAN };
   cams[`fnape${rank}`] = { ...NAPE, rank, as: WOMAN };
 }
+// The uniform he wears without armour (2026-12-21): the woman's, and each team's man at 14 m.
+cams.ffront1 = { ...FRONT, rank: 1, as: WOMAN };
+cams.fback1 = { ...BACK, rank: 1, as: WOMAN };
+cams.fplow1 = { fp: { pitch: -1.35, fov: 70 }, rank: 1 };
+cams.distant1 = { orbit: { away: 14, fov: 14, deg: 35, eye: 1.4, at: 1.0 }, rank: 1 };
 cams.ffront9 = { ...FRONT, rank: 9, as: WOMAN };
 // The Hunter stands 2.2 m: the same views moved up and back to hold him whole.
 const TALL = { orbit: { ...FRONT.orbit, away: 5.6, eye: 1.6, at: 1.15 } };
@@ -63,6 +68,8 @@ export default {
   page: { role: 'marine', body: 0 },
   cams,
   scenes: {
+    // The uniform bent: at a run, and crouched with his weapon up.
+    run: { cams: 'front1,back1', move: 'run' },
     // His own eyes at rank 1 and 9, the pistol in hand (model.mjs's fp scene).
     fp: { cams: 'fplevel1,fpdown1,fplevel9,fpdown9', set: 'ammo:30' },
   },

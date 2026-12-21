@@ -1,3 +1,4 @@
+import { fatiguesCut } from '../fatigues/fatigues';
 import { describe, expect, it } from 'vitest';
 import { MAPS } from '../../shared/maps';
 import { spawn } from '../../shared/physics';
@@ -51,7 +52,7 @@ describe('a body cut by the katana, posed by the shader (flesh.ts)', () => {
           pose(v, d);
           return v;
         });
-        const [cs, ls] = cut(3, limb, b);
+        const [cs, ls] = fatiguesCut(3, limb, b);
         expect(stump.length).toBe(cs.t.length * STRIDE);
         expect(off.length).toBe(ls.t.length * STRIDE);
         // On the CPU: the stump's skin, then the limb's.

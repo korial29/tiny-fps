@@ -169,7 +169,7 @@ export const retarget = (s: Skin, build: number): Skin => {
 };
 
 /** Her normals: the area-weighted mean of the triangles round each vertex, as the man's are made. */
-const normals = (s: Skin, v: Float32Array) => {
+export const normals = (s: Skin, v: Float32Array) => {
   const n = s.w.length;
   const N = new Float32Array(n * 3);
   for (let i = 0; i < s.t.length; i += 3) {

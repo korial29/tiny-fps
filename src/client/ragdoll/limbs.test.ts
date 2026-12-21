@@ -1,3 +1,5 @@
+// The marine without armour, in his uniform.
+import { fatigues as body, fatiguesCut as cut, fatiguesTrunk as trunk } from '../fatigues/fatigues';
 import { cigar } from '../soldier/cigar';
 import { describe, expect, it, vi } from 'vitest';
 import { pouch } from '../soldier/pouch';
@@ -10,7 +12,6 @@ import { hands } from '../body/hands';
 import { LIMP, fall, ground, sever } from './limbs';
 import { STRIDE } from '../mesh';
 import { JOINT as J, rest, solve, turn } from '../rig';
-import { body, cut, trunk } from '../skin/pose';
 import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
 import type { Runner } from '../soldier/types';

@@ -1,3 +1,5 @@
+import { fatigues } from '../fatigues/fatigues';
+import { body } from '../skin/pose';
 import { expect, it } from 'vitest';
 import { STILL } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
@@ -35,6 +37,8 @@ const view = (isHunter: boolean, pieces?: Pieces, p: PlayerState = player): numb
 
 it('draws the Hunter model equipment on the first-person rig', () => {
   const marine = view(false);
+  // The marine's uniform is his alone (fatigues/): what his bare body would be instead.
+  const bareView = marine.length + (body(2).t.length - fatigues(2).t.length) * STRIDE;
   const hunterView = view(true, undefined, { ...player, rifle: 0 });
   const pieces: Pieces = [];
   // His disc found: it hangs at his hip (the user, 2026-11-26: not before).
@@ -50,10 +54,10 @@ it('draws the Hunter model equipment on the first-person rig', () => {
   // computer on the left bracer, once: handed over as pieces of the store, they leave the frame's
   // vertices only the clawed hands' difference.
   expect(pieces).toHaveLength(10);
-  expect(kept.length - marine.length).toBe(clawed);
+  expect(kept.length - bareView).toBe(clawed);
   const gear = pieces.reduce((sum, p) => sum + p.m.count * STRIDE, 0);
   // With no list to hand them to, the same parts are written into the frame's vertices.
-  expect(hunterView.length - marine.length).toBe(gear + clawed);
+  expect(hunterView.length - bareView).toBe(gear + clawed);
   // Not found yet, the disc is not at his hip: one piece fewer.
   const bare: Pieces = [];
   view(true, bare);

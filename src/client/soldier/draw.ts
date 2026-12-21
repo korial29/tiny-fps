@@ -151,6 +151,11 @@ export const soldier = (
     build || xeno ? 0 : beardOf(p.id),
     !!build,
   );
+  // Without plates, the marine's combat uniform (fatigues/, the user, 2026-12-21).
+  const uniform = !armored && !ninja && !xeno && !isHunter && !dictator && !helmets;
+  if (uniform) {
+    kit.fatigues.dye(colors);
+  }
   if (dictator) {
     robe(colors);
   }
@@ -321,7 +326,10 @@ export const soldier = (
   // A shred (limbs.ts): the trunk alone, every piece's stump where it is on it. Torn, not cauterized.
   const cuts = r.cut && (r.rest ? [r.cut, ...r.rest] : [r.cut]);
   if (r.cut && cuts && !xeno && !isHunter) {
-    const cs = r.rest ? trunk(lod, build) : cut(lod, r.cut.limb, build)[0];
+    const halves = uniform ? kit.fatigues.cut : cut;
+    const cs = r.rest
+      ? (uniform ? kit.fatigues.trunk : trunk)(lod, build)
+      : halves(lod, r.cut.limb, build)[0];
     if (r.cut.eaten || r.cut.raw || r.rest) {
       colors[REGION.CAP] = RAW;
     }
@@ -329,7 +337,7 @@ export const soldier = (
     // took some 20 ms a frame.
     clad(cs, r.face.w);
     for (const c of cuts) {
-      c.at = capOf(r.rest ? cut(lod, c.limb, build)[1] : cs, s);
+      c.at = capOf(r.rest ? halves(lod, c.limb, build)[1] : cs, s);
     }
     if (ninja) {
       rigid(`blades ${build}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
@@ -356,6 +364,7 @@ export const soldier = (
           r.face.w,
           armored,
           gpu && ((sk, at) => clad(sk, r.face.w, undefined, at, false)),
+          halves(lod, c.limb, c.b)[1],
         );
       }
     }
@@ -506,7 +515,9 @@ export const soldier = (
             ? husk(lod)
             : gash(lod, r.cut.limb)[0]
           : beast(lod)
-        : body(lod, build, ninja);
+        : uniform
+          ? kit.fatigues.body(lod, build)
+          : body(lod, build, ninja);
       // Under a helmet's dark visor no face shows: its channels are not worth their time.
       const face = helmets || xeno ? undefined : r.face.w;
       clad(bs, face, ninja && !helmets ? build : undefined);

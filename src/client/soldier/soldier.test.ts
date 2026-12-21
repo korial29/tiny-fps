@@ -1,3 +1,4 @@
+import { RUBBER as SOLE } from '../fatigues/data';
 import { describe, expect, it } from 'vitest';
 import { CUTS } from '../../shared/constants/blade';
 import { DASH_COOLDOWN } from '../../shared/constants/movement';
@@ -34,13 +35,7 @@ import { EMBER } from './cigar';
 const DT = 1 / 60;
 const DASH_BURST = DASH_COOLDOWN - 2;
 // The skin of the player 1, whom man() is.
-const [, , , SKIN, , , SOLE, GLOVE] = palette(
-  [0.1, 0.8, 0.2],
-  undefined,
-  undefined,
-  false,
-  toneOf(1),
-);
+const [, , , SKIN, , , , GLOVE] = palette([0.1, 0.8, 0.2], undefined, undefined, false, toneOf(1));
 const man = (o: Partial<PlayerState> = {}): PlayerState => ({
   id: 1,
   x: 5,
@@ -219,10 +214,11 @@ describe('soldier', () => {
     { stun: 40, vz: -3 },
   ];
 
-  it('stays under 12000 vertices near and about a quarter of that far, in every move, as whole triangles', () => {
+  // 12000 until the uniform without armour (the user, 2026-12-21: fatigues/): still fewer than in plates.
+  it('stays under 19000 vertices near and about a quarter of that far, in every move, as whole triangles', () => {
     for (const o of MOVES) {
       const [near, far] = [1, 0].map(lod => draw(o, lod).length / STRIDE);
-      expect(near).toBeLessThan(12000);
+      expect(near).toBeLessThan(19000);
       expect(near).toBeGreaterThan(5000);
       expect(far).toBeLessThan(near * 0.3);
       expect(near % 3).toBe(0);

@@ -345,11 +345,12 @@ export const piece = (
   face?: ArrayLike<number>,
   suit = false,
   gpu?: (limb: Skin, at: ReturnType<typeof solve>) => void,
+  /** Its skin: the marine's in his uniform (fatigues/), else the bare body's. */
+  limb = cut(lod, c.limb, c.b)[1],
 ) => {
   const from = out.length;
   const s = gpu ? placed(c, sink) : c.s;
   // A head off has its owner's face: down, the eyes shut.
-  const limb = cut(lod, c.limb, c.b)[1];
   if (gpu) {
     gpu(limb, s);
   } else {

@@ -402,8 +402,8 @@ describe('a runner with the katana', () => {
         }
       }
     }
-    // 32 frames of skinning: past vitest's 5 s on a busy CI runner.
-  }, 30_000);
+    // 32 frames of skinning: past vitest's 5 s on a busy CI runner, more in the uniform (fatigues/).
+  }, 60_000);
 });
 
 describe('the Hunter claws on the run', () => {

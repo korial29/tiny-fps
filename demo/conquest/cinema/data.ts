@@ -40,7 +40,7 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
     { kind: 'flicker', x: 336, y: 130, w: 30, h: 24 },
     { kind: 'flicker', x: 246, y: 92, w: 32, h: 30 },
   ],
-  'briefing-frontier': [{ kind: 'pulse', x: 380, y: 32, w: 48, h: 48 }],
+  'briefing-frontier': [{ kind: 'pulse', x: 380, y: 32, w: 48, h: 48, round: true }],
   'briefing-defence': [
     { kind: 'flicker', x: 294, y: 2, w: 48, h: 48 },
     { kind: 'flicker', x: 198, y: 88, w: 26, h: 20 },

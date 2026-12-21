@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest';
+import { TICK_HZ } from '../constants/core';
+import { Room } from '../room';
+import { join } from '../../../test/bot';
+import { DEFAULT_FORCE, WIN_HOLD } from './data';
+import { createTactics } from './tactics';
+
+/** The match's clock, seconds: short, so that the AI-only match ends within the test's time. */
+const CLOCK = 90;
+const FIELDED = 2 * 11;
+
+/** A tactics room on `map`, the tactics run after each of its ticks. */
+const roomOn = (map: string, timeLimit = CLOCK) => {
+  const room = new Room({
+    map,
+    mode: 'ctf',
+    bots: FIELDED,
+    maxPlayers: FIELDED,
+    botSkill: 4,
+    scoreLimit: WIN_HOLD,
+    timeLimit,
+  });
+  const t = createTactics(room, map, 3, { foeForce: DEFAULT_FORCE });
+  const tick = room.tick.bind(room);
+  room.tick = () => {
+    tick();
+    t.after();
+  };
+  return { room, t };
+};
+
+describe('two AI seats', () => {
+  it.each(['highline', 'seraphfall'])(
+    'play a match on %s to a result, no human input',
+    map => {
+      const { room, t } = roomOn(map);
+      // A room of bots alone: the room fills none without a human (room/bots.ts wanted()).
+      room.wanted = () => FIELDED;
+      room.fill();
+      t.setupSeats([{ kind: 'ai' }, { kind: 'ai' }]);
+      expect(t.seats().map(s => s.kind)).toEqual(['ai', 'ai']);
+      expect(t.squads().filter(s => s.team === 0)).toHaveLength(DEFAULT_FORCE.length);
+      expect(t.squads().filter(s => s.team === 1)).toHaveLength(DEFAULT_FORCE.length);
+      let k = 0;
+      for (; k < (CLOCK + 5) * TICK_HZ && !t.result(); k++) {
+        room.tick();
+      }
+      const r = t.result();
+      expect(r).toBeDefined();
+      expect(k).toBeLessThanOrEqual((CLOCK + 1) * TICK_HZ);
+      // Both commanders sent their squads out: each side took a point, or fought for one.
+      const moved = t.squads().filter(s => s.command.kind === 'move');
+      expect(new Set(moved.map(s => s.team))).toEqual(new Set([0, 1]));
+      expect(t.held()[0] + t.held()[1]).toBeGreaterThan(0);
+      // Each side's view of the same end: a win for one is a loss for the other.
+      const [red, blue] = [t.end(0)!, t.end(1)!];
+      expect(red.winner).toBe(blue.winner);
+      if (r!.winner >= 0) {
+        expect(red.won).toBe(r!.winner === 0);
+        expect(blue.won).toBe(r!.winner === 1);
+      }
+    },
+    60_000,
+  );
+});
+
+describe('a seat’s orders', () => {
+  /** Two commanders on Highline, a human seat each, their heroes on either side. */
+  const twoHumans = () => {
+    const { room, t } = roomOn('highline', 1800);
+    join(room, 'red');
+    join(room, 'blue');
+    const [a, b] = room.players().filter(p => !p.bot);
+    b.info = { ...b.info, team: 1 - a.info.team };
+    const hero = (team: number) => (a.info.team === team ? a : b).info.id;
+    t.setupSeats([
+      { kind: 'human', hero: hero(0) },
+      { kind: 'human', hero: hero(1) },
+    ]);
+    return { room, t, hero };
+  };
+
+  it('moves only its own side’s squads, and refuses an AI seat', () => {
+    const { t } = twoHumans();
+    const red = t.squads().find(s => s.team === 0 && s.n === 1)!;
+    const blue = t.squads().find(s => s.team === 1 && s.n === 1)!;
+    expect(t.order(0, 1, { kind: 'move', at: [10, 20, 30] })).toBe(true);
+    expect(red.command).toEqual({ kind: 'move', at: [10, 20, 30] });
+    // Seat 0 has no squad of blue's to order: n picks among its own.
+    expect(t.order(0, 9, { kind: 'stop' })).toBe(false);
+    expect(t.order(1, 1, { kind: 'stop' })).toBe(true);
+    expect(blue.command).toMatchObject({ kind: 'hold', why: 'stop' });
+    // An attack on a fighter of its own side is refused.
+    expect(t.order(0, 1, { kind: 'attack', foe: red.ids[1] })).toBe(false);
+
+    const { room, t: solo } = roomOn('highline', 1800);
+    join(room, 'hero');
+    solo.setup(room.players().find(p => !p.bot)!.info.id);
+    const ai = 1 - solo.team();
+    expect(solo.seats()[ai].kind).toBe('ai');
+    expect(solo.order(ai, 0, { kind: 'stop' })).toBe(false);
+    expect(solo.order(solo.team(), 0, { kind: 'stop' })).toBe(true);
+  });
+
+  it('refuses an attack on an enemy in its fog', () => {
+    const { t } = twoHumans();
+    const foe = t.squads().find(s => s.team === 1)!.ids[0];
+    expect(t.sees(0, foe)).toBe(false);
+    expect(t.order(0, 0, { kind: 'attack', foe })).toBe(false);
+  });
+
+  it('gives each seat its own hero, his possession and his bot', () => {
+    const { room, t, hero } = twoHumans();
+    for (const seat of [0, 1]) {
+      expect(t.hero(seat)).toBe(hero(seat));
+      expect(t.seatOfHero(hero(seat))).toBe(t.seats()[seat]);
+      // Each hero leads his side's first squad.
+      expect(t.squads().find(s => s.team === seat && s.n === 0)!.ids[0]).toBe(hero(seat));
+    }
+    t.possess(true, 1);
+    expect(t.seats().map(s => s.possessed)).toEqual([false, true]);
+    // Seat 0's hero is played by his squad's bot, seat 1's by hand: his squad follows him.
+    expect(t.heroIntent(0)).toBeDefined();
+    expect(t.heroIntent(1)).toBeUndefined();
+    // The hero played by hand gets no order (squads.ts ordersOf()); the other keeps his squad's.
+    expect(room.orders.has(hero(1))).toBe(false);
+    expect(room.orders.has(hero(0))).toBe(true);
+    t.possess(false, 1);
+    expect(room.orders.has(hero(1))).toBe(true);
+  });
+});

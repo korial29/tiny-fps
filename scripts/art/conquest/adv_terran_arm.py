@@ -181,7 +181,7 @@ def cupped(v, wrist, knuckle, scale, z0):
         tube(mcp, pip, r * 0.98, r * 0.9, dz=1.9, flat=0.85)
         tube(mcp, mcp, r * 1.12, r * 1.12, dz=2.3, flat=0.5)  # the knuckle, proud on the back
         c0 = at(L + length * 0.5, q + 1.2)
-        v.folds.append(((c0[0] - u[0], c0[1] - r * scale * 0.7), (c0[0] + u[0], c0[1] + r * scale * 0.6), 0.45))
+        v.folds.append(((c0[0] - u[0], c0[1] - r * scale * 0.7), (c0[0] + u[0], c0[1] + r * scale * 0.6), 0.22))
 
 
 def build():
@@ -206,7 +206,7 @@ def build():
     # following the same curve. Not mirrored: the left one bigger and lower, turned more to us.
     for (cx, cy, R), (ax, neck, top), (rim, sag, half), (tx, ty) in (
             ((582, 210, 44), (570, 622, 1), (238, 7, 40), (586, 174)),
-            ((797, 226, 47), (812, 752, -1), (257, 7, 42), (792, 189))):
+            ((797, 213, 47), (812, 752, -1), (244, 7, 42), (792, 176))):
         X, Y = v.x, v.y
         edge_ = rim + sag * (1 - np.clip((X - ax) / half, -1, 1) ** 2)  # the lower edge, sagging over the arm
         crown = ty + 26 * ((X - tx) / R) ** 2  # its top, the shoulder's gentle arch, not the sphere's
@@ -252,10 +252,10 @@ def light(v):
     ao = np.clip((blur(zz, 2) / np.maximum(w, 1e-3) - zf) / 7, 0, 1)
     ao = np.nan_to_num(ao)
     c = np.zeros((H, W, 3))
-    for mat, cols, gain, shine, power in ((0, PLATE, 0.78, 0.18, 14), (1, SUIT, 0.85, 0.18, 6), (2, LEATHER, 1.25, 0.16, 4),
+    for mat, cols, gain, shine, power in ((0, PLATE, 0.78, 0.18, 14), (1, SUIT, 0.85, 0.18, 6), (2, LEATHER, 1.1, 0.08, 4),
                                          (3, CUFF, 0.85, 0.05, 4)):
         k = m & (v.mat == mat)
-        s = (0.1 + 0.14 * (mat == 2)) + gain * diff * (0.35 + 0.9 * att) - 0.25 * ao
+        s = (0.1 + 0.14 * (mat == 2)) + gain * diff * (0.35 + 0.9 * att) - (0.12 if mat == 2 else 0.25) * ao
         col = ramp(s, cols)
         col += (shine * spec ** power * att * 1.6)[..., None] * HOLO_LIGHT
         col += (0.18 * top ** 3)[..., None] * DAWN * (0.6 if mat == 2 else 1.0)
@@ -267,13 +267,14 @@ def light(v):
         nid = np.roll(np.roll(v.id, dy, 0), dx, 1)
         nz = np.roll(np.roll(v.z, dy, 0), dx, 1)
         crease |= m & (nid >= 0) & (nid != v.id) & (nz > v.z + 1.0)
-    c[crease] *= 0.35
+    # The creases, softer on the gloves (the user, 2026-12-21: the fingers' relief too strong).
+    c[crease] *= np.where(v.mat[crease] == 2, 0.7, 0.35)[:, None]
     # Under a volume well in front (the thumb over the fingers), the crease runs a pixel deeper.
     deep = np.zeros((H, W), bool)
     for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         nz = np.roll(np.roll(np.where(crease, -1e9, v.z), dy, 0), dx, 1)
         deep |= m & ~crease & (np.roll(np.roll(crease, dy, 0), dx, 1)) & (nz < v.z + 0.5) & (v.z < np.roll(np.roll(v.z, 2 * dy, 0), 2 * dx, 1) - 3)
-    c[deep] *= 0.6
+    c[deep] *= np.where(v.mat[deep] == 2, 0.85, 0.6)[:, None]
     return c, m
 
 
@@ -314,7 +315,9 @@ def arm(c, body, back, top):
     # What the lames leave of the traced plates is the undersuit's shoulder under them.
     lum = c @ np.array([0.3, 0.59, 0.11])
     grey = body & (np.abs(c[..., 0] - c[..., 2]) < 0.14) & (lum > 0.3) & (x > 560) & (x < 645) & (y > 165) & (y < 215)
-    rest = (pads | grey) & ~shell  # with the traced plate's grey shine
+    # Only on his right (our left): on his left the traced plate meets the collar (the user,
+    # 2026-12-21: it had gone).
+    rest = (pads | grey) & ~shell & (x < 700)  # with the traced plate's grey shine
     c[rest] = ramp(np.clip(lum * 1.3, 0, 1), SUIT)[rest]
     # The plates' lower rims shade the arms under them.
     over = pads | shell

@@ -452,10 +452,12 @@ const LAZY = {
   // 162,816 B.
   // 163,584 B: +512 B for the landing's shell fire (163,161 B measured locally; raised under 3 KB, 2026-12-20); before 163,072 B.
   // 164,864 B: +1,280 B for the laser gun's first-person gloves and gunner pose (164,474 B measured locally; raised under 3 KB, 2026-12-20).
-  // 171,776 B: +6,912 B for the Dictator's model (dictator/: collar, mantle, belt, coat tails, beard, throne and
+  // 176,128 B: +4,352 B for the warlike idles (ready/: each class's low ready, guard and stance; 175,681 B
+  // measured in CI, 171,489 B on master; the user agreed to the raise, 2026-12-21); before 171,776 B:
+  // +6,912 B for the Dictator's model (dictator/: collar, mantle, belt, coat tails, beard, throne and
   // seated laugh; +6,828 B measured locally; raised without asking, the user's rule of 2026-12-19: no budget
   // limit for the boss work); before 164,864 B.
-  weapons: 171_776,
+  weapons: 176_128,
   // Survival's crawlers and zombies (survival/survival.ts, loaded by survival/kit.ts for that game
   // alone; the user, 2026-12-13: their own chunk, of about 13 KB). 14,336 B: 13,864 B as first built,
   // room left for CI's 300 B.

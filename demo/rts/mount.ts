@@ -17,6 +17,8 @@ import { valid } from '../../src/shared/tactics/force';
 import type { Force } from '../../src/shared/tactics/force';
 import { tacticalHud } from './hud';
 import { createMarks, projector } from './marks';
+import { createRadar } from './radar';
+import { SIDEBAR_W } from './skin';
 import type { TacticsOptions } from '../../src/shared/tactics/match';
 import { hostLink } from './link/host';
 import type { TacticsLink } from './link/types';
@@ -59,6 +61,9 @@ const FULL_SHOWN = 4;
  * Mounts a tactics match in `host` (its elements are fixed over the window), played through
  * `link`: the room in this tab by default (hostLink()), a server's with socketLink().
  */
+/** The radar's draws a second. */
+const RADAR_HZ = 15;
+
 export const mountTactics = (
   host: HTMLElement,
   opts: TacticsOptions = {},
@@ -100,6 +105,8 @@ export const mountTactics = (
   /** The last frame's runners, for the checks' crowd. */
   let runners: readonly PlayerState[] = [];
   const marks = createMarks(page.marks, id => teams.get(id));
+  /** The consoles shown, CSS pixels (show()). */
+  let covered: readonly DOMRect[] = [];
   /** Whether the player has switched views once: the Tab button pulses till then (tab.ts). */
   let switched = false;
   /** The player's switch (Tab, the Tab button): never into a hero with no body (takeover.ts). */
@@ -161,6 +168,7 @@ export const mountTactics = (
   const voices = createVoices(() => game);
   const control = createControl({
     say: voices.say,
+    changed: () => show(),
     cam,
     box,
     world: link.world,
@@ -186,8 +194,9 @@ export const mountTactics = (
     on: () => view,
     control,
     marks,
+    covered: () => covered,
   });
-  const show = createPanels({
+  const panels = createPanels({
     page,
     side: tactics,
     kinds: link.shop.kinds,
@@ -197,6 +206,24 @@ export const mountTactics = (
     requisition: () => req.isOpen() || !seated,
     ...(opts.next === undefined ? {} : { next: opts.next }),
   });
+  /** Draws the boards, and reads where the consoles stand (once a draw: a layout read). */
+  const show = () => {
+    panels();
+    covered = [page.side.root, page.bar].filter(e => !e.hidden).map(e => e.getBoundingClientRect());
+    control.hover();
+  };
+  const radar = createRadar({
+    canvas: page.side.radar,
+    world: link.world,
+    box,
+    cam,
+    side: tactics,
+    // Not under the requisition: the sidebar waits for the match.
+    view: () => (page.side.root.hidden ? undefined : overview.at?.()),
+    selected: control.selected,
+    covered: SIDEBAR_W,
+  });
+  timers.push(setInterval(radar.draw, 1000 / RADAR_HZ));
   /** Who hears the pause menu's Quit. */
   const quits: (() => void)[] = [];
   /**

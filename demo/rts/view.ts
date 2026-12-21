@@ -22,6 +22,8 @@ export const installView = (o: {
   on: () => boolean;
   control: ReturnType<typeof createControl>;
   marks: ReturnType<typeof createMarks>;
+  /** The consoles shown, which the markers leave clear. */
+  covered: () => Overlay['covered'];
 }) => {
   const { link, cam, control } = o;
   const { world, side: tactics } = link;
@@ -69,9 +71,9 @@ export const installView = (o: {
     return a && p ? { kind: 'attack', at: [p.x, p.y, p.z], t: a.t } : undefined;
   };
 
-  /** The selected squad's fighters, and a number over the first one up of each of the hero's squads. */
+  /** The selected squads' fighters, and a number over the first one up of each of the hero's squads. */
   const overlay = (): Overlay => {
-    const sel = control.selected();
+    const ids = control.selected().flatMap(s => s.ids);
     const labels = new Map<number, number>();
     for (const sq of tactics.squads().filter(s => s.team === tactics.team())) {
       const first = sq.ids.find(id => tactics.alive(id));
@@ -80,13 +82,14 @@ export const installView = (o: {
       }
     }
     return {
+      covered: o.covered(),
       points: tactics.points(),
-      selected: new Set(sel?.ids ?? []),
+      selected: new Set(ids),
       labels,
       ack: ackOf(),
       box: control.drag(),
       face: control.face(),
-      places: sel?.ids.flatMap(id => {
+      places: ids.flatMap(id => {
         const to = tactics.alive(id) && link.orderTo(id);
         return to ? [to] : [];
       }),

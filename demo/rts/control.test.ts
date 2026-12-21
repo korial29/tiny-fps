@@ -4,7 +4,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Box, Rts } from './camera';
 import { createControl } from './control';
+import { GROUP_GAP, groupSpots } from './group';
 import type { View } from './marks';
+import { POINT_R } from '../../src/shared/tactics/data';
 import { PAD } from '../../src/shared/tactics/hook';
 import type { TacticsText } from '../../src/shared/protocol/tactics';
 import type { Tactics } from '../../src/shared/tactics/tactics';
@@ -17,10 +19,59 @@ afterEach(() => {
 });
 
 describe('the tactics controls over the wire', () => {
+  it('give every squad selected at once (0) each order, and each its own spot', () => {
+    vi.stubGlobal('requestAnimationFrame', () => 0);
+    const sent: TacticsText[] = [];
+    const squads = [0, 1, 2].map(n => ({
+      team: 0,
+      n,
+      ids: [],
+      role: 0,
+      aggressive: true,
+      formation: 'wedge',
+      command: { kind: 'hold', spots: new Map() },
+    }));
+    const local = new AbortController();
+    const control = createControl({
+      cam: {} as Rts,
+      box: {} as Box,
+      world: {} as World,
+      tactics: {
+        squads: () => squads,
+        team: () => 0,
+        alive: () => undefined,
+      } as unknown as Tactics,
+      view: () => ({}) as View,
+      toggle: () => {},
+      send: m => sent.push(m),
+      signal: local.signal,
+    });
+    const key = (code: string) => window.dispatchEvent(new KeyboardEvent('keydown', { code }));
+    key('Digit0');
+    expect(control.selected()).toEqual(squads);
+    key('KeyX');
+    expect(sent).toEqual([0, 1, 2].map(n => ({ t: 'order', squads: [n], kind: 'retreat' })));
+    sent.length = 0;
+    // The same formation and stance for them all.
+    key('KeyF');
+    key('KeyV');
+    expect(sent.slice(0, 3)).toEqual(
+      [0, 1, 2].map(n => ({ t: 'order', squads: [n], kind: 'formation', arg: 'line' })),
+    );
+    expect(sent[3]).toEqual({ t: 'order', squads: [0], kind: 'stance', arg: 0 });
+    local.abort();
+    const spots = groupSpots([0, 5, 0], 0, 3, []);
+    expect(spots.map(v => v[0])).toEqual([-GROUP_GAP, 0, GROUP_GAP]);
+    // On a control point, all of them in it.
+    for (const v of groupSpots([0, 5, 0], 1, 4, [{ at: [0, 5, 0] }])) {
+      expect(Math.hypot(v[0], v[2])).toBeLessThan(POINT_R);
+    }
+  });
+
   it('send the selected squad’s orders and buys as messages', () => {
     vi.stubGlobal('requestAnimationFrame', () => 0);
     const sent: TacticsText[] = [];
-    const sq = { team: 0, n: 1, ids: [], role: 0 };
+    const sq = { team: 0, n: 1, ids: [], role: 0, aggressive: true };
     const order = vi.fn();
     createControl({
       cam: {} as Rts,
@@ -47,7 +98,7 @@ describe('the tactics controls over the wire', () => {
     key('Digit3', true);
     expect(sent).toEqual([
       { t: 'order', squads: [1], kind: 'hold' },
-      { t: 'order', squads: [1], kind: 'stance' },
+      { t: 'order', squads: [1], kind: 'stance', arg: 0 },
       { t: 'order', squads: [1], kind: 'buy', arg: PAD },
       { t: 'recruit', kind: 2, pad: false },
     ]);

@@ -67,7 +67,11 @@ export interface View {
 }
 
 /** What the tactics layer adds over the runners. */
+type Rect = [number, number, number, number];
+
 export interface Overlay {
+  /** The consoles shown, CSS pixels (skin.ts). */
+  covered: readonly { left: number; top: number; width: number; height: number }[];
   points: readonly Point[];
   /** Ids of the selected squad's fighters. */
   selected: ReadonlySet<number>;
@@ -321,6 +325,10 @@ export const createMarks = (
             line([a[0], a[1] + d], [b[0], b[1] + d]);
           }
         }
+      }
+      // The consoles are clear of the markers; our cursor goes over them.
+      for (const r of overlay?.covered ?? []) {
+        pen.clearRect(...([r.left, r.top, r.width, r.height].map(v => v / MARK_PX) as Rect));
       }
       const c = overlay?.cursor;
       if (c) {

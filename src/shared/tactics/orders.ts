@@ -1,11 +1,16 @@
 // The orders a squad may be given (moved out of tactics.ts, 2026-12-21): each sets its command
 // (squads.ts Command), its stance or its formation, and the fighters' orders are made afresh. No DOM.
+import { ashore, navOf } from '../nav';
 import type { Vec3 } from '../nav';
 import type { Room } from '../room';
 import type { PlayerState } from '../types';
+import { RETREAT_MIN } from './data';
 import { nextFormation } from './formation';
+import type { Formation } from './formation';
 import { landingAt } from './points';
 import type { Point } from './points';
+import { landingOf } from './reinforce';
+import { centreOf } from './squads';
 import type { Command, Squad } from './squads';
 
 export const createOrders = (o: {
@@ -25,10 +30,35 @@ export const createOrders = (o: {
   };
   const move = (sq: Squad, at: Vec3, facing?: number) =>
     give(sq, facing === undefined ? { kind: 'move', at } : { kind: 'move', at, facing });
-  /** The next formation for the squad (key F): its present order laid again. */
-  const formation = (sq: Squad) => {
-    sq.formation = nextFormation(sq.formation);
+  /**
+   * Formation `to` for the squad (the next one when unset, key F): its present order laid again, a
+   * squad that holds taking it round where it stands, facing its leader's way.
+   */
+  const formation = (sq: Squad, to: Formation = nextFormation(sq.formation)) => {
+    sq.formation = to;
+    const middle = centreOf(sq, alive);
+    if (sq.command.kind === 'hold' && middle) {
+      const facing = sq.ids.map(alive).find(p => p)!.yaw;
+      const at = ashore(navOf(o.room.world), o.room.world, middle) ?? middle;
+      sq.command = { kind: 'move', at, facing, why: 'form' };
+    }
     refresh();
+  };
+  /**
+   * Retreat (key X): back to the nearest of its side's landing zone and the points it holds, those
+   * within RETREAT_MIN left out (a squad on a point under attack leaves it).
+   */
+  const retreat = (sq: Squad) => {
+    const middle = centreOf(sq, alive);
+    if (!middle) {
+      return;
+    }
+    const far = (at: Vec3) => Math.hypot(at[0] - middle[0], at[2] - middle[2]);
+    const held = o.points().filter(p => p.owner === sq.team && far(p.at) > RETREAT_MIN);
+    const at = [landingOf(o.room.world, sq.team), ...held.map(p => p.at)].reduce((a, b) =>
+      far(b) < far(a) ? b : a,
+    );
+    give(sq, { kind: 'move', at, why: 'retreat' });
   };
   const hold = (sq: Squad, why: 'hold' | 'stop' = 'hold') => {
     const spots = new Map<number, Vec3>();
@@ -53,10 +83,11 @@ export const createOrders = (o: {
       give(sq, { kind: 'attack', at: [p.x, p.y, p.z], foe });
     }
   };
-  const stance = (sq: Squad) => {
-    sq.aggressive = !sq.aggressive;
+  /** Aggressive or not (`on`), or the other stance (key V). */
+  const stance = (sq: Squad, on = !sq.aggressive) => {
+    sq.aggressive = on;
     refresh();
   };
 
-  return { landing, move, formation, hold, stop, cover, attack, stance };
+  return { landing, move, formation, hold, stop, cover, retreat, attack, stance };
 };

@@ -1,17 +1,23 @@
-// The squads' formations (lot 1d, 2026-12-20, after Ground Control): a wedge, a line, a column or a
-// spread order, its places laid from the order's facing and snapped to the nav's floor, never off a
+// The squads' formations (lot 1d, 2026-12-20, after Ground Control): a wedge, a line, a column, a
+// spread order, a circle or a block (the last two the user's, 2026-12-21), its places laid from the order's facing and snapped to the nav's floor, never off a
 // roof's edge. Pure, no DOM (formation.test.ts).
 import { ashore, navOf } from '../nav';
 import type { Vec3 } from '../nav';
 import type { World } from '../world';
 import { FALLBACK_STEP, FORMATION_GAP, LEVEL, SPREAD_GAP } from './data';
 
-export const FORMATIONS = ['wedge', 'line', 'column', 'spread'] as const;
+export const FORMATIONS = ['wedge', 'line', 'column', 'spread', 'circle', 'block'] as const;
 export type Formation = (typeof FORMATIONS)[number];
 
 /** The next formation in FORMATIONS (key F). */
 export const nextFormation = (f: Formation): Formation =>
   FORMATIONS[(FORMATIONS.indexOf(f) + 1) % FORMATIONS.length];
+
+/** The k-th place two abreast, `gap` metres each way. */
+const abreast = (k: number, gap: number): [number, number] => [
+  ((k % 2) - 0.5) * gap,
+  Math.floor(k / 2) * gap,
+];
 
 /**
  * The k-th of n places in formation `f`, metres to the right of the leader's and behind it (the
@@ -29,10 +35,16 @@ export const offsetOf = (f: Formation, k: number, n: number): [right: number, ba
       return [(k - (n - 1) / 2) * g, 0];
     case 'column':
       return [0, k * g];
-    case 'spread': {
-      // Two abreast, SPREAD_GAP apart each way: one grenade, one fighter.
-      const cols = 2;
-      return [((k % cols) - (cols - 1) / 2) * SPREAD_GAP, Math.floor(k / cols) * SPREAD_GAP];
+    case 'spread':
+      // SPREAD_GAP apart each way: one grenade, one fighter.
+      return abreast(k, SPREAD_GAP);
+    case 'block':
+      return abreast(k, g);
+    case 'circle': {
+      // Round the spot, a neighbour at least FORMATION_GAP away, the leader ahead of it.
+      const r = Math.max(g, g / (2 * Math.sin(Math.PI / Math.max(2, n))));
+      const a = (2 * Math.PI * k) / n;
+      return [Math.sin(a) * r, -Math.cos(a) * r];
     }
   }
 };

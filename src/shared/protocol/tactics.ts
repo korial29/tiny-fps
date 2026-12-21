@@ -10,7 +10,7 @@
 //   points × [owner u8][progress u8]: owner is the holding team, NO_OWNER (255) for none; progress is
 //     the capture bar (+1 red's full, -1 blue's) in 254ths from 0 (blue's full) to 254 (red's), 127 neutral.
 //   squads × [order u8][flags u8][x i16][y i16][z i16][type u8][ids u32], in squad order (n): order
-//     is an ORDER_KIND; flags bit 0 aggressive, bits 1-2 the formation (FORMATIONS' index), bit 3
+//     is an ORDER_KIND; flags bit 0 aggressive, bits 1-2 and 4 the formation (FORMATIONS' index, bit 4 its third), bit 3
 //     on the high ground; the target is the move's or the attack's spot in 1/16 m (POS), 0 for the
 //     other orders; type its kind's index; ids bit k set for fighter k in it.
 //   drops × [team u8][n u8][left u8][due u16][x i16][y i16][z i16]: a drop under way the team may
@@ -35,7 +35,15 @@ export const TACTICS_MAX_BYTES =
   TACTICS_DROP * MAX_DROPS;
 export const NO_OWNER = 255;
 /** A squad's order on the wire. */
-export const ORDER_KIND = { move: 0, attack: 1, hold: 2, stop: 3, cover: 4, follow: 5 } as const;
+export const ORDER_KIND = {
+  move: 0,
+  attack: 1,
+  hold: 2,
+  stop: 3,
+  cover: 4,
+  follow: 5,
+  retreat: 6,
+} as const;
 export type OrderKind = keyof typeof ORDER_KIND;
 const KIND_NAMES = Object.keys(ORDER_KIND) as OrderKind[];
 const BAR = 127;
@@ -53,7 +61,7 @@ export interface TacticsPoint {
 export interface TacticsSquad {
   order: OrderKind;
   aggressive: boolean;
-  /** FORMATIONS' index, 0 to 3. */
+  /** FORMATIONS' index, 0 to 7. */
   formation: number;
   /** Most of its fighters up hold the high ground over their enemy. */
   high: boolean;
@@ -132,7 +140,13 @@ export const encodeTactics = (f: TacticsFrame): ArrayBuffer => {
   }
   for (const q of f.squads.slice(0, ns)) {
     v.setUint8(o, ORDER_KIND[q.order]);
-    v.setUint8(o + 1, (q.aggressive ? 1 : 0) | ((q.formation & 3) << 1) | (q.high ? 8 : 0));
+    v.setUint8(
+      o + 1,
+      (q.aggressive ? 1 : 0) |
+        ((q.formation & 3) << 1) |
+        (q.high ? 8 : 0) |
+        ((q.formation & 4) << 2),
+    );
     if (q.at) {
       spotTo(v, o + 2, q.at);
     }
@@ -186,11 +200,13 @@ export const decodeTactics = (buf: ArrayBuffer): TacticsFrame | null => {
     squads.push({
       order,
       aggressive: (flags & 1) === 1,
-      formation: (flags >> 1) & 3,
+      formation: ((flags >> 1) & 3) | ((flags >> 2) & 4),
       high: (flags & 8) === 8,
       type: v.getUint8(o + 8),
       ids: idsOf(v.getUint32(o + 9)),
-      ...(order === 'move' || order === 'attack' ? { at: spotOf(v, o + 2) } : {}),
+      ...(order === 'move' || order === 'attack' || order === 'retreat'
+        ? { at: spotOf(v, o + 2) }
+        : {}),
     });
   }
   const drops: TacticsDrop[] = [];
@@ -224,6 +240,7 @@ export const TEXT_ORDERS = [
   'hold',
   'stop',
   'cover',
+  'retreat',
   'formation',
   'stance',
   'buy',
@@ -236,7 +253,7 @@ const ARG_LEN = 16;
 
 /** Client to room, one message a command; the room checks the sender's team (lot 5). */
 export type TacticsText =
-  /** Orders squads `squads` (0 to 3): `to` for a move, `foe` for an attack, `arg` a move's facing (radians) or a name. */
+  /** Orders squads `squads` (0 to 3): `to` for a move, `foe` for an attack, `arg` a move's facing (radians), a stance (1 aggressive, 0 not) or a name. */
   | {
       t: 'order';
       squads: number[];

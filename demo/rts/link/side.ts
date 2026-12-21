@@ -28,6 +28,8 @@ const commandOf = (q: TacticsSquad, hero: number | undefined): Command => {
   switch (q.order) {
     case 'move':
       return { kind: 'move', at: q.at! };
+    case 'retreat':
+      return { kind: 'move', at: q.at!, why: 'retreat' };
     case 'attack':
       return { kind: 'attack', at: q.at!, foe: -1 };
     case 'follow':

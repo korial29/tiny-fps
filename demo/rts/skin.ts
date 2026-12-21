@@ -1,0 +1,388 @@
+// The look of the tactics view's two consoles (the user, 2026-12-21: wider, styled, after the genre's
+// own): riveted gunmetal round dark wells, the side's colour along their edges, amber for what can
+// be done now. The sidebar (sidebar.ts) takes the right, the command bar (commands.ts) the bottom, while squads are selected.
+import { RADAR_H, RADAR_W } from './radar';
+
+/** The sidebar's width, CSS pixels. */
+export const SIDEBAR_W = 312;
+
+/** A raised plate's edges, and a sunk well's. */
+const [RAISED, SUNK] = [
+  'inset 1px 1px 0 #7c8292, inset -1px -1px 0 #15171d',
+  'inset 1px 1px 0 #07080b, inset -1px -1px 0 #596072',
+];
+/** Four rivets, one a corner. */
+const rivet = (at: string) =>
+  `radial-gradient(circle at ${at}, #9aa1b2 0 1.5px, #14161c 1.5px 2.5px, transparent 3px)`;
+const RIVETS = [
+  rivet('6px 6px'),
+  rivet('calc(100% - 6px) 6px'),
+  rivet('6px calc(100% - 6px)'),
+  rivet('calc(100% - 6px) calc(100% - 6px)'),
+].join();
+/** Brushed metal: hairlines over a slope. */
+const METAL =
+  'repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px), linear-gradient(160deg, #474d5b, #2b2f39 45%, #23262f)';
+
+export const SKIN = `
+#side,
+#bar {
+  position: fixed;
+  /* Under the markers' canvas, where our cursor is drawn. */
+  z-index: 4;
+  box-sizing: border-box;
+  font: 12px/1.35 monospace;
+  color: #e8e4da;
+  background: ${RIVETS}, ${METAL};
+  pointer-events: none;
+}
+#side {
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: ${SIDEBAR_W}px;
+  padding: 12px 13px;
+  overflow: hidden;
+  border-left: 3px solid var(--team, #f2c94c);
+  box-shadow: ${RAISED}, -4px 0 12px #0009;
+}
+#side[hidden],
+#bar[hidden],
+#tip[hidden] {
+  display: none !important;
+}
+#bar {
+  left: calc(50% - ${SIDEBAR_W / 2}px);
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  padding: 9px 14px;
+  border-top: 3px solid var(--team, #f2c94c);
+  box-shadow: ${RAISED}, 0 4px 14px #000b;
+}
+#side h2 {
+  margin: 0;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #f2c94c;
+  text-shadow: 0 1px 0 #000;
+  white-space: nowrap;
+}
+#side h2 {
+  margin: 11px 0 5px;
+  padding: 2px 7px;
+  background: linear-gradient(90deg, #14161c, #14161c66);
+  border-left: 3px solid #f2c94c;
+}
+#side small {
+  font-size: 12px;
+  color: #b4b0a4;
+}
+#side .well {
+  padding: 3px;
+  background: #07080b;
+  box-shadow: ${SUNK};
+}
+#radar {
+  display: block;
+  width: ${RADAR_W}px;
+  height: ${RADAR_H}px;
+  margin: 0 auto;
+}
+/* The glass over the radar: its lines and its glow. */
+#side .glass {
+  position: relative;
+}
+#side .glass::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background:
+    repeating-linear-gradient(0deg, #0000 0 2px, #0003 2px 3px),
+    radial-gradient(circle, #0000 60%, #0008);
+  box-shadow: inset 0 0 14px #5fd0a033;
+}
+#side .points {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 8px;
+  padding: 1px 9px;
+  background: #07080b;
+  box-shadow: ${SUNK};
+}
+#side .points b {
+  font-size: 22px;
+  color: #f2c94c;
+  text-shadow: 0 0 8px #f2c94c66;
+}
+#side .cards {
+  display: flex;
+  gap: 6px;
+}
+#side .card {
+  flex: 1;
+  box-sizing: border-box;
+  padding: 5px 5px 6px;
+  text-align: center;
+  background: linear-gradient(#3a3f4c, #262a33);
+  box-shadow: ${RAISED};
+}
+#side .card img {
+  display: block;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto;
+  image-rendering: pixelated;
+  outline: 1px solid #07080b;
+  filter: grayscale(0.8) brightness(0.6);
+}
+#side .card.can img {
+  filter: none;
+}
+#side .card.can {
+  background: linear-gradient(#5d5127, #332d1a);
+  box-shadow:
+    ${RAISED},
+    0 0 0 1px #f2c94c;
+}
+#side .card.full {
+  opacity: 0.5;
+}
+#side .card strong {
+  font-size: 16px;
+  line-height: 22px;
+}
+#side .card.can strong {
+  color: #f2c94c;
+}
+#side .bar {
+  display: block;
+  height: 4px;
+  margin-top: 2px;
+  background: #07080b;
+}
+#side .bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#ffe08a, #c99a1e);
+}
+#side .squads {
+  display: flex;
+  gap: 5px;
+}
+#side .squads > div {
+  flex: 1;
+}
+#side .slot {
+  box-sizing: border-box;
+  height: 67px;
+  background: #07080b66;
+  box-shadow: ${SUNK};
+}
+/* A squad's portrait, in the sidebar and in the command bar. */
+.rts-page .face {
+  position: relative;
+  box-sizing: border-box;
+  width: 67px;
+  height: 67px;
+  background: #07080b;
+  box-shadow: 0 0 0 1px #07080b;
+}
+.rts-page .face.sel {
+  box-shadow: 0 0 0 2px #fff;
+}
+.rts-page .face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.rts-page .face.down img {
+  filter: grayscale(1) brightness(0.45);
+}
+.rts-page .face em {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 4px;
+  font: bold 11px/14px monospace;
+  color: #f2c94c;
+  background: #07080bd0;
+}
+.rts-page .face .high {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  font: 11px/14px monospace;
+  color: #8fd16a;
+  text-shadow: 0 1px 0 #000;
+}
+.rts-page .face .drop {
+  position: absolute;
+  inset: 14px 0 12px;
+  font: bold 24px/40px monospace;
+  text-align: center;
+  color: #f2c94c;
+  text-shadow: 0 2px 0 #000, 0 0 6px #000;
+}
+.rts-page .face .pips {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: #07080bd0;
+}
+.rts-page .face .pips u {
+  flex: 1;
+  height: 6px;
+  background: #3a3d48;
+}
+.rts-page .face .pips u.up {
+  background: linear-gradient(#b4ec92, #5da33a);
+}
+#side [data-buy] {
+  display: block;
+  margin-top: 4px;
+  text-align: center;
+  color: #b4b0a4;
+  background: #1b1e26;
+  box-shadow: ${RAISED};
+}
+#side [data-buy].can {
+  color: #14161c;
+  background: linear-gradient(#ffe08a, #d9ab33);
+}
+#bar > div {
+  display: flex;
+  gap: 4px;
+}
+#bar > div + div {
+  padding-left: 8px;
+  border-left: 1px solid #15171d;
+  box-shadow: inset 1px 0 0 #596072;
+}
+#bar .face,
+#bar b {
+  width: 50px;
+  height: 50px;
+}
+#bar .face .drop {
+  inset: 12px 0 10px;
+  font: bold 18px/28px monospace;
+}
+#bar b {
+  box-sizing: border-box;
+  padding: 8px;
+  color: #d8d4c8;
+  background: linear-gradient(#454b59, #2a2e38);
+  box-shadow: ${RAISED};
+}
+#bar b svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+#bar b.on {
+  color: #14161c;
+  background: linear-gradient(#ffe08a, #d9ab33);
+  box-shadow: ${SUNK};
+}
+#tip {
+  position: fixed;
+  z-index: 10;
+  box-sizing: border-box;
+  width: 230px;
+  padding: 8px 11px;
+  font: 12px/1.4 monospace;
+  color: #e8e4da;
+  background: #0e1015f5;
+  border: 1px solid #7c8292;
+  border-left: 3px solid #f2c94c;
+  box-shadow: 0 4px 12px #000b;
+  pointer-events: none;
+}
+#tip strong {
+  color: #f2c94c;
+  text-transform: capitalize;
+}
+#tip kbd {
+  float: right;
+  padding: 0 5px;
+  font: inherit;
+  background: #343949;
+}
+#tip p {
+  margin: 4px 0 0;
+}
+.rts-page:not(.side) #tip {
+  display: none;
+}
+#side .card.hover,
+#side [data-buy].hover,
+.rts-page .face.hover,
+#bar b.hover {
+  filter: brightness(1.3);
+}
+/* A low window: the radar and the portraits give way, so that four squads stay in it. */
+@media (max-height: 699px) {
+  #radar {
+    width: ${(RADAR_W * 0.62).toFixed(0)}px;
+    height: ${(RADAR_H * 0.62).toFixed(0)}px;
+  }
+  #side .card img {
+    width: 56px;
+    height: 56px;
+  }
+  #side h2 {
+    margin: 6px 0 3px;
+  }
+}
+/* A narrow one: the bar's buttons close up. */
+@media (max-width: 1279px) {
+  #bar {
+    gap: 5px;
+    padding: 7px;
+  }
+  #bar > div {
+    gap: 2px;
+  }
+  #bar > div + div {
+    padding-left: 5px;
+  }
+  #bar .face,
+  #bar b {
+    width: 36px;
+    height: 36px;
+  }
+  #bar b {
+    padding: 5px;
+  }
+  #bar b svg {
+    width: 26px;
+    height: 26px;
+  }
+  #bar .face .drop {
+    inset: 8px 0 6px;
+    font: bold 14px/20px monospace;
+  }
+}
+/* The boards over the view, clear of the consoles. */
+.side #score,
+.side #tab {
+  left: calc(50% - ${SIDEBAR_W / 2}px);
+}
+.side #info {
+  top: 6px;
+  bottom: auto;
+}
+.orders #tab {
+  bottom: 98px;
+}
+`;

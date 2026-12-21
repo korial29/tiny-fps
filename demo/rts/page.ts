@@ -1,7 +1,8 @@
 // The tactics page's own elements (moved out of demo/rts.html, 2026-12-20, so that any page may
-// mount the tactics, mount.ts): the game's box, the markers' canvas, the readout, the squads'
-// panel, the score bar, the end screen and the Tab button, with their styles. Each is fixed over the window; the
-// ids are the ones the controls look the panel up by (control.ts buyAt()).
+// mount the tactics, mount.ts): the game's box, the markers' canvas, the readout, the
+// sidebar, the score bar, the end screen and the Tab button, with their styles. Each is fixed over the window; the
+// ids are the ones the controls look them up by (hits.ts).
+import { SKIN } from './skin';
 
 const STYLE = `
 #game {
@@ -26,43 +27,6 @@ const STYLE = `
   color: #fff;
   text-shadow: 0 1px 2px #000;
   pointer-events: none;
-}
-#panel {
-  position: fixed;
-  left: 6px;
-  top: 6px;
-  z-index: 10;
-  padding: 4px 6px;
-  font: 11px/1.35 monospace;
-  white-space: pre;
-  color: #e8e4da;
-  background: #14161cc0;
-  border: 1px solid #3a3d48;
-  pointer-events: none;
-}
-#panel .sel {
-  color: #fff;
-  background: #ffffff22;
-}
-#panel [data-buy],
-#panel [data-recruit] {
-  color: #9a968c;
-  font-weight: normal;
-}
-#panel [data-buy].can,
-#panel [data-recruit].can {
-  color: #14161c;
-  background: #f2c94c;
-}
-#panel .drop {
-  color: #f2c94c;
-}
-#panel .high {
-  color: #8fd16a;
-}
-#panel .keys {
-  color: #9a968c;
-  font-size: 10px;
 }
 #score {
   position: fixed;
@@ -153,7 +117,7 @@ const STYLE = `
   left: 50%;
   bottom: 26px;
   transform: translateX(-50%);
-  z-index: 10;
+  z-index: 4;
   padding: 5px 14px;
   font: 12px monospace;
   color: #e8e4da;
@@ -187,7 +151,7 @@ const STYLE = `
 export const createPage = (host: HTMLElement) => {
   const style = document.createElement('style');
   style.dataset.rtsPage = '';
-  style.textContent = STYLE;
+  style.textContent = STYLE + SKIN;
   document.head.append(style);
   const root = document.createElement('div');
   root.className = 'rts-page';
@@ -198,12 +162,31 @@ export const createPage = (host: HTMLElement) => {
     root.append(e);
     return e;
   };
+  const sidebar = () => {
+    const bar = el('div', 'side', true);
+    const part = <K extends keyof HTMLElementTagNameMap>(tag: K) => {
+      const e = document.createElement(tag);
+      bar.append(e);
+      return e;
+    };
+    const glass = part('div');
+    glass.className = 'well glass';
+    const radar = document.createElement('canvas');
+    radar.id = 'radar';
+    glass.append(radar);
+    return { root: bar, radar, build: part('div'), squads: part('div') };
+  };
   const page = {
     root,
     game: el('div', 'game'),
     marks: el('canvas', 'marks'),
     info: el('div', 'info'),
-    panel: el('div', 'panel', true),
+    /** The tactics view's sidebar (sidebar.ts): the radar, what is bought, the squads. */
+    side: sidebar(),
+    /** The selected squads' command bar (commands.ts). */
+    bar: el('div', 'bar', true),
+    /** What the part under the cursor is (tip.ts). */
+    tip: el('div', 'tip', true),
     score: el('div', 'score', true),
     end: el('div', 'end', true),
     /** A word over the frozen view: waiting for the other commander, or the seats taken (lot 7). */

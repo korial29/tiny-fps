@@ -157,6 +157,8 @@ export const [COVER_R, COVER_OFF, COVER_STEP, COVER_GAP] = [10, 0.7, 1, 1.5];
 export const [MIN_COVER, EYE_UP, STAND_UP, LOW_UP] = [0.8, 1.6, 1.4, 0.7];
 /** Seconds between two looks at the squads' cover, and the metres a threat moves to take it afresh. */
 export const [COVER_EVERY, COVER_MOVED] = [2, 8];
+/** Metres a retreat goes at least: a held point nearer than that is the one it leaves (orders.ts). */
+export const RETREAT_MIN = 15;
 /** Metres between a squad's spot and its fighters' places (a loose ring). */
 export const SLOT_R = 2.5;
 /**

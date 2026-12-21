@@ -11,6 +11,7 @@ import random
 
 import numpy as np
 
+from .actors import STILL, Actor
 from .brief_hd import finish
 from .brief_kit import FIRE, OURS, THEIRS, fbm
 from .field_hd import (blast, bloom, clouds, drone, flag, flame, muzzle, ridge, sky, smoke, steps, sun, terrain, tip, tracer,
@@ -37,13 +38,13 @@ def slope(x):
     return 2 * (156 - 0.25 * x2 + 8 * fbm(x2 / 40, 0.3, 7) if x2 < 290 else 84 + 6 * fbm(x2 / 30, 0.3, 7))
 
 
-def fort(c, fixed, rnd):
+def fort(c, fixed, rnd, act):
     """The rival's fort on the crest: a concrete wall with crenels and gun slits, a squat tower at
     its middle with their colours hanging down its face, the low sun warm on it from the left. Two
     of theirs on the wall walk fire down over the crenels (drawn first, the wall hides their legs)."""
     guns = []
-    for gx in (632, 864):
-        m = troop(c, fixed, 'aim_r', gx, 98, 54, True, THEIRS, SUN, RIM, dark=0.1)
+    for gx, who in ((632, 'gunner'), (864, 'sentry')):
+        m = troop(c, fixed, 'aim_r', gx, 98, 54, True, THEIRS, SUN, RIM, dark=0.1, kick=act.kick(who))
         guns.append(tip(m, -1, (0.1, 0.4)))
     y, x = grid(H, W)
     wall = (x >= 592) & (x < 948) & (y >= 132) & (y < 194)
@@ -140,7 +141,26 @@ def sandbags(c, x0, x1, y0, rows):
     selout(c, m, 0.3)
 
 
-def briefing_assault():
+# Our three soldiers (the user, 2026-12-21: the figures move, the scenery stays): each his name in
+# ACTORS, his captures, his place, his height and what he fires at. The first capture is the
+# picture's; the others are the same run's next poses (conquest-art/run/cut.py: the upper body kept,
+# the legs of the model's run cycle at 7 m/s), each lifted by so many pixels: the head's bob, his
+# planted foot kept on the same line.
+# Shoulders, head and rifle swing a pixel or two against the legs, each man his own way (cut.py's SWING).
+REAR = (('chaser2', 0), ('conquest-art/run/rear1', 1), ('conquest-art/run/rear2', 0), ('conquest-art/run/rear3', 2))
+POINT = (('chaser2', 0), ('conquest-art/run/point1', 1), ('conquest-art/run/point2', 0), ('conquest-art/run/point3', 2))
+LEAD = (('chaser1', 0), ('conquest-art/run/lead1', 1), ('conquest-art/run/lead2', 0), ('conquest-art/run/lead3', 1))
+TROOPS = (('rear', REAR, 148, 300, 82, None), ('lead', LEAD, 256, 302, 104, (636, 160)), ('point', POINT, 396, 258, 70, (784, 104)))
+# The two flags wave (the user, 2026-12-21): WAVES poses of one wave running down the cloth.
+WAVES = 6
+# Who moves, in the order they are drawn: his poses and whether he fires (actors.py).
+ACTORS = (Actor('colours', WAVES, False), Actor('banner', WAVES, False),
+          Actor('slit', 1, True), Actor('port', 1, True), Actor('gunner', 1, True), Actor('sentry', 1, True),
+          Actor('rear', 4, False), Actor('lead', 4, True), Actor('point', 4, True))
+
+
+def briefing_assault(act=STILL):
+    """The picture; `act`: another moment of it, its figures in other poses (actors.py)."""
     rnd = random.Random(11)
     fixed = np.full((H, W), -1)
     glows = []
@@ -154,8 +174,8 @@ def briefing_assault():
     ridge(c, 214, 54, 10, rnd, FAR, lambda x, y: 0.12 + 0.7 * near(x, y), haze=((0.62, 0.32, 0.3), 0.15), sharp=True)
     ridge(c, 226, 30, 18, rnd, FAR[:4], lambda x, y: 0.3 + 0.6 * near(x, y), haze=((0.5, 0.28, 0.3), 0.2))
     c += SUN_L * (0.18 * np.exp(-((y - 214) / 30) ** 2) * near(x, 0))[..., None]  # the haze on the horizon
-    slits, guns = fort(c, fixed, rnd)
-    flag(c, fixed, 800, 52, 44, 66, THEIRS, side=-1, phase=0.8, wave=1.1, key=SUN)
+    slits, guns = fort(c, fixed, rnd, act)
+    flag(c, fixed, 800, 52, 44, 66, THEIRS, side=-1, phase=0.8, wave=1.1, key=SUN, blown=act.pose('colours') / WAVES)
     # The ground: the crest, the long slope up to it, lit across by the low sun.
     top = np.array([slope(i) for i in range(W)])
     ground = y >= top[None, :]
@@ -190,8 +210,10 @@ def briefing_assault():
     for hx, hf, s in ((536, 236, 1.0), (672, 208, 0.8), (904, 204, 0.7)):
         hedgehog(c, hx, hf, s)
     # The fort fires: tracers in their colour from the slits and the gunners down the slope.
-    for (sx, sy), (tx, ty), at in zip(slits[:2] + guns, ((300, 240), (420, 240), (340, 200), (500, 192)),
+    for who, (sx, sy), (tx, ty), at in zip(('slit', 'port', 'gunner', 'sentry'), slits[:2] + guns, ((300, 240), (420, 240), (340, 200), (500, 192)),
                                       ((0.15, 0.4), (0.35, 0.6), (0.2, 0.45), (0.5, 0.75))):
+        if not act.fires(who):
+            continue
         muzzle(c, fixed, sx, sy + 2, -1, glows, 0.9)
         tracer(c, fixed, (sx - 6, sy + 2), (tx, ty), THEIRS[3], THEIRS[4], at, glows, 1.3)
     smoke(c, rnd, [(672, 204, 22, -0.6, 160)], (0.22, 0.16, 0.2), (0.62, 0.44, 0.42), alpha=1.3)
@@ -199,13 +221,15 @@ def briefing_assault():
     smoke(c, rnd, [(524, 206, 14, -0.4, 90)], (0.2, 0.14, 0.14), (0.6, 0.4, 0.3), glow_from=0.3, alpha=0.5)
     # Our trench, our banner standing in it, the sun through its cloth.
     sandbags(c, -8, 136, 292, 5)
-    flag(c, fixed, 60, 302, 130, 84, OURS, side=1, phase=2.2, key=SUN)
+    flag(c, fixed, 60, 302, 130, 84, OURS, side=1, phase=2.2, key=SUN, blown=act.pose('banner') / WAVES)
     # Our soldiers charge up the slope, the low sun on their backs, their shadows thrown ahead.
-    for ref, sx, foot, h, shot in (('chaser2', 148, 300, 82, None), ('chaser1', 256, 302, 104, (636, 160)),
-                                   ('chaser2', 396, 258, 70, (784, 104))):
-        m = troop(c, fixed, ref, sx, foot - h, h, False, OURS, SUN, RIM, dark=0.15)
-        shadow(c, m, np.nonzero(m)[0].max(), SUN, 0, strength=0.5, length=0.18, soft=2)
-        if shot:
+    for who, poses, sx, foot, h, shot in TROOPS:
+        ref, lift = poses[act.pose(who)]
+        m = troop(c, fixed, ref, sx, foot - h - lift, h, False, OURS, SUN, RIM, dark=0.15, grow=12 if '/' in ref else 0,
+                  kick=act.kick(who))
+        first = m if '/' not in ref else troop(c.copy(), fixed.copy(), poses[0][0], sx, foot - h, h, False, OURS, SUN, RIM)
+        shadow(c, m, np.nonzero(first)[0].max(), SUN, 0, strength=0.5, length=0.18, soft=2, cast=first)
+        if shot and act.fires(who):
             mx, my = tip(m)
             muzzle(c, fixed, mx + 2, my, 1, glows, 1.0)
             tracer(c, fixed, (mx + 8, my), shot, '#ffd27a', '#fff8e0', (0.3, 0.55), glows, 1.2)
@@ -222,4 +246,4 @@ def briefing_assault():
     bloom(c, fixed, glows)
     vig = 1 - 0.25 * ((x - W / 2) / (W / 2)) ** 2 - 0.2 * np.clip((y - 300) / 60, 0, 1)
     c *= np.where((fixed >= 0)[..., None], 1, vig[..., None])
-    return Picture(finish(np.clip(c, 0, 1), fixed, keep=(FIRE[5],)))
+    return Picture(finish(np.clip(c, 0, 1), fixed, keep=(FIRE[5],), look=act.look))

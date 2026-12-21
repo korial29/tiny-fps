@@ -51,8 +51,12 @@ def steps(t, ramp_, y, x):
     return np.array([FIXED.index(c) for c in ramp_])[k]
 
 
+BELT = 0.455  # troop()'s belt on a marine's capture, down his height
+BOOTS = 0.7  # and his boots' tops
+
+
 def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.6), dark=0.0, far=0.0, haze=(0.5, 0.4, 0.4),
-          face=True, rim_k=0.75, silhouette=False, crown=0.0):
+          face=True, rim_k=0.75, silhouette=False, crown=0.0, grow=0, kick=0):
     """A marine traced from its capture (mode-art/`ref`) at h pixels high, its top left at (x, y):
     plates along `plates` (OURS or THEIRS as exact steps, else a blend), the black suit, steel, skin,
     the rifle's glow; lit from `key` (a point on the canvas): brighter on that side and on top, a rim
@@ -61,21 +65,33 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
     face drawn when his head is big enough: the eye under its brow, the glint, nostril and mouth.
     `silhouette`: seen against the light, front or back unreadable, as defence.py's `shadowed`: no
     face, all but his plates near black.
+    `grow`: the capture is a pose with room round it (realism.figure), its box still at (x, y).
+    The sun's shine on a pose's thighs is his plates' and on his boots the suit's (no steel below the
+    belt), not a bare patch that would blink as he runs.
+    `kick`: his recoil, everything over his belt that many pixels back from where he aims.
     Returns his mask on the canvas."""
-    rgbf, luma, m = figure(ref if '/' in ref else 'mode-art/' + ref, h, flip)  # a bare name: a mode picture's capture
-    hh, ww = m.shape
-    v, u = grid(hh, ww)
+    rgbf, luma, m = figure(ref if '/' in ref else 'mode-art/' + ref, h, flip, grow)  # a bare name: a mode picture's capture
+    if kick:
+        belt = grow + round(h * BELT)
+        for part in (rgbf, luma, m):
+            part[:belt] = np.roll(part[:belt], kick if flip else -kick, 1)
+    (gh, gw), hh, ww = m.shape, m.shape[0] - 2 * grow, m.shape[1] - 2 * grow
+    v, u = grid(gh, gw)
+    v, u = v - grow, u - grow
     yy, xx = v + y, u + x
     v, u = v / hh, u / ww
     us = 1 - u if flip else u
     kind = marine_kinds(0.13, crown)(rgbf, luma, us, v)  # `crown`: a bald crown seen from behind is all skin
+    if grow:
+        shine = (kind == 'steel') & (v > BELT)
+        kind[shine] = np.where(v[shine] < BOOTS, 'plate', 'suit')
     kx, ky = key
     dx, dy = kx - (x + ww / 2), ky - (y + hh / 2)
     n = max(1.0, math.hypot(dx, dy))
     lit = 0.8 + 0.5 * ((u - 0.5) * dx + (v - 0.5) * dy) / n + 0.15 * (0.5 - v)
     lit *= 1 - dark * 0.75
-    col = np.zeros((hh, ww, 3))
-    fix = np.full((hh, ww), -1)
+    col = np.zeros((gh, gw, 3))
+    fix = np.full((gh, gw), -1)
     for name, (cols, gain, shine) in (('suit', SUIT), ('skin', SKINS), ('steel', STEELS), ('glow', GLOW)):
         k = kind == name
         part = ramp3(luma * gain * (lit if name != 'glow' else 1), cols)
@@ -94,7 +110,7 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
     else:
         col[k] = ramp(t, plates)[k]
     if face and hh >= (70 if face is True else face) and not silhouette:  # `face`: True, or the least height for one
-        heads(col, fix, m, kind, flip, hh)
+        heads(col, fix, m, kind, flip, hh, grow)
     side = 1 if dx >= 0 else -1
     up = -1 if dy < 0 else 0
     rimm = (edge(m, side, 0, 1) | edge(m, side, up, 1) if abs(dx) > abs(dy) * 0.3 else edge(m, 0, -1 if dy < 0 else 1, 2)) & m
@@ -107,7 +123,8 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
     if far:
         free = fix < 0
         col[free] = col[free] * (1 - far) + np.array(haze) * far
-    x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + ww), min(H, y + hh)
+    x, y = x - grow, y - grow
+    x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + gw), min(H, y + gh)
     sub = (slice(y0 - y, y1 - y), slice(x0 - x, x1 - x))
     mm = m[sub]
     c[y0:y1, x0:x1][mm] = col[sub][mm]
@@ -119,11 +136,11 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
     return out
 
 
-def heads(col, fix, m, kind, flip, hh):
+def heads(col, fix, m, kind, flip, hh, grow=0):
     """The face on a marine's bare head, in profile: found on the capture's skin (the head's front
     edge at the eye's row), drawn to the head's size: brow, eye and glint, nostril, mouth, ear."""
     skin = (kind == 'skin') & m
-    skin[int(hh * 0.16):] = False
+    skin[grow + int(hh * 0.16):] = False
     rows = np.nonzero(skin.any(1))[0]
     if len(rows) < 8:
         return
@@ -146,16 +163,17 @@ def heads(col, fix, m, kind, flip, hh):
     dots += [(bx - ex, d, deep) for d in range(0, max(2, round(3 * s)))]  # the ear
     for ddx, ddy, cc in dots:
         px, py = ex + ddx, ey + ddy
-        if 0 <= py < hh and 0 <= px < m.shape[1] and skin[py, px]:
+        if 0 <= py < m.shape[0] and 0 <= px < m.shape[1] and skin[py, px]:
             col[py, px] = hexf(cc)
             fix[py, px] = -1
 
 
 def flag(c, fixed, x, foot, h, w, cloth, side=1, phase=0.0, wave=1.0, key=None, pole=('#2a2a34', '#8a8c98', '#e0e2ea'),
-         emblem=True, torn=0.0, finial='#efd68c'):
+         emblem=True, torn=0.0, finial='#efd68c', blown=0.0):
     """A flag on its pole planted at (x, foot), h tall: its cloth (w long, two thirds as high)
     flying to `side`, in waves whose faces turn to the light and away from it; an emblem in its
-    lightest step. Exact steps when `cloth` is a FIXED ramp. Returns its mask."""
+    lightest step. Exact steps when `cloth` is a FIXED ramp. `blown`: how much of a wave has run down
+    the cloth since the picture, 0 to 1 (its poses, actors.py), its hoist held where it was. Returns its mask."""
     y, X = grid(H, W)
     top = foot - h
     poles = (np.abs(X - x) < 1.6) & (y >= top - 2) & (y < foot)
@@ -166,7 +184,9 @@ def flag(c, fixed, x, foot, h, w, cloth, side=1, phase=0.0, wave=1.0, key=None, 
     fixed[fin] = -1
     hc = w * 0.62
     u = (X - x) * side / w
-    wv = np.sin(u * 5.2 + phase) * wave * 4 * (0.25 + u)
+    fold = lambda ph: np.sin(u * 5.2 + ph) * wave * 4 * (0.25 + u)
+    held, phase = fold(phase), phase - 2 * math.pi * blown
+    wv = held + (fold(phase) - held) * np.clip((u - 0.04) / 0.3, 0, 1)
     v = (y - top - wv) / hc
     m = (u >= 0) & (u < 1) & (v >= 0) & (v < 1)
     if torn:

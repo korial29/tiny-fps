@@ -3,6 +3,7 @@
 // its own picture with loadStory() and starts the next one's download with prefetchStory() while it
 // shows. The data files beside this one are generated (python -m conquest --export, scripts/art).
 import type { ModePicture } from '../../mode-art';
+import type { ActorCels } from '../cinema/actors';
 import type { StoryArt } from '../cinema/picture';
 import { STORY_KEYS } from './keys';
 
@@ -27,6 +28,11 @@ const LOADERS = {
   'victory-krigare': () => import('./victory-krigare'),
 };
 
+/** The pictures whose figures move (the user, 2026-12-21): their poses, a chunk beside the picture's. */
+const ACTORS: Partial<Record<keyof typeof LOADERS, () => Promise<ActorCels>>> = {
+  'briefing-assault': () => import('./briefing-assault-actors').then(m => m.ACTORS),
+};
+
 export type StoryName = keyof typeof LOADERS;
 
 export const STORY_NAMES = Object.keys(LOADERS) as StoryName[];
@@ -40,7 +46,12 @@ const loading = new Map<StoryName, Promise<Story>>();
 export const loadStory = (name: StoryName): Promise<Story> => {
   let p = loading.get(name);
   if (!p) {
-    p = LOADERS[name]().then(m => ({ STORY_KEYS, pick: m.PICTURE, size: m.SIZE }));
+    p = LOADERS[name]().then(m => ({
+      STORY_KEYS,
+      pick: m.PICTURE,
+      size: m.SIZE,
+      actors: ACTORS[name],
+    }));
     p.catch(() => loading.delete(name));
     loading.set(name, p);
   }

@@ -55,8 +55,9 @@ export const createAi = (o: {
 
   /**
    * The commander of `team`'s buys, every tick (lot 4, 2026-12-20): a wiped squad, then its
-   * weakest, reinforced as soon as it can pay (commander.ts reinforcing()), on the landing pad (C)
-   * when it holds it; as many as the bank covers.
+   * weakest, reinforced as soon as it can pay (commander.ts reinforcing()), on a flank (A or C)
+   * when it holds one, the one nearer the squad's goal (reinforce.ts landsAt()); as many as the
+   * bank covers.
    */
   const spendEnemy = (team: number) => {
     const mine = o.squads().filter(s => s.team === team);

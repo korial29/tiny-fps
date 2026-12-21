@@ -126,7 +126,7 @@ export const MODES: Mode[] = [
     pitch: 'Command squads from above, fight in the hero’s boots.',
     rules: [
       'Requisition your squads, then deploy them against an AI commander.',
-      'Hold the majority of 3 strategic points: the relay, the generator and the landing pad.',
+      'Hold the majority of 3 strategic points: two flanks that land your drops and show the enemy near them, and a generator.',
       'Command from above; Tab takes the hero in his squad, Tab again goes back.',
     ],
     facts: ['Squads', '3 points', 'Offline'],

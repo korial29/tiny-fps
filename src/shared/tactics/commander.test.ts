@@ -26,6 +26,27 @@ describe('the enemy commander', () => {
     expect(out).toEqual([0, 1, undefined]);
   });
 
+  it('gives mirrored orders on a mirrored field, whatever the points’ order', () => {
+    // Highline's way: the points listed from red's approach (z 160) to blue's (z 40), the field
+    // mirrored about z 100. Each side holds its approach and the middle, an enemy in both, its one
+    // squad up nearer the middle than its approach.
+    const red = command(
+      0,
+      [pt(160, 0), pt(100, 0), pt(40)],
+      [man(1, 160), man(1, 100), man(0, 100)],
+      [[0, 0, 125], undefined],
+    );
+    const blue = command(
+      1,
+      [pt(160), pt(100, 1), pt(40, 1)],
+      [man(0, 40), man(0, 100), man(1, 100)],
+      [[0, 0, 75], undefined],
+    );
+    // Both send it to the middle, the nearer of the two.
+    expect(red).toEqual([1, undefined]);
+    expect(blue).toEqual([1, undefined]);
+  });
+
   it('holds the nearest point once every point is its own', () => {
     const points = [pt(100, 1), pt(50, 1), pt(0, 1)];
     expect(command(1, points, [], [[0, 0, 60]])).toEqual([1]);

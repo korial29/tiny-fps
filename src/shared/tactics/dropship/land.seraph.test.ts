@@ -1,5 +1,5 @@
 // Where the dropship sets down on Seraphfall (the Seraphfall lot, 2026-12-20): each side's zone on
-// its perch, the pad (C) on Hell's crust, the squad out on stone, its flight in and out through
+// its perch, either flank (A, C) on Hell's crust, the squad out on stone, its flight in and out through
 // nothing of the map: its floors, the chains to Heaven, the bodies drawn in the void (seraph.ts).
 import { describe, expect, it } from 'vitest';
 import { MAPS, mapOf } from '../../maps';
@@ -11,7 +11,7 @@ import { build, ownOf } from '../../world';
 import { tacticsFor } from '../buildings/site/brushes';
 import { MAX_SIZE } from '../data';
 import { pointsOf } from '../points';
-import { BONUSES, landingOf } from '../reinforce';
+import { ROLES, landingOf } from '../reinforce';
 import { FLIGHT } from './data';
 import { clearOf, dropLanding } from './land';
 import { flightHit } from './seraph';
@@ -24,10 +24,12 @@ describe('where the dropship sets down on Seraphfall', () => {
   ] as const;
   const drops = worlds.flatMap(([name, def]) => {
     const w = build(def);
-    const pad = pointsOf('seraphfall', w)[BONUSES.indexOf('pad')].at;
+    const flanks = pointsOf('seraphfall', w).flatMap((p, i) =>
+      ROLES[i] === 'flank' ? [[i, p.at] as const] : [],
+    );
     return [0, 1].flatMap(team => [
       { w, team, spot: landingOf(w, team), name: `${name} zone ${team}` },
-      { w, team, spot: pad, name: `${name} pad ${team}` },
+      ...flanks.map(([i, spot]) => ({ w, team, spot, name: `${name} flank ${'ABC'[i]} ${team}` })),
     ]);
   });
 

@@ -37,11 +37,11 @@ import { SKILL, createHeroes, reins } from './heroes';
 import { seatOf } from './seats';
 import type { Seat, SeatOrder, SeatPlan } from './seats';
 import { holdsHigh } from './height';
-import { seenBy } from './fog';
+import { onRadar, seenBy } from './fog';
 import { createDrops } from './drops';
 import { nextFormation } from './formation';
 import { ordersOf, squadsOf, staged } from './squads';
-import { holds, incomeOf, landingOf } from './reinforce';
+import { flanksOf, holds, incomeOf, landingOf } from './reinforce';
 import type { Bonus } from './reinforce';
 import type { Command, Squad } from './squads';
 
@@ -106,8 +106,10 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   let fog: Set<number>[] = [new Set(), new Set()];
   const look = () => {
     const fighters = room.players().map(p => ({ team: p.info.team, ...p.state }));
-    fog = [0, 1].map(t => seenBy(room.world, t, fighters, holds(points, t, 'relay')));
+    fog = [0, 1].map(t => seenBy(room.world, t, fighters, radarsOf(t)));
   };
+  /** The flank points `team` holds, each a radar (fog.ts onRadar(), the user's identical flanks). */
+  const radarsOf = (team: number) => flanksOf(points, team).map(p => p.at);
   /** The fighters landed this tick: their EV.RESPAWN (the spawn's effect) is no death. */
   const landed = new Set<number>();
   /** Each AI squad's point, so that the commander's orders do not start a march afresh. */
@@ -539,7 +541,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     attack,
     hold,
     stance,
-    /** Reinforces `sq` (R; `pad`: Shift with R, on the landing pad if its side holds it). */
+    /** Reinforces `sq` (R; `pad`: Shift with R, on a flank its side holds, A or C). */
     buy: (sq: Squad, pad = false) => buy(sq, pad),
     /** What reinforcing `sq` costs now (Infinity: nothing to buy, or a drop under way). */
     priceOf,
@@ -550,8 +552,10 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     drops: () => reinforce.list().map(d => ({ ...d, left: (d.due - ticks) / TICK_HZ })),
     bought: () => bought,
     sees,
-    /** Whether `team` holds the building that lends `b` (reinforce.ts BONUSES). */
+    /** Whether `team` holds a building that lends `b` (reinforce.ts ROLES): either flank, or B. */
     holds: (team: number, b: Bonus) => holds(points, team, b),
+    /** Whether `at` lies under the radar of a flank `team` holds (fog.ts onRadar()). */
+    onRadar: (team: number, at: Vec3) => onRadar(radarsOf(team), { x: at[0], z: at[2] }),
     alive,
     /** The player's seat's team. */
     team: () => side,

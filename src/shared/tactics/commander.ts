@@ -23,16 +23,31 @@ export const command = (
   const free = new Set(centres.flatMap((c, k) => (c ? [k] : [])));
   const nearest = (at: Vec3, from: Iterable<number>) =>
     [...from].sort((a, b) => dist(centres[a]!, at) - dist(centres[b]!, at))[0];
-  // Reinforce: a point it holds, or is taking, with enemies in it.
-  points.forEach((p, i) => {
-    const n = crowd(p, runners);
-    const mine = p.owner === team || (p.owner < 0 && n[team] > 0);
-    if (mine && n[1 - team] > 0 && free.size) {
-      const k = nearest(p.at, free);
-      out[k] = i;
-      free.delete(k);
+  // Reinforce: a point it holds, or is taking, with enemies in it. The nearest pair of such a
+  // point and a free squad first, then the next: by the points' order instead (2026-12-19 to
+  // 2026-12-21), red, its own approach listed first, sent its one squad home while blue, the
+  // middle listed before its own, sent its to the middle (fix/tactics-side-bias).
+  const attacked = new Set(
+    points.flatMap((p, i) => {
+      const n = crowd(p, runners);
+      const mine = p.owner === team || (p.owner < 0 && n[team] > 0);
+      return mine && n[1 - team] > 0 ? [i] : [];
+    }),
+  );
+  while (attacked.size && free.size) {
+    let best: [number, number, number] | undefined;
+    for (const i of attacked) {
+      const k = nearest(points[i].at, free);
+      const d = dist(centres[k]!, points[i].at);
+      if (!best || d < best[2]) {
+        best = [i, k, d];
+      }
     }
-  });
+    const [i, k] = best!;
+    out[k] = i;
+    free.delete(k);
+    attacked.delete(i);
+  }
   // Take: the nearest point not held and not already gone for, else hold the nearest held one.
   const taken = new Set(out.filter(i => i !== undefined));
   for (const k of [...free].sort((a, b) => a - b)) {

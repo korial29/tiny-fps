@@ -34,14 +34,12 @@ export const installView = (o: {
     return { pov, yaw, pitch, fov: FOV_ADD, at: [cam.x, cam.y, cam.z], area, fog: FOG };
   };
 
-  /** The drops whose ships we see: ours always, the enemy's while the relay (A) shows us their side. */
+  /** The drops whose ships we see: ours always, the enemy's landing under a flank's radar of ours. */
   const seenDrops = () =>
-    tactics
-      .drops()
-      .filter(d => d.team === tactics.team() || tactics.holds(tactics.team(), 'relay'));
+    tactics.drops().filter(d => d.team === tactics.team() || tactics.onRadar(tactics.team(), d.at));
 
   // The buildings in either view, each point's lights in its holder's colour; and the dropships of
-  // the drops we see: ours always, the enemy's while the relay (A) shows us their side.
+  // the drops we see: ours always, the enemy's landing under a flank's radar of ours.
   const ships = createDropships((spot, team) => shipLanding(room.world, spot, team));
   overview.draw = v => {
     if (m.buildings) {
@@ -96,7 +94,7 @@ export const installView = (o: {
     };
   };
   // The fog of war (fog.ts): an enemy is drawn, model and marker, only once our side sees him or
-  // holds the relay; his shots and sounds still give a fight away.
+  // he stands under the radar of a flank we hold; his shots and sounds still give a fight away.
   overview.hide = id => tactics.benched(id) || !tactics.sees(tactics.team(), id);
   overview.seen = (others, me) => o.marks.draw(overview.at!()!, others, me, overlay());
 

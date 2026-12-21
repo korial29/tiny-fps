@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Room } from '../room';
-import { FOG_R, SIGHT_R } from './data';
+import { FOG_R, RADAR_R, SIGHT_R } from './data';
 import { seenBy } from './fog';
 import type { Seen } from './fog';
 
@@ -25,7 +25,7 @@ describe('the fog of war', () => {
     const near = at(3, 1, ours.x - FOG_R + 1, y, z);
     const far = at(4, 1, ours.x, y + 300, z);
     const fighters = [ours, hidden, near, far];
-    const seen = seenBy(w, 0, fighters, false);
+    const seen = seenBy(w, 0, fighters, []);
     expect(seen.has(near.id)).toBe(true);
     expect(seen.has(hidden.id)).toBe(false);
     expect(seen.has(far.id)).toBe(false);
@@ -33,17 +33,19 @@ describe('the fog of war', () => {
     // In the open, past FOG_R but within SIGHT_R: seen in the line of sight.
     const open = at(5, 1, ours.x, b.max[1] + 40, z);
     const high = at(6, 0, ours.x, b.max[1] + 40 + FOG_R + 20, z);
-    expect(seenBy(w, 0, [high, open], false).has(open.id)).toBe(true);
+    expect(seenBy(w, 0, [high, open], []).has(open.id)).toBe(true);
   });
 
-  it('shows every enemy up to the relay\u2019s holder, none down', () => {
+  it('shows the enemies up within RADAR_R of a flank held, across walls, none down', () => {
     const w = world();
+    const flank: [number, number, number] = [32, 26, 40];
     const fighters = [
       at(1, 0, 32, 26, 224),
-      at(2, 1, 32, 26, 16),
-      { ...at(3, 1, 32, 26, 20), down: 5 },
+      at(2, 1, 32, 26 + 30, 40 + RADAR_R - 1),
+      at(3, 1, 32, 26, 40 + RADAR_R + 1),
+      { ...at(4, 1, 32, 26, 41), down: 5 },
     ];
-    expect([...seenBy(w, 0, fighters, false)]).toEqual([]);
-    expect([...seenBy(w, 0, fighters, true)]).toEqual([2]);
+    expect([...seenBy(w, 0, fighters, [])]).toEqual([]);
+    expect([...seenBy(w, 0, fighters, [flank])]).toEqual([2]);
   });
 });

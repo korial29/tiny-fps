@@ -15,7 +15,7 @@ export const RIDE = {
   vary: 0.5,
   varyHz: 0.33,
   /** How far the knees give more on a deck, and how far the swell's heave bends them. */
-  give: 0.03,
+  give: 0.015,
   bob: 0.011,
   /** The spine's and the chest's lean into the roll, which come after the hips (seconds). */
   lean: [0.022, 0.014] as const,

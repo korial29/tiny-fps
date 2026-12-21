@@ -27,6 +27,7 @@ import {
 import landfall from './landfall.mjs';
 import beachhead from './beachhead.mjs';
 import barge from './barge.mjs';
+import riders from './riders.mjs';
 import gun from './gun.mjs';
 import latch from './latch.mjs';
 import { latchAstro, latchHunter, latchNinja } from './latch-roles.mjs';
@@ -121,6 +122,8 @@ export const TARGETS = {
   beachhead,
   // The landing barge on that map at fixed round ticks (src/client/assault/barge/).
   barge,
+  // Its riders braced on the deck as it runs in (src/client/gait/deck.ts).
+  riders,
   // The landing's bunker laser gun, manned and not (src/client/assault/gun/).
   gun,
   tranquility,

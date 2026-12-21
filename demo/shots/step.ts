@@ -3,6 +3,7 @@ import type { Pieces } from '../../src/client/render/store';
 import { park } from '../../src/shared/rover/park';
 import { cutFor } from '../shots-squad';
 import { bargeSpot, phaseOf } from '../../src/shared/assault';
+import { SLOTS } from '../../src/shared/assault/data';
 import { eyeHeight } from '../../src/shared/physics';
 import { basis } from '../../src/client/mesh';
 import type { Out } from '../../src/client/verts';
@@ -202,6 +203,17 @@ export const step = (cam: Cam & Fly) => {
   // Each frame: the runner is made on the first one drawn. A tree from before has no pin().
   if (pin) {
     (rd as Partial<typeof rd>).pin?.(id, pin);
+  }
+  // The fighters aboard a barge (Fly.riders): on its slots at the camera's round tick, its speed theirs.
+  const lanes = world.def.assault?.barges;
+  if (cam.riders !== undefined && lanes && cam.landing !== undefined) {
+    const lane = lanes[cam.riders];
+    const yaw = Math.atan2(-(lane.to[0] - lane.from[0]), -(lane.to[2] - lane.from[2]));
+    squad.forEach((p, i) => {
+      if (i < SLOTS.length) {
+        Object.assign(p, bargeSpot(lane, i, phaseOf(landingOf(cam)!)), { yaw, ground: true });
+      }
+    });
   }
   // The overhead view's cut-away round the fighters (Fly.cut): none on a camera without one.
   cutFor(squad, 'at' in cam ? cam.at : eye, cam.cut);

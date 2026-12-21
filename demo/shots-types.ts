@@ -58,6 +58,11 @@ export type Fly = {
   /** The camera rides barge [lane, slot]: `eye` and `at` as at `landing`, carried with the slot. */
   ride?: [number, number];
   /**
+   * The fighters (Config.squad) ride the barge on this lane, one a slot in their order, facing its
+   * bow and carried as the room carries them (shared/assault carry()) at `landing`'s tick.
+   */
+  riders?: number;
+  /**
    * The gun of the landing's bunker `k` (demo/shots-gun.ts): turned `aim` degrees off its seat (yaw
    * to the left, pitch up), `heat` (0 to 1) of the way to overheating; manned by the page's runner
    * when `man`, his own eyes on it for an `fp` camera.

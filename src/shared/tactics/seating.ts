@@ -74,9 +74,10 @@ export const createSeating = (m: Match, wait = READY_WAIT) => {
     p.conn = conn;
     delete p.bot;
     delete p.watch;
-    const { bot: _bot, ...info } = p.info;
     const taken = room.players().flatMap(q => (q === p ? [] : [q.info.name]));
-    p.info = { ...info, name: unique(cleanName(msg.name) || `Player ${p.info.id}`, taken) };
+    const info = { ...p.info, name: unique(cleanName(msg.name) || `Player ${p.info.id}`, taken) };
+    delete info.bot;
+    p.info = info;
     p.bank = INPUT_BURST;
     p.ack = 0xffff;
   };

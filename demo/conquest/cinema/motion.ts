@@ -1,8 +1,8 @@
 // A few moving pixels on a story picture (the user, 2026-12-16): drawn from the decoded pixels,
 // no image of its own. Each region picks its pixels by colour once, then each frame rewrites
-// only those: bright warm light that glows, pulses or flickers, a holo-globe's scan line, and a
-// crowd whose heads bob a pixel. Pure: picture.ts puts the frames on the canvas.
-import { CROWD, PERIOD, SCAN, SWING } from './data';
+// only those: bright warm light that glows, pulses or flickers, a holo-globe's scan line, a
+// crowd whose heads bob a pixel, and ash that falls. Pure: picture.ts puts the frames on the canvas.
+import { ASH, CROWD, PERIOD, SCAN, SWING } from './data';
 
 export interface Rect {
   x: number;
@@ -11,7 +11,7 @@ export interface Rect {
   h: number;
 }
 
-export type MotionKind = 'glow' | 'pulse' | 'flicker' | 'scan' | 'crowd';
+export type MotionKind = 'glow' | 'pulse' | 'flicker' | 'scan' | 'crowd' | 'fall';
 
 export interface Region extends Rect {
   kind: MotionKind;
@@ -47,7 +47,7 @@ const hash = (a: number, b: number) => {
 
 interface Layer {
   region: Region;
-  /** The pixels it moves. */
+  /** The pixels it moves (a fall's: its flecks' paths, one after the other, from the top). */
   at: Int32Array;
 }
 
@@ -81,6 +81,16 @@ export const createMotion = (
           ? (i: number) => holo(base, i)
           : (i: number) => warm(base, i);
     const at: number[] = [];
+    // Falling ash: each fleck keeps to a path of its own, swaying a little as it comes down.
+    for (let k = 0; region.kind == 'fall' && k < Math.round(region.w / ASH.apart); k++) {
+      const x = region.x + 2 + (hash(k, 3) % (region.w - 4));
+      for (let y = 0; y < region.h; y++) {
+        at.push((region.y + y) * w + x + Math.round(ASH.sway * Math.sin(y / 23 + k)));
+      }
+    }
+    if (region.kind == 'fall') {
+      return { region, at: Int32Array.from(at) };
+    }
     for (let y = Math.max(0, region.y); y < Math.min(h, region.y + region.h); y++) {
       for (let x = Math.max(0, region.x); x < Math.min(w, region.x + region.w); x++) {
         if (pick(y * w + x)) {
@@ -109,6 +119,18 @@ export const createMotion = (
             // A head a pixel down: the pixel above's colour.
             const src = hash(key, tick + (hash(key, 7) & 3)) % CROWD.odds == 0 ? i - w : i;
             out.set(base.subarray(src * 4, src * 4 + 3), i * 4);
+          }
+        } else if (r.kind == 'fall') {
+          for (const i of at) {
+            shade(out, i, 1);
+          }
+          for (let k = 0; k * r.h < at.length; k++) {
+            const seed = hash(k, 11);
+            const y = Math.floor(seed + t * (ASH.slow + (seed % ASH.spread))) % r.h;
+            const i = at[k * r.h + y] * 4;
+            for (let j = 0; j < 3; j++) {
+              out[i + j] += (ASH.grey - out[i + j]) * ASH.light;
+            }
           }
         } else if (r.kind == 'glow' || r.kind == 'pulse') {
           const k = (2 * Math.PI) / PERIOD[r.kind];

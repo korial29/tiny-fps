@@ -7,11 +7,15 @@ on the carpet before the steps; ash and a few embers fall through the still air.
 - the master is traced from the ninja's model, the blade in his right hand lowered to the floor
   (pin lowered, `--set blade:1,wield:1`): his katana's ice cyan, the Hyōkō's colour, is the one
   colour left in the picture;
-- the crowd in the stands is still, nobody cheering."""
+- the crowd in the stands is still, nobody cheering.
+
+In motion (the user, 2026-12-21; actors.py): only the master, who breathes very slowly, a pixel, and
+once in a while tilts his lowered blade out a pixel or two; ash falls (cinema/motion.ts)."""
 import random
 
 import numpy as np
 
+from .actors import STILL, Actor
 from .dictator_hd import ramp
 from .realism import Picture, grid, hexf, quantise
 from .victory_kit import H, W, backdrop, cast, grade, outline, specks, trace
@@ -20,6 +24,10 @@ LIGHT = (560, 40)  # the dusk behind the throne, its canopy's gold
 ICE = ('#0a4f60', '#1a8ca4', '#4fe6ff', '#9cf0ff', '#eafcff')  # the Hyōkō's ramp (recolour.ts RAMPS)
 OXBLOOD = ('#120406', '#3a0c12', '#6a1a22', '#9a3a3a')
 GILT = ('#3a2810', '#8a6424', '#d4a64a', '#ffe8a8')
+
+CHEST = 105  # the master's row, under the ribs, over which a breath moves him
+TILT = 3  # the blade's poses: how many pixels its tip has swung out
+ACTORS = (Actor('master', 2, False), Actor('blade', TILT, False))
 
 
 def collar(c, cover):
@@ -63,7 +71,25 @@ def glow(c, body):
     c += (halo * 0.35)[..., None] * hexf(ICE[2])
 
 
-def victory_hyoko():
+def swung(tip):
+    """trace()'s `tilt`: his blade, all below the guard, swung out so its tip goes `tip` pixels to the
+    left, the leg behind it closing up; his hand and its hilt stay."""
+    def tilt(rgbf, luma, m):
+        ice = m & (rgbf[..., 2] > rgbf[..., 0] + 0.18) & (rgbf[..., 1] > rgbf[..., 0] + 0.1)
+        ice[:, ice.shape[1] // 2:] = False  # not the light on his belt
+        rows = np.nonzero(ice.any(1))[0]
+        top, low = rows.min(), rows.max()
+        for y in rows:
+            by, end = round(tip * (y - top) / (low - top)), np.nonzero(ice[y])[0].max() + 1
+            for a in (rgbf, luma, m):
+                a[y, :end - by] = a[y, by:end].copy()
+                a[y, end - by:end] = a[y, min(end, m.shape[1] - 1)].copy()
+        return rgbf, luma, m
+    return tilt
+
+
+def victory_hyoko(act=STILL):
+    """The picture; `act`: another moment of it (actors.py)."""
     rnd = random.Random(47)
     bg = backdrop('bg_q', 2)
     c = grade(bg, sat=0.55, tint=(0.92, 0.95, 1.04), gamma=1.15, vignette=0.5, centre=(560, 150))
@@ -71,12 +97,16 @@ def victory_hyoko():
     collar(c, cover)
     # The master, beside the throne, turned to it, his blade lowered to the floor.
     mh = 296
-    master = trace(c, cover, 'victory-art/ninja_lowq', 622, 338 - mh, mh, light=LIGHT, rim=0.45, front=0.85, sat=0.9,
-                   contrast=1.1, tint=(0.95, 0.98, 1.05))
+    def stand(c, cover, breath=None, tilt=None):
+        return trace(c, cover, 'victory-art/ninja_lowq', 622, 338 - mh, mh, light=LIGHT, rim=0.45, front=0.85, sat=0.9,
+                     contrast=1.1, tint=(0.95, 0.98, 1.05), breath=breath, tilt=tilt)
+
+    shade = stand(c.copy(), cover.copy())  # the picture's pose casts the shadow: it stays
+    master = stand(c, cover, CHEST if act.pose('master') else None, swung(act.pose('blade')) if act.pose('blade') else None)
     outline(c, master, 0.3)
     glow(c, master)
-    cast(c, master, 338, strength=0.5, lean=-0.6)
+    cast(c, shade, 338, strength=0.5, lean=-0.6)
     # The ash falling, grey; a few embers still in the air.
     specks(c, cover, rnd, 260, (0.62, 0.62, 0.66), (0, -10, W, H), fall=(-0.2, -1.0), length=2)
     specks(c, cover, rnd, 28, (1.0, 0.62, 0.32), (0, 0, W, 320), fall=(0.2, 1.0), length=2, glow=0.25)
-    return Picture(quantise(np.clip(c, 0, 1), keep=ICE[2:]))
+    return Picture(quantise(np.clip(c, 0, 1), keep=ICE[2:], look=act.look))

@@ -56,7 +56,7 @@ def own_kinds(rgbf, luma, us, v):
 
 def trace(c, cover, ref, x, y, h, flip=False, classify=own_kinds, materials=None, light=(480, 60), rim=0.7,
           front=0.75, sat=1.0, contrast=1.0, marks=(), fringe=None, far=0.0, haze=(0.3, 0.12, 0.1), tint=(1, 1, 1),
-          grow=0, breath=None):
+          grow=0, breath=None, tilt=None):
     """A figure traced from its capture (victory-art/<ref> or another folder of the refs) at h
     pixels high, its top left at (x, y). `classify` names each pixel's material: 'own' keeps the
     capture's colour (its saturation `sat`, its `contrast`), any other is shaded along its ramp in
@@ -66,7 +66,7 @@ def trace(c, cover, ref, x, y, h, flip=False, classify=own_kinds, materials=None
     `far` sinks it into the `haze`; `tint` puts it in the scene's light.
     For the figures that move (actors.py): `grow` is figure()'s room round a pose, the box still at
     (x, y); `breath`, a row of the figure, lets the breath out: all above it a pixel lower. Several rows as a tuple of
-    them, a pixel each, and the first column that moves: ((row, ...), column). Returns its mask on the canvas."""
+    them, a pixel each, and the first column that moves: ((row, ...), column). `tilt`: a held thing moved, a function of the figure's colours, luma and mask. Returns its mask on the canvas."""
     rgbf, luma, m = figure(ref, h, flip, grow)
     if fringe:
         stray = fringe(rgbf, luma)
@@ -80,6 +80,8 @@ def trace(c, cover, ref, x, y, h, flip=False, classify=own_kinds, materials=None
             for a in (rgbf, luma, m):
                 a[1:row + grow + 1, left:] = a[:row + grow, left:].copy()
             m[0, left:] = False
+    if tilt:
+        rgbf, luma, m = tilt(rgbf.copy(), luma.copy(), m.copy())
     hh, ww = m.shape
     v, u = grid(hh, ww)
     x, y, hh, ww = x - grow, y - grow, hh - 2 * grow, ww - 2 * grow  # the figure's box, its room left out

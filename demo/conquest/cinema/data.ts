@@ -67,7 +67,12 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
     { kind: 'glow', x: 190, y: 0, w: 100, h: 120 },
   ],
   // The Hyoko's: the light of the great column breathing, slow, in the silence.
-  'victory-hyoko': [{ kind: 'pulse', x: 360, y: 0, w: 70, h: 180 }],
+  // Ash falls on either side of the master and the column, never over them (2026-12-21).
+  'victory-hyoko': [
+    { kind: 'fall', x: 0, y: 0, w: 306, h: 180 },
+    { kind: 'fall', x: 434, y: 0, w: 46, h: 180 },
+    { kind: 'pulse', x: 360, y: 0, w: 70, h: 180 },
+  ],
   // The Krigare's: the gilded columns flickering in the fires on either side of the throne.
   'victory-krigare': [
     { kind: 'flicker', x: 0, y: 0, w: 70, h: 180 },
@@ -237,6 +242,12 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
       },
     },
   ],
+  // The silence (the user, 2026-12-21): the master breathes a pixel, very slowly, and once in a
+  // while lets his blade swing out a little. The crowd stays still: that is the scene.
+  'victory-hyoko': [
+    { who: 'master', play: { poses: [0, 1, 0, 1, 0, 1], frames: [38, 25, 44, 21, 41, 28] } },
+    { who: 'blade', play: { poses: [0, 1, 2, 1, 0], frames: [57, 5, 34, 7, 66] } },
+  ],
   'victory-krigare': [
     // The chief pumps his claw (the user, 2026-12-21): pose 0 is the top, 3 the lowest. Six
     // lifts in the round, two of them only a quick half pump after the one before (a double pump),
@@ -281,6 +292,11 @@ export const SWING = { glow: 0.12, pulse: 0.14, flicker: 0.2, scan: 0.35 } as co
 export const PERIOD = { glow: 2.6, pulse: 3.4 } as const;
 /** The crowd: columns of this many pixels bob alone, one in this many up at a time, this often a second. */
 export const CROWD = { block: 4, row: 11, odds: 7, rate: 1.6 } as const;
+/**
+ * Falling ash: a fleck every so many columns, its slowest speed and how much faster others fall
+ * (pixels a second), its sway to a side in pixels, its grey and how much of it shows.
+ */
+export const ASH = { apart: 18, slow: 7, spread: 9, sway: 2, grey: 165, light: 0.7 } as const;
 /** The scan line's speed across the globe (pixels a second) and its half thickness. */
 export const SCAN = { speed: 18, half: 2.5 } as const;
 /** The motion's frame rate: an old console's few changes a second, cheap to draw. */

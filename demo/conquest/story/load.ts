@@ -36,6 +36,7 @@ const ACTORS: Partial<Record<keyof typeof LOADERS, () => Promise<ActorCels>>> = 
   'briefing-frontier': () => import('./briefing-frontier-actors').then(m => m.ACTORS),
   'briefing-raid': () => import('./briefing-raid-actors').then(m => m.ACTORS),
   'victory-terran': () => import('./victory-terran-actors').then(m => m.ACTORS),
+  'victory-hyoko': () => import('./victory-hyoko-actors').then(m => m.ACTORS),
   'victory-krigare': () => import('./victory-krigare-actors').then(m => m.ACTORS),
 };
 

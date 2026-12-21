@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ASH } from './data';
 import { createMotion } from './motion';
 
 /** A 20 x 10 picture: dark blue, a warm light at (5, 5), a blue light at (15, 5). */
@@ -85,5 +86,22 @@ describe('the pictures’ motion', () => {
     }
     expect(centre).toBeGreaterThan(20);
     expect(edge).toBeLessThanOrEqual(1);
+  });
+
+  it('drops ash slowly, a pixel a fleck, and cleans up behind it', () => {
+    const w = 60;
+    const d = new Uint8ClampedArray(w * w * 4).fill(20);
+    const m = createMotion(d, w, [{ kind: 'fall', x: 0, y: 0, w, h: w }]);
+    const flecks = Math.round(w / ASH.apart);
+    const out = d.slice();
+    for (let n = 0; n < 120; n++) {
+      m.step(n / 12, out);
+      let lit = 0;
+      for (let i = 0; i < w * w; i++) {
+        lit += out[i * 4] != 20 ? 1 : 0;
+      }
+      expect(lit).toBeGreaterThan(0);
+      expect(lit).toBeLessThanOrEqual(flecks);
+    }
   });
 });

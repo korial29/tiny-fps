@@ -47,6 +47,8 @@ import { brandish, carried, ease } from './carry';
 import { balanceOf, unleaned } from '../gait/stagger';
 import { relean } from './relean';
 import { checking, inspected, raising } from './check';
+import { braceElbow, braced, braces, leanIn, support, supportOf } from './brace';
+import { BRACE_POLE_SHARE } from './data/brace';
 import { driving } from './grasp';
 import { SEATED } from './runner';
 import type { Runner } from './types';
@@ -392,19 +394,29 @@ export const stance = (r: Runner) => {
     // then (inspected()); reloading, he has it up there for his left hand (raising()).
     const k = checking(r);
     const look = Math.max(k && k / (k + r.aim), raised && raised / Math.max(raised, r.aim));
+    // The marine's pistol in both hands, leant into it (brace.ts, the user, 2026-12-21).
+    const two = kindOf(p) === 0 && braces(p, r.look?.role);
+    const on = (1 - look) * (1 - r.stow);
+    pose = two ? leanIn(pose, p, r, r.aim * on) : pose;
+    s = two ? solve(pose) : s;
+    const eyed = p.mode == MODE.RIDE ? { ...p, y: p.y - SEATED } : p;
+    const at = two ? braced(eyed, r, r.focus, s) : aimed(eyed, r.focus);
     pose = lifted(
       pose,
       s,
-      look > 0
-        ? inspected(p, r.focus, look)
-        : aimed(p.mode == MODE.RIDE ? { ...p, y: p.y - SEATED } : p, r.focus),
+      look > 0 ? inspected(p, r.focus, look, two && r.aim > 0.01 ? at : undefined) : at,
       Math.max(r.aim, k, raised) * (1 - r.stow),
       r.look?.role === ROLE.HUNTER || (r.look?.role === ROLE.NINJA && (p.railed || p.rifled))
         ? 0
         : kindOf(p),
       raised > 0,
+      two && r.aim * on > 0.002 ? [braceElbow(p), BRACE_POLE_SHARE * r.aim * on] : undefined,
     );
     s = solve(pose);
+    if (two) {
+      pose = support(pose, s, p, supportOf(r.aim) * on);
+      s = solve(pose);
+    }
   }
   if (r.laser > 0.01 && !busy) {
     // The Hunter's wrist laser: his arm out at what he fires at, and nearly so between two shots, so

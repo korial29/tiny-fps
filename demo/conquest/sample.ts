@@ -6,6 +6,9 @@ import type { Conquest } from '../../src/client/conquest/types';
 import { ROLE } from '../../src/shared/kit';
 import type { View } from './view';
 
+/** What ?conquest= takes: a screen, or a match waiting at the map or at its briefing. */
+export type Sample = View | 'defence' | 'offensive' | 'uprising';
+
 const START = (seed: number, role: number = ROLE.MARINE) => begin(role, 3, seed);
 
 /** The factions by the names of ?faction=. */
@@ -65,7 +68,7 @@ const lost = (): Conquest => play(START(3), () => false, false);
 
 /** The sample conquest of a screen, the intro's and the briefing's of `faction` (Terran by default); `target` tells the target the briefing is for. */
 export const sample = (
-  want: View | 'defence' | 'offensive',
+  want: Sample,
   faction?: string,
   territory?: string,
 ): { c?: Conquest; target?: string } => {
@@ -73,6 +76,14 @@ export const sample = (
     return { c: offensive(FACTION[faction ?? ''] ?? ROLE.NINJA, territory) };
   }
   const role = FACTION[faction ?? ''] ?? ROLE.MARINE;
+  if (want == 'uprising') {
+    const pending = {
+      territory: territory ?? 'antenna-row',
+      kind: want,
+      mode: 'deathmatch',
+    } as const;
+    return { c: { ...START(29, role), phase: 'fight', offered: [], pending } };
+  }
   if (want == 'level' || want == 'faction') {
     return {};
   }

@@ -32,6 +32,7 @@ const LOADERS = {
 const ACTORS: Partial<Record<keyof typeof LOADERS, () => Promise<ActorCels>>> = {
   'briefing-assault': () => import('./briefing-assault-actors').then(m => m.ACTORS),
   'briefing-defence': () => import('./briefing-defence-actors').then(m => m.ACTORS),
+  'briefing-uprising': () => import('./briefing-uprising-actors').then(m => m.ACTORS),
   'victory-krigare': () => import('./victory-krigare-actors').then(m => m.ACTORS),
 };
 

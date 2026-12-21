@@ -123,6 +123,56 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
     { who: 'middle', fire: { slot: 21, shots: 2, gap: 3, seed: 17 } },
     { who: 'right', fire: { slot: 25, shots: 3, gap: 2, seed: 18 } },
   ],
+  // The crowd (the user, 2026-12-21). The burning banner leads, with the two near torches and the
+  // dark fist right of it; the others lift an arm now and then, so the crowd is angry and not a blur.
+  'briefing-uprising': [
+    // Ours sways from its fixing, four seconds there and back; the rebels' rag flaps.
+    { who: 'banner', run: { rate: 1.5, from: 0 } },
+    { who: 'rag', run: { rate: 5, from: 0 } },
+    // A few heads that bob a pixel, group by group.
+    { who: 'west', run: { rate: 1.3, from: 0 } },
+    { who: 'middle', run: { rate: 1.1, from: 0.6 } },
+    { who: 'east', run: { rate: 1.5, from: 0.3 } },
+    // The arms, the back ones first. Pose 0 is the picture's. A fist is highest in it and drops to
+    // 2 before it goes up again; a torch is highest in 1 and lowest, tipped outwards, in 2.
+    {
+      who: 'back',
+      play: { poses: [0, 1, 2, 1, 0, 1, 0], frames: [31, 2, 3, 1, 26, 3, 15] },
+    },
+    {
+      who: 'deep',
+      play: { poses: [0, 1, 2, 1, 0, 1, 2, 1], frames: [44, 2, 2, 1, 5, 2, 4, 2] },
+    },
+    {
+      who: 'near',
+      play: { poses: [0, 1, 2, 1, 0, 1, 2, 1, 0], frames: [14, 2, 4, 2, 6, 2, 3, 1, 37] },
+    },
+    { who: 'tall', play: { poses: [0, 1, 2, 1, 0], frames: [38, 3, 4, 2, 20] } },
+    {
+      who: 'under',
+      play: { poses: [0, 1, 0, 1, 2, 1, 0], frames: [9, 3, 34, 2, 4, 2, 29] },
+    },
+    { who: 'edge', play: { poses: [0, 1, 0, 2, 0], frames: [27, 7, 5, 8, 24] } },
+    { who: 'right', play: { poses: [0, 2, 0, 1, 0], frames: [12, 9, 32, 6, 14] } },
+    {
+      who: 'sway',
+      play: {
+        poses: [0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0],
+        frames: [5, 6, 2, 5, 3, 8, 3, 7, 2, 5, 17],
+      },
+    },
+    {
+      who: 'brand',
+      play: { poses: [0, 2, 0, 1, 0, 2, 0, 1, 0], frames: [13, 6, 3, 9, 2, 5, 3, 7, 21] },
+    },
+    {
+      who: 'pump',
+      play: {
+        poses: [0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0],
+        frames: [6, 2, 4, 1, 5, 2, 3, 1, 4, 2, 5, 1, 22],
+      },
+    },
+  ],
   'victory-krigare': [
     // The chief pumps his claw (the user, 2026-12-21): pose 0 is the top, 3 the lowest. Six
     // lifts in the round, two of them only a quick half pump after the one before (a double pump),

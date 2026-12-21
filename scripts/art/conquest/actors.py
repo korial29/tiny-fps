@@ -8,8 +8,8 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-# A figure: its name, its poses (the first is the picture's) and whether it fires.
-Actor = namedtuple('Actor', 'name poses fires')
+# A figure: its name, its poses (the first is the picture's), whether it fires and whether it carries a flame.
+Actor = namedtuple('Actor', 'name poses fires flame', defaults=(False,))
 KICK = 2  # a shot's recoil, in pixels
 # A shot's light flips the palette's dither far round it: a change this small on every channel does not
 # show in the tenth of a second it lasts, and would cost most of the data.
@@ -59,6 +59,17 @@ def changed(under, over, faint=0):
     return np.abs(under.astype(int) - over).max(-1) > faint
 
 
+def whole_flame(diff, over):
+    """`diff` with the rest of the flames it touches in `over`: the flicker (cinema/motion.ts) goes on
+    where a pose changes nothing, and would leave specks of the still flame in the carried one."""
+    r, g, b = np.moveaxis(over.astype(int), -1, 0)
+    warm = (0.3 * r + 0.59 * g + 0.11 * b > 140) & (r > b + 50)  # motion.ts's own pick
+    for _ in range(8):
+        near = np.logical_or.reduce([np.roll(diff & warm, by, axis) for by in (1, -1) for axis in (0, 1)])
+        diff = diff | near & warm
+    return diff
+
+
 def shown(job):
     """The pixels of the moment (paint, poses, firing, look): a job of its own for the processes of cels()."""
     paint, poses, firing, look = job
@@ -86,6 +97,8 @@ def cels(paint, actors, code):
         poses = [drawn if k == 0 else render[(a.name, k), ()] for k in range(a.poses)]
         # A pose is what it changes on the picture as drawn: laid on the quiet one, its own pixels whole.
         moved = [changed(drawn, p) for p in poses]
+        if a.flame:
+            moved = [whole_flame(d, p) if d.any() else d for d, p in zip(moved, poses)]
         after = [np.where(d[..., None], p, quiet) for d, p in zip(moved, poses)]
         tracer, shots = cel(np.zeros(dark.shape, bool), still, code), []
         if a.fires:

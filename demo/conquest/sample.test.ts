@@ -8,6 +8,7 @@ describe('the dev samples', () => {
   it('give each screen the conquest it needs', () => {
     expect(sample('level').c).toBeUndefined();
     expect(sample('defence').c?.phase).toBe('fight');
+    expect(sample('uprising').c?.pending?.kind).toBe('uprising');
     expect(sample('over').c?.phase).toBe('over');
     expect(sample('done').c?.phase).toBe('done');
     expect(sample('map').c?.phase).toBe('pick');

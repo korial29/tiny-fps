@@ -16,11 +16,13 @@ const acts = ACTING[NAME];
 const FLAGS = ['colours', 'banner'];
 const MINUTE = 60 * MOTION_FPS;
 
+/** Every briefing with figures. */
+const SCENES = [...BATTLES, 'briefing-uprising'] as const;
 /** A briefing with its figures, in `faction`'s colours against `rival`'s. */
 const load = async (
   faction: number = ROLE.MARINE,
   rival?: number,
-  name: (typeof BATTLES)[number] = NAME,
+  name: (typeof SCENES)[number] = NAME,
 ) => {
   const art = await loadStory(name);
   const pick = recolour(art.pick, faction, rival);
@@ -55,7 +57,7 @@ const player = ({ name, w, still, actors }: Awaited<ReturnType<typeof load>>) =>
 };
 
 describe('the figures of a story picture', () => {
-  it.each(BATTLES)('leave every pixel outside their rectangles as painted: %s', async scene => {
+  it.each(SCENES)('leave every pixel outside their rectangles as painted: %s', async scene => {
     const it = await load(ROLE.MARINE, undefined, scene);
     const { name, w, cels, still } = it;
     const k = w / LAYOUT_W;
@@ -90,7 +92,7 @@ describe('the figures of a story picture', () => {
     expect(strayed).toBe(0);
   });
 
-  it.each(BATTLES)('leave nothing behind from frame to frame: %s', async scene => {
+  it.each(SCENES)('leave nothing behind from frame to frame: %s', async scene => {
     const it = await load(ROLE.MARINE, undefined, scene);
     const run = player(it);
     for (let n = 0; n < 60; n++) {
@@ -225,6 +227,47 @@ describe('the defenders behind the sandbags', () => {
       // The parapet starts at row 282: no shot flickers on it.
       const low = [...pixels].filter((ch, i) => ch != ' ' && y + Math.floor(i / cw) >= 282);
       expect(low.length).toBe(0);
+    }
+  });
+});
+
+describe('the crowd of the uprising', () => {
+  const NAMES = ACTING['briefing-uprising'];
+  const arms = NAMES.filter(a => a.play);
+
+  it('starts on the picture’s own pose, each arm in reach of its next one', async () => {
+    const { cels } = await load(ROLE.MARINE, undefined, 'briefing-uprising');
+    expect(Object.keys(cels.figures).sort()).toEqual(NAMES.map(a => a.who).sort());
+    for (const { who, play } of arms) {
+      expect(play!.poses).toHaveLength(play!.frames.length);
+      expect(play!.poses[0]).toBe(0);
+      expect(play!.poses.at(-1)! * 2).toBeLessThan(3);
+      expect(Math.max(...play!.poses)).toBeLessThan(cels.figures[who].poses.length);
+    }
+  });
+
+  it('never shakes its arms in unison, and rests more than it moves', () => {
+    const moves = arms.map(a =>
+      Array.from({ length: 2 * MINUTE }, (_, n) => poseAt(a, n + 1, 3) != poseAt(a, n, 3)),
+    );
+    // Three lead: at most five of the ten change in one frame, and most frames move two or fewer.
+    const busy = moves[0].map((_, n) => moves.filter(m => m[n]).length);
+    expect(Math.max(...busy)).toBeLessThanOrEqual(5);
+    expect(busy.filter(b => b <= 2).length / busy.length).toBeGreaterThan(0.7);
+    for (const [i, a] of moves.entries()) {
+      for (const b of moves.slice(i + 1)) {
+        expect(a.filter((v, n) => v && b[n]).length).toBeLessThan(a.filter(Boolean).length * 0.5);
+      }
+    }
+  });
+
+  it('keeps the far rows still under the banner', async () => {
+    const { cels } = await load(ROLE.MARINE, undefined, 'briefing-uprising');
+    // A fist, however high, stays under the far rows' heads (rows 232 to 250).
+    for (const who of ['back', 'deep', 'near', 'tall', 'under', 'pump', 'west', 'middle', 'east']) {
+      for (const [, y, w] of cels.figures[who].poses) {
+        expect(w ? y : 999).toBeGreaterThan(245);
+      }
     }
   });
 });

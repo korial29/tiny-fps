@@ -18,6 +18,7 @@ import random
 
 import numpy as np
 
+from .actors import STILL, Actor
 from .arena_hd import CLOTHS, HAIRS, SKINS, ramp3
 from .brief_hd import finish
 from .brief_kit import FIRE, OURS
@@ -45,6 +46,23 @@ FLAME = FIRE[1:]
 # The fires: (x, y, reach, strength). Along the barricade, then the barrel in front on our left.
 FIRES = [(282, 300, 86, 1.0), (452, 318, 64, 0.8), (602, 306, 92, 1.05), (842, 314, 74, 0.9), (62, 318, 96, 1.1)]
 BANNER_FIRES = [(536, 214, 44, 0.45), (512, 232, 36, 0.35)]
+
+# What moves (the user, 2026-12-21: the scenery frozen, only the figures change between a few poses).
+# The picture must not turn busy: the banner and two or three of the crowd lead, the rest is discreet
+# and the far rows never move. Each raised arm is one of people()'s, found by its place.
+SHAKERS = {'sway': (217, 288), 'brand': (509, 286), 'pump': (760, 285),  # the three who lead
+           'near': (96, 285), 'tall': (340, 287), 'under': (563, 285), 'edge': (785, 286), 'right': (891, 287),
+           'back': (195, 272), 'deep': (616, 274)}
+# The arm's joints in each pose, in head radii from the head's middle: the shoulder's height, the elbow, the fist
+# and a torch's tip. The first is the picture's; the arm goes up from the shoulder, the forearm its length.
+FISTS = ((1.6, (2.15, -0.1), (1.85, -2.75)), (1.66, (2.3, 0.35), (1.98, -2.25)), (1.72, (2.42, 0.85), (2.2, -1.7)))
+TORCHES = ((1.6, (2.3, 0.3), (2.05, -1.3), (2.25, -3.9)), (1.52, (2.2, -0.05), (1.9, -1.8), (1.75, -4.4)),
+           (1.68, (2.42, 0.75), (2.3, -0.8), (2.85, -3.35)))
+# Small groups between them, heads that bob a pixel: those of the third and fourth rows with no arm up, from x to x.
+HEADS = {'west': (0, 42), 'middle': (366, 432), 'east': (655, 712)}
+WAVES = 6  # the poses of our banner's sway and of the rag's wave
+ACTORS = (Actor('banner', WAVES, False, True), Actor('rag', WAVES, False), *(Actor(who, 2, False) for who in HEADS),
+          *(Actor(who, 3, False, who in ('sway', 'brand', 'edge', 'right')) for who in SHAKERS))
 
 
 def field(lights):
@@ -193,7 +211,14 @@ def hall(c, f, rnd, glows):
     selout(c, front | ped, 0.35)
 
 
-def pole_and_banner(c, f, fixed, rnd):
+def sway(v, blown):
+    """How far our banner has swung aside at the height `v` (0 its fixing, 1 its foot), `blown` of a sway
+    after the picture: nothing at the fixing, the foot trailing behind."""
+    a, lag = 2 * math.pi * blown, 1.3 * v
+    return 5 * v ** 1.3 * (np.sin(a - lag) + np.sin(lag))
+
+
+def pole_and_banner(c, f, fixed, rnd, blown=0.0):
     """The snapped pole above the balcony, its top hanging by the halyard, and our banner hanging
     from the stump, torn in two below, shredded, burning at its foot. Its pixels are steps of OURS,
     dithered, never blended: `fixed` takes their indices."""
@@ -203,7 +228,7 @@ def pole_and_banner(c, f, fixed, rnd):
     c[(x >= 485) & (x < 491) & (y >= 84) & (y < 87)] = hexf(WOOD[3])  # the snapped end
     top, bx, bw, bh = 92, 490, 60, 132
     v = (y - top) / bh
-    wob = np.sin(v * 3 + 1) * 5 * v
+    wob = np.sin(v * 3 + 1) * 5 * v + sway(np.clip(v, 0, 1), blown)
     u = (x - bx - wob) / bw
     cloth = (u >= 0) & (u < 1) & (v >= 0) & (v < 1)
     split = (v > 0.55) & (np.abs(u - 0.5) < (v - 0.55) * 0.9)
@@ -212,7 +237,8 @@ def pole_and_banner(c, f, fixed, rnd):
     burnt = (v > 0.86) & (u > 0.55)  # its foot eaten by the fire
     cloth &= ~(split | shred | hole | burnt)
     # Folds hanging from the stump, lit from below by the crowd's fires and its own flames.
-    fold = np.sin(u * 9.5 + 0.6 + v * 1.5)
+    a = 2 * math.pi * blown
+    fold = np.sin(u * 9.5 + 0.6 + v * 1.5 + 0.9 * np.clip(v * 3, 0, 1) * (np.sin(a - v) + np.sin(v)))
     t = 0.36 - u * 0.12 + 0.2 * fold - 0.08 * v + 0.35 * np.clip(f - 0.4, 0, 1)
     k = np.clip(np.floor(t * 4 + 0.5 + B4[y.astype(int) & 3, x.astype(int) & 3]), 0, 4).astype(int)
     cv = np.abs(v * bh - (36 + np.abs((u - 0.5) * bw) * 0.7))  # its chevron
@@ -320,8 +346,24 @@ def people(rnd, rows, banner_gap):
     return out
 
 
-def torch_tip(p):
-    return p['x'] + p['side'] * 2.25 * p['r'], p['y'] - 3.9 * p['r']
+def torch_tip(p, pose=0):
+    tx, ty = TORCHES[pose][3]
+    return p['x'] + p['side'] * tx * p['r'], p['y'] + ty * p['r']
+
+
+def moved_flame(c, fixed, at, was, h, w, rnd, glows, k, reach):
+    """A flame carried from `was`, where the picture has it, to `at`: it takes the same random draws there,
+    so nothing after it changes, and its light only follows within `reach` pixels."""
+    if at == was:
+        flame(c, fixed, *was, h, w, rnd, glows, k)
+        return
+    drawn, light = rnd.getstate(), []
+    flame(c.copy(), fixed.copy(), *was, h, w, rnd, light, k)
+    after = rnd.getstate()
+    rnd.setstate(drawn)
+    flame(c, fixed, *at, h, w, rnd, light, k)
+    rnd.setstate(after)
+    glows.append((*light[0], (*light[1][:2], reach)))
 
 
 def segment(x, y, a, b, th):
@@ -330,11 +372,12 @@ def segment(x, y, a, b, th):
     return np.hypot(x - a[0] - t * vx, y - a[1] - t * vy) < th
 
 
-def rebel(c, fixed, p, lights, f, rnd, glows):
+def rebel(c, fixed, p, lights, f, rnd, glows, pose=0, bob=0):
     """One of the crowd: a head and shoulders lit from below by the fires (their light's direction
     at that place), a face at the near rows (brows knit, eyes with the fire in them, the nose's
-    underside lit, a mouth shouting or shut), a raised fist or a torch. The far rows stay dark."""
-    x0, y0, r = p['x'], p['y'], p['r']
+    underside lit, a mouth shouting or shut), a raised fist or a torch. The far rows stay dark.
+    `pose`: how his raised arm is, `bob` how many pixels lower he stands (in the light of his place)."""
+    x0, y0, r = p['x'], p['y'] + bob, p['r']
     R = int(r * 3) + 3
     xa, xb, ya, yb = max(0, int(x0) - R), min(W, int(x0) + R), max(0, int(y0 - r * 4.4)), min(H, int(y0 + r * 6))
     if xa >= xb or ya >= yb:
@@ -342,8 +385,8 @@ def rebel(c, fixed, p, lights, f, rnd, glows):
     y, x = np.mgrid[ya:yb, xa:xb].astype(float)
     dx, dy = (x - x0) / r, (y - y0) / r
     patch = c[ya:yb, xa:xb]
-    warm = float(f[min(H - 1, int(y0 + r)), min(W - 1, max(0, int(x0)))]) * (0.4 if p['far'] else 1.0)
-    lx, ly = toward(lights, x0, y0)
+    warm = float(f[min(H - 1, int(p['y'] + r)), min(W - 1, max(0, int(x0)))]) * (0.4 if p['far'] else 1.0)
+    lx, ly = toward(lights, x0, p['y'])
     L = np.array([lx, ly, 0.7])
     L /= np.linalg.norm(L)
     cloth = hexf(p['cloth']) * 0.8
@@ -363,16 +406,14 @@ def rebel(c, fixed, p, lights, f, rnd, glows):
     body[collar] *= 0.55
     arm = np.zeros_like(sh)
     if p['kind']:
-        sho = (x0 + side * 1.6 * r, y0 + 1.6 * r)
-        if p['kind'] == 'fist':
-            elb, fist = (x0 + side * 2.15 * r, y0 - 0.1 * r), (x0 + side * 1.85 * r, y0 - 2.75 * r)
-        else:
-            elb, fist = (x0 + side * 2.3 * r, y0 + 0.3 * r), (x0 + side * 2.05 * r, y0 - 1.3 * r)
+        up, *joints = (FISTS if p['kind'] == 'fist' else TORCHES)[pose]
+        sho = (x0 + side * 1.6 * r, y0 + up * r)
+        elb, fist = ((x0 + side * jx * r, y0 + jy * r) for jx, jy in joints[:2])
         arm = segment(x, y, sho, elb, 0.5 * r) | segment(x, y, elb, (fist[0], fist[1] + 0.2 * r), 0.4 * r)
         n_ = int(arm.sum())
         body[arm] = light(cloth * 0.95, np.full(n_, side * 0.5), np.full(n_, 0.4), np.full(n_, 0.75))
         if p['kind'] == 'torch':  # the stick held up
-            tip = torch_tip(p)
+            tip = torch_tip(p, pose)
             stick = segment(x, y, (fist[0], fist[1] + 0.3 * r), tip, max(0.8, 0.2 * r))
             body[stick] = hexf(WOOD[2]) * (0.6 + 0.8 * warm)
             arm |= stick
@@ -452,8 +493,8 @@ def rebel(c, fixed, p, lights, f, rnd, glows):
     a = 0.5 * min(1.0, warm)
     patch[rim] = patch[rim] * (1 - a) + FIRE_L * 0.8 * a
     if p['kind'] == 'torch':
-        tx, ty = torch_tip(p)
-        flame(c, fixed, tx, ty + 0.4 * r, r * 2.4, r * 1.4, rnd, glows, 0.5)
+        at, was = ((tx, ty + 0.4 * r) for tx, ty in (torch_tip(p, pose), torch_tip(p)))
+        moved_flame(c, fixed, at, was, r * 2.4, r * 1.4, rnd, glows, 0.5, 2.2 * r)
 
 
 def barricade(c, f, rnd):
@@ -520,7 +561,7 @@ def barrel(c, f, fixed, rnd, glows):
     flame(c, fixed, 62, 318, 64, 34, rnd, glows, 1.2)
 
 
-def rag(c, f, rnd):
+def rag(c, f, rnd, blown=0.0):
     """The rebels' own rag waving over them on a pole: sackcloth, torn at its end, a slash of red
     paint across it, lit from below."""
     y, x = grid(H, W)
@@ -529,14 +570,16 @@ def rag(c, f, rnd):
     c[pole & (x > 638)] *= 0.6
     top, wd, hg = 146, 66, 46
     u = (636 - x) / wd
-    wave = np.sin(u * 5.5 + 0.3) * 6 * u
+    ph = 0.3 - 2 * math.pi * blown
+    wave = np.sin(u * 5.5 + ph) * 6 * u
     v = (y - top - wave) / hg
     m = (u >= 0) & (u < 1) & (v >= 0) & (v < 1 - 0.35 * u)
     m &= ~((u > 0.72) & (np.sin(v * 22) > 0.3 - (u - 0.72) * 2.5))  # its torn end
-    slope = np.cos(u * 5.5 + 0.3)
+    slope = np.cos(u * 5.5 + ph)
     t = 0.35 + 0.3 * slope * (1 - u * 0.3) + 0.15 * np.clip(f - 0.3, 0, 1) + 0.06 * noise(H, W, 50, rnd, 2)
     c[m] = ramp(np.clip(t, 0, 1), RAG)[m]
-    slash = m & (np.abs((x - 602) * 0.62 + (y - 168) * 0.78) < 3.2) & (np.abs((x - 602) * 0.78 - (y - 168) * 0.62) < 22)
+    sy = y - 168 - (wave - np.sin(u * 5.5 + 0.3) * 6 * u)  # the paint goes with the cloth
+    slash = m & (np.abs((x - 602) * 0.62 + sy * 0.78) < 3.2) & (np.abs((x - 602) * 0.78 - sy * 0.62) < 22)
     c[slash] = hexf(PAINT) * (0.7 + 0.5 * slope[slash])[..., None]
     selout(c, m | pole, 0.3)
 
@@ -561,16 +604,25 @@ def bloom(c, fixed, glows):
     """The light round each fire and lit window, added over all but the banner's exact steps."""
     y, x = grid(H, W)
     g = np.zeros((H, W))
-    for gx, gy, R, k in glows:
+    for gx, gy, R, k, *moved in glows:
         g += k * np.exp(-((x - gx) ** 2 + (y - gy) ** 2) / R ** 2)
+        for mx, my, reach in moved:  # carried there: only its near light, not a shimmer over all the crowd
+            d = np.hypot(x - mx, y - my + reach * 0.3)
+            by = np.exp(-((x - mx) ** 2 + (y - my) ** 2) / R ** 2) - np.exp(-((x - gx) ** 2 + (y - gy) ** 2) / R ** 2)
+            g += np.where(d < reach, k * by, 0)
     c += np.where((fixed >= 0)[..., None], 0, FIRE_L * (0.35 * g)[..., None])
 
 
-def briefing_uprising():
+def briefing_uprising(act=STILL):
+    """The picture; `act`: another moment of it (actors.py)."""
     rnd = random.Random(31)
     fixed = np.full((H, W), -1)
     rows = [(238, 3.0, True), (247, 3.9, True), (259, 5.2, False), (272, 7.0, False), (287, 9.4, False)]
     crowd = people(rnd, rows, (470, 570))
+    poses = {(round(p['x']), round(p['y'])): p for p in crowd if p['kind'] and not p['far']}
+    poses = {id(poses[at]): act.pose(who) for who, at in SHAKERS.items()}
+    bobs = {id(p): act.pose(who) for who, (x0, x1) in HEADS.items() for p in crowd
+            if p['row'] in (2, 3) and not p['kind'] and x0 <= p['x'] <= x1}
     lights = FIRES + BANNER_FIRES + [(*torch_tip(p), 24 + 3 * p['r'], 0.2) for p in crowd if p['kind'] == 'torch']
     f = field(lights)
     glows = []
@@ -580,10 +632,13 @@ def briefing_uprising():
                            (668, 784, 96, 56), (780, 880, 128, 0), (876, 980, 88, 48)):
         house(c, f, x0, x1, top, g, rnd, glows)
     hall(c, f, rnd, glows)
-    pole_and_banner(c, f, fixed, rnd)
+    swung = act.pose('banner') / WAVES
+    pole_and_banner(c, f, fixed, rnd, swung)
     smoke(c, rnd, [(240, 240, 36, 0.22), (700, 240, 40, 0.28), (880, 240, 30, 0.2)])  # over the roofs
     for bx, by, R, k in BANNER_FIRES:
-        flame(c, fixed, bx, by + 4, 30 if k > 0.4 else 22, 16 if k > 0.4 else 12, rnd, glows, 0.6)
+        by += 4
+        at = bx + round(float(sway(min(1, (by - 92) / 132), swung))), by  # it burns on the cloth, and goes with it
+        moved_flame(c, fixed, at, (bx, by), 30 if k > 0.4 else 22, 16 if k > 0.4 else 12, rnd, glows, 0.6, 22)
     cobbles(c, f)
     y, x = grid(H, W)
     mass = (y >= 262) & (y < H)  # the dark mass of bodies behind the barricade
@@ -591,9 +646,9 @@ def briefing_uprising():
     for k in range(len(rows)):
         for p in crowd:
             if p['row'] == k:
-                rebel(c, fixed, p, lights, f, rnd, glows)
+                rebel(c, fixed, p, lights, f, rnd, glows, poses.get(id(p), 0), bobs.get(id(p), 0))
         if k == 2:
-            rag(c, f, rnd)
+            rag(c, f, rnd, act.pose('rag') / WAVES)
     far = (y < 252) & (y > 220)  # the far rows sink into the smoke (the review of 2026-12-19)
     c[far] = c[far] * 0.8 + HAZE * 0.2
     barricade(c, f, rnd)
@@ -605,4 +660,4 @@ def briefing_uprising():
     bloom(c, fixed, glows)
     vig = 1 - 0.3 * ((x - W / 2) / (W / 2)) ** 2 - 0.25 * np.clip((60 - y) / 60, 0, 1)
     c *= np.where((fixed >= 0)[..., None], 1, vig[..., None])
-    return Picture(finish(np.clip(c, 0, 1), fixed, keep=(FIRE[4], FIRE[5])))
+    return Picture(finish(np.clip(c, 0, 1), fixed, keep=(FIRE[4], FIRE[5]), look=act.look))

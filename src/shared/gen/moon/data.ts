@@ -286,3 +286,33 @@ export const MESA_TAKEOFF = 2.5;
 export const MESA_OFF = [1.6, 0.6];
 /** How far past a lane's clearance an outcrop keeps: a bot on its run never meets one. */
 export const MESA_LANE = 0.5;
+
+/**
+ * The jump ramps by the cracks (the user, 2026-12-21: the generated maps lacked the light ramps the
+ * hand-made one has by its ravines): the same ramps and orange band (moon/cracks.ts KICKERS,
+ * KICK_H), placed by gen/moon/kickers.ts. How many a half aims for; a field whose cracks have no
+ * more room gets fewer (one seed in twenty under two).
+ */
+export const RAMPS: Range = [4, 6];
+/** Added to the seed for the ramps' own draws: the rest of a seed's map stays as it was. */
+export const RAMP_SEED = 0x6b1c;
+/** The ramps are drawn this many times at most, the most kept: one in a corner may shut two out. */
+export const RAMP_DRAWS = 8;
+/**
+ * The void a ramp flies, m: a runner's sprint and jump off its top carry 13 m, a rover 9 m or more from
+ * a run-up of 12, a sprint alone 4.
+ */
+export const RAMP_VOID: Range = [2, 7.5];
+/** Where the crack's edge is along a ramp, m from its point (its top at -2 to -1.5, down to the floor at 1.5). */
+export const RAMP_EDGE: Range = [-3.75, -0.25];
+/** The unbroken ground before the edge (the slope in it) and past the far one, m. */
+export const RAMP_RUN = 10;
+export const RAMP_LAND = 5;
+/** Where a sprint and a jump off a ramp come down, m from the edge: no other crack there. */
+export const RAMP_JUMP: Range = [10, 14.5];
+/** Between two ramps' points, m; two facing each other over one crack may share it, as the hand-made ones do. */
+export const RAMP_APART = 12;
+/** The swells and the hummocks are back this far past a ramp, its run-up and its landing, m. */
+export const RAMP_FADE = 9;
+/** How far a ramp's slope and flanks keep from a lane, m: the ground a bot runs on is not raised. */
+export const RAMP_LANE = 1.5;

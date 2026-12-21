@@ -28,6 +28,13 @@ export default {
     shelf: free([140, 1.7, 154], [139, 2.5, 166], 75),
     shelf_b: free([134, 1.7, 203], [146, 3, 205], 75),
     perch: free([137.3, 7.3, 164], [80, 2, 236], 75),
+    // Seed 1's jump ramps over the cracks (gen/moon/kickers.ts, 2026-12-21), red's field: at eye
+    // height 13 m short of the one at (130, 178), running up to it toward the rille; that one and
+    // its neighbour at (142, 178) from 13 m up behind them; and the pair facing each other over the
+    // crack at (10, 187), from the side.
+    ramp_run: free([130, 1.7, 191], [130, 0.8, 172], 75),
+    ramps: free([134, 13, 202], [136, 0, 176], 75),
+    ramp_pair: free([22, 6, 202], [10, 0, 186], 75),
   },
   defaults: ['wide', 'along', 'camp_blue'],
 };

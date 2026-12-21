@@ -24,6 +24,11 @@ export const installView = (o: {
   marks: ReturnType<typeof createMarks>;
   /** The consoles shown, which the markers leave clear. */
   covered: () => Overlay['covered'];
+  /**
+   * Whether the game's pause menu shows (its lock let go): the markers' canvas sits over the game,
+   * so they are wiped rather than drawn over the menu's buttons (the user, 2026-12-21).
+   */
+  paused: () => boolean;
 }) => {
   const { link, cam, control } = o;
   const { world, side: tactics } = link;
@@ -99,7 +104,8 @@ export const installView = (o: {
   // The fog of war (fog.ts): an enemy is drawn, model and marker, only once our side sees him or
   // he stands under the radar of a flank we hold; his shots and sounds still give a fight away.
   overview.hide = id => tactics.benched(id) || !tactics.sees(tactics.team(), id);
-  overview.seen = (others, me) => o.marks.draw(overview.at!()!, others, me, overlay());
+  overview.seen = (others, me) =>
+    o.paused() ? o.marks.clear() : o.marks.draw(overview.at!()!, others, me, overlay());
   // Every frame's runners to the link: a remote page's side reads where each fighter stands.
   overview.runners = link.look;
 

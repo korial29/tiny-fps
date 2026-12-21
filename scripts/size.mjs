@@ -377,7 +377,7 @@ const LAZY = {
   // mask, split into their own pieces; 131,640 B measured locally, 56 B over the old budget, room left
   // for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-19);
   // before 131,584 B.
-  classes: 132_608, // +512 B for the mounted guns' shared code (132,138 B measured locally; raised under 3 KB, 2026-12-19); before 132,096 B
+  classes: 136_704, // +4,096 B for the marine's combat uniform (client/fatigues/; +4,071 B, 136,149 B measured locally; agreed by the user, 2026-12-21); before 132,608 B: +512 B for the mounted guns' shared code (132,138 B measured locally; raised under 3 KB, 2026-12-19); before 132,096 B
   // The weapons' and vehicles' drawing code (weapons/weapons.ts, loaded by weapons/kit.ts next to
   // the classes' chunk) (the user, 2026-12-07).
   // 138,240 B: raised 2026-12-08 for the wall-run rework and the weapon stow on every parkour move

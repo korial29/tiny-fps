@@ -19,6 +19,7 @@ describe('demo SEO', () => {
     expect(html).toMatch(/<meta property="og:title" content="[^"]+"/);
     expect(html).toMatch(/<meta name="twitter:card" content="summary_large_image"/);
     expect(noindex(html)).toBe(false);
+    expect(html).toMatch(/<meta name="google-site-verification" content="[^"]+"/);
   });
 
   it('describes the game in valid VideoGame JSON-LD', () => {

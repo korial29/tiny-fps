@@ -24,9 +24,10 @@ const trip = (mapSeed: number | undefined, goal: number) => {
   m.start();
   m.tactics.setup(m.human()!.info.id);
   m.go();
-  // The hero stands at the spawn, as when these trips were measured: since the room drives him
-  // (multiplayer lot 5, Player.driven), his bot would walk him with his squad, as the page's view
-  // always had him do; then on seed 1 he and 5 of them get hurt on the way to B (2026-12-21).
+  // The hero stands at the spawn, as no page played him when these trips were measured. Since lot 5
+  // (2026-12-21) the room drives him as the page's view did (Player.driven); walked with his squad
+  // so, on the master of then (9e48ca79) as here, the trips to B hurt 2, 7 and 0 (seeds -, 1, 4),
+  // or 3, 3 and 1 a tick of phase later: the squads' leaps, a matter of its own.
   m.human()!.driven = true;
   const side = m.human()!.info.team;
   const at = m.tactics.points()[goal].at;

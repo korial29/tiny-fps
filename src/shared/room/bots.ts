@@ -40,6 +40,12 @@ import type { Room } from '../room';
 export const thinking = {
   /** Each bot's input of this tick, applied as a client's would be on arrival. */
   think(this: Room, players: Player[]): void {
+    // The heroes the tactics drive first, as their page's inputs came before the tick (lot 5).
+    for (const p of players) {
+      if (p.driven === false) {
+        this.steer(p);
+      }
+    }
     const others = players.map(q => ({
       id: q.info.id,
       team: q.info.team,
@@ -169,8 +175,6 @@ export const thinking = {
         const keys = bossKeys(this, p, vipKeys(this, p, crawlerKeys(this, p, i.keys)));
         const still = p.state.rise ? { yaw: p.state.yaw, pitch: p.state.pitch } : {};
         this.apply(p, onWire({ ...i, ...still, keys, seq: p.seq, view: this.ticks & 0xffff }));
-      } else if (p.driven === false) {
-        this.steer(p);
       }
     }
   },

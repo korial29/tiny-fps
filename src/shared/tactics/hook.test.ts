@@ -98,6 +98,19 @@ describe('the room reads a commander’s messages (tactics/hook.ts)', () => {
     expect(t.bought()[0]).toBe(1);
     expect(t.drops().some(d => d.team === 0 && d.n === sq.n)).toBe(true);
   });
+
+  it('lands a Shift+R buy on the landing pad (C) its side holds: the forward drop', () => {
+    const { send, room, t } = deployed();
+    room.tick();
+    t.bank()[0] = 10_000;
+    const pad = t.points()[2];
+    pad.owner = 0;
+    const sq = t.squads().find(s => s.team === 0)!;
+    t.alive(sq.ids[1])!.down = 1;
+    room.tick();
+    send({ t: 'order', squads: [sq.n], kind: 'buy', arg: PAD });
+    expect(t.drops().find(d => d.team === 0 && d.n === sq.n)?.at).toEqual(pad.at);
+  });
 });
 
 describe('orderText(): a seat order as its page sends it', () => {

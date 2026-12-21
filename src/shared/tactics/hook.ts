@@ -109,7 +109,8 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
         }
         return;
       case 'drop':
-        // The drop's spot: no choice of it in the match yet (the landing zones are the map's).
+        // No page sends it (2026-12-21): a drop lands at the side's zone or, Shift+R, on the pad
+        // (C), a buy's `arg` PAD; no spot is chosen in a match yet.
         return;
     }
   };

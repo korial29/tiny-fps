@@ -82,6 +82,14 @@ plate; an armoured bow ramp (ribbed, side flanges, hinge drum, two winch cables)
 25°; a ribbed deck; a raised stern deck with a slanted armoured helm with view slits, two laser
 turrets in round tubs, an exhaust stack, an aerial, louvres on the transom.
 
+Heard (the user, 2026-12-22; `src/client/assault/barge/wake.ts`, sounds in `src/client/sfx/barge/`,
+its own lazy chunk `wake`): each barge's diesel, a 2 s synthesised loop placed at its exhaust stack
+(Loop.set() with a place), full within 8 m (on deck), falling 6 dB a doubling past it and gone at
+160 m; spun down over 1.4 s as it grounds, silent on the sand, revved again 2.6 s after to back off.
+As it grounds, its ramp drops at the bow, once a wave: the latch knocked off, the chains rattling
+out, and at 0.797 s, when the drawn ramp reaches the sand, the crash (boom, ringing steel, the
+surf). Both from the round's clock (Predictor.landing()), as the barges are drawn.
+
 ## Cover on the beach
 
 Solid props, rows from the water to the seawall, 6 to 10 m apart, so a runner sprints or slides

@@ -16,6 +16,9 @@ type Vec3 = [number, number, number];
  */
 export const [BUDGET, MAX_SQUADS, MAX_SIZE, REBUY_SHARE] = [300, 4, 4, 0.5];
 
+/** Everyone: room for the biggest force a side may requisition, MAX_SQUADS squads of MAX_SIZE. */
+export const ALL = 2 * MAX_SQUADS * MAX_SIZE;
+
 /**
  * A kind of squad a side may requisition. `rank` and `weapons` are its loadout (2026-12-20, so that
  * one class may field several kinds, e.g. three marine squads): the rank whose kit its fighters drop

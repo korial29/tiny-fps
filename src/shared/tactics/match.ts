@@ -10,7 +10,7 @@ import type { Every } from '../types';
 import type { WorldDef } from '../world';
 import { tacticsOf } from './buildings/brushes';
 import { siteIn, tacticsFor } from './buildings/site/brushes';
-import { BUDGET, MATCH_TIME, MAX_SIZE, MAX_SQUADS, SQUAD_TYPES, WIN_HOLD } from './data';
+import { ALL, BUDGET, MATCH_TIME, SQUAD_TYPES, WIN_HOLD } from './data';
 import type { Kinds } from './data';
 import type { Force, Shop } from './force';
 import { createEnd, endOf } from './result';
@@ -73,9 +73,6 @@ export interface TacticsOptions {
   /** What the end screen says follows it, before its countdown: "Next match in" when unset. */
   next?: string;
 }
-
-/** Everyone: room for the biggest force a side may requisition, MAX_SQUADS squads of MAX_SIZE. */
-export const ALL = 2 * MAX_SQUADS * MAX_SIZE;
 
 /** The shop of `army`, its budget times `raise`. */
 const shopOf = (army: Army | undefined, raise = 1): Shop => ({

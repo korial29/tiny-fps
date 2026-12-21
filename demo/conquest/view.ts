@@ -56,7 +56,7 @@ export const viewOf = (want: View, c: Conquest | undefined, drafts: Drafts = {})
 };
 
 export const TITLE: Record<View, string> = {
-  level: 'How tough are the bots?',
+  level: 'Choose your difficulty!',
   faction: 'Pick your faction!',
   intro: 'The Dictator’s game',
   map: 'The conquest',

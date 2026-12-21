@@ -20,6 +20,8 @@ export interface StageOptions {
 
 export interface Stage {
   readonly root: HTMLElement;
+  /** True while the pause menu is open: the keys are the menu's. */
+  held(): boolean;
   /** The upper part: the picture, the map or the choices. */
   readonly frame: HTMLElement;
   /** Over the words, under the caption: a scene's own lines (the briefing's facts, the map's counts). */
@@ -83,6 +85,7 @@ export const createStage = (host: HTMLElement, o: StageOptions): Stage => {
 
   const stage: Stage = {
     root,
+    held: o.held,
     frame: root.querySelector<HTMLElement>('.cine-frame')!,
     head: root.querySelector<HTMLElement>('.cine-head')!,
     actions: root.querySelector<HTMLElement>('.cine-actions')!,

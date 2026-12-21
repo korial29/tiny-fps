@@ -1,0 +1,97 @@
+/* The opening screen (the user, 2026-12-21): the key art over the whole page, the logo in its sky and
+   "press any key" on the dark ground, before the first step of the title page. */
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #0b0714;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: opacity 0.35s ease-out;
+}
+.opening:focus {
+  outline: none;
+}
+.backdrop canvas,
+.opening canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Fills the page; the marine and the Dictator, in the middle, stay in view on a phone. */
+  object-fit: cover;
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+}
+.opening canvas.drawn {
+  opacity: 1;
+}
+/* Behind the menus: the same scenery, still while they scroll and faint enough to read over. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+.backdrop canvas.drawn {
+  opacity: 0.32;
+}
+.opening .embers {
+  opacity: 1;
+}
+.backdrop .embers {
+  opacity: 0.55;
+}
+/* The title page's own logo, sized by the height too, so that it stays above the Dictator's eyes. */
+.opening strong {
+  position: absolute;
+  top: 3vh;
+  left: 0;
+  right: 0;
+  font:
+    900 min(13vw, 12vh) / 1 system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+  transform: skewX(-8deg);
+  background: linear-gradient(#fe6, #f92 45%, #d21);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #2a0b12) drop-shadow(0 0 24px #f9620088);
+}
+.opening span {
+  position: absolute;
+  bottom: 3.2vh;
+  left: 0;
+  right: 0;
+  font-size: max(14px, 2.4vh);
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 #000;
+  animation: opening-blink 1.6s ease-in-out infinite;
+}
+.opening.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes opening-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening,
+  .opening canvas,
+  .backdrop canvas {
+    transition: none;
+  }
+  .opening span {
+    animation: none;
+  }
+}

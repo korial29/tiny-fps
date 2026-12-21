@@ -10,6 +10,14 @@ html.cinema {
   background: #000;
   color: #f4ead0;
 }
+/* The choices and the map have no picture of their own: the title's scenery and its embers show
+   behind them (the user, 2026-12-21), in place of the title page's own words. */
+#conquest:is([data-view='level'], [data-view='faction'], [data-view='map']) {
+  background: none;
+}
+html.cinema #menu > :not(#conquest, .opening) {
+  visibility: hidden;
+}
 #conquest[hidden] {
   display: none;
 }

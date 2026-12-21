@@ -7,8 +7,12 @@ describe("the difficulty screen's pictures", () => {
     expect([LEVEL_W, LEVEL_H, SKULL_PX]).toEqual([320, 40, 24]);
     expect(LEVEL_ART).toHaveLength(4);
     expect(SKULL_ART).toHaveLength(2);
-    for (const [, pixels] of LEVEL_ART) expect(pixels).toHaveLength(LEVEL_W * LEVEL_H);
-    for (const [, pixels] of SKULL_ART) expect(pixels).toHaveLength(SKULL_PX * SKULL_PX);
+    for (const [, pixels] of LEVEL_ART) {
+      expect(pixels).toHaveLength(LEVEL_W * LEVEL_H);
+    }
+    for (const [, pixels] of SKULL_ART) {
+      expect(pixels).toHaveLength(SKULL_PX * SKULL_PX);
+    }
   });
 
   it('keep the space for a transparent pixel, every other key in their palette', () => {

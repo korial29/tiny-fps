@@ -49,6 +49,22 @@ ACTORS = (Actor('banner', WAVES, False), Actor('king', len(KING), False), Actor(
 RIFLE = ((-0.25, 0.335), (0.07, 0.2), (0.26, 0.155), (0.37, 0.165), (0.375, 0.24), (0.27, 0.275), (0.04, 0.305), (-0.24, 0.35))
 GUN = {**MATERIALS, 'gun': (('#0c0e18', '#3c4358', '#a4aec4'), 2.3, 0.75)}
 
+# Bare skin on two heads (2026-12-21), where the capture's cool shade read as the undersuit, a hole in the skull, and
+# the red of the lips as cobalt plate: boxes (u0, u1, v0, v1) in shares of the capture, clear of the pupils.
+SKULL, MOUTH = ('suit', 'steel', 'plate'), ('suit', 'plate')
+FIST_HEAD = (((0.36, 0.65, -0.1, 0.196), SKULL), ((0.36, 0.46, 0.23, 0.26), MOUTH))
+BEARER_HEAD = (((0.39, 0.71, -0.1, 0.149), SKULL), ((0.42, 0.68, 0.185, 0.216), MOUTH))
+
+
+def bare(head, boxes):
+    """marine_kinds(head) with the wrong kinds in `boxes` turned to skin."""
+    def classify(rgbf, luma, us, v):
+        kind = marine_kinds(head)(rgbf, luma, us, v)
+        for (u0, u1, v0, v1), wrong in boxes:
+            kind[(us > u0) & (us < u1) & (v > v0) & (v < v1) & np.isin(kind.astype(str), wrong)] = 'skin'
+        return kind
+    return classify
+
 
 def rifleman(rgbf, luma, us, v):
     """marine_kinds with the rifle in one piece, but for its orange line."""
@@ -139,7 +155,7 @@ def scene(act, redrawn=True):
 
     def draw_bearer(c, cover, breath):
         return trace(c, cover, 'victory-art/' + ('bearer' if redrawn else 'marine_banner'), bx, by, bh, False,
-                     marine_kinds(0.24), MATERIALS, light=LIGHT, grow=ROOM * redrawn, breath=breath, **LIT)
+                     bare(0.24, BEARER_HEAD if redrawn else ()), MATERIALS, light=LIGHT, grow=ROOM * redrawn, breath=breath, **LIT)
 
     masks['bearer'] = draw_bearer(c.copy(), cover.copy(), None)
     body = draw_bearer(c, cover, BEARER[act.pose('bearer')])
@@ -154,8 +170,8 @@ def scene(act, redrawn=True):
     draw_bearer(c, cover, BEARER[act.pose('bearer')])
     outline(c, body | pm | fm, 0.3)
     # Left, one cheering, his fist up, turned in to the throne.
-    cheer = draw('fist', 'marine_bannerq', 'fist%d', 150, 74, 280, True, classify=marine_kinds(0.26), materials=MATERIALS,
-                 breath=PUMP[act.pose('fist')], **LIT)
+    cheer = draw('fist', 'marine_bannerq', 'fist%d', 150, 74, 280, True,
+                 classify=bare(0.26, FIST_HEAD if redrawn else ()), materials=MATERIALS, breath=PUMP[act.pose('fist')], **LIT)
     outline(c, cheer, 0.25)
     for who in ('king', 'fist', 'bearer', 'guard'):
         cast(c, masks[who], np.nonzero(masks[who])[0].max(), lean=0.0)

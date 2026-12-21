@@ -14,9 +14,13 @@ describe('the tactics page ids', () => {
     const page = createPage(host);
     const ids = [...page.root.querySelectorAll('[id]')].map(e => e.id);
     expect(ids.length).toBeGreaterThan(8);
-    for (const id of ids) expect(id.startsWith('rts-')).toBe(true);
+    for (const id of ids) {
+      expect(id.startsWith('rts-')).toBe(true);
+    }
     const html = readFileSync('demo/index.html', 'utf8');
-    for (const id of ids) expect(html).not.toContain(`id="${id}"`);
+    for (const id of ids) {
+      expect(html).not.toContain(`id="${id}"`);
+    }
     expect(html).toContain('id="bar"');
   });
 

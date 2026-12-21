@@ -45,6 +45,21 @@ lint`, the full suite, bot matches or `npm run perf`: only the narrow
   `scripts/shots/cameras/model.mjs`, `--scene` pins, `--move`, `--set`), cut
   it out, trace its light into ramps, then draw the details. Fists, not open
   hands. Joints within what a human body can do.
+- **Human proportions, always** (the user, 2026-12-21: the Terran advisor's
+  arms came out small beside his head and chest). On every humanoid, measure
+  in pixels the head (height, width), the shoulders, the upper arms,
+  forearms and hands, and check them against an adult's canon before showing
+  the picture, foreshortening included: upper arm about 1.5 head heights,
+  forearm 1.2-1.3, an open hand about 0.75 head height long, a fist about
+  0.5 and 0.6 head width wide; armour adds bulk,
+  never shrinks a limb. Give the numbers in the report.
+- **Hands and fingers agree** (the user, 2026-12-21: a fist showed its thumb
+  to the viewer, another thumb bulged over the hand). Each hand has four
+  fingers and one thumb on the correct side for that hand (left or right,
+  palm or back seen), the thumb never on the face it cannot reach, the
+  fingers' segments and knuckle row following one curl, no extra or stray
+  digit past the silhouette, the wrist on its own forearm. Check each hand
+  in a close-up before showing it.
 - **One strong idea a picture, large figures**, readable at a glance at the
   size the game shows it (the user found busy pictures "brouillon",
   2026-12-13).

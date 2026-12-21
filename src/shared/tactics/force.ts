@@ -1,7 +1,7 @@
 // The requisition's maths (Claude's design, 2026-12-20): what a force costs, what may be added to
 // it, what a type is bought back for, and the enemy commander's seeded pick. Pure, no DOM
 // (force.test.ts); requisition.ts draws the screen on it.
-import { BUDGET, ENEMY_FORCES, MAX_SQUADS, REBUY_SHARE, SQUAD_TYPES } from './data';
+import { BUDGET, ENEMY_FORCES, MAX_SQUADS, REBUY_SHARE, SMALL_FORCES, SQUAD_TYPES } from './data';
 import type { Kinds } from './data';
 
 /** A force: the kind (index into its side's Kinds, SQUAD_TYPES by default) of each of its squads, in order. */
@@ -51,7 +51,7 @@ export const valid = (force: Force, shop: Shop = SHOP): boolean =>
 
 /**
  * The enemy commander's force for match `seed`: one of ENEMY_FORCES the shop allows (all of them
- * with the demo's), the same each time for a seed; with none, as many of the cheapest kind as the
+ * with the demo's), else of SMALL_FORCES, the same each time for a seed; with none, as many of the cheapest kind as the
  * budget pays (one at least).
  */
 export const enemyForce = (seed: number, shop: Shop = SHOP): Force => {
@@ -60,7 +60,9 @@ export const enemyForce = (seed: number, shop: Shop = SHOP): Force => {
   z = Math.imul(z ^ (z >>> 15), z | 1);
   z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
   const r = ((z ^ (z >>> 14)) >>> 0) / 4294967296;
-  const list = ENEMY_FORCES.filter(f => valid(f, shop));
+  const pays = (f: Force) => valid(f, shop);
+  const big = ENEMY_FORCES.filter(pays);
+  const list = big.length ? big : SMALL_FORCES.filter(pays);
   if (list.length) {
     return list[Math.floor(r * list.length)];
   }

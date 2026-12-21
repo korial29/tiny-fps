@@ -61,6 +61,13 @@ describe('tactics from the Battle lobby', () => {
     },
   );
 
+  it('hands the match the level chosen for the AI commander', async () => {
+    const f = fakeMount();
+    playTactics({} as HTMLElement, 'highline', () => {}, { ...f.load, skill: 2 });
+    await vi.runAllTimersAsync();
+    expect(f.calls[0].opts).toEqual({ map: 'highline', next: TACTICS_NEXT, foeSkill: 2 });
+  });
+
   it('goes back to the lobby once at Quit, the match taken down', async () => {
     const f = fakeMount();
     const leave = vi.fn();

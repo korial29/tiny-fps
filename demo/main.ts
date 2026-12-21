@@ -98,22 +98,27 @@ const sync = () => {
         ? FFA_BOTS[input.value][0]
         : VERSUS[input.value];
   }
-  // Tactics field their own squads (the requisition screen): no bots to set.
+  // Tactics field their own squads (the requisition screen): no bots to count,
   const squads = fields.game.value == 'tactics';
-  $('bots').hidden = squads;
-  const none = fields.bots.value == '0';
+  // but the AI commander's level in solo.
+  $('bots').hidden = squads && multi;
+  $('bots').classList.toggle('squads', squads);
+  $('bots-legend').textContent = squads ? 'Enemy commander' : 'Bots';
+  const none = !squads && fields.bots.value == '0';
   // The level waits with no bots, kept for when some come back.
   $('skill').classList.toggle('off', none);
   fields.skill.disabled = none;
   const level = LEVELS[+fields.skill.value];
   $('skill-name').textContent = level;
-  $('bots-hint').textContent = none
-    ? survival
-      ? ALLIES[0][1]
-      : ffa
-        ? FFA_BOTS[0][1]
-        : BOTS[0]
-    : `${survival ? ALLIES[fields.bots.value][1] : ffa ? FFA_BOTS[fields.bots.value][1] : BOTS[fields.bots.value]} ${FEEL[+fields.skill.value >> 1]}`;
+  $('bots-hint').textContent = squads
+    ? `${FEEL[+fields.skill.value >> 1]}${+fields.skill.value < 4 ? ' Their commander has fewer points.' : ''}`
+    : none
+      ? survival
+        ? ALLIES[0][1]
+        : ffa
+          ? FFA_BOTS[0][1]
+          : BOTS[0]
+      : `${survival ? ALLIES[fields.bots.value][1] : ffa ? FFA_BOTS[fields.bots.value][1] : BOTS[fields.bots.value]} ${FEEL[+fields.skill.value >> 1]}`;
   const bots = none
     ? 'no bots'
     : survival
@@ -122,7 +127,7 @@ const sync = () => {
         ? FFA_BOTS[fields.bots.value][0].replace('bot', `${level.toLowerCase()} bot`)
         : `${level.toLowerCase()} bots ${VERSUS[fields.bots.value]}`;
   $('summary').textContent =
-    `${MAPS[fields.map.value].name} · ${title.toLowerCase()} · ${squads ? (multi ? 'your squads against another commander' : 'your squads against the AI commander') : bots}`;
+    `${MAPS[fields.map.value].name} · ${title.toLowerCase()} · ${squads ? (multi ? 'your squads against another commander' : `your squads against the AI commander, ${level.toLowerCase()}`) : bots}`;
 };
 
 const pick = <T extends string>(v: string | null | undefined, ok: T[], or: T): T =>
@@ -166,7 +171,7 @@ const start = (options: { url: string; room?: RoomRow } | { local: true }, text:
       $('game'),
       map,
       leave,
-      'url' in options ? { url: options.url, name: fields.name.value.trim() } : {},
+      'url' in options ? { url: options.url, name: fields.name.value.trim() } : { skill: botSkill },
     );
     return;
   }

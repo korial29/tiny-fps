@@ -19,6 +19,8 @@ export interface PlayOptions {
   url?: string;
   /** The player's name in the room. */
   name?: string;
+  /** The AI commander's level, 0 to 7 (match.ts foeSkill); a server's room has none. */
+  skill?: number;
   /** The chunk's import (a stand-in in the tests). */
   load?: () => Promise<TacticsChunk>;
 }
@@ -71,7 +73,12 @@ export const playTactics = (
     if (gone) {
       return;
     }
-    const opts: TacticsOptions = { map, next: TACTICS_NEXT, ...(o.name ? { name: o.name } : {}) };
+    const opts: TacticsOptions = {
+      map,
+      next: TACTICS_NEXT,
+      ...(o.name ? { name: o.name } : {}),
+      ...(o.skill === undefined ? {} : { foeSkill: o.skill }),
+    };
     match = o.url
       ? mountTactics(host, opts, socketLink({ url: o.url, map }))
       : mountTactics(host, opts);

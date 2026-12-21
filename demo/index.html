@@ -512,6 +512,10 @@
       #skill {
         margin-top: 12px;
       }
+      /* Tactics in solo: the AI commander's level alone, no count of bots. */
+      #bots.squads .seg {
+        display: none;
+      }
       #skill.off {
         opacity: 0.4;
       }
@@ -1175,7 +1179,7 @@
             <input name="title" maxlength="32" required spellcheck="false" autocomplete="off"
           /></label>
           <fieldset id="bots">
-            <legend>Bots</legend>
+            <legend id="bots-legend">Bots</legend>
             <div class="seg">
               <label><input type="radio" name="bots" value="0" />None</label>
               <label><input type="radio" name="bots" value="4" />2 v 2</label>

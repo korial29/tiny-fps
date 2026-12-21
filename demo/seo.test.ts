@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const dir = new URL('.', import.meta.url);
@@ -29,6 +29,14 @@ describe('demo SEO', () => {
     expect(ld.url).toBe(BASE);
     expect(ld.offers.price).toBe('0');
     expect(ld.genre).toContain('Parkour');
+  });
+
+  it('gives the home page an absolute preview picture that exists', () => {
+    const url = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1] ?? '';
+    expect(url).toBe(`${BASE}og.png`);
+    expect(html).toContain(`<meta name="twitter:image" content="${url}" />`);
+    expect(JSON.parse(/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1]).image).toBe(url);
+    expect(existsSync(new URL('public/og.png', dir))).toBe(true);
   });
 
   it('keeps the about text in the page', () => {

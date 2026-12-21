@@ -20,7 +20,7 @@ export const parseSet = text =>
  */
 export const pageUrl = (base, target, [w, h], set, keys) => {
   const cfg = { ...target.page, w, h, set: { ...target.page.set, ...set }, ...(keys && { keys }) };
-  return `${base}/shots.html?cfg=${encodeURIComponent(JSON.stringify(cfg))}`;
+  return `${base}/shots.html?cfg=${encodeURIComponent(JSON.stringify(cfg))}${cfg.art ? `&art=${cfg.art}` : ''}`;
 };
 
 export const decodeDataUrl = url => Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');

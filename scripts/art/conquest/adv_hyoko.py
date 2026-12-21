@@ -7,8 +7,9 @@ portrait, coordinates doubled.
 
 - The body is the game's ninja posed on the shots harness, the arm pinned (demo/shots-pins.ts,
   hyoko): reaching down to the scroll, the fist closed round its near roller (the user,
-  2026-12-16); the capture's hand, near the camera and oversized, is brought down to her size, as
-  the 480 x 180 portrait did (the user, 2026-12-16: it came out as big as her head).
+  2026-12-16). The capture's hand is a mitten, too big near the camera: it is taken out and her
+  bare hand modelled in its place, at her size, in adv_hyoko_hand.py (the user, 2026-12-21: "sa
+  main est très moche").
 - Her face is bare, so it reads (the faces must be human: eyes, lids, the nose's planes, lips):
   her lacquered half-mask is lowered round her throat, no longer over nose and mouth (Claude,
   2026-12-20). The game's ninja wears a hood; her head is painted at the capture's place and turn,
@@ -28,6 +29,7 @@ import numpy as np
 
 from .advisor_hd import H, W, blendm, dot, face_marks, glow, human_head, lit_trace, noise, normals, quantise_soft, \
     shade_head, strands_shade
+from .adv_hyoko_hand import hand
 from .dictator_hd import Head, ramp
 from .hyoko_hd import ICE_KEEP, MATERIALS, ninja_kinds
 from .realism import Picture, blur, grid, hexf, selout
@@ -60,6 +62,20 @@ EYE_F, EYE_W = 0.4, 0.4
 # Her lacquered half-mask: lowered round her throat so her face reads (Claude, 2026-12-20, asked of
 # the user), or up over her nose and mouth as in the 480 x 180 portrait when True.
 MASK_UP = False
+# The finished picture's 88 colours, frozen so the hand's redraw (2026-12-21) moves no pixel of
+# her face, her armour or the room: a new median cut shifted a third of the picture. Set to None
+# to cut a new palette when the whole scene is redrawn.
+COLOURS = (
+    '#050406', '#05060b', '#06060c', '#07080e', '#090707', '#0a0606', '#0a0806', '#0a090f', '#0a4f60', '#0b1019',
+    '#0c0908', '#0d0c0f', '#101621', '#101b29', '#111015', '#122130', '#132b3e', '#161828', '#163449', '#1a100e',
+    '#1a222e', '#1a2635', '#1a3c53', '#1a8ca4', '#1b1514', '#1d2c3d', '#1f465e', '#201c1f', '#211711', '#213444',
+    '#223f52', '#235169', '#244a60', '#262c44', '#271712', '#28556e', '#2b1e16', '#2c2b2f', '#2f1915', '#2f251e',
+    '#2f556a', '#2f6079', '#303e4c', '#304c5f', '#305b72', '#366278', '#37687f', '#381e17', '#3b6f86', '#3c1e1e',
+    '#3e261c', '#3e5564', '#44697b', '#44788e', '#46382e', '#46567a', '#492a1e', '#4b8398', '#4e7281', '#4fe6ff',
+    '#522a26', '#568b9e', '#593c29', '#68382e', '#6a2c2c', '#734b33', '#7e4838', '#828d83', '#8a3a3c', '#8a7156',
+    '#8aa4c8', '#94463e', '#945a44', '#aa6e52', '#b79773', '#b8645a', '#b8b396', '#c0605a', '#c08462', '#c8f8ff',
+    '#cfcbac', '#d49a76', '#d88a7a', '#e6b28e', '#f3d3a6', '#f4caa8', '#feefc3', '#fff8f0',
+)
 
 
 def bamboo(c, x, y):
@@ -498,44 +514,6 @@ def ear(c, hd):
     return m
 
 
-def fist(c, body, back):
-    """Her bare fist round the near roller, the capture's hand brought down to her size about the
-    wrist: the four curled fingers stacked, each knuckle lit by the candle, a crease between them,
-    the thumb wrapped over the index."""
-    y, x = grid(H, W)
-    old = body & (x < FX + 104) & (y > FY + 244)
-    if not old.any():
-        return body
-    c[old] = back[old]
-    body = body & ~old
-    wx, wy = FX + 100, FY + 286  # the wrist
-    k = 0.66
-    sx, sy = wx + (x - wx) / k, wy + (y - wy) / k
-    inside = (sx >= 0) & (sx < W) & (sy >= 0) & (sy < H)
-    src = np.zeros((H, W), bool)
-    sxi, syi = np.clip(np.round(sx).astype(int), 0, W - 1), np.clip(np.round(sy).astype(int), 0, H - 1)
-    src[inside] = old[syi[inside], sxi[inside]]
-    new = src & (x < wx + 2)
-    ys = np.nonzero(new.any(1))[0]
-    y0, y1 = ys.min(), ys.max()
-    h = max(1, y1 - y0)
-    left = np.array([np.nonzero(new[r])[0].min() if new[r].any() else W for r in range(H)])
-    dl = x - left[:, None]
-    by = (y - y0 - 0.26 * h) / (0.74 * h) * 4 + dl * 0.02
-    f = by - np.floor(by)
-    s = 0.25 + 0.3 * np.sin(np.clip(f, 0, 1) * math.pi) + 0.42 * np.exp(-dl / 8) - 0.12 * (f > 0.78)
-    s = np.where(f < 0.15, 0.1, s)
-    ft = (y - y0) / (0.26 * h)
-    thumb = ft < 1
-    s = np.where(thumb, 0.3 + 0.45 * np.sin(np.clip(ft, 0, 1) * math.pi) + 0.2 * np.exp(-dl / 10), s)
-    s = np.where(thumb & (ft > 0.85), 0.1, s)
-    s = s - 0.2 * np.clip((x - wx + 14) / 14, 0, 1)  # the back of the hand into the cuff's shade
-    col = ramp(s, SKIN) * np.array(LIGHT['key_col'])
-    c[new] = col[new]
-    selout(c, new, 0.3)
-    return body | new
-
-
 def advisor_hyoko():
     c = chapel(random.Random(3))
     scroll(c)
@@ -547,7 +525,7 @@ def advisor_hyoko():
     nk = neck(c, hd)  # behind the suit's collar
     cover = np.zeros((H, W), bool)
     body = master(c, cover)
-    body = fist(c, body, back)
+    body, grip = hand(c, body, back, SKIN, WARM, MOONC)
     cover_ = jaw_outline(hd)
     under_ = c.copy()
     head, n, _ = human_head(c, hd, LIGHT, SKIN, None, soft=0.5, relief=adult, own_shape=cover_ > 0.02)
@@ -574,5 +552,5 @@ def advisor_hyoko():
     fig = body | tail | nk | head | hair | ea | collar
     selout(c, fig & ~body, 0.3)
     candle(c)
-    face = (head | nk) & ~hair
-    return Picture(quantise_soft(np.clip(c, 0, 1), face, soft_dither=0.45, keep=('#fff8f0',) + SKIN_STEPS + LIPS[1:] + LIP_TONES + ICE_KEEP + HAIR[2:]))
+    face = (head | nk) & ~hair | grip
+    return Picture(quantise_soft(np.clip(c, 0, 1), face, soft_dither=0.45, palette=COLOURS, keep=('#fff8f0',) + SKIN_STEPS + LIPS[1:] + LIP_TONES + ICE_KEEP + HAIR[2:]))

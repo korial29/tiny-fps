@@ -19,7 +19,8 @@ describe('body', () => {
         expect(v.length).toBeGreaterThan(3500);
         // The pouch on the hip adds about 200 (the user, 2026-11-09).
         // 26000 until the hands took 1722 vertices more each (the user, 2026-11-26: a more real hand).
-        expect(v.length).toBeLessThanOrEqual(30000);
+        // 30000 until the uniform (the user, 2026-12-21: fatigues/).
+        expect(v.length).toBeLessThanOrEqual(32500);
         for (const { at, n } of v) {
           expect(at.every(Number.isFinite)).toBe(true);
           expect(Math.hypot(...n)).toBeCloseTo(1);

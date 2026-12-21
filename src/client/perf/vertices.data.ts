@@ -16,7 +16,7 @@
 export const SCENERY: Record<string, { all: number; detail: number }> = {
   highline: { all: 648258, detail: 418212 },
   tranquility: { all: 741759, detail: 0 },
-  landfall: { all: 2031357, detail: 0 },
+  landfall: { all: 2037873, detail: 0 },
   seraphfall: { all: 445794, detail: 0 },
   // The Dictator's palace, the boss mode's arena (the user, 2026-12-19: a new throne room, no
   // budget limit for the boss): first built 2026-12-19, the crowd on its stands the most of it;
@@ -41,13 +41,14 @@ export const LODS = [0, 1, 3];
  * A ranked room's (conquest) runners standing on a map with no space helmet, by role name, rank
  * and level of detail: their rank's pieces alone (armor/rank/, the user 2026-12-17). Rank 1 wears
  * no plate (the map's armour is off: the marine's 7686, 27990 and 118479, the ninja's 10650, 61863
- * and 153936); at rank 9 the marine and the ninja wear it all and their helmets, the Hunter as
+ * and 153936); the marine's combat uniform (2026-12-21) puts his ranks 1 and 2 at 4446 and 5226
+ * at level 0; at rank 9 the marine and the ninja wear it all and their helmets, the Hunter as
  * everywhere else.
  */
 export const RANKED: Record<string, Record<number, Record<number, number>>> = {
   MARINE: {
-    1: { 0: 2040, 1: 11850, 3: 55194 },
-    2: { 0: 2820, 1: 15084, 3: 61014 },
+    1: { 0: 4446, 1: 18366, 3: 72858 },
+    2: { 0: 5226, 1: 21600, 3: 78678 },
     5: { 0: 5538, 1: 20844, 3: 88617 },
     9: { 0: 8466, 1: 31224, 3: 124299 },
   },

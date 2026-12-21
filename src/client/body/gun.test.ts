@@ -291,7 +291,8 @@ describe('the ammo on the back of the gun', () => {
     const p = man();
     watch(p, 60).draw(out, eyeOf(p), 0, 0, 0, TEAM);
     // 26000 until the hands took 1722 vertices more each (the user, 2026-11-26: a more real hand).
-    expect(out.length / STRIDE).toBeLessThan(30000);
+    // 30000 until the uniform (the user, 2026-12-21: fatigues/).
+    expect(out.length / STRIDE).toBeLessThan(32500);
     expect(out.slice(-6).every(v => Number.isFinite(v))).toBe(true);
   });
 });

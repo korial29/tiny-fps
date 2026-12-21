@@ -105,6 +105,11 @@ export const drawOf =
         suit,
         st.hunter ? HUNTER_TONE : st.tone,
       );
+      // Without plates, the marine's combat uniform, as the others see it (soldier/draw.ts).
+      const uniform = !armour && !helmets && !st.ninja && !st.xeno && !st.hunter;
+      if (uniform) {
+        kit.fatigues.dye(colors);
+      }
       if (st.hunter) {
         colors[REGION.PANTS] = HUNTER_HAND;
         colors[REGION.UPPER] = HUNTER_UPPER;
@@ -123,7 +128,8 @@ export const drawOf =
           colors[k] = CHITIN_X;
         }
       }
-      skin(out, st.xeno ? beast(2) : body(2, st.build), s, colors);
+      const own = st.xeno ? beast(2) : uniform ? kit.fatigues.body(2, st.build) : body(2, st.build);
+      skin(out, own, s, colors);
       if (st.xeno) {
         // Its feet, the skin's legs ending at the ankles (soldier.ts draws them on the others).
         // The runners' close ones (partsOf()), made once, carried here.

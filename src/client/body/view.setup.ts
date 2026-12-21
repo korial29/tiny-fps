@@ -1,3 +1,4 @@
+import { dye } from '../fatigues/fatigues';
 import { expect } from 'vitest';
 import { DASH_COOLDOWN, LOW_EYE } from '../../shared/constants/movement';
 import { EYE } from '../../shared/constants/core';
@@ -12,7 +13,10 @@ import { palette } from '../skin/head';
 
 export const DT = 1 / 60;
 export const TEAM = [0.1, 0.8, 0.2];
-export const [JACKET, , PANTS, , , UPPER, SOLE] = palette(TEAM);
+const COLORS = palette(TEAM);
+// Without armour he wears the uniform's own trousers and boots (fatigues/).
+dye(COLORS);
+export const [JACKET, , PANTS, , , UPPER, SOLE] = COLORS;
 /** The vertical half of the field of view (70 degrees) and a wide screen. */
 export const [TAN, ASPECT, NEAR] = [Math.tan((35 * Math.PI) / 180), 16 / 9, 0.1];
 

@@ -83,6 +83,14 @@ export const outfit = (build: number): Step[] => [
       cut(lod, limb, build);
     }
   }),
+  // The marine's uniform where he has no plates, and the halves of its cuts (fatigues/).
+  ...[0, 1, 2, 3].map(lod => () => void kit.fatigues.body(lod, build)),
+  ...[0, 1, 3].map(lod => () => void skinOf(kit.fatigues.body(lod, build))),
+  ...[0, 1, 2, 3].map(lod => () => {
+    for (let limb = LIMB.HEAD; limb <= LIMB.LEG_R; limb++) {
+      kit.fatigues.cut(lod, limb, build);
+    }
+  }),
   // Beheaded, as a glory kill leaves him: the body and the head for the shader, some 12 ms of the
   // kill's frame close up. The other limbs are left to their first cut: 1.6 MB each close up.
   ...[0, 1, 3].map(lod => () => cut(lod, LIMB.HEAD, build).forEach(s => skinOf(s))),
@@ -162,6 +170,7 @@ export const pictureSteps = (role: number, build: number, lod: number): Step[] =
         () => kit.xeno.partsOf(lod).forEach(({ key, make }) => mesh(key, o => make(o, ORIGIN, ID))),
       ]
     : [() => preparing(body(lod, build, role === ROLE.NINJA), lod > 2)]),
+  ...(role === ROLE.MARINE ? [() => void skinOf(kit.fatigues.body(lod, build))] : []),
   ...(role === ROLE.NINJA
     ? [() => kit.ninja.mask(new Verts(), ORIGIN, ID, 0, undefined, false, undefined, lod > 2)]
     : []),

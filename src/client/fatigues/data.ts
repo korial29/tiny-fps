@@ -118,7 +118,7 @@ export const PIECES: Piece[] = [
     name: 'yoke',
     on: TRUNK,
     y: [YOKE_FOOT, 1.53],
-    lift: 0.004,
+    lift: 0.006,
     dye: YOKE,
     rim: SEAM,
     others: true,

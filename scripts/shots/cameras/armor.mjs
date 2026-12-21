@@ -38,6 +38,10 @@ for (const rank of [1, 2]) {
 cams.ffront1 = { ...FRONT, rank: 1, as: WOMAN };
 cams.fback1 = { ...BACK, rank: 1, as: WOMAN };
 cams.fplow1 = { fp: { pitch: -1.35, fov: 70 }, rank: 1 };
+// The collar and the yoke close.
+cams.yoke1 = { ...HEAD, rank: 1 };
+cams.yokeback1 = { ...NAPE, rank: 1 };
+cams.fyoke1 = { ...HEAD, rank: 1, as: WOMAN };
 cams.distant1 = { orbit: { away: 14, fov: 14, deg: 35, eye: 1.4, at: 1.0 }, rank: 1 };
 cams.ffront9 = { ...FRONT, rank: 9, as: WOMAN };
 // The Hunter stands 2.2 m: the same views moved up and back to hold him whole.

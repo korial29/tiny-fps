@@ -29,7 +29,7 @@ const RIM_SHADE = 0.72;
 /** How deep under the skin a rim ends, metres. */
 const TUCK = -0.0015;
 
-/** The least height of a row by tier, metres. */
+/** The least height of a row by tier, metres; half over the shoulders, whose slope turns fast. */
 const LEAST = [0.06, 0.026, 0.012];
 
 /** The cuts of [a, b] at the `marks` inside it, none closer to another than `least`. */
@@ -129,7 +129,7 @@ const sewn = (out: Sewn, read: ReturnType<typeof reader>, P: Piece, side: number
       inner[0],
       inner[1],
       [...rows(on, tier), ...(shape ?? []).map(([k]) => y[0] + k * (y[1] - y[0]))],
-      Math.min(LEAST[tier], (y[1] - y[0]) / 4),
+      Math.min(LEAST[tier] * (P.others && P.whole ? 0.5 : 1), (y[1] - y[0]) / 4),
     ),
     tier ? most : 1,
   );

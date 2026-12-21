@@ -31,12 +31,9 @@ const trip = (mapSeed: number | undefined, goal: number) => {
   m.human()!.driven = true;
   const side = m.human()!.info.team;
   const at = m.tactics.points()[goal].at;
-  // The other side out of the way, high over the map and down: no fight knocks anyone off.
-  for (const p of m.room.players()) {
-    if (p.info.team !== side) {
-      Object.assign(p.state, { down: 1e6, y: 200 });
-    }
-  }
+  // The other side out of the way, high over the map: no fight knocks anyone off. They stay up (a
+  // side with nobody up loses at once, 2026-12-21), held there each tick.
+  const away = m.room.players().filter(p => p.info.team !== side);
   const squads = m.tactics.squads().filter(q => q.team === side);
   for (const sq of squads) {
     m.tactics.move(sq, at);
@@ -46,6 +43,9 @@ const trip = (mapSeed: number | undefined, goal: number) => {
   const there = new Set<number>();
   for (let k = 0; k < TRIP * TICK_HZ; k++) {
     m.room.tick();
+    for (const p of away) {
+      Object.assign(p.state, { y: 200, vy: 0 });
+    }
     for (const p of m.room.players()) {
       if (!hurt.has(p.info.id)) {
         continue;

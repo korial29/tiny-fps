@@ -90,7 +90,7 @@ export interface OffensiveEnd {
   won: boolean;
   /** The winning team, -1 for a draw; unset, a defeat is a loss. */
   winner?: number;
-  reason: 'points' | 'time';
+  reason: 'points' | 'wipe' | 'time';
   squadsLost: number;
   heroDowns: number;
 }
@@ -101,5 +101,5 @@ export interface OffensiveEnd {
  */
 export const offensiveStars = (r: OffensiveEnd): number =>
   r.won
-    ? (r.squadsLost == 0 ? 1 : 0) | (r.reason == 'points' ? 2 : 0) | (r.heroDowns == 0 ? 4 : 0)
+    ? (r.squadsLost == 0 ? 1 : 0) | (r.reason != 'time' ? 2 : 0) | (r.heroDowns == 0 ? 4 : 0)
     : 0;

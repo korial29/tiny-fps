@@ -175,6 +175,7 @@ describe('conquest offensive', () => {
     expect(offensiveStars(win)).toBe(0b111);
     expect(offensiveStars({ ...win, squadsLost: 1 })).toBe(0b110);
     expect(offensiveStars({ ...win, reason: 'time' })).toBe(0b101);
+    expect(offensiveStars({ ...win, reason: 'wipe' })).toBe(0b111);
     expect(offensiveStars({ ...win, heroDowns: 2 })).toBe(0b011);
     expect(offensiveStars({ ...win, won: false })).toBe(0);
   });

@@ -75,6 +75,51 @@ describe('a mounted match', () => {
     expect(ends).toMatchObject([{ won: false, winner: 1 }]);
   });
 
+  /** Puts every fighter of `teams` down. */
+  const wipe = (m: ReturnType<typeof setUp>['m'], ...teams: number[]) => {
+    for (const p of m.room.players().filter(q => teams.includes(q.info.team))) {
+      p.state.hp = 0;
+      p.state.down = 120;
+    }
+  };
+
+  it('ends at once on a side wiped out, whatever its bank, a draw when both are', () => {
+    for (const [out, winner] of [
+      [[0], 1],
+      [[1], 0],
+      [[0, 1], -1],
+    ] as const) {
+      const { m } = setUp({ side: 0 });
+      const ends: TacticsResult[] = [];
+      m.on('end', r => ends.push(r));
+      m.room.tick();
+      m.tactics.bank().fill(1000);
+      wipe(m, ...out);
+      for (let k = 0; k < 3; k++) {
+        m.room.tick();
+      }
+      expect(ends).toMatchObject([{ won: winner === 0, winner, reason: 'wipe' }]);
+    }
+  });
+
+  it('goes on while a drop bought before the last man fell is under way', () => {
+    const { m } = setUp({ side: 0 });
+    const sq = m.tactics.squads().find(s => s.team === 0)!;
+    for (const p of m.room.players().filter(q => sq.ids.includes(q.info.id))) {
+      p.state.hp = 0;
+      p.state.down = 120;
+    }
+    m.room.tick();
+    m.tactics.bank()[0] = 1000;
+    expect(m.tactics.buy(sq)).toBe(true);
+    wipe(m, 0);
+    for (let k = 0; k < 5 * TICK_HZ; k++) {
+      m.room.tick();
+    }
+    expect(m.tactics.sides()[0]).toBe(0);
+    expect(m.tactics.result()).toBeUndefined();
+  });
+
   it('puts the player on his side, spawned at its base', () => {
     const { m } = setUp({ side: 1 });
     const me = m.human()!;

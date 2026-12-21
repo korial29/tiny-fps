@@ -21,6 +21,7 @@ const BONUS_TAGS = [
 ];
 const WHY = {
   points: 'held the majority of the points',
+  wipe: 'wiped out the enemy',
   time: 'had held the longer when the clock ran out',
 };
 
@@ -77,7 +78,11 @@ export const endScreen = (
   }
   const verdict = r.winner < 0 ? 'DRAW' : r.winner === team ? 'VICTORY' : 'DEFEAT';
   const why =
-    r.winner < 0 ? 'Nobody held the points longer.' : `${SIDE[r.winner]} ${WHY[r.reason]}.`;
+    r.winner >= 0
+      ? `${SIDE[r.winner]} ${WHY[r.reason]}.`
+      : r.reason === 'wipe'
+        ? 'Both sides were wiped out.'
+        : 'Nobody held the points longer.';
   const m = Math.floor(r.seconds / 60);
   const sec = `${Math.floor(r.seconds % 60)}`.padStart(2, '0');
   const rows = [team, 1 - team].flatMap(t =>

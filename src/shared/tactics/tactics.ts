@@ -25,7 +25,7 @@ import {
 import type { Kinds } from './data';
 import { SHOP, costOfForce, enemyForce } from './force';
 import type { Force, Shop } from './force';
-import { capture, defended, landingAt, majority, pointsOf, winnerOf } from './points';
+import { capture, defended, landingAt, majority, pointsOf, winnerOf, wipedOf } from './points';
 import type { Point } from './points';
 import { endOf, resultOf } from './result';
 import type { Result, TacticsResult } from './result';
@@ -88,6 +88,8 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   let points: Point[] = pointsOf(map, room.world);
   const held = [0, 0];
   let winner = -1;
+  /** Whether the match ends on a side wiped out (points.ts wipedOf()). */
+  let wiped = false;
   const dead = new Set<number>();
   let ticks = 0;
   let over = false;
@@ -193,6 +195,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     bought.fill(0);
     reinforce.reset();
     winner = -1;
+    wiped = false;
     played = 0;
     result = undefined;
     dead.clear();
@@ -336,12 +339,18 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     land();
     upNow = [0, 1].map(t => players.filter(p => p.info.team === t && !p.state.down).length);
     winner = winnerOf(held);
+    const out = winner < 0 ? wipedOf(upNow, reinforce.list()) : [];
+    wiped = out.length > 0;
+    if (out.length === 1) {
+      winner = 1 - out[0];
+    }
     // The counts stay out of the room's score: each change of it is a 'capture' beat with its sound
     // on the client (play/beats.ts), one a second; the page's own bar shows them (board.ts). The
-    // winner's score is set once, at WIN_HOLD (Rules.scoreLimit), and the room ends the match.
-    if (winner >= 0) {
-      room.ctf.score = [0, 0];
-      room.ctf.score[winner] = WIN_HOLD;
+    // winner's score is set once, at WIN_HOLD (Rules.scoreLimit), and the room ends the match; both
+    // sides' when they wiped each other out in the same tick, a draw.
+    if (winner >= 0 || wiped) {
+      const score = (t: number) => (winner < 0 || winner === t ? WIN_HOLD : 0);
+      room.ctf.score = [score(0), score(1)];
     }
     if (ticks % Math.round(FOG_EVERY * TICK_HZ) === 0) {
       look();
@@ -414,6 +423,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   const endNow = (): Result =>
     resultOf({
       winner,
+      wiped,
       byTime: room.ctf.winner(),
       seconds: played / TICK_HZ,
       squads,

@@ -63,15 +63,19 @@ describe('the hero’s takeover', () => {
   it('leaves him without a body while none of his army is up, until a drop lands', () => {
     const { room, t, id, fell, ticks } = setUp();
     const mine = t.squads().filter(s => s.team === t.team());
+    // A reinforcement bought before the last of them falls keeps the match on.
+    const other = mine.find(s => !s.ids.includes(id))!;
+    for (const k of other.ids) {
+      fell(k);
+    }
+    t.bank()[t.team()] = 1000;
+    expect(t.buy(other)).toBe(true);
     for (const k of mine.flatMap(s => s.ids)) {
       fell(k);
     }
     ticks(DEATH_VIEW + 0.5);
     expect(t.heroStatus()).toBe('none');
-    // A reinforcement of another squad gives him a body again.
-    const other = mine.find(s => !s.ids.includes(id))!;
-    t.bank()[t.team()] = 1000;
-    expect(t.buy(other)).toBe(true);
+    // It lands, and gives him a body again.
     ticks(20);
     expect(t.heroStatus()).toBe('up');
     expect(t.alive(id)).toBeDefined();

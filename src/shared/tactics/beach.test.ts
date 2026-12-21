@@ -47,9 +47,21 @@ describe.each([
       where: (id: number) => readonly number[],
     ) => Math.min(...sq.ids.map(id => Math.hypot(where(id)[0] - p[0], where(id)[1] - p[2])));
     const best = mine.map(() => Infinity);
+    // The farthest each fighter got from where he landed: a side wiped out ends the match at once
+    // (2026-12-21), and the squads stand where they fell after it.
+    const far = new Map([...from.keys()].map(id => [id, 0]));
     let deep = 0;
     for (let k = 0; k < 30 * TICK_HZ; k++) {
       m.room.tick();
+      for (const p of m.room.players()) {
+        const o = from.get(p.info.id);
+        if (o) {
+          far.set(
+            p.info.id,
+            Math.max(far.get(p.info.id)!, Math.hypot(p.state.x - o[0], p.state.z - o[1])),
+          );
+        }
+      }
       deep += m.room.players().filter(p => p.state.y < m.def.water! - DEEP).length;
       mine.forEach((sq, j) => {
         const p = points[j % points.length].at;
@@ -66,10 +78,7 @@ describe.each([
         .filter(s => s.team === team)
         .flatMap(s => s.ids)
         .filter(id => from.has(id));
-      const moved = ids.filter(id => {
-        const [x, z] = from.get(id)!;
-        return Math.hypot(at(id).x - x, at(id).z - z) > 10;
-      });
+      const moved = ids.filter(id => far.get(id)! > 10);
       expect(moved.length, `team ${team}'s fighters on the move`).toBeGreaterThan(0.8 * ids.length);
     }
     // Red's squads well on their way to the points they were sent to (blue's meet them on it).

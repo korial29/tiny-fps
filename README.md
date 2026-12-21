@@ -443,17 +443,17 @@ By default, two teams play capture the flag with parkour moves, and you stop a c
 
 The title page offers capture the flag, survival, deathmatch, tactics (offline only) and, on Landfall, the landing. The other modes come from a room's rules (`Rules.mode`) and are played in the conquest.
 
-| Mode                                | Goal                                                                                        | A match ends                                                                     |
-| ----------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| **Capture the flag** (`ctf`)        | Bring the enemy flag to your base while yours is there.                                     | At 3 captures or after 8 minutes.                                                |
-| **Survival** (`survival`)           | The humans hold out together against waves of xenomorph bots.                               | After 5 minutes, or when the humans are overrun.                                 |
-| **Deathmatch** (`deathmatch`)       | Everyone for himself, the most frags.                                                       | At 20 frags or after 8 minutes.                                                  |
-| **The landing** (`assault`)         | Land from the sea, take a bunker, then the summit.                                          | After two rounds of 6 minutes, sides swapped: the faster to the summit wins.     |
-| **Tactics** (`tactics`)             | Command squads against a computer commander and hold most of the three control points.      | When one side has held most of them for 4 minutes in all, or when time runs out. |
-| **King of the hill** (`zone`)       | Hold the zone in the middle of the map alone.                                               | At 90 seconds held or after 5 minutes.                                           |
-| **Assassination** (`assassination`) | Red hunts the blue officer, drawn in gold, who has half as much health again as his class.  | When he is down twice (red wins) or after 4 minutes (blue wins).                 |
-| **Escort** (`escort`)               | Red walks its VIP to blue's flag stand. He moves only with a red player within 6 m.         | When he arrives (red wins), is down three times or after 5 minutes (blue wins).  |
-| **The Dictator** (`boss`)           | Beat him in his palace: three waves of guards, then his saber, then his bunker and rockets. | When he falls or after 10 minutes.                                               |
+| Mode                                | Goal                                                                                        | A match ends                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Capture the flag** (`ctf`)        | Bring the enemy flag to your base while yours is there.                                     | At 3 captures or after 8 minutes.                                                                |
+| **Survival** (`survival`)           | The humans hold out together against waves of xenomorph bots.                               | After 5 minutes, or when the humans are overrun.                                                 |
+| **Deathmatch** (`deathmatch`)       | Everyone for himself, the most frags.                                                       | At 20 frags or after 8 minutes.                                                                  |
+| **The landing** (`assault`)         | Land from the sea, take a bunker, then the summit.                                          | After two rounds of 6 minutes, sides swapped: the faster to the summit wins.                     |
+| **Tactics** (`tactics`)             | Command squads against a computer commander and hold most of the three control points.      | When one side has held most of them for 4 minutes in all or is wiped out, or when time runs out. |
+| **King of the hill** (`zone`)       | Hold the zone in the middle of the map alone.                                               | At 90 seconds held or after 5 minutes.                                                           |
+| **Assassination** (`assassination`) | Red hunts the blue officer, drawn in gold, who has half as much health again as his class.  | When he is down twice (red wins) or after 4 minutes (blue wins).                                 |
+| **Escort** (`escort`)               | Red walks its VIP to blue's flag stand. He moves only with a red player within 6 m.         | When he arrives (red wins), is down three times or after 5 minutes (blue wins).                  |
+| **The Dictator** (`boss`)           | Beat him in his palace: three waves of guards, then his saber, then his bunker and rockets. | When he falls or after 10 minutes.                                                               |
 
 **Capture the flag**
 

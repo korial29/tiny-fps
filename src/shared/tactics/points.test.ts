@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Room } from '../room';
 import { navOf, path } from '../nav';
 import { CAPTURE, WIN_HOLD } from './data';
-import { capture, inside, majority, pointsOf, winnerOf } from './points';
+import { capture, inside, majority, pointsOf, winnerOf, wipedOf } from './points';
 import { tacticsOf } from './buildings/brushes';
 import { MAPS } from '../maps';
 import type { Point, Runner } from './points';
@@ -59,7 +59,7 @@ describe('control points', () => {
     expect(p).toMatchObject({ owner: 1, bar: -1 });
   });
 
-  it('counts the majority, and wins on WIN_HOLD seconds held alone, never on a wipe', () => {
+  it('counts the majority, and wins on WIN_HOLD seconds held alone', () => {
     const points = pointsOf('highline', world);
     points[0].owner = points[1].owner = 1;
     expect(majority(points)).toBe(1);
@@ -68,5 +68,13 @@ describe('control points', () => {
     expect(winnerOf([WIN_HOLD - 1, 0])).toBe(-1);
     expect(winnerOf([WIN_HOLD, 0])).toBe(0);
     expect(winnerOf([0, WIN_HOLD])).toBe(1);
+  });
+
+  it('wipes out a side with nobody up and no drop under way', () => {
+    expect(wipedOf([3, 1], [])).toEqual([]);
+    expect(wipedOf([0, 1], [])).toEqual([0]);
+    expect(wipedOf([0, 1], [{ team: 1 }])).toEqual([0]);
+    expect(wipedOf([0, 1], [{ team: 0 }])).toEqual([]);
+    expect(wipedOf([0, 0], [])).toEqual([0, 1]);
   });
 });

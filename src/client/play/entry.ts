@@ -257,6 +257,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         opts.pacing !== false,
         opts.xpBonus,
         drawn === opts.seed && key === mapKey(opts.map) ? opts.def : undefined,
+        // The conquest's page keeps the character whatever the roster says of the room.
+        progress || !!opts.ranked,
       );
       // The game first in its container, the loading screen over it.
       container.append(loader.el);

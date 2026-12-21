@@ -76,6 +76,8 @@ export const mountTactics = (
   const timers: ReturnType<typeof setInterval>[] = [];
   /** Whether our requisition went: the word waits for the other commander while the room is held. */
   let deployed = false;
+  /** Whether our seat is taken (begin()): the boards and the Tab button wait for it. */
+  let seated = false;
 
   /** Puts the target on the hero (at the fights' level, so the zoom keeps its meaning). */
   const onHero = () => {
@@ -190,7 +192,8 @@ export const mountTactics = (
     side: tactics,
     control,
     on: () => view,
-    requisition: req.isOpen,
+    // Nothing of the match before our seat is taken (a server's roster seats us before the game draws).
+    requisition: () => req.isOpen() || !seated,
     ...(opts.next === undefined ? {} : { next: opts.next }),
   });
   /** Who hears the pause menu's Quit. */
@@ -214,7 +217,7 @@ export const mountTactics = (
     drawTab(
       page.tab,
       tabState({
-        shown: tactics.hero() !== undefined && !req.isOpen() && !tactics.result(),
+        shown: seated && tactics.hero() !== undefined && !req.isOpen() && !tactics.result(),
         tactics: view,
         switched,
         status,
@@ -299,6 +302,7 @@ export const mountTactics = (
     // force picked (the player's `force` skips the screen). A seat taken back mid-match (its
     // commander left) has no requisition: the match is on.
     link.seat();
+    seated = true;
     send({ t: 'possess', on: !view });
     onHero();
     tacticalHud(page.game, view);

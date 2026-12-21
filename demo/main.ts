@@ -339,6 +339,7 @@ const conquest = createConquest({
   root: $('conquest'),
   at,
   change: () => step(at(), 'solo'),
+  duck: theme.duck,
   build: __BUILD__,
   // The class is the conquest's to lock, and the pause menu's Quit warns of the defeat it counts as.
   launch: options => {

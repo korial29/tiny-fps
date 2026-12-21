@@ -29,6 +29,8 @@ export interface Typewriter {
   readonly done: boolean;
   /** Moves on by `dt` seconds; returns the blips the new letters call for. */
   tick(dt: number): number;
+  /** Shows the text up to its `n`th character, silently; what is out already stays. */
+  to(n: number): void;
   /** Shows the whole text at once, silently. */
   skip(): void;
 }
@@ -61,6 +63,12 @@ export const createTypewriter = (text: string, cps = CPS, every = BLIP_EVERY): T
         clock = 0;
       }
       return blips;
+    },
+    to(n) {
+      if (n > shown) {
+        shown = Math.min(n, text.length);
+        clock = 0;
+      }
     },
     skip() {
       shown = text.length;

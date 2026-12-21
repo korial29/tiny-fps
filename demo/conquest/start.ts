@@ -9,6 +9,8 @@ import { esc } from './frame';
 import { showPicture } from './cinema/picture';
 import type { Stage } from './cinema/stage';
 import { WORLDS } from './origins/data';
+import { createNarrator } from './origins/narrator';
+import type { Reading } from './origins/narrator';
 import { createOrigins } from './origins/scene';
 import { loadStory, prefetchStory } from './story/load';
 
@@ -77,9 +79,15 @@ export const levelScreen = (stage: Stage, pick: (skill: number) => void) => {
 
 /**
  * The faction, picked once for the whole conquest: three emblems, then the picked one's home
- * world (origins/), with the way back to the choice until it is locked in.
+ * world (origins/), read by the narrator, with the way back to the choice until it is locked in.
  */
-export const factionScreen = (stage: Stage, lock: (role: number) => void) => {
+export const factionScreen = (
+  stage: Stage,
+  lock: (role: number) => void,
+  narrator = createNarrator(),
+) => {
+  stage.own(narrator.destroy);
+  stage.onHold = narrator.hold;
   const scene = createOrigins(stage.frame, stage.held);
   stage.own(scene.destroy);
   const list = document.createElement('div');
@@ -112,6 +120,8 @@ export const factionScreen = (stage: Stage, lock: (role: number) => void) => {
   const present = (i: number) => {
     const role = FACTIONS[i];
     const world = WORLDS[role];
+    const reading = factionKey(role);
+    narrator.load(reading);
     list.classList.add('away');
     scene.hover(-1);
     home.style.setProperty('--light', FACTION_COLOURS[role].light);
@@ -123,15 +133,21 @@ export const factionScreen = (stage: Stage, lock: (role: number) => void) => {
     // A press while it plays goes straight to the world.
     stage.next = scene.skip;
     scene.show(i, () => {
-      stage.say([...world.lines, 'This choice is final for the whole conquest.']);
+      narrator.read(reading);
+      stage.say([...world.lines, 'This choice is final for the whole conquest.'], narrator.pace);
       stage.actions.innerHTML =
         `<button type="button" data-back>← Another faction</button>` +
         `<button type="button" class="primary" data-go>Lead the ${FACTION_NAMES[role]}</button>`;
       const go = stage.actions.querySelector<HTMLButtonElement>('[data-go]')!;
-      stage.next = () => lock(role);
-      go.addEventListener('click', () => lock(role));
+      const lead = () => {
+        narrator.stop();
+        lock(role);
+      };
+      stage.next = lead;
+      go.addEventListener('click', lead);
       go.focus({ preventScroll: true });
       stage.actions.querySelector('[data-back]')!.addEventListener('click', () => {
+        narrator.stop();
         stage.say([]);
         stage.actions.innerHTML = '';
         stage.next = scene.skip;
@@ -153,8 +169,8 @@ export const factionScreen = (stage: Stage, lock: (role: number) => void) => {
 };
 
 /** A faction's picture key in the motion data (cinema/data.ts), by its class. */
-export const factionKey = (role: number): string =>
-  ['terran', 'hyoko', 'krigare'][FACTIONS.indexOf(role)];
+export const factionKey = (role: number): Reading =>
+  (['terran', 'hyoko', 'krigare'] as const)[FACTIONS.indexOf(role)];
 
 /** The opening of the story, by faction, over its picture (scripts/art/conquest; each its own chunk, loaded on demand). */
 export const introScreen = (stage: Stage, role: number, next: () => void) => {
@@ -162,7 +178,7 @@ export const introScreen = (stage: Stage, role: number, next: () => void) => {
     showPicture(
       stage.frame,
       `The ${FACTION_NAMES[role]} brought before the Dictator`,
-      () => loadStory(`intro-${factionKey(role) as 'terran' | 'hyoko' | 'krigare'}`),
+      () => loadStory(`intro-${factionKey(role)}`),
       `intro-${factionKey(role)}`,
     ),
   );

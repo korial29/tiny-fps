@@ -3,6 +3,7 @@
 import type { Vec3 } from '../mesh';
 import { LAYERS } from './layers';
 import { BANKED, LOOPED, render } from './render';
+import { decode } from './decode';
 import { createPace } from './pace';
 import { MUSIC_RATE, music } from './music';
 import { RATE } from './synth';
@@ -149,8 +150,8 @@ try {
   // As made.
 }
 /** The announcer's volume (+6 dB on 2026-11-27, the user: heard over the match), and the music's share of its own under a line. */
-const SPEECH = 1.8;
-const DUCK = 0.35;
+export const SPEECH = 1.8;
+export const DUCK = 0.35;
 /**
  * A Hunter's mimicry: the speed (and so the pitch) of the line, the ring modulator's Hz and its
  * share of the mix, and the stutter: the seconds of the line's start said before it, and how often.
@@ -212,21 +213,6 @@ export const createAudio = (
   let waiting: [AudioBuffer, Clip] | undefined;
   let relaying: AudioBufferSourceNode | undefined;
 
-  /** The first of `formats` the browser decodes; none if it decodes none. */
-  const decode = async (formats: Sprite) => {
-    for (const load of formats) {
-      try {
-        // The browser reads the base64 off the main thread: a loop over its megabyte of text took
-        // tens of ms of a match frame when the sprite came in after the start (2026-12-18).
-        const bytes = await (
-          await fetch(`data:application/octet-stream;base64,${await load()}`)
-        ).arrayBuffer();
-        return await ctx.decodeAudioData(bytes);
-      } catch {
-        // The next format.
-      }
-    }
-  };
   /** The music rendered ahead (idle()), until sing() takes it. */
   const tunes = new Map<() => Float32Array, Float32Array>();
   /** The layers rendered ahead, given to `bufs` on unlock(). */
@@ -268,8 +254,8 @@ export const createAudio = (
    * The announcer's sprite and the players' voices, decoded from the start, before the first
    * gesture unlocks the sound: not in the match's frames after it (the user, 2026-12-18).
    */
-  const said = decode(sprites);
-  const castDecoded = said.then(() => decode(voiced));
+  const said = decode(ctx, sprites);
+  const castDecoded = said.then(() => decode(ctx, voiced));
   /** `fade` the time constant: 0.4 s for the crossfade between the theme and the map's music. */
   mixed = (fade = 0.15) => {
     trim.gain.setTargetAtTime(gain(LEVELS[7]), ctx.currentTime, 0.05);
@@ -537,7 +523,7 @@ export const createAudio = (
       }
       let d = relayed.get(sprite);
       if (!d) {
-        relayed.set(sprite, (d = decode(sprite)));
+        relayed.set(sprite, (d = decode(ctx, sprite)));
       }
       void d.then(b => {
         if (b) {

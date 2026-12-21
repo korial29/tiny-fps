@@ -18,6 +18,16 @@ export interface StageOptions {
   blip(): void;
 }
 
+/** Where a voice reading the words asks the text to be. */
+export interface Pace {
+  /** At least this many characters are out. */
+  to: number;
+  /** Who brings the rest: the voice as it goes, or the typewriter at its own speed. */
+  by: 'voice' | 'typist';
+  /** The typewriter makes no sound. */
+  silent?: boolean;
+}
+
 export interface Stage {
   readonly root: HTMLElement;
   /** True while the pause menu is open: the keys are the menu's. */
@@ -28,8 +38,10 @@ export interface Stage {
   readonly head: HTMLElement;
   /** The band's corner: the scene's buttons. */
   readonly actions: HTMLElement;
-  /** Types these paragraphs in the band, in place of the last. */
-  say(paragraphs: readonly string[]): void;
+  /** Types these paragraphs in the band, in place of the last, at the `pace` of a voice if one reads them. */
+  say(paragraphs: readonly string[], pace?: () => Pace): void;
+  /** Hears the pause menu open (true) and close (false): a scene with a voice. */
+  onHold?: (on: boolean) => void;
   /** Whether the words are all out. */
   readonly typed: boolean;
   /** What a press does once the words are out: the scene's way on, if it has one. */
@@ -58,6 +70,7 @@ export const createStage = (host: HTMLElement, o: StageOptions): Stage => {
   const said = root.querySelector<HTMLElement>('.cine-said')!;
   const stops: (() => void)[] = [];
   let typing: Typewriter | undefined;
+  let pace: (() => Pace) | undefined;
   let spans: { on: HTMLElement; off: HTMLElement; from: number; text: string }[] = [];
   let raf = 0;
   let last = 0;
@@ -75,7 +88,9 @@ export const createStage = (host: HTMLElement, o: StageOptions): Stage => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (typing && !typing.done && !o.held()) {
-      if (typing.tick(dt) > 0) {
+      const p = pace?.();
+      typing.to(p?.to ?? 0);
+      if (p?.by != 'voice' && typing.tick(dt) > 0 && !p?.silent) {
         o.blip();
       }
       draw();
@@ -92,7 +107,8 @@ export const createStage = (host: HTMLElement, o: StageOptions): Stage => {
     get typed() {
       return !typing || typing.done;
     },
-    say(paragraphs) {
+    say(paragraphs, voice) {
+      pace = voice;
       // The words in full for a screen reader at once; the typed ones are only for the eyes.
       said.textContent = paragraphs.join(' ');
       let from = 0;

@@ -1,6 +1,6 @@
 import { HP_MAX } from '../../shared/constants/health';
 import { createRot } from '../survival/rot';
-import { bossId, lookMode, looked } from '../survival/look';
+import { bossId, lookMode, looked, toldMode } from '../survival/look';
 import { mapOf } from '../../shared/maps';
 import type { ClientText } from '../../shared/protocol/text';
 import type { Choice, SocketLike } from '../../shared/types';
@@ -136,7 +136,8 @@ export const play = (
       )
       .catch(() => {});
   }
-  const predictor = createPredictor(world);
+  // A tactics room sends each team its own snapshot, without the enemies in its fog (room/view.ts).
+  const predictor = createPredictor(world, { fog: toldMode() === 'tactics' });
   const audio = createAudio(
     undefined,
     voices ? undefined : [],

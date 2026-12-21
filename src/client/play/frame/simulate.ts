@@ -25,21 +25,18 @@ export const simulate = (s: Match, now: number) => {
   for (; s.ready && s.acc >= STEP; s.acc -= STEP) {
     const was = predictor.me(1);
     ctl.pilot = predictor.piloting();
-    // A page's driver (overview.ts) in place of the keys: the look follows it, the keys pressed meanwhile are dropped.
+    // The host plays him (overview.ts follow()): the look follows him, the keys pressed meanwhile are dropped.
     const keys = ctl.take();
-    const auto = overview.drive?.();
-    if (auto) {
-      [ctl.yaw, ctl.pitch] = [auto.yaw, auto.pitch];
-    }
-    const input = predictor.step(
-      auto ?? { keys, yaw: ctl.yaw, pitch: ctl.pitch },
-      now,
-      s.displayed,
-    );
+    const follow = overview.follow?.() ?? false;
+    predictor.follow(follow);
+    const input = predictor.step({ keys, yaw: ctl.yaw, pitch: ctl.pitch }, now, s.displayed);
     const next = predictor.me(1);
+    if (follow && next) {
+      [ctl.yaw, ctl.pitch] = [next.yaw, next.pitch];
+    }
     combat.step(was, next);
     ctl.track(was, next);
-    if (s.open) {
+    if (s.open && !follow) {
       ws.send(encodeInput(input));
     }
   }

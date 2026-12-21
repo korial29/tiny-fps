@@ -115,10 +115,12 @@ export const createSeating = (m: Match, wait = READY_WAIT) => {
         return;
       }
       last[me.info.team] = me.info.id;
-      give(me.info.team, me.info.id);
       if (room.held && !timer) {
         timer = setTimeout(() => hook.lapse(), wait * 1000);
+        hook.countdown(wait);
       }
+      // The roster of the seat's change tells the wait, its countdown set first.
+      give(me.info.team, me.info.id);
     },
     /** Person `conn` left: his body stays on, a bot's, and his seat goes to the AI commander. */
     leave(conn: Conn): void {

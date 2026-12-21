@@ -62,6 +62,8 @@ const seatOrder = (m: Order): SeatOrder => {
 export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}) => {
   /** Each human seat's force once its commander is ready, by team; cleared at each start. */
   let forces: (Force | undefined)[] = [];
+  /** When the requisition's wait runs out (Date.now(), a server's seats: countdown()), while held. */
+  let due: number | undefined;
 
   /** The match on, once every human seat is ready (one at least), its force each: false while held otherwise. */
   const settle = (): boolean => {
@@ -79,6 +81,7 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
         : { kind: 'human', ...(s.hero === undefined ? {} : { hero: s.hero }), force: forces[k] },
     ) as [SeatPlan, SeatPlan];
     forces = [];
+    due = undefined;
     t.setupSeats(plans, t.team());
     start();
     return true;
@@ -156,6 +159,14 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
       forces[seat] = undefined;
       return settle();
     },
+    /** The requisition's wait, `seconds` from now: the roster tells it each commander (wait()). */
+    countdown(seconds: number): void {
+      due = Date.now() + seconds * 1000;
+    },
+    wait: (): number | undefined =>
+      due === undefined || !room.held
+        ? undefined
+        : Math.max(0, Math.ceil((due - Date.now()) / 1000)),
     /** The requisition's time out: each human seat not ready yet deploys DEFAULT_FORCE, and the match is on. */
     lapse(): boolean {
       t.seats().forEach((s, k) => {

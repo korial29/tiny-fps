@@ -111,6 +111,13 @@ describe('tacticsView: the fog on the wire', () => {
       expect(f.squads).toHaveLength(mine.length);
       expect(f.points).toHaveLength(t.points().length);
       expect(f.bank).toBe(Math.round(t.bank()[team]));
+      // Each squad's kind and fighters, and both sides' counts (lot 7: a remote page's boards).
+      expect(f.squads.map(q => [q.type, q.ids])).toEqual(
+        mine.sort((a, b) => a.n - b.n).map(s => [s.type, [...s.ids].sort((x, y) => x - y)]),
+      );
+      expect(f.up).toEqual(t.sides());
+      f.held.forEach((h, k) => expect(Math.abs(h - t.held()[k])).toBeLessThanOrEqual(0.05));
+      expect(f.of[team]).toBe(mine.reduce((n, s) => n + s.ids.length, 0));
       if (team === 0) {
         expect(f.squads[1]).toMatchObject({ order: 'move', at: [10, 20, 30] });
       } else {

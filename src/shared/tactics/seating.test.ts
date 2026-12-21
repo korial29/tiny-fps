@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { peer, roster } from '../../../test/bot';
 import type { Peer } from '../../../test/bot';
 import type { Every } from '../types';
-import { ALL, DEFAULT_FORCE } from './data';
+import { ALL, DEFAULT_FORCE, READY_WAIT, WIN_HOLD } from './data';
 import { createMatch } from './match';
 import { SEATS_TAKEN, createSeating } from './seating';
 
@@ -43,8 +43,9 @@ describe('a server’s commander seats (tactics/seating.ts)', () => {
     ]);
     expect(me(b).bot).toBeUndefined();
     expect(me(b).info.bot).toBeUndefined();
-    expect(roster(a).tactics).toEqual({ seat: 0 });
-    expect(roster(b).tactics).toEqual({ seat: 1 });
+    // Held at the requisition: the roster tells the wait (READY_WAIT) left.
+    expect(roster(a).tactics).toEqual({ seat: 0, held: true, wait: READY_WAIT });
+    expect(roster(b).tactics).toEqual({ seat: 1, held: true, wait: READY_WAIT });
   });
 
   it('refuses a third person with the reason', () => {
@@ -64,6 +65,39 @@ describe('a server’s commander seats (tactics/seating.ts)', () => {
     expect(room.held).toBe(true);
     ready(b);
     expect(room.held).toBe(false);
+    // The roster tells each page the match is on (lot 7).
+    expect(roster(a).tactics).toEqual({ seat: 0 });
+    expect(roster(b).tactics).toEqual({ seat: 1 });
+  });
+
+  it('tells the second commander the wait the first one left him', () => {
+    vi.useFakeTimers();
+    const { join } = setUp(60);
+    join('Ann');
+    vi.advanceTimersByTime(25_000);
+    const b = join('Bob');
+    expect(roster(b).tactics).toEqual({ seat: 1, held: true, wait: 35 });
+  });
+
+  it('tells every page each match’s end, both sides’ account', () => {
+    const { join, ready, room, m } = setUp();
+    const a = join('Ann');
+    const b = join('Bob');
+    ready(a);
+    ready(b);
+    room.tick();
+    room.ctf.score = [WIN_HOLD, 0];
+    for (let k = 0; k < 3 && !m.tactics.result(); k++) {
+      room.tick();
+    }
+    for (const c of [a, b]) {
+      const end = c.texts.filter(x => x.t === 'tactics');
+      expect(end).toHaveLength(1);
+      expect(end[0]).toMatchObject({ t: 'tactics', end: { winner: 0 } });
+      if (end[0].t === 'tactics') {
+        expect(new Set(end[0].end.squads.map(q => q.team))).toEqual(new Set([0, 1]));
+      }
+    }
   });
 
   it('deploys the unready seats’ default force once the wait is over', () => {

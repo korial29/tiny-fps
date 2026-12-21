@@ -14,7 +14,8 @@ import { ALL, BUDGET, MATCH_TIME, SQUAD_TYPES, WIN_HOLD } from './data';
 import type { Kinds } from './data';
 import type { Force, Shop } from './force';
 import { createEnd, endOf } from './result';
-import type { TacticsResult } from './result';
+import type { Result, TacticsResult } from './result';
+import type { ServerText } from '../protocol/text';
 import { createTactics } from './tactics';
 import { tacticsHook } from './hook';
 import { tacticsView } from './view';
@@ -119,7 +120,11 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   // out the enemies in its fog, with its MSG_TACTICS frame; the commanders' messages are read for
   // their seats, and the match starts once each human seat is ready.
   room.view = tacticsView(room, tactics);
-  const hook = tacticsHook(room, tactics, () => (room.held = false));
+  // The match on: the roster tells each commander's page that the room no longer waits (lot 7).
+  const hook = tacticsHook(room, tactics, () => {
+    room.held = false;
+    room.roster();
+  });
   room.tactics = hook;
   const end = createEnd();
   /**
@@ -130,6 +135,8 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
    */
   room.held = true;
   let running = false;
+  /** The last end told the pages. */
+  let told: Result | undefined;
   // The tactics layer runs after each of the room's ticks; the first end is told.
   const roomTick = room.tick.bind(room);
   room.tick = () => {
@@ -142,6 +149,12 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
     }
     tactics.after();
     const r = tactics.result();
+    if (r && r !== told) {
+      // Each match's end to every page: a remote commander's end screen reads it (lot 7).
+      told = r;
+      const text = JSON.stringify({ t: 'tactics', end: r } satisfies ServerText);
+      room.humans().forEach(p => p.conn.send(text));
+    }
     if (r && !end.done()) {
       end.fire(endOf(r, tactics.team(), tactics.heroDowns()));
     }

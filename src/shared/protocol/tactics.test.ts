@@ -11,13 +11,34 @@ const frame: TacticsFrame = {
     { owner: 1, bar: -1 },
   ],
   squads: [
-    { order: 'move', aggressive: true, formation: 2, at: [-12.5, 3, 40.0625] },
-    { order: 'attack', aggressive: false, formation: 3, at: [100, 0, -100] },
-    { order: 'hold', aggressive: false, formation: 0 },
-    { order: 'follow', aggressive: true, formation: 1 },
+    {
+      order: 'move',
+      aggressive: true,
+      formation: 2,
+      high: true,
+      type: 0,
+      ids: [0, 1, 2],
+      at: [-12.5, 3, 40.0625],
+    },
+    {
+      order: 'attack',
+      aggressive: false,
+      formation: 3,
+      high: false,
+      type: 2,
+      ids: [3, 4, 5, 6],
+      at: [100, 0, -100],
+    },
+    { order: 'hold', aggressive: false, formation: 0, high: false, type: 1, ids: [7, 8, 9] },
+    { order: 'follow', aggressive: true, formation: 1, high: true, type: 1, ids: [] },
   ],
+  drops: [{ team: 1, n: 3, left: 12.5, due: 4321, at: [8, 2.5, -30] }],
   bank: 123.6,
-  seen: [0, 5, 15],
+  seen: [16, 21, 31],
+  held: [12.3, 240],
+  bought: [2, 0],
+  up: [11, 9],
+  of: [14, 13],
 };
 
 describe('the tactics frame', () => {
@@ -36,11 +57,16 @@ describe('the tactics frame', () => {
     expect(Math.abs(f.points[0].bar - 0.3333)).toBeLessThan(1 / 254);
   });
 
-  it('takes 47 bytes for 3 points and 4 squads, and never more than the bound', () => {
-    expect(encodeTactics(frame).byteLength).toBe(47);
-    expect(TACTICS_MAX_BYTES).toBe(9 + 16 + 32);
-    expect(TACTICS_MAX_BYTES).toBeLessThanOrEqual(64);
-    const big = { ...frame, points: Array(20).fill(frame.points[0]) };
+  it('takes 78 bytes for 3 points and 4 squads, 11 a drop, and never more than the bound', () => {
+    expect(encodeTactics({ ...frame, drops: [] }).byteLength).toBe(78);
+    expect(encodeTactics(frame).byteLength).toBe(89);
+    expect(TACTICS_MAX_BYTES).toBe(20 + 16 + 52 + 88);
+    expect(TACTICS_MAX_BYTES).toBeLessThanOrEqual(192);
+    const big = {
+      ...frame,
+      points: Array(20).fill(frame.points[0]),
+      drops: Array(20).fill(frame.drops[0]),
+    };
     expect(encodeTactics(big).byteLength).toBeLessThanOrEqual(TACTICS_MAX_BYTES);
   });
 
@@ -57,7 +83,7 @@ describe('the tactics frame', () => {
     new DataView(other).setUint8(0, MSG_SNAPSHOT);
     expect(decodeTactics(other)).toBeNull();
     const bad = buf.slice(0);
-    new DataView(bad).setUint8(9 + 6, 99);
+    new DataView(bad).setUint8(20 + 6, 99);
     expect(decodeTactics(bad)).toBeNull();
   });
 });

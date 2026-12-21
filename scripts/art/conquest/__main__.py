@@ -53,7 +53,7 @@ ZOOM = {'dictator': 3, 'intro-terran': 1, 'intro-hyoko': 1, 'intro-krigare': 1, 
 # under its name, loaded by story/load.ts. The Dictator's sheet stays here until a screen shows it.
 # The victories (the Dictator beaten in his palace, one a faction, 2026-12-20) are shown once the
 # boss match is hooked to the conquest's flow (a later lot), each previewed by ?conquest=victory.
-# The advisors are no longer shown (the briefing shows its scene instead) but kept for later use.
+# The advisors: the briefings' portrait, and full screen at the big moments (the user, 2026-12-21).
 SHIPPED = ('intro-terran', 'intro-hyoko', 'intro-krigare', 'advisor-terran', 'advisor-hyoko', 'advisor-krigare',
            'briefing-assault', 'briefing-frontier', 'briefing-defence', 'briefing-uprising', 'briefing-raid',
            'conquest-lost', 'the-palace', 'victory-terran', 'victory-hyoko', 'victory-krigare')

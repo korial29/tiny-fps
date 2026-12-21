@@ -9,8 +9,10 @@ import {
 import { held } from '../../src/client/conquest/enemy';
 import type { Conquest } from '../../src/client/conquest/types';
 import { loadProfile, standing } from '../../src/client/profile/store';
+import { advisorFirst, showPortrait } from './advisor/screen';
 import { levelName } from './levels';
 import { briefingOf, sceneOf } from './briefing';
+import type { Briefing } from './briefing';
 import { drawCrest } from './crest';
 import { briefed } from './narrator/briefed';
 import type { Narrator } from './narrator/narrator';
@@ -92,14 +94,33 @@ export const mapScreen = (
 const story = (stage: Stage, label: string, load: () => Promise<StoryArt>, motion: string) =>
   stage.own(showPicture(stage.frame, label, load, motion));
 
-/** The match waiting: its scene in the player's colours (and the rival's), the territory, the mode, the goal, the foe, and Fight (and Back for an attack). */
+/** The match waiting: its scene in the player's colours (and the rival's), the territory, the mode, the goal, the foe, and Fight (and Back for an attack), the advisor's portrait beside the words. At a big `moment` he speaks first, full screen: the briefing then does not say his words again. */
 export const briefingScreen = (
   stage: Stage,
   c: Conquest,
   on: { fight(): void; back?(): void },
   narrator: Narrator,
+  moment = false,
 ) => {
   const b = briefingOf(c, standing(loadProfile().xp).rank);
+  if (moment) {
+    advisorFirst(stage, narrator, c.role, b.read, [b.advice], () =>
+      briefing(stage, c, b, on, narrator, true),
+    );
+  } else {
+    briefing(stage, c, b, on, narrator, false);
+  }
+};
+
+/** The briefing itself; `heard`: the advisor has said his words already. */
+const briefing = (
+  stage: Stage,
+  c: Conquest,
+  b: Briefing,
+  on: { fight(): void; back?(): void },
+  narrator: Narrator,
+  heard: boolean,
+) => {
   const p = c.pending!;
   const scene = sceneOf(p);
   story(
@@ -109,13 +130,14 @@ export const briefingScreen = (
       loadStory(`briefing-${scene}`).then(a => ({ ...a, pick: recolour(a.pick, c.role, p.enemy) })),
     `briefing-${scene}`,
   );
+  showPortrait(stage, c.role);
   stage.head.innerHTML =
     `<div class="stage-head"><span class="badge">${esc(b.headline)}</span><h3>${esc(b.territory)}</h3>` +
     `<span class="mode">${esc(b.mode)}</span></div>` +
     `<dl class="facts"><div><dt>Region</dt><dd>${esc(b.region)}</dd></div><div><dt>Foe</dt><dd>${esc(b.foe)}</dd></div>` +
     `<div><dt>Bots</dt><dd>${esc(b.bots)}</dd></div></dl>`;
-  const cut = briefed(stage, narrator, b.read, [
-    b.advice,
+  const cut = briefed(stage, narrator, heard ? [] : b.read, [
+    ...(heard ? [] : [b.advice]),
     ...(b.champion ? [b.champion] : []),
     ...(b.nemesis ? [b.nemesis] : []),
     `The challenge: ${b.objective}`,

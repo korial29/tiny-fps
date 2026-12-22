@@ -25,8 +25,8 @@ import type { Body } from './physics';
 import { stepOf } from './plasma';
 import type { Flying } from './plasma';
 import { drive } from './rover/drive';
-import { park } from './rover/park';
 import { skid } from './rover/geometry';
+import { vacant } from './rover/vacant';
 import { Station } from './station';
 import { SURVIVAL_TIME, WAVE_BREAK, isSurvival } from './survival';
 import { NOBODY } from './types';
@@ -50,7 +50,7 @@ import { driving } from './room/vehicles';
 import { flowing } from './room/flow';
 import { thinking } from './room/bots';
 import type { Order } from './bot/order';
-import type { Squad } from './bot/types';
+import type { Intent, Squad } from './bot/types';
 import { stepping } from './room/step';
 import { waving } from './room/waves';
 import { receiving } from './room/receive';
@@ -136,6 +136,19 @@ export class Room {
 
   /** Collision geometry reused while a vehicle's pose is unchanged. */
   vehicleBodies = new WeakMap<Rover, { pose: number[]; ship?: boolean; bodies: Body[] }>();
+
+  /**
+   * The vehicles are slots a mode fills and empties (the tactics' purchases, tactics/vehicles/,
+   * 2026-12-22): fresh() and renew() leave them empty (rover/vacant.ts), a seated crew is behind its
+   * hull whatever hits it, and a ship loads its missiles on its own pad alone. False in every other mode.
+   */
+  slots = false;
+
+  /**
+   * Who a mode plays in place of his bot, by id (the tactics' drivers, pilots and gunners): his input
+   * this tick, null while he is out of play (nothing steps him), undefined to leave him to his bot.
+   */
+  minds = new Map<number, () => Intent | null | undefined>();
 
   /** Ticks toward each ship's next missile, by index in `rovers`. */
   rearm: number[] = [];
@@ -234,9 +247,9 @@ export class Room {
     return world;
   }
 
-  /** Every vehicle of the map parked afresh: whole, empty, on its spawn. */
+  /** Every vehicle of the map parked afresh: whole, empty, on its spawn; its slot empty with `slots`. */
   fresh(): void {
-    this.rovers = park(this.world);
+    this.rovers = this.parked();
     this.rearm = [];
     this.wear = this.rovers.map(() => ({ ...NEW }));
   }
@@ -420,6 +433,9 @@ export class Room {
     this.rovers.forEach((r, k) => this.dock(r, k));
     this.recall(players);
     for (const r of this.rovers) {
+      if (vacant(r)) {
+        continue;
+      }
       // A driven rover waits for its driver's inputs.
       if (r.driver !== NOBODY) {
         this.carry(r);
@@ -538,6 +554,8 @@ export class Room {
   declare carry: (typeof driving)['carry'];
   declare sink: (typeof driving)['sink'];
   declare renew: (typeof driving)['renew'];
+  declare parked: (typeof driving)['parked'];
+  declare padded: (typeof driving)['padded'];
   declare lase: (typeof driving)['lase'];
   declare launch: (typeof driving)['launch'];
   declare sight: (typeof driving)['sight'];

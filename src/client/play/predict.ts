@@ -29,6 +29,7 @@ import { onWire } from '../../shared/protocol/input';
 import { drive } from '../../shared/rover/drive';
 import { park } from '../../shared/rover/park';
 import { ride, seat } from '../../shared/rover/seats';
+import { vacant } from '../../shared/rover/vacant';
 import { skid, solid } from '../../shared/rover/geometry';
 import { brake, bumpable, ramming, reaches } from '../../shared/tackle';
 import { EV, MODE, NOBODY } from '../../shared/types';
@@ -300,7 +301,8 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
         return mix(carPrev, car, t);
       }
       const [ra, rb] = [a.s.rovers?.[k], b.s.rovers?.[k]];
-      const drawn = ra && rb ? mix(ra, rb, u) : { ...(rb ?? ra ?? r) };
+      // A slot filled or emptied between the two (rover/vacant.ts): no way led from one to the other.
+      const drawn = ra && rb && vacant(ra) === vacant(rb) ? mix(ra, rb, u) : { ...(rb ?? ra ?? r) };
       if (ghost?.k !== k) {
         return drawn;
       }

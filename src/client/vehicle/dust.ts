@@ -3,6 +3,7 @@
 // flies the arc it was thrown on, under the world's gravity, and is gone where it comes down; it
 // does not billow or hang. No DOM.
 import { forward, gravity } from '../../shared/physics';
+import { vacant } from '../../shared/rover/vacant';
 import type { Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
 import { dress, place, smooth } from '../mesh';
@@ -100,7 +101,7 @@ export const createDust = (): Dust => {
         }
       }
       rovers.forEach((r, n) => {
-        if (eye && Math.hypot(r.x - eye[0], r.z - eye[2]) > DUST_FAR) {
+        if (vacant(r) || (eye && Math.hypot(r.x - eye[0], r.z - eye[2]) > DUST_FAR)) {
           return;
         }
         const on = raising(r, world);

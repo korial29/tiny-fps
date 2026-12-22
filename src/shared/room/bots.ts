@@ -10,6 +10,7 @@ import type { ServerText } from '../protocol/text';
 import { rankFrom } from '../rank/ladder';
 import { gap2 } from '../rover/seats';
 import { homeOf } from '../rover/park';
+import { vacant } from '../rover/vacant';
 import { SHIP } from '../ship/constants';
 import type { Errand } from '../sortie';
 import { bunkerErrands } from './bunker';
@@ -126,6 +127,16 @@ export const thinking = {
         seed: throne.seed,
       };
     for (const [index, p] of players.entries()) {
+      // A mode's own mind for him (Room.minds: the tactics' drivers and pilots), or he is out of play.
+      const mind = this.minds.get(p.info.id)?.();
+      if (mind === null) {
+        continue;
+      }
+      if (mind) {
+        p.seq = ((p.seq ?? -1) + 1) & 0xffff;
+        this.apply(p, onWire({ ...mind, seq: p.seq, view: this.ticks & 0xffff }));
+        continue;
+      }
       if (p.bot) {
         const escort = isEscort(p);
         if (escort) {
@@ -143,10 +154,11 @@ export const thinking = {
           clouds: this.clouds,
           // An ordered bot runs no errand: its commander's spot first (bot/order.ts).
           errand: order ? undefined : errands.get(p.info.id),
-          // An escort drives no car away from its owner.
-          car: escort ? undefined : this.carOf(p),
+          // An escort drives no car away from its owner, nor does a fighter under orders: his own feet
+          // take him the way his commander expects (the user, 2026-12-22).
+          car: escort || order ? undefined : this.carOf(p),
           // Seat 1 beside a mate: none for an escort, nor with no team (deathmatch).
-          lift: escort || solo ? undefined : this.liftOf(p),
+          lift: escort || solo || (order && !order.seated) ? undefined : this.liftOf(p),
           kit: this.kit(p),
           hunters,
           packs: health,
@@ -317,6 +329,7 @@ export const thinking = {
         r =>
           !r.ship &&
           !r.wreck &&
+          !vacant(r) &&
           r.driver === NOBODY &&
           r.rider === NOBODY &&
           Math.abs(r.y - p.state.y) < 3 &&

@@ -7,10 +7,15 @@
 // the same layer, reads the tactics text messages and drives a hero his squad's bot plays.
 import type { Bot } from '../bot';
 import type { Intent } from '../bot/types';
+import type { Rover } from '../types';
 
 export interface TeamView {
   /** The enemies of `team` its snapshot carries, by id: its own fighters always go. */
   seen(team: number): ReadonlySet<number>;
+  /** Whether player `id` is out of play and in nobody's snapshot, not even as one lying (the tactics' spare crews). */
+  absent?(id: number): boolean;
+  /** The vehicles as `team` sees them, in the same order: an enemy's it does not see is an empty slot. */
+  rovers?(team: number, rovers: readonly Rover[]): Rover[];
   /** A frame of the mode's own for `team`, sent beside the snapshot of tick `tick` when due, else undefined. */
   frame?(team: number, tick: number): ArrayBuffer | undefined;
 }

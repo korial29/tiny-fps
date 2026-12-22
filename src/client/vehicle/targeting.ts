@@ -157,7 +157,11 @@ export const createTargeting = (screen: HTMLElement, world: World, physics: Phys
       const hulls = rovers.filter((r, i) => {
         const pilot = r.driver === NOBODY ? r.rider : r.driver;
         return (
-          r !== car && !r.wreck && (!car.ship || (team(pilot) ?? homeOf(world, i)) !== ownTeam)
+          r !== car &&
+          !r.wreck &&
+          // An empty slot has no health (rover/vacant.ts).
+          r.hp !== 0 &&
+          (!car.ship || (team(pilot) ?? homeOf(world, i)) !== ownTeam)
         );
       });
       const up = players.filter(

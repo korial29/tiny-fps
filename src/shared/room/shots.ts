@@ -45,7 +45,7 @@ import {
 } from '../ninja/constants';
 import { burstOf, pieceOf, shred } from '../survival/limbs';
 import { headOn } from '../headshot/line';
-import { FALL, LIMB } from '../types';
+import { FALL, LIMB, MODE } from '../types';
 import { armOfBall } from './arm';
 import { flyOn, gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
@@ -97,7 +97,9 @@ export const shooting = {
    */
   fly(this: Room, b: Flying, m: number): void {
     const peers = this.players();
-    const foes = peers.filter(q => q.info.team !== b.team && !q.state.down);
+    const foes = peers.filter(
+      q => q.info.team !== b.team && !q.state.down && !(this.slots && q.state.mode === MODE.RIDE),
+    );
     const by = peers.find(q => q.info.id === b.by);
     const o: [number, number, number] = [b.x, b.y, b.z];
     // A disc still out when its DISK_LOST ticks ran out is in its owner's hand again (gun.ts): the

@@ -1,4 +1,5 @@
 import { gap2 } from '../../shared/rover/seats';
+import { vacant } from '../../shared/rover/vacant';
 
 import { SHIP } from '../../shared/ship/constants';
 import { altitude, limits } from '../../shared/ship/pilot';
@@ -72,7 +73,9 @@ export const hullHud = (
 ) => {
   const mine = seat && rovers[seat.rover];
   const near = rovers
-    .filter(r => me && r !== mine && !r.wreck && gap2(r, me) < NEAR_HULL[+!!r.ship] ** 2)
+    .filter(
+      r => me && r !== mine && !r.wreck && !vacant(r) && gap2(r, me) < NEAR_HULL[+!!r.ship] ** 2,
+    )
     .sort((a, b) => gap2(a, me!) - gap2(b, me!))[0];
   const over: [number, number, number] | undefined = near && [
     near.x,

@@ -6,6 +6,7 @@ import type { PlayerState, Rover } from '../types';
 import type { World } from '../world';
 import { clamp } from '../maths/clamp';
 import { ROVER, AI, BI, DROP, f32, sin, cos } from './constants';
+import { vacant } from './vacant';
 import type { Vec3 } from './constants';
 
 /**
@@ -61,8 +62,8 @@ export const hull = (r: Rover): Body => {
   return { a, b, r: ROVER.RB, h: ROVER.BODY_H };
 };
 
-/** Every solid of the vehicle: a rover's hull(), a ship's hull and its two wings. */
-export const hulls = (r: Rover): Body[] => (r.ship ? shipBodies(r) : [hull(r)]);
+/** Every solid of the vehicle: a rover's hull(), a ship's hull and its two wings; none of an empty slot. */
+export const hulls = (r: Rover): Body[] => (vacant(r) ? [] : r.ship ? shipBodies(r) : [hull(r)]);
 
 /**
  * A rover's wreck skids to a stop where it blew up: before each of its steps with nobody at the

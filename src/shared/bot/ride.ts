@@ -23,6 +23,10 @@ export class BotRide extends BotGoal {
    * it is on foot and goes its way.
    */
   protected ride(s: Sight, p: PlayerState, goal: Vec3, t: number): Intent | undefined {
+    // Under an order on foot (a hero who drove by hand, then Tab), out of the seat first.
+    if (p.mode === MODE.RIDE && s.order && !s.order.seated) {
+      return { keys: t & 1 ? USE : 0, yaw: this.look, pitch: 0 };
+    }
     if (p.mode === MODE.RIDE && s.lift?.rider === this.id) {
       return this.passenger(s, s.lift, goal, t);
     }
@@ -85,13 +89,13 @@ export class BotRide extends BotGoal {
   }
 
   /**
-   * A tick in seat 1 of `car`: out (USE) when the lift is over (Lift.ride()); else its own gun at
+   * A tick in seat 1 of `car` (to its driver's orders, Order.seated, never out of it): out (USE) when the lift is over (Lift.ride()); else its own gun at
    * the foe it sees, never the wheel; with none, its look sweeps round the car's nose.
    */
   private passenger(s: Sight, car: Rover, goal: Vec3, t: number): Intent {
     this.why = 'lift';
     this.goal = undefined;
-    if (this.lift.ride(car, goal)) {
+    if (!s.order?.seated && this.lift.ride(car, goal)) {
       this.pitch = 0;
       return { keys: t & 1 ? USE : 0, yaw: this.look, pitch: 0 };
     }

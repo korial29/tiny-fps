@@ -24,7 +24,7 @@ const sendViews = (
   view: TeamView,
   now: number,
   players: Player[],
-  encode: (shown: Player[]) => ArrayBuffer,
+  encode: (shown: Player[], team?: number) => ArrayBuffer,
 ): number => {
   const seen = VIEW_TEAMS.map(t => view.seen(t));
   const sees = (t: number, p: Player) => p.info.team === t || seen[t].has(p.state.id);
@@ -43,7 +43,10 @@ const sendViews = (
     if (!to.length) {
       return;
     }
-    const snap = encode(players.filter(shows));
+    const snap = encode(
+      players.filter(p => shows(p) && !view.absent?.(p.info.id)),
+      t < VIEW_TEAMS.length ? t : undefined,
+    );
     const frame = t < VIEW_TEAMS.length ? view.frame?.(t, now) : undefined;
     for (const p of to) {
       p.conn.send(snap);
@@ -70,7 +73,7 @@ export const broadcasting = {
     while (this.history[0].tick < now - MAX_REWIND) {
       this.history.shift();
     }
-    const encode = (shown: Player[]) =>
+    const encode = (shown: Player[], team?: number) =>
       encodeSnapshot(
         {
           tick: now,
@@ -78,7 +81,10 @@ export const broadcasting = {
           ...this.ctf.wire(),
           packs: this.gone.reduce((m, t, k) => (t ? m : m + 2 ** k), 0),
           balls: this.balls,
-          rovers: this.rovers,
+          rovers:
+            team === undefined
+              ? this.rovers
+              : (this.view?.rovers?.(team, this.rovers) ?? this.rovers),
           doors: this.world.doors?.map(d => d.open),
           station: this.world.def.station && this.station.wire(),
         },

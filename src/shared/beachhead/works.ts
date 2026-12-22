@@ -9,6 +9,7 @@ import { TEX } from '../types';
 import { box, ghost } from '../beach/boxes';
 import { noise } from '../maths/noise';
 import type { Brush } from '../world';
+import { CLIFFS } from './climb';
 import { BAG, bagBoxes } from './cover';
 import { BUNKERS, CASEMATE, FRAME, POST, SEAWALL, TRENCH } from './frame';
 import { FLOORS, gy, headRise, LIP, trenchX } from './ground';
@@ -135,8 +136,9 @@ const CASEMATES: Brush[] = BUNKERS.flatMap(([bx, bz], k) => [
 export const PARAPET_RUNS: [number, number][] = [
   [TRENCH.from + 1, 9],
   [31, 33.5],
-  [38.5, 49],
-  [71, 81.5],
+  // Short of the bunkers' wire, the way round it 2 m wide (2026-12-22).
+  [38.5, 43],
+  [77, 81.5],
   [86.5, 89],
   [111, TRENCH.to - 1],
 ];
@@ -253,6 +255,7 @@ const BOUNDS: Brush[] = [
 /** Every box of the works. */
 export const WORKS: Brush[] = [
   ...SEAWALL_BOXES,
+  ...CLIFFS,
   ...CASEMATES,
   ...PARAPET,
   ...TOWER,

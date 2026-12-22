@@ -31,9 +31,11 @@ import { lagoon, shore } from '../landfall/shore';
 import { bargeDrawer, warmBarges } from '../assault/barge/draw';
 import { gabion, jersey } from './barrier';
 import { casemates } from './casemate';
+import { cliffs } from './cliff';
 import { hedgehog } from './hedgehog';
 import { post } from './post';
 import { seawall } from './seawall';
+import { wires } from './wire';
 
 /** The beach's cover: hedgehogs, concrete barriers, boulders; and the trench's gabion rims. */
 const cover = (): number[] => {
@@ -150,7 +152,9 @@ const undergrowth = (def: WorldDef) => {
 export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined> {
   const land = cover();
   yield;
-  const works = seawall().concat(casemates(), post());
+  const works = seawall().concat(casemates(), post(), wires(def.assault?.wires ?? []));
+  yield;
+  const rocks = cliffs();
   yield;
   // The barges' kits, built while the match loads (the 2026-12-19 rule): drawn each frame after.
   warmBarges(def.assault?.barges.length ?? 0);
@@ -158,7 +162,7 @@ export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined
   const { grass, grassFar, grassDistant } = undergrowth(def);
   yield;
   return {
-    land: land.concat(works),
+    land: land.concat(works, rocks),
     sky: [],
     layers: drawnLayers(),
     glass: [],

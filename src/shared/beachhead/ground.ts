@@ -5,15 +5,11 @@
 import { noise } from '../maths/noise';
 import { ground, raise, type ReliefDef } from '../relief';
 import type { World } from '../world';
-import { BUNKERS, CASEMATE, CELL, FRAME, GULLIES, GULLY, HILL, MID, TRENCH } from './frame';
+import { LIP_Y, lipX } from './cliff';
+import { BUNKERS, CASEMATE, CELL, FLOOR, FRAME, GULLIES, GULLY, HILL, MID, TRENCH } from './frame';
 
 const c1 = (t: number) => Math.min(Math.max(t, 0), 1);
 const sm = (t: number) => c1(t) * c1(t) * (3 - 2 * c1(t));
-/** Perlin's smootherstep: flat at both ends to the second derivative, so no crease shows at a slope's lip or toe. */
-const sm5 = (t: number) => {
-  const c = c1(t);
-  return c * c * c * (c * (6 * c - 15) + 10);
-};
 /** The lower of a and b, rounded over `k` where they meet (a polynomial smooth minimum). */
 const smin = (a: number, b: number, k: number) => {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
@@ -58,51 +54,40 @@ const beach = (x: number): number =>
     : FRAME.sand * c1((x - FRAME.shore) / (FRAME.wall - FRAME.shore)) +
       0.2 * c1((x - FRAME.wall) / 3);
 
-/** How much of its crest the hill has climbed at x (0 to 1), at z. */
-const climb = (x: number, z: number): number => {
-  const [a, b, c] = HILL.share;
-  const [b0, b1] = HILL.bluff;
-  return (
-    a * sm((x - footOf(z)) / HILL.foot) + b * sm((x - b0) / (b1 - b0)) + c * sm((x - b1) / HILL.top)
-  );
-};
-
-/** The spur a bunker stands on: a swell of the slope round it, highest a little in front of it. */
-const SPUR = { high: 3.4, long: 18, wide: 12, ahead: 2 };
-
 /**
  * How far the headlands have risen at x: none by the beach, all behind the hill's foot (x 90 on;
  * the main session, 2026-12-19: their granite walls dwarfed the hill from the sea).
  */
 export const headRise = (x: number): number => sm((x - 80) / 20);
 
-/** The ground before the works are dug: the beach, the hill and its spurs, the gullies, the headlands, the dunes. */
+/** The hill's foot over the sand at (x, z): the old hill's, so that nothing moved at x < 72. */
+const toe = (x: number, z: number): number => {
+  const d = c1(Math.abs(z - MID) / MID);
+  const old = HILL.old[0] + (HILL.old[1] - HILL.old[0]) * (1 - d * d);
+  return HILL.toe * (old - FRAME.sand) * sm((x - footOf(z)) / HILL.foot);
+};
+/**
+ * Metres behind the cliffs' lip from which a node of the lattice is up on the clifftop: the square
+ * that jumps up is inside the rock's boxes (climb.ts), whose lip stands in front of it.
+ */
+export const BEHIND = 1;
+
+/** The ground before the works are dug: the beach, the hill's foot, the clifftop and its rise, the headlands, the dunes. */
 export const natural = (x: number, z: number): number => {
-  let h = beach(x) + (crestOf(z) - FRAME.sand) * climb(x, z);
+  let h = beach(x) + toe(x, z);
+  if (x >= lipX(z) + BEHIND) {
+    h =
+      LIP_Y +
+      (HILL.shelf - LIP_Y) * sm((x - lipX(z) - 3) / 4) +
+      (crestOf(z) - HILL.shelf) * sm((x - HILL.flat) / (FRAME.crest - HILL.flat));
+  }
+  // Past the drawn rock at the beach's ends the land comes down in dunes, not in a cliff of sand.
+  const out = sm((Math.max(-z, z - FRAME.wide) - 8) / 16);
+  if (out > 0) {
+    const low = beach(x) + toe(x, z);
+    h += (low + (crestOf(z) - low) * sm((x - 76) / 62) - h) * out;
+  }
   h -= HILL.fall * sm((x - FRAME.plateau) / HILL.back);
-  for (const [bx, bz] of BUNKERS) {
-    const [u, v] = [(x - bx + SPUR.ahead) / SPUR.long, (z - bz) / SPUR.wide];
-    h += SPUR.high * sm(1 - u * u - v * v);
-  }
-  // The gullies, deepest on the bluff, fading out at the foot and under the crest; never more
-  // than half the slope's height over the sand, so that a gully's floor climbs all the way up.
-  const { half, deep, from, to, ease } = GULLY;
-  // Rounded where the two limits meet, and each wall's profile a smootherstep from the floor's
-  // middle out to GULLY.reach, a valley wider than the old walls: soft lips, concave toes, wind-blown (the user,
-  // 2026-12-22: "refine the angles on the sides of the dunes, too angular"). The floor's middle,
-  // where the legs climb, keeps its depth.
-  const depth = Math.max(
-    smin(
-      deep * sm((x - from) / ease) * (1 - sm((x - to + ease) / ease)),
-      0.5 * Math.max(h - FRAME.sand - 0.2, 0),
-      GULLY.round,
-    ),
-    0,
-  );
-  const inner = half * GULLY.toe;
-  for (const g of GULLIES) {
-    h -= depth * (1 - sm5((Math.abs(z - g) - inner) / (GULLY.reach - inner)));
-  }
   // The headlands: the ground rising into rock past each end of the beach, low by the beach.
   const head = 4 + 5 * headRise(x);
   h += head * sm(-z / 16) + head * sm((z - FRAME.wide) / 16);
@@ -111,8 +96,8 @@ export const natural = (x: number, z: number): number => {
   return h;
 };
 
-/** Each bunker's floor: the slope's height a little in front of its middle, to a quarter metre. */
-export const FLOORS = BUNKERS.map(([bx, bz]) => Math.round(natural(bx - 2, bz) * 4) / 4);
+/** Each bunker's floor. */
+export const FLOORS = BUNKERS.map(() => FLOOR);
 
 /** The trench's line at z: its x, zigzagging TRENCH.swing either way every TRENCH.leg m. */
 export const trenchX = (z: number): number => {

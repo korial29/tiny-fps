@@ -1,0 +1,206 @@
+// The landing's cliffs (climb.ts, wires.ts; the user, 2026-12-22): every leg of the three climbs
+// flown by the marine, the weakest jumper, with room to spare; the bots' mesh goes up each; nowhere
+// else does he get up the rock; a slip lands on the ledge below; and the wire leaves one way in.
+import { describe, expect, it } from 'vitest';
+import { hidden } from '../world';
+import { Sim } from '../../../test/pilot';
+import { fly, type Leg } from '../../../test/routes';
+import { navOf, path } from '../nav';
+import { canStand } from '../physics/collision';
+import { KEY } from '../types';
+import { build } from '../world';
+import { CLIFF, LIP_Y, lipX, topOf, face, WALLS } from './cliff';
+import { CLIMBS } from './climb';
+import { BUNKERS, FRAME } from './frame';
+import { gy } from './ground';
+import { BEACHHEAD } from './level';
+import { inWire } from './wires';
+
+const world = build(BEACHHEAD);
+const A = BEACHHEAD.assault!;
+const at = (x: number, y: number, z: number) => new Sim(Sim.at(world).p, world).put(x, y, z);
+/** The legs moved by dx, dz: a player who aims that much off. */
+const off = (legs: Leg[], dx: number, dz: number): Leg[] =>
+  legs.map(l => {
+    const f = ([x, z]: [number, number]): [number, number] => [x + dx, z + dz];
+    return l.k === 'leap'
+      ? { ...l, at: f(l.at), to: f(l.to) }
+      : l.k === 'go'
+        ? { ...l, to: f(l.to) }
+        : l;
+  });
+
+describe('the climbs', () => {
+  for (const [i, c] of CLIMBS.entries()) {
+    for (const way of ['easy', 'hard'] as const) {
+      it(`climb ${i} goes up its ${way} way, and 0.4 m off along the rock`, () => {
+        for (const dz of [0, -0.4, 0.4]) {
+          const f = fly(at(...c.foot), off(c[way], 0, dz));
+          expect(f.ok, `${dz}: ${JSON.stringify(f.failed)}`).toBe(true);
+          expect(f.seconds).toBeLessThan(20);
+        }
+      });
+    }
+
+    it(`the bots' mesh goes up climb ${i} and on to both bunkers' doors`, () => {
+      const nav = navOf(world);
+      const from: [number, number, number] = [74, gy(74, c.foot[2]), c.foot[2]];
+      const way = path(nav, world, from, c.top);
+      const end = way[way.length - 1].to;
+      expect(Math.hypot(end[0] - c.top[0], end[1] - c.top[1], end[2] - c.top[2])).toBeLessThan(0.6);
+      // By this climb, not along the ledges from another.
+      expect(way.every(s => Math.abs(s.to[2] - c.foot[2]) < 16)).toBe(true);
+      for (const b of A.bunkers) {
+        const door = path(nav, world, from, b.door).at(-1)!.to;
+        expect(Math.hypot(door[0] - b.door[0], door[2] - b.door[2])).toBeLessThan(0.6);
+      }
+    });
+
+    it(`climb ${i}'s ledges are out of both guns' sight, a slip off a column lands on them`, () => {
+      for (const k of c.columns) {
+        const ledge = k.wall ? CLIFF.tops[k.wall - 1] : gy(k.x0 - 0.6, (k.z0 + k.z1) / 2);
+        const [x, z] = [k.x0 - 0.7, (k.z0 + k.z1) / 2];
+        for (const { gun } of A.bunkers) {
+          expect(hidden(world, [gun[0], gun[1], gun[2]], [x, ledge + 1.6, z])).toBe(true);
+        }
+        // Run off either side of the column with no jump, or a step back off its front.
+        for (const [yaw, n] of [
+          [0, 30],
+          [Math.PI, 30],
+          [Math.PI / 2, 5],
+        ]) {
+          const s = at(yaw === Math.PI / 2 ? k.x0 - 0.2 : x + 2, k.top, z);
+          s.run(n, KEY.FORWARD, yaw);
+          // Off its front, he steers back to the rock as he falls.
+          s.until(p => p.ground, yaw === Math.PI / 2 ? KEY.FORWARD : 0, -Math.PI / 2, 240);
+          expect(s.low, `column at ${k.top}, ${yaw}`).toBeGreaterThan(ledge - 0.3);
+        }
+      }
+    });
+  }
+});
+
+describe('the cliffs', () => {
+  it('stand 60° or steeper under the bunkers, their walls out of reach', () => {
+    for (const [, bz] of BUNKERS) {
+      for (const z of [bz - 4, bz, bz + 4]) {
+        const rise = LIP_Y - gy(face(z, 0) - 0.5, z);
+        expect(rise / (face(z, WALLS - 1) - face(z, 0))).toBeGreaterThan(Math.sqrt(3));
+      }
+    }
+    for (let z = 0; z <= FRAME.wide; z += 0.5) {
+      for (let k = 0; k < WALLS; k++) {
+        const under = k ? topOf(z, k - 1) : gy(face(z, 0) - 0.5, z);
+        expect(topOf(z, k) - under, `wall ${k} at z ${z}`).toBeGreaterThan(4.7);
+      }
+    }
+  });
+
+  it('let nobody walk nor jump up them off the climbs', () => {
+    const near = (z: number, k: number) =>
+      CLIMBS.some(c => c.columns.some(q => q.wall === k && z > q.z0 - 1.5 && z < q.z1 + 1.5));
+    for (let k = 0; k < WALLS; k++) {
+      for (let z = 0; z <= FRAME.wide; z += 1.5) {
+        if (near(z, k)) {
+          continue;
+        }
+        const from = k ? topOf(z, k - 1) : gy(face(z, 0) - 2, z);
+        const s = at(face(z, k) - (k ? 0.6 : 2), from + 0.3, z);
+        // Forward into the rock, a double jump and a grab, again and again.
+        let high = -Infinity;
+        for (let n = 0; n < 240; n++) {
+          s.step(KEY.FORWARD | (n % 60 === 10 || n % 60 === 30 ? KEY.JUMP : 0), -Math.PI / 2);
+          high = Math.max(high, s.p.ground ? s.p.y : -Infinity);
+        }
+        expect(high, `wall ${k} at z ${z}`).toBeLessThan(topOf(z, k) - 0.5);
+      }
+    }
+  });
+
+  it('leave no steep ground bare: a body walks up any slope of the relief', () => {
+    for (let z = -1.5; z <= FRAME.wide + 1.5; z += 0.5) {
+      for (let x = 72; x < 112; x += 0.25) {
+        if (Math.abs(gy(x + 0.25, z) - gy(x, z)) > 0.55) {
+          const y = gy(x, z) - 0.3;
+          const under = BEACHHEAD.brushes.some(
+            b => b.min[0] <= x && b.max[0] >= x && b.min[2] <= z && b.max[2] >= z && b.max[1] > y,
+          );
+          expect(under, `${x} ${z}`).toBe(true);
+        }
+      }
+    }
+  });
+});
+
+describe('the barbed wire', () => {
+  /** Metres between two points of the search, and what a way 2 m wide keeps off the wire. */
+  const [GRID, HALF] = [0.5, 1];
+  /** The floor there: the rock's lip, then the clifftop's ground. */
+  const high = (x: number, z: number) =>
+    x < lipX(z) + 2.8 ? Math.max(gy(x, z), LIP_Y + 0.35) : gy(x, z);
+  /**
+   * The points of the clifftop walked to from (x, z), a step at a time, never nearer the wire than
+   * HALF, nor through `shut`.
+   */
+  const reach = (x0: number, z0: number, shut: (x: number, z: number) => boolean = () => false) => {
+    const seen = new Set<string>();
+    const todo: [number, number][] = [[Math.round(x0 / GRID), Math.round(z0 / GRID)]];
+    const free = (i: number, j: number) => {
+      const [x, z] = [i * GRID, j * GRID];
+      return (
+        x < 135 &&
+        z > 0 &&
+        z < FRAME.wide &&
+        x > lipX(z) + 0.3 &&
+        !inWire(x, z, HALF) &&
+        !shut(x, z) &&
+        canStand({ x, y: high(x, z), z }, world)
+      );
+    };
+    while (todo.length) {
+      const [i, j] = todo.pop()!;
+      if (seen.has(`${i},${j}`) || !free(i, j)) {
+        continue;
+      }
+      seen.add(`${i},${j}`);
+      for (const [a, b] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const up = high((i + a) * GRID, (j + b) * GRID) - high(i * GRID, j * GRID);
+        if (Math.abs(up) < 1) {
+          todo.push([i + a, j + b]);
+        }
+      }
+    }
+    return (x: number, z: number) => seen.has(`${Math.round(x / GRID)},${Math.round(z / GRID)}`);
+  };
+
+  it('leaves a way in 2 m wide from each climb to each bunker, by the mouth behind it only', () => {
+    for (const c of CLIMBS) {
+      const open = reach(c.top[0] - 1, c.top[2]);
+      for (const [k, b] of A.bunkers.entries()) {
+        expect(open(b.door[0], b.door[2]), `bunker ${k}`).toBe(true);
+        const bz = BUNKERS[k][1];
+        const shut = reach(
+          c.top[0],
+          c.top[2],
+          (x, z) => Math.abs(x - 117.5) < 1 && Math.abs(z - bz) < 7,
+        );
+        expect(shut(b.door[0], b.door[2]), `bunker ${k} shut`).toBe(false);
+      }
+    }
+  });
+
+  it("is off the defenders' way from the crest to each gun", () => {
+    for (const [, bz] of BUNKERS) {
+      for (let x = 104; x < 150; x += 0.5) {
+        for (const dz of [-1, 0, 1]) {
+          expect(inWire(x, bz + dz, HALF)).toBe(false);
+        }
+      }
+    }
+  });
+});

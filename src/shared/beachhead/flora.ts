@@ -16,7 +16,9 @@ import { hash } from '../maths/hash';
 import { noise } from '../maths/noise';
 import type { Brush } from '../world';
 import { BUNKERS, CASEMATE, FRAME, GULLIES, GULLY, POST, SEAWALL } from './frame';
+import { onRock } from './cliff';
 import { FLOORS, gy, trenchX } from './ground';
+import { inWire } from './wires';
 import { CP, GUN, HEADLANDS } from './works';
 
 const sm = (t: number) => {
@@ -27,7 +29,7 @@ const sm = (t: number) => {
 /**
  * Where trees and ferns may stand: x from `from` (past the seawall's foot) to `to` (short of the
  * rear's wall), z within `edge` of the headlands' walls. Metres kept from a gully's wall (a fern
- * from its floor only, `floor` past it), from the trench's line, from a bunker's middle and along
+ * from its floor only, `floor` past it), from the cliffs' rock and the barbed wire, from the trench's line, from a bunker's middle and along
  * its passage, from the command post's ring, from the legs and from a `keep` point; and the rear's
  * yard (x0, z0, x1, z1), where the defenders spawn and arm, kept bare. A fern also keeps `rim` m
  * off the trench's line and `stand` m off STANDS.
@@ -38,9 +40,11 @@ export const FLORA = {
   edge: 4,
   gully: 1,
   floor: 2,
+  rock: 0.8,
+  wire: 0.8,
   trench: 4,
   bunker: 14,
-  passage: [124, 5],
+  passage: [126, 5],
   post: 5,
   leg: 3.5,
   keep: 4,
@@ -90,6 +94,9 @@ const seg = (x: number, z: number, [ax, az, bx, bz]: number[]): [number, number]
 export const open = (x: number, z: number, keep: readonly number[][], fern = false, m = 0) => {
   const f = FLORA;
   if (x < f.from || x > f.to || z < f.edge || z > FRAME.wide - f.edge) {
+    return false;
+  }
+  if (onRock(x, z, f.rock + m) || inWire(x, z, f.wire + m)) {
     return false;
   }
   const wide = fern ? GULLY.half + f.floor : GULLY.half + GULLY.wall + f.gully;
@@ -383,6 +390,7 @@ const loose = (x: number, z: number, keep: readonly number[][]) =>
   x < FLORA.to &&
   z > 2 &&
   z < FRAME.wide - 2 &&
+  !onRock(x, z, 0.4) &&
   !(x < GULLY.to + 4 && GULLIES.some(g => Math.abs(z - g) < GULLY.half + 1)) &&
   Math.abs(x - trenchX(z)) > 2.5 &&
   BUNKERS.every(([bx, bz]) => Math.hypot(x - bx, z - bz) > 10) &&

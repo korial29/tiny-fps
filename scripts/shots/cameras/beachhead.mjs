@@ -1,6 +1,8 @@
 // The landing's fixed cameras (docs/ASSAULT.md: Landfall in the mode 'assault', its own map; the
 // sea at x < 24, the beach to the seawall at x 70, the hill to the crest at x 138, the bunkers at
-// (104, 36) and (104, 84) on their floor at y 17.5, the command post at (143, 60) at y 28.2; y up):
+// (104, 36) and (104, 84) on their floor at y 17.5, the command post at (143, 60) at y 28.2; since 2026-12-22 the hill is cliffs, the bunkers'
+// floor at y 30, the command post at y 37.5: the cameras placed before that stay where they were,
+// 'slit', 'gully', 'front', 'summit', 'trench' and 'back' in the rock or the ground; y up):
 // never moved to flatter a result; add a camera under a new name instead. Eyes 1.6 m over the feet.
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 
@@ -32,5 +34,19 @@ export default {
     over: free([-10, 50, 60], [100, 8, 60], 70),
     // From the plateau behind the command post, looking down the hill's back to the rear's wall.
     back: free([148, 30.5, 40], [185, 18, 70], 75),
+    // From the beach's back, past the seawall's middle gap, up at the south bunker's headland.
+    cliff: free([74, 5.4, 49], [97, 21, 38], 85),
+    // Part-way up the middle climb, off the second ledge: the columns against the third wall, the lip above.
+    climb: free([91.5, 20.5, 67], [99, 21.5, 56], 85),
+    // The clifftop: the wire, the south bunker's back and its passage.
+    top: free([117.5, 35.5, 53], [107, 30.5, 38], 80),
+    // At the south gun behind its slit, on the floor at y 30: what it sees of the beach.
+    slit2: free([101.6, 31.6, 36], [40, 2, 44], 80),
+    // High over the sea, the whole cliffs in view (over's place is lower than them).
+    over2: free([-6, 66, 60], [100, 18, 60], 70),
+    // The middle bay from the sand before it: the climb from its foot to the lip.
+    bay: free([74, 7, 66], [96, 17, 59], 85),
+    // From the clifftop's lip over the middle climb, down it at the beach.
+    down: free([104.6, 31, 66], [90, 12, 55], 85),
   },
 };

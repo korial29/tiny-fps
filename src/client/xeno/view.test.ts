@@ -11,6 +11,7 @@ import type { Body } from '../body/types';
 import { STRIDE, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
+import { HOLD } from '../melee/constants';
 import { lashOf } from './tail';
 import { HOOKED } from './data/tail';
 
@@ -235,5 +236,36 @@ describe('its guard in the own view (the user, 2026-12-22: "les mains de chaque 
     const [, r] = hands(watch(body, p, 30), p);
     expect(seen(r)).toBe(true);
     expect(r.sx).toBeGreaterThan(0.35);
+  });
+
+  it('holds the striking hand at its impact for a landed hit’s HOLD, trembling, then resumes (the user, 2026-12-22)', () => {
+    const play = (halt: boolean) => {
+      const p = beast();
+      const body = watch(own(), p, 60);
+      const { ticks, strike } = PUNCHES[BLOW.CLAW_R];
+      p.cut = BLOW.CLAW_R;
+      const track: { x: number; y: number; z: number }[] = [];
+      for (let k = 0; k < ticks + 12; k++) {
+        p.swing = Math.max(ticks - k, 0);
+        if (halt && k == strike) {
+          body.halt(HOLD[0]);
+        }
+        track.push(hands(watch(body, p, 1), p)[1]);
+      }
+      return { track, strike };
+    };
+    const { track, strike } = play(true);
+    const free = play(false).track;
+    const gap = (a: { x: number; y: number; z: number }, b: typeof a) =>
+      Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+    // Through the hold (7 frames of 0.12 s), it stays within its tremble of where it struck.
+    const held = Math.floor(HOLD[0] * 60) - 1;
+    for (let k = strike + 1; k <= strike + held; k++) {
+      expect(gap(track[k], track[strike])).toBeLessThan(0.008);
+    }
+    // Without the hold the slash goes on through those frames.
+    expect(gap(free[strike + held], free[strike])).toBeGreaterThan(0.1);
+    // After it, the slash goes on.
+    expect(gap(track[strike + held + 4], track[strike + held])).toBeGreaterThan(0.04);
   });
 });

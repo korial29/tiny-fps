@@ -29,6 +29,11 @@ export interface Body {
    * With `dt` it follows a change of distance smoothly, else at once.
    */
   aim(target: Vec3, dt?: number): void;
+  /**
+   * The own melee blow landed: its own view's play head (the claws' swipe, the katana's cut) stands
+   * still `seconds` at the impact, then catches up; drawn only, the steps and the host go on.
+   */
+  halt(seconds: number): void;
   /** The muzzle of the gun in the right hand, in the camera's space (right, up, forward), as of the last update. */
   muzzle(): Vec3;
   /** How far a share of the trunk's twist in a cut has turned the body as of the last update (radians, trunk()): the drawn view turns with it. */

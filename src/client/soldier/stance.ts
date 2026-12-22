@@ -161,8 +161,9 @@ export const stance = (r: Runner) => {
       const at = (j: number, by: number, round: number) => {
         rot[j] = mul(rot[j], mul(axis([0, 1, 0], round), axis([1, 0, 0], by * back * k)));
       };
-      at(J.CHEST, JOLT.chest, turn);
-      at(J.HEAD, JOLT.head, -turn / 2);
+      const { head, chest } = r.joltK ?? JOLT;
+      at(J.CHEST, chest, turn);
+      at(J.HEAD, head, -turn / 2);
     } else {
       rot[J.HEAD] = mul(rot[J.HEAD], axis([1, 0, 0], FLINCH[1] * k));
       rot[J.CHEST] = mul(rot[J.CHEST], axis([1, 0, 0], FLINCH[2] * k));

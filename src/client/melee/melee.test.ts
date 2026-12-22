@@ -6,7 +6,20 @@ import type { PlayerState } from '../../shared/types';
 import { createEffects } from '../play/effects';
 import { SOUND } from '../sfx/sounds';
 import { GUN_STOP } from '../combat/constants';
-import { HEAT, SCAR_LIFE, STOP, createHits, createMelee, createScars, heat, strokeOf } from '.';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  HEAT,
+  HOLD,
+  SCAR_LIFE,
+  STOP,
+  createHits,
+  createMelee,
+  createScars,
+  heat,
+  strokeOf,
+} from '.';
 
 /** A swordsman at the origin facing +x, mid-cut, and a foe `d` metres ahead facing him. */
 const pair = (cut: number = CUT.LEFT, d = 1.5) => {
@@ -125,15 +138,22 @@ describe('the feedback of a landed blow', () => {
   const setup = () => {
     const played: number[] = [];
     const gore: number[] = [];
+    const halts: number[] = [];
+    const smote: { id: number; way: [number, number]; hold: number }[] = [];
     const fx = createEffects();
     const melee = createMelee(
       yard,
       { play: id => played.push(id) },
-      { gore: (_at, n) => gore.push(n), shock: () => {} },
+      {
+        gore: (_at, n) => gore.push(n),
+        shock: () => {},
+        smote: (id, way, hold) => smote.push({ id, way, hold }),
+      },
       fx,
       () => false,
+      t => halts.push(t),
     );
-    return { played, gore, fx, melee };
+    return { played, gore, fx, melee, halts, smote };
   };
 
   it('slices, bleeds and, for the own blow, stops the drawn clock, shakes and zooms the view', () => {
@@ -150,6 +170,32 @@ describe('the feedback of a landed blow', () => {
     expect(melee.clock(10_000)).toBeCloseTo(10_000 - STOP[0] * 1000, 6);
     fx.update(by, 0, 1 / 60);
     expect(fx.fov).toBeLessThan(0);
+  });
+
+  it('holds the own striking hand and the victim as drawn for HOLD, the sim untouched (the user, 2026-12-22)', () => {
+    const { melee, halts, smote } = setup();
+    const { by, foe } = pair();
+    melee.frame(by, [foe], 1 / 60);
+    melee.frame({ ...by, hits: by.hits + 1 }, [{ ...foe, hp: foe.hp - 2 }], 1 / 60);
+    expect(halts).toEqual([HOLD[0]]);
+    expect(smote).toEqual([{ id: foe.id, way: [1, expect.any(Number)], hold: HOLD[0] }]);
+    // Longer than the drawn clock's stop, a heavy hit's longer still, a kill's the longest.
+    expect(HOLD[0]).toBeGreaterThan(STOP[0]);
+    expect(HOLD[0] < HOLD[1] && HOLD[1] < HOLD[2]).toBe(true);
+  });
+
+  it('leaves the shared sim free of the client: no source of src/shared imports client code (its tests may)', () => {
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap(e =>
+        e.isDirectory()
+          ? walk(join(dir, e.name))
+          : /(?<!\.test)\.ts$/.test(e.name)
+            ? [join(dir, e.name)]
+            : [],
+      );
+    const shared = fileURLToPath(new URL('../../shared', import.meta.url));
+    const into = walk(shared).filter(f => /from '[./]*\/client\//.test(readFileSync(f, 'utf8')));
+    expect(into).toEqual([]);
   });
 
   it('holds the drawn clock for a gun kill without holding the frames: the blows still land', () => {

@@ -39,6 +39,12 @@ export const progress = (
   return was < 0 ? at : Math.min(Math.max(was + dt * TICK_HZ * rate, at), at + 2 * rate, 1);
 };
 
+/** How far through its cut `p` goes a second (progress()'s share of the cut a second). */
+export const rateOf = (p: Pick<PlayerState, 'cut' | 'heavy' | 'swing'>) => {
+  const { ticks: t, hold } = CUTS[p.cut ?? 0];
+  return (TICK_HZ * (p.heavy ? (t - hold) / (swingOf(p).ticks * t) : 1)) / (p.heavy ? 1 : t);
+};
+
 /** How much wider a heavy release swings than its cut: the hands round the guard, and the trunk. */
 export const [AMPLE, AMPLE_TRUNK] = [1.3, 1.5];
 /**

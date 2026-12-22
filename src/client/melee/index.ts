@@ -11,7 +11,7 @@ import type { Effects } from '../play/effects';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
 import type { Out } from '../verts';
-import { CHEST_AT, DROPS, KILL_DROPS, SKIN, SMITE_K, SPRAY, STOP, THROW } from './constants';
+import { CHEST_AT, DROPS, HOLD, KILL_DROPS, SKIN, SMITE_K, SPRAY, STOP, THROW } from './constants';
 import { createHits } from './hits';
 import type { Landed } from './hits';
 import { createScars, strokeOf } from './scars';
@@ -37,9 +37,11 @@ export interface Melee {
 export const createMelee = (
   world: World,
   audio: Pick<Audio, 'play'>,
-  tracer: Pick<Tracer, 'gore' | 'shock'>,
+  tracer: Pick<Tracer, 'gore' | 'shock'> & Partial<Pick<Tracer, 'smote'>>,
   fx: Pick<Effects, 'smite'>,
   xeno: (id: number) => boolean,
+  /** Holds the own striking hand at its impact for that many seconds (Body.halt()). */
+  halt?: (seconds: number) => void,
 ): Melee => {
   const hits = createHits(world, xeno);
   const scars = createScars();
@@ -84,7 +86,13 @@ export const createMelee = (
         if (mine) {
           const i = kill ? 2 : by.heavy ? 1 : 0;
           stop = Math.max(stop, STOP[i]);
-          fx.smite(strokeOf(by, kind).side, SMITE_K[i]);
+          const { side } = strokeOf(by, kind);
+          fx.smite(side, SMITE_K[i]);
+          halt?.(HOLD[i]);
+          // The victim held, then thrown back from the blow (forward when struck from behind),
+          // round with the side it came from.
+          const ahead = -Math.sin(victim.yaw) * ux - Math.cos(victim.yaw) * uz;
+          tracer.smote?.(victim.id, [ahead < 0 ? -1 : 1, side || 1], HOLD[i]);
         }
       }
       if (stop > 0) {

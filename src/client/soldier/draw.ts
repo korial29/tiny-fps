@@ -64,6 +64,7 @@ import { restless } from '../ready/coil';
 import { isDictator, throned } from '../dictator/state';
 import { LIVERY, RANKED, robe } from '../dictator/look';
 import { mirthOf } from '../dictator/laugh';
+import { halted } from './halt';
 import { TONE } from '../dictator/data';
 import { regalia } from '../dictator/draw';
 
@@ -190,7 +191,10 @@ export const soldier = (
   // The armour: white in space, else in the team's colour; in deathmatch, the player's.
   const { plate, accent, breast } = livery;
   const marine = plated && !ninja && !helmets;
-  const { s, sink, yaw, carry } = stance(r);
+  const posed = stance(r);
+  const { sink, yaw, carry } = posed;
+  // Held still at an own melee blow's impact (halt.ts).
+  const s = halted(r, posed.s, p);
   r.s = s;
   // His face: a wince when hit, a grimace down, a shout in a cut or a dash, effort in a sprint or a
   // climb, focus aiming, a grin; the eyes on his aim from where the head points.

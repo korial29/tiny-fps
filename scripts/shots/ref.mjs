@@ -35,6 +35,7 @@ export const HARNESS_FILES = [
   'demo/shots/step.ts',
   'demo/shots/survival.ts',
   'demo/shots/zap.ts',
+  'demo/shots/smite.ts',
   'demo/shots-kit.ts',
   'demo/shots-types.ts',
   'demo/shots-survival.ts',

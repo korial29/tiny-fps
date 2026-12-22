@@ -15,6 +15,12 @@ export const thrownBack = (left: number): number => {
  * struck, the head half as far after it.
  */
 export const JOLT = { head: 0.3, chest: 0.2, turn: 0.38 };
+/**
+ * An own melee blow's recoil once its hold is over (soldier/halt.ts), radians: the head snapped
+ * back some 30°, the upper chest some 13°, turned with the side the blow came from (the user,
+ * 2026-12-22: the victim's head and chest snap back hard, after a Cyberpunk 2077 reference).
+ */
+export const SMOTE = { head: 0.52, chest: 0.23 };
 /** How fast the way he is thrown turns to the next ball's, 1 / s. */
 export const JOLT_TURN = 30;
 

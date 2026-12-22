@@ -28,12 +28,14 @@ import {
 import { landingOf } from './reset';
 import { leech, riser } from './survival';
 import { zapFrame } from './zap';
+import { smiteFrame } from './smite';
 import { advance, flying } from './advance';
 
 export const step = (cam: Cam & Fly) => {
   st.now += 1000 * st.dt;
   const was = st.elapsed;
   st.elapsed += st.dt;
+  smiteFrame(was);
   sparks?.update(st.dt);
   if (cam.then && st.me && was < cam.then[0] && st.elapsed >= cam.then[0]) {
     Object.assign(st.me, cam.then[1]);

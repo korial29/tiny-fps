@@ -119,3 +119,12 @@ export const INDEX = 0.165;
 export const PALM_FLAT = 0.5;
 /** The bracer's back faces up toward the eye halfway (the user, 2026-11-23: less turned to the view): how far down past the look. */
 export const BRACER_DOWN = -2;
+/**
+ * The own melee hit's hold (Body.halt(), melee/ HOLD; the user, 2026-12-22): after it, how many
+ * seconds of the held lag the own view's play head makes up each second (1: its rest plays at
+ * twice the speed until it is back on the host's), and the held hand's tremble, metres at most,
+ * at two rates that never divide each other (Hz).
+ */
+export const HALT_CATCH = 1;
+export const HALT_TREMBLE = 0.0025;
+export const HALT_HZ = [23, 37];

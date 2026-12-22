@@ -105,6 +105,10 @@ export interface BodyState {
   poking: number;
   /** How much the left hand cups the rifle's handguard, 0 to 1, as of the last pose(). */
   cupping: number;
+  /** The katana's cut as the host's ticks have it (progress()); `prog` is it as drawn, held by `halt`. */
+  cut: number;
+  /** The own melee hit's hold (Body.halt()): seconds of it left, and the seconds the own view's play head lags the host's. */
+  readonly halt: { left: number; lag: number };
   /** How much the xeno's own-view hands keep their guard (pose-hands.ts), for the claws' fan. */
   splay: number;
   /** The own grip as last drawn, in steps (grip-steps.ts). */
@@ -217,6 +221,8 @@ export const createState = (world?: World): BodyState => {
     pointing: 0,
     poking: 0,
     cupping: 0,
+    cut: -1,
+    halt: { left: 0, lag: 0 },
     splay: 0,
     steps: stepsOf(),
     carried: undefined,

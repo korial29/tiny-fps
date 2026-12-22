@@ -53,6 +53,8 @@ import {
   FLAIL_HZ,
   GRIP_CURL,
   GUARD_BOB,
+  HALT_HZ,
+  HALT_TREMBLE,
   HANG_IN,
   HANG_SHARP,
   HANG_SWING,
@@ -242,16 +244,24 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   // ahead as a forepaw. `clutch`: the striking hand's share of the swipe, `paw` the other's.
   // The swipe before, still coming back as the next starts (FIRE held), keeps its hand's path.
   const sw0 = st.swipe;
-  const swipe = st.xeno && Math.min(sw0.t, sw0.was) < RAKE_END_T;
-  const raking = swipe && sd == sw0.side && sw0.t < RAKE_END_T;
-  const [flex, spread, hooked, paw] = swipe ? kit.xeno.rakeHands(sw0.t, RAKED) : NO_RAKE;
+  // Its play head as drawn: held at the impact through the own hit's hold (Body.halt()), the hand
+  // trembling a little there, then making the lag up.
+  const now = st.xeno ? sw0.t - st.halt.lag : sw0.t;
+  const swipe = st.xeno && Math.min(now, sw0.was) < RAKE_END_T;
+  const raking = swipe && sd == sw0.side && now < RAKE_END_T;
+  const [flex, spread, hooked, paw] = swipe ? kit.xeno.rakeHands(now, RAKED) : NO_RAKE;
   // The striking hand's share of the swipe: eased in as it rises out of the guard and out on its
   // way back to it, so that its palm turns without a snap.
   const clutch = raking
-    ? ease(Math.min(sw0.t / RAKE_RISE, (RAKE_END_T - sw0.t) / (RAKE_END_T - RAKE_SLASH), 1))
+    ? ease(Math.min(now / RAKE_RISE, (RAKE_END_T - now) / (RAKE_END_T - RAKE_SLASH), 1))
     : 0;
   if (raking) {
-    h = kit.xeno.rakeAt(sw0.t, h, h);
+    h = kit.xeno.rakeAt(now, h, h);
+    if (st.halt.left > 0) {
+      const [a, b] = HALT_HZ;
+      h[0] += HALT_TREMBLE * Math.sin(TAU * a * st.clock);
+      h[1] += HALT_TREMBLE * 0.7 * Math.sin(TAU * b * st.clock + 1.3);
+    }
   } else if (swipe) {
     h = [h[0] + VIEW_TENSE[0] * paw, h[1] + VIEW_TENSE[1] * paw, h[2] + VIEW_TENSE[2] * paw];
     if (sd == sw0.wasSide && sw0.was < RAKE_END_T) {

@@ -210,7 +210,7 @@ describe('its guard in the own view (the user, 2026-12-22: "les mains de chaque 
     expect(dot / norm).toBeLessThan(0.9);
   });
 
-  it('swipes out of the guard and back to it, both hands in sight, the strike at the centre', () => {
+  it('swipes out of the guard and back to it, both hands in sight, the strike ahead on its own side', () => {
     const p = beast();
     const body = watch(own(), p, 60);
     const { ticks, strike } = PUNCHES[BLOW.CLAW_R];
@@ -221,10 +221,15 @@ describe('its guard in the own view (the user, 2026-12-22: "les mains de chaque 
       // The other hand stays in its corner throughout.
       expect(seen(l)).toBe(true);
       expect(l.sx).toBeLessThan(-0.35);
+      // Never across the centre into the other's way (the user, 2026-12-22: the hands crossed).
+      expect(r.x).toBeGreaterThan(0.02);
+      expect(Math.hypot(r.x - l.x, r.y - l.y, r.z - l.z)).toBeGreaterThan(0.08);
       if (k == strike) {
-        // The striking hand across the view's centre at the strike's tick.
-        expect(Math.abs(r.sx)).toBeLessThan(0.2);
-        expect(Math.abs(r.sy)).toBeLessThan(0.3);
+        // The striking hand reaching ahead near the crosshair at the strike's tick, on its side.
+        expect(r.sx).toBeGreaterThan(0.02);
+        expect(r.sx).toBeLessThan(0.3);
+        expect(Math.abs(r.sy)).toBeLessThan(0.2);
+        expect(r.z).toBeGreaterThan(0.38);
       }
       // In sight all through, swinging back to its corner through the lower third, not under it.
       expect(seen(r)).toBe(true);
@@ -258,14 +263,20 @@ describe('its guard in the own view (the user, 2026-12-22: "les mains de chaque 
     const free = play(false).track;
     const gap = (a: { x: number; y: number; z: number }, b: typeof a) =>
       Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-    // Through the hold (7 frames of 0.12 s), it stays within its tremble of where it struck.
+    // Through the hold (7 frames of 0.12 s), it stays within its tremble and the linger's creep
+    // of where it struck.
     const held = Math.floor(HOLD[0] * 60) - 1;
     for (let k = strike + 1; k <= strike + held; k++) {
-      expect(gap(track[k], track[strike])).toBeLessThan(0.008);
+      expect(gap(track[k], track[strike])).toBeLessThan(0.025);
     }
-    // Without the hold the slash goes on through those frames.
-    expect(gap(free[strike + held], free[strike])).toBeGreaterThan(0.1);
-    // After it, the slash goes on.
-    expect(gap(track[strike + held + 4], track[strike + held])).toBeGreaterThan(0.04);
+    // The hold and the drawn linger are one stop, not two: a hit holds it no longer than a miss
+    // lingers, give or take two frames, and it rakes on as soon after.
+    const still = (t: typeof track) => {
+      let n = 0;
+      while (strike + n + 1 < t.length && gap(t[strike + n + 1], t[strike + n]) < 0.006) n++;
+      return n;
+    };
+    expect(still(track)).toBeLessThanOrEqual(Math.max(still(free), held) + 2);
+    expect(gap(track[strike + held + 6], track[strike + held])).toBeGreaterThan(0.04);
   });
 });

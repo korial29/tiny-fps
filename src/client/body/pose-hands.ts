@@ -108,9 +108,12 @@ import {
   GUARD_BACK,
   GUARD_TIPS,
   RAKE_BACK as RAKE_END_T,
+  RAKE_FACE,
+  RAKE_LET,
+  RAKE_LINGER,
   RAKE_RISE,
   RAKE_ROLL,
-  RAKE_SLASH,
+  RAKE_TIPS,
   SPREAD,
   VIEW_TENSE,
 } from '../xeno/swipe/data';
@@ -122,8 +125,8 @@ const GUN_VIEW: Vec3 = [
   EYE_IN[2] - HANDS[1][2] + GUN_KNUCKLES[2] * GUN_PALM,
 ];
 /** The own view's swipe hands (rakeHands()), written each frame; none when no swipe plays. */
-const RAKED = [0, 0, 0, 0];
-const NO_RAKE = [0, 0, 0, 0];
+const RAKED = [0, 0, 0, 0, 0];
+const NO_RAKE = [0, 0, 0, 0, 0];
 /** The xeno's guard (guardAt(), guardHand()), written each frame. */
 const GUARDED: Vec3 = [0, 0, 0];
 const GUARD_HAND = [0, 0];
@@ -245,18 +248,19 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   // The swipe before, still coming back as the next starts (FIRE held), keeps its hand's path.
   const sw0 = st.swipe;
   // Its play head as drawn: held at the impact through the own hit's hold (Body.halt()), the hand
-  // trembling a little there, then making the lag up.
-  const now = st.xeno ? sw0.t - st.halt.lag : sw0.t;
+  // trembling a little there, then making the lag up; the linger at the impact (RAKE_HOLD) plays
+  // inside that hold, not after it (RAKE_LINGER).
+  const now = st.xeno ? sw0.t - Math.max(st.halt.lag - RAKE_LINGER, 0) : sw0.t;
   const swipe = st.xeno && Math.min(now, sw0.was) < RAKE_END_T;
   const raking = swipe && sd == sw0.side && now < RAKE_END_T;
-  const [flex, spread, hooked, paw] = swipe ? kit.xeno.rakeHands(now, RAKED) : NO_RAKE;
+  const [flex, spread, hooked, paw, aim] = swipe ? kit.xeno.rakeHands(now, RAKED) : NO_RAKE;
   // The striking hand's share of the swipe: eased in as it rises out of the guard and out on its
   // way back to it, so that its palm turns without a snap.
   const clutch = raking
-    ? ease(Math.min(now / RAKE_RISE, (RAKE_END_T - now) / (RAKE_END_T - RAKE_SLASH), 1))
+    ? ease(Math.min(now / RAKE_RISE, (RAKE_END_T - now) / (RAKE_END_T - RAKE_LET), 1))
     : 0;
   if (raking) {
-    h = kit.xeno.rakeAt(now, h, h);
+    h = kit.xeno.rakeAt(now, h, h, sd, st.clock - sw0.t);
     if (st.halt.left > 0) {
       const [a, b] = HALT_HZ;
       h[0] += HALT_TREMBLE * Math.sin(TAU * a * st.clock);
@@ -265,7 +269,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   } else if (swipe) {
     h = [h[0] + VIEW_TENSE[0] * paw, h[1] + VIEW_TENSE[1] * paw, h[2] + VIEW_TENSE[2] * paw];
     if (sd == sw0.wasSide && sw0.was < RAKE_END_T) {
-      h = kit.xeno.rakeAt(sw0.was, h, h);
+      h = kit.xeno.rakeAt(sw0.was, h, h, sd, st.clock - sw0.was);
     }
   } else {
     h = mix(h, strikes ? fist : DRAWN, jab);
@@ -459,13 +463,20 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
         RAKE_ROLL * clutch +
         st.w.swim * loop(ROLLS, st.swimPh)),
   );
-  const poised = held * (1 - clutch);
+  // Striking, the hand keeps a set of its own: from the guard's to the strike's (RAKE_TIPS,
+  // RAKE_FACE: the claws leading, the palm the way of the strike) and back.
+  const aimed = raking ? aim * clutch : 0;
+  const poised = raking ? held : held * (1 - clutch);
   if (poised > ON) {
     // The guard's hand set in the view, whatever the arm's line: the claws ahead and in toward the
     // centre, the palm to the floor (the local x the back's normal,
     // mirrored on the left, as the landing's flat hand below).
-    const tips = unit(turn([GUARD_TIPS[0] * sd, GUARD_TIPS[1], GUARD_TIPS[2]]));
-    const back = turn([GUARD_BACK[0], GUARD_BACK[1] * sd, GUARD_BACK[2] * sd]);
+    const [gt, gb] =
+      aimed > 0
+        ? [mix(GUARD_TIPS, RAKE_TIPS, aimed), mix(GUARD_BACK, RAKE_FACE, aimed)]
+        : [GUARD_TIPS, GUARD_BACK];
+    const tips = unit(turn([gt[0] * sd, gt[1], gt[2]]));
+    const back = turn([gb[0], gb[1] * sd, gb[2] * sd]);
     const set = mul(inv(solve(q).rot[arm + 1]), frame(unit(perp(back, tips)), tips));
     q.rot[arm + 2] = slerp(q.rot[arm + 2], set, poised);
   }

@@ -5,10 +5,7 @@ import { load, replay } from '../../pose/report/run';
 import { JOINT as J } from '../../rig';
 import type { Vec3 } from '../../mesh';
 import { rakeAt } from './view';
-import { RAKE_BOW, RAKE_END, RAKE_RISE, RAKE_SLASH, RAKE_WIND } from './data';
-
-/** The strike's moment, seconds into the swing (PUNCHES' CLAW): the host's, untouched. */
-const STRIKE = PUNCHES[BLOW.CLAW_R].strike / TICK_HZ;
+import { RAKE_BACK, RAKE_RISE, RAKE_STRIKE } from './data';
 
 describe('the xeno swipes as a predator, not a boxer', () => {
   beforeAll(load);
@@ -38,36 +35,48 @@ describe('the xeno swipes as a predator, not a boxer', () => {
     expect(past.hand[0]).toBeLessThan(past.mid);
   });
 
-  it('crosses the own view at its centre at the strike, along a curve', () => {
+  it('drives the own view’s striking hand ahead and in, short of the midline (the user, 2026-12-22: the hands crossed)', () => {
     const h: Vec3 = [0.24, -0.66, 0.1];
-    const v = rakeAt(STRIKE, h, [0, 0, 0]);
-    expect(Math.abs(v[0] / v[2])).toBeLessThan(0.05);
-    expect(Math.abs(v[1] / v[2])).toBeLessThan(0.08);
-    // Risen into the view's upper corner on its own side first.
-    const w = rakeAt(RAKE_RISE, h, [0, 0, 0]);
-    expect(w[0] / w[2]).toBeGreaterThan(0.6);
-    expect(w[1] / w[2]).toBeGreaterThan(0.4);
-    // In view (70° high, 16:9) for at least 9 frames at 60 fps, 0.15 s: not a two-frame blur.
-    const [tanY, tanX] = [
-      Math.tan((35 * Math.PI) / 180),
-      Math.tan((35 * Math.PI) / 180) * (16 / 9),
-    ];
-    let seen = 0;
-    for (let f = 0; f < 30; f++) {
-      const p = rakeAt(f / 60, h, [0, 0, 0]);
-      seen += +(
-        p[2] > 0 &&
-        Math.abs(p[0] / p[2]) < tanX * 0.9 &&
-        Math.abs(p[1] / p[2]) < tanY * 0.9
-      );
+    for (const sd of [1, -1]) {
+      for (let t = 0; t <= RAKE_BACK; t += 1 / 240) {
+        // On its own side all through: the other hand's corner never in its path.
+        expect(rakeAt(t, h, [0, 0, 0], sd, 3.7)[0]).toBeGreaterThanOrEqual(0.02);
+      }
+      // Drawn back first, then reaching ahead at the impact, near the crosshair on its side.
+      const w = rakeAt(RAKE_RISE, h, [0, 0, 0], sd);
+      const v = rakeAt(RAKE_STRIKE, h, [0, 0, 0], sd);
+      expect(v[2]).toBeGreaterThan(w[2] + 0.1);
+      expect(v[0] / v[2]).toBeGreaterThan(0.05);
+      expect(v[0] / v[2]).toBeLessThan(0.4);
+      expect(Math.abs(v[1] / v[2])).toBeLessThan(0.15);
     }
-    expect(seen).toBeGreaterThanOrEqual(9);
-    // The slash's middle well off the straight chord from its start to its end.
-    const m = rakeAt((RAKE_RISE + RAKE_SLASH) / 2, h, [0, 0, 0]);
-    const chord = RAKE_WIND.map((a, i) => (a + RAKE_END[i]) / 2);
-    expect(Math.hypot(...m.map((x, i) => x - chord[i]))).toBeGreaterThan(0.15);
-    expect(RAKE_BOW[2]).toBeGreaterThan(RAKE_WIND[2]);
+    // The two swipes are not mirrored copies.
+    expect(rakeAt(0.12, h, [0, 0, 0], 1)).not.toEqual(rakeAt(0.12, h, [0, 0, 0], -1));
     // Back at the hang at the end, and the hang itself out of one.
     expect(rakeAt(1, h, [0, 0, 0])).toEqual(h);
+  });
+
+  it('lingers at the impact in slow motion, under a fifth of its peak speed (the user, 2026-12-22)', () => {
+    // The host's strike, read and not moved: the slow motion is drawn only.
+    expect(RAKE_STRIKE).toBe(PUNCHES[BLOW.CLAW_R].strike / TICK_HZ);
+    const h: Vec3 = [0.23, -0.13, 0.33];
+    const dt = 1 / 600;
+    for (const sd of [1, -1]) {
+      const speed = (t: number) => {
+        const [a, b] = [rakeAt(t, h, [0, 0, 0], sd), rakeAt(t + dt, h, [0, 0, 0], sd)];
+        return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / dt;
+      };
+      let peak = 0;
+      for (let t = 0; t < RAKE_BACK - dt; t += dt) {
+        peak = Math.max(peak, speed(t));
+      }
+      // From the strike's tick, 80 ms at least of it all but still.
+      for (let t = RAKE_STRIKE; t < RAKE_STRIKE + 0.08; t += dt) {
+        expect(speed(t)).toBeLessThan(0.2 * peak);
+      }
+      // Driven into it fast, and raking on after it.
+      expect(speed(RAKE_RISE + 0.005)).toBeGreaterThan(0.5 * peak);
+      expect(Math.max(speed(0.2), speed(0.22))).toBeGreaterThan(3 * speed(RAKE_STRIKE + 0.04));
+    }
   });
 });

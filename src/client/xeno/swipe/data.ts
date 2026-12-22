@@ -5,6 +5,8 @@
 import { EASE } from '../../clip/clip';
 import type { Clip } from '../../clip/clip';
 import type { Vec3 } from '../../mesh';
+import { BLOW, PUNCHES } from '../../../shared/constants/health';
+import { TICK_HZ } from '../../../shared/constants/core';
 
 const { OUT, IN, SMOOTH, BACK } = EASE;
 
@@ -67,48 +69,73 @@ export const PAW = [1, 0.3, 0, 0.8];
 export const SPREAD = 0.05;
 
 /**
- * The own view (view.ts): the striking hand (x out on its own side, y up, z ahead of the eye,
- * metres) rises from its guard (VIEW_GUARD) into the view's upper corner on its side by RAKE_RISE
- * seconds, then slashes along a curve, a quadratic arc from RAKE_WIND bowed ahead, up and out toward
- * RAKE_BOW (within the arm's reach from the shoulder, under and beside the eye), down across to
- * RAKE_END in the other lower corner by RAKE_SLASH seconds, fast then slowing
- * (1 - (1 - s)^RAKE_EASE): it crosses the view's centre at the strike's tick (5 ticks) and stays in
- * view the whole 0.16 s of the slash (the user, 2026-12-15: it crossed in two frames); then it
- * swings back low to its guard by RAKE_BACK.
+ * The own view (view.ts), after a reference's bare-hand fight (the user, 2026-12-22: "les mains se
+ * croisent en frappant"; it slashed from the upper corner across into the other hand's lower one):
+ * the striking hand (x out on its own side, y up, z ahead of the eye, metres) draws back and up
+ * from its guard (VIEW_GUARD) to RAKE_WIND by RAKE_RISE seconds, the anticipation, then is driven
+ * ahead and in along a quadratic arc bowed out toward RAKE_BOW to RAKE_END at the strike's tick
+ * (RAKE_STRIKE), fast then braking hard (1 - (1 - s)^RAKE_EASE): the arm near straight (0.53 m
+ * from the shoulder at most), ahead of the crosshair but short of the midline, on its own side.
+ * There it lingers to RAKE_HOLD (the slow motion at the impact), creeping RAKE_CREEP, then rakes
+ * through, down and back along an arc bowed toward RAKE_THRU, to its guard by RAKE_BACK. The left
+ * hand's points are moved by RAKE_SKEW and its hold ends at its own time, so that the two swipes
+ * are not mirrored copies; each swipe moves RAKE_END by up to RAKE_JITTER, by value noise under
+ * RAKE_SEED at the swipe's start.
  */
-export const RAKE_WIND: Vec3 = [0.3, 0.2, 0.36];
-export const RAKE_BOW: Vec3 = [0.2, 0.22, 0.55];
-export const RAKE_END: Vec3 = [-0.22, -0.2, 0.34];
+export const RAKE_WIND: Vec3 = [0.27, -0.01, 0.26];
+export const RAKE_BOW: Vec3 = [0.22, 0.07, 0.44];
+export const RAKE_END: Vec3 = [0.086, -0.02, 0.4];
+export const RAKE_CREEP: Vec3 = [-0.005, -0.013, 0.012];
+export const RAKE_THRU: Vec3 = [0.16, -0.26, 0.4];
+export const RAKE_SKEW: Vec3 = [0.012, -0.018, -0.01];
+export const RAKE_JITTER: Vec3 = [0.008, 0.014, 0.008];
+export const RAKE_SEED = 4409;
 export const RAKE_RISE = 0.03;
-export const RAKE_SLASH = 0.19;
+/** The strike's tick in seconds (PUNCHES' CLAW: 5 ticks, 0.083 s): the host's, read, not set. */
+export const RAKE_STRIKE = PUNCHES[BLOW.CLAW_R].strike / TICK_HZ;
+/** When the linger at the impact ends, seconds: right, left (about 0.08 s and 0.09 s of it). */
+export const RAKE_HOLD = [0.16, 0.169];
 export const RAKE_EASE = 3;
 export const RAKE_BACK = 0.34;
+/** When the striking hand starts giving itself back to the guard's set, seconds (its palm, its hook). */
+export const RAKE_LET = 0.19;
 /**
- * How far under the straight way back to the guard the hand sags on it, metres, negative over it:
- * a low arc up through the view's lower third (0.3 before 2026-12-22, out of the view to the hang
- * under it; 0.04 then, with RAKE_RECOIL 0.05, it still slid half out of the bottom edge).
+ * The own hit's hold (Body.halt(), melee/ HOLD) and the linger at the impact are one stop, not two:
+ * the own view's play head lags the host's by the hold's lag less this much, seconds, so that the
+ * linger plays inside the hit's freeze instead of after it (the longest of RAKE_HOLD's lingers).
  */
-export const RAKE_DIP = -0.03;
-/** How far the way back bows toward the eye, metres: the arm recoils a little before it resets. */
-export const RAKE_RECOIL = 0.02;
+export const RAKE_LINGER = 0.086;
 
 /**
- * The own view's hands through the swipe: 0 the striking wrist's bend over the guard's (radians,
- * + the claws down through the slash: back as it rises, flexed through the strike), 1 how wide its
- * claws spread, 2 how far it hooks them in past the strike, 3 how much the other hand tenses in its
- * guard (VIEW_TENSE).
+ * The own view's hands through the swipe: 0 the striking wrist's bend over its set (radians,
+ * + the claws down: back as it winds, near straight at the impact so that the claws lead, flexed as
+ * they rake through), 1 how wide its claws spread, 2 how far it hooks them in (half at the strike: a
+ * tiger's claw, the claws bent at the target; most raking through), 3 how
+ * much the other hand tenses in its guard (VIEW_TENSE), 4 how much the striking hand is set as at
+ * the strike (RAKE_TIPS, RAKE_FACE) over its guard's set.
  */
 export const RAKE_HANDS: Clip = {
-  at: [0, 0.03, 0.083, 0.19, 0.34],
+  at: [0, 0.03, 0.083, 0.16, 0.225, 0.34],
   keys: [
-    [0, 0, 0, 0],
-    [-0.4, 1, 0, 1],
-    [1.05, 1, 0, 1],
-    [1.1, 0, 1, 1],
-    [0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [-0.3, 1, 0, 1, 0.75],
+    [0.1, 0.7, 0.1, 1, 1],
+    [0.16, 0.66, 0.14, 1, 0.85],
+    [0.5, 0.25, 0.3, 0.9, 0.15],
+    [0, 0, 0, 0, 0],
   ],
-  ease: [0, OUT, SMOOTH, OUT, SMOOTH],
+  ease: [0, OUT, OUT, SMOOTH, SMOOTH, SMOOTH],
 };
+
+/**
+ * The striking hand set at the strike, as the right one in the view (x out, y up, z ahead; the
+ * left's mirrored): a tiger's claw, the wrist bent back, the open fingers up and a little in and
+ * ahead, their claws hooked at the target; the back of the hand (its local x) to the eye, so that
+ * the palm faces the way of the strike, ahead, and the fanned fingers read from behind (the claws
+ * edge-on, pointing up the view, read as a stick: the first pass, 2026-12-22).
+ */
+export const RAKE_TIPS: Vec3 = [-0.18, 0.82, 0.55];
+export const RAKE_FACE: Vec3 = [0.12, -0.15, -1];
 
 /**
  * The striking hand's palm turned about its forearm through the swipe (radians over the guard's,

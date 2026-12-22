@@ -1,4 +1,5 @@
 // The own player's frame: his hits and wounds, his pickups, his weapons' loops and the HUD.
+import { clawing } from '../../../shared/blade';
 import { holstered } from '../../../shared/gun/stow';
 import { ARMOR_MAX, BLOW } from '../../../shared/constants/health';
 import { CHARGE_TAP, HEAT_MAX } from '../../../shared/constants/guns';
@@ -55,8 +56,15 @@ const hitsAndHands = (
       audio.play(hunter(me.id) ? SOUND.HUNTER_BLADE_HIT : SOUND.ZAP);
     }
   }
-  // The xeno hisses as it starts to charge its tail (its dash's shriek is foley.ts's).
-  if (was && beast(me.id) && !(was.charge ?? 0) && (me.charge ?? 0) > 0 && !me.down) {
+  // The xeno hisses as it starts to charge its tail (its dash's shriek is foley.ts's), not at a swipe.
+  if (
+    was &&
+    beast(me.id) &&
+    !clawing(me) &&
+    !(was.charge ?? 0) &&
+    (me.charge ?? 0) > 0 &&
+    !me.down
+  ) {
     audio.play(SOUND.XENO_HISS, undefined, -5.2, rate());
   }
   const f = s.fresh(me) ? arms.handOf(me) : -1;

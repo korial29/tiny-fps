@@ -79,7 +79,7 @@ export const rolesOf = (
   ],
   [
     'Xeno',
-    `${XENO_HP} health, slightly faster, double jump height, runs up walls. Chains 3 longer dashes that pin foes. A head bite heals it. Claws, a chargeable tail, acid blood and vision through walls.`,
+    `${XENO_HP} health, slightly faster, double jump height, runs up walls. Chains 3 longer dashes that pin foes. A head bite heals it. Chargeable claws and tail, acid blood and vision through walls.`,
     'Melee only. No armour or vehicles.',
     'Every map',
   ],
@@ -271,7 +271,8 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
         'Q|or|W A S D twice',
         'dash, three in a row and further than a man: it pins whoever it reaches',
       ],
-      ['Left click', 'claws, left then right'],
+      ['Left click', 'claws, left then right: one swipe a click'],
+      ['Hold left click', 'charge the claws: a harder swipe and a short lunge on release'],
       ['Right click|or|G', 'tail: slow; W stab, A or D sweep, else lash'],
       ['Hold right click|or|G', 'hold to charge range, arc and damage. Release to strike.'],
       ['Right click|or|G|twice', 'release to spin or leap and strike'],

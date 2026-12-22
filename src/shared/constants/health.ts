@@ -51,14 +51,39 @@ export const BLOW = {
   CROSS: 1,
   HOOK: 2,
   LUNGE: 3,
-  /** The xeno's (kit.ts): a swipe of the left claws, then of the right, while FIRE goes on. */
+  /** The xeno's (kit.ts): a swipe of the left claws, then of the right, a click each. */
   CLAW_L: 4,
   CLAW_R: 5,
 } as const;
 /** A swipe of the claws: XENO_CLAW health (the user, 2026-11-16: they hurt; then 4 was too much). */
 export const XENO_CLAW = 2;
+/**
+ * The claws' charge (the user, 2026-12-22): one click is one swipe, and FIRE held keeps the swipe at
+ * the top of its wind-up (CLAW's `hold`) and charges it as the tail's (HEAVY_TAP, HEAVY_MAX). Let go
+ * at a full charge it takes XENO_CLAW_FULL health, XENO_CLAW before a charge, between with it.
+ */
+export const XENO_CLAW_FULL = 5;
+/**
+ * The charged swipe's own timer from its release (the user, 2026-12-22): its ticks, its strike's,
+ * and how many metres further than a click's it reaches. The arc is the click's.
+ */
+export const CLAW_HEAVY = { ticks: 22, strike: 4, far: 0.4 };
+/**
+ * The speed a full charge's release throws it forward at, m/s (the user, 2026-12-22: a short bound),
+ * from the ground only; the floor's FRICTION stops it over about 1.2 m. The square of the speed goes
+ * as the charge, so the distance does. Under its sprint (11.25 m/s): a run adds CLAW_SURGE instead.
+ */
+export const CLAW_LUNGE = 10.8;
+/**
+ * The bound on the run (the user, 2026-12-22: it pushes at a full sprint too): from half a charge up
+ * the release adds to its speed ahead, `half` of its sprint there to `full` at a full charge (1.35
+ * times its sprint, 15.2 m/s; its dash is 22.4), nothing under half. The speed holds for `hold` ticks
+ * from the release, then comes down to the sprint's by the end of the swing (CLAW_HEAVY). Off the
+ * floor, or cut short by the next swipe, it is the sprint's at once: a jump carries none of it.
+ */
+export const CLAW_SURGE = { half: 0.1, full: 0.35, hold: 16 };
 // Quicker and wider since the user, 2026-11-28 (16 ticks, strike at 5, 1.8 m, 0.7 rad before): swipes missed.
-const CLAW = { ticks: 14, strike: 5, reach: 2.4, arc: 1, hp: XENO_CLAW, hold: -1, knock: 0 };
+const CLAW = { ticks: 14, strike: 5, reach: 2.4, arc: 1, hp: XENO_CLAW, hold: 3, knock: 0 };
 export const PUNCHES = [
   PUNCH,
   PUNCH,

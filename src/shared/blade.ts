@@ -18,7 +18,15 @@ import {
 } from './constants/blade';
 import { NADE } from './constants/guns';
 import { PLAYER_R } from './constants/core';
-import { TAIL_FAR, TAIL_FAST, TAIL_HP, TAILS } from './constants/health';
+import {
+  BLOW,
+  CLAW_HEAVY,
+  TAIL_FAR,
+  TAIL_FAST,
+  TAIL_HP,
+  TAILS,
+  XENO_CLAW_FULL,
+} from './constants/health';
 import { forward, heightOf } from './physics';
 import { girthOf, tallOf } from './survival/crawler/body';
 import { CUT, KEY, LIMB, MODE, SPECIAL_CUT } from './types';
@@ -78,15 +86,24 @@ export const cutOf = (keys: number, thrust = true): number => {
         : CUT.SLASH;
 };
 
+/** Whether the last blow of the xeno `p` is its claws' (BLOW), not its tail's: whose its `charge` is. */
+export const clawing = (p: Pick<PlayerState, 'cut'>): boolean =>
+  p.cut === BLOW.CLAW_L || p.cut === BLOW.CLAW_R;
+
 /**
  * The swing `p` is in, its numbers as CUTS has them (`table`; the xeno's is TAILS): the cut's
  * own, or, for a heavy release (`heavy`), the rest of it from the top of its wind-up, HEAVY times as
  * slow, with its own timer from there, and harder and wider. The tail's (TAILS) is fast and long
- * instead: TAIL_FAST times its time, TAIL_FAR metres further.
+ * instead: TAIL_FAST times its time, TAIL_FAR metres further; the claws' has numbers of its own
+ * (CLAW_HEAVY).
  */
 export const swingOf = (p: Pick<PlayerState, 'cut' | 'heavy'>, table: typeof CUTS = CUTS) => {
   const c = table[p.cut ?? 0];
   const tail = table === TAILS;
+  if (p.heavy && tail && clawing(p)) {
+    const { ticks, strike: at, far } = CLAW_HEAVY;
+    return { ...c, ticks, strike: at, reach: c.reach + far };
+  }
   const k = tail ? TAIL_FAST : HEAVY;
   return p.heavy
     ? {
@@ -101,17 +118,14 @@ export const swingOf = (p: Pick<PlayerState, 'cut' | 'heavy'>, table: typeof CUT
 };
 
 /**
- * The health a xeno's swing `p` takes: its base damage on a tap, and for a tail strike
- * up to TAIL_HP[1] on a full charge (`charge`
- * stays through the release, gun.ts).
+ * The health a xeno's swing `p` takes: its base damage on a tap, and up to TAIL_HP[1] for a tail
+ * strike, XENO_CLAW_FULL for a swipe, on a full charge (`charge` stays through the release,
+ * gun/swing.ts).
  */
 export const sting = (p: Pick<PlayerState, 'cut' | 'heavy' | 'charge'>): number => {
   const c = TAILS[p.cut ?? 0]!;
-  if (c.hold < 0) {
-    return c.hp;
-  }
   const k = p.heavy ? Math.min(p.charge ?? 0, HEAVY_MAX) / HEAVY_MAX : 0;
-  return c.hp + Math.round((TAIL_HP[1] - c.hp) * k);
+  return c.hp + Math.round(((clawing(p) ? XENO_CLAW_FULL : TAIL_HP[1]) - c.hp) * k);
 };
 
 /**

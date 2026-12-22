@@ -53,7 +53,7 @@ export const swung = (a?: Blade, b?: Blade, xeno = false): number => {
   if (!a || !b || !(b.swing ?? 0)) {
     return -1;
   }
-  // The xeno's tail whips at its release, not at the press that coils it (the user,
+  // The xeno's tail whips, and its claws swish, at the release, not at the press that coils it (the user,
   // 2026-11-23: a first blow was heard before the charge): a tap let go strikes from the top.
   const coiled = (s: Blade) => !!s.charge && !s.heavy;
   if (xeno && coiled(b)) {

@@ -1046,7 +1046,9 @@ same, a hand on his head, a punch down on it on the last tick), the gun put away
 meanwhile; his head bursts (`LIMB.BURST`, drawn as `EATEN` with a burst of
 blood), no sparks. Its swings read `TAILS` by `cut` (`beast()` in
 `gun/melee.ts`, `swingOf(p, TAILS)`): FIRE swipes the claws left then right
-(`BLOW.CLAW_L`, `CLAW_R`: `XENO_CLAW` 2 each, never a stun); the tail fights as
+(`BLOW.CLAW_L`, `CLAW_R`: `XENO_CLAW` 2 each, never a stun), one a click, and
+held charges the swipe (`gun/swing.ts`, `CLAW_HEAVY`, `XENO_CLAW_FULL` 5; `cut`
+tells whose the `charge` is, `clawing()` in `blade.ts`); the tail fights as
 the katana (the user, 2026-11-16): the right button or G is `KEY.BLADE` held
 (`Controls.beast`; the user, 2026-11-17: G held charges, the strike only on its
 release; a second press of either within `DOUBLE_CLICK_MS` is the special), its

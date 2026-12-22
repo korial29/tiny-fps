@@ -1,4 +1,4 @@
-import { swingOf } from '../../shared/blade';
+import { clawing, swingOf } from '../../shared/blade';
 import { HEAVY_TAP } from '../../shared/constants/blade';
 import { STING, TAILS } from '../../shared/constants/health';
 import { TAU } from '../../shared/physics';
@@ -64,8 +64,8 @@ export const lashOf = (
 ): Lash => {
   const c = p.cut ?? 0;
   const k = TAILS[c];
-  // None but the tail's: its claws are those under the specials with no hold.
-  if (!p.swing || p.down || k.hold < 0) {
+  // None but the tail's: not its claws'.
+  if (!p.swing || p.down || clawing(p)) {
     return HOOKED;
   }
   // A heavy release runs on its own timer from the top of the wind-up.

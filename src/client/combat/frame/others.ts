@@ -1,7 +1,7 @@
 // Each other player's frame: his shots, cries, charge and dash, cuts, blows and weapons, from what he was.
 import { bombIn, hookIn } from '../../ninja/wind';
 import { CHARGE_MAX, CHARGE_TAP } from '../../../shared/constants/guns';
-import { strike } from '../../../shared/blade';
+import { clawing, strike } from '../../../shared/blade';
 import { powerOf } from '../../../shared/gun';
 import { reaping } from '../../../shared/ninja/hook';
 import { eyeHeight } from '../../../shared/physics';
@@ -83,7 +83,7 @@ const lifeAndCharge = (s: CombatState, p: PlayerState, at: Vec3, hot: { p: Vec3;
   // Another xeno: a hiss as its tail charges, a shriek as it dashes (its timer went up).
   const charged = s.charges.get(p.id);
   if (charged !== undefined && beast(p.id) && !p.down) {
-    if (!charged && (p.charge ?? 0) > 0) {
+    if (!charged && !clawing(p) && (p.charge ?? 0) > 0) {
       audio.play(SOUND.XENO_HISS, at, -4.4, rate());
     }
     if (p.dash > (s.dashed.get(p.id) ?? Infinity)) {

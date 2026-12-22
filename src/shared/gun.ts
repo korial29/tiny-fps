@@ -31,17 +31,8 @@ import {
 } from './constants/guns';
 import { FFA } from './deathmatch';
 import { FLAK_LOAD, FLAK_RELOAD } from './flak/constants';
-import { CUTS, HEAVY_MAX, HEAVY_TAP, LOCK_CALM, LOCK_REST, LOCK_TICKS } from './constants/blade';
-import {
-  EXEC,
-  GLORY_DASH,
-  GLORY_TICKS,
-  BLOW,
-  PUNCHES,
-  TAILS,
-  TAIL_LEAP,
-  STING,
-} from './constants/health';
+import { CUTS, LOCK_CALM, LOCK_REST, LOCK_TICKS } from './constants/blade';
+import { EXEC, GLORY_DASH, GLORY_TICKS, BLOW, PUNCHES, TAILS } from './constants/health';
 import { KITS } from './kit';
 import type { Kit } from './kit';
 import { ARROW, BOMB_RELOAD, NOCK_TICKS, SHURIKEN_HAND, SHURIKEN_RELOAD } from './ninja/constants';
@@ -64,6 +55,7 @@ import { pulse } from './repeater/trigger';
 import { feed, unload, wait } from './rocket/trigger';
 import { restock } from './gun/racks';
 import { holstered, stowOn } from './gun/stow';
+import { wind } from './gun/swing';
 
 export { drawOf, felled, powerOf, within } from './gun/maths';
 
@@ -243,56 +235,8 @@ const act = (
     unload(p);
     return STRIKE.NONE;
   }
-  // The katana's swing runs down, but stays at the top of a cut's wind-up while FIRE is held there:
-  // a charge. Let go after HEAVY_TAP, the rest of the cut is the heavy release, its own timer; busy
-  // hands or the end of the match drop the charge and the cut goes on.
-  // The xeno's tail strikes as the katana cuts, from its own table, and charges on the right
-  // button (KEY.BLADE) where the katana does on FIRE; its claws never hold.
-  const table = kit.xeno ? TAILS : CUTS;
-  const { ticks, hold } = table[p.cut ?? 0];
-  const top = !!p.swing && !p.heavy && ticks - p.swing === hold;
-  const free = armed && !busy;
-  const holding = !!(i.keys & (kit.xeno ? KEY.BLADE : KEY.FIRE));
-  if (kit.xeno && top && !free) {
-    [p.swing, p.charge] = [0, 0];
-  } else if (top && free && holding && (p.wield || kit.xeno)) {
-    p.charge = Math.min((p.charge ?? 0) + 1, HEAVY_MAX);
-  } else if (top && free && (p.charge ?? 0) >= HEAVY_TAP) {
-    // The tail's release keeps its charge to its end: how hard it strikes (sting()).
-    [p.heavy, p.charge] = [true, kit.xeno ? p.charge : 0];
-    p.swing = swingOf(p, table).ticks;
-  } else if (kit.xeno && top && free && !holding && (p.charge ?? 0) > 0) {
-    // A short tap strikes at once from where it is poised (the user, 2026-11-23: one quick blow,
-    // not the wind-up over again); while held, the tail stays coiled.
-    p.charge = 0;
-    p.swing = ticks - hold - 1;
-  } else {
-    // The xeno's charge is its tail's alone, held at the top or let go: anywhere else it is gone.
-    p.charge = top || (kit.xeno && !p.heavy) ? 0 : p.charge;
-    // A hastier class runs the swing down faster, but stops on the tick of the wind-up's top and of
-    // the strike (the cut's, or the punch's), so neither is skipped.
-    const s = p.swing ?? 0;
-    const c = swingOf(p, table);
-    const blow = PUNCHES[p.cut ?? 0] ?? PUNCHES[0];
-    const stop = (v: number) =>
-      v == s - 1 &&
-      (v == c.ticks - c.strike || v == blow.ticks - blow.strike || (!p.heavy && v == ticks - hold));
-    p.swing = Math.max(0, kit.haste > 1 && stop(s - 1) ? s - 1 : s - kit.haste);
-    p.heavy = !!p.swing && !!p.heavy;
-    p.charge = kit.xeno && !p.heavy ? 0 : p.charge;
-  }
-  if (
-    kit.xeno &&
-    top &&
-    free &&
-    !holding &&
-    p.heavy &&
-    p.cut === STING.LEAP &&
-    p.mode === MODE.GROUND
-  ) {
-    p.vy = TAIL_LEAP;
-    p.ev |= EV.JUMP;
-  }
+  // The swing runs down, or waits at the top of its wind-up while it charges (gun/swing.ts).
+  const top = wind(p, i, kit, armed && !busy);
   // The battery holds no more than the player carries, and nothing without the gun: a shot never
   // spends more than he has.
   p.mag = Math.min(p.mag ?? 0, Math.max(p.ammo, 0));
@@ -428,7 +372,7 @@ const act = (
     return STRIKE.CUT;
   }
   if (kit.xeno) {
-    beast(p, i, fresh, busy);
+    beast(p, i, fresh, busy, kit);
     return STRIKE.NONE;
   }
   // The ninja's shuriken, kusarigama, bombs and smoke bombs are wound up, then thrown.

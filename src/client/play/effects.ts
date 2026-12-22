@@ -1,5 +1,6 @@
 // Camera feel, fed each frame: field of view, eye height, roll and speed lines. No DOM, times in
 // seconds, unit-tested. It only moves what is drawn: the inputs sent keep the real eye and angles.
+import { HEAVY_MAX } from '../../shared/constants/blade';
 import { BLOW } from '../../shared/constants/health';
 import {
   DASH_COOLDOWN,
@@ -221,6 +222,12 @@ const KNOCKED = [-1.4, 1.8, 1.6];
  * it. The look's pitch is left alone: the crosshair stays on the aim.
  */
 const CLAW = [-0.55, 1.1];
+/**
+ * The claws' charge (the user, 2026-12-22: "légère bascule de buste"): the drawn view tilts toward the
+ * striking side (radians, 1.7 degrees) and dips (metres) as it fills, from its tick on, eased at the
+ * rate (1 / s); let go, it rights itself through CLAW's kick. Never the look: the crosshair stays.
+ */
+const COCKED = { roll: 0.03, dip: 0.012, from: 9, rate: 7 };
 /** A throw: the eye's speed and the roll's, of each step of the wind-up and as it goes. */
 const HEAVE = [
   [-0.07, 0.11],
@@ -248,6 +255,7 @@ const spring = (s: Spring, dt: number) => {
 export const createEffects = (): Effects => {
   let amt = 0;
   let lean = 0;
+  let cocked = 0;
   /** The wall-run's roll and its speed (LEAN_SPRING), and how much the steps on a wall bob. */
   const wl = [0, 0];
   let onWall = 0;
@@ -564,6 +572,11 @@ export const createEffects = (): Effects => {
       const side = me ? wall[0] * Math.cos(me.yaw) - wall[1] * Math.sin(me.yaw) : 0;
       const strafe = +!!(keys & KEY.RIGHT) - +!!(keys & KEY.LEFT);
       lean += (strafe * STRAFE + (me?.mode === MODE.SLIDE ? TILT : 0) - lean) * ease(8);
+      const claw = me?.cut === BLOW.CLAW_R ? 1 : me?.cut === BLOW.CLAW_L ? -1 : 0;
+      const held = me?.swing && !me.heavy && !me.blade ? (me.charge ?? 0) : 0;
+      cocked +=
+        (claw * smooth(clamp((held - COCKED.from) / HEAVY_MAX)) - cocked) * ease(COCKED.rate);
+      fx.dy -= COCKED.dip * Math.abs(cocked);
       const [w, z] = LEAN_SPRING;
       const n = Math.ceil(dt * 120);
       for (let i = 0; i < n; i++) {
@@ -572,6 +585,7 @@ export const createEffects = (): Effects => {
       }
       fx.roll =
         lean +
+        COCKED.roll * cocked +
         wl[0] +
         Math.sin(fx.stride * Math.PI) * (SWAY * amt + WALL_SWAY * onWall) +
         r[0] +

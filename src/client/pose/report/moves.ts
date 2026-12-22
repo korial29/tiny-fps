@@ -4,10 +4,13 @@ import { RUN_SPEED } from '../../../shared/constants/core';
 import { SPRINT_SPEED } from '../../../shared/constants/movement';
 import { HEAT_MAX } from '../../../shared/constants/guns';
 import { BLOW, PUNCHES } from '../../../shared/constants/health';
+import { step as arm } from '../../../shared/gun';
+import { KITS, ROLE } from '../../../shared/kit';
 import { stumble } from '../../../shared/physics';
 import { KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import type { BargeLane } from '../../../shared/assault/types';
+import { yard } from './yard';
 
 const { FORWARD, BACK, RIGHT, JUMP, SPRINT, CROUCH } = KEY;
 
@@ -70,6 +73,25 @@ const shooting = (k: number, p: PlayerState): void => {
     p.shots++;
   }
 };
+
+/**
+ * The xeno's whole step by the real rules (shared/gun.ts, which moves it too) in place of the physics
+ * alone: `keys` held, and FIRE through each of `spans` (ticks). Played on a copy of its own from the
+ * first tick, which the player drawn follows.
+ */
+const pressing = (keys: number, ...spans: [number, number][]) => {
+  let own: PlayerState | undefined;
+  return (k: number, p: PlayerState): void => {
+    if (!k || !own) {
+      own = { ...p };
+      return;
+    }
+    const fire = spans.some(([a, b]) => k >= a && k < b) ? KEY.FIRE : 0;
+    arm(own, { seq: 0, keys: keys | fire, yaw: p.yaw, pitch: 0 }, yard, 0, true, [], XENO_KIT);
+    Object.assign(p, own);
+  };
+};
+const XENO_KIT = KITS[ROLE.XENO];
 
 /** Every move, by the name the command line takes. */
 export const MOVES: Record<string, Move> = {
@@ -201,7 +223,49 @@ export const MOVES: Record<string, Move> = {
       }
     },
   },
+  // The xeno's charged swipes (the user, 2026-12-22; xeno/swipe/charge/), standing: the left claws
+  // past a full charge, let go, then the right; a tap, then half a charge right and left; and the
+  // full ones on the run and out of a sprint, which rears it up off its forepaws.
+  clawcharge: {
+    secs: 4.3,
+    at: [0, 0, 40],
+    yaw: NORTH,
+    speed: 0,
+    keys: hold(0),
+    host: pressing(0, [20, 94], [142, 212]),
+  },
+  clawhalf: {
+    secs: 3.2,
+    at: [0, 0, 40],
+    yaw: NORTH,
+    speed: 0,
+    keys: hold(0),
+    host: pressing(0, [15, 21], [48, 82], [115, 149]),
+  },
+  clawrun: {
+    secs: 3.6,
+    at: [-20, 0, 40],
+    yaw: EAST,
+    speed: RUN_SPEED,
+    keys: hold(FORWARD),
+    host: pressing(FORWARD, [20, 90], [118, 184]),
+  },
+  clawsprint: {
+    secs: 2.4,
+    at: [-20, 0, 40],
+    yaw: EAST,
+    speed: SPRINT_SPEED,
+    keys: hold(FORWARD | SPRINT),
+    host: pressing(FORWARD | SPRINT, [20, 90]),
+  },
 };
 
 /** Moves only some roles have: the claws are the xeno's alone. */
-export const ONLY: Record<string, string[]> = { claw: ['xeno'], throne: ['dictator'] };
+export const ONLY: Record<string, string[]> = {
+  clawcharge: ['xeno'],
+  clawhalf: ['xeno'],
+  clawrun: ['xeno'],
+  clawsprint: ['xeno'],
+  claw: ['xeno'],
+  throne: ['dictator'],
+};

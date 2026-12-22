@@ -1,9 +1,16 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { BLOW, PUNCHES } from '../../../shared/constants/health';
+import { BLOW, CLAW_HEAVY, PUNCHES } from '../../../shared/constants/health';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { load, replay } from '../../pose/report/run';
 import { JOINT as J } from '../../rig';
 import type { Vec3 } from '../../mesh';
+import { XENO, at, pit } from '../../../../test/xeno';
+import { step } from '../../../shared/gun';
+import { KEY } from '../../../shared/types';
+import type { PlayerState } from '../../../shared/types';
+import { HOOKED } from '../data/tail';
+import { lashOf } from '../tail';
+import { createSwiping, swipeOn } from './swipe';
 import { rakeAt } from './view';
 import { RAKE_BACK, RAKE_RISE, RAKE_STRIKE } from './data';
 
@@ -78,5 +85,27 @@ describe('the xeno swipes as a predator, not a boxer', () => {
       expect(speed(RAKE_RISE + 0.005)).toBeGreaterThan(0.5 * peak);
       expect(Math.max(speed(0.2), speed(0.22))).toBeGreaterThan(3 * speed(RAKE_STRIKE + 0.04));
     }
+  });
+});
+
+describe('the play head through a charge (the user, 2026-12-22)', () => {
+  it('waits at the top of the wind-up while held, then plays one strike, never back nor restarted', () => {
+    const p = { ...at(0, 0), cut: BLOW.CLAW_R } as PlayerState;
+    const s = createSwiping();
+    const seen: { t: number; heavy: boolean; left: number }[] = [];
+    for (let k = 0; k < 110; k++) {
+      step(p, { seq: 0, keys: k < 70 ? KEY.FIRE : 0, yaw: 0, pitch: 0 }, pit, 0, true, [], XENO);
+      swipeOn(s, p, 1 / TICK_HZ);
+      seen.push({ t: s.t, heavy: !!p.heavy, left: p.swing! });
+      expect(lashOf(p)).toBe(HOOKED);
+    }
+    seen.slice(1).forEach(({ t }, k) => expect(t).toBeGreaterThanOrEqual(seen[k].t));
+    const { strike, hold, ticks } = PUNCHES[BLOW.CLAW_L];
+    expect(seen[60].t).toBeLessThanOrEqual((hold + 1) / TICK_HZ);
+    // The clip's strike on the host's, a tick ahead at most.
+    const hit = seen.find(e => e.heavy && CLAW_HEAVY.ticks - e.left === CLAW_HEAVY.strike)!;
+    expect(hit.t).toBeGreaterThanOrEqual(strike / TICK_HZ - 1e-9);
+    expect(hit.t).toBeLessThanOrEqual((strike + 1) / TICK_HZ + 1e-9);
+    expect(seen.filter(e => e.heavy).at(-1)!.t).toBeLessThanOrEqual((ticks + 1) / TICK_HZ);
   });
 });

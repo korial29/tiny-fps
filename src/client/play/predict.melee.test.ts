@@ -2,6 +2,7 @@
 // course with fire held. The harness is test/arms.ts.
 import { describe, expect, it } from 'vitest';
 import { DOWN_TICKS } from '../../shared/constants/guns';
+import { HEAVY_MAX } from '../../shared/constants/blade';
 import { BLOW, STING } from '../../shared/constants/health';
 import { STRIKE, step } from '../../shared/gun';
 import { ROOFTOPS } from '../../shared/map';
@@ -9,7 +10,7 @@ import { spawn } from '../../shared/physics';
 import { onWire } from '../../shared/protocol/input';
 import { ROLE, kitOf } from '../../shared/kit';
 import { EV, KEY, MODE } from '../../shared/types';
-import type { Input } from '../../shared/types';
+import type { Input, PlayerState } from '../../shared/types';
 import { world, LAGS, race, COURSE, MOMENTS, fence } from '../../../test/arms';
 
 describe('prediction against the room', () => {
@@ -118,6 +119,94 @@ describe('prediction against the room', () => {
     for (const [name, lag] of LAGS) {
       const r = race(lag, steps, 0, [], [], true, { role: ROLE.XENO });
       expect([r.worst, r.end, r.final, r.differing], `${name} lag`).toEqual([0, 0, 0, []]);
+    }
+  }, 60_000);
+
+  it('agrees with the host exactly on the claws’ charge: taps, charged swipes and their bounds, on the ground and off it, under every lag', () => {
+    const steps: Omit<Input, 'seq'>[] = [];
+    // FIRE held this many steps then let go, the tail's button in some, on the move or not.
+    const holds = [3, 6, 20, 35, 70, 90];
+    const ways = [0, KEY.FORWARD, KEY.BACK, KEY.LEFT, KEY.FORWARD | KEY.JUMP, 0];
+    for (let n = 0; n < 24; n++) {
+      const held = holds[n % holds.length];
+      const way = ways[(n + Math.floor(n / 6)) % ways.length];
+      for (let k = 0; k < held + 30; k++) {
+        steps.push({
+          keys:
+            (k > held - 4 ? way : 0) |
+            (k < held ? KEY.FIRE : 0) |
+            (n % 5 === 3 && k > 10 && k < 40 ? KEY.BLADE : 0),
+          yaw: (n * 1.7 + k * 0.004) % 6.2832,
+          pitch: 0,
+        });
+      }
+    }
+    // The guard: it charged to the top, let go and bounded, stepped with no network.
+    const p = spawn(0, world, 0);
+    let [bounds, full] = [0, 0];
+    steps.forEach((i, k) => {
+      const was = { heavy: p.heavy, speed: Math.hypot(p.vx, p.vz) };
+      step(p, onWire({ ...i, seq: k }), world, 0, true, [], kitOf(ROLE.XENO, ROOFTOPS));
+      const loosed = !was.heavy && !!p.heavy && (p.cut === BLOW.CLAW_L || p.cut === BLOW.CLAW_R);
+      full += +(loosed && p.charge === HEAVY_MAX);
+      bounds += +(loosed && Math.hypot(p.vx, p.vz) > was.speed + 2);
+    });
+    expect(full).toBeGreaterThan(4);
+    expect(bounds).toBeGreaterThan(5);
+    for (const [name, lag] of LAGS) {
+      const r = race(lag, steps, 0, [], [], true, { role: ROLE.XENO });
+      expect([r.worst, r.end, r.final, r.differing], `${name} lag`).toEqual([0, 0, 0, []]);
+    }
+  }, 60_000);
+
+  it('agrees with the host exactly on the claws’ bound at a sprint: on the roof, into a wall and off its edges, under every lag', () => {
+    const kit = kitOf(ROLE.XENO, ROOFTOPS);
+    const run = KEY.FORWARD | KEY.SPRINT;
+    // Round the start roof and off it, its charges let go on the way, some with a jump.
+    const about: Omit<Input, 'seq'>[] = [];
+    for (let n = 0; n < 40; n++) {
+      const held = [63, 40, 80][n % 3];
+      for (let k = 0; k < held + 26; k++) {
+        const jump = n % 7 === 5 && k === held + 6;
+        about.push({
+          keys: run | (k < held ? KEY.FIRE : 0) | (jump ? KEY.JUMP : 0),
+          yaw: (n * 1.9 + k * 0.002) % 6.2832,
+          pitch: 0,
+        });
+      }
+    }
+    // From the roof's middle straight at the wall north of it, met on step 93 at a plain sprint: let
+    // go a few steps before it.
+    const wall = [70, 82, 87].map(held =>
+      Array.from({ length: 130 }, (_, k) => ({
+        keys: run | (k < held ? KEY.FIRE : 0),
+        yaw: 0,
+        pitch: 0,
+      })),
+    );
+    const arm = { x: 14, y: 10, z: 52 };
+    /** The guard, stepped with no network: how many bounds past the sprint's speed a wall and an edge end. */
+    const ends = (steps: Omit<Input, 'seq'>[], from: Partial<PlayerState>) => {
+      const p = Object.assign(spawn(0, world, 0), from);
+      let [walls, edges] = [0, 0];
+      steps.forEach((i, k) => {
+        const fast = p.mode === MODE.GROUND && Math.hypot(p.vx, p.vz) > kit.sprint + 0.5;
+        step(p, onWire({ ...i, seq: k }), world, 0, true, [], kit);
+        walls += +(fast && p.mode === MODE.CLING);
+        edges += +(fast && p.mode === MODE.AIR && !(p.ev & EV.JUMP));
+      });
+      return [walls, edges];
+    };
+    expect(ends(about, {})[1]).toBeGreaterThan(1);
+    expect(wall.map(w => ends(w, arm)[0])).toEqual([1, 1, 1]);
+    for (const [name, lag] of LAGS) {
+      for (const [steps, from] of [
+        [about, undefined] as const,
+        ...wall.map(w => [w, arm] as const),
+      ]) {
+        const r = race(lag, steps, 0, [], [], true, { role: ROLE.XENO, arm: from });
+        expect([r.worst, r.end, r.final, r.differing], `${name} lag`).toEqual([0, 0, 0, []]);
+      }
     }
   }, 60_000);
 

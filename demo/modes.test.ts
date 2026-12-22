@@ -41,10 +41,9 @@ describe('mode names', () => {
 });
 
 describe('tactics on the title page', () => {
-  it('has a card of its own, its word in place of a picture until one is drawn', () => {
+  it('has a card of its own', () => {
     const card = MODES.find(m => m.key == 'tactics')!;
     expect(card.name).toBe('Tactics');
-    expect(card.picture).toBeUndefined();
     expect(card.rules.join(' ')).toMatch(
       /two flanks that land your drops and show the enemy near them, and a generator/,
     );
@@ -63,6 +62,14 @@ describe('tactics on the title page', () => {
       expect(landingOn('tactics', map)).toBe('tactics');
       expect(askedMode('tactics', map)).toBe('tactics');
     }
+  });
+});
+
+describe('the cards', () => {
+  it("have a picture each, none shared (the landing borrowed the flag's)", () => {
+    const pictures = MODES.map(m => m.picture);
+    expect(pictures).not.toContain(undefined);
+    expect(new Set(pictures).size).toBe(MODES.length);
   });
 });
 

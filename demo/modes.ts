@@ -1,12 +1,12 @@
-// The first screen of the title page (the user, 2026-11-30): the game modes as large cards, each a
-// pixel-art picture, what the mode is in a few lines and a short story under it. Picking one goes
-// on to the maps.
+// The title page's game modes (the user, 2026-11-30), every card in sight at once: a card is a
+// pixel-art picture and a name alone, and the rules, facts and story of the one pointed at show in
+// a panel under them (the user, 2026-12-22). Picking one goes on to the maps.
 import { DEATHMATCH_TIME, FRAG_LIMIT } from '../src/shared/deathmatch';
 import { modeOn } from '../src/client/catalog';
 import { MODES as MODE_KEYS, defaultModeOn, modeOf } from '../src/shared/mode';
 import type { GameMode } from '../src/shared/mode';
 import { paint } from './art';
-import { ART_H, ART_W, CTF, DEATHMATCH, SURVIVAL } from './mode-art';
+import { ART_H, ART_W, CTF, DEATHMATCH, LANDING, SURVIVAL, TACTICS } from './mode-art';
 import type { ModePicture } from './mode-art';
 
 /** A game mode as its card tells it; `key` is `Rules.mode`. */
@@ -98,8 +98,7 @@ export const MODES: Mode[] = [
       'ranking say yours.',
     picture: DEATHMATCH,
   },
-  // The landing: Landfall's own mode (the user, 2026-12-19: "Landfall partout"). Its picture is the
-  // capture the flag's for now; a hand-drawn one is open (the pixel artist's).
+  // The landing: Landfall's own mode (the user, 2026-12-19: "Landfall partout").
   {
     key: 'assault',
     tag: 'LND',
@@ -114,10 +113,10 @@ export const MODES: Mode[] = [
     lore:
       'The tide is the only road in. Behind the wire, two bunkers and a hill that has not yet been ' +
       'taken. The barges drop their ramps at dawn.',
-    picture: CTF,
+    picture: LANDING,
   },
   // Tactics (the user, 2026-12-21): the conquest's offensive as a Battle of its own, and commander
-  // against commander in Multiplayer since 2026-12-21. No picture yet: the pixel artist draws it.
+  // against commander in Multiplayer since 2026-12-21.
   {
     key: 'tactics',
     tag: 'TAC',
@@ -132,32 +131,69 @@ export const MODES: Mode[] = [
     lore:
       'The front has no lines left, only three sites worth holding. Your squads drop where you send ' +
       'them, and the one you lead in person is the one that must not fall.',
+    picture: TACTICS,
   },
 ];
 
-/** The card of each mode, appended to `root`; `pick` runs with the mode's key on a click. */
-export const modeCards = (root: HTMLElement, pick: (key: string) => void) =>
-  MODES.map(mode => {
+/**
+ * The card of each mode and the panel that tells the one pointed at, appended to `root`; `pick` runs
+ * with the mode's key on a click. Without a hover (a phone) the first tap tells, the next one picks.
+ * Returns what shows a mode's panel by its key; a mode with no card shows the first one's.
+ */
+export const modeCards = (root: HTMLElement, pick: (key: string) => void) => {
+  const row = document.createElement('div');
+  row.className = 'mode-row';
+  const panel = document.createElement('div');
+  panel.className = 'mode-info';
+  let shown = '';
+  const pairs = MODES.map(mode => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'mode-card';
     card.dataset.game = mode.key;
+    card.setAttribute('aria-describedby', `mode-${mode.key}`);
     card.innerHTML =
       (mode.picture
         ? `<span class="art"><canvas width="${ART_W}" height="${ART_H}"></canvas><b>${mode.tag}</b></span>`
         : `<span class="art text"><span class="pic"><i>${mode.name.toUpperCase()}</i></span><b>${mode.tag}</b></span>`) +
-      `<span class="body"><strong>${mode.name}</strong><em>${mode.pitch}</em>` +
-      `<span class="facts">${mode.facts.map(f => `<span>${f}</span>`).join('')}</span>` +
-      `<span class="rules">${mode.rules.map(r => `<span>${r}</span>`).join('')}</span>` +
-      `<span class="lore"><small>Story</small>${mode.lore}</span>` +
-      `<span class="cta">Choose ${mode.name.toLowerCase()} →</span></span>`;
+      `<span class="body"><strong>${mode.name}</strong></span>`;
     if (mode.picture) {
       paint(card.querySelector('canvas')!.getContext('2d')!, mode.picture);
     }
-    card.addEventListener('click', () => pick(mode.key));
-    root.append(card);
-    return card;
+    // Every mode's text lies in the same cell, so the panel keeps the tallest one's height.
+    const info = document.createElement('div');
+    info.id = `mode-${mode.key}`;
+    info.innerHTML =
+      `<div><em>${mode.pitch}</em>` +
+      `<span class="facts">${mode.facts.map(f => `<span>${f}</span>`).join('')}</span>` +
+      `<span class="rules">${mode.rules.map(r => `<span>${r}</span>`).join('')}</span></div>` +
+      `<span class="lore"><small>Story</small>${mode.lore}</span>` +
+      `<button type="button" class="choose">Choose ${mode.name.toLowerCase()} →</button>`;
+    info.querySelector('button')!.addEventListener('click', () => pick(mode.key));
+    card.addEventListener('pointerenter', e => e.pointerType == 'mouse' && show(mode.key));
+    card.addEventListener('click', e => {
+      const told = shown == mode.key;
+      show(mode.key);
+      // detail is 0 for a key press, which has shown the panel on focus.
+      if (told || e.detail == 0 || !matchMedia('(hover: none)').matches) {
+        pick(mode.key);
+      }
+    });
+    card.addEventListener('focus', () => card.matches(':focus-visible') && show(mode.key));
+    row.append(card);
+    panel.append(info);
+    return { key: mode.key as string, card, info };
   });
+  const show = (key: string) => {
+    shown = pairs.some(p => p.key == key) ? key : pairs[0].key;
+    for (const p of pairs) {
+      p.card.classList.toggle('on', p.key == shown);
+      p.info.classList.toggle('on', p.key == shown);
+    }
+  };
+  root.append(row, panel);
+  return show;
+};
 
 /** `mode` as the map plays it: the landing off Landfall is capture the flag, every other mode stays. */
 export const landingOn = (mode: string, map: string): GameMode =>

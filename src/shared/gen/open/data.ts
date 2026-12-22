@@ -19,6 +19,8 @@ export const RAMP_L = 15;
 export const [STEP, TREAD] = [0.15, 0.75];
 /** The parapets: thick, and high over the floor behind them. */
 export const [WALL_T, WALL_H] = [0.5, 1];
+/** The parapets' foot under the floor, hidden in the slab. */
+export const FOOT = 0.4;
 
 /** The gardens laid on what is left of the ground, walked on: how many a side, their sides, the tries. */
 export const GARDENS: Range = [4, 6];
@@ -51,6 +53,19 @@ export const CLUMP_GAP = 6;
 export const CLUMPS: Range = [44, 56];
 export const CLUMP_TRIES = 1500;
 export const MIDDLE_SHARE = 0.6;
+
+/** Round a flag, for red (its back toward +z): the spawns' rows (z), their places across, the racks' row and places. */
+export const SPAWN_ROWS = [9.5, 13];
+export const SPAWN_X = [-12.25, -8.75, -5.25, -1.75, 1.75, 5.25, 8.75, 12.25];
+export const RACK_Z = 5;
+export const RACK_X = { rack: -3, blade: 3, rail: -7, rifle: 7, flak: -11, rocket: 11 } as const;
+
+/** Pick-ups a side, metres between any two, and the clear floor round one. */
+export const [PACKS, AMMO, CELLS, VESTS] = [5, 4, 1, 1];
+export const [ITEM_GAP, ITEM_CLEAR] = [14, 2];
+
+/** The wall in the team's colour behind its spawns: half its width, its height, thick. */
+export const [BANNER, BANNER_H, BANNER_T] = [13, 3.2, 0.6];
 
 // ---- What the validator asks (check.ts).
 

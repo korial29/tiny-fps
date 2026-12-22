@@ -4,65 +4,38 @@
 import { BASE, BLUE, RED } from '../../../highline/constants';
 import { HIGHLINE } from '../../../map';
 import { TEX } from '../../../types';
-import type { Brush, Spawn, TeamDef, WorldDef } from '../../../world';
+import type { Brush, WorldDef } from '../../../world';
 import { PALETTES } from '../../highline/data';
 import type { Palette } from '../../highline/data';
 import type { Draw } from '../../random';
-import { BASE_IN, TREAD, WALL_T } from '../data';
+import { edges, merged } from '../cells';
+import { banners, items, team, twins } from '../camp';
+import { slabs, treads } from '../floors';
+import { marksOf } from '../marks';
 import { poolsOf } from '../pools';
-import { climb, each, placedOf } from '../raster';
-import { SOLID, SURF } from '../types';
+import { parapets } from '../walls';
+import { placedOf } from '../raster';
+import { SURF } from '../types';
 import type { Floor, Laid, Setting, Vec3 } from '../types';
-import { edges, merged } from './cells';
 import { CLUMPS, clumpBrushes } from './clumps';
 import {
-  AMMO,
   ASPHALT,
-  BANNER,
-  BANNER_H,
-  BANNER_T,
-  CELLS,
   DECK,
   DECK_PAINT,
   GROUND,
   HAZE,
-  ITEM_CLEAR,
-  ITEM_GAP,
   LAWN,
   LOOKS,
-  PACKS,
   PLAZA_TONE,
-  RACK_X,
-  RACK_Z,
   ROOF_TONE,
-  SPAWN_ROWS,
-  SPAWN_X,
   UNDER,
-  VESTS,
 } from './data';
-import { marksOf } from './marks';
-import { parapets } from './walls';
 
 const toned = (c: Vec3, k: number) => c.map(v => v * k) as Vec3;
 
 /** The raised level's paint: it tells itself from the ground from above. */
 const deckOf = (p: Palette) =>
   p.high.map((v, i) => v * DECK_PAINT + p.trim[i] * 0.35 * (1 - DECK_PAINT)) as Vec3;
-
-/**
- * The floors the bodies stand on, a box a rectangle of one height: few and large, so that the bots'
- * mesh is simple and their ways straight. Not drawn: floors() are.
- */
-const slabs = (plan: Laid): Brush[] =>
-  merged(plan.raster, true).map(({ q: [x0, z0, x1, z1], h, surf }): Brush => {
-    const steel = surf === SURF.BRIDGE;
-    return {
-      min: [x0, steel ? GROUND + h - DECK : BASE, z0],
-      max: [x1, GROUND + h, z1],
-      top: steel ? TEX.STEEL : TEX.CONCRETE,
-      side: steel ? TEX.STEEL : TEX.CONCRETE,
-    };
-  });
 
 /** The floors as they are drawn, by surface. */
 const floors = (plan: Laid, p: Palette): Floor[] => {
@@ -82,11 +55,9 @@ const floors = (plan: Laid, p: Palette): Floor[] => {
   }));
 };
 
-/** The ramps' treads, for the bodies and the wheels: not drawn, the client draws one slope through them. */
-const treads = (plan: Laid, p: Palette): Brush[] =>
+/** The ramps' treads, and what stands under them. */
+const climbs = (plan: Laid, p: Palette): Brush[] =>
   plan.ramps.flatMap(r => {
-    const x = r.way[0] === 'x';
-    const [a, b] = x ? [r.q[0], r.q[2]] : [r.q[1], r.q[3]];
     // What stands under the slope, just under the ground's level: drawn, never touched.
     const foot: Brush = {
       min: [r.q[0], BASE, r.q[1]],
@@ -95,90 +66,16 @@ const treads = (plan: Laid, p: Palette): Brush[] =>
       side: TEX.CONCRETE,
       tint: p.facades[0],
     };
-    const steps = Array.from({ length: Math.round((b - a) / TREAD) }, (_, i): Brush => {
-      const [s0, s1] = [a + i * TREAD, a + (i + 1) * TREAD];
-      const m = (s0 + s1) / 2;
-      const y = GROUND + climb(r, m, m) * plan.raise;
-      return {
-        min: x ? [s0, BASE, r.q[1]] : [r.q[0], BASE, s0],
-        max: x ? [s1, y, r.q[3]] : [r.q[2], y, s1],
-        top: TEX.CONCRETE,
-        side: TEX.CONCRETE,
-        ghost: true,
-      };
-    });
-    return [foot, ...steps];
-  });
-
-/** Red's pick-ups, on clear level floor, ITEM_GAP apart and from their twins, the bases and the points. */
-const items = (d: Draw, plan: Laid): Vec3[] => {
-  const { raster: r, w, l } = plan;
-  const out: Vec3[] = [];
-  const taken: [number, number][] = [...plan.points];
-  for (let t = 0; t < 4000 && out.length < PACKS + AMMO + CELLS + VESTS; t++) {
-    const [x, z] = [d.int([4, w - 4]), d.int([Math.floor(l / 2), l - 30])];
-    const h = r.h[x + z * w];
-    let ok =
-      Math.hypot(x - w / 2, z - l / 2) * 2 >= ITEM_GAP &&
-      Math.hypot(x - plan.bases[0][0], z - plan.bases[0][1]) > ITEM_GAP + 6 &&
-      taken.every(([u, v]) => Math.hypot(u - x, v - z) >= ITEM_GAP);
-    each(r, [x - ITEM_CLEAR, z - ITEM_CLEAR, x + ITEM_CLEAR, z + ITEM_CLEAR], i => {
-      ok &&= r.solid[i] === SOLID.FREE && r.h[i] === h && !r.sloped[i];
-    });
-    if (ok) {
-      out.push([x, GROUND + h, z]);
-      taken.push([x, z], [w - x, l - z]);
-    }
-  }
-  return out;
-};
-
-/** Red's team round its flag, or blue's: the half turn of it. */
-const team = (plan: Laid, side: 0 | 1): TeamDef => {
-  const [bx, bz] = plan.bases[0];
-  const at = (dx: number, dz: number): Vec3 =>
-    side ? [plan.w - bx - dx, GROUND, plan.l - bz - dz] : [bx + dx, GROUND, bz + dz];
-  const rack = (k: keyof typeof RACK_X) => at(RACK_X[k], RACK_Z);
-  return {
-    base: at(0, 0),
-    spawns: SPAWN_ROWS.flatMap(z => SPAWN_X.map((x): Spawn => [...at(x, z), side ? Math.PI : 0])),
-    rack: rack('rack'),
-    blade: rack('blade'),
-    rail: rack('rail'),
-    rifle: rack('rifle'),
-    flak: rack('flak'),
-    rocket: rack('rocket'),
-  };
-};
-
-/** The team's colour at its end: a painted wall against the parapet behind its spawns. */
-const banners = (plan: Laid): Brush[] =>
-  ([RED, BLUE] as const).map((tint, side): Brush => {
-    const [bx, bz] = plan.bases[side];
-    const s = side ? -1 : 1;
-    const [a, b] = [bz + s * (BASE_IN - WALL_T), bz + s * (BASE_IN - WALL_T - BANNER_T)];
-    return {
-      min: [bx - BANNER, GROUND, Math.min(a, b)],
-      max: [bx + BANNER, GROUND + BANNER_H, Math.max(a, b)],
-      top: TEX.PAINT,
-      side: TEX.PAINT,
-      tint,
-      sheer: true,
-      slick: true,
-    };
+    return [foot, ...treads(r, plan.raise, GROUND, BASE)];
   });
 
 const build = (plan: Laid, d: Draw): WorldDef => {
   const p = d.pick(LOOKS);
   const { w, l } = plan;
   const walls = edges(plan.raster);
-  const half = items(d, plan);
-  const ground = slabs(plan);
+  const half = items(d, plan, GROUND);
+  const ground = slabs(plan, GROUND, BASE, DECK);
   const drawn = floors(plan, p);
-  const cut = (a: number, n: number) => {
-    const s = half.slice(a, a + n);
-    return [...s, ...s.map(([x, y, z]): Vec3 => [w - x, y, l - z])];
-  };
   return {
     ...HIGHLINE,
     look: `open:${PALETTES.indexOf(p)}`,
@@ -195,19 +92,16 @@ const build = (plan: Laid, d: Draw): WorldDef => {
     ],
     brushes: [
       ...ground,
-      ...treads(plan, p),
-      ...parapets(walls, p.trim),
-      ...banners(plan),
+      ...climbs(plan, p),
+      ...parapets(walls, GROUND, p.trim),
+      ...banners(plan, GROUND, [RED, BLUE]),
       ...plan.clumps.flatMap(c => clumpBrushes(c, GROUND + c.h, p)),
     ],
     sun: p.sun,
     sky: p.sky,
     fog: [p.fog[0], p.fog[1], p.fog[2], p.fog[3] * HAZE],
-    teams: [team(plan, 0), team(plan, 1)],
-    packs: cut(0, PACKS),
-    ammo: cut(PACKS, AMMO),
-    cells: cut(PACKS + AMMO, CELLS),
-    vests: cut(PACKS + AMMO + CELLS, VESTS),
+    teams: [team(plan, 0, GROUND), team(plan, 1, GROUND)],
+    ...twins(plan, half),
     furies: [],
     plates: [],
     routes: undefined,

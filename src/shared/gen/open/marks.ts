@@ -1,7 +1,7 @@
-// The paint on an open Highline's floors, drawn only: lines along its avenues and a frame inlaid in
+// The paint on an open map's floors, drawn only: lines along its avenues and a frame inlaid in
 // its plazas. No DOM, no Node API.
-import { SURF } from '../types';
-import type { Laid, Mark, Rect } from '../types';
+import { SURF } from './types';
+import type { Laid, Mark, Rect } from './types';
 import { merged } from './cells';
 
 /** Metres: a line's width, its place in from the avenue's side, a dash and its gap, the plaza's frame in from its edge. */

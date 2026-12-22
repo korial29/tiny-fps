@@ -1,7 +1,7 @@
-// The raster's cells merged: its floors into boxes, its edges into runs of wall. No DOM, no Node API.
-import { ends, SIDES } from '../raster';
-import { SURF } from '../types';
-import type { Raster, Rect, Wall } from '../types';
+// The raster's cells merged: its floors into boxes, its edges into runs of wall. No setting's own. No DOM, no Node API.
+import { ends, SIDES } from './raster';
+import { SURF } from './types';
+import type { Raster, Rect, Wall } from './types';
 
 /**
  * The floors as rectangles of one height and one surface, the ramps' cells left out; with `slabs`,

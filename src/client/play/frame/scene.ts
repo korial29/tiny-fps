@@ -95,7 +95,7 @@ export const ride = (s: Match, fr: Frame, now: number) => {
   const who = (id: number) => (id == s.you.id ? me : others.find(p => p.id == id));
   const landing = predictor.landing(now);
   // The landing's clock, which tells the bodies riding a barge before they are posed (gait/deck.ts).
-  setLanding(landing);
+  setLanding(landing, s.match?.assault?.lanes);
   const ctf = s.match && ctfOf(world, s.match, who, lists, s.rackSet, landing);
   // What the live steps did, once: the camera and the sounds read it, the inputs sent do not.
   const hit = predictor.events();

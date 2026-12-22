@@ -1,16 +1,17 @@
 // The landing barges as the bodies meet them (docs/ASSAULT.md "The barges"; the user, 2026-12-22:
 // "you cannot move in the barge, and you fall through its floor when it opens"). The same on the
-// host and the predicting client, a function of the round's clock, with nothing on the wire.
+// host and the predicting client, from the round's clock and each lane's times (lanes.ts, on the wire).
 //
 // While it runs in, a rider steps in the barge's own frame: that of the barge where it grounds, at
-// rest, with nothing round him but its boxes (deckWorld()). His place in the world is that one plus
+// rest, with nothing round him but its boxes (worldsOf()). His place in the world is that one plus
 // how far the barge still is (bargeOff()), taken off and put back at each step, exactly (grid()). So
 // his walk on the deck depends on his inputs alone, not on the tick the host applies them at. Who
 // rides is told from where he is: inside the hull's outline, over its deck.
 //
-// Grounded, its deck, bulwarks and stern and its lowered ramp are brushes of the world every body
-// steps in (shoreWorld()), until it backs off; it puts ashore who is still on it by then (sweep()).
-import { PLAYER_R, STEP_H, TICK_HZ } from '../constants/core';
+// Aground, its deck, bulwarks and stern and its lowered ramp are brushes of the world every body
+// steps in (shoreWorld()), until it backs off, a moment after its last rider has got off; whoever is
+// on it then, or still after STAY seconds, is set down on the sand (carry()).
+import { PLAYER_R, TICK_HZ } from '../constants/core';
 import type { Kit } from '../kit';
 import { move } from '../physics/move';
 import { floorAt } from '../physics/collision';
@@ -20,14 +21,14 @@ import { MODE, SIDE } from '../types';
 import type { Input, PlayerState } from '../types';
 import { build } from '../world';
 import type { Brush, World } from '../world';
-import { RUN_TICKS, bargeOff, bargeSpeed, grid, phaseOf } from '.';
-import { SWEEP, SWEEP_OUT, SWEEP_SPEED } from './data';
-import { DECK, OFF, RAMP_AT, STERN } from './hull';
+import { RUN_TICKS, bargeOff, bargeSpeed, grid } from '.';
+import { LAND_OUT, STAY } from './data';
+import { DECK, RAMP_AT, STERN } from './hull';
+import { runOf } from './lanes';
+import type { LaneState } from './lanes';
 import type { AssaultDef, BargeLane } from './types';
 
-/** Ticks after a grounding at which the barge backs off, and starts to empty itself. */
-export const OFF_TICKS = OFF * TICK_HZ;
-const SWEEP_TICKS = SWEEP * TICK_HZ;
+const STAY_TICKS = STAY * TICK_HZ;
 
 /** How high over the deck a body in the air is still aboard: over any jump off it. */
 const OVER = 6;
@@ -50,7 +51,7 @@ const headingOf = ({ from, to }: BargeLane): [number, number] => [
 ];
 
 /** Where (x, z), in the frame of the barge grounded, lies on it: metres to its right and aft of its bow. */
-const onHull = (lane: BargeLane, x: number, z: number): [across: number, back: number] => {
+export const onHull = (lane: BargeLane, x: number, z: number): [across: number, back: number] => {
   const [hx, hz] = headingOf(lane);
   const [dx, dz] = [x - lane.to[0], z - lane.to[2]];
   return [dz * hx - dx * hz, -(dx * hx + dz * hz)];
@@ -67,28 +68,68 @@ const inHull = (lane: BargeLane, x: number, y: number, z: number): boolean => {
   );
 };
 
-/** The lane of the barge that carries `p` at the round's tick `t`: up, over the hull of one running in. */
-export const aboardAt = (
-  def: AssaultDef,
-  p: Spot & Pick<PlayerState, 'down'>,
-  t: number,
-): BargeLane | undefined => {
-  const ticks = phaseOf(t);
-  if (p.down || t < 0 || ticks >= RUN_TICKS) {
-    return undefined;
-  }
-  return def.barges.find(lane => {
-    const [ox, oz] = bargeOff(lane, ticks);
-    return inHull(lane, p.x - ox, p.y, p.z - oz);
-  });
+/** How far ahead of the bow the lowered ramp's foot is, and how far under the deck. */
+const REACH = RAMP_AT.long * Math.cos(RAMP_AT.down) - RAMP_AT.back;
+const FOOT = RAMP_AT.long * Math.sin(RAMP_AT.down) + UNDER;
+
+/** Whether the feet (x, y, z) are over the lowered ramp of the barge aground on `lane`. */
+const onRamp = (lane: BargeLane, x: number, y: number, z: number): boolean => {
+  const [across, back] = onHull(lane, x, z);
+  const over = y - lane.to[1];
+  return (
+    Math.abs(across) <= RAMP_AT.half && back < 0 && back >= -REACH && over >= -FOOT && over <= OVER
+  );
 };
 
-/** The lane of the grounded barge `p` is on (its ramp aside) at the round's tick `t`; none once it has backed off. */
-export const groundedAt = (def: AssaultDef, p: Spot, t: number): BargeLane | undefined => {
-  const since = phaseOf(t) - RUN_TICKS;
-  return t >= 0 && since >= 0 && since < OFF_TICKS
-    ? def.barges.find(lane => inHull(lane, p.x, p.y, p.z))
-    : undefined;
+/** A barge under someone: its lane, the lane's index and the ticks since it set out. */
+export interface Berth {
+  k: number;
+  lane: BargeLane;
+  ticks: number;
+}
+
+/** The barge that carries `p` at the round's tick `t`: up, over the hull of one running in. */
+export const aboardAt = (
+  def: AssaultDef,
+  lanes: readonly LaneState[],
+  p: Spot & Pick<PlayerState, 'down'>,
+  t: number,
+): Berth | undefined => {
+  if (p.down || t < 0) {
+    return undefined;
+  }
+  for (let k = 0; k < def.barges.length; k++) {
+    const lane = def.barges[k];
+    const ticks = runOf(lanes[k], t);
+    if (ticks !== undefined && ticks < RUN_TICKS) {
+      const [ox, oz] = bargeOff(lane, ticks);
+      if (inHull(lane, p.x - ox, p.y, p.z - oz)) {
+        return { k, lane, ticks };
+      }
+    }
+  }
+  return undefined;
+};
+
+/** The barge aground `p` is on, or on the ramp of, at the round's tick `t`; none once it has backed off. */
+export const groundedAt = (
+  def: AssaultDef,
+  lanes: readonly LaneState[],
+  p: Spot,
+  t: number,
+): Berth | undefined => {
+  for (let k = 0; k < def.barges.length; k++) {
+    const lane = def.barges[k];
+    const ticks = runOf(lanes[k], t);
+    if (
+      ticks !== undefined &&
+      ticks >= RUN_TICKS &&
+      (inHull(lane, p.x, p.y, p.z) || onRamp(lane, p.x, p.y, p.z))
+    ) {
+      return { k, lane, ticks };
+    }
+  }
+  return undefined;
 };
 
 /** `p` from the world, `ticks` into the run on `lane`, to the grounded barge's frame. In place. */
@@ -116,11 +157,41 @@ export const toSea = <P extends Spot & Pick<PlayerState, 'vx' | 'vz'>>(
   return p;
 };
 
-/** The host's tick from the round's tick `t` to the next, for `p` aboard: he goes on with the barge. */
-export const carry = (def: AssaultDef, p: PlayerState, t: number): void => {
-  const lane = aboardAt(def, p, t);
-  if (lane) {
-    toSea(toDeck(p, lane, phaseOf(t)), lane, phaseOf(t) + 1);
+/** The modes on a floor. */
+const STOOD = new Set<number>([MODE.GROUND, MODE.CROUCH, MODE.SLIDE]);
+
+/** Sets `p` down on the sand of the map `w`, still, LAND_OUT past the ramp of `lane`'s barge, as far across as he was. */
+const setDown = (p: PlayerState, w: World, lane: BargeLane): void => {
+  const [across] = onHull(lane, p.x, p.z);
+  const [hx, hz] = headingOf(lane);
+  const out = REACH + LAND_OUT;
+  const [x, z] = [lane.to[0] + hx * out - hz * across, lane.to[2] + hz * out + hx * across];
+  const g = ground(w, x, z);
+  const y = Number.isFinite(g) ? g : floorAt(w, x, z, lane.to[1] + 1);
+  [p.x, p.y, p.z] = [Math.fround(x), Math.fround(y), Math.fround(z)];
+  [p.vx, p.vy, p.vz] = [0, 0, 0];
+  [p.mode, p.t, p.edge, p.wall] = [MODE.GROUND, 0, 0, SIDE.NONE];
+};
+
+/**
+ * The host's tick from the round's tick `t` to the next, for `p`: aboard he goes on with the barge;
+ * on one aground STAY seconds, or that backs off now under his feet, he is set down on the sand.
+ */
+export const carry = (w: World, lanes: readonly LaneState[], p: PlayerState, t: number): void => {
+  const def = w.def.assault!;
+  const on = aboardAt(def, lanes, p, t);
+  if (on) {
+    toSea(toDeck(p, on.lane, on.ticks), on.lane, on.ticks + 1);
+    return;
+  }
+  const left = p.down ? undefined : groundedAt(def, lanes, p, t);
+  if (!left) {
+    return;
+  }
+  const { off } = lanes[left.k];
+  const gone = off > 0 && t + 1 >= off && STOOD.has(p.mode) && inHull(left.lane, p.x, p.y, p.z);
+  if (gone || left.ticks + 1 >= RUN_TICKS + STAY_TICKS) {
+    setDown(p, w, left.lane);
   }
 };
 
@@ -182,119 +253,93 @@ const boxesOf = (lane: BargeLane, lowered: boolean): Brush[] => {
   ];
 };
 
-const decks = new WeakMap<World, { deck: World; shore: World }>();
+interface Worlds {
+  deck: World;
+  /** By which lanes have a barge aground, a bit each: made as first met. */
+  shore: Map<number, World>;
+}
+const decks = new WeakMap<World, Worlds>();
 
-/** The two worlds of a landing's map with its barges in, made once: at sea their boxes alone, ashore the map's too. */
-const worldsOf = (w: World, def: AssaultDef): { deck: World; shore: World } => {
-  let both = decks.get(w);
-  if (!both) {
-    const dry = {
-      ...w.def,
-      assault: undefined,
-      relief: undefined,
-      water: undefined,
-      doors: undefined,
-      floor: -1e6,
-    };
-    const deck = build({ ...dry, brushes: def.barges.flatMap(lane => boxesOf(lane, false)) });
-    const all = [...w.def.brushes, ...def.barges.flatMap(lane => boxesOf(lane, true))];
-    // The map's own but for its brushes: its relief, its doors and its rank as they are.
-    const shore = {
-      ...w,
-      def: { ...w.def, brushes: all },
-      grid: build({ ...dry, brushes: all }, w.cell).grid,
-    };
-    both = { deck, shore };
-    decks.set(w, both);
+/** The map's def with nothing in it but its brushes to come: no ground, no water, no kill floor. */
+const bare = (w: World) => ({
+  ...w.def,
+  assault: undefined,
+  relief: undefined,
+  water: undefined,
+  doors: undefined,
+  floor: -1e6,
+});
+
+/** The worlds of a landing's map with its barges in: at sea their boxes alone, ashore the map's too. */
+const worldsOf = (w: World, def: AssaultDef): Worlds => {
+  let all = decks.get(w);
+  if (!all) {
+    const brushes = def.barges.flatMap(lane => boxesOf(lane, false));
+    all = { deck: build({ ...bare(w), brushes }), shore: new Map() };
+    decks.set(w, all);
   }
-  return both;
+  return all;
 };
 
-/** The world a body on foot steps in at the round's tick `t`: the map, the barges in it while they lie grounded. */
-export const shoreWorld = (w: World, t: number | undefined): World => {
+/** The world a body on foot steps in at the round's tick `t`: the map, the barges in it while they lie aground. */
+export const shoreWorld = (
+  w: World,
+  lanes: readonly LaneState[] | undefined,
+  t: number | undefined,
+): World => {
   const def = w.def.assault;
-  if (!def || t === undefined || t < 0) {
+  if (!def || !lanes || t === undefined || t < 0) {
     return w;
   }
-  const since = phaseOf(t) - RUN_TICKS;
-  return since >= 0 && since < OFF_TICKS ? worldsOf(w, def).shore : w;
+  let mask = 0;
+  def.barges.forEach((_, k) => {
+    mask |= (runOf(lanes[k], t) ?? 0) >= RUN_TICKS ? 1 << k : 0;
+  });
+  if (!mask) {
+    return w;
+  }
+  const { shore } = worldsOf(w, def);
+  let out = shore.get(mask);
+  if (!out) {
+    const aground = def.barges.filter((_, k) => mask & (1 << k));
+    const brushes = [...w.def.brushes, ...aground.flatMap(lane => boxesOf(lane, true))];
+    // The map's own but for its brushes: its relief, its doors and its rank as they are.
+    out = {
+      ...w,
+      def: { ...w.def, brushes },
+      grid: build({ ...bare(w), brushes }, w.cell).grid,
+    };
+    shore.set(mask, out);
+  }
+  return out;
 };
 
 /**
- * One input of `p`, aboard on `lane` at the round's tick `t`: his step on its deck (move(): he walks,
+ * One input of `p`, aboard on the berth `on` (aboardAt()): his step on its deck (move(): he walks,
  * turns, crouches and jumps, between its sides), then back in the world with the barge's speed. No
- * weapon works there. `others` are the players as they stand at the tick `at` of the round: he
- * bumps into them as on any ground (physics/crowd.ts).
+ * weapon works there. `others` are the players as they stood `at` ticks into
+ * the barge's run: he bumps into them as on any ground (physics/crowd.ts).
  */
 export const sail = (
   p: PlayerState,
   i: Input,
   w: World,
-  lane: BargeLane,
-  t: number,
+  { lane, ticks }: Berth,
   others: readonly PlayerState[],
   at: number,
   kit: Kit,
 ): void => {
   const def = w.def.assault!;
-  const [ox, oz] = bargeOff(lane, phaseOf(at));
-  toDeck(p, lane, phaseOf(t));
+  const [ox, oz] = bargeOff(lane, at);
+  toDeck(p, lane, ticks);
   const bodies = crowd(
     others.map(o => ({ ...o, x: grid(o.x - ox), z: grid(o.z - oz) })),
     p,
   );
   move(p, i, worldsOf(w, def).deck, 0, bodies, kit);
-  toSea(p, lane, phaseOf(t));
   // Over the side: the edge he may have hung from goes on without him.
-  if (HOLDS.has(p.mode) && !aboardAt(def, p, t)) {
+  if (HOLDS.has(p.mode) && !inHull(lane, p.x, p.y, p.z)) {
     [p.mode, p.t, p.edge, p.wall] = [MODE.AIR, 0, 0, SIDE.NONE];
   }
-};
-
-/**
- * Before the step of `p` at the round's tick `t`: SWEEP seconds after the grounding, whoever is on a
- * barge or its ramp is driven ashore at SWEEP_SPEED; one still standing on its deck once it has
- * backed off, with no floor of the map's there, is set down on the sand past where the ramp was.
- */
-export const sweep = (p: PlayerState, w: World, t: number | undefined): void => {
-  const def = w.def.assault;
-  const since = t === undefined || t < 0 ? -1 : phaseOf(t) - RUN_TICKS;
-  if (!def || since < SWEEP_TICKS || p.down) {
-    return;
-  }
-  const reach = RAMP_AT.long * Math.cos(RAMP_AT.down) - RAMP_AT.back;
-  for (const lane of def.barges) {
-    const [across, back] = onHull(lane, p.x, p.z);
-    const over = p.y - lane.to[1];
-    if (Math.abs(across) > DECK.half + PLAYER_R || back > DECK.stern + PLAYER_R || over > OVER) {
-      continue;
-    }
-    const [hx, hz] = headingOf(lane);
-    if (since < OFF_TICKS) {
-      const low = back < 0 ? -RAMP_AT.long * Math.sin(RAMP_AT.down) - UNDER : -UNDER;
-      const v = p.vx * hx + p.vz * hz;
-      if (
-        back >= -reach &&
-        over >= low &&
-        (back >= 0 || Math.abs(across) <= RAMP_AT.half) &&
-        v < SWEEP_SPEED
-      ) {
-        p.vx += (SWEEP_SPEED - v) * hx;
-        p.vz += (SWEEP_SPEED - v) * hz;
-      }
-    } else if (
-      back >= -PLAYER_R &&
-      over >= -UNDER &&
-      (p.mode === MODE.GROUND || p.mode === MODE.CROUCH || p.mode === MODE.SLIDE) &&
-      floorAt(w, p.x, p.z, p.y + UNDER) < p.y - STEP_H
-    ) {
-      const out = reach + SWEEP_OUT;
-      const [x, z] = [lane.to[0] + hx * out - hz * across, lane.to[2] + hz * out + hx * across];
-      const g = ground(w, x, z);
-      const y = Number.isFinite(g) ? g : floorAt(w, x, z, p.y);
-      [p.x, p.y, p.z] = [Math.fround(x), Math.fround(y), Math.fround(z)];
-      [p.vx, p.vy, p.vz] = [0, 0, 0];
-    }
-    return;
-  }
+  toSea(p, lane, ticks);
 };

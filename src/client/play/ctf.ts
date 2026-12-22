@@ -31,6 +31,7 @@ export const ctfOf = (
   landing?: number,
 ) => ({
   landing,
+  lanes: match.assault?.lanes,
   // The landing has no flag: no base pad, nor its glow (render/vision.ts zones() neither; the
   // user, 2026-12-21: the level pads cut through the hill's slope).
   bases: world.def.assault ? [] : bases,

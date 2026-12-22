@@ -3,8 +3,9 @@
 // sent to the rear and back there DEFEND_DOWN seconds after a down (DEFEND_LATE at the summit). Assault (assault/match.ts) keeps the rules; this moves the bodies by them.
 import { TICK_HZ } from '../constants/core';
 import { DOWN_TICKS } from '../constants/guns';
-import { RUN_TICKS, WAVE_TICKS, phaseOf, stand } from '../assault';
-import { aboardAt, carry, sail, sweep } from '../assault/barge';
+import { RUN_TICKS, WAVE_TICKS, stand } from '../assault';
+import { aboardAt, carry, sail } from '../assault/barge';
+import { runOf } from '../assault/lanes';
 import { DEFEND_DOWN, DEFEND_LATE, SLOTS } from '../assault/data';
 import { drawSeat } from '../assault/rear';
 import type { Seat } from '../assault/types';
@@ -15,6 +16,7 @@ import { MODE } from '../types';
 import type { Input } from '../types';
 import type { Room } from '../room';
 import type { Player } from './shared';
+import { sailOn } from './barges';
 import { tend } from './gun';
 import { shell } from './shells';
 import { cutByWire } from './wire';
@@ -71,23 +73,28 @@ const forward = (room: Room, p: Player, seats: readonly Seat[], n: number): void
   toSeat(room, p, seats[n % seats.length]);
 };
 
-/** The slots of this wave no one rides, barge by barge: [lane, slot]. */
-const freeSlots = (a: Assault): [number, number][] => {
+/** The slots no one rides of the barges running in, or of those setting out now (`first`): [lane, slot]. */
+const freeSlots = (a: Assault, first: boolean): [number, number][] => {
   const taken = new Set([...a.aboard.values()].map(([k, s]) => k * SLOTS.length + s));
-  return a.def.barges.flatMap((_, k) =>
-    SLOTS.flatMap((_, s): [number, number][] => (taken.has(k * SLOTS.length + s) ? [] : [[k, s]])),
-  );
+  return a.lanes.flatMap((l, k) => {
+    const ticks = runOf(l, a.t) ?? RUN_TICKS;
+    return ticks >= (first ? 1 : RUN_TICKS)
+      ? []
+      : SLOTS.flatMap((_, s): [number, number][] =>
+          taken.has(k * SLOTS.length + s) ? [] : [[k, s]],
+        );
+  });
 };
 
-/** Boards `p` on a free slot, kit whole, `ticks` into the run; false when the barges are full. */
-const board = (room: Room, a: Assault, p: Player, ticks: number): boolean => {
-  const free = freeSlots(a)[0];
+/** Boards `p` on a free slot, kit whole, of the barges setting out now (`first`) or of any running in; false when they are full. */
+const board = (room: Room, a: Assault, p: Player, first: boolean): boolean => {
+  const free = freeSlots(a, first)[0];
   if (!free) {
     return false;
   }
   respawn(p.state, room.world, p.info.team, room.kit(p));
   const [lane, slot] = free;
-  stand(p.state, a.def.barges[lane], slot, ticks);
+  stand(p.state, a.def.barges[lane], slot, a.t - a.lanes[lane].start);
   a.aboard.set(p.info.id, free);
   room.ctf.place(p.info.id, p.state);
   return true;
@@ -118,15 +125,17 @@ export const land = (room: Room, players: readonly Player[]): void => {
   // The shells on the beach, after the bunkers' count: a fall this tick stops them (room/shells.ts).
   shell(room, a, players);
   cutByWire(room, players);
-  const ticks = phaseOf(a.t);
   // The barges go on, with whoever is over their decks; a slot is free again once its rider is down,
   // over the side or, grounded, on his way out.
   if (a.t === was + 1) {
-    players.forEach(p => carry(a.def, p.state, was));
+    players.forEach(p => carry(room.world, a.lanes, p.state, was));
   }
+  const sailed = sailOn(a, players);
+  const wave = a.t % WAVE_TICKS === 0;
+  const running = a.lanes.some(l => (runOf(l, a.t) ?? RUN_TICKS) < RUN_TICKS);
   const riding = new Set(
     players
-      .filter(p => p.info.team === a.attack && aboardAt(a.def, p.state, a.t))
+      .filter(p => p.info.team === a.attack && aboardAt(a.def, a.lanes, p.state, a.t))
       .map(p => p.info.id),
   );
   for (const id of [...a.aboard.keys()]) {
@@ -147,21 +156,24 @@ export const land = (room: Room, players: readonly Player[]): void => {
       if (a.aboard.has(id)) {
         continue;
       }
-      // A wave sets out: the round's start boards everyone, a later one the dead and the newcomers.
-      const due = ticks === 0 && (start || p.state.down > 0);
+      // Barges set out: the round's start boards everyone, a later wave the dead and the newcomers.
+      const due = (ahead ? wave : sailed) && (start || p.state.down > 0);
       // A newcomer boards the barges on their way, if a slot is free.
-      const late = start && ticks < RUN_TICKS && !ahead;
+      const late = start && running && !ahead;
       if (due && ahead) {
         // A bunker fell: the wave comes back at its forward spawn, not in the barges.
         a.seen.add(id);
         forward(room, p, ahead, seated++);
-      } else if ((due || late) && board(room, a, p, ticks)) {
+      } else if ((due || late) && board(room, a, p, !late)) {
         a.seen.add(id);
       } else if (start) {
         // No slot, or the barges have grounded: he waits for the next wave, as the dead do.
         a.seen.add(id);
+        a.owed ||= due;
         p.state.down = DOWN_TICKS;
       } else if (p.state.down) {
+        // Short of a slot, a lane still held to thank: on the next one freed.
+        a.owed ||= due;
         p.state.down = DOWN_TICKS;
       }
     } else if (start) {
@@ -185,21 +197,19 @@ export const land = (room: Room, players: readonly Player[]): void => {
 
 /**
  * Player `p`'s input, while a barge carries him: his step on its deck (sail()), and true; false when
- * he is ashore or in the water and the input is his step's in the map, once a grounded barge has
- * driven him off it if it must (sweep()).
+ * he is ashore, on a barge aground or in the water, and the input is his step's in the map.
  */
 export const aboard = (room: Room, p: Player, input: Input): boolean => {
   const a = room.ctf.assault;
   if (!a) {
     return false;
   }
-  const lane = aboardAt(a.def, p.state, a.t);
-  if (!lane) {
-    sweep(p.state, room.world, a.t);
+  const on = aboardAt(a.def, a.lanes, p.state, a.t);
+  if (!on) {
     return false;
   }
   const others = room.players().map(q => q.state);
-  sail(p.state, input, room.world, lane, a.t, others, a.t, room.kit(p));
+  sail(p.state, input, room.world, on, others, on.ticks, room.kit(p));
   return true;
 };
 

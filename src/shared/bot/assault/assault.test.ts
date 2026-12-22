@@ -47,6 +47,7 @@ const sight = (more: Partial<AssaultSight> = {}): AssaultSight => ({
   attack: 0,
   fallen: [false, false],
   guns: [coldGun(), coldGun()],
+  lanes: [],
   t: 100,
   ...more,
 });

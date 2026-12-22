@@ -6,6 +6,8 @@ import type { AssaultState, PlayerState } from '../types';
 import { inHold } from '.';
 import { FIRST_ATTACK, HOLD, NONE, ROUND, ROUNDS, TAKE } from './data';
 import { coldGun } from './gun';
+import { freshLane } from './lanes';
+import type { LaneState } from './lanes';
 import { WARN_TICKS } from './shells';
 import type { GunHeat } from './gun';
 import type { Draws } from './rear';
@@ -38,6 +40,11 @@ export class Assault {
   public fallen: boolean[];
   /** Each bunker's gun: its gunner and heat (assault/gun.ts, room/gun.ts). */
   public guns: GunHeat[];
+  /** Each lane's times (assault/lanes.ts, room/barges.ts), on the wire. */
+  public lanes: LaneState[];
+  /** The riders each lane's barge waits for, by id; and whether a wave is owed the next lane freed. */
+  public crews: Set<number>[];
+  public owed = false;
   /** The summit's ticks held by the attackers alone this round, once unlocked. */
   public summit = 0;
   /** Each round's ticks to the summit taken, NONE when it was not. */
@@ -72,6 +79,8 @@ export class Assault {
     this.held = def.bunkers.map(() => 0);
     this.fallen = def.bunkers.map(() => false);
     this.guns = def.bunkers.map(coldGun);
+    this.lanes = def.barges.map(freshLane);
+    this.crews = def.barges.map(() => new Set());
   }
 
   /** The summit is locked: every bunker holds. */
@@ -138,6 +147,9 @@ export class Assault {
     this.held.fill(0);
     this.fallen.fill(false);
     this.guns = this.def.bunkers.map(coldGun);
+    this.lanes = this.def.barges.map(freshLane);
+    this.crews = this.def.barges.map(() => new Set());
+    this.owed = false;
     this.summit = 0;
     this.aboard.clear();
     this.rest.clear();
@@ -199,6 +211,7 @@ export class Assault {
         heat: this.guns[k].heat,
         hot: this.guns[k].hot,
       })),
+      lanes: this.lanes.map(l => ({ ...l })),
       locked: this.locked(),
       summit: this.summit,
       first: this.round > 1 ? this.took[0] : NONE,

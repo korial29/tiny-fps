@@ -1,8 +1,8 @@
 // The landing (mode 'assault', docs/ASSAULT.md, the user, 2026-12-19): one team lands from the sea
 // in barge waves, takes a bunker by holding its zone, then holds the summit; two rounds, the sides
-// swapped. The cheap part the client reads too: the zones' test and where a barge is, a function
-// of the round's clock alone, so that the host and the client have it alike with nothing on the
-// wire. What it does to the bodies is barge.ts.
+// swapped. The cheap part the client reads too: the zones' test and where a barge is, so many
+// ticks into its run. When each lane's barge sets out and backs off is lanes.ts, what it does to the
+// bodies barge.ts.
 import { TICK_HZ } from '../constants/core';
 import { modeOf } from '../mode';
 import { MODE } from '../types';

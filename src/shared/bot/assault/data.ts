@@ -38,6 +38,16 @@ export const WAIT_MAX = 5;
 /** Ticks since a gun's heat last rose during which it counts as firing (its burst goes on). */
 export const BURST_TICKS = 20;
 
+/**
+ * Off a grounded barge (ashoreYaw()): bodies slower than ASHORE_SLOW m/s within ASHORE_LOOK metres
+ * ahead are in the way; ASHORE_WAYS are the ways past them, metres to the right of the deck's
+ * middle, and a body ASHORE_WIDE metres to the side of one is clear of it.
+ */
+export const ASHORE_SLOW = 1;
+export const ASHORE_LOOK = 2.4;
+export const ASHORE_WAYS = [0, -1.2, 1.2];
+export const ASHORE_WIDE = 0.9;
+
 /** Metres short of a gully's point (AssaultDef.gullies) along x at which a bot is past the beach. */
 export const PAST_WALL = 2;
 

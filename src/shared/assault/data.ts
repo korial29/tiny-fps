@@ -31,14 +31,19 @@ export const SLOTS: readonly (readonly [across: number, back: number])[] = [
 ];
 
 /**
- * A grounded barge puts ashore whoever is still aboard (the main session, 2026-12-22): from SWEEP
- * seconds after the grounding they are driven out over the ramp at SWEEP_SPEED m/s at least, so that
- * the last of them, at the stern, is off as it backs away (hull.ts OFF); anyone left then (stuck
- * behind the helm) is set down on the sand SWEEP_OUT metres past the ramp's foot.
+ * Seconds a grounded barge stays after its last rider has got off, its ramp down for the first of
+ * them (the user, 2026-12-22: "keep the barge's door open until everybody has got off"; the figure
+ * is the main session's, the same day).
  */
-export const SWEEP = 2;
-export const SWEEP_SPEED = 8.5;
-export const SWEEP_OUT = 0.8;
+export const LINGER = 1.5;
+
+/**
+ * Seconds aground after which whoever is still aboard is set down on the sand, LAND_OUT metres past
+ * the ramp's foot, so that an idle player does not hold a lane all round (the main session's
+ * default, 2026-12-22).
+ */
+export const STAY = 20;
+export const LAND_OUT = 0.8;
 
 /**
  * The weapons each class comes with at every spawn of an unranked landing, by their ids in

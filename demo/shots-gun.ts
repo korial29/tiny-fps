@@ -48,6 +48,7 @@ export const createGunShots = (world: World) => {
       heat: k === g.k ? (g.heat ?? 0) * GUN_HEAT : 0,
       hot: false,
     })),
+    lanes: [],
     locked: true,
     summit: 0,
     first: -1,

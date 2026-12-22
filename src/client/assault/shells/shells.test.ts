@@ -21,6 +21,7 @@ const landing = (over: Partial<AssaultState> = {}): AssaultState => ({
   attack: 0,
   t: SPOT.hit - WARN_TICKS,
   bunkers: [{ held: 0, fallen: false, gunner: NOBODY, heat: 0, hot: false }],
+  lanes: [],
   locked: true,
   summit: 0,
   first: NONE,

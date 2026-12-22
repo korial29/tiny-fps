@@ -102,13 +102,23 @@ the game gets a curved or bevelled silhouette, as the blockout's second pass sho
 
 Three barges side by side (z ≈ 30, 60, 90). Each carries up to 4 runners. It runs in from x ≈ −60
 at 13 m/s and grounds at x ≈ 18 (6 s), its bow ramp drops, the runners run out into knee-deep
-water, and it backs off 3.4 s after. Its motion is a function of the round's clock, the same on
-host and client, so it is predicted with no wire data. Model: the `sculptor`, from the approved blockout (the user,
+water, and it waits for the last of them (below). Model: the `sculptor`, from the approved blockout (the user,
 2026-12-19: "too simple" first, then "perfect"): an 11.5 × 4 m hard-chine hull with flared sides,
 vertical stiffeners every 0.9 m, a rub strake and a gunwale cap, tyre fenders, a hull number
 plate; an armoured bow ramp (ribbed, side flanges, hinge drum, two winch cables) lowered to about
 25°; a ribbed deck; a raised stern deck with a slanted armoured helm with view slits, two laser
 turrets in round tubs, an exhaust stack, an aerial, louvres on the transom.
+
+**It waits, its ramp down, until everybody has got off** (the user, 2026-12-22; the figures are the
+main session's). The host holds a grounded barge while one living rider of its wave is on its hull or
+its ramp (`src/shared/room/barges.ts`); it backs off 1.5 s after the last one left, and 3.4 s after its
+grounding at the soonest. After 20 s aground (`STAY`) whoever is still aboard is set down on the
+sand past the ramp, and so is anyone who stands on the deck as it goes (`carry()`). A wave (every
+10 s) sails on the lanes whose barge has gone and the dead board those; when every lane is held, or
+someone found no slot, the first lane freed sends its barge at once. So each lane has times of its
+own (`src/shared/assault/lanes.ts`: set out, backing off, the last one's backing off), 4 bytes a lane
+in the snapshot; where a barge is, its drawing and its sounds follow from them and the clock, for
+a late joiner too.
 
 **On its deck** (the user, 2026-12-22: "you cannot move in the barge, it is very jerky as it moves
 forward, and you fall through its floor when it opens"; the figures are the main session's).
@@ -125,22 +135,20 @@ forward, and you fall through its floor when it opens"; the figures are the main
 - Grounded, the deck, the bulwarks, the stern and the lowered ramp are brushes of the world every
   body steps in (`shoreWorld()`), solid until it backs off: one walks down to the sand. Shots go
   through the barge, as they did.
-- From 2 s after the grounding whoever is still aboard is driven out over the ramp at 8.5 m/s at
-  least; one stuck behind the helm as it backs off is set down on the sand past the ramp
-  (`sweep()`). Nobody is dropped or taken to sea.
 - The eye and the deck are drawn at a clock of their own, one tick a step, eased toward the
   prediction's by 0.04 tick a step at most (`src/client/play/tide.ts`). The prediction's jumps by
   whole ticks with the network's jitter, 22 cm of barge each: the jerk. Once he is off, the barges
   ease back to the clock the others are drawn at.
-- Bots stand still on the way in and run straight out over the ramp.
+- Bots stand still on the way in and run straight out over the ramp, round whoever stands in
+  their way (`src/shared/bot/assault/ashore.ts`).
 
 Heard (the user, 2026-12-22; `src/client/assault/barge/wake.ts`, sounds in `src/client/sfx/barge/`,
 its own lazy chunk `wake`): each barge's diesel, a 2 s synthesised loop placed at its exhaust stack
 (Loop.set() with a place), full within 8 m (on deck), falling 6 dB a doubling past it and gone at
-160 m; spun down over 1.4 s as it grounds, silent on the sand, revved again 2.6 s after to back off.
+160 m; spun down over 1.4 s as it grounds, silent on the sand, revved again 0.8 s before it backs off.
 As it grounds, its ramp drops at the bow, once a wave: the latch knocked off, the chains rattling
 out, and at 0.797 s, when the drawn ramp reaches the sand, the crash (boom, ringing steel, the
-surf). Both from the round's clock (Predictor.landing()), as the barges are drawn.
+surf). Both from the round's clock (Predictor.landing()) and the lanes' times, as the barges are drawn.
 
 ## Cover on the beach
 

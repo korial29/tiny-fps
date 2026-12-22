@@ -1,3 +1,4 @@
+import type { LaneState } from '../../shared/assault/lanes';
 import type { World, WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { level } from './level';
@@ -158,6 +159,7 @@ export type Decor = {
     t: number | undefined,
     now: number,
     pieces?: Pieces,
+    lanes?: readonly LaneState[],
   ) => void;
 };
 /** What Highline's chunk brings to a map drawn as the city (townly()): see highline.ts. */

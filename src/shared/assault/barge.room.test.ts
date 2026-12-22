@@ -11,8 +11,9 @@ import { Room } from '../room';
 import { KEY, MODE } from '../types';
 import { build } from '../world';
 import { RUN_TICKS, WAVE_TICKS, bargeOff } from '.';
-import { OFF_TICKS } from './barge';
+import { LINGER, STAY } from './data';
 import { DECK } from './hull';
+import { OFF_TICKS, runOf } from './lanes';
 
 const lane = BEACHHEAD.assault!.barges[0];
 const world = build(BEACHHEAD);
@@ -97,7 +98,7 @@ describe('a barge running in', () => {
 });
 
 describe('a barge aground', () => {
-  it('holds who stands on it until it empties itself: no fall through the deck', () => {
+  it('holds who stands on it: no fall through the deck', () => {
     const { until, on, p } = aboard();
     until(RUN_TICKS + 115, 0, ASHORE, () => {
       expect(on().up).toBeCloseTo(0, 5);
@@ -121,31 +122,97 @@ describe('a barge aground', () => {
     expect(drop).toBeLessThan(0.25);
   });
 
-  it.each([
-    ['on his slot', 0, 0],
-    ['at the back of the well', RUN_TICKS, SEAWARD],
-  ])('puts ashore who stays aboard before it backs off, %s', (_, back, yaw) => {
-    const { until, p } = aboard();
-    until(back, FORWARD, yaw);
-    until(RUN_TICKS + OFF_TICKS + 30);
-    expect(p.x).toBeGreaterThan(lane.to[0] + 1);
-    expect(p.mode).toBe(MODE.GROUND);
-    expect(p.y).toBeCloseTo(floorAt(world, p.x, p.z, p.y + 0.1), 2);
-    expect(Math.hypot(p.vx, p.vz)).toBeLessThan(0.1);
+  it('waits for him, its ramp down, and goes a moment after he has got off', () => {
+    const { until, p, a, on } = aboard();
+    let left = 0;
+    until(RUN_TICKS + 600);
+    expect(a.lanes[0]).toEqual({ start: 0, off: 0, was: 0 });
+    expect(on().up).toBeCloseTo(0, 5);
+    // The other lanes, with nobody aboard, went back and sent the next wave.
+    expect(a.lanes.slice(1).map(l => l.start)).toEqual([WAVE_TICKS, WAVE_TICKS]);
+    until(a.t + 400, FORWARD | SPRINT, ASHORE, () => (a.lanes[0].off ? (left ||= a.t) : 0));
+    expect(p.x).toBeGreaterThan(lane.to[0] + 2);
+    // LINGER after he left, the next wave's barge not on this lane before.
+    expect(a.lanes[0].was || a.lanes[0].off).toBeGreaterThanOrEqual(left + LINGER * 60);
+    expect(a.lanes[0].was || a.lanes[0].off).toBeLessThan(left + LINGER * 60 + 6);
   });
 
-  it('sets down on the sand one caught behind the helm, and never takes him to sea', () => {
-    const { until, p } = aboard();
-    until(RUN_TICKS);
-    Object.assign(p, { x: lane.to[0] - 11, y: lane.to[1] + DECK.raised, z: lane.to[2] - 0.25 });
-    until(RUN_TICKS + OFF_TICKS + 5);
+  it('sets down on the sand who has not got off in STAY seconds, and never takes him to sea', () => {
+    for (const back of [0, RUN_TICKS]) {
+      const { until, p, a } = aboard();
+      until(back, FORWARD, SEAWARD);
+      until(RUN_TICKS + STAY * 60 - 1);
+      expect(p.y).toBeCloseTo(lane.to[1], 5);
+      until(a.t + 40);
+      expect(p.x).toBeGreaterThan(lane.to[0] + 1);
+      expect(p.mode).toBe(MODE.GROUND);
+      expect(p.y).toBeCloseTo(floorAt(world, p.x, p.z, p.y + 0.1), 2);
+      until(RUN_TICKS + (STAY + LINGER) * 60 + 10);
+      expect(runOf(a.lanes[0], a.t)).toBeUndefined();
+    }
+  });
+
+  it('sets down who climbed back in as it goes', () => {
+    const { until, p, a, room } = aboard();
+    until(RUN_TICKS + 100, FORWARD | SPRINT);
+    const off = a.lanes[0].off;
+    expect(off).toBeGreaterThan(a.t);
+    Object.assign(p, { x: lane.to[0] - 4, y: lane.to[1], z: lane.to[2], vx: 0, vz: 0 });
+    until(off - 1);
+    expect(p.y).toBeCloseTo(lane.to[1], 5);
+    ticks(room, 1);
     expect(p.x).toBeGreaterThan(lane.to[0] + 1);
-    expect(p.y).toBeCloseTo(floorAt(world, p.x, p.z, p.y + 0.1), 2);
+  });
+
+  it('boards the dead on the lanes that are free, or on the first freed when none is', () => {
+    const room = new Room({ mode: 'assault', bots: 0 }, BEACHHEAD);
+    const cs = Array.from({ length: 6 }, (_, k) => join(room, `p${k}`));
+    room.tick();
+    const a = room.ctf.assault!;
+    const all = cs.map(c => room['peers'].get(c)!);
+    const reds = all.filter(p => p.info.team === 0);
+    // One of three stays on each barge he is put on.
+    reds.forEach((p, k) => {
+      a.aboard.set(p.info.id, [k, 0]);
+      p.state.z = BEACHHEAD.assault!.barges[k].to[2] - 0.8;
+    });
+    ticks(room, RUN_TICKS + 10);
+    room.harm(reds[2], 100);
+    ticks(room, WAVE_TICKS - a.t);
+    // Lanes 0 and 1 are held: he comes on lane 2.
+    expect(a.lanes.map(l => l.start)).toEqual([0, 0, WAVE_TICKS]);
+    expect(a.aboard.get(reds[2].info.id)?.[0]).toBe(2);
+    ticks(room, RUN_TICKS + 10);
+    // All three held as a wave is due.
+    room.harm(reds[0], 100);
+    a.crews[0].add(reds[1].info.id);
+    reds[1].state.z = BEACHHEAD.assault!.barges[0].to[2] - 0.8;
+    a.crews[1].clear();
+    ticks(room, 1);
+    expect(a.lanes[1].off).toBeGreaterThan(0);
+    a.crews[1].add(reds[1].info.id);
+    ticks(room, 2 * WAVE_TICKS - a.t);
+    expect(reds[0].state.down).toBe(0);
+    expect(a.aboard.get(reds[0].info.id)?.[0]).toBe(1);
+  });
+
+  it('owes a wave no lane could send to the first one freed', () => {
+    const room = new Room({ mode: 'assault', bots: 0 }, BEACHHEAD);
+    join(room, 'red');
+    room.tick();
+    const a = room.ctf.assault!;
+    a.lanes = [
+      { start: 0, off: WAVE_TICKS + 60, was: 0 },
+      { start: 0, off: WAVE_TICKS + 120, was: 0 },
+      { start: 0, off: WAVE_TICKS + 120, was: 0 },
+    ];
+    ticks(room, WAVE_TICKS + 200 - a.t);
+    expect(a.lanes.map(l => l.start)).toEqual([WAVE_TICKS + 60, 0, 0]);
   });
 });
 
 describe("the landing's bots", () => {
-  it('are all ashore before the barges back off, wave after wave', () => {
+  it('are all ashore in 3.4 s, wave after wave, past a player who stays on his slot', () => {
     const room = new Room({ mode: 'assault', bots: 18 }, BEACHHEAD);
     join(room, 'me');
     room.tick();

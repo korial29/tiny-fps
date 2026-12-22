@@ -64,7 +64,7 @@ export const stepping = {
           p.state,
           input,
           // The landing's grounded barges are part of it (assault/barge.ts).
-          shoreWorld(this.world, this.ctf.assault?.t),
+          shoreWorld(this.world, this.ctf.assault?.lanes, this.ctf.assault?.t),
           p.info.team,
           !this.ctf.over,
           // The vehicles, and the other players as they stand now (soft: crowd.ts).

@@ -6,6 +6,7 @@ import { inHold } from '../../assault';
 import { GUN_DOWN, GUN_PITCH, GUN_RANGE, GUN_YAW, WIRE_PAST } from '../../assault/data';
 import { gunSpot, holderOf } from '../../assault/gun';
 import type { GunHeat } from '../../assault/gun';
+import type { LaneState } from '../../assault/lanes';
 import type { Assault } from '../../assault/match';
 import { WARN_TICKS } from '../../assault/shells';
 import type { AssaultDef, BunkerDef, HoldZone, Seat, WireRun } from '../../assault/types';
@@ -55,8 +56,9 @@ export interface AssaultSight {
   guns: readonly GunHeat[];
   /** The marked spot of the shell announced (its warning on), on the ground; none otherwise. */
   shell?: Vec3;
-  /** Ticks into the round. */
+  /** Ticks into the round, and each lane's times (assault/lanes.ts). */
   t: number;
+  lanes: readonly LaneState[];
 }
 
 /** The landing as its bots see it: the shell only once announced, as the snapshot tells it. */
@@ -68,6 +70,7 @@ export const landSight = (a: Assault): AssaultSight => {
     fallen: a.fallen,
     guns: a.guns,
     t: a.t,
+    lanes: a.lanes,
     ...(s && a.t >= s.hit - WARN_TICKS ? { shell: [s.x, s.y, s.z] as Vec3 } : {}),
   };
 };

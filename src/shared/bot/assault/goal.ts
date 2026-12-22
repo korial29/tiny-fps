@@ -17,7 +17,7 @@ import type { World } from '../../world';
 import { norm } from '../../physics';
 import { KEY, NOBODY } from '../../types';
 import { BotVip } from '../vip/goal';
-import { flat, toward, turn } from '../geometry';
+import { flat, turn } from '../geometry';
 import type { Intent, Sight } from '../types';
 import {
   aimAt,
@@ -37,6 +37,7 @@ import {
   underShell,
   zoneOfPost,
 } from '.';
+import { ashoreYaw } from './ashore';
 import type { AssaultSight } from '.';
 import type { HoldZone } from '../../assault/types';
 import {
@@ -114,17 +115,17 @@ export class BotLand extends BotVip {
       this.heats[k] = g.heat;
     });
     const p = s.me.state;
-    const riding = aboardAt(a.def, p, a.t);
-    const lane = riding ?? groundedAt(a.def, p, a.t);
-    if (lane) {
-      // Carried, it stands where it boarded; grounded, straight out over the ramp, the mesh knowing
-      // no barge. A way is planned once it is on the sand.
-      const { from, to } = lane;
+    const riding = aboardAt(a.def, a.lanes, p, a.t);
+    const on = riding ?? groundedAt(a.def, a.lanes, p, a.t);
+    if (on) {
+      // Carried, it stands where it boarded; grounded, out over the ramp (ashoreYaw()), the mesh
+      // knowing no barge. A way is planned once it is on the sand.
       this.why = 'barge';
       this.goal = undefined;
       this.cover = undefined;
       [this.rallied, this.rallyIn] = [false, 0];
-      this.look = this.aim = toward(from[0], from[2], to[0], to[2]);
+      const up = s.others.filter(o => !o.state.down).map(o => o.state);
+      this.look = this.aim = ashoreYaw(on.lane, p, riding ? [] : up);
       return { keys: riding ? 0 : FORWARD | SPRINT, yaw: this.aim, pitch: 0 };
     }
     const k = a.guns.findIndex(g => g.by === s.me.id);
@@ -360,7 +361,7 @@ export class BotLand extends BotVip {
     const by = (o: { x: number; z: number }) =>
       all.some(([x, , z]) => flat(o.x, o.z, x, z) < RALLY_R);
     const mates = s.others.filter(
-      o => o.team === s.me.team && !o.state.down && !aboardAt(a.def, o.state, a.t),
+      o => o.team === s.me.team && !o.state.down && !aboardAt(a.def, a.lanes, o.state, a.t),
     );
     if (flat(p.x, p.z, at[0], at[2]) < RALLY_R) {
       this.rallyIn ||= this.ticks;

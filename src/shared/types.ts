@@ -1,3 +1,4 @@
+import type { LaneState } from './assault/lanes';
 import type { GameMode } from './mode';
 import type { Perk } from './perks/data';
 
@@ -635,7 +636,8 @@ export interface Snapshot {
 
 /**
  * The landing as a snapshot carries it (assault/, protocol/assault.ts). Ticks are host ticks
- * (TICK_HZ): the round's clock `t` places a carried body on its barge (assault/index.ts carry()).
+ * (TICK_HZ): the round's clock `t` and the lanes' times place the barges and who is on them
+ * (assault/barge.ts).
  */
 export interface AssaultState {
   /** The round, 1 or 2. */
@@ -649,6 +651,8 @@ export interface AssaultState {
    * whether it fell; its gun's gunner (NOBODY: none), heat (0 to GUN_HEAT) and overheat (assault/gun.ts).
    */
   bunkers: { held: number; fallen: boolean; gunner: number; heat: number; hot: boolean }[];
+  /** Each lane of AssaultDef.barges: when its barge set out, and when it and the one before back off. */
+  lanes: LaneState[];
   /** The summit is locked: every bunker still holds. */
   locked: boolean;
   /** Ticks the summit was held by the attackers alone, this round. */

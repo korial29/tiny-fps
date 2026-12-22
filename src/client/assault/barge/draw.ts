@@ -13,6 +13,7 @@ import type { Pieces } from '../../render/store';
 import type { Out } from '../../verts';
 import { LOD_MID, LOD_NEAR, NUMBERS, PAINT, PIVOT, RAMP, TURRET, WINCH } from './data';
 import { hull, numbers, sheave } from './hull';
+import type { LaneState } from '../../../shared/assault/lanes';
 import { barges } from './motion';
 import type { BargePose } from './motion';
 import { corner, ramp } from './ramp';
@@ -168,14 +169,22 @@ const CATCH = 0.85;
 
 /**
  * The drawer of the map's barges: each frame, at the round's tick `t` (fractional; undefined: none
- * drawn) and the frame's time `now` (s), those in front of the eye at their level of detail. A
+ * drawn) with the lanes' `times` and the frame's time `now` (s), those in front of the eye at their level of detail. A
  * clock that steps back a little (the own barge's predicted clock handing over to the others' at
  * the grounding) is not followed back: the drawn one runs on, a little slower, until it meets it.
  */
 export const bargeDrawer = (def: Pick<WorldDef, 'assault'>) => {
   const lanes = def.assault?.barges ?? [];
   let [last, then] = [-Infinity, 0];
-  return (out: Out, eye: Vec3, fwd: Vec3, t: number | undefined, now: number, pieces?: Pieces) => {
+  return (
+    out: Out,
+    eye: Vec3,
+    fwd: Vec3,
+    t: number | undefined,
+    now: number,
+    pieces?: Pieces,
+    times?: readonly LaneState[],
+  ) => {
     if (t === undefined || !lanes.length) {
       return;
     }
@@ -183,7 +192,7 @@ export const bargeDrawer = (def: Pick<WorldDef, 'assault'>) => {
     then = now;
     const drawn = t >= last || last - t > LEAD ? t : Math.max(t, last + step * CATCH);
     last = drawn;
-    for (const p of barges(lanes, drawn)) {
+    for (const p of barges(lanes, drawn, times)) {
       const v = [p.at[0] - eye[0], p.at[1] - eye[1], p.at[2] - eye[2]];
       // Behind the eye by more than a barge's length: not seen.
       if (v[0] * fwd[0] + v[1] * fwd[1] + v[2] * fwd[2] < -14) {

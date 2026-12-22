@@ -160,10 +160,10 @@ describe('the own player predicted in the landing', () => {
     }
   });
 
-  it('agrees with the host as the grounded barge empties itself of him', () => {
+  it('agrees with the host as he is set down off a barge he does not leave', () => {
     for (const lag of [0, 4, 9]) {
       const steer: Steer = () => ({ keys: 0, yaw: 0, pitch: 0 });
-      const { differ, host } = run(lag, RUN_TICKS + 240, { def: LANDFALL, steer });
+      const { differ, host } = run(lag, RUN_TICKS + 21 * 60, { def: LANDFALL, steer });
       expect(host.at(-1)!.x).toBeGreaterThan(LANDFALL.assault!.barges[0].to[0] + 1);
       expect(differ).toEqual([]);
     }

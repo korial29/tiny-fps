@@ -18,8 +18,8 @@ import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
 import { FFA } from '../../shared/deathmatch';
 import { step } from '../../shared/gun';
 import { officerKit } from '../../shared/assassination';
-import { bargeOff, bargeSpeed, phaseOf } from '../../shared/assault';
-import { aboardAt, carry, sail, shoreWorld, sweep } from '../../shared/assault/barge';
+import { bargeOff, bargeSpeed } from '../../shared/assault';
+import { aboardAt, carry, sail, shoreWorld } from '../../shared/assault/barge';
 import { man } from '../../shared/assault/gun';
 import type { GunHeat } from '../../shared/assault/gun';
 import { kitOf } from '../../shared/kit';
@@ -128,18 +128,18 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
   /** One input of `p` on foot, as the host applies it: on a running barge's deck, else in the map. */
   const walk = (p: PlayerState, i: Input): void => {
     const [def, t, last] = [world.def.assault, tide.t, snaps.at(-1)?.s];
-    const lane = def && t !== undefined ? aboardAt(def, p, t) : undefined;
-    if (lane) {
-      sail(p, i, world, lane, t!, last?.players ?? [], last?.assault?.t ?? t!, kit);
+    const on = def && t !== undefined ? aboardAt(def, tide.lanes, p, t) : undefined;
+    if (on) {
+      const at = (last?.assault?.t ?? t!) - tide.lanes[on.k].start;
+      sail(p, i, world, on, last?.players ?? [], at, kit);
     } else {
-      sweep(p, world, t);
-      step(p, i, shoreWorld(world, t), team, armed, solids(p), kit);
+      step(p, i, shoreWorld(world, tide.lanes, t), team, armed, solids(p), kit);
     }
   };
   /** The host's tick after an input: the barges go on, unless the match is over. */
   const pass = (p: PlayerState): void => {
     if (tide.t !== undefined && armed) {
-      carry(world.def.assault!, p, tide.t);
+      carry(world, tide.lanes, p, tide.t);
     }
   };
 
@@ -264,18 +264,22 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
         const pb = b.s.players.find(q => q.id === p.id);
         const drawn = pa && pb ? lerp(state(pa), state(pb), u) : state(pb ?? pa ?? p);
         if (at !== undefined && pb) {
-          const [la, lb] = [pa && aboardAt(def!, pa, ta ?? -1), aboardAt(def!, pb, tb!)];
-          const lane = lb ?? la;
-          if (lane) {
+          const { lanes } = tide;
+          const la = pa && aboardAt(def!, lanes, pa, ta ?? -1);
+          const lb = aboardAt(def!, lanes, pb, tb!);
+          const on = lb ?? la;
+          if (on) {
+            const { lane, k } = on;
+            const since = (t: number) => t - lanes[k].start;
             // On the deck where the two snapshots have him (just boarded, the later), the deck where it is drawn.
-            const [ax, az] = bargeOff(lane, phaseOf(la ? ta! : tb!));
-            const [bx, bz] = bargeOff(lane, phaseOf(tb!));
-            const [ox, oz] = bargeOff(lane, phaseOf(at));
+            const [ax, az] = bargeOff(lane, since(la ? ta! : tb!));
+            const [bx, bz] = bargeOff(lane, since(tb!));
+            const [ox, oz] = bargeOff(lane, since(at));
             const from = la ? pa! : pb;
             drawn.x = (from.x - ax) * (1 - u) + (pb.x - bx) * u + ox;
             drawn.z = (from.z - az) * (1 - u) + (pb.z - bz) * u + oz;
-            const [vx, vz] = bargeSpeed(lane, phaseOf(tb!));
-            const [wx, wz] = bargeSpeed(lane, phaseOf(at));
+            const [vx, vz] = bargeSpeed(lane, since(tb!));
+            const [wx, wz] = bargeSpeed(lane, since(at));
             [drawn.vx, drawn.vz] = [drawn.vx + wx - vx, drawn.vz + wz - vz];
           }
         }
@@ -426,7 +430,7 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
       }
       own = state(me);
       prev = state(own);
-      tide.reset(s.assault?.t);
+      tide.reset(s.assault?.t, s.assault?.lanes);
       // A gun he holds, as the host's tick left it: its heat replayed with his inputs.
       const gk = s.assault?.bunkers.findIndex(b => b.gunner === id) ?? -1;
       const gun = s.assault?.bunkers[gk];

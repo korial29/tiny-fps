@@ -69,7 +69,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   // The landing's shells: the whistle, the burst, the shake and the ringing (assault/shells/).
   s.shells?.frame(s.match?.assault, me, now);
   // The landing barges' engines and ramps, at the clock they are drawn at (assault/barge/wake.ts).
-  s.wake?.frame(s.predictor.landing(now), eye);
+  s.wake?.frame(s.predictor.landing(now), eye, s.match?.assault?.lanes);
   rideHud(
     hud,
     ctl,

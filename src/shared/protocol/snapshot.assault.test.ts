@@ -40,6 +40,11 @@ const state = (over: Partial<AssaultState> = {}): AssaultState => ({
   attack: 0,
   t: 0,
   bunkers: [bunker(), bunker()],
+  lanes: [
+    { start: 0, off: 0, was: 0 },
+    { start: 1200, off: 0, was: 1170 },
+    { start: 600, off: 1164, was: 600 },
+  ],
   locked: true,
   summit: 0,
   first: NONE,
@@ -69,7 +74,7 @@ describe('snapshot: the landing', () => {
     }
   });
 
-  it('is a byte, 0, in every other mode, and 16 bytes and 5 a bunker with it', () => {
+  it('is a byte, 0, in every other mode, and 17 bytes, 4 a lane and 5 a bunker with it', () => {
     expect(SNAP_ASSAULT).toBe(1);
     expect(bytes(encodeSnapshot(frame()))[AT]).toBe(0);
     expect(decodeSnapshot(encodeSnapshot(frame()))).not.toHaveProperty('assault');
@@ -80,7 +85,7 @@ describe('snapshot: the landing', () => {
         }),
       ),
     );
-    expect(buf).toHaveLength(AT + 16 + 10);
+    expect(buf).toHaveLength(AT + 17 + 12 + 10);
     expect(buf.slice(AT)).toEqual([
       2 | 4 | 8 | (2 << 4),
       1,
@@ -92,6 +97,11 @@ describe('snapshot: the landing', () => {
       2,
       // No shell: its tick 0xffff, its spot zeros.
       ...[255, 255, 0, 0, 0, 0, 0, 0],
+      3,
+      // The lanes: set out, backing off after grounding and the one before, in six ticks.
+      ...[0, 0, 0, 0],
+      ...[1200 >> 8, 1200 & 255, 0, 6],
+      ...[600 >> 8, 600 & 255, 34, 1],
       ...[0, 0, NOBODY, 0, 0],
       ...[0, 0, NOBODY, 0, 0],
     ]);

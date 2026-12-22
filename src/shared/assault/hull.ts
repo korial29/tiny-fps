@@ -30,5 +30,5 @@ export const STERN: readonly (readonly [number, number, number, number, number])
   [1.32, 10.65, 0.5, 0.5, 0.78],
 ];
 
-/** Seconds after its grounding at which a barge backs off. */
+/** Seconds after its grounding at which a barge backs off, at the soonest (lanes.ts). */
 export const OFF = 3.4;

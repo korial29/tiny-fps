@@ -250,6 +250,7 @@ describe('the landing’s score bar', () => {
       { held: 6 * TICK_HZ, fallen: false, gunner: NOBODY, heat: 0, hot: false },
       { held: TAKE * TICK_HZ, fallen: true, gunner: NOBODY, heat: 0, hot: false },
     ],
+    lanes: [],
     locked: false,
     summit: 5 * TICK_HZ,
     first: NONE,

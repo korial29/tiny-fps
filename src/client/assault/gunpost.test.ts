@@ -41,6 +41,7 @@ const landing = (over: Partial<AssaultState['bunkers'][number]> = {}): AssaultSt
     hot: false,
     ...over,
   })),
+  lanes: [],
   locked: true,
   summit: 0,
   first: -1,

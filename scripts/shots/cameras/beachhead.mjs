@@ -48,5 +48,11 @@ export default {
     bay: free([74, 7, 66], [96, 17, 59], 85),
     // From the clifftop's lip over the middle climb, down it at the beach.
     down: free([104.6, 31, 66], [90, 12, 55], 85),
+    // The 90 m beach (2026-12-22): a runner's eye at the new shore, and from the belt before the bank.
+    beach2: free([-18, 1.7, 66], [100, 22, 56], 75),
+    beach3: free([10, 2.5, 66], [60, 6, 48], 80),
+    // The middle nest from the clifftop behind it, and the south one from the lip by the climb's top.
+    nest: free([109.5, 31.8, 73.5], [98, 27.5, 66], 80),
+    nest2: free([105.2, 31, 16], [103.5, 29.6, 23], 85),
   },
 };

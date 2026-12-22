@@ -22,8 +22,8 @@ const points = () =>
 
 describe("the landing's dune", () => {
   it('grows fern clumps over the dune and a few dense thickets of palms', () => {
-    // 300 until the cliffs took the hill's face (the user, 2026-12-22).
-    expect(GROVE.ferns.length).toBeGreaterThan(250);
+    // 300 until the cliffs took the hill's face, 250 until the nests came (the user, 2026-12-22).
+    expect(GROVE.ferns.length).toBeGreaterThan(240);
     expect(GROVE.clumps.length).toBeGreaterThanOrEqual(4);
     expect(GROVE.palms.length).toBeGreaterThanOrEqual(GROVE.clumps.length * CLUMPS.least);
     for (const [x] of GROVE.clumps) {

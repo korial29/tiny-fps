@@ -96,7 +96,7 @@ const VIEWS = {
     ...CLIMBS.map(({ foot }) => [FLORA.from - 3, foot[2], foot[0], foot[2]]),
     [FLORA.from - 3, 49, 90, 42],
     // Past the mouth of that chimney, toward the middle climb.
-    [FLORA.from + 1, 51, 90, 51],
+    [FLORA.from + 3, 51.5, 79, 52],
   ],
 };
 

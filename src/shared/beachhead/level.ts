@@ -15,6 +15,7 @@ import { COVER } from './cover';
 import { BUNKERS, CASEMATE, FRAME, GULLIES, MID, POST, type Vec3 } from './frame';
 import { BANK, bankAt, FLOORS, gy, HOLES, RELIEF } from './ground';
 import { clumpsOf, trunkBox, fernsOf, marramOf, turfAt } from './flora';
+import { NEST_BOXES, NESTS } from './nests';
 import { WIRES } from './wires';
 import { CP, GUN, WORKS } from './works';
 
@@ -114,6 +115,7 @@ const KEEP: number[][] = [
   ...AMMO,
   ...CELLS,
   ...VESTS,
+  ...NESTS.flatMap(n => [n.gun, n.door]),
 ].map(p => [p[0], p[2]]);
 const TREES = clumpsOf(KEEP);
 /**
@@ -165,6 +167,7 @@ const ASSAULT: AssaultDef = {
       }),
     ],
   })),
+  nests: NESTS,
   summit: { at: [POST[0], CP.ground, POST[1]], r: CP.ring + 1 },
   rear: REAR,
   // Past each gap of the seawall, at the hill's foot.
@@ -202,7 +205,7 @@ export const BEACHHEAD: WorldDef = {
   name: 'Landfall',
   tag: 'Beach · landing',
   lore: 'The barges run in under the guns. Cross the sand, climb the cliffs, silence its two bunkers and take the command post on the crest.',
-  brushes: [...COVER, ...WORKS, ...GROVE.palms.map(trunkBox)],
+  brushes: [...COVER, ...WORKS, ...NEST_BOXES, ...GROVE.palms.map(trunkBox)],
   teams: [RED, BLUE],
   packs: PACKS,
   ammo: AMMO,

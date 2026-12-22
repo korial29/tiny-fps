@@ -1,6 +1,7 @@
 import { RULES } from '../shared/constants/core';
 import { mapKey } from '../shared/maps';
 import { defaultModeOn, modeOf } from '../shared/mode';
+import { tacticsMap } from '../shared/tactics/maps';
 import type { Rules } from '../shared/types';
 
 /**
@@ -40,11 +41,13 @@ export const queryRules = (base: Partial<Rules>, query: URLSearchParams): Partia
   // A tactics match (src/server/tactics.ts): its map, its generated variant (`mapSeed`, a whole
   // number) and the AI commanders' draws (`seed`, random when absent or not a number).
   if (rules.mode === 'tactics') {
+    // A map tactics are not offered on (Seraphfall; the user, 2026-12-22) plays Highline.
+    rules.map = tacticsMap(rules.map);
     const seedOf = (v: number | undefined) =>
       v === undefined ? undefined : Math.floor(Math.abs(v)) % 2 ** 31;
     const mapSeed = seedOf(num('mapSeed'));
     rules.tactics = {
-      map: mapKey(rules.map),
+      map: rules.map,
       ...(mapSeed === undefined ? {} : { mapSeed }),
       seed: seedOf(num('seed')) ?? Math.floor(Math.random() * 2 ** 31),
     };

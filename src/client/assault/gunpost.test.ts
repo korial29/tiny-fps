@@ -61,6 +61,8 @@ describe('the bunkers’ guns: the prompt', () => {
     expect(gunAct(body(), LANDING, landing({ fallen: true }), 1)).toBe('');
     expect(gunAct(body(), LANDING, landing({ gunner: 4 }), 1)).toBe('');
     expect(gunAct(body(0, { down: 30 }), LANDING, landing(), 1)).toBe('');
+    // Never for a xeno (the user, 2026-12-22).
+    expect(gunAct(body(), LANDING, landing(), 1, true)).toBe('');
   });
 
   it('shows the way off for OUT_HINT seconds after mounting, then the heat bar alone', () => {

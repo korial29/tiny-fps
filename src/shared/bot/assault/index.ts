@@ -85,7 +85,7 @@ export const standing = (a: AssaultSight): number[] => a.fallen.flatMap((f, k) =
  * its gully, the bots of the team in the order of their ids (down ones too) spread over the
  * gullies in turn. Defenders: each standing bunker's gun ('gunner') to the bot on it, else, when
  * no one of the team holds it, to the bot up that had it in `last`, else to the nearest bot up
- * that has no gun; the others ('hold') split between the standing bunkers' zones in the
+ * that has no gun, never a xeno (it mans none); the others ('hold') split between the standing bunkers' zones in the
  * order of their ids while the summit is locked, then all hold the summit (post -1).
  */
 export const landSquad = (
@@ -107,6 +107,7 @@ export const landSquad = (
     return { roles, posts };
   }
   const up = mine.filter(o => !o.state.down);
+  const hands = up.filter(o => !o.xeno);
   const ids = new Set(players.filter(o => o.team === team).map(o => o.id));
   const held = new Set<number>();
   for (const k of standing(a)) {
@@ -120,14 +121,14 @@ export const landSquad = (
       continue;
     }
     // The bot that had it keeps it while it is up: two at the same distance do not swap it.
-    const kept = up.find(
+    const kept = hands.find(
       o => last?.roles.get(o.id) === 'gunner' && last.posts?.get(o.id) === k && !roles.has(o.id),
     );
     const at = gunAt(a.def.bunkers[k].gun);
     const near = (o: Seen) => Math.hypot(o.state.x - at[0], o.state.y - at[1], o.state.z - at[2]);
     const pick = kept
       ? { o: kept }
-      : up
+      : hands
           .filter(o => !roles.has(o.id) && !held.has(o.id))
           .map(o => ({ o, d: near(o) }))
           .sort((p, q) => p.d - q.d)[0];

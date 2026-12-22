@@ -10,17 +10,19 @@ export const LEAVE_ACT = 'leave the gun';
 
 /**
  * The prompt for `me` of `team`: MAN_ACT on his feet within reach of a free gun of his side, ''
- * otherwise (down, or no gun of his near). Holding one, the caller shows LEAVE_ACT.
+ * otherwise (down, a `xeno`, who mans none (the user, 2026-12-22), or no gun of his near). Holding one, the caller shows LEAVE_ACT.
  */
 export const gunAct = (
   me: Pick<PlayerState, 'x' | 'y' | 'z' | 'down'> | undefined,
   def: AssaultDef,
   a: AssaultState | undefined,
   team: number,
+  xeno = false,
 ): string =>
   me &&
   a &&
   !me.down &&
+  !xeno &&
   def.bunkers.some(
     (b, k) =>
       a.bunkers[k]?.gunner === NOBODY &&

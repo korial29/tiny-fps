@@ -52,6 +52,7 @@ export const thinking = {
       state: q.state,
       // An escort takes none of its team's roles (squad()): it follows its owner.
       ...(q.bot && !isEscort(q) ? { bot: true } : {}),
+      ...(this.kit(q).xeno ? { xeno: true } : {}),
     }));
     const { packs = [], ammo = [], cells = [], furies = [], plates = [] } = this.world.def;
     const vests = vestsOf(this.world);

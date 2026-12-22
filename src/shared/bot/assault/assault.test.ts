@@ -107,6 +107,21 @@ describe('landSquad', () => {
     expect([posts!.get(5), posts!.get(6), posts!.get(7)]).toEqual([-1, 1, -1]);
   });
 
+  it('gives a xeno no gun, the nearest or the one that had it (the user, 2026-12-22)', () => {
+    const blue = [at(5, 1, 21, -30, { xeno: true }), at(6, 1, 60, 0), at(7, 1, 22, 30)];
+    const last = { roles: new Map([[5, 'gunner' as const]]), posts: new Map([[5, 0]]) };
+    const { roles, posts } = landSquad(1, blue, sight(), last);
+    expect(sorted(roles)).toEqual([
+      [5, 'hold'],
+      [6, 'gunner'],
+      [7, 'gunner'],
+    ]);
+    expect(posts!.get(6)).toBe(0);
+    // None but xenos: the guns stay free.
+    const all = landSquad(1, [blue[0]], sight());
+    expect(sorted(all.roles)).toEqual([[5, 'hold']]);
+  });
+
   it('leaves the down bots out', () => {
     const blue = [at(5, 1, 30, -30, { state: { ...at(5, 1, 30, -30).state, down: 60 } })];
     expect(landSquad(1, blue, sight()).roles.size).toBe(0);

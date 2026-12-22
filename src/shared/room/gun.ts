@@ -15,11 +15,12 @@ export const GUN_EVERY = Math.round(TICK_HZ / GUN_RATE);
 
 /**
  * A press of USE by `p` on his feet: the nearest free gun of his side within GUN_REACH is his, and
- * he stands at it. False when there is none (or no landing, or he is down, or the match is over).
+ * he stands at it. False when there is none (or no landing, or he is down, or the match is over),
+ * and for a xeno, who mans none (the user, 2026-12-22).
  */
 export const mount = (room: Room, p: Player): boolean => {
   const a = room.ctf.assault;
-  if (!a || room.ctf.over || p.state.down) {
+  if (!a || room.ctf.over || p.state.down || room.kit(p).xeno) {
     return false;
   }
   const k = a.def.bunkers.findIndex(
@@ -70,7 +71,7 @@ export const manned = (room: Room, p: Player, input: Input): boolean => {
 
 /**
  * One room tick of the guns, after the landing's (land()): a gunner down, gone, or no more of the
- * gun's side (its bunker fell) is off it; a gun nobody holds cools.
+ * gun's side (its bunker fell), or turned xeno on it, is off it; a gun nobody holds cools.
  */
 export const tend = (room: Room, players: readonly Player[]): void => {
   const a = room.ctf.assault;
@@ -80,7 +81,7 @@ export const tend = (room: Room, players: readonly Player[]): void => {
   const byId = new Map(players.map(p => [p.info.id, p]));
   a.guns.forEach((g, k) => {
     const p = g.by === NOBODY ? undefined : byId.get(g.by);
-    if (!p || p.state.down || p.info.team !== holderOf(a.attack, a.fallen[k])) {
+    if (!p || p.state.down || room.kit(p).xeno || p.info.team !== holderOf(a.attack, a.fallen[k])) {
       g.by = NOBODY;
     }
     if (g.by === NOBODY) {

@@ -380,10 +380,10 @@ export class BotLand extends BotVip {
 
   /**
    * The fallen bunker whose gun an attacker goes to man: free, its gunner's place within MOUNT_NEAR,
-   * an enemy in its arc, and GUN_REST past since it last got off one; -1 for none.
+   * an enemy in its arc, and GUN_REST past since it last got off one; -1 for none, and for a xeno.
    */
   private mountable(s: Sight, a: AssaultSight): number {
-    if (this.ticks - this.gunOff < GUN_REST * TICK_HZ) {
+    if (s.kit?.xeno || this.ticks - this.gunOff < GUN_REST * TICK_HZ) {
       return -1;
     }
     const p = s.me.state;

@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import { BOLT } from '../constants/guns';
+import { ROLE } from '../kit';
 import { Room } from '../room';
 import type { Player } from '../room/shared';
 import { GUN_EVERY } from '../room/gun';
@@ -96,6 +97,28 @@ describe('the landing: the bunkers’ guns', () => {
     a.aboard.delete(of(r1).info.id);
     by(of(r1), -0.3, LANDING.bunkers[1].gun);
     use(r1);
+    expect(a.guns[1].by).toBe(NOBODY);
+  });
+
+  it('refuses a xeno, on his own side’s gun or a fallen one, and puts off one who turns xeno', () => {
+    const { a, r1, b1, of, use, room } = setup();
+    const turn = (c: Peer, role: number) => room.receive(c, JSON.stringify({ t: 'body', role }));
+    turn(b1, ROLE.XENO);
+    by(of(b1));
+    use(b1);
+    expect(a.guns[0].by).toBe(NOBODY);
+    a.fallen[1] = true;
+    a.aboard.delete(of(r1).info.id);
+    turn(r1, ROLE.XENO);
+    by(of(r1), 0, LANDING.bunkers[1].gun);
+    use(r1);
+    expect(a.guns[1].by).toBe(NOBODY);
+    turn(r1, ROLE.MARINE);
+    by(of(r1), 0, LANDING.bunkers[1].gun);
+    use(r1);
+    expect(a.guns[1].by).toBe(of(r1).info.id);
+    turn(r1, ROLE.XENO);
+    room.tick();
     expect(a.guns[1].by).toBe(NOBODY);
   });
 

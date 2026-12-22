@@ -29,7 +29,7 @@ type Held = { k: number; heat: number; hot: boolean } | undefined;
 export interface GunPost {
   /**
    * What E does at a gun for `me` of `team` at `now` ms: LEAVE_ACT for OUT_HINT seconds after he
-   * mounts one, the prompt to man one within reach (hint.ts), else ''.
+   * mounts one, the prompt to man one within reach (hint.ts; none for a `xeno`), else ''.
    */
   act(
     me: PlayerState | undefined,
@@ -37,6 +37,7 @@ export interface GunPost {
     team: number,
     held: Held,
     now: number,
+    xeno?: boolean,
   ): string;
   /** The held gun's heat bar; hidden off a gun. */
   heat(held: Held): void;
@@ -100,13 +101,13 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
   /** When the own player mounted the gun he holds, ms; -1 off a gun. */
   let since = -1;
   return {
-    act(me, a, team, held, now) {
+    act(me, a, team, held, now, xeno) {
       if (held) {
         since = since < 0 ? now : since;
         return now - since < OUT_HINT * 1000 ? LEAVE_ACT : '';
       }
       since = -1;
-      return gunAct(me, def, a, team);
+      return gunAct(me, def, a, team, xeno);
     },
     heat: held => bar.show(held),
     mount(bodies, a, you, held) {

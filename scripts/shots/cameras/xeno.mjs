@@ -14,9 +14,9 @@ export default {
     swipefp: { cams: 'fplevel', frames: '30', warmup: '1', speed: '0', keys: 'FIRE:0.05-0.15' },
     // Its own eyes at rest, level: the guard's claws in the view's lower corners, breathing (2 s).
     fpidle: { cams: 'fplevel', frames: '120', warmup: '30', speed: '0', set: 'ground:true' },
-    // The same for 7.3 s, its claws' larger gestures in it: one whole, and most of a second (one
-    // every 4 to 8 s; past some 480 frames the harness's Chrome dies).
-    fpguard: { cams: 'fplevel', frames: '440', warmup: '30', speed: '0', set: 'ground:true' },
+    // The same for 5 s, one of its claws' larger gestures whole in it (one every 4 to 8 s; past some
+    // 440 frames the harness's Chrome fails: `--frames 300 --fps 30 --warmup 15` for 10 s).
+    fpguard: { cams: 'fplevel', frames: '300', warmup: '30', speed: '0', set: 'ground:true' },
     // Its own eyes through the claw move on the yard's floor (pose-report's `claw`): the guard,
     // the left swipe and the right back to back from 0.5 s, and the return to the guard (1.5 s).
     swipeguard: { move: 'claw', cams: 'fplevel', frames: '90', warmup: '1' },

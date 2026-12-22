@@ -24,7 +24,7 @@ export const drawn = (key: string, seed: number, kind?: Kind): { plan: Laid; def
   const setting = SETTINGS[key];
   const plan = lay(planOf(d, setting.plans, kind));
   plant(d, plan);
-  strew(d, plan, setting.clumps);
+  strew(d, plan, setting.clumps, setting.gap);
   return { plan, def: setting.build(plan, d) };
 };
 

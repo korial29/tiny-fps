@@ -5,7 +5,9 @@
 // Node API.
 import { TEX } from '../../../types';
 import type { Brush } from '../../../world';
+import { STACK } from '../types';
 import type { Clump, ClumpKind, Vec3 } from '../types';
+import { GROUND, LAVA } from './data';
 
 export const CLUMPS: readonly ClumpKind[] = [
   { k: 'wall', size: [10, 2], tall: true, weight: 3 },
@@ -31,6 +33,16 @@ export const [PLINTH, SHAFTS, COLUMN] = [0.6, [5.4, 2.6, 4, 3.2], 0.75];
 
 /** A kind's boxes, its long side L along x, D across. */
 const PARTS: Record<string, (L: number, D: number) => Part[]> = {
+  [STACK]: (L, D) => [
+    [
+      [0.3, LAVA - GROUND, 0.3],
+      [L - 0.3, 2.4, D - 0.3],
+    ],
+    [
+      [1.6, 2.4, 1.6],
+      [L - 1.6, 3.4, D - 1.6],
+    ],
+  ],
   wall: (L, D) =>
     CROWN.map(([a, b, h]): Part => [
       [a * L, 0, 0.25],

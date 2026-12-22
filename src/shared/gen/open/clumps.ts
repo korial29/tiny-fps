@@ -8,9 +8,8 @@ import { each, turned } from './raster';
 import { SOLID } from './types';
 import type { Clump, ClumpKind, Laid, Rect } from './types';
 
-/** Whether a clump may stand on `q`: level floor, none of it kept, nothing solid nor void within CLUMP_GAP. */
-const room = ({ raster: r }: Laid, q: Rect): boolean => {
-  const g = CLUMP_GAP;
+/** Whether a clump may stand on `q`: level floor, none of it kept, nothing solid nor void within `g`. */
+const room = ({ raster: r }: Laid, q: Rect, g: number): boolean => {
   if (q[0] < g || q[1] < g || q[2] > r.w - g || q[3] > r.l - g) {
     return false;
   }
@@ -37,8 +36,13 @@ const room = ({ raster: r }: Laid, q: Rect): boolean => {
 const gap = (a: Rect, b: Rect): number =>
   Math.hypot(Math.max(a[0] - b[2], b[0] - a[2], 0), Math.max(a[1] - b[3], b[1] - a[3], 0));
 
-/** Throws the clumps of `kinds` on the plan. */
-export const strew = (d: Draw, plan: Laid, kinds: readonly ClumpKind[]): void => {
+/** Throws the clumps of `kinds` on the plan, `clear` metres apart (a setting's own, Setting.gap). */
+export const strew = (
+  d: Draw,
+  plan: Laid,
+  kinds: readonly ClumpKind[],
+  clear = CLUMP_GAP,
+): void => {
   const { w, l, raster: r } = plan;
   const total = kinds.reduce((n, k) => n + k.weight, 0);
   const draw = () => {
@@ -47,10 +51,11 @@ export const strew = (d: Draw, plan: Laid, kinds: readonly ClumpKind[]): void =>
   };
   const tall = kinds.filter(k => k.tall);
   const aim = Math.round(d.int(CLUMPS) / 2);
+  const own = plan.clumps.length;
   const middle = Math.round(aim * MIDDLE_SHARE);
   let lines = sightLines(r);
-  for (let t = 0; t < CLUMP_TRIES && 2 * aim > plan.clumps.length; t++) {
-    const count = plan.clumps.length / 2;
+  for (let t = 0; t < CLUMP_TRIES && 2 * aim > plan.clumps.length - own; t++) {
+    const count = (plan.clumps.length - own) / 2;
     const inMiddle = count < middle && t < CLUMP_TRIES / 2;
     const kind = inMiddle && count % 5 !== 4 ? d.pick(tall) : draw();
     const [sx, sz] = d.chance(inMiddle && kind.tall ? 0.95 : 0.5)
@@ -61,11 +66,11 @@ export const strew = (d: Draw, plan: Laid, kinds: readonly ClumpKind[]): void =>
     const x =
       inMiddle && kind.tall && open.length
         ? d.pick(open) - Math.floor(sx / 2)
-        : d.int([CLUMP_GAP, w - CLUMP_GAP - sx]);
-    const z = d.int([inMiddle ? Math.floor(l / 3) : CLUMP_GAP, Math.floor(l / 2)]);
+        : d.int([clear, w - clear - sx]);
+    const z = d.int([inMiddle ? Math.floor(l / 3) : clear, Math.floor(l / 2)]);
     const q: Rect = [x, z, x + sx, z + sz];
     const twin = turned(w, l, q);
-    if (gap(q, twin) < CLUMP_GAP || !room(plan, q) || !room(plan, twin)) {
+    if (gap(q, twin) < clear || !room(plan, q, clear) || !room(plan, twin, clear)) {
       continue;
     }
     for (const p of [q, twin]) {

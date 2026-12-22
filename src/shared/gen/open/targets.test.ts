@@ -20,12 +20,17 @@ import {
 import { refuse } from './check';
 import { drawn, openOf, openPlan } from './index';
 import { measure } from './measure';
-import { KINDS } from './plan';
+import { kindsOf } from './plan';
+import { PLANS as ISLES } from './seraph/plans';
 
 const SEEDS = Array.from({ length: 24 }, (_, i) => i + 1);
-const maps = SEEDS.map(s => ({ s, ...openPlan('highline', s)! }));
+const KEYS = ['highline', 'seraphfall'] as const;
+/** The plans a map draws: Seraphfall's own beside the shared ones (2026-12-22). */
+const KINDS = { highline: kindsOf(), seraphfall: kindsOf(ISLES) };
 
-describe('the open maps', () => {
+describe.each(KEYS)('the open maps of %s', key => {
+  const maps = SEEDS.map(s => ({ s, ...openPlan(key, s)! }));
+
   it.each(maps)('seed $s meets every target', ({ plan, def }) => {
     const m = measure(plan);
     expect(plan.w).toBeGreaterThanOrEqual(130);
@@ -82,7 +87,7 @@ describe('the open maps', () => {
       }
     }
     expect(def.packs!.length + def.ammo!.length).toBe(18);
-    expect(tints(tacticsFor('highline', def)).length).toBeLessThanOrEqual(MAX_TINTS);
+    expect(tints(tacticsFor(key, def)).length).toBeLessThanOrEqual(MAX_TINTS);
     expect(def.jumps).toBeUndefined();
     expect(def.rovers ?? def.ships).toBeUndefined();
   });
@@ -114,26 +119,26 @@ describe('the open maps', () => {
   it('draws every plan, each several times', () => {
     const n = new Map<string, number>();
     for (let s = 1; s <= 40; s++) {
-      const k = openPlan('highline', s)!.plan.kind;
+      const k = openPlan(key, s)!.plan.kind;
       n.set(k, (n.get(k) ?? 0) + 1);
     }
-    expect([...n.keys()].sort()).toEqual([...KINDS].sort());
+    expect([...n.keys()].sort()).toEqual([...KINDS[key]].sort());
     expect(Math.min(...n.values())).toBeGreaterThanOrEqual(3);
   });
 
   it('refuses a draw that breaks a target', () => {
-    const { plan, def } = drawn('highline', 3);
-    const full = tacticsFor('highline', def);
+    const { plan, def } = drawn(key, 3);
+    const full = tacticsFor(key, def);
     plan.raster.h.fill(2 * RAISE, 0, 10 * plan.w);
     expect(refuse(plan, full).join()).toContain('raised level');
   });
 
   it('gives the same map for the same seed, and none for a map without a setting', () => {
-    const a = openOf('highline', 7)!;
+    const a = openOf(key, 7)!;
     for (let s = 100; s < 110; s++) {
-      openOf('highline', s);
+      openOf(key, s);
     }
-    const b = openOf('highline', 7)!;
+    const b = openOf(key, 7)!;
     expect(b).not.toBe(a);
     expect(b).toEqual(a);
     expect(openOf('nowhere', 7)).toBeUndefined();
@@ -142,7 +147,7 @@ describe('the open maps', () => {
   it('takes under 300 ms a map', () => {
     const times = Array.from({ length: 9 }, (_, i) => {
       const t = performance.now();
-      openOf('highline', 900 + i);
+      openOf(key, 900 + i);
       return performance.now() - t;
     }).sort((a, b) => a - b);
     expect(times[4]).toBeLessThan(300);
@@ -151,7 +156,7 @@ describe('the open maps', () => {
   it('keeps every way direct', () => {
     // refuse() reads the nav: what passed it once passes it again.
     for (const { plan, def } of maps.slice(0, 5)) {
-      expect(refuse(plan, tacticsFor('highline', def)), `at most ${DETOUR}`).toEqual([]);
+      expect(refuse(plan, tacticsFor(key, def)), `at most ${DETOUR}`).toEqual([]);
     }
   });
 });

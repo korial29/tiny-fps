@@ -18,7 +18,7 @@ import { SURF } from '../types';
 import type { Floor, Laid, Setting, Vec3 } from '../types';
 import { parapets } from '../walls';
 import { CLUMPS, clumpBrushes } from './clumps';
-import { DECK, FLOORS, FOOTING, GROUND, HAZE, HUE, KILL } from './data';
+import { DECK, FLOORS, FOOTING, GAP, GROUND, HAZE, HUE, KILL } from './data';
 import { PLANS } from './plans';
 
 const { STONE, METAL, ROCK } = TEX;
@@ -102,4 +102,4 @@ const build = (plan: Laid, d: Draw): WorldDef => {
   };
 };
 
-export const SERAPH_OPEN: Setting = { clumps: CLUMPS, plans: PLANS, build };
+export const SERAPH_OPEN: Setting = { clumps: CLUMPS, gap: GAP, plans: PLANS, build };

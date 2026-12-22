@@ -15,7 +15,7 @@ import {
   RAMP_SIDE,
 } from './data';
 import { poolCells } from './pools';
-import { SOLID, SURF } from './types';
+import { SOLID, STACK, SURF } from './types';
 import type { Laid, Ramp, Raster, Rect, Shape, Way } from './types';
 
 /** Runs over the cells of `q` within the raster. */
@@ -74,7 +74,7 @@ export const placedOf = (plan: Laid, i: number, ground: number): Placed => {
   return { at: [x, ground + h, z], turn: plan.turns[i], form: 0 };
 };
 
-/** The plan on its raster, without its clumps. */
+/** The plan on its raster, without its clumps but the plan's own (Shape.stacks). */
 export const lay = (s: Shape): Laid => {
   const [w, l] = [2 * s.hw, 2 * s.hl];
   const n = w * l;
@@ -140,7 +140,10 @@ export const lay = (s: Shape): Laid => {
     ],
     ramps,
     raster: r,
-    clumps: [],
+    clumps: (s.stacks ?? []).flatMap(both).map(q => {
+      each(r, q, i => (r.solid[i] = SOLID.TALL));
+      return { k: STACK, q, h: 0, tall: true };
+    }),
     // A's hut backs onto the map's edge; C's deck runs along it, its steps toward either base.
     turns: left ? [3, 0, 0] : [1, 0, 2],
     raise: s.decks.length ? RAISE : 0,

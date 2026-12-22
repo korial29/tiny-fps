@@ -36,6 +36,8 @@ export interface Shape {
   /** The raised decks (data.ts RAISE over the ground) and the ramps up to them. */
   decks: Rect[];
   ramps: Ramp[];
+  /** Rocks that stand up out of the voids, over a head: they cut the long views there and nobody reaches them (clumps of the kind STACK). */
+  stacks?: Rect[];
   /** Ground drawn as a bridge, nothing under it. */
   bridges: Rect[];
   /** Ground drawn as an avenue, and as a plaza. */
@@ -44,6 +46,9 @@ export interface Shape {
   /** Point A's middle, on red's half; C is its half turn. */
   a: [x: number, z: number];
 }
+
+/** The kind of the clumps that stand in the voids (Shape.stacks). */
+export const STACK = 'stack';
 
 /** What a cell of the raster is drawn as. */
 export const SURF = { ROOF: 0, AVENUE: 1, PLAZA: 2, DECK: 3, BRIDGE: 4, GARDEN: 5 } as const;
@@ -104,6 +109,8 @@ export type Plan = (d: Draw, hw: number, hl: number) => Omit<Shape, 'kind' | 'hw
 /** A setting: the clumps it offers, the plans it draws besides every setting's (plan.ts) and what turns a laid plan into its map. */
 export interface Setting {
   clumps: readonly ClumpKind[];
+  /** Metres between two clumps, CLUMP_GAP's when unset. */
+  gap?: number;
   plans?: Partial<Record<Kind, Plan>>;
   build(plan: Laid, d: Draw): WorldDef;
 }

@@ -32,7 +32,7 @@ export const FLOORS: Record<'roof' | 'avenue' | 'plaza' | 'deck' | 'bridge' | 'g
 /** The plan of its own (plans.ts): the great isle's half-width, the chasms' width beside it, the river's near bank and its width, the bridges' half-widths and widths. */
 export const ISLES = {
   isle: [22, 25],
-  chasm: [9, 11],
+  chasm: [8, 9],
   bank: [32, 36],
   river: [10, 12],
   middle: [9, 11],
@@ -43,3 +43,6 @@ export const ISLES = {
 
 /** How much of a palette's tints (gen/seraph/data.ts) the open floor takes: all of it hid the squads' colours. */
 export const HUE = 0.45;
+
+/** Metres between two ruins: a metre over the other maps', so that two jeeps pass abreast between any two (targets of drive.test.ts, 2026-12-22). */
+export const GAP = 7;

@@ -40,6 +40,7 @@ const landing = ({
   bunkers: LANDING.bunkers.map(() => ({ held: 0, fallen })),
   guns: Array.from({ length: 4 }, () => ({ gunner: NOBODY, heat: 0, hot: false, ...over })),
   lanes: [],
+  shells: [],
   locked: true,
   summit: 0,
   first: -1,

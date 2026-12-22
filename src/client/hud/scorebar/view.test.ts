@@ -252,6 +252,7 @@ describe('the landing’s score bar', () => {
     ],
     guns: [],
     lanes: [],
+    shells: [],
     locked: false,
     summit: 5 * TICK_HZ,
     first: NONE,

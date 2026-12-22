@@ -8,7 +8,6 @@ import { gunSpot, gunsOf, holderOf } from '../../assault/gun';
 import type { GunHeat, GunPlace } from '../../assault/gun';
 import type { LaneState } from '../../assault/lanes';
 import type { Assault } from '../../assault/match';
-import { WARN_TICKS } from '../../assault/shells';
 import type { AssaultDef, BunkerDef, HoldZone, Seat, WireRun } from '../../assault/types';
 import { outOfWire, wireAt } from '../../assault/wire';
 import { LOW_EYE } from '../../constants/movement';
@@ -37,6 +36,7 @@ import {
   HOLD_TRIES,
   HOLD_UP,
   EXIT_PAST,
+  FLEE_TURNS,
   INSIDE_R,
   NEST_SIDE,
   RALLY_BACK,
@@ -55,16 +55,15 @@ export interface AssaultSight {
   fallen: readonly boolean[];
   /** Each gun of gunsOf(), the bunkers' then the nests': its gunner and heat. */
   guns: readonly GunHeat[];
-  /** The marked spot of the shell announced (its warning on), on the ground; none otherwise. */
-  shell?: Vec3;
+  /** The marked spots of the shells announced (their warning on), on the ground. */
+  shells: readonly Vec3[];
   /** Ticks into the round, and each lane's times (assault/lanes.ts). */
   t: number;
   lanes: readonly LaneState[];
 }
 
-/** The landing as its bots see it: the shell only once announced, as the snapshot tells it. */
+/** The landing as its bots see it: the shells only once announced, as the snapshot tells it. */
 export const landSight = (a: Assault): AssaultSight => {
-  const s = a.shell;
   return {
     def: a.def,
     attack: a.attack,
@@ -72,7 +71,7 @@ export const landSight = (a: Assault): AssaultSight => {
     guns: a.guns,
     t: a.t,
     lanes: a.lanes,
-    ...(s && a.t >= s.hit - WARN_TICKS ? { shell: [s.x, s.y, s.z] as Vec3 } : {}),
+    shells: a.announced().map(({ x, y, z }): Vec3 => [x, y, z]),
   };
 };
 
@@ -350,22 +349,47 @@ export const ralliesOf = (w: World, a: AssaultSight): Vec3[] => {
   return all[Math.max(0, a.fallen.indexOf(true))];
 };
 
-/** Whether `p` stands within SHELL_SHY of the marked spot `shell`. */
-export const underShell = (shell: Vec3, p: { x: number; z: number }): boolean =>
-  flat(p.x, p.z, shell[0], shell[2]) < SHELL_SHY;
+/** The marked spot of `shells` `p` stands within SHELL_SHY of, the nearest; none when clear of them all. */
+export const underShell = (
+  shells: readonly Vec3[],
+  p: { x: number; z: number },
+): Vec3 | undefined => {
+  let [best, near]: [Vec3 | undefined, number] = [undefined, SHELL_SHY];
+  for (const s of shells) {
+    const d = flat(p.x, p.z, s[0], s[2]);
+    if (d < near) {
+      [best, near] = [s, d];
+    }
+  }
+  return best;
+};
 
 /**
- * Where a bot at `p` flees a marked spot `shell` to: SHELL_SHY + SHELL_PAST from it, straight away
- * from it (toward the hill, +x, when it stands on the spot), on the mesh; else that point itself.
+ * Where a bot at `p`, within SHELL_SHY of the marked spot `shell`, flees it to: SHELL_SHY +
+ * SHELL_PAST from it, straight away from it (toward the hill, +x, when it stands on the spot), or turned
+ * from there as little as clears the other `shells`, on the mesh; else that first point itself.
  */
-export const fleeShell = (w: World, shell: Vec3, p: { x: number; y: number; z: number }): Vec3 => {
+export const fleeShell = (
+  w: World,
+  shell: Vec3,
+  p: { x: number; y: number; z: number },
+  shells: readonly Vec3[] = [shell],
+): Vec3 => {
   const [dx, dz] = [p.x - shell[0], p.z - shell[2]];
-  const d = Math.hypot(dx, dz);
-  const [ux, uz] = d > 0.1 ? [dx / d, dz / d] : [1, 0];
+  const away = Math.hypot(dx, dz) > 0.1 ? Math.atan2(dz, dx) : 0;
   const r = SHELL_SHY + SHELL_PAST;
-  const v: Vec3 = [shell[0] + ux * r, p.y, shell[2] + uz * r];
-  const [i, on] = locate(navOf(w), w, v);
-  return i >= 0 ? on : v;
+  let first: Vec3 | undefined;
+  for (const turned of FLEE_TURNS) {
+    const a = away + turned;
+    const v: Vec3 = [shell[0] + Math.cos(a) * r, p.y, shell[2] + Math.sin(a) * r];
+    const [i, on] = locate(navOf(w), w, v);
+    const at = i >= 0 ? on : v;
+    first ??= at;
+    if (i >= 0 && !underShell(shells, { x: at[0], z: at[2] })) {
+      return at;
+    }
+  }
+  return first!;
 };
 
 /**

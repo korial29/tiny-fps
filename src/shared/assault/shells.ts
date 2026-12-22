@@ -8,6 +8,7 @@ import { ground } from '../relief';
 import type { World } from '../world';
 import {
   ROUNDS,
+  SHELL_APART,
   SHELL_CLEAR,
   SHELL_CORE,
   SHELL_COVER,
@@ -81,7 +82,8 @@ export const cm = (v: number): number => Math.round(v * 100) / 100;
 /**
  * The `k`-th shell of a round after the hit at the round's tick `after` (0 for the first): its gap
  * of SHELL_GAP seconds and its spot in AssaultDef.shells, SHELL_CLEAR off `keep` and SHELL_COVER
- * off `cover` (coverBoxes()) and the def's hollows, from `seed`, the match `game` (Assault.game) and the `round`. Its y is the room's (the ground under it). `spot`
+ * off `cover` (coverBoxes()) and the def's hollows, SHELL_APART off each of `others` announced while it
+ * is (their hits under WARN_TICKS apart), from `seed`, the match `game` (Assault.game) and the `round`. Its y is the room's (the ground under it). `spot`
  * false when SHELL_TRIES spots all fall too near: that shell is skipped, its time passes.
  */
 export const drawShell = (
@@ -93,16 +95,19 @@ export const drawShell = (
   round: number,
   k: number,
   after: number,
+  others: readonly Shell[] = [],
 ): { x: number; z: number; hit: number; spot: boolean } => {
   const at = (game * ROUNDS + round) * 4096 + k;
   const [lo, hi] = SHELL_GAP;
   const hit = after + Math.round((lo + (hi - lo) * hash(at, 0, seed)) * TICK_HZ);
+  const beside = others.filter(s => hit - s.hit < WARN_TICKS);
   const [x0, z0, x1, z1] = def.shells;
   for (let i = 0; i < SHELL_TRIES; i++) {
     const x = cm(x0 + (x1 - x0) * hash(at, 1 + 2 * i, seed));
     const z = cm(z0 + (z1 - z0) * hash(at, 2 + 2 * i, seed));
     if (
       keep.every(([px, pz]) => Math.hypot(x - px, z - pz) >= SHELL_CLEAR) &&
+      beside.every(s => Math.hypot(x - s.x, z - s.z) >= SHELL_APART) &&
       cover.every(c => offCover(c, x, z) >= SHELL_COVER) &&
       (def.hollows ?? []).every(([hx, hz, r]) => Math.hypot(x - hx, z - hz) >= r + SHELL_COVER)
     ) {

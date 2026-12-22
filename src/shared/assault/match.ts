@@ -65,9 +65,9 @@ export class Assault {
   public readonly seed: number;
   /** The matches played since the room began: each match's shells are its own. */
   public game = 0;
-  /** The next shell (room/shells.ts): drawn as the last one hits, on the wire once announced. */
-  public shell?: Shell;
-  /** The shells drawn this round, and the round's tick the last one hit (0 before the first). */
+  /** The shells coming, in the order of their hits (room/shells.ts): on the wire once announced. */
+  public shells: Shell[] = [];
+  /** The shells drawn this round, and the round's tick the last one drawn hits (0 before the first). */
   public shots = 0;
   public last = 0;
 
@@ -154,7 +154,7 @@ export class Assault {
     this.aboard.clear();
     this.rest.clear();
     this.seen.clear();
-    [this.shell, this.shots, this.last] = [undefined, 0, 0];
+    [this.shells, this.shots, this.last] = [[], 0, 0];
   }
 
   /** The team that attacked round `k` (0 the first). */
@@ -197,9 +197,13 @@ export class Assault {
     return Math.ceil((ROUND * TICK_HZ - Math.max(0, this.t)) / TICK_HZ);
   }
 
-  /** The landing as Snapshot.assault tells it: the next shell only once announced (WARN_TICKS). */
+  /** The shells announced: their hit WARN_TICKS away or less. */
+  public announced(): Shell[] {
+    return this.shells.filter(s => this.t >= s.hit - WARN_TICKS);
+  }
+
+  /** The landing as Snapshot.assault tells it: the shells only once announced. */
   public wire(): AssaultState {
-    const shell = this.shell && this.t >= this.shell.hit - WARN_TICKS ? this.shell : undefined;
     return {
       round: this.round,
       attack: this.attack,
@@ -211,7 +215,7 @@ export class Assault {
       summit: this.summit,
       first: this.round > 1 ? this.took[0] : NONE,
       firstFell: this.fell[0],
-      ...(shell ? { shell: { ...shell } } : {}),
+      shells: this.announced().map(s => ({ ...s })),
     };
   }
 

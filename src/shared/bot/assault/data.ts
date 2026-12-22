@@ -4,11 +4,14 @@
 // cover, one defender a standing bunker's gun, an attacker on a fallen bunker's gun within 6 m. The
 // other figures are this lot's own (issue #965), on the same delegation.
 
-/** Metres from a marked shell's spot (Snapshot.assault.shell) a bot keeps off during its warning. */
+/** Metres from a marked shell's spot (Snapshot.assault.shells) a bot keeps off during its warning. */
 export const SHELL_SHY = 7;
 
 /** Metres past SHELL_SHY a bot flees to from a marked spot: out of the ring with room to spare. */
 export const SHELL_PAST = 1.5;
+
+/** Radians off straight away from a marked spot a bot tries in turn to flee to, clear of the other marks. */
+export const FLEE_TURNS = [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8];
 
 /**
  * The cover spots on the beach (coverOf()): sampled every COVER_GRID metres from the shore to the

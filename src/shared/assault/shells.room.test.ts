@@ -14,7 +14,7 @@ import type { Brush } from '../world';
 import { BEACHHEAD, LANDING } from '../../../test/assault';
 import { join } from '../../../test/room';
 import { RUN_TICKS } from '.';
-import { ROUND, SHELL_CLEAR, SHELL_COVER, SHELL_GAP, SHELL_HP } from './data';
+import { ROUND, SHELL_APART, SHELL_CLEAR, SHELL_COVER, SHELL_GAP, SHELL_HP } from './data';
 import type { Assault } from './match';
 import { WARN_TICKS, coverBoxes, drawShell, keepOut, offCover, shellHp } from './shells';
 import type { Shell } from './shells';
@@ -34,21 +34,25 @@ const room = (seed?: number) => {
 const fired = (r: Room, a: Assault, n: number): Shell[] => {
   const out: Shell[] = [];
   for (let k = 0; k < n; k++) {
-    const s = a.shell;
+    const s = a.shells[0];
     r.tick();
-    if (s && a.shell !== s && a.t >= s.hit) {
+    if (s && a.t >= s.hit) {
       out.push(s);
     }
   }
   return out;
 };
 
-/** Ticks until the next shell is announced on the wire, and that shell. */
+/** Ticks until a shell is newly announced on the wire, and that shell: the only one left to fall. */
 const announced = (r: Room, a: Assault): Shell => {
-  while (!a.wire().shell) {
+  const known = a.wire().shells.length ? a.wire().shells.at(-1)!.hit : 0;
+  while (!a.wire().shells.some(s => s.hit > known)) {
     r.tick();
   }
-  return a.wire().shell!;
+  const s = a.wire().shells.at(-1)!;
+  a.shells = a.shells.filter(o => o.hit === s.hit);
+  a.last = Infinity;
+  return s;
 };
 
 /** Puts `p` still, `d` metres east of the spot of `s`, on its ground, with full health and armour. */
@@ -78,12 +82,12 @@ describe('the landing: shell fire', () => {
   it('draws the same shells from the same seed, others from another', () => {
     const [one, two, other] = [room(7), room(7), room(8)];
     const shells = [one, two, other].map(({ r, a }) => fired(r, a, 30 * TICK_HZ));
-    expect(shells[0].length).toBeGreaterThanOrEqual(7);
+    expect(shells[0].length).toBeGreaterThanOrEqual(24);
     expect(shells[1]).toEqual(shells[0]);
     expect(shells[2]).not.toEqual(shells[0]);
   });
 
-  it('fires one every 3 to 4 s, in the band, clear of every grounding and spawn', () => {
+  it('fires one about every second, in the band, clear of every grounding and spawn', () => {
     const { r, a } = room(3);
     const shells = fired(r, a, 60 * TICK_HZ);
     const [x0, z0, x1, z1] = LANDING.shells;
@@ -92,7 +96,7 @@ describe('the landing: shell fire', () => {
       r.world.def.teams.flatMap(t => t.spawns),
     );
     shells.forEach((s, k) => {
-      const gap = s.hit - (k ? shells[k - 1].hit : 0);
+      const gap = s.hit - (k ? shells[k - 1].hit : WARN_TICKS);
       expect(gap).toBeGreaterThanOrEqual(SHELL_GAP[0] * TICK_HZ);
       expect(gap).toBeLessThanOrEqual(SHELL_GAP[1] * TICK_HZ);
       expect(s.x).toBeGreaterThanOrEqual(x0);
@@ -102,7 +106,27 @@ describe('the landing: shell fire', () => {
       keep.forEach(([x, z]) =>
         expect(Math.hypot(s.x - x, s.z - z)).toBeGreaterThanOrEqual(SHELL_CLEAR),
       );
+      // Two announced at once are SHELL_APART from each other.
+      shells
+        .filter(o => o !== s && Math.abs(o.hit - s.hit) < WARN_TICKS)
+        .forEach(o => expect(Math.hypot(s.x - o.x, s.z - o.z)).toBeGreaterThanOrEqual(SHELL_APART));
     });
+    expect(shells.length).toBeGreaterThan(50);
+  });
+
+  it('announces several at once, in the order of their hits', () => {
+    const { r, a } = room(3);
+    let most = 0;
+    for (let k = 0; k < 20 * TICK_HZ; k++) {
+      r.tick();
+      const hits = a.wire().shells.map(s => s.hit);
+      expect(hits).toEqual([...hits].sort((p, q) => p - q));
+      expect(hits.every(h => h > a.t && h <= a.t + WARN_TICKS)).toBe(true);
+      most = Math.max(most, hits.length);
+    }
+    // As many as the snapshot holds (protocol/assault.ts).
+    expect(most).toBeGreaterThanOrEqual(2);
+    expect(most).toBeLessThanOrEqual(3);
   });
 
   it("keeps the real map's shells on its beach, off its groundings, spawns and covers", () => {
@@ -181,17 +205,14 @@ describe('the landing: shell fire', () => {
 
   it('announces each shell WARN_TICKS (1.5 s) before its hit, not sooner', () => {
     const { r, a } = room(5);
-    const s = announced(r, a);
     expect(WARN_TICKS).toBe(1.5 * TICK_HZ);
-    expect(a.t).toBe(s.hit - WARN_TICKS);
-    while (a.t < s.hit - 1) {
+    const seen = new Map<number, number>();
+    for (let k = 0; k < 15 * TICK_HZ; k++) {
       r.tick();
-      expect(a.wire().shell).toEqual(s);
+      a.wire().shells.forEach(s => seen.has(s.hit) || seen.set(s.hit, a.t));
     }
-    r.tick();
-    // Hit: the next one is drawn, and not on the wire yet.
-    expect(a.shell).not.toEqual(s);
-    expect(a.wire().shell).toBeUndefined();
+    expect(seen.size).toBeGreaterThan(10);
+    seen.forEach((t, hit) => expect(t).toBe(hit - WARN_TICKS));
   });
 
   it('takes 12 within 2 m, falling in a line to nothing at 6 m', () => {
@@ -237,10 +258,11 @@ describe('the landing: shell fire', () => {
     const { r, a } = room(2);
     fired(r, a, 10 * TICK_HZ);
     a.fallen[0] = true;
-    const left = a.shell && a.t >= a.shell.hit - WARN_TICKS ? 1 : 0;
+    // The ones announced by the next tick still fall.
+    const left = a.shells.filter(s => a.t + 1 >= s.hit - WARN_TICKS).length;
+    expect(left).toBeGreaterThan(0);
     expect(fired(r, a, 20 * TICK_HZ)).toHaveLength(left);
-    expect(a.shell).toBeUndefined();
-    expect(a.wire().shell).toBeUndefined();
+    expect(a.shells).toEqual([]);
     // The round's end clears the fall: the next round is shelled again.
     a.t = ROUND * TICK_HZ - 1;
     r.tick();

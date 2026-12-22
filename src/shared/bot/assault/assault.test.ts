@@ -49,6 +49,7 @@ const sight = (more: Partial<AssaultSight> = {}): AssaultSight => ({
   fallen: [false, false],
   guns: [coldGun(), coldGun()],
   lanes: [],
+  shells: [],
   t: 100,
   ...more,
 });
@@ -153,25 +154,48 @@ describe('landSquad', () => {
 });
 
 describe('landSight', () => {
-  it('shows the shell only once announced', () => {
+  it('shows each shell only once announced', () => {
     const a = new Assault(LANDING, 1);
     a.t = 50;
-    a.shell = { x: 1, y: 1, z: 2, hit: 50 + WARN_TICKS + 1 };
-    expect(landSight(a).shell).toBeUndefined();
+    a.shells = [0, 1].map(k => ({ x: 1 + 20 * k, y: 1, z: 2, hit: 51 + 50 * k + WARN_TICKS }));
+    expect(landSight(a).shells).toEqual([]);
     a.t += 1;
-    expect(landSight(a).shell).toEqual([1, 1, 2]);
+    expect(landSight(a).shells).toEqual([[1, 1, 2]]);
+    a.t += 50;
+    expect(landSight(a).shells).toEqual([
+      [1, 1, 2],
+      [21, 1, 2],
+    ]);
   });
 });
 
 describe('the marked shell spot', () => {
   it('is shunned within SHELL_SHY, fled straight away from, uphill when on it', () => {
     const shell: Vec3 = [-20, 1, 0];
-    expect(underShell(shell, { x: -20 + SHELL_SHY - 0.1, z: 0 })).toBe(true);
-    expect(underShell(shell, { x: -20, z: SHELL_SHY + 0.1 })).toBe(false);
+    expect(underShell([shell], { x: -20 + SHELL_SHY - 0.1, z: 0 })).toBe(shell);
+    expect(underShell([shell], { x: -20, z: SHELL_SHY + 0.1 })).toBeUndefined();
     const away = fleeShell(arena, shell, { x: -20, y: 1, z: -2 });
     expect(away[2]).toBeLessThan(-SHELL_SHY);
     expect(flat(away[0], away[2], shell[0], shell[2])).toBeGreaterThan(SHELL_SHY);
     expect(fleeShell(arena, shell, { x: -20, y: 1, z: 0 })[0]).toBeGreaterThan(-20 + SHELL_SHY);
+  });
+
+  it('is fled clear of the other marks, whichever side they are on', () => {
+    const shells: Vec3[] = [
+      [-20, 1, 0],
+      [-20, 1, -10],
+      [-10, 1, 3],
+    ];
+    for (const [x, z] of [
+      [-20, -4.5],
+      [-15.5, 1],
+      [-20, 0],
+      [-22, 3],
+    ]) {
+      const mark = underShell(shells, { x, z })!;
+      const to = fleeShell(arena, mark, { x, y: 1, z }, shells);
+      expect(underShell(shells, { x: to[0], z: to[2] })).toBeUndefined();
+    }
   });
 });
 

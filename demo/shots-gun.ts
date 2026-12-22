@@ -48,6 +48,7 @@ export const createGunShots = (world: World) => {
       hot: false,
     })),
     lanes: [],
+    shells: [],
     locked: true,
     summit: 0,
     first: -1,

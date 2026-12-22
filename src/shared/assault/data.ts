@@ -128,9 +128,13 @@ export const GUN_BACK = 0.7;
 export const GUN_RATE = 12;
 export const GUN_HP = 2;
 
-/** Metres from the pivot to the muzzles, along the aim, and a bolt's range. */
+/**
+ * Metres from the pivot to the muzzles, along the aim, and a bolt's range: 130 since 2026-12-22 (90
+ * before), the beach made longer (the user: "make the beach longer"): from a bunker's gun, at y 31 and
+ * x 101, a runner at the new shore (x -20) is 125 m off.
+ */
 export const GUN_MUZZLE = 1.1;
-export const GUN_RANGE = 90;
+export const GUN_RANGE = 130;
 
 /**
  * Seconds of fire that overheat the gun, and seconds an overheated gun takes to cool. Its heat is
@@ -147,10 +151,17 @@ export const GUN_HEAT = GUN_FIRE * GUN_COOL * TICK_HZ;
 // figures are the main session's, on the user's delegation the same day, in this game's health:
 // HP_MAX 8 and an armour of 3, so SHELL_HP at the centre downs a body through full armour.
 
-/** Seconds between two shells' hits, at least and at most: each gap drawn from the match's seed. */
-export const SHELL_GAP: readonly [min: number, max: number] = [3, 4];
+/**
+ * Seconds between two shells' hits, at least and at most: each gap drawn from the match's seed. A
+ * hit about every second since 2026-12-22 (the user: "raise the shells' frequency", "the beach must be
+ * the main challenge of the map"; the figures are the main session's); 3 to 4 before.
+ */
+export const SHELL_GAP: readonly [min: number, max: number] = [0.8, 1.3];
 
-/** Seconds a shell is announced (Snapshot.assault.shell: its mark and its whistle) before it hits. */
+/** Metres between two shells announced at once: there is always a way between the marks (the main session, 2026-12-22). */
+export const SHELL_APART = 8;
+
+/** Seconds a shell is announced (Snapshot.assault.shells: its mark and its whistle) before it hits. */
 export const SHELL_WARN = 1.5;
 
 /** The health a shell takes within SHELL_CORE metres, falling in a line to nothing at SHELL_R. */

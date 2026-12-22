@@ -207,28 +207,32 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   shells are skipped. A runner tight against his cover loses 7 of his 8 health at most. The shell
   holes in the sand have no brush: the map gives them (`AssaultDef.hollows`), kept off by 4.1 m past
   their rim.
-- Pace: a shell every 3 to 4 s. The fire stops when a bunker falls (the attack's reward).
+- Pace: a shell every 0.8 to 1.3 s (the user, 2026-12-22: "raise the shells' frequency", "the beach
+  must be the main challenge of the map"; 3 to 4 s before), so two are announced at once most of
+  the time, at least 8 m apart (`SHELL_APART`). The fire stops when a bunker falls (the attack's reward).
 - Effects: a sand spray, a camera shake, a ringing in the ears near a hit. Craters stay drawn
   for the round, not as relief (no change to the physics).
-- As built (issue #964, the numbers in `shared/assault/data.ts`): the host draws the next shell
-  as the last one hits (`shared/assault/shells.ts` drawShell(), `room/shells.ts`): a gap of 3 to
-  4 s and a spot in `AssaultDef.shells`, from `hash()` of `Rules.seed` (0 without), the match's
+- As built (issue #964, the numbers in `shared/assault/data.ts`): the host draws the shells
+  a little ahead of their warning (`shared/assault/shells.ts` drawShell(), `room/shells.ts`): a gap
+  and a spot in `AssaultDef.shells`, from `hash()` of `Rules.seed` (0 without), the match's
   count since the room began, the round and the shell's index, so that a run replays; a spot within
-  8 m of a barge lane's grounding point, a rear seat or a team spawn is drawn again (24 tries, then
+  8 m of a barge lane's grounding point, a rear seat or a team spawn is drawn again (48 tries, then
   that shell is skipped). The spot is on the relief's sand, to the centimetre. The snapshot carries
-  the next shell once it is 1.5 s from its hit (`AssaultState.shell`, 8 bytes in
+  each shell from 1.5 s before its hit (`AssaultState.shells`, 8 bytes each, 3 at most, in
   `protocol/assault.ts`). Its burst, 0.3 m over the sand, takes 12 health within 2 m (through
   HP_MAX 8 and a full armour of 3) falling in a line to 0 at 6 m, from the nearest point of a
   body's axis, both teams, no killer; a brush that hides both that point and the chest hides him,
   as from a grenade. Who stays up stumbles away at 10 m/s and is lifted at 5 m/s, by the same
   share: the rocket's blast throws no one in this game, so the shell takes `stumble()`, the throw
-  of the Hunter's ring and the katana. The first bunker fallen drops a shell not yet announced and
+  of the Hunter's ring and the katana. The first bunker fallen drops the shells not yet announced and
   stops the fire for the round; the next round starts it again.
 - The client (`client/assault/shells/`, a lazy chunk with the landing's places): a red ring round
   the 2 m core and a fainter one at 6 m on the sand's slope, glowing and pulsing faster to the
   hit; a rising whistle at the spot; the rocket's fireball and a spray of sand puffs; the view
   shaken (`Effects.quake()`) from 1 at the burst to nothing at 24 m; a ringing in the ears under
-  6 m, 0 to -14 dB; a scorched crater with a rim of sand for the round (40 at most). The sounds
+  6 m, 0 to -14 dB; a scorched crater with a rim of sand for the round (40 at most, then the oldest shrinks away in 1.5 s).
+  A whistle over others still heard is 6 or 9 dB lower, so that they do not add up, but for one
+  within 10 m of the own player. The sounds
   (`sfx/shell/`) are synthesised as the other layers and banked by the chunk (`Audio.bank()`).
 
 ## The bunkers and the laser machine guns
@@ -241,7 +245,7 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   mounts a free gun of the bunker's holders: its defenders while it holds, its attackers once it
   fell. E again, going down or the gun changing sides gets him off; one gunner a gun. Mounted, the
   body stands at the gun, the look held ±50° round the seat's yaw and 25° up and 45° down, no other
-  weapon. FIRE streams vehicle bolts (`BOLT`, 120 m/s, 90 m) at 12 a second, 2 of the 8
+  weapon. FIRE streams vehicle bolts (`BOLT`, 120 m/s, 130 m since the beach is longer, 90 before) at 12 a second, 2 of the 8
   health each (the user, 2026-12-22: "raise their damage"; 1 before): four hits down a bare runner. The heat is
   whole: a tick of fire adds 3, a tick without takes 4, so 4 s of fire reach 720 and overheat it,
   and 3 s cool it; overheated it does not fire until cold. A held gun's heat goes by its gunner's
@@ -316,8 +320,8 @@ the roles once a tick (`landSquad()`):
 - **Attackers.** Each takes a gully (`AssaultDef.gullies`), spread by id. On the beach a bot goes
   from cover spot to cover spot (`coverOf()`: points hidden from every gun to a crouched eye,
   worked out once a world), about 9 m a step. At a spot it crouches. While a gun fires at it in
-  its arc, it waits (5 s at most) and moves on during the gun's overheat or pauses. It shuns a
-  marked shell spot within 7 m during the warning. Past the seawall it pushes the nearest
+  its arc, it waits (5 s at most) and moves on during the gun's overheat or pauses. It shuns every
+  marked shell spot within 7 m during the warning, and flees one clear of the others. Past the seawall it pushes the nearest
   standing bunker's zone, and goes in by the door when its gun is manned. Once the summit
   unlocks, the attackers gather at one rally point a gully, then storm. An attacker within 6 m of
   a fallen bunker's gun may mount it, and leaves it after 4 s with no target.

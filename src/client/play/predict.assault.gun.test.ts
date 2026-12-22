@@ -56,6 +56,8 @@ const run = (lag = 4, def = BEACHHEAD, gun = 0) => {
   const me = room['peers'].get(conn)!;
   room.tick();
   const a = room.ctf.assault!;
+  // No shell: on the slab one may fall on the gunner, a blow of the host's no client predicts.
+  [a.shots, a.last] = [1, Infinity];
   Object.assign(me.state, gunSpot(seat));
   const pred = createPredictor(room.world);
   pred.you(me.info.id, me.info.team);

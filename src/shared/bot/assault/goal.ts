@@ -227,9 +227,10 @@ export class BotLand extends BotVip {
       this.why = 'wire';
       return outOf(s.world, run, p, this.climbs);
     }
-    if (a.shell && underShell(a.shell, p)) {
+    const mark = underShell(a.shells, p);
+    if (mark) {
       this.why = 'shell';
-      return fleeShell(s.world, a.shell, p);
+      return fleeShell(s.world, mark, p, a.shells);
     }
     const sq = s.squad ?? landSquad(s.me.team, [{ ...s.me, bot: true }, ...s.others], a);
     const post = sq.posts?.get(s.me.id) ?? s.me.id % Math.max(1, a.def.gullies.length);
@@ -337,7 +338,7 @@ export class BotLand extends BotVip {
     }
     const to = this.cover!;
     // A marked ring on its way: it holds where it is until the shell has hit.
-    if (a.shell && underShell(a.shell, { x: to[0], z: to[2] })) {
+    if (underShell(a.shells, { x: to[0], z: to[2] })) {
       this.why = 'shell wait';
       return [p.x, p.y, p.z];
     }

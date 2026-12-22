@@ -161,9 +161,13 @@ export const readyTrunk = (me: State, rot: Quat[], w: number, st: Stance): void 
   );
 };
 
+/** The shoulders left where the gait has them (Stance.blades). */
+const SQUARE = [0, 0] as const;
+
 /** The arms' life, each on its own waves; the guard of one with nothing, or a pistol, in his hands, as much as `free`. */
 export const readyArms = (me: State, rot: Quat[], w: number, st: Stance, free: number): void => {
   const [t, id] = [paced(me.time), seedOf(me.q.id)];
+  const [back, hung] = st.blades ?? SQUARE;
   for (const n of [0, 1]) {
     const s = n ? 1 : -1;
     const seed = id + 20 + 10 * n;
@@ -172,12 +176,13 @@ export const readyArms = (me: State, rot: Quat[], w: number, st: Stance, free: n
     rot[c] = mul(
       rot[c],
       mul(
-        axis(Y, w * s * live(t, seed, 'shoulder')),
+        axis(Y, w * s * (live(t, seed, 'shoulder') - back)),
         axis(
           Z,
           w *
             s *
-            (live(t, seed + 1, 'shoulder') +
+            (live(t, seed + 1, 'shoulder') -
+              hung +
               0.05 * down +
               RIDE.jolt.shoulder * chopOf(me, id, RIDE.after.shoulder + 0.035 * n) * (n ? 1 : 0.8)),
         ),

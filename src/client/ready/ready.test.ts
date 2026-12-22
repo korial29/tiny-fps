@@ -68,13 +68,44 @@ describe('the combat-ready idle of each class', () => {
     expect(Math.abs(m.apart)).toBeLessThan(0.2);
   });
 
-  it("opens the Hunter's arms wide over his bent legs: 0.41 m, 26° and 10° before, hands 0.25 m apart", () => {
-    for (const weapon of ['kit', 'none']) {
-      const m = measured('hunter', weapon);
-      expect(m.spread).toBeGreaterThan(0.58);
-      expect(m.knee).toBeGreaterThan(50);
-      expect(m.trunk).toBeGreaterThan(12);
-      expect(m.apart).toBeGreaterThan(0.55);
+  // The user, 2026-12-22: astride 65° knees, 19° over two fists 0.45 m ahead, he looked to ride a motorbike.
+  it('stands the Hunter tall, his hands low, by his hips, no two alike, with his claws or without', () => {
+    for (const weapon of ['kit', 'none', 'rifle']) {
+      const all: number[][] = [];
+      replay({ role: 'hunter', move: 'idle', weapon, frames: 1200 }, ({ i, s: { pos } }) => {
+        if (i < 60) {
+          return;
+        }
+        const [hip, neck, l, r] = [J.PELVIS, J.NECK, J.HAND_L, J.HAND_R].map(j => pos[j]);
+        all.push([
+          bend(pos, J.THIGH_L),
+          bend(pos, J.THIGH_R),
+          DEG * Math.atan2(hip[2] - neck[2], neck[1] - hip[1]),
+          l[1] - hip[1],
+          r[1] - hip[1],
+          hip[2] - l[2],
+          hip[2] - r[2],
+          bend(pos, J.ARM_R) - bend(pos, J.ARM_L),
+          r[0] - l[0],
+        ]);
+      });
+      const m = all[0].map((_, k) => mean(all.map(v => v[k])));
+      const [kneeL, kneeR, trunk, upL, upR, aheadL, aheadR, elbows, apart] = m;
+      // Nearly straight, never locked.
+      for (const knee of [kneeL, kneeR]) {
+        expect(knee).toBeGreaterThan(15);
+        expect(knee).toBeLessThan(40);
+      }
+      expect(Math.abs(trunk)).toBeLessThan(8);
+      // The wrists: the fists hang 8 cm under them.
+      expect(Math.max(upL, upR)).toBeLessThan(0.06);
+      expect(Math.max(...all.map(v => Math.max(v[5], v[6])))).toBeLessThan(0.22);
+      expect(aheadL).toBeLessThan(0.15);
+      // The right claw drawn back, higher and more bent than the left.
+      expect(aheadR).toBeLessThan(-0.05);
+      expect(upR - upL).toBeGreaterThan(0.03);
+      expect(elbows).toBeGreaterThan(15);
+      expect(apart).toBeGreaterThan(0.5);
     }
   });
 

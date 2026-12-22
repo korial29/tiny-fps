@@ -1,8 +1,9 @@
-// The solids the sanctuary's masonry is made of: a quad, a box with its edges cut, a tapering block,
-// all in flat colours on Seraphfall's own layers (../matter.ts). Drawn only.
-import type { Vec3 } from '../../mesh';
-import { cross, sub, unit } from '../../mesh';
-import { put } from '../mesh';
+// The solids the open maps' masonry and gear are made of (seraph/open/, moonscape/open/): a quad, a
+// box with its edges cut, a tapering block, a flat panel, in flat colours on a map's own layers. Drawn
+// only.
+import type { Vec3 } from '../mesh';
+import { cross, sub, unit } from '../mesh';
+import { vertex } from '../shape/emit';
 
 /** A quad a b c d with the normal `n`, in one colour or one a corner. */
 export const quad = (
@@ -13,7 +14,7 @@ export const quad = (
   layer: number,
 ) => {
   for (const i of [0, 1, 2, 0, 2, 3]) {
-    put(o, [p[i], n, (typeof rgb[0] === 'number' ? rgb : rgb[i]) as number[]], layer);
+    vertex(o, p[i], n, (typeof rgb[0] === 'number' ? rgb : rgb[i]) as number[], layer);
   }
 };
 
@@ -143,7 +144,7 @@ export const panel = (
   const at = ([s, y]: [number, number]): Vec3 => [c[0] + u[0] * s, c[1] + y, c[2] + u[2] * s];
   for (let i = 1; i < pts.length - 1; i++) {
     for (const p of [pts[0], pts[i], pts[i + 1]]) {
-      put(o, [at(p), n, rgb], layer);
+      vertex(o, at(p), n, rgb, layer);
     }
   }
 };

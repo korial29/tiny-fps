@@ -15,7 +15,7 @@ import { GOLD } from '../constants';
 import { basalt, BLOCKY, cast, MOLTEN, STONY } from '../matter';
 import { put, rnd, tone } from '../mesh';
 import { COPING, CRAG, GLASS, IRON, PARAPET, SHADE, SLATE, STACKS, WALL } from './data';
-import { cut, lancet, panel, taper } from './kit';
+import { cut, lancet, panel, taper } from '../../open/kit';
 
 type Build = (o: number[], L: number, D: number, id: number) => void;
 

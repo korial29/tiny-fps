@@ -30,7 +30,7 @@ import {
   WALL,
 } from './data';
 import { flagLayer, flagTone } from './floor';
-import { cut, lancet, panel, quad, taper } from './kit';
+import { cut, lancet, panel, quad, taper } from '../../open/kit';
 
 /** The way out of a wall and the way along it. */
 const ways = (w: Wall): { n: Vec3; u: Vec3 } => {

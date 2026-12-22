@@ -9,7 +9,7 @@ import type { Vec3 } from '../../mesh';
 import { basalt, BLOCKY } from '../matter';
 import { noise, put, rnd, tone } from '../mesh';
 import { ASH_HEAT, BAY, CHEQUER, FLAGS, INLAY, JOINT, KERB, LIFT, PAD } from './data';
-import { flat } from './kit';
+import { flat } from '../../open/kit';
 
 /** The layer of the flag (i, j) of a surface: basalt, weathered stone, or plain. */
 export const flagLayer = (surf: number, i: number, j: number) =>

@@ -3,6 +3,7 @@ import type { PlayerInfo } from '../../shared/types';
 import type { Decor, Renderer } from '../render';
 import type { build } from '../../shared/world';
 import { createAnnouncer } from './announce';
+import { createBack } from './back';
 import { db } from '../sfx/audio';
 import type { createAudio } from '../sfx/audio';
 import { createBalls } from '../combat/balls';
@@ -38,6 +39,8 @@ export interface PartsDeps {
 export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: PartsDeps) => {
   const fx = createEffects();
   const announcer = createAnnouncer();
+  /** The landing's count of the seconds down (back.ts). */
+  const back = createBack(world.def.assault);
   /** Whether a player of the roster is a xeno: its own sounds (foley, combat, taunts). */
   const beast = (id: number) =>
     roleOf(roster().find(p => p.id == id)?.role, world.def) == ROLE.XENO;
@@ -100,6 +103,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
   return {
     fx,
     announcer,
+    back,
     beast,
     hunter,
     foley,

@@ -23,7 +23,8 @@ look and weapons: nothing copied from any game's level, characters or art.
 - Two rounds, sides swapped; the team that takes the summit faster wins. A round the attackers
   do not finish counts as its time limit.
 - A round lasts 6 minutes at most.
-- Attackers respawn in barge waves, one about every 10 s; defenders respawn behind the crest.
+- Attackers respawn in barge waves, one about every 10 s; defenders respawn behind the crest, 10 s
+  after a down (`DEFEND_DOWN`; the user, 2026-12-22, 5 before), 14 s once the summit is unlocked.
 
 ## Frame
 
@@ -124,6 +125,14 @@ someone found no slot, the first lane freed sends its barge at once. So each lan
 own (`src/shared/assault/lanes.ts`: set out, backing off, the last one's backing off), 4 bytes a lane
 in the snapshot; where a barge is, its drawing and its sounds follow from them and the clock, for
 a late joiner too.
+
+**The count of who is down** (the user, 2026-12-22: "the attackers' respawn timer is stuck at 2 s").
+The host holds an attacker's `down` at 2 s until he boards, and a defender's until his rest is over,
+so the veil counts by the room's own rules instead (`src/shared/assault/back.ts`, read by
+`src/client/play/back.ts`): the next wave with a lane free and a slot left by the dead of lower ids;
+the lane being freed when a wave is owed one; the round's end at the latest. While a barge someone
+holds decides it, it says "Waiting for a barge", and "Out to the end" when the match ends first. The
+owed wave (`AssaultState.owed`) is the spare top bit of the `firstFell` byte: no byte more.
 
 **On its deck** (the user, 2026-12-22: "you cannot move in the barge, it is very jerky as it moves
 forward, and you fall through its floor when it opens"; the figures are the main session's).
@@ -356,6 +365,8 @@ the roles once a tick (`landSquad()`):
   - Every wave now comes by barge, all round. To make up for it, `HOLD` is 10 s (20 before) and
     `DEFEND_LATE` 14 s (8 before). `TAKE` (15 s), `GUN_HP` and the shells' pace are unchanged.
   - The shells kill almost no bot: they fall clear of the covers, and a bot shuns a marked spot.
+
+  `DEFEND_DOWN` went from 5 to 10 s after these matches (the user, 2026-12-22): not measured yet.
 
   Measured on 12 bot-only matches of 13 minutes, long enough for both rounds
   (`BOTMATCH_MAP=landfall BOTMATCH_MODE=assault BOTMATCH_MINUTES=13 BOTMATCH=12 npm run botmatch`;

@@ -3,7 +3,7 @@
 // bit 2 the attacking team, bit 3 the summit locked, bits 4-7 the bunkers' count (15 at most); then,
 // with a landing, as u16: the round's ticks, the summit's ticks held, the first round's ticks to the
 // summit (0xffff: none); a byte, bits 0-2 the lanes' count, bits 3-5 the guns', bits 6-7 the
-// shells announced; a byte, the first round's bunkers taken; then LANE bytes a lane (assault/lanes.ts): a u16, the tick its barge set out; two bytes, in
+// shells announced; a byte, bits 0-6 the first round's bunkers taken, bit 7 a wave owed; then LANE bytes a lane (assault/lanes.ts): a u16, the tick its barge set out; two bytes, in
 // LANE_GRAIN ticks: from its grounding to its backing off, and from the last one's backing off to
 // its setting out, 0 for none; BUNKER bytes a bunker: a u16, bit 15 fallen,
 // bits 0-14 its ticks held; and GUN bytes a gun, the bunkers' then the nests' (assault/gun.ts
@@ -81,7 +81,7 @@ export const writeAssault = (v: DataView, o: number, a: AssaultState | undefined
   v.setUint16(o + 1, u16(a.t));
   v.setUint16(o + 3, u16(a.summit));
   v.setUint16(o + 5, a.first === NONE ? 0xffff : u16(a.first));
-  v.setUint8(o + 7, Math.min(255, a.firstFell));
+  v.setUint8(o + 7, Math.min(127, a.firstFell) | (a.owed ? 0x80 : 0));
   const lanes = a.lanes.slice(0, 7);
   const guns = a.guns.slice(0, 7);
   const shells = a.shells.slice(0, 3);
@@ -156,7 +156,8 @@ export const readAssault = (
       locked: (b & 8) !== 0,
       summit: v.getUint16(o + 3),
       first: first === 0xffff ? NONE : first,
-      firstFell: v.getUint8(o + 7),
+      firstFell: v.getUint8(o + 7) & 0x7f,
+      owed: (v.getUint8(o + 7) & 0x80) !== 0,
       shells: Array.from({ length: shells }, (_, k) => {
         const at = falling + SHELL * k;
         return {

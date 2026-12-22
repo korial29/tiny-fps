@@ -257,6 +257,7 @@ describe('the landing’s score bar', () => {
     summit: 5 * TICK_HZ,
     first: NONE,
     firstFell: 1,
+    owed: false,
     ...over,
   });
 

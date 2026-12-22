@@ -160,7 +160,7 @@ export interface Hud {
    * leaves a lock before it is settled (the user, 2026-12-04).
    */
   duel(lead: number | undefined, left?: number): void;
-  /** The state of being down: `level` 0 (up) to 1 hides or greys the screen, `left` seconds till the respawn. */
+  /** The state of being down: `level` 0 (up) to 1 hides or greys the screen, `left` seconds till the respawn (NaN or Infinity: no count, `what` alone). */
   down(level: number, left: number, what?: string): void;
   /** A line in the middle of the top of the screen in `color`, else `team`'s colour, for a few seconds; a newer one replaces it. */
   banner(text: string, team?: number, color?: string): void;

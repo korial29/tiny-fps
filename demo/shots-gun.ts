@@ -62,6 +62,7 @@ export const createGunShots = (world: World) => {
     summit: 0,
     first: -1,
     firstFell: 0,
+    owed: false,
   });
   return {
     /** The runner at the gun's place, his look on its aim (as the room's sit() puts him). */

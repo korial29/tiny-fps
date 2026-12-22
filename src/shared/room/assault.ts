@@ -1,12 +1,13 @@
 // The landing in the room (assault/): the attackers boarded in barge waves and carried to the shore,
-// a dead attacker waiting for the next wave, the defenders
-// sent to the rear and back there DEFEND_DOWN seconds after a down (DEFEND_LATE at the summit). Assault (assault/match.ts) keeps the rules; this moves the bodies by them.
-import { TICK_HZ } from '../constants/core';
+// a dead attacker waiting for the next wave, the defenders sent to the rear and back there
+// DEFEND_DOWN seconds after a down (DEFEND_LATE at the summit). Assault (assault/match.ts) and
+// assault/back.ts keep the rules; this moves the bodies by them.
 import { DOWN_TICKS } from '../constants/guns';
 import { RUN_TICKS, stand } from '../assault';
+import { restTicks } from '../assault/back';
 import { aboardAt, carry, sail } from '../assault/barge';
 import { runOf } from '../assault/lanes';
-import { DEFEND_DOWN, DEFEND_LATE, SLOTS } from '../assault/data';
+import { SLOTS } from '../assault/data';
 import { drawSeat } from '../assault/rear';
 import type { Seat } from '../assault/types';
 import type { Assault } from '../assault/match';
@@ -161,8 +162,7 @@ export const land = (room: Room, players: readonly Player[]): void => {
     } else if (p.state.down) {
       // A defender lies DEFEND_DOWN in all, DEFEND_LATE once the summit is unlocked: his own count
       // (DOWN_TICKS, which the landing stops at 1: gun.ts step()) waits until the rest is over.
-      const lie = a.locked() ? DEFEND_DOWN : DEFEND_LATE;
-      const left = a.rest.get(id) ?? lie * TICK_HZ - DOWN_TICKS + 1;
+      const left = a.rest.get(id) ?? restTicks(a.locked()) - DOWN_TICKS + 1;
       if (left > 0) {
         p.state.down = DOWN_TICKS;
       }

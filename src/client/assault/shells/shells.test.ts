@@ -27,6 +27,7 @@ const landing = (over: Partial<AssaultState> = {}): AssaultState => ({
   summit: 0,
   first: NONE,
   firstFell: 0,
+  owed: false,
   shells: [SPOT],
   ...over,
 });

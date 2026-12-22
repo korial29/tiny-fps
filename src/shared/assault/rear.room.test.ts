@@ -3,6 +3,7 @@
 // the client waiting for the host's.
 import { describe, expect, it } from 'vitest';
 import { createPredictor } from '../../client/play/predict';
+import { TICK_HZ } from '../constants/core';
 import { decodeSnapshot } from '../protocol/decode';
 import { Room } from '../room';
 import type { Player } from '../room/shared';
@@ -11,7 +12,7 @@ import { build } from '../world';
 import type { WorldDef } from '../world';
 import { BEACHHEAD, LANDING } from '../../../test/assault';
 import { input, join } from '../../../test/room';
-import { REAR_CLEAR } from './data';
+import { DEFEND_DOWN, REAR_CLEAR } from './data';
 import { drawSeat } from './rear';
 import type { Seat } from './types';
 
@@ -128,7 +129,7 @@ describe('the client’s own defender', () => {
     const late: ArrayBuffer[] = [];
     let seen = c.bins.length;
     let stood: number | undefined;
-    for (let k = 0; k < 400; k++) {
+    for (let k = 0; k < (DEFEND_DOWN + 2) * TICK_HZ; k++) {
       const i = pred.step({ keys: 0, yaw: 0, pitch: 0 }, k * 16);
       room.receive(c, input(i.seq));
       room.tick();

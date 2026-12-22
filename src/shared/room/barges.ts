@@ -1,7 +1,8 @@
 // The landing's lanes in the room, a tick at a time (assault/lanes.ts): the barge aground held by its
 // living riders until the last has got off (the user, 2026-12-22), and the next ones setting out on
 // the lanes that are free.
-import { RUN_TICKS, WAVE_TICKS } from '../assault';
+import { RUN_TICKS } from '../assault';
+import { freeAt, sailsAt } from '../assault/back';
 import { aboardAt, groundedAt } from '../assault/barge';
 import { offAfter, runOf } from '../assault/lanes';
 import type { Assault } from '../assault/match';
@@ -35,10 +36,10 @@ export const sailOn = (a: Assault, players: readonly Player[]): boolean => {
   if (a.t === 0) {
     return true;
   }
-  if (a.t % WAVE_TICKS && !a.owed) {
+  if (!sailsAt(a.t, a.owed)) {
     return false;
   }
-  const free = a.lanes.flatMap((l, k) => (l.off && a.t >= l.off ? [k] : []));
+  const free = a.lanes.flatMap((l, k) => (freeAt(l, a.t) ? [k] : []));
   for (const k of free) {
     a.lanes[k] = { start: a.t, off: 0, was: a.lanes[k].off };
     a.crews[k] = new Set();

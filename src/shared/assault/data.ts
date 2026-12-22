@@ -71,8 +71,11 @@ export const HOLD = 10;
  */
 export const REAR_CLEAR = 2;
 
-/** Seconds a defender lies down before he comes back at the rear (Assault.rear). */
-export const DEFEND_DOWN = 5;
+/**
+ * Seconds a defender lies down before he comes back at the rear (Assault.rear): 10 since the user,
+ * 2026-12-22 ("more time for the defenders to respawn: 10 s"; 5 before).
+ */
+export const DEFEND_DOWN = 10;
 
 /**
  * Once the summit is unlocked a defender lies DEFEND_LATE seconds instead of DEFEND_DOWN (2026-12-20,

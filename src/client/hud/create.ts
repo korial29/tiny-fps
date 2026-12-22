@@ -456,7 +456,10 @@ export const createHud = (
     down(level, left, what = 'DOWN') {
       fallen.toggleAttribute('hidden', level < 0.02);
       fallen.style.opacity = `${Math.min(level, 1)}`;
-      set(fallen, fallen.hidden ? '' : `${what}\nBack in ${left.toFixed(1)}`);
+      set(
+        fallen,
+        fallen.hidden ? '' : Number.isFinite(left) ? `${what}\nBack in ${left.toFixed(1)}` : what,
+      );
     },
     banner(text, team, color) {
       banner.hidden = false;

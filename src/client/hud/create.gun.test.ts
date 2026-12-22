@@ -437,6 +437,9 @@ describe('the gun on the HUD', () => {
     expect(veil.textContent).toBe('DOWN\nBack in 1.5');
     hud.down(1, 0.04);
     expect(veil.textContent).toBe('DOWN\nBack in 0.0');
+    // No count known (the landing's barge held, play/back.ts): the words alone.
+    hud.down(1, NaN, 'DOWN\nWaiting for a barge');
+    expect(veil.textContent).toBe('DOWN\nWaiting for a barge');
     hud.down(0, 0);
     expect(veil.hidden).toBe(true);
     expect(veil.textContent).toBe('');

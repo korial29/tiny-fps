@@ -211,6 +211,7 @@ export class Assault {
       bunkers: this.held.map((held, k) => ({ held, fallen: this.fallen[k] })),
       guns: this.guns.map(({ by, heat, hot }) => ({ gunner: by, heat, hot })),
       lanes: this.lanes.map(l => ({ ...l })),
+      owed: this.owed,
       locked: this.locked(),
       summit: this.summit,
       first: this.round > 1 ? this.took[0] : NONE,

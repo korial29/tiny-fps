@@ -655,6 +655,8 @@ export interface AssaultState {
   guns: { gunner: number; heat: number; hot: boolean }[];
   /** Each lane of AssaultDef.barges: when its barge set out, and when it and the one before back off. */
   lanes: LaneState[];
+  /** A wave is owed the next lane freed (Assault.owed): who is down boards then, not at the next wave. */
+  owed: boolean;
   /** The summit is locked: every bunker still holds. */
   locked: boolean;
   /** Ticks the summit was held by the attackers alone, this round. */

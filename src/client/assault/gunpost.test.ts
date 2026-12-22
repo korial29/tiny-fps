@@ -45,6 +45,7 @@ const landing = ({
   summit: 0,
   first: -1,
   firstFell: 0,
+  owed: false,
 });
 
 const body = (dx = 0, over: Partial<PlayerState> = {}) =>

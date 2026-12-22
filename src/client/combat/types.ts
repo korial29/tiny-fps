@@ -16,7 +16,7 @@ export interface View {
 export interface Combat {
   /** One live step of the own player, its state before and after: the recoil and the kick of each shot it fired, the swish and the punch of a cut. */
   step(a?: PlayerState, b?: PlayerState): void;
-  /** One frame at `now` (ms): the balls, the flashes and the sounds of what changed since the last one, and the HUD. */
+  /** One frame at `now` (ms): the balls, the flashes and the sounds of what changed since the last one, and the HUD. `back`: the seconds left down by the landing's rules (play/back.ts); undefined elsewhere. */
   frame(
     v: View | undefined,
     me: PlayerState | undefined,
@@ -24,6 +24,7 @@ export interface Combat {
     keys: number,
     dt: number,
     now?: number,
+    back?: number,
   ): void;
   /** Where the own shoulder cannon is locked on (a foe's chest), or undefined: its shots' beams go there. */
   lock(at?: Vec3): void;

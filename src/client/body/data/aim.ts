@@ -28,9 +28,10 @@ export const KICK_NOSE = 0.1;
 /**
  * The rocket launcher in first person (the user, 2026-12-04: Unreal Tournament's framing): its grip
  * this far right, up and out (metres) of the rail gun's, so that the gun is large in the lower right,
- * pointing up to the crosshair, the player looking down on its plate and its screen.
+ * pointing up to the crosshair, the player looking down on its plate and its screen. The grip moved
+ * 13 cm up the gun (the user, 2026-12-22): the hand went as far along it, the gun kept its place.
  */
-export const ROCKET_HOLD = [0.082, -0.075, -0.055];
+export const ROCKET_HOLD = [0.015, -0.055, 0.005];
 /** Its nose turned this much left and up of the crosshair (tangents): more of the drum shows beside the collar. */
 export const ROCKET_NOSE = [-0.07, 0.045];
 /** A volley's kick, as FLAK_RECOIL; a rocket rammed home pushes the gun ahead and down (metres), and the drum's turn rolls it (radians). */

@@ -1,5 +1,6 @@
 // How a runner carries his weapons as numbers (carry.ts poses it): metres and radians in the body's frame unless said.
 import type { Vec3 } from '../../mesh';
+import { AXIS_AHEAD, BACK } from '../../gun/rocket/constants';
 
 /**
  * A long gun's butt plate in the hollow of the right shoulder: from the shoulder joint, in the
@@ -37,11 +38,6 @@ export const HIP_KICK = [0.28, 0.12, 0.05, 0.47];
  * the muzzles thrown up (the tangent at the peak).
  */
 export const HIP_OPEN = { at: [-0.08, 0.14, 0.02], down: -0.05, right: 0.4, flick: 0.5 };
-/**
- * Where the rocket launcher's grip is at the hip, from the pelvis, as HIP: the forearm level under
- * its body, the elbow behind it.
- */
-export const ROCKET_HIP: Vec3 = [0.22, 0.18, 0.29];
 /** The flak shotgun's stock pad in its own space (flak/fixed.ts BOTTOM and TOP's last points). */
 export const FLAK_PAD: Vec3 = [0, -0.048, 0.067];
 /** How much further ahead the butt is when the gun points straight up or down the chest: its plate, on end, clear of it. */
@@ -61,11 +57,6 @@ export const LEAN = 0.6;
 export const BENT = 0.47;
 /** The same at the hip, the flak shotgun's: the left arm out further, under a squarer trunk. */
 export const HIP_REACH = 0.6;
-/**
- * The same for the rocket launcher at the hip: the left arm out nearly straight to its upright
- * grip, so the trunk turns about 30 degrees, not the 70 to 85 a bent arm asked (a man's 50).
- */
-export const ROCKET_REACH = 0.54;
 /**
  * How the left hand lies on a handguard, as wield()'s tilt, by the gun's kind (kindOf()): the
  * thumb this far off the handguard's line (radians; the rifle's 45 degrees, the flak shotgun's
@@ -88,8 +79,13 @@ export const FORE_POLE = [0.2, 1, 0.5];
 export const FLAK_HOLD = [0.065, 0.005];
 /** How far the pole takes the left elbow down under a long gun, off the fingers' line (wield()'s `down`). */
 export const FORE_DOWN = 2;
-/** The left hand on the rocket launcher's upright grip, from over it: the thumb 22 degrees past the grip's line, so the fingers point a little down with the forearm. */
-export const ROCKET_TILT = [-Math.sin(0.384), Math.cos(0.384)];
+/**
+ * The left hand on the rocket launcher's upright grip, from over it: the thumb 13 degrees past
+ * the grip's line (it was 11 inside it with the grip 18 cm ahead of the right hand, 22 past it at
+ * the hip), so that with the grip 26 cm out the wrist stays within its bend toward the little
+ * finger (the user, 2026-12-22).
+ */
+export const ROCKET_TILT = [-Math.sin(0.22), Math.cos(0.22)];
 /** The low ready of a sprint: the barrel this far under the horizon and to the left of the look, the butt still in the shoulder. */
 export const LOW = [0.6, 0.35];
 
@@ -184,3 +180,113 @@ export const PUMP_TWIST = 0.1;
  * (metres), and STEP[2] of the run's turn of the chest.
  */
 export const STEP = [0.07, 0.03, 0.6];
+
+/**
+ * The rocket launcher on the right shoulder (the user, 2026-12-22: it was held at the hip like a
+ * rifle; a rocket launcher is carried and fired on the shoulder), shoulder.ts poses it.
+ * `at`: where its underside rests, from the right shoulder's joint in the chest's frame (to the
+ * right, up, back): on the top of the deltoid, outside the joint so its flank clears the head and
+ * the space helmet (2.4 cm at the least). `rest`: that point in the gun's own space (up from the
+ * grip, back behind it: its back end, 28 cm behind the grip). `lean`: the trunk's lean forward into it (radians).
+ * `turn`: the trunk's turn to the right (radians, as BLADED), fixed so that it does not swing with
+ * each breath; `reach`: the left wrist's distance from its shoulder past which it turns further
+ * (as BENT). `elbow`: the right elbow's way from the line of the shoulder to the wrist (the body's
+ * right, up, ahead): down and back, under the tube, not winged. `fore`: the left elbow's pole (as
+ * FORE_POLE: out, down, back), a little out so the forearm clears the chest. `blade`: the left
+ * shoulder blade's turn forward round the chest (radians about its upright), so the left arm
+ * reaches the front grip 26 cm ahead with its elbow bent (55-80 degrees), not nearly straight,
+ * where each step's sway swung it open and shut (the user, 2026-12-22: the joints). `down`: how much
+ * further out it rests a radian of the look down, the head coming forward over its back end.
+ * `slid`: how far he lifts it off the shoulder in a slide (metres ahead and up, at its full weight),
+ * the trunk laid back under it: on the shoulder the left forearm sank 12 cm into the chest.
+ * `low`: the sprint's low ready, as LOW (radians down, to the left). `cant`: its roll on the
+ * shoulder (radians), the top toward the head, the right hand under it.
+ */
+export const ROCKET_SHOULDER = {
+  at: [0.185, 0.06, 0.02] as Vec3,
+  rest: [0, 0.045, -AXIS_AHEAD - BACK] as Vec3,
+  lean: 0.1,
+  turn: 0.42,
+  elbow: [0, -0.4, -1] as Vec3,
+  fore: [0.85, 1, 0.05],
+  down: 0.06,
+  reach: 0.54,
+  blade: -0.45,
+  slid: [0.35, 0.12],
+  low: [0.12, 0.08],
+  cant: 0.32,
+};
+/**
+ * Its life on the shoulder, never still and never twice the same (the user, 2026-12-22): the drift
+ * of a man holding a weight up (`hz`: the rates of three channels of value noise, cells a second,
+ * that do not divide each other; `drift`: the metres each moves the rest point to the right, up and
+ * ahead, `shift` times more at a run's speed); the aim's own wander (tangents to the right and up,
+ * and its roll in radians); a run's carry (`bounce` at each footfall and `sway` with the stride,
+ * metres, the share `aimed` kept while aiming, lagging the foot by `lag` of a stride; `stride`: how
+ * far a stride's phase strays, in strides, and its size, a share, from one footfall to the next);
+ * `follow`: the share of the chest's yaw off the hold's turn (the gait's swing, the body's drift)
+ * the nose follows when he does not aim, and `steady` of it aiming at a run's speed. The wander's roll is 0: rolling the tube turned the right
+ * upper arm and hand as one (motion-report lockstep).
+ */
+export const ROCKET_LIFE = {
+  hz: [1.6, 2.3, 1.9],
+  drift: [0.004, 0.005, 0.003] as Vec3,
+  wander: [0.015, 0.012, 0],
+  stride: [0.04, 0.6],
+  bounce: 0.007,
+  sway: 0.016,
+  lag: 0.07,
+  aimed: 0.35,
+  follow: 1,
+  steady: 0.2,
+  shift: 3,
+};
+/**
+ * A volley's kick on the shoulder: the seconds it lasts, the metres it throws the launcher back
+ * and its nose up (tangent), and how much each volley differs from the last (a share, seeded by
+ * the shot count): a heavy tube rocks the shoulder back, it does not jump.
+ */
+export const ROCKET_KICK = { time: 0.4, back: 0.02, up: 0.1, side: 0.04, spread: 0.3 };
+/**
+ * The head laid into the tube's sight: the neck's roll toward the right shoulder and its turn
+ * (radians, aiming and at rest), the head's share of it, and how far behind the neck it follows
+ * (seconds of the drift): a cheek weld, not a tilt held stiff. `carried`: the share of the trunk's
+ * drift (alive() twist and bend) the head goes with: held still in the world against it, the neck
+ * only undid the trunk's sway, a single wave (motion-report periodic). `ride`: the most of the
+ * chest's sway the head rides on the move, varying; `look`: his glances about off the tube's line
+ * on the move (radians); `jar`: each footfall's sharp jolt round (radians), not a sine.
+ */
+export const ROCKET_HEAD = {
+  roll: [0.08, 0.05],
+  turn: 0.2,
+  head: 0.65,
+  lag: 0.18,
+  sway: 0.12,
+  carried: 0.7,
+  ride: 0.6,
+  look: 0.15,
+  jar: 0.08,
+};
+/**
+ * The rest of the body alive under the launcher (shoulder.ts alive(), radians unless said): the
+ * right shoulder's shrug, `still` of it gone at a run's speed (the stride carries it then); the
+ * chest's twist; how far the right elbow drifts off its pole (`elbow`) and the left (`left`); the
+ * head's nod; the waist's bend forward and to the side; the trunk's turn (`yaw`, a weight shift);
+ * `run`: how many times more the trunk and the left elbow drift at his speed (aiming too); `slide`:
+ * the metres the left hand shifts on the front grip at a run (3.5 cm: at 4 the grip's gap opened
+ * in a sprint). Measured with motion-report: without them the
+ * right clavicle froze on a run, the elbow moved as one with the hand, and the trunk and the neck
+ * swung as single sines.
+ */
+export const ROCKET_BODY = {
+  shrug: 0.06,
+  still: 0.5,
+  twist: 0.07,
+  elbow: 0.08,
+  nod: 0.12,
+  bend: 0.045,
+  yaw: 0.04,
+  run: 4,
+  left: 0.1,
+  slide: 0.035,
+};

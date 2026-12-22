@@ -5,6 +5,7 @@ import { body } from './body';
 import { collar } from './collar';
 import { DRUM_AT, drum } from './drum';
 import { rocket } from './rocket';
+import { sight } from './sight';
 import { REST, rocketAt } from './cycle';
 
 const fixed: number[][] = [];
@@ -14,6 +15,7 @@ export const launcher = (lod: number): number[] => {
     const out: number[] = [];
     collar(out, lod);
     body(out, lod);
+    sight(out, lod);
     fixed[lod] = out;
   }
   return fixed[lod];

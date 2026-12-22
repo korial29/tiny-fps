@@ -6,7 +6,8 @@ import type { Out } from '../../verts';
 import { section, skin } from '../../shape/sweep';
 import { sweep, through } from '../flak/shape';
 import { segments, DIGITS } from '../display';
-import { BACK, P, ROCKET_FORE } from './constants';
+import { BACK, COLLAR, P, ROCKET_FORE } from './constants';
+import { FORE_BAR } from './data';
 import { black, gunmetal, hollow, ink, orange, pale, plate, steel, tube } from './paint';
 import { bar, block, mark, patch, sheet, solid } from './shape';
 import type { Sheet } from './shape';
@@ -258,6 +259,20 @@ const grips = (out: Out, lod: number) => {
     [[0, 0.04, 0], 0.013, 0.021],
     [[0, 0.055, 0], 0.018, 0.03],
   ]);
+  // The bar the front grip hangs from, out of the collar's foot under the drum (FORE_BAR).
+  const [x, z0, z1, a0, a1, web] = FORE_BAR;
+  const bevel = lod > 1 ? 0.002 : 0;
+  bar(out, block(-x, z0, x, z1), a0, a1, gunmetal, bevel);
+  if (lod) {
+    bar(
+      out,
+      block(-x * 0.8, z1 - 0.002, x * 0.8, web),
+      a0 + 0.004,
+      COLLAR - 0.006,
+      gunmetal,
+      bevel,
+    );
+  }
   const [fx, fy, fz] = ROCKET_FORE;
   // It leans back going up, as the left hand takes it (fore() in gun/reload.ts).
   const at = (h: number): Vec3 => [fx, fy + h, fz + 0.19 * h];

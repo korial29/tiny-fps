@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { BUNKERS, GULLIES, GULLY, POST } from './frame';
 import { gy } from './ground';
 import { BEACHHEAD, GROVE } from './level';
-import { CLUMPS, FERNS, FLORA, TREES, TURF, lanes, massAt, turfAt } from './flora';
+import { CLUMPS, FERNS, FLORA, TREES, TURF, lanes, turfAt } from './flora';
 import { CP } from './works';
 const points = () =>
   [
@@ -21,10 +21,10 @@ const points = () =>
   ].map(p => [p[0], p[2]]);
 
 describe("the landing's dune", () => {
-  it('grows fern clumps over the dune and a few clumps of palms toward its crest and rear', () => {
+  it('grows fern clumps over the dune and a few dense thickets of palms', () => {
     expect(GROVE.ferns.length).toBeGreaterThan(300);
     expect(GROVE.clumps.length).toBeGreaterThanOrEqual(4);
-    expect(GROVE.palms.length).toBeGreaterThanOrEqual(GROVE.clumps.length * 2);
+    expect(GROVE.palms.length).toBeGreaterThanOrEqual(GROVE.clumps.length * CLUMPS.least);
     for (const [x] of GROVE.clumps) {
       expect(x).toBeGreaterThan(CLUMPS.from);
     }
@@ -40,30 +40,25 @@ describe("the landing's dune", () => {
     }
     expect(bare / all).toBeGreaterThan(0.35);
   });
-  it('makes each mass of leaves solid, its palms in it', () => {
-    for (const c of GROVE.clumps) {
-      const [x, z] = c;
+  it('makes each palm trunk solid and leaves a body room between two', () => {
+    for (const [x, z] of GROVE.palms) {
       const g = gy(x, z);
       expect(
         BEACHHEAD.brushes.some(
-          b =>
-            b.min[0] <= x &&
-            b.max[0] >= x &&
-            b.min[2] <= z &&
-            b.max[2] >= z &&
-            b.max[1] > g + massAt(c, x, z) * 0.5,
+          b => b.min[0] <= x && b.max[0] >= x && b.min[2] <= z && b.max[2] >= z && b.max[1] > g + 3,
         ),
       ).toBe(true);
+      expect(GROVE.clumps.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) <= r + 1e-9)).toBe(true);
     }
-    for (const [x, z] of GROVE.palms) {
-      expect(GROVE.clumps.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r)).toBe(true);
-    }
+    GROVE.palms.forEach(([x, z, , , r], i) =>
+      GROVE.palms.slice(i + 1).forEach(([u, v, , , q]) => {
+        // A runner's width (0.8 m) and room to spare between any two trunks.
+        expect(Math.hypot(x - u, z - v) - r - q).toBeGreaterThan(1.4);
+      }),
+    );
   });
   it('keeps out of the gullies, the bunkers, the command post and off every spawn, rack and pickup', () => {
-    const tall = [
-      ...GROVE.clumps.map(([x, z, r]) => [x, z, r]),
-      ...GROVE.palms.map(([x, z]) => [x, z, 0]),
-    ];
+    const tall = [...GROVE.palms.map(([x, z]) => [x, z, 0])];
     const low = GROVE.ferns.map(([x, z]) => [x, z, 0]);
     for (const [list, wide] of [
       [tall, GULLY.half + GULLY.wall],
@@ -86,14 +81,6 @@ describe("the landing's dune", () => {
     }
   });
   it("leaves every gun's fire lanes onto the beach open", () => {
-    for (const c of GROVE.clumps) {
-      for (let a = 0; a < 16; a++) {
-        for (const q of [0, 0.5, 0.95]) {
-          const [x, z] = [c[0] + q * c[2] * Math.cos(a * 0.4), c[1] + q * c[2] * Math.sin(a * 0.4)];
-          expect(lanes(x, z, massAt(c, x, z))).toBe(true);
-        }
-      }
-    }
     for (const [x, z, size] of GROVE.palms) {
       expect(lanes(x, z, TREES.high * size)).toBe(true);
     }

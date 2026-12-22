@@ -8,7 +8,6 @@ import { FRAME } from '../../shared/beachhead/frame';
 import { gy } from '../../shared/beachhead/ground';
 import { HEADLANDS, PARADOS_RUNS, PARAPET_RUNS, parapetLine } from '../../shared/beachhead/works';
 import { GROVE } from '../../shared/beachhead/level';
-import { TREES } from '../../shared/beachhead/flora';
 import type { WorldDef } from '../../shared/world';
 import { FOREST_GLSL } from '../foliage/layers';
 import { rock } from '../jungle/rocks';
@@ -30,7 +29,6 @@ import { BEACH_SHADER } from '../landfall/shader';
 import { lagoon, shore } from '../landfall/shore';
 import { bargeDrawer, warmBarges } from '../assault/barge/draw';
 import { gabion, jersey } from './barrier';
-import { clumpMass } from './clump';
 import { casemates } from './casemate';
 import { hedgehog } from './hedgehog';
 import { post } from './post';
@@ -53,23 +51,32 @@ const cover = (): number[] => {
 const palms = () => {
   const p = planter();
   const spots: [number, number][] = [];
-  for (let i = 0; i < 18; i++) {
-    const h = (k: number) => hash(i, k, 97);
-    spots.push([30 + 120 * h(1), -9 - 10 * h(2)], [30 + 120 * h(3), FRAME.wide + 9 + 10 * h(4)]);
+  // In small dense thickets, as on the dune (the user, 2026-12-22): a few palms close round each middle.
+  const thicket = (x: number, z: number, n: number, seed: number) => {
+    for (let k = 0; k < n; k++) {
+      const h = (c: number) => hash(seed, k, 97 + c);
+      const [a, d] = [2 * Math.PI * h(0), 4.5 * Math.sqrt(h(1))];
+      spots.push([x + d * Math.cos(a), z + d * Math.sin(a)]);
+    }
+  };
+  for (let i = 0; i < 4; i++) {
+    const h = (k: number) => hash(i, k, 96);
+    thicket(40 + 28 * i + 10 * h(1), -11 - 5 * h(2), 7, 2 * i);
+    thicket(40 + 28 * i + 10 * h(3), FRAME.wide + 11 + 5 * h(4), 7, 2 * i + 1);
   }
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 3; i++) {
     const h = (k: number) => hash(i, k, 98);
-    spots.push([FRAME.rear + 6 + 16 * h(1), 8 * i + 6 * h(2)]);
+    thicket(FRAME.rear + 9 + 8 * h(1), 15 + 40 * i + 10 * h(2), 7, 20 + i);
   }
-  // The palms of the dune's clumps (shared/beachhead/flora.ts), standing in their mass, leaning a little.
-  for (const [x, z, size, s] of GROVE.palms) {
+  // The palms of the dune's thickets (shared/beachhead/flora.ts), each trunk solid, leaning a little.
+  for (const [x, z, size, s, r] of GROVE.palms) {
     const lean = 0.5 + 1.6 * hash(s, 1, 133);
     const down = x < FRAME.crest ? -1 : 1;
     p.add(
       x,
       gy(x, z),
       z,
-      TREES.r[0] + (TREES.r[1] - TREES.r[0]) * hash(s, 4, 133),
+      r,
       9100 + s,
       1,
       down * lean + hash(s, 2, 133) - 0.5,
@@ -94,7 +101,7 @@ const palms = () => {
 };
 
 /**
- * The dune's ferns (shared/beachhead/flora.ts), in clumps and round the palms' clumps: ferns and
+ * The dune's ferns (shared/beachhead/flora.ts), in clumps and under the thickets' palms: ferns and
  * banana plants, a clump of flowers by one in four, drawn as Landfall's undergrowth is: in tiles near
  * the eye (Decor.grass), their far shapes and blocks first to GRASS_FAR (Decor.grassFar), and before
  * those their blocks alone to DUNE_FAR (Decor.grassDistant), the dune as the barges see it.
@@ -130,8 +137,6 @@ export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined
   const land = cover();
   yield;
   const works = seawall().concat(casemates(), post());
-  // The palms' clumps' masses, drawn at every distance (clump.ts).
-  GROVE.clumps.forEach(c => clumpMass(works, c, gy));
   yield;
   // The barges' kits, built while the match loads (the 2026-12-19 rule): drawn each frame after.
   warmBarges(def.assault?.barges.length ?? 0);

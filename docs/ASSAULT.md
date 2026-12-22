@@ -123,11 +123,12 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
 - **Ferns** in ragged clumps with gaps between them (a few banana plants), drawn like Landfall's
   undergrowth: in tiles near the eye, their far shapes to GRASS_FAR. Marram tufts dotted over the
   sand, from jungle `frond()` (the kit has no grass-blade builder), drawn with the far shapes.
-- **Clumps of palms** from x 124 back toward the crest and the rear: each a lumpy mass of leaves on
-  the LEAF layer in the land (drawn at every distance, as Landfall's canopy), solid by ghost boxes
-  on each 2 m square over 0.8 m high, palms standing in it, a ring of ferns round its foot.
+- **Thickets of palms** (the user, 2026-12-22: "small bits of dense forest here and there", no
+  leaf masses): seven or so, on the flanks and in the rear, palms 2.6 m apart at least (a body walks
+  between), of several heights, bigger in the middle, each trunk solid, ferns and banana plants
+  between them. Out of the map, the headlands' and the rear's palms stand in thickets too.
 - **Kept clear:** gullies (ferns out of their floor), the legs climbed from the beach (marram
-  aside), the trench, 14 m round a bunker and along its passage, the command post, 4 m round a
+  aside) and the defenders' ways from the yard to each bunker's passage, the trench, 14 m round a bunker and along its passage, the command post, 4 m round a
   spawn, rack or pickup, the rear's yard; and every gun's fire lanes onto the beach (2.5 m either
   side of each line to a runner's chest on the sand at x 50 every 10 m and in each seawall gap,
   0.6 m under it).

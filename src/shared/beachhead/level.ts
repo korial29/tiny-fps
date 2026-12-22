@@ -12,7 +12,7 @@ import type { Spawn, TeamDef, WorldDef } from '../world';
 import { COVER } from './cover';
 import { BUNKERS, CASEMATE, FRAME, GULLIES, MID, POST, type Vec3 } from './frame';
 import { FLOORS, gy, RELIEF } from './ground';
-import { clumpBoxes, clumpsOf, fernsOf, marramOf, turfAt } from './flora';
+import { clumpsOf, trunkBox, fernsOf, marramOf, turfAt } from './flora';
 import { CP, GUN, WORKS } from './works';
 
 /** A point on the ground. */
@@ -84,7 +84,7 @@ const TREES = clumpsOf(KEEP);
  * leaves solid; their palms (x, z, size, seed); the ferns (x, z, kind, seed) and the marram's tufts
  * (x, z, seed), drawn only.
  */
-const FERNS = fernsOf(KEEP, TREES.clumps);
+const FERNS = fernsOf(KEEP, TREES.clumps, TREES.trees);
 export const GROVE = {
   clumps: TREES.clumps,
   palms: TREES.trees,
@@ -150,7 +150,7 @@ export const BEACHHEAD: WorldDef = {
   name: 'Landfall',
   tag: 'Beach · landing',
   lore: 'The barges run in under the guns. Cross the sand, climb the hill, silence its two bunkers and take the command post on the crest.',
-  brushes: [...COVER, ...WORKS, ...GROVE.clumps.flatMap(clumpBoxes)],
+  brushes: [...COVER, ...WORKS, ...GROVE.palms.map(trunkBox)],
   teams: [RED, BLUE],
   packs: PACKS,
   ammo: AMMO,

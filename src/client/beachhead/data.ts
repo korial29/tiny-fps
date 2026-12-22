@@ -132,12 +132,6 @@ export const STEEL = [0.42, 0.43, 0.45];
 export const DARK = [0.03, 0.03, 0.035];
 
 /**
- * A clump of palms' mass of leaves (clump.ts): metres between its rings and along each, how far a
- * point is shaken out of its ring, its shade's wander, and how far its edge sinks under the sand.
- */
-export const CLUMP = { ring: 1.4, arc: 1.6, shake: 0.6, wander: 0.5, sink: 0.25 };
-
-/**
  * A fern's stand-in seen from the barges (bush.ts, Decor.grassDistant, past GRASS_FAR; the user,
  * 2026-12-22: the first, dark blocks read as hard pastilles, "adoucir"): a soft low dome, one fern
  * in `keep` drawn, `wide` m across (times a banana plant's 1.25) and `tall` m high (each a range),

@@ -63,11 +63,21 @@ export const STANDS: [number, number][] = [
   [148, 80],
 ];
 
-/** The legs climbed from the beach (beachhead.test.ts): up each gully, then from its head to the command post. */
-const LEGS: [number, number, number, number][] = GULLIES.flatMap(g => [
-  [30, g, 124, g],
-  [124, g, POST[0] - 6, POST[1]],
-]);
+/** The legs climbed from the beach (beachhead.test.ts): up each gully, then from its head to the command post; and the defenders' ways down. */
+const LEGS: [number, number, number, number][] = [
+  ...GULLIES.flatMap((g): [number, number, number, number][] => [
+    [30, g, 124, g],
+    [124, g, POST[0] - 6, POST[1]],
+  ]),
+  // And the defenders' ways from the rear's yard to each bunker's passage (the user, 2026-12-22:
+  // a bot stuck by the thickets; none stands across them).
+  ...BUNKERS.map(([, bz]): [number, number, number, number] => [
+    FLORA.yard[0],
+    bz,
+    FLORA.passage[0],
+    bz,
+  ]),
+];
 
 /** The distance from (x, z) to the segment, and how far along it (0 to 1) its nearest point is. */
 const seg = (x: number, z: number, [ax, az, bx, bz]: number[]): [number, number] => {
@@ -166,23 +176,16 @@ export const turfAt = (x: number, z: number): number => {
 };
 
 /**
- * The tree clumps, toward the crest and in the rear (none before x `from`: the dune with its ferns
- * is the main read): their middles tried every `cell` m, shaken in the square, a few squares left
- * empty, at least `gap` m of open ground between two; radius `r` and the mass's height at its
- * middle `h`, each a range.
+ * The thickets: small bits of dense forest here and there on the dune (the user, 2026-12-22: "by
+ * clumps of trees I meant small bits of dense forest here and there"; no mass of leaves under them),
+ * on its flanks and in its rear from x `from`: their middles tried every `cell` m, shaken, `empty`
+ * of the squares left out, at least `gap` m of open ground between two, each `r` m across (a range),
+ * its middle open(), each palm `edge` m inside what open() allows (the thicket takes the room's
+ * shape). Kept when `least` palms fit in it.
  */
-export const CLUMPS = { from: 124, cell: 7, empty: 0.1, gap: 5, r: [4.5, 7.5], h: [4.5, 6.5] };
-/** A tree clump: x and z of its middle, its radius, the mass's height there, and a seed. */
-export type Clump = [x: number, z: number, r: number, h: number, s: number];
-
-/** The mass's height over the ground at (x, z) in the clump `c`: a lumpy dome, none past its radius. */
-export const massAt = ([cx, cz, r, h, s]: readonly number[], x: number, z: number): number => {
-  const q = Math.hypot(x - cx, z - cz) / r;
-  if (q >= 1) {
-    return 0;
-  }
-  return h * (1 - q * q) ** 0.7 * (0.75 + 0.5 * noise(x / 3.5, z / 3.5, 151 + (s % 7)));
-};
+export const CLUMPS = { from: 84, cell: 12, empty: 0.2, gap: 9, r: [4.5, 7], edge: 1, least: 6 };
+/** A thicket: x and z of its middle, its radius and a seed. */
+export type Clump = [x: number, z: number, r: number, s: number];
 
 /** Every 2 m lattice point within `r` of (x, z). */
 const disc = (x: number, z: number, r: number): [number, number][] => {
@@ -198,43 +201,67 @@ const disc = (x: number, z: number, r: number): [number, number][] => {
 };
 
 /**
- * The palms of a clump (Landfall's, client/palms/; the user, 2026-12-21: palms fit here): about one
- * per `per` m² of it, within `inner` of its radius from its middle, at least `gap` m apart, of a
- * size in `size`, `high` m tall at size 1 to the crown's top (client/palms/build.ts: 9 to 14 m of
- * trunk at its level of detail 1) and its crown `crown` m out from its trunk; trunk radius `r`.
+ * A thicket's palms (Landfall's, client/palms/; the user, 2026-12-21: palms fit here): tried `tries`
+ * times, within its radius, at least `gap` m apart (a body walks between two trunks: the bots too),
+ * of a size in `size` (several heights), `high` m tall at size 1 to the crown's top (client/palms/
+ * build.ts: 9 to 14 m of trunk at its level of detail 1), its crown `crown` m out from its trunk;
+ * trunk radius `r`, and the trunk's box `solid` m over the ground.
  */
 export const TREES = {
-  per: 18,
-  inner: 0.65,
-  gap: 2.8,
-  size: [0.75, 1.1],
+  tries: 90,
+  gap: 2.6,
+  size: [0.5, 1.15],
   high: 16,
   crown: 4,
-  r: [0.22, 0.32],
+  r: [0.2, 0.3],
+  solid: 4,
 };
-/** A palm: x, z, its size and a seed. */
-export type Tree = [x: number, z: number, size: number, s: number];
+/** A palm: x, z, its size, a seed and its trunk's radius. */
+export type Tree = [x: number, z: number, size: number, s: number, r: number];
 
-/** The trees of the clump `c`, as many as fit. */
-const treesOf = ([x, z, r, , s]: Clump): Tree[] => {
+/** Whether a palm at (x, z) of size `k` keeps its trunk and its crown out of every gun's fire lanes. */
+const clear = (x: number, z: number, k: number) =>
+  [0, 1, 2, 3, 4].every(q =>
+    lanes(
+      x + (q ? TREES.crown * Math.cos((q * Math.PI) / 2) : 0),
+      z + (q ? TREES.crown * Math.sin((q * Math.PI) / 2) : 0),
+      TREES.high * k,
+    ),
+  );
+
+/** The palms of the thicket `c` that fit, smaller where a big one would reach a fire lane. */
+const treesOf = ([x, z, r, s]: Clump, keep: readonly number[][]): Tree[] => {
   const out: Tree[] = [];
-  const n = Math.max(1, Math.round((Math.PI * r * r) / TREES.per));
-  for (let k = 0; k < n * 3 && out.length < n; k++) {
+  for (let k = 0; k < TREES.tries; k++) {
     const h = (c: number) => hash(s, k, 145 + c);
-    const [a, d] = [2 * Math.PI * h(0), TREES.inner * r * Math.sqrt(h(1))];
+    const [a, d] = [2 * Math.PI * h(0), r * Math.sqrt(h(1))];
     const [px, pz] = [x + d * Math.cos(a), z + d * Math.sin(a)];
-    if (!out.some(([u, v]) => Math.hypot(u - px, v - pz) < TREES.gap)) {
-      out.push([px, pz, TREES.size[0] + (TREES.size[1] - TREES.size[0]) * h(2), s * 16 + k]);
+    if (
+      !open(px, pz, keep, false, CLUMPS.edge) ||
+      STANDS.some(([u, v]) => Math.hypot(u - px, v - pz) < FLORA.stand + TREES.crown) ||
+      out.some(([u, v]) => Math.hypot(u - px, v - pz) < TREES.gap)
+    ) {
+      continue;
+    }
+    const [lo, hi] = TREES.size;
+    // Bigger toward the middle, so the thicket rises to a crown.
+    let size = lo + (hi - lo) * (0.35 * h(2) + 0.65 * (1 - d / r));
+    while (size >= lo && !clear(px, pz, size)) {
+      size -= 0.1;
+    }
+    if (size >= lo) {
+      const t = TREES.r[0] + (TREES.r[1] - TREES.r[0]) * h(3);
+      out.push([px, pz, size, s * 128 + k, t]);
     }
   }
   return out;
 };
 
-/** The tree clumps where open() and lanes() allow them and their trees, `keep` the points kept clear. */
+/** The thickets where open() allows them and their palms, `keep` the points kept clear. */
 export const clumpsOf = (keep: readonly number[][]): { clumps: Clump[]; trees: Tree[] } => {
   const [clumps, trees]: [Clump[], Tree[]] = [[], []];
-  const { from, cell, empty, gap, r: rs, h: hs } = CLUMPS;
-  for (let i = 0; i * cell < FLORA.to - from + cell; i++) {
+  const { from, cell, empty, gap, r: rs, least } = CLUMPS;
+  for (let i = 0; i * cell < FLORA.to - from; i++) {
     for (let j = 0; j * cell < FRAME.wide; j++) {
       const h = (k: number) => hash(i * 64 + j, k, 141);
       if (h(0) < empty) {
@@ -242,26 +269,15 @@ export const clumpsOf = (keep: readonly number[][]): { clumps: Clump[]; trees: T
       }
       const [x, z] = [from + (i + 0.2 + 0.6 * h(1)) * cell, (j + 0.2 + 0.6 * h(2)) * cell];
       const r = rs[0] + (rs[1] - rs[0]) * h(3);
-      const c: Clump = [x, z, r, hs[0] + (hs[1] - hs[0]) * h(4), 300 + i * 64 + j];
+      const c: Clump = [x, z, r, 300 + i * 64 + j];
       if (clumps.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + r + gap)) {
         continue;
       }
-      const own = treesOf(c);
-      // Every point of it and the fern wall a metre and a half out round it; its trees' crowns.
-      const fits =
-        disc(x, z, r + 1.5).every(
-          ([u, v]) => open(u, v, keep) && lanes(u, v, massAt(c, u, v) + 0.5),
-        ) &&
-        own.every(([u, v, k]) =>
-          [0, 1, 2, 3, 4].every(q =>
-            lanes(
-              u + (q ? TREES.crown * Math.cos((q * Math.PI) / 2) : 0),
-              v + (q ? TREES.crown * Math.sin((q * Math.PI) / 2) : 0),
-              TREES.high * k,
-            ),
-          ),
-        );
-      if (fits) {
+      if (!open(x, z, keep)) {
+        continue;
+      }
+      const own = treesOf(c, keep);
+      if (own.length >= least) {
         clumps.push(c);
         trees.push(...own);
       }
@@ -273,8 +289,8 @@ export const clumpsOf = (keep: readonly number[][]): { clumps: Clump[]; trees: T
 /**
  * The fern clumps: their middles tried every `cell` m, shaken, `empty` of the squares left bare (the
  * gaps between the clumps), each `r` m across (a range), a fern every `step` m in it, shaken, thinner
- * toward its edge; `high` m to a fern's fronds' tips; `big` of them banana plants. And the wall of
- * ferns round each tree clump, `wall` m out from its edge.
+ * toward its edge; `high` m to a fern's fronds' tips; `big` of them banana plants. And the
+ * undergrowth of each thicket, out to `wall` m past its edge, `trunk` m off each palm.
  */
 export const FERNS = {
   cell: 8,
@@ -284,15 +300,20 @@ export const FERNS = {
   high: 1.9,
   big: 0.15,
   wall: 0.6,
+  trunk: 0.9,
 };
 /** A fern: x, z, kind (0 a fern, 1 a banana plant) and a seed. */
 export type Fern = [x: number, z: number, big: number, s: number];
 
-/** The ferns: the clumps where open() allows them, and the wall round each tree clump. */
-export const fernsOf = (keep: readonly number[][], clumps: readonly Clump[]): Fern[] => {
+/** The ferns: the clumps where open() allows them, and the undergrowth of each thicket (`clumps`, its palms `trees`). */
+export const fernsOf = (
+  keep: readonly number[][],
+  clumps: readonly Clump[],
+  trees: readonly Tree[],
+): Fern[] => {
   const out: Fern[] = [];
   const inClump = (x: number, z: number) =>
-    clumps.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r + FERNS.wall - 0.4);
+    clumps.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r + FERNS.wall + 1);
   const fits = (x: number, z: number) =>
     open(x, z, keep, true) && lanes(x, z, FERNS.high) && !inClump(x, z);
   const { cell, empty, r, step } = FERNS;
@@ -322,18 +343,20 @@ export const fernsOf = (keep: readonly number[][], clumps: readonly Clump[]): Fe
       }
     }
   }
-  clumps.forEach(([x, z, cr, , s]) => {
-    const ring = cr + FERNS.wall;
-    const n = Math.ceil((2 * Math.PI * ring) / step);
-    for (let k = 0; k < n; k++) {
+  // The thickets' undergrowth, ferns and banana plants between the trunks, thick to its edge.
+  clumps.forEach(([x, z, cr, s]) => {
+    disc(x, z, cr + FERNS.wall).forEach(([u0, v0], k) => {
       const h = (c: number) => hash(s, k, 151 + c);
-      const a = (2 * Math.PI * (k + h(0))) / n;
-      const d = ring + 0.8 * (h(1) - 0.5);
-      const [u, v] = [x + d * Math.cos(a), z + d * Math.sin(a)];
-      if (open(u, v, keep, true) && lanes(u, v, FERNS.high)) {
-        out.push([u, v, +(h(2) < 2 * FERNS.big), 9000000 + s * 64 + k]);
+      const [u, v] = [u0 + 1.4 * (h(0) - 0.5), v0 + 1.4 * (h(1) - 0.5)];
+      if (
+        h(3) > 0.2 &&
+        !trees.some(([tx, tz]) => Math.hypot(tx - u, tz - v) < FERNS.trunk) &&
+        open(u, v, keep, true) &&
+        lanes(u, v, FERNS.high)
+      ) {
+        out.push([u, v, +(h(2) < 2.5 * FERNS.big), 9000000 + s * 128 + k]);
       }
-    }
+    });
   });
   return out;
 };
@@ -384,23 +407,8 @@ export const marramOf = (keep: readonly number[][], ferns: readonly Fern[]): Mar
   return out;
 };
 
-/**
- * What a body meets of a tree clump, as Landfall's forest is solid (shared/beach/forest.ts): a ghost
- * box on each 2 m square of it whose mass stands over `least` m, up to the lowest of the mass at its
- * corners (the trees stand in it: their trunks need none of their own).
- */
-export const MASS_SOLID = { least: 0.8 };
-export const clumpBoxes = (c: Clump): Brush[] =>
-  disc(c[0], c[1], c[2]).flatMap(([x, z]) => {
-    const corners = [
-      [x - 1, z - 1],
-      [x + 1, z - 1],
-      [x + 1, z + 1],
-      [x - 1, z + 1],
-    ];
-    const g = Math.min(...corners.map(([u, v]) => gy(u, v)));
-    const top = Math.min(...corners.map(([u, v]) => gy(u, v) + massAt(c, u, v)));
-    return top - g > MASS_SOLID.least
-      ? [ghost(box(x - 1, g - 1, z - 1, x + 1, top, z + 1, WOOD))]
-      : [];
-  });
+/** What a body meets of a thicket's palm: its trunk, a ghost box from a metre under the ground to TREES.solid over it. */
+export const trunkBox = ([x, z, , , r]: Tree): Brush => {
+  const g = gy(x, z);
+  return ghost(box(x - r, g - 1, z - r, x + r, g + TREES.solid, z + r, WOOD));
+};

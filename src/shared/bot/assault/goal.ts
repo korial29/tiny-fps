@@ -482,9 +482,13 @@ export class BotLand extends BotVip {
 
   /**
    * Its strafe in a fight, or none for PINNED ticks once it has not moved for as many: with a step down on its
-   * other side it strafed into the trench's side for the whole fight. It keeps to its way then.
+   * other side it strafed into the trench's side for the whole fight. It keeps to its way then. The landing's
+   * alone: every bot is a BotLand.
    */
   protected dodge(w: World, p: PlayerState): number {
+    if (!w.def.assault) {
+      return super.dodge(w, p);
+    }
     if (p.vx * p.vx + p.vz * p.vz > 1) {
       this.moved = this.ticks;
     } else if (this.ticks - this.moved > PINNED) {

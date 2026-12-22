@@ -265,7 +265,7 @@ describe('the landing’s score bar', () => {
     const nav = screen.querySelector('nav')!;
     expect([...nav.querySelectorAll('span')].map(s => s.textContent)).toEqual([
       'ROUND 1 · RED LANDS',
-      'SUMMIT 25%',
+      'SUMMIT 50%',
     ]);
     expect([...nav.querySelectorAll('small')].map(s => s.textContent)).toEqual([
       'BUNKER 1 40%',

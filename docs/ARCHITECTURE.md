@@ -1307,10 +1307,22 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   kept for jeeps and planes, `WorldDef.open.pools`), `measure.ts` and
   `check.ts` (what refuses a draw; `openPlan()` then tries the next one). The
   numbers are in `data.ts`. A map's own part is a `Setting`
-  (`open/highline/`, drawn by `src/client/highline/open/`); Highline has the
-  only one so far. `TacticsOptions.open` plays one, `mapOf()` never does. The
+  (`open/highline/`, drawn by `src/client/highline/open/`; `open/seraph/`).
+  `TacticsOptions.open` plays one, `mapOf()` never does. The
   solo Battle draws a seed each match; `rts.html?map=highline&open=<seed>` plays
   a given one, and `npm run shots -- --target rts-open --seed <seed>` renders it.
+- **Open Seraphfall** (the user, 2026-12-22). The angel's sanctuary, whole and
+  flat over a lake of lava: `src/shared/gen/open/seraph/` holds its colours,
+  its cover and a sixth plan of its own, `isles` (`Setting.plans`), three
+  islands joined by bridges 15 to 24 m wide with parapets. Its brushes are all
+  ghosts; `src/client/seraph/open/` draws the floor, the edges, the ruins and
+  the crater from `WorldDef.open`, in a chunk of its own (`sanctuary`). It takes
+  a part (`HUE`) of the generated Seraphfall's palettes, so that the squads'
+  colours stay clear. The solo Battle offers Seraphfall on this map only
+  (`SOLO_MAPS` in `tactics/maps.ts`); without the generators' chunk it plays
+  Highline. A server's room does not draw open maps yet, so Multiplayer leaves
+  it out. `rts.html?map=seraphfall&open=<seed>` plays one,
+  `npm run shots -- --target rts-open-seraph --seed <seed>` renders it.
 - **Fighters under an order** (the user, 2026-12-22). Their jumps always
   succeed: after a bot's step the host bends a fall that misses to the landing's
   nearest edge (`src/shared/bot/sure/`, called by `surely()` in

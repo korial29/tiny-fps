@@ -12,8 +12,9 @@ import { TREES } from '../../shared/beachhead/flora';
 import type { WorldDef } from '../../shared/world';
 import { FOREST_GLSL } from '../foliage/layers';
 import { rock } from '../jungle/rocks';
-import { fern, frond } from '../jungle/models';
-import { FERN_STAND, MARRAM_TUFT } from './data';
+import { fern } from '../jungle/models';
+import { FERN_STAND } from './data';
+import { marram } from './marram';
 import { mound } from '../jungle/mound';
 import { flowers } from '../foliage/flower';
 import { tiled } from '../render/detail/tiles';
@@ -111,24 +112,9 @@ const undergrowth = () => {
       flowers(brush, x + 0.5, gy(x + 0.5, z), z + 0.4, s + 1, low);
     }
   }
-  // The marram dotted over the sand: a few long blades from one root, with the far shapes (to GRASS_FAR).
-  const t = MARRAM_TUFT;
+  // The marram dotted over the sand: thin blades near the eye, a fan of spikes to GRASS_FAR (marram.ts).
   for (const [x, z, s] of GROVE.marram) {
-    const y = gy(x, z) - 0.05;
-    for (let i = 0; i < t.blades; i++) {
-      const h = (k: number) => hash(s, i * 4 + k, 175);
-      const k = 0.85 + 0.3 * h(3);
-      frond(
-        low,
-        [x + 0.15 * (h(0) - 0.5), y, z + 0.15 * (h(1) - 0.5)],
-        (2 * Math.PI * (i + h(2))) / t.blades,
-        t.rise[0] + t.rise[1] * (h(0) - 0.5),
-        t.long[0] + t.long[1] * h(1),
-        t.wide,
-        t.steps,
-        t.rgb.map(v => v * k),
-      );
-    }
+    marram(brush, low, x, gy(x, z) - 0.05, z, s);
   }
   const [far, distant] = [tiled(low, GRASS_TILE), tiled(stand, GRASS_TILE)];
   return {

@@ -144,15 +144,25 @@ export const CLUMP = { ring: 1.4, arc: 1.6, shake: 0.6, wander: 0.5, sink: 0.25 
 export const FERN_STAND = { wide: 1.4 };
 
 /**
- * A tuft of marram on the dune (index.ts, from jungle/models.ts's frond: no grass blade builder in
- * the kit), drawn to GRASS_FAR with the ferns' far shapes: how many blades, their elevation and its spread (radians), their length and its spread,
- * their width at the middle, steps along each, and their straw green.
+ * A tuft of marram on the dune (marram.ts; the main session, 2026-12-22: tufts of fern fronds read
+ * as ferns, real thin blades instead): `blades` from one root `root` m across, each rising at an
+ * elevation `rise` (radians, and its spread) that arches over by `arch` toward its tip, `long` m
+ * (and its spread), `wide` m at its foot to a point, in `steps`; one blade in `dry` is straw. Its
+ * greens: `rgb` at the foot, `tip` toward the tip, `straw` a dry blade's. Its far shape (to
+ * GRASS_FAR): `fan` broad spikes round the root, `fanWide` m at their foot.
  */
 export const MARRAM_TUFT = {
-  blades: 7,
-  rise: [1.55, 0.2],
-  long: [1.05, 0.5],
-  wide: 0.07,
+  blades: 13,
+  root: 0.14,
+  rise: [1.38, 0.22],
+  arch: 0.55,
+  long: [0.7, 0.45],
+  wide: 0.04,
   steps: 3,
-  rgb: [0.42, 0.47, 0.22],
+  dry: 0.22,
+  rgb: [0.3, 0.38, 0.16],
+  tip: [0.55, 0.58, 0.3],
+  straw: [0.66, 0.6, 0.38],
+  fan: 4,
+  fanWide: 0.16,
 };

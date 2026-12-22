@@ -13,7 +13,7 @@ import type { WorldDef } from '../../shared/world';
 import { FOREST_GLSL } from '../foliage/layers';
 import { rock } from '../jungle/rocks';
 import { fern } from '../jungle/models';
-import { FERN_STAND } from './data';
+import { bush } from './bush';
 import { marram } from './marram';
 import { mound } from '../jungle/mound';
 import { flowers } from '../foliage/flower';
@@ -99,14 +99,16 @@ const palms = () => {
  * the eye (Decor.grass), their far shapes and blocks first to GRASS_FAR (Decor.grassFar), and before
  * those their blocks alone to DUNE_FAR (Decor.grassDistant), the dune as the barges see it.
  */
-const undergrowth = () => {
+const undergrowth = (def: WorldDef) => {
+  // The sand's colour at the stand-ins' feet (shore.ts reads the same palette).
+  const sand = def.cove?.sand[0] ?? [0.6, 0.56, 0.47];
   const [brush, low, stand]: number[][] = [[], [], []];
   for (const [x, z, big, s] of GROVE.ferns) {
     const y = gy(x, z);
     // Seen from the beach, the way down the hill.
     mound(low, x, y, z, s, [-1, 0], big ? 1.25 : 1);
     // From the barges and the plateau alike past GRASS_FAR: every side, no leaf to flicker.
-    mound(stand, x, y, z, s, [0, 0], (big ? 1.25 : 1) * FERN_STAND.wide, true);
+    bush(stand, x, y, z, s, big ? 1.25 : 1, sand);
     fern(brush, x, y, z, s, big, big ? 6 : 7, big ? 8 : 4, low);
     if (hash(s, 5, 139) < 0.25) {
       flowers(brush, x + 0.5, gy(x + 0.5, z), z + 0.4, s + 1, low);
@@ -134,7 +136,7 @@ export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined
   // The barges' kits, built while the match loads (the 2026-12-19 rule): drawn each frame after.
   warmBarges(def.assault?.barges.length ?? 0);
   yield;
-  const { grass, grassFar, grassDistant } = undergrowth();
+  const { grass, grassFar, grassDistant } = undergrowth(def);
   yield;
   return {
     land: land.concat(works),

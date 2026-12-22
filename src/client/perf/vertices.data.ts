@@ -39,10 +39,11 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
  * (+14,190) with the ferns' leafless stand-ins drawn from GRASS_FAR to DUNE_FAR, the dune seen
  * from the barges (the main session, 2026-12-22); 675,795 (+50,382) with the marram's tufts of
  * thin blades near the eye and a fan of spikes far off, in place of fern fronds (the main session,
- * 2026-12-22). No vertex cap on a map's look (the user).
+ * 2026-12-22); 676,563 (+768) with the ferns' stand-ins soft domes, one fern in 0.6 (the user,
+ * 2026-12-22: "adoucir"). No vertex cap on a map's look (the user).
  */
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
-  'landfall:assault': { all: 675795, detail: 0 },
+  'landfall:assault': { all: 676563, detail: 0 },
 };
 
 /** Levels of detail of a runner: 0 far, 1 near, 3 close (the Hunter has no level 3 of his own: it draws as 1). */

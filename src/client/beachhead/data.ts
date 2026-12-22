@@ -138,10 +138,22 @@ export const DARK = [0.03, 0.03, 0.035];
 export const CLUMP = { ring: 1.4, arc: 1.6, shake: 0.6, wander: 0.5, sink: 0.25 };
 
 /**
- * A fern's stand-in seen from the barges (index.ts, Decor.grassDistant, past GRASS_FAR): its far
- * shape's block alone, `wide` times its size, so that a clump's blocks run into one patch.
+ * A fern's stand-in seen from the barges (bush.ts, Decor.grassDistant, past GRASS_FAR; the user,
+ * 2026-12-22: the first, dark blocks read as hard pastilles, "adoucir"): a soft low dome, one fern
+ * in `keep` drawn, `wide` m across (times a banana plant's 1.25) and `tall` m high (each a range),
+ * its rim shaken by `wobble` of its radius round `sides` points, its foot `sink` m into the sand in
+ * the sand's own colour so it blends there; its greens `top` and `mid`, near the ferns' own.
  */
-export const FERN_STAND = { wide: 1.4 };
+export const FERN_STAND = {
+  keep: 0.6,
+  wide: [2.4, 3.2],
+  tall: [0.7, 1.05],
+  wobble: 0.22,
+  sides: 6,
+  sink: 0.12,
+  top: [0.19, 0.4, 0.08],
+  mid: [0.13, 0.31, 0.06],
+};
 
 /**
  * A tuft of marram on the dune (marram.ts; the main session, 2026-12-22: tufts of fern fronds read

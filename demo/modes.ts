@@ -6,6 +6,7 @@ import { modeOn } from '../src/client/catalog';
 import { mapOf } from '../src/shared/maps';
 import { MODES as MODE_KEYS, defaultModeOn, modeOf } from '../src/shared/mode';
 import type { GameMode } from '../src/shared/mode';
+import { tacticsOn } from '../src/shared/tactics/maps';
 import { paint } from './art';
 import { ART_H, ART_W, CTF, DEATHMATCH, LANDING, SURVIVAL, TACTICS } from './mode-art';
 import type { ModePicture } from './mode-art';
@@ -207,9 +208,9 @@ export const askedMode = (asked: string | null | undefined, map: string): GameMo
 /** The landing's one map. */
 export const LANDING_MAP = 'landfall';
 
-/** Whether the map step offers `map` once `mode` is picked: Landfall alone for the landing (the user, 2026-12-22), every map for the others. */
-export const offersMap = (mode: string, map: string): boolean =>
-  mode != 'assault' || map == LANDING_MAP;
+/** Whether the map step offers `map` once `mode` is picked: Landfall alone for the landing (the user, 2026-12-22), the tactics' own (Seraphfall when `solo` only), every map for the others. */
+export const offersMap = (mode: string, map: string, solo = true): boolean =>
+  mode == 'assault' ? map == LANDING_MAP : mode != 'tactics' || tacticsOn(map, solo);
 
 /** The world `map`'s card tells once `mode` is picked: the landing is its own level, the beachhead; every other mode tells the map itself. */
 export const cardDef = (mode: string, map: string) =>

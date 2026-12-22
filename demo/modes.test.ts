@@ -51,6 +51,8 @@ describe('the map step', () => {
         m.key == 'assault' ? ['landfall'] : maps,
       );
     }
+    // Seraphfall's open map is the solo Battle's alone: its card goes in Multiplayer.
+    expect(maps.filter(map => offersMap('tactics', map, false))).toEqual([...TACTICS_MAPS]);
   });
 });
 

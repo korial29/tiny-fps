@@ -3,7 +3,7 @@ import type { TinyFps } from '../src/client';
 import { localSocket } from '../src/local';
 import { BOSS_MAP } from '../src/shared/boss/data';
 import { MAPS } from '../src/shared/maps';
-import { tacticsMap, tacticsOn } from '../src/shared/tactics/maps';
+import { tacticsMap } from '../src/shared/tactics/maps';
 
 import { serverBrowser } from './lobby/browser';
 import { playCards } from './lobby/cards';
@@ -92,12 +92,9 @@ let tactics: (() => void) | undefined;
 /** The hints and the summary under Play follow the choices, kept for the next visit. */
 const sync = () => {
   // Tactics are offered on Seraphfall in the solo Battle alone, on its open map (the user,
-  // 2026-12-22): in Multiplayer its card goes, Highline's is taken.
+  // 2026-12-22): in Multiplayer its card goes (offersMap()), Highline's is taken.
   const solo = kind != 'multi';
   const tactical = fields.game.value == 'tactics';
-  for (const card of document.querySelectorAll<HTMLElement>('.map')) {
-    card.hidden = tactical && !tacticsOn(card.querySelector('input')!.value, solo);
-  }
   if (tactical) {
     fields.map.value = tacticsMap(fields.map.value, solo);
   }
@@ -330,7 +327,7 @@ const step = (n: number, way: Kind) => {
   showMode(fields.game.value);
   for (const card of document.querySelectorAll<HTMLElement>('.map')) {
     const map = card.querySelector('input')!.value;
-    card.hidden = !offersMap(fields.game.value, map);
+    card.hidden = !offersMap(fields.game.value, map, kind != 'multi');
     // A map card's words are the world's own: the game's title screen tells the same.
     const def = cardDef(fields.game.value, map);
     [def.tag, def.name, def.lore].forEach(

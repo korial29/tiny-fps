@@ -45,10 +45,12 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
  * the thickets a little thicker, a fringe of ferns round each (the user, 2026-12-22: "oui épaissir un peu"); 696,654
  * (+22,638) with the hill raised into cliffs: the rock and its climbs, the barbed wire's placeholder,
  * fewer ferns (the user, 2026-12-22: "put the bunkers much higher, on cliffs"); 691,464
- * (-5,190) with the bunkers' slits cut down for the lower aim and the rock's lip nearer (the user, 2026-12-22). No vertex cap on a map's look (the user).
+ * (-5,190) with the bunkers' slits cut down for the lower aim and the rock's lip nearer (the user, 2026-12-22);
+ * 698,340 (+6,876) with the cliffs' ledges broken and tilted, the fallen boulders and the stones at
+ * their foot, fewer ferns before the climbs (the user, 2026-12-22). No vertex cap on a map's look (the user).
  */
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
-  'landfall:assault': { all: 691464, detail: 0 },
+  'landfall:assault': { all: 698340, detail: 0 },
 };
 
 /** Levels of detail of a runner: 0 far, 1 near, 3 close (the Hunter has no level 3 of his own: it draws as 1). */

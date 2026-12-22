@@ -32,6 +32,7 @@ import { bargeDrawer, warmBarges } from '../assault/barge/draw';
 import { gabion, jersey } from './barrier';
 import { casemates } from './casemate';
 import { cliffs } from './cliff';
+import { scree } from './scree';
 import { hedgehog } from './hedgehog';
 import { post } from './post';
 import { seawall } from './seawall';
@@ -47,6 +48,7 @@ const cover = (): number[] => {
   PARADOS_RUNS.forEach((r, s) => gabion(o, parapetLine(r, 1), BAG.course + 0.05, gy, 400 + s));
   BOULDERS.forEach(b => rock(o, gy, b, 3));
   HEADLANDS.forEach(b => rock(o, gy, b, 4));
+  scree(o);
   return o;
 };
 

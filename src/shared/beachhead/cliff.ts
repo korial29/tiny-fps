@@ -5,70 +5,214 @@
 // (client/beachhead/cliff.ts) draws the faces from the same numbers. No Math.sin nor Math.cos: host
 // and clients build the same boxes. No DOM, no Node API.
 import { noise } from '../maths/noise';
-import { BUNKERS, FRAME } from './frame';
+import { FRAME } from './frame';
 
 const sm = (t: number) => {
   const c = Math.min(Math.max(t, 0), 1);
   return c * c * (3 - 2 * c);
 };
 
-/**
- * Four walls of rock one over the other, each `tops[k]` m high at its top, a ledge between two: a
- * wall is higher than the best a marine reaches (a double jump and a grab: 4.5 m), so only the
- * climbs (climb.ts) go up it. Their faces' x: `head` on the headlands under the bunkers, steep (10.7 m
- * back over 24 m of height: 66°), the lip 2.3 m before the gun's pivot, which looks down over it, `bay` in the three bays between them, 7.5 m back at the lip, where
- * the ledges are 4.7 m deep for the climbs. On the headlands the ledges climb `swell` m over
- * `tops`, so that no level line runs across the whole rock. A bay starts `near[k][0]` m along z from a bunker's middle and has its whole
- * depth at `near[k][1]`; the end ones close toward the beach's ends over `end` (z of the start, of
- * the whole depth). Off the bays the faces wander `rough` m; a ledge is at least `least` m deep.
- */
-export const CLIFF = {
-  tops: [10.9, 17, 23, 29],
-  head: [88, 90, 93.2, 98.7],
-  bay: [90, 94.7, 99.3, 104],
-  swell: [2.4, 1.8, 1, 0],
-  near: [
-    [5.5, 11],
-    [5.5, 11],
-    [5.5, 11],
-    [9.5, 15],
-  ],
-  end: [2, 7],
-  rough: 2.6,
-  least: 0.9,
-};
-/** The cliffs' walls: how many. */
-export const WALLS = CLIFF.tops.length;
 /** The cliffs' lip: the clifftop's height at its edge. */
-export const LIP_Y = CLIFF.tops[WALLS - 1];
+export const LIP_Y = 29;
+/** The most walls one over the other, the lip's the last. */
+export const WALLS = 4;
 
-/** How far into a bay (0 on a headland, 1 in the bay) wall `k` is at z. */
-const bay = (z: number, k: number): number => {
-  const [d0, d1] = CLIFF.near[k];
-  const [e0, e1] = CLIFF.end;
-  let w = sm((z - e0) / (e1 - e0)) * sm((FRAME.wide - z - e0) / (e1 - e0));
-  for (const [, bz] of BUNKERS) {
-    w *= sm((Math.abs(z - bz) - d0) / (d1 - d0));
-  }
-  return w;
+/**
+ * A wall in a block of the cliffs: its face's x and its top's height at the block's first z and at
+ * its last one (a ledge that tilts). None (0): the rock goes straight up there to the next one.
+ */
+type Wall = [x0: number, x1: number, y0: number, y1: number] | 0;
+/**
+ * A block of the cliffs along z, from the last one's end `to` z: its walls (WALLS of them, the lip's
+ * last), and how far their faces wander into the rock (`rough`, m). `climb`: a bay with its climb.
+ */
+interface Block {
+  to: number;
+  walls: [Wall, Wall, Wall, Wall];
+  rough: number;
+  climb?: number;
+}
+
+/**
+ * The three bays' walls, from the sand to the lip: their faces' x, 7.5 m back in all from the
+ * headlands' lip, the ledges 4.7 m deep for the climbs' columns; and each climb's own ledges'
+ * heights, south, middle, north. A wall is higher than the best a marine reaches (a double jump and
+ * a grab, 4.5 m) and at most 6.9 m, so that a climb's three moves get up it (climb.ts).
+ */
+export const BAY = {
+  x: [90, 94.7, 99.3, 104],
+  tops: [
+    [10.3, 16.4, 22.5, LIP_Y],
+    [11.1, 17.2, 23.1, LIP_Y],
+    [10.7, 16.7, 22.8, LIP_Y],
+  ],
 };
+const bay = (climb: number, to: number): Block => ({
+  to,
+  climb,
+  rough: 0,
+  walls: BAY.x.map((x, k) => [x, x, BAY.tops[climb][k], BAY.tops[climb][k]]) as Block['walls'],
+});
+
+/** A chimney's walls: straight up at a line of the relief's, whose jump up starts there. */
+const CLEFT: Block['walls'] = [0, 0, 0, [99.9, 99.9, LIP_Y, LIP_Y]];
+/**
+ * The cliffs from south to north (the user, 2026-12-22: a natural sea cliff, not a terraced quarry).
+ * Between the bays, a shoulder of rock standing 7 to 12 m proud of them: a chimney (a cleft from the
+ * sand to the lip, between two of the relief's lines (even z)), a buttress with a low foot and a high shoulder, the bunker's headland, its two
+ * ledges tilted 4 m over 10, another buttress, another chimney. A bay's ledges end against sheer
+ * rock, so each climb's are at their own height, and no ledge leads from one to the next. Every
+ * step from a ledge to the next one over it, or to one beside it, is within a stride or over 4.7 m.
+ * Before a gun (x 101, y 31.4) the rock stays under its line to the seawall, 0.9 m down a metre.
+ */
+export const BLOCKS: Block[] = [
+  {
+    to: 7.2,
+    rough: 1,
+    walls: [[87, 88.5, 14, 12], 0, [95, 92.5, 24.4, 22.4], [100, 98, 30.6, 29.4]],
+  },
+  bay(0, 24.2),
+  { to: 25.8, rough: 0, walls: CLEFT },
+  {
+    to: 30.5,
+    rough: 0.9,
+    walls: [[87, 85, 11.8, 12.4], 0, [92.4, 91.6, 21.2, 22.3], [98, 96.6, 30.2, 29.3]],
+  },
+  {
+    to: 41.4,
+    rough: 0.8,
+    walls: [[85.4, 86.4, 12.2, 16], [92.2, 91.8, 17.8, 21.6], 0, [98.7, 98.7, LIP_Y, LIP_Y]],
+  },
+  {
+    to: 46.2,
+    rough: 0.9,
+    walls: [[86.6, 88.4, 12, 12.8], 0, [91.8, 93.4, 23, 22.4], [96.4, 98, 29.2, 30]],
+  },
+  { to: 47.8, rough: 0, walls: CLEFT },
+  { to: 50.6, rough: 0.5, walls: [0, 0, [92.6, 93.6, 24, 22.6], [98.6, 101, 29.9, 29.2]] },
+  bay(1, 72.2),
+  { to: 73.8, rough: 0, walls: CLEFT },
+  {
+    to: 78.3,
+    rough: 1,
+    walls: [[88, 85.6, 12, 11.8], 0, [93.6, 91.8, 22.4, 23.4], [99, 96.8, 30.4, 29.3]],
+  },
+  {
+    to: 89.4,
+    rough: 0.8,
+    walls: [[86.4, 85.2, 16.2, 12.4], [92, 92.2, 21.7, 17.8], 0, [98.7, 98.7, LIP_Y, LIP_Y]],
+  },
+  {
+    to: 94.2,
+    rough: 0.9,
+    walls: [[85.2, 87.4, 12.4, 11.8], 0, [91.8, 92.8, 22.2, 21.5], [96.8, 98.4, 29.3, 30.1]],
+  },
+  { to: 95.8, rough: 0, walls: CLEFT },
+  bay(2, 112.8),
+  {
+    to: Infinity,
+    rough: 1,
+    walls: [[88.2, 86.6, 12, 14.4], 0, [92.6, 95, 22.6, 24.6], [98.2, 100, 29.5, 30.7]],
+  },
+];
+/** The z where one block meets the next. */
+export const JOINTS: number[] = BLOCKS.slice(0, -1).map(b => b.to);
+/** How far past the beach's ends the outer blocks' far end is. */
+const PAST = 6;
+/**
+ * Where a bay's walls swell out toward the sea between its columns, `out` m at the middle of each
+ * range: by climb and wall, z0 and z1.
+ */
+const SWELL: [climb: number, k: number, z0: number, z1: number, out: number][] = [
+  [0, 0, 17.4, 24.2, 2],
+  [0, 1, 7.2, 11.4, 1.3],
+  [0, 2, 16, 18.8, 0.7],
+  [0, 3, 21, 24.2, 1.2],
+  [1, 0, 61.4, 72.2, 2.2],
+  [1, 1, 50.6, 54, 1.4],
+  [1, 2, 59, 63, 1],
+  [1, 2, 66.8, 72.2, 1.5],
+  [1, 3, 57, 60.6, 0.9],
+  [1, 3, 67, 72.2, 1.6],
+  [2, 0, 95.8, 102.6, 2],
+  [2, 1, 108.6, 112.8, 1.3],
+  [2, 2, 101.2, 104, 0.7],
+  [2, 3, 95.8, 99, 1.2],
+];
+/** About the sand's height at the cliffs' foot. */
+const FOOT_Y = 5;
+/** Metres a block's ledges wander up and down along z, and the least a ledge is deep. */
+const [UNEVEN, LEAST] = [0.5, 0.8];
+
+/** The block at z, and how far along it z is, 0 to 1. */
+const blockAt = (z: number): [Block, number, number] => {
+  let i = 0;
+  while (z >= BLOCKS[i].to) {
+    i++;
+  }
+  const z0 = i ? BLOCKS[i - 1].to : -PAST;
+  const z1 = i < BLOCKS.length - 1 ? BLOCKS[i].to : FRAME.wide + PAST;
+  return [BLOCKS[i], Math.min(Math.max((z - z0) / (z1 - z0), 0), 1), i];
+};
+
+/** Whether wall `k` has a ledge at z (the lip always): else the rock goes straight up to the next one. */
+export const stands = (z: number, k: number): boolean => blockAt(z)[0].walls[k] !== 0;
 
 /** The x of wall `k`'s face at z (0 the lowest). */
 export const face = (z: number, k: number): number => {
-  const w = bay(z, k);
-  const [a, b] = [CLIFF.head[k], CLIFF.bay[k]];
-  // The top wall holds the bunkers' lip: half the wandering.
-  const r = CLIFF.rough * (k === WALLS - 1 ? 0.2 : 1);
-  const x = a + (b - a) * w + r * (1 - w) * (noise(z / 4.5, 9.5 + 4 * k, 181) - 0.5);
-  // The top wall comes forward first beside a bunker: the ones under it stay in front of it.
-  return k === WALLS - 1 ? x : Math.min(x, face(z, k + 1) - CLIFF.least);
+  const [b, t, i] = blockAt(z);
+  const w = b.walls[k];
+  if (!w) {
+    return face(z, k + 1);
+  }
+  let x = w[0] + (w[1] - w[0]) * t;
+  // The headlands' lip is straight before the guns.
+  if (k < WALLS - 1 || !b.walls[1]) {
+    x += b.rough * noise(z / 2.3, 9.5 + 4 * k + i, 181);
+  }
+  for (const [c, j, z0, z1, out] of SWELL) {
+    if (c === b.climb && j === k && z > z0 && z < z1) {
+      // Rounded: up over a third of the range from either end.
+      x -= out * sm((3 * (z - z0)) / (z1 - z0)) * sm((3 * (z1 - z)) / (z1 - z0));
+    }
+  }
+  return k === WALLS - 1 ? x : Math.min(x, face(z, k + 1) - LEAST);
 };
 /** The top of wall `k` at z: the height of the ledge over it. */
-export const topOf = (z: number, k: number): number =>
-  CLIFF.tops[k] + CLIFF.swell[k] * (1 - bay(z, k)) * (0.6 + 0.8 * noise(z / 7, 3.5 + 5 * k, 189));
+export const topOf = (z: number, k: number): number => {
+  const [b, t, i] = blockAt(z);
+  const w = b.walls[k];
+  if (w) {
+    const flat = k === WALLS - 1 || b.climb !== undefined;
+    return (
+      w[2] + (w[3] - w[2]) * t + (flat ? 0 : UNEVEN * (noise(z / 3, 3.5 + 5 * k + i, 189) - 0.5))
+    );
+  }
+  // No ledge: its share of the way from the last one to the next, for the drawing's rows.
+  let [lo, hi] = [k - 1, k + 1];
+  while (lo >= 0 && !b.walls[lo]) {
+    lo--;
+  }
+  while (!b.walls[hi]) {
+    hi++;
+  }
+  const under = lo < 0 ? FOOT_Y : topOf(z, lo);
+  return under + ((topOf(z, hi) - under) * (k - lo)) / (hi - lo);
+};
 /** The x of the cliffs' foot and of their lip at z. */
 export const footX = (z: number): number => face(z, 0);
 export const lipX = (z: number): number => face(z, WALLS - 1);
+/**
+ * The furthest back the lip is within a lattice's cell (2 m) of z: from there the relief is up on the
+ * clifftop, never a slope of ground bared in a chimney narrower than its squares.
+ */
+export const backX = (z: number): number => {
+  let x = -Infinity;
+  for (let d = -1.9; d < 2; d += 0.38) {
+    x = Math.max(x, lipX(z + d));
+  }
+  return x;
+};
 /** Whether (x, z) is on the rock, `m` m round it: nothing grows there and no shell falls. */
 export const onRock = (x: number, z: number, m = 0): boolean =>
   x > footX(z) - m && x < lipX(z) + 3 + m;

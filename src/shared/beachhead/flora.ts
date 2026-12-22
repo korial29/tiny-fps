@@ -17,6 +17,7 @@ import { noise } from '../maths/noise';
 import type { Brush } from '../world';
 import { BUNKERS, CASEMATE, FRAME, GULLIES, GULLY, POST, SEAWALL } from './frame';
 import { onRock } from './cliff';
+import { CLIMBS } from './climb';
 import { FLOORS, gy, trenchX } from './ground';
 import { inWire } from './wires';
 import { CP, GUN, HEADLANDS } from './works';
@@ -83,6 +84,19 @@ const LEGS: [number, number, number, number][] = [
   ]),
 ];
 
+/**
+ * Where no fern grows on the sand before the cliffs (the user, 2026-12-22: the climbs read at a glance
+ * from the beach): `wide` m either side of the way up to each climb's foot, and of the line from the
+ * middle gap to the south bunker's headland.
+ */
+const VIEWS = {
+  wide: 4.6,
+  lines: [
+    ...CLIMBS.map(({ foot }) => [FLORA.from - 3, foot[2], foot[0], foot[2]]),
+    [FLORA.from - 3, 49, 90, 42],
+  ],
+};
+
 /** The distance from (x, z) to the segment, and how far along it (0 to 1) its nearest point is. */
 const seg = (x: number, z: number, [ax, az, bx, bz]: number[]): [number, number] => {
   const [dx, dz] = [bx - ax, bz - az];
@@ -101,6 +115,9 @@ export const open = (x: number, z: number, keep: readonly number[][], fern = fal
   }
   const wide = fern ? GULLY.half + f.floor : GULLY.half + GULLY.wall + f.gully;
   if (x < GULLY.to + 4 && GULLIES.some(g => Math.abs(z - g) < wide + m)) {
+    return false;
+  }
+  if (fern && VIEWS.lines.some(l => seg(x, z, l)[0] < VIEWS.wide)) {
     return false;
   }
   if (

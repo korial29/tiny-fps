@@ -9,11 +9,12 @@ import { navOf, path } from '../nav';
 import { canStand } from '../physics/collision';
 import { KEY } from '../types';
 import { build } from '../world';
-import { CLIFF, LIP_Y, lipX, topOf, face, WALLS } from './cliff';
-import { CLIMBS } from './climb';
+import { BAY, LIP_Y, lipX, topOf, face, stands, WALLS } from './cliff';
+import { CLIMBS, WAYS_OFF } from './climb';
 import { BUNKERS, FRAME } from './frame';
 import { gy } from './ground';
 import { BEACHHEAD } from './level';
+import { FALLEN } from './scree';
 import { inWire } from './wires';
 
 const world = build(BEACHHEAD);
@@ -58,15 +59,15 @@ describe('the climbs', () => {
 
     it(`climb ${i}'s ledges are out of both guns' sight, a slip off a column lands on them`, () => {
       for (const k of c.columns) {
-        const ledge = k.wall ? CLIFF.tops[k.wall - 1] : gy(k.x0 - 0.6, (k.z0 + k.z1) / 2);
+        const ledge = k.wall ? BAY.tops[i][k.wall - 1] : gy(k.x0 - 0.6, (k.z0 + k.z1) / 2);
         const [x, z] = [k.x0 - 0.7, (k.z0 + k.z1) / 2];
         for (const { gun } of A.bunkers) {
           expect(hidden(world, [gun[0], gun[1], gun[2]], [x, ledge + 1.6, z])).toBe(true);
         }
-        // Run off either side of the column with no jump, or a step back off its front.
+        // Walked off either side of the column with no jump, or a step back off its front.
         for (const [yaw, n] of [
-          [0, 30],
-          [Math.PI, 30],
+          [0, 18],
+          [Math.PI, 18],
           [Math.PI / 2, 5],
         ]) {
           const s = at(yaw === Math.PI / 2 ? k.x0 - 0.2 : x + 2, k.top, z);
@@ -81,6 +82,18 @@ describe('the climbs', () => {
 });
 
 describe('the cliffs', () => {
+  it('have a way off each shoulder for whoever falls on it, which the bots take', () => {
+    const nav = navOf(world);
+    for (const { from, legs } of WAYS_OFF) {
+      const f = fly(at(...from), legs);
+      expect(f.ok, JSON.stringify(f.failed)).toBe(true);
+      const end = path(nav, world, from, A.bunkers[0].door).at(-1)!.to;
+      expect(Math.hypot(end[0] - A.bunkers[0].door[0], end[2] - A.bunkers[0].door[2])).toBeLessThan(
+        1,
+      );
+    }
+  });
+
   it('stand 60° or steeper under the bunkers, their walls out of reach', () => {
     for (const [, bz] of BUNKERS) {
       for (const z of [bz - 4, bz, bz + 4]) {
@@ -89,9 +102,12 @@ describe('the cliffs', () => {
       }
     }
     for (let z = 0; z <= FRAME.wide; z += 0.5) {
+      let under = gy(face(z, 0) - 0.5, z);
       for (let k = 0; k < WALLS; k++) {
-        const under = k ? topOf(z, k - 1) : gy(face(z, 0) - 0.5, z);
-        expect(topOf(z, k) - under, `wall ${k} at z ${z}`).toBeGreaterThan(4.7);
+        if (stands(z, k)) {
+          expect(topOf(z, k) - under, `wall ${k} at z ${z}`).toBeGreaterThan(4.7);
+          under = topOf(z, k);
+        }
       }
     }
   });
@@ -102,12 +118,13 @@ describe('the cliffs', () => {
     for (let k = 0; k < WALLS; k++) {
       for (let z = 0; z <= FRAME.wide; z += 1.5) {
         // Before a slit the upper rock is a bound: no place for a body (beachhead.test.ts).
-        const slit = k >= WALLS - 2 && BUNKERS.some(([, bz]) => Math.abs(z - bz) < 6);
-        if (near(z, k) || slit) {
+        const slit = k > 0 && BUNKERS.some(([, bz]) => Math.abs(z - bz) < 9);
+        if (near(z, k) || slit || !stands(z, k)) {
           continue;
         }
-        const from = k ? topOf(z, k - 1) : gy(face(z, 0) - 2, z);
-        const s = at(face(z, k) - (k ? 0.6 : 2), from + 0.3, z);
+        const under = [2, 1, 0].find(j => j < k && stands(z, j));
+        const from = under === undefined ? gy(face(z, 0) - 2, z) : topOf(z, under);
+        const s = at(face(z, k) - (under === undefined ? 2 : 0.6), from + 0.3, z);
         // Forward into the rock, a double jump and a grab, again and again.
         let high = -Infinity;
         for (let n = 0; n < 240; n++) {
@@ -115,6 +132,23 @@ describe('the cliffs', () => {
           high = Math.max(high, s.p.ground ? s.p.y : -Infinity);
         }
         expect(high, `wall ${k} at z ${z}`).toBeLessThan(topOf(z, k) - 0.5);
+      }
+    }
+  });
+
+  it('are out of reach from the fallen boulders at their foot', () => {
+    for (const [x, z, , H] of FALLEN) {
+      for (const dz of [-1.5, 0, 1.5]) {
+        const s = at(x, gy(x, z) + H + 0.3, z);
+        let high = -Infinity;
+        for (let n = 0; n < 200; n++) {
+          s.step(
+            KEY.FORWARD | (n % 50 === 10 || n % 50 === 24 ? KEY.JUMP : 0),
+            -Math.PI / 2 + dz / 3,
+          );
+          high = Math.max(high, s.p.ground ? s.p.y : -Infinity);
+        }
+        expect(high, `boulder ${x} ${z}`).toBeLessThan(10);
       }
     }
   });

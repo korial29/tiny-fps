@@ -5,7 +5,7 @@
 import { noise } from '../maths/noise';
 import { ground, raise, type ReliefDef } from '../relief';
 import type { World } from '../world';
-import { LIP_Y, lipX } from './cliff';
+import { backX, LIP_Y } from './cliff';
 import { BUNKERS, CASEMATE, CELL, FLOOR, FRAME, GULLIES, GULLY, HILL, MID, TRENCH } from './frame';
 
 const c1 = (t: number) => Math.min(Math.max(t, 0), 1);
@@ -75,10 +75,12 @@ export const BEHIND = 1;
 /** The ground before the works are dug: the beach, the hill's foot, the clifftop and its rise, the headlands, the dunes. */
 export const natural = (x: number, z: number): number => {
   let h = beach(x) + toe(x, z);
-  if (x >= lipX(z) + BEHIND) {
+  // The lip is between x 95 and 105.
+  const lip = x < 95 ? Infinity : x > 125 ? 104 : backX(z);
+  if (x >= lip + BEHIND) {
     h =
       LIP_Y +
-      (HILL.shelf - LIP_Y) * sm((x - lipX(z) - 3) / 4) +
+      (HILL.shelf - LIP_Y) * sm((x - lip - 3) / 4) +
       (crestOf(z) - HILL.shelf) * sm((x - HILL.flat) / (FRAME.crest - HILL.flat));
   }
   // Past the drawn rock at the beach's ends the land comes down in dunes, not in a cliff of sand.
@@ -178,7 +180,10 @@ export const at = (x: number, z: number): number => {
     if (lx >= fx0 - 1e-6 && lx <= fx1 + 1e-6 && lz <= fz + 1e-6) {
       return FLOORS[k];
     }
-    h = bermAt(lx, lz, FLOORS[k], h);
+    // Not down in the rock, in front of the clifftop's edge (a chimney comes as near as 10 m).
+    if (h > LIP_Y - 1) {
+      h = bermAt(lx, lz, FLOORS[k], h);
+    }
     if (lx > fx1 && lx <= px + 1e-6 && lz <= ph + 1e-6) {
       // Level through the back wall, then climbing: the door's 2.2 m clear a standing body (the
       // climb from the inner face left 0.8 m under the lintel at the outer one, and nobody got in).

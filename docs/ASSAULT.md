@@ -51,11 +51,19 @@ the paths' steps and the climbs are checked against the real physics by the `lev
 the summit". They replace the blockout's hill, gullies and spurs below (`src/shared/beachhead/cliff.ts`,
 `climb.ts`; the beach up to x 72 did not move).
 
-- Four walls of rock, their tops at y 10.9, 17, 23 and 29, boxes in the physics: a body walks up any
-  slope of the relief, so its steep part hides inside them. Bunker floors at y 30, the summit at 37.5.
+- A natural sea cliff, not a terraced quarry (the user, 2026-12-22): sixteen blocks along z (`BLOCKS`),
+  each with its own ledges, two to four walls of rock, tilted and broken where two blocks meet. The two
+  bunkers' headlands stand proud, four chimneys run from the beach to the top beside the climbs, the
+  edge of the clifftop goes from y 29 to 30.7 outside the climbs and the guns' fronts.
+- The rock is boxes in the physics: a body walks up any slope of the relief, so its steep part hides
+  inside them. Bunker floors at y 30, the summit at 37.5.
+- Fallen boulders at the headlands' foot (`scree.ts`), solid, too low to reach a ledge from; the stones
+  round them are drawn only. No fern grows on the way to a climb.
+- Whoever falls from the clifftop onto a shoulder has a jump back over the chimney (`WAYS_OFF`).
 - Three climbs in bays facing the seawall's gaps. The easy way takes three moves a wall (a jump, a
-  jump, a pull up); the hard one, on the upper three walls, a double jump onto a tall column and a
-  pull up. Each wall's top is a ledge out of both guns' sight, and a slip lands on it. The bots take
+  jump, a pull up), its ledges near y 10 to 11, 17 and 23, at other heights in each bay; the hard one,
+  on the upper three walls, a double jump onto a tall column and a pull up. The columns are paler, bare
+  stone: the climbs read from the beach. Each wall's top is a ledge out of both guns' sight, and a slip lands on it. The bots take
   the easy way only. A move rises 1.6 m at most or 2.1 m at least: between the two the hands find no hold.
 - Each gun aims 45° down (`GUN_DOWN`, 25° before; the user, 2026-12-22) over a sill cut to 0.4 m: a
   runner's chest is in its fire from x 26 to the seawall, cover aside, across its whole arc. The rock's

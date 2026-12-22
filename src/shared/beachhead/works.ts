@@ -12,6 +12,7 @@ import type { Brush } from '../world';
 import { CLIFFS } from './climb';
 import { BAG, bagBoxes } from './cover';
 import { BUNKERS, CASEMATE, FRAME, POST, SEAWALL, TRENCH } from './frame';
+import { SCREE } from './scree';
 import { FLOORS, gy, headRise, LIP, trenchX } from './ground';
 
 // ---------------------------------------------------------------------------------------------
@@ -259,6 +260,7 @@ const BOUNDS: Brush[] = [
 export const WORKS: Brush[] = [
   ...SEAWALL_BOXES,
   ...CLIFFS,
+  ...SCREE,
   ...CASEMATES,
   ...PARAPET,
   ...TOWER,

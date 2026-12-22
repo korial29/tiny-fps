@@ -57,6 +57,10 @@ const run = (x0: number, z0: number, x1: number, z1: number): WireRun[] => {
   return [...run(x0, z0, xm, zm), ...run(xm, zm, x1, z1)];
 };
 
+/** Where a flank strip starts: at the lip's furthest out over the strip's width, so that nobody walks round its end. */
+const edge = (z: number) =>
+  Math.min(...[-1, -0.5, 0, 0.5, 1].map(t => lipX(z + t * WIRE.half))) + 0.2;
+
 const [SOUTH, NORTH] = BUNKERS.map(([, z]) => z);
 /** The gap left between two strips' lines so that they meet at their edges. */
 const EDGE = WIRE.flank + WIRE.half;
@@ -66,7 +70,7 @@ export const WIRES: WireRun[] = [
     [-1, 1].flatMap(s => {
       const z = bz + s * WIRE.flank;
       return [
-        ...run(lipX(z) + 0.2, z, WIRE.back + WIRE.half, z),
+        ...run(edge(z), z, WIRE.back + WIRE.half, z),
         ...run(WIRE.back, z - s * WIRE.half, WIRE.back, bz + s * WIRE.mouth),
       ];
     }),

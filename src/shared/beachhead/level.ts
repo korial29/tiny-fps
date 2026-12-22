@@ -9,7 +9,7 @@ import type { AssaultDef, Seat } from '../assault/types';
 import type { Cove } from '../beach/cove';
 import { PALETTES } from '../gen/beach/data';
 import type { Spawn, TeamDef, WorldDef } from '../world';
-import { CLIFF } from './cliff';
+import { BAY } from './cliff';
 import { CLIMBS, JUMPS } from './climb';
 import { COVER } from './cover';
 import { BUNKERS, CASEMATE, FRAME, GULLIES, MID, POST, type Vec3 } from './frame';
@@ -47,8 +47,12 @@ const REAR: Spawn[] = Array.from({ length: 18 }, (_, k): Spawn => {
   return [x, gy(x, z), z, SEAWARD];
 });
 
-/** A point on the ledge over wall `k` of the cliffs, `out` m in from its edge in a bay. */
-const ledge = (k: number, out: number, z: number): Vec3 => [CLIFF.bay[k] + out, CLIFF.tops[k], z];
+/** A point on the ledge over wall `k` of climb `c`'s bay, `out` m in from its edge. */
+const ledge = (c: number, k: number, out: number, z: number): Vec3 => [
+  BAY.x[k] + out,
+  BAY.tops[c][k],
+  z,
+];
 /** The middle climb's tall column on its second wall: its hard way. */
 const PERCH = CLIMBS[1].columns.find(c => c.tall && c.wall === 1)!;
 /** Along z on the side climbs' ledges, between their columns. */
@@ -66,13 +70,13 @@ const RED: TeamDef = {
   base: on(FRAME.shore + 6, MID),
   spawns: BEACH_SPAWNS,
   rack: on(55.5, MID),
-  rifle: ledge(1, 3, REST),
+  rifle: ledge(0, 1, 3, REST),
   rail: [(PERCH.x0 + PERCH.x1) / 2, PERCH.top, (PERCH.z0 + PERCH.z1) / 2],
 };
 const BLUE: TeamDef = {
   base: on(166, MID),
   spawns: REAR,
-  blade: ledge(1, 3, FRAME.wide - REST),
+  blade: ledge(2, 1, 3, FRAME.wide - REST),
   rocket: on(111.75, 60),
   flak: on(133, 78),
 };
@@ -80,14 +84,14 @@ const BLUE: TeamDef = {
 const PACKS = [
   on(68, 30),
   on(68, 90),
-  ledge(2, 0.9, REST),
-  ledge(2, 0.9, FRAME.wide - REST),
+  ledge(0, 2, 0.9, REST),
+  ledge(2, 2, 0.9, FRAME.wide - REST),
   on(127, 48),
   on(127, 72),
 ];
 const AMMO = [on(48, 24), on(48, 96), on(72, 60), on(127, 60), on(136, 30), on(136, 90)];
 const CELLS = [on(30, MID), on(158, MID)];
-const VESTS = [ledge(0, 0.9, MID + 2)];
+const VESTS = [ledge(1, 0, 0.9, MID + 2)];
 
 /** The points the trees and the undergrowth keep clear of (flora.ts): spawns, racks, pickups. */
 const KEEP: number[][] = [

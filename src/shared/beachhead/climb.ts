@@ -10,7 +10,7 @@ import { STONE } from '../beach/constants';
 import { box, ghost } from '../beach/boxes';
 import { leap, type Leg, type P } from '../routes/legs';
 import type { Brush } from '../world';
-import { CLIFF, face, LIP_Y, topOf, WALLS } from './cliff';
+import { BAY, face, LIP_Y, topOf, WALLS } from './cliff';
 import { BUNKERS, FRAME, type Vec3 } from './frame';
 import { gy } from './ground';
 
@@ -19,11 +19,14 @@ const [STRIP, GRID] = [0.5, 8];
 /** Metres the lip stands over the highest ground behind it: the bots' mesh then takes its edge as rock, not as a slope. */
 const PROUD = 0.03;
 
+/** The walls, the lowest first. */
+const LEVELS = Array.from({ length: WALLS }, (_, k) => k);
+
 const snap = (v: number) => Math.round(v * GRID) / GRID;
 
 /** Where the ground behind the lip is up on the clifftop over the strip z0 to z1: the boxes run back to there. */
 const backOf = (z0: number, z1: number): number => {
-  let x = face((z0 + z1) / 2, WALLS - 1) + 7;
+  let x = face((z0 + z1) / 2, WALLS - 1) + 11;
   while ([z0, (z0 + z1) / 2, z1].every(z => gy(x - 0.25, z) > LIP_Y - 0.2)) {
     x -= 0.25;
   }
@@ -35,12 +38,12 @@ export const backAt = (z: number): number => backOf(z - 0.5, z + 0.5) + 0.4;
 
 /**
  * Whether strip `i` of wall `k` is a bound to bodies (Brush.sheer: endless to a body, its own height
- * to a bolt and to sight): the upper rock before each bunker's slit, `FRONT` m either side of its
- * middle. Nobody stands nor hangs before a gun; bots that dropped on that ledge never got off it.
+ * to a bolt and to sight): the rock over the lower ledge before each bunker's slit, `FRONT` m either side of its
+ * middle, as far as its wire. Nobody stands nor hangs before a gun; bots that dropped on that ledge never got off it.
  */
-const FRONT = 5;
+const FRONT = 8;
 const shut = (i: number, k: number): boolean =>
-  k >= WALLS - 2 && BUNKERS.some(([, bz]) => Math.abs(-4 + (i + 0.5) * STRIP - bz) < FRONT);
+  k > 0 && BUNKERS.some(([, bz]) => Math.abs(-4 + (i + 0.5) * STRIP - bz) < FRONT);
 
 /** The walls' boxes: a row a wall, each from its face into the next one's, the top one's to the clifftop's ground. */
 const ROCK: Brush[] = (() => {
@@ -48,17 +51,17 @@ const ROCK: Brush[] = (() => {
   const n = (FRAME.wide + 8) / STRIP;
   const rows = Array.from({ length: n }, (_, i) => {
     const [z0, z1] = [-4 + i * STRIP, -4 + (i + 1) * STRIP];
-    const xs = CLIFF.tops.map((_, k) => snap(face((z0 + z1) / 2, k)));
+    const xs = LEVELS.map(k => snap(face((z0 + z1) / 2, k)));
     return [...xs, backOf(z0, z1)];
   });
-  const tops = rows.map((_, i) =>
-    CLIFF.tops.map((_t, k) => snap(topOf(-4 + (i + 0.5) * STRIP, k))),
-  );
+  const tops = rows.map((_, i) => LEVELS.map(k => snap(topOf(-4 + (i + 0.5) * STRIP, k))));
   for (let k = 0; k < WALLS; k++) {
     for (let i = 0; i < n;) {
       let j = i + 1;
       while (
         j < n &&
+        // The lip follows the ground behind it: pieces of 2 m at most.
+        (k < WALLS - 1 || (j - i) * STRIP < 2) &&
         rows[j][k] === rows[i][k] &&
         rows[j][k + 1] === rows[i][k + 1] &&
         tops[j][k] === tops[i][k] &&
@@ -143,7 +146,7 @@ export interface Climb {
   /** The clifftop where it arrives. */
   top: Vec3;
   /**
-   * Its jumps the bots' mesh has no link for: over a gap. The tall columns get none: a ninja bot
+   * Its jumps from a wall's first column onto the second, for the bots' mesh. The tall columns get none: a ninja bot
    * overshoots their narrow top again and again (2026-12-22), so the bots take the easy way.
    */
   jumps: { from: Vec3; legs: Leg[] }[];
@@ -151,18 +154,18 @@ export interface Climb {
 
 const go = (x: number, z: number, y: number): Leg => ({ k: 'go', to: [x, z], y, sprint: false });
 
-const climbOf = (rungs: Rung[], z: (u: number) => number): Climb => {
+const climbOf = (rungs: Rung[], tops: number[], z: (u: number) => number): Climb => {
   const columns: Column[] = [];
   const [easy, hard]: Leg[][] = [[], []];
   const jumps: Climb['jumps'] = [];
   const jump = (l: Leg, y: number) =>
     l.k === 'leap' && jumps.push({ from: [l.at[0], y, l.at[1]], legs: [l] });
   const mid = ([p, q]: P) => z((p + q) / 2);
-  const foot: Vec3 = [CLIFF.bay[0] - 5, 0, mid(rungs[0].a)];
+  const foot: Vec3 = [BAY.x[0] - 5, 0, mid(rungs[0].a)];
   foot[1] = gy(foot[0], foot[2]);
   rungs.forEach(({ a, b, tall }, k) => {
-    const wall = CLIFF.bay[k];
-    const under = k ? CLIFF.tops[k - 1] : gy(wall - DEEP - 1, mid(a));
+    const wall = BAY.x[k];
+    const under = k ? tops[k - 1] : gy(wall - DEEP - 1, mid(a));
     const col = (p: P, down: number, t = false): Column => {
       const [z0, z1] = [z(p[0]), z(p[1])];
       const c = {
@@ -170,7 +173,7 @@ const climbOf = (rungs: Rung[], z: (u: number) => number): Climb => {
         z0: Math.min(z0, z1),
         x1: wall,
         z1: Math.max(z0, z1),
-        top: snap(CLIFF.tops[k] - down),
+        top: snap(tops[k] - down),
         wall: k,
         ...(t ? { tall: true } : {}),
       };
@@ -179,7 +182,7 @@ const climbOf = (rungs: Rung[], z: (u: number) => number): Climb => {
     };
     const [ca, cb] = [col(a, UNDER_A), col(b, UNDER_B)];
     // `on` is off the wall by more than the hands' reach of it: nearer, a jump along it runs along it.
-    const [front, on, y] = [wall - DEEP, wall - 1.5, CLIFF.tops[k]];
+    const [front, on, y] = [wall - DEEP, wall - 1.5, tops[k]];
     // Up onto the first from its ledge, along the wall onto the second, onto the next ledge.
     const s = Math.sign(mid(b) - mid(a));
     const [ea, eb] = s > 0 ? [ca.z1, cb.z0] : [ca.z0, cb.z1];
@@ -193,9 +196,9 @@ const climbOf = (rungs: Rung[], z: (u: number) => number): Climb => {
       leap([wall - 1, mid(b)], [wall + 0.9, mid(b)], y, { sprint: false }),
     ];
     easy.push(...up);
-    if (gap > 0.1) {
-      jump(up[3], ca.top);
-    }
+    // The touching pairs too: the mesh's own hop ends at the block's edge, where a bot that came
+    // close stood against it for minutes (2026-12-22).
+    jump(up[3], ca.top);
     if (tall) {
       const c = col(tall, UNDER_TALL, true);
       hard.push(
@@ -216,20 +219,51 @@ const climbOf = (rungs: Rung[], z: (u: number) => number): Climb => {
 const [SIDE_Z, MIDDLE_Z] = [7.6, 48];
 /** The three climbs, in the order of GULLIES: south, middle, north. */
 export const CLIMBS: Climb[] = [
-  climbOf(SIDE, u => SIDE_Z + u),
-  climbOf(MIDDLE, u => MIDDLE_Z + u),
-  climbOf(SIDE, u => FRAME.wide - SIDE_Z - u),
+  climbOf(SIDE, BAY.tops[0], u => SIDE_Z + u),
+  climbOf(MIDDLE, BAY.tops[1], u => MIDDLE_Z + u),
+  climbOf(SIDE, BAY.tops[2], u => FRAME.wide - SIDE_Z - u),
 ];
 
 /** Every box of the cliffs. */
 export const CLIFFS: Brush[] = [
   ...ROCK,
-  ...CLIMBS.flatMap(c =>
+  ...CLIMBS.flatMap((c, i) =>
     c.columns.map(({ x0, z0, x1, z1, top, wall }) =>
-      ghost(box(x0, wall ? CLIFF.tops[wall - 1] - 0.5 : 0, z0, x1, top, z1, STONE)),
+      ghost(box(x0, wall ? BAY.tops[i][wall - 1] - 0.5 : 0, z0, x1, top, z1, STONE)),
     ),
   ),
 ];
 
-/** The climbs' jumps the bots' mesh has no link for (WorldDef.jumps, nav/build.ts). */
-export const JUMPS = CLIMBS.flatMap(c => c.jumps);
+/** The height of the boxes of wall `k` at z. */
+const deck = (z: number, k: number) =>
+  snap(topOf(-4 + (Math.floor((z + 4) / STRIP) + 0.5) * STRIP, k));
+/**
+ * The ways off the four shoulders, 6 m under the lip, for whoever fell on one from the clifftop: a
+ * jump over the cleft beside it, toward the bay's upper ledge and the climb's last wall. x and z of
+ * each one's take-off and landing.
+ */
+const ACROSS: [P, P][] = [
+  [
+    [96.8, 26.6],
+    [100.6, 23],
+  ],
+  [
+    [95.6, 45.4],
+    [96, 49],
+  ],
+  [
+    [97.4, 74.8],
+    [100.6, 71],
+  ],
+  [
+    [97, 93.4],
+    [100.6, 97],
+  ],
+];
+export const WAYS_OFF: Climb['jumps'] = ACROSS.map(([at, to]) => ({
+  from: [at[0], deck(at[1], 2), at[1]],
+  legs: [leap(at, to, deck(to[1], 2), { sprint: false, double: 16 })],
+}));
+
+/** The jumps the bots' mesh has no link for (WorldDef.jumps, nav/build.ts): the climbs', and off the shoulders. */
+export const JUMPS = [...CLIMBS.flatMap(c => c.jumps), ...WAYS_OFF];

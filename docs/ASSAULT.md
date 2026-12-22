@@ -36,14 +36,32 @@ the land; the map is not mirrored.
 | Shallows        | 0 .. 25    | barges ground at x ≈ 18; wading, swimming deeper        |
 | Beach           | 25 .. 70   | sand rising to about 2.5 m, cover in rows, shell fire   |
 | Seawall         | 70         | a 2.2 m wall, the last cover; climbed, with gaps        |
-| Slope           | 75 .. 135  | the hill, rising to about 25 m; paths, ledges, trenches |
-| Bunkers         | ≈ 105      | two, at z ≈ 35 and z ≈ 85, about 12 m up                |
+| Cliffs, slope   | 75 .. 135  | cliffs to y 29 at x ≈ 97 .. 104, then sand and a trench |
+| Bunkers         | ≈ 105      | two on the clifftop, z ≈ 36 and 84, floors at y 30      |
 | Summit          | 135 .. 150 | a plateau and the command post, the final zone          |
 | Defenders' rear | 150 .. 175 | spawns behind the crest, out of sight of the beach      |
 
 Width along z: 0 .. 120, closed by headlands (rocks) at both ends. The slope's walkable angle,
 the paths' steps and the climbs are checked against the real physics by the `level-designer`
 (rules: [level design rules](PLAN.md#level-design-rules-every-map)).
+
+## The cliffs (the user, 2026-12-22)
+
+"Put the bunkers much higher, on cliffs, with a platforming game on the cliff's rocks to climb up to
+the summit". They replace the blockout's hill, gullies and spurs below (`src/shared/beachhead/cliff.ts`,
+`climb.ts`; the beach up to x 72 did not move).
+
+- Four walls of rock, their tops at y 10.9, 17, 23 and 29, boxes in the physics: a body walks up any
+  slope of the relief, so its steep part hides inside them. Bunker floors at y 30, the summit at 37.5.
+- Three climbs in bays facing the seawall's gaps. The easy way takes three moves a wall (a jump, a
+  jump, a pull up); the hard one, on the upper three walls, a double jump onto a tall column and a
+  pull up. Each wall's top is a ledge out of both guns' sight, and a slip lands on it. The bots take
+  the easy way only. A move rises 1.6 m at most or 2.1 m at least: between the two the hands find no hold.
+- From there each gun reaches the beach from the shore to x ≈ 38 .. 48: its 25° of pitch and its sill
+  leave the last rows of cover, the seawall and the cliffs' foot out of its fire.
+- Wire (`wires.ts`), 4 m wide: along both flanks of each bunker and across its back but for a mouth
+  on the passage's line, and across the clifftop by each climb. `climb.test.ts` checks a way in 2 m wide.
+- One rack of each weapon on the whole map, each on one team's `TeamDef`. 18 rear seats.
 
 ## The blockout (approved by the user, 2026-12-19)
 

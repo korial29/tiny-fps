@@ -133,6 +133,12 @@ describe('the cliffs', () => {
 });
 
 describe('the barbed wire', () => {
+  it('lies on the clifftop, never down the face where it would catch a climber on a ledge', () => {
+    for (const { a, b } of A.wires!) {
+      expect(Math.min(a[1], b[1])).toBeGreaterThanOrEqual(LIP_Y);
+    }
+  });
+
   /** Metres between two points of the search, and what a way 2 m wide keeps off the wire. */
   const [GRID, HALF] = [0.5, 1];
   /** The floor there: the rock's lip, then the clifftop's ground. */

@@ -103,18 +103,22 @@ const DEEP = 2.6;
  * the hands find no hold, for the hanging feet (HANG_H, 2 m) would be in the rock jumped from.
  */
 const [UNDER_B, UNDER_A, UNDER_TALL] = [2.25, 3.75, 2.625];
-/** The side climbs, along z from their bay's outer end; the north one is its mirror image. */
+/**
+ * The third wall's easy pair touches: over a gap that high the bots missed the jump and went from
+ * climb to climb for minutes (2026-12-22). The side climbs, along z from their bay's outer end; the
+ * north one is its mirror image.
+ */
 const SIDE: Rung[] = [
   { a: [1, 4], b: [6, 8.6] },
   { a: [12.6, 15.2], b: [10, 12.6], tall: [4.6, 7.4] },
-  { a: [0.6, 3.4], b: [5.4, 8], tall: [11.4, 14.2] },
+  { a: [0.6, 3.4], b: [3.4, 6], tall: [11.4, 14.2] },
   { a: [10.2, 12.8], b: [7.6, 10.2], tall: [1.8, 4.6] },
 ];
 /** The middle one. */
 const MIDDLE: Rung[] = [
   { a: [7, 9.6], b: [9.6, 12.2] },
   { a: [18.4, 21.2], b: [13.6, 16.4], tall: [7, 9.8] },
-  { a: [3.4, 6.2], b: [8.2, 10.8], tall: [15.4, 18.2] },
+  { a: [3.4, 6.2], b: [6.2, 8.8], tall: [15.4, 18.2] },
   { a: [15.6, 18.2], b: [13, 15.6], tall: [5.6, 8.4] },
 ];
 
@@ -127,7 +131,10 @@ export interface Climb {
   hard: Leg[];
   /** The clifftop where it arrives. */
   top: Vec3;
-  /** Its jumps the bots' mesh has no link for: over a gap, and up a tall column. */
+  /**
+   * Its jumps the bots' mesh has no link for: over a gap. The tall columns get none: a ninja bot
+   * overshoots their narrow top again and again (2026-12-22), so the bots take the easy way.
+   */
   jumps: { from: Vec3; legs: Leg[] }[];
 }
 
@@ -186,7 +193,6 @@ const climbOf = (rungs: Rung[], z: (u: number) => number): Climb => {
         go(on, mid(tall), c.top),
         leap([wall - 1, mid(tall)], [wall + 0.9, mid(tall)], y, { sprint: false }),
       );
-      jump(hard[hard.length - 3], under);
     } else {
       hard.push(...up);
     }

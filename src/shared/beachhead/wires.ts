@@ -7,7 +7,7 @@
 // middle one does, two strips from either bunker's wire overlap, a lane to walk between them. No
 // DOM, no Node API.
 import type { WireRun } from '../assault/types';
-import { lipX } from './cliff';
+import { LIP_Y, lipX } from './cliff';
 import { BUNKERS, FRAME, type Vec3 } from './frame';
 import { gy } from './ground';
 
@@ -22,7 +22,7 @@ export const WIRE = {
   flank: 10,
   back: 115,
   mouth: 3.7,
-  side: { x: 108.5, z: 21 },
+  side: { x: 108.5, z: 18 },
   middle: [
     { x: 108.5, z: 64 },
     { x: 115, z: 56 },
@@ -32,17 +32,20 @@ export const WIRE = {
 /** Metres the ground may leave a run's line by before the run is split there: the wire lies on it. */
 const BEND = 0.3;
 
+/** The floor the wire lies on: the rock's lip where the relief under it still climbs inside the cliff. */
+const floor = (x: number, z: number) => Math.max(LIP_Y, gy(x, z));
+
 /** A strip from (x0, z0) to (x1, z1), split where the ground bends off the line between its ends. */
 const run = (x0: number, z0: number, x1: number, z1: number): WireRun[] => {
   const [a, b]: Vec3[] = [
-    [x0, gy(x0, z0), z0],
-    [x1, gy(x1, z1), z1],
+    [x0, floor(x0, z0), z0],
+    [x1, floor(x1, z1), z1],
   ];
   const n = Math.ceil(Math.abs(x1 - x0) + Math.abs(z1 - z0));
   let [worst, at] = [BEND, 0];
   for (let k = 1; k < n; k++) {
     const t = k / n;
-    const d = Math.abs(gy(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t) - a[1] - (b[1] - a[1]) * t);
+    const d = Math.abs(floor(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t) - a[1] - (b[1] - a[1]) * t);
     if (d > worst) {
       [worst, at] = [d, t];
     }

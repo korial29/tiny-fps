@@ -45,10 +45,11 @@ export const JOLT_TURN = 30;
 /**
  * The gun arm's pole at the hip, by the gun's kind (kindOf()): how far it goes back along the gun
  * and down, from the default's out and down (1). The flak shotgun's elbow rides higher over its
- * stock and the rocket launcher's goes behind its grip, so the right wrist bends within a man's
- * range instead of 50 degrees toward the little finger or the thumb.
+ * stock, so the right wrist bends within a man's range instead of 50 degrees toward the little
+ * finger or the thumb. The rocket launcher left the hip for the shoulder (the user, 2026-12-22):
+ * its elbow follows ROCKET_SHOULDER.elbow instead.
  */
-export const HIP_POLE: Record<number, [number, number]> = { 4: [0, 0.4], 5: [2, 1] };
+export const HIP_POLE: Record<number, [number, number]> = { 4: [0, 0.4] };
 
 /**
  * How far the gun shoulder draws back (radians, about the upright) where no turn of the elbow keeps

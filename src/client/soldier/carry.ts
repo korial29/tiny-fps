@@ -43,14 +43,14 @@ import {
   HIP_SWAY,
   HIP_KICK,
   HIP_OPEN,
-  ROCKET_HIP,
   FLAK_PAD,
   TIPPED,
   BLADED,
   LEAN,
   BENT,
   HIP_REACH,
-  ROCKET_REACH,
+  ROCKET_LIFE,
+  ROCKET_SHOULDER,
   ROCKET_TILT,
   FORE_TILT,
   FORE_POLE,
@@ -70,6 +70,7 @@ import {
 } from './data/carry';
 import { keyed } from '../body/keyed';
 import { kit } from '../classes/kit';
+import { alive, kicked, rested, sighted, wander } from './shoulder';
 export { POCKET, HIP_OPEN } from './data/carry';
 
 export { ease };
@@ -100,7 +101,8 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   const low = lowered(r);
   const [side, top, look] = basis(p.yaw, p.pitch);
   const [x, u, f] = basis(p.yaw, 0);
-  const [round, up] = muzzle(r, LOW);
+  // The rocket launcher's sprint carry tips its nose less, over the shoulder (ROCKET_SHOULDER.low).
+  const [round, up] = muzzle(r, kind == 5 ? ROCKET_SHOULDER.low : LOW);
   const d = basis(p.yaw + round, up)[2];
   const way = unit([0, 1, 2].map(i => look[i] + (d[i] - look[i]) * low) as Vec3);
   const riding = p.mode == MODE.RIDE;
@@ -110,13 +112,17 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   const strain = strainOf(zap, r.zapHeld ?? 0, (p.heat ?? 0) / HEAT_MAX);
   tremor(r.t, strain, FIGHT);
   const pulse = zap ? Math.max(0, Math.sin(r.t * TAU * ZAP_HZ)) ** PULSE_SHARP : 0;
-  const bow = (riding ? 0 : LEAN * Math.asin(way[1])) + (zap ? BRACE.lean : 0);
+  // The rocket launcher on the shoulder: the trunk leans into it (ROCKET_SHOULDER.lean).
+  const bow =
+    (riding ? 0 : LEAN * Math.asin(way[1])) +
+    (zap ? BRACE.lean : 0) -
+    (kind == 5 && !riding ? 2 * ROCKET_SHOULDER.lean : 0);
   const lean = axis(x, bow / 2);
-  // The rocket launcher at the hip goes with the trunk's lean, so that both hands stay on it.
-  const hung = axis(x, kind == 5 ? bow : 0);
   const ahead = far(p);
   // The left elbow under the gun: under a handguard further back and less out (FORE_POLE).
-  const [px, pu, pf] = kind == 3 || kind == 4 ? FORE_POLE : [0.4, 1, 0.2];
+  // Under the rocket launcher it goes out a little, off the chest (ROCKET_SHOULDER.fore).
+  const [px, pu, pf] =
+    kind == 3 || kind == 4 ? FORE_POLE : kind == 5 ? ROCKET_SHOULDER.fore : [0.4, 1, 0.2];
   // Standing ready it is in under the gun and back (GUN_READY.pole), the muzzle down.
   const tight = kind < 4 ? tightness(r) : 0;
   const [qx, , qf] = GUN_READY.pole;
@@ -127,6 +133,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     kind == 3 && r.look?.role !== ROLE.HUNTER && r.look?.role !== ROLE.NINJA ? swapOf(p) : -1;
   const beats = swap < 0 ? undefined : keyed(CRADLE_KEYS, swap);
   const pocket = kind == 3 ? RIFLE_POCKET : POCKET;
+  const elb = ROCKET_SHOULDER.elbow;
+  // Under the rocket launcher the body lives on (alive()).
+  const life = kind == 5 ? alive(r) : undefined;
   /** The trunk turned by `turned`, the gun shouldered in the right hand; the left hand's place on it, and how far its wrist is from its shoulder. */
   const hold = (turned: number, beat?: number[]) => {
     const pose = { ...from, rot: from.rot.slice() };
@@ -140,6 +149,15 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
         mul(mul(lean, axis([0, 1, 0], -k * turned)), mul(up, pose.rot[j])),
       );
     }
+    // Under the rocket launcher the right shoulder and the chest live on (alive()).
+    if (life) {
+      pose.rot[J.CLAVICLE_R] = mul(pose.rot[J.CLAVICLE_R], axis([0, 0, 1], life.shrug));
+      pose.rot[J.CHEST] = mul(pose.rot[J.CHEST], axis([0, 1, 0], life.twist));
+      pose.rot[J.SPINE] = mul(
+        pose.rot[J.SPINE],
+        mul(axis([1, 0, 0], life.bend[0]), axis([0, 0, 1], life.bend[1])),
+      );
+    }
     let s = solve(pose);
     pose.rot[J.NECK] = mul(inv(s.rot[J.CHEST]), s0.rot[J.NECK]);
     const spine = turn(s.rot[J.CHEST], [0, 1, 0]);
@@ -148,9 +166,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     // tucked by the right hip under the forearm, its barrels level ahead, on the shot as it fires.
     // It swings with the stride (the user, 2026-12-01: the walk was stiff): ahead and back with
     // the right leg, up at each footfall's push, and its barrels sway across, more at speed.
-    // So is the rocket launcher, its body over the forearm.
-    const hip = kind >= 4;
-    const hipAt = kind == 5 ? ROCKET_HIP : HIP;
+    // The rocket launcher rests on the right shoulder instead (shoulder.ts).
+    const hip = kind == 4;
+    const hipAt = HIP;
     const stride = hip ? Math.min(Math.hypot(p.vx, p.vz) / RUN_SPEED, 1.4) * (1 - r.aim) : 0;
     const [sw, bob] = [Math.sin(TAU * r.gait.phase), Math.cos(2 * TAU * r.gait.phase)];
     // A shot throws it back and its muzzle up, and it comes back in a quarter of a second.
@@ -170,28 +188,23 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     const butt = hip
       ? add(
           s.pos[J.PELVIS],
-          turn(
-            hung,
-            [0, 1, 2].map(i => x[i] * swing[0] + u[i] * swing[1] + f[i] * swing[2]) as Vec3,
-          ),
+          [0, 1, 2].map(i => x[i] * swing[0] + u[i] * swing[1] + f[i] * swing[2]) as Vec3,
         )
-      : add(
-          s.pos[J.ARM_R],
-          turn(s.rot[J.CHEST], [
-            pocket[0] + FIGHT[0],
-            pocket[1] + FIGHT[1],
-            pocket[2] - TIPPED * tipped,
-          ]),
-        );
-    // The flak shotgun's barrels stay level; the rocket launcher follows the look up and down.
-    const ahead30 = kind == 5 ? look : f;
+      : kind == 5
+        ? rested(s, r, x, u, f)
+        : add(
+            s.pos[J.ARM_R],
+            turn(s.rot[J.CHEST], [
+              pocket[0] + FIGHT[0],
+              pocket[1] + FIGHT[1],
+              pocket[2] - TIPPED * tipped,
+            ]),
+          );
+    // The flak shotgun's barrels stay level.
     const level = hip
       ? ([0, 1, 2].map(
           i =>
-            butt[i] +
-            30 * ahead30[i] +
-            HIP_SWAY[3] * 30 * sw * stride * x[i] -
-            30 * 0.06 * stride * u[i],
+            butt[i] + 30 * f[i] + HIP_SWAY[3] * 30 * sw * stride * x[i] - 30 * 0.06 * stride * u[i],
         ) as Vec3)
       : ahead;
     const to = [0, 1, 2].map(
@@ -205,6 +218,27 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       [0, 1, 2].forEach(i => (to[i] += far * (side[i] * FIGHT[2] + top[i] * up)));
     }
     let [right, above] = [side, top];
+    if (kind == 5) {
+      // A volley rocks the launcher back on the shoulder, its nose up; held up, the aim wanders.
+      const [back, rise, aside] = kicked(r);
+      const [wx, wy, roll] = wander(r);
+      const far = Math.hypot(...sub(to, butt));
+      // Walking, the nose swings with the gait.s chest (before the hold turns it) a share
+      // (ROCKET_LIFE.follow); aiming, it stays on the aim.
+      const chest = turn(s0.rot[J.CHEST], [0, 0, -1]);
+      const swung = ROCKET_LIFE.follow * (1 - r.aim) * dot(chest, x);
+      [0, 1, 2].forEach(i => {
+        butt[i] -= back * f[i];
+        to[i] += far * (x[i] * (aside + wx + swung) + u[i] * (rise + wy));
+      });
+      // Canted on the shoulder, its top a little toward the head (ROCKET_SHOULDER.cant).
+      const cant = ROCKET_SHOULDER.cant + roll;
+      const [c, n] = [Math.cos(cant), Math.sin(cant)];
+      [right, above] = [
+        [0, 1, 2].map(i => side[i] * c + top[i] * n) as Vec3,
+        [0, 1, 2].map(i => top[i] * c - side[i] * n) as Vec3,
+      ];
+    }
     // The rifle's elbow, as a way from the arm's line: beside the stock in the aim, under it in the cradle.
     let tuck = tight ? mix(RIFLE_ELBOW, elbowed(r), tight) : RIFLE_ELBOW;
     if (beat) {
@@ -236,8 +270,8 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       [0, 1, 2].forEach(i => (to[i] += far * (u[i] * lift + x[i] * HIP_OPEN.right * open)));
     }
     const [at, ax] = hip
-      ? shouldered(butt, to, x, u, kind, kind == 5 ? [0, 0, 0] : FLAK_PAD)
-      : shouldered(butt, to, right, above, kind);
+      ? shouldered(butt, to, x, u, kind, FLAK_PAD)
+      : shouldered(butt, to, right, above, kind, kind == 5 ? ROCKET_SHOULDER.rest : undefined);
     const q = lifted(
       pose,
       s,
@@ -245,17 +279,33 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       1,
       kind,
       false,
-      // The rail gun's goes to the ready's too, and only then.
-      kind == 3 || (kind == 2 && tight > 0)
+      // The rail gun's goes to the ready's too, and only then; the rocket launcher's down under it.
+      kind == 5
         ? [
-            unit([0, 1, 2].map(i => x[i] * tuck[0] + u[i] * tuck[1] + f[i] * tuck[2]) as Vec3),
-            kind == 3 ? 1 : tight,
+            unit(
+              [0, 1, 2].map(
+                i =>
+                  x[i] * (elb[0] + life!.right[0]) +
+                  u[i] * elb[1] +
+                  f[i] * (elb[2] + life!.right[1]),
+              ) as Vec3,
+            ),
+            1,
           ]
-        : undefined,
+        : kind == 3 || (kind == 2 && tight > 0)
+          ? [
+              unit([0, 1, 2].map(i => x[i] * tuck[0] + u[i] * tuck[1] + f[i] * tuck[2]) as Vec3),
+              kind == 3 ? 1 : tight,
+            ]
+          : undefined,
     );
     s = solve(q);
     // The flak shotgun's fore-end tips down with the barrels as it is broken open.
-    const [fore, g, up] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R], kind, swapOf(p));
+    const [held, g, up] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R], kind, swapOf(p));
+    // On the shoulder the left hand shifts along the front grip as he goes (shoulder.ts alive().slide).
+    const fore = life
+      ? add(held, unit(sub(held, s.pos[J.HAND_R])).map(v => v * life.slide) as Vec3)
+      : held;
     // The rail gun's front grip, as thin as its rear one, in the same open hold.
     const [len, palm] = kind == 4 ? FLAK_HOLD : up ? RIFLE_HOLD : LONG_HOLD;
     const sh = s.pos[J.ARM_L];
@@ -277,7 +327,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       J.ARM_L,
       fore,
       g,
-      pole,
+      life
+        ? ([0, 1, 2].map(i => pole[i] + x[i] * life.left[0] + f[i] * life.left[1]) as Vec3)
+        : pole,
       up ?? (near.map((v, i) => v - 0.3 * over[i]) as Vec3),
       [len, palm],
       kind == 5 ? ROCKET_TILT : slant ? [Math.sin(slant), Math.cos(slant)] : undefined,
@@ -297,11 +349,13 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   // The least turn that bends the left arm enough, by the secant. Seated, the trunk is square
   // to the seat unless the arm needs it.
   // At the hip the trunk turns only as far as the left arm needs: no rifleman's bladed stance.
-  const least = riding || kind >= 4 ? 0 : BLADED[0];
+  // On the shoulder it turns by ROCKET_SHOULDER.turn and its drift (a weight shift), the left arm
+  // reaching as it may: solved each frame, the turn swung the trunk and both arms with each breath.
+  const least = riding ? 0 : life ? ROCKET_SHOULDER.turn + life.yaw : kind >= 4 ? 0 : BLADED[0];
   let [t0, h0] = [0, hold(least)];
   let [t, h] = [least, h0];
   // At the hip the left arm goes out nearly straight to the fore-end, the trunk square.
-  const bent = kind == 4 ? HIP_REACH : kind == 5 ? ROCKET_REACH : BENT;
+  const bent = kind == 4 ? HIP_REACH : kind == 5 ? ROCKET_SHOULDER.reach : BENT;
   for (let i = 0; i < 4 && (i ? Math.abs(h.far - bent) > 2e-3 : h.far > bent); i++) {
     const slope = i ? (h.far - h0.far) / (t - t0 || 1) : -0.3;
     [t0, h0] = [t, h];
@@ -310,11 +364,16 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   }
   // Staggering from a bump the left hand lets go of the grip (stance.ts): the trunk does not turn for it.
   const free = Math.min(1, balanceOf(r.gait.stagger));
-  return beats
+  const posed = beats
     ? hold((t * (1 - CRADLE.square * beats[0]) + beats[2]) * (1 - free), beats).q
     : free > 0
       ? hold(t * (1 - free)).q
       : h.q;
+  // The head laid into the rocket launcher's sight.
+  if (kind == 5) {
+    sighted(posed, r);
+  }
+  return posed;
 };
 
 /** How much of the run's pump the Hunter's guard gives way to at `speed`, 0 walking to 1 running. */

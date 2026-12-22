@@ -42,6 +42,7 @@ import reload from './reload.mjs';
 import reloadRifle from './reload-rifle.mjs';
 import reloadHunter from './reload-hunter.mjs';
 import rifle from './rifle.mjs';
+import rocket from './rocket.mjs';
 import rts from './rts.mjs';
 import rtsDrop, { rtsDropFlight } from './rts-drop.mjs';
 import rtsGen from './rts-gen.mjs';
@@ -139,6 +140,7 @@ export const TARGETS = {
   clawhit,
   slashhit,
   rifle,
+  rocket,
   reload,
   'reload-rifle': reloadRifle,
   'reload-hunter': reloadHunter,

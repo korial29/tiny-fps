@@ -342,7 +342,10 @@ const LAZY = {
   // (seraph/drawn.ts and the stroke kit, drawn/stroke.ts, baked at load, and their GLSL; 35,898 B
   // measured locally over 33,362 B on master, room left for CI's 300 B; raised under 3 KB without
   // asking, the user's rule of 2026-12-10, 2026-12-19). Before 33,792 B.
-  seraphfall: 36_352,
+  // 37,888 B: +1,548 B as what it shares with the tactics' open map (seraph/look.ts, remains.ts, chain.ts)
+  // went to chunks of their own (37,462 B measured locally over 35,914 B, room left for CI's 300 B;
+  // raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-22). Before 36,352 B.
+  seraphfall: 37_888,
   // The classes' models (classes/classes.ts, loaded by classes/kit.ts right after the menu's first
   // picture): the ninja's, the xeno's and the Hunter's pieces built once, and the code that
   // poses them each frame (the user, 2026-12-07).

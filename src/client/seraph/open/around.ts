@@ -12,7 +12,6 @@ import { heaven } from '../chain';
 import { ring } from '../halo';
 import { noise, soften, tone } from '../mesh';
 import { bodies } from '../remains';
-import { RISE } from '../../../shared/seraph/route';
 import { CHAIN, CRATER, LAKE } from './data';
 
 /** The lake, under the map and past it to the crater's wall. */
@@ -75,11 +74,11 @@ export const around = (o: number[], w: number, l: number) => {
   ]);
   const from = o.length;
   // Out by the crater and leaning away from the map: nearer, their shadow crossed the courts.
-  const { at, lean } = CHAIN;
+  const { at, lean, rise } = CHAIN;
   const chain: Vec3 = [-at, LAVA + 1, l * 0.1];
-  const top: Vec3 = [-at - lean[0], RISE, l * 0.1 - lean[1]];
-  heaven(o, chain, top, RISE);
-  heaven(o, turn(chain), turn(top), RISE);
+  const top: Vec3 = [-at - lean[0], rise, l * 0.1 - lean[1]];
+  heaven(o, chain, top, rise);
+  heaven(o, turn(chain), turn(top), rise);
   cast(o, from, IRONY);
   ring(o, [w + 34, LAVA + 4, l * 0.62], 17, [-0.5, 0.8, 0.25], [2.5, 3.4]);
 };

@@ -3,7 +3,9 @@
 // broken columns, an outcrop of basalt, a balustrade, a tomb, fallen blocks, a font of embers. Each is
 // built along x in its own metres, then set down on its footprint. And the choir screens behind
 // the flags, in the teams' colours.
+import { STACK } from '../../../shared/gen/open/types';
 import type { Clump } from '../../../shared/gen/open/types';
+import { GROUND, LAVA } from '../../../shared/gen/open/seraph/data';
 import { COLUMN, CROWN, PLINTH, SHAFTS, shaftAt } from '../../../shared/gen/open/seraph/clumps';
 import { GILT, STRIDE } from '../../mesh';
 import type { Vec3 } from '../../mesh';
@@ -12,7 +14,7 @@ import { blend } from '../../shape/vec';
 import { GOLD } from '../constants';
 import { basalt, BLOCKY, cast, MOLTEN, STONY } from '../matter';
 import { put, rnd, tone } from '../mesh';
-import { COPING, CRAG, GLASS, IRON, PARAPET, SHADE, SLATE, WALL } from './data';
+import { COPING, CRAG, GLASS, IRON, PARAPET, SHADE, SLATE, STACKS, WALL } from './data';
 import { cut, lancet, panel, taper } from './kit';
 
 type Build = (o: number[], L: number, D: number, id: number) => void;
@@ -51,6 +53,47 @@ const window = (
   }
 };
 
+/**
+ * Basalt's own columns, six-sided, broken off each at its height, over L by D: `r` their radius,
+ * `foot` where they start, `high` the least and most height at a place.
+ */
+const pipes = (
+  o: number[],
+  L: number,
+  D: number,
+  id: number,
+  r: number,
+  foot: number,
+  high: (x: number, z: number) => number[],
+) => {
+  const [dx, dz] = [r * 1.5, r * Math.sqrt(3)];
+  for (let i = 0; r + i * dx <= L - r * 0.9; i++) {
+    for (let j = 0; r + (j + (i % 2) / 2) * dz <= D - r * 0.8; j++) {
+      const [x, z] = [r + i * dx, r + (j + (i % 2) / 2) * dz];
+      const [lo, hi] = high(x, z);
+      const h = lo + (hi - lo) * rnd(id + i * 13, j + 3);
+      const at = (k: number, y: number, s = 1): Vec3 => {
+        const a = (k / 6) * 2 * Math.PI;
+        return [x + Math.cos(a) * r * s, y, z + Math.sin(a) * r * s];
+      };
+      const rgb = own(CRAG.rgb, id + i, j);
+      // A slant to its break, its own.
+      const lean = 0.5 * (rnd(id + i, j + 9) - 0.5);
+      const top = (k: number) => at(k, h + lean * Math.cos((k / 6) * 2 * Math.PI), 0.93);
+      for (let k = 0; k < 6; k++) {
+        const a = ((k + 0.5) / 6) * 2 * Math.PI;
+        const f = [at(k, foot), at(k + 1, foot), top(k + 1), top(k)];
+        for (const m of [0, 1, 2, 0, 2, 3]) {
+          put(o, [f[m], [Math.cos(a), 0, Math.sin(a)], tone(rgb, m > 1 ? 1 : 0.8)]);
+        }
+        for (const q of [[x, h, z] as Vec3, top(k), top(k + 1)]) {
+          put(o, [q, [0, 1, 0], tone(rgb, 1.5)]);
+        }
+      }
+    }
+  }
+};
+
 const BUILD: Record<string, Build> = {
   wall: (o, L, D, id) => {
     const [z0, z1] = [0.25, D - 0.25];
@@ -59,7 +102,7 @@ const BUILD: Record<string, Build> = {
       const n = Math.max(2, Math.round(((b - a) * L) / 0.9));
       for (let i = 0; i < n; i++) {
         const [x0, x1] = [i, i + 1].map(k => (a + ((b - a) * k) / n) * L);
-        const top = h - 0.5 * Math.floor(1.7 * rnd(id + i, Math.round(10 * a)));
+        const top = h - 0.35 * Math.floor(1.7 * rnd(id + i, Math.round(10 * a)));
         cut(o, [x0, 0, z0], [x1, top, z1], own(PARAPET, id + i, 3), STONY, 0.07, BLOCKY);
       }
     }
@@ -197,38 +240,26 @@ const BUILD: Record<string, Build> = {
   },
 
   crag: (o, L, D, id) => {
-    // Basalt's own columns, six-sided, broken off at their heights: tall in the middle of each box's
-    // place, stubs round it, their feet still hot.
+    // Its feet still hot.
     const from = o.length;
-    const r = CRAG.r;
-    const [dx, dz] = [r * 1.5, r * Math.sqrt(3)];
-    for (let i = 0; r + i * dx <= L - r * 0.9; i++) {
-      for (let j = 0; r + (j + (i % 2) / 2) * dz <= D - r * 0.8; j++) {
-        const [x, z] = [r + i * dx, r + (j + (i % 2) / 2) * dz];
-        const tall = x > 1 && x < L - 2 && z > 0.8 && z < D - 0.8;
-        const [lo, hi] = tall ? CRAG.tall : x > 0.9 && x < L - 0.9 ? CRAG.mid : CRAG.low;
-        const h = lo + (hi - lo) * rnd(id + i * 13, j + 3);
-        const at = (k: number, y: number, s = 1): Vec3 => {
-          const a = (k / 6) * 2 * Math.PI;
-          return [x + Math.cos(a) * r * s, y, z + Math.sin(a) * r * s];
-        };
-        const rgb = own(CRAG.rgb, id + i, j);
-        // A slant to its break, its own.
-        const lean = 0.5 * (rnd(id + i, j + 9) - 0.5);
-        const top = (k: number) => at(k, h + lean * Math.cos((k / 6) * 2 * Math.PI), 0.93);
-        for (let k = 0; k < 6; k++) {
-          const a = ((k + 0.5) / 6) * 2 * Math.PI;
-          const f = [at(k, 0), at(k + 1, 0), top(k + 1), top(k)];
-          for (const m of [0, 1, 2, 0, 2, 3]) {
-            put(o, [f[m], [Math.cos(a), 0, Math.sin(a)], tone(rgb, m > 1 ? 1 : 0.8)]);
-          }
-          for (const q of [[x, h, z] as Vec3, top(k), top(k + 1)]) {
-            put(o, [q, [0, 1, 0], tone(rgb, 1.5)]);
-          }
-        }
-      }
-    }
+    pipes(o, L, D, id, CRAG.r, 0, (x, z) =>
+      x > 1 && x < L - 2 && z > 0.8 && z < D - 0.8
+        ? CRAG.tall
+        : x > 0.9 && x < L - 0.9
+          ? CRAG.mid
+          : CRAG.low,
+    );
     cast(o, from, p => basalt(0.62 - 0.22 * p[1]));
+  },
+
+  // Out of the lava, red-hot where it stands in it.
+  [STACK]: (o, L, D, id) => {
+    const from = o.length;
+    const foot = LAVA - GROUND;
+    pipes(o, L, D, id, STACKS.r, foot, (x, z) =>
+      x > 1.6 && x < L - 1.6 && z > 1.6 && z < D - 1.6 ? STACKS.tall : STACKS.low,
+    );
+    cast(o, from, p => basalt(0.8 - 0.07 * (p[1] - foot)));
   },
 
   balustrade: (o, L, D, id) => {

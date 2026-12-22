@@ -17,7 +17,7 @@ export const FLAGS = [
   { long: 4, wide: 4, stray: 0.1, joint: 0.7, old: 0.2 },
   { long: 3, wide: 2.5, stray: 0.14, joint: 0.62, old: 0.2 },
   { long: 3, wide: 2, stray: 0.14, joint: 0.5, old: 0.2 },
-  { long: 5, wide: 5, stray: 0.25, joint: 0, old: 1 },
+  { long: 5, wide: 5, stray: 0, joint: 0, old: 1 },
 ];
 /** A joint's width. */
 export const JOINT = 0.09;
@@ -84,6 +84,8 @@ export const CRAG = {
   low: [0.6, 1.4],
   rgb: [0.17, 0.15, 0.15],
 };
+/** The stacks that stand in the lava between the isles: the same columns, thicker, their heights over the floor. */
+export const STACKS = { r: 0.95, tall: [3.3, 5.2], low: [2.4, 3.3] };
 export const SLATE: Vec3 = [0.16, 0.17, 0.21];
 
 // --- around.ts ---
@@ -91,5 +93,5 @@ export const SLATE: Vec3 = [0.16, 0.17, 0.21];
 /** The lake: how far past the map it runs, its tone; the crater's rim round it: its foot's distance past the map, its peaks' least and most, its points round. */
 export const LAKE = { past: 150, tone: 0.5 };
 export const CRATER = { from: 62, wide: 95, low: 10, high: 46, round: 72, rings: 7 };
-/** Heaven's chains: how far off the map's side, how far their tops lean out and along. */
-export const CHAIN = { at: 70, lean: [70, 30] };
+/** Heaven's chains: how far off the map's side, how far their tops lean out and along, how high those are: past the clouds, no end seen. */
+export const CHAIN = { at: 70, lean: [170, 70], rise: 300 };

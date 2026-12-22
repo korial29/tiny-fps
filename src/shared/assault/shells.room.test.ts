@@ -138,6 +138,19 @@ describe('the landing: shell fire', () => {
     expect(spots).toBeGreaterThan(9_900);
   });
 
+  it('keeps off the hollows of the ground too (AssaultDef.hollows)', () => {
+    const hollows = [
+      [0, 0, 3],
+      [-20, 30, 2],
+    ] as const;
+    const near = (def: typeof LANDING) =>
+      Array.from({ length: 2000 }, (_, k) => drawShell(def, [], [], 1, 0, 1, k, 0)).filter(s =>
+        hollows.some(([x, z, r]) => Math.hypot(s.x - x, s.z - z) < r + SHELL_COVER),
+      ).length;
+    expect(near(LANDING)).toBeGreaterThan(20);
+    expect(near({ ...LANDING, hollows })).toBe(0);
+  });
+
   it('leaves a runner tight against his cover, with no armour, on his feet', () => {
     expect(shellHp(SHELL_COVER - PLAYER_R)).toBeLessThan(HP_MAX);
   });

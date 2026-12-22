@@ -174,7 +174,8 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   a brush that stands in the band and rises 0.6 m or more (barriers, wedges, rocks, the seawall:
   `coverBoxes()`, once a world) is drawn again. 28 % of the band is left, and under 0.1 % of the
   shells are skipped. A runner tight against his cover loses 7 of his 8 health at most. The shell
-  holes in the sand are hollows of the relief, with no brush: a shell may still fall there.
+  holes in the sand have no brush: the map gives them (`AssaultDef.hollows`), kept off by 4.1 m past
+  their rim.
 - Pace: a shell every 3 to 4 s. The fire stops when a bunker falls (the attack's reward).
 - Effects: a sand spray, a camera shake, a ringing in the ears near a hit. Craters stay drawn
   for the round, not as relief (no change to the physics).

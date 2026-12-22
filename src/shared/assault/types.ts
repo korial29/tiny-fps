@@ -65,6 +65,12 @@ export interface AssaultDef {
   gullies: Vec3[];
   /** The band the shells fall in, x0, z0, x1, z1: the beach and the slope's foot. */
   shells: [x0: number, z0: number, x1: number, z1: number];
+  /**
+   * The hollows of the ground a runner shelters in, x, z and radius: the shell holes in the sand (the
+   * user, 2026-12-22: no random shell falls where there is cover). They have no brush, so the shells'
+   * draw takes them from here (shells.ts). Absent: none.
+   */
+  hollows?: readonly (readonly [x: number, z: number, r: number])[];
   /** The barbed wire round the bunkers. Absent: none. */
   wires?: readonly WireRun[];
 }

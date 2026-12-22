@@ -49,7 +49,7 @@ const covers = new WeakMap<World, Cover[]>();
 /**
  * The covers a shell keeps SHELL_COVER off: the world's brushes within that of the band that stand on
  * the ground (the relief, else the floor under them) and rise SHELL_COVER_H over it. A hollow of the
- * relief has no brush: it is none. Worked out once a world.
+ * relief has no brush: AssaultDef.hollows gives those. Worked out once a world.
  */
 export const coverBoxes = (w: World, def: AssaultDef): Cover[] => {
   let all = covers.get(w);
@@ -81,7 +81,7 @@ export const cm = (v: number): number => Math.round(v * 100) / 100;
 /**
  * The `k`-th shell of a round after the hit at the round's tick `after` (0 for the first): its gap
  * of SHELL_GAP seconds and its spot in AssaultDef.shells, SHELL_CLEAR off `keep` and SHELL_COVER
- * off `cover` (coverBoxes()), from `seed`, the match `game` (Assault.game) and the `round`. Its y is the room's (the ground under it). `spot`
+ * off `cover` (coverBoxes()) and the def's hollows, from `seed`, the match `game` (Assault.game) and the `round`. Its y is the room's (the ground under it). `spot`
  * false when SHELL_TRIES spots all fall too near: that shell is skipped, its time passes.
  */
 export const drawShell = (
@@ -103,7 +103,8 @@ export const drawShell = (
     const z = cm(z0 + (z1 - z0) * hash(at, 2 + 2 * i, seed));
     if (
       keep.every(([px, pz]) => Math.hypot(x - px, z - pz) >= SHELL_CLEAR) &&
-      cover.every(c => offCover(c, x, z) >= SHELL_COVER)
+      cover.every(c => offCover(c, x, z) >= SHELL_COVER) &&
+      (def.hollows ?? []).every(([hx, hz, r]) => Math.hypot(x - hx, z - hz) >= r + SHELL_COVER)
     ) {
       return { x, z, hit, spot: true };
     }

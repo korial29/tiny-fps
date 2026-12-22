@@ -111,6 +111,10 @@ export interface BodyState {
   readonly halt: { left: number; lag: number };
   /** How much the xeno's own-view hands keep their guard (pose-hands.ts), for the claws' fan. */
   splay: number;
+  /** What each digit of the xeno's own hands adds to its curl, left then right (index to little, the thumb). */
+  readonly digits: readonly [number[], number[]];
+  /** How still the xeno stands, 0 to 1: its guard's gestures show by it (xeno/swipe/guard.ts). */
+  calm: number;
   /** The own grip as last drawn, in steps (grip-steps.ts). */
   readonly steps: Steps;
   /** The new battery in the left hand as it brings it from the pouch, in the world; undefined when it is not carrying one. */
@@ -224,6 +228,11 @@ export const createState = (world?: World): BodyState => {
     cut: -1,
     halt: { left: 0, lag: 0 },
     splay: 0,
+    digits: [
+      [0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0],
+    ],
+    calm: 0,
     steps: stepsOf(),
     carried: undefined,
     drawn: -1,

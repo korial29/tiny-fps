@@ -158,7 +158,7 @@ const built = (key: string, make: () => Built): Built => {
 };
 
 /** A copy of the hand `from` grown `k` times about the wrist, the origin here: with `claws`, from the wrist's cuff on. */
-const grown = (from: Built, k: number, claws: boolean): Built => {
+export const grown = (from: Built, k: number, claws: boolean): Built => {
   const v = from.v.slice();
   for (let i = 0; i < v.length; i += 10) {
     const t = claws ? Math.min(Math.hypot(v[i], v[i + 1], v[i + 2]) / GROW_REACH, 1) : 1;

@@ -175,9 +175,9 @@ export const GUARD_SKEW: Vec3 = [-0.01, -0.008, -0.012];
 export const GUARD_TIPS: Vec3 = [-0.48, 0.3, 0.82];
 export const GUARD_BACK: Vec3 = [0.12, 0.75, -0.65];
 /** The wrists' bend over GUARD_TIPS, radians (- back): right, left; a little apart. */
-export const GUARD_COCK = [-0.08, 0.02];
-/** The claws' curl in guard: open and a little curled (SPREAD wide open, the hang's CURL a loose fist). */
-export const GUARD_CURL = 0.2;
+export const GUARD_COCK = [-0.085, 0];
+/** The claws' mean curl in guard, right, left: open and a little curled (SPREAD wide open, the hang's CURL a loose fist). */
+export const GUARD_CURL = [0.205, 0.22];
 /**
  * How far the guard's claws fan apart, as the hand's finger spread (1 the rest, the ninja's open
  * hand 2.2): open fingers, not one hook (the user, 2026-12-22: "des faucilles noires").
@@ -204,17 +204,82 @@ export const GUARD_DRIFT: Vec3 = [0.014, 0.012, 0.016];
 export const GUARD_DRIFT_RATE = [0.37, 0.31];
 export const GUARD_SEED = 7231;
 /**
- * The claws flexing in guard: by noise at GUARD_FLEX_RATE (Hz, per side), over GUARD_FLEX_FROM they
- * curl in up to GUARD_FLEX more and the wrist cocks back GUARD_FLEX_COCK more (radians), in bursts
- * of irregular length and depth; GUARD_TWITCH is the curl's small ever-present quiver, GUARD_SWAY
- * the wrist's (radians).
+ * The guard's hands at rest (guard.ts; the user, 2026-12-22: "les doigts ont des petits mouvements
+ * saccadés au repos ? on peut faire une animation idle plus sympa ?"): slow sines at rates that
+ * never divide each other, no threshold. Digits run index, middle, ring, little, thumb.
+ * GUARD_TRAIL: seconds each digit follows the breath, the little finger first, the thumb apart.
+ * GUARD_DIGIT: how much of each movement it takes, uneven. GUARD_BREATHE, GUARD_LIFE: the curl of
+ * the breath and of each digit's own drift. GUARD_BEND, GUARD_SWAY: the wrist's bend with the breath
+ * (GUARD_BEND_LAG seconds behind it) and its own sway, GUARD_TURN its slow roll, radians.
  */
-export const GUARD_FLEX_RATE = [0.9, 0.77];
-export const GUARD_FLEX_FROM = 0.52;
-export const GUARD_FLEX = 0.15;
-export const GUARD_FLEX_COCK = -0.16;
-export const GUARD_TWITCH = 0.05;
-export const GUARD_SWAY = 0.06;
+export const GUARD_TRAIL = [0.44, 0.35, 0.24, 0.16, 0.3];
+export const GUARD_DIGIT = [0.85, 0.95, 1.12, 1.2, 0.55];
+export const GUARD_BREATHE = -0.011;
+export const GUARD_LIFE = 0.015;
+export const GUARD_BEND = -0.022;
+export const GUARD_BEND_LAG = 0.11;
+export const GUARD_SWAY = 0.03;
+export const GUARD_TURN = 0.035;
+/** The two rates of a slow drift, Hz, and what each further channel adds to them. */
+export const GUARD_LIFE_HZ = [0.137, 0.223];
+export const GUARD_LIFE_STEP = [0.0131, 0.0173];
+/**
+ * Now and then one hand makes a larger gesture, calm between (gestureAt()): one a GESTURE_CELL
+ * seconds of the clock, up to GESTURE_LATE late in it, so 4 to 8 s from one to the next; the hand,
+ * the gesture, its size and its pace by hash() under GUARD_SEED. A cell holds one gesture, over
+ * before the next cell: never two at once. GESTURE_SIZE and GESTURE_PACE: from, and how much more.
+ */
+export const GESTURE_CELL = 6;
+export const GESTURE_LATE = 2;
+export const GESTURE_SIZE = [0.8, 0.3];
+export const GESTURE_PACE = [0.94, 0.16];
+/** Seconds each digit is behind the gesture: a wave from the little finger to the index, the thumb apart. */
+export const GESTURE_WAVE = [0.3, 0.19, 0.08, 0, 0.23];
+/**
+ * The gestures: 0 the claws spread slowly, then close one after the other; 1 the wrist rolls slowly
+ * out and back; 2 the claws close in a wave and open again. Channels: 0 the digits' curl over the
+ * guard's, 1 the wrist's bend, 2 its roll (+ the thumb's side up), radians.
+ */
+export const GESTURES: Clip[] = [
+  {
+    at: [0, 0.95, 1.3, 2.1, 3],
+    keys: [
+      [0, 0, 0],
+      [-0.13, -0.13, 0.05],
+      [-0.135, -0.14, 0.07],
+      [0.15, 0.06, -0.05],
+      [0, 0, 0],
+    ],
+    ease: [0, SMOOTH, SMOOTH, SMOOTH, SMOOTH],
+  },
+  {
+    at: [0, 1, 1.9, 2.9],
+    keys: [
+      [0, 0, 0],
+      [-0.05, -0.1, 0.34],
+      [0.05, 0.05, -0.15],
+      [0, 0, 0],
+    ],
+    ease: [0, SMOOTH, SMOOTH, SMOOTH],
+  },
+  {
+    at: [0, 0.75, 1.65, 2.6],
+    keys: [
+      [0, 0, 0],
+      [0.17, 0.05, -0.07],
+      [-0.09, -0.09, 0.04],
+      [0, 0, 0],
+    ],
+    ease: [0, SMOOTH, SMOOTH, SMOOTH],
+  },
+];
+/**
+ * A gesture gives way as the xeno moves (over GESTURE_STILL m/s), leaves the floor or swipes, over
+ * GESTURE_YIELD seconds, and may come back over GESTURE_BACK once still.
+ */
+export const GESTURE_STILL = 0.6;
+export const GESTURE_YIELD = 0.2;
+export const GESTURE_BACK = 0.8;
 /**
  * Moving, the guard bobs with the stride as the hang swung (k: the stride's cosine, + this side's
  * foot ahead), metres at full pace (`g`): up and ahead (y, z) with it, and the hands a little

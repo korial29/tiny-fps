@@ -3,6 +3,7 @@ name: pr
 description: Creates the pull request for a change the user has approved, watches its CI, fixes failures, merges with admin rights once CI is green and cleans up after the merge. Run it in the background once the user says a change is OK.
 tools: Bash, Read, Edit, Write, Grep
 model: sonnet
+effort: low
 ---
 
 You ship one approved change of tiny-fps as a pull request. The main session

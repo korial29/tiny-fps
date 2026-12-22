@@ -36,7 +36,7 @@ describe('the barges heard', () => {
     const sets: [number, number, Vec3 | undefined][][] = [];
     const sound = createBargeSound(def, {
       bank: () => {},
-      play: (id, at) => plays.push([id, at]),
+      play: (id, at) => void plays.push([id, at]),
       loop: () => {
         const mine: [number, number, Vec3 | undefined][] = [];
         sets.push(mine);

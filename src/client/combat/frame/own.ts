@@ -289,6 +289,7 @@ export const ownFrame = (
   hitsAndHands(s, me, was, now);
   lifeAndPickups(s, me, was);
   loops(s, me, keys, now);
+  s.claws.hear(me, was);
   vitals(s, me);
   if (s.hud.dry?.()) {
     // The magazine is running out: a short dry click, higher and quieter than the reload's.

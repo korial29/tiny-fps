@@ -47,8 +47,15 @@ export interface Audio {
    * Plays the sound `id` (an index into the layers). With `at`, placed where it is round the
    * listener and fainter with distance; without, centred (the own player's sounds). `db` is added
    * to its level, `rate` is the speed and so the pitch; over the `radio` as speak() says a line.
+   * Returns what cuts it short, faded out in some 50 ms; nothing when it is not heard.
    */
-  play(id: number, at?: Vec3, db?: number, rate?: number, radio?: boolean): void;
+  play(
+    id: number,
+    at?: Vec3,
+    db?: number,
+    rate?: number,
+    radio?: boolean,
+  ): (() => void) | undefined;
   /**
    * Says the announcer's line `id` (LINE), centred, the music lowered under it. Lines wait their
    * turn, two at most and each once; none before the voice is decoded, a moment after unlock.
@@ -366,7 +373,7 @@ export const createAudio = (
   const [vols, was]: number[][] = [[], []];
   let due = 0;
 
-  /** Buffer `b` (from `clip`'s start for its length) at `level` dB as play() places it; false when unheard. */
+  /** Buffer `b` (from `clip`'s start for its length) at `level` dB as play() places it: what cuts it short, or nothing when unheard. */
   const emit = (
     b: AudioBuffer | undefined,
     at: Vec3 | undefined,
@@ -376,7 +383,7 @@ export const createAudio = (
     radio = false,
     mimic = false,
     id?: number,
-  ): boolean => {
+  ): (() => void) | undefined => {
     let loud = gain(radio ? level + RADIO : level);
     /** What reaches the listener, for the voices' priority: the panner's own fall with distance. */
     let vol = loud;
@@ -385,7 +392,7 @@ export const createAudio = (
       const [dx, dy, dz] = at.map((v, i) => v - eye[i]);
       const d = Math.hypot(dx, dy, dz);
       if (d > RANGE) {
-        return false;
+        return undefined;
       }
       loud *= id === undefined ? 1 : gain(carry(id, d, NEAR));
       vol = (loud * NEAR) / Math.max(d, NEAR);
@@ -394,7 +401,7 @@ export const createAudio = (
       p.maxDistance = RANGE;
     }
     if (!b || !vol || !admit(voices, vol, id)) {
-      return false;
+      return undefined;
     }
     const src = source(b);
     src.playbackRate.value = rate;
@@ -447,7 +454,8 @@ export const createAudio = (
       n.stop(t + pre + len + post);
       at0 = t + pre;
     }
-    (p ? head.connect(p) : head).connect(out(master, loud));
+    const fader = out(master, loud);
+    (p ? head.connect(p) : head).connect(fader);
     const v = { id, vol, src };
     voices.add(v);
     src.onended = () => voices.delete(v);
@@ -460,7 +468,10 @@ export const createAudio = (
     } else {
       src.start();
     }
-    return true;
+    return () => {
+      fader.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+      src.stop(ctx.currentTime + 0.15);
+    };
   };
 
   return {
@@ -519,7 +530,7 @@ export const createAudio = (
       }
     },
     play(id, at, db = 0, rate = 1, radio = false) {
-      emit(bufs[id], at, db + level(id), rate, undefined, radio, false, id);
+      return emit(bufs[id], at, db + level(id), rate, undefined, radio, false, id);
     },
     say(id) {
       if (speech && lines.length < 2 && !lines.includes(id)) {
@@ -550,7 +561,7 @@ export const createAudio = (
     speak(id, at, db = 0, rate = 1, radio = false, mimic = false) {
       return (
         !!cast &&
-        emit(cast, at, db + LEVELS[0], mimic ? rate * MIMIC.rate : rate, CAST[id], radio, mimic)
+        !!emit(cast, at, db + LEVELS[0], mimic ? rate * MIMIC.rate : rate, CAST[id], radio, mimic)
       );
     },
     loop: id =>

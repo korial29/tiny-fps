@@ -279,6 +279,19 @@ describe('play', () => {
   });
 });
 
+describe('a sound cut short', () => {
+  it('fades out before it stops, and is nothing to cut when out of range', () => {
+    const a = unlocked();
+    const cut = a.play(SOUND.HIT, at(3, 0))!;
+    const { src, panner } = voice();
+    expect(src.stopped).toBeFalsy();
+    cut();
+    expect(panner!.to!.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 3, 0.015);
+    expect(src.stopped).toBeTruthy();
+    expect(a.play(SOUND.HIT, at(200, 0))).toBeUndefined();
+  });
+});
+
 describe('loop', () => {
   /** The loops started: looping sources but the music (the first), with their gain node. */
   const loops = () =>

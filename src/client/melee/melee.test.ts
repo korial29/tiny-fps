@@ -143,7 +143,7 @@ describe('the feedback of a landed blow', () => {
     const fx = createEffects();
     const melee = createMelee(
       yard,
-      { play: id => played.push(id) },
+      { play: id => void played.push(id) },
       {
         gore: (_at, n) => gore.push(n),
         shock: () => {},

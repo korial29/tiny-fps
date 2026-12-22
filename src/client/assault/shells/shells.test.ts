@@ -103,7 +103,7 @@ describe('the shells seen and felt', () => {
     const quakes: number[] = [];
     const shells = createShells(
       build(ARENA),
-      { play: (id, at, db) => played.push([id, at, db]), bank: id => banked.push(id) },
+      { play: (id, at, db) => void played.push([id, at, db]), bank: id => banked.push(id) },
       {
         rockets: {
           time: () => 0,

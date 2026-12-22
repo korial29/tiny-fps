@@ -198,12 +198,12 @@ describe('the xeno’s sounds', () => {
     expect(ids()).toEqual([]);
     frame([claw({ swing: CLAW_HEAVY.ticks, heavy: true, charge: HEAVY_MAX })]);
     frame([claw({ swing: CLAW_HEAVY.ticks - 9, heavy: true, charge: HEAVY_MAX })]);
-    expect(ids()).toEqual([SOUND.CLAW]);
+    expect(ids()).toEqual([SOUND.XENO_WHOOSH, SOUND.CLAW]);
     // A click, let go in the wind-up.
     frame([claw({})]);
     frame([claw({ swing: ticks, charge: 1 })]);
     frame([claw({ swing: ticks - 1, charge: 0 })]);
-    expect(ids()).toEqual([SOUND.CLAW, SOUND.CLAW]);
+    expect(ids()).toEqual([SOUND.XENO_WHOOSH, SOUND.CLAW, SOUND.CLAW]);
   });
 
   it('whips its tail when it lets go, a tap or a full charge, not at the press that coils it (the user, 2026-11-23)', () => {

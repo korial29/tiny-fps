@@ -8,7 +8,11 @@ import { drive } from '../render/tasks';
 
 export const SERAPH_SCENERY: MapScenery = {
   of: def => def.scenery === 'seraph',
-  load: (def: WorldDef) => import('../seraph/seraphfall').then(m => drive(m.default(def))),
+  load: (def: WorldDef) =>
+    // The tactics' open map (gen/open/, the user, 2026-12-22) has a chunk of its own.
+    (def.open ? import('../seraph/open/sanctuary') : import('../seraph/seraphfall')).then(m =>
+      drive(m.default(def)),
+    ),
   // Its brushes are ghosts, the angel drawn over them is its chunk's (seraph/); last the feathers
   // nobody stands on, drawn see-through.
   scenery: (world, d) => landOf(world, [d.land], [{ role: 'veil', v: d.veil ?? [] }]),

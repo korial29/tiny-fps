@@ -1,55 +1,13 @@
 // The ramps of an open map, drawn only: one smooth slope through the middles of the treads the
 // bodies climb (gen/open/highline/), its parapets along the slope, chevrons up it.
-import type { OpenDef, Ramp, Wall } from '../../../shared/gen/open/types';
+import type { OpenDef } from '../../../shared/gen/open/types';
 import { WALL_H, WALL_T } from '../../../shared/gen/open/data';
 import { TEX } from '../../../shared/types';
+import { climbOf, sides } from '../../open/plan';
 import type { Out } from '../parts';
 import { slope } from './boxes';
-import type { Climb } from './boxes';
+
 import { COPING, LIFT, PAINT } from './data';
-
-const climbOf = ({ ground, raise }: OpenDef, { q, way }: Ramp): Climb => {
-  const x = way[0] === 'x';
-  const [s0, s1] = x ? [q[0], q[2]] : [q[1], q[3]];
-  const [lo, hi] = way[1] === '+' ? [ground, ground + raise] : [ground + raise, ground];
-  return { a: x ? 0 : 2, s0, s1, y0: lo, y1: hi };
-};
-
-/** The stretch of each side of the ramp its parapet cells take: [side's place, up, from, to]. */
-const sides = (
-  open: OpenDef,
-  c: Climb,
-  { q }: Ramp,
-): [number, 0 | 1, number, number, boolean][] => {
-  const [t0, t1] = c.a === 0 ? [q[1], q[3]] : [q[0], q[2]];
-  return (
-    [
-      [t0, 0],
-      [t1, 1],
-    ] as const
-  ).flatMap(([at, up]) => {
-    const runs = open.walls.filter(
-      (w: Wall) =>
-        w.slope &&
-        w.axis === 2 - c.a &&
-        w.up === up &&
-        w.at === at &&
-        w.from >= c.s0 &&
-        w.to <= c.s1,
-    );
-    return runs.length
-      ? [
-          [
-            at,
-            up,
-            Math.min(...runs.map(w => w.from)),
-            Math.max(...runs.map(w => w.to)),
-            runs[0].deep,
-          ] as [number, 0 | 1, number, number, boolean],
-        ]
-      : [];
-  });
-};
 
 /** The ramps into `out`: `deck` and `trim` the tint codes of their floor and their parapets. */
 export const ramps = (open: OpenDef, out: Out, deck: number, trim: number) => {

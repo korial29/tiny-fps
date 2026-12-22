@@ -5,17 +5,10 @@ import { WALL_H, WALL_T } from '../../../shared/gen/open/data';
 import { TEX } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import type { Tiers } from '../../render/detail/tiers';
+import { off } from '../../open/plan';
 import { bar, cube, ibeam } from '../parts';
 import { flat } from './boxes';
 import { BAND, COPING, GIRDER, LAMP, PIER, STRIP } from './data';
-
-/** A box standing d0 to d1 out from the wall's face (inward below 0), s0 to s1 along it, y0 to y1 high. */
-const off = (w: Wall, s0: number, s1: number, y0: number, y1: number, d0: number, d1: number) => {
-  const k = w.up ? 1 : -1;
-  const [a, b] = [w.at + k * d0, w.at + k * d1];
-  const at = (n: number, s: number, y: number): Vec3 => (w.axis === 0 ? [n, y, s] : [s, y, n]);
-  return [at(Math.min(a, b), s0, y0), at(Math.max(a, b), s1, y1)] as const;
-};
 
 /** Pieces of the open map's edges into `t`, small ones in `f` (the simple program's), `light` its trim's tint code. */
 export const edging = (open: OpenDef, t: Tiers, f: Tiers, light: number) => {

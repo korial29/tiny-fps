@@ -3,6 +3,8 @@
 import type { Vec3 } from '../../mesh';
 import { cross, sub, unit } from '../../mesh';
 import { face } from '../../render/vision';
+import { heightAt } from '../../open/plan';
+import type { Climb } from '../../open/plan';
 import type { Out } from '../parts';
 
 /** A box in the flat colour `rgb`, on the lit layer (-1) or the glowing one (-2). */
@@ -20,16 +22,6 @@ const quad = (out: Out, p: Vec3[], uv: (q: Vec3) => [number, number], layer: num
     out.push(...p[i], ...n, ...uv(p[i]), layer, w);
   }
 };
-
-/** A climb along axis `a` (0 x, 2 z): the floor's height y0 at s0, y1 at s1. */
-export interface Climb {
-  a: 0 | 2;
-  s0: number;
-  s1: number;
-  y0: number;
-  y1: number;
-}
-const heightAt = ({ s0, s1, y0, y1 }: Climb, s: number) => y0 + ((y1 - y0) * (s - s0)) / (s1 - s0);
 
 /**
  * A slab along the climb `c` from s `from` to `to`, across `lo` to `hi`, its top `up` over the climb

@@ -1,5 +1,5 @@
 // What a class comes with in the landing (mode 'assault', docs/ASSAULT.md "Weapons at a spawn"), in
-// an unranked room: LAND_ARMS (data.ts), full, at every spawn (the barge, a fallen bunker, the
+// an unranked room: LAND_ARMS (data.ts), full, at every spawn (the barge, the
 // rear). spawn() (physics/state.ts) calls it for a world with the landing's places, so the host and
 // the predictor arm alike. A ranked room (conquest) keeps its rank's weapons (rank/index.ts grant()).
 import type { Kit } from '../kit';

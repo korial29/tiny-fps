@@ -1,5 +1,5 @@
 // The landing in the room (assault/): the attackers boarded in barge waves and carried to the shore,
-// a dead attacker waiting for the next wave (back at a fallen bunker once one fell), the defenders
+// a dead attacker waiting for the next wave, the defenders
 // sent to the rear and back there DEFEND_DOWN seconds after a down (DEFEND_LATE at the summit). Assault (assault/match.ts) keeps the rules; this moves the bodies by them.
 import { TICK_HZ } from '../constants/core';
 import { DOWN_TICKS } from '../constants/guns';

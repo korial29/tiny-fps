@@ -20,11 +20,17 @@ import { CLIPS } from '../voice/clips';
 import { silent } from './mute';
 import { SPRITES, VOICED } from './sprites';
 import { RADIO, SQUELCH, banded } from './radio';
+import { panAt } from './pan';
 
 /** A sound that plays on and on, started on its first set. */
 export interface Loop {
-  /** Volume (a fader, 0 silence and 1 its level) and speed (pitch) to move to, eased over a fraction of a second. */
-  set(volume: number, rate: number): void;
+  /**
+   * Volume (a fader, 0 silence and 1 its level) and speed (pitch) to move to, eased over a fraction
+   * of a second. With `at` (given from its first set on), placed round the listener as play() places
+   * a sound, but with no fall with distance: the volume given is all it has (a landing barge's
+   * engine, assault/barge/wake.ts).
+   */
+  set(volume: number, rate: number, at?: Vec3): void;
 }
 
 export interface Audio {
@@ -317,14 +323,25 @@ export const createAudio = (
   const looping = (get: () => AudioBuffer | undefined, db: () => number): Loop => {
     let src: AudioBufferSourceNode | undefined;
     let g: GainNode;
+    let p: PannerNode | undefined;
     return {
-      set(volume, rate) {
+      set(volume, rate, at) {
         const b = !src && get();
         if (b) {
           src = source(b);
           src.loop = true;
-          src.connect((g = out(master, 0)));
+          g = out(master, 0);
+          if (at) {
+            p = ctx.createPanner();
+            p.rolloffFactor = 0;
+            src.connect(p).connect(g);
+          } else {
+            src.connect(g);
+          }
           src.start();
+        }
+        if (p && at) {
+          panAt(p, at, eye, yaw);
         }
         if (src) {
           g.gain.setTargetAtTime(volume * gain(db()), ctx.currentTime, 0.08);
@@ -372,14 +389,9 @@ export const createAudio = (
       }
       loud *= id === undefined ? 1 : gain(carry(id, d, NEAR));
       vol = (loud * NEAR) / Math.max(d, NEAR);
-      // Placed round a listener at the origin looking down -z: its right (cos yaw, -sin yaw) on x,
-      // its ahead (-sin yaw, -cos yaw) on -z.
-      const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
-      p = ctx.createPanner();
-      p.panningModel = 'HRTF';
+      p = panAt(ctx.createPanner(), at, eye, yaw);
       p.refDistance = NEAR;
       p.maxDistance = RANGE;
-      p.setPosition(dx * c - dz * s, dy, dx * s + dz * c);
     }
     if (!b || !vol || !admit(voices, vol, id)) {
       return false;

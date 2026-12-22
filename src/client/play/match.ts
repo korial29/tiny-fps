@@ -140,6 +140,10 @@ export const play = (
         ({ createShells }) => (s.shells = createShells(world, s.audio, s.parts.tracer, s.parts.fx)),
       )
       .catch(() => {});
+    // Its barges' engines and ramps heard (assault/barge/wake.ts).
+    import('../assault/barge/wake')
+      .then(({ createBargeSound }) => (s.wake = createBargeSound(world.def, s.audio)))
+      .catch(() => {});
   }
   // A tactics room sends each team its own snapshot, without the enemies in its fog (room/view.ts).
   const predictor = createPredictor(world, { fog: toldMode() === 'tactics' });
@@ -306,6 +310,7 @@ export const play = (
     targeting: undefined,
     guns: undefined,
     shells: undefined,
+    wake: undefined,
     recast: undefined,
     lock,
     started: cast,

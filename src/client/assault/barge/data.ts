@@ -4,13 +4,15 @@
 // carry (shared/assault bargeSpot()) puts BargeLane's point, so a slot `back` metres behind the bow
 // stands at z = back. Metres, radians, seconds.
 
+import { DECK } from '../deck';
+
 /** The hull: an 11.5 by 4 m hard-chine hull with flared sides, its bow open for the ramp. */
 export const HULL = {
   /** Where the hull starts behind the bow (the ramp's hinge) and the transom. */
-  bow: 0.3,
+  bow: DECK.bow,
   stern: 11.5,
   /** The well's end: the raised stern deck from here aft, `raised` over the well deck. */
-  well: 8.55,
+  well: DECK.well,
   raised: 0.55,
   /** The bevel of the stern deck's front edge, its length along z. */
   step: 0.16,
@@ -31,7 +33,7 @@ export const HULL = {
     [0, -0.8],
   ] as [number, number][],
   /** The bulwark's inner face: its half-width at the rail and at the deck, the fillet at the deck. */
-  inner: [1.84, 1.76],
+  inner: DECK.inner,
   fillet: 0.06,
   /** The sheer: the sides rise this much toward the bow, eased over `sheerLen` m (no flat-topped box). */
   sheer: 0.24,

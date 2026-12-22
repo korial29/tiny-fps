@@ -1,4 +1,5 @@
 import { bruise, eyeHeight } from '../../../shared/physics';
+import { setLanding } from '../../gait/deck';
 import { PHASE, inside } from '../../../shared/station';
 import { XENOS } from '../../../shared/survival';
 import { EV } from '../../../shared/types';
@@ -92,7 +93,10 @@ export const ride = (s: Match, fr: Frame, now: number) => {
   radio.frame(now, others, s.roster, s.colors, s.names, rd, s.you.id);
   // The flags and the bases for the renderer and the lights, and the HUD that goes with them.
   const who = (id: number) => (id == s.you.id ? me : others.find(p => p.id == id));
-  const ctf = s.match && ctfOf(world, s.match, who, lists, s.rackSet, predictor.landing(now));
+  const landing = predictor.landing(now);
+  // The landing's clock, which tells the bodies riding a barge before they are posed (gait/deck.ts).
+  setLanding(landing);
+  const ctf = s.match && ctfOf(world, s.match, who, lists, s.rackSet, landing);
   // What the live steps did, once: the camera and the sounds read it, the inputs sent do not.
   const hit = predictor.events();
   s.thud = hit.ev & EV.LAND && bruise(hit.fall) ? now : s.thud;

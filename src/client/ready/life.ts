@@ -42,21 +42,36 @@ const side = (i: number, seed: number): number =>
   ((i + seed) & 1 ? 1 : -1) * (1.15 * hash(i, seed + 13) - 0.15);
 
 /** A sudden settle, 0 at rest, up to about 1 down then rocking back out: one in each span of SETTLES.every. */
-export const settling = (t: number, seed: number): number => {
-  const i = Math.floor(t / SETTLES.every);
+export const settling = (t: number, seed: number): number => jolting(t, seed, SETTLES);
+
+/**
+ * Sudden jolts as settling()'s, one in each span of `j.every` seconds, at no set moment of it and
+ * of no set size, each dying away at `j.decay` and rocking at `j.rate` (radians a second).
+ */
+export const jolting = (
+  t: number,
+  seed: number,
+  j: { every: number; decay: number; rate: number },
+): number => {
+  const i = Math.floor(t / j.every);
   // The span's own and the last one's, whose rocking may still run.
-  return settle(t, i, seed) + settle(t, i - 1, seed);
+  return settle(t, i, seed, j) + settle(t, i - 1, seed, j);
 };
-const settle = (t: number, i: number, seed: number): number => {
-  const at = t - (i + 0.15 + 0.6 * hash(i, seed + 31)) * SETTLES.every;
+const settle = (
+  t: number,
+  i: number,
+  seed: number,
+  j: { every: number; decay: number; rate: number },
+): number => {
+  const at = t - (i + 0.15 + 0.6 * hash(i, seed + 31)) * j.every;
   if (at <= 0 || at > 2.5) {
     return 0;
   }
   return (
     (0.45 + 0.75 * hash(i, seed + 77)) *
     1.7 *
-    Math.exp(-SETTLES.decay * at) *
-    Math.sin(SETTLES.rate * at) *
+    Math.exp(-j.decay * at) *
+    Math.sin(j.rate * at) *
     Math.min(1, at * 9)
   );
 };

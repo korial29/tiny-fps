@@ -117,6 +117,12 @@ export interface State {
   /** The last update's world and floor, which keep the feet over it after every clip (floor.ts). */
   world: World | undefined;
   floor: Floor | undefined;
+  /** The landing barge's deck velocity under him, set before each update (deck.ts); none on his own feet. */
+  deck: Vec3 | undefined;
+  /** How far he stands braced on a deck, 0 to 1, eased (data/deck.ts RIDE.ease). */
+  aboard: number;
+  /** Whether he stood on a deck in the last update. */
+  decked: boolean;
 }
 
 export const createState = (bow: number, kind: number, fidgets: boolean, own = false): State => {
@@ -276,5 +282,8 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
     wallIn: cue(),
     world: undefined,
     floor: undefined,
+    deck: undefined,
+    aboard: 0,
+    decked: false,
   };
 };

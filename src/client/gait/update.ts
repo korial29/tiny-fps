@@ -39,10 +39,12 @@ import { vaultOn } from './vault';
 import { ledgeOn, standing } from './ledge';
 import type { World } from '../../shared/world';
 import type { State } from './state';
+import { rideDeck } from './deck';
+import { RIDE } from './data/deck';
 import { MOUNT_RATE } from './data/gun';
 import { AFTER_LOCK, EASE, LIVE } from '../ready/data';
 import { drift, paced } from '../ready/life';
-import { seedOf } from '../ready/trunk';
+import { chopOf, seedOf } from '../ready/trunk';
 import { BACK_TD, BACK_TO, BULGE, KEEP_SIDE, LATERAL, PULL, STRAFE_GAP } from './data/moves';
 
 const WIDE_REACH = LATERAL * LATERAL - 1;
@@ -63,7 +65,20 @@ export const update = (
   world?: World,
 ) => {
   dt = clamp(dt, 0, 0.1);
+  // On a running barge the deck carried him since the last frame, the one it grounds in too: his
+  // feet ride with it.
+  if (
+    (me.deck || me.decked) &&
+    me.known &&
+    Math.hypot(p.x - me.q.x, p.y - me.q.y, p.z - me.q.z) <= TELEPORT
+  ) {
+    rideDeck(me, p);
+  }
   me.fresh = !me.known || Math.hypot(p.x - me.q.x, p.y - me.q.y, p.z - me.q.z) > TELEPORT;
+  // Braced on a deck as he boards (at once if he is first seen there), and out of it once ashore.
+  me.aboard = me.fresh
+    ? +!!me.deck
+    : me.aboard + (+!!me.deck - me.aboard) * (1 - Math.exp(-dt / RIDE.ease));
   const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH;
   const air = p.mode == MODE.AIR || onChain(p.mode);
   // The stride sees the velocity a moment late, so that a stop or a turn moves the feet smoothly.
@@ -348,7 +363,9 @@ export const update = (
       return guard;
     }
     const own = 1 + LIVE.heel[0] * drift(paced(me.time), seedOf(p.id) + 50 + n, LIVE.heel[1]);
-    return guard + (me.stance.heel[n] * own - guard) * k;
+    // On a deck a jolt of the chop lifts a heel a moment, the right one first.
+    const jolt = RIDE.jolt.heel[n] * chopOf(me, seedOf(p.id), 0.04 * (1 - n));
+    return guard + (me.stance.heel[n] * own + jolt - guard) * k;
   };
   let [step, hurry] = [-1, 0];
   if (both && idle) {
@@ -524,4 +541,5 @@ export const update = (
   me.dirty = true;
   Object.assign(me.q, p);
   me.known = true;
+  me.decked = !!me.deck;
 };

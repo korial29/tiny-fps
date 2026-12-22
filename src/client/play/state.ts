@@ -12,6 +12,7 @@ import type { Overture } from '../overture/overture';
 import type { createTargeting } from '../vehicle/targeting';
 import type { GunPost } from '../assault/gunpost';
 import type { Shells } from '../assault/shells';
+import type { BargeSound } from '../assault/barge/wake';
 import type { Renderer } from '../render';
 import type { createWatch } from './watch';
 import type { createHunter } from './hunter';
@@ -68,6 +69,8 @@ export interface Match extends NetState {
   guns: GunPost | undefined;
   /** The landing's shell fire, once its chunk is in (maps with the landing's places only). */
   shells: Shells | undefined;
+  /** The landing barges' engines and ramps heard, once their chunk is in (the landing's maps only). */
+  wake: BargeSound | undefined;
   /** The character screen while it is open in the match. */
   recast: Lobby | undefined;
   /**

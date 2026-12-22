@@ -8,6 +8,7 @@ import type { Land } from './land';
 import type { Vault } from './vault';
 import type { Stagger } from './stagger';
 import type { Ledge } from './ledge';
+import type { Vec3 } from '../mesh';
 import type { World } from '../../shared/world';
 
 /** The height of the ground at (x, z), for feet that stand on stairs and slopes. */
@@ -41,6 +42,13 @@ export interface Gait {
   readonly slid: number;
   /** The class's combat-ready stance he stands still in (ready/stance.ts); none for the eye's own body or one at ease. */
   stance: Stance | undefined;
+  /**
+   * The velocity of the landing barge's deck he stands on (deck.ts deckOf()), set before update();
+   * the state it then takes moves against it (onDeck()). None on his own feet.
+   */
+  deck: Vec3 | undefined;
+  /** How far he stands braced on that deck, 0 to 1, eased in and out. */
+  readonly aboard: number;
   /** How far he stands in it, 0 to 1: none on the move, crouched or in a lock. */
   readonly ready: number;
   /** The same for his arms, which leave it after his legs have set off. */

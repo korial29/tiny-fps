@@ -13,10 +13,14 @@ import { ROCKET_MAX, ROCKET_TUBES } from '../../../shared/rocket/constants';
 import { MODE } from '../../../shared/types';
 import type { Choice, PlayerState } from '../../../shared/types';
 import { ray } from '../../../shared/world';
+import type { World } from '../../../shared/world';
+import { carry } from '../../../shared/assault';
+import type { AssaultDef } from '../../../shared/assault/types';
 import { loadClasses } from '../../classes/kit';
 import { kindOf } from '../../gun/kinds';
 import { swapOf } from '../../gun/reload';
 import { animate } from '../../soldier/animate';
+import { setLanding } from '../../gait/deck';
 import { createRunner } from '../../soldier/runner';
 import { stance } from '../../soldier/stance';
 import type { Runner } from '../../soldier/types';
@@ -160,6 +164,10 @@ export const replay = (
     throw new Error(`unknown ${role === undefined ? 'role' : m ? 'weapon' : 'move'}`);
   }
   const kit = KITS[role];
+  // A barge's ride: the yard with that lane alone, which the runner reads his deck from.
+  const world: World = m.lane
+    ? { ...yard, def: { ...yard.def, assault: { barges: [m.lane] } as unknown as AssaultDef } }
+    : yard;
   const p = spawn(1, yard, 0, 0, kit);
   const [x, y, z] = m.at;
   Object.assign(p, gear, {
@@ -188,18 +196,27 @@ export const replay = (
     // The physics' ticks up to the frame's time; the events of all of them seen by the frame.
     let ev = 0;
     for (; tick < ((i + 1) * TICK_HZ) / fps - 1e-9; tick++) {
-      step(p, onWire({ keys: m.keys(tick), yaw: m.yaw, pitch: 0, seq: 0 }), yard, 0, [], kit);
+      const input = onWire({ keys: m.keys(tick), yaw: m.yaw, pitch: 0, seq: 0 });
+      if (m.lane) {
+        // Carried, as the room carries him: his look alone, the body on its slot at the next tick.
+        carry(p, input, m.lane, 0, tick + 1);
+      } else {
+        step(p, input, yard, 0, [], kit);
+      }
       m.host?.(tick, p);
       ev |= p.ev;
     }
     p.ev = ev;
-    animate(book, [p], dt, yard, undefined, undefined, builds, looks);
+    // A barge's ride: the landing's clock at the body's tick (gait/deck.ts).
+    setLanding(m.lane ? tick : undefined);
+    animate(book, [p], dt, world, undefined, undefined, builds, looks);
     const r = book.get(1)!;
     const { s } = stance(r);
     visit({ i, p, r, s, role, table });
   }
   setBoss(undefined);
   setPhase(0);
+  setLanding(undefined);
 };
 
 /** Plays the move and checks every frame. load() must have run. */

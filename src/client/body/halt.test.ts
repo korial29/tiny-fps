@@ -65,7 +65,7 @@ describe('the own tail’s lash through a landed hit’s hold', () => {
   it('stays at its strike while the lag grows with the ticks, and goes on after', () => {
     const { ticks, strike } = TAILS[STING.STAB];
     const at = (swing: number, lag: number) =>
-      lashOf(behind({ cut: STING.STAB, swing, heavy: false, charge: 0, down: false }, lag));
+      lashOf(behind({ cut: STING.STAB, swing, heavy: false, charge: 0, down: 0 }, lag));
     const hit = ticks - strike;
     const held = at(hit, 0);
     for (let k = 1; k <= Math.floor(HOLD[0] * 60); k++) {

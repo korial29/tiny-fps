@@ -211,7 +211,7 @@ describe('the others shots', () => {
     }
     expect(at() - sent).toBeGreaterThanOrEqual(INTERP_DELAY - 1000 / 60);
     expect(orbs()).toHaveLength(1);
-    const [grip, ax] = aimed(p, focus(p, WORLD)[0]);
+    const [grip, ax] = aimed(p, focus(p, WORLD)[0], true);
     expect(orbs()[0].tail).toBeLessThan(0.1);
     const muzzle = tip(grip, ax);
     expect(Math.hypot(...orbs()[0].p.map((v, i) => v - muzzle[i]))).toBeLessThan(0.1);

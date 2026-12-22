@@ -1,9 +1,21 @@
-// The landing's cliffs (the user, 2026-12-22): the rock's walls and ledges as one skin over the strips
-// their boxes are made of (shared/beachhead/climb.ts ROWS), so that the drawn rock and the solid one
-// are the same (solid.test.ts holds them within 15 cm), and the climbs' columns, each a rough block
-// with a rounded top over its box. Landfall's granite (TEX.ROCK, granite.ts).
-import { BAY, HORN_X, WALLS, face, LIP_Y, topOf } from '../../shared/beachhead/cliff';
-import { CLIMBS, ENDS, ROWS, STRIP, type Column, type Row } from '../../shared/beachhead/climb';
+// The landing's cliffs (the user, 2026-12-22): the rock's walls and ledges as one skin over the boxes
+// of shared/beachhead/climb.ts, from the same facets (shared/beachhead/cliff.ts): broad faces, their
+// corners leaning, so that the drawn rock and the solid one are the same (solid.test.ts), and the
+// climbs' columns, each a rough block with a rounded top over its box. Landfall's granite (TEX.ROCK,
+// granite.ts).
+import {
+  BAY,
+  BENDS,
+  face,
+  facetAt,
+  HORN_X,
+  hornBack,
+  JOINTS,
+  LIP_Y,
+  topOf,
+  WALLS,
+} from '../../shared/beachhead/cliff';
+import { CLIMBS, CREST, ENDS, rowAt, type Column, type Row } from '../../shared/beachhead/climb';
 import { FRAME } from '../../shared/beachhead/frame';
 import { gy } from '../../shared/beachhead/ground';
 import { noise } from '../../shared/maths/noise';
@@ -13,17 +25,17 @@ import type { Vec3 } from '../mesh';
 import { pow } from '../shape/vec';
 import { skin, type Paint } from '../shape/sweep';
 
-/** Metres the drawn rock stands out of its boxes and in from their faces at most. */
-const ROUGH = { out: 0.05, in: 0.2 };
-/** How far past the beach's ends it is drawn, and the metres between two of its profiles there. */
-const [PAST, STEP_OUT] = [22, 3];
-/** Two strips whose faces or tops are further apart than this are drawn as a break of the rock, its side between (side()); nearer, sloping into one another; a strip within `flat` m of the line between its neighbours is not drawn. */
-const BREAK = { face: 0.45, top: 0.3, flat: 0.04 };
-/** A wall's points up its face, shares of its height. */
-const UP = [0, 0.2, 0.4, 0.6, 0.8, 0.94];
-
-const bump = (z: number, y: number, s: number) =>
-  0.6 * noise(z / 2.6, y / 2.1, s) + 0.4 * noise(z / 9, y / 0.8, s + 1);
+/** Metres the drawn rock stands out of its boxes' faces and in from them at most. */
+const ROUGH = { out: 0.1, in: 0.34 };
+/** How far past the beach's ends it is drawn, and the most metres between two of its profiles in play and past them. */
+const [PAST, STEP, STEP_OUT] = [22, 1.6, 3];
+/** Metres a facet's corner leans along z from a wall's foot to its top, and a joint from the sand to the lip, either way. */
+const LEAN = { facet: 1.3, joint: 0.2 };
+/** How many times the normals are turned to their faces' (jungle/rocks.ts facet()). */
+const FLAT = 4;
+/** A wall's points up its face, shares of its height, and how far each wanders. */
+const UP = [0, 0.3, 0.66, 0.95];
+const WANDER = [0, 0.13, 0.13, 0];
 
 /** Granite, its texture along the face a vertex turns to, darker toward the cliffs' foot and in their hollows. */
 const granite =
@@ -35,46 +47,76 @@ const granite =
     return [u, v, TEX.ROCK, light * deep * (0.86 + 0.2 * noise(p[2] / 5, p[1] / 3, 187))];
   };
 
+/** A texture's share across a tile of TEX.TILE from edge to edge of its bare middle, folded back and forth every `m` m: no joint shows. */
+const fold = (v: number, m: number) => 0.09 + 0.36 * Math.abs(((((v / m) % 2) + 2) % 2) - 1);
 /**
- * The climbs' columns: the cliffs' own granite, bleached, their tops as pale once in the sun, so that the climbs
- * read from the beach and belong to the rock. They were bare grey stone, not to show the granite's 6 cm
- * crystals near the eye (the user, 2026-12-22), and looked artificial on the beige cliff (the user, the same day).
+ * The climbs' columns: plain stone in the cliffs' beige, the bare middle of a tile of TEX.TILE (not the
+ * cliffs' granite, whose 6 cm crystals looked like pebbles on a block this near the eye, nor bare grey
+ * stone, artificial on the beige cliff: the user, 2026-12-22), paler on their worn tops: the climbs read from the beach.
  */
-const worn: Paint = (p, n) => {
-  const up = Math.min(Math.max((n[1] - 0.3) / 0.5, 0), 1);
-  // Under 2: past it the shader draws the vertex black.
-  const light = (0.88 - 0.06 * up) * (0.92 + 0.16 * noise(p[2] / 1.7, p[1] / 1.3, 199));
-  return [p[0] + p[2], n[1] > 0.8 ? p[2] : p[1], TEX.ROCK, light];
+const worn: Paint = ([x, y, z], n) => {
+  const up = clamp((n[1] - 0.3) / 0.5, 0, 1);
+  // Rain's streaks down its sides, a damp foot of a ledge, a mottle.
+  const streak = 1 - 0.3 * (1 - up) * clamp(3 * noise((x + z) / 0.5, y / 6, 201) - 1.3, 0, 1);
+  const light = (0.58 + 0.12 * up) * streak * (0.74 + 0.5 * noise(z / 0.8 + x, y / 0.9, 199));
+  return [fold(x + z, 1.7), fold(n[1] > 0.8 ? z : y, 1.3), TEX.TILE, light];
 };
 
-/** The cliffs' profile over the strip `r` at z, from under their foot up to behind their lip; `lift` raises it past the beach's ends. */
-const profile = (r: Omit<Row, 'z0'>, z: number, lift = 0): Vec3[] => {
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
+
+/** How far along z the joint at z is off it at height y: the rock's side leans. */
+const tilt = (z: number, y: number): number =>
+  LEAN.joint * Math.sign(noise(z / 3, 5.5, 207) - 0.5) * clamp((y - 17) / 12, -1, 1);
+
+/**
+ * The cliffs' profile at z, from under their foot up to behind their lip; `end`: the block it is at the
+ * end of, -1 the one before the joint at z, 1 the one after.
+ */
+const profile = (z: number, end = 0): Vec3[] => {
   const out: Vec3[] = [];
-  let under = Math.min(gy(r.x[0] - 0.8, z), 8) - 1;
+  // At a joint the rock of its own block.
+  const own = z + end * 1e-4;
+  const r = rowAt(own);
+  // Past the beach's ends the ground rises into the headlands, and the rock with it.
+  const past = z < -ENDS || z > FRAME.wide + ENDS;
   const last = WALLS - 1;
-  // As far back as a crest beside it runs, so that the side of one is no wider than its rock.
-  const crest = r.crest || Math.min(Math.max(HORN_X, r.x[last] + 0.4), r.back - 0.1);
+  const back = past ? face(own, last) + 3.4 : Math.max(r.back, face(own, last) + 1);
+  const lift = past ? Math.max(gy(back + 1, z) - LIP_Y - 0.6, 0) : 0;
+  // How far from a joint: its lean goes over into the facets' own.
+  const near = Math.min(...JOINTS.map(j => Math.abs(j - z)));
+  const free = clamp(near / 1.5, 0, 1);
+  let under = Math.min(gy(face(own, 0) - 0.8, z), gy(face(own, 0) - 2.5, z), 8) - 1.2;
+  const crest = r.crest
+    ? Math.max(hornBack(own) || HORN_X, face(own, last) + CREST.deep)
+    : Math.min(Math.max(HORN_X, face(own, last) + 0.4), back - 0.1);
+  // The relief jumps up right behind a chimney's face.
+  const deep = face(own, 0) === face(own, last) ? 0.08 : ROUGH.in;
   for (let k = 0; k < WALLS; k++) {
-    const x = r.x[k];
-    const top = r.top[k] + (lift * (k + 1)) / WALLS;
-    for (const t of UP) {
-      const y = under + (top - under) * t;
-      out.push([
-        x - ROUGH.out + (ROUGH.out + ROUGH.in) * bump(z, y, 183 + k) * (1 - 0.6 * t),
-        y,
-        z,
-      ]);
-    }
-    out.push([x + 0.1, top + 0.01, z]);
-    const next = k < last ? r.x[k + 1] : crest;
-    out.push([(x + next) / 2, top + 0.02 + 0.04 * bump(z, x, 193), z]);
+    const top = (k === last && !r.crest ? r.deck : topOf(own, k)) + (lift * (k + 1)) / WALLS;
+    const lean = free * LEAN.facet * (2 * facetAt(own, k, 211) - 1);
+    const zAt = (y: number, t: number) => z + (end ? tilt(z, y) : lean * (t - 0.5));
+    UP.forEach((u, i) => {
+      const t = u + WANDER[i] * (2 * facetAt(own, k, 213 + i) - 1);
+      const y = lerp(under, top, t);
+      // Its corner leans along the rock's face, never further off the solid than ROUGH.
+      const solid = face(near < 1.5 ? own : zAt(y, t), k);
+      const x = face(own, k) + lerp(-ROUGH.out, deep, facetAt(own, k, 217 + i));
+      out.push([clamp(x, solid - ROUGH.out, solid + deep), y, zAt(y, t)]);
+    });
+    const x = face(own, k);
+    out.push([x + 0.14 + 0.2 * facetAt(own, k, 223), top + 0.01, zAt(top, 1)]);
+    const next = k < last ? face(own, k + 1) : crest;
+    out.push([(x + next) / 2, top + 0.02, zAt(top, 0.5)]);
     under = top + 0.01;
   }
   // The back of a crest, then the clifftop's edge.
   const deck = r.deck + lift;
-  out.push([crest, r.top[last] + lift + 0.01, z], [crest + 0.04, deck + 0.01, z]);
-  out.push([Math.max(r.back, crest + 0.1), deck + 0.01, z]);
-  out.push([Math.max(r.back, crest + 0.1) + 0.5, Math.min(gy(r.back + 0.6, z), deck) - 0.4, z]);
+  const zs = z + (end ? tilt(z, deck) : 0);
+  out.push([crest, (r.crest ? topOf(own, last) : r.deck) + lift + 0.01, zs]);
+  out.push([crest + 0.04, deck + 0.01, zs]);
+  out.push([Math.max(back, crest + 0.1), deck + 0.01, zs]);
+  out.push([Math.max(back, crest + 0.1) + 0.5, Math.min(gy(back + 0.6, z), deck) - 0.4, zs]);
   return out;
 };
 
@@ -94,16 +136,17 @@ const spanAt = (p: Vec3[], r: Row, y: number): [number, number] | undefined => {
   return undefined;
 };
 /**
- * The rock's bare side at z, where the strip `a` (toward z 0) meets the unlike strip `b`: at each
+ * The rock's bare side at the joint at z, where the strip `a` (toward z 0) meets the unlike strip `b`: at each
  * height from the face of the one that stands out to the other's, or to its own back where the other has no rock.
  */
-const side = (o: number[], a: Row, b: Row, z: number, paint: Paint) => {
-  const [pa, pb] = [profile(a, z), profile(b, z)];
+const side = (o: number[], z: number, paint: Paint) => {
+  const [a, b] = [rowAt(z - 0.01), rowAt(z + 0.01)];
+  const [pa, pb] = [profile(z, -1), profile(z, 1)];
   const ys = [...pa, ...pb].map(v => v[1]).sort((u, v) => u - v);
   const quad = (x0: number[], x1: number[], y0: number, y1: number, way: number) => {
     const n: Vec3 = [0, 0, way];
     const at = (x: number, y: number) => {
-      const v: Vec3 = [x, y, z];
+      const v: Vec3 = [x, y, z + tilt(z, y)];
       return [...v, ...n, ...paint(v, n)];
     };
     const [p, q, r, s] = [at(x0[0], y0), at(x1[0], y0), at(x1[1], y1), at(x0[1], y1)];
@@ -174,59 +217,32 @@ const column = (o: number[], c: Column, tops: number[], s: number) => {
 /** The cliffs and the climbs' columns. */
 export const cliffs = (): number[] => {
   const o: number[] = [];
-  let rings: Vec3[][] = [];
   const paint = granite(0.7);
-  // Past the beach's ends, behind the headlands' face: the faces themselves, the ground rising with them.
-  const beyond = (z: number) => {
-    const x = Array.from({ length: WALLS }, (_, k) => face(z, k));
-    const back = x[WALLS - 1] + 3;
-    const top = x.map((_, k) => Math.min(topOf(z, k), LIP_Y));
-    rings.push(
-      profile(
-        { x, top, crest: 0, back, deck: LIP_Y },
-        z,
-        Math.max(gy(back + 1, z) - LIP_Y - 0.6, 0),
-      ),
-    );
-  };
-  for (let z = -PAST; z < ROWS[0].z0; z += STEP_OUT) {
-    beyond(z);
-  }
-  const far = (a: Row, b: Row, k: number) =>
-    Math.max(Math.abs(a.x[k] - b.x[k]) - BREAK.face, Math.abs(a.top[k] - b.top[k]) - BREAK.top) > 0;
-  const breaks = (a: Row, b: Row) =>
-    a.x.some((_, k) => far(a, b, k)) || !a.crest !== !b.crest || Math.abs(a.back - b.back) > 1;
-  const all = (r: Row) => [...r.x, ...r.top, r.crest, r.back, r.deck];
-  let drawn = 0;
-  ROWS.forEach((r, i) => {
-    const [a, b] = [ROWS[i - 1], ROWS[i + 1]];
-    const [cut, next] = [!a || breaks(a, r), !b || breaks(r, b)];
-    if (cut && a) {
+  let rings: Vec3[][] = [];
+  const stops = [-PAST, ...BENDS, FRAME.wide + PAST];
+  stops.forEach((z, i) => {
+    if (JOINTS.includes(z)) {
+      rings.push(profile(z, -1));
       skin(o, rings, paint, false);
-      side(o, a, r, r.z0, paint);
-      rings = [];
+      side(o, z, paint);
+      rings = [profile(z, 1)];
+    } else {
+      rings.push(profile(z));
     }
-    if (cut) {
-      rings.push(profile(r, r.z0));
-    }
-    const between =
-      !cut &&
-      !next &&
-      drawn === i - 1 &&
-      all(r).every((v, k) => Math.abs(v - (all(a)[k] + all(b)[k]) / 2) < BREAK.flat);
-    if (!(cut && next) && !between) {
-      rings.push(profile(r, r.z0 + STRIP / 2));
-      drawn = i;
-    }
-    if (next) {
-      rings.push(profile(r, r.z0 + STRIP));
+    const next = stops[i + 1] ?? z;
+    const out = z < -ENDS || next > FRAME.wide + ENDS;
+    const n = Math.ceil((next - z) / (out ? STEP_OUT : STEP));
+    for (let j = 1; j < n; j++) {
+      rings.push(profile(z + ((next - z) * j) / n));
     }
   });
-  for (let z = FRAME.wide + ENDS + STEP_OUT; z <= FRAME.wide + PAST; z += STEP_OUT) {
-    beyond(z);
-  }
   skin(o, rings, paint, false);
+  // Its faces flat, their edges near sharp.
+  for (let i = 1; i < FLAT; i++) {
+    facet(o, 0);
+  }
   CLIMBS.forEach((c, i) => c.columns.forEach((k, j) => column(o, k, BAY.tops[i], 10 * i + j)));
   facet(o, 0);
+
   return o;
 };

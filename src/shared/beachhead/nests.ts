@@ -8,13 +8,12 @@ import type { NestDef } from '../assault/types';
 import { box, ghost } from '../beach/boxes';
 import { STONE } from '../beach/constants';
 import type { Brush } from '../world';
-import { ENDS, ROWS, STRIP } from './climb';
+import { rowAt } from './climb';
 import { gy } from './ground';
 import { along, GUN } from './works';
 
 /** The clifftop at (x, z): the rock's deck at its edge, the ground behind. */
-export const deckAt = (x: number, z: number): number =>
-  Math.max(ROWS[Math.floor((z + ENDS) / STRIP)].deck, gy(x, z));
+export const deckAt = (x: number, z: number): number => Math.max(rowAt(z).deck, gy(x, z));
 
 /** Each nest's gun, x and z, the bunker it goes with, and the sides its ring has (z). */
 const GUNS: { x: number; z: number; of: number; sides: number[] }[] = [

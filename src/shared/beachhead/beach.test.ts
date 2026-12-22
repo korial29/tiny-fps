@@ -113,11 +113,13 @@ describe("the landing's beach", () => {
     }
   });
 
-  it('has bot cover all the way up each lane, no gap over 24 m', () => {
+  it('has bot cover all the way up each lane, no gap over 18 m, five places or more by the bank', () => {
     A.gullies.forEach((_, g) => {
       const xs = [...new Set(coverOf(world, A, g).map(s => s[0]))].sort((a, b) => a - b);
       const gaps = xs.slice(1).map((x, i) => x - xs[i]);
-      expect(Math.max(...gaps), `lane ${g}`).toBeLessThan(24);
+      expect(Math.max(...gaps), `lane ${g}`).toBeLessThanOrEqual(18);
+      const mid = coverOf(world, A, g).filter(([x]) => x > 10 && x < 40);
+      expect(mid.length, `lane ${g}`).toBeGreaterThanOrEqual(5);
     });
   });
 });

@@ -10,12 +10,16 @@ import { STONE } from '../beach/constants';
 import { box, ghost } from '../beach/boxes';
 import { leap, type Leg, type P } from '../routes/legs';
 import type { Brush } from '../world';
-import { BAY, face, HORN_X, hornBack, LIP_Y, topOf, WALLS } from './cliff';
+import { BAY, face, HORN_X, hornBack, JOINTS, LIP_Y, topOf, WALLS } from './cliff';
 import { BUNKERS, FRAME, type Vec3 } from './frame';
 import { gy } from './ground';
 
-/** Metres along z of one of the walls' boxes at its narrowest (like ones are merged), and the grid their faces are laid on. */
-export const STRIP = 0.5;
+/**
+ * Metres along z of one of the walls' boxes at its narrowest and its widest, and the most the rock's
+ * faces and ledges move over one: the boxes follow the rock's facets (cliff.ts), narrow where these
+ * turn away and wide where they are flat.
+ */
+const STRIP = { least: 0.25, most: 1, move: 0.2 };
 /** Metres past the beach's ends the strips start and stop: behind the headlands' face (heads.ts). */
 export const ENDS = 10;
 const GRID = 8;
@@ -42,40 +46,69 @@ const backOf = (z0: number, z1: number): number => {
  * of its middle, as wide as the casemate between its horns (cliff.ts HORN_X). Nobody stands nor hangs before a gun.
  */
 const FRONT = 5.5;
-const shut = (i: number, k: number): boolean =>
-  k > 0 && BUNKERS.some(([, bz]) => Math.abs(-ENDS + (i + 0.5) * STRIP - bz) < FRONT);
+const shut = (z: number, k: number): boolean =>
+  k > 0 && BUNKERS.some(([, bz]) => Math.abs(z - bz) < FRONT);
 
 /** How far over the clifftop a lip's rock is a crest of its own, cut at HORN_X or `deep` m back. */
-const CREST = { over: 0.4, deep: 2.2 };
+export const CREST = { over: 0.4, deep: 2.2 };
 
-/** A strip of the cliffs, STRIP m along z from z0: each wall's face and top, how far back a crest runs (0: none), and where and how high the lip's rock meets the clifftop. */
+/** A strip of the cliffs, along z from z0 to z1: each wall's face and top, how far back a crest runs (0: none), and where and how high the lip's rock meets the clifftop. */
 export interface Row {
   z0: number;
+  z1: number;
   x: number[];
   top: number[];
   crest: number;
   back: number;
   deck: number;
 }
+/** Where the strips end: at each joint of the rock and bound, else where the rock has moved by STRIP.move. */
+const strips = (): P[] => {
+  const cuts = [...JOINTS, ...BUNKERS.flatMap(([, z]) => [z - FRONT, z + FRONT])];
+  const out: P[] = [];
+  const at = (z: number) => LEVELS.flatMap(k => [face(z, k), topOf(z, k)]);
+  for (let z = -ENDS; z < FRAME.wide + ENDS;) {
+    const from = at(z + 0.01);
+    let end = z + STRIP.least;
+    while (
+      end < FRAME.wide + ENDS &&
+      end - z < STRIP.most &&
+      !cuts.includes(end) &&
+      at(end + STRIP.least - 0.01).every((v, i) => Math.abs(v - from[i]) < STRIP.move)
+    ) {
+      end += STRIP.least;
+    }
+    out.push([z, end]);
+    z = end;
+  }
+  return out;
+};
 /** The strips from the beach's south end to its north one: the boxes below, and the drawing (client/beachhead/cliff.ts). */
-export const ROWS: Row[] = Array.from({ length: (FRAME.wide + 2 * ENDS) / STRIP }, (_, i) => {
-  const z0 = -ENDS + i * STRIP;
-  const z = z0 + STRIP / 2;
+export const ROWS: Row[] = strips().map(([z0, z1]) => {
+  const z = (z0 + z1) / 2;
   const x = LEVELS.map(k => snap(face(z, k)));
   const top = LEVELS.map(k => snap(topOf(z, k)));
   const lip = x[WALLS - 1];
-  const back = Math.max(backOf(z0, z0 + STRIP), lip + 1);
+  const back = Math.max(backOf(z0, z1), lip + 1);
   // The lip stands over the ground behind it, which it follows.
   let deck = LIP_Y;
   for (let u = lip; u <= back; u += 0.25) {
-    deck = Math.max(deck, gy(u, z0) + PROUD, gy(u, z0 + STRIP) + PROUD);
+    deck = Math.max(deck, gy(u, z0) + PROUD, gy(u, z1) + PROUD);
   }
   deck = Math.min(deck, LIP_Y + 0.35);
   const crest =
     top[WALLS - 1] > LIP_Y + CREST.over
-      ? Math.max(top[WALLS - 1] > LIP_Y + 3 ? snap(hornBack(z)) : HORN_X, lip + CREST.deep)
+      ? Math.max(hornBack(z) ? snap(hornBack(z)) : HORN_X, lip + CREST.deep)
       : 0;
-  return { z0, x, top: [...top.slice(0, -1), crest ? top[WALLS - 1] : deck], crest, back, deck };
+  return {
+    z0,
+    z1,
+    x,
+    top: [...top.slice(0, -1), crest ? top[WALLS - 1] : deck],
+    crest,
+    back,
+    deck,
+  };
 });
 
 /** The walls' boxes: a row a wall, each from its face into the next one's, the top one's to the clifftop's ground. */
@@ -86,12 +119,21 @@ const ROCK: Brush[] = (() => {
     for (let i = 0; i < ROWS.length;) {
       const a = of(ROWS[i]);
       let j = i + 1;
-      while (j < ROWS.length && String(of(ROWS[j])) === String(a) && shut(j, k) === shut(i, k)) {
+      while (
+        j < ROWS.length &&
+        String(of(ROWS[j])) === String(a) &&
+        shut(ROWS[j].z0 + 0.01, k) === shut(ROWS[i].z0 + 0.01, k)
+      ) {
         j++;
       }
       if (a) {
-        const b = ghost(box(a[0], 0, ROWS[i].z0, a[1], a[2], ROWS[i].z0 + (j - i) * STRIP, STONE));
-        out.push(shut(i, k) ? { ...b, sheer: true, slick: true } : b);
+        const b = ghost(box(a[0], 0, ROWS[i].z0, a[1], a[2], ROWS[j - 1].z1, STONE));
+        const z = (ROWS[i].z0 + ROWS[i].z1) / 2;
+        // A horn's rock (the last of the lip's) gives no hold: its top is over a jump and out of reach.
+        const horn = k === WALLS - 1 && a[2] > LIP_Y + 2;
+        out.push(
+          shut(z, k) ? { ...b, sheer: true, slick: true } : horn ? { ...b, slick: true } : b,
+        );
       }
       i = j;
     }
@@ -249,8 +291,10 @@ export const CLIFFS: Brush[] = [
   ),
 ];
 
+/** The strip at z. */
+export const rowAt = (z: number): Row => ROWS.find(r => z < r.z1) ?? ROWS[ROWS.length - 1];
 /** The height of the rock over wall `k` at z. */
-const ledgeAt = (z: number, k: number) => ROWS[Math.floor((z + ENDS) / STRIP)].top[k];
+const ledgeAt = (z: number, k: number) => rowAt(z).top[k];
 /**
  * The ways off the four shoulders, 12 m under the horns, for whoever fell on one: a jump over the
  * chimney beside it, toward the bay's upper ledge. x and z of each one's take-off and landing.

@@ -57,6 +57,14 @@ const SEAWALL_BOXES: Brush[] = WALL_RUNS.flatMap(([z0, z1]) => {
 export const GUN = { up: 1.4, back: 0 };
 
 /**
+ * Metres along x and z of the pieces a casemate's walls and roof are made of where the berm is heaped
+ * on them. The bots' mesh takes a box no higher than the highest ground under it for ground: whole, the
+ * walls and the roof left a floor inside the concrete, and a bot on the roof walked for ever at
+ * a door it saw through it (2026-12-22).
+ */
+const TILE = 1;
+
+/**
  * One casemate's boxes, at (bx, bz) on its floor `f` (CASEMATE's frame): the front's lower wall
  * and its bulge, the slit's cheeks, the lip over the slit, the side walls, the back wall either
  * side of the door and its lintel, the roof and its visor.
@@ -69,6 +77,14 @@ export const casemate = (bx: number, bz: number, f: number): Brush[] => {
   const low = f - 0.6;
   const b = (a: number, c: number, d: number, e: number, g: number, h: number) =>
     ghost(box(a, c, bz + d, e, g, bz + h, TEX.CONCRETE));
+  const tiles = (a: number, e: number, d: number, h: number) => {
+    const [n, m] = [Math.ceil((e - a) / TILE), Math.ceil((h - d) / TILE)];
+    return Array.from({ length: n * m }, (_, i) => {
+      const [u, v] = [i % n, Math.floor(i / n)];
+      const [px, pz] = [(e - a) / n, (h - d) / m];
+      return b(a + u * px, low, d + v * pz, a + (u + 1) * px, f + ceil + roof, d + (v + 1) * pz);
+    });
+  };
   return [
     // The front under the slit, and the low apron of its round bulge.
     b(ox0, low, -oz, x0, f + sill, oz),
@@ -80,16 +96,17 @@ export const casemate = (bx: number, bz: number, f: number): Brush[] => {
     b(ox0, low, -oz, x0, f + ceil, -slitHalf),
     b(ox0, low, slitHalf, x0, f + ceil, oz),
     b(ox0, f + sill + slit, -slitHalf, x0, f + ceil, slitHalf),
-    // The side walls.
-    b(x0, low, -oz, x1, f + ceil, -hz),
-    b(x0, low, hz, x1, f + ceil, oz),
-    // The back wall, its door and the lintel.
-    b(x1, low, -oz, ox1, f + ceil, -door / 2),
-    b(x1, low, door / 2, ox1, f + ceil, oz),
-    b(x1, f + doorH, -door / 2, ox1, f + ceil, door / 2),
+    // The side walls and the back one either side of its door, up to the roof's top.
+    ...tiles(x0, x1, -oz, -hz),
+    ...tiles(x0, x1, hz, oz),
+    ...tiles(x1, ox1, -oz, -door / 2),
+    ...tiles(x1, ox1, door / 2, oz),
+    // The door's lintel.
+    b(x1, f + doorH, -door / 2, ox1, f + ceil + roof, door / 2),
     // The roof, its brow out over the front.
     b(ox0 - visor, f + ceil + roof - CASEMATE.brow, -oz, ox0, f + ceil + roof, oz),
-    b(ox0, f + ceil, -oz, ox1, f + ceil + roof, oz),
+    b(ox0, f + ceil, -oz, x0, f + ceil + roof, oz),
+    b(x0, f + ceil, -hz, x1, f + ceil + roof, hz),
   ];
 };
 

@@ -4,13 +4,8 @@
 // so the rock is boxes (climb.ts) and the relief jumps up inside them (ground.ts); the scenery
 // (client/beachhead/cliff.ts) draws the faces from the same numbers. No Math.sin nor Math.cos: host
 // and clients build the same boxes. No DOM, no Node API.
-import { noise } from '../maths/noise';
+import { hash } from '../maths/hash';
 import { FRAME } from './frame';
-
-const sm = (t: number) => {
-  const c = Math.min(Math.max(t, 0), 1);
-  return c * c * (3 - 2 * c);
-};
 
 /** The cliffs' lip: the clifftop's height at its edge. */
 export const LIP_Y = 29;
@@ -58,18 +53,25 @@ const bay = (climb: number, to: number): Block => ({
 const CLEFT: Block['walls'] = [0, 0, 0, [99.9, 99.9, LIP_Y, LIP_Y]];
 /**
  * How far back the rock of a lip higher than the clifftop runs, x: the horns of rock either side of each
- * bunker, 5 m over the clifftop's ledge (a marine gets 3.6 m up), out of its gun's fan. They close the way to the ledge before its slit
- * where an invisible bound did (the user, 2026-12-22: nothing solid that is not drawn).
+ * bunker, out of its gun's fan. They close the way to the ledge before its slit
+ * where an invisible bound did (the user, 2026-12-22: nothing solid that is not drawn). A crag that
+ * falls away from the casemate, no pillar: 3 to 4.6 m over the clifftop, over any class's jump, and
+ * its rock gives no hold (climb.ts, `slick`), so nobody perches on it.
  */
 export const HORN_X = 101;
-/** A horn is no slab: its top humps `high` m up its middle, broken by `rough`, and its back is `deep` m further there than at its ends. */
-const HORN = { high: 1.6, rough: 1.2, deep: 1 };
+/** How far back a horn's rock runs at its outer end and by the casemate, from HORN_X. */
+const HORN = [-1, 0.4];
 /** Whether the block's lip is a horn. */
-const horned = (b: Block) => (b.walls[WALLS - 1] as number[])[2] > LIP_Y + 3;
-/** How far back the horn at z runs, x. */
+const horned = (b: Block) => Math.max(...(b.walls[WALLS - 1] as number[]).slice(2)) > LIP_Y + 3;
+/** How far back the horn at z runs, x; 0 where there is none. */
 export const hornBack = (z: number): number => {
-  const t = blockAt(z)[1];
-  return HORN_X - 0.6 + HORN.deep * (4 * t * (1 - t)) * noise(z / 1.1, 4.5, 191);
+  const [b, t] = blockAt(z);
+  if (!horned(b)) {
+    return 0;
+  }
+  const [, , y0, y1] = b.walls[WALLS - 1] as number[];
+  const u = y1 > y0 ? t : 1 - t;
+  return HORN_X + HORN[0] + (HORN[1] - HORN[0]) * u;
 };
 /**
  * The cliffs from south to north (the user, 2026-12-22: a natural sea cliff, not a terraced quarry).
@@ -91,7 +93,7 @@ export const BLOCKS: Block[] = [
   {
     to: 30.5,
     rough: 0.9,
-    walls: [[87, 85, 11.8, 12.4], 0, [92.4, 91.6, 21.2, 22.3], [97.8, 96.8, 33.4, 33.4]],
+    walls: [[87, 85, 11.8, 12.4], 0, [92.4, 91.6, 21.2, 22.3], [98.6, 96.8, 32.1, 33.6]],
   },
   {
     to: 41.5,
@@ -101,7 +103,7 @@ export const BLOCKS: Block[] = [
   {
     to: 46,
     rough: 0.9,
-    walls: [[86.6, 88.4, 12, 12.8], 0, [91.8, 93.4, 23, 22.4], [96.8, 98, 33.4, 33.4]],
+    walls: [[86.6, 88.4, 12, 12.8], 0, [91.8, 93.4, 23, 22.4], [96.8, 98.8, 33.4, 32]],
   },
   { to: 48, rough: 0, walls: CLEFT },
   { to: 50.5, rough: 0.5, walls: [0, 0, [92.6, 93.6, 24, 22.6], [98.6, 101, 29.8, 29.2]] },
@@ -110,7 +112,7 @@ export const BLOCKS: Block[] = [
   {
     to: 78.5,
     rough: 1,
-    walls: [[88, 85.6, 12, 11.8], 0, [93.6, 91.8, 22.4, 23.4], [98.2, 96.8, 33.4, 33.4]],
+    walls: [[88, 85.6, 12, 11.8], 0, [93.6, 91.8, 22.4, 23.4], [98.9, 96.8, 32, 33.5]],
   },
   {
     to: 89.5,
@@ -120,7 +122,7 @@ export const BLOCKS: Block[] = [
   {
     to: 94,
     rough: 0.9,
-    walls: [[85.2, 87.4, 12.4, 11.8], 0, [91.8, 92.8, 22.2, 21.5], [96.8, 98, 33.4, 33.4]],
+    walls: [[85.2, 87.4, 12.4, 11.8], 0, [91.8, 92.8, 22.2, 21.5], [96.8, 98.6, 33.7, 32.1]],
   },
   { to: 96, rough: 0, walls: CLEFT },
   bay(2, 113),
@@ -143,7 +145,7 @@ const SWELL: [climb: number, k: number, z0: number, z1: number, out: number][] =
   [0, 1, 7, 11.4, 1.3],
   [0, 2, 16, 18.8, 0.7],
   [0, 3, 21, 24, 1.2],
-  [1, 0, 61.4, 72, 2.2],
+  [1, 0, 63, 72, 2.2],
   [1, 1, 50.5, 54, 1.4],
   [1, 2, 59, 63, 1],
   [1, 2, 66.8, 72, 1.5],
@@ -170,12 +172,50 @@ const blockAt = (z: number): [Block, number, number] => {
   return [BLOCKS[i], Math.min(Math.max((z - z0) / (z1 - z0), 0), 1), i];
 };
 
+/** The narrowest and the widest a facet of the rock is along z, m. */
+const FACET = [2.2, 5.6];
+/**
+ * The corners of wall `k`'s facets in block `i`, along z: broad faces of uneven width (the user's
+ * cliffs are sea rock, not organ pipes, 2026-12-22), the rock flat from one to the next.
+ */
+const CORNERS: number[][][] = BLOCKS.map((b, i) => {
+  const [a, c] = [i ? BLOCKS[i - 1].to : -PAST, i < BLOCKS.length - 1 ? b.to : FRAME.wide + PAST];
+  return b.walls.map((_, k) => {
+    const out = [a];
+    for (let n = 0; c - out[n] > FACET[0] * 1.7; n++) {
+      const left = c - out[n];
+      const w = FACET[0] + (FACET[1] - FACET[0]) * hash(i, 7 * k + n, 181);
+      out.push(out[n] + Math.round(4 * Math.min(w, left - FACET[0] * 0.8)) / 4);
+    }
+    return [...out, c];
+  });
+});
+/** A value of the facets' own, 0 to 1 at each corner (`s` its seed) and straight between them, at z on wall `k`. */
+export const facetAt = (z: number, k: number, s: number): number => {
+  const [, , i] = blockAt(z);
+  const l = CORNERS[i][k];
+  let n = 1;
+  while (n < l.length - 1 && z > l[n]) {
+    n++;
+  }
+  const t = Math.min(Math.max((z - l[n - 1]) / (l[n] - l[n - 1]), 0), 1);
+  const at = (m: number) => hash(16 * i + m, k, s);
+  return at(n - 1) + (at(n) - at(n - 1)) * t;
+};
+/** Every z where a facet or a swell of a wall starts, in order: the drawing's stations. */
+export const BENDS: number[] = [
+  ...new Set([
+    ...CORNERS.flat(2),
+    ...SWELL.flatMap(([, , a, b]) => [a, a + (b - a) / 3, b - (b - a) / 3, b]),
+  ]),
+].sort((a, b) => a - b);
+
 /** Whether wall `k` has a ledge at z (the lip always): else the rock goes straight up to the next one. */
 export const stands = (z: number, k: number): boolean => blockAt(z)[0].walls[k] !== 0;
 
 /** The x of wall `k`'s face at z (0 the lowest). */
 export const face = (z: number, k: number): number => {
-  const [b, t, i] = blockAt(z);
+  const [b, t] = blockAt(z);
   const w = b.walls[k];
   if (!w) {
     return face(z, k + 1);
@@ -183,29 +223,23 @@ export const face = (z: number, k: number): number => {
   let x = w[0] + (w[1] - w[0]) * t;
   // The headlands' lip is straight before the guns.
   if (k < WALLS - 1 || !b.walls[1]) {
-    x += b.rough * noise(z / 2.3, 9.5 + 4 * k + i, 181);
+    x += b.rough * facetAt(z, k, 183);
   }
   for (const [c, j, z0, z1, out] of SWELL) {
     if (c === b.climb && j === k && z > z0 && z < z1) {
-      // Rounded: up over a third of the range from either end.
-      x -= out * sm((3 * (z - z0)) / (z1 - z0)) * sm((3 * (z1 - z)) / (z1 - z0));
+      // Flat, up over a third of the range from either end.
+      x -= out * Math.min((3 * (z - z0)) / (z1 - z0), (3 * (z1 - z)) / (z1 - z0), 1);
     }
   }
   return k === WALLS - 1 ? x : Math.min(x, face(z, k + 1) - LEAST);
 };
 /** The top of wall `k` at z: the height of the ledge over it. */
 export const topOf = (z: number, k: number): number => {
-  const [b, t, i] = blockAt(z);
+  const [b, t] = blockAt(z);
   const w = b.walls[k];
   if (w) {
     const flat = k === WALLS - 1 || b.climb !== undefined;
-    if (k === WALLS - 1 && horned(b)) {
-      const hump = 4 * t * (1 - t);
-      return w[2] + hump * (HORN.high + HORN.rough * (noise(z / 0.9, 2.5, 193) - 0.5));
-    }
-    return (
-      w[2] + (w[3] - w[2]) * t + (flat ? 0 : UNEVEN * (noise(z / 3, 3.5 + 5 * k + i, 189) - 0.5))
-    );
+    return w[2] + (w[3] - w[2]) * t + (flat ? 0 : UNEVEN * (facetAt(z, k, 189) - 0.5));
   }
   // No ledge: its share of the way from the last one to the next, for the drawing's rows.
   let [lo, hi] = [k - 1, k + 1];

@@ -7,6 +7,7 @@ import { Sim } from '../../../test/pilot';
 import { fly, type Leg } from '../../../test/routes';
 import { navOf, path } from '../nav';
 import { canStand } from '../physics/collision';
+import { KITS } from '../kit';
 import { KEY } from '../types';
 import { build } from '../world';
 import { outOf } from '../bot/assault';
@@ -136,6 +137,51 @@ describe('the cliffs', () => {
       expect(Math.hypot(end[0] - A.bunkers[0].door[0], end[2] - A.bunkers[0].door[2])).toBeLessThan(
         1,
       );
+    }
+  });
+
+  it('keep every class off the horns by the bunkers from the clifftop, and let down whoever gets on one', () => {
+    const nav = navOf(world);
+    for (const [, bz] of BUNKERS) {
+      for (const s of [-1, 1]) {
+        // From the clifftop outside it, a double jump and a grab at it, again and again.
+        for (const kit of KITS) {
+          const b = at(100.6, LIP_Y + 0.6, bz + s * 11);
+          b.kit = kit;
+          for (let n = 0; n < 240; n++) {
+            const jump = n % 60 === 10 || n % 60 === 30;
+            b.step(KEY.FORWARD | (jump ? KEY.JUMP : 0), s > 0 ? 0 : Math.PI);
+            expect(b.p.ground && b.p.y > LIP_Y + 2.5, `${bz} ${s}`).toBe(false);
+          }
+        }
+        // Put down on it, a bot walks off it to the bunker's door, never stuck.
+        for (const dz of [7, 8, 9, 10]) {
+          const b = at(99.5, LIP_Y + 5, bz + s * dz);
+          b.until(p => p.ground, 0, 0, 200);
+          const [door] = A.bunkers.filter(q => Math.abs(q.door[2] - bz) < 9).map(q => q.door);
+          for (let n = 0; n < 600 && b.p.y > LIP_Y + 2; n++) {
+            const p = b.p;
+            const next =
+              path(nav, world, [p.x, p.y, p.z], door).find(
+                q => Math.hypot(q.to[0] - p.x, q.to[2] - p.z) > 0.5,
+              )?.to ?? door;
+            b.step(KEY.FORWARD, Math.atan2(p.x - next[0], p.z - next[2]));
+          }
+          expect(b.p.y, `put down ${s * dz} off ${bz}`).toBeLessThan(LIP_Y + 2);
+        }
+      }
+    }
+  });
+
+  it("have no floor of the bots' that runs into a casemate's wall", () => {
+    const nav = navOf(world);
+    for (const [bx, bz] of BUNKERS) {
+      for (const s of [-1, 1]) {
+        // Beside the door, on the passage's flank: round the jamb, not through it.
+        const way = path(nav, world, [bx + 9.9, 31.4, bz + s * 2.2], [bx - 0.3, 30, bz]);
+        expect(way.length).toBeGreaterThan(1);
+        expect(Math.abs(way[0].to[2] - bz)).toBeLessThan(1);
+      }
     }
   });
 

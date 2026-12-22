@@ -52,10 +52,11 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
  * (+144,651) with the beach 44 m longer and the sand and sea under it, the cliffs drawn from their
  * boxes' strips with a side at each break, the headlands' rocks longer and cut finely to the face a
  * body meets, the nests' gabions (the user, 2026-12-22: "you sometimes go through the rocks", "make the
- * beach longer to cross", "add 2 machine guns"). No vertex cap on a map's look (the user).
+ * beach longer to cross", "add 2 machine guns"); 795,696 (-47,001) with the cliffs back in broad leaning
+ * facets instead of a flute a strip, five more rocks by the bank (2026-12-22). No vertex cap on a map's look (the user).
  */
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
-  'landfall:assault': { all: 842697, detail: 0 },
+  'landfall:assault': { all: 795696, detail: 0 },
 };
 
 /** Levels of detail of a runner: 0 far, 1 near, 3 close (the Hunter has no level 3 of his own: it draws as 1). */

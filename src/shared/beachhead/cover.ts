@@ -91,6 +91,13 @@ export const BOULDERS: number[][] = [
   [18, 9, 2.4, 2.4, 406],
   [17, 74, 2.2, 2.2, 407],
   [27, 112, 2.3, 2.1, 408],
+  // Either side of the bank, where the middle and the north lanes had next to nowhere to crouch out of
+  // all four guns' sight (2026-12-22): no more than 18 m between two such places, up any lane.
+  [20.5, 52, 1.9, 1.95, 420],
+  [30, 65, 2, 1.95, 421],
+  [19.5, 104, 1.9, 1.95, 422],
+  [30, 97, 1.9, 1.95, 423],
+  [28, 15, 2.1, 2.1, 425],
   // The clusters.
   [46, 18, 2.4, 2.2, 409],
   [46, 63, 2.3, 2.1, 410],

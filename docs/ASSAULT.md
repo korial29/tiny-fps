@@ -56,7 +56,8 @@ the summit". They replace the blockout's hill, gullies and spurs below (`src/sha
   bunkers' headlands stand proud, four chimneys run from the beach to the top beside the climbs, the
   edge of the clifftop goes from y 29 to 30.7 outside the climbs and the guns' fronts.
 - The rock is boxes in the physics: a body walks up any slope of the relief, so its steep part hides
-  inside them. The rock is drawn from the same 0.5 m strips as its boxes (`ROWS`), the headlands cut to
+  inside them. The rock is broad facets 2 to 6 m wide (`CORNERS`), their corners leaning, no two
+  alike side by side; the boxes follow them in strips 0.25 to 1 m wide (`ROWS`), the headlands cut to
   the face that stops a body (`heads.ts`): `solid.test.ts` holds drawn and solid together. Bunker floors at y 30, the summit at 37.5.
 - Fallen boulders at the headlands' foot (`scree.ts`), solid, too low to reach a ledge from; the stones
   round them are drawn only. No fern grows on the way to a climb.
@@ -69,7 +70,8 @@ the summit". They replace the blockout's hill, gullies and spurs below (`src/sha
   runner's chest is in its fire from the shore to the seawall, cover aside, across its whole arc. The rock's
   lip 2.3 m before the pivot masks what lies past x 74: the cliffs' foot and the climbs are dead ground.
 - The slit and the rock 5.5 m either side of it are bounds (`Brush.sheer`): bolts and sight pass, no
-  body. Past them two horns of rock (`HORN_X`), 4.4 to 6 m over the clifftop, close the way.
+  body. Past them two crags (`HORN_X`), 3 to 4.7 m over the clifftop, falling away
+  from the casemate, close the way: over any jump, and no hold on them (`slick`).
 - Two open nests (`nests.ts`) at the lip, guns at (104.2, 22.9) and (103.6, 69.6): each covers its climb's gap in
   the seawall, the bunkers' dead ground, and the beach before it; the north climb has none over it.
 - Shells fall on the open beach alone, x −19 to 68, never past the seawall (the user, 2026-12-22), nor
@@ -159,7 +161,8 @@ surf). Both from the round's clock (Predictor.landing()) and the lanes' times, a
 tight belt by the water (x −14 to 3); 15 m of bare sand; a bank of shingle (`BANK`, x 23, 2 m high,
 three gaps), a line worth holding, the plasma gun's rack behind it; 18 m of bare sand; clusters (x 41 to 47); a
 few last pieces before the seawall. Two ways of cover at least up each third of the width, no step over
-24 m (`beach.test.ts`). No line from a bunker's gun sees a whole path at once.
+24 m, and up each lane no more than 18 m between two places hidden from all four guns
+(`beach.test.ts`). No line from a bunker's gun sees a whole path at once.
 
 - Steel wedge barriers (the hedgehogs' boxes): low cover, its sloped plate hides a crouched runner
   from the front only in the drawing; the box is the hedgehog's.

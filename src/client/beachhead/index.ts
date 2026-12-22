@@ -8,10 +8,12 @@ import { FRAME } from '../../shared/beachhead/frame';
 import { gy } from '../../shared/beachhead/ground';
 import { HEADLANDS, PARADOS_RUNS, PARAPET_RUNS, parapetLine } from '../../shared/beachhead/works';
 import { GROVE } from '../../shared/beachhead/level';
+import { TREES } from '../../shared/beachhead/flora';
 import type { WorldDef } from '../../shared/world';
 import { FOREST_GLSL } from '../foliage/layers';
 import { rock } from '../jungle/rocks';
-import { fern } from '../jungle/models';
+import { fern, frond } from '../jungle/models';
+import { MARRAM_TUFT } from './data';
 import { mound } from '../jungle/mound';
 import { flowers } from '../foliage/flower';
 import { tiled } from '../render/detail/tiles';
@@ -27,6 +29,7 @@ import { BEACH_SHADER } from '../landfall/shader';
 import { lagoon, shore } from '../landfall/shore';
 import { bargeDrawer, warmBarges } from '../assault/barge/draw';
 import { gabion, jersey } from './barrier';
+import { clumpMass } from './clump';
 import { casemates } from './casemate';
 import { hedgehog } from './hedgehog';
 import { post } from './post';
@@ -57,16 +60,16 @@ const palms = () => {
     const h = (k: number) => hash(i, k, 98);
     spots.push([FRAME.rear + 6 + 16 * h(1), 8 * i + 6 * h(2)]);
   }
-  // The hill's palms (shared/beachhead/flora.ts), each trunk solid, leaning a little downhill.
-  for (const [x, z, r, s, size] of GROVE.palms) {
+  // The palms of the dune's clumps (shared/beachhead/flora.ts), standing in their mass, leaning a little.
+  for (const [x, z, size, s] of GROVE.palms) {
     const lean = 0.5 + 1.6 * hash(s, 1, 133);
     const down = x < FRAME.crest ? -1 : 1;
     p.add(
       x,
       gy(x, z),
       z,
-      r,
-      s,
+      TREES.r[0] + (TREES.r[1] - TREES.r[0]) * hash(s, 4, 133),
+      9100 + s,
       1,
       down * lean + hash(s, 2, 133) - 0.5,
       2 * hash(s, 3, 133) - 1,
@@ -90,18 +93,38 @@ const palms = () => {
 };
 
 /**
- * The hill's undergrowth (shared/beachhead/flora.ts): ferns and banana plants, a clump of flowers by
- * one in four, drawn near the eye (Decor.grass); their far shapes and blocks first (Decor.grassFar).
+ * The dune's ferns (shared/beachhead/flora.ts), in clumps and round the palms' clumps: ferns and
+ * banana plants, a clump of flowers by one in four, drawn as Landfall's undergrowth is: in tiles near
+ * the eye (Decor.grass), their far shapes and blocks first to GRASS_FAR (Decor.grassFar).
  */
 const undergrowth = () => {
   const [brush, low]: number[][] = [[], []];
-  for (const [x, z, big, s] of GROVE.plants) {
+  for (const [x, z, big, s] of GROVE.ferns) {
     const y = gy(x, z);
     // Seen from the beach, the way down the hill.
     mound(low, x, y, z, s, [-1, 0], big ? 1.25 : 1);
     fern(brush, x, y, z, s, big, big ? 6 : 7, big ? 8 : 4, low);
     if (hash(s, 5, 139) < 0.25) {
       flowers(brush, x + 0.5, gy(x + 0.5, z), z + 0.4, s + 1, low);
+    }
+  }
+  // The marram dotted over the sand: a few long blades from one root, with the far shapes (to GRASS_FAR).
+  const t = MARRAM_TUFT;
+  for (const [x, z, s] of GROVE.marram) {
+    const y = gy(x, z) - 0.05;
+    for (let i = 0; i < t.blades; i++) {
+      const h = (k: number) => hash(s, i * 4 + k, 175);
+      const k = 0.85 + 0.3 * h(3);
+      frond(
+        low,
+        [x + 0.15 * (h(0) - 0.5), y, z + 0.15 * (h(1) - 0.5)],
+        (2 * Math.PI * (i + h(2))) / t.blades,
+        t.rise[0] + t.rise[1] * (h(0) - 0.5),
+        t.long[0] + t.long[1] * h(1),
+        t.wide,
+        t.steps,
+        t.rgb.map(v => v * k),
+      );
     }
   }
   const far = tiled(low, GRASS_TILE);
@@ -112,6 +135,8 @@ export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined
   const land = cover();
   yield;
   const works = seawall().concat(casemates(), post());
+  // The palms' clumps' masses, drawn at every distance (clump.ts).
+  GROVE.clumps.forEach(c => clumpMass(works, c, gy));
   yield;
   // The barges' kits, built while the match loads (the 2026-12-19 rule): drawn each frame after.
   warmBarges(def.assault?.barges.length ?? 0);

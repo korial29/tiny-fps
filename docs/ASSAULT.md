@@ -106,16 +106,28 @@ from one to the next. No line from a bunker's gun sees a whole path at once.
   galvanised steel with hazard-yellow ends (`client/beachhead/barrier.ts`, `hedgehog.ts`). Their
   ghost boxes, and so the cover, are unchanged (`shared/beachhead/cover.ts` bagBoxes()).
 
-## Trees and undergrowth (the user, 2026-12-21: "add trees and vegetation")
+## The dune and what grows on it (the user, 2026-12-21)
 
-Landfall's palms, ferns and banana plants on the hill (`shared/beachhead/flora.ts`, drawn by
-`client/beachhead/index.ts`): on the headlands' flanks, behind the trench, on the plateau's ends
-and in the defenders' rear. None in a gully, on a leg climbed from the beach, in the trench,
-within 14 m of a bunker or along its passage, round the command post, or within 4 m of a spawn,
-rack or pickup; the rear's yard where the defenders spawn and arm stays bare. Each one stays under
-every line from a bunker's gun to the sand at the seawall and in the gun's dead ground (more than
-3° under GUN_PITCH), so none blinds a gun or hides a runner it would see. A palm's trunk is a
-ghost box a body meets (from 1 m under the ground to 4 m over it); the undergrowth is drawn only.
+"Add trees and vegetation", "clumps of trees, handled like Landfall's against lag", "clumps of
+ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at its summit"
+(Normandy's beaches were only an example of the look; palms fit the map). The data lives in
+`shared/beachhead/flora.ts`, the drawing in `client/beachhead/index.ts` and `clump.ts`.
+
+- **Sand.** The hill is the beach's sand, drier and greyer (`COVE.sand`'s second colour); grass in
+  irregular patches from x 116 up and over the plateau, all grass past the rear's wall
+  (`turfAt()`, read by `client/landfall/shore.ts` through `Cove.turf`). The casemates' roofs are
+  sand too. The patches are sand painted green: a real grass material is render work.
+- **Ferns** in ragged clumps with gaps between them (a few banana plants), drawn like Landfall's
+  undergrowth: in tiles near the eye, their far shapes to GRASS_FAR. Marram tufts dotted over the
+  sand, from jungle `frond()` (the kit has no grass-blade builder), drawn with the far shapes.
+- **Clumps of palms** from x 124 back toward the crest and the rear: each a lumpy mass of leaves on
+  the LEAF layer in the land (drawn at every distance, as Landfall's canopy), solid by ghost boxes
+  on each 2 m square over 0.8 m high, palms standing in it, a ring of ferns round its foot.
+- **Kept clear:** gullies (ferns out of their floor), the legs climbed from the beach (marram
+  aside), the trench, 14 m round a bunker and along its passage, the command post, 4 m round a
+  spawn, rack or pickup, the rear's yard; and every gun's fire lanes onto the beach (2.5 m either
+  side of each line to a runner's chest on the sand at x 50 every 10 m and in each seawall gap,
+  0.6 m under it).
 
 ## Shell fire
 

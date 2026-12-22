@@ -98,8 +98,11 @@ export const PROFILE: [number, number][] = [
 export const WALL_RING = 0.8;
 export const WALL_END = 8;
 
-/** The sod over a casemate's roof: the hill's grass grown back on the earth thrown over it. */
-export const SOD = [0.17, 0.21, 0.08];
+/**
+ * The sand over a casemate's roof, the dune's own blown back over it (the user, 2026-12-21: the hill
+ * a dune; it was the hill's grass).
+ */
+export const SOD = [0.52, 0.48, 0.38];
 
 /** The flag on the command post's mast: its cloth, its size, its rows and columns. */
 export const FLAG = { rgb: [0.24, 0.27, 0.16], long: 1.6, high: 1, cols: 8, rows: 4 };
@@ -107,3 +110,23 @@ export const FLAG = { rgb: [0.24, 0.27, 0.16], long: 1.6, high: 1, cols: 8, rows
 export const STEEL = [0.42, 0.43, 0.45];
 /** A slit's dark (a casemate's, the tower's). */
 export const DARK = [0.03, 0.03, 0.035];
+
+/**
+ * A clump of palms' mass of leaves (clump.ts): metres between its rings and along each, how far a
+ * point is shaken out of its ring, its shade's wander, and how far its edge sinks under the sand.
+ */
+export const CLUMP = { ring: 1.4, arc: 1.6, shake: 0.6, wander: 0.5, sink: 0.25 };
+
+/**
+ * A tuft of marram on the dune (index.ts, from jungle/models.ts's frond: no grass blade builder in
+ * the kit), drawn to GRASS_FAR with the ferns' far shapes: how many blades, their elevation and its spread (radians), their length and its spread,
+ * their width at the middle, steps along each, and their straw green.
+ */
+export const MARRAM_TUFT = {
+  blades: 7,
+  rise: [1.55, 0.2],
+  long: [1.05, 0.5],
+  wide: 0.07,
+  steps: 3,
+  rgb: [0.42, 0.47, 0.22],
+};

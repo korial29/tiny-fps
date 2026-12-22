@@ -1,109 +1,72 @@
-// The landing's trees and undergrowth (the user, 2026-12-21: "add trees and vegetation" on the
-// hills): palms, ferns and banana plants, Landfall's own, where the fight does not go. On the
-// headlands' flanks, behind the trench, on the plateau's ends and in the defenders' rear; never on
-// the slope the bunkers' guns sweep, in a gully, on a leg climbed from the beach (beachhead.test.ts),
-// in the trench, round the command post or by a spawn, a rack or a pickup (`keep`). A palm's trunk
-// is solid (a ghost box a body meets); the undergrowth is drawn only. Placed from the integer hash:
-// the host and every client agree. No DOM, no Node API.
-import { GUN_PITCH } from '../assault/data';
+// The landing's dune and what grows on it (the user, 2026-12-21: "add trees and vegetation", "put
+// clumps of trees and handle them like in Landfall to avoid lag", "on the hill, put clumps of
+// ferns", "the hill should be a vegetated dune: sand with ferns, and patches of grass here and
+// there at its summit", "like the beaches of Normandy"). The hill is sand (beachhead/level.ts
+// COVE), grass in patches toward its top (turfAt()); ferns in clumps over the whole dune, gaps
+// between them; a few clumps of trees toward the crest and in the rear, each a mass of leaves heaped
+// over the ground as Landfall's forest is (its canopy: drawn at every distance, solid),
+// palms in it with their crowns out and a wall of ferns round its foot. Never in a gully, on a leg climbed from
+// the beach (beachhead.test.ts), in the trench, round a bunker or along its passage, round the
+// command post or by a spawn, a rack or a pickup (`keep`); nothing tall in a gun's fire lanes onto
+// the beach (lanes()). From the integer hash and the shared noise: the host and every client agree.
+// No DOM, no Node API.
 import { box, ghost } from '../beach/boxes';
 import { WOOD } from '../beach/constants';
 import { hash } from '../maths/hash';
+import { noise } from '../maths/noise';
 import type { Brush } from '../world';
 import { BUNKERS, CASEMATE, FRAME, GULLIES, GULLY, POST, SEAWALL } from './frame';
 import { FLOORS, gy, trenchX } from './ground';
 import { CP, GUN, HEADLANDS } from './works';
 
+const sm = (t: number) => {
+  const c = Math.min(Math.max(t, 0), 1);
+  return c * c * (3 - 2 * c);
+};
+
 /**
- * Where trees and plants may stand: x from `from` (past the seawall's foot) to `to` (short of the
- * rear's wall), z within `edge` of the headlands' walls; under every line from a bunker's gun to
- * the sand at the seawall (sight()), by `under` m, a crown reaching `crown` m toward the sea from
- * its trunk, and in its dead ground. Metres kept from a gully's
- * wall, from the trench's line, from a bunker's middle and along its passage, from the command
- * post's ring, from the legs and from a `keep` point; and the rear's yard (x0, z0, x1, z1), where
- * the defenders spawn and arm, kept bare.
+ * Where trees and ferns may stand: x from `from` (past the seawall's foot) to `to` (short of the
+ * rear's wall), z within `edge` of the headlands' walls. Metres kept from a gully's wall (a fern
+ * from its floor only, `floor` past it), from the trench's line, from a bunker's middle and along
+ * its passage, from the command post's ring, from the legs and from a `keep` point; and the rear's
+ * yard (x0, z0, x1, z1), where the defenders spawn and arm, kept bare.
  */
 export const FLORA = {
-  from: 78,
+  from: 77,
   to: 173,
   edge: 4,
-  under: 0.6,
-  crown: 4,
-  dead: (3 * Math.PI) / 180,
   gully: 1,
-  trench: 5,
+  floor: 2,
+  trench: 4,
   bunker: 14,
   passage: [124, 5],
-  post: 6,
-  leg: 4,
+  post: 5,
+  leg: 3.5,
   keep: 4,
   yard: [150, 34, 174, 86],
 };
 
-/** The legs climbed from the beach (beachhead.test.ts): from each gully's head to the command post. */
-const LEGS: [number, number, number, number][] = GULLIES.map(g => [124, g, POST[0] - 6, POST[1]]);
-
-const seg = (x: number, z: number, [ax, az, bx, bz]: number[]) => {
-  const [dx, dz] = [bx - ax, bz - az];
-  const t = Math.min(Math.max(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0), 1);
-  return Math.hypot(x - ax - dx * t, z - az - dz * t);
-};
-
-/** The bunkers' guns' muzzles' places: x, y and z (level.ts AssaultDef's guns). */
-const GUNS = BUNKERS.map(([bx, bz], k) => [
-  bx + CASEMATE.inside[0] + GUN.back,
-  FLOORS[k] + GUN.up,
-  bz,
+/** The legs climbed from the beach (beachhead.test.ts): up each gully, then from its head to the command post. */
+const LEGS: [number, number, number, number][] = GULLIES.flatMap(g => [
+  [30, g, 124, g],
+  [124, g, POST[0] - 6, POST[1]],
 ]);
 
-/**
- * Whether something `high` m over the ground at (x, z) leaves every gun its view of the beach and
- * hides nobody from it: on each gun's bearing through it that reaches the seawall within the beach,
- * its top (and its crown, FLORA.crown m further on) stays FLORA.under m below the line from the gun
- * to the sand there, and in the gun's dead ground, more than FLORA.dead under the most it looks
- * down (GUN_PITCH): the slope under the spur it never sees.
- */
-export const sight = (x: number, z: number, high: number): boolean => {
-  const top = gy(x, z) + high;
-  return GUNS.every(([gx, gyy, gz]) => {
-    const [dx, dz] = [x - gx, z - gz];
-    if (dx >= 0) {
-      return true;
-    }
-    const k = (SEAWALL.x - gx) / dx;
-    const zw = gz + dz * k;
-    if (k <= 1 || zw < 0 || zw > FRAME.wide) {
-      return true;
-    }
-    const d = Math.hypot(dx, dz);
-    const dw = d * k;
-    const near = Math.min(d + FLORA.crown, dw);
-    return (
-      top + FLORA.under < gyy - ((gyy - FRAME.sand) * near) / dw &&
-      gyy - top > Math.tan(GUN_PITCH + FLORA.dead) * d
-    );
-  });
+/** The distance from (x, z) to the segment, and how far along it (0 to 1) its nearest point is. */
+const seg = (x: number, z: number, [ax, az, bx, bz]: number[]): [number, number] => {
+  const [dx, dz] = [bx - ax, bz - az];
+  const t = Math.min(Math.max(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0), 1);
+  return [Math.hypot(x - ax - dx * t, z - az - dz * t), t];
 };
 
-/** Whether (x, z) is clear for a plant `high` m tall, `m` metres more kept from everything. */
-export const open = (
-  x: number,
-  z: number,
-  keep: readonly number[][],
-  high: number,
-  m = 0,
-): boolean => {
+/** Whether (x, z) is clear for a tree clump (`fern` false) or a fern, `m` metres more kept from everything. */
+export const open = (x: number, z: number, keep: readonly number[][], fern = false, m = 0) => {
   const f = FLORA;
   if (x < f.from || x > f.to || z < f.edge || z > FRAME.wide - f.edge) {
     return false;
   }
-  if (!sight(x, z, high)) {
-    return false;
-  }
-  if (
-    x < GULLY.to + 4 &&
-    GULLIES.some(g => Math.abs(z - g) < GULLY.half + GULLY.wall + f.gully + m)
-  ) {
+  const wide = fern ? GULLY.half + f.floor : GULLY.half + GULLY.wall + f.gully;
+  if (x < GULLY.to + 4 && GULLIES.some(g => Math.abs(z - g) < wide + m)) {
     return false;
   }
   if (Math.abs(x - trenchX(z)) < f.trench + m && z > 2 && z < FRAME.wide - 2) {
@@ -120,7 +83,7 @@ export const open = (
   if (Math.hypot(x - POST[0], z - POST[1]) < CP.ring + f.post + m) {
     return false;
   }
-  if (LEGS.some(l => seg(x, z, l) < f.leg + m)) {
+  if (LEGS.some(l => seg(x, z, l)[0] < f.leg + m)) {
     return false;
   }
   if (keep.some(([kx, kz]) => Math.hypot(x - kx, z - kz) < f.keep + m)) {
@@ -134,60 +97,286 @@ export const open = (
   return HEADLANDS.every(([hx, hz, r]) => Math.hypot(x - hx, z - hz) > r + 0.5 + m);
 };
 
-/**
- * The palms, x, z, the trunk's radius, a seed and a size: one at most in each `cell` m square,
- * shaken in it, a few squares left empty; at least `gap` m apart; `high` m tall at size 1, to the
- * crown's top (client/palms/build.ts: 9 to 14 m of trunk at its level of detail 1).
- */
-export const PALMS = { cell: 5, gap: 4, empty: 0.25, r: [0.22, 0.32], size: [0.75, 1.1], high: 16 };
-/**
- * The undergrowth: a plant at most in each `cell` m square, `empty` of the squares left bare; `high`
- * m to its fronds' tips.
- */
-export const PLANTS = { cell: 2.6, empty: 0.45, high: 1.9 };
+/** The bunkers' guns' muzzles' places: x, y and z (level.ts AssaultDef's guns). */
+const GUNS = BUNKERS.map(([bx, bz], k) => [
+  bx + CASEMATE.inside[0] + GUN.back,
+  FLOORS[k] + GUN.up,
+  bz,
+]);
 
-/** The palms where `open()` allows them, `keep` the points kept clear. */
-export const palmsOf = (keep: readonly number[][]): number[][] => {
-  const out: number[][] = [];
-  const { cell, gap, empty, r, size, high } = PALMS;
-  for (let i = 0; i * cell < FLORA.to - FLORA.from + cell; i++) {
-    for (let j = 0; j * cell < FRAME.wide; j++) {
-      const h = (k: number) => hash(i * 64 + j, k, 131);
-      if (h(0) < empty) {
-        continue;
+/**
+ * Each gun's fire lanes onto the beach (the user, 2026-12-21: clumps may hide runners partly, the
+ * lanes stay open between them): to a runner's chest `chest` m up on the sand at x `at` every
+ * `every` m along z, and in each gap of the seawall; `half` m either side of each lane kept clear,
+ * `under` m under it.
+ */
+export const LANES = { at: 50, every: 10, chest: 1.2, half: 2.5, under: 0.6 };
+const TARGETS: [number, number][] = [
+  ...Array.from({ length: 12 }, (_, k): [number, number] => [LANES.at, 5 + k * LANES.every]),
+  ...SEAWALL.gaps.map(([z0, z1]): [number, number] => [SEAWALL.x + 2, (z0 + z1) / 2]),
+];
+const LINES = GUNS.flatMap(([gx, gyy, gz]) =>
+  TARGETS.map(([tx, tz]) => [gx, gz, tx, tz, gyy, gy(tx, tz) + LANES.chest]),
+);
+
+/** Whether something whose top is `high` m over the ground at (x, z) stays out of every gun's fire lanes. */
+export const lanes = (x: number, z: number, high: number): boolean => {
+  const top = gy(x, z) + high;
+  return LINES.every(([ax, az, bx, bz, ay, by]) => {
+    const [d, t] = seg(x, z, [ax, az, bx, bz]);
+    return d > LANES.half || t <= 0 || t >= 1 || top + LANES.under < ay + (by - ay) * t;
+  });
+};
+
+/**
+ * The grass in patches toward the dune's top (turfAt()): none below x `from`, all its share past
+ * `full`; a patch where the noise `size` m across passes `cut`, its edge `soft` wide. Past the rear's
+ * wall the land turns to grass over `inland` m: the dune is the coast's, the fields behind green.
+ */
+export const TURF = { from: 116, full: 132, size: 9, cut: 0.45, soft: 0.1, inland: 10 };
+/** How much grass (0 to 1) there is on the dune's sand at (x, z): patches here and there at its top. */
+export const turfAt = (x: number, z: number): number => {
+  const up = sm((x - TURF.from) / (TURF.full - TURF.from));
+  const n = 0.65 * noise(x / TURF.size, z / TURF.size, 161) + 0.35 * noise(x / 3.5, z / 3.5, 163);
+  return Math.max(up * sm((n - TURF.cut) / TURF.soft), sm((x - FRAME.rear) / TURF.inland));
+};
+
+/**
+ * The tree clumps, toward the crest and in the rear (none before x `from`: the dune with its ferns
+ * is the main read): their middles tried every `cell` m, shaken in the square, a few squares left
+ * empty, at least `gap` m of open ground between two; radius `r` and the mass's height at its
+ * middle `h`, each a range.
+ */
+export const CLUMPS = { from: 124, cell: 7, empty: 0.1, gap: 5, r: [4.5, 7.5], h: [4.5, 6.5] };
+/** A tree clump: x and z of its middle, its radius, the mass's height there, and a seed. */
+export type Clump = [x: number, z: number, r: number, h: number, s: number];
+
+/** The mass's height over the ground at (x, z) in the clump `c`: a lumpy dome, none past its radius. */
+export const massAt = ([cx, cz, r, h, s]: readonly number[], x: number, z: number): number => {
+  const q = Math.hypot(x - cx, z - cz) / r;
+  if (q >= 1) {
+    return 0;
+  }
+  return h * (1 - q * q) ** 0.7 * (0.75 + 0.5 * noise(x / 3.5, z / 3.5, 151 + (s % 7)));
+};
+
+/** Every 2 m lattice point within `r` of (x, z). */
+const disc = (x: number, z: number, r: number): [number, number][] => {
+  const out: [number, number][] = [];
+  for (let i = Math.floor((x - r) / 2); i <= Math.ceil((x + r) / 2); i++) {
+    for (let j = Math.floor((z - r) / 2); j <= Math.ceil((z + r) / 2); j++) {
+      if (Math.hypot(2 * i - x, 2 * j - z) <= r) {
+        out.push([2 * i, 2 * j]);
       }
-      const [x, z] = [FLORA.from + (i + 0.15 + 0.7 * h(1)) * cell, (j + 0.15 + 0.7 * h(2)) * cell];
-      const k = size[0] + (size[1] - size[0]) * h(4);
-      if (!open(x, z, keep, high * k, 1) || out.some(([u, v]) => Math.hypot(u - x, v - z) < gap)) {
-        continue;
-      }
-      out.push([x, z, r[0] + (r[1] - r[0]) * h(3), 9100 + i * 64 + j, k]);
     }
   }
   return out;
 };
 
-/** The undergrowth where `open()` allows it, x, z, kind (0 a fern, 1 a banana plant) and a seed. */
-export const plantsOf = (keep: readonly number[][]): [number, number, number, number][] => {
-  const out: [number, number, number, number][] = [];
-  const { cell, empty } = PLANTS;
-  for (let i = 0; i * cell < FLORA.to - FLORA.from + cell; i++) {
+/**
+ * The palms of a clump (Landfall's, client/palms/; the user, 2026-12-21: palms fit here): about one
+ * per `per` m² of it, within `inner` of its radius from its middle, at least `gap` m apart, of a
+ * size in `size`, `high` m tall at size 1 to the crown's top (client/palms/build.ts: 9 to 14 m of
+ * trunk at its level of detail 1) and its crown `crown` m out from its trunk; trunk radius `r`.
+ */
+export const TREES = {
+  per: 18,
+  inner: 0.65,
+  gap: 2.8,
+  size: [0.75, 1.1],
+  high: 16,
+  crown: 4,
+  r: [0.22, 0.32],
+};
+/** A palm: x, z, its size and a seed. */
+export type Tree = [x: number, z: number, size: number, s: number];
+
+/** The trees of the clump `c`, as many as fit. */
+const treesOf = ([x, z, r, , s]: Clump): Tree[] => {
+  const out: Tree[] = [];
+  const n = Math.max(1, Math.round((Math.PI * r * r) / TREES.per));
+  for (let k = 0; k < n * 3 && out.length < n; k++) {
+    const h = (c: number) => hash(s, k, 145 + c);
+    const [a, d] = [2 * Math.PI * h(0), TREES.inner * r * Math.sqrt(h(1))];
+    const [px, pz] = [x + d * Math.cos(a), z + d * Math.sin(a)];
+    if (!out.some(([u, v]) => Math.hypot(u - px, v - pz) < TREES.gap)) {
+      out.push([px, pz, TREES.size[0] + (TREES.size[1] - TREES.size[0]) * h(2), s * 16 + k]);
+    }
+  }
+  return out;
+};
+
+/** The tree clumps where open() and lanes() allow them and their trees, `keep` the points kept clear. */
+export const clumpsOf = (keep: readonly number[][]): { clumps: Clump[]; trees: Tree[] } => {
+  const [clumps, trees]: [Clump[], Tree[]] = [[], []];
+  const { from, cell, empty, gap, r: rs, h: hs } = CLUMPS;
+  for (let i = 0; i * cell < FLORA.to - from + cell; i++) {
     for (let j = 0; j * cell < FRAME.wide; j++) {
-      const h = (k: number) => hash(i * 128 + j, k, 137);
+      const h = (k: number) => hash(i * 64 + j, k, 141);
       if (h(0) < empty) {
         continue;
       }
+      const [x, z] = [from + (i + 0.2 + 0.6 * h(1)) * cell, (j + 0.2 + 0.6 * h(2)) * cell];
+      const r = rs[0] + (rs[1] - rs[0]) * h(3);
+      const c: Clump = [x, z, r, hs[0] + (hs[1] - hs[0]) * h(4), 300 + i * 64 + j];
+      if (clumps.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + r + gap)) {
+        continue;
+      }
+      const own = treesOf(c);
+      // Every point of it and the fern wall a metre and a half out round it; its trees' crowns.
+      const fits =
+        disc(x, z, r + 1.5).every(
+          ([u, v]) => open(u, v, keep) && lanes(u, v, massAt(c, u, v) + 0.5),
+        ) &&
+        own.every(([u, v, k]) =>
+          [0, 1, 2, 3, 4].every(q =>
+            lanes(
+              u + (q ? TREES.crown * Math.cos((q * Math.PI) / 2) : 0),
+              v + (q ? TREES.crown * Math.sin((q * Math.PI) / 2) : 0),
+              TREES.high * k,
+            ),
+          ),
+        );
+      if (fits) {
+        clumps.push(c);
+        trees.push(...own);
+      }
+    }
+  }
+  return { clumps, trees };
+};
+
+/**
+ * The fern clumps: their middles tried every `cell` m, shaken, `empty` of the squares left bare (the
+ * gaps between the clumps), each `r` m across (a range), a fern every `step` m in it, shaken, thinner
+ * toward its edge; `high` m to a fern's fronds' tips; `big` of them banana plants. And the wall of
+ * ferns round each tree clump, `wall` m out from its edge.
+ */
+export const FERNS = {
+  cell: 8,
+  empty: 0.4,
+  r: [2.2, 4],
+  step: 1.4,
+  high: 1.9,
+  big: 0.15,
+  wall: 0.6,
+};
+/** A fern: x, z, kind (0 a fern, 1 a banana plant) and a seed. */
+export type Fern = [x: number, z: number, big: number, s: number];
+
+/** The ferns: the clumps where open() allows them, and the wall round each tree clump. */
+export const fernsOf = (keep: readonly number[][], clumps: readonly Clump[]): Fern[] => {
+  const out: Fern[] = [];
+  const inClump = (x: number, z: number) =>
+    clumps.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r + FERNS.wall - 0.4);
+  const fits = (x: number, z: number) =>
+    open(x, z, keep, true) && lanes(x, z, FERNS.high) && !inClump(x, z);
+  const { cell, empty, r, step } = FERNS;
+  for (let i = 0; i * cell < FLORA.to - FLORA.from + cell; i++) {
+    for (let j = 0; j * cell < FRAME.wide; j++) {
+      const h = (k: number) => hash(i * 128 + j, k, 147);
+      if (h(0) < empty) {
+        continue;
+      }
+      const [x, z] = [FLORA.from + (i + 0.2 + 0.6 * h(1)) * cell, (j + 0.2 + 0.6 * h(2)) * cell];
+      const rr = r[0] + (r[1] - r[0]) * h(3);
+      const n = Math.ceil(rr / step);
+      for (let a = -n; a <= n; a++) {
+        for (let b = -n; b <= n; b++) {
+          const g = (k: number) => hash(i * 128 + j, (a + n) * 32 + b + n, 149 + k);
+          const [u, v] = [x + (a + g(0) - 0.5) * step, z + (b + g(1) - 0.5) * step];
+          const e = Math.hypot(u - x, v - z) / rr;
+          if (e < 1 && g(2) > 0.15 + 0.6 * e * e && fits(u, v)) {
+            out.push([
+              u,
+              v,
+              +(g(3) < FERNS.big),
+              40000 + (i * 128 + j) * 400 + (a + n) * 20 + b + n,
+            ]);
+          }
+        }
+      }
+    }
+  }
+  clumps.forEach(([x, z, cr, , s]) => {
+    const ring = cr + FERNS.wall;
+    const n = Math.ceil((2 * Math.PI * ring) / step);
+    for (let k = 0; k < n; k++) {
+      const h = (c: number) => hash(s, k, 151 + c);
+      const a = (2 * Math.PI * (k + h(0))) / n;
+      const d = ring + 0.8 * (h(1) - 0.5);
+      const [u, v] = [x + d * Math.cos(a), z + d * Math.sin(a)];
+      if (open(u, v, keep, true) && lanes(u, v, FERNS.high)) {
+        out.push([u, v, +(h(2) < 2 * FERNS.big), 9000000 + s * 64 + k]);
+      }
+    }
+  });
+  return out;
+};
+
+/**
+ * The marram dotted over the dune's sand (the user, 2026-12-21: the beaches' dunes as the look's
+ * example): a tuft tried every `cell` m, shaken, `empty` of them left out, fewer up the dune past
+ * `thin` and none in the grass (turfAt() over `grass`); `high` m tall.
+ */
+export const MARRAM = { cell: 2, empty: 0.35, thin: 135, grass: 0.4, high: 1.1 };
+/** A tuft of marram: x, z and a seed. */
+export type Marram = [x: number, z: number, s: number];
+/**
+ * Where a tuft of marram may grow, lower than a fern and drawn only: on the legs too, but out of a
+ * gully's floor, the trench, a bunker and the command post, `keep`'s points and the rear's yard.
+ */
+const loose = (x: number, z: number, keep: readonly number[][]) =>
+  x > FLORA.from &&
+  x < FLORA.to &&
+  z > 2 &&
+  z < FRAME.wide - 2 &&
+  !(x < GULLY.to + 4 && GULLIES.some(g => Math.abs(z - g) < GULLY.half + 1)) &&
+  Math.abs(x - trenchX(z)) > 2.5 &&
+  BUNKERS.every(([bx, bz]) => Math.hypot(x - bx, z - bz) > 10) &&
+  Math.hypot(x - POST[0], z - POST[1]) > CP.ring + 2 &&
+  keep.every(([kx, kz]) => Math.hypot(x - kx, z - kz) > 2) &&
+  !(x > FLORA.yard[0] && x < FLORA.yard[2] && z > FLORA.yard[1] && z < FLORA.yard[3]) &&
+  HEADLANDS.every(([hx, hz, r]) => Math.hypot(x - hx, z - hz) > r + 0.5);
+/** The marram where loose() allows it, out of the ferns' clumps (`ferns`) and the grass. */
+export const marramOf = (keep: readonly number[][], ferns: readonly Fern[]): Marram[] => {
+  const out: Marram[] = [];
+  const { cell, empty, thin, grass } = MARRAM;
+  for (let i = 0; i * cell < FLORA.to - FLORA.from; i++) {
+    for (let j = 0; j * cell < FRAME.wide; j++) {
+      const h = (k: number) => hash(i * 64 + j, k, 171);
       const [x, z] = [FLORA.from + (i + h(1)) * cell, (j + h(2)) * cell];
-      if (open(x, z, keep, PLANTS.high)) {
-        out.push([x, z, +(h(3) < 0.3), 40000 + i * 128 + j]);
+      const left = empty + (1 - empty) * sm((x - thin) / 30);
+      if (
+        h(0) >= left &&
+        turfAt(x, z) < grass &&
+        loose(x, z, keep) &&
+        !ferns.some(([u, v]) => Math.abs(u - x) < 1.2 && Math.abs(v - z) < 1.2)
+      ) {
+        out.push([x, z, 70000 + i * 64 + j]);
       }
     }
   }
   return out;
 };
 
-/** A palm's trunk as a body meets it: from under the ground to over a head. */
-export const trunkBox = ([x, z, r]: readonly number[]): Brush => {
-  const g = gy(x, z);
-  return ghost(box(x - r, g - 1, z - r, x + r, g + 4, z + r, WOOD));
-};
+/**
+ * What a body meets of a tree clump, as Landfall's forest is solid (shared/beach/forest.ts): a ghost
+ * box on each 2 m square of it whose mass stands over `least` m, up to the lowest of the mass at its
+ * corners (the trees stand in it: their trunks need none of their own).
+ */
+export const MASS_SOLID = { least: 0.8 };
+export const clumpBoxes = (c: Clump): Brush[] =>
+  disc(c[0], c[1], c[2]).flatMap(([x, z]) => {
+    const corners = [
+      [x - 1, z - 1],
+      [x + 1, z - 1],
+      [x + 1, z + 1],
+      [x - 1, z + 1],
+    ];
+    const g = Math.min(...corners.map(([u, v]) => gy(u, v)));
+    const top = Math.min(...corners.map(([u, v]) => gy(u, v) + massAt(c, u, v)));
+    return top - g > MASS_SOLID.least
+      ? [ghost(box(x - 1, g - 1, z - 1, x + 1, top, z + 1, WOOD))]
+      : [];
+  });

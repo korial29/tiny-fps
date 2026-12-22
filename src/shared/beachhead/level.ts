@@ -12,7 +12,7 @@ import type { Spawn, TeamDef, WorldDef } from '../world';
 import { COVER } from './cover';
 import { BUNKERS, CASEMATE, FRAME, GULLIES, MID, POST, type Vec3 } from './frame';
 import { FLOORS, gy, RELIEF } from './ground';
-import { palmsOf, plantsOf, trunkBox } from './flora';
+import { clumpBoxes, clumpsOf, fernsOf, marramOf, turfAt } from './flora';
 import { CP, GUN, WORKS } from './works';
 
 /** A point on the ground. */
@@ -78,11 +78,19 @@ const KEEP: number[][] = [
   ...CELLS,
   ...VESTS,
 ].map(p => [p[0], p[2]]);
+const TREES = clumpsOf(KEEP);
 /**
- * The trees and the undergrowth on the hill (the user, 2026-12-21: "add trees and vegetation"):
- * palms, x, z, trunk radius and seed, each trunk solid; plants, x, z, kind and seed, drawn only.
+ * What grows on the dune (flora.ts, the user, 2026-12-21): the clumps of palms, each its mass of
+ * leaves solid; their palms (x, z, size, seed); the ferns (x, z, kind, seed) and the marram's tufts
+ * (x, z, seed), drawn only.
  */
-export const GROVE = { palms: palmsOf(KEEP), plants: plantsOf(KEEP) };
+const FERNS = fernsOf(KEEP, TREES.clumps);
+export const GROVE = {
+  clumps: TREES.clumps,
+  palms: TREES.trees,
+  ferns: FERNS,
+  marram: marramOf(KEEP, FERNS),
+};
 
 /** The landing's places (assault/types.ts). */
 const ASSAULT: AssaultDef = {
@@ -121,7 +129,9 @@ const ASSAULT: AssaultDef = {
 /**
  * What Landfall's scenery reads of a beach that is not the hand-made one (beach/cove.ts): none of
  * its pieces, rocks, islets or palms (client/beachhead/ draws the landing's own), the hand-made
- * map's sand and sea, and the hill's grass from behind the seawall up.
+ * map's sand and sea; the hill a dune from behind the seawall up, its sand drier and greyer, grass in
+ * patches toward its top (the user, 2026-12-21: "a vegetated dune: sand with ferns, and patches of
+ * grass here and there at its summit"; Normandy's beaches only an example of the look).
  */
 const COVE: Cove = {
   pieces: [],
@@ -129,8 +139,9 @@ const COVE: Cove = {
   isles: [],
   palms: [],
   smokes: [],
-  sand: [PALETTES[0].sand[0], [0.25, 0.29, 0.14]],
+  sand: [PALETTES[0].sand[0], [0.6, 0.56, 0.47]],
   litter: FRAME.wall + 3,
+  turf: { rgb: [0.2, 0.27, 0.1], at: turfAt },
   sea: PALETTES[0].sea,
 };
 
@@ -139,7 +150,7 @@ export const BEACHHEAD: WorldDef = {
   name: 'Landfall',
   tag: 'Beach · landing',
   lore: 'The barges run in under the guns. Cross the sand, climb the hill, silence its two bunkers and take the command post on the crest.',
-  brushes: [...COVER, ...WORKS, ...GROVE.palms.map(trunkBox)],
+  brushes: [...COVER, ...WORKS, ...GROVE.clumps.flatMap(clumpBoxes)],
   teams: [RED, BLUE],
   packs: PACKS,
   ammo: AMMO,

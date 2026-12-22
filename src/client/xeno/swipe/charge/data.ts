@@ -66,10 +66,12 @@ export const COIL_DRIFT = 0.55;
  * down through LOOSE_THRU and back up to the guard from under it, slowly, with weight.
  */
 export const LOOSE_BOW: Vec3 = [0.23, 0.09, 0.47];
-export const LOOSE_END: Vec3 = [0.078, -0.012, 0.462];
+export const LOOSE_END: Vec3 = [0.118, -0.012, 0.462];
 export const LOOSE_CREEP: Vec3 = [-0.006, -0.02, 0.014];
 export const LOOSE_THRU: Vec3 = [0.17, -0.34, 0.4];
 export const LOOSE_EASE = 2.6;
+/** A tap's blow has two ticks left to land in: it brakes by TAP_EASE over them, not RAKE_EASE, so as not to jump. */
+export const TAP_EASE = 1.7;
 /** Seconds of the linger and of the way back: with no charge, at a full one (150 to 180 ms of linger). */
 export const LINGER = [0.07, 0.165];
 export const RETURN = [0.24, 0.4];
@@ -137,7 +139,7 @@ export const RUN_RATE = 9;
 export const RUN_KEEP = 0.7;
 export const HIP_MOST = 1.1;
 /** The head on the prey: how far the neck dips, and how far it nods and tilts of its own, radians. */
-export const HEAD_LIFE = [0.18, 0.09, 0.1];
+export const HEAD_LIFE = [0.18, 0.14, 0.14];
 /** The knees as the sunk hips bend them: how much of the hips' turn they follow, and how far out they point. */
 export const KNEES = [1, 0.3];
 /** Seconds from the release of BODY_THRU, BODY_LAND and the end, at no charge and at a full one. */

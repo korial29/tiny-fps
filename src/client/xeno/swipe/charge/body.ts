@@ -153,7 +153,7 @@ export const braced = (pose: Pose, rot: Quat[], row: readonly number[], clock: n
   const trunk = mul(mul(rot[J.PELVIS], rot[J.SPINE]), rot[J.CHEST]);
   const both = mul(inv(trunk), headOf(pose.rot));
   // The neck takes most of it, more or less and dips, so that the head is low and still looks ahead.
-  const half = slerp(rot[J.NECK], mul(both, inv(rot[J.HEAD])), 0.66 + 0.16 * sway(0.7 * clock, 24));
+  const half = slerp(rot[J.NECK], mul(both, inv(rot[J.HEAD])), 0.8 + 0.12 * sway(0.7 * clock, 24));
   const [dip, nod, tilt] = HEAD_LIFE;
   const neck = mul(half, axis([...X], -dip * heed * (1 + 0.6 * sway(clock - 0.3, 21))));
   // Not a turret's: it noses about its prey, tilted a little, a beat behind the body's sway.

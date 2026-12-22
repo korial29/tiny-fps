@@ -7,6 +7,7 @@ import { ease, span } from '../../../shape/ease';
 import {
   GUARD_SKEW,
   RAKE_BACK,
+  RAKE_EASE,
   RAKE_END,
   RAKE_JITTER,
   RAKE_LET,
@@ -43,6 +44,7 @@ import {
   RAKE_IN,
   RETURN,
   SHOULDER,
+  TAP_EASE,
   TENSE,
   TENSE_AT,
   TENSE_HZ,
@@ -89,7 +91,7 @@ const heldHand = (c: Charge, t: number, sd: number, clock: number, h: Vec3, row:
   let v = Math.min(t, RAKE_RISE);
   let coil = c.coil;
   if (c.stage === STAGE.TAPPED) {
-    v = lerp(RAKE_RISE, RAKE_STRIKE, span(t, TOP, RAKE_STRIKE));
+    v = lerp(RAKE_STRIKE, RAKE_RISE, (1 - span(t, TOP, RAKE_STRIKE)) ** (TAP_EASE / RAKE_EASE));
     coil *= 1 - ease(span(t, TOP, RAKE_STRIKE));
   }
   const k = powerOf(c);

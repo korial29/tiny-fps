@@ -22,6 +22,7 @@ import { SIDEBAR_W } from './skin';
 import type { TacticsOptions } from '../../src/shared/tactics/match';
 import { hostLink } from './link/host';
 import type { TacticsLink } from './link/types';
+import { createNews } from './news';
 import { createPage } from './page';
 import { createPanels, createReadout } from './panels';
 import { createRequisition } from './requisition';
@@ -260,7 +261,8 @@ export const mountTactics = (
   timers.push(setInterval(tick, 250));
   /** Leaves once, the room refused us (both seats taken). */
   let refused = false;
-  /** The word over the view: the seats taken, or our requisition sent and the room still held. */
+  const news = createNews();
+  /** The word over the view: the seats taken, our requisition sent and the room still held, or a plane just come. */
   const note = () => {
     const why = link.full();
     const wait = link.wait();
@@ -268,7 +270,9 @@ export const mountTactics = (
       ? `<h1>NO SEAT</h1>${why}.`
       : deployed && link.held()
         ? `<h1>WAITING</h1>for the other commander${wait === undefined ? '' : ` · ${wait} s`}`
-        : '';
+        : tactics.result()
+          ? ''
+          : news(tactics.planes(), tactics.team());
     if (page.note.innerHTML !== text) {
       page.note.innerHTML = text;
     }

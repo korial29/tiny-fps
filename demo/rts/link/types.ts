@@ -48,6 +48,8 @@ export interface Side {
   up(sq: Squad): number;
   benched(id: number): boolean;
   onRadar(team: number, at: Vec3): boolean;
+  /** The sides whose last chance's plane has come this match, whatever the fog. */
+  planes(): readonly number[];
   heroStatus(): HeroStatus;
   sinceTakeover(): number | undefined;
 }

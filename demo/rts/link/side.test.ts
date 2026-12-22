@@ -52,6 +52,14 @@ describe('a remote commander’s side', () => {
     expect(r.side.points()).toHaveLength(3);
   });
 
+  it('hands on whose plane has come', () => {
+    expect(r.side.planes()).toEqual([]);
+    r.frame({ ...frame([[1, 5, 7]]), planes: [1] });
+    expect(r.side.planes()).toEqual([1]);
+    r.frame(frame([[1, 5, 7]]));
+    expect(r.side.planes()).toEqual([]);
+  });
+
   it('tells the hero’s death view, then his heir’s takeover', () => {
     r.look([at(1), at(7), at(20)], at(5));
     expect(r.side.heroStatus()).toBe('up');

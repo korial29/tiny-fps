@@ -191,7 +191,7 @@ export const createPage = (host: HTMLElement) => {
     tip: el('div', 'tip', true),
     score: el('div', 'score', true),
     end: el('div', 'end', true),
-    /** A word over the frozen view: waiting for the other commander, or the seats taken (lot 7). */
+    /** A word over the frozen view: waiting for the other commander, or the seats taken (lot 7); over the match, a plane just come (news.ts). */
     note: el('div', 'note', true),
     /** The Tab button (tab.ts). */
     tab: el('div', 'tab', true),

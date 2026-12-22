@@ -1299,6 +1299,17 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   `skin.ts` holds their look and sizes. They let the mouse through: `hits.ts` finds
   the part under our drawn cursor and `control.ts` does it. Several squads sent
   to one spot stand side by side (`group.ts`).
+- **Open maps** (the user, 2026-12-22: accessible, large spaces, no jumps, one
+  low storey at most, ramps and bridges for stairs). `src/shared/gen/open/`, in
+  the generators' lazy chunk, draws one from a seed: `plan.ts` (five plans),
+  `raster.ts` (the plan on 1 m cells), `clumps.ts` (cover), `pools.ts` (parking
+  kept for jeeps and planes, `WorldDef.open.pools`), `measure.ts` and
+  `check.ts` (what refuses a draw; `openPlan()` then tries the next one). The
+  numbers are in `data.ts`. A map's own part is a `Setting`
+  (`open/highline/`, drawn by `src/client/highline/open/`); Highline has the
+  only one so far. `TacticsOptions.open` plays one, `mapOf()` never does. The
+  solo Battle draws a seed each match; `rts.html?map=highline&open=<seed>` plays
+  a given one, and `npm run shots -- --target rts-open --seed <seed>` renders it.
 - **Room hooks.** `Room.view` (`room/view.ts` `TeamView`) sends each team its own
   snapshot, without the enemies in its fog, and its MSG_TACTICS frame;
   `Room.tactics` (`TacticsHook`) reads the commanders' text messages, drives a

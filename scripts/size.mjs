@@ -208,6 +208,8 @@ const LAZY = {
   gunpost: 6_656,
   // The landing's shell fire (client/assault/shells/; 2,605 B measured; raised under 3 KB, 2026-12-20).
   shells: 3_072,
+  // The landing barges' engine loop and ramp slam (sfx/barge/, assault/barge/wake.ts; 3,095 B gzip measured; the user agreed, 2026-12-22).
+  wake: 3_584,
   // Tranquility's and Landfall's scenery (render/scenery/decor.ts decor()), the rounded stones that both draw
   // counted in each (the user, 2026-11-25: watch the chunks' budgets too).
   // 20,096 B: the base's bevelled kit and round lit buttons (moonbase/round.ts; the user, 2026-11-27).

@@ -1,5 +1,5 @@
 // The weapons of the landing's spawns (assault/arms.ts, the user, 2026-12-22): each class's own at
-// the barge, a fallen bunker's forward spawn and the rear, none in the other modes, the rank's in a
+// the barge, the next one's once a bunker fell and the rear, none in the other modes, the rank's in a
 // ranked room, and those of a new class taken in play.
 import { describe, expect, it } from 'vitest';
 import { AMMO_MAX, GUN_MAG, NADE_MAX, RIFLE_CLIP, RIFLE_MAX } from '../constants/guns';
@@ -74,7 +74,7 @@ const kill = (room: Room, p: Player) => {
 
 describe('the weapons of the landing’s spawns', () => {
   it.each(KIT)(
-    'gives the %s his own at the barge, a fallen bunker and the rear',
+    'gives the %s his own at the barge, the next one once a bunker fell and the rear',
     (_, role, has) => {
       const { room, conns, red, blue } = setup(role);
       const a = room.ctf.assault!;
@@ -91,7 +91,7 @@ describe('the weapons of the landing’s spawns', () => {
       }
       expect(blue.state.down).toBe(0);
       expect(blue.state).toMatchObject(has);
-      // Back in a barge, then at a fallen bunker.
+      // Back in a barge, and in one again once a bunker fell.
       kill(room, red);
       const next = () => ticks(room, WAVE_TICKS - (a.t % WAVE_TICKS));
       next();
@@ -101,7 +101,7 @@ describe('the weapons of the landing’s spawns', () => {
       a.fallen[0] = true;
       kill(room, red);
       next();
-      expect([red.state.down, a.aboard.has(red.info.id)]).toEqual([0, false]);
+      expect([red.state.down, a.aboard.has(red.info.id)]).toEqual([0, true]);
       expect(red.state).toMatchObject(has);
     },
   );

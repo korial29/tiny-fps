@@ -31,8 +31,8 @@ export interface BunkerDef {
    */
   door: Vec3;
   /**
-   * The attackers' forward spawn once the bunker fell: seats inside it and behind it, facing up the
-   * hill, where the dead come back at each wave in place of the barges (room/assault.ts).
+   * Seats inside the bunker and behind it, facing up the hill. The attackers' forward spawn once it
+   * fell, until 2026-12-22: no rule reads them now, every wave comes by barge.
    */
   forward: Seat[];
 }

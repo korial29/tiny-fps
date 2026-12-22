@@ -93,7 +93,7 @@ describe('the landing: the barges', () => {
     expect(feet(red)).toEqual({ x: spot.x, y: spot.y, z: spot.z });
   });
 
-  it('brings the dead back at a fallen bunker from the next wave, the fallen taken in turn', () => {
+  it('brings the dead back by barge once a bunker fell too, so that every wave crosses the beach', () => {
     const { room, rc, red, a, step } = setup();
     ticks(room, RUN_TICKS + 10);
     a.fallen[1] = true;
@@ -102,18 +102,7 @@ describe('the landing: the barges', () => {
       step(rc);
     }
     expect(red.state.down).toBe(0);
-    expect(a.aboard.has(red.info.id)).toBe(false);
-    const at = ([x, y, z]: readonly number[]) => ({ x, y, z });
-    expect(feet(red)).toEqual(at(LANDING.bunkers[1].forward[0]));
-    // Facing up the hill (east, +x).
-    expect(Math.sin(red.state.yaw)).toBeCloseTo(-1);
-    // Both fell: the next wave comes back at the other bunker.
-    a.fallen[0] = true;
-    room.harm(red, 100);
-    while (a.t < 2 * WAVE_TICKS) {
-      step(rc);
-    }
-    expect(feet(red)).toEqual(at(LANDING.bunkers[0].forward[0]));
+    expect(a.aboard.get(red.info.id)).toEqual([0, 0]);
   });
 
   it('fills the barges four a barge, lane by lane, in join order', () => {

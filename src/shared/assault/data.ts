@@ -62,7 +62,7 @@ export const LAND_ARMS: { readonly [C in ClassKey]: readonly WeaponOf<C>[] } = {
 export const TAKE = 15;
 
 /** Seconds the summit must be held by the attackers alone, in total, once unlocked, to win the round. */
-export const HOLD = 20;
+export const HOLD = 10;
 
 /**
  * Metres round a seat of the rear within which another living body makes a defender's draw take an
@@ -75,13 +75,13 @@ export const REAR_CLEAR = 2;
 export const DEFEND_DOWN = 5;
 
 /**
- * The summit's fight (2026-12-20, the main session on the user's delegation, issue #965): in
- * bot-only matches the summit was never taken, the defenders back 5 s after a down and 25 m away
- * while the attackers came from the beach. Once the summit is unlocked a defender lies DEFEND_LATE
- * seconds instead of DEFEND_DOWN, and a fallen bunker is the attackers' forward spawn
- * (BunkerDef.forward): from the next wave on, the dead come back there in place of the barges.
+ * Once the summit is unlocked a defender lies DEFEND_LATE seconds instead of DEFEND_DOWN (2026-12-20,
+ * the main session on the user's delegation, issue #965: 8 s then). 14 s, and HOLD 10 s for 20,
+ * since 2026-12-22, the main session's figures: every wave now crosses the beach, all round (the
+ * user: "the beach must be the main challenge of the map"), and no longer comes back at a fallen
+ * bunker, so fewer attackers reach the top at a time.
  */
-export const DEFEND_LATE = 8;
+export const DEFEND_LATE = 14;
 
 /** How high a zone (HoldZone) reaches over its foot, metres: a body whose feet are higher is out. */
 export const HOLD_H = 4;

@@ -275,7 +275,7 @@ the xeno; a random spawn for the defenders, never the same place twice; barbed w
 bunkers. The rest, marked _default_, is the main session's of the same day, to confirm in play.
 
 **Starting weapons** (`LAND_ARMS` in `src/shared/assault/data.ts`, given by `assault/arms.ts`), full,
-at every spawn: a barge, a fallen bunker's forward spawn, the rear.
+at every spawn: a barge, the rear.
 
 | Class  | Comes in with                                                      |
 | ------ | ------------------------------------------------------------------ |
@@ -314,8 +314,8 @@ caught: both teams, every class. The figures are _defaults_.
 ## The summit
 
 The command post on the plateau: a zone (the `zone` mode's hold logic, `src/shared/zone/`),
-locked while both bunkers hold. Unlocked, the attackers win by holding it alone for about 20 s
-in total.
+locked while both bunkers hold. Unlocked, the attackers win by holding it alone for 10 s in total
+(`HOLD`; 20 s before 2026-12-22).
 
 ## Bots
 
@@ -327,35 +327,47 @@ As built (issue #965, `src/shared/bot/assault/`, tuned numbers in its `data.ts`)
 the roles once a tick (`landSquad()`):
 
 - **Attackers.** Each takes a gully (`AssaultDef.gullies`), spread by id. On the beach a bot goes
-  from cover spot to cover spot (`coverOf()`: points hidden from every gun to a crouched eye,
-  worked out once a world), about 9 m a step. At a spot it crouches. While a gun fires at it in
-  its arc, it waits (5 s at most) and moves on during the gun's overheat or pauses. It shuns every
+  from cover spot to cover spot (`coverOf()`: points hidden to a crouched eye from
+  the guns the defenders man, every gun when none is manned; worked out once a world), about 9 m a
+  step. It goes right in under the cover (a way ends 1 m short of its goal, in sight), crouches, stays down
+  0.6 to 1.8 s (`BEAT`) and, while a gun fires at it in its arc, 5 s at most. It shuns every
   marked shell spot within 7 m during the warning, and flees one clear of the others. Past the seawall it pushes the nearest
   standing bunker's zone, and goes in by the door when its gun is manned. Once the summit
   unlocks, the attackers gather at one rally point a gully, then storm. An attacker within 6 m of
   a fallen bunker's gun may mount it, and leaves it after 4 s with no target.
-- **Defenders.** The nearest bot mans each standing bunker's gun, then its nest's while at least half
-  of the defending bots up stay on foot. The one that had it keeps it,
-  so two bots at one distance do not swap. A gunner aims at the nearest enemy chest it sees in
-  the arc, with its persona's reaction and shake. The others split between the standing
-  bunkers' zones, then all hold the summit once it unlocks.
+- **Defenders.** The nearest bot mans each standing bunker's gun, then its nest's while an attacker
+  is on the beach, one bot staying on foot (`landSquad()`). With no attacker left there a nest's gunner
+  gets off. The one that had a gun keeps it, so two bots at one distance do not swap. The others
+  split between the standing bunkers' zones, then all hold the summit once it unlocks.
+- **Gunners** (`gunner.ts` Lay). A gunner stays on its man until another is 20 m nearer, leads him by the
+  bolt's flight (up to 1 s), and finds its range by its bolts: wide on a man just come out, on him
+  after 4 s in sight (`GUN_HOME`). It keeps the range from one man to the next, and loses it with
+  nobody in sight. So a dash between two covers is much safer than a run in the open. It looks for a
+  crouched man at his own height, not over his cover.
 - **Bunkers.** The nav mesh runs under the casemates' walls. Bots therefore go in and out by the
   back door (`BunkerDef.door`) in straight steps (`exitOf()`), and no holder's spot lies inside
   a bunker or on its roof.
 
-- **Summit balance** (2026-12-20, the main session on the user's delegation). Before this change
-  the summit was never taken: about 2 attackers reached it against about 2.5 defenders in the
-  zone, who came back 5 s later and about 25 m away. Two rules now help the attackers:
-  - A fallen bunker is the attackers' forward spawn. From the next wave on, the dead come back at
-    its seats (`BunkerDef.forward`) instead of the barges. When both bunkers fell, the waves take
-    them in turn.
-  - Once the summit is unlocked, a downed defender stays down `DEFEND_LATE` (8 s) instead of 5 s.
+- **The beach's balance** (2026-12-22; the user: "the beach must be the main challenge of the map";
+  the target and the figures are the main session's: the summit taken in about half of the rounds,
+  half of the attackers' deaths on the beach).
+  - Cause: a gunner aimed at where its man was, not ahead of him, so 1 bolt in 100 hit; and a fallen
+    bunker was the attackers' forward spawn (2026-12-20), so only the first wave crossed the beach.
+  - Every wave now comes by barge, all round. To make up for it, `HOLD` is 10 s (20 before) and
+    `DEFEND_LATE` 14 s (8 before). `TAKE` (15 s), `GUN_HP` and the shells' pace are unchanged.
+  - The shells kill almost no bot: they fall clear of the covers, and a bot shuns a marked spot.
 
-  Measured on 12 bot-only 8-minute matches (`BOTMATCH_MAP=landfall BOTMATCH_MODE=assault
-  BOTMATCH_MINUTES=8 BOTMATCH=12 npm run botmatch`). Only the first round ends within 8 minutes.
-  - A bunker fell in 12 of 12 rounds.
-  - The summit fell in 4 of 12 rounds, at 312 to 353 s of the 360.
-  - No bot was stuck.
+  Measured on 12 bot-only matches of 13 minutes, long enough for both rounds
+  (`BOTMATCH_MAP=landfall BOTMATCH_MODE=assault BOTMATCH_MINUTES=13 BOTMATCH=12 npm run botmatch`;
+  the last four replay the first four), against 6 of 8 minutes before:
+
+  |                                      | Before            | After    |
+  | ------------------------------------ | ----------------- | -------- |
+  | Summit taken, complete rounds        | 9 of 9            | 19 of 31 |
+  | Attackers' deaths on the beach       | 15 %              | 60 %     |
+  | Landings that cross the beach        | -                 | 48 %     |
+  | A man alone, straight up, crosses    | 8 of 36 (old map) | 0 of 39  |
+  | A man alone, cover to cover, crosses | 5 of 22 (old map) | 11 of 16 |
 
 ## Pull requests, in order
 

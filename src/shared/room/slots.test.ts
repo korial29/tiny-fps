@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { HARPOON } from '../constants/guns';
 import { solid } from '../rover/geometry';
 import { board } from '../rover/seats';
 import { vacant } from '../rover/vacant';
@@ -110,5 +111,50 @@ describe('Room.slots: vehicles that come and go in fixed places', () => {
       room.tick();
     }
     expect(state.z).toBeLessThan(at[1] - 0.5);
+  });
+
+  it('lets a harpoon through a plating as Room.pierce says, one shot for one unless told', () => {
+    const room = slots();
+    join(room, 'Ann');
+    const { info } = room.players()[0];
+    // The enemy's car.
+    const k = [0, 1].find(q => room.teamOf(room.rovers[q]) !== info.team)!;
+    const r = room.rovers[k];
+    r.hp = 10;
+    room.plating = [4, 4];
+    const harpoon = (power: number) => {
+      const b = {
+        id: 1,
+        by: info.id,
+        team: info.team,
+        ...{ x: r.x, y: r.y, z: r.z + 2.4, dx: 0, dy: 0, dz: -1 },
+        left: 50,
+        burst: false,
+        power,
+      };
+      room.fly(b, 1.5);
+      return r.hp;
+    };
+    expect([1, 2, 3, 4].map(() => harpoon(HARPOON))).toEqual([10, 10, 10, 9]);
+    room.pierce = 4;
+    expect(harpoon(HARPOON)).toBe(8);
+  });
+
+  it('takes the whole of a blast on a hull, or the share Room.blasted leaves', () => {
+    const lost = (share?: number) => {
+      const room = slots();
+      join(room, 'Ann');
+      const { info } = room.players()[0];
+      const r = room.rovers.find(q => room.teamOf(q) !== info.team)!;
+      r.hp = 10;
+      if (share) {
+        room.blasted = [share, share];
+      }
+      room.boom([r.x, r.y + 1, r.z + 3], info.id, info.team);
+      return 10 - r.hp;
+    };
+    expect(lost()).toBeGreaterThan(1);
+    expect(lost(0.5)).toBeLessThan(lost());
+    expect(lost(0.5)).toBeGreaterThan(0);
   });
 });

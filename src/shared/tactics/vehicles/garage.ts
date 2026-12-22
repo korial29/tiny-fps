@@ -11,7 +11,7 @@ import type { Seat } from '../seats';
 import { centreOf } from '../squads';
 import type { Squad } from '../squads';
 import { createPilots } from './ai';
-import { FAR_OFF, PLANE, PLANE_FOG, PLATING, REACH } from './data';
+import { BLASTED, FAR_OFF, PLANE, PIERCE, PLANE_FOG, PLATING, REACH } from './data';
 import { createFleet, isCrew } from './fleet';
 import type { VehicleOrder } from './types';
 
@@ -30,6 +30,8 @@ export const createGarage = (o: Deps) => {
   if (fleet) {
     room.slots = true;
     room.plating = PLATING;
+    room.pierce = PIERCE;
+    room.blasted = BLASTED;
     room.fresh();
   }
   /** The fleet at human seat `seat`: the AI's takes no order. */

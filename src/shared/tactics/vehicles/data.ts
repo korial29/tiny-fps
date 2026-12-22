@@ -17,10 +17,10 @@ export interface VehicleKind {
   about: string;
 }
 /**
- * The kinds, by the index the wire and the shop name them with. The first prices, 70 and 90, made
- * them a poor buy (AI against AI, 2026-12-22): a squad of about that price in their place won 15 of
- * 16 matches, the points kept in the bank 5 of 8 against a jeep. So 50 and 70, and a sturdier jeep
- * (PLATING): even with the points kept, still behind one more squad, which captures.
+ * The kinds, by the index the wire and the shop name them with. The first prices, 70 and 90, then 50
+ * and 70, made them a poor buy: a squad of about that price in their place won 15 of 16 matches, AI
+ * against AI. Stronger instead of cheaper (the user, 2026-12-22): with GUNS, PLATING and BLASTED a
+ * side with a jeep wins 11 of 24 against one with Scouts, with a plane 16 of 40 against Assault.
  */
 export const JEEP = 0;
 export const PLANE = 1;
@@ -83,7 +83,7 @@ export const [CLIMB, SINK, TOUCHDOWN] = [8, 6, 1.6];
 /** Metres off a pad's middle it comes down within. */
 export const OVER_PAD = 1;
 /** A run: a missile leaves between these two ranges on the ground, at most one each GAP seconds. */
-export const [FIRE_FAR, FIRE_NEAR, GAP] = [58, 16, 0.7];
+export const [FIRE_FAR, FIRE_NEAR, GAP] = [58, 16, 2.5];
 /** Metres past its foe a run ends at, and how square to him its nose must be to fire (radians). */
 export const [PAST, AIMED] = [45, 0.5];
 /** On patrol or holding, a missile goes at a foe this near on the ground: one each PAUSE seconds. */
@@ -100,14 +100,38 @@ export const [MEETS, SOON, HOP] = [16, 2.5, 5];
 /** The ground a plane lifts the fog from, whatever stands on it: a fighter's is FOG_R 35. */
 export const PLANE_FOG = 55;
 
+// ---- Their lasers (guns.ts).
+
+/**
+ * A jeep's, then a plane's: ticks between two bursts, the salvos of two bolts in one, the ticks
+ * between these, the reach in metres and the error (radians, side to side). Far below the trigger
+ * held down, 7 salvos a second.
+ */
+export const GUNS: readonly {
+  every: number;
+  burst: number;
+  gap: number;
+  range: number;
+  spread: number;
+}[] = [
+  { every: 120, burst: 2, gap: 10, range: 45, spread: 0.04 },
+  { every: 120, burst: 2, gap: 10, range: 60, spread: 0.04 },
+];
+
 // ---- The fighters against them.
 
 /**
  * The hp of shots a jeep's hull, then a plane's, turns into one (Room.plating): without it four
  * marines downed a plane in a second (measured, 2026-12-22), for they fire at one hull together.
- * A blast (a rocket, a missile, a grenade) goes through it.
  */
-export const PLATING: readonly [number, number] = [4, 4];
+export const PLATING: readonly [number, number] = [4, 15];
+/** The share of a blast (a rocket, a missile, a grenade) a jeep's, then a plane's, takes: two grenades downed a jeep. */
+export const BLASTED: readonly [number, number] = [0.5, 0.5];
+/**
+ * The hp a Hunter's harpoon or disc counts for against the plating (Room.pierce): the harpoon goes
+ * through a man, yet as one hp it took 40 to down a jeep, and Heavy never did (measured, 2026-12-22).
+ */
+export const PIERCE = 16;
 
 /**
  * A squad sent after a vehicle, a jeep then a plane, stands within REACH of it, on the ground, and
@@ -128,4 +152,4 @@ export const REST = 45;
  */
 export const AHEAD: readonly [number, number] = [6, 22];
 /** Metres its jeep leaves its squad by for an enemy it sees. */
-export const FORAY = 60;
+export const FORAY = 40;

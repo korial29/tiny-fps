@@ -213,9 +213,9 @@ export const shooting = {
         if (!w.graze) {
           this.chip(hull, 1, b.by, b.team);
         }
-      } else if (b.power === HARPOON) {
-        this.chip(hull, 1, b.by, b.team);
-      } else if (b.power === DISK || ninjaKind(b.power)) {
+      } else if (b.power === HARPOON || b.power === DISK) {
+        this.chip(hull, this.pierce, b.by, b.team);
+      } else if (ninjaKind(b.power)) {
         this.chip(hull, 1, b.by, b.team);
       } else if (flakOf(b)) {
         this.chip(hull, FLAK_HP, b.by, b.team);

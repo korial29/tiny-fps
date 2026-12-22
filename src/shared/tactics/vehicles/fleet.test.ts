@@ -236,8 +236,8 @@ describe('a vehicle’s orders', () => {
     const { t, f, of, tick } = start([PLANE], [JEEP]);
     const [v, foe] = [of(0), of(1)];
     const r = f.rover(v);
-    // Its prey takes no harm, so that the attack lasts.
-    const keep = () => (f.rover(foe).hp = 10);
+    // Neither takes any harm, so that the attack lasts.
+    const keep = () => (f.rover(foe).hp = r.hp = 10);
     t.vehicleOrder(0, 0, { kind: 'move', at: [f.rover(foe).x, 12, f.rover(foe).z] });
     tick(12 * TICK_HZ, keep);
     expect(t.sees(0, foe.crew[0])).toBe(true);

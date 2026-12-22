@@ -1365,10 +1365,14 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
     on its pad alone (`Room.padded()`). Each of the four flies at its own height;
     which side takes the lower pair is drawn for each match (`LEVELS`), for the
     lower of two planes that meet comes out better.
+  - Both fire their lasers in short bursts at the foe they are after, else at the
+    nearest one their side sees (`guns.ts`, `GUNS`).
   - A plane lifts the fog `PLANE_FOG` round it on the ground. An enemy vehicle
     in the fog goes out as an empty slot, its crew left out (`TeamView.rovers`,
     `absent`). `Room.plating` turns several hp of shots into one: a squad
-    shoots at one hull together. Blasts go through it.
+    shoots at one hull together. A harpoon or a disc counts for `Room.pierce` of
+    them, and a blast goes through it for its `Room.blasted` share. All three
+    change nothing in the other modes.
   - Wire (`protocol/vehicles.ts`): `vehicle` and `garage` messages, `ready` with
     `vehicles`, and a section at the end of the frame while there is any.
   - The AI (`ai.ts`) requisitions one in `TAKES` of its matches, keeps it just

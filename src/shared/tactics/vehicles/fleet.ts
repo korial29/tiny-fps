@@ -19,6 +19,8 @@ import { ALL, DROP_DELAY } from '../data';
 import type { Shop } from '../force';
 import { CLEAR_R, CLEAR_WAIT, JEEP, LEVELS, MAX_VEHICLES, PLANE, SEATS_OF } from './data';
 import { gridOf } from './grid';
+import { createGuns } from './guns';
+import type { Guns } from './guns';
 import { createJeep } from './jeep';
 import type { Jeep } from './jeep';
 import { createPlane } from './plane';
@@ -27,7 +29,7 @@ import { vehicleCost } from './shop';
 import type { Vehicle, VehicleCommand, VehicleOrder } from './types';
 
 type Player = ReturnType<Room['players']>[number];
-type Mind = { jeep?: Jeep; plane?: Plane };
+type Mind = { jeep?: Jeep; plane?: Plane; guns: Guns };
 
 /** Whether body `id` is kept for a vehicle's crew: in no squad, ever. */
 export const isCrew = (id: number): boolean => id >= ALL;
@@ -92,14 +94,14 @@ export const createFleet = (o: {
       .sort((a, b) => a - b)
       .slice(slot * SEATS_OF, (slot + 1) * SEATS_OF);
 
-  /** The nearest enemy on the ground the side sees, for a plane's missile of opportunity. */
+  /** The nearest enemy the side sees, for its lasers and a plane's missile of opportunity. */
   const preyOf = (v: Vehicle, r: Rover): PlayerState | undefined => {
     let [best, prey]: [number, PlayerState | undefined] = [Infinity, undefined];
     for (const { info, state } of room.players()) {
       const d = Math.hypot(state.x - r.x, state.z - r.z);
       if (info.team !== v.team && !state.down && d < best && o.sees(v.team, info.id)) {
         // Another plane is no target for it: its missiles go at the ground.
-        if (state.y < r.y - 8) {
+        if (v.kind === JEEP || state.y < r.y - 8) {
           [best, prey] = [d, state];
         }
       }
@@ -160,18 +162,21 @@ export const createFleet = (o: {
     const [r, m, t] = [roverOf(v), minds.get(v), o.ticks()];
     if (m?.plane) {
       const f = flightOf(v, r);
-      const prey = v.command.kind === 'stop' || !r.nades ? undefined : preyOf(v, r);
-      return m.plane.think(r, f, t, room.rovers, prey);
+      const prey = v.command.kind === 'stop' ? undefined : preyOf(v, r);
+      const i = m.plane.think(r, f, t, room.rovers, prey);
+      return r.steer < 0 ? i : m.guns.fire(i, r, f.kind === 'attack' ? f.foe : prey, t);
     }
     const c = v.command;
+    const armed = (i: Intent | undefined, foe: Parameters<Guns['fire']>[2]) =>
+      i && m!.guns.fire(i, r, foe, t);
     if (c.kind === 'attack') {
       const foe = foeOf(v);
       if (!foe) {
         v.command = { kind: 'hold' };
       }
-      return m?.jeep?.think(r, foe ? { foe } : {}, t, room.rovers);
+      return armed(m?.jeep?.think(r, foe ? { foe } : {}, t, room.rovers), foe ?? preyOf(v, r));
     }
-    return m?.jeep?.think(r, c.at ? { to: c.at } : {}, t, room.rovers);
+    return armed(m?.jeep?.think(r, c.at ? { to: c.at } : {}, t, room.rovers), preyOf(v, r));
   };
 
   /** Body `id`'s mind: out of play while benched, at the wheel, or (a gunner, one lying) his own bot's. */
@@ -193,8 +198,11 @@ export const createFleet = (o: {
     minds.set(
       v,
       v.kind === PLANE
-        ? { plane: createPlane(w, LEVELS[(v.team === o.low() ? 0 : MAX_VEHICLES) + v.slot]) }
-        : { jeep: createJeep(w) },
+        ? {
+            plane: createPlane(w, LEVELS[(v.team === o.low() ? 0 : MAX_VEHICLES) + v.slot]),
+            guns: createGuns(w, PLANE),
+          }
+        : { jeep: createJeep(w), guns: createGuns(w, JEEP) },
     );
     v.crew.forEach((id, k) => {
       const p = o.byId().get(id);

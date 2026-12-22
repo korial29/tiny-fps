@@ -156,6 +156,12 @@ export class Room {
    */
   plating: readonly [number, number] = [1, 1];
 
+  /** How many hp of shots against a plating one harpoon or disc counts for (the tactics: PIERCE). */
+  pierce = 1;
+
+  /** The share of a blast's hp a car's hull, then a ship's, takes (the tactics: BLASTED). */
+  blasted: readonly [number, number] = [1, 1];
+
   /** Ticks toward each ship's next missile, by index in `rovers`. */
   rearm: number[] = [];
 

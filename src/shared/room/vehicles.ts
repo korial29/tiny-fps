@@ -342,7 +342,7 @@ export const driving = {
     for (const r of this.targets(team)) {
       const d = reach(r, c);
       if (d < w && !hidden(this.world, c, [r.x, r.y, r.z])) {
-        this.hurt(r, Math.ceil(most * (1 - d / w)), by, team);
+        this.hurt(r, Math.ceil(most * (1 - d / w) * this.blasted[+!!r.ship]), by, team);
         hit = true;
       }
     }

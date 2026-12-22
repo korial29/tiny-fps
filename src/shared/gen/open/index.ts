@@ -1,6 +1,6 @@
 // The open maps of the tactics mode (the user, 2026-12-22: large spaces to walk, no parkour), drawn
 // from a seed, the same for the room and every page: a plan (plan.ts) laid on cells (raster.ts),
-// its gardens and cover (gardens.ts, clumps.ts), built by its map key's setting (highline/, seraph/) and checked (check.ts). In the
+// its gardens and cover (gardens.ts, clumps.ts), built by its map key's setting (highline/, seraph/, moon/) and checked (check.ts). In the
 // generators' lazy chunk. No DOM, no Node API.
 import { tacticsFor } from '../../tactics/buildings/site/brushes';
 import type { WorldDef } from '../../world';
@@ -10,19 +10,25 @@ import { strew } from './clumps';
 import { KEPT, SEEDS } from './data';
 import { plant } from './gardens';
 import { HIGHLINE_OPEN } from './highline';
+import { MOON_OPEN } from './moon';
 import { kindsOf, planOf } from './plan';
 import { lay } from './raster';
 import { SERAPH_OPEN } from './seraph';
 import type { Kind, Laid, Setting } from './types';
 
 /** The setting of each map key that has one. */
-const SETTINGS: Record<string, Setting> = { highline: HIGHLINE_OPEN, seraphfall: SERAPH_OPEN };
+const SETTINGS: Record<string, Setting> = {
+  highline: HIGHLINE_OPEN,
+  seraphfall: SERAPH_OPEN,
+  tranquility: MOON_OPEN,
+};
 
 /** One draw, unchecked: its plan (`kind` when asked, for the tests) and its map without the buildings. */
 export const drawn = (key: string, seed: number, kind?: Kind): { plan: Laid; def: WorldDef } => {
   const d = draws(seed);
   const setting = SETTINGS[key];
-  const plan = lay(planOf(d, setting.plans, kind));
+  const shape = planOf(d, setting.plans, kind);
+  const plan = lay(setting.carve?.(d, shape) ?? shape);
   plant(d, plan);
   strew(d, plan, setting.clumps, setting.gap);
   return { plan, def: setting.build(plan, d) };

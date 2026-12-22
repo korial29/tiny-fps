@@ -52,7 +52,7 @@ const ride = (w: World, line: P[], aside: number, yaw: number) => {
 
 const SEEDS = Array.from({ length: 24 }, (_, i) => i + 1);
 
-describe.each(['highline', 'seraphfall'].flatMap(k => SEEDS.map(s => [k, s] as const)))(
+describe.each(['highline', 'seraphfall', 'tranquility'].flatMap(k => SEEDS.map(s => [k, s] as const)))(
   'a jeep on the open map of %s, seed %i',
   (map, seed) => {
     const { plan, def } = openPlan(map, seed)!;

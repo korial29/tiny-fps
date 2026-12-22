@@ -17,8 +17,8 @@ export interface Ramp {
   way: Way;
 }
 
-/** The plans (plan.ts, and a setting's own, `isles` seraph/plans.ts): how the lanes, the decks and the light wells lie. */
-export type Kind = 'boulevards' | 'crown' | 'diagonal' | 'canals' | 'courts' | 'isles';
+/** The plans (plan.ts, and a setting's own, `isles` seraph/plans.ts, `mare` moon/plans.ts): how the lanes, the decks and the light wells lie. */
+export type Kind = 'boulevards' | 'crown' | 'diagonal' | 'canals' | 'courts' | 'isles' | 'mare';
 
 /**
  * A plan before its raster, in metres from the map's middle, red's end at +z. Each list is written
@@ -112,6 +112,8 @@ export interface Setting {
   /** Metres between two clumps, CLUMP_GAP's when unset. */
   gap?: number;
   plans?: Partial<Record<Kind, Plan>>;
+  /** What the setting makes of a drawn plan before it is laid: the moon's round openings (moon/plans.ts). */
+  carve?(d: Draw, s: Shape): Shape;
   build(plan: Laid, d: Draw): WorldDef;
 }
 

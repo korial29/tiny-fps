@@ -250,7 +250,13 @@ const LAZY = {
   // 38,400 B: +242 B when Landfall's drawn strokes came to share the stroke kit (drawn/stroke.ts
   // streak(), stain(); 38,024 B measured locally over 37,782 B on master, room left for CI's 300 B;
   // raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-19); before 38,144 B.
-  tranquility: 38_400,
+  // 39,168 B: what it shares with the tactics' open map (client/moonscape/) went to chunks of their
+  // own (38,711 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the
+  // user's rule of 2026-12-10, 2026-12-22). Before 38,400 B.
+  tranquility: 39_168,
+  // 39,424 B: Tranquility's open tactics maps (client/moonscape/open/), loaded on them alone (38,925 B
+  // measured locally; the user, 2026-12-22).
+  outpost: 39_424,
   // 14,464 B: the wreck's cockpit, troop seats and canopy glass (the user, 2026-11-26).
   // 15,616 B: Landfall's headland of granite blocks and the granite's shader, out of the main bundle (the user, 2026-11-26).
   // 15,744 B: the camps' torn tents, wooden poles and battens, the steel containers (the user, 2026-11-26).
@@ -349,7 +355,9 @@ const LAZY = {
   seraphfall: 37_888,
   // 30,464 B: Seraphfall's open tactics maps (client/seraph/open/), loaded on them alone (30,118 B
   // measured locally; the user, 2026-12-22).
-  sanctuary: 30_464,
+  // 30,976 B: its drawing kit shared with the open Tranquility, in a chunk of its own (30,492 B
+  // measured locally, room left for CI's 300 B; the user's rule of 2026-12-10, 2026-12-22). Before 30,464 B.
+  sanctuary: 30_976,
   // The classes' models (classes/classes.ts, loaded by classes/kit.ts right after the menu's first
   // picture): the ninja's, the xeno's and the Hunter's pieces built once, and the code that
   // poses them each frame (the user, 2026-12-07).
@@ -603,7 +611,10 @@ const LAZY = {
   // pools; 54,367 B measured locally over 36,924 B on master, room left for CI's 300 B; the user agreed,
   // 2026-12-22). Before 38,400 B.
   // 56,576 B: the tactics' open maps on master's landing rework (56,217 B measured locally; the user, 2026-12-22).
-  generators: 56_576,
+  // 58,880 B: the open Tranquility (gen/open/moon/: its craters, rilles, cover and palettes; 58,459 B
+  // measured locally, room left for CI's 300 B; the user agreed to the open maps' raises, 2026-12-22).
+  // Before 56,576 B.
+  generators: 58_880,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

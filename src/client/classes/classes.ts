@@ -88,6 +88,7 @@ import { partsOf } from '../xeno/parts';
 import { nape } from '../xeno/nape';
 import { swimHand } from '../xeno/swim/hand';
 import { createSwiping, spreadCurl, swiped, swipeOn } from '../xeno/swipe/swipe';
+import { chargeHand, loaded, spent } from '../xeno/swipe/charge/view';
 import { rakeAt, rakeHands } from '../xeno/swipe/view';
 import { guardAt, guardHand } from '../xeno/swipe/guard';
 import { createSwim } from '../xeno/swim/swim';
@@ -201,6 +202,9 @@ export const classes = {
     swiped,
     swipeOn,
     rakeAt,
+    chargeHand,
+    loaded,
+    spent,
     rakeHands,
     guardAt,
     guardHand,

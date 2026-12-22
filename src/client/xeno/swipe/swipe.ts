@@ -4,15 +4,20 @@
 import { clawing, swingOf } from '../../../shared/blade';
 import { TAILS } from '../../../shared/constants/health';
 import { TICK_HZ } from '../../../shared/constants/core';
+import { speedOf } from '../../../shared/physics';
 import type { PlayerState } from '../../../shared/types';
-import { channel, sample } from '../../clip/clip';
+import { channel } from '../../clip/clip';
 import { SIDE, armOf, bare } from '../../gait/fists';
 import { JOINT as J, axis, mul, slerp, solve, turn } from '../../rig';
 import type { Pose, Quat } from '../../rig';
 import { add, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { arc, reach } from '../../body/reach';
-import { PAW, SPREAD, SWIPE, SWIPE_END, TWIST } from './data';
+import { CHANNELS, bodyRow, braced, lasting, planted } from './charge/body';
+import { STAGE, clear, createCharge, dropOn, holdOn, holding, looseOn } from './charge/charge';
+import type { Charge } from './charge/charge';
+import { HIP_MOST, RUN_AT, RUN_KEEP, RUN_RATE, TOP } from './charge/data';
+import { PAW, SPREAD, SWIPE, TWIST } from './data';
 
 /**
  * A swipe's play head: seconds since its swing started (Infinity when none ever did) and its side
@@ -24,9 +29,28 @@ export interface Swiping {
   side: number;
   was: number;
   wasSide: number;
+  /** The charge of the one and of the other (charge/), and the runner's own clock for its life, seconds. */
+  now: Charge;
+  old: Charge;
+  clock: number;
+  /** How much it runs, 0 to 1, eased; the hips' height as last braced and when (braced()). */
+  run: number;
+  hip: number;
+  hipAt: number;
 }
 
-export const createSwiping = (): Swiping => ({ t: Infinity, side: 1, was: Infinity, wasSide: 1 });
+export const createSwiping = (): Swiping => ({
+  t: Infinity,
+  side: 1,
+  was: Infinity,
+  wasSide: 1,
+  now: createCharge(),
+  old: createCharge(),
+  clock: 0,
+  run: 0,
+  hip: 0,
+  hipAt: -1,
+});
 
 /**
  * Where the claw swing `p` is in is on the clip, seconds, by its ticks; -1 when it is in none. A
@@ -52,27 +76,62 @@ export const clawAt = (p: PlayerState): number => {
 
 /**
  * Moves the play head on by the frame's `dt`: smooth between the host's ticks, never more than one
- * tick ahead of them nor behind, and from the start again at each new swing.
+ * tick ahead of them nor behind, and from the start again at each new swing. Held (FIRE down from
+ * its start), it waits at the wind-up's top as the host does; a charge dropped there strikes nothing.
  */
 export const swipeOn = (s: Swiping, p: PlayerState, dt: number) => {
   const at = clawAt(p);
+  s.clock += dt;
+  s.run += (Math.min(speedOf(p) / RUN_AT, 1) - s.run) * (1 - Math.exp(-RUN_RATE * dt));
   s.was += dt;
+  s.old.loose += dt;
+  if (s.old.stage === STAGE.DROPPED && dropOn(s.old, dt)) {
+    clear(s.old);
+    s.was = Infinity;
+  }
+  const c = s.now;
   if (at < 0) {
+    if (c.stage === STAGE.HELD || c.stage === STAGE.DROPPED) {
+      if (dropOn(c, dt)) {
+        clear(c);
+        s.t = Infinity;
+      }
+      return;
+    }
     s.t += dt;
+    c.loose += dt;
     return;
   }
   const side = SIDE[p.cut ?? 0];
-  if (side != s.side || at < s.t - 1.5 / TICK_HZ) {
+  const again = c.stage === STAGE.DROPPED || (c.stage === STAGE.LOOSED && !p.heavy);
+  if (side != s.side || again || at < s.t - 1.5 / TICK_HZ) {
     [s.was, s.wasSide, s.t, s.side] = [s.t, s.side, at, side];
+    [s.old, s.now] = [c, clear(s.old)];
+    if (s.old.stage === STAGE.HELD) {
+      // Its release was never seen (a snapshot lost): let go of, not left up.
+      s.old.stage = STAGE.DROPPED;
+    }
   } else {
     s.t = Math.min(Math.max(s.t + dt, at), at + 1 / TICK_HZ);
+  }
+  if (p.heavy) {
+    looseOn(s.now, p, dt);
+  } else if (holding(p)) {
+    holdOn(s.now, p, dt);
+    s.t = Math.min(s.t, TOP);
+  } else if (s.now.stage === STAGE.HELD) {
+    // Let go: at the top a tap, before it a plain swipe.
+    s.now.stage = s.t >= TOP ? STAGE.TAPPED : STAGE.PLAIN;
   }
 };
 
 /** Whether a swipe is still being played out, its settle included, or the one before it. */
-export const swiping = (s: Swiping | undefined): boolean => !!s && Math.min(s.t, s.was) < SWIPE_END;
+export const swiping = (s: Swiping | undefined): boolean =>
+  !!s && (lasting(s.now, s.t) || lasting(s.old, s.was));
 
-const row: number[] = [];
+const row: number[] = Array.from({ length: CHANNELS }, () => 0);
+/** The hips' and the head's channels of both strokes together (braced()). */
+const brace: number[] = Array.from({ length: CHANNELS }, () => 0);
 const X: Vec3 = [1, 0, 0];
 const Y: Vec3 = [0, 1, 0];
 const Z: Vec3 = [0, 0, 1];
@@ -86,16 +145,48 @@ export const swiped = (pose: Pose, s: Swiping): Pose => {
     return pose;
   }
   const rot = pose.rot.slice();
-  if (s.was < SWIPE_END) {
-    layer(pose, rot, s.was, s.wasSide);
+  brace.fill(0);
+  if (lasting(s.old, s.was)) {
+    layer(pose, rot, s.old, s.was, s.wasSide, s.clock, s.run);
   }
-  layer(pose, rot, s.t, s.side);
-  return { ...pose, rot };
+  layer(pose, rot, s.now, s.t, s.side, s.clock, s.run);
+  if (brace[22] <= 0) {
+    return { ...pose, rot };
+  }
+  // On the run the legs are the gait's: the trunk alone coils far, the hips a little.
+  brace[20] *= 1 - RUN_KEEP * s.run;
+  const q = braced(pose, rot, brace, s.clock);
+  // The hips no faster up or down than HIP_MOST: at a sprint, which it runs on all fours but for its
+  // claws, the upright gait's drop for a frame now and then.
+  const dt = s.clock - s.hipAt;
+  if (dt > 0 && dt < 0.1) {
+    s.hip = Math.min(Math.max(q.hips[1], s.hip - HIP_MOST * dt), s.hip + HIP_MOST * dt);
+  } else if (dt) {
+    s.hip = q.hips[1];
+  }
+  s.hipAt = s.clock;
+  return planted(pose, q, s.hip, Math.min(1.5 * brace[22], 1), s.run);
 };
 
-/** Lays the swipe of the side `sd` at `t` seconds over the rotations `rot` of `pose`. */
-const layer = (pose: Pose, rot: Quat[], t: number, sd: number) => {
-  const k = sample(SWIPE, t, row);
+/** Lays the stroke `c` of the side `sd` at `t` seconds over the rotations `rot` of `pose`. */
+const layer = (
+  pose: Pose,
+  rot: Quat[],
+  c: Charge,
+  t: number,
+  sd: number,
+  clock: number,
+  run: number,
+) => {
+  const k = row;
+  bodyRow(c, t, sd, clock, k);
+  // On the run the hips' turn goes to the chest: the legs keep their line.
+  const kept = k[0] * RUN_KEEP * run * Math.min(4 * k[22], 1);
+  k[0] -= kept;
+  k[2] += 0.6 * kept;
+  for (let i = 20; i < CHANNELS; i++) {
+    brace[i] = Math.min(brace[i] + k[i], 1);
+  }
   const [arm, other] = sd < 0 ? [J.ARM_L, J.ARM_R] : [J.ARM_R, J.ARM_L];
   // The trunk, the hips first: turned about the spine toward the striking side, bent and leant.
   rot[J.PELVIS] = mul(rot[J.PELVIS], axis(Y, sd * k[0]));
@@ -132,8 +223,10 @@ const layer = (pose: Pose, rot: Quat[], t: number, sd: number) => {
   rot[other + 1] = slerp(rot[other + 1], pf, k[16]);
 };
 
+/** How wide the claws are spread `t` seconds into the stroke `c`: wide all through a charged one's strike. */
+const opened = (c: Charge, t: number) =>
+  c.stage === STAGE.DROPPED ? c.share : channel(SWIPE, 17, t);
+
 /** A hand's curl `c` through the swipe `s`: opened toward SPREAD as its claws spread (SWIPE's channel 15). */
 export const spreadCurl = (c: number, s: Swiping | undefined) =>
-  swiping(s)
-    ? c + (SPREAD - c) * Math.max(channel(SWIPE, 17, s!.t), channel(SWIPE, 17, s!.was))
-    : c;
+  swiping(s) ? c + (SPREAD - c) * Math.max(opened(s!.now, s!.t), opened(s!.old, s!.was)) : c;

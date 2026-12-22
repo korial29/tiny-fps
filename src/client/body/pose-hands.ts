@@ -127,6 +127,8 @@ const GUN_VIEW: Vec3 = [
 /** The own view's swipe hands (rakeHands()), written each frame; none when no swipe plays. */
 const RAKED = [0, 0, 0, 0, 0];
 const NO_RAKE = [0, 0, 0, 0, 0];
+/** The same with a charge in it (chargeHand()). */
+const CHARGED = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 const NO_GUARD = [0, 0, 0, 0, 0, 0, 0, 0];
 /** The xeno's guard (guardAt(), guardHand()), written each frame. */
 const GUARDED: Vec3 = [0, 0, 0];
@@ -250,16 +252,26 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   // trembling a little there, then making the lag up; the linger at the impact (RAKE_HOLD) plays
   // inside that hold, not after it (RAKE_LINGER).
   const now = st.xeno ? sw0.t - Math.max(st.halt.lag - RAKE_LINGER, 0) : sw0.t;
-  const swipe = st.xeno && Math.min(now, sw0.was) < RAKE_END_T;
-  const raking = swipe && sd == sw0.side && now < RAKE_END_T;
-  const [flex, spread, hooked, paw, aim] = swipe
-    ? kit.xeno.rakeHands(now, RAKED, sw0.side)
-    : NO_RAKE;
+  // Charged (the user, 2026-12-22, xeno/swipe/charge/), held, dropped or let go: the hand, and all
+  // that is read below, are chargeHand()'s.
+  const charged = st.xeno && kit.xeno.loaded(sw0);
+  if (charged) {
+    kit.xeno.chargeHand(sw0, st.halt.lag, st.clock, sd, h, CHARGED);
+  }
+  const swipe = !charged && st.xeno && Math.min(now, sw0.was) < RAKE_END_T;
+  const raking = charged ? CHARGED[5] > 0 : swipe && sd == sw0.side && now < RAKE_END_T;
+  const [flex, spread, hooked, paw, aim] = charged
+    ? CHARGED
+    : swipe
+      ? kit.xeno.rakeHands(now, RAKED, sw0.side)
+      : NO_RAKE;
   // The striking hand's share of the swipe: eased in as it rises out of the guard and out on its
   // way back to it, so that its palm turns without a snap.
-  const clutch = raking
-    ? ease(Math.min(now / RAKE_RISE, (RAKE_END_T - now) / (RAKE_END_T - RAKE_LET), 1))
-    : 0;
+  const clutch = charged
+    ? CHARGED[5]
+    : raking
+      ? ease(Math.min(now / RAKE_RISE, (RAKE_END_T - now) / (RAKE_END_T - RAKE_LET), 1))
+      : 0;
   // The guard's wrist and claws: the striking hand drops any gesture as fast as it winds up.
   const guardian = guarded
     ? kit.xeno.guardHand(st.clock, sd, ease(st.calm) * (1 - clutch), GUARD_HAND)
@@ -268,11 +280,14 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   const digits = st.digits[(sd + 1) / 2];
   for (let d = 0; d < 5; d++) {
     // Nothing of a digit's own once the claws are spread or strike.
-    digits[d] = guardian[3 + d] * held * (1 - clutch) * (1 - spread);
+    digits[d] =
+      guardian[3 + d] * held * (1 - clutch) * (1 - spread) + (charged ? CHARGED[6 + d] : 0);
   }
   if (raking) {
-    h = kit.xeno.rakeAt(now, h, h, sd, st.clock - sw0.t);
-    if (st.halt.left > 0) {
+    if (!charged) {
+      h = kit.xeno.rakeAt(now, h, h, sd, st.clock - sw0.t);
+    }
+    if (st.halt.left > 0 && sd == sw0.side) {
       const [a, b] = HALT_HZ;
       h[0] += HALT_TREMBLE * Math.sin(TAU * a * st.clock);
       h[1] += HALT_TREMBLE * 0.7 * Math.sin(TAU * b * st.clock + 1.3);
@@ -282,7 +297,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     if (sd == sw0.wasSide && sw0.was < RAKE_END_T) {
       h = kit.xeno.rakeAt(sw0.was, h, h, sd, st.clock - sw0.was);
     }
-  } else {
+  } else if (!charged) {
     h = mix(h, strikes ? fist : DRAWN, jab);
   }
   h = mix(h, [REEL_X, REEL_Y + REEL_FLAIL_Y * flail, REEL_Z + REEL_FLAIL_Z * flail], st.w.stun);
@@ -453,7 +468,12 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     bend = unit(mix(bend, stroke([GUN_ELBOW[0] * sd, GUN_ELBOW[1], -GUN_ELBOW[2]]), gunned));
   }
   const off = sd > 0 && slip ? along([0, 0, 0], turn(slip), st.hold) : undefined;
-  reach(q, s, arm, to, bend, false, off);
+  // The charged claws' shoulder goes back with the hand and is thrown in behind the strike.
+  const thrust = charged ? CHARGED[11] : 0;
+  if (thrust) {
+    q.rot[arm - 1] = mul(q.rot[arm - 1], axis(Y, sd * thrust));
+  }
+  reach(q, thrust ? solve(q) : s, arm, to, bend, false, off);
   if (typing > ON) {
     // The index lies on the forearm's line, which the shoulder's place bends off POKE as he
     // runs: its tip went past the key and into the computer (the user, 2026-11-25). The wrist

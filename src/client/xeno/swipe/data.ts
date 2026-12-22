@@ -133,7 +133,7 @@ export const VIEW_TENSE: Vec3 = [-0.015, -0.004, -0.025];
  * y up, z ahead of the eye, metres), the left's mirrored and skewed by GUARD_SKEW, so that the two
  * never pose as one.
  */
-export const VIEW_GUARD: Vec3 = [0.3, -0.2, 0.4];
+export const VIEW_GUARD: Vec3 = [0.23, -0.185, 0.33];
 export const GUARD_SKEW: Vec3 = [-0.01, -0.008, -0.012];
 /**
  * The guard's hand in the view, as the right one (x out, y up, z ahead; the left's mirrored): the
@@ -141,12 +141,17 @@ export const GUARD_SKEW: Vec3 = [-0.01, -0.008, -0.012];
  * which faces the palm: in and ahead), so that the palm faces in toward the other hand and a little to the eye (the user's
  * reference, 2026-12-22). Set whatever the arm's line, so that a jump's pose of the chest keeps it.
  */
-export const GUARD_TIPS: Vec3 = [-0.4, 0.85, 0.3];
-export const GUARD_BACK: Vec3 = [0.8, 0, -0.55];
+export const GUARD_TIPS: Vec3 = [-0.3, 0.9, 0.15];
+export const GUARD_BACK: Vec3 = [0.9, 0, 0.42];
 /** The wrists' bend over GUARD_TIPS, radians (- back): right, left; a little apart. */
 export const GUARD_COCK = [-0.08, 0.02];
 /** The claws' curl in guard: open and a little curled (SPREAD wide open, the hang's CURL a loose fist). */
-export const GUARD_CURL = 0.2;
+export const GUARD_CURL = 0.12;
+/**
+ * How far the guard's claws fan apart, as the hand's finger spread (1 the rest, the ninja's open
+ * hand 2.2): open fingers, not one hook (the user, 2026-12-22: "des faucilles noires").
+ */
+export const GUARD_FAN = 2;
 /**
  * The guard's breath: two sines at rates that never divide each other (Hz), the second's share, and
  * its rise and pull in, metres (x, y, z); its depth wanders 1 ± GUARD_BREATH_WANDER by noise at
@@ -175,7 +180,7 @@ export const GUARD_SEED = 7231;
  */
 export const GUARD_FLEX_RATE = [0.9, 0.77];
 export const GUARD_FLEX_FROM = 0.52;
-export const GUARD_FLEX = 0.22;
+export const GUARD_FLEX = 0.15;
 export const GUARD_FLEX_COCK = -0.16;
 export const GUARD_TWITCH = 0.05;
 export const GUARD_SWAY = 0.06;

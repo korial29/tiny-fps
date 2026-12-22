@@ -216,6 +216,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     : 0;
   const [bent, guardCurl] = guarded ? kit.xeno.guardHand(st.clock, sd, GUARD_HAND) : NO_RAKE;
   const cock = bent * held;
+  st.splay = held;
   // The xeno swims as an eel, its arms back along its flanks (xeno/swim/hand.ts).
   const swum = st.xeno
     ? kit.xeno.swimHand(st.swim, sd)

@@ -1,3 +1,4 @@
+import { GUARD_FAN } from '../xeno/swipe/data';
 import { kin } from './reload-view';
 import { bombIn, throwHand, hookIn } from '../ninja/wind';
 import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns';
@@ -291,7 +292,9 @@ export const drawOf =
         // The ninja's fingers fanned out as the hand opens after a throw (ninja/grip.ts).
         st.hunter && st.me?.rifled && st.discIn()
           ? DISC_SPREAD
-          : 1 + (kit.ninja.OPEN_SPREAD - 1) * opened,
+          : st.xeno
+            ? 1 + (GUARD_FAN - 1) * st.splay
+            : 1 + (kit.ninja.OPEN_SPREAD - 1) * opened,
         st.bow ? kit.ninja.DRAW.little * st.bow.tuck : 0,
         st.fan,
         st.bow ? st.bow.hook : st.hunter && st.me?.rifled && st.discIn() ? DISC_HOOK : 0,

@@ -105,6 +105,8 @@ export interface BodyState {
   poking: number;
   /** How much the left hand cups the rifle's handguard, 0 to 1, as of the last pose(). */
   cupping: number;
+  /** How much the xeno's own-view hands keep their guard (pose-hands.ts), for the claws' fan. */
+  splay: number;
   /** The own grip as last drawn, in steps (grip-steps.ts). */
   readonly steps: Steps;
   /** The new battery in the left hand as it brings it from the pouch, in the world; undefined when it is not carrying one. */
@@ -215,6 +217,7 @@ export const createState = (world?: World): BodyState => {
     pointing: 0,
     poking: 0,
     cupping: 0,
+    splay: 0,
     steps: stepsOf(),
     carried: undefined,
     drawn: -1,

@@ -99,17 +99,39 @@ the game gets a curved or bevelled silhouette, as the blockout's second pass sho
 
 ## The barges
 
-Three barges side by side (z ≈ 30, 60, 90). Each carries up to 4 runners, standing. It runs in
-from x ≈ −60 at about 8 m/s and grounds at x ≈ 18 (about 10 s). The bow ramp drops and the
-runners run out into knee-deep water. A runner can also jump over the side before it grounds and
-swim (Landfall's swimming). The barge stays grounded as cover for the rest of the wave, then
-backs off. Its motion is a function of the match clock, the same on host and client, so it is
-predicted with no new wire data. Model: the `sculptor`, from the approved blockout (the user,
+Three barges side by side (z ≈ 30, 60, 90). Each carries up to 4 runners. It runs in from x ≈ −60
+at 13 m/s and grounds at x ≈ 18 (6 s), its bow ramp drops, the runners run out into knee-deep
+water, and it backs off 3.4 s after. Its motion is a function of the round's clock, the same on
+host and client, so it is predicted with no wire data. Model: the `sculptor`, from the approved blockout (the user,
 2026-12-19: "too simple" first, then "perfect"): an 11.5 × 4 m hard-chine hull with flared sides,
 vertical stiffeners every 0.9 m, a rub strake and a gunwale cap, tyre fenders, a hull number
 plate; an armoured bow ramp (ribbed, side flanges, hinge drum, two winch cables) lowered to about
 25°; a ribbed deck; a raised stern deck with a slanted armoured helm with view slits, two laser
 turrets in round tubs, an exhaust stack, an aerial, louvres on the transom.
+
+**On its deck** (the user, 2026-12-22: "you cannot move in the barge, it is very jerky as it moves
+forward, and you fall through its floor when it opens"; the figures are the main session's).
+`src/shared/assault/barge.ts` has the bodies' side, on the hull's own numbers
+(`src/shared/assault/hull.ts`, which the drawing and the gait read too):
+
+- Running in, a rider walks, turns, crouches and jumps between the bulwarks, the closed ramp and
+  the stern, and bumps into the others as anywhere. No weapon works. His step runs in the grounded
+  barge's frame against its boxes alone (`sail()`), his place kept on a 1/4096 m grid there, so it
+  comes back exactly from a snapshot's float32 and does not hang on the tick the host applies an
+  input at. Who rides is told from where he is, over the hull (`aboardAt()`): nothing on the wire.
+- Over the side he keeps the barge's speed, falls in the sea and swims; his slot is free for a late
+  joiner.
+- Grounded, the deck, the bulwarks, the stern and the lowered ramp are brushes of the world every
+  body steps in (`shoreWorld()`), solid until it backs off: one walks down to the sand. Shots go
+  through the barge, as they did.
+- From 2 s after the grounding whoever is still aboard is driven out over the ramp at 8.5 m/s at
+  least; one stuck behind the helm as it backs off is set down on the sand past the ramp
+  (`sweep()`). Nobody is dropped or taken to sea.
+- The eye and the deck are drawn at a clock of their own, one tick a step, eased toward the
+  prediction's by 0.04 tick a step at most (`src/client/play/tide.ts`). The prediction's jumps by
+  whole ticks with the network's jitter, 22 cm of barge each: the jerk. Once he is off, the barges
+  ease back to the clock the others are drawn at.
+- Bots stand still on the way in and run straight out over the ramp.
 
 Heard (the user, 2026-12-22; `src/client/assault/barge/wake.ts`, sounds in `src/client/sfx/barge/`,
 its own lazy chunk `wake`): each barge's diesel, a 2 s synthesised loop placed at its exhaust stack

@@ -308,9 +308,7 @@ const step = (n: number, way: Kind) => {
   // The buttons say the steps they go to, as the breadcrumb names them.
   $('back').textContent = `← ${path[here - 1] ? labelOf(kind, path[here - 1]) : ''}`;
   $('next').textContent = `${path[here + 1] ? labelOf(kind, path[here + 1]) : ''} →`;
-  for (const card of document.querySelectorAll<HTMLElement>('.mode-card[data-game]')) {
-    card.classList.toggle('last', card.dataset.game == fields.game.value);
-  }
+  showMode(fields.game.value);
   if (id == 'games') {
     games.start();
   } else {
@@ -344,7 +342,7 @@ const pickMode = (key: string) => {
 };
 // The way picked brings its own last choices (step() applies them); the name stays.
 playCards($('play'), way => ahead(1, way));
-modeCards($('modes'), pickMode);
+const showMode = modeCards($('modes'), pickMode);
 const conquest = createConquest({
   root: $('conquest'),
   at,

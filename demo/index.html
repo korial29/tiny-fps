@@ -380,8 +380,80 @@
         background: var(--accent);
         color: #fff;
       }
-      /* The modes: two large cards side by side, a picture, the rules and a story each. */
-      #modes,
+      /* The modes: every card in one row, a picture and a name each, and the panel that tells the one
+         pointed at under them (the user, 2026-12-22). Wider than the page's column: five cards. */
+      #modes {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        justify-self: center;
+        width: min(1360px, calc(100vw - 48px));
+      }
+      .mode-row {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      #modes .mode-card .body {
+        padding: 12px 14px 14px;
+      }
+      #modes .mode-card strong {
+        font-size: clamp(15px, 1.5vw, 20px);
+      }
+      #modes .mode-card.on {
+        border-color: var(--accent);
+        box-shadow:
+          0 0 0 1px var(--accent),
+          0 18px 50px -16px #f7782a99;
+      }
+      .mode-info {
+        display: grid;
+        padding: 18px 22px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--card);
+      }
+      .mode-info > div {
+        grid-area: 1 / 1;
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 14px 28px;
+        align-items: start;
+        visibility: hidden;
+      }
+      .mode-info > div.on {
+        visibility: visible;
+      }
+      .mode-info > div > div {
+        display: grid;
+        gap: 10px;
+      }
+      .mode-info em {
+        font-size: 18px;
+        font-style: normal;
+        font-weight: 700;
+        color: var(--hot);
+      }
+      .mode-info .lore {
+        margin-top: 0;
+      }
+      /* Where nothing hovers, a tap tells and this picks. */
+      .mode-info .choose {
+        display: none;
+      }
+      @media (hover: none) {
+        .mode-info .choose {
+          display: block;
+          grid-column: 1 / -1;
+          min-height: 48px;
+          border: 0;
+          border-radius: 12px;
+          background: linear-gradient(#ff9a4a, var(--accent));
+          color: #fff;
+          font-weight: 800;
+        }
+      }
       #play {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -1029,6 +1101,38 @@
       @media (max-width: 640px) {
         main {
           padding-top: 24px;
+        }
+        /* The modes in a row each, so that the five of them and the panel's start hold on a phone. */
+        #modes {
+          width: 100%;
+          gap: 12px;
+        }
+        .mode-row {
+          grid-auto-flow: row;
+          gap: 8px;
+        }
+        #modes .mode-card {
+          grid-template-rows: none;
+          grid-template-columns: 112px 1fr;
+          align-items: center;
+        }
+        #modes .mode-card .art {
+          border-bottom: 0;
+        }
+        #modes .mode-card .art b {
+          left: 6px;
+          bottom: 5px;
+          padding: 2px 5px;
+          font-size: 10px;
+        }
+        #modes .mode-card strong {
+          font-size: 18px;
+        }
+        .mode-info {
+          padding: 14px;
+        }
+        .mode-info > div {
+          grid-template-columns: minmax(0, 1fr);
         }
         /* The maps in a row each, picture beside the name, so Play is not three screens down. */
         .maps {

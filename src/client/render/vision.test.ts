@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
 import { GRAB_MAX } from '../../shared/constants/movement';
 import { ROOFTOPS } from '../../shared/map';
+import { BEACHHEAD } from '../../shared/beachhead/level';
 import { TEX } from '../../shared/types';
 import type { Brush, WorldDef } from '../../shared/world';
 import { STRIDE } from '../mesh';
@@ -214,5 +215,8 @@ describe('zones', () => {
         expect(paint[i + (tint ? 9 : 6)]).toBeGreaterThanOrEqual(paint[i + (tint ? 6 : 9)]);
       }
     }
+  });
+  it('paints none on the landing, which has no flag (the user, 2026-12-21)', () => {
+    expect(zones(BEACHHEAD)).toEqual([]);
   });
 });

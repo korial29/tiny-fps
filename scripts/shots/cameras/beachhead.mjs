@@ -30,5 +30,7 @@ export default {
     trench: free([128, 28, 30], [120, 19, 42]),
     // High over the sea, the whole landing: rows, seawall, gullies, bunkers, crest.
     over: free([-10, 50, 60], [100, 8, 60], 70),
+    // From the plateau behind the command post, looking down the hill's back to the rear's wall.
+    back: free([148, 30.5, 40], [185, 18, 70], 75),
   },
 };

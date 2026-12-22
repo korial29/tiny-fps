@@ -187,11 +187,10 @@ describe("the beach's shader", () => {
   });
 
   it('keeps every line of it under BEACH', () => {
-    // The blocks nested in BEACH (a generated beach's sea and char switches) go first.
-    const rest = FRAG.replace(/#ifndef \w+\n[\s\S]*?#endif\n/g, '').replace(
-      /#ifdef BEACH\n[\s\S]*?#endif\n/g,
-      '',
-    );
+    // The blocks nested in BEACH (a generated beach's sea and char switches, the landing dune's TURF) go first.
+    const rest = FRAG.replace(/#ifndef \w+\n[\s\S]*?#endif\n/g, '')
+      .replace(/#ifdef TURF\n[\s\S]*?#endif\n/g, '')
+      .replace(/#ifdef BEACH\n[\s\S]*?#endif\n/g, '');
     for (const word of ['T*.55', 'bw', 'Z>1.5', 'L<-4.5', `${SAND}`, 'cz<40.']) {
       expect(rest).not.toContain(word);
     }

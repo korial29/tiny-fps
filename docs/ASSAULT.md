@@ -63,7 +63,7 @@ the game gets a curved or bevelled silhouette, as the blockout's second pass sho
 - A zigzag trench lined with sandbags runs under the crest at x ≈ 121.
 - The command post at (143, 60): a round concrete tower, a ring of sandbags, a mast, a dish, a flag.
 - The beach: five staggered rows of cover at x ≈ 33, 42, 51, 60, 66, 9 to 16 m apart along z, lanes
-  left open. Czech hedgehogs (three crossed rusty beams), sandbag arcs three bags high, rounded
+  left open. Steel wedge barriers (were Czech hedgehogs), sandbag arcs three bags high, rounded
   rocks, shell holes with a sand rim.
 - The seawall: a curved wave-return profile about 2.8 m high, on a gently waving line at x ≈ 70,
   gaps at z 15..25, 55..65, 95..105.
@@ -95,11 +95,43 @@ surf). Both from the round's clock (Predictor.landing()), as the barges are draw
 Solid props, rows from the water to the seawall, 6 to 10 m apart, so a runner sprints or slides
 from one to the next. No line from a bunker's gun sees a whole path at once.
 
-- Steel hedgehogs (crossed beams): thin, poor cover, seen through.
+- Steel wedge barriers (the hedgehogs' boxes): low cover, its sloped plate hides a crouched runner
+  from the front only in the drawing; the box is the hedgehog's.
 - Sandbag walls and split crates: high enough to hide crouched.
 - Rocks and burnt buggy wrecks (Landfall's rocks and buggy reused).
 - Shell holes: hollows in the sand, cover when crouched or sliding in.
 - The seawall: the last cover, climbed by parkour, with two or three gaps.
+- Modern, not WWII (the user, 2026-12-21: "it looks very WWII, notably the stacked sandbags"): the
+  sandbag arcs are drawn as precast concrete barriers (a safety-shape profile, an armoured steel cap),
+  the trench's rims and the command post's ring as earth-filled gabion cells, and the hedgehogs as
+  welded steel wedge barriers (the user, 2026-12-21: "oui en acier"): two galvanised tube frames,
+  a deflector plate over the sea-facing slope, a hazard-striped top beam, skids
+  (`client/beachhead/barrier.ts`, `hedgehog.ts`). Their
+  ghost boxes, and so the cover, are unchanged (`shared/beachhead/cover.ts` bagBoxes()).
+
+## The dune and what grows on it (the user, 2026-12-21)
+
+"Add trees and vegetation", "clumps of trees, handled like Landfall's against lag", "clumps of
+ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at its summit"
+(Normandy's beaches were only an example of the look; palms fit the map). The data lives in
+`shared/beachhead/flora.ts`, the drawing in `client/beachhead/index.ts` and `clump.ts`.
+
+- **Sand.** The hill is the beach's sand, drier and greyer (`COVE.sand`'s second colour); grass in
+  irregular patches from x 116 up and over the plateau, all grass past the rear's wall
+  (`turfAt()`, read by `client/landfall/shore.ts` through `Cove.turf`). The casemates' roofs are
+  sand too. The patches are sand painted green: a real grass material is render work.
+- **Ferns** in ragged clumps with gaps between them (a few banana plants), drawn like Landfall's
+  undergrowth: in tiles near the eye, their far shapes to GRASS_FAR. Marram tufts dotted over the
+  sand, from jungle `frond()` (the kit has no grass-blade builder), drawn with the far shapes.
+- **Thickets of palms** (the user, 2026-12-22: "small bits of dense forest here and there", no
+  leaf masses): seven or so, on the flanks and in the rear, palms 2.6 m apart at least (a body walks
+  between), of several heights, bigger in the middle, each trunk solid, ferns and banana plants
+  between them. Out of the map, the headlands' and the rear's palms stand in thickets too.
+- **Kept clear:** gullies (ferns out of their floor), the legs climbed from the beach (marram
+  aside) and the defenders' ways from the yard to each bunker's passage, the trench, 14 m round a bunker and along its passage, the command post, 4 m round a
+  spawn, rack or pickup, the rear's yard; and every gun's fire lanes onto the beach (2.5 m either
+  side of each line to a runner's chest on the sand at x 50 every 10 m and in each seawall gap,
+  0.6 m under it).
 
 ## Shell fire
 

@@ -9,6 +9,16 @@ import { BUNKERS, CASEMATE, CELL, FRAME, GULLIES, GULLY, HILL, MID, TRENCH } fro
 
 const c1 = (t: number) => Math.min(Math.max(t, 0), 1);
 const sm = (t: number) => c1(t) * c1(t) * (3 - 2 * c1(t));
+/** Perlin's smootherstep: flat at both ends to the second derivative, so no crease shows at a slope's lip or toe. */
+const sm5 = (t: number) => {
+  const c = c1(t);
+  return c * c * c * (c * (6 * c - 15) + 10);
+};
+/** The lower of a and b, rounded over `k` where they meet (a polynomial smooth minimum). */
+const smin = (a: number, b: number, k: number) => {
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.min(a, b) - (h * h * k) / 4;
+};
 
 /**
  * The shell holes already in the sand, x, z and radius: hollows a runner crouches or slides in,
@@ -76,13 +86,22 @@ export const natural = (x: number, z: number): number => {
   }
   // The gullies, deepest on the bluff, fading out at the foot and under the crest; never more
   // than half the slope's height over the sand, so that a gully's floor climbs all the way up.
-  const { half, wall, deep, from, to, ease } = GULLY;
-  const depth = Math.min(
-    deep * sm((x - from) / ease) * (1 - sm((x - to + ease) / ease)),
-    0.5 * Math.max(h - FRAME.sand - 0.2, 0),
+  const { half, deep, from, to, ease } = GULLY;
+  // Rounded where the two limits meet, and each wall's profile a smootherstep from the floor's
+  // middle out to GULLY.reach, a valley wider than the old walls: soft lips, concave toes, wind-blown (the user,
+  // 2026-12-22: "refine the angles on the sides of the dunes, too angular"). The floor's middle,
+  // where the legs climb, keeps its depth.
+  const depth = Math.max(
+    smin(
+      deep * sm((x - from) / ease) * (1 - sm((x - to + ease) / ease)),
+      0.5 * Math.max(h - FRAME.sand - 0.2, 0),
+      GULLY.round,
+    ),
+    0,
   );
+  const inner = half * GULLY.toe;
   for (const g of GULLIES) {
-    h -= depth * (1 - sm((Math.abs(z - g) - half) / wall));
+    h -= depth * (1 - sm5((Math.abs(z - g) - inner) / (GULLY.reach - inner)));
   }
   // The headlands: the ground rising into rock past each end of the beach, low by the beach.
   const head = 4 + 5 * headRise(x);
@@ -113,10 +132,21 @@ const trenchOpen = (z: number): number => {
 const SLANT = Math.sqrt(1 + ((2 * TRENCH.swing) / TRENCH.leg) * ((2 * TRENCH.swing) / TRENCH.leg));
 
 const [[LIP_X, LIP_Z], [LIP_X1, LIP_Z1]] = CASEMATE.wings;
+/** Metres over which a berm's flank rounds into its top, and into the ground at its foot (a concave toe). */
+const [BERM_ROUND, BERM_TOE] = [1.6, 4];
 const LIP_LONG = Math.sqrt((LIP_X1 - LIP_X) ** 2 + (LIP_Z1 - LIP_Z) ** 2);
 /** Along a casemate's lip (from the front's corner out), and across it (its normal, toward the berm). */
 const LIP_D = [(LIP_X1 - LIP_X) / LIP_LONG, (LIP_Z1 - LIP_Z) / LIP_LONG];
 const LIP_N = [LIP_D[1], -LIP_D[0]];
+/**
+ * How far the berm's flank has risen `b` m behind the lip's line: 1.8 a metre by the lip (its
+ * concrete holds it), past the lip's end (`past` 0 to 1) gentler and starting in a curve, so the
+ * line it starts on, carried on past the lip, makes no crease in the dune.
+ */
+const rampOf = (b: number, past: number): number => {
+  const [k, slope] = [0.01 + 5 * past, 1.8 - 0.9 * past];
+  return slope * (b > k ? b - k / 2 : (b * b) / (2 * k));
+};
 /** The berm's earth over a casemate, at (lx, |z| a) from its middle on the floor f over the ground h,
  * or h where none is heaped: level `berm` over the floor on the roof and the walls, its flanks
  * falling 1.5 m a metre from the walls' outer faces down the spur's sides and from the lip up at
@@ -131,11 +161,13 @@ const bermAt = (lx: number, a: number, f: number, h: number): number => {
   const dx = Math.max(lx - inside[1] - side, inside[0] - wall - lx, 0);
   const dz = Math.max(a - inside[2] - side, 0);
   const rect = Math.sqrt(dx * dx + dz * dz);
-  const top = Math.min(
+  // Its flanks' foot and shoulders rounded into the dune (the user, 2026-12-22: "too angular").
+  const top = smin(
     f + berm - 1.5 * rect,
-    h + lip * (1 - sm((out - LIP_LONG) / 1.5)) + 1.8 * behind,
+    h + lip * (1 - sm((out - LIP_LONG) / 1.5)) + rampOf(behind, sm((out - LIP_LONG) / 3)),
+    BERM_ROUND,
   );
-  return h + Math.max(top - h, 0) * (1 - sm((rect - 6) / 2));
+  return h + -smin(h - top, 0, BERM_TOE) * (1 - sm((rect - 8) / 5));
 };
 /** The lip's line, from the front's corner out: x and |z| at `t` metres along it, and the ground before it. */
 export const LIP = { x: LIP_X, z: LIP_Z, d: LIP_D, n: LIP_N, long: LIP_LONG };

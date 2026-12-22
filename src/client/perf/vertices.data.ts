@@ -28,10 +28,24 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
  * Vertices of a map's own variant in a mode (maps.ts VARIANTS, by `key:mode`), as SCENERY's. The
  * landing's map, Landfall in 'assault' (docs/ASSAULT.md, the user, 2026-12-19): 442,059 at its first
  * build; 441,588 once its casemates were buried, its seawall panels widened and the middle band
- * given cover, 449,460 with its brow and lips (the main session, 2026-12-19). No vertex cap on a map's look (the user).
+ * given cover, 449,460 with its brow and lips (the main session, 2026-12-19); 449,292 -> 372,000
+ * (-77,292) with the sandbags replaced by concrete barriers and gabions and the hedgehogs' yellow
+ * tips (the user, 2026-12-21); 464,940 (+92,940) with the hill's palms, ferns and banana plants
+ * (shared/beachhead/flora.ts, the user, 2026-12-21: "add trees and vegetation"); 599,658
+ * (+134,718) with the hill a dune, marram dotted over it, its ferns in clumps and its palms in clumps, each standing in a
+ * mass of leaves drawn at every distance as Landfall's canopy (the user, 2026-12-21); 622,230 (+22,572) with the hedgehogs
+ * replaced by steel wedge barriers (the user, 2026-12-21: "oui en acier"); 611,223 (-11,007) with
+ * the ferns kept off the trench's rim and the plateau's standing spots (the user, 2026-12-22); 625,413
+ * (+14,190) with the ferns' leafless stand-ins drawn from GRASS_FAR to DUNE_FAR, the dune seen
+ * from the barges (the main session, 2026-12-22); 675,795 (+50,382) with the marram's tufts of
+ * thin blades near the eye and a fan of spikes far off, in place of fern fronds (the main session,
+ * 2026-12-22); 676,563 (+768) with the ferns' stand-ins soft domes, one fern in 0.6 (the user,
+ * 2026-12-22: "adoucir"); 644,760 (-31,803) with the leaf masses gone and the palms in small dense
+ * thickets with ferns between their trunks (the user, 2026-12-22); 674,016 (+29,256) with
+ * the thickets a little thicker, a fringe of ferns round each (the user, 2026-12-22: "oui épaissir un peu"). No vertex cap on a map's look (the user).
  */
 export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = {
-  'landfall:assault': { all: 449292, detail: 0 },
+  'landfall:assault': { all: 674016, detail: 0 },
 };
 
 /** Levels of detail of a runner: 0 far, 1 near, 3 close (the Hunter has no level 3 of his own: it draws as 1). */

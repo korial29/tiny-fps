@@ -12,6 +12,7 @@ import type { Spawn, TeamDef, WorldDef } from '../world';
 import { COVER } from './cover';
 import { BUNKERS, CASEMATE, FRAME, GULLIES, MID, POST, type Vec3 } from './frame';
 import { FLOORS, gy, RELIEF } from './ground';
+import { clumpsOf, trunkBox, fernsOf, marramOf, turfAt } from './flora';
 import { CP, GUN, WORKS } from './works';
 
 /** A point on the ground. */
@@ -60,6 +61,37 @@ const BLUE: TeamDef = {
   rocket: on(162, 64),
 };
 
+const PACKS = [on(68, 30), on(68, 90), on(92, 20), on(92, 100), on(127, 48), on(127, 72)];
+const AMMO = [on(48, 24), on(48, 96), on(72, 60), on(110, 60), on(136, 30), on(136, 90)];
+const CELLS = [on(30, MID), on(158, MID)];
+const VESTS = [on(88, MID)];
+
+/** The points the trees and the undergrowth keep clear of (flora.ts): spawns, racks, pickups. */
+const KEEP: number[][] = [
+  ...[RED, BLUE].flatMap(t => [
+    t.base,
+    ...t.spawns,
+    ...[t.rack, t.blade, t.rifle, t.rail, t.flak, t.rocket].filter(p => !!p),
+  ]),
+  ...PACKS,
+  ...AMMO,
+  ...CELLS,
+  ...VESTS,
+].map(p => [p[0], p[2]]);
+const TREES = clumpsOf(KEEP);
+/**
+ * What grows on the dune (flora.ts, the user, 2026-12-21): the clumps of palms, each its mass of
+ * leaves solid; their palms (x, z, size, seed); the ferns (x, z, kind, seed) and the marram's tufts
+ * (x, z, seed), drawn only.
+ */
+const FERNS = fernsOf(KEEP, TREES.clumps, TREES.trees);
+export const GROVE = {
+  clumps: TREES.clumps,
+  palms: TREES.trees,
+  ferns: FERNS,
+  marram: marramOf(KEEP, FERNS),
+};
+
 /** The landing's places (assault/types.ts). */
 const ASSAULT: AssaultDef = {
   barges: LANES.map(z => ({
@@ -97,7 +129,9 @@ const ASSAULT: AssaultDef = {
 /**
  * What Landfall's scenery reads of a beach that is not the hand-made one (beach/cove.ts): none of
  * its pieces, rocks, islets or palms (client/beachhead/ draws the landing's own), the hand-made
- * map's sand and sea, and the hill's grass from behind the seawall up.
+ * map's sand and sea; the hill a dune from behind the seawall up, its sand drier and greyer, grass in
+ * patches toward its top (the user, 2026-12-21: "a vegetated dune: sand with ferns, and patches of
+ * grass here and there at its summit"; Normandy's beaches only an example of the look).
  */
 const COVE: Cove = {
   pieces: [],
@@ -105,8 +139,9 @@ const COVE: Cove = {
   isles: [],
   palms: [],
   smokes: [],
-  sand: [PALETTES[0].sand[0], [0.25, 0.29, 0.14]],
+  sand: [PALETTES[0].sand[0], [0.6, 0.56, 0.47]],
   litter: FRAME.wall + 3,
+  turf: { rgb: [0.2, 0.27, 0.1], at: turfAt },
   sea: PALETTES[0].sea,
 };
 
@@ -115,12 +150,12 @@ export const BEACHHEAD: WorldDef = {
   name: 'Landfall',
   tag: 'Beach · landing',
   lore: 'The barges run in under the guns. Cross the sand, climb the hill, silence its two bunkers and take the command post on the crest.',
-  brushes: [...COVER, ...WORKS],
+  brushes: [...COVER, ...WORKS, ...GROVE.palms.map(trunkBox)],
   teams: [RED, BLUE],
-  packs: [on(68, 30), on(68, 90), on(92, 20), on(92, 100), on(127, 48), on(127, 72)],
-  ammo: [on(48, 24), on(48, 96), on(72, 60), on(110, 60), on(136, 30), on(136, 90)],
-  cells: [on(30, MID), on(158, MID)],
-  vests: [on(88, MID)],
+  packs: PACKS,
+  ammo: AMMO,
+  cells: CELLS,
+  vests: VESTS,
   furies: [],
   plates: [],
   rovers: undefined,

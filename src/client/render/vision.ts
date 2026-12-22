@@ -168,11 +168,13 @@ const FRAME = 0.35;
 /**
  * A square on each team's roof around its base, lit paint of the team's colour: pale inside, a
  * strong frame. None on the moon: the flag's dais there has a lit ring at the flag's reach
- * (client/moonbase/dais.ts).
+ * (client/moonbase/dais.ts). None on the landing (WorldDef.assault), which has no flag: its level
+ * square cut through the hill's slope behind the crest (the user, 2026-12-21: "the blue slab
+ * behind the hill conflicts with the hill"), and red's lay on the wet sand.
  */
-export const zones = ({ teams, scenery }: WorldDef): number[] => {
+export const zones = ({ teams, scenery, assault }: WorldDef): number[] => {
   const out: number[] = [];
-  if (scenery === 'moon' || isFfa()) {
+  if (scenery === 'moon' || assault || isFfa()) {
     return out;
   }
   teams.forEach(({ base: [x, y, z] }, team) => {

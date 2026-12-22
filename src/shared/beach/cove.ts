@@ -20,6 +20,8 @@ export interface Cove {
   sand: [Vec3, Vec3];
   /** Where the litter's colour starts on the ground, x (absent: the hand-made map's first trees): the landing's hill (beachhead/). */
   litter?: number;
+  /** Grass over the sand (the landing's dune, beachhead/flora.ts turfAt()): its colour and its share, 0 to 1, at each point. */
+  turf?: { rgb: Vec3; at: (x: number, z: number) => number };
   /** The sea: its colour in the shallows, out deep, and what a metre of it takes of red, green and blue (water.ts WATER). */
   sea: [Vec3, Vec3, Vec3];
   /** A forest seed's clearings and paths, both halves (forest.ts WALKED's form): absent, the hand-made glade and paths. */

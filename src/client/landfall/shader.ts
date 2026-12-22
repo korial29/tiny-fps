@@ -17,8 +17,10 @@ import {
 
 const vec = (c: number[]) => `vec3(${c.map(v => glf(v)).join(',')})`;
 /** A generated beach's (WorldDef.cove): its palette's sea, and no charred track, as it has no wreck. */
-const coveDefines = ({ sea: [near, deep, take] }: Cove) =>
-  `#define NOCHAR\n#define SEA_NEAR ${vec(near)}\n#define SEA_DEEP ${vec(deep)}\n#define SEA_TAKE ${vec(take)}\n`;
+const coveDefines = ({ sea: [near, deep, take], turf }: Cove) =>
+  `#define NOCHAR\n#define SEA_NEAR ${vec(near)}\n#define SEA_DEEP ${vec(deep)}\n#define SEA_TAKE ${vec(take)}\n` +
+  // Its grass on the sand, if it has some (turf.ts): the landing's dune.
+  (turf ? `#define TURF\n#define TURF_RGB ${vec(turf.rgb)}\n` : '');
 
 export const BEACH_SHADER: SceneryShader = {
   defines: (def, land) =>

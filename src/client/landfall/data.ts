@@ -7,6 +7,11 @@ import type { Pen } from '../drawn/stroke';
 
 /** The sand's layer: lit paint (its colour in c.x, c.y, c.w) that the shader grains, ripples and wets. No other material's band holds it. */
 export const SAND = -1.09;
+/**
+ * How far over SAND a cove's grass (WorldDef.cove.turf) lifts the sand's layer at its fullest:
+ * its share 0 to 1 times this, within SAND's band (±0.005), read back by the shader (turf.ts).
+ */
+export const TURF_BAND = 0.004;
 /** The sea's layer: under -2.5 it casts no shadow, and the shader draws all of it. c.x is the water's depth there, metres. */
 export const SEA = -5;
 /**

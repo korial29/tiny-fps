@@ -145,12 +145,14 @@ export const shape = (
   hook = 0,
   little = 0,
   kote?: number,
+  /** Each digit's own curl, index to little then the thumb, for `curl` (the xeno's own hands, claws.ts). */
+  each?: readonly number[],
 ): Built => {
   /** Finger i's phalanges (index to little): the index straightened by `point`, the little finger closed by `little`. */
   const bones = (i: number) =>
     i === 3 && little
       ? phalanges(curl + (0.95 - curl) * little, i, spread, hook * (1 - little))
-      : phalanges(i ? curl : curl * (1 - point), i, spread, hook);
+      : phalanges(each ? each[i] : i ? curl : curl * (1 - point), i, spread, hook);
   const claws = clawStyle === true;
   const shortClaws = clawStyle === 'short';
   const talons = clawStyle === 'talon' || clawStyle === 'hide-talon';
@@ -496,7 +498,13 @@ export const shape = (
   // A spread hand (`spread` past 1, the Hunter's disc) swings its thumb out to the side as well,
   // fully by a spread of 5 (`wide`).
   const [d1, d2] = THUMB.map(([open, fist], k) => {
-    const d = unit(mix(unit(mix(unit(mix(open, fist, curl)), CUP[k], cup)), THUMB_WIDE[k], wide));
+    const d = unit(
+      mix(
+        unit(mix(unit(mix(open, fist, each ? each[4] : curl)), CUP[k], cup)),
+        THUMB_WIDE[k],
+        wide,
+      ),
+    );
     return k && to ? unit(mix(d, to, push)) : d;
   });
   const tp = THUMB_ROOT;

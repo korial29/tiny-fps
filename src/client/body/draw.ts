@@ -1,4 +1,3 @@
-import { GUARD_FAN } from '../xeno/swipe/data';
 import { kin } from './reload-view';
 import { bombIn, throwHand, hookIn } from '../ninja/wind';
 import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns';
@@ -41,7 +40,8 @@ import { REGION, palette } from '../skin/head';
 import { beast, body, skin } from '../skin/pose';
 import { expand, mesh } from '../render/store';
 import { FEET, clamp, made } from './constants';
-import { HUNTER_HAND, RAKE } from './fingers';
+import { HUNTER_HAND } from './fingers';
+import { ownClaws } from './claws';
 import { hands, palmsOf } from './hands';
 import { stepped } from './grip-steps';
 import {
@@ -276,61 +276,63 @@ export const drawOf =
         : 0;
       const ball = st.ninja && !!st.me && bombIn(st.me);
       // Moving, the grip in steps (grip-steps.ts): a hand is built once a step, not once a frame.
-      const curls = st.xeno ? st.curls.map(c => Math.min(c, RAKE)) : st.curls;
-      const g = stepped(st.steps, st.clock, [
-        curls[0],
-        curls[1],
-        st.pointing,
-        // The flak shotgun's and the plasma pistol's index on their triggers.
-        tk == 4 ? FLAK_FIST.point * st.hold : Math.max(st.poking, PLASMA_FIST.point * plasma),
-        // On the yumi's string, the thumb relaxed toward the palm (ninja/view.ts DRAW).
-        // Round a ninja's bomb, the thumb closed on it (ninja/bomb/motions.ts).
-        st.bow
-          ? st.bow.tuck
-          : ball
-            ? kit.ninja.BALL.push * (1 - opened) * st.hold
-            : Math.max(push, PLASMA_FIST.thumb * plasma),
-        st.cupping,
-        // The fingers fanned out over the disc's hub (the user, 2026-11-23).
-        // The ninja's fingers fanned out as the hand opens after a throw (ninja/grip.ts).
-        st.hunter && st.me?.rifled && st.discIn()
-          ? DISC_SPREAD
-          : st.xeno
-            ? 1 + (GUARD_FAN - 1) * st.splay
-            : 1 + (kit.ninja.OPEN_SPREAD - 1) * opened,
-        st.bow ? kit.ninja.DRAW.little * st.bow.tuck : 0,
-        st.fan,
-        st.bow ? st.bow.hook : st.hunter && st.me?.rifled && st.discIn() ? DISC_HOOK : 0,
-      ]);
-      // Her hand: the same one, smaller about the wrist, so it closes on the same grips.
-      // The xeno's hands stay half open, its claws out: it rakes, it does not punch.
-      hands(
-        out,
-        s,
-        st.build,
-        [g[0], g[1]],
-        st.hunter ? HUNTER_HAND : colors[7],
-        st.hunter ? HUNTER_HAND : suit ? colors[7] : colors[3],
-        {
-          point: g[2],
-          poke: g[3],
-          push: g[4],
-          to: st.bow
-            ? kit.ninja.DRAW.thumb
+      if (st.xeno) {
+        // The xeno's hands stay half open, its claws out: it rakes, it does not punch. Each digit
+        // on its own, smooth (claws.ts), not in the grip's steps, which jerked them at rest.
+        ownClaws(out, s, st.curls, st.digits, st.splay);
+      } else {
+        const g = stepped(st.steps, st.clock, [
+          st.curls[0],
+          st.curls[1],
+          st.pointing,
+          // The flak shotgun's and the plasma pistol's index on their triggers.
+          tk == 4 ? FLAK_FIST.point * st.hold : Math.max(st.poking, PLASMA_FIST.point * plasma),
+          // On the yumi's string, the thumb relaxed toward the palm (ninja/view.ts DRAW).
+          // Round a ninja's bomb, the thumb closed on it (ninja/bomb/motions.ts).
+          st.bow
+            ? st.bow.tuck
             : ball
-              ? kit.ninja.BALL.thumb
-              : thumbTo(Math.max(tk, 0)),
-          cup: g[5],
-          lights: suit && !helmets,
-          claws: st.hunter ? 'short' : st.xeno,
-          spread: g[6],
-          little: g[7],
-          fan: g[8],
-          hook: g[9],
-          // The ninja's glove (ninja/tekko.ts), its plate matte: frame vertices keep no rest place for the steel's scratches.
-          kote: st.ninja ? -1 : undefined,
-        },
-      );
+              ? kit.ninja.BALL.push * (1 - opened) * st.hold
+              : Math.max(push, PLASMA_FIST.thumb * plasma),
+          st.cupping,
+          // The fingers fanned out over the disc's hub (the user, 2026-11-23).
+          // The ninja's fingers fanned out as the hand opens after a throw (ninja/grip.ts).
+          st.hunter && st.me?.rifled && st.discIn()
+            ? DISC_SPREAD
+            : 1 + (kit.ninja.OPEN_SPREAD - 1) * opened,
+          st.bow ? kit.ninja.DRAW.little * st.bow.tuck : 0,
+          st.fan,
+          st.bow ? st.bow.hook : st.hunter && st.me?.rifled && st.discIn() ? DISC_HOOK : 0,
+        ]);
+        // Her hand: the same one, smaller about the wrist, so it closes on the same grips.
+        hands(
+          out,
+          s,
+          st.build,
+          [g[0], g[1]],
+          st.hunter ? HUNTER_HAND : colors[7],
+          st.hunter ? HUNTER_HAND : suit ? colors[7] : colors[3],
+          {
+            point: g[2],
+            poke: g[3],
+            push: g[4],
+            to: st.bow
+              ? kit.ninja.DRAW.thumb
+              : ball
+                ? kit.ninja.BALL.thumb
+                : thumbTo(Math.max(tk, 0)),
+            cup: g[5],
+            lights: suit && !helmets,
+            claws: st.hunter ? 'short' : false,
+            spread: g[6],
+            little: g[7],
+            fan: g[8],
+            hook: g[9],
+            // The ninja's glove (ninja/tekko.ts), its plate matte: frame vertices keep no rest place for the steel's scratches.
+            kote: st.ninja ? -1 : undefined,
+          },
+        );
+      }
       if (st.hold > IN_HAND) {
         // The gauge lights once a press is more than a tap: the strength the shot would have.
         // The Hunter's pistol keeps its battery apart from his harpoon's (`sideMag`).

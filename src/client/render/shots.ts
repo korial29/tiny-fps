@@ -5,6 +5,7 @@ import type { WorldDef } from '../../shared/world';
 import { rackWeapon, vestMesh } from './props';
 import { beast, body, cut } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
+import { isSurvival } from '../survival/look';
 import { preparing } from '../armor/wear';
 import { plate } from '../boons';
 import { skinOf } from './flesh';
@@ -157,6 +158,9 @@ export const warmSteps = (
   // Its hands at each step of their curl, near and close: a dying one's going limp were built on
   // the frames of its death (soldier/hands.ts warmXenoHands()).
   ...[true, false].map(lite => () => arms.warmXenoHands(lite)),
+  // Its own hands in its own view, some 60 ms: in every room a player can be it (all but
+  // survival's), so that one who joins late or changes class in the match builds none.
+  ...(isSurvival() ? [] : [() => arms.warmClaws()]),
   ...(def?.helmets ? arms.suits(!!def.armor) : []),
   () => {
     [0, 2, 3].forEach(kind => rackWeapon(kind));

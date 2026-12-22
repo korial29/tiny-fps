@@ -379,7 +379,7 @@ const LAZY = {
   // mask, split into their own pieces; 131,640 B measured locally, 56 B over the old budget, room left
   // for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-19);
   // before 131,584 B.
-  classes: 137_216, // 137,216 B: +512 B for the xeno guard hands and the melee hit-stop (136,884 B measured locally, room left for CI; raised under 3 KB without asking, the user rule of 2026-12-10, 2026-12-22); before 136,704 B: +4,096 B for the marine's combat uniform (client/fatigues/; +4,071 B, 136,149 B measured locally; agreed by the user, 2026-12-21); before 132,608 B: +512 B for the mounted guns' shared code (132,138 B measured locally; raised under 3 KB, 2026-12-19); before 132,096 B
+  classes: 137_984, // 137,984 B: +768 B for the xeno's own-view strike and resting gestures (xeno/swipe/: +797 B over master's 136,880 B (544fe2c7), 137,677 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-22); before 137,216 B: +512 B for the xeno guard hands and the melee hit-stop (136,884 B measured locally, room left for CI; raised under 3 KB without asking, the user rule of 2026-12-10, 2026-12-22); before 136,704 B: +4,096 B for the marine's combat uniform (client/fatigues/; +4,071 B, 136,149 B measured locally; agreed by the user, 2026-12-21); before 132,608 B: +512 B for the mounted guns' shared code (132,138 B measured locally; raised under 3 KB, 2026-12-19); before 132,096 B
   // The weapons' and vehicles' drawing code (weapons/weapons.ts, loaded by weapons/kit.ts next to
   // the classes' chunk) (the user, 2026-12-07).
   // 138,240 B: raised 2026-12-08 for the wall-run rework and the weapon stow on every parkour move
@@ -462,10 +462,13 @@ const LAZY = {
   // seated laugh; +6,828 B measured locally; raised without asking, the user's rule of 2026-12-19: no budget
   // limit for the boss work); before 164,864 B.
   // 178,432 B: already over its 177,152 B on master by the merged pistol hold's pieces (177,756 B measured locally on this rebase, CI reads about 300 B above a local build); this PR adds about +34 B; raised under 3 KB, 2026-12-22.
+  // 183,296 B: +1,792 B for the xeno's own-view strike and guard, its claws blended each frame (body/claws.ts)
+  // (+1,743 B over master's 181,171 B (544fe2c7), 182,914 B measured locally, room left for CI's 300 B;
+  // raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-22); before
   // 181,504 B: master's 179,712 B (xeno guard hands, 179,299 B measured locally; 181,171 B with this change, +1,872 B) plus the rocket launcher on the shoulder in
   // third person (soldier/shoulder.ts, its data and the grips and sight of gun/rocket: +1,872 B), room left for CI's
   // 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-22; before 179,712 B.
-  weapons: 181_504,
+  weapons: 183_296,
   // Survival's crawlers and zombies (survival/survival.ts, loaded by survival/kit.ts for that game
   // alone; the user, 2026-12-13: their own chunk, of about 13 KB). 14,336 B: 13,864 B as first built,
   // room left for CI's 300 B.

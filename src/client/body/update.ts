@@ -1,4 +1,5 @@
 import { HALT_CATCH } from './data/pose';
+import { GESTURE_BACK, GESTURE_STILL, GESTURE_YIELD, RAKE_BACK } from '../xeno/swipe/data';
 import { DASH_COOLDOWN, DASH_TICKS } from '../../shared/constants/movement';
 import { onChain } from '../../shared/ninja/grapple';
 import { speedOf, sprinting } from '../../shared/physics';
@@ -61,6 +62,12 @@ export const updateOf =
       st.fours.update(p, dt, floor);
       st.swim.update(p, dt);
       kit.xeno.swipeOn(st.swipe, p, dt);
+      const still =
+        p.ground &&
+        !p.down &&
+        p.vx * p.vx + p.vz * p.vz < GESTURE_STILL * GESTURE_STILL &&
+        Math.min(st.swipe.t, st.swipe.was) >= RAKE_BACK;
+      st.calm = clamp(st.calm + (still ? dt / GESTURE_BACK : -dt / GESTURE_YIELD));
       st.clung = p.mode == MODE.CLING || (st.clung && st.fours.weight > ON);
     }
     // A new shot with the disc in hand is a throw (gun.ts STRIKE.DISK): the arm sweeps it out.

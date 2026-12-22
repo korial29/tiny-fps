@@ -1,3 +1,4 @@
+import { wireAt } from '../assault/wire';
 import { holstered } from '../gun/stow';
 import { CUTS } from '../constants/blade';
 import { sideOf } from '../deathmatch';
@@ -94,7 +95,7 @@ export class BotCombat extends BotMove {
 
   /**
    * How it moves while it fights, as UT2004's bots do: it strafes, one way for a while then the
-   * other, never toward a drop, and now and then jumps or dashes aside (its Jumpiness).
+   * other, never toward a drop nor into the wire, and now and then jumps or dashes aside (its Jumpiness).
    */
   protected dodge(w: World, p: PlayerState): number {
     if (this.ticks >= this.turnBack) {
@@ -105,7 +106,12 @@ export class BotCombat extends BotMove {
     for (const k of [this.strafing, -this.strafing]) {
       const yaw = norm(this.aim + k * (Math.PI / 2));
       const [x, z] = forward(yaw);
-      if (floorAt(w, p.x + x * SIDE, p.z + z * SIDE, p.y + STEP_H) <= p.y - STEP_H) {
+      const to = { x: p.x + x * SIDE, y: p.y, z: p.z + z * SIDE };
+      if (floorAt(w, to.x, to.z, p.y + STEP_H) <= p.y - STEP_H) {
+        continue;
+      }
+      // Nor into the landing's barbed wire.
+      if (wireAt(w, to)) {
         continue;
       }
       this.strafing = k;

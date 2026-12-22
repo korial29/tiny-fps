@@ -185,6 +185,49 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
 - A bunker falls when the attackers hold its zone (inside and round the bunker) alone for about
   15 s. It stays fallen for the round; its gun changes sides.
 
+## Weapons, seats and wire (the user, 2026-12-22)
+
+The user's decisions: the starting weapons of the marine, the Hunter and the xeno; no bunker gun for
+the xeno; a random spawn for the defenders, never the same place twice; barbed wire before the
+bunkers. The rest, marked _default_, is the main session's of the same day, to confirm in play.
+
+**Starting weapons** (`LAND_ARMS` in `src/shared/assault/data.ts`, given by `assault/arms.ts`), full,
+at every spawn: a barge, a fallen bunker's forward spawn, the rear.
+
+| Class  | Comes in with                                                      |
+| ------ | ------------------------------------------------------------------ |
+| Marine | the assault rifle with its grenades (in hand first) and the pistol |
+| Hunter | the wrist blades and his pistol                                    |
+| Xeno   | nothing: its claws                                                 |
+| Ninja  | the katana and the shuriken (_default_)                            |
+
+A new class taken in play gets its own at once. Racks work as before. A ranked room (the conquest's)
+keeps its rank's weapons. The landing's bots go to no rack.
+
+**The guns and the xeno.** The host refuses a xeno at a bunker's gun (`room/gun.ts`) and takes off it
+one who turns xeno there; the client shows it no prompt; no xeno bot is a gunner nor goes for a
+fallen bunker's gun.
+
+**The defenders' seats** (`assault/rear.ts`). At a round's start and at each return, a seat of
+`AssaultDef.rear` drawn from the match's seed, the match, the round, the player and his draws so far,
+so that a run replays. Never his last one, from one round to the next too (a rear of one seat aside).
+Of the others, one with no living body within 2 m (`REAR_CLEAR`, _default_), one just seated in the
+same tick included; with none left, one of the least crowded. The host alone knows the seat: the
+client's defender lies until its snapshot, as in deathmatch.
+
+**Barbed wire** (`AssaultDef.wires`, `assault/wire.ts`). A run is a segment with its half width and
+its height over the ground line between its ends. Feet within it, 1 m under its line at most, are
+caught: both teams, every class. The figures are _defaults_.
+
+- `WIRE_SPEED`, 1.5 m/s at most on the floor plane; no jump, dash, slide, tail leap or hold on a
+  wall. In the shared step, exact on the host and the client.
+- `WIRE_HP`, 1 health for each second spent in it since the last spawn, on the host, with no killer.
+- It stops no shot, and no body over it. At a sprint one jump clears 1 m of height over 2.5 m of
+  ground for a marine or a Hunter (top 1.2 m), 6.5 m for a ninja (2.1 m), 8.6 m for a xeno (2.5 m,
+  4.3 m with its second jump): a run must be higher or wider than that to stop them.
+- The bots' mesh has no floor in a run (0.45 m round it too), so their ways go round: leave a way
+  round. One caught walks out by the nearer side.
+
 ## The summit
 
 The command post on the plateau: a zone (the `zone` mode's hold logic, `src/shared/zone/`),

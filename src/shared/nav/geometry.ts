@@ -1,3 +1,4 @@
+import { wireHigh, wireSquares } from '../assault/wire';
 import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
 import { LOW_H } from '../constants/movement';
 import { ground } from '../relief';
@@ -132,6 +133,7 @@ const lowlands = (w: World, wet = false): Rect[] => {
 export const floors = (w: World): Poly[] => {
   const { brushes, floor, fires } = w.def;
   const polys: Poly[] = [];
+  const wires = wireSquares(w, PLAYER_R + 0.1);
   // `wet`: a rectangle of deep water at the swimming level (Poly.wet).
   const add = (q: Rect, y: number, r: boolean, self: number, wet = false) => {
     const s = Math.max(q[2] - q[0], q[3] - q[1]) / 2 + KEEP;
@@ -191,6 +193,13 @@ export const floors = (w: World): Poly[] => {
       const g = r ? ground(w, fx, fz) : y;
       if (g < fy + fh && g + PLAYER_H > fy) {
         rs = rs.flatMap(c => cut(c, [fx - m, fz - m, fx + m, fz + m]));
+      }
+    }
+    // The landing's barbed wire (AssaultDef.wires): no floor under it either, at its height.
+    for (const { q: h, r: run, g } of wires) {
+      const [x, z] = [(h[0] + h[2]) / 2, (h[1] + h[3]) / 2];
+      if (wireHigh(run, r ? ground(w, x, z) : y, g)) {
+        rs = rs.flatMap(c => cut(c, h));
       }
     }
     for (const l of low) {

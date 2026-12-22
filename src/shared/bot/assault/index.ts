@@ -3,12 +3,13 @@
 // zone, which gully each attacker climbs), the cover spots up each gully's lane, the spots in a
 // zone, the way off a marked shell and a gunner's target. Pure: the bot goes by them (goal.ts).
 import { inHold } from '../../assault';
-import { GUN_PITCH, GUN_RANGE, GUN_YAW } from '../../assault/data';
+import { GUN_PITCH, GUN_RANGE, GUN_YAW, WIRE_PAST } from '../../assault/data';
 import { gunSpot, holderOf } from '../../assault/gun';
 import type { GunHeat } from '../../assault/gun';
 import type { Assault } from '../../assault/match';
 import { WARN_TICKS } from '../../assault/shells';
-import type { AssaultDef, BunkerDef, HoldZone, Seat } from '../../assault/types';
+import type { AssaultDef, BunkerDef, HoldZone, Seat, WireRun } from '../../assault/types';
+import { outOfWire, wireAt } from '../../assault/wire';
 import { LOW_EYE } from '../../constants/movement';
 import { canStand } from '../../physics/collision';
 import { locate, navOf } from '../../nav';
@@ -341,6 +342,24 @@ export const fleeShell = (w: World, shell: Vec3, p: { x: number; y: number; z: n
   const v: Vec3 = [shell[0] + ux * r, p.y, shell[2] + uz * r];
   const [i, on] = locate(navOf(w), w, v);
   return i >= 0 ? on : v;
+};
+
+/**
+ * Where a bot at `p`, caught in the wire `run`, walks out of it to: WIRE_PAST past its nearer side,
+ * or past the other one where the mesh has no floor there or another run crosses it.
+ */
+export const outOf = (
+  w: World,
+  run: WireRun,
+  p: { x: number; y: number; z: number },
+  climbs = false,
+): Vec3 => {
+  const ways = outOfWire(run, p, WIRE_PAST);
+  const free = ways.find(
+    v =>
+      !wireAt(w, { x: v[0], y: v[1], z: v[2] }) && locate(navOf(w, climbs), w, v, 2, 0.5)[0] >= 0,
+  );
+  return free ?? ways[0];
 };
 
 /** The look [yaw, pitch] from the gun on `seat` at the point `to`. */

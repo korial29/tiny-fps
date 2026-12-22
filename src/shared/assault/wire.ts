@@ -44,3 +44,34 @@ export const outOfWire = (
   const out = r.half + past;
   return [s, -s].map(k => [r.a[0] + t * ux + nx * k * out, p.y, r.a[2] + t * uz + nz * k * out]);
 };
+
+/** Metres of a slanting run's pieces, for the mesh's rectangles. */
+const PIECE = 1;
+
+/**
+ * The runs of `w`'s wire as squares grown by `m`, about a metre of run each, with their run and its
+ * ground: what the bots' mesh leaves out (nav/geometry.ts floors()).
+ */
+export const wireSquares = (
+  w: World,
+  m: number,
+): { q: [x0: number, z0: number, x1: number, z1: number]; r: WireRun; g: number }[] =>
+  (w.def.assault?.wires ?? []).flatMap(r => {
+    const { a, b, half } = r;
+    const n = Math.max(1, Math.ceil(len(b[0] - a[0], b[2] - a[2]) / PIECE));
+    const at = (k: number, t: number) => a[k] + (b[k] - a[k]) * t;
+    return Array.from({ length: n }, (_, k) => {
+      const [t, u] = [k / n, (k + 1) / n];
+      const e = half + m;
+      return {
+        q: [
+          Math.min(at(0, t), at(0, u)) - e,
+          Math.min(at(2, t), at(2, u)) - e,
+          Math.max(at(0, t), at(0, u)) + e,
+          Math.max(at(2, t), at(2, u)) + e,
+        ],
+        r,
+        g: at(1, (t + u) / 2),
+      };
+    });
+  });

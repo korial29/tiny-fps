@@ -2,12 +2,13 @@
 // roles the room deals once a tick (landSquad()). Aboard a barge a bot only looks ahead. Ashore, an
 // attacker runs up its gully's lane from cover spot to cover spot, crouches at one while a bunker's
 // gun fires across it (WAIT_MAX at most) and moves on in its overheat or its silence, keeps out of a
-// marked shell's ring, then past the seawall pushes the nearest standing bunker's zone, and the
+// marked shell's ring and of the barbed wire, then past the seawall pushes the nearest standing bunker's zone, and the
 // summit once it unlocks; near a fallen bunker's gun with a defender in its arc, it mans it. A
 // defender mans its bunker's gun or holds its zone, then the summit.
 import { aboardAt, inHold } from '../../assault';
 import { GUN_REACH } from '../../assault/data';
 import { arc, gunSpot, holderOf } from '../../assault/gun';
+import { wireAt } from '../../assault/wire';
 import { TICK_HZ } from '../../constants/core';
 import type { Vec3 } from '../../nav';
 import type { PlayerState } from '../../types';
@@ -29,6 +30,7 @@ import {
   insideOf,
   landSquad,
   nextCover,
+  outOf,
   ralliesOf,
   standing,
   underShell,
@@ -196,7 +198,7 @@ export class BotLand extends BotVip {
     // Inside a bunker with a goal out of it: out by its door first, straight (plan()), until past
     // it (a bot at the door's edge would else go in and out by turns).
     const p = s.me.state;
-    const going = this.why === 'gun' || this.why === 'breach';
+    const going = this.why === 'gun' || this.why === 'breach' || this.why === 'wire';
     const was = this.leaving;
     if (was && (going || flat(p.x, p.z, was.way[2][0], was.way[2][2]) < DOOR_AT)) {
       this.leaving = undefined;
@@ -212,6 +214,12 @@ export class BotLand extends BotVip {
   /** The landing's goal, before the way out of a bunker. */
   private landGoal(s: Sight, a: AssaultSight): Vec3 {
     const p = s.me.state;
+    // Caught in the barbed wire (knocked or thrown there: its ways go round): out of it first.
+    const run = wireAt(s.world, p);
+    if (run) {
+      this.why = 'wire';
+      return outOf(s.world, run, p, this.climbs);
+    }
     if (a.shell && underShell(a.shell, p)) {
       this.why = 'shell';
       return fleeShell(s.world, a.shell, p);
@@ -400,7 +408,8 @@ export class BotLand extends BotVip {
 
   /**
    * Out of a bunker, by the point in line with its door then the door; in, on its way to the gun,
-   * straight from the door: the mesh's ways there go through its walls and over its roof.
+   * straight from the door: the mesh's ways there go through its walls and over its roof. Out of the
+   * barbed wire, straight: the mesh has no floor in it.
    */
   protected plan(w: World, p: PlayerState, goal: Vec3): void {
     super.plan(w, p, goal);
@@ -410,7 +419,10 @@ export class BotLand extends BotVip {
       const [i, d, past] = out.way;
       const near = flat(p.x, p.z, d[0], d[2]) <= flat(i[0], i[2], d[0], d[2]);
       this.steps = (near ? [d, past] : [i, d, past]).map(to => ({ to }));
-    } else if ((this.why === 'gun' || this.why === 'breach') && this.indoors) {
+    } else if (
+      this.why === 'wire' ||
+      ((this.why === 'gun' || this.why === 'breach') && this.indoors)
+    ) {
       this.steps = [{ to: goal }];
     }
   }
@@ -421,8 +433,10 @@ export class BotLand extends BotVip {
     return this.why === 'cover' && c && flat(p.x, p.z, c[0], c[2]) < AT_COVER ? CROUCH : 0;
   }
 
-  /** Out of a marked ring, onto a gun and up to the summit with its team, the quickest way. */
+  /** Out of a marked ring or the wire, onto a gun and up to the summit with its team, the quickest way. */
   protected urgent(why = this.why): boolean {
-    return why === 'shell' || why === 'gun' || why === 'storm' || super.urgent(why);
+    return (
+      why === 'shell' || why === 'wire' || why === 'gun' || why === 'storm' || super.urgent(why)
+    );
   }
 }

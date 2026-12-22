@@ -13,7 +13,7 @@ import { BAY } from './cliff';
 import { CLIMBS, JUMPS } from './climb';
 import { COVER } from './cover';
 import { BUNKERS, CASEMATE, FRAME, GULLIES, MID, POST, type Vec3 } from './frame';
-import { FLOORS, gy, RELIEF } from './ground';
+import { FLOORS, gy, HOLES, RELIEF } from './ground';
 import { clumpsOf, trunkBox, fernsOf, marramOf, turfAt } from './flora';
 import { WIRES } from './wires';
 import { CP, GUN, WORKS } from './works';
@@ -154,6 +154,8 @@ const ASSAULT: AssaultDef = {
   // the cliffs' foot are the attackers' shelter (the user, 2026-12-22: no random shell where there
   // is cover; it ran to x 80).
   shells: [25, 4, 68, FRAME.wide - 4],
+  // The shell holes, cover too, which no brush shows.
+  hollows: HOLES,
   wires: WIRES,
 };
 

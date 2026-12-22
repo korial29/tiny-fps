@@ -59,7 +59,6 @@ the summit". They replace the blockout's hill, gullies and spurs below (`src/sha
   inside them. Bunker floors at y 30, the summit at 37.5.
 - Fallen boulders at the headlands' foot (`scree.ts`), solid, too low to reach a ledge from; the stones
   round them are drawn only. No fern grows on the way to a climb.
-- Whoever falls from the clifftop onto a shoulder has a jump back over the chimney (`WAYS_OFF`).
 - Three climbs in bays facing the seawall's gaps. The easy way takes three moves a wall (a jump, a
   jump, a pull up), its ledges near y 10 to 11, 17 and 23, at other heights in each bay; the hard one,
   on the upper three walls, a double jump onto a tall column and a pull up. The columns are paler, bare
@@ -68,8 +67,10 @@ the summit". They replace the blockout's hill, gullies and spurs below (`src/sha
 - Each gun aims 45° down (`GUN_DOWN`, 25° before; the user, 2026-12-22) over a sill cut to 0.4 m: a
   runner's chest is in its fire from x 26 to the seawall, cover aside, across its whole arc. The rock's
   lip 2.3 m before the pivot masks what lies past x 74: the cliffs' foot and the climbs are dead ground.
-- The slit and the rock before it are bounds (`Brush.sheer`): bolts and sight pass, no body.
-- Shells fall on the open beach alone, x 25 to 68, never past the seawall (the user, 2026-12-22).
+- The slit and the rock 12 m either side of it, the flanks' wire included, are bounds (`Brush.sheer`):
+  bolts and sight pass, no body.
+- Shells fall on the open beach alone, x 25 to 68, never past the seawall (the user, 2026-12-22), nor
+  in a shell hole (`AssaultDef.hollows`): 12 % of that band is left to them.
 - Wire (`wires.ts`), 4 m wide: along both flanks of each bunker and across its back but for a mouth
   on the passage's line, and across the clifftop by each climb. `climb.test.ts` checks a way in 2 m wide.
 - One rack of each weapon on the whole map, each on one team's `TeamDef`. 18 rear seats.

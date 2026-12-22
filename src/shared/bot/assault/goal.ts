@@ -57,6 +57,7 @@ import {
   RALLY_N,
   RALLY_R,
   WAIT_MAX,
+  LEAVE_FAR,
 } from './data';
 
 const { CROUCH, FIRE, FORWARD, SPRINT, USE } = KEY;
@@ -203,7 +204,8 @@ export class BotLand extends BotVip {
     const p = s.me.state;
     const going = this.why === 'gun' || this.why === 'breach' || this.why === 'wire';
     const was = this.leaving;
-    if (was && (going || flat(p.x, p.z, was.way[2][0], was.way[2][2]) < DOOR_AT)) {
+    const from = (v: Vec3) => flat(p.x, p.z, v[0], v[2]);
+    if (was && (going || from(was.way[2]) < DOOR_AT || from(was.way[1]) > LEAVE_FAR)) {
       this.leaving = undefined;
     }
     const k = going ? -1 : (this.leaving?.k ?? insideOf(s.world, a.def, [p.x, p.y, p.z]));

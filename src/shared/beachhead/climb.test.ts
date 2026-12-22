@@ -9,8 +9,10 @@ import { navOf, path } from '../nav';
 import { canStand } from '../physics/collision';
 import { KEY } from '../types';
 import { build } from '../world';
+import { outOf } from '../bot/assault';
+import { wireAt } from '../assault/wire';
 import { BAY, LIP_Y, lipX, topOf, face, stands, WALLS } from './cliff';
-import { CLIMBS, WAYS_OFF } from './climb';
+import { CLIMBS } from './climb';
 import { BUNKERS, FRAME } from './frame';
 import { gy } from './ground';
 import { BEACHHEAD } from './level';
@@ -82,16 +84,29 @@ describe('the climbs', () => {
 });
 
 describe('the cliffs', () => {
-  it('have a way off each shoulder for whoever falls on it, which the bots take', () => {
-    const nav = navOf(world);
-    for (const { from, legs } of WAYS_OFF) {
-      const f = fly(at(...from), legs);
-      expect(f.ok, JSON.stringify(f.failed)).toBe(true);
-      const end = path(nav, world, from, A.bunkers[0].door).at(-1)!.to;
-      expect(Math.hypot(end[0] - A.bunkers[0].door[0], end[2] - A.bunkers[0].door[2])).toBeLessThan(
-        1,
-      );
+  it('let a body caught in the wire at the lip walk out of it the way the bots take', () => {
+    let n = 0;
+    for (const [, bz] of BUNKERS) {
+      for (const dz of [-11.6, -10, -8.4, 8.4, 10, 11.6]) {
+        for (let x = lipX(bz + dz) + 0.3; x < 106; x += 0.5) {
+          const s = at(x, 31.5, bz + dz);
+          for (let t = 0; t < 60; t++) {
+            s.step(0, 0);
+          }
+          const run = wireAt(world, s.p);
+          if (!run || s.p.y < 28) {
+            continue;
+          }
+          n++;
+          const [ox, , oz] = outOf(world, run, s.p);
+          for (let t = 0; t < 240 && wireAt(world, s.p); t++) {
+            s.step(KEY.FORWARD, Math.atan2(s.p.x - ox, s.p.z - oz));
+          }
+          expect(wireAt(world, s.p), `${x} ${bz + dz}`).toBeUndefined();
+        }
+      }
     }
+    expect(n).toBeGreaterThan(30);
   });
 
   it('stand 60° or steeper under the bunkers, their walls out of reach', () => {

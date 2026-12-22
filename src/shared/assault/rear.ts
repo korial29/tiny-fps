@@ -36,6 +36,6 @@ export const drawSeat = (
   const least = Math.min(...near);
   const free = near.flatMap((n, k) => (n === least ? [k] : []));
   const at = (game * ROUNDS + round) * 4096 + (was?.n ?? 0);
-  // `y` 64 and on: the shells of the same seed draw from 0 to 2 * SHELL_TRIES (shells.ts).
-  return free[Math.floor(hash(at, 64 + id, seed) * free.length)];
+  // `y` 128 and on: the shells of the same seed draw from 0 to 2 * SHELL_TRIES (shells.ts).
+  return free[Math.floor(hash(at, 128 + id, seed) * free.length)];
 };

@@ -62,6 +62,11 @@ export const DOOR_INNER = 0.55;
 
 /** Metres past a bunker's door, along the line from its gun, a bot going out walks to (exitOf()). */
 export const EXIT_PAST = 4;
+/**
+ * Metres from the door past which it is no longer going out: it died inside and came back at a spawn
+ * or in a barge (2026-12-22: it ran from the beach straight at the bunker's door, into the cliff).
+ */
+export const LEAVE_FAR = 14;
 
 /** Metres from a fallen bunker's gunner's place within which an attacker goes to mount it. */
 export const MOUNT_NEAR = 6;

@@ -39,9 +39,13 @@ export const backAt = (z: number): number => backOf(z - 0.5, z + 0.5) + 0.4;
 /**
  * Whether strip `i` of wall `k` is a bound to bodies (Brush.sheer: endless to a body, its own height
  * to a bolt and to sight): the rock over the lower ledge before each bunker's slit, `FRONT` m either side of its
- * middle, as far as its wire. Nobody stands nor hangs before a gun; bots that dropped on that ledge never got off it.
+ * middle, its flanks' wire included: short of it, the way out of the wire ran into the bound. Nobody stands nor hangs before a gun; bots that dropped on that ledge never got off it.
  */
-const FRONT = 8;
+const FRONT = 12;
+/** Past `half` m from the middle, clear of the casemate, the lip's bound runs back to `x` alone: the clifftop behind is walked on. */
+const SIDES = { half: 5.5, x: 101 };
+const besides = (i: number): boolean =>
+  BUNKERS.every(([, bz]) => Math.abs(-4 + (i + 0.5) * STRIP - bz) > SIDES.half);
 const shut = (i: number, k: number): boolean =>
   k > 0 && BUNKERS.some(([, bz]) => Math.abs(-4 + (i + 0.5) * STRIP - bz) < FRONT);
 
@@ -65,7 +69,8 @@ const ROCK: Brush[] = (() => {
         rows[j][k] === rows[i][k] &&
         rows[j][k + 1] === rows[i][k + 1] &&
         tops[j][k] === tops[i][k] &&
-        shut(j, k) === shut(i, k)
+        shut(j, k) === shut(i, k) &&
+        besides(j) === besides(i)
       ) {
         j++;
       }
@@ -81,8 +86,12 @@ const ROCK: Brush[] = (() => {
         }
         top = Math.min(top, LIP_Y + 0.35);
       }
-      const b = ghost(box(x0, 0, z0, x1, top, z1, STONE));
+      const cut = k === WALLS - 1 && shut(i, k) && besides(i) ? SIDES.x : x1;
+      const b = ghost(box(x0, 0, z0, cut, top, z1, STONE));
       out.push(shut(i, k) ? { ...b, sheer: true, slick: true } : b);
+      if (cut < x1) {
+        out.push(ghost(box(cut, 0, z0, x1, top, z1, STONE)));
+      }
       i = j;
     }
   }
@@ -102,7 +111,7 @@ export interface Column {
 
 /**
  * A climb's columns in its bay, by wall: along z from the bay's `from`, `deep` m out from the wall.
- * `a` and `b` are the easy way's two (z0, z1; `b` touches `a` or stands a gap off it), `tall` the
+ * `a` and `b` are the easy way's two (z0, z1; `b` stands a gap off `a`), `tall` the
  * hard way's one.
  */
 interface Rung {
@@ -118,22 +127,23 @@ const DEEP = 2.6;
  */
 const [UNDER_B, UNDER_A, UNDER_TALL] = [2.25, 3.75, 2.625];
 /**
- * The third wall's easy pair touches: over a gap that high the bots missed the jump and went from
- * climb to climb for minutes (2026-12-22). The side climbs, along z from their bay's outer end; the
+ * Most easy pairs stand 0.6 m apart, too near to fall between: over 2 m the bots missed the third
+ * wall's jump, and touching they took the mesh's own hop, which ends at the block's edge, and stood
+ * against it for minutes (2026-12-22). The side climbs, along z from their bay's outer end; the
  * north one is its mirror image.
  */
 const SIDE: Rung[] = [
   { a: [1, 4], b: [6, 8.6] },
-  { a: [12.6, 15.2], b: [10, 12.6], tall: [4.6, 7.4] },
-  { a: [0.6, 3.4], b: [3.4, 6], tall: [11.4, 14.2] },
-  { a: [10.2, 12.8], b: [7.6, 10.2], tall: [1.8, 4.6] },
+  { a: [12.9, 15.2], b: [10, 12.3], tall: [4.6, 7.4] },
+  { a: [0.6, 3.1], b: [3.7, 6], tall: [11.4, 14.2] },
+  { a: [10.5, 12.8], b: [7.6, 9.9], tall: [1.8, 4.6] },
 ];
 /** The middle one. */
 const MIDDLE: Rung[] = [
-  { a: [7, 9.6], b: [9.6, 12.2] },
+  { a: [7, 9.3], b: [9.9, 12.2] },
   { a: [18.4, 21.2], b: [13.6, 16.4], tall: [7, 9.8] },
-  { a: [3.4, 6.2], b: [6.2, 8.8], tall: [15.4, 18.2] },
-  { a: [15.6, 18.2], b: [13, 15.6], tall: [5.6, 8.4] },
+  { a: [3.4, 5.9], b: [6.5, 8.8], tall: [15.4, 18.2] },
+  { a: [15.9, 18.2], b: [13, 15.3], tall: [5.6, 8.4] },
 ];
 
 /** One climb: its columns, its foot on the sand, and its two ways up as legs from there. */
@@ -191,13 +201,11 @@ const climbOf = (rungs: Rung[], tops: number[], z: (u: number) => number): Climb
       go(front - 1.2, mid(a), under),
       leap([front - 0.9, mid(a)], [on, mid(a)], ca.top, { sprint: false }),
       go(on, mid(a), ca.top),
-      leap([on, ea - s * (gap > 0.1 ? 0.35 : 0.9)], [on, eb + s * 0.9], cb.top, { sprint: false }),
+      leap([on, ea - s * (gap > 1 ? 0.35 : 0.8)], [on, eb + s * 0.9], cb.top, { sprint: false }),
       go(on, mid(b), cb.top),
       leap([wall - 1, mid(b)], [wall + 0.9, mid(b)], y, { sprint: false }),
     ];
     easy.push(...up);
-    // The touching pairs too: the mesh's own hop ends at the block's edge, where a bot that came
-    // close stood against it for minutes (2026-12-22).
     jump(up[3], ca.top);
     if (tall) {
       const c = col(tall, UNDER_TALL, true);
@@ -234,36 +242,5 @@ export const CLIFFS: Brush[] = [
   ),
 ];
 
-/** The height of the boxes of wall `k` at z. */
-const deck = (z: number, k: number) =>
-  snap(topOf(-4 + (Math.floor((z + 4) / STRIP) + 0.5) * STRIP, k));
-/**
- * The ways off the four shoulders, 6 m under the lip, for whoever fell on one from the clifftop: a
- * jump over the cleft beside it, toward the bay's upper ledge and the climb's last wall. x and z of
- * each one's take-off and landing.
- */
-const ACROSS: [P, P][] = [
-  [
-    [96.8, 26.6],
-    [100.6, 23],
-  ],
-  [
-    [95.6, 45.4],
-    [96, 49],
-  ],
-  [
-    [97.4, 74.8],
-    [100.6, 71],
-  ],
-  [
-    [97, 93.4],
-    [100.6, 97],
-  ],
-];
-export const WAYS_OFF: Climb['jumps'] = ACROSS.map(([at, to]) => ({
-  from: [at[0], deck(at[1], 2), at[1]],
-  legs: [leap(at, to, deck(to[1], 2), { sprint: false, double: 16 })],
-}));
-
-/** The jumps the bots' mesh has no link for (WorldDef.jumps, nav/build.ts): the climbs', and off the shoulders. */
-export const JUMPS = [...CLIMBS.flatMap(c => c.jumps), ...WAYS_OFF];
+/** The climbs' jumps the bots' mesh has no link for (WorldDef.jumps, nav/build.ts). */
+export const JUMPS = CLIMBS.flatMap(c => c.jumps);

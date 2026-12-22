@@ -166,10 +166,11 @@ export const SHELL_COVER = 4.1;
 export const SHELL_COVER_H = 0.6;
 
 /**
- * Spots drawn for a shell before it is given up (all too near a grounding, a spawn or a cover): 24
- * from 12 with the covers, so that under 0.1 % of the shells are skipped. 31 at most (rear.ts).
+ * Spots drawn for a shell before it is given up (all too near a grounding, a spawn or a cover): 48
+ * from 24 on the cliffs' map, where 12 % of the band is free (2026-12-22), so that under 1 % of the
+ * shells are skipped. 63 at most (rear.ts).
  */
-export const SHELL_TRIES = 24;
+export const SHELL_TRIES = 48;
 
 /** Metres over the sand the burst is, so that the sand itself hides no one from it. */
 export const SHELL_UP = 0.3;

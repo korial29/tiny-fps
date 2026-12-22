@@ -90,7 +90,7 @@ Paths under `src/client/`.
    --ref <base sha>` (muted Chrome; one Chrome and one Vite at a time). For a
    pure speed-up compare exact pixels (`--diff`, 0 % expected). Look at 800 px.
 6. Commit each pass (conventional subject, English, ending
-   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`). No push, no PR
+   `Co-Authored-By: Claude Opus <noreply@anthropic.com>`). No push, no PR
    unless the brief says so.
 
 ## Report (under the word limit in the brief)

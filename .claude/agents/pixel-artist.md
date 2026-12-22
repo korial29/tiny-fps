@@ -163,7 +163,7 @@ Commands, run from `scripts/art/` with the venv's python:
 5. Export the data file, run its narrow tests (`demo/conquest/story-art.test.ts`,
    `story.test.ts`, `recolour.test.ts` for the conquest), and commit each pass
    (conventional subject, English, ending
-   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`). No push, no PR
+   `Co-Authored-By: Claude Opus <noreply@anthropic.com>`). No push, no PR
    unless the brief says so.
 
 ## Report (under the word limit in the brief)

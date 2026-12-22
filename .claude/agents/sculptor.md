@@ -138,7 +138,7 @@ Harness
    --target <t> --move climb --cams front --frames 120` (the ledge hang and
    climb, drawn dressed as the standing cameras are).
 6. Commit after each pass (conventional subject, English, ending
-   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`). No push, no PR
+   `Co-Authored-By: Claude Opus <noreply@anthropic.com>`). No push, no PR
    unless the brief says so.
 
 ## Blender (`docs/CHARACTERS.md`, "Blender for agents")

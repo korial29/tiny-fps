@@ -45,6 +45,8 @@ export interface Stance {
    * upper arm's lift, out to the side and its turn inward, the elbow's bend).
    */
   arms: readonly [readonly number[], readonly number[]];
+  /** How far his shoulders are back, and hang down (radians). */
+  blades?: readonly [number, number];
   /** Whether his guns ride on him, both his hands free of them (the Hunter's). */
   free?: boolean;
 }
@@ -108,15 +110,20 @@ export const NINJA: Stance = {
   ],
 };
 
-/** Massive: the feet wide, the chest open over them and heaving, the head tilting as he weighs his prey. */
+/**
+ * Tall and massive, sizing up his prey: on nearly straight legs, the weight on one, the chest open
+ * over them and heaving, the head tilting; his arms hang heavy, the right claw drawn back by the
+ * thigh, the left longer and looser (the user, 2026-12-22: astride bent knees, leaning over two
+ * level fists, he looked to be riding a motorbike).
+ */
 export const HUNTER: Stance = {
-  wide: [0.28, 0.3],
-  fore: [0.17, -0.13],
-  toe: [0.35, 0.5],
-  heel: [0.03, 0.06],
-  give: 0.12,
-  lean: 0.3,
-  sit: 0.03,
+  wide: [0.19, 0.21],
+  fore: [0.12, -0.14],
+  toe: [0.15, 0.55],
+  heel: [0.02, 0.15],
+  give: 0,
+  lean: 0.07,
+  sit: 0.005,
   turn: -0.14,
   back: 0.1,
   sway: [0.06, 0.035],
@@ -129,12 +136,13 @@ export const HUNTER: Stance = {
   breath: 1.1,
   hz: 0.37,
   nerve: 1.6,
-  settle: 0.045,
+  settle: 0.022,
   shrug: 1.2,
   arms: [
-    [0.2, 0.5, 0.55, 1.05],
-    [0.12, 0.55, 0.5, 1.2],
+    [0, 0.34, 0.3, 0.38],
+    [-0.5, 0.36, -0.1, 0.85],
   ],
+  blades: [0.14, 0.1],
   free: true,
 };
 
@@ -220,9 +228,6 @@ export const GUN_READY = {
 /** A blade's guard at the ready from the eye (soldier/carry.ts brandish()): the hands' place, the way of the blade, as CARRY. */
 export interface Guard {
   hold: readonly number[];
-  /** The Hunter's left fist, its own, and how much further out both elbows go. */
-  left?: readonly number[];
-  out: number;
   /** How far the whole goes between its two holds (dwell()), how long it stays in one and takes to go. */
   turn: readonly number[];
   every: number;
@@ -236,24 +241,17 @@ export interface Guard {
 /** The katana by the right hip, its blade rising across him to the foe; turned over now and then. */
 export const KATANA_READY: Guard = {
   hold: [0.01, -0.5, 0.28, -0.12, 0.47, 0.87],
-  out: 0,
   turn: [0.03, 0.03, -0.015, 0.09, 0.08, -0.05],
   every: 3.9,
   go: 1.1,
   live: [0.014, 0.07, 2.2],
   drop: [0.03, 0.12],
 };
-/** The Hunter's wrist blades out from his sides, low, the elbows wide of his ribs. */
-export const CLAWS_READY: Guard = {
-  hold: [0.4, -0.46, 0.3, -0.1, 0.35, 0.9],
-  left: [-0.44, -0.52, 0.28],
-  out: 0.7,
-  turn: [0.03, 0.035, 0.03, 0, 0, 0],
-  every: 3.3,
-  go: 0.9,
-  live: [0.045, 0.05, 2.7],
-  drop: [0.05, 0.1],
-};
+/**
+ * The Hunter's wrist blades hang with his arms (HUNTER.arms), flexed now and then: how far the
+ * wrists cock back, how long each is held (the right's so much longer) and how long it takes.
+ */
+export const CLAWS_FLEX = { cock: 0.2, every: [2.9, 3.7], go: 0.35, live: 1.4 };
 
 /** The xeno's coil over its prowl (coil.ts): the bends of the spine, the chest, the neck and the head, the wrists', and the
  * heels' unrest over the balls of its feet: how far, its pace, and how far a settle drops them; the turn of a foot a bump throws it over. */

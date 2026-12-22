@@ -432,7 +432,9 @@ export const brandish = (
   // A parry snaps the blade across from whatever hold it is in, and holds its line (clasp()).
   const pe = parrying(parry);
   const base = oneHand ? HUNT : CARRY;
-  const [at_, rest, wide] = held?.k ? [held.k, held.hold, held.out * held.k] : [0, base, 0];
+  const at_ = held?.k ?? 0;
+  // The Hunter's claws hang with his arms instead (below).
+  const rest = held && !oneHand ? held.hold : base;
   const g = deflect(
     base.map((b, i) => {
       const v = b + (rest[i] - b) * at_;
@@ -444,8 +446,10 @@ export const brandish = (
   g[1] += 0.02 * Math.sin(TAU * ph) * (1 - e);
   // A cut turns the whole body on its feet with a share of the trunk's twist.
   const [tw, sweep, ln] = prog < 0 ? [0, 0, 0] : bent(p, prog).map(v => v * e);
-  // The Hunter hunched over his guard.
-  const bd = sweep + (oneHand ? HUNCH * (1 - e) : 0);
+  /** How much the Hunter's arms hang as the stance has them, standing ready (ready/trunk.ts). */
+  const hung = oneHand ? at_ * (1 - e) * (1 - pe) : 0;
+  // The Hunter hunched over his guard, upright as he stands ready.
+  const bd = sweep + (oneHand ? HUNCH * (1 - e) * (1 - hung) : 0);
   const spin = prog < 0 ? 0 : SWAY * tw;
   const pose = { ...from, yaw: from.yaw + spin };
   // The Hunter running: his guard gives way to the run (RUN_GUARD), the fists low, each swinging
@@ -498,22 +502,23 @@ export const brandish = (
   const at = add(eye, turn(guard(g, 1)));
   const dir = unit(turn(g.slice(3, 6)));
   shrug(q, s, J.ARM_R, at);
-  const poles: [Vec3, Vec3] = [turn([0.5 + wide, -1, -0.35]), turn([-0.5 - wide, -1, -0.35])];
+  const poles: [Vec3, Vec3] = [turn([0.5, -1, -0.35]), turn([-0.5, -1, -0.35])];
   if (oneHand) {
     // The claw rides the forearm: each fist straight in line with its arm (the user, 2026-11-24),
     // the wrist left as the pose has it rather than turned onto a handle as wield() does. The
     // left hand up in the guard too, at the right one's height beside it, held there through a cut.
     reach(q, solve(q), J.ARM_R, at, poles[0]);
     const off = [HUNT[0] - OFF_HAND, HUNT[1] - LEFT[0] * live, HUNT[2] - LEFT[1] * live];
-    if (held && at_) {
-      [0, 1, 2].forEach(i => (off[i] += (held.left[i] - off[i]) * at_ * (1 - e)));
-    }
     const left = add(eye, turn(guard(off, -1)));
     shrug(q, s, J.ARM_L, left);
     reach(q, solve(q), J.ARM_L, left, poles[1]);
-    if (held && at_) {
-      [J.HAND_L, J.HAND_R].forEach((j, i) => {
-        rot[j] = mul(rot[j], axis([1, 0, 0], held.wrist[i] * at_ * (1 - e)));
+    if (held && hung) {
+      // Standing ready his arms hang from the shoulders as the stance has them, the blades flexed.
+      [J.ARM_L, J.ARM_R].forEach((a, i) => {
+        for (let j = a - 1; j < a + 3; j++) {
+          rot[j] = slerp(rot[j], from.rot[j], hung);
+        }
+        rot[a + 2] = mul(rot[a + 2], axis([1, 0, 0], held.wrist[i] * hung));
       });
     }
     if (run > 0.002) {

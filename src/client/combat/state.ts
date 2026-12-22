@@ -165,7 +165,8 @@ export const createState = (
     return d
       ? [p.x + d[0], p.y + d[1], p.z + d[2]]
       : arms.tip(
-          ...arms.aimed(p, arms.focus(p, world)[0]),
+          // The marine's pistol in both hands, before his eyes (soldier/brace.ts).
+          ...arms.aimed(p, arms.focus(p, world)[0], !hunter(p.id) && !ninja(p.id)),
           arms.kindOf(p),
           hunter(p.id) && !!p.sided,
         );

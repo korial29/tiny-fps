@@ -591,8 +591,8 @@ describe('the gun on a runner', () => {
       soldier(v, r, [0.1, 0.8, 0.2], 1);
       const emitter = spot(v, [0, MUZZLE[1], MUZZLE[2]]);
       const rear = spot(v, REAR);
-      const [grip, ax] = aimed(r.p, r.focus);
-      expect(Math.hypot(...[0, 1, 2].map(k => emitter[k] - tip(grip, ax)[k]))).toBeLessThan(0.06);
+      const [grip, ax] = aimed(r.p, r.focus, true);
+      expect(Math.hypot(...[0, 1, 2].map(k => emitter[k] - tip(grip, ax)[k]))).toBeLessThan(0.12);
       const [a, b] = [
         [0, 1, 2].map(k => emitter[k] - rear[k]),
         [0, 1, 2].map(k => r.focus[k] - emitter[k]),
@@ -606,7 +606,8 @@ describe('the gun on a runner', () => {
         ) *
           180) /
         Math.PI;
-      expect(deg).toBeLessThan(2);
+      // The marine's pistol wanders and kicks by design (soldier/brace.ts): a few degrees off the focus.
+      expect(deg).toBeLessThan(4);
     }
   });
 

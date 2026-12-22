@@ -217,10 +217,10 @@ describe('the own shots', () => {
     frame({ shots: 5, x: 3.5 }, 1016);
     expect(t.flashes).toHaveLength(1);
     t.flashes[0][0].forEach((v, i) => expect(v).toBeCloseTo([3.6, 1.4, -4.9][i]));
-    // The gun, in one hand, is not shouldered: its muzzle is where aimed() holds it out.
+    // The gun, in both hands before his eyes, is not shouldered: its muzzle is where aimed() holds it out.
     frame({ shots: 6, ammo: 9, rifled: false }, 1032);
     expect(Math.hypot(...t.flashes[1][0].map((v, i) => v - [3.1, 1.4, -4.9][i]))).toBeGreaterThan(
-      0.1,
+      0.05,
     );
   });
 
@@ -315,7 +315,7 @@ describe('where the shots go', () => {
       frame(player(), [at(1)]);
       frame(player(), [at(2)]);
       const [to] = focus(at(2), WORLD);
-      const [grip, ax] = aimed(at(2), to);
+      const [grip, ax] = aimed(at(2), to, true);
       expect(flashes).toHaveLength(1);
       expect(flashes[0].slice(0, 2)).toEqual([tip(grip, ax), false]);
       // The long axis of the gun, from the back of its body to the emitter, points where he looks.

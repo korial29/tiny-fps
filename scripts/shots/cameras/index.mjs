@@ -34,6 +34,7 @@ import marine from './marine.mjs';
 import palace from './palace.mjs';
 import ninja from './ninja.mjs';
 import pistol from './pistol.mjs';
+import pistolHunter from './pistol-hunter.mjs';
 import reload from './reload.mjs';
 import reloadRifle from './reload-rifle.mjs';
 import reloadHunter from './reload-hunter.mjs';
@@ -129,6 +130,7 @@ export const TARGETS = {
   tesla,
   effects,
   pistol,
+  'pistol-hunter': pistolHunter,
   rifle,
   reload,
   'reload-rifle': reloadRifle,

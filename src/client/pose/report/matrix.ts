@@ -10,6 +10,8 @@ export type Case = Required<Pick<Options, 'role' | 'move' | 'weapon' | 'build'>>
 
 const WIELDED = ['rail', 'rifle', 'flak', 'rocket', 'katana'];
 const HELD_MOVES = ['idle', 'run', 'jump'];
+/** Moves that fire the pistol: the marine's two-handed hold (soldier/brace.ts), with that gun only. */
+const PISTOL_MOVES = ['shoot', 'runshoot'];
 
 /**
  * Moves a role never performs in the game, left out of its runs: the xeno neither slides nor
@@ -26,12 +28,14 @@ export const MATRIX: Case[] = [
   ...Object.keys(ROLES).flatMap(role =>
     Object.keys(MOVES)
       .filter(move => !NEVER[role]?.includes(move) && (ONLY[move]?.includes(role) ?? true))
+      .filter(move => !PISTOL_MOVES.includes(move))
       .map(move => ({ role, move, weapon: 'kit', build: 0 })),
   ),
   ...WIELDED.flatMap(weapon =>
     HELD_MOVES.map(move => ({ role: 'marine', move, weapon, build: 0 })),
   ),
   ...HELD_MOVES.map(move => ({ role: 'marine', move, weapon: 'kit', build: 1 })),
+  ...PISTOL_MOVES.map(move => ({ role: 'marine', move, weapon: 'pistol', build: 0 })),
 ];
 
 /** A case's name in known.ts. */

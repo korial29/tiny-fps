@@ -45,6 +45,26 @@ const bumped =
 
 const hold = (keys: number) => (): number => keys;
 
+/** Ticks between his shots, irregular as a man's trigger finger (from tick 1, round again). */
+const TRIGGER = [14, 19, 11, 17, 23, 13, 16];
+/** Whether the host has him fire at physics tick `k` (TRIGGER's gaps). */
+const fires = (k: number): boolean => {
+  let at = 1;
+  for (let i = 0; at <= k; i++) {
+    if (at == k) {
+      return true;
+    }
+    at += TRIGGER[i % TRIGGER.length];
+  }
+  return false;
+};
+/** The host's shot: one more fired, as the gun's step counts them (r.since starts again). */
+const shooting = (k: number, p: PlayerState): void => {
+  if (fires(k)) {
+    p.shots++;
+  }
+};
+
 /** Every move, by the name the command line takes. */
 export const MOVES: Record<string, Move> = {
   // The Dictator on his throne (dictator/laugh.ts): one loop of his laugh.
@@ -117,6 +137,17 @@ export const MOVES: Record<string, Move> = {
       p.zapping = true;
       p.heat = Math.min(k, HEAT_MAX);
     },
+  },
+  // Standing, then running east, firing his pistol at irregular gaps (TRIGGER): the two-handed
+  // hold (soldier/brace.ts, the user 2026-12-21), with --weapon pistol.
+  shoot: { secs: 3, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0), host: shooting },
+  runshoot: {
+    secs: 2.5,
+    at: [-20, 0, 40],
+    yaw: EAST,
+    speed: RUN_SPEED,
+    keys: hold(FORWARD),
+    host: shooting,
   },
   // The same drop with no crouch: the hard landing (MODE.HARD).
   land: { secs: 2.5, at: [157, 5, 0], yaw: EAST, speed: RUN_SPEED, keys: hold(FORWARD) },

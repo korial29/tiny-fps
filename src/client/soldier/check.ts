@@ -24,8 +24,14 @@ export const raising = (sp: number): number =>
  * The grip and axes of the gun of `p` held `k` of the way from its aim at `to` (aimed()) to its look
  * (INSPECT), for lifted().
  */
-export const inspected = (p: PlayerState, to: Vec3, k: number): [Vec3, Vec3[]] => {
-  const [grip, ax] = aimed(p, to);
+export const inspected = (
+  p: PlayerState,
+  to: Vec3,
+  k: number,
+  /** The aim it starts from, when not aimed()'s (the pistol in both hands, brace.ts). */
+  from: [Vec3, Vec3[]] = aimed(p, to),
+): [Vec3, Vec3[]] => {
+  const [grip, ax] = from;
   if (k <= 0) {
     return [grip, ax];
   }

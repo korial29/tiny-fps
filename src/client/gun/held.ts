@@ -28,6 +28,7 @@ import { drawLauncher } from './rocket/draw';
 import { hunterGun, kindOf } from './kinds';
 import { clamp } from '../../shared/maths/clamp';
 import { EMBER } from './paint';
+import { BRACE_AIM, BRACE_PULLED, BRACE_RUN } from '../soldier/data/brace';
 import { crawl } from './crawl';
 import { RAIL_MUZZLE, SLOTS, axisY, insulators, railgun } from './railgun';
 import {
@@ -404,16 +405,31 @@ export const focus = (p: PlayerState, world: World): [Vec3, boolean] => {
   return [[0, 1, 2].map(i => eye[i] + f[i] * d) as Vec3, d < GUN_RANGE];
 };
 
+/** The pistol's grip from the eye in both hands (right, down, ahead), shared out by his speed. */
+export const braceHold = (p: PlayerState): Vec3 => {
+  const k = Math.min(Math.hypot(p.vx, p.vz) / BRACE_RUN, 1);
+  const s = k * k * (3 - 2 * k);
+  return [0, 1, 2].map(i => {
+    const v = BRACE_AIM[i] + (BRACE_PULLED[i] - BRACE_AIM[i]) * s;
+    return i == 1 ? -v : v;
+  }) as Vec3;
+};
+
 /**
  * Where a runner holds the gun when it fires at `to`: the grip, a little right of and below the eye,
  * and the gun's axes. The rail gun, in both hands like a rifle, is nearer the chest, so that the
  * left hand reaches its front grip.
  */
-export const aimed = (p: PlayerState, to: Vec3): [Vec3, Vec3[]] => {
+export const aimed = (
+  p: PlayerState,
+  to: Vec3,
+  /** The pistol in both hands (soldier/brace.ts): out before his nose, pulled in at a run. */
+  two = false,
+): [Vec3, Vec3[]] => {
   const [r, u, f] = basis(p.yaw, p.pitch);
   const eye: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
-  const [x, y, z] =
-    p.railed || p.rifled || p.flaked || p.rocketed ? [0.12, 0.2, 0.28] : [0.2, 0.17, 0.42];
+  const long = p.railed || p.rifled || p.flaked || p.rocketed;
+  const [x, y, z] = long ? [0.12, 0.2, 0.28] : two ? braceHold(p) : [0.2, 0.17, 0.42];
   const grip = [0, 1, 2].map(i => eye[i] + r[i] * x - u[i] * y + f[i] * z) as Vec3;
   return [grip, pointed(grip, to, r, u)];
 };

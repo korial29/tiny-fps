@@ -3,6 +3,7 @@
 // in the bench's matches (2026-12-22).
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../../constants/core';
+import { gy } from '../../beachhead/ground';
 import { Room } from '../../room';
 import type { Player } from '../../room/shared';
 import { join } from '../../../../test/room';
@@ -69,7 +70,7 @@ describe('a defender at his post', () => {
     room.tick();
     const p = all().find(q => q.bot)!;
     const bot = p.bot!;
-    const still = { ...p.state, x: 112, y: 31.2, z: 36, vx: 0, vz: 0, ground: true };
+    const still = { ...p.state, x: 112, y: gy(112, 36), z: 36, vx: 0, vz: 0, ground: true };
     const from = bot['ticks'];
     const keys = Array.from({ length: 2 * PINNED + 4 }, (_, k) => {
       bot['ticks'] = from + k;

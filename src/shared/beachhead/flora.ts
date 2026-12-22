@@ -18,7 +18,8 @@ import type { Brush } from '../world';
 import { BUNKERS, CASEMATE, FRAME, GULLIES, GULLY, POST, SEAWALL } from './frame';
 import { onRock } from './cliff';
 import { CLIMBS } from './climb';
-import { FLOORS, gy, trenchX } from './ground';
+import { offTrench } from './dig';
+import { FLOORS, gy } from './ground';
 import { inWire } from './wires';
 import { HEADLANDS } from './heads';
 import { CP, GUN } from './works';
@@ -44,14 +45,14 @@ export const FLORA = {
   floor: 2,
   rock: 0.8,
   wire: 0.8,
-  trench: 4,
+  trench: 2.3,
   bunker: 14,
   passage: [126, 5],
   post: 5,
   leg: 3.5,
   keep: 4,
   yard: [150, 34, 174, 86],
-  rim: 8,
+  rim: 2.3,
   stand: 3,
 };
 
@@ -125,12 +126,11 @@ export const open = (x: number, z: number, keep: readonly number[][], fern = fal
   }
   if (
     fern &&
-    (Math.abs(x - trenchX(z)) < f.rim ||
-      STANDS.some(([u, v]) => Math.hypot(x - u, z - v) < f.stand))
+    (offTrench(x, z) < f.rim || STANDS.some(([u, v]) => Math.hypot(x - u, z - v) < f.stand))
   ) {
     return false;
   }
-  if (Math.abs(x - trenchX(z)) < f.trench + m && z > 2 && z < FRAME.wide - 2) {
+  if (offTrench(x, z) < f.trench + m) {
     return false;
   }
   for (const [bx, bz] of BUNKERS) {
@@ -197,6 +197,10 @@ export const lanes = (x: number, z: number, high: number): boolean => {
 export const TURF = { from: 116, full: 132, size: 9, cut: 0.45, soft: 0.1, inland: 10 };
 /** How much grass (0 to 1) there is on the dune's sand at (x, z): patches here and there at its top. */
 export const turfAt = (x: number, z: number): number => {
+  // Trodden earth on the trenches' floors and banks.
+  if (x < FRAME.rear && offTrench(x, z) < 1.5) {
+    return 0;
+  }
   const up = sm((x - TURF.from) / (TURF.full - TURF.from));
   const n = 0.65 * noise(x / TURF.size, z / TURF.size, 161) + 0.35 * noise(x / 3.5, z / 3.5, 163);
   return Math.max(up * sm((n - TURF.cut) / TURF.soft), sm((x - FRAME.rear) / TURF.inland));
@@ -210,8 +214,10 @@ export const turfAt = (x: number, z: number): number => {
  * its middle open(), each palm `edge` m inside what open() allows (the thicket takes the room's
  * shape). Kept when `least` palms fit in it.
  */
+// Smaller and nearer each other since the trenches took the dune's back (2026-12-22): 11 m, 7 m, 6 to 8.5 m
+// before; the ferns' clumps too.
 // Thickened a little (the user, 2026-12-22: "oui épaissir un peu"): wider, more palms, a fringe.
-export const CLUMPS = { from: 84, cell: 11, empty: 0.15, gap: 7, r: [6, 8.5], edge: 1, least: 9 };
+export const CLUMPS = { from: 100, cell: 4, empty: 0, gap: 5, r: [5, 8], edge: 0.5, least: 8 };
 /** A thicket: x and z of its middle, its radius and a seed. */
 export type Clump = [x: number, z: number, r: number, s: number];
 
@@ -322,8 +328,8 @@ export const clumpsOf = (keep: readonly number[][]): { clumps: Clump[]; trees: T
  * its greens `under` as bright in the palms' shade, its banana plants `tall` times their size.
  */
 export const FERNS = {
-  cell: 8,
-  empty: 0.4,
+  cell: 7,
+  empty: 0.2,
   r: [2.2, 4],
   step: 1.4,
   high: 1.9,
@@ -412,7 +418,7 @@ const loose = (x: number, z: number, keep: readonly number[][]) =>
   z < FRAME.wide - 2 &&
   !onRock(x, z, 0.4) &&
   !(x < GULLY.to + 4 && GULLIES.some(g => Math.abs(z - g) < GULLY.half + 1)) &&
-  Math.abs(x - trenchX(z)) > 2.5 &&
+  offTrench(x, z) > 2.5 &&
   BUNKERS.every(([bx, bz]) => Math.hypot(x - bx, z - bz) > 10) &&
   Math.hypot(x - POST[0], z - POST[1]) > CP.ring + 2 &&
   keep.every(([kx, kz]) => Math.hypot(x - kx, z - kz) > 2) &&

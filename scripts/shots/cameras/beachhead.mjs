@@ -60,5 +60,12 @@ export default {
     crouched: free([42.35, 2.52, 57.97], [101, 31.4, 57], 85),
     // The same barrier from the sea's side at a standing runner's eye: its height against a man's.
     barrier: free([37.5, 3.3, 55.5], [43, 2.4, 58.3], 70),
+    // The trenches behind the bunkers (the user, 2026-12-22), from high over them, north to the right
+    // and the sea at the bottom: the front trench, the five rounds, the zigzags between.
+    trenches: free([118, 112, 60], [133, 35, 60], 62),
+    // A defender on the front trench's floor at z 42, south of the middle, looking north along its bay.
+    bay: free([125.3, 34.2, 41.6], [124.6, 33.7, 49], 85),
+    // The mortar pit's round from its north entrance.
+    round: free([135, 36.6, 27.6], [134.6, 35.4, 20], 85),
   },
 };

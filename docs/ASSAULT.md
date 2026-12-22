@@ -324,6 +324,26 @@ caught: both teams, every class. The figures are _defaults_.
 - The bots' mesh has no floor in a run (0.45 m round it too), so their ways go round: leave a way
   round. One caught walks out by the nearer side.
 
+## The trenches (the user, 2026-12-22)
+
+"Make trenches behind the bunkers, a network of connecting trenches with larger round zones holding military
+equipment (scenery)". Where they run is `src/shared/beachhead/trenches.ts`; `dig.ts` digs them in the
+relief, `parapet.ts` walls them.
+
+- **Front trench** along x 117 to 127, z 6 to 114, in bays of 4 to 12 m, joined to each bunker's back door by
+  its passage and to within 5 m of each nest by a sap. **Support line** in two halves: the mortar pit
+  (135, 22) and the ammunition dump (147, 33) in the south, the radio post (133, 83), the field gun
+  (136, 102) and the aid post (149, 91) in the north. No trench within 10 m of the summit's zone: the way
+  from one half to the other is the front trench.
+- **Shape.** Floors 1.5 m under the ground and 2 m wide, walls 1.9 m over the floor at least (a bank 0.4 m
+  over the ground), fire steps 0.6 m up, ten ramps; a way out within 16 m of anywhere. Every class
+  climbs any wall.
+- **Walls are boxes.** The relief's nodes are 2 m apart: alone it makes a ditch anybody walks out of. The
+  nodes of every square a floor touches are dug and boxes stand on the slope beyond. `surface()` is the ground
+  before the trenches: the cliffs, the nests and the wire stand on it.
+- Moved off the trenches: the rocket launcher (112, 50.3), the flak shotgun (134, 75), a pack, two
+  ammunition boxes.
+
 ## The summit
 
 The command post on the plateau: a zone (the `zone` mode's hold logic, `src/shared/zone/`),

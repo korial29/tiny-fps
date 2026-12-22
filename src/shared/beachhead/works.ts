@@ -1,5 +1,5 @@
 // The landing's works (docs/ASSAULT.md "The blockout", "The bunkers", "The summit"): the seawall,
-// the two casemates on their spurs, the sandbags along the trench under the crest, the command post
+// the two casemates on their spurs, the trenches' walls (parapet.ts), the command post
 // on the plateau, the headlands closing the beach and the wall behind the rear. Each is a set of
 // ghost boxes a body meets; the scenery (client/beachhead/) draws them round (the user, 2026-12-19:
 // no cubes or boxes on this map). No Math.sin nor Math.cos: host and clients build the same boxes.
@@ -11,10 +11,11 @@ import { noise } from '../maths/noise';
 import type { Brush } from '../world';
 import { CLIFFS } from './climb';
 import { BAG, bagBoxes } from './cover';
-import { BUNKERS, CASEMATE, FRAME, POST, SEAWALL, TRENCH } from './frame';
+import { BUNKERS, CASEMATE, FRAME, POST, SEAWALL } from './frame';
 import { HEAD_WALLS } from './heads';
+import { PARAPETS } from './parapet';
 import { SCREE } from './scree';
-import { FLOORS, gy, LIP, trenchX } from './ground';
+import { FLOORS, gy, LIP } from './ground';
 
 // ---------------------------------------------------------------------------------------------
 // The seawall.
@@ -151,43 +152,6 @@ const CASEMATES: Brush[] = BUNKERS.flatMap(([bx, bz], k) => [
 ]);
 
 // ---------------------------------------------------------------------------------------------
-// The trench's rims: two courses of sandbags on the sea's side (the parapet), broken where the
-// bunkers' passages come in, one on the back (the parados); none where it opens into a gully (ground.ts).
-
-/** The parapet's runs along z: z0 and z1. */
-export const PARAPET_RUNS: [number, number][] = [
-  [TRENCH.from + 1, 9],
-  [31, 33.5],
-  // Short of the bunkers' wire, the way round it 2 m wide (2026-12-22).
-  [38.5, 43],
-  [77, 81.5],
-  [86.5, 89],
-  [111, TRENCH.to - 1],
-];
-/** The back rim's runs, one bag high: unbroken between the gullies (the passages come in from the sea's side). */
-export const PARADOS_RUNS: [number, number][] = [
-  [TRENCH.from + 1, 9],
-  [31, 49],
-  [71, 89],
-  [111, TRENCH.to - 1],
-];
-/**
- * A rim's line: x and z every BAG.step along z, on the trench's sea-side rim (`side` -1, the
- * parapet) or its back rim (1, the parados).
- */
-export const parapetLine = ([z0, z1]: [number, number], side = -1): [number, number][] => {
-  const n = Math.max(1, Math.ceil((z1 - z0) / BAG.step));
-  return Array.from({ length: n + 1 }, (_, k) => {
-    const z = z0 + ((z1 - z0) * k) / n;
-    return [trenchX(z) + side * (TRENCH.half + TRENCH.wall * 0.8), z];
-  });
-};
-const PARAPET: Brush[] = [
-  ...PARAPET_RUNS.flatMap(r => bagBoxes(parapetLine(r), 2 * BAG.course)),
-  ...PARADOS_RUNS.flatMap(r => bagBoxes(parapetLine(r, 1), BAG.course)),
-];
-
-// ---------------------------------------------------------------------------------------------
 // The command post.
 
 /**
@@ -256,7 +220,7 @@ export const WORKS: Brush[] = [
   ...CLIFFS,
   ...SCREE,
   ...CASEMATES,
-  ...PARAPET,
+  ...PARAPETS,
   ...TOWER,
   ...RING,
   ...BOUNDS,

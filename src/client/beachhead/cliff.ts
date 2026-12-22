@@ -17,7 +17,7 @@ import {
 } from '../../shared/beachhead/cliff';
 import { CLIMBS, CREST, ENDS, rowAt, type Column, type Row } from '../../shared/beachhead/climb';
 import { FRAME } from '../../shared/beachhead/frame';
-import { gy } from '../../shared/beachhead/ground';
+import { surface } from '../../shared/beachhead/ground';
 import { noise } from '../../shared/maths/noise';
 import { TEX } from '../../shared/types';
 import { facet } from '../jungle/rocks';
@@ -82,11 +82,11 @@ const profile = (z: number, end = 0): Vec3[] => {
   const past = z < -ENDS || z > FRAME.wide + ENDS;
   const last = WALLS - 1;
   const back = past ? face(own, last) + 3.4 : Math.max(r.back, face(own, last) + 1);
-  const lift = past ? Math.max(gy(back + 1, z) - LIP_Y - 0.6, 0) : 0;
+  const lift = past ? Math.max(surface(back + 1, z) - LIP_Y - 0.6, 0) : 0;
   // How far from a joint: its lean goes over into the facets' own.
   const near = Math.min(...JOINTS.map(j => Math.abs(j - z)));
   const free = clamp(near / 1.5, 0, 1);
-  let under = Math.min(gy(face(own, 0) - 0.8, z), gy(face(own, 0) - 2.5, z), 8) - 1.2;
+  let under = Math.min(surface(face(own, 0) - 0.8, z), surface(face(own, 0) - 2.5, z), 8) - 1.2;
   const crest = r.crest
     ? Math.max(hornBack(own) || HORN_X, face(own, last) + CREST.deep)
     : Math.min(Math.max(HORN_X, face(own, last) + 0.4), back - 0.1);
@@ -116,7 +116,7 @@ const profile = (z: number, end = 0): Vec3[] => {
   out.push([crest, (r.crest ? topOf(own, last) : r.deck) + lift + 0.01, zs]);
   out.push([crest + 0.04, deck + 0.01, zs]);
   out.push([Math.max(back, crest + 0.1), deck + 0.01, zs]);
-  out.push([Math.max(back, crest + 0.1) + 0.5, Math.min(gy(back + 0.6, z), deck) - 0.4, zs]);
+  out.push([Math.max(back, crest + 0.1) + 0.5, Math.min(surface(back + 0.6, z), deck) - 0.4, zs]);
   return out;
 };
 
@@ -192,7 +192,7 @@ const side = (o: number[], z: number, paint: Paint) => {
 /** A column: rings up from its ledge, squarish, rough, flared at its foot, sunk in the wall behind it. */
 const column = (o: number[], c: Column, tops: number[], s: number) => {
   const n = 18;
-  const foot = c.wall ? tops[c.wall - 1] : gy(c.x0, (c.z0 + c.z1) / 2);
+  const foot = c.wall ? tops[c.wall - 1] : surface(c.x0, (c.z0 + c.z1) / 2);
   const [cx, cz] = [(c.x0 + c.x1) / 2 + 0.3, (c.z0 + c.z1) / 2];
   const [a, b] = [(c.x1 - c.x0) / 2 + 0.3, (c.z1 - c.z0) / 2];
   const ring = (y: number, out: number, rough = 1): Vec3[] =>

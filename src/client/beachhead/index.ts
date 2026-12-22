@@ -6,7 +6,6 @@ import { hash } from '../../shared/maths/hash';
 import {
   ARC_HIGH,
   ARCS,
-  BAG,
   BOULDERS,
   HEDGEHOGS,
   arcLine,
@@ -15,7 +14,6 @@ import {
 import { FRAME } from '../../shared/beachhead/frame';
 import { gy } from '../../shared/beachhead/ground';
 import { deckAt, NEST_RUNS } from '../../shared/beachhead/nests';
-import { PARADOS_RUNS, PARAPET_RUNS, parapetLine } from '../../shared/beachhead/works';
 import { GROVE } from '../../shared/beachhead/level';
 import { FERNS } from '../../shared/beachhead/flora';
 import type { WorldDef } from '../../shared/world';
@@ -45,6 +43,7 @@ import { headlands } from './heads';
 import { hedgehog } from './hedgehog';
 import { post } from './post';
 import { seawall } from './seawall';
+import { trenches } from './trench';
 import { wires } from './wire';
 
 /** The beach's cover: hedgehogs, concrete barriers, boulders; and the trench's gabion rims. */
@@ -53,8 +52,6 @@ const cover = (): number[] => {
   HEDGEHOGS.forEach((h, s) => hedgehog(o, h, gy, s));
   // Concrete barriers on the beach, gabions on the trench's rims (the user, 2026-12-21: no sandbags).
   ARCS.forEach((a, s) => jersey(o, arcLine(a, arcSteps()), ARC_HIGH, gy, s));
-  PARAPET_RUNS.forEach((r, s) => gabion(o, parapetLine(r), 2 * BAG.course, gy, 300 + s));
-  PARADOS_RUNS.forEach((r, s) => gabion(o, parapetLine(r, 1), BAG.course + 0.05, gy, 400 + s));
   NEST_RUNS.forEach(({ line, high }, s) => gabion(o, line, high, deckAt, 500 + s));
   BOULDERS.forEach(b => boulder(o, b));
   headlands(o);
@@ -164,7 +161,7 @@ const undergrowth = (def: WorldDef) => {
 export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined> {
   const land = cover();
   yield;
-  const works = seawall().concat(casemates(), post(), wires(def.assault?.wires ?? []));
+  const works = seawall().concat(casemates(), trenches(), post(), wires(def.assault?.wires ?? []));
   yield;
   const rocks = cliffs();
   yield;

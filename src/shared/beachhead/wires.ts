@@ -9,7 +9,7 @@
 import type { WireRun } from '../assault/types';
 import { HORN_X, LIP_Y } from './cliff';
 import { BUNKERS, FRAME, type Vec3 } from './frame';
-import { gy } from './ground';
+import { surface } from './ground';
 
 /**
  * A strip's half width and height; how far along z from a bunker's middle its flank strips run, the
@@ -33,7 +33,7 @@ export const WIRE = {
 const BEND = 0.3;
 
 /** The floor the wire lies on: the rock's lip where the relief under it still climbs inside the cliff. */
-const floor = (x: number, z: number) => Math.max(LIP_Y, gy(x, z));
+const floor = (x: number, z: number) => Math.max(LIP_Y, surface(x, z));
 
 /** A strip from (x0, z0) to (x1, z1), split where the ground bends off the line between its ends. */
 const run = (x0: number, z0: number, x1: number, z1: number): WireRun[] => {

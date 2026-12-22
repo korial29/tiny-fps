@@ -1,6 +1,8 @@
 // The landing's scenery's tuned numbers (docs/ASSAULT.md, the user, 2026-12-19: no cubes or boxes on
 // this map, every piece round or bevelled). Colours are linear RGB.
 
+import { TEX } from '../../shared/types';
+
 /**
  * The beach's steel (the user, 2026-12-21: modern, not WWII's rust): galvanised grey, each beam's
  * shade wandering either way, its ends `tip` m painted hazard yellow.
@@ -172,4 +174,13 @@ export const MARRAM_TUFT = {
   straw: [0.66, 0.6, 0.38],
   fan: 4,
   fanWide: 0.16,
+};
+
+/** The trenches' plain layout (trench.ts): the earth of the walls and of the banks' tops, the fire steps' timber and the texture their boxes carry, the boxes' squareness. */
+export const EARTH = {
+  wall: [0.25, 0.19, 0.12],
+  bank: [0.2, 0.22, 0.1],
+  timber: [0.36, 0.22, 0.1],
+  step: TEX.WOOD,
+  e: 0.02,
 };

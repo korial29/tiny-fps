@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LAYERS } from './layers';
-import { LOOPED, render } from './render';
+import { BANKED, LOOPED, render } from './render';
 import { RATE } from './synth';
 import { SOUND } from './sounds';
 import { seam } from './voices';
@@ -84,7 +84,8 @@ describe('seam', () => {
     expect(rms(out.subarray(0, 2000)) / rms(out.subarray(2000))).toBeLessThan(1.1);
   });
 
-  it.each(LOOPED)(
+  // The banked loops are rendered by their own chunk (the barge's: sfx/barge/barge.test.ts).
+  it.each(LOOPED.filter(id => !BANKED.includes(id)))(
     'makes the loop %i a bed that does not click, two seconds long (the Hunter’s static six)',
     id => {
       const s = seam(render(id, LAYERS));

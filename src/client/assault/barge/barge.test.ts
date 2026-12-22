@@ -65,7 +65,10 @@ describe('the landing barges', () => {
 
   it('hands the barge backing off over to the next wave but one with no jump', () => {
     const t = 2 * WAVE_TICKS;
-    const before = barges(LANES, t - 1e-3).filter(p => !p.running && p.at[0] < 0);
+    // The one far out: the other lies at its grounding.
+    const before = barges(LANES, t - 1e-3).filter(
+      p => !p.running && p.at[0] < LANES[p.lane].to[0] - 20,
+    );
     const after = barges(LANES, t).filter(p => p.running);
     LANES.forEach((_, k) => {
       const [a, b] = [before.find(p => p.lane === k)!, after.find(p => p.lane === k)!];

@@ -62,6 +62,15 @@ const CLEFT: Block['walls'] = [0, 0, 0, [99.9, 99.9, LIP_Y, LIP_Y]];
  * where an invisible bound did (the user, 2026-12-22: nothing solid that is not drawn).
  */
 export const HORN_X = 101;
+/** A horn is no slab: its top humps `high` m up its middle, broken by `rough`, and its back is `deep` m further there than at its ends. */
+const HORN = { high: 1.6, rough: 1.2, deep: 1 };
+/** Whether the block's lip is a horn. */
+const horned = (b: Block) => (b.walls[WALLS - 1] as number[])[2] > LIP_Y + 3;
+/** How far back the horn at z runs, x. */
+export const hornBack = (z: number): number => {
+  const t = blockAt(z)[1];
+  return HORN_X - 0.6 + HORN.deep * (4 * t * (1 - t)) * noise(z / 1.1, 4.5, 191);
+};
 /**
  * The cliffs from south to north (the user, 2026-12-22: a natural sea cliff, not a terraced quarry).
  * Between the bays, a shoulder of rock standing 7 to 12 m proud of them: a chimney (a cleft from the
@@ -82,7 +91,7 @@ export const BLOCKS: Block[] = [
   {
     to: 30.5,
     rough: 0.9,
-    walls: [[87, 85, 11.8, 12.4], 0, [92.4, 91.6, 21.2, 22.3], [97.8, 96.8, 33.4, 34.6]],
+    walls: [[87, 85, 11.8, 12.4], 0, [92.4, 91.6, 21.2, 22.3], [97.8, 96.8, 33.4, 33.4]],
   },
   {
     to: 41.5,
@@ -92,7 +101,7 @@ export const BLOCKS: Block[] = [
   {
     to: 46,
     rough: 0.9,
-    walls: [[86.6, 88.4, 12, 12.8], 0, [91.8, 93.4, 23, 22.4], [96.8, 98, 34.8, 33.6]],
+    walls: [[86.6, 88.4, 12, 12.8], 0, [91.8, 93.4, 23, 22.4], [96.8, 98, 33.4, 33.4]],
   },
   { to: 48, rough: 0, walls: CLEFT },
   { to: 50.5, rough: 0.5, walls: [0, 0, [92.6, 93.6, 24, 22.6], [98.6, 101, 29.8, 29.2]] },
@@ -101,7 +110,7 @@ export const BLOCKS: Block[] = [
   {
     to: 78.5,
     rough: 1,
-    walls: [[88, 85.6, 12, 11.8], 0, [93.6, 91.8, 22.4, 23.4], [98.2, 96.8, 33.6, 34.8]],
+    walls: [[88, 85.6, 12, 11.8], 0, [93.6, 91.8, 22.4, 23.4], [98.2, 96.8, 33.4, 33.4]],
   },
   {
     to: 89.5,
@@ -111,7 +120,7 @@ export const BLOCKS: Block[] = [
   {
     to: 94,
     rough: 0.9,
-    walls: [[85.2, 87.4, 12.4, 11.8], 0, [91.8, 92.8, 22.2, 21.5], [96.8, 98, 34.6, 33.4]],
+    walls: [[85.2, 87.4, 12.4, 11.8], 0, [91.8, 92.8, 22.2, 21.5], [96.8, 98, 33.4, 33.4]],
   },
   { to: 96, rough: 0, walls: CLEFT },
   bay(2, 113),
@@ -190,6 +199,10 @@ export const topOf = (z: number, k: number): number => {
   const w = b.walls[k];
   if (w) {
     const flat = k === WALLS - 1 || b.climb !== undefined;
+    if (k === WALLS - 1 && horned(b)) {
+      const hump = 4 * t * (1 - t);
+      return w[2] + hump * (HORN.high + HORN.rough * (noise(z / 0.9, 2.5, 193) - 0.5));
+    }
     return (
       w[2] + (w[3] - w[2]) * t + (flat ? 0 : UNEVEN * (noise(z / 3, 3.5 + 5 * k + i, 189) - 0.5))
     );

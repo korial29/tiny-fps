@@ -22,11 +22,11 @@ const beside = ({ a, b }: WireRun, x: number, z: number) => {
 export const wireHigh = (r: WireRun, y: number, g: number): boolean =>
   y < g + r.high && y >= g - WIRE_BELOW;
 
-/** The run of `w`'s wire that catches feet `p`: within its `half` sideways, at its height. */
-export const wireAt = (w: World, p: Feet): WireRun | undefined =>
+/** The run of `w`'s wire that catches feet `p`: within its `half` sideways (and `m` metres round it), at its height. */
+export const wireAt = (w: World, p: Feet, m = 0): WireRun | undefined =>
   w.def.assault?.wires?.find(r => {
     const { d, y } = beside(r, p.x, p.z);
-    return d <= r.half && wireHigh(r, p.y, y);
+    return d <= r.half + m && wireHigh(r, p.y, y);
   });
 
 /** The points `past` metres out of the run `r` on each side of it from `p`, the nearer side first; `p.y` kept. */

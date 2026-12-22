@@ -394,7 +394,9 @@ export const fleeShell = (
 
 /**
  * Where a bot at `p`, caught in the wire `run`, walks out of it to: WIRE_PAST past its nearer side,
- * or past the other one where the mesh has no floor there or another run crosses it.
+ * or past the other one where the mesh has no floor there or another run crosses it. In the corner
+ * of two runs, aside along the run too: a bot there took one run's way, then the other's, by turns
+ * and never got out (2026-12-22).
  */
 export const outOf = (
   w: World,
@@ -403,7 +405,12 @@ export const outOf = (
   climbs = false,
 ): Vec3 => {
   const ways = outOfWire(run, p, WIRE_PAST);
-  const free = ways.find(
+  const long = flat(run.a[0], run.a[2], run.b[0], run.b[2]);
+  const [ax, az] = [0, 2].map(k => ((run.b[k] - run.a[k]) / long) * WIRE_PAST);
+  const aside = ways.flatMap(([x, y, z]) =>
+    [0, 1, -1].map((k): Vec3 => [x + k * ax, y, z + k * az]),
+  );
+  const free = aside.find(
     v =>
       !wireAt(w, { x: v[0], y: v[1], z: v[2] }) && locate(navOf(w, climbs), w, v, 2, 0.5)[0] >= 0,
   );

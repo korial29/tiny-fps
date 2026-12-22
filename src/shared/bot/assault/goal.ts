@@ -60,6 +60,7 @@ import {
   RALLY_R,
   WAIT_MAX,
   LEAVE_FAR,
+  WIRE_OFF,
 } from './data';
 
 const { CROUCH, FIRE, FORWARD, SPRINT, USE } = KEY;
@@ -221,8 +222,10 @@ export class BotLand extends BotVip {
   /** The landing's goal, before the way out of a bunker. */
   private landGoal(s: Sight, a: AssaultSight): Vec3 {
     const p = s.me.state;
-    // Caught in the barbed wire (knocked or thrown there: its ways go round): out of it first.
-    const run = wireAt(s.world, p);
+    // Caught in the barbed wire (knocked or thrown there: its ways go round): out of it first, until
+    // it is on the mesh again, which starts WIRE_OFF from it: with no way from its edge the bot
+    // walked straight at its goal, back into it.
+    const run = wireAt(s.world, p, this.why === 'wire' ? WIRE_OFF : 0);
     if (run) {
       this.why = 'wire';
       return outOf(s.world, run, p, this.climbs);

@@ -135,3 +135,6 @@ export const HOLD_UP = 1.5;
 
 /** Spots drawn in a zone at most before its middle is taken. */
 export const HOLD_TRIES = 48;
+
+/** Metres from the wire a bot getting out of it is out: past the mesh's edge there (nav/geometry.ts), short of WIRE_PAST. */
+export const WIRE_OFF = 0.7;

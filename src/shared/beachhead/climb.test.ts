@@ -109,6 +109,24 @@ describe('the cliffs', () => {
     expect(n).toBeGreaterThan(30);
   });
 
+  it('let a bot out of the corner where two runs of wire meet', () => {
+    for (const [x, z] of [
+      [106.5, 48],
+      [106.6, 47.9],
+      [106.4, 47.9],
+      [106.6, 48.1],
+    ]) {
+      const s = at(x, gy(x, z), z);
+      let run = wireAt(world, s.p);
+      for (let t = 0; t < 180 && run; t++) {
+        const [ox, , oz] = outOf(world, run, s.p);
+        s.step(KEY.FORWARD, Math.atan2(s.p.x - ox, s.p.z - oz));
+        run = wireAt(world, s.p);
+      }
+      expect(run, `${x} ${z}`).toBeUndefined();
+    }
+  });
+
   it('have a way off each shoulder for whoever falls on it, which the bots take', () => {
     const nav = navOf(world);
     for (const { from, legs } of WAYS_OFF) {

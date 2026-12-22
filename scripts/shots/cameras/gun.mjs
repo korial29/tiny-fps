@@ -6,6 +6,7 @@
 const PIVOT = [101, 18.9, 36];
 const free = (eye, at, fov, gun) => ({ eye, at, fov, gun });
 const manned = (aim, heat = 0) => ({ k: 0, aim, heat, man: true });
+const nested = (k, aim) => ({ k, aim, heat: 0, man: true });
 
 export default {
   kind: 'map',
@@ -30,6 +31,12 @@ export default {
     downside: free([101.6, 31.5, 38.9], [101.3, 30.9, 36], 60, manned([0, -45])),
     downback: free([103.9, 32.1, 34.6], [100.9, 30.9, 36.1], 60, manned([0, -45])),
     downslit: free([95.5, 32.4, 39.5], [101, 31.1, 36], 40, manned([-10, -42])),
+    // The middle nest (2026-12-22), manned: from its open back; square on his left, the tripod's feet on the
+    // rock; his own eyes fully down at the seawall's gap; and the south one from the lip by its climb.
+    nest: free([107.6, 32.2, 67.6], [103.2, 30, 69.8], 55, nested(3, [0, -20])),
+    nestside: free([103.9, 30.6, 66.4], [103.8, 30, 69.6], 55, nested(3, [0, -20])),
+    nestfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: nested(3, [0, -38]) },
+    nest2: free([106.8, 31.6, 19.2], [103.6, 30, 23], 65, nested(2, [15, -15])),
   },
   defaults: ['gunfp', 'gunfpturn', 'gunslit', 'gunback', 'gunside', 'gunclose'],
 };

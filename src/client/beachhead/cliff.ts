@@ -36,14 +36,14 @@ const granite =
   };
 
 /**
- * The climbs' columns: the cliffs' own granite, bleached, paler still on their worn tops, so that the climbs
+ * The climbs' columns: the cliffs' own granite, bleached, their tops as pale once in the sun, so that the climbs
  * read from the beach and belong to the rock. They were bare grey stone, not to show the granite's 6 cm
  * crystals near the eye (the user, 2026-12-22), and looked artificial on the beige cliff (the user, the same day).
  */
 const worn: Paint = (p, n) => {
   const up = Math.min(Math.max((n[1] - 0.3) / 0.5, 0), 1);
   // Under 2: past it the shader draws the vertex black.
-  const light = (0.95 + 0.2 * up) * (0.92 + 0.16 * noise(p[2] / 1.7, p[1] / 1.3, 199));
+  const light = (0.88 - 0.06 * up) * (0.92 + 0.16 * noise(p[2] / 1.7, p[1] / 1.3, 199));
   return [p[0] + p[2], n[1] > 0.8 ? p[2] : p[1], TEX.ROCK, light];
 };
 

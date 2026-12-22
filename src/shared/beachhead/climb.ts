@@ -10,7 +10,7 @@ import { STONE } from '../beach/constants';
 import { box, ghost } from '../beach/boxes';
 import { leap, type Leg, type P } from '../routes/legs';
 import type { Brush } from '../world';
-import { BAY, face, HORN_X, LIP_Y, topOf, WALLS } from './cliff';
+import { BAY, face, HORN_X, hornBack, LIP_Y, topOf, WALLS } from './cliff';
 import { BUNKERS, FRAME, type Vec3 } from './frame';
 import { gy } from './ground';
 
@@ -71,7 +71,10 @@ export const ROWS: Row[] = Array.from({ length: (FRAME.wide + 2 * ENDS) / STRIP 
     deck = Math.max(deck, gy(u, z0) + PROUD, gy(u, z0 + STRIP) + PROUD);
   }
   deck = Math.min(deck, LIP_Y + 0.35);
-  const crest = top[WALLS - 1] > LIP_Y + CREST.over ? Math.max(HORN_X, lip + CREST.deep) : 0;
+  const crest =
+    top[WALLS - 1] > LIP_Y + CREST.over
+      ? Math.max(top[WALLS - 1] > LIP_Y + 3 ? snap(hornBack(z)) : HORN_X, lip + CREST.deep)
+      : 0;
   return { z0, x, top: [...top.slice(0, -1), crest ? top[WALLS - 1] : deck], crest, back, deck };
 });
 

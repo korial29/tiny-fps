@@ -66,7 +66,7 @@ export const WIRES: WireRun[] = [
     [-1, 1].flatMap(s => {
       const z = bz + s * WIRE.flank;
       return [
-        ...run(HORN_X + 0.2, z, WIRE.back + WIRE.half, z),
+        ...run(HORN_X - 0.6, z, WIRE.back + WIRE.half, z),
         ...run(WIRE.back, z - s * WIRE.half, WIRE.back, bz + s * WIRE.mouth),
       ];
     }),

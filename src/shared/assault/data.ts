@@ -215,5 +215,5 @@ export const WIRE_HP = 1;
 /** Metres under the wire's ground line feet are still caught: the ground dips under it. */
 export const WIRE_BELOW = 1;
 
-/** Metres past the wire's edge a bot caught in it makes for (bot/assault/). */
-export const WIRE_PAST = 1;
+/** Metres past the wire's edge a bot caught in it makes for (bot/assault/): 1 until 2026-12-22, when it stopped short of it, at the mesh's edge. */
+export const WIRE_PAST = 2;

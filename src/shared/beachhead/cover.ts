@@ -32,10 +32,7 @@ export const HEDGEHOGS: [number, number, number][] = [
   [-5, 51, 2.6],
   [-7, 71, 0.2],
   [-6, 91, 1.4],
-  [1, 5, 1.9],
   [2, 28, 0.5],
-  [1, 62, 1.2],
-  [2, 98, 2.9],
   // In the bank's gaps.
   [22, 22, 0.7],
   [23, 97, 1.8],
@@ -82,10 +79,14 @@ export const ARCS: [number, number, number][] = [
 /** Rounded rocks on the sand: x, z, radius, height and seed (beach/rocks.ts blockOf()'s form). */
 export const BOULDERS: number[][] = [
   [-7, 4, 1.9, 1.6, 401],
-  [-5, 61, 1.7, 1.5, 402],
+  [-5, 61, 2, 2, 402],
   [-6, 110, 2.1, 1.8, 403],
-  [2, 37, 2.2, 1.9, 404],
-  [1, 87, 2.1, 1.7, 405],
+  [2, 37, 2.2, 2.2, 404],
+  [1, 87, 2.1, 2.2, 405],
+  // Tall enough to hide a crouched man from the nests too (2026-12-22), one a lane at least.
+  [1, 6, 2, 2, 417],
+  [2, 64, 2.2, 2.2, 418],
+  [2, 98, 2.1, 2.2, 419],
   // Along the bank: the tallest of the beach, a man stands behind them.
   [18, 9, 2.4, 2.4, 406],
   [17, 74, 2.2, 2.2, 407],

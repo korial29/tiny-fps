@@ -30,16 +30,16 @@ look and weapons: nothing copied from any game's level, characters or art.
 Metres, y up, the water's surface y = 0, as Landfall. The attack runs along +x, from the sea to
 the land; the map is not mirrored.
 
-| Band            | x          | What                                                    |
-| --------------- | ---------- | ------------------------------------------------------- |
-| Open sea        | −80 .. 0   | barges set out at x ≈ −60, drawn sea past it            |
-| Shallows        | 0 .. 25    | barges ground at x ≈ 18; wading, swimming deeper        |
-| Beach           | 25 .. 70   | sand rising to about 2.5 m, cover in rows, shell fire   |
-| Seawall         | 70         | a 2.2 m wall, the last cover; climbed, with gaps        |
-| Cliffs, slope   | 75 .. 135  | cliffs to y 29 at x ≈ 97 .. 104, then sand and a trench |
-| Bunkers         | ≈ 105      | two on the clifftop, z ≈ 36 and 84, floors at y 30      |
-| Summit          | 135 .. 150 | a plateau and the command post, the final zone          |
-| Defenders' rear | 150 .. 175 | spawns behind the crest, out of sight of the beach      |
+| Band            | x           | What                                                    |
+| --------------- | ----------- | ------------------------------------------------------- |
+| Open sea        | −125 .. −45 | barges set out at x ≈ −104, drawn sea past it           |
+| Shallows        | −45 .. −20  | barges ground at x ≈ −26; wading, swimming deeper       |
+| Beach           | −20 .. 70   | 90 m of sand, a bank half way, uneven cover, shell fire |
+| Seawall         | 70          | a 2.2 m wall, the last cover; climbed, with gaps        |
+| Cliffs, slope   | 75 .. 135   | cliffs to y 29 at x ≈ 97 .. 104, then sand and a trench |
+| Bunkers         | ≈ 105       | two on the clifftop, z ≈ 36 and 84, floors at y 30      |
+| Summit          | 135 .. 150  | a plateau and the command post, the final zone          |
+| Defenders' rear | 150 .. 175  | spawns behind the crest, out of sight of the beach      |
 
 Width along z: 0 .. 120, closed by headlands (rocks) at both ends. The slope's walkable angle,
 the paths' steps and the climbs are checked against the real physics by the `level-designer`
@@ -49,14 +49,15 @@ the paths' steps and the climbs are checked against the real physics by the `lev
 
 "Put the bunkers much higher, on cliffs, with a platforming game on the cliff's rocks to climb up to
 the summit". They replace the blockout's hill, gullies and spurs below (`src/shared/beachhead/cliff.ts`,
-`climb.ts`; the beach up to x 72 did not move).
+`climb.ts`).
 
 - A natural sea cliff, not a terraced quarry (the user, 2026-12-22): sixteen blocks along z (`BLOCKS`),
   each with its own ledges, two to four walls of rock, tilted and broken where two blocks meet. The two
   bunkers' headlands stand proud, four chimneys run from the beach to the top beside the climbs, the
   edge of the clifftop goes from y 29 to 30.7 outside the climbs and the guns' fronts.
 - The rock is boxes in the physics: a body walks up any slope of the relief, so its steep part hides
-  inside them. Bunker floors at y 30, the summit at 37.5.
+  inside them. The rock is drawn from the same 0.5 m strips as its boxes (`ROWS`), the headlands cut to
+  the face that stops a body (`heads.ts`): `solid.test.ts` holds drawn and solid together. Bunker floors at y 30, the summit at 37.5.
 - Fallen boulders at the headlands' foot (`scree.ts`), solid, too low to reach a ledge from; the stones
   round them are drawn only. No fern grows on the way to a climb.
 - Three climbs in bays facing the seawall's gaps. The easy way takes three moves a wall (a jump, a
@@ -65,12 +66,14 @@ the summit". They replace the blockout's hill, gullies and spurs below (`src/sha
   stone: the climbs read from the beach. Each wall's top is a ledge out of both guns' sight, and a slip lands on it. The bots take
   the easy way only. A move rises 1.6 m at most or 2.1 m at least: between the two the hands find no hold.
 - Each gun aims 45° down (`GUN_DOWN`, 25° before; the user, 2026-12-22) over a sill cut to 0.4 m: a
-  runner's chest is in its fire from x 26 to the seawall, cover aside, across its whole arc. The rock's
+  runner's chest is in its fire from the shore to the seawall, cover aside, across its whole arc. The rock's
   lip 2.3 m before the pivot masks what lies past x 74: the cliffs' foot and the climbs are dead ground.
-- The slit and the rock 12 m either side of it, the flanks' wire included, are bounds (`Brush.sheer`):
-  bolts and sight pass, no body.
-- Shells fall on the open beach alone, x 25 to 68, never past the seawall (the user, 2026-12-22), nor
-  in a shell hole (`AssaultDef.hollows`): 12 % of that band is left to them.
+- The slit and the rock 5.5 m either side of it are bounds (`Brush.sheer`): bolts and sight pass, no
+  body. Past them two horns of rock (`HORN_X`), 4.4 to 6 m over the clifftop, close the way.
+- Two open nests (`nests.ts`) at the lip, guns at (104.2, 22.9) and (103.6, 69.6): each covers its climb's gap in
+  the seawall, the bunkers' dead ground, and the beach before it; the north climb has none over it.
+- Shells fall on the open beach alone, x −19 to 68, never past the seawall (the user, 2026-12-22), nor
+  in a shell hole or behind the bank (`AssaultDef.hollows`): over 30 % of that band is left to them.
 - Wire (`wires.ts`), 4 m wide: along both flanks of each bunker and across its back but for a mouth
   on the passage's line, and across the clifftop by each climb. `climb.test.ts` checks a way in 2 m wide.
 - One rack of each weapon on the whole map, each on one team's `TeamDef`. 18 rear seats.
@@ -152,8 +155,11 @@ surf). Both from the round's clock (Predictor.landing()) and the lanes' times, a
 
 ## Cover on the beach
 
-Solid props, rows from the water to the seawall, 6 to 10 m apart, so a runner sprints or slides
-from one to the next. No line from a bunker's gun sees a whole path at once.
+"The beach must be the main challenge of the map" (the user, 2026-12-22): 90 m, uneven on purpose. A
+tight belt by the water (x −14 to 3); 15 m of bare sand; a bank of shingle (`BANK`, x 23, 2 m high,
+three gaps), a line worth holding, the plasma gun's rack behind it; 18 m of bare sand; clusters (x 41 to 47); a
+few last pieces before the seawall. Two ways of cover at least up each third of the width, no step over
+24 m (`beach.test.ts`). No line from a bunker's gun sees a whole path at once.
 
 - Steel wedge barriers (the hedgehogs' boxes): low cover, its sloped plate hides a crouched runner
   from the front only in the drawing; the box is the hedgehog's.

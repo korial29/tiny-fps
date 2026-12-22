@@ -2,7 +2,7 @@
 // and climbers', so their ways go round; one caught walks out by the nearer side. And they leave the
 // fight for no rack, a lone one of each weapon on the map (the user, 2026-12-22), one side's alone.
 import { describe, expect, it } from 'vitest';
-import { WIRE_SPEED } from '../../assault/data';
+import { WIRE_PAST, WIRE_SPEED } from '../../assault/data';
 import { wireAt } from '../../assault/wire';
 import { TICK_HZ } from '../../constants/core';
 import { navOf, path } from '../../nav';
@@ -53,7 +53,7 @@ describe('the bots’ mesh', () => {
 describe('a bot caught in the wire', () => {
   it('makes for the nearer side, the other one where another run crosses that', () => {
     const p = { x: -31.5, y: 1, z: -30 };
-    expect(outOf(world, WIRES[0], p)[0]).toBeCloseTo(-30);
+    expect(outOf(world, WIRES[0], p)[0]).toBeCloseTo(-31 + WIRE_PAST);
     const twice: WorldDef = {
       ...WIRED,
       assault: {
@@ -61,7 +61,7 @@ describe('a bot caught in the wire', () => {
         wires: [WIRES[0], { ...WIRES[0], a: [-30, 1, -40], b: [-30, 1, -20] }],
       },
     };
-    expect(outOf(build(twice), WIRES[0], p)[0]).toBeCloseTo(-34);
+    expect(outOf(build(twice), WIRES[0], p)[0]).toBeCloseTo(-33 - WIRE_PAST);
   });
 
   it('walks out of it', () => {

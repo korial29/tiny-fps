@@ -64,10 +64,10 @@ const palms = () => {
       spots.push([x + d * Math.cos(a), z + d * Math.sin(a)]);
     }
   };
-  for (let i = 0; i < 4; i++) {
+  for (let i = -2; i < 4; i++) {
     const h = (k: number) => hash(i, k, 96);
-    thicket(40 + 28 * i + 10 * h(1), -11 - 5 * h(2), 11, 2 * i);
-    thicket(40 + 28 * i + 10 * h(3), FRAME.wide + 11 + 5 * h(4), 11, 2 * i + 1);
+    thicket(40 + 28 * i + 10 * h(1), -11 - 5 * h(2), 11, 2 * i + 40 * +(i < 0));
+    thicket(40 + 28 * i + 10 * h(3), FRAME.wide + 11 + 5 * h(4), 11, 2 * i + 1 + 40 * +(i < 0));
   }
   for (let i = 0; i < 3; i++) {
     const h = (k: number) => hash(i, k, 98);

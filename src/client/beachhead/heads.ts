@@ -7,7 +7,7 @@ import { rock } from '../jungle/rocks';
 import { STRIDE } from '../mesh';
 
 /** An edge longer than `edge` m is halved where its middle would stand `off` m off what is drawn there; rock within `pull` m behind the face is drawn out to it. */
-const CUT = { edge: 0.8, pull: 1.2, off: 0.06 };
+const CUT = { edge: 0.8, pull: 2, off: 0.06 };
 
 type V = number[];
 const mid = (a: V, b: V): V => a.map((v, k) => (v + b[k]) / 2);

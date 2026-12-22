@@ -25,8 +25,8 @@ import { headlands } from './heads';
 import { boulder } from './scree';
 
 type V = [number, number, number];
-/** Metres the drawn rock may stand out of the solid, the solid out of the drawing, and the metres between two points of either. */
-const [OUT, BARE, EACH] = [0.26, 0.42, 0.3];
+/** Metres the drawn rock may stand out of the solid, the solid out of the drawing (the worst are the notches between two of the headlands' rocks, narrower than a body), and the metres between two points of either. */
+const [OUT, BARE, EACH] = [0.26, 0.5, 0.3];
 
 const world = build(BEACHHEAD);
 /** The boxes by cells 2 m wide, one m round each. */

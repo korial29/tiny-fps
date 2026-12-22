@@ -18,25 +18,58 @@ const smin = (a: number, b: number, k: number) => {
 
 /**
  * The shell holes already in the sand, x, z and radius: hollows a runner crouches or slides in,
- * a rim of thrown sand round each. Between the rows of cover (cover.ts), none in a lane's middle.
+ * a rim of thrown sand round each. By the water and past the bank, few in the open stretches
+ * (cover.ts), none in a lane's middle.
  */
 export const HOLES: [number, number, number][] = [
-  [37, 12, 2.4],
-  [38, 47, 2.8],
-  [36, 78, 2.2],
-  [39, 106, 2.6],
-  [46, 30, 2.6],
-  [47, 66, 2.3],
-  [45, 92, 2.8],
-  [55, 8, 2.2],
-  [56, 41, 2.6],
-  [54, 74, 2.4],
-  [57, 112, 2.3],
-  [63, 54, 2.2],
-  [64, 88, 2.5],
+  [-9, 44, 2.6],
+  [-8, 101, 2.4],
+  [9, 21, 2.6],
+  [10, 82, 2.8],
+  [34, 53, 2.6],
+  [35, 104, 2.4],
+  [50, 24, 2.6],
+  [51, 79, 2.6],
+  [63, 41, 2.4],
 ];
 /** A shell hole's depth at its middle and its rim's height. */
 export const HOLE = { deep: 0.75, rim: 0.3 };
+
+/**
+ * The bank of shingle across the middle of the beach (the user, 2026-12-22: "the beach must be the main
+ * challenge of the map"), a line worth holding: its crest waves `wave` m round x `x`, `high` m over the
+ * sand, lower by `dips` of it here and there; steep over `sea` m on the sea's side, where a man
+ * crouches out of the guns' sight, gentle over `land` m on theirs. Open over `half` m either side of
+ * each of `gaps`, its ends `end` m long. Nobody is stopped by it: it is walked over, in full view.
+ */
+export const BANK = {
+  x: 23,
+  wave: 1.6,
+  high: 2.3,
+  dips: 0.25,
+  sea: 3,
+  land: 8,
+  gaps: [22, 58, 97],
+  half: 3.5,
+  end: 3,
+};
+/** The bank's crest at z: its x, and how high it stands over the sand. */
+export const bankAt = (z: number): [number, number] => {
+  const { x, wave, high, dips, gaps, half, end } = BANK;
+  let h = high * (1 - dips * noise(z / 6, 1.5, 67));
+  for (const g of gaps) {
+    h *= sm((Math.abs(z - g) - half) / end);
+  }
+  return [x + wave * (2 * noise(z / 13, 7.5, 65) - 1), h];
+};
+/** How high the bank stands over the sand at (x, z). */
+const bank = (x: number, z: number): number => {
+  if (Math.abs(x - BANK.x) > BANK.wave + BANK.land) {
+    return 0;
+  }
+  const [cx, h] = bankAt(z);
+  return h * (1 - sm((x < cx ? cx - x : x - cx) / (x < cx ? BANK.sea : BANK.land)));
+};
 
 /** Where the hill's foot is along z: FRAME.foot, waving HILL.wave either way. */
 export const footOf = (z: number): number =>
@@ -60,7 +93,7 @@ const beach = (x: number): number =>
  */
 export const headRise = (x: number): number => sm((x - 80) / 20);
 
-/** The hill's foot over the sand at (x, z): the old hill's, so that nothing moved at x < 72. */
+/** The hill's foot over the sand at (x, z): the old hill's. */
 const toe = (x: number, z: number): number => {
   const d = c1(Math.abs(z - MID) / MID);
   const old = HILL.old[0] + (HILL.old[1] - HILL.old[0]) * (1 - d * d);
@@ -94,7 +127,8 @@ export const natural = (x: number, z: number): number => {
   const head = 4 + 5 * headRise(x);
   h += head * sm(-z / 16) + head * sm((z - FRAME.wide) / 16);
   // Low dunes on the upper beach, none on the wet sand.
-  h += 0.5 * sm((x - 34) / 14) * (1 - sm((x - 64) / 5)) * (noise(x / 9, z / 9, 63) - 0.5);
+  h += 0.6 * sm((x + 10) / 14) * (1 - sm((x - 64) / 5)) * (noise(x / 9, z / 9, 63) - 0.5);
+  h += bank(x, z);
   return h;
 };
 
@@ -194,7 +228,7 @@ export const at = (x: number, z: number): number => {
 };
 
 /** Where nobody goes: an ellipse round the play area, which the walls and the depth close first. */
-const BOUND: [number, number, number, number] = [45, MID, 170, 105];
+const BOUND: [number, number, number, number] = [23, MID, 192, 105];
 
 /** The landing's relief: the lattice through x = 0, z = 0, no hole. */
 export const RELIEF: ReliefDef = {

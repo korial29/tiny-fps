@@ -13,9 +13,11 @@ export type Vec3 = [number, number, number];
  * each end.
  */
 export const FRAME = {
-  sea: -60,
-  ground: 18,
-  shore: 24,
+  // 44 m further out since the user, 2026-12-22 ("make the beach longer to cross, enlarge it"): 90 m of
+  // sand to the seawall for 46, the wall and all behind it where they were. The lanes keep their 78 m.
+  sea: -104,
+  ground: -26,
+  shore: -20,
   sand: 2.6,
   wall: 70,
   foot: 74,
@@ -35,7 +37,7 @@ export const MID = FRAME.wide / 2;
 /**
  * The hill behind the seawall (raised on cliffs the user, 2026-12-22: "put the bunkers much higher,
  * on cliffs"): a gentle foot of sand over `foot` m, `toe` of the old hill's height (`old`, at the
- * ends and in the middle: the ground at x < 72 has not moved), up to the cliffs' foot (cliff.ts);
+ * ends and in the middle), up to the cliffs' foot (cliff.ts);
  * over their lip the clifftop, level to `shelf` m at x `flat`, where the bunkers stand, then the
  * rise to the crest, `ends` m high at the beach's ends and `middle` in the middle. Behind the
  * plateau the ground falls `fall` m over `back` m: the rear is out of sight of the beach.

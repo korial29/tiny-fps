@@ -18,14 +18,14 @@ import { gy, headRise } from './ground';
 export const HEADLANDS: number[][] = [-1, 1].flatMap((side, e) => {
   const z = (d: number) => (side < 0 ? -d : FRAME.wide + d);
   const rise = (x: number) => headRise(x);
-  const front = Array.from({ length: 16 }, (_, k) => {
-    const x = -12 + k * 12 + (k % 2) * 3;
+  const front = Array.from({ length: 20 }, (_, k) => {
+    const x = -60 + k * 12 + (k % 2) * 3;
     const r = 6 + ((k * 5) % 4);
-    return [x, z(6 + (k % 3)), r, 4 + (k % 3) + 6 * rise(x), 501 + e * 28 + k];
+    return [x, z(6 + (k % 3)), r, 4 + (k % 3) + 6 * rise(x), 501 + e * 35 + k];
   });
-  const back = Array.from({ length: 12 }, (_, k) => {
-    const x = -6 + k * 16;
-    return [x, z(16), 10 + ((k * 3) % 4), 5 + (k % 3) + 10 * rise(x), 517 + e * 28 + k];
+  const back = Array.from({ length: 15 }, (_, k) => {
+    const x = -54 + k * 16;
+    return [x, z(16), 10 + ((k * 3) % 4), 5 + (k % 3) + 10 * rise(x), 521 + e * 35 + k];
   });
   return [...front, ...back];
 });
@@ -34,7 +34,7 @@ export const HEADLANDS: number[][] = [-1, 1].flatMap((side, e) => {
 const FACE = { step: 0.5, slope: 0.8, out: -14, into: 3.5 };
 /** The clifftop's rocks stand over the ledges too, up to here; the walls run from x `from` to `to`. */
 const [LEDGES, TALL] = [[83, 104], 32];
-const [FROM, TO] = [-60, FRAME.rear + 4];
+const [FROM, TO] = [-110, FRAME.rear + 4];
 const N = Math.round((TO - FROM) / FACE.step) + 1;
 
 /** How far into the beach from its end `side` the rocks reach at x, from the ground to a body's height. */
@@ -103,7 +103,7 @@ export const HEAD_WALLS: [number, number, number, number][] = [-1, 1].flatMap(si
       [lo, hi] = [Math.min(lo, e[j + 1]), Math.max(hi, e[j + 1])];
       j++;
     }
-    const [x0, x1] = [i ? FROM + i * FACE.step : -130, FROM + j * FACE.step];
+    const [x0, x1] = [i ? FROM + i * FACE.step : -180, FROM + j * FACE.step];
     const [z, far] = [at((lo + hi) / 2), at(FACE.out - 3)];
     out.push([x0, Math.min(z, far), x1, Math.max(z, far)]);
     i = j;

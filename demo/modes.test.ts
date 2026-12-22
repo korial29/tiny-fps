@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MODES as ALL } from '../src/shared/mode';
 import * as shared from '../src/shared/mode';
-import { MODES, askedMode, landingOn, modeName, offersMap } from './modes';
+import { MAPS } from '../src/shared/maps';
+import { BEACHHEAD } from '../src/shared/beachhead/level';
+import { MODES, askedMode, cardDef, landingOn, modeName, offersMap } from './modes';
 
 describe('mode names', () => {
   it('names every game mode, and shows an unknown key as it is', () => {
@@ -48,6 +50,15 @@ describe('the map step', () => {
         m.key == 'assault' ? ['landfall'] : maps,
       );
     }
+  });
+});
+
+describe('the map cards', () => {
+  it('tells the beachhead on Landfall for the landing alone, back to Landfall after it', () => {
+    for (const mode of ['ctf', 'assault', 'ctf', 'survival', 'deathmatch', 'assault', 'tactics']) {
+      expect(cardDef(mode, 'landfall')).toBe(mode == 'assault' ? BEACHHEAD : MAPS.landfall);
+    }
+    expect(cardDef('survival', 'tranquility')).toBe(MAPS.tranquility);
   });
 });
 

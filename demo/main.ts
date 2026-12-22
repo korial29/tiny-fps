@@ -13,7 +13,15 @@ import { chooseServer, createUrl, defaultTitle, joinUrl, roomId } from './lobby/
 import type { RoomRow } from './lobby/rooms';
 import { load, save } from './lobby/saved';
 import { playTactics } from './lobby/tactics';
-import { LANDING_MAP, askedMode, landingOn, modeCards, modeName, offersMap } from './modes';
+import {
+  LANDING_MAP,
+  askedMode,
+  cardDef,
+  landingOn,
+  modeCards,
+  modeName,
+  offersMap,
+} from './modes';
 import { conquestCard, markCard } from './conquest/card';
 import { loadWins } from '../src/client/conquest/store';
 import { createConquest } from './conquest';
@@ -310,7 +318,16 @@ const step = (n: number, way: Kind) => {
   $('next').textContent = `${path[here + 1] ? labelOf(kind, path[here + 1]) : ''} →`;
   showMode(fields.game.value);
   for (const card of document.querySelectorAll<HTMLElement>('.map')) {
-    card.hidden = !offersMap(fields.game.value, card.querySelector('input')!.value);
+    const map = card.querySelector('input')!.value;
+    card.hidden = !offersMap(fields.game.value, map);
+    // A map card's words are the world's own: the game's title screen tells the same.
+    const def = cardDef(fields.game.value, map);
+    [def.tag, def.name, def.lore].forEach(
+      (text, i) => (card.querySelectorAll('em, strong, p')[i].textContent = text ?? ''),
+    );
+    for (const img of card.querySelectorAll<HTMLImageElement>('img[data-landing]')) {
+      img.hidden = img.dataset.landing != String(fields.game.value == 'assault');
+    }
   }
   if (id == 'games') {
     games.start();
@@ -447,14 +464,6 @@ $('leave').addEventListener('click', () => (conquest.live() ? conquest.quit() : 
 document.addEventListener('pointerlockchange', () =>
   $('bar').classList.toggle('play', !!document.pointerLockElement),
 );
-
-// A map card's words are the map's own: the game's title screen tells the same.
-for (const card of document.querySelectorAll('.map')) {
-  const def = MAPS[card.querySelector('input')!.value];
-  [def.tag, def.name, def.lore].forEach(
-    (text, i) => (card.querySelectorAll('em, strong, p')[i].textContent = text ?? ''),
-  );
-}
 
 // ?name=…&mode=local|server&game=ctf|survival|deathmatch|zone|assassination|escort|boss&map=highline|tranquility|landfall|seraphfall&body=0|1&bots=0|4|8&skill=0…7&url=… joins
 // right away (mode=server joins exactly that url, anything else plays locally); without it, the

@@ -3,6 +3,7 @@
 // a panel under them (the user, 2026-12-22). Picking one goes on to the maps.
 import { DEATHMATCH_TIME, FRAG_LIMIT } from '../src/shared/deathmatch';
 import { modeOn } from '../src/client/catalog';
+import { mapOf } from '../src/shared/maps';
 import { MODES as MODE_KEYS, defaultModeOn, modeOf } from '../src/shared/mode';
 import type { GameMode } from '../src/shared/mode';
 import { paint } from './art';
@@ -209,3 +210,7 @@ export const LANDING_MAP = 'landfall';
 /** Whether the map step offers `map` once `mode` is picked: Landfall alone for the landing (the user, 2026-12-22), every map for the others. */
 export const offersMap = (mode: string, map: string): boolean =>
   mode != 'assault' || map == LANDING_MAP;
+
+/** The world `map`'s card tells once `mode` is picked: the landing is its own level, the beachhead; every other mode tells the map itself. */
+export const cardDef = (mode: string, map: string) =>
+  mapOf(map, mode == 'assault' ? 'assault' : undefined);

@@ -10,6 +10,10 @@ export default {
   kind: 'map',
   page: { map: 'landfall', mode: 'assault' },
   cams: {
+    // The demo's map card in the landing (--target beachhead-card --size 720x405
+    // --pixel, then 256 colours; demo/maps/landing.png): up the beach from
+    // the shore's side at the cliffs, both bunkers on their lip.
+    card: { ...free([4, 20, 60], [104, 27, 60], 55), landing: 240 },
     // From a barge's deck out at sea, the middle lane: the beach, the seawall and the hill ahead.
     sea: free([-20, 2.6, 60], [100, 12, 60], 70),
     // On the beach between the second and third rows, looking along the cover up the beach.

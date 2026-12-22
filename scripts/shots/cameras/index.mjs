@@ -123,6 +123,8 @@ export const TARGETS = {
   landfall,
   // Landfall in the mode 'assault': the landing's own map (docs/ASSAULT.md).
   beachhead,
+  // The same at the Low grain, as the demo's other map cards: its `card` camera (demo/maps/landing.png).
+  'beachhead-card': { ...beachhead, page: { ...beachhead.page, art: 2 } },
   // The landing barge on that map at fixed round ticks (src/client/assault/barge/).
   barge,
   // Its riders braced on the deck as it runs in (src/client/gait/deck.ts).

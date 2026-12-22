@@ -232,6 +232,10 @@
         filter: saturate(0.9) brightness(0.85);
         transition: filter 0.15s;
       }
+      /* Landfall holds two pictures, the landing's and the others' (modes.ts cardDef()). */
+      .map img[hidden] {
+        display: none;
+      }
       .map:has(input:checked) img,
       .map:hover img {
         filter: none;
@@ -1309,8 +1313,16 @@
             <label class="map">
               <input type="radio" name="map" value="landfall" />
               <img
+                data-landing="false"
                 src="./maps/landfall.png"
                 alt="The red base on the beach of Landfall between its awnings, the wreck behind it, a turquoise lagoon and palms along the sand"
+              />
+              <img
+                data-landing="true"
+                src="./maps/landing.png"
+                alt="The landing's beach and its cliffs, seen from the shore's side: two bunkers on the lip and the command post behind"
+                loading="lazy"
+                hidden
               />
               <i>✓</i>
               <div>

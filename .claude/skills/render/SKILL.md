@@ -45,7 +45,7 @@ The brief holds, and nothing else:
 
 - For a pure speed-up, read the pixel diff first: if it is not 0 %, send the
   agent back or revert. For a visual change open before/after from the same
-  cameras for the user and ask if it is OK.
+  cameras for the user (GIFs in the browser: `open -a "Google Chrome" <file.gif>`) and ask if it is OK.
 - Send each piece of feedback to the same agent with `SendMessage`.
 
 ## 5. Measure, then ship

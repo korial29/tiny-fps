@@ -892,10 +892,23 @@ took a fresh player down at 5 HP; at 8 they leave him on 3.
 
 A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing and it wears no armour, for 12 health.
 
-- Claws: FIRE swipes the left claws, then the right while it is held, a fresh
+- Claws: a click of FIRE swipes the left claws, the next the right, a fresh
   press after a swipe's strike throwing the next at once (`BLOW.CLAW_L`,
-  `CLAW_R`: 16 ticks, the strike at 5, 1.8 m, `XENO_CLAW` (2) hp each). They
+  `CLAW_R`: 14 ticks, the strike at 5, 2.4 m, `XENO_CLAW` (2) hp each). They
   never count toward the third punch's stun.
+- Claws, charged (the user, 2026-12-22): FIRE held no longer chains swipes. It
+  stops the swipe at the top of its wind-up (`CLAW`'s `hold`, 3 ticks) and
+  charges it (`wind()` in `gun/swing.ts`; the tail's `charge`, `HEAVY_TAP` and
+  `HEAVY_MAX`). Let go before `HEAVY_TAP` it is a plain swipe, 2 ticks after the
+  last tick held; later, the charged one: `CLAW_HEAVY` (22 ticks, the strike at
+  4, 0.4 m further, the same arc), 2 hp up to `XENO_CLAW_FULL` (5) at a full
+  charge, no stun and no knock. From the ground it bounds along the look
+  (`bound()` in `gun/lunge.ts`, `CLAW_LUNGE`): 1.2 m at a full charge, less with
+  a smaller one. It is one push under the speed of its sprint, stopped by the
+  floor's friction: it spends no dash, pins no one, adds nothing to a body
+  already as fast, and off an edge it falls as from a run. Busy hands, a wall it
+  clings to, a bump, going down and the end of the match drop the charge; on a
+  wall each press is a plain swipe. The bots and the zombies only tap.
 - Tail (the user, 2026-11-16, after Aliens versus Predator, 1999): the right
   button or G strikes by the keys (`TAILS`: a stab, a sweep from either side, a
   lash), slower than any cut. Held, it stops at the top of its wind-up and

@@ -32,7 +32,7 @@ export const rakeAt = (t: number, h: Readonly<Vec3>, out: Vec3): Vec3 => {
         const u = 1 - (1 - span(t, RAKE_RISE, RAKE_SLASH)) ** RAKE_EASE;
         v = (1 - u) * (1 - u) * RAKE_WIND[i] + 2 * u * (1 - u) * RAKE_BOW[i] + u * u * RAKE_END[i];
       } else {
-        // Back to the guard low along the view's bottom edge, recoiling toward the eye on the way.
+        // Back to the guard in a low arc through the view's lower third, recoiling toward the eye.
         const k = span(t, RAKE_SLASH, RAKE_BACK);
         const bow = Math.sin(Math.PI * k);
         v =

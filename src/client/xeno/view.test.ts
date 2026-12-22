@@ -225,8 +225,11 @@ describe('its guard in the own view (the user, 2026-12-22: "les mains de chaque 
         expect(Math.abs(r.sx)).toBeLessThan(0.2);
         expect(Math.abs(r.sy)).toBeLessThan(0.3);
       }
-      // In sight all through, swinging low back to its corner along the bottom edge.
+      // In sight all through, swinging back to its corner through the lower third, not under it.
       expect(seen(r)).toBe(true);
+      if (k > strike) {
+        expect(r.sy).toBeGreaterThan(-1);
+      }
     }
     // Back in its guard.
     const [, r] = hands(watch(body, p, 30), p);

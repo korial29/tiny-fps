@@ -84,12 +84,13 @@ export const RAKE_SLASH = 0.19;
 export const RAKE_EASE = 3;
 export const RAKE_BACK = 0.34;
 /**
- * How far under the straight way back to the guard the hand sags on it, metres: a low swing along
- * the view's bottom edge (0.3 before 2026-12-22, out of it to the hang under the view).
+ * How far under the straight way back to the guard the hand sags on it, metres, negative over it:
+ * a low arc up through the view's lower third (0.3 before 2026-12-22, out of the view to the hang
+ * under it; 0.04 then, with RAKE_RECOIL 0.05, it still slid half out of the bottom edge).
  */
-export const RAKE_DIP = 0.04;
-/** How far the way back bows toward the eye, metres: the arm recoils before it resets. */
-export const RAKE_RECOIL = 0.05;
+export const RAKE_DIP = -0.03;
+/** How far the way back bows toward the eye, metres: the arm recoils a little before it resets. */
+export const RAKE_RECOIL = 0.02;
 
 /**
  * The own view's hands through the swipe: 0 the striking wrist's bend over the guard's (radians,

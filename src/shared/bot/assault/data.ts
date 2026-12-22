@@ -30,13 +30,19 @@ export const COVER_MIN = 4;
 export const COVER_MAX = 15;
 
 /** Metres along z a cover spot off the lane counts as metres along x away from the one aimed for. */
-export const COVER_SIDE = 0.6;
+export const COVER_SIDE = 1;
 
 /** Metres from a cover spot within which a bot is there (it waits there, crouched). */
 export const AT_COVER = 1.2;
 
+/** Seconds within AT_COVER of a spot it goes on for the spot until the guns no longer see it crouched, before it gives it up. */
+export const COVER_IN = 0.4;
+
 /** Seconds a bot waits at a cover spot, at most, for a gun to stop firing: it never stays pinned. */
 export const WAIT_MAX = 5;
+
+/** Seconds it stays down at one at least, drawn between the two: gone the moment the gun stops, it ran back into its aim. */
+export const BEAT = [0.6, 1.8] as const;
 
 /** Ticks since a gun's heat last rose during which it counts as firing (its burst goes on). */
 export const BURST_TICKS = 20;
@@ -95,17 +101,39 @@ export const GUN_IDLE = 4;
 export const GUN_REST = 20;
 
 /**
- * The share of its Persona.shake a gunner's aim wanders round its target each tick (it turns at its
- * Persona.turn, and fires once its target has been in sight Persona.react ticks). The bolts are not
- * led: a runner across the arc is missed more than one who stands.
+ * How a bot lays a mounted gun (gunner.ts). Before 2026-12-22 it aimed at where its target was, up to
+ * a second of flight away, with a fresh error each tick: 1 bolt in 100 hit, and nobody died on the
+ * beach. The figures are the main session's, that day, from bot matches and lone runners.
+ *
+ * GUN_KEEP: metres nearer the gun another foe must be before it leaves the one it is on.
+ * GUN_TRACK: the share of the gap to his real speed it makes up each tick.
+ * GUN_LEAD: the share of what its Persona.lead leaves out that it still misses of the flight.
  */
-export const GUN_SHAKE = 0.4;
+export const GUN_KEEP = 20;
+export const GUN_TRACK = 0.12;
+export const GUN_LEAD = 0.4;
+
+/**
+ * Its aim's error: the share of its Persona.shake drawn each tick, half of it up and down, and the
+ * share of the last tick's that stays (a slow wander). It finds its range by its bolts: the error is
+ * 1 + GUN_COLD times that on a man just come out, and narrows to it in GUN_HOME seconds, so that a dash from cover
+ * to cover is far safer than a run in the open. GUN_CARRY: the share of the range found it keeps from
+ * one man to the next; with no one in sight it starts again.
+ */
+export const GUN_SHAKE = 0.03;
+export const GUN_COLD = 45;
+export const GUN_HOME = 4;
+export const GUN_CARRY = 1;
+export const GUN_WANDER = 0.94;
 
 /** Radians off its target within which a gunner holds FIRE. */
 export const GUN_ON = 0.06;
 
 /** Metres over a target's feet a gunner aims at: the chest. */
 export const GUN_CHEST = 1.1;
+
+/** Metres under the top of a low body (crouched, sliding) he aims at and looks for: hidden there, he is out of sight. */
+export const GUN_LOW = 0.2;
 
 /** Metres over the feet the sight lines that find a bot inside a bunker run (insideOf()). */
 export const WAIST = 0.8;

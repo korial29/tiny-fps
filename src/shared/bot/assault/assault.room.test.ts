@@ -14,6 +14,57 @@ import { join } from '../../../../test/room';
 const PLAYED = 150;
 const STILL = 10;
 
+/**
+ * The attackers of `rooms` rooms, one up at a time, over the beach for `secs` seconds each: how many
+ * crossed and how many went down there. `cover` false: straight up the gully, by no cover.
+ */
+const lone = (rooms: number, secs: number, cover: boolean): [crossed: number, down: number] => {
+  let [crossed, down] = [0, 0];
+  for (let n = 0; n < rooms; n++) {
+    const room = new Room({ mode: 'assault', bots: 9, map: 'landfall', botSkill: 2 + 2 * n });
+    join(room, 'me');
+    const all = () => [...room['peers'].values()] as Player[];
+    const a = room.ctf.assault!;
+    const wall = a.def.gullies[0][0] - 1;
+    let on = false;
+    for (let k = 0; k < secs * TICK_HZ; k++) {
+      const [me] = all().filter(p => !p.bot);
+      const reds = all().filter(p => p.bot && p.info.team === a.attack);
+      [me, ...reds.slice(1)].forEach(p => (p.state.down = 999));
+      const [run] = reds;
+      if (run && !cover) {
+        Object.assign(run.bot!, { landGoal: () => a.def.gullies[n % a.def.gullies.length] });
+      }
+      room.tick();
+      if (!run) {
+        continue;
+      }
+      const { x, down: lies } = run.state;
+      if (on && (lies || x > wall)) {
+        [crossed, down] = lies ? [crossed, down + 1] : [crossed + 1, down];
+        on = false;
+        run.state.down ||= 90;
+      }
+      on ||= !lies && x > FRAME.shore && x < 0;
+    }
+  }
+  return [crossed, down];
+};
+
+describe('the beach under the guns (the user, 2026-12-22: "the main challenge of the map")', () => {
+  it('is death to a man who runs straight up it', () => {
+    const [crossed, down] = lone(3, 60, false);
+    expect(down).toBeGreaterThanOrEqual(6);
+    expect(crossed).toBeLessThanOrEqual(1);
+  }, 60_000);
+
+  it('lets a man through who goes from cover to cover', () => {
+    const [crossed, down] = lone(3, 80, true);
+    expect(crossed).toBeGreaterThanOrEqual(down / 2);
+    expect(crossed).toBeGreaterThanOrEqual(2);
+  }, 60_000);
+});
+
 describe('the landing’s bots: the room', () => {
   it('land, man the guns and keep moving', () => {
     const room = new Room({ mode: 'assault', bots: 9, map: 'landfall' });

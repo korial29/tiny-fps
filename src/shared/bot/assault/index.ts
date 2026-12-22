@@ -12,9 +12,11 @@ import type { AssaultDef, BunkerDef, HoldZone, Seat, WireRun } from '../../assau
 import { outOfWire, wireAt } from '../../assault/wire';
 import { LOW_EYE } from '../../constants/movement';
 import { canStand } from '../../physics/collision';
+import { heightOf } from '../../physics/state';
 import { locate, navOf } from '../../nav';
 import type { Vec3 } from '../../nav';
 import { NOBODY } from '../../types';
+import type { PlayerState } from '../../types';
 import { ground } from '../../relief';
 import { hidden } from '../../world';
 import type { World } from '../../world';
@@ -32,6 +34,7 @@ import {
   DOOR_Y,
   FRONT,
   GUN_CHEST,
+  GUN_LOW,
   HOLD_EDGE,
   HOLD_TRIES,
   HOLD_UP,
@@ -84,13 +87,19 @@ export const gunAt = (seat: Seat): Vec3 => {
 /** The bunkers that still hold, by index. */
 export const standing = (a: AssaultSight): number[] => a.fallen.flatMap((f, k) => (f ? [] : [k]));
 
+/** Whether an attacker up is short of the cliffs: on the beach or running in. */
+export const onBeach = (a: AssaultSight, players: readonly Seen[]): boolean => {
+  const wall = Math.min(...a.def.gullies.map(g => g[0]));
+  return players.some(o => o.team === a.attack && !o.state.down && o.state.x < wall);
+};
+
 /**
  * A team's roles in the landing this tick, the same in every bot's head. Attackers ('attack'): each
  * its gully, the bots of the team in the order of their ids (down ones too) spread over the
  * gullies in turn. Defenders: each gun of a standing bunker ('gunner'), the bunkers' own then the
  * nests', to the bot on it, else, when no one of the team holds it, to the bot up that had it in
- * `last`, else to the nearest bot up that has no gun, never a xeno (it mans none). A nest takes a new
- * gunner only while at least half of the bots up stay on foot. The others ('hold') split between the standing bunkers' zones in the
+ * `last`, else to the nearest bot up that has no gun, never a xeno (it mans none). A nest is manned
+ * only while an attacker is on the beach (onBeach()), one bot staying on foot. The others ('hold') split between the standing bunkers' zones in the
  * order of their ids while the summit is locked, then all hold the summit (post -1).
  */
 export const landSquad = (
@@ -116,20 +125,21 @@ export const landSquad = (
   const ids = new Set(players.filter(o => o.team === team).map(o => o.id));
   const held = new Set<number>();
   const places = gunsOf(a.def);
+  const beach = onBeach(a, players);
   const open = places.flatMap((g, k) => (a.fallen[g.of] ? [] : [k]));
   // Whoever sits at a gun first: none is called off it to another.
   for (const k of open) {
     const by = a.guns[k].by;
     if (by !== NOBODY && ids.has(by) && holderOf(a.attack, false) === team) {
       held.add(by);
-      if (up.some(o => o.id === by)) {
+      if (up.some(o => o.id === by) && (beach || !places[k].nest)) {
         roles.set(by, 'gunner');
         posts.set(by, k);
       }
     }
   }
   for (const k of open.filter(j => a.guns[j].by === NOBODY || !held.has(a.guns[j].by))) {
-    if (places[k].nest && 2 * (roles.size + 1) > up.length) {
+    if (places[k].nest && (!beach || roles.size + 1 >= up.length)) {
       break;
     }
     // The bot that had it keeps it while it is up: two at the same distance do not swap it.
@@ -161,40 +171,71 @@ export const landSquad = (
 export const zoneOfPost = (def: AssaultDef, k: number): HoldZone =>
   k < 0 ? def.summit : def.bunkers[k].zone;
 
-const covers = new WeakMap<World, Vec3[][]>();
+/** A spot of the grid a gully, and the guns (a bit each, by gunsOf()'s order) that see a man crouched there. */
+interface Spot {
+  at: Vec3;
+  seen: number;
+}
+
+interface Covers {
+  spots: Spot[][];
+  /** The spots hidden from a set of guns, by its bits: a list a gully. */
+  against: Map<number, Vec3[][]>;
+}
+
+const covers = new WeakMap<World, Covers>();
+
+/** The guns that see a man crouched at `at` (feet), a bit each by gunsOf()'s order. */
+export const seenBy = (w: World, def: AssaultDef, [x, y, z]: Vec3, guns = -1): number =>
+  gunsOf(def).reduce(
+    (m, { gun }, k) =>
+      (guns >> k) & 1 && !hidden(w, [gun[0], gun[1], gun[2]], [x, y + LOW_EYE, z])
+        ? m | (1 << k)
+        : m,
+    0,
+  );
+
+const spotsOf = (w: World, def: AssaultDef): Spot[][] => {
+  const nav = navOf(w);
+  const shore = Math.min(...def.barges.map(b => b.to[0]));
+  return def.gullies.map(([gx, gy, gz]) => {
+    const out: Spot[] = [];
+    for (let x = shore + COVER_GRID; x <= gx - COVER_MIN; x += COVER_GRID) {
+      for (let z = gz - COVER_LANE; z <= gz + COVER_LANE; z += COVER_GRID) {
+        const g = ground(w, x, z);
+        const [i, on] = locate(nav, w, [x, g > -Infinity ? g : gy, z]);
+        if (
+          i < 0 ||
+          flat(on[0], on[2], x, z) >= 0.5 ||
+          !canStand({ x: on[0], y: on[1], z: on[2] }, w)
+        ) {
+          continue;
+        }
+        out.push({ at: on, seen: seenBy(w, def, on) });
+      }
+    }
+    return out;
+  });
+};
 
 /**
  * The cover spots up gully `g`'s lane (AssaultDef.gullies), in the order of x: points of the mesh
  * from the shore to COVER_MIN short of the gully's point, within COVER_LANE of its z, at which a
- * body stands (canStand()) and a crouched eye (LOW_EYE) is hidden from every gun, the nests' too. Worked out once a world.
+ * body stands (canStand()) and a crouched eye (LOW_EYE) is hidden from the guns of the bits `guns`
+ * (gunsOf()'s order), every gun by default. Worked out once a world.
  */
-export const coverOf = (w: World, def: AssaultDef, g: number): Vec3[] => {
+export const coverOf = (w: World, def: AssaultDef, g: number, guns = -1): Vec3[] => {
   let all = covers.get(w);
   if (!all) {
-    const nav = navOf(w);
-    const shore = Math.min(...def.barges.map(b => b.to[0]));
-    all = def.gullies.map(([gx, gy, gz]) => {
-      const out: Vec3[] = [];
-      for (let x = shore + COVER_GRID; x <= gx - COVER_MIN; x += COVER_GRID) {
-        for (let z = gz - COVER_LANE; z <= gz + COVER_LANE; z += COVER_GRID) {
-          const g = ground(w, x, z);
-          const [i, on] = locate(nav, w, [x, g > -Infinity ? g : gy, z]);
-          const eye: Vec3 = [on[0], on[1] + LOW_EYE, on[2]];
-          if (
-            i >= 0 &&
-            flat(on[0], on[2], x, z) < 0.5 &&
-            canStand({ x: on[0], y: on[1], z: on[2] }, w) &&
-            gunsOf(def).every(({ gun }) => hidden(w, [gun[0], gun[1], gun[2]], eye))
-          ) {
-            out.push(on);
-          }
-        }
-      }
-      return out;
-    });
+    all = { spots: spotsOf(w, def), against: new Map() };
     covers.set(w, all);
   }
-  return all[g] ?? [];
+  let list = all.against.get(guns);
+  if (!list) {
+    list = all.spots.map(l => l.filter(s => !(s.seen & guns)).map(s => s.at));
+    all.against.set(guns, list);
+  }
+  return list[g] ?? [];
 };
 
 /**
@@ -435,6 +476,10 @@ export const inArc = (seat: Seat, to: Vec3): boolean => {
   );
 };
 
+/** Metres over the feet of `p` a gunner looks for him and aims: the chest, a crouched body's eye. */
+export const chestOf = (p: Pick<PlayerState, 'mode'>): number =>
+  Math.min(GUN_CHEST, heightOf(p) - GUN_LOW);
+
 /** The enemy up a gunner on `seat` shoots at: the nearest whose chest it sees in its arc. */
 export const gunTarget = (
   w: World,
@@ -449,7 +494,7 @@ export const gunTarget = (
     if (o.team === team || o.state.down) {
       continue;
     }
-    const to: Vec3 = [o.state.x, o.state.y + GUN_CHEST, o.state.z];
+    const to: Vec3 = [o.state.x, o.state.y + chestOf(o.state), o.state.z];
     const d = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
     if (d < near && inArc(seat, to) && !hidden(w, from, to)) {
       [best, near] = [o, d];

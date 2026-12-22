@@ -90,7 +90,7 @@ describe('the charged claws in the own view (the user, 2026-12-22)', () => {
     const hit = strikeOf(s);
     const own = (k: number) => s[k].hands[j];
     // Held back and up of the guard, on its side, clear of the crosshair.
-    expect(own(66)[1]).toBeGreaterThan(own(0)[1] + 0.06);
+    expect(own(66)[1]).toBeGreaterThan(own(0)[1] + 0.12);
     expect(Math.abs(own(66)[0])).toBeGreaterThan(0.2);
     // At its reach on the host's tick, by a hand's breadth at most.
     const far = Math.max(...s.map(({ hands }) => hands[j][2]));

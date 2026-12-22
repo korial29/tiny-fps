@@ -46,11 +46,12 @@ export const CHARGE_SEED = 5167;
 
 /**
  * The hand held: drawn back and up on its own side as the charge starts, further as it fills; in the
- * view's side, clear of the crosshair. The left's moved by COIL_SKEW: no mirrored copies.
+ * view's side, clear of the crosshair. High, near the view's top, for a more violent blow (the user,
+ * 2026-12-22; it was at y 0.022), the whole claw still in view at a full charge. The left's moved by COIL_SKEW: no mirrored copies.
  */
-export const COIL_START: Vec3 = [0.272, 0.008, 0.272];
-export const COIL_END: Vec3 = [0.268, 0.022, 0.262];
-export const COIL_SKEW: Vec3 = [-0.012, -0.014, 0.008];
+export const COIL_START: Vec3 = [0.268, 0.052, 0.284];
+export const COIL_END: Vec3 = [0.258, 0.076, 0.292];
+export const COIL_SKEW: Vec3 = [-0.012, -0.004, 0.006];
 /** The jerk back at a full charge, the tremble and the sway, metres at most. */
 export const FULL_PULL: Vec3 = [0.006, 0.008, -0.014];
 export const VIEW_TREMBLE: Vec3 = [0.0034, 0.0042, 0.003];
@@ -65,7 +66,7 @@ export const COIL_DRIFT = 0.55;
  * braking by LOOSE_EASE into the strike's tick, creeping LOOSE_CREEP through the linger, then raking
  * down through LOOSE_THRU and back up to the guard from under it, slowly, with weight.
  */
-export const LOOSE_BOW: Vec3 = [0.23, 0.09, 0.47];
+export const LOOSE_BOW: Vec3 = [0.225, 0.15, 0.46];
 export const LOOSE_END: Vec3 = [0.132, -0.012, 0.462];
 export const LOOSE_CREEP: Vec3 = [-0.006, -0.02, 0.014];
 export const LOOSE_THRU: Vec3 = [0.17, -0.34, 0.4];

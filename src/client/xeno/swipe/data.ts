@@ -68,13 +68,13 @@ export const SPREAD = 0.05;
 
 /**
  * The own view (view.ts): the striking hand (x out on its own side, y up, z ahead of the eye,
- * metres) rises into the view's upper corner on its side by RAKE_RISE seconds, then slashes along
- * a curve, a quadratic arc from RAKE_WIND bowed ahead, up and out toward RAKE_BOW (within the arm's
- * reach from the shoulder, under and beside the eye), down across to RAKE_END in the other lower
- * corner by RAKE_SLASH seconds, fast then slowing (1 - (1 - s)^RAKE_EASE): it crosses the view's
- * centre at the strike's tick (5 ticks) and stays in view the whole 0.16 s of the slash (the
- * user, 2026-12-15: it crossed in two frames); then it drops back to the hang under the view by
- * RAKE_BACK.
+ * metres) rises from its guard (VIEW_GUARD) into the view's upper corner on its side by RAKE_RISE
+ * seconds, then slashes along a curve, a quadratic arc from RAKE_WIND bowed ahead, up and out toward
+ * RAKE_BOW (within the arm's reach from the shoulder, under and beside the eye), down across to
+ * RAKE_END in the other lower corner by RAKE_SLASH seconds, fast then slowing
+ * (1 - (1 - s)^RAKE_EASE): it crosses the view's centre at the strike's tick (5 ticks) and stays in
+ * view the whole 0.16 s of the slash (the user, 2026-12-15: it crossed in two frames); then it
+ * swings back low to its guard by RAKE_BACK.
  */
 export const RAKE_WIND: Vec3 = [0.3, 0.2, 0.36];
 export const RAKE_BOW: Vec3 = [0.2, 0.22, 0.55];
@@ -83,32 +83,105 @@ export const RAKE_RISE = 0.03;
 export const RAKE_SLASH = 0.19;
 export const RAKE_EASE = 3;
 export const RAKE_BACK = 0.34;
-/** How far under the straight way back the hand dips on it, metres: out of the view's bottom edge. */
-export const RAKE_DIP = 0.3;
+/**
+ * How far under the straight way back to the guard the hand sags on it, metres: a low swing along
+ * the view's bottom edge (0.3 before 2026-12-22, out of it to the hang under the view).
+ */
+export const RAKE_DIP = 0.04;
+/** How far the way back bows toward the eye, metres: the arm recoils before it resets. */
+export const RAKE_RECOIL = 0.05;
 
 /**
- * The own view's hands through the swipe: 0 the striking wrist's bend (radians, + the claws down
- * through the slash: back as it rises, flexed through the strike), 1 how wide its claws spread,
- * 2 how far it hooks them in past the strike, 3 how much the other hand is a low forepaw (VIEW_PAW).
+ * The own view's hands through the swipe: 0 the striking wrist's bend over the guard's (radians,
+ * + the claws down through the slash: back as it rises, flexed through the strike), 1 how wide its
+ * claws spread, 2 how far it hooks them in past the strike, 3 how much the other hand tenses in its
+ * guard (VIEW_TENSE).
  */
 export const RAKE_HANDS: Clip = {
   at: [0, 0.03, 0.083, 0.19, 0.34],
   keys: [
     [0, 0, 0, 0],
-    [-0.55, 1, 0, 1],
-    [0.9, 1, 0, 1],
-    [1, 0, 1, 1],
+    [-0.4, 1, 0, 1],
+    [1.05, 1, 0, 1],
+    [1.1, 0, 1, 1],
     [0, 0, 0, 0],
   ],
   ease: [0, OUT, SMOOTH, OUT, SMOOTH],
 };
 
 /**
- * The striking hand's palm turned about its forearm through the swipe (radians over the hang's,
+ * The striking hand's palm turned about its forearm through the swipe (radians over the guard's,
  * mirrored): to face the way of the slash, so that the wrist's bend leads with the claws (0.9
- * before 2026-12-15, the palm up and the claws trailing).
+ * before 2026-12-15, the palm up and the claws trailing). Eased in over RAKE_RISE and out over the
+ * way back (2026-12-22: it snapped on at the first tick, once the guard put the hand in view).
  */
 export const RAKE_ROLL = -1.2;
 
-/** The other hand low in the view's corner on its side, ahead, claws spread: a forepaw, its wrist and claws in view (the user, 2026-12-15: -0.3 low, a sliver). */
-export const VIEW_PAW: Vec3 = [0.3, -0.2, 0.4];
+/**
+ * The other hand's tension through a swipe, metres over its guard (RAKE_HANDS' channel 3 at 1):
+ * drawn back and in a little, braced for the next (the user, 2026-12-22: it stays in its corner).
+ */
+export const VIEW_TENSE: Vec3 = [-0.015, -0.004, -0.025];
+
+/**
+ * The xeno's guard in its own view (guard.ts; the user, 2026-12-22: "on voit les mains de chaque
+ * côté de l'écran prêt à frapper", posed after a reference's bare-hand guard: open hands, palms in
+ * toward each other and a little up to the eye, claws spread and a little curled, the tips up and
+ * in). The wrist (the hand's joint) at the view's bottom edge in the lower corner on its side, the
+ * hand rising in toward the centre, clear of the crosshair; as the right one (x out on its side,
+ * y up, z ahead of the eye, metres), the left's mirrored and skewed by GUARD_SKEW, so that the two
+ * never pose as one.
+ */
+export const VIEW_GUARD: Vec3 = [0.3, -0.2, 0.4];
+export const GUARD_SKEW: Vec3 = [-0.01, -0.008, -0.012];
+/**
+ * The guard's hand in the view, as the right one (x out, y up, z ahead; the left's mirrored): the
+ * way its claws point, up, in toward the centre and a little ahead, and the hand's local x (the rig's,
+ * which faces the palm: in and ahead), so that the palm faces in toward the other hand and a little to the eye (the user's
+ * reference, 2026-12-22). Set whatever the arm's line, so that a jump's pose of the chest keeps it.
+ */
+export const GUARD_TIPS: Vec3 = [-0.4, 0.85, 0.3];
+export const GUARD_BACK: Vec3 = [0.8, 0, -0.55];
+/** The wrists' bend over GUARD_TIPS, radians (- back): right, left; a little apart. */
+export const GUARD_COCK = [-0.08, 0.02];
+/** The claws' curl in guard: open and a little curled (SPREAD wide open, the hang's CURL a loose fist). */
+export const GUARD_CURL = 0.2;
+/**
+ * The guard's breath: two sines at rates that never divide each other (Hz), the second's share, and
+ * its rise and pull in, metres (x, y, z); its depth wanders 1 ± GUARD_BREATH_WANDER by noise at
+ * GUARD_BREATH_RATE (Hz), so that no two breaths are the same.
+ */
+export const GUARD_BREATH_HZ = [0.43, 0.71];
+export const GUARD_BREATH_MIX = 0.35;
+export const GUARD_BREATH: Vec3 = [0.002, 0.009, -0.006];
+export const GUARD_BREATH_WANDER = 0.45;
+export const GUARD_BREATH_RATE = 0.27;
+/** The left hand's breath behind the right's, radians of the first sine: the sides out of phase. */
+export const GUARD_BREATH_LAG = 0.9;
+/**
+ * The guard's smooth drift, metres (x, y, z) at most from it, by value noise at GUARD_DRIFT_RATE
+ * per side (Hz), seeded per side (GUARD_SEED + 0 right, + 1 left): a weight shift, a predator's
+ * restlessness.
+ */
+export const GUARD_DRIFT: Vec3 = [0.014, 0.012, 0.016];
+export const GUARD_DRIFT_RATE = [0.37, 0.31];
+export const GUARD_SEED = 7231;
+/**
+ * The claws flexing in guard: by noise at GUARD_FLEX_RATE (Hz, per side), over GUARD_FLEX_FROM they
+ * curl in up to GUARD_FLEX more and the wrist cocks back GUARD_FLEX_COCK more (radians), in bursts
+ * of irregular length and depth; GUARD_TWITCH is the curl's small ever-present quiver, GUARD_SWAY
+ * the wrist's (radians).
+ */
+export const GUARD_FLEX_RATE = [0.9, 0.77];
+export const GUARD_FLEX_FROM = 0.52;
+export const GUARD_FLEX = 0.22;
+export const GUARD_FLEX_COCK = -0.16;
+export const GUARD_TWITCH = 0.05;
+export const GUARD_SWAY = 0.06;
+/**
+ * Moving, the guard bobs with the stride as the hang swung (k: the stride's cosine, + this side's
+ * foot ahead), metres at full pace (`g`): up and ahead (y, z) with it, and the hands a little
+ * lower and in at speed (GUARD_RUN).
+ */
+export const GUARD_BOB: Vec3 = [0.008, 0.03, 0.02];
+export const GUARD_RUN: Vec3 = [-0.02, -0.02, -0.01];

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EYE } from '../../shared/constants/core';
 import { HEAVY_MAX, HEAVY_TAP } from '../../shared/constants/blade';
-import { STING, TAILS } from '../../shared/constants/health';
+import { BLOW, PUNCHES, STING, TAILS } from '../../shared/constants/health';
 import { STILL } from '../../shared/physics';
 import { swingOf } from '../../shared/blade';
 import { MODE, SIDE } from '../../shared/types';
@@ -154,5 +154,83 @@ describe('its tail in the own view', () => {
     const heavy = swingOf({ cut: STING.LASH, heavy: true }, TAILS).ticks;
     const out = lashOf({ cut: STING.LASH, swing: heavy, heavy: true, charge: HEAVY_MAX, down: 0 });
     expect(out[2]).toBeCloseTo(held[2], 2);
+  });
+});
+
+describe('its guard in the own view (the user, 2026-12-22: "les mains de chaque côté de l’écran prêt à frapper")', () => {
+  /** Each hand's place in the view (right, up, ahead of the eye) and on the screen (-1 to 1 each way). */
+  const hands = (body: Body, p: PlayerState) => {
+    const s = body.pose(eyeOf(p), p.yaw, 0)!;
+    const b = basis(p.yaw, 0);
+    const e = eyeOf(p);
+    return [J.HAND_L, J.HAND_R].map(j => {
+      const d = [0, 1, 2].map(i => s.pos[j][i] - e[i]);
+      const [x, y, z] = b.map(a => a[0] * d[0] + a[1] * d[1] + a[2] * d[2]);
+      return { x, y, z, sx: x / (z * TAN * ASPECT), sy: y / (z * TAN) };
+    });
+  };
+  /** A hand in sight: ahead, within the screen's sides, its wrist at most a little under the bottom edge, its claws above. */
+  const seen = (h: { z: number; sx: number; sy: number }) =>
+    h.z > 0.1 && Math.abs(h.sx) < 1 && h.sy > -1.12 && h.sy < 1;
+
+  it('holds both clawed hands up in the lower corners at rest, each on its side, clear of the centre', () => {
+    const p = beast();
+    const body = watch(own(), p, 60);
+    for (let f = 0; f < 240; f++) {
+      const [l, r] = hands(watch(body, p, 1), p);
+      for (const h of [l, r]) {
+        expect(seen(h)).toBe(true);
+        // In the lower third, out in the corner, the crosshair clear.
+        expect(h.sy).toBeLessThan(-0.55);
+        expect(Math.abs(h.sx)).toBeGreaterThan(0.35);
+      }
+      expect(l.sx).toBeLessThan(0);
+      expect(r.sx).toBeGreaterThan(0);
+    }
+  });
+
+  it('breathes and drifts on it, the two sides not as one', () => {
+    const p = beast();
+    const body = watch(own(), p, 60);
+    const track = Array.from({ length: 240 }, () => hands(watch(body, p, 1), p));
+    const ys = (k: number) => track.map(t => t[k].y);
+    const swing = (a: number[]) => Math.max(...a) - Math.min(...a);
+    // It moves, a few millimetres to centimetres: neither frozen nor shaking.
+    for (const k of [0, 1]) {
+      expect(swing(ys(k))).toBeGreaterThan(0.004);
+      expect(swing(ys(k))).toBeLessThan(0.06);
+    }
+    // Left and right never rise and fall in lockstep.
+    const [l, r] = [ys(0), ys(1)];
+    const dl = l.slice(1).map((v, i) => v - l[i]);
+    const dr = r.slice(1).map((v, i) => v - r[i]);
+    const dot = dl.reduce((n, v, i) => n + v * dr[i], 0);
+    const norm = Math.hypot(...dl) * Math.hypot(...dr);
+    expect(dot / norm).toBeLessThan(0.9);
+  });
+
+  it('swipes out of the guard and back to it, both hands in sight, the strike at the centre', () => {
+    const p = beast();
+    const body = watch(own(), p, 60);
+    const { ticks, strike } = PUNCHES[BLOW.CLAW_R];
+    p.cut = BLOW.CLAW_R;
+    for (let k = 0; k < ticks + 30; k++) {
+      p.swing = Math.max(ticks - k, 0);
+      const [l, r] = hands(watch(body, p, 1), p);
+      // The other hand stays in its corner throughout.
+      expect(seen(l)).toBe(true);
+      expect(l.sx).toBeLessThan(-0.35);
+      if (k == strike) {
+        // The striking hand across the view's centre at the strike's tick.
+        expect(Math.abs(r.sx)).toBeLessThan(0.2);
+        expect(Math.abs(r.sy)).toBeLessThan(0.3);
+      }
+      // In sight all through, swinging low back to its corner along the bottom edge.
+      expect(seen(r)).toBe(true);
+    }
+    // Back in its guard.
+    const [, r] = hands(watch(body, p, 30), p);
+    expect(seen(r)).toBe(true);
+    expect(r.sx).toBeGreaterThan(0.35);
   });
 });

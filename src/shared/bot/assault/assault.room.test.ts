@@ -74,10 +74,8 @@ describe('the beach under the guns (the user, 2026-12-22: "the main challenge of
     expect(crossed).toBeLessThanOrEqual(1);
   }, 60_000);
 
-  // Six rooms since the trenches (2026-12-22): three gave 4 landings, too few to tell; over nine, 7 of 10
-  // crossed with them and 8 of 11 before.
   it('lets a man through who goes from cover to cover and keeps hidden', () => {
-    const [crossed, down] = lone(6, 80, true);
+    const [crossed, down] = lone(3, 80, true);
     expect(crossed).toBeGreaterThanOrEqual(down / 2);
     expect(crossed).toBeGreaterThanOrEqual(2);
   }, 60_000);

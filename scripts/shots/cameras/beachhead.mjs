@@ -64,7 +64,7 @@ export default {
     // and the sea at the bottom: the front trench, the five rounds, the zigzags between.
     trenches: free([118, 112, 60], [133, 35, 60], 62),
     // A defender on the front trench's floor at z 42, south of the middle, looking north along its bay.
-    bay: free([125.3, 34.2, 41.6], [124.6, 33.7, 49], 85),
+    trenchbay: free([125.3, 34.2, 41.6], [124.6, 33.7, 49], 85),
     // The mortar pit's round from its north entrance.
     round: free([135, 36.6, 27.6], [134.6, 35.4, 20], 85),
   },

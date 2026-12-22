@@ -3,18 +3,20 @@
 // the hit, its damage falling off with the distance on both teams, its throw, and the fire over once
 // a bunker falls. The arena with the landing's places (test/assault.ts), and the real map's band.
 import { describe, expect, it } from 'vitest';
-import { TICK_HZ } from '../constants/core';
+import { PLAYER_R, TICK_HZ } from '../constants/core';
 import { ARMOR_MAX, HP_MAX } from '../constants/health';
 import { BEACHHEAD as LANDFALL } from '../beachhead/level';
 import { Room } from '../room';
 import type { Player } from '../room/shared';
 import { MODE } from '../types';
+import { build } from '../world';
+import type { Brush } from '../world';
 import { BEACHHEAD, LANDING } from '../../../test/assault';
 import { join } from '../../../test/room';
 import { RUN_TICKS } from '.';
-import { ROUND, SHELL_CLEAR, SHELL_GAP, SHELL_HP } from './data';
+import { ROUND, SHELL_CLEAR, SHELL_COVER, SHELL_GAP, SHELL_HP } from './data';
 import type { Assault } from './match';
-import { WARN_TICKS, drawShell, keepOut, shellHp } from './shells';
+import { WARN_TICKS, coverBoxes, drawShell, keepOut, offCover, shellHp } from './shells';
 import type { Shell } from './shells';
 
 const room = (seed?: number) => {
@@ -103,17 +105,22 @@ describe('the landing: shell fire', () => {
     });
   });
 
-  it("keeps the real map's shells on its beach, off its groundings and spawns", () => {
+  it("keeps the real map's shells on its beach, off its groundings, spawns and covers", () => {
+    const world = build(LANDFALL);
     const def = LANDFALL.assault!;
     const keep = keepOut(
       def,
       LANDFALL.teams.flatMap(t => t.spawns),
     );
     const [x0, z0, x1, z1] = def.shells;
+    const cover = coverBoxes(world, def);
+    // Barriers, wedges, rocks, the seawall: every brush a crouched runner hides behind.
+    expect(cover.length).toBeGreaterThan(100);
+    expect(coverBoxes(world, def)).toBe(cover);
     let spots = 0;
-    for (let seed = 0; seed < 20; seed++) {
-      for (let k = 0; k < 50; k++) {
-        const s = drawShell(def, keep, seed, 1, 1, k, 0);
+    for (let seed = 0; seed < 100; seed++) {
+      for (let k = 0; k < 100; k++) {
+        const s = drawShell(def, keep, cover, seed, 1, 1, k, 0);
         if (!s.spot) {
           continue;
         }
@@ -122,9 +129,41 @@ describe('the landing: shell fire', () => {
         expect(
           Math.min(...keep.map(([x, z]) => Math.hypot(s.x - x, s.z - z))),
         ).toBeGreaterThanOrEqual(SHELL_CLEAR);
+        expect(Math.min(...cover.map(c => offCover(c, s.x, s.z)))).toBeGreaterThanOrEqual(
+          SHELL_COVER,
+        );
       }
     }
-    expect(spots).toBe(1000);
+    // Under 1 % of the shells skipped.
+    expect(spots).toBeGreaterThan(9_900);
+  });
+
+  it('leaves a runner tight against his cover, with no armour, on his feet', () => {
+    expect(shellHp(SHELL_COVER - PLAYER_R)).toBeLessThan(HP_MAX);
+  });
+
+  it('takes for a cover what stands on the ground and rises, not the ground, a slab or a roof', () => {
+    const box = (x: number, y0: number, y1: number): Brush => ({
+      min: [x, y0, 0],
+      max: [x + 1, y1, 1],
+      top: 1,
+      side: 1,
+    });
+    const def = {
+      ...BEACHHEAD,
+      brushes: [
+        { min: [-90, 0, -90], max: [90, 1, 90], top: 1, side: 1 } as Brush,
+        box(0, 1, 2),
+        box(10, 1, 1.3),
+        box(20, 4, 5),
+        box(43, 1, 2),
+        box(60, 1, 2),
+      ],
+    };
+    expect(coverBoxes(build(def), LANDING)).toEqual([
+      [0, 0, 1, 1],
+      [43, 0, 44, 1],
+    ]);
   });
 
   it('announces each shell WARN_TICKS (1.5 s) before its hit, not sooner', () => {

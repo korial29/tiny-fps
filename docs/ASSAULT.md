@@ -170,6 +170,11 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   as a rocket jump does.
 - Where: the beach and the slope's foot (x 25 .. 85) only, never in a barge or at a spawn. Both
   teams are hit.
+- Never where there is cover (the user, 2026-12-22): a spot within 4.1 m (`SHELL_COVER`) of the box of
+  a brush that stands in the band and rises 0.6 m or more (barriers, wedges, rocks, the seawall:
+  `coverBoxes()`, once a world) is drawn again. 28 % of the band is left, and under 0.1 % of the
+  shells are skipped. A runner tight against his cover loses 7 of his 8 health at most. The shell
+  holes in the sand are hollows of the relief, with no brush: a shell may still fall there.
 - Pace: a shell every 3 to 4 s. The fire stops when a bunker falls (the attack's reward).
 - Effects: a sand spray, a camera shake, a ringing in the ears near a hit. Craters stay drawn
   for the round, not as relief (no change to the physics).
@@ -177,7 +182,7 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   as the last one hits (`shared/assault/shells.ts` drawShell(), `room/shells.ts`): a gap of 3 to
   4 s and a spot in `AssaultDef.shells`, from `hash()` of `Rules.seed` (0 without), the match's
   count since the room began, the round and the shell's index, so that a run replays; a spot within
-  8 m of a barge lane's grounding point, a rear seat or a team spawn is drawn again (12 tries, then
+  8 m of a barge lane's grounding point, a rear seat or a team spawn is drawn again (24 tries, then
   that shell is skipped). The spot is on the relief's sand, to the centimetre. The snapshot carries
   the next shell once it is 1.5 s from its hit (`AssaultState.shell`, 8 bytes in
   `protocol/assault.ts`). Its burst, 0.3 m over the sand, takes 12 health within 2 m (through

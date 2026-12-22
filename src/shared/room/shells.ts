@@ -2,7 +2,15 @@
 // shell drawn as the last one hits (assault/shells.ts), from the round's start while every bunker
 // holds; its blast on whoever stands near, both teams, a brush between hiding him as from a
 // grenade; the fire over for the round once a bunker falls. Assault keeps the state.
-import { cm, drawShell, keepOut, shellHp, shellShare, WARN_TICKS } from '../assault/shells';
+import {
+  cm,
+  coverBoxes,
+  drawShell,
+  keepOut,
+  shellHp,
+  shellShare,
+  WARN_TICKS,
+} from '../assault/shells';
 import { SHELL_KNOCK, SHELL_LIFT, SHELL_STUN, SHELL_UP } from '../assault/data';
 import type { Assault } from '../assault/match';
 import { felled } from '../gun/maths';
@@ -32,10 +40,11 @@ const next = (room: Room, a: Assault): void => {
     a.def,
     room.world.def.teams.flatMap(t => t.spawns),
   );
+  const cover = coverBoxes(room.world, a.def);
   let after = a.last;
-  // A run of shells with no spot (a band all near the groundings) gives up rather than loop.
+  // A run of shells with no spot (a band all near the groundings and the covers) gives up rather than loop.
   for (let n = 0; n < 8 && !a.shell; n++) {
-    const s = drawShell(a.def, keep, a.seed, a.game, a.round, a.shots++, after);
+    const s = drawShell(a.def, keep, cover, a.seed, a.game, a.round, a.shots++, after);
     if (s.spot) {
       a.shell = { x: s.x, y: cm(groundAt(room.world, s.x, s.z)), z: s.z, hit: s.hit };
     } else {

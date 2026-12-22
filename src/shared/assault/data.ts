@@ -145,8 +145,21 @@ export const SHELL_R = 6;
 /** Metres a shell's spot keeps off a barge lane's grounding point (BargeLane.to) and every spawn. */
 export const SHELL_CLEAR = 8;
 
-/** Spots drawn for a shell before it is given up (all too near a grounding or a spawn). */
-export const SHELL_TRIES = 12;
+/**
+ * Metres a shell's spot keeps off the box of every cover on the beach, and how high over the ground a
+ * brush rises to be one (the user, 2026-12-22: the random shells never fall where there is cover).
+ * The figures are the main session's rule, measured that day: 4.1 m leaves 28 % of the band (25 % at
+ * least was asked; 5 m leaves 19 %), and a runner tight against his cover, 0.4 m off its box, stands
+ * 3.7 m off at the nearest: 7 of his 8 health at most, where 4 m would take all 8.
+ */
+export const SHELL_COVER = 4.1;
+export const SHELL_COVER_H = 0.6;
+
+/**
+ * Spots drawn for a shell before it is given up (all too near a grounding, a spawn or a cover): 24
+ * from 12 with the covers, so that under 0.1 % of the shells are skipped. 31 at most (rear.ts).
+ */
+export const SHELL_TRIES = 24;
 
 /** Metres over the sand the burst is, so that the sand itself hides no one from it. */
 export const SHELL_UP = 0.3;

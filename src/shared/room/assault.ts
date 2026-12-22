@@ -5,6 +5,7 @@ import { TICK_HZ } from '../constants/core';
 import { DOWN_TICKS } from '../constants/guns';
 import { RUN_TICKS, WAVE_TICKS, carry, phaseOf } from '../assault';
 import { DEFEND_DOWN, DEFEND_LATE, SLOTS } from '../assault/data';
+import { drawSeat } from '../assault/rear';
 import type { Seat } from '../assault/types';
 import type { Assault } from '../assault/match';
 import { respawn } from '../physics';
@@ -16,13 +17,26 @@ import type { Player } from './shared';
 import { tend } from './gun';
 import { shell } from './shells';
 
-/** Puts `p` on his feet, kit whole, at a seat of the rear, still. */
-const toRear = (room: Room, a: Assault, p: Player, fresh: boolean): void => {
+/**
+ * Puts `p` on his feet, kit whole, at a seat of the rear drawn for him (drawSeat()), still: off his
+ * last one and off `bodies`, the living he may find there.
+ */
+const toRear = (
+  room: Room,
+  a: Assault,
+  p: Player,
+  fresh: boolean,
+  bodies: readonly Player[],
+): void => {
   if (fresh) {
     respawn(p.state, room.world, p.info.team, room.kit(p));
   }
-  const rear = a.def.rear;
-  toSeat(room, p, rear[p.info.id % rear.length]);
+  const id = p.info.id;
+  const up = bodies.filter(q => q !== p && !q.state.down).map(q => q.state);
+  const was = a.seats.get(id);
+  const k = drawSeat(a.def.rear, up, a.seed, a.game, a.round, id, was);
+  a.seats.set(id, { n: (was?.n ?? 0) + 1, last: k });
+  toSeat(room, p, a.def.rear[k]);
 };
 
 /** Puts `p` at `seat`, still, on the ground. */
@@ -118,6 +132,8 @@ export const land = (room: Room, players: readonly Player[]): void => {
   const sorted = [...players].sort((p, q) => p.info.id - q.info.id);
   const ahead = a.t > 0 ? forwardOf(a) : undefined;
   let seated = 0;
+  // The defenders put at the rear this tick: at a round's start the others have yet to be moved.
+  const placed: Player[] = [];
   for (const p of sorted) {
     const id = p.info.id;
     const start = a.t === 0 || !a.seen.has(id);
@@ -144,12 +160,13 @@ export const land = (room: Room, players: readonly Player[]): void => {
       }
     } else if (start) {
       a.seen.add(id);
-      toRear(room, a, p, a.t === 0);
+      toRear(room, a, p, a.t === 0, a.t === 0 ? placed : players);
+      placed.push(p);
     } else if (p.state.down) {
       // A defender lies DEFEND_DOWN in all, DEFEND_LATE once the summit is unlocked: his own count
-      // (DOWN_TICKS) waits until the rest is over.
+      // (DOWN_TICKS, which the landing stops at 1: gun.ts step()) waits until the rest is over.
       const lie = a.locked() ? DEFEND_DOWN : DEFEND_LATE;
-      const left = a.rest.get(id) ?? lie * TICK_HZ - DOWN_TICKS;
+      const left = a.rest.get(id) ?? lie * TICK_HZ - DOWN_TICKS + 1;
       if (left > 0) {
         p.state.down = DOWN_TICKS;
       }
@@ -186,6 +203,6 @@ export const reland = (room: Room, p: Player): void => {
   if (p.info.team === a.attack) {
     p.state.down = DOWN_TICKS;
   } else {
-    toRear(room, a, p, false);
+    toRear(room, a, p, false, room.players());
   }
 };

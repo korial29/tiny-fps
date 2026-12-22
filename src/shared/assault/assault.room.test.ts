@@ -41,6 +41,9 @@ const feet = (p: Player) => ({ x: p.state.x, y: p.state.y, z: p.state.z });
 const into = (p: Player, z: HoldZone) =>
   Object.assign(p.state, { x: z.at[0], y: z.at[1], z: z.at[2], vx: 0, vy: 0, vz: 0 });
 
+/** The rear's seats, one of them drawn for each defender (rear.room.test.ts). */
+const REAR = LANDING.rear.map(([x, y, z]) => ({ x, y, z }));
+
 const away = (p: Player) => Object.assign(p.state, { x: 0, y: 1, z: 0 });
 
 describe('the landing: the room', () => {
@@ -59,8 +62,7 @@ describe('the landing: the barges', () => {
     expect(a.aboard.get(red.info.id)).toEqual([0, 0]);
     const start = bargeSpot(LANDING.barges[0], 0, 0);
     expect(feet(red)).toEqual({ x: start.x, y: start.y, z: start.z });
-    const [x, y, z] = LANDING.rear[blue.info.id % LANDING.rear.length];
-    expect(feet(blue)).toEqual({ x, y, z });
+    expect(REAR).toContainEqual(feet(blue));
     for (let k = 1; k <= 60; k++) {
       step(rc, KEY.FORWARD | KEY.JUMP | KEY.FIRE, 1);
     }
@@ -152,9 +154,9 @@ describe('the landing: the barges', () => {
       step(bc);
     }
     expect(blue.state.down).toBe(0);
-    const [x, y, z] = LANDING.rear[blue.info.id % LANDING.rear.length];
-    expect(feet(blue)).toEqual({ x, y, z });
+    expect(REAR).toContainEqual(feet(blue));
   });
+
   it('keeps a defender down DEFEND_LATE seconds once the summit is unlocked', () => {
     const { room, bc, blue, a, step } = setup();
     a.fallen[0] = true;
@@ -226,8 +228,7 @@ describe('the landing: the bunkers and the summit', () => {
     // Round 2 at once: blue lands, red holds the rear.
     expect([a.round, a.attack, a.t, a.took[0], a.fell[0]]).toEqual([2, 1, 0, t, 1]);
     expect(a.aboard.get(blue.info.id)).toEqual([0, 0]);
-    const [x, y, z] = LANDING.rear[red.info.id % LANDING.rear.length];
-    expect(feet(red)).toEqual({ x, y, z });
+    expect(REAR).toContainEqual(feet(red));
     expect(room.ctf.score).toEqual([2, 0]);
   });
 });

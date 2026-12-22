@@ -1,7 +1,7 @@
 import { RAIL_DRAIN } from '../constants/guns';
 import { isDeathmatch } from '../deathmatch';
 import { STRIKE, step } from '../gun';
-import { bruise } from '../physics';
+import { bruise, respawn } from '../physics';
 import { crowd } from '../physics/crowd';
 import type { Body } from '../physics';
 import { disk, lob } from '../plasma';
@@ -77,6 +77,9 @@ export const stepping = {
         );
         if (lying && p.state.down === 1 && isDeathmatch(this.rules)) {
           comeBack(this, p);
+        } else if (lying && p.state.down === 1 && this.world.def.assault) {
+          // The landing's: reland() below gives him his seat of the rear.
+          respawn(p.state, this.world, p.info.team, this.kit(p));
         }
         if (lying && p.state.ev & EV.RESPAWN && p.escort !== undefined) {
           // An escort comes back beside its owner (room/escort.ts).

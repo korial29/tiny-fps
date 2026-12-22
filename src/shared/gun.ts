@@ -74,7 +74,8 @@ export type { Strike } from './gun/strike';
  * One input: the move, then the weapons. Returns what struck on this step (STRIKE), for the host to
  * resolve it: a shot, or a cut, which is not a shot.
  * - Down: the keys are dropped, and when `down` runs out the player is back at a spawn. In deathmatch
- *   it stops at 1: the host alone knows where he comes back, and puts him there (room/haven.ts).
+ *   and on the landing's map it stops at 1: the host alone knows where he comes back, and puts him
+ *   there (room/haven.ts, room/assault.ts).
  * - Either team's rack fills the gun when the player steps into its circle (`rack` tells he is in it),
  *   and again each time he comes back; staying gives nothing. The katana rack gives the katana,
  *   once and for good: it stays until he goes down.
@@ -192,8 +193,9 @@ const act = (
   if (down) {
     // A fall under the kill floor has already put him back, and cleared `down`. Seraphfall's
     // bonus (kit.early) cuts the count's last ticks: down to its floor at once, 0 or deathmatch's 1
-    // (the host brings him back there, room/step.ts).
-    const floor = team < FFA ? 0 : 1;
+    // (the host brings him back there, room/step.ts). The landing's too: the host alone draws the
+    // seat of the rear a defender comes back at (assault/rear.ts).
+    const floor = team < FFA && !w.def.assault ? 0 : 1;
     if (p.down > floor) {
       p.down = p.down - 1 > floor + (kit.early ?? 0) ? p.down - 1 : floor;
       if (!p.down) {

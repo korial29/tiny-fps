@@ -49,6 +49,13 @@ export const TAKE = 15;
 /** Seconds the summit must be held by the attackers alone, in total, once unlocked, to win the round. */
 export const HOLD = 20;
 
+/**
+ * Metres round a seat of the rear within which another living body makes a defender's draw take an
+ * other one (assault/rear.ts): a spawn's SPAWN_CLEAR. The random draw is the user's (2026-12-22),
+ * the figure the main session's.
+ */
+export const REAR_CLEAR = 2;
+
 /** Seconds a defender lies down before he comes back at the rear (Assault.rear). */
 export const DEFEND_DOWN = 5;
 

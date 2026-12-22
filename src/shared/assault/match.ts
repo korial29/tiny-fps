@@ -8,6 +8,7 @@ import { FIRST_ATTACK, HOLD, NONE, ROUND, ROUNDS, TAKE } from './data';
 import { coldGun } from './gun';
 import { WARN_TICKS } from './shells';
 import type { GunHeat } from './gun';
+import type { Draws } from './rear';
 import type { Shell } from './shells';
 import type { AssaultDef, HoldZone } from './types';
 
@@ -51,7 +52,9 @@ export class Assault {
   public rest = new Map<number, number>();
   /** The room's bodies: the ids placed this round (boarded or sent to the rear); the others just came in. */
   public seen = new Set<number>();
-  /** The match's seed, which draws the shells (Rules.seed, 0 without one). */
+  /** The room's bodies: each defender's draws of a seat of the rear, by id (rear.ts), kept from match to match. */
+  public readonly seats = new Map<number, Draws>();
+  /** The match's seed, which draws the shells and the rear's seats (Rules.seed, 0 without one). */
   public readonly seed: number;
   /** The matches played since the room began: each match's shells are its own. */
   public game = 0;

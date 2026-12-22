@@ -70,7 +70,8 @@ export interface Predictor {
   stamp(): number;
   /**
    * What happened in the own player's live steps since the last call: the EV bits of every one of
-   * them or-ed together, and the fastest landing. In deathmatch a respawn is the snapshot's. Replays after a snapshot do not count: a move is
+   * them or-ed together, and the fastest landing. In deathmatch and for the
+   * landing's defenders a respawn is the snapshot's. Replays after a snapshot do not count: a move is
    * reported once, when it is first predicted. For the camera, the body and the sounds.
    */
   events(): { ev: number; fall: number };
@@ -505,8 +506,10 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
       armed = !s.over;
       pending = pending.filter(i => !acked(i.seq, me.ack));
       const [was, wasK] = [car, carK];
-      // In deathmatch the host puts him back (gun.ts step()): a respawn no live step predicts.
-      if (team >= FFA && own?.down && !me.down) {
+      // In deathmatch the host puts him back (gun.ts step()), as he does the landing's defenders: a
+      // respawn no live step predicts.
+      const hosted = team >= FFA || (!!s.assault && s.assault.attack !== team);
+      if (hosted && own?.down && !me.down) {
         ev |= EV.RESPAWN;
       }
       own = state(me);

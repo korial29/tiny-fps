@@ -30,8 +30,8 @@ export interface PlayOptions {
   load?: () => Promise<TacticsChunk>;
 }
 
-/** The maps whose solo match draws an open map each time (gen/open/, the user, 2026-12-22); the others play their own until their settings land. */
-export const OPEN_MAPS = new Set(['highline', 'seraphfall']);
+/** The maps whose solo match draws an open map each time (gen/open/, the user, 2026-12-22); Landfall plays its own until its setting lands. */
+export const OPEN_MAPS = new Set(['highline', 'tranquility', 'seraphfall']);
 
 /** What the end screen says before its countdown. */
 export const TACTICS_NEXT = 'Back to the lobby in';

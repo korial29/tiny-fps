@@ -71,6 +71,19 @@ describe('tactics from the Battle lobby', () => {
     expect(f.calls.map(c => c.opts.open)).toEqual([undefined, undefined]);
   });
 
+  it('draws an open Tranquility for the solo Battle, its own map without the generators (the user, 2026-12-22)', async () => {
+    const f = fakeMount();
+    const lost = () => Promise.reject(new Error('offline'));
+    playTactics({} as HTMLElement, 'tranquility', () => {}, f.load);
+    playTactics({} as HTMLElement, 'tranquility', () => {}, { ...f.load, generators: lost });
+    await vi.runAllTimersAsync();
+    const told = f.calls.map(c => [c.opts.map, typeof c.opts.open]).sort();
+    expect(told).toEqual([
+      ['tranquility', 'number'],
+      ['tranquility', 'undefined'],
+    ]);
+  });
+
   it('never plays the hand-made Seraphfall (the user, 2026-12-22): its open map, or Highline', async () => {
     const f = fakeMount();
     const lost = () => Promise.reject(new Error('offline'));

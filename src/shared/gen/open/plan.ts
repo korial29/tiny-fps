@@ -3,10 +3,7 @@
 // the middle, red's end at +z. No setting's own. No DOM, no Node API.
 import type { Draw } from '../random';
 import { BASE_IN, HALF_L, HALF_W, POOL_OUT, RAMP_L } from './data';
-import type { Kind, Rect, Shape } from './types';
-
-type Half = Omit<Shape, 'kind' | 'hw' | 'hl' | 'voids'> & { voids: Rect[] };
-type Plan = (d: Draw, hw: number, hl: number) => Half;
+import type { Kind, Plan, Rect, Shape } from './types';
 
 /** A deck against the left edge, a ramp up to it from each end, the lane beside it. */
 const terrace = (d: Draw, hw: number, z0: number, z1: number, wide: number) => {
@@ -22,7 +19,8 @@ const terrace = (d: Draw, hw: number, z0: number, z1: number, wide: number) => {
   };
 };
 
-const PLANS: Record<Kind, Plan> = {
+/** Every setting's plans. */
+const PLANS: Partial<Record<Kind, Plan>> = {
   // Three avenues between two rows of light wells, a terrace along each side's left one.
   boulevards: (d, hw, hl) => {
     const [x0, x1] = [d.int([20, 23]), d.int([34, 36])];
@@ -161,12 +159,22 @@ const PLANS: Record<Kind, Plan> = {
 
 export const KINDS = Object.keys(PLANS) as Kind[];
 
+/** The plans a setting draws from: every setting's, then its `own`. */
+export const kindsOf = (own: Partial<Record<Kind, Plan>> = {}): Kind[] => [
+  ...KINDS,
+  ...(Object.keys(own) as Kind[]),
+];
+
 const flipX = ([x0, z0, x1, z1]: Rect): Rect => [-x1, z0, -x0, z1];
 
-/** The plan drawn, of `kind` when asked: the corners behind the flag cut too, turned left for right one time in two. */
-export const planOf = (d: Draw, kind: Kind = d.pick(KINDS)): Shape => {
+/** The plan drawn, of `kind` when asked, a setting's `own` plans among them: the corners behind the flag cut too, turned left for right one time in two. */
+export const planOf = (
+  d: Draw,
+  own: Partial<Record<Kind, Plan>> = {},
+  kind: Kind = d.pick(kindsOf(own)),
+): Shape => {
   const [hw, hl] = [d.int(HALF_W), d.int(HALF_L)];
-  const p = PLANS[kind](d, hw, hl);
+  const p = (own[kind] ?? PLANS[kind])!(d, hw, hl);
   const corner = (s: 1 | -1): Rect[] => {
     const [w, l] = [d.int([10, 22]), d.int([10, 20])];
     const room = hw - s * p.base[0] - POOL_OUT;

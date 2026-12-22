@@ -1,6 +1,7 @@
 // The shapes of an open tactics map (gen/open/): what a plan draws and what its raster holds, no
 // setting's own (Highline's are in highline/). No DOM, no Node API.
 import type { Site } from '../../tactics/buildings/site/place';
+import type { Remains } from '../../seraph/constants';
 import type { Spawn, WorldDef } from '../../world';
 import type { Draw } from '../random';
 
@@ -16,8 +17,8 @@ export interface Ramp {
   way: Way;
 }
 
-/** The plans (plan.ts): how the lanes, the decks and the light wells lie. */
-export type Kind = 'boulevards' | 'crown' | 'diagonal' | 'canals' | 'courts';
+/** The plans (plan.ts, and a setting's own, `isles` seraph/plans.ts): how the lanes, the decks and the light wells lie. */
+export type Kind = 'boulevards' | 'crown' | 'diagonal' | 'canals' | 'courts' | 'isles';
 
 /**
  * A plan before its raster, in metres from the map's middle, red's end at +z. Each list is written
@@ -97,9 +98,13 @@ export interface ClumpKind {
   weight: number;
 }
 
-/** A setting: the clumps it offers and what turns a laid plan into its map. */
+/** A plan before what every plan shares: the flags' plazas and the cut corners (plan.ts planOf()). */
+export type Plan = (d: Draw, hw: number, hl: number) => Omit<Shape, 'kind' | 'hw' | 'hl'>;
+
+/** A setting: the clumps it offers, the plans it draws besides every setting's (plan.ts) and what turns a laid plan into its map. */
 export interface Setting {
   clumps: readonly ClumpKind[];
+  plans?: Partial<Record<Kind, Plan>>;
   build(plan: Laid, d: Draw): WorldDef;
 }
 
@@ -136,6 +141,8 @@ export interface OpenDef {
   /** The tints its drawn parts take, among its brushes' own: its parapets', its containers', its decks' and ramps', its
    * walls'. */
   tints: { trim: Vec3; paint: Vec3; deck: Vec3; wall: Vec3 };
+  /** Seraphfall's: its palette's tints of the stone, the rock and the lava (seraph/constants.ts Remains.tint). */
+  hues?: Remains['tint'];
   /** Flat paint on the floor (marks.ts). */
   marks: Mark[];
 }
@@ -160,6 +167,8 @@ export interface Floor {
   h: number;
   top: number;
   tint: Vec3;
+  /** Its surface (SURF), where the setting's drawing asks for it. */
+  surf?: number;
 }
 export interface Mark {
   q: Rect;

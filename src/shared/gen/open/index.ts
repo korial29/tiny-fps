@@ -1,6 +1,6 @@
 // The open maps of the tactics mode (the user, 2026-12-22: large spaces to walk, no parkour), drawn
 // from a seed, the same for the room and every page: a plan (plan.ts) laid on cells (raster.ts),
-// its gardens and cover (gardens.ts, clumps.ts), built by its map key's setting (highline/) and checked (check.ts). In the
+// its gardens and cover (gardens.ts, clumps.ts), built by its map key's setting (highline/, seraph/) and checked (check.ts). In the
 // generators' lazy chunk. No DOM, no Node API.
 import { tacticsFor } from '../../tactics/buildings/site/brushes';
 import type { WorldDef } from '../../world';
@@ -10,18 +10,19 @@ import { strew } from './clumps';
 import { KEPT, SEEDS } from './data';
 import { plant } from './gardens';
 import { HIGHLINE_OPEN } from './highline';
-import { KINDS, planOf } from './plan';
+import { kindsOf, planOf } from './plan';
 import { lay } from './raster';
+import { SERAPH_OPEN } from './seraph';
 import type { Kind, Laid, Setting } from './types';
 
 /** The setting of each map key that has one. */
-const SETTINGS: Record<string, Setting> = { highline: HIGHLINE_OPEN };
+const SETTINGS: Record<string, Setting> = { highline: HIGHLINE_OPEN, seraphfall: SERAPH_OPEN };
 
 /** One draw, unchecked: its plan (`kind` when asked, for the tests) and its map without the buildings. */
 export const drawn = (key: string, seed: number, kind?: Kind): { plan: Laid; def: WorldDef } => {
   const d = draws(seed);
-  const plan = lay(planOf(d, kind));
   const setting = SETTINGS[key];
+  const plan = lay(planOf(d, setting.plans, kind));
   plant(d, plan);
   strew(d, plan, setting.clumps);
   return { plan, def: setting.build(plan, d) };
@@ -39,7 +40,7 @@ export const openPlan = (key: string, seed: number) => {
     return kept.get(at);
   }
   // The plan is the seed's own, whatever its draws come to, so that every plan is played as often.
-  const kind = draws(seed).pick(KINDS);
+  const kind = draws(seed).pick(kindsOf(SETTINGS[key].plans));
   let out: { plan: Laid; def: WorldDef } | undefined;
   for (let k = 0; k < SEEDS && !out; k++) {
     const m = drawn(key, (seed + k * 0x9e3779b9) >>> 0, kind);

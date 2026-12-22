@@ -1,8 +1,17 @@
-// Shell fire on the landing's beach in the room (issue #964, docs/ASSAULT.md "Shell fire"): the next
-// shell drawn as the last one hits (assault/shells.ts), from the round's start while every bunker
+// Shell fire on the landing's beach in the room (issue #964, docs/ASSAULT.md "Shell fire"): the shells
+// drawn a little ahead of their warning (assault/shells.ts), several announced at once, from the round's start while every bunker
 // holds; its blast on whoever stands near, both teams, a brush between hiding him as from a
 // grenade; the fire over for the round once a bunker falls. Assault keeps the state.
-import { cm, drawShell, keepOut, shellHp, shellShare, WARN_TICKS } from '../assault/shells';
+import {
+  cm,
+  coverBoxes,
+  drawShell,
+  keepOut,
+  shellHp,
+  shellShare,
+  WARN_TICKS,
+} from '../assault/shells';
+import type { Shell } from '../assault/shells';
 import { SHELL_KNOCK, SHELL_LIFT, SHELL_STUN, SHELL_UP } from '../assault/data';
 import type { Assault } from '../assault/match';
 import { felled } from '../gun/maths';
@@ -26,22 +35,28 @@ const groundAt = (w: World, x: number, z: number): number => {
   return Number.isFinite(y) ? y : 0;
 };
 
-/** Draws the round's next shell into `a.shell`, its spot on the ground; a shell with no spot skipped. */
-const next = (room: Room, a: Assault): void => {
+/**
+ * Draws the round's shells ahead into `a.shells`, their spots on the ground: each one before it is
+ * announced, the first announced as the round starts at the soonest. A shell with no spot is
+ * skipped, its time passes.
+ */
+const draw = (room: Room, a: Assault): void => {
+  if (a.shots && a.last > a.t + WARN_TICKS) {
+    return;
+  }
   const keep = keepOut(
     a.def,
     room.world.def.teams.flatMap(t => t.spawns),
   );
-  let after = a.last;
-  // A run of shells with no spot (a band all near the groundings) gives up rather than loop.
-  for (let n = 0; n < 8 && !a.shell; n++) {
-    const s = drawShell(a.def, keep, a.seed, a.game, a.round, a.shots++, after);
+  const cover = coverBoxes(room.world, a.def);
+  // A run of shells with no spot (a band all near the groundings and the covers) gives up rather than loop.
+  for (let n = 0; n < 8 && (!a.shots || a.last <= a.t + WARN_TICKS); n++) {
+    const after = a.shots ? a.last : WARN_TICKS;
+    const s = drawShell(a.def, keep, cover, a.seed, a.game, a.round, a.shots++, after, a.shells);
+    a.last = s.hit;
     if (s.spot) {
-      a.shell = { x: s.x, y: cm(groundAt(room.world, s.x, s.z)), z: s.z, hit: s.hit };
-    } else {
-      a.last = s.hit;
+      a.shells.push({ x: s.x, y: cm(groundAt(room.world, s.x, s.z)), z: s.z, hit: s.hit });
     }
-    after = s.hit;
   }
 };
 
@@ -50,7 +65,7 @@ const next = (room: Room, a: Assault): void => {
  * distance from the burst to the nearest point of his axis (feet to head), unless a brush hides
  * both that point and his chest; who stays up is thrown away and up by the same share.
  */
-const burst = (room: Room, s: NonNullable<Assault['shell']>, players: readonly Player[]): void => {
+const burst = (room: Room, s: Shell, players: readonly Player[]): void => {
   const c: Vec3 = [s.x, s.y + SHELL_UP, s.z];
   for (const q of players) {
     const p = q.state;
@@ -82,23 +97,20 @@ const burst = (room: Room, s: NonNullable<Assault['shell']>, players: readonly P
 };
 
 /**
- * One tick of the shell fire, after the landing's (Assault.tick): the shell due bursts, the next is
- * drawn while every bunker holds; a bunker fallen drops a shell not yet announced, and no other
+ * One tick of the shell fire, after the landing's (Assault.tick): the shell due bursts, the next ones
+ * are drawn while every bunker holds; a bunker fallen drops those not yet announced, and no other
  * comes this round. Nothing before the round's first tick.
  */
 export const shell = (room: Room, a: Assault, players: readonly Player[]): void => {
   if (a.t <= 0) {
     return;
   }
-  const s = a.shell;
-  if (s && a.t >= s.hit) {
-    a.shell = undefined;
-    a.last = s.hit;
-    burst(room, s, players);
-  } else if (s && !a.locked() && a.t < s.hit - WARN_TICKS) {
-    a.shell = undefined;
+  while (a.shells.length && a.t >= a.shells[0].hit) {
+    burst(room, a.shells.shift()!, players);
   }
-  if (!a.shell && a.locked()) {
-    next(room, a);
+  if (a.locked()) {
+    draw(room, a);
+  } else if (a.shells.length) {
+    a.shells = a.announced();
   }
 };

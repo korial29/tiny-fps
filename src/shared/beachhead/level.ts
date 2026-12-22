@@ -1,6 +1,6 @@
 // The landing's map (docs/ASSAULT.md, the user, 2026-12-19): Landfall played in the mode 'assault'
 // (maps.ts VARIANTS). One team lands from the sea in barges, crosses the beach under fire and climbs
-// the hill the other holds, whose two bunkers each mount a laser machine gun; the attackers win by
+// the cliffs the other holds, whose two bunkers each mount a laser machine gun; the attackers win by
 // taking the command post on the summit. Not mirrored: red lands (round 1's colours), blue holds
 // the hill. Landfall's sea, sand, rocks and palette, its scenery's 'beach'. No DOM, no Node API.
 import { BEACH } from '../beach/level';
@@ -9,10 +9,14 @@ import type { AssaultDef, Seat } from '../assault/types';
 import type { Cove } from '../beach/cove';
 import { PALETTES } from '../gen/beach/data';
 import type { Spawn, TeamDef, WorldDef } from '../world';
+import { BAY } from './cliff';
+import { CLIMBS, JUMPS } from './climb';
 import { COVER } from './cover';
 import { BUNKERS, CASEMATE, FRAME, GULLIES, MID, POST, type Vec3 } from './frame';
-import { FLOORS, gy, RELIEF } from './ground';
+import { BANK, bankAt, FLOORS, gy, HOLES, RELIEF } from './ground';
 import { clumpsOf, trunkBox, fernsOf, marramOf, turfAt } from './flora';
+import { NEST_BOXES, NESTS } from './nests';
+import { WIRES } from './wires';
 import { CP, GUN, WORKS } from './works';
 
 /** A point on the ground. */
@@ -34,37 +38,71 @@ const BEACH_SPAWNS: Spawn[] = LANES.flatMap(z =>
   ]),
 ).filter((_, i) => i % 3 !== 1);
 
-/** The defenders' spawns: behind the crest, out of sight of the beach. */
-const REAR: Spawn[] = [44, 52, 60, 68, 76].flatMap(z =>
-  [164, 169].map((x): Spawn => [x, gy(x, z + (x > 165 ? 2 : -2)), z + (x > 165 ? 2 : -2), SEAWARD]),
-);
+/**
+ * The defenders' spawns, over the whole camp behind the crest, out of sight of the beach, in three
+ * staggered rows, no two nearer than 6 m (the user, 2026-12-22: "a random spawn in the defenders'
+ * camp, never at the same place": the room draws among them).
+ */
+const REAR: Spawn[] = Array.from({ length: 18 }, (_, k): Spawn => {
+  const [x, z] = [[157, 169, 163][k % 3], 9 + 6 * k];
+  return [x, gy(x, z), z, SEAWARD];
+});
 
+/** A point on the ledge over wall `k` of climb `c`'s bay, `out` m in from its edge. */
+const ledge = (c: number, k: number, out: number, z: number): Vec3 => [
+  BAY.x[k] + out,
+  BAY.tops[c][k],
+  z,
+];
+/** The middle climb's tall column on its second wall: its hard way. */
+const PERCH = CLIMBS[1].columns.find(c => c.tall && c.wall === 1)!;
+/** Along z on the side climbs' ledges, between their columns. */
+const REST = 17.3;
+
+/**
+ * One rack of each weapon on the whole map, every rack serving both teams (the user, 2026-12-22:
+ * "spread the weapons, one copy of each over the whole field"), each on one of the two teams'
+ * lists: the gun behind the bank half way up the beach, the rifle and the katana on a ledge half way up the
+ * south and the north climb, the rail gun on the middle climb's tall column (a double jump, or two
+ * ledges down from the clifftop and up again), the rocket launcher between the bunkers in the wire's
+ * lane, the flak shotgun on the plateau.
+ */
 const RED: TeamDef = {
   base: on(FRAME.shore + 6, MID),
   spawns: BEACH_SPAWNS,
-  // The racks on the wet sand between the lanes, out of the barges' way.
-  rack: on(29, 45),
-  blade: on(29, 75),
-  rifle: on(28, 40),
-  rail: on(28, 80),
-  flak: on(29, 50),
-  rocket: on(29, 70),
+  rack: on(17, 66),
+  rifle: ledge(0, 1, 3, REST),
+  rail: [(PERCH.x0 + PERCH.x1) / 2, PERCH.top, (PERCH.z0 + PERCH.z1) / 2],
 };
 const BLUE: TeamDef = {
   base: on(166, MID),
   spawns: REAR,
-  rack: on(160, 50),
-  blade: on(160, 70),
-  rifle: on(158, 44),
-  rail: on(158, 76),
-  flak: on(162, 56),
-  rocket: on(162, 64),
+  blade: ledge(2, 1, 3, FRAME.wide - REST),
+  rocket: on(111.75, 60),
+  flak: on(133, 78),
 };
 
-const PACKS = [on(68, 30), on(68, 90), on(92, 20), on(92, 100), on(127, 48), on(127, 72)];
-const AMMO = [on(48, 24), on(48, 96), on(72, 60), on(110, 60), on(136, 30), on(136, 90)];
-const CELLS = [on(30, MID), on(158, MID)];
-const VESTS = [on(88, MID)];
+const PACKS = [
+  on(68, 30),
+  on(68, 90),
+  // Behind the bank, for who holds it.
+  on(18, 34),
+  ledge(0, 2, 0.9, REST),
+  ledge(2, 2, 0.9, FRAME.wide - REST),
+  on(127, 48),
+  on(127, 72),
+];
+const AMMO = [
+  on(18, 86),
+  on(45, 26),
+  on(45, 94),
+  on(72, 60),
+  on(127, 60),
+  on(136, 30),
+  on(136, 90),
+];
+const CELLS = [on(33, 72), on(158, MID)];
+const VESTS = [ledge(1, 0, 0.9, MID + 2)];
 
 /** The points the trees and the undergrowth keep clear of (flora.ts): spawns, racks, pickups. */
 const KEEP: number[][] = [
@@ -77,6 +115,7 @@ const KEEP: number[][] = [
   ...AMMO,
   ...CELLS,
   ...VESTS,
+  ...NESTS.flatMap(n => [n.gun, n.door]),
 ].map(p => [p[0], p[2]]);
 const TREES = clumpsOf(KEEP);
 /**
@@ -92,6 +131,15 @@ export const GROVE = {
   marram: marramOf(KEEP, FERNS),
 };
 
+/** The sea's side of the bank, where a runner crouches out of the guns' sight: rounds along it, `r` m. */
+const LEE: [number, number, number][] = Array.from(
+  { length: 40 },
+  (_, k): [number, number, number] => {
+    const z = 1.5 + 3 * k;
+    return [bankAt(z)[0] - BANK.sea, z, 1.6];
+  },
+).filter(([, z]) => bankAt(z)[1] > 1);
+
 /** The landing's places (assault/types.ts). */
 const ASSAULT: AssaultDef = {
   barges: LANES.map(z => ({
@@ -99,8 +147,9 @@ const ASSAULT: AssaultDef = {
     to: [FRAME.ground, FRAME.water + FRAME.deck, z],
   })),
   bunkers: BUNKERS.map(([bx, bz], k) => ({
-    // Inside and round the casemate.
-    zone: { at: [bx, FLOORS[k], bz], r: 8 },
+    // Inside and round the casemate, out to its wire. 9 m (8 until 2026-12-22): with the rock before
+    // the slit closed to bodies, the bots found no place to hold nearer than its back wall.
+    zone: { at: [bx, FLOORS[k], bz], r: 9 },
     gun: [bx + CASEMATE.inside[0] + GUN.back, FLOORS[k] + GUN.up, bz, SEAWARD],
     // In the passage, 2 m behind the back wall.
     door: on(bx + CASEMATE.inside[1] + CASEMATE.side + 2, bz),
@@ -118,12 +167,18 @@ const ASSAULT: AssaultDef = {
       }),
     ],
   })),
+  nests: NESTS,
   summit: { at: [POST[0], CP.ground, POST[1]], r: CP.ring + 1 },
   rear: REAR,
   // Past each gap of the seawall, at the hill's foot.
   gullies: GULLIES.map(z => on(FRAME.foot, z)),
-  // The beach and the slope's foot, clear of the barges' groundings.
-  shells: [25, 4, 85, FRAME.wide - 4],
+  // The open beach alone, clear of the barges' groundings and short of the seawall: the wall and
+  // the cliffs' foot are the attackers' shelter (the user, 2026-12-22: no random shell where there
+  // is cover; it ran to x 80).
+  shells: [FRAME.shore + 1, 4, 68, FRAME.wide - 4],
+  // The shell holes and the foot of the bank, cover too, which no brush shows.
+  hollows: [...HOLES, ...LEE],
+  wires: WIRES,
 };
 
 /**
@@ -149,8 +204,8 @@ export const BEACHHEAD: WorldDef = {
   ...BEACH,
   name: 'Landfall',
   tag: 'Beach · landing',
-  lore: 'The barges run in under the guns. Cross the sand, climb the hill, silence its two bunkers and take the command post on the crest.',
-  brushes: [...COVER, ...WORKS, ...GROVE.palms.map(trunkBox)],
+  lore: 'The barges run in under the guns. Cross the sand, climb the cliffs, silence its two bunkers and take the command post on the crest.',
+  brushes: [...COVER, ...WORKS, ...NEST_BOXES, ...GROVE.palms.map(trunkBox)],
   teams: [RED, BLUE],
   packs: PACKS,
   ammo: AMMO,
@@ -165,6 +220,7 @@ export const BEACHHEAD: WorldDef = {
   floor: DEPTH,
   water: FRAME.water,
   relief: RELIEF,
+  jumps: JUMPS,
   assault: ASSAULT,
   cove: COVE,
   scenery: 'beach',

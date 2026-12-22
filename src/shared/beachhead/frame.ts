@@ -13,9 +13,11 @@ export type Vec3 = [number, number, number];
  * each end.
  */
 export const FRAME = {
-  sea: -60,
-  ground: 18,
-  shore: 24,
+  // 44 m further out since the user, 2026-12-22 ("make the beach longer to cross, enlarge it"): 90 m of
+  // sand to the seawall for 46, the wall and all behind it where they were. The lanes keep their 78 m.
+  sea: -104,
+  ground: -26,
+  shore: -20,
   sand: 2.6,
   wall: 70,
   foot: 74,
@@ -33,18 +35,21 @@ export const FRAME = {
 export const MID = FRAME.wide / 2;
 
 /**
- * The hill's crest height along z (the blockout: about 28 m in the middle, about 18 m at the ends)
- * and how much of it each band of the slope climbs: a gentle foot over `foot` m, the steeper bluff
- * from x `bluff[0]` to `bluff[1]`, then the last rise to the plateau over `top` m. Behind the plateau
- * the ground falls `fall` m over `back` m: the rear is out of sight of the beach.
+ * The hill behind the seawall (raised on cliffs the user, 2026-12-22: "put the bunkers much higher,
+ * on cliffs"): a gentle foot of sand over `foot` m, `toe` of the old hill's height (`old`, at the
+ * ends and in the middle), up to the cliffs' foot (cliff.ts);
+ * over their lip the clifftop, level to `shelf` m at x `flat`, where the bunkers stand, then the
+ * rise to the crest, `ends` m high at the beach's ends and `middle` in the middle. Behind the
+ * plateau the ground falls `fall` m over `back` m: the rear is out of sight of the beach.
  */
 export const HILL = {
-  ends: 18,
-  middle: 28,
+  ends: 34.5,
+  middle: 37.5,
+  shelf: 30,
+  flat: 106,
+  old: [18, 28],
+  toe: 0.12,
   foot: 10,
-  bluff: [85, 115],
-  top: 24,
-  share: [0.12, 0.6, 0.28],
   fall: 7,
   back: 22,
   /** How far the foot waves either way of FRAME.foot along z. */
@@ -52,30 +57,20 @@ export const HILL = {
 };
 
 /**
- * The three gullies up the slope, the attack's paths, each facing a gap in the seawall: their
- * middle z; a floor `half` m either side of it, walls `wall` m wide, up to `deep` m deep between x
- * `from` and `to` (fading in over `ease` m at each end).
+ * The attack's three ways up, each a climb in a bay of the cliffs (climb.ts), facing a gap in the
+ * seawall: their middle z; `half` m either side of it kept clear of trees and ferns from the
+ * cliffs' foot to x `to`, a tree `wall` m more. They were gullies until 2026-12-22.
  */
 export const GULLIES = [20, MID, 100];
-export const GULLY = {
-  half: 3,
-  wall: 5,
-  deep: 6,
-  from: 80,
-  to: 128,
-  ease: 12,
-  /** Where a wall's rounded profile starts, a share of `half` out from the middle, and how far out from the middle it ends (ground.ts natural()). */
-  toe: 0,
-  reach: 10.5,
-  /** Metres over which the depth's two limits round into each other. */
-  round: 1.5,
-};
+export const GULLY = { half: 3, wall: 5, to: 116 };
 
 /**
- * The two bunkers, x and z of their middle, on the spurs between the gullies (the blockout's (104, 35)
+ * The two bunkers, x and z of their middle, on the headlands between the bays (the blockout's (104, 35)
  * and (104, 85), a metre to the even lattice lines, so that their floor's nodes are level inside
- * their walls). Their fire crosses over the middle gully.
+ * their walls). Their fire crosses over the beach. `FLOOR` is the
+ * height of their floors (17.5 until the user, 2026-12-22: "put the bunkers much higher, on cliffs").
  */
+export const FLOOR = 30;
 export const BUNKERS: [number, number][] = [
   [104, 36],
   [104, 84],
@@ -106,7 +101,8 @@ export const SEAWALL = {
  * where it meets a gully (it opens into its walls), from z `from` to `to`.
  */
 export const TRENCH = {
-  x: 121,
+  // 2 m further from the bunkers since 2026-12-22: room to walk between their wire and its parapet.
+  x: 123,
   swing: 2.5,
   leg: 8,
   deep: 1.3,
@@ -127,7 +123,7 @@ export const CELL = 2;
  * high; the side and back walls `side` thick, from the lattice's line inside to the next one out, so
  * that the earth heaped over them (`berm` over the floor) rises within the walls, never inside. The
  * slit from `sill` to `sill + slit` over the floor, ±`slitHalf` along z (the gun at the slit's inner
- * face looks down 29° over the wall and the apron: the beach to the seawall), under a ceiling at
+ * face looks down 42° over the wall and the rock's lip: the beach to the seawall), under a ceiling at
  * `ceil` and a roof `roof` thick, its brow `brow` thick and out `visor` past the front, following the front's curve, its top under the berm's sod.
  * A door `door` wide and `doorH` high in the back wall opens into a passage `passage[0]` m either
  * side of its line, level through the back wall, then climbing `passage[2]` m a metre to x
@@ -143,9 +139,10 @@ export const CASEMATE = {
   side: 2,
   batter: 0.22,
   bulge: 0.8,
-  sill: 0.95,
-  slit: 0.8,
-  apron: 0.35,
+  // Cut down with the lower aim (the user, 2026-12-22): 0.95, 0.8 and 0.35 before.
+  sill: 0.4,
+  slit: 1.35,
+  apron: -0.2,
   slitHalf: 3.4,
   ceil: 2.5,
   roof: 0.6,
@@ -154,10 +151,10 @@ export const CASEMATE = {
   berm: 3.3,
   door: 2,
   doorH: 2.2,
-  passage: [2, 16, 0.6],
+  passage: [2, 18, 0.6],
   wings: [
     [-3.8, 6.2],
-    [-6, 9.2],
+    [-5, 8.6],
   ],
   lip: 1,
   flat: [-4, 4, 4],

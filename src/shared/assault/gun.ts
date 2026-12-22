@@ -1,4 +1,4 @@
-// The bunkers' laser machine guns (docs/ASSAULT.md, issue #961): what the host and the client both
+// The bunkers' and the nests' laser machine guns (docs/ASSAULT.md, issue #961): what the host and the client both
 // run for a mounted body. The gunner stands at his gun's place, his look held in its arc, no other
 // weapon; FIRE heats the gun until it overheats, and it cools when it does not fire. The heat goes
 // by the gunner's inputs alone while he holds it, so that the client replays it from the snapshot
@@ -11,6 +11,7 @@ import type { Input, PlayerState } from '../types';
 import {
   GUN_BACK,
   GUN_COOL,
+  GUN_DOWN,
   GUN_FIRE,
   GUN_HEAT,
   GUN_HP,
@@ -21,7 +22,30 @@ import {
   GUN_UP,
   GUN_YAW,
 } from './data';
-import type { Seat } from './types';
+import type { AssaultDef, Seat } from './types';
+
+/** One of the landing's guns: the bunker it goes with, its seat, the way in to it, and whether it is an open nest's. */
+export interface GunPlace {
+  of: number;
+  gun: Seat;
+  door: [number, number, number];
+  nest: boolean;
+}
+
+const places = new WeakMap<AssaultDef, GunPlace[]>();
+
+/** Every gun of the landing, one list everywhere (rules, wire, bots, drawing): the bunkers' first, then the nests'. */
+export const gunsOf = (def: AssaultDef): readonly GunPlace[] => {
+  let all = places.get(def);
+  if (!all) {
+    all = [
+      ...def.bunkers.map(({ gun, door }, of) => ({ of, gun, door, nest: false })),
+      ...(def.nests ?? []).map(({ of, gun, door }) => ({ of, gun, door, nest: true })),
+    ];
+    places.set(def, all);
+  }
+  return all;
+};
 
 /** One gun's state: its gunner (NOBODY: none), its heat (0 to GUN_HEAT), overheated until it is cold. */
 export interface GunHeat {
@@ -33,7 +57,7 @@ export interface GunHeat {
 /** A gun with nobody on it, cold. */
 export const coldGun = (): GunHeat => ({ by: NOBODY, heat: 0, hot: false });
 
-/** The team that may mount bunker `k`'s gun: its defenders while it holds, its attackers once it fell. */
+/** The team that may mount a gun, by whether its bunker (GunPlace.of) fell: its defenders while it holds, its attackers once it fell. */
 export const holderOf = (attack: number, fallen: boolean): number => (fallen ? attack : 1 - attack);
 
 /** Where the gunner's feet are, float32: GUN_BACK behind the pivot along the seat's yaw, GUN_UP under it. */
@@ -52,12 +76,12 @@ export const nearGun = (seat: Seat, p: Pick<PlayerState, 'x' | 'y' | 'z'>): bool
   return Math.hypot(p.x - at.x, p.y - at.y, p.z - at.z) <= GUN_REACH;
 };
 
-/** The look `yaw`, `pitch` held in the gun's arc: ±GUN_YAW round the seat's yaw, ±GUN_PITCH. */
+/** The look `yaw`, `pitch` held in the gun's arc: ±GUN_YAW round the seat's yaw, GUN_PITCH up, GUN_DOWN down. */
 export const arc = (seat: Seat, yaw: number, pitch: number): [yaw: number, pitch: number] => {
   const off = norm(yaw - seat[3] + Math.PI) - Math.PI;
   return [
     norm(seat[3] + Math.max(-GUN_YAW, Math.min(GUN_YAW, off))),
-    Math.max(-GUN_PITCH, Math.min(GUN_PITCH, pitch)),
+    Math.max(-GUN_DOWN, Math.min(GUN_PITCH, pitch)),
   ];
 };
 

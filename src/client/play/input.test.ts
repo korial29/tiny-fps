@@ -180,6 +180,17 @@ describe('the weapon choice', () => {
     expect(chosen(WEAPON.FISTS, armed, armed, true)).toBe(BLADE);
   });
 
+  it('puts the rifle in the landing’s marine’s hands at each spawn, and leaves him his choice after', () => {
+    const armed = player({ ammo: 60, rifle: 90 });
+    const { RIFLE } = WEAPON;
+    expect(chosen(GUN, undefined, armed, false, false, RIFLE)).toBe(RIFLE);
+    expect(chosen(GUN, armed, player({ down: 90 }), false, false, RIFLE)).toBe(RIFLE);
+    expect(chosen(RIFLE, armed, armed, false, false, RIFLE)).toBe(RIFLE);
+    expect(chosen(GUN, armed, armed, false, false, RIFLE)).toBe(GUN);
+    // Everywhere else, the gun.
+    expect(chosen(RIFLE, armed, player({ down: 90 }))).toBe(GUN);
+  });
+
   it('brings the Hunter each weapon he finds on a rack to hand, and not a refill (the user, 2026-11-26)', () => {
     const blades = player({ blade: true, wield: true, ammo: -1 });
     const harpoon = player({ blade: true, ammo: 12, mag: 1 });

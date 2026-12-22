@@ -15,6 +15,7 @@ import { armourRank } from '../armor/rank/pieces';
 import { sideOf } from '../../shared/deathmatch';
 import { endLine } from '../deathmatch/result';
 import { rank } from '../deathmatch/ranking';
+import { classOf } from '../../shared/rank';
 import type { build as buildWorld } from '../../shared/world';
 import { TONES, toneOf } from '../face/features';
 import { styleOf } from '../hair/constants';
@@ -418,7 +419,10 @@ export const createNet = (
       const base = kitOf(own?.role, world.def, grade, own?.perks);
       const kit = officer ? officerKit(base) : base;
       st.rackSet = rackSetOf(kit);
-      const weapon = kit.katana ? WEAPON.BLADE : WEAPON.GUN;
+      // The landing's marine comes in with his rifle in hand (assault/arms.ts).
+      const rifleman = !!world.def.assault && !world.ranked && classOf(kit) === 'marine';
+      ctl.first = rifleman ? WEAPON.RIFLE : WEAPON.GUN;
+      const weapon = kit.katana ? WEAPON.BLADE : ctl.first;
       if (weapon !== st.defaultWeapon) {
         ctl.weapon = st.defaultWeapon = weapon;
       }

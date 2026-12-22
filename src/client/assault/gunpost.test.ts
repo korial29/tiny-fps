@@ -4,13 +4,21 @@
 // held gun's heat bar, the gun drawn at each pivot, turned to its gunner's look (gun/model.ts), and
 // its gunners as drawn round it, their hands on the grips (gun/rider.ts).
 import { describe, expect, it } from 'vitest';
-import { GUN_BACK, GUN_HEAT, GUN_PITCH, GUN_REACH, GUN_YAW } from '../../shared/assault/data';
+import {
+  GUN_BACK,
+  GUN_DOWN,
+  GUN_HEAT,
+  GUN_PITCH,
+  GUN_REACH,
+  GUN_UP,
+  GUN_YAW,
+} from '../../shared/assault/data';
 import { gunSpot } from '../../shared/assault/gun';
 import { STRIDE } from '../mesh';
 import { NOBODY } from '../../shared/types';
 import type { AssaultState, PlayerState } from '../../shared/types';
 import { build } from '../../shared/world';
-import { BEACHHEAD, LANDING } from '../../../test/assault';
+import { BEACHHEAD, LANDING, NESTED } from '../../../test/assault';
 import { OUT_HINT } from '../hud/text';
 import { createGunPost } from './gunpost';
 import { LEAVE_ACT, MAN_ACT, gunAct } from './hint';
@@ -22,22 +30,22 @@ import type { Vec3 } from '../mesh';
 
 const SEAT = LANDING.bunkers[0].gun;
 
-const landing = (over: Partial<AssaultState['bunkers'][number]> = {}): AssaultState => ({
+const landing = ({
+  fallen = false,
+  ...over
+}: Partial<AssaultState['bunkers'][number] & AssaultState['guns'][number]> = {}): AssaultState => ({
   round: 1,
   attack: 0,
   t: 100,
-  bunkers: LANDING.bunkers.map(() => ({
-    held: 0,
-    fallen: false,
-    gunner: NOBODY,
-    heat: 0,
-    hot: false,
-    ...over,
-  })),
+  bunkers: LANDING.bunkers.map(() => ({ held: 0, fallen })),
+  guns: Array.from({ length: 4 }, () => ({ gunner: NOBODY, heat: 0, hot: false, ...over })),
+  lanes: [],
+  shells: [],
   locked: true,
   summit: 0,
   first: -1,
   firstFell: 0,
+  owed: false,
 });
 
 const body = (dx = 0, over: Partial<PlayerState> = {}) =>
@@ -61,6 +69,8 @@ describe('the bunkers’ guns: the prompt', () => {
     expect(gunAct(body(), LANDING, landing({ fallen: true }), 1)).toBe('');
     expect(gunAct(body(), LANDING, landing({ gunner: 4 }), 1)).toBe('');
     expect(gunAct(body(0, { down: 30 }), LANDING, landing(), 1)).toBe('');
+    // Never for a xeno (the user, 2026-12-22).
+    expect(gunAct(body(), LANDING, landing(), 1, true)).toBe('');
   });
 
   it('shows the way off for OUT_HINT seconds after mounting, then the heat bar alone', () => {
@@ -117,6 +127,27 @@ describe('the bunkers’ guns: the model', () => {
     expect(turned.slice(0, near.mount.length)).toEqual(drawn.slice(0, near.mount.length));
   });
 
+  it('stands a nest’s gun on a tripod, its feet on the ground, and offers it by its bunker’s side', () => {
+    const post = createGunPost(document.createElement('div'), build(NESTED));
+    const def = NESTED.assault!;
+    const { gun } = def.nests![1];
+    const drawn: number[] = [];
+    post.draw(drawn, [gun[0] + 1, gun[1], gun[2]], [], landing());
+    const ys = drawn.filter((_, i) => i % STRIDE === 1);
+    // Its feet sunk a little, for a slope.
+    const ground = gun[1] - GUN_UP;
+    expect(Math.min(...ys)).toBeLessThan(ground);
+    expect(Math.min(...ys)).toBeGreaterThan(ground - 0.1);
+    const me = body(0, { ...gunSpot(gun) });
+    [me.x, me.z] = [gunSpot(gun).x, gunSpot(gun).z];
+    expect(gunAct(me, def, landing(), 1)).toBe(MAN_ACT);
+    expect(gunAct(me, def, landing(), 0)).toBe('');
+    expect(gunAct(me, def, landing({ fallen: true }), 0)).toBe(MAN_ACT);
+    expect(gunAct(me, def, landing(), 1, true)).toBe('');
+    const [on] = post.mount([me], landing(), 1, { k: 3, heat: 0, hot: false });
+    expect(on.gun).toBe(3);
+  });
+
   it('keeps each level to its budget, the far one under half the near', () => {
     const [far, near] = [gunModel(0), gunModel(2)].map(m => sizeOf(m) / STRIDE);
     expect(near).toBeLessThan(22000);
@@ -151,7 +182,7 @@ describe('the bunkers’ guns: the gunner as drawn', () => {
     const held = { k: 0, heat: 0, hot: false };
     for (const [dy, p] of [
       [0, 0],
-      [GUN_YAW, -GUN_PITCH],
+      [GUN_YAW, -GUN_DOWN],
       [-GUN_YAW, GUN_PITCH],
     ]) {
       const yaw = SEAT[3] + dy;

@@ -1,10 +1,11 @@
-// The bunkers' laser machine guns on the client (issue #961), a chunk of its own loaded on a map
+// The bunkers' and the nests' laser machine guns on the client (issue #961), a chunk of its own loaded on a map
 // with the landing's places (play/match.ts): each gun drawn at its pivot, turned to its gunner's
 // look (the own predicted, the others as interpolated) or drooping in its seat's middle when nobody
 // holds it, its emitters and vents glowing with its heat (the model of #963, gun/); its gunners
 // drawn round it, their hands on its grips, and the own eye behind its slot (gun/rider.ts); the
 // prompt of E at a gun; the held gun's heat bar.
 import { GUN_HEAT } from '../../shared/assault/data';
+import { gunsOf } from '../../shared/assault/gun';
 import { NOBODY } from '../../shared/types';
 import type { AssaultState, PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
@@ -29,7 +30,7 @@ type Held = { k: number; heat: number; hot: boolean } | undefined;
 export interface GunPost {
   /**
    * What E does at a gun for `me` of `team` at `now` ms: LEAVE_ACT for OUT_HINT seconds after he
-   * mounts one, the prompt to man one within reach (hint.ts), else ''.
+   * mounts one, the prompt to man one within reach (hint.ts; none for a `xeno`), else ''.
    */
   act(
     me: PlayerState | undefined,
@@ -37,11 +38,12 @@ export interface GunPost {
     team: number,
     held: Held,
     now: number,
+    xeno?: boolean,
   ): string;
   /** The held gun's heat bar; hidden off a gun. */
   heat(held: Held): void;
   /**
-   * `bodies` as drawn: each gunner (AssaultState.bunkers' `gunner`) round his gun's pivot, his
+   * `bodies` as drawn: each gunner (AssaultState.guns' `gunner`) round his gun's pivot, his
    * hands on its grips and nothing else in them (gun/rider.ts); the others as they are. The own
    * player `you` goes by the gun he holds as predicted (`held`), not by the snapshot's.
    */
@@ -75,6 +77,7 @@ const STRAIGHT: [Vec3, Vec3, Vec3] = [
 
 export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
   const def = world.def.assault!;
+  const guns = gunsOf(def);
   // Near and far (gun/model.ts), built with the chunk.
   const models = [gunModel(0), gunModel(2)];
   /** A rigid part written to the store once, under `key`. */
@@ -82,7 +85,9 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
     mesh(`gun ${key}`, m => place(m, src, ORIGIN, STRAIGHT, [0, 0, 0], 1));
   // Written now, with the chunk, never in the frame a gun first shows (the 2026-12-19 rule).
   models.forEach((m, lod) =>
-    (['mount', 'yoke', 'cradle'] as const).forEach(part => stored(`${part} ${lod}`, m[part])),
+    (['mount', 'stand', 'yoke', 'cradle'] as const).forEach(part =>
+      stored(`${part} ${lod}`, m[part]),
+    ),
   );
   /** A rigid part at `at` turned to `axes`: a piece of the store, or vertices into `o`. */
   const put = (
@@ -100,33 +105,33 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
   /** When the own player mounted the gun he holds, ms; -1 off a gun. */
   let since = -1;
   return {
-    act(me, a, team, held, now) {
+    act(me, a, team, held, now, xeno) {
       if (held) {
         since = since < 0 ? now : since;
         return now - since < OUT_HINT * 1000 ? LEAVE_ACT : '';
       }
       since = -1;
-      return gunAct(me, def, a, team);
+      return gunAct(me, def, a, team, xeno);
     },
     heat: held => bar.show(held),
     mount(bodies, a, you, held) {
-      if (!held && !a?.bunkers.some(b => b.gunner !== NOBODY)) {
+      if (!held && !a?.guns.some(g => g.gunner !== NOBODY)) {
         return bodies;
       }
       return bodies.map(p => {
         const k =
-          p.id === you ? (held?.k ?? -1) : (a?.bunkers.findIndex(b => b.gunner === p.id) ?? -1);
-        return k < 0 || p.down ? p : mounted(p, k, def.bunkers[k].gun);
+          p.id === you ? (held?.k ?? -1) : (a?.guns.findIndex(g => g.gunner === p.id) ?? -1);
+        return k < 0 || p.down ? p : mounted(p, k, guns[k].gun);
       });
     },
-    eye: (held, yaw, pitch) => held && gunEye(def.bunkers[held.k].gun, yaw, pitch),
+    eye: (held, yaw, pitch) => held && gunEye(guns[held.k].gun, yaw, pitch),
     draw(o, eye, bodies, a, pieces) {
-      def.bunkers.forEach(({ gun }, k) => {
+      guns.forEach(({ gun, nest }, k) => {
         const [x, y, z, yaw] = gun;
         if (Math.hypot(x - eye[0], y - eye[1], z - eye[2]) > FAR) {
           return;
         }
-        const state = a?.bunkers[k];
+        const state = a?.guns[k];
         const by =
           state && state.gunner !== NOBODY ? bodies.find(p => p.id === state.gunner) : undefined;
         const [turn, tilt] = by ? [by.yaw, by.pitch] : [yaw, DROOP];
@@ -134,7 +139,9 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
         const lod = +(Math.hypot(x - eye[0], y - eye[1], z - eye[2]) < NEAR);
         const model = models[lod];
         const cradle = basis(turn, tilt);
-        put(o, pieces, `mount ${lod}`, model.mount, at, basis(yaw, 0));
+        // Bolted to a casemate's sill, or on a tripod in an open nest.
+        const foot = nest ? 'stand' : 'mount';
+        put(o, pieces, `${foot} ${lod}`, model[foot], at, basis(yaw, 0));
         put(o, pieces, `yoke ${lod}`, model.yoke, at, basis(turn, 0));
         put(o, pieces, `cradle ${lod}`, model.cradle, at, cradle);
         const heat = (state?.heat ?? 0) / GUN_HEAT;

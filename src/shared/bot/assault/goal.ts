@@ -2,12 +2,14 @@
 // roles the room deals once a tick (landSquad()). Aboard a barge a bot only looks ahead. Ashore, an
 // attacker runs up its gully's lane from cover spot to cover spot, crouches at one while a bunker's
 // gun fires across it (WAIT_MAX at most) and moves on in its overheat or its silence, keeps out of a
-// marked shell's ring, then past the seawall pushes the nearest standing bunker's zone, and the
+// marked shell's ring and of the barbed wire, then past the seawall pushes the nearest standing bunker's zone, and the
 // summit once it unlocks; near a fallen bunker's gun with a defender in its arc, it mans it. A
 // defender mans its bunker's gun or holds its zone, then the summit.
-import { aboardAt, inHold } from '../../assault';
+import { inHold } from '../../assault';
+import { aboardAt, groundedAt } from '../../assault/barge';
 import { GUN_REACH } from '../../assault/data';
-import { arc, gunSpot, holderOf } from '../../assault/gun';
+import { arc, gunSpot, gunsOf, holderOf } from '../../assault/gun';
+import { wireAt } from '../../assault/wire';
 import { TICK_HZ } from '../../constants/core';
 import type { Vec3 } from '../../nav';
 import type { PlayerState } from '../../types';
@@ -16,9 +18,8 @@ import { norm } from '../../physics';
 import { KEY, NOBODY } from '../../types';
 import { BotVip } from '../vip/goal';
 import { flat, toward, turn } from '../geometry';
-import type { Intent, Sight } from '../types';
+import type { Intent, Move, Sight } from '../types';
 import {
-  aimAt,
   coverOf,
   fleeShell,
   gunAt,
@@ -26,18 +27,26 @@ import {
   holdSpot,
   inArc,
   exitOf,
+  inNest,
   insideOf,
   landSquad,
   nextCover,
+  onBeach,
+  outOf,
   ralliesOf,
+  seenBy,
   standing,
   underShell,
   zoneOfPost,
 } from '.';
+import { ashoreYaw } from './ashore';
+import { Lay } from './gunner';
 import type { AssaultSight } from '.';
 import type { HoldZone } from '../../assault/types';
 import {
   AT_COVER,
+  BEAT,
+  COVER_IN,
   BURST_TICKS,
   DOOR_AT,
   DOOR_Y,
@@ -45,18 +54,20 @@ import {
   GUN_IDLE,
   GUN_ON,
   GUN_REST,
-  GUN_SHAKE,
   HOLD_GIVE,
   HOLD_TICKS,
   MOUNT_NEAR,
   PAST_WALL,
+  PINNED,
   RALLY_MAX,
   RALLY_N,
   RALLY_R,
   WAIT_MAX,
+  LEAVE_FAR,
+  WIRE_OFF,
 } from './data';
 
-const { CROUCH, FIRE, USE } = KEY;
+const { CROUCH, FIRE, FORWARD, SPRINT, USE } = KEY;
 
 /** Ticks a bot gives a cover spot to reach before it looks for the next one. */
 const REACH_TICKS = 12 * TICK_HZ;
@@ -67,20 +78,26 @@ export class BotLand extends BotVip {
 
   private fired: number[] = [];
 
-  /** The cover spot it makes for or waits at, the tick it chose it and the tick it got there (0: not yet). */
+  /** The cover spot it makes for or waits at, the ticks it chose it, came near it and got there (0: not yet). */
   private cover: Vec3 | undefined;
 
   private coverFrom = 0;
 
+  private coverNear = 0;
+
   private coverIn = 0;
 
-  /** The gun it goes to man or mans, by bunker; -1 for none. */
+  /** Within AT_COVER of it and still in sight: it goes straight in (pilot()). */
+  private tuck = false;
+
+  /** Ticks it stays down there at least (BEAT). */
+  private beat = 0;
+
+  /** The gun it goes to man or mans, by its place in gunsOf(); -1 for none. */
   private gunPost = -1;
 
-  /** Its target on the gun, the tick it came in sight, the tick it last saw a foe, the tick it got off. */
-  private gunFoe = -1;
-
-  private gunSince = 0;
+  /** Its lay on the gun (its target there), the tick it last saw a foe, the tick it got off. */
+  private readonly lay = new Lay();
 
   private gunSeen = 0;
 
@@ -93,6 +110,11 @@ export class BotLand extends BotVip {
 
   /** At the bunker's door or inside it on its way to the gun: the gunner's place is a straight walk (gunWay()). */
   private indoors = false;
+
+  /** The tick it last moved in a fight, and the one till which it does not strafe (dodge()). */
+  private moved = 0;
+
+  private freed = 0;
 
   /** The way out of the bunker it is inside, by the door, straight (goalOf(), exitOf()). */
   private leaving: { k: number; way: [Vec3, Vec3, Vec3] } | undefined;
@@ -110,23 +132,25 @@ export class BotLand extends BotVip {
       this.heats[k] = g.heat;
     });
     const p = s.me.state;
-    const lane = aboardAt(a.def, p, a.t);
-    if (lane) {
-      // Carried: its keys are nobody's but its look; a way is planned once it is on its feet.
-      const { from, to } = a.def.barges[lane[0]];
+    const riding = aboardAt(a.def, a.lanes, p, a.t);
+    const on = riding ?? groundedAt(a.def, a.lanes, p, a.t);
+    if (on) {
+      // Carried, it stands where it boarded; grounded, out over the ramp (ashoreYaw()), the mesh
+      // knowing no barge. A way is planned once it is on the sand.
       this.why = 'barge';
       this.goal = undefined;
       this.cover = undefined;
       [this.rallied, this.rallyIn] = [false, 0];
-      this.look = this.aim = toward(from[0], from[2], to[0], to[2]);
-      return { keys: 0, yaw: this.aim, pitch: 0 };
+      const up = s.others.filter(o => !o.state.down).map(o => o.state);
+      this.look = this.aim = ashoreYaw(on.lane, p, riding ? [] : up);
+      return { keys: riding ? 0 : FORWARD | SPRINT, yaw: this.aim, pitch: 0 };
     }
     const k = a.guns.findIndex(g => g.by === s.me.id);
     if (k >= 0) {
       return this.gunning(s, a, k);
     }
     // At the gun it goes to man: a press of USE, released between two.
-    const seat = this.gunPost >= 0 ? a.def.bunkers[this.gunPost]?.gun : undefined;
+    const seat = gunsOf(a.def)[this.gunPost]?.gun;
     if (this.why === 'gun' && seat && a.guns[this.gunPost].by === NOBODY && p.ground) {
       const g = gunSpot(seat);
       if (Math.hypot(p.x - g.x, p.y - g.y, p.z - g.z) < GUN_REACH - 0.2) {
@@ -137,25 +161,23 @@ export class BotLand extends BotVip {
     return undefined;
   }
 
-  /** On gun `k`: the nearest enemy it sees in the arc, aimed at as fast as it turns, FIRE once on him. */
+  /** On gun `k`: the enemy it sees in the arc (gunner.ts Lay), aimed at as fast as it turns, FIRE once on him. */
   private gunning(s: Sight, a: AssaultSight, k: number): Intent {
-    const seat = a.def.bunkers[k].gun;
+    const { gun: seat, of } = gunsOf(a.def)[k];
     const p = s.me.state;
     this.why = 'gun';
     this.gunPost = k;
     this.goal = undefined;
-    const foe = gunTarget(s.world, seat, s.me.team, s.others);
-    if (foe && foe.id !== this.gunFoe) {
-      this.gunSince = this.ticks;
-    }
-    this.gunFoe = foe ? foe.id : -1;
-    this.foe = this.gunFoe;
+    const foe = this.lay.pick(s.world, seat, s.me.team, s.others, this.ticks);
+    this.foe = this.lay.foe;
     if (foe) {
       this.gunSeen = this.ticks;
     }
-    // Its own side's gun once its bunker fell: an attacker with no one to shoot gets off.
+    // A fallen bunker's gun, or a nest's once no attacker is on the beach: with no one to shoot
+    // it gets off.
     if (
-      holderOf(a.attack, a.fallen[k]) === a.attack &&
+      (holderOf(a.attack, a.fallen[of]) === a.attack ||
+        (gunsOf(a.def)[k].nest && !onBeach(a, [s.me, ...s.others]))) &&
       this.ticks - this.gunSeen > GUN_IDLE * TICK_HZ
     ) {
       this.gunOff = this.ticks;
@@ -164,7 +186,7 @@ export class BotLand extends BotVip {
       return { keys: p.held & USE ? 0 : USE, yaw: this.aim, pitch: 0 };
     }
     const [wy, wp] = foe
-      ? aimAt(seat, [foe.state.x, foe.state.y + GUN_CHEST, foe.state.z])
+      ? this.lay.want(seat, foe, this.persona, this.ticks, () => this.rnd())
       : [seat[3], 0];
     const step = this.persona.turn;
     const dy = turn(this.aim, wy);
@@ -175,16 +197,11 @@ export class BotLand extends BotVip {
     );
     [this.aim, this.pitch] = [yaw, pitch];
     this.look = yaw;
-    const shake = this.persona.shake * GUN_SHAKE;
     const fire =
       !!foe &&
-      this.ticks - this.gunSince >= this.persona.react &&
+      this.ticks - this.lay.since >= this.persona.react &&
       Math.abs(turn(yaw, wy)) + Math.abs(wp - pitch) < GUN_ON;
-    return {
-      keys: fire ? FIRE : 0,
-      yaw: norm(yaw + shake * (2 * this.rnd() - 1)),
-      pitch: pitch + shake * (2 * this.rnd() - 1),
-    };
+    return { keys: fire ? FIRE : 0, yaw, pitch };
   }
 
   protected goalOf(s: Sight): Vec3 {
@@ -196,9 +213,10 @@ export class BotLand extends BotVip {
     // Inside a bunker with a goal out of it: out by its door first, straight (plan()), until past
     // it (a bot at the door's edge would else go in and out by turns).
     const p = s.me.state;
-    const going = this.why === 'gun' || this.why === 'breach';
+    const going = this.why === 'gun' || this.why === 'breach' || this.why === 'wire';
     const was = this.leaving;
-    if (was && (going || flat(p.x, p.z, was.way[2][0], was.way[2][2]) < DOOR_AT)) {
+    const from = (v: Vec3) => flat(p.x, p.z, v[0], v[2]);
+    if (was && (going || from(was.way[2]) < DOOR_AT || from(was.way[1]) > LEAVE_FAR)) {
       this.leaving = undefined;
     }
     const k = going ? -1 : (this.leaving?.k ?? insideOf(s.world, a.def, [p.x, p.y, p.z]));
@@ -212,9 +230,18 @@ export class BotLand extends BotVip {
   /** The landing's goal, before the way out of a bunker. */
   private landGoal(s: Sight, a: AssaultSight): Vec3 {
     const p = s.me.state;
-    if (a.shell && underShell(a.shell, p)) {
+    // Caught in the barbed wire (knocked or thrown there: its ways go round): out of it first, until
+    // it is on the mesh again, which starts WIRE_OFF from it: with no way from its edge the bot
+    // walked straight at its goal, back into it.
+    const run = wireAt(s.world, p, this.why === 'wire' ? WIRE_OFF : 0);
+    if (run) {
+      this.why = 'wire';
+      return outOf(s.world, run, p, this.climbs);
+    }
+    const mark = underShell(a.shells, p);
+    if (mark) {
       this.why = 'shell';
-      return fleeShell(s.world, a.shell, p);
+      return fleeShell(s.world, mark, p, a.shells);
     }
     const sq = s.squad ?? landSquad(s.me.team, [{ ...s.me, bot: true }, ...s.others], a);
     const post = sq.posts?.get(s.me.id) ?? s.me.id % Math.max(1, a.def.gullies.length);
@@ -231,8 +258,8 @@ export class BotLand extends BotVip {
   }
 
   /**
-   * The way to bunker `k`'s gun: its door first (BunkerDef.door), then, from the door or inside,
-   * straight to the gunner's place.
+   * The way to gun `k` (gunsOf()): its door first (BunkerDef.door, NestDef.door), then, from the door
+   * or past it (inside the bunker, on the way across the nest), straight to the gunner's place.
    */
   private gunWay(
     w: World,
@@ -240,10 +267,11 @@ export class BotLand extends BotVip {
     p: { x: number; y: number; z: number },
     k: number,
   ): Vec3 {
-    const b = a.def.bunkers[k];
+    const b = gunsOf(a.def)[k];
     const atDoor =
       flat(p.x, p.z, b.door[0], b.door[2]) < DOOR_AT && Math.abs(p.y - b.door[1]) < DOOR_Y;
-    this.indoors = atDoor || insideOf(w, a.def, [p.x, p.y, p.z]) === k;
+    const past = b.nest ? inNest(b, p) : insideOf(w, a.def, [p.x, p.y, p.z]) === k;
+    this.indoors = atDoor || past;
     return this.indoors ? gunAt(b.gun) : b.door;
   }
 
@@ -264,6 +292,10 @@ export class BotLand extends BotVip {
     ) {
       this.spot = holdSpot(s.world, a.def, zone, () => this.rnd(), this.climbs);
       this.spotTill = this.ticks + HOLD_TICKS;
+      // A way there at once: a spot within DRIFT of the last left the bot where it stood.
+      if (p.ground) {
+        this.goal = undefined;
+      }
     }
     return this.spot;
   }
@@ -306,25 +338,36 @@ export class BotLand extends BotVip {
     const p = s.me.state;
     const t = this.ticks;
     const here = this.cover;
-    if (here && flat(p.x, p.z, here[0], here[2]) < AT_COVER) {
-      this.coverIn ||= t;
-      if (this.pinned(a, p) && t - this.coverIn < WAIT_MAX * TICK_HZ) {
+    this.tuck = false;
+    let left = !here || here[0] < p.x - AT_COVER || t - this.coverFrom > REACH_TICKS;
+    if (here && !left && flat(p.x, p.z, here[0], here[2]) < AT_COVER) {
+      this.coverNear ||= t;
+      if (!this.coverIn && !seenBy(s.world, a.def, [p.x, p.y, p.z], this.menace(a))) {
+        this.coverIn = t;
+        this.beat = (BEAT[0] + (BEAT[1] - BEAT[0]) * this.rnd()) * TICK_HZ;
+      }
+      const wait = t - this.coverIn;
+      if (this.coverIn && (wait < this.beat || (this.pinned(a, p) && wait < WAIT_MAX * TICK_HZ))) {
         this.why = 'cover';
         return here;
       }
+      // It has waited, or something keeps it off the spot and in sight: on to the next.
+      this.tuck = !this.coverIn;
+      left = this.coverIn > 0 || t - this.coverNear > COVER_IN * TICK_HZ;
     }
-    const stale =
-      !here || this.coverIn > 0 || here[0] < p.x - AT_COVER || t - this.coverFrom > REACH_TICKS;
-    if (stale) {
-      this.cover = nextCover(coverOf(s.world, a.def, g), p, gully[2]) ?? gully;
-      [this.coverFrom, this.coverIn] = [t, 0];
+    if (left) {
+      const to = nextCover(coverOf(s.world, a.def, g, this.menace(a)), p, gully[2]) ?? gully;
+      // A marked ring on its way: behind its cover it holds until the shell has hit. In the open it
+      // goes on: who stands there is the guns' (landGoal() turns it off a ring it is in).
+      if (here && this.coverIn && underShell(a.shells, { x: to[0], z: to[2] })) {
+        this.why = 'cover';
+        return here;
+      }
+      this.cover = to;
+      this.tuck = false;
+      [this.coverFrom, this.coverNear, this.coverIn] = [t, 0, 0];
     }
     const to = this.cover!;
-    // A marked ring on its way: it holds where it is until the shell has hit.
-    if (a.shell && underShell(a.shell, { x: to[0], z: to[2] })) {
-      this.why = 'shell wait';
-      return [p.x, p.y, p.z];
-    }
     this.why = to === gully ? 'gully' : 'to cover';
     return to;
   }
@@ -347,7 +390,7 @@ export class BotLand extends BotVip {
     const by = (o: { x: number; z: number }) =>
       all.some(([x, , z]) => flat(o.x, o.z, x, z) < RALLY_R);
     const mates = s.others.filter(
-      o => o.team === s.me.team && !o.state.down && !aboardAt(a.def, o.state, a.t),
+      o => o.team === s.me.team && !o.state.down && !aboardAt(a.def, a.lanes, o.state, a.t),
     );
     if (flat(p.x, p.z, at[0], at[2]) < RALLY_R) {
       this.rallyIn ||= this.ticks;
@@ -366,31 +409,41 @@ export class BotLand extends BotVip {
     return at;
   }
 
-  /** A standing bunker's gun fires across `p` (its heat rose within BURST_TICKS, not overheated). */
+  /** The guns it hides from, a bit each (coverOf()): those manned by the defenders; every one when none is yet. */
+  private menace(a: AssaultSight): number {
+    const by = gunsOf(a.def).reduce(
+      (m, { of }, k) => (a.fallen[of] || a.guns[k].by === NOBODY ? m : m | (1 << k)),
+      0,
+    );
+    return by || -1;
+  }
+
+  /** A gun of a standing bunker's fires across `p` (its heat rose within BURST_TICKS, not overheated). */
   private pinned(a: AssaultSight, p: { x: number; y: number; z: number }): boolean {
+    const places = gunsOf(a.def);
     return a.guns.some(
       (gun, k) =>
-        !a.fallen[k] &&
+        !a.fallen[places[k].of] &&
         gun.by !== NOBODY &&
         !gun.hot &&
         this.ticks - (this.fired[k] ?? -Infinity) < BURST_TICKS &&
-        inArc(a.def.bunkers[k].gun, [p.x, p.y + GUN_CHEST, p.z]),
+        inArc(places[k].gun, [p.x, p.y + GUN_CHEST, p.z]),
     );
   }
 
   /**
-   * The fallen bunker whose gun an attacker goes to man: free, its gunner's place within MOUNT_NEAR,
-   * an enemy in its arc, and GUN_REST past since it last got off one; -1 for none.
+   * The gun of a fallen bunker's an attacker goes to man: free, its gunner's place within MOUNT_NEAR,
+   * an enemy in its arc, and GUN_REST past since it last got off one; -1 for none, and for a xeno.
    */
   private mountable(s: Sight, a: AssaultSight): number {
-    if (this.ticks - this.gunOff < GUN_REST * TICK_HZ) {
+    if (s.kit?.xeno || this.ticks - this.gunOff < GUN_REST * TICK_HZ) {
       return -1;
     }
     const p = s.me.state;
-    return a.def.bunkers.findIndex((b, k) => {
+    return gunsOf(a.def).findIndex((b, k) => {
       const g = gunSpot(b.gun);
       return (
-        a.fallen[k] &&
+        a.fallen[b.of] &&
         a.guns[k].by === NOBODY &&
         Math.hypot(p.x - g.x, p.y - g.y, p.z - g.z) < MOUNT_NEAR &&
         !!gunTarget(s.world, b.gun, s.me.team, s.others)
@@ -400,7 +453,8 @@ export class BotLand extends BotVip {
 
   /**
    * Out of a bunker, by the point in line with its door then the door; in, on its way to the gun,
-   * straight from the door: the mesh's ways there go through its walls and over its roof.
+   * straight from the door: the mesh's ways there go through its walls and over its roof. Out of the
+   * barbed wire, straight: the mesh has no floor in it.
    */
   protected plan(w: World, p: PlayerState, goal: Vec3): void {
     super.plan(w, p, goal);
@@ -410,9 +464,38 @@ export class BotLand extends BotVip {
       const [i, d, past] = out.way;
       const near = flat(p.x, p.z, d[0], d[2]) <= flat(i[0], i[2], d[0], d[2]);
       this.steps = (near ? [d, past] : [i, d, past]).map(to => ({ to }));
-    } else if ((this.why === 'gun' || this.why === 'breach') && this.indoors) {
+    } else if (
+      this.why === 'wire' ||
+      ((this.why === 'gun' || this.why === 'breach') && this.indoors)
+    ) {
       this.steps = [{ to: goal }];
     }
+  }
+
+  /** Straight in under its cover over the last metre: a way ends a metre short of its goal. */
+  protected pilot(p: PlayerState): Move {
+    const c = this.cover;
+    return this.tuck && this.why === 'to cover' && c && p.ground
+      ? { keys: FORWARD, yaw: toward(p.x, p.z, c[0], c[2]), free: false, exact: true }
+      : super.pilot(p);
+  }
+
+  /**
+   * Its strafe in a fight, or none for PINNED ticks once it has not moved for as many: with a step down on its
+   * other side it strafed into the trench's side for the whole fight. It keeps to its way then. The landing's
+   * alone: every bot is a BotLand.
+   */
+  protected dodge(w: World, p: PlayerState): number {
+    if (!w.def.assault) {
+      return super.dodge(w, p);
+    }
+    if (p.vx * p.vx + p.vz * p.vz > 1) {
+      this.moved = this.ticks;
+    } else if (this.ticks - this.moved > PINNED) {
+      this.moved = this.ticks;
+      this.freed = this.ticks + PINNED;
+    }
+    return this.ticks < this.freed ? 0 : super.dodge(w, p);
   }
 
   /** Crouched at the cover spot it waits at. */
@@ -421,8 +504,10 @@ export class BotLand extends BotVip {
     return this.why === 'cover' && c && flat(p.x, p.z, c[0], c[2]) < AT_COVER ? CROUCH : 0;
   }
 
-  /** Out of a marked ring, onto a gun and up to the summit with its team, the quickest way. */
+  /** Out of a marked ring or the wire, onto a gun and up to the summit with its team, the quickest way. */
   protected urgent(why = this.why): boolean {
-    return why === 'shell' || why === 'gun' || why === 'storm' || super.urgent(why);
+    return (
+      why === 'shell' || why === 'wire' || why === 'gun' || why === 'storm' || super.urgent(why)
+    );
   }
 }

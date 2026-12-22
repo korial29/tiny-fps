@@ -16,8 +16,12 @@ import { hash } from '../maths/hash';
 import { noise } from '../maths/noise';
 import type { Brush } from '../world';
 import { BUNKERS, CASEMATE, FRAME, GULLIES, GULLY, POST, SEAWALL } from './frame';
+import { onRock } from './cliff';
+import { CLIMBS } from './climb';
 import { FLOORS, gy, trenchX } from './ground';
-import { CP, GUN, HEADLANDS } from './works';
+import { inWire } from './wires';
+import { HEADLANDS } from './heads';
+import { CP, GUN } from './works';
 
 const sm = (t: number) => {
   const c = Math.min(Math.max(t, 0), 1);
@@ -27,7 +31,7 @@ const sm = (t: number) => {
 /**
  * Where trees and ferns may stand: x from `from` (past the seawall's foot) to `to` (short of the
  * rear's wall), z within `edge` of the headlands' walls. Metres kept from a gully's wall (a fern
- * from its floor only, `floor` past it), from the trench's line, from a bunker's middle and along
+ * from its floor only, `floor` past it), from the cliffs' rock and the barbed wire, from the trench's line, from a bunker's middle and along
  * its passage, from the command post's ring, from the legs and from a `keep` point; and the rear's
  * yard (x0, z0, x1, z1), where the defenders spawn and arm, kept bare. A fern also keeps `rim` m
  * off the trench's line and `stand` m off STANDS.
@@ -38,9 +42,11 @@ export const FLORA = {
   edge: 4,
   gully: 1,
   floor: 2,
+  rock: 0.8,
+  wire: 0.8,
   trench: 4,
   bunker: 14,
-  passage: [124, 5],
+  passage: [126, 5],
   post: 5,
   leg: 3.5,
   keep: 4,
@@ -79,6 +85,21 @@ const LEGS: [number, number, number, number][] = [
   ]),
 ];
 
+/**
+ * Where no fern grows on the sand before the cliffs (the user, 2026-12-22: the climbs read at a glance
+ * from the beach): `wide` m either side of the way up to each climb's foot, and of the line from the
+ * middle gap to the south bunker's headland.
+ */
+const VIEWS = {
+  wide: 4.6,
+  lines: [
+    ...CLIMBS.map(({ foot }) => [FLORA.from - 3, foot[2], foot[0], foot[2]]),
+    [FLORA.from - 3, 49, 90, 42],
+    // Past the mouth of that chimney, toward the middle climb.
+    [FLORA.from + 3, 51.5, 79, 52],
+  ],
+};
+
 /** The distance from (x, z) to the segment, and how far along it (0 to 1) its nearest point is. */
 const seg = (x: number, z: number, [ax, az, bx, bz]: number[]): [number, number] => {
   const [dx, dz] = [bx - ax, bz - az];
@@ -92,8 +113,14 @@ export const open = (x: number, z: number, keep: readonly number[][], fern = fal
   if (x < f.from || x > f.to || z < f.edge || z > FRAME.wide - f.edge) {
     return false;
   }
+  if (onRock(x, z, f.rock + m) || inWire(x, z, f.wire + m)) {
+    return false;
+  }
   const wide = fern ? GULLY.half + f.floor : GULLY.half + GULLY.wall + f.gully;
   if (x < GULLY.to + 4 && GULLIES.some(g => Math.abs(z - g) < wide + m)) {
+    return false;
+  }
+  if (fern && VIEWS.lines.some(l => seg(x, z, l)[0] < VIEWS.wide)) {
     return false;
   }
   if (
@@ -383,6 +410,7 @@ const loose = (x: number, z: number, keep: readonly number[][]) =>
   x < FLORA.to &&
   z > 2 &&
   z < FRAME.wide - 2 &&
+  !onRock(x, z, 0.4) &&
   !(x < GULLY.to + 4 && GULLIES.some(g => Math.abs(z - g) < GULLY.half + 1)) &&
   Math.abs(x - trenchX(z)) > 2.5 &&
   BUNKERS.every(([bx, bz]) => Math.hypot(x - bx, z - bz) > 10) &&

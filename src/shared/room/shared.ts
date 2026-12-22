@@ -61,6 +61,8 @@ export interface Player {
   bolt?: number;
   /** At a bunker's gun (room/gun.ts): his inputs left before its next bolt. */
   mg?: number;
+  /** Ticks caught in the landing's barbed wire since he last came up (room/wire.ts). */
+  wire?: number;
   /** At a ship's stick: his inputs left before a missile goes again, and the pod it leaves from. */
   pod?: number;
   side?: number;

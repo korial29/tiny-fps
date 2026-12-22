@@ -1,11 +1,11 @@
 // The landing barges heard (the user, 2026-12-22: "a motor noise and a ramp that opens brutally"),
 // a chunk loaded with the landing's places (play/match.ts): each barge's diesel, looped at its
 // stack while it runs in, spun down as it grounds and revved again as it backs off; its ramp
-// dropped open at its bow. Both from the round's clock, as the barges are drawn (motion.ts): no
-// wire data, no change to the shared carry.
-import { RUN, WAVE } from '../../../shared/assault/data';
+// dropped open at its bow. Both from the round's clock and each
+// lane's times, as the barges are drawn (motion.ts).
+import { OFF } from '../../../shared/assault/hull';
+import type { LaneState } from '../../../shared/assault/lanes';
 import type { WorldDef } from '../../../shared/world';
-import { TICK_HZ } from '../../../shared/constants/core';
 import type { Vec3 } from '../../mesh';
 import type { Audio, Loop } from '../../sfx/audio';
 import { HEARD, RAMP_AT, STACK_AT, THROTTLE } from '../../sfx/barge/data';
@@ -15,18 +15,22 @@ import { barges } from './motion';
 import type { BargePose } from './motion';
 
 export interface BargeSound {
-  /** The round's tick the barges are drawn at (Predictor.landing(); undefined: none) and the eye. */
-  frame(t: number | undefined, eye: Vec3): void;
+  /** The round's tick the barges are drawn at (Predictor.landing(); undefined: none), the eye, and the lanes' times. */
+  frame(t: number | undefined, eye: Vec3, times?: readonly LaneState[]): void;
 }
 
-/** The engine's [volume, speed] `tau` s after its barge's grounding (negative: running in). */
-export const throttle = (tau: number): [number, number] => {
+/**
+ * The engine's [volume, speed] `since` s after its barge's grounding (negative: running in), `out` s
+ * after it backed off: revved THROTTLE.start into the usual OFF aground, so as much before it goes.
+ */
+export const throttle = (since: number, out = since - OFF): [number, number] => {
   const { spin, low, start, rev } = THROTTLE;
-  if (tau < 0 || tau >= start + rev) {
+  const tau = OFF + out;
+  if (since < 0 || tau >= start + rev) {
     return [1, 1];
   }
-  if (tau < spin) {
-    const k = tau / spin;
+  if (since < spin) {
+    const k = since / spin;
     return [(1 - k) ** 2, 1 - (1 - low) * k];
   }
   if (tau < start) {
@@ -60,7 +64,7 @@ export const createBargeSound = (
   const lanes = def.assault?.barges ?? [];
   /** Two engines a lane: the wave's barge and the last wave's on its way off (motion.ts barges()). */
   const engines: Loop[][] = lanes.map(() => [0, 1].map(() => audio.loop(SOUND.BARGE_ENGINE)));
-  /** Each lane's wave whose ramp was heard, and whether its barge was running in last frame. */
+  /** When each lane's barge whose ramp was heard set out, and whether its barge was running in last frame. */
   const slammed: number[] = lanes.map(() => -1);
   const ran: boolean[] = lanes.map(() => false);
   /** Where each engine was last heard: a placed loop is placed from its first set on (Loop.set()). */
@@ -69,21 +73,19 @@ export const createBargeSound = (
   const hush = () => lanes.forEach((_, k) => [0, 1].forEach(i => quiet(k, i)));
 
   return {
-    frame(t, eye) {
+    frame(t, eye, times) {
       if (t === undefined || !(t >= 0)) {
         ran.fill(false);
         hush();
         return;
       }
-      const s = (t % (WAVE * TICK_HZ)) / TICK_HZ;
-      const wave = Math.floor(t / (WAVE * TICK_HZ));
-      const slot: number[] = lanes.map(() => 0);
-      for (const p of barges(lanes, t)) {
-        const i = slot[p.lane]++;
-        // The wave's barge, then the last wave's: seconds since each grounded.
-        const tau = i ? s + WAVE - RUN : s - RUN;
+      const heard = lanes.map(() => [false, false]);
+      for (const p of barges(lanes, t, times)) {
+        // The last barge to set out, then the one before it.
+        const i = p.start < 0 ? 1 : 0;
+        heard[p.lane][i] = true;
         const stack = along(p, -STACK_AT.aft, STACK_AT.up);
-        const [v, r] = throttle(tau);
+        const [v, r] = throttle(p.since, p.out);
         const d = Math.hypot(stack[0] - eye[0], stack[1] - eye[1], stack[2] - eye[2]);
         spots[p.lane][i] = stack;
         engines[p.lane][i].set(v * heardAt(d), r, stack);
@@ -91,14 +93,14 @@ export const createBargeSound = (
           continue;
         }
         // The ramp, once a wave, as its barge grounds in view of the clock: not on joining late.
-        if (ran[p.lane] && !p.running && slammed[p.lane] != wave && tau < 0.5) {
-          slammed[p.lane] = wave;
+        if (ran[p.lane] && !p.running && slammed[p.lane] != p.start && p.since < 0.5) {
+          slammed[p.lane] = p.start;
           audio.play(SOUND.BARGE_RAMP, along(p, RAMP_AT.ahead, RAMP_AT.up));
         }
         ran[p.lane] = p.running;
       }
-      // A lane with no last wave's barge yet (the round's first wave): its second engine silent.
-      slot.forEach((n, k) => n < 2 && quiet(k, 1));
+      // A lane whose barge has gone, or with none before it yet (the round's first wave).
+      heard.forEach((on, k) => on.forEach((h, i) => h || quiet(k, i)));
     },
   };
 };

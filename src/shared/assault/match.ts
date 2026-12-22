@@ -5,9 +5,12 @@ import { TICK_HZ } from '../constants/core';
 import type { AssaultState, PlayerState } from '../types';
 import { inHold } from '.';
 import { FIRST_ATTACK, HOLD, NONE, ROUND, ROUNDS, TAKE } from './data';
-import { coldGun } from './gun';
+import { coldGun, gunsOf } from './gun';
+import { freshLane } from './lanes';
+import type { LaneState } from './lanes';
 import { WARN_TICKS } from './shells';
 import type { GunHeat } from './gun';
+import type { Draws } from './rear';
 import type { Shell } from './shells';
 import type { AssaultDef, HoldZone } from './types';
 
@@ -35,8 +38,13 @@ export class Assault {
   public held: number[];
   /** Each bunker fell this round: it stays fallen to the round's end. */
   public fallen: boolean[];
-  /** Each bunker's gun: its gunner and heat (assault/gun.ts, room/gun.ts). */
+  /** Each gun of gunsOf(), the bunkers' then the nests': its gunner and heat (assault/gun.ts, room/gun.ts). */
   public guns: GunHeat[];
+  /** Each lane's times (assault/lanes.ts, room/barges.ts), on the wire. */
+  public lanes: LaneState[];
+  /** The riders each lane's barge waits for, by id; and whether a wave is owed the next lane freed. */
+  public crews: Set<number>[];
+  public owed = false;
   /** The summit's ticks held by the attackers alone this round, once unlocked. */
   public summit = 0;
   /** Each round's ticks to the summit taken, NONE when it was not. */
@@ -51,13 +59,15 @@ export class Assault {
   public rest = new Map<number, number>();
   /** The room's bodies: the ids placed this round (boarded or sent to the rear); the others just came in. */
   public seen = new Set<number>();
-  /** The match's seed, which draws the shells (Rules.seed, 0 without one). */
+  /** The room's bodies: each defender's draws of a seat of the rear, by id (rear.ts), kept from match to match. */
+  public readonly seats = new Map<number, Draws>();
+  /** The match's seed, which draws the shells and the rear's seats (Rules.seed, 0 without one). */
   public readonly seed: number;
   /** The matches played since the room began: each match's shells are its own. */
   public game = 0;
-  /** The next shell (room/shells.ts): drawn as the last one hits, on the wire once announced. */
-  public shell?: Shell;
-  /** The shells drawn this round, and the round's tick the last one hit (0 before the first). */
+  /** The shells coming, in the order of their hits (room/shells.ts): on the wire once announced. */
+  public shells: Shell[] = [];
+  /** The shells drawn this round, and the round's tick the last one drawn hits (0 before the first). */
   public shots = 0;
   public last = 0;
 
@@ -68,7 +78,9 @@ export class Assault {
     this.seed = seed;
     this.held = def.bunkers.map(() => 0);
     this.fallen = def.bunkers.map(() => false);
-    this.guns = def.bunkers.map(coldGun);
+    this.guns = gunsOf(def).map(coldGun);
+    this.lanes = def.barges.map(freshLane);
+    this.crews = def.barges.map(() => new Set());
   }
 
   /** The summit is locked: every bunker holds. */
@@ -134,12 +146,15 @@ export class Assault {
   private clear(): void {
     this.held.fill(0);
     this.fallen.fill(false);
-    this.guns = this.def.bunkers.map(coldGun);
+    this.guns = gunsOf(this.def).map(coldGun);
+    this.lanes = this.def.barges.map(freshLane);
+    this.crews = this.def.barges.map(() => new Set());
+    this.owed = false;
     this.summit = 0;
     this.aboard.clear();
     this.rest.clear();
     this.seen.clear();
-    [this.shell, this.shots, this.last] = [undefined, 0, 0];
+    [this.shells, this.shots, this.last] = [[], 0, 0];
   }
 
   /** The team that attacked round `k` (0 the first). */
@@ -182,25 +197,26 @@ export class Assault {
     return Math.ceil((ROUND * TICK_HZ - Math.max(0, this.t)) / TICK_HZ);
   }
 
-  /** The landing as Snapshot.assault tells it: the next shell only once announced (WARN_TICKS). */
+  /** The shells announced: their hit WARN_TICKS away or less. */
+  public announced(): Shell[] {
+    return this.shells.filter(s => this.t >= s.hit - WARN_TICKS);
+  }
+
+  /** The landing as Snapshot.assault tells it: the shells only once announced. */
   public wire(): AssaultState {
-    const shell = this.shell && this.t >= this.shell.hit - WARN_TICKS ? this.shell : undefined;
     return {
       round: this.round,
       attack: this.attack,
       t: Math.max(0, this.t),
-      bunkers: this.held.map((held, k) => ({
-        held,
-        fallen: this.fallen[k],
-        gunner: this.guns[k].by,
-        heat: this.guns[k].heat,
-        hot: this.guns[k].hot,
-      })),
+      bunkers: this.held.map((held, k) => ({ held, fallen: this.fallen[k] })),
+      guns: this.guns.map(({ by, heat, hot }) => ({ gunner: by, heat, hot })),
+      lanes: this.lanes.map(l => ({ ...l })),
+      owed: this.owed,
       locked: this.locked(),
       summit: this.summit,
       first: this.round > 1 ? this.took[0] : NONE,
       firstFell: this.fell[0],
-      ...(shell ? { shell: { ...shell } } : {}),
+      shells: this.announced().map(s => ({ ...s })),
     };
   }
 

@@ -9,9 +9,12 @@ import { TEX } from '../types';
 import { box, ghost } from '../beach/boxes';
 import { noise } from '../maths/noise';
 import type { Brush } from '../world';
+import { CLIFFS } from './climb';
 import { BAG, bagBoxes } from './cover';
 import { BUNKERS, CASEMATE, FRAME, POST, SEAWALL, TRENCH } from './frame';
-import { FLOORS, gy, headRise, LIP, trenchX } from './ground';
+import { HEAD_WALLS } from './heads';
+import { SCREE } from './scree';
+import { FLOORS, gy, LIP, trenchX } from './ground';
 
 // ---------------------------------------------------------------------------------------------
 // The seawall.
@@ -54,6 +57,14 @@ const SEAWALL_BOXES: Brush[] = WALL_RUNS.flatMap(([z0, z1]) => {
 export const GUN = { up: 1.4, back: 0 };
 
 /**
+ * Metres along x and z of the pieces a casemate's walls and roof are made of where the berm is heaped
+ * on them. The bots' mesh takes a box no higher than the highest ground under it for ground: whole, the
+ * walls and the roof left a floor inside the concrete, and a bot on the roof walked for ever at
+ * a door it saw through it (2026-12-22).
+ */
+const TILE = 1;
+
+/**
  * One casemate's boxes, at (bx, bz) on its floor `f` (CASEMATE's frame): the front's lower wall
  * and its bulge, the slit's cheeks, the lip over the slit, the side walls, the back wall either
  * side of the door and its lintel, the roof and its visor.
@@ -66,24 +77,36 @@ export const casemate = (bx: number, bz: number, f: number): Brush[] => {
   const low = f - 0.6;
   const b = (a: number, c: number, d: number, e: number, g: number, h: number) =>
     ghost(box(a, c, bz + d, e, g, bz + h, TEX.CONCRETE));
+  const tiles = (a: number, e: number, d: number, h: number) => {
+    const [n, m] = [Math.ceil((e - a) / TILE), Math.ceil((h - d) / TILE)];
+    return Array.from({ length: n * m }, (_, i) => {
+      const [u, v] = [i % n, Math.floor(i / n)];
+      const [px, pz] = [(e - a) / n, (h - d) / m];
+      return b(a + u * px, low, d + v * pz, a + (u + 1) * px, f + ceil + roof, d + (v + 1) * pz);
+    });
+  };
   return [
     // The front under the slit, and the low apron of its round bulge.
     b(ox0, low, -oz, x0, f + sill, oz),
+    // The slit lets bolts and sight through, no body in or out: a bound (Brush.sheer) as low as the
+    // sill to a shot, endless to a body. Since it was cut down (2026-12-22) a man fitted through.
+    { ...b(ox0, low, -slitHalf, ox0 + 0.2, f + sill, slitHalf), sheer: true, slick: true },
     b(ox0 - bulge, low, -hz * 0.6, ox0, f + apron, hz * 0.6),
     // Either side of the slit, and the lip over it.
     b(ox0, low, -oz, x0, f + ceil, -slitHalf),
     b(ox0, low, slitHalf, x0, f + ceil, oz),
     b(ox0, f + sill + slit, -slitHalf, x0, f + ceil, slitHalf),
-    // The side walls.
-    b(x0, low, -oz, x1, f + ceil, -hz),
-    b(x0, low, hz, x1, f + ceil, oz),
-    // The back wall, its door and the lintel.
-    b(x1, low, -oz, ox1, f + ceil, -door / 2),
-    b(x1, low, door / 2, ox1, f + ceil, oz),
-    b(x1, f + doorH, -door / 2, ox1, f + ceil, door / 2),
+    // The side walls and the back one either side of its door, up to the roof's top.
+    ...tiles(x0, x1, -oz, -hz),
+    ...tiles(x0, x1, hz, oz),
+    ...tiles(x1, ox1, -oz, -door / 2),
+    ...tiles(x1, ox1, door / 2, oz),
+    // The door's lintel.
+    b(x1, f + doorH, -door / 2, ox1, f + ceil + roof, door / 2),
     // The roof, its brow out over the front.
     b(ox0 - visor, f + ceil + roof - CASEMATE.brow, -oz, ox0, f + ceil + roof, oz),
-    b(ox0, f + ceil, -oz, ox1, f + ceil + roof, oz),
+    b(ox0, f + ceil, -oz, x0, f + ceil + roof, oz),
+    b(x0, f + ceil, -hz, x1, f + ceil + roof, hz),
   ];
 };
 
@@ -135,8 +158,9 @@ const CASEMATES: Brush[] = BUNKERS.flatMap(([bx, bz], k) => [
 export const PARAPET_RUNS: [number, number][] = [
   [TRENCH.from + 1, 9],
   [31, 33.5],
-  [38.5, 49],
-  [71, 81.5],
+  // Short of the bunkers' wire, the way round it 2 m wide (2026-12-22).
+  [38.5, 43],
+  [77, 81.5],
   [86.5, 89],
   [111, TRENCH.to - 1],
 ];
@@ -215,29 +239,6 @@ const RING: Brush[] = RING_RUNS.flatMap(r => bagBoxes(r, BAG.courses * BAG.cours
 // ---------------------------------------------------------------------------------------------
 // The bounds.
 
-/**
- * The headlands' rocks, x, z, radius, height and seed (blockOf()'s form): a mass of granite past
- * each end of the beach, out into the sea and up the hill, a row of boulders at the wall and a row
- * of crags behind it, low by the beach (10 to 12 m over the sand) and rising only behind the
- * hill's foot (headRise(), the main session, 2026-12-19: the green hill dominates the sea view). Drawn only: the walls in them (BOUNDS)
- * close the beach, a rock's face standing about on them (massed() boxes on this slope ran to
- * hundreds a rock).
- */
-export const HEADLANDS: number[][] = [-1, 1].flatMap((side, e) => {
-  const z = (d: number) => (side < 0 ? -d : FRAME.wide + d);
-  const rise = (x: number) => headRise(x);
-  const front = Array.from({ length: 16 }, (_, k) => {
-    const x = -12 + k * 12 + (k % 2) * 3;
-    const r = 6 + ((k * 5) % 4);
-    return [x, z(6 + (k % 3)), r, 4 + (k % 3) + 6 * rise(x), 501 + e * 28 + k];
-  });
-  const back = Array.from({ length: 12 }, (_, k) => {
-    const x = -6 + k * 16;
-    return [x, z(16), 10 + ((k * 3) % 4), 5 + (k % 3) + 10 * rise(x), 517 + e * 28 + k];
-  });
-  return [...front, ...back];
-});
-
 /** A wall nobody passes (Brush.sheer): the beach's ends in the headlands and the rear behind the crest. */
 const sheer = (x0: number, z0: number, x1: number, z1: number): Brush => ({
   ...ghost(box(x0, -20, z0, x1, 60, z1, STONE)),
@@ -245,14 +246,15 @@ const sheer = (x0: number, z0: number, x1: number, z1: number): Brush => ({
   sheer: true,
 });
 const BOUNDS: Brush[] = [
-  sheer(-130, -4, FRAME.rear + 4, -2),
-  sheer(-130, FRAME.wide + 2, FRAME.rear + 4, FRAME.wide + 4),
+  ...HEAD_WALLS.map(([x0, z0, x1, z1]) => sheer(x0, z0, x1, z1)),
   sheer(FRAME.rear, -4, FRAME.rear + 2, FRAME.wide + 4),
 ];
 
 /** Every box of the works. */
 export const WORKS: Brush[] = [
   ...SEAWALL_BOXES,
+  ...CLIFFS,
+  ...SCREE,
   ...CASEMATES,
   ...PARAPET,
   ...TOWER,

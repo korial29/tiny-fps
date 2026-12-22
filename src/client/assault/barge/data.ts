@@ -4,16 +4,16 @@
 // carry (shared/assault bargeSpot()) puts BargeLane's point, so a slot `back` metres behind the bow
 // stands at z = back. Metres, radians, seconds.
 
-import { DECK } from '../deck';
+import { DECK, OFF, RAMP_AT, STERN } from '../../../shared/assault/hull';
 
 /** The hull: an 11.5 by 4 m hard-chine hull with flared sides, its bow open for the ramp. */
 export const HULL = {
   /** Where the hull starts behind the bow (the ramp's hinge) and the transom. */
   bow: DECK.bow,
-  stern: 11.5,
+  stern: DECK.stern,
   /** The well's end: the raised stern deck from here aft, `raised` over the well deck. */
   well: DECK.well,
-  raised: 0.55,
+  raised: DECK.raised,
   /** The bevel of the stern deck's front edge, its length along z. */
   step: 0.16,
   /**
@@ -36,8 +36,8 @@ export const HULL = {
   inner: DECK.inner,
   fillet: 0.06,
   /** The sheer: the sides rise this much toward the bow, eased over `sheerLen` m (no flat-topped box). */
-  sheer: 0.24,
-  sheerLen: 5,
+  sheer: DECK.sheer,
+  sheerLen: DECK.sheerLen,
   /** The forefoot: the bottom rises this much at the bow, eased over `rise` metres. */
   lift: 0.45,
   rise: 2.8,
@@ -48,7 +48,7 @@ export const HULL = {
 };
 
 /** The rail at the top of each side: half-high, half-wide, x of its middle. */
-export const GUNWALE = { up: 0.055, out: 0.1, x: 1.92, y: 1.47 };
+export const GUNWALE = { up: 0.055, out: 0.1, x: 1.92, y: DECK.rail };
 /** The rub strake along each side: its height, half-sizes, how far it stands off the plating. */
 export const STRAKE = { y: 0.42, up: 0.07, out: 0.06, off: 0.04 };
 /** The vertical stiffeners outside, every `every` m from `from`: half-sizes along the hull and out. */
@@ -69,13 +69,13 @@ export const DECK_RIBS = { from: 0.7, to: 8.3, every: 0.42, along: 0.03, up: 0.0
 /** The bow ramp, in its own frame: x across, y along it from the hinge, -z its outer face. */
 export const RAMP = {
   /** The hinge, in the barge's frame. */
-  hinge: [0, 0.02, 0.27] as [number, number, number],
-  long: 1.72,
-  half: 1.71,
+  hinge: [0, RAMP_AT.up, RAMP_AT.back] as [number, number, number],
+  long: RAMP_AT.long,
+  half: RAMP_AT.half,
   thick: 0.09,
   /** Raised, it leans this far forward of upright; lowered, this far under level (the brief: about 25°, here as the beach's slope lets it lie on the sand). */
   lean: 0.05,
-  down: -0.33,
+  down: -RAMP_AT.down,
   /** The outer face's ribs across it, their heights along y. */
   ribs: [0.22, 0.52, 0.82, 1.12, 1.42],
   /** The inner face's cleats, every `cleat` m: what a runner's boots grip, lowered. */
@@ -92,22 +92,22 @@ export const WINCH = { x: 1.25, y: 1.1, z: 8.62, r: 0.13, cable: 0.018 };
 
 /** The armoured helm on the stern deck: its foot and roof half-sizes and height, the slits. */
 export const HELM = {
-  z: 9.85,
-  x: -0.25,
-  foot: [0.8, 0.78],
+  z: STERN[0][1],
+  x: STERN[0][0],
+  foot: [STERN[0][2], STERN[0][3]],
   roof: [0.6, 0.48],
   /** How far the roof sits aft of the foot's middle: the front slants. */
   aft: 0.16,
-  high: 1.5,
+  high: STERN[0][4],
   slit: { y: 1.2, half: [0.42, 0.028], side: 0.3 },
 };
 
 /** The two laser turrets in their round tubs at the stern's corners. */
 export const TURRET = {
-  x: 1.32,
-  z: 10.65,
-  tub: 0.5,
-  tall: 0.78,
+  x: STERN[2][0],
+  z: STERN[2][1],
+  tub: STERN[2][2],
+  tall: STERN[2][4],
   dome: 0.32,
   barrel: 0.95,
   /** How far each gun swings, side to side, and how slowly (s a sweep). */
@@ -156,7 +156,7 @@ export const RAISE = [2.4, 3.2];
  */
 export const PIVOT = 3.3;
 export const AWAY: [number, number, number, number, number, number][] = [
-  [3.4, -3.3, 0, 0, 0, 0],
+  [OFF, -3.3, 0, 0, 0, 0],
   [5.6, -9.5, -3.5, 1.35, 0, 0],
   [7.3, -14, 3, 2.35, -3.2, 3.4],
   [8.3, -19.5, 7.6, Math.PI, -9.5, 1.2],

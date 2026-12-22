@@ -8,8 +8,8 @@ const html = readFileSync(join(demo, 'index.html'), 'utf8');
 const cards = [...html.matchAll(/src="(\.\/maps\/[^"]+)"/g)].map(m => m[1]);
 
 describe('map selection cards', () => {
-  it('lists the four maps', () => {
-    expect(cards).toHaveLength(4);
+  it('lists the four maps and the landing', () => {
+    expect(cards).toHaveLength(5);
   });
   it.each(cards)('%s is a PNG on disk (pixel art, no JPEG blur)', src => {
     expect(src.endsWith('.png')).toBe(true);

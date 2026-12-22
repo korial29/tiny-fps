@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { IDLE } from '../../../../test/teams';
 import { RULES } from '../../../shared/constants/core';
-import { FLAG, NOBODY } from '../../../shared/types';
+import { FLAG } from '../../../shared/types';
 import { createHud } from '../create';
 import type { Hud } from '../types';
 import { SCOREBAR_CSS } from './css';
@@ -247,13 +247,17 @@ describe('the landing’s score bar', () => {
     attack: 0,
     t: 600,
     bunkers: [
-      { held: 6 * TICK_HZ, fallen: false, gunner: NOBODY, heat: 0, hot: false },
-      { held: TAKE * TICK_HZ, fallen: true, gunner: NOBODY, heat: 0, hot: false },
+      { held: 6 * TICK_HZ, fallen: false },
+      { held: TAKE * TICK_HZ, fallen: true },
     ],
+    guns: [],
+    lanes: [],
+    shells: [],
     locked: false,
     summit: 5 * TICK_HZ,
     first: NONE,
     firstFell: 1,
+    owed: false,
     ...over,
   });
 
@@ -262,7 +266,7 @@ describe('the landing’s score bar', () => {
     const nav = screen.querySelector('nav')!;
     expect([...nav.querySelectorAll('span')].map(s => s.textContent)).toEqual([
       'ROUND 1 · RED LANDS',
-      'SUMMIT 25%',
+      'SUMMIT 50%',
     ]);
     expect([...nav.querySelectorAll('small')].map(s => s.textContent)).toEqual([
       'BUNKER 1 40%',

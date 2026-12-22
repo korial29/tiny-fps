@@ -65,7 +65,10 @@ describe('the landing barges', () => {
 
   it('hands the barge backing off over to the next wave but one with no jump', () => {
     const t = 2 * WAVE_TICKS;
-    const before = barges(LANES, t - 1e-3).filter(p => !p.running && p.at[0] < 0);
+    // The one far out: the other lies at its grounding.
+    const before = barges(LANES, t - 1e-3).filter(
+      p => !p.running && p.at[0] < LANES[p.lane].to[0] - 20,
+    );
     const after = barges(LANES, t).filter(p => p.running);
     LANES.forEach((_, k) => {
       const [a, b] = [before.find(p => p.lane === k)!, after.find(p => p.lane === k)!];
@@ -84,6 +87,38 @@ describe('the landing barges', () => {
         }
       }
     }
+  });
+
+  it('keeps a barge held late clear of the next on its lane, and of those of the other lanes', () => {
+    const none = { start: Infinity, off: 0, was: 0 };
+    const clash: number[][] = [];
+    // The barge on lane 1 backs off at tick `off`; another sets out on lane k `after` ticks later.
+    const off = 3000;
+    for (let k = 0; k < LANES.length; k++) {
+      for (let after = k === 1 ? 0 : -900; after <= 600; after += 20) {
+        const times = LANES.map(() => ({ ...none }));
+        times[1] = { start: 600, off, was: 0 };
+        times[k] = { start: off + after, off: 0, was: k === 1 ? off : 0 };
+        for (let t = off; t < off + 700; t += 10) {
+          const all = barges(LANES, t, times);
+          if (all.length > 1 && overlap(footprint(all[0], 0), footprint(all[1], 0))) {
+            clash.push([k, after, t - off]);
+          }
+        }
+      }
+    }
+    expect(clash).toEqual([]);
+  });
+
+  it('keeps a held barge aground with its ramp down, and raises it as it goes', () => {
+    const at = (t: number, off: number) =>
+      barges(LANES, t, [{ start: 0, off, was: 0 }]).find(p => p.lane === 0);
+    const held = at(1400, 0)!;
+    expect(held.at[0]).toBeCloseTo(at(RUN_TICKS + 120, 0)!.at[0], 5);
+    expect(held.ramp).toBeCloseTo(at(RUN_TICKS + 120, 0)!.ramp, 5);
+    expect(at(1488, 1500)!.ramp).not.toBeCloseTo(held.ramp, 1);
+    expect(at(1500 + 300, 1500)!.at[0]).toBeLessThan(held.at[0] - 5);
+    expect(at(1500 + 700, 1500)).toBeUndefined();
   });
 
   it('builds fewer vertices far than near', () => {

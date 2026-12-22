@@ -1,21 +1,20 @@
 // The ride on a landing barge's deck (gait/deck.ts, the user, 2026-12-21: the soldiers stand still
 // in the barge, braced, a little sway with the boat): metres, radians and seconds.
 
-import { DECK } from '../../assault/deck';
+import { DECK } from '../../../shared/assault/hull';
 
 /**
  * Where a rider stands: the barge's well deck from its bow, metres back along the heading (the
- * ramp's hinge to the stern deck's step, assault/deck.ts DECK.bow and .well), half its width
+ * ramp's hinge to the stern deck's step, shared/assault/hull.ts DECK.bow and .well), half its width
  * across (DECK.inner[1]) and how far off the deck's height, each with a little room for the drawn
- * state, a tick off the clock at most (13 m/s: 0.22 m). `grace`: ticks after the grounding the deck
- * still counts, as the drawn state eases him to his slot's last spot.
+ * state, a tick off the clock at most (13 m/s: 0.22 m); `jump`: how high over it a jump still rides it.
  */
 export const WELL = {
   bow: DECK.bow - 0.3,
   stern: DECK.well + 0.25,
   half: DECK.inner[1] + 0.14,
   up: 0.6,
-  grace: 30,
+  jump: 3,
 };
 
 export const RIDE = {

@@ -1,10 +1,14 @@
-// A runner a landing barge carries (mode 'assault', shared/assault carry()) stands on its deck: the
-// carry gives him the barge's speed, which the stride read as a run (the user, 2026-12-21: "les
-// soldats courent dans le bateau, il doivent rester statique"). The client knows he rides by where
-// he stands: on the well deck of a barge running in at the landing's clock (the same carry that
-// draws it, assault/barge/motion.ts), and moving as it does. His moves are then read against the
-// deck, and what the gait keeps in the world rides with it. No DOM.
-import { RUN_TICKS, bargeSpot, phaseOf } from '../../shared/assault';
+// A runner on a landing barge running in (mode 'assault', shared/assault/barge.ts) moves with its
+// deck: his speed in the world is the barge's and his own, which the stride read as a run (the user,
+// 2026-12-21: "les soldats courent dans le bateau, il doivent rester statique"). The client knows he
+// rides by where he is: over the well deck of a barge running in at the landing's clock, the one it
+// is drawn at (assault/barge/motion.ts). His moves are then read against the deck: still, he stands
+// braced on it; he walks and jumps on it as on any floor (the user, 2026-12-22). What the gait keeps
+// in the world rides with it. No DOM.
+import { RUN_TICKS, bargeOff, bargeSpeed } from '../../shared/assault';
+import { shoreWorld } from '../../shared/assault/barge';
+import { runOf, usualLanes } from '../../shared/assault/lanes';
+import type { LaneState } from '../../shared/assault/lanes';
 import type { BargeLane } from '../../shared/assault/types';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
@@ -13,101 +17,93 @@ import type { Vec3 } from '../mesh';
 import { WELL } from './data/deck';
 import type { State } from './state';
 
+/** The deck under a rider: its barge's lane, the round's tick it set out, the ticks into its run he was drawn at, and its velocity. */
+export interface Deck {
+  lane: BargeLane;
+  start: number;
+  ticks: number;
+  v: Vec3;
+}
+
 /** The landing's round tick the barges are drawn at this frame (CtfScene.landing); none off the landing. */
 let clock: number | undefined;
+/** The lanes' times with it (assault/lanes.ts); none: the usual waves. */
+let times: readonly LaneState[] | undefined;
 
 /** Sets the landing's clock for the frame's runners (play/frame/scene.ts, render/fill.ts, pose-report). */
-export const setLanding = (t: number | undefined): void => {
-  clock = t;
+export const setLanding = (t: number | undefined, lanes?: readonly LaneState[]): void => {
+  [clock, times] = [t, lanes];
 };
 
-/** The deck's velocity under `p` when a running barge carries him; undefined on his own feet. */
+/** The deck that carries `p`, standing on it or in a jump over it; undefined on his own feet. */
 export const deckOf = (
   world: Pick<World, 'def'> | undefined,
-  p: Pick<PlayerState, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 'mode' | 'down'>,
-  last?: Vec3,
+  p: Pick<PlayerState, 'x' | 'y' | 'z' | 'mode' | 'down'>,
   t = clock,
-): Vec3 | undefined => {
+): Deck | undefined => {
   const lanes = world?.def.assault?.barges;
-  if (!lanes || t === undefined || !(t >= 0) || p.mode !== MODE.GROUND || p.down) {
+  if (!lanes || t === undefined || !(t >= 0) || p.mode === MODE.SWIM || p.down) {
     return undefined;
   }
-  const ticks = phaseOf(t);
-  if (ticks > RUN_TICKS + WELL.grace) {
-    return undefined;
-  }
-  for (const lane of lanes) {
-    const v = laneSpeed(lane);
-    if (!onWell(lane, Math.min(ticks, RUN_TICKS), p)) {
-      continue;
+  const states = times ?? usualLanes(lanes.length, t);
+  for (const [k, lane] of lanes.entries()) {
+    const ticks = runOf(states[k], t);
+    if (ticks !== undefined && ticks < RUN_TICKS && overWell(lane, ticks, p)) {
+      const [vx, vz] = bargeSpeed(lane, ticks);
+      return { lane, start: states[k].start, ticks, v: [vx, 0, vz] };
     }
-    // On the deck and carried: the lane's speed to the float32 (shared/assault bargeSpot()), or,
-    // as the drawn state eases from the last moving tick to the grounding (predict.ts lerp()), less
-    // of it along the same line: the deck's, slowing. Naught, or another way, is his own step.
-    if (p.vx === v[0] && p.vy === v[1] && p.vz === v[2]) {
-      return v;
-    }
-    return last && slowing(p, v) ? [p.vx, p.vy, p.vz] : undefined;
   }
   return undefined;
 };
 
-/** A lane's carry velocity (bargeSpot()'s while it runs), made once a lane. */
-const speeds = new WeakMap<BargeLane, Vec3>();
-const laneSpeed = (lane: BargeLane): Vec3 => {
-  let v = speeds.get(lane);
-  if (!v) {
-    const at = bargeSpot(lane, 0, 0);
-    v = [at.vx, at.vy, at.vz];
-    speeds.set(lane, v);
-  }
-  return v;
-};
-
-/** Whether `p` stands on the well deck of the barge on `lane`, `ticks` into its run. */
-const onWell = (lane: BargeLane, ticks: number, p: Pick<PlayerState, 'x' | 'y' | 'z'>): boolean => {
-  const [from, to] = [lane.from, lane.to];
-  const u = ticks / RUN_TICKS;
+/** Whether `p` is on or over the well deck of the barge on `lane`, `ticks` into its run. */
+const overWell = (
+  lane: BargeLane,
+  ticks: number,
+  p: Pick<PlayerState, 'x' | 'y' | 'z'>,
+): boolean => {
+  const { from, to } = lane;
   const [dx, dz] = [to[0] - from[0], to[2] - from[2]];
   const d = Math.hypot(dx, dz) || 1;
   const [hx, hz] = [dx / d, dz / d];
+  const [offX, offZ] = bargeOff(lane, ticks);
   // From the bow, back along the heading and across to its right (-hz, hx).
-  const [ox, oz] = [p.x - (from[0] + dx * u), p.z - (from[2] + dz * u)];
+  const [ox, oz] = [p.x - to[0] - offX, p.z - to[2] - offZ];
   const back = -(ox * hx + oz * hz);
   const across = -ox * hz + oz * hx;
-  const y = from[1] + (to[1] - from[1]) * u;
+  const up = p.y - to[1];
   return (
     back >= WELL.bow &&
     back <= WELL.stern &&
     Math.abs(across) <= WELL.half &&
-    Math.abs(p.y - y) <= WELL.up
+    up >= -WELL.up &&
+    up <= WELL.jump
   );
 };
 
-/** Whether `p`'s speed is `v`'s along its line, less of it but not none (float32's slack). */
-const slowing = (p: Pick<PlayerState, 'vx' | 'vy' | 'vz'>, v: Vec3): boolean => {
-  const vv = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-  const k = (p.vx * v[0] + p.vy * v[1] + p.vz * v[2]) / vv;
-  const off = Math.hypot(p.vx - k * v[0], p.vy - k * v[1], p.vz - k * v[2]);
-  return k > 1e-3 && k <= 1 + 1e-6 && off <= 1e-4 * Math.sqrt(vv);
-};
+/** `p` as he moves against the deck `on` under him. A copy; `p` itself without a deck. */
+export const onDeck = (p: PlayerState, on: Deck | undefined): PlayerState =>
+  on ? { ...p, vx: p.vx - on.v[0], vy: p.vy - on.v[1], vz: p.vz - on.v[2] } : p;
 
-/** `p` as he moves against the deck `v` under him: standing on it, still. A copy; `p` itself without a deck. */
-export const onDeck = (p: PlayerState, v: Vec3 | undefined): PlayerState =>
-  v ? { ...p, vx: p.vx - v[0], vy: p.vy - v[1], vz: p.vz - v[2] } : p;
+/** The map with the grounded barges' decks and ramps in it, for the feet of who walks off them. */
+export const underfoot = (w: World): World => shoreWorld(w, times, clock);
 
 /**
- * The deck carried the body from `me.q` to `p` since the last frame: what the gait keeps in the
- * world (the last state, the feet where they stand and where they left) goes along, so that the
- * feet stay planted on the deck and no step is taken to catch the body up.
+ * The deck he was on at the last update has gone on since, to the landing's clock or to its
+ * grounding: what the gait keeps in the world (the last state, the feet where they stand and where
+ * they left, the edge he hangs from) goes along, so that the feet stay planted on the deck and he
+ * steps for his own way alone.
  */
-export const rideDeck = (me: State, p: Pick<PlayerState, 'x' | 'y' | 'z'>): void => {
-  const [dx, dy, dz] = [p.x - me.q.x, p.y - me.q.y, p.z - me.q.z];
+export const rideDeck = (me: State, was: Deck): void => {
+  const now = clock === undefined ? RUN_TICKS : clock - was.start;
+  const [ax, az] = bargeOff(was.lane, was.ticks);
+  const [bx, bz] = bargeOff(was.lane, now);
+  const [dx, dz] = [bx - ax, bz - az];
   me.q.x += dx;
-  me.q.y += dy;
   me.q.z += dz;
+  me.lip[0] += dx;
+  me.lip[1] += dz;
   for (const f of me.feet) {
-    [f.x, f.y, f.z, f.px, f.pz] = [f.x + dx, f.y + dy, f.z + dz, f.px + dx, f.pz + dz];
-    [f.gy, f.ly, f.tg] = [f.gy + dy, f.ly + dy, f.tg + dy];
+    [f.x, f.z, f.px, f.pz] = [f.x + dx, f.z + dz, f.px + dx, f.pz + dz];
   }
 };

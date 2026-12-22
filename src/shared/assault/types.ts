@@ -31,10 +31,36 @@ export interface BunkerDef {
    */
   door: Vec3;
   /**
-   * The attackers' forward spawn once the bunker fell: seats inside it and behind it, facing up the
-   * hill, where the dead come back at each wave in place of the barges (room/assault.ts).
+   * Seats inside the bunker and behind it, facing up the hill. The attackers' forward spawn once it
+   * fell, until 2026-12-22: no rule reads them now, every wave comes by barge.
    */
   forward: Seat[];
+}
+
+/**
+ * One run of barbed wire (the user, 2026-12-22: "barbed wire, so that the attackers do not get into
+ * the bunker too easily"): a straight strip on the ground from `a` to `b` (each a point on the
+ * ground), `half` m either side of that line and `high` m over the ground between them. No box: a
+ * body goes into it, held back and cut (WIRE_* in data.ts), and the bots walk round it.
+ */
+export interface WireRun {
+  a: Vec3;
+  b: Vec3;
+  half: number;
+  high: number;
+}
+
+/**
+ * One more machine gun out of the casemates (the user, 2026-12-22: "add 2 machine guns"): an open
+ * nest on the clifftop. It goes with bunker `of` (its index): its defenders' while that bunker
+ * holds, the attackers' once it fell.
+ */
+export interface NestDef {
+  of: number;
+  /** The gunner's seat, as BunkerDef.gun. */
+  gun: Seat;
+  /** The way in to the gun, on the ground: a point from which the gunner's place is a straight walk, as BunkerDef.door. */
+  door: Vec3;
 }
 
 /** The landing's places. */
@@ -52,4 +78,14 @@ export interface AssaultDef {
   gullies: Vec3[];
   /** The band the shells fall in, x0, z0, x1, z1: the beach and the slope's foot. */
   shells: [x0: number, z0: number, x1: number, z1: number];
+  /**
+   * The hollows of the ground a runner shelters in, x, z and radius: the shell holes in the sand (the
+   * user, 2026-12-22: no random shell falls where there is cover). They have no brush, so the shells'
+   * draw takes them from here (shells.ts). Absent: none.
+   */
+  hollows?: readonly (readonly [x: number, z: number, r: number])[];
+  /** The open machine gun nests, beside the bunkers' guns. Absent: none. */
+  nests?: readonly NestDef[];
+  /** The barbed wire round the bunkers. Absent: none. */
+  wires?: readonly WireRun[];
 }

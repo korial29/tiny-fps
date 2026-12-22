@@ -1,9 +1,9 @@
 // The landing's shell fire on the client (issue #964, docs/ASSAULT.md "Shell fire"), a chunk loaded
-// with the landing's places (play/match.ts): the red mark on the sand and the rising whistle while
-// a shell comes, its burst (the rocket's fireball and a spray of sand), the view shaken by the
+// with the landing's places (play/match.ts): the red marks on the sand and the rising whistles while
+// shells come, its burst (the rocket's fireball and a spray of sand), the view shaken by the
 // distance and the ears ringing near it, and the craters left for the round. The host deals the
 // damage and the throw (room/shells.ts); this only shows them.
-import { SHELL_R } from '../../../shared/assault/data';
+import { SHELL_R, SHELL_WARN } from '../../../shared/assault/data';
 import type { AssaultState, PlayerState } from '../../../shared/types';
 import type { World } from '../../../shared/world';
 import type { Tracer } from '../../beams';
@@ -27,6 +27,8 @@ import {
   RING_DB,
   SAND,
   SHAKE_R,
+  WHISTLE_NEAR,
+  WHISTLE_OVER,
 } from './data';
 import { groundAxes, shellModel } from './model';
 import { createShellWatch } from './watch';
@@ -35,7 +37,7 @@ import type { Spot } from './watch';
 export interface Shells {
   /** The landing of the last snapshot, the own player and the time (ms): heard and felt. */
   frame(a: AssaultState | undefined, me: PlayerState | undefined, now: number): void;
-  /** The mark of the shell coming and the round's craters near `eye`. */
+  /** The marks of the shells coming and the round's craters near `eye`. */
   draw(o: Out, eye: Vec3, now: number): void;
 }
 
@@ -64,7 +66,13 @@ export const createShells = (
     audio.bank(id, shellSamples(id));
   }
   const model = shellModel();
-  const watch = createShellWatch();
+  /** How a mark or a crater lies on the sand at `s`. */
+  const watch = createShellWatch((s: Spot) => ({
+    p: [s.x, s.y + LIFT, s.z] as Vec3,
+    axes: groundAxes(world, s.x, s.z),
+  }));
+  /** When each whistle still heard ends, ms. */
+  let whistles: number[] = [];
   const at = (s: Spot): Vec3 => [s.x, s.y, s.z];
 
   /** The sand thrown up round `p`: smoke puffs flung up and out, falling apart. */
@@ -85,50 +93,63 @@ export const createShells = (
     }
   };
 
+  /** The whistle of a shell coming down at `s`, under those still heard unless it is on him. */
+  const whistle = (s: Spot, me: PlayerState | undefined, now: number) => {
+    whistles = whistles.filter(end => end > now);
+    const near = me && !me.down && Math.hypot(s.x - me.x, s.z - me.z) < WHISTLE_NEAR;
+    const over = near ? 0 : Math.min(whistles.length, WHISTLE_OVER.length - 1);
+    audio.play(SOUND.SHELL_WHISTLE, at(s), WHISTLE_OVER[over]);
+    whistles.push(now + SHELL_WARN * 1000);
+  };
+
+  /** A shell bursting at `s`: its fire and sand, its blast, what the own player feels of it. */
+  const blast = (s: Spot, me: PlayerState | undefined) => {
+    const p = at(s);
+    tracer.rockets.explode(clear(world, [p[0], p[1] + 0.6, p[2]]));
+    spray(p);
+    audio.play(SOUND.SHELL_BLAST, p, 0, 0.92 + 0.16 * random());
+    if (!me || me.down) {
+      return;
+    }
+    const d = Math.hypot(p[0] - me.x, p[1] - me.y - 1, p[2] - me.z);
+    fx.quake(shakeAt(d));
+    const ring = ringAt(d);
+    if (ring !== undefined) {
+      audio.play(SOUND.SHELL_RING, undefined, ring);
+    }
+  };
+
+  const far = (s: Spot, eye: Vec3) => Math.hypot(s.x - eye[0], s.y - eye[1], s.z - eye[2]) >= FAR;
+  const still: Vec3 = [0, 0, 0];
+
   return {
     frame(a, me, now) {
       const { come, burst } = watch.see(a, now);
-      if (come) {
-        audio.play(SOUND.SHELL_WHISTLE, at(come));
+      for (const s of come) {
+        whistle(s, me, now);
       }
-      if (!burst) {
-        return;
-      }
-      const p = at(burst);
-      tracer.rockets.explode(clear(world, [p[0], p[1] + 0.6, p[2]]));
-      spray(p);
-      audio.play(SOUND.SHELL_BLAST, p, 0, 0.92 + 0.16 * random());
-      if (!me || me.down) {
-        return;
-      }
-      const d = Math.hypot(p[0] - me.x, p[1] - me.y - 1, p[2] - me.z);
-      fx.quake(shakeAt(d));
-      const ring = ringAt(d);
-      if (ring !== undefined) {
-        audio.play(SOUND.SHELL_RING, undefined, ring);
+      for (const s of burst) {
+        blast(s, me);
       }
     },
     draw(o, eye, now) {
-      const near = (s: Spot) => Math.hypot(s.x - eye[0], s.y - eye[1], s.z - eye[2]) < FAR;
-      for (const s of watch.craters()) {
-        if (near(s)) {
-          place(o, model.crater, [s.x, s.y + LIFT, s.z], groundAxes(world, s.x, s.z), [0, 0, 0], 1);
+      watch.craters(now, (s, { p, axes }, size) => {
+        if (!far(s, eye)) {
+          place(o, model.crater, p, axes, still, size);
         }
-      }
-      const c = watch.coming(now);
-      if (!c || !near(c[0])) {
-        return;
-      }
-      const [s, k] = c;
-      const axes = groundAxes(world, s.x, s.z);
-      const g = markGlow(k, now / 1000);
-      const p: Vec3 = [s.x, s.y + LIFT, s.z];
-      let from = o.length;
-      place(o, model.core, p, axes, [0, 0, 0], 1, MARK_RED);
-      glow(o, from, g);
-      from = o.length;
-      place(o, model.reach, p, axes, [0, 0, 0], 1, MARK_RED);
-      glow(o, from, g * MARK_REACH);
+      });
+      watch.coming(now, (s, { p, axes }, k) => {
+        if (far(s, eye)) {
+          return;
+        }
+        const g = markGlow(k, now / 1000);
+        let from = o.length;
+        place(o, model.core, p, axes, still, 1, MARK_RED);
+        glow(o, from, g);
+        from = o.length;
+        place(o, model.reach, p, axes, still, 1, MARK_RED);
+        glow(o, from, g * MARK_REACH);
+      });
     },
   };
 };

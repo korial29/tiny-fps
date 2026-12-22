@@ -23,27 +23,63 @@ look and weapons: nothing copied from any game's level, characters or art.
 - Two rounds, sides swapped; the team that takes the summit faster wins. A round the attackers
   do not finish counts as its time limit.
 - A round lasts 6 minutes at most.
-- Attackers respawn in barge waves, one about every 10 s; defenders respawn behind the crest.
+- Attackers respawn in barge waves, one about every 10 s; defenders respawn behind the crest, 10 s
+  after a down (`DEFEND_DOWN`; the user, 2026-12-22, 5 before), 14 s once the summit is unlocked.
 
 ## Frame
 
 Metres, y up, the water's surface y = 0, as Landfall. The attack runs along +x, from the sea to
 the land; the map is not mirrored.
 
-| Band            | x          | What                                                    |
-| --------------- | ---------- | ------------------------------------------------------- |
-| Open sea        | −80 .. 0   | barges set out at x ≈ −60, drawn sea past it            |
-| Shallows        | 0 .. 25    | barges ground at x ≈ 18; wading, swimming deeper        |
-| Beach           | 25 .. 70   | sand rising to about 2.5 m, cover in rows, shell fire   |
-| Seawall         | 70         | a 2.2 m wall, the last cover; climbed, with gaps        |
-| Slope           | 75 .. 135  | the hill, rising to about 25 m; paths, ledges, trenches |
-| Bunkers         | ≈ 105      | two, at z ≈ 35 and z ≈ 85, about 12 m up                |
-| Summit          | 135 .. 150 | a plateau and the command post, the final zone          |
-| Defenders' rear | 150 .. 175 | spawns behind the crest, out of sight of the beach      |
+| Band            | x           | What                                                    |
+| --------------- | ----------- | ------------------------------------------------------- |
+| Open sea        | −125 .. −45 | barges set out at x ≈ −104, drawn sea past it           |
+| Shallows        | −45 .. −20  | barges ground at x ≈ −26; wading, swimming deeper       |
+| Beach           | −20 .. 70   | 90 m of sand, a bank half way, uneven cover, shell fire |
+| Seawall         | 70          | a 2.2 m wall, the last cover; climbed, with gaps        |
+| Cliffs, slope   | 75 .. 135   | cliffs to y 29 at x ≈ 97 .. 104, then sand and a trench |
+| Bunkers         | ≈ 105       | two on the clifftop, z ≈ 36 and 84, floors at y 30      |
+| Summit          | 135 .. 150  | a plateau and the command post, the final zone          |
+| Defenders' rear | 150 .. 175  | spawns behind the crest, out of sight of the beach      |
 
 Width along z: 0 .. 120, closed by headlands (rocks) at both ends. The slope's walkable angle,
 the paths' steps and the climbs are checked against the real physics by the `level-designer`
 (rules: [level design rules](PLAN.md#level-design-rules-every-map)).
+
+## The cliffs (the user, 2026-12-22)
+
+"Put the bunkers much higher, on cliffs, with a platforming game on the cliff's rocks to climb up to
+the summit". They replace the blockout's hill, gullies and spurs below (`src/shared/beachhead/cliff.ts`,
+`climb.ts`).
+
+- A natural sea cliff, not a terraced quarry (the user, 2026-12-22): sixteen blocks along z (`BLOCKS`),
+  each with its own ledges, two to four walls of rock, tilted and broken where two blocks meet. The two
+  bunkers' headlands stand proud, four chimneys run from the beach to the top beside the climbs, the
+  edge of the clifftop goes from y 29 to 30.7 outside the climbs and the guns' fronts.
+- The rock is boxes in the physics: a body walks up any slope of the relief, so its steep part hides
+  inside them. The rock is broad facets 2 to 6 m wide (`CORNERS`), their corners leaning, no two
+  alike side by side; the boxes follow them in strips 0.25 to 1 m wide (`ROWS`), the headlands cut to
+  the face that stops a body (`heads.ts`): `solid.test.ts` holds drawn and solid together. Bunker floors at y 30, the summit at 37.5.
+- Fallen boulders at the headlands' foot (`scree.ts`), solid, too low to reach a ledge from; the stones
+  round them are drawn only. No fern grows on the way to a climb.
+- Three climbs in bays facing the seawall's gaps. The easy way takes three moves a wall (a jump, a
+  jump, a pull up), its ledges near y 10 to 11, 17 and 23, at other heights in each bay; the hard one,
+  on the upper three walls, a double jump onto a tall column and a pull up. The columns are paler, bare
+  stone: the climbs read from the beach. Each wall's top is a ledge out of both guns' sight, and a slip lands on it. The bots take
+  the easy way only. A move rises 1.6 m at most or 2.1 m at least: between the two the hands find no hold.
+- Each gun aims 45° down (`GUN_DOWN`, 25° before; the user, 2026-12-22) over a sill cut to 0.4 m: a
+  runner's chest is in its fire from the shore to the seawall, cover aside, across its whole arc. The rock's
+  lip 2.3 m before the pivot masks what lies past x 74: the cliffs' foot and the climbs are dead ground.
+- The slit and the rock 5.5 m either side of it are bounds (`Brush.sheer`): bolts and sight pass, no
+  body. Past them two crags (`HORN_X`), 3 to 4.7 m over the clifftop, falling away
+  from the casemate, close the way: over any jump, and no hold on them (`slick`).
+- Two open nests (`nests.ts`) at the lip, guns at (104.2, 22.9) and (103.6, 69.6): each covers its climb's gap in
+  the seawall, the bunkers' dead ground, and the beach before it; the north climb has none over it.
+- Shells fall on the open beach alone, x −19 to 68, never past the seawall (the user, 2026-12-22), nor
+  in a shell hole or behind the bank (`AssaultDef.hollows`): over 30 % of that band is left to them.
+- Wire (`wires.ts`), 4 m wide: along both flanks of each bunker and across its back but for a mouth
+  on the passage's line, and across the clifftop by each climb. `climb.test.ts` checks a way in 2 m wide.
+- One rack of each weapon on the whole map, each on one team's `TeamDef`. 18 rear seats.
 
 ## The blockout (approved by the user, 2026-12-19)
 
@@ -70,34 +106,80 @@ the game gets a curved or bevelled silhouette, as the blockout's second pass sho
 
 ## The barges
 
-Three barges side by side (z ≈ 30, 60, 90). Each carries up to 4 runners, standing. It runs in
-from x ≈ −60 at about 8 m/s and grounds at x ≈ 18 (about 10 s). The bow ramp drops and the
-runners run out into knee-deep water. A runner can also jump over the side before it grounds and
-swim (Landfall's swimming). The barge stays grounded as cover for the rest of the wave, then
-backs off. Its motion is a function of the match clock, the same on host and client, so it is
-predicted with no new wire data. Model: the `sculptor`, from the approved blockout (the user,
+Three barges side by side (z ≈ 30, 60, 90). Each carries up to 4 runners. It runs in from x ≈ −60
+at 13 m/s and grounds at x ≈ 18 (6 s), its bow ramp drops, the runners run out into knee-deep
+water, and it waits for the last of them (below). Model: the `sculptor`, from the approved blockout (the user,
 2026-12-19: "too simple" first, then "perfect"): an 11.5 × 4 m hard-chine hull with flared sides,
 vertical stiffeners every 0.9 m, a rub strake and a gunwale cap, tyre fenders, a hull number
 plate; an armoured bow ramp (ribbed, side flanges, hinge drum, two winch cables) lowered to about
 25°; a ribbed deck; a raised stern deck with a slanted armoured helm with view slits, two laser
 turrets in round tubs, an exhaust stack, an aerial, louvres on the transom.
 
+**It waits, its ramp down, until everybody has got off** (the user, 2026-12-22; the figures are the
+main session's). The host holds a grounded barge while one living rider of its wave is on its hull or
+its ramp (`src/shared/room/barges.ts`); it backs off 1.5 s after the last one left, and 3.4 s after its
+grounding at the soonest. After 20 s aground (`STAY`) whoever is still aboard is set down on the
+sand past the ramp, and so is anyone who stands on the deck as it goes (`carry()`). A wave (every
+10 s) sails on the lanes whose barge has gone and the dead board those; when every lane is held, or
+someone found no slot, the first lane freed sends its barge at once. So each lane has times of its
+own (`src/shared/assault/lanes.ts`: set out, backing off, the last one's backing off), 4 bytes a lane
+in the snapshot; where a barge is, its drawing and its sounds follow from them and the clock, for
+a late joiner too.
+
+**The count of who is down** (the user, 2026-12-22: "the attackers' respawn timer is stuck at 2 s").
+The host holds an attacker's `down` at 2 s until he boards, and a defender's until his rest is over,
+so the veil counts by the room's own rules instead (`src/shared/assault/back.ts`, read by
+`src/client/play/back.ts`): the next wave with a lane free and a slot left by the dead of lower ids;
+the lane being freed when a wave is owed one; the round's end at the latest. While a barge someone
+holds decides it, it says "Waiting for a barge", and "Out to the end" when the match ends first. The
+owed wave (`AssaultState.owed`) is the spare top bit of the `firstFell` byte: no byte more.
+
+**On its deck** (the user, 2026-12-22: "you cannot move in the barge, it is very jerky as it moves
+forward, and you fall through its floor when it opens"; the figures are the main session's).
+`src/shared/assault/barge.ts` has the bodies' side, on the hull's own numbers
+(`src/shared/assault/hull.ts`, which the drawing and the gait read too):
+
+- Running in, a rider walks, turns, crouches and jumps between the bulwarks, the closed ramp and
+  the stern, and bumps into the others as anywhere. No weapon works. His step runs in the grounded
+  barge's frame against its boxes alone (`sail()`), his place kept on a 1/4096 m grid there, so it
+  comes back exactly from a snapshot's float32 and does not hang on the tick the host applies an
+  input at. Who rides is told from where he is, over the hull (`aboardAt()`): nothing on the wire.
+- Over the side he keeps the barge's speed, falls in the sea and swims; his slot is free for a late
+  joiner.
+- Grounded, the deck, the bulwarks, the stern and the lowered ramp are brushes of the world every
+  body steps in (`shoreWorld()`), solid until it backs off: one walks down to the sand. Shots go
+  through the barge, as they did.
+- The eye and the deck are drawn at a clock of their own, one tick a step, eased toward the
+  prediction's by 0.04 tick a step at most (`src/client/play/tide.ts`). The prediction's jumps by
+  whole ticks with the network's jitter, 22 cm of barge each: the jerk. Once he is off, the barges
+  ease back to the clock the others are drawn at.
+- Bots stand still on the way in and run straight out over the ramp, round whoever stands in
+  their way (`src/shared/bot/assault/ashore.ts`).
+
 Heard (the user, 2026-12-22; `src/client/assault/barge/wake.ts`, sounds in `src/client/sfx/barge/`,
 its own lazy chunk `wake`): each barge's diesel, a 2 s synthesised loop placed at its exhaust stack
 (Loop.set() with a place), full within 8 m (on deck), falling 6 dB a doubling past it and gone at
-160 m; spun down over 1.4 s as it grounds, silent on the sand, revved again 2.6 s after to back off.
+160 m; spun down over 1.4 s as it grounds, silent on the sand, revved again 0.8 s before it backs off.
 As it grounds, its ramp drops at the bow, once a wave: the latch knocked off, the chains rattling
 out, and at 0.797 s, when the drawn ramp reaches the sand, the crash (boom, ringing steel, the
-surf). Both from the round's clock (Predictor.landing()), as the barges are drawn.
+surf). Both from the round's clock (Predictor.landing()) and the lanes' times, as the barges are drawn.
 
 ## Cover on the beach
 
-Solid props, rows from the water to the seawall, 6 to 10 m apart, so a runner sprints or slides
-from one to the next. No line from a bunker's gun sees a whole path at once.
+"The beach must be the main challenge of the map" (the user, 2026-12-22): 90 m, uneven on purpose. A
+tight belt by the water (x −14 to 3); 15 m of bare sand; a bank of shingle (`BANK`, x 23, 2 m high,
+three gaps), a line worth holding, the plasma gun's rack behind it; 18 m of bare sand; clusters (x 41 to 47); a
+few last pieces before the seawall. Two ways of cover at least up each third of the width, no step over
+24 m, and up each lane no more than 18 m between two places hidden from all four guns
+(`beach.test.ts`). No line from a bunker's gun sees a whole path at once.
 
 - Steel wedge barriers (the hedgehogs' boxes): low cover, its sloped plate hides a crouched runner
   from the front only in the drawing; the box is the hedgehog's.
-- Sandbag walls and split crates: high enough to hide crouched.
+- Concrete barriers on arcs, 1.4 m high (`ARC_HIGH`; 0.9 m until the user, 2026-12-22: "a little higher,
+  one is easily hit behind them, even crouched"): crouched against one, on the sea's side, none of the
+  four guns hits, with 0.15 m to spare; standing, the head shows. Jumped and climbed over, no more
+  vaulted. A rock has such a place too; a wedge barrier, 1.1 m wide, hides from the guns within 20° of
+  its front only (`cover.test.ts`).
 - Rocks and burnt buggy wrecks (Landfall's rocks and buggy reused).
 - Shell holes: hollows in the sand, cover when crouched or sliding in.
 - The seawall: the last cover, climbed by parkour, with two or three gaps.
@@ -107,7 +189,7 @@ from one to the next. No line from a bunker's gun sees a whole path at once.
   welded steel wedge barriers (the user, 2026-12-21: "oui en acier"): two galvanised tube frames,
   a deflector plate over the sea-facing slope, a hazard-striped top beam, skids
   (`client/beachhead/barrier.ts`, `hedgehog.ts`). Their
-  ghost boxes, and so the cover, are unchanged (`shared/beachhead/cover.ts` bagBoxes()).
+  ghost boxes are in `shared/beachhead/cover.ts` (bagBoxes()).
 
 ## The dune and what grows on it (the user, 2026-12-21)
 
@@ -141,28 +223,38 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   as a rocket jump does.
 - Where: the beach and the slope's foot (x 25 .. 85) only, never in a barge or at a spawn. Both
   teams are hit.
-- Pace: a shell every 3 to 4 s. The fire stops when a bunker falls (the attack's reward).
+- Never where there is cover (the user, 2026-12-22): a spot within 4.1 m (`SHELL_COVER`) of the box of
+  a brush that stands in the band and rises 0.6 m or more (barriers, wedges, rocks, the seawall:
+  `coverBoxes()`, once a world) is drawn again. 28 % of the band is left, and under 0.1 % of the
+  shells are skipped. A runner tight against his cover loses 7 of his 8 health at most. The shell
+  holes in the sand have no brush: the map gives them (`AssaultDef.hollows`), kept off by 4.1 m past
+  their rim.
+- Pace: a shell every 0.8 to 1.3 s (the user, 2026-12-22: "raise the shells' frequency", "the beach
+  must be the main challenge of the map"; 3 to 4 s before), so two are announced at once most of
+  the time, at least 8 m apart (`SHELL_APART`). The fire stops when a bunker falls (the attack's reward).
 - Effects: a sand spray, a camera shake, a ringing in the ears near a hit. Craters stay drawn
   for the round, not as relief (no change to the physics).
-- As built (issue #964, the numbers in `shared/assault/data.ts`): the host draws the next shell
-  as the last one hits (`shared/assault/shells.ts` drawShell(), `room/shells.ts`): a gap of 3 to
-  4 s and a spot in `AssaultDef.shells`, from `hash()` of `Rules.seed` (0 without), the match's
+- As built (issue #964, the numbers in `shared/assault/data.ts`): the host draws the shells
+  a little ahead of their warning (`shared/assault/shells.ts` drawShell(), `room/shells.ts`): a gap
+  and a spot in `AssaultDef.shells`, from `hash()` of `Rules.seed` (0 without), the match's
   count since the room began, the round and the shell's index, so that a run replays; a spot within
-  8 m of a barge lane's grounding point, a rear seat or a team spawn is drawn again (12 tries, then
+  8 m of a barge lane's grounding point, a rear seat or a team spawn is drawn again (48 tries, then
   that shell is skipped). The spot is on the relief's sand, to the centimetre. The snapshot carries
-  the next shell once it is 1.5 s from its hit (`AssaultState.shell`, 8 bytes in
+  each shell from 1.5 s before its hit (`AssaultState.shells`, 8 bytes each, 3 at most, in
   `protocol/assault.ts`). Its burst, 0.3 m over the sand, takes 12 health within 2 m (through
   HP_MAX 8 and a full armour of 3) falling in a line to 0 at 6 m, from the nearest point of a
   body's axis, both teams, no killer; a brush that hides both that point and the chest hides him,
   as from a grenade. Who stays up stumbles away at 10 m/s and is lifted at 5 m/s, by the same
   share: the rocket's blast throws no one in this game, so the shell takes `stumble()`, the throw
-  of the Hunter's ring and the katana. The first bunker fallen drops a shell not yet announced and
+  of the Hunter's ring and the katana. The first bunker fallen drops the shells not yet announced and
   stops the fire for the round; the next round starts it again.
 - The client (`client/assault/shells/`, a lazy chunk with the landing's places): a red ring round
   the 2 m core and a fainter one at 6 m on the sand's slope, glowing and pulsing faster to the
   hit; a rising whistle at the spot; the rocket's fireball and a spray of sand puffs; the view
   shaken (`Effects.quake()`) from 1 at the burst to nothing at 24 m; a ringing in the ears under
-  6 m, 0 to -14 dB; a scorched crater with a rim of sand for the round (40 at most). The sounds
+  6 m, 0 to -14 dB; a scorched crater with a rim of sand for the round (40 at most, then the oldest shrinks away in 1.5 s).
+  A whistle over others still heard is 6 or 9 dB lower, so that they do not add up, but for one
+  within 10 m of the own player. The sounds
   (`sfx/shell/`) are synthesised as the other layers and banked by the chunk (`Audio.bank()`).
 
 ## The bunkers and the laser machine guns
@@ -174,22 +266,69 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   within 1.5 m of the gunner's place (0.7 m behind the pivot `BunkerDef.gun`, 1.4 m under it)
   mounts a free gun of the bunker's holders: its defenders while it holds, its attackers once it
   fell. E again, going down or the gun changing sides gets him off; one gunner a gun. Mounted, the
-  body stands at the gun, the look held ±50° round the seat's yaw and ±25° up and down, no other
-  weapon. FIRE streams vehicle bolts (`BOLT`, 120 m/s, 90 m) at 12 a second, 9 hp each. The heat is
+  body stands at the gun, the look held ±50° round the seat's yaw and 25° up and 45° down, no other
+  weapon. FIRE streams vehicle bolts (`BOLT`, 120 m/s, 130 m since the beach is longer, 90 before) at 12 a second, 2 of the 8
+  health each (the user, 2026-12-22: "raise their damage"; 1 before): four hits down a bare runner. The heat is
   whole: a tick of fire adds 3, a tick without takes 4, so 4 s of fire reach 720 and overheat it,
   and 3 s cool it; overheated it does not fire until cold. A held gun's heat goes by its gunner's
   inputs, so the client predicts it (`shared/assault/gun.ts` man(), `room/gun.ts`); a free gun
-  cools by the room's ticks. The snapshot carries each bunker's gunner and heat
-  (`protocol/assault.ts`). The client draws a placeholder (`client/assault/`, a lazy chunk) until
-  the model of #963.
+  cools by the room's ticks. The snapshot carries each gun's gunner and heat, 3 bytes
+  (`protocol/assault.ts`).
+- Open nests (`AssaultDef.nests`, 0 to 4; the user, 2026-12-22: "add 2 machine guns"): a nest's gun
+  works exactly as a bunker's, and goes with the bunker `of`: its defenders' while that one holds,
+  the attackers' once it fell. `gunsOf()` is the one list of guns the rules, the wire, the bots and the
+  drawing go by, the bunkers' first. It is drawn on a tripod in place of the casemate's bracket.
 - A bunker falls when the attackers hold its zone (inside and round the bunker) alone for about
   15 s. It stays fallen for the round; its gun changes sides.
+
+## Weapons, seats and wire (the user, 2026-12-22)
+
+The user's decisions: the starting weapons of the marine, the Hunter and the xeno; no bunker gun for
+the xeno; a random spawn for the defenders, never the same place twice; barbed wire before the
+bunkers. The rest, marked _default_, is the main session's of the same day, to confirm in play.
+
+**Starting weapons** (`LAND_ARMS` in `src/shared/assault/data.ts`, given by `assault/arms.ts`), full,
+at every spawn: a barge, the rear.
+
+| Class  | Comes in with                                                      |
+| ------ | ------------------------------------------------------------------ |
+| Marine | the assault rifle with its grenades (in hand first) and the pistol |
+| Hunter | the wrist blades and his pistol                                    |
+| Xeno   | nothing: its claws                                                 |
+| Ninja  | the katana and the shuriken (_default_)                            |
+
+A new class taken in play gets its own at once. Racks work as before. A ranked room (the conquest's)
+keeps its rank's weapons. The landing's bots go to no rack.
+
+**The guns and the xeno.** The host refuses a xeno at a bunker's gun (`room/gun.ts`) and takes off it
+one who turns xeno there; the client shows it no prompt; no xeno bot is a gunner nor goes for a
+fallen bunker's gun.
+
+**The defenders' seats** (`assault/rear.ts`). At a round's start and at each return, a seat of
+`AssaultDef.rear` drawn from the match's seed, the match, the round, the player and his draws so far,
+so that a run replays. Never his last one, from one round to the next too (a rear of one seat aside).
+Of the others, one with no living body within 2 m (`REAR_CLEAR`, _default_), one just seated in the
+same tick included; with none left, one of the least crowded. The host alone knows the seat: the
+client's defender lies until its snapshot, as in deathmatch.
+
+**Barbed wire** (`AssaultDef.wires`, `assault/wire.ts`). A run is a segment with its half width and
+its height over the ground line between its ends. Feet within it, 1 m under its line at most, are
+caught: both teams, every class. The figures are _defaults_.
+
+- `WIRE_SPEED`, 1.5 m/s at most on the floor plane; no jump, dash, slide, tail leap or hold on a
+  wall. In the shared step, exact on the host and the client.
+- `WIRE_HP`, 1 health for each second spent in it since the last spawn, on the host, with no killer.
+- It stops no shot, and no body over it. At a sprint one jump clears 1 m of height over 2.5 m of
+  ground for a marine or a Hunter (top 1.2 m), 6.5 m for a ninja (2.1 m), 8.6 m for a xeno (2.5 m,
+  4.3 m with its second jump): a run must be higher or wider than that to stop them.
+- The bots' mesh has no floor in a run (0.45 m round it too), so their ways go round: leave a way
+  round. One caught walks out by the nearer side.
 
 ## The summit
 
 The command post on the plateau: a zone (the `zone` mode's hold logic, `src/shared/zone/`),
-locked while both bunkers hold. Unlocked, the attackers win by holding it alone for about 20 s
-in total.
+locked while both bunkers hold. Unlocked, the attackers win by holding it alone for 10 s in total
+(`HOLD`; 20 s before 2026-12-22).
 
 ## Bots
 
@@ -201,34 +340,68 @@ As built (issue #965, `src/shared/bot/assault/`, tuned numbers in its `data.ts`)
 the roles once a tick (`landSquad()`):
 
 - **Attackers.** Each takes a gully (`AssaultDef.gullies`), spread by id. On the beach a bot goes
-  from cover spot to cover spot (`coverOf()`: points hidden from every gun to a crouched eye,
-  worked out once a world), about 9 m a step. At a spot it crouches. While a gun fires at it in
-  its arc, it waits (5 s at most) and moves on during the gun's overheat or pauses. It shuns a
-  marked shell spot within 7 m during the warning. Past the seawall it pushes the nearest
+  from cover spot to cover spot (`coverOf()`: points hidden to a crouched eye from
+  the guns the defenders man, every gun when none is manned; worked out once a world), about 9 m a
+  step. It goes right in under the cover (a way ends 1 m short of its goal, in sight), crouches, stays down
+  0.6 to 1.8 s (`BEAT`) and, while a gun fires at it in its arc, 5 s at most. It shuns every
+  marked shell spot within 7 m during the warning, and flees one clear of the others. Past the seawall it pushes the nearest
   standing bunker's zone, and goes in by the door when its gun is manned. Once the summit
   unlocks, the attackers gather at one rally point a gully, then storm. An attacker within 6 m of
   a fallen bunker's gun may mount it, and leaves it after 4 s with no target.
-- **Defenders.** The nearest bot mans each standing bunker's gun. The one that had it keeps it,
-  so two bots at one distance do not swap. A gunner aims at the nearest enemy chest it sees in
-  the arc, with its persona's reaction and shake. The others split between the standing
-  bunkers' zones, then all hold the summit once it unlocks.
+- **Defenders.** The nearest bot mans each standing bunker's gun, then its nest's while an attacker
+  is on the beach, one bot staying on foot (`landSquad()`). With no attacker left there a nest's gunner
+  gets off. The one that had a gun keeps it, so two bots at one distance do not swap. The others
+  split between the standing bunkers' zones, then all hold the summit once it unlocks.
+- **Gunners** (`gunner.ts` Lay). A gunner stays on its man until another is 20 m nearer, leads him by the
+  bolt's flight (up to 1 s), and finds its range by its bolts: wide on a man just come out, on him
+  after 4 s in sight (`GUN_HOME`). It keeps the range from one man to the next, and loses it with
+  nobody in sight. So a dash between two covers is much safer than a run in the open. It looks for a
+  crouched man at his own height, not over his cover.
 - **Bunkers.** The nav mesh runs under the casemates' walls. Bots therefore go in and out by the
   back door (`BunkerDef.door`) in straight steps (`exitOf()`), and no holder's spot lies inside
   a bunker or on its roof.
 
-- **Summit balance** (2026-12-20, the main session on the user's delegation). Before this change
-  the summit was never taken: about 2 attackers reached it against about 2.5 defenders in the
-  zone, who came back 5 s later and about 25 m away. Two rules now help the attackers:
-  - A fallen bunker is the attackers' forward spawn. From the next wave on, the dead come back at
-    its seats (`BunkerDef.forward`) instead of the barges. When both bunkers fell, the waves take
-    them in turn.
-  - Once the summit is unlocked, a downed defender stays down `DEFEND_LATE` (8 s) instead of 5 s.
+- **The beach's balance** (2026-12-22; the user: "the beach must be the main challenge of the map";
+  the target and the figures are the main session's: the summit taken in about half of the rounds,
+  half of the attackers' deaths on the beach).
+  - Cause: a gunner aimed at where its man was, not ahead of him, so 1 bolt in 100 hit; and a fallen
+    bunker was the attackers' forward spawn (2026-12-20), so only the first wave crossed the beach.
+  - Every wave now comes by barge, all round. To make up for it, `HOLD` is 10 s (20 before) and
+    `DEFEND_LATE` 14 s (8 before). `TAKE` (15 s) and the shells' pace are unchanged.
+  - The shells kill almost no bot: they fall clear of the covers, and a bot shuns a marked spot.
 
-  Measured on 12 bot-only 8-minute matches (`BOTMATCH_MAP=landfall BOTMATCH_MODE=assault
-  BOTMATCH_MINUTES=8 BOTMATCH=12 npm run botmatch`). Only the first round ends within 8 minutes.
-  - A bunker fell in 12 of 12 rounds.
-  - The summit fell in 4 of 12 rounds, at 312 to 353 s of the 360.
-  - No bot was stuck.
+  Measured on 12 bot-only matches of 13 minutes, long enough for both rounds
+  (`BOTMATCH_MAP=landfall BOTMATCH_MODE=assault BOTMATCH_MINUTES=13 BOTMATCH=12 npm run botmatch`;
+  the last four replay the first four), against 6 of 8 minutes before:
+
+  |                                      | Before            | After    |
+  | ------------------------------------ | ----------------- | -------- |
+  | Summit taken, complete rounds        | 9 of 9            | 19 of 31 |
+  | Attackers' deaths on the beach       | 15 %              | 60 %     |
+  | Landings that cross the beach        | -                 | 48 %     |
+  | A man alone, straight up, crosses    | 8 of 36 (old map) | 0 of 39  |
+  | A man alone, cover to cover, crosses | 5 of 22 (old map) | 11 of 16 |
+
+  **Again with the defenders 10 s down and the barriers at 1.4 m** (both the user's, 2026-12-22): the
+  attack won 21 of 21 complete rounds. One man took the first bunker alone in about 80 s, its gunner
+  downed and 22 s away, while the one defender on foot walked the other bunker's zone. So:
+
+  - whoever is on foot goes to the bunker an attacker is at (`alarms()`);
+  - `GUN_HP` is 3 (2 before);
+  - a gunner finds his range a little sooner (`GUN_COLD` 37 for 45, `GUN_HOME` 3.5 s for 4).
+
+  On 8 matches of 13 minutes each, by the summit's `HOLD`:
+
+  | `HOLD`                         | 10 s     | 15 s     | 20 s    |
+  | ------------------------------ | -------- | -------- | ------- |
+  | Summit taken, complete rounds  | 14 of 20 | 10 of 17 | 7 of 16 |
+  | Attackers' deaths on the beach | 62 %     | 58 %     | 55 %    |
+  | Landings that cross the beach  | 45 %     | 50 %     | 53 %    |
+  | First bunker, median           | 130 s    | 129 s    | 142 s   |
+
+  A man alone who never waits in a gun's sight crosses 18 times in 34, one who runs straight up 0 in 39. The bots do wait there up to `WAIT_MAX` when they stop a step off their spot, so alone they
+  seldom cross now; mended, 71 to 77 % of them cross and the beach's share of the deaths falls to
+  about 30 %.
 
 ## Pull requests, in order
 

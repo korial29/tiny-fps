@@ -177,7 +177,7 @@ describe('what drops or crosses the charge', () => {
     expect([bumped.charge, bumped.swing, bumped.heavy]).toEqual([0, 0, false]);
     // Hands busy (a hang, a climb): wind() is told they are not free.
     const busy = charging();
-    wind(busy, { seq: 0, keys: FIRE, yaw: 0, pitch: 0 }, XENO, false);
+    wind(pit, busy, { seq: 0, keys: FIRE, yaw: 0, pitch: 0 }, XENO, false);
     expect([busy.charge, busy.swing, busy.heavy]).toEqual([0, 0, false]);
     const over = charging();
     expect(hit(over, FIRE, false)).toBe(STRIKE.NONE);

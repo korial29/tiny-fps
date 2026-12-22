@@ -20,6 +20,8 @@ export interface Seen {
   state: PlayerState;
   /** A bot: one the team's roles are handed out to (squad()). */
   bot?: boolean;
+  /** A xeno: the landing's guns are not for it (bot/assault/). */
+  xeno?: boolean;
 }
 
 /** What a bot knows each tick. */

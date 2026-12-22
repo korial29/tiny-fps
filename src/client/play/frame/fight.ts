@@ -10,7 +10,7 @@ export const fight = (s: Match, fr: Frame, now: number) => {
     ctl,
     hud,
     hunt,
-    parts: { body, gloryfx, combat, melee, fx, wrecks },
+    parts: { back, body, gloryfx, combat, melee, fx, wrecks },
   } = s;
   const { me, third, eye, cam, pitch, others, dt, flashed, st, bunker, rovers } = fr;
   // The driver is unarmed and his body is the renderer's to draw whole: no sight, no muzzle.
@@ -43,6 +43,7 @@ export const fight = (s: Match, fr: Frame, now: number) => {
     ctl.keys,
     dt,
     now,
+    back.left(s.match, s.you.id, !!me?.down, s.team),
   );
   melee.frame(me, others, dt);
   if (me?.down && flashed(s.you.id)) {

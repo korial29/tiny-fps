@@ -26,9 +26,9 @@ const AT = SNAP_HEAD + SNAP_PLAYER + SNAP_MATCH + 2 + SNAP_ZONE + SNAP_BOSS;
 
 const bunker = (
   over: Partial<AssaultState['bunkers'][number]> = {},
-): AssaultState['bunkers'][number] => ({
-  held: 0,
-  fallen: false,
+): AssaultState['bunkers'][number] => ({ held: 0, fallen: false, ...over });
+
+const gun = (over: Partial<AssaultState['guns'][number]> = {}): AssaultState['guns'][number] => ({
   gunner: NOBODY,
   heat: 0,
   hot: false,
@@ -40,10 +40,18 @@ const state = (over: Partial<AssaultState> = {}): AssaultState => ({
   attack: 0,
   t: 0,
   bunkers: [bunker(), bunker()],
+  guns: [gun(), gun()],
+  shells: [],
+  lanes: [
+    { start: 0, off: 0, was: 0 },
+    { start: 1200, off: 0, was: 1170 },
+    { start: 600, off: 1164, was: 600 },
+  ],
   locked: true,
   summit: 0,
   first: NONE,
   firstFell: 0,
+  owed: false,
   ...over,
 });
 
@@ -53,15 +61,20 @@ describe('snapshot: the landing', () => {
       state(),
       state({
         t: 4321,
-        bunkers: [
-          bunker({ held: 900, fallen: true, gunner: 3, heat: 720, hot: true }),
-          bunker({ held: 123, gunner: 0, heat: 431 }),
-          bunker({ heat: 12, hot: true }),
+        bunkers: [bunker({ held: 900, fallen: true }), bunker({ held: 123 }), bunker()],
+        // The bunkers' guns, then the nests'.
+        guns: [
+          gun({ gunner: 3, heat: 720, hot: true }),
+          gun({ gunner: 0, heat: 431 }),
+          gun({ heat: 12, hot: true }),
+          gun({ gunner: 17 }),
+          gun(),
+          gun({ gunner: 5, heat: 1 }),
         ],
       }),
-      state({ locked: false, summit: 1199, firstFell: 1 }),
-      state({ t: 300, shell: { x: 47.23, y: 1.07, z: -3.5, hit: 390 } }),
-      state({ round: 2, attack: 1, t: 21600, first: 13579, firstFell: 2, bunkers: [] }),
+      state({ locked: false, summit: 1199, firstFell: 1, owed: true }),
+      state({ t: 300, shells: [{ x: 47.23, y: 1.07, z: -3.5, hit: 390 }] }),
+      state({ round: 2, attack: 1, t: 21600, first: 13579, firstFell: 2, bunkers: [], guns: [] }),
     ]) {
       const back = decodeSnapshot(encodeSnapshot(frame({ assault, balls: [], doors: [0.5] })))!;
       expect(back.assault).toEqual(assault);
@@ -69,18 +82,26 @@ describe('snapshot: the landing', () => {
     }
   });
 
-  it('is a byte, 0, in every other mode, and 16 bytes and 5 a bunker with it', () => {
+  it('is a byte, 0, in every other mode, and 9 bytes, 4 a lane, 2 a bunker, 3 a gun and 8 a shell with it', () => {
     expect(SNAP_ASSAULT).toBe(1);
     expect(bytes(encodeSnapshot(frame()))[AT]).toBe(0);
     expect(decodeSnapshot(encodeSnapshot(frame()))).not.toHaveProperty('assault');
     const buf = bytes(
       encodeSnapshot(
         frame({
-          assault: state({ round: 2, attack: 1, t: 258, summit: 3, first: 1, firstFell: 2 }),
+          assault: state({
+            shells: [{ x: 1, y: 0.02, z: -1, hit: 300 }],
+            round: 2,
+            attack: 1,
+            t: 258,
+            summit: 3,
+            first: 1,
+            firstFell: 2,
+          }),
         }),
       ),
     );
-    expect(buf).toHaveLength(AT + 16 + 10);
+    expect(buf).toHaveLength(AT + 9 + 12 + 10 + 8);
     expect(buf.slice(AT)).toEqual([
       2 | 4 | 8 | (2 << 4),
       1,
@@ -90,10 +111,17 @@ describe('snapshot: the landing', () => {
       0,
       1,
       2,
-      // No shell: its tick 0xffff, its spot zeros.
-      ...[255, 255, 0, 0, 0, 0, 0, 0],
-      ...[0, 0, NOBODY, 0, 0],
-      ...[0, 0, NOBODY, 0, 0],
+      3 | (2 << 3) | (1 << 6),
+      // The lanes: set out, backing off after grounding and the one before, in six ticks.
+      ...[0, 0, 0, 0],
+      ...[1200 >> 8, 1200 & 255, 0, 6],
+      ...[600 >> 8, 600 & 255, 34, 1],
+      ...[0, 0],
+      ...[0, 0],
+      ...[NOBODY, 0, 0],
+      ...[NOBODY, 0, 0],
+      // The shell: its hit, its spot in centimetres.
+      ...[1, 44, 0, 100, 0, 2, 255, 156],
     ]);
   });
 
@@ -105,11 +133,17 @@ describe('snapshot: the landing', () => {
     expect(decodeSnapshot(cut.slice(0, AT + 10).buffer)).toBeNull();
   });
 
-  it('carries the announced shell: its hit tick, its spot to the centimetre (issue #964)', () => {
-    const shell = { x: 61.07, y: 2.38, z: 117.95, hit: 21599 };
-    const back = decodeSnapshot(encodeSnapshot(frame({ assault: state({ shell }) })))!;
-    expect(back.assault!.shell).toEqual(shell);
-    const none = decodeSnapshot(encodeSnapshot(frame({ assault: state() })))!;
-    expect(none.assault).not.toHaveProperty('shell');
+  it('carries the announced shells: their hit ticks, their spots to the centimetre (issue #964)', () => {
+    const shells = [
+      { x: 61.07, y: 2.38, z: 117.95, hit: 21500 },
+      { x: -24.5, y: 0.31, z: 4.02, hit: 21560 },
+      { x: 12, y: 1, z: 60, hit: 21599 },
+    ];
+    for (const n of [0, 1, 3]) {
+      const assault = state({ shells: shells.slice(0, n) });
+      expect(decodeSnapshot(encodeSnapshot(frame({ assault })))!.assault!.shells).toEqual(
+        shells.slice(0, n),
+      );
+    }
   });
 });

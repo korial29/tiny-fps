@@ -183,6 +183,11 @@
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
         gap: 16px;
       }
+      /* The landing offers one map (modes.ts offersMap()): its card keeps a card's size. */
+      .maps:has(.map[hidden]) {
+        grid-template-columns: minmax(220px, 480px);
+        justify-content: center;
+      }
       .map {
         position: relative;
         display: grid;
@@ -226,6 +231,10 @@
         object-fit: cover;
         filter: saturate(0.9) brightness(0.85);
         transition: filter 0.15s;
+      }
+      /* Landfall holds two pictures, the landing's and the others' (modes.ts cardDef()). */
+      .map img[hidden] {
+        display: none;
       }
       .map:has(input:checked) img,
       .map:hover img {
@@ -1304,8 +1313,16 @@
             <label class="map">
               <input type="radio" name="map" value="landfall" />
               <img
+                data-landing="false"
                 src="./maps/landfall.png"
                 alt="The red base on the beach of Landfall between its awnings, the wreck behind it, a turquoise lagoon and palms along the sand"
+              />
+              <img
+                data-landing="true"
+                src="./maps/landing.png"
+                alt="A barge running in from the sea to the landing's beach, the cliffs with their two bunkers and the command post behind"
+                loading="lazy"
+                hidden
               />
               <i>✓</i>
               <div>

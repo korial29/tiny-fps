@@ -3,15 +3,23 @@
 // its granite, palms and palette; the landing's own cover, seawall, casemates, trench and command
 // post, every piece round or bevelled (the user: no cubes or boxes on this map).
 import { hash } from '../../shared/maths/hash';
-import { ARCS, BAG, BOULDERS, HEDGEHOGS, arcLine, arcSteps } from '../../shared/beachhead/cover';
+import {
+  ARC_HIGH,
+  ARCS,
+  BAG,
+  BOULDERS,
+  HEDGEHOGS,
+  arcLine,
+  arcSteps,
+} from '../../shared/beachhead/cover';
 import { FRAME } from '../../shared/beachhead/frame';
 import { gy } from '../../shared/beachhead/ground';
-import { HEADLANDS, PARADOS_RUNS, PARAPET_RUNS, parapetLine } from '../../shared/beachhead/works';
+import { deckAt, NEST_RUNS } from '../../shared/beachhead/nests';
+import { PARADOS_RUNS, PARAPET_RUNS, parapetLine } from '../../shared/beachhead/works';
 import { GROVE } from '../../shared/beachhead/level';
 import { FERNS } from '../../shared/beachhead/flora';
 import type { WorldDef } from '../../shared/world';
 import { FOREST_GLSL } from '../foliage/layers';
-import { rock } from '../jungle/rocks';
 import { fern } from '../jungle/models';
 import { bush } from './bush';
 import { marram } from './marram';
@@ -31,20 +39,26 @@ import { lagoon, shore } from '../landfall/shore';
 import { bargeDrawer, warmBarges } from '../assault/barge/draw';
 import { gabion, jersey } from './barrier';
 import { casemates } from './casemate';
+import { cliffs } from './cliff';
+import { boulder, scree } from './scree';
+import { headlands } from './heads';
 import { hedgehog } from './hedgehog';
 import { post } from './post';
 import { seawall } from './seawall';
+import { wires } from './wire';
 
 /** The beach's cover: hedgehogs, concrete barriers, boulders; and the trench's gabion rims. */
 const cover = (): number[] => {
   const o: number[] = [];
   HEDGEHOGS.forEach((h, s) => hedgehog(o, h, gy, s));
   // Concrete barriers on the beach, gabions on the trench's rims (the user, 2026-12-21: no sandbags).
-  ARCS.forEach((a, s) => jersey(o, arcLine(a, arcSteps()), BAG.courses * BAG.course, gy, s));
+  ARCS.forEach((a, s) => jersey(o, arcLine(a, arcSteps()), ARC_HIGH, gy, s));
   PARAPET_RUNS.forEach((r, s) => gabion(o, parapetLine(r), 2 * BAG.course, gy, 300 + s));
   PARADOS_RUNS.forEach((r, s) => gabion(o, parapetLine(r, 1), BAG.course + 0.05, gy, 400 + s));
-  BOULDERS.forEach(b => rock(o, gy, b, 3));
-  HEADLANDS.forEach(b => rock(o, gy, b, 4));
+  NEST_RUNS.forEach(({ line, high }, s) => gabion(o, line, high, deckAt, 500 + s));
+  BOULDERS.forEach(b => boulder(o, b));
+  headlands(o);
+  scree(o);
   return o;
 };
 
@@ -60,10 +74,10 @@ const palms = () => {
       spots.push([x + d * Math.cos(a), z + d * Math.sin(a)]);
     }
   };
-  for (let i = 0; i < 4; i++) {
+  for (let i = -2; i < 4; i++) {
     const h = (k: number) => hash(i, k, 96);
-    thicket(40 + 28 * i + 10 * h(1), -11 - 5 * h(2), 11, 2 * i);
-    thicket(40 + 28 * i + 10 * h(3), FRAME.wide + 11 + 5 * h(4), 11, 2 * i + 1);
+    thicket(40 + 28 * i + 10 * h(1), -11 - 5 * h(2), 11, 2 * i + 40 * +(i < 0));
+    thicket(40 + 28 * i + 10 * h(3), FRAME.wide + 11 + 5 * h(4), 11, 2 * i + 1 + 40 * +(i < 0));
   }
   for (let i = 0; i < 3; i++) {
     const h = (k: number) => hash(i, k, 98);
@@ -150,7 +164,9 @@ const undergrowth = (def: WorldDef) => {
 export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined> {
   const land = cover();
   yield;
-  const works = seawall().concat(casemates(), post());
+  const works = seawall().concat(casemates(), post(), wires(def.assault?.wires ?? []));
+  yield;
+  const rocks = cliffs();
   yield;
   // The barges' kits, built while the match loads (the 2026-12-19 rule): drawn each frame after.
   warmBarges(def.assault?.barges.length ?? 0);
@@ -158,7 +174,7 @@ export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined
   const { grass, grassFar, grassDistant } = undergrowth(def);
   yield;
   return {
-    land: land.concat(works),
+    land: land.concat(works, rocks),
     sky: [],
     layers: drawnLayers(),
     glass: [],

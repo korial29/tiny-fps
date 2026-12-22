@@ -19,8 +19,9 @@ export const CRATER_R = 1.6;
 export const CRATER_SIDES = 14;
 export const SCORCH = [0.16, 0.13, 0.1];
 export const RIM = { R: 1.75, r: 0.3, flat: 0.4, rgb: [0.5, 0.43, 0.32] };
-/** The craters kept a round, the oldest dropped first. */
+/** The craters kept a round; past them the oldest shrinks away in CRATER_GO seconds. */
 export const CRATERS = 40;
+export const CRATER_GO = 1.5;
 
 /** Beyond this from the eye a mark or a crater is not drawn. */
 export const FAR = 160;
@@ -34,6 +35,14 @@ export const SAND = {
   size: [0.5, 1.7],
   thick: 0.6,
 };
+
+/**
+ * The whistles over one another (the user, 2026-12-22: more shells): the level of the next one, dB,
+ * by how many are still heard, so that they never add up to more than about 1.5 dB over one; but one
+ * coming down within WHISTLE_NEAR metres of the own player is always heard in full.
+ */
+export const WHISTLE_OVER = [0, -6, -9];
+export const WHISTLE_NEAR = 10;
 
 /** Metres from the burst at which the view is no longer shaken (Effects.quake() at 1 at the burst). */
 export const SHAKE_R = 24;

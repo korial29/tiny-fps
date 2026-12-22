@@ -1,18 +1,20 @@
 // How a swing runs, step by step: down, or held at the top of its wind-up while it charges, then let
 // go. gun.ts's step() calls it before the triggers. No DOM, no Node API.
+import { wireAt } from '../assault/wire';
 import { clawing, swingOf } from '../blade';
 import { CUTS, HEAVY_MAX, HEAVY_TAP } from '../constants/blade';
 import { PUNCHES, STING, TAILS, TAIL_LEAP } from '../constants/health';
 import type { Kit } from '../kit';
 import { EV, KEY, MODE } from '../types';
 import type { Input, PlayerState } from '../types';
+import type { World } from '../world';
 import { bound, surge } from './lunge';
 
 /**
  * One step of the swing of `p`, whose hands are `free` or not (busy, or the match over). Returns
  * whether it was at the top of its wind-up as the step began.
  */
-export const wind = (p: PlayerState, i: Input, kit: Kit, free: boolean): boolean => {
+export const wind = (w: World, p: PlayerState, i: Input, kit: Kit, free: boolean): boolean => {
   // The katana's swing runs down, but stays at the top of a cut's wind-up while FIRE is held there:
   // a charge. Let go after HEAVY_TAP, the rest of the cut is the heavy release, its own timer; busy
   // hands or the end of the match drop the charge and the cut goes on.
@@ -70,7 +72,9 @@ export const wind = (p: PlayerState, i: Input, kit: Kit, free: boolean): boolean
     !holding &&
     p.heavy &&
     p.cut === STING.LEAP &&
-    p.mode === MODE.GROUND
+    p.mode === MODE.GROUND &&
+    // No leap out of the landing's barbed wire.
+    !wireAt(w, p)
   ) {
     p.vy = TAIL_LEAP;
     p.ev |= EV.JUMP;

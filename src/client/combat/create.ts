@@ -54,8 +54,8 @@ export const createCombat = (
     step(a, b) {
       stepCombat(s, a, b);
     },
-    frame(v, me, others, keys, dt, now = 0) {
-      frameCombat(s, v, me, others, keys, dt, now);
+    frame(v, me, others, keys, dt, now = 0, back) {
+      frameCombat(s, v, me, others, keys, dt, now, back);
     },
   };
 };

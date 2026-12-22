@@ -273,8 +273,18 @@ const vitals = (s: CombatState, me: PlayerState) => {
   );
 };
 
+/** The veil's words in the landing with no count to show: a barge someone holds (NaN), or the match's end first. */
+const HELD = 'DOWN\nWaiting for a barge';
+const OUT = 'DOWN\nOut to the end';
+
 /** The own player's frame, from his state at the last one (`before`), which it then updates. */
-export const ownFrame = (s: CombatState, me: PlayerState, keys: number, now: number) => {
+export const ownFrame = (
+  s: CombatState,
+  me: PlayerState,
+  keys: number,
+  now: number,
+  back?: number,
+) => {
   const was = s.before;
   hitsAndHands(s, me, was, now);
   lifeAndPickups(s, me, was);
@@ -293,7 +303,11 @@ export const ownFrame = (s: CombatState, me: PlayerState, keys: number, now: num
     s.fellAt = 0;
   }
   const rest = isSurvival() && s.fellAt ? SURVIVAL_DOWN - (performance.now() - s.fellAt) / 1000 : 0;
-  s.hud.down(s.fx.lie, Math.max(me.down / TICK_HZ, rest));
+  if (back !== undefined && !Number.isFinite(back)) {
+    s.hud.down(s.fx.lie, back, Number.isNaN(back) ? HELD : OUT);
+  } else {
+    s.hud.down(s.fx.lie, back ?? Math.max(me.down / TICK_HZ, rest));
+  }
   s.before = { ...me };
 };
 

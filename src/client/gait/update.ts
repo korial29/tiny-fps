@@ -1,6 +1,7 @@
 import { wallCadence, wallOn } from './wallrun';
 import { DASH_COOLDOWN, DASH_TICKS } from '../../shared/constants/movement';
 import { DOWN_TICKS } from '../../shared/constants/guns';
+import { gunsOf } from '../../shared/assault/gun';
 import { TICK_HZ } from '../../shared/constants/core';
 import { onChain } from '../../shared/ninja/grapple';
 import { TOWARD, floored } from '../../shared/physics';
@@ -47,6 +48,8 @@ import { drift, paced } from '../ready/life';
 import { chopOf, seedOf } from '../ready/trunk';
 import { BACK_TD, BACK_TO, BULGE, KEEP_SIDE, LATERAL, PULL, STRAFE_GAP } from './data/moves';
 
+/** Under this speed against a barge's deck (m/s) he stands on it. */
+const STILL = 0.5;
 const WIDE_REACH = LATERAL * LATERAL - 1;
 /**
  * How far a foot is from under its hip (`dx`, `dz`), a step across (`rx`, `rz`) counting for
@@ -67,18 +70,16 @@ export const update = (
   dt = clamp(dt, 0, 0.1);
   // On a running barge the deck carried him since the last frame, the one it grounds in too: his
   // feet ride with it.
-  if (
-    (me.deck || me.decked) &&
-    me.known &&
-    Math.hypot(p.x - me.q.x, p.y - me.q.y, p.z - me.q.z) <= TELEPORT
-  ) {
-    rideDeck(me, p);
+  if (me.decked && me.known && Math.hypot(p.x - me.q.x, p.y - me.q.y, p.z - me.q.z) <= TELEPORT) {
+    rideDeck(me, me.decked);
   }
   me.fresh = !me.known || Math.hypot(p.x - me.q.x, p.y - me.q.y, p.z - me.q.z) > TELEPORT;
-  // Braced on a deck as he boards (at once if he is first seen there), and out of it once ashore.
+  // Braced on a deck as he boards (at once if he is first seen there) and stands, out of it as he
+  // walks or jumps there and once ashore.
+  const braced = +(!!me.deck && p.mode == MODE.GROUND && Math.hypot(p.vx, p.vz) < STILL);
   me.aboard = me.fresh
-    ? +!!me.deck
-    : me.aboard + (+!!me.deck - me.aboard) * (1 - Math.exp(-dt / RIDE.ease));
+    ? braced
+    : me.aboard + (braced - me.aboard) * (1 - Math.exp(-dt / RIDE.ease));
   const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH;
   const air = p.mode == MODE.AIR || onChain(p.mode);
   // The stride sees the velocity a moment late, so that a stop or a turn moves the feet smoothly.
@@ -188,7 +189,8 @@ export const update = (
   set(W + 2 * MOVE.SWIM, +(p.mode == MODE.SWIM), 8);
   me.sat = rides ? (seat ?? { yaw: p.yaw, pitch: 0, roll: 0, steer: 0, s: 1 }) : me.sat;
   // On a bunker's gun (as drawn, assault/gun/rider.ts): the hands go onto its grips (reach.ts).
-  const post = p.gun === undefined ? undefined : world?.def.assault?.bunkers[p.gun]?.gun;
+  const post =
+    p.gun === undefined ? undefined : world?.def.assault && gunsOf(world.def.assault)[p.gun]?.gun;
   me.mount = me.fresh
     ? +!!post
     : me.mount + (+!!post - me.mount) * (1 - Math.exp(-dt * MOUNT_RATE));
@@ -541,5 +543,5 @@ export const update = (
   me.dirty = true;
   Object.assign(me.q, p);
   me.known = true;
-  me.decked = !!me.deck;
+  me.decked = me.deck;
 };

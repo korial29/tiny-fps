@@ -64,12 +64,12 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   // E on a foe close and ahead (weak enough for an execution): the host tries the glory kill before a seat.
   // E at a bunker's gun of the landing, and the held one's heat (assault/gunpost.ts).
   const held = s.predictor.gunning();
-  const gun = s.guns?.act(me, s.match?.assault, s.you.team, held, now);
+  const gun = s.guns?.act(me, s.match?.assault, s.you.team, held, now, ctl.beast);
   s.guns?.heat(held);
   // The landing's shells: the whistle, the burst, the shake and the ringing (assault/shells/).
   s.shells?.frame(s.match?.assault, me, now);
   // The landing barges' engines and ramps, at the clock they are drawn at (assault/barge/wake.ts).
-  s.wake?.frame(s.predictor.landing(now), eye);
+  s.wake?.frame(s.predictor.landing(now), eye, s.match?.assault?.lanes);
   rideHud(
     hud,
     ctl,

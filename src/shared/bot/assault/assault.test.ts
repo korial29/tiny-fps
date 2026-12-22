@@ -12,10 +12,11 @@ import { spawn } from '../../physics';
 import { locate, navOf } from '../../nav';
 import type { Vec3 } from '../../nav';
 import { canStand } from '../../physics/collision';
+import { NOBODY } from '../../types';
 import type { Seen } from '../types';
-import { BEACHHEAD, LANDING } from '../../../../test/assault';
+import { BEACHHEAD, LANDING, NESTED } from '../../../../test/assault';
 import { flat } from '../geometry';
-import { COVER_MIN, SHELL_SHY } from './data';
+import { ALARM_R, COVER_MIN, SHELL_SHY } from './data';
 import {
   alongOf,
   coverOf,
@@ -24,6 +25,7 @@ import {
   gunAt,
   gunTarget,
   inArc,
+  alarms,
   insideOf,
   landSight,
   landSquad,
@@ -47,6 +49,8 @@ const sight = (more: Partial<AssaultSight> = {}): AssaultSight => ({
   attack: 0,
   fallen: [false, false],
   guns: [coldGun(), coldGun()],
+  lanes: [],
+  shells: [],
   t: 100,
   ...more,
 });
@@ -96,6 +100,30 @@ describe('landSquad', () => {
     expect(on.roles.get(5)).toBe('hold');
   });
 
+  it('mans the bunkers’ guns first, then the nests’, all but one, while an attacker is on the beach', () => {
+    const nested = (over = {}) =>
+      sight({ def: NESTED.assault!, guns: [0, 1, 2, 3].map(coldGun), ...over });
+    const team = (n: number) => Array.from({ length: n }, (_, k) => at(5 + k, 1, 60, 3 * k));
+    const guns = (n: number, over = {}, foe = -40) => {
+      const { roles, posts } = landSquad(1, [at(1, 0, foe, 0), ...team(n)], nested(over));
+      const on = [...roles].filter(([, r]) => r === 'gunner').map(([id]) => posts!.get(id)!);
+      return on.sort((p, q) => p - q);
+    };
+    expect([2, 4, 6, 8, 10].map(n => guns(n))).toEqual([
+      [0, 1],
+      [0, 1, 2],
+      [0, 1, 2, 3],
+      [0, 1, 2, 3],
+      [0, 1, 2, 3],
+    ]);
+    // No attacker left on the beach: the nests' gunners go up to the others.
+    expect(guns(8, {}, 60)).toEqual([0, 1]);
+    // A fallen bunker's nest is not theirs any more; whoever sits at a nest stays.
+    expect(guns(8, { fallen: [true, false] })).toEqual([1, 3]);
+    const held = [NOBODY, NOBODY, NOBODY, 5].map(id => ({ ...coldGun(), by: id }));
+    expect(guns(4, { guns: held })).toEqual([0, 1, 3]);
+  });
+
   it('sends every holder to the summit once a bunker fell, and gives the fallen gun to nobody', () => {
     const blue = [at(5, 1, 30, -30), at(6, 1, 30, 30), at(7, 1, 60, 0)];
     const { roles, posts } = landSquad(1, blue, sight({ fallen: [true, false] }));
@@ -107,6 +135,38 @@ describe('landSquad', () => {
     expect([posts!.get(5), posts!.get(6), posts!.get(7)]).toEqual([-1, 1, -1]);
   });
 
+  it('gives a xeno no gun, the nearest or the one that had it (the user, 2026-12-22)', () => {
+    const blue = [at(5, 1, 21, -30, { xeno: true }), at(6, 1, 60, 0), at(7, 1, 22, 30)];
+    const last = { roles: new Map([[5, 'gunner' as const]]), posts: new Map([[5, 0]]) };
+    const { roles, posts } = landSquad(1, blue, sight(), last);
+    expect(sorted(roles)).toEqual([
+      [5, 'hold'],
+      [6, 'gunner'],
+      [7, 'gunner'],
+    ]);
+    expect(posts!.get(6)).toBe(0);
+    // None but xenos: the guns stay free.
+    const all = landSquad(1, [blue[0]], sight());
+    expect(sorted(all.roles)).toEqual([[5, 'hold']]);
+  });
+
+  it('sends whoever is on foot to the bunker an attacker is at, and nobody for one far off or down', () => {
+    const edge = 30 + LANDING.bunkers[1].zone.r + ALARM_R;
+    const blue = [at(5, 1, 30, -30), at(6, 1, 30, 30), at(7, 1, 60, 0), at(8, 1, 70, 0)];
+    const posts = (red: Seen, more = {}) => {
+      const a = sight(more);
+      const sq = landSquad(1, [red, ...blue], a);
+      return [alarms(a, [red, ...blue]), sq.posts!.get(7), sq.posts!.get(8)];
+    };
+    expect(posts(at(1, 0, 20, edge - 0.1))).toEqual([[1], 1, 1]);
+    expect(posts(at(1, 0, 20, edge + 0.1))).toEqual([[], 0, 1]);
+    const down = at(1, 0, 20, 30);
+    down.state.down = 60;
+    expect(posts(down)).toEqual([[], 0, 1]);
+    // A fallen bunker calls nobody: the summit does.
+    expect(posts(at(1, 0, 20, 30), { fallen: [false, true] })).toEqual([[], -1, -1]);
+  });
+
   it('leaves the down bots out', () => {
     const blue = [at(5, 1, 30, -30, { state: { ...at(5, 1, 30, -30).state, down: 60 } })];
     expect(landSquad(1, blue, sight()).roles.size).toBe(0);
@@ -114,25 +174,48 @@ describe('landSquad', () => {
 });
 
 describe('landSight', () => {
-  it('shows the shell only once announced', () => {
+  it('shows each shell only once announced', () => {
     const a = new Assault(LANDING, 1);
     a.t = 50;
-    a.shell = { x: 1, y: 1, z: 2, hit: 50 + WARN_TICKS + 1 };
-    expect(landSight(a).shell).toBeUndefined();
+    a.shells = [0, 1].map(k => ({ x: 1 + 20 * k, y: 1, z: 2, hit: 51 + 50 * k + WARN_TICKS }));
+    expect(landSight(a).shells).toEqual([]);
     a.t += 1;
-    expect(landSight(a).shell).toEqual([1, 1, 2]);
+    expect(landSight(a).shells).toEqual([[1, 1, 2]]);
+    a.t += 50;
+    expect(landSight(a).shells).toEqual([
+      [1, 1, 2],
+      [21, 1, 2],
+    ]);
   });
 });
 
 describe('the marked shell spot', () => {
   it('is shunned within SHELL_SHY, fled straight away from, uphill when on it', () => {
     const shell: Vec3 = [-20, 1, 0];
-    expect(underShell(shell, { x: -20 + SHELL_SHY - 0.1, z: 0 })).toBe(true);
-    expect(underShell(shell, { x: -20, z: SHELL_SHY + 0.1 })).toBe(false);
+    expect(underShell([shell], { x: -20 + SHELL_SHY - 0.1, z: 0 })).toBe(shell);
+    expect(underShell([shell], { x: -20, z: SHELL_SHY + 0.1 })).toBeUndefined();
     const away = fleeShell(arena, shell, { x: -20, y: 1, z: -2 });
     expect(away[2]).toBeLessThan(-SHELL_SHY);
     expect(flat(away[0], away[2], shell[0], shell[2])).toBeGreaterThan(SHELL_SHY);
     expect(fleeShell(arena, shell, { x: -20, y: 1, z: 0 })[0]).toBeGreaterThan(-20 + SHELL_SHY);
+  });
+
+  it('is fled clear of the other marks, whichever side they are on', () => {
+    const shells: Vec3[] = [
+      [-20, 1, 0],
+      [-20, 1, -10],
+      [-10, 1, 3],
+    ];
+    for (const [x, z] of [
+      [-20, -4.5],
+      [-15.5, 1],
+      [-20, 0],
+      [-22, 3],
+    ]) {
+      const mark = underShell(shells, { x, z })!;
+      const to = fleeShell(arena, mark, { x, y: 1, z }, shells);
+      expect(underShell(shells, { x: to[0], z: to[2] })).toBeUndefined();
+    }
   });
 });
 

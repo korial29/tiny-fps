@@ -10,6 +10,7 @@ import {
   SPRINT_SPEED,
   WALLRUN_GRAVITY,
 } from '../constants/movement';
+import { WIRE_SPEED } from '../assault/data';
 import { SWIM_RISE } from '../constants/core';
 
 import { EV, KEY, MODE, SIDE } from '../types';
@@ -70,6 +71,9 @@ export const swim = (p: PlayerState, w: World, c: Ctl): void => {
   p.vx += (c.wx * pace * flat - p.vx) * k;
   p.vz += (c.wz * pace * flat - p.vz) * k;
   p.vy += ((f !== 0 ? f * Math.sin(p.pitch) * pace : SWIM_RISE) - p.vy) * k;
+  if (c.caught) {
+    cap(p, WIRE_SPEED);
+  }
   const speed: [number, number, number] = [len(p.vx, p.vz), p.vx, p.vz];
   fly(p, w, heightOf(p), 0, false, c.bodies);
   // Near the surface, swimming forward against a top low enough (GRAB_MIN to GRAB_MAX over the
@@ -152,6 +156,11 @@ export const free = (p: PlayerState, w: World, c: Ctl): void => {
   }
   if (p.mode === MODE.AIR) {
     air(p, w, c, burst);
+  }
+
+  // In the barbed wire no key takes him past WIRE_SPEED, not for the step's own metres either.
+  if (c.caught) {
+    cap(p, WIRE_SPEED);
   }
 
   // A burst has no gravity, unless the dasher is rising (a jump out of a dash keeps its arc).

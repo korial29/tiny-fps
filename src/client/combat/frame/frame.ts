@@ -19,11 +19,12 @@ export const frameCombat = (
   keys: number,
   dt: number,
   now: number,
+  back?: number,
 ) => {
   s.cues.advance(now, me ? [me, ...others] : others);
   s.tracer.update(dt);
   if (me) {
-    ownFrame(s, me, keys, now);
+    ownFrame(s, me, keys, now, back);
   } else {
     ownGone(s);
   }

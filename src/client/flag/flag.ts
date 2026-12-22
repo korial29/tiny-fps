@@ -2,6 +2,7 @@
 // a cloth that waves), as triangles in the renderer's vertex format (mesh.ts). Pure functions of the
 // state and the clock, no state, no DOM, no GL. Everything is lit and casts a shadow, but the rings
 // and the pole tips (layer -2), which glow.
+import type { LaneState } from '../../shared/assault/lanes';
 import { FLAG_REACH } from '../../shared/constants/core';
 import { teamColor } from '../survival/look';
 import { FLAG } from '../../shared/types';
@@ -82,6 +83,8 @@ export interface CtfScene {
   plates?: readonly Vec3[];
   /** The landing's round tick the barges are drawn at (Predictor.landing()), fractional; none outside it. */
   landing?: number;
+  /** Each lane's times with it (AssaultState.lanes); none: the usual waves. */
+  lanes?: readonly LaneState[];
 }
 
 /** The flags to draw from a snapshot: each at its base, where it lies, or on the back of its carrier (none if he is not drawn). */

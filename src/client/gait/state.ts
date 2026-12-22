@@ -1,6 +1,7 @@
 import type { Seat as GunSeat } from '../../shared/assault/types';
 import type { PlayerState } from '../../shared/types';
 import type { Vec3 } from '../mesh';
+import type { Deck } from './deck';
 import { JOINT as J, RESTS, rest } from '../rig';
 import type { Floor, Foot, Seat } from './types';
 import type { World } from '../../shared/world';
@@ -117,12 +118,12 @@ export interface State {
   /** The last update's world and floor, which keep the feet over it after every clip (floor.ts). */
   world: World | undefined;
   floor: Floor | undefined;
-  /** The landing barge's deck velocity under him, set before each update (deck.ts); none on his own feet. */
-  deck: Vec3 | undefined;
+  /** The landing barge's deck under him, set before each update (deck.ts); none on his own feet. */
+  deck: Deck | undefined;
   /** How far he stands braced on a deck, 0 to 1, eased (data/deck.ts RIDE.ease). */
   aboard: number;
-  /** Whether he stood on a deck in the last update. */
-  decked: boolean;
+  /** The deck he was on in the last update. */
+  decked: Deck | undefined;
 }
 
 export const createState = (bow: number, kind: number, fidgets: boolean, own = false): State => {
@@ -284,6 +285,6 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
     floor: undefined,
     deck: undefined,
     aboard: 0,
-    decked: false,
+    decked: undefined,
   };
 };

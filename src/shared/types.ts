@@ -1,3 +1,4 @@
+import type { LaneState } from './assault/lanes';
 import type { GameMode } from './mode';
 import type { Perk } from './perks/data';
 
@@ -260,7 +261,7 @@ export interface PlayerState {
   yaw: number;
   pitch: number;
   /**
-   * The landing's bunker gun he holds (its index in AssaultDef.bunkers), on the client's drawn copy
+   * The landing's gun he holds (its index in gunsOf(), assault/gun.ts), on the client's drawn copy
    * alone (client/assault/gun/rider.ts mounted()): never sent, never simulated.
    */
   gun?: number;
@@ -635,7 +636,8 @@ export interface Snapshot {
 
 /**
  * The landing as a snapshot carries it (assault/, protocol/assault.ts). Ticks are host ticks
- * (TICK_HZ): the round's clock `t` places a carried body on its barge (assault/index.ts carry()).
+ * (TICK_HZ): the round's clock `t` and the lanes' times place the barges and who is on them
+ * (assault/barge.ts).
  */
 export interface AssaultState {
   /** The round, 1 or 2. */
@@ -646,9 +648,15 @@ export interface AssaultState {
   t: number;
   /**
    * Each bunker of AssaultDef.bunkers: the ticks its zone was held by the attackers alone, and
-   * whether it fell; its gun's gunner (NOBODY: none), heat (0 to GUN_HEAT) and overheat (assault/gun.ts).
+   * whether it fell.
    */
-  bunkers: { held: number; fallen: boolean; gunner: number; heat: number; hot: boolean }[];
+  bunkers: { held: number; fallen: boolean }[];
+  /** Each gun, the bunkers' then the nests' (gunsOf()): its gunner (NOBODY: none), heat (0 to GUN_HEAT) and overheat. */
+  guns: { gunner: number; heat: number; hot: boolean }[];
+  /** Each lane of AssaultDef.barges: when its barge set out, and when it and the one before back off. */
+  lanes: LaneState[];
+  /** A wave is owed the next lane freed (Assault.owed): who is down boards then, not at the next wave. */
+  owed: boolean;
   /** The summit is locked: every bunker still holds. */
   locked: boolean;
   /** Ticks the summit was held by the attackers alone, this round. */
@@ -658,10 +666,11 @@ export interface AssaultState {
   /** Bunkers the first round's attackers took (the current count while it runs). */
   firstFell: number;
   /**
-   * The next shell on the beach (assault/shells.ts), once announced (SHELL_WARN before its hit):
-   * its spot on the ground, to the centimetre, and the round's tick it hits. Absent: none coming.
+   * The shells coming down on the beach (assault/shells.ts), each once announced (SHELL_WARN before
+   * its hit), in the order of their hits: its spot on the ground, to the centimetre, and the round's
+   * tick it hits.
    */
-  shell?: { x: number; y: number; z: number; hit: number };
+  shells: { x: number; y: number; z: number; hit: number }[];
 }
 
 /**

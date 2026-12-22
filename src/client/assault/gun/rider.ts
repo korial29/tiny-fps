@@ -34,7 +34,7 @@ export const gunEye = (seat: Seat, yaw: number, pitch: number): Vec3 =>
   onGun(seat, yaw, pitch, EYE_IN);
 
 /**
- * `p` as drawn on the gun of bunker `k` on `seat`: round its pivot with its yaw, nothing in hand
+ * `p` as drawn on gun `k` (gunsOf()) on `seat`: round its pivot with its yaw, nothing in hand
  * (the gun's grips take both), `gun` naming it for the gait and the own body.
  */
 export const mounted = (p: PlayerState, k: number, seat: Seat): PlayerState => {

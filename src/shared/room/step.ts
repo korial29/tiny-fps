@@ -1,7 +1,8 @@
 import { RAIL_DRAIN } from '../constants/guns';
+import { shoreWorld } from '../assault/barge';
 import { isDeathmatch } from '../deathmatch';
 import { STRIKE, step } from '../gun';
-import { bruise } from '../physics';
+import { bruise, respawn } from '../physics';
 import { crowd } from '../physics/crowd';
 import type { Body } from '../physics';
 import { disk, lob } from '../plasma';
@@ -27,7 +28,7 @@ export const stepping = {
   apply(this: Room, p: Player, input: Input): void {
     if (p.bank > 0) {
       p.bank--;
-      // A barge carries him: his look alone (room/assault.ts).
+      // A barge carries him: his step is on its deck (room/assault.ts).
       if (aboard(this, p, input)) {
         p.ack = input.seq;
         return;
@@ -62,7 +63,8 @@ export const stepping = {
         const struck = step(
           p.state,
           input,
-          this.world,
+          // The landing's grounded barges are part of it (assault/barge.ts).
+          shoreWorld(this.world, this.ctf.assault?.lanes, this.ctf.assault?.t),
           p.info.team,
           !this.ctf.over,
           // The vehicles, and the other players as they stand now (soft: crowd.ts).
@@ -77,6 +79,9 @@ export const stepping = {
         );
         if (lying && p.state.down === 1 && isDeathmatch(this.rules)) {
           comeBack(this, p);
+        } else if (lying && p.state.down === 1 && this.world.def.assault) {
+          // The landing's: reland() below gives him his seat of the rear.
+          respawn(p.state, this.world, p.info.team, this.kit(p));
         }
         if (lying && p.state.ev & EV.RESPAWN && p.escort !== undefined) {
           // An escort comes back beside its owner (room/escort.ts).

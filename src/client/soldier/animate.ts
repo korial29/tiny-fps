@@ -17,7 +17,7 @@ import { dashing, felled } from '../face/expression';
 import { EXECUTE, FEAST, PUMMEL } from '../xeno/feast/constants';
 import { bare, blowOf, blowing, thrown } from '../gait/fists';
 import { frame } from '../gait/maths';
-import { deckOf, onDeck } from '../gait/deck';
+import { deckOf, onDeck, underfoot } from '../gait/deck';
 import { focus } from '../gun/held';
 import { ease, handOf, palming, span, swapOf } from '../gun/reload';
 import { holdOf, kindOf, tiltOf } from '../gun/kinds';
@@ -77,7 +77,7 @@ export const animate = (
     // A survival crawler's kill puts the weapon away: nothing in hand until he is back (disarm.ts).
     const empty = emptied(shown, seen?.empty);
     // A running landing barge carries him: he stands on its deck, and moves against it (deck.ts).
-    const deck = deckOf(world, shown, seen?.gait.deck);
+    const deck = deckOf(world, shown);
     const aboard = onDeck(shown, deck);
     const free = empty
       ? disarmed(aboard)
@@ -109,7 +109,7 @@ export const animate = (
     const seat = seatOf(p, rovers);
     if (r) {
       r.seat = seat;
-      const floor = world && floorOf(world, p.y);
+      const floor = world && floorOf(underfoot(world), p.y);
       r.gait.stance = r.plain ? undefined : stanceOf(p.id, look);
       r.gait.deck = deck;
       r.gait.update(p, dt, floor, seat, world);

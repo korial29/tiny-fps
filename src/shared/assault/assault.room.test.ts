@@ -57,28 +57,23 @@ describe('the landing: the room', () => {
 });
 
 describe('the landing: the barges', () => {
-  it('boards the attackers at the round start and carries them, their look alone, to the shore', () => {
+  it('boards the attackers at the round start and carries them to the shore', () => {
     const { rc, red, blue, a, step } = setup();
     expect(a.aboard.get(red.info.id)).toEqual([0, 0]);
     const start = bargeSpot(LANDING.barges[0], 0, 0);
     expect(feet(red)).toEqual({ x: start.x, y: start.y, z: start.z });
     expect(REAR).toContainEqual(feet(blue));
-    for (let k = 1; k <= 60; k++) {
-      step(rc, KEY.FORWARD | KEY.JUMP | KEY.FIRE, 1);
+    // Standing still, he keeps his slot to the float32; no weapon works aboard.
+    for (let k = 1; k <= RUN_TICKS; k++) {
+      step(rc, KEY.FIRE, 1);
+      const spot = bargeSpot(LANDING.barges[0], 0, k);
+      expect(feet(red)).toEqual({ x: spot.x, y: spot.y, z: spot.z });
+      expect(red.state.vx).toBe(spot.vx);
     }
-    const spot = bargeSpot(LANDING.barges[0], 0, 60);
-    expect(feet(red)).toEqual({ x: spot.x, y: spot.y, z: spot.z });
-    expect(red.state.vx).toBeCloseTo(50 / 6, 4);
     expect(red.state.yaw).toBeCloseTo(1, 3);
-    for (let k = 61; k <= RUN_TICKS; k++) {
-      step(rc, KEY.FORWARD, 1);
-    }
-    // Grounded: on the slot at the lane's end, the barge's riders free.
-    const end = bargeSpot(LANDING.barges[0], 0, RUN_TICKS);
-    expect(feet(red)).toEqual({ x: end.x, y: end.y, z: end.z });
+    expect(red.state.shots).toBe(0);
+    // Grounded: his slot of the wave is free.
     expect(a.aboard.size).toBe(0);
-    step(rc, KEY.FORWARD, 1);
-    expect(red.state.x).not.toBe(end.x);
   });
 
   it('keeps a dead attacker down until the next wave sets out, then boards him', () => {

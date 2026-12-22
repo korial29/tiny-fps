@@ -14,7 +14,8 @@ import { MODE } from '../../../shared/types';
 import type { Choice, PlayerState } from '../../../shared/types';
 import { ray } from '../../../shared/world';
 import type { World } from '../../../shared/world';
-import { carry } from '../../../shared/assault';
+import { stand } from '../../../shared/assault';
+import { norm } from '../../../shared/physics/maths';
 import type { AssaultDef } from '../../../shared/assault/types';
 import { loadClasses } from '../../classes/kit';
 import { kindOf } from '../../gun/kinds';
@@ -199,7 +200,8 @@ export const replay = (
       const input = onWire({ keys: m.keys(tick), yaw: m.yaw, pitch: 0, seq: 0 });
       if (m.lane) {
         // Carried, as the room carries him: his look alone, the body on its slot at the next tick.
-        carry(p, input, m.lane, 0, tick + 1);
+        [p.yaw, p.pitch] = [norm(input.yaw), input.pitch];
+        stand(p, m.lane, 0, tick + 1);
       } else {
         step(p, input, yard, 0, [], kit);
       }

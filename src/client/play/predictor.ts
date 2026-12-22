@@ -64,8 +64,8 @@ export interface Predictor {
   rovers(now: number, alpha: number): Rover[];
   /**
    * The landing's round tick the barges are drawn at (assault/), fractional: while a barge carries
-   * the own player his own, eased by the last alpha me() took, else the others' at now -
-   * INTERP_DELAY. Undefined outside the landing.
+   * the own player his own, free of the network's jitter (tide.ts), at the last alpha view() took,
+   * else the others' at now - INTERP_DELAY. Undefined outside the landing.
    */
   landing(now: number): number | undefined;
   /** The rover the own player is seated in (its index) and his seat (0 the driver's), or undefined on foot. */

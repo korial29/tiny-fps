@@ -31,6 +31,16 @@ export const SLOTS: readonly (readonly [across: number, back: number])[] = [
 ];
 
 /**
+ * A grounded barge puts ashore whoever is still aboard (the main session, 2026-12-22): from SWEEP
+ * seconds after the grounding they are driven out over the ramp at SWEEP_SPEED m/s at least, so that
+ * the last of them, at the stern, is off as it backs away (hull.ts OFF); anyone left then (stuck
+ * behind the helm) is set down on the sand SWEEP_OUT metres past the ramp's foot.
+ */
+export const SWEEP = 2;
+export const SWEEP_SPEED = 8.5;
+export const SWEEP_OUT = 0.8;
+
+/**
  * The weapons each class comes with at every spawn of an unranked landing, by their ids in
  * rank/data.ts, full (assault/arms.ts); the racks give the others. The user, 2026-12-22: "everyone
  * starts with an assault rifle and a pistol, the Hunter blade and pistol, the xeno nothing". The

@@ -47,6 +47,8 @@ import { drift, paced } from '../ready/life';
 import { chopOf, seedOf } from '../ready/trunk';
 import { BACK_TD, BACK_TO, BULGE, KEEP_SIDE, LATERAL, PULL, STRAFE_GAP } from './data/moves';
 
+/** Under this speed against a barge's deck (m/s) he stands on it. */
+const STILL = 0.5;
 const WIDE_REACH = LATERAL * LATERAL - 1;
 /**
  * How far a foot is from under its hip (`dx`, `dz`), a step across (`rx`, `rz`) counting for
@@ -67,18 +69,16 @@ export const update = (
   dt = clamp(dt, 0, 0.1);
   // On a running barge the deck carried him since the last frame, the one it grounds in too: his
   // feet ride with it.
-  if (
-    (me.deck || me.decked) &&
-    me.known &&
-    Math.hypot(p.x - me.q.x, p.y - me.q.y, p.z - me.q.z) <= TELEPORT
-  ) {
-    rideDeck(me, p);
+  if (me.decked && me.known && Math.hypot(p.x - me.q.x, p.y - me.q.y, p.z - me.q.z) <= TELEPORT) {
+    rideDeck(me, me.decked);
   }
   me.fresh = !me.known || Math.hypot(p.x - me.q.x, p.y - me.q.y, p.z - me.q.z) > TELEPORT;
-  // Braced on a deck as he boards (at once if he is first seen there), and out of it once ashore.
+  // Braced on a deck as he boards (at once if he is first seen there) and stands, out of it as he
+  // walks or jumps there and once ashore.
+  const braced = +(!!me.deck && p.mode == MODE.GROUND && Math.hypot(p.vx, p.vz) < STILL);
   me.aboard = me.fresh
-    ? +!!me.deck
-    : me.aboard + (+!!me.deck - me.aboard) * (1 - Math.exp(-dt / RIDE.ease));
+    ? braced
+    : me.aboard + (braced - me.aboard) * (1 - Math.exp(-dt / RIDE.ease));
   const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH;
   const air = p.mode == MODE.AIR || onChain(p.mode);
   // The stride sees the velocity a moment late, so that a stop or a turn moves the feet smoothly.
@@ -541,5 +541,5 @@ export const update = (
   me.dirty = true;
   Object.assign(me.q, p);
   me.known = true;
-  me.decked = !!me.deck;
+  me.decked = me.deck;
 };

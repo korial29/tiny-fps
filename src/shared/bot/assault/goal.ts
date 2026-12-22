@@ -5,7 +5,8 @@
 // marked shell's ring and of the barbed wire, then past the seawall pushes the nearest standing bunker's zone, and the
 // summit once it unlocks; near a fallen bunker's gun with a defender in its arc, it mans it. A
 // defender mans its bunker's gun or holds its zone, then the summit.
-import { aboardAt, inHold } from '../../assault';
+import { inHold } from '../../assault';
+import { aboardAt, groundedAt } from '../../assault/barge';
 import { GUN_REACH } from '../../assault/data';
 import { arc, gunSpot, holderOf } from '../../assault/gun';
 import { wireAt } from '../../assault/wire';
@@ -58,7 +59,7 @@ import {
   WAIT_MAX,
 } from './data';
 
-const { CROUCH, FIRE, USE } = KEY;
+const { CROUCH, FIRE, FORWARD, SPRINT, USE } = KEY;
 
 /** Ticks a bot gives a cover spot to reach before it looks for the next one. */
 const REACH_TICKS = 12 * TICK_HZ;
@@ -112,16 +113,18 @@ export class BotLand extends BotVip {
       this.heats[k] = g.heat;
     });
     const p = s.me.state;
-    const lane = aboardAt(a.def, p, a.t);
+    const riding = aboardAt(a.def, p, a.t);
+    const lane = riding ?? groundedAt(a.def, p, a.t);
     if (lane) {
-      // Carried: its keys are nobody's but its look; a way is planned once it is on its feet.
-      const { from, to } = a.def.barges[lane[0]];
+      // Carried, it stands where it boarded; grounded, straight out over the ramp, the mesh knowing
+      // no barge. A way is planned once it is on the sand.
+      const { from, to } = lane;
       this.why = 'barge';
       this.goal = undefined;
       this.cover = undefined;
       [this.rallied, this.rallyIn] = [false, 0];
       this.look = this.aim = toward(from[0], from[2], to[0], to[2]);
-      return { keys: 0, yaw: this.aim, pitch: 0 };
+      return { keys: riding ? 0 : FORWARD | SPRINT, yaw: this.aim, pitch: 0 };
     }
     const k = a.guns.findIndex(g => g.by === s.me.id);
     if (k >= 0) {

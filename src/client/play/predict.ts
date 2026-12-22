@@ -9,15 +9,17 @@
 // The rovers his steps meet (the bodies he walks into, the fleet the predicted ones stop on) are
 // the latest snapshot's, with the predicted ones in their place: exact while they stand still.
 // So are the other players he bumps into (physics/crowd.ts).
-// A body a landing barge carries (assault/) is placed from the round's clock, as the host places it:
-// the snapshot's round tick, plus one a pending input (the host applies one a tick).
+// On a landing barge (assault/barge.ts) his steps are on its deck, at the round's clock: the
+// snapshot's round tick, plus one a pending input (the host applies one a tick). It is drawn under
+// him at a clock free of the jitter (tide.ts).
 // A bump (tackle.ts) is the host's, on the enemies as the own player drew them at the input's view
 // tick; his own brake is predicted on the same drawn enemies, so the hit does not snap him back.
 import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
 import { FFA } from '../../shared/deathmatch';
 import { step } from '../../shared/gun';
 import { officerKit } from '../../shared/assassination';
-import { RUN_TICKS, aboardAt, bargeSpot, carry, phaseOf } from '../../shared/assault';
+import { bargeOff, bargeSpeed, phaseOf } from '../../shared/assault';
+import { aboardAt, carry, sail, shoreWorld, sweep } from '../../shared/assault/barge';
 import { man } from '../../shared/assault/gun';
 import type { GunHeat } from '../../shared/assault/gun';
 import { kitOf } from '../../shared/kit';
@@ -36,6 +38,7 @@ import { easeBow } from '../ninja/eased';
 import { createHostClock } from './clock';
 import { lerp, mid, mix, state } from './ease';
 import type { Predictor } from './predictor';
+import { createTide } from './tide';
 
 /** Unacked inputs kept at most (2 s at 60 Hz): a stalled host does not grow the list. */
 const MAX_PENDING = 120;
@@ -89,17 +92,14 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
   let carK = 0;
   /** The rover he has just left, coasting on as predicted, and when he left it. */
   let ghost: { k: number; r: Rover; prev: Rover; t: number; end?: number } | undefined;
-  /**
-   * The barge that carries the own player (assault/): its lane, his slot, and the round's tick of
-   * his last step. Undefined on his own feet.
-   */
-  let boat: { lane: number; slot: number; t: number } | undefined;
+  /** The landing's clock at the own steps, and the one his barge is drawn at. */
+  const tide = createTide(world.def.assault);
   /**
    * The bunker's gun the own player holds (assault/gun.ts): its index and its heat, reset from each
    * snapshot and replayed with his inputs, as the host runs them. Undefined off a gun.
    */
   let post: { k: number; g: GunHeat } | undefined;
-  /** The share of a step me() last eased the own player by: the own barge's clock goes with it. */
+  /** The share of a step view() last drew the own player at: the barges are drawn at it too. */
   let eased = 0;
   /** The time of the last step, or of the last snapshot when steps carry none. */
   let clock = 0;
@@ -125,21 +125,31 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
     ...crowd(snaps.at(-1)?.s.players ?? [], p),
   ];
 
+  /** One input of `p` on foot, as the host applies it: on a running barge's deck, else in the map. */
+  const walk = (p: PlayerState, i: Input): void => {
+    const [def, t, last] = [world.def.assault, tide.t, snaps.at(-1)?.s];
+    const lane = def && t !== undefined ? aboardAt(def, p, t) : undefined;
+    if (lane) {
+      sail(p, i, world, lane, t!, last?.players ?? [], last?.assault?.t ?? t!, kit);
+    } else {
+      sweep(p, world, t);
+      step(p, i, shoreWorld(world, t), team, armed, solids(p), kit);
+    }
+  };
+  /** The host's tick after an input: the barges go on, unless the match is over. */
+  const pass = (p: PlayerState): void => {
+    if (tide.t !== undefined && armed) {
+      carry(world.def.assault!, p, tide.t);
+    }
+  };
+
   /** One input of the own player, as the host applies it: at the wheel the rover's step, else his own. */
   const advance = (i: Input): void => {
-    const lanes = world.def.assault?.barges;
     const seat = post && !own!.down ? world.def.assault?.bunkers[post.k]?.gun : undefined;
     if (post && seat) {
       // At a bunker's gun: his look aims it, FIRE heats it, USE gets him off where he stands.
       if (man(own!, i, seat, post.g, armed) === 'out') {
         post = undefined;
-      }
-    } else if (boat && lanes) {
-      // On a barge: his look alone, the body on its slot at the next tick; grounded, his own again.
-      const ticks = phaseOf(++boat.t);
-      carry(own!, i, lanes[boat.lane], boat.slot, ticks);
-      if (ticks >= RUN_TICKS) {
-        boat = undefined;
       }
     } else if (car && own!.mode === MODE.RIDE && car.driver === id) {
       if (ride(own!, car, i, world, team, fleet())) {
@@ -150,11 +160,15 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
         car = park(world)[carK];
       }
     } else {
-      step(own!, i, world, team, armed, solids(own!), kit);
+      walk(own!, i);
       // The host's bump after the step (Room.tackle()): his side of it, the brake.
       if (!kit.xeno && ramming(own!) && drawn.get(i)?.some(s => reaches(own!, s))) {
         brake(own!);
       }
+    }
+    pass(own!);
+    if (armed) {
+      tide.next();
     }
   };
   const driving = (): boolean => !!car && own?.mode === MODE.RIDE && car.driver === id;
@@ -218,25 +232,52 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
       .filter(bumpable);
   };
 
+  /** The landing's tick the barges are drawn at: the snapshots', or his own while one carries him. */
+  const landing = (now: number): number | undefined => {
+    if (!snaps.at(-1)?.s.assault) {
+      return undefined;
+    }
+    const { a, b, u } = around(now);
+    const [ta, tb] = [a.s.assault?.t, b.s.assault?.t];
+    if (ta === undefined || tb === undefined) {
+      return ta ?? tb;
+    }
+    // A new round between the two snapshots: the later one's clock.
+    const seen = tb >= ta ? ta + (tb - ta) * u : tb;
+    return following ? seen : tide.drawn(seen, eased);
+  };
+
   const others = (now: number): PlayerState[] => {
     const last = snaps.at(-1);
     if (!last) {
       return [];
     }
     const { a, b, u } = around(now);
-    // Aboard, the own barge runs on his clock: the others it carries ride on it, on their slots.
+    // Who a barge carries rides on it as it is drawn (landing()): eased on its deck, not in the sea.
     const def = world.def.assault;
-    const on = boat && def && b.s.assault ? b.s.assault.t : undefined;
+    const [ta, tb] = [a.s.assault?.t, b.s.assault?.t];
+    const at = def && tb !== undefined ? landing(now) : undefined;
     return (fog ? b : last).s.players
       .filter(p => p.id !== id)
       .map(p => {
         const pa = a.s.players.find(q => q.id === p.id);
         const pb = b.s.players.find(q => q.id === p.id);
         const drawn = pa && pb ? lerp(state(pa), state(pb), u) : state(pb ?? pa ?? p);
-        const at = on !== undefined && pb ? aboardAt(def!, pb, on) : undefined;
-        if (at && boat) {
-          const ticks = phaseOf(Math.max(0, boat.t - 1 + eased));
-          Object.assign(drawn, bargeSpot(def!.barges[at[0]], at[1], ticks));
+        if (at !== undefined && pb) {
+          const [la, lb] = [pa && aboardAt(def!, pa, ta ?? -1), aboardAt(def!, pb, tb!)];
+          const lane = lb ?? la;
+          if (lane) {
+            // On the deck where the two snapshots have him (just boarded, the later), the deck where it is drawn.
+            const [ax, az] = bargeOff(lane, phaseOf(la ? ta! : tb!));
+            const [bx, bz] = bargeOff(lane, phaseOf(tb!));
+            const [ox, oz] = bargeOff(lane, phaseOf(at));
+            const from = la ? pa! : pb;
+            drawn.x = (from.x - ax) * (1 - u) + (pb.x - bx) * u + ox;
+            drawn.z = (from.z - az) * (1 - u) + (pb.z - bz) * u + oz;
+            const [vx, vz] = bargeSpeed(lane, phaseOf(tb!));
+            const [wx, wz] = bargeSpeed(lane, phaseOf(at));
+            [drawn.vx, drawn.vz] = [drawn.vx + wx - vx, drawn.vz + wz - vz];
+          }
         }
         return drawn;
       });
@@ -309,7 +350,6 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
     if (following) {
       return self(clock + t * STEP);
     }
-    eased = t;
     const p = lerp(prev, own, t);
     const at = riding();
     const r = at && rovers(clock + t * STEP, t)[at.rover];
@@ -355,6 +395,9 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
         prev = state(own);
         carPrev = car && { ...car };
         advance(input);
+        if (armed) {
+          tide.live(own);
+        }
         drop(clock);
         ev |= own.ev;
         fall = Math.max(fall, own.fall);
@@ -383,10 +426,7 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
       }
       own = state(me);
       prev = state(own);
-      // A barge carries him when the host has him on a slot at the snapshot's round tick.
-      const on =
-        s.assault && world.def.assault ? aboardAt(world.def.assault, own, s.assault.t) : undefined;
-      boat = on && { lane: on[0], slot: on[1], t: s.assault!.t };
+      tide.reset(s.assault?.t);
       // A gun he holds, as the host's tick left it: its heat replayed with his inputs.
       const gk = s.assault?.bunkers.findIndex(b => b.gunner === id) ?? -1;
       const gun = s.assault?.bunkers[gk];
@@ -426,39 +466,30 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
     me,
 
     view: (alpha, input) => {
+      eased = Math.max(0, Math.min(1, alpha));
       if (!own || !prev) {
         return undefined;
       }
       // Vehicle seats, knockdowns and locked animations keep their established interpolation.
-      if (following || own.mode === MODE.RIDE || own.down || own.lock || boat || post) {
+      if (following || own.mode === MODE.RIDE || own.down || own.lock || post) {
         return me(alpha);
       }
       const future = state(own);
-      step(future, onWire({ ...input, seq }), world, team, armed, solids(future), kit);
+      walk(future, onWire({ ...input, seq }));
+      pass(future);
       // A respawn is a teleport, not a path for the camera to interpolate across the map.
       if (future.ev & EV.RESPAWN) {
         return state(own);
       }
       const t = Math.max(0, Math.min(1, alpha));
-      return { ...own, ...mid(own, future, t), ...easeBow(own, future, t) };
+      const p = { ...own, ...mid(own, future, t), ...easeBow(own, future, t) };
+      // On a barge, where it is drawn (tide.ts).
+      const [dx, dz, dvx, dvz] = tide.shift(t);
+      return { ...p, x: p.x + dx, z: p.z + dz, vx: p.vx + dvx, vz: p.vz + dvz };
     },
 
     others,
-    landing: now => {
-      if (boat) {
-        return Math.max(0, boat.t - 1 + eased);
-      }
-      if (!snaps.at(-1)?.s.assault) {
-        return undefined;
-      }
-      const { a, b, u } = around(now);
-      const [ta, tb] = [a.s.assault?.t, b.s.assault?.t];
-      if (ta === undefined || tb === undefined) {
-        return ta ?? tb;
-      }
-      // A new round between the two snapshots: the later one's clock.
-      return tb >= ta ? ta + (tb - ta) * u : tb;
-    },
+    landing,
     viewTick: view,
     piloting: () => driving() && !!car?.ship,
     rovers,

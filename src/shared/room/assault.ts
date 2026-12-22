@@ -3,7 +3,8 @@
 // sent to the rear and back there DEFEND_DOWN seconds after a down (DEFEND_LATE at the summit). Assault (assault/match.ts) keeps the rules; this moves the bodies by them.
 import { TICK_HZ } from '../constants/core';
 import { DOWN_TICKS } from '../constants/guns';
-import { RUN_TICKS, WAVE_TICKS, carry, phaseOf } from '../assault';
+import { RUN_TICKS, WAVE_TICKS, phaseOf, stand } from '../assault';
+import { aboardAt, carry, sail, sweep } from '../assault/barge';
 import { DEFEND_DOWN, DEFEND_LATE, SLOTS } from '../assault/data';
 import { drawSeat } from '../assault/rear';
 import type { Seat } from '../assault/types';
@@ -86,7 +87,7 @@ const board = (room: Room, a: Assault, p: Player, ticks: number): boolean => {
   }
   respawn(p.state, room.world, p.info.team, room.kit(p));
   const [lane, slot] = free;
-  carry(p.state, undefined, a.def.barges[lane], slot, ticks);
+  stand(p.state, a.def.barges[lane], slot, ticks);
   a.aboard.set(p.info.id, free);
   room.ctf.place(p.info.id, p.state);
   return true;
@@ -107,6 +108,7 @@ export const land = (room: Room, players: readonly Player[]): void => {
   if (!a || room.ctf.over) {
     return;
   }
+  const was = a.t;
   const done = a.tick(
     players.filter(p => !p.state.down).map(p => ({ team: p.info.team, state: p.state })),
   );
@@ -117,17 +119,19 @@ export const land = (room: Room, players: readonly Player[]): void => {
   shell(room, a, players);
   cutByWire(room, players);
   const ticks = phaseOf(a.t);
-  const byId = new Map(players.map(p => [p.info.id, p]));
-  for (const [id, [lane, slot]] of a.aboard) {
-    const p = byId.get(id);
-    if (!p || p.state.down || p.info.team !== a.attack) {
+  // The barges go on, with whoever is over their decks; a slot is free again once its rider is down,
+  // over the side or, grounded, on his way out.
+  if (a.t === was + 1) {
+    players.forEach(p => carry(a.def, p.state, was));
+  }
+  const riding = new Set(
+    players
+      .filter(p => p.info.team === a.attack && aboardAt(a.def, p.state, a.t))
+      .map(p => p.info.id),
+  );
+  for (const id of [...a.aboard.keys()]) {
+    if (!riding.has(id)) {
       a.aboard.delete(id);
-    } else {
-      carry(p.state, undefined, a.def.barges[lane], slot, ticks);
-      // Grounded: the ramp is down, his next input moves him.
-      if (ticks >= RUN_TICKS) {
-        a.aboard.delete(id);
-      }
     }
   }
   // Join order: the same boarding on every run.
@@ -180,16 +184,22 @@ export const land = (room: Room, players: readonly Player[]): void => {
 };
 
 /**
- * Player `p`'s input, while a barge carries him: his look alone (carry()), and true; false when he
- * is on his own feet and the input is his step's.
+ * Player `p`'s input, while a barge carries him: his step on its deck (sail()), and true; false when
+ * he is ashore or in the water and the input is his step's in the map, once a grounded barge has
+ * driven him off it if it must (sweep()).
  */
 export const aboard = (room: Room, p: Player, input: Input): boolean => {
   const a = room.ctf.assault;
-  const at = a?.aboard.get(p.info.id);
-  if (!a || !at) {
+  if (!a) {
     return false;
   }
-  carry(p.state, input, a.def.barges[at[0]], at[1], phaseOf(a.t));
+  const lane = aboardAt(a.def, p.state, a.t);
+  if (!lane) {
+    sweep(p.state, room.world, a.t);
+    return false;
+  }
+  const others = room.players().map(q => q.state);
+  sail(p.state, input, room.world, lane, a.t, others, a.t, room.kit(p));
   return true;
 };
 

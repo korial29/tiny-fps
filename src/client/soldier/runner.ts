@@ -17,6 +17,7 @@ import type { Floor, Seat } from '../gait/types';
 import { basis } from '../mesh';
 import { skeletonOf } from '../rig';
 import type { Vec3 } from '../mesh';
+import type { Deck } from '../gait/deck';
 import { shaved } from '../skin/head';
 import { createTrail } from '../katana/trail';
 import { hookIn } from '../ninja/wind';
@@ -71,7 +72,7 @@ export const createRunner = (
   look?: Choice,
   calm = false,
   plain = false,
-  deck?: Vec3,
+  deck?: Deck,
 ): Runner => {
   // The gestures standing still are a man's: the xeno on all fours makes none (nor as it eats).
   // On its skeleton (skeletonOf()): the xeno's its own, longer armed (the user, 2026-12-08).

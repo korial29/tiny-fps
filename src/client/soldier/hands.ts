@@ -2,7 +2,6 @@ import { ROLE } from '../../shared/kit';
 import { floored } from '../../shared/physics';
 import { LIMB } from '../../shared/types';
 import { SASH } from '../armor/regions/colours';
-import { warmClaws } from '../body/claws';
 import { RAKE } from '../body/fingers';
 import type { Claws } from '../body/fingers';
 import { KIND } from '../../shared/survival/crawler/data';
@@ -184,10 +183,6 @@ export const xenoHands = (d: Dress) => {
  * A piece depends on the hand, the level and the curl alone (its glove is always CHITIN_X).
  */
 export const warmXenoHands = (lite: boolean) => {
-  if (!lite) {
-    // Its own hands in its own view (body/claws.ts), blended from these for the whole match.
-    warmClaws();
-  }
   const s = solve(rest([0, 0, 0], 0, 1));
   for (let k = 0; k <= Math.round(RAKE * 20); k++) {
     const curl = notch(k / 20);

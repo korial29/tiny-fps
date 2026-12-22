@@ -38,6 +38,7 @@ import { fitting, rehearse } from '../soldier/rehearse';
 import { armsSteps } from '../gun/warm';
 import { suits } from '../soldier/suits';
 import { gloves, warmXenoHands } from '../soldier/hands';
+import { warmClaws } from '../body/claws';
 import { keepHands } from '../body/glove';
 import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
@@ -79,6 +80,8 @@ export const weapons = {
   warmHunter,
   // The xeno's hands at every step of their curl, at the renderer's warm-up (render/shots.ts).
   warmXenoHands,
+  // The hands its own view blends (body/claws.ts), a step of the same warm-up.
+  warmClaws,
   // Landfall's dead: the bunker's man, skinned and gloved on his solved skeleton
   // (bunker/corpse.ts), and the airliner's pilot (hulk/pilot.ts, createRunner and soldier above);
   // Landfall's chunk loads with this one (landfall/scenery.ts).

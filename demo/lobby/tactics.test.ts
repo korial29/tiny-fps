@@ -71,6 +71,21 @@ describe('tactics from the Battle lobby', () => {
     expect(f.calls.map(c => c.opts.open)).toEqual([undefined, undefined]);
   });
 
+  it('never plays the hand-made Seraphfall (the user, 2026-12-22): its open map, or Highline', async () => {
+    const f = fakeMount();
+    const lost = () => Promise.reject(new Error('offline'));
+    playTactics({} as HTMLElement, 'seraphfall', () => {}, f.load);
+    playTactics({} as HTMLElement, 'seraphfall', () => {}, { ...f.load, generators: lost });
+    playTactics({} as HTMLElement, 'seraphfall', () => {}, { ...f.load, url: 'ws://x/r' });
+    await vi.runAllTimersAsync();
+    const got = f.calls.map(({ opts }) => [opts.map, typeof opts.open]);
+    expect(got.sort()).toEqual([
+      ['highline', 'undefined'],
+      ['highline', 'undefined'],
+      ['seraphfall', 'number'],
+    ]);
+  });
+
   it('hands the match the level chosen for the AI commander', async () => {
     const f = fakeMount();
     playTactics({} as HTMLElement, 'highline', () => {}, { ...f.load, skill: 2 });

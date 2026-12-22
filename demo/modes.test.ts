@@ -6,7 +6,7 @@ import { MODES as ALL } from '../src/shared/mode';
 import * as shared from '../src/shared/mode';
 import { MAPS } from '../src/shared/maps';
 import { BEACHHEAD } from '../src/shared/beachhead/level';
-import { TACTICS_MAPS } from '../src/shared/tactics/maps';
+import { SOLO_MAPS, TACTICS_MAPS } from '../src/shared/tactics/maps';
 import { MODES, askedMode, cardDef, landingOn, modeName, offersMap } from './modes';
 
 describe('mode names', () => {
@@ -81,7 +81,7 @@ describe('tactics on the title page', () => {
   });
 
   it('plays tactics on each map it is offered on', () => {
-    for (const map of TACTICS_MAPS) {
+    for (const map of [...TACTICS_MAPS, ...SOLO_MAPS]) {
       expect(landingOn('tactics', map)).toBe('tactics');
       expect(askedMode('tactics', map)).toBe('tactics');
     }

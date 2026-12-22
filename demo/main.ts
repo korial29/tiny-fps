@@ -91,13 +91,15 @@ let tactics: (() => void) | undefined;
 
 /** The hints and the summary under Play follow the choices, kept for the next visit. */
 const sync = () => {
-  // Tactics are not offered on Seraphfall (the user, 2026-12-22): its card goes, Highline's is taken.
+  // Tactics are offered on Seraphfall in the solo Battle alone, on its open map (the user,
+  // 2026-12-22): in Multiplayer its card goes, Highline's is taken.
+  const solo = kind != 'multi';
   const tactical = fields.game.value == 'tactics';
   for (const card of document.querySelectorAll<HTMLElement>('.map')) {
-    card.hidden = tactical && !tacticsOn(card.querySelector('input')!.value);
+    card.hidden = tactical && !tacticsOn(card.querySelector('input')!.value, solo);
   }
   if (tactical) {
-    fields.map.value = tacticsMap(fields.map.value);
+    fields.map.value = tacticsMap(fields.map.value, solo);
   }
   remember();
   const multi = kind == 'multi';
@@ -186,7 +188,7 @@ const start = (options: { url: string; room?: RoomRow } | { local: true }, text:
     status.textContent = 'url' in options ? text : 'Tactics';
     tactics = playTactics(
       $('game'),
-      tacticsMap(map),
+      tacticsMap(map, !('url' in options)),
       leave,
       'url' in options ? { url: options.url, name: fields.name.value.trim() } : { skill: botSkill },
     );

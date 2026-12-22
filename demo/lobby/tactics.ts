@@ -6,6 +6,8 @@
 // commander, through the chunk's socketLink().
 import { END_SCREEN } from '../../src/shared/constants/core';
 import { loadGenerators } from '../../src/shared/gen/load';
+import { opener } from '../../src/shared/gen/registry';
+import { tacticsMap } from '../../src/shared/tactics/maps';
 import type { RemoteOptions, TacticsMatch, TacticsOptions } from '../rts/mount';
 import type { TacticsLink } from '../rts/link/types';
 
@@ -29,7 +31,7 @@ export interface PlayOptions {
 }
 
 /** The maps whose solo match draws an open map each time (gen/open/, the user, 2026-12-22); the others play their own until their settings land. */
-export const OPEN_MAPS = new Set(['highline']);
+export const OPEN_MAPS = new Set(['highline', 'seraphfall']);
 
 /** What the end screen says before its countdown. */
 export const TACTICS_NEXT = 'Back to the lobby in';
@@ -78,25 +80,30 @@ export const playTactics = (
   // A server's room plays the map it says (its own wiring is to come); without the generators'
   // chunk, the map's own is played.
   const wide = !o.url && OPEN_MAPS.has(map);
-  const generators = wide
+  /** The map played and its open map's seed: never the hand-made map of one that has only its open one (maps.ts SOLO_MAPS). */
+  const own = { map: tacticsMap(map), open: undefined };
+  const drawn = wide
     ? (o.generators ?? loadGenerators)().then(
-        () => Math.floor(Math.random() * 2 ** 31),
-        () => undefined,
+        () => {
+          const open = Math.floor(Math.random() * 2 ** 31);
+          return opener()?.(map, open) ? { map, open } : own;
+        },
+        () => own,
       )
-    : undefined;
-  void Promise.all([load(), generators]).then(([{ mountTactics, socketLink }, open]) => {
+    : own;
+  void Promise.all([load(), drawn]).then(([{ mountTactics, socketLink }, { map: at, open }]) => {
     if (gone) {
       return;
     }
     const opts: TacticsOptions = {
-      map,
+      map: at,
       next: TACTICS_NEXT,
       ...(open === undefined ? {} : { open }),
       ...(o.name ? { name: o.name } : {}),
       ...(o.skill === undefined ? {} : { foeSkill: o.skill }),
     };
     match = o.url
-      ? mountTactics(host, opts, socketLink({ url: o.url, map }))
+      ? mountTactics(host, opts, socketLink({ url: o.url, map: at }))
       : mountTactics(host, opts);
     match.on('end', () => (timer = setTimeout(quit, END_SCREEN * 1000)));
     match.on('quit', quit);

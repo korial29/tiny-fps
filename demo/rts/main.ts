@@ -9,7 +9,7 @@
 // P switches in play. ?seed= draws the enemy commander's requisition (random by default),
 // ?force=0,1,2 skips the requisition screen (the squad types' indexes), ?view=hero starts in the
 // hero's eyes.
-// ?open=<seed> plays the open map of that seed (gen/open/, the user, 2026-12-22; Highline's for now).
+// ?open=<seed> plays the open map of that seed (gen/open/, the user, 2026-12-22; Highline's and Seraphfall's for now).
 // Controls in the tactics view: the arrows or the window's edges pan, Q/E turn, the wheel zooms,
 // the right button dragged turns and tilts (a squad selected: sets its move's facing), the middle
 // one dragged pans. 1/2/3, a click on a marker or a box dragged with the left button select a

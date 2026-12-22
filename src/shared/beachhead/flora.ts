@@ -20,7 +20,8 @@ import { onRock } from './cliff';
 import { CLIMBS } from './climb';
 import { FLOORS, gy, trenchX } from './ground';
 import { inWire } from './wires';
-import { CP, GUN, HEADLANDS } from './works';
+import { HEADLANDS } from './heads';
+import { CP, GUN } from './works';
 
 const sm = (t: number) => {
   const c = Math.min(Math.max(t, 0), 1);
@@ -94,6 +95,8 @@ const VIEWS = {
   lines: [
     ...CLIMBS.map(({ foot }) => [FLORA.from - 3, foot[2], foot[0], foot[2]]),
     [FLORA.from - 3, 49, 90, 42],
+    // Past the mouth of that chimney, toward the middle climb.
+    [FLORA.from + 1, 51, 90, 51],
   ],
 };
 

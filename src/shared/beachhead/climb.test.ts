@@ -11,8 +11,8 @@ import { KEY } from '../types';
 import { build } from '../world';
 import { outOf } from '../bot/assault';
 import { wireAt } from '../assault/wire';
-import { BAY, LIP_Y, lipX, topOf, face, stands, WALLS } from './cliff';
-import { CLIMBS } from './climb';
+import { BAY, HORN_X, LIP_Y, lipX, topOf, face, stands, WALLS } from './cliff';
+import { CLIMBS, WAYS_OFF } from './climb';
 import { BUNKERS, FRAME } from './frame';
 import { gy } from './ground';
 import { BEACHHEAD } from './level';
@@ -88,7 +88,7 @@ describe('the cliffs', () => {
     let n = 0;
     for (const [, bz] of BUNKERS) {
       for (const dz of [-11.6, -10, -8.4, 8.4, 10, 11.6]) {
-        for (let x = lipX(bz + dz) + 0.3; x < 106; x += 0.5) {
+        for (let x = HORN_X + 0.5; x < 106; x += 0.5) {
           const s = at(x, 31.5, bz + dz);
           for (let t = 0; t < 60; t++) {
             s.step(0, 0);
@@ -107,6 +107,18 @@ describe('the cliffs', () => {
       }
     }
     expect(n).toBeGreaterThan(30);
+  });
+
+  it('have a way off each shoulder for whoever falls on it, which the bots take', () => {
+    const nav = navOf(world);
+    for (const { from, legs } of WAYS_OFF) {
+      const f = fly(at(...from), legs);
+      expect(f.ok, JSON.stringify(f.failed)).toBe(true);
+      const end = path(nav, world, from, A.bunkers[0].door).at(-1)!.to;
+      expect(Math.hypot(end[0] - A.bunkers[0].door[0], end[2] - A.bunkers[0].door[2])).toBeLessThan(
+        1,
+      );
+    }
   });
 
   it('stand 60° or steeper under the bunkers, their walls out of reach', () => {

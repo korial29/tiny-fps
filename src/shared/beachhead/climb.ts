@@ -10,12 +10,15 @@ import { STONE } from '../beach/constants';
 import { box, ghost } from '../beach/boxes';
 import { leap, type Leg, type P } from '../routes/legs';
 import type { Brush } from '../world';
-import { BAY, face, LIP_Y, topOf, WALLS } from './cliff';
+import { BAY, face, HORN_X, LIP_Y, topOf, WALLS } from './cliff';
 import { BUNKERS, FRAME, type Vec3 } from './frame';
 import { gy } from './ground';
 
 /** Metres along z of one of the walls' boxes at its narrowest (like ones are merged), and the grid their faces are laid on. */
-const [STRIP, GRID] = [0.5, 8];
+export const STRIP = 0.5;
+/** Metres past the beach's ends the strips start and stop: behind the headlands' face (heads.ts). */
+export const ENDS = 10;
+const GRID = 8;
 /** Metres the lip stands over the highest ground behind it: the bots' mesh then takes its edge as rock, not as a slope. */
 const PROUD = 0.03;
 
@@ -33,68 +36,69 @@ const backOf = (z0: number, z1: number): number => {
   return snap(x + 0.1);
 };
 
-/** Where the rock's top meets the clifftop's ground at z: the drawing's (client/beachhead/cliff.ts). */
-export const backAt = (z: number): number => backOf(z - 0.5, z + 0.5) + 0.4;
-
 /**
  * Whether strip `i` of wall `k` is a bound to bodies (Brush.sheer: endless to a body, its own height
- * to a bolt and to sight): the rock over the lower ledge before each bunker's slit, `FRONT` m either side of its
- * middle, its flanks' wire included: short of it, the way out of the wire ran into the bound. Nobody stands nor hangs before a gun; bots that dropped on that ledge never got off it.
+ * to a bolt and to sight): the rock over the lower ledge before each bunker's slit, `FRONT` m either side
+ * of its middle, as wide as the casemate between its horns (cliff.ts HORN_X). Nobody stands nor hangs before a gun.
  */
-const FRONT = 12;
-/** Past `half` m from the middle, clear of the casemate, the lip's bound runs back to `x` alone: the clifftop behind is walked on. */
-const SIDES = { half: 5.5, x: 101 };
-const besides = (i: number): boolean =>
-  BUNKERS.every(([, bz]) => Math.abs(-4 + (i + 0.5) * STRIP - bz) > SIDES.half);
+const FRONT = 5.5;
 const shut = (i: number, k: number): boolean =>
-  k > 0 && BUNKERS.some(([, bz]) => Math.abs(-4 + (i + 0.5) * STRIP - bz) < FRONT);
+  k > 0 && BUNKERS.some(([, bz]) => Math.abs(-ENDS + (i + 0.5) * STRIP - bz) < FRONT);
+
+/** How far over the clifftop a lip's rock is a crest of its own, cut at HORN_X or `deep` m back. */
+const CREST = { over: 0.4, deep: 2.2 };
+
+/** A strip of the cliffs, STRIP m along z from z0: each wall's face and top, how far back a crest runs (0: none), and where and how high the lip's rock meets the clifftop. */
+export interface Row {
+  z0: number;
+  x: number[];
+  top: number[];
+  crest: number;
+  back: number;
+  deck: number;
+}
+/** The strips from the beach's south end to its north one: the boxes below, and the drawing (client/beachhead/cliff.ts). */
+export const ROWS: Row[] = Array.from({ length: (FRAME.wide + 2 * ENDS) / STRIP }, (_, i) => {
+  const z0 = -ENDS + i * STRIP;
+  const z = z0 + STRIP / 2;
+  const x = LEVELS.map(k => snap(face(z, k)));
+  const top = LEVELS.map(k => snap(topOf(z, k)));
+  const lip = x[WALLS - 1];
+  const back = Math.max(backOf(z0, z0 + STRIP), lip + 1);
+  // The lip stands over the ground behind it, which it follows.
+  let deck = LIP_Y;
+  for (let u = lip; u <= back; u += 0.25) {
+    deck = Math.max(deck, gy(u, z0) + PROUD, gy(u, z0 + STRIP) + PROUD);
+  }
+  deck = Math.min(deck, LIP_Y + 0.35);
+  const crest = top[WALLS - 1] > LIP_Y + CREST.over ? Math.max(HORN_X, lip + CREST.deep) : 0;
+  return { z0, x, top: [...top.slice(0, -1), crest ? top[WALLS - 1] : deck], crest, back, deck };
+});
 
 /** The walls' boxes: a row a wall, each from its face into the next one's, the top one's to the clifftop's ground. */
 const ROCK: Brush[] = (() => {
   const out: Brush[] = [];
-  const n = (FRAME.wide + 8) / STRIP;
-  const rows = Array.from({ length: n }, (_, i) => {
-    const [z0, z1] = [-4 + i * STRIP, -4 + (i + 1) * STRIP];
-    const xs = LEVELS.map(k => snap(face((z0 + z1) / 2, k)));
-    return [...xs, backOf(z0, z1)];
-  });
-  const tops = rows.map((_, i) => LEVELS.map(k => snap(topOf(-4 + (i + 0.5) * STRIP, k))));
-  for (let k = 0; k < WALLS; k++) {
-    for (let i = 0; i < n;) {
+  /** Boxes over the runs of like strips: `of` gives a strip's x0, x1 and top, or nothing. */
+  const runs = (of: (r: Row) => [number, number, number] | undefined, k: number) => {
+    for (let i = 0; i < ROWS.length;) {
+      const a = of(ROWS[i]);
       let j = i + 1;
-      while (
-        j < n &&
-        // The lip follows the ground behind it: pieces of 2 m at most.
-        (k < WALLS - 1 || (j - i) * STRIP < 2) &&
-        rows[j][k] === rows[i][k] &&
-        rows[j][k + 1] === rows[i][k + 1] &&
-        tops[j][k] === tops[i][k] &&
-        shut(j, k) === shut(i, k) &&
-        besides(j) === besides(i)
-      ) {
+      while (j < ROWS.length && String(of(ROWS[j])) === String(a) && shut(j, k) === shut(i, k)) {
         j++;
       }
-      const [z0, z1] = [-4 + i * STRIP, -4 + j * STRIP];
-      const x0 = rows[i][k];
-      const x1 = k === WALLS - 1 ? rows[i][WALLS] : rows[i][k + 1] + 0.5;
-      let top = tops[i][k];
-      if (k === WALLS - 1) {
-        for (let x = x0; x <= x1; x += 0.25) {
-          for (let z = z0; z <= z1; z += STRIP) {
-            top = Math.max(top, gy(x, z) + PROUD);
-          }
-        }
-        top = Math.min(top, LIP_Y + 0.35);
-      }
-      const cut = k === WALLS - 1 && shut(i, k) && besides(i) ? SIDES.x : x1;
-      const b = ghost(box(x0, 0, z0, cut, top, z1, STONE));
-      out.push(shut(i, k) ? { ...b, sheer: true, slick: true } : b);
-      if (cut < x1) {
-        out.push(ghost(box(cut, 0, z0, x1, top, z1, STONE)));
+      if (a) {
+        const b = ghost(box(a[0], 0, ROWS[i].z0, a[1], a[2], ROWS[i].z0 + (j - i) * STRIP, STONE));
+        out.push(shut(i, k) ? { ...b, sheer: true, slick: true } : b);
       }
       i = j;
     }
+  };
+  for (let k = 0; k < WALLS - 1; k++) {
+    runs(r => [r.x[k], r.x[k + 1] + 0.5, r.top[k]], k);
   }
+  const lip = WALLS - 1;
+  runs(r => [r.x[lip], r.back, r.deck], lip);
+  runs(r => (r.crest ? [r.x[lip], r.crest, r.top[lip]] : undefined), lip);
   return out;
 })();
 
@@ -242,5 +246,34 @@ export const CLIFFS: Brush[] = [
   ),
 ];
 
-/** The climbs' jumps the bots' mesh has no link for (WorldDef.jumps, nav/build.ts). */
-export const JUMPS = CLIMBS.flatMap(c => c.jumps);
+/** The height of the rock over wall `k` at z. */
+const ledgeAt = (z: number, k: number) => ROWS[Math.floor((z + ENDS) / STRIP)].top[k];
+/**
+ * The ways off the four shoulders, 12 m under the horns, for whoever fell on one: a jump over the
+ * chimney beside it, toward the bay's upper ledge. x and z of each one's take-off and landing.
+ */
+const ACROSS: [P, P][] = [
+  [
+    [96, 26.8],
+    [100.6, 23],
+  ],
+  [
+    [95.6, 45.2],
+    [96, 49],
+  ],
+  [
+    [96.4, 74.8],
+    [100.6, 71],
+  ],
+  [
+    [96, 93.2],
+    [100.6, 97],
+  ],
+];
+export const WAYS_OFF: Climb['jumps'] = ACROSS.map(([at, to]) => ({
+  from: [at[0], ledgeAt(at[1], 2), at[1]],
+  legs: [leap(at, to, ledgeAt(to[1], 2), { sprint: false, double: 16 })],
+}));
+
+/** The jumps the bots' mesh has no link for (WorldDef.jumps, nav/build.ts): the climbs', and off the shoulders. */
+export const JUMPS = [...CLIMBS.flatMap(c => c.jumps), ...WAYS_OFF];

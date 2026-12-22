@@ -12,8 +12,9 @@ import type { Brush } from '../world';
 import { CLIFFS } from './climb';
 import { BAG, bagBoxes } from './cover';
 import { BUNKERS, CASEMATE, FRAME, POST, SEAWALL, TRENCH } from './frame';
+import { HEAD_WALLS } from './heads';
 import { SCREE } from './scree';
-import { FLOORS, gy, headRise, LIP, trenchX } from './ground';
+import { FLOORS, gy, LIP, trenchX } from './ground';
 
 // ---------------------------------------------------------------------------------------------
 // The seawall.
@@ -221,29 +222,6 @@ const RING: Brush[] = RING_RUNS.flatMap(r => bagBoxes(r, BAG.courses * BAG.cours
 // ---------------------------------------------------------------------------------------------
 // The bounds.
 
-/**
- * The headlands' rocks, x, z, radius, height and seed (blockOf()'s form): a mass of granite past
- * each end of the beach, out into the sea and up the hill, a row of boulders at the wall and a row
- * of crags behind it, low by the beach (10 to 12 m over the sand) and rising only behind the
- * hill's foot (headRise(), the main session, 2026-12-19: the green hill dominates the sea view). Drawn only: the walls in them (BOUNDS)
- * close the beach, a rock's face standing about on them (massed() boxes on this slope ran to
- * hundreds a rock).
- */
-export const HEADLANDS: number[][] = [-1, 1].flatMap((side, e) => {
-  const z = (d: number) => (side < 0 ? -d : FRAME.wide + d);
-  const rise = (x: number) => headRise(x);
-  const front = Array.from({ length: 16 }, (_, k) => {
-    const x = -12 + k * 12 + (k % 2) * 3;
-    const r = 6 + ((k * 5) % 4);
-    return [x, z(6 + (k % 3)), r, 4 + (k % 3) + 6 * rise(x), 501 + e * 28 + k];
-  });
-  const back = Array.from({ length: 12 }, (_, k) => {
-    const x = -6 + k * 16;
-    return [x, z(16), 10 + ((k * 3) % 4), 5 + (k % 3) + 10 * rise(x), 517 + e * 28 + k];
-  });
-  return [...front, ...back];
-});
-
 /** A wall nobody passes (Brush.sheer): the beach's ends in the headlands and the rear behind the crest. */
 const sheer = (x0: number, z0: number, x1: number, z1: number): Brush => ({
   ...ghost(box(x0, -20, z0, x1, 60, z1, STONE)),
@@ -251,8 +229,7 @@ const sheer = (x0: number, z0: number, x1: number, z1: number): Brush => ({
   sheer: true,
 });
 const BOUNDS: Brush[] = [
-  sheer(-130, -4, FRAME.rear + 4, -2),
-  sheer(-130, FRAME.wide + 2, FRAME.rear + 4, FRAME.wide + 4),
+  ...HEAD_WALLS.map(([x0, z0, x1, z1]) => sheer(x0, z0, x1, z1)),
   sheer(FRAME.rear, -4, FRAME.rear + 2, FRAME.wide + 4),
 ];
 

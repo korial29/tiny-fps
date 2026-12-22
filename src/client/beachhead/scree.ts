@@ -3,9 +3,11 @@
 import { BLOCKS, footX } from '../../shared/beachhead/cliff';
 import { gy } from '../../shared/beachhead/ground';
 import { FALLEN } from '../../shared/beachhead/scree';
+import { massed } from '../../shared/beach/rocks';
 import { hash } from '../../shared/maths/hash';
 import { FRAME } from '../../shared/beachhead/frame';
 import { rock } from '../jungle/rocks';
+import { STRIDE } from '../mesh';
 
 /** Stones tried every `step` m along the foot, `empty` of them left out, `out` m off the rock at most, `r` m across (a range). */
 const STONES = { step: 0.9, empty: 0.25, out: 3.2, r: [0.22, 0.6] };
@@ -14,8 +16,36 @@ const bays = BLOCKS.map((b, i) => [i ? BLOCKS[i - 1].to : -Infinity, b.to, b.rou
   ([a, b, rough]) => b - a > 15 && Number.isFinite(b - a) && rough < 1,
 );
 
+/** Metres a boulder is drawn out of its boxes at most: the boxes' steps, the drawing's curves. */
+const OUT = 0.05;
+/** A solid boulder: Landfall's granite block, its points further than OUT from the boxes that stop a body (beach/rocks.ts massed()) drawn in to them, so that none is walked into. */
+export const boulder = (o: number[], b: number[]) => {
+  const [x, z, R, H, s] = b;
+  const parts = massed(x, z, R, H, s, Infinity, gy);
+  const from = o.length;
+  rock(o, gy, b, 3);
+  for (let i = from; i < o.length; i += STRIDE) {
+    if (o[i + 1] < gy(o[i], o[i + 2]) - 0.2) {
+      continue;
+    }
+    let [best, to] = [Infinity, [0, 0, 0]];
+    for (const p of parts) {
+      const at = [0, 1, 2].map(k => Math.min(Math.max(o[i + k], p[k]), p[k + 3]));
+      const d = Math.hypot(at[0] - o[i], at[1] - o[i + 1], at[2] - o[i + 2]);
+      if (d < best) {
+        [best, to] = [d, at];
+      }
+    }
+    if (best > OUT) {
+      for (let k = 0; k < 3; k++) {
+        o[i + k] = to[k] + ((o[i + k] - to[k]) * OUT) / best;
+      }
+    }
+  }
+};
+
 export const scree = (o: number[]) => {
-  FALLEN.forEach(b => rock(o, gy, b, 3));
+  FALLEN.forEach(b => boulder(o, b));
   const { step, empty, out, r } = STONES;
   for (let i = 0; i * step < FRAME.wide; i++) {
     const h = (k: number) => hash(i, k, 211);

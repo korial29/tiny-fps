@@ -1,13 +1,13 @@
 // The barbed wire on the landing's clifftop (the user, 2026-12-22: "put barbed wire so that the
 // attackers do not get into the bunker too easily"). Round each bunker a strip along either flank,
-// from the cliffs' lip to behind its back wall, turned in across the back and stopped `mouth` m
+// from the back of the rock's horns to behind its back wall, turned in across the back and stopped `mouth` m
 // short of the passage's line (4 m wide: a marine's sprint jump clears 2.5 m of it): the defenders come down the passage from the trench straight to the
 // gun, an attacker has to go all the way round to the trench and in by the same mouth. Where a side
 // climb arrives a strip bars the clifftop from the beach's end, open toward the bunker; where the
 // middle one does, two strips from either bunker's wire overlap, a lane to walk between them. No
 // DOM, no Node API.
 import type { WireRun } from '../assault/types';
-import { LIP_Y, lipX } from './cliff';
+import { HORN_X, LIP_Y } from './cliff';
 import { BUNKERS, FRAME, type Vec3 } from './frame';
 import { gy } from './ground';
 
@@ -57,10 +57,6 @@ const run = (x0: number, z0: number, x1: number, z1: number): WireRun[] => {
   return [...run(x0, z0, xm, zm), ...run(xm, zm, x1, z1)];
 };
 
-/** Where a flank strip starts: at the lip's furthest out over the strip's width, so that nobody walks round its end. */
-const edge = (z: number) =>
-  Math.min(...[-1, -0.5, 0, 0.5, 1].map(t => lipX(z + t * WIRE.half))) + 0.2;
-
 const [SOUTH, NORTH] = BUNKERS.map(([, z]) => z);
 /** The gap left between two strips' lines so that they meet at their edges. */
 const EDGE = WIRE.flank + WIRE.half;
@@ -70,7 +66,7 @@ export const WIRES: WireRun[] = [
     [-1, 1].flatMap(s => {
       const z = bz + s * WIRE.flank;
       return [
-        ...run(edge(z), z, WIRE.back + WIRE.half, z),
+        ...run(HORN_X + 0.2, z, WIRE.back + WIRE.half, z),
         ...run(WIRE.back, z - s * WIRE.half, WIRE.back, bz + s * WIRE.mouth),
       ];
     }),

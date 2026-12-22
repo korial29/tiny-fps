@@ -46,7 +46,8 @@ const chord = (z0: number, z1: number, { at, r }: (typeof ROUNDS)[number]): Rect
   const h = r * r - d * d;
   return h > 0 ? [at[0] - Math.sqrt(h), z0, at[0] + Math.sqrt(h), z1] : undefined;
 };
-const stepRects: Rect[] = STEPS.map(({ x, way, z }) => [
+/** The fire steps' floors, cut into the walls. */
+export const stepRects: Rect[] = STEPS.map(({ x, way, z }) => [
   Math.min(x, x + way * DIG.ledge),
   z[0],
   Math.max(x, x + way * DIG.ledge),
@@ -160,5 +161,9 @@ const steps: Brush[] = STEPS.flatMap(({ x, way, z: [z0, z1] }, k) => {
   });
 });
 
+/** The banks' boxes, a trench's walls: what is drawn over them is client/beachhead/trench/. */
+export const BANKS: Brush[] = walls();
+/** The fire steps' boxes. */
+export const TREADS: Brush[] = steps;
 /** Every box of the trenches. */
-export const PARAPETS: Brush[] = [...walls(), ...steps];
+export const PARAPETS: Brush[] = [...BANKS, ...TREADS];

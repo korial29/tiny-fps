@@ -43,7 +43,7 @@ import { headlands } from './heads';
 import { hedgehog } from './hedgehog';
 import { post } from './post';
 import { seawall } from './seawall';
-import { trenches } from './trench';
+import { trenches } from './trench/index';
 import { wires } from './wire';
 
 /** The beach's cover: hedgehogs, concrete barriers, boulders; and the trench's gabion rims. */

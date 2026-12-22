@@ -9,6 +9,7 @@ import { FOG_LAYER, FOG_RISE } from '../render/constants';
 import { BRIGHT_GRATE, BRIGHT_METAL, DULL_METAL, GRATE_RELIEF } from '../render/shader/tuning';
 import { SAND, SMOKE } from './data';
 import { GRAIN, PLUME, SKY, WATER, WET } from './water';
+import { TURF_GLSL } from './turf';
 
 /** Landfall's haze over a pixel `ds` metres from the eye, for what its own code draws (the sea, the smoke). */
 export const MIST = `1.-exp(-F.a*ds*(1.+${FOG_LAYER}*exp(${FOG_RISE}*(U-E.y))))`;
@@ -59,10 +60,10 @@ export const BEACH_ROCK = `#ifdef BEACH
 #endif
 `;
 
-/** The sand's grain and footprints, the tarps, the forest (Decor.forest at //FOREST), the grates and the hull's panels. */
+/** The sand's grain, a cove's grass (turf.ts) and footprints, the tarps, the forest (Decor.forest at //FOREST), the grates and the hull's panels. */
 export const BEACH_SURFACE = `#ifdef BEACH
 float bw=0.,hk=0.,lc=0.;bool bs=abs(L-(${SAND}))<.005;if(bs)${GRAIN}
-if(abs(L-(${TARP}))<.001)${TARP_GLSL}
+${TURF_GLSL}if(abs(L-(${TARP}))<.001)${TARP_GLSL}
 //FOREST
 if(abs(L-${TEX.GRATE}.)<.5)h*=${GRATE_RELIEF}.;
 #ifdef PRINTS

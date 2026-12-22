@@ -24,6 +24,7 @@ import {
   RINGS,
   LIFT,
   SAND,
+  TURF_BAND,
   SEA,
   STREWN,
 } from './data';
@@ -180,13 +181,11 @@ const build = (def: WorldDef): [number[], number[]] => {
       const k = 0.92 + 0.16 * noise(x / 11, z / 11, 5);
       const t = clamp((x - (def.cove?.litter ?? FRAME.trees + 2)) / 14, 0, 1);
       const c = pale.map((v, m) => (v + (litter[m] - v) * t) * k);
-      // A cove's grass over its sand (WorldDef.cove.turf: the landing's dune's patches at its top).
+      // A cove's grass over its sand (WorldDef.cove.turf: the landing's dune's patches at its top),
+      // its share on the sand's layer: the shader paints it (turf.ts).
       const turf = def.cove?.turf;
       const g = turf && r ? turf.at(x, z) : 0;
-      if (g > 0) {
-        c.forEach((v, m) => (c[m] = v + (turf!.rgb[m] * k - v) * g));
-      }
-      sand.push([x, r ? h : FRAME.water - 0.02, z, ...n, c[0], c[1], SAND, c[2]]);
+      sand.push([x, r ? h : FRAME.water - 0.02, z, ...n, c[0], c[1], SAND + TURF_BAND * g, c[2]]);
       sea.push([x, FRAME.water + LIFT, z, 0, 1, 0, FRAME.water + LIFT - h, 0, SEA, 0]);
     }
   }

@@ -13,7 +13,7 @@ import { chooseServer, createUrl, defaultTitle, joinUrl, roomId } from './lobby/
 import type { RoomRow } from './lobby/rooms';
 import { load, save } from './lobby/saved';
 import { playTactics } from './lobby/tactics';
-import { askedMode, landingOn, modeCards, modeName } from './modes';
+import { LANDING_MAP, askedMode, landingOn, modeCards, modeName, offersMap } from './modes';
 import { conquestCard, markCard } from './conquest/card';
 import { loadWins } from '../src/client/conquest/store';
 import { createConquest } from './conquest';
@@ -309,6 +309,9 @@ const step = (n: number, way: Kind) => {
   $('back').textContent = `← ${path[here - 1] ? labelOf(kind, path[here - 1]) : ''}`;
   $('next').textContent = `${path[here + 1] ? labelOf(kind, path[here + 1]) : ''} →`;
   showMode(fields.game.value);
+  for (const card of document.querySelectorAll<HTMLElement>('.map')) {
+    card.hidden = !offersMap(fields.game.value, card.querySelector('input')!.value);
+  }
   if (id == 'games') {
     games.start();
   } else {
@@ -336,7 +339,7 @@ const pickMode = (key: string) => {
   fields.game.value = key;
   // The landing is Landfall's alone: picking it sets the map.
   if (key == 'assault') {
-    fields.map.value = 'landfall';
+    fields.map.value = LANDING_MAP;
   }
   ahead(at() + 1);
 };

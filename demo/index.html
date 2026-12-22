@@ -183,6 +183,11 @@
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
         gap: 16px;
       }
+      /* The landing offers one map (modes.ts offersMap()): its card keeps a card's size. */
+      .maps:has(.map[hidden]) {
+        grid-template-columns: minmax(220px, 480px);
+        justify-content: center;
+      }
       .map {
         position: relative;
         display: grid;

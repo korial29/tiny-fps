@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MODES as ALL } from '../src/shared/mode';
 import * as shared from '../src/shared/mode';
-import { MODES, askedMode, landingOn, modeName } from './modes';
+import { MODES, askedMode, landingOn, modeName, offersMap } from './modes';
 
 describe('mode names', () => {
   it('names every game mode, and shows an unknown key as it is', () => {
@@ -37,6 +37,17 @@ describe('mode names', () => {
     expect(askedMode('assault', 'highline')).toBe('ctf');
     expect(askedMode(undefined, 'highline')).toBe('ctf');
     expect(askedMode('survival', 'highline')).toBe('survival');
+  });
+});
+
+describe('the map step', () => {
+  it('offers Landfall alone for the landing, every map for the other modes', () => {
+    const maps = ['highline', 'tranquility', 'landfall', 'seraphfall'];
+    for (const m of MODES) {
+      expect(maps.filter(map => offersMap(m.key, map))).toEqual(
+        m.key == 'assault' ? ['landfall'] : maps,
+      );
+    }
   });
 });
 

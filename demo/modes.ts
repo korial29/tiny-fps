@@ -202,3 +202,10 @@ export const landingOn = (mode: string, map: string): GameMode =>
 /** The mode a link or the last visit asks for on `map`: none or an unknown one plays the map's default (the landing on Landfall). */
 export const askedMode = (asked: string | null | undefined, map: string): GameMode =>
   MODE_KEYS.find(m => m == asked) ? landingOn(asked!, map) : defaultModeOn(map);
+
+/** The landing's one map. */
+export const LANDING_MAP = 'landfall';
+
+/** Whether the map step offers `map` once `mode` is picked: Landfall alone for the landing (the user, 2026-12-22), every map for the others. */
+export const offersMap = (mode: string, map: string): boolean =>
+  mode != 'assault' || map == LANDING_MAP;

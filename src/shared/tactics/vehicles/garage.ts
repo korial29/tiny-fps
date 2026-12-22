@@ -83,3 +83,5 @@ export const createGarage = (o: Deps) => {
     },
   };
 };
+
+export type Garage = ReturnType<typeof createGarage>;

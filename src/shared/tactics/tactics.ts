@@ -8,43 +8,34 @@
 // room drives a seat through order() and possess(); solo is setup(), the player's seat human.
 import { Bot } from '../bot/index';
 import { TICK_HZ } from '../constants/core';
-import type { Vec3 } from '../nav';
 import type { Room } from '../room';
-import { grant } from '../rank/index';
 import { EV } from '../types';
 import type { PlayerState } from '../types';
-import {
-  COMMAND_EVERY,
-  COVER_EVERY,
-  DEFAULT_FORCE,
-  DROP_RANK,
-  FOG_EVERY,
-  HELD_DOWN,
-  WIN_HOLD,
-} from './data';
+import { COMMAND_EVERY, COVER_EVERY, DEFAULT_FORCE, FOG_EVERY, HELD_DOWN } from './data';
 import type { Kinds } from './data';
 import { SHOP } from './force';
 import type { Force, Shop } from './force';
-import { capture, defended, majority, pointsOf, winnerOf, wipedOf } from './points';
+import { defended, pointsOf } from './points';
 import type { Point } from './points';
 import { endOf, resultOf } from './result';
 import type { Result, TacticsResult } from './result';
+import { createMuster } from './muster';
+import { createRefresh } from './refresh';
+import { createScore } from './score';
 import { createSettle } from './settle';
+import type { TacticsSetup } from './setup';
+import { createWatch } from './watch';
 import { createAi } from './ai';
 import { SKILL, createHeroes, reins } from './heroes';
 import { seatOf } from './seats';
 import type { Seat, SeatPlan } from './seats';
-import { holdsHigh } from './height';
-import { onRadar, seenBy } from './fog';
 import { createDrops } from './drops';
 import { createOrders, createSeatOrders } from './orders';
 import { createRecruits } from './recruit';
 import { createTraining } from './training';
-import { ordersOf, squadsOf, staged } from './squads';
-import { flanksOf, holds, incomeOf, landingOf } from './reinforce';
+import { holds, incomeOf, landingOf } from './reinforce';
 import type { Bonus } from './reinforce';
-import type { Command, Squad } from './squads';
-import { isCrew } from './vehicles/fleet';
+import type { Squad } from './squads';
 import { createGarage } from './vehicles/garage';
 import { enemyPick, leftWith, stocked } from './vehicles/shop';
 
@@ -54,32 +45,10 @@ const REFRESH = 15;
 type Player = ReturnType<Room['players']>[number];
 
 /**
- * What a match is played with (mount.ts, 2026-12-20), by side: the hero's (`mine`) and the enemy
- * commander's (`foe`). Each unset part is the demo's.
- */
-export interface TacticsSetup {
-  /** Each side's budget and kinds (SHOP: BUDGET over SQUAD_TYPES). */
-  mine?: Shop;
-  foe?: Shop;
-  /** The enemy's force, by index into its kinds: drawn from `seed` in its shop when unset. */
-  foeForce?: Force;
-  /** The hero's side starts each match holding the point nearest its landing zone. */
-  defend?: boolean;
-  /**
-   * The player's own body armed at this rank with all its weapons, as his ranked profile gives
-   * (the conquest's offensive, 2026-12-20): his squads' fighters keep their kinds' loadouts.
-   */
-  heroRank?: number;
-  /** The level the fighters of the side opposite the player's play at (0 to 7): the room's when unset. */
-  foeSkill?: number;
-}
-
-/**
  * `seed` picks the enemy commander's force for the match (force.ts enemyForce()); each match
  * after the first, on the same page, draws the next.
  */
 export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup = {}) => {
-  let squads: Squad[] = [];
   /** Each side's shop, by team: the hero's side's and the foe's once setup() knows his team. */
   let shops: Shop[] = [SHOP, SHOP];
   const kinds = (): Kinds[] => shops.map(sh => sh.kinds);
@@ -90,39 +59,20 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   /** Each side's requisition, by team, and the matches begun on the page (the enemy's pick moves on with them). */
   const forces: Force[] = [DEFAULT_FORCE, DEFAULT_FORCE];
   let matches = 0;
-  /** The fighters of the room in no squad (a side's force is smaller than the room's): out of the match from the start. */
-  let benched = new Set<number>();
   let points: Point[] = pointsOf(map, room.world);
-  const held = [0, 0];
-  let winner = -1;
   /** Each side's vehicles requisitioned (kinds), by team; none on a map without motor pools (vehicles/). */
   const garages: (readonly number[])[] = [[], []];
-  /** Whether the match ends on a side wiped out (points.ts wipedOf()). */
-  let wiped = false;
   const dead = new Set<number>();
   let ticks = 0;
   let over = false;
   let ready = false;
-  /** Ticks of the match on, and each side's fighters up at the last tick. */
+  /** Ticks of the match on. */
   let played = 0;
-  let upNow = [0, 0];
   /** The match's end, from its last tick, while the end screen shows. */
   let result: Result | undefined;
   /** Each side's reinforcement points and the reinforcements each bought (the drops: drops.ts). */
   const bank = [0, 0];
   const bought = [0, 0];
-  /** The enemies each side sees through the fog (fog.ts), looked at every FOG_EVERY seconds. */
-  let fog: Set<number>[] = [new Set(), new Set()];
-  const look = () => {
-    const fighters = room.players().map(p => ({
-      team: p.info.team,
-      ...p.state,
-      ...garage.over(p.info.id),
-    }));
-    fog = [0, 1].map(t => seenBy(room.world, t, fighters, radarsOf(t)));
-  };
-  /** The flank points `team` holds, each a radar (fog.ts onRadar(), the user's identical flanks). */
-  const radarsOf = (team: number) => flanksOf(points, team).map(p => p.at);
   /** The fighters landed this tick: their EV.RESPAWN (the spawn's effect) is no death. */
   const landed = new Set<number>();
   /** Each AI squad's point, so that the commander's orders do not start a march afresh. */
@@ -135,63 +85,25 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   };
   const heroes = () => seats.map(s => s.hero);
 
-  /** The commands whose squad has regrouped short of its point (squads.ts staged()). */
-  const grouped = new WeakSet<Command>();
+  /** The fighters' orders afresh (refresh.ts), handed to the pieces made before it. */
+  const refresh = () => orderly.refresh();
 
-  /**
-   * Fighter `p` armed with his squad's kind's loadout (its rank, DROP_RANK by default, and its
-   * weapons), as dropped in (rank/index.ts grant()); one in no squad with his class's at DROP_RANK.
-   */
-  const armOne = (p: Player) => {
-    if (!p.bot && o.heroRank !== undefined) {
-      grant(p.state, { ...room.kit(p), rank: o.heroRank });
-      return;
-    }
-    const sq = squads.find(q => q.ids.includes(p.info.id));
-    const kind = sq && shops[sq.team].kinds[sq.type];
-    grant(p.state, { ...room.kit(p), rank: kind?.rank ?? DROP_RANK }, kind?.weapons);
-  };
-  const arm = () => {
-    for (const p of room.players()) {
-      armOne(p);
-    }
-  };
-
-  /** The fighters' orders afresh from their squads' commands. */
-  const refresh = () => {
-    room.orders.clear();
-    fleet?.orders(room.orders);
-    for (const sq of squads) {
-      garage.chase(sq);
-      const lead = leadOf(sq);
-      const s: Squad =
-        lead !== undefined
-          ? { ...sq, command: { kind: 'follow', lead } }
-          : { ...sq, command: staged(sq, alive, points, grouped) };
-      // Every order lends the high-ground bonus (src/shared/bot/height/, lot 4).
-      for (const [id, o] of ordersOf(room.world, s, alive, lead)) {
-        room.orders.set(id, { ...o, high: true });
-      }
-    }
-    lookHigh();
-  };
-
-  /** The squads most of whose fighters up hold the high ground over their enemy, at the last refresh. */
-  let high = new Set<Squad>();
-  const lookHigh = () => {
-    const foeOf = (id: number) => botOf(id)?.view().foe ?? -1;
-    high = new Set(
-      squads.filter(sq =>
-        holdsHigh(
-          sq.ids.flatMap(id => {
-            const p = alive(id);
-            const q = p && alive(foeOf(id));
-            return p ? [{ y: p.y, ...(q ? { foeY: q.y } : {}) }] : [];
-          }),
-        ),
-      ),
-    );
-  };
+  const muster = createMuster({
+    room,
+    shops: () => shops,
+    kinds,
+    forces,
+    heroes,
+    dead,
+    ...(o.heroRank === undefined ? {} : { heroRank: o.heroRank }),
+  });
+  const { squads, benched, armOne } = muster;
+  const { look, sees, onRadar } = createWatch({
+    room,
+    points: () => points,
+    byId: () => byId,
+    over: id => garage.over(id),
+  });
 
   /** Everyone up and placed afresh, the points neutral, the count at 0, every squad holding. */
   const reset = () => {
@@ -200,7 +112,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     if (o.defend) {
       defended(points, landingOf(room.world, side), side);
     }
-    held.fill(0);
+    score.reset();
     for (const s of seats) {
       s.downs = 0;
       s.tookAt = undefined;
@@ -210,48 +122,21 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     bought.fill(0);
     reinforce.reset();
     training.reset();
-    winner = -1;
-    wiped = false;
     played = 0;
     result = undefined;
     dead.clear();
     goingTo.clear();
-    squads = squadsOf(
-      room.players().map(p => ({ id: p.info.id, team: p.info.team, state: p.state })),
-      heroes(),
-      forces,
-      kinds(),
-    );
-    arm();
-    bench();
+    muster.enroll();
+    muster.arm();
+    muster.bench();
     fleet?.reset(garages);
     refresh();
     look();
   };
 
-  /** Everyone in no squad is out of the match, and stays down (the draw hides him, view.ts). */
-  const bench = () => {
-    const inSquad = new Set(squads.flatMap(s => s.ids));
-    benched = new Set(room.players().flatMap(p => (inSquad.has(p.info.id) ? [] : [p.info.id])));
-    for (const id of benched) {
-      dead.add(id);
-    }
-  };
-
-  /** The squads of the forces, each fighter given his squad's class. */
+  /** The squads of the forces and the vehicles' crews, each fighter given his class. */
   const dress = () => {
-    squads = squadsOf(
-      room.players().map(p => ({ id: p.info.id, team: p.info.team, state: p.state })),
-      heroes(),
-      forces,
-      kinds(),
-    );
-    for (const sq of squads) {
-      for (const id of sq.ids) {
-        const p = room.players().find(q => q.info.id === id)!;
-        p.info = { ...p.info, role: sq.role };
-      }
-    }
+    muster.dress();
     fleet?.dress();
   };
 
@@ -359,43 +244,18 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     // Each hero's class, should his page's profile send another one (or a takeover give him one).
     for (const { hero } of seats) {
       const me = hero === undefined ? undefined : byId.get(hero);
-      const role = squads.find(s => s.ids.includes(hero!))?.role;
+      const role = squads().find(s => s.ids.includes(hero!))?.role;
       if (me && role !== undefined && me.info.role !== role) {
         me.info = { ...me.info, role };
         room.roster();
       }
     }
-    // Seated crews take no point, and are no fighter up (the user, 2026-12-22).
-    const foot = players.filter(p => !isCrew(p.info.id));
-    const runners = foot.map(p => ({ team: p.info.team, ...p.state }));
-    capture(points, runners, 1 / TICK_HZ);
-    const m = majority(points);
-    if (m >= 0) {
-      held[m] = Math.min(WIN_HOLD, held[m] + 1 / TICK_HZ);
-    }
-    for (const t of [0, 1]) {
-      bank[t] += incomeOf(t, points) / TICK_HZ;
-    }
+    score.earn();
     landed.clear();
     training.step();
     land();
     fleet?.tick();
-    upNow = [0, 1].map(t => foot.filter(p => p.info.team === t && !p.state.down).length);
-    winner = winnerOf(held);
-    const coming = [...reinforce.list(), ...training.running(), ...garage.living()];
-    const out = winner < 0 ? wipedOf(upNow, coming) : [];
-    wiped = out.length > 0;
-    if (out.length === 1) {
-      winner = 1 - out[0];
-    }
-    // The counts stay out of the room's score: each change of it is a 'capture' beat with its sound
-    // on the client (play/beats.ts), one a second; the page's own bar shows them (board.ts). The
-    // winner's score is set once, at WIN_HOLD (Rules.scoreLimit), and the room ends the match; both
-    // sides' when they wiped each other out in the same tick, a draw.
-    if (winner >= 0 || wiped) {
-      const score = (t: number) => (winner < 0 || winner === t ? WIN_HOLD : 0);
-      room.ctf.score = [score(0), score(1)];
-    }
+    score.judge();
     if (ticks % Math.round(FOG_EVERY * TICK_HZ) === 0) {
       look();
     }
@@ -418,13 +278,13 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
 
   const reinforce = createDrops({
     room,
-    squads: () => squads,
+    squads,
     points: () => points,
     shops: () => shops,
     alive,
     byId: () => byId,
     dead,
-    benched: () => benched,
+    benched,
     landed,
     bank,
     bought,
@@ -433,25 +293,22 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     refresh,
   });
   const { missing, priceOf, buy, land } = reinforce;
-  const field = { room, squads: () => squads, shops: () => shops, bank, send: reinforce.send };
+  const field = { room, squads, shops: () => shops, bank, send: reinforce.send };
   const training = createTraining({ ...field, ...createRecruits(field) });
-
-  /** Whether `team` sees fighter `id`: its own, or an enemy out of the fog (fog.ts). */
-  const sees = (team: number, id: number) => byId.get(id)?.info.team === team || fog[team].has(id);
 
   /** The vehicles (vehicles/, the user, 2026-12-22), on a map with motor pools alone. */
   const garage = createGarage({
     room,
     seats: () => seats,
     shops: () => shops,
-    squads: () => squads,
+    squads,
     points: () => points,
     bank,
     sees,
     alive,
     byId: () => byId,
     dead,
-    benched: () => benched,
+    benched,
     landed,
     ticks: () => ticks,
     armOne,
@@ -461,7 +318,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   const { seatOfHero, leadOf, botOf, downed, heroStatus, takeOver, heroIntent } = createHeroes({
     room,
     seats: () => seats,
-    squads: () => squads,
+    squads,
     alive,
     byId: () => byId,
     ticks: () => ticks,
@@ -471,9 +328,26 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     ready: () => ready,
   });
 
+  const orderly = createRefresh({
+    room,
+    squads,
+    points: () => points,
+    alive,
+    leadOf,
+    botOf,
+    garage,
+  });
+  const { high } = orderly;
+  const score = createScore({
+    room,
+    points: () => points,
+    bank,
+    coming: () => [...reinforce.list(), ...training.running(), ...garage.living()],
+  });
+
   const { commandEnemy, spendEnemy } = createAi({
     room,
-    squads: () => squads,
+    squads,
     points: () => points,
     shops: () => shops,
     alive,
@@ -486,7 +360,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
 
   const { takeCover, settle } = createSettle({
     room,
-    squads: () => squads,
+    squads,
     points: () => points,
     alive,
     led: sq => leadOf(sq) !== undefined,
@@ -495,12 +369,12 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   /** The match's end as it stands at its last tick: who won, why, each squad's survivors and kills. */
   const endNow = (): Result =>
     resultOf({
-      winner,
-      wiped,
+      winner: score.winner(),
+      wiped: score.wiped(),
       byTime: room.ctf.winner(),
       seconds: played / TICK_HZ,
       // A squad bought whose dropship never landed is no squad lost.
-      squads: squads.filter(sq => !sq.ids.every(id => benched.has(id))),
+      squads: squads().filter(sq => !sq.ids.every(id => benched().has(id))),
       kinds: kinds(),
       up: id => !dead.has(id) && !byId.get(id)?.state.down,
       frags: new Map(room.ctf.tally().map(t => [t.id, t.frags])),
@@ -519,7 +393,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   const order = createSeatOrders({
     orders,
     seats: () => seats,
-    squads: () => squads,
+    squads,
     byId: () => byId,
     sees,
     alive,
@@ -537,7 +411,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     const hero = st.hero;
     if (!on && hero !== undefined) {
       // Back to the tactics view: his squad holds where it is until told otherwise.
-      const sq = squads.find(s => s.ids.includes(hero));
+      const sq = squads().find(s => s.ids.includes(hero));
       if (sq) {
         hold(sq);
       }
@@ -591,8 +465,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     sees,
     /** Whether `team` holds a building that lends `b` (reinforce.ts ROLES): either flank, or B. */
     holds: (team: number, b: Bonus) => holds(points, team, b),
-    /** Whether `at` lies under the radar of a flank `team` holds (fog.ts onRadar()). */
-    onRadar: (team: number, at: Vec3) => onRadar(radarsOf(team), { x: at[0], z: at[2] }),
+    onRadar,
     alive,
     /** The player's seat's team. */
     team: () => side,
@@ -600,9 +473,9 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     hero: (seat = side) => seats[seat]?.hero,
     /** The seat whose hero is fighter `id`, if any. */
     seatOfHero,
-    squads: () => squads,
+    squads,
     /** Whether fighter `id` is in no squad: out of the match, to be left undrawn. */
-    benched: (id: number) => benched.has(id),
+    benched: (id: number) => benched().has(id),
     /** Each side's requisition, by team. */
     forces: () => forces,
     /** Each side's budget and kinds, by team. */
@@ -619,13 +492,12 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
       return at === undefined ? undefined : (ticks - at) / TICK_HZ;
     },
     points: () => points,
-    held: () => held,
-    winner: () => winner,
+    held: score.held,
+    winner: score.winner,
     up: (sq: Squad) => sq.ids.filter(id => alive(id)).length,
-    /** Whether most of `sq`'s fighters up hold the high ground over their enemy (height.ts). */
-    high: (sq: Squad) => high.has(sq),
+    high,
     /** Each side's fighters up. */
-    sides: () => upNow,
+    sides: score.sides,
     /** The match's end while the end screen shows, else undefined. */
     result: () => (over ? result : undefined),
     /** The match's end from seat `seat`'s side, its hero's downs with it, while the end screen shows. */

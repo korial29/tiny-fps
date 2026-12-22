@@ -4,7 +4,7 @@ import { join } from '../../../test/bot';
 import type { Kinds } from './data';
 import { landingOf } from './reinforce';
 import { createTactics } from './tactics';
-import type { TacticsSetup } from './tactics';
+import type { TacticsSetup } from './setup';
 
 /** One class for every kind (a Terran army): three marine squads told apart by their loadout. */
 const TERRAN: Kinds = [

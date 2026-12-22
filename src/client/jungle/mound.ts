@@ -10,8 +10,7 @@ import { FROND } from './data';
  * A fern's block at (x, y, z), seed s, `k` its size (1 a fern's): to the knee, wider at its foot
  * than at its top, each corner shaken, flat facets, dark at its foot; and a leaf out of its
  * corners and its top's edges, so its outline is leaves. Its vertices go where a runner sees it:
- * (fx, fz) is the way to him, the sides and the leaves that face away are left out ([0, 0]: none).
- * `bare`: the block alone, no leaf.
+ * (fx, fz) is the way to him, the sides and the leaves that face away are left out.
  */
 export const mound = (
   o: number[],
@@ -21,7 +20,6 @@ export const mound = (
   s: number,
   [fx, fz]: number[],
   k = 1,
-  bare = false,
 ) => {
   /** How much the point (px, pz) of it faces the runner, -1 to 1. */
   const facing = (px: number, pz: number) =>
@@ -70,8 +68,8 @@ export const mound = (
     face(j, 4 + n, 4 + j, shade * 0.94);
   }
   // Its leaves, a triangle each: out of the foot's corners low, of the top's higher, of the top's
-  // edges highest. None on a `bare` block, a stand-in seen from so far that a leaf would flicker.
-  for (let j = 0; j < (bare ? 0 : 12); j++) {
+  // edges highest.
+  for (let j = 0; j < 12; j++) {
     const n = 4 + ((j + 1) % 4);
     const A = j < 8 ? p[j] : p[j - 4].map((v, i) => (v + p[n][i]) / 2);
     // On the side the runner sees: none behind.

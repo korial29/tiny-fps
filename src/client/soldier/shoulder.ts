@@ -93,7 +93,11 @@ export const rested = (s: ReturnType<typeof solve>, r: Runner, x: Vec3, u: Vec3,
   const sway = L.sway * stride * Math.sin(TAU * ph) * (Math.sin(TAU * ph) > 0 ? 1 : 0.8);
   // Looking down, the head comes forward over the tube's back end: it rests further out.
   const out = ROCKET_SHOULDER.down * Math.max(0, -r.p.pitch);
-  const off = [0, 1, 2].map(i => x[i] * (d[0] + sway + out) + u[i] * (d[1] + bounce) + f[i] * d[2]);
+  // Sliding, the trunk laid back under it, he lifts it off the shoulder, up and ahead.
+  const [ahead, lift] = ROCKET_SHOULDER.slid.map(v => v * r.gait.slid);
+  const off = [0, 1, 2].map(
+    i => x[i] * (d[0] + sway + out) + u[i] * (d[1] + bounce + lift) + f[i] * (d[2] + ahead),
+  );
   return add(add(s.pos[J.ARM_R], turn(s.rot[J.CHEST], ROCKET_SHOULDER.at)), off as Vec3);
 };
 

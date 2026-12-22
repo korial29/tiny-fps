@@ -192,6 +192,8 @@ export const STEP = [0.07, 0.03, 0.6];
  * right, up, ahead): down and back, under the tube, not winged. `fore`: the left elbow's pole (as
  * FORE_POLE: out, down, back), a little out so the forearm clears the chest. `down`: how much
  * further out it rests a radian of the look down, the head coming forward over its back end.
+ * `slid`: how far he lifts it off the shoulder in a slide (metres ahead and up, at its full weight),
+ * the trunk laid back under it: on the shoulder the left forearm sank 12 cm into the chest.
  * `low`: the sprint's low ready, as LOW (radians down, to the left). `cant`: its roll on the
  * shoulder (radians), the top toward the head, the right hand under it.
  */
@@ -204,6 +206,7 @@ export const ROCKET_SHOULDER = {
   fore: [0.85, 1, 0.05],
   down: 0.06,
   reach: 0.45,
+  slid: [0.35, 0.12],
   low: [0.2, 0.08],
   cant: 0.32,
 };

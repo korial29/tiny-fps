@@ -273,7 +273,9 @@ describe('its guard in the own view (the user, 2026-12-22: "les mains de chaque 
     // lingers, give or take two frames, and it rakes on as soon after.
     const still = (t: typeof track) => {
       let n = 0;
-      while (strike + n + 1 < t.length && gap(t[strike + n + 1], t[strike + n]) < 0.006) n++;
+      while (strike + n + 1 < t.length && gap(t[strike + n + 1], t[strike + n]) < 0.006) {
+        n++;
+      }
       return n;
     };
     expect(still(track)).toBeLessThanOrEqual(Math.max(still(free), held) + 2);

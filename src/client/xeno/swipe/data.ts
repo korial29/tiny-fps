@@ -93,8 +93,8 @@ export const RAKE_SEED = 4409;
 export const RAKE_RISE = 0.03;
 /** The strike's tick in seconds (PUNCHES' CLAW: 5 ticks, 0.083 s): the host's, read, not set. */
 export const RAKE_STRIKE = PUNCHES[BLOW.CLAW_R].strike / TICK_HZ;
-/** When the linger at the impact ends, seconds: right, left (about 0.08 s and 0.09 s of it). */
-export const RAKE_HOLD = [0.16, 0.169];
+/** When the linger at the impact ends, seconds: right, left (about 0.07 s and 0.075 s of it, and the brake into it). */
+export const RAKE_HOLD = [0.15, 0.158];
 export const RAKE_EASE = 3;
 export const RAKE_BACK = 0.34;
 /** When the striking hand starts giving itself back to the guard's set, seconds (its palm, its hook). */
@@ -104,7 +104,7 @@ export const RAKE_LET = 0.19;
  * the own view's play head lags the host's by the hold's lag less this much, seconds, so that the
  * linger plays inside the hit's freeze instead of after it (the longest of RAKE_HOLD's lingers).
  */
-export const RAKE_LINGER = 0.086;
+export const RAKE_LINGER = 0.075;
 
 /**
  * The own view's hands through the swipe: 0 the striking wrist's bend over its set (radians,
@@ -115,7 +115,7 @@ export const RAKE_LINGER = 0.086;
  * the strike (RAKE_TIPS, RAKE_FACE) over its guard's set.
  */
 export const RAKE_HANDS: Clip = {
-  at: [0, 0.03, 0.083, 0.16, 0.225, 0.34],
+  at: [0, 0.03, 0.083, 0.15, 0.215, 0.34],
   keys: [
     [0, 0, 0, 0, 0],
     [-0.3, 1, 0, 1, 0.75],
@@ -126,6 +126,9 @@ export const RAKE_HANDS: Clip = {
   ],
   ease: [0, OUT, OUT, SMOOTH, SMOOTH, SMOOTH],
 };
+
+/** RAKE_HANDS read this many seconds late on the striking side: right, left (no two swipes alike). */
+export const RAKE_HANDS_LAG = [0, 0.006];
 
 /**
  * The striking hand set at the strike, as the right one in the view (x out, y up, z ahead; the

@@ -253,7 +253,9 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   const now = st.xeno ? sw0.t - Math.max(st.halt.lag - RAKE_LINGER, 0) : sw0.t;
   const swipe = st.xeno && Math.min(now, sw0.was) < RAKE_END_T;
   const raking = swipe && sd == sw0.side && now < RAKE_END_T;
-  const [flex, spread, hooked, paw, aim] = swipe ? kit.xeno.rakeHands(now, RAKED) : NO_RAKE;
+  const [flex, spread, hooked, paw, aim] = swipe
+    ? kit.xeno.rakeHands(now, RAKED, sw0.side)
+    : NO_RAKE;
   // The striking hand's share of the swipe: eased in as it rises out of the guard and out on its
   // way back to it, so that its palm turns without a snap.
   const clutch = raking

@@ -11,6 +11,7 @@ import {
   RAKE_EASE,
   RAKE_END,
   RAKE_HANDS,
+  RAKE_HANDS_LAG,
   RAKE_HOLD,
   RAKE_JITTER,
   RAKE_RISE,
@@ -63,5 +64,9 @@ export const rakeAt = (t: number, h: Readonly<Vec3>, out: Vec3, sd = 1, burst = 
   return out;
 };
 
-/** RAKE_HANDS at `t` seconds into a swipe into `out`: the wrist's bend, the spread, the hook, the paw, the set. */
-export const rakeHands = (t: number, out: number[]): number[] => sample(RAKE_HANDS, t, out);
+/**
+ * RAKE_HANDS at `t` seconds into a swipe on side `sd` into `out`: the wrist's bend, the spread, the
+ * hook, the paw, the set; the left's a little behind the right's (RAKE_HANDS_LAG).
+ */
+export const rakeHands = (t: number, out: number[], sd = 1): number[] =>
+  sample(RAKE_HANDS, t - RAKE_HANDS_LAG[sd < 0 ? 1 : 0], out);

@@ -12,3 +12,10 @@ export const GRASS_FAR = 60;
 export const GROVE_NEAR = 20;
 /** Metres past which no palm is drawn: the far end of the beach, the hills behind standing for the forest there. */
 export const GROVE_FAR = 100;
+
+/**
+ * Metres within which the landing's dune (docs/ASSAULT.md) still shows its palms and its ferns'
+ * stand-ins (Decor.grassDistant): its far crest from the barges out at sea, 120 to 190 m off (the
+ * main session, 2026-12-22: the dune read bare from the sea past GROVE_FAR and GRASS_FAR).
+ */
+export const DUNE_FAR = 200;

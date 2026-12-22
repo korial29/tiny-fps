@@ -5,7 +5,7 @@ import { landOf } from '../render/scenery/land';
 import type { MapScenery } from '../render/scenery/types';
 import { drive } from '../render/tasks';
 import { loadWeapons } from '../weapons/kit';
-import { GRASS_FAR, GRASS_REACH, GRASS_TILE, GROVE_FAR, GROVE_NEAR } from './constants';
+import { DUNE_FAR, GRASS_FAR, GRASS_REACH, GRASS_TILE, GROVE_FAR, GROVE_NEAR } from './constants';
 
 export const BEACH_SCENERY: MapScenery = {
   of: def => def.scenery === 'beach',
@@ -24,14 +24,21 @@ export const BEACH_SCENERY: MapScenery = {
         {
           role: 'grass',
           v: d.grass ?? [],
-          tiles: { size: GRASS_TILE, reach: GRASS_REACH, low: d.grassFar ?? 0, far: GRASS_FAR },
+          tiles: {
+            size: GRASS_TILE,
+            reach: GRASS_REACH,
+            low: d.grassFar ?? 0,
+            far: GRASS_FAR,
+            distant: d.grassDistant ?? 0,
+            end: DUNE_FAR,
+          },
         },
         { role: 'glass', v: d.glass ?? [] },
         { role: 'smoke', v: d.smoke ?? [] },
         { role: 'sea', v: d.sea ?? [] },
       ],
     ),
-    // The palms, by instance (render/instanced/).
-    instanced: { near: GROVE_NEAR, far: GROVE_FAR },
+    // The palms, by instance (render/instanced/): the landing's to its dune's far crest from the sea.
+    instanced: { near: GROVE_NEAR, far: world.def.assault ? DUNE_FAR : GROVE_FAR },
   }),
 };

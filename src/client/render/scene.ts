@@ -92,6 +92,11 @@ export type Decor = {
    * tiles of their own: drawn from where the fine ones thin out (GRASS_REACH) to GRASS_FAR (landfall/constants.ts), so the undergrowth does not end at 20 m.
    */
   grassFar?: number;
+  /**
+   * How many of Decor.grass's first vertices, before the far shapes, stand in for them further
+   * still (the landing's ferns seen from the barges): drawn from GRASS_FAR to DUNE_FAR (landfall/constants.ts).
+   */
+  grassDistant?: number;
   /** What is drawn by instance (instances/): Landfall's palms, a few variants drawn finely near the eye and cheaply far from it. */
   instances?: Instances;
   /** GLSL of VERT's instance mode (instances/glsl.ts //INSTANCE), which its chunk brings: Landfall's palms. */

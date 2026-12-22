@@ -138,6 +138,12 @@ export const DARK = [0.03, 0.03, 0.035];
 export const CLUMP = { ring: 1.4, arc: 1.6, shake: 0.6, wander: 0.5, sink: 0.25 };
 
 /**
+ * A fern's stand-in seen from the barges (index.ts, Decor.grassDistant, past GRASS_FAR): its far
+ * shape's block alone, `wide` times its size, so that a clump's blocks run into one patch.
+ */
+export const FERN_STAND = { wide: 1.4 };
+
+/**
  * A tuft of marram on the dune (index.ts, from jungle/models.ts's frond: no grass blade builder in
  * the kit), drawn to GRASS_FAR with the ferns' far shapes: how many blades, their elevation and its spread (radians), their length and its spread,
  * their width at the middle, steps along each, and their straw green.

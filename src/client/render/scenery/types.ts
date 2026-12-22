@@ -22,6 +22,14 @@ export interface GrassTiles {
   low: number;
   /** Metres from the eye within which a tile of those far shapes is drawn. */
   far: number;
+  /**
+   * How many of the layer's very first vertices, before the far shapes, are their stand-ins seen
+   * from further still (the landing's dune from the barges): drawn from `far` to `end`, faded in
+   * as the far shapes fade out. None by default.
+   */
+  distant?: number;
+  /** Metres from the eye within which a tile of those stand-ins is drawn. */
+  end?: number;
 }
 
 /** A run of the ground's last vertices, drawn apart (ground.ts). */

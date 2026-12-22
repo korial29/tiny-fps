@@ -65,6 +65,8 @@ export const createGround = (
     reach,
     low: lowN,
     far: lowFar,
+    distant: distN = 0,
+    end = 0,
   } = layers.find(l => l.role === 'grass')?.tiles ?? { size: 1, reach: 0, low: 0, far: 0 };
   /** Where the map's small detail starts (render/detail/), the opaque vertices' last. */
   const fine = opaque - (laid?.n ?? 0);
@@ -74,9 +76,11 @@ export const createGround = (
   const detail = laid && d.city!.detail(gl, ground, fine, laid, P);
   const panes = cells(ground.slice(after * STRIDE, (after + glassN) * STRIDE), glassN, 1e9);
   /** The undergrowth's tiles, and the draws of the last pass. */
-  const tufts = createTiles(gl, ground, opaque + lowN, grassN - lowN, tile);
-  /** The plants' far shapes, the undergrowth's first vertices (Decor.grassFar): tiles of their own. */
-  const lows = createTiles(gl, ground, opaque, lowN, tile);
+  const tufts = createTiles(gl, ground, opaque + distN + lowN, grassN - distN - lowN, tile);
+  /** The plants' far shapes, after their stand-ins (Decor.grassFar): tiles of their own. */
+  const lows = createTiles(gl, ground, opaque + distN, lowN, tile);
+  /** Their stand-ins past the far shapes, the undergrowth's first vertices (Decor.grassDistant): tiles of their own. */
+  const dists = createTiles(gl, ground, opaque, distN, tile);
   const grass = (m: Float32Array, at: ArrayLike<number>) => {
     const n = tufts.pick(m, at, reach);
     const far = lowN ? lows.pick(m, at, lowFar) : 0;
@@ -93,6 +97,13 @@ export const createGround = (
       P.uni('uniform2f', 'Gn', reach - 7, reach);
     }
     lows.draw(far);
+    // The stand-ins come in as the far shapes go, pixel for pixel, and go at GrassTiles.end.
+    if (P.faded && distN) {
+      const k = dists.pick(m, at, end);
+      P.uni('uniform2f', 'Gf', end - 12, end);
+      P.uni('uniform2f', 'Gn', lowFar - 12, lowFar);
+      dists.draw(k);
+    }
     if (P.faded) {
       P.uni('uniform2f', 'Gn', 0, 0);
       P.uni('uniform2f', 'Gf', 0, 0);

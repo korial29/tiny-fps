@@ -13,7 +13,7 @@ import type { WorldDef } from '../../shared/world';
 import { FOREST_GLSL } from '../foliage/layers';
 import { rock } from '../jungle/rocks';
 import { fern, frond } from '../jungle/models';
-import { MARRAM_TUFT } from './data';
+import { FERN_STAND, MARRAM_TUFT } from './data';
 import { mound } from '../jungle/mound';
 import { flowers } from '../foliage/flower';
 import { tiled } from '../render/detail/tiles';
@@ -95,14 +95,17 @@ const palms = () => {
 /**
  * The dune's ferns (shared/beachhead/flora.ts), in clumps and round the palms' clumps: ferns and
  * banana plants, a clump of flowers by one in four, drawn as Landfall's undergrowth is: in tiles near
- * the eye (Decor.grass), their far shapes and blocks first to GRASS_FAR (Decor.grassFar).
+ * the eye (Decor.grass), their far shapes and blocks first to GRASS_FAR (Decor.grassFar), and before
+ * those their blocks alone to DUNE_FAR (Decor.grassDistant), the dune as the barges see it.
  */
 const undergrowth = () => {
-  const [brush, low]: number[][] = [[], []];
+  const [brush, low, stand]: number[][] = [[], [], []];
   for (const [x, z, big, s] of GROVE.ferns) {
     const y = gy(x, z);
     // Seen from the beach, the way down the hill.
     mound(low, x, y, z, s, [-1, 0], big ? 1.25 : 1);
+    // From the barges and the plateau alike past GRASS_FAR: every side, no leaf to flicker.
+    mound(stand, x, y, z, s, [0, 0], (big ? 1.25 : 1) * FERN_STAND.wide, true);
     fern(brush, x, y, z, s, big, big ? 6 : 7, big ? 8 : 4, low);
     if (hash(s, 5, 139) < 0.25) {
       flowers(brush, x + 0.5, gy(x + 0.5, z), z + 0.4, s + 1, low);
@@ -127,8 +130,12 @@ const undergrowth = () => {
       );
     }
   }
-  const far = tiled(low, GRASS_TILE);
-  return { grass: far.concat(tiled(brush, GRASS_TILE)), grassFar: far.length / STRIDE };
+  const [far, distant] = [tiled(low, GRASS_TILE), tiled(stand, GRASS_TILE)];
+  return {
+    grass: distant.concat(far, tiled(brush, GRASS_TILE)),
+    grassFar: far.length / STRIDE,
+    grassDistant: distant.length / STRIDE,
+  };
 };
 
 export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined> {
@@ -141,7 +148,7 @@ export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined
   // The barges' kits, built while the match loads (the 2026-12-19 rule): drawn each frame after.
   warmBarges(def.assault?.barges.length ?? 0);
   yield;
-  const { grass, grassFar } = undergrowth();
+  const { grass, grassFar, grassDistant } = undergrowth();
   yield;
   return {
     land: land.concat(works),
@@ -151,6 +158,7 @@ export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined
     rock: GRANITE,
     grass,
     grassFar,
+    grassDistant,
     instances: palms(),
     instanced: PALM_INSTANCE,
     fade: FERN_BLADE,

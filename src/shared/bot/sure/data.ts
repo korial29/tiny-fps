@@ -27,3 +27,5 @@ export const [TRIES, LAST] = [3, 1];
 export const [STILL, HELD] = [0.02, 4];
 /** Rectangles of the landing floor looked at for its nearest edge, and metres in from that edge. */
 export const [SPREAD, INSET] = [40, 0.3];
+/** Metres over the edge past which a falling body missed no jump: put in the sky (a drop), it falls as anyone. */
+export const HIGH = 15;

@@ -1,6 +1,7 @@
 // A commander's order to one bot (the tactics page, demo/rts/, a proof of concept, 2026-12-19): the
 // room hands it in the bot's Sight when its `orders` map holds one for the bot, and the bot's goal
-// is the order's instead of the flags'. Inert when unset: no order, the bot plays as before. Pure,
+// is the order's instead of the flags'. It takes the shortest way there (nav/short.ts) and its jumps
+// always succeed (sure/; the user, 2026-12-22). Inert when unset: no order, the bot plays as before. Pure,
 // no DOM, no Node API.
 import type { Vec3 } from '../nav';
 import { at, flat } from './geometry';

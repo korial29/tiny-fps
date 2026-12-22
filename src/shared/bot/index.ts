@@ -34,6 +34,7 @@ import {
   FIRE,
   FLAK,
   FORWARD,
+  GLANCE,
   HOVER,
   JUMP,
   LEFT,
@@ -51,7 +52,7 @@ import { BotBoss } from './boss/goal';
 import type { BotView, Intent, Sight } from './types';
 import { CROUCH_AT, CROUCH_SPEED, stale } from './order';
 import { asides, Unstick } from './unstick';
-import { ashore, navOf } from '../nav';
+import { ahead, ashore, navOf } from '../nav';
 import { HOP } from './zone/data';
 import { inZone } from '../zone';
 
@@ -172,9 +173,8 @@ export class Bot extends BotBoss {
   }
 
   /**
-   * An ordered bot's watch on its progress (unstick.ts): stuck once, it plans its way afresh by
-   * another route;
-   * twice, it steps aside of what holds it before it goes on. The goal as is. The goal as is without an order.
+   * An ordered bot's watch on its progress (unstick.ts): stuck once, it plans its way afresh;
+   * twice, it steps aside of what holds it before it goes on. The goal as is without an order.
    */
   private unstuck(s: Sight, goal: Vec3, t: number): Vec3 {
     if (!s.order) {
@@ -338,6 +338,13 @@ export class Bot extends BotBoss {
           (t - this.planned > REPLAN || stale(s.order, t, this.planned))))
     ) {
       this.plan(s.world, p, goal);
+    }
+    // Under an order it cuts to the farthest point in sight, but on its way round a block.
+    if (s.order && t % GLANCE === 0 && p.mode === MODE.GROUND && !this.progress.detour) {
+      const far = ahead(navOf(s.world, this.climbs), s.world, at(p), this.steps, this.step);
+      while (this.step < far) {
+        this.next();
+      }
     }
     const move = this.pilot(p);
     // An escort whose owner is past the leash runs back to him rather than fight; so does an

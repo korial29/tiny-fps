@@ -1310,6 +1310,13 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   only one so far. `TacticsOptions.open` plays one, `mapOf()` never does. The
   solo Battle draws a seed each match; `rts.html?map=highline&open=<seed>` plays
   a given one, and `npm run shots -- --target rts-open --seed <seed>` renders it.
+- **Fighters under an order** (the user, 2026-12-22). Their jumps always
+  succeed: after a bot's step the host bends a fall that misses to the landing's
+  nearest edge (`src/shared/bot/sure/`, called by `surely()` in
+  `room/bots.ts`), unless an enemy threw the body (`PlayerState.stun`). They take
+  the shortest way (`path(..., short)`, `src/shared/nav/short.ts`). Never the
+  hero played by hand, nor a bot without an order
+  ([bots](BOTS.md#under-a-commanders-order-the-user-2026-12-22)).
 - **Room hooks.** `Room.view` (`room/view.ts` `TeamView`) sends each team its own
   snapshot, without the enemies in its fog, and its MSG_TACTICS frame;
   `Room.tactics` (`TacticsHook`) reads the commanders' text messages, drives a

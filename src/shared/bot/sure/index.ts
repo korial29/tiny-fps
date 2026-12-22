@@ -23,6 +23,7 @@ import {
   DIP,
   FREE,
   HELD,
+  HIGH,
   INSET,
   LAST,
   LEVEL,
@@ -208,7 +209,7 @@ export class Sure {
   /** Starts the arc from `p` to the edge: a fall's time where it is over it, else a jump's. */
   private aim(p: PlayerState, w: World, nav: Nav, land?: Landing): void {
     const to = this.edge(p, w, nav, land);
-    if (!to) {
+    if (!to || p.y - to[1] > HIGH) {
       return;
     }
     const g = gravity(w);

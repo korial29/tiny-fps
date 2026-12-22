@@ -19,8 +19,8 @@ export const DETOURS = [5, 4, 6] as const;
 export const REACHED = 1.5;
 
 /**
- * What a stuck ordered bot does: the first time, it plans its way afresh ('replan', by the
- * next route); the second time in a row, it walks to a point DETOURS to the side ('detour') and goes on
+ * What a stuck ordered bot does: the first time, it plans its way afresh ('replan', the shortest from
+ * where it is, by another route once a detour did not help); the second time in a row, it walks to a point DETOURS to the side ('detour') and goes on
  * with its way from there. 'new': a new goal, the count starts afresh.
  */
 export type Unstuck = 'go' | 'new' | 'replan' | 'detour';

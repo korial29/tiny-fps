@@ -32,6 +32,8 @@ export interface Edge {
   cost: number;
   /** How often a bot came down off this link: each makes it dearer for the room's life. */
   fails?: number;
+  /** The seconds it takes, about, for the shortest way (short.ts quick()), once worked out. */
+  quick?: number;
   /** The first link of a crossing (the moon's): AREA more for a bot that prefers another route. */
   toll?: boolean;
 }

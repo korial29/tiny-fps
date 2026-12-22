@@ -169,6 +169,18 @@ describe('a fall under an order', () => {
     expect(l.mind.sure.bent).toBe(false);
   });
 
+  it('is left to itself from the sky: no jump it missed', () => {
+    const l = lone('highline');
+    start(l, gap(l));
+    ticks(l.room, 2);
+    for (let k = 0; k < 30; k++) {
+      Object.assign(l.s, { y: 200, vy: 0 });
+      l.room.tick();
+      expect(l.s.y).toBeGreaterThan(199);
+      expect(l.mind.sure.bent).toBe(false);
+    }
+  });
+
   it('is left to itself when an enemy throws the body: a blast, a bump', () => {
     const blast = over();
     // Under the roofs' edges, out of the hands' reach, with the health to live through it.

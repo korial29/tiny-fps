@@ -151,3 +151,6 @@ export const PAUSE = 90;
 /** Metres off its flag the ways in are watched from, and radians a guard's look sweeps either side. */
 export const ENTRY = 12;
 export const SWEEP = 0.35;
+
+/** Ticks between two looks of a bot under an order for a farther point of its way straight ahead (nav/short.ts). */
+export const GLANCE = 10;

@@ -13,3 +13,4 @@ export { heightAt } from './nav/geometry';
 export { ashore, locate, stoops } from './nav/locate';
 export { navBuilt, navOf } from './nav/build';
 export { funnel, path } from './nav/path';
+export { ahead } from './nav/short';

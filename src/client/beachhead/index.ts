@@ -8,6 +8,7 @@ import { FRAME } from '../../shared/beachhead/frame';
 import { gy } from '../../shared/beachhead/ground';
 import { HEADLANDS, PARADOS_RUNS, PARAPET_RUNS, parapetLine } from '../../shared/beachhead/works';
 import { GROVE } from '../../shared/beachhead/level';
+import { FERNS } from '../../shared/beachhead/flora';
 import type { WorldDef } from '../../shared/world';
 import { FOREST_GLSL } from '../foliage/layers';
 import { rock } from '../jungle/rocks';
@@ -55,18 +56,18 @@ const palms = () => {
   const thicket = (x: number, z: number, n: number, seed: number) => {
     for (let k = 0; k < n; k++) {
       const h = (c: number) => hash(seed, k, 97 + c);
-      const [a, d] = [2 * Math.PI * h(0), 4.5 * Math.sqrt(h(1))];
+      const [a, d] = [2 * Math.PI * h(0), 6.5 * Math.sqrt(h(1))];
       spots.push([x + d * Math.cos(a), z + d * Math.sin(a)]);
     }
   };
   for (let i = 0; i < 4; i++) {
     const h = (k: number) => hash(i, k, 96);
-    thicket(40 + 28 * i + 10 * h(1), -11 - 5 * h(2), 7, 2 * i);
-    thicket(40 + 28 * i + 10 * h(3), FRAME.wide + 11 + 5 * h(4), 7, 2 * i + 1);
+    thicket(40 + 28 * i + 10 * h(1), -11 - 5 * h(2), 11, 2 * i);
+    thicket(40 + 28 * i + 10 * h(3), FRAME.wide + 11 + 5 * h(4), 11, 2 * i + 1);
   }
   for (let i = 0; i < 3; i++) {
     const h = (k: number) => hash(i, k, 98);
-    thicket(FRAME.rear + 9 + 8 * h(1), 15 + 40 * i + 10 * h(2), 7, 20 + i);
+    thicket(FRAME.rear + 9 + 8 * h(1), 15 + 40 * i + 10 * h(2), 11, 20 + i);
   }
   // The palms of the dune's thickets (shared/beachhead/flora.ts), each trunk solid, leaning a little.
   for (const [x, z, size, s, r] of GROVE.palms) {
@@ -110,13 +111,26 @@ const undergrowth = (def: WorldDef) => {
   // The sand's colour at the stand-ins' feet (shore.ts reads the same palette).
   const sand = def.cove?.sand[0] ?? [0.6, 0.56, 0.47];
   const [brush, low, stand]: number[][] = [[], [], []];
-  for (const [x, z, big, s] of GROVE.ferns) {
+  for (const [x, z, big, s, lit] of GROVE.ferns) {
     const y = gy(x, z);
+    const from = brush.length;
     // Seen from the beach, the way down the hill.
     mound(low, x, y, z, s, [-1, 0], big ? 1.25 : 1);
     // From the barges and the plateau alike past GRASS_FAR: every side, no leaf to flicker.
     bush(stand, x, y, z, s, big ? 1.25 : 1, sand);
     fern(brush, x, y, z, s, big, big ? 6 : 7, big ? 8 : 4, low);
+    if (!lit) {
+      // Under a thicket's palms (flora.ts FERNS): darker, its banana plants taller.
+      const grow = big ? FERNS.tall : 1;
+      for (let i = from; i < brush.length; i += STRIDE) {
+        brush[i] = x + (brush[i] - x) * grow;
+        brush[i + 1] = y + (brush[i + 1] - y) * grow;
+        brush[i + 2] = z + (brush[i + 2] - z) * grow;
+        for (const c of [6, 7, 9]) {
+          brush[i + c] *= FERNS.under;
+        }
+      }
+    }
     if (hash(s, 5, 139) < 0.25) {
       flowers(brush, x + 0.5, gy(x + 0.5, z), z + 0.4, s + 1, low);
     }

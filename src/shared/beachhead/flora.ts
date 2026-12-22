@@ -183,7 +183,8 @@ export const turfAt = (x: number, z: number): number => {
  * its middle open(), each palm `edge` m inside what open() allows (the thicket takes the room's
  * shape). Kept when `least` palms fit in it.
  */
-export const CLUMPS = { from: 84, cell: 12, empty: 0.2, gap: 9, r: [4.5, 7], edge: 1, least: 6 };
+// Thickened a little (the user, 2026-12-22: "oui épaissir un peu"): wider, more palms, a fringe.
+export const CLUMPS = { from: 84, cell: 11, empty: 0.15, gap: 7, r: [6, 8.5], edge: 1, least: 9 };
 /** A thicket: x and z of its middle, its radius and a seed. */
 export type Clump = [x: number, z: number, r: number, s: number];
 
@@ -208,9 +209,9 @@ const disc = (x: number, z: number, r: number): [number, number][] => {
  * trunk radius `r`, and the trunk's box `solid` m over the ground.
  */
 export const TREES = {
-  tries: 90,
+  tries: 160,
   gap: 2.6,
-  size: [0.5, 1.15],
+  size: [0.55, 1.2],
   high: 16,
   crown: 4,
   r: [0.2, 0.3],
@@ -290,7 +291,8 @@ export const clumpsOf = (keep: readonly number[][]): { clumps: Clump[]; trees: T
  * The fern clumps: their middles tried every `cell` m, shaken, `empty` of the squares left bare (the
  * gaps between the clumps), each `r` m across (a range), a fern every `step` m in it, shaken, thinner
  * toward its edge; `high` m to a fern's fronds' tips; `big` of them banana plants. And the
- * undergrowth of each thicket, out to `wall` m past its edge, `trunk` m off each palm.
+ * undergrowth of each thicket, out to `wall` m past its edge (a fringe), `trunk` m off each palm,
+ * its greens `under` as bright in the palms' shade, its banana plants `tall` times their size.
  */
 export const FERNS = {
   cell: 8,
@@ -299,11 +301,13 @@ export const FERNS = {
   step: 1.4,
   high: 1.9,
   big: 0.15,
-  wall: 0.6,
+  wall: 2,
+  under: 0.62,
+  tall: 1.35,
   trunk: 0.9,
 };
-/** A fern: x, z, kind (0 a fern, 1 a banana plant) and a seed. */
-export type Fern = [x: number, z: number, big: number, s: number];
+/** A fern: x, z, kind (0 a fern, 1 a banana plant), a seed, and 1 in the open or 0 under a thicket's palms. */
+export type Fern = [x: number, z: number, big: number, s: number, open: number];
 
 /** The ferns: the clumps where open() allows them, and the undergrowth of each thicket (`clumps`, its palms `trees`). */
 export const fernsOf = (
@@ -337,6 +341,7 @@ export const fernsOf = (
               v,
               +(g(3) < FERNS.big),
               40000 + (i * 128 + j) * 400 + (a + n) * 20 + b + n,
+              1,
             ]);
           }
         }
@@ -349,12 +354,12 @@ export const fernsOf = (
       const h = (c: number) => hash(s, k, 151 + c);
       const [u, v] = [u0 + 1.4 * (h(0) - 0.5), v0 + 1.4 * (h(1) - 0.5)];
       if (
-        h(3) > 0.2 &&
+        h(3) > 0.08 &&
         !trees.some(([tx, tz]) => Math.hypot(tx - u, tz - v) < FERNS.trunk) &&
         open(u, v, keep, true) &&
         lanes(u, v, FERNS.high)
       ) {
-        out.push([u, v, +(h(2) < 2.5 * FERNS.big), 9000000 + s * 128 + k]);
+        out.push([u, v, +(h(2) < 3 * FERNS.big), 9000000 + s * 128 + k, 0]);
       }
     });
   });

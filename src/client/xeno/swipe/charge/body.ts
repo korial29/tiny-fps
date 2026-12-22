@@ -32,19 +32,23 @@ import {
   LEFT_HAND,
   LEFT_TURN,
   LOOSED,
+  STRIDE_OUT,
   THRU_AT,
   TOP,
+  TRAIL,
+  TRAIL_FROM,
 } from './data';
 
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const X = [1, 0, 0] as const;
 const FORWARD: Vec3 = [0, 0, -1];
 const Z: Vec3 = [0, 0, 1];
+const DOWN: Vec3 = [0, -1, 0];
 
 /** Whether the stroke `c`, `t` seconds in, is still played out on the body. */
 export const lasting = (c: Charge, t: number): boolean =>
   c.stage === STAGE.LOOSED
-    ? c.loose < lerp(BODY_END[0], BODY_END[1], powerOf(c))
+    ? c.loose < lerp(BODY_END[0], BODY_END[1], powerOf(c)) + STRIDE_OUT
     : c.stage === STAGE.PLAIN || c.stage === STAGE.TAPPED
       ? t < SWIPE_END
       : true;
@@ -165,6 +169,24 @@ export const braced = (pose: Pose, rot: Quat[], row: readonly number[], clock: n
   rot[J.NECK] = slerp(rot[J.NECK], neck, heed);
   const [hx, hy, hz] = pose.hips;
   return { ...pose, rot, hips: [hx, hy - sink, hz - ahead] };
+};
+
+/** Reins in the thighs `rot` that trail past TRAIL_FROM, after the release of `c`. */
+export const reined = (rot: Quat[], c: Charge) => {
+  if (c.stage !== STAGE.LOOSED) {
+    return;
+  }
+  const end = lerp(BODY_END[0], BODY_END[1], powerOf(c)) + STRIDE_OUT;
+  const w = ease(span(c.loose, 0, LOOSED)) * (1 - ease(span(c.loose, end - 0.12, end)));
+  for (const thigh of [J.THIGH_L, J.THIGH_R]) {
+    const d = turn(rot[thigh], DOWN);
+    const over = Math.atan2(d[2], -d[1]) - TRAIL_FROM;
+    if (over > 0) {
+      const room = TRAIL - TRAIL_FROM;
+      const kept = room * (1 - Math.exp(-over / room));
+      rot[thigh] = mul(axis([...X], w * (over - kept)), rot[thigh]);
+    }
+  }
 };
 
 /**

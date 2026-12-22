@@ -13,7 +13,7 @@ import type { Pose, Quat } from '../../rig';
 import { add, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { arc, reach } from '../../body/reach';
-import { CHANNELS, bodyRow, braced, lasting, planted } from './charge/body';
+import { CHANNELS, bodyRow, braced, lasting, planted, reined } from './charge/body';
 import { STAGE, clear, createCharge, dropOn, holdOn, holding, looseOn } from './charge/charge';
 import type { Charge } from './charge/charge';
 import { HIP_MOST, RUN_AT, RUN_KEEP, RUN_RATE, TOP } from './charge/data';
@@ -151,6 +151,7 @@ export const swiped = (pose: Pose, s: Swiping): Pose => {
   }
   layer(pose, rot, s.now, s.t, s.side, s.clock, s.run);
   if (brace[22] <= 0) {
+    reined(rot, s.now);
     return { ...pose, rot };
   }
   // On the run the legs are the gait's: the trunk alone coils far, the hips a little.
@@ -165,7 +166,9 @@ export const swiped = (pose: Pose, s: Swiping): Pose => {
     s.hip = q.hips[1];
   }
   s.hipAt = s.clock;
-  return planted(pose, q, s.hip, Math.min(1.5 * brace[22], 1), s.run);
+  planted(pose, q, s.hip, Math.min(1.5 * brace[22], 1), s.run);
+  reined(q.rot, s.now);
+  return q;
 };
 
 /** Lays the stroke `c` of the side `sd` at `t` seconds over the rotations `rot` of `pose`. */

@@ -146,6 +146,13 @@ export const KNEES = [1, 0.3];
 export const THRU_AT = [0.12, 0.16];
 export const LAND_AT = [0.24, 0.34];
 export const BODY_END = [0.44, 0.66];
+/**
+ * The stride the bound stretched past the hip's range outlives it a little: through the blow and for
+ * STRIDE_OUT seconds after BODY_END a thigh trails by TRAIL radians at most, slowing from TRAIL_FROM.
+ */
+export const TRAIL_FROM = 0.33;
+export const TRAIL = 0.5;
+export const STRIDE_OUT = 0.24;
 /** What the left claws' side does otherwise: how much of each turn, and its hand's place, metres. */
 export const LEFT_TURN = 0.9;
 export const LEFT_HAND: Vec3 = [-0.02, -0.03, -0.03];

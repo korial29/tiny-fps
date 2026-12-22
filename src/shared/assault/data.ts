@@ -155,3 +155,19 @@ export const SHELL_UP = 0.3;
 export const SHELL_KNOCK = 10;
 export const SHELL_LIFT = 5;
 export const SHELL_STUN = 24;
+
+// Barbed wire (AssaultDef.wires, assault/wire.ts): the wire itself is the user's (2026-12-22: "barbed
+// wire, so that the attackers do not get into the bunker too easily"); the figures are the main
+// session's, the same day.
+
+/** The speed on the floor plane, m/s, a body caught in the wire is held to. */
+export const WIRE_SPEED = 1.5;
+
+/** The health the wire takes for each second spent in it. */
+export const WIRE_HP = 1;
+
+/** Metres under the wire's ground line feet are still caught: the ground dips under it. */
+export const WIRE_BELOW = 1;
+
+/** Metres past the wire's edge a bot caught in it makes for (bot/assault/). */
+export const WIRE_PAST = 1;

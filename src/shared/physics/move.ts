@@ -7,6 +7,7 @@ import {
   ROLL_WINDOW,
   SPRINT_SPEED,
 } from '../constants/movement';
+import { wireAt } from '../assault/wire';
 import { MAX_PITCH } from '../constants/core';
 import { SLOW_SPEED } from '../constants/guns';
 import { DAZE_SPEED, DAZE_TICKS } from '../constants/blade';
@@ -16,7 +17,7 @@ import { KITS } from '../kit';
 import type { Kit } from '../kit';
 import type { World } from '../world';
 import { norm, forward, f32, len } from './maths';
-import { respawn, onFloor, floored } from './state';
+import { respawn, onFloor, floored, snag } from './state';
 import type { Body } from './collision';
 import { cap } from './control';
 import type { Ctl } from './control';
@@ -53,11 +54,13 @@ export const move = (
   const stumbling = p.stun > 0;
   // Seated in a rover: it carries him (seat(), rover.ts) and the keys are its own.
   const riding = p.mode === MODE.RIDE;
+  // In the landing's barbed wire: no jump, no dash, no slide, no hold on a wall (assault/wire.ts).
+  const caught = !!w.def.assault?.wires && !riding && !!wireAt(w, p);
   const c: Ctl = {
     keys: i.keys,
     stumble: stumbling,
-    jump: !stumbling && !riding && pressed(KEY.JUMP),
-    dash: !stumbling && !riding && !kit.zombie && pressed(KEY.DASH),
+    jump: !stumbling && !riding && !caught && pressed(KEY.JUMP),
+    dash: !stumbling && !riding && !caught && !kit.zombie && pressed(KEY.DASH),
     fwd: f > 0,
     wx: (fx * f - fz * s) / n,
     wz: (fz * f + fx * s) / n,
@@ -65,6 +68,7 @@ export const move = (
     fz,
     bodies,
     kit,
+    caught,
     // A gun in hand: one carried, and the katana not in hand (gun.ts's choice at the last step).
     // The ninja's weapons are light: only drawing his bow (the gun's slot, a charge) slows him.
     pace: kit.ninja
@@ -96,6 +100,10 @@ export const move = (
     if (p.dash === DASH_COOLDOWN - DASH_TICKS) {
       cap(p, DASH_EXIT_SPEED);
     }
+  }
+
+  if (caught) {
+    snag(p);
   }
 
   if (p.mode === MODE.HANG) {

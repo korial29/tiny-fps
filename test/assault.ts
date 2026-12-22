@@ -1,6 +1,6 @@
 // Test helpers for the landing (assault/): the arena slab with the landing's places, so that the
 // rules run with no real map (the map is #962).
-import type { AssaultDef, Seat } from '../src/shared/assault/types';
+import type { AssaultDef, Seat, WireRun } from '../src/shared/assault/types';
 import type { WorldDef } from '../src/shared/world';
 import { ARENA } from './room';
 
@@ -38,3 +38,16 @@ export const LANDING: AssaultDef = {
 
 /** The arena with the landing's places. */
 export const BEACHHEAD: WorldDef = { ...ARENA, assault: LANDING };
+
+/**
+ * Three runs of wire on the slab: one square across the way up from the first lane's grounding (red's
+ * first barge lands at x -40, z -30), too high for a jump, one along x, one slanting whose ground line rises 0.5 m.
+ */
+export const WIRES: readonly WireRun[] = [
+  { a: [-32, 1, -40], b: [-32, 1, -20], half: 1, high: 2.5 },
+  { a: [-10, 1, 20], b: [10, 1, 20], half: 0.8, high: 1 },
+  { a: [40, 1, -10], b: [50, 1.5, 0], half: 1, high: 1 },
+];
+
+/** The arena's landing with its wire. */
+export const WIRED: WorldDef = { ...BEACHHEAD, assault: { ...LANDING, wires: WIRES } };

@@ -6,30 +6,53 @@ import { describe, expect, it } from 'vitest';
 import { RUN_TICKS, bargeSpot } from '../../shared/assault';
 import { decodeSnapshot } from '../../shared/protocol/decode';
 import { encodeInput } from '../../shared/protocol/input';
+import { wireAt } from '../../shared/assault/wire';
+import { ROLE } from '../../shared/kit';
 import { Room } from '../../shared/room';
+import { build } from '../../shared/world';
+import type { WorldDef } from '../../shared/world';
 import { KEY } from '../../shared/types';
 import type { PlayerState, Snapshot } from '../../shared/types';
-import { BEACHHEAD, LANDING } from '../../../test/assault';
+import { BEACHHEAD, LANDING, WIRED } from '../../../test/assault';
 import { peer } from '../../../test/room';
 import { STEP } from '../../../test/predict';
 import { createPredictor } from './predict';
 
 const FIELDS = ['hp', 'armor', 'down', 'x', 'y', 'z', 'vx', 'vy', 'vz', 'yaw', 'pitch'] as const;
-const pick = (p: PlayerState) => Object.fromEntries(FIELDS.map(f => [f, p[f]]));
+// The yaw to 1e-9: a snapshot's skips the step's own wrap (norm()), a last bit off, and each input sets it anew.
+const pick = (p: PlayerState) => ({
+  ...Object.fromEntries(FIELDS.map(f => [f, p[f]])),
+  yaw: Math.round(p.yaw * 1e9) / 1e9,
+});
+
+type Steer = (k: number) => { keys: number; yaw: number; pitch: number };
+const wander: Steer = k => ({
+  keys: (k % 50 < 30 ? KEY.FORWARD : KEY.LEFT) | (k % 37 === 0 ? KEY.JUMP : 0),
+  yaw: 0.3,
+  pitch: 0.1,
+});
 
 /**
  * The own player, red, lands in the first wave: he runs, jumps and turns all along, his inputs `lag`
  * ticks late, for `n` ticks, the barge's run and a second ashore.
  */
-const run = (lag = 4, n = RUN_TICKS + 60) => {
-  const room = new Room({ mode: 'assault', bots: 0 }, BEACHHEAD);
+const run = (
+  lag = 4,
+  n = RUN_TICKS + 60,
+  {
+    def = BEACHHEAD,
+    role = 0,
+    steer = wander,
+  }: { def?: WorldDef; role?: number; steer?: Steer } = {},
+) => {
+  const room = new Room({ mode: 'assault', bots: 0 }, def);
   const conn = peer();
   room.connect(conn);
-  room.receive(conn, JSON.stringify({ t: 'join', name: 'me' }));
+  room.receive(conn, JSON.stringify({ t: 'join', name: 'me', role }));
   const me = room['peers'].get(conn)!;
   const pred = createPredictor(room.world);
   room.tick();
-  pred.you(me.info.id, me.info.team);
+  pred.you(me.info.id, me.info.team, role);
   const sent: ArrayBuffer[] = [];
   const predicted: (Record<string, unknown> | undefined)[] = [];
   /** The round tick the barges are drawn at, each step (Predictor.landing()). */
@@ -42,8 +65,7 @@ const run = (lag = 4, n = RUN_TICKS + 60) => {
   let acked = false;
   for (let k = 0; k < n + lag; k++) {
     if (k < n) {
-      const keys = (k % 50 < 30 ? KEY.FORWARD : KEY.LEFT) | (k % 37 === 0 ? KEY.JUMP : 0);
-      sent.push(encodeInput(pred.step({ keys, yaw: 0.3, pitch: 0.1 }, k * STEP)));
+      sent.push(encodeInput(pred.step(steer(k), k * STEP)));
       const own = pred.me(1);
       predicted.push(own && acked ? pick(own) : undefined);
       clock.push(pred.landing(k * STEP));
@@ -90,6 +112,35 @@ describe('the own player predicted in the landing', () => {
     const k = 100;
     const spot = bargeSpot(LANDING.barges[0], 0, clock[k]!);
     expect(predicted[k]).toMatchObject({ x: spot.x, y: spot.y, z: spot.z });
+  });
+
+  it.each([
+    ['marine', ROLE.MARINE],
+    ['ninja', ROLE.NINJA],
+    ['xeno', ROLE.XENO],
+    ['Hunter', ROLE.HUNTER],
+  ])('agrees exactly through the barbed wire and out of it, a %s', (_, role) => {
+    // Up the slab from the barge at a sprint into the run at x -32, jumping, dashing and sliding.
+    const steer: Steer = k => ({
+      keys:
+        KEY.FORWARD |
+        KEY.SPRINT |
+        (k % 23 === 0 ? KEY.JUMP : 0) |
+        (k % 31 === 0 ? KEY.DASH : 0) |
+        (k % 40 > 30 ? KEY.CROUCH : 0),
+      yaw: 1.5 * Math.PI + 0.2 * Math.sin(k / 9),
+      pitch: 0,
+    });
+    const wired = build(WIRED);
+    for (const lag of [0, 4, 9]) {
+      const { differ, host } = run(lag, RUN_TICKS + 240, { def: WIRED, role, steer });
+      const inside = host.filter(h => wireAt(wired, h as { x: number; y: number; z: number }));
+      expect(inside.length).toBeGreaterThan(20);
+      // Through it and past it.
+      expect(host.at(-1)!.x).toBeGreaterThan(-31);
+      // The cut's health is the host's alone: the client has it a lag later.
+      expect(differ.filter(j => host[j].hp === host[j - lag - 3]?.hp)).toEqual([]);
+    }
   });
 
   it('agrees with no lag and with a long one', () => {

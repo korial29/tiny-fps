@@ -29,6 +29,7 @@ import {
   BURST_GAP,
   RING_COST,
 } from './constants/guns';
+import { wireAt } from './assault/wire';
 import { FFA } from './deathmatch';
 import { FLAK_LOAD, FLAK_RELOAD } from './flak/constants';
 import { CUTS, HEAVY_MAX, HEAVY_TAP, LOCK_CALM, LOCK_REST, LOCK_TICKS } from './constants/blade';
@@ -290,7 +291,9 @@ const act = (
     !holding &&
     p.heavy &&
     p.cut === STING.LEAP &&
-    p.mode === MODE.GROUND
+    p.mode === MODE.GROUND &&
+    // No leap out of the landing's barbed wire.
+    !wireAt(w, p)
   ) {
     p.vy = TAIL_LEAP;
     p.ev |= EV.JUMP;

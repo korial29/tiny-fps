@@ -11,6 +11,7 @@ import {
   STUMBLE_TICKS,
 } from '../constants/movement';
 import { armLander } from '../assault/arms';
+import { WIRE_SPEED } from '../assault/data';
 import { sideOf, sidearm } from '../deathmatch';
 import { EYE, SWIM_EYE, GRAVITY, JUMP_SPEED, PLAYER_H, RUN_SPEED } from '../constants/core';
 import { HP_MAX, FALL_HP, FALL_SAFE } from '../constants/health';
@@ -186,6 +187,35 @@ export const floored = (p: Pick<PlayerState, 'zap' | 'stun'>): boolean =>
 export const enter = (p: PlayerState, mode: number): void => {
   p.mode = mode;
   p.t = 0;
+};
+
+/**
+ * The barbed wire holds the player (move(), assault/wire.ts): his speed on the floor plane cut to
+ * WIRE_SPEED, the slide with it, a jump press and a dash's burst dropped, his hold on a wall and the
+ * ninja's pull let go. A ledge he hangs from or climbs, a top he vaults over: his hands carry him on.
+ */
+export const snag = (p: PlayerState): void => {
+  if (p.mode === MODE.HANG || p.mode === MODE.CLIMB || p.mode === MODE.VAULT) {
+    return;
+  }
+  const s = len(p.vx, p.vz);
+  if (s > WIRE_SPEED) {
+    p.vx *= WIRE_SPEED / s;
+    p.vz *= WIRE_SPEED / s;
+  }
+  p.dash = Math.min(p.dash, DASH_COOLDOWN - DASH_TICKS);
+  p.buffer = 0;
+  if (
+    p.mode === MODE.WALLRUN ||
+    p.mode === MODE.CLING ||
+    p.mode === MODE.TOW ||
+    p.mode === MODE.DANGLE
+  ) {
+    p.ev |= p.mode === MODE.WALLRUN ? EV.WALLRUN_END : 0;
+    p.vy = Math.min(p.vy, 0);
+    p.edge = 0;
+    enter(p, MODE.AIR);
+  }
 };
 
 /**

@@ -16,6 +16,7 @@ import type { Room } from '../room';
 import type { Player } from './shared';
 import { tend } from './gun';
 import { shell } from './shells';
+import { cutByWire } from './wire';
 
 /**
  * Puts `p` on his feet, kit whole, at a seat of the rear drawn for him (drawSeat()), still: off his
@@ -114,6 +115,7 @@ export const land = (room: Room, players: readonly Player[]): void => {
   }
   // The shells on the beach, after the bunkers' count: a fall this tick stops them (room/shells.ts).
   shell(room, a, players);
+  cutByWire(room, players);
   const ticks = phaseOf(a.t);
   const byId = new Map(players.map(p => [p.info.id, p]));
   for (const [id, [lane, slot]] of a.aboard) {

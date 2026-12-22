@@ -30,6 +30,8 @@ export interface Ctl {
   bodies: readonly Body[];
   /** The class's numbers (kit.ts). */
   kit: Kit;
+  /** Caught in the landing's barbed wire (assault/wire.ts): held to WIRE_SPEED, nothing but a walk. */
+  caught: boolean;
   /** Of his running speeds he keeps: the kit's `slow` with a gun in hand, else all. */
   pace: number;
 }

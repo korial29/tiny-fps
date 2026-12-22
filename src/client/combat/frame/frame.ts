@@ -49,5 +49,6 @@ export const frameCombat = (
   s.tracer.electrify(arms.victims(me ? [me, ...others] : others, zaps));
   saberLocks(s, me, others, dt);
   forget(s, others);
+  s.claws.keep(me, others);
   flight(s, me, others, from, now);
 };

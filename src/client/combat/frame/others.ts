@@ -112,6 +112,7 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
   const { audio, fx, beast, hunter } = s;
   const { swish, shing, reloads } = s.cues;
   const old = s.blades.get(p.id);
+  s.claws.hear(p, old, at);
   const c = swung(old, p, beast(p.id));
   if (c >= 0) {
     const cue = fists(p) ? FIST_CUE + blowOf(p, beast(p.id)) : c + (p.heavy ? HEAVY_CUE : 0);

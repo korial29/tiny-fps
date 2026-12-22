@@ -1193,7 +1193,9 @@ flashes orange (`gl`); none in its vision. Its sounds are its own (the user,
 `beast` in `play/parts.ts`): a hiss as its tail charges and a shriek as it
 dashes (`combat/index.ts` for the others, off their `charge` and a `dash` timer gone
 up; `sfx/foley.ts` on the own `EV.DASH`), its claws' swipe and its tail's whip in
-place of the fists' whoosh (`swish()`), a screech when hurt and a big roar going
+place of the fists' whoosh (`swish()`), the air stirred as its arm is raised for a
+charge, silent once full, and a whoosh with the charged swipe (`combat/claws.ts`; the
+user, 2026-12-22), a screech when hurt and a big roar going
 down, its acid sizzling with them and never a runner's voice (`cry()`), a claw's
 light tick for each step, at under half a boot's gain: it moves stealthily
 (`tap()`), and a roar in place of a taunt after a frag (`createTaunts()`). Bots

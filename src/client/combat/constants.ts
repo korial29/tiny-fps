@@ -46,6 +46,14 @@ export const WHOOSH = { rate: [1.9, 1.85, 1.45, 1.55], gain: [0.3, 0.3, 0.45, 0.
 export const THUD = [[0.35, 0.35, 0.65, 0.7, 0.5, 0.5, 0.8], 1.5] as const;
 /** The xeno's swipes, left then right a little apart in pitch, and its tail's whip: rate, by BLOW from CLAW_L. */
 export const RAKE = [1.05, 0.95, 1];
+/**
+ * The xeno's charged claws (claws.ts; the user, 2026-12-22). The sweep of the arm raised starts `from`
+ * ticks into the charge, past any click and as the hand draws back (COIL_FROM), at most `late` ticks
+ * after (a snapshot's gap): from there it has ended before the full charge. The blow's whoosh by the
+ * charge, [least, full]: fuller, and slower, so longer.
+ */
+export const CLAW_RAISE = { from: 8, late: 6, db: -11 };
+export const CLAW_BLOW = { db: [-9, -4], rate: [1.25, 0.85] };
 /** The swish of a cut, by CUT: higher and quieter for a thrust, lower and fuller for a slash. */
 export const SWISH = { rate: [1.3, 1.05, 0.95, 0.8], gain: [0.6, 0.8, 0.8, 1] };
 

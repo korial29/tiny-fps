@@ -12,6 +12,7 @@ import type { Duel, DuelOut } from '../duel/cues';
 import type { Hud } from '../hud/types';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
+import { createClaws } from './claws';
 import { createCues } from './cues';
 import { struck } from './impact';
 import type { Struck } from './impact';
@@ -69,6 +70,8 @@ export interface CombatState {
   ninja: (id: number) => boolean;
   /** The sounds and beams of the shots, cuts and cries (createCues()). */
   cues: ReturnType<typeof createCues>;
+  /** The xenos' claws raised and let go charged (claws.ts). */
+  claws: ReturnType<typeof createClaws>;
   /** A ninja's throw or shot, heard from `at` (his own when undefined). */
   throwCue: (p: PlayerState, at?: Vec3) => void;
   /** The muzzle of a runner's gun (his rail gun's in hand), as he fires at what he looks at. */
@@ -183,6 +186,7 @@ export const createState = (
     hunter,
     ninja,
     cues,
+    claws: createClaws(audio, beast, rate),
     throwCue,
     gun,
     fresh: arms.firsts(),

@@ -317,4 +317,10 @@ export const SOUND = {
    */
   BARGE_ENGINE: 159,
   BARGE_RAMP: 160,
+  /**
+   * The xeno's charged claws (layers/claws.ts; the user, 2026-12-22): the air stirred as its arm is
+   * raised, and the whoosh of the charged blow, with CLAW.
+   */
+  XENO_SWEEP: 161,
+  XENO_WHOOSH: 162,
 } as const;

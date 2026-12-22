@@ -67,4 +67,6 @@ export const GROUP =
   // SHELL_WHISTLE, SHELL_BLAST, SHELL_RING: the landing's shell fire, with the weapons.
   '222' +
   // BARGE_ENGINE, BARGE_RAMP: the landing's barges, with the vehicles.
-  '33';
+  '33' +
+  // XENO_SWEEP, XENO_WHOOSH: the charged claws', with CLAW, with the weapons.
+  '22';

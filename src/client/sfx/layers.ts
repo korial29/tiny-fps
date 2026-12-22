@@ -1,4 +1,5 @@
 import { BLOWS } from './layers/blows';
+import { CLAWS } from './layers/claws';
 import { CREATURES } from './layers/creatures';
 import { GAME } from './layers/game';
 import { DUEL } from './layers/duel';
@@ -46,4 +47,5 @@ export const LAYERS: Voice[][] = [
   // BARGE_ENGINE, BARGE_RAMP: the landing's barges (barge/), which the landing's chunk brings.
   [],
   [],
+  ...CLAWS,
 ];

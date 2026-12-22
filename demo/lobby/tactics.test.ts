@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { END_SCREEN } from '../../src/shared/constants/core';
 import type { RemoteOptions, TacticsMatch, TacticsOptions } from '../rts/mount';
 import type { TacticsLink } from '../rts/link/types';
-import { TACTICS_NEXT, playTactics } from './tactics';
+import { OPEN_MAPS, TACTICS_NEXT, playTactics } from './tactics';
 
 /** A stand-in for mountTactics(): records its calls and fires the match's events on demand. */
 const fakeMount = () => {
@@ -57,15 +57,25 @@ describe('tactics from the Battle lobby', () => {
       const host = {} as HTMLElement;
       playTactics(host, map, () => {}, f.load);
       await vi.runAllTimersAsync();
-      expect(f.calls).toEqual([{ host, opts: { map, next: TACTICS_NEXT } }]);
+      const open = OPEN_MAPS.has(map) ? { open: expect.any(Number) as number } : {};
+      expect(f.calls).toEqual([{ host, opts: { map, next: TACTICS_NEXT, ...open } }]);
     },
   );
+
+  it('plays the map’s own when the open maps’ chunk does not come, and on a server’s room', async () => {
+    const f = fakeMount();
+    const lost = () => Promise.reject(new Error('offline'));
+    playTactics({} as HTMLElement, 'highline', () => {}, { ...f.load, generators: lost });
+    playTactics({} as HTMLElement, 'highline', () => {}, { ...f.load, url: 'ws://x/r' });
+    await vi.runAllTimersAsync();
+    expect(f.calls.map(c => c.opts.open)).toEqual([undefined, undefined]);
+  });
 
   it('hands the match the level chosen for the AI commander', async () => {
     const f = fakeMount();
     playTactics({} as HTMLElement, 'highline', () => {}, { ...f.load, skill: 2 });
     await vi.runAllTimersAsync();
-    expect(f.calls[0].opts).toEqual({ map: 'highline', next: TACTICS_NEXT, foeSkill: 2 });
+    expect(f.calls[0].opts).toMatchObject({ map: 'highline', next: TACTICS_NEXT, foeSkill: 2 });
   });
 
   it('goes back to the lobby once at Quit, the match taken down', async () => {

@@ -2,6 +2,7 @@
 // one: the conquest's next lot): the room and its bots, the tactics layer run after each of its
 // ticks, the player's side, and the match's end told once. No DOM (match.test.ts); mount.ts puts
 // the view, the controls and the game round it.
+import { opener } from '../gen/registry';
 import { TEAM_COLOR } from '../constants/core';
 import { MAPS, mapKey, mapOf } from '../maps';
 import type { Perk } from '../perks/data';
@@ -55,6 +56,12 @@ export interface TacticsOptions {
    * same map; its definition is `def`, else mapOf()'s, whose generators' chunk must then be in.
    */
   mapSeed?: number;
+  /**
+   * The seed of an open map (gen/open/, the user, 2026-12-22: large spaces to walk, no parkour),
+   * played in place of the map's own where its key has a setting; the generators' chunk must then
+   * be in (gen/load.ts), else the map's own is played. The game takes it by the link's definition.
+   */
+  open?: number;
   /** The enemy commander's draws (force.ts enemyForce()): random when unset. */
   seed?: number;
   /** The player's team, 0 (red) or 1: where the room seats him (red, about always) when unset. */
@@ -83,11 +90,12 @@ export interface TacticsOptions {
 }
 
 /**
- * The definition a tactics match on `map` plays (`own`, else the map's or its variant of `mapSeed`),
+ * The definition a tactics match on `map` plays (`own`, else its open map of `open`, else the map's or its variant of `mapSeed`),
  * with its buildings where they stand: the room's and every page's, the host's or a remote one's.
  */
-export const tacticsDef = (map: string, mapSeed?: number, own?: WorldDef) => {
-  const drawn = own ?? (mapSeed === undefined ? MAPS[map] : mapOf(map, 'ctf', mapSeed));
+export const tacticsDef = (map: string, mapSeed?: number, own?: WorldDef, open?: number) => {
+  const wide = open === undefined ? undefined : opener()?.(map, open);
+  const drawn = own ?? wide ?? (mapSeed === undefined ? MAPS[map] : mapOf(map, 'ctf', mapSeed));
   // Highline's control points are buildings on this page alone (buildings/, lot 2, 2026-12-20): a
   // definition of their own, handed to the room and to the game, so the host and the prediction
   // collide with the same brushes; Highline itself, every other page's, is left as it is.
@@ -114,7 +122,7 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   const map = mapKey(o.map);
   const side = o.side === undefined ? undefined : o.side === 1 ? 1 : 0;
   const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
-  const { def, buildings, site } = tacticsDef(map, o.mapSeed, o.def);
+  const { def, buildings, site } = tacticsDef(map, o.mapSeed, o.def, o.open);
   const room = new Room(
     {
       map,

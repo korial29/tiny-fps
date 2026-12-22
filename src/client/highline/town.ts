@@ -7,6 +7,7 @@ import { detailed, dress, plain } from './dress';
 import { DETAIL_NEAR, DETAIL_TILE } from './lod';
 import { encase } from './plant';
 import { surface } from './surface';
+import { openDress } from './open';
 import { FLAT_CITY } from './surface/flat';
 
 /**
@@ -16,17 +17,20 @@ import { FLAT_CITY } from './surface/flat';
  * Highline's own surfaces (highline/surface/). `base` is drawn at every distance; `detail`, handed
  * to the detail module (render/detail/), holds the fine pieces drawn near the eye only and their
  * stand-ins (highline/lod.ts), and the small parts drawn with the simple program (FLAT_PARTS):
- * none on a map without Highline's detail.
+ * none on a generated map but the tactics' open ones.
  */
 export const town = (world: World): { base: number[]; detail: Detail | undefined } => {
   const drawn = city(world);
   const n = world.def.brushes.length;
   // Highline's ledges are drawn cased as air-conditioning plant (highline/plant.ts).
-  const cased: World = detailed(world.def)
-    ? { ...drawn, def: { ...drawn.def, brushes: encase(drawn.def.brushes, world.def.floor) } }
-    : drawn;
-  const d = dress(world, drawn, n, palette(drawn), false);
-  const f = dress(world, drawn, n, palette(drawn), true);
+  const cased: World =
+    detailed(world.def) || world.def.open
+      ? { ...drawn, def: { ...drawn.def, brushes: encase(drawn.def.brushes, world.def.floor) } }
+      : drawn;
+  // An open tactics map (gen/open/, 2026-12-22) is dressed from its plan (open/).
+  const open = world.def.open && openDress(world, drawn, palette(drawn));
+  const d = open ? open.full : dress(world, drawn, n, palette(drawn), false);
+  const f = open ? open.flat : dress(world, drawn, n, palette(drawn), true);
   // What the simple program cannot draw (a grate) goes back with the rest.
   const [fb, fn, ff, fx] = [
     plain(f.base, d.base),
@@ -36,24 +40,32 @@ export const town = (world: World): { base: number[]; detail: Detail | undefined
   ];
   return {
     base: [
-      ...surface([...bevel(cased, palette(drawn), n), ...level(drawn, n)], true),
+      ...surface(
+        [
+          ...bevel(cased, palette(drawn), n, world.def.open?.slabs),
+          ...level(drawn, n),
+          ...(open?.ground ?? []),
+        ],
+        true,
+      ),
       ...surface(d.base, false),
     ],
-    detail: detailed(world.def)
-      ? {
-          near: surface(d.near, false),
-          far: surface(d.far, false),
-          bare: surface(d.bare, false),
-          flat: {
-            base: surface(fb, false),
-            near: surface(fn, false),
-            far: surface(ff, false),
-            bare: surface(fx, false),
-          },
-          tile: DETAIL_TILE,
-          reach: DETAIL_NEAR,
-          material: FLAT_CITY,
-        }
-      : undefined,
+    detail:
+      detailed(world.def) || open
+        ? {
+            near: surface(d.near, false),
+            far: surface(d.far, false),
+            bare: surface(d.bare, false),
+            flat: {
+              base: surface(fb, false),
+              near: surface(fn, false),
+              far: surface(ff, false),
+              bare: surface(fx, false),
+            },
+            tile: DETAIL_TILE,
+            reach: DETAIL_NEAR,
+            material: FLAT_CITY,
+          }
+        : undefined,
   };
 };

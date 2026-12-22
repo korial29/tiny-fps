@@ -35,6 +35,16 @@ export const tacticsFor = (map: string, def: WorldDef): WorldDef => {
   if (def === MAPS.highline) {
     return tacticsOf(def);
   }
+  // An open map (gen/open/, the user, 2026-12-22) brings its buildings' places in its plan.
+  if (def.open && !def.of) {
+    let open = placed.get(def);
+    if (!open) {
+      open = withSite(def, def.open.site);
+      sites.set(open, def.open.site);
+      placed.set(def, open);
+    }
+    return open;
+  }
   if (!SITED.has(map) || def.of || def === MAPS.landfall) {
     return def;
   }

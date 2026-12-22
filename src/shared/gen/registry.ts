@@ -13,12 +13,16 @@ export type Generated = (key: string, seed: number) => WorldDef | undefined;
 /** Whether a map has a nav route from the first team's flag stand to the second's (escort, vip/route.ts). */
 export type Routed = (def: WorldDef) => boolean;
 
-const table: { generated?: Generated; routed?: Routed } = {};
+/** The tactics' open map of a key from a seed (gen/open/index.ts openOf()): none for a key without a setting. */
+export type Opener = Generated;
+
+const table: { generated?: Generated; routed?: Routed; open?: Opener } = {};
 
 /** Puts the generator, and the route check that rides in its chunk, in the table: the chunk's, or the tests' setup's. */
-export const register = (g: Generated, routed?: Routed): void => {
+export const register = (g: Generated, routed?: Routed, open?: Opener): void => {
   table.generated = g;
   table.routed = routed;
+  table.open = open;
 };
 
 /**
@@ -30,3 +34,6 @@ export const routable: Routed = def => table.routed?.(def) ?? true;
 
 /** The registered generator; none until the chunk is in. */
 export const generator = (): Generated | undefined => table.generated;
+
+/** The registered open maps' generator (the tactics mode, the user, 2026-12-22); none until the chunk is in. */
+export const opener = (): Opener | undefined => table.open;

@@ -5,6 +5,7 @@
 // Multiplayer's (lot 7, 2026-12-21): the same match on a server's tactics room, commander against
 // commander, through the chunk's socketLink().
 import { END_SCREEN } from '../../src/shared/constants/core';
+import { loadGenerators } from '../../src/shared/gen/load';
 import type { RemoteOptions, TacticsMatch, TacticsOptions } from '../rts/mount';
 import type { TacticsLink } from '../rts/link/types';
 
@@ -21,9 +22,14 @@ export interface PlayOptions {
   name?: string;
   /** The AI commander's level, 0 to 7 (match.ts foeSkill); a server's room has none. */
   skill?: number;
+  /** The map generators' chunk (a stand-in in the tests), for the solo match's open map. */
+  generators?: () => Promise<void>;
   /** The chunk's import (a stand-in in the tests). */
   load?: () => Promise<TacticsChunk>;
 }
+
+/** The maps whose solo match draws an open map each time (gen/open/, the user, 2026-12-22); the others play their own until their settings land. */
+export const OPEN_MAPS = new Set(['highline']);
 
 /** What the end screen says before its countdown. */
 export const TACTICS_NEXT = 'Back to the lobby in';
@@ -69,13 +75,23 @@ export const playTactics = (
       leave();
     }
   };
-  void load().then(({ mountTactics, socketLink }) => {
+  // A server's room plays the map it says (its own wiring is to come); without the generators'
+  // chunk, the map's own is played.
+  const wide = !o.url && OPEN_MAPS.has(map);
+  const generators = wide
+    ? (o.generators ?? loadGenerators)().then(
+        () => Math.floor(Math.random() * 2 ** 31),
+        () => undefined,
+      )
+    : undefined;
+  void Promise.all([load(), generators]).then(([{ mountTactics, socketLink }, open]) => {
     if (gone) {
       return;
     }
     const opts: TacticsOptions = {
       map,
       next: TACTICS_NEXT,
+      ...(open === undefined ? {} : { open }),
       ...(o.name ? { name: o.name } : {}),
       ...(o.skill === undefined ? {} : { foeSkill: o.skill }),
     };

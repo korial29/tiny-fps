@@ -97,18 +97,18 @@ describe('the dash (the user, 2026-11-16: a man’s, further and three in a row,
 });
 
 describe('the claws and the tail', () => {
-  it('swipes left then right while FIRE goes on', () => {
+  it('swipes left then right, a click each', () => {
     const p = at(-20, 0, { z: 50, yaw: 0 });
     const cuts: number[] = [];
     let strikes = 0;
     for (let k = 0; k < 60; k++) {
-      strikes += +(hit(p, KEY.FIRE) === STRIKE.CUT);
+      strikes += +(hit(p, k % 15 ? 0 : KEY.FIRE) === STRIKE.CUT);
       if (cuts.at(-1) !== p.cut) {
         cuts.push(p.cut!);
       }
     }
-    expect(cuts.slice(0, 3)).toEqual([BLOW.CLAW_L, BLOW.CLAW_R, BLOW.CLAW_L]);
-    expect(strikes).toBeGreaterThanOrEqual(3);
+    expect(cuts).toEqual([BLOW.CLAW_L, BLOW.CLAW_R, BLOW.CLAW_L, BLOW.CLAW_R]);
+    expect(strikes).toBe(4);
   });
 
   it('strikes with the tail on the right button as the keys say: a stab, a sweep, a lash', () => {

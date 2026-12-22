@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DASH_COOLDOWN } from '../../shared/constants/movement';
-import { BLOW, STING, TAILS, PUNCHES } from '../../shared/constants/health';
+import { BLOW, CLAW_HEAVY, STING, TAILS, PUNCHES } from '../../shared/constants/health';
 import { HEAVY_MAX } from '../../shared/constants/blade';
 import { swingOf } from '../../shared/blade';
 import { CUT } from '../../shared/types';
@@ -186,6 +186,24 @@ describe('the xeno’s sounds', () => {
       expect(ids().at(-1)).toBe(id);
     }
     expect(ids()).not.toContain(SOUND.SWISH);
+  });
+
+  it('swishes its claws once as they are let go, a click or a charge, and never hisses for them (the user, 2026-12-22)', () => {
+    const { frame, ids, x } = beastly();
+    const { ticks, hold } = TAILS[BLOW.CLAW_L];
+    const claw = (o: object) => x({ cut: BLOW.CLAW_L, ...o });
+    frame([claw({})]);
+    frame([claw({ swing: ticks, charge: 1 })]);
+    frame([claw({ swing: ticks - hold, charge: HEAVY_MAX })]);
+    expect(ids()).toEqual([]);
+    frame([claw({ swing: CLAW_HEAVY.ticks, heavy: true, charge: HEAVY_MAX })]);
+    frame([claw({ swing: CLAW_HEAVY.ticks - 9, heavy: true, charge: HEAVY_MAX })]);
+    expect(ids()).toEqual([SOUND.CLAW]);
+    // A click, let go in the wind-up.
+    frame([claw({})]);
+    frame([claw({ swing: ticks, charge: 1 })]);
+    frame([claw({ swing: ticks - 1, charge: 0 })]);
+    expect(ids()).toEqual([SOUND.CLAW, SOUND.CLAW]);
   });
 
   it('whips its tail when it lets go, a tap or a full charge, not at the press that coils it (the user, 2026-11-23)', () => {

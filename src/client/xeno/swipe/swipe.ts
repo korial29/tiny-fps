@@ -1,7 +1,8 @@
 // The xeno's claw swipe in the third person (data.ts): a feral slash laid over the prowl's
 // pose, and the play head both views share. Visual only: the swing's ticks (PUNCHES' CLAW) and its
 // strike stay the host's.
-import { BLOW, PUNCHES } from '../../../shared/constants/health';
+import { clawing, swingOf } from '../../../shared/blade';
+import { TAILS } from '../../../shared/constants/health';
 import { TICK_HZ } from '../../../shared/constants/core';
 import type { PlayerState } from '../../../shared/types';
 import { channel, sample } from '../../clip/clip';
@@ -27,13 +28,26 @@ export interface Swiping {
 
 export const createSwiping = (): Swiping => ({ t: Infinity, side: 1, was: Infinity, wasSide: 1 });
 
-/** Seconds since the claw swing `p` is in started, by its ticks; -1 when it is in none. */
+/**
+ * Where the claw swing `p` is in is on the clip, seconds, by its ticks; -1 when it is in none. A
+ * charge (`charge`, not `heavy`) keeps it at the top of the wind-up (CLAW's `hold`); a charged release
+ * (`heavy`, CLAW_HEAVY's ticks) goes on from there to the clip's strike on its own, then to its end.
+ */
 export const clawAt = (p: PlayerState): number => {
-  const c = p.cut ?? 0;
-  if (!p.swing || p.down || !bare(p) || (c != BLOW.CLAW_L && c != BLOW.CLAW_R)) {
+  if (!p.swing || p.down || !bare(p) || !clawing(p)) {
     return -1;
   }
-  return (PUNCHES[c].ticks - p.swing) / TICK_HZ;
+  const { ticks, strike, hold } = TAILS[p.cut!];
+  if (!p.heavy) {
+    return (ticks - p.swing) / TICK_HZ;
+  }
+  const h = swingOf(p, TAILS);
+  const e = h.ticks - p.swing;
+  const at =
+    e < h.strike
+      ? hold + ((strike - hold) * e) / h.strike
+      : strike + ((ticks - strike) * (e - h.strike)) / (h.ticks - h.strike);
+  return at / TICK_HZ;
 };
 
 /**

@@ -1,16 +1,18 @@
 // The xeno's blows and the steps of a saber lock or a glory kill, which gun.ts's step() hands
 // over to. No DOM, no Node API.
-import { cutOf } from '../blade';
+import { clawing, cutOf, swingOf } from '../blade';
 import { BLOW, EXEC, STING, TAILS } from '../constants/health';
 import { CUTS } from '../constants/blade';
-import { CUT, KEY, SPECIAL_CUT } from '../types';
+import { CUT, KEY, MODE, SPECIAL_CUT } from '../types';
 import type { Input, PlayerState } from '../types';
 import { STRIKE } from './strike';
 import type { Strike } from './strike';
 
 /**
- * The xeno's blows: FIRE swipes the left claws, then the right while it goes on, a fresh press
- * after a swipe's strike throwing the next at once (BLOW). The right button (KEY.BLADE) strikes with
+ * The xeno's blows: FIRE swipes the left claws, then the right at the next, a fresh press after a
+ * swipe's strike throwing the next at once (BLOW). Held from the press on, it charges the swipe
+ * (`charge`, wind() in swing.ts; the user, 2026-12-22): no other starts until it is let go. On a
+ * wall (MODE.CLING) the claws charge nothing: each press is a plain swipe. The right button (KEY.BLADE) strikes with
  * the tail as FIRE cuts with the katana (TAILS): by the keys (cutOf()), its special with SPECIAL (a
  * double click), which can replace the first tap before it strikes. All tail attacks pause
  * at their wind-up while the button is held. On a wall the hands are free.
@@ -20,7 +22,7 @@ export const beast = (p: PlayerState, i: Input, fresh: boolean, busy: boolean): 
     return;
   }
   const c = TAILS[p.cut ?? 0];
-  const claw = p.cut === BLOW.CLAW_L || p.cut === BLOW.CLAW_R;
+  const claw = clawing(p);
   const tail = !!(i.keys & KEY.BLADE);
   const elapsed = c.ticks - (p.swing ?? 0);
   const special =
@@ -43,9 +45,14 @@ export const beast = (p: PlayerState, i: Input, fresh: boolean, busy: boolean): 
     [p.heavy, p.swing, p.charge] = charging
       ? [false, TAILS[p.cut].ticks - TAILS[p.cut].hold, 1]
       : [false, TAILS[p.cut].ticks, 0];
-  } else if (i.keys & KEY.FIRE && (!p.swing || (fresh && claw && c.ticks - p.swing > c.strike))) {
+    return;
+  }
+  const clung = p.mode === MODE.CLING;
+  const own = swingOf(p, TAILS);
+  const next = p.swing ? fresh && claw && own.ticks - p.swing > own.strike : fresh || !clung;
+  if (i.keys & KEY.FIRE && next) {
     p.cut = p.cut === BLOW.CLAW_L ? BLOW.CLAW_R : BLOW.CLAW_L;
-    [p.heavy, p.swing] = [false, TAILS[p.cut].ticks];
+    [p.heavy, p.swing, p.charge] = [false, TAILS[p.cut].ticks, +!clung];
   }
 };
 

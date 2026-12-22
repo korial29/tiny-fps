@@ -2,6 +2,7 @@
 // course with fire held. The harness is test/arms.ts.
 import { describe, expect, it } from 'vitest';
 import { DOWN_TICKS } from '../../shared/constants/guns';
+import { HEAVY_MAX } from '../../shared/constants/blade';
 import { BLOW, STING } from '../../shared/constants/health';
 import { STRIKE, step } from '../../shared/gun';
 import { ROOFTOPS } from '../../shared/map';
@@ -115,6 +116,43 @@ describe('prediction against the room', () => {
     expect([...blows].some(b => b < BLOW.CLAW_L)).toBe(true);
     expect(dashes).toBeGreaterThan(20);
     expect(chained).toBeGreaterThan(5);
+    for (const [name, lag] of LAGS) {
+      const r = race(lag, steps, 0, [], [], true, { role: ROLE.XENO });
+      expect([r.worst, r.end, r.final, r.differing], `${name} lag`).toEqual([0, 0, 0, []]);
+    }
+  }, 60_000);
+
+  it('agrees with the host exactly on the claws’ charge: taps, charged swipes and their bounds, on the ground and off it, under every lag', () => {
+    const steps: Omit<Input, 'seq'>[] = [];
+    // FIRE held this many steps then let go, the tail's button in some, on the move or not.
+    const holds = [3, 6, 20, 35, 70, 90];
+    const ways = [0, KEY.FORWARD, KEY.BACK, KEY.LEFT, KEY.FORWARD | KEY.JUMP, 0];
+    for (let n = 0; n < 24; n++) {
+      const held = holds[n % holds.length];
+      const way = ways[(n + Math.floor(n / 6)) % ways.length];
+      for (let k = 0; k < held + 30; k++) {
+        steps.push({
+          keys:
+            (k > held - 4 ? way : 0) |
+            (k < held ? KEY.FIRE : 0) |
+            (n % 5 === 3 && k > 10 && k < 40 ? KEY.BLADE : 0),
+          yaw: (n * 1.7 + k * 0.004) % 6.2832,
+          pitch: 0,
+        });
+      }
+    }
+    // The guard: it charged to the top, let go and bounded, stepped with no network.
+    const p = spawn(0, world, 0);
+    let [bounds, full] = [0, 0];
+    steps.forEach((i, k) => {
+      const was = { heavy: p.heavy, speed: Math.hypot(p.vx, p.vz) };
+      step(p, onWire({ ...i, seq: k }), world, 0, true, [], kitOf(ROLE.XENO, ROOFTOPS));
+      const loosed = !was.heavy && !!p.heavy && (p.cut === BLOW.CLAW_L || p.cut === BLOW.CLAW_R);
+      full += +(loosed && p.charge === HEAVY_MAX);
+      bounds += +(loosed && Math.hypot(p.vx, p.vz) > was.speed + 2);
+    });
+    expect(full).toBeGreaterThan(4);
+    expect(bounds).toBeGreaterThan(5);
     for (const [name, lag] of LAGS) {
       const r = race(lag, steps, 0, [], [], true, { role: ROLE.XENO });
       expect([r.worst, r.end, r.final, r.differing], `${name} lag`).toEqual([0, 0, 0, []]);

@@ -35,10 +35,10 @@ const strikes = (kit: Kit, n: number) => {
   return { out, charge, heavy };
 };
 
-it('keeps the cadence of a bot xeno and of a zombie, tick for tick, and never charges', () => {
-  // Read on the commit before the charge (a9646a54): a strike every 6 ticks from the 25th.
+it('keeps the cadence of a bot xeno and of a zombie, tick for tick, and never charges past a tap', () => {
+  // `charge` 1 is a tap's own, gone at the next step (gun/swing.ts). Read on the commit before the charge (a9646a54): a strike every 6 ticks from the 25th.
   const before = Array.from({ length: 34 }, (_, k) => 25 + 6 * k);
   for (const kit of [KITS[ROLE.XENO], zombieKit(KITS[ROLE.XENO])]) {
-    expect(strikes(kit, 240)).toEqual({ out: before, charge: 0, heavy: false });
+    expect(strikes(kit, 240)).toEqual({ out: before, charge: 1, heavy: false });
   }
 });

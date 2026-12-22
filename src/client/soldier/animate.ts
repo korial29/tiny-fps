@@ -50,6 +50,7 @@ import { working } from '../ready/coil';
 import { guarding, lowering, tightness } from '../ready/gun';
 import { stanceOf } from '../ready/stance';
 import { curlsOf } from '../dictator/laugh';
+import { haltOn, smite } from './halt';
 export { FLINCH } from './data/animate';
 
 export const animate = (
@@ -58,7 +59,7 @@ export const animate = (
   dt: number,
   world?: World,
   tracer?: Pick<Tracer, 'shock' | 'spit'> &
-    Partial<Pick<Tracer, 'gore' | 'chain' | 'pulled' | 'shocked' | 'held' | 'jolted'>>,
+    Partial<Pick<Tracer, 'gore' | 'chain' | 'pulled' | 'shocked' | 'held' | 'jolted' | 'smitten'>>,
   rovers?: Rover[],
   builds?: ReadonlyMap<number, number>,
   looks?: ReadonlyMap<number, Choice>,
@@ -231,6 +232,12 @@ export const animate = (
         r.jolt = r.flinch > 0 && r.jolt ? r.jolt : jolt;
         [r.flinch, r.joltTo] = [1 - FLINCH_UP * thrownBack(r.flinch), jolt];
       }
+      // An own melee blow on him: held still, then thrown back (halt.ts).
+      const smitten = tracer?.smitten?.(p.id);
+      if (smitten) {
+        smite(r, p, smitten);
+      }
+      haltOn(r, dt);
       if (r.jolt && r.joltTo) {
         const e = 1 - Math.exp(-dt * JOLT_TURN);
         const [a, b] = [r.jolt, r.joltTo];

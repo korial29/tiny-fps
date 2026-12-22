@@ -98,6 +98,8 @@ export type Config = {
   h?: number;
   move?: string;
   keys?: [keyof typeof KEY, number, number][];
+  /** Own melee blows landed by script, each [second after the reset, 0 hit | 1 heavy | 2 kill] (shots/smite.ts). */
+  smites?: [number, number][];
   /**
    * `champion`: the foe is a conquest capital's champion (shots-champion.ts) of that rank, at `hp`
    * of his health: in gold, his name and health bar over him.

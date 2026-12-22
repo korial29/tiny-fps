@@ -63,7 +63,7 @@ The brief holds, and nothing else:
 - Read the sheets yourself first. When poses the sculptor did not render
   matter (raised arms, first person), brief a read-only critic with the
   exact cameras and flags, only then.
-- Open the before/after for the user (`open <sheet.png>`) and ask if it is
+- Open the before/after for the user (`open <sheet.png>`; GIFs in the browser: `open -a "Google Chrome" <file.gif>`, the user, 2026-12-22) and ask if it is
   OK.
 - Send each piece of feedback to the same sculptor with `SendMessage`,
   never to a fresh agent: it keeps its context (5-7 tool calls a feedback

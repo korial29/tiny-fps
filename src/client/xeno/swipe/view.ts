@@ -10,6 +10,7 @@ import {
   RAKE_EASE,
   RAKE_END,
   RAKE_HANDS,
+  RAKE_RECOIL,
   RAKE_RISE,
   RAKE_SLASH,
   RAKE_WIND,
@@ -18,7 +19,7 @@ import {
 /**
  * Where the striking hand is `t` seconds into a swipe, in the view (x out on its own side, y up,
  * z ahead), from the hand `h` it would be at without one, into `out`: up from `h` to RAKE_WIND, then
- * along the arc through RAKE_BOW to RAKE_END, then back down to `h`. `h` itself before 0 and after
+ * along the arc through RAKE_BOW to RAKE_END, then back low to `h`. `h` itself before 0 and after
  * RAKE_BACK.
  */
 export const rakeAt = (t: number, h: Readonly<Vec3>, out: Vec3): Vec3 => {
@@ -31,12 +32,13 @@ export const rakeAt = (t: number, h: Readonly<Vec3>, out: Vec3): Vec3 => {
         const u = 1 - (1 - span(t, RAKE_RISE, RAKE_SLASH)) ** RAKE_EASE;
         v = (1 - u) * (1 - u) * RAKE_WIND[i] + 2 * u * (1 - u) * RAKE_BOW[i] + u * u * RAKE_END[i];
       } else {
-        // Back under the view, not across its bottom edge: dipped on the way.
+        // Back to the guard in a low arc through the view's lower third, recoiling toward the eye.
         const k = span(t, RAKE_SLASH, RAKE_BACK);
+        const bow = Math.sin(Math.PI * k);
         v =
           RAKE_END[i] +
           (h[i] - RAKE_END[i]) * ease(k) -
-          (i == 1 ? RAKE_DIP * Math.sin(Math.PI * k) : 0);
+          (i == 1 ? RAKE_DIP * bow : i == 2 ? RAKE_RECOIL * bow : 0);
       }
     }
     out[i] = v;

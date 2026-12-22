@@ -1,3 +1,4 @@
+import { GUARD_FAN } from '../xeno/swipe/data';
 import { kin } from './reload-view';
 import { bombIn, throwHand, hookIn } from '../ninja/wind';
 import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns';
@@ -78,6 +79,7 @@ import { WHITE } from '../armor/regions/table';
 import { FOOT_TIP } from '../xeno/data/limbs';
 import { PART } from '../xeno/data/parts';
 import { HOOKED } from '../xeno/data/tail';
+import { behind } from './halt';
 import { DISC_DRAW, DISC_HOLD, DISC_SPREAD, DISC_HOOK } from '../hunter/data/disc';
 import { CHITIN_X } from '../xeno/data/common';
 import { kit } from '../classes/kit';
@@ -142,7 +144,9 @@ export const drawOf =
         }
         // Its tail (the user, 2026-11-16: seen in the own view as the katana is), only while it
         // strikes: round the hip or over the shoulder, into the view.
-        const lash = st.me ? kit.xeno.lashOf(st.me, st.clock) : HOOKED;
+        // Held at its impact through a landed hit's hold (Body.halt(), the user, 2026-12-22): drawn
+        // the hold's lag behind, as if its swing had that many ticks more to run.
+        const lash = st.me ? kit.xeno.lashOf(behind(st.me, st.halt.lag), st.clock) : HOOKED;
         if (lash != HOOKED) {
           // Plain (-1), not in chitin: swept in the world's frame, its grain would swim as it strikes.
           kit.xeno.tail(out, s, st.clock, 0, lash, color, 2, 0, st.me, undefined, -1);
@@ -291,7 +295,9 @@ export const drawOf =
         // The ninja's fingers fanned out as the hand opens after a throw (ninja/grip.ts).
         st.hunter && st.me?.rifled && st.discIn()
           ? DISC_SPREAD
-          : 1 + (kit.ninja.OPEN_SPREAD - 1) * opened,
+          : st.xeno
+            ? 1 + (GUARD_FAN - 1) * st.splay
+            : 1 + (kit.ninja.OPEN_SPREAD - 1) * opened,
         st.bow ? kit.ninja.DRAW.little * st.bow.tuck : 0,
         st.fan,
         st.bow ? st.bow.hook : st.hunter && st.me?.rifled && st.discIn() ? DISC_HOOK : 0,

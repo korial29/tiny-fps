@@ -57,6 +57,9 @@ export const createBody = (world?: World): Body => {
       }
     },
     draw: drawOf(st, pose),
+    halt(seconds) {
+      st.halt.left = Math.max(st.halt.left, seconds);
+    },
     aim(t, dt = Infinity) {
       const l = Math.hypot(...t);
       const near = 1 / Math.max(l, 3);

@@ -325,6 +325,8 @@ describe('createRenderer', () => {
         rockets: createRocketFx(),
         jolt: vi.fn(),
         jolted: () => undefined,
+        smote: vi.fn(),
+        smitten: () => undefined,
         flak: createFlakFx(createRocketFx().puffs, () => 0),
         solids: vi.fn(),
         smoke: vi.fn(),

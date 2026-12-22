@@ -412,7 +412,7 @@ describe('--scene presets', () => {
     expect(names('marine')).toEqual(['idle', 'fp', 'overhead']);
     expect(names('ninja')).toEqual(['idle', 'fp', 'overhead', 'bowdraw', 'throw']);
     expect(names('hunter')).toEqual(['idle', 'fp', 'wartable']);
-    expect(names('xeno')).toEqual(['idle', 'swipe', 'swipefp']);
+    expect(names('xeno')).toEqual(['idle', 'swipe', 'swipefp', 'fpidle', 'swipeguard', 'fprun']);
     expect(TARGETS.marine.scenes.fp.set).toBe('ammo:30');
   });
   it.each(scenes)(

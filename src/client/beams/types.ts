@@ -107,6 +107,10 @@ export interface Tracer {
   jolt(id: number, way: [number, number], at: Vec3, red?: boolean): void;
   /** The jolt of player `id` not yet taken, once: his runner flinches with it. */
   jolted(id: number): [number, number] | undefined;
+  /** The own melee blow landed on player `id` (melee/): his runner held still `hold` seconds, then thrown back `way` (as jolt's). */
+  smote(id: number, way: [number, number], hold: number): void;
+  /** The melee blow on player `id` not yet taken, once. */
+  smitten(id: number): { way: [number, number]; hold: number } | undefined;
   /** How hard player `id` is shocked, 0 to 1. */
   shocked(id: number): number;
   /** The Hunter's shoulder cannon's shot from `a` to `b`: a red ball like the pistol's flying there, bursting at `b`. */

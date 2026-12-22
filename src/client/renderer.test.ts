@@ -570,6 +570,7 @@ describe('createRenderer', () => {
       steps: 0,
       phase: 0,
       aim: vi.fn(),
+      halt: vi.fn(),
       draw,
     });
 

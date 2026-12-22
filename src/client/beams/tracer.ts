@@ -70,6 +70,7 @@ export const createTracer = (): Tracer => {
   let zaps: Zap[] = [];
   let shocks: Victim[] = [];
   const jolts = new Map<number, [number, number]>();
+  const smites = new Map<number, { way: [number, number]; hold: number }>();
   /** How long each bolt has been out (tesla/zaps.ts), and the last frame's step. */
   const ages = createAges();
   let step = 0;
@@ -138,6 +139,14 @@ export const createTracer = (): Tracer => {
     jolt(id, way, at, red = false) {
       jolts.set(id, way);
       spray(at, ...JOLT_SPARKS[+red], red);
+    },
+    smote(id, way, hold) {
+      smites.set(id, { way, hold });
+    },
+    smitten(id) {
+      const s = smites.get(id);
+      smites.delete(id);
+      return s;
     },
     jolted(id) {
       const way = jolts.get(id);

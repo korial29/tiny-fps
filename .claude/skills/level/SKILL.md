@@ -47,7 +47,7 @@ The brief holds, and nothing else:
 ## 4. Show and loop
 
 - Read the sheets yourself first. Open before/after from the same cameras for
-  the user (`open <sheet.png>`) and ask if it is OK.
+  the user (`open <sheet.png>`; GIFs in the browser: `open -a "Google Chrome" <file.gif>`, the user, 2026-12-22) and ask if it is OK.
 - Send each piece of feedback to the same agent with `SendMessage`, never to
   a fresh one.
 

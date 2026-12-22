@@ -5,7 +5,7 @@ import { strokeShare } from '../gait/moves';
 import { PUSH } from '../duel/own';
 import type { Hold } from '../duel/own';
 import { SIDE, blowOf, thrown } from '../gait/fists';
-import { frame } from '../gait/maths';
+import { frame, perp } from '../gait/maths';
 import { curlOf } from '../gun/kinds';
 import { PLASMA_FIST } from '../gun/plasma/constants';
 import { ease } from '../shape/ease';
@@ -53,6 +53,8 @@ import {
   FLAIL_HZ,
   GRIP_CURL,
   GUARD_BOB,
+  HALT_HZ,
+  HALT_TREMBLE,
   HANG_IN,
   HANG_SHARP,
   HANG_SWING,
@@ -102,7 +104,16 @@ import { SPRINT_SWAY } from './data/aim';
 import { FIRE_KEY } from '../hunter/data/computer';
 import { DISC_CURL } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
-import { RAKE_BACK as RAKE_END_T, RAKE_ROLL, SPREAD, VIEW_PAW } from '../xeno/swipe/data';
+import {
+  GUARD_BACK,
+  GUARD_TIPS,
+  RAKE_BACK as RAKE_END_T,
+  RAKE_RISE,
+  RAKE_ROLL,
+  RAKE_SLASH,
+  SPREAD,
+  VIEW_TENSE,
+} from '../xeno/swipe/data';
 
 /** The right fist on its grip in the gunner's view (right, up, ahead of the eye); the left's mirrored. */
 const GUN_VIEW: Vec3 = [
@@ -113,6 +124,9 @@ const GUN_VIEW: Vec3 = [
 /** The own view's swipe hands (rakeHands()), written each frame; none when no swipe plays. */
 const RAKED = [0, 0, 0, 0];
 const NO_RAKE = [0, 0, 0, 0];
+/** The xeno's guard (guardAt(), guardHand()), written each frame. */
+const GUARDED: Vec3 = [0, 0, 0];
+const GUARD_HAND = [0, 0];
 
 /** What the arms' loop reads of the pose's trunk part, and the right hand's computer key it passes on. */
 export interface HandCtx {
@@ -180,6 +194,13 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   const ld = landHand(st.gait.land, sd, st.w.gun);
   h = mix(h, [ld[0], ld[1], ld[2]], ld[4]);
   h = mix(h, DASH, st.w.dash);
+  // The xeno holds both clawed hands up in guard instead, on the floor and in the air, one in each
+  // lower corner of the view, open, ready to strike (the user, 2026-12-22; xeno/swipe/guard.ts),
+  // bobbing with the stride; a dash, a wall, a slide, the water, a ledge, a feast or a reel take them.
+  const guarded = st.xeno ? kit.xeno.guardAt(st.clock, sd, g, k, GUARDED) : undefined;
+  if (guarded) {
+    h = mix(h, guarded, 1 - st.w.dash);
+  }
   // Firing the rail gun on a wall takes both hands off it.
   const toWall = st.w.wall * clamp(st.side * sd) * (st.me?.railed ? 1 - st.w.gun : 1);
   // On it once a stride as the third person's (gait/wallrun.ts), sliding back along it.
@@ -191,6 +212,13 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   ];
   h = mix(h, brush, toWall);
   h = mix(h, sd > 0 ? SLIDE_R : SLIDE_L, st.w.slide);
+  // Its wrist and claws keep the guard but where the hand dashes, clings, slides, swims, feasts or reels.
+  const held = guarded
+    ? clamp(1 - st.w.dash - toWall - st.w.slide - st.w.swim - st.w.plant - st.w.feast - st.w.stun)
+    : 0;
+  const [bent, guardCurl] = guarded ? kit.xeno.guardHand(st.clock, sd, GUARD_HAND) : NO_RAKE;
+  const cock = bent * held;
+  st.splay = held;
   // The xeno swims as an eel, its arms back along its flanks (xeno/swim/hand.ts).
   const swum = st.xeno
     ? kit.xeno.swimHand(st.swim, sd)
@@ -216,14 +244,26 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   // ahead as a forepaw. `clutch`: the striking hand's share of the swipe, `paw` the other's.
   // The swipe before, still coming back as the next starts (FIRE held), keeps its hand's path.
   const sw0 = st.swipe;
-  const swipe = st.xeno && Math.min(sw0.t, sw0.was) < RAKE_END_T;
-  const raking = swipe && sd == sw0.side && sw0.t < RAKE_END_T;
-  const [flex, spread, hooked, paw] = swipe ? kit.xeno.rakeHands(sw0.t, RAKED) : NO_RAKE;
-  const clutch = raking ? 1 : 0;
+  // Its play head as drawn: held at the impact through the own hit's hold (Body.halt()), the hand
+  // trembling a little there, then making the lag up.
+  const now = st.xeno ? sw0.t - st.halt.lag : sw0.t;
+  const swipe = st.xeno && Math.min(now, sw0.was) < RAKE_END_T;
+  const raking = swipe && sd == sw0.side && now < RAKE_END_T;
+  const [flex, spread, hooked, paw] = swipe ? kit.xeno.rakeHands(now, RAKED) : NO_RAKE;
+  // The striking hand's share of the swipe: eased in as it rises out of the guard and out on its
+  // way back to it, so that its palm turns without a snap.
+  const clutch = raking
+    ? ease(Math.min(now / RAKE_RISE, (RAKE_END_T - now) / (RAKE_END_T - RAKE_SLASH), 1))
+    : 0;
   if (raking) {
-    h = kit.xeno.rakeAt(sw0.t, h, h);
+    h = kit.xeno.rakeAt(now, h, h);
+    if (st.halt.left > 0) {
+      const [a, b] = HALT_HZ;
+      h[0] += HALT_TREMBLE * Math.sin(TAU * a * st.clock);
+      h[1] += HALT_TREMBLE * 0.7 * Math.sin(TAU * b * st.clock + 1.3);
+    }
   } else if (swipe) {
-    h = mix(h, VIEW_PAW, paw);
+    h = [h[0] + VIEW_TENSE[0] * paw, h[1] + VIEW_TENSE[1] * paw, h[2] + VIEW_TENSE[2] * paw];
     if (sd == sw0.wasSide && sw0.was < RAKE_END_T) {
       h = kit.xeno.rakeAt(sw0.was, h, h);
     }
@@ -326,6 +366,8 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   ]) {
     curl += (open - curl) * t;
   }
+  // The guard's claws, open, flexing now and then.
+  curl += (guardCurl - curl) * held;
   // Swiping, the claws spread wide up to the strike, then the striking hand's hook in as it tears
   // through.
   curl += (SPREAD - curl) * spread;
@@ -417,8 +459,18 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
         RAKE_ROLL * clutch +
         st.w.swim * loop(ROLLS, st.swimPh)),
   );
-  if (raking) {
-    q.rot[arm + 2] = mul(q.rot[arm + 2], axis([0, 0, 1], -sd * flex));
+  const poised = held * (1 - clutch);
+  if (poised > ON) {
+    // The guard's hand set in the view, whatever the arm's line: the claws ahead and in toward the
+    // centre, the palm to the floor (the local x the back's normal,
+    // mirrored on the left, as the landing's flat hand below).
+    const tips = unit(turn([GUARD_TIPS[0] * sd, GUARD_TIPS[1], GUARD_TIPS[2]]));
+    const back = turn([GUARD_BACK[0], GUARD_BACK[1] * sd, GUARD_BACK[2] * sd]);
+    const set = mul(inv(solve(q).rot[arm + 1]), frame(unit(perp(back, tips)), tips));
+    q.rot[arm + 2] = slerp(q.rot[arm + 2], set, poised);
+  }
+  if (raking || guarded) {
+    q.rot[arm + 2] = mul(q.rot[arm + 2], axis([0, 0, 1], -sd * ((raking ? flex : 0) + cock)));
   }
   const flat = ld[4] * ld[5];
   if (flat > ON) {

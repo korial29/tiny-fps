@@ -1,3 +1,4 @@
+import { HALT_CATCH } from './data/pose';
 import { DASH_COOLDOWN, DASH_TICKS } from '../../shared/constants/movement';
 import { onChain } from '../../shared/ninja/grapple';
 import { speedOf, sprinting } from '../../shared/physics';
@@ -7,7 +8,7 @@ import { strokeRate } from '../gait/moves';
 import { kindOf } from '../gun/kinds';
 import { handOf } from '../gun/reload';
 import { parrying } from '../katana/poses';
-import { progress } from '../katana/progress';
+import { progress, rateOf } from '../katana/progress';
 import { HARPOON_DRAW } from '../hunter/harpoon/constants';
 import { clamp } from './constants';
 import { ON } from './data/left-hand';
@@ -27,6 +28,14 @@ export const updateOf =
     st.harpoonShot = k > st.kick + FRESH_KICK ? 0 : st.harpoonShot + dt;
     st.kick = k;
     st.wide = aspect;
+    // The own melee hit's hold: the own view's play head stands still, then makes the lag up.
+    const { halt } = st;
+    if (halt.left > 0) {
+      halt.lag += Math.min(dt, halt.left);
+      halt.left = Math.max(halt.left - dt, 0);
+    } else {
+      halt.lag = Math.max(halt.lag - dt * HALT_CATCH, 0);
+    }
     if (!p) {
       st.me = undefined;
       return;
@@ -90,7 +99,9 @@ export const updateOf =
     struggle(st.clinch, p, foe, dt, size);
     const through = breaking(st.clinch);
     st.me.cut = through < 0 ? p.cut : CUT.SLASH;
-    st.prog = Math.max(progress(st.prog, p, dt), through);
+    st.cut = Math.max(progress(st.cut, p, dt), through);
+    // As drawn: held at the impact through the own hit's hold (Body.halt()), then making it up.
+    st.prog = st.cut < 0 ? st.cut : Math.max(st.cut - st.halt.lag * rateOf(p), 0);
     st.trail.update(dt);
     const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH || p.mode == MODE.WALLRUN;
     const dash = p.dash > DASH_COOLDOWN - DASH_TICKS;

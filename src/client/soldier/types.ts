@@ -107,6 +107,10 @@ export interface Runner {
   jolt?: [number, number];
   /** The last ball's, which `jolt` turns to. */
   joltTo?: [number, number];
+  /** An own melee blow's recoil once its hold is over (soldier/halt.ts): seconds in, and its way. */
+  smote?: { t: number; way: [number, number] };
+  /** An own melee blow on him (soldier/halt.ts): seconds he is held still, the way it throws him, and his skeleton and place at the impact. */
+  halt?: { left: number; way: [number, number]; s: { pos: Vec3[]; rot: Quat[] }; at: Vec3 };
   /** How hard the Tesla gun shocks him, 0 to 1, dying down once it lets go (tesla/). */
   shock?: number;
   /** How strongly his Tesla bolt holds its target, 0 to 1 (Tracer.held()): his gun fights his arms harder (carry.ts). */

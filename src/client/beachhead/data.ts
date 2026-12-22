@@ -38,7 +38,8 @@ export const WEDGE = {
  * crown, across (m) and up (a share of its height; under 0, metres sunk into the sand): the plumb
  * toe, the steep lower face, the near-plumb upper one, the rounded crown. Its cap, dark armoured
  * steel along the crown: half width, half height, how far over the crown, its sides and
- * squareness, and how far short of the ends.
+ * squareness, and how far short of the ends. Thicker from the lower face up since 2026-12-22, as the
+ * barriers went from 0.9 to 1.4 m high: no thin blade, and nearer the boxes that stop a bolt.
  */
 export const BARRIER = {
   long: 1.3,
@@ -49,12 +50,12 @@ export const BARRIER = {
     [0.28, -0.25],
     [0.28, 0.08],
     [0.26, 0.13],
-    [0.17, 0.38],
-    [0.1, 0.9],
-    [0.085, 0.97],
-    [0.05, 1],
+    [0.21, 0.3],
+    [0.155, 0.93],
+    [0.135, 0.98],
+    [0.09, 1],
   ] as [number, number][],
-  cap: { half: 0.075, high: 0.035, lift: 0.01, sides: 8, e: 0.4, inset: 0.12 },
+  cap: { half: 0.12, high: 0.035, lift: 0.01, sides: 8, e: 0.4, inset: 0.12 },
   steel: [0.16, 0.17, 0.17],
 };
 

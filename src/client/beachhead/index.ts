@@ -3,7 +3,15 @@
 // its granite, palms and palette; the landing's own cover, seawall, casemates, trench and command
 // post, every piece round or bevelled (the user: no cubes or boxes on this map).
 import { hash } from '../../shared/maths/hash';
-import { ARCS, BAG, BOULDERS, HEDGEHOGS, arcLine, arcSteps } from '../../shared/beachhead/cover';
+import {
+  ARC_HIGH,
+  ARCS,
+  BAG,
+  BOULDERS,
+  HEDGEHOGS,
+  arcLine,
+  arcSteps,
+} from '../../shared/beachhead/cover';
 import { FRAME } from '../../shared/beachhead/frame';
 import { gy } from '../../shared/beachhead/ground';
 import { deckAt, NEST_RUNS } from '../../shared/beachhead/nests';
@@ -44,7 +52,7 @@ const cover = (): number[] => {
   const o: number[] = [];
   HEDGEHOGS.forEach((h, s) => hedgehog(o, h, gy, s));
   // Concrete barriers on the beach, gabions on the trench's rims (the user, 2026-12-21: no sandbags).
-  ARCS.forEach((a, s) => jersey(o, arcLine(a, arcSteps()), BAG.courses * BAG.course, gy, s));
+  ARCS.forEach((a, s) => jersey(o, arcLine(a, arcSteps()), ARC_HIGH, gy, s));
   PARAPET_RUNS.forEach((r, s) => gabion(o, parapetLine(r), 2 * BAG.course, gy, 300 + s));
   PARADOS_RUNS.forEach((r, s) => gabion(o, parapetLine(r, 1), BAG.course + 0.05, gy, 400 + s));
   NEST_RUNS.forEach(({ line, high }, s) => gabion(o, line, high, deckAt, 500 + s));

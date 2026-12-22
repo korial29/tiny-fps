@@ -55,5 +55,10 @@ export default {
     // The 90 m beach (2026-12-22): a runner's eye at the new shore, and from the belt before the bank.
     beach2: free([-18, 1.7, 66], [100, 22, 56], 75),
     beach3: free([10, 2.5, 66], [60, 6, 48], 80),
+    // Crouched (0.7 m) in the hollow of the clusters' concrete barrier at (43, 58), looking up at the two
+    // bunkers over it (the user, 2026-12-22: "one is easily hit behind them, even crouched").
+    crouched: free([42.35, 2.52, 57.97], [101, 31.4, 57], 85),
+    // The same barrier from the sea's side at a standing runner's eye: its height against a man's.
+    barrier: free([37.5, 3.3, 55.5], [43, 2.4, 58.3], 70),
   },
 };

@@ -2,7 +2,7 @@
 // 2026-12-22: "the beach must be the main challenge of the map"): a tight belt by the water (x -14 to
 // 3), 15 m of open sand, the bank of shingle (ground.ts BANK) and what stands along it, 18 m of open
 // sand, clusters (x 42 to 47), then a few last pieces before the seawall. Steel obstacles on the hedgehogs' boxes (drawn as wedge barriers
-// since 2026-12-21, client/beachhead/hedgehog.ts), sandbag arcs three bags high (hide crouched behind them), rounded rocks; and the shell
+// since 2026-12-21, client/beachhead/hedgehog.ts), concrete barriers on arcs (ARC_HIGH: hide crouched behind them), rounded rocks; and the shell
 // holes, hollows of the relief (ground.ts HOLES). The drawn shapes are round (the user, 2026-12-19:
 // no cubes or boxes on this map); each stands on ghost boxes it is collided with. No DOM, no Node API.
 import { STONE, METAL } from '../beach/constants';
@@ -19,6 +19,14 @@ export const HEDGEHOG = { beam: 2.4, wide: 0.22, half: 0.55, high: 1.35 };
  * a body meets are `step` apart along it.
  */
 export const BAG = { bag: 0.62, deep: 0.36, course: 0.3, courses: 3, r: 2.4, half: 0.5, step: 0.5 };
+/**
+ * How high the beach's arcs stand, metres: concrete barriers (the user, 2026-12-22: "make the concrete
+ * protections a little higher, one is easily hit behind them, even crouched"). It was BAG's three
+ * courses, 0.9 m, a crouched body's height: the guns fire down from y 31, so that from the bank on
+ * they hit his shoulders over it. At 1.4 the four guns miss a crouched body against it with 0.15 m to
+ * spare, and a standing one's head shows (cover.test.ts); a runner jumps and climbs over it.
+ */
+export const ARC_HIGH = 1.4;
 
 /** Hedgehogs, x, z and the yaw of their first beam. */
 export const HEDGEHOGS: [number, number, number][] = [
@@ -145,7 +153,7 @@ export const COVER: Brush[] = [
     const g = gy(x, z);
     return ghost(box(x - half, g - 0.3, z - half, x + half, g + high, z + half, METAL));
   }),
-  ...ARCS.flatMap(a => bagBoxes(arcLine(a, arcSteps()), BAG.courses * BAG.course)),
+  ...ARCS.flatMap(a => bagBoxes(arcLine(a, arcSteps()), ARC_HIGH)),
   ...BOULDERS.flatMap(([x, z, R, H, s]) =>
     massed(x, z, R, H, s, Infinity, gy).map(([x0, y0, z0, x1, y1, z1]) =>
       ghost(box(x0, y0, z0, x1, y1, z1, STONE)),

@@ -175,7 +175,11 @@ few last pieces before the seawall. Two ways of cover at least up each third of 
 
 - Steel wedge barriers (the hedgehogs' boxes): low cover, its sloped plate hides a crouched runner
   from the front only in the drawing; the box is the hedgehog's.
-- Sandbag walls and split crates: high enough to hide crouched.
+- Concrete barriers on arcs, 1.4 m high (`ARC_HIGH`; 0.9 m until the user, 2026-12-22: "a little higher,
+  one is easily hit behind them, even crouched"): crouched against one, on the sea's side, none of the
+  four guns hits, with 0.15 m to spare; standing, the head shows. Jumped and climbed over, no more
+  vaulted. A rock has such a place too; a wedge barrier, 1.1 m wide, hides from the guns within 20° of
+  its front only (`cover.test.ts`).
 - Rocks and burnt buggy wrecks (Landfall's rocks and buggy reused).
 - Shell holes: hollows in the sand, cover when crouched or sliding in.
 - The seawall: the last cover, climbed by parkour, with two or three gaps.
@@ -185,7 +189,7 @@ few last pieces before the seawall. Two ways of cover at least up each third of 
   welded steel wedge barriers (the user, 2026-12-21: "oui en acier"): two galvanised tube frames,
   a deflector plate over the sea-facing slope, a hazard-striped top beam, skids
   (`client/beachhead/barrier.ts`, `hedgehog.ts`). Their
-  ghost boxes, and so the cover, are unchanged (`shared/beachhead/cover.ts` bagBoxes()).
+  ghost boxes are in `shared/beachhead/cover.ts` (bagBoxes()).
 
 ## The dune and what grows on it (the user, 2026-12-21)
 

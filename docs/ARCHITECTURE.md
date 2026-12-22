@@ -1358,12 +1358,19 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   others out (bodies down stay in), the frame's `seen` names those it carries,
   and the client predicts with `{ fog: true }` (`play/predict.ts`), so that one
   coming out of the fog never slides from where he was last seen.
-- **Vehicles** (`vehicles/`, the user, 2026-12-22). Jeeps and planes, two a side
-  at most beside its squads, on a map with motor pools alone (`WorldDef.open`):
-  elsewhere the shop has none (`shop.ts` `stocked()`) and nothing below runs.
-  - Bought at the requisition from the squads' budget (`SeatPlan.vehicles`), or
-    from the bank, arriving `DROP_DELAY` later at the pool (`fleet.ts`). A lost
-    one costs `REBUY_SHARE` of its price. The prices are in `data.ts`.
+- **Vehicles** (`vehicles/`, the user, 2026-12-22), on a map with motor pools
+  alone (`WorldDef.open`): elsewhere the shop has none (`shop.ts` `stocked()`)
+  and nothing below runs.
+  - **Jeeps**, two a side at most beside its squads. Bought at the requisition
+    from the squads' budget (`SeatPlan.vehicles`), or from the bank, arriving
+    `DROP_DELAY` later at the pool (`fleet.ts`). A lost one costs `REBUY_SHARE`
+    of its price. The prices are in `data.ts`.
+  - **The plane**, a last chance no one buys (`chance.ts`): a side gets one free,
+    once a match, when the enemy holds every point and `LEFT` (half) at most of
+    the fighters it deployed is left, up or on their way in a drop. It comes
+    `COMES_IN` seconds later whatever the side's jeeps (`Fleet.grant()`) and
+    circles the point nearest its base until told otherwise. Both sides are told
+    (the frame's `planes`, the page's `news.ts`), in the fog too.
   - Each has a fixed slot of `Room.rovers` by side, place and kind
     (`indexOf()`). `Room.slots` keeps the unused ones empty
     (`rover/vacant.ts`: undrawn, unhittable), so no index ever shifts.
@@ -1373,12 +1380,11 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
     pilot's input to the room; the gunner is his own bot.
   - The jeep takes the shortest way with room for it over a metre grid of the
     floor (`grid.ts`, `jeep.ts`). The plane (`plane.ts`) flies 20 to 25 m up
-    over the parapets, circles, strikes in passes, and loads its four missiles
-    on its pad alone (`Room.padded()`). Each of the four flies at its own height;
-    which side takes the lower pair is drawn for each match (`LEVELS`), for the
-    lower of two planes that meet comes out better.
+    over the parapets and circles a spot or a foe. Each side's flies at its own
+    height; which side takes the lower is drawn for each match (`LEVELS`), for
+    the lower of two planes that meet comes out better.
   - Both fire their lasers in short bursts at the foe they are after, else at the
-    nearest one their side sees (`guns.ts`, `GUNS`).
+    nearest one their side sees (`guns.ts`, `GUNS`). The plane has no missile.
   - A plane lifts the fog `PLANE_FOG` round it on the ground. An enemy vehicle
     in the fog goes out as an empty slot, its crew left out (`TeamView.rovers`,
     `absent`). `Room.plating` turns several hp of shots into one: a squad
@@ -1386,10 +1392,11 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
     them, and a blast goes through it for its `Room.blasted` share. All three
     change nothing in the other modes.
   - Wire (`protocol/vehicles.ts`): `vehicle` and `garage` messages, `ready` with
-    `vehicles`, and a section at the end of the frame while there is any.
-  - The AI (`ai.ts`) requisitions one in `TAKES` of its matches, keeps it just
-    ahead of its strongest squad, and buys when no squad needs the points: a
-    plane, then a jeep, in turn, the same for both sides.
+    `vehicles`, and a section at the end of the frame while there is any vehicle
+    to tell of, or once a plane has come.
+  - The AI (`ai.ts`) requisitions a jeep in `TAKES` of its matches, keeps its
+    vehicles just ahead of its strongest squad, and buys a jeep when no squad
+    needs the points.
 
 ### Movement
 

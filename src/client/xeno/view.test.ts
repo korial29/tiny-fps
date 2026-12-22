@@ -182,7 +182,7 @@ describe('its guard in the own view (the user, 2026-12-22: "les mains de chaque 
       for (const h of [l, r]) {
         expect(seen(h)).toBe(true);
         // In the lower third, out in the corner, the crosshair clear.
-        expect(h.sy).toBeLessThan(-0.55);
+        expect(h.sy).toBeLessThan(-0.45);
         expect(Math.abs(h.sx)).toBeGreaterThan(0.35);
       }
       expect(l.sx).toBeLessThan(0);

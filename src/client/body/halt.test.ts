@@ -7,6 +7,9 @@ import type { PlayerState } from '../../shared/types';
 import { HOLD } from '../melee/constants';
 import { JOINT as J } from '../rig';
 import { createBody } from './create';
+import { behind } from './halt';
+import { STING, TAILS } from '../../shared/constants/health';
+import { lashOf } from '../xeno/tail';
 
 // The own katana hit's hold (Body.halt(); the user, 2026-12-22): the cut as drawn stands still at
 // the impact for HOLD, then goes on; the host's swing counts down all the while.
@@ -55,5 +58,19 @@ describe('the own katana cut through a landed hit’s hold', () => {
     }
     expect(gap(free[strike + held], free[strike])).toBeGreaterThan(0.05);
     expect(gap(hands[strike + held + 5], hands[strike + held])).toBeGreaterThan(0.03);
+  });
+});
+
+describe('the own tail’s lash through a landed hit’s hold', () => {
+  it('stays at its strike while the lag grows with the ticks, and goes on after', () => {
+    const { ticks, strike } = TAILS[STING.STAB];
+    const at = (swing: number, lag: number) =>
+      lashOf(behind({ cut: STING.STAB, swing, heavy: false, charge: 0, down: false }, lag));
+    const hit = ticks - strike;
+    const held = at(hit, 0);
+    for (let k = 1; k <= Math.floor(HOLD[0] * 60); k++) {
+      expect(at(hit - k, k / 60)).toEqual(held);
+    }
+    expect(at(hit - 6, 0)).not.toEqual(held);
   });
 });

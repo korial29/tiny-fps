@@ -126,32 +126,33 @@ export const VIEW_TENSE: Vec3 = [-0.015, -0.004, -0.025];
 
 /**
  * The xeno's guard in its own view (guard.ts; the user, 2026-12-22: "on voit les mains de chaque
- * côté de l'écran prêt à frapper", posed after a reference's bare-hand guard: open hands, palms in
- * toward each other and a little up to the eye, claws spread and a little curled, the tips up and
- * in). The wrist (the hand's joint) at the view's bottom edge in the lower corner on its side, the
+ * côté de l'écran prêt à frapper", posed after a reference's bare-hand guard: open hands, palms to the
+ * floor, claws spread, reaching ahead and in, their tips curled a little down). The wrist (the hand's joint) at the view's bottom edge in the lower corner on its side, the
  * hand rising in toward the centre, clear of the crosshair; as the right one (x out on its side,
  * y up, z ahead of the eye, metres), the left's mirrored and skewed by GUARD_SKEW, so that the two
  * never pose as one.
  */
-export const VIEW_GUARD: Vec3 = [0.23, -0.185, 0.33];
+export const VIEW_GUARD: Vec3 = [0.23, -0.13, 0.33];
 export const GUARD_SKEW: Vec3 = [-0.01, -0.008, -0.012];
 /**
  * The guard's hand in the view, as the right one (x out, y up, z ahead; the left's mirrored): the
- * way its claws point, up, in toward the centre and a little ahead, and the hand's local x (the rig's,
- * which faces the palm: in and ahead), so that the palm faces in toward the other hand and a little to the eye (the user's
- * reference, 2026-12-22). Set whatever the arm's line, so that a jump's pose of the chest keeps it.
+ * way its claws point, ahead and in toward the centre, a little up, and the hand's local x (the
+ * rig's, the back of the hand's normal: up and a little to the eye), so that the palm faces the
+ * floor, laid flat like a paw over its prey (the user, 2026-12-22: "les paumes sont tournées vers
+ * nous, mais il faut plutôt voir les paumes vers le sol"; was palms in to the eye, tips up). Set
+ * whatever the arm's line, so that a jump's pose of the chest keeps it.
  */
-export const GUARD_TIPS: Vec3 = [-0.3, 0.9, 0.15];
-export const GUARD_BACK: Vec3 = [0.9, 0, 0.42];
+export const GUARD_TIPS: Vec3 = [-0.48, 0.3, 0.82];
+export const GUARD_BACK: Vec3 = [0.12, 0.75, -0.65];
 /** The wrists' bend over GUARD_TIPS, radians (- back): right, left; a little apart. */
 export const GUARD_COCK = [-0.08, 0.02];
 /** The claws' curl in guard: open and a little curled (SPREAD wide open, the hang's CURL a loose fist). */
-export const GUARD_CURL = 0.12;
+export const GUARD_CURL = 0.2;
 /**
  * How far the guard's claws fan apart, as the hand's finger spread (1 the rest, the ninja's open
  * hand 2.2): open fingers, not one hook (the user, 2026-12-22: "des faucilles noires").
  */
-export const GUARD_FAN = 2;
+export const GUARD_FAN = 2.5;
 /**
  * The guard's breath: two sines at rates that never divide each other (Hz), the second's share, and
  * its rise and pull in, metres (x, y, z); its depth wanders 1 ± GUARD_BREATH_WANDER by noise at

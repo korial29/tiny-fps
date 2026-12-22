@@ -461,8 +461,8 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   );
   const poised = held * (1 - clutch);
   if (poised > ON) {
-    // The guard's hand set in the view, whatever the arm's line: the claws up and in toward the
-    // centre, the palm in toward the other and a little to the eye (the local x the back's normal,
+    // The guard's hand set in the view, whatever the arm's line: the claws ahead and in toward the
+    // centre, the palm to the floor (the local x the back's normal,
     // mirrored on the left, as the landing's flat hand below).
     const tips = unit(turn([GUARD_TIPS[0] * sd, GUARD_TIPS[1], GUARD_TIPS[2]]));
     const back = turn([GUARD_BACK[0], GUARD_BACK[1] * sd, GUARD_BACK[2] * sd]);

@@ -230,7 +230,7 @@ export const animate = (
         // From rest at once; still thrown, his way turns to the new one, so that a rifle's rounds on
         // one shoulder then the other do not snap him round.
         r.jolt = r.flinch > 0 && r.jolt ? r.jolt : jolt;
-        [r.flinch, r.joltTo, r.joltK] = [1 - FLINCH_UP * thrownBack(r.flinch), jolt, undefined];
+        [r.flinch, r.joltTo] = [1 - FLINCH_UP * thrownBack(r.flinch), jolt];
       }
       // An own melee blow on him: held still, then thrown back (halt.ts).
       const smitten = tracer?.smitten?.(p.id);
@@ -408,7 +408,7 @@ export const animate = (
         const foe = near.sort((a, b) => d(a) - d(b))[0];
         const fr = foe && book.get(foe.id);
         if (fr) {
-          [fr.flinch, fr.jolt, fr.joltK] = [1, undefined, undefined];
+          [fr.flinch, fr.jolt] = [1, undefined];
         }
       }
       limp(r, p, dt, world);

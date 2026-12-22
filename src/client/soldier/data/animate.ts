@@ -16,11 +16,29 @@ export const thrownBack = (left: number): number => {
  */
 export const JOLT = { head: 0.3, chest: 0.2, turn: 0.38 };
 /**
- * An own melee blow's recoil once its hold is over (soldier/halt.ts), radians: the head snapped
- * back some 30°, the upper chest some 13°, turned with the side the blow came from (the user,
- * 2026-12-22: the victim's head and chest snap back hard, after a Cyberpunk 2077 reference).
+ * An own melee blow's recoil once its hold is over (soldier/halt.ts; the user, 2026-12-22: far too
+ * faint, it must read at a player's distance, after a Cyberpunk 2077 reference). Radians thrown
+ * back at the peak, per joint: the head some 30°, the chest some 12°, the spine and neck between;
+ * `twist` and `roll` turn him round with the side struck (the head rolls more than the chest);
+ * `hips` the pelvis's sway back and down (metres, his frame, z back). `rise` seconds to the peak,
+ * eased out; `settle` seconds back, a damped spring that overshoots by `over`; `lag` seconds each
+ * joint comes after the head (head, neck, chest, spine, pelvis): he is thrown from the head down.
+ * `hz` the settle's two wobbles, which do not divide each other.
  */
-export const SMOTE = { head: 0.52, chest: 0.23 };
+export const SMOTE = {
+  head: 0.52,
+  neck: 0.14,
+  chest: 0.21,
+  spine: 0.09,
+  twist: 0.22,
+  roll: 0.14,
+  hips: [0, -0.02, 0.06] as const,
+  rise: 0.12,
+  settle: 0.35,
+  over: 0.16,
+  lag: [0, 0.012, 0.028, 0.045, 0.06] as const,
+  hz: [2.9, 4.7] as const,
+};
 /** How fast the way he is thrown turns to the next ball's, 1 / s. */
 export const JOLT_TURN = 30;
 

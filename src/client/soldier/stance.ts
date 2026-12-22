@@ -42,6 +42,7 @@ import { JOINT as J, RESTS, axis, mul, rest, skeletonOf, slerp, solve } from '..
 import type { Pose, Quat } from '../rig';
 import { FLINCH, lifted } from './animate';
 import { JOLT, thrownBack } from './data/animate';
+import { recoil } from './halt';
 import { convulse } from '../tesla/convulse';
 import { brandish, carried, ease } from './carry';
 import { balanceOf, unleaned } from '../gait/stagger';
@@ -161,7 +162,7 @@ export const stance = (r: Runner) => {
       const at = (j: number, by: number, round: number) => {
         rot[j] = mul(rot[j], mul(axis([0, 1, 0], round), axis([1, 0, 0], by * back * k)));
       };
-      const { head, chest } = r.joltK ?? JOLT;
+      const { head, chest } = JOLT;
       at(J.CHEST, chest, turn);
       at(J.HEAD, head, -turn / 2);
     } else {
@@ -169,6 +170,9 @@ export const stance = (r: Runner) => {
       rot[J.CHEST] = mul(rot[J.CHEST], axis([1, 0, 0], FLINCH[2] * k));
     }
     pose = { ...pose, rot };
+  }
+  if (r.smote && !lying) {
+    pose = recoil(pose, r.smote);
   }
   if (r.shock && !busy) {
     pose = convulse(pose, r.t, r.shock);

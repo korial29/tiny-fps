@@ -95,7 +95,7 @@ Paths are under `src/client/`. Grep the constant; do not scan folders.
 3. List the defects a player would notice, fix the worst, go back to 1.
 4. Stop after two full passes in a row show nothing a player would notice.
 5. Commit after each pass (conventional subject, English, ending
-   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`). A test in the
+   `Co-Authored-By: Claude Opus <noreply@anthropic.com>`). A test in the
    move's test file holds what you fixed. No push, no PR unless the brief says
    so.
 

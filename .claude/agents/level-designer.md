@@ -90,7 +90,7 @@ Harness
    the sheet at 800 px, list defects, fix the worst, render again.
 5. Stop after two full passes in a row show nothing a player would notice.
 6. Commit each pass (conventional subject, English, ending
-   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`). No push, no PR
+   `Co-Authored-By: Claude Opus <noreply@anthropic.com>`). No push, no PR
    unless the brief says so.
 
 ## Working fast

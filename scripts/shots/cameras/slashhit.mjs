@@ -8,7 +8,7 @@ export default {
     role: 'ninja',
     body: 0,
     keys: [['FIRE', 0.05, 0.15]],
-    smites: [[0.17, 0]],
+    smites: [[0.22, 0]],
   },
   cams: {
     // His own eyes, the camera's feel on.

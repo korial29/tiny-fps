@@ -3,8 +3,10 @@
 import { clawing, cutOf, swingOf } from '../blade';
 import { BLOW, EXEC, STING, TAILS } from '../constants/health';
 import { CUTS } from '../constants/blade';
+import type { Kit } from '../kit';
 import { CUT, KEY, MODE, SPECIAL_CUT } from '../types';
 import type { Input, PlayerState } from '../types';
+import { surge } from './lunge';
 import { STRIKE } from './strike';
 import type { Strike } from './strike';
 
@@ -17,7 +19,7 @@ import type { Strike } from './strike';
  * double click), which can replace the first tap before it strikes. All tail attacks pause
  * at their wind-up while the button is held. On a wall the hands are free.
  */
-export const beast = (p: PlayerState, i: Input, fresh: boolean, busy: boolean): void => {
+export const beast = (p: PlayerState, i: Input, fresh: boolean, busy: boolean, kit: Kit): void => {
   if (busy) {
     return;
   }
@@ -51,6 +53,10 @@ export const beast = (p: PlayerState, i: Input, fresh: boolean, busy: boolean): 
   const own = swingOf(p, TAILS);
   const next = p.swing ? fresh && claw && own.ticks - p.swing > own.strike : fresh || !clung;
   if (i.keys & KEY.FIRE && next) {
+    // A charged swipe cut short: its bound is over, no speed of it kept.
+    if (claw && p.heavy) {
+      surge(p, kit, own.ticks);
+    }
     p.cut = p.cut === BLOW.CLAW_L ? BLOW.CLAW_R : BLOW.CLAW_L;
     [p.heavy, p.swing, p.charge] = [false, TAILS[p.cut].ticks, +!clung];
   }

@@ -903,10 +903,16 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   last tick held; later, the charged one: `CLAW_HEAVY` (22 ticks, the strike at
   4, 0.4 m further, the same arc), 2 hp up to `XENO_CLAW_FULL` (5) at a full
   charge, no stun and no knock. From the ground it bounds along the look
-  (`bound()` in `gun/lunge.ts`, `CLAW_LUNGE`): 1.2 m at a full charge, less with
-  a smaller one. It is one push under the speed of its sprint, stopped by the
-  floor's friction: it spends no dash, pins no one, adds nothing to a body
-  already as fast, and off an edge it falls as from a run. Busy hands, a wall it
+  (`bound()` and `surge()` in `gun/lunge.ts`). From a stand, one push the
+  floor's friction stops (`CLAW_LUNGE`): 1.2 m at a full charge, less with a
+  smaller one. On the run (the user, 2026-12-22: it pushes at a full sprint too),
+  from half a charge up, its speed ahead and 10 % to 35 % of its sprint more
+  (`CLAW_SURGE`; 15.2 m/s at most, its dash 22.4), held 16 ticks then down to
+  the sprint's by the swing's end: 0.3 m gained at half a charge, 1.2 m at the
+  full one, nothing under half. It spends no dash and pins no one. Off the floor
+  (a jump, an edge) or cut by the next swipe it is the sprint's speed at once,
+  so a jump carries no further, and charge after charge gains under 8 % on a
+  plain sprint. Busy hands, a wall it
   clings to, a bump, going down and the end of the match drop the charge; on a
   wall each press is a plain swipe. The bots and the zombies only tap.
 - Tail (the user, 2026-11-16, after Aliens versus Predator, 1999): the right

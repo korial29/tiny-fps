@@ -6,7 +6,7 @@ import { PUNCHES, STING, TAILS, TAIL_LEAP } from '../constants/health';
 import type { Kit } from '../kit';
 import { EV, KEY, MODE } from '../types';
 import type { Input, PlayerState } from '../types';
-import { bound } from './lunge';
+import { bound, surge } from './lunge';
 
 /**
  * One step of the swing of `p`, whose hands are `free` or not (busy, or the match over). Returns
@@ -38,7 +38,7 @@ export const wind = (p: PlayerState, i: Input, kit: Kit, free: boolean): boolean
     [p.heavy, p.charge] = [true, kit.xeno ? p.charge : 0];
     p.swing = swingOf(p, table).ticks;
     if (claw) {
-      bound(p);
+      bound(p, kit);
     }
   } else if (kit.xeno && top && free && !holding && charged) {
     // A short tap strikes at once from where it is poised (the user, 2026-11-23: one quick blow,
@@ -57,6 +57,9 @@ export const wind = (p: PlayerState, i: Input, kit: Kit, free: boolean): boolean
       v == s - 1 &&
       (v == c.ticks - c.strike || v == blow.ticks - blow.strike || (!p.heavy && v == ticks - hold));
     p.swing = Math.max(0, kit.haste > 1 && stop(s - 1) ? s - 1 : s - kit.haste);
+    if (claw && p.heavy) {
+      surge(p, kit, c.ticks - p.swing);
+    }
     p.heavy = !!p.swing && !!p.heavy;
     p.charge = kit.xeno && !p.heavy ? +poised : p.charge;
   }

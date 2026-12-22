@@ -5,15 +5,17 @@ import { IDLE } from '../../../test/teams';
 import { XENO, at, box, pit } from '../../../test/xeno';
 import { clawing, sting, swingOf } from '../blade';
 import { HEAVY_MAX, HEAVY_TAP } from '../constants/blade';
-import { SPRINT_SPEED } from '../constants/movement';
+import { DASH_SPEED, SPRINT_SPEED } from '../constants/movement';
 import {
   BLOW,
   CLAW_HEAVY,
   CLAW_LUNGE,
+  CLAW_SURGE,
   HP_MAX,
   TAILS,
   XENO_CLAW,
   XENO_CLAW_FULL,
+  XENO_DASH,
   XENO_PACE,
 } from '../constants/health';
 import { STRIKE, step } from '../gun';
@@ -30,6 +32,8 @@ import { build } from '../world';
 
 const { FIRE, BLADE } = KEY;
 const CLAW = TAILS[BLOW.CLAW_L];
+/** Its sprint, m/s. */
+const SPRINT = SPRINT_SPEED * XENO_PACE;
 
 const hit = (p: PlayerState, keys: number, armed = true, w = pit) =>
   step(p, { seq: 0, keys, yaw: 0, pitch: 0 }, w, 0, armed, [], XENO);
@@ -256,18 +260,9 @@ describe('the bound', () => {
     expect(full.up).toBe(0);
   });
 
-  it('is no way to go faster: under the sprint’s speed, and nothing to a body already as fast', () => {
-    expect(CLAW_LUNGE).toBeLessThan(SPRINT_SPEED * XENO_PACE);
+  it('stays under a sprint’s speed from a stand', () => {
+    expect(CLAW_LUNGE).toBeLessThan(SPRINT);
     expect(bound(HEAVY_MAX).top).toBeLessThanOrEqual(CLAW_LUNGE + 1e-5);
-    // At a sprint, the same steps with a swipe and without: the same run.
-    const run = (fire: number) => {
-      const p = xeno({ z: 90 });
-      for (let k = 0; k < 160; k++) {
-        hit(p, KEY.FORWARD | KEY.SPRINT | (k < 120 ? fire : 0));
-      }
-      return p.z;
-    };
-    expect(run(FIRE)).toBe(run(0));
   });
 
   it('starts from the ground alone', () => {
@@ -293,5 +288,101 @@ describe('the bound', () => {
       expect(p.vy).toBeLessThanOrEqual(0);
     }
     expect([p.mode, p.y < 0]).toEqual([MODE.AIR, true]);
+  });
+});
+
+describe('the bound at a full sprint (the user, 2026-12-22: it pushes there too)', () => {
+  const RUN = KEY.FORWARD | KEY.SPRINT;
+  /** A floor long enough for 10 s of it. */
+  const road = build({ ...pit.def, brushes: [box([-50, -5, -400], [50, 0, 100])] });
+  /** `n` steps at a sprint, `keys(k)` added: how far, the state at the end and its speed at each step. */
+  const run = (n: number, keys: (k: number) => number) => {
+    const p = xeno({ z: 90 });
+    const speeds: number[] = [];
+    for (let k = 0; k < n; k++) {
+      hit(p, RUN | keys(k), true, road);
+      speeds.push(Math.hypot(p.vx, p.vz));
+      expect([p.dash, pouncing(p)]).toEqual([0, false]);
+    }
+    return { far: 90 - p.z, p, speeds };
+  };
+  /** At its sprint by then. */
+  const T = 120;
+  /** FIRE held from T for a charge `c`. */
+  const fire = (c: number) => (k: number) => (k >= T && k < T + steps(c) ? FIRE : 0);
+
+  it('gains nothing under half a charge, some from half up, 1.2 to 1.5 m at the full one, then the sprint again', () => {
+    const gain = (c: number) => {
+      const n = T + steps(c) + CLAW_HEAVY.ticks + 1;
+      const r = run(n, fire(c));
+      expect(r.speeds.at(-1)).toBeCloseTo(SPRINT, 4);
+      expect(r.p.y).toBe(0);
+      return { m: r.far - run(n, () => 0).far, top: Math.max(...r.speeds) / SPRINT };
+    };
+    expect(gain(HEAVY_MAX / 2 - 1)).toEqual({ m: 0, top: expect.closeTo(1, 5) });
+    const [half, full] = [gain(HEAVY_MAX / 2), gain(HEAVY_MAX)];
+    expect(half.m).toBeGreaterThan(0.2);
+    expect(half.m).toBeLessThan(0.4);
+    expect(half.top).toBeCloseTo(1 + CLAW_SURGE.half, 4);
+    expect(full.m).toBeGreaterThanOrEqual(1.2);
+    expect(full.m).toBeLessThan(1.5);
+    expect(full.top).toBeCloseTo(1 + CLAW_SURGE.full, 4);
+    expect(full.top * SPRINT).toBeLessThan(0.7 * DASH_SPEED * XENO_DASH);
+  });
+
+  it('is no travel tool: under 8 % over 10 s of charges let go, with a jump, a crouch or a cut at each or not', () => {
+    const n = 600;
+    let worst = 0;
+    const base = run(T, () => 0).far;
+    for (const extra of [0, KEY.JUMP, KEY.CROUCH]) {
+      for (const c of [HEAVY_MAX / 2, 45, HEAVY_MAX]) {
+        // The next press as the swing ends, or just after the strike, or late in the recovery.
+        for (const next of [CLAW_HEAVY.ticks + 1, 6, 17]) {
+          for (const late of extra ? [0, 1, 6, 14] : [0]) {
+            const at = (k: number) => (k < T ? -1 : (k - T) % (steps(c) + next));
+            const add = (k: number) => {
+              const j = at(k) - steps(c) - late;
+              return j >= 0 && j < 3 ? extra : 0;
+            };
+            const claws = run(T + n, k => add(k) | (at(k) >= 0 && at(k) < steps(c) ? FIRE : 0));
+            const plain = run(T + n, add);
+            const more = (claws.far - base) / (plain.far - base) - 1;
+            worst = Math.max(worst, more);
+          }
+        }
+      }
+    }
+    expect(worst).toBeGreaterThan(0.05);
+    expect(worst).toBeLessThan(0.08);
+  });
+
+  it('gives a jump no more than a sprint’s: a tenth of a metre at most', () => {
+    const loose = T + steps(HEAVY_MAX);
+    const jump = (keys: (k: number) => number, at: number) => {
+      const p = xeno({ z: 90 });
+      let from = 0;
+      for (let k = 0; ; k++) {
+        if (k === at) {
+          from = p.z;
+        }
+        hit(p, RUN | keys(k) | (k === at ? KEY.JUMP : 0), true, road);
+        if (k > at && p.mode !== MODE.AIR) {
+          return from - p.z;
+        }
+      }
+    };
+    for (const late of [0, 1, 2, 8, 15, 21]) {
+      const more = jump(fire(HEAVY_MAX), loose + late) - jump(() => 0, loose + late);
+      expect(more, `${late}`).toBeGreaterThanOrEqual(0);
+      expect(more, `${late}`).toBeLessThan(0.1);
+    }
+  });
+
+  it('is at the sprint’s speed at once when the next swipe cuts it short', () => {
+    const loose = T + steps(HEAVY_MAX);
+    const r = run(loose + 7, k => fire(HEAVY_MAX)(k) | (k === loose + 6 ? FIRE : 0));
+    expect(r.speeds.at(-2)).toBeGreaterThan(1.3 * SPRINT);
+    expect([r.p.heavy, r.p.cut]).toEqual([false, BLOW.CLAW_R]);
+    expect(r.speeds.at(-1)).toBeCloseTo(SPRINT, 4);
   });
 });

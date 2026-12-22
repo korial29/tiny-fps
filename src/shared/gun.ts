@@ -372,7 +372,7 @@ const act = (
     return STRIKE.CUT;
   }
   if (kit.xeno) {
-    beast(p, i, fresh, busy);
+    beast(p, i, fresh, busy, kit);
     return STRIKE.NONE;
   }
   // The ninja's shuriken, kusarigama, bombs and smoke bombs are wound up, then thrown.

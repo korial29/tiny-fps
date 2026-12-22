@@ -10,7 +10,7 @@ import { spawn } from '../../shared/physics';
 import { onWire } from '../../shared/protocol/input';
 import { ROLE, kitOf } from '../../shared/kit';
 import { EV, KEY, MODE } from '../../shared/types';
-import type { Input } from '../../shared/types';
+import type { Input, PlayerState } from '../../shared/types';
 import { world, LAGS, race, COURSE, MOMENTS, fence } from '../../../test/arms';
 
 describe('prediction against the room', () => {
@@ -156,6 +156,57 @@ describe('prediction against the room', () => {
     for (const [name, lag] of LAGS) {
       const r = race(lag, steps, 0, [], [], true, { role: ROLE.XENO });
       expect([r.worst, r.end, r.final, r.differing], `${name} lag`).toEqual([0, 0, 0, []]);
+    }
+  }, 60_000);
+
+  it('agrees with the host exactly on the claws’ bound at a sprint: on the roof, into a wall and off its edges, under every lag', () => {
+    const kit = kitOf(ROLE.XENO, ROOFTOPS);
+    const run = KEY.FORWARD | KEY.SPRINT;
+    // Round the start roof and off it, its charges let go on the way, some with a jump.
+    const about: Omit<Input, 'seq'>[] = [];
+    for (let n = 0; n < 40; n++) {
+      const held = [63, 40, 80][n % 3];
+      for (let k = 0; k < held + 26; k++) {
+        const jump = n % 7 === 5 && k === held + 6;
+        about.push({
+          keys: run | (k < held ? KEY.FIRE : 0) | (jump ? KEY.JUMP : 0),
+          yaw: (n * 1.9 + k * 0.002) % 6.2832,
+          pitch: 0,
+        });
+      }
+    }
+    // From the roof's middle straight at the wall north of it, met on step 93 at a plain sprint: let
+    // go a few steps before it.
+    const wall = [70, 82, 87].map(held =>
+      Array.from({ length: 130 }, (_, k) => ({
+        keys: run | (k < held ? KEY.FIRE : 0),
+        yaw: 0,
+        pitch: 0,
+      })),
+    );
+    const arm = { x: 14, y: 10, z: 52 };
+    /** The guard, stepped with no network: how many bounds past the sprint's speed a wall and an edge end. */
+    const ends = (steps: Omit<Input, 'seq'>[], from: Partial<PlayerState>) => {
+      const p = Object.assign(spawn(0, world, 0), from);
+      let [walls, edges] = [0, 0];
+      steps.forEach((i, k) => {
+        const fast = p.mode === MODE.GROUND && Math.hypot(p.vx, p.vz) > kit.sprint + 0.5;
+        step(p, onWire({ ...i, seq: k }), world, 0, true, [], kit);
+        walls += +(fast && p.mode === MODE.CLING);
+        edges += +(fast && p.mode === MODE.AIR && !(p.ev & EV.JUMP));
+      });
+      return [walls, edges];
+    };
+    expect(ends(about, {})[1]).toBeGreaterThan(1);
+    expect(wall.map(w => ends(w, arm)[0])).toEqual([1, 1, 1]);
+    for (const [name, lag] of LAGS) {
+      for (const [steps, from] of [
+        [about, undefined] as const,
+        ...wall.map(w => [w, arm] as const),
+      ]) {
+        const r = race(lag, steps, 0, [], [], true, { role: ROLE.XENO, arm: from });
+        expect([r.worst, r.end, r.final, r.differing], `${name} lag`).toEqual([0, 0, 0, []]);
+      }
     }
   }, 60_000);
 

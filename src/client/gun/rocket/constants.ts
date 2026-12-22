@@ -6,8 +6,12 @@ import { TAU } from '../../../shared/physics';
 import { ROCKET_TUBES } from '../../../shared/rocket/constants';
 import type { Vec3 } from '../../mesh';
 
-/** The drum's axis over the right hand's grip, and the collar's back face ahead of it. */
-export const [AXIS_UP, AXIS_AHEAD] = [0.135, 0.2];
+/**
+ * The drum's axis over the right hand's grip, and the collar's back face ahead of it. The grip is
+ * 28 cm ahead of the body's back end (the user, 2026-12-22: it was 15, and on the shoulder the
+ * tube's end pushed his head back off its sight): the tube rests on the shoulder, the hand before it.
+ */
+export const [AXIS_UP, AXIS_AHEAD] = [0.135, 0.07];
 export const P = (x: number, a: number, z: number): Vec3 => [x, AXIS_UP + z, -AXIS_AHEAD - a];
 
 /** The body's back end (behind the collar's back face) and the collar's front one. */
@@ -27,5 +31,8 @@ export const REACH = { next: 0.006, seated: 0.224, loaded: 0.268, inside: 0.073 
 
 /** The middle of the drum's front: where a volley leaves from. */
 export const ROCKET_MUZZLE: Vec3 = P(0, DRUM.tip, 0);
-/** The middle of the front grip under the trough, the left hand's: no further than the left arm reaches, the gun low on the right. */
-export const ROCKET_FORE: Vec3 = [-0.03, -0.035, -0.18];
+/**
+ * The middle of the front grip, the left hand's: 26 cm ahead of the right one, a man's two-hand
+ * spread on a shouldered tube (the user, 2026-12-22), hung under the drum from the collar's bar.
+ */
+export const ROCKET_FORE: Vec3 = [-0.035, -0.066, -0.26];

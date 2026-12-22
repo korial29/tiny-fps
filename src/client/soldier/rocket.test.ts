@@ -7,7 +7,8 @@ import { build } from '../../shared/world';
 import { EYE } from '../face/features';
 import { LONG_HOLD } from '../gun/kinds';
 import { axes, fore, grip } from '../gun/reload';
-import { DRUM_AT } from '../gun/rocket/data';
+import { AXIS_AHEAD, BACK, ROCKET_FORE } from '../gun/rocket/constants';
+import { DRUM_AT, SIGHT as OPTIC } from '../gun/rocket/data';
 import { drumFull, launcher } from '../gun/rocket/launcher';
 import { STRIDE, add, basis, dot, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -44,10 +45,10 @@ const onGun = (s: Solved, m: Vec3): Vec3 => {
   const [g, ax] = [grip(s.pos[J.HAND_R], q, 5), axes(q, 5)];
   return [0, 1, 2].map(i => g[i] + ax[0][i] * m[0] + ax[1][i] * m[1] - ax[2][i] * m[2]) as Vec3;
 };
-/** The launcher's back end (the drum's axis there), and its sight: the top of its left flank at the back. */
+/** The launcher's back end (the drum's axis there), and its sight's axis (data.ts SIGHT) at the collar. */
 const [REAR, SIGHT]: Vec3[] = [
-  [0, DRUM_AT[1], 0.15],
-  [-0.07, 0.21, 0.1],
+  [0, DRUM_AT[1], -AXIS_AHEAD - BACK],
+  [OPTIC.at[0], DRUM_AT[1] + OPTIC.at[1], DRUM_AT[2]],
 ];
 /** The right eye in the head's frame: features.ts EYE from the head joint at rest, on the face's front. */
 const HEAD_Y = REST.slice(0, J.HEAD + 1).reduce((y, v) => y + v[1], 0);
@@ -96,9 +97,16 @@ const GUN = (() => {
   }
   return keys;
 })();
-/** The launcher's bulk in its own space, a little larger than it: the body behind the collar a box, the drum a cylinder on its axis. */
-const BOX = { lo: [-0.104, 0.035, -0.2], hi: [0.153, 0.232, 0.162] };
-const DRUM = { r: 0.105, z: [-0.5, -0.2] };
+/**
+ * The launcher's bulk in its own space, a little larger than it: the body behind the collar a box,
+ * the drum a cylinder on its axis, the sight a cylinder on its own (its bracket under it, away
+ * from the head).
+ */
+const Z0 = DRUM_AT[2];
+const BOX = { lo: [-0.104, 0.035, Z0], hi: [0.153, 0.232, Z0 - BACK + 0.012] };
+const DRUM = { r: 0.105, z: [Z0 - 0.3, Z0] };
+const OPTIC_R = 0.022;
+const OPTIC_Z = [Z0 - OPTIC.rings[OPTIC.rings.length - 1][0], Z0 - OPTIC.rings[0][0]];
 /** How far a point of the launcher's space is from its bulk, negative inside. */
 const toGun = (p: Vec3) => {
   const out = [0, 1, 2].map(i => Math.max(BOX.lo[i] - p[i], p[i] - BOX.hi[i]));
@@ -107,7 +115,16 @@ const toGun = (p: Vec3) => {
   const len = Math.max(DRUM.z[0] - p[2], p[2] - DRUM.z[1]);
   const drum =
     Math.max(rad, len) < 0 ? Math.max(rad, len) : Math.hypot(Math.max(rad, 0), Math.max(len, 0));
-  return Math.min(box, drum);
+  const [ox, oy] = [p[0] - SIGHT[0], p[1] - SIGHT[1]];
+  const [orad, olen] = [
+    Math.hypot(ox, oy) - OPTIC_R,
+    Math.max(OPTIC_Z[0] - p[2], p[2] - OPTIC_Z[1]),
+  ];
+  const optic =
+    Math.max(orad, olen) < 0
+      ? Math.max(orad, olen)
+      : Math.hypot(Math.max(orad, 0), Math.max(olen, 0));
+  return Math.min(box, drum, optic);
 };
 /** The least distance of his head and neck as drawn, a helmet on or not, from the launcher's bulk. */
 const clearance = (r: Runner, helmets: boolean) => {
@@ -158,9 +175,17 @@ describe('the rocket launcher in another player’s hands', () => {
   });
 
   // The shoulder hold (the user, 2026-12-22: it was carried at the hip, level, like a rifle). The
-  // launcher's grip is 15 cm ahead of its back end and it has no sight of its own: with its back
-  // end past the shoulder the sight's line (the top of its left flank) stays 12-15 cm from the
-  // right eye, the space helmet's shell 13 cm wide about the head (a shape to change, not a pose).
+  // grip was 15 cm ahead of the back end and the launcher had no sight: the right eye sat 13-18 cm
+  // off the line of its left flank. Its grip 28 cm ahead now, and an optic out on its left, the eye
+  // is within 10 cm of the sight's line, 14 running (he does not aim then).
+  it('has its grips a man’s hands apart, the back end on the shoulder behind them (the user, 2026-12-22)', () => {
+    const behind = -AXIS_AHEAD - BACK;
+    expect(behind).toBeGreaterThan(0.25);
+    expect(behind).toBeLessThan(0.35);
+    expect(-ROCKET_FORE[2]).toBeGreaterThan(0.25);
+    expect(-ROCKET_FORE[2]).toBeLessThan(0.35);
+  });
+
   it('rests on his right shoulder, the sight by his right eye, clear of his head (the user, 2026-12-22)', () => {
     for (const [what, over, n, fired] of [
       ['standing', {}, 60, -1],
@@ -177,9 +202,10 @@ describe('the rocket launcher in another player’s hands', () => {
         expect(m.axis, `axis over the shoulder's top, ${at}`).toBeLessThan(0.19);
         // Running he does not aim: the sight's line wanders off his eye.
         expect(m.sight, `sight by the right eye, ${at}`).toBeLessThan(
-          what == 'running' ? 0.22 : 0.19,
+          what == 'running' ? 0.14 : 0.1,
         );
-        expect(clearance(r, false), `clear of his head, ${at}`).toBeGreaterThan(0.1);
+        // The optic comes to the eye: the cheek clears it, the eyecup a few centimetres ahead.
+        expect(clearance(r, false), `clear of his head, ${at}`).toBeGreaterThan(0.05);
         expect(clearance(r, true), `clear of his helmet, ${at}`).toBeGreaterThan(0.02);
         const ax = axes(s.rot[J.HAND_R], 5);
         const [fg] = fore(grip(s.pos[J.HAND_R], s.rot[J.HAND_R], 5), ax, 5);

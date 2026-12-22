@@ -1,5 +1,6 @@
 // How a runner carries his weapons as numbers (carry.ts poses it): metres and radians in the body's frame unless said.
 import type { Vec3 } from '../../mesh';
+import { AXIS_AHEAD, BACK } from '../../gun/rocket/constants';
 
 /**
  * A long gun's butt plate in the hollow of the right shoulder: from the shoulder joint, in the
@@ -79,11 +80,12 @@ export const FLAK_HOLD = [0.065, 0.005];
 /** How far the pole takes the left elbow down under a long gun, off the fingers' line (wield()'s `down`). */
 export const FORE_DOWN = 2;
 /**
- * The left hand on the rocket launcher's upright grip, from over it: the thumb 11 degrees inside
- * the grip's line (it was 22 past it at the hip), so that with the tube on the shoulder the wrist
- * stays within its bend toward the little finger (the user, 2026-12-22).
+ * The left hand on the rocket launcher's upright grip, from over it: the thumb 13 degrees past
+ * the grip's line (it was 11 inside it with the grip 18 cm ahead of the right hand, 22 past it at
+ * the hip), so that with the grip 26 cm out the wrist stays within its bend toward the little
+ * finger (the user, 2026-12-22).
  */
-export const ROCKET_TILT = [-Math.sin(-0.2), Math.cos(-0.2)];
+export const ROCKET_TILT = [-Math.sin(0.22), Math.cos(0.22)];
 /** The low ready of a sprint: the barrel this far under the horizon and to the left of the look, the butt still in the shoulder. */
 export const LOW = [0.6, 0.35];
 
@@ -185,7 +187,7 @@ export const STEP = [0.07, 0.03, 0.6];
  * `at`: where its underside rests, from the right shoulder's joint in the chest's frame (to the
  * right, up, back): on the top of the deltoid, outside the joint so its flank clears the head and
  * the space helmet (2.4 cm at the least). `rest`: that point in the gun's own space (up from the
- * grip, back behind it: its back end). `lean`: the trunk's lean forward into it (radians).
+ * grip, back behind it: its back end, 28 cm behind the grip). `lean`: the trunk's lean forward into it (radians).
  * `turn`: the trunk's turn to the right (radians, as BLADED), fixed so that it does not swing with
  * each breath; `reach`: the left wrist's distance from its shoulder past which it turns further
  * (as BENT). `elbow`: the right elbow's way from the line of the shoulder to the wrist (the body's
@@ -199,15 +201,15 @@ export const STEP = [0.07, 0.03, 0.6];
  */
 export const ROCKET_SHOULDER = {
   at: [0.185, 0.06, 0.02] as Vec3,
-  rest: [0, 0.045, 0.15] as Vec3,
+  rest: [0, 0.045, -AXIS_AHEAD - BACK] as Vec3,
   lean: 0.1,
   turn: 0.42,
   elbow: [0, -0.4, -1] as Vec3,
   fore: [0.85, 1, 0.05],
   down: 0.06,
-  reach: 0.45,
+  reach: 0.54,
   slid: [0.35, 0.12],
-  low: [0.2, 0.08],
+  low: [0.12, 0.08],
   cant: 0.32,
 };
 /**

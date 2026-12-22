@@ -22,11 +22,13 @@ const LODS = [0, 1, 2];
 const dist = (a: Vec3, b: Vec3) => Math.hypot(...a.map((v, i) => v - b[i]));
 
 describe('the rocket launcher’s model', () => {
-  it('keeps to its vertex budget at each level: about 530 far, 2 400 near, 8 100 close', () => {
+  // The sight (not in the own view, the close level) and the front grip's bar added about 120
+  // far, 570 near, 380 close (2026-12-22).
+  it('keeps to its vertex budget at each level: about 650 far, 2 950 near, 7 700 close', () => {
     const n = LODS.map(l => launcherWhole(l).length / STRIDE);
-    expect(n[0]).toBeLessThan(550);
-    expect(n[1]).toBeLessThan(2500);
-    expect(n[2]).toBeLessThan(8200);
+    expect(n[0]).toBeLessThan(670);
+    expect(n[1]).toBeLessThan(3000);
+    expect(n[2]).toBeLessThan(7900);
   });
 
   it('has whole triangles, no NaN and unit normals', () => {

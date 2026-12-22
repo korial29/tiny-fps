@@ -63,3 +63,33 @@ export const FIN: [number, number[]][] = [
 ];
 /** Where the drum's origin is in the gun's space. */
 export const DRUM_AT: Vec3 = [0, AXIS_UP, -AXIS_AHEAD];
+
+/**
+ * The bar under the drum the front grip hangs from (ROCKET_FORE, the user, 2026-12-22): its half
+ * width, its bottom and top below the drum's axis (under the steel guard round the barrels), from and
+ * to ahead of the collar's back face, and the top of the web that ties it to the collar's foot.
+ */
+export const FORE_BAR = [0.014, -0.122, -0.104, 0.004, 0.232, -0.086];
+/**
+ * The sight on the collar's upper left (the user, 2026-12-22: the launcher had none, and on the
+ * shoulder his right eye sat 13-18 cm off its line): an optic raised on a bracket out to where the
+ * right eye is when he shoulders it. `at`: its axis, right of and up from the drum's (metres);
+ * `rings`: its outline from the eyecup forward, [ahead of the collar's back face, radius]; `rail`:
+ * the rail it clamps to on the collar's left slope, [x, z] of its middle, its half width and height,
+ * from and to ahead; `arm`: the bracket's half length along the gun and its thickness.
+ */
+export const SIGHT = {
+  at: [-0.18, 0.1] as [number, number],
+  rings: [
+    [0.035, 0],
+    [0.035, 0.016],
+    [0.039, 0.0205],
+    [0.058, 0.0205],
+    [0.064, 0.0145],
+    [0.136, 0.0145],
+    [0.146, 0.0195],
+    [0.179, 0.0195],
+  ] as [number, number][],
+  rail: [-0.07, 0.058, 0.01, 0.004, 0.034, 0.068],
+  arm: [0.042, 0.068],
+};

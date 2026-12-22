@@ -115,8 +115,9 @@ const cutOf = (s: CombatState, a?: PlayerState, b?: PlayerState) => {
     fx.blow(blowOf(b, xeno));
   } else if (b && struck(a, b)) {
     fx.cut(b.cut ?? 0);
-    // The ARC cut throws its arc of energy at its strike.
-    if (b.cut == CUT.ARC_L || b.cut == CUT.ARC_R) {
+    // The ARC cut throws its arc of energy at its strike. Not a xeno's: its right claw and its spin
+    // have the same numbers in `cut` (BLOW, STING), and a charged swipe fired a laser's sound and flash.
+    if (!xeno && (b.cut == CUT.ARC_L || b.cut == CUT.ARC_R)) {
       s.pending.push({ ...b });
     }
   }

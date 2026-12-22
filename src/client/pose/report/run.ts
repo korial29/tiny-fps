@@ -20,6 +20,7 @@ import { loadClasses } from '../../classes/kit';
 import { kindOf } from '../../gun/kinds';
 import { swapOf } from '../../gun/reload';
 import { animate } from '../../soldier/animate';
+import { setLanding } from '../../gait/deck';
 import { createRunner } from '../../soldier/runner';
 import { stance } from '../../soldier/stance';
 import type { Runner } from '../../soldier/types';
@@ -206,6 +207,8 @@ export const replay = (
       ev |= p.ev;
     }
     p.ev = ev;
+    // A barge's ride: the landing's clock at the body's tick (gait/deck.ts).
+    setLanding(m.lane ? tick : undefined);
     animate(book, [p], dt, world, undefined, undefined, builds, looks);
     const r = book.get(1)!;
     const { s } = stance(r);
@@ -213,6 +216,7 @@ export const replay = (
   }
   setBoss(undefined);
   setPhase(0);
+  setLanding(undefined);
 };
 
 /** Plays the move and checks every frame. load() must have run. */

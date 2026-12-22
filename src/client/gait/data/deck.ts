@@ -1,6 +1,15 @@
 // The ride on a landing barge's deck (gait/deck.ts, the user, 2026-12-21: the soldiers stand still
 // in the barge, braced, a little sway with the boat): metres, radians and seconds.
 
+/**
+ * Where a rider stands: the barge's well deck from its bow, metres back along the heading (the
+ * ramp's hinge to the stern deck's step, assault/barge/data.ts HULL.bow and .well), half its width
+ * across (HULL.inner[1]) and how far off the deck's height, each with a little room for the drawn
+ * state, a tick off the clock at most (13 m/s: 0.22 m). `grace`: ticks after the grounding the deck
+ * still counts, as the drawn state eases him to his slot's last spot.
+ */
+export const WELL = { bow: 0.0, stern: 8.8, half: 1.9, up: 0.6, grace: 30 };
+
 export const RIDE = {
   /** Seconds the brace takes to come on boarding, and to go once the ramp is down. */
   ease: 0.45,

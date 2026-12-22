@@ -1,4 +1,5 @@
 import { fury, plate } from '../boons';
+import { setLanding } from '../gait/deck';
 import { GLORY_HP } from '../../shared/constants/health';
 import type { PlayerState, Rover } from '../../shared/types';
 import { ROLE } from '../../shared/kit';
@@ -128,6 +129,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       F.crowd = crowd;
       // A picture's runner moves on by its own time (poseDt); the scene's drops and dust wait.
       const step = S.posing ? S.poseDt : dt;
+      // The landing's clock, which tells the runners riding a barge (gait/deck.ts).
+      setLanding(ctf?.landing);
       arms.animate(runners, crowd, step, world, tracer, rovers, S.builds, S.looks, body?.me);
       // Each footfall since the last frame, of the others and of the own body, into the soil.
       if (prints && !S.posing) {

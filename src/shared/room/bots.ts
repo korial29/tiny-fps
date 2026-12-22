@@ -1,4 +1,5 @@
 import { groundOf, hitSquad, landSight, landSquad, squad, vipSquad, zoneSquad } from '../bot';
+import type { Bot } from '../bot';
 import { coverOf } from '../bot/assault';
 import { isBoss, lairOf } from '../boss';
 import { isDeathmatch } from '../deathmatch';
@@ -177,6 +178,7 @@ export const thinking = {
         const keys = bossKeys(this, p, vipKeys(this, p, crawlerKeys(this, p, i.keys)));
         const still = p.state.rise ? { yaw: p.state.yaw, pitch: p.state.pitch } : {};
         this.apply(p, onWire({ ...i, ...still, keys, seq: p.seq, view: this.ticks & 0xffff }));
+        this.surely(p, p.bot, !!order);
       }
     }
   },
@@ -190,6 +192,20 @@ export const thinking = {
     const i = this.tactics?.drive(p.info.id);
     if (i) {
       this.apply(p, onWire({ ...i, seq: p.ack, view: this.ticks & 0xffff }));
+      this.surely(p, this.tactics?.pilot?.(p.info.id), this.orders.has(p.info.id));
+    }
+  },
+
+  /**
+   * After the step of a fighter `bot` plays: under a commander's order his jumps always succeed, his
+   * fall bent to the edge (bot/sure/; the user, 2026-12-22). Never one played by hand, whose page
+   * replays his steps, nor a bot without an order.
+   */
+  surely(this: Room, p: Player, bot: Bot | undefined, order: boolean): void {
+    if (bot && order) {
+      bot.sure.after(p.state, this.world, navOf(this.world, !!this.kit(p).xeno), bot.comesDown());
+    } else {
+      bot?.sure.clear();
     }
   },
 

@@ -234,6 +234,7 @@ export class Bot extends BotBoss {
     const p = s.me.state;
     this.hunting = -1;
     this.world = s.world;
+    this.bidden = !!s.order;
     this.steer = !!s.kit && s.kit.jump !== JUMP_SPEED;
     this.climbs = !!s.kit?.xeno;
     if (p.down) {

@@ -166,6 +166,10 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
       const seat = t.seats().findIndex(s => s.hero === id);
       return seat < 0 ? undefined : t.heroIntent(seat);
     },
+    pilot(id: number) {
+      const s = t.seats().find(q => q.hero === id);
+      return s && !s.possessed ? s.bot : undefined;
+    },
     /** The seat player `id` commands (a human seat whose hero he is), else undefined. */
     seat(id: number): number | undefined {
       const seat = t.seats().findIndex(s => s.kind === 'human' && s.hero === id);

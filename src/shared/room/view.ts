@@ -5,6 +5,7 @@
 //
 // And what a commander's page tells the room (multiplayer lot 5, 2026-12-21): Room.tactics, set by
 // the same layer, reads the tactics text messages and drives a hero his squad's bot plays.
+import type { Bot } from '../bot';
 import type { Intent } from '../bot/types';
 
 export interface TeamView {
@@ -26,6 +27,8 @@ export interface TacticsHook {
   text(id: number, raw: string): boolean;
   /** The input of player `id` this tick while the mode drives him (Player.driven false), else undefined. */
   drive(id: number): Intent | undefined;
+  /** The bot that drives player `id`, for his sure jumps (bot/sure/), else undefined. */
+  pilot?(id: number): Bot | undefined;
   /** The commander seat of player `id`, which the roster tells him (`tactics.seat`), else undefined. */
   seat(id: number): number | undefined;
   /** Seconds left of the requisition's wait while the room is held (a server's seats), else undefined. */

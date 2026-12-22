@@ -1,12 +1,16 @@
 // The tactics' vehicles in numbers (the user, 2026-12-22: "jeeps and planes among the means
 // available when the match is created, bought with points too, commanded in the tactics view; a good
-// means of reinforcement and reconnaissance"). Metres, seconds and m/s unless said. No DOM.
+// means of reinforcement and reconnaissance"; the plane, later that day, a last chance no one buys:
+// chance.ts). Metres, seconds and m/s unless said. No DOM.
 import { ALL } from '../data';
 
-/** A side's vehicles at most, of either kind, on top of its squads; the bodies kept for each one's crew. */
+/** The jeeps a side may have at most, on top of its squads; the bodies kept for each one's crew. */
 export const [MAX_VEHICLES, SEATS_OF] = [2, 2];
-/** The bodies of a room with vehicles kept for their crews: the ids after the squads' (ALL). */
-export const CREW = 2 * MAX_VEHICLES * SEATS_OF;
+/** The place of a side's plane, after its jeeps', and a side's places in all. */
+export const LAST = MAX_VEHICLES;
+export const SLOTS = MAX_VEHICLES + 1;
+/** The bodies of a room with vehicles kept for their crews: the ids after the squads' (ALL); a plane has its pilot alone. */
+export const CREW = 2 * (MAX_VEHICLES * SEATS_OF + 1);
 export const BODIES = ALL + CREW;
 
 /** What a side may buy: `cost` in points, `crew` included in it, `about` the requisition's line. */
@@ -16,18 +20,25 @@ export interface VehicleKind {
   crew: number;
   about: string;
 }
-/**
- * The kinds, by the index the wire and the shop name them with. The first prices, 70 and 90, then 50
- * and 70, made them a poor buy: a squad of about that price in their place won 15 of 16 matches, AI
- * against AI. Stronger instead of cheaper (the user, 2026-12-22): with GUNS, PLATING and BLASTED a
- * side with a jeep wins 11 of 24 against one with Scouts, with a plane 16 of 40 against Assault.
- */
+/** The kinds, by the index the wire and the shop name them with. */
 export const JEEP = 0;
 export const PLANE = 1;
+/**
+ * Those for sale, by kind: the jeep alone, the plane being a last chance (the user, 2026-12-22). A
+ * jeep's first prices, 70 then 50, made it a poor buy: a squad of about that price in its place won
+ * 15 of 16 matches, AI against AI. Stronger instead of cheaper (the user, 2026-12-22): with GUNS,
+ * PLATING and BLASTED a side with a jeep wins 11 of 24 against one with Scouts.
+ */
 export const VEHICLE_KINDS: readonly VehicleKind[] = [
   { name: 'Jeep', cost: 50, crew: 2, about: 'Driver and gunner: fast, fires on the move.' },
-  { name: 'Plane', cost: 70, crew: 1, about: 'Lifts the fog under its path, four missiles.' },
 ];
+
+/**
+ * The last chance (chance.ts; the user, 2026-12-22): a side gets one free plane a match once the
+ * enemy holds every point and this share at most of the fighters it deployed is left, up or on
+ * their way; it is on its pad COMES_IN seconds later.
+ */
+export const [LEFT, COMES_IN] = [0.5, 5];
 
 /** Seconds an arrival waits for someone standing on its spot, and the metres round it that count. */
 export const [CLEAR_WAIT, CLEAR_R] = [3, 3.5];
@@ -66,15 +77,15 @@ export const [MEET, ROUND] = [14, 3.2];
 // ---- The plane (plane.ts).
 
 /**
- * Its height over the ground (the user, 2026-12-22: 20 to 25 m), one level for each of the four: a
- * side's two, then the other's. Which side takes the first pair is drawn for each match (fleet.ts
+ * Its height over the ground (the user, 2026-12-22: 20 to 25 m), one level for each side's.
+ * Which side takes the first is drawn for each match (fleet.ts
  * `low`): the lower of two planes meeting comes out better, and red, always the lower, lost 2 of
  * them to blue's 11 in 80 mirrored openings (13 to 3 with the levels exchanged, 2026-12-22).
  */
-export const LEVELS: readonly number[] = [21, 24, 22, 25];
-/** Its speed on a straight way, round a patrol and on an attack run. */
-export const [CRUISE, TURN_V, RUN_V] = [30, 18, 22];
-/** The radius of a patrol, and how far round it ahead of itself it flies at (radians). */
+export const LEVELS: readonly number[] = [21, 24];
+/** Its speed on a straight way, and round a patrol or a foe. */
+export const [CRUISE, TURN_V] = [30, 18];
+/** The radius it circles a patrol's spot or a foe at, and how far round it ahead of itself it flies at (radians). */
 export const [CIRCLE, CARROT] = [24, 0.5];
 /** Metres kept from the map's edge. */
 export const EDGE = 14;
@@ -82,14 +93,6 @@ export const EDGE = 14;
 export const [CLIMB, SINK, TOUCHDOWN] = [8, 6, 1.6];
 /** Metres off a pad's middle it comes down within. */
 export const OVER_PAD = 1;
-/** A run: a missile leaves between these two ranges on the ground, at most one each GAP seconds. */
-export const [FIRE_FAR, FIRE_NEAR, GAP] = [58, 16, 2.5];
-/** Metres past its foe a run ends at, and how square to him its nose must be to fire (radians). */
-export const [PAST, AIMED] = [45, 0.5];
-/** On patrol or holding, a missile goes at a foe this near on the ground: one each PAUSE seconds. */
-export const [CHANCE, PAUSE] = [45, 3];
-/** The share of his way it leads a foe by: a light support, no marksman. */
-export const LEAD = 0.7;
 /** Metres round it it keeps other ships out of, level and in height. */
 export const [APART, APART_Y] = [18, 4];
 /**
@@ -106,6 +109,8 @@ export const PLANE_FOG = 55;
  * A jeep's, then a plane's: ticks between two bursts, the salvos of two bolts in one, the ticks
  * between these, the reach in metres and the error (radians, side to side). Far below the trigger
  * held down, 7 salvos a second.
+ * A plane's three times as often and a salvo longer (every 40, burst 3) wiped a Scouts squad in 16
+ * fights of 16, once unhurt, and still turned round only 2 lost matches of 23 (2026-12-22).
  */
 export const GUNS: readonly {
   every: number;
@@ -123,9 +128,11 @@ export const GUNS: readonly {
 /**
  * The hp of shots a jeep's hull, then a plane's, turns into one (Room.plating): without it four
  * marines downed a plane in a second (measured, 2026-12-22), for they fire at one hull together.
+ * A plane's 10 (15 while it was bought) lets one Assault squad alone down it in 10 to 15 s (the
+ * user, 2026-12-22): 12 s in the middle of 16 fights.
  */
-export const PLATING: readonly [number, number] = [4, 15];
-/** The share of a blast (a rocket, a missile, a grenade) a jeep's, then a plane's, takes: two grenades downed a jeep. */
+export const PLATING: readonly [number, number] = [4, 10];
+/** The share of a blast (a rocket, a grenade) a jeep's, then a plane's, takes: two grenades downed a jeep. */
 export const BLASTED: readonly [number, number] = [0.5, 0.5];
 /**
  * The hp a Hunter's harpoon or disc counts for against the plating (Room.pierce): the harpoon goes
@@ -144,7 +151,7 @@ export const FAR_OFF: readonly [number, number] = [28, 38];
 
 /** The share of its matches it requisitions a vehicle in. */
 export const TAKES = 0.6;
-/** Seconds between two it buys during the match, and the points it leaves in the bank beside its reserve. */
+/** Seconds between two jeeps it buys during the match, and the points it leaves in the bank beside its reserve. */
 export const REST = 45;
 /**
  * Metres ahead of its strongest squad, toward where that goes, its jeep and its plane keep: sent

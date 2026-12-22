@@ -1,5 +1,5 @@
 // The AI commander with vehicles: it sends its plane over the field and its jeep to the front, buys
-// one with points to spare, and never past its bank or its two places.
+// jeeps alone, with points to spare, and never past its bank or its two places.
 import { expect, it } from 'vitest';
 import { join } from '../../../../test/bot';
 import { TICK_HZ } from '../../constants/core';
@@ -29,6 +29,7 @@ it('uses what it has, and buys another once its bank allows', () => {
     }
   };
   bank.fill(500);
+  f.grant(1);
   const orders = new Set<string>();
   let least = Infinity;
   for (let k = 0; k < (REST + 20) * TICK_HZ; k++) {
@@ -41,20 +42,21 @@ it('uses what it has, and buys another once its bank allows', () => {
       }
     }
   }
+  expect(orders.has(`${PLANE}:patrol`) || orders.has(`${PLANE}:attack`)).toBe(true);
   expect(f.bought().some((n, team) => n > t.garages()[team].length)).toBe(true);
   expect(least).toBeGreaterThanOrEqual(0);
   for (const team of [0, 1]) {
-    expect(f.living().filter(v => v.team === team).length).toBeLessThanOrEqual(MAX_VEHICLES);
+    expect(f.living().filter(v => v.team === team && v.kind === JEEP).length).toBeLessThanOrEqual(
+      MAX_VEHICLES,
+    );
   }
-  expect([...orders].some(o => /patrol|move|attack/.test(o))).toBe(true);
+  expect(orders.has(`${JEEP}:move`) || orders.has(`${JEEP}:attack`)).toBe(true);
   // The seats are the AI's: no page orders or buys for them.
   expect(t.buyVehicle(0, 0)).toBe(false);
   expect(t.vehicleOrder(0, 0, { kind: 'stop' })).toBe(false);
 }, 60_000);
 
-// Red bought its planes first and blue its jeeps, and red's planes always flew the lower, which wins
-// a meeting: red won most AI matches (fixed 2026-12-22).
-it('buys the same kinds in the same turns for both sides', () => {
+it('buys jeeps alone, as many for both sides', () => {
   const kinds: number[][] = [[], []];
   const pilots = createPilots({
     fleet: {
@@ -68,6 +70,6 @@ it('buys the same kinds in the same turns for both sides', () => {
     pilots.spend(0);
     pilots.spend(1);
   }
-  expect(kinds[0].slice(0, 3)).toEqual([PLANE, JEEP, PLANE]);
+  expect(kinds[0].slice(0, 3)).toEqual([JEEP, JEEP, JEEP]);
   expect(kinds[1]).toEqual(kinds[0]);
 });

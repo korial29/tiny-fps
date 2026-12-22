@@ -35,7 +35,7 @@ export const seenOf = (room: Room, t: Tactics, team: number): number[] =>
     .filter(p => p.info.team !== team && t.sees(team, p.state.id))
     .map(p => p.state.id);
 
-/** The vehicles `team` knows of: its own, those bought, and the enemy's it sees, without their orders. */
+/** The vehicles `team` knows of: its own, those there or on their way, and the enemy's it sees, without their orders. */
 const vehiclesOf = (t: Tactics, team: number): TacticsVehicle[] => {
   const f = t.fleet;
   return (f?.list() ?? [])
@@ -50,7 +50,6 @@ const vehiclesOf = (t: Tactics, team: number): TacticsVehicle[] => {
         kind: v.kind,
         state: v.state,
         hp: v.state === 'up' ? (r.hp ?? 0) : 0,
-        missiles: v.state === 'up' ? (r.nades ?? 0) : 0,
         ...(mine ? { order: kind } : {}),
         left: f!.left(v),
         rover: v.index,
@@ -99,10 +98,15 @@ const bare = (room: Room, t: Tactics, team: number): TacticsFrame => ({
   ),
 });
 
-/** Team `team`'s MSG_TACTICS frame as the match stands, its vehicles with it when there are any. */
+/** Team `team`'s MSG_TACTICS frame as the match stands, its vehicles and the planes come with it when there are any. */
 export const frameOf = (room: Room, t: Tactics, team: number): TacticsFrame => {
   const vehicles = vehiclesOf(t, team);
-  return { ...bare(room, t, team), ...(vehicles.length ? { vehicles } : {}) };
+  const planes = t.planes();
+  return {
+    ...bare(room, t, team),
+    ...(vehicles.length ? { vehicles } : {}),
+    ...(planes.length ? { planes: [...planes] } : {}),
+  };
 };
 
 /**

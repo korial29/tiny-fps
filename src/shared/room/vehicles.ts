@@ -24,9 +24,6 @@ import { SPLAT_COOLDOWN, SEATS, NEW } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
-/** Metres from its pad's middle a ship may stand and load its missiles (Room.slots). */
-const PAD_R = 3;
-
 /** The map's vehicles: seats, rovers and ships, their damage, wrecks and blasts. */
 export const driving = {
   seatOf(this: Room, p: Player): [Rover, 0 | 1] | [] {
@@ -224,8 +221,7 @@ export const driving = {
 
   /**
    * A vehicle's clock outside its driver's inputs: a wreck is parked afresh after VEHICLE.WRECK
-   * ticks; a ship short of missiles loads one each SHIP.RELOAD ticks, with Room.slots only while it
-   * stands on its own pad.
+   * ticks; a ship short of missiles loads one each SHIP.RELOAD ticks, never with Room.slots.
    */
   dock(this: Room, r: Rover, k: number): void {
     if (r.wreck) {
@@ -234,7 +230,7 @@ export const driving = {
       }
       return;
     }
-    if (!r.ship || vacant(r) || (this.slots && !this.padded(r, k))) {
+    if (!r.ship || vacant(r) || this.slots) {
       return;
     }
     this.rearm[k] = (r.nades ?? 0) < SHIP.MISSILES ? (this.rearm[k] ?? 0) + 1 : 0;
@@ -242,12 +238,6 @@ export const driving = {
       r.nades = (r.nades ?? 0) + 1;
       this.rearm[k] = 0;
     }
-  },
-
-  /** Whether ship `k` stands on its own pad (WorldDef.ships). */
-  padded(this: Room, r: Rover, k: number): boolean {
-    const pad = this.world.def.ships?.[k - (this.world.def.rovers?.length ?? 0)];
-    return !!pad && r.steer < 0 && gap2(r, { x: pad[0], z: pad[2] }) < PAD_R ** 2;
   },
 
   /** The team a vehicle is of: its driver's, else its rider's, else the one whose base it is parked at. */

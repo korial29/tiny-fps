@@ -86,7 +86,7 @@ describe('Room.slots: vehicles that come and go in fixed places', () => {
     expect(ann.state.down).toBeGreaterThan(0);
   });
 
-  it('loads a ship its missiles on its own pad alone', () => {
+  it('loads a ship no missile, on its own pad or off it', () => {
     const room = slots();
     join(room, 'Ann');
     const [, , pad, far] = room.rovers;
@@ -95,7 +95,7 @@ describe('Room.slots: vehicles that come and go in fixed places', () => {
     for (let k = 0; k < SHIP.RELOAD + 5; k++) {
       room.tick();
     }
-    expect([pad.nades, far.nades]).toEqual([1, 0]);
+    expect([pad.nades, far.nades]).toEqual([0, 0]);
   });
 
   it('steps no one whose mind is out of play, and plays the input of one who has a mind', () => {

@@ -6,27 +6,37 @@ import type { Vec3 } from '../../nav';
 import type { PlayerState } from '../../types';
 import { reserveOf } from '../force';
 import { holds } from '../reinforce';
+import { nearest } from '../points';
 import type { Result } from '../result';
 import type { Seat } from '../seats';
 import { centreOf } from '../squads';
 import type { Squad } from '../squads';
 import { createPilots } from './ai';
+import { createChance } from './chance';
 import { BLASTED, FAR_OFF, PLANE, PIERCE, PLANE_FOG, PLATING, REACH } from './data';
 import { createFleet, isCrew } from './fleet';
+import type { Fleet } from './fleet';
 import type { VehicleOrder } from './types';
 
-type Deps = Omit<Parameters<typeof createFleet>[0], 'generator'> &
+type Deps = Omit<Parameters<typeof createFleet>[0], 'generator' | 'post'> &
   Omit<Parameters<typeof createPilots>[0], 'fleet' | 'reserve'> & {
+    /** The fighters on their way in a drop. */
+    flying: () => readonly number[];
     seats: () => readonly Seat[];
   };
 
 export const createGarage = (o: Deps) => {
   const { room, alive } = o;
   const fleet = room.world.def.open?.pools
-    ? createFleet({ ...o, generator: team => holds(o.points(), team, 'generator') })
+    ? createFleet({
+        ...o,
+        generator: team => holds(o.points(), team, 'generator'),
+        post: team => nearest(o.points(), room.world.def.teams[team].base),
+      })
     : undefined;
   const pilots =
     fleet && createPilots({ ...o, fleet, reserve: team => reserveOf(o.shops()[team].kinds) });
+  const chance = fleet && createChance({ ...o, grant: team => fleet.grant(team) });
   if (fleet) {
     room.slots = true;
     room.plating = PLATING;
@@ -40,6 +50,16 @@ export const createGarage = (o: Deps) => {
   return {
     fleet,
     pilots,
+    /** A new match with each side's requisitioned jeeps, once the squads are made. */
+    reset(kinds: Parameters<Fleet['reset']>[0]): void {
+      fleet?.reset(kinds);
+      chance?.reset();
+    },
+    /** After each room tick, the points and the drops first: a last chance won, then the fleet. */
+    tick(): void {
+      chance?.tick();
+      fleet?.tick();
+    },
     /** Whether body `id` flies a plane, and how far round it he lifts the fog (fog.ts Seen.over). */
     over: (id: number): { over?: number } =>
       fleet?.of(id)?.kind === PLANE ? { over: PLANE_FOG } : {},
@@ -71,7 +91,7 @@ export const createGarage = (o: Deps) => {
       !!at(seat)?.order(seat, slot, c),
     /** Seat `seat` buys a vehicle of `kind` from its bank: whether it was bought. */
     buy: (seat: number, kind: number): boolean => !!at(seat)?.buy(seat, kind),
-    /** Each side's vehicles over the match, for its account: bought, lost, their crews' kills. */
+    /** Each side's vehicles over the match, for its account: jeeps bought, vehicles lost, their crews' kills. */
     account(): Result['vehicles'] {
       if (!fleet) {
         return undefined;

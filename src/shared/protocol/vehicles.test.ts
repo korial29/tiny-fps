@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BODIES } from '../tactics/vehicles/data';
+import { BODIES, LAST } from '../tactics/vehicles/data';
 import { decodeTactics, encodeTactics, parseTacticsText } from './tactics';
 import type { TacticsFrame } from './tactics';
 import { VEHICLE_BYTES } from './vehicles';
@@ -22,7 +22,6 @@ const jeep: TacticsVehicle = {
   kind: 0,
   state: 'up',
   hp: 7,
-  missiles: 0,
   order: 'attack',
   left: 0,
   rover: 3,
@@ -32,11 +31,10 @@ const jeep: TacticsVehicle = {
 };
 const plane: TacticsVehicle = {
   team: 0,
-  slot: 0,
+  slot: LAST,
   kind: 1,
   state: 'due',
   hp: 0,
-  missiles: 0,
   left: 12.5,
   rover: 4,
   driver: 32,
@@ -67,8 +65,20 @@ describe('the vehicles in a tactics frame', () => {
     expect(decodeTactics(buf.slice(0, -1))).toBeNull();
     expect(decodeTactics(new Uint8Array([...new Uint8Array(buf), 0]).buffer)).toBeNull();
     expect(bad(base, 0)).toBeNull();
-    expect(bad(base, 5)).toBeNull();
-    expect(bad(base + 4, 6)).toBeNull();
+    expect(bad(base, 7)).toBeNull();
+    expect(bad(base, 1 | 32)).toBeNull();
+    expect(bad(base + 3, 6)).toBeNull();
+  });
+
+  it('tell whose plane has come, with a vehicle in sight or none', () => {
+    for (const planes of [[0], [1], [0, 1]]) {
+      const alone = encodeTactics({ ...frame, planes });
+      expect(alone.byteLength).toBe(encodeTactics(frame).byteLength + 1);
+      expect(decodeTactics(alone)).toMatchObject({ planes });
+      expect(decodeTactics(alone)).not.toHaveProperty('vehicles');
+      const both = decodeTactics(encodeTactics({ ...frame, vehicles: [jeep], planes }));
+      expect(both).toMatchObject({ vehicles: [jeep], planes });
+    }
   });
 });
 
@@ -77,7 +87,7 @@ describe('a commander’s vehicle messages', () => {
     const to = [1, 2, 3];
     for (const m of [
       { t: 'vehicle', slots: [0], kind: 'move', to },
-      { t: 'vehicle', slots: [1, 0], kind: 'patrol', to },
+      { t: 'vehicle', slots: [LAST, 0], kind: 'patrol', to },
       { t: 'vehicle', slots: [0], kind: 'attack', foe: BODIES - 1 },
       { t: 'vehicle', slots: [0], kind: 'retreat' },
       { t: 'garage', kind: 1 },
@@ -90,7 +100,7 @@ describe('a commander’s vehicle messages', () => {
   it.each([
     { t: 'vehicle', slots: [], kind: 'hold' },
     { t: 'vehicle', slots: [0, 0], kind: 'hold' },
-    { t: 'vehicle', slots: [2], kind: 'hold' },
+    { t: 'vehicle', slots: [LAST + 1], kind: 'hold' },
     { t: 'vehicle', slots: 0, kind: 'hold' },
     { t: 'vehicle', slots: [0], kind: 'fly' },
     { t: 'vehicle', slots: [0], kind: 'move' },

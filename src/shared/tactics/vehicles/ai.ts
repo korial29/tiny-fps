@@ -1,11 +1,10 @@
-// The AI commander's vehicles (the user, 2026-12-22: it buys and uses them too): its plane circles
-// the point its squads fight for next and goes at the enemies it uncovers, home for missiles in
-// between; its jeep drives with its strongest squad and leaves it for an enemy close by. It buys one
-// when no squad of its needs the points. Run at each look at the field (ai.ts). No DOM.
+// The AI commander's vehicles (the user, 2026-12-22: it buys and uses them too): its plane, its
+// last chance's, circles the point its squads fight for next and goes at the enemies it uncovers;
+// its jeep drives with its strongest squad and leaves it for an enemy close by. It buys a jeep when
+// no squad of its needs the points. Run at each look at the field (ai.ts). No DOM.
 import { COMMAND_EVERY } from '../data';
 import type { Vec3 } from '../../nav';
 import type { Room } from '../../room';
-import { SHIP } from '../../ship/constants';
 import type { PlayerState } from '../../types';
 import type { Point } from '../points';
 import { centreOf } from '../squads';
@@ -29,9 +28,8 @@ export const createPilots = (o: {
   reserve: (team: number) => number;
 }) => {
   const { fleet, alive } = o;
-  /** The looks since each side last bought one, and the vehicles it bought: the kinds in turn. */
+  /** The looks since each side last bought one. */
   const looks = [0, 0];
-  const turns = [0, 0];
 
   /** Where its squads go: the point the strongest is sent to, and that squad's middle. */
   const front = (team: number) => {
@@ -99,12 +97,6 @@ export const createPilots = (o: {
         const r = fleet.rover(v);
         if (v.kind === PLANE) {
           const at = before(middle, watched(team, goal), AHEAD[PLANE]);
-          // Out of missiles, home, and there till it is full again.
-          const n = r.nades ?? 0;
-          if (!n || (v.command.kind === 'retreat' && n < SHIP.MISSILES)) {
-            give(v, { kind: 'retreat' });
-            continue;
-          }
           const on = v.command.foe;
           if (v.command.kind === 'attack' && alive(on!) && o.sees(team, on!)) {
             continue;
@@ -124,17 +116,14 @@ export const createPilots = (o: {
         }
       }
     },
-    /** A vehicle for `team` when the bank pays it and its reserve, REST seconds after the last: a plane and a jeep in turn. */
+    /** A jeep for `team` when the bank pays it and its reserve, REST seconds after the last. */
     spend(team: number): void {
       looks[team]++;
       if (looks[team] * COMMAND_EVERY < REST) {
         return;
       }
-      // The same turns for both: red bought its planes first, blue its jeeps (until 2026-12-22).
-      const kind = turns[team] % 2 ? JEEP : PLANE;
-      if (fleet.priceOf(team, kind) + o.reserve(team) <= o.bank[team] && fleet.buy(team, kind)) {
+      if (fleet.priceOf(team, JEEP) + o.reserve(team) <= o.bank[team] && fleet.buy(team, JEEP)) {
         looks[team] = 0;
-        turns[team]++;
       }
     },
   };

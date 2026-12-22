@@ -26,7 +26,7 @@ export interface Result {
   }[];
   /** The reinforcements each side bought. */
   bought: number[];
-  /** Each side's vehicles, where the map has any: bought, lost, and their crews' kills. */
+  /** Each side's vehicles, where the map has any: jeeps bought, vehicles lost (its last chance's plane too), and their crews' kills. */
   vehicles?: { bought: number; lost: number; kills: number }[];
 }
 

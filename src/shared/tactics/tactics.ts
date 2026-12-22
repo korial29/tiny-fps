@@ -129,7 +129,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     muster.enroll();
     muster.arm();
     muster.bench();
-    fleet?.reset(garages);
+    garage.reset(garages);
     refresh();
     look();
   };
@@ -254,7 +254,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     landed.clear();
     training.step();
     land();
-    fleet?.tick();
+    garage.tick();
     score.judge();
     if (ticks % Math.round(FOG_EVERY * TICK_HZ) === 0) {
       look();
@@ -311,6 +311,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     benched,
     landed,
     ticks: () => ticks,
+    flying: () => reinforce.list().flatMap(d => d.ids),
     low: () => (seed + matches) & 1,
     armOne,
   });
@@ -455,6 +456,8 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     buyVehicle: garage.buy,
     /** Each side's vehicles requisitioned (kinds), by team. */
     garages: () => garages,
+    /** The sides whose last chance's plane has come this match, whatever the fog (vehicles/chance.ts). */
+    planes: (): readonly number[] => fleet?.planes() ?? [],
     /** What reinforcing `sq` costs now (Infinity: nothing to buy, or a drop under way). */
     priceOf,
     /** Each side's reinforcement points and what they earn a second. */

@@ -85,10 +85,19 @@ export const pointsOf = (map: string, w: World): Point[] => {
   );
 };
 
+/** The point of `points` nearest `at`, across the ground. */
+const nearestTo = (points: readonly Point[], at: Vec3): Point | undefined => {
+  const d = (p: Point) => Math.hypot(p.at[0] - at[0], p.at[2] - at[2]);
+  return points.reduce<Point | undefined>((a, q) => (!a || d(q) < d(a) ? q : a), undefined);
+};
+
+/** Where the point nearest `at` stands: `at` itself without any. */
+export const nearest = (points: readonly Point[], at: Vec3): Vec3 =>
+  nearestTo(points, at)?.at ?? at;
+
 /** `team` holds the point nearest `at` (a defence's start, mount.ts `defend`), its bar full. */
 export const defended = (points: Point[], at: Vec3, team: number): void => {
-  const d = (p: Point) => Math.hypot(p.at[0] - at[0], p.at[2] - at[2]);
-  const p = points.reduce<Point | undefined>((a, q) => (!a || d(q) < d(a) ? q : a), undefined);
+  const p = nearestTo(points, at);
   if (p) {
     p.owner = team;
     p.bar = team === 0 ? 1 : -1;

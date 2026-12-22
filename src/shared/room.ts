@@ -140,7 +140,7 @@ export class Room {
   /**
    * The vehicles are slots a mode fills and empties (the tactics' purchases, tactics/vehicles/,
    * 2026-12-22): fresh() and renew() leave them empty (rover/vacant.ts), a seated crew is behind its
-   * hull whatever hits it, and a ship loads its missiles on its own pad alone. False in every other mode.
+   * hull whatever hits it, and a ship loads no missile. False in every other mode.
    */
   slots = false;
 
@@ -567,7 +567,6 @@ export class Room {
   declare sink: (typeof driving)['sink'];
   declare renew: (typeof driving)['renew'];
   declare parked: (typeof driving)['parked'];
-  declare padded: (typeof driving)['padded'];
   declare lase: (typeof driving)['lase'];
   declare launch: (typeof driving)['launch'];
   declare sight: (typeof driving)['sight'];

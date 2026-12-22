@@ -6,7 +6,6 @@ import type { Vec3 } from '../../nav';
 import { onWire } from '../../protocol/input';
 import { drive } from '../../rover/drive';
 import { park } from '../../rover/park';
-import { SHIP } from '../../ship/constants';
 import { KEY } from '../../types';
 import { build } from '../../world';
 import { tacticsFor } from '../buildings/site/brushes';
@@ -105,21 +104,17 @@ describe.each(SEEDS)('a plane on open Highline %i', seed => {
   const { x0, z0, w: wide, l: long } = gridOf(w);
   const mid: Vec3 = [x0 + wide / 2, ground, z0 + long / 2];
 
-  it('takes off, crosses, circles, strikes and lands with no crash, inside the map', () => {
+  it('takes off, crosses, circles, follows a foe round and lands with no crash, inside the map', () => {
     const plane = createPlane(w, LEVELS[0]);
     const r = park(w)[4];
     const pad = w.def.ships![0];
     let t = 0;
     const jolts: number[] = [];
-    const shots: number[] = [];
     const fly = (f: Flight, seconds: number, till: () => boolean = () => false) => {
       let k = 0;
       for (; k < seconds * TICK_HZ && !till(); k++, t++) {
-        const i = onWire({ ...plane.think(r, f, t, [r]), seq: 0 });
-        if (i.keys & KEY.SPECIAL) {
-          shots.push(t);
-          r.nades = Math.max(0, (r.nades ?? 0) - 1);
-        }
+        const i = onWire({ ...plane.think(r, f, [r]), seq: 0 });
+        expect(i.keys & KEY.SPECIAL).toBe(0);
         expect(drive(r, i, w, [r], j => jolts.push(j))).toBe(false);
         expect(r.x > x0 && r.x < x0 + wide && r.z > z0 && r.z < z0 + long).toBe(true);
         expect(r.y).toBeLessThan(ground + 26);
@@ -135,10 +130,12 @@ describe.each(SEEDS)('a plane on open Highline %i', seed => {
     fly({ kind: 'patrol', at: mid }, 14);
     expect(Math.abs(Math.hypot(r.x - mid[0], r.z - mid[2]) - CIRCLE)).toBeLessThan(5);
     expect(Math.abs(r.roll)).toBeGreaterThan(0.2);
-    // Four missiles in passes at a foe in the open, its pad's own ground.
-    const [x, y, z] = w.def.teams[1].base;
-    fly({ kind: 'attack', foe: { x, y, z, vx: 0, vz: 0 } }, 40, () => !r.nades);
-    expect(shots).toHaveLength(SHIP.MISSILES);
+    // Round a foe who walks, in reach of him all along.
+    const foe = { x: mid[0], y: mid[1], z: mid[2], vx: 3, vz: 0 };
+    for (let s = 0; s < 8; s++, foe.x += 3) {
+      fly({ kind: 'attack', foe }, 1);
+      expect(Math.hypot(r.x - foe.x, r.z - foe.z)).toBeLessThan(CIRCLE + 8);
+    }
     // Home.
     expect(fly({ kind: 'land', pad }, 30, () => r.steer < 0)).toBeLessThan(30);
     expect(Math.hypot(r.x - pad[0], r.z - pad[2])).toBeLessThan(1.5);
@@ -146,11 +143,9 @@ describe.each(SEEDS)('a plane on open Highline %i', seed => {
   });
 
   it.each([
-    [1, 2],
-    [0, 3],
-    [2, 0],
+    [0, 1],
+    [1, 0],
   ])('pass one another at levels %i and %i with no crash, head on and across', (a, b) => {
-    // Two enemies' levels are 1.5 m apart at the least: banked, their wings met (2026-12-22).
     const jolts: number[] = [];
     const [near, off] = [EDGE, EDGE + 20];
     const ends: [Vec3, Vec3][][] = [
@@ -187,7 +182,7 @@ describe.each(SEEDS)('a plane on open Highline %i', seed => {
       let nearest = Infinity;
       for (let t = 0; t < 12 * TICK_HZ; t++) {
         const keys = fleet.map((r, k) =>
-          onWire({ ...planes[k].think(r, { kind: 'hold', at: runs[k][1] }, t, fleet), seq: 0 }),
+          onWire({ ...planes[k].think(r, { kind: 'hold', at: runs[k][1] }, fleet), seq: 0 }),
         );
         fleet.forEach((r, k) => drive(r, keys[k], w, fleet, j => jolts.push(j)));
         const [p, q] = fleet;

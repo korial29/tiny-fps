@@ -1,11 +1,10 @@
 // A bot at a plane's stick under its commander's orders (the user, 2026-12-22: reconnaissance and a
 // light support): straight up off its pad, straight across at its own height over every solid of the
-// map, round a circle on patrol, in passes with its missiles at a foe, down on its pad to load more.
-// It flies with a player's own keys and look (ship/pilot.ts). Pure but for its memory of a pass, no
-// DOM (plane.test.ts).
+// map, round a circle on patrol or about a foe, down on its pad. Its lasers are guns.ts's.
+// It flies with a player's own keys and look (ship/pilot.ts). Pure but for its memory of its
+// heading, no DOM (drivers.test.ts).
 import type { Intent } from '../../bot/types';
-import { flat, toward, turn } from '../../bot/geometry';
-import { TICK_HZ } from '../../constants/core';
+import { flat, toward } from '../../bot/geometry';
 import type { Vec3 } from '../../nav';
 import { forward } from '../../physics';
 import { vacant } from '../../rover/vacant';
@@ -13,27 +12,17 @@ import { SHIP } from '../../ship/constants';
 import { KEY } from '../../types';
 import type { Rover } from '../../types';
 import type { World } from '../../world';
-import { blocked } from '../cover';
 import {
-  AIMED,
   APART,
   APART_Y,
   CARROT,
-  CHANCE,
   CIRCLE,
   CLIMB,
   CRUISE,
   EDGE,
-  FIRE_FAR,
-  FIRE_NEAR,
-  GAP,
   HOP,
-  LEAD,
   MEETS,
   OVER_PAD,
-  PAST,
-  PAUSE,
-  RUN_V,
   SINK,
   SOON,
   TOUCHDOWN,
@@ -54,6 +43,7 @@ export type Flight =
   /** Over a spot; without one it stays down on the ground it stands on. */
   | { kind: 'hold'; at?: Vec3 }
   | { kind: 'patrol'; at: Vec3 }
+  /** Round a foe, wherever he goes. */
   | { kind: 'attack'; foe: Foe }
   /** Down on its pad (the floor under its skids, and the way its nose lies). */
   | { kind: 'land'; pad: readonly [number, number, number, number] };
@@ -63,7 +53,7 @@ const NUDGE = 1.5;
 
 /**
  * On the ground: a ship whose pilot lets go of every key hovers at the floor's height without
- * standing on it (pilot.ts), and loads no missile (Room.padded()). Held down, it stands.
+ * standing on it (pilot.ts). Held down, it stands.
  */
 const DOWN = KEY.CROUCH;
 
@@ -90,9 +80,6 @@ export const createPlane = (w: World, level: number) => {
   ];
   /** The way its nose stays while it hovers. */
   let face: number | undefined;
-  /** A pass at a foe over: the spot it flies out to before the next. */
-  let out: Flat | undefined;
-  let fired = -Infinity;
   let down = false;
 
   /** The keys and look that give it the speed (vx, vz) and the height `h`. */
@@ -144,45 +131,6 @@ export const createPlane = (w: World, level: number) => {
     return [(x - r.x) * s, (z - r.z) * s];
   };
 
-  /** The missile's trigger at `foe` with the look on him, `gap` seconds after the last; else `i` as it is. */
-  const shoot = (r: Rover, i: Intent, foe: Foe, t: number, gap: number, wide: number): Intent => {
-    const from: Vec3 = [r.x, r.y, r.z];
-    const s = (LEAD * Math.hypot(foe.x - r.x, foe.y - r.y, foe.z - r.z)) / SHIP.MISSILE_SPEED;
-    const at: Vec3 = [foe.x + foe.vx * s, foe.y + 0.3, foe.z + foe.vz * s];
-    const yaw = toward(r.x, r.z, at[0], at[2]);
-    if (
-      !r.nades ||
-      t - fired < gap * TICK_HZ ||
-      Math.abs(turn(r.yaw, yaw)) > wide ||
-      blocked(w, from, [foe.x, foe.y + 1, foe.z])
-    ) {
-      return i;
-    }
-    fired = t;
-    const pitch = Math.atan2(at[1] - r.y, flat(r.x, r.z, at[0], at[2]));
-    return { keys: i.keys | KEY.SPECIAL, yaw, pitch };
-  };
-
-  /** A pass at `foe`: straight over him, its missiles on the way in, out past him, round and again. */
-  const pass = (r: Rover, foe: Foe, t: number, fleet: readonly Rover[]): Intent => {
-    const d = flat(r.x, r.z, foe.x, foe.z);
-    if (out && flat(r.x, r.z, ...out) < 8) {
-      out = undefined;
-    }
-    if (!out && d < FIRE_NEAR) {
-      const v = Math.hypot(r.vx, r.vz) || 1;
-      out = within([foe.x + (r.vx / v) * PAST, foe.z + (r.vz / v) * PAST]);
-      // Against the map's edge there is no way on: out to the middle's side instead.
-      if (flat(...out, foe.x, foe.z) < PAST / 2) {
-        const [cx, cz] = [x0 + wide / 2 - foe.x, z0 + long / 2 - foe.z];
-        const c = Math.hypot(cx, cz) || 1;
-        out = within([foe.x + (cx / c) * PAST, foe.z + (cz / c) * PAST]);
-      }
-    }
-    const i = fly(r, to(r, out ?? within([foe.x, foe.z]), RUN_V, false), high, fleet);
-    return !out && d < FIRE_FAR ? shoot(r, i, foe, t, GAP, AIMED) : i;
-  };
-
   const land = (
     r: Rover,
     [x, y, z, yaw]: readonly [number, number, number, number],
@@ -203,16 +151,10 @@ export const createPlane = (w: World, level: number) => {
   };
 
   return {
-    /** The pilot's input at tick `t`; `prey` the foe a missile may go at beside what it is about. */
-    think(r: Rover, f: Flight, t: number, fleet: readonly Rover[], prey?: Foe): Intent {
-      if (f.kind !== 'attack') {
-        out = undefined;
-      }
+    /** The pilot's input this tick. */
+    think(r: Rover, f: Flight, fleet: readonly Rover[]): Intent {
       if (f.kind !== 'land') {
         down = false;
-      }
-      if (f.kind === 'attack') {
-        return pass(r, f.foe, t, fleet);
       }
       if (f.kind === 'land') {
         return land(r, f.pad, fleet);
@@ -221,8 +163,9 @@ export const createPlane = (w: World, level: number) => {
         return { keys: DOWN, yaw: r.yaw, pitch: 0 };
       }
       let v: Flat;
-      if (f.kind === 'patrol') {
-        const [cx, cz] = within([f.at[0], f.at[2]], EDGE + CIRCLE);
+      if (f.kind === 'patrol' || f.kind === 'attack') {
+        const at = f.kind === 'patrol' ? [f.at[0], f.at[2]] : [f.foe.x, f.foe.z];
+        const [cx, cz] = within(at, EDGE + CIRCLE);
         const a = Math.atan2(r.z - cz, r.x - cx) + CARROT;
         const on: Flat = [cx + CIRCLE * Math.cos(a), cz + CIRCLE * Math.sin(a)];
         const far = flat(r.x, r.z, cx, cz) > 2 * CIRCLE;
@@ -230,10 +173,7 @@ export const createPlane = (w: World, level: number) => {
       } else {
         v = f.at ? to(r, within([f.at[0], f.at[2]]), CRUISE) : [0, 0];
       }
-      const i = fly(r, v, high, fleet);
-      return prey && r.y > high - 4 && flat(r.x, r.z, prey.x, prey.z) < CHANCE
-        ? shoot(r, i, prey, t, PAUSE, 1)
-        : i;
+      return fly(r, v, high, fleet);
     },
   };
 };

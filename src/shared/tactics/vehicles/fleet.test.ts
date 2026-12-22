@@ -1,4 +1,4 @@
-// The vehicles in a real match on an open map: bought, crewed, ordered, seen, destroyed.
+// The vehicles in a real match on an open map: bought or won, crewed, ordered, seen, destroyed.
 import { describe, expect, it } from 'vitest';
 import { join, snap } from '../../../../test/bot';
 import type { Peer } from '../../../../test/bot';
@@ -6,12 +6,11 @@ import { TICK_HZ } from '../../constants/core';
 import { decodeTactics } from '../../protocol/tactics';
 import { MSG_TACTICS } from '../../protocol/constants';
 import { vacant } from '../../rover/vacant';
-import { SHIP } from '../../ship/constants';
 import { MODE, NOBODY } from '../../types';
 import type { Every } from '../../types';
 import { ALL, DROP_DELAY } from '../data';
 import { createMatch } from '../match';
-import { BODIES, CLEAR_WAIT, JEEP, PLANE, PLANE_FOG } from './data';
+import { BODIES, CLEAR_WAIT, COMES_IN, JEEP, LAST, PLANE_FOG, SLOTS } from './data';
 import { indexOf, isCrew } from './fleet';
 
 const every: Every = () => () => {};
@@ -35,15 +34,22 @@ const start = (red: number[] = [], blue: number[] = [], seed = 5) => {
   };
   const t = m.tactics;
   const f = t.fleet!;
+  /** `team`'s plane on its pad, its last chance given. */
+  const fly = (team: number) => {
+    f.grant(team);
+    tick(COMES_IN * TICK_HZ + 1);
+    return f.list()[team * SLOTS + LAST];
+  };
   return {
     m,
     t,
     f,
     tick,
+    fly,
     peer,
     hero,
     room: m.room,
-    of: (team: number, slot = 0) => f.list()[team * 2 + slot],
+    of: (team: number, slot = 0) => f.list()[team * SLOTS + slot],
   };
 };
 const frameIn = (p: Peer) =>
@@ -65,21 +71,21 @@ describe('a map without motor pools', () => {
 
 describe('the requisition’s vehicles', () => {
   it('stand on their spots from the start, crews seated, paid from the budget', () => {
-    const { t, f, room, of, tick } = start([JEEP, PLANE], []);
+    const { t, f, room, of, tick } = start([JEEP, JEEP], []);
     expect(room.players()).toHaveLength(BODIES);
-    expect(t.bank()[0]).toBeCloseTo(300 - 80 - 50 - 70);
-    const [jeep, plane] = [of(0, 0), of(0, 1)];
-    expect([jeep.index, plane.index]).toEqual([indexOf(0, 0, JEEP), indexOf(0, 1, PLANE)]);
+    expect(t.bank()[0]).toBeCloseTo(300 - 80 - 50 - 50);
+    const [jeep, other] = [of(0, 0), of(0, 1)];
+    expect([jeep.index, other.index]).toEqual([indexOf(0, 0, JEEP), indexOf(0, 1, JEEP)]);
     expect(room.rovers.map(vacant).filter(v => !v)).toHaveLength(2);
-    const [car, ship] = [f.rover(jeep), f.rover(plane)];
+    const [car, next] = [f.rover(jeep), f.rover(other)];
     expect([car.driver, car.rider]).toEqual(jeep.crew);
-    expect(ship.driver).toBe(plane.crew[0]);
-    expect([...jeep.crew, ...plane.crew].every(isCrew)).toBe(true);
-    const at = [car.x, car.z, ship.x, ship.z];
+    expect(next.driver).toBe(other.crew[0]);
+    const crews = [...jeep.crew, ...other.crew];
+    expect([crews.every(isCrew), new Set(crews).size]).toEqual([true, 4]);
+    const at = [car.x, car.z, next.x, next.z];
     tick(120);
     // They wait there for an order.
-    [car.x, car.z, ship.x, ship.z].forEach((v, k) => expect(v).toBeCloseTo(at[k], 0));
-    expect(ship.steer).toBe(-1);
+    [car.x, car.z, next.x, next.z].forEach((v, k) => expect(v).toBeCloseTo(at[k], 0));
   });
 
   it('keep the spare crews out of the match: none steps, counts, or goes to a page', () => {
@@ -103,17 +109,17 @@ describe('the requisition’s vehicles', () => {
 
 describe('a vehicle bought during the match', () => {
   it('arrives DROP_DELAY seconds on, and shifts no other’s place', () => {
-    const { t, f, of, tick, room } = start([JEEP], [PLANE]);
+    const { t, f, of, tick, room } = start([JEEP], [JEEP]);
     const before = room.rovers.map(vacant);
-    expect(t.buyVehicle(0, PLANE)).toBe(true);
-    const plane = of(0, 1);
-    expect([plane.state, f.left(plane)]).toEqual(['due', DROP_DELAY]);
+    expect(t.buyVehicle(0, JEEP)).toBe(true);
+    const jeep = of(0, 1);
+    expect([jeep.state, f.left(jeep)]).toEqual(['due', DROP_DELAY]);
     tick(DROP_DELAY * TICK_HZ - 5);
     expect(room.rovers.map(vacant)).toEqual(before);
     tick(10);
-    expect(plane.state).toBe('up');
-    expect(room.rovers.map(vacant)).toEqual(before.map((v, k) => v && k !== plane.index));
-    expect(f.rover(plane).driver).toBe(plane.crew[0]);
+    expect(jeep.state).toBe('up');
+    expect(room.rovers.map(vacant)).toEqual(before.map((v, k) => v && k !== jeep.index));
+    expect(f.rover(jeep).driver).toBe(jeep.crew[0]);
   });
 
   it('is refused past two a side, or past the bank', () => {
@@ -121,7 +127,7 @@ describe('a vehicle bought during the match', () => {
     expect(t.buyVehicle(0, 5)).toBe(false);
     expect(t.buyVehicle(0, JEEP)).toBe(true);
     expect(f.priceOf(0, JEEP)).toBe(Infinity);
-    expect(t.buyVehicle(0, PLANE)).toBe(false);
+    expect(t.buyVehicle(0, JEEP)).toBe(false);
     expect(of(0, 1).state).toBe('due');
     const poor = start();
     (poor.t.bank() as number[])[0] = 49;
@@ -156,7 +162,6 @@ describe('a vehicle lost', () => {
     expect(v.state).toBe('lost');
     expect(v.crew.every(id => !t.alive(id))).toBe(true);
     expect(f.priceOf(0, JEEP)).toBe(25);
-    expect(f.priceOf(0, PLANE)).toBe(70);
     tick(310);
     expect(vacant(r)).toBe(true);
     expect(v.crew.every(id => t.benched(id))).toBe(true);
@@ -188,19 +193,24 @@ describe('a vehicle lost', () => {
 
 describe('a vehicle’s orders', () => {
   it('are taken from its own seat, once it is there, for what it can do', () => {
-    const { t, m, of } = start([JEEP, PLANE], [JEEP]);
+    const { t, m, of, fly } = start([JEEP], [JEEP]);
+    fly(0);
     const at = t.points()[1].at;
     expect(t.vehicleOrder(0, 0, { kind: 'move', at })).toBe(true);
     expect(t.vehicleOrder(0, 0, { kind: 'patrol', at })).toBe(false);
-    expect(t.vehicleOrder(0, 1, { kind: 'patrol', at })).toBe(true);
+    expect(t.vehicleOrder(0, LAST, { kind: 'patrol', at })).toBe(true);
     expect(t.vehicleOrder(1, 1, { kind: 'hold' })).toBe(false);
     // Its own side's, and an enemy in the fog.
-    expect(t.vehicleOrder(0, 0, { kind: 'attack', foe: of(0, 1).crew[0] })).toBe(false);
+    expect(t.vehicleOrder(0, 0, { kind: 'attack', foe: of(0, LAST).crew[0] })).toBe(false);
     expect(t.vehicleOrder(0, 0, { kind: 'attack', foe: of(1).crew[0] })).toBe(false);
     expect(of(0, 0).command.kind).toBe('move');
     // Over the wire: the sender's seat's alone.
-    m.hook.text(m.human()!.info.id, JSON.stringify({ t: 'vehicle', slots: [0, 1], kind: 'stop' }));
-    expect([0, 1, 2].map(k => t.fleet!.list()[k].command.kind)).toEqual(['stop', 'stop', 'hold']);
+    m.hook.text(
+      m.human()!.info.id,
+      JSON.stringify({ t: 'vehicle', slots: [0, LAST], kind: 'stop' }),
+    );
+    const kinds = [of(0), of(0, LAST), of(1)].map(v => v.command.kind);
+    expect(kinds).toEqual(['stop', 'stop', 'hold']);
   });
 
   it('take a jeep to a point and back, its crew aboard, capturing nothing', () => {
@@ -221,48 +231,45 @@ describe('a vehicle’s orders', () => {
 
   it('fly one side’s plane lower than the other’s, which side drawn with the match', () => {
     const lower = [5, 6].map(seed => {
-      const { f, of, t, tick } = start([PLANE], [PLANE], seed);
-      for (const team of [0, 1]) {
-        const r = f.rover(of(team));
-        t.vehicleOrder(team, 0, { kind: 'patrol', at: [r.x, 0, r.z] });
-      }
-      tick(9 * TICK_HZ, () => [0, 1].forEach(team => (f.rover(of(team)).hp = 10)));
-      return f.rover(of(0)).y < f.rover(of(1)).y ? 0 : 1;
+      const { f, t, tick, fly } = start([], [], seed);
+      const both = [0, 1].map(team => f.rover(fly(team)));
+      both.forEach((r, team) => {
+        t.vehicleOrder(team, LAST, { kind: 'patrol', at: [r.x, 0, r.z] });
+      });
+      tick(9 * TICK_HZ, () => both.forEach(r => (r.hp = 10)));
+      return both[0].y < both[1].y ? 0 : 1;
     });
     expect(new Set(lower).size).toBe(2);
   });
 
-  it('send a plane out of missiles home, to load four, and back at its foe', () => {
-    const { t, f, of, tick } = start([PLANE], [JEEP]);
-    const [v, foe] = [of(0), of(1)];
-    const r = f.rover(v);
+  it('send a plane round its foe, its lasers on him, and home to its pad', () => {
+    const { t, f, of, tick, fly, room } = start([], [JEEP]);
+    const r = f.rover(fly(0));
+    const foe = f.rover(of(1));
     // Neither takes any harm, so that the attack lasts.
-    const keep = () => (f.rover(foe).hp = r.hp = 10);
-    t.vehicleOrder(0, 0, { kind: 'move', at: [f.rover(foe).x, 12, f.rover(foe).z] });
+    let shots = 0;
+    const shoot = room.shoot.bind(room);
+    room.shoot = (p, view, b) => {
+      shots += +(p.info.id === r.driver);
+      shoot(p, view, b);
+    };
+    const keep = () => (foe.hp = r.hp = 10);
+    t.vehicleOrder(0, LAST, { kind: 'move', at: [foe.x, 12, foe.z] });
     tick(12 * TICK_HZ, keep);
-    expect(t.sees(0, foe.crew[0])).toBe(true);
-    r.nades = 0;
-    expect(t.vehicleOrder(0, 0, { kind: 'attack', foe: foe.crew[0] })).toBe(true);
-    let landed = false;
-    tick(20 * TICK_HZ, () => {
-      keep();
-      landed ||= r.steer < 0;
-    });
-    expect(landed).toBe(true);
-    let full = false;
-    tick(SHIP.MISSILES * SHIP.RELOAD + 5 * TICK_HZ, () => {
-      keep();
-      full ||= r.nades === SHIP.MISSILES;
-    });
-    expect(full).toBe(true);
-    expect(v.command.kind).toBe('attack');
-    expect(r.steer).not.toBe(-1);
+    expect(t.vehicleOrder(0, LAST, { kind: 'attack', foe: of(1).crew[0] })).toBe(true);
+    shots = 0;
+    tick(10 * TICK_HZ, keep);
+    expect(shots).toBeGreaterThan(5);
+    expect(Math.hypot(r.x - foe.x, r.z - foe.z)).toBeLessThan(45);
+    t.vehicleOrder(0, LAST, { kind: 'retreat' });
+    tick(20 * TICK_HZ, keep);
+    expect(r.steer).toBeLessThan(0);
   });
 });
 
 describe('the fog', () => {
   it('hides an enemy vehicle from the pages: an empty slot, no crew, no entry', () => {
-    const { t, f, of, tick, peer } = start([], [JEEP, PLANE]);
+    const { t, f, of, tick, peer } = start([], [JEEP]);
     tick(60);
     expect(of(1).crew.some(id => t.sees(0, id))).toBe(false);
     const s = lastSnap(peer);
@@ -297,12 +304,13 @@ describe('the fog', () => {
   });
 
   it('is lifted by a plane farther than by a fighter', () => {
-    const { t, f, of, tick } = start([PLANE], []);
+    const { t, f, tick, fly } = start();
+    const r = f.rover(fly(0));
     const foe = t.alive(t.squads().find(s => s.team === 1)!.ids[0])!;
-    tick(30);
+    // Its pad is far from him.
     expect(t.sees(0, foe.id)).toBe(false);
     const over = () =>
-      Object.assign(f.rover(of(0)), { x: foe.x + PLANE_FOG - 6, y: 35, z: foe.z, vx: 0, vz: 0 });
+      Object.assign(r, { x: foe.x + PLANE_FOG - 6, y: 35, z: foe.z, vx: 0, vz: 0 });
     tick(30, over);
     expect(t.sees(0, foe.id)).toBe(true);
   });
@@ -337,14 +345,16 @@ describe('the hero', () => {
 
 describe('a new match on the page', () => {
   it('starts with its own vehicles, none left over', () => {
-    const { t, f, of, tick, room } = start([JEEP], []);
-    t.buyVehicle(0, PLANE);
+    const { t, f, of, tick, room, fly } = start([JEEP], []);
+    t.buyVehicle(0, JEEP);
+    fly(0);
     t.setupSeats([
       { kind: 'human', force: [0] },
-      { kind: 'human', force: [0], vehicles: [PLANE] },
+      { kind: 'human', force: [0], vehicles: [JEEP] },
     ]);
     tick(5);
-    expect(f.list().map(v => v.state)).toEqual(['none', 'none', 'up', 'none']);
+    expect(t.planes()).toEqual([]);
+    expect(f.list().map(v => v.state)).toEqual(['none', 'none', 'none', 'up', 'none', 'none']);
     expect(room.rovers.filter(r => !vacant(r))).toEqual([f.rover(of(1))]);
   });
 });

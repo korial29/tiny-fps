@@ -77,8 +77,8 @@ describe('the tactics frame', () => {
   it('takes 79 bytes for 3 points and 4 squads, 11 a drop, and never more than the bound', () => {
     expect(encodeTactics({ ...frame, drops: [] }).byteLength).toBe(79);
     expect(encodeTactics(frame).byteLength).toBe(90);
-    expect(TACTICS_MAX_BYTES).toBe(21 + 16 + 52 + 88 + 8 + 57);
-    expect(TACTICS_MAX_BYTES).toBeLessThanOrEqual(256);
+    expect(TACTICS_MAX_BYTES).toBe(21 + 16 + 52 + 88 + 8 + 79);
+    expect(TACTICS_MAX_BYTES).toBeLessThanOrEqual(272);
     const big = {
       ...frame,
       points: Array(20).fill(frame.points[0]),

@@ -5,7 +5,7 @@ import { GENERATOR_CUT, REBUY_SHARE } from '../data';
 import { enemyForce, leftOf, valid } from '../force';
 import type { Force, Shop } from '../force';
 import type { WorldDef } from '../../world';
-import { MAX_VEHICLES, TAKES, VEHICLE_KINDS } from './data';
+import { JEEP, MAX_VEHICLES, TAKES, VEHICLE_KINDS } from './data';
 
 /** `shop` with the vehicles for sale on `def`: none without motor pools. */
 export const stocked = (shop: Shop, def: WorldDef): Shop =>
@@ -42,26 +42,23 @@ export const vehicleCost = (kind: number, shop: Shop, again: boolean, generator:
   );
 
 /**
- * The enemy commander's requisition for match `seed`: TAKES of the time a vehicle, either kind as
- * often (two AIs draw apart, `team`), with the force the rest of the budget pays (two squads at least), else no vehicle.
+ * The enemy commander's requisition for match `seed`: TAKES of the time a jeep (two AIs draw
+ * apart, `team`), with the force the rest of the budget pays (two squads at least), else no vehicle.
  */
 export const enemyPick = (
   seed: number,
   shop: Shop,
   team = 0,
 ): { force: Force; vehicles: number[] } => {
-  // Two draws of a multiplicative hash of the seed, apart from enemyForce()'s.
-  const r = (k: number) => {
-    const z = Math.imul((seed + k + 7 * team) ^ 0x9e3779b9, 0x85ebca6b);
-    return (Math.imul(z ^ (z >>> 13), 0xc2b2ae35) >>> 8) / 2 ** 24;
-  };
-  const kinds = shop.vehicles?.length ?? 0;
-  if (kinds && r(1) < TAKES) {
-    const kind = Math.floor(r(2) * kinds);
-    const rest = { ...shop, budget: shop.budget - shop.vehicles![kind].cost };
+  // A draw of a multiplicative hash of the seed, apart from enemyForce()'s.
+  const z = Math.imul((seed + 1 + 7 * team) ^ 0x9e3779b9, 0x85ebca6b);
+  const drawn = (Math.imul(z ^ (z >>> 13), 0xc2b2ae35) >>> 8) / 2 ** 24;
+  const jeep = shop.vehicles?.[JEEP];
+  if (jeep && drawn < TAKES) {
+    const rest = { ...shop, budget: shop.budget - jeep.cost };
     const force = enemyForce(seed, rest);
-    if (force.length > 1 && validWith(force, [kind], shop)) {
-      return { force, vehicles: [kind] };
+    if (force.length > 1 && validWith(force, [JEEP], shop)) {
+      return { force, vehicles: [JEEP] };
     }
   }
   return { force: enemyForce(seed, shop), vehicles: [] };

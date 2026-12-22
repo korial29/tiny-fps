@@ -150,6 +150,12 @@ export class Room {
    */
   minds = new Map<number, () => Intent | null | undefined>();
 
+  /**
+   * How many hp of shots a car's hull, then a ship's, turns into one (the tactics, whose whole squads
+   * shoot at one: vehicles/data.ts PLATING). Blasts, blades and crashes go through it.
+   */
+  plating: readonly [number, number] = [1, 1];
+
   /** Ticks toward each ship's next missile, by index in `rovers`. */
   rearm: number[] = [];
 
@@ -564,6 +570,7 @@ export class Room {
   declare targets: (typeof driving)['targets'];
   declare crash: (typeof driving)['crash'];
   declare hurt: (typeof driving)['hurt'];
+  declare chip: (typeof driving)['chip'];
   declare wreck: (typeof driving)['wreck'];
   declare boom: (typeof driving)['boom'];
   declare splat: (typeof driving)['splat'];

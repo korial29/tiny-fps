@@ -103,7 +103,8 @@ export const driving = {
    */
   enter(this: Room, p: Player): void {
     const q = p.state;
-    if (q.down || q.stun || q.lock || q.mode === MODE.RIDE || this.kit(p).xeno) {
+    // With Room.slots the seats are the crews' alone, seated by the mode.
+    if (this.slots || q.down || q.stun || q.lock || q.mode === MODE.RIDE || this.kit(p).xeno) {
       return;
     }
     const carrier = this.ctf.carrying(p.info.id) >= 0;
@@ -268,6 +269,21 @@ export const driving = {
   crash(this: Room, r: Rover, jolt: number): void {
     const [from, per] = r.ship ? [SHIP.CRASH, SHIP.CRASH_HP] : [ROVER.CRASH, ROVER.CRASH_HP];
     this.hurt(r, Math.ceil((jolt - from) / per), NOBODY, this.teamOf(r));
+  },
+
+  /** A shot of `hp` on the hull `r`: through its plating (Room.plating), then as hurt(). */
+  chip(this: Room, r: Rover, hp: number, by: number, team: number): void {
+    const most = this.plating[+!!r.ship];
+    if (most > 1) {
+      const w = this.wear[this.rovers.indexOf(r)];
+      w.dent += hp;
+      hp = Math.floor(w.dent / most);
+      w.dent %= most;
+      if (!hp) {
+        return;
+      }
+    }
+    this.hurt(r, hp, by, team);
   },
 
   /** The vehicle `r` loses `hp` to player `by` of `team`; at 0 it blows up (wreck()). */

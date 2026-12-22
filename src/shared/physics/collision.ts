@@ -40,8 +40,17 @@ export const gap = (b: Brush, x: number, z: number): [dx: number, dz: number] =>
 export const push = (p: Pos, w: World, h: number): [x: number, z: number] =>
   shove(p, w, h, PLAYER_R);
 
-/** push() for a circle of radius r: a rover's body is a few of them. */
-export const shove = (p: Pos, w: World, h: number, r: number): [x: number, z: number] => {
+/**
+ * push() for a circle of radius r: a rover's body is a few of them. What flies `over` an open map
+ * (WorldDef.open) meets a bound at its real height: its parapets only hold those on the ground.
+ */
+export const shove = (
+  p: Pos,
+  w: World,
+  h: number,
+  r: number,
+  over = false,
+): [x: number, z: number] => {
   const { brushes } = w.def;
   const ids = near(w, p.x, p.z, 2 * r);
   const reach = (r - EPS) ** 2;
@@ -52,7 +61,7 @@ export const shove = (p: Pos, w: World, h: number, r: number): [x: number, z: nu
     let pz = 0;
     for (const i of ids) {
       const b = brushes[i];
-      if (!blocks(b, p.y, h)) {
+      if (!blocks(b, p.y, h) || (over && b.max[1] <= p.y)) {
         continue;
       }
       const [dx, dz] = gap(b, p.x, p.z);

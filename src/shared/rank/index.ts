@@ -106,6 +106,14 @@ const STOCKS: { [C in ClassKey]: { [W in WeaponOf<C>]?: (k: Kit) => Stock } } = 
 export const weaponsOf = (cls: ClassKey, rank: number): string[] =>
   Object.entries(UNLOCKS[cls]).flatMap(([w, at]) => (rank >= at ? [w] : []));
 
+/** Gives `p` the `weapons` of his class (ids of UNLOCKS), each full (ARMS). */
+export const arm = (p: PlayerState, kit: Kit, weapons: readonly string[]): void => {
+  const arms = ARMS[classOf(kit)] as Record<string, Give>;
+  for (const w of weapons) {
+    arms[w](p, kit);
+  }
+};
+
 /**
  * Arms `p` as his kit's rank gives (Kit.rank): every weapon unlocked, full, and the rank's spawn
  * armour for a class that wears it. A kit without a rank (KITS, for tools and tests) gives nothing.
@@ -119,13 +127,11 @@ export const grant = (p: PlayerState, kit: Kit, only?: readonly string[]): void 
   // The weapons come in hand at once: a charge held at the death (respawn() keeps what spawn()
   // does not set) would let a granted rail gun or bow fire charged on the first release.
   p.charge = 0;
-  const cls = classOf(kit);
-  const arms = ARMS[cls] as Record<string, Give>;
-  for (const w of weaponsOf(cls, rank)) {
-    if (!only || only.includes(w)) {
-      arms[w](p, kit);
-    }
-  }
+  arm(
+    p,
+    kit,
+    weaponsOf(classOf(kit), rank).filter(w => !only || only.includes(w)),
+  );
   // Full at every spawn and respawn (the user, 2026-12-17), with highline's bonus point (kit.armor).
   p.armor = Math.min(ARMOR_MAX, armorOf(rank) + (kit.armor ?? 0));
 };

@@ -2,6 +2,7 @@
 // the summit), the barge waves and the two rounds with sides swapped are the user's (2026-12-19);
 // the figures are the main session's, on the user's delegation the same day (issue #968).
 import { TICK_HZ } from '../constants/core';
+import type { ClassKey, WeaponOf } from '../rank';
 
 /** The team that attacks the first round (red); blue attacks the second, the sides swapped. */
 export const FIRST_ATTACK = 0;
@@ -28,6 +29,19 @@ export const SLOTS: readonly (readonly [across: number, back: number])[] = [
   [-0.8, 4.1],
   [0.8, 4.1],
 ];
+
+/**
+ * The weapons each class comes with at every spawn of an unranked landing, by their ids in
+ * rank/data.ts, full (assault/arms.ts); the racks give the others. The user, 2026-12-22: "everyone
+ * starts with an assault rifle and a pistol, the Hunter blade and pistol, the xeno nothing". The
+ * ninja, whom he did not name, is the main session's default the same day: his katana and shuriken.
+ */
+export const LAND_ARMS: { readonly [C in ClassKey]: readonly WeaponOf<C>[] } = {
+  marine: ['rifle', 'pistol'],
+  ninja: ['katana', 'shuriken'],
+  hunter: ['blades', 'pistol'],
+  xeno: [],
+};
 
 /** Seconds a bunker's zone must be held by the attackers alone, in total, for the bunker to fall. */
 export const TAKE = 15;

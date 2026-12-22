@@ -10,6 +10,7 @@ import {
   STUMBLE_KNOCK,
   STUMBLE_TICKS,
 } from '../constants/movement';
+import { armLander } from '../assault/arms';
 import { sideOf, sidearm } from '../deathmatch';
 import { EYE, SWIM_EYE, GRAVITY, JUMP_SPEED, PLAYER_H, RUN_SPEED } from '../constants/core';
 import { HP_MAX, FALL_HP, FALL_SAFE } from '../constants/health';
@@ -123,6 +124,10 @@ export const spawn = (
   };
   // In a ranked room every weapon his rank has unlocked, full (rank/); no rack there.
   grant(p, kit);
+  // The landing's (assault/): its own weapons at every spawn, in a room without ranks.
+  if (w.def.assault && kit.rank === undefined) {
+    armLander(p, kit);
+  }
   return p;
 };
 

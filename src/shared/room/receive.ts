@@ -1,3 +1,4 @@
+import { armLander } from '../assault/arms';
 import { rankFrom } from '../rank/ladder';
 import { isDeathmatch, sidearm } from '../deathmatch';
 import { MAPS } from '../maps';
@@ -63,6 +64,15 @@ export const receiving = {
           // The marine's pistol does not go over to another class as its own gun.
           if (isDeathmatch(this.rules) && info.role !== p.info.role && !p.state.down) {
             Object.assign(p.state, sidearm(info.team, kitOf(info.role, this.world.def)));
+          }
+          // Nor do the landing's weapons: the new class's instead (assault/arms.ts).
+          if (
+            this.ctf.assault &&
+            !this.rules.ranked &&
+            info.role !== p.info.role &&
+            !p.state.down
+          ) {
+            armLander(p.state, kitOf(info.role, this.world.def));
           }
           p.info = info;
           this.roster();

@@ -50,6 +50,19 @@ export interface WireRun {
   high: number;
 }
 
+/**
+ * One more machine gun out of the casemates (the user, 2026-12-22: "add 2 machine guns"): an open
+ * nest on the clifftop. It goes with bunker `of` (its index): its defenders' while that bunker
+ * holds, the attackers' once it fell.
+ */
+export interface NestDef {
+  of: number;
+  /** The gunner's seat, as BunkerDef.gun. */
+  gun: Seat;
+  /** The way in to the gun, on the ground: a point from which the gunner's place is a straight walk, as BunkerDef.door. */
+  door: Vec3;
+}
+
 /** The landing's places. */
 export interface AssaultDef {
   barges: BargeLane[];
@@ -71,6 +84,8 @@ export interface AssaultDef {
    * draw takes them from here (shells.ts). Absent: none.
    */
   hollows?: readonly (readonly [x: number, z: number, r: number])[];
+  /** The open machine gun nests, beside the bunkers' guns. Absent: none. */
+  nests?: readonly NestDef[];
   /** The barbed wire round the bunkers. Absent: none. */
   wires?: readonly WireRun[];
 }

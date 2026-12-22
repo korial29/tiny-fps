@@ -1,7 +1,7 @@
 // The cover on the landing's beach (docs/ASSAULT.md "Cover on the beach"): five staggered rows from
 // the water to the seawall, 9 to 16 m apart along z, lanes left open, so that a runner sprints or
-// slides from one to the next. Steel hedgehogs (three crossed beams: thin, poor cover, seen
-// through), sandbag arcs three bags high (hide crouched behind them), rounded rocks; and the shell
+// slides from one to the next. Steel obstacles on the hedgehogs' boxes (drawn as wedge barriers
+// since 2026-12-21, client/beachhead/hedgehog.ts), sandbag arcs three bags high (hide crouched behind them), rounded rocks; and the shell
 // holes, hollows of the relief (ground.ts HOLES). The drawn shapes are round (the user, 2026-12-19:
 // no cubes or boxes on this map); each stands on ghost boxes it is collided with. No DOM, no Node API.
 import { STONE, METAL } from '../beach/constants';

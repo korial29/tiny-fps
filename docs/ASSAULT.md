@@ -63,7 +63,7 @@ the game gets a curved or bevelled silhouette, as the blockout's second pass sho
 - A zigzag trench lined with sandbags runs under the crest at x ≈ 121.
 - The command post at (143, 60): a round concrete tower, a ring of sandbags, a mast, a dish, a flag.
 - The beach: five staggered rows of cover at x ≈ 33, 42, 51, 60, 66, 9 to 16 m apart along z, lanes
-  left open. Czech hedgehogs (three crossed rusty beams), sandbag arcs three bags high, rounded
+  left open. Steel wedge barriers (were Czech hedgehogs), sandbag arcs three bags high, rounded
   rocks, shell holes with a sand rim.
 - The seawall: a curved wave-return profile about 2.8 m high, on a gently waving line at x ≈ 70,
   gaps at z 15..25, 55..65, 95..105.
@@ -95,15 +95,18 @@ surf). Both from the round's clock (Predictor.landing()), as the barges are draw
 Solid props, rows from the water to the seawall, 6 to 10 m apart, so a runner sprints or slides
 from one to the next. No line from a bunker's gun sees a whole path at once.
 
-- Steel hedgehogs (crossed beams): thin, poor cover, seen through.
+- Steel wedge barriers (the hedgehogs' boxes): low cover, its sloped plate hides a crouched runner
+  from the front only in the drawing; the box is the hedgehog's.
 - Sandbag walls and split crates: high enough to hide crouched.
 - Rocks and burnt buggy wrecks (Landfall's rocks and buggy reused).
 - Shell holes: hollows in the sand, cover when crouched or sliding in.
 - The seawall: the last cover, climbed by parkour, with two or three gaps.
 - Modern, not WWII (the user, 2026-12-21: "it looks very WWII, notably the stacked sandbags"): the
   sandbag arcs are drawn as precast concrete barriers (a safety-shape profile, an armoured steel cap),
-  the trench's rims and the command post's ring as earth-filled gabion cells, the hedgehogs in
-  galvanised steel with hazard-yellow ends (`client/beachhead/barrier.ts`, `hedgehog.ts`). Their
+  the trench's rims and the command post's ring as earth-filled gabion cells, and the hedgehogs as
+  welded steel wedge barriers (the user, 2026-12-21: "oui en acier"): two galvanised tube frames,
+  a deflector plate over the sea-facing slope, a hazard-striped top beam, skids
+  (`client/beachhead/barrier.ts`, `hedgehog.ts`). Their
   ghost boxes, and so the cover, are unchanged (`shared/beachhead/cover.ts` bagBoxes()).
 
 ## The dune and what grows on it (the user, 2026-12-21)

@@ -2,14 +2,34 @@
 // this map, every piece round or bevelled). Colours are linear RGB.
 
 /**
- * The hedgehogs' steel (the user, 2026-12-21: modern, not WWII's rust): galvanised grey, each
- * beam's shade wandering either way, its ends `tip` m painted hazard yellow.
+ * The beach's steel (the user, 2026-12-21: modern, not WWII's rust): galvanised grey, each beam's
+ * shade wandering either way, its ends `tip` m painted hazard yellow.
  */
 export const RUST = [0.36, 0.37, 0.38];
 export const RUST_WANDER = 0.18;
 export const HAZARD = { rgb: [0.62, 0.45, 0.04], tip: 0.3 };
-/** A hedgehog's beams: their half width across and their sides round (rounded square tubes). */
+/** A steel frame's beams: their half width across and their sides round (rounded square tubes). */
 export const BEAM = { half: 0.11, sides: 8, e: 0.45 };
+/**
+ * A steel wedge barrier in place of each hedgehog (hedgehog.ts, the user, 2026-12-21: "oui en
+ * acier", a modern steel obstacle, no Czech hedgehog's cross): two side frames `wide` m apart, each
+ * a right triangle in profile, its foot from `front` (seaward, m from the middle) to `back`, its
+ * upright at `back` HEDGEHOG.high tall; cross beams at the upright's top and foot, the front foot
+ * and `mid` up the slope; a skid under each foot `skid` m past it; the top beam striped hazard
+ * yellow in `stripes` bands; a welded node `node` m round at each corner; a deflector plate over
+ * the slope, `plate` m half thick; its yaw at most `turn` off facing the sea.
+ */
+export const WEDGE = {
+  wide: 1.0,
+  front: -1.0,
+  back: 0.45,
+  mid: 0.5,
+  skid: 0.18,
+  stripes: 5,
+  node: 0.15,
+  plate: 0.035,
+  turn: 0.25,
+};
 
 /**
  * The beach's precast concrete barriers (barrier.ts jersey(), the user, 2026-12-21: modern cover

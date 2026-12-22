@@ -58,6 +58,7 @@ import {
   HOLD_TICKS,
   MOUNT_NEAR,
   PAST_WALL,
+  PINNED,
   RALLY_MAX,
   RALLY_N,
   RALLY_R,
@@ -109,6 +110,11 @@ export class BotLand extends BotVip {
 
   /** At the bunker's door or inside it on its way to the gun: the gunner's place is a straight walk (gunWay()). */
   private indoors = false;
+
+  /** The tick it last moved in a fight, and the one till which it does not strafe (dodge()). */
+  private moved = 0;
+
+  private freed = 0;
 
   /** The way out of the bunker it is inside, by the door, straight (goalOf(), exitOf()). */
   private leaving: { k: number; way: [Vec3, Vec3, Vec3] } | undefined;
@@ -286,6 +292,10 @@ export class BotLand extends BotVip {
     ) {
       this.spot = holdSpot(s.world, a.def, zone, () => this.rnd(), this.climbs);
       this.spotTill = this.ticks + HOLD_TICKS;
+      // A way there at once: a spot within DRIFT of the last left the bot where it stood.
+      if (p.ground) {
+        this.goal = undefined;
+      }
     }
     return this.spot;
   }
@@ -468,6 +478,20 @@ export class BotLand extends BotVip {
     return this.tuck && this.why === 'to cover' && c && p.ground
       ? { keys: FORWARD, yaw: toward(p.x, p.z, c[0], c[2]), free: false, exact: true }
       : super.pilot(p);
+  }
+
+  /**
+   * Its strafe in a fight, or none for PINNED ticks once it has not moved for as many: with a step down on its
+   * other side it strafed into the trench's side for the whole fight. It keeps to its way then.
+   */
+  protected dodge(w: World, p: PlayerState): number {
+    if (p.vx * p.vx + p.vz * p.vz > 1) {
+      this.moved = this.ticks;
+    } else if (this.ticks - this.moved > PINNED) {
+      this.moved = this.ticks;
+      this.freed = this.ticks + PINNED;
+    }
+    return this.ticks < this.freed ? 0 : super.dodge(w, p);
   }
 
   /** Crouched at the cover spot it waits at. */

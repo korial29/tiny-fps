@@ -317,10 +317,39 @@ const ACROSS: [P, P][] = [
     [100.6, 97],
   ],
 ];
-export const WAYS_OFF: Climb['jumps'] = ACROSS.map(([at, to]) => ({
-  from: [at[0], ledgeAt(at[1], 2), at[1]],
-  legs: [leap(at, to, ledgeAt(to[1], 2), { sprint: false, double: 16 })],
-}));
+/**
+ * The ledges with no way on, wall 0's before the bunkers and wall 2's at the beach's ends: the bots' mesh drops
+ * 2 m at most, and a defender who fell on one stood there for the round (2026-12-22). The z a body
+ * steps off each at, down its face, and the wall it is on.
+ */
+const EDGES: [z: number, k: number][] = [
+  [35.6, 0],
+  [42.5, 0],
+  [77.5, 0],
+  [87.3, 0],
+  [3, 2],
+  [117, 2],
+];
+/** What a body falls on (it comes down about a metre past the point it steers for) in front of the face of wall `k` at (x, z): the ledge there, else the sand. */
+const under = (x: number, z: number, k: number): number =>
+  k > 0 && x > rowAt(z).x[0] ? ledgeAt(z, 0) : gy(x, z);
+export const WAYS_OFF: Climb['jumps'] = [
+  ...ACROSS.map(([at, to]) => ({
+    from: [at[0], ledgeAt(at[1], 2), at[1]] as Vec3,
+    legs: [leap(at, to, ledgeAt(to[1], 2), { sprint: false, double: 16 })],
+  })),
+  ...EDGES.map(([z, k]) => {
+    const x = rowAt(z).x[k];
+    const [at, to]: P[] = [
+      [x + 0.8, z],
+      [x - 2.7, z],
+    ];
+    return {
+      from: [at[0], ledgeAt(z, k), z] as Vec3,
+      legs: [leap(at, to, under(to[0] - 1, z, k), { sprint: false })],
+    };
+  }),
+];
 
 /** The jumps the bots' mesh has no link for (WorldDef.jumps, nav/build.ts): the climbs', and off the shoulders. */
 export const JUMPS = [...CLIMBS.flatMap(c => c.jumps), ...WAYS_OFF];

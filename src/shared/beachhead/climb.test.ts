@@ -6,6 +6,7 @@ import { hidden } from '../world';
 import { Sim } from '../../../test/pilot';
 import { fly, type Leg } from '../../../test/routes';
 import { navOf, path } from '../nav';
+import { locate } from '../nav/locate';
 import { canStand } from '../physics/collision';
 import { KITS } from '../kit';
 import { KEY } from '../types';
@@ -181,6 +182,29 @@ describe('the cliffs', () => {
         const way = path(nav, world, [bx + 9.9, 31.4, bz + s * 2.2], [bx - 0.3, 30, bz]);
         expect(way.length).toBeGreaterThan(1);
         expect(Math.abs(way[0].to[2] - bz)).toBeLessThan(1);
+      }
+    }
+  });
+
+  it('have no ledge the bots cannot leave: a defender fell on one and stood there', () => {
+    const nav = navOf(world);
+    const [door] = locate(nav, world, A.bunkers[0].door);
+    const into = nav.polys.map((): number[] => []);
+    nav.out.forEach((es, i) => es.forEach(e => into[e.to].push(i)));
+    const out = new Set([door]);
+    const todo = [door];
+    while (todo.length) {
+      for (const i of into[todo.pop()!]) {
+        if (!out.has(i)) {
+          out.add(i);
+          todo.push(i);
+        }
+      }
+    }
+    for (const [i, { q, y, r }] of nav.polys.entries()) {
+      const [w, d] = [q[2] - q[0], q[3] - q[1]];
+      if (!r && y > 6 && q[0] > 84 && q[2] < 104 && w * d > 0.5) {
+        expect(out.has(i), `${q} at ${y}`).toBe(true);
       }
     }
   });

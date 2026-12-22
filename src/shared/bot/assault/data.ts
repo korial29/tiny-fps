@@ -166,3 +166,6 @@ export const HOLD_TRIES = 48;
 
 /** Metres from the wire a bot getting out of it is out: past the mesh's edge there (nav/geometry.ts), short of WIRE_PAST. */
 export const WIRE_OFF = 0.7;
+
+/** Ticks a bot in a fight strafes against a wall before it keeps to its way instead, and for how long. */
+export const PINNED = 45;

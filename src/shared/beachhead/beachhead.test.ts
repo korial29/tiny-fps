@@ -3,7 +3,7 @@
 // physics from the beach by each climb (climb.test.ts has the cliffs) to the summit. The map is not
 // mirrored: the symmetry checks of the other maps do not apply.
 import { describe, expect, it } from 'vitest';
-import { GUN_PITCH, GUN_RANGE, GUN_YAW } from '../assault/data';
+import { GUN_DOWN, GUN_RANGE, GUN_YAW } from '../assault/data';
 import { gunSpot, nearGun } from '../assault/gun';
 import { KEY } from '../types';
 import { Sim, toward } from '../../../test/pilot';
@@ -16,7 +16,7 @@ import { trace } from '../relief';
 import { build, ray } from '../world';
 import { CLIMBS } from './climb';
 import { BUNKERS, FRAME, GULLIES, MID, POST } from './frame';
-import { gy } from './ground';
+import { FLOORS, gy } from './ground';
 import { BEACHHEAD } from './level';
 import { inWire } from './wires';
 import { wallTop, wallX } from './works';
@@ -139,7 +139,8 @@ describe('the landing (the user, 2026-12-19)', () => {
     expect(A.summit.at).toEqual([POST[0], gy(POST[0], POST[1]), POST[1]]);
   });
 
-  it("covers the beach from the shore to x 36 in front of each gun, and nothing at the cliffs' foot", () => {
+  // The lower aim (the user, 2026-12-22; it stopped at x 38 at 25° down).
+  it("covers the sand from x 26 to the seawall over each gun's arc, and nothing at the cliffs' foot", () => {
     const rock = { ...BEACHHEAD, brushes: BEACHHEAD.brushes.filter(b => b.min[0] > 72) };
     const bare = build(rock);
     /** Whether the gun reaches a runner's chest at (x, z): in its arc and its range, nothing of the hill in the way. */
@@ -151,18 +152,55 @@ describe('the landing (the user, 2026-12-19)', () => {
       return (
         l < GUN_RANGE &&
         Math.abs(Math.atan2(d[2], -d[0])) < GUN_YAW &&
-        Math.atan2(-d[1], Math.hypot(d[0], d[2])) < GUN_PITCH &&
+        Math.atan2(-d[1], Math.hypot(d[0], d[2])) < GUN_DOWN &&
         Math.min(ray(bare, o, u, l), trace(bare, o, u, l)) >= l - 0.01
       );
     };
     for (const { gun } of A.bunkers) {
-      for (const x of [26, 31, 36]) {
-        for (const dz of [-20, -10, 0, 10, 20]) {
-          expect(hits(gun, x, gun[2] + dz), `${x} ${dz}`).toBe(true);
+      const missed: string[] = [];
+      for (let x = 26; x < 69.5; x += 2) {
+        for (let z = 3; z < 118; z += 3) {
+          const away = Math.abs(Math.atan2(z - gun[2], gun[0] - x));
+          const far = Math.hypot(gun[0] - x, z - gun[2], gun[1]);
+          if (away < GUN_YAW - 0.01 && far < GUN_RANGE - 1 && !hits(gun, x, z)) {
+            missed.push(`${x},${z}`);
+          }
         }
       }
-      for (let z = 2; z < 119; z += 3) {
-        expect(hits(gun, 76, z)).toBe(false);
+      expect(missed).toEqual([]);
+      for (let x = 75; x < 88; x += 2) {
+        for (let z = 2; z < 119; z += 3) {
+          expect(hits(gun, x, z), `${x} ${z}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('lets no body out by the slit, standing, crouched or jumping', () => {
+    for (const [x, , z] of A.bunkers.map(b => b.gun)) {
+      for (const [from, yaw] of [[x + 1.5, Math.PI / 2]]) {
+        for (const dz of [-2.4, 0, 2.4]) {
+          const s = new Sim(Sim.at(world).p, world).put(from, FLOORS[0] + 0.1, z + dz);
+          for (let k = 0; k < 240; k++) {
+            const hop = k % 60 === 20 || k % 60 === 35 ? KEY.JUMP : 0;
+            s.step(KEY.FORWARD | (k > 120 ? KEY.CROUCH : hop), yaw);
+          }
+          expect(from > x ? s.p.x > x - 0.5 : s.p.x < x - 0.5, `${from} ${dz}: ${s.p.x}`).toBe(
+            true,
+          );
+        }
+      }
+    }
+  });
+
+  it('leaves no place for a body on the rock before a slit', () => {
+    for (const [x, y, z] of A.bunkers.map(b => b.gun)) {
+      for (let u = 95; u < x - 0.8; u += 0.5) {
+        for (const dz of [-4, 0, 4]) {
+          for (const v of [23.2, 25, 29.2, y]) {
+            expect(canStand({ x: u, y: v, z: z + dz }, world), `${u} ${v}`).toBe(false);
+          }
+        }
       }
     }
   });

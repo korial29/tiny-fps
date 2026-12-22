@@ -11,6 +11,7 @@ import type { Input, PlayerState } from '../types';
 import {
   GUN_BACK,
   GUN_COOL,
+  GUN_DOWN,
   GUN_FIRE,
   GUN_HEAT,
   GUN_HP,
@@ -52,12 +53,12 @@ export const nearGun = (seat: Seat, p: Pick<PlayerState, 'x' | 'y' | 'z'>): bool
   return Math.hypot(p.x - at.x, p.y - at.y, p.z - at.z) <= GUN_REACH;
 };
 
-/** The look `yaw`, `pitch` held in the gun's arc: ±GUN_YAW round the seat's yaw, ±GUN_PITCH. */
+/** The look `yaw`, `pitch` held in the gun's arc: ±GUN_YAW round the seat's yaw, GUN_PITCH up, GUN_DOWN down. */
 export const arc = (seat: Seat, yaw: number, pitch: number): [yaw: number, pitch: number] => {
   const off = norm(yaw - seat[3] + Math.PI) - Math.PI;
   return [
     norm(seat[3] + Math.max(-GUN_YAW, Math.min(GUN_YAW, off))),
-    Math.max(-GUN_PITCH, Math.min(GUN_PITCH, pitch)),
+    Math.max(-GUN_DOWN, Math.min(GUN_PITCH, pitch)),
   ];
 };
 

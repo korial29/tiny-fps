@@ -90,9 +90,14 @@ export const NONE = -1;
 /** Metres from a body's feet to the gunner's place (gunSpot()) within which USE mounts the gun. */
 export const GUN_REACH = 1.5;
 
-/** Radians the gun turns either side of its seat's yaw (±50°: the 100° arc), and tilts up or down (±25°). */
+/**
+ * Radians the gun turns either side of its seat's yaw (±50°: the 100° arc), tilts up (25°) and down:
+ * 45° since the user, 2026-12-22 (25° before): on the cliffs, floor at y 30, it reaches the sand as
+ * far as the seawall; the rock's lip before the slit keeps the cliffs' foot out of its fire.
+ */
 export const GUN_YAW = (50 * Math.PI) / 180;
 export const GUN_PITCH = (25 * Math.PI) / 180;
+export const GUN_DOWN = (45 * Math.PI) / 180;
 
 /** Metres the pivot (BunkerDef.gun) stands over the gunner's feet, and ahead of them along its yaw. */
 export const GUN_UP = 1.4;

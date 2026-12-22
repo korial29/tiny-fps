@@ -101,7 +101,9 @@ describe('the cliffs', () => {
       CLIMBS.some(c => c.columns.some(q => q.wall === k && z > q.z0 - 1.5 && z < q.z1 + 1.5));
     for (let k = 0; k < WALLS; k++) {
       for (let z = 0; z <= FRAME.wide; z += 1.5) {
-        if (near(z, k)) {
+        // Before a slit the upper rock is a bound: no place for a body (beachhead.test.ts).
+        const slit = k >= WALLS - 2 && BUNKERS.some(([, bz]) => Math.abs(z - bz) < 6);
+        if (near(z, k) || slit) {
           continue;
         }
         const from = k ? topOf(z, k - 1) : gy(face(z, 0) - 2, z);

@@ -70,6 +70,9 @@ export const casemate = (bx: number, bz: number, f: number): Brush[] => {
   return [
     // The front under the slit, and the low apron of its round bulge.
     b(ox0, low, -oz, x0, f + sill, oz),
+    // The slit lets bolts and sight through, no body in or out: a bound (Brush.sheer) as low as the
+    // sill to a shot, endless to a body. Since it was cut down (2026-12-22) a man fitted through.
+    { ...b(ox0, low, -slitHalf, ox0 + 0.2, f + sill, slitHalf), sheer: true, slick: true },
     b(ox0 - bulge, low, -hz * 0.6, ox0, f + apron, hz * 0.6),
     // Either side of the slit, and the lip over it.
     b(ox0, low, -oz, x0, f + ceil, -slitHalf),

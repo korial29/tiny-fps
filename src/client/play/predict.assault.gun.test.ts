@@ -3,7 +3,7 @@
 // with USE. The client replays the gun's heat from the snapshot with his inputs, as the host runs
 // them: both must agree exactly (float32). The arena with the landing's places (test/assault.ts).
 import { describe, expect, it } from 'vitest';
-import { GUN_HEAT, GUN_PITCH, GUN_YAW } from '../../shared/assault/data';
+import { GUN_DOWN, GUN_HEAT, GUN_PITCH, GUN_YAW } from '../../shared/assault/data';
 import { gunSpot } from '../../shared/assault/gun';
 import { decodeSnapshot } from '../../shared/protocol/decode';
 import { encodeInput } from '../../shared/protocol/input';
@@ -38,7 +38,7 @@ const inputAt = (k: number) => {
   return {
     keys: use | fire | move,
     yaw: SEAT[3] + 1.4 * Math.sin(k / 30),
-    pitch: 0.7 * Math.cos(k / 23),
+    pitch: 0.9 * Math.cos(k / 23),
   };
 };
 
@@ -105,7 +105,8 @@ describe('the own player predicted at a bunker’s gun', () => {
     expect(host[300]).toMatchObject({ x: at.x, y: at.y, z: at.z });
     for (const p of on) {
       expect(Math.abs((p!.yaw as number) / 1e9 - SEAT[3])).toBeLessThanOrEqual(GUN_YAW + 1e-6);
-      expect(Math.abs((p!.pitch as number) / 1e9)).toBeLessThanOrEqual(GUN_PITCH + 1e-6);
+      expect((p!.pitch as number) / 1e9).toBeLessThanOrEqual(GUN_PITCH + 1e-6);
+      expect((p!.pitch as number) / 1e9).toBeGreaterThanOrEqual(-GUN_DOWN - 1e-6);
     }
     // Off with USE: the gun is free and his steps move him again.
     expect(gunner).toBe(NOBODY);

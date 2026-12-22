@@ -3,7 +3,7 @@
 // zone, which gully each attacker climbs), the cover spots up each gully's lane, the spots in a
 // zone, the way off a marked shell and a gunner's target. Pure: the bot goes by them (goal.ts).
 import { inHold } from '../../assault';
-import { GUN_PITCH, GUN_RANGE, GUN_YAW, WIRE_PAST } from '../../assault/data';
+import { GUN_DOWN, GUN_PITCH, GUN_RANGE, GUN_YAW, WIRE_PAST } from '../../assault/data';
 import { gunSpot, holderOf } from '../../assault/gun';
 import type { GunHeat } from '../../assault/gun';
 import type { Assault } from '../../assault/match';
@@ -372,7 +372,12 @@ export const aimAt = (seat: Seat, to: Vec3): [yaw: number, pitch: number] => [
 export const inArc = (seat: Seat, to: Vec3): boolean => {
   const [yaw, pitch] = aimAt(seat, to);
   const d = Math.hypot(to[0] - seat[0], to[1] - seat[1], to[2] - seat[2]);
-  return d <= GUN_RANGE && Math.abs(turn(seat[3], yaw)) <= GUN_YAW && Math.abs(pitch) <= GUN_PITCH;
+  return (
+    d <= GUN_RANGE &&
+    Math.abs(turn(seat[3], yaw)) <= GUN_YAW &&
+    pitch <= GUN_PITCH &&
+    pitch >= -GUN_DOWN
+  );
 };
 
 /** The enemy up a gunner on `seat` shoots at: the nearest whose chest it sees in its arc. */

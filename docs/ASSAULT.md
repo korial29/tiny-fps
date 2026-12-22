@@ -57,8 +57,11 @@ the summit". They replace the blockout's hill, gullies and spurs below (`src/sha
   jump, a pull up); the hard one, on the upper three walls, a double jump onto a tall column and a
   pull up. Each wall's top is a ledge out of both guns' sight, and a slip lands on it. The bots take
   the easy way only. A move rises 1.6 m at most or 2.1 m at least: between the two the hands find no hold.
-- From there each gun reaches the beach from the shore to x ≈ 38 .. 48: its 25° of pitch and its sill
-  leave the last rows of cover, the seawall and the cliffs' foot out of its fire.
+- Each gun aims 45° down (`GUN_DOWN`, 25° before; the user, 2026-12-22) over a sill cut to 0.4 m: a
+  runner's chest is in its fire from x 26 to the seawall, cover aside, across its whole arc. The rock's
+  lip 2.3 m before the pivot masks what lies past x 74: the cliffs' foot and the climbs are dead ground.
+- The slit and the rock before it are bounds (`Brush.sheer`): bolts and sight pass, no body.
+- Shells fall on the open beach alone, x 25 to 68, never past the seawall (the user, 2026-12-22).
 - Wire (`wires.ts`), 4 m wide: along both flanks of each bunker and across its back but for a mouth
   on the passage's line, and across the clifftop by each climb. `climb.test.ts` checks a way in 2 m wide.
 - One rack of each weapon on the whole map, each on one team's `TeamDef`. 18 rear seats.
@@ -192,7 +195,7 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   within 1.5 m of the gunner's place (0.7 m behind the pivot `BunkerDef.gun`, 1.4 m under it)
   mounts a free gun of the bunker's holders: its defenders while it holds, its attackers once it
   fell. E again, going down or the gun changing sides gets him off; one gunner a gun. Mounted, the
-  body stands at the gun, the look held ±50° round the seat's yaw and ±25° up and down, no other
+  body stands at the gun, the look held ±50° round the seat's yaw and 25° up and 45° down, no other
   weapon. FIRE streams vehicle bolts (`BOLT`, 120 m/s, 90 m) at 12 a second, 9 hp each. The heat is
   whole: a tick of fire adds 3, a tick without takes 4, so 4 s of fire reach 720 and overheat it,
   and 3 s cool it; overheated it does not fire until cold. A held gun's heat goes by its gunner's

@@ -121,7 +121,7 @@ export const CELL = 2;
  * high; the side and back walls `side` thick, from the lattice's line inside to the next one out, so
  * that the earth heaped over them (`berm` over the floor) rises within the walls, never inside. The
  * slit from `sill` to `sill + slit` over the floor, ±`slitHalf` along z (the gun at the slit's inner
- * face looks down 29° over the wall and the apron: the beach to the seawall), under a ceiling at
+ * face looks down 42° over the wall and the rock's lip: the beach to the seawall), under a ceiling at
  * `ceil` and a roof `roof` thick, its brow `brow` thick and out `visor` past the front, following the front's curve, its top under the berm's sod.
  * A door `door` wide and `doorH` high in the back wall opens into a passage `passage[0]` m either
  * side of its line, level through the back wall, then climbing `passage[2]` m a metre to x
@@ -137,9 +137,10 @@ export const CASEMATE = {
   side: 2,
   batter: 0.22,
   bulge: 0.8,
-  sill: 0.95,
-  slit: 0.8,
-  apron: 0.35,
+  // Cut down with the lower aim (the user, 2026-12-22): 0.95, 0.8 and 0.35 before.
+  sill: 0.4,
+  slit: 1.35,
+  apron: -0.2,
   slitHalf: 3.4,
   ceil: 2.5,
   roof: 0.6,
@@ -151,7 +152,7 @@ export const CASEMATE = {
   passage: [2, 18, 0.6],
   wings: [
     [-3.8, 6.2],
-    [-6, 9.2],
+    [-5, 8.6],
   ],
   lip: 1,
   flat: [-4, 4, 4],

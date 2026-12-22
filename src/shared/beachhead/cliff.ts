@@ -15,8 +15,8 @@ const sm = (t: number) => {
 /**
  * Four walls of rock one over the other, each `tops[k]` m high at its top, a ledge between two: a
  * wall is higher than the best a marine reaches (a double jump and a grab: 4.5 m), so only the
- * climbs (climb.ts) go up it. Their faces' x: `head` on the headlands under the bunkers, steep (8.5 m
- * back over 24 m of height: 70°), `bay` in the three bays between them, 7.5 m back at the lip, where
+ * climbs (climb.ts) go up it. Their faces' x: `head` on the headlands under the bunkers, steep (10.7 m
+ * back over 24 m of height: 66°), the lip 2.3 m before the gun's pivot, which looks down over it, `bay` in the three bays between them, 7.5 m back at the lip, where
  * the ledges are 4.7 m deep for the climbs. On the headlands the ledges climb `swell` m over
  * `tops`, so that no level line runs across the whole rock. A bay starts `near[k][0]` m along z from a bunker's middle and has its whole
  * depth at `near[k][1]`; the end ones close toward the beach's ends over `end` (z of the start, of
@@ -24,7 +24,7 @@ const sm = (t: number) => {
  */
 export const CLIFF = {
   tops: [10.9, 17, 23, 29],
-  head: [88, 90, 93.2, 96.5],
+  head: [88, 90, 93.2, 98.7],
   bay: [90, 94.7, 99.3, 104],
   swell: [2.4, 1.8, 1, 0],
   near: [

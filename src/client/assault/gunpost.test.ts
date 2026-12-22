@@ -4,7 +4,14 @@
 // held gun's heat bar, the gun drawn at each pivot, turned to its gunner's look (gun/model.ts), and
 // its gunners as drawn round it, their hands on the grips (gun/rider.ts).
 import { describe, expect, it } from 'vitest';
-import { GUN_BACK, GUN_HEAT, GUN_PITCH, GUN_REACH, GUN_YAW } from '../../shared/assault/data';
+import {
+  GUN_BACK,
+  GUN_DOWN,
+  GUN_HEAT,
+  GUN_PITCH,
+  GUN_REACH,
+  GUN_YAW,
+} from '../../shared/assault/data';
 import { gunSpot } from '../../shared/assault/gun';
 import { STRIDE } from '../mesh';
 import { NOBODY } from '../../shared/types';
@@ -153,7 +160,7 @@ describe('the bunkers’ guns: the gunner as drawn', () => {
     const held = { k: 0, heat: 0, hot: false };
     for (const [dy, p] of [
       [0, 0],
-      [GUN_YAW, -GUN_PITCH],
+      [GUN_YAW, -GUN_DOWN],
       [-GUN_YAW, GUN_PITCH],
     ]) {
       const yaw = SEAT[3] + dy;

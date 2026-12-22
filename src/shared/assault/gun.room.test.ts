@@ -19,6 +19,7 @@ import {
   GUN_FIRE,
   GUN_HEAT,
   GUN_HP,
+  GUN_DOWN,
   GUN_PITCH,
   GUN_RATE,
   GUN_REACH,
@@ -122,7 +123,7 @@ describe('the landing: the bunkers’ guns', () => {
     expect(a.guns[1].by).toBe(NOBODY);
   });
 
-  it('holds the look in the arc: ±50° round the seat, ±25° up and down', () => {
+  it('holds the look in the arc: ±50° round the seat, 25° up and 45° down', () => {
     const { b1, of, step, use } = setup();
     const blue = of(b1);
     by(blue);
@@ -132,7 +133,7 @@ describe('the landing: the bunkers’ guns', () => {
     expect(blue.state.pitch).toBeCloseTo(GUN_PITCH, 4);
     step([b1], 0, SEAT[3] - 2, -1.2);
     expect(blue.state.yaw).toBeCloseTo(SEAT[3] - GUN_YAW, 4);
-    expect(blue.state.pitch).toBeCloseTo(-GUN_PITCH, 4);
+    expect(blue.state.pitch).toBeCloseTo(-GUN_DOWN, 4);
     step([b1], 0, SEAT[3] + 0.3, 0.1);
     expect(blue.state.yaw).toBeCloseTo(SEAT[3] + 0.3, 2);
     expect(blue.state.pitch).toBeCloseTo(0.1, 2);

@@ -16,7 +16,7 @@ export const BRIGHT = [0.5, 0.5, 0.52];
 export const EMBER = [1, 0.36, 0.14];
 
 /** The sill's top under the pivot (CASEMATE.sill under GUN.up), and how far the bracket reaches over it. */
-export const SILL = -0.45;
+export const SILL = -1;
 
 /** The socket the pintle turns in: [radius, length] profile, upward from its foot on the sill. */
 export const SOCKET: [number, number][] = [
@@ -37,7 +37,7 @@ export const SOCKET: [number, number][] = [
  */
 export const BRACKET = {
   top: [-0.3, 0.07],
-  wall: -0.78,
+  wall: -1.33,
   half: 0.14,
   thick: 0.028,
   bolt: 0.017,

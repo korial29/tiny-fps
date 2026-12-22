@@ -122,8 +122,9 @@ const ASSAULT: AssaultDef = {
     to: [FRAME.ground, FRAME.water + FRAME.deck, z],
   })),
   bunkers: BUNKERS.map(([bx, bz], k) => ({
-    // Inside and round the casemate.
-    zone: { at: [bx, FLOORS[k], bz], r: 8 },
+    // Inside and round the casemate, out to its wire. 9 m (8 until 2026-12-22): with the rock before
+    // the slit closed to bodies, the bots found no place to hold nearer than its back wall.
+    zone: { at: [bx, FLOORS[k], bz], r: 9 },
     gun: [bx + CASEMATE.inside[0] + GUN.back, FLOORS[k] + GUN.up, bz, SEAWARD],
     // In the passage, 2 m behind the back wall.
     door: on(bx + CASEMATE.inside[1] + CASEMATE.side + 2, bz),
@@ -145,8 +146,10 @@ const ASSAULT: AssaultDef = {
   rear: REAR,
   // Past each gap of the seawall, at the hill's foot.
   gullies: GULLIES.map(z => on(FRAME.foot, z)),
-  // The beach and the hill's foot, short of the rock, clear of the barges' groundings.
-  shells: [25, 4, 80, FRAME.wide - 4],
+  // The open beach alone, clear of the barges' groundings and short of the seawall: the wall and
+  // the cliffs' foot are the attackers' shelter (the user, 2026-12-22: no random shell where there
+  // is cover; it ran to x 80).
+  shells: [25, 4, 68, FRAME.wide - 4],
   wires: WIRES,
 };
 

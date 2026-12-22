@@ -11,7 +11,7 @@ import { box, ghost } from '../beach/boxes';
 import { leap, type Leg, type P } from '../routes/legs';
 import type { Brush } from '../world';
 import { CLIFF, face, LIP_Y, topOf, WALLS } from './cliff';
-import { FRAME, type Vec3 } from './frame';
+import { BUNKERS, FRAME, type Vec3 } from './frame';
 import { gy } from './ground';
 
 /** Metres along z of one of the walls' boxes at its narrowest (like ones are merged), and the grid their faces are laid on. */
@@ -33,6 +33,15 @@ const backOf = (z0: number, z1: number): number => {
 /** Where the rock's top meets the clifftop's ground at z: the drawing's (client/beachhead/cliff.ts). */
 export const backAt = (z: number): number => backOf(z - 0.5, z + 0.5) + 0.4;
 
+/**
+ * Whether strip `i` of wall `k` is a bound to bodies (Brush.sheer: endless to a body, its own height
+ * to a bolt and to sight): the upper rock before each bunker's slit, `FRONT` m either side of its
+ * middle. Nobody stands nor hangs before a gun; bots that dropped on that ledge never got off it.
+ */
+const FRONT = 5;
+const shut = (i: number, k: number): boolean =>
+  k >= WALLS - 2 && BUNKERS.some(([, bz]) => Math.abs(-4 + (i + 0.5) * STRIP - bz) < FRONT);
+
 /** The walls' boxes: a row a wall, each from its face into the next one's, the top one's to the clifftop's ground. */
 const ROCK: Brush[] = (() => {
   const out: Brush[] = [];
@@ -52,7 +61,8 @@ const ROCK: Brush[] = (() => {
         j < n &&
         rows[j][k] === rows[i][k] &&
         rows[j][k + 1] === rows[i][k + 1] &&
-        tops[j][k] === tops[i][k]
+        tops[j][k] === tops[i][k] &&
+        shut(j, k) === shut(i, k)
       ) {
         j++;
       }
@@ -68,7 +78,8 @@ const ROCK: Brush[] = (() => {
         }
         top = Math.min(top, LIP_Y + 0.35);
       }
-      out.push(ghost(box(x0, 0, z0, x1, top, z1, STONE)));
+      const b = ghost(box(x0, 0, z0, x1, top, z1, STONE));
+      out.push(shut(i, k) ? { ...b, sheer: true, slick: true } : b);
       i = j;
     }
   }

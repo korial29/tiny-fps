@@ -66,7 +66,7 @@ export const COIL_DRIFT = 0.55;
  * down through LOOSE_THRU and back up to the guard from under it, slowly, with weight.
  */
 export const LOOSE_BOW: Vec3 = [0.23, 0.09, 0.47];
-export const LOOSE_END: Vec3 = [0.118, -0.012, 0.462];
+export const LOOSE_END: Vec3 = [0.132, -0.012, 0.462];
 export const LOOSE_CREEP: Vec3 = [-0.006, -0.02, 0.014];
 export const LOOSE_THRU: Vec3 = [0.17, -0.34, 0.4];
 export const LOOSE_EASE = 2.6;
@@ -82,8 +82,8 @@ export const RETURN = [0.24, 0.4];
  */
 export const HAND_COIL = [-0.3, 0.95, 0.04, 1.1, 0.8];
 export const HAND_FULL = [-0.42, 0.72, 0.26, 1.7, 0.9];
-export const HAND_HIT = [0.1, 0.8, 0.08, 2.1, 1];
-export const HAND_HELD = [0.2, 0.66, 0.12, 1.9, 0.98];
+export const HAND_HIT = [0.1, 0.8, 0.08, 1.2, 1];
+export const HAND_HELD = [0.2, 0.66, 0.12, 1.1, 0.98];
 export const HAND_RAKE = [0.55, 0.2, 0.5, 0.9, 0.2];
 /** Seconds from the linger's end to HAND_RAKE. */
 export const RAKE_IN = 0.09;

@@ -23,6 +23,7 @@ import { DECK, FLOORS, FOOTING, GAP, GROUND, KILL, LOOKS, SUN_LOW } from './data
 import { carve, PLANS } from './plans';
 
 const { STONE, METAL, CONCRETE } = TEX;
+const [RED, BLUE] = TEAM_TINT;
 
 const floors = (plan: Laid, regolith: Vec3): Floor[] => {
   const look: Record<number, [top: number, tint: Vec3]> = {
@@ -74,7 +75,7 @@ const build = (plan: Laid, d: Draw): WorldDef => {
       ...ground,
       ...plan.ramps.flatMap(r => treads(r, plan.raise, GROUND, FOOTING)),
       ...parapets(walls, GROUND, FLOORS.plaza),
-      ...banners(plan, GROUND, TEAM_TINT),
+      ...banners(plan, GROUND, [RED, BLUE]),
       ...plan.clumps.flatMap(c => clumpBrushes(c, GROUND + c.h)),
     ].map(ghost),
     sun: { dir: sunOf(p.sun.dir), color: p.sun.color },

@@ -52,69 +52,68 @@ const ride = (w: World, line: P[], aside: number, yaw: number) => {
 
 const SEEDS = Array.from({ length: 24 }, (_, i) => i + 1);
 
-describe.each(['highline', 'seraphfall', 'tranquility'].flatMap(k => SEEDS.map(s => [k, s] as const)))(
-  'a jeep on the open map of %s, seed %i',
-  (map, seed) => {
-    const { plan, def } = openPlan(map, seed)!;
-    const w = build(tacticsFor(map, def));
-    const { raster: r } = plan;
-    const on = wide(r, HALF);
-    const front = ([x, z]: readonly number[], s: number): P => [x, z + s * 14];
-    const [red, blue] = [front(plan.bases[0], -1), front(plan.bases[1], 1)];
+describe.each(
+  ['highline', 'seraphfall', 'tranquility'].flatMap(k => SEEDS.map(s => [k, s] as const)),
+)('a jeep on the open map of %s, seed %i', (map, seed) => {
+  const { plan, def } = openPlan(map, seed)!;
+  const w = build(tacticsFor(map, def));
+  const { raster: r } = plan;
+  const on = wide(r, HALF);
+  const front = ([x, z]: readonly number[], s: number): P => [x, z + s * 14];
+  const [red, blue] = [front(plan.bases[0], -1), front(plan.bases[1], 1)];
 
-    it('drives each main lane base to base, two abreast', () => {
-      for (const share of [0.2, 0.5, 0.8]) {
-        // The shortest way that crosses the middle row in the lane's third of the map. (Two halves put
-        // together at a point of that row, as it was, turned back on themselves there, and the jeep
-        // left its way at the turn on some seeds.)
-        const row = Math.floor(plan.l / 2) * plan.w;
-        const lane = on.map((v, i) =>
-          i < row || i >= row + plan.w || Math.abs((i - row) / plan.w - share) <= 1 / 6 ? v : 0,
-        );
-        const line = way(r, lane, red, blue)!;
-        expect(line, `lane ${share}: a way ${2 * HALF} m wide`).toBeDefined();
-        const yaw = toward(...line[0], ...line[6]);
-        for (const aside of [-ASIDE, ASIDE]) {
-          const got = ride(w, line, aside, yaw);
-          expect(got.left, `lane ${share}, side ${aside}: metres left`).toBeLessThanOrEqual(4);
-          // A tick's loss of speed: a kerb or a wall takes several m/s at once.
-          expect(got.bump, `lane ${share}, side ${aside}: bump`).toBeLessThan(1.5);
+  it('drives each main lane base to base, two abreast', () => {
+    for (const share of [0.2, 0.5, 0.8]) {
+      // The shortest way that crosses the middle row in the lane's third of the map. (Two halves put
+      // together at a point of that row, as it was, turned back on themselves there, and the jeep
+      // left its way at the turn on some seeds.)
+      const row = Math.floor(plan.l / 2) * plan.w;
+      const lane = on.map((v, i) =>
+        i < row || i >= row + plan.w || Math.abs((i - row) / plan.w - share) <= 1 / 6 ? v : 0,
+      );
+      const line = way(r, lane, red, blue)!;
+      expect(line, `lane ${share}: a way ${2 * HALF} m wide`).toBeDefined();
+      const yaw = toward(...line[0], ...line[6]);
+      for (const aside of [-ASIDE, ASIDE]) {
+        const got = ride(w, line, aside, yaw);
+        expect(got.left, `lane ${share}, side ${aside}: metres left`).toBeLessThanOrEqual(4);
+        // A tick's loss of speed: a kerb or a wall takes several m/s at once.
+        expect(got.bump, `lane ${share}, side ${aside}: bump`).toBeLessThan(1.5);
+      }
+    }
+  });
+
+  it('drives from its parking spot to each point', () => {
+    const spot = def.open!.pools[0].cars[0];
+    for (const p of plan.points) {
+      const line = way(r, on, [spot[0], spot[2]], p as P)!;
+      const got = ride(w, line, 0, toward(...line[0], ...line[6]));
+      expect(got.left).toBeLessThanOrEqual(4);
+      expect(got.bump).toBeLessThan(1.5);
+      const end = line.at(-1)!;
+      expect(Math.hypot(end[0] - p[0], end[1] - p[1])).toBeLessThan(11);
+    }
+  });
+
+  it('parks its vehicles on level ground clear of any solid', () => {
+    for (const { cars, planes } of def.open!.pools) {
+      for (const [list, reach] of [
+        [cars, ROVER.BODY[0] + ROVER.RB],
+        [planes, 6.6],
+      ] as const) {
+        for (const [x, y, z] of list) {
+          expect(
+            def.brushes.filter(
+              b =>
+                b.max[1] > y + 1e-6 &&
+                b.min[0] < x + reach &&
+                b.max[0] > x - reach &&
+                b.min[2] < z + reach &&
+                b.max[2] > z - reach,
+            ),
+          ).toEqual([]);
         }
       }
-    });
-
-    it('drives from its parking spot to each point', () => {
-      const spot = def.open!.pools[0].cars[0];
-      for (const p of plan.points) {
-        const line = way(r, on, [spot[0], spot[2]], p as P)!;
-        const got = ride(w, line, 0, toward(...line[0], ...line[6]));
-        expect(got.left).toBeLessThanOrEqual(4);
-        expect(got.bump).toBeLessThan(1.5);
-        const end = line.at(-1)!;
-        expect(Math.hypot(end[0] - p[0], end[1] - p[1])).toBeLessThan(11);
-      }
-    });
-
-    it('parks its vehicles on level ground clear of any solid', () => {
-      for (const { cars, planes } of def.open!.pools) {
-        for (const [list, reach] of [
-          [cars, ROVER.BODY[0] + ROVER.RB],
-          [planes, 6.6],
-        ] as const) {
-          for (const [x, y, z] of list) {
-            expect(
-              def.brushes.filter(
-                b =>
-                  b.max[1] > y + 1e-6 &&
-                  b.min[0] < x + reach &&
-                  b.max[0] > x - reach &&
-                  b.min[2] < z + reach &&
-                  b.max[2] > z - reach,
-              ),
-            ).toEqual([]);
-          }
-        }
-      }
-    });
-  },
-);
+    }
+  });
+});

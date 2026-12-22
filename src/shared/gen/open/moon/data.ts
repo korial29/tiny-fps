@@ -11,7 +11,7 @@ export const PLAIN = 0;
 /** How deep the site's solid goes. */
 export const FOOTING = -4;
 /** Feet under this have fallen in a crater, a rille, or off the rise (WorldDef.floor): in the crater's shade, over its drawn bottom. */
-export const KILL = GROUND - 6;
+export const KILL = GROUND - 4;
 /** A bridge's deck, thick. */
 export const DECK = 0.9;
 

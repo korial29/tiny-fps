@@ -118,11 +118,12 @@ export const GUN_LEAD = 0.4;
  * share of the last tick's that stays (a slow wander). It finds its range by its bolts: the error is
  * 1 + GUN_COLD times that on a man just come out, and narrows to it in GUN_HOME seconds, so that a dash from cover
  * to cover is far safer than a run in the open. GUN_CARRY: the share of the range found it keeps from
- * one man to the next; with no one in sight it starts again.
+ * one man to the next; with no one in sight it starts again. GUN_COLD 45 and GUN_HOME 4 until the
+ * barriers grew to 1.4 m (2026-12-22): a man who keeps truly hidden still crosses one time in two.
  */
 export const GUN_SHAKE = 0.03;
-export const GUN_COLD = 45;
-export const GUN_HOME = 4;
+export const GUN_COLD = 37;
+export const GUN_HOME = 3.5;
 export const GUN_CARRY = 1;
 export const GUN_WANDER = 0.94;
 
@@ -134,6 +135,13 @@ export const GUN_CHEST = 1.1;
 
 /** Metres under the top of a low body (crouched, sliding) he aims at and looks for: hidden there, he is out of sight. */
 export const GUN_LOW = 0.2;
+
+/**
+ * Metres past the edge of a standing bunker's zone within which an attacker up there sends the
+ * defenders on foot to it, whichever bunker they held (alarms()). One man took a bunker alone while
+ * the only one on foot walked the other's zone (2026-12-22, the main session's figure).
+ */
+export const ALARM_R = 6;
 
 /** Metres over the feet the sight lines that find a bot inside a bunker run (insideOf()). */
 export const WAIST = 0.8;

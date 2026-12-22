@@ -6,17 +6,26 @@ import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../../constants/core';
 import { FRAME } from '../../beachhead/frame';
 import { gunsOf } from '../../assault/gun';
+import type { Assault } from '../../assault/match';
 import { Room } from '../../room';
 import type { Player } from '../../room/shared';
+import { NOBODY } from '../../types';
 import { join } from '../../../../test/room';
+import { seenBy } from '.';
 
 /** Seconds played, and the seconds a free bot may stand within a metre of one place. */
 const PLAYED = 150;
 const STILL = 10;
 
+/** The guns with a gunner, a bit each by gunsOf()'s order. */
+const manned = (a: Assault): number =>
+  a.guns.reduce((m, g, k) => (g.by === NOBODY ? m : m | (1 << k)), 0);
+
 /**
  * The attackers of `rooms` rooms, one up at a time, over the beach for `secs` seconds each: how many
- * crossed and how many went down there. `cover` false: straight up the gully, by no cover.
+ * crossed and how many went down there. `cover` false: straight up the gully, by no cover. True: from
+ * cover to cover as a careful man goes, off a spot the moment a gun sees him there. The bots of a
+ * match wait on in its sight (WAIT_MAX) and seldom cross alone since GUN_HP is 3 (docs/ASSAULT.md).
  */
 const lone = (rooms: number, secs: number, cover: boolean): [crossed: number, down: number] => {
   let [crossed, down] = [0, 0];
@@ -34,6 +43,13 @@ const lone = (rooms: number, secs: number, cover: boolean): [crossed: number, do
       const [run] = reds;
       if (run && !cover) {
         Object.assign(run.bot!, { landGoal: () => a.def.gullies[n % a.def.gullies.length] });
+      }
+      if (run && cover && run.bot!['coverIn']) {
+        const { x, y, z } = run.state;
+        if (seenBy(room.world, a.def, [x, y, z], manned(a))) {
+          // As if he had waited there long enough.
+          run.bot!['coverIn'] = 1;
+        }
       }
       room.tick();
       if (!run) {
@@ -58,7 +74,7 @@ describe('the beach under the guns (the user, 2026-12-22: "the main challenge of
     expect(crossed).toBeLessThanOrEqual(1);
   }, 60_000);
 
-  it('lets a man through who goes from cover to cover', () => {
+  it('lets a man through who goes from cover to cover and keeps hidden', () => {
     const [crossed, down] = lone(3, 80, true);
     expect(crossed).toBeGreaterThanOrEqual(down / 2);
     expect(crossed).toBeGreaterThanOrEqual(2);

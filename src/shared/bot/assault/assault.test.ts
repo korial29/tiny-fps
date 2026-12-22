@@ -16,7 +16,7 @@ import { NOBODY } from '../../types';
 import type { Seen } from '../types';
 import { BEACHHEAD, LANDING, NESTED } from '../../../../test/assault';
 import { flat } from '../geometry';
-import { COVER_MIN, SHELL_SHY } from './data';
+import { ALARM_R, COVER_MIN, SHELL_SHY } from './data';
 import {
   alongOf,
   coverOf,
@@ -25,6 +25,7 @@ import {
   gunAt,
   gunTarget,
   inArc,
+  alarms,
   insideOf,
   landSight,
   landSquad,
@@ -147,6 +148,23 @@ describe('landSquad', () => {
     // None but xenos: the guns stay free.
     const all = landSquad(1, [blue[0]], sight());
     expect(sorted(all.roles)).toEqual([[5, 'hold']]);
+  });
+
+  it('sends whoever is on foot to the bunker an attacker is at, and nobody for one far off or down', () => {
+    const edge = 30 + LANDING.bunkers[1].zone.r + ALARM_R;
+    const blue = [at(5, 1, 30, -30), at(6, 1, 30, 30), at(7, 1, 60, 0), at(8, 1, 70, 0)];
+    const posts = (red: Seen, more = {}) => {
+      const a = sight(more);
+      const sq = landSquad(1, [red, ...blue], a);
+      return [alarms(a, [red, ...blue]), sq.posts!.get(7), sq.posts!.get(8)];
+    };
+    expect(posts(at(1, 0, 20, edge - 0.1))).toEqual([[1], 1, 1]);
+    expect(posts(at(1, 0, 20, edge + 0.1))).toEqual([[], 0, 1]);
+    const down = at(1, 0, 20, 30);
+    down.state.down = 60;
+    expect(posts(down)).toEqual([[], 0, 1]);
+    // A fallen bunker calls nobody: the summit does.
+    expect(posts(at(1, 0, 20, 30), { fallen: [false, true] })).toEqual([[], -1, -1]);
   });
 
   it('leaves the down bots out', () => {

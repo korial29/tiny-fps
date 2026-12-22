@@ -367,10 +367,8 @@ the roles once a tick (`landSquad()`):
   - Cause: a gunner aimed at where its man was, not ahead of him, so 1 bolt in 100 hit; and a fallen
     bunker was the attackers' forward spawn (2026-12-20), so only the first wave crossed the beach.
   - Every wave now comes by barge, all round. To make up for it, `HOLD` is 10 s (20 before) and
-    `DEFEND_LATE` 14 s (8 before). `TAKE` (15 s), `GUN_HP` and the shells' pace are unchanged.
+    `DEFEND_LATE` 14 s (8 before). `TAKE` (15 s) and the shells' pace are unchanged.
   - The shells kill almost no bot: they fall clear of the covers, and a bot shuns a marked spot.
-
-  `DEFEND_DOWN` went from 5 to 10 s after these matches (the user, 2026-12-22): not measured yet.
 
   Measured on 12 bot-only matches of 13 minutes, long enough for both rounds
   (`BOTMATCH_MAP=landfall BOTMATCH_MODE=assault BOTMATCH_MINUTES=13 BOTMATCH=12 npm run botmatch`;
@@ -383,6 +381,27 @@ the roles once a tick (`landSquad()`):
   | Landings that cross the beach        | -                 | 48 %     |
   | A man alone, straight up, crosses    | 8 of 36 (old map) | 0 of 39  |
   | A man alone, cover to cover, crosses | 5 of 22 (old map) | 11 of 16 |
+
+  **Again with the defenders 10 s down and the barriers at 1.4 m** (both the user's, 2026-12-22): the
+  attack won 21 of 21 complete rounds. One man took the first bunker alone in about 80 s, its gunner
+  downed and 22 s away, while the one defender on foot walked the other bunker's zone. So:
+
+  - whoever is on foot goes to the bunker an attacker is at (`alarms()`);
+  - `GUN_HP` is 3 (2 before);
+  - a gunner finds his range a little sooner (`GUN_COLD` 37 for 45, `GUN_HOME` 3.5 s for 4).
+
+  On 8 matches of 13 minutes each, by the summit's `HOLD`:
+
+  | `HOLD`                         | 10 s     | 15 s     | 20 s    |
+  | ------------------------------ | -------- | -------- | ------- |
+  | Summit taken, complete rounds  | 14 of 20 | 10 of 17 | 7 of 16 |
+  | Attackers' deaths on the beach | 62 %     | 58 %     | 55 %    |
+  | Landings that cross the beach  | 45 %     | 50 %     | 53 %    |
+  | First bunker, median           | 130 s    | 129 s    | 142 s   |
+
+  A man alone who never waits in a gun's sight crosses 18 times in 34, one who runs straight up 0 in 39. The bots do wait there up to `WAIT_MAX` when they stop a step off their spot, so alone they
+  seldom cross now; mended, 71 to 77 % of them cross and the beach's share of the deaths falls to
+  about 30 %.
 
 ## Pull requests, in order
 

@@ -23,6 +23,7 @@ import type { World } from '../../world';
 import { flat, toward, turn } from '../geometry';
 import type { Role, Seen, Squad } from '../types';
 import {
+  ALARM_R,
   COVER_GRID,
   COVER_LANE,
   COVER_MAX,
@@ -93,14 +94,23 @@ export const onBeach = (a: AssaultSight, players: readonly Seen[]): boolean => {
   return players.some(o => o.team === a.attack && !o.state.down && o.state.x < wall);
 };
 
+/** The standing bunkers an attacker up is at: in their zones, or ALARM_R metres off them at most. */
+export const alarms = (a: AssaultSight, players: readonly Seen[]): number[] =>
+  standing(a).filter(k => {
+    const { at, r } = a.def.bunkers[k].zone;
+    const near = { at, r: r + ALARM_R };
+    return players.some(o => o.team === a.attack && !o.state.down && inHold(near, o.state));
+  });
+
 /**
  * A team's roles in the landing this tick, the same in every bot's head. Attackers ('attack'): each
  * its gully, the bots of the team in the order of their ids (down ones too) spread over the
  * gullies in turn. Defenders: each gun of a standing bunker ('gunner'), the bunkers' own then the
  * nests', to the bot on it, else, when no one of the team holds it, to the bot up that had it in
  * `last`, else to the nearest bot up that has no gun, never a xeno (it mans none). A nest is manned
- * only while an attacker is on the beach (onBeach()), one bot staying on foot. The others ('hold') split between the standing bunkers' zones in the
- * order of their ids while the summit is locked, then all hold the summit (post -1).
+ * only while an attacker is on the beach (onBeach()), one bot staying on foot. The others ('hold')
+ * split between the bunkers an attacker is at (alarms()), else between all that stand, in the order
+ * of their ids while the summit is locked, then all hold the summit (post -1).
  */
 export const landSquad = (
   team: number,
@@ -159,7 +169,8 @@ export const landSquad = (
       posts.set(pick.o.id, k);
     }
   }
-  const zones = a.fallen.some(Boolean) ? [-1] : standing(a);
+  const alarm = alarms(a, players);
+  const zones = a.fallen.some(Boolean) ? [-1] : alarm.length ? alarm : standing(a);
   up.filter(o => !roles.has(o.id)).forEach((o, k) => {
     roles.set(o.id, 'hold');
     posts.set(o.id, zones[k % zones.length]);

@@ -192,7 +192,10 @@ export const STEP = [0.07, 0.03, 0.6];
  * each breath; `reach`: the left wrist's distance from its shoulder past which it turns further
  * (as BENT). `elbow`: the right elbow's way from the line of the shoulder to the wrist (the body's
  * right, up, ahead): down and back, under the tube, not winged. `fore`: the left elbow's pole (as
- * FORE_POLE: out, down, back), a little out so the forearm clears the chest. `down`: how much
+ * FORE_POLE: out, down, back), a little out so the forearm clears the chest. `blade`: the left
+ * shoulder blade's turn forward round the chest (radians about its upright), so the left arm
+ * reaches the front grip 26 cm ahead with its elbow bent (55-80 degrees), not nearly straight,
+ * where each step's sway swung it open and shut (the user, 2026-12-22: the joints). `down`: how much
  * further out it rests a radian of the look down, the head coming forward over its back end.
  * `slid`: how far he lifts it off the shoulder in a slide (metres ahead and up, at its full weight),
  * the trunk laid back under it: on the shoulder the left forearm sank 12 cm into the chest.
@@ -208,6 +211,7 @@ export const ROCKET_SHOULDER = {
   fore: [0.85, 1, 0.05],
   down: 0.06,
   reach: 0.54,
+  blade: -0.45,
   slid: [0.35, 0.12],
   low: [0.12, 0.08],
   cant: 0.32,
@@ -220,12 +224,14 @@ export const ROCKET_SHOULDER = {
  * and its roll in radians); a run's carry (`bounce` at each footfall and `sway` with the stride,
  * metres, the share `aimed` kept while aiming, lagging the foot by `lag` of a stride; `stride`: how
  * far a stride's phase strays, in strides, and its size, a share, from one footfall to the next);
- * `follow`: the share of the gait's chest swing the nose follows when he does not aim.
+ * `follow`: the share of the chest's yaw off the hold's turn (the gait's swing, the body's drift)
+ * the nose follows when he does not aim. The wander's roll is 0: rolling the tube turned the right
+ * upper arm and hand as one (motion-report lockstep).
  */
 export const ROCKET_LIFE = {
   hz: [1.6, 2.3, 1.9],
   drift: [0.004, 0.005, 0.003] as Vec3,
-  wander: [0.015, 0.012, 0.1],
+  wander: [0.015, 0.012, 0],
   stride: [0.04, 0.6],
   bounce: 0.007,
   sway: 0.016,
@@ -243,9 +249,18 @@ export const ROCKET_KICK = { time: 0.4, back: 0.02, up: 0.1, side: 0.04, spread:
 /**
  * The head laid into the tube's sight: the neck's roll toward the right shoulder and its turn
  * (radians, aiming and at rest), the head's share of it, and how far behind the neck it follows
- * (seconds of the drift): a cheek weld, not a tilt held stiff.
+ * (seconds of the drift): a cheek weld, not a tilt held stiff. `carried`: the share of the trunk's
+ * drift (alive() twist and bend) the head goes with: held still in the world against it, the neck
+ * only undid the trunk's sway, a single wave.
  */
-export const ROCKET_HEAD = { roll: [0.08, 0.05], turn: 0.1, head: 0.65, lag: 0.18, sway: 0.08 };
+export const ROCKET_HEAD = {
+  roll: [0.08, 0.05],
+  turn: 0.2,
+  head: 0.65,
+  lag: 0.18,
+  sway: 0.12,
+  carried: 0.7,
+};
 /**
  * The rest of the body alive under the launcher (shoulder.ts alive(), radians unless said): the
  * right shoulder's shrug, `still` of it gone at a run's speed (the stride carries it then); the
@@ -260,7 +275,7 @@ export const ROCKET_BODY = {
   shrug: 0.06,
   still: 0.5,
   twist: 0.07,
-  elbow: 0.2,
+  elbow: 0.08,
   nod: 0.12,
   bend: 0.045,
   yaw: 0.04,

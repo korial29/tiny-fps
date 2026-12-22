@@ -49,6 +49,7 @@ import {
   LEAN,
   BENT,
   HIP_REACH,
+  ROCKET_HEAD,
   ROCKET_LIFE,
   ROCKET_SHOULDER,
   ROCKET_TILT,
@@ -151,7 +152,17 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     }
     // Under the rocket launcher the right shoulder and the chest live on (alive()).
     if (life) {
+      // Both arms start from hanging still, not from the gait's swing: the reach solves keep the
+      // twist they start with, and the swing's twisted the upper arms on each stride.
+      for (const j of [J.CLAVICLE_R, J.ARM_R, J.CLAVICLE_L, J.ARM_L, J.FOREARM_L, J.HAND_L]) {
+        pose.rot[j] = [0, 0, 0, 1];
+      }
       pose.rot[J.CLAVICLE_R] = mul(pose.rot[J.CLAVICLE_R], axis([0, 0, 1], life.shrug));
+      // The left shoulder blade forward round the chest, as a hand reaching for the front grip.
+      pose.rot[J.CLAVICLE_L] = mul(
+        pose.rot[J.CLAVICLE_L],
+        mul(axis([0, 1, 0], ROCKET_SHOULDER.blade + life.blade[0]), axis([0, 0, 1], life.blade[1])),
+      );
       pose.rot[J.CHEST] = mul(pose.rot[J.CHEST], axis([0, 1, 0], life.twist));
       pose.rot[J.SPINE] = mul(
         pose.rot[J.SPINE],
@@ -160,6 +171,18 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     }
     let s = solve(pose);
     pose.rot[J.NECK] = mul(inv(s.rot[J.CHEST]), s0.rot[J.NECK]);
+    if (life) {
+      // The head goes with the trunk's drift a share (ROCKET_HEAD.carried), not held still in the
+      // world against it: the neck had only the trunk's sway to undo, a single wave.
+      const c = ROCKET_HEAD.carried;
+      pose.rot[J.NECK] = mul(
+        mul(
+          mul(axis([0, 1, 0], c * life.twist), axis([1, 0, 0], c * life.bend[0])),
+          axis([0, 0, 1], c * life.bend[1]),
+        ),
+        pose.rot[J.NECK],
+      );
+    }
     const spine = turn(s.rot[J.CHEST], [0, 1, 0]);
     const tipped = Math.abs(way[0] * spine[0] + way[1] * spine[1] + way[2] * spine[2]);
     // The flak shotgun at the hip (the user, 2026-12-01: a sawed-off's hold): its stock's pad
@@ -225,8 +248,11 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       const far = Math.hypot(...sub(to, butt));
       // Walking, the nose swings with the gait.s chest (before the hold turns it) a share
       // (ROCKET_LIFE.follow); aiming, it stays on the aim.
-      const chest = turn(s0.rot[J.CHEST], [0, 0, -1]);
-      const swung = ROCKET_LIFE.follow * (1 - r.aim) * dot(chest, x);
+      // Its yaw off the hold's own turn: the gait's swing and the body's drift (alive()).
+      // (From its right, which stays level as he looks down, where its front tips over.)
+      const chest = turn(s.rot[J.CHEST], [1, 0, 0]);
+      const yawed = Math.atan2(-dot(chest, f), dot(chest, x)) - turned;
+      const swung = ROCKET_LIFE.follow * (1 - r.aim) * Math.sin(yawed);
       [0, 1, 2].forEach(i => {
         butt[i] -= back * f[i];
         to[i] += far * (x[i] * (aside + wx + swung) + u[i] * (rise + wy));
@@ -328,7 +354,8 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       fore,
       g,
       life
-        ? ([0, 1, 2].map(i => pole[i] + x[i] * life.left[0] + f[i] * life.left[1]) as Vec3)
+        ? // In the chest's frame, as the right elbow's: the arm goes with the trunk.
+          turn(s.rot[J.CHEST], [-px + life.left[0], -pu, pf - life.left[1]])
         : pole,
       up ?? (near.map((v, i) => v - 0.3 * over[i]) as Vec3),
       [len, palm],

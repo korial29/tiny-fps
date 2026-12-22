@@ -58,11 +58,14 @@ export const alive = (r: Runner) => {
       B.shrug *
       (1 - B.still * Math.min(st, 1)) *
       (0.5 * drift(r, 0, 0.8 * t + 7) + 0.5 * drift(r, 1, 2.9 * t + 3)),
+    // The left shoulder blade's own drift round the chest and up, standing: walking, the stride
+    // carries it.
+    blade: [0, 1].map(
+      k => B.shrug * Math.max(0.25, 1 - 2 * st) * drift(r, 2 - k, (1.7 + 0.6 * k) * t + 37 + 5 * k),
+    ),
     // A run shakes the trunk more, off the stride's beat.
     twist: B.twist * (1 + B.run * st) * drift(r, 2, 0.7 * t + 11),
-    right: [0, 1].map(
-      k => B.elbow * (1 + B.run * st) * drift(r, k + 1, (1.3 - 0.7 * k) * t + 2 + 7 * k),
-    ),
+    right: [0, 1].map(k => B.elbow * drift(r, k + 1, (1.3 - 0.7 * k) * t + 2 + 7 * k)),
     left: [0, 1].map(
       k => B.left * (1 + B.run * st) * drift(r, k, (1.1 - 0.35 * k) * t + 4 + 9 * k),
     ),

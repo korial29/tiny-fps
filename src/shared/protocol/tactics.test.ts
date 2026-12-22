@@ -1,4 +1,5 @@
 import { ALL } from '../tactics/data';
+import { BODIES } from '../tactics/vehicles/data';
 import { describe, expect, it } from 'vitest';
 import { MSG_INPUT, MSG_SNAPSHOT, MSG_TACTICS } from './constants';
 import {
@@ -76,8 +77,8 @@ describe('the tactics frame', () => {
   it('takes 79 bytes for 3 points and 4 squads, 11 a drop, and never more than the bound', () => {
     expect(encodeTactics({ ...frame, drops: [] }).byteLength).toBe(79);
     expect(encodeTactics(frame).byteLength).toBe(90);
-    expect(TACTICS_MAX_BYTES).toBe(21 + 16 + 52 + 88 + 8);
-    expect(TACTICS_MAX_BYTES).toBeLessThanOrEqual(192);
+    expect(TACTICS_MAX_BYTES).toBe(21 + 16 + 52 + 88 + 8 + 57);
+    expect(TACTICS_MAX_BYTES).toBeLessThanOrEqual(256);
     const big = {
       ...frame,
       points: Array(20).fill(frame.points[0]),
@@ -109,9 +110,9 @@ describe('ids up to ALL', () => {
     expect(ALL).toBeLessThanOrEqual(32);
     const f = decodeTactics(encodeTactics({ ...frame, seen: [0, ALL - 1] }))!;
     expect(f.seen).toEqual([0, ALL - 1]);
-    const m = { t: 'order', squads: [0], kind: 'attack', foe: ALL - 1 };
+    const m = { t: 'order', squads: [0], kind: 'attack', foe: BODIES - 1 };
     expect(parseTacticsText(JSON.stringify(m))).toEqual(m);
-    expect(parseTacticsText(JSON.stringify({ ...m, foe: ALL }))).toBeNull();
+    expect(parseTacticsText(JSON.stringify({ ...m, foe: BODIES }))).toBeNull();
   });
 });
 
@@ -158,7 +159,7 @@ describe('the tactics text messages', () => {
       { t: 'order', squads: [0], kind: 'move', to: [1, 2, 1e9] },
       { t: 'order', squads: [0], kind: 'move', to: [1, null, 3] },
       { t: 'order', squads: [0], kind: 'attack' },
-      { t: 'order', squads: [0], kind: 'attack', foe: ALL },
+      { t: 'order', squads: [0], kind: 'attack', foe: BODIES },
       { t: 'order', squads: [0], kind: 'hold', arg: 'x'.repeat(17) },
       { t: 'order', squads: [0], kind: 'hold', arg: {} },
       { t: 'buy', kind: -1 },

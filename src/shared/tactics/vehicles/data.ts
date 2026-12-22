@@ -1,0 +1,109 @@
+// The tactics' vehicles in numbers (the user, 2026-12-22: "jeeps and planes among the means
+// available when the match is created, bought with points too, commanded in the tactics view; a good
+// means of reinforcement and reconnaissance"). Metres, seconds and m/s unless said. No DOM.
+import { ALL } from '../data';
+
+/** A side's vehicles at most, of either kind, on top of its squads; the bodies kept for each one's crew. */
+export const [MAX_VEHICLES, SEATS_OF] = [2, 2];
+/** The bodies of a room with vehicles kept for their crews: the ids after the squads' (ALL). */
+export const CREW = 2 * MAX_VEHICLES * SEATS_OF;
+export const BODIES = ALL + CREW;
+
+/** What a side may buy: `cost` in points, `crew` included in it, `about` the requisition's line. */
+export interface VehicleKind {
+  name: string;
+  cost: number;
+  crew: number;
+  about: string;
+}
+/** The kinds, by the index the wire and the shop name them with. */
+export const JEEP = 0;
+export const PLANE = 1;
+export const VEHICLE_KINDS: readonly VehicleKind[] = [
+  { name: 'Jeep', cost: 70, crew: 2, about: 'Driver and gunner: fast, fires on the move.' },
+  { name: 'Plane', cost: 90, crew: 1, about: 'Lifts the fog under its path, four missiles.' },
+];
+
+/** Seconds an arrival waits for someone standing on its spot, and the metres round it that count. */
+export const [CLEAR_WAIT, CLEAR_R] = [3, 3.5];
+
+// ---- The jeep (jeep.ts, grid.ts).
+
+/** Metres of floor clear of any solid, step or drop round its middle: asked, and preferred. */
+export const [WIDE, ROOMY] = [2.3, 4];
+/** The least it counts on between two points of its way as it drives. */
+export const NARROW = 1.6;
+/** What a metre nearer to a solid than ROOMY costs a way, in shares of its length. */
+export const TIGHT = 0.35;
+/** The most two cells a metre apart may differ in height: a ramp's fifth and its micro-steps. */
+export const SLOPE = 0.36;
+/** The body over the floor: what a solid must reach, and stand under, to stop it. */
+export const [SILL, ROOF] = [0.45, 1.9];
+/** Metres kept clear round each plane's pad. */
+export const PAD_CLEAR = 6;
+/** Its speed on a straight way, the least through a bend, and the pull sideways it takes one with (m/s²). */
+export const [FAST, BEND, GRIP] = [17, 5, 7];
+/** Metres ahead on its way it steers at: at rest, and more for each m/s. */
+export const [LOOK, LOOK_V] = [4, 0.3];
+/** What it counts on its brakes for (m/s²), and the metres from its spot it is there at. */
+export const [BRAKES, THERE] = [7, 2.5];
+/** On an attack: it stops within this range of its foe once it sees him. */
+export const RANGE = 24;
+/** Seconds between two ways planned after a foe who moves, and the metres he must have moved. */
+export const [REPLAN, MOVED] = [1, 5];
+/** Stuck: slower than CRAWL for STUCK seconds under way, it backs out for BACK_UP seconds and plans afresh. */
+export const [CRAWL, STUCK, BACK_UP] = [1, 1.2, 1.1];
+/** Metres ahead it looks for another vehicle in its way, and how far aside it goes round it. */
+export const [MEET, ROUND] = [14, 3.2];
+
+// ---- The plane (plane.ts).
+
+/** Its height over the ground (the user, 2026-12-22: 20 to 25 m), one level for each of the four. */
+export const LEVELS: readonly number[] = [20.5, 22, 23.5, 25];
+/** Its speed on a straight way, round a patrol and on an attack run. */
+export const [CRUISE, TURN_V, RUN_V] = [30, 18, 22];
+/** The radius of a patrol, and how far round it ahead of itself it flies at (radians). */
+export const [CIRCLE, CARROT] = [24, 0.5];
+/** Metres kept from the map's edge. */
+export const EDGE = 14;
+/** The climb and the sink at most, and the sink's last metres. */
+export const [CLIMB, SINK, TOUCHDOWN] = [8, 6, 1.6];
+/** Metres off a pad's middle it comes down within. */
+export const OVER_PAD = 1;
+/** A run: a missile leaves between these two ranges on the ground, at most one each GAP seconds. */
+export const [FIRE_FAR, FIRE_NEAR, GAP] = [58, 16, 0.7];
+/** Metres past its foe a run ends at, and how square to him its nose must be to fire (radians). */
+export const [PAST, AIMED] = [45, 0.5];
+/** On patrol or holding, a missile goes at a foe this near on the ground: one each PAUSE seconds. */
+export const [CHANCE, PAUSE] = [45, 3];
+/** The share of his way it leads a foe by: a light support, no marksman. */
+export const LEAD = 0.7;
+/** Metres round it it keeps other ships out of, level and in height. */
+export const [APART, APART_Y] = [18, 4];
+/** The ground a plane lifts the fog from, whatever stands on it: a fighter's is FOG_R 35. */
+export const PLANE_FOG = 55;
+
+// ---- The fighters against them.
+
+/**
+ * The hp of shots a jeep's hull, then a plane's, turns into one (Room.plating): without it four
+ * marines downed a plane in a second (measured, 2026-12-22), for they fire at one hull together.
+ * A blast (a rocket, a missile, a grenade) goes through it.
+ */
+export const PLATING: readonly [number, number] = [2, 4];
+
+/**
+ * A squad sent after a vehicle, a jeep then a plane, stands within REACH of it, on the ground, and
+ * follows it past FAR_OFF: farther for a plane, which circles over it.
+ */
+export const REACH: readonly [number, number] = [18, 20];
+export const FAR_OFF: readonly [number, number] = [28, 38];
+
+// ---- The AI commander (ai.ts).
+
+/** The share of its matches it requisitions a vehicle in. */
+export const TAKES = 0.6;
+/** Seconds between two it buys during the match, and the points it leaves in the bank beside its reserve. */
+export const REST = 45;
+/** Metres its jeep leaves its squad by for an enemy it sees. */
+export const FORAY = 60;

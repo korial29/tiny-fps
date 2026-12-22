@@ -155,6 +155,7 @@ export const winnerOf = (held: readonly number[]): number =>
  * The teams wiped out: nobody up (`up`, by team) and no drop under way (`drops`). Such a side loses
  * at once, whatever its bank (the user, 2026-12-21: no waiting for the enemy's count to run);
  * from lot 2 (2026-12-20) until then a wipe ended nothing, the side could buy its squads back.
+ * A vehicle on the field or on its way counts as a drop (`drops`; 2026-12-22): its side fights on.
  */
 export const wipedOf = (up: readonly number[], drops: readonly { team: number }[]): number[] =>
   [0, 1].filter(team => up[team] === 0 && !drops.some(d => d.team === team));

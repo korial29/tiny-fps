@@ -15,6 +15,8 @@ export interface Seen {
   y: number;
   z: number;
   down: number;
+  /** A plane's pilot (the user, 2026-12-22): he lifts the fog this far round him across the ground, whatever stands there. */
+  over?: number;
 }
 
 /** The chest: what a look aims at, a metre over the feet. */
@@ -40,6 +42,9 @@ export const seenBy = (
   for (const e of theirs) {
     const chest: Vec3 = [e.x, e.y + CHEST, e.z];
     const by = (o: Seen) => {
+      if (o.over) {
+        return Math.hypot(e.x - o.x, e.z - o.z) <= o.over;
+      }
       const d = Math.hypot(e.x - o.x, e.y - o.y, e.z - o.z);
       return d <= FOG_R || (d <= SIGHT_R && !blocked(w, [o.x, o.y + EYE_UP, o.z], chest));
     };

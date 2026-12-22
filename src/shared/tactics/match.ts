@@ -21,6 +21,8 @@ import { createTactics } from './tactics';
 import { tacticsHook } from './hook';
 import { tacticsView } from './view';
 import { warmFlights } from './dropship/seraph';
+import { BODIES } from './vehicles/data';
+import { stocked } from './vehicles/shop';
 
 /** The enemy's budget's raise when the player defends (`defend`): +30 %. */
 export const DEFEND_BONUS = 0.3;
@@ -123,12 +125,14 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   const side = o.side === undefined ? undefined : o.side === 1 ? 1 : 0;
   const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
   const { def, buildings, site } = tacticsDef(map, o.mapSeed, o.def, o.open);
+  // The vehicles' crews are bodies of the room too, where the map has motor pools (vehicles/).
+  const bodies = def.open?.pools ? BODIES : ALL;
   const room = new Room(
     {
       map,
       mode: 'ctf',
-      bots: ALL,
-      maxPlayers: ALL,
+      bots: bodies,
+      maxPlayers: bodies,
       botSkill: 4,
       scoreLimit: WIN_HOLD,
       timeLimit: MATCH_TIME,
@@ -138,7 +142,7 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   );
   // Seraphfall's space for the dropship's flights, built while the match loads, not at its first drop.
   warmFlights(room.world);
-  const player = shopOf(o.player);
+  const player = stocked(shopOf(o.player), def);
   const tactics = createTactics(room, map, seed, {
     mine: player,
     foe: shopOf(

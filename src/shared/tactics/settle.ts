@@ -9,6 +9,7 @@ import { COVER_MOVED, POINT_R } from './data';
 import type { Point } from './points';
 import { centreOf } from './squads';
 import type { Squad } from './squads';
+import { isCrew } from './vehicles/fleet';
 
 export const createSettle = (o: {
   room: Room;
@@ -23,7 +24,8 @@ export const createSettle = (o: {
   const threatTo = (team: number, at: Vec3): Vec3 => {
     let best: { at: Vec3; d: number } | undefined;
     for (const p of room.players()) {
-      if (p.info.team !== team && !p.state.down) {
+      // A plane overhead is no way to hide from: the fighters and the jeeps alone.
+      if (p.info.team !== team && !p.state.down && !(isCrew(p.info.id) && p.state.y > at[1] + 10)) {
         const d = Math.hypot(p.state.x - at[0], p.state.z - at[2]);
         if (!best || d < best.d) {
           best = { at: [p.state.x, p.state.y, p.state.z], d };

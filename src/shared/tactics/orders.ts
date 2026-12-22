@@ -11,6 +11,7 @@ import { landingAt } from './points';
 import type { Point } from './points';
 import { landingOf } from './reinforce';
 import { centreOf } from './squads';
+import type { Seat, SeatOrder } from './seats';
 import type { Command, Squad } from './squads';
 
 export const createOrders = (o: {
@@ -90,4 +91,50 @@ export const createOrders = (o: {
   };
 
   return { landing, move, formation, hold, stop, cover, retreat, attack, stance };
+};
+
+/** The orders of the two seats over their squads, as the room receives them. */
+export const createSeatOrders = (o: {
+  orders: ReturnType<typeof createOrders>;
+  seats: () => readonly Seat[];
+  squads: () => readonly Squad[];
+  byId: () => ReadonlyMap<number, { info: { team: number } }>;
+  sees: (team: number, id: number) => boolean;
+  alive: (id: number) => PlayerState | undefined;
+  buy: (sq: Squad, pad?: boolean) => boolean;
+}) => {
+  const { move, formation, hold, stop, cover, retreat, attack, stance } = o.orders;
+  /**
+   * Seat `seat`'s order `c` to its squad `n` (Squad.n), as a room receives it: refused (false) for
+   * a squad of another side, a seat the AI plays, or an attack on a fighter of its own side or in
+   * its fog. Whether it was given (a buy: bought).
+   */
+  return (seat: number, n: number, c: SeatOrder): boolean => {
+    const sq = o.squads().find(q => q.team === seat && q.n === n);
+    if (!sq || o.seats()[seat]?.kind !== 'human') {
+      return false;
+    }
+    switch (c.kind) {
+      case 'move':
+        move(sq, c.at, c.facing);
+        return true;
+      case 'attack':
+        if (o.byId().get(c.foe)?.info.team === seat || !o.sees(seat, c.foe) || !o.alive(c.foe)) {
+          return false;
+        }
+        attack(sq, c.foe);
+        return true;
+      case 'buy':
+        return o.buy(sq, c.pad ?? false);
+      case 'formation':
+        formation(sq, c.to);
+        return true;
+      case 'stance':
+        stance(sq, c.aggressive);
+        return true;
+      default:
+        ({ hold, stop, cover, retreat })[c.kind](sq);
+        return true;
+    }
+  };
 };

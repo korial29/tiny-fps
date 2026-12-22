@@ -1,0 +1,85 @@
+// The tactics layer's one door to the vehicles (the user, 2026-12-22): the fleet and the AI
+// commander's use of it on a map with motor pools, nothing on any other, and what the squads need of
+// them. tactics.ts hands its state in, as to the drops. No DOM.
+import { ashore, navOf } from '../../nav';
+import type { Vec3 } from '../../nav';
+import type { PlayerState } from '../../types';
+import { reserveOf } from '../force';
+import { holds } from '../reinforce';
+import type { Result } from '../result';
+import type { Seat } from '../seats';
+import { centreOf } from '../squads';
+import type { Squad } from '../squads';
+import { createPilots } from './ai';
+import { FAR_OFF, PLANE, PLANE_FOG, PLATING, REACH } from './data';
+import { createFleet, isCrew } from './fleet';
+import type { VehicleOrder } from './types';
+
+type Deps = Omit<Parameters<typeof createFleet>[0], 'generator'> &
+  Omit<Parameters<typeof createPilots>[0], 'fleet' | 'reserve'> & {
+    seats: () => readonly Seat[];
+  };
+
+export const createGarage = (o: Deps) => {
+  const { room, alive } = o;
+  const fleet = room.world.def.open?.pools
+    ? createFleet({ ...o, generator: team => holds(o.points(), team, 'generator') })
+    : undefined;
+  const pilots =
+    fleet && createPilots({ ...o, fleet, reserve: team => reserveOf(o.shops()[team].kinds) });
+  if (fleet) {
+    room.slots = true;
+    room.plating = PLATING;
+    room.fresh();
+  }
+  /** The fleet at human seat `seat`: the AI's takes no order. */
+  const at = (seat: number) => (o.seats()[seat]?.kind === 'human' ? fleet : undefined);
+
+  return {
+    fleet,
+    pilots,
+    /** Whether body `id` flies a plane, and how far round it he lifts the fog (fog.ts Seen.over). */
+    over: (id: number): { over?: number } =>
+      fleet?.of(id)?.kind === PLANE ? { over: PLANE_FOG } : {},
+    /** The sides with a vehicle on the field or on its way (points.ts wipedOf()). */
+    living: (): readonly { team: number }[] => fleet?.living() ?? [],
+    /**
+     * A squad sent after a vehicle (its driver the foe): to the ground under it while it is past
+     * FAR_OFF, else it stands where it is and shoots.
+     */
+    chase(sq: Squad): void {
+      const c = sq.command;
+      const prey = c.kind === 'attack' ? fleet?.of(c.foe) : undefined;
+      const r: PlayerState | undefined = c.kind === 'attack' && prey ? alive(c.foe) : undefined;
+      const middle = r && centreOf(sq, alive);
+      if (c.kind !== 'attack' || !prey || !r || !middle) {
+        return;
+      }
+      const d = Math.hypot(r.x - middle[0], r.z - middle[2]);
+      const k = d > FAR_OFF[prey.kind] ? 1 - REACH[prey.kind] / d : 0;
+      const v: Vec3 = [
+        middle[0] + (r.x - middle[0]) * k,
+        middle[1],
+        middle[2] + (r.z - middle[2]) * k,
+      ];
+      c.at = ashore(navOf(room.world), room.world, v) ?? middle;
+    },
+    /** Seat `seat`'s order to its vehicle `slot`: whether it was given (fleet.order()). */
+    order: (seat: number, slot: number, c: VehicleOrder): boolean =>
+      !!at(seat)?.order(seat, slot, c),
+    /** Seat `seat` buys a vehicle of `kind` from its bank: whether it was bought. */
+    buy: (seat: number, kind: number): boolean => !!at(seat)?.buy(seat, kind),
+    /** Each side's vehicles over the match, for its account: bought, lost, their crews' kills. */
+    account(): Result['vehicles'] {
+      if (!fleet) {
+        return undefined;
+      }
+      const tally = room.ctf.tally().filter(q => isCrew(q.id));
+      return [0, 1].map(t => ({
+        bought: fleet.bought()[t],
+        lost: fleet.lost()[t],
+        kills: tally.reduce((n, q) => n + (o.byId().get(q.id)?.info.team === t ? q.frags : 0), 0),
+      }));
+    },
+  };
+};

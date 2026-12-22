@@ -6,12 +6,14 @@
 import { SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { encodeTactics } from '../protocol/tactics';
 import type { OrderKind, TacticsFrame } from '../protocol/tactics';
+import type { TacticsVehicle } from '../protocol/vehicles';
 import type { Room } from '../room';
 import type { TeamView } from '../room/view';
 import { FORMATIONS } from './formation';
 import { FRAME_EVERY } from './data';
 import type { Command } from './squads';
 import type { Tactics } from './tactics';
+import { isCrew } from './vehicles/fleet';
 
 /** Snapshot ticks between two frames: a frame goes with a snapshot. */
 const EVERY = Math.max(SNAP_EVERY, Math.round((FRAME_EVERY * TICK_HZ) / SNAP_EVERY) * SNAP_EVERY);
@@ -33,8 +35,34 @@ export const seenOf = (room: Room, t: Tactics, team: number): number[] =>
     .filter(p => p.info.team !== team && t.sees(team, p.state.id))
     .map(p => p.state.id);
 
-/** Team `team`'s MSG_TACTICS frame as the match stands. */
-export const frameOf = (room: Room, t: Tactics, team: number): TacticsFrame => ({
+/** The vehicles `team` knows of: its own, those bought, and the enemy's it sees, without their orders. */
+const vehiclesOf = (t: Tactics, team: number): TacticsVehicle[] => {
+  const f = t.fleet;
+  return (f?.list() ?? [])
+    .filter(v => (v.team === team ? v.state !== 'none' : v.state === 'up' && f!.seen(team, v)))
+    .map(v => {
+      const r = f!.rover(v);
+      const { kind, at, foe } = v.command;
+      const mine = v.team === team;
+      return {
+        team: v.team,
+        slot: v.slot,
+        kind: v.kind,
+        state: v.state,
+        hp: v.state === 'up' ? (r.hp ?? 0) : 0,
+        missiles: v.state === 'up' ? (r.nades ?? 0) : 0,
+        ...(mine ? { order: kind } : {}),
+        left: f!.left(v),
+        rover: v.index,
+        driver: v.crew[0],
+        ...(mine && foe !== undefined ? { foe } : {}),
+        at: [...((mine && at) || [r.x, r.y, r.z])] as [number, number, number],
+      };
+    });
+};
+
+/** The frame without its vehicles. */
+const bare = (room: Room, t: Tactics, team: number): TacticsFrame => ({
   points: t.points().map(p => ({ owner: p.owner, bar: p.bar })),
   squads: t
     .squads()
@@ -71,6 +99,12 @@ export const frameOf = (room: Room, t: Tactics, team: number): TacticsFrame => (
   ),
 });
 
+/** Team `team`'s MSG_TACTICS frame as the match stands, its vehicles with it when there are any. */
+export const frameOf = (room: Room, t: Tactics, team: number): TacticsFrame => {
+  const vehicles = vehiclesOf(t, team);
+  return { ...bare(room, t, team), ...(vehicles.length ? { vehicles } : {}) };
+};
+
 /**
  * The room's view of match `t`: each team's snapshot carries the enemies it sees, and those down
  * (a fighter shot in sight falls rather than vanishes, and a body tells nothing of the enemy's
@@ -85,5 +119,8 @@ export const tacticsView = (room: Room, t: Tactics): TeamView => ({
         .filter(p => p.info.team !== team && p.state.down)
         .map(p => p.state.id),
     ]),
+  // The spare crews, and an enemy's vehicle in the fog: never sent (vehicles/fleet.ts).
+  absent: id => isCrew(id) && t.benched(id),
+  rovers: (team, rovers) => t.fleet?.shown(team, rovers) ?? [...rovers],
   frame: (team, tick) => (tick % EVERY ? undefined : encodeTactics(frameOf(room, t, team))),
 });

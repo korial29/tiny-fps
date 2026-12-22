@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { BODIES } from '../tactics/vehicles/data';
+import { decodeTactics, encodeTactics, parseTacticsText } from './tactics';
+import type { TacticsFrame } from './tactics';
+import { VEHICLE_BYTES } from './vehicles';
+import type { TacticsVehicle } from './vehicles';
+
+const frame: TacticsFrame = {
+  points: [{ owner: -1, bar: 0 }],
+  squads: [],
+  drops: [],
+  bank: 5,
+  seen: [],
+  held: [0, 0],
+  bought: [0, 0],
+  up: [4, 4],
+  of: [4, 4],
+};
+const jeep: TacticsVehicle = {
+  team: 1,
+  slot: 1,
+  kind: 0,
+  state: 'up',
+  hp: 7,
+  missiles: 0,
+  order: 'attack',
+  left: 0,
+  rover: 3,
+  driver: 39,
+  foe: 0,
+  at: [100.5, 12, 40.25],
+};
+const plane: TacticsVehicle = {
+  team: 0,
+  slot: 0,
+  kind: 1,
+  state: 'due',
+  hp: 0,
+  missiles: 0,
+  left: 12.5,
+  rover: 4,
+  driver: 32,
+  at: [1, 12, 2],
+};
+const text = (m: object) => parseTacticsText(JSON.stringify(m));
+
+describe('the vehicles in a tactics frame', () => {
+  it('come back as sent, after everything else', () => {
+    const buf = encodeTactics({ ...frame, vehicles: [jeep, plane] });
+    expect(buf.byteLength).toBe(encodeTactics(frame).byteLength + 1 + 2 * VEHICLE_BYTES);
+    expect(decodeTactics(buf)!.vehicles).toEqual([jeep, plane]);
+  });
+
+  it('leave a frame without any byte for byte as it was', () => {
+    expect(encodeTactics({ ...frame, vehicles: [] })).toEqual(encodeTactics(frame));
+    expect(decodeTactics(encodeTactics(frame))).not.toHaveProperty('vehicles');
+  });
+
+  it('are refused cut short, with a byte more, an unknown order or a count too high', () => {
+    const buf = encodeTactics({ ...frame, vehicles: [jeep] });
+    const base = encodeTactics(frame).byteLength;
+    const bad = (at: number, v: number) => {
+      const b = new Uint8Array(buf.slice(0));
+      b[at] = v;
+      return decodeTactics(b.buffer);
+    };
+    expect(decodeTactics(buf.slice(0, -1))).toBeNull();
+    expect(decodeTactics(new Uint8Array([...new Uint8Array(buf), 0]).buffer)).toBeNull();
+    expect(bad(base, 0)).toBeNull();
+    expect(bad(base, 5)).toBeNull();
+    expect(bad(base + 4, 6)).toBeNull();
+  });
+});
+
+describe('a commander’s vehicle messages', () => {
+  it('are read with what each order needs', () => {
+    const to = [1, 2, 3];
+    for (const m of [
+      { t: 'vehicle', slots: [0], kind: 'move', to },
+      { t: 'vehicle', slots: [1, 0], kind: 'patrol', to },
+      { t: 'vehicle', slots: [0], kind: 'attack', foe: BODIES - 1 },
+      { t: 'vehicle', slots: [0], kind: 'retreat' },
+      { t: 'garage', kind: 1 },
+      { t: 'ready', force: [0], vehicles: [0, 1] },
+    ]) {
+      expect(text(m)).toEqual(m);
+    }
+  });
+
+  it.each([
+    { t: 'vehicle', slots: [], kind: 'hold' },
+    { t: 'vehicle', slots: [0, 0], kind: 'hold' },
+    { t: 'vehicle', slots: [2], kind: 'hold' },
+    { t: 'vehicle', slots: 0, kind: 'hold' },
+    { t: 'vehicle', slots: [0], kind: 'fly' },
+    { t: 'vehicle', slots: [0], kind: 'move' },
+    { t: 'vehicle', slots: [0], kind: 'patrol', to: [1, 2] },
+    { t: 'vehicle', slots: [0], kind: 'move', to: [1e9, 0, 0] },
+    { t: 'vehicle', slots: [0], kind: 'attack' },
+    { t: 'vehicle', slots: [0], kind: 'attack', foe: BODIES },
+    { t: 'vehicle', slots: [0], kind: 'hold', foe: 1 },
+    { t: 'garage', kind: -1 },
+    { t: 'garage' },
+    { t: 'ready', force: [0], vehicles: [0, 0, 0] },
+    { t: 'ready', force: [0], vehicles: 1 },
+  ])('refuses %j', m => {
+    expect(text(m)).toBeNull();
+  });
+});

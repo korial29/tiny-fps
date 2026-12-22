@@ -33,6 +33,8 @@ export type SeatPlan =
       hero?: number;
       /** His requisition: DEFAULT_FORCE when unset. */
       force?: Force;
+      /** The vehicles he requisitions beside it, by kind (vehicles/data.ts VEHICLE_KINDS): none when unset. */
+      vehicles?: readonly number[];
     }
   | { kind: 'ai' };
 

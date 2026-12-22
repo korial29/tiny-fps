@@ -26,6 +26,8 @@ export interface Result {
   }[];
   /** The reinforcements each side bought. */
   bought: number[];
+  /** Each side's vehicles, where the map has any: bought, lost, and their crews' kills. */
+  vehicles?: { bought: number; lost: number; kills: number }[];
 }
 
 /**
@@ -43,6 +45,7 @@ export const resultOf = (o: {
   up: (id: number) => boolean;
   frags: ReadonlyMap<number, number>;
   bought: readonly number[];
+  vehicles?: Result['vehicles'];
 }): Result => ({
   winner: o.winner >= 0 ? o.winner : o.byTime,
   reason: o.wiped ? 'wipe' : o.winner < 0 ? 'time' : 'points',
@@ -57,6 +60,7 @@ export const resultOf = (o: {
     kills: sq.ids.reduce((k, id) => k + (o.frags.get(id) ?? 0), 0),
   })),
   bought: [...o.bought],
+  ...(o.vehicles ? { vehicles: o.vehicles } : {}),
 });
 
 /** What a page that mounts the tactics is told at the match's end (mount.ts on('end')). */

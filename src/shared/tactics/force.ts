@@ -3,6 +3,7 @@
 // (force.test.ts); requisition.ts draws the screen on it.
 import { BUDGET, ENEMY_FORCES, MAX_SQUADS, REBUY_SHARE, SMALL_FORCES, SQUAD_TYPES } from './data';
 import type { Kinds } from './data';
+import type { VehicleKind } from './vehicles/data';
 
 /** A force: the kind (index into its side's Kinds, SQUAD_TYPES by default) of each of its squads, in order. */
 export type Force = readonly number[];
@@ -11,6 +12,8 @@ export type Force = readonly number[];
 export interface Shop {
   budget: number;
   kinds: Kinds;
+  /** The vehicles it may buy too (vehicles/shop.ts stocked()): none on a map without motor pools. */
+  vehicles?: readonly VehicleKind[];
 }
 /** The demo's: BUDGET points over SQUAD_TYPES, each side's. */
 export const SHOP: Shop = { budget: BUDGET, kinds: SQUAD_TYPES };

@@ -105,8 +105,8 @@ export interface Setting {
 
 /**
  * A side's motor pool, near its landing zone: where its jeeps and its planes park, level, facing the
- * enemy. Room kept for the vehicles to come (the user, 2026-12-22): nothing stands there yet, and
- * they are not the map's rovers and ships (WorldDef.rovers, WorldDef.ships).
+ * enemy (the user, 2026-12-22). The tactics' definition alone makes them its rovers' and ships' places
+ * (tactics/buildings/site/brushes.ts tacticsFor()), empty until a side buys one (tactics/vehicles/).
  */
 export interface MotorPool {
   cars: [Spawn, Spawn];

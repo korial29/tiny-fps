@@ -5,14 +5,16 @@
 // callbacks (room/view.ts TacticsHook). No DOM.
 import { parseTacticsText } from '../protocol/tactics';
 import type { TacticsText } from '../protocol/tactics';
+import type { VehicleText } from '../protocol/vehicles';
 import type { Room } from '../room';
 import type { TacticsHook } from '../room/view';
 import { DEFAULT_FORCE } from './data';
-import { valid } from './force';
 import type { Force } from './force';
 import { FORMATIONS } from './formation';
 import type { SeatOrder, SeatPlan } from './seats';
 import type { Tactics } from './tactics';
+import { validWith } from './vehicles/shop';
+import type { VehicleOrder } from './vehicles/types';
 
 /** The `arg` of a buy order that lands it on the landing pad (Shift with R). */
 export const PAD = 'pad';
@@ -47,6 +49,23 @@ export const orderText = (n: number, o: SeatOrder): Order => {
   }
 };
 
+/** The message of vehicle order `o` to vehicle `slot`, as a commander's page sends it. */
+export const vehicleText = (slot: number, o: VehicleOrder): VehicleText => ({
+  t: 'vehicle',
+  slots: [slot],
+  kind: o.kind,
+  ...('at' in o ? { to: o.at } : {}),
+  ...('foe' in o ? { foe: o.foe } : {}),
+});
+
+/** The vehicle order a message gives (vehicleText()'s back; the parser has checked what each kind needs). */
+const vehicleOrder = (m: Extract<VehicleText, { t: 'vehicle' }>): VehicleOrder =>
+  m.kind === 'move' || m.kind === 'patrol'
+    ? { kind: m.kind, at: m.to! }
+    : m.kind === 'attack'
+      ? { kind: 'attack', foe: m.foe! }
+      : { kind: m.kind };
+
 /** The seat order an order message gives each of its squads (orderText()'s back). */
 const seatOrder = (m: Order): SeatOrder => {
   switch (m.kind) {
@@ -79,6 +98,8 @@ const seatOrder = (m: Order): SeatOrder => {
 export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}) => {
   /** Each human seat's force once its commander is ready, by team; cleared at each start. */
   let forces: (Force | undefined)[] = [];
+  /** The vehicles requisitioned with it, by team. */
+  let vehicles: (readonly number[] | undefined)[] = [];
   /** When the requisition's wait runs out (Date.now(), a server's seats: countdown()), while held. */
   let due: number | undefined;
 
@@ -95,20 +116,25 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
     const plans = seats.map((s, k): SeatPlan =>
       s.kind === 'ai'
         ? { kind: 'ai' }
-        : { kind: 'human', ...(s.hero === undefined ? {} : { hero: s.hero }), force: forces[k] },
+        : {
+            kind: 'human',
+            ...(s.hero === undefined ? {} : { hero: s.hero }),
+            force: forces[k],
+            vehicles: vehicles[k] ?? [],
+          },
     ) as [SeatPlan, SeatPlan];
-    forces = [];
+    [forces, vehicles] = [[], []];
     due = undefined;
     t.setupSeats(plans, t.team());
     start();
     return true;
   };
 
-  const ready = (seat: number, force: Force) => {
-    if (!room.held || !valid(force, t.shops()[seat])) {
+  const ready = (seat: number, force: Force, cars: readonly number[] = []) => {
+    if (!room.held || !validWith(force, cars, t.shops()[seat])) {
       return;
     }
-    forces[seat] = force;
+    [forces[seat], vehicles[seat]] = [force, cars];
     settle();
   };
 
@@ -134,7 +160,15 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
         t.recruit(seat, m.kind, m.pad, m.cancel);
         return;
       case 'ready':
-        ready(seat, m.force);
+        ready(seat, m.force, m.vehicles);
+        return;
+      case 'vehicle':
+        for (const slot of m.slots) {
+          t.vehicleOrder(seat, slot, vehicleOrder(m));
+        }
+        return;
+      case 'garage':
+        t.buyVehicle(seat, m.kind);
         return;
       case 'possess':
         // His own body alone, and never into a hero who is not up (takeover.ts).
@@ -181,6 +215,7 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
      */
     unready(seat: number): boolean {
       forces[seat] = undefined;
+      vehicles[seat] = undefined;
       return settle();
     },
     /** The requisition's wait, `seconds` from now: the roster tells it each commander (wait()). */

@@ -39,7 +39,13 @@ export const tacticsFor = (map: string, def: WorldDef): WorldDef => {
   if (def.open && !def.of) {
     let open = placed.get(def);
     if (!open) {
-      open = withSite(def, def.open.site);
+      // Its motor pools' spots are the vehicles' (tactics/vehicles/): a slot each, red's first.
+      const [red, blue] = def.open.pools;
+      open = {
+        ...withSite(def, def.open.site),
+        rovers: [...red.cars, ...blue.cars],
+        ships: [...red.planes, ...blue.planes],
+      };
       sites.set(open, def.open.site);
       placed.set(def, open);
     }

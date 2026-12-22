@@ -12,6 +12,8 @@ import { decodeSnapshot } from './protocol/decode';
 import { Room } from './room';
 import { FLAG } from './types';
 import type { Conn, PlayerInfo, PlayerState } from './types';
+import type { Player } from './room/shared';
+import { landingLines, landingStats } from '../../test/landing-stats';
 
 const MATCHES = Number(process.env.BOTMATCH ?? 0);
 const MAP = process.env.BOTMATCH_MAP ?? 'highline';
@@ -104,7 +106,15 @@ interface Round {
  * One match of 8 bots, 4 a side, at a skill drawn from the match's number: a person joins red so
  * the bots come, and lies down for the whole match (a lying player touches no flag, nobody shoots him).
  */
-const play = (n: number): { tally: Tally; ends: Round[]; idlers: string[] } => {
+const play = (
+  n: number,
+): {
+  tally: Tally;
+  ends: Round[];
+  idlers: string[];
+  /** The landing's rounds and its stuck bots (test/landing-stats.ts); none in another mode. */
+  landing?: ReturnType<NonNullable<ReturnType<typeof landingStats>>['report']>;
+} => {
   // The Dictator's fight: red's four bots beside the bench's lying person (Room.allies()).
   const room = new Room({
     bots: BOSS ? 11 : 9,
@@ -190,6 +200,7 @@ const play = (n: number): { tally: Tally; ends: Round[]; idlers: string[] } => {
     idle: 0,
   };
   const idlers: string[] = [];
+  const landing = landingStats(room);
   // The landing's rounds counted so far in this match (a new match starts again at 0).
   let counted = 0;
   const seen = new Map<
@@ -217,6 +228,7 @@ const play = (n: number): { tally: Tally; ends: Round[]; idlers: string[] } => {
   for (let k = 0; k < 60 * 60 * MINUTES + start; k++) {
     me.state.down = 999;
     room.tick();
+    landing?.tick();
     if (k < start) {
       continue;
     }
@@ -297,6 +309,7 @@ const play = (n: number): { tally: Tally; ends: Round[]; idlers: string[] } => {
         !a.guns.some(g => g.by === p.info.id)
       ) {
         t.stuck++;
+        landing?.stuck(p as Player);
       }
       // The Dictator stands seated on his throne and in his bunker.
       const seated = throne?.boss === p.info.id && throne?.phase !== PHASE.SABER;
@@ -361,7 +374,7 @@ const play = (n: number): { tally: Tally; ends: Round[]; idlers: string[] } => {
   // Escort's score is the VIP's progress, then his downs.
   t.progress =
     MODE === 'escort' && ends.length ? ends.reduce((a, e) => a + e.score[0], 0) / ends.length : 0;
-  return { tally: t, ends, idlers };
+  return { tally: t, ends, idlers, ...(landing ? { landing: landing.report() } : {}) };
 };
 
 describe.skipIf(!MATCHES)('bot matches', () => {
@@ -386,8 +399,13 @@ describe.skipIf(!MATCHES)('bot matches', () => {
         all,
         rounds: played.map(p => p.ends),
         idlers: played.map(p => p.idlers),
+        ...(played[0].landing ? { landing: played.map(p => p.landing) } : {}),
       }),
     );
+    const lines = played.flatMap((p, n) => (p.landing ? landingLines(n, p.landing) : []));
+    if (lines.length) {
+      process.stdout.write(`${lines.join('\n')}\n`);
+    }
     expect(all).toHaveLength(MATCHES);
   }, 3_600_000);
 });

@@ -21,8 +21,8 @@ export const SPOIL = {
   dry: [0.47, 0.365, 0.245],
   /** The floors' trodden earth, `tread` m over the sand: damp mud, and dried. */
   tread: 0.025,
-  mud: [0.3, 0.22, 0.145],
-  trod: [0.55, 0.455, 0.335],
+  mud: [0.34, 0.255, 0.17],
+  trod: [0.68, 0.58, 0.45],
 };
 /** The clods and stones lying on the banks: one tried every `each` m each way, `empty` left out, `r` m across. */
 export const CLODS = { each: 1.1, empty: 0.45, r: [0.07, 0.2] };

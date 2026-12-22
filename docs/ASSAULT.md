@@ -341,6 +341,16 @@ relief, `parapet.ts` walls them.
 - **Walls are boxes.** The relief's nodes are 2 m apart: alone it makes a ditch anybody walks out of. The
   nodes of every square a floor touches are dug and boxes stand on the slope beyond. `surface()` is the ground
   before the trenches: the cliffs, the nests and the wire stand on it.
+- **Drawn** by `src/client/beachhead/trench/` (tuned numbers in its `data.ts`), modern, no stacked sandbags:
+  turned earth over the banks and the floors on a 0.5 m lattice cut at the floors' edge (`spoil.ts`), clods,
+  revetments that change every few metres (`revet.ts`: boards, corrugated sheets, cloth under mesh, gabion
+  cells), duckboards and timber fire steps (`boards.ts`).
+- **The rounds' equipment** is scenery: nobody uses or picks up any of it. Its large pieces are `GEAR` in
+  `src/shared/beachhead/gear.ts`, solid where they are drawn (`solid.test.ts`), and leave a way 2 m wide
+  between any two mouths of a round (`trenches.test.ts`). `trench/gear/` draws them and the small pieces on
+  the walls: mortar, its rounds and tubes; crates under a tarpaulin and pallets of shells; radio sets, mast,
+  dish, generator and jerrycans; a towed howitzer under a camouflage net; stretchers, chests and oxygen under
+  an awning, with no white box nor cross that would read as a health pack.
 - Moved off the trenches: the rocket launcher (112, 50.3), the flak shotgun (134, 75), a pack, two
   ammunition boxes.
 

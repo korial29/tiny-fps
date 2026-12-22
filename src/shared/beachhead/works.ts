@@ -1,6 +1,6 @@
 // The landing's works (docs/ASSAULT.md "The blockout", "The bunkers", "The summit"): the seawall,
-// the two casemates on their spurs, the trenches' walls (parapet.ts), the command post
-// on the plateau, the headlands closing the beach and the wall behind the rear. Each is a set of
+// the two casemates on their spurs, the trenches' walls (parapet.ts)
+// and their rounds' equipment (gear.ts), the command post on the plateau, the headlands closing the beach and the wall behind the rear. Each is a set of
 // ghost boxes a body meets; the scenery (client/beachhead/) draws them round (the user, 2026-12-19:
 // no cubes or boxes on this map). No Math.sin nor Math.cos: host and clients build the same boxes.
 // No DOM, no Node API.
@@ -13,6 +13,7 @@ import { CLIFFS } from './climb';
 import { BAG, bagBoxes } from './cover';
 import { BUNKERS, CASEMATE, FRAME, POST, SEAWALL } from './frame';
 import { HEAD_WALLS } from './heads';
+import { GEAR_BOXES } from './gear';
 import { PARAPETS } from './parapet';
 import { SCREE } from './scree';
 import { FLOORS, gy, LIP } from './ground';
@@ -221,6 +222,7 @@ export const WORKS: Brush[] = [
   ...SCREE,
   ...CASEMATES,
   ...PARAPETS,
+  ...GEAR_BOXES,
   ...TOWER,
   ...RING,
   ...BOUNDS,

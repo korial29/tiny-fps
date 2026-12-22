@@ -67,5 +67,16 @@ export default {
     trenchbay: free([125.3, 34.2, 41.6], [124.6, 33.7, 49], 85),
     // The mortar pit's round from its north entrance.
     round: free([135, 36.6, 27.6], [134.6, 35.4, 20], 85),
+    // Each round zone's equipment from one of its entrances, at a standing man's eye (1.6 m over the
+    // floor): the mortar pit from the west, the ammunition dump from the east, the radio post from the
+    // north, the field gun from the south, the aid post from the south.
+    roundmortar: free([131.4, 36.1, 21.2], [136, 35.2, 21.6], 80),
+    roundammo: free([151, 37, 31.4], [146.4, 36.1, 32.4], 85),
+    roundradio: free([131, 36.5, 86.4], [133.8, 35.8, 81], 80),
+    roundgun: free([137, 36.1, 96.6], [135.9, 35.7, 101.6], 85),
+    roundaid: free([149, 36.9, 87.2], [149.2, 36, 93], 85),
+    // The five from above: the south two and the north three.
+    roundsouth: free([137, 58, 27], [141, 35, 27.5], 50),
+    roundnorth: free([136, 62, 93], [140.5, 35, 93], 55),
   },
 };

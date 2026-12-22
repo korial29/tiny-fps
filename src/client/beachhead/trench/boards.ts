@@ -48,6 +48,8 @@ const panel = (o: number[], a: P, b: P, s: number) => {
       0.012,
       flat(rgb),
       0,
+      [0, 1, 0],
+      false,
     );
   }
 };

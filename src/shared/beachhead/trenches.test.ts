@@ -6,9 +6,11 @@ import { PLAYER_H } from '../constants/core';
 import { KITS } from '../kit';
 import { canStand } from '../physics/collision';
 import { KEY } from '../types';
+import { navOf, path } from '../nav';
 import { build, hidden } from '../world';
 import { offTrench } from './dig';
 import { MID, POST } from './frame';
+import { GEAR, GEAR_BOXES, gearBoxes } from './gear';
 import { gy, surface } from './ground';
 import { BEACHHEAD } from './level';
 import { COMMS, FRONT, RAMPS, ROUNDS, STEPS } from './trenches';
@@ -116,7 +118,12 @@ describe("the landing's trenches", () => {
   });
 
   it('joins the rear, both back doors, both nests, the rounds and the foot of the summit, walked in the trench', () => {
-    const hubs = ROUNDS.map(r => on(...r.at));
+    // A round's middle, or beside what stands there.
+    const hubs = ROUNDS.map(({ at: [x, z] }) =>
+      [...FLOOR.values()].reduce((a, b) =>
+        Math.hypot(b[0] - x, b[2] - z) < Math.hypot(a[0] - x, a[2] - z) ? b : a,
+      ),
+    );
     const bad: string[] = [];
     const ends = [...A.bunkers.map(b => b.door as V3), ...RAMPS.map(([, [x, z]]) => on(x, z))];
     for (const to of [...hubs.slice(1), ...ends]) {
@@ -188,6 +195,121 @@ describe("the landing's trenches", () => {
     expect(near).toBeGreaterThan(0);
     for (const [x, , z] of A.rear) {
       expect(offTrench(x, z), `${x} ${z}`).toBeGreaterThan(2.5);
+    }
+  });
+
+  /** Where the trenches and the ramps come into a round: the middle of each mouth. */
+  const mouths = ROUNDS.map(({ at: [cx, cz], r }) =>
+    [FRONT, ...COMMS, ...RAMPS]
+      .flatMap(l => l.slice(1).map((b, k): [number[], number[]] => [l[k], b]))
+      .flatMap(([a, b]) => {
+        const n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) * 20);
+        const far = Array.from({ length: n + 1 }, (_, i): [number, number] => [
+          a[0] + ((b[0] - a[0]) * i) / n,
+          a[1] + ((b[1] - a[1]) * i) / n,
+        ]);
+        return far.filter(
+          ([x, z], i) =>
+            i > 0 &&
+            Math.hypot(x - cx, z - cz) > r !==
+              Math.hypot(far[i - 1][0] - cx, far[i - 1][1] - cz) > r,
+        );
+      }),
+  );
+
+  it("keeps a way 2 m wide past a round's equipment between any two of its mouths", () => {
+    const EACH = 0.1;
+    /** Metres from (x, z) to the nearest of the equipment a man's height or less over the floor. */
+    const clear = (x: number, z: number) =>
+      Math.min(
+        ...GEAR_BOXES.filter(b => b.min[1] < gy(x, z) + PLAYER_H).map(({ min, max }) =>
+          Math.hypot(Math.max(min[0] - x, 0, x - max[0]), Math.max(min[2] - z, 0, z - max[2])),
+        ),
+      );
+    // The middle of a way 2 m wide: 1 m clear of the equipment and of the walls all round (their drawn line).
+    const wide = (x: number, z: number) =>
+      clear(x, z) > 0.99 &&
+      Array.from({ length: 16 }, (_, k) => (k * Math.PI) / 8).every(
+        a => offTrench(x + 0.97 * Math.cos(a), z + 0.97 * Math.sin(a)) === 0,
+      );
+    expect(mouths.map(m => m.length)).toEqual([3, 3, 3, 3, 3]);
+    ROUNDS.forEach(({ at: [cx, cz], r, kind }, k) => {
+      const key = (i: number, j: number) => i * 1000 + j;
+      const [first, ...rest] = mouths[k].map(([x, z]): [number, number] => [
+        Math.round((x - cx) / EACH),
+        Math.round((z - cz) / EACH),
+      ]);
+      const seen = new Set([key(...first)]);
+      const todo = [first];
+      for (const [i, j] of todo) {
+        for (const [a, b] of [
+          [i + 1, j],
+          [i - 1, j],
+          [i, j + 1],
+          [i, j - 1],
+        ]) {
+          const [x, z] = [cx + a * EACH, cz + b * EACH];
+          if (!seen.has(key(a, b)) && Math.hypot(a, b) * EACH < r + 0.5 && wide(x, z)) {
+            seen.add(key(a, b));
+            todo.push([a, b]);
+          }
+        }
+      }
+      for (const [i, j] of rest) {
+        const near = [-1, 0, 1].some(a => [-1, 0, 1].some(b => seen.has(key(i + a, j + b))));
+        expect(near, `${kind} ${mouths[k][0]} to ${cx + i * EACH} ${cz + j * EACH}`).toBe(true);
+      }
+    });
+  });
+
+  it('lets a bot through every round, on its graph and with the real physics, between any two mouths', () => {
+    const nav = navOf(world);
+    const bad: string[] = [];
+    for (const m of mouths) {
+      for (const a of m) {
+        for (const b of m) {
+          if (a === b) {
+            continue;
+          }
+          const way = path(nav, world, on(...a), on(...b));
+          const e = walk([on(...a), ...way.map(({ to }): V3 => [to[0], to[1], to[2]]), on(...b)]);
+          if (!way.length || e) {
+            bad.push(`${a} to ${b}: ${e || 'no way'}`);
+          }
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('stands every piece of the equipment in its round, off the packs, and lets nobody be put in one', () => {
+    const things = [
+      ...(BEACHHEAD.packs ?? []),
+      ...(BEACHHEAD.ammo ?? []),
+      ...(BEACHHEAD.cells ?? []),
+      ...(BEACHHEAD.vests ?? []),
+      ...BEACHHEAD.teams.flatMap(t => [t.flak, t.rocket].filter(p => !!p)),
+    ];
+    for (const [name, g] of Object.entries(GEAR)) {
+      const round = ROUNDS.find(({ at, r }) => Math.hypot(at[0] - g.at[0], at[1] - g.at[1]) < r);
+      expect(round, name).toBeDefined();
+      for (const { min, max } of gearBoxes(g)) {
+        for (const [x, z] of [
+          [min[0], min[2]],
+          [max[0], min[2]],
+          [min[0], max[2]],
+          [max[0], max[2]],
+        ]) {
+          expect(offTrench(x, z), `${name} ${x} ${z}`).toBeLessThan(0.05);
+        }
+        for (const [x, , z] of things) {
+          const d = Math.hypot(
+            Math.max(min[0] - x, 0, x - max[0]),
+            Math.max(min[2] - z, 0, z - max[2]),
+          );
+          expect(d, `${name} by ${x} ${z}`).toBeGreaterThan(1.2);
+        }
+      }
     }
   });
 });

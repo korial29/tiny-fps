@@ -12,7 +12,7 @@ import { walk } from '../line';
 import { flat } from '../paint';
 import { GABION } from '../data';
 import { REVET, SHEET, SOIL, TIMBER } from './data';
-import { bar, face, muddied, plank } from './kit';
+import { bar, face, muddied, plank, wire } from './kit';
 import type { Run } from './outline';
 import { spoilAt } from './field';
 
@@ -213,17 +213,17 @@ const cloth = (o: number[], p: Panel) => {
     });
     picket(o, p, Math.max(i * w, 0.04), 0.03, i);
     // The mesh's wires across it: three, tied to the pickets.
-    const wire = (a: [number, number], b: [number, number], side: Vec3) => {
-      const [q, r] = [a, b].map(c => along(at(...c), p.n, 0.012));
-      bar(o, q, r, side, 0.008, 0.005, flat(SHEET.mesh), 0, p.n, false);
+    const tie = (a: [number, number], b: [number, number], side: Vec3) => {
+      const [q, r] = [a, b].map(c => along(at(...c), p.n, 0.014));
+      wire(o, q, r, side, 0.008, p.n, flat(SHEET.mesh));
     };
     for (const b of [0.2, 0.4, 0.6, 0.8]) {
-      wire([0, b], [0.4, b], [0, 1, 0]);
-      wire([0.4, b], [1, b], [0, 1, 0]);
+      tie([0, b], [0.4, b], [0, 1, 0]);
+      tie([0.4, b], [1, b], [0, 1, 0]);
     }
     for (const a of [0.2, 0.4, 0.6, 0.8]) {
-      wire([a, 0], [a, 0.5], p.t);
-      wire([a, 0.5], [a, 1], p.t);
+      tie([a, 0], [a, 0.5], p.t);
+      tie([a, 0.5], [a, 1], p.t);
     }
   }
 };
@@ -278,5 +278,16 @@ const cells = (o: number[], ps: Panel[]) => {
     const course = high / 2;
     gabion(o, line, course, () => foot, 1200 + p.s);
     gabion(o, line, course + 0.04, () => foot + course, 1700 + p.s);
+    // The baskets' wire over the cloth, which the ring's thin cells go without.
+    const tie = (a: Vec3, b: Vec3, side: Vec3) => wire(o, a, b, side, 0.007, p.n, flat(SHEET.mesh));
+    const y = (v: number) => foot - p.foot[0] + v;
+    for (const v of [0.2, 0.45, 0.7, 1.2, 1.45, 1.7]) {
+      tie(on(p, 0.05, y(v), 0.068), on(p, p.l - 0.05, y(v), 0.068), [0, 1, 0]);
+    }
+    const n = Math.max(2, Math.round(p.l / 0.27));
+    for (let i = 1; i < n; i++) {
+      const u = (p.l * i) / n;
+      tie(on(p, u, y(-0.05), 0.066), on(p, u, y(high - 0.03), 0.066), p.t);
+    }
   });
 };

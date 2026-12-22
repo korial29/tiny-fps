@@ -115,3 +115,7 @@ export const muddied =
     const k = dark + (1 - dark) * t;
     return [rgb[0] * k, rgb[1] * k, -1, rgb[2] * k];
   };
+
+/** A wire `w` m wide from `a` to `b` seen from `n` alone: one flat strip, `side` across it. */
+export const wire = (o: number[], a: Vec3, b: Vec3, side: Vec3, w: number, n: Vec3, paint: Paint) =>
+  face(o, [along(a, side, -w), along(b, side, -w), along(b, side, w), along(a, side, w)], n, paint);

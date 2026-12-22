@@ -20,6 +20,16 @@ export default {
     // Its own eyes through the claw move on the yard's floor (pose-report's `claw`): the guard,
     // the left swipe and the right back to back from 0.5 s, and the return to the guard (1.5 s).
     swipeguard: { move: 'claw', cams: 'fplevel', frames: '90', warmup: '1' },
+    // Its charged swipes (pose-report's `clawcharge`, `clawhalf`, `clawrun`, `clawsprint`; 2026-12-22,
+    // xeno/swipe/charge/): in its own eyes, full with the left claws then the right; a tap, then half
+    // a charge right and left; full on the run. Then as others see it: the left's full charge, from
+    // ahead, its left and three quarters, standing, on the run and out of a sprint (foe8: 8 m off).
+    chargefp: { move: 'clawcharge', cams: 'fplevel', frames: '258', warmup: '1' },
+    chargehalffp: { move: 'clawhalf', cams: 'fplevel', frames: '192', warmup: '1' },
+    chargerunfp: { move: 'clawrun', cams: 'fplevel', frames: '216', warmup: '1' },
+    charge: { move: 'clawcharge', cams: 'front,side,threeq', frames: '140', warmup: '1' },
+    chargerun: { move: 'clawrun', cams: 'foe8,wallside', frames: '140', warmup: '1' },
+    chargesprint: { move: 'clawsprint', cams: 'foe8', frames: '140', warmup: '1' },
     // Its own eyes running (7 m/s), level: the guard's claws bobbing with the gait (1 s).
     fprun: { cams: 'fplevel', frames: '60', warmup: '30', speed: '7' },
   },

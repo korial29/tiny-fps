@@ -419,6 +419,12 @@ describe('--scene presets', () => {
       'fpidle',
       'fpguard',
       'swipeguard',
+      'chargefp',
+      'chargehalffp',
+      'chargerunfp',
+      'charge',
+      'chargerun',
+      'chargesprint',
       'fprun',
     ]);
     expect(TARGETS.marine.scenes.fp.set).toBe('ammo:30');

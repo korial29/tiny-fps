@@ -44,6 +44,21 @@ export const BRACKET = {
   bolts: [0.09, 0.2],
 };
 
+/**
+ * A nest's tripod in place of the sill and its bracket: the socket's hub `hub` round and `deep` under it, its
+ * three legs to pads `reach` out on the ground (GUN_UP under the pivot, sunk `sunk` for a slope), at
+ * `turns` radians from ahead, `leg` thick.
+ */
+export const STAND = {
+  hub: 0.07,
+  deep: 0.12,
+  reach: 0.55,
+  sunk: 0.05,
+  turns: [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3],
+  leg: 0.026,
+  pad: 0.06,
+};
+
 /** The yoke: a U of rounded section under the trunnions, its cheeks `cheek` apart either side, its bottom `low` under the pivot. */
 export const YOKE = { cheek: 0.175, low: -0.2, sec: [0.032, 0.024] as [number, number], pin: 0.03 };
 

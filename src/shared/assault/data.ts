@@ -98,7 +98,7 @@ export const ASSAULT_TIME = ROUNDS * ROUND + 2;
 /** No summit taken: the round's time on the wire (AssaultState.first) and in Assault.took. */
 export const NONE = -1;
 
-// The bunkers' laser machine guns (assault/gun.ts, issue #961): mounted by a player or a bot, never
+// The bunkers' and the nests' laser machine guns (assault/gun.ts, issue #961): mounted by a player or a bot, never
 // automatic, a 100° arc, about 4 s of fire before it overheats, about 3 s to cool (the user,
 // 2026-12-19). The figures are the main session's, on the user's delegation the same day.
 
@@ -122,10 +122,11 @@ export const GUN_BACK = 0.7;
  * Bolts a second while FIRE is held, and the health each takes from whom it hits. 2026-12-19
  * (the main session, on the user's delegation): 1, not the ticket's 9, which was written for a
  * 100-point health; HP_MAX is 8, so a held burst downs a bare runner in under a second, while the
- * bolts' travel and the arc leave a runner between cover a chance.
+ * bolts' travel and the arc leave a runner between cover a chance. 2 since 2026-12-22 (the user:
+ * "raise their damage"; the figure is the main session's): four hits down a bare runner.
  */
 export const GUN_RATE = 12;
-export const GUN_HP = 1;
+export const GUN_HP = 2;
 
 /** Metres from the pivot to the muzzles, along the aim, and a bolt's range. */
 export const GUN_MUZZLE = 1.1;

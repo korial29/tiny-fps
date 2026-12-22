@@ -261,7 +261,7 @@ export interface PlayerState {
   yaw: number;
   pitch: number;
   /**
-   * The landing's bunker gun he holds (its index in AssaultDef.bunkers), on the client's drawn copy
+   * The landing's gun he holds (its index in gunsOf(), assault/gun.ts), on the client's drawn copy
    * alone (client/assault/gun/rider.ts mounted()): never sent, never simulated.
    */
   gun?: number;
@@ -648,9 +648,11 @@ export interface AssaultState {
   t: number;
   /**
    * Each bunker of AssaultDef.bunkers: the ticks its zone was held by the attackers alone, and
-   * whether it fell; its gun's gunner (NOBODY: none), heat (0 to GUN_HEAT) and overheat (assault/gun.ts).
+   * whether it fell.
    */
-  bunkers: { held: number; fallen: boolean; gunner: number; heat: number; hot: boolean }[];
+  bunkers: { held: number; fallen: boolean }[];
+  /** Each gun, the bunkers' then the nests' (gunsOf()): its gunner (NOBODY: none), heat (0 to GUN_HEAT) and overheat. */
+  guns: { gunner: number; heat: number; hot: boolean }[];
   /** Each lane of AssaultDef.barges: when its barge set out, and when it and the one before back off. */
   lanes: LaneState[];
   /** The summit is locked: every bunker still holds. */

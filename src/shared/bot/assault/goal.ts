@@ -8,7 +8,7 @@
 import { inHold } from '../../assault';
 import { aboardAt, groundedAt } from '../../assault/barge';
 import { GUN_REACH } from '../../assault/data';
-import { arc, gunSpot, holderOf } from '../../assault/gun';
+import { arc, gunSpot, gunsOf, holderOf } from '../../assault/gun';
 import { wireAt } from '../../assault/wire';
 import { TICK_HZ } from '../../constants/core';
 import type { Vec3 } from '../../nav';
@@ -28,6 +28,7 @@ import {
   holdSpot,
   inArc,
   exitOf,
+  inNest,
   insideOf,
   landSquad,
   nextCover,
@@ -79,7 +80,7 @@ export class BotLand extends BotVip {
 
   private coverIn = 0;
 
-  /** The gun it goes to man or mans, by bunker; -1 for none. */
+  /** The gun it goes to man or mans, by its place in gunsOf(); -1 for none. */
   private gunPost = -1;
 
   /** Its target on the gun, the tick it came in sight, the tick it last saw a foe, the tick it got off. */
@@ -133,7 +134,7 @@ export class BotLand extends BotVip {
       return this.gunning(s, a, k);
     }
     // At the gun it goes to man: a press of USE, released between two.
-    const seat = this.gunPost >= 0 ? a.def.bunkers[this.gunPost]?.gun : undefined;
+    const seat = gunsOf(a.def)[this.gunPost]?.gun;
     if (this.why === 'gun' && seat && a.guns[this.gunPost].by === NOBODY && p.ground) {
       const g = gunSpot(seat);
       if (Math.hypot(p.x - g.x, p.y - g.y, p.z - g.z) < GUN_REACH - 0.2) {
@@ -146,7 +147,7 @@ export class BotLand extends BotVip {
 
   /** On gun `k`: the nearest enemy it sees in the arc, aimed at as fast as it turns, FIRE once on him. */
   private gunning(s: Sight, a: AssaultSight, k: number): Intent {
-    const seat = a.def.bunkers[k].gun;
+    const { gun: seat, of } = gunsOf(a.def)[k];
     const p = s.me.state;
     this.why = 'gun';
     this.gunPost = k;
@@ -162,7 +163,7 @@ export class BotLand extends BotVip {
     }
     // Its own side's gun once its bunker fell: an attacker with no one to shoot gets off.
     if (
-      holderOf(a.attack, a.fallen[k]) === a.attack &&
+      holderOf(a.attack, a.fallen[of]) === a.attack &&
       this.ticks - this.gunSeen > GUN_IDLE * TICK_HZ
     ) {
       this.gunOff = this.ticks;
@@ -245,8 +246,8 @@ export class BotLand extends BotVip {
   }
 
   /**
-   * The way to bunker `k`'s gun: its door first (BunkerDef.door), then, from the door or inside,
-   * straight to the gunner's place.
+   * The way to gun `k` (gunsOf()): its door first (BunkerDef.door, NestDef.door), then, from the door
+   * or past it (inside the bunker, on the way across the nest), straight to the gunner's place.
    */
   private gunWay(
     w: World,
@@ -254,10 +255,11 @@ export class BotLand extends BotVip {
     p: { x: number; y: number; z: number },
     k: number,
   ): Vec3 {
-    const b = a.def.bunkers[k];
+    const b = gunsOf(a.def)[k];
     const atDoor =
       flat(p.x, p.z, b.door[0], b.door[2]) < DOOR_AT && Math.abs(p.y - b.door[1]) < DOOR_Y;
-    this.indoors = atDoor || insideOf(w, a.def, [p.x, p.y, p.z]) === k;
+    const past = b.nest ? inNest(b, p) : insideOf(w, a.def, [p.x, p.y, p.z]) === k;
+    this.indoors = atDoor || past;
     return this.indoors ? gunAt(b.gun) : b.door;
   }
 
@@ -380,20 +382,21 @@ export class BotLand extends BotVip {
     return at;
   }
 
-  /** A standing bunker's gun fires across `p` (its heat rose within BURST_TICKS, not overheated). */
+  /** A gun of a standing bunker's fires across `p` (its heat rose within BURST_TICKS, not overheated). */
   private pinned(a: AssaultSight, p: { x: number; y: number; z: number }): boolean {
+    const places = gunsOf(a.def);
     return a.guns.some(
       (gun, k) =>
-        !a.fallen[k] &&
+        !a.fallen[places[k].of] &&
         gun.by !== NOBODY &&
         !gun.hot &&
         this.ticks - (this.fired[k] ?? -Infinity) < BURST_TICKS &&
-        inArc(a.def.bunkers[k].gun, [p.x, p.y + GUN_CHEST, p.z]),
+        inArc(places[k].gun, [p.x, p.y + GUN_CHEST, p.z]),
     );
   }
 
   /**
-   * The fallen bunker whose gun an attacker goes to man: free, its gunner's place within MOUNT_NEAR,
+   * The gun of a fallen bunker's an attacker goes to man: free, its gunner's place within MOUNT_NEAR,
    * an enemy in its arc, and GUN_REST past since it last got off one; -1 for none, and for a xeno.
    */
   private mountable(s: Sight, a: AssaultSight): number {
@@ -401,10 +404,10 @@ export class BotLand extends BotVip {
       return -1;
     }
     const p = s.me.state;
-    return a.def.bunkers.findIndex((b, k) => {
+    return gunsOf(a.def).findIndex((b, k) => {
       const g = gunSpot(b.gun);
       return (
-        a.fallen[k] &&
+        a.fallen[b.of] &&
         a.guns[k].by === NOBODY &&
         Math.hypot(p.x - g.x, p.y - g.y, p.z - g.z) < MOUNT_NEAR &&
         !!gunTarget(s.world, b.gun, s.me.team, s.others)

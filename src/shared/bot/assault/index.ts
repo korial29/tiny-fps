@@ -4,8 +4,8 @@
 // zone, the way off a marked shell and a gunner's target. Pure: the bot goes by them (goal.ts).
 import { inHold } from '../../assault';
 import { GUN_DOWN, GUN_PITCH, GUN_RANGE, GUN_YAW, WIRE_PAST } from '../../assault/data';
-import { gunSpot, holderOf } from '../../assault/gun';
-import type { GunHeat } from '../../assault/gun';
+import { gunSpot, gunsOf, holderOf } from '../../assault/gun';
+import type { GunHeat, GunPlace } from '../../assault/gun';
 import type { LaneState } from '../../assault/lanes';
 import type { Assault } from '../../assault/match';
 import { WARN_TICKS } from '../../assault/shells';
@@ -38,6 +38,7 @@ import {
   HOLD_UP,
   EXIT_PAST,
   INSIDE_R,
+  NEST_SIDE,
   RALLY_BACK,
   RALLY_FAN,
   SHELL_PAST,
@@ -52,7 +53,7 @@ export interface AssaultSight {
   attack: number;
   /** Each bunker fell this round. */
   fallen: readonly boolean[];
-  /** Each bunker's gun: its gunner and heat. */
+  /** Each gun of gunsOf(), the bunkers' then the nests': its gunner and heat. */
   guns: readonly GunHeat[];
   /** The marked spot of the shell announced (its warning on), on the ground; none otherwise. */
   shell?: Vec3;
@@ -87,9 +88,10 @@ export const standing = (a: AssaultSight): number[] => a.fallen.flatMap((f, k) =
 /**
  * A team's roles in the landing this tick, the same in every bot's head. Attackers ('attack'): each
  * its gully, the bots of the team in the order of their ids (down ones too) spread over the
- * gullies in turn. Defenders: each standing bunker's gun ('gunner') to the bot on it, else, when
- * no one of the team holds it, to the bot up that had it in `last`, else to the nearest bot up
- * that has no gun, never a xeno (it mans none); the others ('hold') split between the standing bunkers' zones in the
+ * gullies in turn. Defenders: each gun of a standing bunker ('gunner'), the bunkers' own then the
+ * nests', to the bot on it, else, when no one of the team holds it, to the bot up that had it in
+ * `last`, else to the nearest bot up that has no gun, never a xeno (it mans none). A nest takes a new
+ * gunner only while at least half of the bots up stay on foot. The others ('hold') split between the standing bunkers' zones in the
  * order of their ids while the summit is locked, then all hold the summit (post -1).
  */
 export const landSquad = (
@@ -114,7 +116,10 @@ export const landSquad = (
   const hands = up.filter(o => !o.xeno);
   const ids = new Set(players.filter(o => o.team === team).map(o => o.id));
   const held = new Set<number>();
-  for (const k of standing(a)) {
+  const places = gunsOf(a.def);
+  const open = places.flatMap((g, k) => (a.fallen[g.of] ? [] : [k]));
+  // Whoever sits at a gun first: none is called off it to another.
+  for (const k of open) {
     const by = a.guns[k].by;
     if (by !== NOBODY && ids.has(by) && holderOf(a.attack, false) === team) {
       held.add(by);
@@ -122,13 +127,17 @@ export const landSquad = (
         roles.set(by, 'gunner');
         posts.set(by, k);
       }
-      continue;
+    }
+  }
+  for (const k of open.filter(j => a.guns[j].by === NOBODY || !held.has(a.guns[j].by))) {
+    if (places[k].nest && 2 * (roles.size + 1) > up.length) {
+      break;
     }
     // The bot that had it keeps it while it is up: two at the same distance do not swap it.
     const kept = hands.find(
       o => last?.roles.get(o.id) === 'gunner' && last.posts?.get(o.id) === k && !roles.has(o.id),
     );
-    const at = gunAt(a.def.bunkers[k].gun);
+    const at = gunAt(places[k].gun);
     const near = (o: Seen) => Math.hypot(o.state.x - at[0], o.state.y - at[1], o.state.z - at[2]);
     const pick = kept
       ? { o: kept }
@@ -158,7 +167,7 @@ const covers = new WeakMap<World, Vec3[][]>();
 /**
  * The cover spots up gully `g`'s lane (AssaultDef.gullies), in the order of x: points of the mesh
  * from the shore to COVER_MIN short of the gully's point, within COVER_LANE of its z, at which a
- * body stands (canStand()) and a crouched eye (LOW_EYE) is hidden from every bunker's gun. Worked out once a world.
+ * body stands (canStand()) and a crouched eye (LOW_EYE) is hidden from every gun, the nests' too. Worked out once a world.
  */
 export const coverOf = (w: World, def: AssaultDef, g: number): Vec3[] => {
   let all = covers.get(w);
@@ -176,7 +185,7 @@ export const coverOf = (w: World, def: AssaultDef, g: number): Vec3[] => {
             i >= 0 &&
             flat(on[0], on[2], x, z) < 0.5 &&
             canStand({ x: on[0], y: on[1], z: on[2] }, w) &&
-            def.bunkers.every(({ gun }) => hidden(w, [gun[0], gun[1], gun[2]], eye))
+            gunsOf(def).every(({ gun }) => hidden(w, [gun[0], gun[1], gun[2]], eye))
           ) {
             out.push(on);
           }
@@ -233,6 +242,18 @@ export const insideOf = (w: World, def: AssaultDef, v: Vec3): number =>
       !hidden(w, [v[0], v[1] + WAIST, v[2]], [g[0], g[1] + WAIST, g[2]])
     );
   });
+
+/** Whether `p` stands on the straight walk from nest `g`'s door to its gunner's place, or NEST_SIDE off it at most. */
+export const inNest = (g: GunPlace, p: { x: number; y: number; z: number }): boolean => {
+  const to = gunAt(g.gun);
+  const [ax, az] = [to[0] - g.door[0], to[2] - g.door[2]];
+  const k = ((p.x - g.door[0]) * ax + (p.z - g.door[2]) * az) / (ax * ax + az * az || 1);
+  const u = Math.max(0, Math.min(1, k));
+  return (
+    Math.abs(p.y - to[1]) <= DOOR_Y &&
+    flat(p.x, p.z, g.door[0] + ax * u, g.door[2] + az * u) <= NEST_SIDE
+  );
+};
 
 /** How far along from bunker `b`'s gunner's place (0) to its door (1) the point `v` lies. */
 export const alongOf = (b: BunkerDef, v: Vec3): number => {

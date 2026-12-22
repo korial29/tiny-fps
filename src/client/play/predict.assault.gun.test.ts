@@ -4,13 +4,13 @@
 // them: both must agree exactly (float32). The arena with the landing's places (test/assault.ts).
 import { describe, expect, it } from 'vitest';
 import { GUN_DOWN, GUN_HEAT, GUN_PITCH, GUN_YAW } from '../../shared/assault/data';
-import { gunSpot } from '../../shared/assault/gun';
+import { gunSpot, gunsOf } from '../../shared/assault/gun';
 import { decodeSnapshot } from '../../shared/protocol/decode';
 import { encodeInput } from '../../shared/protocol/input';
 import { Room } from '../../shared/room';
 import { KEY, NOBODY } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { BEACHHEAD, LANDING } from '../../../test/assault';
+import { BEACHHEAD, LANDING, NESTED } from '../../../test/assault';
 import { join, peer } from '../../../test/room';
 import { STEP } from '../../../test/predict';
 import { createPredictor } from './predict';
@@ -44,10 +44,11 @@ const inputAt = (k: number) => {
 
 /**
  * The own player, blue, a defender put at the gun's place: he mounts, aims and fires through the
- * overheat, then leaves; his inputs `lag` ticks late.
+ * overheat, then leaves; his inputs `lag` ticks late. The gun is the `gun`th of `def` (gunsOf()).
  */
-const run = (lag = 4) => {
-  const room = new Room({ mode: 'assault', bots: 0 }, BEACHHEAD);
+const run = (lag = 4, def = BEACHHEAD, gun = 0) => {
+  const seat = gunsOf(def.assault!)[gun].gun;
+  const room = new Room({ mode: 'assault', bots: 0 }, def);
   join(room, 'red');
   const conn = peer();
   room.connect(conn);
@@ -55,7 +56,7 @@ const run = (lag = 4) => {
   const me = room['peers'].get(conn)!;
   room.tick();
   const a = room.ctf.assault!;
-  Object.assign(me.state, gunSpot(SEAT));
+  Object.assign(me.state, gunSpot(seat));
   const pred = createPredictor(room.world);
   pred.you(me.info.id, me.info.team);
   const sent: ArrayBuffer[] = [];
@@ -77,7 +78,7 @@ const run = (lag = 4) => {
     }
     room.tick();
     if (j >= 0 && j < END) {
-      const g = a.guns[0].by === me.info.id ? a.guns[0] : undefined;
+      const g = a.guns[gun].by === me.info.id ? a.guns[gun] : undefined;
       host.push({ ...pick(me.state), heat: g?.heat, hot: g?.hot });
     }
     for (; seen < conn.bins.length; seen++) {
@@ -87,7 +88,7 @@ const run = (lag = 4) => {
   const differ = host.flatMap((h, j) =>
     !predicted[j] || JSON.stringify(h) === JSON.stringify(predicted[j]) ? [] : [j],
   );
-  return { differ, host, predicted, team: me.info.team, gunner: a.guns[0].by };
+  return { differ, host, predicted, team: me.info.team, gunner: a.guns[gun].by };
 };
 
 describe('the own player predicted at a bunker’s gun', () => {
@@ -111,6 +112,14 @@ describe('the own player predicted at a bunker’s gun', () => {
     // Off with USE: the gun is free and his steps move him again.
     expect(gunner).toBe(NOBODY);
     expect(host.at(-1)!.x).not.toBe(at.x);
+  });
+
+  it('agrees at a nest’s gun as at a bunker’s', () => {
+    const { differ, host, predicted } = run(4, NESTED, 3);
+    expect(differ).toEqual([]);
+    expect(predicted.filter(p => p?.hot).length).toBeGreaterThan(0);
+    const at = gunSpot(NESTED.assault!.nests![1].gun);
+    expect(host[300]).toMatchObject({ x: at.x, y: at.y, z: at.z });
   });
 
   it('agrees with no lag and with a long one', () => {

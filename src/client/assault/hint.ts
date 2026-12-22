@@ -1,6 +1,6 @@
-// What E does at a bunker's gun (issue #961), as the room judges it (room/gun.ts mount()): man a
+// What E does at one of the landing's guns (issue #961), as the room judges it (room/gun.ts mount()): man a
 // free gun of his side within reach; leave the one he holds. The prompt beside the rovers'.
-import { holderOf, nearGun } from '../../shared/assault/gun';
+import { gunsOf, holderOf, nearGun } from '../../shared/assault/gun';
 import type { AssaultDef } from '../../shared/assault/types';
 import { NOBODY } from '../../shared/types';
 import type { AssaultState, PlayerState } from '../../shared/types';
@@ -23,11 +23,11 @@ export const gunAct = (
   a &&
   !me.down &&
   !xeno &&
-  def.bunkers.some(
-    (b, k) =>
-      a.bunkers[k]?.gunner === NOBODY &&
-      holderOf(a.attack, !!a.bunkers[k]?.fallen) === team &&
-      nearGun(b.gun, me),
+  gunsOf(def).some(
+    (g, k) =>
+      a.guns[k]?.gunner === NOBODY &&
+      holderOf(a.attack, !!a.bunkers[g.of]?.fallen) === team &&
+      nearGun(g.gun, me),
   )
     ? MAN_ACT
     : '';

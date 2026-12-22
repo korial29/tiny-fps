@@ -1,5 +1,5 @@
 import { EXEC } from '../../../shared/constants/health';
-import { arc } from '../../../shared/assault/gun';
+import { arc, gunsOf } from '../../../shared/assault/gun';
 import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
 import { kindOf } from '../../survival/crawler/kin';
@@ -31,7 +31,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   // At a bunker's gun the look stops at its arc, as the host holds the gun's, and the eye rides with
   // the cradle behind the shield's slot (assault/gun/rider.ts).
   const held = s.predictor.gunning();
-  const seat = held && s.world.def.assault?.bunkers[held.k]?.gun;
+  const seat = held && s.world.def.assault && gunsOf(s.world.def.assault)[held.k]?.gun;
   if (seat) {
     // By the clamp's own turn: the look's yaw is not wrapped (a wrap would flick the hands' sway).
     const [yaw, pitch] = arc(seat, ctl.yaw, ctl.pitch);

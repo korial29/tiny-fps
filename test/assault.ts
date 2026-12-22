@@ -51,3 +51,12 @@ export const WIRES: readonly WireRun[] = [
 
 /** The arena's landing with its wire. */
 export const WIRED: WorldDef = { ...BEACHHEAD, assault: { ...LANDING, wires: WIRES } };
+
+/** The arena's landing with an open nest beside each bunker, 12 m further out, its gun as the bunkers'. */
+export const NESTED: WorldDef = {
+  ...BEACHHEAD,
+  assault: {
+    ...LANDING,
+    nests: [-42, 42].map((z, of) => ({ of, gun: [20, 2.4, z, Math.PI / 2], door: [25, 1, z] })),
+  },
+};

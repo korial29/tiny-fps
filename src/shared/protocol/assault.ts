@@ -2,13 +2,13 @@
 // own. One byte, 0 for a room with no landing (every other mode), else bits 0-1 the round (1 or 2),
 // bit 2 the attacking team, bit 3 the summit locked, bits 4-7 the bunkers' count (15 at most); then,
 // with a landing, as u16: the round's ticks, the summit's ticks held, the first round's ticks to the
-// summit (0xffff: none); a byte, bits 0-2 the lanes' count; a byte, the first round's bunkers taken; the next shell announced (SHELL
+// summit (0xffff: none); a byte, bits 0-2 the lanes' count, bits 3-5 the guns'; a byte, the first round's bunkers taken; the next shell announced (SHELL
 // bytes: its hit's tick as a u16, 0xffff none, and its spot x, y, z in centimetres as i16, issue
 // #964); LANE bytes a lane (assault/lanes.ts): a u16, the tick its barge set out; two bytes, in
 // LANE_GRAIN ticks: from its grounding to its backing off, and from the last one's backing off to
-// its setting out, 0 for none; and BUNKER bytes a bunker: a u16,
-// bit 15 fallen, bits 0-14 its ticks held; its gun's gunner (u8, NOBODY: none); a u16, bit 15 its gun
-// overheated, bits 0-14 its heat (assault/gun.ts).
+// its setting out, 0 for none; BUNKER bytes a bunker: a u16, bit 15 fallen,
+// bits 0-14 its ticks held; and GUN bytes a gun, the bunkers' then the nests' (assault/gun.ts
+// gunsOf()): its gunner (u8, NOBODY: none); a u16, bit 15 overheated, bits 0-14 its heat.
 import { RUN_TICKS } from '../assault';
 import { NONE } from '../assault/data';
 import { LANE_GRAIN } from '../assault/lanes';
@@ -30,13 +30,21 @@ const LANE = 4;
 /** A spot's coordinate in centimetres, as an i16 holds it (±327 m). */
 const i16 = (m: number): number => Math.max(-0x8000, Math.min(0x7fff, Math.round(m * 100)));
 
-/** The bytes of a bunker: its ticks held and fallen bit, its gunner, its gun's heat and overheat. */
-const BUNKER = 5;
+/** The bytes of a bunker: its ticks held and fallen bit. */
+const BUNKER = 2;
+
+/** The bytes of a gun: its gunner, its heat and overheat. */
+const GUN = 3;
 
 /** The bytes of Snapshot.assault at a frame's tail. */
 export const assaultBytes = (a: AssaultState | undefined): number =>
   SNAP_ASSAULT +
-  (a ? BODY + LANE * Math.min(7, a.lanes.length) + BUNKER * Math.min(15, a.bunkers.length) : 0);
+  (a
+    ? BODY +
+      LANE * Math.min(7, a.lanes.length) +
+      BUNKER * Math.min(15, a.bunkers.length) +
+      GUN * Math.min(7, a.guns.length)
+    : 0);
 
 const u16 = (n: number): number => Math.max(0, Math.min(0xffff, Math.round(n)));
 
@@ -79,14 +87,18 @@ export const writeAssault = (v: DataView, o: number, a: AssaultState | undefined
   v.setInt16(o + 12, s ? i16(s.y) : 0);
   v.setInt16(o + 14, s ? i16(s.z) : 0);
   const lanes = a.lanes.slice(0, 7);
-  v.setUint8(o + BODY, lanes.length);
+  const guns = a.guns.slice(0, 7);
+  v.setUint8(o + BODY, lanes.length | (guns.length << 3));
   lanes.forEach((l, k) => writeLane(v, o + 1 + BODY + LANE * k, l));
   const from = o + 1 + BODY + LANE * lanes.length;
   bunkers.forEach((b, k) => {
     const at = from + BUNKER * k;
     v.setUint16(at, Math.min(0x7fff, b.held) | (b.fallen ? 0x8000 : 0));
-    v.setUint8(at + 2, b.gunner & 255);
-    v.setUint16(at + 3, Math.min(0x7fff, b.heat) | (b.hot ? 0x8000 : 0));
+  });
+  guns.forEach((g, k) => {
+    const at = from + BUNKER * bunkers.length + GUN * k;
+    v.setUint8(at, g.gunner & 255);
+    v.setUint16(at + 1, Math.min(0x7fff, g.heat) | (g.hot ? 0x8000 : 0));
   });
 };
 
@@ -109,9 +121,11 @@ export const readAssault = (
   if (!(b & 3) || o + SNAP_ASSAULT + BODY > v.byteLength) {
     return null;
   }
-  const lanes = v.getUint8(o + BODY) & 7;
+  const counts = v.getUint8(o + BODY);
+  const [lanes, guns] = [counts & 7, (counts >> 3) & 7];
   const from = o + 1 + BODY + LANE * lanes;
-  const bytes = from + BUNKER * n - o;
+  const armed = from + BUNKER * n;
+  const bytes = armed + GUN * guns - o;
   if (o + bytes > v.byteLength) {
     return null;
   }
@@ -132,12 +146,13 @@ export const readAssault = (
       attack: (b >> 2) & 1,
       t: v.getUint16(o + 1),
       bunkers: Array.from({ length: n }, (_, k) => {
-        const at = from + BUNKER * k;
-        const [w, h] = [v.getUint16(at), v.getUint16(at + 3)];
+        const w = v.getUint16(from + BUNKER * k);
+        return { held: w & 0x7fff, fallen: (w & 0x8000) !== 0 };
+      }),
+      guns: Array.from({ length: guns }, (_, k) => {
+        const h = v.getUint16(armed + GUN * k + 1);
         return {
-          held: w & 0x7fff,
-          fallen: (w & 0x8000) !== 0,
-          gunner: v.getUint8(at + 2),
+          gunner: v.getUint8(armed + GUN * k),
           heat: h & 0x7fff,
           hot: (h & 0x8000) !== 0,
         };

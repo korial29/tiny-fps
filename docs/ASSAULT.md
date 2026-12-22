@@ -241,13 +241,17 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   mounts a free gun of the bunker's holders: its defenders while it holds, its attackers once it
   fell. E again, going down or the gun changing sides gets him off; one gunner a gun. Mounted, the
   body stands at the gun, the look held ±50° round the seat's yaw and 25° up and 45° down, no other
-  weapon. FIRE streams vehicle bolts (`BOLT`, 120 m/s, 90 m) at 12 a second, 9 hp each. The heat is
+  weapon. FIRE streams vehicle bolts (`BOLT`, 120 m/s, 90 m) at 12 a second, 2 of the 8
+  health each (the user, 2026-12-22: "raise their damage"; 1 before): four hits down a bare runner. The heat is
   whole: a tick of fire adds 3, a tick without takes 4, so 4 s of fire reach 720 and overheat it,
   and 3 s cool it; overheated it does not fire until cold. A held gun's heat goes by its gunner's
   inputs, so the client predicts it (`shared/assault/gun.ts` man(), `room/gun.ts`); a free gun
-  cools by the room's ticks. The snapshot carries each bunker's gunner and heat
-  (`protocol/assault.ts`). The client draws a placeholder (`client/assault/`, a lazy chunk) until
-  the model of #963.
+  cools by the room's ticks. The snapshot carries each gun's gunner and heat, 3 bytes
+  (`protocol/assault.ts`).
+- Open nests (`AssaultDef.nests`, 0 to 4; the user, 2026-12-22: "add 2 machine guns"): a nest's gun
+  works exactly as a bunker's, and goes with the bunker `of`: its defenders' while that one holds,
+  the attackers' once it fell. `gunsOf()` is the one list of guns the rules, the wire, the bots and the
+  drawing go by, the bunkers' first. It is drawn on a tripod in place of the casemate's bracket.
 - A bunker falls when the attackers hold its zone (inside and round the bunker) alone for about
   15 s. It stays fallen for the round; its gun changes sides.
 
@@ -317,7 +321,8 @@ the roles once a tick (`landSquad()`):
   standing bunker's zone, and goes in by the door when its gun is manned. Once the summit
   unlocks, the attackers gather at one rally point a gully, then storm. An attacker within 6 m of
   a fallen bunker's gun may mount it, and leaves it after 4 s with no target.
-- **Defenders.** The nearest bot mans each standing bunker's gun. The one that had it keeps it,
+- **Defenders.** The nearest bot mans each standing bunker's gun, then its nest's while at least half
+  of the defending bots up stay on foot. The one that had it keeps it,
   so two bots at one distance do not swap. A gunner aims at the nearest enemy chest it sees in
   the arc, with its persona's reaction and shake. The others split between the standing
   bunkers' zones, then all hold the summit once it unlocks.

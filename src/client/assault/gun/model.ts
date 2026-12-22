@@ -1,9 +1,10 @@
 // The bunkers' laser machine gun (issue #963): the vertices of its parts in the gun's frame (data.ts),
 // built once per level of detail. The mount (a socket on two bolted plates, over the sill and down
-// the inner face) keeps the seat's yaw; the yoke turns with the aim's yaw; the cradle (the receiver,
+// the inner face; in a nest, the socket on a tripod instead) keeps the seat's yaw; the yoke turns with the aim's yaw; the cradle (the receiver,
 // the twin barrels in their finned jackets, the curved shield with its sight slot, the ring sight,
 // the spade grips and their trigger bar) with its yaw and pitch. The emitters at the muzzles and
 // the vents between the fins are lists apart, which glow with the heat (gunpost.ts).
+import { GUN_UP } from '../../../shared/assault/data';
 import { basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Lod } from '../../shape/cache';
@@ -34,6 +35,7 @@ import {
   SIGHT,
   SILL,
   SOCKET,
+  STAND,
   TRIGGER,
   YOKE,
 } from './data';
@@ -46,6 +48,7 @@ const ACROSS = basis(-Math.PI / 2, 0);
 
 export interface GunModel {
   mount: number[];
+  stand: number[];
   yoke: number[];
   cradle: number[];
   emitters: number[];
@@ -100,6 +103,34 @@ const mount = (o: number[], lod: Lod) => {
         bolt(o, [sx * bolts[0], SILL - bolts[0] - k * bolts[1] * 0.8, thick + 0.002], [0, 0, 1]);
       }
     }
+  }
+};
+
+/** The socket on a tripod, its feet on the ground: an open nest's. */
+const stand = (o: number[], lod: Lod) => {
+  const { hub, deep, reach, sunk, turns, leg, pad } = STAND;
+  const top = SILL + BRACKET.thick;
+  lathe(o, SOCKET, lod, [0, top, 0], METAL, -1, UPRIGHT, 1, lod);
+  const drum: [number, number][] = [
+    [0, 0],
+    [hub * 0.7, 0],
+    [hub, 0.02],
+    [hub, deep],
+    [0, deep],
+  ];
+  lathe(o, drum, lod, [0, top - deep, 0], DARK, -1, UPRIGHT);
+  for (const a of turns) {
+    const [x, z] = [Math.sin(a), -Math.cos(a)];
+    const foot: Vec3 = [x * reach, -GUN_UP - sunk, z * reach];
+    rod(o, small(lod), [x * hub * 0.6, top - deep / 2, z * hub * 0.6], foot, UP, leg, METAL);
+    const sole: [number, number][] = [
+      [0, 0],
+      [pad, 0],
+      [pad, sunk + 0.012],
+      [pad * 0.6, sunk + 0.03],
+      [0, sunk + 0.03],
+    ];
+    lathe(o, sole, small(lod), foot, DARK, -1, UPRIGHT);
   }
 };
 
@@ -419,8 +450,9 @@ const grips = (o: number[], lod: Lod) => {
 
 /** The gun's parts at level `lod` (2 near, 0 far). */
 export const gunModel = (lod: Lod = 2): GunModel => {
-  const m: GunModel = { mount: [], yoke: [], cradle: [], emitters: [], vents: [] };
+  const m: GunModel = { mount: [], stand: [], yoke: [], cradle: [], emitters: [], vents: [] };
   mount(m.mount, lod);
+  stand(m.stand, lod);
   yoke(m.yoke, lod);
   receiver(m.cradle, lod);
   for (const at of BARRELS) {

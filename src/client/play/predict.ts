@@ -20,7 +20,7 @@ import { step } from '../../shared/gun';
 import { officerKit } from '../../shared/assassination';
 import { bargeOff, bargeSpeed } from '../../shared/assault';
 import { aboardAt, carry, sail, shoreWorld } from '../../shared/assault/barge';
-import { man } from '../../shared/assault/gun';
+import { gunsOf, man } from '../../shared/assault/gun';
 import type { GunHeat } from '../../shared/assault/gun';
 import { kitOf } from '../../shared/kit';
 import { respawn } from '../../shared/physics';
@@ -145,9 +145,10 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
 
   /** One input of the own player, as the host applies it: at the wheel the rover's step, else his own. */
   const advance = (i: Input): void => {
-    const seat = post && !own!.down ? world.def.assault?.bunkers[post.k]?.gun : undefined;
+    const seat =
+      post && !own!.down ? world.def.assault && gunsOf(world.def.assault)[post.k]?.gun : undefined;
     if (post && seat) {
-      // At a bunker's gun: his look aims it, FIRE heats it, USE gets him off where he stands.
+      // At one of the landing's guns: his look aims it, FIRE heats it, USE gets him off where he stands.
       if (man(own!, i, seat, post.g, armed) === 'out') {
         post = undefined;
       }
@@ -432,8 +433,8 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
       prev = state(own);
       tide.reset(s.assault?.t, s.assault?.lanes);
       // A gun he holds, as the host's tick left it: its heat replayed with his inputs.
-      const gk = s.assault?.bunkers.findIndex(b => b.gunner === id) ?? -1;
-      const gun = s.assault?.bunkers[gk];
+      const gk = s.assault?.guns.findIndex(g => g.gunner === id) ?? -1;
+      const gun = s.assault?.guns[gk];
       post = gun && { k: gk, g: { by: id!, heat: gun.heat, hot: gun.hot } };
       // The rover he drives is reset with him and replayed with him.
       carK = s.rovers?.findIndex(r => r.driver === id) ?? -1;

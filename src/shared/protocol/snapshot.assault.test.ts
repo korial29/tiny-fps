@@ -26,9 +26,9 @@ const AT = SNAP_HEAD + SNAP_PLAYER + SNAP_MATCH + 2 + SNAP_ZONE + SNAP_BOSS;
 
 const bunker = (
   over: Partial<AssaultState['bunkers'][number]> = {},
-): AssaultState['bunkers'][number] => ({
-  held: 0,
-  fallen: false,
+): AssaultState['bunkers'][number] => ({ held: 0, fallen: false, ...over });
+
+const gun = (over: Partial<AssaultState['guns'][number]> = {}): AssaultState['guns'][number] => ({
   gunner: NOBODY,
   heat: 0,
   hot: false,
@@ -40,6 +40,7 @@ const state = (over: Partial<AssaultState> = {}): AssaultState => ({
   attack: 0,
   t: 0,
   bunkers: [bunker(), bunker()],
+  guns: [gun(), gun()],
   lanes: [
     { start: 0, off: 0, was: 0 },
     { start: 1200, off: 0, was: 1170 },
@@ -58,15 +59,20 @@ describe('snapshot: the landing', () => {
       state(),
       state({
         t: 4321,
-        bunkers: [
-          bunker({ held: 900, fallen: true, gunner: 3, heat: 720, hot: true }),
-          bunker({ held: 123, gunner: 0, heat: 431 }),
-          bunker({ heat: 12, hot: true }),
+        bunkers: [bunker({ held: 900, fallen: true }), bunker({ held: 123 }), bunker()],
+        // The bunkers' guns, then the nests'.
+        guns: [
+          gun({ gunner: 3, heat: 720, hot: true }),
+          gun({ gunner: 0, heat: 431 }),
+          gun({ heat: 12, hot: true }),
+          gun({ gunner: 17 }),
+          gun(),
+          gun({ gunner: 5, heat: 1 }),
         ],
       }),
       state({ locked: false, summit: 1199, firstFell: 1 }),
       state({ t: 300, shell: { x: 47.23, y: 1.07, z: -3.5, hit: 390 } }),
-      state({ round: 2, attack: 1, t: 21600, first: 13579, firstFell: 2, bunkers: [] }),
+      state({ round: 2, attack: 1, t: 21600, first: 13579, firstFell: 2, bunkers: [], guns: [] }),
     ]) {
       const back = decodeSnapshot(encodeSnapshot(frame({ assault, balls: [], doors: [0.5] })))!;
       expect(back.assault).toEqual(assault);
@@ -74,7 +80,7 @@ describe('snapshot: the landing', () => {
     }
   });
 
-  it('is a byte, 0, in every other mode, and 17 bytes, 4 a lane and 5 a bunker with it', () => {
+  it('is a byte, 0, in every other mode, and 17 bytes, 4 a lane, 2 a bunker and 3 a gun with it', () => {
     expect(SNAP_ASSAULT).toBe(1);
     expect(bytes(encodeSnapshot(frame()))[AT]).toBe(0);
     expect(decodeSnapshot(encodeSnapshot(frame()))).not.toHaveProperty('assault');
@@ -97,13 +103,15 @@ describe('snapshot: the landing', () => {
       2,
       // No shell: its tick 0xffff, its spot zeros.
       ...[255, 255, 0, 0, 0, 0, 0, 0],
-      3,
+      3 | (2 << 3),
       // The lanes: set out, backing off after grounding and the one before, in six ticks.
       ...[0, 0, 0, 0],
       ...[1200 >> 8, 1200 & 255, 0, 6],
       ...[600 >> 8, 600 & 255, 34, 1],
-      ...[0, 0, NOBODY, 0, 0],
-      ...[0, 0, NOBODY, 0, 0],
+      ...[0, 0],
+      ...[0, 0],
+      ...[NOBODY, 0, 0],
+      ...[NOBODY, 0, 0],
     ]);
   });
 

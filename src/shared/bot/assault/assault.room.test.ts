@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../../constants/core';
 import { FRAME } from '../../beachhead/frame';
+import { gunsOf } from '../../assault/gun';
 import { Room } from '../../room';
 import type { Player } from '../../room/shared';
 import { join } from '../../../../test/room';
@@ -33,7 +34,7 @@ describe('the landing’s bots: the room', () => {
           continue;
         }
         const gun = a.guns.findIndex(g => g.by === id);
-        if (gun >= 0 && p.info.team !== a.attack && !a.fallen[gun]) {
+        if (gun >= 0 && p.info.team !== a.attack && !a.fallen[gunsOf(a.def)[gun].of]) {
           gunners.add(id);
         }
         if (

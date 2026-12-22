@@ -12,8 +12,9 @@ import { spawn } from '../../physics';
 import { locate, navOf } from '../../nav';
 import type { Vec3 } from '../../nav';
 import { canStand } from '../../physics/collision';
+import { NOBODY } from '../../types';
 import type { Seen } from '../types';
-import { BEACHHEAD, LANDING } from '../../../../test/assault';
+import { BEACHHEAD, LANDING, NESTED } from '../../../../test/assault';
 import { flat } from '../geometry';
 import { COVER_MIN, SHELL_SHY } from './data';
 import {
@@ -95,6 +96,28 @@ describe('landSquad', () => {
     const on = landSquad(1, blue, sight({ fallen: [false, true], guns }), first);
     expect(on.roles.get(6)).toBe('gunner');
     expect(on.roles.get(5)).toBe('hold');
+  });
+
+  it('mans the bunkers’ guns first, then the nests’, with half of the defenders on foot at least', () => {
+    const nested = (over = {}) =>
+      sight({ def: NESTED.assault!, guns: [0, 1, 2, 3].map(coldGun), ...over });
+    const team = (n: number) => Array.from({ length: n }, (_, k) => at(5 + k, 1, 60, 3 * k));
+    const guns = (n: number, over = {}) => {
+      const { roles, posts } = landSquad(1, team(n), nested(over));
+      const on = [...roles].filter(([, r]) => r === 'gunner').map(([id]) => posts!.get(id)!);
+      return on.sort((p, q) => p - q);
+    };
+    expect([2, 4, 6, 8, 10].map(n => guns(n))).toEqual([
+      [0, 1],
+      [0, 1],
+      [0, 1, 2],
+      [0, 1, 2, 3],
+      [0, 1, 2, 3],
+    ]);
+    // A fallen bunker's nest is not theirs any more; whoever sits at a nest stays.
+    expect(guns(8, { fallen: [true, false] })).toEqual([1, 3]);
+    const held = [NOBODY, NOBODY, NOBODY, 5].map(id => ({ ...coldGun(), by: id }));
+    expect(guns(4, { guns: held })).toEqual([0, 1, 3]);
   });
 
   it('sends every holder to the summit once a bunker fell, and gives the fallen gun to nobody', () => {

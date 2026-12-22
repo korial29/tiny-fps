@@ -4,7 +4,6 @@
 import { describe, expect, it } from 'vitest';
 import { NONE, SHELL_R } from '../../../shared/assault/data';
 import { WARN_TICKS } from '../../../shared/assault/shells';
-import { NOBODY } from '../../../shared/types';
 import type { AssaultState, PlayerState } from '../../../shared/types';
 import { build } from '../../../shared/world';
 import { ARENA } from '../../../../test/room';
@@ -20,7 +19,8 @@ const landing = (over: Partial<AssaultState> = {}): AssaultState => ({
   round: 1,
   attack: 0,
   t: SPOT.hit - WARN_TICKS,
-  bunkers: [{ held: 0, fallen: false, gunner: NOBODY, heat: 0, hot: false }],
+  bunkers: [{ held: 0, fallen: false }],
+  guns: [],
   lanes: [],
   locked: true,
   summit: 0,

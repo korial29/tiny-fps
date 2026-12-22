@@ -10,7 +10,7 @@ import { Room } from '../room';
 import type { Player } from '../room/shared';
 import { GUN_EVERY } from '../room/gun';
 import { KEY, MODE, NOBODY } from '../types';
-import { BEACHHEAD, LANDING } from '../../../test/assault';
+import { BEACHHEAD, LANDING, NESTED } from '../../../test/assault';
 import { join } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { encodeInput } from '../protocol/input';
@@ -30,8 +30,8 @@ import { gunSpot } from './gun';
 const SEAT = LANDING.bunkers[0].gun;
 
 /** Two attackers (red) and two defenders (blue) after the round's first tick. */
-const setup = () => {
-  const room = new Room({ mode: 'assault', bots: 0 }, BEACHHEAD);
+const setup = (def = BEACHHEAD) => {
+  const room = new Room({ mode: 'assault', bots: 0 }, def);
   const [r1, b1, r2, b2] = ['r1', 'b1', 'r2', 'b2'].map(n => join(room, n));
   room.tick();
   const a = room.ctf.assault!;
@@ -81,7 +81,7 @@ describe('the landing: the bunkers’ guns', () => {
       step([b1], KEY.FORWARD | KEY.JUMP | KEY.SPRINT);
     }
     expect(blue.state).toMatchObject(at);
-    expect(a.wire().bunkers[0].gunner).toBe(blue.info.id);
+    expect(a.wire().guns[0].gunner).toBe(blue.info.id);
     use(b1);
     expect(a.guns[0].by).toBe(NOBODY);
     step([b1], KEY.FORWARD);
@@ -232,5 +232,56 @@ describe('the landing: the bunkers’ guns', () => {
     expect(blue.state.down).toBeGreaterThan(0);
     step([b1], KEY.FIRE);
     expect(a.guns[0].by).toBe(NOBODY);
+  });
+});
+
+describe('the landing: the nests’ guns', () => {
+  const nests = NESTED.assault!.nests!;
+
+  it('works as a bunker’s, a gun of its own on the wire, after the bunkers’', () => {
+    const { a, b1, b2, of, step, use } = setup(NESTED);
+    expect(a.guns).toHaveLength(4);
+    by(of(b1));
+    use(b1);
+    by(of(b2), 0, nests[0].gun);
+    use(b2);
+    expect(a.wire().guns.map(g => g.gunner)).toEqual([
+      of(b1).info.id,
+      NOBODY,
+      of(b2).info.id,
+      NOBODY,
+    ]);
+    expect(of(b2).state).toMatchObject(gunSpot(nests[0].gun));
+    step([b2], KEY.FIRE);
+    expect(bolts(of(b2))).toBe(1);
+    expect(a.guns[2].heat).toBe(GUN_COOL);
+    expect(a.guns[0].heat).toBe(0);
+  });
+
+  it('goes with its bunker: the attackers’ once that one fell, and never a xeno’s', () => {
+    const { a, r1, b1, of, step, use, room } = setup(NESTED);
+    a.aboard.delete(of(r1).info.id);
+    by(of(r1), 0, nests[1].gun);
+    use(r1);
+    expect(a.guns[3].by).toBe(NOBODY);
+    by(of(r1), 5);
+    by(of(b1), 0, nests[1].gun);
+    use(b1);
+    expect(a.guns[3].by).toBe(of(b1).info.id);
+    a.fallen[0] = true;
+    step([b1]);
+    expect(a.guns[3].by).toBe(of(b1).info.id);
+    a.fallen[1] = true;
+    step([b1]);
+    expect(a.guns[3].by).toBe(NOBODY);
+    by(of(b1), 6);
+    by(of(r1), 0, nests[1].gun);
+    room.receive(r1, JSON.stringify({ t: 'body', role: ROLE.XENO }));
+    use(r1);
+    expect(a.guns[3].by).toBe(NOBODY);
+    room.receive(r1, JSON.stringify({ t: 'body', role: ROLE.MARINE }));
+    by(of(r1), 0, nests[1].gun);
+    use(r1);
+    expect(a.guns[3].by).toBe(of(r1).info.id);
   });
 });

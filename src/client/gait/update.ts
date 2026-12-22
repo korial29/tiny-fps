@@ -1,6 +1,7 @@
 import { wallCadence, wallOn } from './wallrun';
 import { DASH_COOLDOWN, DASH_TICKS } from '../../shared/constants/movement';
 import { DOWN_TICKS } from '../../shared/constants/guns';
+import { gunsOf } from '../../shared/assault/gun';
 import { TICK_HZ } from '../../shared/constants/core';
 import { onChain } from '../../shared/ninja/grapple';
 import { TOWARD, floored } from '../../shared/physics';
@@ -188,7 +189,8 @@ export const update = (
   set(W + 2 * MOVE.SWIM, +(p.mode == MODE.SWIM), 8);
   me.sat = rides ? (seat ?? { yaw: p.yaw, pitch: 0, roll: 0, steer: 0, s: 1 }) : me.sat;
   // On a bunker's gun (as drawn, assault/gun/rider.ts): the hands go onto its grips (reach.ts).
-  const post = p.gun === undefined ? undefined : world?.def.assault?.bunkers[p.gun]?.gun;
+  const post =
+    p.gun === undefined ? undefined : world?.def.assault && gunsOf(world.def.assault)[p.gun]?.gun;
   me.mount = me.fresh
     ? +!!post
     : me.mount + (+!!post - me.mount) * (1 - Math.exp(-dt * MOUNT_RATE));

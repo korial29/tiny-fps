@@ -3,7 +3,7 @@
 // overheating, manned by the page's runner when `man` (round its pivot, his hands on its grips,
 // his own eye behind its slot in first person), else drooping in its seat.
 import { GUN_HEAT } from '../src/shared/assault/data';
-import { gunSpot } from '../src/shared/assault/gun';
+import { gunSpot, gunsOf } from '../src/shared/assault/gun';
 import { NOBODY } from '../src/shared/types';
 import type { AssaultState, PlayerState } from '../src/shared/types';
 import type { World } from '../src/shared/world';
@@ -31,7 +31,7 @@ const rider = Object.values(
 export const createGunShots = (world: World) => {
   const def = world.def.assault;
   const post = def && createGunPost(document.createElement('div'), world);
-  const seatOf = (g: Gun) => def!.bunkers[g.k].gun;
+  const seatOf = (g: Gun) => gunsOf(def!)[g.k].gun;
   /** The cradle's yaw and pitch, radians. */
   const lookOf = (g: Gun): [number, number] => {
     const [ay, ap] = (g.aim ?? [0, 0]).map(d => (d * Math.PI) / 180);
@@ -41,9 +41,8 @@ export const createGunShots = (world: World) => {
     round: 1,
     attack: 0,
     t: 0,
-    bunkers: def!.bunkers.map((_, k) => ({
-      held: 0,
-      fallen: false,
+    bunkers: def!.bunkers.map(() => ({ held: 0, fallen: false })),
+    guns: gunsOf(def!).map((_, k) => ({
       gunner: g.man && k === g.k ? id : NOBODY,
       heat: k === g.k ? (g.heat ?? 0) * GUN_HEAT : 0,
       hot: false,

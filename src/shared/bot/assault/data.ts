@@ -60,6 +60,9 @@ export const DOOR_AT = 2.5;
 export const DOOR_OUT = 1;
 export const DOOR_Y = 1.5;
 
+/** Metres to the side of the straight walk from a nest's door to its gun at which a bot still goes by it (inNest()). */
+export const NEST_SIDE = 1.2;
+
 /**
  * Metres from a gunner's place within which a bot on its floor's level and in sight of it is inside
  * the bunker (insideOf()), the doorway included; the share of the way from that place to the door

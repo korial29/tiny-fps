@@ -5,7 +5,7 @@ import { TICK_HZ } from '../constants/core';
 import type { AssaultState, PlayerState } from '../types';
 import { inHold } from '.';
 import { FIRST_ATTACK, HOLD, NONE, ROUND, ROUNDS, TAKE } from './data';
-import { coldGun } from './gun';
+import { coldGun, gunsOf } from './gun';
 import { freshLane } from './lanes';
 import type { LaneState } from './lanes';
 import { WARN_TICKS } from './shells';
@@ -38,7 +38,7 @@ export class Assault {
   public held: number[];
   /** Each bunker fell this round: it stays fallen to the round's end. */
   public fallen: boolean[];
-  /** Each bunker's gun: its gunner and heat (assault/gun.ts, room/gun.ts). */
+  /** Each gun of gunsOf(), the bunkers' then the nests': its gunner and heat (assault/gun.ts, room/gun.ts). */
   public guns: GunHeat[];
   /** Each lane's times (assault/lanes.ts, room/barges.ts), on the wire. */
   public lanes: LaneState[];
@@ -78,7 +78,7 @@ export class Assault {
     this.seed = seed;
     this.held = def.bunkers.map(() => 0);
     this.fallen = def.bunkers.map(() => false);
-    this.guns = def.bunkers.map(coldGun);
+    this.guns = gunsOf(def).map(coldGun);
     this.lanes = def.barges.map(freshLane);
     this.crews = def.barges.map(() => new Set());
   }
@@ -146,7 +146,7 @@ export class Assault {
   private clear(): void {
     this.held.fill(0);
     this.fallen.fill(false);
-    this.guns = this.def.bunkers.map(coldGun);
+    this.guns = gunsOf(this.def).map(coldGun);
     this.lanes = this.def.barges.map(freshLane);
     this.crews = this.def.barges.map(() => new Set());
     this.owed = false;
@@ -204,13 +204,8 @@ export class Assault {
       round: this.round,
       attack: this.attack,
       t: Math.max(0, this.t),
-      bunkers: this.held.map((held, k) => ({
-        held,
-        fallen: this.fallen[k],
-        gunner: this.guns[k].by,
-        heat: this.guns[k].heat,
-        hot: this.guns[k].hot,
-      })),
+      bunkers: this.held.map((held, k) => ({ held, fallen: this.fallen[k] })),
+      guns: this.guns.map(({ by, heat, hot }) => ({ gunner: by, heat, hot })),
       lanes: this.lanes.map(l => ({ ...l })),
       locked: this.locked(),
       summit: this.summit,

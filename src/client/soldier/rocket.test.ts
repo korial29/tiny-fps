@@ -215,4 +215,23 @@ describe('the rocket launcher in another player’s hands', () => {
       }
     }
   });
+
+  // The joints (the user, 2026-12-22): the left arm reached the front grip nearly straight, so each
+  // step swung its elbow open and shut by 50 degrees; it holds it bent now, and keeps it so walking.
+  it('keeps the left elbow bent on the front grip, standing and walking', () => {
+    const flex = (s: Solved, a: number, b: number, c: number) => {
+      const [u, v] = [sub(s.pos[b], s.pos[a]), sub(s.pos[c], s.pos[b])];
+      return (Math.acos(dot(u, v) / Math.hypot(...u) / Math.hypot(...v)) * 180) / Math.PI;
+    };
+    for (const vz of [0, -0.4 * RUN_SPEED]) {
+      const bends: number[] = [];
+      for (const n of [60, 66, 72, 78, 84, 90]) {
+        const s = stance(runner(0, { vz }, n)).s;
+        bends.push(flex(s, J.ARM_L, J.FOREARM_L, J.HAND_L));
+      }
+      expect(Math.min(...bends), `left elbow at ${vz}`).toBeGreaterThan(40);
+      expect(Math.max(...bends), `left elbow at ${vz}`).toBeLessThan(100);
+      expect(Math.max(...bends) - Math.min(...bends), `its swing at ${vz}`).toBeLessThan(35);
+    }
+  });
 });

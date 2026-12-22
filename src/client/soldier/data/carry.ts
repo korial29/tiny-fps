@@ -225,7 +225,7 @@ export const ROCKET_SHOULDER = {
  * metres, the share `aimed` kept while aiming, lagging the foot by `lag` of a stride; `stride`: how
  * far a stride's phase strays, in strides, and its size, a share, from one footfall to the next);
  * `follow`: the share of the chest's yaw off the hold's turn (the gait's swing, the body's drift)
- * the nose follows when he does not aim. The wander's roll is 0: rolling the tube turned the right
+ * the nose follows when he does not aim, and `steady` of it aiming at a run's speed. The wander's roll is 0: rolling the tube turned the right
  * upper arm and hand as one (motion-report lockstep).
  */
 export const ROCKET_LIFE = {
@@ -238,6 +238,7 @@ export const ROCKET_LIFE = {
   lag: 0.07,
   aimed: 0.35,
   follow: 1,
+  steady: 0.2,
   shift: 3,
 };
 /**
@@ -251,7 +252,9 @@ export const ROCKET_KICK = { time: 0.4, back: 0.02, up: 0.1, side: 0.04, spread:
  * (radians, aiming and at rest), the head's share of it, and how far behind the neck it follows
  * (seconds of the drift): a cheek weld, not a tilt held stiff. `carried`: the share of the trunk's
  * drift (alive() twist and bend) the head goes with: held still in the world against it, the neck
- * only undid the trunk's sway, a single wave.
+ * only undid the trunk's sway, a single wave (motion-report periodic). `ride`: the most of the
+ * chest's sway the head rides on the move, varying; `look`: his glances about off the tube's line
+ * on the move (radians); `jar`: each footfall's sharp jolt round (radians), not a sine.
  */
 export const ROCKET_HEAD = {
   roll: [0.08, 0.05],
@@ -260,14 +263,18 @@ export const ROCKET_HEAD = {
   lag: 0.18,
   sway: 0.12,
   carried: 0.7,
+  ride: 0.6,
+  look: 0.15,
+  jar: 0.08,
 };
 /**
  * The rest of the body alive under the launcher (shoulder.ts alive(), radians unless said): the
  * right shoulder's shrug, `still` of it gone at a run's speed (the stride carries it then); the
  * chest's twist; how far the right elbow drifts off its pole (`elbow`) and the left (`left`); the
  * head's nod; the waist's bend forward and to the side; the trunk's turn (`yaw`, a weight shift);
- * `run`: how many times more the trunk and elbows drift at a run's speed; `slide`: the metres the
- * left hand shifts along the front grip as he goes. Measured with motion-report: without them the
+ * `run`: how many times more the trunk and the left elbow drift at his speed (aiming too); `slide`:
+ * the metres the left hand shifts on the front grip at a run (3.5 cm: at 4 the grip's gap opened
+ * in a sprint). Measured with motion-report: without them the
  * right clavicle froze on a run, the elbow moved as one with the hand, and the trunk and the neck
  * swung as single sines.
  */
@@ -281,5 +288,5 @@ export const ROCKET_BODY = {
   yaw: 0.04,
   run: 4,
   left: 0.1,
-  slide: 0.02,
+  slide: 0.035,
 };

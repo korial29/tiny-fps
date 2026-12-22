@@ -52,6 +52,8 @@ export const alive = (r: Runner) => {
   const B = ROCKET_BODY;
   const { t } = r;
   const st = strideOf(r);
+  // The trunk shakes at his speed, aiming or not: only the tube's own carry steadies to aim.
+  const sp = Math.min(Math.hypot(r.p.vx, r.p.vz) / RUN_SPEED, 1.4);
   return {
     // The shoulder's shrug settles as he walks off: the stride carries it then.
     shrug:
@@ -64,17 +66,19 @@ export const alive = (r: Runner) => {
       k => B.shrug * Math.max(0.25, 1 - 2 * st) * drift(r, 2 - k, (1.7 + 0.6 * k) * t + 37 + 5 * k),
     ),
     // A run shakes the trunk more, off the stride's beat.
-    twist: B.twist * (1 + B.run * st) * drift(r, 2, 0.7 * t + 11),
+    twist: B.twist * (1 + B.run * sp) * drift(r, 2, 0.7 * t + 11),
     right: [0, 1].map(k => B.elbow * drift(r, k + 1, (1.3 - 0.7 * k) * t + 2 + 7 * k)),
     left: [0, 1].map(
-      k => B.left * (1 + B.run * st) * drift(r, k, (1.1 - 0.35 * k) * t + 4 + 9 * k),
+      k => B.left * (1 + B.run * sp) * drift(r, k, (1.1 - 0.35 * k) * t + 4 + 9 * k),
     ),
     nod: B.nod * drift(r, 2, 0.5 * t + 17),
     // The left hand's shift along the front grip (metres), from step to step.
     slide: B.slide * st * drift(r, 1, 2.6 * t + 29),
-    yaw: B.yaw * (1 + B.run * st) * drift(r, 0, 0.9 * t + 53),
+    // How much of the chest's sway the head rides, at his speed (ROCKET_HEAD.ride).
+    ride: ROCKET_HEAD.ride * Math.min(sp, 1) * (0.5 + 0.5 * drift(r, 1, 1.9 * t + 61)),
+    yaw: B.yaw * (1 + B.run * sp) * drift(r, 0, 0.9 * t + 53),
     bend: [0, 1].map(
-      k => B.bend * (1 + B.run * st) * drift(r, k, (1.4 + 0.5 * k) * t + 41 + 9 * k),
+      k => B.bend * (1 + B.run * sp) * drift(r, k, (1.4 + 0.5 * k) * t + 41 + 9 * k),
     ),
   };
 };
@@ -140,7 +144,13 @@ export const sighted = (q: Pose, r: Runner) => {
   const H = ROCKET_HEAD;
   const roll = H.roll[1] + (H.roll[0] - H.roll[1]) * r.aim;
   const [a, b] = [drift(r, 1, r.t), drift(r, 1, r.t - H.lag)].map(v => roll + H.sway * v);
-  const yaw = H.turn * (0.5 + 0.5 * drift(r, 0, r.t * 0.8));
+  // On the move he glances about off the tube's line, at his speed (ROCKET_HEAD.look).
+  const sp = Math.min(Math.hypot(r.p.vx, r.p.vz) / RUN_SPEED, 1);
+  // Each footfall jars it round, sharp, not a sine (ROCKET_HEAD.jar), a little more or less each.
+  const [ph, size] = beat(r, 6);
+  const jar = H.jar * sp * size * Math.sin(TAU * ph) ** 5;
+  const yaw =
+    H.turn * (0.5 + 0.5 * drift(r, 0, r.t * 0.8)) + H.look * sp * drift(r, 2, r.t * 1.7 + 71) + jar;
   const nod = alive(r).nod;
   q.rot[J.NECK] = mul(
     q.rot[J.NECK],

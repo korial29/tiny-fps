@@ -175,6 +175,8 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       // The head goes with the trunk's drift a share (ROCKET_HEAD.carried), not held still in the
       // world against it: the neck had only the trunk's sway to undo, a single wave.
       const c = ROCKET_HEAD.carried;
+      // On the move the head rides the chest's sway a changing share, never held the same.
+      pose.rot[J.NECK] = slerp(pose.rot[J.NECK], from.rot[J.NECK], life.ride);
       pose.rot[J.NECK] = mul(
         mul(
           mul(axis([0, 1, 0], c * life.twist), axis([1, 0, 0], c * life.bend[0])),
@@ -252,7 +254,10 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       // (From its right, which stays level as he looks down, where its front tips over.)
       const chest = turn(s.rot[J.CHEST], [1, 0, 0]);
       const yawed = Math.atan2(-dot(chest, f), dot(chest, x)) - turned;
-      const swung = ROCKET_LIFE.follow * (1 - r.aim) * Math.sin(yawed);
+      // Aiming on the run it follows a share (ROCKET_LIFE.steady): his stride shakes the aim.
+      const moving = Math.min(Math.hypot(p.vx, p.vz) / RUN_SPEED, 1);
+      const swung =
+        ROCKET_LIFE.follow * (1 - r.aim * (1 - ROCKET_LIFE.steady * moving)) * Math.sin(yawed);
       [0, 1, 2].forEach(i => {
         butt[i] -= back * f[i];
         to[i] += far * (x[i] * (aside + wx + swung) + u[i] * (rise + wy));

@@ -144,4 +144,60 @@ describe.each(SEEDS)('a plane on open Highline %i', seed => {
     expect(Math.hypot(r.x - pad[0], r.z - pad[2])).toBeLessThan(1.5);
     expect(jolts).toEqual([]);
   });
+
+  it.each([
+    [1, 2],
+    [0, 3],
+    [2, 0],
+  ])('pass one another at levels %i and %i with no crash, head on and across', (a, b) => {
+    // Two enemies' levels are 1.5 m apart at the least: banked, their wings met (2026-12-22).
+    const jolts: number[] = [];
+    const [near, off] = [EDGE, EDGE + 20];
+    const ends: [Vec3, Vec3][][] = [
+      [
+        [
+          [mid[0], ground, z0 + near],
+          [mid[0], ground, z0 + long - near],
+        ],
+        [
+          [mid[0], ground, z0 + long - near],
+          [mid[0], ground, z0 + near],
+        ],
+      ],
+      [
+        [
+          [mid[0], ground, mid[2] - 40],
+          [mid[0], ground, mid[2] + 40],
+        ],
+        [
+          [x0 + off, ground, mid[2]],
+          [x0 + wide - off, ground, mid[2]],
+        ],
+      ],
+    ];
+    for (const runs of ends) {
+      const planes = [a, b].map(l => createPlane(w, LEVELS[l]));
+      const fleet = [a, b].map((l, k) =>
+        Object.assign(park(w)[4 + k], {
+          x: runs[k][0][0],
+          y: ground + LEVELS[l],
+          z: runs[k][0][2],
+        }),
+      );
+      let nearest = Infinity;
+      for (let t = 0; t < 12 * TICK_HZ; t++) {
+        const keys = fleet.map((r, k) =>
+          onWire({ ...planes[k].think(r, { kind: 'hold', at: runs[k][1] }, t, fleet), seq: 0 }),
+        );
+        fleet.forEach((r, k) => drive(r, keys[k], w, fleet, j => jolts.push(j)));
+        const [p, q] = fleet;
+        nearest = Math.min(nearest, Math.hypot(p.x - q.x, p.z - q.z));
+      }
+      expect(nearest).toBeLessThan(18);
+      fleet.forEach((r, k) => {
+        expect(Math.hypot(r.x - runs[k][1][0], r.z - runs[k][1][2])).toBeLessThan(5);
+      });
+    }
+    expect(jolts).toEqual([]);
+  });
 });

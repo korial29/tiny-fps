@@ -205,11 +205,17 @@ const LAZY = {
   dictator: 2_560,
   // The landing's mounted-gun model (client/assault/gunpost.ts, placeholder; 2,057 B measured; 2026-12-19).
   // The landing's laser machine gun (client/assault/gunpost.ts; 6,349 B measured locally; raised +4,096 B, over 3 KB, the user's delegation for the landing project to the main session, 2026-12-19/20).
-  gunpost: 6_656,
+  // 6,912 B: the nests' guns on their tripod (6,606 B measured locally over 6,344 B before, room left
+  // for CI's 300 B; raised under 3 KB, the user's rule of 2026-12-10, 2026-12-22).
+  gunpost: 6_912,
   // The landing's shell fire (client/assault/shells/; 2,605 B measured; raised under 3 KB, 2026-12-20).
-  shells: 3_072,
+  // 3,328 B: several shells at once, the oldest crater shrinking away (2,948 B measured locally over 2,663 B before, room left
+  // for CI's 300 B; raised under 3 KB, the user's rule of 2026-12-10, 2026-12-22).
+  shells: 3_328,
   // The landing barges' engine loop and ramp slam (sfx/barge/, assault/barge/wake.ts; 3,095 B gzip measured; the user agreed, 2026-12-22).
-  wake: 3_584,
+  // 3,840 B: the engines by each lane's own times (3,294 B measured locally over 3,145 B before, room left
+  // for CI's 300 B; raised under 3 KB, the user's rule of 2026-12-10, 2026-12-22).
+  wake: 3_840,
   // Tranquility's and Landfall's scenery (render/scenery/decor.ts decor()), the rounded stones that both draw
   // counted in each (the user, 2026-11-25: watch the chunks' budgets too).
   // 20,096 B: the base's bevelled kit and round lit buttons (moonbase/round.ts; the user, 2026-11-27).

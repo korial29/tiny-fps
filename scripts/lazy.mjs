@@ -57,12 +57,13 @@ const SHARED = {
     'client/render/shots.ts',
     'client/profile/data.ts',
   ],
-  // The landing's bunker guns (issue #961): the guns' numbers and the snapshot's types, which the
+  // The landing's bunker guns (issue #961): the guns' numbers and their list (gun.ts) and the snapshot's types, which the
   // host's room and the predictor read in the entry; the kit's hub (mesh.ts) and its glow
   // (flag/flag.ts), which the renderer draws with; the prompt's time (hud/text.ts OUT_HINT), which
   // the rovers' prompt reads; the piece store and the quaternion maths, which the renderer draws
   // the rigid parts with (render/store.ts, shape/vec.ts), the model's parts being stored there.
   'client/assault/gunpost.ts': [
+    'shared/assault/gun.ts',
     'client/render/store.ts',
     'client/shape/vec.ts',
     'shared/assault/data.ts',
@@ -81,11 +82,10 @@ const SHARED = {
     'client/mesh.ts',
     'client/sfx/sounds.ts',
   ],
-  // The landing barges heard (the user, 2026-12-22): the waves' clock (RUN, WAVE) and the tick
-  // rate, which the host's room and the predictor read in the entry; the sound ids.
+  // The landing barges heard (the user, 2026-12-22): the hull's numbers (OFF), which the host's room
+  // and the predictor read in the entry; the sound ids.
   'client/assault/barge/wake.ts': [
-    'shared/assault/data.ts',
-    'shared/constants/core.ts',
+    'shared/assault/hull.ts',
     'client/sfx/sounds.ts',
   ],
   // The Dictator's palace's scenery: the world's build() and the renderer's palette(), which every

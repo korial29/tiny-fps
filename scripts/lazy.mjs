@@ -84,10 +84,7 @@ const SHARED = {
   ],
   // The landing barges heard (the user, 2026-12-22): the hull's numbers (OFF), which the host's room
   // and the predictor read in the entry; the sound ids.
-  'client/assault/barge/wake.ts': [
-    'shared/assault/hull.ts',
-    'client/sfx/sounds.ts',
-  ],
+  'client/assault/barge/wake.ts': ['shared/assault/hull.ts', 'client/sfx/sounds.ts'],
   // The Dictator's palace's scenery: the world's build() and the renderer's palette(), which every
   // map's drawing runs in the entry, and the palace's tints (shared/palace/layout.ts), which its
   // brushes in the entry's map list are painted with.

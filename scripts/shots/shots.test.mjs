@@ -425,6 +425,7 @@ describe('--scene presets', () => {
       'charge',
       'chargerun',
       'chargesprint',
+      'chargefeel',
       'fprun',
     ]);
     expect(TARGETS.marine.scenes.fp.set).toBe('ammo:30');

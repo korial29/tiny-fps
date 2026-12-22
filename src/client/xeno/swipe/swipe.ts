@@ -13,10 +13,30 @@ import type { Pose, Quat } from '../../rig';
 import { add, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { arc, reach } from '../../body/reach';
-import { CHANNELS, bodyRow, braced, lasting, planted, reined } from './charge/body';
-import { STAGE, clear, createCharge, dropOn, holdOn, holding, looseOn } from './charge/charge';
+import { CHANNELS, ROW, bodyRow, braced, lasting, reinOf } from './charge/body';
+import { createLegs, planted, reined } from './charge/legs';
+import {
+  STAGE,
+  clear,
+  createCharge,
+  dropOn,
+  holdOn,
+  holding,
+  looseOn,
+  sway,
+} from './charge/charge';
 import type { Charge } from './charge/charge';
-import { HIP_MOST, RUN_AT, RUN_KEEP, RUN_RATE, TOP } from './charge/data';
+import {
+  FOLD_ARM,
+  FOLD_LIFE,
+  FOLD_SHOULDER,
+  HIP_MOST,
+  RUN_AT,
+  RUN_KEEP,
+  RUN_RATE,
+  THROW_ARM,
+  TOP,
+} from './charge/data';
 import { PAW, SPREAD, SWIPE, TWIST } from './data';
 
 /**
@@ -37,6 +57,8 @@ export interface Swiping {
   run: number;
   hip: number;
   hipAt: number;
+  /** The braced legs' rotations, kept (charge/legs.ts). */
+  legs: number[][];
 }
 
 export const createSwiping = (): Swiping => ({
@@ -50,6 +72,7 @@ export const createSwiping = (): Swiping => ({
   run: 0,
   hip: 0,
   hipAt: -1,
+  legs: createLegs(),
 });
 
 /**
@@ -129,7 +152,7 @@ export const swipeOn = (s: Swiping, p: PlayerState, dt: number) => {
 export const swiping = (s: Swiping | undefined): boolean =>
   !!s && (lasting(s.now, s.t) || lasting(s.old, s.was));
 
-const row: number[] = Array.from({ length: CHANNELS }, () => 0);
+const row: number[] = Array.from({ length: ROW }, () => 0);
 /** The hips' and the head's channels of both strokes together (braced()). */
 const brace: number[] = Array.from({ length: CHANNELS }, () => 0);
 const X: Vec3 = [1, 0, 0];
@@ -151,7 +174,7 @@ export const swiped = (pose: Pose, s: Swiping): Pose => {
   }
   layer(pose, rot, s.now, s.t, s.side, s.clock, s.run);
   if (brace[22] <= 0) {
-    reined(rot, s.now);
+    reined(rot, reinOf(s.now), s.legs);
     return { ...pose, rot };
   }
   // On the run the legs are the gait's: the trunk alone coils far, the hips a little.
@@ -166,10 +189,19 @@ export const swiped = (pose: Pose, s: Swiping): Pose => {
     s.hip = q.hips[1];
   }
   s.hipAt = s.clock;
-  planted(pose, q, s.hip, Math.min(1.5 * brace[22], 1), s.run);
-  reined(q.rot, s.now);
+  planted(pose, q, s.hip, Math.min(1.5 * brace[22], 1), s.run, s.legs);
+  reined(q.rot, reinOf(s.now), s.legs);
   return q;
 };
+
+/** The other arm folded, then thrown back, for the right claws' stroke and for the left's (a little less). */
+const COUNTER = [FOLD_ARM, THROW_ARM].map(a => [
+  armOf(-1, a),
+  armOf(
+    1,
+    a.map(v => 0.93 * v),
+  ),
+]);
 
 /** Lays the stroke `c` of the side `sd` at `t` seconds over the rotations `rot` of `pose`. */
 const layer = (
@@ -193,7 +225,7 @@ const layer = (
   const [arm, other] = sd < 0 ? [J.ARM_L, J.ARM_R] : [J.ARM_R, J.ARM_L];
   // The trunk, the hips first: turned about the spine toward the striking side, bent and leant.
   rot[J.PELVIS] = mul(rot[J.PELVIS], axis(Y, sd * k[0]));
-  rot[J.SPINE] = mul(rot[J.SPINE], axis(X, k[1]));
+  rot[J.SPINE] = mul(rot[J.SPINE], mul(axis(X, k[1] + k[25]), axis(Z, -sd * k[26])));
   rot[J.CHEST] = mul(mul(axis(Y, sd * k[2]), rot[J.CHEST]), mul(axis(X, k[3]), axis(Z, sd * k[4])));
   rot[J.NECK] = mul(rot[J.NECK], axis(X, k[5]));
   rot[J.HEAD] = mul(rot[J.HEAD], axis(X, k[6]));
@@ -224,6 +256,18 @@ const layer = (
   const [pu, pf] = armOf(-sd, PAW);
   rot[other] = slerp(rot[other], pu, k[16]);
   rot[other + 1] = slerp(rot[other + 1], pf, k[16]);
+  // Charged, it folds over the chest for the wind-up, then is thrown back as the blow goes.
+  for (let i = 0; i < 2; i++) {
+    const w = k[23 + i];
+    if (w > 0) {
+      const [u, f] = COUNTER[i][sd < 0 ? 1 : 0];
+      rot[other - 1] = mul(rot[other - 1], axis(Y, -sd * FOLD_SHOULDER[i] * w));
+      // Never held still: it works against the strain, the elbow and the shoulder each at its own pace.
+      const [shrug, flex] = [sway(1.9 * clock, 50 + sd), sway(1.27 * clock - 0.2, 53 + sd)];
+      rot[other] = slerp(rot[other], mul(u, axis(Z, FOLD_LIFE[0] * shrug)), w);
+      rot[other + 1] = slerp(rot[other + 1], mul(f, axis(X, FOLD_LIFE[1] * flex)), w);
+    }
+  }
 };
 
 /** How wide the claws are spread `t` seconds into the stroke `c`: wide all through a charged one's strike. */

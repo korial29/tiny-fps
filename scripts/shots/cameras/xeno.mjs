@@ -30,6 +30,9 @@ export default {
     charge: { move: 'clawcharge', cams: 'front,side,threeq', frames: '140', warmup: '1' },
     chargerun: { move: 'clawrun', cams: 'foe8,wallside', frames: '140', warmup: '1' },
     chargesprint: { move: 'clawsprint', cams: 'foe8', frames: '140', warmup: '1' },
+    // The full charge in its own eyes with the camera's feel on: the view's tilt and dip. (A sprint is
+    // upright in play too, 11.25 m/s: only a dash passes fours.ts' 14.4, `chargesprint` is the real pose.)
+    chargefeel: { move: 'clawcharge', cams: 'bumpfp', frames: '140', warmup: '1' },
     // Its own eyes running (7 m/s), level: the guard's claws bobbing with the gait (1 s).
     fprun: { cams: 'fplevel', frames: '60', warmup: '30', speed: '7' },
   },

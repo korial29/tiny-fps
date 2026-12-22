@@ -1,7 +1,7 @@
 // The play head of a charged claw swipe (data.ts): what of the host's state it follows, held, let go
 // or dropped. Shared by the own view (view.ts) and the third person (body.ts).
 import { swingOf } from '../../../../shared/blade';
-import { TAILS } from '../../../../shared/constants/health';
+import { BLOW, PUNCHES, TAILS } from '../../../../shared/constants/health';
 import { TICK_HZ } from '../../../../shared/constants/core';
 import { noise } from '../../../../shared/maths/noise';
 import { TAU } from '../../../../shared/physics';
@@ -14,6 +14,9 @@ import {
   COIL_IN,
   COIL_RATE,
   DROP_RATE,
+  FOLD_FROM,
+  FOLD_IN,
+  FOLD_LEAST,
   FULL_IN,
   LEAD,
   SWAY_HZ,
@@ -23,7 +26,16 @@ import {
   TREMBLE_MIX,
   TREMBLE_WANDER,
   TREMBLE_WANDER_HZ,
+  THROW_BACK,
+  THROW_END,
+  THROW_IN,
+  THROW_LAG,
+  TOP,
 } from './data';
+
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+/** A tap's strike, seconds into its stroke: the host's. */
+const TAPPED_BY = PUNCHES[BLOW.CLAW_R].strike / TICK_HZ;
 
 /** What a stroke's charge is at: a plain swipe, FIRE held, let go too soon (a tap), dropped, let go charged. */
 export const STAGE = { PLAIN: 0, HELD: 1, TAPPED: 2, DROPPED: 3, LOOSED: 4 } as const;
@@ -96,6 +108,30 @@ export const looseOn = (c: Charge, p: PlayerState, dt: number) => {
   } else {
     c.loose = Math.min(Math.max(c.loose + dt, at), at + 1 / TICK_HZ);
   }
+};
+
+/** How far the other arm is folded over the chest, 0 to 1, the stroke `t` seconds in. */
+export const folded = (c: Charge, t: number): number => {
+  if (c.stage === STAGE.PLAIN) {
+    return 0;
+  }
+  const w = ease(span(c.held, FOLD_FROM, FOLD_IN)) * lerp(FOLD_LEAST, 1, powerOf(c)) * c.share;
+  return c.stage === STAGE.TAPPED
+    ? w * (1 - ease(span(t, TOP, TAPPED_BY)))
+    : c.stage === STAGE.LOOSED
+      ? w * (1 - ease(span(c.loose, THROW_LAG, THROW_IN)))
+      : w;
+};
+
+/** How far it is thrown back behind the blow, 0 to 1. */
+export const thrownBack = (c: Charge): number => {
+  if (c.stage !== STAGE.LOOSED) {
+    return 0;
+  }
+  const k = powerOf(c);
+  const [back, end] = [lerp(THROW_BACK[0], THROW_BACK[1], k), lerp(THROW_END[0], THROW_END[1], k)];
+  const w = ease(span(c.held, FOLD_FROM, FOLD_IN)) * lerp(FOLD_LEAST, 1, k);
+  return w * ease(span(c.loose, THROW_LAG, THROW_IN)) * (1 - ease(span(c.loose, back, end)));
 };
 
 /** The tremble of channel `ch` at `t` seconds, about -1 to 1: smooth, no two alike. */

@@ -21,13 +21,19 @@ import {
 } from '../data';
 import type { Swiping } from '../swipe';
 import { rakeAt, rakeHands } from '../view';
-import { STAGE, fullOf, powerOf, strain, sway, tremble } from './charge';
+import { STAGE, folded, fullOf, powerOf, strain, sway, thrownBack, tremble } from './charge';
 import type { Charge } from './charge';
 import {
   COIL_DRIFT,
   COIL_END,
   COIL_SKEW,
   COIL_START,
+  FOLD_AT,
+  FOLD_CLOSE,
+  FOLD_CURL,
+  FOLD_SHOULDER,
+  FOLD_SKEW,
+  FOLD_WRIST,
   FULL_PULL,
   HAND_COIL,
   HAND_FULL,
@@ -48,6 +54,8 @@ import {
   TENSE,
   TENSE_AT,
   TENSE_HZ,
+  THROW_AT,
+  THROW_ON,
   TOP,
   VIEW_SWAY,
   VIEW_TREMBLE,
@@ -80,6 +88,7 @@ export const spent = (s: Swiping): boolean => Math.min(s.t, s.was) >= RAKE_BACK 
 /** The digits' own tension in a row of chargeHand(), after the hands' five channels and the hand's share. */
 const DIGIT = 6;
 const BLADE = 11;
+const ELBOW = 12;
 const FROM: Vec3 = [0, 0, 0];
 
 /**
@@ -123,7 +132,7 @@ const heldHand = (c: Charge, t: number, sd: number, clock: number, h: Vec3, row:
   }
 };
 
-const START = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const START = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 const AT: Vec3 = [0, 0, 0];
 
 /** The hand of side `sd` let go of charged, `e` seconds ago: `h` moved to it, and `row`. */
@@ -206,9 +215,25 @@ const stroke = (
   }
 };
 
-const OLD = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const NEW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const OLD = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const NEW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 const ELSEWHERE: Vec3 = [0, 0, 0];
+
+const NONE = [0, 0];
+/** The hand `h` of the side `sd` folded and thrown back, that much each. */
+const counter = (h: Vec3, fold: number, thrown: number, sd: number, clock: number) => {
+  const side = sd < 0 ? 1 : 0;
+  for (let i = 0; i < 3 && (fold || thrown); i++) {
+    const live = VIEW_SWAY[i] * sway(clock - 0.17, 8 + i + 4 * side);
+    h[i] = lerp(h[i], FOLD_AT[i] + FOLD_SKEW[i] * side + live, fold);
+    // Thrown back it does not stop dead: it swings on out and up a little as it comes round.
+    h[i] = lerp(
+      h[i],
+      THROW_AT[i] + FOLD_SKEW[i] * side + live + THROW_ON[i] * (1 - thrown),
+      thrown,
+    );
+  }
+};
 
 /**
  * The hand of side `sd` through a swipe with a charge in it (loaded()), `lag` seconds behind the
@@ -225,6 +250,11 @@ export const chargeHand = (
   row: number[],
 ): number[] => {
   const [mine, was] = [sd == s.side, sd == s.wasSide];
+  // This hand folded and thrown back for the other's stroke: what is left of the one before, then
+  // this one's, over which its own goes.
+  const [gone, back] = was ? NONE : [folded(s.old, s.was), thrownBack(s.old)];
+  const [fold, thrown] = mine ? NONE : [folded(s.now, s.t), thrownBack(s.now)];
+  counter(h, gone, back, sd, clock);
   if (was) {
     stroke(s.old, s.was, 0, sd, clock, h, OLD);
   } else {
@@ -239,6 +269,7 @@ export const chargeHand = (
     for (let i = 0; i < 3; i++) {
       h[i] += VIEW_TENSE[i] * NEW[3];
     }
+    counter(h, fold, thrown, sd, clock);
   }
   const kept = mine ? 1 - NEW[5] : 1;
   for (let i = 0; i < row.length; i++) {
@@ -246,5 +277,14 @@ export const chargeHand = (
   }
   // Both hands' claws spread with a stroke, as the plain swipe's.
   row[1] = Math.max(NEW[1], OLD[1] * kept);
+  const bent = Math.max(gone * kept, fold);
+  row[0] += FOLD_WRIST * bent;
+  row[1] *= 1 - FOLD_CLOSE * bent;
+  row[BLADE] += FOLD_SHOULDER[0] * bent + FOLD_SHOULDER[1] * Math.max(back * kept, thrown);
+  row[ELBOW] = bent;
+  for (let d = 0; d < 5; d++) {
+    // The claws close one after the other as it tightens.
+    row[DIGIT + d] += FOLD_CURL[d] * bent * (1 + 0.25 * sway(0.7 * clock, 40 + d));
+  }
   return row;
 };

@@ -156,6 +156,43 @@ export const STRIDE_OUT = 0.24;
 /** What the left claws' side does otherwise: how much of each turn, and its hand's place, metres. */
 export const LEFT_TURN = 0.9;
 export const LEFT_HAND: Vec3 = [-0.02, -0.03, -0.03];
+/**
+ * The other arm through the wind-up (the user, 2026-12-22: "on replie le bras gauche et légère
+ * bascule de buste"): from FOLD_FROM to FOLD_IN seconds held, a beat after the striking one, it folds
+ * over the chest, FOLD_LEAST of the way there at once and the rest with the charge; at the release it
+ * goes THROW_LAG after the blow starts, is thrown back by THROW_IN and comes home from THROW_BACK to
+ * THROW_END (at no charge and at a full one), before the striking hand does.
+ */
+export const FOLD_FROM = 0.15;
+export const FOLD_IN = 0.52;
+export const FOLD_LEAST = 0.72;
+export const THROW_LAG = 0.012;
+export const THROW_IN = 0.13;
+export const THROW_BACK = [0.13, 0.17];
+export const THROW_END = [0.34, 0.5];
+/** The third person's: gait/fists.ts armOf()'s lift, out, inward and bend, folded and thrown back. */
+export const FOLD_ARM = [1.75, 0.35, 0.75, 1.6];
+export const THROW_ARM = [-0.35, 1, 0.4, 0.6];
+/** How far the folded arm works at the shoulder and the elbow while held, radians. */
+export const FOLD_LIFE = [0.5, 0.3];
+/** Its shoulder brought round with the one and thrown back with the other, radians. */
+export const FOLD_SHOULDER = [0.2, -0.32];
+/** The trunk's tilt, back then toward the striking side (radians, 10 degrees at a full charge), and over the blow. */
+export const TILT = [0.1, 0.145];
+export const TILT_HIT = [-0.13, -0.09];
+/**
+ * The own view's: its wrist folded (across the lower corner, near the body) and thrown back (out on its
+ * side, ahead of the eye, up), its elbow's pole, its wrist's bend, how much less its claws spread and
+ * how far each digit closes (index to little, thumb).
+ */
+export const FOLD_AT: Vec3 = [0.148, -0.086, 0.2];
+export const FOLD_SKEW: Vec3 = [0.008, -0.008, 0.01];
+export const THROW_AT: Vec3 = [0.35, -0.23, 0.2];
+export const THROW_ON: Vec3 = [0.05, 0.05, -0.05];
+export const FOLD_ELBOW: Vec3 = [1, -0.22, 0.05];
+export const FOLD_WRIST = 0.2;
+export const FOLD_CLOSE = 0.6;
+export const FOLD_CURL = [0.14, 0.18, 0.2, 0.17, 0.1];
 /** The body's tremble (radians at the chest, the clavicle and the wrist; metres at the hand) and sway. */
 export const BODY_TREMBLE = [0.016, 0.03, 0.06, 0.013];
 export const BODY_SWAY = [0.035, 0.05, 0.025];

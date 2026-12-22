@@ -878,4 +878,23 @@ describe('a claw swipe', () => {
     expect(right.dy).toBeLessThan(-0.005);
     expect(right.pitch).toBe(0);
   });
+
+  it('tilts the drawn view toward the striking side as it charges, 2 degrees at most, never the look', () => {
+    for (const [cut, side] of [
+      [BLOW.CLAW_R, 1],
+      [BLOW.CLAW_L, -1],
+    ]) {
+      const fx = createEffects();
+      let was = 0;
+      for (let i = 0; i <= 100; i++) {
+        fx.update(me({ fists: true, cut, swing: 11, charge: Math.min(i, 60) } as object), 0, DT);
+        expect(Math.abs(fx.roll - was)).toBeLessThan(0.002);
+        expect([fx.pitch, fx.yaw]).toEqual([0, 0]);
+        was = fx.roll;
+      }
+      expect(side * fx.roll).toBeGreaterThan(0.02);
+      expect(side * fx.roll).toBeLessThan(0.035);
+      expect(run(fx, me(), 1).roll).toBeCloseTo(0, 3);
+    }
+  });
 });

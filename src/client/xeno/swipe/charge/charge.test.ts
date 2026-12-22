@@ -109,6 +109,25 @@ describe('the charged claws in the own view (the user, 2026-12-22)', () => {
     }
   });
 
+  it('folds the other hand in and near for the wind-up, a beat later, and throws it out behind the blow', () => {
+    for (const left of [true, false]) {
+      const s = play(130, held(70), { left });
+      const [j, side] = left ? [1, 1] : [0, -1];
+      const own = (k: number) => s[k].hands[j];
+      // Not moved by a tap's first ticks: the guard's own tension only.
+      expect(gap(own(8), own(0))).toBeLessThan(0.05);
+      expect(side * own(66)[0]).toBeLessThan(side * own(0)[0] - 0.05);
+      expect(own(66)[2]).toBeLessThan(own(0)[2] - 0.08);
+      expect(side * own(78)[0]).toBeGreaterThan(side * own(66)[0] + 0.12);
+      // Home again before the striking hand is.
+      const home = (h: number) => {
+        const last = s[129].hands[h];
+        return s.reduce((at, { hands }, k) => (gap(hands[h], last) > 0.05 ? k : at), 0);
+      };
+      expect(home(j)).toBeLessThan(home(1 - j));
+    }
+  });
+
   it('is no mirrored copy, one hand of the other', () => {
     const [l, r] = [true, false].map(left => play(100, held(70), { left }));
     const off = l.map(({ hands }, k) => {

@@ -2,15 +2,13 @@
 // while held and uncoiled through the bound; the feet kept where the gait has them under the sunk
 // hips, the head on the prey whatever the trunk does.
 import { inv } from '../../../body/constants';
-import { along, reach } from '../../../body/reach';
 import { sample } from '../../../clip/clip';
-import { basis, mix, sub, unit } from '../../../mesh';
 import type { Vec3 } from '../../../mesh';
-import { JOINT as J, axis, mul, slerp, solve, turn } from '../../../rig';
+import { JOINT as J, axis, mul, slerp } from '../../../rig';
 import type { Pose, Quat } from '../../../rig';
 import { ease, span } from '../../../shape/ease';
 import { SWIPE, SWIPE_END } from '../data';
-import { STAGE, fullOf, powerOf, strain, sway, tremble } from './charge';
+import { STAGE, folded, fullOf, powerOf, strain, sway, thrownBack, tremble } from './charge';
 import type { Charge } from './charge';
 import {
   BODY_COIL,
@@ -27,23 +25,20 @@ import {
   FEET_LAND,
   FEET_THRU,
   HEAD_LIFE,
-  KNEES,
   LAND_AT,
   LEFT_HAND,
   LEFT_TURN,
   LOOSED,
   STRIDE_OUT,
   THRU_AT,
+  TILT,
+  TILT_HIT,
   TOP,
-  TRAIL,
-  TRAIL_FROM,
 } from './data';
 
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const X = [1, 0, 0] as const;
-const FORWARD: Vec3 = [0, 0, -1];
 const Z: Vec3 = [0, 0, 1];
-const DOWN: Vec3 = [0, -1, 0];
 
 /** Whether the stroke `c`, `t` seconds in, is still played out on the body. */
 export const lasting = (c: Charge, t: number): boolean =>
@@ -55,13 +50,15 @@ export const lasting = (c: Charge, t: number): boolean =>
 
 /** SWIPE's channels, then the hips' sink and way ahead (metres) and the head's hold on the prey. */
 export const CHANNELS = 23;
+/** Then the other arm's: folded over the chest, thrown back; and the trunk's tilt back and toward the striking side. */
+export const ROW = CHANNELS + 4;
 /** The channels turned about the body's upright or its length: the left's differ a little (LEFT_TURN). */
 const TURNS = [0, 2, 4, 7, 8];
 
 /** The row held at `t` into the swipe: its wind-up, stalled at its top, drawn on into the coil. */
 const heldRow = (c: Charge, t: number, sd: number, clock: number, row: number[]) => {
   sample(SWIPE, t, row);
-  row[20] = row[21] = row[22] = 0;
+  row.fill(0, 20);
   const coil = c.stage === STAGE.TAPPED ? c.coil * (1 - ease(span(t, TOP, 0.083))) : c.coil;
   if (coil > 0) {
     const k = ease(powerOf(c)) * 0.92 + 0.08 * fullOf(c);
@@ -102,10 +99,14 @@ const heldRow = (c: Charge, t: number, sd: number, clock: number, row: number[])
     }
     row[20] += coil * 0.012 * sway(clock, ch + 5);
   }
+  row[23] = folded(c, t);
+  const lean = ease(powerOf(c)) * 0.75 + 0.25;
+  row[25] = coil * lean * TILT[0] * (1 + 0.2 * sway(0.8 * clock, 31));
+  row[26] = coil * lean * TILT[1] * (1 + 0.15 * sway(0.9 * clock, 32)) * (sd < 0 ? LEFT_TURN : 1);
   if (c.share < 1) {
     // Dropped: what is left of it over the prowl. The hand's place stays, its weight goes.
-    for (let i = 0; i < CHANNELS; i++) {
-      row[i] *= i > 8 && i < 15 ? 1 : c.share;
+    for (let i = 0; i < ROW; i++) {
+      row[i] *= i == 23 || (i > 8 && i < 15) ? 1 : c.share;
     }
   }
 };
@@ -142,6 +143,13 @@ export const bodyRow = (c: Charge, t: number, sd: number, clock: number, row: nu
     }
     row[i] = v;
   }
+  // The other arm trades places with the striking one; the trunk tips over the blow, then rights itself.
+  row[23] = folded(c, t);
+  row[24] = thrownBack(c);
+  const over = ease(span(c.loose, 0, LOOSED + 0.03));
+  const up = 1 - ease(span(c.loose, thru, end));
+  row[25] = lerp(row[25], TILT_HIT[0] * (0.4 + 0.6 * k), over) * up;
+  row[26] = lerp(row[26], TILT_HIT[1] * (0.4 + 0.6 * k), over) * up;
 };
 
 /** The head's way in the pelvis's parent: what heeded() keeps. */
@@ -150,7 +158,7 @@ const headOf = (rot: Quat[]): Quat =>
 
 /**
  * `pose` with the rotations `rot` a charged stroke laid over it, its hips sunk and moved by `row`, the
- * head kept as it was on the prey; its legs are planted()'s.
+ * head kept as it was on the prey; its legs are planted()'s (legs.ts).
  */
 export const braced = (pose: Pose, rot: Quat[], row: readonly number[], clock: number): Pose => {
   const [sink, ahead, heed] = [row[20], row[21], row[22]];
@@ -171,53 +179,11 @@ export const braced = (pose: Pose, rot: Quat[], row: readonly number[], clock: n
   return { ...pose, rot, hips: [hx, hy - sink, hz - ahead] };
 };
 
-/** Reins in the thighs `rot` that trail past TRAIL_FROM, after the release of `c`. */
-export const reined = (rot: Quat[], c: Charge) => {
+/** How far the thighs are reined in (legs.ts) after the release of `c`, 0 to 1. */
+export const reinOf = (c: Charge): number => {
   if (c.stage !== STAGE.LOOSED) {
-    return;
+    return 0;
   }
   const end = lerp(BODY_END[0], BODY_END[1], powerOf(c)) + STRIDE_OUT;
-  const w = ease(span(c.loose, 0, LOOSED)) * (1 - ease(span(c.loose, end - 0.12, end)));
-  for (const thigh of [J.THIGH_L, J.THIGH_R]) {
-    const d = turn(rot[thigh], DOWN);
-    const over = Math.atan2(d[2], -d[1]) - TRAIL_FROM;
-    if (over > 0) {
-      const room = TRAIL - TRAIL_FROM;
-      const kept = room * (1 - Math.exp(-over / room));
-      rot[thigh] = mul(axis([...X], w * (over - kept)), rot[thigh]);
-    }
-  }
-};
-
-/**
- * The braced pose `q` with its hips at `hip`, its feet back where `pose` stands and its knees bent
- * over them, `w` of the way; on the `run` the knees bend as the gait's.
- */
-export const planted = (pose: Pose, q: Pose, hip: number, w: number, run: number): Pose => {
-  q.hips[1] = hip;
-  const { rot } = q;
-  const stood = solve(pose);
-  const s = solve(q);
-  const [r, , f] = basis(pose.yaw, 0);
-  // The way the knees bend: with the turned hips'.
-  const hipped = turn(s.rot[J.PELVIS], FORWARD);
-  const way = mix(f, [hipped[0], 0, hipped[2]], KNEES[0]);
-  for (const thigh of [J.THIGH_L, J.THIGH_R]) {
-    const [was, shin, foot] = [rot[thigh], rot[thigh + 1], rot[thigh + 2]];
-    // The knees ahead and apart, over the feet, as a crouch bends them; the gait's own on the run.
-    const apart = along(way, r, thigh === J.THIGH_L ? -KNEES[1] : KNEES[1]);
-    const own = sub(stood.pos[thigh + 1], mix(stood.pos[thigh], stood.pos[thigh + 2], 0.5));
-    reach(
-      q,
-      s,
-      thigh,
-      stood.pos[thigh + 2],
-      mix(unit(apart), unit(along(own, f, 0.04)), 0.6 * run),
-    );
-    const under = mul(mul(s.rot[J.PELVIS], rot[thigh]), rot[thigh + 1]);
-    rot[thigh + 2] = slerp(foot, mul(inv(under), stood.rot[thigh + 2]), w);
-    rot[thigh] = slerp(was, rot[thigh], w);
-    rot[thigh + 1] = slerp(shin, rot[thigh + 1], w);
-  }
-  return q;
+  return ease(span(c.loose, 0, LOOSED)) * (1 - ease(span(c.loose, end - 0.12, end)));
 };

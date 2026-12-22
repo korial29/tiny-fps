@@ -128,7 +128,7 @@ const GUN_VIEW: Vec3 = [
 const RAKED = [0, 0, 0, 0, 0];
 const NO_RAKE = [0, 0, 0, 0, 0];
 /** The same with a charge in it (chargeHand()). */
-const CHARGED = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const CHARGED = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 const NO_GUARD = [0, 0, 0, 0, 0, 0, 0, 0];
 /** The xeno's guard (guardAt(), guardHand()), written each frame. */
 const GUARDED: Vec3 = [0, 0, 0];
@@ -466,6 +466,11 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   }
   if (gunned > ON) {
     bend = unit(mix(bend, stroke([GUN_ELBOW[0] * sd, GUN_ELBOW[1], -GUN_ELBOW[2]]), gunned));
+  }
+  if (charged && CHARGED[12] > 0) {
+    // The arm folded for the other's blow: its elbow out, the forearm across the lower corner.
+    const [ex, ey, ez] = kit.xeno.FOLD_ELBOW;
+    bend = unit(mix(bend, stroke([ex * sd, ey, -ez]), CHARGED[12]));
   }
   const off = sd > 0 && slip ? along([0, 0, 0], turn(slip), st.hold) : undefined;
   // The charged claws' shoulder goes back with the hand and is thrown in behind the strike.

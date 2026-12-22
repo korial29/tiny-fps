@@ -27,6 +27,9 @@ const SHARED = {
     'client/foliage/layers.ts',
     'client/landfall/constants.ts',
   ],
+  // The open Seraphfall's scenery: the sides' tint (TEAM_TINT), a constant of the map's hub, which
+  // the entry's maps read too.
+  'client/seraph/open/sanctuary.ts': ['shared/map.ts'],
   // The rank panel (character screen) and the XP summary (end screen): the profile's data, its
   // standing() and the insignia are the live bar's and the name tags' too (the user, 2026-12-16).
   'client/profile/panel.ts': [

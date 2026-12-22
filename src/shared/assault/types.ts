@@ -37,6 +37,19 @@ export interface BunkerDef {
   forward: Seat[];
 }
 
+/**
+ * One run of barbed wire (the user, 2026-12-22: "barbed wire, so that the attackers do not get into
+ * the bunker too easily"): a straight strip on the ground from `a` to `b` (each a point on the
+ * ground), `half` m either side of that line and `high` m over the ground between them. No box: a
+ * body goes into it, held back and cut (WIRE_* in data.ts), and the bots walk round it.
+ */
+export interface WireRun {
+  a: Vec3;
+  b: Vec3;
+  half: number;
+  high: number;
+}
+
 /** The landing's places. */
 export interface AssaultDef {
   barges: BargeLane[];
@@ -52,4 +65,6 @@ export interface AssaultDef {
   gullies: Vec3[];
   /** The band the shells fall in, x0, z0, x1, z1: the beach and the slope's foot. */
   shells: [x0: number, z0: number, x1: number, z1: number];
+  /** The barbed wire round the bunkers. Absent: none. */
+  wires?: readonly WireRun[];
 }

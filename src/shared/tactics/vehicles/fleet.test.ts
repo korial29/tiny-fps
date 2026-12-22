@@ -17,8 +17,8 @@ import { indexOf, isCrew } from './fleet';
 const every: Every = () => () => {};
 
 /** A match with both seats human, so that nothing moves unless the test says so; red's hero joined. */
-const start = (red: number[] = [], blue: number[] = []) => {
-  const m = createMatch({ map: 'highline', seed: 5, open: 1 }, every);
+const start = (red: number[] = [], blue: number[] = [], seed = 5) => {
+  const m = createMatch({ map: 'highline', seed, open: 1 }, every);
   const peer = join(m.room, 'hero');
   m.start();
   const hero = m.human()!;
@@ -217,6 +217,19 @@ describe('a vehicle’s orders', () => {
     expect([p.bar, p.owner]).toEqual([0, -1]);
     t.vehicleOrder(0, 0, { kind: 'retreat' });
     expect(v.crew.every(id => t.alive(id)?.mode === MODE.RIDE)).toBe(true);
+  });
+
+  it('fly one side’s plane lower than the other’s, which side drawn with the match', () => {
+    const lower = [5, 6].map(seed => {
+      const { f, of, t, tick } = start([PLANE], [PLANE], seed);
+      for (const team of [0, 1]) {
+        const r = f.rover(of(team));
+        t.vehicleOrder(team, 0, { kind: 'patrol', at: [r.x, 0, r.z] });
+      }
+      tick(9 * TICK_HZ, () => [0, 1].forEach(team => (f.rover(of(team)).hp = 10)));
+      return f.rover(of(0)).y < f.rover(of(1)).y ? 0 : 1;
+    });
+    expect(new Set(lower).size).toBe(2);
   });
 
   it('send a plane out of missiles home, to load four, and back at its foe', () => {

@@ -1279,7 +1279,8 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
 - **Modules.** `src/shared/tactics/`: `match.ts` (`createMatch()`: the room, its
   definition with the control points' buildings, `tacticsDef()`, the layer run
   after each tick), `tactics.ts` (squads, points, bank, drops, fog, heroes, the
-  end), `seats.ts` (two commander seats, a human's or the AI's), `hook.ts` (the
+  end; its parts in `setup.ts`, `muster.ts`, `watch.ts`, `refresh.ts` and
+  `score.ts`), `seats.ts` (two commander seats, a human's or the AI's), `hook.ts` (the
   pages' messages), `view.ts` (what each team is sent), `seating.ts` (a
   server's seats). The page: `demo/rts/mount.ts` (game, view, controls,
   requisition, boards) over a link, `demo/rts/link/`: `host.ts` (the room in
@@ -1361,7 +1362,9 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   - The jeep takes the shortest way with room for it over a metre grid of the
     floor (`grid.ts`, `jeep.ts`). The plane (`plane.ts`) flies 20 to 25 m up
     over the parapets, circles, strikes in passes, and loads its four missiles
-    on its pad alone (`Room.padded()`).
+    on its pad alone (`Room.padded()`). Each of the four flies at its own height;
+    which side takes the lower pair is drawn for each match (`LEVELS`), for the
+    lower of two planes that meet comes out better.
   - A plane lifts the fog `PLANE_FOG` round it on the ground. An enemy vehicle
     in the fog goes out as an empty slot, its crew left out (`TeamView.rovers`,
     `absent`). `Room.plating` turns several hp of shots into one: a squad
@@ -1369,7 +1372,8 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   - Wire (`protocol/vehicles.ts`): `vehicle` and `garage` messages, `ready` with
     `vehicles`, and a section at the end of the frame while there is any.
   - The AI (`ai.ts`) requisitions one in `TAKES` of its matches, keeps it just
-    ahead of its strongest squad, and buys when no squad needs the points.
+    ahead of its strongest squad, and buys when no squad needs the points: a
+    plane, then a jeep, in turn, the same for both sides.
 
 ### Movement
 

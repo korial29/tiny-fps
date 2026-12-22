@@ -4,8 +4,10 @@ import { expect, it } from 'vitest';
 import { join } from '../../../../test/bot';
 import { TICK_HZ } from '../../constants/core';
 import type { Every } from '../../types';
+import { COMMAND_EVERY } from '../data';
 import { createMatch } from '../match';
-import { MAX_VEHICLES, REST } from './data';
+import { createPilots } from './ai';
+import { JEEP, MAX_VEHICLES, PLANE, REST } from './data';
 
 const every: Every = () => () => {};
 
@@ -49,3 +51,23 @@ it('uses what it has, and buys another once its bank allows', () => {
   expect(t.buyVehicle(0, 0)).toBe(false);
   expect(t.vehicleOrder(0, 0, { kind: 'stop' })).toBe(false);
 }, 60_000);
+
+// Red bought its planes first and blue its jeeps, and red's planes always flew the lower, which wins
+// a meeting: red won most AI matches (fixed 2026-12-22).
+it('buys the same kinds in the same turns for both sides', () => {
+  const kinds: number[][] = [[], []];
+  const pilots = createPilots({
+    fleet: {
+      priceOf: () => 50,
+      buy: (team: number, kind: number) => kinds[team].push(kind) > 0,
+    },
+    bank: [500, 500],
+    reserve: () => 0,
+  } as unknown as Parameters<typeof createPilots>[0]);
+  for (let k = 0; k < (4 * REST) / COMMAND_EVERY; k++) {
+    pilots.spend(0);
+    pilots.spend(1);
+  }
+  expect(kinds[0].slice(0, 3)).toEqual([PLANE, JEEP, PLANE]);
+  expect(kinds[1]).toEqual(kinds[0]);
+});

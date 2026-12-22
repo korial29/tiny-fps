@@ -130,7 +130,8 @@ export const createPilots = (o: {
       if (looks[team] * COMMAND_EVERY < REST) {
         return;
       }
-      const kind = (turns[team] + team) % 2 ? JEEP : PLANE;
+      // The same turns for both: red bought its planes first, blue its jeeps (until 2026-12-22).
+      const kind = turns[team] % 2 ? JEEP : PLANE;
       if (fleet.priceOf(team, kind) + o.reserve(team) <= o.bank[team] && fleet.buy(team, kind)) {
         looks[team] = 0;
         turns[team]++;

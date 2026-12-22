@@ -51,6 +51,8 @@ export const createFleet = (o: {
   benched: () => Set<number>;
   landed: Set<number>;
   ticks: () => number;
+  /** The side whose planes fly lower in this match (data.ts LEVELS). */
+  low: () => number;
   armOne: (p: Player) => void;
 }) => {
   const { room, alive } = o;
@@ -191,7 +193,7 @@ export const createFleet = (o: {
     minds.set(
       v,
       v.kind === PLANE
-        ? { plane: createPlane(w, LEVELS[v.team * MAX_VEHICLES + v.slot]) }
+        ? { plane: createPlane(w, LEVELS[(v.team === o.low() ? 0 : MAX_VEHICLES) + v.slot]) }
         : { jeep: createJeep(w) },
     );
     v.crew.forEach((id, k) => {

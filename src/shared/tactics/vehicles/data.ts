@@ -65,8 +65,13 @@ export const [MEET, ROUND] = [14, 3.2];
 
 // ---- The plane (plane.ts).
 
-/** Its height over the ground (the user, 2026-12-22: 20 to 25 m), one level for each of the four. */
-export const LEVELS: readonly number[] = [20.5, 22, 23.5, 25];
+/**
+ * Its height over the ground (the user, 2026-12-22: 20 to 25 m), one level for each of the four: a
+ * side's two, then the other's. Which side takes the first pair is drawn for each match (fleet.ts
+ * `low`): the lower of two planes meeting comes out better, and red, always the lower, lost 2 of
+ * them to blue's 11 in 80 mirrored openings (13 to 3 with the levels exchanged, 2026-12-22).
+ */
+export const LEVELS: readonly number[] = [21, 24, 22, 25];
 /** Its speed on a straight way, round a patrol and on an attack run. */
 export const [CRUISE, TURN_V, RUN_V] = [30, 18, 22];
 /** The radius of a patrol, and how far round it ahead of itself it flies at (radians). */

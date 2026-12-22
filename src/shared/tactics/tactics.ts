@@ -311,6 +311,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     benched,
     landed,
     ticks: () => ticks,
+    low: () => (seed + matches) & 1,
     armOne,
   });
   const { fleet, pilots } = garage;

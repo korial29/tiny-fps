@@ -1,6 +1,6 @@
 // The xeno's own hands (the user, 2026-12-22: its fingers moved in small jerks at rest). A hand is
 // some 4 ms to build, so the own grip moves in steps (grip-steps.ts): an eighth of a fist at a time,
-// a jump of up to 30 degrees at a claw's tip on a hand that is always in sight. These are built
+// a jump of up to 32 degrees at a claw's tip on a hand that is always in sight. These are built
 // once at a few curls instead, then blended each frame, each digit at a curl of its own: smooth, and
 // no hand built in a match. Every curl gives the same vertices in the same order.
 import { CHITIN_X } from '../xeno/data/common';

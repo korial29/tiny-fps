@@ -27,12 +27,15 @@ import {
   FIRE_FAR,
   FIRE_NEAR,
   GAP,
+  HOP,
   LEAD,
+  MEETS,
   OVER_PAD,
   PAST,
   PAUSE,
   RUN_V,
   SINK,
+  SOON,
   TOUCHDOWN,
   TURN_V,
 } from './data';
@@ -66,6 +69,17 @@ const DOWN = KEY.CROUCH;
 
 type Flat = [x: number, z: number];
 
+/** Whether plane `r`, the higher, is about to pass through ship `o`. */
+const over = (r: Rover, o: Rover): boolean => {
+  if (o === r || !o.ship || vacant(o) || r.y < o.y || r.y - o.y > APART_Y + HOP) {
+    return false;
+  }
+  const [x, z, u, v] = [o.x - r.x, o.z - r.z, o.vx - r.vx, o.vz - r.vz];
+  // The moment they are nearest, on their present ways.
+  const t = Math.max(0, Math.min(SOON, -(x * u + z * v) / (u * u + v * v || 1)));
+  return Math.hypot(x + u * t, z + v * t) < MEETS;
+};
+
 export const createPlane = (w: World, level: number) => {
   const { x0, z0, w: wide, l: long } = gridOf(w);
   const high = w.def.open!.ground + level;
@@ -93,6 +107,9 @@ export const createPlane = (w: World, level: number) => {
         ux += ((r.x - o.x) / (d || 1)) * away;
         uz += ((r.z - o.z) / (d || 1)) * away;
       }
+    }
+    if (!low && fleet.some(o => over(r, o))) {
+      h += HOP;
     }
     const speed = Math.hypot(ux, uz);
     // What the engines must give: the speed it lacks, and the drag at the speed it has.

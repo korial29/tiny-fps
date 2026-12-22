@@ -67,7 +67,7 @@ describe('the requisition’s vehicles', () => {
   it('stand on their spots from the start, crews seated, paid from the budget', () => {
     const { t, f, room, of, tick } = start([JEEP, PLANE], []);
     expect(room.players()).toHaveLength(BODIES);
-    expect(t.bank()[0]).toBeCloseTo(300 - 80 - 70 - 90);
+    expect(t.bank()[0]).toBeCloseTo(300 - 80 - 50 - 70);
     const [jeep, plane] = [of(0, 0), of(0, 1)];
     expect([jeep.index, plane.index]).toEqual([indexOf(0, 0, JEEP), indexOf(0, 1, PLANE)]);
     expect(room.rovers.map(vacant).filter(v => !v)).toHaveLength(2);
@@ -124,7 +124,7 @@ describe('a vehicle bought during the match', () => {
     expect(t.buyVehicle(0, PLANE)).toBe(false);
     expect(of(0, 1).state).toBe('due');
     const poor = start();
-    (poor.t.bank() as number[])[0] = 69;
+    (poor.t.bank() as number[])[0] = 49;
     expect(poor.t.buyVehicle(0, JEEP)).toBe(false);
   });
 
@@ -150,13 +150,13 @@ describe('a vehicle lost', () => {
     const { t, f, of, tick, room } = start([JEEP], []);
     const v = of(0);
     const r = f.rover(v);
-    expect(f.priceOf(0, JEEP)).toBe(70);
+    expect(f.priceOf(0, JEEP)).toBe(50);
     room.wreck(r, NOBODY, 1);
     tick(1);
     expect(v.state).toBe('lost');
     expect(v.crew.every(id => !t.alive(id))).toBe(true);
-    expect(f.priceOf(0, JEEP)).toBe(35);
-    expect(f.priceOf(0, PLANE)).toBe(90);
+    expect(f.priceOf(0, JEEP)).toBe(25);
+    expect(f.priceOf(0, PLANE)).toBe(70);
     tick(310);
     expect(vacant(r)).toBe(true);
     expect(v.crew.every(id => t.benched(id))).toBe(true);

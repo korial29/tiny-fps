@@ -29,6 +29,7 @@ import {
   ROUND,
   STUCK,
   THERE,
+  WALL,
   WIDE,
 } from './data';
 import { gridOf, roomAt, straight, wayOf } from './grid';
@@ -52,6 +53,17 @@ export const createJeep = (w: World) => {
   /** Ticks it has stood while it meant to drive, and when it stops backing out. */
   let still = 0;
   let back = -Infinity;
+  /** Turning round where there is no room to: when it stops going forward, and the ticks it has met a wall for. */
+  let fore = -Infinity;
+  let met = 0;
+  const against = (speed: number) => {
+    met = speed < 0.3 ? met + 1 : 0;
+    if (met < WALL * TICK_HZ) {
+      return false;
+    }
+    met = 0;
+    return true;
+  };
 
   /** Standing: the brake, then the handbrake. */
   const stand = (r: Rover): Intent => {
@@ -188,7 +200,18 @@ export const createJeep = (w: World) => {
       const yaw = toward(r.x, r.z, at[0], at[2]);
       const err = Math.abs(turn(r.yaw, yaw));
       if (t < back) {
-        // Backing out, its nose coming round toward its way.
+        if (!against(speed)) {
+          // Backing out, its nose coming round toward its way.
+          return { keys: KEY.BACK, yaw, pitch: 0 };
+        }
+        // Something behind it: forward again, a little farther round.
+        [back, fore] = [-Infinity, t + BACK_UP * TICK_HZ];
+      }
+      if (t < fore && err > 0.9) {
+        if (!against(speed)) {
+          return { keys: speed < BEND ? KEY.FORWARD : 0, yaw, pitch: 0 };
+        }
+        [back, fore] = [t + BACK_UP * TICK_HZ, -Infinity];
         return { keys: KEY.BACK, yaw, pitch: 0 };
       }
       still = speed < CRAWL ? still + 1 : 0;

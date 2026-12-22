@@ -16,12 +16,17 @@ export interface VehicleKind {
   crew: number;
   about: string;
 }
-/** The kinds, by the index the wire and the shop name them with. */
+/**
+ * The kinds, by the index the wire and the shop name them with. The first prices, 70 and 90, made
+ * them a poor buy (AI against AI, 2026-12-22): a squad of about that price in their place won 15 of
+ * 16 matches, the points kept in the bank 5 of 8 against a jeep. So 50 and 70, and a sturdier jeep
+ * (PLATING): even with the points kept, still behind one more squad, which captures.
+ */
 export const JEEP = 0;
 export const PLANE = 1;
 export const VEHICLE_KINDS: readonly VehicleKind[] = [
-  { name: 'Jeep', cost: 70, crew: 2, about: 'Driver and gunner: fast, fires on the move.' },
-  { name: 'Plane', cost: 90, crew: 1, about: 'Lifts the fog under its path, four missiles.' },
+  { name: 'Jeep', cost: 50, crew: 2, about: 'Driver and gunner: fast, fires on the move.' },
+  { name: 'Plane', cost: 70, crew: 1, about: 'Lifts the fog under its path, four missiles.' },
 ];
 
 /** Seconds an arrival waits for someone standing on its spot, and the metres round it that count. */
@@ -53,6 +58,8 @@ export const RANGE = 24;
 export const [REPLAN, MOVED] = [1, 5];
 /** Stuck: slower than CRAWL for STUCK seconds under way, it backs out for BACK_UP seconds and plans afresh. */
 export const [CRAWL, STUCK, BACK_UP] = [1, 1.2, 1.1];
+/** Backed into a wall, or up to one, for this long (seconds) as it turns round: the other way. */
+export const WALL = 0.35;
 /** Metres ahead it looks for another vehicle in its way, and how far aside it goes round it. */
 export const [MEET, ROUND] = [14, 3.2];
 
@@ -80,6 +87,11 @@ export const [CHANCE, PAUSE] = [45, 3];
 export const LEAD = 0.7;
 /** Metres round it it keeps other ships out of, level and in height. */
 export const [APART, APART_Y] = [18, 4];
+/**
+ * Two planes on their way through one another (within MEETS metres, in SOON seconds): the higher one
+ * goes over, HOP metres up for the while. Their levels alone let banked wings touch.
+ */
+export const [MEETS, SOON, HOP] = [16, 2.5, 5];
 /** The ground a plane lifts the fog from, whatever stands on it: a fighter's is FOG_R 35. */
 export const PLANE_FOG = 55;
 
@@ -90,7 +102,7 @@ export const PLANE_FOG = 55;
  * marines downed a plane in a second (measured, 2026-12-22), for they fire at one hull together.
  * A blast (a rocket, a missile, a grenade) goes through it.
  */
-export const PLATING: readonly [number, number] = [2, 4];
+export const PLATING: readonly [number, number] = [4, 4];
 
 /**
  * A squad sent after a vehicle, a jeep then a plane, stands within REACH of it, on the ground, and
@@ -105,5 +117,10 @@ export const FAR_OFF: readonly [number, number] = [28, 38];
 export const TAKES = 0.6;
 /** Seconds between two it buys during the match, and the points it leaves in the bank beside its reserve. */
 export const REST = 45;
+/**
+ * Metres ahead of its strongest squad, toward where that goes, its jeep and its plane keep: sent
+ * straight to the point they got there alone, long before it, and died there (measured, 2026-12-22).
+ */
+export const AHEAD: readonly [number, number] = [6, 22];
 /** Metres its jeep leaves its squad by for an enemy it sees. */
 export const FORAY = 60;

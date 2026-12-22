@@ -217,7 +217,8 @@ export const wayOf = (w: World, a: Vec3, b: Vec3): Vec3[] | undefined => {
   if (roomAt(g, a[0], a[2]) >= WIDE && straight(g, a, end, ROOMY)) {
     return [end];
   }
-  let [from, to] = [nearest(g, a[0], a[2]), nearest(g, end[0], end[2])];
+  const from = nearest(g, a[0], a[2]);
+  let to = nearest(g, end[0], end[2]);
   if (from < 0 || to < 0) {
     return undefined;
   }

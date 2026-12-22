@@ -10,7 +10,7 @@ import type { PlayerState } from '../../types';
 import type { Point } from '../points';
 import { centreOf } from '../squads';
 import type { Squad } from '../squads';
-import { FORAY, JEEP, PLANE, REST } from './data';
+import { AHEAD, FORAY, JEEP, PLANE, REST } from './data';
 import { isCrew } from './fleet';
 import type { Fleet } from './fleet';
 import type { Vehicle, VehicleOrder } from './types';
@@ -64,7 +64,7 @@ export const createPilots = (o: {
     v.command.kind === c.kind &&
     ('foe' in c ? v.command.foe === c.foe : true) &&
     ('at' in c
-      ? !!v.command.at && far({ x: v.command.at[0], z: v.command.at[2] }, c.at) < 4
+      ? !!v.command.at && far({ x: v.command.at[0], z: v.command.at[2] }, c.at) < 8
       : true);
   const give = (v: Vehicle, c: VehicleOrder) => {
     if (!same(v, c)) {
@@ -79,6 +79,15 @@ export const createPilots = (o: {
     return open?.at ?? goal ?? points[Math.floor(points.length / 2)].at;
   };
 
+  /** The spot `ahead` metres before the squad at `middle` on its way to `goal`: `goal` once it is nearer. */
+  const before = (middle: Vec3 | undefined, goal: Vec3, ahead: number): Vec3 => {
+    const d = middle ? far({ x: goal[0], z: goal[2] }, middle) : 0;
+    const k = ahead / d;
+    return middle && d > ahead
+      ? [middle[0] + (goal[0] - middle[0]) * k, goal[1], middle[2] + (goal[2] - middle[2]) * k]
+      : goal;
+  };
+
   return {
     /** `team`'s vehicles each toward what they do next. */
     command(team: number): void {
@@ -89,7 +98,7 @@ export const createPilots = (o: {
         }
         const r = fleet.rover(v);
         if (v.kind === PLANE) {
-          const at = watched(team, goal);
+          const at = before(middle, watched(team, goal), AHEAD[PLANE]);
           // Out of missiles, home, and there till it is full again.
           const n = r.nades ?? 0;
           if (!n || (v.command.kind === 'retreat' && n < SHIP.MISSILES)) {
@@ -104,7 +113,7 @@ export const createPilots = (o: {
           give(v, foe === undefined ? { kind: 'patrol', at } : { kind: 'attack', foe });
           continue;
         }
-        const base = goal ?? middle;
+        const base = goal ? before(middle, goal, AHEAD[JEEP]) : middle;
         const foe = foeNear(team, [r.x, r.y, r.z], FORAY, false);
         if (foe !== undefined) {
           give(v, { kind: 'attack', foe });

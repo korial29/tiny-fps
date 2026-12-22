@@ -24,21 +24,22 @@ describe('the vehicles’ shop', () => {
   });
 
   it('takes them from the squads’ budget, two a side at most', () => {
-    expect(costOfVehicles([JEEP, PLANE], shop)).toBe(160);
-    expect(leftWith([0, 1], [JEEP], shop)).toBe(90);
+    expect(costOfVehicles([JEEP, PLANE], shop)).toBe(120);
+    expect(leftWith([0, 1], [JEEP], shop)).toBe(110);
     expect(validWith([0, 1], [JEEP, PLANE], shop)).toBe(true);
-    expect(validWith([0, 1, 2], [JEEP], shop)).toBe(false);
+    expect(validWith([0, 1, 2], [JEEP], shop)).toBe(true);
+    expect(validWith([0, 1, 2], [PLANE], shop)).toBe(false);
     expect(validWith([1], [JEEP, JEEP, JEEP], shop)).toBe(false);
     expect(validWith([], [JEEP], shop)).toBe(false);
     expect(validWith([0], [7], shop)).toBe(false);
     expect(canAddVehicle([0, 1], [JEEP], PLANE, shop)).toBe(true);
-    expect(canAddVehicle([0, 1, 1], [], PLANE, { ...shop, budget: 280 })).toBe(false);
+    expect(canAddVehicle([0, 1, 1], [], PLANE, { ...shop, budget: 260 })).toBe(false);
   });
 
   it('sells a lost one again at the squads’ share, a quarter off with the generator', () => {
-    expect(vehicleCost(JEEP, shop, false, false)).toBe(70);
-    expect(vehicleCost(JEEP, shop, true, false)).toBe(35);
-    expect(vehicleCost(PLANE, shop, true, true)).toBe(34);
+    expect(vehicleCost(JEEP, shop, false, false)).toBe(50);
+    expect(vehicleCost(JEEP, shop, true, false)).toBe(25);
+    expect(vehicleCost(PLANE, shop, true, true)).toBe(26);
   });
 
   it('gives the enemy commander one some of the time, within its budget, the same each time', () => {

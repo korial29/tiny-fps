@@ -76,6 +76,19 @@ describe('a jeep', () => {
     expect(jeep.think(r, {}, 1, [r]).keys).toBe(KEY.JUMP);
   });
 
+  it('turns round between two walls where it has no room to in one go', () => {
+    // The gate of open Highline 8 one stood in for 12 s, a wall ahead and one behind.
+    const u = worldOf(8);
+    const jeep = createJeep(u);
+    const r = Object.assign(park(u)[0], { x: 65.7, z: 100.2, yaw: 3.23 });
+    let t = 0;
+    for (; Math.hypot(r.x - 65.7, r.z - 100.2) < 15 && t < 20 * TICK_HZ; t++) {
+      const i = onWire({ ...jeep.think(r, { to: [19.7, 12, 103.3] }, t, [r]), seq: 0 });
+      drive(r, i, u, [r]);
+    }
+    expect(t).toBeLessThan(9 * TICK_HZ);
+  });
+
   it('parks beside a spot it cannot stand on', () => {
     const g = gridOf(w);
     const wall = w.def.brushes.find(

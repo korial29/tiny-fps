@@ -57,7 +57,19 @@ export const HILL = {
  * `from` and `to` (fading in over `ease` m at each end).
  */
 export const GULLIES = [20, MID, 100];
-export const GULLY = { half: 3, wall: 5, deep: 6, from: 80, to: 128, ease: 12 };
+export const GULLY = {
+  half: 3,
+  wall: 5,
+  deep: 6,
+  from: 80,
+  to: 128,
+  ease: 12,
+  /** Where a wall's rounded profile starts, a share of `half` out from the middle, and how far out from the middle it ends (ground.ts natural()). */
+  toe: 0,
+  reach: 10.5,
+  /** Metres over which the depth's two limits round into each other. */
+  round: 1.5,
+};
 
 /**
  * The two bunkers, x and z of their middle, on the spurs between the gullies (the blockout's (104, 35)

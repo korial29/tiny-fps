@@ -29,7 +29,8 @@ const sm = (t: number) => {
  * rear's wall), z within `edge` of the headlands' walls. Metres kept from a gully's wall (a fern
  * from its floor only, `floor` past it), from the trench's line, from a bunker's middle and along
  * its passage, from the command post's ring, from the legs and from a `keep` point; and the rear's
- * yard (x0, z0, x1, z1), where the defenders spawn and arm, kept bare.
+ * yard (x0, z0, x1, z1), where the defenders spawn and arm, kept bare. A fern also keeps `rim` m
+ * off the trench's line and `stand` m off STANDS.
  */
 export const FLORA = {
   from: 77,
@@ -44,7 +45,23 @@ export const FLORA = {
   leg: 3.5,
   keep: 4,
   yard: [150, 34, 174, 86],
+  rim: 8,
+  stand: 3,
 };
+
+/**
+ * Where a player stands and looks out over the dune (the user, 2026-12-22: no giant fronds in the
+ * face): the plateau's edge and its rear, x and z, kept `stand` m clear of ferns; and the trench's
+ * rim, where its defenders stand, kept `rim` m either side of its line.
+ */
+export const STANDS: [number, number][] = [
+  [128, 52],
+  [128, 30],
+  [148, 40],
+  [128, 68],
+  [128, 90],
+  [148, 80],
+];
 
 /** The legs climbed from the beach (beachhead.test.ts): up each gully, then from its head to the command post. */
 const LEGS: [number, number, number, number][] = GULLIES.flatMap(g => [
@@ -67,6 +84,13 @@ export const open = (x: number, z: number, keep: readonly number[][], fern = fal
   }
   const wide = fern ? GULLY.half + f.floor : GULLY.half + GULLY.wall + f.gully;
   if (x < GULLY.to + 4 && GULLIES.some(g => Math.abs(z - g) < wide + m)) {
+    return false;
+  }
+  if (
+    fern &&
+    (Math.abs(x - trenchX(z)) < f.rim ||
+      STANDS.some(([u, v]) => Math.hypot(x - u, z - v) < f.stand))
+  ) {
     return false;
   }
   if (Math.abs(x - trenchX(z)) < f.trench + m && z > 2 && z < FRAME.wide - 2) {

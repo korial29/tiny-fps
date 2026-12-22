@@ -2,7 +2,7 @@
 // snapshots late. What the predictor holds after each snapshot is checked against what the host
 // holds once it has applied the same inputs: the same player and the same rover, to the bit.
 import { createPredictor } from '../src/client/play/predict';
-import type { Predictor } from '../src/client/play/predict';
+import type { Predictor } from '../src/client/play/predictor';
 import { TICK_HZ } from '../src/shared/constants/core';
 import { decodeSnapshot } from '../src/shared/protocol/decode';
 import { encodeInput } from '../src/shared/protocol/input';

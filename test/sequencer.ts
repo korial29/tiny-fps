@@ -3,15 +3,13 @@ import { relative } from 'node:path';
 import { BaseSequencer } from 'vitest/node';
 import type { TestSpecification } from 'vitest/node';
 
-/** Seconds a CI worker takes to import a file and its setup, which its own time leaves out. */
-const LOAD = 2;
-
 /**
  * Shards by weight rather than by Vitest's hash of the path, which put twice the work on one shard
  * as on another: each file, longest first, goes to the shard with the least work so far. The
- * weights are the seconds of each file in `test/durations.json` (`npm run test:durations:ci`) and
- * LOAD; a file not in it weighs the mean: at the median (0.3 s), 331 new files that took 8 s each
- * on average were taken for nothing (2026-12-23). Every shard works out the same split, so none runs a file twice.
+ * weights are the seconds each file keeps a worker busy, imports and setup included, in
+ * `test/durations.json` (`npm run test:durations:ci`); a file not in it weighs the mean: at the
+ * median (0.3 s), 331 new files that took 8 s each on average were taken for nothing (2026-12-23).
+ * Every shard works out the same split, so none runs a file twice.
  */
 export class Sequencer extends BaseSequencer {
   weights = JSON.parse(
@@ -25,7 +23,7 @@ export class Sequencer extends BaseSequencer {
     return files
       .map(spec => {
         const path = relative(root, spec.moduleId).split('\\').join('/');
-        return { spec, path, weight: (this.weights[path] ?? mean) + LOAD };
+        return { spec, path, weight: this.weights[path] ?? mean };
       })
       .sort((a, b) => b.weight - a.weight || (a.path < b.path ? -1 : 1));
   }

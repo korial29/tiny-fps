@@ -1,16 +1,25 @@
 import { expect, it } from 'vitest';
-import { meanOf, timesIn } from './durations.mjs';
+import { level, meanOf, timesIn } from './durations.mjs';
 
-const at = 'test (2/8)\tUNKNOWN STEP\t2026-12-23T14:29:00.7172935Z ';
-
-it("reads each file's seconds in a CI log as gh prints it", () => {
+it("reads each job's file times in a CI log as gh prints it", () => {
   const log = [
-    `${at} ^[[32m✓^[[39m src/a.test.ts ^[[2m(^[[22m^[[2m25 tests^[[22m^[[2m)^[[22m^[[33m 144968^[[2mms^[[22m^[[39m`,
-    `${at}    ^[[32m✓^[[39m a test of it^[[33m 8952^[[2mms^[[22m^[[39m`,
-    `${at} \x1b[32m✓\x1b[39m \x1b[30m\x1b[42m plain \x1b[49m\x1b[39m scripts/b.test.mjs (2 tests | 1 skipped) 300ms`,
-    `GPU work counters\tCount and compare\t2026-12-23T14:22:59Z  ✓ src/c.test.ts (2 tests) 900ms`,
+    `test (2/8)\tUNKNOWN STEP\t2026-12-23T14:29:00.7172935Z FILE_TIMES {"src/a.test.ts":144.968}`,
+    `test (2/8)\tUNKNOWN STEP\t2026-12-23T14:29:00.7172935Z  ✓ src/a.test.ts (25 tests) 140000ms`,
+    `test (1/8)\tUNKNOWN STEP\t2026-12-23T14:29:01.7172935Z FILE_TIMES {"scripts/b.test.mjs":0.3}`,
   ].join('\n');
-  expect(timesIn(log)).toEqual({ 'src/a.test.ts': 144.968, 'scripts/b.test.mjs': 0.3 });
+  expect(timesIn(log)).toEqual([{ 'src/a.test.ts': 144.968 }, { 'scripts/b.test.mjs': 0.3 }]);
+});
+
+it("takes a slow runner's speed out of its files, new ones included", () => {
+  const known = { a: 10, b: 20, c: 30, tiny: 0.1 };
+  expect(level({ a: 20, b: 40, c: 90, tiny: 0.8, fresh: 8 }, known)).toEqual({
+    a: 10,
+    b: 20,
+    c: 45,
+    tiny: 0.4,
+    fresh: 4,
+  });
+  expect(level({ fresh: 8 }, known)).toEqual({ fresh: 8 });
 });
 
 it('takes the mean of the runs that have a file, and drops one gone from the latest', () => {

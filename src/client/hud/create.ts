@@ -271,6 +271,7 @@ export const createHud = (
     },
     down(level, left, what = 'DOWN') {
       fallen.toggleAttribute('hidden', level < 0.02);
+      screen.classList.toggle('dw', !fallen.hidden);
       fallen.style.opacity = `${Math.min(level, 1)}`;
       set(
         fallen,

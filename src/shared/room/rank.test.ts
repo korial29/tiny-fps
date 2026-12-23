@@ -1,10 +1,10 @@
 // The ranks through the room (rank/, the user, 2026-12-16): the join's rank in the roster, every
 // spawn with the rank's weapons and health, and the class kept for the whole match; in a ranked
 // room (Rules.ranked, conquest) alone: every other room plays as before the ranks, racks and all.
+import { RESPAWN_DOWN } from '../respawn/data';
 import { describe, expect, it } from 'vitest';
 import { AMMO_BACK, AMMO_MAX, GUN_MAG, PACK_HP, RAIL_MAX, RIFLE_MAX } from '../constants/guns';
 import { TICK_HZ } from '../constants/core';
-import { DOWN_TICKS } from '../constants/guns';
 import { ARMOR_MAX, HP_MAX } from '../constants/health';
 import { FLAK_MAX } from '../flak/constants';
 import { ROLE } from '../kit';
@@ -69,7 +69,7 @@ describe('armour from the rank (the user, 2026-12-17)', () => {
     expect([r1, r2, r5, r9].map(c => state(c).armor)).toEqual([0, 1, 2, 3]);
     state(r5).armor = 0;
     room['harm'](room['peers'].get(r5)!, Infinity);
-    for (let k = 1; k <= DOWN_TICKS + 1; k++) {
+    for (let k = 1; k <= RESPAWN_DOWN * TICK_HZ + 1; k++) {
       room.receive(r5, input(k));
       room.tick();
     }
@@ -136,7 +136,7 @@ describe('ranks through the room', () => {
     // Down, then back at a spawn with the rank's health and weapons.
     room['harm'](room['peers'].get(high)!, Infinity);
     expect(state(high).hp).toBe(0);
-    for (let k = 1; k <= DOWN_TICKS + 1; k++) {
+    for (let k = 1; k <= RESPAWN_DOWN * TICK_HZ + 1; k++) {
       room.receive(high, input(k));
       room.tick();
     }

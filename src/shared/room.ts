@@ -39,6 +39,8 @@ import { MAX_CATCH_UP, setEvery, NEW } from './room/shared';
 import type { Player, Wear } from './room/shared';
 import { harming } from './room/harm';
 import { havensOf } from './deathmatch/havens';
+import { hasCamps } from './respawn';
+import { campsOf } from './respawn/camp';
 import { shooting } from './room/shots';
 import { striking } from './room/melee';
 import { guides } from './gun/aim';
@@ -228,6 +230,7 @@ export class Room {
     if (this.rules.ranked) {
       world.ranked = true;
     }
+    world.camps = hasCamps(this.rules, def);
     return world;
   }
 
@@ -286,6 +289,8 @@ export class Room {
       const world = this.built(mapOf(this.next, modeOf(this.rules.mode), this.rules.seed));
       if (isDeathmatch(this.rules)) {
         havensOf(world);
+      } else if (world.camps) {
+        campsOf(world);
       }
       if (this.rules.bots) {
         navOf(world);

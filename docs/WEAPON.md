@@ -26,7 +26,7 @@ spawn and respawn gives the rank's weapons full, its health and its armour (one 
 - Marine and astronaut: pistol 1, laser rifle 2, katana 3 (the user's choice), flak shotgun 5,
   rail gun 6, rocket launcher 7.
 - Ninja: katana 1, shuriken 2, yumi 3, bombs and smoke bombs 5, kusarigama 6.
-- Hunter: wrist blades 1, pistol 2, harpoon 3, disc 5, wrist laser 6, shoulder cannon 7.
+- Hunter: wrist blades and pistol 1 (the user, 2026-12-23), harpoon 3, disc 5, wrist laser 6, shoulder cannon 7.
 - Xenomorph: claws only.
 - Health: +2 at rank 4 and +2 at rank 8 (`hpMaxOf()`): the fifth bit of hp is bit 7 of the
   snapshot's `ram` byte.

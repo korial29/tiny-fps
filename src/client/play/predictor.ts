@@ -36,7 +36,7 @@ export interface Predictor {
   stamp(): number;
   /**
    * What happened in the own player's live steps since the last call: the EV bits of every one of
-   * them or-ed together, and the fastest landing. In deathmatch and for the
+   * them or-ed together, and the fastest landing. In deathmatch, capture the flag and for the
    * landing's defenders a respawn is the snapshot's. Replays after a snapshot do not count: a move is
    * reported once, when it is first predicted. For the camera, the body and the sounds.
    */

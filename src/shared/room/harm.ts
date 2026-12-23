@@ -275,6 +275,7 @@ export const harming = {
     // Assassination: the officer's downs are red's score, whoever or whatever put him down; a blow
     // on him lying there is no second down.
     if (standing) {
+      foe.felled = this.ticks;
       this.ctf.downed(foe.info.id);
     }
     const n = by && by.info.team !== foe.info.team ? this.ctf.frag(by.info.id) : 0;

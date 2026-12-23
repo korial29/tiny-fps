@@ -21,6 +21,7 @@ import { modeOf } from '../mode';
 import { PHASE, STATION, armable, inside, presses } from '../station';
 import { HUMANS, XENOS, isSurvival } from '../survival';
 import { lairsOf } from '../survival/lairs';
+import { campsOf } from '../respawn/camp';
 import { isZombie } from '../survival/crawler/kits';
 import { crawlerKeys } from '../survival/crawler/latch';
 import { vipKeys } from './vip';
@@ -349,6 +350,8 @@ export const thinking = {
     }
     if (isDeathmatch(this.rules)) {
       havensOf(this.world);
+    } else if (this.world.camps) {
+      campsOf(this.world);
     }
     if (this.rules.bots) {
       navOf(this.world);

@@ -52,7 +52,7 @@ const pick = (salt: readonly [number, number], n: number, s: number): number =>
   Math.floor(hash(salt[0], salt[1], s) * n);
 
 /** One of `list` that no foe sees, if there is one, picked from `salt`. */
-const unseen = (
+export const unseen = (
   w: World,
   foes: readonly PlayerState[],
   list: Haven[],

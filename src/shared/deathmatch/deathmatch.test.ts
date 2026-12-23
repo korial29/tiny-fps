@@ -1,8 +1,8 @@
+import { RESPAWN_DOWN } from '../respawn/data';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { join, roster, ticks } from '../../../test/bot';
 import { createPredictor } from '../../client/play/predict';
 import { END_SCREEN, MAX_PLAYERS, TICK_HZ } from '../constants/core';
-import { DOWN_TICKS } from '../constants/guns';
 import { KITS, ROLE } from '../kit';
 import { ROOFTOPS } from '../map';
 import { MAPS } from '../maps';
@@ -131,7 +131,7 @@ describe('deathmatch: the spawns', () => {
     onTestFinished(() => random.mockRestore());
     for (let n = 0; n < 5; n++) {
       room.harm(me, Infinity);
-      for (let k = 0; k < DOWN_TICKS; k++) {
+      for (let k = 0; k < RESPAWN_DOWN * TICK_HZ; k++) {
         room.tick();
         room.receive(conns[0], encodeInput(input(seq++)));
       }
@@ -177,7 +177,7 @@ describe('deathmatch: the spawns', () => {
     expect(me.state).toMatchObject(pistol);
     room.harm(me, Infinity);
     expect(me.state.ammo).toBe(-1);
-    for (let k = 0; k < DOWN_TICKS; k++) {
+    for (let k = 0; k < RESPAWN_DOWN * TICK_HZ; k++) {
       room.tick();
       room.receive(c, encodeInput(input(k)));
     }
@@ -193,58 +193,61 @@ describe('deathmatch: the spawns', () => {
     expect(room.players()[0].state.ammo).toBe(-1);
   });
 
-  it('keeps the predictor and the room in exact agreement through a respawn', () => {
-    const room = new Room({ mode: 'deathmatch' }, ROOFTOPS);
-    let last: ArrayBuffer | undefined;
-    const texts: ServerText[] = [];
-    const conn: Conn = {
-      send: d => (typeof d === 'string' ? texts.push(JSON.parse(d)) : (last = d)),
-    };
-    room.connect(conn);
-    room.receive(conn, JSON.stringify({ t: 'join', name: 'me' }));
-    join(room, 'foe');
-    const [me] = room.players();
-    const own = createPredictor(room.world);
-    own.you(me.info.id, me.info.team, me.info.role);
-    // Inputs arrive LAG ticks late: the client has that many unacked all along.
-    const LAG = 6;
-    const sent: Input[] = [];
-    const predicted: (PlayerState | undefined)[] = [];
-    const pick = ({ x, y, z, vx, vy, vz, down, hp }: PlayerState) => [
-      ...[x, y, z, vx, vy, vz],
-      ...[down, hp],
-    ];
-    let [respawns, back, compared] = [0, -1, 0];
-    for (let k = 0; k < DOWN_TICKS + 120; k++) {
-      sent.push(own.step({ keys: KEY.FORWARD, yaw: 0.5, pitch: 0 }));
-      const now = own.me(1);
-      predicted.push(now && { ...now });
-      if (k === 30) {
-        room.harm(me, Infinity);
-      }
-      room.tick();
-      const late = k - LAG;
-      if (late >= 0) {
-        const lying = me.state.down > 0;
-        room.receive(conn, encodeInput(sent[late]));
-        if (lying && !me.state.down) {
-          back = k;
+  it.each(['deathmatch', 'ctf'] as const)(
+    'keeps the predictor and the room in exact agreement through a respawn in %s',
+    mode => {
+      const room = new Room({ mode }, ROOFTOPS);
+      let last: ArrayBuffer | undefined;
+      const texts: ServerText[] = [];
+      const conn: Conn = {
+        send: d => (typeof d === 'string' ? texts.push(JSON.parse(d)) : (last = d)),
+      };
+      room.connect(conn);
+      room.receive(conn, JSON.stringify({ t: 'join', name: 'me' }));
+      join(room, 'foe');
+      const [me] = room.players();
+      const own = createPredictor(room.world);
+      own.you(me.info.id, me.info.team, me.info.role);
+      // Inputs arrive LAG ticks late: the client has that many unacked all along.
+      const LAG = 6;
+      const sent: Input[] = [];
+      const predicted: (PlayerState | undefined)[] = [];
+      const pick = ({ x, y, z, vx, vy, vz, down, hp }: PlayerState) => [
+        ...[x, y, z, vx, vy, vz],
+        ...[down, hp],
+      ];
+      let [respawns, back, compared] = [0, -1, 0];
+      for (let k = 0; k < RESPAWN_DOWN * TICK_HZ + 120; k++) {
+        sent.push(own.step({ keys: KEY.FORWARD, yaw: 0.5, pitch: 0 }));
+        const now = own.me(1);
+        predicted.push(now && { ...now });
+        if (k === 30) {
+          room.harm(me, Infinity);
         }
-        // Off what the host alone decides: the hit, then the place he comes back to.
-        const settled = (k < 30 || late > 34) && (back < 0 || late > back + 2);
-        if (predicted[late] && settled) {
-          expect(pick(predicted[late]!)).toEqual(pick(me.state));
-          compared++;
+        room.tick();
+        const late = k - LAG;
+        if (late >= 0) {
+          const lying = me.state.down > 0;
+          room.receive(conn, encodeInput(sent[late]));
+          if (lying && !me.state.down) {
+            back = k;
+          }
+          // Off what the host alone decides: the hit, then the place he comes back to.
+          const settled = (k < 30 || late > 34) && (back < 0 || late > back + 2);
+          if (predicted[late] && settled) {
+            expect(pick(predicted[late]!)).toEqual(pick(me.state));
+            compared++;
+          }
         }
+        if (last) {
+          own.snapshot(decodeSnapshot(last)!, k * (1000 / TICK_HZ));
+          last = undefined;
+        }
+        respawns += own.events().ev & EV.RESPAWN ? 1 : 0;
       }
-      if (last) {
-        own.snapshot(decodeSnapshot(last)!, k * (1000 / TICK_HZ));
-        last = undefined;
-      }
-      respawns += own.events().ev & EV.RESPAWN ? 1 : 0;
-    }
-    expect(back).toBeGreaterThan(0);
-    expect(respawns).toBe(1);
-    expect(compared).toBeGreaterThan(DOWN_TICKS);
-  });
+      expect(back).toBeGreaterThan(0);
+      expect(respawns).toBe(1);
+      expect(compared).toBeGreaterThan(RESPAWN_DOWN * TICK_HZ);
+    },
+  );
 });

@@ -423,9 +423,9 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
       armed = !s.over;
       pending = pending.filter(i => !acked(i.seq, me.ack));
       const [was, wasK] = [car, carK];
-      // In deathmatch the host puts him back (gun.ts step()), as he does the landing's defenders: a
+      // In deathmatch and capture the flag the host puts him back (gun.ts step()), as he does the landing's defenders: a
       // respawn no live step predicts.
-      const hosted = team >= FFA || (!!s.assault && s.assault.attack !== team);
+      const hosted = team >= FFA || !!world.camps || (!!s.assault && s.assault.attack !== team);
       if (hosted && own?.down && !me.down) {
         ev |= EV.RESPAWN;
       }

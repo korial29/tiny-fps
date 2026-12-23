@@ -1,9 +1,9 @@
 // The conquest's region bonuses through the room (perks/; the user, 2026-12-18): the join's list in
 // the roster, a human's alone; landfall's health, highline's armour, seraphfall's sooner respawn and
 // tranquility's escort, in a ranked room (Rules.ranked, conquest) alone.
+import { RESPAWN_DOWN } from '../respawn/data';
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
-import { DOWN_TICKS } from '../constants/guns';
 import { ARMOR_MAX, HP_MAX } from '../constants/health';
 import { PERK_ARMOR, PERK_EARLY, PERK_HP } from '../perks/data';
 import { ESCORT_RANK } from '../rank/data';
@@ -26,7 +26,7 @@ const setup = (rules: Partial<Rules> = {}) => {
   const lie = (c: Peer): number => {
     room['harm'](room['peers'].get(c)!, Infinity);
     let k = 0;
-    while (state(c).down && k < 2 * DOWN_TICKS) {
+    while (state(c).down && k < 2 * RESPAWN_DOWN * TICK_HZ) {
       room.receive(c, input(++k));
       room.tick();
     }

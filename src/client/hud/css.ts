@@ -105,7 +105,7 @@ export const HUD_CSS =
   // each side of the clock, the leader's left, the second's or the own one's right (board.ts): the
   // place on a gold, silver or bronze badge, the name and the frags in the player's colour (--c);
   // the own chip ringed in his colour, YOU in white. FRAGS under the clock says what they count.
-  `nav.dm span{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:6px;background:#000b;box-shadow:inset 0 0 0 1px #fff3;justify-self:end}nav.dm time+span{justify-self:start}nav.dm span:empty{visibility:hidden}` +
+  `nav.dm span{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:6px;background:#000b;box-shadow:inset 0 0 0 1px #fff3;justify-self:end}nav.dm time+span{justify-self:start}nav.dm span:empty{visibility:hidden}` +
   `nav.dm span.me{background:#000d;box-shadow:inset 0 0 0 2px var(--c),0 0 10px var(--c)}nav.dm span.me b{color:#fff}` +
   `nav.dm abbr{padding:3px 5px;border-radius:4px;font:900 clamp(9px,2.2vw,11px)/1 system-ui,sans-serif;letter-spacing:.04em;text-decoration:none;color:#111;background:#9aa0a8;text-shadow:none}nav.dm abbr.p1{background:#ffd23f}nav.dm abbr.p2{background:#d5dde6}nav.dm abbr.p3{background:#d8955a}` +
   `nav.dm b{position:static;transform:none;max-width:9ch;overflow:hidden;text-overflow:ellipsis;font:800 clamp(11px,2.8vw,14px)/1 system-ui,sans-serif;letter-spacing:.06em;color:var(--c)}` +
@@ -149,6 +149,10 @@ export const HUD_CSS =
   `@keyframes comm{0%{opacity:0;transform:scale(1,.04)}45%{opacity:1;transform:scale(1.06,.12)}100%{transform:none}}` +
   `@keyframes talk{from{transform:scaleY(.2)}}` +
   `hgroup{left:12px;bottom:76px;list-style:none;font:700 13px/1.5 system-ui,sans-serif;text-shadow:0 1px 2px #000}hgroup bdo{display:block;white-space:pre}` +
+  // While he is down the ranking (deathmatch's alone) is a small framed recap, bottom right, in the
+  // place of his weapons' counts (the user, 2026-12-23).
+  `.dw hgroup:not([hidden]){left:auto;right:12px;bottom:12px;min-width:132px;padding:7px 12px 8px;border:1px solid #fff3;border-radius:6px;background:#000a}` +
+  `.dw hgroup::before{content:"SCORE";display:block;font:800 9px/1.6 system-ui,sans-serif;letter-spacing:.24em;color:#fff;opacity:.7}.dw:has(hgroup:not([hidden])) dl{visibility:hidden}` +
   `h1{left:12px;top:8px;font:900 13px/1 system-ui,sans-serif;letter-spacing:.1em}h1 span{margin-left:6px;font-size:24px;font-variant-numeric:tabular-nums}` +
   `em{font-style:normal;font-size:13px;font-weight:800;line-height:1.1;text-align:center;transform:translate(-50%,-50%)}em span{display:block;font-size:20px;line-height:1}` +
   `section{inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 12px;text-align:center;background:#000c}` +

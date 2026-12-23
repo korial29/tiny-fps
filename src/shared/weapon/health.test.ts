@@ -1,10 +1,11 @@
+import { campsOf } from '../respawn/camp';
+import { RESPAWN_DOWN } from '../respawn/data';
 import { describe, expect, it } from 'vitest';
 import { ARENA, GUN, chest, match } from '../../../test/weapon';
 import { ARMOR_BACK, ARMOR_MAX, HP_MAX } from '../constants/health';
 import { DOWN_TICKS, PACK_BACK, PACK_HP, PLASMA_HP } from '../constants/guns';
 import { FLAG_LOCK, SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { felled } from '../gun';
-import { spawn } from '../physics';
 import { FALL, FLAG, KEY, MODE, TEAM } from '../types';
 import type { WorldDef } from '../world';
 
@@ -61,9 +62,13 @@ describe('going down', () => {
     }
     expect([m.state(m.bob).x, m.state(m.bob).z, m.state(m.bob).y]).toEqual([x, z, 1]);
     expect([m.state(m.bob).shots, m.state(m.cy).hp]).toEqual([0, HP_MAX]);
+    // His count sits at 1 until his wait is over, then he is at a point of his camp (respawn/).
+    m.hold(m.bob, RESPAWN_DOWN * TICK_HZ - DOWN_TICKS, FORWARD);
+    expect([m.state(m.bob).x, m.state(m.bob).z, m.state(m.bob).down]).toEqual([x, z, 1]);
     m.hold(m.bob, 1, FORWARD);
-    // Spawn n = his id in the blue list (x + 40).
-    const at = spawn(1, room(m), 1, TEAM.BLUE);
+    const { x: ax, y: ay, z: az } = m.state(m.bob);
+    const at = { x: ax, y: ay, z: az };
+    expect(campsOf(room(m))[TEAM.BLUE]).toContainEqual([ax, ay, az]);
     expect(m.state(m.bob)).toMatchObject({
       x: at.x,
       z: at.z,

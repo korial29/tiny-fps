@@ -10,7 +10,7 @@ import { NEWS_TIME } from './data';
 const wordOf = ({ squad }: LastChance, ours: boolean, kinds: Kinds): string => {
   const name = squad && (kinds[squad.type]?.name ?? '');
   return ours
-    ? `<h1>LAST CHANCE</h1>Our plane is here: it covers us on its own.${
+    ? `<h1>LAST CHANCE</h1>Our plane is here: select it to command it.${
         squad ? ` Squad ${squad.n + 1} (${name}) drops in at full strength.` : ''
       }`
     : `<h1>ENEMY PLANE</h1>Their last chance is here: shoot it down.${

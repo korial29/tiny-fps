@@ -1380,12 +1380,15 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
     from the squads' budget (`SeatPlan.vehicles`), or from the bank, arriving
     `DROP_DELAY` later at the pool (`fleet.ts`). A lost one costs `REBUY_SHARE`
     of its price. The prices are in `data.ts`.
-  - **The plane**, a last chance no one buys (`chance.ts`): a side gets one free,
-    once a match, when the enemy holds the majority of the points and `LEFT` (half) at most of
-    the fighters it deployed is left, up or on their way in a drop. It comes
-    `COMES_IN` seconds later whatever the side's jeeps (`Fleet.grant()`) and
-    circles the point nearest its base until told otherwise. Both sides are told
-    (the frame's `planes`, the page's `news.ts`), in the fog too.
+  - **The last chance** (`chance.ts`), which no one buys: a plane and a squad,
+    free, once a match, when the enemy holds the majority of the points and
+    `LEFT` (half) at most of the fighters a side deployed is left, up or on their
+    way in a drop. The plane comes `COMES_IN` seconds later whatever the side's
+    jeeps (`Fleet.grant()`) and circles the point nearest its base until told
+    otherwise. The squad is the side's neediest (`reinforce.ts` `neediest()`: a
+    wiped one first, one with a drop on its way last), brought back to
+    `FREE_MEN` fighters by the usual drop (`drops.ts` `rally()`). Both sides are
+    told (the frame's `chances`, the page's `news.ts`), in the fog too.
   - Each has a fixed slot of `Room.rovers` by side, place and kind
     (`indexOf()`). `Room.slots` keeps the unused ones empty
     (`rover/vacant.ts`: undrawn, unhittable), so no index ever shifts.
@@ -1408,7 +1411,7 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
     change nothing in the other modes.
   - Wire (`protocol/vehicles.ts`): `vehicle` and `garage` messages, `ready` with
     `vehicles`, and a section at the end of the frame while there is any vehicle
-    to tell of, or once a plane has come.
+    to tell of, or once a last chance has come.
   - The AI (`ai.ts`) requisitions a jeep in `TAKES` of its matches, keeps its
     vehicles just ahead of its strongest squad, and buys a jeep when no squad
     needs the points.

@@ -39,6 +39,12 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
  * the fighters it deployed is left, up or on their way; it is on its pad COMES_IN seconds later.
  */
 export const [LEFT, COMES_IN] = [0.5, 5];
+/**
+ * The most fighters of the free squad that comes with the plane (the user, 2026-12-23: the plane
+ * alone turned round no more matches than without it): one of the side's own squads brought back
+ * full (MAX_SIZE), by the usual drop, DROP_DELAY seconds on.
+ */
+export const FREE_MEN = 4;
 
 /** Seconds an arrival waits for someone standing on its spot, and the metres round it that count. */
 export const [CLEAR_WAIT, CLEAR_R] = [3, 3.5];

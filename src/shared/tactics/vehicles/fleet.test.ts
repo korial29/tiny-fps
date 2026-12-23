@@ -353,7 +353,7 @@ describe('a new match on the page', () => {
       { kind: 'human', force: [0], vehicles: [JEEP] },
     ]);
     tick(5);
-    expect(t.planes()).toEqual([]);
+    expect(t.chances()).toEqual([]);
     expect(f.list().map(v => v.state)).toEqual(['none', 'none', 'none', 'up', 'none', 'none']);
     expect(room.rovers.filter(r => !vacant(r))).toEqual([f.rover(of(1))]);
   });

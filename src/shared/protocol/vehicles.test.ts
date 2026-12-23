@@ -70,14 +70,15 @@ describe('the vehicles in a tactics frame', () => {
     expect(bad(base + 3, 6)).toBeNull();
   });
 
-  it('tell whose plane has come, with a vehicle in sight or none', () => {
-    for (const planes of [[0], [1], [0, 1]]) {
-      const alone = encodeTactics({ ...frame, planes });
-      expect(alone.byteLength).toBe(encodeTactics(frame).byteLength + 1);
-      expect(decodeTactics(alone)).toMatchObject({ planes });
+  it('tell whose last chance has come and with what squad, with a vehicle in sight or none', () => {
+    const [red, blue] = [{ team: 0, squad: { n: 3, type: 2 } }, { team: 1 }];
+    for (const chances of [[red], [blue], [red, blue]]) {
+      const alone = encodeTactics({ ...frame, chances });
+      expect(alone.byteLength).toBe(encodeTactics(frame).byteLength + 1 + chances.length);
+      expect(decodeTactics(alone)).toEqual({ ...decodeTactics(encodeTactics(frame)), chances });
       expect(decodeTactics(alone)).not.toHaveProperty('vehicles');
-      const both = decodeTactics(encodeTactics({ ...frame, vehicles: [jeep], planes }));
-      expect(both).toMatchObject({ vehicles: [jeep], planes });
+      const both = decodeTactics(encodeTactics({ ...frame, vehicles: [jeep], chances }));
+      expect(both).toMatchObject({ vehicles: [jeep], chances });
     }
   });
 });

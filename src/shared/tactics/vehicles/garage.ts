@@ -13,15 +13,17 @@ import { centreOf } from '../squads';
 import type { Squad } from '../squads';
 import { createPilots } from './ai';
 import { createChance } from './chance';
-import { BLASTED, FAR_OFF, PLANE, PIERCE, PLANE_FOG, PLATING, REACH } from './data';
+import { BLASTED, FAR_OFF, FREE_MEN, PLANE, PIERCE, PLANE_FOG, PLATING, REACH } from './data';
 import { createFleet, isCrew } from './fleet';
 import type { Fleet } from './fleet';
-import type { VehicleOrder } from './types';
+import type { LastChance, VehicleOrder } from './types';
 
 type Deps = Omit<Parameters<typeof createFleet>[0], 'generator' | 'post'> &
   Omit<Parameters<typeof createPilots>[0], 'fleet' | 'reserve'> & {
     /** The fighters on their way in a drop. */
     flying: () => readonly number[];
+    /** Sends `team` a free squad of `men` at most (drops.ts rally()): which. */
+    rally: (team: number, men: number) => Squad | undefined;
     seats: () => readonly Seat[];
   };
 
@@ -36,7 +38,18 @@ export const createGarage = (o: Deps) => {
     : undefined;
   const pilots =
     fleet && createPilots({ ...o, fleet, reserve: team => reserveOf(o.shops()[team].kinds) });
-  const chance = fleet && createChance({ ...o, grant: team => fleet.grant(team) });
+  /** The free squad each side's last chance brought back this match. */
+  let rallied: (Squad | undefined)[] = [];
+  const chance =
+    fleet &&
+    createChance({
+      ...o,
+      grant(team) {
+        if (fleet.grant(team)) {
+          rallied[team] = o.rally(team, FREE_MEN);
+        }
+      },
+    });
   if (fleet) {
     room.slots = true;
     room.plating = PLATING;
@@ -54,12 +67,19 @@ export const createGarage = (o: Deps) => {
     reset(kinds: Parameters<Fleet['reset']>[0]): void {
       fleet?.reset(kinds);
       chance?.reset();
+      rallied = [];
     },
     /** After each room tick, the points and the drops first: a last chance won, then the fleet. */
     tick(): void {
       chance?.tick();
       fleet?.tick();
     },
+    /** The last chances come this match, the free squad of each with it: both sides are told (view.ts). */
+    chances: (): LastChance[] =>
+      (fleet?.planes() ?? []).map(team => {
+        const sq = rallied[team];
+        return { team, ...(sq ? { squad: { n: sq.n, type: sq.type } } : {}) };
+      }),
     /** Whether body `id` flies a plane, and how far round it he lifts the fog (fog.ts Seen.over). */
     over: (id: number): { over?: number } =>
       fleet?.of(id)?.kind === PLANE ? { over: PLANE_FOG } : {},

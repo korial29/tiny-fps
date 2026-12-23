@@ -3,8 +3,9 @@
 // has come (neither: the frame is as before),
 // and a commander's vehicle messages. Encode, decode and validate only (vehicles.test.ts).
 //
-// Section: [head u8] then count × VEHICLE_BYTES; head bits 0-2 the count, bits 3-4 whether red's,
+// Section: [head u8], a byte for each last chance come, then count × VEHICLE_BYTES; head bits 0-2 the count, bits 3-4 whether red's,
 // then blue's, last chance's plane has come this match: both teams are told, whatever the fog.
+// A chance's byte: bits 0-3 the place of the squad come with the plane, bits 4-7 its kind; NONE without one.
 //   [flags u8][hp u8][order u8][left u8][rover u8][driver u8][foe u8][x i16][y i16][z i16]
 //   flags: bit 0 the team, bits 1-2 the slot, bit 3 the kind, bits 4-5 the state (STATES); order a
 //   VEHICLE_ORDERS index, NONE for an enemy's (his orders are his); left the seconds till it
@@ -12,7 +13,7 @@
 //   an attack on it names; foe the one it is after, NONE without; the spot of its order in 1/16 m,
 //   its own where it stands when the order has none.
 import { SLOTS } from '../tactics/vehicles/data';
-import type { VehicleOrder, VehicleState } from '../tactics/vehicles/types';
+import type { LastChance, VehicleOrder, VehicleState } from '../tactics/vehicles/types';
 import { clamp16, POS } from './wire';
 
 export const VEHICLE_BYTES = 13;
@@ -51,25 +52,28 @@ export interface TacticsVehicle {
 
 const u8 = (x: number) => Math.max(0, Math.min(255, Math.round(x)));
 
-/** Bytes the section of `n` vehicles and `planes` (the sides whose plane has come) takes: none for none. */
-export const vehiclesSize = (n: number, planes: readonly number[] = []): number =>
-  n || planes.length ? 1 + VEHICLE_BYTES * Math.min(n, MAX_VEHICLES_WIRE) : 0;
+/** Bytes the section of `n` vehicles and `m` last chances takes: none for none. */
+export const vehiclesSize = (n: number, m = 0): number =>
+  n || m ? 1 + m + VEHICLE_BYTES * Math.min(n, MAX_VEHICLES_WIRE) : 0;
 
-/** Writes the section of `list` and `planes` at `o`: nothing for none of either. */
+/** Writes the section of `list` and `chances` (one a side at most) at `o`: nothing for none of either. */
 export const putVehicles = (
   v: DataView,
   o: number,
   list: readonly TacticsVehicle[],
-  planes: readonly number[] = [],
+  chances: readonly LastChance[] = [],
 ): void => {
-  if (!list.length && !planes.length) {
+  if (!list.length && !chances.length) {
     return;
   }
   const sent = list.slice(0, MAX_VEHICLES_WIRE);
   v.setUint8(
     o++,
-    planes.reduce((h, t) => h | (1 << (PLANES + t)), sent.length),
+    chances.reduce((h, c) => h | (1 << (PLANES + c.team)), sent.length),
   );
+  for (const { squad } of [...chances].sort((a, b) => a.team - b.team)) {
+    v.setUint8(o++, squad ? (squad.n & 15) | ((squad.type & 15) << 4) : NONE);
+  }
   for (const q of sent) {
     v.setUint8(
       o,
@@ -90,7 +94,7 @@ export const putVehicles = (
 export const getVehicles = (
   v: DataView,
   o: number,
-): { vehicles: TacticsVehicle[]; planes: number[] } | null => {
+): { vehicles: TacticsVehicle[]; chances: LastChance[] } | null => {
   const head = o < v.byteLength ? v.getUint8(o) : 0;
   const n = head & COUNT;
   const planes = [0, 1].filter(t => (head >> (PLANES + t)) & 1);
@@ -98,12 +102,16 @@ export const getVehicles = (
     !head ||
     head >> (PLANES + 2) ||
     n > MAX_VEHICLES_WIRE ||
-    v.byteLength !== o + vehiclesSize(n, planes)
+    v.byteLength !== o + vehiclesSize(n, planes.length)
   ) {
     return null;
   }
+  const chances = planes.map((team, k): LastChance => {
+    const b = v.getUint8(o + 1 + k);
+    return { team, ...(b === NONE ? {} : { squad: { n: b & 15, type: b >> 4 } }) };
+  });
   const out: TacticsVehicle[] = [];
-  for (let k = o + 1; k < v.byteLength; k += VEHICLE_BYTES) {
+  for (let k = o + 1 + planes.length; k < v.byteLength; k += VEHICLE_BYTES) {
     const [flags, order, foe] = [v.getUint8(k), v.getUint8(k + 2), v.getUint8(k + 6)];
     if (flags >> 6 || (order !== NONE && !VEHICLE_ORDERS[order])) {
       return null;
@@ -122,7 +130,7 @@ export const getVehicles = (
       at: [7, 9, 11].map(b => v.getInt16(k + b) / POS) as [number, number, number],
     });
   }
-  return { vehicles: out, planes };
+  return { vehicles: out, chances };
 };
 
 /** A commander's vehicle messages (the room checks his seat: tactics/hook.ts). */

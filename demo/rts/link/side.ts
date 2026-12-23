@@ -120,7 +120,7 @@ export const remoteSide = (o: {
         flanksOf(points, team).map(p => p.at),
         { x: at[0], z: at[2] },
       ),
-    planes: () => frame?.planes ?? [],
+    chances: () => frame?.chances ?? [],
     heroStatus: (): HeroStatus => {
       const hero = o.hero();
       const me = hero === undefined ? undefined : states.get(hero);

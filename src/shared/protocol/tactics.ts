@@ -18,7 +18,7 @@
 //     it lands (its key, modulo 65536) and its spot in 1/16 m.
 //   trainings × [kind u8][state u8]: its squads being loaded (tactics/training.ts), bit 7 held, the
 //     others how far it is, 0 to 127.
-//   then, while there is any it may know of, the vehicles and the planes come (vehicles.ts): [head u8] and 13 bytes a vehicle.
+//   then, while there is any it may know of, the vehicles and the last chances come (vehicles.ts): [head u8], a byte a chance and 13 a vehicle.
 //   bank: the team's points, rounded, to 65535. seen: bit n set when fighter n (ids go below ALL,
 //     up to ALL, 32) is an enemy this team sees through the fog. held: each side's seconds holding
 //     the majority, in tenths; bought: each side's reinforcements; up and of: each side's fighters
@@ -35,6 +35,7 @@ import {
   vehiclesSize,
 } from './vehicles';
 import type { TacticsVehicle, VehicleText } from './vehicles';
+import type { LastChance } from '../tactics/vehicles/types';
 import { clamp16, POS } from './wire';
 
 export const [TACTICS_HEAD, TACTICS_POINT, TACTICS_SQUAD, TACTICS_DROP] = [21, 2, 13, 11];
@@ -118,8 +119,8 @@ export interface TacticsFrame {
   of: number[];
   /** Its vehicles, those there or on their way, and the enemy's it sees: unset without any. */
   vehicles?: TacticsVehicle[];
-  /** The sides whose last chance's plane has come this match, whatever the fog: unset without any. */
-  planes?: number[];
+  /** The sides' last chances come this match, plane and squad, whatever the fog: unset without any. */
+  chances?: LastChance[];
 }
 
 const maskOf = (ids: readonly number[]) =>
@@ -141,14 +142,14 @@ export const encodeTactics = (f: TacticsFrame): ArrayBuffer => {
   const ns = Math.min(f.squads.length, MAX_SQUADS_WIRE);
   const nd = Math.min(f.drops.length, MAX_DROPS);
   const trainings = (f.trainings ?? []).slice(0, MAX_SQUADS_WIRE);
-  const { vehicles = [], planes = [] } = f;
+  const { vehicles = [], chances = [] } = f;
   const buf = new ArrayBuffer(
     TACTICS_HEAD +
       TACTICS_POINT * np +
       TACTICS_SQUAD * ns +
       TACTICS_DROP * nd +
       TACTICS_TRAINING * trainings.length +
-      vehiclesSize(vehicles.length, planes),
+      vehiclesSize(vehicles.length, chances.length),
   );
   const v = new DataView(buf);
   v.setUint8(0, MSG_TACTICS);
@@ -199,7 +200,7 @@ export const encodeTactics = (f: TacticsFrame): ArrayBuffer => {
     v.setUint8(o + 1, Math.min(BAR, u8(t.share * BAR)) | (t.paused ? HELD : 0));
     o += TACTICS_TRAINING;
   }
-  putVehicles(v, o, vehicles, planes);
+  putVehicles(v, o, vehicles, chances);
   return buf;
 };
 
@@ -289,7 +290,7 @@ export const decodeTactics = (buf: ArrayBuffer): TacticsFrame | null => {
     of: both(t => v.getUint8(18 + t)),
     ...(nt ? { trainings } : {}),
     ...(more?.vehicles.length ? { vehicles: more.vehicles } : {}),
-    ...(more?.planes.length ? { planes: more.planes } : {}),
+    ...(more?.chances.length ? { chances: more.chances } : {}),
   };
 };
 

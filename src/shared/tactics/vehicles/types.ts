@@ -37,3 +37,9 @@ export interface Vehicle {
   due: number;
   command: VehicleCommand;
 }
+
+/** A side's last chance come (chance.ts): its plane, and the squad brought back with it, its place in its side's and its kind (Squad.type). */
+export interface LastChance {
+  team: number;
+  squad?: { n: number; type: number };
+}

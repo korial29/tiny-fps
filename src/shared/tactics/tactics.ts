@@ -312,6 +312,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     landed,
     ticks: () => ticks,
     flying: () => reinforce.list().flatMap(d => d.ids),
+    rally: reinforce.rally,
     low: () => (seed + matches) & 1,
     armOne,
   });
@@ -456,8 +457,8 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     buyVehicle: garage.buy,
     /** Each side's vehicles requisitioned (kinds), by team. */
     garages: () => garages,
-    /** The sides whose last chance's plane has come this match, whatever the fog (vehicles/chance.ts). */
-    planes: (): readonly number[] => fleet?.planes() ?? [],
+    /** The sides' last chances come this match, plane and squad, whatever the fog (vehicles/chance.ts). */
+    chances: garage.chances,
     /** What reinforcing `sq` costs now (Infinity: nothing to buy, or a drop under way). */
     priceOf,
     /** Each side's reinforcement points and what they earn a second. */

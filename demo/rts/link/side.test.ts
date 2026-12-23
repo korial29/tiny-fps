@@ -53,11 +53,11 @@ describe('a remote commander’s side', () => {
   });
 
   it('hands on whose plane has come', () => {
-    expect(r.side.planes()).toEqual([]);
-    r.frame({ ...frame([[1, 5, 7]]), planes: [1] });
-    expect(r.side.planes()).toEqual([1]);
+    expect(r.side.chances()).toEqual([]);
+    r.frame({ ...frame([[1, 5, 7]]), chances: [{ team: 1 }] });
+    expect(r.side.chances()).toEqual([{ team: 1 }]);
     r.frame(frame([[1, 5, 7]]));
-    expect(r.side.planes()).toEqual([]);
+    expect(r.side.chances()).toEqual([]);
   });
 
   it('tells the hero’s death view, then his heir’s takeover', () => {

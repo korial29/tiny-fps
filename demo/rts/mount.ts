@@ -272,7 +272,7 @@ export const mountTactics = (
         ? `<h1>WAITING</h1>for the other commander${wait === undefined ? '' : ` · ${wait} s`}`
         : tactics.result()
           ? ''
-          : news(tactics.planes(), tactics.team());
+          : news(tactics.chances(), tactics.team(), link.shop.kinds);
     if (page.note.innerHTML !== text) {
       page.note.innerHTML = text;
     }

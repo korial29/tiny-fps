@@ -32,6 +32,15 @@ const SHARED = {
   'client/seraph/open/sanctuary.ts': ['shared/map.ts'],
   // The open Tranquility's, the same, and the palette its ground's tint is packed in (tints()).
   'client/moonscape/open/outpost.ts': ['shared/map.ts', 'shared/world.ts'],
+  // The open Landfall's, the same as Tranquility's; the hand-made map's depth (ZED), which its room
+  // reads too; and the kit's hub and the foliage's draw layers, as the hand-made map's root above.
+  'client/landfall/open/clearing.ts': [
+    'shared/beach.ts',
+    'shared/map.ts',
+    'shared/world.ts',
+    'client/mesh.ts',
+    'client/foliage/layers.ts',
+  ],
   // The rank panel (character screen) and the XP summary (end screen): the profile's data, its
   // standing() and the insignia are the live bar's and the name tags' too (the user, 2026-12-16).
   'client/profile/panel.ts': [

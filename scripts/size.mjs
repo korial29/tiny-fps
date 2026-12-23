@@ -257,6 +257,9 @@ const LAZY = {
   // 39,424 B: Tranquility's open tactics maps (client/moonscape/open/), loaded on them alone (38,925 B
   // measured locally; the user, 2026-12-22).
   outpost: 39_424,
+  // 41,984 B: Landfall's open tactics maps (client/landfall/open/), loaded on them alone (41,621 B
+  // measured locally, room left for CI's 300 B; the user, 2026-12-22).
+  clearing: 41_984,
   // 14,464 B: the wreck's cockpit, troop seats and canopy glass (the user, 2026-11-26).
   // 15,616 B: Landfall's headland of granite blocks and the granite's shader, out of the main bundle (the user, 2026-11-26).
   // 15,744 B: the camps' torn tents, wooden poles and battens, the steel containers (the user, 2026-11-26).
@@ -314,6 +317,9 @@ const LAZY = {
   // 72,192 B: +1,024 B for the Dictator's model (his armour's dark scratches in armor/data/plates.ts and the
   // skin's shader land in a chunk Landfall's counts too; +662 B measured locally; raised without asking, the
   // user's rule of 2026-12-19: no budget limit for the boss work); before 71,168 B.
+  // 79,104 B: +1,217 B for what it shares with the tactics' open map (client/landfall/open/), in chunks of
+  // their own now, and its shader's water level and flags of stone (78,650 B measured locally, room left
+  // for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-22). Before:
   landfall: 93_952, // 93,952 B: the trenches' dressing and equipment, +15,925 B over master's 77,450 B (93,375 B measured locally, room left for CI's 300 B; agreed by the user, 2026-12-23); before 77,824 B: +2,902 B over master for the rework of the Landfall landing, Overlord (the field's arms, beach, cliffs, bunkers, rocks, machine guns, barge and bots; 77,433 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-22); before 75,008 B: +2,753 B over master's 71,778 B for the landing map's dune scenery (landfall/turf.ts, beachhead/marram.ts, thickets, barriers; 74,531 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-22); before 71,168 B: +6,144 B for the landing's barge (client/assault/barge/; 70,722 B measured locally over 64,731 B; raised over 3 KB, the user's delegation for the landing project to the main session, 2026-12-20); before 65,024 B: +3,328 B for the landing's scenery (client/beachhead/; 64,731 B measured in CI over 61,696 B; raised over 3 KB, the user's delegation for the landing project, 2026-12-19); before 61,696 B:
   // Seraphfall's sculpture (seraph/, render/scenery/decor.ts decor()): the angel over the map's ghost brushes.
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built, 11,361 B
@@ -614,7 +620,10 @@ const LAZY = {
   // 58,880 B: the open Tranquility (gen/open/moon/: its craters, rilles, cover and palettes; 58,459 B
   // measured locally, room left for CI's 300 B; the user agreed to the open maps' raises, 2026-12-22).
   // Before 56,576 B.
-  generators: 58_880,
+  // 61,440 B: the open Landfall (gen/open/beach/: its bays, cenotes, rivers, cover and palettes; 60,998 B
+  // measured locally, room left for CI's 300 B; the user agreed to the open maps' raises, 2026-12-22).
+  // Before 58,880 B.
+  generators: 61_440,
   // The rank UI (profile/; the user, 2026-12-16), each loaded on demand. Measured locally, room
   // left for CI's 300 B: the character screen's rank panel 1,403 B, the end screen's XP summary
   // 1,091 B, the live XP bar 1,657 B.

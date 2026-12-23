@@ -313,7 +313,16 @@ describe('tinyFps, the match through the socket', () => {
   });
 
   it('reddens the view round its edge when an enemy’s round bursts on the own body, even one that takes no health', () => {
-    const ann = spawn(0, world, 0, 0);
+    // On a floor of the map the game plays: over its void she would fall, and lie dead.
+    const street = build(HIGHLINE);
+    const ann = spawn(0, street, 0, 0);
+    const players = [0, 1].map(id => ({
+      ...spawn(id, street, 0, id),
+      ...STILL,
+      id,
+      ack: 0xffff,
+      by: 0,
+    }));
     const halo = () => +(q('u').style.opacity || 0);
     const round = (by: number, dx = 0) => ({
       id: 9,
@@ -328,13 +337,13 @@ describe('tinyFps, the match through the socket', () => {
       power: 0,
     });
     // Bob is blue: his laser round on Ann, her health as it was.
-    snap({ balls: [round(1)] });
+    snap({ players, balls: [round(1)] });
     frames();
     expect(halo()).toBeGreaterThan(0.5);
     vi.advanceTimersByTime(3000);
     expect(halo()).toBe(0);
     // Two metres aside, on whatever stood there: no hit.
-    snap({ balls: [round(1, 2)] });
+    snap({ players, balls: [round(1, 2)] });
     frames();
     expect(halo()).toBe(0);
   });

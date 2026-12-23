@@ -13,9 +13,10 @@
  * Seraphfall 403,806 -> 445,794 (+41,988, the sanctuary's ruined wall sections round both camps, the user, 2026-12-15).
  * Landfall 2,031,261 -> 2,031,357 (+96, the bunker's roof in six pieces over its rooms, no longer two inside the solid; Tranquility 741,765 -> 741,759 (-6, the command room's west wall starts on the hangar's roof, not in it): map report overlaps closed, the user, 2026-12-17.
  * Tranquility 741,759 -> 727,659 (-14,100, the factions' emblems (emblem/) in place of the ram and falcon statues and banners, the user, 2026-12-23).
+ * Highline 648,258 -> 660,006 (+11,748, a banner and a statue on its building at each base, the factions' emblems, highline/crest.ts, the user, 2026-12-23).
  */
 export const SCENERY: Record<string, { all: number; detail: number }> = {
-  highline: { all: 648258, detail: 418212 },
+  highline: { all: 660006, detail: 418212 },
   tranquility: { all: 727659, detail: 0 },
   landfall: { all: 2037873, detail: 0 },
   seraphfall: { all: 445794, detail: 0 },

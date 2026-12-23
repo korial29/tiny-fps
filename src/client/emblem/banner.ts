@@ -41,12 +41,14 @@ export interface BannerAt {
   height: number;
   /** How far behind the cloth the wall is, where the brackets end. */
   reach: number;
+  /** The share of its colours its front glows at: LAMPED unless the map's daylight asks for another. */
+  lamp?: number;
 }
 
 /** Adds a faction's banner to `out`. */
 export const banner = (
   out: number[],
-  { role, cloth, top, yaw, width, height, reach }: BannerAt,
+  { role, cloth, top, yaw, width, height, reach, lamp = LAMPED }: BannerAt,
 ) => {
   const axes = basis(yaw, 0);
   const [r, up, f] = axes;
@@ -70,7 +72,7 @@ export const banner = (
     [0, TIP - h],
     [-w, POINT + CORNER - h],
   ];
-  const flat = (q: readonly (readonly number[])[], off: number, rgb: number[], glow = LAMPED) =>
+  const flat = (q: readonly (readonly number[])[], off: number, rgb: number[], glow = lamp) =>
     piece(
       out,
       q.map(([x, y]) => at(x, y, off)),
@@ -93,7 +95,7 @@ export const banner = (
   }
   for (const { at: q, rgb, part, side, glow } of relief(role)) {
     if (!side) {
-      flat(crest(q), (3 + part) * LAYER, rgb, glow ? GLOW : LAMPED);
+      flat(crest(q), (3 + part) * LAYER, rgb, glow ? GLOW : lamp);
     }
   }
   const { up: over, half, r: thick, knob, bracket, out: aside } = ROD_AT;

@@ -10,10 +10,11 @@ export const townly = (def: Pick<ShaderDef, 'scenery'>) =>
 
 export const CITY_SCENERY: MapScenery = {
   of: townly,
-  load: () => import('../highline/highline').then(m => m.default()),
+  crests: true,
+  load: (def, crests) => import('../highline/highline').then(m => m.default(def, crests)),
   /**
    * The city (townOf()), the street under the brushes and the parks' trees (Highline's chunk's,
-   * Decor.city), the runner's red and the team zones; last Highline's small detail, laid out by the detail module, which draws it by distance.
+   * Decor.city), the runner's red, the team zones and the factions' crests; last Highline's small detail, laid out by the detail module, which draws it by distance.
    */
   scenery: (world, d) => {
     const t = townOf(world, d);
@@ -24,6 +25,7 @@ export const CITY_SCENERY: MapScenery = {
       // No runner's red on an open tactics map: nothing there is climbed (the user, 2026-12-22).
       ...(world.def.open ? [] : vision(world.def)),
       ...zones(world.def),
+      ...(d.city?.crests ?? []),
     ];
     if (!t.detail) {
       return { v };

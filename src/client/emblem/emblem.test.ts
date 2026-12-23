@@ -100,6 +100,25 @@ describe('the emblems', () => {
     }
   });
 
+  it('glow at the share the map asks for, LAMPED unless it does', () => {
+    const at = {
+      role: ROLE.NINJA,
+      cloth: CLOTH,
+      top: FOOT,
+      yaw: 0,
+      width: 2,
+      height: 3.6,
+      reach: 0.25,
+    };
+    const [plain, same, lit]: number[][] = [[], [], []];
+    banner(plain, at);
+    banner(same, { ...at, lamp: LAMPED });
+    banner(lit, { ...at, lamp: 0.7 });
+    expect(same).toEqual(plain);
+    expect(points(lit).some(p => p[6] === CLOTH[0] * 0.7)).toBe(true);
+    expect(points(lit).some(p => p[6] === CLOTH[0] * LAMPED)).toBe(false);
+  });
+
   it('lie flat on their cloth, in it, each part over the one behind', () => {
     for (const role of FACTIONS) {
       const v = points(bannerOf(role)).map(([x, y, z]) => [x - 3, y - 1.4, -7 - z]);

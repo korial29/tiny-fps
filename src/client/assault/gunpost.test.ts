@@ -94,7 +94,12 @@ describe('the bunkers’ guns: the prompt', () => {
 
 describe('the bunkers’ guns: the model', () => {
   const sizeOf = (m: ReturnType<typeof gunModel>) =>
-    m.mount.length + m.yoke.length + m.cradle.length + m.emitters.length + m.vents.length;
+    m.mount.length +
+    m.yoke.length +
+    m.cradle.length +
+    m.muzzles.length +
+    m.emitters.length +
+    m.vents.length;
 
   it('draws both guns near the eye at their pivots, near ones in detail, the held one turned to its gunner', () => {
     const post = createGunPost(document.createElement('div'), build(BEACHHEAD));
@@ -146,6 +151,25 @@ describe('the bunkers’ guns: the model', () => {
     expect(gunAct(me, def, landing(), 1, true)).toBe('');
     const [on] = post.mount([me], landing(), 1, { k: 3, heat: 0, hot: false });
     expect(on.gun).toBe(3);
+  });
+
+  it('reddens the muzzles with the heat, the mouth ahead of the back, the rest of the gun as it was', () => {
+    const post = createGunPost(document.createElement('div'), build(BEACHHEAD));
+    const at: Vec3 = [SEAT[0], SEAT[1], SEAT[2] + 2];
+    const { muzzles } = gunModel(2);
+    // The first gun drawn is the one at SEAT, its muzzles last.
+    const end = sizeOf(gunModel(2));
+    const red = (heat: number) => {
+      const o: number[] = [];
+      post.draw(o, at, [], landing({ heat }));
+      const own = o.slice(end - muzzles.length, end);
+      const tip = own.filter((_, i) => i % STRIDE === 6);
+      return Math.max(...tip);
+    };
+    const steps = [0, 0.25, 0.5, 0.75, 1].map(h => red(h * GUN_HEAT));
+    expect(steps[0]).toBeLessThan(0.3);
+    expect(steps).toEqual([...steps].sort((a, b) => a - b));
+    expect(steps[4]).toBeGreaterThan(2);
   });
 
   it('keeps each level to its budget, the far one under half the near', () => {

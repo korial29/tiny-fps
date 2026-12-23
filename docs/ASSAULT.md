@@ -277,6 +277,9 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
 - Zoom (the user, 2026-12-23): the right button or G held on a gun narrows the view from 70° to 35°
   (`GUN_FOV` in `play/constants.ts`, eased by `play/vision.ts`), the look at half its speed, no overlay.
   The camera alone: the bolts and the arc are the same.
+- Heat shown (the user, 2026-12-23): the muzzles go from metal through dull red to orange
+  (`assault/gun/redden.ts`, `REDDEN`), seen by everybody, and the gunner has a yellow bar at the foot of the
+  view, red and marked OVERHEAT until the gun is cold (`assault/heat.ts`).
 - Open nests (`AssaultDef.nests`, 0 to 4; the user, 2026-12-22: "add 2 machine guns"): a nest's gun
   works exactly as a bunker's, and goes with the bunker `of`: its defenders' while that one holds,
   the attackers' once it fell. `gunsOf()` is the one list of guns the rules, the wire, the bots and the

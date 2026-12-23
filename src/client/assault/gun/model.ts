@@ -52,6 +52,8 @@ export interface GunModel {
   stand: number[];
   yoke: number[];
   cradle: number[];
+  /** The barrels' crowns, which redden with the heat (gun/redden.ts). */
+  muzzles: number[];
   emitters: number[];
   vents: number[];
 }
@@ -226,7 +228,14 @@ const receiver = (o: number[], lod: Lod) => {
 };
 
 /** One barrel: its tube, its finned jacket and the vents between the fins, its crown and emitter. */
-const barrel = (o: number[], glow: number[], vents: number[], at: Vec3, lod: Lod) => {
+const barrel = (
+  o: number[],
+  muzzles: number[],
+  glow: number[],
+  vents: number[],
+  at: Vec3,
+  lod: Lod,
+) => {
   const [x, y] = at;
   const { from, to, fins, outer, core, land } = JACKET;
   lathe(
@@ -290,7 +299,7 @@ const barrel = (o: number[], glow: number[], vents: number[], at: Vec3, lod: Lod
       );
     }
   }
-  lathe(o, CROWN, lod, [x, y, -(MUZZLE - CROWN[CROWN.length - 1][1])], METAL);
+  lathe(muzzles, CROWN, lod, [x, y, -(MUZZLE - CROWN[CROWN.length - 1][1])], METAL);
   // The emitter: a lens in the crown's mouth and a ring round it.
   const tip: Vec3 = [x, y, -MUZZLE - 0.001];
   disc(glow, tip, [0, 0, -1], X, EMITTER.r, 6 + 2 * lod, EMBER);
@@ -463,13 +472,21 @@ const grips = (o: number[], lod: Lod) => {
 
 /** The gun's parts at level `lod` (2 near, 0 far). */
 export const gunModel = (lod: Lod = 2): GunModel => {
-  const m: GunModel = { mount: [], stand: [], yoke: [], cradle: [], emitters: [], vents: [] };
+  const m: GunModel = {
+    mount: [],
+    stand: [],
+    yoke: [],
+    cradle: [],
+    muzzles: [],
+    emitters: [],
+    vents: [],
+  };
   mount(m.mount, lod);
   stand(m.stand, lod);
   yoke(m.yoke, lod);
   receiver(m.cradle, lod);
   for (const at of BARRELS) {
-    barrel(m.cradle, m.emitters, m.vents, at, lod);
+    barrel(m.cradle, m.muzzles, m.emitters, m.vents, at, lod);
   }
   bands(m.cradle);
   shield(m.cradle, lod);

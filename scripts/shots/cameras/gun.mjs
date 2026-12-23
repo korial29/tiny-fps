@@ -42,6 +42,10 @@ export default {
     // The same view at rest and zoomed (GUN_FOV, 70 to 35 degrees), as the match has it.
     aimfp: { fp: { pitch: 0, fov: 70, sway: false }, gun: manned([0, -14]) },
     zoomfp: { fp: { pitch: 0, fov: 35, sway: false }, gun: manned([0, -14]) },
+    // The muzzles reddening (gun/redden.ts): his own eyes at half heat and overheated; from outside.
+    warmfp: { fp: { pitch: 0, fov: 70, sway: false }, gun: manned([0, -14], 0.55) },
+    hotfp: { fp: { pitch: 0, fov: 70, sway: false }, gun: manned([0, -14], 1) },
+    nesthot: free([100.6, 32.3, 68.3], [102.9, 30.6, 69.6], 28, { ...nested(3, [0, -20]), heat: 1 }),
     upfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([0, 25]) },
     cornerfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([-50, -45]) },
     nestfront: free([100.6, 32.3, 68.3], [102.9, 30.6, 69.6], 28, nested(3, [0, -20])),

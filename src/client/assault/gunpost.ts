@@ -20,6 +20,7 @@ import { quatOf } from '../shape/vec';
 import { DROOP, FAR, GLOW_COLD, GLOW_HOT } from './data';
 import { NEAR, VENT_COLD, VENT_HOT } from './gun/data';
 import { gunModel } from './gun/model';
+import { redden } from './gun/redden';
 import { gunEye, mounted } from './gun/rider';
 import { createHeatBar } from './heat';
 import { LEAVE_ACT, gunAct } from './hint';
@@ -151,6 +152,9 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
         from = o.length;
         place(o, model.vents, at, cradle, [0, 0, 0], 1);
         glow(o, from, VENT_COLD + VENT_HOT * heat);
+        from = o.length;
+        place(o, model.muzzles, at, cradle, [0, 0, 0], 1);
+        redden(o, from, model.muzzles, heat);
       });
     },
   };

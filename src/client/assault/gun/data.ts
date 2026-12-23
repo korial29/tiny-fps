@@ -99,6 +99,12 @@ export const CROWN: [number, number][] = [
   [0.024, 0.32],
   [0, 0.32],
 ];
+/**
+ * The crowns redden with the heat (the user, 2026-12-23: "the end of the barrel that reddens"): from METAL
+ * through `dull` at half heat to `full`, over 1 to read as glowing in the casemate's shade; the crown's
+ * back takes `back` of what its mouth does.
+ */
+export const REDDEN = { dull: [0.75, 0.07, 0.03], full: [3.2, 0.5, 0.12], back: 0.35 };
 /** The emitter's lens at each muzzle (a disc) and the ring round it, glowing. */
 export const EMITTER = { r: 0.02, ring: [0.028, 0.006] as [number, number] };
 /** The bands that tie the two barrels: where along -z, how wide. */

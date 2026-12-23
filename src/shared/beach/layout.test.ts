@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import '../../../test/drawn';
 import { palette, MAX_TINTS } from '../../client/render';
 import { BEACH, HULL, LAYOUT, PROPS, HEARTH, ROCKS, ZED } from '../beach';
 import { TEAM_TINT } from '../map';

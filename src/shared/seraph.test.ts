@@ -1,6 +1,7 @@
 // Seraphfall's grey box (docs/SERAPH.md): the def, its symmetry, its camps and its pickups. The
 // passages are flown in seraph/*.test.ts.
 import { describe, expect, it } from 'vitest';
+import '../../test/drawn';
 import { problems } from '../../test/pickups';
 import { palette, MAX_TINTS } from '../client/render';
 import { FLAG_H, FLAG_REACH, PLAYER_H, PLAYER_R } from './constants/core';

@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import codspeed from '@codspeed/vitest-plugin';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import { Sequencer } from './test/sequencer';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -66,18 +66,34 @@ export default defineConfig({
   plugins: [codspeed()],
   test: {
     root,
-    include: [
-      'src/**/*.test.ts',
-      'demo/**/*.test.ts',
-      'scripts/**/*.test.mjs',
-      'scripts/**/*.test.ts',
-    ],
-    benchmark: { include: ['bench/**/*.bench.ts'] },
     environment: 'node',
     // The classes' models, the weapons' code and survival's in their registries before every file
     // (test/classes.ts, test/weapons.ts, test/survival.ts) and the maps' generators (test/gen.ts):
-    // the game loads them on demand.
-    setupFiles: ['test/classes.ts', 'test/weapons.ts', 'test/survival.ts', 'test/gen.ts'],
+    // the game loads them on demand. `vitest --changed` counts a setup's imports as each of its
+    // tests': with one setup for all, a pull request on any character ran every file (2026-12-23).
+    // So the simulation's and the scripts' tests, which draw nothing, load the generators alone; the
+    // few of them that reach the renderer import test/drawn.ts.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'drawn',
+          include: ['src/client/**/*.test.ts', 'demo/**/*.test.ts'],
+          setupFiles: ['test/drawn.ts', 'test/gen.ts'],
+          benchmark: { include: ['bench/**/*.bench.ts'] },
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'plain',
+          include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs', 'scripts/**/*.test.ts'],
+          exclude: [...configDefaults.exclude, 'src/client/**'],
+          setupFiles: ['test/gen.ts'],
+          benchmark: { include: [] },
+        },
+      },
+    ],
     // The moon's scenery is built whole in several tests: seconds each on a CI runner, past the default 5 s.
     // A runner's four workers share its four vCPUs: a 20 s test there took 32 s on a busy run.
     testTimeout: 60_000,
@@ -94,6 +110,7 @@ export default defineConfig({
       '**/.nvmrc/**',
       '**/tsconfig.json/**',
       '**/test/sequencer.ts/**',
+      '**/test/drawn.ts/**',
       '**/test/classes.ts/**',
       '**/test/weapons.ts/**',
       '**/test/survival.ts/**',

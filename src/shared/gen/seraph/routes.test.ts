@@ -7,12 +7,13 @@ import { generated } from '..';
 
 /** The seeds the tests draw: a hundred of them. */
 const SEEDS = Array.from({ length: 100 }, (_, k) => 1 + k * 7919);
+/** Drawn once for all the tests: generated() keeps the last few only (KEPT). */
+const maps = SEEDS.map(s => [s, generated('seraphfall', s)!] as const);
 const ZED = 200;
 
 describe("a generated Seraphfall's routes", () => {
   it('gives each lane a route, both teams their mirror, each run rushed', () => {
-    for (const s of SEEDS) {
-      const def = generated('seraphfall', s)!;
+    for (const [s, def] of maps) {
       const r = def.routes ?? [];
       expect(r.length, `seed ${s}`).toBe(3);
       for (const chains of r) {
@@ -30,8 +31,7 @@ describe("a generated Seraphfall's routes", () => {
   it('flies every leg with the real physics from rest, both ways and both teams, unhurt', () => {
     let n = 0;
     const failed: string[] = [];
-    for (const s of SEEDS) {
-      const def = generated('seraphfall', s)!;
+    for (const [s, def] of maps) {
       const w = build(def);
       for (const [k, chains] of (def.routes ?? []).entries()) {
         for (const { from, legs } of chains) {
@@ -67,8 +67,7 @@ describe("a generated Seraphfall's terraces", () => {
   it('climbs every terrace with the real physics: onto the shelf from the stone, onto the pillar from the shelf', () => {
     let n = 0;
     const failed: string[] = [];
-    for (const s of SEEDS) {
-      const def = generated('seraphfall', s)!;
+    for (const [s, def] of maps) {
       const w = build(def);
       for (const [k, { from, legs }] of (def.jumps ?? []).entries()) {
         const sim = new Sim({ ...Sim.at(w).p }, w).put(...from);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import '../../../test/drawn';
 import { createBalls } from '../../client/combat/balls';
 import { KITS, ROLE } from '../kit';
 import { ROOFTOPS } from '../map';

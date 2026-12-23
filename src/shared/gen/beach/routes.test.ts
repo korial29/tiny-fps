@@ -8,12 +8,13 @@ import { generated } from '..';
 
 /** The seeds the tests draw: a hundred of them. */
 const SEEDS = Array.from({ length: 30 }, (_, k) => 1 + k * 7919);
+/** Drawn once for all the tests: generated() keeps the last few only (KEPT). */
+const maps = SEEDS.map(s => [s, generated('landfall', s)!] as const);
 const ZED = 250;
 
 describe("a generated Landfall's routes", () => {
   it('gives each lane a route, both teams their mirror, each run rushed', () => {
-    for (const s of SEEDS) {
-      const def = generated('landfall', s)!;
+    for (const [s, def] of maps) {
       const r = def.routes ?? [];
       // Three on the sand, two more through a forest seed's clearings.
       expect(r.length, `seed ${s}`).toBe(def.cove!.walked ? 5 : 3);
@@ -31,8 +32,7 @@ describe("a generated Landfall's routes", () => {
 
   it('flies every leg with the real physics, both ways and both teams', () => {
     let n = 0;
-    for (const s of SEEDS) {
-      const def = generated('landfall', s)!;
+    for (const [s, def] of maps) {
       const w = build(def);
       for (const [k, chains] of (def.routes ?? []).entries()) {
         for (const { from, legs } of chains) {
@@ -59,8 +59,7 @@ describe("a generated Landfall's routes", () => {
   // old camp front, and the bots' captures fell from 2.8 to 0.6 a match.
   it("runs every route of a forest seed from a team's flag onto the other's and back, flown whole", () => {
     let n = 0;
-    for (const s of SEEDS) {
-      const def = generated('landfall', s)!;
+    for (const [s, def] of maps) {
       if (!def.cove!.walked) {
         continue;
       }

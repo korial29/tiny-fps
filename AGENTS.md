@@ -206,10 +206,13 @@ Use Node 24 (`.nvmrc`). Run `npm start` for the Vite demo and
   Never run the full suite locally (`npm run test:ci`, `npm test`), not even
   before a PR (the user, 2026-12-11): CI runs it on every push; fix each CI
   failure on its own, with its narrow test.
-- `npm run test:durations` runs the full suite to refresh the timing data of
-  the four CI shards: run it only when the user asks (the user, 2026-12-16),
-  never as a step of a change or a PR. A file without timing weighs the
-  median (`test/sequencer.ts`), so a new test file needs no refresh. Aim for
+- `npm run test:durations:ci` refreshes the timing data of the eight CI shards
+  (`test/durations.json`) from the logs of the last green runs on `master`; it
+  runs no test here. Do it when a shard takes much longer than the others.
+  `npm run test:durations` runs the full suite for the same data: run it only
+  when the user asks (the user, 2026-12-16), never as a step of a change or a
+  PR. A file without timing weighs the mean (`test/sequencer.ts`), so a new
+  test file needs no refresh. Aim for
   about 15 s or less per test file locally. Split slow files by `describe`
   block.
 - For prediction changes, run the same inputs through the room and predictor

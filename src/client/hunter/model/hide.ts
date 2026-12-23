@@ -4,7 +4,7 @@ import type { Vec3 } from '../../mesh';
 import { rng } from '../../../shared/maths/rng';
 import { ease as fade } from '../../gait/maths';
 import { bell } from '../../shape/bell';
-import { HIDE, HIDE_LIGHT, HIDE_SPOT, SPOTS } from '../constants';
+import { HEAD_RISE, HIDE, HIDE_LIGHT, HIDE_SPOT, SPOTS, stature } from '../constants';
 import { SPOT_GROW, SPOT_R, SPOT_SEED } from '../data/marine';
 
 /**
@@ -45,6 +45,17 @@ export function hideAt([px, py, pz]: Vec3, nz: number, arm = 0, leg = 0): [numbe
     (0.12 + 0.88 * dark) * (1 - 0.85 * belly),
   ];
 }
+
+/**
+ * The hide of the bare head and its neck at `p` in their build space, `n` its normal: the body's own, its
+ * sides broken by the spots as the flanks and the arms are.
+ */
+export const headHide = ([x, y, z]: Vec3, n: Vec3) =>
+  hideAt(
+    [x / (0.9 * stature), (y + HEAD_RISE) / stature, z / (0.92 * stature)],
+    n[2],
+    0.7 * Math.abs(n[0]),
+  );
 
 // The hide's spots (the user, 2026-11-24, after a reference picture): small round dark green dots,
 // the same on his two sides, thick on the flanks, the back and the limbs and thinning out over the

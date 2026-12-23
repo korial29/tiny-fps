@@ -1,4 +1,4 @@
-// The Hunter's bare head, its hide (the user, 2026-12-23, after his face on the HUD): one sculpted
+// The Hunter's bare head in the body's hide (the user, 2026-12-23; its shape after his face on the HUD): one sculpted
 // skin from under the jaw to the crown, its sockets, nose, cheeks and open mouth pushed into it, the
 // brow's and the cheeks' stripes laid on it.
 import { mix, unit } from '../../mesh';
@@ -8,7 +8,7 @@ import { ease, span } from '../../shape/ease';
 import { grid } from '../../shape/grid';
 import { gridNormals } from '../../shape/normal';
 import { neg, pow } from '../../shape/vec';
-import { HIDE } from '../constants';
+import { HIDE_LIGHT, HIDE_SPOT } from '../constants';
 import {
   BUMPS,
   COLUMNS,
@@ -19,15 +19,14 @@ import {
   NOSE,
   RINGS,
   ROUND,
+  SCALP,
   SEAT,
-  SKIN,
-  SKIN_LIGHT,
-  SKIN_SHADE,
+  SHADE,
   SOCKET,
-  STRIPE,
   STRIPES,
   THROAT,
 } from '../data/face';
+import { headHide } from './hide';
 
 /** The ring of the skull between RINGS' `k` and the next, `t` of the way: height, half width, ahead, behind. */
 const ringAt = (k: number, t: number) => {
@@ -169,35 +168,44 @@ export function stripes(out: number[], lod: 0 | 1) {
           );
         }),
       );
-      grid(out, n, 2, (i, j) => [at[i][j], unit([at[i][j][0], 0, at[i][j][2]]), STRIPE]);
+      grid(out, n, 2, (i, j) => [at[i][j], unit([at[i][j][0], 0, at[i][j][2]]), HIDE_SPOT]);
     }
   }
 }
 
-/** The hide's colour at `p`, `ahead` the cosine of its turn from the front. */
-const paint = ([px, y, z]: Vec3, ahead: number): Vec3 => {
+/** The hide's colour at `p`, its normal `n`, `ahead` the cosine of its turn from the front: the body's. */
+const paint = (p: Vec3, n: Vec3, ahead: number): Vec3 => {
+  const [px, y, z] = p;
   const x = Math.abs(px);
-  let c = mix(SKIN, SKIN_LIGHT, 0.75 * bell(x - 0.09, 0.03) * bell(y - 1.772, 0.02));
+  let c = headHide(seated(p), n)[0] as Vec3;
+  /** Darker by `k`, down to SHADE. */
+  const shade = (k: number) => (c = c.map(v => v * (1 - k * (1 - SHADE))) as Vec3);
+  // Lighter on the cheekbones, the bridge of the nose and the chin, as on the pecs.
   c = mix(
     c,
-    SKIN_LIGHT,
-    0.7 * bell(x, 0.012) * bell(y - 1.79, 0.025) + 0.5 * bell(x, 0.04) * bell(y - 1.61, 0.016),
+    HIDE_LIGHT,
+    0.25 * bell(x - 0.09, 0.024) * bell(y - 1.772, 0.02) +
+      0.35 * bell(x, 0.012) * bell(y - 1.79, 0.025) +
+      0.3 * bell(x, 0.04) * bell(y - 1.61, 0.016),
   );
-  c = mix(c, SKIN_SHADE, 0.7 * bell(x - 0.094, 0.028) * bell(y - 1.7, 0.03));
-  // Warmer toward the jaw and behind the cheeks, into the body's hide (the user, 2026-12-23).
-  c = mix(c, HIDE, 0.7 * ease((1.68 - y) / 0.09) + 0.15 * ease((0.6 - ahead) / 0.5));
-  // The jaw's underside, and the scalp behind the temples up to the crown.
-  c = mix(c, SKIN_SHADE, 0.85 * ease((1.604 - y) / 0.02));
-  c = mix(c, STRIPE, ease((0.05 - ahead) / 0.35) * 0.85);
-  c = mix(c, STRIPE, ease((y - 1.905) / 0.012));
+  shade(0.6 * bell(x - 0.094, 0.028) * bell(y - 1.7, 0.03));
+  // The scalp behind the temples up to the crown.
+  c = mix(c, SCALP, ease((0.05 - ahead) / 0.35) * 0.85);
+  c = mix(c, SCALP, ease((y - 1.905) / 0.012));
   if (ahead > 0) {
     c = mix(c, SOCKET, ease(hollow(x, y) * 1.8));
     const q = lips(x, y);
-    c = mix(c, SKIN_SHADE, 0.8 * ease((1.5 - q) / 0.3));
+    shade(ease((1.5 - q) / 0.3));
     c = mix(c, GUM, ease((1.16 - q) / 0.12));
     c = mix(c, THROAT, ease((0.98 - q) / 0.25));
   }
-  return z > 0 ? mix(c, STRIPE, 0.5) : c;
+  return z > 0 ? mix(c, SCALP, 0.5) : c;
+};
+
+/** Whether the triangle round `p` of the sculpted hide takes the body's round spots: the jaw and the temples. */
+export const spotted = ([x, y, z]: Vec3) => {
+  const turn = Math.atan2(Math.abs(x), -z);
+  return y < 1.86 && turn < 1.75 && turn > (y < 1.65 ? 0.35 : 0.85) && lips(x, y) > 1.6;
 };
 
 /** The head's hide into `out`: finer round the front than behind. */
@@ -237,6 +245,6 @@ export function skull(out: number[], lod: 0 | 1) {
   grid(out, rows.length - 1, cols.length - 1, (i, j) => [
     at[i][j],
     normals[i][j],
-    paint(at[i][j], Math.cos(cols[j])),
+    paint(at[i][j], normals[i][j], Math.cos(cols[j])),
   ]);
 }

@@ -83,3 +83,28 @@ it('bends the inside of his upper arm without a step (the user, 2026-12-23: a co
   }
   expect(last).toBe(1);
 });
+
+it('has a low broad chest (the user, 2026-12-23: less prominent)', () => {
+  const parts = hunter(1);
+  /** How far ahead the part `name` comes between two heights, clear of the arms. */
+  const ahead = (name: string, low: number, high: number) => {
+    let z = 0;
+    for (let i = 0; i < parts[name].length; i += STRIDE) {
+      const [x, y, d] = parts[name].slice(i, i + 3);
+      if (Math.abs(x) < 0.22 && y > low && y < high) {
+        z = Math.max(z, -d);
+      }
+    }
+    return z;
+  };
+  // In profile, past the ribs under it: 4 cm before.
+  const relief = ahead('Marine anatomy', 1.6, 1.74) - ahead('Marine anatomy', 1.5, 1.56);
+  expect(relief).toBeGreaterThan(0.018);
+  expect(relief).toBeLessThan(0.028);
+  // The side armour lies close on it.
+  expect(ahead('Rib guard', 1.6, 1.74) - ahead('Marine anatomy', 1.6, 1.74)).toBeLessThan(0.018);
+  // No sliver of it hangs before the shoulder.
+  for (let i = 0; i < parts['Rib guard'].length; i += STRIDE) {
+    expect(Math.abs(parts['Rib guard'][i])).toBeLessThan(0.268);
+  }
+});

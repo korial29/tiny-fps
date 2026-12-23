@@ -7,11 +7,10 @@ import { hunterKey, hunterPieces } from '../soldier/hunter';
 import { JOINT } from '../rig';
 import { HEAD_PARTS, unmasked } from './animation';
 import { hunter } from './model';
-import { HIDE_SPOT } from './constants';
-import { JAW_GREY, NECK_TURN, SEAT, TEETH } from './data/face';
+import { HEAD_RISE, HIDE_SPOT } from './constants';
+import { NECK_TURN, SEAT, TEETH } from './data/face';
 import { bareHead } from './model/bare';
 import { faceAt, lips } from './model/face';
-import { HEAD_RISE } from './model/fit';
 
 // The conquest's character picture (the user, 2026-12-23): the Krigare without his helmet.
 const HELMET = Object.keys(hunter(1)).filter(n => HEAD_PARTS.test(n) && !n.startsWith('Dreads'));
@@ -148,16 +147,16 @@ it('shows his neck between the jaw and the collar (the user, 2026-12-23)', () =>
   expect(Math.max(...skin.map(p => p[1]))).toBeLessThan(low);
 });
 
-it("paints his neck in the body's hide and spots (the user, 2026-12-23)", () => {
+it("paints his face and neck in the body's hide and spots (the user, 2026-12-23)", () => {
   const parts = unmasked(1);
   type Tint = [number, number, number];
-  /** The mean colour of the part `name` between two heights, near the axis, its spots apart. */
-  const tints = (name: string, from: number, to: number) => {
+  /** The mean colour of the part `name` where `at` holds, its spots and stripes apart, and how many those are. */
+  const tints = (name: string, at: (p: P) => boolean) => {
     const v = parts[name];
     const sum: Tint = [0, 0, 0];
     let [n, dots] = [0, 0];
     for (let i = 0; i < v.length; i += STRIDE) {
-      if (v[i + 1] < from || v[i + 1] > to || Math.hypot(v[i], v[i + 2]) > 0.24) {
+      if (!at(v.slice(i, i + 3) as P)) {
         continue;
       }
       const c = [v[i + 6], v[i + 7], v[i + 9]];
@@ -170,9 +169,21 @@ it("paints his neck in the body's hide and spots (the user, 2026-12-23)", () => 
     }
     return { mean: sum.map(x => x / n), dots };
   };
-  const grey = JAW_GREY[0] + HEAD_RISE;
-  const neck = tints('Bare neck', 1.82, grey);
-  const body = tints('Marine anatomy', 1.76, 1.83);
+  const neck = tints('Bare neck', ([, y]) => y > 1.82);
+  const body = tints(
+    'Marine anatomy',
+    ([x, y, z]) => y > 1.76 && y < 1.83 && Math.hypot(x, z) < 0.24,
+  );
   neck.mean.forEach((x, k) => expect(Math.abs(x / body.mean[k] - 1)).toBeLessThan(0.08));
   expect(neck.dots).toBeGreaterThan(0);
+  // The cheeks: the same tint, their light and hollows evening out.
+  const face = tints(
+    'Bare skull',
+    ([x, y, z]) => y > 1.88 && y < 2.01 && Math.abs(x) > 0.065 && z < -0.03,
+  );
+  face.mean.forEach((x, k) => {
+    expect(Math.abs(x / neck.mean[k] - 1)).toBeLessThan(0.12);
+    expect(Math.abs(x / face.mean[0] - neck.mean[k] / neck.mean[0])).toBeLessThan(0.05);
+  });
+  expect(face.dots).toBeGreaterThan(0);
 });

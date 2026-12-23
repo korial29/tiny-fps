@@ -1,10 +1,7 @@
 import { STRIDE, unit } from '../../mesh';
-import { stature } from '../constants';
+import { HEAD_RISE, stature } from '../constants';
 import { bell } from '../marine';
 import { legRise, trunkShare } from './rise';
-
-/** How far fit() lifts the head's parts (the helmet's, the bare head's) from their build's height. */
-export const HEAD_RISE = (stature - 1) * 1.55 - 0.065;
 
 export function fit(parts: Record<string, number[]>, bootCentres: Record<number, number>) {
   for (const [name, mesh] of Object.entries(parts)) {

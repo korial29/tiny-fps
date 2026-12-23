@@ -13,11 +13,15 @@ import type { Vec3 } from '../../mesh';
  */
 export const SEAT = { size: [0.78, 0.74, 0.78] as Vec3, chin: 1.586, at: 1.579, lift: 0.05 };
 
-/** Its colours: the hide, its shade, its light and its stripes; the plates and spikes, their lit edge. */
-export const SKIN: Vec3 = [0.47, 0.495, 0.535];
-export const SKIN_SHADE: Vec3 = [0.22, 0.235, 0.27];
-export const SKIN_LIGHT: Vec3 = [0.7, 0.72, 0.75];
-export const STRIPE: Vec3 = [0.09, 0.1, 0.125];
+/**
+ * Its hide is the body's (hide.ts; the user, 2026-12-23: the face in the body's colour too): how dark the
+ * hollows and the lips are of it, the scalp under the dreadlocks, and how thickly its jaw and temples
+ * take the body's round spots, of what the neck does.
+ */
+export const SHADE = 0.42;
+export const SCALP: Vec3 = [0.06, 0.085, 0.055];
+export const FACE_SPOTS = 0.55;
+/** The plates and spikes, their lit edge. */
 export const HORN: Vec3 = [0.075, 0.09, 0.12];
 export const HORN_LIGHT: Vec3 = [0.3, 0.35, 0.43];
 /** The sockets' black, the mouth's gums and throat, the fangs' bone and their roots. */
@@ -200,8 +204,6 @@ export const NECK_TURN = [1.6, 1.65, 1.7];
  */
 export const CORD = { from: [0.22, 1.565], to: [1.45, 1.69], out: 0.004, wide: 0.3 };
 export const APPLE = { y: 1.625, high: 0.013, turn: 0.2, out: 0.0035 };
-/** The band under the jaw, in its shadow, where the body's hide turns to the face's grey: from, how high. */
-export const JAW_GREY = [1.638, 0.03];
 /**
  * The bust under the bare neck: the body's own skin, whose neck is a stump cut for the helmet as wide
  * as his face. Over the height `from` (fitted) it is flattened by `flat`, all within `near` of the

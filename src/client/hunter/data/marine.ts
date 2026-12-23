@@ -79,6 +79,10 @@ export const ARM_RINGS = [1.335, 1.287, 1.25, 1.092];
  * how far they stand out of the ribs, their middle across and up (higher to the outside) and their
  * half sizes, the runner's metres; `under`, the same on the skin round them.
  */
-export const PEC = { out: 0.05, x: 0.15, wide: 0.155, y: 1.378, high: 0.135, under: 0.044 };
-/** How far each plate of the side armour stands over the next one down. */
-export const GUARD_STEP = 0.002;
+export const PEC = { out: 0.054, x: 0.14, wide: 0.16, y: 1.378, high: 0.135, under: 0.044 };
+/**
+ * The side armour close on the chest (the user, 2026-12-23: it bulged): how far each plate stands over
+ * the next one down, and its thickness as a share of the other plates'.
+ */
+export const GUARD_STEP = 0.0015;
+export const GUARD_THIN = 0.65;

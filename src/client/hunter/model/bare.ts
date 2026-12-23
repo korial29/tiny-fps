@@ -1,7 +1,7 @@
 // The Hunter's bare head (the user, 2026-12-23: the conquest's Krigare shown without his helmet,
 // after his face on the HUD: blue eyes, fangs), in the parts hunterRig() swaps for the helmet's:
-// the hide (face.ts), the neck (neck.ts), the crown (crown.ts), the dreadlocks (locks.ts), the brow, the glowing eyes and the teeth. Built
-// on the first picture that asks for it, never in a match.
+// the hide (face.ts), the neck (neck.ts), the crown (crown.ts), the dreadlocks (locks.ts), the brow, the
+// glowing eyes and the teeth. Built on the first picture that asks for it, never in a match.
 import { STRIDE, mix, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { ease } from '../../shape/ease';
@@ -14,6 +14,7 @@ import {
   EYE_BLUE,
   EYE_CORE,
   EYE_RIM,
+  FACE_SPOTS,
   HORN,
   HORN_LIGHT,
   ROOT,
@@ -23,8 +24,9 @@ import {
   TEETH,
 } from '../data/face';
 import { crown } from './crown';
-import { faceAt, seated, skull, stripes } from './face';
-import { HEAD_RISE } from './fit';
+import { faceAt, seated, skull, spotted, stripes } from './face';
+import { HEAD_RISE } from '../constants';
+import { headHide, spots } from './hide';
 import { locks } from './locks';
 import { neck } from './neck';
 import type { Model } from './types';
@@ -144,12 +146,22 @@ export const bareHead = (lod: 0 | 1 | 2): Record<string, number[]> => {
     }
     return v;
   };
+  // The hide's round spots run from the neck on over the jaw and the temples.
+  const hide = make(skull);
+  const faces: [number, number][] = [];
+  for (let i = 0; at && i < hide.length; i += 3 * STRIDE) {
+    const p = hide.slice(i, i + 3) as Vec3;
+    if (spotted(p)) {
+      faces.push([i, FACE_SPOTS * headHide(seated(p), hide.slice(i + 3, i + 6) as Vec3)[1]]);
+    }
+  }
+  const dots = spots(seat(hide), faces);
   const m: Model = { lod: at, parts: {}, out: [] };
   locks(m);
   const head: Record<string, number[]> = {
     ...m.parts,
     'Bare neck': make(neck),
-    'Bare skull': seat(make(skull, stripes, slits)),
+    'Bare skull': hide.concat(seat(make(stripes, slits)), dots),
     'Bare crown': seat(make(crown, brow)),
     'Bare eyes': seat(make(eyes)),
     'Bare fangs': seat(make(teeth)),

@@ -1,7 +1,7 @@
 import { SHINE, STRIDE, TWILL, WEAVE, mix, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { STRIP, graphite, leather, strap } from '../constants';
-import { GUARD_STEP } from '../data/marine';
+import { GUARD_STEP, GUARD_THIN } from '../data/marine';
 import { bell } from '../marine';
 import { FLARE, OVER_THIGH, alloy, rim } from './constants';
 import type { Model } from './types';
@@ -45,6 +45,8 @@ export function shoulderPlates(m: Model, chestFaces: number[]) {
           (width * (lod ? 0.43 : 0.95) - Math.abs(azimuth - flute)) * 0.23,
           y - 1.035 - 0.018 * Math.abs(course - 2),
           1.425 - y - 0.008 * Math.abs(course - 2),
+          // The flank alone: past the armpit a sliver of them hung before the shoulder.
+          0.235 - x + 4 * Math.max(0, 1.39 - y),
         );
         // The side armour (the user, 2026-11-24, after a reference picture): a plate over his left
         // pec (course 4), from beside the breastbone to the flank and up under the yoke, its lower
@@ -155,7 +157,7 @@ export function shoulderPlates(m: Model, chestFaces: number[]) {
               const bevel = base + (rise * (v.edge - lo)) / (hi - lo);
               const lift =
                 course > 3
-                  ? (bevel + GUARD_STEP * (7 - course)) * (0.12 + 0.88 * v.tuck)
+                  ? (GUARD_THIN * bevel + GUARD_STEP * (7 - course)) * (0.12 + 0.88 * v.tuck)
                   : course > 0
                     ? 0.002 + 0.55 * bevel + 0.0015 * (3 - course)
                     : bevel - course * 0.007;

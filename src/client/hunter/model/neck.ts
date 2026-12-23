@@ -1,16 +1,15 @@
 // The neck of the Hunter's bare head (the user, 2026-12-23): a column in the body's own hide, its
 // colours and its round spots (marine.ts), from the bust's skin (bust.ts) into the jaw.
-import { STRIDE, mix, unit } from '../../mesh';
+import { STRIDE, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { bell } from '../../shape/bell';
 import { ease } from '../../shape/ease';
 import { grid } from '../../shape/grid';
 import { gridNormals } from '../../shape/normal';
 import { neg } from '../../shape/vec';
-import { stature } from '../constants';
-import { APPLE, CORD, JAW_GREY, NECK, NECK_TURN, SKIN, SKIN_SHADE } from '../data/face';
-import { hideAt, spots } from './hide';
-import { HEAD_RISE } from './fit';
+import { APPLE, CORD, NECK, NECK_TURN } from '../data/face';
+import { headHide, spots } from './hide';
+import { HEAD_RISE } from '../constants';
 
 /** The neck's rings at the height `y`: half width, ahead, behind, smoothed through NECK. */
 const ringOf = (y: number) => {
@@ -49,7 +48,7 @@ const neckAt = (a: number, y: number): Vec3 => {
   return [r * s, y, -r * c];
 };
 
-/** The neck into `out`, in the body's hide up to the grey under the jaw. */
+/** The neck into `out`, in the body's hide. */
 export function neck(out: number[], lod: 0 | 1) {
   const sides = lod ? 48 : 16;
   const [low, mid, top] = [NECK[0][0], NECK_TURN[1], NECK[NECK.length - 1][0]];
@@ -65,26 +64,10 @@ export function neck(out: number[], lod: 0 | 1) {
   normals.forEach(n => {
     n[0] = n[sides] = unit([0, n[0][1] + n[sides][1], n[0][2] + n[sides][2]]);
   });
-  /**
-   * The body's hide at a point of the neck, in the runner's metres marine.ts paints it in; its sides
-   * are broken by the spots as the flanks and the arms are.
-   */
-  const body = ([x, y, z]: Vec3, nx: number, nz: number) =>
-    hideAt(
-      [x / (0.9 * stature), (y + HEAD_RISE) / stature, z / (0.92 * stature)],
-      nz,
-      0.7 * Math.abs(nx),
-    );
   const skin: number[] = [];
   grid(skin, 2 * half, sides, (i, j) => {
     const p = at[i][j];
-    const jaw = ease((p[1] - JAW_GREY[0]) / JAW_GREY[1]);
-    const grey = mix(SKIN, SKIN_SHADE, 0.6);
-    return [
-      p,
-      normals[i][j],
-      mix(body(p, normals[i][j][0], normals[i][j][2])[0] as Vec3, grey, jaw),
-    ];
+    return [p, normals[i][j], headHide(p, normals[i][j])[0] as Vec3];
   });
   for (let i = 0; i < skin.length; i++) {
     out.push(skin[i]);
@@ -92,9 +75,7 @@ export function neck(out: number[], lod: 0 | 1) {
   if (lod) {
     const faces: [number, number][] = [];
     for (let i = 0; i < skin.length; i += 3 * STRIDE) {
-      if (skin[i + 1] < JAW_GREY[0]) {
-        faces.push([i, body(skin.slice(i, i + 3) as Vec3, skin[i + 3], skin[i + 5])[1]]);
-      }
+      faces.push([i, headHide(skin.slice(i, i + 3) as Vec3, skin.slice(i + 3, i + 6) as Vec3)[1]]);
     }
     out.push(...spots(skin, faces));
   }

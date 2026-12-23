@@ -39,8 +39,14 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     ctl.pitch = pitch;
   }
   const rides = seat && s.guns?.eye(held, ctl.yaw, ctl.pitch);
+  // Its kick as it fires (assault/shake.ts): the eye, the roll and the width, never the look.
+  const jolt = s.guns?.shake(seat ? held : undefined, s.match?.assault, dt, vision.scope);
   const cam: [number, number, number] = rides
-    ? [rides[0], rides[1] + fx.dy, rides[2]]
+    ? [
+        rides[0] + Math.cos(ctl.yaw) * (jolt?.x ?? 0),
+        rides[1] + fx.dy + (jolt?.y ?? 0),
+        rides[2] - Math.sin(ctl.yaw) * (jolt?.x ?? 0),
+      ]
     : [eye[0], eye[1] + fx.dy, eye[2]];
   // At the wheel the camera leaves the head for the chase view, and comes back on the way out:
   // what shakes the head (the bob, the dips, the rolls) fades with the share of it.
@@ -113,7 +119,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const [turned, tilted, roll] = crawl.view(
     ctl.yaw + (body.spun() + fx.yaw) * (1 - k),
     shot.pitch,
-    fx.roll * (1 - k),
+    (fx.roll + (jolt?.roll ?? 0)) * (1 - k),
   );
   // The shortest way round from the eye's look to the kill camera's.
   const swing = Math.atan2(Math.sin(watch.yaw - turned), Math.cos(watch.yaw - turned));
@@ -127,7 +133,9 @@ export const camera = (s: Match, fr: Frame, now: number) => {
           ...fx,
           roll,
           fov:
-            fx.fov + (vision.fov - fx.fov) * vision.scope * vision.scope * (3 - 2 * vision.scope),
+            (jolt?.fov ?? 0) +
+            fx.fov +
+            (vision.fov - fx.fov) * vision.scope * vision.scope * (3 - 2 * vision.scope),
         };
   fr.cam = cam;
   fr.k = k;

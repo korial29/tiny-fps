@@ -282,6 +282,9 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   view, red and marked OVERHEAT until the gun is cold (`assault/heat.ts`).
 - Reticle (the user, 2026-12-23): a ring, four ticks and a dot, yellow edged in black, red while overheated,
   tighter zoomed (`assault/reticle.ts`); the other weapons keep their dot.
+- Kick (the user, 2026-12-23): each bolt drives one barrel's muzzle 8 cm into its jacket, left and right in turn,
+  on everybody's guns; its gunner's eye, roll (about 0.3°) and view width jolt with it, half as much zoomed
+  (`assault/shake.ts`, `SHAKE`). The look never moves.
 - Open nests (`AssaultDef.nests`, 0 to 4; the user, 2026-12-22: "add 2 machine guns"): a nest's gun
   works exactly as a bunker's, and goes with the bunker `of`: its defenders' while that one holds,
   the attackers' once it fell. `gunsOf()` is the one list of guns the rules, the wire, the bots and the

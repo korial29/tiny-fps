@@ -26,7 +26,7 @@ import { crown } from './crown';
 import { faceAt, seated, skull, stripes } from './face';
 import { HEAD_RISE } from './fit';
 import { locks } from './locks';
-import { napeCord, neck } from './neck';
+import { neck } from './neck';
 import type { Model } from './types';
 
 /** The glow's layer: its colour as it is, whatever the light. */
@@ -146,11 +146,10 @@ export const bareHead = (lod: 0 | 1 | 2): Record<string, number[]> => {
   };
   const m: Model = { lod: at, parts: {}, out: [] };
   locks(m);
-  napeCord(m);
   const head: Record<string, number[]> = {
     ...m.parts,
     'Bare neck': make(neck),
-    'Bare skull': seat(make(skull, (o, l) => stripes(o, l), slits)),
+    'Bare skull': seat(make(skull, stripes, slits)),
     'Bare crown': seat(make(crown, brow)),
     'Bare eyes': seat(make(eyes)),
     'Bare fangs': seat(make(teeth)),

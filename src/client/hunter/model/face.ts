@@ -150,15 +150,10 @@ const hideAt = (a: number, y: number, out = 0): Vec3 => {
 export const faceAt = (x: number, y: number, out = 0): Vec3 =>
   hideAt(Math.asin(Math.min(1, Math.abs(x) / ringOf(y)[1]) ** (ROUND / 2)) * Math.sign(x), y, out);
 
-/** Stripes (STRIPES) laid on the hide `on` (turn, height, how far off it), their edges sharp where its own vertices would blur them. */
-export function stripes(
-  out: number[],
-  lod: 0 | 1,
-  list = STRIPES,
-  on: (a: number, y: number, off: number) => Vec3 = hideAt,
-) {
+/** The stripes into `out`: leaves a hair over the hide, their edges sharp where its own vertices would blur them. */
+export function stripes(out: number[], lod: 0 | 1) {
   const n = lod ? 10 : 4;
-  for (const [a0, y0, a1, y1, w] of list) {
+  for (const [a0, y0, a1, y1, w] of STRIPES) {
     for (const s of [1, -1]) {
       const at = Array.from({ length: n + 1 }, (_, i) =>
         [-1, 0, 1].map(v => {
@@ -167,7 +162,11 @@ export function stripes(
           // Across the leaf: up on the cheeks, aside on the brow, whose stripes stand.
           const up = Math.abs(a1 - a0) > 0.3 || !a0;
           const a = a0 + (a1 - a0) * t + (up ? 0 : wide / 0.13);
-          return on(s * a, y0 + (y1 - y0) * t + (up ? wide + 0.004 * Math.sin(3 * t) : 0), 0.0014);
+          return hideAt(
+            s * a,
+            y0 + (y1 - y0) * t + (up ? wide + 0.004 * Math.sin(3 * t) : 0),
+            0.0014,
+          );
         }),
       );
       grid(out, n, 2, (i, j) => [at[i][j], unit([at[i][j][0], 0, at[i][j][2]]), STRIPE]);

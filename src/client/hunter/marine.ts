@@ -49,6 +49,45 @@ export const built: Partial<Record<number, Record<string, number[]>>> = {};
 /** His zombie's talons not grown yet by level of detail, vertex for vertex his part 'Talons'. */
 export const stubs: Partial<Record<number, number[]>> = {};
 
+/**
+ * His hide's colour (the user, 2026-11-24) at `p` in the runner's metres, its normal's z `nz`, on the
+ * arm and the leg by `arm` and `leg`, and how thick its round spots are there (spots()): olive,
+ * lightened to a green beige over the pecs and the abs, and broken by dark green spots that gather
+ * on the flanks, the back and the limbs.
+ */
+export function hideAt([px, py, pz]: Vec3, nz: number, arm = 0, leg = 0): [number[], number] {
+  const flanks = Math.min(1, Math.abs(px) / 0.33);
+  const front = Math.max(0, -nz);
+  // The same on his two sides.
+  const mx = Math.abs(px);
+  const pigment =
+    0.5 +
+    0.5 *
+      Math.sin(47 * mx + 17 * py + 1.7 * Math.sin(23 * pz - 27 * py)) *
+      Math.cos(33 * py - 29 * pz + 0.9 * Math.sin(35 * mx));
+  const fine =
+    0.5 +
+    0.5 *
+      Math.sin(173 * mx - 131 * py + 2.1 * Math.sin(97 * pz + 61 * mx)) *
+      Math.cos(149 * pz + 113 * py);
+  const belly =
+    front *
+    (1 - arm) *
+    (1 - leg) *
+    bell(px / 0.21) *
+    fade((py - 1.0) / 0.08) *
+    fade((1.47 - py) / 0.07);
+  const midline = 0.087 * bell(px / 0.018) * bell((py - 1.32) / 0.18);
+  const dark = Math.max(flanks, arm, 0.8 * leg, Math.min(1, Math.max(0, nz) * 1.4));
+  const spots =
+    fade((pigment - 0.42) / 0.2) * (0.25 + 0.75 * dark) * (1 - 0.75 * belly) * (0.6 + 0.4 * fine);
+  const shade = 0.95 - 0.16 * flanks + 0.1 * front - midline;
+  return [
+    mix(mix(HIDE, HIDE_LIGHT, belly), HIDE_SPOT, 0.55 * spots).map(c => c * shade),
+    (0.12 + 0.88 * dark) * (1 - 0.85 * belly),
+  ];
+}
+
 // Sculpt the Marine's rest skin, including the shared shoulder and crotch vertices.
 // Bone weights distinguish the inside of an arm from the adjacent chest wall.
 export function marineBuild(
@@ -276,49 +315,12 @@ export function marineBuild(
     for (const k of face) {
       const y = points[k][1];
       const tint = y < 0.145 ? graphite : hide;
-      const [px, py, pz] = vertices[k];
       const coverage =
         tint === hide ? Math.min(1, Math.max(0, (y - 0.15) / 0.07) + arm[k] + leg[k]) : 0;
-      // His hide (the user, 2026-11-24): olive, lightened to a green beige over the pecs and the
-      // abs, and broken by dark green spots that gather on the flanks, the back and the limbs.
-      const flanks = Math.min(1, Math.abs(px) / 0.33);
-      const front = Math.max(0, -smooth[k][2]);
-      // The same on his two sides.
-      const mx = Math.abs(px);
-      const pigment =
-        0.5 +
-        0.5 *
-          Math.sin(47 * mx + 17 * py + 1.7 * Math.sin(23 * pz - 27 * py)) *
-          Math.cos(33 * py - 29 * pz + 0.9 * Math.sin(35 * mx));
-      const fine =
-        0.5 +
-        0.5 *
-          Math.sin(173 * mx - 131 * py + 2.1 * Math.sin(97 * pz + 61 * mx)) *
-          Math.cos(149 * pz + 113 * py);
-      const belly =
-        front *
-        (1 - arm[k]) *
-        (1 - leg[k]) *
-        bell(px / 0.21) *
-        fade((py - 1.0) / 0.08) *
-        fade((1.47 - py) / 0.07);
-      const midline = 0.087 * bell(px / 0.018) * bell((py - 1.32) / 0.18);
-      const dark = Math.max(
-        flanks,
-        arm[k],
-        0.8 * leg[k],
-        Math.min(1, Math.max(0, smooth[k][2]) * 1.4),
-      );
-      const spots =
-        fade((pigment - 0.42) / 0.2) *
-        (0.25 + 0.75 * dark) *
-        (1 - 0.75 * belly) *
-        (0.6 + 0.4 * fine);
+      const [warm, thick] = hideAt(vertices[k], smooth[k][2], arm[k], leg[k]);
       if (spotted) {
-        spotFaces[spotted - 1][1] += ((0.12 + 0.88 * dark) * (1 - 0.85 * belly)) / 3;
+        spotFaces[spotted - 1][1] += thick / 3;
       }
-      const shade = 0.95 - 0.16 * flanks + 0.1 * front - midline;
-      const warm = mix(mix(HIDE, HIDE_LIGHT, belly), HIDE_SPOT, 0.55 * spots).map(c => c * shade);
       const wristBlend = arm[k] * fade((1.015 - y) / 0.09);
       result.push(
         ...vertices[k],
@@ -466,6 +468,8 @@ export function net(
 /** The yoke's lower edge at `x` across the shoulders, in the runner's metres. */
 export const yokeLine = (x: number) =>
   YOKE_LINE + YOKE_DIP * Math.min(1, Math.abs(x) / YOKE_SPAN) ** 2;
+/** How far the yoke stands off the skin `h` over its lower edge. */
+export const yokeLift = (h: number) => 0.002 + 0.006 * Math.min(1, h / 0.012);
 // The yoke (the user, 2026-11-24): black leather as the belt's strips, over the base of the neck
 // and the collarbones from one shoulder plate to the other. It is the skin's own triangles above
 // yokeLine(), lifted off it, the lift easing to nothing at the edge.
@@ -494,7 +498,7 @@ export function yoke(skin: number[], faces: number[]): number[] {
     });
     for (let k = 2; k < kept.length; k++) {
       for (const v of [kept[0], kept[k - 1], kept[k]]) {
-        const lift = 0.002 + 0.006 * Math.min(1, v.h / 0.012);
+        const lift = yokeLift(v.h);
         mesh.push(
           ...v.p.map((c, axis) => c + lift * v.n[axis]),
           ...v.n,

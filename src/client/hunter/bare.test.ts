@@ -7,7 +7,8 @@ import { hunterKey, hunterPieces } from '../soldier/hunter';
 import { JOINT } from '../rig';
 import { HEAD_PARTS, unmasked } from './animation';
 import { hunter } from './model';
-import { SEAT, TEETH } from './data/face';
+import { HIDE_SPOT } from './constants';
+import { JAW_GREY, NECK_TURN, SEAT, TEETH } from './data/face';
 import { bareHead } from './model/bare';
 import { faceAt, lips } from './model/face';
 import { HEAD_RISE } from './model/fit';
@@ -36,7 +37,7 @@ it('draws the bare head at every rank in the picture and never in the match', ()
   for (let rank = 1; rank <= RANK_MAX; rank++) {
     const cover = rankedOf(rank)!.cover;
     const rig = hunterPieces(1, false, cover, true);
-    expect(floats(rig)).toBe(bare - neck - bareHead(1)['Nape cord'].length);
+    expect(floats(rig)).toBe(bare - neck);
     // The neck twists between the chest and the head, whole.
     const bands = rig.bands.filter(b => b.b === JOINT.HEAD || b.b === JOINT.NECK);
     expect(bands.reduce((n, b) => n + b.vertices.length, 0)).toBe(neck);
@@ -88,7 +89,7 @@ it('fits under the helmet, the dreadlocks apart (the user, 2026-12-23)', () => {
   let [least, met] = [Infinity, 0];
   for (const [name, v] of Object.entries(bareHead(1))) {
     expect(v.every(Number.isFinite)).toBe(true);
-    for (const p of /^Dreads|neck|^Nape/.test(name) ? [] : points(v)) {
+    for (const p of /^Dreads|neck/.test(name) ? [] : points(v)) {
       const key = p.map(x => x.toFixed(3)).join();
       p[1] -= SEAT.lift;
       if (p[1] > chin && !seen.has(key)) {
@@ -126,11 +127,52 @@ it('shows his neck between the jaw and the collar (the user, 2026-12-23)', () =>
     points(parts[name]).filter(p => Math.abs(p[0]) < 0.03 && p[2] < 0);
   const jaw = Math.min(...ahead('Bare skull').map(p => p[1]));
   const collar = Math.max(...ahead('Yoke').map(p => p[1]));
-  expect(jaw - collar).toBeGreaterThan(0.08);
-  // As wide as his jaw at least, and in the shoulders' skin at its foot.
-  const neck = points(parts['Bare neck']);
-  const wide = neck.filter(p => p[1] < jaw && p[1] > jaw - 0.02).map(p => p[0]);
-  expect(Math.max(...wide)).toBeGreaterThan(0.1);
-  const skin = points(parts['Marine anatomy']).filter(p => Math.hypot(p[0], p[2]) < 0.2);
-  expect(Math.min(...neck.map(p => p[1]))).toBeLessThan(Math.max(...skin.map(p => p[1])) - 0.07);
+  expect(jaw - collar).toBeGreaterThan(0.06);
+  // A column (the user, 2026-12-23: too thick): 60 to 70 % of the face's width at its middle, and
+  // hardly wider where the trapezius leaves it.
+  const width = (name: string, from: number, to: number) => {
+    const at = points(parts[name]).filter(p => p[1] > from && p[1] < to);
+    return Math.max(...at.map(p => p[0])) - Math.min(...at.map(p => p[0]));
+  };
+  const face = width('Bare skull', 0, 9);
+  const low = NECK_TURN[0] + HEAD_RISE;
+  expect(width('Bare neck', jaw - 0.005, jaw + 0.015) / face).toBeGreaterThan(0.6);
+  expect(width('Bare neck', jaw - 0.005, jaw + 0.015) / face).toBeLessThan(0.7);
+  expect(width('Bare neck', low + 0.005, low + 0.02) / face).toBeLessThan(0.85);
+  // Its foot is in the shoulders' skin, and the stump of the body's own neck inside it.
+  const skin = points(parts['Marine anatomy']);
+  const foot = Math.min(...points(parts['Bare neck']).map(p => p[1]));
+  expect(foot).toBeLessThan(
+    Math.max(...skin.filter(p => Math.hypot(p[0], p[2]) > 0.13).map(p => p[1])) - 0.01,
+  );
+  expect(Math.max(...skin.map(p => p[1]))).toBeLessThan(low);
+});
+
+it("paints his neck in the body's hide and spots (the user, 2026-12-23)", () => {
+  const parts = unmasked(1);
+  type Tint = [number, number, number];
+  /** The mean colour of the part `name` between two heights, near the axis, its spots apart. */
+  const tints = (name: string, from: number, to: number) => {
+    const v = parts[name];
+    const sum: Tint = [0, 0, 0];
+    let [n, dots] = [0, 0];
+    for (let i = 0; i < v.length; i += STRIDE) {
+      if (v[i + 1] < from || v[i + 1] > to || Math.hypot(v[i], v[i + 2]) > 0.24) {
+        continue;
+      }
+      const c = [v[i + 6], v[i + 7], v[i + 9]];
+      if (c.every((x, k) => x === HIDE_SPOT[k])) {
+        dots++;
+      } else {
+        n++;
+        c.forEach((x, k) => (sum[k] += x));
+      }
+    }
+    return { mean: sum.map(x => x / n), dots };
+  };
+  const grey = JAW_GREY[0] + HEAD_RISE;
+  const neck = tints('Bare neck', 1.82, grey);
+  const body = tints('Marine anatomy', 1.76, 1.83);
+  neck.mean.forEach((x, k) => expect(Math.abs(x / body.mean[k] - 1)).toBeLessThan(0.08));
+  expect(neck.dots).toBeGreaterThan(0);
 });

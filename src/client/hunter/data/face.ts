@@ -177,34 +177,39 @@ export const UNDER = 1.836;
 
 /**
  * The neck's rings, from the shoulders up into the jaw, in the build space: height, half width, depth
- * ahead and behind of the head's axis. Its foot comes out of the chest's skin, the trapezius
- * sloping from the shoulders, inside where they move with the arms. They are apart at NECK_MID, where the neck's bone carries it whole.
+ * ahead and behind of the head's axis. A column narrower than the jaw (the user, 2026-12-23: too
+ * thick, a cone), the trapezius leaving it low; its foot goes into the bust's skin (BUST).
  */
 export const NECK: [number, number, number, number][] = [
-  [1.535, 0.205, 0.15, 0.156],
-  [1.562, 0.2, 0.124, 0.146],
-  [1.58, 0.186, 0.107, 0.137],
-  [1.597, 0.153, 0.098, 0.13],
-  [1.615, 0.12, 0.0945, 0.122],
-  [1.64, 0.1, 0.0935, 0.115],
-  [1.67, 0.093, 0.092, 0.11],
-  [1.7, 0.09, 0.088, 0.106],
-  [1.725, 0.084, 0.078, 0.102],
+  [1.56, 0.178, 0.113, 0.139],
+  [1.57, 0.157, 0.102, 0.128],
+  [1.577, 0.135, 0.095, 0.119],
+  [1.587, 0.105, 0.0865, 0.108],
+  [1.6, 0.08, 0.078, 0.097],
+  [1.615, 0.067, 0.073, 0.09],
+  [1.635, 0.0625, 0.07, 0.084],
+  [1.675, 0.061, 0.066, 0.08],
+  [1.725, 0.058, 0.058, 0.072],
 ];
 /** The heights the neck turns between: with the chest up to the first, the neck's bone at the next, the head from the last. */
-export const NECK_TURN = [1.6, 1.655, 1.7];
+export const NECK_TURN = [1.6, 1.65, 1.7];
 /**
  * Its two cords (the sternomastoids) from the breastbone to behind the jaw: from (turn from the
- * front, height) to, how far they stand out and their half width in radians; the hollow over the
- * collarbone behind each, and the Adam's apple's height, size and how far out.
+ * front, height) to, how far they stand out and their half width in radians; then the Adam's
+ * apple's height, size, half width and how far out.
  */
-export const CORD = { from: [0.16, 1.575], to: [1.5, 1.7], out: 0.012, wide: 0.23, hollow: 0.007 };
-export const APPLE = { y: 1.636, high: 0.012, turn: 0.13, out: 0.005 };
-/** The neck's stripes, as STRIPES, in the build space. */
-export const NECK_STRIPES: [number, number, number, number, number][] = [
-  [2, 1.672, 0.74, 1.652, 0.0056],
-  [2.05, 1.65, 0.86, 1.63, 0.006],
-  [2.1, 1.625, 1, 1.61, 0.0056],
-];
-/** How high the bare head's leather collar is over the yoke's lower edge, the runner's metres: the yoke's foot alone. */
-export const COLLAR = 0.026;
+export const CORD = { from: [0.22, 1.565], to: [1.45, 1.69], out: 0.004, wide: 0.3 };
+export const APPLE = { y: 1.625, high: 0.013, turn: 0.2, out: 0.0035 };
+/** The band under the jaw, in its shadow, where the body's hide turns to the face's grey: from, how high. */
+export const JAW_GREY = [1.638, 0.03];
+/**
+ * The bust under the bare neck: the body's own skin, whose neck is a stump cut for the helmet as wide
+ * as his face. Over the height `from` (fitted) it is flattened by `flat`, all within `near` of the
+ * axis, none `fade` further; the stump, over `stump`, goes down inside the neck.
+ */
+export const BUST = { from: 1.78, flat: 0.3, near: 0.17, fade: 0.08, stump: 1.86 };
+/**
+ * The thin leather collar the net hangs from, at the collarbones: half its opening across and ahead,
+ * its width as a share of it, how far it stands off the skin.
+ */
+export const COLLAR = { wide: 0.2, deep: 0.145, band: 0.1, off: 0.0055 };

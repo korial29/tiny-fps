@@ -309,15 +309,15 @@ export const GILT =
 const BARE_RIGS = 6 * 17;
 /**
  * His parts at `lod` with his bare head (model/bare.ts) for the helmet, its lining and the
- * dreadlocks, which it roots in his skull, and the yoke cut down under his neck.
+ * dreadlocks, which it roots in his skull, and the bust under his neck (model/bust.ts).
  */
 export const unmasked = (lod: 0 | 1 | 2, talon = false): Record<string, number[]> => {
   const parts = kit.hunter.hunter(lod, talon);
+  const head = kit.hunter.bareHead(lod);
   return {
     ...Object.fromEntries(Object.entries(parts).filter(([name]) => !HEAD_PARTS.test(name))),
-    // The far level has none.
-    ...(parts['Yoke'] && { Yoke: kit.hunter.lowCollar(parts['Yoke']) }),
-    ...kit.hunter.bareHead(lod),
+    ...kit.hunter.bust(parts, head['Bare neck'], lod),
+    ...head,
   };
 };
 /** The bare neck's two bands (HunterBand), so it twists from the chest to the head without a seam. */

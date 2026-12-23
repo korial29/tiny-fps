@@ -1,7 +1,9 @@
 // The last chance (the user, 2026-12-22): one free plane a side a match, the same for the AI
-// commander and a person, won at the moment the enemy holds every point and the side has lost half
-// its troops: its fighters up and those on their way in a drop, the crews apart, are LEFT at most
-// of those it deployed. It comes by itself (fleet.ts grant()). No DOM (chance.test.ts).
+// commander and a person, won at the moment the enemy holds the majority of the points (all of
+// them until 2026-12-23: it came too late, 2 or 3 fighters left) and the side has lost half its
+// troops: its fighters up and those on their way in a drop, the crews apart, are LEFT at most of
+// those it deployed. It comes by itself (fleet.ts grant()). No DOM (chance.test.ts).
+import { majority } from '../points';
 import type { Point } from '../points';
 import type { Squad } from '../squads';
 import { LEFT } from './data';
@@ -12,8 +14,7 @@ export const cornered = (
   team: number,
   left: () => number,
   start: number,
-): boolean =>
-  points.length > 0 && points.every(p => p.owner === 1 - team) && left() <= start * LEFT;
+): boolean => majority(points) === 1 - team && left() <= start * LEFT;
 
 export const createChance = (o: {
   squads: () => readonly Squad[];

@@ -1381,7 +1381,7 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
     `DROP_DELAY` later at the pool (`fleet.ts`). A lost one costs `REBUY_SHARE`
     of its price. The prices are in `data.ts`.
   - **The plane**, a last chance no one buys (`chance.ts`): a side gets one free,
-    once a match, when the enemy holds every point and `LEFT` (half) at most of
+    once a match, when the enemy holds the majority of the points and `LEFT` (half) at most of
     the fighters it deployed is left, up or on their way in a drop. It comes
     `COMES_IN` seconds later whatever the side's jeeps (`Fleet.grant()`) and
     circles the point nearest its base until told otherwise. Both sides are told

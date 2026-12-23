@@ -65,13 +65,18 @@ const frameIn = (p: Peer) =>
 describe('the last chance’s rule', () => {
   const held = (...owners: number[]) => owners.map(owner => ({ owner }));
 
-  it('asks for every point the enemy’s and half the troops lost', () => {
+  it('asks for the majority of the points the enemy’s and half the troops lost', () => {
     expect(LEFT).toBe(0.5);
     const due = (points: { owner: number }[], left: number) => cornered(points, 0, () => left, 8);
     expect(due(held(1, 1, 1), 4)).toBe(true);
     expect(due(held(1, 1, 1), 5)).toBe(false);
-    expect(due(held(1, 1, -1), 1)).toBe(false);
-    expect(due(held(1, 0, 1), 1)).toBe(false);
+    expect(due(held(1, 1, -1), 4)).toBe(true);
+    expect(due(held(1, 0, 1), 4)).toBe(true);
+    expect(due(held(1, 0, 1), 5)).toBe(false);
+    expect(due(held(1, 0, -1), 1)).toBe(false);
+    expect(due(held(1, -1, -1), 1)).toBe(false);
+    // Half is no majority.
+    expect(due(held(1, 1, 0, 0), 1)).toBe(false);
     expect(due(held(0, 0, 0), 1)).toBe(false);
     expect(due([], 1)).toBe(false);
   });
@@ -85,10 +90,14 @@ describe('the last chance’s plane', () => {
     expect(plane(0).state).toBe('none');
     hold(-1);
     fell(0, 4);
+    // One point of three is no majority.
+    t.points()[0].owner = 1;
     tick(5);
     expect(plane(0).state).toBe('none');
     const bank = t.bank()[0];
+    // Two are, the third his.
     hold(1);
+    Object.assign(t.points()[0], { owner: 0, bar: 1 });
     tick(1);
     expect([plane(0).state, plane(1).state]).toEqual(['due', 'none']);
     tick(COMES_IN * TICK_HZ + 1);

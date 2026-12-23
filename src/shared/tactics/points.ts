@@ -144,7 +144,7 @@ export const capture = (points: Point[], runners: readonly Runner[], dt: number)
 };
 
 /** The team that holds more than half the points, or -1. */
-export const majority = (points: readonly Point[]): number => {
+export const majority = (points: readonly Pick<Point, 'owner'>[]): number => {
   for (const team of [0, 1]) {
     if (points.filter(p => p.owner === team).length * 2 > points.length) {
       return team;

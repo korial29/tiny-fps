@@ -35,7 +35,7 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
 
 /**
  * The last chance (chance.ts; the user, 2026-12-22): a side gets one free plane a match once the
- * enemy holds every point and this share at most of the fighters it deployed is left, up or on
+ * enemy holds the majority of the points (all of them until 2026-12-23) and this share at most of the fighters it deployed is left, up or on
  * their way; it is on its pad COMES_IN seconds later.
  */
 export const [LEFT, COMES_IN] = [0.5, 5];

@@ -47,6 +47,7 @@ import rts from './rts.mjs';
 import rtsDrop, { rtsDropFlight } from './rts-drop.mjs';
 import rtsGen from './rts-gen.mjs';
 import rtsOpen from './rts-open.mjs';
+import rtsOpenBeach from './rts-open-beach.mjs';
 import rtsOpenMoon from './rts-open-moon.mjs';
 import rtsOpenSeraph from './rts-open-seraph.mjs';
 import rtsBeach from './rts-beach.mjs';
@@ -91,6 +92,7 @@ export const TARGETS = {
   'rts-gen': rtsGen,
   'rts-open': rtsOpen,
   'rts-open-seraph': rtsOpenSeraph,
+  'rts-open-beach': rtsOpenBeach,
   'rts-open-moon': rtsOpenMoon,
   // The same on Tranquility, hand-made and generated (`--seed`), on their slabs (src/shared/tactics/buildings/site/relief.ts).
   'rts-moon': rtsMoon,

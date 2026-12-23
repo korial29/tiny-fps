@@ -84,7 +84,8 @@ describe('Room: bots', () => {
     expect(navBuilt(world(new Room({ bots: 2 })))).toBe(true);
     // Capture the flag's camps are walked on that map too (respawn/camp.ts), bots or not.
     expect(navBuilt(world(new Room()))).toBe(true);
-    expect(navBuilt(world(new Room({ mode: 'zone' })))).toBe(false);
+    // The landing has no camps: its room without bots builds none.
+    expect(navBuilt(world(new Room({ map: 'landfall', mode: 'assault' })))).toBe(false);
   });
 
   it('tells a player who watches a bot what it is up to, ten times a second, until he stops', () => {

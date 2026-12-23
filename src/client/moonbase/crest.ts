@@ -5,18 +5,18 @@
 // red's frame.
 import { CRATES } from '../../shared/moonbase';
 import { banner } from '../emblem/banner';
+import type { Crest } from '../emblem/crests';
 import { statue } from '../emblem/statue';
 import { CX, CZ, R } from './constants';
 import { ASIDE, BANNER, CLOTHS, OFF, STATUE } from './data';
 import { inside } from './kit';
 
-/** Adds a team's statues and banners for the factions `roles` (ROLE, at most two; none, nothing) before red's door. */
-export const crest = (o: number[], roles: readonly number[], team: number) => {
-  if (!roles.length) {
+/** Adds a team's two statues and two banners for its faction `role` (ROLE; nobody, nothing) before red's door. */
+export const crest = (o: number[], [role]: Crest, team: number) => {
+  if (role === undefined) {
     return;
   }
   [-1, 1].forEach((side, k) => {
-    const role = roles[k % roles.length];
     const { min, max } = CRATES[k];
     inside(o, () =>
       statue(o, {

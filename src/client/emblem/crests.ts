@@ -5,8 +5,11 @@ import { ROLE } from '../../shared/kit';
 import type { GameMode } from '../../shared/mode';
 import { FACTIONS } from '../conquest/data';
 
-/** The factions at red's base and at blue's, each 0, 1 or 2 ROLEs: 0 is no statue and no banner. */
-export type Crests = readonly [readonly number[], readonly number[]];
+/** The faction at a base, its ROLE, or nobody: no statue and no banner. Never two (the user, 2026-12-23). */
+export type Crest = readonly [] | readonly [number];
+
+/** Red's base and blue's. */
+export type Crests = readonly [Crest, Crest];
 
 /** The conquest's factions in a match (TinyFpsOptions.factions). */
 export interface Factions {
@@ -25,13 +28,15 @@ export const NO_CRESTS: Crests = [[], []];
 /**
  * The crests of a match of `mode` (the mode told, so that tactics, whose room plays capture the
  * flag, is its own), with `factions` in the conquest alone. The conquest's other base without a
- * rival has one emblem of each faction that is not the player's; in survival it has none (xenos).
+ * rival has the first of FACTIONS that is not the player's; in survival it has none (xenos).
  */
 export const crestsOf = (mode: GameMode, factions?: Factions): Crests => {
   if (!factions) {
     return mode == 'ctf' ? CREST_ROLES : NO_CRESTS;
   }
   const { player, rival } = factions;
-  const others = rival === undefined ? FACTIONS.filter(f => f != player) : [rival];
-  return [[player], mode == 'survival' ? [] : others];
+  if (mode == 'survival') {
+    return [[player], []];
+  }
+  return [[player], [rival ?? FACTIONS.find(f => f != player)!]];
 };

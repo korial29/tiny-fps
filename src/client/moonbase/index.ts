@@ -38,9 +38,9 @@ export const moonbase = (o: Out): void => {
  * The base's furnishing, both halves, which render.ts draws beside the scenery: the flags' daises
  * (on the ghosts with a team tint, shared/moon.ts) with their team's lights, the dressing of red's
  * half and its mirror for blue, then who holds each base (crest.ts): `crests`, red's and blue's,
- * the classes (ROLE) of the factions whose emblems stand on the plinths by its door and hang by it
- * outdoors. One faction has both statues and both banners, two have one of each, the first west;
- * with none the plinths are bare and no banner hangs. Blue's are drawn in red's frame and mirrored.
+ * the class (ROLE) of the faction whose emblem stands on both plinths by its door and hangs either
+ * side of it outdoors; with nobody the plinths are bare and no banner hangs. Blue's are drawn in
+ * red's frame and mirrored.
  */
 export const furnishing = ({ teams }: WorldDef, crests: Crests = CREST_ROLES): number[] => {
   const o: number[] = [];
@@ -53,9 +53,9 @@ export const furnishing = ({ teams }: WorldDef, crests: Crests = CREST_ROLES): n
   for (const x of mirrorZ(red, ZED)) {
     o.push(x);
   }
-  crests.forEach((roles, team) => {
+  crests.forEach((held, team) => {
     const v: number[] = [];
-    crest(v, roles, team);
+    crest(v, held, team);
     for (const x of team ? mirrorZ(v, ZED) : v) {
       o.push(x);
     }

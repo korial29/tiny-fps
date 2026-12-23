@@ -11,6 +11,7 @@ import { C, HALL_GLASS } from './constants';
 import { walls } from './hall';
 import { crest } from './crest';
 import { CREST_ROLES } from '../emblem/crests';
+import type { Crest } from '../emblem/crests';
 import { TIP } from './data';
 import { PORTHOLES, hull } from './moonhull';
 import { moonscape } from '../moonscape';
@@ -427,7 +428,7 @@ describe('furnishing', () => {
   );
 
   /** What a team's statues and banners are, in red's frame, and which of them are its banners. */
-  const held = (roles: readonly number[], team: number) => {
+  const held = (roles: Crest, team: number) => {
     const o: number[] = [];
     crest(o, roles, team);
     const all = Array.from({ length: o.length / STRIDE }, (_, i) =>
@@ -463,16 +464,14 @@ describe('furnishing', () => {
     }
   });
 
-  it('stands two factions side by side, the first west, and one on both sides', () => {
-    const west = (roles: number[], side: boolean) => {
-      const { flags, statues } = held(roles, 0);
+  it('stands one emblem on both sides', () => {
+    const west = (role: number, side: boolean) => {
+      const { flags, statues } = held([role], 0);
       return [flags, statues].map(v => v.filter(p => p[0] < 80 === side).length);
     };
     const { MARINE, HUNTER } = ROLE;
-    expect(west([HUNTER, MARINE], true)).toEqual(west([HUNTER], true));
-    expect(west([HUNTER, MARINE], false)).toEqual(west([MARINE], false));
-    expect(west([HUNTER], true)).toEqual(west([HUNTER], false));
-    expect(west([HUNTER], true)).not.toEqual(west([MARINE], true));
+    expect(west(HUNTER, true)).toEqual(west(HUNTER, false));
+    expect(west(HUNTER, true)).not.toEqual(west(MARINE, true));
   });
 
   it('keeps all but the statues and banners whoever holds the bases, the plinths bare with nobody', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
 import { MODES } from '../../shared/mode';
+import { FACTIONS } from '../conquest/data';
 import { CREST_ROLES, NO_CRESTS, crestsOf } from './crests';
 
 const { MARINE, NINJA, HUNTER } = ROLE;
@@ -22,14 +23,30 @@ describe('crestsOf', () => {
     }
   });
 
-  it("against mercenaries or rebels, has the two factions that are not the player's", () => {
+  it("against mercenaries or rebels, has one faction that is not the player's", () => {
     // A neutral territory's mercenaries and an uprising's rebels alike: no Pending.enemy.
-    expect(crestsOf('ctf', { player: MARINE })).toEqual([[MARINE], [NINJA, HUNTER]]);
-    expect(crestsOf('deathmatch', { player: NINJA })).toEqual([[NINJA], [MARINE, HUNTER]]);
-    expect(crestsOf('escort', { player: HUNTER })).toEqual([[HUNTER], [MARINE, NINJA]]);
+    expect(crestsOf('ctf', { player: MARINE })).toEqual([[MARINE], [NINJA]]);
+    expect(crestsOf('deathmatch', { player: NINJA })).toEqual([[NINJA], [MARINE]]);
+    expect(crestsOf('escort', { player: HUNTER })).toEqual([[HUNTER], [MARINE]]);
   });
 
   it('in survival, leaves the xenos none', () => {
     expect(crestsOf('survival', { player: HUNTER })).toEqual([[HUNTER], []]);
+  });
+
+  it('never gives a base two emblems, whatever the mode, the player and the rival', () => {
+    for (const mode of MODES) {
+      const all = [
+        undefined,
+        ...FACTIONS.flatMap(player =>
+          [undefined, ...FACTIONS.filter(f => f != player)].map(rival => ({ player, rival })),
+        ),
+      ];
+      for (const factions of all) {
+        for (const base of crestsOf(mode, factions)) {
+          expect(base.length, `${mode} ${JSON.stringify(factions)}`).toBeLessThanOrEqual(1);
+        }
+      }
+    }
   });
 });

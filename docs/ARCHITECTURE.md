@@ -442,7 +442,8 @@ ports with the same floats (`test/fingerprint.ts` proves it).
 blue's factions for any map (the user, 2026-12-23). In the conquest
 (`TinyFpsOptions.factions`) red, the lone human's team, has the player's
 faction and blue the rival's (`Pending.enemy`); against mercenaries or rebels,
-one emblem each of the two other factions; in survival, none for blue. Outside
+the first faction of `FACTIONS` that is not the player's (a base never has two
+emblems); in survival, none for blue. Outside
 it, capture the flag alone shows Krigare for red and Terran for blue; every
 other mode, tactics included (`TinyFpsOptions.goal`), shows none.
 `play/entry.ts` asks with the roster's mode and `decor()` hands the pair to

@@ -20,7 +20,7 @@ BOX = (510, 150, 880, 285)
 JOINTS = (np.array([592.0, -113, 54]), np.array([794.0, -25, 73]))
 # The elbows, their 3D measures the same on both sides (adv_terran_arm.py).
 MIDDLE = np.array([671.0, 4.0, 0.0])  # between them, on the table
-ELBOWS = tuple(MIDDLE + turned(side * 162, 0, 23.5) for side in (-1, 1))
+ELBOWS = tuple(MIDDLE + turned(side * 154, 0, 23.5) for side in (-1, 1))
 # Each piece from the shoulder down, along the upper arm from the joint: where it starts and ends,
 # its radius round the arm, how far round it reaches each way (radians).
 PIECES = ((-44, 23, 42.0, 1.45), (11, 36, 39.5, 1.38), (24, 49, 37.0, 1.3))
@@ -133,7 +133,7 @@ def pauldrons(c, body, back, limbs):
     body = bare_shoulders(c, body, back)
     y, x = grid(H, W)
     # The breastplate, and the room over the shoulder's line.
-    before = poly(*BREAST) | poly(*UPPER) | ((x > 596) & (y < 179 + (628 - x) * 0.41))
+    before = poly(*BREAST) | poly(*UPPER) | ((x > 583) & (y < 179 + (628 - x) * 0.41))
     img, a, face = plates(limbs)
     x0, y0, x1, y1 = BOX
     m, col, faces = np.zeros((H, W), bool), np.zeros((H, W, 3)), np.zeros((H, W), bool)

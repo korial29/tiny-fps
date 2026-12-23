@@ -14,7 +14,7 @@ gives fingers.
 - One build for both arms, the same measures, on his head (112 px high, 95 wide): forearm
   134 px from the elbow to the wrist (1.2 heads), drawn 85 on the far side and 134 on the near one;
   50 px thick by the elbow, 38 at the wrist; upper arm 62 thick (0.65 head width) at the shoulder;
-  a fist 54 wide (0.57 head width) and 62 long with its knuckles (0.55 head).
+  a fist 46 wide (0.48 head width) and 53 long with its knuckles (0.47 head).
 - The capture's shoulders are level, seen from his own height, and the table is seen from above, so the
   near shoulder's joint is set 19 px higher over the table: he leans a little on the far arm.
 - The shoulder plates are adv_terran_pads.py's, lapped on the upper arms.
@@ -40,7 +40,8 @@ BOX = (470, 160, 900, 356)
 CLOTH, COBALT, GLOVE = range(3)
 LEATHER = ('#060608', '#161318', '#251f24', '#3a3439', '#5a5358', '#8a8288')
 RAMPS = {CLOTH: SUIT, COBALT: PLATE, GLOVE: LEATHER}
-HAND = 1.2  # a hand's pixels a unit
+# A hand's pixels a unit; 1.2 looked large by his face (the user, 2026-12-23: a little smaller).
+HAND = 1.02
 
 
 class Cupped(Fist):
@@ -79,13 +80,13 @@ class Arm:
     def palm(self, P):
         """The glove's body, one skin with the wrist."""
         f, r = self.hand, self.fore.at(self.n - 14, 0, 0)
-        wrist = melt(bone(P, r, f.pt((12, 5, -2)), 13, 11), bone(P, r, f.pt((12, -5, -2)), 13, 11), 6)
+        wrist = melt(bone(P, r, f.pt((12, 5, -2)), 12, 9.5), bone(P, r, f.pt((12, -5, -2)), 12, 9.5), 6)
         return melt(f.palm(P), wrist, 7)
 
     def cuff(self, P):
         """The glove's cuff, close round the wrist, out of the vambrace: a rolled hem at its end."""
         f = self.fore
-        d = bone(P, f.at(self.n - 26, 0, 0), f.at(self.n - 4, 0, 0), 18.5, 16.5)
+        d = bone(P, f.at(self.n - 26, 0, 0), f.at(self.n - 4, 0, 0), 18.5, 15.5)
         return np.maximum(d, (P - f.at(self.n - 3, 0, 0)) @ f.s)
 
     def parts(self):
@@ -102,7 +103,7 @@ BACK = turned(0, 0.74, 0.67)
 
 def limb(side, joint, elbow, point):
     root = elbow + unit(joint - elbow) * UPPER
-    return Arm(root, elbow, MIDDLE + turned(side * 53, 78, 27), turned(*point), BACK, side < 0)
+    return Arm(root, elbow, MIDDLE + turned(side * 45, 78, 25), turned(*point), BACK, side < 0)
 
 
 RIGHT = limb(-1, JOINTS[0], ELBOWS[0], (1, 0.12, -0.06))

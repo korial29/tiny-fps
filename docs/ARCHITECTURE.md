@@ -1308,7 +1308,7 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   `check.ts` (what refuses a draw; `openPlan()` then tries the next one). The
   numbers are in `data.ts`. A map's own part is a `Setting`
   (`open/highline/`, drawn by `src/client/highline/open/`; `open/seraph/`,
-  `open/moon/`). What their drawings share is in `src/client/open/`.
+  `open/moon/`, `open/beach/`). What their drawings share is in `src/client/open/`.
   `TacticsOptions.open` plays one, `mapOf()` never does. The
   solo Battle draws a seed each match; `rts.html?map=highline&open=<seed>` plays
   a given one, and `npm run shots -- --target rts-open --seed <seed>` renders it.
@@ -1331,13 +1331,26 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   round crater, a canal a rille whose banks wander, and a ramp climbs 1 in 6 over
   18 m, so that a jeep at full speed does not take off in half gravity
   (`moon/ground.test.ts`). Its brushes are all ghosts; `src/client/moonscape/open/`
-  draws it from `WorldDef.open` in a chunk of its own (`outpost`): `field.ts` reads
+  draws it from `WorldDef.open` in a chunk of its own (`outpost`): `client/open/field.ts` reads
   the distance to the ground's edge off the floors, and the banks over the walls,
   the bowls and the plain follow it. Nothing within 40 m of the site stands higher than
   18 m over the ground: the planes fly from 20 m. The solo Battle draws one each match;
   Multiplayer and a page without the generators' chunk play the hand-made map.
   `rts.html?map=tranquility&open=<seed>` plays one,
   `npm run shots -- --target rts-open-moon --seed <seed>` renders it.
+- **Open Landfall** (the user, 2026-12-22). A clearing between the sea and the
+  jungle, a Maya town's stone on it: `src/shared/gen/open/beach/` holds its
+  palettes, its cover (ruins, altars, huts, palm groves at the edges alone) and a
+  plan of its own, `bays`, two great bays from opposite sides and two cenotes.
+  `Setting.carve` turns the voids into cenotes, bays and winding rivers
+  (`open/shores.ts`, shared with Tranquility); a wall runs along every bank, so
+  water is scenery, never a way: `WorldDef.open.water` is its level, not
+  `WorldDef.water`. `src/client/landfall/open/` draws it in a chunk of its own
+  (`clearing`), with the hand-made map's shaders told that level (`BEACH_Y`) and
+  its flags of stone (`PAVED`). Its palms stand on groves, islets and past the
+  edge only, none over the fighters. The solo Battle draws one each match.
+  `rts.html?map=landfall&open=<seed>` plays one,
+  `npm run shots -- --target rts-open-beach --seed <seed>` renders it.
 - **Fighters under an order** (the user, 2026-12-22). Their jumps always
   succeed: after a bot's step the host bends a fall that misses to the landing's
   nearest edge (`src/shared/bot/sure/`, called by `surely()` in

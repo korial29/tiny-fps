@@ -1,6 +1,5 @@
 // Landfall's scenery as the renderer reads it (maps/sceneries.ts): its chunk, its vertices and
 // layers. What it brings to the shaders comes with its chunk (shader.ts, Decor.shader).
-import type { WorldDef } from '../../shared/world';
 import { landOf } from '../render/scenery/land';
 import type { MapScenery } from '../render/scenery/types';
 import { drive } from '../render/tasks';
@@ -17,14 +16,18 @@ import {
 
 export const BEACH_SCENERY: MapScenery = {
   of: def => def.scenery === 'beach',
+  // The camps' banners and statues (crest.ts): none on the open tactics maps nor on the landing's.
+  crests: true,
   // With the weapons' chunk (weapons/kit.ts): the bunker's dead man and the airliner's dead pilot
   // are runners built through `arms` (bunker/corpse.ts, hulk/pilot.ts), so they share its code
   // rather than pull the runners' code into this chunk too.
-  load: (def: WorldDef) =>
+  load: (def, crests) =>
     def.open
       ? // An open tactics map (gen/open/beach/): a chunk of its own, no wreck nor bunker in it.
         import('./open/clearing').then(m => drive(m.default(def)))
-      : Promise.all([import('./landfall'), loadWeapons()]).then(([m]) => drive(m.default(def))),
+      : Promise.all([import('./landfall'), loadWeapons()]).then(([m]) =>
+          drive(m.default(def, crests)),
+        ),
   // The sand and the wreck, then the layers drawn apart: the undergrowth, the canopy's glass, the
   // smoke and fires, and the sea last, after what stands in it.
   scenery: (world, d) => ({

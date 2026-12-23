@@ -4,10 +4,32 @@
 // the feet, as a runner's: on the wet sand or wading knee-deep.
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 
+// Who holds each camp (client/landfall/crest.ts, 2026-12-23): the banner on the west tent's mast (red's
+// cloth round x 53.1, y 7, z 218.7), from 9 and 20 m on the attackers' way in; the statue on its rock
+// past the headland's wall (52, 6, 266), close and from the flag (60, 1.3, 211); and the whole camp
+// from the air. Blue's mirror red's across z = 125. Other emblems:
+// --sweep 'CREST_ROLES=[[4],[0]];[[0],[1]];[[1],[4]]' (ROLE indexes, red's then blue's).
+const crests = {
+  crest_banner: free([57, 2.9, 211], [53.1, 6.6, 218.7], 60),
+  crest_banner_far: free([58, 2.9, 199.5], [54.5, 5.5, 218.7], 60),
+  crest_statue: free([56, 7, 243], [52, 9, 266], 55),
+  crest_statue_flag: free([60, 2.95, 211], [54, 6, 266], 75),
+  crest_base: free([80, 17, 182], [57, 3, 228], 70),
+};
+const mirror = ([x, y, z]) => [x, y, 250 - z];
+const crestsBlue = Object.fromEntries(
+  Object.entries(crests).map(([k, { eye, at, fov }]) => [
+    `${k}_blue`,
+    free(mirror(eye), mirror(at), fov),
+  ]),
+);
+
 export default {
   kind: 'map',
   page: { map: 'landfall' },
   cams: {
+    ...crests,
+    ...crestsBlue,
     // The demo's map card (720x405, --pixel): red's camp between its awnings, the wreck behind, the lagoon left, palms right.
     card: free([60, 6, 236], [58, 1.5, 205], 70),
     // Wading at 0.4 m deep, looking down into the water a few metres ahead: the seabed close.

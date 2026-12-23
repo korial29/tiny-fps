@@ -2,6 +2,7 @@
 // 2026-12-22): most of it floor in one piece that is walked, three wide lanes, no tight passage, one
 // raised level at most on a minority of it, direct ways, no jump, room for the vehicles and a clear
 // sky. A draw that fails gives way to the next seed (index.ts). No DOM, no Node API.
+import { far } from '../../maths/far';
 import { navOf, path } from '../../nav';
 import { LANDING } from '../../tactics/data';
 import { build } from '../../world';
@@ -27,7 +28,7 @@ import type { Laid, Vec3 } from './types';
 /** Where squads are sent from and to: the flags, the landing zones before them, A, B and C. */
 export const stops = (plan: Laid, def: WorldDef): Vec3[] => {
   const [red, blue] = def.teams.map(t => t.base);
-  const d = Math.hypot(blue[0] - red[0], blue[2] - red[2]);
+  const d = far(blue[0] - red[0], blue[2] - red[2]);
   const [ux, uz] = [(blue[0] - red[0]) / d, (blue[2] - red[2]) / d];
   const ground = def.open!.ground;
   const { w, raster } = plan;
@@ -50,7 +51,7 @@ export const detour = (w: World, at: Vec3[]): number => {
   let worst = 1;
   for (const [i, a] of at.entries()) {
     for (const b of at.slice(i + 1)) {
-      const line = Math.hypot(a[0] - b[0], a[2] - b[2]);
+      const line = far(a[0] - b[0], a[2] - b[2]);
       if (line < 10) {
         continue;
       }
@@ -59,11 +60,11 @@ export const detour = (w: World, at: Vec3[]): number => {
         if (leg) {
           return Infinity;
         }
-        long += Math.hypot(to[0] - last[0], to[2] - last[2]);
+        long += far(to[0] - last[0], to[2] - last[2]);
         last = [...to] as Vec3;
       }
       // A point's middle may be on its building (the pad's steps, the mat): its foot counts.
-      if (Math.hypot(last[0] - b[0], last[2] - b[2]) > 3) {
+      if (far(last[0] - b[0], last[2] - b[2]) > 3) {
         return Infinity;
       }
       worst = Math.max(worst, long / line);
@@ -84,7 +85,7 @@ export const refuse = (plan: Laid, def: WorldDef): string[] => {
   say(m.passage >= PASSAGE, `passage ${m.passage.toFixed(1)} m`);
   say(m.sight <= OPEN_LINES, `open lines ${m.sight.toFixed(2)}`);
   const [[ax, az], [bx, bz]] = plan.bases;
-  const apart = Math.hypot(ax - bx, az - bz);
+  const apart = far(ax - bx, az - bz);
   say(apart >= APART[0] && apart <= APART[1], `bases ${apart.toFixed(0)} m apart`);
   const { raster: r } = plan;
   say(

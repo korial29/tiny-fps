@@ -3,6 +3,7 @@
 // bank round them, half gravity. No spaceship of its own, no station and no dome to fight in: the
 // tactics bring the vehicles. Every brush is a ghost: the client draws the ground and the base over them
 // (client/moonscape/open/). No DOM, no Node API.
+import { far } from '../../../maths/far';
 import { TEAM_TINT } from '../../../map';
 import { MOON_SURVIVAL } from '../../../moon';
 import { TEX } from '../../../types';
@@ -55,7 +56,7 @@ const ghost = (b: Brush): Brush => ({
 const sunOf = ([x, y, z]: Vec3): Vec3 => {
   const s = Math.hypot(x, y, z);
   const up = Math.max(y / s, SUN_LOW);
-  const k = Math.sqrt(1 - up * up) / Math.hypot(x, z);
+  const k = Math.sqrt(1 - up * up) / far(x, z);
   return [x * k, up, z * k];
 };
 

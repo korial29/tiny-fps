@@ -1,5 +1,6 @@
 // An open map measured on its raster: what is walked to, how wide the lanes and the passages are,
 // how far the eye runs along it. No setting's own. No DOM, no Node API.
+import { far } from '../../maths/far';
 import { STEP_H } from '../../constants/core';
 import { HEAD, LANES, SIGHT } from './data';
 import { SOLID } from './types';
@@ -103,9 +104,9 @@ export const tightest = (r: Raster): [gap: number, x: number, z: number] => {
         }
         const [px, pz] = [(p % r.w) - x, Math.floor(p / r.w) - z];
         const [qx, qz] = [(q % r.w) - x, Math.floor(q / r.w) - z];
-        const cos = (px * qx + pz * qz) / (Math.hypot(px, pz) * Math.hypot(qx, qz) || 1);
+        const cos = (px * qx + pz * qz) / (far(px, pz) * far(qx, qz) || 1);
         if (cos < -0.85) {
-          const gap = Math.hypot(px - qx, pz - qz) - 1;
+          const gap = far(px - qx, pz - qz) - 1;
           [least, at] = gap < least ? [gap, [x, z]] : [least, at];
         }
       }
@@ -156,7 +157,7 @@ const crossings = (r: Raster, z0: number, z1: number) => {
           continue;
         }
         const key = Math.min(piece[p], piece[q]) * n + Math.max(piece[p], piece[q]);
-        const g = Math.hypot((p % r.w) - (q % r.w), Math.floor(p / r.w) - Math.floor(q / r.w)) - 1;
+        const g = far((p % r.w) - (q % r.w), Math.floor(p / r.w) - Math.floor(q / r.w)) - 1;
         gaps.set(key, Math.min(gaps.get(key) ?? Infinity, g));
       }
     }

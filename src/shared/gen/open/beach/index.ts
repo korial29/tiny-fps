@@ -3,6 +3,7 @@
 // map's sky, sea and sand, none of its relief, wreck or bunker; the tactics bring the vehicles. Every
 // brush is a ghost: the client draws the sand, the stone and the water over them
 // (client/landfall/open/). No DOM, no Node API.
+import { far } from '../../../maths/far';
 import { BEACH } from '../../../beach';
 import { TEAM_TINT } from '../../../map';
 import { TEX } from '../../../types';
@@ -69,7 +70,7 @@ const ghost = (b: Brush): Brush => ({
 const sunOf = ([x, y, z]: Vec3): Vec3 => {
   const s = Math.hypot(x, y, z);
   const up = Math.max(y / s, SUN_LOW);
-  const k = Math.sqrt(1 - up * up) / Math.hypot(x, z);
+  const k = Math.sqrt(1 - up * up) / far(x, z);
   return [x * k, up, z * k];
 };
 

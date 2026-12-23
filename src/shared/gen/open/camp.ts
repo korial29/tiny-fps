@@ -1,5 +1,6 @@
 // What an open map lays for its two teams on its plan: the flags, the spawns and the racks round
 // them, the pick-ups and their twins. No setting's own. No DOM, no Node API.
+import { far } from '../../maths/far';
 import { TEX } from '../../types';
 import type { Brush, Spawn, TeamDef } from '../../world';
 import type { Draw } from '../random';
@@ -33,9 +34,9 @@ export const items = (d: Draw, plan: Laid, ground: number): Vec3[] => {
     const [x, z] = [d.int([4, w - 4]), d.int([Math.floor(l / 2), l - 30])];
     const h = r.h[x + z * w];
     let ok =
-      Math.hypot(x - w / 2, z - l / 2) * 2 >= ITEM_GAP &&
-      Math.hypot(x - plan.bases[0][0], z - plan.bases[0][1]) > ITEM_GAP + 6 &&
-      taken.every(([u, v]) => Math.hypot(u - x, v - z) >= ITEM_GAP);
+      far(x - w / 2, z - l / 2) * 2 >= ITEM_GAP &&
+      far(x - plan.bases[0][0], z - plan.bases[0][1]) > ITEM_GAP + 6 &&
+      taken.every(([u, v]) => far(u - x, v - z) >= ITEM_GAP);
     each(r, [x - ITEM_CLEAR, z - ITEM_CLEAR, x + ITEM_CLEAR, z + ITEM_CLEAR], i => {
       ok &&= r.solid[i] === SOLID.FREE && r.h[i] === h && !r.sloped[i];
     });

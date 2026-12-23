@@ -1,6 +1,7 @@
 // The cover of an open map: clumps thrown on its floor, each with its half turn, CLUMP_GAP clear of
 // one another and of every wall, more of them in the middle third, where the fights are, the tall
 // ones first there so that they cut the long lines. No setting's own. No DOM, no Node API.
+import { far } from '../../maths/far';
 import type { Draw } from '../random';
 import { CLUMP_GAP, CLUMP_TRIES, CLUMPS, MIDDLE_SHARE, SIGHT } from './data';
 import { sightLines } from './measure';
@@ -34,7 +35,7 @@ export const room = ({ raster: r }: Laid, q: Rect, g: number): boolean => {
 };
 
 const gap = (a: Rect, b: Rect): number =>
-  Math.hypot(Math.max(a[0] - b[2], b[0] - a[2], 0), Math.max(a[1] - b[3], b[1] - a[3], 0));
+  far(Math.max(a[0] - b[2], b[0] - a[2], 0), Math.max(a[1] - b[3], b[1] - a[3], 0));
 
 /** Throws the clumps of `kinds` on the plan, `clear` metres apart (a setting's own, Setting.gap). */
 export const strew = (

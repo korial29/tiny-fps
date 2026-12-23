@@ -757,7 +757,8 @@ spot of the sweep (each map's base, busy, heavy and close): draw calls, the vert
 dropping the classic mode about halves the job's time. It runs the perf page in headless
 Chrome on SwiftShader (`--use-angle=swiftshader`, the CPU), on Linux or macOS, in about 4 minutes (estimated), with
 no GPU and no timer. The CI job `GPU work counters` (`ci.yml`, the runner's `google-chrome`) runs it on
-every pull request; `verify` waits for it.
+every push to `master` and every pull request that changes a file the perf page may load
+(`scripts/perf/affected.mjs`; the user, 2026-12-23); `verify` waits for it.
 
 - **The frozen page.** `perf.html?counters=1` (`demo/perf-freeze.ts`) seeds `Math.random`, replaces
   `performance.now()` and `Date.now()` with a clock that moves a 60th of a second a step, runs the

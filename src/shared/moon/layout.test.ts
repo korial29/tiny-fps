@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import '../../../test/drawn';
 import { problems, takes } from '../../../test/pickups';
 import { SOUTH, Sim, toward } from '../../../test/pilot';
 import { palette, MAX_TINTS } from '../../client/render';

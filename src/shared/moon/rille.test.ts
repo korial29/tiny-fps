@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import '../../../test/drawn';
 import { EAST, Sim, WEST } from '../../../test/pilot';
 import { level } from '../../client/render';
 import { DASH_SPEED, SPRINT_SPEED } from '../constants/movement';

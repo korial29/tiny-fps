@@ -51,13 +51,13 @@ jobs:
         run: npm run size
 
   test:
-    # Four runners, the files split by their time (test/sequencer.ts, test/durations.json).
-    name: test (${{ matrix.shard }}/4)
+    # Eight runners (four took up to 15 min, 2026-12-23), the files split by their time (test/sequencer.ts, test/durations.json).
+    name: test (${{ matrix.shard }}/8)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       # Two commits deep: a pull request is checked out at its merge commit, whose first parent
       # is the base branch's tip, and the test step diffs against that parent.
@@ -89,7 +89,7 @@ jobs:
       - name: Test
         env:
           CHANGED: ${{ github.event_name == 'pull_request' && '--changed=HEAD^1' || '' }}
-        run: npm run test:ci -- --shard=${{ matrix.shard }}/4 $CHANGED
+        run: npm run test:ci -- --shard=${{ matrix.shard }}/8 $CHANGED
 
   # The GPU work of a frame (draws, vertices, programs, uploads) at the perf sweep's spots, counted
   # in headless Chrome on SwiftShader with the scene frozen, against src/client/perf/counters.data.ts
@@ -101,24 +101,39 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 
+      # A pull request that changes no file the perf page may load skips the count (the user,
+      # 2026-12-23): the job still passes, as `verify` wants. Every push to master counts.
+      - name: Look for a change the counters may see
+        id: affected
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            node scripts/perf/affected.mjs HEAD^1 >> "$GITHUB_OUTPUT"
+          else
+            echo run=true >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Restore node_modules
         id: modules
+        if: steps.affected.outputs.run == 'true'
         uses: actions/cache@v6
         with:
           path: node_modules
           key: modules-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json') }}
 
       - name: Install dependencies
-        if: steps.modules.outputs.cache-hit != 'true'
+        if: steps.affected.outputs.run == 'true' && steps.modules.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Count and compare
+        if: steps.affected.outputs.run == 'true'
         run: CHROME=$(which google-chrome) npm run perf -- --counters
 
   # The check master's protection requires: green only when the lint, every shard and the counters

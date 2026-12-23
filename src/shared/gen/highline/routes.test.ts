@@ -9,12 +9,13 @@ import { generated } from '..';
 
 /** The seeds the tests draw: a hundred of them. */
 const SEEDS = Array.from({ length: 100 }, (_, k) => 1 + k * 7919);
+/** Drawn once for all the tests: generated() keeps the last few only (KEPT). */
+const maps = SEEDS.map(s => [s, generated('highline', s)!] as const);
 
 describe("a generated Highline's routes", () => {
   it('gives each camp two routes where the layout allows, both teams their mirror', () => {
     let two = 0;
-    for (const s of SEEDS) {
-      const def = generated('highline', s)!;
+    for (const [s, def] of maps) {
       const r = def.routes ?? [];
       expect(r.length, `seed ${s}`).toBeGreaterThan(0);
       two += r.length > 1 ? 1 : 0;
@@ -31,8 +32,7 @@ describe("a generated Highline's routes", () => {
 
   it('flies every leg from one roof onto another with the real physics, both ways and both teams', () => {
     let n = 0;
-    for (const s of SEEDS) {
-      const def = generated('highline', s)!;
+    for (const [s, def] of maps) {
       const w = build(def);
       const nav = navOf(w);
       for (const [k, chains] of (def.routes ?? []).entries()) {

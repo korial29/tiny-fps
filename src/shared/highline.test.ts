@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import '../../test/drawn';
 import { EAST, NORTH, Sim } from '../../test/pilot';
 import { problems, takes } from '../../test/pickups';
 import { HIGH, LOW, MID, UP, above, fly, go, leap, plain, trip } from '../../test/routes';

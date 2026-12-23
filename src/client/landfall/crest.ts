@@ -21,6 +21,7 @@ import type { Vec3 } from '../mesh';
 import { INST } from '../instances/types';
 import type { Instances } from '../instances/types';
 import { rock } from '../jungle/rocks';
+import { R0 } from '../palms/types';
 import { TEX } from '../../shared/types';
 import {
   ALTAR,
@@ -29,7 +30,9 @@ import {
   CREST_LAMP,
   GALLOWS,
   HOME_BANNER,
+  HOME_GLOW,
   HOME_STATUE,
+  KEEP_OUT,
   OUTCROP,
   RAKE,
 } from './data';
@@ -118,18 +121,37 @@ const onSand = (def: WorldDef, base: Quad, way: number, gy: (x: number, z: numbe
   };
 };
 
-/** Metres from the segment along x of half length `half` round (x, z) to the nearest trunk of `trunks`. */
-const room = (trunks: readonly Quad[], x: number, z: number, half: number) =>
-  Math.min(
-    Infinity,
-    ...trunks.map(([u, v]) => Math.hypot(Math.max(Math.abs(u - x) - half, 0), v - z)),
-  );
+/** A palm's trunk: its foot (x, y, z), how far its top leans along x and z, its height and its radius at the foot. */
+type Trunk = readonly number[];
+/** Half a width and a depth round (x, z), from a height to another. */
+type Box = readonly number[];
+
+/** Metres from the boxes round (x, z) to the nearest of the trunks, bent as they are drawn (palms/glsl.ts); below 0 in one. */
+const room = (trunks: readonly Trunk[], x: number, z: number, boxes: readonly Box[]) => {
+  let least = Infinity;
+  for (const [tx, ty, tz, lx, lz, tall, r] of trunks) {
+    // None leans as far.
+    if (Math.abs(tx - x) > 7 || Math.abs(tz - z) > 5) {
+      continue;
+    }
+    for (const [w, d, from, to] of boxes) {
+      for (let k = 0; k <= 4; k++) {
+        const t = Math.max((from + ((to - from) * k) / 4 - ty) / tall, 0);
+        const [u, v] = [tx + lx * t * t - x, tz + lz * t * t - z];
+        const off = Math.hypot(Math.max(Math.abs(u) - w, 0), Math.max(Math.abs(v) - d, 0));
+        least = Math.min(least, off - r);
+      }
+    }
+  }
+  return least;
+};
 
 /** A forest seed's home clearing `home`, the ways walked round it and the palms' trunks behind its edge. */
 const inTrees = (
   home: Quad,
   walked: readonly Quad[],
-  trunks: readonly Quad[],
+  /** Its own trunks and the other home's mirrored: clear of both, the two homes are alike. */
+  [own, both]: readonly (readonly Trunk[])[],
   way: number,
   gy: (x: number, z: number) => number,
   solid: readonly Brush[],
@@ -147,52 +169,76 @@ const inTrees = (
   const { width, tall, foot, reach, inside, side } = HOME_BANNER;
   const { mast, over } = GALLOWS;
   const line = link ? (link[0] + link[2]) / 2 : (x0 + x1) / 2;
-  /** The places along the edge nearest `x` first, every half metre, `off` the corners. */
+  /** The places along the edge nearest `x` first, every quarter metre, `off` the corners. */
   const places = (x: number, off: number) =>
-    Array.from({ length: 2 * Math.floor(x1 - x0 - 2 * off) + 1 }, (_, i) => x0 + off + i / 2).sort(
-      (a, b) => Math.abs(a - x) - Math.abs(b - x),
-    );
+    Array.from(
+      { length: Math.floor(4 * (x1 - x0 - 2 * off)) + 1 },
+      (_, i) => x0 + off + i / 4,
+    ).sort((a, b) => Math.abs(a - x) - Math.abs(b - x));
   const bz = edge + way * inside;
   const sz = edge + way * HOME_STATUE.inside;
-  /** How far the trees' solid, which stops the shots, stands over a statue at `x`. */
-  const cover = (x: number) => {
-    const { scale, tall } = HOME_STATUE;
+  /** How far the trees' solid, which stops the shots, stands over a statue at `x`, `scale` in half width: it rises in steps. */
+  const cover = (x: number, scale: number) => {
+    const { tall, stop } = HOME_STATUE;
+    const z = sz + way * stop;
     const head = gy(x, sz) + ALTAR.h + tall * scale;
     const over = [x - scale, x + scale].map(u =>
       Math.max(
         ...solid
-          .filter(({ min, max }) => u >= min[0] && u <= max[0] && sz >= min[2] && sz <= max[2])
+          .filter(({ min, max }) => u >= min[0] && u <= max[0] && z >= min[2] && z <= max[2])
           .map(b => b.max[1]),
       ),
     );
     return Math.min(...over) - head;
   };
-  // The banner nearest the line of the way in that has its room and leaves the statue its own, on
-  // the flag's other side if it can, under the solid's top; else the roomiest pair.
-  const pairs = places(line, side).flatMap(bx =>
-    places(x0 + x1 - bx, HOME_STATUE.side)
-      .filter(sx => Math.abs(sx - bx) >= HOME_STATUE.apart)
-      .map(sx => ({
-        bx,
-        sx,
-        // Under the solid's top before all, then clear of the trunks.
-        spare:
-          cover(sx) < 0
-            ? cover(sx) - 9
-            : Math.min(
-                room(trunks, bx, bz + way * reach, width / 2 + 0.25) - mast - 0.3,
-                room(trunks, sx, sz, HOME_STATUE.half) - HOME_STATUE.free,
-              ),
-      })),
-  );
-  const { bx, sx } =
-    pairs.find(p => p.spare >= 0) ?? pairs.reduce((a, b) => (b.spare > a.spare ? b : a));
+  /** The banner's places and the statue's, each with its room to the trunks, the solid's top over the statue's first; the statue `k` in half width. */
+  const spots = (trunks: readonly Trunk[], k: number) => {
+    const banners = places(line, side).map(x => {
+      const [w, d, from, to] = KEEP_OUT.banner;
+      const y = gy(x, bz);
+      return { x, spare: room(trunks, x, bz + way * reach, [[w, d, y + from, y + to]]) };
+    });
+    const statues = places((x0 + x1) / 2, HOME_STATUE.side).map(x => {
+      const y = gy(x, sz);
+      const { h, w, d, lip } = ALTAR;
+      const over = Math.min(cover(x, k), 0);
+      const foot = y + Math.max(ALTAR.least, h + over);
+      const boxes = KEEP_OUT.statue.map(([a, b, c, e]) => [
+        a * k,
+        b * k,
+        foot + c * k,
+        foot + e * k,
+      ]);
+      const spare = room(trunks, x, sz, [[w + lip, d + lip, y - 0.5, foot], ...boxes]);
+      // Its block may be lower where the solid is, down to ALTAR.least.
+      return { x, over, spare: h + over < ALTAR.least ? over - 9 : spare };
+    });
+    // The banner nearest the line of the way in, the statue on the flag's other side if it can.
+    return banners.flatMap(b =>
+      statues
+        .filter(({ x }) => Math.abs(x - b.x) >= HOME_STATUE.apart)
+        .sort((p, q) => Math.abs(p.x + b.x - x0 - x1) - Math.abs(q.x + b.x - x0 - x1))
+        .map(t => ({ bx: b.x, sx: t.x, k, over: t.over, spare: Math.min(b.spare, t.spare) })),
+    );
+  };
+  // Clear of the trunks: alike at both homes on a block of its full height, or each home its own;
+  // else on a lower block; else smaller; else the roomiest.
+  type Spot = ReturnType<typeof spots>[number];
+  const clear = (p: Spot) => p.spare >= KEEP_OUT.free;
+  const full = (p: Spot) => clear(p) && p.over >= 0;
+  const pick = (k: number) => {
+    const [alike, alone] = [spots(both, k), spots(own, k)];
+    return alike.find(full) ?? alone.find(full) ?? alike.find(clear) ?? alone.find(clear);
+  };
+  const [large, small] = HOME_STATUE.scales;
+  const { bx, sx, k } =
+    pick(large) ?? pick(small) ?? spots(own, small).reduce((a, b) => (b.spare > a.spare ? b : a));
   const height = width * tall;
   const top = gy(bx, bz) + foot + height;
   const back = bz + way * reach;
   const [w, d] = [ALTAR.w, ALTAR.d];
   const low = Math.min(...[-w, w].flatMap(u => [-d, d].map(v => gy(sx + u, sz + v))));
-  const high = gy(sx, sz) + Math.max(ALTAR.least, ALTAR.h + Math.min(cover(sx), 0));
+  const high = gy(sx, sz) + Math.max(ALTAR.least, ALTAR.h + Math.min(cover(sx, k), 0));
   const posts = [-1, 1].map((s): Pole => {
     const x = bx + s * (width / 2 + 0.25);
     return [[x, gy(x, back) - 0.4, back], [x + s * RAKE, top + over + 0.35, back], mast];
@@ -205,28 +251,28 @@ const inTrees = (
       [[bx - width / 2 - 0.6, y, back], [bx + width / 2 + 0.6, y, back], GALLOWS.beam],
     ] as Pole[],
     ties: [],
-    statue: { foot: [sx, high, sz] as Vec3, scale: HOME_STATUE.scale },
+    statue: { foot: [sx, high, sz] as Vec3, scale: k, glow: HOME_GLOW },
     altar: [sx - w, low - 0.5, sz - d, sx + w, high, sz + d],
   };
 };
 
-/** Where the banner and the statue of each camp go, red's then blue's; `trunks` the palms' feet (x, z). None on a map without its camps. */
-export const crestsAt = (def: WorldDef, trunks: readonly Quad[]): CrestAt[] => {
+/** Where the banner and the statue of each camp go, red's then blue's; `trunks` the palms' (trunksOf()). None on a map without its camps. */
+export const crestsAt = (def: WorldDef, trunks: readonly Trunk[]): CrestAt[] => {
   if (def.open || def.assault || !def.relief) {
     return [];
   }
   const w = { relief: raise(def.relief) } as World;
   const gy = (x: number, z: number) => ground(w, x, z);
   const walked = def.cove?.walked;
-  // Each half's trunks and the other's mirrored, so that both homes have theirs at the same places.
-  const both = [...trunks, ...trunks.map(([x, z]) => [x, ZED - z])];
+  const across = trunks.map(([x, y, z, lx, lz, ...rest]) => [x, y, ZED - z, lx, -lz, ...rest]);
+  const known = [trunks, [...trunks, ...across]];
   const solid = def.brushes.filter(b => b.sheer);
   const at = def.teams.map(({ base }, team) => {
     const way = team ? -1 : 1;
     const home = walked?.find(
       ([x0, z0, x1, z1]) => base[0] > x0 && base[0] < x1 && base[2] > z0 && base[2] < z1,
     );
-    const made = home ? inTrees(home, walked!, both, way, gy, solid) : onSand(def, base, way, gy);
+    const made = home ? inTrees(home, walked!, known, way, gy, solid) : onSand(def, base, way, gy);
     const yaw = team ? Math.PI : 0;
     return (
       made && {
@@ -239,9 +285,12 @@ export const crestsAt = (def: WorldDef, trunks: readonly Quad[]): CrestAt[] => {
   return at.every(a => a) ? (at as CrestAt[]) : [];
 };
 
-/** The feet of the palms drawn by instance, x and z. */
-export const trunksOf = ({ inst }: Pick<Instances, 'inst'>): number[][] =>
-  Array.from({ length: inst.length / INST }, (_, i) => [inst[i * INST], inst[i * INST + 2]]);
+/** The trunks of the palms drawn by instance (palms/build.ts planter()). */
+export const trunksOf = ({ inst }: Pick<Instances, 'inst'>): Trunk[] =>
+  Array.from({ length: inst.length / INST }, (_, i) => {
+    const [x, y, z, , k, lx, lz, , r, , , tall] = inst.slice(i * INST, i * INST + 12);
+    return [x, y, z, lx, lz, k * tall, r * R0];
+  });
 
 /** The vertices of the crests of `def`: a banner and a statue, each on what holds it, at each camp somebody holds. */
 export const crest = (def: WorldDef, crests: Crests, trees: Pick<Instances, 'inst'>): number[] => {

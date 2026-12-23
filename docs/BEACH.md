@@ -607,7 +607,7 @@ no collision, no rule.
 Each camp shows the emblem of the faction that holds it, one banner and one statue
 ([whose](ARCHITECTURE.md#whose-emblems-the-bases-show)). Drawn only, in Landfall's chunk:
 `src/client/landfall/crest.ts` finds the places from the map, its numbers are in `landfall/data.ts`,
-and `crest.test.ts` checks them on Landfall and on 52 seeds. None on the tactics' open maps nor on
+and `crest.test.ts` checks them on Landfall and on 60 seeds. None on the tactics' open maps nor on
 the landing's.
 
 - **A camp on the sand** (the hand-made map, a seed's beach): it has no wall, so the banner, 2.2 m by
@@ -620,7 +620,12 @@ the landing's.
 - **A forest seed's home clearing**: both stand at its far edge, inside the trees' solid (sheer: no
   body gets into it nor over it). The banner, on two posts, is in line with the way in from the plaza; the
   statue, 3.4 m wide, is on a block of the ruins' stone some 15 m from the flag, where the solid,
-  which stops the shots, is as high as it, clear of the palms' trunks where it can be.
+  which stops the shots, is as high as it. No palm's trunk goes through either (the user,
+  2026-12-23): `room()` follows each trunk's bend past `KEEP_OUT`'s boxes, and the pair moves along
+  the edge until clear. The two homes are alike where both homes' trunks allow it; else each has its
+  own places (about one forest in three), then a lower block, then a statue 2.9 m wide (seed 16's blue).
+- **The forest statue's light**: the crowns keep the sun off it, so its emblem glows at 0.3 of its
+  colours (`HOME_GLOW`, `statue()`'s `glow`; the user, 2026-12-23: too dark there); 0.6 looked like a lamp.
 - **Glow**: the banners' fronts at 0.7 of their colours (`CREST_LAMP`), chosen on renders of 0.5,
   0.7 and 0.9 in the noon's sun, against it and in the forest's shade.
 - **Vertices**: +11,712 on Landfall, 10,428 on a forest seed (the Krigare against the Terrans).

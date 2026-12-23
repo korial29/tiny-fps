@@ -207,16 +207,38 @@ export const HOME_BANNER = {
   inside: 0.45,
   side: 2.5,
 };
-/** The statue of a forest seed's home: half its width, how far inside the solid its middle is, its height in half widths, the half width kept clear and its room to the trunks, how far from the banner and from the clearing's corners it stands. */
+/**
+ * The statue of a forest seed's home: half its width (the second where the
+ * trunks or a low solid leave no place for the first), its height in half widths, how far inside the
+ * solid its middle is (all of it in there, before the palms' first row), how far behind
+ * its middle, within its own thickness, the solid has to be as high as its head, how far from the banner and
+ * from the clearing's corners it stands.
+ */
 export const HOME_STATUE = {
-  scale: 1.7,
+  scales: [1.7, 1.45],
   tall: 2.1,
-  inside: 1.2,
-  half: 1.3,
-  free: 0.7,
+  inside: 0.9,
+  stop: 0.3,
   apart: 4.6,
-  side: 2,
+  side: 1.8,
 };
+/**
+ * The boxes the palms' trunks stay out of, `free` metres clear (no trunk may pierce the statue nor its
+ * block, the user, 2026-12-23): half the width and depth from a height to another. The statue's, any
+ * faction's, in its half widths from its foot; the banner's with its posts, in metres from the ground.
+ */
+export const KEEP_OUT = {
+  free: 0.06,
+  statue: [
+    [0.9, 0.41, 0, 0.55],
+    [0.75, 0.44, 0.55, 1.05],
+    [0.99, 0.41, 1.05, 2.1],
+    [0.1, 0.52, 1.05, 2.1],
+  ],
+  banner: [1.5, 0.2, 0, 6.2],
+};
+/** The share of its colours that statue glows at: the crowns keep the sun off it (the user, 2026-12-23: too dark there, the Terran star above all), chosen on renders of 0.3, 0.45 and 0.6: past it, it reads as a lamp. */
+export const HOME_GLOW = 0.3;
 /** The block of the ruins' stone under it: half its width and depth, its height and the least of it where the trees' solid is low, its rim course (its height and lip), its bevel, shade and moss. */
 export const ALTAR = {
   w: 1.05,

@@ -44,6 +44,10 @@ export default {
     crest_statue: free([117, 5, 196], [119, 6.2, 203.6], 60),
     crest_link_blue: free([112, 4.95, 66], [113, 6, 47], 70),
     crest_flag_blue: free([114, 4.96, 61], [117, 6, 47], 75),
+    // On seed 11, a home whose statue a trunk pierced (2026-12-23): red's and blue's from the flag, wide
+    // enough for any place along the edge.
+    crest_edge: free([113, 5, 186], [113, 6, 200], 85),
+    crest_edge_blue: free([113, 5, 64], [113, 6, 50], 85),
     // A beach seed's camp (seed 1): the banner on its tent's mast and the statue past the headland.
     crest_sand: free([60, 2.95, 206], [54, 6, 266], 75),
     // Red's camp on a beach seed from behind its tarpaulins, over the hearth, toward its buggy

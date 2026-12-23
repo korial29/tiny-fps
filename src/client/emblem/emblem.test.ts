@@ -82,6 +82,25 @@ describe('the emblems', () => {
     }
   });
 
+  it('glow on a statue only when asked, its shape the same', () => {
+    for (const role of FACTIONS) {
+      const o: number[] = [];
+      statue(o, { role, foot: FOOT, yaw: 0, scale: 0.9, glow: 0.5 });
+      const [lit, plain] = [points(o), points(statueOf(role))];
+      expect(lit.map(p => p.slice(0, 6))).toEqual(plain.map(p => p.slice(0, 6)));
+      // The stand stays as it was; the emblem glows at that share of its colours.
+      lit.forEach((p, i) => {
+        if (p[8] === plain[i][8]) {
+          expect(p).toEqual(plain[i]);
+        } else {
+          expect(p[8]).toBe(-2);
+          expect(p[6]).toBeCloseTo(plain[i][6] * 0.5, 9);
+        }
+      });
+      expect(lit.some((p, i) => p[8] !== plain[i][8])).toBe(true);
+    }
+  });
+
   it("light the Krigare's eyes only on a statue", () => {
     const lit = FACTIONS.map(role => points(statueOf(role)).some(p => p[8] === -2));
     expect(lit).toEqual([false, false, true]);

@@ -12,29 +12,63 @@ import type { World, WorldDef } from '../../shared/world';
 import { SOUTH, Sim, WEST } from '../../../test/pilot';
 import { CREST_ROLES } from '../emblem/crests';
 import type { Crests } from '../emblem/crests';
+import { BARK } from '../foliage/layers';
+import { INST } from '../instances/types';
+import type { Instances } from '../instances/types';
 import { parts } from '../jungle';
 import { STRIDE } from '../mesh';
+import { expand } from '../palms/build';
 import { drive } from '../render/tasks';
 import { crest, crestsAt, postOf, trunksOf } from './crest';
 import type { CrestAt } from './crest';
+import { KEEP_OUT } from './data';
 import landfall from './landfall';
 
 const NOBODY: Crests = [[], []];
 const NO_TREES = { inst: [] as number[] };
-/** Landfall and 52 of its seeds, their crests with no trunk known; a few with their own palms' (parts() takes most of a second). */
-const maps: { name: string; def: WorldDef; at: CrestAt[] }[] = [];
+/** Landfall and 60 of its seeds, a forest one with its palms (parts() takes most of a second; a beach's camps stand on the sand, whatever its palms). */
+const maps: { name: string; def: WorldDef; at: CrestAt[]; trees?: Instances }[] = [];
 beforeAll(() => {
   maps.push({ name: 'Landfall', def: BEACH, at: crestsAt(BEACH, trunksOf(parts(BEACH).trees)) });
-  for (let s = 1; s <= 52; s++) {
+  for (let s = 1; s <= 60; s++) {
     const def = mapOf('landfall', 'ctf', s);
-    maps.push({ name: `seed ${s}`, def, at: crestsAt(def, []) });
+    const trees = def.cove?.walked && parts(def).trees;
+    maps.push({ name: `seed ${s}`, def, at: crestsAt(def, trees ? trunksOf(trees) : []), trees });
   }
-  for (const s of [3, 7, 11, 35]) {
-    const def = mapOf('landfall', 'ctf', s);
-    const at = crestsAt(def, trunksOf(parts(def).trees));
-    maps.push({ name: `seed ${s}, its palms`, def, at });
+}, 120_000);
+/** The palms of `t` near x and z, as drawn near the eye. */
+const palmsBy = (t: Instances, x: number, z: number): number[] => {
+  const some: Instances = { ...t, inst: [], near: [], far: [] };
+  for (let i = 0; i < t.near.length; i++) {
+    const at = t.inst.slice(i * INST, (i + 1) * INST);
+    if (Math.abs(at[0] - x) < 9 && Math.abs(at[2] - z) < 9) {
+      some.inst.push(...at);
+      some.near.push(t.near[i]);
+      some.far.push(t.far[i]);
+    }
   }
-}, 60_000);
+  return expand(some);
+};
+/** How many triangles of the bark of `v` have a point in one of the boxes (x0, y0, z0, x1, y1, z1), of 45 tried on each. */
+const pierced = (v: number[], boxes: number[][]) => {
+  let n = 0;
+  for (let i = 0; i < v.length; i += 3 * STRIDE) {
+    if (Math.abs(v[i + 8] - BARK) > 0.0008) {
+      continue;
+    }
+    for (let k = 0; k < 81; k++) {
+      const [a, b] = [Math.floor(k / 9) / 8, (k % 9) / 8];
+      const q = [0, 1, 2].map(
+        j => v[i + j] * (1 - a - b) + v[i + STRIDE + j] * a + v[i + 2 * STRIDE + j] * b,
+      );
+      if (a + b <= 1 && boxes.some(c => q.every((u, j) => u > c[j] && u < c[j + 3]))) {
+        n++;
+        break;
+      }
+    }
+  }
+  return n;
+};
 const groundOf = (def: WorldDef) => {
   const w = { relief: raise(def.relief!) } as World;
   return (x: number, z: number) => ground(w, x, z);
@@ -49,7 +83,8 @@ const span = (v: number[], k: number) => {
 };
 
 describe('the crests of the beach’s camps', () => {
-  it('are one banner and one statue a camp, the two camps alike across the centre line', () => {
+  it('are one banner and one statue a camp, the two camps alike across the centre line but where a forest’s palms leave no such place', () => {
+    let own = 0;
     for (const { name, at } of maps) {
       expect(at, name).toHaveLength(2);
       const [a, b] = at;
@@ -57,8 +92,12 @@ describe('the crests of the beach’s camps', () => {
         [a.banner.top, b.banner.top],
         [a.statue.foot, b.statue.foot],
       ]) {
-        expect(q[0], name).toBeCloseTo(p[0], 6);
         expect(q[2], name).toBeCloseTo(ZED - p[2], 6);
+        if (a.altar && Math.abs(q[0] - p[0]) > 1e-6) {
+          own++;
+          continue;
+        }
+        expect(q[0], name).toBeCloseTo(p[0], 6);
         // The lattice's triangles are not mirrored: the ground of the two differs by a little.
         expect(Math.abs(q[1] - p[1]), name).toBeLessThan(0.25);
       }
@@ -69,8 +108,10 @@ describe('the crests of the beach’s camps', () => {
         Math.PI,
       ]);
     }
+    // A banner and a statue each: about ten of the 35 forests.
+    expect(own).toBeLessThan(26);
     // Both kinds of seed are among them.
-    expect(maps.filter(m => m.at[0].altar).length).toBeGreaterThan(20);
+    expect(maps.filter(m => m.at[0].altar).length).toBeGreaterThan(30);
     expect(maps.filter(m => m.at[0].rock).length).toBeGreaterThan(15);
   });
 
@@ -119,7 +160,6 @@ describe('the crests of the beach’s camps', () => {
         const [x0, y0, z0, x1, y1, z1] = altar!;
         const [bx, , bz] = banner.top;
         const boxes = [
-          [x0, z0, x1, z1],
           [bx - banner.width / 2, bz, bx + banner.width / 2, bz],
           ...poles.map(([a, b]) => [Math.min(a[0], b[0]), a[2], Math.max(a[0], b[0]), a[2]]),
         ];
@@ -131,12 +171,23 @@ describe('the crests of the beach’s camps', () => {
           expect(topAt(a, c), name).toBeGreaterThan(-Infinity);
           expect(topAt(b, d), name).toBeGreaterThan(-Infinity);
         }
+        // The statue at its deepest and its block, nearer the edge: in the solid, which no body enters.
+        const deep = 0.52 * statue.scale;
+        for (const x of [
+          statue.foot[0] - statue.scale,
+          x0 - 0.1,
+          x1 + 0.1,
+          statue.foot[0] + statue.scale,
+        ]) {
+          for (const z of [z0 - 0.1, z1 + 0.1, statue.foot[2] - deep, statue.foot[2] + deep]) {
+            expect(topAt(x, z), name).toBeGreaterThan(-Infinity);
+          }
+        }
         // The solid stops the shots up to the statue's head.
         const { foot, scale } = statue;
         for (const u of [-1, 0, 1]) {
-          expect(topAt(foot[0] + u * scale, foot[2]), name).toBeGreaterThan(
-            foot[1] + 2.1 * scale - 0.05,
-          );
+          const z = foot[2] + 0.3 * Math.sign(foot[2] - ZED / 2);
+          expect(topAt(foot[0] + u * scale, z), name).toBeGreaterThan(foot[1] + 2.1 * scale - 0.05);
         }
         // Its block and the posts' feet go into the ground, the block's top well over it.
         for (const [x, z] of [
@@ -153,6 +204,22 @@ describe('the crests of the beach’s camps', () => {
         }
         const tip = banner.top[1] - banner.height;
         expect(tip, name).toBeGreaterThan(gy(bx, bz) + 1);
+      }
+    }
+  });
+
+  it('in the trees: no palm’s trunk in the statue, its block or the banner', () => {
+    for (const { name, at, trees } of maps.filter(m => m.trees)) {
+      for (const { altar, banner, statue, poles } of at) {
+        const [x, y, z] = statue.foot;
+        const [bx, top] = banner.top;
+        const back = poles[0][0][2];
+        const boxes = KEEP_OUT.statue.map(([w, d, from, to]) =>
+          [x, y, z, x, y, z].map((c, i) => c + statue.scale * [-w, from, -d, w, to, d][i]),
+        );
+        const cloth = [bx - 1.4, top - 6, back - 0.2, bx + 1.4, top + 0.2, back + 0.2];
+        expect(pierced(palmsBy(trees!, x, z), [altar!, ...boxes]), name).toBe(0);
+        expect(pierced(palmsBy(trees!, bx, back), [cloth]), name).toBe(0);
       }
     }
   });

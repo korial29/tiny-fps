@@ -21,7 +21,7 @@ from PIL import Image
 
 from .arena import CX, SANDY, rests, seat
 from .arena_hd import H, W, background, with_masks
-from .dictator_hd import KEEP as SKIN_KEEP, king, unit
+from .dictator_hd import KEEP as SKIN_KEEP, ROBES, king, unit
 from .lost import EMBER
 from .realism import Picture, blur, grid, hexf, quantise, selout
 
@@ -378,5 +378,5 @@ def conquest_lost():
     light(c)
     ground_shadow(c, props)
     smoke(c, rnd, props)
-    king(c, CX * 2, 12, pose='bored', light='ember')
-    return Picture(quantise(np.clip(c, 0, 1), keep=SKIN_KEEP + tuple(EMBER[2:])))
+    his = king(c, CX * 2, 12, pose='bored', light='ember')
+    return Picture(quantise(np.clip(c, 0, 1), keep=SKIN_KEEP + ROBES + tuple(EMBER[2:]), calm=(his, 0.4)))

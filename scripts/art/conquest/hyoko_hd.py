@@ -17,7 +17,7 @@ import numpy as np
 
 from .arena import CX, SANDY, landing, rests, seat
 from .arena_hd import GOLD_LIGHT, HALO, background, light, motes, ramp3, trace, with_masks
-from .dictator_hd import KEEP as SKIN_KEEP, king
+from .dictator_hd import KEEP as SKIN_KEEP, ROBES, king
 from .hyoko import chapel
 from .realism import Picture, grid, hexf, quantise, selout, shadow
 
@@ -159,6 +159,6 @@ def intro_hyoko():
     c[grip] = hexf('#1a1418')
     katana(c, (fx - 3, fy - 2), (fx - 92, fy - 70))
     shadow(c, sword, np.nonzero(sword)[0].max(), HALO, SANDY * 2 + 2)
-    king(c, CX * 2, 12)
+    his = king(c, CX * 2, 12)
     motes(c, cover, BEAMS, rnd, 70)
-    return Picture(quantise(np.clip(c, 0, 1), keep=ICE_KEEP + SKIN_KEEP))
+    return Picture(quantise(np.clip(c, 0, 1), keep=ICE_KEEP + SKIN_KEEP + ROBES, calm=(his, 0.4)))

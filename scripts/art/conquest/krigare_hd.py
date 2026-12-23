@@ -19,7 +19,7 @@ import numpy as np
 
 from .arena import CX, SANDY, rests, seat
 from .arena_hd import HALO, background, light, motes, ramp3, trace, with_masks
-from .dictator_hd import KEEP as SKIN_KEEP, king
+from .dictator_hd import KEEP as SKIN_KEEP, ROBES, king
 from .kit import INK, SAND
 from .krigare import pole, skull
 from .realism import Picture, grid, hexf, quantise, selout, shadow
@@ -158,6 +158,6 @@ def intro_krigare():
     along = (-0.5, -0.866)
     blades(c, (fist[0] + along[0] * 4, fist[1] + along[1] * 4), along)
     gauntlet(c, fist, along)
-    king(c, CX * 2, 12)
+    his = king(c, CX * 2, 12)
     motes(c, cover, BEAMS, rnd)
-    return Picture(quantise(np.clip(c, 0, 1), keep=EYES + LACQUER_KEEP + ('#fff8e0',) + SKIN_KEEP))
+    return Picture(quantise(np.clip(c, 0, 1), keep=EYES + LACQUER_KEEP + ('#fff8e0',) + SKIN_KEEP + ROBES, calm=(his, 0.4)))

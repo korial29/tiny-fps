@@ -19,6 +19,7 @@ import type { Pose, Quat } from '../../../src/client/rig';
 import { lifted } from '../../../src/client/soldier/animate';
 import { soldier } from '../../../src/client/soldier/draw';
 import { createRunner } from '../../../src/client/soldier/runner';
+import { setBoss } from '../../../src/client/survival/look';
 import { STILL } from '../../../src/shared/physics';
 import { ROLE } from '../../../src/shared/kit';
 import type { PlayerState } from '../../../src/shared/types';
@@ -62,6 +63,8 @@ export interface Stage {
   /** The left hand: under the rifle's fore-end, the elbow that way, or a fist. */
   left: { fore: At } | Fist;
   right?: Fist;
+  /** The Dictator (src/client/dictator/) in his robes, not a soldier. */
+  boss?: boolean;
   /** Anger on his face (face/expression.ts). */
   anger?: number;
 }
@@ -157,6 +160,7 @@ const body = (g: Stage, role: number, bare: boolean) => {
     ...{ id: 2, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vy: 0, vz: 0, ground: true },
     ...(bare ? { ammo: -1, fists: true } : { ammo: 30, rifle: 120, clip: 20, rifled: true }),
   } as PlayerState;
+  setBoss(g.boss ? p.id : undefined);
   // Shaved, on the skin tone of the picture's soldiers.
   const r = createRunner(p, undefined, 0, { role, body: 0, rank: g.rank, hair: 0, tone: 1 });
   r.pin = pose => posed(pose, g);

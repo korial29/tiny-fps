@@ -3,49 +3,241 @@
 (Apache-2.0), worked on here: a veteran marine officer, a little hoarse; the old chief of an alien
 band, his growl an octave under the voice, a whisper along with it, a rasp drawn in between phrases.
 
-Writes demo/conquest/narrator/voice/<faction>/ as narrator.py does: the shared lines as <line>-<faction>,
-and the faction's own. The words are those of BRIEFINGS in narrator.py.
+Writes demo/conquest/narrator/voice/<faction>/ as narrator.py does: each line as <line>-<faction>. The
+words are those of demo/conquest/story.ts, checked as narrator.py's; since 2026-12-23 each faction has
+its own, in its own temper (the user), the Krigare's the fiercest.
 
-    ~/.venvs/kokoro/bin/python scripts/advisors.py terran|krigare ~/models/kokoro [directory for .wav copies]
+    ~/.venvs/kokoro/bin/python scripts/advisors.py terran|krigare ~/models/kokoro \
+        [directory for .wav copies] [--only line,line]
 """
-import re, sys
 import numpy as np
 import narrator
-from narrator import BRIEFINGS, RATE, TAIL
+from narrator import RATE, TAIL
 
-# The shared lines in American, a phrase each: the Terran's.
-AMERICAN = {
-    "attack": ["ˌWəɹ skˈWts sˈA ðɪs ɡɹˈWnd kæn bi tˈAkᵊn.", "stɹˈIk wˌIl ðə ɹˈIvᵊlz lˌʊk ˈɛlswˌɛɹ."],
-    "neutral": ["mˈɜɹsᵊnˌɛɹiz hˈOld ðɪs ɡɹˈWnd ænd sˈɛl ɪt tə huˈɛvəɹ bˈits ðəm.", "bˈit ðˌɛm."],
-    "counter": ["ði ˈɛnəmi hæz stɹˈʌk bˈæk ænd wˈɑnts ɪt bˈæk.", "hˈOld ðə lˈIn, kəmˈændəɹ!"],
-    "raid": ["zˈinOz ɑɹ kɹˈɔlɪŋ ˈWt ʌv ðə ɹˈɪft ænd hˈɛdɪŋ fɔɹ ˌWəɹ lˈænd.", "hˈOld ðəm ˈɔf!"],
-    "uprising": ["ðə pˈipᵊl wi kˈɑŋkəɹd hæv ɹˈɪzᵊn əɡˈɛnst ˌʌs.", "pˌʊt ðə ɹəbˈɛljən dˈWn."],
-    "assassination": [
-        "ðɛɹ ˈɔfəsəɹ ɪz ðə pɹˈIz.",
-        "fˈInd ðə wˌʌn ɪn ɡˈOld, bɹˈAk θɹu hɪz ɡˈɑɹdz ænd bɹˈɪŋ hɪm dˌWn twˈIs.",
-    ],
-    "escort": [
-        "ðə ɹˈɛbᵊlz hˈOld ðə ɹˈOd tə ðɛɹ bˈAs.",
-        "bɹˈɪŋ ˌWəɹ mˈæn θɹˈu: stˈA æt hɪz sˈId, hi wɪl nˌɑt wˈɔk əlˈOn.",
-    ],
-    "zone": [
-        "ðə fˈIt ɪz fɔɹ wˈʌn pˈæʧ ʌv ɡɹˈWnd.",
-        "tˈAk ðə zˈOn, kˈip ði ˈɛnəmi ˈWt ʌv ɪt, ænd wˈɑʧ ðə klˈɑk.",
-    ],
-    "streak-two": ["tˈu wˈɪnz ɪn ə ɹˈO.", "θɹˈi wʊd ʃˈAk ðəm."],
-    "streak-three": ["θɹˈi ɪn ə ɹˈO!", "ðə tɹˈups bəlˈiv ɪn jˌu, ænd ði ˌɛkspˈi flˈOz."],
-    "streak-five": ["fˈIv wˈɪnz ænd kˈWntɪŋ: ðə hˈOl plˈænət nˈOz jʊɹ nˈAm.", "dˌu nˈɑt stˈʌmbᵊl nˈW."],
-    "streak-broke": ["ðə stɹˈik ɪz bɹˈOkən.", "ʃˈAk ɪt ˈɔf: ðə nˈɛkst wˈɪn stˈɑɹts ə nˈu wˌʌn."],
-}
-# The words a first hearing loses in the growl, said in full.
-CLEAR = {
-    "ˌWə s": "ˈWə s",
-    "ðˌɛn hˈɪm": "ðˈɛn, hˈɪm",
-    "hˈʌnt wˈɛl": "hˈʌnt, wˈɛl",
-    "stˈA at": "stˈA, ˈat",
-    "bˌand hˈʌnts az": "bˈand, hˈʌnts ˈaz",
-    "dɹˈIv ðəm ˌɒntə": "dɹˈIv ðˈɛm, ˈɒntə",
-    "hˈandz wˌɛn ðə pɹˈA ": "hˈandz, wˌɛn ðə pɹˈA, ",
+# Each advisor's words by file name, a paragraph each, as narrator.py's: the Terran's in American, the
+# Krigare's in British, with the stresses and stops his growl needs to stay clear and his temper asks for.
+WORDS = {
+    "terran": {
+        "attack-terran": [
+            [
+                ("Our scouts say this ground can be taken.", "ˌWəɹ skˈWts sˈA ðɪs ɡɹˈWnd kæn bi tˈAkᵊn."),
+                ("Strike while the rivals look elsewhere.", "stɹˈIk wˌIl ðə ɹˈIvᵊlz lˌʊk ˈɛlswˌɛɹ."),
+            ]
+        ],
+        "neutral-terran": [
+            [
+                (
+                    "Mercenaries hold this ground and sell it to whoever beats them.",
+                    "mˈɜɹsᵊnˌɛɹiz hˈOld ðɪs ɡɹˈWnd ænd sˈɛl ɪt tə huˈɛvəɹ bˈits ðəm.",
+                ),
+                ("Beat them.", "bˈit ðˌɛm."),
+            ]
+        ],
+        "counter-terran": [
+            [
+                ("The enemy has struck back and wants it back.", "ði ˈɛnəmi hæz stɹˈʌk bˈæk ænd wˈɑnts ɪt bˈæk."),
+                ("Hold the line, commander!", "hˈOld ðə lˈIn, kəmˈændəɹ!"),
+            ]
+        ],
+        "raid-terran": [
+            [
+                (
+                    "Xenos are crawling out of the rift and heading for our land.",
+                    "zˈinOz ɑɹ kɹˈɔlɪŋ ˈWt ʌv ðə ɹˈɪft ænd hˈɛdɪŋ fɔɹ ˌWəɹ lˈænd.",
+                ),
+                ("Hold them off!", "hˈOld ðəm ˈɔf!"),
+            ]
+        ],
+        "uprising-terran": [
+            [
+                ("The people we conquered have risen against us.", "ðə pˈipᵊl wi kˈɑŋkəɹd hæv ɹˈɪzᵊn əɡˈɛnst ˌʌs."),
+                ("Put the rebellion down.", "pˌʊt ðə ɹəbˈɛljən dˈWn."),
+            ]
+        ],
+        "assassination-terran": [
+            [
+                ("Their officer is the prize.", "ðɛɹ ˈɔfəsəɹ ɪz ðə pɹˈIz."),
+                (
+                    "Find the one in gold, break through his guards and bring him down twice.",
+                    "fˈInd ðə wˌʌn ɪn ɡˈOld, bɹˈAk θɹu hɪz ɡˈɑɹdz ænd bɹˈɪŋ hɪm dˌWn twˈIs.",
+                ),
+            ]
+        ],
+        "escort-terran": [
+            [
+                ("The rebels hold the road to their base.", "ðə ɹˈɛbᵊlz hˈOld ðə ɹˈOd tə ðɛɹ bˈAs."),
+                (
+                    "Bring our man through: stay at his side, he will not walk alone.",
+                    "bɹˈɪŋ ˌWəɹ mˈæn θɹˈu: stˈA æt hɪz sˈId, hi wɪl nˌɑt wˈɔk əlˈOn.",
+                ),
+            ]
+        ],
+        "zone-terran": [
+            [
+                ("The fight is for one patch of ground.", "ðə fˈIt ɪz fɔɹ wˈʌn pˈæʧ ʌv ɡɹˈWnd."),
+                (
+                    "Take the zone, keep the enemy out of it, and watch the clock.",
+                    "tˈAk ðə zˈOn, kˈip ði ˈɛnəmi ˈWt ʌv ɪt, ænd wˈɑʧ ðə klˈɑk.",
+                ),
+            ]
+        ],
+        "offensive-terran": [
+            [
+                (
+                    "This one is a battle, commander, not a skirmish.",
+                    "ðˈɪs wˌʌn ɪz ə bˈæTᵊl, kəmˈændəɹ, nˌɑt ə skˈɜɹmɪʃ.",
+                ),
+                (
+                    "Requisition your squads, send them onto the points, and drop in beside them when it counts.",
+                    "ɹˌɛkwəzˈɪʃᵊn jʊɹ skwˈɑdz, sˈɛnd ðəm ˌɔntu ðə pˈYnts, ænd dɹˈɑp ˌɪn bəsˈId ðəm wˌɛn ɪt kˈWnts.",
+                ),
+            ]
+        ],
+        "streak-two-terran": [
+            [
+                ("Two wins in a row.", "tˈu wˈɪnz ɪn ə ɹˈO."),
+                ("Three would shake them.", "θɹˈi wʊd ʃˈAk ðəm."),
+            ]
+        ],
+        "streak-three-terran": [
+            [
+                ("Three in a row!", "θɹˈi ɪn ə ɹˈO!"),
+                ("The troops believe in you, and the XP flows.", "ðə tɹˈups bəlˈiv ɪn jˌu, ænd ði ˌɛkspˈi flˈOz."),
+            ]
+        ],
+        "streak-five-terran": [
+            [
+                (
+                    "Five wins and counting: the whole planet knows your name.",
+                    "fˈIv wˈɪnz ænd kˈWntɪŋ: ðə hˈOl plˈænət nˈOz jʊɹ nˈAm.",
+                ),
+                ("Do not stumble now.", "dˌu nˈɑt stˈʌmbᵊl nˈW."),
+            ]
+        ],
+        "streak-broke-terran": [
+            [
+                ("The streak is broken.", "ðə stɹˈik ɪz bɹˈOkən."),
+                ("Shake it off: the next win starts a new one.", "ʃˈAk ɪt ˈɔf: ðə nˈɛkst wˈɪn stˈɑɹts ə nˈu wˌʌn."),
+            ]
+        ],
+        "palace-terran": [
+            [
+                ("This is it, commander.", "ðˈɪs ɪz ˈɪt, kəmˈændəɹ."),
+                (
+                    "Three waves of his guards, then the man himself.",
+                    "θɹˈi wˈAvz ʌv hɪz ɡˈɑɹdz, ðˌɛn ðə mˈæn hɪmsˈɛlf.",
+                ),
+                ("Take your squad in and end his show.", "tˈAk jʊɹ skwˈɑd ˈɪn ænd ˈɛnd hɪz ʃˈO."),
+            ]
+        ],
+    },
+    "krigare": {
+        "attack-krigare": [
+            [
+                ("Their walls are thin and their guards are soft.", "ðɛː wˈɔːlz ɑː θˈɪn, and ðɛː ɡˈɑːdz ɑː sˈɒft."),
+                ("Tear them open and take this ground!", "tˈɛː ðˌɛm ˈQpᵊn, and tˈAk ðɪs ɡɹˈWnd!"),
+            ]
+        ],
+        "neutral-krigare": [
+            [
+                ("Sellswords squat on our hunting ground.", "sˈɛlsˌɔːdz skwˈɒt ɒn ˈWə hˈʌntɪŋ ɡɹˈWnd."),
+                ("Break them, and leave none to be paid.", "bɹˈAk ðˈɛm, and lˈiːv nˈʌn tə biː pˈAd!"),
+            ]
+        ],
+        "counter-krigare": [
+            [
+                ("They dare come back for what we took.", "ðA dˈɛː kˈʌm bˈak fɔː wˌɒt wiː tˈʊk."),
+                ("Let them come, and bury them here!", "lˈɛt ðˌɛm kˈʌm, and bˈɛɹi ðˌɛm hˈɪə!"),
+            ]
+        ],
+        "raid-krigare": [
+            [
+                (
+                    "Xenos pour out of the rift, and they smell meat.",
+                    "zˈiːnQz pˈɔːɹ ˈWt ɒv ðə ɹˈɪft, and ðA smˈɛl mˈiːt.",
+                ),
+                ("Show them who does the eating!", "ʃˈQ ðˌɛm hˈuː dˈʌz ði ˈiːtɪŋ!"),
+            ]
+        ],
+        "uprising-krigare": [
+            [
+                (
+                    "The prey has picked up stones against the hunter.",
+                    "ðə pɹˈA haz pˈɪkt ˈʌp stˈQnz, əɡˈɛnst ðə hˈʌntə.",
+                ),
+                ("Crush them, chief!", "kɹˈʌʃ ðˈɛm, ʧˈiːf!"),
+            ]
+        ],
+        "assassination-krigare": [
+            [
+                ("I smell gold on their officer.", "ˈI smˈɛl ɡˈQld ɒn ðɛːɹ ˈɒfɪsə."),
+                ("Rip through his guards and bring him down.", "ɹˈɪp θɹˈuː hɪz ɡˈɑːdz, and bɹˈɪŋ hɪm dˈWn!"),
+                ("Then do it again.", "ðˈɛn dˈuː ɪt əɡˈɛn!"),
+            ]
+        ],
+        "escort-krigare": [
+            [
+                ("Rebels hold the road to their base.", "ɹˈɛbᵊlz hˈQld ðə ɹˈQd tə ðɛː bˈAs."),
+                (
+                    "Stay close to our man, he stops without you, and kill all that moves.",
+                    "stˈA klˈQs tʊ ˈWə mˈan, hiː stˈɒps wɪðˈWt juː, and kˈɪl ˈɔːl ðˌat mˈuːvz!",
+                ),
+            ]
+        ],
+        "zone-krigare": [
+            [
+                ("One patch of ground, and two packs want it.", "wˈʌn pˈaʧ ɒv ɡɹˈWnd, and tˈuː pˈaks wˈɒnt ɪt."),
+                ("Sink your claws in, and throw them all out!", "sˈɪŋk jɔː klˈɔːz ˈɪn, and θɹˈQ ðˌɛm ˈɔːl ˈWt!"),
+            ]
+        ],
+        "offensive-krigare": [
+            [
+                ("A war band hunts as one.", "ə wˈɔː bˈand, hˈʌnts ˈaz wˈʌn."),
+                (
+                    "Pick your squads, drive them onto the points, and take the kill in your own hands when the prey is close.",
+                    "pˈɪk jɔː skwˈɒdz, dɹˈIv ðˈɛm, ˈɒntə ðə pˈYnts, and tˈAk ðə kˈɪl ɪn jɔːɹ ˈQn hˈandz, wˌɛn ðə pɹˈA, ɪz klˈQs.",
+                ),
+            ]
+        ],
+        "streak-two-krigare": [
+            [
+                ("Two wins, still warm.", "tˈuː wˈɪnz, stˈɪl wˈɔːm."),
+                ("One more, and they will run from our scent.", "wˈʌn mˈɔː, and ðA wɪl ɹˈʌn fɹɒm ˈWə sˈɛnt!"),
+            ]
+        ],
+        "streak-three-krigare": [
+            [
+                ("Three in a row!", "θɹˈiː ɪn ə ɹˈQ!"),
+                (
+                    "The band howls your name, and the XP runs like blood.",
+                    "ðə bˈand hˈWlz jɔː nˈAm, and ði ˌɛkspˈiː ɹˈʌnz lˌIk blˈʌd!",
+                ),
+            ]
+        ],
+        "streak-five-krigare": [
+            [
+                ("Five wins, five skulls on the wall.", "fˈIv wˈɪnz, fˈIv skˈʌlz ɒn ðə wˈɔːl."),
+                (
+                    "Stay hungry, chief: a full hunter is a dead one.",
+                    "stˈA hˈʌŋɡɹi, ʧˈiːf: ə fˈʊl hˈʌntəɹ ɪz ə dˈɛd wˌʌn!",
+                ),
+            ]
+        ],
+        "streak-broke-krigare": [
+            [
+                ("They made us bleed.", "ðA mˈAd ˌʌs blˈiːd."),
+                ("Good.", "ɡˈʊd."),
+                ("Now make them pay for every drop!", "nˈW mˈAk ðˌɛm pˈA fɔːɹ ˈɛvɹi dɹˈɒp!"),
+            ]
+        ],
+        "palace-krigare": [
+            [
+                ("The last trophy sits on that throne.", "ðə lˈɑːst tɹˈQfi sˈɪts ɒn ðˌat θɹˈQn."),
+                ("His guards first, then him.", "hɪz ɡˈɑːdz fˈɜːst, ðˈɛn, hˈɪm."),
+                ("Hunt well, chief.", "hˈʌnt, wˈɛl, ʧˈiːf."),
+            ]
+        ],
+    },
 }
 # Each advisor: Kokoro's voices and their share, the tempo heard, and
 #   deep     pitch and formants, times this (a bigger throat)
@@ -216,24 +408,10 @@ def read(kokoro, v, paragraphs):
     return settle(room(a, rng, v["room"]) if v["room"] else a), cues
 
 
-def lines_of(faction):
-    """The faction's lines by name: the shared ones in its own sounds, then its own."""
-    lines = {}
-    for name, [phrases] in BRIEFINGS.items():
-        if name == "laugh" or name.endswith(tuple(f"-{f}" for f in ("terran", "hyoko", "krigare") if f != faction)):
-            continue
-        own = name.endswith(f"-{faction}")
-        if faction == "terran" and not own:
-            phrases = [(text, p) for (text, _), p in zip(phrases, AMERICAN[name], strict=True)]
-        if faction == "krigare":
-            phrases = [(text, re.sub("|".join(CLEAR), lambda m: CLEAR[m[0]], p)) for text, p in phrases]
-        lines[name if own else f"{name}-{faction}"] = [phrases]
-    return lines
-
-
 if __name__ == "__main__":
-    faction = sys.argv[1]
-    assert [narrator.words(line) for line in BRIEFINGS.values()] == narrator.briefings_written(), "the words differ from the game's"
-    kokoro = narrator.load(sys.argv[2] if len(sys.argv) > 2 else ".")
-    copies = sys.argv[3] if len(sys.argv) > 3 else None
-    narrator.record("advisors.py", faction, lines_of(faction), lambda line: read(kokoro, VOICES[faction], line), copies)
+    args = narrator.arguments(WORDS)
+    lines = WORDS[args.kind]
+    narrator.check(lines, narrator.briefings_written(args.kind))
+    kokoro = narrator.load(args.models)
+    voice = VOICES[args.kind]
+    narrator.record("advisors.py", args.kind, lines, lambda line: read(kokoro, voice, line), args.copies, args.only)

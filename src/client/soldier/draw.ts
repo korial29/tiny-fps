@@ -24,7 +24,7 @@ import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import { pouch } from './pouch';
-import { JOINT as J, axis, mul, turn } from '../rig';
+import { JOINT as J, axis, mul, slerp, turn } from '../rig';
 import type { Quat } from '../rig';
 import { REGION, beardOf, eyesOf, hairOf, palette, tressOf } from '../skin/head';
 import { beast, body, capOf, cut, skin, trunk } from '../skin/pose';
@@ -200,8 +200,8 @@ export const soldier = (
   // climb, focus aiming, a grin; the eyes on his aim from where the head points.
   // The head on the runner he looks at, as far as it turns; the eyes on him, or on the aim.
   const [hx, hy, hz] = s.pos[J.HEAD];
-  const to =
-    r.watch && turn(inv(s.rot[J.HEAD]), [r.watch[0] - hx, r.watch[1] - hy, r.watch[2] - hz]);
+  const seen = r.viewer ?? r.watch;
+  const to = seen && turn(inv(s.rot[J.HEAD]), [seen[0] - hx, seen[1] - hy, seen[2] - hz]);
   const want = to
     ? [Math.atan2(to[0], -to[2]), Math.atan2(to[1], Math.hypot(to[0], to[2]))].map((a, i) =>
         Math.min(Math.max(a, -WATCH.turn[i]), WATCH.turn[i]),
@@ -214,10 +214,14 @@ export const soldier = (
       s.rot[J.HEAD],
       mul(axis([0, 1, 0], -r.gaze[0]), axis([1, 0, 0], r.gaze[1])),
     );
+    if (r.viewer) {
+      // The bare neck takes half of the turn from the chest.
+      s.rot[J.NECK] = slerp(s.rot[J.CHEST], s.rot[J.HEAD], 0.5);
+    }
   }
   const look = turn(
     inv(s.rot[J.HEAD]),
-    r.watch ? [r.watch[0] - hx, r.watch[1] - hy, r.watch[2] - hz] : basis(p.yaw, p.pitch)[2],
+    seen ? [seen[0] - hx, seen[1] - hy, seen[2] - hz] : basis(p.yaw, p.pitch)[2],
   );
   r.face.update(r.dt, {
     down: p.down > 0,
@@ -394,8 +398,10 @@ export const soldier = (
       // on each: the gait, the blade's cuts and the falls move him as they move the marine.
       const detail = Math.min(lod, 1) as HunterLod;
       const joints = kit.hunter.hunterPose(s.pos, s.rot, [p.x, p.y, p.z], yaw, hunterAt);
+      // The conquest's character picture alone shows him without his helmet (Look.bare).
+      const bare = !!picked?.bare;
       // A zombie's talons on his own hands (hunter(), body/glove.ts 'hide-talon').
-      const rig = hunterPieces(detail, kindOf(p.id) === KIND.ZOMBIE, cover);
+      const rig = hunterPieces(detail, kindOf(p.id) === KIND.ZOMBIE, cover, bare);
       r.gilt ??= [];
       /** His pieces and bands on the joints that `has` takes, in the pose `at`. */
       const put = (at: Pick<typeof s, 'pos' | 'rot'>, has: (joint: number) => boolean) => {
@@ -427,7 +433,7 @@ export const soldier = (
           if (piece.cannon) {
             const [hinge, q] = cannonOf(at.pos[J.CHEST], at.rot[J.CHEST], p, r.cannon);
             rigid(
-              hunterKey(detail, piece, cover),
+              hunterKey(detail, piece, cover, bare),
               hinge,
               q,
               (o, position, rotation) => placeHunterPart(o, piece.vertices, position, rotation),
@@ -453,7 +459,7 @@ export const soldier = (
             continue;
           }
           rigid(
-            hunterKey(detail, piece, cover),
+            hunterKey(detail, piece, cover, bare),
             on,
             q,
             (o, position, rotation) => placeHunterPart(o, piece.vertices, position, rotation),

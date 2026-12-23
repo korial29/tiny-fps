@@ -42,7 +42,8 @@ export function cuffs(m: Model) {
         for (const v of [face[0], face[j - 1], face[j]]) {
           const n = unit([v[3], v[4], v[5]]);
           const dorsal = Math.max(0, side * n[0]) ** 4;
-          const offset = 0.0025 + (side > 0 ? 0.014 + WRIST_LIFT : 0.014) * dorsal;
+          // Clear of the hide's spots, which are flat.
+          const offset = 0.0065 + (side > 0 ? 0.014 + WRIST_LIFT : 0.014) * dorsal;
           m.out.push(
             v[0] + n[0] * offset,
             v[1] + n[1] * offset,

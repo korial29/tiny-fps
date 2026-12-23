@@ -1,23 +1,7 @@
 import { STRIDE, unit } from '../../mesh';
-import { stature } from '../constants';
+import { HEAD_RISE, stature } from '../constants';
 import { bell } from '../marine';
-
-// Lift the knee and pelvis from a planted foot; ease the rise out under the ribs.
-// The derivative of the same curve transforms the normals of the fitted kit.
-function legRise(y: number): [number, number] {
-  if (y <= 0.085 || y >= 1.4) {
-    return [0, 0];
-  }
-  if (y < 0.94) {
-    const t = (y - 0.085) / 0.855;
-    return [0.08 * t, 0.08 / 0.855];
-  }
-  if (y <= 1.04) {
-    return [0.08, 0];
-  }
-  const t = (y - 1.04) / 0.36;
-  return [0.08 * (1 - t * t * (3 - 2 * t)), (-0.08 * 6 * t * (1 - t)) / 0.36];
-}
+import { legRise, trunkShare } from './rise';
 
 export function fit(parts: Record<string, number[]>, bootCentres: Record<number, number>) {
   for (const [name, mesh] of Object.entries(parts)) {
@@ -29,7 +13,9 @@ export function fit(parts: Record<string, number[]>, bootCentres: Record<number,
       name.startsWith('Swept temple rail');
     // The talons are the hands', whose skin they come out of.
     const anatomy = name === 'Marine anatomy' || name.startsWith('Talon');
-    const trunkFit = anatomy || name === 'Rib guard';
+    // The bracers are cut from the forearms' skin (cuffs()), so they go where it goes.
+    const trunkFit =
+      anatomy || name === 'Rib guard' || name === 'Blade cuff' || name === 'Left bracer';
     const legKit =
       /^(Thigh net|Leg straps|Shin plates|Shin seams|Ankle cuff|Patella|Boot lames|Boot side) /.test(
         name,
@@ -44,7 +30,7 @@ export function fit(parts: Record<string, number[]>, bootCentres: Record<number,
         const x = mesh[i],
           y = mesh[i + 1];
         // The relaxed arms hang alongside the trunk at the height of the belt.
-        const t = trunkFit ? Math.min(1, Math.max(0, (0.31 - Math.abs(x)) / 0.055)) : 1;
+        const t = trunkFit ? trunkShare(x) : 1;
         if (t > 0 && y > 0.085 && y < 1.4) {
           const [rise, slope] = legRise(y);
           const weight = t * t * (3 - 2 * t);
@@ -82,7 +68,7 @@ export function fit(parts: Record<string, number[]>, bootCentres: Record<number,
       }
       if (head) {
         // Seat the mask over the neck, keeping the shell, optics and dreadlocks together.
-        mesh[i + 1] += (stature - 1) * 1.55 - 0.065;
+        mesh[i + 1] += HEAD_RISE;
       } else {
         mesh[i] *= stature * 0.9;
         mesh[i + 1] *= stature;

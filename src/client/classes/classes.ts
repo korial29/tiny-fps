@@ -31,15 +31,7 @@ import { dress, dressedOf, mask } from '../ninja/mask';
 import { pads } from '../ninja/pads';
 import { blades, drape } from '../ninja/sash';
 import { tekko } from '../ninja/tekko';
-import {
-  blendHunter,
-  folded,
-  handsFree,
-  hunterPose,
-  hunterRig,
-  stripSwing,
-  unfold,
-} from '../hunter/animation';
+import { blendHunter, folded, handsFree, hunterPose, hunterRig, unfold } from '../hunter/animation';
 import { inv } from '../body/constants';
 import { hinged } from '../body/wield';
 import { MARGIN, RADII } from '../ragdoll/footing';
@@ -47,7 +39,11 @@ import { wristComputer } from '../hunter/computer';
 import { discOpen, discReach, discVertices, drawDisc } from '../hunter/disc';
 import { drawHarpoon, harpoonFeed, hunterHarpoon } from '../hunter/harpoon/draw';
 import { stubs } from '../hunter/marine';
+import { stripSwing } from '../hunter/strip';
 import { hunter } from '../hunter/model';
+import { bareHead } from '../hunter/model/bare';
+import { bust } from '../hunter/model/bust';
+import { neckShare } from '../hunter/model/neck';
 import { settle, supple, swing } from '../hunter/motion';
 import {
   repeaterAll,
@@ -215,6 +211,10 @@ export const classes = {
     trailing,
   },
   hunter: {
+    // His own head, for the conquest's character picture.
+    bareHead,
+    bust,
+    neckShare,
     discOpen,
     discReach,
     discVertices,

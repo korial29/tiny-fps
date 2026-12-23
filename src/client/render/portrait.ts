@@ -1,12 +1,12 @@
 import { FOV_DEG } from './constants';
 import { MODE } from '../../shared/types';
 import { ROLE } from '../../shared/kit';
-import type { Choice, PlayerState } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
 import type { Effects } from '../play/effects';
 import type { Vec3 } from '../mesh';
 import { GRIN } from '../soldier/data/runner';
 import { HUNTER_GEAR } from '../soldier/data/hunter';
-import type { Runner } from '../soldier/types';
+import type { Look, Runner } from '../soldier/types';
 import type { Offscreen } from './targets';
 import type { Session } from './state';
 import { HUNTER_FRAME, PICTURE_MIN, PORTRAIT } from './shots';
@@ -39,7 +39,7 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
     p: PlayerState,
     build: number,
     color: string,
-    look?: Choice,
+    look?: Look,
     inputShot: Shot = PORTRAIT,
   ) => {
     const card = into.getContext('2d');
@@ -47,7 +47,7 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
       return false;
     }
     if (look?.role === ROLE.HUNTER) {
-      arms.warmHunterPicture();
+      arms.warmHunterPicture(look);
     }
     const shot = look?.role === ROLE.HUNTER ? { ...inputShot, ...HUNTER_FRAME } : inputShot;
     // A runner of his own, with the player's id (his face and hair), standing still far above the map.
@@ -107,6 +107,11 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
       shot.y + shot.eye,
       model.z - Math.cos(a) * d - Math.sin(a) * shot.side,
     ];
+    if (look?.bare) {
+      // His face to the viewer (the user, 2026-12-23), already turned on the first picture.
+      r.viewer = eye;
+      r.dt = again ? r.dt : 0.6;
+    }
     const lens = { fov: shot.fov - FOV_DEG, roll: 0, lines: 0 } as Effects;
     // A picture, not the view: never through the xeno's eyes.
     const shoot = () => {

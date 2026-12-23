@@ -3,15 +3,17 @@ import type { Vec3 } from '../mesh';
 import { guides } from '../../shared/gun/aim';
 import type { PlayerState } from '../../shared/types';
 
-import { JOINT as J, JOINTS, PARENT, axis, mul, rest, solve, turn } from '../rig';
+import { JOINT as J, JOINTS, PARENT, axis, rest, solve, turn } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
-import type { Quat } from '../rig';
 import { CANNON_HINGE, CANNON_SWING, STRIP, stature } from './constants';
 import { PAINTED, runTo } from './paint';
 import type { Run } from './paint';
 import { HUNTER_REST } from './rest';
-import { STRIP_CLEAR, STRIP_STEP, STRIP_MOST } from './data/animation';
+import { hingeOf } from './strip';
+import type { HunterStrip } from './strip';
+import { PIT_BEND } from './data/animation';
+import { ease as fade } from '../shape/ease';
 import { kit } from '../classes/kit';
 
 /** The shoulder cannon's fold `k`, moved toward out (`out`) or stowed by `dt` seconds. */
@@ -58,7 +60,7 @@ export const LEGS = [
   [J.THIGH_R, J.SHIN_R, J.FOOT_R, J.TOE_R],
 ];
 export const HEAD_PARTS =
-  /^(Mask lining|Dreads|Cranial shell|Visor grille|Mandible shell|Swept temple rail|Temple optics|Rangefinder)/;
+  /^(Bare |Mask lining|Dreads|Cranial shell|Visor grille|Mandible shell|Swept temple rail|Temple optics|Rangefinder)/;
 export const TRUNK_PARTS = new Set([
   'Harpoon harness',
   'Laser saddle',
@@ -68,6 +70,7 @@ export const TRUNK_PARTS = new Set([
   'Harpoon',
   'Rib guard',
   'Necklace',
+  'Nape cord',
 ]);
 // The skin leaves the collarbones out, the chest carrying the shoulder (BENDS), and the neck and
 // head: the neck's stump stays on the chest inside the mask's lining, which turns over it.
@@ -109,7 +112,8 @@ export const followed = (name: string, [x, y]: Vec3): number[] => {
     return name.startsWith('Patella') ? [bones[1]] : bones;
   }
   // The arms hang against the flanks: the trunk's skin is never theirs.
-  return Math.abs(x) < 0.25 && y < 1.5 ? TRUNK : ALL;
+  // Beside the ribs the flank is narrower, and the biceps' inside comes nearer.
+  return Math.abs(x) < (y > PIT_BEND.ribs ? PIT_BEND.flank : 0.25) && y < 1.5 ? TRUNK : ALL;
 };
 
 /** A rigid Hunter piece: the vertices that follow `joint`, in that joint's rest frame. */
@@ -135,95 +139,6 @@ export interface HunterPiece {
   stub?: number[];
   vertices: number[];
 }
-
-/**
- * A strip under the belt, hung on a hinge at the middle of its top edge: its number, the hinge
- * from the pelvis at rest, the hinge's axis (about which a positive turn swings the strip out of
- * the body) and where its foot hangs from the hinge.
- */
-export interface HunterStrip {
-  i: number;
-  at: Vec3;
-  axis: Vec3;
-  end: Vec3;
-}
-/**
- * The hinge of the strip `i` whose vertices are `v`, in model space: over the strip's middle, at
- * its top, the strip's line straight down from it to its foot.
- */
-export const hingeOf = (i: number, v: number[]): HunterStrip => {
-  let [x, z, top, foot] = [0, 0, -Infinity, Infinity];
-  for (let k = 0; k < v.length; k += STRIDE) {
-    x += (v[k] * STRIDE) / v.length;
-    z += (v[k + 2] * STRIDE) / v.length;
-    top = Math.max(top, v[k + 1]);
-    foot = Math.min(foot, v[k + 1]);
-  }
-  // Out of the body: level, away from its axis. A turn about the hinge's axis, level and square
-  // to it, swings the strip's foot that way.
-  const [ox, , oz] = unit([x, 0, z]);
-  return {
-    i,
-    at: sub([x, top, z], HUNTER_REST[J.PELVIS]),
-    axis: [-oz, 0, ox],
-    end: [0, foot - top, 0],
-  };
-};
-/**
- * Where a strip under the belt hangs on a posed Hunter (the user, 2026-11-25: strips that follow
- * the thighs): its hinge and its turn, the pelvis at `pelvis` turned by `q` and his joints at
- * `joints` (hunterPose()). It hangs as it is modelled unless a thigh comes within STRIP_CLEAR of
- * its line: then it swings out about its hinge, by the least turn that clears both thighs. One
- * turn a strip, its vertices placed as a rigid piece's are: none is worked out here.
- */
-export const stripSwing = (
-  strip: HunterStrip,
-  pelvis: Vec3,
-  q: Quat,
-  joints: Vec3[],
-): [Vec3, Quat] => {
-  const hinge = add(pelvis, turn(q, strip.at));
-  /** Whether the strip swung out by `phi` is clear of both thighs. */
-  const clear = (phi: number) => {
-    const d = turn(q, turn(axis(strip.axis, phi), strip.end));
-    for (const f of [0.4, 0.7, 1]) {
-      for (const hip of [J.THIGH_L, J.THIGH_R]) {
-        const [a, b] = [joints[hip], joints[hip + 1]];
-        const [bx, by, bz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-        const [px, py, pz] = [
-          hinge[0] + d[0] * f - a[0],
-          hinge[1] + d[1] * f - a[1],
-          hinge[2] + d[2] * f - a[2],
-        ];
-        const t = Math.min(
-          1,
-          Math.max(0, (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz)),
-        );
-        if (Math.hypot(px - bx * t, py - by * t, pz - bz * t) < STRIP_CLEAR) {
-          return false;
-        }
-      }
-    }
-    return true;
-  };
-  let [lo, hi] = [0, 0];
-  if (!clear(0)) {
-    hi = STRIP_STEP;
-    while (hi < STRIP_MOST && !clear(hi)) {
-      hi += STRIP_STEP;
-    }
-    lo = hi - STRIP_STEP;
-    for (let n = 0; n < 3; n++) {
-      const mid = (lo + hi) / 2;
-      if (clear(mid)) {
-        hi = mid;
-      } else {
-        lo = mid;
-      }
-    }
-  }
-  return [hinge, mul(q, axis(strip.axis, hi))];
-};
 
 /**
  * The triangles around a bending joint, blended between the parent bone `a` and the child `b`
@@ -285,6 +200,12 @@ export const shareOf = (p: Vec3, k: number) => {
   if (p[1] < armpit && Math.abs(p[0]) > 0.25) {
     return 1;
   }
+  // The arm's inside, clear of the flank, goes over to the arm by degrees down from the armpit.
+  const inside =
+    armpit > 0
+      ? fade((Math.abs(p[0]) - PIT_BEND.x) / PIT_BEND.wide) *
+        fade((PIT_BEND.y - p[1]) / PIT_BEND.high)
+      : 0;
   const [from, to] = child ? [b, PARENT.indexOf(b)] : [a, b];
   const u = unit(sub(HUNTER_REST[to], HUNTER_REST[from]));
   const d = sub(p, HUNTER_REST[b]);
@@ -292,18 +213,38 @@ export const shareOf = (p: Vec3, k: number) => {
     1,
     Math.max(0, (d[0] * u[0] + d[1] * u[1] + d[2] * u[2] - centre + half) / (2 * half)),
   );
-  return t * t * (3 - 2 * t);
+  return Math.max(inside, t * t * (3 - 2 * t));
 };
 
 /** Whether a part's skin bends at its joints: the anatomy and the soft leg kit, not the knee cap. */
 export const BENDY =
-  /^(Marine anatomy|Right arm|Chest net|Arm net|Yoke|Shoulder plates|Thigh net|Leg straps|Shin plates|Shin seams|Ankle cuff|Boot lames|Boot side)/;
+  /^(Marine anatomy|Right arm|Spots|Chest net|Arm net|Yoke|Shoulder plates|Thigh net|Leg straps|Shin plates|Shin seams|Ankle cuff|Boot lames|Boot side)/;
 /**
  * His armour and helmet (the user, 2026-12-19: a champion's "pièces d'armure et casque" alone in
  * gold): the plates, the bracers, the mask; his suit, skin, nets, belt, boots and weapons are not.
  */
 export const GILT =
   /^(Rib guard|Shoulder plates|Shin plates|Shin seams|Patella|Blade cuff|Left bracer|Cranial shell|Visor grille|Mandible shell|Swept temple rail|Temple optics|Rangefinder)/;
+/** The rigs without the helmet come after all the others in `rigs`: 6 a set of pieces, 16 sets. */
+const BARE_RIGS = 6 * 17;
+/**
+ * His parts at `lod` with his bare head (model/bare.ts) for the helmet, its lining and the
+ * dreadlocks, which it roots in his skull, and the bust under his neck (model/bust.ts).
+ */
+export const unmasked = (lod: 0 | 1 | 2, talon = false): Record<string, number[]> => {
+  const parts = kit.hunter.hunter(lod, talon);
+  const head = kit.hunter.bareHead(lod);
+  return {
+    ...Object.fromEntries(Object.entries(parts).filter(([name]) => !HEAD_PARTS.test(name))),
+    ...kit.hunter.bust(parts, head['Bare neck'], lod),
+    ...head,
+  };
+};
+/** The bare neck's two bands (HunterBand), so it twists from the chest to the head without a seam. */
+const NECK_BONES = [
+  [J.CHEST, J.NECK],
+  [J.NECK, J.HEAD],
+];
 /** The rigs by level of detail, his zombie's three levels on. */
 export const rigs: Partial<Record<number, HunterRig>> = {};
 
@@ -319,19 +260,24 @@ export const hunterRig = (
   talon = false,
   /** The armour pieces `skip` leaves him (COVER, armor/rank/): another rig per set, all by default. */
   cover = 15,
+  /** Without his helmet: his own head in its place (model/face.ts), another rig again. */
+  bare = false,
 ): HunterRig => {
-  const at = lod + 3 * +talon + (cover == 15 ? 0 : 6 * (cover + 1));
+  const at = lod + 3 * +talon + (cover == 15 ? 0 : 6 * (cover + 1)) + (bare ? BARE_RIGS : 0);
   if (rigs[at]) {
     return rigs[at]!;
   }
   const pieces = new Map<number, HunterPiece>();
+  const nape = NECK_BONES.map(() => ({ vertices: [] as number[], w: [] as number[] }));
   // Two bands a bend, the suit's and the armour's (GILT): the same triangles, gilt apart.
   const bands = [...BENDS, ...BENDS].map(() => ({
     vertices: [] as number[],
     w: [] as number[],
     painted: undefined as Run | undefined,
   }));
-  for (const [name, v] of Object.entries(kit.hunter.hunter(lod, talon))) {
+  for (const [name, v] of Object.entries(
+    bare ? unmasked(lod, talon) : kit.hunter.hunter(lod, talon),
+  )) {
     if (skip(name)) {
       continue;
     }
@@ -342,12 +288,22 @@ export const hunterRig = (
     // Far, the strips are one with the belt, rigid on the pelvis.
     const strip =
       lod > 0 && name.startsWith(STRIP) ? hingeOf(+name.slice(STRIP.length), v) : undefined;
+    if (name === 'Bare neck') {
+      for (let i = 0; i < v.length; i += 3 * STRIDE) {
+        // The lower band up to the row where the upper starts (NECK_TURN).
+        const ys = [1, 1 + STRIDE, 1 + 2 * STRIDE].map(k => v[i + k]);
+        const k = +(kit.hunter.neckShare((ys[0] + ys[1] + ys[2]) / 3, 0) === 1);
+        nape[k].vertices.push(...v.slice(i, i + 3 * STRIDE));
+        nape[k].w.push(...ys.map(y => kit.hunter.neckShare(y, k)));
+      }
+      continue;
+    }
     for (let i = 0; i < v.length; i += 3 * STRIDE) {
       const corners = [0, 1, 2].map(
         k => [v[i + k * STRIDE], v[i + k * STRIDE + 1], v[i + k * STRIDE + 2]] as Vec3,
       );
-      // A spot goes whole to one bone, by the corner its four triangles share: split between two,
-      // it would open as they part.
+      // A spot goes whole, by the corner its four triangles share: split, it would open as the
+      // bones part.
       const c: Vec3 =
         name === 'Spots'
           ? corners[0]
@@ -380,7 +336,7 @@ export const hunterRig = (
           ) {
             continue;
           }
-          const ws = corners.map(p => shareOf(p, e));
+          const ws = corners.map(p => shareOf(name === 'Spots' ? c : p, e));
           if (ws.some(w => w > 0 && w < 1) || ws.some(w => w != ws[0])) {
             band = e;
           } else {
@@ -396,7 +352,8 @@ export const hunterRig = (
           }
           for (let n = 0; n < 3; n++) {
             bands[band].vertices.push(...v.slice(i + n * STRIDE, i + (n + 1) * STRIDE));
-            bands[band].w.push(shareOf(corners[n], e));
+            // A spot turns whole, by the share of the skin it lies on.
+            bands[band].w.push(shareOf(name === 'Spots' ? c : corners[n], e));
           }
           continue;
         }
@@ -469,6 +426,15 @@ export const hunterRig = (
         painted: band.painted,
         ...(k >= BENDS.length && { gilt: true }),
       }))
+      .concat(
+        nape.map((band, k) => ({
+          a: NECK_BONES[k][0],
+          b: NECK_BONES[k][1],
+          vertices: Float32Array.from(band.vertices),
+          w: Float32Array.from(band.w),
+          painted: undefined,
+        })),
+      )
       .filter(band => band.w.length > 0),
   });
 };

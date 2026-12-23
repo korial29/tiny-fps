@@ -1,11 +1,17 @@
 // The hunter model's fixed cameras (see model.mjs): never moved to flatter a result.
 import { MODEL_DEFAULTS, modelCams, modelCrops, modelScenes } from './model.mjs';
 
+const VIEW = { eye: 1.2, at: 1.2, zoom: 0.8 };
+// His head close, level with it: his own face without the helmet, as the conquest's character
+// picture shows him (2026-12-23). A ref from before `bare` draws the helmet at the same rank.
+const HEAD = { away: 2.4, fov: 17, eye: 1.95, at: 1.95 };
+const BARE = { rank: 5, bare: true };
+
 export default {
   kind: 'model',
   page: { role: 'hunter', body: 0, set: { wield: 1 } },
   cams: {
-    ...modelCams({ eye: 1.2, at: 1.2, zoom: 0.8 }, { eye: 1.85, at: 1.72, fov: 26 }),
+    ...modelCams(VIEW, { eye: 1.85, at: 1.72, fov: 26 }),
     // His own eyes, a little lower than fpdown: where the forearm on the harpoon turned over at
     // each stride (issue #797).
     fplow: { fp: { pitch: -0.7, fov: 70 } },
@@ -14,6 +20,22 @@ export default {
     // Head to boots and the raised fist over him, seated (pin seated): the Krigare chief on the
     // throne of the conquest's victory (scripts/art/conquest/victory_krigare.py, 2026-12-20).
     throne: { orbit: { away: 8, fov: 22, deg: 0, eye: 1.4, at: 1.25 } },
+    // Without the helmet: the head from ahead, in three quarters, from his left and from behind, then
+    // front, side and threeq's frames and the conquest's character picture.
+    bare: { orbit: { ...HEAD, deg: 0 }, ...BARE },
+    bareq: { orbit: { ...HEAD, deg: 38 }, ...BARE },
+    bareside: { orbit: { ...HEAD, deg: 90 }, ...BARE },
+    bareback: { orbit: { ...HEAD, deg: 160 }, ...BARE },
+    // The same frames with the helmet on, to lay one over the other (--overlay).
+    helm: { orbit: { ...HEAD, deg: 0 }, rank: BARE.rank },
+    helmside: { orbit: { ...HEAD, deg: 90 }, rank: BARE.rank },
+    // Down on the scalp, from behind on his left and over the brow.
+    baretop: { orbit: { ...HEAD, deg: 150, eye: 3.7 }, ...BARE },
+    barebrow: { orbit: { ...HEAD, deg: 20, eye: 3.4 }, ...BARE },
+    barefront: { orbit: { away: 7, fov: 15.5, deg: 0, ...VIEW }, ...BARE },
+    bareleft: { orbit: { away: 7, fov: 15.5, deg: 90, ...VIEW }, ...BARE },
+    barethreeq: { orbit: { away: 4, fov: 30, deg: 55, eye: 1.3, at: 1.1 }, ...BARE },
+    baremenu: { portrait: true, ...BARE },
   },
   // No overhead scene: his camera is framed on a standing hunter (eye 1.2 m), so a ledge hang's raised
   // arms leave the frame (rendered 2026-12-11: elbows bent beside the head).

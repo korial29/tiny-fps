@@ -3,7 +3,8 @@ import { HARPOON_GONE, HARPOON_RACK } from './harpoon/constants';
 import { HUNTER_REST } from './rest';
 import { drawHarpoon, harpoonFeed, hunterHarpoon } from './harpoon/draw';
 import { hunter } from './model';
-import { hunterPose, hunterRig, stripSwing, followed, BENDY } from './animation';
+import { hunterPose, hunterRig, followed, BENDY } from './animation';
+import { stripSwing } from './strip';
 import { JOINT, axis, mul, rest, solve, turn } from '../rig';
 import { GILT, SHINE, STRIDE, TWILL, WEAVE } from '../mesh';
 

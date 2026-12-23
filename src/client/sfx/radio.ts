@@ -33,3 +33,29 @@ export const banded = (ctx: BaseAudioContext, head: AudioNode): [WaveShaperNode,
   }
   return [shaper, end];
 };
+
+/**
+ * The squelch and the hiss of a radio line of `len` seconds: white `noise` through the same
+ * amplifier `shaper`, loud at the two ends. Returns when the voice starts, after the first burst.
+ */
+export const squelched = (
+  ctx: BaseAudioContext,
+  shaper: AudioNode,
+  noise: AudioBuffer,
+  len: number,
+): number => {
+  const [pre, post, loud, low] = SQUELCH;
+  const t = ctx.currentTime;
+  const n = ctx.createBufferSource();
+  n.buffer = noise;
+  n.loop = true;
+  const g = ctx.createGain();
+  g.gain.value = loud;
+  g.connect(shaper);
+  g.gain.setValueAtTime(low, t + pre);
+  g.gain.setValueAtTime(loud, t + pre + len);
+  n.connect(g);
+  n.start(t);
+  n.stop(t + pre + len + post);
+  return t + pre;
+};

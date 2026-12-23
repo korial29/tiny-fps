@@ -1,19 +1,23 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FRAG } from '../../shared/protocol/text';
 import type { Vec3 } from '../mesh';
+import type { Audio } from '../sfx/audio';
 import { SOUND } from '../sfx/sounds';
 import { secondsOf } from '../sfx/render';
 import {
-  HUNTER_CALLS,
+  CALL,
   TAUNT_DELAY,
   TAUNT_GAP,
   TAUNT_LATE,
   createTaunts,
   mimicSeconds,
+  paceOf,
   speakerOf,
   tauntOf,
 } from './taunt';
 import { CAST, KIND, LINES, NINJA, VOICES } from '../voice/cast';
+import { HUNTER } from '../voice/hunter';
+import { HUNTER_DB, HUNTER_SPRITE } from '../voice/hunter-play';
 
 /** The kind of line a clip is, and whose voice says it. */
 const kindOf = (clip: number) =>
@@ -150,34 +154,87 @@ describe('createTaunts', () => {
     expect(said).toEqual([{ by: 5, s: expect.closeTo(secondsOf(SOUND.ROAR), 0) }]);
   });
 
-  it('has a Hunter who fragged the own player mimic his voice over the radio, then his own calls', () => {
-    const speak = vi.fn((..._: [number, Vec3?, number?, number?, boolean?, boolean?]) => true);
-    const play = vi.fn();
-    // Hunter 5 is an enemy; player 7 is a xeno, with no voice to mimic.
-    const taunts = createTaunts(
-      { speak, play },
-      id => speakerOf(id),
-      id => +(id == 5),
-      id => id == 7,
-      id => id == 5,
-    );
-    // His 5th frag (HUNTER_CALLS[0], a mimicry): the own player's voice, deep, over the radio.
-    taunts.frag(frag(5, ME, 5), ME, 10);
-    const said = taunts.frame(20, () => undefined);
-    const clip = tauntOf(speakerOf(ME), FRAG.GUN, 5);
-    expect(speak.mock.calls).toEqual([[clip, undefined, -3.1, expect.any(Number), true, true]]);
-    expect(said).toEqual([{ by: 5, s: mimicSeconds(clip, speak.mock.calls[0][3]!) }]);
-    expect(play).not.toHaveBeenCalled();
-    // His next frag: his clicks, no words.
-    taunts.frag(frag(5, ME, 6), ME, 30);
-    taunts.frame(40, () => undefined);
-    expect(play.mock.calls[0][0]).toBe(HUNTER_CALLS[1]);
-    expect(play.mock.calls[0][0]).toBe(SOUND.HUNTER_CLICKS);
-    // A xeno has no voice to mimic: the next call in its place.
-    taunts.frag(frag(5, 7, 5), ME, 50);
-    taunts.frame(60, id => [id, 0, 0]);
-    expect(speak).toHaveBeenCalledTimes(1);
-    expect(play.mock.calls[1][0]).toBe(SOUND.HUNTER_CLICKS);
+  describe('of a Hunter', () => {
+    /** Hunter 5 is an enemy, as is Hunter 8; player 7 is a xeno, with no voice to mimic. */
+    const hunt = (heard = true) => {
+      const speak = vi.fn((..._: Parameters<Audio['speak']>) => heard);
+      const play = vi.fn((..._: Parameters<Audio['play']>) => undefined);
+      const line = vi.fn((..._: Parameters<Audio['line']>) => heard);
+      const taunts = createTaunts(
+        { speak, play, line },
+        id => speakerOf(id),
+        id => +[5, 8].includes(id),
+        id => id == 7,
+        id => [5, 8].includes(id),
+      );
+      let now = 0;
+      /** What is said of a frag, once it is due, and the radio's lines. */
+      const after = (by: number, who: number, n: number) => {
+        [speak, play, line].forEach(f => f.mockClear());
+        now += 10;
+        taunts.frag(frag(by, who, n), ME, now);
+        const said = taunts.frame(now + TAUNT_DELAY, id => [id, 0, 0]);
+        const call = line.mock.calls.length
+          ? CALL.LINE
+          : speak.mock.calls.length
+            ? CALL.MIMIC
+            : play.mock.calls[0]?.[0];
+        return { said, call, clip: line.mock.calls[0]?.[1] };
+      };
+      return { speak, play, line, after };
+    };
+
+    it('says a line, the mimicry, a line, the clicks, a line, the growl, then again', () => {
+      const { after } = hunt();
+      const turn = [CALL.LINE, CALL.MIMIC, CALL.LINE, SOUND.HUNTER_CLICKS, CALL.LINE];
+      const calls = Array.from({ length: 12 }, (_, i) => after(5, ME, i + 1).call);
+      expect(calls).toEqual([...turn, SOUND.HUNTER_GROWL, ...turn, SOUND.HUNTER_GROWL]);
+    });
+
+    it('says all of its lines in turn, none twice running, whoever of the Hunters speaks', () => {
+      const { after } = hunt();
+      const lines = Array.from({ length: 48 }, (_, i) =>
+        after(i % 3 ? 5 : 8, i % 4 ? ME : 7, i + 1),
+      )
+        .map(({ clip }) => clip)
+        .filter(clip => !!clip);
+      expect(lines.length).toBeGreaterThan(2 * HUNTER.length);
+      lines.forEach((clip, i) => expect(clip).toBe(HUNTER[i % HUNTER.length]));
+    });
+
+    it('gives the next call for a victim with no voice, and another line after it', () => {
+      for (const who of [7, 8]) {
+        const { after } = hunt();
+        const [first, instead, next] = [after(5, ME, 1), after(5, who, 2), after(5, ME, 3)];
+        expect([first.call, instead.call, next.call]).toEqual([CALL.LINE, CALL.LINE, CALL.LINE]);
+        expect(new Set([first.clip, instead.clip, next.clip]).size).toBe(3);
+      }
+    });
+
+    it('brings his line and his mimicry over the radio to the own player he fragged', () => {
+      const { after, line, speak } = hunt();
+      const { said, clip } = after(5, ME, 1);
+      expect(line.mock.calls).toEqual([
+        [HUNTER_SPRITE, HUNTER[0], undefined, -3.1 + HUNTER_DB.radio, paceOf(5), true],
+      ]);
+      expect(said).toEqual([{ by: 5, s: clip![1] / paceOf(5) }]);
+      const mimicry = after(5, ME, 2).said;
+      const id = tauntOf(speakerOf(ME), FRAG.GUN, 2);
+      expect(speak.mock.calls).toEqual([[id, undefined, -3.1, paceOf(5), true, true]]);
+      expect(mimicry).toEqual([{ by: 5, s: mimicSeconds(id, paceOf(5)) }]);
+    });
+
+    it('says his line from his mouth when he fragged someone else', () => {
+      const { after, line } = hunt();
+      expect(after(5, 2, 1).said).toEqual([]);
+      expect(line.mock.calls).toEqual([
+        [HUNTER_SPRITE, HUNTER[0], [5, 1.6, 0], HUNTER_DB.air, paceOf(5)],
+      ]);
+    });
+
+    it('shows no screen for a line that could not be said: the voices off, or not decoded', () => {
+      expect(hunt(false).after(5, ME, 1).said).toEqual([]);
+    });
   });
 
   it('says nothing of a player it does not draw', () => {

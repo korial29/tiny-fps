@@ -19,3 +19,26 @@ export const decode = async (
     }
   }
 };
+
+/** The lazy sprites of one context: each fetched and decoded once, on its first load. */
+export const createSprites = (ctx: BaseAudioContext) => {
+  const decoding = new Map<Sprite, Promise<AudioBuffer | undefined>>();
+  const decoded = new Map<Sprite, AudioBuffer>();
+  return {
+    load(sprite: Sprite) {
+      let d = decoding.get(sprite);
+      if (!d) {
+        d = decode(ctx, sprite).then(b => {
+          if (b) {
+            decoded.set(sprite, b);
+          }
+          return b;
+        });
+        decoding.set(sprite, d);
+      }
+      return d;
+    },
+    /** The sprite once decoded. */
+    get: (sprite: Sprite) => decoded.get(sprite),
+  };
+};

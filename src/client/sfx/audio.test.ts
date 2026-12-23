@@ -641,3 +641,33 @@ describe('speak', () => {
     expect(atob(await VOICED[0]()).slice(0, 4)).toBe('OggS');
   });
 });
+
+describe('line', () => {
+  const CLIP = [0.2, 1.5] as const;
+
+  it('says a clip of a sprite loaded ahead, once decoded and unlocked, at the voices\u2019 level', async () => {
+    install();
+    const sprite = [vi.fn(() => Promise.resolve(btoa('ok')))];
+    const a = createAudio(LAYERS, [], undefined, VOICED);
+    a.unlock();
+    expect(a.line(sprite, CLIP)).toBe(false);
+    a.load(sprite);
+    a.load(sprite);
+    await vi.waitFor(() => expect(a.line(sprite, CLIP, undefined, 4)).toBe(true));
+    expect(sprite[0]).toHaveBeenCalledTimes(1);
+    const src = fake().sources.at(-1)!;
+    expect(src.args!.slice(1)).toEqual([...CLIP]);
+    expect(src.to!.gain.value).toBeCloseTo(gain(LEVELS[0] + 4), 6);
+  });
+
+  it('fetches and says nothing with the voices off (TinyFpsOptions.voices false)', async () => {
+    install();
+    const sprite = [vi.fn(() => Promise.resolve(btoa('ok')))];
+    const a = createAudio(LAYERS, [], undefined, []);
+    a.unlock();
+    a.load(sprite);
+    await new Promise(r => setTimeout(r, 10));
+    expect(sprite[0]).not.toHaveBeenCalled();
+    expect(a.line(sprite, CLIP)).toBe(false);
+  });
+});

@@ -28,14 +28,6 @@ export const HUNTER: Voice[][] = [
     [1, 95, 1.7, 0.04, 0.18, 0.38, 0.18, 0.11, 0, 1, 0.5],
     [2, 520, -1.5, 0.03, 0.08, 0.28, 0.22, 0.18, 0, 1, 0.3, 0.12],
   ],
-  // HUNTER_TAUNT: three dry clicks, a bent metallic call, and a low answering pulse.
-  [
-    [0, 2200, 0, 0.001, 0, 0.014, 0, 0.4, 0, 1, 0.28],
-    [0, 3100, 0, 0.001, 0, 0.013, 0, 0.4, 0, 1, 0.24, 0.075],
-    [0, 1900, 0, 0.001, 0, 0.015, 0, 0.4, 0, 1, 0.28, 0.15],
-    [1, 190, 1.4, 0.025, 0.1, 0.25, 0.12, 0.16, 0, 1, 0.35, 0.17],
-    [2, 720, -0.8, 0.015, 0.05, 0.2, 0.2, 0.2, 0, 1, 0.3, 0.2],
-  ],
   // HUNTER_BLADE_DRAW, timed on the blades sliding out (BLADE_EXTEND, 0.3 s; the user,
   // 2026-11-24: a sound as they unfold, the first was too faint to be one): two ratchet teeth, a
   // loud rising scrape of steel on steel all the way out with a whine under it, then each blade's

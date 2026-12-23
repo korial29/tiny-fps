@@ -57,6 +57,8 @@ const fake = () => {
     loop: id => ({ set: (v, r) => void sets[id].push([v, r]) }),
     speak: () => false,
     radio: () => {},
+    load: () => {},
+    line: () => false,
     say: () => {},
     hush: () => {},
     mute: on => {

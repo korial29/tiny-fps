@@ -399,7 +399,10 @@ const LAZY = {
   // went to chunks of their own (37,462 B measured locally over 35,914 B, room left for CI's 300 B;
   // raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-22). Before 36,352 B.
   // 38,400 B: room for CI, which reads about 300 B above (37,883 B measured locally, 2026-12-23).
-  seraphfall: 38_400,
+  // 43,776 B: the factions' banners and statues at the camps, on shrines hung by chains
+  // (seraph/crest/; 43,240 B measured locally, room left for CI's 300 B; the user agreed to about
+  // 43,800 B, 2026-12-23). Before 38,400 B.
+  seraphfall: 43_776,
   // 30,464 B: Seraphfall's open tactics maps (client/seraph/open/), loaded on them alone (30,118 B
   // measured locally; the user, 2026-12-22).
   // 30,976 B: its drawing kit shared with the open Tranquility, in a chunk of its own (30,492 B

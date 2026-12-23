@@ -100,7 +100,9 @@ bot alone runs each route; a carrier comes home; a match of bots scores a captur
 Light falls gold from above; embers and a red glow rise from below; feathers drift down. Budget:
 at most 470 000 vertices for the map's own scenery (raised from 300 000 to 400 000 by the user,
 2026-12-01; 415 000 proposed with Hell, 2026-12-06; 470 000 agreed with the camps' ruins, 2026-12-15), match-frame JavaScript under 8 ms
-(docs/PERFORMANCE.md). The scenery is one lazy chunk with its own budget in `scripts/size.mjs`
+(docs/PERFORMANCE.md). With the camps' emblems the scenery is 469 890 vertices for Krigare and
+Terran; a pair with Hyōkō goes over the 470 000, 472 620 with Terran and 473 358 with Krigare,
+which the user accepted (2026-12-23). The scenery is one lazy chunk with its own budget in `scripts/size.mjs`
 (the user agreed to a new budget of about 45 KB gzip and a small rise of `local.js`, 2026-11-30).
 
 Continuous polish runs on a fixed harness of 12 cameras (three a route, the camps, the halo, a wide

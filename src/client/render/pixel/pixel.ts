@@ -101,6 +101,11 @@ const upscale = (
   const epoch = () => T.resets;
   const edges = createEdges(gl, epoch);
   const pass = createUpscale(gl, epoch);
+  // Both linked as the mode comes on: the lines where a set can have a G-buffer (build()).
+  if (gl.getExtension('EXT_color_buffer_float')) {
+    edges.warm();
+  }
+  pass.warm();
   return (w, h, fx, under) => {
     T.plain(w, h, fx, under);
     // A classic picture's set (portrait() with the mode off) has no `out`, or no `low`: it drew
@@ -183,6 +188,8 @@ export const pixel = (
     T.post(on ? upscale(gl, T, lines, marks, turn) : undefined);
     P.pix ??= [(frag, def) => twin(bands(frag, def)), [...NAMES, ...BAND_NAMES]];
     P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));
+    // The warmed passes (upscale()) left theirs in use: the scene's bound again, as P knows it.
+    P.fresh();
   }
   return on ? marks.mark : undefined;
 };

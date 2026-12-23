@@ -36,7 +36,7 @@ export const keptProgram = (
   let at = NaN;
   let prog: WebGLProgram | undefined;
   let u: Record<string, WebGLUniformLocation> = {};
-  return () => {
+  const use = () => {
     if (epoch() !== at) {
       at = epoch();
       [prog, u] = linkProgram(gl, vert, frag, names);
@@ -45,4 +45,12 @@ export const keptProgram = (
     gl.useProgram(prog!);
     return u;
   };
+  /**
+   * Linked now, as its mode is switched on, rather than in the frame it is first drawn with: a
+   * link asks the GPU process for the uniforms and waits on all it was given before. The pixel
+   * mode's lines waited 1 s so behind a portrait's first draws (Highline tactics, Chromium,
+   * 2026-12-23). Leaves it in use: the caller binds its own program again.
+   */
+  use.warm = () => void use();
+  return use;
 };

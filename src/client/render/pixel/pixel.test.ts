@@ -174,6 +174,17 @@ describe('Renderer.pixel', () => {
   /** The fragment sources compiled since the calls were last cleared. */
   const compiled = () => named('shaderSource').map(c => c[2]);
 
+  it('links its passes as the mode comes on, before its first frame', async () => {
+    const rd = screen();
+    rig.calls.length = 0;
+    await rd.pixel(true);
+    expect(compiled()).toEqual(expect.arrayContaining([EDGES_FRAG, UPSCALE_FRAG]));
+    rig.calls.length = 0;
+    frame(rd);
+    expect(compiled()).not.toContain(EDGES_FRAG);
+    expect(compiled()).not.toContain(UPSCALE_FRAG);
+  });
+
   it('links its passes once, asks the GPU nothing each frame, and links them again after a lost context', async () => {
     const frags = [EDGES_FRAG, UPSCALE_FRAG];
     const rd = screen();

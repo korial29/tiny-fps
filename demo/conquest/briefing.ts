@@ -28,7 +28,7 @@ import {
   PERK_WORDS,
   STREAK_ADVICE,
 } from './story';
-import type { SCENE_LABELS } from './story';
+import type { AdviceKey, SCENE_LABELS, StreakKey } from './story';
 
 export interface Briefing {
   headline: string;
@@ -66,7 +66,7 @@ export const sceneOf = (p: Pending): BriefingScene =>
       : p.kind;
 
 /** The advisor's line for a pending match: a key of ADVICE, or the faction's own before an offensive. */
-const adviceKeyOf = (p: Pending): keyof typeof ADVICE | 'offensive' =>
+const adviceKeyOf = (p: Pending): AdviceKey | 'offensive' =>
   p.mode == 'offensive' || p.mode == 'zone' || p.mode == 'assassination' || p.mode == 'escort'
     ? p.mode
     : p.kind == 'attack' && p.enemy === undefined
@@ -74,9 +74,7 @@ const adviceKeyOf = (p: Pending): keyof typeof ADVICE | 'offensive' =>
       : p.kind;
 
 /** The advisor's extra line on the streak: 2 wins, 3 or 4, 5 or more; after a defeat that ended 3 or more. */
-const streakKeyOf = (
-  c: Pick<Conquest, 'streak' | 'broke'>,
-): keyof typeof STREAK_ADVICE | undefined =>
+const streakKeyOf = (c: Pick<Conquest, 'streak' | 'broke'>): StreakKey | undefined =>
   c.streak >= 5
     ? 'five'
     : c.streak >= 3
@@ -86,9 +84,9 @@ const streakKeyOf = (
         : (c.broke ?? 0) >= 3
           ? 'broke'
           : undefined;
-export const streakLineOf = (c: Pick<Conquest, 'streak' | 'broke'>): string => {
+export const streakLineOf = (c: Pick<Conquest, 'role' | 'streak' | 'broke'>): string => {
   const key = streakKeyOf(c);
-  return key ? STREAK_ADVICE[key] : '';
+  return key ? STREAK_ADVICE[factionKey(c.role)][key] : '';
 };
 
 /** What is read for the match waiting, by the faction's advisor: the advice, then the streak's. */
@@ -172,7 +170,10 @@ export const briefingOf = (c: Conquest, rank = 1): Briefing => {
     foe: foeOf(p),
     // The offensive's foes are the rival's squads (offensive/army.ts), drawn at the deploy.
     bots: p.mode == 'offensive' ? 'Squads against squads' : botsOf(p.mode, rules.bots!),
-    advice: [advice == 'offensive' ? OFFENSIVE_ADVICE[c.role] : ADVICE[advice], streakLineOf(c)]
+    advice: [
+      advice == 'offensive' ? OFFENSIVE_ADVICE[c.role] : ADVICE[factionKey(c.role)][advice],
+      streakLineOf(c),
+    ]
       .filter(Boolean)
       .join(' '),
     read: readingsOf(c),

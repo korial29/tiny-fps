@@ -27,19 +27,65 @@ export const FACTION_INTRO: Readonly<Record<number, string[]>> = {
   ],
 };
 
-/** The advisor’s words in the briefing, by what the match is. */
-export const ADVICE = {
-  attack: 'Our scouts say this ground can be taken. Strike while the rivals look elsewhere.',
-  neutral: 'Mercenaries hold this ground and sell it to whoever beats them. Beat them.',
-  counter: 'The enemy has struck back and wants it back. Hold the line, commander!',
-  raid: 'Xenos are crawling out of the rift and heading for our land. Hold them off!',
-  uprising: 'The people we conquered have risen against us. Put the rebellion down.',
-  assassination:
-    'Their officer is the prize. Find the one in gold, break through his guards and bring him down twice.',
-  escort:
-    'The rebels hold the road to their base. Bring our man through: stay at his side, he will not walk alone.',
-  zone: 'The fight is for one patch of ground. Take the zone, keep the enemy out of it, and watch the clock.',
-} as const;
+/** The factions by name, as the advisors' words and voices are filed. */
+export type FactionKey = 'terran' | 'hyoko' | 'krigare';
+
+/** What the match is: the advisor has a line for each. */
+export type AdviceKey =
+  | 'attack'
+  | 'neutral'
+  | 'counter'
+  | 'raid'
+  | 'uprising'
+  | 'assassination'
+  | 'escort'
+  | 'zone';
+
+/**
+ * The advisor’s words in the briefing, by faction and by what the match is (the user, 2026-12-23:
+ * each in his own temper): the Terran plain, the Hyōkō subtle and a philosopher, the Krigare fierce.
+ * Read aloud: a change here goes to scripts/narrator.py too, and the line is read again.
+ */
+export const ADVICE: Readonly<Record<FactionKey, Readonly<Record<AdviceKey, string>>>> = {
+  terran: {
+    attack: 'Our scouts say this ground can be taken. Strike while the rivals look elsewhere.',
+    neutral: 'Mercenaries hold this ground and sell it to whoever beats them. Beat them.',
+    counter: 'The enemy has struck back and wants it back. Hold the line, commander!',
+    raid: 'Xenos are crawling out of the rift and heading for our land. Hold them off!',
+    uprising: 'The people we conquered have risen against us. Put the rebellion down.',
+    assassination:
+      'Their officer is the prize. Find the one in gold, break through his guards and bring him down twice.',
+    escort:
+      'The rebels hold the road to their base. Bring our man through: stay at his side, he will not walk alone.',
+    zone: 'The fight is for one patch of ground. Take the zone, keep the enemy out of it, and watch the clock.',
+  },
+  hyoko: {
+    attack:
+      'A wall guards only where its watchman looks. Their eyes are elsewhere: let us enter there.',
+    neutral: 'These men fight for coin, and coin has no roots. Be the wind, and they will scatter.',
+    counter: 'They want back what they lost. Be the rock, and let the wave break on you.',
+    raid: 'The rift opens, and hunger climbs out of it. Hunger has no patience. We have.',
+    uprising:
+      'Those we conquered still remember the sky. Calm the storm, and do not hate the rain.',
+    assassination:
+      'Cut the right thread, and the whole cloth falls. Their officer wears gold: he must fall twice.',
+    escort:
+      'A lone lantern goes out in the wind. Walk beside our man, for he moves only in company.',
+    zone: 'An empty circle, and everyone wants to fill it. Stand in it alone, and time will be yours.',
+  },
+  krigare: {
+    attack: 'Their walls are thin and their guards are soft. Tear them open and take this ground!',
+    neutral: 'Sellswords squat on our hunting ground. Break them, and leave none to be paid.',
+    counter: 'They dare come back for what we took. Let them come, and bury them here!',
+    raid: 'Xenos pour out of the rift, and they smell meat. Show them who does the eating!',
+    uprising: 'The prey has picked up stones against the hunter. Crush them, chief!',
+    assassination:
+      'I smell gold on their officer. Rip through his guards and bring him down. Then do it again.',
+    escort:
+      'Rebels hold the road to their base. Stay close to our man, he stops without you, and kill all that moves.',
+    zone: 'One patch of ground, and two packs want it. Sink your claws in, and throw them all out!',
+  },
+};
 
 /**
  * The advisor's words before an offensive (the user, 2026-12-20: the tactics layer in the
@@ -59,13 +105,30 @@ export const OFFENSIVE_NAME = 'Offensive';
 export const OFFENSIVE_GOAL =
   'Hold most of the control points for 4 minutes in all, or wipe out the enemy. Your hero fights among your squads: Tab switches between them.';
 
-/** The advisor's line after wins in a row, and after a defeat that ended three or more (2026-12-18). */
-export const STREAK_ADVICE = {
-  two: 'Two wins in a row. Three would shake them.',
-  three: 'Three in a row! The troops believe in you, and the XP flows.',
-  five: 'Five wins and counting: the whole planet knows your name. Do not stumble now.',
-  broke: 'The streak is broken. Shake it off: the next win starts a new one.',
-} as const;
+/** Two wins in a row, three or four, five or more; a defeat that ended three or more. */
+export type StreakKey = 'two' | 'three' | 'five' | 'broke';
+
+/** The advisor's line, by faction, after wins in a row, and after a defeat that ended three or more (2026-12-18). */
+export const STREAK_ADVICE: Readonly<Record<FactionKey, Readonly<Record<StreakKey, string>>>> = {
+  terran: {
+    two: 'Two wins in a row. Three would shake them.',
+    three: 'Three in a row! The troops believe in you, and the XP flows.',
+    five: 'Five wins and counting: the whole planet knows your name. Do not stumble now.',
+    broke: 'The streak is broken. Shake it off: the next win starts a new one.',
+  },
+  hyoko: {
+    two: 'Two wins, like two steps in fresh snow. The third will show the path.',
+    three: 'Three in a row. The blade is warm, and the XP flows like meltwater.',
+    five: 'Five wins, and the planet whispers your name. The highest branch is the first to feel the wind.',
+    broke: 'The streak is broken, as every thread must be. The next win ties a new one.',
+  },
+  krigare: {
+    two: 'Two wins, still warm. One more, and they will run from our scent.',
+    three: 'Three in a row! The band howls your name, and the XP runs like blood.',
+    five: 'Five wins, five skulls on the wall. Stay hungry, chief: a full hunter is a dead one.',
+    broke: 'They made us bleed. Good. Now make them pay for every drop!',
+  },
+};
 
 /** What the player's foe is called in the briefing, for a match that is not against a rival faction. */
 export const FOE = { neutral: 'Mercenaries', raid: 'Xenos', uprising: 'Rebels' } as const;

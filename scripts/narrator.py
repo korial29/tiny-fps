@@ -1,16 +1,18 @@
 """The conquest's narrator (the user, 2026-12-21): one woman, Kokoro-82M's bf_emma (Apache-2.0; the
-announcer keeps af_heart), reads the home worlds at the faction pick (origins) and, in the briefings,
-the Hyoko advisor's words and the Dictator's laugh (briefings), one file a line. The Terran and Krigare
-advisors speak for themselves: scripts/advisors.py, with the words of BRIEFINGS and this file's code.
+announcer keeps af_heart), reads the home worlds at the faction pick (origins) and the Dictator's laugh.
+She is the Hyoko advisor too (briefings, one file a line), there with a livelier melody and a pace of
+her own (ADVISOR_MELODY; the user, 2026-12-23). The Terran and Krigare advisors speak for themselves,
+each his own words: scripts/advisors.py, with this file's code.
 
 Writes demo/conquest/narrator/voice/<set>/: <line>-opus.ts and <line>-mp3.ts (the reading as base64:
 Ogg Opus first, MP3 for the browsers that cannot decode it) and cues.ts (when each phrase is said, for
 the text typed in step). The words are those of demo/conquest/origins/data.ts and story.ts, checked
-here: change both, then make that set again.
+here: change both, then make that set again, or only the lines whose words changed (--only).
 
-    ~/.venvs/kokoro/bin/python scripts/narrator.py origins|briefings ~/models/kokoro [directory for .wav copies]
+    ~/.venvs/kokoro/bin/python scripts/narrator.py origins|briefings ~/models/kokoro \
+        [directory for .wav copies] [--only line,line]
 """
-import base64, os, re, subprocess, sys, tempfile
+import argparse, base64, os, re, subprocess, sys, tempfile
 import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
@@ -70,148 +72,126 @@ ORIGINS = {
         ],
     ],
 }
-# The advisors' words, each a paragraph; a line of one faction's own in the sounds of who says it.
-BRIEFINGS = {
+# The Hyoko advisor's own voice (the user, 2026-12-23: more involved, less neutral; picked from
+# samples, "la B est superbe"): the narrator's timbre with most of its melody from bf_lily, whose pitch
+# ranges wider, each phrase at its own pace.
+ADVISOR_MELODY = {VOICE: 0.2, "bf_lily": 0.8}
+# Her tempo, times each phrase's.
+ADVISOR_TEMPO = 1.07
+# Her words by file name, each a paragraph; a phrase is (written, phonemes, speed, silence after it).
+ADVICE = {
     "attack": [
         [
-            ("Our scouts say this ground can be taken.", "ˌWə skˈWts sˈA ðɪs ɡɹˈWnd kan bi tˈAkᵊn."),
-            ("Strike while the rivals look elsewhere.", "stɹˈIk wˌIl ðə ɹˈIvᵊlz lˌʊk ɛlswˈɛː."),
+            (
+                "A wall guards only where its watchman looks.",
+                "ə wˈɔːl, ɡˈɑːdz ˈQnli wˌɛːɹ ɪts wˈɒʧmən lˈʊks.",
+                0.82,
+                0.8,
+            ),
+            ("Their eyes are elsewhere: let us enter there.", "ðɛːɹ ˈIz ɑːɹ ˈɛlswˈɛː: lˈɛt ˈʌs ˈɛntə ðˈɛː!", 0.95, 0),
         ]
     ],
     "neutral": [
         [
-            (
-                "Mercenaries hold this ground and sell it to whoever beats them.",
-                "mˈɜːsənəɹiz hˈQld ðɪs ɡɹˈWnd and sˈɛl ɪt tə huːˈɛvə bˈiːts ðəm.",
-            ),
-            ("Beat them.", "bˈiːt ðˌɛm."),
+            ("These men fight for coin,", "ðiːz mˈɛn fˈIt fɔː kˈYn,", 0.9, 0.3),
+            ("and coin has no roots.", "and kˈYn haz nˈQ ɹˈuːts.", 0.84, 0.8),
+            ("Be the wind,", "bˈiː ðə wˈɪnd,", 0.84, 0.35),
+            ("and they will scatter.", "and ðA wɪl skˈatə!", 0.93, 0),
         ]
     ],
     "counter": [
         [
-            ("The enemy has struck back and wants it back.", "ði ˈɛnəmi haz stɹˈʌk bˈak and wˈɒnts ɪt bˈak."),
-            ("Hold the line, commander!", "hˈQld ðə lˈIn, kəmˈɑːndə!"),
+            ("They want back what they lost.", "ðA wˈɒnt bˈak wˌɒt ðA lˈɒst.", 0.9, 0.8),
+            ("Be the rock,", "bˈiː ðə ɹˈɒk,", 0.82, 0.35),
+            ("and let the wave break on you.", "and lˈɛt ðə wˈAv bɹˈAk ˌɒn juː!", 0.9, 0),
         ]
     ],
     "raid": [
         [
-            (
-                "Xenos are crawling out of the rift and heading for our land.",
-                "zˈiːnQz ɑː kɹˈɔːlɪŋ ˈWt ɒv ðə ɹˈɪft and hˈɛdɪŋ fɔːɹ ˌWə lˈand.",
-            ),
-            ("Hold them off!", "hˈQld ðəm ˈɒf!"),
+            ("The rift opens,", "ðə ɹˈɪft ˈQpᵊnz,", 0.88, 0.35),
+            ("and hunger climbs out of it.", "and hˈʌŋɡə klˈImz ˈWt ɒv ɪt!", 0.94, 0.75),
+            ("Hunger has no patience.", "hˈʌŋɡə haz nˈQ pˈAʃᵊns.", 0.82, 0.95),
+            ("We have.", "wˈiː hˈav.", 0.72, 0),
         ]
     ],
     "uprising": [
         [
-            (
-                "The people we conquered have risen against us.",
-                "ðə pˈiːpᵊl wiː kˈɒŋkəd hav ɹˈɪzᵊn əɡˈɛnst ˌʌs.",
-            ),
-            ("Put the rebellion down.", "pˌʊt ðə ɹɪbˈɛljən dˈWn."),
+            ("Those we conquered still remember the sky.", "ðˌQz wiː kˈɒŋkəd stˈɪl ɹɪmˈɛmbə ðə skˈI.", 0.84, 0.85),
+            ("Calm the storm,", "kˈɑːm ðə stˈɔːm,", 0.86, 0.35),
+            ("and do not hate the rain.", "and dˌuː nˈɒt hˈAt ðə ɹˈAn.", 0.82, 0),
         ]
     ],
     "assassination": [
         [
-            ("Their officer is the prize.", "ðɛːɹ ˈɒfɪsəɹ ɪz ðə pɹˈIz."),
+            ("Cut the right thread,", "kˈʌt ðə ɹˈIt θɹˈɛd,", 0.9, 0.35),
+            ("and the whole cloth falls.", "and ðə hˈQl klˈɒθ fˈɔːlz.", 0.86, 0.8),
             (
-                "Find the one in gold, break through his guards and bring him down twice.",
-                "fˈInd ðə wˌʌn ɪn ɡˈQld, bɹˈAk θɹuː hɪz ɡˈɑːdz and bɹˈɪŋ hɪm dˌWn twˈIs.",
+                "Their officer wears gold: he must fall twice.",
+                "ðɛːɹ ˈɒfɪsə wˈɛːz ɡˈQld: hiː mˌʌst fˈɔːl twˈIs!",
+                0.9,
+                0,
             ),
         ]
     ],
     "escort": [
         [
-            ("The rebels hold the road to their base.", "ðə ɹˈɛbᵊlz hˈQld ðə ɹˈQd tə ðɛː bˈAs."),
-            (
-                "Bring our man through: stay at his side, he will not walk alone.",
-                "bɹˈɪŋ ˌWə mˈan θɹˈuː: stˈA at hɪz sˈId, hiː wɪl nˌɒt wˈɔːk əlˈQn.",
-            ),
+            ("A lone lantern goes out in the wind.", "ə lˈQn lˈantən ɡˌQz ˈWt ɪn ðə wˈɪnd.", 0.82, 0.85),
+            ("Walk beside our man,", "wˈɔːk bɪsˈId ˌWə mˈan,", 0.92, 0.3),
+            ("for he moves only in company.", "fɔː hiː mˈuːvz ˈQnli ɪn kˈʌmpəni.", 0.88, 0),
         ]
     ],
     "zone": [
         [
-            ("The fight is for one patch of ground.", "ðə fˈIt ɪz fɔː wˈʌn pˈaʧ ɒv ɡɹˈWnd."),
-            (
-                "Take the zone, keep the enemy out of it, and watch the clock.",
-                "tˈAk ðə zˈQn, kˈiːp ði ˈɛnəmi ˈWt ɒv ɪt, and wˈɒʧ ðə klˈɒk.",
-            ),
-        ]
-    ],
-    "offensive-terran": [
-        [
-            (
-                "This one is a battle, commander, not a skirmish.",
-                "ðˈɪs wˌʌn ɪz ə bˈæTᵊl, kəmˈændəɹ, nˌɑt ə skˈɜɹmɪʃ.",
-            ),
-            (
-                "Requisition your squads, send them onto the points, and drop in beside them when it counts.",
-                "ɹˌɛkwəzˈɪʃᵊn jʊɹ skwˈɑdz, sˈɛnd ðəm ˌɔntu ðə pˈYnts, ænd dɹˈɑp ˌɪn bəsˈId ðəm wˌɛn ɪt kˈWnts.",
-            ),
+            ("An empty circle,", "ˌan ˈɛmpti sˈɜːkᵊl,", 0.84, 0.35),
+            ("and everyone wants to fill it.", "and ˈɛvɹiwˌʌn wˈɒnts tə fˈɪl ɪt.", 0.93, 0.8),
+            ("Stand in it alone,", "stˈand ɪn ɪt əlˈQn,", 0.84, 0.35),
+            ("and time will be yours.", "and tˈIm wɪl bi jˈɔːz.", 0.82, 0),
         ]
     ],
     "offensive-hyoko": [
         [
+            ("The clan wins this one together,", "ðə klˈan wˈɪnz ðɪs wˌʌn təɡˈɛðə,", 0.88, 0.35),
+            ("not one blade alone.", "nˌɒt wˈʌn blˈAd əlˈQn.", 0.82, 0.8),
+            ("Choose your squads, take the points,", "ʧˈuːz jɔː skwˈɒdz, tˈAk ðə pˈYnts,", 0.94, 0.3),
             (
-                "The clan wins this one together, not one blade alone.",
-                "ðə klˈan wˈɪnz ðɪs wˌʌn təɡˈɛðə, nˌɒt wˈʌn blˈAd əlˈQn.",
-            ),
-            (
-                "Choose your squads, take the points, and walk among your warriors when they need you.",
-                "ʧˈuːz jɔː skwˈɒdz, tˈAk ðə pˈYnts, and wˈɔːk əmˌʌŋ jɔː wˈɒɹɪəz wˌɛn ðA nˈiːd juː.",
-            ),
-        ]
-    ],
-    "offensive-krigare": [
-        [
-            ("A war band hunts as one.", "ə wˈɔː bˌand hˈʌnts az wˈʌn."),
-            (
-                "Pick your squads, drive them onto the points, and take the kill in your own hands when the prey is close.",
-                "pˈɪk jɔː skwˈɒdz, dɹˈIv ðəm ˌɒntə ðə pˈYnts, and tˈAk ðə kˈɪl ɪn jɔːɹ ˈQn hˈandz wˌɛn ðə pɹˈA ɪz klˈQs.",
+                "and walk among your warriors when they need you.",
+                "and wˈɔːk əmˌʌŋ jɔː wˈɒɹɪəz wˌɛn ðA nˈiːd juː!",
+                0.88,
+                0,
             ),
         ]
     ],
     "streak-two": [
         [
-            ("Two wins in a row.", "tˈuː wˈɪnz ɪn ə ɹˈQ."),
-            ("Three would shake them.", "θɹˈiː wʊd ʃˈAk ðəm."),
+            ("Two wins,", "tˈuː wˈɪnz,", 0.88, 0.3),
+            ("like two steps in fresh snow.", "lˌIk tˈuː stˈɛps ɪn fɹˈɛʃ snˈQ.", 0.84, 0.8),
+            ("The third will show the path.", "ðə θˈɜːd wɪl ʃˈQ ðə pˈɑːθ!", 0.84, 0),
         ]
     ],
     "streak-three": [
         [
-            ("Three in a row!", "θɹˈiː ɪn ə ɹˈQ!"),
-            (
-                "The troops believe in you, and the XP flows.",
-                "ðə tɹˈuːps bɪlˈiːv ɪn jˌuː, and ði ˌɛkspˈiː flˈQz.",
-            ),
+            ("Three in a row.", "θɹˈiː ɪn ə ɹˈQ.", 0.86, 0.7),
+            ("The blade is warm,", "ðə blˈAd ɪz wˈɔːm,", 0.86, 0.3),
+            ("and the XP flows like meltwater.", "and ði ˌɛkspˈiː flˈQz lˌIk mˈɛltwˌɔːtə!", 0.9, 0),
         ]
     ],
     "streak-five": [
         [
+            ("Five wins,", "fˈIv wˈɪnz,", 0.86, 0.3),
+            ("and the planet whispers your name.", "and ðə plˈanɪt wˈɪspəz jɔː nˈAm!", 0.9, 0.85),
             (
-                "Five wins and counting: the whole planet knows your name.",
-                "fˈIv wˈɪnz and kˈWntɪŋ: ðə hˈQl plˈanɪt nˈQz jɔː nˈAm.",
+                "The highest branch is the first to feel the wind.",
+                "ðə hˈIɪst bɹˈɑːnʧ, ɪz ðə fˈɜːst tə fˈiːl ðə wˈɪnd.",
+                0.8,
+                0,
             ),
-            ("Do not stumble now.", "dˌuː nˈɒt stˈʌmbᵊl nˈW."),
         ]
     ],
     "streak-broke": [
         [
-            ("The streak is broken.", "ðə stɹˈiːk ɪz bɹˈQkən."),
-            (
-                "Shake it off: the next win starts a new one.",
-                "ʃˈAk ɪt ˈɒf: ðə nˈɛkst wˈɪn stˈɑːts ə njˈuː wˌʌn.",
-            ),
-        ]
-    ],
-    "palace-terran": [
-        [
-            ("This is it, commander.", "ðˈɪs ɪz ˈɪt, kəmˈændəɹ."),
-            (
-                "Three waves of his guards, then the man himself.",
-                "θɹˈi wˈAvz ʌv hɪz ɡˈɑɹdz, ðˌɛn ðə mˈæn hɪmsˈɛlf.",
-            ),
-            ("Take your squad in and end his show.", "tˈAk jʊɹ skwˈɑd ˈɪn ænd ˈɛnd hɪz ʃˈO."),
+            ("The streak is broken,", "ðə stɹˈiːk ɪz bɹˈQkən,", 0.84, 0.35),
+            ("as every thread must be.", "az ˈɛvɹi θɹˈɛd mˌʌst bˈiː.", 0.82, 0.85),
+            ("The next win ties a new one.", "ðə nˈɛkst wˈɪn tˈIz ə njˈuː wˌʌn!", 0.92, 0),
         ]
     ],
     "palace-hyoko": [
@@ -219,20 +199,16 @@ BRIEFINGS = {
             (
                 "The old man has hidden behind his guards long enough.",
                 "ði ˈQld mˈan haz hˈɪdᵊn bɪhˈInd hɪz ɡˈɑːdz lˈɒŋ ɪnˈʌf.",
+                0.86,
+                0.85,
             ),
-            (
-                "Cut through them, and he must face you himself.",
-                "kˈʌt θɹˈuː ðəm, and hiː mˌʌst fˈAs juː hɪmsˈɛlf.",
-            ),
+            ("Cut through them,", "kˈʌt θɹˈuː ðˌɛm,", 0.94, 0.3),
+            ("and he must face you himself.", "and hiː mˌʌst fˈAs juː hɪmsˈɛlf!", 0.84, 0),
         ]
     ],
-    "palace-krigare": [
-        [
-            ("The last trophy sits on that throne.", "ðə lˈɑːst tɹˈQfi sˈɪts ɒn ðˌat θɹˈQn."),
-            ("His guards first, then him.", "hɪz ɡˈɑːdz fˈɜːst, ðˌɛn hˈɪm."),
-            ("Hunt well, chief.", "hˈʌnt wˈɛl, ʧˈiːf."),
-        ]
-    ],
+}
+# The Dictator's laugh, told by the narrator.
+LAUGH = {
     "laugh": [
         [
             (
@@ -244,6 +220,7 @@ BRIEFINGS = {
         ]
     ],
 }
+BRIEFINGS = ADVICE | LAUGH
 RATE = 24000
 # The readings' loudness (LUFS, ITU-R BS.1770), the same for every line.
 LOUDNESS = -20
@@ -254,21 +231,32 @@ DEMO = os.path.join(HERE, "..", "demo", "conquest")
 
 
 def origins_written():
-    """The paragraphs of each world in origins/data.ts, in ORIGINS' order there."""
+    """The paragraphs of each world in origins/data.ts, by name."""
     code = open(os.path.join(DEMO, "origins", "data.ts"), encoding="utf8").read()
-    return [re.findall(r"'([^']*)'", block) for block in re.findall(r"^    lines: \[(.*?)^    \]", code, re.S | re.M)]
+    blocks = re.findall(r"^    lines: \[(.*?)^    \]", code, re.S | re.M)
+    return dict(zip(ORIGINS, (re.findall(r"'([^']*)'", block) for block in blocks), strict=True))
 
 
-def briefings_written():
-    """The advisor's words in story.ts, a paragraph each, in BRIEFINGS' order there."""
+def briefings_written(faction):
+    """The words of a faction's advisor in story.ts, a paragraph each, by file name; the narrator, who
+    speaks for the Hyoko, has the shared lines' plain names and the laugh."""
     code = open(os.path.join(DEMO, "story.ts"), encoding="utf8").read()
-    consts = ["ADVICE", "OFFENSIVE_ADVICE", "STREAK_ADVICE", "PALACE_ADVICE", "LAUGH_TEXT"]
-    blocks = [re.search(rf"^export const {c}\b[^=]*=(.*?);$", code, re.S | re.M)[1] for c in consts]
-    return [[text] for block in blocks for text in re.findall(r"'([^']*)'", block)]
+    const = lambda name: re.search(rf"^export const {name}\b[^=]*=(.*?);$", code, re.S | re.M)[1]
+    own = lambda name: re.search(rf"^  {faction}: \{{\n(.*?)^  \}},$", const(name), re.S | re.M)[1]
+    texts = lambda block: re.findall(r"^    (\w+):\s*'([^']*)',$", block, re.M)
+    role = {"terran": "MARINE", "hyoko": "NINJA", "krigare": "HUNTER"}[faction]
+    by_role = lambda name: re.search(rf"^  \[ROLE\.{role}\]:\s*'([^']*)',$", const(name), re.M)[1]
+    end = "" if faction == "hyoko" else f"-{faction}"
+    written = {key + end: text for key, text in texts(own("ADVICE"))}
+    written |= {f"streak-{key}{end}": text for key, text in texts(own("STREAK_ADVICE"))}
+    written |= {f"offensive-{faction}": by_role("OFFENSIVE_ADVICE"), f"palace-{faction}": by_role("PALACE_ADVICE")}
+    if faction == "hyoko":
+        written["laugh"] = re.search(r"'([^']*)'", const("LAUGH_TEXT"))[1]
+    return {name: [text] for name, text in written.items()}
 
 
 # Each set's lines, and their words as the game writes them.
-SETS = {"origins": (ORIGINS, origins_written), "briefings": (BRIEFINGS, briefings_written)}
+SETS = {"origins": (ORIGINS, origins_written), "briefings": (BRIEFINGS, lambda: briefings_written("hyoko"))}
 
 
 def loudness(a):
@@ -286,6 +274,16 @@ def loudness(a):
     return level(e[level(e) > level(e.mean()) - 10].mean())
 
 
+def level(a, top):
+    """At the readings' loudness, its peaks bent under about `top`."""
+    for _ in range(4):
+        a = a * 10 ** ((LOUDNESS - loudness(a)) / 20)
+        if np.abs(a).max() > top:
+            over = np.maximum(np.abs(a) - (top - 0.3), 0)
+            a = np.sign(a) * (np.minimum(np.abs(a), top - 0.3) + 0.3 * np.tanh(over / 0.3))
+    return a
+
+
 def say(kokoro, phonemes, voice=VOICE, speed=SPEED, head=HEAD):
     unknown = [c for c in phonemes if c not in kokoro.tokenizer.vocab]
     assert not unknown, f"not in Kokoro's alphabet: {unknown}"
@@ -299,22 +297,31 @@ def say(kokoro, phonemes, voice=VOICE, speed=SPEED, head=HEAD):
     return a
 
 
+def advisor(kokoro):
+    """Her voice: Kokoro's style is 128 numbers of timbre, then 128 of prosody (pitch, length, energy)."""
+    melody = sum(kokoro.get_voice_style(name) * share for name, share in ADVISOR_MELODY.items())
+    return np.concatenate([kokoro.get_voice_style(VOICE)[..., :128], melody[..., 128:]], -1).astype(np.float32)
+
+
 def read(kokoro, paragraphs):
-    """The reading, and its cues: characters written by the phrase's end, its start and its end."""
+    """The reading, and its cues: characters written by the phrase's end, its start and its end. A
+    phrase with its own pace is the advisor's, the others the narrator's."""
     parts, cues, t, chars = [], [], 0, 0
     for p, phrases in enumerate(paragraphs):
-        for i, (text, phonemes) in enumerate(phrases):
+        for i, (text, phonemes, *pace) in enumerate(phrases):
             # The space or the line break before it.
             chars += len(text) + (1 if cues else 0)
-            a = say(kokoro, phonemes)
+            a = say(kokoro, phonemes, advisor(kokoro), pace[0] * ADVISOR_TEMPO) if pace else say(kokoro, phonemes)
             cues.append((chars, round(t / RATE + HEAD, 2), round((t + len(a)) / RATE - TAIL, 2)))
             last = i == len(phrases) - 1
-            rest = PARAGRAPH if last else BREATH if text[-1] == "," else STOP
+            rest = pace[1] if pace else PARAGRAPH if last else BREATH if text[-1] == "," else STOP
             pause = np.zeros(0 if last and p == len(paragraphs) - 1 else int(RATE * rest), np.float32)
             parts += [a, pause]
             t += len(a) + len(pause)
     a = np.concatenate(parts)
     a *= 10 ** ((LOUDNESS - loudness(a)) / 20)
+    if pace and np.abs(a).max() > 0.85:
+        a = level(a, 0.8)
     assert np.abs(a).max() < 0.95, "clips"
     return a, cues
 
@@ -349,13 +356,21 @@ def decode(data, ext):
     return np.fft.irfft(np.fft.rfft(a), n) * n / len(a)
 
 
-def record(script, kind, lines, read, copies=None):
-    """Writes a set's files and cues; `read` gives a line's sound and cues, `copies` keeps the decoded Opus."""
+def cues_kept(path):
+    """The rows of a set's cues.ts, by line."""
+    code = open(path, encoding="utf8").read()
+    return {name: rows for name, rows in re.findall(r"^  '?([\w-]+)'?: \[\n(.*?)^  \],$", code, re.S | re.M)}
+
+
+def record(script, kind, lines, read, copies=None, only=None):
+    """Writes a set's files and cues; `read` gives a line's sound and cues, `copies` keeps the decoded
+    Opus, `only` names the lines to read again: the others keep their files and cues."""
     out = os.path.join(DEMO, "narrator", "voice", kind)
     head = f"// Generated by scripts/{script}: do not edit.\n"
-    table = ""
     os.makedirs(out, exist_ok=True)
-    for name, paragraphs in lines.items():
+    rows = cues_kept(os.path.join(out, "cues.ts")) if only else {}
+    for name in only or lines:
+        paragraphs = lines[name]
         a, cues = read(paragraphs)
         files = encode(a)
         for ext, data in files.items():
@@ -365,18 +380,32 @@ def record(script, kind, lines, read, copies=None):
         heard = {ext: decode(data, ext) for ext, data in files.items()}
         if copies:
             sf.write(os.path.join(copies, f"{name}.wav"), heard["opus"], RATE)
-        key = f"'{name}'" if "-" in name else name
-        table += f"  {key}: [\n" + "".join(f"    [{n}, {s!r}, {e!r}],\n" for n, s, e in cues) + "  ],\n"
+        rows[name] = "".join(f"    [{n}, {s!r}, {e!r}],\n" for n, s, e in cues)
         levels = [f"{ext} {len(files[ext])} B, {loudness(b):.1f} LUFS, peak {np.abs(b).max():.2f}" for ext, b in heard.items()]
         print(name, f"{len(a) / RATE:.2f} s;", "; ".join(levels), cues)
+    key = lambda name: f"'{name}'" if "-" in name else name
+    table = "".join(f"  {key(name)}: [\n{rows[name]}  ],\n" for name in lines)
     with open(os.path.join(out, "cues.ts"), "w") as f:
         f.write(head)
         f.write("/** Characters of the text (its paragraphs joined by a line break) out by a phrase's end, its start and its end, seconds. */\n")
         f.write(f"export const {kind.upper()} = {{\n{table}}} as const;\n")
 
 
-def words(line):
-    return [" ".join(text for text, _ in p) for p in line]
+def check(lines, written):
+    """The words read must be the game's, line for line."""
+    said = {name: [" ".join(phrase[0] for phrase in p) for p in line] for name, line in lines.items()}
+    wrong = [name for name in said.keys() | written.keys() if said.get(name) != written.get(name)]
+    assert not wrong, f"the words differ from the game's: {sorted(wrong)}"
+
+
+def arguments(kinds):
+    """The command line of narrator.py and advisors.py."""
+    p = argparse.ArgumentParser()
+    p.add_argument("kind", choices=kinds)
+    p.add_argument("models", nargs="?", default=".")
+    p.add_argument("copies", nargs="?")
+    p.add_argument("--only", type=lambda names: names.split(","))
+    return p.parse_args()
 
 
 def load(models):
@@ -384,9 +413,8 @@ def load(models):
 
 
 if __name__ == "__main__":
-    kind = sys.argv[1]
-    lines, written = SETS[kind]
-    assert [words(line) for line in lines.values()] == written(), "the words differ from the game's"
-    kokoro = load(sys.argv[2] if len(sys.argv) > 2 else ".")
-    hers = {name: line for name, line in lines.items() if kind == "origins" or not name.endswith(("-terran", "-krigare"))}
-    record("narrator.py", kind, hers, lambda line: read(kokoro, line), sys.argv[3] if len(sys.argv) > 3 else None)
+    args = arguments(SETS)
+    lines, written = SETS[args.kind]
+    check(lines, written())
+    kokoro = load(args.models)
+    record("narrator.py", args.kind, lines, lambda line: read(kokoro, line), args.copies, args.only)

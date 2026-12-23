@@ -39,6 +39,8 @@ export interface Narrator {
   read(...ids: Reading[]): void;
   /** Where the reading asks the text to be (stage.ts say()). */
   pace(): Pace;
+  /** A reading is under way, or its lines are still coming in. */
+  speaking(): boolean;
   /** The pause menu: silent (true), then on from the same word (false). */
   hold(on: boolean): void;
   /** Cuts the reading with a short fade. */
@@ -71,6 +73,8 @@ export const createNarrator = ({
   /** The characters a reading said to its end leaves on screen. */
   let told = 0;
   let held = false;
+  /** A reading asked for whose lines are not in yet. */
+  let coming = false;
   /** Bumped at each read and stop: a reading that comes in after it is not played. */
   let turn = 0;
   /** The context's time when last looked at, and the page's (ms) when it last moved. */
@@ -133,6 +137,7 @@ export const createNarrator = ({
   };
   const stop = () => {
     turn++;
+    coming = false;
     told = 0;
     silence();
     // The pause menu's hold goes with the scene it was over.
@@ -185,19 +190,29 @@ export const createNarrator = ({
         return;
       }
       const mine = turn;
+      coming = true;
       const asked = performance.now();
       void Promise.all([c.resume(), ...ids.map(id => loading.get(id))]).then(
         () => {
+          if (mine != turn) {
+            return;
+          }
+          coming = false;
           // A line that did not come leaves the ones before it.
           const missing = ids.findIndex(id => !ready.has(id));
           const got = missing < 0 ? ids : ids.slice(0, missing);
-          if (mine == turn && got.length && performance.now() - asked < LATE * 1000) {
+          if (got.length && performance.now() - asked < LATE * 1000) {
             begin(got, true);
           }
         },
-        () => {},
+        () => {
+          if (mine == turn) {
+            coming = false;
+          }
+        },
       );
     },
+    speaking: () => !!now || coming,
     pace() {
       if (now && playing) {
         const t = performance.now();

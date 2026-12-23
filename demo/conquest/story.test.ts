@@ -6,6 +6,7 @@ import { ROLE } from '../../src/shared/kit';
 import { WIN_HOLD } from '../../src/shared/tactics/data';
 import { briefingOf, objectiveOf, quitNoteOf, sceneOf, streakLineOf } from './briefing';
 import {
+  ADVICE,
   DONE_TEXT,
   FACTION_INTRO,
   NO_PERK,
@@ -199,17 +200,36 @@ describe('the briefing', () => {
   });
 });
 
+describe('each faction’s own words (the user, 2026-12-23)', () => {
+  it('gives every line of advice and of a streak three tempers, no two alike', () => {
+    for (const lines of [ADVICE, STREAK_ADVICE] as Record<string, Record<string, string>>[]) {
+      for (const k of Object.keys(lines.terran)) {
+        expect(new Set(Object.values(lines).map(l => l[k])).size, k).toBe(FACTIONS.length);
+      }
+    }
+  });
+
+  it('reach the briefing of that faction', () => {
+    const p: Pending = { territory: 'salt-flats', kind: 'raid', mode: 'survival' };
+    expect(FACTIONS.map(role => briefingOf({ ...on(p), role }).advice)).toEqual([
+      ADVICE.terran.raid,
+      ADVICE.hyoko.raid,
+      ADVICE.krigare.raid,
+    ]);
+  });
+});
+
 describe('the streak advice', () => {
-  const at = (streak: number, broke = 0) => streakLineOf({ streak, broke });
+  const at = (streak: number, broke = 0) => streakLineOf({ role: ROLE.MARINE, streak, broke });
   it('speaks from two wins, by steps, and after a long streak is broken', () => {
     expect(at(0)).toBe('');
     expect(at(1)).toBe('');
-    expect(at(2)).toBe(STREAK_ADVICE.two);
-    expect(at(3)).toBe(STREAK_ADVICE.three);
-    expect(at(4)).toBe(STREAK_ADVICE.three);
-    expect(at(5)).toBe(STREAK_ADVICE.five);
-    expect(at(9)).toBe(STREAK_ADVICE.five);
-    expect(at(0, 3)).toBe(STREAK_ADVICE.broke);
+    expect(at(2)).toBe(STREAK_ADVICE.terran.two);
+    expect(at(3)).toBe(STREAK_ADVICE.terran.three);
+    expect(at(4)).toBe(STREAK_ADVICE.terran.three);
+    expect(at(5)).toBe(STREAK_ADVICE.terran.five);
+    expect(at(9)).toBe(STREAK_ADVICE.terran.five);
+    expect(at(0, 3)).toBe(STREAK_ADVICE.terran.broke);
     expect(at(0, 2)).toBe('');
   });
   it('ends the briefing advice', () => {
@@ -217,6 +237,6 @@ describe('the streak advice', () => {
       ...attack(begin(FACTIONS[0], 3, 7), begin(FACTIONS[0], 3, 7).offered[0]),
       streak: 2,
     };
-    expect(briefingOf(c).advice.endsWith(STREAK_ADVICE.two)).toBe(true);
+    expect(briefingOf(c).advice.endsWith(STREAK_ADVICE.terran.two)).toBe(true);
   });
 });

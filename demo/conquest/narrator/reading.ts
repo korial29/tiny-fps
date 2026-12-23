@@ -1,7 +1,7 @@
 // The lines read (voice/: the narrator's by scripts/narrator.py, the Terran and Krigare advisors' by
 // scripts/advisors.py) and where the typed text stands in them. Pure, but for the files' loaders.
 import type { Sprite } from '../../../src/client/sfx/audio';
-import type { ADVICE, STREAK_ADVICE } from '../story';
+import type { AdviceKey, FactionKey, StreakKey } from '../story';
 import { BRIEFINGS } from './voice/briefings/cues';
 import { KRIGARE } from './voice/krigare/cues';
 import { ORIGINS } from './voice/origins/cues';
@@ -17,10 +17,8 @@ export const CUES = { ...ORIGINS, ...BRIEFINGS, ...TERRAN, ...KRIGARE };
 export type Reading = keyof typeof CUES;
 
 /** A line every faction's advisor has, as `faction`'s reads it (the user, 2026-12-21): the Hyoko's in the narrator's voice. */
-export const spokenBy = (
-  faction: 'terran' | 'hyoko' | 'krigare',
-  line: keyof typeof ADVICE | `streak-${keyof typeof STREAK_ADVICE}`,
-): Reading => (faction == 'hyoko' ? line : `${line}-${faction}`);
+export const spokenBy = (faction: FactionKey, line: AdviceKey | `streak-${StreakKey}`): Reading =>
+  faction == 'hyoko' ? line : `${line}-${faction}`;
 
 /** Seconds of silence between two lines read one after the other: as between paragraphs in one. */
 export const REST = 0.65;

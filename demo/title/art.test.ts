@@ -10,8 +10,8 @@ describe.each([
 ] as const)('%s', (_, picture, most) => {
   const [palette, pixels] = picture;
 
-  it('is 960 x 540 (the user, 2026-12-21)', () => {
-    expect([TITLE_W, TITLE_H]).toEqual([960, 540]);
+  it('is 480 x 270, pixels large enough to see (the user, 2026-12-23)', () => {
+    expect([TITLE_W, TITLE_H]).toEqual([480, 270]);
     expect(pixels).toHaveLength(TITLE_W * TITLE_H);
   });
 

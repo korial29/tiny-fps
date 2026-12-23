@@ -16,6 +16,7 @@ export const silent = (): Audio => {
     speak: () => false,
     radio: () => {},
     load: () => {},
+    loaded: Promise.resolve(),
     line: () => false,
     hush: () => {},
     menu: () => {},

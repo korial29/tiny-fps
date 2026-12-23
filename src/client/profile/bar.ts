@@ -13,7 +13,7 @@ export const createXpBar = (screen: HTMLElement, profile: LiveProfile) => {
   let bar: XpHud | undefined;
   let gone = false;
   const early: Gain[] = [];
-  void import('./hud').then(({ createXpHud }) => {
+  const ready = import('./hud').then(({ createXpHud }) => {
     if (gone) {
       return;
     }
@@ -25,6 +25,8 @@ export const createXpBar = (screen: HTMLElement, profile: LiveProfile) => {
     early.length = 0;
   });
   return {
+    /** The bar is there. */
+    ready,
     /** What a run (run.ts) tells on each deed. */
     gain(g: Gain) {
       if (bar) {

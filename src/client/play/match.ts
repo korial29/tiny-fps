@@ -18,6 +18,7 @@ import { createHud } from '../hud/create';
 import { createWatch } from './watch';
 import { createInput, WEAPON } from './input';
 import { createPredictor } from './predict';
+import { createLoads } from './loads';
 import { createPacing } from './pacing';
 import { BARE, createRenderer } from '../render';
 import { STEPS } from '../hud/loading';
@@ -124,28 +125,34 @@ export const play = (
     world.ranked = true;
   }
   world.camps = hasCamps({ mode: lookMode() }, world.def);
+  /** All that comes in a chunk beside the first frames: the loading bar waits for it (the user, 2026-12-23). */
+  const loads = createLoads();
   if (world.def.rovers?.length || world.def.ships?.length) {
-    import('../vehicle/targeting')
-      .then(
+    loads.wait(
+      import('../vehicle/targeting').then(
         ({ createTargeting }) => (s.targeting = createTargeting(screen, world, targetingPhysics)),
-      )
-      .catch(() => {});
+      ),
+    );
   }
   if (world.def.assault) {
     // The landing's bunker guns: drawn, their prompt and the held one's heat (assault/gunpost.ts).
-    import('../assault/gunpost')
-      .then(({ createGunPost }) => (s.guns = createGunPost(screen, world)))
-      .catch(() => {});
+    loads.wait(
+      import('../assault/gunpost').then(
+        ({ createGunPost }) => (s.guns = createGunPost(screen, world)),
+      ),
+    );
     // Its shell fire: the marks, the whistles, the bursts and the craters (assault/shells/).
-    import('../assault/shells')
-      .then(
+    loads.wait(
+      import('../assault/shells').then(
         ({ createShells }) => (s.shells = createShells(world, s.audio, s.parts.tracer, s.parts.fx)),
-      )
-      .catch(() => {});
+      ),
+    );
     // Its barges' engines and ramps heard (assault/barge/wake.ts).
-    import('../assault/barge/wake')
-      .then(({ createBargeSound }) => (s.wake = createBargeSound(world.def, s.audio)))
-      .catch(() => {});
+    loads.wait(
+      import('../assault/barge/wake').then(
+        ({ createBargeSound }) => (s.wake = createBargeSound(world.def, s.audio)),
+      ),
+    );
   }
   // A tactics room sends each team its own snapshot, without the enemies in its fog (room/view.ts).
   const predictor = createPredictor(world, { fog: toldMode() === 'tactics' });
@@ -192,6 +199,8 @@ export const play = (
     look,
   });
   const { fx, announcer, beast, body, balls, doors, tracer, taunts } = parts;
+  loads.wait(audio.loaded);
+  loads.wait(parts.radio.ready);
   /** The killers of executions seen under way, and whether with the fists (no katana in hand): its kill is heard so. */
   const fisted = new Map<number, boolean>();
   let rd: Renderer | undefined;
@@ -200,11 +209,11 @@ export const play = (
     rd = createRenderer(canvas, world, look);
     // The pixel-art mode (options/pixel.ts): the choice kept, or ?pixel=1; its chunk loads only when on.
     if (pixelOn()) {
-      void rd.pixel(true);
+      loads.wait(rd.pixel(true));
     }
     const draw = rd;
     // The anti-aliasing mode (options/aa.ts): the choice kept, FXAA by default, or ?aa=.
-    void rd.aa(aa());
+    loads.wait(rd.aa(aa()));
     const unaa = onAa(m => void draw.aa(m));
     const unlook = onLook(() => void draw.pixel(pixelOn()));
     unpixel = () => {
@@ -218,6 +227,11 @@ export const play = (
   // ranked room alone (conquest, the user, 2026-12-16).
   const profile = ranked ? createProfile() : undefined;
   const xpHud = profile && createXpBar(screen, profile);
+  if (xpHud) {
+    loads.wait(xpHud.ready);
+    // The end screen's (hud/end.ts), in the page's cache from now.
+    loads.wait(import('../profile/summary'));
+  }
   // The Dictator's bar, hidden in every other mode (hud/boss/).
   const bossBar = createBossBar(screen);
   // The crowd's excitement at the Dictator's fight, which its drawing will read (boss/).
@@ -289,6 +303,7 @@ export const play = (
     ws,
     canvas,
     progress,
+    loads,
     overture,
     world,
     rd,
@@ -385,7 +400,7 @@ export const play = (
     xp,
     bossBar,
     // The Dictator's fight's music, silent in every other mode (sfx/boss/).
-    bossMusic: createBossMusic(audio),
+    bossMusic: createBossMusic(audio, undefined, loads.wait),
     excite,
     send: m => ws.send(JSON.stringify(m)),
     // The own gun kill's hit-stop: the melee's drawn clock, never the steps.

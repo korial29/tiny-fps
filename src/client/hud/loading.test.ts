@@ -49,6 +49,23 @@ describe('loading', () => {
     expect(box.children).toHaveLength(0);
   });
 
+  it('is never behind the work a step tells of, nor goes back', () => {
+    vi.useFakeTimers();
+    const box = document.createElement('div');
+    const loader = createLoader(box, HIGHLINE);
+    const fill = box.firstElementChild!.shadowRoot!.querySelector('i')!;
+    const froms: number[] = [];
+    fill.animate = ((k: { transform: string }[]) =>
+      void froms.push(Number(k[0].transform.slice(7, -1)))) as never;
+    loader.part(0.5);
+    loader.part(0.25);
+    loader.part(1);
+    expect(froms).toHaveLength(2);
+    expect(froms[0]).toBeCloseTo(goal(0)[0] / 2, 5);
+    expect(froms[1]).toBeCloseTo(goal(0)[0], 5);
+    loader.destroy();
+  });
+
   it('is removed at once when the game goes', () => {
     const box = document.createElement('div');
     createLoader(box, HIGHLINE).destroy();

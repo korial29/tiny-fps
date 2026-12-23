@@ -62,6 +62,8 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     if (world.def.scenery === 'palace') {
       s.crowd(rd, melee.clock(now) / 1000);
     }
+    // Asked before the frame: the one that ends the loading has drawn all that came (loads.ts).
+    const loading = s.step < STEPS.length && s.loads.busy(now);
     const painted = rd.frame(
       pov,
       view,
@@ -113,8 +115,8 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     if (painted) {
       s.displayed = predictor.viewTick(now);
     }
-    if (s.step < STEPS.length) {
-      progress((s.step = STEPS.length));
+    if (s.step < STEPS.length && !(loading && s.step === STEPS.length - 1)) {
+      progress((s.step = loading ? STEPS.length - 1 : STEPS.length));
     }
     hud.aim(
       s.targeting?.frame(

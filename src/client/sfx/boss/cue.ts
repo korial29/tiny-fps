@@ -17,6 +17,8 @@ const later = (f: () => void) =>
 export const createBossMusic = (
   audio: Audio,
   load: () => Promise<{ piece: (id: PieceId) => Float32Array }> = () => import('./dictator'),
+  /** The loading bar's (play/loads.ts): it waits for the scores. */
+  wait: (p: Promise<unknown>) => void = () => {},
 ) => {
   const ready = new Map<PieceId, Float32Array>();
   let render: ((id: PieceId) => Float32Array) | undefined;
@@ -59,13 +61,15 @@ export const createBossMusic = (
         bus = [ctx, b];
         begin();
       });
-      load()
-        .then(m => {
-          render = m.piece;
-          later(ahead);
-          begin();
-        })
-        .catch(() => {});
+      wait(
+        load()
+          .then(m => {
+            render = m.piece;
+            later(ahead);
+            begin();
+          })
+          .catch(() => {}),
+      );
     }
     player?.phase(p);
   };

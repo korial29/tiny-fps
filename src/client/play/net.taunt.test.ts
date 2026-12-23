@@ -20,7 +20,7 @@ describe('the Hunter lines\u2019 sprite', () => {
   const rosters = (...sent: number[][]) => {
     const load = vi.fn();
     const onmessage = createNet(
-      { you: { id: 1, team: 0 }, roster: [] } as unknown as NetState,
+      { you: { id: 1, team: 0 }, loads: { wait: () => {} }, roster: [] } as unknown as NetState,
       new Proxy({} as NetDeps, {
         get: (_, key) =>
           key === 'world'

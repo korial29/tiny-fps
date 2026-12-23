@@ -78,7 +78,7 @@ export interface Drop {
   due: number;
 }
 
-/** The drop of `ids` for squad `n` of `team` at `at`, bought at tick `now`. */
+/** The drop of `ids` for squad `n` of `team` at `at`, sent at tick `now`, `delay` seconds long. */
 export const dropOf = (
   team: number,
   n: number,
@@ -86,12 +86,13 @@ export const dropOf = (
   at: Vec3,
   now: number,
   hz: number,
+  delay: number = DROP_DELAY,
 ): Drop => ({
   team,
   n,
   ids: ids.slice(0, MAX_SIZE),
   at,
-  due: now + DROP_DELAY * hz,
+  due: now + delay * hz,
 });
 
 const zones = new WeakMap<World, Vec3[]>();

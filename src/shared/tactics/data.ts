@@ -103,6 +103,12 @@ export const [INCOME_BASE, INCOME_POINT] = [1, 1];
 export const [TOP_UP_AT, TOP_UP, DROP_DELAY] = [3, 20, 15];
 export const [GENERATOR_CUT, LANDING] = [0.25, 6];
 /**
+ * A new squad's DROP_DELAY in two (training.ts, the user, 2026-12-23): the dropship's flight in
+ * sight (dropship/data.ts FLIGHT.IN), and before it the loading its card shows.
+ */
+export const FLIGHT_TIME = 9;
+export const TRAIN_TIME = DROP_DELAY - FLIGHT_TIME;
+/**
  * A landing zone under open sky (zone.ts, lot 4, 2026-12-20: Tranquility's base is inside its
  * dome): the radius of level floor it needs, how level (metres), the height over the floor from
  * which a brush is a roof, the farthest from the base it is looked for and the step it is looked

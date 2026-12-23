@@ -55,11 +55,11 @@ export const createDrops = (o: {
       o.shops()[sq.team].kinds,
     );
   /**
-   * `sq`'s fighters down on their way: they land DROP_DELAY seconds on, at a flank its side holds
+   * `sq`'s fighters down on their way: they land `delay` seconds on (DROP_DELAY), at a flank its side holds
    * (A or C) with `pad` or when nearer its goal, else at the side's landing zone (reinforce.ts
    * landsAt()).
    */
-  const send = (sq: Squad, pad: boolean): void => {
+  const send = (sq: Squad, pad: boolean, delay?: number): void => {
     const c = sq.command;
     const goal = c.kind === 'move' || c.kind === 'attack' ? c.at : centreOf(sq, alive);
     o.bought[sq.team]++;
@@ -71,6 +71,7 @@ export const createDrops = (o: {
         landsAt(o.room.world, o.points(), sq.team, goal, pad),
         o.ticks(),
         TICK_HZ,
+        delay,
       ),
     );
   };

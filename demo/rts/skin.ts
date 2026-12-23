@@ -1,6 +1,7 @@
 // The look of the tactics view's two consoles (the user, 2026-12-21: wider, styled, after the genre's
 // own): riveted gunmetal round dark wells, the side's colour along their edges, amber for what can
-// be done now. The sidebar (sidebar.ts) takes the right, the command bar (commands.ts) the bottom, while squads are selected.
+// be done now. The sidebar (sidebar.ts) takes the right, the squads' strip (strip.ts)
+// and, while squads are selected, the command bar under it (commands.ts) the bottom.
 import { RADAR_H, RADAR_W } from './radar';
 
 /** The sidebar's width, CSS pixels. */
@@ -25,7 +26,14 @@ const METAL =
   'repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px), linear-gradient(160deg, #474d5b, #2b2f39 45%, #23262f)';
 
 export const SKIN = `
+/* How far a dial is, 0 to 1: registered, so that it glides from one draw to the next. */
+@property --load {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 #rts-side,
+#rts-squads,
 #rts-bar {
   position: fixed;
   /* Under the markers' canvas, where our cursor is drawn. */
@@ -47,9 +55,28 @@ export const SKIN = `
   box-shadow: ${RAISED}, -4px 0 12px #0009;
 }
 #rts-side[hidden],
+#rts-squads[hidden],
 #rts-bar[hidden],
 #rts-tip[hidden] {
   display: none !important;
+}
+#rts-squads {
+  left: calc(50% - ${SIDEBAR_W / 2}px);
+  /* Just over the command bar's place, kept while it is hidden: a squad's portrait never moves. */
+  bottom: 94px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+  padding: 9px 12px 7px;
+  text-align: center;
+  border-top: 3px solid var(--team, #f2c94c);
+  box-shadow: ${RAISED}, 0 4px 14px #000b;
+}
+#rts-squads small {
+  display: block;
+  margin-top: 4px;
+  line-height: 18px;
+  color: #d8d4c8;
 }
 #rts-bar {
   left: calc(50% - ${SIDEBAR_W / 2}px);
@@ -76,6 +103,12 @@ export const SKIN = `
   padding: 2px 7px;
   background: linear-gradient(90deg, #14161c, #14161c66);
   border-left: 3px solid #f2c94c;
+}
+#rts-side h2 span {
+  float: right;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #e8e4da;
 }
 #rts-side small {
   font-size: 12px;
@@ -123,25 +156,73 @@ export const SKIN = `
   display: flex;
   gap: 6px;
 }
-#rts-side .card {
+#rts-side .cards > div {
   flex: 1;
+}
+#rts-side .card {
   box-sizing: border-box;
   padding: 5px 5px 6px;
   text-align: center;
   background: linear-gradient(#3a3f4c, #262a33);
   box-shadow: ${RAISED};
 }
-#rts-side .card img {
-  display: block;
+#rts-side .card .pic {
+  position: relative;
   width: 80px;
   height: 80px;
-  margin: 0 auto;
+  margin: 0 auto 3px;
+}
+#rts-side .card small {
+  display: block;
+  color: #e8e4da;
+}
+#rts-side .card img {
+  display: block;
+  width: 100%;
+  height: 100%;
   image-rendering: pixelated;
   outline: 1px solid #07080b;
   filter: grayscale(0.8) brightness(0.6);
 }
-#rts-side .card.can img {
+#rts-side .card.can img,
+#rts-side .card.load img {
   filter: none;
+}
+/* The dial: a dark glass swept clear clockwise from the top, a bright hand at its edge. */
+.rts-page .clock {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    #0000 calc(var(--load) * 1turn - 5deg),
+    #ffe9a8 calc(var(--load) * 1turn - 4deg) calc(var(--load) * 1turn),
+    #07080bc8 calc(var(--load) * 1turn + 0.5deg)
+  );
+}
+#rts-side .card.load {
+  background: linear-gradient(#2f4a5c, #1a2833);
+  box-shadow:
+    ${RAISED},
+    0 0 0 1px #7cc4ec;
+  transition: --load 0.26s linear;
+}
+#rts-side .card.held .clock {
+  filter: saturate(0);
+}
+#rts-side .card .hold {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font: bold 12px/20px monospace;
+  color: #14161c;
+  background: #f2c94c;
+  animation: rts-hold 1.2s steps(2, jump-none) infinite;
+}
+@keyframes rts-hold {
+  to {
+    opacity: 0.45;
+  }
 }
 #rts-side .card.can {
   background: linear-gradient(#5d5127, #332d1a);
@@ -165,30 +246,22 @@ export const SKIN = `
   margin-top: 2px;
   background: #07080b;
 }
+#rts-side .card.load .bar i {
+  background: linear-gradient(#bfe6fb, #4f9cc8);
+}
 #rts-side .bar i {
   display: block;
+  width: calc(var(--load) * 100%);
   height: 100%;
   background: linear-gradient(#ffe08a, #c99a1e);
 }
-#rts-side .squads {
-  display: flex;
-  gap: 5px;
-}
-#rts-side .squads > div {
-  flex: 1;
-}
-#rts-side .slot {
-  box-sizing: border-box;
-  height: 67px;
-  background: #07080b66;
-  box-shadow: ${SUNK};
-}
-/* A squad's portrait, in the sidebar and in the command bar. */
+/* A squad's portrait. */
 .rts-page .face {
   position: relative;
   box-sizing: border-box;
   width: 67px;
   height: 67px;
+  margin: 0 auto;
   background: #07080b;
   box-shadow: 0 0 0 1px #07080b;
 }
@@ -247,15 +320,15 @@ export const SKIN = `
 .rts-page .face .pips u.up {
   background: linear-gradient(#b4ec92, #5da33a);
 }
-#rts-side [data-buy] {
+#rts-squads [data-buy] {
   display: block;
   margin-top: 4px;
-  text-align: center;
+  line-height: 18px;
   color: #b4b0a4;
   background: #1b1e26;
   box-shadow: ${RAISED};
 }
-#rts-side [data-buy].can {
+#rts-squads [data-buy].can {
   color: #14161c;
   background: linear-gradient(#ffe08a, #d9ab33);
 }
@@ -268,14 +341,9 @@ export const SKIN = `
   border-left: 1px solid #15171d;
   box-shadow: inset 1px 0 0 #596072;
 }
-#rts-bar .face,
 #rts-bar b {
   width: 50px;
   height: 50px;
-}
-#rts-bar .face .drop {
-  inset: 12px 0 10px;
-  font: bold 18px/28px monospace;
 }
 #rts-bar b {
   box-sizing: border-box;
@@ -325,18 +393,18 @@ export const SKIN = `
   display: none;
 }
 #rts-side .card.hover,
-#rts-side [data-buy].hover,
+#rts-squads [data-buy].hover,
 .rts-page .face.hover,
 #rts-bar b.hover {
   filter: brightness(1.3);
 }
-/* A low window: the radar and the portraits give way, so that four squads stay in it. */
+/* A low window: the radar and the cards give way. */
 @media (max-height: 699px) {
   #rts-radar {
     width: ${(RADAR_W * 0.62).toFixed(0)}px;
     height: ${(RADAR_H * 0.62).toFixed(0)}px;
   }
-  #rts-side .card img {
+  #rts-side .card .pic {
     width: 56px;
     height: 56px;
   }
@@ -356,7 +424,6 @@ export const SKIN = `
   #rts-bar > div + div {
     padding-left: 5px;
   }
-  #rts-bar .face,
   #rts-bar b {
     width: 36px;
     height: 36px;
@@ -368,10 +435,6 @@ export const SKIN = `
     width: 26px;
     height: 26px;
   }
-  #rts-bar .face .drop {
-    inset: 8px 0 6px;
-    font: bold 14px/20px monospace;
-  }
 }
 /* The boards over the view, clear of the consoles. */
 .side #rts-score,
@@ -382,7 +445,8 @@ export const SKIN = `
   top: 6px;
   bottom: auto;
 }
+/* The command bar takes the button's place under the strip: over the strip then. */
 .orders #rts-tab {
-  bottom: 98px;
+  bottom: 212px;
 }
 `;

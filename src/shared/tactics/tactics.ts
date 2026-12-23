@@ -39,6 +39,7 @@ import { onRadar, seenBy } from './fog';
 import { createDrops } from './drops';
 import { createOrders } from './orders';
 import { createRecruits } from './recruit';
+import { createTraining } from './training';
 import { ordersOf, squadsOf, staged } from './squads';
 import { flanksOf, holds, incomeOf, landingOf } from './reinforce';
 import type { Bonus } from './reinforce';
@@ -197,6 +198,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     forces.forEach((force, t) => (bank[t] = shops[t].budget - costOfForce(force, shops[t].kinds)));
     bought.fill(0);
     reinforce.reset();
+    training.reset();
     winner = -1;
     wiped = false;
     played = 0;
@@ -346,10 +348,11 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
       bank[t] += incomeOf(t, points) / TICK_HZ;
     }
     landed.clear();
+    training.step();
     land();
     upNow = [0, 1].map(t => players.filter(p => p.info.team === t && !p.state.down).length);
     winner = winnerOf(held);
-    const out = winner < 0 ? wipedOf(upNow, reinforce.list()) : [];
+    const out = winner < 0 ? wipedOf(upNow, [...reinforce.list(), ...training.running()]) : [];
     wiped = out.length > 0;
     if (out.length === 1) {
       winner = 1 - out[0];
@@ -395,13 +398,8 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     refresh,
   });
   const { missing, priceOf, buy, land } = reinforce;
-  const { recruit } = createRecruits({
-    room,
-    squads: () => squads,
-    shops: () => shops,
-    bank,
-    send: reinforce.send,
-  });
+  const field = { room, squads: () => squads, shops: () => shops, bank, send: reinforce.send };
+  const training = createTraining({ ...field, ...createRecruits(field) });
 
   const { seatOfHero, leadOf, botOf, downed, heroStatus, takeOver, heroIntent } = createHeroes({
     room,
@@ -536,9 +534,12 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     stance,
     /** Reinforces `sq` (R; `pad`: Shift with R, on a flank its side holds, A or C). */
     buy: (sq: Squad, pad = false) => buy(sq, pad),
-    /** Buys seat `seat` a new squad of `type` (recruit.ts): refused to the AI's. Whether it was bought. */
-    recruit: (seat: number, type: number, pad = false) =>
-      seats[seat]?.kind === 'human' && recruit(seat, type, pad),
+    /** Seat `seat`'s click on a new squad of `type`, or its loading's `cancel` (training.ts): refused to the AI's. */
+    recruit: (seat: number, type: number, pad = false, cancel = false) =>
+      seats[seat]?.kind === 'human' &&
+      (cancel ? training.cancel(seat, type) : training.click(seat, type, pad)),
+    /** `team`'s squads being loaded. */
+    trainings: (team = side) => training.list(team),
     /** What reinforcing `sq` costs now (Infinity: nothing to buy, or a drop under way). */
     priceOf,
     /** Each side's reinforcement points and what they earn a second. */

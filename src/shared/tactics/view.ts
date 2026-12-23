@@ -57,6 +57,7 @@ export const frameOf = (room: Room, t: Tactics, team: number): TacticsFrame => (
     .drops()
     .filter(d => d.team === team || t.onRadar(team, d.at))
     .map(d => ({ team: d.team, n: d.n, left: d.left, due: d.due & 0xffff, at: d.at })),
+  trainings: t.trainings(team),
   bank: t.bank()[team] ?? 0,
   seen: seenOf(room, t, team),
   held: t.held(),

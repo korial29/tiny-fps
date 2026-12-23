@@ -1283,8 +1283,10 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
 - **Consoles** (the user, 2026-12-21, after Dune 2000 and the genre's own). On
   the right the sidebar: `radar.ts` (the floors from above, painted once, then
   points, fighters seen, drops and the camera's outline) and `sidebar.ts`
-  (points, a card for each kind to buy, our squads). At the bottom, while
-  squads are selected, the command bar, `commands.ts`: their orders, stance and
+  (points, a card for each kind to load: a click starts it, holds it or goes
+  on, the right button cancels). At the bottom our squads' strip, `strip.ts` (a
+  click selects one and brings the camera over it), and under it, while squads
+  are selected, the command bar, `commands.ts`: their orders, stance and
   formations as icons. A part's words show on hover (`tip.ts`).
   `skin.ts` holds their look and sizes. They let the mouse through: `hits.ts` finds
   the part under our drawn cursor and `control.ts` does it. Several squads sent
@@ -1297,11 +1299,13 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   open; `Player.driven` false lets the room play the hero (the page follows him
   from the snapshots, `predict.ts`).
 - **Protocol** (`protocol/tactics.ts`). Page to room, JSON: `order`, `buy`,
-  `recruit` (a new squad from the bank while a side has fewer than 4,
-  `tactics/recruit.ts`; the AI commander buys none), `ready` (the requisition's force), `possess` (Tab). Room to page: the binary
+  `recruit` (a click on a new squad while a side has fewer than 4: paid, loaded
+  for `TRAIN_TIME`, held by another click, refunded with `cancel`,
+  `tactics/training.ts`, then flown in, `tactics/recruit.ts`; the AI commander
+  buys none), `ready` (the requisition's force), `possess` (Tab). Room to page: the binary
   MSG_TACTICS frame each `FRAME_EVERY` (0.5 s): points, bank, seen enemies, each
   side's hold, reinforcements and fighters, our squads (order, kind, fighters,
-  formation, stance, high ground) and the drops we may see; the roster's
+  formation, stance, high ground), those being loaded and the drops we may see; the roster's
   `tactics: { seat, held, wait }`; and each match's end, `{ t: 'tactics', end }`.
 - **Seats** (`seating.ts`). The first person to join takes red, the second blue,
   each in a bot's body of his team; a third is refused (`{ t: 'full', why }`).

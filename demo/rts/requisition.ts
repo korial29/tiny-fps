@@ -1,9 +1,9 @@
 // The requisition screen (Claude's design, 2026-12-20, after Ground Control): before the first drop
 // the player picks 1 to MAX_SQUADS squads on a budget of BUDGET points, over the frozen overview.
-// Click a type to add a squad, a slot to remove it; keys 1-3 add, Backspace removes the last,
-// Enter deploys. While it is open it takes every key and mouse event that is not its own, so
-// the tactics view's controls (control.ts: digits select squads) stay still; the styles are the
-// page's HUD (rts.html). Plain DOM, outside the game's shadow root; the maths are force.ts's.
+// Each kind has a − and a + (its card adds too, the right button removes), each squad taken a cross;
+// keys 1-3 add, with Shift remove, Backspace removes the last, Enter deploys. While it is open it takes every key and mouse event that is not its own, so
+// the tactics view's controls (control.ts: digits select squads) stay still; the styles are
+// requisition-skin.ts's. Plain DOM, outside the game's shadow root; the maths are force.ts's.
 import { DEFAULT_FORCE, MAX_SQUADS } from '../../src/shared/tactics/data';
 import {
   SHOP,
@@ -15,32 +15,16 @@ import {
   without,
 } from '../../src/shared/tactics/force';
 import type { Force, Shop } from '../../src/shared/tactics/force';
+import { createPortraits } from './portraits';
+import { REQ_STYLE } from './requisition-skin';
 
-const COLOUR = '#f2c94c';
-const STYLE = `
-#rts-req { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
-  background: #0a0b0fa0; font: 12px/1.4 monospace; color: #e8e4da; user-select: none; }
-#rts-req[hidden] { display: none; }
-#rts-req .box { width: 640px; max-width: 94vw; padding: 14px 18px 16px; background: #14161cf0; border: 1px solid #3a3d48; }
-#rts-req h1 { margin: 0 0 2px; font-size: 16px; letter-spacing: 2px; color: ${COLOUR}; }
-#rts-req .sub { color: #9a968c; margin-bottom: 10px; }
-#rts-req .points { margin: 8px 0; font-size: 13px; }
-#rts-req .points b { color: ${COLOUR}; }
-#rts-req .row { display: flex; gap: 8px; margin-bottom: 8px; }
-#rts-req .card, #rts-req .slot { flex: 1; padding: 6px 8px; border: 1px solid #3a3d48; background: #1b1e26; cursor: pointer; }
-#rts-req .card:hover:not(.off), #rts-req .slot.full:hover { border-color: ${COLOUR}; }
-#rts-req .card.off { opacity: 0.4; cursor: not-allowed; }
-#rts-req .card b, #rts-req .slot b { color: #fff; }
-#rts-req .card .cost { float: right; color: ${COLOUR}; }
-#rts-req .card small, #rts-req .slot small { display: block; color: #9a968c; font-size: 10px; margin-top: 2px; }
-#rts-req .slot { text-align: center; min-height: 34px; cursor: default; border-style: dashed; color: #6b6e78; }
-#rts-req .slot.full { cursor: pointer; border-style: solid; text-align: left; color: #e8e4da; }
-#rts-req .warn { color: #ff9d5c; }
-#rts-req .go { display: block; margin: 12px 0 0 auto; padding: 6px 22px; font: 13px monospace; color: #14161c; background: ${COLOUR};
-  border: 0; cursor: pointer; }
-#rts-req .go:disabled { background: #3a3d48; color: #6b6e78; cursor: not-allowed; }
-#rts-req .keys { margin-top: 8px; color: #9a968c; font-size: 10px; }
-`;
+/** The last change made to the force: a squad of `kind` in (`by` 1) or out (-1). */
+export interface Change {
+  kind: number;
+  by: 1 | -1;
+}
+
+type Art = (role: number) => string | undefined;
 
 /**
  * The word under the slots (the user, 2026-12-21: deployed with 3 fighters against 14 unawares): a
@@ -48,39 +32,75 @@ const STYLE = `
  */
 const adviceOf = (force: Force, shop: Shop): string => {
   if (force.length >= MAX_SQUADS) {
-    return 'Every slot is taken: click a squad to remove it.';
+    return 'Every slot is taken. Points left are kept for the match.';
   }
   return shop.kinds.some((_, k) => canAdd(force, k, shop))
-    ? '<span class="warn">You can still afford a squad.</span>'
-    : 'Not enough points for another squad: click one to remove it.';
+    ? '<span class="warn">You can still afford a squad.</span> Points left are kept for the match.'
+    : 'Not enough points for another squad. Points left are kept for the match.';
 };
 
-/** The screen's HTML for `force`, picked in `shop`. */
-export const screenHtml = (force: Force, shop: Shop = SHOP): string => {
+/** What the last change did, in the words' colour of its way. */
+const saidOf = (shop: Shop, last?: Change): string => {
+  if (!last) {
+    return '';
+  }
+  const { name, cost } = shop.kinds[last.kind];
+  return last.by > 0
+    ? `<b class="in">+ ${name} added: ${cost} points spent</b>`
+    : `<b class="out">− ${name} removed: ${cost} points back</b>`;
+};
+
+/**
+ * The screen's HTML for `force`, picked in `shop` (the user, 2026-12-23: what was added or removed
+ * did not read): each kind with its count between a − and a +, the squads taken with a cross each,
+ * the budget as a bar cut into their prices, and the last change in words.
+ */
+export const screenHtml = (
+  force: Force,
+  shop: Shop = SHOP,
+  last?: Change,
+  art: Art = () => undefined,
+): string => {
+  const img = (k: number) => `<img src="${art(shop.kinds[k].role) ?? ''}" alt="">`;
   const cards = shop.kinds
-    .map(
-      (t, k) =>
-        `<div class="card${canAdd(force, k, shop) ? '' : ' off'}" data-add="${k}">` +
-        `<span class="cost">${t.cost}</span><b>${k + 1} ${t.name}</b>` +
-        `<small>${t.size} fighters</small><small>${t.about}</small></div>`,
-    )
+    .map((t, k) => {
+      const n = force.filter(f => f === k).length;
+      const can = canAdd(force, k, shop);
+      return (
+        `<div class="card${can ? '' : ' off'}"><div class="add" data-add="${k}">${img(k)}<b>${t.name}</b>` +
+        `<small>${t.about}</small></div>` +
+        `<div class="step"><button data-drop="${k}" title="Remove one" ${n ? '' : 'disabled'}>−</button>` +
+        `<span><b>${n}</b> × ${t.cost} points</span>` +
+        `<button data-add="${k}" title="Add one" ${can ? '' : 'disabled'}>+</button></div></div>`
+      );
+    })
     .join('');
   const slots = Array.from({ length: MAX_SQUADS }, (_, k) => {
     const t = force[k] === undefined ? undefined : shop.kinds[force[k]];
+    const fresh = last?.by === 1 && k === force.length - 1 ? ' new' : '';
     return t
-      ? `<div class="slot full" data-slot="${k}"><b>${t.name}</b> ${t.cost}<small>click to remove</small></div>`
-      : `<div class="slot">empty</div>`;
+      ? `<div class="slot${fresh}">${img(force[k])}<div><b>${t.name}</b><small>${t.size} fighters</small></div>` +
+          `<button data-slot="${k}" title="Remove">✕</button></div>`
+      : `<div class="slot empty">free slot</div>`;
   }).join('');
   const fighters = force.reduce((n, t) => n + shop.kinds[t].size, 0);
+  const left = leftOf(force, shop);
+  const part = (cost: number, text: string, cls = '') =>
+    cost > 0
+      ? `<i class="${cls}" style="width:${((100 * cost) / shop.budget).toFixed(2)}%">${text}</i>`
+      : '';
+  const budget =
+    force
+      .map(t => part(shop.kinds[t].cost, `${shop.kinds[t].name} ${shop.kinds[t].cost}`))
+      .join('') + part(left, String(left), 'left');
   return (
-    `<div class="box"><h1>REQUISITION</h1>` +
-    `<div class="sub">Pick up to ${MAX_SQUADS} squads. Points left reinforce or buy squads in the match.</div>` +
-    `<div class="row">${cards}</div><div class="row">${slots}</div>` +
-    `<div class="points"><b>${fighters}</b> fighters · <b>${force.length}</b> / ${MAX_SQUADS} squads</div>` +
-    `<div>${adviceOf(force, shop)}</div>` +
-    `<div class="points">Points left <b>${leftOf(force, shop)}</b> / ${shop.budget} (spent ${costOfForce(force, shop.kinds)})</div>` +
-    `<button class="go" data-go ${valid(force, shop) ? '' : 'disabled'}>Deploy</button>` +
-    `<div class="keys">1-${shop.kinds.length} add a squad · click a slot or Backspace remove · Enter deploy</div></div>`
+    `<div class="box"><h1>PREPARE YOUR FORCE</h1>` +
+    `<h2>Available troops</h2><div class="row">${cards}</div>` +
+    `<h2>Your force<span>${force.length} / ${MAX_SQUADS} squads · ${fighters} fighters</span></h2><div class="row">${slots}</div>` +
+    `<h2>Points<span>${costOfForce(force, shop.kinds)} spent · ${left} left of ${shop.budget}</span></h2><div class="budget">${budget}</div>` +
+    `<div class="foot"><div class="said">${saidOf(shop, last)}${adviceOf(force, shop)}</div>` +
+    `<button class="go" data-go ${valid(force, shop) ? '' : 'disabled'}>Deploy</button></div>` +
+    `<div class="keys">1-${shop.kinds.length} add · Shift+1-${shop.kinds.length} or right click remove · Backspace remove the last · Enter deploy</div></div>`
   );
 };
 
@@ -100,7 +120,7 @@ export const createRequisition = (o: {
   /** The screen's first pick: today's force (DEFAULT_FORCE) where the shop allows it, else none. */
   const first: Force = valid(DEFAULT_FORCE, shop) ? DEFAULT_FORCE : [];
   const style = document.createElement('style');
-  style.textContent = STYLE;
+  style.textContent = REQ_STYLE;
   const el = document.createElement('div');
   el.id = 'rts-req';
   el.hidden = true;
@@ -108,9 +128,22 @@ export const createRequisition = (o: {
   signal?.addEventListener('abort', () => (style.remove(), el.remove()));
   let force: Force = first;
   let open = false;
+  let last: Change | undefined;
   const draw = () => {
-    el.innerHTML = screenHtml(force, shop);
+    el.innerHTML = screenHtml(force, shop, last, art);
   };
+  const art = createPortraits(() => open && draw());
+  /** The force `to`, a squad of `kind` in or out: drawn with its change, nothing when it is the same. */
+  const change = (to: Force, kind: number, by: Change['by']) => {
+    if (to.length !== force.length) {
+      force = to;
+      last = { kind, by };
+      draw();
+    }
+  };
+  const add = (kind: number) => change(withType(force, kind, shop), kind, 1);
+  const removeAt = (k: number) => k >= 0 && change(without(force, k), force[k], -1);
+  const remove = (kind: number) => removeAt(force.lastIndexOf(kind));
   const go = () => {
     if (open && valid(force, shop)) {
       open = false;
@@ -133,11 +166,9 @@ export const createRequisition = (o: {
       stop(e);
       const n = /^(?:Digit|Numpad)(\d)$/.exec(e.code)?.[1];
       if (n !== undefined && Number(n) >= 1 && Number(n) <= shop.kinds.length) {
-        force = withType(force, Number(n) - 1, shop);
-        draw();
+        (e.shiftKey ? remove : add)(Number(n) - 1);
       } else if (e.code === 'Backspace') {
-        force = without(force, force.length - 1);
-        draw();
+        removeAt(force.length - 1);
       } else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat) {
         go();
       }
@@ -167,25 +198,34 @@ export const createRequisition = (o: {
     },
     { capture: true, signal },
   );
+  const partOf = (e: Event) =>
+    (e.target as Element).closest<HTMLElement>('[data-add], [data-drop], [data-slot], [data-go]')
+      ?.dataset;
   el.addEventListener('click', e => {
-    const hit = (e.target as Element).closest<HTMLElement>('[data-add], [data-slot], [data-go]');
-    if (!hit) {
-      return;
-    }
-    if (hit.dataset.add !== undefined) {
-      force = withType(force, Number(hit.dataset.add), shop);
-      draw();
-    } else if (hit.dataset.slot !== undefined) {
-      force = without(force, Number(hit.dataset.slot));
-      draw();
-    } else {
+    const { add: kind, drop, slot, go: deploy } = partOf(e) ?? {};
+    if (kind !== undefined) {
+      add(Number(kind));
+    } else if (drop !== undefined) {
+      remove(Number(drop));
+    } else if (slot !== undefined) {
+      removeAt(Number(slot));
+    } else if (deploy !== undefined) {
       go();
+    }
+  });
+  // The right button on a kind takes one out, as it gives a loading up in the match (sidebar.ts).
+  el.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    const kind = partOf(e)?.add;
+    if (kind !== undefined) {
+      remove(Number(kind));
     }
   });
   return {
     /** Shows the screen with the default force (or `from`). */
     show(from: Force = first) {
       force = from;
+      last = undefined;
       open = true;
       el.hidden = false;
       draw();

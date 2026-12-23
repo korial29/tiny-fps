@@ -9,7 +9,7 @@ export const tip = (name: string, key: string, about: string): string =>
 /** CSS pixels between the card and what it tells of. */
 const GAP = 10;
 
-/** Shows the card of `part` (none: hidden), left of the sidebar's parts, over the command bar's. */
+/** Shows the card of `part` (none: hidden), left of the sidebar's parts, over the strip's and the command bar's. */
 export const showTip = (part: Element | undefined): void => {
   const card = document.getElementById('rts-tip');
   if (!card) {
@@ -32,7 +32,9 @@ export const showTip = (part: Element | undefined): void => {
   const x = beside
     ? part.closest('#rts-side')!.getBoundingClientRect().left - c.width - GAP
     : r.left + r.width / 2 - c.width / 2;
-  const y = beside ? r.top : part.closest('#rts-bar')!.getBoundingClientRect().top - c.height - GAP;
+  const y = beside
+    ? r.top
+    : part.closest('#rts-bar, #rts-squads')!.getBoundingClientRect().top - c.height - GAP;
   card.style.left = `${Math.max(4, x)}px`;
   card.style.top = `${Math.max(4, Math.min(innerHeight - c.height - 4, y))}px`;
 };

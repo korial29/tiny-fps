@@ -174,15 +174,17 @@ export const createPage = (host: HTMLElement) => {
     const radar = document.createElement('canvas');
     radar.id = 'rts-radar';
     glass.append(radar);
-    return { root: bar, radar, build: part('div'), squads: part('div') };
+    return { root: bar, radar, build: part('div') };
   };
   const page = {
     root,
     game: el('div', 'game'),
     marks: el('canvas', 'marks'),
     info: el('div', 'info'),
-    /** The tactics view's sidebar (sidebar.ts): the radar, what is bought, the squads. */
+    /** The tactics view's sidebar (sidebar.ts): the radar, the points, the troops to load. */
     side: sidebar(),
+    /** Our squads (strip.ts), over the command bar's place. */
+    strip: el('div', 'squads', true),
     /** The selected squads' command bar (commands.ts). */
     bar: el('div', 'bar', true),
     /** What the part under the cursor is (tip.ts). */

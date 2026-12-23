@@ -359,6 +359,8 @@ def advisor_terran():
     body, gloves = arm(c, body, back)
     selout(c, body, 0.3)
     y, x = grid(H, W)
+    rim = y >= 344
+    c[rim] = back[rim]  # the table's front edge unbroken: his arms rest behind it (2026-12-23)
     d = np.hypot(x - GLOBE[0], y - GLOBE[1])
     spill = body & (d < 420)  # the globe's cold light on what faces it, fading with distance
     c[spill] += HOLO_LIGHT * 0.12 * np.exp(-d[spill] / 120)[..., None]

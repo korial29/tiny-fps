@@ -7,16 +7,13 @@ gives fingers.
 - The pose is the user's of 2026-12-21: both forearms on the table, the hands joined in front of
   him, a calm officer leaning on it, right of the globe.
 - He is turned slightly to the globe and the arms follow (the user, 2026-12-23: "the perspective
-  does not follow at the arms and shoulders"; the first solids were built square on). One turn, one
-  camera (adv_terran_light.py). His left side (our right) is the near one: its elbow low on the
-  table, its forearm across it at nearly full length; the far elbow is behind the table's edge, its
-  forearm coming towards us, so shortened, its upper arm from behind the breastplate.
+  does not follow at the arms and shoulders"): one turn, one camera (adv_terran_light.py), one
+  posture (adv_terran_body.py). His left side (our right) is the near one: its elbow low on the table,
+  its forearm across it at nearly full length; the far elbow is on the table's edge.
 - One build for both arms, the same measures, on his head (112 px high, 95 wide): forearm
-  134 px from the elbow to the wrist (1.2 heads), drawn 85 on the far side and 134 on the near one;
+  134 px from the elbow to the wrist (1.2 heads);
   50 px thick by the elbow, 38 at the wrist; upper arm 62 thick (0.65 head width) at the shoulder;
   a fist 46 wide (0.48 head width) and 53 long with its knuckles (0.47 head).
-- The capture's shoulders are level, seen from his own height, and the table is seen from above, so the
-  near shoulder's joint is set 19 px higher over the table: he leans a little on the far arm.
 - The shoulder plates are adv_terran_pads.py's, lapped on the upper arms.
 - The hands: his right fist (our left) lies on its little finger's side, its back to us, the
   thumb's side up; his left hand is laid over it, its back to us too, its four fingers bent round
@@ -30,13 +27,14 @@ import numpy as np
 
 from .adv_hyoko_hand import melt
 from .adv_krigare_solid import Bracer, Fist, Frame, bone, clear, unit
+from .adv_terran_body import ELBOWS, JOINTS, TRUNK, WRISTS, marks
 from .adv_terran_light import HOLO, PLATE, SUIT, TOP, View, ground, lip, turned, worn
-from .adv_terran_pads import ELBOWS, JOINTS, MIDDLE, pauldrons
+from .adv_terran_pads import BEVEL, PADS
 from .advisor_hd import H, W
 from .dictator_hd import ramp
-from .realism import blur
+from .realism import grid, hexf
 
-BOX = (470, 160, 900, 356)
+BOX = (460, 155, 910, 356)
 CLOTH, COBALT, GLOVE = range(3)
 LEATHER = ('#060608', '#161318', '#251f24', '#3a3439', '#5a5358', '#8a8288')
 RAMPS = {CLOTH: SUIT, COBALT: PLATE, GLOVE: LEATHER}
@@ -95,32 +93,29 @@ class Arm:
                 (GLOVE, self.cuff), (GLOVE, self.palm)] + [(GLOVE, lambda P, i=i: f.finger(P, i)) for i in range(4)]
 
 
-# Both arms in his turned frame: to his left, to his front, up, from the middle between the elbows
-# on the table. Mirrored but for the hands, the left one over the right.
-UPPER = 118.0  # the upper arm, its root deep under the shoulder plates
 BACK = turned(0, 0.74, 0.67)
-
-
-def limb(side, joint, elbow, point):
-    root = elbow + unit(joint - elbow) * UPPER
-    return Arm(root, elbow, MIDDLE + turned(side * 45, 78, 25), turned(*point), BACK, side < 0)
-
-
-RIGHT = limb(-1, JOINTS[0], ELBOWS[0], (1, 0.12, -0.06))
-LEFT = limb(1, JOINTS[1], ELBOWS[1], (-0.92, 0.36, 0.13))
+# Mirrored in his turned frame but for the hands, the left one over the right.
+RIGHT = Arm(JOINTS[0], ELBOWS[0], WRISTS[0], turned(1, 0.12, -0.06), BACK, True)
+LEFT = Arm(JOINTS[1], ELBOWS[1], WRISTS[1], turned(-0.92, 0.36, 0.13), BACK, False)
 ARMS = (RIGHT, LEFT)
 EACH = 10  # the parts of an arm
+LAPS = 6  # the shoulder plates' pieces, after both arms'; the trunk's suit and two plates last
+SUIT_AT = 2 * EACH + LAPS
 
 
 def shade():
-    """Both arms seen from the table's view: their colours and coverage over BOX, the plates' mask,
-    the gloves', and the scene for the shadows."""
+    """The whole figure under his neck seen from the table's view: its colours and coverage over
+    BOX, the masks of the plates that take the wear, the gloves and the breastplate, and the scene
+    for the shadows."""
     parts = [p for a in ARMS for p in a.parts()]
+    parts += [(COBALT, lambda P, p=p, i=i: p.piece(P, i)) for p in PADS for i in range(LAPS // 2)]
+    parts += list(zip((CLOTH, COBALT, COBALT), TRUNK.parts()))
     v = View(BOX, [fn for _, fn in parts])
     Q, which, s = v.Q, v.which, v.s
     mats = np.array([m for m, _ in parts])[which]
     glove = mats == GLOVE
-    s[:] = np.where((mats == COBALT) & (s > 0.6), 0.6 + 0.35 * (s - 0.6), s)  # no glare by the globe
+    s[:] = np.where((mats == COBALT) & (s > 0.6), 0.6 + 0.2 * (s - 0.6), s)  # no glare by the globe
+    s[mats == CLOTH] = np.minimum(s[mats == CLOTH], 0.55)
     s[glove] = leather(s, Q, v.ds, which)[glove]
     lips = np.zeros(len(Q), bool)
     for a, arm in enumerate(ARMS):  # the cops' rims at the bend, a rolled lip and its groove
@@ -128,7 +123,6 @@ def shade():
         on = which == a * EACH + 2
         lips[on & (far < 1.8)] = True
         s[on & (far >= 1.8) & (far < 3.2)] -= 0.12
-    for a, arm in enumerate(ARMS):
         for k, br in ((1, arm.brace), (3, arm.vambrace)):
             on = which == a * EACH + k
             u, lap, _ = br.local(Q)
@@ -136,6 +130,18 @@ def shade():
             s[on & (lap < 2.6 / w) & (u > 0.05)] -= 0.22  # under the next plate's edge
             lips[on & (lap > 1 - 1.6 / w)] = True
             s[on & (lap < 1 - 1.6 / w) & (lap > 1 - 3.0 / w)] -= 0.10  # the groove inside its lip
+    for k in range(LAPS):
+        *_, e = PADS[k // (LAPS // 2)].local(Q, k % (LAPS // 2))
+        on = which == 2 * EACH + k
+        lips |= on & (e < 1.6)
+        s[on & (e > BEVEL - 0.8) & (e < BEVEL + 0.8)] -= 0.12  # the groove where the rim bends
+    for k, outline in ((1, TRUNK.upper), (2, TRUNK.lower)):
+        on, e = which == SUIT_AT + k, outline(Q)
+        lips |= on & (e < 1.5)
+        s[on & (e >= 1.5) & (e < 3.0)] -= 0.10
+    trunk = which >= SUIT_AT
+    s[which == SUIT_AT] *= 0.62  # the undersuit's black
+    s[trunk] += 0.10 * v.cool[trunk] + 0.07 * (mats[trunk] == COBALT)  # the near flank, by the screens
     col = np.zeros((len(Q), 3))
     for m, cols in RAMPS.items():
         k = mats == m
@@ -143,7 +149,7 @@ def shade():
     lip(col, lips, s)
     v.gloss(col, np.choose(mats, (0.2, 1.0, 0.25))[:, None])  # the plates shine, the suit and the leather hardly
     img, a = v.image(col)
-    return img, a, v.mask((mats == COBALT) & ~lips), v.mask(glove), v.mask(which < 2), v.scene
+    return img, a, v.mask((mats == COBALT) & ~lips), v.mask(glove), v.mask(which == SUIT_AT + 2), v.scene
 
 
 def leather(s, Q, ds, which):
@@ -182,28 +188,28 @@ def on_table(c, scene, bare):
 
 
 def arm(c, body, back):
-    """The traced arms taken out (the room behind them again), the modelled ones put in under the
-    shoulder plates, their shadow on the table. Returns the body's new mask and the gloves'."""
-    body, shell, plates, faces, chest = pauldrons(c, body, back, [f for a in ARMS for f in (a.cloth, a.brace)])
+    """The capture taken out under his neck (the room behind it again), the modelled torso, arms
+    and hands put in, their shadow on the table. Returns the body's new mask and the gloves'."""
+    y, x = grid(H, W)
+    was = c.copy()
+    head = body & (y < 178) & (x > 620) & (x < 740) & ((c[..., 0] > c[..., 2] + 0.03) & (c @ np.array([0.3, 0.59, 0.11]) > 0.1) | (y < 158))
+    head &= (y < 158) | ((x > 646) & (x < 719 - np.clip(y - 163, 0, 9)))
+    old = body & ~head
+    c[old] = back[old]
     x0, y0, x1, y1 = BOX
     win = (slice(y0, y1), slice(x0, x1))
-    img, a, cob, leath, root, scene = shade()
+    img, a, *masks, scene = shade()
     full, col = np.zeros((H, W)), np.zeros((H, W, 3))
     full[win], col[win] = a, img
-    cobalt, gloves = np.zeros((H, W), bool), np.zeros((H, W), bool)
-    cobalt[win], gloves[win] = cob, leath
-    far = np.zeros((H, W), bool)
-    far[win] = root
-    m = (full > 0.5) & ~shell & ~(far & chest)  # the far upper arm comes from behind the chest he turns to us
-    on_table(c, scene, ~m & ~shell)
+    cobalt, gloves, breast = (np.zeros((H, W), bool) for _ in masks)
+    for whole, part in zip((cobalt, gloves, breast), masks):
+        whole[win] = part
+    m = (full > 0.5) & ~head
+    on_table(c, scene, ~m)
     worn(col, cobalt & m, 29)
-    worn(plates, faces & shell, 31)
-    near = np.zeros((H, W))  # the shoulder plates' lower rims shade the arms under them
-    for k in range(1, 9):
-        near = np.maximum(near, np.roll(shell, k, 0) * (1 - k / 9))
-    col *= (1 - 0.6 * near)[..., None]
-    sh = blur(m.astype(float), 4) * (body & ~m & ~shell)  # the arms' shade on the chest behind them
-    c *= (1 - 0.6 * np.clip(sh, 0, 1))[..., None]
+    marks(col, was, breast & m)
     c[m] = col[m]
-    c[shell] = plates[shell]
-    return body | m | shell, gloves & m
+    # The dawn along the near shoulder's edge, as on the capture.
+    top = m & ~np.roll(m | head, 1, 0) & (x > 716) & (x < 800) & (y > 160) & (y < 200) & (c.max(-1) < 0.25)
+    c[top] = c[top] * 0.35 + hexf('#a26a52') * 0.65
+    return head | m, gloves & m

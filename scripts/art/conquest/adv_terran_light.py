@@ -12,9 +12,9 @@ from .realism import grid, hexf
 
 TOP = 300.0  # where the table's far edge is drawn (adv_terran.py)
 # The turn of his torso (the user, 2026-12-23: he is turned slightly to the side, the arms and the
-# shoulders must follow). The capture's camera stood 28 degrees off his front; on the picture the
-# breastplate's middle lies 25 px to our left of the neck's, on a chest about 60 px deep: 24 degrees.
-TURN = np.radians(24)
+# shoulders must follow). The capture stood at 24 to 28 degrees; with level shoulders and both elbows
+# on a table 105 px deep, 15 is what the reach allows (his decision too: never lift a joint).
+TURN = np.radians(15)
 FAR = 1780.0  # from the table's far edge to the eye, on the picture's middle line
 MID = 480.0
 CAMERA = np.array([MID, 0, 0]) + EYE * FAR
@@ -65,7 +65,7 @@ class View:
         P = P - D * 220
         self.parts = parts
         t, hit = march(P, D, 480, self.scene, 130)
-        hit &= (P + D * t[:, None])[:, 2] > -1
+        hit &= ((P + D * t[:, None])[:, 2] > -1) | (y0 + gy.reshape(-1) / S < TOP - 0.5)  # under the table's top, not before it
         self.hit, self.eye = hit, -D[hit]
         Q = self.Q = (P + D * t[:, None])[hit]
         self.ds = self.dists(Q)

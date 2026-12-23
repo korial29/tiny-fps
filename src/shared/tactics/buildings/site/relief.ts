@@ -175,6 +175,19 @@ export const slabOf = (
     ) {
       return 'floor';
     }
+    // What stands in the bare slab's way over these nine points stands in the way of the whole:
+    // the rest only lowers `low`, raises `top` and widens the box by its steps. So most spots are
+    // refused here, before the ground is read every half metre (the CI's slowest test, 2026-12-23).
+    if (n === 2) {
+      const bare: Box = [
+        [x0, low, z0],
+        [x1, top, z1],
+      ];
+      const got = clearOf(g, f, bare, bare, low, top, x0, z0, x1, z1, 0);
+      if (typeof got === 'string') {
+        return got;
+      }
+    }
   }
   // SLAB_LIFT over it, to the centimetre: one top on every machine, the float32 lattice's.
   top = Math.ceil((top + SLAB_LIFT) * 100 - 1e-6) / 100;
@@ -193,10 +206,13 @@ export const slabOf = (
   // STEPS at most, each TREAD out and SLAB_STEP lower. Step k is a box under the slab, out by k
   // TREAD on the sides with k steps or more, INSET in on the others (no face against the slab's).
   const rect: [number, number, number, number] = [x0, z0, x1, z1];
+  /** The lowest sand by the last step of each side. */
+  const lows = [low, low, low, low];
   const sides = [0, 1, 2, 3].map(side => {
     let [k, out] = [0, Infinity];
     while (k < STEPS + 1) {
-      out = Math.min(out, stripLow(w, rect, side, k));
+      lows[side] = stripLow(w, rect, side, k);
+      out = Math.min(out, lows[side]);
       if (!(top - k * SLAB_STEP - out > SLAB_STEP)) {
         return k;
       }
@@ -210,10 +226,7 @@ export const slabOf = (
   const n = Math.max(...sides);
   const reach = sides.map(k => k * TREAD);
   const [o0, p0, o1, p1] = [x0 - reach[0], z0 - reach[2], x1 + reach[1], z1 + reach[3]];
-  let out = low;
-  for (let side = 0; side < 4; side++) {
-    out = Math.min(out, stripLow(w, rect, side, sides[side]));
-  }
+  const out = Math.min(low, ...lows);
   const bottom = Math.min(box[0][1], out - SLAB_SINK);
   box[0][1] = bottom;
   const steps: Box[] = [];
@@ -239,7 +252,7 @@ export const slabOf = (
 /**
  * Why the slab `slab` may not stand, `box` its outer edge (its steps' on a sea's map, else the
  * slab), over ground as low as `low`, its top `top`, for a building of form `f`: a leg by the
- * slab, a pick-up, a rover or a brush by its edge; else the slab.
+ * slab, a pick-up, a rover or a brush within `gap` of its edge; else the slab.
  */
 const clearOf = (
   g: Ground,
@@ -252,6 +265,7 @@ const clearOf = (
   z0: number,
   x1: number,
   z1: number,
+  gap = SLAB_GAP,
 ): Slab | string => {
   const w = g.w;
   const height = top + f.env[1][1] - f.env[0][1];
@@ -267,16 +281,16 @@ const clearOf = (
   }
   const cx = (x0 + x1) / 2;
   const cz = (z0 + z1) / 2;
-  const reach = Math.hypot(x1 - x0, z1 - z0) / 2 + SLAB_GAP;
+  const reach = Math.hypot(x1 - x0, z1 - z0) / 2 + gap;
   const by = near(w, cx, cz, reach).filter(k => {
     const o = w.def.brushes[k];
     return (
       o.max[1] > low + 0.02 &&
       o.min[1] < height &&
-      o.min[0] < x1 + SLAB_GAP &&
-      o.max[0] > x0 - SLAB_GAP &&
-      o.min[2] < z1 + SLAB_GAP &&
-      o.max[2] > z0 - SLAB_GAP
+      o.min[0] < x1 + gap &&
+      o.max[0] > x0 - gap &&
+      o.min[2] < z1 + gap &&
+      o.max[2] > z0 - gap
     );
   });
   // On a sea's map, the field's debris goes with its twin (ground.ts debrisOf()); none on the moon.

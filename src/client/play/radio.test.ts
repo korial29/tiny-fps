@@ -8,13 +8,14 @@ import { build } from '../../shared/world';
 import { FACE, createRenderer, faceShot } from '../render';
 import { ROOM, fakeGl, resize, rig as gl } from '../renderer.moon.setup';
 import type { Renderer } from '../render';
+import type * as Portrait from '../render/portrait';
 import { createRadio } from './radio';
 import type { RadioDeps } from './radio';
 
 /** Whether the GPU has drawn the fenced faces (render/portrait.ts settled()), as a test sets it. */
 const gpu = vi.hoisted(() => ({ done: true }));
 vi.mock('../render/portrait', async load => ({
-  ...(await load<typeof import('../render/portrait')>()),
+  ...(await load<typeof Portrait>()),
   settled: () => gpu.done,
 }));
 

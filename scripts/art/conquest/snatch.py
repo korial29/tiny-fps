@@ -3,11 +3,12 @@ téléporte les participants devant le dictator ... améliorer les postures et r
 beams left the ends of the balcony and burnt the feet white.
 
 - `beams`: a shaft from each of his fists and from the gem on his breast, thin and white where he
-  throws it, wide and faint where it sets a fighter down: the feet stay dark on lit sand;
+  throws it, wide and clear down to the sand where it sets a fighter down, always behind him: the feet
+  stay dark on lit sand;
 - `pool`: the ring on the sand, the sand's own grain lit round it, dust rolling off its edge;
 - `stand`: a staged body (solid.py) lit by it all and put on the picture, its shadow thrown along the
   sand from its own feet, dark under its soles;
-- `forming`: one still coming out of the light, his trailing side in grains."""
+- `arriving`: one the light has not finished setting down, his back still drawn in scan lines."""
 import numpy as np
 
 from .arena import SANDY
@@ -30,10 +31,14 @@ def shaft(c, source, foot, w1, k=1.0, cover=None):
     ux, uy = (fx - sx) / L, (fy - sy) / L
     t = ((x - sx) * ux + (y - sy) * uy) / L
     d = np.abs((x - sx) * -uy + (y - sy) * ux) / (2 + (w1 / 2 - 2) * np.clip(t, 0, 1))
-    on = np.clip((1.02 - t) / 0.3, 0, 1) * (t > 0)
-    # The same light spread over a wider shaft: fainter as it falls.
-    fall = 0.27 + 0.55 * np.exp(-t * 3.4)
-    body = np.exp(-(d ** 2) * 2.2) * (d < 1.6)
+    # It ends on the pool's own ellipse, never short of it (the review of 2026-12-23: the beams died
+    # halfway and nothing said the men had just been set down).
+    end = np.sqrt(np.clip(1 - ((x - fx) / (w1 / 2)) ** 2, 0, 1)) * w1 * 0.135
+    on = np.clip((fy + end - y) / 5, 0, 1) * (t > 0)
+    fall = 0.40 + 0.45 * np.exp(-t * 3.4)
+    # A shaft with an edge, brighter along it, fine rays inside: translucent, the stands show through.
+    ray = 0.86 + 0.14 * np.sin(((x - sx) * -uy + (y - sy) * ux) / (2 + (w1 / 2 - 2) * np.clip(t, 0, 1)) * 11 + sx)
+    body = (0.62 * np.exp(-(d ** 2) * 1.2) + 0.38 * np.exp(-((d - 0.9) / 0.12) ** 2)) * np.clip((1.12 - d) / 0.16, 0, 1) * ray
     core = np.exp(-(d / 0.3) ** 2) * np.exp(-t * 4.2)
     add = GOLD * (fall * body * on)[..., None] + WHITE * (0.85 * core * on)[..., None]
     if cover is not None:
@@ -157,6 +162,29 @@ def stand(c, cover, ref, at, scale, deg, dye, lamps, sky=SKY, eye=1.0, dark=0.72
                 c[py, px] = c[py, px] * (1 - k) + np.asarray(colour) * k
         touch(put, [(round(jx + x), round(jy + y)) for jx, jy in g.joints])
     return body
+
+
+def arriving(c, body, side, top, bottom, deep=13, out=20, step=4):
+    """He is still being set down: from `top` to `bottom` his back (to `side`, -1 left) is drawn in level
+    scan lines, a row in `step`, that run on past him and die away; between them the cloth is still half light."""
+    for y in range(top, bottom):
+        xs = np.nonzero(body[y])[0]
+        if not len(xs):
+            continue
+        a = min(1, (y - top + 1) / 14, (bottom - y) / 14)  # in and out over a few rows
+        x0 = xs[0] if side < 0 else xs[-1]
+        line = (y - top) % step == 0
+        for k in range(-round(out * a) if line else 0, deep + 1):
+            x = x0 - side * k
+            if not 0 <= x < W or (k >= 0 and not body[y, x]):
+                continue
+            if line:
+                b = a * (0.95 * (1 + k / (out * a + 1)) if k < 0 else 0.95 * (1 - k / (deep + 1)))
+                c[y, x] = c[y, x] * (1 - b) + (GOLD * 0.45 + WHITE * 0.55) * b
+            else:
+                b = 0.55 * a * (1 - k / (deep * 0.8 + 1))
+                if b > 0:
+                    c[y, x] = c[y, x] * (1 - b) + GOLD * 0.75 * b
 
 
 def streaming(c, body, cover, axis, rnd, n=70, far=34):

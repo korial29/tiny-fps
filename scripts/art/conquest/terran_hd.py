@@ -4,11 +4,11 @@ versions, corriger ce qui ne va pas, améliorer les postures et réalisme"): the
 old bodysuit, burnt by the game's sun, and aimed at nothing. Now they wear the game's combat uniform,
 each reacts in his own way, and all three look up at the one who took them:
 
-- left, the last to come, the light still streaming off his back: braced over a bent knee, helmet on, the
+- left, the last to come, his back still in the beam's scan lines: braced over a bent knee, helmet on, the
   rifle shouldered and trained on the throne;
 - in the middle, farther, seen from behind: on his feet, his weight on one leg, the rifle low, a fist
   closed, his head lifted to the throne;
-- right, down on a knee, a fist in the sand, the rifle held clear, his face coming up: bald, the
+- right, down on a knee, a fist in the sand, the rifle held out low in the other, his face coming up: bald, the
   blunt profile (the approved identity);
 - the bodies are the game's model staged for the picture (scripts/art/pose/terran.ts) and lit by the
   Dictator's own light (solid.py, snatch.py); the arena and its crowd are arena_hd.py's, he
@@ -23,7 +23,7 @@ from .arena import CX, rests, seat
 from .arena_hd import background, light, with_masks
 from .dictator_hd import KEEP as SKIN_KEEP, king
 from .realism import Picture, hexf, quantise
-from .snatch import GOLD, beams, pool, sparks, stand, streaming
+from .snatch import GOLD, arriving, beams, pool, sparks, stand, streaming
 from .solid import Lamp
 
 W, H = 960, 360
@@ -91,7 +91,7 @@ def dye(g):
     return albedo, strength, power, cloth, glow
 
 
-def lamps(side, key=2.6):
+def lamps(side, key=3.0):
     """The Dictator's light on one standing on `side` of him (-1 left, 1 right, 0 before him): high,
     from the throne behind; the beam round him; the lit sand under him."""
     return [Lamp((-side * 0.95, 0.8, -0.30 if side else -0.7), GOLD * key, 0.0, True),
@@ -134,16 +134,37 @@ RISING = ([(x, -6, FOLD, 0.9) for x in (5, 6, 7, 8, 9)] + [(4, -5, FOLD, 0.8), (
           + [(26, 1, FOLD, 0.8), (26, 2, FOLD, 0.8), (26, 3, FOLD, 0.8), (25, 4, FOLD, 0.8), (25, 5, FOLD, 0.8), (24, 6, FOLD, 0.8), (23, 7, FOLD, 0.8), (22, 8, FOLD, 0.8)]
           + [(22, 1, WARM, 0.9), (23, 0, PALE, 0.8), (24, 0, WARM, 0.9), (25, 1, WARM, 0.9), (25, 2, WARM, 0.9), (22, 6, WARM, 0.9), (22, 7, WARM, 0.8)]
           + [(23, 2, DEEP, 0.7), (24, 2, FOLD, 0.8), (23, 3, DEEP, 0.7), (24, 3, FOLD, 0.8), (23, 4, FOLD, 0.8)])
-# His right hand round the rifle's grip: the four fingers come round to this side out of their cut
-# gloves, stacked down the grip, the wrist behind it. In the model's shade it went into the steel.
-GLOVE, KNUCKLE = hexf('#3a332e'), hexf('#7a6a58')
-GRIP = ([(-10 + x, 45 + 2 * f + y, KNUCKLE if not y else GLOVE, 1) for f in range(4) for x in range(3, 8 - f // 2) for y in (0, 1)]
-        + [(-10 + x, 45 + 2 * f, PALE if x == 1 else WARM, 1) for f in range(4) for x in (1, 2)]
-        + [(-10 + x, 46 + 2 * f, SHADE, 1) for f in range(4) for x in (1, 2)]
-        + [(x, y, KNUCKLE if y == 47 else GLOVE, 1) for x in range(-2, 6) for y in range(47, 52)])
+KNUCKLE = hexf('#7a6a58')
 # His left fist in the sand, its back to us: the four knuckles, dark between them.
 FIST = ([(x, y + k, DEEP, 0.75) for x, y in ((7, 143), (10, 145), (13, 147)) for k in (0, 1, 2)]
         + [(x, y, KNUCKLE, 1) for x, y in ((6, 144), (8, 145), (9, 145), (11, 147), (12, 147), (14, 149))])
+# His right fist round the grip, at the end of the arm held out: the back of the hand from the cuff, four
+# fingers closed one over the other, bare past the cut gloves. The model's was lost in the steel's shade.
+HOLD = ("........xxhhhhhx...",
+        "......xxhhmmmmmmx..",
+        ".xxxxxhhmmmmmmmmmx.",
+        "xsshhhhxmmmmmmmmmmx",
+        "xsShmmmhxmmmmmmmmdx",
+        "xxxxxxxxhmmmmmmmdx.",
+        "xsshhhhhxmmmmmmmdx.",
+        "xsShmmmmxmmmmmmddx.",
+        "xxxxxxxxhmmmmmddx..",
+        ".xsshhhhxmmmmmdx...",
+        ".xsSmmmmxmmmmddx...",
+        "..xxxxxxxmmmddx....",
+        "...xsShmmxmddx.....",
+        "....xxxxxxxxx......")
+TINTS = {'x': hexf('#1c1512'), 'h': hexf('#8a7660'), 'm': hexf('#5e4e40'), 'd': hexf('#3a2e27'), 's': PALE, 'S': SHADE}
+
+
+def hold(c, cover, x, y):
+    for j, row in enumerate(HOLD):
+        for i, k in enumerate(row):
+            if k != '.':
+                c[y + j, x + i] = TINTS[k]
+                cover[y + j, x + i] = True
+
+
 # The one at the sights: the visor's shade over his eye, the eye on the throne, the nostril, a hard mouth.
 AIMING = ([(x, -5, DEEP, 0.75) for x in range(2, 11)] + [(x, -4, FOLD, 0.75) for x in range(2, 11)]
           + [(3, -3, FOLD, 0.8), (4, -3, DEEP, 1), (5, -3, hexf(EYE_WHITE), 1), (6, -3, DEEP, 0.9), (7, -3, FOLD, 0.8), (8, -3, SHADE, 0.8)]
@@ -153,6 +174,10 @@ AIMING = ([(x, -5, DEEP, 0.75) for x in range(2, 11)] + [(x, -4, FOLD, 0.75) for
 # The one seen from behind: his ear, the crease of the nape.
 NAPE = ([(0, y, FOLD, 0.85) for y in range(0, 6)] + [(1, 0, WARM, 0.9), (1, 1, PALE, 0.9), (1, 2, PALE, 0.8), (1, 3, WARM, 0.9), (1, 4, WARM, 0.8), (1, 5, SHADE, 0.8)]
         + [(-x, 11 + (x > 6), SHADE, 0.55) for x in range(3, 12)])
+# His left hand hanging half closed, its fingers curled in towards the thigh.
+LOOSE = ([(x, y, DEEP, 0.7) for y in (204, 207, 210) for x in (450, 451, 452, 453)]
+         + [(x, y, SHADE, 0.9) for y in (203, 206, 209) for x in (451, 452, 453)] + [(450, y, DEEP, 0.5) for y in range(200, 204)])
+LOOSE = [(x - 490, y - 132, colour, k) for x, y, colour, k in LOOSE]
 
 
 @with_masks
@@ -161,17 +186,18 @@ def intro_terran():
     c = background(rnd, ((82, 80), (398, 80)), (144, 320), lambda p, cx, top: rests(p, cx, top, seat(p, cx, top)))
     light(c, (), ())
     king(c, CX * 2, 12)
-    left, middle, right = (170, 333), (480, 299), (800, 331)
+    left, middle, right = (170, 333), (480, 306), (800, 331)
     for at, reach in ((left, 92), (middle, 62), (right, 104)):
         pool(c, at, reach, rnd)
-    beams(c, ((left[0], left[1], 150), (middle[0], middle[1], 104), (right[0], right[1], 170)))
+    beams(c, ((left[0], left[1], 176), (middle[0], middle[1], 116), (right[0], right[1], 200)))
     cover = np.zeros((H, W), bool)
-    stand(c, cover, BODIES + 'stand', middle, 112, 195, dye, lamps(0), touch=features((490, 114), NAPE))
-    aim = stand(c, cover, BODIES + 'aim', left, 156, -84, dye, lamps(-1), touch=features((198, 90), AIMING, -1))
-    land = stand(c, cover, BODIES + 'land', right, 158, 84, dye, lamps(1), touch=features((721, 186), RISING + GRIP + FIST))
+    stand(c, cover, BODIES + 'stand', middle, 104, 195, dye, lamps(0), touch=features((490, 132), NAPE + LOOSE))
+    aim = stand(c, cover, BODIES + 'aim', left, 156, -84, dye, lamps(-1), touch=features((207, 96), AIMING, -1))
+    land = stand(c, cover, BODIES + 'land', right, 158, 84, dye, lamps(1), touch=features((721, 186), RISING + FIST))
+    hold(c, cover, 662, 257)
     for at, reach in ((left, 92), (middle, 62), (right, 104)):
         sparks(c, at, reach, rnd, cover)
-    streaming(c, aim, cover, (-0.86, -0.5), rnd)
+    arriving(c, aim, -1, 108, 206)
     streaming(c, land, cover, (0.86, -0.5), rnd)
     return Picture(quantise(np.clip(c, 0, 1), keep=(EYE_WHITE,) + tuple(SKIN_KEEP) + BLUES + STEELS + SKINS + SANDS,
                             calm=(cover, 0.4)))

@@ -70,10 +70,7 @@ const DEG = Math.PI / 180;
 /** A place or a way of the body's frame in the model's own (-z ahead). */
 const v = ([x, y, z]: At): Vec3 => [x, y, -z];
 const turned = ([left, up, over]: Turned): Quat =>
-  mul(
-    mul(axis([0, 1, 0], left * DEG), axis([1, 0, 0], up * DEG)),
-    axis([0, 0, 1], over * DEG),
-  );
+  mul(mul(axis([0, 1, 0], left * DEG), axis([1, 0, 0], up * DEG)), axis([0, 0, 1], over * DEG));
 
 /** `pose` with the joint `j` turned `q` in the world. */
 const set = (pose: Pose, j: number, q: Quat) => {
@@ -134,8 +131,18 @@ export const posed = (base: Pose, g: Stage): Pose => {
     const s = solve(pose);
     const [at, along, up] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R], 3);
     wield(
-      pose, s, J.ARM_L, at, along, v(g.left.fore), up, RIFLE_HOLD,
-      [Math.sin(0.785), Math.cos(0.785)], false, true, 2,
+      pose,
+      s,
+      J.ARM_L,
+      at,
+      along,
+      v(g.left.fore),
+      up,
+      RIFLE_HOLD,
+      [Math.sin(0.785), Math.cos(0.785)],
+      false,
+      true,
+      2,
     );
   } else {
     fist(J.ARM_L, g.left);

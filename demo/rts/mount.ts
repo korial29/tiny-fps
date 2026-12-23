@@ -37,6 +37,7 @@ import type { TinyFps } from '../../src/client/play/types';
 import { loadClasses } from '../../src/client/classes/kit';
 import { loadWeapons } from '../../src/client/weapons/kit';
 import { decor } from '../../src/client/render/scenery/decor';
+import { NO_CRESTS } from '../../src/client/emblem/crests';
 import { MAP_LOST } from '../../src/shared/tactics/open';
 import { SEATS_TAKEN } from '../../src/shared/tactics/seating';
 import type { PlayerState } from '../../src/shared/types';
@@ -307,7 +308,7 @@ export const mountTactics = (
   const begin = async () => {
     // The map's scenery too: the game draws a map bare when its chunk fails, and an open map's
     // floors are drawn by it alone.
-    await Promise.all([loadClasses(), loadWeapons(), decor(link.def)]);
+    await Promise.all([loadClasses(), loadWeapons(), decor(link.def, NO_CRESTS)]);
     if (signal.aborted) {
       return;
     }

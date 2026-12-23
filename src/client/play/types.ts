@@ -2,6 +2,7 @@ import type { WorldDef } from '../../shared/world';
 import type { Result } from '../../shared/protocol/text';
 import type { GameMode } from '../../shared/mode';
 import type { PlayerInfo, SocketLike } from '../../shared/types';
+import type { Factions } from '../emblem/crests';
 import type { Perk } from '../../shared/perks/data';
 import type { ClassKey } from '../catalog';
 import type { NemesisReport } from '../conquest/nemesis';
@@ -66,6 +67,12 @@ export interface TinyFpsOptions {
    * the main session on the user's delegation, 2026-12-18). None by default.
    */
   xpBonus?: number;
+  /**
+   * The conquest's factions, whose emblems its bases show (emblem/crests.ts; the user,
+   * 2026-12-23): the player's at red's, the rival's at blue's. None by default: capture the flag
+   * alone then shows any, Krigare for red and Terran for blue.
+   */
+  factions?: Factions;
   /** A line under the pause menu's Quit, to warn of what it costs. None by default. */
   quitNote?: string;
   /**

@@ -436,6 +436,20 @@ ports with the same floats (`test/fingerprint.ts` proves it).
 - `test/fingerprint.ts`: `fingerprint(floats)`, the float count and a hash of
   the Float32-rounded values (signed zeros equal), for parity harnesses.
 
+## Whose emblems the bases show
+
+`crestsOf(mode, factions)` in `src/client/emblem/crests.ts` decides red's and
+blue's factions for any map (the user, 2026-12-23). In the conquest
+(`TinyFpsOptions.factions`) red, the lone human's team, has the player's
+faction and blue the rival's (`Pending.enemy`); against mercenaries or rebels,
+one emblem each of the two other factions; in survival, none for blue. Outside
+it, capture the flag alone shows Krigare for red and Terran for blue; every
+other mode, tactics included (`TinyFpsOptions.goal`), shows none.
+`play/entry.ts` asks with the roster's mode and `decor()` hands the pair to
+`MapScenery.load`. A scenery that shows crests says so (`MapScenery.crests`,
+Tranquility alone for now): `decor()` keeps one build a map, the last pair's,
+and builds it again for another; the others are built once whatever the pair.
+
 ## Lazy chunks
 
 The entry (`dist/index.js`, from `src/client/index.ts`) holds what the menu's

@@ -1,0 +1,37 @@
+// Whose emblems stand at each base (the user, 2026-12-23), for any map's statues and banners: in
+// the conquest, the faction that holds it; outside it, in capture the flag only. It reaches the
+// main entry, so it imports nothing of the emblems' shapes (data.ts), which stay with their map.
+import { ROLE } from '../../shared/kit';
+import type { GameMode } from '../../shared/mode';
+import { FACTIONS } from '../conquest/data';
+
+/** The factions at red's base and at blue's, each 0, 1 or 2 ROLEs: 0 is no statue and no banner. */
+export type Crests = readonly [readonly number[], readonly number[]];
+
+/** The conquest's factions in a match (TinyFpsOptions.factions). */
+export interface Factions {
+  /** The player's faction, a ROLE: his team is red, the lone human being the first to join. */
+  player: number;
+  /** The rival played against (Pending.enemy); unset against mercenaries or rebels. */
+  rival?: number;
+}
+
+/** Capture the flag outside the conquest, red's and blue's; also a map's when nobody says (the harnesses). */
+export const CREST_ROLES: Crests = [[ROLE.HUNTER], [ROLE.MARINE]];
+
+/** Bare plinths and no banner: every other mode outside the conquest. */
+export const NO_CRESTS: Crests = [[], []];
+
+/**
+ * The crests of a match of `mode` (the mode told, so that tactics, whose room plays capture the
+ * flag, is its own), with `factions` in the conquest alone. The conquest's other base without a
+ * rival has one emblem of each faction that is not the player's; in survival it has none (xenos).
+ */
+export const crestsOf = (mode: GameMode, factions?: Factions): Crests => {
+  if (!factions) {
+    return mode == 'ctf' ? CREST_ROLES : NO_CRESTS;
+  }
+  const { player, rival } = factions;
+  const others = rival === undefined ? FACTIONS.filter(f => f != player) : [rival];
+  return [[player], mode == 'survival' ? [] : others];
+};

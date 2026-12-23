@@ -1,31 +1,51 @@
 import { twice } from '../../../shared/twice';
 import type { World, WorldDef } from '../../../shared/world';
+import { CREST_ROLES } from '../../emblem/crests';
+import type { Crests } from '../../emblem/crests';
 import { BARE } from '../scene';
 import type { Decor } from '../scene';
 import { sceneryFor } from './registry';
 import type { Scenery } from './types';
 
-/** The scenery of each map already loaded: it is the same each time the map is played. */
-export const decors = new Map<WorldDef, Decor>();
+/**
+ * The scenery of each map already loaded: it is the same each time the map is played, but for the
+ * crests of a map that shows them. One a map, the last pair's (`key`), so that neither cache grows
+ * with the matches.
+ */
+const decors = new Map<WorldDef, { key: string; made: Decor }>();
 /** Those on their way: a page that asked ahead (demo/rts/mount.ts) and its game share one build. */
-const coming = new Map<WorldDef, Promise<Decor>>();
+const coming = new Map<WorldDef, { key: string; on: Promise<Decor> }>();
 
 /**
- * The scenery of the map `def`, a promise of it unless it was loaded before: from the chunk of
- * the scenery that draws it (maps/sceneries.ts).
+ * The scenery of the map `def` with `crests` at its bases, a promise of it unless it was loaded
+ * before: from the chunk of the scenery that draws it (maps/sceneries.ts).
  */
-export const decor = (def: WorldDef): Decor | Promise<Decor> => {
+export const decor = (def: WorldDef, crests: Crests = CREST_ROLES): Decor | Promise<Decor> => {
+  const scenery = sceneryFor(def);
+  const key = scenery.crests ? JSON.stringify(crests) : '';
   const had = decors.get(def);
-  if (had) {
-    return had;
+  if (had?.key === key) {
+    return had.made;
   }
-  let on = coming.get(def);
-  if (!on) {
-    on = twice(() => sceneryFor(def).load(def))
-      .then(d => (decors.set(def, d), d))
-      .finally(() => coming.delete(def));
-    coming.set(def, on);
+  const under = coming.get(def);
+  if (under?.key === key) {
+    return under.on;
   }
+  // A build overtaken by another pair's still answers those who asked for it, and is not kept.
+  const last = () => coming.get(def)?.on === on;
+  const on: Promise<Decor> = twice(() => scenery.load(def, crests))
+    .then(made => {
+      if (last()) {
+        decors.set(def, { key, made });
+      }
+      return made;
+    })
+    .finally(() => {
+      if (last()) {
+        coming.delete(def);
+      }
+    });
+  coming.set(def, { key, on });
   return on;
 };
 

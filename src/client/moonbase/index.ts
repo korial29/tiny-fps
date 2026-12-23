@@ -11,7 +11,8 @@ import { frame, panel } from './kit';
 import { dressing } from './props';
 import { dais } from './dais';
 import { crest } from './crest';
-import { CREST_ROLES } from './data';
+import { CREST_ROLES } from '../emblem/crests';
+import type { Crests } from '../emblem/crests';
 import { teamTint } from '../survival/look';
 import { dome, modules, tubes } from './shell';
 import { hall } from './hall';
@@ -41,10 +42,7 @@ export const moonbase = (o: Out): void => {
  * outdoors. One faction has both statues and both banners, two have one of each, the first west;
  * with none the plinths are bare and no banner hangs. Blue's are drawn in red's frame and mirrored.
  */
-export const furnishing = (
-  { teams }: WorldDef,
-  crests: readonly [readonly number[], readonly number[]] = CREST_ROLES,
-): number[] => {
+export const furnishing = ({ teams }: WorldDef, crests: Crests = CREST_ROLES): number[] => {
   const o: number[] = [];
   teams.forEach(({ base }, k) => dais(o, base, teamTint(k)));
   const red: number[] = [];

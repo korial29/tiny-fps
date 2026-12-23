@@ -51,7 +51,7 @@ export const FLIGHT = stairs(
   0,
   3.5,
 ).map(b => ({ ...b, ghost: true }));
-/** The hall's three blocks on the floor: the two by the door drawn as eagles on plinths, the third as a machine. */
+/** The hall's three blocks on the floor: the two by the door drawn as the factions' statues on plinths, the third as a machine. */
 export const CRATES = [
   ghost([-9.5, -10, -7.5, -8], 0, 1.4, STEEL),
   ghost([7.5, -10, 9.5, -8], 0, 1.4, STEEL),

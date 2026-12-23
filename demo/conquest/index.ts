@@ -280,6 +280,8 @@ export const createConquest = (page: Page) => {
       role: roleKey(c.role),
       lockRole: true,
       ranked: true,
+      // The bases' emblems (emblem/crests.ts; the user, 2026-12-23).
+      factions: { player: c.role, rival: c.pending?.enemy },
       // The regions he holds whole give him their bonuses (perksOf(); the user, 2026-12-18).
       perks: perksOf(c),
       // A win in a row earns more XP (streakBonus(); the main session on the user's delegation, 2026-12-18).

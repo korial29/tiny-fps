@@ -1,6 +1,5 @@
 // The moon base's dressing in numbers (docs/MOON.md): the colours, sizes and layouts its builders
 // read. Shared colours and the base's frame are in constants.ts. Metres unless said.
-import { ROLE } from '../../shared/kit';
 import type { Pen } from '../drawn/stroke';
 
 // --- console.ts ---
@@ -34,12 +33,6 @@ export const CIRCUIT = [
 ];
 
 // --- crest.ts ---
-
-/** The factions at red's base and at blue's when nobody says: a map with no conquest behind it. */
-export const CREST_ROLES: readonly [readonly number[], readonly number[]] = [
-  [ROLE.HUNTER],
-  [ROLE.MARINE],
-];
 
 /** Half a statue's width on its plinth. */
 export const STATUE = 0.92;

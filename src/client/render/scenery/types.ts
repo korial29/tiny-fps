@@ -1,6 +1,7 @@
 // The shape of a map's scenery as the generic renderer sees it: what a map registers
 // (maps/sceneries.ts) so that the renderer never names a map. See render/scenery/registry.ts.
 import type { World, WorldDef } from '../../../shared/world';
+import type { Crests } from '../../emblem/crests';
 import type { DetailLayout } from '../detail/detail';
 import type { Decor } from '../scene';
 
@@ -125,8 +126,13 @@ export interface SceneryShader {
 export interface MapScenery {
   /** Whether the map `def` is drawn with this scenery. */
   of: (def: Pick<WorldDef, 'scenery'>) => boolean;
-  /** Its own chunk, loaded with import() (decor()): the map's Decor. */
-  load: (def: WorldDef) => Promise<Decor>;
+  /** Whether its Decor shows the factions' crests: decor() then builds it again for another pair. */
+  crests?: boolean;
+  /**
+   * Its own chunk, loaded with import() (decor()): the map's Decor, with the factions' `crests`
+   * at its bases where it shows them.
+   */
+  load: (def: WorldDef, crests: Crests) => Promise<Decor>;
   /** All the map's vertices, drawn once, with `d` its Decor (BARE when it is not loaded). */
   scenery: (world: World, d: Decor) => Scenery;
 }

@@ -315,7 +315,8 @@ export const unmasked = (lod: 0 | 1 | 2, talon = false): Record<string, number[]
   const parts = kit.hunter.hunter(lod, talon);
   return {
     ...Object.fromEntries(Object.entries(parts).filter(([name]) => !HEAD_PARTS.test(name))),
-    Yoke: kit.hunter.lowCollar(parts['Yoke']),
+    // The far level has none.
+    ...(parts['Yoke'] && { Yoke: kit.hunter.lowCollar(parts['Yoke']) }),
     ...kit.hunter.bareHead(lod),
   };
 };

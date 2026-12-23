@@ -46,6 +46,8 @@ it('draws the bare head at every rank in the picture and never in the match', ()
   const helmet = HELMET.reduce((n, name) => n + hunter(1)[name].length, 0);
   expect(floats(match)).toBe(dreads + helmet);
   expect(hunterPieces(1)).toBe(match);
+  // Far too, where he has no yoke.
+  expect(floats(hunterPieces(0, false, undefined, true))).toBeGreaterThan(0);
 });
 
 type P = Vec3;

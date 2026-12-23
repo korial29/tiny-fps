@@ -8,7 +8,7 @@ import { grid } from '../../shape/grid';
 import { gridNormals } from '../../shape/normal';
 import { stature, strap } from '../constants';
 import { BUST, COLLAR } from '../data/face';
-import { net, yokeLift, yokeLine } from '../marine';
+import { net, yokeLift, yokeLine } from './net';
 import { part, sweep } from './surface';
 import type { Model } from './types';
 

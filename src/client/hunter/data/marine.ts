@@ -41,3 +41,35 @@ export const SHOULDER_LINE = {
   riseAt: 0.225,
   riseWide: 0.03,
 };
+
+/**
+ * The arm's sections (the user, 2026-12-23: a man's anatomy) round the bone's line, the hunter's fitted
+ * metres: how far along the upper arm's bone (0 the shoulder, 1 the elbow) and then along the
+ * forearm's (1 to 2, the wrist), and how far the skin is from the line outward, inward, ahead and
+ * behind. The deltoid's cap ends in a notch near 0.45; then the biceps ahead and the triceps
+ * behind; the forearm is fullest in its upper third.
+ */
+export const ARM_SECTIONS: [number, number, number, number, number][] = [
+  [0, 0.044, 0.05, 0.088, 0.084],
+  [0.15, 0.048, 0.053, 0.086, 0.083],
+  [0.29, 0.049, 0.057, 0.082, 0.081],
+  [0.42, 0.034, 0.064, 0.083, 0.083],
+  [0.58, 0.047, 0.07, 0.089, 0.085],
+  [0.72, 0.046, 0.064, 0.08, 0.079],
+  [0.86, 0.045, 0.054, 0.066, 0.067],
+  [1, 0.05, 0.05, 0.056, 0.062],
+  [1.1, 0.057, 0.055, 0.067, 0.062],
+  [1.22, 0.061, 0.058, 0.073, 0.062],
+  [1.35, 0.056, 0.055, 0.067, 0.058],
+  [1.55, 0.043, 0.045, 0.053, 0.048],
+  [1.75, 0.034, 0.035, 0.044, 0.042],
+  [2, 0.028, 0.035, 0.042, 0.04],
+];
+/** The sections' roundness (2 an ellipse, more a box). */
+export const ARM_ROUND = 2.3;
+/** How much fuller his right arm, the claw's, is than the left. */
+export const ARM_RIGHT = 1.015;
+/** Where along the arm its inside leaves the chest wall (the armpit) and is its own. */
+export const ARM_FREE = [0.02, 0.27];
+/** Heights on the marine's skin where the arm gets a ring more: his are too far apart for its muscles. */
+export const ARM_RINGS = [1.287, 1.25, 1.092];

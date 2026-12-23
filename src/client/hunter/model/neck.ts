@@ -9,7 +9,7 @@ import { gridNormals } from '../../shape/normal';
 import { neg } from '../../shape/vec';
 import { stature } from '../constants';
 import { APPLE, CORD, JAW_GREY, NECK, NECK_TURN, SKIN, SKIN_SHADE } from '../data/face';
-import { hideAt, spots } from '../marine';
+import { hideAt, spots } from './hide';
 import { HEAD_RISE } from './fit';
 
 /** The neck's rings at the height `y`: half width, ahead, behind, smoothed through NECK. */

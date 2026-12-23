@@ -8,8 +8,11 @@ import { drive } from '../../render/tasks';
 import { clump } from './clumps';
 import { feet } from '../../open/feet';
 import { fieldOf } from '../../open/field';
-import { banks, beyondEdge, regolith, stones } from './ground';
+import { banks, beyondEdge, level, regolith, stones } from './ground';
 import outpost from './outpost';
+import { PEBBLES } from './data';
+import { MOON_SHADER } from '../shader';
+import { OUTPOST_SHADER } from './shader';
 
 /** Metres a drawing may pass its box by; the most vertices of a map. */
 const [SKIN, MOST] = [0.4, 260_000];
@@ -64,6 +67,41 @@ describe.each([1, 2, 4, 7, 9, 14])('the open Tranquility of seed %i', seed => {
     expect(sunk).toBeLessThan(0.08);
   });
 
+  it('lays its stone on the ground and the banks without drawing it out', () => {
+    const open = def.open!;
+    const f = fieldOf(open);
+    /** By how much each triangle's texture is longer one way than the other, sorted. */
+    const drawn = (o: number[]) => {
+      const out: number[] = [];
+      for (let i = 0; i < o.length; i += 3 * STRIDE) {
+        const at = (k: number, c: number) => o[i + k * STRIDE + c] - o[i + c];
+        const [a, b] = [1, 2].map(k => [at(k, 0), at(k, 1), at(k, 2)]);
+        const m = Math.hypot(...a);
+        const x = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / m;
+        const y = Math.sqrt(Math.max(0, Math.hypot(...b) ** 2 - x * x));
+        if (m < 0.05 || y < 0.05) {
+          continue;
+        }
+        const g = [6, 7].map(c => [at(1, c) / m, (at(2, c) - (at(1, c) / m) * x) / y]);
+        const e = (g[0][0] ** 2 + g[0][1] ** 2 + g[1][0] ** 2 + g[1][1] ** 2) / 2;
+        const d = Math.abs(g[0][0] * g[1][1] - g[0][1] * g[1][0]);
+        out.push((e + Math.sqrt(Math.max(0, e * e - d * d))) / d);
+      }
+      return out.sort((p, q) => p - q);
+    };
+    const ground: number[] = [];
+    level(ground, open, f, regolith(0));
+    const flat = drawn(ground);
+    // It was 1.9 and 5.9 before 2026-12-23, streaks from a fighter's eye.
+    expect(flat[Math.floor(0.9 * flat.length)]).toBeLessThan(1.6);
+    expect(flat.at(-1)).toBeLessThan(2.4);
+    const lines = f.lines.map(l => feet(f, l));
+    const bank: number[] = [];
+    banks(bank, open, f, lines, regolith(0));
+    const slope = drawn(bank);
+    expect(slope[Math.floor(0.5 * slope.length)]).toBeLessThan(1.7);
+  });
+
   it('draws each cover within its box, and up to its top', () => {
     for (const c of def.open!.clumps) {
       const o: number[] = [];
@@ -89,5 +127,23 @@ describe.each([1, 2, 4, 7, 9, 14])('the open Tranquility of seed %i', seed => {
       expect(Math.max(...along(1)), c.k).toBeGreaterThan(top - SKIN);
     }
     expect(plan.kind).toBeTruthy();
+  });
+});
+
+describe("its regolith from a fighter's eye", () => {
+  it('is its own alone, under MOON: the hand-made map keeps its shader', () => {
+    const [own, hand] = [OUTPOST_SHADER, MOON_SHADER].map(s => s.glsl!);
+    expect(JSON.stringify(hand)).not.toMatch(/\bpb\(|\bpz\b/);
+    expect(own).toMatchObject({ ...hand, head: own.head, stone: own.stone, surface: own.surface });
+    expect(own.stone).toContain(hand.stone);
+    for (const part of [own.head, own.stone, own.surface]) {
+      expect(part!.replace(/#ifdef MOON\n[\s\S]*?#endif\n/g, '')).not.toMatch(
+        /\bpb\(|\bpz\b|\bpk\b/,
+      );
+    }
+  });
+
+  it('shows its stones to a fighter, never to the commander, who stands 23 m off at the closest', () => {
+    expect(PEBBLES.far[1]).toBeLessThan(23);
   });
 });

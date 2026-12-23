@@ -1,6 +1,6 @@
 // The scenery of an open tactics map on Tranquility (WorldDef.open, the user, 2026-12-22), loaded with a
 // chunk of its own when a match starts on one: a mining site levelled on a rise in the great crater,
-// drawn from its plan over its ghost brushes. Its shaders, its stars and its Earth are the hand-made
+// drawn from its plan over its ghost brushes. Its shaders (but for the regolith up close, shader.ts), its stars and its Earth are the hand-made
 // map's (../tranquility.ts).
 import { BANNER_H } from '../../../shared/gen/open/data';
 import { GROUND } from '../../../shared/gen/open/moon/data';
@@ -11,7 +11,6 @@ import type { Vec3 } from '../../mesh';
 import type { Decor } from '../../render';
 import { lightOf } from '../../shape/textured';
 import { HEAVENS } from '../constants';
-import { MOON_SHADER } from '../shader';
 import { heavens } from '../sky';
 import { around } from './around';
 import { clump, screen } from './clumps';
@@ -20,6 +19,7 @@ import { feet } from '../../open/feet';
 import { fieldOf } from '../../open/field';
 import { banks, beyondEdge, level, regolith, stones } from './ground';
 import { marks, plates } from './plates';
+import { OUTPOST_SHADER } from './shader';
 
 /** The site, a family at a time, a yield between two (tasks.ts drive()). */
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
@@ -58,5 +58,5 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   yield;
   around(land, f, def.sun.dir);
   yield;
-  return { land, sky: heavens(), heavens: HEAVENS, shader: MOON_SHADER };
+  return { land, sky: heavens(), heavens: HEAVENS, shader: OUTPOST_SHADER };
 }

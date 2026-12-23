@@ -32,12 +32,12 @@ import {
 import type { Foot } from '../../open/feet';
 import type { Field } from '../../open/field';
 
-/** A vertex of regolith: its light packed over `pal`, twice its tint's index (render/level.ts). */
-type Put = (o: number[], p: Vec3, n: Vec3, light: number) => void;
+/** A vertex of regolith: its light packed over `pal`, twice its tint's index (render/level.ts); `at`, where its stone is read on the plan, `p`'s own by default. */
+type Put = (o: number[], p: Vec3, n: Vec3, light: number, at?: Vec3) => void;
 export const regolith =
   (pal: number): Put =>
-  (o, p, n, light) => {
-    const [x, , z] = p;
+  (o, p, n, light, at = p) => {
+    const [x, , z] = at;
     // The stone's metre turned and pulled about: from the commander's height its rows would show.
     const { scale, turn, pull, slow } = WEAVE;
     const u = scale * (x + turn * z) + pull * noise(x * slow, z * slow, 3);
@@ -160,7 +160,16 @@ export const banks = (o: number[], open: OpenDef, f: Field, lines: Foot[][], put
           d + (k > 1 && k < BANK.length - 1 ? STRAY.out * (2 * hash(i, k, 37 + n) - 1) : 0);
         return [x + u * far, open.ground + (y > 0.4 ? y * up : y), z + v * far];
       });
-      return { p, on, u, v };
+      // The stone laid along the slope, not dropped on it from over: a steep face would draw it out.
+      let run = 0;
+      const at = p.map((q, k): Vec3 => {
+        if (k < 2) {
+          return q;
+        }
+        run += Math.hypot(q[0] - p[k - 1][0], q[1] - p[k - 1][1], q[2] - p[k - 1][2]);
+        return [p[1][0] + u * run, q[1], p[1][2] + v * run];
+      });
+      return { p, at, on, u, v };
     });
     const count = ribs.length;
     /** The slope's normal at a rib's point k, looking up and out of the ridge. */
@@ -196,7 +205,7 @@ export const banks = (o: number[], open: OpenDef, f: Field, lines: Foot[][], put
         ];
         for (const m of [0, 1, 2, 0, 2, 3]) {
           const [a, b] = c[m];
-          put(o, ribs[a].p[b], normal(a, b), light(a, b));
+          put(o, ribs[a].p[b], normal(a, b), light(a, b), ribs[a].at[b]);
         }
       }
     }

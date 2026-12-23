@@ -1333,7 +1333,9 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   (`moon/ground.test.ts`). Its brushes are all ghosts; `src/client/moonscape/open/`
   draws it from `WorldDef.open` in a chunk of its own (`outpost`): `client/open/field.ts` reads
   the distance to the ground's edge off the floors, and the banks over the walls,
-  the bowls and the plain follow it. Nothing within 40 m of the site stands higher than
+  the bowls and the plain follow it. Its shaders are the hand-made map's but for the
+  regolith up close (`moonscape/open/shader.ts`): the tile's grain calmed where a look grazes
+  the ground, small stones traced in its place within 22 m. Nothing within 40 m of the site stands higher than
   18 m over the ground: the planes fly from 20 m. The solo Battle draws one each match;
   Multiplayer and a page without the generators' chunk play the hand-made map.
   `rts.html?map=tranquility&open=<seed>` plays one,

@@ -8,8 +8,33 @@ import type { Vec3 } from '../../mesh';
 /** The ground's tiles, and how light it is: its mean, its slow swells, its mottle, the packed ways, the paler patches, what a crater threw out. */
 export const GROUND_TILE = 2.5;
 export const TONE = { mean: 0.98, swell: 0.16, mottle: 0.1, way: -0.36, patch: 0.14, thrown: 0.2 };
-/** The stone's texture on the ground: its scale, its turn, how far it is pulled about and how slowly. */
-export const WEAVE = { scale: 0.62, turn: 0.45, pull: 3.4, slow: 0.11 };
+/** The stone's texture on the ground: its scale, its turn, how far it is pulled about and how slowly.
+ * A stronger pull tears it: at 3.4 it drew the grain out up to six times its width in places, in streaks
+ * from a fighter's eye; a weaker one shows the tile's rows to the commander (2026-12-23). */
+export const WEAVE = { scale: 0.62, turn: 0.45, pull: 1.8, slow: 0.11 };
+/**
+ * The stone's own grain where a look grazes the ground: it draws out into streaks there, so `calm` of it
+ * goes as the look flattens (the view's rise, `steep`), out to `far` metres. The view from above keeps all.
+ */
+export const GRAIN = { calm: 0.7, steep: [0.2, 0.62], far: [22, 45] } as const;
+/**
+ * The small stones that give the grain back (shader.ts): one at most in each square of `side` metres,
+ * `share` of the squares, `r` metres of radius, their tone over the ground's,
+ * how much of a ball's shading they take (all of it, against the sun, was black pepper), how far
+ * they show (metres: the commander stands 23 m off at the closest).
+ */
+export const PEBBLES = {
+  sizes: [
+    { side: 0.17, r: [0.007, 0.024] },
+    { side: 0.8, r: [0.02, 0.06] },
+  ],
+  share: 0.55,
+  tone: [0.85, 1.25],
+  round: 0.42,
+  far: [13, 22],
+} as const;
+/** The squares a look may cross to find one: a GLSL loop's constant bound. */
+export const PEBBLE_STEPS = 4;
 /** How far from a crater's lip its ejecta lie. */
 export const THROWN = 9;
 /** The bank round every opening and the site's edge: out from the wall's face (../../open/feet.ts), up over the ground. The wall is a metre high (gen/open/walls.ts); a boot stops short of its face, so nothing rises before it (the user, 2026-12-23). */

@@ -17,6 +17,7 @@ import type { World } from '../../world';
 import { norm } from '../../physics';
 import { KEY, NOBODY } from '../../types';
 import { BotVip } from '../vip/goal';
+import { REPLAN } from '../constants';
 import { flat, toward, turn } from '../geometry';
 import type { Intent, Move, Sight } from '../types';
 import {
@@ -271,9 +272,15 @@ export class BotLand extends BotVip {
       return b.door;
     }
     const to = gunAt(b.gun);
-    // Its way ended at the door: a new one at once. The gun is within DRIFT of the door, and a way with a
-    // leg in it (out of a trench) is never looked for again: the bot stood at the nest's door for good.
-    if (p.ground && this.goal && flat(this.goal[0], this.goal[2], to[0], to[2]) > 0.1) {
+    // Its way ended at the door. The gun is within DRIFT of it, and a way with a leg in it (out of a
+    // trench) is never looked for again: a new one here after REPLAN, as for any other way, or the bot
+    // stands at the nest's door for good.
+    if (
+      p.ground &&
+      this.goal &&
+      this.ticks - this.planned > REPLAN &&
+      flat(this.goal[0], this.goal[2], to[0], to[2]) > 0.1
+    ) {
       this.goal = undefined;
     }
     return to;

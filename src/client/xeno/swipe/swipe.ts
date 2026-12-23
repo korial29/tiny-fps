@@ -13,6 +13,7 @@ import type { Pose, Quat } from '../../rig';
 import { add, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { arc, reach } from '../../body/reach';
+import { unwrung } from './charge/arm';
 import { CHANNELS, ROW, bodyRow, braced, lasting, reinOf } from './charge/body';
 import { createLegs, planted, reined } from './charge/legs';
 import {
@@ -246,6 +247,7 @@ const layer = (
     const swung = mul(arc(sub(s.pos[arm + 1], s.pos[arm]), sub(to, s.pos[arm])), s.rot[arm]);
     const bias = turn(c, [sd * k[12], k[13], k[14]]);
     reach(q, s, arm, to, add(turn(swung, Z), bias));
+    unwrung(pose, rot, arm);
     rot[arm] = slerp(was[0], rot[arm], k[15]);
     rot[arm + 1] = slerp(was[1], rot[arm + 1], k[15]);
     // Its wrist bent back over the wind-up and flexed through the slash, about the hand's own z

@@ -3,7 +3,8 @@
 import { FULL, NEAR } from '../../../body/data/reach';
 import { JOINT as J, RESTS } from '../../../rig';
 import type { Pose } from '../../../rig';
-import { KNEES, TRAIL, TRAIL_FROM } from './data';
+import { capped } from './arm';
+import { KNEES, KNEE_IN, TRAIL, TRAIL_FROM } from './data';
 
 type N = number[];
 const quat = (): N => [0, 0, 0, 1];
@@ -101,6 +102,8 @@ const [ROOT, INV, R1, R2, E, F, POLE, HIPPED, FOOT] = [
   quat(),
 ];
 const O = vec();
+/** The way in for a knee: across the hips, to the other leg. */
+const IN = vec();
 
 const standOf = (p: Pose, s: Stand) => {
   const REST = p.rest ?? RESTS[0];
@@ -161,11 +164,26 @@ export const planted = (pose: Pose, q: Pose, hip: number, w: number, run: number
     const x = (l1 * l1 - l2 * l2 + len * len) / (2 * len);
     const h = Math.sqrt(Math.max(l1 * l1 - x * x, 0));
     const along = POLE[0] * nx + POLE[1] * ny + POLE[2] * nz;
-    const [ex, ey, ez] = [POLE[0] - along * nx, POLE[1] - along * ny, POLE[2] - along * nz];
+    let [ex, ey, ez] = [POLE[0] - along * nx, POLE[1] - along * ny, POLE[2] - along * nz];
     const en = Math.hypot(ex, ey, ez) || 1;
-    E[0] = a[0] + nx * x + (ex / en) * h;
-    E[1] = a[1] + ny * x + (ey / en) * h;
-    E[2] = a[2] + nz * x + (ez / en) * h;
+    [ex, ey, ez] = [ex / en, ey / en, ez / en];
+    // No further in across the other leg than KNEE_IN: swung out about the line from hip to ankle.
+    turnTo(IN, SUNK.rot[0], leg ? -1 : 1, 0, 0, O);
+    const lean = IN[0] * nx + IN[1] * ny + IN[2] * nz;
+    const [cx, cy, cz] = [IN[0] - lean * nx, IN[1] - lean * ny, IN[2] - lean * nz];
+    const cn = Math.hypot(cx, cy, cz) || 1;
+    const inward = (ex * cx + ey * cy + ez * cz) / cn;
+    if (h * cn * inward > KNEE_IN[0]) {
+      const to = capped(h * cn * inward, KNEE_IN) / (h * cn);
+      // What of the bend is square to the way in keeps its way, and takes what that gives up.
+      const more = Math.sqrt((1 - to * to) / Math.max(1 - inward * inward, 1e-6));
+      ex = (to * cx) / cn + more * (ex - (inward * cx) / cn);
+      ey = (to * cy) / cn + more * (ey - (inward * cy) / cn);
+      ez = (to * cz) / cn + more * (ez - (inward * cz) / cn);
+    }
+    E[0] = a[0] + nx * x + ex * h;
+    E[1] = a[1] + ny * x + ey * h;
+    E[2] = a[2] + nz * x + ez * h;
     F[0] = a[0] + nx * len;
     F[1] = a[1] + ny * len;
     F[2] = a[2] + nz * len;

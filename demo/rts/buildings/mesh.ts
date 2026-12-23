@@ -128,8 +128,8 @@ export const drawBuildings = (out: Out, owners: readonly number[], site?: Site) 
 /**
  * The buildings' meshes the match can show, each a build to run ahead (view.ts, in idle time):
  * the fixed parts, then each point's in each holder's colour (-1 nobody, 0, 1). Built in the frame
- * they first showed, the fixed parts took 47 ms of one (Highline tactics, Chromium, 2026-12-23),
- * and a point's first capture by a team built its colour in the match.
+ * they first showed, the fixed parts took 19 to 22 ms of one (Highline tactics, Chromium, dev
+ * build, 2026-12-23), and a point's first capture by a team built its colour in the match.
  */
 export const buildingWarmups = (site?: Site): (() => Float64Array)[] => [
   () => (site ? fixedOn(site) : fixedParts()),

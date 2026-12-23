@@ -189,7 +189,7 @@ describe('a fall under an order', () => {
     const a = {
       t: 10,
       last: 0,
-      shell: { x: x - 2, y: y - 0.5, z, hit: 10 },
+      shells: [{ x: x - 2, y: y - 0.5, z, hit: 10 }],
       locked: () => false,
     };
     shell(blast.room, a as unknown as Assault, [blast.bot]);

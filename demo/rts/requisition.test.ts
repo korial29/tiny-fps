@@ -6,13 +6,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Box, Rts } from './camera';
 import { createControl } from './control';
 import { createRequisition, screenHtml } from './requisition';
-import type { Tactics } from '../../src/shared/tactics/tactics';
+import { SHOP } from '../../src/shared/tactics/force';
+import { PLANE, VEHICLE_KINDS } from '../../src/shared/tactics/vehicles/data';
+import type { Side } from './link/types';
 import type { View } from './marks';
 import type { World } from '../../src/shared/world';
 
-const aborter = new AbortController();
+// One a test: made with a signal already aborted, the controls would never go.
+let aborter = new AbortController();
 afterEach(() => {
   aborter.abort();
+  aborter = new AbortController();
   vi.unstubAllGlobals();
 });
 
@@ -58,7 +62,7 @@ describe('the requisition under the tactics controls', () => {
       cam: {} as Rts,
       box: {} as Box,
       world: {} as World,
-      tactics: { squads: () => [], team: () => 0 } as unknown as Tactics,
+      tactics: { squads: () => [], team: () => 0, vehicles: () => [] } as unknown as Side,
       view: () => ({}) as View,
       toggle: () => {},
       send: () => {},
@@ -76,5 +80,52 @@ describe('the requisition under the tactics controls', () => {
     document.body.addEventListener('click', other);
     document.body.click();
     expect(other).not.toHaveBeenCalled();
+  });
+});
+
+/** The demo's shop on a map with motor pools. */
+const MOTOR = { ...SHOP, vehicles: VEHICLE_KINDS };
+
+describe('the requisition’s vehicles', () => {
+  const press = (code: string) => window.dispatchEvent(new KeyboardEvent('keydown', { code }));
+  const click = (query: string) => document.querySelector<HTMLElement>(query)!.click();
+
+  it('adds jeeps from the same points, two at most, and hands them over on Deploy', () => {
+    const deploy = vi.fn();
+    const local = new AbortController();
+    const req = createRequisition({
+      deploy,
+      host: document.body,
+      signal: local.signal,
+      shop: MOTOR,
+    });
+    req.show([1]);
+    const left = () => document.querySelector('#rts-req .budget .left')!.textContent;
+    click('[data-car="0"]');
+    press('Digit4');
+    expect(req.vehicles()).toEqual([0, 0]);
+    expect(left()).toBe(`${MOTOR.budget - MOTOR.kinds[1].cost - 2 * 50}`);
+    // A third is refused.
+    click('[data-car="0"]');
+    expect(req.vehicles()).toEqual([0, 0]);
+    click('[data-park="0"]');
+    expect(req.vehicles()).toEqual([0]);
+    expect(document.querySelector('#rts-req .said b')!.textContent).toBe(
+      '− Jeep removed: 50 points back',
+    );
+    click('[data-go]');
+    expect(deploy).toHaveBeenCalledWith([1], [0]);
+    local.abort();
+  });
+
+  it('never offers the plane for sale', () => {
+    expect(VEHICLE_KINDS[PLANE]).toBeUndefined();
+    expect(screenHtml([], MOTOR)).not.toMatch(/plane/i);
+    expect(screenHtml([], MOTOR).match(/data-car=/g)).toHaveLength(2);
+  });
+
+  it('shows the squads alone on a map without motor pools', () => {
+    const html = screenHtml([0], SHOP);
+    expect(html).not.toMatch(/data-car|data-park|jeep|Vehicles/i);
   });
 });

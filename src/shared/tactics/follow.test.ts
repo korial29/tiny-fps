@@ -15,6 +15,9 @@ const LOG = process.env.FOLLOW_LOG;
  */
 const catchUp = (from: Vec3, moves?: Vec3, limit = 90): number => {
   const room = new Room({ map: 'highline', bots: 4, maxPlayers: 4 });
+  // A follower who falls off a roof on the way comes back at once at the hero's side, as when the
+  // times below were measured: capture the flag's 10 s (respawn/) are not what is timed here.
+  room.world.camps = false;
   join(room, 'hero');
   const hero = room.players().find(p => !p.bot)!;
   const mates = room.players().filter(p => p.bot);

@@ -536,6 +536,7 @@ export class Room {
   declare acid: (typeof harming)['acid'];
   declare enemies: (typeof harming)['enemies'];
   declare shot: (typeof harming)['shot'];
+  declare plunge: (typeof harming)['plunge'];
   declare harm: (typeof harming)['harm'];
   declare shoot: (typeof shooting)['shoot'];
   declare fly: (typeof shooting)['fly'];

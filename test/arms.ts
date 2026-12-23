@@ -150,6 +150,9 @@ export const race = (
   // client predicts, at a spawn, is the other team modes'.
   const zone = { mode: 'zone', scoreLimit: 1e6, timeLimit: 3600 } as const;
   const room = new Room(downs.length ? zone : {}, def);
+  // The predictor's world here is a plain one: falls come back at once, as in every mode but capture
+  // the flag, whose fall into the void is predict.void.test.ts's.
+  room.world.camps = false;
   const sent: ArrayBuffer[] = [];
   const conn: Conn & { bins: ArrayBuffer[] } = {
     bins: [],

@@ -48,6 +48,10 @@ export const stepping = {
           this.crash(r, j),
         );
         this.ctf.moved(p.state);
+        if (p.state.down) {
+          // Capture the flag's: under the kill floor before the rover's own centre (sink()).
+          this.plunge(p);
+        }
         if (fell) {
           this.sink(r);
         } else {
@@ -100,6 +104,10 @@ export const stepping = {
           reland(this, p);
         }
         this.ctf.moved(p.state);
+        // Capture the flag's: he fell under the kill floor, and lies his time (respawn/).
+        if (!lying && p.state.down) {
+          this.plunge(p);
+        }
         // Up and put back at a spawn: he fell under the kill floor, a death that counts as the
         // officer's down in assassination (the main session, 2026-12-19); lying, he was counted.
         if (!lying && p.state.ev & EV.RESPAWN) {

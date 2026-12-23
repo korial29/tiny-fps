@@ -286,7 +286,10 @@ const play = (
       }
       t.flakHeld += s.flaked && !s.down ? 1 : 0;
       o.flak = s.flak ?? -1;
-      if (s.down && !o.down) {
+      if (s.down && !o.down && room.world.camps && s.y <= room.world.def.floor) {
+        // Capture the flag's fall under the kill floor puts him down (Room.plunge()): a fall, no death.
+        t.falls++;
+      } else if (s.down && !o.down) {
         t.deaths++;
         if (BOSS && throne && p.info.team !== DICTATOR) {
           t.redDowns++;

@@ -25,6 +25,9 @@ const LAG = 4;
 const N = 240;
 const race = (fogged: boolean) => {
   const room = new Room({}, ROOFTOPS);
+  // The predictor's world here is a plain one: falls come back at once, as in every mode but capture
+  // the flag, whose fall into the void is predict.void.test.ts's.
+  room.world.camps = false;
   const peer = (): Conn & { bins: ArrayBuffer[] } => {
     const c: Conn & { bins: ArrayBuffer[] } = {
       bins: [],

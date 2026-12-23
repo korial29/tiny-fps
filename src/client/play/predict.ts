@@ -23,7 +23,7 @@ import { aboardAt, carry, sail, shoreWorld } from '../../shared/assault/barge';
 import { gunsOf, man } from '../../shared/assault/gun';
 import type { GunHeat } from '../../shared/assault/gun';
 import { kitOf } from '../../shared/kit';
-import { respawn } from '../../shared/physics';
+import { respawn, sink } from '../../shared/physics';
 import { crowd } from '../../shared/physics/crowd';
 import { onWire } from '../../shared/protocol/input';
 import { drive } from '../../shared/rover/drive';
@@ -157,7 +157,12 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
       if (ride(own!, car, i, world, team, fleet())) {
         // Under the kill floor: the host puts him at a spawn and parks the rover.
         if (car.driver === id) {
-          respawn(own!, world, team, kit);
+          if (world.camps) {
+            // Capture the flag's: he lies there, and the host brings him back.
+            sink(own!, world);
+          } else {
+            respawn(own!, world, team, kit);
+          }
         }
         car = park(world)[carK];
       }

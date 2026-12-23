@@ -135,6 +135,9 @@ export const race = (
   const n = steps.length;
   const map = def === ROOFTOPS ? world : build(def);
   const room = new Room({}, def);
+  // The predictor's world here is a plain one: falls come back at once, as in every mode but capture
+  // the flag, whose fall into the void is predict.void.test.ts's.
+  room.world.camps = false;
   const sent: ArrayBuffer[] = [];
   const conn: Conn & { bins: ArrayBuffer[] } = {
     bins: [],

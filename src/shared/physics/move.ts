@@ -17,7 +17,7 @@ import { KITS } from '../kit';
 import type { Kit } from '../kit';
 import type { World } from '../world';
 import { norm, forward, f32, len } from './maths';
-import { respawn, onFloor, floored, snag } from './state';
+import { respawn, sink, onFloor, floored, snag } from './state';
 import type { Body } from './collision';
 import { cap } from './control';
 import type { Ctl } from './control';
@@ -30,7 +30,8 @@ import { vault, vaultAt } from './vault';
 /**
  * Applies one input for 1 / TICK_HZ s, in place: yaw and pitch from the input (pitch clamped to
  * MAX_PITCH), then the step of the current mode (see the top of the file). Feet under the world's
- * kill floor put the player back at a spawn of his `team` (EV.RESPAWN). `bodies` are the rovers'
+ * kill floor put the player back at a spawn of his `team` (EV.RESPAWN), or stop him there in capture
+ * the flag (sink()). `bodies` are the rovers'
  * (hull(), rover.ts) as they stand when the step runs: walls and floors for this step alone.
  */
 export const move = (
@@ -140,8 +141,13 @@ export const move = (
     cap(p, DAZE_SPEED + ((SPRINT_SPEED - DAZE_SPEED) * back) / DAZE_TICKS);
   }
   if (p.y < w.def.floor && p.mode !== MODE.SWIM) {
-    // Fallen off the roofs: back at the spawn of the player's id in his team.
-    respawn(p, w, team, kit);
+    // Fallen off the roofs: back at the spawn of the player's id in his team, but in capture the
+    // flag, where he lies his time as any other death (sink()).
+    if (w.camps) {
+      sink(p, w);
+    } else {
+      respawn(p, w, team, kit);
+    }
   }
   p.t = p.mode === before ? Math.min(255, p.t + 1) : p.t;
   p.buffer = Math.max(0, p.buffer - 1);

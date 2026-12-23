@@ -17,6 +17,7 @@ export {
   STILL,
   spawn,
   respawn,
+  sink,
   heightOf,
   eyeHeight,
   speedOf,

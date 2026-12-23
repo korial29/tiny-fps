@@ -1216,8 +1216,9 @@ fall puts `EV.RESPAWN` in `ev`, which the host reads.
 A player put down lies `RESPAWN_DOWN` (10 s, as in deathmatch; the user, 2026-12-23), then comes back
 at a random point of his camp, `CAMP_RING` (25 to 50 m) from his flag on his own half, out of the
 foes' sight (`src/shared/respawn/`, `room/haven.ts`): nobody reappears on the runner taking the flag.
-His `down` runs to 1 and sits there until the host brings him back (`World.camps`). A match's start
-and a fall under the kill floor still use the map's spawns. While he waits, after 1 s on his own
+His `down` runs to 1 and sits there until the host brings him back (`World.camps`). A fall under the
+kill floor is a death like another (`sink()`, `Room.plunge()`): he stops there, his flag lies where he
+last stood, and he waits and comes back the same way. A match's start still uses the map's spawns. While he waits, after 1 s on his own
 fall, his camera follows his killer from behind (`play/victim/follow.ts`), in every
 mode but tactics; a death with no killer keeps the lying view.
 

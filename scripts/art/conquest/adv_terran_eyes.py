@@ -6,8 +6,9 @@ perspective too"): the first ones had no round iris, no gaze, did not match and 
   equal balls in it, their corners on the curved face, so the turn alone narrows the far one (our
   left), brings it to the bridge and runs the near one back to the temple.
 - The lines through the eyes and the brows lean with the mouth's, meeting it on the far side.
-- Both irises are discs on their balls, aimed at one point on the globe's side. The globe itself is
-  about 70 degrees round from us: the irises would hide in the corners, so they stop at `GAZE`.
+- Both irises are discs on their balls, aimed at one point on the globe's side, `GAZE` from us. At 32
+  degrees they sat in the corners, a wary sidelong look: brought back to the middle (the user,
+  2026-12-23), white on both sides, a little more away from the globe.
 - Each: a thin brown line of lashes thinning to the corners, a soft fold over it, a grey-green iris
   with a dark rim, its top under the lid, its pupil in its middle, one pixel of the globe's light; warm
   dim whites, darker in the near eye (his shadow side); a lower lid faintly lit, a slight bag."""
@@ -20,7 +21,7 @@ YAW = np.radians(23.5)
 AXIS = 679  # the skull's axis on the picture
 LINE = 100.0  # the eyes' line on the axis, and its slope: down to the far side, more than the mouth's 0.046
 SLOPE = 0.05
-GAZE = np.radians(32)  # the irises' turn from us, both to one point `FAR_OFF` px away
+GAZE = np.radians(12)  # the irises' turn from us, both to one point `FAR_OFF` px away
 FAR_OFF = 330
 BALL = (15.5, 42.0, 6.6)  # an eyeball's middle from the head's middle plane, before the axis; its radius
 INNER, OUTER = (7.6, 44.0), (23.0, 40.5)  # the corners: from the middle plane, before the axis
@@ -68,7 +69,7 @@ def iris(side):
     at = across(side, bx, bz)
     turn = GAZE + (at - across(0, 0, bz)) * np.cos(GAZE) / FAR_OFF
     x = at - r * np.sin(turn) * 0.93
-    return x, level(at) + 0.2, IRIS * np.cos(turn)
+    return x, level(at) - 0.1, IRIS * np.cos(turn)
 
 
 def eyes(im):

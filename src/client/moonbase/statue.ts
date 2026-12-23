@@ -1,7 +1,7 @@
 // What stands in the flag's hall in place of white blocks (the user, 2026-11-27): metal railings on
-// the mezzanine's parapets, two eagles of dark metal on white plinths by the door, a dark machine
+// the mezzanine's parapets, two white plinths by the door for the factions' statues (crest.ts), a dark machine
 // for the big crate and a console at the mezzanine's back. Each keeps its ghost's box
-// (shared/moonbase.ts) to collide with; an eagle stands over its plinth's top and is not collided.
+// (shared/moonbase.ts) to collide with.
 import { CONSOLE_BOX, CRATES, PARAPETS } from '../../shared/moonbase';
 import type { Brush } from '../../shared/world';
 import { capsule, dress, segment } from '../mesh';
@@ -50,7 +50,7 @@ const railing = (o: Out, { min, max }: Brush) => {
   cube(o, [min[0], y0, z - 0.02], [max[0], y0 + 0.12, z + 0.02], TRIM, 0.005);
 };
 
-/** A plinth filling the box b: a dark foot, a white column, a dark cap at its top, a statue on it (eagle.ts, ram.ts). */
+/** A plinth filling the box b: a dark foot, a white column, a dark cap at its top, bare: a statue stands on it when a faction holds the base (crest.ts). */
 const plinth = (o: Out, { min, max }: Brush) => {
   const [x, z, top] = [(min[0] + max[0]) / 2, (min[2] + max[2]) / 2, max[1]];
   cube(o, [min[0], 0, min[2]], [max[0], 0.22, max[2]], TRIM, 0.03);
@@ -115,7 +115,7 @@ const pilasters = (o: Out) => {
   }
 };
 
-/** The hall's railings, eagles, machine, stairs, console and pilasters, red's half. */
+/** The hall's railings, plinths, machine, stairs, console and pilasters, red's half. */
 export const statues = (o: Out) => {
   pilasters(o);
   inside(o, () => {

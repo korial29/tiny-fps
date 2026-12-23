@@ -8,10 +8,33 @@ const free = (eye, at, fov = 75) => ({ eye, at, fov });
 const red = free([80, 1.7, 266], [80, 7, 236]);
 const blue = free(mirror(red.eye), mirror(red.at));
 
+// Who holds each base (client/emblem/, 2026-12-23): red's west statue on its plinth (its foot 1.4 m up at
+// 71.5, 227), from its front, close and from the hall's door, and from its back at the dais; its west
+// banner (74.5, 214) close, and both from 20 m down the field. Other emblems: --sweep
+// 'CREST_ROLES=[[4],[0]];[[0],[1]];[[1],[4]]' (ROLE indexes, red's then blue's).
+const crests = {
+  statue: free([73.2, 2.2, 223.2], [71.5, 2.45, 227], 50),
+  statue_side: free([68.1, 1.9, 225], [71.5, 2.45, 227], 50),
+  statue_hall: free([80, 1.7, 217.5], [74, 2.6, 227], 60),
+  statue_back: free([76, 1.7, 236], [71.5, 2.6, 227], 60),
+  banner: free([75.6, 1.7, 209], [74.5, 2.9, 214], 50),
+  banner_far: free([80, 5, 194], [80, 3, 214], 45),
+};
+const crestsBlue = Object.fromEntries(
+  Object.entries(crests).map(([k, { eye, at, fov }]) => [
+    `${k}_blue`,
+    free(mirror(eye), mirror(at), fov),
+  ]),
+);
+
 export default {
   kind: 'map',
   page: { map: 'tranquility', park: true },
   cams: {
+    ...crests,
+    ...crestsBlue,
+    // Blue's east banner, in full sun: how the emblem's colours stand in daylight.
+    banner_sun: free([84.4, 1.7, 71], [85.5, 2.9, 66], 50),
     // The demo's map card (720x405, --pixel): red's two ships on their pads, the dome to the right, the starry sky.
     card: free([8, 5, 200], [32, 2.5, 222], 70),
     // The whole crater from a high point over the west rim, looking along the field.

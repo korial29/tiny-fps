@@ -2,6 +2,7 @@
 // classes' build icons): each drawn once from the game's own model, in our side's colour, the jeep
 // in the map's own look, at the classes' tiles' size (cast-art.ts). No picture file. Its models
 // come with their chunks, loaded once the page is up.
+import { NO_CRESTS } from '../../../src/client/emblem/crests';
 import { teamRgb } from '../../../src/client/flag/flag';
 import { decor } from '../../../src/client/render/scenery/decor';
 import { ROVER } from '../../../src/shared/rover/constants';
@@ -24,7 +25,8 @@ export const createCarPictures = (
   let draw: ((kind: number, side: number) => string | undefined) | undefined;
   const drawn = new Map<string, string | undefined>();
   const ready = Promise.all([
-    decor(def),
+    // As the game asks for it (tactics shows no crests): one build of the scenery, not two.
+    decor(def, NO_CRESTS),
     import('../../../src/client/rover/draw'),
     import('../../../src/client/craft/assembly'),
   ])

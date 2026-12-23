@@ -10,9 +10,9 @@ import { LINTELS, HULL } from './constants';
 import { frame, panel } from './kit';
 import { dressing } from './props';
 import { dais } from './dais';
-import { eagles } from './eagle';
-import { rams } from './ram';
-import { eagleBanners, ramBanners } from './banner';
+import { crest } from './crest';
+import { CREST_ROLES } from '../emblem/crests';
+import type { Crests } from '../emblem/crests';
 import { teamTint } from '../survival/look';
 import { dome, modules, tubes } from './shell';
 import { hall } from './hall';
@@ -37,11 +37,12 @@ export const moonbase = (o: Out): void => {
 /**
  * The base's furnishing, both halves, which render.ts draws beside the scenery: the flags' daises
  * (on the ghosts with a team tint, shared/moon.ts) with their team's lights, the dressing of red's
- * half and its mirror for blue, then each team's statues on the plinths by its door: red's rams,
- * and blue's eagles, drawn in red's frame and mirrored; and outdoors, the banners with each team's
- * emblem by its main door (banner.ts).
+ * half and its mirror for blue, then who holds each base (crest.ts): `crests`, red's and blue's,
+ * the class (ROLE) of the faction whose emblem stands on both plinths by its door and hangs either
+ * side of it outdoors; with nobody the plinths are bare and no banner hangs. Blue's are drawn in
+ * red's frame and mirrored.
  */
-export const furnishing = ({ teams }: WorldDef): number[] => {
+export const furnishing = ({ teams }: WorldDef, crests: Crests = CREST_ROLES): number[] => {
   const o: number[] = [];
   teams.forEach(({ base }, k) => dais(o, base, teamTint(k)));
   const red: number[] = [];
@@ -52,14 +53,13 @@ export const furnishing = ({ teams }: WorldDef): number[] => {
   for (const x of mirrorZ(red, ZED)) {
     o.push(x);
   }
-  rams(o);
-  ramBanners(o);
-  const eagle: number[] = [];
-  eagles(eagle);
-  eagleBanners(eagle);
-  for (const x of mirrorZ(eagle, ZED)) {
-    o.push(x);
-  }
+  crests.forEach((held, team) => {
+    const v: number[] = [];
+    crest(v, held, team);
+    for (const x of team ? mirrorZ(v, ZED) : v) {
+      o.push(x);
+    }
+  });
   return o;
 };
 

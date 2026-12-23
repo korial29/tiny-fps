@@ -9,6 +9,7 @@ import { parseText } from '../../shared/protocol/text';
 import type { ClientText, ServerText } from '../../shared/protocol/text';
 import type { Choice, PlayerInfo, SocketLike } from '../../shared/types';
 import { buildOf } from '../../shared/kit';
+import { crestsOf } from '../emblem/crests';
 import { BARE, decor, warmSteps } from '../render';
 import type { Decor } from '../render';
 import { stepwise } from '../render/tasks';
@@ -203,7 +204,9 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         () => !live,
       );
     };
-    const came = decor(defOf(key, played, drawn));
+    // The bases' crests follow the mode played, the roster's word (mount() again when it differs).
+    const crests = crestsOf(opts.goal ?? played, opts.factions);
+    const came = decor(defOf(key, played, drawn), crests);
     if (came instanceof Promise) {
       void came.then(got, () => got(BARE));
     } else {

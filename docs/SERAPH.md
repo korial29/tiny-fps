@@ -545,6 +545,27 @@ simulated in the tab), two runs each:
 | Tranquility | 8.6          | 3.57    | 1 181 310 to 1 475 883 | 196 to 287     |
 | Seraphfall  | 8.9          | 2.99    | 955 521 to 1 342 656   | 188            |
 
+### The factions' emblems at the camps (the user, 2026-12-23)
+
+Each camp shows the emblem of the faction that holds it, one banner and one statue
+([whose](ARCHITECTURE.md#whose-emblems-the-bases-show)). Drawn only, in Seraphfall's chunk:
+`src/client/seraph/crest/`, its numbers in `crest/data.ts`; red's below, blue's is the mirror. Nothing
+is collided, so no route, rack nor bot changes. The camp is the same on every generated map, so
+the place is too, in the palette's tints; the tactics' open map has none.
+
+- **The banner** hangs flat on the ruins' back wall between the lancet and the arch: 1.95 by 3.7 m,
+  x 50.4, y 16.8 to 20.6, 0.2 m off the wall, past its loosest block (0.11 m) and short of a body
+  against it (0.4 m). It is as wide as the wall that stands high enough for both brackets.
+- **The statue** stands behind the arch, framed by its broken haunches, on a shrine: a fragment of
+  the sanctuary hung from Heaven by two chains that meet behind and over it, as the lanes hang. The
+  shrine is 11.2 by 6.6 m, its top at y 21.4, over the camp's flag as seen from the front edge; the statue is 10 m
+  wide and 10.5 m high, z 201.3. A tower up from Hell would have pierced the wing's drooping
+  feathers (up to 11 m high there); the shrine's foot is at 13.7 m, over them.
+- **Out of reach**: the shrine starts at z 199.5, past the map's edge (`WING.edge`, 198, a wall 60 m high
+  no rope holds on).
+- **The statue's light**: the sun is overhead and its front was near black, so its emblem glows at
+  0.45 of its colours (`STATUE.glow`).
+
 ### Harness
 
 Kept in the session's scratchpad, not in the repo: `seraph-harness/run.sh` builds the page with

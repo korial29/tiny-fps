@@ -39,6 +39,9 @@ export default {
     nest2: free([106.8, 31.6, 19.2], [103.6, 30, 23], 65, nested(2, [15, -15])),
     // The view to aim (the user, 2026-12-23): his own eyes at the top of the arc, and at its low right
     // corner; the shield's two cheeks from before the middle nest, and from behind his shoulder there.
+    // The same view at rest and zoomed (GUN_FOV, 70 to 35 degrees), as the match has it.
+    aimfp: { fp: { pitch: 0, fov: 70, sway: false }, gun: manned([0, -14]) },
+    zoomfp: { fp: { pitch: 0, fov: 35, sway: false }, gun: manned([0, -14]) },
     upfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([0, 25]) },
     cornerfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([-50, -45]) },
     nestfront: free([100.6, 32.3, 68.3], [102.9, 30.6, 69.6], 28, nested(3, [0, -20])),

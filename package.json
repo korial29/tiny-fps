@@ -81,10 +81,10 @@
     "lint": "npm run lint:format && npm run lint:oxlint && npm run lint:tsc && npm run lint:cycles && npm run lint:lazy && npm run lint:shadowed-defaults && npm run lint:glsl-loops",
     "format": "oxfmt \"**/*.{js,mjs,ts}\" && oxlint --fix",
     "test": "vitest run --coverage",
-    "test:ci": "vitest run --maxWorkers=100% --passWithNoTests",
+    "test:ci": "vitest run --maxWorkers=100% --passWithNoTests --reporter=default --reporter=./test/times.ts",
     "botmatch": "BOTMATCH=${BOTMATCH:-12} BOTMATCH_MINUTES=${BOTMATCH_MINUTES:-8} vitest run src/shared/botmatch.test.ts",
     "test:durations:ci": "node scripts/durations.mjs --ci",
-    "test:durations": "vitest run --reporter=json --outputFile=node_modules/.cache/vitest-report.json && node scripts/durations.mjs node_modules/.cache/vitest-report.json",
+    "test:durations": "vitest run --reporter=default --reporter=./test/times.ts > node_modules/.cache/vitest.log && node scripts/durations.mjs node_modules/.cache/vitest.log",
     "test:watch": "vitest --watch"
   },
   "devDependencies": {

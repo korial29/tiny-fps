@@ -14,6 +14,7 @@ import type { ServerText } from '../../../src/shared/protocol/text';
 import { SHOP } from '../../../src/shared/tactics/force';
 import { tacticsDef } from '../../../src/shared/tactics/match';
 import { createEnd, endOf } from '../../../src/shared/tactics/result';
+import { stocked } from '../../../src/shared/tactics/vehicles/shop';
 import type { SocketLike } from '../../../src/shared/types';
 import { remoteSide } from './side';
 import type { TacticsLink } from './types';
@@ -39,7 +40,8 @@ export const socketLink = (o: RemoteOptions): TacticsLink => {
   const map = mapKey(o.map);
   const { def, buildings, site } = tacticsDef(map, o.mapSeed);
   const world = build(def);
-  const shop = SHOP;
+  // The jeeps are for sale on a map with motor pools, as the server's room sells them.
+  const shop = stocked(SHOP, def);
   let you: number | undefined;
   let seat: number | undefined;
   let held = true;

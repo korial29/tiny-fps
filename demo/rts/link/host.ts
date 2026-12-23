@@ -4,6 +4,7 @@
 // MSG_TACTICS frame stops here (the layer itself is our side), kept for the checks.
 import { createMatch } from '../../../src/shared/tactics/match';
 import type { TacticsOptions } from '../../../src/shared/tactics/match';
+import { vehiclesOf } from '../../../src/shared/tactics/view';
 import type { Conn, SocketLike } from '../../../src/shared/types';
 import { MSG_TACTICS } from '../../../src/shared/protocol/constants';
 import { decodeTactics } from '../../../src/shared/protocol/tactics';
@@ -33,6 +34,7 @@ export const hostLink = (opts: TacticsOptions = {}): TacticsLink => {
   /** The layer, with each side's fighters in its squads (the score bar's). */
   const side: Side = {
     ...tactics,
+    vehicles: () => vehiclesOf(tactics, tactics.team()),
     strength: () =>
       [0, 1].map(t =>
         tactics

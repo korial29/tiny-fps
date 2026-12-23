@@ -38,7 +38,8 @@ describe('a remote commander’s side', () => {
     shop: SHOP,
     team: () => 0,
     hero: () => 5,
-    teamOf: id => (id < 16 ? 0 : 1),
+    // The crews' ids come after the squads': 32 ours, 40 theirs.
+    teamOf: id => (id < 16 || id === 32 ? 0 : 1),
     now: () => t,
   });
 
@@ -58,6 +59,17 @@ describe('a remote commander’s side', () => {
     expect(r.side.chances()).toEqual([{ team: 1 }]);
     r.frame(frame([[1, 5, 7]]));
     expect(r.side.chances()).toEqual([]);
+  });
+
+  it('hands on the vehicles, their crews never benched nor taken for fighters', () => {
+    expect(r.side.vehicles()).toEqual([]);
+    const jeep = { team: 0, slot: 0, kind: 0, state: 'up', driver: 32 } as const;
+    r.frame({ ...frame([[1, 5, 7]]), vehicles: [jeep as never] });
+    expect(r.side.vehicles()).toEqual([jeep]);
+    r.look([at(1), at(20), at(32), at(40)], at(5));
+    // Our own driver (32) is drawn; an enemy's crew (40) is aimed at as his vehicle.
+    expect(r.side.benched(32)).toBe(false);
+    expect(r.side.squads().at(-1)!.ids).toEqual([20]);
   });
 
   it('tells the hero’s death view, then his heir’s takeover', () => {

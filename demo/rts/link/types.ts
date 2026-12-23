@@ -10,6 +10,7 @@ import type { HeroStatus } from '../../../src/shared/tactics/heroes';
 import type { Point } from '../../../src/shared/tactics/points';
 import type { Result, TacticsResult } from '../../../src/shared/tactics/result';
 import type { Squad } from '../../../src/shared/tactics/squads';
+import type { TacticsVehicle } from '../../../src/shared/protocol/vehicles';
 import type { Training } from '../../../src/shared/tactics/training';
 import type { LastChance } from '../../../src/shared/tactics/vehicles/types';
 import type { Site } from '../../../src/shared/tactics/buildings/site/place';
@@ -49,6 +50,8 @@ export interface Side {
   up(sq: Squad): number;
   benched(id: number): boolean;
   onRadar(team: number, at: Vec3): boolean;
+  /** Our vehicles, those there or on their way, and the enemy's we see: none without motor pools. */
+  vehicles(): readonly TacticsVehicle[];
   /** The sides' last chances come this match, plane and squad, whatever the fog. */
   chances(): readonly LastChance[];
   heroStatus(): HeroStatus;

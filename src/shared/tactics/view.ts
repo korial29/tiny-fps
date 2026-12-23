@@ -36,7 +36,7 @@ export const seenOf = (room: Room, t: Tactics, team: number): number[] =>
     .map(p => p.state.id);
 
 /** The vehicles `team` knows of: its own, those there or on their way, and the enemy's it sees, without their orders. */
-const vehiclesOf = (t: Tactics, team: number): TacticsVehicle[] => {
+export const vehiclesOf = (t: Tactics, team: number): TacticsVehicle[] => {
   const f = t.fleet;
   return (f?.list() ?? [])
     .filter(v => (v.team === team ? v.state !== 'none' : v.state === 'up' && f!.seen(team, v)))

@@ -65,6 +65,8 @@ export interface Stage {
   /** The left hand: under the rifle's fore-end, the elbow that way, or a fist. */
   left?: { fore: At } | Fist;
   right?: Fist;
+  /** The left forearm drawn longer by so many metres, the elbow and the arm above it pushed up from a fist on the ground. */
+  propped?: number;
   /** The class he is, a marine by default (shared/kit.ts ROLE). */
   role?: number;
   /** The ninja's bow at full draw, the string at his cheek: the way it aims, degrees up. */
@@ -217,6 +219,35 @@ const body = (g: Stage, role: number, bare: boolean) => {
 /** How far round the wrist a hand's triangles lie, metres: past the cuff's own. */
 const HAND = 0.2;
 
+/** How far from the arm's bones its sleeve lies, metres. */
+const SLEEVE = 0.11;
+
+/** The left arm of `mesh` lengthened from the wrist to the elbow by `by` along the forearm, the upper arm carried with it (Stage.propped); its joints too. */
+const prop = (mesh: Float32Array, joints: Vec3[], by: number) => {
+  const [arm, elbow, wrist] = [J.ARM_L, J.FOREARM_L, J.HAND_L].map(j => joints[j]);
+  const way = unit([elbow[0] - wrist[0], elbow[1] - wrist[1], elbow[2] - wrist[2]]);
+  /** How far `p` lies from the bone a to b, and how far along it. */
+  const off = (p: Vec3, a: Vec3, b: Vec3) => {
+    const d = b.map((x, i) => x - a[i]);
+    const t = d.reduce((s, x, i) => s + x * (p[i] - a[i]), 0) / d.reduce((s, x) => s + x * x, 0);
+    const k = Math.min(Math.max(t, 0), 1);
+    return [Math.hypot(...p.map((x, i) => x - a[i] - k * d[i])), k];
+  };
+  for (let i = 0; i < mesh.length; i += STRIDE) {
+    const p: Vec3 = [mesh[i], mesh[i + 1], mesh[i + 2]];
+    const [low, along] = off(p, wrist, elbow);
+    const [high] = off(p, elbow, arm);
+    if (Math.min(low, high) < SLEEVE) {
+      const k = by * (low < high ? along : 1);
+      way.forEach((x, a) => (mesh[i + a] += x * k));
+    }
+  }
+  const moved = joints.map((p, j) =>
+    j === J.ARM_L || j === J.FOREARM_L ? add(p, way.map(x => x * by) as Vec3) : p,
+  );
+  return { mesh, joints: moved };
+};
+
 /** The staged soldier's vertices (mesh.ts STRIDE), his jacket pure red so the picture dyes it, and his joints. */
 export const drawn = async (g: Stage) => {
   const role = g.role ?? ROLE.MARINE;
@@ -240,5 +271,6 @@ export const drawn = async (g: Stage) => {
     return kept;
   };
   const mesh = [...part(out, false), ...part(body(g, role, true).out, true)];
-  return { mesh: Float32Array.from(mesh), joints };
+  const whole = Float32Array.from(mesh);
+  return g.propped ? prop(whole, joints, g.propped) : { mesh: whole, joints };
 };

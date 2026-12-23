@@ -10,8 +10,11 @@ import type { Cue, Reading } from './reading';
 
 /** dB over the announcer's level: the readings are made at -20 LUFS, his lines at about -15.5. */
 const LIFT = 4.5;
-/** Seconds after the text begins past which a reading still loading is dropped. */
-export const LATE = 3;
+/**
+ * Seconds after the text begins past which a reading still loading is dropped. It was 3: on a slow
+ * network or a busy machine the first words were never said (2026-12-23).
+ */
+export const LATE = 12;
 /** Seconds the sound may stand still before the text goes on without it. */
 const STALL = 0.5;
 /** The time constant (s) of the fade that cuts a reading, and of the ones round a pause. */

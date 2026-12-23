@@ -9,6 +9,10 @@ import { bezier, knotsOf, lock } from './head';
 import { part } from './surface';
 import type { Model } from './types';
 
+/** The points of over()'s path that lie on the scalp, and how much of a lock rooted under the others is held by them. */
+const LYING = 7;
+const UNDER_FREE = 0.06;
+
 /** Smooths the corners of `path`, its ends kept. */
 const eased = (path: Vec3[]): Vec3[] =>
   path.map((p, i) =>
@@ -64,8 +68,21 @@ const over = (s: number, j: number): Vec3[] => {
   return eased(eased([...path, ...[0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1].map(fall)]));
 };
 
-/** All his locks at the level `lod` into `m`, a part a side as the helmet's. */
-export function locks(m: Model) {
+/** One lock of the model (hair.ts hangs it): the floats of its part that are its own, its middle line and where it leaves the scalp. */
+export interface Strand {
+  part: string;
+  from: number;
+  to: number;
+  at: (t: number) => Vec3;
+  /** 0 to 1 along it: none of it moves on the head up to there. */
+  free: number;
+  /** Whether it falls over the chest. */
+  chest: boolean;
+}
+
+/** All his locks at the level `lod` into `m`, a part a side as the helmet's; each of them. */
+export function locks(m: Model): Strand[] {
+  const strands: Strand[] = [];
   const sides = m.lod ? 7 : 4;
   for (const s of [-1, 1]) {
     part(m, 'Dreads' + s);
@@ -85,11 +102,26 @@ export function locks(m: Model) {
         drawn[1][2] += 0.02;
         drawn[2][2] += 0.1;
       }
-      lock(m, bezier(drawn), length, bands, j, m.lod ? 7 : 4, sides);
+      const from = m.out.length;
+      const at = bezier(drawn);
+      lock(m, at, length, bands, j, m.lod ? 7 : 4, sides);
+      strands.push({
+        ...{ part: 'Dreads' + s, from, to: m.out.length, at },
+        ...{ free: UNDER_FREE, chest: !!chest },
+      });
     });
     TOP_LOCKS.forEach(([, , , , , bands], j) => {
-      const [at, length] = measured(over(s, j));
+      const path = over(s, j);
+      const [at, length] = measured(path);
+      const from = m.out.length;
       lock(m, at, length, bands, j + 1, m.lod ? 13 : 6, sides);
+      // On the scalp as far as it lies there: the points of over() before its fall.
+      const lying = measured(path.slice(0, LYING))[1];
+      strands.push({
+        ...{ part: 'Dreads' + s, from, to: m.out.length, at },
+        ...{ free: lying / length, chest: false },
+      });
     });
   }
+  return strands;
 }

@@ -1,3 +1,4 @@
+import type { Swing } from '../hunter/hair';
 import type { Ranked } from '../armor/rank/pieces';
 import type { Hold } from '../ninja/pose';
 import type { Wind } from '../ninja/clock';
@@ -136,6 +137,10 @@ export interface Runner {
   /** The id of the runner he looks at, kept while he can be followed. */
   watching?: number;
   gaze?: number[];
+  /** With `viewer`: the turn his neck has reached behind the head's (`gaze`). */
+  nape?: number[];
+  /** The swing of a bare-headed Hunter's dreadlocks (hunter/hair.ts). */
+  hair?: Swing;
   /** The muzzle of the long gun in his hands as last drawn, from his feet: where its shots are seen to leave (combat.ts). */
   tip?: Vec3;
   /**

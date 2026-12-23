@@ -58,6 +58,8 @@ import { chitin, lostOf } from './xeno';
 import { BOOT } from './data/draw';
 import { CLOTH } from '../ninja/data/mask';
 import { DISC_DRAW } from '../hunter/data/disc';
+import { NAPE } from '../hunter/data/hair';
+import { seedOf } from '../ready/trunk';
 import { CHITIN_X } from '../xeno/data/common';
 import { kit } from '../classes/kit';
 import { restless } from '../ready/coil';
@@ -207,17 +209,22 @@ export const soldier = (
         Math.min(Math.max(a, -WATCH.turn[i]), WATCH.turn[i]),
       )
     : [0, 0];
+  if (r.viewer) {
+    // Now and then at something past the viewer (hunter/regard.ts), then back.
+    kit.hunter.regard(r.t, seedOf(p.id)).forEach((a, i) => (want[i] += a));
+  }
   const near = 1 - Math.exp(-r.dt * WATCH.rate);
   r.gaze = (r.gaze ?? [0, 0]).map((a, i) => a + (want[i] - a) * near);
   if (Math.hypot(...r.gaze) > 1e-4) {
-    s.rot[J.HEAD] = mul(
-      s.rot[J.HEAD],
-      mul(axis([0, 1, 0], -r.gaze[0]), axis([1, 0, 0], r.gaze[1])),
-    );
+    const to = (g: number[]) =>
+      mul(s.rot[J.HEAD], mul(axis([0, 1, 0], -g[0]), axis([1, 0, 0], g[1])));
     if (r.viewer) {
-      // The bare neck takes half of the turn from the chest.
-      s.rot[J.NECK] = slerp(s.rot[J.CHEST], s.rot[J.HEAD], 0.5);
+      // The bare neck takes its share of the turn from the chest, a little after the head.
+      const lag = 1 - Math.exp(-r.dt * NAPE.rate);
+      r.nape = (r.nape ?? r.gaze).map((a, i) => a + (r.gaze![i] - a) * lag);
+      s.rot[J.NECK] = slerp(s.rot[J.CHEST], to(r.nape), NAPE.share);
     }
+    s.rot[J.HEAD] = to(r.gaze);
   }
   const look = turn(
     inv(s.rot[J.HEAD]),
@@ -420,6 +427,17 @@ export const soldier = (
           if (band.gilt) {
             r.gilt!.push(start, out.length);
           }
+        }
+        if (rig.life && has(J.HEAD)) {
+          // The bare head's: the locks hung, the lids.
+          const { hair, eyes, shut } = rig.life;
+          const seed = seedOf(p.id);
+          if (hair) {
+            r.hair = kit.hunter.swung(hair, at.rot, r.hair, r.t, seed);
+            kit.hunter.drawHair(out, hair, at.pos, at.rot, r.hair);
+          }
+          const open = growing(eyes, shut, kit.hunter.lids(r.t, seed));
+          placeHunterPart(out, open, at.pos[J.HEAD], at.rot[J.HEAD]);
         }
         for (const piece of rig.pieces) {
           // A weapon in hand is drawn there, not where it is carried; one he has not found on a rack

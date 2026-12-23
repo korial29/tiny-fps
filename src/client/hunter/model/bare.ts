@@ -28,14 +28,15 @@ import { faceAt, seated, skull, spotted, stripes } from './face';
 import { HEAD_RISE } from '../constants';
 import { headHide, spots } from './hide';
 import { locks } from './locks';
+import type { Strand } from './locks';
 import { neck } from './neck';
 import type { Model } from './types';
 
 /** The glow's layer: its colour as it is, whatever the light. */
 const GLOW = -2;
 
-/** The eyes: two slanted almonds, pointed at both corners, a white-hot core in the blue. */
-function eyes(out: number[], lod: 0 | 1) {
+/** The eyes: two slanted almonds, pointed at both corners, a white-hot core in the blue; `shut`, the lids down to a slit low in the socket. */
+function eyes(out: number[], lod: 0 | 1, shut = 0) {
   const [n, m] = lod ? [14, 8] : [6, 2];
   const [[ax, ay], [bx, by]] = [EYE.inner, EYE.outer];
   for (const s of [-1, 1]) {
@@ -47,7 +48,7 @@ function eyes(out: number[], lod: 0 | 1) {
         const [u, v] = [j / n, (i / m) * 2 - 1];
         const t = s > 0 ? u : 1 - u;
         const w = Math.max(0, Math.sin(Math.PI * t)) ** 0.75;
-        const h = EYE.open * w * v;
+        const h = EYE.open * w * (v * (1 - 0.94 * shut) - 0.45 * shut);
         const x = ax + (bx - ax) * t - h * 0.45;
         const y = ay + (by - ay) * t + h * 0.9;
         const p = faceAt(s * x, y, -EYE.in + EYE.bulge * w * (1 - v * v));
@@ -123,6 +124,13 @@ function teeth(out: number[], lod: 0 | 1) {
 }
 
 const heads: Partial<Record<number, Record<string, number[]>>> = {};
+const strands: Partial<Record<number, Strand[]>> = {};
+const shut: Partial<Record<number, number[]>> = {};
+/** What of the bare head moves (hair.ts): its dreadlocks, each apart, and its eyes shut, vertex for vertex as open. */
+export const bareLife = (lod: 0 | 1 | 2): { strands: Strand[]; shut: number[] } => {
+  bareHead(lod);
+  return { strands: strands[+!!lod]!, shut: shut[+!!lod]! };
+};
 
 /** The bare head's parts at `lod` (2 as 1: only the character picture draws it), each built once, seated as the helmet. */
 export const bareHead = (lod: 0 | 1 | 2): Record<string, number[]> => {
@@ -157,7 +165,10 @@ export const bareHead = (lod: 0 | 1 | 2): Record<string, number[]> => {
   }
   const dots = spots(seat(hide), faces);
   const m: Model = { lod: at, parts: {}, out: [] };
-  locks(m);
+  strands[at] = locks(m).map(k => ({
+    ...k,
+    at: t => k.at(t).map((v, c) => v + (c === 1 ? HEAD_RISE : 0)) as Vec3,
+  }));
   const head: Record<string, number[]> = {
     ...m.parts,
     'Bare neck': make(neck),
@@ -166,7 +177,8 @@ export const bareHead = (lod: 0 | 1 | 2): Record<string, number[]> => {
     'Bare eyes': seat(make(eyes)),
     'Bare fangs': seat(make(teeth)),
   };
-  for (const v of Object.values(head)) {
+  shut[at] = seat(make((out, l) => eyes(out, l, 1)));
+  for (const v of [...Object.values(head), shut[at]!]) {
     for (let i = 1; i < v.length; i += STRIDE) {
       v[i] += HEAD_RISE;
     }

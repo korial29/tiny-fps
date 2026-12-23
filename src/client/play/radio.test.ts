@@ -64,7 +64,7 @@ describe('the radio', () => {
     expect(comm).toHaveBeenCalledExactlyOnceWith('p3', 0, 1.5, face);
   });
 
-  it('draws one face a loading frame, and reads each back only once the GPU has drawn it', () => {
+  it('draws the faces as the GPU keeps up, and reads each back only once it has drawn it', () => {
     const { lines, portrait, comm, rd, radio, roster, colors, frame } = rig();
     const step = () => radio.step(at(1), [at(2)], roster, colors, rd);
     gpu.done = false;
@@ -75,9 +75,7 @@ describe('the radio', () => {
       expect(step()).toBe(false);
       expect(portrait).toHaveBeenCalledTimes(1);
       gpu.done = true;
-      // Read, then the next face drawn; read in its turn, all are in.
-      expect(step()).toBe(false);
-      expect(portrait).toHaveBeenCalledTimes(2);
+      // Read, then the next face drawn: the GPU keeping up, read in the same frame, all are in.
       expect(step()).toBe(true);
       expect(portrait).toHaveBeenCalledTimes(2);
     } finally {

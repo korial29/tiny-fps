@@ -108,23 +108,28 @@ export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
     wait = true,
   ) => {
     queue ??= facesOf(me, others, roster, colors, rd);
-    if (pending) {
-      if (wait && !settled(pending.face) && ++pending.waited < WAIT_MAX) {
-        return false;
+    // As many faces a frame as the GPU keeps up with: a fence never reads signalled in the frame
+    // it was set, so a browser draws one a frame; where it does (the frozen perf page,
+    // demo/perf-freeze.ts), all of them in this one, as before.
+    for (;;) {
+      if (pending) {
+        if (wait && !settled(pending.face) && ++pending.waited < WAIT_MAX) {
+          return false;
+        }
+        // Its pixels for the screen read now, not in the frame its first line begins.
+        pixelsOf(pending.face);
+        faces.set(pending.key, pending.face);
+        pending = undefined;
       }
-      // Its pixels for the screen read now, not in the frame its first line begins.
-      pixelsOf(pending.face);
-      faces.set(pending.key, pending.face);
-      pending = undefined;
-    }
-    while (queue.length) {
-      const drawn = queue.shift()!();
+      const next = queue.shift();
+      if (!next) {
+        return true;
+      }
+      const drawn = next();
       if (drawn) {
         pending = { face: drawn[0], key: drawn[1], waited: 0 };
-        return false;
       }
     }
-    return true;
   };
 
   return {

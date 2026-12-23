@@ -7,7 +7,8 @@
 //    second at a time;
 //  - setTimeout, setInterval, scheduler.postTask and requestAnimationFrame: run by step(), in the
 //    order they fall due on that clock (rAF callbacks once a step, at its end);
-//  - the GPU timer queries: hidden (the probe and the pixel grain's Auto would read the GPU's speed).
+//  - the GPU timer queries: hidden (the probe and the pixel grain's Auto would read the GPU's speed);
+//  - the fences: signalled at once (the GPU's speed again).
 // What stays real is what the page waits on with wait() and breathe() below, and the network: the
 // page loads every lazy chunk the match imports before it starts (perf.ts preload()).
 
@@ -162,6 +163,17 @@ if (frozen) {
   const getExtension = proto.getExtension as (this: unknown, name: string) => unknown;
   proto.getExtension = function (this: unknown, name: string) {
     return /timer_query/i.test(name) ? null : getExtension.call(this, name);
+  };
+  // A fence reads signalled at once: the radio's faces at load (play/radio.ts step()) wait on the
+  // GPU's real time otherwise, and drawn one a frame they moved the match's start by as many frames
+  // as there are faces, and by a number of waits that changed from run to run (2026-12-24).
+  const getSyncParameter = proto.getSyncParameter as (
+    this: unknown,
+    s: unknown,
+    p: number,
+  ) => unknown;
+  proto.getSyncParameter = function (this: WebGL2RenderingContext, sync: unknown, pname: number) {
+    return pname === this.SYNC_STATUS ? this.SIGNALED : getSyncParameter.call(this, sync, pname);
   };
   const supported = WebGL2RenderingContext.prototype.getSupportedExtensions;
   WebGL2RenderingContext.prototype.getSupportedExtensions = function (

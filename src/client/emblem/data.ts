@@ -335,6 +335,8 @@ export const HALO = 0.055;
 export const HALO_RGB = [0.03, 0.03, 0.045];
 /** Each part's height over the one behind it, metres: nothing shimmers at a player's distance. */
 export const LAYER = 0.005;
+/** How far behind its front a banner's back is, metres. */
+export const BEHIND = 0.002;
 /**
  * The banner's front lights itself, evenly, at this share of its colours (the user, 2026-12-23: too
  * dark in the shade), as if a lamp stood by it: a glow takes no light, so it is the same in the

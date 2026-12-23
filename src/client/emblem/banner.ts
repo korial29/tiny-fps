@@ -7,6 +7,7 @@ import type { Vec3 } from '../mesh';
 import { along } from '../shape/vec';
 import {
   BACK,
+  BEHIND,
   BANNER_GILT,
   BANNER_IRON,
   CORNER,
@@ -45,12 +46,25 @@ export interface BannerAt {
   lamp?: number;
   /** Metres between two of its parts: LAYER unless it is seen from so far that the depth no longer parts them. */
   layer?: number;
+  /** Metres its back is behind its front: BEHIND unless, again, it is seen from far. */
+  behind?: number;
 }
 
 /** Adds a faction's banner to `out`. */
 export const banner = (
   out: number[],
-  { role, cloth, top, yaw, width, height, reach, lamp = LAMPED, layer = LAYER }: BannerAt,
+  {
+    role,
+    cloth,
+    top,
+    yaw,
+    width,
+    height,
+    reach,
+    lamp = LAMPED,
+    layer = LAYER,
+    behind = BEHIND,
+  }: BannerAt,
 ) => {
   const axes = basis(yaw, 0);
   const [r, up, f] = axes;
@@ -85,7 +99,7 @@ export const banner = (
   flat(outline, 0, BANNER_GILT);
   piece(
     out,
-    outline.map(([x, y]) => at(x, y, -0.002)),
+    outline.map(([x, y]) => at(x, y, -behind)),
     f.map(v => -v) as Vec3,
     cloth.map(c => c * BACK),
   );

@@ -182,8 +182,8 @@ export const MARRAM_TUFT = {
  * over the slit is 1.35 m high, a banner 1 m wide that nobody reads from the beach. `x` the cloth's
  * front from the bunker's middle, 0.1 m clear of the drawn rock; `top` over its floor, the rod under
  * the lip (-1) and out of the gunner's sight; `height`: the emblem's foot shows over the ledge under
- * it from the seawall; `reach` back into the rock for the brackets; `layer` between its parts, seen
- * from 125 m; `lamp`: Landfall's daylight (landfall/data.ts CREST_LAMP).
+ * it from the seawall; `reach` back into the rock for the brackets; `layer` between its parts and `behind`
+ * to its back, seen from 125 m (2 mm dashed its gilt edge); `lamp`: Landfall's daylight (landfall/data.ts CREST_LAMP).
  */
 export const BUNKER_BANNER = {
   x: -5.45,
@@ -192,5 +192,6 @@ export const BUNKER_BANNER = {
   height: 6.05,
   reach: 0.55,
   layer: 0.03,
+  behind: 0.05,
   lamp: CREST_LAMP,
 };

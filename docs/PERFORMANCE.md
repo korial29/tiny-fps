@@ -1017,6 +1017,7 @@ cameras: the drops a player meets, not the ones a camera was set up to find.
 
 ```bash
 npm run perf -- --monkey --maps tranquility --seed 1                    # 3 min, then 2 replays
+npm run perf -- --monkey --maps landfall --game assault --seed 1         # the landing: --game picks the mode (ctf without it), --defend plays behind the bunkers
 npm run perf -- --monkey --maps tranquility --seed 1 --from 38 --to 44  # one drop, 3 times
 ```
 

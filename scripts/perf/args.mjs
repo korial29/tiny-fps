@@ -35,6 +35,8 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --minutes 3           the monkey's minutes a map
   --from <s> --to <s>   replay the seed's game seconds from..to alone, --tries times (default 3), to isolate a drop
   --tries <n>           the monkey's replays (default 2 after a run, 3 for a window)
+  --defend              the monkey defends the landing's first round (--game assault): behind the bunkers, in
+                        the trenches; without it he comes by barge
   --no-pixel            the monkey in the classic render
   --uncapped            the monkey uncapped, as the other modes run (default: vsync and the game's pacing,
                         as players play; a drop is then a frame of two refresh intervals or more)
@@ -73,6 +75,7 @@ const FLAGS = new Set([
   'pixel',
   'hot',
   'monkey',
+  'defend',
   'no-pixel',
   'uncapped',
   'counters',
@@ -164,6 +167,7 @@ const monkeyOf = (o, num) => {
   }
   return {
     monkey: true,
+    defend: !!o.defend,
     seed: o.seed === undefined ? Math.floor(Math.random() * 1e6) : num('seed', 0, 0),
     minutes: num('minutes', 3, 0.1),
     from,

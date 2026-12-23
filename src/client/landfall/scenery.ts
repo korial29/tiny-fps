@@ -37,6 +37,7 @@ export const BEACH_SCENERY: MapScenery = {
         { role: 'smoke', v: d.smoke ?? [] },
         { role: 'sea', v: d.sea ?? [] },
       ],
+      d.dressing?.v,
     ),
     // The palms, by instance (render/instanced/): the landing's to its dune's far crest from the sea.
     instanced: { near: GROVE_NEAR, far: world.def.assault ? DUNE_FAR : GROVE_FAR },

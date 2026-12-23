@@ -15,6 +15,7 @@ import type { StationLook } from '../station/draw';
 import type { SceneryShader } from './scenery/types';
 
 import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, HAZE } from './constants';
+import type { Dressing } from './detail/steps';
 
 /**
  * What the daylight of a world lights its surfaces with, linear RGB, as the shader's H uniform:
@@ -110,6 +111,8 @@ export type Decor = {
   forest?: string;
   /** Highline's city (highline.ts), which its chunk brings: the map's look as it is drawn and its own surfaces. */
   city?: City;
+  /** What dresses the map in steps by distance (render/detail/steps.ts laySteps()), which its chunk brings: the landing's trenches (beachhead/trench/). */
+  dressing?: Dressing;
   /** Fires drawn only, with the map's (smoke.ts plumes()): Landfall's among its burnt trees, which its chunk brings. */
   blazes?: number[][];
   /** The sand and the far island (landfall/shore.ts shore()), drawn before Decor.land, which its chunk brings: Landfall's. */

@@ -58,6 +58,8 @@ export interface InstancedLayer {
 export interface Scenery {
   v: number[];
   detail?: DetailLayout;
+  /** How many vertices of dressing (Decor.dressing, render/detail/steps.ts) end the opaque ones; none by default. */
+  dressed?: number;
   layers?: Layer[];
   instanced?: InstancedLayer;
 }

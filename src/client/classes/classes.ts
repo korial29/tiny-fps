@@ -41,7 +41,9 @@ import { drawHarpoon, harpoonFeed, hunterHarpoon } from '../hunter/harpoon/draw'
 import { stubs } from '../hunter/marine';
 import { stripSwing } from '../hunter/strip';
 import { hunter } from '../hunter/model';
-import { bareHead } from '../hunter/model/bare';
+import { bareHead, bareLife } from '../hunter/model/bare';
+import { drawHair, swung } from '../hunter/hair';
+import { lids, regard } from '../hunter/regard';
 import { bust } from '../hunter/model/bust';
 import { neckShare } from '../hunter/model/neck';
 import { settle, supple, swing } from '../hunter/motion';
@@ -213,6 +215,11 @@ export const classes = {
   hunter: {
     // His own head, for the conquest's character picture.
     bareHead,
+    bareLife,
+    drawHair,
+    swung,
+    regard,
+    lids,
     bust,
     neckShare,
     discOpen,

@@ -10,6 +10,8 @@ import { CANNON_HINGE, CANNON_SWING, STRIP, stature } from './constants';
 import { PAINTED, runTo } from './paint';
 import type { Run } from './paint';
 import { HUNTER_REST } from './rest';
+import { hairOf } from './hair';
+import type { Hair } from './hair';
 import { hingeOf } from './strip';
 import type { HunterStrip } from './strip';
 import { PIT_BEND } from './data/animation';
@@ -160,6 +162,8 @@ export interface HunterBand {
 export interface HunterRig {
   pieces: HunterPiece[];
   bands: HunterBand[];
+  /** What of the bare head moves on it: the dreadlocks (hair.ts), and the eyes open and shut, in the head's frame. */
+  life?: { hair?: Hair; eyes: number[]; shut: number[] };
 }
 
 /**
@@ -268,6 +272,7 @@ export const hunterRig = (
     return rigs[at]!;
   }
   const pieces = new Map<number, HunterPiece>();
+  let life: HunterRig['life'];
   const nape = NECK_BONES.map(() => ({ vertices: [] as number[], w: [] as number[] }));
   // Two bands a bend, the suit's and the armour's (GILT): the same triangles, gilt apart.
   const bands = [...BENDS, ...BENDS].map(() => ({
@@ -275,10 +280,18 @@ export const hunterRig = (
     w: [] as number[],
     painted: undefined as Run | undefined,
   }));
-  for (const [name, v] of Object.entries(
-    bare ? unmasked(lod, talon) : kit.hunter.hunter(lod, talon),
-  )) {
-    if (skip(name)) {
+  const parts = bare ? unmasked(lod, talon) : kit.hunter.hunter(lod, talon);
+  if (bare) {
+    const onHead = (v: number[]) =>
+      v.map((x, i) => (i % STRIDE < 3 ? x - HUNTER_REST[J.HEAD][i % STRIDE] : x));
+    life = {
+      ...(!skip('Dreads1') && { hair: hairOf(lod, parts) }),
+      eyes: onHead(parts['Bare eyes']),
+      shut: onHead(kit.hunter.bareLife(lod).shut),
+    };
+  }
+  for (const [name, v] of Object.entries(parts)) {
+    if (skip(name) || (bare && (name === 'Bare eyes' || name.startsWith('Dreads')))) {
       continue;
     }
     const stub = name === 'Talons' ? kit.hunter.stubs[lod] : undefined;
@@ -414,6 +427,7 @@ export const hunterRig = (
     }
   }
   return (rigs[at] = {
+    ...(life && { life }),
     pieces: [...pieces.keys()]
       .sort((a, b) => a - b)
       .map(k => Object.assign(pieces.get(k)!, talon ? { talon } : {})),

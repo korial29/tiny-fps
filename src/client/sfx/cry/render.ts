@@ -1,5 +1,6 @@
 // The crawler's leap cry rendered into samples (data.ts): no DOM, no Web Audio, as synth.ts.
 import { lcgSigned } from '../../../shared/maths/rng';
+import { bandpass } from '../bandpass';
 import { RATE } from '../synth';
 import { CRAWLER_CRY } from './data';
 import type { Curve, LeapCry, Part } from './data';
@@ -35,8 +36,7 @@ const lay = (out: Float32Array, p: Part, rand: () => number): void => {
   const from = Math.round(p.at * RATE);
   const torn = p.torn ?? 0;
   let [phase, stroke, bend, loud] = [0, 0, 1, 1];
-  // The band-pass's two states (a trapezoidal state-variable filter: its centre can sweep).
-  let [s1, s2] = [0, 0];
+  const band = bandpass(RATE);
   for (let i = 0; i < n; i++) {
     const t = i / RATE;
     const u = t / p.len;
@@ -54,13 +54,7 @@ const lay = (out: Float32Array, p: Part, rand: () => number): void => {
         loud;
     }
     if (p.band) {
-      const g = Math.tan((Math.PI * along(p.band.hz, u)) / RATE);
-      const k = 1 / p.band.q;
-      const v1 = (s1 + g * (x - s2)) / (1 + g * (g + k));
-      const v2 = s2 + g * v1;
-      s1 = 2 * v1 - s1;
-      s2 = 2 * v2 - s2;
-      x = v1 * k;
+      x = band(x, along(p.band.hz, u), p.band.q);
     }
     if (p.teeth) {
       stroke = (stroke + along(p.teeth.hz, u) / RATE) % 1;

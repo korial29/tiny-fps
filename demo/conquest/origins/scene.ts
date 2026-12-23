@@ -8,6 +8,9 @@ import { emblemOf } from './emblem';
 import { bakeWorld, createGlobe } from './globe';
 import type { Globe } from './globe';
 import { rgbOf } from './noise';
+import { REST } from './sound/data';
+import { createOriginsSound } from './sound/play';
+import type { OriginsSound } from './sound/play';
 import { columnX, shotAt } from './timeline';
 import type { Pose } from './timeline';
 
@@ -21,12 +24,18 @@ export interface OriginsScene {
   back(done: () => void): void;
   /** Jumps to the end of what plays. */
   skip(): void;
+  /** The pause menu opens (true) and closes (false): the sound waits with the picture. */
+  hold(on: boolean): void;
   /** Runs at each frame with the name's strength, 0 to 1. */
   onName?: (k: number) => void;
   destroy(): void;
 }
 
-export const createOrigins = (frame: HTMLElement, held: () => boolean): OriginsScene => {
+export const createOrigins = (
+  frame: HTMLElement,
+  held: () => boolean,
+  sound: OriginsSound = createOriginsSound(),
+): OriginsScene => {
   const canvas = document.createElement('canvas');
   canvas.className = 'origins';
   canvas.setAttribute('aria-hidden', 'true');
@@ -40,6 +49,9 @@ export const createOrigins = (frame: HTMLElement, held: () => boolean): OriginsS
   let globe: Globe | undefined;
   let picked = -1;
   let over = -1;
+  /** The emblem already ticked, and the seconds the pointer has rested on this one. */
+  let ticked = -1;
+  let rest = 0;
   const warm = [0, 0, 0];
   /** Seconds into the animation, and which way it runs. */
   let at = 0;
@@ -221,12 +233,27 @@ export const createOrigins = (frame: HTMLElement, held: () => boolean): OriginsS
   const settle = () => {
     at = way > 0 ? END : 0;
     if (way < 0) {
+      // The focus comes back to the emblem just left: nothing new to tick for.
+      ticked = picked;
       picked = -1;
     }
     way = 0;
     const f = done;
     done = undefined;
     f?.();
+  };
+
+  /** Ticks once for an emblem the pointer rests on, never for one it sweeps past. */
+  const touch = (dt: number) => {
+    if (over < 0 || over != ticked) {
+      rest = over < 0 || way || picked >= 0 ? 0 : rest + dt;
+      ticked = -1;
+    }
+    if (rest >= REST) {
+      rest = 0;
+      ticked = over;
+      sound.tick();
+    }
   };
 
   const tick = (now: number) => {
@@ -243,15 +270,26 @@ export const createOrigins = (frame: HTMLElement, held: () => boolean): OriginsS
     if (way) {
       at += dt * (way > 0 ? 1 : -REWIND);
       if (at >= END || at <= 0) {
+        sound.arrive();
         settle();
+      } else {
+        sound.follow(way > 0 ? at : (END - at) / REWIND);
       }
+    }
+    if (!still) {
+      touch(dt);
     }
     draw();
   };
 
   const scene: OriginsScene = {
     canvas,
-    hover: i => void (over = i),
+    hover(i) {
+      if (i != over) {
+        rest = 0;
+      }
+      over = i;
+    },
     show(i, then) {
       if (i != picked) {
         globe = undefined;
@@ -263,6 +301,8 @@ export const createOrigins = (frame: HTMLElement, held: () => boolean): OriginsS
       done = then;
       if (still) {
         settle();
+      } else {
+        sound.start('up');
       }
     },
     back(then) {
@@ -270,13 +310,22 @@ export const createOrigins = (frame: HTMLElement, held: () => boolean): OriginsS
       done = then;
       if (still) {
         settle();
+      } else {
+        sound.start('down');
       }
     },
-    skip: () => void (way && settle()),
+    skip() {
+      if (way) {
+        sound.stop();
+        settle();
+      }
+    },
+    hold: sound.hold,
     destroy() {
       cancelAnimationFrame(raf);
       watch.disconnect();
       clearTimeout(baking);
+      sound.destroy();
       canvas.remove();
     },
   };
@@ -291,6 +340,8 @@ export const createOrigins = (frame: HTMLElement, held: () => boolean): OriginsS
     bakeWorld(worldOf(next).look);
     if (++next < FACTIONS.length) {
       baking = setTimeout(bakeNext, 60);
+    } else if (!still) {
+      sound.warm();
     }
   };
   let baking = setTimeout(bakeNext, 120);

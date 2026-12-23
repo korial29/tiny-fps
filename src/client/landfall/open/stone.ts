@@ -6,18 +6,16 @@ import { SURF } from '../../../shared/gen/open/types';
 import { WALL_H, WALL_T } from '../../../shared/gen/open/data';
 import { FOOTING } from '../../../shared/gen/open/beach/data';
 import { hash } from '../../../shared/maths/hash';
-import { noise } from '../../../shared/maths/noise';
 import { TEX } from '../../../shared/types';
 import { STRIDE, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import type { Foot } from '../../open/feet';
 import { climbOf, heightAt, off, sides } from '../../open/plan';
 import { lean, slope } from '../../open/slope';
 import { lerp } from '../../shape/vec';
 import { RUIN_MARK } from '../data';
 import { block } from '../ruins';
-import { GUARD, KERB, LINING, RIM, SLAB } from './data';
-
+import { GUARD, KERB, LINING, PAVING, RIM, SLAB } from './data';
+import type { Foot } from '../../open/feet';
 
 /** The stone of a map: its warmth and its shade by the palette's sand (../ruins.ts tint()). */
 export interface Stone {
@@ -115,32 +113,41 @@ export const boss = (
   });
 };
 
-/** The squares' and the platforms' slabs into `o`, each a shade of its own, a darker course along a square's edge. */
+/** Cuts between a and b, about SLAB.side apart, neither end. */
+const between = (a: number, b: number) => {
+  const n = Math.max(1, Math.round((b - a) / SLAB.side));
+  return Array.from({ length: n - 1 }, (_, i) => lerp(a, b, (i + 1) / n));
+};
+
+/** The squares' and the platforms' slabs into `o`: flags of the shader's own (../granite.ts), clean but in their joints and along the paving's edge. */
 export const slabs = (o: number[], open: OpenDef, { warm, dark }: Stone) => {
-  const T = SLAB.side;
-  for (const { q, h, surf } of open.floors) {
-    if (surf !== SURF.PLAZA && surf !== SURF.DECK) {
-      continue;
-    }
-    const mean = dark * (surf === SURF.DECK ? SLAB.deck : SLAB.plaza);
+  const { edge: E, plaza, deck } = SLAB;
+  const paved = open.floors.filter(({ surf }) => surf === SURF.PLAZA || surf === SURF.DECK);
+  const rects = [...paved.map(({ q }) => q), ...open.ramps.map(({ q }) => q)];
+  const stone = (x: number, z: number) =>
+    rects.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
+  /** 1 at a corner on the paving's edge, 0 within it. */
+  const rim = (x: number, z: number) =>
+    [-0.1, 0.1].every(a => [-0.1, 0.1].every(b => stone(x + a, z + b))) ? 0 : 1;
+  for (const { q, h, surf } of paved) {
+    const shade = dark * (surf === SURF.DECK ? deck : plaza);
     const y = open.ground + h;
-    for (let z = Math.floor(q[1] / T) * T; z < q[3]; z += T) {
-      for (let x = Math.floor(q[0] / T) * T; x < q[2]; x += T) {
-        const [x0, z0] = [Math.max(q[0], x), Math.max(q[1], z)];
-        const [x1, z1] = [Math.min(q[2], x + T), Math.min(q[3], z + T)];
-        const [i, j] = [Math.round(x / T), Math.round(z / T)];
-        const shade = mean * (1 + SLAB.spread * (2 * hash(i, j, 83) - 1));
-        // The moss by the place, not by the slab: a patch crosses the joints.
-        const at = (u: number, v: number) => {
-          const moss = lerp(SLAB.moss[0], SLAB.moss[1], noise(u * 0.09, v * 0.09, 85));
-          o.push(u, y, v, 0, 1, 0, RUIN_MARK - 100 * warm, moss, TEX.ROCK, shade);
-        };
-        at(x0, z0);
-        at(x1, z0);
-        at(x1, z1);
-        at(x0, z0);
-        at(x1, z1);
-        at(x0, z1);
+    const cuts = (lo: number, hi: number) =>
+      hi - lo > 3 * E ? [lo, lo + E, ...between(lo + E, hi - E), hi - E, hi] : [lo, hi];
+    const [xs, zs] = [cuts(q[0], q[2]), cuts(q[1], q[3])];
+    for (let j = 0; j + 1 < zs.length; j++) {
+      for (let i = 0; i + 1 < xs.length; i++) {
+        for (const [a, b] of [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 0],
+          [1, 1],
+          [0, 1],
+        ]) {
+          const [x, z] = [xs[i + a], zs[j + b]];
+          o.push(x, y, z, 0, 1, 0, RUIN_MARK - 100 * warm, PAVING + rim(x, z), TEX.ROCK, shade);
+        }
       }
     }
   }
@@ -159,7 +166,7 @@ export const slabs = (o: number[], open: OpenDef, { warm, dark }: Stone) => {
         ],
         [0, 1, 0],
         warm,
-        0.1,
+        PAVING,
         dark * 0.62,
       );
     } else if (k === 'edge') {
@@ -225,7 +232,7 @@ export const edges = (o: number[], open: OpenDef, stone: Stone) => {
 /** The ramps into `o`: a slope of the same slabs, courses across it, a parapet along each side. */
 export const ramps = (o: number[], open: OpenDef, stone: Stone) => {
   const { warm, dark } = stone;
-  open.ramps.forEach((r, s) => {
+  open.ramps.forEach(r => {
     const c = climbOf(open, r);
     const [t0, t1] = c.a === 0 ? [r.q[1], r.q[3]] : [r.q[0], r.q[2]];
     const p = (u: number, t: number, d = 0): Vec3 =>
@@ -235,7 +242,7 @@ export const ramps = (o: number[], open: OpenDef, stone: Stone) => {
     for (let i = 0; i < rows; i++) {
       const [a, b] = [i, i + 1].map(k => c.s0 + ((c.s1 - c.s0) * k) / rows);
       const shade = dark * SLAB.deck * (i % 2 ? 0.94 : 1.04);
-      face(o, [p(a, t0), p(b, t0), p(b, t1), p(a, t1)], n, warm, 0.25 * hash(i, s, 91), shade);
+      face(o, [p(a, t0), p(b, t0), p(b, t1), p(a, t1)], n, warm, PAVING, shade);
       // A dark joint at each course: a climb, told from the level from above.
       const j = [p(a, t0 + 0.5, 0.012), p(a + 0.16, t0 + 0.5, 0.012)];
       const e = [p(a + 0.16, t1 - 0.5, 0.012), p(a, t1 - 0.5, 0.012)];

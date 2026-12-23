@@ -54,8 +54,10 @@ export const RINGS: Ring[] = [
 
 // --- stone.ts ---
 
-/** The limestone's shades: a square's slabs, a platform's, a kerb's, a wall's face, and its moss (0 to 1). */
-export const SLAB = { side: 4.4, plaza: 0.92, deck: 1.02, spread: 0.05, moss: [0.02, 0.34] };
+/** The limestone's shades: a square's slabs, a platform's; their quads' side, and how far in from the paving's edge moss comes. */
+export const SLAB = { side: 4.4, plaza: 0.82, deck: 0.92, edge: 0.9 };
+/** A paving's moss mark (../granite.ts): over any other stone's, 1 more at its edge. */
+export const PAVING = 2;
 export const KERB = { thick: 0.85, foot: -2.6, high: [0.94, 1.12], bevel: 0.09, gap: 0.05 };
 export const GUARD = { pitch: 2.2, bevel: 0.08, high: [0.94, 1.04] };
 export const RIM = { out: 0.14, high: 0.3 };

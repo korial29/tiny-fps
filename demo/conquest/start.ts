@@ -83,8 +83,11 @@ export const levelScreen = (stage: Stage, pick: (skill: number) => void) => {
  */
 export const factionScreen = (stage: Stage, lock: (role: number) => void, narrator: Narrator) => {
   stage.own(narrator.stop);
-  stage.onHold = narrator.hold;
   const scene = createOrigins(stage.frame, stage.held);
+  stage.onHold = on => {
+    narrator.hold(on);
+    scene.hold(on);
+  };
   stage.own(scene.destroy);
   const list = document.createElement('div');
   list.className = 'factions';

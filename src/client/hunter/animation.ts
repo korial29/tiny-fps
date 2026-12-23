@@ -68,6 +68,7 @@ export const TRUNK_PARTS = new Set([
   'Harpoon',
   'Rib guard',
   'Necklace',
+  'Nape cord',
 ]);
 // The skin leaves the collarbones out, the chest carrying the shoulder (BENDS), and the neck and
 // head: the neck's stump stays on the chest inside the mask's lining, which turns over it.

@@ -36,7 +36,7 @@ it('draws the bare head at every rank in the picture and never in the match', ()
   for (let rank = 1; rank <= RANK_MAX; rank++) {
     const cover = rankedOf(rank)!.cover;
     const rig = hunterPieces(1, false, cover, true);
-    expect(floats(rig)).toBe(bare - neck);
+    expect(floats(rig)).toBe(bare - neck - bareHead(1)['Nape cord'].length);
     // The neck twists between the chest and the head, whole.
     const bands = rig.bands.filter(b => b.b === JOINT.HEAD || b.b === JOINT.NECK);
     expect(bands.reduce((n, b) => n + b.vertices.length, 0)).toBe(neck);
@@ -86,7 +86,7 @@ it('fits under the helmet, the dreadlocks apart (the user, 2026-12-23)', () => {
   let [least, met] = [Infinity, 0];
   for (const [name, v] of Object.entries(bareHead(1))) {
     expect(v.every(Number.isFinite)).toBe(true);
-    for (const p of /^Dreads|neck/.test(name) ? [] : points(v)) {
+    for (const p of /^Dreads|neck|^Nape/.test(name) ? [] : points(v)) {
       const key = p.map(x => x.toFixed(3)).join();
       p[1] -= SEAT.lift;
       if (p[1] > chin && !seen.has(key)) {

@@ -12,7 +12,7 @@ import '../perf-probe';
 import { installProbe, probe, realLock, removeProbe } from '../perf-probe';
 import { boxOf, startOf } from './camera';
 import type { Rts } from './camera';
-import { createControl } from './control';
+import { createControl } from './control/control';
 import { valid } from '../../src/shared/tactics/force';
 import type { Force } from '../../src/shared/tactics/force';
 import { tacticalHud } from './hud';
@@ -143,11 +143,11 @@ export const mountTactics = (
     host: page.root,
     shop: link.shop,
     signal,
-    deploy: (force: Force) => {
+    deploy: (force: Force, vehicles: number[]) => {
       // The room starts the match on our ready (tactics/hook.ts), on the other commander's too over
       // a server, then plays the hero by hand if we look through his eyes.
       deployed = true;
-      send({ t: 'ready', force: [...force] });
+      send({ t: 'ready', force: [...force], ...(vehicles.length ? { vehicles } : {}) });
       send({ t: 'possess', on: !view });
       onHero();
       show();
@@ -201,7 +201,7 @@ export const mountTactics = (
   const panels = createPanels({
     page,
     side: tactics,
-    kinds: link.shop.kinds,
+    shop: link.shop,
     control,
     on: () => view,
     // Nothing of the match before our seat is taken (a server's roster seats us before the game draws).
@@ -225,6 +225,7 @@ export const mountTactics = (
     // Not under the requisition: the sidebar waits for the match.
     view: () => (page.side.root.hidden ? undefined : overview.at?.()),
     selected: control.selected,
+    motor: control.vehicles,
     covered: SIDEBAR_W,
   });
   timers.push(setInterval(radar.draw, 1000 / RADAR_HZ));

@@ -4,7 +4,7 @@
 // (2026-12-21: Enter alone deployed).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Box, Rts } from './camera';
-import { createControl } from './control';
+import { createControl } from './control/control';
 import { createRequisition, screenHtml } from './requisition';
 import { SHOP } from '../../src/shared/tactics/force';
 import { PLANE, VEHICLE_KINDS } from '../../src/shared/tactics/vehicles/data';

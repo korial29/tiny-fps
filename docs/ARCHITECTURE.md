@@ -1425,6 +1425,14 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   - Wire (`protocol/vehicles.ts`): `vehicle` and `garage` messages, `ready` with
     `vehicles`, and a section at the end of the frame while there is any vehicle
     to tell of, or once a last chance has come.
+  - The page (`demo/rts/`): the requisition picks the jeeps, the sidebar has a
+    tile for each of ours and one that buys a jeep (`vehicles/tiles.ts`; the
+    plane's tile only once it has come), and the controls select and order them
+    with the squads, each its own order (`control/`: `aim.ts` the cursor's hit,
+    `orders.ts` the selection; G then a right click sends the plane on patrol).
+    `vehicles/marks.ts` and `vehicles/radar.ts` draw them. A vehicle's place is
+    read from its driver's body (`vehicles/spot.ts`): the frame's `at` is where
+    its order takes it.
   - The AI (`ai.ts`) requisitions a jeep in `TAKES` of its matches, keeps its
     vehicles just ahead of its strongest squad, and buys a jeep when no squad
     needs the points.

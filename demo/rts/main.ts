@@ -17,7 +17,8 @@
 // at him; H holds, S stops, C takes cover, F cycles the formation (lot 1d: wedge, line, column,
 // spread, circle, block), V switches aggressive and defensive, X falls back; 0 selects every squad,
 // Shift with a click adds one; the command bar at the bottom (commands.ts) has the same orders. The hero plays in his squad meanwhile, driven by
-// a bot. Tab: the hero's eyes (his squad follows him), Tab again: back.
+// a bot. On a map with motor pools the vehicles are picked and ordered the same way (vehicles/),
+// G the plane's patrol. Tab: the hero's eyes (his squad follows him), Tab again: back.
 import { loadGenerators } from '../../src/shared/gen/load';
 import { mountTactics } from './mount';
 

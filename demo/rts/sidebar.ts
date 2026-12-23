@@ -6,12 +6,15 @@
 //
 // A card loads as Dune 2000's icons do (the user, 2026-12-23): a click starts it, a dial sweeps its
 // picture clear, a click holds it, another goes on, the right button gives it up (training.ts).
+// On a map with motor pools the vehicles come last (vehicles/tiles.ts).
 import { DROP_DELAY, MAX_SQUADS } from '../../src/shared/tactics/data';
 import type { Training } from '../../src/shared/tactics/training';
 import type { Squad } from '../../src/shared/tactics/squads';
 import { barHtml } from './commands';
 import { face, stripHtml } from './strip';
 import { tip } from './tip';
+import { motorHtml } from './vehicles/tiles';
+import type { Motor } from './vehicles/tiles';
 
 export interface Sidebar {
   /** Our side's reinforcement points, and what it earns a second. */
@@ -44,6 +47,10 @@ export interface Sidebar {
     high?: boolean;
   }[];
   selected: readonly Squad[];
+  /** Our vehicles and the jeep for sale: unset on a map without motor pools. */
+  motor?: Motor;
+  /** The plane patrol asked for, its spot awaited (control/orders.ts). */
+  patrolling?: boolean;
 }
 
 type Kind = Sidebar['kinds'][number];
@@ -113,11 +120,13 @@ export const createSidebar = (
   const points = part(el.build);
   const title = part(el.build);
   const cards = part(el.build, 'cards');
+  const motor = part(el.build);
   return (s: Sidebar | undefined): void => {
     el.root.hidden = !s;
     el.strip.hidden = !s?.squads.length;
-    // A menu of its own, there while squads are selected.
-    el.bar.hidden = !s?.selected.length;
+    const rides = s?.motor?.rides.filter(r => r.selected) ?? [];
+    // A menu of its own, there while squads or vehicles are selected.
+    el.bar.hidden = !s?.selected.length && !rides.length;
     // The boards centred over the view make room for it (skin.ts).
     el.root.parentElement?.classList.toggle('side', !!s);
     el.root.parentElement?.classList.toggle('orders', !el.bar.hidden);
@@ -133,9 +142,11 @@ export const createSidebar = (
       const shown = card.firstElementChild as HTMLElement;
       shown.style.setProperty('--load', Math.min(1, share).toFixed(3));
     });
+    put(motor, motorHtml(s.motor, s.bank));
+    el.root.classList.toggle('motored', !!s.motor);
     put(el.strip, stripHtml(s, art));
-    if (s.selected.length) {
-      put(el.bar, barHtml(s.selected));
+    if (!el.bar.hidden) {
+      put(el.bar, barHtml(s.selected, rides, s.patrolling));
     }
   };
 };

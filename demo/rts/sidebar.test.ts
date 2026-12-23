@@ -3,16 +3,21 @@
 // on each part of it does what it shows.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Box, Rts } from './camera';
-import { createControl } from './control';
+import { createControl } from './control/control';
 import { hitAt, hoverAt } from './hits';
 import type { View } from './marks';
 import { RADAR_H, RADAR_W, fitOf, fromRadar, toRadar } from './radar';
 import { cardHtml, createSidebar, slotsHtml } from './sidebar';
+import { jeepPrice } from './vehicles/garage';
+import { motorHtml } from './vehicles/tiles';
+import type { TacticsVehicle } from '../../src/shared/protocol/vehicles';
+import { SHOP } from '../../src/shared/tactics/force';
+import { VEHICLE_KINDS } from '../../src/shared/tactics/vehicles/data';
 import type { Sidebar } from './sidebar';
 import { stripHtml } from './strip';
 import type { TacticsText } from '../../src/shared/protocol/tactics';
 import type { Squad } from '../../src/shared/tactics/squads';
-import type { Tactics } from '../../src/shared/tactics/tactics';
+import type { Side } from './link/types';
 import type { World } from '../../src/shared/world';
 
 const squad: Sidebar['squads'][number] = {
@@ -160,8 +165,9 @@ describe('a click on the sidebar', () => {
         priceOf: () => 40,
         bank: () => [90, 0],
         sees: () => false,
+        vehicles: () => [],
         alive: (id: number) => (id === 7 ? { id, x: 30, y: 0, z: 60 } : undefined),
-      } as unknown as Tactics,
+      } as unknown as Side,
       view: () => ({}) as View,
       toggle: () => {},
       send: m => sent.push(m),
@@ -208,5 +214,50 @@ describe('a click on the sidebar', () => {
     expect([cam.x, cam.z]).toEqual([expect.closeTo(50), expect.closeTo(100)]);
     expect(hitAt(400, 300)).toBeUndefined();
     local.abort();
+  });
+});
+
+describe('the sidebar’s vehicles', () => {
+  const ride = {
+    slot: 0,
+    kind: 0,
+    state: 'up',
+    hp: 8,
+    left: 0,
+    doing: 'hold',
+    selected: false,
+  } as const;
+
+  it('tells each one’s state, and the jeep’s price with why it cannot be bought', () => {
+    const html = motorHtml({ rides: [ride], price: 50 }, 20);
+    expect(html).toContain('data-vehicle="0"');
+    expect(html).toContain('width:80%');
+    expect(html).toContain('ride buy off');
+    expect(html).toContain('30 points short.');
+    expect(motorHtml({ rides: [{ ...ride, state: 'due', left: 4.2 }], price: 50 }, 90)).toContain(
+      '<span>5 s</span>',
+    );
+    expect(motorHtml({ rides: [], price: Infinity }, 90)).toContain('2 jeeps at most.');
+  });
+
+  it('has a tile for the plane only once it has come, and never sells one', () => {
+    expect(motorHtml({ rides: [ride], price: 50 }, 90)).not.toContain('Plane');
+    const html = motorHtml({ rides: [{ ...ride, slot: 2, kind: 1 }], price: 50 }, 90);
+    expect(html).toContain('Plane');
+    expect(html.match(/data-garage=/g)).toHaveLength(1);
+    expect(html).toContain('data-garage="0"');
+  });
+
+  it('is absent without motor pools', () => {
+    expect(motorHtml(undefined, 90)).toBe('');
+  });
+
+  it('prices a jeep as the fleet does: again at its share, none with two', () => {
+    const shop = { ...SHOP, vehicles: VEHICLE_KINDS };
+    const jeep = (slot: number, state: TacticsVehicle['state']) =>
+      ({ team: 0, slot, kind: 0, state }) as TacticsVehicle;
+    expect(jeepPrice([], 0, shop, false)).toBe(50);
+    expect(jeepPrice([jeep(0, 'up'), jeep(1, 'due')], 0, shop, false)).toBe(Infinity);
+    expect(jeepPrice([jeep(0, 'lost'), jeep(1, 'up')], 0, shop, false)).toBeLessThan(50);
   });
 });

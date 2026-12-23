@@ -10,13 +10,15 @@ export type Hit =
   | { kind: 'radar'; u: number; v: number }
   /** A kind of squad to buy, a squad's reinforcement, a squad's line: their number. */
   | { kind: 'recruit' | 'buy' | 'squad'; n: number }
+  /** A vehicle's tile, its slot; the jeep for sale, its kind. */
+  | { kind: 'vehicle' | 'garage'; n: number }
   /** An order of the command bar (commands.ts COMMANDS). */
   | { kind: 'cmd'; cmd: string }
   /** A console's own ground. */
   | { kind: 'bar' };
 
 /** What answers a click, the innermost first: a squad's reinforcement lies on its line. */
-const PARTS = ['recruit', 'buy', 'squad', 'cmd'] as const;
+const PARTS = ['recruit', 'buy', 'squad', 'vehicle', 'garage', 'cmd'] as const;
 
 const inside = (el: Element, x: number, y: number): DOMRect | undefined => {
   const r = el.getBoundingClientRect();

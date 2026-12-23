@@ -8,6 +8,8 @@ import type { World } from '../../src/shared/world';
 import type { Box, Rts } from './camera';
 import type { Side } from './link/types';
 import type { View } from './marks';
+import { radarVehicle } from './vehicles/radar';
+import { spotOf } from './vehicles/spot';
 import { rayOf } from './pick';
 
 /** The radar's size, CSS pixels, and its canvas pixels to one of them. */
@@ -85,6 +87,8 @@ export const createRadar = (o: {
   side: Side;
   view: () => View | undefined;
   selected: () => readonly { ids: readonly number[] }[];
+  /** The selected vehicles. */
+  motor: () => readonly { slot: number }[];
   /** CSS pixels of the window's right side the sidebar covers. */
   covered: number;
 }) => {
@@ -157,6 +161,13 @@ export const createRadar = (o: {
             dot(p.x, p.z, 1.5, TEAM_COLOR[sq.team], chosen.has(id) ? CAMERA : OUTLINE);
           }
         }
+      }
+      const driven = new Set(o.motor().map(v => v.slot));
+      // Ours, and the enemy's only while the frame carries them (the fog).
+      for (const v of side.vehicles().filter(v => v.state === 'up')) {
+        const [x, , z] = spotOf(v, side.alive);
+        const edge = v.team === side.team() && driven.has(v.slot) ? CAMERA : OUTLINE;
+        radarVehicle(pen, v.kind, toRadar(fit, x, z), TEAM_COLOR[v.team], edge);
       }
       // The drops on their way, blinking where they land: the enemy's under a radar of ours only.
       if (performance.now() % 600 < 350) {

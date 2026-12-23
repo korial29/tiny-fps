@@ -73,6 +73,9 @@ export const eyeOf = (c: Rts) => {
   };
 };
 
+/** Metres on the ground a CSS pixel covers, about. */
+export const metresPx = (c: Rts): number => (c.h * 1.6) / innerHeight;
+
 /** Moves the target by `right` and `ahead` metres along the view's axes on the ground, kept in `box`. */
 export const pan = (c: Rts, right: number, ahead: number, box: Box) => {
   const [fx, fz] = [-Math.sin(c.yaw), -Math.cos(c.yaw)];

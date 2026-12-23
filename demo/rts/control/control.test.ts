@@ -2,19 +2,17 @@
 // The commander's keys go to the room as tactics messages (multiplayer lot 5, 2026-12-21), as a
 // remote page's do: control.ts calls the sim no more.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Box, Rts } from './camera';
+import type { Box, Rts } from '../camera';
 import { createControl } from './control';
-import { GROUP_GAP, groupSpots } from './group';
-import type { View } from './marks';
-import { POINT_R } from '../../src/shared/tactics/data';
-import { PAD } from '../../src/shared/tactics/hook';
-import type { TacticsText } from '../../src/shared/protocol/tactics';
-import type { Tactics } from '../../src/shared/tactics/tactics';
-import type { World } from '../../src/shared/world';
+import { GROUP_GAP, groupSpots } from '../group';
+import type { View } from '../marks';
+import { POINT_R } from '../../../src/shared/tactics/data';
+import { PAD } from '../../../src/shared/tactics/hook';
+import type { TacticsText } from '../../../src/shared/protocol/tactics';
+import type { Side } from '../link/types';
+import type { World } from '../../../src/shared/world';
 
-const aborter = new AbortController();
 afterEach(() => {
-  aborter.abort();
   vi.unstubAllGlobals();
 });
 
@@ -40,7 +38,8 @@ describe('the tactics controls over the wire', () => {
         squads: () => squads,
         team: () => 0,
         alive: () => undefined,
-      } as unknown as Tactics,
+        vehicles: () => [],
+      } as unknown as Side,
       view: () => ({}) as View,
       toggle: () => {},
       send: m => sent.push(m),
@@ -73,6 +72,7 @@ describe('the tactics controls over the wire', () => {
     const sent: TacticsText[] = [];
     const sq = { team: 0, n: 1, ids: [], role: 0, aggressive: true };
     const order = vi.fn();
+    const local = new AbortController();
     createControl({
       cam: {} as Rts,
       box: {} as Box,
@@ -83,11 +83,12 @@ describe('the tactics controls over the wire', () => {
         priceOf: () => 50,
         bank: () => [40, 0],
         order,
-      } as unknown as Tactics,
+        vehicles: () => [],
+      } as unknown as Side,
       view: () => ({}) as View,
       toggle: () => {},
       send: m => sent.push(m),
-      signal: aborter.signal,
+      signal: local.signal,
     });
     const key = (code: string, shiftKey = false) =>
       window.dispatchEvent(new KeyboardEvent('keydown', { code, shiftKey }));
@@ -103,5 +104,79 @@ describe('the tactics controls over the wire', () => {
       { t: 'recruit', kind: 2, pad: false },
     ]);
     expect(order).not.toHaveBeenCalled();
+    local.abort();
+  });
+});
+
+describe('the tactics controls over the vehicles', () => {
+  const car = (slot: number, kind: number) => ({
+    team: 0,
+    slot,
+    kind,
+    state: 'up',
+    hp: 10,
+    left: 0,
+    rover: 0,
+    driver: 16 + slot,
+    at: [0, 0, 0],
+  });
+  const setup = (squads: unknown[]) => {
+    vi.stubGlobal('requestAnimationFrame', () => 0);
+    const sent: TacticsText[] = [];
+    const local = new AbortController();
+    const control = createControl({
+      cam: {} as Rts,
+      box: {} as Box,
+      world: {} as World,
+      tactics: {
+        squads: () => squads,
+        team: () => 0,
+        alive: () => undefined,
+        vehicles: () => [car(0, 0), car(2, 1)],
+      } as unknown as Side,
+      view: () => ({}) as View,
+      toggle: () => {},
+      send: m => sent.push(m),
+      signal: local.signal,
+    });
+    const key = (code: string) => window.dispatchEvent(new KeyboardEvent('keydown', { code }));
+    return { control, sent, key, local };
+  };
+
+  it('gives each of a mixed selection its own order, and the squads’ keys to the squads alone', () => {
+    const sq = { team: 0, n: 0, ids: [], role: 0, aggressive: true, formation: 'wedge' };
+    const { control, sent, key, local } = setup([sq]);
+    control.select([sq as never], [0, 2]);
+    key('KeyX');
+    expect(sent).toEqual([
+      { t: 'order', squads: [0], kind: 'retreat' },
+      { t: 'vehicle', slots: [0], kind: 'retreat' },
+      { t: 'vehicle', slots: [2], kind: 'retreat' },
+    ]);
+    sent.length = 0;
+    key('KeyC');
+    key('KeyV');
+    expect(sent.map(m => m.t)).toEqual(['order', 'order']);
+    local.abort();
+  });
+
+  it('keeps to a selection of vehicles: hold and stop to them, no cover nor stance', () => {
+    const { control, sent, key, local } = setup([]);
+    control.select([], [0]);
+    key('KeyH');
+    key('KeyS');
+    key('KeyC');
+    key('KeyF');
+    key('KeyG');
+    expect(sent).toEqual([
+      { t: 'vehicle', slots: [0], kind: 'hold' },
+      { t: 'vehicle', slots: [0], kind: 'stop' },
+    ]);
+    // A jeep does not patrol: the plane alone.
+    expect(control.patrolling()).toBe(false);
+    control.select([], [2]);
+    key('KeyG');
+    expect(control.patrolling()).toBe(true);
+    local.abort();
   });
 });

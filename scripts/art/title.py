@@ -152,6 +152,8 @@ def title(scenery=False):
     _, out, m = figures[-1]
     cover |= m
     if not scenery:
+        touches.rest(im, 230, 253, 14)
+        touches.rest(im, 297, 256, 17)
         put(im, out, m)
         touches.marine(im, m)
     for _ in range(70):

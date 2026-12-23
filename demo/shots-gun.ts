@@ -11,6 +11,7 @@ import type { World } from '../src/shared/world';
 import type { Seat } from '../src/shared/assault/types';
 import { EYE } from '../src/shared/constants/core';
 import { createGunPost } from '../src/client/assault/gunpost';
+import type { Shake } from '../src/client/assault/shake';
 import type { Vec3 } from '../src/client/mesh';
 import type { Pieces } from '../src/client/render/store';
 import type { Out } from '../src/client/verts';
@@ -89,7 +90,20 @@ export const createGunShots = (world: World) => {
     firstFell: 0,
     owed: false,
   });
+  /** The guns' kick at the page's clock (assault/shake.ts), once a frame; a tree from before has none. */
+  let kicked = -1;
+  let jolt: Shake | undefined;
+  const kick = (g: Gun, own: boolean, id: number) => {
+    if (post && kicked !== st.now) {
+      kicked = st.now;
+      const held = own ? { k: g.k, heat: heatOf(g), hot: false } : undefined;
+      jolt = (post as Partial<typeof post>).shake?.(held, stateOf(g, id), st.dt, 0);
+    }
+    return jolt;
+  };
   return {
+    /** The own gun's kick, for his own eyes. */
+    kick: (g: Gun, id: number) => kick(g, true, id),
     /** The runner at the gun's place, his look on its aim (as the room's sit() puts him). */
     seat(me: PlayerState, g: Gun) {
       const [yaw, pitch] = lookOf(g);
@@ -105,7 +119,9 @@ export const createGunShots = (world: World) => {
       return [rider?.gunEye(seat, yaw, pitch) ?? [own.x, own.y + EYE, own.z], yaw, pitch];
     },
     /** The guns, the held one turned to its gunner: Renderer.frame()'s `more`. */
-    more: (g: Gun, eye: () => Vec3, me: PlayerState | undefined) => (v: Out, pieces: Pieces) =>
-      post?.draw(v, eye(), me && g.man ? [me] : [], stateOf(g, me?.id ?? NOBODY), pieces),
+    more: (g: Gun, eye: () => Vec3, me: PlayerState | undefined) => (v: Out, pieces: Pieces) => {
+      kick(g, false, me?.id ?? NOBODY);
+      post?.draw(v, eye(), me && g.man ? [me] : [], stateOf(g, me?.id ?? NOBODY), pieces);
+    },
   };
 };

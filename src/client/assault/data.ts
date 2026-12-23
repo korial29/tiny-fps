@@ -20,7 +20,7 @@ export const FAR = 140;
  */
 export const SHAKE = {
   back: 0.01,
-  stroke: 0.08,
+  stroke: 0.2,
   eye: 0.005,
   roll: 0.005,
   fov: 0.35,

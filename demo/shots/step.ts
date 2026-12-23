@@ -105,6 +105,12 @@ export const step = (cam: Cam & Fly) => {
       [eye, look, pitch] = guns!.eye(manned);
     }
     fov = cam.fp.fov;
+    // The gun's kick as he fires, as play/frame/camera.ts adds it.
+    const jolt = manned && guns!.kick(manned, st.me.id);
+    if (jolt) {
+      eye = [eye[0] + Math.cos(look) * jolt.x, eye[1] + jolt.y, eye[2] - Math.sin(look) * jolt.x];
+      [roll, fov] = [jolt.roll, fov + jolt.fov];
+    }
     // The hands' inertia as a match draws it (Effects.hand), unless turned off for a still reference.
     if (cam.fp.sway !== false) {
       st.sway.update(st.dt, look, pitch);

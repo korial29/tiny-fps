@@ -63,7 +63,10 @@ export default {
     // The muzzles reddening (gun/redden.ts): his own eyes at half heat and overheated; from outside.
     warmfp: { fp: { pitch: 0, fov: 70, sway: false }, gun: manned([0, -14], 0.55) },
     hotfp: { fp: { pitch: 0, fov: 70, sway: false }, gun: manned([0, -14], 1) },
-    nesthot: free([100.6, 32.3, 68.3], [102.9, 30.6, 69.6], 28, { ...nested(3, [0, -20]), heat: 1 }),
+    nesthot: free([100.6, 32.3, 68.3], [102.9, 30.6, 69.6], 28, {
+      ...nested(3, [0, -20]),
+      heat: 1,
+    }),
     upfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([0, 25]) },
     cornerfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([-50, -45]) },
     nestfront: free([100.6, 32.3, 68.3], [102.9, 30.6, 69.6], 28, nested(3, [0, -20])),
@@ -72,6 +75,21 @@ export default {
     burst: free(...whole, firing(0)),
     burstfront: free([99.2, 31.9, 38.2], [101.4, 31, 36], 45, firing(0)),
     burstnest: free([106.6, 32.6, 67.4], [103.3, 30.5, 69.7], 42, firing(3)),
+    // His own eyes as he fires straight ahead (assault/shake.ts): the kick, the barrels in turn.
+    firefp: {
+      fp: { pitch: 0, fov: 70, sway: false },
+      gun: {
+        k: 0,
+        man: true,
+        play: {
+          aim: [
+            [0, 0, -10],
+            [9, 0, -10],
+          ],
+          burst: [0.2, 1.4],
+        },
+      },
+    },
     // Each class braced there; and aiming up, and fully down.
     bracemarine: braced('marine'),
     bracehunter: braced('hunter'),

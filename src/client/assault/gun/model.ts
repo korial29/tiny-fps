@@ -241,13 +241,15 @@ const barrel = (
   const { from, to, fins, outer, core, land } = JACKET;
   // One count for them all: the vents lie in the grooves' floors.
   const more = BARREL_SIDES[lod] - DETAIL[lod][0];
+  // The tube stops in the jacket: past it, it stuck out ahead of a muzzle driven back (shake.ts).
+  const inner = to + RECEIVER.front;
   lathe(
     o,
     [
       [0, 0],
       [BARREL_R, 0],
-      [BARREL_R, MUZZLE + RECEIVER.front - 0.03],
-      [0, MUZZLE + RECEIVER.front - 0.03],
+      [BARREL_R, inner],
+      [0, inner],
     ],
     lod,
     [x, y, RECEIVER.front + 0.01],

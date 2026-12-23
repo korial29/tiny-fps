@@ -27,7 +27,7 @@ const coveDefines = ({ sea: [near, deep, take], turf }: Cove) =>
 const openDefines = (def: ShaderDef) =>
   def.open?.water === undefined
     ? ''
-    : `#define BEACH_Y ${glf(def.open.water)}\n#define LITTER_X 1e5\n#define PAVED\n`;
+    : `#define WATERLINE ${glf(def.open.water)}\n#define LITTER_X 1e5\n#define PAVED\n`;
 
 export const BEACH_SHADER: SceneryShader = {
   defines: (def, land) =>

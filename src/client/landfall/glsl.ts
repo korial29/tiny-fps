@@ -26,8 +26,8 @@ export const BEACH_HEAD = `#ifdef BEACH
 #define SEA_DEEP vec3(.004,.09,.3)
 #define SEA_TAKE vec3(.42,.07,.055)
 #endif
-#ifndef BEACH_Y
-#define BEACH_Y ${FRAME.water}.
+#ifndef WATERLINE
+#define WATERLINE ${FRAME.water}.
 #define LITTER_X ${FRAME.trees + 4}.
 #endif
 float vn(vec2 p);

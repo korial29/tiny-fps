@@ -1346,7 +1346,7 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   (`open/shores.ts`, shared with Tranquility); a wall runs along every bank, so
   water is scenery, never a way: `WorldDef.open.water` is its level, not
   `WorldDef.water`. `src/client/landfall/open/` draws it in a chunk of its own
-  (`clearing`), with the hand-made map's shaders told that level (`BEACH_Y`) and
+  (`clearing`), with the hand-made map's shaders told that level (`WATERLINE`) and
   its flags of stone (`PAVED`). Its palms stand on groves, islets and past the
   edge only, none over the fighters. The solo Battle draws one each match.
   `rts.html?map=landfall&open=<seed>` plays one,

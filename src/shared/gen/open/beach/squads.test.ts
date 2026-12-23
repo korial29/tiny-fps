@@ -18,7 +18,7 @@ describe('the tactics on the open Landfall', () => {
     m.destroy();
   });
 
-  // The great craters, a crown, whose middle point stands on its raised pad, and the rilles' bridges.
+  // The great bays, a crown, whose middle point stands on its raised platform, and the rivers' bridges.
   describe.each([4, 9, 1])('its squads, seed %i', open => {
     it.each(goals)(
       'walk to %s without a leap or a fall',

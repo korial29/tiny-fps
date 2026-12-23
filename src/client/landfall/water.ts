@@ -148,7 +148,7 @@ bw=mix(bw,gl,a);}}`;
  * Each noise is worked out only where its weight is not 0: the finest grain shows within a few
  * metres of the eye, and nothing is wet from 0.42 m over the water on.
  */
-export const GRAIN = `{vec2 q=P.xz;float y=P.y-BEACH_Y,f1=1.-smoothstep(.3,1.,pw*9.),f2=1.-smoothstep(.3,1.,pw*2.5),wl=0.,dp=0.;
+export const GRAIN = `{vec2 q=P.xz;float y=P.y-WATERLINE,f1=1.-smoothstep(.3,1.,pw*9.),f2=1.-smoothstep(.3,1.,pw*2.5),wl=0.,dp=0.;
 ${BENT}
 bw=y<.42?1.-smoothstep(.08,.3+.12*vn(q*.4),y):0.;
 float fo=smoothstep(LITTER_X,LITTER_X+6.,q.x),rp=fo>=1.||f1<=0.?0.:sin((dot(q,vec2(.95,.3))+1.2*vn(q*.3))*18.)*smoothstep(.3,.7,vn(q*.07+5.))*f1*(1.-.6*bw)*(1.-fo);

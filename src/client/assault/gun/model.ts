@@ -6,7 +6,7 @@
 // grips and their trigger bar) with its yaw and pitch. The emitters at the muzzles and
 // the vents between the fins are lists apart, which glow with the heat (gunpost.ts).
 import { GUN_UP } from '../../../shared/assault/data';
-import { basis } from '../../mesh';
+import { DETAIL, basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Lod } from '../../shape/cache';
 import { lathe, ring, rod } from '../../shape/lathe';
@@ -18,6 +18,7 @@ import {
   BAND_W,
   BARRELS,
   BARREL_R,
+  BARREL_SIDES,
   BRACKET,
   BRIGHT,
   CHEEK,
@@ -238,6 +239,8 @@ const barrel = (
 ) => {
   const [x, y] = at;
   const { from, to, fins, outer, core, land } = JACKET;
+  // One count for them all: the vents lie in the grooves' floors.
+  const more = BARREL_SIDES[lod] - DETAIL[lod][0];
   lathe(
     o,
     [
@@ -249,6 +252,10 @@ const barrel = (
     lod,
     [x, y, RECEIVER.front + 0.01],
     DARK,
+    -1,
+    basis(0, 0),
+    1,
+    more,
   );
   // The jacket: lands and grooves, as one turned profile.
   const span = to - from;
@@ -271,13 +278,13 @@ const barrel = (
   lathe(
     o,
     lod > 0 ? profile : [profile[0], profile[1], profile[2], ...profile.slice(-3)],
-    small(lod),
+    lod,
     [x, y, -from],
     METAL,
     -1,
     basis(0, 0),
     1,
-    1,
+    more,
   );
   // The vents: a glowing band in the floor of each groove, a hair over it.
   if (lod > 0) {
@@ -295,14 +302,24 @@ const barrel = (
         -1,
         basis(0, 0),
         1,
-        0,
+        more,
       );
     }
   }
-  lathe(muzzles, CROWN, lod, [x, y, -(MUZZLE - CROWN[CROWN.length - 1][1])], METAL);
+  lathe(
+    muzzles,
+    CROWN,
+    lod,
+    [x, y, -(MUZZLE - CROWN[CROWN.length - 1][1])],
+    METAL,
+    -1,
+    basis(0, 0),
+    1,
+    more,
+  );
   // The emitter: a lens in the crown's mouth and a ring round it.
   const tip: Vec3 = [x, y, -MUZZLE - 0.001];
-  disc(glow, tip, [0, 0, -1], X, EMITTER.r, 6 + 2 * lod, EMBER);
+  disc(glow, tip, [0, 0, -1], X, EMITTER.r, BARREL_SIDES[lod], EMBER);
   ring(glow, EMITTER.ring[0], EMITTER.ring[1], lod, [x, y, -MUZZLE + 0.004], basis(0, 0), EMBER);
 };
 

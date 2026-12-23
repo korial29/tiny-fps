@@ -83,6 +83,11 @@ export const BARRELS: Vec3[] = [
   [0.052, 0, 0],
 ];
 export const BARREL_R = 0.02;
+/**
+ * Sides round a barrel, its jacket, vents and crown alike, by level of detail: round to the gunner's eye
+ * 0.2 m over them (the user, 2026-12-23: "more circular, add polygons").
+ */
+export const BARREL_SIDES = [10, 16, 24];
 export const MUZZLE = 1.1;
 /**
  * The cooling jacket over each barrel: its fins from `from` to `to` (ahead of the pivot, along -z),

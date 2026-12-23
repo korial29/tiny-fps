@@ -174,7 +174,8 @@ describe('the bunkers’ guns: the model', () => {
 
   it('keeps each level to its budget, the far one under half the near', () => {
     const [far, near] = [gunModel(0), gunModel(2)].map(m => sizeOf(m) / STRIDE);
-    expect(near).toBeLessThan(22000);
+    // 22,000 before the round barrels (BARREL_SIDES, the user, 2026-12-23: "add polygons").
+    expect(near).toBeLessThan(30000);
     expect(far).toBeLessThan(near / 2);
     expect(far).toBeGreaterThan(800);
   });

@@ -197,6 +197,7 @@ export const planOf = (
     ...s,
     base: [-s.base[0], s.base[1]],
     voids: f(s.voids),
+    ...(s.stacks && { stacks: f(s.stacks) }),
     decks: f(s.decks),
     ramps: s.ramps.map(r => ({
       q: flipX(r.q),

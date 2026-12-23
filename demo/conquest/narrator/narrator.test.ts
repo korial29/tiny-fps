@@ -5,6 +5,7 @@ import { FACTIONS } from '../../../src/client/conquest/data';
 import { WORLDS } from '../origins/data';
 import { clock, flush, frames, motion, stand, stub, unstub } from './fake';
 import type { How } from './fake';
+import { LATE } from './narrator';
 import { CUES } from './reading';
 
 beforeEach(stub);
@@ -67,8 +68,13 @@ describe('the narrator at the faction pick', () => {
     frames(1);
     expect(soon.shown().length).toBeGreaterThan(15);
     expect(soon.blip).not.toHaveBeenCalled();
+    // A slow network: 3 s once left the first words unsaid (2026-12-23).
+    const slow = await setup({ quick: true });
+    clock.skip(6);
+    await flush();
+    expect(slow.sources).toHaveLength(1);
     const late = await setup({ quick: true });
-    clock.skip(5);
+    clock.skip(LATE + 1);
     await flush();
     expect(late.sources).toHaveLength(0);
   });

@@ -94,7 +94,7 @@ export const createConquest = (page: Page) => {
   /** Each scene's 8-bit theme (cinema/score.ts), lowered under the pause menu. */
   const score = createScore();
   scenes.on(score.cue);
-  /** Reads the faction pick's worlds and the briefings, over the scene's theme or the title page's. */
+  /** Reads the faction pick's worlds, the story's opening and the briefings, over the scene's theme or the title page's. */
   const narrator = createNarrator({
     duck: on => {
       score.duck(on, 'voice');
@@ -429,7 +429,7 @@ export const createConquest = (page: Page) => {
       };
       factionScreen(screen, lock, narrator);
     } else if (v == 'intro') {
-      introScreen(screen, c.role, () => push('map'));
+      introScreen(screen, c.role, () => push('map'), narrator);
     } else if (v == 'map') {
       showMap(screen, c);
     } else if (v == 'briefing') {

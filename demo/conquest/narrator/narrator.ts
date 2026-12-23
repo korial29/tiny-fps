@@ -1,5 +1,5 @@
 // The conquest's voices (the user, 2026-12-21): the narrator, a woman, reads the home worlds at the
-// faction pick; in the briefings each faction's advisor says his words. The text is typed in step. Each line comes in a
+// faction pick and the story's opening after it; in the briefings each faction's advisor says his words. The text is typed in step. Each line comes in a
 // chunk of its own, asked for ahead; without sound, or before it is in, the text types by itself.
 import { LEVELS, SPEECH, gain } from '../../../src/client/sfx/audio';
 import { decode } from '../../../src/client/sfx/decode';
@@ -10,8 +10,11 @@ import type { Cue, Reading } from './reading';
 
 /** dB over the announcer's level: the readings are made at -20 LUFS, his lines at about -15.5. */
 const LIFT = 4.5;
-/** Seconds after the text begins past which a reading still loading is dropped. */
-export const LATE = 3;
+/**
+ * Seconds after the text begins past which a reading still loading is dropped. It was 3: on a slow
+ * network or a busy machine the first words were never said (2026-12-23).
+ */
+export const LATE = 12;
 /** Seconds the sound may stand still before the text goes on without it. */
 const STALL = 0.5;
 /** The time constant (s) of the fade that cuts a reading, and of the ones round a pause. */

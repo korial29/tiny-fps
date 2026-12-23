@@ -2,18 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../../src/shared/kit';
 import { SONGS } from '../../../src/client/sfx/conquest/themes';
 import { ONCE } from '../../../src/client/sfx/conquest/ids';
-import { FACTIONS } from '../../../src/client/conquest/data';
-import { NEXT, loopOf, scored, stingOf } from './tracks';
+import { NEXT, aheadOf, loopOf, scored, stingOf } from './tracks';
 import type { SceneId } from './scene';
 
 describe('the conquest’s scenes and their themes (the user, 2026-12-16)', () => {
-  it('give each faction its intro, the map, the briefing and the two endings their own', () => {
-    expect(FACTIONS.map(f => loopOf({ scene: 'intro', faction: f }))).toEqual([
-      'intro-terran',
-      'intro-hyoko',
-      'intro-krigare',
-    ]);
-    expect(loopOf({ scene: 'intro', faction: ROLE.MARINE })).toBe('intro-terran');
+  it('leave the intro to the narrator, the title page’s theme silent too (2026-12-23)', () => {
+    const intro = { scene: 'intro', faction: ROLE.MARINE } as const;
+    expect(loopOf(intro)).toBeUndefined();
+    expect(scored(intro)).toBe(true);
+    expect(aheadOf(intro)).toBe('map');
+    expect(aheadOf({ scene: 'pick' })).toBeUndefined();
+  });
+
+  it('give the map, the briefing and the two endings their own', () => {
     const scenes: SceneId[] = ['map', 'briefing', 'lost', 'palace'];
     expect(scenes.map(scene => loopOf({ scene, faction: ROLE.MARINE }))).toEqual([
       'map',

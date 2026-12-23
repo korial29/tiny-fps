@@ -12,7 +12,7 @@ its own, in its own temper (the user), the Krigare's the fiercest.
 """
 import numpy as np
 import narrator
-from narrator import RATE, TAIL
+from narrator import RATE, TAIL, eq, room
 
 # Each advisor's words by file name, a paragraph each, as narrator.py's: the Terran's in American, the
 # Krigare's in British, with the stresses and stops his growl needs to stay clear and his temper asks for.
@@ -301,14 +301,6 @@ def deepen(a, r):
     return np.fft.irfft(g, m) * m / len(a)
 
 
-def eq(a, points):
-    """Gains in dB at (Hz) points."""
-    n = len(a) + 4800
-    x, y = zip(*points)
-    db = np.interp(np.log(np.fft.rfftfreq(n, 1 / RATE) + 1), np.log(x), y)
-    return np.fft.irfft(np.fft.rfft(a, n) * 10 ** (db / 20), n)[: len(a)]
-
-
 def compress(a):
     """Slow levelling: a voice with few peaks."""
     e = np.sqrt(np.convolve(a**2, np.hanning(720) / 360, "same") + 1e-9)
@@ -340,22 +332,6 @@ def breath(n, rng):
     a = eq(rng.standard_normal(n), [(100, -30), (350, 0), (700, -8), (1200, -2), (2200, -14), (5000, -34)])
     a *= np.sin(np.pi * np.linspace(0, 1, n)) ** 1.5 * (1 + 0.6 * np.sin(2 * np.pi * 27 * np.arange(n) / RATE))
     return a / np.abs(a).max()
-
-
-def room(a, rng, wet):
-    """A short dark room, 0.25 s, let ring 0.35 s past the end."""
-    n = int(0.75 * RATE)
-    ir = rng.standard_normal(n) * 10 ** (-3 * np.arange(n) / RATE / 0.25)
-    ir[: int(0.008 * RATE)] = 0
-    for t, g in ((0.011, 6), (0.019, -5), (0.031, 4)):
-        ir[int(t * RATE)] += g
-    ir = eq(ir, [(60, -18), (180, 0), (2500, 0), (5000, -24), (12000, -40)])
-    ir /= np.sqrt((ir**2).sum())
-    size = len(a) + int(0.35 * RATE)
-    out = np.pad(a, (0, size - len(a)))
-    out += wet * np.fft.irfft(np.fft.rfft(a, size + n) * np.fft.rfft(ir, size + n), size + n)[:size]
-    out[-RATE // 20 :] *= np.linspace(1, 0, RATE // 20)
-    return out
 
 
 def settle(a):

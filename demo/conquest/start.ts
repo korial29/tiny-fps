@@ -7,6 +7,7 @@ import { TRAITS } from '../../src/client/hud/lobby';
 import { FACTION_INTRO } from './story';
 import type { FactionKey } from './story';
 import { esc } from './frame';
+import { briefed } from './narrator/briefed';
 import { showPicture } from './cinema/picture';
 import type { Stage } from './cinema/stage';
 import { WORLDS } from './origins/data';
@@ -120,7 +121,8 @@ export const factionScreen = (stage: Stage, lock: (role: number) => void, narrat
     const role = FACTIONS[i];
     const world = WORLDS[role];
     const reading = factionKey(role);
-    narrator.load(reading);
+    // The story's opening comes once it is locked in: its voice ready by then.
+    narrator.load(reading, `intro-${reading}`);
     list.classList.add('away');
     scene.hover(-1);
     home.style.setProperty('--light', FACTION_COLOURS[role].light);
@@ -171,8 +173,11 @@ export const factionScreen = (stage: Stage, lock: (role: number) => void, narrat
 export const factionKey = (role: number): FactionKey =>
   (['terran', 'hyoko', 'krigare'] as const)[FACTIONS.indexOf(role)];
 
-/** The opening of the story, by faction, over its picture (scripts/art/conquest; each its own chunk, loaded on demand). */
-export const introScreen = (stage: Stage, role: number, next: () => void) => {
+/**
+ * The opening of the story, by faction, read by the narrator without music (the user, 2026-12-23),
+ * over its picture (scripts/art/conquest; each its own chunk, loaded on demand).
+ */
+export const introScreen = (stage: Stage, role: number, onward: () => void, narrator: Narrator) => {
   stage.own(
     showPicture(
       stage.frame,
@@ -181,7 +186,7 @@ export const introScreen = (stage: Stage, role: number, next: () => void) => {
       `intro-${factionKey(role)}`,
     ),
   );
-  stage.say(FACTION_INTRO[role]);
+  const next = briefed(stage, narrator, [`intro-${factionKey(role)}`], FACTION_INTRO[role])(onward);
   // The map comes next, then the first attack's briefing: a free territory or a rival's.
   prefetchStory('briefing-frontier', 'briefing-assault');
   stage.actions.innerHTML = `<button type="button" class="primary" data-go>To the map →</button>`;

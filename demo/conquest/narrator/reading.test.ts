@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { FACTIONS } from '../../../src/client/conquest/data';
 import { factionKey } from '../start';
 import { WORLDS } from '../origins/data';
-import { ADVICE, LAUGH_TEXT, OFFENSIVE_ADVICE, PALACE_ADVICE, STREAK_ADVICE } from '../story';
+import {
+  ADVICE,
+  FACTION_INTRO,
+  LAUGH_TEXT,
+  OFFENSIVE_ADVICE,
+  PALACE_ADVICE,
+  STREAK_ADVICE,
+} from '../story';
 import { CUES, REST, filesOf, sequence, shownAt, spokenBy, voiceOf } from './reading';
 import type { Reading } from './reading';
 import type { AdviceKey, FactionKey } from '../story';
@@ -23,6 +30,7 @@ const textOf = (faction: FactionKey, line: (typeof SHARED)[number]): string =>
 const WRITTEN = Object.fromEntries([
   ...FACTIONS.flatMap(r => [
     [factionKey(r), WORLDS[r].lines.join('\n')],
+    [`intro-${factionKey(r)}`, FACTION_INTRO[r].join('\n')],
     [`offensive-${factionKey(r)}`, OFFENSIVE_ADVICE[r]],
     [`palace-${factionKey(r)}`, PALACE_ADVICE[r]],
     ...SHARED.map(line => [spokenBy(factionKey(r), line), textOf(factionKey(r), line)]),
@@ -50,6 +58,7 @@ describe('the text in step with the reading', () => {
         expect(voiceOf(id), id).toBe(voice);
       }
       expect(voiceOf(faction)).toBe('origins');
+      expect(voiceOf(`intro-${faction}`)).toBe('intros');
     }
     expect(voiceOf('laugh')).toBe('briefings');
   });

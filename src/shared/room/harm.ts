@@ -1,13 +1,13 @@
-import { DOWN_TICKS } from '../constants/guns';
 import { ACID_HP, POUNCE_HP, POUNCE_STUN } from '../constants/health';
 import { TACKLE_COOLDOWN, DASH_COOLDOWN, DASH_TICKS } from '../constants/movement';
 import { felled } from '../gun';
+import { LYING } from '../gun/lying';
 import { forward, speedOf, stumble } from '../physics';
 import { ARM, armOf } from '../protocol/arm';
 import { FRAG } from '../protocol/text';
 import type { ServerText } from '../protocol/text';
 import { brake, bumpable, pouncing, ramming, reaches, tackling } from '../tackle';
-import { FALL, LIMB, MODE } from '../types';
+import { FALL, MODE } from '../types';
 import type { PlayerState } from '../types';
 import { acidless } from '../survival/crawler/kits';
 import { shielded } from '../survival/crawler/latch';
@@ -181,6 +181,17 @@ export const harming = {
   },
 
   /**
+   * Capture the flag's fall under the kill floor (the user, 2026-12-23): `p` is down, as by any other
+   * death: his flag lies where he last stood, he waits, and comes back in his camp (respawn/). The
+   * step laid him there already, here and at his client (sink()): this is the host's bookkeeping.
+   */
+  plunge(this: Room, p: Player): void {
+    this.ctf.spill(p.info.id);
+    p.state.down = 0;
+    this.harm(p, Infinity);
+  },
+
+  /**
    * `hp` of damage to `foe`, his armour taking it first (Infinity goes through it); the last one
    * puts him down: he lies where he fell, without the gun, the katana or armour, a flag he carries
    * drops with the lock, and `lost` is NONE (a cut sets it after). True when he went down: an enemy
@@ -233,48 +244,7 @@ export const harming = {
     if (foe.state.mode === MODE.RIDE) {
       this.unseat(foe);
     }
-    Object.assign(foe.state, {
-      hp: 0,
-      armor: 0,
-      fury: 0,
-      down: DOWN_TICKS,
-      ammo: -1,
-      cool: 0,
-      charge: 0,
-      mag: 0,
-      cap: 0,
-      reload: 0,
-      blade: false,
-      wield: false,
-      fists: false,
-      side: -1,
-      sideMag: 0,
-      sided: false,
-      swing: 0,
-      lost: LIMB.NONE,
-      shred: false,
-      fell,
-      rail: -1,
-      railed: false,
-      rifle: -1,
-      clip: 0,
-      rifled: false,
-      nades: 0,
-      lob: 0,
-      flak: -1,
-      shells: 0,
-      flaked: false,
-      rockets: -1,
-      tubes: 0,
-      volley: 0,
-      tight: false,
-      loading: 0,
-      rocketed: false,
-      zapping: false,
-      slow: 0,
-      daze: 0,
-      rest: 0,
-    });
+    Object.assign(foe.state, LYING, { fell });
     this.ctf.drop(foe.state);
     // Assassination: the officer's downs are red's score, whoever or whatever put him down; a blow
     // on him lying there is no second down.

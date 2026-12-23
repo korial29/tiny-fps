@@ -133,11 +133,7 @@ export class Ctf {
 
   /** A player left: a flag he carried is dropped where he last stood. */
   public leave(id: number): void {
-    const k = this.carrying(id);
-    const m = this.mates.get(id);
-    if (k >= 0 && m) {
-      this.dropAt(k, m.ground);
-    }
+    this.spill(id);
     this.mates.delete(id);
   }
 
@@ -191,6 +187,15 @@ export class Ctf {
     this.lock[k] = { id: p.id, left: FLAG_LOCK * TICK_HZ };
     this.hold[k] = FLAG_LOCK * TICK_HZ;
     return true;
+  }
+
+  /** A fall under the kill floor puts the player down (Room.plunge()): his flag lies where he last stood. */
+  public spill(id: number): void {
+    const k = this.carrying(id);
+    const m = this.mates.get(id);
+    if (k >= 0 && m) {
+      this.dropAt(k, m.ground);
+    }
   }
 
   /** The team whose flag the player carries, or -1. */

@@ -1,7 +1,7 @@
 import { NADE_HP, NADE_R } from '../constants/guns';
 import { VEHICLE } from '../constants/core';
 import { felled } from '../gun';
-import { floorAt, respawn, stumble } from '../physics';
+import { floorAt, respawn, sink, stumble } from '../physics';
 import { girthOf, tallOf } from '../survival/crawler/body';
 import { len } from '../physics/maths';
 import { blast, cylinder } from '../plasma';
@@ -128,10 +128,15 @@ export const driving = {
     }
   },
 
-  /** The rover fell under the kill floor: who was aboard is back at a spawn, it is parked again. */
+  /** The rover fell under the kill floor: who was aboard is back at a spawn (down, in capture the flag), it is parked again. */
   sink(this: Room, r: Rover): void {
     for (const p of this.players()) {
       if (this.seatOf(p)[0] === r) {
+        if (this.world.camps) {
+          sink(p.state, this.world);
+          this.plunge(p);
+          continue;
+        }
         respawn(p.state, this.world, p.info.team, this.kit(p));
         this.ctf.moved(p.state);
         // A fall under the kill floor, aboard: the officer's down in assassination too.

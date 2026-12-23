@@ -162,6 +162,10 @@ const act = (
   } else {
     move(p, down || locked ? { ...i, keys: 0 } : i, w, team, bodies, kit);
   }
+  // Capture the flag's fall into the void laid him down in this step (sink()): no more of it.
+  if (!down && p.down) {
+    return STRIKE.NONE;
+  }
   // A class's own health at a spawn, and never more than it has (a change of class).
   p.hp = Math.min(p.ev & EV.RESPAWN ? kit.hp : p.hp, kit.hp);
   // The rail gun cools on each step its bolt did not go out, slower while it is hot.

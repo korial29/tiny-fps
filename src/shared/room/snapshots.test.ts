@@ -47,7 +47,8 @@ describe('Room: inputs and snapshots', () => {
       brushes: [{ min: [-5, -5, -5], max: [5, 0, 5], top: TEX.TILE, side: TEX.BRICK }],
       teams: duo([[0, 0, 0, 0]]),
     };
-    const room = new Room({}, island);
+    // Capture the flag's falls are deaths (respawn/): king of the hill's come back at once.
+    const room = new Room({ mode: 'zone' }, island);
     const a = join(room);
     for (let k = 0; k < 300; k++) {
       room.receive(a, input(k, KEY.FORWARD, (3 * Math.PI) / 2));

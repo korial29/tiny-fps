@@ -182,7 +182,8 @@ describe('Room: teams', () => {
 
   it('starts every player on a spawn of his team, and puts him back there after a fall', () => {
     const isle = ISLE();
-    const room = new Room({}, isle);
+    // A mode whose falls come back at once: capture the flag's lie their time (respawn/).
+    const room = new Room({ mode: 'zone' }, isle);
     const [a, b] = [join(room, 'a'), join(room, 'b')];
     ticks(room, SNAP_EVERY);
     const [red, blue] = isle.teams.map(t => t.spawns[0]);

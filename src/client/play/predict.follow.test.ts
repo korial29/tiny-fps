@@ -107,6 +107,9 @@ const race = (room: Room, c: Peer, world: World) => {
 describe('the hero followed while his bot plays him, predicted while possessed', () => {
   it('agrees exactly with the host across Tab off and on (ROOFTOPS)', () => {
     const room = new Room({}, ROOFTOPS);
+    // The predictor's world here is a plain one: falls come back at once, as in every mode but capture
+    // the flag, whose fall into the void is predict.void.test.ts's.
+    room.world.camps = false;
     const c = join(room, 'hero');
     const me = room.players().find(q => q.conn === c)!;
     let t = 0;

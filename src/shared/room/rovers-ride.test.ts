@@ -93,6 +93,8 @@ describe('Room: the rovers', () => {
 
   it('puts a rover that fell in the rille back on its spawn, its occupants at theirs', () => {
     const { room, a, r } = driven();
+    // Capture the flag's lie their time first (respawn/).
+    room.world.camps = false;
     const b = join(room, 'Bob');
     stand(room, b);
     use(room, b);

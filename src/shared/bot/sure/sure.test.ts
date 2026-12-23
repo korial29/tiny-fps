@@ -63,7 +63,7 @@ const fly = (l: Lone, e: Edge, each: (air: number) => void = () => {}) => {
   let air = 0;
   for (let k = 0; k < LONG * 60; k++) {
     l.room.tick();
-    if (l.s.ev & EV.RESPAWN) {
+    if (l.s.ev & EV.RESPAWN || l.s.down) {
       return 'fell';
     }
     air = l.s.ground ? 0 : air + 1;
@@ -125,7 +125,7 @@ const run = (l: Lone, n: number) => {
   for (let k = 0; k < n; k++) {
     const { x, y, z } = l.s;
     l.room.tick();
-    if (l.s.ev & EV.RESPAWN) {
+    if (l.s.ev & EV.RESPAWN || l.s.down) {
       return { fell: true, most };
     }
     most = Math.max(most, Math.hypot(l.s.x - x, l.s.y - y, l.s.z - z));

@@ -1,0 +1,47 @@
+// What a player put down is left with: no gun, no blade, no armour. The host lays him so (Room.harm())
+// and so does a fall into the void in capture the flag, which the client predicts (sink()).
+import { DOWN_TICKS } from '../constants/guns';
+import { LIMB } from '../types';
+import type { PlayerState } from '../types';
+
+export const LYING: Readonly<Partial<PlayerState>> = {
+  hp: 0,
+  armor: 0,
+  fury: 0,
+  down: DOWN_TICKS,
+  ammo: -1,
+  cool: 0,
+  charge: 0,
+  mag: 0,
+  cap: 0,
+  reload: 0,
+  blade: false,
+  wield: false,
+  fists: false,
+  side: -1,
+  sideMag: 0,
+  sided: false,
+  swing: 0,
+  lost: LIMB.NONE,
+  shred: false,
+  rail: -1,
+  railed: false,
+  rifle: -1,
+  clip: 0,
+  rifled: false,
+  nades: 0,
+  lob: 0,
+  flak: -1,
+  shells: 0,
+  flaked: false,
+  rockets: -1,
+  tubes: 0,
+  volley: 0,
+  tight: false,
+  loading: 0,
+  rocketed: false,
+  zapping: false,
+  slow: 0,
+  daze: 0,
+  rest: 0,
+};

@@ -1,4 +1,5 @@
 // The player's state: its rest value, spawn and respawn, body size per mode, stumble and fall damage.
+import { LYING } from '../gun/lying';
 import {
   AIR_JUMPS,
   COYOTE_TICKS,
@@ -139,6 +140,21 @@ export const spawn = (
 export const respawn = (p: PlayerState, w: World, team: number, kit: Kit = KITS[0]): void => {
   const { yaw, pitch, id, shots, hits } = p;
   Object.assign(p, spawn(id, w, id, team, kit), { yaw, pitch, shots, hits, ev: p.ev | EV.RESPAWN });
+};
+
+/**
+ * Capture the flag's fall under the kill floor (World.camps; the user, 2026-12-23): instead of coming
+ * back at once he lies there, out of his seat, on host and client at the same step. The host then
+ * counts it as any other death (Room.plunge()) and brings him back in his camp.
+ */
+export const sink = (p: PlayerState, w: World): void => {
+  Object.assign(p, { y: f32(w.def.floor), vx: 0, vy: 0, vz: 0 });
+  if (!p.down) {
+    Object.assign(p, LYING, { fell: 0 });
+  }
+  if (p.mode === MODE.RIDE) {
+    Object.assign(p, { mode: MODE.AIR, t: 0, coyote: 0 });
+  }
 };
 
 /** The modes with the feet on a floor: ground, slide, crouch, and a big drop's roll or hard landing. */

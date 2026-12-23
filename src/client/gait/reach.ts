@@ -3,7 +3,9 @@ import type { Goal } from './wallrun';
 import type { Vec3 } from '../mesh';
 import { basis, cross, dot } from '../mesh';
 import { gripsAt } from '../assault/gun/rider';
-import { GUN_ELBOW, GUN_KNUCKLES, GUN_PALM } from './data/gun';
+import { GUN_AFTER, GUN_ELBOW, GUN_HANG, GUN_KNUCKLES, GUN_LIFE, GUN_PALM, KICK } from './data/gun';
+import { fistOn, kickOf } from './gun';
+import { drift } from '../ready/life';
 import type { Quat } from '../rig';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import { arms } from '../weapons/kit';
@@ -180,18 +182,36 @@ export const reach = (me: State) => {
   const gun = me.gun;
   if (gun && me.mount > 0.002) {
     // At a bunker's gun: each fist round its spade grip, the knuckles out, the elbows out and down.
-    const [r, u, f] = basis(gun.yaw, gun.pitch);
+    const axes = basis(gun.yaw, gun.pitch);
+    const [r, u, f] = axes;
     const G = ([x, y, z]: Vec3): Vec3 => lin(lin(r, x, u, y), 1, f, -z);
-    const fist = frame(G(X), unit(G(GUN_KNUCKLES)));
-    gripsAt(gun.seat, gun.yaw, gun.pitch).forEach((at, i) =>
+    gripsAt(gun.seat, gun.yaw, gun.pitch).forEach((at, i) => {
+      const s = i ? 1 : -1;
+      if (me.own) {
+        goals.push([
+          hand(s),
+          me.mount,
+          lin(at, 1, G(GUN_KNUCKLES), -GUN_PALM),
+          G([s * GUN_ELBOW[0], GUN_ELBOW[1], GUN_ELBOW[2]]),
+          frame(G(X), unit(G(GUN_KNUCKLES))),
+        ]);
+        return;
+      }
+      // As others see him: the elbows hang whatever the pitch, never still; each bolt's kick goes
+      // into the palms, then has the elbows out (gun.ts).
+      const [across, along] = fistOn(me, s, axes);
+      const out =
+        GUN_HANG[i] +
+        GUN_LIFE.elbow[0] * drift(me.time, me.q.id * 11 + 101 + i, GUN_LIFE.elbow[1 + i]) +
+        KICK.elbow[0] * kickOf(me, KICK.elbow[1], 111 + i);
       goals.push([
-        hand(i ? 1 : -1),
-        me.mount,
-        lin(at, 1, G(GUN_KNUCKLES), -GUN_PALM),
-        G([(i ? 1 : -1) * GUN_ELBOW[0], GUN_ELBOW[1], GUN_ELBOW[2]]),
-        fist,
-      ]),
-    );
+        hand(s),
+        i ? me.mount : me.mount ** GUN_AFTER,
+        lin(lin(at, 1, along, -GUN_PALM), 1, f, -KICK.hand[0] * kickOf(me, KICK.hand[1], 121 + i)),
+        [r[0] * s * out, -1, r[2] * s * out],
+        frame(across, along),
+      ]);
+    });
   }
   goals.forEach((goal, g) => {
     const [j, k, , h] = goal;

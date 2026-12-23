@@ -1,11 +1,12 @@
 // The bunkers' laser machine gun (issue #963): the vertices of its parts in the gun's frame (data.ts),
 // built once per level of detail. The mount (a socket on two bolted plates, over the sill and down
-// the inner face; in a nest, the socket on a tripod instead) keeps the seat's yaw; the yoke turns with the aim's yaw; the cradle (the receiver,
-// the twin barrels in their finned jackets, the curved shield with its sight slot, the ring sight,
-// the spade grips and their trigger bar) with its yaw and pitch. The emitters at the muzzles and
+// the inner face; in a nest, the socket on a tripod instead) keeps the seat's
+// yaw; the yoke turns with the aim's yaw; the cradle (the receiver,
+// the twin barrels in their finned jackets, the shield's two cheeks either side of them, the spade
+// grips and their trigger bar) with its yaw and pitch. The emitters at the muzzles and
 // the vents between the fins are lists apart, which glow with the heat (gunpost.ts).
 import { GUN_UP } from '../../../shared/assault/data';
-import { basis } from '../../mesh';
+import { DETAIL, basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Lod } from '../../shape/cache';
 import { lathe, ring, rod } from '../../shape/lathe';
@@ -17,8 +18,10 @@ import {
   BAND_W,
   BARRELS,
   BARREL_R,
+  BARREL_SIDES,
   BRACKET,
   BRIGHT,
+  CHEEK,
   CROWN,
   DARK,
   EMBER,
@@ -32,7 +35,6 @@ import {
   RUBBER,
   SHIELD,
   SHIELD_ARMS,
-  SIGHT,
   SILL,
   SOCKET,
   STAND,
@@ -51,6 +53,8 @@ export interface GunModel {
   stand: number[];
   yoke: number[];
   cradle: number[];
+  /** The barrels' crowns, which redden with the heat (gun/redden.ts). */
+  muzzles: number[];
   emitters: number[];
   vents: number[];
 }
@@ -58,8 +62,8 @@ export interface GunModel {
 /** The level small rods are turned at: a capsule's round ends cost the most at the top level. */
 const small = (lod: Lod): Lod => (lod > 1 ? 1 : lod);
 
-/** A bolt's head on a plate: a short hexagon-ish boss facing `n`. */
-const bolt = (o: number[], at: Vec3, n: Vec3) =>
+/** A bolt's head: a short boss along `axes`' ahead. */
+const boss = (o: number[], at: Vec3, axes: [Vec3, Vec3, Vec3]) =>
   lathe(
     o,
     [
@@ -73,10 +77,14 @@ const bolt = (o: number[], at: Vec3, n: Vec3) =>
     at,
     BRIGHT,
     -1,
-    n[1] > 0.5 ? UPRIGHT : basis(Math.PI, 0),
+    axes,
     1,
     0,
   );
+
+/** A bolt's head on a plate facing `n`: up, or back into the room. */
+const bolt = (o: number[], at: Vec3, n: Vec3) =>
+  boss(o, at, n[1] > 0.5 ? UPRIGHT : basis(Math.PI, 0));
 
 /** The socket on its two plates, bolted to the sill and the wall under it. */
 const mount = (o: number[], lod: Lod) => {
@@ -221,20 +229,35 @@ const receiver = (o: number[], lod: Lod) => {
 };
 
 /** One barrel: its tube, its finned jacket and the vents between the fins, its crown and emitter. */
-const barrel = (o: number[], glow: number[], vents: number[], at: Vec3, lod: Lod) => {
+const barrel = (
+  o: number[],
+  muzzles: number[],
+  glow: number[],
+  vents: number[],
+  at: Vec3,
+  lod: Lod,
+) => {
   const [x, y] = at;
   const { from, to, fins, outer, core, land } = JACKET;
+  // One count for them all: the vents lie in the grooves' floors.
+  const more = BARREL_SIDES[lod] - DETAIL[lod][0];
+  // The tube stops in the jacket: past it, it stuck out ahead of a muzzle driven back (shake.ts).
+  const inner = to + RECEIVER.front;
   lathe(
     o,
     [
       [0, 0],
       [BARREL_R, 0],
-      [BARREL_R, MUZZLE + RECEIVER.front - 0.03],
-      [0, MUZZLE + RECEIVER.front - 0.03],
+      [BARREL_R, inner],
+      [0, inner],
     ],
     lod,
     [x, y, RECEIVER.front + 0.01],
     DARK,
+    -1,
+    basis(0, 0),
+    1,
+    more,
   );
   // The jacket: lands and grooves, as one turned profile.
   const span = to - from;
@@ -257,13 +280,13 @@ const barrel = (o: number[], glow: number[], vents: number[], at: Vec3, lod: Lod
   lathe(
     o,
     lod > 0 ? profile : [profile[0], profile[1], profile[2], ...profile.slice(-3)],
-    small(lod),
+    lod,
     [x, y, -from],
     METAL,
     -1,
     basis(0, 0),
     1,
-    1,
+    more,
   );
   // The vents: a glowing band in the floor of each groove, a hair over it.
   if (lod > 0) {
@@ -281,14 +304,24 @@ const barrel = (o: number[], glow: number[], vents: number[], at: Vec3, lod: Lod
         -1,
         basis(0, 0),
         1,
-        0,
+        more,
       );
     }
   }
-  lathe(o, CROWN, lod, [x, y, -(MUZZLE - CROWN[CROWN.length - 1][1])], METAL);
+  lathe(
+    muzzles,
+    CROWN,
+    lod,
+    [x, y, -(MUZZLE - CROWN[CROWN.length - 1][1])],
+    METAL,
+    -1,
+    basis(0, 0),
+    1,
+    more,
+  );
   // The emitter: a lens in the crown's mouth and a ring round it.
   const tip: Vec3 = [x, y, -MUZZLE - 0.001];
-  disc(glow, tip, [0, 0, -1], X, EMITTER.r, 6 + 2 * lod, EMBER);
+  disc(glow, tip, [0, 0, -1], X, EMITTER.r, BARREL_SIDES[lod], EMBER);
   ring(glow, EMITTER.ring[0], EMITTER.ring[1], lod, [x, y, -MUZZLE + 0.004], basis(0, 0), EMBER);
 };
 
@@ -347,42 +380,50 @@ const plate = (
   skin(o, [cap(a0), ...rings, cap(a1)], flat(OLIVE));
 };
 
-/** The shield: a lower plate the barrels pass through, the cheeks and the brow round the slot; its arms. */
+/** The shield's two cheeks, their rims, ribs and bolts, and their arms off the cradle (SHIELD). */
 const shield = (o: number[], lod: Lod) => {
-  const { spread: S, low, top, slot, slotHalf, centre, r } = SHIELD;
-  const k = (a: number) => (a / S) ** 2;
-  const bottom = (a: number) => low + 0.05 * k(a);
-  const brow = (a: number) => top + 0.045 * k(a);
-  const gap = 0.003;
-  plate(o, -S, S, bottom, () => slot[0] - gap, lod);
-  plate(o, -S, S, () => slot[1] + gap, brow, lod);
+  const { inner, outer, low, top, cut, centre, r, thick } = SHIELD;
+  const { rim, ribs, rib, bolt: inset } = CHEEK;
+  /** How far a corner is cut at `a`: none over the inner half, then rounded down to all of it. */
+  const corner = (a: number) => {
+    const k = Math.max(0, (2 * (Math.abs(a) - inner)) / (outer - inner) - 1);
+    return 1 - Math.sqrt(1 - Math.min(1, k * k) * 0.98);
+  };
+  const y0 = (a: number) => low + cut[1] * corner(a);
+  const y1 = (a: number) => top - cut[0] * corner(a);
+  /** The point of the cheeks' back at `a` and `y`, `off` toward the gunner. */
+  const back = (a: number, y: number, off = 0): Vec3 => {
+    const k = r - thick / 2 - off;
+    return [k * Math.sin(a), y, centre - k * Math.cos(a)];
+  };
   for (const s of [-1, 1]) {
-    const [a0, a1] = s < 0 ? [-S, -slotHalf] : [slotHalf, S];
-    plate(
-      o,
-      a0,
-      a1,
-      () => slot[0],
-      () => slot[1],
-      lod,
-    );
+    plate(o, s < 0 ? -outer : inner, s < 0 ? -inner : outer, y0, y1, lod);
+    const edge = s * (inner + rim / r);
+    rod(o, small(lod), back(edge, low + 0.02), back(edge, top - 0.02), X, rim, DARK);
+    for (const y of lod > 0 ? ribs : []) {
+      const n = 4 + 2 * lod;
+      // Out of the rim, so no end shows from the eye.
+      const [a0, a1] = [inner + rim / r, outer - inset * 0.6];
+      const path = Array.from({ length: n + 1 }, (_, i) =>
+        back(s * (a0 + ((a1 - a0) * i) / n), y, 0.004),
+      );
+      tube(
+        o,
+        path,
+        () => [rib, 0.008],
+        8,
+        () => DARK,
+        UP,
+      );
+      for (const a of [inner + inset, outer - inset]) {
+        const at = s * a;
+        boss(o, back(at, y, -thick), basis(-at, 0));
+      }
+    }
+    for (const [a, b] of SHIELD_ARMS) {
+      rod(o, small(lod), [s * a[0], a[1], a[2]], [s * b[0], b[1], b[2]], UP, [0.018, 0.012], DARK);
+    }
   }
-  // The collars where the barrels pass through, and the arms off the cradle.
-  for (const [x, y] of BARRELS) {
-    const z = centre - Math.sqrt(r * r - x * x);
-    ring(o, JACKET.outer + 0.004, 0.009, lod, [x, y, z], basis(0, 0), DARK);
-  }
-  for (const [a, b] of SHIELD_ARMS) {
-    rod(o, small(lod), a, b, UP, [0.018, 0.012], DARK);
-  }
-};
-
-/** The ring sight on its post over the receiver's front. */
-const sight = (o: number[], lod: Lod) => {
-  const { at, r, wire } = SIGHT;
-  ring(o, r, wire, lod, at, basis(0, 0), DARK);
-  rod(o, small(lod), [0, RECEIVER.y + RECEIVER.high, at[2]], [0, at[1] - r, at[2]], X, 0.006, DARK);
-  rod(o, small(lod), [at[0] - r, at[1], at[2]], [at[0] + r, at[1], at[2]], UP, 0.0025, DARK);
 };
 
 /** The spade grips: each handle upright on two curved arms off the receiver's back; the trigger bar. */
@@ -450,19 +491,24 @@ const grips = (o: number[], lod: Lod) => {
 
 /** The gun's parts at level `lod` (2 near, 0 far). */
 export const gunModel = (lod: Lod = 2): GunModel => {
-  const m: GunModel = { mount: [], stand: [], yoke: [], cradle: [], emitters: [], vents: [] };
+  const m: GunModel = {
+    mount: [],
+    stand: [],
+    yoke: [],
+    cradle: [],
+    muzzles: [],
+    emitters: [],
+    vents: [],
+  };
   mount(m.mount, lod);
   stand(m.stand, lod);
   yoke(m.yoke, lod);
   receiver(m.cradle, lod);
   for (const at of BARRELS) {
-    barrel(m.cradle, m.emitters, m.vents, at, lod);
+    barrel(m.cradle, m.muzzles, m.emitters, m.vents, at, lod);
   }
   bands(m.cradle);
   shield(m.cradle, lod);
-  if (lod > 0) {
-    sight(m.cradle, lod);
-  }
   grips(m.cradle, lod);
   return m;
 };

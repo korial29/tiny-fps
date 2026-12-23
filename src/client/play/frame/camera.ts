@@ -4,7 +4,6 @@ import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
 import { kindOf } from '../../survival/crawler/kin';
 import { killerOf, victimShot } from '../victim/victim';
-import { SCOPE_FOV } from '../constants';
 import { overview } from './overview';
 import { overhead } from '../../render/overhead';
 import { createCut, cutRound } from '../../render/cut/spots';
@@ -24,7 +23,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     vision,
     botcam,
     hunt,
-    parts: { fx, chase, killcam, followcam, deathcam, crawl, body, beast },
+    parts: { tracer, fx, chase, killcam, followcam, deathcam, crawl, body, beast },
   } = s;
   const { eye, rovers, driving, dt, me, others } = fr;
   // The camera moves for the eye only: the inputs keep sending the real height and angles. A
@@ -40,8 +39,17 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     ctl.pitch = pitch;
   }
   const rides = seat && s.guns?.eye(held, ctl.yaw, ctl.pitch);
+  // Its kick as it fires (assault/shake.ts): the eye, the roll and the width, never the look.
+  const jolt = s.guns?.shake(seat ? held : undefined, s.match?.assault, dt, vision.scope);
+  // Its flash and its bolts' muzzle, and the other gunners' (assault/muzzle.ts).
+  const own = me && { ...me, yaw: ctl.yaw, pitch: ctl.pitch };
+  s.guns?.fire(tracer, own ? [own, ...others] : others, s.match?.assault, s.you.id, held);
   const cam: [number, number, number] = rides
-    ? [rides[0], rides[1] + fx.dy, rides[2]]
+    ? [
+        rides[0] + Math.cos(ctl.yaw) * (jolt?.x ?? 0),
+        rides[1] + fx.dy + (jolt?.y ?? 0),
+        rides[2] - Math.sin(ctl.yaw) * (jolt?.x ?? 0),
+      ]
     : [eye[0], eye[1] + fx.dy, eye[2]];
   // At the wheel the camera leaves the head for the chase view, and comes back on the way out:
   // what shakes the head (the bob, the dips, the rolls) fades with the share of it.
@@ -100,7 +108,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   // Watching a bot (B), the view is its eyes', and the own player is drawn as one of the others.
   const spy = botcam.id === undefined ? undefined : others.find(p => p.id == botcam.id);
   const third = k > 0 || !!spy;
-  vision.scoping(hunterMode, me, third, driving, dt, hunt.tracking);
+  vision.scoping(hunterMode, me, third, driving, dt, hunt.tracking, !!seat);
   // In the own eyes the head tilts to look down (body/head.ts): the camera alone, the shots and the
   // simulation keep the eye where it is. It fades with the share of a chase or kill camera.
   const tilt = body.head().map(v => v * (1 - k));
@@ -114,7 +122,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const [turned, tilted, roll] = crawl.view(
     ctl.yaw + (body.spun() + fx.yaw) * (1 - k),
     shot.pitch,
-    fx.roll * (1 - k),
+    (fx.roll + (jolt?.roll ?? 0)) * (1 - k),
   );
   // The shortest way round from the eye's look to the kill camera's.
   const swing = Math.atan2(Math.sin(watch.yaw - turned), Math.cos(watch.yaw - turned));
@@ -127,7 +135,10 @@ export const camera = (s: Match, fr: Frame, now: number) => {
       : {
           ...fx,
           roll,
-          fov: fx.fov + (SCOPE_FOV - fx.fov) * vision.scope * vision.scope * (3 - 2 * vision.scope),
+          fov:
+            (jolt?.fov ?? 0) +
+            fx.fov +
+            (vision.fov - fx.fov) * vision.scope * vision.scope * (3 - 2 * vision.scope),
         };
   fr.cam = cam;
   fr.k = k;

@@ -9,6 +9,7 @@ import { gunsOf } from '../../shared/assault/gun';
 import { NOBODY } from '../../shared/types';
 import type { AssaultState, PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
+import type { Tracer } from '../beams/types';
 import { glow } from '../flag/flag';
 import { basis, place } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -17,12 +18,18 @@ import type { Out } from '../verts';
 import { ORIGIN, mesh } from '../render/store';
 import type { Pieces } from '../render/store';
 import { quatOf } from '../shape/vec';
-import { DROOP, FAR, GLOW_COLD, GLOW_HOT } from './data';
+import { DROOP, FAR, GLOW_COLD, GLOW_HOT, SHAKE } from './data';
 import { NEAR, VENT_COLD, VENT_HOT } from './gun/data';
 import { gunModel } from './gun/model';
+import { redden } from './gun/redden';
 import { gunEye, mounted } from './gun/rider';
 import { createHeatBar } from './heat';
 import { LEAVE_ACT, gunAct } from './hint';
+import { muzzles } from './muzzle';
+import type { Firing } from './muzzle';
+import { createReticle } from './reticle';
+import { createShake } from './shake';
+import type { Shake } from './shake';
 
 /** The predictor's view of the gun the own player holds (Predictor.gunning()). */
 type Held = { k: number; heat: number; hot: boolean } | undefined;
@@ -40,8 +47,8 @@ export interface GunPost {
     now: number,
     xeno?: boolean,
   ): string;
-  /** The held gun's heat bar; hidden off a gun. */
-  heat(held: Held): void;
+  /** The held gun's heat bar and its reticle, `zoom` (0 to 1) of the way in; hidden off a gun. */
+  heat(held: Held, zoom?: number): void;
   /**
    * `bodies` as drawn: each gunner (AssaultState.guns' `gunner`) round his gun's pivot, his
    * hands on its grips and nothing else in them (gun/rider.ts); the others as they are. The own
@@ -53,6 +60,19 @@ export interface GunPost {
     you?: number,
     held?: Held,
   ): PlayerState[];
+  /**
+   * Every gun's kick this frame (shake.ts), `dt` s after the last, the held one's as predicted: draw()
+   * recoils them by it. Returns the held one's for the camera, `zoom` (0 to 1) in; undefined off a gun.
+   */
+  shake(held: Held, a: AssaultState | undefined, dt: number, zoom: number): Shake | undefined;
+  /** After shake(): the muzzles that fired flash, and the bolts leave them (muzzle.ts); `bodies` with the own one, `you`, on his live look. */
+  fire(
+    tracer: Pick<Tracer, 'flash' | 'guns'>,
+    bodies: readonly PlayerState[],
+    a: AssaultState | undefined,
+    you?: number,
+    held?: Held,
+  ): void;
   /** The own eye as drawn on the gun he holds (`held`), looking `yaw`, `pitch`; undefined off a gun. */
   eye(held: Held, yaw: number, pitch: number): Vec3 | undefined;
   /**
@@ -75,11 +95,21 @@ const STRAIGHT: [Vec3, Vec3, Vec3] = [
   [0, 0, -1],
 ];
 
+/** `at`, `d` metres back along the unit look `ahead`. */
+const behind = (at: Vec3, ahead: Vec3, d: number): Vec3 => [
+  at[0] - ahead[0] * d,
+  at[1] - ahead[1] * d,
+  at[2] - ahead[2] * d,
+];
+
 export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
   const def = world.def.assault!;
   const guns = gunsOf(def);
   // Near and far (gun/model.ts), built with the chunk.
   const models = [gunModel(0), gunModel(2)];
+  // The left barrel's vertices first, then the right's, as many.
+  const half = (v: number[]) => [v.slice(0, v.length / 2), v.slice(v.length / 2)];
+  const halves = models.map(m => ({ emitters: half(m.emitters), muzzles: half(m.muzzles) }));
   /** A rigid part written to the store once, under `key`. */
   const stored = (key: string, src: number[]) =>
     mesh(`gun ${key}`, m => place(m, src, ORIGIN, STRAIGHT, [0, 0, 0], 1));
@@ -102,8 +132,12 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
       ? pieces.push({ m: stored(key, src), q: quatOf(axes), t: at, k: 1 })
       : place(o, src, at, axes, [0, 0, 0], 1);
   const bar = createHeatBar(screen);
+  const reticle = createReticle(screen);
   /** When the own player mounted the gun he holds, ms; -1 off a gun. */
   let since = -1;
+  /** Each gun's kick, and what it is now. */
+  const shakes = guns.map(() => createShake());
+  const kicks: (Shake | undefined)[] = guns.map(() => undefined);
   return {
     act(me, a, team, held, now, xeno) {
       if (held) {
@@ -113,7 +147,10 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
       since = -1;
       return gunAct(me, def, a, team, xeno);
     },
-    heat: held => bar.show(held),
+    heat(held, zoom) {
+      bar.show(held);
+      reticle.show(held, zoom);
+    },
     mount(bodies, a, you, held) {
       if (!held && !a?.guns.some(g => g.gunner !== NOBODY)) {
         return bodies;
@@ -121,8 +158,32 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
       return bodies.map(p => {
         const k =
           p.id === you ? (held?.k ?? -1) : (a?.guns.findIndex(g => g.gunner === p.id) ?? -1);
-        return k < 0 || p.down ? p : mounted(p, k, guns[k].gun);
+        const warmth = (p.id === you ? held?.heat : a?.guns[k]?.heat) ?? 0;
+        return k < 0 || p.down ? p : mounted(p, k, guns[k].gun, warmth);
       });
+    },
+    shake(held, a, dt, zoom) {
+      shakes.forEach((shake, k) => {
+        const g = a?.guns[k];
+        kicks[k] =
+          held?.k === k
+            ? shake(held, dt, zoom)
+            : shake(g && g.gunner !== NOBODY ? g : undefined, dt, 0, SHAKE.far);
+      });
+      return held && kicks[held.k];
+    },
+    fire(tracer, bodies, a, you, held) {
+      const firing: Firing[] = [];
+      guns.forEach(({ gun: seat }, k) => {
+        const by = held?.k === k ? you : a?.guns[k]?.gunner;
+        const kick = kicks[k];
+        const p = by === undefined || by === NOBODY ? undefined : bodies.find(q => q.id === by);
+        // Off his gun as predicted, the own one is not the snapshot's gunner any more.
+        if (p && kick && (p.id !== you || held?.k === k)) {
+          firing.push({ seat, by: p.id, yaw: p.yaw, pitch: p.pitch, kick });
+        }
+      });
+      muzzles(tracer, firing);
     },
     eye: (held, yaw, pitch) => held && gunEye(guns[held.k].gun, yaw, pitch),
     draw(o, eye, bodies, a, pieces) {
@@ -139,18 +200,25 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
         const lod = +(Math.hypot(x - eye[0], y - eye[1], z - eye[2]) < NEAR);
         const model = models[lod];
         const cradle = basis(turn, tilt);
+        // Driven back along the aim by its last bolts, each barrel's muzzle into its jacket (shake.ts).
+        const kick = kicks[k];
+        const gone = behind(at, cradle[2], kick?.back ?? 0);
+        const each = [0, 1].map(i => behind(gone, cradle[2], kick?.barrels[i] ?? 0));
         // Bolted to a casemate's sill, or on a tripod in an open nest.
         const foot = nest ? 'stand' : 'mount';
         put(o, pieces, `${foot} ${lod}`, model[foot], at, basis(yaw, 0));
         put(o, pieces, `yoke ${lod}`, model.yoke, at, basis(turn, 0));
-        put(o, pieces, `cradle ${lod}`, model.cradle, at, cradle);
+        put(o, pieces, `cradle ${lod}`, model.cradle, gone, cradle);
         const heat = (state?.heat ?? 0) / GUN_HEAT;
         let from = o.length;
-        place(o, model.emitters, at, cradle, [0, 0, 0], 1);
+        halves[lod].emitters.forEach((half, i) => place(o, half, each[i], cradle, [0, 0, 0], 1));
         glow(o, from, GLOW_COLD + GLOW_HOT * heat);
         from = o.length;
-        place(o, model.vents, at, cradle, [0, 0, 0], 1);
+        place(o, model.vents, gone, cradle, [0, 0, 0], 1);
         glow(o, from, VENT_COLD + VENT_HOT * heat);
+        from = o.length;
+        halves[lod].muzzles.forEach((half, i) => place(o, half, each[i], cradle, [0, 0, 0], 1));
+        redden(o, from, model.muzzles, heat);
       });
     },
   };

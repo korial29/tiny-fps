@@ -2,7 +2,15 @@
 // trail, a blue flash at the muzzle of a shot, a splash of light and sparks where a ball bursts,
 // the bolts and sparks of the katana's shock, the katana's arcs of energy, and the rail gun's lightning, a new shape each frame. Everything turns to face the camera and is
 // unlit and above 1, so that the bloom makes it glow, but the blood of a glory kill, dark. No DOM, no GL.
-import { DISK, DISK_RETURN, HARPOON, NADE, NADE_R, RIFLE_SPEED } from '../../shared/constants/guns';
+import {
+  BOLT as LASER,
+  DISK,
+  DISK_RETURN,
+  HARPOON,
+  NADE,
+  NADE_R,
+  RIFLE_SPEED,
+} from '../../shared/constants/guns';
 import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
 import { MELT, MELTS, melt } from '../melt';
 import type { Melt } from '../melt';
@@ -19,6 +27,8 @@ import {
   EMBER,
   IMPACT,
   IMPACT_FLASH,
+  GUN_GLIMMER,
+  GUN_LIGHT,
   DUST_PUFFS,
   STEEL_SPARKS,
   RICOCHET_SPARKS,
@@ -113,8 +123,9 @@ export const createTracer = (): Tracer => {
   return {
     rockets,
     flak,
-    flash(a, own, k = 0, gold = false) {
-      glows = [...glows, { p: a, age: 0, own, hot: k, gold }].slice(-MAX);
+    guns: new Map(),
+    flash(a, own, k = 0, gold = false, green = false) {
+      glows = [...glows, { p: a, age: 0, own, hot: k, gold, green }].slice(-MAX);
     },
     charging(list) {
       hot = list;
@@ -394,8 +405,8 @@ export const createTracer = (): Tracer => {
                       : point(
                           g.p,
                           6,
-                          1.3 * (1 - g.age / FLASH),
-                          g.gold ? [1.6, 1.2, 0.2] : [0.25, 0.55, 1.6],
+                          1.3 * (g.green ? GUN_GLIMMER : 1) * (1 - g.age / FLASH),
+                          g.green ? GUN_LIGHT : g.gold ? [1.6, 1.2, 0.2] : [0.25, 0.55, 1.6],
                         ),
           ),
         // The ninja's projectiles are steel and wood, his smoke bomb has no fire: they cast no light.
@@ -410,18 +421,21 @@ export const createTracer = (): Tracer => {
                 ? point(o.p, 5, 1.4, [1.4, 0.7, 0.25])
                 : o.power === FLAK_SHARD || o.power === FLAK_PELLET
                   ? point(o.p, 2.5, 0.8, [1.5, 0.6, 0.2])
-                  : (o.power ?? 1) > 1
-                    ? point(o.p, o.power === NADE ? 3 : 6, o.bomb ? 0.5 : 1.5, [1.4, 0.55, 0.15])
-                    : point(
-                        o.p,
-                        4,
-                        1,
-                        o.power === 0
-                          ? [1.4, 0.15, 0.1]
-                          : o.gold
-                            ? [1.4, 1.05, 0.15]
-                            : [0.25, 0.5, 1.4],
-                      ),
+                  : o.power === LASER
+                    ? // A vehicle's or a bunker gun's bolt: green as its streak, not a charged ball's orange.
+                      point(o.p, 5, 0.25, GUN_LIGHT)
+                    : (o.power ?? 1) > 1
+                      ? point(o.p, o.power === NADE ? 3 : 6, o.bomb ? 0.5 : 1.5, [1.4, 0.55, 0.15])
+                      : point(
+                          o.p,
+                          4,
+                          1,
+                          o.power === 0
+                            ? [1.4, 0.15, 0.1]
+                            : o.gold
+                              ? [1.4, 1.05, 0.15]
+                              : [0.25, 0.5, 1.4],
+                        ),
           ),
         ...hot.slice(0, 2).map(({ p, k }) => point(p, 2 + 3 * k, 0.4 + 1.2 * k, [1.4, 0.55, 0.15])),
         ...rays

@@ -49,6 +49,8 @@ export interface Stance {
   blades?: readonly [number, number];
   /** Whether his guns ride on him, both his hands free of them (the Hunter's). */
   free?: boolean;
+  /** How much lower he crouches behind a bunker's gun and further back from it (gait/gun.ts), metres. */
+  gun?: readonly [number, number];
   /** His own clock over the idles' common one (PACE): 1 if none. */
   pace?: number;
 }
@@ -152,6 +154,8 @@ export const HUNTER: Stance = {
   ],
   blades: [0.14, 0.1],
   free: true,
+  // A fifth taller than the others, behind the same gun.
+  gun: [0.06, 0],
   // Much slower (the user, 2026-12-22): a heavy body that takes its time.
   pace: 0.4,
 };

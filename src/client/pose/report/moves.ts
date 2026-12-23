@@ -1,6 +1,6 @@
 // The moves pose-report plays: where each starts in the yard (yard.ts), how fast, and the keys
 // held each tick. The physics then does the move as in a match; the report reads its frames.
-import { RUN_SPEED } from '../../../shared/constants/core';
+import { RUN_SPEED, TICK_HZ } from '../../../shared/constants/core';
 import { SPRINT_SPEED } from '../../../shared/constants/movement';
 import { HEAT_MAX } from '../../../shared/constants/guns';
 import { BLOW, PUNCHES } from '../../../shared/constants/health';
@@ -9,7 +9,9 @@ import { KITS, ROLE } from '../../../shared/kit';
 import { stumble } from '../../../shared/physics';
 import { KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
-import type { BargeLane } from '../../../shared/assault/types';
+import { GUN_UP } from '../../../shared/assault/data';
+import type { BargeLane, Seat } from '../../../shared/assault/types';
+import { clamp, ease } from '../../gait/maths';
 import { yard } from './yard';
 
 const { FORWARD, BACK, RIGHT, JUMP, SPRINT, CROUCH } = KEY;
@@ -34,6 +36,11 @@ export interface Move {
    * carry()), in place of the physics: the yard is given that lane (run.ts).
    */
   lane?: BargeLane;
+  /**
+   * The landing's laser gun he mans, in place of the physics (shared/assault/gun.ts man()): its
+   * seat, and where he aims at `t` seconds, radians off the seat's yaw and of pitch.
+   */
+  gunner?: { seat: Seat; aim: (t: number) => [yaw: number, pitch: number] };
   /** The Dictator's fight's phase he plays it in (shared/boss/data.ts PHASE): the throne's seats him. */
   boss?: number;
 }
@@ -53,6 +60,36 @@ const bumped =
   };
 
 const hold = (keys: number) => (): number => keys;
+
+/** Seconds the gunner's burst starts and ends at. */
+export const BURST = [1, 5];
+/**
+ * A gunner's aim: held low ahead, then swept to one end of the arc, over to the other and fully down, and back
+ * up, by a hand that never goes twice at one speed. Keys of [seconds, yaw, pitch], degrees, eased between.
+ */
+const SWEEP = [
+  [0, 0, -12],
+  [1.3, 1, -13],
+  [1.7, 9, -22],
+  [2, 7, -11],
+  [2.6, 41, -29],
+  [2.9, 37, -12],
+  [3.5, -12, -30],
+  [3.8, -8, -17],
+  [4.2, 14, -9],
+  [5.1, -43, -43],
+  [5.5, -36, -45],
+  [5.8, -40, -36],
+  [6.5, -4, 4],
+  [6.8, -9, 1],
+  [7.5, 6, 16],
+];
+export const sweep = (t: number): [yaw: number, pitch: number] => {
+  const i = Math.max(1, SWEEP.findIndex(k => k[0] > t) + 1 || SWEEP.length) - 1;
+  const [a, b] = [SWEEP[Math.max(0, i - 1)], SWEEP[i]];
+  const k = ease(clamp((t - a[0]) / (b[0] - a[0] || 1)));
+  return [1, 2].map(j => ((a[j] + (b[j] - a[j]) * k) * Math.PI) / 180) as [number, number];
+};
 
 /** Ticks between his shots, irregular as a man's trigger finger (from tick 1, round again). */
 const TRIGGER = [14, 19, 11, 17, 23, 13, 16];
@@ -95,6 +132,15 @@ const XENO_KIT = KITS[ROLE.XENO];
 
 /** Every move, by the name the command line takes. */
 export const MOVES: Record<string, Move> = {
+  // At a bunker's laser gun: braced, a burst swept over the arc, then let go (gait/gun.ts).
+  gunner: {
+    secs: 7.5,
+    at: [0, 0, 40],
+    yaw: NORTH,
+    speed: 0,
+    keys: k => (k / TICK_HZ >= BURST[0] && k / TICK_HZ < BURST[1] ? KEY.FIRE : 0),
+    gunner: { seat: [0, GUN_UP, 39.3, NORTH], aim: sweep },
+  },
   // The Dictator on his throne (dictator/laugh.ts): one loop of his laugh.
   throne: { secs: 9.2, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0), boss: 1 },
   idle: { secs: 4, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
@@ -262,6 +308,8 @@ export const MOVES: Record<string, Move> = {
 
 /** Moves only some roles have: the claws are the xeno's alone. */
 export const ONLY: Record<string, string[]> = {
+  // A xeno mans no gun (the user, 2026-12-22).
+  gunner: ['marine', 'ninja', 'astronaut', 'hunter'],
   clawcharge: ['xeno'],
   clawhalf: ['xeno'],
   clawrun: ['xeno'],

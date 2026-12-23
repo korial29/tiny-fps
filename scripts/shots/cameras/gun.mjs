@@ -8,6 +8,24 @@ const free = (eye, at, fov, gun) => ({ eye, at, fov, gun });
 const manned = (aim, heat = 0) => ({ k: 0, aim, heat, man: true });
 const nested = (k, aim) => ({ k, aim, heat: 0, man: true });
 
+// A burst (the user, 2026-12-23: his posture as he fires): held, fired, swept over the arc, let go.
+const BURST = {
+  aim: [
+    [0.3, 0, -8],
+    [1.6, 1, -10],
+    [2.2, 30, -18],
+    [2.6, 26, -16],
+    [3.6, -38, -30],
+    [3.9, -34, -28],
+    [4.9, 3, -8],
+  ],
+  burst: [0.6, 3.9],
+};
+const firing = k => ({ k, man: true, play: BURST });
+/** The bunker's gunner whole, from his left and a little behind. */
+const whole = [[102.6, 31.7, 39.2], [101.5, 30.9, 36.1], 52];
+const braced = (role, aim = [0, -10]) => ({ ...free(...whole, manned(aim)), as: { role } });
+
 export default {
   kind: 'map',
   page: { map: 'landfall', mode: 'assault', role: 'marine' },
@@ -37,6 +55,48 @@ export default {
     nestside: free([103.9, 30.6, 66.4], [103.8, 30, 69.6], 55, nested(3, [0, -20])),
     nestfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: nested(3, [0, -38]) },
     nest2: free([106.8, 31.6, 19.2], [103.6, 30, 23], 65, nested(2, [15, -15])),
+    // The view to aim (the user, 2026-12-23): his own eyes at the top of the arc, and at its low right
+    // corner; the shield's two cheeks from before the middle nest, and from behind his shoulder there.
+    // The same view at rest and zoomed (GUN_FOV, 70 to 35 degrees), as the match has it.
+    aimfp: { fp: { pitch: 0, fov: 70, sway: false }, gun: manned([0, -14]) },
+    zoomfp: { fp: { pitch: 0, fov: 35, sway: false }, gun: manned([0, -14]) },
+    // The muzzles reddening (gun/redden.ts): his own eyes at half heat and overheated; from outside.
+    warmfp: { fp: { pitch: 0, fov: 70, sway: false }, gun: manned([0, -14], 0.55) },
+    hotfp: { fp: { pitch: 0, fov: 70, sway: false }, gun: manned([0, -14], 1) },
+    nesthot: free([100.6, 32.3, 68.3], [102.9, 30.6, 69.6], 28, {
+      ...nested(3, [0, -20]),
+      heat: 1,
+    }),
+    upfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([0, 25]) },
+    cornerfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([-50, -45]) },
+    nestfront: free([100.6, 32.3, 68.3], [102.9, 30.6, 69.6], 28, nested(3, [0, -20])),
+    nestback: free([104.9, 32.2, 68.2], [102.9, 30.5, 69.9], 45, nested(3, [0, -20])),
+    // His whole body as he fires (2026-12-23): in the bunker from his left, close, and in the nest from behind.
+    burst: free(...whole, firing(0)),
+    burstfront: free([99.2, 31.9, 38.2], [101.4, 31, 36], 45, firing(0)),
+    burstnest: free([106.6, 32.6, 67.4], [103.3, 30.5, 69.7], 42, firing(3)),
+    // His own eyes as he fires straight ahead (assault/shake.ts): the kick, the barrels in turn.
+    firefp: {
+      fp: { pitch: 0, fov: 70, sway: false },
+      gun: {
+        k: 0,
+        man: true,
+        play: {
+          aim: [
+            [0, 0, -10],
+            [9, 0, -10],
+          ],
+          burst: [0.2, 1.4],
+        },
+      },
+    },
+    // Each class braced there; and aiming up, and fully down.
+    bracemarine: braced('marine'),
+    bracehunter: braced('hunter'),
+    braceninja: braced('ninja'),
+    braceastro: braced('astronaut'),
+    braceup: braced('marine', [-30, 25]),
+    bracedown: braced('marine', [30, -45]),
   },
   defaults: ['gunfp', 'gunfpturn', 'gunslit', 'gunback', 'gunside', 'gunclose'],
 };

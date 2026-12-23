@@ -238,6 +238,8 @@ export interface Controls {
   /** What he comes in with in hand when it is no blade: the gun, the rifle for the landing's marine (play/net.ts). */
   first: number;
   canScope: boolean;
+  /** On a bunker's gun (the client sets it): the right button or G held zooms, whatever the weapon he came with. */
+  mounted: boolean;
   scoped: boolean;
   /**
    * The KEY bits of the next step, read once per step. Same as `keys`, plus BLADE while the katana
@@ -286,9 +288,11 @@ export const createInput = (
     alt.size > 0 && !c.pilot && c.weapon === WEAPON.ROCKET && have[WEAPON.ROCKET];
   /**
    * Whether the Hunter's harpoon or the ninja's yumi (the user, 2026-12-01), both in the gun's
-   * slot of their own arsenal, is in hand and its zoom can come up.
+   * slot of their own arsenal, is in hand and its zoom can come up; or he is on a bunker's gun
+   * (the user, 2026-12-23).
    */
-  const scopeReady = () => c.canScope && c.own && !c.pilot && c.weapon === WEAPON.GUN;
+  const scopeReady = () =>
+    c.mounted || (c.canScope && c.own && !c.pilot && c.weapon === WEAPON.GUN);
   /** The left button's clicks, played one flip a step with the pistol in hand, the marine's or the Hunter's. */
   const clicks = createClicks();
   const pistol = () =>
@@ -318,6 +322,7 @@ export const createInput = (
     own: false,
     first: WEAPON.GUN,
     canScope: false,
+    mounted: false,
     scoped: false,
     peek() {
       const fire = pistol() && clicks.next(!!(c.keys & KEY.FIRE)) ? KEY.FIRE : 0;
@@ -358,13 +363,14 @@ export const createInput = (
       if (
         !now ||
         now.down ||
-        now.wield ||
-        now.railed ||
-        now.rifled ||
-        now.flaked ||
-        now.rocketed ||
-        now.fists ||
-        now.sided ||
+        (!c.mounted &&
+          (now.wield ||
+            now.railed ||
+            now.rifled ||
+            now.flaked ||
+            now.rocketed ||
+            now.fists ||
+            now.sided)) ||
         !scopeReady()
       ) {
         c.scoped = false;
@@ -379,7 +385,7 @@ export const createInput = (
   });
   on(document, 'mousemove', (e: MouseEvent) => {
     if (c.locked()) {
-      const sensitivity = c.scoped ? SENS / 3 : SENS;
+      const sensitivity = c.scoped ? SENS / (c.mounted ? 2 : 3) : SENS;
       c.yaw = (((c.yaw - e.movementX * sensitivity) % TAU) + TAU) % TAU;
       c.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, c.pitch - e.movementY * sensitivity));
     }

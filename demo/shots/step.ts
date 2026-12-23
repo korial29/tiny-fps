@@ -105,6 +105,12 @@ export const step = (cam: Cam & Fly) => {
       [eye, look, pitch] = guns!.eye(manned);
     }
     fov = cam.fp.fov;
+    // The gun's kick as he fires, as play/frame/camera.ts adds it.
+    const jolt = manned && guns!.kick(manned, st.me.id);
+    if (jolt) {
+      eye = [eye[0] + Math.cos(look) * jolt.x, eye[1] + jolt.y, eye[2] - Math.sin(look) * jolt.x];
+      [roll, fov] = [jolt.roll, fov + jolt.fov];
+    }
     // The hands' inertia as a match draws it (Effects.hand), unless turned off for a still reference.
     if (cam.fp.sway !== false) {
       st.sway.update(st.dt, look, pitch);
@@ -219,6 +225,12 @@ export const step = (cam: Cam & Fly) => {
   }
   // The overhead view's cut-away round the fighters (Fly.cut): none on a camera without one.
   cutFor(squad, 'at' in cam ? cam.at : eye, cam.cut);
+  // A bunker gun's burst (Fly.gun.play): its flashes and bolts.
+  const burst = cam.gun?.play && guns && st.me ? cam.gun : undefined;
+  if (burst) {
+    guns!.kick(burst, st.me!.id);
+    guns!.fire(st.tracer, burst, st.me!);
+  }
   rd.frame(
     eye,
     look,
@@ -232,11 +244,11 @@ export const step = (cam: Cam & Fly) => {
     ],
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
-    cfg.zap ? st.tracer.lights() : [],
+    cfg.zap || burst ? st.tracer.lights() : [],
     first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     cam.landing === undefined ? undefined : { bases: [], flags: [], landing: landingOf(cam) },
-    cam.fly && st.me ? (flying(cam.fly) as never) : cfg.zap ? st.tracer : sparks,
+    cam.fly && st.me ? (flying(cam.fly) as never) : cfg.zap || burst ? st.tracer : sparks,
     cfg.park ? park(world) : undefined,
     undefined,
     cam.gun && guns

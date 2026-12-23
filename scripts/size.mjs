@@ -228,7 +228,10 @@ const LAZY = {
   // The landing's laser machine gun (client/assault/gunpost.ts; 6,349 B measured locally; raised +4,096 B, over 3 KB, the user's delegation for the landing project to the main session, 2026-12-19/20).
   // 6,912 B: the nests' guns on their tripod (6,606 B measured locally over 6,344 B before, room left
   // for CI's 300 B; raised under 3 KB, the user's rule of 2026-12-10, 2026-12-22).
-  gunpost: 6_912,
+  // 8,448 B: the guns' aim and feel (ring sight and cheeks, round barrels, reddening muzzles, reticle,
+  // muzzle flash, kick; +1,425 B over master's 6,644 B (6308d577), 8,069 B measured locally, room left for
+  // CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-23).
+  gunpost: 8_448,
   // The landing's shell fire (client/assault/shells/; 2,605 B measured; raised under 3 KB, 2026-12-20).
   // 3,328 B: several shells at once, the oldest crater shrinking away (2,948 B measured locally over 2,663 B before, room left
   // for CI's 300 B; raised under 3 KB, the user's rule of 2026-12-10, 2026-12-22).
@@ -525,7 +528,7 @@ const LAZY = {
   // 183,808 B: +512 B for the Hunter's reworked body and bare head (+172 B over master's 183,140 B (d7fdf3f8),
   // 183,312 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of
   // 2026-12-10, 2026-12-23); before 183,296 B.
-  weapons: 184_576, // 184,576 B: the chunks the weapons share with the classes, grown by the Hunter's living idle on his bare head (+708 B over master's 183,439 B (9cacc99b), 184,147 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-23).
+  weapons: 186_624, // 186,624 B: the bunkers' guns' zoom, braced gunner, recoil and bolts from the barrel (+2,114 B over master's 184,147 B (6308d577), 186,261 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-23). Before: 184,576 B: the chunks the weapons share with the classes, grown by the Hunter's living idle on his bare head (+708 B over master's 183,439 B (9cacc99b), 184,147 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-23).
   // Survival's crawlers and zombies (survival/survival.ts, loaded by survival/kit.ts for that game
   // alone; the user, 2026-12-13: their own chunk, of about 13 KB). 14,336 B: 13,864 B as first built,
   // room left for CI's 300 B.

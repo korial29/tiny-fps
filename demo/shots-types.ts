@@ -69,9 +69,16 @@ export type Fly = {
   /**
    * The gun of the landing's bunker `k` (demo/shots-gun.ts): turned `aim` degrees off its seat (yaw
    * to the left, pitch up), `heat` (0 to 1) of the way to overheating; manned by the page's runner
-   * when `man`, his own eyes on it for an `fp` camera.
+   * when `man`, his own eyes on it for an `fp` camera. `play`: over the seconds since the reset, the
+   * aim through its keys [seconds, yaw, pitch], eased between, and the heat of its burst [from, to].
    */
-  gun?: { k: number; aim?: [number, number]; heat?: number; man?: boolean };
+  gun?: {
+    k: number;
+    aim?: [number, number];
+    heat?: number;
+    man?: boolean;
+    play?: { aim: [number, number, number][]; burst: [number, number] };
+  };
   /** The overhead view's cut-away round the page's fighters (Config.squad), this radius in metres (render/cut/): none when absent. */
   cut?: number;
 };

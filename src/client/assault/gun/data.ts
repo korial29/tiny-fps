@@ -70,8 +70,9 @@ export const RECEIVER = {
   back: 0.12,
   front: -0.26,
   half: 0.1,
-  high: 0.075,
-  y: 0.02,
+  // Slim and low, under the eye's view (the user, 2026-12-23): 0.075 and 0.02 before.
+  high: 0.065,
+  y: 0,
   e: 0.32,
   crown: 0.02,
 };
@@ -82,6 +83,11 @@ export const BARRELS: Vec3[] = [
   [0.052, 0, 0],
 ];
 export const BARREL_R = 0.02;
+/**
+ * Sides round a barrel, its jacket, vents and crown alike, by level of detail: round to the gunner's eye
+ * 0.2 m over them (the user, 2026-12-23: "more circular, add polygons").
+ */
+export const BARREL_SIDES = [10, 16, 24];
 export const MUZZLE = 1.1;
 /**
  * The cooling jacket over each barrel: its fins from `from` to `to` (ahead of the pivot, along -z),
@@ -98,6 +104,12 @@ export const CROWN: [number, number][] = [
   [0.024, 0.32],
   [0, 0.32],
 ];
+/**
+ * The crowns redden with the heat (the user, 2026-12-23: "the end of the barrel that reddens"): from METAL
+ * through `dull` at half heat to `full`, over 1 to read as glowing in the casemate's shade; the crown's
+ * back takes `back` of what its mouth does.
+ */
+export const REDDEN = { dull: [0.75, 0.07, 0.03], full: [3.2, 0.5, 0.12], back: 0.35 };
 /** The emitter's lens at each muzzle (a disc) and the ring round it, glowing. */
 export const EMITTER = { r: 0.02, ring: [0.028, 0.006] as [number, number] };
 /** The bands that tie the two barrels: where along -z, how wide. */
@@ -105,35 +117,39 @@ export const BANDS = [0.3, 0.8];
 export const BAND_W = 0.022;
 
 /**
- * The shield: a plate curved round an upright axis `centre` behind the pivot (radius `r`), spread
- * `spread` radians either side, `thick`; from `low` to `top`, a sight slot from `slot[0]` to
- * `slot[1]` over the pivot, `slotHalf` radians either side. Its edges are bevelled.
+ * The shield: two cheeks either side of an open middle, the barrels between them (the user,
+ * 2026-12-23: from the gun one sees the barrels' ends and a plate at each edge of the screen; a plate
+ * with a sight slot and a ring sight before). Both curve round one upright axis `centre` behind the
+ * pivot (radius `r`), from `inner` to `outer` radians off the barrels, `thick`, from `low` to `top`;
+ * the outer corners cut by `cut` metres (over, under). Bevelled edges.
  */
 export const SHIELD = {
   centre: 0.32,
-  r: 0.62,
-  spread: 0.5,
+  r: 0.7,
+  inner: 0.325,
+  outer: 0.85,
   thick: 0.014,
-  low: -0.15,
-  top: 0.225,
-  slot: [0.06, 0.175] as [number, number],
-  slotHalf: 0.25,
+  low: -0.24,
+  top: 0.3,
+  cut: [0.1, 0.12],
   bevel: 0.012,
 };
-/** The arms that carry the shield off the cradle's sides. */
+/**
+ * Each cheek's fittings: the rolled rim down its inner edge (`rim` round), the two ribs across its back
+ * (their heights, half as high as `rib`) and their bolts through the front, `bolt` radians in from the edges.
+ */
+export const CHEEK = { rim: 0.011, ribs: [-0.12, 0.17], rib: 0.014, bolt: 0.09 };
+/** The right cheek's arms off the cradle's side, under the eye's view; the left's mirrored. */
 export const SHIELD_ARMS: [Vec3, Vec3][] = [
   [
-    [-0.1, 0.0, -0.18],
-    [-0.2, -0.02, -0.29],
+    [0.09, 0.0, -0.2],
+    [0.25, -0.12, -0.325],
   ],
   [
-    [0.1, 0.0, -0.18],
-    [0.2, -0.02, -0.29],
+    [0.09, -0.02, -0.1],
+    [0.36, -0.12, -0.265],
   ],
 ];
-
-/** The ring sight over the receiver, on its post: its middle, its radius and its wire. */
-export const SIGHT = { at: [0, 0.11, -0.2] as Vec3, r: 0.024, wire: 0.004 };
 
 /**
  * The spade grips at the back: each from the receiver's back out to its handle, the handle upright
@@ -150,10 +166,12 @@ export const HANDS: Vec3[] = [
 ];
 
 /**
- * The own gunner's eye as drawn, in the gun's frame: leaned in behind the sight slot, the cradle's
- * turn carrying it (the camera alone: the shots and the simulation keep the eye where it is).
+ * The own gunner's eye as drawn, in the gun's frame: over the receiver's front, between the cheeks,
+ * the grips and the receiver behind and under it, the muzzles 11° under the crosshair (the user,
+ * 2026-12-23: a clear view to aim; [0, 0.11, 0.7], behind a slot, before). The cradle's turn carries it (the
+ * camera alone: the shots and the simulation keep the eye where it is).
  */
-export const EYE_IN: Vec3 = [0, 0.11, 0.7];
+export const EYE_IN: Vec3 = [0, 0.2, -0.1];
 
 /** How bright the vents and emitters glow cold, and how much more at full heat (GunHeat.heat / GUN_HEAT). */
 export const VENT_COLD = 0.05;

@@ -648,6 +648,26 @@ describe('createInput', () => {
       expect(ctl.take()).toBe(0);
     });
 
+    it('zooms a bunker’s gun with the right button or G, whatever weapon he came with', () => {
+      make();
+      lock(true);
+      const rifle = { down: 0, rifled: true, rifle: 30, ammo: -1 } as PlayerState;
+      Object.assign(ctl, { mounted: true, weapon: WEAPON.RIFLE });
+      button('mousedown', 2);
+      ctl.track(rifle, rifle);
+      expect(ctl.scoped).toBe(true);
+      // No grenade goes with it.
+      expect(ctl.take() & KEY.SPECIAL).toBe(0);
+      button('mouseup', 2);
+      expect(ctl.scoped).toBe(false);
+      key('keydown', 'KeyG');
+      expect(ctl.scoped).toBe(true);
+      // Off the gun, the rifle has no zoom.
+      ctl.mounted = false;
+      ctl.track(rifle, rifle);
+      expect(ctl.scoped).toBe(false);
+    });
+
     it('scopes the ninja’s yumi the same way, and G sends no special', () => {
       make();
       lock(true);

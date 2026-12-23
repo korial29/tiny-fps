@@ -49,6 +49,7 @@ import {
   RED,
   YELLOW,
   GREEN,
+  GUN_FLASH,
   HOT,
   tint,
   RAY,
@@ -330,7 +331,7 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
       ),
     );
   }
-  for (const { p, age, splash, fine, hot: h = 0, gold } of glows.filter(
+  for (const { p, age, splash, fine, hot: h = 0, gold, green } of glows.filter(
     g => !g.boom && !g.tesla && !g.impact && !g.flare,
   )) {
     // A flash shrinks; a splash swells a little as it fades. A charged one is orange and bigger,
@@ -342,8 +343,10 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
         p,
         fine
           ? r * SPLASH_WIDE[+(h < 0)] * (1.6 - 0.6 * k)
-          : (splash ? r * (3 - 2 * k) : r * 0.7 * k) * (1 + Math.abs(h)),
-        (h < 0 ? RED[i] : tint(gold ? YELLOW[i] : rgb, i, h)).map(c => c * (0.4 + 0.6 * k)),
+          : (splash ? r * (3 - 2 * k) : r * 0.7 * k) * (green ? GUN_FLASH : 1 + Math.abs(h)),
+        (green ? GREEN[i] : h < 0 ? RED[i] : tint(gold ? YELLOW[i] : rgb, i, h)).map(
+          c => c * (0.4 + 0.6 * k),
+        ),
         eye,
         lift,
       ),

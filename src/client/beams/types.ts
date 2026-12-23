@@ -61,6 +61,8 @@ export interface Glow {
   hot?: number;
   /** The Hunter's pistol's: yellow (YELLOW), not cyan. */
   gold?: boolean;
+  /** A bunker's gun's: green (GREEN), GUN_FLASH times as big. */
+  green?: boolean;
   /** A grenade's fireball: it lasts BOOM. Its puffs: where each sits, in radii from the centre. */
   boom?: boolean;
   puffs?: Vec3[];
@@ -92,9 +94,11 @@ export interface Tracer {
   flak: FlakFx;
   /**
    * A shot's flash at the muzzle `a`; `own` for the player's, which stays on its muzzle; `hot` how
-   * charged it was, 0 to 1; `gold` the Hunter's pistol's, yellow.
+   * charged it was, 0 to 1; `gold` the Hunter's pistol's, yellow; `green` a bunker gun's, bigger.
    */
-  flash(a: Vec3, own?: boolean, hot?: number, gold?: boolean): void;
+  flash(a: Vec3, own?: boolean, hot?: number, gold?: boolean, green?: boolean): void;
+  /** Where the bolts of each gunner on a bunker's gun leave from this frame, by his id (assault/muzzle.ts). */
+  guns: Map<number, Vec3>;
   /** The muzzles charging this frame and how far, 0 to 1: an orange light swelling at each. */
   charging(list: { p: Vec3; k: number }[]): void;
   /** The rail guns' bolts this frame, each from its muzzle `a` to where it ends `b`: jagged, with a branch, sparks at the end; `k` how strong on the enemy it holds, 0 to 1: thicker, brighter, more sparks. */

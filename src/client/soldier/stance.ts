@@ -13,6 +13,7 @@ import { FEAST } from '../xeno/feast/constants';
 import { footing } from '../ragdoll/footing';
 import { posed } from '../ragdoll/create';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';
+import { manning } from './gunner';
 import { shafted } from './harpoon';
 import {
   BROUGHT,
@@ -116,7 +117,9 @@ export const stance = (r: Runner) => {
       at: [pose.at[0], pose.at[1] - sink, pose.at[2]],
     };
   }
-  if (r.look?.role === ROLE.HUNTER && !busy && !p.wield) {
+  // At a bunker's gun both his hands are on its grips (gait/reach.ts), as the pose goes onto it.
+  const off = 1 - r.gait.mount;
+  if (r.look?.role === ROLE.HUNTER && !busy && !p.wield && off > 0.002) {
     // His arms hang loose as he stands, and the one with the disc in its hand carries it low on
     // the move (hunter/motion.ts). His claws' guard has its own life (brandish()), and his
     // harpoon is in both hands (shafted()).
@@ -125,8 +128,11 @@ export const stance = (r: Runner) => {
     const held = (hand === 3 && !p.clip && r.disc >= DISC_DRAW.grab) || (hand === 0 && !!p.sided);
     const [still, own] = r.ease ?? kit.hunter.settle([0, 0], p, Infinity);
     // Standing ready, his empty arms are the stance's, off his sides (ready/), not at ease.
-    const ease: [number, number] = [still * (held ? 1 : 1 - tightness(r)), own];
+    const ease: [number, number] = [still * (held ? 1 : 1 - tightness(r)) * off, own * off];
     pose = kit.hunter.supple(pose, ease, r.t, r.gait.phase, Math.hypot(p.vx, p.vz), held);
+  }
+  if (r.look?.role === ROLE.HUNTER && !busy && off < 0.998) {
+    pose = manning(pose, 1 - off);
   }
   // Gone limp: the ragdoll's pose, wherever the body has fallen to.
   const rag = p.down ? r.limp?.rag : undefined;

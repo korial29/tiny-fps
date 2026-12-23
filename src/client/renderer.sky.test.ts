@@ -350,6 +350,7 @@ describe('createRenderer', () => {
         electrify: vi.fn(),
         shocked: () => 0,
         held: () => 0,
+        guns: new Map(),
         charging: vi.fn(),
         crackle: vi.fn(),
         spit: vi.fn(),

@@ -168,7 +168,7 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
         }
         return;
       case 'garage':
-        t.buyVehicle(seat, m.kind);
+        t.buyVehicle(seat, m.kind, m.cancel);
         return;
       case 'possess':
         // His own body alone, and never into a hero who is not up (takeover.ts).

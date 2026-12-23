@@ -66,7 +66,9 @@ describe('the vehicles in a tactics frame', () => {
     expect(decodeTactics(new Uint8Array([...new Uint8Array(buf), 0]).buffer)).toBeNull();
     expect(bad(base, 0)).toBeNull();
     expect(bad(base, 7)).toBeNull();
+    // A loading told without its bytes, and a bit unknown.
     expect(bad(base, 1 | 32)).toBeNull();
+    expect(bad(base, 1 | 64)).toBeNull();
     expect(bad(base + 3, 6)).toBeNull();
   });
 
@@ -83,6 +85,20 @@ describe('the vehicles in a tactics frame', () => {
   });
 });
 
+describe('the jeep being loaded, in a tactics frame', () => {
+  it('comes back alone, or with vehicles and last chances', () => {
+    for (const paused of [false, true]) {
+      const loading = { kind: 0, share: 64 / 127, paused };
+      const alone = encodeTactics({ ...frame, loading });
+      expect(alone.byteLength).toBe(encodeTactics(frame).byteLength + 3);
+      expect(decodeTactics(alone)).toEqual({ ...decodeTactics(encodeTactics(frame)), loading });
+      expect(decodeTactics(alone.slice(0, -1))).toBeNull();
+      const more = { vehicles: [jeep, plane], chances: [{ team: 1 }], loading };
+      expect(decodeTactics(encodeTactics({ ...frame, ...more }))).toMatchObject(more);
+    }
+  });
+});
+
 describe('a commander’s vehicle messages', () => {
   it('are read with what each order needs', () => {
     const to = [1, 2, 3];
@@ -92,6 +108,7 @@ describe('a commander’s vehicle messages', () => {
       { t: 'vehicle', slots: [0], kind: 'attack', foe: BODIES - 1 },
       { t: 'vehicle', slots: [0], kind: 'retreat' },
       { t: 'garage', kind: 1 },
+      { t: 'garage', kind: 0, cancel: true },
       { t: 'ready', force: [0], vehicles: [0, 1] },
     ]) {
       expect(text(m)).toEqual(m);
@@ -112,6 +129,7 @@ describe('a commander’s vehicle messages', () => {
     { t: 'vehicle', slots: [0], kind: 'hold', foe: 1 },
     { t: 'garage', kind: -1 },
     { t: 'garage' },
+    { t: 'garage', kind: 0, cancel: 1 },
     { t: 'ready', force: [0], vehicles: [0, 0, 0] },
     { t: 'ready', force: [0], vehicles: 1 },
   ])('refuses %j', m => {

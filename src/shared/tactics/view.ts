@@ -98,14 +98,16 @@ const bare = (room: Room, t: Tactics, team: number): TacticsFrame => ({
   ),
 });
 
-/** Team `team`'s MSG_TACTICS frame as the match stands, its vehicles and the last chances come with it when there are any. */
+/** Team `team`'s MSG_TACTICS frame as the match stands, its vehicles the last chances come and its jeep being loaded with it when there are any. */
 export const frameOf = (room: Room, t: Tactics, team: number): TacticsFrame => {
   const vehicles = vehiclesOf(t, team);
   const chances = t.chances();
+  const loading = t.vehicleLoading(team);
   return {
     ...bare(room, t, team),
     ...(vehicles.length ? { vehicles } : {}),
     ...(chances.length ? { chances } : {}),
+    ...(loading ? { loading } : {}),
   };
 };
 

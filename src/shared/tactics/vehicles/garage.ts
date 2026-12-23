@@ -5,6 +5,8 @@ import { ashore, navOf } from '../../nav';
 import type { Vec3 } from '../../nav';
 import type { PlayerState } from '../../types';
 import { reserveOf } from '../force';
+import { createLoading } from '../loading';
+import type { Training } from '../loading';
 import { holds } from '../reinforce';
 import { nearest } from '../points';
 import type { Result } from '../result';
@@ -36,6 +38,16 @@ export const createGarage = (o: Deps) => {
         post: team => nearest(o.points(), room.world.def.teams[team].base),
       })
     : undefined;
+  /** The jeep a commander's page loads, as it does a squad: one a side, in one of its places. */
+  const loading =
+    fleet &&
+    createLoading({
+      bank: o.bank,
+      price: fleet.priceOf,
+      begin: j => fleet.keep(j.team, j.kind),
+      enlist: j => fleet.send(j.team, j.kind),
+      end: j => fleet.release(j.team, j.kind),
+    });
   const pilots =
     fleet && createPilots({ ...o, fleet, reserve: team => reserveOf(o.shops()[team].kinds) });
   /** The free squad each side's last chance brought back this match. */
@@ -58,7 +70,7 @@ export const createGarage = (o: Deps) => {
     room.fresh();
   }
   /** The fleet at human seat `seat`: the AI's takes no order. */
-  const at = (seat: number) => (o.seats()[seat]?.kind === 'human' ? fleet : undefined);
+  const human = (seat: number) => o.seats()[seat]?.kind === 'human';
 
   return {
     fleet,
@@ -66,11 +78,13 @@ export const createGarage = (o: Deps) => {
     /** A new match with each side's requisitioned jeeps, once the squads are made. */
     reset(kinds: Parameters<Fleet['reset']>[0]): void {
       fleet?.reset(kinds);
+      loading?.reset();
       chance?.reset();
       rallied = [];
     },
-    /** After each room tick, the points and the drops first: a last chance won, then the fleet. */
+    /** After each room tick, the points and the drops first: the loadings, a last chance won, then the fleet. */
     tick(): void {
+      loading?.step();
       chance?.tick();
       fleet?.tick();
     },
@@ -83,8 +97,11 @@ export const createGarage = (o: Deps) => {
     /** Whether body `id` flies a plane, and how far round it he lifts the fog (fog.ts Seen.over). */
     over: (id: number): { over?: number } =>
       fleet?.of(id)?.kind === PLANE ? { over: PLANE_FOG } : {},
-    /** The sides with a vehicle on the field or on its way (points.ts wipedOf()). */
-    living: (): readonly { team: number }[] => fleet?.living() ?? [],
+    /** The sides with a vehicle on the field, on its way or loading, not held (points.ts wipedOf()). */
+    living: (): readonly { team: number }[] => [
+      ...(fleet?.living() ?? []),
+      ...(loading?.running() ?? []),
+    ],
     /**
      * A squad sent after a vehicle (its driver the foe): to the ground under it while it is past
      * FAR_OFF, else it stands where it is and shoots.
@@ -108,9 +125,12 @@ export const createGarage = (o: Deps) => {
     },
     /** Seat `seat`'s order to its vehicle `slot`: whether it was given (fleet.order()). */
     order: (seat: number, slot: number, c: VehicleOrder): boolean =>
-      !!at(seat)?.order(seat, slot, c),
-    /** Seat `seat` buys a vehicle of `kind` from its bank: whether it was bought. */
-    buy: (seat: number, kind: number): boolean => !!at(seat)?.buy(seat, kind),
+      human(seat) && !!fleet?.order(seat, slot, c),
+    /** Seat `seat`'s click on a vehicle of `kind`, or its loading's `cancel` (loading.ts): whether it did anything. */
+    click: (seat: number, kind: number, cancel = false): boolean =>
+      human(seat) && !!(cancel ? loading?.cancel(seat, kind) : loading?.click(seat, kind)),
+    /** `team`'s jeep being loaded. */
+    loading: (team: number): Training | undefined => loading?.list(team)[0],
     /** Each side's vehicles over the match, for its account: jeeps bought, vehicles lost, their crews' kills. */
     account(): Result['vehicles'] {
       if (!fleet) {

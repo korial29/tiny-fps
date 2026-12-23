@@ -8,7 +8,7 @@ import { MSG_TACTICS } from '../../protocol/constants';
 import { vacant } from '../../rover/vacant';
 import { MODE, NOBODY } from '../../types';
 import type { Every } from '../../types';
-import { ALL, DROP_DELAY } from '../data';
+import { ALL, DROP_DELAY, TRAIN_TIME } from '../data';
 import { createMatch } from '../match';
 import { BODIES, CLEAR_WAIT, COMES_IN, JEEP, LAST, PLANE_FOG, SLOTS } from './data';
 import { indexOf, isCrew } from './fleet';
@@ -113,7 +113,6 @@ describe('a vehicle bought during the match', () => {
     const before = room.rovers.map(vacant);
     expect(t.buyVehicle(0, JEEP)).toBe(true);
     const jeep = of(0, 1);
-    expect([jeep.state, f.left(jeep)]).toEqual(['due', DROP_DELAY]);
     tick(DROP_DELAY * TICK_HZ - 5);
     expect(room.rovers.map(vacant)).toEqual(before);
     tick(10);
@@ -123,12 +122,14 @@ describe('a vehicle bought during the match', () => {
   });
 
   it('is refused past two a side, or past the bank', () => {
-    const { t, f, of } = start([JEEP], []);
+    const { t, f, of, tick } = start([JEEP], []);
     expect(t.buyVehicle(0, 5)).toBe(false);
     expect(t.buyVehicle(0, JEEP)).toBe(true);
     expect(f.priceOf(0, JEEP)).toBe(Infinity);
-    expect(t.buyVehicle(0, JEEP)).toBe(false);
+    // Loaded first, then on its way (loading.test.ts).
+    tick(TRAIN_TIME * TICK_HZ);
     expect(of(0, 1).state).toBe('due');
+    expect(t.buyVehicle(0, JEEP)).toBe(false);
     const poor = start();
     (poor.t.bank() as number[])[0] = 49;
     expect(poor.t.buyVehicle(0, JEEP)).toBe(false);

@@ -14,7 +14,7 @@ import { park } from '../../rover/park';
 import { vacant } from '../../rover/vacant';
 import { MODE, NOBODY } from '../../types';
 import type { PlayerState, Rover } from '../../types';
-import { ALL, DROP_DELAY } from '../data';
+import { ALL, DROP_DELAY, FLIGHT_TIME } from '../data';
 import type { Shop } from '../force';
 import {
   CLEAR_R,
@@ -91,6 +91,8 @@ export const createFleet = (o: {
     }),
   );
   let minds = new Map<Vehicle, Mind>();
+  /** The places kept for the vehicles being loaded (loading.ts). */
+  const kept = new Set<Vehicle>();
   /** Jeeps bought, and vehicles lost, by side, over the match. */
   const [bought, lost] = [
     [0, 0],
@@ -241,13 +243,13 @@ export const createFleet = (o: {
     });
   };
 
-  /** The place a new vehicle of `kind` takes: a lost one's, else a free one. */
+  /** The place a new vehicle of `kind` takes: a lost one's, else a free one, none kept for a loading. */
   const placeFor = (team: number, kind: number): Vehicle | undefined => {
-    const mine = vehicles.filter(v => v.team === team && v.kind === kind);
+    const mine = vehicles.filter(v => v.team === team && v.kind === kind && !kept.has(v));
     return mine.find(v => v.state === 'lost') ?? mine.find(v => v.state === 'none');
   };
 
-  /** What a vehicle of `kind` costs `team` now: Infinity for a plane, never for sale, and with two jeeps on the field or on their way. */
+  /** What a vehicle of `kind` costs `team` now: Infinity for a plane, never for sale, and with two jeeps on the field, on their way or loading. */
   const priceOf = (team: number, kind: number): number => {
     const v = placeFor(team, kind);
     return v ? vehicleCost(kind, o.shops()[team], v.state === 'lost', o.generator(team)) : Infinity;
@@ -262,6 +264,13 @@ export const createFleet = (o: {
     });
   };
 
+  /** The place kept for `team`'s loading of `kind`, given up. */
+  const release = (team: number, kind: number): Vehicle | undefined => {
+    const v = [...kept].find(q => q.team === team && q.kind === kind);
+    kept.delete(v!);
+    return v;
+  };
+
   return {
     /** Every crew's class, a marine's, before the roster goes out. */
     dress() {
@@ -274,6 +283,7 @@ export const createFleet = (o: {
     /** A new match with each side's requisitioned jeeps (their kinds, shop.ts validWith()), on their spots from the start. */
     reset(kinds: readonly (readonly number[])[]) {
       minds = new Map();
+      kept.clear();
       bought.fill(0);
       lost.fill(0);
       room.minds.clear();
@@ -340,7 +350,25 @@ export const createFleet = (o: {
       }
     },
     priceOf,
-    /** Buys `team` a vehicle of `kind` when its bank pays: it arrives DROP_DELAY seconds on. Whether it was bought. */
+    /** Keeps the place priceOf() priced, for the vehicle of `kind` `team` has paid and loads. */
+    keep(team: number, kind: number): void {
+      const v = placeFor(team, kind);
+      if (v) {
+        kept.add(v);
+      }
+    },
+    release,
+    /** `team`'s vehicle of `kind`, loaded, is on its way to the place kept for it. Whether it had one. */
+    send(team: number, kind: number): boolean {
+      const v = release(team, kind);
+      if (!v) {
+        return false;
+      }
+      enlist(v, o.ticks() + FLIGHT_TIME * TICK_HZ);
+      bought[team]++;
+      return true;
+    },
+    /** The AI's way: buys `team` a vehicle of `kind` when its bank pays: it arrives DROP_DELAY seconds on. Whether it was bought. */
     buy(team: number, kind: number): boolean {
       const v = placeFor(team, kind);
       const cost = priceOf(team, kind);

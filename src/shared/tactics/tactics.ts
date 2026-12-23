@@ -453,8 +453,10 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     fleet,
     /** Seat `seat`'s order to its vehicle `slot` (fleet.order()): refused to the AI's. */
     vehicleOrder: garage.order,
-    /** Buys seat `seat` a vehicle of `kind` from its bank: whether it was bought. Its price: fleet.priceOf(). */
-    buyVehicle: garage.buy,
+    /** Seat `seat`'s click on a vehicle of `kind`, or its loading's cancel, as recruit(). Its price: fleet.priceOf(). */
+    buyVehicle: garage.click,
+    /** `team`'s jeep being loaded. */
+    vehicleLoading: (team = side) => garage.loading(team),
     /** Each side's vehicles requisitioned (kinds), by team. */
     garages: () => garages,
     /** The sides' last chances come this match, plane and squad, whatever the fog (vehicles/chance.ts). */

@@ -41,9 +41,11 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
   // Loading: the portraits in a frame, the world in the next, each frame a step of the bar. The
   // first ones build the armour, seconds of it; the bar goes on on the compositor meanwhile.
   if (me && rd && s.step == 1 && s.colors.has(s.you.id)) {
-    // The radio's faces, never drawn in a frame of the match.
-    s.parts.radio.warm(me, others, s.roster, s.colors, rd);
-    progress((s.step = 2));
+    // The radio's faces, never drawn in a frame of the match: one a frame, each read back once
+    // the GPU has drawn it.
+    if (s.parts.radio.step(me, others, s.roster, s.colors, rd)) {
+      progress((s.step = 2));
+    }
     return true;
   }
   if (me && rd) {

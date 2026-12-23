@@ -11,6 +11,13 @@ import type { Renderer } from '../render';
 import { createRadio } from './radio';
 import type { RadioDeps } from './radio';
 
+/** Whether the GPU has drawn the fenced faces (render/portrait.ts settled()), as a test sets it. */
+const gpu = vi.hoisted(() => ({ done: true }));
+vi.mock('../render/portrait', async load => ({
+  ...(await load<typeof import('../render/portrait')>()),
+  settled: () => gpu.done,
+}));
+
 const world = build(ROOFTOPS);
 const at = (id: number): PlayerState => spawn(id, world, id);
 const info = (id: number, body = 0): PlayerInfo => ({
@@ -54,6 +61,30 @@ describe('the radio', () => {
     frame([at(2), at(3)]);
     expect(portrait).not.toHaveBeenCalled();
     expect(comm).toHaveBeenCalledExactlyOnceWith('p3', 0, 1.5, face);
+  });
+
+  it('draws one face a loading frame, and reads each back only once the GPU has drawn it', () => {
+    const { lines, portrait, comm, rd, radio, roster, colors, frame } = rig();
+    const step = () => radio.step(at(1), [at(2)], roster, colors, rd);
+    gpu.done = false;
+    try {
+      expect(step()).toBe(false);
+      expect(portrait).toHaveBeenCalledTimes(1);
+      // The GPU still at it: the next frame waits, draws nothing more.
+      expect(step()).toBe(false);
+      expect(portrait).toHaveBeenCalledTimes(1);
+      gpu.done = true;
+      // Read, then the next face drawn; read in its turn, all are in.
+      expect(step()).toBe(false);
+      expect(portrait).toHaveBeenCalledTimes(2);
+      expect(step()).toBe(true);
+      expect(portrait).toHaveBeenCalledTimes(2);
+    } finally {
+      gpu.done = true;
+    }
+    lines.push({ by: 3, s: 1 });
+    frame([at(2), at(3)]);
+    expect(comm).toHaveBeenCalledExactlyOnceWith('p3', 0, 1, portrait.mock.calls[1][0]);
   });
 
   it('frames each class on its own: the Hunter by his own model, the xeno from further off', () => {

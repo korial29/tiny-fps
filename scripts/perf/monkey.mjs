@@ -16,6 +16,7 @@ import {
   worst,
 } from './monkey-report.mjs';
 import { ARENA_MODES } from './args.mjs';
+import { isRts, rtsUrl } from './monkey-rts.mjs';
 import { CHROME_ARGS } from './run.mjs';
 
 /**
@@ -31,9 +32,11 @@ export const monkeyArgs = uncapped =>
 const MAX_SHOTS = 40;
 const SHOT_GAP_MS = 1000;
 
-/** The page of a play: its map in the mode `game`, the render, the seed of its inputs. */
+/** The page of a play: its map in the mode `game`, the render, the seed of its inputs (tactics: the RTS page, monkey-rts.mjs). */
 export const pageUrl = ({ url, map, game, defend, pixel, art, seed, uncapped, aa }) =>
-  `${url}/perf.html?map=${map}&bots=9&mode=${game}&pixel=${pixel ? 1 : 0}&art=${art}&seed=${seed}&pacing=${uncapped ? 0 : 1}&aa=${aa}${defend ? '&defend=1' : ''}`;
+  isRts(game)
+    ? rtsUrl({ url, map, pixel, art, seed, uncapped })
+    : `${url}/perf.html?map=${map}&bots=9&mode=${game}&pixel=${pixel ? 1 : 0}&art=${art}&seed=${seed}&pacing=${uncapped ? 0 : 1}&aa=${aa}${defend ? '&defend=1' : ''}`;
 
 /**
  * One play of `seed` on `map` for `secs` game seconds, recording from `from` to `to`: resolves the

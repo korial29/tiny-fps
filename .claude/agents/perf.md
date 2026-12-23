@@ -44,6 +44,40 @@ and your report says so.
   2026-12-23): test the feature itself, on its branch alone.
 - No drop repeats: stop and say so. No other measure to make sure.
 
+## Every game type (the user, 2026-12-23)
+
+Test the game type the brief names, in the view players play it in. The
+modes are `MODES` in `src/shared/mode.ts`; `--game <mode>` sets the room's
+rules (a map plays `defaultModeOn()` when none is given).
+
+| Game type | How it is played | Monkey command |
+|---|---|---|
+| Capture the flag | FPS, every map; the default except on Landfall | `--monkey --maps <map>` |
+| Survival | FPS; Tranquility plays its own variant (no ships, no station) | `--game survival` |
+| Deathmatch | FPS | `--game deathmatch` |
+| Zone | FPS | `--game zone` |
+| Assassination | FPS | `--game assassination` |
+| Escort | FPS | `--game escort` |
+| Boss | FPS, the palace arena alone (`ARENA_MODES`) | `--maps palace` |
+| Assault (the landing) | FPS, Landfall's beachhead; Landfall's default | `--maps landfall` (`--defend` for the bunkers) |
+| Tactics (RTS) | The commander's overhead view, `demo/rts.html` (`demo/rts/main.ts`, `mount.ts`), opened by the title page's Battle and played by the conquest's offensive; its room plays capture the flag underneath | `--monkey --game tactics --maps <map>` (the RTS page) |
+
+Tactics is not the FPS view, and `--monkey --game tactics` loads the RTS page,
+`demo/perf-rts.html` (`demo/perf-rts.ts`; the user, 2026-12-23): the commander
+match the title page's Battle opens, bots on both sides, played by the seeded
+plan of `demo/perf-rts-plan.ts` through the window's mouse and keys (camera pan
+by arrows and edges, zoom, turn, selection by click, box and digits, move and
+attack orders, the order keys, recruit and buy; the requisition is deployed at
+the start). It shares the FPS monkey's probe, drop detector, replays
+(`--tries`, `--from`/`--to`), screenshots and report, and its replay command
+carries `--game tactics`. Same seed, same inputs. Look at the start picture
+(`drop-start.png`, the requisition) and one drop's picture: they must show the
+overhead view. `--defend` and `--generated` do not apply. `--target` and the
+sweeps stay on the FPS page: never measure the FPS view in place of the RTS.
+
+Conquest plays these same modes, with `--champion` and `--generated <seed>`
+for its ranked rooms and generated territories.
+
 ## Monkey testing: is there real lag at all? (the user, 2026-12-18)
 
 When the question is whether players meet lag on a map, play it like a

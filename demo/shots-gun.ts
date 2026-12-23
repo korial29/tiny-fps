@@ -2,7 +2,7 @@
 // bunker `k` turned `aim` degrees off its seat (yaw to the left, pitch up), `heat` of the way to
 // overheating, manned by the page's runner when `man` (round its pivot, his hands on its grips,
 // his own eye behind its slot in first person), else drooping in its seat.
-import { GUN_HEAT } from '../src/shared/assault/data';
+import { GUN_COOL, GUN_FIRE, GUN_HEAT } from '../src/shared/assault/data';
 import * as guns from '../src/shared/assault/gun';
 import type { AssaultDef } from '../src/shared/assault/types';
 import { NOBODY } from '../src/shared/types';
@@ -14,6 +14,7 @@ import { createGunPost } from '../src/client/assault/gunpost';
 import type { Vec3 } from '../src/client/mesh';
 import type { Pieces } from '../src/client/render/store';
 import type { Out } from '../src/client/verts';
+import { st } from './shots/state';
 import type { Fly } from './shots-types';
 
 const { gunSpot } = guns;
@@ -32,9 +33,31 @@ type Gun = NonNullable<Fly['gun']>;
 const rider = Object.values(
   import.meta.glob<{
     gunEye: (seat: Seat, yaw: number, pitch: number) => Vec3;
-    mounted: (p: PlayerState, k: number, seat: Seat) => PlayerState;
+    mounted: (p: PlayerState, k: number, seat: Seat, warmth?: number) => PlayerState;
   }>('../src/client/assault/gun/rider.ts', { eager: true }),
 )[0];
+
+/** A played camera's aim (Fly.gun.play) at the page's clock, degrees. */
+const playedAt = (keys: [number, number, number][]): number[] => {
+  const t = st.elapsed;
+  const i = keys.findIndex(k => k[0] > t);
+  if (i < 1) {
+    return keys.at(i)!.slice(1);
+  }
+  const [a, b] = [keys[i - 1], keys[i]];
+  const u = (t - a[0]) / (b[0] - a[0]);
+  return [1, 2].map(j => a[j] + (b[j] - a[j]) * u * u * (3 - 2 * u));
+};
+/** The gun's heat: the camera's own, or its burst's so far, cooling after it (assault/gun.ts heatUp()). */
+const heatOf = ({ heat = 0, play }: Gun): number => {
+  if (!play) {
+    return heat * GUN_HEAT;
+  }
+  const [from, to] = play.burst;
+  const t = st.elapsed;
+  const up = Math.max(0, Math.min(t, to) - from) / GUN_FIRE;
+  return Math.round(GUN_HEAT * Math.max(0, up - Math.max(0, t - to) / GUN_COOL));
+};
 
 export const createGunShots = (world: World) => {
   const def = world.def.assault;
@@ -43,7 +66,9 @@ export const createGunShots = (world: World) => {
   const seatOf = (g: Gun) => (gunsOf(def!)[g.k] ?? gunsOf(def!)[0]).gun;
   /** The cradle's yaw and pitch, radians. */
   const lookOf = (g: Gun): [number, number] => {
-    const [ay, ap] = (g.aim ?? [0, 0]).map(d => (d * Math.PI) / 180);
+    const [ay, ap] = (g.play ? playedAt(g.play.aim) : (g.aim ?? [0, 0])).map(
+      d => (d * Math.PI) / 180,
+    );
     return [seatOf(g)[3] + ay, ap];
   };
   const stateOf = (g: Gun, id: number): AssaultState => ({
@@ -53,7 +78,7 @@ export const createGunShots = (world: World) => {
     bunkers: def!.bunkers.map(() => ({ held: 0, fallen: false })),
     guns: gunsOf(def!).map((_, k) => ({
       gunner: g.man && k === g.k ? id : NOBODY,
-      heat: k === g.k ? (g.heat ?? 0) * GUN_HEAT : 0,
+      heat: k === g.k ? heatOf(g) : 0,
       hot: false,
     })),
     lanes: [],
@@ -71,7 +96,7 @@ export const createGunShots = (world: World) => {
       Object.assign(me, gunSpot(seatOf(g)), { yaw, pitch, vx: 0, vy: 0, vz: 0 });
     },
     /** The runner as drawn on the gun. */
-    drawn: (me: PlayerState, g: Gun) => rider?.mounted(me, g.k, seatOf(g)) ?? me,
+    drawn: (me: PlayerState, g: Gun) => rider?.mounted(me, g.k, seatOf(g), heatOf(g)) ?? me,
     /** His own eye on the gun, and his look. */
     eye(g: Gun): [Vec3, number, number] {
       const [yaw, pitch] = lookOf(g);

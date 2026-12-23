@@ -8,6 +8,24 @@ const free = (eye, at, fov, gun) => ({ eye, at, fov, gun });
 const manned = (aim, heat = 0) => ({ k: 0, aim, heat, man: true });
 const nested = (k, aim) => ({ k, aim, heat: 0, man: true });
 
+// A burst (the user, 2026-12-23: his posture as he fires): held, fired, swept over the arc, let go.
+const BURST = {
+  aim: [
+    [0.3, 0, -8],
+    [1.6, 1, -10],
+    [2.2, 30, -18],
+    [2.6, 26, -16],
+    [3.6, -38, -30],
+    [3.9, -34, -28],
+    [4.9, 3, -8],
+  ],
+  burst: [0.6, 3.9],
+};
+const firing = k => ({ k, man: true, play: BURST });
+/** The bunker's gunner whole, from his left and a little behind. */
+const whole = [[102.6, 31.7, 39.2], [101.5, 30.9, 36.1], 52];
+const braced = (role, aim = [0, -10]) => ({ ...free(...whole, manned(aim)), as: { role } });
+
 export default {
   kind: 'map',
   page: { map: 'landfall', mode: 'assault', role: 'marine' },
@@ -46,6 +64,17 @@ export default {
     cornerfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([-50, -45]) },
     nestfront: free([100.6, 32.3, 68.3], [102.9, 30.6, 69.6], 28, nested(3, [0, -20])),
     nestback: free([104.9, 32.2, 68.2], [102.9, 30.5, 69.9], 45, nested(3, [0, -20])),
+    // His whole body as he fires (2026-12-23): in the bunker from his left, close, and in the nest from behind.
+    burst: free(...whole, firing(0)),
+    burstfront: free([99.2, 31.9, 38.2], [101.4, 31, 36], 45, firing(0)),
+    burstnest: free([106.6, 32.6, 67.4], [103.3, 30.5, 69.7], 42, firing(3)),
+    // Each class braced there; and aiming up, and fully down.
+    bracemarine: braced('marine'),
+    bracehunter: braced('hunter'),
+    braceninja: braced('ninja'),
+    braceastro: braced('astronaut'),
+    braceup: braced('marine', [-30, 25]),
+    bracedown: braced('marine', [30, -45]),
   },
   defaults: ['gunfp', 'gunfpturn', 'gunslit', 'gunback', 'gunside', 'gunclose'],
 };

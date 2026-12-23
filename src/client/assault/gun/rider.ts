@@ -33,11 +33,17 @@ export const gripsAt = (seat: Seat, yaw: number, pitch: number): [Vec3, Vec3] =>
 export const gunEye = (seat: Seat, yaw: number, pitch: number): Vec3 =>
   onGun(seat, yaw, pitch, EYE_IN);
 
+/** A gunner's drawn copy: his gun's heat (AssaultState.guns, or as predicted), whose rise tells the gait he fires (gait/gun.ts). */
+export interface Gunner extends PlayerState {
+  gun: number;
+  warmth: number;
+}
+
 /**
  * `p` as drawn on gun `k` (gunsOf()) on `seat`: round its pivot with its yaw, nothing in hand
- * (the gun's grips take both), `gun` naming it for the gait and the own body.
+ * (the gun's grips take both), `gun` naming it for the gait and the own body, `warmth` its heat.
  */
-export const mounted = (p: PlayerState, k: number, seat: Seat): PlayerState => {
+export const mounted = (p: PlayerState, k: number, seat: Seat, warmth = 0): Gunner => {
   const [x, , z] = gunnerAt(seat, p.yaw);
-  return { ...disarmed(p), x, z, gun: k };
+  return { ...disarmed(p), x, z, gun: k, warmth };
 };

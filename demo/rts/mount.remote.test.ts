@@ -28,6 +28,8 @@ vi.mock('../../src/client/play/entry', () => ({
 }));
 vi.mock('../../src/client/classes/kit', () => ({ loadClasses: () => Promise.resolve() }));
 vi.mock('../../src/client/weapons/kit', () => ({ loadWeapons: () => Promise.resolve() }));
+const scenery = vi.hoisted(() => ({ load: () => Promise.resolve({}) as Promise<unknown> }));
+vi.mock('../../src/client/render/scenery/decor', () => ({ decor: () => scenery.load() }));
 
 // jsdom has no pointer lock: the probe (perf-probe.ts) keeps the browser's own at its import.
 document.exitPointerLock ??= () => {};
@@ -39,6 +41,8 @@ if (!Object.getOwnPropertyDescriptor(Document.prototype, 'pointerLockElement')) 
   });
 }
 const { mountTactics, socketLink } = await import('./mount');
+const { tacticsDef } = await import('../../src/shared/tactics/match');
+const { MAP_LOST } = await import('../../src/shared/tactics/open');
 const { probe } = await import('../perf-probe');
 
 /** The room's end of the socket: what our page sent, and a way to talk to it. */
@@ -54,6 +58,12 @@ const fakeServer = () => {
   };
   const say = (m: ServerText) => ws.onmessage?.({ data: JSON.stringify(m) });
   return { ws, sent, say, bin: (b: ArrayBuffer) => ws.onmessage?.({ data: b }) };
+};
+
+/** The room met (link/meet.ts) on the open Highline of seed 1, through `ws`. */
+const metOn = (ws: SocketLike) => {
+  const played = tacticsDef('highline', undefined, undefined, 1);
+  return { ws, map: 'highline', open: 1, print: 7, played };
 };
 
 const ids = Array.from({ length: 32 }, (_, id) => id);
@@ -107,14 +117,10 @@ describe('the tactics page on a server’s room', () => {
     const s = fakeServer();
     const host = document.createElement('div');
     document.body.append(host);
-    const match = mountTactics(
-      host,
-      { map: 'highline' },
-      socketLink({ url: 'ws://x/r', map: 'highline', connect: () => s.ws }),
-    );
-    await vi.waitFor(() => expect(games.socket).toBeDefined());
-    s.ws.onopen?.();
-    expect(JSON.parse(s.sent[0])).toMatchObject({ t: 'join', name: 'Ann' });
+    const match = mountTactics(host, { map: 'highline' }, socketLink(metOn(s.ws)));
+    // The game's join goes with the print of the map we drew.
+    await vi.waitFor(() => expect(s.sent).toHaveLength(1));
+    expect(JSON.parse(s.sent[0])).toEqual({ t: 'join', name: 'Ann', world: 7 });
     s.say(rosterOf({ seat: 1, held: true, wait: 60 }));
     await match.ready;
     const req = host.querySelector<HTMLElement>('#rts-req')!;
@@ -158,15 +164,10 @@ describe('the tactics page on a server’s room', () => {
       const s = fakeServer();
       const host = document.createElement('div');
       document.body.append(host);
-      const match = mountTactics(
-        host,
-        {},
-        socketLink({ url: 'ws://x/r', map: 'highline', connect: () => s.ws }),
-      );
+      const match = mountTactics(host, {}, socketLink(metOn(s.ws)));
       const quit = vi.fn();
       match.on('quit', quit);
       await vi.advanceTimersByTimeAsync(100);
-      s.ws.onopen?.();
       s.say({ t: 'full', why: SEATS_TAKEN });
       await vi.advanceTimersByTimeAsync(500);
       const note = host.querySelector<HTMLElement>('#rts-note')!;
@@ -177,6 +178,31 @@ describe('the tactics page on a server’s room', () => {
       expect(quit).toHaveBeenCalledTimes(1);
       match.destroy();
     } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('says so and starts no game when the map’s scenery does not load, no defeat told', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval'] });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    scenery.load = () => Promise.reject(new Error('offline'));
+    games.socket = undefined;
+    try {
+      const host = document.createElement('div');
+      document.body.append(host);
+      const match = mountTactics(host, {}, socketLink(metOn(fakeServer().ws)));
+      const [quit, fail] = [vi.fn(), vi.fn()];
+      match.on('quit', quit);
+      match.on('fail', fail);
+      await vi.advanceTimersByTimeAsync(500);
+      expect(host.querySelector<HTMLElement>('#rts-note')!.textContent).toContain(MAP_LOST);
+      await vi.advanceTimersByTimeAsync(4000);
+      expect([fail.mock.calls.length, quit.mock.calls.length]).toEqual([1, 0]);
+      expect(games.socket).toBeUndefined();
+      match.destroy();
+    } finally {
+      scenery.load = () => Promise.resolve({});
+      vi.restoreAllMocks();
       vi.useRealTimers();
     }
   });

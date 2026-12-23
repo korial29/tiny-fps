@@ -81,7 +81,7 @@ describe("the conquest's story pictures", () => {
     const [palette, pixels] = (await loadStory('advisor-terran')).pick;
     expect(palette.length / 6).toBe(90);
     const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
-    expect(hash).toBe('907d682490ee650ccc75a063d03dbb713cf24490b62e5f904e92d46fc45efa1c');
+    expect(hash).toBe('ad66156b4a37974aac4f9afd9e7dc23914f319e76c725fea35e3dbd9aabdfb60');
   });
 
   it('pin the Hyoko advisor with her hand flat on the scroll and a larger head (the user, 2026-12-21)', async () => {

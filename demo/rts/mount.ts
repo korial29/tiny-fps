@@ -12,7 +12,8 @@ import '../perf-probe';
 import { installProbe, probe, realLock, removeProbe } from '../perf-probe';
 import { boxOf, startOf } from './camera';
 import type { Rts } from './camera';
-import { createControl } from './control';
+import { createControl } from './control/control';
+import { createCarPictures } from './vehicles/pictures';
 import { valid } from '../../src/shared/tactics/force';
 import type { Force } from '../../src/shared/tactics/force';
 import { tacticalHud } from './hud';
@@ -22,6 +23,7 @@ import { SIDEBAR_W } from './skin';
 import type { TacticsOptions } from '../../src/shared/tactics/match';
 import { hostLink } from './link/host';
 import type { TacticsLink } from './link/types';
+import { createNews } from './news';
 import { createPage } from './page';
 import { createPanels, createReadout } from './panels';
 import { createRequisition } from './requisition';
@@ -34,18 +36,24 @@ import { tinyFps } from '../../src/client/play/entry';
 import type { TinyFps } from '../../src/client/play/types';
 import { loadClasses } from '../../src/client/classes/kit';
 import { loadWeapons } from '../../src/client/weapons/kit';
+import { decor } from '../../src/client/render/scenery/decor';
+import { MAP_LOST } from '../../src/shared/tactics/open';
+import { SEATS_TAKEN } from '../../src/shared/tactics/seating';
 import type { PlayerState } from '../../src/shared/types';
 
 export type { TacticsOptions } from '../../src/shared/tactics/match';
 export type { TacticsResult } from '../../src/shared/tactics/result';
+export { meetRoom } from './link/meet';
+export type { Met, RemoteOptions } from './link/meet';
 export { socketLink } from './link/remote';
-export type { RemoteOptions } from './link/remote';
 
 export interface TacticsMatch {
   /** `cb` is told the first match's end, once (a server's room tells each, the first alone here too). */
   on(ev: 'end', cb: (r: TacticsResult) => void): void;
   /** `cb` is told the player quit from the game's pause menu (TinyFps 'quit'), or the room refused him. */
   on(ev: 'quit', cb: () => void): void;
+  /** `cb` is told the match could not start: its map or its models did not load. No defeat, no result. */
+  on(ev: 'fail', cb: () => void): void;
   /** Resolves once the game draws and the requisition screen (or the match) is up. */
   ready: Promise<void>;
   /** Takes everything down: the room's ticks, the listeners, the lock, the elements, the game. */
@@ -138,15 +146,18 @@ export const mountTactics = (
    * first. The pointer lock is let go while it is open and taken back on Deploy (a key or a click,
    * a user gesture), as control.ts takes it (the browser's own, perf-probe.ts realLock).
    */
+  /** Our vehicles' pictures, on a map that sells some. */
+  const cars = link.shop.vehicles ? createCarPictures(link.def, () => tactics.team()) : undefined;
   const req = createRequisition({
+    ...(cars ? { cars } : {}),
     host: page.root,
     shop: link.shop,
     signal,
-    deploy: (force: Force) => {
+    deploy: (force: Force, vehicles: number[]) => {
       // The room starts the match on our ready (tactics/hook.ts), on the other commander's too over
       // a server, then plays the hero by hand if we look through his eyes.
       deployed = true;
-      send({ t: 'ready', force: [...force] });
+      send({ t: 'ready', force: [...force], ...(vehicles.length ? { vehicles } : {}) });
       send({ t: 'possess', on: !view });
       onHero();
       show();
@@ -200,8 +211,9 @@ export const mountTactics = (
   const panels = createPanels({
     page,
     side: tactics,
-    kinds: link.shop.kinds,
+    shop: link.shop,
     control,
+    ...(cars ? { cars: cars.of } : {}),
     on: () => view,
     // Nothing of the match before our seat is taken (a server's roster seats us before the game draws).
     requisition: () => req.isOpen() || !seated,
@@ -224,11 +236,16 @@ export const mountTactics = (
     // Not under the requisition: the sidebar waits for the match.
     view: () => (page.side.root.hidden ? undefined : overview.at?.()),
     selected: control.selected,
+    motor: control.vehicles,
     covered: SIDEBAR_W,
   });
   timers.push(setInterval(radar.draw, 1000 / RADAR_HZ));
   /** Who hears the pause menu's Quit. */
   const quits: (() => void)[] = [];
+  /** Who hears that the match could not start (begin()). */
+  const fails: (() => void)[] = [];
+  /** Why it could not, once it could not. */
+  let lost: string | undefined;
   /**
    * Four times a second: the boards, the Tab button, and the hero's eyes left for the tactics view
    * once his death view is over (takeover.ts: the takeover waits for it).
@@ -260,22 +277,25 @@ export const mountTactics = (
   timers.push(setInterval(tick, 250));
   /** Leaves once, the room refused us (both seats taken). */
   let refused = false;
-  /** The word over the view: the seats taken, or our requisition sent and the room still held. */
+  const news = createNews();
+  /** The word over the view: the seats taken, our requisition sent and the room still held, or a plane just come. */
   const note = () => {
-    const why = link.full();
+    const why = lost ?? link.full();
     const wait = link.wait();
     const text = why
-      ? `<h1>NO SEAT</h1>${why}.`
+      ? `<h1>${why === SEATS_TAKEN ? 'NO SEAT' : 'NO MATCH'}</h1>${why}.`
       : deployed && link.held()
         ? `<h1>WAITING</h1>for the other commander${wait === undefined ? '' : ` · ${wait} s`}`
-        : '';
+        : tactics.result()
+          ? ''
+          : news(tactics.chances(), tactics.team(), link.shop.kinds);
     if (page.note.innerHTML !== text) {
       page.note.innerHTML = text;
     }
     page.note.hidden = !text;
     if (why && !refused) {
       refused = true;
-      setTimeout(() => quits.forEach(cb => cb()), FULL_SHOWN * 1000);
+      setTimeout(() => (lost ? fails : quits).forEach(cb => cb()), FULL_SHOWN * 1000);
     }
   };
   const readout = createReadout(page.info, map, cam, () => view);
@@ -285,7 +305,9 @@ export const mountTactics = (
   // ---- The match, as demo/perf.ts starts one: the host's tab socket answers in a microtask.
   const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
   const begin = async () => {
-    await Promise.all([loadClasses(), loadWeapons()]);
+    // The map's scenery too: the game draws a map bare when its chunk fails, and an open map's
+    // floors are drawn by it alone.
+    await Promise.all([loadClasses(), loadWeapons(), decor(link.def)]);
     if (signal.aborted) {
       return;
     }
@@ -398,12 +420,17 @@ export const mountTactics = (
     // The rest of the page (the conquest's other matches) runs on the browser's own entry points.
     removeProbe();
   };
-  const on: TacticsMatch['on'] = (ev: 'end' | 'quit', cb: (r: TacticsResult) => void) => {
-    if (ev === 'quit') {
-      quits.push(cb as () => void);
+  const on: TacticsMatch['on'] = (ev: 'end' | 'quit' | 'fail', cb: (r: TacticsResult) => void) => {
+    if (ev !== 'end') {
+      (ev === 'quit' ? quits : fails).push(cb as () => void);
     } else {
       link.onEnd(cb);
     }
   };
-  return { on, ready: begin(), debug: { ...debug, destroy }, destroy };
+  const ready = begin();
+  ready.catch((e: unknown) => {
+    console.error(e);
+    lost = MAP_LOST;
+  });
+  return { on, ready, debug: { ...debug, destroy }, destroy };
 };

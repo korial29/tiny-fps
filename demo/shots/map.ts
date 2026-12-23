@@ -11,11 +11,19 @@ import { cfg, mapKey } from './config';
 import { st } from './state';
 
 // A map drawn from a seed: the generators' chunk first (shared/gen/registry.ts).
-if (cfg.seed !== undefined) {
+if (cfg.seed !== undefined || cfg.open !== undefined) {
   await loadGenerators();
 }
+/** The tactics' open maps (gen/open/, 2026-12-22), where the tree has them; a ref from before draws the map's own. */
+const [openMaps] = Object.values(
+  import.meta.glob<{ opener: () => ((key: string, seed: number) => typeof MAPS.x) | undefined }>(
+    '../../src/shared/gen/registry.ts',
+    { eager: true },
+  ),
+);
 const mapDef =
-  cfg.palette !== undefined && cfg.seed !== undefined && mapKey === 'highline'
+  (cfg.open === undefined ? undefined : openMaps.opener?.()?.(mapKey, cfg.seed ?? cfg.open)) ??
+  (cfg.palette !== undefined && cfg.seed !== undefined && mapKey === 'highline'
     ? highlineOf(cfg.seed, cfg.palette)!
     : cfg.palette !== undefined && cfg.seed !== undefined && mapKey === 'tranquility'
       ? moonOf(cfg.seed, cfg.palette)!
@@ -25,7 +33,7 @@ const mapDef =
           ? seraphOf(cfg.seed, cfg.palette)!
           : cfg.mode || cfg.seed !== undefined
             ? mapOf(mapKey, cfg.mode, cfg.seed)
-            : MAPS[mapKey];
+            : MAPS[mapKey]);
 /**
  * The tactics demo's buildings (demo/rts/buildings/), with `rts` on Highline, where the tree has
  * them (a ref from before draws the bare roofs): Highline's definition with them, of its own.

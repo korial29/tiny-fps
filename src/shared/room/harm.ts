@@ -196,6 +196,10 @@ export const harming = {
     fell = 0,
     arm?: number,
   ): boolean {
+    // The tactics' crews go down with their vehicle alone (Room.slots): its hull takes the hits.
+    if (this.slots && foe.state.mode === MODE.RIDE && hp !== Infinity) {
+      return false;
+    }
     // A crawler's latch: nothing saves the man, nothing hurts the crawler (survival/crawler/).
     if (shielded(this, foe, hp)) {
       return false;

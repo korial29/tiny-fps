@@ -85,10 +85,19 @@ export const pointsOf = (map: string, w: World): Point[] => {
   );
 };
 
+/** The point of `points` nearest `at`, across the ground. */
+const nearestTo = (points: readonly Point[], at: Vec3): Point | undefined => {
+  const d = (p: Point) => Math.hypot(p.at[0] - at[0], p.at[2] - at[2]);
+  return points.reduce<Point | undefined>((a, q) => (!a || d(q) < d(a) ? q : a), undefined);
+};
+
+/** Where the point nearest `at` stands: `at` itself without any. */
+export const nearest = (points: readonly Point[], at: Vec3): Vec3 =>
+  nearestTo(points, at)?.at ?? at;
+
 /** `team` holds the point nearest `at` (a defence's start, mount.ts `defend`), its bar full. */
 export const defended = (points: Point[], at: Vec3, team: number): void => {
-  const d = (p: Point) => Math.hypot(p.at[0] - at[0], p.at[2] - at[2]);
-  const p = points.reduce<Point | undefined>((a, q) => (!a || d(q) < d(a) ? q : a), undefined);
+  const p = nearestTo(points, at);
   if (p) {
     p.owner = team;
     p.bar = team === 0 ? 1 : -1;
@@ -135,7 +144,7 @@ export const capture = (points: Point[], runners: readonly Runner[], dt: number)
 };
 
 /** The team that holds more than half the points, or -1. */
-export const majority = (points: readonly Point[]): number => {
+export const majority = (points: readonly Pick<Point, 'owner'>[]): number => {
   for (const team of [0, 1]) {
     if (points.filter(p => p.owner === team).length * 2 > points.length) {
       return team;
@@ -155,6 +164,7 @@ export const winnerOf = (held: readonly number[]): number =>
  * The teams wiped out: nobody up (`up`, by team) and no drop under way (`drops`). Such a side loses
  * at once, whatever its bank (the user, 2026-12-21: no waiting for the enemy's count to run);
  * from lot 2 (2026-12-20) until then a wipe ended nothing, the side could buy its squads back.
+ * A vehicle on the field or on its way counts as a drop (`drops`; 2026-12-22): its side fights on.
  */
 export const wipedOf = (up: readonly number[], drops: readonly { team: number }[]): number[] =>
   [0, 1].filter(team => up[team] === 0 && !drops.some(d => d.team === team));

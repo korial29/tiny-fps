@@ -15,6 +15,9 @@ import { POINT_R } from '../../src/shared/tactics/data';
 import type { Point } from '../../src/shared/tactics/points';
 import { outlined, SHAPES } from './cursors';
 import type { CursorKind } from './cursors';
+import { isCrew } from '../../src/shared/tactics/vehicles/fleet';
+import { drawVehicles } from './vehicles/marks';
+import type { MarkedVehicle } from './vehicles/marks';
 
 /** 1 fill, 2 outline, by rows: the chevron points down at the runner, the diamond at the hero. */
 const CHEVRON = ['2222222', '2111112', '.21112.', '..212..', '...2...'];
@@ -73,6 +76,8 @@ export interface Overlay {
   /** The consoles shown, CSS pixels (skin.ts). */
   covered: readonly { left: number; top: number; width: number; height: number }[];
   points: readonly Point[];
+  /** The vehicles on the field our side sees (vehicles/). */
+  vehicles?: readonly MarkedVehicle[];
   /** Ids of the selected squad's fighters. */
   selected: ReadonlySet<number>;
   /** A number over a fighter: his squad's key, over the first one up of each of the hero's squads. */
@@ -265,7 +270,8 @@ export const createMarks = (
         }
       };
       for (const p of others) {
-        const team = teamOf(p.id);
+        // A vehicle's crew is its vehicle's marker (drawVehicles()).
+        const team = isCrew(p.id) ? undefined : teamOf(p.id);
         const s = !p.down && team !== undefined ? at(p) : undefined;
         if (s) {
           const edge = overlay?.selected.has(p.id) ? SELECTED : OUTLINE;
@@ -279,6 +285,7 @@ export const createMarks = (
         sprite(DIAMOND, s[0], s[1], HERO_COLOR, edge);
         label(me!, s, 16);
       }
+      drawVehicles(overlay?.vehicles ?? [], { pen, to, sprite });
       // The attack's target: the red reticle over him, flashing.
       if (ack?.kind === 'attack' && Math.floor(ack.t * ACK_FLASH * 2) % 2 === 0) {
         const s = to(ack.at[0], ack.at[1] + 1, ack.at[2]);

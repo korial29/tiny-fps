@@ -16,8 +16,8 @@ const TYPES = {
   '.svg': 'image/svg+xml',
 };
 
-const ready = async url => {
-  for (let i = 0; i < 300; i++) {
+const ready = async (url, gone) => {
+  for (let i = 0; i < 300 && !gone(); i++) {
     try {
       if ((await fetch(url)).ok) {
         return;
@@ -30,8 +30,21 @@ const ready = async url => {
   throw new Error(`${url} never answered`);
 };
 
-/** Starts `vite demo` in `root` on `port`, ready once `page` answers; resolves to { url, stop }. */
+/**
+ * Starts `vite demo` in `root` on `port`, ready once `page` answers; resolves to { url, stop }.
+ * Rejects when something listens there already: a server another run left, often another
+ * worktree's, would answer for ours and its tree be drawn (the classic Landfall came in place of
+ * its open map so, 2026-12-23).
+ */
 export const startVite = async (root, port, page = 'shots.html') => {
+  const url = `http://127.0.0.1:${port}`;
+  const taken = await fetch(url).then(
+    () => true,
+    () => false,
+  );
+  if (taken) {
+    throw new Error(`a server already listens on port ${port}: stop it or pick another --port`);
+  }
   const proc = spawn(
     join(root, 'node_modules/.bin/vite'),
     [
@@ -46,8 +59,13 @@ export const startVite = async (root, port, page = 'shots.html') => {
     ],
     { cwd: root, stdio: 'ignore' },
   );
-  const url = `http://127.0.0.1:${port}`;
-  await ready(`${url}/${page}`);
+  let gone = false;
+  proc.once('error', () => (gone = true));
+  proc.once('exit', () => (gone = true));
+  await ready(`${url}/${page}`, () => gone);
+  if (gone) {
+    throw new Error(`Vite did not start on port ${port}`);
+  }
   return { url, stop: () => proc.kill('SIGKILL') };
 };
 

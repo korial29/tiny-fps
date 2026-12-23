@@ -39,6 +39,8 @@ import {
 } from './constants';
 import { flat, toward, turn } from './geometry';
 import { BotState } from './state';
+import type { Landing } from './sure';
+import { OFF } from './sure/data';
 import type { Flight, Move } from './types';
 
 export class BotMove extends BotState {
@@ -52,9 +54,7 @@ export class BotMove extends BotState {
     // In the water no leg is flown but a climb out (no jump): the link that put it there costs
     // more, and a new way is planned from where it floats.
     if (s?.leg && afloat && s.leg.k !== 'climb') {
-      if (s.edge) {
-        s.edge.fails = (s.edge.fails ?? 0) + 1;
-      }
+      this.failed();
       this.goal = undefined;
       return { keys: 0, yaw: p.yaw, free: false, exact: true };
     }
@@ -119,7 +119,10 @@ export class BotMove extends BotState {
     let hop = false;
     let shut = true;
     for (const a of DETOURS) {
-      const way = this.open(w, p, norm(want + a * this.side), AHEAD);
+      // Under an order it looks for floor no farther than the point it walks to: past it lies the
+      // next jump's gap, and on a beam it swerved at each step.
+      const far = this.bidden && !a ? d : Infinity;
+      const way = this.open(w, p, norm(want + a * this.side), AHEAD, far);
       if (way) {
         yaw = norm(want + a * this.side);
         hop = way === 'hop';
@@ -187,12 +190,18 @@ export class BotMove extends BotState {
 
   /**
    * Whether a body may walk `ahead` metres along `yaw` from where it stands: 'open', 'hop' over a box
-   * it can jump onto, or false at a wall, the void or a drop that hurts.
+   * it can jump onto, or false at a wall, the void or a drop that hurts (looked for `most` metres on).
    */
-  protected open(w: World, p: PlayerState, yaw: number, ahead: number): 'open' | 'hop' | false {
+  protected open(
+    w: World,
+    p: PlayerState,
+    yaw: number,
+    ahead: number,
+    most = Infinity,
+  ): 'open' | 'hop' | false {
     const [fx, fz] = forward(yaw);
     const hurts = (SAFE * FALL_SAFE ** 2) / (2 * gravity(w));
-    const far = Math.max(ahead, AHEAD + BRAKE * Math.sqrt(p.vx ** 2 + p.vz ** 2));
+    const far = Math.min(most, Math.max(ahead, AHEAD + BRAKE * Math.sqrt(p.vx ** 2 + p.vz ** 2)));
     const sea = w.def.water === undefined ? -Infinity : surface(w);
     const s = this.steps[this.step];
     const swims = p.mode === MODE.SWIM || !!s?.wet || (s?.to[1] ?? Infinity) <= sea + 0.05;
@@ -360,6 +369,11 @@ export class BotMove extends BotState {
     const keys = FORWARD | (leg.sprint ? SPRINT : 0);
     if (f.k < 0) {
       const yaw = toward(p.x, p.z, ...aim(leg, f));
+      // Run off the edge past its take-off, a bot under an order jumps all the same (sure/).
+      if (this.bidden && p.mode === MODE.AIR && flat(p.x, p.z, ...leg.at) < OFF) {
+        f.k = 0;
+        return { keys: keys | JUMP, yaw, free: false, exact: true };
+      }
       const run = go(leg.at[0], leg.at[1], leg.land ? 1 : 0.2, keys);
       if (run) {
         return run;
@@ -436,10 +450,7 @@ export class BotMove extends BotState {
     }
     if (afloat && (f.ran || ++f.k > SWIM_TRY)) {
       // Back in the water, or no way out where it swims: the link costs more, a new way.
-      const e = this.steps[this.step]?.edge;
-      if (e) {
-        e.fails = (e.fails ?? 0) + 1;
-      }
+      this.failed();
       this.goal = undefined;
       return { keys: 0, yaw: p.yaw, free: false, exact: true };
     }
@@ -498,14 +509,56 @@ export class BotMove extends BotState {
     return l?.k === 'leap' && l.sprint;
   }
 
+  /** The link it flies costs more for the rest of the room's life; not under an order (sure/). */
+  protected failed(): void {
+    const e = this.steps[this.step]?.edge;
+    if (e && !this.bidden) {
+      e.fails = (e.fails ?? 0) + 1;
+    }
+  }
+
+  /** Where its way means it to come down from the air, for the sure jumps (sure/); none without a way. */
+  public comesDown(): Landing | undefined {
+    const s = this.goal && this.steps[this.step];
+    if (!s) {
+      return undefined;
+    }
+    const { leg, to } = s;
+    const f = this.flight;
+    // Off the edge past its take-off: it jumps at its next step (fly()).
+    if (leg?.k === 'leap' && flat(this.last[0], this.last[2], ...leg.at) < OFF) {
+      if (!f || f.k < 0) {
+        return { to, leg: true, busy: true };
+      }
+    }
+    // The run-up to a jump, the foot of a climb: a walk, back to the floor it left.
+    if (!leg || leg.k === 'climb' || (leg.k === 'leap' && !(f && f.k >= 0))) {
+      return leg ? undefined : { to, leg: false, busy: false };
+    }
+    if (leg.k === 'hang') {
+      return { to, leg: true, busy: (f?.hold?.hung ?? -1) < 0 };
+    }
+    if (leg.k !== 'leap' || !f) {
+      return { to, leg: true, busy: false };
+    }
+    const last = Math.max(leg.dash ?? -1, leg.double ?? -1);
+    const n = leg.kicks
+      ? f.kicked < leg.kicks.length
+        ? -1
+        : f.k - f.last
+      : leg.run
+        ? f.ended < 0
+          ? -1
+          : f.k - f.ended
+        : f.k;
+    return { to, leg: true, busy: n < 0 || n <= last };
+  }
+
   /** A leg is over: on to the next on its roof, else a new way from where the bot came down. */
   protected landed(p: PlayerState, leg: Leg): Move {
     if (Math.abs(p.y - leg.y) > 0.3) {
       // Came down elsewhere: the link costs more for the rest of the room's life.
-      const e = this.steps[this.step]?.edge;
-      if (e) {
-        e.fails = (e.fails ?? 0) + 1;
-      }
+      this.failed();
       this.goal = undefined;
       return { keys: 0, yaw: p.yaw, free: false, exact: true };
     }

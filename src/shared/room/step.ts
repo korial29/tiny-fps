@@ -9,6 +9,7 @@ import { pellets, shards } from '../flak/shells';
 import { bouncers, rockets } from '../rocket/shells';
 import { hulls } from '../rover/geometry';
 import { leave, ride } from '../rover/seats';
+import { vacant } from '../rover/vacant';
 import { EV, KEY, MODE } from '../types';
 import type { Input, PlayerState, Rover } from '../types';
 import { rejoin } from './escort';
@@ -161,7 +162,7 @@ export const stepping = {
   solids(this: Room, p: PlayerState): Body[] {
     const out: Body[] = [];
     for (const r of this.rovers) {
-      if (p.down && r.wreck) {
+      if ((p.down && r.wreck) || vacant(r)) {
         continue;
       }
       let saved = this.vehicleBodies.get(r);

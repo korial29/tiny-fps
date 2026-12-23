@@ -15,7 +15,14 @@ export type ClientText =
    * `rank`: the player's rank (rank/data.ts), 1 to RANK_MAX; absent or invalid reads 1. `perks`:
    * the conquest's region bonuses he holds (perks/data.ts); unknown keys are dropped.
    */
-  | ({ t: 'join'; name: string; rank?: number; perks?: Perk[] } & Choice)
+  | ({
+      t: 'join';
+      name: string;
+      rank?: number;
+      perks?: Perk[];
+      /** A server's tactics room: the print of the map the page drew (`world`), which must be the room's. */
+      world?: number;
+    } & Choice)
   | { t: 'map'; map: string }
   /**
    * `rank`: the player's rank now (his profile may have climbed in the match): taken with a new
@@ -93,17 +100,24 @@ export type ServerText =
       frags?: [id: number, n: number][];
       /**
        * Tactics (Rules.tactics, the server's lot 6): the commander seat the receiver holds, his
-       * team's (absent: none). The map's tactics definition comes from `map` and `seed`
-       * (tactics/buildings/site/brushes.ts tacticsFor()), the kit from the roster's classes.
+       * team's (absent: none). The kit comes from the roster's classes.
        */
       tactics?: {
         seat?: number;
+        /** The seed of the open map played (Rules.tactics.open), which the page was told before it joined (`world`). */
+        open?: number;
         /** The requisition holds the room: the match starts once both commanders are ready (lot 7). */
         held?: true;
         /** Seconds left before it starts anyway, each seat not ready deploying the default force. */
         wait?: number;
       };
     }
+  /**
+   * A server's tactics room to each page that connects, before its join (tactics/open.ts, the user,
+   * 2026-12-23): the open map played, `map` a MAPS key drawn from the seed `open`, and the print of
+   * its definition. The page draws it, compares, and joins with the print.
+   */
+  | { t: 'world'; map: string; open: number; print: number }
   /** The room has no place for one more: `why` tells it when it is not the player count (both commander seats taken). */
   /** Tactics (lot 7): a match's end, both sides' account of it, for a remote commander's end screen. */
   | { t: 'tactics'; end: TacticsEnd }

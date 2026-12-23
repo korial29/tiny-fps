@@ -45,7 +45,7 @@ import {
 } from '../ninja/constants';
 import { burstOf, pieceOf, shred } from '../survival/limbs';
 import { headOn } from '../headshot/line';
-import { FALL, LIMB } from '../types';
+import { FALL, LIMB, MODE } from '../types';
 import { armOfBall } from './arm';
 import { flyOn, gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
@@ -97,7 +97,9 @@ export const shooting = {
    */
   fly(this: Room, b: Flying, m: number): void {
     const peers = this.players();
-    const foes = peers.filter(q => q.info.team !== b.team && !q.state.down);
+    const foes = peers.filter(
+      q => q.info.team !== b.team && !q.state.down && !(this.slots && q.state.mode === MODE.RIDE),
+    );
     const by = peers.find(q => q.info.id === b.by);
     const o: [number, number, number] = [b.x, b.y, b.z];
     // A disc still out when its DISK_LOST ticks ran out is in its owner's hand again (gun.ts): the
@@ -209,16 +211,16 @@ export const shooting = {
         const w = this.wear[this.rovers.indexOf(hull)];
         w.graze = (w.graze + 1) % (b.power === BOLT ? BOLT_GRAZE : VEHICLE.GRAZE);
         if (!w.graze) {
-          this.hurt(hull, 1, b.by, b.team);
+          this.chip(hull, 1, b.by, b.team);
         }
-      } else if (b.power === HARPOON) {
-        this.hurt(hull, 1, b.by, b.team);
-      } else if (b.power === DISK || ninjaKind(b.power)) {
-        this.hurt(hull, 1, b.by, b.team);
+      } else if (b.power === HARPOON || b.power === DISK) {
+        this.chip(hull, this.pierce, b.by, b.team);
+      } else if (ninjaKind(b.power)) {
+        this.chip(hull, 1, b.by, b.team);
       } else if (flakOf(b)) {
-        this.hurt(hull, FLAK_HP, b.by, b.team);
+        this.chip(hull, FLAK_HP, b.by, b.team);
       } else {
-        this.hurt(hull, b.arc ? CUTS[b.arc].hp : (b.power ?? 1) * PLASMA_HP, b.by, b.team);
+        this.chip(hull, b.arc ? CUTS[b.arc].hp : (b.power ?? 1) * PLASMA_HP, b.by, b.team);
       }
       turnDiskBack();
       return;

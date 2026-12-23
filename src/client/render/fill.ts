@@ -3,6 +3,7 @@ import { setLanding } from '../gait/deck';
 import { GLORY_HP } from '../../shared/constants/health';
 import type { PlayerState, Rover } from '../../shared/types';
 import { ROLE } from '../../shared/kit';
+import { vacant } from '../../shared/rover/vacant';
 import type { World } from '../../shared/world';
 import type { Body } from '../body/types';
 import type { Tracer } from '../beams';
@@ -82,7 +83,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const look = d.car;
   /** Each rover's wheels: the angle they have rolled to, and where the rover was last frame. */
   const spins: number[] = [];
-  const was: [number, number][] = [];
+  const was: ([number, number] | undefined)[] = [];
   const dust = arms.createDust();
   // Seraphfall's embers and feathers (seraph-sky/motes.ts), which its chunk brings.
   const motes = d.motes?.(world.def);
@@ -179,7 +180,12 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       const cars = rovers.filter(r => !r.ship);
       const ships = rovers.filter(r => r.ship);
       cars.forEach((r, i) => {
-        spins[i] = (spins[i] ?? 0) + (was[i] ? arms.rolled(...was[i], r) : 0);
+        if (vacant(r)) {
+          was[i] = undefined;
+          return;
+        }
+        const last = was[i];
+        spins[i] = (spins[i] ?? 0) + (last ? arms.rolled(...last, r) : 0);
         was[i] = [r.x, r.z];
         const d = Math.hypot(r.x - eye[0], r.y - eye[1], r.z - eye[2]);
         arms.rover(
@@ -194,6 +200,9 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         );
       });
       ships.forEach((r, i) => {
+        if (vacant(r)) {
+          return;
+        }
         const d = Math.hypot(r.x - eye[0], r.y - eye[1], r.z - eye[2]);
         arms.craft(
           v,

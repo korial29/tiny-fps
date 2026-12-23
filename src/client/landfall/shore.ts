@@ -30,7 +30,7 @@ import {
 } from './data';
 
 /** An island far out to sea, a ridge the haze turns blue: one sheet from the water up to its crest, facing the beach. */
-const isle = (o: number[]) => {
+export const isle = (o: number[]) => {
   const [n, x, z, w] = [ISLE_STEPS, FRAME.sea - ISLE_OFF, ZED / 2, ISLE_WIDE];
   const top = (k: number) => {
     const u = k / n;

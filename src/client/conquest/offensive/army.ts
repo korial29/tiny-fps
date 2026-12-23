@@ -66,7 +66,7 @@ export const enemyBudget = (c: Conquest): number => ENEMY_BUDGETS[tierOf(c)];
 
 /**
  * The tactics match of the pending offensive (src/shared/tactics/match.ts TacticsOptions, without the game's
- * options, the page's): its territory's map (a generated variant's seed on a lesser territory),
+ * options, the page's): an open map of its territory's region (gen/open/; the user, 2026-12-23), a capital's too,
  * both armies (troops at SQUAD_RANK at least, the rival's by ENEMY_RANKS), the rival's force drawn from the turn's seed, and a defence on a counter-attack.
  */
 export const offensiveOf = (c: Conquest, rank: number) => {
@@ -74,7 +74,7 @@ export const offensiveOf = (c: Conquest, rank: number) => {
   const rules = rulesOf(c)!;
   return {
     map: rules.map,
-    ...(rules.seed === undefined ? {} : { mapSeed: rules.seed }),
+    open: rules.seed!,
     seed: Math.floor(hash(c.turn, c.seed, 0x0ff) * 2 ** 31),
     player: { kinds: armyOf(c.role, rank), budget: playerBudget(c, rank) },
     enemy: { kinds: armyOf(p.enemy!, ENEMY_RANKS[tierOf(c)]), budget: enemyBudget(c) },

@@ -303,14 +303,19 @@ const carve = (out: Out, world: World, bi: number, others: Brush[], w: number) =
 /**
  * The first `n` brushes of `world` (the map's own, before the city's skyline) as level() draws
  * them, their open edges chamfered (carve()). Its tint packing is level()'s, over the shader's
- * palette `pal` (scene.ts palette()).
+ * palette `pal` (scene.ts palette()). The first `from` are not drawn, only touched by the others.
  */
-export const bevel = (world: World, pal: Vec3[], n = world.def.brushes.length): number[] => {
+export const bevel = (
+  world: World,
+  pal: Vec3[],
+  n = world.def.brushes.length,
+  from = 0,
+): number[] => {
   const out: number[] = [];
   const keys = pal.map(String);
   const live = world.def.brushes.filter(b => !b.ghost);
   world.def.brushes.slice(0, n).forEach((b, bi) => {
-    if (b.ghost) {
+    if (b.ghost || bi < from) {
       return;
     }
     const w = 1 + 2 * Math.max(0, keys.indexOf(`${b.tint}`));

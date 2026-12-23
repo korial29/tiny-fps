@@ -9,6 +9,7 @@ import type { Kinds } from './data';
 import type { Shop } from './force';
 import { FORMATIONS } from './formation';
 import type { Squad } from './squads';
+import { isCrew } from './vehicles/fleet';
 
 /**
  * What a squad of `type` more costs a side that has `count`, those being loaded with them: its kind's full price (the generator
@@ -31,7 +32,7 @@ export const createRecruits = (o: {
     const taken = new Set(squads.flatMap(s => s.ids));
     const bodies = o.room
       .players()
-      .filter(p => p.info.team === team && !taken.has(p.info.id))
+      .filter(p => p.info.team === team && !isCrew(p.info.id) && !taken.has(p.info.id))
       .slice(0, size);
     if (bodies.length < size) {
       return false;

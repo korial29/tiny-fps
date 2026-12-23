@@ -63,6 +63,9 @@ export const heads = (id: number, shots: number, head: number): boolean =>
   Math.imul(Math.imul(shots + 1, 0x27d4eb2f) ^ Math.imul(id + 1, 0x165667b1), 0x9e3779b1) >>> 24 <
   head * 256;
 
+/** Metres farther a rider counts than a foe on foot, to a bot under orders. */
+const RIDER_LAST = 25;
+
 /** The height a bot aims at on the head, on his axis, as a share of the target's: the head's middle. */
 const HEAD_AIM = (1 + HEAD_FROM) / 2;
 
@@ -303,7 +306,9 @@ export class BotCombat extends BotMove {
               ? d - range * VIP_GUARD
               : onMate
                 ? d - range / 2
-                : d);
+                : d) +
+        // Under orders a foe on foot first, then who rides a vehicle (tactics/vehicles/, 2026-12-22).
+        (s.order && q.mode === MODE.RIDE && o.id !== s.order.foe ? RIDER_LAST : 0);
       if (score < best && !unseen(s, eye, [q.x, q.y + aimedAt(q, 1.2), q.z])) {
         [foe, best] = [o, score];
       }

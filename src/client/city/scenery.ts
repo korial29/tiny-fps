@@ -21,7 +21,8 @@ export const CITY_SCENERY: MapScenery = {
       ...t.base,
       ...(d.city?.street(world.def) ?? []),
       ...(d.city?.trees(world.def) ?? []),
-      ...vision(world.def),
+      // No runner's red on an open tactics map: nothing there is climbed (the user, 2026-12-22).
+      ...(world.def.open ? [] : vision(world.def)),
       ...zones(world.def),
     ];
     if (!t.detail) {

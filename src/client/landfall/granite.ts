@@ -20,12 +20,27 @@ import { RUIN_MARK } from './data';
  */
 /** The ruins' stone (ruins.ts): limestone tinted by the palette's warmth (u under RUIN_MARK), courses of 0.5 m and
  * blocks of 1.1 m staggered at random on the faces, slabs of 1.1 m on the tops, their joints dark and mossy, and moss on
- * what looks up as the vertex's moss (v) wants it. Overrides the granite's colour, keeps its relief. */
+ * what looks up as the vertex's moss (v) wants it. On an open tactics map (PAVED, the user, 2026-12-22) the tops are
+ * flags of 2.6 m in broken courses, each its own shade, their joints faint from the commander's height, where the
+ * small ones drew a grid; a square's (v from 2, to 3 along its edge) keep their moss to the joints and the edge, crisp: blots
+ * of it hid the fighters from above (the user, 2026-12-23). Overrides the granite's colour, keeps its relief. */
 const RUINS = `if(C.x<${RUIN_MARK / 2}.){float rk=clamp((${RUIN_MARK}.-C.x)*.01,0.,1.),up=step(.7,gn.y);
 vec3 rs=mix(vec3(.5,.52,.48),vec3(.74,.64,.48),rk)*(.72+.42*g1+.18*g2)*(.88+.24*vn3(P*2.3+7.));
 vec2 jq=mix(vec2(abs(gn.x)>abs(gn.z)?P.z:P.x,P.y*2.2),P.xz,up)/1.1;jq.x+=(1.-up)*hs(vec3(floor(jq.y),3.,1.)).x;
+
+#ifdef PAVED
+if(up>.5){vec2 pq=P.xz/2.6;pq.x+=.5*mod(floor(pq.y),2.)+.3*hs(vec3(floor(pq.y),7.,3.)).x;vec3 ph=hs(vec3(floor(pq),9.));rs*=.86+.26*ph.x;jq=vec2(fract(pq.x)/1.1*2.6,fract(pq.y)/1.1*2.6);jq=clamp(min(jq,2.6/1.1-jq),0.,.5);}
+#endif
 vec2 jf=.5-abs(fract(jq)-.5);float jd=min(jf.x,jf.y)*1.1,jw=max(.014,gp*.7),jt=(1.-smoothstep(jw,jw*2.5,jd))*(1.-smoothstep(.06,.25,gp));
+#ifdef PAVED
+jt*=1.-.75*up*smoothstep(.02,.09,gp);
+#endif
 float mk=smoothstep(.55,.75,.6*vn3(P*.45+5.)+.25*g2+.25*C.y+.12*gn.y-.06)*smoothstep(-.3,.6,gn.y);
+#ifdef PAVED
+if(up>.5&&C.y>1.5){float pe=C.y-2.,pw0=.05;
+mk=.8*clamp((pw0-jd)/max(gp,.02)+.5,0.,1.)*min(1.,2.*pw0/gp)*smoothstep(.5,.56,vn3(P*.6+5.)+.2*pe);
+mk=max(mk,smoothstep(-.04-gp,.04+gp,pe-.45-.7*vn3(P*1.7+2.)));}
+#endif
 vec3 mc=mix(vec3(.11,.19,.05),vec3(.2,.24,.07),rk)*(.75+.5*g2);
 gc=mix(rs,mc,max(mk,jt*.6));ck=jt*.35;lc=0.;}
 `;

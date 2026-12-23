@@ -5,11 +5,17 @@
 //
 // And what a commander's page tells the room (multiplayer lot 5, 2026-12-21): Room.tactics, set by
 // the same layer, reads the tactics text messages and drives a hero his squad's bot plays.
+import type { Bot } from '../bot';
 import type { Intent } from '../bot/types';
+import type { Rover } from '../types';
 
 export interface TeamView {
   /** The enemies of `team` its snapshot carries, by id: its own fighters always go. */
   seen(team: number): ReadonlySet<number>;
+  /** Whether player `id` is out of play and in nobody's snapshot, not even as one lying (the tactics' spare crews). */
+  absent?(id: number): boolean;
+  /** The vehicles as `team` sees them, in the same order: an enemy's it does not see is an empty slot. */
+  rovers?(team: number, rovers: readonly Rover[]): Rover[];
   /** A frame of the mode's own for `team`, sent beside the snapshot of tick `tick` when due, else undefined. */
   frame?(team: number, tick: number): ArrayBuffer | undefined;
 }
@@ -26,6 +32,8 @@ export interface TacticsHook {
   text(id: number, raw: string): boolean;
   /** The input of player `id` this tick while the mode drives him (Player.driven false), else undefined. */
   drive(id: number): Intent | undefined;
+  /** The bot that drives player `id`, for his sure jumps (bot/sure/), else undefined. */
+  pilot?(id: number): Bot | undefined;
   /** The commander seat of player `id`, which the roster tells him (`tactics.seat`), else undefined. */
   seat(id: number): number | undefined;
   /** Seconds left of the requisition's wait while the room is held (a server's seats), else undefined. */

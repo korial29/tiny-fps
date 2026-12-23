@@ -5,36 +5,65 @@ import { newRec, probe } from '../perf-probe';
 import { endScreen, scoreBar } from './board';
 import { pitchOf } from './camera';
 import type { Rts } from './camera';
-import type { createControl } from './control';
+import type { createControl } from './control/control';
 import { TEAM_COLOR } from '../../src/shared/constants/core';
 import { WIN_HOLD } from '../../src/shared/tactics/data';
-import type { Kinds } from '../../src/shared/tactics/data';
+import type { Shop } from '../../src/shared/tactics/force';
+import { holds } from '../../src/shared/tactics/reinforce';
 import { recruitCost } from '../../src/shared/tactics/recruit';
 import type { Side } from './link/types';
 import type { Page } from './page';
 import { createPortraits } from './portraits';
 import { createSidebar } from './sidebar';
+import { jeepPrice } from './vehicles/garage';
+import type { CarArt } from './vehicles/pictures';
+import { JEEP } from '../../src/shared/tactics/vehicles/data';
 
 export const createPanels = (o: {
   page: Page;
   side: Side;
-  /** The kinds our side buys squads in. */
-  kinds: Kinds;
+  /** What our side buys in: its squads' kinds, and the vehicles on a map with motor pools. */
+  shop: Shop;
   control: ReturnType<typeof createControl>;
   /** Whether the tactics view is on, and whether the requisition screen is open. */
   on: () => boolean;
   requisition: () => boolean;
+  /** The vehicles' pictures (vehicles/pictures.ts). */
+  cars?: CarArt;
   /** What the end screen says follows it (board.ts endScreen()). */
   next?: string;
 }) => {
   const tactics = o.side;
+  const { kinds, vehicles: forSale } = o.shop;
   const sidebar = createSidebar(
     { ...o.page.side, strip: o.page.strip, bar: o.page.bar },
     createPortraits(),
+    o.cars,
   );
   /** When the end screen came up (performance.now()), for its countdown. */
   let endSince = 0;
   const what = { move: 'move', attack: 'attack', hold: 'hold', follow: 'follow' } as const;
+  /** Our vehicles' portraits, and the jeep's price now. */
+  const motor = (team: number) => {
+    const chosen = new Set(o.control.vehicles().map(v => v.slot));
+    const all = tactics.vehicles();
+    return {
+      loading: tactics.loading(),
+      price: jeepPrice(all, team, o.shop, holds(tactics.points(), team, 'generator')),
+      cost: forSale![JEEP].cost,
+      rides: all
+        .filter(v => v.team === team)
+        .map(v => ({
+          slot: v.slot,
+          kind: v.kind,
+          state: v.state,
+          hp: v.hp,
+          left: v.left,
+          doing: v.order ?? 'hold',
+          selected: chosen.has(v.slot),
+        })),
+    };
+  };
   return () => {
     const team = tactics.team();
     const sel = o.control.selected();
@@ -55,9 +84,9 @@ export const createPanels = (o: {
         ? {
             bank: tactics.bank()[team],
             income: tactics.income(team),
-            kinds: o.kinds.map((k, t) => ({
+            kinds: kinds.map((k, t) => ({
               ...k,
-              price: recruitCost(taken, t, o.kinds),
+              price: recruitCost(taken, t, kinds),
               training: trainings.find(j => j.kind === t),
             })),
             squads: squads.map(s => ({
@@ -79,6 +108,8 @@ export const createPanels = (o: {
               high: tactics.high(s),
             })),
             selected: sel,
+            patrolling: o.control.patrolling(),
+            ...(forSale ? { motor: motor(team) } : {}),
           }
         : undefined,
     );

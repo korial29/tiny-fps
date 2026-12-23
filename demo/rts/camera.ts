@@ -33,6 +33,10 @@ export const boxOf = (def: WorldDef): Box => {
     b.z1 = Math.max(b.z1, max[2]);
   }
   const [r, u] = [def.teams[0].base, def.teams[1].base];
+  if (def.open) {
+    // An open map (gen/open/) is played to its edges, wider than BASES_MARGIN round its flags.
+    return { x0: b.x0 - MARGIN, z0: b.z0 - MARGIN, x1: b.x1 + MARGIN, z1: b.z1 + MARGIN };
+  }
   return {
     x0: Math.max(b.x0 - MARGIN, Math.min(r[0], u[0]) - BASES_MARGIN),
     z0: Math.max(b.z0 - MARGIN, Math.min(r[2], u[2]) - BASES_MARGIN),
@@ -68,6 +72,9 @@ export const eyeOf = (c: Rts) => {
     pitch: -p,
   };
 };
+
+/** Metres on the ground a CSS pixel covers, about. */
+export const metresPx = (c: Rts): number => (c.h * 1.6) / innerHeight;
 
 /** Moves the target by `right` and `ahead` metres along the view's axes on the ground, kept in `box`. */
 export const pan = (c: Rts, right: number, ahead: number, box: Box) => {

@@ -7,6 +7,9 @@ import { mapKey, mapOf } from '../../src/shared/maps';
 import { modeOf } from '../../src/shared/mode';
 import { generator } from '../../src/shared/gen/registry';
 import { loadGenerators } from '../../src/shared/gen/load';
+import { MAP_LOST } from '../../src/shared/tactics/open';
+import { twice } from '../../src/shared/twice';
+import { LOST_SHOWN, tellLost } from '../lobby/lost';
 import { roleKey } from '../../src/client/catalog';
 import { END_SCREEN } from '../../src/shared/constants/core';
 import { attack, begin, lastLog, rulesOf, targets } from '../../src/client/conquest/state';
@@ -166,6 +169,10 @@ export const createConquest = (page: Page) => {
   /** The generators' chunk was asked for: a lesser territory's map is drawn once it is in (or played hand-made if it failed). */
   let generating = false;
   const fight = (c: Conquest): void => {
+    if (c.pending!.mode == 'offensive') {
+      offend(c);
+      return;
+    }
     // A lesser territory plays a map drawn from a seed: its chunk first, for the host's room and
     // the character screen alike (shared/gen/registry.ts).
     if (rulesOf(c)?.seed !== undefined && !generator() && !generating) {
@@ -173,10 +180,6 @@ export const createConquest = (page: Page) => {
       void loadGenerators()
         .catch(() => {})
         .then(() => fight(c));
-      return;
-    }
-    if (c.pending!.mode == 'offensive') {
-      offend(c);
       return;
     }
     play(c, rulesOf(c)!, quitNoteOf(c.pending!), (won, stars, game) =>
@@ -250,6 +253,11 @@ export const createConquest = (page: Page) => {
     live = me;
     return {
       settle,
+      /** Leaves a match that could not start: nothing settled, its briefing again. */
+      drop: () => {
+        view = 'briefing';
+        finish();
+      },
       /** The end screen's time, then back to the map. */
       later: () => (timer = setTimeout(finish, END_SCREEN * 1000)),
       /** Whether this match is still the one under way. */
@@ -298,10 +306,13 @@ export const createConquest = (page: Page) => {
   /**
    * The offensive (the user, 2026-12-20): the tactics layer (demo/rts/mount.ts) in the game's box,
    * its chunk loaded on demand, so the conquest's carries none of it. Its room plays the match's
-   * XP as a ranked one; its end settles the stars (offensive/army.ts); a quit is a defeat.
+   * XP as a ranked one; its end settles the stars (offensive/army.ts); a quit is a defeat. It is
+   * played on an open map of the region (the user, 2026-12-23): where it or the chunk does not come,
+   * the player is told so and finds his briefing again, no defeat counted.
    */
   const offend = (c: Conquest): void => {
     let tactics: TacticsMatch | undefined;
+    let untell: (() => void) | undefined;
     /**
      * Escape opens the game's pause menu, whose Quit is the defeat: the tactics grant the game a lock
      * that never lets go (perf-probe.ts), so it is let go here. Listened to before the tactics'
@@ -320,10 +331,15 @@ export const createConquest = (page: Page) => {
         removeEventListener('keydown', onKey, true);
         tactics?.destroy();
         tactics = undefined;
+        untell?.();
       },
     );
     const host = page.stage();
-    void import('../rts/mount').then(({ mountTactics }) => {
+    const begin = async () => {
+      const [{ mountTactics }] = await Promise.all([
+        twice(() => import('../rts/mount')),
+        loadGenerators(),
+      ]);
       if (!f.on()) {
         return;
       }
@@ -343,9 +359,17 @@ export const createConquest = (page: Page) => {
         f.later();
       });
       tactics.on('quit', () => live?.quit());
+      tactics.on('fail', f.drop);
       if (import.meta.env.DEV) {
         // The headless flow checks end an offensive without playing it (dev server only).
         Object.assign(globalThis, { offensive: tactics.debug });
+      }
+    };
+    begin().catch((e: unknown) => {
+      if (f.on()) {
+        console.error(e);
+        untell = tellLost(host, MAP_LOST);
+        setTimeout(() => f.on() && f.drop(), LOST_SHOWN * 1000);
       }
     });
   };

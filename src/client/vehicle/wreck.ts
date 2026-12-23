@@ -6,6 +6,7 @@
 import { TICK_HZ, VEHICLE } from '../../shared/constants/core';
 import { clamp } from '../../shared/maths/clamp';
 import { gravity } from '../../shared/physics';
+import { vacant } from '../../shared/rover/vacant';
 import type { Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
 import { db } from '../sfx/audio';
@@ -406,7 +407,12 @@ export const createWrecks = (world: World, { tracer, audio, fx }: Stage): Wrecks
       puffs = puffs.filter(p => p.age < p.life);
 
       const drawn = rovers.map((r, k) => {
-        const old = was[k];
+        // An empty slot, or one just filled: nothing happened to what is not there.
+        const old = vacant(r) || (was[k] && vacant(was[k])) ? undefined : was[k];
+        if (vacant(r)) {
+          fresh[k] = 0;
+          return r;
+        }
         const [w, ow] = [r.wreck ?? 0, old?.wreck ?? 0];
         const at: Vec3 = [r.x, r.y, r.z];
         if (old && w && !ow) {

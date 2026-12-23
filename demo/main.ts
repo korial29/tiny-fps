@@ -3,6 +3,7 @@ import type { TinyFps } from '../src/client';
 import { localSocket } from '../src/local';
 import { BOSS_MAP } from '../src/shared/boss/data';
 import { MAPS } from '../src/shared/maps';
+import { tacticsMap } from '../src/shared/tactics/maps';
 
 import { serverBrowser } from './lobby/browser';
 import { playCards } from './lobby/cards';
@@ -90,6 +91,10 @@ let tactics: (() => void) | undefined;
 
 /** The hints and the summary under Play follow the choices, kept for the next visit. */
 const sync = () => {
+  const tactical = fields.game.value == 'tactics';
+  if (tactical) {
+    fields.map.value = tacticsMap(fields.map.value);
+  }
   remember();
   const multi = kind == 'multi';
   $('title-field').hidden = !multi;
@@ -107,7 +112,7 @@ const sync = () => {
         : VERSUS[input.value];
   }
   // Tactics field their own squads (the requisition screen): no bots to count,
-  const squads = fields.game.value == 'tactics';
+  const squads = tactical;
   // but the AI commander's level in solo.
   $('bots').hidden = squads && multi;
   $('bots').classList.toggle('squads', squads);
@@ -177,7 +182,7 @@ const start = (options: { url: string; room?: RoomRow } | { local: true }, text:
     status.textContent = 'url' in options ? text : 'Tactics';
     tactics = playTactics(
       $('game'),
-      map,
+      tacticsMap(map),
       leave,
       'url' in options ? { url: options.url, name: fields.name.value.trim() } : { skill: botSkill },
     );

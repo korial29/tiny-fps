@@ -1,6 +1,6 @@
 // A conquest's moves: the player's turn, its fight, the enemy phase. Pure: every move returns a
 // new Conquest, and the page saves it (store.ts).
-import { generator, routable } from '../../shared/gen/registry';
+import { generator, opener, routable } from '../../shared/gen/registry';
 import { mapOf } from '../../shared/maps';
 import { hash } from '../../shared/maths/hash';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
@@ -244,23 +244,33 @@ const baseSeed = (c: Conquest, p: Pending): number =>
   );
 
 /**
- * The seed of a lesser territory's map: the base seed, moved by LOOK_STRIDE until the map drawn
+ * Whether the match plays a map drawn from a seed: a lesser territory's variant (gen/), and the
+ * offensive's open map (gen/open/; the user, 2026-12-23), on a capital too.
+ */
+const seeded = (p: Pending): boolean => p.mode == 'offensive' || !MAIN.has(p.territory);
+
+/** What draws that map; none until the generators' chunk is in. */
+const drawerOf = (p: Pending) => (p.mode == 'offensive' ? opener() : generator());
+
+/**
+ * The seed of that map: the base seed, moved by LOOK_STRIDE until the map drawn
  * from it has not the look of the last one played in the region (the user, 2026-12-18). Each match
  * has its own seed and a reloaded page plays the same one. Without the generators' chunk loaded
  * (registry.ts) the base seed stands: the page loads it, then asks again.
  */
-/** Looks already drawn, by region and seed: a generated map is costly and its look never changes. */
+/** Looks already drawn, by kind of map, region and seed: a generated map is costly and its look never changes. */
 const looks = new Map<string, string | undefined>();
 /** Bounds the memo: a conquest plays a few dozen maps, a long session a few hundred. */
 const LOOKS_KEPT = 512;
 
 /** The look of the map `draw` makes for `region` from `seed`, memoised. */
 const lookAt = (
+  open: boolean,
   draw: NonNullable<ReturnType<typeof generator>>,
   region: string,
   seed: number,
 ): string | undefined => {
-  const key = `${region}:${seed}`;
+  const key = `${open ? 'open:' : ''}${region}:${seed}`;
   if (looks.has(key)) {
     return looks.get(key);
   }
@@ -276,13 +286,13 @@ const seedOf = (c: Conquest, p: Pending): number => {
   const seed = baseSeed(c, p);
   const region = regionOf(p.territory);
   const last = c.looks?.[region];
-  const draw = generator();
+  const draw = drawerOf(p);
   if (last === undefined || !draw) {
     return seed;
   }
   for (let k = 0; k < LOOK_TRIES; k++) {
     const at = (seed + k * LOOK_STRIDE) >>> 0;
-    const look = lookAt(draw, region, at);
+    const look = lookAt(p.mode == 'offensive', draw, region, at);
     if (look === undefined || look != last) {
       return at;
     }
@@ -292,10 +302,10 @@ const seedOf = (c: Conquest, p: Pending): number => {
 
 /** The look of the generated map the pending match plays, when the chunk is in. */
 const lookOf = (c: Conquest, p: Pending): string | undefined => {
-  const draw = generator();
-  return MAIN.has(p.territory) || !draw
+  const draw = drawerOf(p);
+  return !seeded(p) || !draw
     ? undefined
-    : lookAt(draw, regionOf(p.territory), seedOf(c, p));
+    : lookAt(p.mode == 'offensive', draw, regionOf(p.territory), seedOf(c, p));
 };
 
 /** RANK_SPREAD shuffled for this turn's match, the same again on a reloaded page. */
@@ -319,8 +329,7 @@ const routedOr = (c: Conquest, p: Pending): Pending => {
     return p;
   }
   const region = regionOf(p.territory);
-  const seeded = !MAIN.has(p.territory) && generator() !== undefined;
-  return routable(mapOf(region, p.mode, seeded ? seedOf(c, p) : undefined))
+  return routable(mapOf(region, p.mode, seeded(p) && generator() ? seedOf(c, p) : undefined))
     ? p
     : { ...p, mode: 'deathmatch' };
 };
@@ -351,13 +360,13 @@ const TIMES: Partial<Record<GameMode, number>> = {
 /** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */
 export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
   const p = c.phase == 'fight' ? c.pending : undefined;
-  // The offensive's room plays capture the flag (src/shared/tactics/match.ts): its map and seed are the ones
-  // the tactics take (offensive/army.ts), the rest only tells the briefing.
+  // The offensive's room plays capture the flag (src/shared/tactics/match.ts): its map and its open map's seed
+  // are the ones the tactics take (offensive/army.ts), the rest only tells the briefing.
   const mode: GameMode = p?.mode == 'offensive' ? 'ctf' : (p?.mode ?? 'ctf');
   return (
     p && {
       map: regionOf(p.territory),
-      ...(MAIN.has(p.territory) ? {} : { seed: seedOf(c, p) }),
+      ...(seeded(p) ? { seed: seedOf(c, p) } : {}),
       lockMap: true,
       mode,
       bots: BOTS[mode][tierOf(c)],

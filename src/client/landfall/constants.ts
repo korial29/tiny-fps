@@ -19,3 +19,6 @@ export const GROVE_FAR = 100;
  * main session, 2026-12-22: the dune read bare from the sea past GROVE_FAR and GRASS_FAR).
  */
 export const DUNE_FAR = 200;
+
+/** Metres within which an open tactics map shows its palms: all of it from the commander's height (the user, 2026-12-22). */
+export const CLEARING_FAR = 340;

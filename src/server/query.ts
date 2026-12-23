@@ -1,13 +1,15 @@
 import { RULES } from '../shared/constants/core';
 import { mapKey } from '../shared/maps';
 import { defaultModeOn, modeOf } from '../shared/mode';
+import { tacticsMap } from '../shared/tactics/maps';
+import { seedFrom } from '../shared/tactics/open';
 import type { Rules } from '../shared/types';
 
 /**
  * Lets the creator's URL query (`?map=landfall&mode=survival&bots=6&botSkill=5`) set a room's
  * map, mode, bots and bot skill over `base`. Every value is validated: an unknown map plays the
  * default, a mode is ctf (the landing on Landfall when none is given) unless 'survival', 'deathmatch', 'zone', 'assassination', 'escort', 'boss' or 'assault', bots are clamped to maxPlayers, botSkill to 0..7 (a
- * non-number is dropped). `mode=tactics` sets Rules.tactics from `map`, `mapSeed` and `seed`.
+ * non-number is dropped). `mode=tactics` sets Rules.tactics from `map`, `open` and `seed`.
  * Never sets maxPlayers, the limits or lockMap.
  */
 export const queryRules = (base: Partial<Rules>, query: URLSearchParams): Partial<Rules> => {
@@ -37,15 +39,18 @@ export const queryRules = (base: Partial<Rules>, query: URLSearchParams): Partia
   if (skill !== undefined) {
     rules.botSkill = Math.max(0, Math.min(Math.round(skill), 7));
   }
-  // A tactics match (src/server/tactics.ts): its map, its generated variant (`mapSeed`, a whole
-  // number) and the AI commanders' draws (`seed`, random when absent or not a number).
+  // A tactics match (src/server/tactics.ts): its map, the seed of its open map (`open`, a whole
+  // number of 32 bits; absent or anything else, the room draws one) and the AI commanders' draws
+  // (`seed`, random when absent or not a number).
   if (rules.mode === 'tactics') {
+    // A map tactics are not offered on (an arena) plays Highline.
+    rules.map = tacticsMap(rules.map);
     const seedOf = (v: number | undefined) =>
       v === undefined ? undefined : Math.floor(Math.abs(v)) % 2 ** 31;
-    const mapSeed = seedOf(num('mapSeed'));
+    const open = seedFrom(num('open'));
     rules.tactics = {
-      map: mapKey(rules.map),
-      ...(mapSeed === undefined ? {} : { mapSeed }),
+      map: rules.map,
+      ...(open === undefined ? {} : { open }),
       seed: seedOf(num('seed')) ?? Math.floor(Math.random() * 2 ** 31),
     };
   }

@@ -18,8 +18,11 @@ import type { Result, TacticsResult } from './result';
 import type { ServerText } from '../protocol/text';
 import { createTactics } from './tactics';
 import { tacticsHook } from './hook';
+import { openMap } from './open';
 import { tacticsView } from './view';
 import { warmFlights } from './dropship/seraph';
+import { BODIES } from './vehicles/data';
+import { stocked } from './vehicles/shop';
 
 /** The enemy's budget's raise when the player defends (`defend`): +30 %. */
 export const DEFEND_BONUS = 0.3;
@@ -55,6 +58,12 @@ export interface TacticsOptions {
    * same map; its definition is `def`, else mapOf()'s, whose generators' chunk must then be in.
    */
   mapSeed?: number;
+  /**
+   * The seed of an open map (gen/open/, the user, 2026-12-22: large spaces to walk, no parkour),
+   * played in place of the map's own where its key has a setting; the generators' chunk must then
+   * be in (gen/load.ts), else tacticsDef() throws. The game takes it by the link's definition.
+   */
+  open?: number;
   /** The enemy commander's draws (force.ts enemyForce()): random when unset. */
   seed?: number;
   /** The player's team, 0 (red) or 1: where the room seats him (red, about always) when unset. */
@@ -83,11 +92,14 @@ export interface TacticsOptions {
 }
 
 /**
- * The definition a tactics match on `map` plays (`own`, else the map's or its variant of `mapSeed`),
+ * The definition a tactics match on `map` plays (`own`, else its open map of `open`, else the map's or its variant of `mapSeed`),
  * with its buildings where they stand: the room's and every page's, the host's or a remote one's.
  */
-export const tacticsDef = (map: string, mapSeed?: number, own?: WorldDef) => {
-  const drawn = own ?? (mapSeed === undefined ? MAPS[map] : mapOf(map, 'ctf', mapSeed));
+export const tacticsDef = (map: string, mapSeed?: number, own?: WorldDef, open?: number) => {
+  // An open map asked is played or the match is not: never the hand-made one in its place, which
+  // was drawn without a word when the generators gave none (the user, 2026-12-23).
+  const wide = own || open === undefined ? undefined : openMap(map, open);
+  const drawn = own ?? wide ?? (mapSeed === undefined ? MAPS[map] : mapOf(map, 'ctf', mapSeed));
   // Highline's control points are buildings on this page alone (buildings/, lot 2, 2026-12-20): a
   // definition of their own, handed to the room and to the game, so the host and the prediction
   // collide with the same brushes; Highline itself, every other page's, is left as it is.
@@ -114,13 +126,18 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   const map = mapKey(o.map);
   const side = o.side === undefined ? undefined : o.side === 1 ? 1 : 0;
   const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
-  const { def, buildings, site } = tacticsDef(map, o.mapSeed, o.def);
+  const { def, buildings, site } = tacticsDef(map, o.mapSeed, o.def, o.open);
+  // The vehicles' crews are bodies of the room too, where the map has motor pools (vehicles/).
+  const bodies = def.open?.pools ? BODIES : ALL;
   const room = new Room(
     {
       map,
       mode: 'ctf',
-      bots: ALL,
-      maxPlayers: ALL,
+      bots: bodies,
+      // The host's pick of the next map (his pause menu) would load another world under the squads.
+      lockMap: true,
+      ...(o.open === undefined ? {} : { tactics: { map, open: o.open, seed } }),
+      maxPlayers: bodies,
       botSkill: 4,
       scoreLimit: WIN_HOLD,
       timeLimit: MATCH_TIME,
@@ -130,7 +147,7 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   );
   // Seraphfall's space for the dropship's flights, built while the match loads, not at its first drop.
   warmFlights(room.world);
-  const player = shopOf(o.player);
+  const player = stocked(shopOf(o.player), def);
   const tactics = createTactics(room, map, seed, {
     mine: player,
     foe: shopOf(

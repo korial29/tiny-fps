@@ -32,7 +32,9 @@ const seatOf = (seat: number | undefined) => (seat === undefined ? {} : { seat }
  */
 const tacticsOf = (room: Room, id: number) => {
   const wait = room.tactics?.wait?.();
+  const open = room.rules.tactics?.open;
   return {
+    ...(open === undefined ? {} : { open }),
     ...seatOf(room.tactics?.seat(id)),
     ...(room.held ? { held: true as const, ...(wait === undefined ? {} : { wait }) } : {}),
   };

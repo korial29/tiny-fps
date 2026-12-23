@@ -18,6 +18,7 @@ import type { Result } from '../../../src/shared/tactics/result';
 import type { Command, Squad } from '../../../src/shared/tactics/squads';
 import { heirOf } from '../../../src/shared/tactics/takeover';
 import { onRadar } from '../../../src/shared/tactics/fog';
+import { isCrew } from '../../../src/shared/tactics/vehicles/fleet';
 import type { TacticsFrame, TacticsSquad } from '../../../src/shared/protocol/tactics';
 import type { PlayerState } from '../../../src/shared/types';
 import type { World } from '../../../src/shared/world';
@@ -111,7 +112,9 @@ export const remoteSide = (o: {
     strength: () => frame?.of ?? [0, 0],
     kindOf: sq => o.shop.kinds[sq.type],
     up: sq => sq.ids.filter(id => alive(id)).length,
+    // A vehicle's crew is in no squad: the snapshot carries it only while it is aboard.
     benched: id =>
+      !isCrew(id) &&
       o.teamOf(id) === o.team() &&
       !!frame &&
       !(landed.has(id) && mine().some(s => s.ids.includes(id))),
@@ -120,6 +123,9 @@ export const remoteSide = (o: {
         flanksOf(points, team).map(p => p.at),
         { x: at[0], z: at[2] },
       ),
+    chances: () => frame?.chances ?? [],
+    vehicles: () => frame?.vehicles ?? [],
+    loading: () => frame?.loading,
     heroStatus: (): HeroStatus => {
       const hero = o.hero();
       const me = hero === undefined ? undefined : states.get(hero);
@@ -183,7 +189,8 @@ export const remoteSide = (o: {
           landed.add(p.id);
         }
       }
-      foe.ids = all.filter(p => o.teamOf(p.id) === 1 - o.team()).map(p => p.id);
+      // An enemy's vehicle is aimed at as a vehicle (vehicles/aim.ts), its crew never as fighters.
+      foe.ids = all.filter(p => o.teamOf(p.id) === 1 - o.team() && !isCrew(p.id)).map(p => p.id);
       const hero = o.hero();
       const body = hero === undefined ? undefined : states.get(hero);
       if (!body || result) {

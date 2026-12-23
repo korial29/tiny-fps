@@ -1279,7 +1279,8 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
 - **Modules.** `src/shared/tactics/`: `match.ts` (`createMatch()`: the room, its
   definition with the control points' buildings, `tacticsDef()`, the layer run
   after each tick), `tactics.ts` (squads, points, bank, drops, fog, heroes, the
-  end), `seats.ts` (two commander seats, a human's or the AI's), `hook.ts` (the
+  end; its parts in `setup.ts`, `muster.ts`, `watch.ts`, `refresh.ts` and
+  `score.ts`), `seats.ts` (two commander seats, a human's or the AI's), `hook.ts` (the
   pages' messages), `view.ts` (what each team is sent), `seating.ts` (a
   server's seats). The page: `demo/rts/mount.ts` (game, view, controls,
   requisition, boards) over a link, `demo/rts/link/`: `host.ts` (the room in
@@ -1299,6 +1300,71 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   `skin.ts` holds their look and sizes. They let the mouse through: `hits.ts` finds
   the part under our drawn cursor and `control.ts` does it. Several squads sent
   to one spot stand side by side (`group.ts`).
+- **Open maps** (the user, 2026-12-22: accessible, large spaces, no jumps, one
+  low storey at most, ramps and bridges for stairs). `src/shared/gen/open/`, in
+  the generators' lazy chunk, draws one from a seed: `plan.ts` (five plans),
+  `raster.ts` (the plan on 1 m cells), `clumps.ts` (cover), `pools.ts` (parking
+  kept for jeeps and planes, `WorldDef.open.pools`), `measure.ts` and
+  `check.ts` (what refuses a draw; `openPlan()` then tries the next one). The
+  numbers are in `data.ts`. A map's own part is a `Setting`
+  (`open/highline/`, drawn by `src/client/highline/open/`; `open/seraph/`,
+  `open/moon/`, `open/beach/`). What their drawings share is in `src/client/open/`.
+  `TacticsOptions.open` plays one, `mapOf()` never does. Every tactics match is
+  on one (the user, 2026-12-23): Battle and a server's room draw a seed each
+  match, the conquest's offensive takes it from the saved campaign
+  (`conquest/state.ts`), so a reload plays the same map.
+  `rts.html?map=highline&open=<seed>` plays a given one, and `npm run shots -- --target rts-open --seed <seed>` renders it.
+- **One world for all** (`tactics/open.ts`, the user, 2026-12-23). The page and
+  the server each draw the map from its seed, with maths that round alike
+  everywhere (`far()`, not `Math.hypot`), and compare its print (`printOf()`).
+  An open map that does not come is asked for once more (`shared/twice.ts`),
+  then the page says so and goes back (`MAP_LOST`); `tacticsDef()` throws, and
+  never plays the hand-made map in its place. A tactics room's map is locked
+  (`Rules.lockMap`).
+- **Open Seraphfall** (the user, 2026-12-22). The angel's sanctuary, whole and
+  flat over a lake of lava: `src/shared/gen/open/seraph/` holds its colours,
+  its cover and a sixth plan of its own, `isles` (`Setting.plans`), three
+  islands joined by bridges 15 to 24 m wide with parapets. Its brushes are all
+  ghosts; `src/client/seraph/open/` draws the floor, the edges, the ruins and
+  the crater from `WorldDef.open`, in a chunk of its own (`sanctuary`). It takes
+  a part (`HUE`) of the generated Seraphfall's palettes, so that the squads'
+  colours stay clear. `rts.html?map=seraphfall&open=<seed>` plays one,
+  `npm run shots -- --target rts-open-seraph --seed <seed>` renders it.
+- **Open Tranquility** (the user, 2026-12-22). A mining site levelled on a rise
+  in the great crater: `src/shared/gen/open/moon/` holds its colours, its cover
+  and a plan of its own, `mare`, six craters of three sizes round the middle.
+  `Setting.carve` reworks every plan before it is laid: a lone void becomes a
+  round crater, a canal a rille whose banks wander, and a ramp climbs 1 in 6 over
+  18 m, so that a jeep at full speed does not take off in half gravity
+  (`moon/ground.test.ts`). Its brushes are all ghosts; `src/client/moonscape/open/`
+  draws it from `WorldDef.open` in a chunk of its own (`outpost`): `client/open/field.ts` reads
+  the distance to the ground's edge off the floors, and the banks over the walls,
+  the bowls and the plain follow it. Its shaders are the hand-made map's but for the
+  regolith up close (`moonscape/open/shader.ts`): the tile's grain calmed where a look grazes
+  the ground, small stones traced in its place within 22 m. Nothing within 40 m of the site stands higher than
+  18 m over the ground: the planes fly from 20 m.
+  `rts.html?map=tranquility&open=<seed>` plays one,
+  `npm run shots -- --target rts-open-moon --seed <seed>` renders it.
+- **Open Landfall** (the user, 2026-12-22). A clearing between the sea and the
+  jungle, a Maya town's stone on it: `src/shared/gen/open/beach/` holds its
+  palettes, its cover (ruins, altars, huts, palm groves at the edges alone) and a
+  plan of its own, `bays`, two great bays from opposite sides and two cenotes.
+  `Setting.carve` turns the voids into cenotes, bays and winding rivers
+  (`open/shores.ts`, shared with Tranquility); a wall runs along every bank, so
+  water is scenery, never a way: `WorldDef.open.water` is its level, not
+  `WorldDef.water`. `src/client/landfall/open/` draws it in a chunk of its own
+  (`clearing`), with the hand-made map's shaders told that level (`WATERLINE`) and
+  its flags of stone (`PAVED`). Its palms stand on groves, islets and past the
+  edge only, none over the fighters.
+  `rts.html?map=landfall&open=<seed>` plays one,
+  `npm run shots -- --target rts-open-beach --seed <seed>` renders it.
+- **Fighters under an order** (the user, 2026-12-22). Their jumps always
+  succeed: after a bot's step the host bends a fall that misses to the landing's
+  nearest edge (`src/shared/bot/sure/`, called by `surely()` in
+  `room/bots.ts`), unless an enemy threw the body (`PlayerState.stun`). They take
+  the shortest way (`path(..., short)`, `src/shared/nav/short.ts`). Never the
+  hero played by hand, nor a bot without an order
+  ([bots](BOTS.md#under-a-commanders-order-the-user-2026-12-22)).
 - **Room hooks.** `Room.view` (`room/view.ts` `TeamView`) sends each team its own
   snapshot, without the enemies in its fog, and its MSG_TACTICS frame;
   `Room.tactics` (`TacticsHook`) reads the commanders' text messages, drives a
@@ -1314,19 +1380,80 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   MSG_TACTICS frame each `FRAME_EVERY` (0.5 s): points, bank, seen enemies, each
   side's hold, reinforcements and fighters, our squads (order, kind, fighters,
   formation, stance, high ground), those being loaded and the drops we may see; the roster's
-  `tactics: { seat, held, wait }`; and each match's end, `{ t: 'tactics', end }`.
+  `tactics: { seat, held, wait, open }`; and each match's end, `{ t: 'tactics', end }`.
+  A server's room speaks first: `{ t: 'world', map, open, print }` on connection
+  (`server/tactics.ts` `greet()`). The page draws that map and joins with
+  `world: print` (`demo/rts/link/meet.ts`); a join with no print or another is
+  refused (`OTHER_WORLD`), so a page or a server from before 2026-12-23 cannot
+  play with a newer one.
 - **Seats** (`seating.ts`). The first person to join takes red, the second blue,
   each in a bot's body of his team; a third is refused (`{ t: 'full', why }`).
   The match starts once both are ready, or `READY_WAIT` (60 s) after the first
   joined, an unready seat deploying the default force. A leaver's seat goes to
   the AI commander, his body to a bot, and the next person takes both back.
-  The lobby creates a room with `?mode=tactics&map=…` (`mapSeed`, `seed`
-  optional, `src/server/query.ts`).
+  The lobby creates a room with `?mode=tactics&map=…` (`open`, the map's seed,
+  and `seed` optional, `src/server/query.ts`). One match a room: a join after its
+  end is refused (`MATCH_OVER`), and a new room draws a new map.
 - **Fog** (`fog.ts`). A team sees an enemy in a line of sight of one of its
   fighters or under the radar of a flank it holds; the snapshot leaves the
   others out (bodies down stay in), the frame's `seen` names those it carries,
   and the client predicts with `{ fog: true }` (`play/predict.ts`), so that one
   coming out of the fog never slides from where he was last seen.
+- **Vehicles** (`vehicles/`, the user, 2026-12-22), on a map with motor pools
+  alone (`WorldDef.open`): elsewhere the shop has none (`shop.ts` `stocked()`)
+  and nothing below runs.
+  - **Jeeps**, two a side at most beside its squads. Bought at the requisition
+    from the squads' budget (`SeatPlan.vehicles`), or from the bank, loaded as a
+    squad is (`tactics/loading.ts`: one at a time, held, cancelled, its place
+    kept) and at the pool `DROP_DELAY` after the click (`fleet.ts`). The AI's is
+    bought at once. A lost one costs `REBUY_SHARE`
+    of its price. The prices are in `data.ts`.
+  - **The last chance** (`chance.ts`), which no one buys: a plane and a squad,
+    free, once a match, when the enemy holds the majority of the points and
+    `LEFT` (half) at most of the fighters a side deployed is left, up or on their
+    way in a drop. The plane comes `COMES_IN` seconds later whatever the side's
+    jeeps (`Fleet.grant()`) and circles the point nearest its base until told
+    otherwise. The squad is the side's neediest (`reinforce.ts` `neediest()`: a
+    wiped one first, one with a drop on its way last), brought back to
+    `FREE_MEN` fighters by the usual drop (`drops.ts` `rally()`). Both sides are
+    told (the frame's `chances`, the page's `news.ts`), in the fog too.
+  - Each has a fixed slot of `Room.rovers` by side, place and kind
+    (`indexOf()`). `Room.slots` keeps the unused ones empty
+    (`rover/vacant.ts`: undrawn, unhittable), so no index ever shifts.
+  - Crews are spare bodies, ids `ALL` and up (`isCrew()`, `BODIES` in all),
+    benched until needed. They take no point and are no fighter up, but a side
+    with a vehicle left is not wiped out. `Room.minds` hands the driver's or the
+    pilot's input to the room; the gunner is his own bot.
+  - The jeep takes the shortest way with room for it over a metre grid of the
+    floor (`grid.ts`, `jeep.ts`). The plane (`plane.ts`) flies 20 to 25 m up
+    over the parapets and circles a spot or a foe. Each side's flies at its own
+    height; which side takes the lower is drawn for each match (`LEVELS`), for
+    the lower of two planes that meet comes out better.
+  - Both fire their lasers in short bursts at the foe they are after, else at the
+    nearest one their side sees (`guns.ts`, `GUNS`). The plane has no missile.
+  - A plane lifts the fog `PLANE_FOG` round it on the ground. An enemy vehicle
+    in the fog goes out as an empty slot, its crew left out (`TeamView.rovers`,
+    `absent`). `Room.plating` turns several hp of shots into one: a squad
+    shoots at one hull together. A harpoon or a disc counts for `Room.pierce` of
+    them, and a blast goes through it for its `Room.blasted` share. All three
+    change nothing in the other modes.
+  - Wire (`protocol/vehicles.ts`): `vehicle` and `garage` messages (`garage`
+    with `cancel`, as `recruit`), `ready` with `vehicles`, and a section at the
+    end of the frame while there is any vehicle to tell of, while the side loads
+    a jeep, or once a last chance has come.
+  - The page (`demo/rts/`): the requisition picks the jeeps, ours stand in
+    the squads' strip after them and the jeep loads from a card under theirs
+    (`vehicles/tiles.ts`; the plane's portrait only once it has come), with
+    pictures drawn at run time from the game's own models (`vehicles/pictures.ts`,
+    `raster.ts`), and the controls select and order them
+    with the squads, each its own order (`control/`: `aim.ts` the cursor's hit,
+    `orders.ts` the selection; G then a right click sends the plane on patrol).
+    `vehicles/marks.ts` and `vehicles/radar.ts` draw them. A vehicle's place is
+    read from its driver's body (`vehicles/spot.ts`): the frame's `at` is where
+    its order takes it.
+  - The AI (`ai.ts`) requisitions a jeep in `TAKES` of its matches, keeps its
+    vehicles just ahead of its strongest squad, and buys a jeep when no squad
+    needs the points.
 
 ### Movement
 

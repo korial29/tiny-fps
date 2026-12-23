@@ -77,6 +77,8 @@ export type Config = {
   map?: string;
   /** A generated variant of the map, drawn from this seed (shared/gen/, mapOf()). */
   seed?: number;
+  /** The tactics' open map of the seed, or of this one without a `seed` (shared/gen/open/). */
+  open?: number;
   /** With `seed` on Highline, Tranquility, Landfall or Seraphfall: the seed's layout as drawn, unchecked, in this palette (gen/highline/data.ts, gen/moon/data.ts, gen/beach/data.ts, gen/seraph/data.ts PALETTES). */
   palette?: number;
   /** The map's rovers and ships parked on their spawns and pads, as a match starts (rover/park.ts). */

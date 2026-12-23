@@ -108,6 +108,8 @@ export const SPLAT_COOLDOWN = TACKLE_COOLDOWN;
  */
 export interface Wear {
   graze: number;
+  /** The hp its plating has taken off it since its last whole one (Room.plating). */
+  dent: number;
 }
 /** Ticks between two of a bot's views to the players who watch it. */
 export const WATCH = 6;
@@ -191,7 +193,7 @@ export const setEvery: Every = (cb, ms) => {
 };
 
 /** A vehicle parked afresh, for the host's own count of its damage. */
-export const NEW: Wear = { graze: 0 };
+export const NEW: Wear = { graze: 0, dent: 0 };
 /** A player out of any saber lock. */
 export const FREE = { lock: 0, foe: 0, pushes: 0, pressed: false, exec: 0 };
 /** Where a rewound copy of a player stood and looked, to put over his live state. */

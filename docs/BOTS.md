@@ -471,3 +471,26 @@ these bots, 77 to 120 s with them; at 220 (`BOSS_HP`), red wins 4 of 6 in 324 to
 the bunker reached in all six, his health left 26 and 256 in the two lost,
 one bot idle 10 s once in 36. The bots before, at 220: 4 of 6 in 355 to 414 s,
 the Dictator firing no rocket in his bunker (no bot used the launcher).
+
+## Under a commander's order (the user, 2026-12-22)
+
+For a bot with an entry in `Room.orders` alone; any other bot plays as before,
+state for state.
+
+- **Sure jumps** (`src/shared/bot/sure/`). A bot never falls when it jumps. Each
+  tick after its step, falling, it looks along its flight: with no floor where
+  its way means it to come down (`BotMove.comesDown()`), its speed is bent by
+  `BEND` a tick at most into the arc that ends on the nearest edge of that floor,
+  or of the floor it left. The physics still fly it, so it goes through no wall.
+  It is put on the edge only when the arcs fail, a wall or a ceiling holds
+  it, or it is about to die. A body in a stumble (a tackle, a bump, a hook, a
+  shock, a blast) falls as anyone till it stands again. A car driven off an edge
+  still falls. No link gets a `fails` from it.
+- **The shortest way** (`src/shared/nav/short.ts`). `path(..., short)` counts a
+  link at the seconds it takes, whatever came down off it, enters each portal on
+  the line to the goal, and goes straight to the farthest point in sight over
+  floor all along, a body wide. On its way it cuts to a farther point once in
+  sight (`ahead()`), rather than go back for one it slid or vaulted past. At the
+  wheel of a car it keeps the ordinary way, whose points follow the relief.
+- **Stuck** (`unstick.ts`), it plans the shortest way again, then steps aside,
+  and only then takes the routes in turn.

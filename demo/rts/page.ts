@@ -3,6 +3,7 @@
 // sidebar, the score bar, the end screen and the Tab button, with their styles. Each is fixed over the window; the
 // ids are the ones the controls look them up by (hits.ts).
 import { SKIN } from './skin';
+import { RIDE_SKIN } from './vehicles/skin';
 
 const STYLE = `
 #rts-game {
@@ -151,7 +152,7 @@ const STYLE = `
 export const createPage = (host: HTMLElement) => {
   const style = document.createElement('style');
   style.dataset.rtsPage = '';
-  style.textContent = STYLE + SKIN;
+  style.textContent = STYLE + SKIN + RIDE_SKIN;
   document.head.append(style);
   const root = document.createElement('div');
   root.className = 'rts-page';
@@ -191,7 +192,7 @@ export const createPage = (host: HTMLElement) => {
     tip: el('div', 'tip', true),
     score: el('div', 'score', true),
     end: el('div', 'end', true),
-    /** A word over the frozen view: waiting for the other commander, or the seats taken (lot 7). */
+    /** A word over the frozen view: waiting for the other commander, or the seats taken (lot 7); over the match, a plane just come (news.ts). */
     note: el('div', 'note', true),
     /** The Tab button (tab.ts). */
     tab: el('div', 'tab', true),

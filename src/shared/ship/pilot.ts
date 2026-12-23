@@ -254,7 +254,7 @@ export const pilot = (
   }
   for (const k of SHIP.BODY) {
     const [x, y, z] = point(r, 0, -SHIP.DROP, k);
-    const [px, pz] = shove({ x, y: y + 0.6, z }, w, SHIP.H - 0.6, SHIP.R);
+    const [px, pz] = shove({ x, y: y + 0.6, z }, w, SHIP.H - 0.6, SHIP.R, !!w.def.open);
     const d = px * px + pz * pz;
     if (d) {
       r.x += px;
@@ -268,7 +268,7 @@ export const pilot = (
   for (const s of [-1, 1]) {
     const [, le, te, , low] = section(TIP.X);
     const [x, y, z] = point(r, s * TIP.X, low, (le + te) / 2);
-    const [px, pz] = shove({ x, y, z }, w, WING_H, TIP.R);
+    const [px, pz] = shove({ x, y, z }, w, WING_H, TIP.R, !!w.def.open);
     const d = px * px + pz * pz;
     if (d) {
       r.x += px;

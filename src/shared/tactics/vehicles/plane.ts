@@ -1,0 +1,181 @@
+// A bot at a plane's stick under its commander's orders (the user, 2026-12-22: reconnaissance and a
+// light support): straight up off its pad, straight across at its own height over every solid of the
+// map, round a circle on patrol or about a foe, down on its pad. Its lasers are guns.ts's.
+// It flies with a player's own keys and look (ship/pilot.ts). Pure but for its memory of its
+// heading, no DOM (drivers.test.ts).
+import type { Intent } from '../../bot/types';
+import { flat, toward } from '../../bot/geometry';
+import type { Vec3 } from '../../nav';
+import { forward } from '../../physics';
+import { vacant } from '../../rover/vacant';
+import { SHIP } from '../../ship/constants';
+import { KEY } from '../../types';
+import type { Rover } from '../../types';
+import type { World } from '../../world';
+import {
+  APART,
+  APART_Y,
+  CARROT,
+  CIRCLE,
+  CLIMB,
+  CRUISE,
+  EDGE,
+  HOP,
+  MEETS,
+  OVER_PAD,
+  SINK,
+  SOON,
+  TOUCHDOWN,
+  TURN_V,
+} from './data';
+import { gridOf } from './grid';
+
+export interface Foe {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vz: number;
+}
+
+/** What a plane is about this tick. */
+export type Flight =
+  /** Over a spot; without one it stays down on the ground it stands on. */
+  | { kind: 'hold'; at?: Vec3 }
+  | { kind: 'patrol'; at: Vec3 }
+  /** Round a foe, wherever he goes. */
+  | { kind: 'attack'; foe: Foe }
+  /** Down on its pad (the floor under its skids, and the way its nose lies). */
+  | { kind: 'land'; pad: readonly [number, number, number, number] };
+
+/** The pull it wants before a key goes down (m/s²): a tick of the engines gives 0.4 m/s. */
+const NUDGE = 1.5;
+
+/**
+ * On the ground: a ship whose pilot lets go of every key hovers at the floor's height without
+ * standing on it (pilot.ts). Held down, it stands.
+ */
+const DOWN = KEY.CROUCH;
+
+type Flat = [x: number, z: number];
+
+/** Whether plane `r`, the higher, is about to pass through ship `o`. */
+const over = (r: Rover, o: Rover): boolean => {
+  if (o === r || !o.ship || vacant(o) || r.y < o.y || r.y - o.y > APART_Y + HOP) {
+    return false;
+  }
+  const [x, z, u, v] = [o.x - r.x, o.z - r.z, o.vx - r.vx, o.vz - r.vz];
+  // The moment they are nearest, on their present ways.
+  const t = Math.max(0, Math.min(SOON, -(x * u + z * v) / (u * u + v * v || 1)));
+  return Math.hypot(x + u * t, z + v * t) < MEETS;
+};
+
+export const createPlane = (w: World, level: number) => {
+  const { x0, z0, w: wide, l: long } = gridOf(w);
+  const high = w.def.open!.ground + level;
+  /** `at` kept `edge` metres inside the map. */
+  const within = (at: readonly number[], edge = EDGE): Flat => [
+    Math.max(x0 + edge, Math.min(x0 + wide - edge, at[0])),
+    Math.max(z0 + edge, Math.min(z0 + long - edge, at[at.length - 1])),
+  ];
+  /** The way its nose stays while it hovers. */
+  let face: number | undefined;
+  let down = false;
+
+  /** The keys and look that give it the speed (vx, vz) and the height `h`. */
+  const fly = (r: Rover, [vx, vz]: Flat, h: number, fleet: readonly Rover[]): Intent => {
+    // Off its pad: up over everything first.
+    const low = r.y < high - 4 && h > r.y;
+    let [ux, uz] = low ? [0, 0] : [vx, vz];
+    for (const o of fleet) {
+      const d = flat(o.x, o.z, r.x, r.z);
+      if (o !== r && o.ship && !vacant(o) && d < APART && Math.abs(o.y - r.y) < APART_Y && !low) {
+        const away = (1 - d / APART) * CRUISE;
+        ux += ((r.x - o.x) / (d || 1)) * away;
+        uz += ((r.z - o.z) / (d || 1)) * away;
+      }
+    }
+    if (!low && fleet.some(o => over(r, o))) {
+      h += HOP;
+    }
+    const speed = Math.hypot(ux, uz);
+    // What the engines must give: the speed it lacks, and the drag at the speed it has.
+    const [ax, az] = [(ux - r.vx) * 2 + r.vx * 0.5, (uz - r.vz) * 2 + r.vz * 0.5];
+    let yaw = face ?? r.yaw;
+    if (speed > 3) {
+      const [dx, dz] = [ux / speed, uz / speed];
+      const on = ax * dx + az * dz;
+      const go = Math.max(on, 8);
+      yaw = toward(0, 0, dx * go + (ax - dx * on), dz * go + (az - dz * on));
+      face = undefined;
+    } else {
+      face = yaw;
+    }
+    const [fx, fz] = forward(r.yaw);
+    const [push, side] = [ax * fx + az * fz, az * fx - ax * fz];
+    const climb = Math.max(-SINK, Math.min(CLIMB, (h - r.y) * 1.2));
+    return {
+      keys:
+        (push > NUDGE ? KEY.FORWARD : push < -NUDGE ? KEY.BACK : 0) |
+        (side > NUDGE ? KEY.RIGHT : side < -NUDGE ? KEY.LEFT : 0) |
+        (r.vy < climb - 0.4 ? KEY.JUMP : r.vy > climb + 0.4 ? KEY.CROUCH : 0),
+      yaw,
+      pitch: 0,
+    };
+  };
+
+  /** Toward (x, z) at `v`, slower as it comes up to it. */
+  const to = (r: Rover, [x, z]: Flat, v: number, stop = true): Flat => {
+    const d = flat(r.x, r.z, x, z);
+    const s = (stop ? Math.min(v, Math.sqrt(12 * d), d * 1.5) : v) / (d || 1);
+    return [(x - r.x) * s, (z - r.z) * s];
+  };
+
+  const land = (
+    r: Rover,
+    [x, y, z, yaw]: readonly [number, number, number, number],
+    fleet: readonly Rover[],
+  ): Intent => {
+    const d = flat(r.x, r.z, x, z);
+    if (r.steer < 0 && d < OVER_PAD * 2) {
+      return { keys: DOWN, yaw, pitch: 0 };
+    }
+    down = d < (down ? 3 * OVER_PAD : OVER_PAD) && (down || Math.hypot(r.vx, r.vz) < 2);
+    if (!down) {
+      return fly(r, to(r, [x, z], CRUISE), high, fleet);
+    }
+    face = yaw;
+    const over = r.y - SHIP.DROP - y;
+    // The sink eases to a touch: never faster than TOUCHDOWN over the last metres.
+    return fly(r, to(r, [x, z], 2.5), r.y - Math.max(TOUCHDOWN / 1.2, over * 0.6), fleet);
+  };
+
+  return {
+    /** The pilot's input this tick. */
+    think(r: Rover, f: Flight, fleet: readonly Rover[]): Intent {
+      if (f.kind !== 'land') {
+        down = false;
+      }
+      if (f.kind === 'land') {
+        return land(r, f.pad, fleet);
+      }
+      if (f.kind === 'hold' && !f.at) {
+        return { keys: DOWN, yaw: r.yaw, pitch: 0 };
+      }
+      let v: Flat;
+      if (f.kind === 'patrol' || f.kind === 'attack') {
+        const at = f.kind === 'patrol' ? [f.at[0], f.at[2]] : [f.foe.x, f.foe.z];
+        const [cx, cz] = within(at, EDGE + CIRCLE);
+        const a = Math.atan2(r.z - cz, r.x - cx) + CARROT;
+        const on: Flat = [cx + CIRCLE * Math.cos(a), cz + CIRCLE * Math.sin(a)];
+        const far = flat(r.x, r.z, cx, cz) > 2 * CIRCLE;
+        v = to(r, on, far ? CRUISE : TURN_V, false);
+      } else {
+        v = f.at ? to(r, within([f.at[0], f.at[2]]), CRUISE) : [0, 0];
+      }
+      return fly(r, v, high, fleet);
+    },
+  };
+};
+
+export type Plane = ReturnType<typeof createPlane>;

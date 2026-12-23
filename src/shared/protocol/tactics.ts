@@ -16,28 +16,44 @@
 //   drops × [team u8][n u8][left u8][due u16][x i16][y i16][z i16]: a drop under way the team may
 //     see (its own, the enemy's under its radar), its squad, its seconds left in tenths, the tick
 //     it lands (its key, modulo 65536) and its spot in 1/16 m.
-//   trainings × [kind u8][state u8]: its squads being loaded (tactics/training.ts), bit 7 held, the
+//   trainings × [kind u8][state u8]: its squads being loaded (loading.ts), bit 7 held, the
 //     others how far it is, 0 to 127.
+//   then, while there is any it may know of, the vehicles, the last chances come and the jeep
+//     being loaded (vehicles.ts): [head u8], a byte a chance, 2 the loading and 13 a vehicle.
 //   bank: the team's points, rounded, to 65535. seen: bit n set when fighter n (ids go below ALL,
 //     up to ALL, 32) is an enemy this team sees through the fog. held: each side's seconds holding
 //     the majority, in tenths; bought: each side's reinforcements; up and of: each side's fighters
 //     up, and in its squads.
 import { ALL, MAX_SQUADS } from '../tactics/data';
-import type { Training } from '../tactics/training';
+import { BODIES, MAX_VEHICLES, SLOTS } from '../tactics/vehicles/data';
+import type { Training } from '../tactics/loading';
 import { MSG_TACTICS } from './constants';
+import { getLoading, LOADING_BYTES, putLoading } from './loading';
+import {
+  MAX_VEHICLES_WIRE,
+  VEHICLE_ORDERS,
+  getVehicles,
+  putVehicles,
+  vehiclesSize,
+} from './vehicles';
+import type { TacticsVehicle, VehicleText } from './vehicles';
+import type { LastChance } from '../tactics/vehicles/types';
 import { clamp16, POS } from './wire';
 
 export const [TACTICS_HEAD, TACTICS_POINT, TACTICS_SQUAD, TACTICS_DROP] = [21, 2, 13, 11];
-const TACTICS_TRAINING = 2;
 /** The most points, squads and drops a frame carries (MAX_SQUADS is 4; maps have three points). */
 export const [MAX_POINTS, MAX_SQUADS_WIRE, MAX_DROPS] = [8, MAX_SQUADS, 2 * MAX_SQUADS];
-/** The biggest frame: 8 points, 4 squads, 8 drops and a loading a slot. */
+/**
+ * The biggest frame: 8 points, 4 squads, 8 drops, a loading a slot, and 6 vehicles with
+ * both last chances and a jeep loading.
+ */
 export const TACTICS_MAX_BYTES =
   TACTICS_HEAD +
   TACTICS_POINT * MAX_POINTS +
   TACTICS_SQUAD * MAX_SQUADS_WIRE +
   TACTICS_DROP * MAX_DROPS +
-  TACTICS_TRAINING * MAX_SQUADS_WIRE;
+  LOADING_BYTES * MAX_SQUADS_WIRE +
+  vehiclesSize(MAX_VEHICLES_WIRE, 2, true);
 export const NO_OWNER = 255;
 /** A squad's order on the wire. */
 export const ORDER_KIND = {
@@ -52,8 +68,6 @@ export const ORDER_KIND = {
 export type OrderKind = keyof typeof ORDER_KIND;
 const KIND_NAMES = Object.keys(ORDER_KIND) as OrderKind[];
 const BAR = 127;
-/** A loading's bit when it is held. */
-const HELD = 128;
 /** The most squad types a side picks from (an index bound, a buy's kind and a force's entries). */
 const MAX_TYPES = 16;
 /** Tenths of a second, the hold's and a drop's quantum. */
@@ -105,6 +119,12 @@ export interface TacticsFrame {
   /** Each side's fighters up, and in its squads. */
   up: number[];
   of: number[];
+  /** Its vehicles, those there or on their way, and the enemy's it sees: unset without any. */
+  vehicles?: TacticsVehicle[];
+  /** The sides' last chances come this match, plane and squad, whatever the fog: unset without any. */
+  chances?: LastChance[];
+  /** Its jeep being loaded: unset without one. */
+  loading?: Training;
 }
 
 const maskOf = (ids: readonly number[]) =>
@@ -126,12 +146,14 @@ export const encodeTactics = (f: TacticsFrame): ArrayBuffer => {
   const ns = Math.min(f.squads.length, MAX_SQUADS_WIRE);
   const nd = Math.min(f.drops.length, MAX_DROPS);
   const trainings = (f.trainings ?? []).slice(0, MAX_SQUADS_WIRE);
+  const { vehicles = [], chances = [], loading } = f;
   const buf = new ArrayBuffer(
     TACTICS_HEAD +
       TACTICS_POINT * np +
       TACTICS_SQUAD * ns +
       TACTICS_DROP * nd +
-      TACTICS_TRAINING * trainings.length,
+      LOADING_BYTES * trainings.length +
+      vehiclesSize(vehicles.length, chances.length, !!loading),
   );
   const v = new DataView(buf);
   v.setUint8(0, MSG_TACTICS);
@@ -178,10 +200,10 @@ export const encodeTactics = (f: TacticsFrame): ArrayBuffer => {
     o += TACTICS_DROP;
   }
   for (const t of trainings) {
-    v.setUint8(o, t.kind & 0xff);
-    v.setUint8(o + 1, Math.min(BAR, u8(t.share * BAR)) | (t.paused ? HELD : 0));
-    o += TACTICS_TRAINING;
+    putLoading(v, o, t);
+    o += LOADING_BYTES;
   }
+  putVehicles(v, o, vehicles, chances, loading);
   return buf;
 };
 
@@ -192,19 +214,20 @@ export const decodeTactics = (buf: ArrayBuffer): TacticsFrame | null => {
   }
   const v = new DataView(buf);
   const [np, ns, nd, nt] = [1, 2, 3, 20].map(at => v.getUint8(at));
+  const base =
+    TACTICS_HEAD + TACTICS_POINT * np + TACTICS_SQUAD * ns + TACTICS_DROP * nd + LOADING_BYTES * nt;
   if (
     v.getUint8(0) !== MSG_TACTICS ||
     np > MAX_POINTS ||
     ns > MAX_SQUADS_WIRE ||
     nd > MAX_DROPS ||
     nt > MAX_SQUADS_WIRE ||
-    buf.byteLength !==
-      TACTICS_HEAD +
-        TACTICS_POINT * np +
-        TACTICS_SQUAD * ns +
-        TACTICS_DROP * nd +
-        TACTICS_TRAINING * nt
+    buf.byteLength < base
   ) {
+    return null;
+  }
+  const more = buf.byteLength > base ? getVehicles(v, base) : undefined;
+  if (more === null) {
     return null;
   }
   let o = TACTICS_HEAD;
@@ -245,14 +268,7 @@ export const decodeTactics = (buf: ArrayBuffer): TacticsFrame | null => {
       at: spotOf(v, o + 5),
     });
   }
-  const trainings = Array.from({ length: nt }, (_, i): Training => {
-    const state = v.getUint8(o + i * TACTICS_TRAINING + 1);
-    return {
-      kind: v.getUint8(o + i * TACTICS_TRAINING),
-      share: (state & BAR) / BAR,
-      paused: state >= HELD,
-    };
-  });
+  const trainings = Array.from({ length: nt }, (_, i) => getLoading(v, o + i * LOADING_BYTES));
   const both = (read: (t: number) => number) => [read(0), read(1)];
   return {
     points,
@@ -265,6 +281,9 @@ export const decodeTactics = (buf: ArrayBuffer): TacticsFrame | null => {
     up: both(t => v.getUint8(16 + t)),
     of: both(t => v.getUint8(18 + t)),
     ...(nt ? { trainings } : {}),
+    ...(more?.vehicles.length ? { vehicles: more.vehicles } : {}),
+    ...(more?.chances.length ? { chances: more.chances } : {}),
+    ...(more?.loading ? { loading: more.loading } : {}),
   };
 };
 
@@ -306,8 +325,9 @@ export type TacticsText =
   | { t: 'recruit'; kind: number; pad?: boolean; cancel?: boolean }
   /** The drop's spot, metres. */
   | { t: 'drop'; at: [number, number, number] }
-  /** The requisition's force (the types of its squads) and the commander ready. */
-  | { t: 'ready'; force: number[] }
+  /** The requisition's force (the types of its squads), its vehicles (kinds) and the commander ready. */
+  | { t: 'ready'; force: number[]; vehicles?: number[] }
+  | VehicleText
   /** Tab: the hero played by hand, or back to the tactics view. */
   | { t: 'possess'; on: boolean };
 
@@ -340,7 +360,7 @@ export const parseTacticsText = (raw: string): TacticsText | null => {
         !list(m.squads, MAX_SQUADS_WIRE, MAX_SQUADS_WIRE) ||
         new Set(m.squads).size !== m.squads.length ||
         (m.to !== undefined && !spot(m.to)) ||
-        (m.foe !== undefined && !index(m.foe, ALL)) ||
+        (m.foe !== undefined && !index(m.foe, BODIES)) ||
         (arg !== undefined &&
           !(typeof arg === 'string' ? arg.length <= ARG_LEN : Number.isFinite(arg))) ||
         (kind === 'move' && m.to === undefined) ||
@@ -375,8 +395,39 @@ export const parseTacticsText = (raw: string): TacticsText | null => {
     case 'drop':
       return spot(m.at) ? { t: 'drop', at: m.at } : null;
     case 'ready':
-      return list(m.force, MAX_SQUADS_WIRE, MAX_TYPES) && m.force.length > 0
-        ? { t: 'ready', force: m.force }
+      return list(m.force, MAX_SQUADS_WIRE, MAX_TYPES) &&
+        m.force.length > 0 &&
+        (m.vehicles === undefined || list(m.vehicles, MAX_VEHICLES, MAX_TYPES))
+        ? {
+            t: 'ready',
+            force: m.force,
+            ...(m.vehicles !== undefined ? { vehicles: m.vehicles as number[] } : {}),
+          }
+        : null;
+    case 'vehicle': {
+      const kind = VEHICLE_ORDERS.find(k => k === m.kind);
+      const goes = kind === 'move' || kind === 'patrol';
+      if (
+        !kind ||
+        !list(m.slots, SLOTS, SLOTS) ||
+        !m.slots.length ||
+        new Set(m.slots).size !== m.slots.length ||
+        (goes ? !spot(m.to) : m.to !== undefined) ||
+        (kind === 'attack' ? !index(m.foe, BODIES) : m.foe !== undefined)
+      ) {
+        return null;
+      }
+      return {
+        t: 'vehicle',
+        slots: m.slots,
+        kind,
+        ...(goes ? { to: m.to as [number, number, number] } : {}),
+        ...(kind === 'attack' ? { foe: m.foe as number } : {}),
+      };
+    }
+    case 'garage':
+      return index(m.kind, MAX_TYPES) && (m.cancel === undefined || typeof m.cancel === 'boolean')
+        ? { t: 'garage', kind: m.kind, ...(m.cancel ? { cancel: true } : {}) }
         : null;
     case 'possess':
       return typeof m.on === 'boolean' ? { t: 'possess', on: m.on } : null;

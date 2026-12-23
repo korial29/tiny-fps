@@ -11,6 +11,7 @@ import type { World } from '../world';
 import { ROVER, SEATS, DROP, OUT, LEDGE, f32, min, max } from './constants';
 import { at } from './geometry';
 import { drive } from './drive';
+import { vacant } from './vacant';
 
 /**
  * Puts the body of a player on seat `s` (0 the driver's, 1 the rider's) of the rover, with its
@@ -112,11 +113,11 @@ export const gap2 = (r: Rover, p: { x: number; z: number }): number =>
 
 /**
  * A player on foot near enough to get in: on the floor plane within ENTER_R of the centre, and
- * within the reach in height (a ship's ENTER_H). A wreck has no seat.
+ * within the reach in height (a ship's ENTER_H). A wreck has no seat, nor has an empty slot.
  */
 export const nearby = (r: Rover, p: { x: number; y: number; z: number }): boolean => {
   const [k, h] = r.ship ? [SHIP.ENTER_R, SHIP.ENTER_H] : [ROVER.ENTER_R, ROVER.ENTER_R];
-  return !r.wreck && Math.abs(r.y - p.y) <= h && gap2(r, p) <= k * k;
+  return !r.wreck && !vacant(r) && Math.abs(r.y - p.y) <= h && gap2(r, p) <= k * k;
 };
 
 /**

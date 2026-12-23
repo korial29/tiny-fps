@@ -3,6 +3,7 @@
 // never twice in a row, saved, and its armies, budgets and stars.
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../../shared/kit';
+import { openOf } from '../../../shared/gen/open';
 import { UNLOCKS } from '../../../shared/rank/data';
 import { DROP_RANK, SQUAD_TYPES } from '../../../shared/tactics/data';
 import { CAPITAL, FACTIONS, NEUTRAL, POOLS, TERRITORIES } from '../data';
@@ -150,7 +151,7 @@ describe('conquest offensive', () => {
       3,
     );
     expect(a.map).toBe('highline');
-    expect(a.mapSeed).toBeTypeOf('number');
+    expect(a.open).toBeTypeOf('number');
     expect(a.player.kinds.every(k => k.role == ROLE.NINJA)).toBe(true);
     expect(a.enemy.kinds.every(k => k.role == ROLE.MARINE)).toBe(true);
     expect('defend' in a).toBe(false);
@@ -168,8 +169,34 @@ describe('conquest offensive', () => {
       3,
     );
     expect(d.defend).toBe(true);
-    expect(d.mapSeed).toBeUndefined();
+    // A capital too plays an open map (the user, 2026-12-23).
+    expect(d.open).toBeTypeOf('number');
     expect(d.enemy.kinds.every(k => k.role == ROLE.HUNTER)).toBe(true);
+  });
+
+  it('plays an open map of the region on all four, the same one after a reload (the user, 2026-12-23)', () => {
+    for (const id of [lesser[0], moon[0], seraph[0], CAPITAL[ROLE.MARINE]].concat(
+      beach.filter(offensiveOn)[0],
+    )) {
+      const region = TERRITORIES.find(t => t.id == id)!.region;
+      const c = fighting(
+        ROLE.NINJA,
+        { territory: id, kind: 'counter', mode: 'offensive', enemy: ROLE.HUNTER },
+        ROLE.NINJA,
+      );
+      const { map, open } = offensiveOf(c, 3);
+      expect(map).toBe(region);
+      const look = openOf(map!, open)?.look;
+      expect(look).toMatch(/^open:/);
+      // The save carries no field of its own for it: one made before plays an open map too.
+      const saved = JSON.parse(JSON.stringify(c)) as unknown;
+      expect(offensiveOf(parse(saved)!, 3).open).toBe(open);
+      // The next one in the region has another look (the user, 2026-12-18).
+      const next = record(c, true);
+      expect(next.looks?.[region]).toBe(look);
+      const again = { ...c, looks: next.looks! };
+      expect(openOf(map!, offensiveOf(again, 3).open)?.look).not.toBe(look);
+    }
   });
 
   it('earns a star for no squad lost, a win before the clock, the hero never down', () => {

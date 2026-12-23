@@ -1,0 +1,236 @@
+// The open Tranquility's ground, drawn: the levelled regolith in its own stone, packed and dark along
+// the ways, pale where a crater threw it out; a bank round every crater, every rille and the site's
+// edge, over the walls that stop a body there; the bowls, and the great crater's plain far under and
+// round the site, up to its wall.
+import type { OpenDef } from '../../../shared/gen/open/types';
+import { SURF } from '../../../shared/gen/open/types';
+import { clamp } from '../../../shared/maths/clamp';
+import { hash } from '../../../shared/maths/hash';
+import { noise } from '../../../shared/maths/noise';
+import { TEX } from '../../../shared/types';
+import { unit } from '../../mesh';
+import type { Vec3 } from '../../mesh';
+import { ease } from '../../shape/ease';
+import { lerp } from '../../shape/vec';
+import { beyond, rings } from '../../open/rings';
+import { boulder } from '../rocks';
+import {
+  BANK,
+  BANK_LIGHT,
+  BOWL,
+  DEEP,
+  FAR,
+  GROUND_TILE,
+  PLAINS,
+  RINGS,
+  STONES,
+  STRAY,
+  THROWN,
+  TONE,
+  WEAVE,
+} from './data';
+import type { Foot } from '../../open/feet';
+import type { Field } from '../../open/field';
+
+/** A vertex of regolith: its light packed over `pal`, twice its tint's index (render/level.ts); `at`, where its stone is read on the plan, `p`'s own by default. */
+type Put = (o: number[], p: Vec3, n: Vec3, light: number, at?: Vec3) => void;
+export const regolith =
+  (pal: number): Put =>
+  (o, p, n, light, at = p) => {
+    const [x, , z] = at;
+    // The stone's metre turned and pulled about: from the commander's height its rows would show.
+    const { scale, turn, pull, slow } = WEAVE;
+    const u = scale * (x + turn * z) + pull * noise(x * slow, z * slow, 3);
+    const v = scale * (z - turn * x) + pull * noise(x * slow, z * slow, 5);
+    o.push(...p, ...n, u, v, TEX.STONE, pal + clamp(light, 0.05, 1.9));
+  };
+
+/** How light the level ground is at (x, z). */
+export const tone = (f: Field, x: number, z: number) => {
+  const d = -f.past(x, z);
+  // What was thrown out of a crater: rays from its lip.
+  const [u, v] = f.way(x, z);
+  const ray = noise(4 * u + 0.05 * x, 4 * v + 0.05 * z, 19);
+  const near = clamp(1 - d / THROWN);
+  return (
+    TONE.mean +
+    TONE.swell * (2 * noise(x * 0.035, z * 0.035, 7) - 1) +
+    TONE.mottle * (2 * noise(x * 0.21, z * 0.21, 11) - 1) +
+    TONE.way * ease(f.share(SURF.AVENUE, x, z) * 1.4) +
+    TONE.patch * ease(f.share(SURF.GARDEN, x, z)) +
+    TONE.thrown * near * near * ease((ray - 0.3) * 2.5)
+  );
+};
+
+/** The level ground into `o`, in tiles on the world's grid. */
+export const level = (o: number[], open: OpenDef, f: Field, put: Put) => {
+  const T = GROUND_TILE;
+  for (const { q, h, top } of open.floors) {
+    if (top !== TEX.STONE) {
+      continue;
+    }
+    const y = open.ground + h;
+    for (let z = Math.floor(q[1] / T) * T; z < q[3]; z += T) {
+      for (let x = Math.floor(q[0] / T) * T; x < q[2]; x += T) {
+        const [x0, z0] = [Math.max(q[0], x), Math.max(q[1], z)];
+        const [x1, z1] = [Math.min(q[2], x + T), Math.min(q[3], z + T)];
+        const p = [
+          [x0, z0],
+          [x1, z0],
+          [x1, z1],
+          [x0, z1],
+        ];
+        for (const k of [0, 1, 2, 0, 2, 3]) {
+          put(o, [p[k][0], y, p[k][1]], [0, 1, 0], tone(f, p[k][0], p[k][1]));
+        }
+      }
+    }
+  }
+};
+
+/** How far under the ground's level it lies, `d` metres past its edge: a bowl's or the slope down to the plain. */
+const fall = (d: number, deep: number) => {
+  const a = deep + BOWL.at;
+  return BOWL.at - a * (1 - Math.exp((-BOWL.steep * (d - BOWL.from)) / a));
+};
+
+/** The great crater's floor round the site and its wall, over the plain's mean height. */
+const plain = (f: Field, x: number, z: number) => {
+  const d = beyond(f, x, z);
+  const { swell, wall, high, clear } = PLAINS;
+  const on = ease((d - clear / 3) / clear);
+  // Old craters, one in some of the squares of 60 m.
+  let bowls = 0;
+  const S = 60;
+  for (let i = -1; i <= 1; i++) {
+    for (let j = -1; j <= 1; j++) {
+      const [a, b] = [Math.floor(x / S) + i, Math.floor(z / S) + j];
+      if (hash(a, b, 71) > 0.62) {
+        continue;
+      }
+      const r = 9 + 17 * hash(a, b, 72) ** 2;
+      const t = Math.hypot(x - S * (a + hash(a, b, 73)), z - S * (b + hash(a, b, 74))) / r;
+      bowls +=
+        t < 1 ? r * (0.24 * t * t - 0.17) : t < 1.9 ? r * 0.07 * (1 - ease((t - 1) / 0.9)) : 0;
+    }
+  }
+  const rise = ease((d - wall[0]) / (wall[1] - wall[0]));
+  const [u, v] = [x - f.w / 2, z - f.l / 2];
+  const m = Math.hypot(u, v) || 1;
+  const crest = 0.55 + 0.9 * noise((3.1 * u) / m + 9, (3.1 * v) / m + 9, 23);
+  const crags = 14 * rise * (noise(x * 0.03, z * 0.03, 29) - 0.5);
+  return (
+    on * (swell * (2 * noise(x * 0.018, z * 0.018, 27) - 1) + bowls) + rise * high * crest + crags
+  );
+};
+
+/** The height off the ground's edge at (x, z), over its level. */
+export const under = (f: Field, x: number, z: number) => {
+  const d = f.past(x, z);
+  const out = beyond(f, x, z);
+  const deep = lerp(BOWL.crater, BOWL.plain, ease(out / 10));
+  // Under the bank's foot, so that no two faces lie in one place.
+  const sunk = d < 1.95 ? 0.06 + 0.9 * (1.95 - d) : 0;
+  return fall(Math.max(d, BOWL.from), deep) - sunk + (out > 0 ? plain(f, x, z) : 0);
+};
+
+/** What lies past the ground's edge into `o`: the bowls and the plain, in rings of tiles wider and wider. */
+export const beyondEdge = (o: number[], open: OpenDef, f: Field, put: Put) => {
+  rings(f, RINGS, under, c => {
+    for (const k of [0, 1, 2, 0, 2, 3]) {
+      const [x, y, z] = c[k].p;
+      const dark =
+        beyond(f, x, z) === 0
+          ? lerp(1, DEEP, clamp(-y / BOWL.crater))
+          : lerp(1, FAR, clamp(-y / BOWL.plain));
+      const light = dark * (0.93 + 0.14 * noise(x * 0.03, z * 0.03, 13));
+      put(o, [x, open.ground + y, z], c[k].n, light);
+    }
+  });
+};
+
+/** The banks into `o`: along each outline of `lines`, at the walls' faces, a ridge of thrown regolith over the wall; none along a plate, which has a guard. */
+export const banks = (o: number[], open: OpenDef, f: Field, lines: Foot[][], put: Put) => {
+  lines.forEach((line, n) => {
+    const ribs = line.map(({ x, z, u, v, on }, i) => {
+      const up = 1 + STRAY.up * (2 * noise(x * 0.33, z * 0.33, 31) - 1);
+      // The ridge strays, its foot does not: it stands where the wall stops a body.
+      const p = BANK.map(([d, y], k): Vec3 => {
+        const far =
+          d + (k > 1 && k < BANK.length - 1 ? STRAY.out * (2 * hash(i, k, 37 + n) - 1) : 0);
+        return [x + u * far, open.ground + (y > 0.4 ? y * up : y), z + v * far];
+      });
+      // The stone laid along the slope, not dropped on it from over: a steep face would draw it out.
+      let run = 0;
+      const at = p.map((q, k): Vec3 => {
+        if (k < 2) {
+          return q;
+        }
+        run += Math.hypot(q[0] - p[k - 1][0], q[1] - p[k - 1][1], q[2] - p[k - 1][2]);
+        return [p[1][0] + u * run, q[1], p[1][2] + v * run];
+      });
+      return { p, at, on, u, v };
+    });
+    const count = ribs.length;
+    /** The slope's normal at a rib's point k, looking up and out of the ridge. */
+    const normal = (i: number, k: number): Vec3 => {
+      if (!k) {
+        return [0, 1, 0];
+      }
+      const { p, u, v } = ribs[i];
+      const [a, b] = [p[Math.max(0, k - 1)], p[Math.min(p.length - 1, k + 1)]];
+      const run = (b[0] - a[0]) * u + (b[2] - a[2]) * v;
+      const rise = b[1] - a[1];
+      const m = Math.hypot(run, rise) || 1;
+      const lean = 0.3 * (hash(i, k, 41 + n) - 0.5);
+      return unit([(-rise / m) * u - lean * v, run / m, (-rise / m) * v + lean * u]);
+    };
+    // The bank's foot takes the ground's own light: no line where it comes out of it.
+    const light = (i: number, k: number) => {
+      const own = BANK_LIGHT[k] * (0.92 + 0.16 * hash(i, k, 43 + n));
+      const [x, , z] = ribs[i].p[k];
+      return k < 2 ? lerp(tone(f, x, z), own, k / 2) : own;
+    };
+    for (let i = 0; i < count; i++) {
+      const j = (i + 1) % count;
+      if (!ribs[i].on && !ribs[j].on) {
+        continue;
+      }
+      for (let k = 0; k + 1 < BANK.length; k++) {
+        const c: [number, number][] = [
+          [i, k],
+          [j, k],
+          [j, k + 1],
+          [i, k + 1],
+        ];
+        for (const m of [0, 1, 2, 0, 2, 3]) {
+          const [a, b] = c[m];
+          put(o, ribs[a].p[b], normal(a, b), light(a, b), ribs[a].at[b]);
+        }
+      }
+    }
+  });
+};
+
+/** Small stones along the banks into `o`, on their crests and down their outer side. */
+export const stones = (o: number[], open: OpenDef, lines: Foot[][]) => {
+  lines.forEach((line, n) => {
+    line.forEach(({ x, z, u, v, on }, i) => {
+      if (hash(i, n, 51) > 1.4 / STONES.every || !on) {
+        return;
+      }
+      const d = lerp(0.6, 1.9, hash(i, n, 52));
+      const r = lerp(STONES.r[0], STONES.r[1], hash(i, n, 53) ** 2);
+      const up = d < 1.1 ? 1.05 : 1.05 - 1.1 * (d - 1.1);
+      const [cx, cz, y] = [x + u * d, z + v * d, open.ground + up];
+      boulder(
+        o,
+        [[cx - r, y - 0.4 * r, cz - r, cx + r, y + 1.1 * r, cz + r]],
+        y - r,
+        i + 97 * n,
+        1,
+        0.75,
+      );
+    });
+  });
+};

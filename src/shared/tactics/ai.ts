@@ -10,6 +10,7 @@ import type { Shop } from './force';
 import type { Point } from './points';
 import { centreOf } from './squads';
 import type { Squad } from './squads';
+import { isCrew } from './vehicles/fleet';
 
 export const createAi = (o: {
   room: Room;
@@ -30,7 +31,10 @@ export const createAi = (o: {
   const commandEnemy = (team: number) => {
     const points = o.points();
     const mine = o.squads().filter(s => s.team === team);
-    const runners = room.players().map(p => ({ team: p.info.team, ...p.state }));
+    const runners = room
+      .players()
+      .filter(p => !isCrew(p.info.id))
+      .map(p => ({ team: p.info.team, ...p.state }));
     const to = command(
       team,
       points,

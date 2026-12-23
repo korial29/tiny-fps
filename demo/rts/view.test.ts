@@ -6,9 +6,10 @@ import { installView } from './view';
 const setup = (paused: boolean) => {
   const marks = { draw: vi.fn(), clear: vi.fn() };
   const none = (): never[] => [];
-  const side = { squads: none, points: none, team: () => 0 };
+  const side = { squads: none, points: none, vehicles: none, team: () => 0 };
   const control = {
     selected: none,
+    vehicles: none,
     ack: () => undefined,
     drag: () => undefined,
     face: () => undefined,

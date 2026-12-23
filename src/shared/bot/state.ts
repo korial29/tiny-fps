@@ -6,6 +6,7 @@ import { Lift } from './lift';
 import type { World } from '../world';
 import { DASH_GAP, REPLAN, SKILL } from './constants';
 import { Lurk } from './lurk';
+import { Sure } from './sure';
 import { personaOf } from './persona';
 import type { Flight, Persona } from './types';
 
@@ -135,6 +136,15 @@ export class BotState {
   protected why = '';
 
   protected keys = 0;
+
+  /**
+   * Under a commander's order this tick (Sight.order): its jumps always succeed (sure/), so a link
+   * another came down off is as good as any.
+   */
+  protected bidden = false;
+
+  /** Its flight bent to a floor when it falls under an order (sure/): the room runs it. */
+  public readonly sure = new Sure();
 
   /** The health pack it went for when it last weighed one (mend()). */
   protected pack: Vec3 | undefined;

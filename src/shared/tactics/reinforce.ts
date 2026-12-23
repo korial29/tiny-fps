@@ -68,6 +68,30 @@ export const costOf = (
   return cheaper ? Math.round(full * (1 - GENERATOR_CUT)) : full;
 };
 
+/**
+ * The squad a side's last chance brings back (the user, 2026-12-23), by its place in `squads`: a
+ * wiped one first, then the one short of the most fighters (`lost`), the first of two alike. One
+ * with a drop already on its way (`coming`) comes after the others, so that what was paid for is
+ * not lost; undefined when none is short of anyone.
+ */
+export const neediest = (
+  squads: readonly { up: number; lost: number; coming: boolean }[],
+): number | undefined => {
+  const rank = (s: (typeof squads)[number]) => [+!s.coming, +(s.up === 0), s.lost];
+  let best: number | undefined;
+  squads.forEach((s, k) => {
+    if (!s.lost) {
+      return;
+    }
+    const [a, b] = [rank(s), best === undefined ? [-1] : rank(squads[best])];
+    const i = a.findIndex((v, j) => v !== b[j]);
+    if (i >= 0 && a[i] > b[i]) {
+      best = k;
+    }
+  });
+  return best;
+};
+
 /** A reinforcement under way: the fighters who land, where, and the tick they land at. */
 export interface Drop {
   team: number;

@@ -8,7 +8,7 @@ import type { PlayerState } from '../types';
 import { dropLanding } from './dropship/land';
 import type { Shop } from './force';
 import type { Point } from './points';
-import { costOf, dropOf, holds, landsAt } from './reinforce';
+import { costOf, dropOf, holds, landsAt, neediest } from './reinforce';
 import type { Drop } from './reinforce';
 import { centreOf } from './squads';
 import type { Squad } from './squads';
@@ -59,21 +59,44 @@ export const createDrops = (o: {
    * (A or C) with `pad` or when nearer its goal, else at the side's landing zone (reinforce.ts
    * landsAt()).
    */
-  const send = (sq: Squad, pad: boolean, delay?: number): void => {
+  const fly = (sq: Squad, pad: boolean, ids: number[], delay?: number): void => {
     const c = sq.command;
     const goal = c.kind === 'move' || c.kind === 'attack' ? c.at : centreOf(sq, alive);
-    o.bought[sq.team]++;
     drops.push(
       dropOf(
         sq.team,
         sq.n,
-        missing(sq),
+        ids,
         landsAt(o.room.world, o.points(), sq.team, goal, pad),
         o.ticks(),
         TICK_HZ,
         delay,
       ),
     );
+  };
+  /** A drop bought (fly()), counted with its side's. */
+  const send = (sq: Squad, pad: boolean, delay?: number): void => {
+    o.bought[sq.team]++;
+    fly(sq, pad, missing(sq), delay);
+  };
+  /**
+   * The free squad of `team`'s last chance on its way (vehicles/chance.ts): its neediest one
+   * (reinforce.ts neediest()), `men` fighters at most, no purchase. The squad, or none short of anyone.
+   */
+  const rally = (team: number, men: number): Squad | undefined => {
+    const mine = o.squads().filter(s => s.team === team);
+    const k = neediest(
+      mine.map(sq => ({
+        up: sq.ids.filter(id => alive(id)).length,
+        lost: missing(sq).length,
+        coming: flying(sq).size > 0,
+      })),
+    );
+    if (k === undefined) {
+      return undefined;
+    }
+    fly(mine[k], false, missing(mine[k]).slice(0, men));
+    return mine[k];
   };
   /** Buys `sq` its reinforcement when its side can pay (send()). Whether it was bought. */
   const buy = (sq: Squad, pad = false): boolean => {
@@ -132,6 +155,7 @@ export const createDrops = (o: {
     priceOf,
     buy,
     send,
+    rally,
     land,
     /** The drops under way. */
     list: (): readonly Drop[] => drops,

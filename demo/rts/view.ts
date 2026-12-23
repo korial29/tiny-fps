@@ -8,12 +8,15 @@ import { overview } from '../../src/client/play/frame/overview';
 import { drawBuildings } from './buildings/mesh';
 import { eyeOf } from './camera';
 import type { Rts } from './camera';
-import type { createControl } from './control';
+import type { createControl } from './control/control';
 import { CUTAWAY, FOG, FOV_ADD, SHADOW_SPAN } from './data';
 import { createDropships } from './dropship/draw';
 import { shipLanding } from '../../src/shared/tactics/dropship/land';
 import type { Overlay, createMarks } from './marks';
 import type { TacticsLink } from './link/types';
+import { floorAt } from '../../src/shared/physics';
+import { spotOf } from './vehicles/spot';
+import type { MarkedVehicle } from './vehicles/marks';
 
 export const installView = (o: {
   link: TacticsLink;
@@ -76,6 +79,28 @@ export const installView = (o: {
     return a && p ? { kind: 'attack', at: [p.x, p.y, p.z], t: a.t } : undefined;
   };
 
+  /** The vehicles up that our side knows of, ours selected with where their orders take them. */
+  const vehicles = (): MarkedVehicle[] => {
+    const chosen = new Set(control.vehicles().map(v => v.slot));
+    return tactics
+      .vehicles()
+      .filter(v => v.state === 'up')
+      .map(v => {
+        const at = spotOf(v, tactics.alive);
+        const ours = v.team === tactics.team();
+        const under = ['move', 'patrol', 'retreat', 'attack'].includes(v.order ?? '');
+        return {
+          team: v.team,
+          kind: v.kind,
+          hp: v.hp,
+          at,
+          ground: floorAt(world, at[0], at[2], at[1] + 0.5),
+          selected: ours && chosen.has(v.slot),
+          ...(ours && under ? { to: v.at, attack: v.order === 'attack' } : {}),
+        };
+      });
+  };
+
   /** The selected squads' fighters, and a number over the first one up of each of the hero's squads. */
   const overlay = (): Overlay => {
     const ids = control.selected().flatMap(s => s.ids);
@@ -89,6 +114,7 @@ export const installView = (o: {
     return {
       covered: o.covered(),
       points: tactics.points(),
+      vehicles: vehicles(),
       selected: new Set(ids),
       labels,
       ack: ackOf(),

@@ -35,20 +35,22 @@ export class BotPlan extends BotCombat {
     // The carrier and the bots on urgent flag duty go the quickest way: routes are for spreading
     // the attack. Not a body that jumps unlike the marine the links were flown with: it keeps to
     // the route it knows.
-    // So does an escort after its owner (follow.ts), a bot under a commander's order (order.ts),
-    // which keeps its squad together, and a bot on its way to a rack.
+    // So does an escort after its owner (follow.ts) and a bot on its way to a rack.
+    // A bot under a commander's order (order.ts) takes the shortest way (nav/short.ts), whatever its
+    // body: its jumps always succeed (sure/; the user, 2026-12-22). Not at the wheel: the car
+    // follows the way's points (valet.ts), and straight over the relief it leaves the ground.
+    const command = ordered(this.why);
+    const short = command && p.mode !== MODE.RIDE;
     const direct =
-      ((this.urgent() || this.why === FOLLOW || this.why === WARD || ordered(this.why)) &&
-        !this.steer) ||
+      short ||
+      ((this.urgent() || this.why === FOLLOW || this.why === WARD || command) && !this.steer) ||
       this.why.endsWith(' rack');
     const nav = navOf(w, this.climbs);
     // The route it prefers, one of the world's: the bots of a team spread over them.
-    // A stuck ordered bot takes the routes in turn (unstick.ts).
-    const prefer = this.reroute
-      ? (this.mate + this.reroute) % nav.ways
-      : direct
-        ? -1
-        : this.mate % nav.ways;
+    // A stuck ordered bot plans the shortest way again, then steps aside; stuck still, it takes
+    // the routes in turn (unstick.ts).
+    const turn = this.reroute > 1 ? this.reroute - 1 : 0;
+    const prefer = turn ? (this.mate + turn) % nav.ways : direct ? -1 : this.mate % nav.ways;
     // A swimmer swims on the mesh's deep water (Poly.wet); off it (out at sea, a world with no
     // relief) he first makes for the nearest sand he can wade out on.
     const out =
@@ -57,7 +59,9 @@ export class BotPlan extends BotCombat {
         : undefined;
     this.steps =
       this.rackSteps ??
-      (out ? [{ to: out }, ...path(nav, w, out, goal, prefer)] : path(nav, w, at(p), goal, prefer));
+      (out
+        ? [{ to: out }, ...path(nav, w, out, goal, prefer, short)]
+        : path(nav, w, at(p), goal, prefer, short));
     this.rackSteps = undefined;
     // A way that ends in deep water under a top too high to pull itself onto leads nowhere, and round
     // the column for ever: an enemy up there is left alone (strikes()).

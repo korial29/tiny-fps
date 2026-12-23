@@ -5,6 +5,8 @@ import { AREA, DOWN, DUCK_COST, EDGE, HOP_COST, OTHER, OVER, PACE, RUN_IN } from
 import { end } from './crossings';
 import { flat, heightAt } from './geometry';
 import { locate, onto, under } from './locate';
+import { HOP_UP, quick, skips, toward } from './short';
+import type { Spot } from './short';
 
 /** Twice the signed area of the triangle a, b, c on the floor plane. */
 const area = (a: number[], b: number[], c: number[]): number =>
@@ -100,9 +102,11 @@ const nearest = (a: number[], b: number[], x: number, z: number): [number, numbe
 /**
  * The points a bot goes through from `a` to `b`, the last `b` or, when no way gets there, the
  * nearest point it can get to. The links of the routes other than `prefer` (a route under `ways`)
- * cost more, so bots that prefer different ones spread over the map. Off the mesh, `b` alone.
+ * cost more, so bots that prefer different ones spread over the map. Off the mesh, `b` alone. With
+ * `short`, a commander's order's (short.ts): the links at the time they take, whoever fell off them,
+ * and the walks straight from sight to sight.
  */
-export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] => {
+export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1, short = false): Step[] => {
   const [s, sp] = locate(nav, w, a);
   const [t, tp] = locate(nav, w, b);
   if (s < 0) {
@@ -155,12 +159,14 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] 
         const other = e.route! < 0 || prefer < 0 ? 1 : e.route === prefer ? 1 / OTHER : OTHER;
         c =
           flat(x, z, fx, fz) / pace +
-          e.cost * other * (1 + (e.fails ?? 0)) +
+          (short ? quick(e) * other : e.cost * other * (1 + (e.fails ?? 0))) +
           (e.toll && other > 1 ? AREA : 0);
         p = [e.end![0], e.end![2]];
       } else {
-        p = nearest(e.a!, e.b!, x, z);
-        c = flat(x, z, p[0], p[1]) / pace + (e.pass === PASS.HOP ? HOP_COST : e.pass ? DOWN : 0);
+        p = short ? toward(e.a!, e.b!, x, z, b[0], b[2]) : nearest(e.a!, e.b!, x, z);
+        c =
+          flat(x, z, p[0], p[1]) / pace +
+          (e.pass === PASS.HOP ? (short ? HOP_UP : HOP_COST) : e.pass ? DOWN : 0);
       }
       c += nav.polys[e.to].low && !nav.polys[i].low ? DUCK_COST : 0;
       // Onto a crossing of another route than its own, by a portal or a link.
@@ -196,8 +202,19 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] 
   let heights: number[] = [];
   // Whether each rectangle of the walk is deep water: the one it starts in, then one past each portal.
   let wets = [!!nav.polys[s].wet];
+  // The rectangles of the walk, one past each portal, and where it starts.
+  let seq = [s];
+  const fresh = () => {
+    [ports, heights] = [[], []];
+    wets = [!!nav.polys[polyAt].wet];
+    seq = [polyAt];
+  };
   const walk = (to: Vec3) => {
     const pts = funnel([from[0], from[2]], ports, [to[0], to[2]]);
+    if (short && pts.length > 1) {
+      straighten(pts, to);
+      return;
+    }
     // The line pulled straight keeps no point in the water it crosses: each point says so (Step.wet).
     let left = 0;
     const add = (v: Vec3, n: number) => {
@@ -212,9 +229,33 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] 
       }
     }
     add(to, ports.length);
-    ports = [];
-    heights = [];
-    wets = [!!nav.polys[polyAt].wet];
+    fresh();
+  };
+  /** A walk's points `pts` to `to`, but for those it goes straight past (short.ts). */
+  const straighten = (pts: number[][], to: Vec3) => {
+    const port = pts.map(q => ports.findIndex(pt => pt[0] === q || pt[1] === q));
+    port[port.length - 1] = ports.length - 1;
+    const spots: Spot[] = [
+      { x: from[0], z: from[2], y: from[1], poly: seq[0] },
+      ...pts.map(([x, z], k) => ({
+        x,
+        z,
+        y: k < pts.length - 1 ? (heights[port[k]] ?? to[1]) : to[1],
+        poly: seq[port[k] + 1],
+      })),
+    ];
+    let left = 0;
+    let was = 0;
+    for (const k of skips(nav, w, spots).slice(1)) {
+      const n = port[k - 1] + 1;
+      const { x, y, z } = spots[k];
+      // Straight past a point, it crosses no water; else as the walk has it.
+      const wet = k === was + 1 && wets.slice(left, n + 1).some(Boolean);
+      const v: Vec3 = k === spots.length - 1 ? to : [x, y, z];
+      steps.push(wet ? { to: v, wet } : { to: v });
+      [left, was] = [n, k];
+    }
+    fresh();
   };
   for (const e of edges) {
     if (e.legs) {
@@ -224,7 +265,7 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] 
       if (ports.length || !steps.at(-1)?.leg || flat(from[0], from[2], fx, fz) > 1) {
         // A jump with no run of its own is come at along its way, from RUN_IN back on the same floor.
         const l = e.legs[0];
-        if (l.k === 'leap') {
+        if (l.k === 'leap' && (l.sprint || !short)) {
           const d = flat(l.at[0], l.at[1], l.to[0], l.to[1]) || 1;
           const [rx, rz] = [
             fx - ((l.to[0] - l.at[0]) / d) * RUN_IN,
@@ -249,6 +290,7 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] 
       }
       from = e.end!;
       wets = [!!nav.polys[e.to].wet];
+      seq = [e.to];
     } else {
       // Left and right as the body goes from the middle of one rectangle to the next.
       const [p, q] = [nav.polys[polyAt].q, nav.polys[e.to].q];
@@ -266,6 +308,7 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] 
       ports.push(right ? [ea, eb] : [eb, ea]);
       heights.push(heightAt(w, nav.polys[e.to], (ax + bx) / 2, (az + bz) / 2));
       wets.push(!!nav.polys[e.to].wet);
+      seq.push(e.to);
     }
     polyAt = e.to;
   }

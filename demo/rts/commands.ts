@@ -8,12 +8,16 @@ import type { Formation } from '../../src/shared/tactics/formation';
 import type { SeatOrder } from '../../src/shared/tactics/seats';
 import type { Squad } from '../../src/shared/tactics/squads';
 import { tip } from './tip';
+import type { Ride } from './vehicles/tiles';
+import { PLANE } from '../../src/shared/tactics/vehicles/data';
 
-/** A button's order: the seat order it gives each selected squad. */
-export type MenuOrder = Extract<
-  SeatOrder,
-  { kind: 'hold' | 'stop' | 'cover' | 'retreat' | 'formation' | 'stance' }
->;
+/**
+ * A button's order: the seat order it gives each selected squad, hold, stop and retreat the
+ * selected vehicles' too; patrol the plane's alone, its spot clicked next (control/orders.ts).
+ */
+export type MenuOrder =
+  | Extract<SeatOrder, { kind: 'hold' | 'stop' | 'cover' | 'retreat' | 'formation' | 'stance' }>
+  | { kind: 'patrol' };
 
 const svg = (body: string) =>
   `<svg viewBox="-8 -8 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${body}</svg>`;
@@ -83,6 +87,14 @@ export const COMMANDS: Readonly<
     icon: svg('<path d="M-2-6.500-6.500-2.500-2 1.500M-6.500-2.500H2.500A4 4 0 0 1 2.500 6H-3"/>'),
     order: { kind: 'retreat' },
   },
+  patrol: {
+    label: 'Patrol',
+    key: 'G',
+    about: 'The plane circles the spot you right click next.',
+    // A loop with its arrow head.
+    icon: svg('<path d="M5.500-2.500A6 6 0 1 0 6 1.500M7-5.500 5.500-2 2-3.500"/>'),
+    order: { kind: 'patrol' },
+  },
   attack: {
     label: 'Attack',
     key: 'V',
@@ -131,14 +143,38 @@ const lit = (cmd: string, sq: Squad): boolean => {
   }
 };
 
-/** The bar for the selected `squads`, those outlined in the strip over it (strip.ts). */
-export const barHtml = (squads: readonly Squad[]): string => {
+/** What retreat does for vehicles alone. */
+const HOME = 'Back to where it parked; a plane lands there.';
+
+/**
+ * The bar for the selected `squads`, those outlined in the strip over it (strip.ts), and `rides`,
+ * showing only what they can do. `patrolling`: the plane's patrol awaits its spot.
+ */
+export const barHtml = (
+  squads: readonly Squad[],
+  rides: readonly Ride[] = [],
+  patrolling = false,
+): string => {
+  const plane = rides.some(r => r.kind === PLANE);
   const button = (cmd: string) => {
     const { label, key, about, icon } = COMMANDS[cmd];
-    const on = squads.every(s => lit(cmd, s));
-    return `<b data-cmd="${cmd}" class="${on ? 'on' : ''}" data-tip="${tip(label, key, about)}">${icon}</b>`;
+    // Vehicles take hold, stop, retreat and patrol; the rest is the squads'.
+    const on =
+      cmd === 'patrol'
+        ? patrolling || rides.every(r => r.kind !== PLANE || r.doing === 'patrol')
+        : squads.every(s => lit(cmd, s)) &&
+          (['hold', 'stop', 'retreat'].includes(cmd) ? rides.every(r => r.doing === cmd) : true);
+    const what = cmd === 'retreat' && !squads.length ? HOME : about;
+    return `<b data-cmd="${cmd}" class="${on ? 'on' : ''}" data-tip="${tip(label, key, what)}">${icon}</b>`;
   };
-  return [['hold', 'stop', 'cover', 'retreat'], ['attack', 'defend'], FORMATIONS]
+  const orders = [
+    'hold',
+    'stop',
+    ...(squads.length ? ['cover'] : []),
+    'retreat',
+    ...(plane ? ['patrol'] : []),
+  ];
+  return [orders, ...(squads.length ? [['attack', 'defend'], FORMATIONS] : [])]
     .map(group => `<div>${group.map(button).join('')}</div>`)
     .join('');
 };

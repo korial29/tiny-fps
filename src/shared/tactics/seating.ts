@@ -23,6 +23,7 @@ import { READY_WAIT } from './data';
 import { SKILL, reins } from './heroes';
 import type { Match } from './match';
 import type { SeatPlan } from './seats';
+import { isCrew } from './vehicles/fleet';
 
 /** Why a third person is refused (ServerText 'full'). */
 export const SEATS_TAKEN = 'Both commander seats are taken';
@@ -84,7 +85,7 @@ export const createSeating = (m: Match, wait = READY_WAIT) => {
 
   /** The body a person taking seat `seat` is given: its last commander's, else a fighter of a squad up, else any bot. */
   const bodyFor = (seat: number): Player | undefined => {
-    const bots = room.players().filter(p => p.bot && p.info.team === seat);
+    const bots = room.players().filter(p => p.bot && p.info.team === seat && !isCrew(p.info.id));
     const inSquad = new Set(t.squads().flatMap(sq => sq.ids));
     return (
       bots.find(p => p.info.id === last[seat]) ??

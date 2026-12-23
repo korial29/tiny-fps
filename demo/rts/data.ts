@@ -38,6 +38,8 @@ export const PICK_PX = 14;
 export const FLAG_TIME = 1.5;
 /** Seconds the Tab button (tab.ts) blinks after each hero takeover (the main session, 2026-12-20; DEATH_VIEW is shared/tactics/data.ts's). */
 export const TAKEOVER_BLINK = 5;
+/** Seconds the word of a plane come stays over the view (news.ts). */
+export const NEWS_TIME = 5;
 
 /**
  * The cut-away's radius round each fighter drawn, metres, on the maps whose scenery hides the

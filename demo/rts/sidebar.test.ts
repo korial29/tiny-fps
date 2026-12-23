@@ -3,16 +3,22 @@
 // on each part of it does what it shows.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Box, Rts } from './camera';
-import { createControl } from './control';
+import { createControl } from './control/control';
 import { hitAt, hoverAt } from './hits';
 import type { View } from './marks';
 import { RADAR_H, RADAR_W, fitOf, fromRadar, toRadar } from './radar';
 import { cardHtml, createSidebar, slotsHtml } from './sidebar';
+import { jeepPrice } from './vehicles/garage';
+import { motorHtml } from './vehicles/tiles';
+import type { Motor } from './vehicles/tiles';
+import type { TacticsVehicle } from '../../src/shared/protocol/vehicles';
+import { SHOP } from '../../src/shared/tactics/force';
+import { VEHICLE_KINDS } from '../../src/shared/tactics/vehicles/data';
 import type { Sidebar } from './sidebar';
 import { stripHtml } from './strip';
 import type { TacticsText } from '../../src/shared/protocol/tactics';
 import type { Squad } from '../../src/shared/tactics/squads';
-import type { Tactics } from '../../src/shared/tactics/tactics';
+import type { Side } from './link/types';
 import type { World } from '../../src/shared/world';
 
 const squad: Sidebar['squads'][number] = {
@@ -131,14 +137,15 @@ describe('a click on the sidebar', () => {
     const bar = document.querySelector<HTMLElement>('#rts-bar')!;
     const draw = createSidebar({ root, build, strip, bar }, () => undefined);
     // The command bar shows with a squad selected only.
-    draw(shown(90));
+    draw({ ...shown(90), motor: { rides: [], price: 50, cost: 50 } });
     expect(bar.hidden).toBe(true);
-    draw({ ...shown(90), selected: [held] });
+    draw({ ...shown(90), motor: { rides: [], price: 50, cost: 50 }, selected: [held] });
     expect(bar.hidden).toBe(false);
     rects({
       '#rts-side': [800, 0, 200, 700],
       '#rts-radar': [800, 0, 200, 100],
       '[data-recruit="1"]': [900, 200, 50, 50],
+      '[data-garage="0"]': [900, 300, 50, 50],
       '#rts-squads': [100, 480, 300, 110],
       '[data-squad="0"]': [110, 490, 67, 67],
       '[data-buy="0"]': [110, 560, 67, 20],
@@ -160,8 +167,9 @@ describe('a click on the sidebar', () => {
         priceOf: () => 40,
         bank: () => [90, 0],
         sees: () => false,
+        vehicles: () => [],
         alive: (id: number) => (id === 7 ? { id, x: 30, y: 0, z: 60 } : undefined),
-      } as unknown as Tactics,
+      } as unknown as Side,
       view: () => ({}) as View,
       toggle: () => {},
       send: m => sent.push(m),
@@ -181,6 +189,13 @@ describe('a click on the sidebar', () => {
     // The right button gives the loading up.
     click(910, 210, false, 2);
     expect(sent.pop()).toEqual({ t: 'recruit', kind: 1, cancel: true });
+    // The jeep's tile as the cards.
+    click(910, 310);
+    click(910, 310, false, 2);
+    expect(sent.splice(-2)).toEqual([
+      { t: 'garage', kind: 0 },
+      { t: 'garage', kind: 0, cancel: true },
+    ]);
     // A portrait selects its squad and brings the camera over it, clear of the sidebar.
     click(120, 500);
     expect(control.selected()).toEqual([sq]);
@@ -208,5 +223,71 @@ describe('a click on the sidebar', () => {
     expect([cam.x, cam.z]).toEqual([expect.closeTo(50), expect.closeTo(100)]);
     expect(hitAt(400, 300)).toBeUndefined();
     local.abort();
+  });
+});
+
+describe('the sidebar’s vehicles', () => {
+  const ride = {
+    slot: 0,
+    kind: 0,
+    state: 'up',
+    hp: 8,
+    left: 0,
+    doing: 'hold',
+    selected: false,
+  } as const;
+
+  const none = () => undefined;
+  const side = (m: Partial<Motor>, bank = 90) =>
+    motorHtml({ rides: [], price: 50, cost: 50, ...m }, bank, none);
+  const strip = (rides: Motor['rides']) =>
+    stripHtml({ ...shown(90), squads: [], motor: { rides, price: 50, cost: 50 } }, none, none);
+
+  it('tells each one’s state in the strip: hp, countdown, destroyed', () => {
+    const up = strip([ride]);
+    expect(up).toContain('data-vehicle="0"');
+    expect(up.match(/class="up"/g)).toHaveLength(8);
+    expect(strip([{ ...ride, state: 'due', left: 4.2 }])).toContain('<span class="drop">5</span>');
+    expect(strip([{ ...ride, state: 'lost' }])).toContain('<small>Lost</small>');
+    expect(side({ rides: [ride] })).not.toContain('data-vehicle');
+  });
+
+  it('prices the jeep’s card, and says why it cannot be bought', () => {
+    expect(side({}, 20)).toContain('class="card"');
+    expect(side({}, 20)).toContain('Not enough points yet.');
+    expect(side({})).toContain('class="card can"');
+    const full = side({ price: Infinity });
+    expect(full).toContain('2 jeeps at most.');
+    expect(full).toContain('<strong>50</strong>');
+  });
+
+  it('has a portrait for the plane only once it has come, and never sells one', () => {
+    expect(strip([ride])).not.toContain('Plane');
+    expect(strip([{ ...ride, slot: 2, kind: 1 }])).toContain('<small>Plane</small>');
+    const html = side({ rides: [{ ...ride, slot: 2, kind: 1 }] });
+    expect(html.match(/data-garage=/g)).toHaveLength(1);
+    expect(html).toContain('data-garage="0"');
+  });
+
+  it('shows the jeep being loaded, held or not, as a squad’s card', () => {
+    const load = (paused: boolean) => side({ loading: { kind: 0, share: 0.5, paused } });
+    expect(load(false)).toContain('data-garage="0" class="card load"');
+    expect(load(false)).toContain('clock');
+    expect(load(true)).toContain('card load held');
+    expect(load(true)).toContain('On hold');
+    expect(load(true)).toContain('<strong>50</strong>');
+  });
+
+  it('is absent without motor pools', () => {
+    expect(motorHtml(undefined, 90, () => undefined)).toBe('');
+  });
+
+  it('prices a jeep as the fleet does: again at its share, none with two', () => {
+    const shop = { ...SHOP, vehicles: VEHICLE_KINDS };
+    const jeep = (slot: number, state: TacticsVehicle['state']) =>
+      ({ team: 0, slot, kind: 0, state }) as TacticsVehicle;
+    expect(jeepPrice([], 0, shop, false)).toBe(50);
+    expect(jeepPrice([jeep(0, 'up'), jeep(1, 'due')], 0, shop, false)).toBe(Infinity);
+    expect(jeepPrice([jeep(0, 'lost'), jeep(1, 'up')], 0, shop, false)).toBeLessThan(50);
   });
 });

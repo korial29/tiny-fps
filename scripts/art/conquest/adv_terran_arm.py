@@ -27,7 +27,7 @@ import numpy as np
 
 from .adv_hyoko_hand import melt
 from .adv_krigare_solid import Bracer, Fist, Frame, bone, clear, unit
-from .adv_terran_body import ELBOWS, JOINTS, TRUNK, WRISTS, marks
+from .adv_terran_body import ELBOWS, JOINTS, TRUNK, WHOLE, WRISTS, marks
 from .adv_terran_light import HOLO, PLATE, SUIT, TOP, View, ground, lip, turned, worn
 from .adv_terran_pads import BEVEL, PADS
 from .advisor_hd import H, W
@@ -43,11 +43,12 @@ HAND = 1.02
 
 
 class Cupped(Fist):
-    """A hand laid over the other fist: the four fingers bend at the knuckles and lie over it."""
+    """A hand laid over the other fist: the four fingers bend at the knuckles and lie over it.
+    The little one is held a touch higher, clear of the table's front edge (2026-12-23)."""
     FINGERS = (((41, 16.5, 5), (59, 17.0, -6), (68, 16.5, -19), (69, 16, -29), (6.9, 6.7, 6.1, 5.2)),
                ((44, 5.5, 6.5), (64, 5.8, -5), (74, 5.5, -19), (75, 5, -30), (7.1, 6.9, 6.3, 5.4)),
                ((42.5, -5.5, 5.5), (61.5, -5.5, -5), (71, -5.5, -18), (72, -5.5, -28), (6.8, 6.6, 6.0, 5.2)),
-               ((38, -15.5, 3), (53, -16.3, -5), (61, -16.3, -15), (62, -16, -24), (6.1, 5.9, 5.4, 4.7)))
+               ((38, -15.2, 3), (53, -14.4, -5), (61, -13.8, -14), (62, -13.4, -22), (6.1, 5.7, 5.1, 4.5)))
 
 
 class Arm:
@@ -103,14 +104,14 @@ LAPS = 6  # the shoulder plates' pieces, after both arms'; the trunk's suit and 
 SUIT_AT = 2 * EACH + LAPS
 
 
-def shade():
+def shade(box=BOX, trunk=TRUNK):
     """The whole figure under his neck seen from the table's view: its colours and coverage over
-    BOX, the masks of the plates that take the wear, the gloves and the breastplate, and the scene
+    `box`, the masks of the plates that take the wear, the gloves and the breastplate, and the scene
     for the shadows."""
     parts = [p for a in ARMS for p in a.parts()]
     parts += [(COBALT, lambda P, p=p, i=i: p.piece(P, i)) for p in PADS for i in range(LAPS // 2)]
-    parts += list(zip((CLOTH, COBALT, COBALT), TRUNK.parts()))
-    v = View(BOX, [fn for _, fn in parts])
+    parts += list(zip((CLOTH, COBALT, COBALT), trunk.parts()))
+    v = View(box, [fn for _, fn in parts])
     Q, which, s = v.Q, v.which, v.s
     mats = np.array([m for m, _ in parts])[which]
     glove = mats == GLOVE
@@ -135,13 +136,14 @@ def shade():
         on = which == 2 * EACH + k
         lips |= on & (e < 1.6)
         s[on & (e > BEVEL - 0.8) & (e < BEVEL + 0.8)] -= 0.12  # the groove where the rim bends
-    for k, outline in ((1, TRUNK.upper), (2, TRUNK.lower)):
+    for k, outline in ((1, trunk.upper), (2, trunk.lower)):
         on, e = which == SUIT_AT + k, outline(Q)
         lips |= on & (e < 1.5)
         s[on & (e >= 1.5) & (e < 3.0)] -= 0.10
-    trunk = which >= SUIT_AT
+    torso = which >= SUIT_AT
     s[which == SUIT_AT] *= 0.62  # the undersuit's black
-    s[trunk] += 0.10 * v.cool[trunk] + 0.07 * (mats[trunk] == COBALT)  # the near flank, by the screens
+    s += folds(Q) * (which == SUIT_AT)
+    s[torso] += 0.10 * v.cool[torso] + 0.07 * (mats[torso] == COBALT)  # the near flank, by the screens
     col = np.zeros((len(Q), 3))
     for m, cols in RAMPS.items():
         k = mats == m
@@ -150,6 +152,15 @@ def shade():
     v.gloss(col, np.choose(mats, (0.2, 1.0, 0.25))[:, None])  # the plates shine, the suit and the leather hardly
     img, a = v.image(col)
     return img, a, v.mask((mats == COBALT) & ~lips), v.mask(glove), v.mask(which == SUIT_AT + 2), v.scene
+
+
+def folds(Q):
+    """The undersuit between the upper plate's ends and the shoulder plates (2026-12-23): cloth drawn
+    over the shoulder, three soft folds from the armpit up, not a black hole."""
+    s, q, _ = TRUNK.f.of(Q)
+    t = np.abs(q)
+    at = np.clip(WHOLE.upper(Q) / 4, 0, 1)
+    return at * (0.24 + 0.16 * np.cos((t - 78 + 0.35 * (s - 20)) * 2 * np.pi / 7.5))
 
 
 def leather(s, Q, ds, which):
@@ -171,6 +182,10 @@ def leather(s, Q, ds, which):
             if arm is LEFT:
                 s = s + own * 0.08 * np.exp(-(((hs - ps) / 3.5) ** 2 + ((hq - pq) / 3.5) ** 2 + ((hd - pd - 5) / 6) ** 2))
     return s
+
+
+# The windows of the picture on the upper plate's ends.
+ENDS = ((585, 184, 640, 240), (735, 190, 800, 245))
 
 
 def on_table(c, scene, bare):
@@ -206,7 +221,11 @@ def arm(c, body, back):
         whole[win] = part
     m = (full > 0.5) & ~head
     on_table(c, scene, ~m)
-    worn(col, cobalt & m, 29)
+    # The wear stays where it was on every plate: laid out with the upper plate whole.
+    wear = cobalt.copy()
+    for X0, Y0, X1, Y1 in ENDS:
+        wear[Y0:Y1, X0:X1] = shade((X0, Y0, X1, Y1), WHOLE)[2]
+    worn(col, wear & m, 29, cobalt)
     marks(col, was, breast & m)
     c[m] = col[m]
     # The dawn along the near shoulder's edge, as on the capture.

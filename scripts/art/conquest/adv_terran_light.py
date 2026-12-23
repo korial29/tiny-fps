@@ -114,20 +114,21 @@ def lip(col, on, s):
     col[on] = col[on] * 0.55 + hexf('#a8b8ff') * (0.1 + 0.6 * np.clip(s[on], 0, 1))[:, None]
 
 
-def worn(col, m, seed):
+def worn(col, m, seed, on=None):
     """The plates' wear as on the traced armour round them (the user, 2026-12-21: not smooth
-    plastic): a grain, scuffs, pale scratches."""
-    col *= (1 + 0.08 * noise(H, W, 22, 1) * m)[..., None]
+    plastic): a grain, scuffs, pale scratches; laid out over `m`, drawn where `on` is."""
+    on = m if on is None else on & m
+    col *= (1 + 0.08 * noise(H, W, 22, 1) * on)[..., None]
     rnd = np.random.default_rng(seed)
     ys, xs = np.nonzero(m)
     for i in rnd.choice(len(xs), len(xs) // 260, replace=False):
         for k in range(rnd.integers(1, 4)):
             p = ys[i], xs[i] + k
-            if m[p]:
+            if on[p]:
                 col[p] = col[p] * 0.35 + hexf('#050a2a') * 0.4
     for i in rnd.choice(len(xs), len(xs) // 600, replace=False):
         ang = rnd.uniform(-0.6, 0.6) + (rnd.random() < 0.5) * np.pi / 2
         for k in range(rnd.integers(3, 7)):
             p = int(round(ys[i] + np.sin(ang) * k)), int(round(xs[i] + np.cos(ang) * k))
-            if m[p]:
+            if on[p]:
                 col[p] = col[p] * 0.5 + hexf('#9ab0ff') * 0.4

@@ -7,9 +7,9 @@ capture keeps only his head and neck, and the rest is built once, in one frame, 
 - The posture: both shoulders at one height and as far from the neck, the projection alone sets
   the far one higher; both upper arms down, out and a little forward at one angle; both elbows on
   the table; the trunk leaning to it.
-- The armour keeps the capture's design: the upper plate a crescent from shoulder to shoulder, the
-  undersuit's black band, the lower plate with its two crests, its badge and its marks (`marks`,
-  taken from the capture); both wrap round the ribs to the armpits, under the shoulder plates."""
+- The armour keeps the capture's design: the upper plate a crescent short of the shoulder
+  plates, the undersuit's black band, the lower plate with its two crests, its badge and its marks (`marks`,
+  taken from the capture); the lower one wraps round the ribs to the armpits."""
 import numpy as np
 
 from .adv_hyoko_hand import melt
@@ -26,12 +26,18 @@ ELBOWS = tuple(MIDDLE + turned(side * 170, 0, 23.5) for side in (-1, 1))
 WRISTS = tuple(MIDDLE + turned(side * 45, 48.5, 25) for side in (-1, 1))
 LEAN = 0.32  # the trunk's lean to the table, forward for one up
 SHELL = 3.0  # a plate's height over the suit
+# How far the upper plate goes each side of the breastbone, and its ends' round corners: it stops
+# short of the shoulder plates, a band of the undersuit between (the user, 2026-12-23: "shorten the
+# blue piece near the neck on the sides, it touches the shoulder plates too much"; it went to 99).
+REACH = 78.0
+CORNER = 8.0
 
 
 class Trunk:
     """The trunk: s up its axis (0 at the shoulders' line), q to his left, d to his front."""
 
-    def __init__(self):
+    def __init__(self, reach=REACH, corner=CORNER):
+        self.reach, self.corner = reach, corner
         up = turned(0, LEAN, 1)
         self.f = Frame(CHEST, up, turned(0, 1))
         if self.f.q @ turned(1, 0) < 0:
@@ -68,12 +74,17 @@ class Trunk:
         return np.arctan2(q / 84, d / 42) * 66, s
 
     def upper(self, P):
-        """How far inside the upper plate's outline: under the collar, over the band, out under the shoulder plates."""
+        """How far inside the upper plate's outline: under the collar, over the band, out towards the shoulder plates."""
         s, q, d = self.f.of(P)
         t = np.abs(q)
         top = 47 - 0.33 * np.clip(t - 28, 0, None)
         low = -5 + 17 * np.clip((t - 14) / 66, 0, 1) ** 1.4
-        return np.minimum(np.minimum(top - s, s - low), np.minimum(d + 12, 99 - t) * 0.8)
+        e, end, r = np.minimum(top - s, s - low), np.minimum(d + 12, self.reach - t) * 0.8, self.corner
+        if not r:
+            return np.minimum(e, end)
+        # An end's corners, an arc of r where both edges are near.
+        arc = r - np.hypot(np.clip(r - e, 0, None), np.clip(r - end, 0, None))
+        return np.where((e < r) & (end < r), arc, np.minimum(e, end))
 
     def lower(self, P):
         """The same for the lower plate: a crest under each breast, a dip between, the flanks."""
@@ -91,6 +102,7 @@ class Trunk:
 
 
 TRUNK = Trunk()
+WHOLE = Trunk(99, 0)  # with the upper plate as it was, to the shoulder plates: where its wear was laid
 # The capture's marks on the breastplate: their window on it, and where their middle goes on the
 # trunk (up, to his left).
 MARKS = (((672, 255, 694, 267), (-37, 22)), ((616, 244, 641, 258), (-27, -34)), ((643, 243, 668, 256), (-28, -6)),

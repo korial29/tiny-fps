@@ -112,7 +112,8 @@ export const followed = (name: string, [x, y]: Vec3): number[] => {
     return name.startsWith('Patella') ? [bones[1]] : bones;
   }
   // The arms hang against the flanks: the trunk's skin is never theirs.
-  return Math.abs(x) < 0.25 && y < 1.5 ? TRUNK : ALL;
+  // Beside the ribs the flank is narrower, and the biceps' inside comes nearer.
+  return Math.abs(x) < (y > PIT_BEND.ribs ? PIT_BEND.flank : 0.25) && y < 1.5 ? TRUNK : ALL;
 };
 
 /** A rigid Hunter piece: the vertices that follow `joint`, in that joint's rest frame. */

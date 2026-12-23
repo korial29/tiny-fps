@@ -5,6 +5,7 @@ import { cutAt, girthOf } from '../../../test/sections';
 import type { Vec3 } from '../mesh';
 import { STRIDE } from '../mesh';
 import { JOINT as J } from '../rig';
+import { BENDS, followed, shareOf } from './animation';
 import { hunter } from './model';
 import { bareHead } from './model/bare';
 import { HUNTER_REST } from './rest';
@@ -65,4 +66,20 @@ it('has a neck about as big round as his biceps', () => {
   const girth = girthOf(cutAt(bareHead(1)['Bare neck'], [0, 1.9, 0], UP, 1), UP).girth / tall;
   expect(girth).toBeGreaterThan(0.21);
   expect(girth).toBeLessThan(0.23);
+});
+
+it('bends the inside of his upper arm without a step (the user, 2026-12-23: a corner by the biceps)', () => {
+  const k = BENDS.findIndex(b => b[1] === J.ARM_L);
+  const skin = hunter(1)['Marine anatomy'];
+  // His left arm's skin nearest the ribs, from the armpit to the elbow.
+  let last = 0;
+  for (let y = 1.6; y > 1.38; y -= 0.01) {
+    const x = Math.max(...cutAt(skin, [0, y, 0], UP, 9).map(p => (p[0] > -0.23 ? -9 : p[0])));
+    const share = shareOf([x, y, 0], k);
+    expect(share).toBeGreaterThan(last - 0.05);
+    expect(share - last).toBeLessThan(0.4);
+    expect(followed('Arm net', [x, Math.min(y, 1.49), 0])).toContain(J.ARM_L);
+    last = share;
+  }
+  expect(last).toBe(1);
 });

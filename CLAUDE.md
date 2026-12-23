@@ -40,9 +40,9 @@ the file exclusions and quiet test output; these rules cover the rest.
 - Delegate every frame-time measurement to the `perf` subagent (sonnet): it
   runs `npm run perf` and returns the table and the flagged deltas. It opens
   a Chrome window and needs the Mac on mains: never run it beside another
-  heavy check. A feature gets one feature check of about 5 minutes, aimed
-  at it alone (works, no major drop); the quick, targeted and full levels
-  run only when the user starts them (2026-12-19).
+  heavy check. Monkey testing only
+  (`--monkey`, 10 minutes at most; the user, 2026-12-23): never a fixed or
+  staged camera, never `--at`, `--target`, `--spots` or `--hot`.
 - When a test fails, read the failing assertion and the code under test. Don't
   rerun the whole file with more logging before you have a hypothesis.
 

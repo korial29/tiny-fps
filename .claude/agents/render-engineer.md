@@ -100,11 +100,9 @@ Paths under `src/client/`.
   result for a pure speed-up.
 - Absolute paths of `sheet.png` and any GIFs.
 - **The exact `perf` brief for the main session**: base sha (never `master`),
-  and the feature check (about 5 minutes, aimed at the change alone, the
-  user 2026-12-19): `--target <role> --map <map>` for a character shader,
-  `--target <map> --at x,y,z` for a map detail, the targeted pass for one
-  map, plus `--pixel --art 1`. Never every map: the longer levels run only
-  when the user starts them. Every GLSL change needs the GPU time (the user,
+  and the monkey test, 10 minutes at most (the user, 2026-12-23):
+  `--monkey --maps <map>`, plus `--game <mode>` when the change lives in one
+  mode. Never a fixed camera (`--at`, `--target`, `--hot`). Every GLSL change needs the GPU time (the user,
   2026-12-04). Also say whether `npm run lint` and `npm run build && npm run
   size` should go to `checker`.
 - Any defect left, with why.

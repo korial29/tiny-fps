@@ -114,8 +114,8 @@ export function bust(
       faces,
       ([x, y, z]) => ({
         angle: Math.atan2(x, -z) / (2 * Math.PI),
-        // The shoulders are nearly level: longer cords there than their height gives.
-        y: y / stature + 2 * Math.max(0, y / stature - yokeLine(x)),
+        // The shoulders are nearly level at the sides: longer cords there than their height gives.
+        y: y / stature + (0.4 + 8 * Math.abs(x)) * Math.max(0, y / stature - yokeLine(x)),
         collar: Math.hypot(x / COLLAR.wide, z / COLLAR.deep) - 1 - COLLAR.band / 2,
         low: 1,
       }),

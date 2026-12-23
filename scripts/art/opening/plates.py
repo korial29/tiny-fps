@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 from conquest.realism import hexf
 
 from .grid import COLS, ROWS
-from .heroes import DARK, GOLD, HIDE, INK, PLATE, RIM, SHELL, STEEL
+from .heroes import DARK, INK, PLATE, RIM, SHELL, STEEL
 
 LIGHT = np.array([-0.58, -0.42, 0.70])  # over his right shoulder, in front
 
@@ -97,6 +97,27 @@ class Suit:
 BOOT = (INK, DARK[1], DARK[2], STEEL[2], STEEL[3], STEEL[4])  # leather, its shine the cool sky's
 
 
+def brace(out, m):
+    """The marine's left leg straightened, out to the side and a little back, his weight on the bent one
+    (the user, 2026-12-23: "jambe gauche du marine doit rester tendue, et l'autre pliée en avant"): hip,
+    knee and ankle on one line, in the place of the captured one, which bends as in the game."""
+    y, x = np.mgrid[0:ROWS, 0:COLS]
+    gone = (x > 262) & (y > 189) | (x > 278) & (y > 181)
+    was = m.copy()
+    m[gone] = False
+    leg = [(206, 456), (222, 440), (236, 418), (292, 410), (320, 438), (342, 486), (364, 552), (380, 594), (396, 650), (410, 700), (417, 734),
+           (444, 754), (474, 774), (474, 781), (372, 781), (370, 762), (379, 742), (364, 700), (340, 650), (316, 612), (300, 584), (278, 542), (254, 502), (226, 470)]
+    k = 6
+    pic = Image.new('L', (COLS * k, ROWS * k))
+    ImageDraw.Draw(pic).polygon([((221 + a * 0.2) * k, (98 + b * 0.2) * k) for a, b in leg], fill=255)
+    m |= np.asarray(pic).reshape(ROWS, k, COLS, k).mean((1, 3)) > 127
+    new = m & (gone | ~was)
+    out[new] = hexf(DARK[0])
+    hot = new & (~np.roll(m, 1, 0) | ~np.roll(m, 1, 1))
+    out[hot] = hexf(RIM[0])
+    out[hot & (y < 193)] = hexf(RIM[1])
+
+
 def marine(im, m):
     """In his combat-ready idle, legs apart, his weight low (the user, 2026-12-23: "une posture de combat
     ressemblant à sa posture idle", "il a les jambes écartées et est à l'affût"): cut/marineready_*.png."""
@@ -121,13 +142,12 @@ def marine(im, m):
     s.plate([(148, 500), (168, 486), (150, 520), (104, 572), (94, 566)], P, 0, 2, axis=(-0.6, 0.8), bevel=False)
     s.plate([(103, 396), (116, 425), (130, 450), (152, 478), (138, 505), (108, 545), (88, 556), (50, 534), (26, 530), (42, 480), (72, 432)], P, 1, 4, axis=(-0.48, 0.88))
     lap(s, [(44, 488), (84, 508), (128, 520), (108, 547), (88, 556), (50, 534), (26, 530)], P, 1, 3)
-    s.plate([(234, 462), (262, 480), (290, 508), (308, 545), (312, 590), (300, 582), (286, 542), (250, 510), (226, 494)], P, 0, 2, axis=(0.6, 0.8), bevel=False)
-    s.plate([(232, 418), (292, 414), (316, 428), (346, 484), (310, 486), (298, 500), (284, 495), (262, 470), (222, 458), (236, 440)], P, 1, 4, axis=(0.55, 0.83))
-    lap(s, [(280, 474), (300, 458), (330, 450), (348, 484), (310, 486), (298, 500), (284, 494)], P, 1, 3)
+    s.plate([(230, 418), (292, 413), (320, 440), (342, 486), (354, 520), (296, 548), (272, 512), (250, 486), (222, 458), (236, 440)], P, 1, 4)
+    lap(s, [(268, 508), (340, 480), (360, 540), (300, 566), (284, 538)], P, 1, 3)
     s.plate([(84, 560), (92, 562), (74, 592), (78, 616), (60, 634), (54, 616), (68, 580)], P, 0, 2, bevel=False)
     knee(s, 35, 578, 30, 32, P, 1)
-    knee(s, 330, 521, 31, 28, P, 1)
-    for glint in (((94, 436), (70, 484)), ((254, 432), (292, 460)), ((104, 226), (148, 222))):  # one a limb, along it
+    knee(s, 333, 578, 27, 28, P, 1, tilt=-0.39)
+    for glint in (((94, 436), (70, 484)), ((262, 434), (292, 488)), ((104, 226), (148, 222))):  # one a limb, along it
         s.line(glint, P[5])
     # The boots: a cuff, a steel guard down the shin, the ankle's fold, the toe, the sole flat on the ground.
     s.plate([(0, 604), (80, 604), (78, 650), (70, 690), (76, 745), (76, 780), (-6, 780), (16, 725), (22, 690), (8, 640)], BOOT, 1, 3, bevel=False)
@@ -137,13 +157,13 @@ def marine(im, m):
     s.plate([(-4, 762), (22, 734), (62, 732), (78, 750), (78, 768), (-4, 768)], BOOT, 2, 4, axis=(1, -0.2), fall=0.2)
     s.line([(22, 729), (64, 727)], INK)
     s.flat([(-6, 767), (78, 762), (78, 784), (-6, 784)], INK)
-    s.plate([(300, 552), (368, 548), (374, 610), (384, 680), (394, 735), (444, 778), (444, 795), (320, 790), (322, 760), (340, 735), (330, 690), (308, 610)], BOOT, 1, 3, axis=(0.18, 1), bevel=False)
-    s.plate([(320, 590), (350, 586), (364, 690), (370, 726), (348, 730), (340, 690)], BOOT, 2, 4, axis=(0.18, 1), shine=(0.05, 0.5), fall=0.3)
-    s.plate([(300, 562), (370, 554), (374, 574), (302, 584)], BOOT, 2, 4)
-    s.flat([(300, 584), (374, 574), (374, 580), (302, 590)], INK)
-    s.plate([(322, 760), (346, 742), (388, 740), (414, 758), (444, 778), (444, 784), (322, 772)], BOOT, 2, 4, axis=(1, 0.25), fall=0.2)
-    s.line([(342, 737), (388, 734)], INK)
-    s.flat([(318, 774), (444, 783), (444, 796), (318, 796)], INK)
+    s.plate([(304, 598), (384, 580), (398, 650), (412, 700), (420, 748), (376, 752), (362, 700), (338, 650)], BOOT, 1, 3, bevel=False)
+    s.plate([(330, 632), (358, 622), (378, 668), (394, 722), (376, 728), (362, 690)], BOOT, 2, 4, shine=(0.05, 0.5), fall=0.3)
+    s.plate([(306, 612), (380, 584), (388, 602), (314, 632)], BOOT, 2, 4, axis=(0.38, 0.92))
+    s.flat([(314, 632), (388, 602), (390, 608), (316, 638)], INK)
+    s.plate([(366, 762), (380, 742), (418, 738), (446, 756), (476, 776), (476, 784), (366, 774)], BOOT, 2, 4, axis=(1, 0.25), fall=0.2)
+    s.line([(376, 737), (418, 732)], INK)
+    s.flat([(366, 773), (478, 773), (478, 792), (366, 792)], INK)
     # The rifle: the shell, its upper facet in the light, the dark under it.
     s.flat([(134, 190), (172, 190), (376, 282), (374, 292), (300, 282), (236, 262), (188, 236), (178, 212)], DARK[0])
     s.plate([(130, 166), (148, 140), (205, 168), (290, 222), (380, 274), (396, 288), (372, 284), (300, 254), (160, 190), (132, 192)], S_, 2, 4, axis=(1, 0.5), fall=0, bevel=False)
@@ -164,10 +184,12 @@ def lap(s, pts, ramp, lo, hi):
     s.plate(pts, ramp, lo, hi, axis=(0.1, 1), fall=0.25)
 
 
-def knee(s, cx, cy, rx, ry, ramp, k):
-    """A knee's guard folded along its middle: the lit half, the shaded one, the bevel over them."""
+def knee(s, cx, cy, rx, ry, ramp, k, tilt=0.0):
+    """A knee's guard folded along its middle, `tilt` radians off the upright: the lit half, the shaded
+    one, the bevel over them."""
+    ca, sa = np.cos(tilt), np.sin(tilt)
     out = [(-1, -0.45), (-0.55, -1), (0.55, -1), (1, -0.45), (0.8, 0.45), (0.1, 1), (-0.75, 0.5)]
-    at = lambda pts, f=1: [(cx + a * rx * f, cy + b * ry * f) for a, b in pts]
+    at = lambda pts, f=1: [(cx + (a * rx * ca - b * ry * sa) * f, cy + (a * rx * sa + b * ry * ca) * f) for a, b in pts]
     s.flat(at(out, 1.25), INK)
     s.flat(at(out), ramp[k])
     s.flat(at([(-1, -0.45), (-0.55, -1), (0.05, -1), (0.1, 1), (-0.75, 0.5)]), ramp[k + 2])
@@ -276,133 +298,3 @@ def around(s, pts, ramp, lo, hi, axis, shine):
     s.plate(pts, ramp, lo, hi, axis=axis, shine=shine)
     p = np.pad(m, 1)
     s.im[(p[2:, 1:-1] | p[:-2, 1:-1] | p[1:-1, 2:] | p[1:-1, :-2]) & ~m & s.on] = hexf(INK)
-
-
-def ninja(im, m):
-    """His cloth in folds, the mail, the shoulders' lames, the wraps of his shins."""
-    s = Suit(im, m, 102, 90.5, 0.175, 110)
-    S = STEEL
-    s.fill(S[0])
-    # The trousers, a soft sheen; their folds gather at the hip and over the greaves.
-    s.plate([(95, 392), (122, 392), (106, 570), (99, 648), (38, 648), (36, 600), (50, 520), (85, 430)], S, 0, 2, axis=(-0.18, 1), bevel=False)
-    s.plate([(160, 390), (224, 385), (236, 515), (266, 518), (246, 600), (246, 672), (180, 674), (176, 600), (160, 490)], S, 0, 2, axis=(0.1, 1), bevel=False)
-    for fold in (((46, 575), (66, 584), (92, 578)), ((42, 612), (62, 624), (92, 618)), ((66, 480), (80, 500), (98, 506)),
-                 ((180, 598), (204, 612), (234, 602)), ((184, 640), (208, 650), (236, 640)), ((172, 440), (190, 470), (214, 480))):
-        s.line([(x, y + 6) for x, y in fold], S[0])
-        s.line(fold, S[3])
-    # The side flaps, the tabard's scales.
-    s.plate([(80, 410), (92, 416), (72, 518), (44, 512), (60, 440)], S, 1, 3)
-    s.flat([(214, 380), (222, 380), (232, 524), (224, 524)], INK)
-    s.plate([(222, 378), (272, 375), (280, 405), (272, 518), (232, 520)], S, 1, 3, axis=(0.05, 1))
-    s.line([(228, 498), (268, 497)], S[1])
-    s.flat([(112, 390), (174, 388), (160, 582), (98, 580)], INK)
-    scales(s, s.plate([(118, 390), (168, 388), (152, 575), (104, 573)], S, 2, 3, axis=(-0.08, 1)))
-    # The mail, cut open at the throat over a bound edge.
-    scales(s, s.plate([(74, 175), (116, 146), (196, 142), (220, 205), (208, 260), (200, 345), (100, 345), (94, 290), (75, 220)], S, 1, 4, bevel=False, fall=0.3))
-    s.flat([(112, 120), (196, 118), (166, 150), (150, 154), (132, 212), (116, 152)], S[0])
-    s.line([(114, 150), (131, 212)], S[4])
-    s.line([(151, 152), (135, 212)], S[2])
-    # The arms: sleeves in folds, the bracers strapped.
-    s.plate([(56, 185), (80, 196), (78, 262), (34, 256), (30, 230)], S, 0, 2, axis=(-0.4, 1), bevel=False)
-    s.plate([(216, 190), (268, 172), (276, 300), (246, 330), (240, 288), (214, 288)], S, 0, 2, bevel=False)
-    for fold in (((222, 220), (240, 230), (262, 224)), ((220, 258), (242, 266), (264, 256))):
-        s.line([(x, y + 6) for x, y in fold], S[0])
-        s.line(fold, S[3])
-    s.plate([(14, 245), (44, 240), (100, 305), (98, 340), (62, 344), (14, 275)], S, 1, 3, axis=(0.7, 0.75))
-    bracer = [(158, 296), (236, 281), (248, 320), (168, 352), (156, 332)]
-    ringed(s, (bracer,))
-    s.plate(bracer, S, 2, 4, axis=(1, -0.25), shine=(0.25, 0.75))
-    s.line([(176, 292), (184, 348)], GOLD[1])
-    s.line([(222, 283), (232, 328)], GOLD[1])
-    # The shoulders, three lames each, one lapping the next.
-    for lames in ((((108, 114), (120, 134), (92, 152), (76, 146), (78, 124)), ((78, 134), (94, 152), (80, 172), (62, 168), (62, 150)), ((60, 158), (80, 172), (74, 200), (54, 194), (52, 172))),
-                  (((186, 116), (226, 111), (244, 124), (238, 150), (192, 150)), ((236, 118), (262, 126), (268, 158), (238, 166), (198, 172), (192, 150), (234, 146)), ((264, 136), (288, 166), (252, 182), (206, 200), (198, 174), (244, 166), (268, 156)))):
-        for q in reversed(lames):
-            ringed(s, (q,))
-            s.plate(q, S, 2, 4, axis=(1, 0.3), fall=0)
-    # The belt, three turns of leather.
-    s.plate([(98, 345), (246, 338), (246, 380), (96, 392)], GOLD, 0, 2, axis=(1, -0.06), bevel=False, fall=0)
-    for y in (353, 367, 381):
-        s.line([(98, y + 5), (246, y - 5)], GOLD[0])
-    # The greaves, wound in bands; the wraps at the ankle; the boots and their soles.
-    for q, bands in (([(32, 645), (90, 648), (87, 778), (36, 778)], [((34, y), (90, y)) for y in (668, 694, 720, 746)]),
-                     ([(184, 678), (242, 664), (264, 690), (276, 772), (224, 782)], [((186, y + 10), (276, y - 6)) for y in (694, 720, 746)])):
-        s.plate(q, S, 1, 3, shine=(0.06, 0.9), axis=(0.1 if q[0][0] > 100 else 0, 1))
-        for (x0, y0), (x1, y1) in bands:
-            s.line([(x0, y0), (x1, y1)], S[0])
-            s.line([(x0, y0 + 6), (x0 + (x1 - x0) * 0.6, y0 + 6 + (y1 - y0) * 0.6)], S[4])
-    for q in ([(38, 784), (100, 784), (102, 812), (40, 812)], [(222, 790), (280, 780), (290, 800), (228, 814)]):
-        s.plate(q, S, 1, 3, axis=(1, 0), fall=0)
-    s.plate([(-6, 862), (2, 842), (44, 814), (106, 814), (108, 870), (-6, 870)], S, 1, 3, axis=(1, -0.2), fall=0)
-    s.plate([(210, 858), (228, 816), (278, 802), (300, 822), (296, 866), (210, 866)], S, 1, 3, axis=(1, -0.3), fall=0)
-    s.flat([(-6, 860), (108, 856), (108, 876), (-6, 876)], S[0])
-    s.flat([(206, 854), (300, 846), (300, 876), (206, 876)], S[0])
-
-
-def scales(s, m):
-    """Mail over the plate m: the dark under each scale, in staggered rows."""
-    y, x = np.nonzero(m)
-    low = (y % 3 == 0) & ((x + (y // 3 % 2) * 2) % 4 == 0)
-    s.im[y[low], x[low]] = hexf(STEEL[1])
-
-
-def hunter(im, m):
-    """His hide under a net, the steel on his shoulder, arm and shins, the leather straps of his kilt."""
-    s = Suit(im, m, 158.5, 68, 0.156, 68)
-    S, D = STEEL, HIDE
-    s.fill(D[0])
-    # The body and the arms.
-    skin = s.plate([(108, 205), (225, 205), (330, 215), (345, 330), (340, 428), (150, 428), (152, 350), (108, 300)], D, 1, 3, fall=0.2, bevel=False)
-    s.plate([(-6, 246), (78, 246), (84, 262), (104, 235), (122, 250), (122, 354), (60, 356), (-6, 326)], D, 1, 3, axis=(1, 0.35), bevel=False)
-    s.plate([(338, 262), (404, 262), (420, 320), (408, 372), (352, 408), (342, 330)], D, 1, 3, bevel=False)
-    s.plate([(28, 180), (88, 188), (80, 250), (6, 252), (6, 236)], S, 2, 4, axis=(-0.3, 1), shine=(0.15, 0.7))
-    # The breast's plate over one side; the shoulder's, in two lames.
-    lap(s, [(222, 206), (334, 214), (338, 296), (296, 348), (252, 342), (214, 286)], S, 1, 3)
-    for q in ([(318, 226), (412, 226), (416, 252), (402, 276), (330, 272), (312, 248)], [(306, 196), (372, 196), (406, 212), (414, 236), (320, 246), (300, 220)]):
-        ringed(s, (q,))
-        s.plate(q, S, 2, 4, axis=(1, 0.15), shine=(0.2, 0.6), fall=0)
-    # The thighs, the net over the hide.
-    skin = skin | s.plate([(84, 618), (170, 618), (190, 668), (228, 628), (152, 738), (126, 722), (70, 706)], D, 1, 3, bevel=False)
-    skin = skin | s.plate([(240, 626), (364, 622), (368, 752), (276, 774), (256, 700)], D, 1, 3, bevel=False)
-    skin &= ~s.inside([(214, 200), (345, 200), (345, 300), (296, 352), (250, 346), (208, 288)])
-    y, x = np.nonzero(skin)
-    net = ((x + y) % 8 == 0) | ((x - y) % 8 == 0)
-    s.im[y[net], x[net]] = hexf(D[0])
-    # The kilt: leather straps with their own light, the dark between them; the bladed plates.
-    for q in ([(104, 458), (134, 458), (128, 616), (104, 624), (74, 612), (86, 540)], [(137, 458), (162, 458), (166, 618), (150, 626), (132, 618)],
-              [(234, 458), (262, 458), (264, 628), (242, 634), (222, 614), (228, 580)], [(268, 458), (306, 458), (316, 620), (294, 630), (268, 626)],
-              [(311, 458), (340, 458), (364, 620), (346, 632), (322, 622)]):
-        ringed(s, (q,))
-        s.plate(q, D, 0, 2, shine=(0.1, 0.55), fall=0.3)
-    for q, cx in (([(163, 456), (232, 456), (224, 596), (188, 674), (170, 616)], 192), ([(343, 456), (376, 464), (384, 660), (364, 610)], 362)):
-        ringed(s, (q,))
-        s.plate(q, S, 2, 4, axis=(0.05, 1), fall=0.1)
-        for y0 in (496, 536, 576, 616):
-            s.line([(q[0][0] - 4, y0 - 14), (cx, y0 + 8), (q[1][0] + 8, y0 - 14)], S[1])
-    s.plate([(120, 424), (350, 420), (354, 458), (120, 462)], S, 1, 2, axis=(1, 0), fall=0)
-    for x0, x1, ramp in ((130, 160, D), (172, 226, S), (262, 298, D)):
-        q = [(x0, 428), (x1, 428), (x1, 466), (x0, 466)]
-        ringed(s, (q,))
-        s.plate(q, ramp, 2, 4, axis=(1, 0), fall=0)
-    # The greaves: lames that lap downwards, each a barrel with its glint; the knee's strap; the boots.
-    for left, right in ((((34, 706), (46, 796), (50, 838), (56, 880), (58, 920), (46, 1012)), ((138, 706), (132, 784), (126, 812), (124, 852), (122, 892), (122, 1012))),
-                        (((250, 752), (272, 836), (288, 874), (306, 912), (322, 952), (334, 1016)), ((346, 742), (374, 800), (384, 832), (386, 872), (394, 912), (410, 1016)))):
-        for k in range(4, -1, -1):
-            s.plate([left[k], right[k], right[k + 1], left[k + 1]], S, 1, 4, axis=(0.12 if left[0][0] > 200 else 0, 1), fall=0.3)
-            s.line([left[k + 1], right[k + 1]], S[0])
-    s.line([(76, 700), (140, 712), (152, 736)], D[0])
-    s.line([(268, 730), (352, 724)], D[0])
-    s.plate([(-6, 1048), (44, 1010), (128, 1012), (134, 1070), (-6, 1070)], D, 1, 4, axis=(1, -0.2), fall=0)
-    s.plate([(312, 1056), (332, 1014), (412, 1012), (418, 1070), (312, 1070)], D, 1, 4, axis=(1, -0.2), fall=0)
-    s.flat([(-6, 1052), (134, 1046), (134, 1072), (-6, 1072)], D[0])
-    s.flat([(312, 1050), (420, 1040), (420, 1072), (312, 1072)], D[0])
-    # The gauntlet before his chest.
-    q = [(214, 360), (352, 340), (362, 394), (346, 408), (214, 412)]
-    ringed(s, (q,))
-    s.plate(q, S, 2, 4, axis=(1, -0.1), shine=(0.1, 0.8), fall=0)
-    s.line([(236, 358), (238, 410)], S[1])
-    s.line([(334, 344), (338, 406)], S[1])
-    # The crest of the mask, steel like its face, its ridge in the light.
-    s.plate([(168, 78), (188, 28), (250, -6), (318, 4), (340, 20), (306, 88), (230, 112), (186, 100)], S, 2, 4, axis=(1, -0.32), fall=0)
-    s.line([(196, 52), (246, 30), (300, 16)], S[5])
-    s.line([(180, 92), (232, 104), (300, 82)], S[2])  # the brow's overhang

@@ -394,8 +394,10 @@ export const soldier = (
       // on each: the gait, the blade's cuts and the falls move him as they move the marine.
       const detail = Math.min(lod, 1) as HunterLod;
       const joints = kit.hunter.hunterPose(s.pos, s.rot, [p.x, p.y, p.z], yaw, hunterAt);
+      // The conquest's character picture alone shows him without his helmet (Look.bare).
+      const bare = !!picked?.bare;
       // A zombie's talons on his own hands (hunter(), body/glove.ts 'hide-talon').
-      const rig = hunterPieces(detail, kindOf(p.id) === KIND.ZOMBIE, cover);
+      const rig = hunterPieces(detail, kindOf(p.id) === KIND.ZOMBIE, cover, bare);
       r.gilt ??= [];
       /** His pieces and bands on the joints that `has` takes, in the pose `at`. */
       const put = (at: Pick<typeof s, 'pos' | 'rot'>, has: (joint: number) => boolean) => {
@@ -427,7 +429,7 @@ export const soldier = (
           if (piece.cannon) {
             const [hinge, q] = cannonOf(at.pos[J.CHEST], at.rot[J.CHEST], p, r.cannon);
             rigid(
-              hunterKey(detail, piece, cover),
+              hunterKey(detail, piece, cover, bare),
               hinge,
               q,
               (o, position, rotation) => placeHunterPart(o, piece.vertices, position, rotation),
@@ -453,7 +455,7 @@ export const soldier = (
             continue;
           }
           rigid(
-            hunterKey(detail, piece, cover),
+            hunterKey(detail, piece, cover, bare),
             on,
             q,
             (o, position, rotation) => placeHunterPart(o, piece.vertices, position, rotation),

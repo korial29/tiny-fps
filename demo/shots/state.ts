@@ -22,6 +22,8 @@ export const st = {
   body: cfg.body ?? 0,
   /** The rank the runner wears the armour of (Fly.rank): absent, the map's armour. */
   rank: undefined as number | undefined,
+  /** Whether the Hunter shows his bare head (Fly.bare). */
+  bare: undefined as boolean | undefined,
   me: undefined as PlayerState | undefined,
   /** The physics' ticks a played move has run, and the frames drawn of it. */
   tick: 0,

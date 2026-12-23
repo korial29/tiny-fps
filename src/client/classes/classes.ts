@@ -48,6 +48,7 @@ import { discOpen, discReach, discVertices, drawDisc } from '../hunter/disc';
 import { drawHarpoon, harpoonFeed, hunterHarpoon } from '../hunter/harpoon/draw';
 import { stubs } from '../hunter/marine';
 import { hunter } from '../hunter/model';
+import { bareHead } from '../hunter/model/bare';
 import { settle, supple, swing } from '../hunter/motion';
 import {
   repeaterAll,
@@ -215,6 +216,8 @@ export const classes = {
     trailing,
   },
   hunter: {
+    // His own head, for the conquest's character picture.
+    bareHead,
     discOpen,
     discReach,
     discVertices,

@@ -2,6 +2,7 @@ import { ROLE } from '../../shared/kit';
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import type { WorldDef } from '../../shared/world';
+import type { Look } from '../soldier/types';
 import { rackWeapon, vestMesh } from './props';
 import { beast, body, cut } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
@@ -179,12 +180,12 @@ export const warmSteps = (
  * portrait() warms too). The screen runs these before its first picture and the rest of
  * warmSteps() after it (the user, 2026-12-19: the picture took seconds, waiting for every class's
  * and weapon's builds). What is left (the held weapon, a rank's armour) is built by the picture's
- * own frame.
+ * own frame; `look` tells the Hunter's pictures without his helmet.
  */
-export const pictureSteps = (role: number, build: number, lod: number): Step[] => [
+export const pictureSteps = (role: number, build: number, lod: number, look?: Look): Step[] => [
   () => void textures(),
   plating,
-  ...(role === ROLE.HUNTER ? arms.hunterPictureSteps() : []),
+  ...(role === ROLE.HUNTER ? arms.hunterPictureSteps(look) : []),
   ...(role === ROLE.XENO
     ? [
         () => void beast(lod),

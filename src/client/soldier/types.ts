@@ -25,6 +25,13 @@ import type { Out } from '../verts';
 import type { Shaft } from './harpoon';
 import type { stance } from './stance';
 
+/**
+ * What a runner is drawn as: the player's choice, and what only a picture asks for. `bare`: the
+ * Hunter without his helmet, his own head shown (hunter/model/face.ts), in the conquest's character
+ * picture alone (the user, 2026-12-23); no roster sets it, so a match never does.
+ */
+export type Look = Choice & { bare?: boolean };
+
 /** What a runner keeps between frames. */
 export interface Runner {
   /** A fixed pose laid over all the others (the shots harness's posed scenes, demo/shots-pins.ts): never in a match. */
@@ -135,7 +142,7 @@ export interface Runner {
   /** The BUILD of the body (rig.ts, PlayerInfo.body): the man's when absent. */
   build?: number;
   /** The skin and haircut the player picked (PlayerInfo.tone and hair): his id's when absent. */
-  look?: Choice;
+  look?: Look;
   /**
    * A xeno's glory kill (feast.ts): the id of the other one, how far the xeno is on its
    * prey (mounted(), then down to 0 over FEAST.DROP once it has fed), and the other's feet.

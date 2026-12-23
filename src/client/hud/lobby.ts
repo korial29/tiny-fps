@@ -12,6 +12,7 @@ import { ROLE, buildOf } from '../../shared/kit';
 import { HUNTER_GEAR } from '../soldier/data/hunter';
 import { STILL, spawn } from '../../shared/physics';
 import type { Choice, PlayerState } from '../../shared/types';
+import type { Look } from '../soldier/types';
 import type { WorldDef } from '../../shared/world';
 import { TONES } from '../face/features';
 import { CAST, HAIR_NAMES, swatch } from './text';
@@ -354,7 +355,7 @@ export const createLobby = (
       if (now) {
         urgent.add(key);
       }
-      const steps = pictureSteps(role, b, lodOf(role));
+      const steps = pictureSteps(role, b, lodOf(role), lookOf(role));
       const end = () => {
         built.add(key);
         next = 0;
@@ -395,7 +396,13 @@ export const createLobby = (
   const color = teamColor(0);
   // A ranked room's player wears his rank's armour (the user, 2026-12-17), here as in the match.
   const grade = ranked ? { rank: rankOf(xp) } : {};
-  const lookOf = (role: number): Choice => ({ ...c, role, ...grade });
+  // The conquest's Hunter shows his face, not his helmet, at every rank (the user, 2026-12-23).
+  const lookOf = (role: number): Look => ({
+    ...c,
+    role,
+    ...grade,
+    ...(ranked && role === ROLE.HUNTER && { bare: true }),
+  });
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
     if (!rd || !picture.height) {

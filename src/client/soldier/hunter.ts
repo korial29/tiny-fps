@@ -1,5 +1,5 @@
 import { COVER } from '../armor/regions/types';
-import { hunterWears } from '../armor/rank/pieces';
+import { hunterWears, rankedOf } from '../armor/rank/pieces';
 import type { PlayerState } from '../../shared/types';
 import { CANNON_FOLD, CANNON_HINGE } from '../hunter/constants';
 import { HUNTER_REST, hunterWristEnds } from '../hunter/rest';
@@ -10,6 +10,7 @@ import { JOINT as J, axis, mul, slerp, turn } from '../rig';
 import type { Quat } from '../rig';
 import { husk } from '../skin/gash';
 import { trunk } from '../skin/pose';
+import type { Look } from './types';
 import { ID, ORIGIN, mesh } from '../render/store';
 import { Verts } from '../verts';
 import { room } from '../verts';
@@ -20,24 +21,36 @@ export { HUNTER_GEAR } from './data/hunter';
 export type HunterLod = 0 | 1;
 export const hunterTrail = hunterWristEnds().map(p => sub(p, HUNTER_REST[J.FOREARM_R]));
 /** The far level leaves out the dreadlocks and the visor grille. */
-export const hunterPieces = (lod: HunterLod, talon = false, cover: number = COVER.ALL) =>
+export const hunterPieces = (
+  lod: HunterLod,
+  talon = false,
+  cover: number = COVER.ALL,
+  /** Without his helmet (Look.bare): his own head, whatever the helmet's piece says. */
+  bare = false,
+) =>
   kit.hunter.hunterRig(
     lod,
     name =>
       (lod === 0 && (name.startsWith('Dreads') || name === 'Visor grille')) ||
       !hunterWears(name, cover),
     talon,
-    cover,
+    bare ? cover & ~COVER.HEAD : cover,
+    bare,
   );
 /** Each piece's key in the store, made once: a Hunter has some forty pieces a frame. */
 const hunterKeys = new WeakMap<HunterPiece, string>();
-export const hunterKey = (lod: HunterLod, piece: HunterPiece, cover: number = COVER.ALL) => {
+export const hunterKey = (
+  lod: HunterLod,
+  piece: HunterPiece,
+  cover: number = COVER.ALL,
+  bare = false,
+) => {
   let key = hunterKeys.get(piece);
   if (!key) {
     // A ranked Hunter's pieces (hunterPieces()'s `cover`) are other meshes on the same joints.
     hunterKeys.set(
       piece,
-      (key = `hunter ${lod} ${piece.joint} ${+piece.thin} ${+piece.harpoon} ${+piece.cannon} ${+piece.disc} ${piece.strip?.i ?? ''} ${+!!piece.talon}${piece.stub ? ' claws' : ''}${piece.gilt ? ' gilt' : ''}${cover == COVER.ALL ? '' : ` c${cover}`}`),
+      (key = `hunter ${lod} ${piece.joint} ${+piece.thin} ${+piece.harpoon} ${+piece.cannon} ${+piece.disc} ${piece.strip?.i ?? ''} ${+!!piece.talon}${piece.stub ? ' claws' : ''}${piece.gilt ? ' gilt' : ''}${cover == COVER.ALL && !bare ? '' : ` c${bare ? cover & ~COVER.HEAD : cover}`}${bare ? ' bare' : ''}`),
     );
   }
   return key;
@@ -76,9 +89,9 @@ let hunterPictured = false;
 export const warmHunter = () => hunterSteps().forEach(step => step());
 
 /** His pieces at the level `lod` (0 far, 1 near): some 100 ms each. */
-const pieceStep = (lod: 0 | 1) => () => {
-  for (const piece of hunterPieces(lod).pieces) {
-    mesh(hunterKey(lod, piece), o => placeHunterPart(o, piece.vertices, ORIGIN, ID));
+const pieceStep = (lod: 0 | 1, cover?: number, bare?: boolean) => () => {
+  for (const piece of hunterPieces(lod, false, cover, bare).pieces) {
+    mesh(hunterKey(lod, piece, cover, bare), o => placeHunterPart(o, piece.vertices, ORIGIN, ID));
   }
 };
 
@@ -117,14 +130,30 @@ export const hunterSteps = (): (() => void)[] =>
         },
       ];
 
+/** The bare-headed pictures' pieces already built (barePictureSteps()), by the armour they wear. */
+const bared = new Set<number>();
+
 /**
  * What a picture of him draws of hunterSteps() (render/shots.ts pictureSteps(), render/portrait.ts):
  * his near pieces (HUNTER_FRAME's 4.6 m), repeater and harpoon, without his far pieces nor what his
  * kills leave, whose husks took a second before the character screen's Hunter showed (the user,
- * 2026-12-20).
+ * 2026-12-20). The conquest's picture (`look`'s `bare`) draws his bare head and his rank's armour:
+ * those pieces instead of the match's, which the rest of the warm-up then builds.
  */
-export const hunterPictureSteps = (): (() => void)[] =>
-  hunterWarmed || hunterPictured
+export const hunterPictureSteps = (look?: Look): (() => void)[] => {
+  if (look?.bare) {
+    const cover = rankedOf(look.rank)?.cover ?? COVER.ALL;
+    const worn = cover & ~COVER.HEAD;
+    return bared.has(worn)
+      ? []
+      : [
+          () => void kit.hunter.bareHead(1),
+          pieceStep(1, cover, true),
+          ...(hunterWarmed || hunterPictured ? [] : [repeaterStep, harpoonStep]),
+          () => void bared.add(worn),
+        ];
+  }
+  return hunterWarmed || hunterPictured
     ? []
     : [
         pieceStep(1),
@@ -134,9 +163,10 @@ export const hunterPictureSteps = (): (() => void)[] =>
           hunterPictured = true;
         },
       ];
+};
 
 /** hunterPictureSteps() at once. */
-export const warmHunterPicture = () => hunterPictureSteps().forEach(step => step());
+export const warmHunterPicture = (look?: Look) => hunterPictureSteps(look).forEach(step => step());
 
 /** A hand's talons `k` grown, between `stub` and `full`, vertex for vertex: one buffer, reused. */
 export const growing = (stub: number[], full: number[], k: number): number[] => {

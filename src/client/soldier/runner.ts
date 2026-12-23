@@ -23,7 +23,7 @@ import { createTrail } from '../katana/trail';
 import { hookIn } from '../ninja/wind';
 import { far } from './common';
 import { fried, grasp } from './grasp';
-import type { Runner } from './types';
+import type { Look, Runner } from './types';
 import { FEMALE } from '../skin/traits';
 import { LENGTHS, WATCH } from './data/runner';
 import { kit } from '../classes/kit';
@@ -31,8 +31,8 @@ import { stanceOf } from '../ready/stance';
 export { LENGTHS, SEATED, AIMING, HURT, GRIN, MAD, WATCH } from './data/runner';
 
 /** Whether two looks draw the same runner. */
-export const same = (a?: Choice, b?: Choice) =>
-  a?.tone === b?.tone && a?.hair === b?.hair && a?.role === b?.role;
+export const same = (a?: Look, b?: Look) =>
+  a?.tone === b?.tone && a?.hair === b?.hair && a?.role === b?.role && a?.bare === b?.bare;
 
 /**
  * The seat of a player who rides: the rover whose `driver` or `rider` he is. Nothing for one on

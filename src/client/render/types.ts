@@ -1,5 +1,6 @@
 import type { Pieces } from './store';
 import type { Choice, PlayerState, Rover } from '../../shared/types';
+import type { Look } from '../soldier/types';
 import type { Body } from '../body/types';
 import type { Tracer } from '../beams';
 import type { Effects } from '../play/effects';
@@ -185,7 +186,7 @@ export interface Renderer {
     p: PlayerState,
     build: number,
     color: string,
-    look?: Choice,
+    look?: Look,
     shot?: Shot,
   ): boolean;
   /**

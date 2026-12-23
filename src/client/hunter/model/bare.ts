@@ -1,0 +1,144 @@
+// The Hunter's bare head (the user, 2026-12-23: the conquest's Krigare shown without his helmet,
+// after his face on the HUD: blue eyes, fangs), in the parts hunterRig() swaps for the helmet's:
+// the hide and neck (face.ts), the crown (crown.ts), the brow, the glowing eyes and the teeth. Built
+// on the first picture that asks for it, never in a match.
+import { STRIDE, mix } from '../../mesh';
+import { ease } from '../../shape/ease';
+import { grid } from '../../shape/grid';
+import { tube } from '../../shape/sweep';
+import {
+  BONE,
+  BROW,
+  EYE,
+  EYE_BLUE,
+  EYE_CORE,
+  EYE_RIM,
+  HORN,
+  HORN_LIGHT,
+  ROOT,
+  SLIT,
+  SOCKET,
+  TEETH,
+} from '../data/face';
+import { crown } from './crown';
+import { faceAt, neck, skull } from './face';
+import { HEAD_RISE } from './fit';
+
+/** The glow's layer: its colour as it is, whatever the light. */
+const GLOW = -2;
+
+/** The eyes: two slanted almonds, pointed at both corners, a white-hot core in the blue. */
+function eyes(out: number[], lod: 0 | 1) {
+  const [n, m] = lod ? [14, 8] : [6, 2];
+  const [[ax, ay], [bx, by]] = [EYE.inner, EYE.outer];
+  for (const s of [-1, 1]) {
+    grid(
+      out,
+      m,
+      n,
+      (i, j) => {
+        const [u, v] = [j / n, (i / m) * 2 - 1];
+        const t = s > 0 ? u : 1 - u;
+        const w = Math.max(0, Math.sin(Math.PI * t)) ** 0.75;
+        const h = EYE.open * w * v;
+        const x = ax + (bx - ax) * t - h * 0.45;
+        const y = ay + (by - ay) * t + h * 0.9;
+        const p = faceAt(s * x, y, -EYE.in + EYE.bulge * w * (1 - v * v));
+        const r = Math.hypot((t - 0.45) * 2.6, v * 1.15);
+        return [
+          p,
+          [0, 0, -1],
+          mix(mix(EYE_CORE, EYE_BLUE, ease((r - 0.2) / 0.35)), EYE_RIM, ease((r - 0.75) / 0.5)),
+        ];
+      },
+      GLOW,
+    );
+  }
+}
+
+/** The heavy brow over each socket, dark as the crown, lit along its top. */
+function brow(out: number[], lod: 0 | 1) {
+  for (const s of [-1, 1]) {
+    const path = BROW.map(([x, y, , o]) => faceAt(s * x, y, o));
+    tube(
+      out,
+      path,
+      i => [BROW[i][2], BROW[i][2] * 1.15],
+      lod ? 10 : 6,
+      (_, i, a) =>
+        mix(
+          HORN,
+          HORN_LIGHT,
+          i < BROW.length - 1 ? 0.8 * Math.max(0, Math.cos(2 * Math.PI * a)) : 0,
+        ),
+    );
+  }
+}
+
+/** The nose's two slits. */
+function slits(out: number[], lod: 0 | 1) {
+  const [ax, ay, bx, by, w] = SLIT;
+  for (const s of [-1, 1]) {
+    const path = [0, 0.33, 0.67, 1].map(t => faceAt(s * (ax + (bx - ax) * t), ay + (by - ay) * t));
+    tube(
+      out,
+      path,
+      i => [w * [0.1, 1, 0.9, 0.1][i], w * [0.1, 1, 0.9, 0.1][i]],
+      lod ? 8 : 5,
+      () => SOCKET,
+    );
+  }
+}
+
+/** The fangs and teeth: pointed cones, curved in at the tip, darker at the root. */
+function teeth(out: number[], lod: 0 | 1) {
+  const steps = lod ? 6 : 3;
+  for (const [x, root, tip, wide, inset, over] of TEETH) {
+    for (const s of [-1, 1]) {
+      const path = Array.from({ length: steps + 1 }, (_, i) => {
+        const t = i / steps;
+        const y = root + (tip - root) * t;
+        return faceAt(
+          s * x * (1 - 0.06 * t),
+          y,
+          -inset + (over + inset) * Math.sin(t * Math.PI * 0.6),
+        );
+      });
+      tube(
+        out,
+        path,
+        i => {
+          const r = Math.max(wide * (1 - (i / steps) ** 1.5), 1e-5);
+          return [r, r];
+        },
+        lod ? 8 : 5,
+        (_, i) => mix(ROOT, BONE, ease(((i / steps) * 1.0) / 0.35)),
+        [0, 0, 1],
+      );
+    }
+  }
+}
+
+const heads: Partial<Record<number, Record<string, number[]>>> = {};
+
+/** The bare head's parts at `lod` (2 as 1: only the character picture draws it), each built once, seated as the helmet. */
+export const bareHead = (lod: 0 | 1 | 2): Record<string, number[]> => {
+  const at = lod ? 1 : 0;
+  if (heads[at]) {
+    return heads[at]!;
+  }
+  const make = (...builds: ((out: number[], lod: 0 | 1) => void)[]) => {
+    const out: number[] = [];
+    builds.forEach(b => b(out, at));
+    for (let i = 1; i < out.length; i += STRIDE) {
+      out[i] += HEAD_RISE;
+    }
+    return out;
+  };
+  return (heads[at] = {
+    'Bare skull': make(neck, skull),
+    'Bare crown': make(crown, brow),
+    'Bare eyes': make(eyes),
+    'Bare fangs': make(teeth, slits),
+  });
+};

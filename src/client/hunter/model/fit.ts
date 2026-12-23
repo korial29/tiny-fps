@@ -19,6 +19,9 @@ function legRise(y: number): [number, number] {
   return [0.08 * (1 - t * t * (3 - 2 * t)), (-0.08 * 6 * t * (1 - t)) / 0.36];
 }
 
+/** How far fit() lifts the head's parts (the helmet's, the bare head's) from their build's height. */
+export const HEAD_RISE = (stature - 1) * 1.55 - 0.065;
+
 export function fit(parts: Record<string, number[]>, bootCentres: Record<number, number>) {
   for (const [name, mesh] of Object.entries(parts)) {
     const head =
@@ -82,7 +85,7 @@ export function fit(parts: Record<string, number[]>, bootCentres: Record<number,
       }
       if (head) {
         // Seat the mask over the neck, keeping the shell, optics and dreadlocks together.
-        mesh[i + 1] += (stature - 1) * 1.55 - 0.065;
+        mesh[i + 1] += HEAD_RISE;
       } else {
         mesh[i] *= stature * 0.9;
         mesh[i + 1] *= stature;

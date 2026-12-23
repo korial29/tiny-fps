@@ -58,7 +58,7 @@ export const LEGS = [
   [J.THIGH_R, J.SHIN_R, J.FOOT_R, J.TOE_R],
 ];
 export const HEAD_PARTS =
-  /^(Mask lining|Dreads|Cranial shell|Visor grille|Mandible shell|Swept temple rail|Temple optics|Rangefinder)/;
+  /^(Bare |Mask lining|Dreads|Cranial shell|Visor grille|Mandible shell|Swept temple rail|Temple optics|Rangefinder)/;
 export const TRUNK_PARTS = new Set([
   'Harpoon harness',
   'Laser saddle',
@@ -304,6 +304,17 @@ export const BENDY =
  */
 export const GILT =
   /^(Rib guard|Shoulder plates|Shin plates|Shin seams|Patella|Blade cuff|Left bracer|Cranial shell|Visor grille|Mandible shell|Swept temple rail|Temple optics|Rangefinder)/;
+/** The rigs without the helmet come after all the others in `rigs`: 6 a set of pieces, 16 sets. */
+const BARE_RIGS = 6 * 17;
+/** His parts at `lod` with his bare head (model/face.ts) for the helmet and its lining; the dreadlocks stay. */
+export const unmasked = (lod: 0 | 1 | 2, talon = false): Record<string, number[]> => ({
+  ...Object.fromEntries(
+    Object.entries(kit.hunter.hunter(lod, talon)).filter(
+      ([name]) => !HEAD_PARTS.test(name) || name.startsWith('Dreads'),
+    ),
+  ),
+  ...kit.hunter.bareHead(lod),
+});
 /** The rigs by level of detail, his zombie's three levels on. */
 export const rigs: Partial<Record<number, HunterRig>> = {};
 
@@ -319,8 +330,10 @@ export const hunterRig = (
   talon = false,
   /** The armour pieces `skip` leaves him (COVER, armor/rank/): another rig per set, all by default. */
   cover = 15,
+  /** Without his helmet: his own head in its place (model/face.ts), another rig again. */
+  bare = false,
 ): HunterRig => {
-  const at = lod + 3 * +talon + (cover == 15 ? 0 : 6 * (cover + 1));
+  const at = lod + 3 * +talon + (cover == 15 ? 0 : 6 * (cover + 1)) + (bare ? BARE_RIGS : 0);
   if (rigs[at]) {
     return rigs[at]!;
   }
@@ -331,7 +344,9 @@ export const hunterRig = (
     w: [] as number[],
     painted: undefined as Run | undefined,
   }));
-  for (const [name, v] of Object.entries(kit.hunter.hunter(lod, talon))) {
+  for (const [name, v] of Object.entries(
+    bare ? unmasked(lod, talon) : kit.hunter.hunter(lod, talon),
+  )) {
     if (skip(name)) {
       continue;
     }

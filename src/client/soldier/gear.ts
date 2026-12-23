@@ -77,7 +77,10 @@ export const gear = (d: Dress) => {
   // his face or rides his zombie's head (it would go through its belly, survival/crawler/grip.ts).
   const masked = kindOf(p.id) === KIND.ZOMBIE || crawled(p);
   if (
-    smokes({ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0 || masked, dictator })
+    smokes({
+      ...{ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0 || masked, dictator },
+      noCigar: r.noCigar,
+    })
   ) {
     const from = out.length;
     const fine = lod > 2;

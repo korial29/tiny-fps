@@ -4,6 +4,7 @@
 // Start in the middle at the bottom. Nothing of the match loads and the room
 // is not joined before Start: the picture has a renderer of its own over an empty studio, one
 // brush under the map's sky, which goes when Start is pressed.
+import { ART_SIZE, paintTile } from './cast/tile';
 import { PARRY } from '../../shared/constants/blade';
 import { RIFLE_CLIP } from '../../shared/constants/guns';
 import { XENO_HP } from '../../shared/constants/health';
@@ -95,8 +96,6 @@ export const TRAITS: { name: string; tag: string; pros: string[]; cons: string[]
   },
 ];
 
-/** The side of a tile's pixel art (cast-art.ts), in its own pixels. */
-const ART_SIZE = 64;
 /**
  * The id each class's pictures are drawn with (its face is this id's): one per class, as the
  * renderer keeps a player's skin by his id, and a tile of another class would take the big
@@ -216,20 +215,10 @@ export const createLobby = (
   // The tiles' pictures: pixel art drawn by hand (the user, 2026-11-26), in a chunk of its own.
   void import('./cast-art').then(({ ART, ART_KEYS }) =>
     thumbs.forEach((t, i) => {
-      const [palette, pixels] = ART[roles[i]];
       const g = t.getContext('2d');
-      if (!g) {
-        return;
+      if (g) {
+        paintTile(g, ART[roles[i]], ART_KEYS);
       }
-      const img = g.createImageData(ART_SIZE, ART_SIZE);
-      for (let k = 0; k < pixels.length; k++) {
-        const at = ART_KEYS.indexOf(pixels[k]) * 6;
-        if (at >= 0) {
-          const n = parseInt(palette.slice(at, at + 6), 16);
-          img.data.set([n >> 16, (n >> 8) & 255, n & 255, 255], k * 4);
-        }
-      }
-      g.putImageData(img, 0, 0);
     }),
   );
   const buttons = (g: HTMLElement) => [...g.children] as HTMLButtonElement[];

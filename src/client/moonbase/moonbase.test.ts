@@ -455,7 +455,9 @@ describe('furnishing', () => {
       // The cloth: red's red, blue's blue.
       const [r, , b] = TEAM_TINT[team];
       expect(
-        flags.some(p => p[8] < 0 && (r > b ? p[6] > 0.5 && p[9] < 0.1 : p[9] > 0.4 && p[6] < 0.1)),
+        flags.some(
+          p => p[8] < 0 && (r > b ? p[6] > 0.35 && p[9] < 0.05 : p[9] > 0.2 && p[6] < 0.05),
+        ),
       ).toBe(true);
     }
   });

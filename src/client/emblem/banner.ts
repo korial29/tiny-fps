@@ -1,6 +1,7 @@
 // A banner with a faction's emblem (the user, 2026-12-23), on any map: a stiff cloth in the
 // caller's colour, gilt edged with a pointed foot, hung from a rod on brackets to the wall behind,
 // the emblem flat on it in its relief's tones, a dark edge round it so that it reads on any cloth.
+// The front is evenly lamplit (LAMPED): the same in the shade and in the sun.
 import { basis, capsule, dress, place, segment } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { along } from '../shape/vec';
@@ -14,6 +15,7 @@ import {
   GILDED,
   GLOW,
   HALO_RGB,
+  LAMPED,
   LAYER,
   POINT,
   ROD_AT,
@@ -68,13 +70,13 @@ export const banner = (
     [0, TIP - h],
     [-w, POINT + CORNER - h],
   ];
-  const flat = (q: readonly (readonly number[])[], off: number, rgb: number[], layer?: number) =>
+  const flat = (q: readonly (readonly number[])[], off: number, rgb: number[], glow = LAMPED) =>
     piece(
       out,
       q.map(([x, y]) => at(x, y, off)),
       f,
-      rgb,
-      layer,
+      rgb.map(c => c * glow),
+      -2,
     );
   flat(outline, 0, BANNER_GILT);
   piece(
@@ -91,7 +93,7 @@ export const banner = (
   }
   for (const { at: q, rgb, part, side, glow } of relief(role)) {
     if (!side) {
-      flat(crest(q), (3 + part) * LAYER, glow ? rgb.map(c => c * GLOW) : rgb, glow ? -2 : -1);
+      flat(crest(q), (3 + part) * LAYER, rgb, glow ? GLOW : LAMPED);
     }
   }
   const { up: over, half, r: thick, knob, bracket, out: aside } = ROD_AT;

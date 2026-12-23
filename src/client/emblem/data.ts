@@ -335,6 +335,13 @@ export const HALO = 0.055;
 export const HALO_RGB = [0.03, 0.03, 0.045];
 /** Each part's height over the one behind it, metres: nothing shimmers at a player's distance. */
 export const LAYER = 0.005;
+/**
+ * The banner's front lights itself, evenly, at this share of its colours (the user, 2026-12-23: too
+ * dark in the shade), as if a lamp stood by it: a glow takes no light, so it is the same in the
+ * shade, in full sun, where it cannot burn out, and in a red gloom. The rod and the back stay lit
+ * by the map.
+ */
+export const LAMPED = 0.5;
 /** The rod: over the cloth's top, half its length, its radius, its knobs' and its brackets' ones, and how far out these are. */
 export const ROD_AT = { up: 0.06, half: 1.15, r: 0.035, knob: 0.06, bracket: 0.025, out: 0.85 };
 /** The cloth's back, a part of its colour. */

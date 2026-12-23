@@ -4,6 +4,7 @@ import { STRIDE, basis, cross, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { mirrorZ } from '../shape/mirror';
 import { banner } from './banner';
+import { LAMPED } from './data';
 import { area, offset, triangles } from './outline';
 import type { P } from './data';
 import { statue } from './statue';
@@ -81,10 +82,21 @@ describe('the emblems', () => {
     }
   });
 
-  it("light the Krigare's eyes only", () => {
-    for (const make of [statueOf, bannerOf]) {
-      const lit = FACTIONS.map(role => points(make(role)).filter(p => p[8] === -2).length > 0);
-      expect(lit).toEqual([false, false, true]);
+  it("light the Krigare's eyes only on a statue", () => {
+    const lit = FACTIONS.map(role => points(statueOf(role)).some(p => p[8] === -2));
+    expect(lit).toEqual([false, false, true]);
+  });
+
+  it('light the whole front of a banner evenly, so that it reads in the shade and never burns out', () => {
+    for (const role of FACTIONS) {
+      // Facing -z, the cloth's front and what lies on it; the rod is over its top.
+      const front = points(bannerOf(role)).filter(p => p[1] < 1.3 && p[5] < -0.99);
+      expect(front.length).toBeGreaterThan(1000);
+      expect(front.every(p => p[8] === -2)).toBe(true);
+      const cloth = front.filter(p => CLOTH.every((c, i) => p[[6, 7, 9][i]] === c * LAMPED));
+      expect(cloth.length).toBeGreaterThan(0);
+      const most = Math.max(...front.map(p => p[6]));
+      expect(most > 1).toBe(role === ROLE.HUNTER);
     }
   });
 

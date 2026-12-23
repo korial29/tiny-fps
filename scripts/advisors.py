@@ -1,5 +1,5 @@
 """The Terran and Krigare advisors read their words in the briefings (the user, 2026-12-21, on samples:
-"Terran : C, Krigare : B"); the Hyoko's stay with the narrator (scripts/narrator.py). Kokoro-82M's men
+"Terran : C, Krigare : B"); the Hyoko's is the narrator, livelier (scripts/narrator.py). Kokoro-82M's men
 (Apache-2.0), worked on here: a veteran marine officer, a little hoarse; the old chief of an alien
 band, his growl an octave under the voice, a whisper along with it, a rasp drawn in between phrases.
 
@@ -358,20 +358,10 @@ def room(a, rng, wet):
     return out
 
 
-def level(a, top):
-    """At the readings' loudness, its peaks bent under about `top`."""
-    for _ in range(4):
-        a = a * 10 ** ((narrator.LOUDNESS - narrator.loudness(a)) / 20)
-        if np.abs(a).max() > top:
-            over = np.maximum(np.abs(a) - (top - 0.3), 0)
-            a = np.sign(a) * (np.minimum(np.abs(a), top - 0.3) + 0.3 * np.tanh(over / 0.3))
-    return a
-
-
 def settle(a):
     """Its gain by what is heard once decoded, no peak past PEAK in either format."""
     for top in (0.8, 0.75, 0.7, 0.65, 0.6):
-        b = level(a, top)
+        b = narrator.level(a, top)
         b = b * 10 ** ((HEARD - narrator.loudness(narrator.decode(narrator.encode(b)["opus"], "opus"))) / 20)
         if all(np.abs(narrator.decode(d, ext)).max() < PEAK for ext, d in narrator.encode(b).items()):
             return b

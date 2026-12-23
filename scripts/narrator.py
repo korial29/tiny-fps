@@ -1,7 +1,8 @@
 """The conquest's narrator (the user, 2026-12-21): one woman, Kokoro-82M's bf_emma (Apache-2.0; the
-announcer keeps af_heart), reads the home worlds at the faction pick (origins) and, in the briefings,
-the Hyoko advisor's words and the Dictator's laugh (briefings), one file a line. The Terran and Krigare
-advisors speak for themselves, each his own words: scripts/advisors.py, with this file's code.
+announcer keeps af_heart), reads the home worlds at the faction pick (origins) and the Dictator's laugh.
+She is the Hyoko advisor too (briefings, one file a line), there with a livelier melody and a pace of
+her own (ADVISOR_MELODY; the user, 2026-12-23). The Terran and Krigare advisors speak for themselves,
+each his own words: scripts/advisors.py, with this file's code.
 
 Writes demo/conquest/narrator/voice/<set>/: <line>-opus.ts and <line>-mp3.ts (the reading as base64:
 Ogg Opus first, MP3 for the browsers that cannot decode it) and cues.ts (when each phrase is said, for
@@ -71,97 +72,126 @@ ORIGINS = {
         ],
     ],
 }
-# The Hyoko advisor's words, each a paragraph, and the Dictator's laugh, by file name.
-BRIEFINGS = {
+# The Hyoko advisor's own voice (the user, 2026-12-23: more involved, less neutral; picked from
+# samples, "la B est superbe"): the narrator's timbre with most of its melody from bf_lily, whose pitch
+# ranges wider, each phrase at its own pace.
+ADVISOR_MELODY = {VOICE: 0.2, "bf_lily": 0.8}
+# Her tempo, times each phrase's.
+ADVISOR_TEMPO = 1.07
+# Her words by file name, each a paragraph; a phrase is (written, phonemes, speed, silence after it).
+ADVICE = {
     "attack": [
         [
-            ("A wall guards only where its watchman looks.", "ə wˈɔːl ɡˈɑːdz ˈQnli wˌɛːɹ ɪts wˈɒʧmən lˈʊks."),
-            ("Their eyes are elsewhere: let us enter there.", "ðɛːɹ ˈIz ɑːɹ ɛlswˈɛː: lˈɛt ˌʌs ˈɛntə ðˈɛː."),
+            (
+                "A wall guards only where its watchman looks.",
+                "ə wˈɔːl, ɡˈɑːdz ˈQnli wˌɛːɹ ɪts wˈɒʧmən lˈʊks.",
+                0.82,
+                0.8,
+            ),
+            ("Their eyes are elsewhere: let us enter there.", "ðɛːɹ ˈIz ɑːɹ ˈɛlswˈɛː: lˈɛt ˈʌs ˈɛntə ðˈɛː!", 0.95, 0),
         ]
     ],
     "neutral": [
         [
-            ("These men fight for coin, and coin has no roots.", "ðiːz mˈɛn fˈIt fɔː kˈYn, and kˈYn haz nˌQ ɹˈuːts."),
-            ("Be the wind, and they will scatter.", "bˈiː ðə wˈɪnd, and ðA wɪl skˈatə."),
+            ("These men fight for coin,", "ðiːz mˈɛn fˈIt fɔː kˈYn,", 0.9, 0.3),
+            ("and coin has no roots.", "and kˈYn haz nˈQ ɹˈuːts.", 0.84, 0.8),
+            ("Be the wind,", "bˈiː ðə wˈɪnd,", 0.84, 0.35),
+            ("and they will scatter.", "and ðA wɪl skˈatə!", 0.93, 0),
         ]
     ],
     "counter": [
         [
-            ("They want back what they lost.", "ðA wˈɒnt bˈak wˌɒt ðA lˈɒst."),
-            ("Be the rock, and let the wave break on you.", "bˈiː ðə ɹˈɒk, and lˈɛt ðə wˈAv bɹˈAk ˌɒn juː."),
+            ("They want back what they lost.", "ðA wˈɒnt bˈak wˌɒt ðA lˈɒst.", 0.9, 0.8),
+            ("Be the rock,", "bˈiː ðə ɹˈɒk,", 0.82, 0.35),
+            ("and let the wave break on you.", "and lˈɛt ðə wˈAv bɹˈAk ˌɒn juː!", 0.9, 0),
         ]
     ],
     "raid": [
         [
-            ("The rift opens, and hunger climbs out of it.", "ðə ɹˈɪft ˈQpᵊnz, and hˈʌŋɡə klˈImz ˈWt ɒv ɪt."),
-            ("Hunger has no patience.", "hˈʌŋɡə haz nˈQ pˈAʃᵊns."),
-            ("We have.", "wˈiː hˈav."),
+            ("The rift opens,", "ðə ɹˈɪft ˈQpᵊnz,", 0.88, 0.35),
+            ("and hunger climbs out of it.", "and hˈʌŋɡə klˈImz ˈWt ɒv ɪt!", 0.94, 0.75),
+            ("Hunger has no patience.", "hˈʌŋɡə haz nˈQ pˈAʃᵊns.", 0.82, 0.95),
+            ("We have.", "wˈiː hˈav.", 0.72, 0),
         ]
     ],
     "uprising": [
         [
-            ("Those we conquered still remember the sky.", "ðˌQz wiː kˈɒŋkəd stˈɪl ɹɪmˈɛmbə ðə skˈI."),
-            ("Calm the storm, and do not hate the rain.", "kˈɑːm ðə stˈɔːm, and dˌuː nˌɒt hˈAt ðə ɹˈAn."),
+            ("Those we conquered still remember the sky.", "ðˌQz wiː kˈɒŋkəd stˈɪl ɹɪmˈɛmbə ðə skˈI.", 0.84, 0.85),
+            ("Calm the storm,", "kˈɑːm ðə stˈɔːm,", 0.86, 0.35),
+            ("and do not hate the rain.", "and dˌuː nˈɒt hˈAt ðə ɹˈAn.", 0.82, 0),
         ]
     ],
     "assassination": [
         [
-            ("Cut the right thread, and the whole cloth falls.", "kˈʌt ðə ɹˈIt θɹˈɛd, and ðə hˈQl klˈɒθ fˈɔːlz."),
-            ("Their officer wears gold: he must fall twice.", "ðɛːɹ ˈɒfɪsə wˈɛːz ɡˈQld: hiː mˌʌst fˈɔːl twˈIs."),
+            ("Cut the right thread,", "kˈʌt ðə ɹˈIt θɹˈɛd,", 0.9, 0.35),
+            ("and the whole cloth falls.", "and ðə hˈQl klˈɒθ fˈɔːlz.", 0.86, 0.8),
+            (
+                "Their officer wears gold: he must fall twice.",
+                "ðɛːɹ ˈɒfɪsə wˈɛːz ɡˈQld: hiː mˌʌst fˈɔːl twˈIs!",
+                0.9,
+                0,
+            ),
         ]
     ],
     "escort": [
         [
-            ("A lone lantern goes out in the wind.", "ə lˈQn lˈantən ɡˌQz ˈWt ɪn ðə wˈɪnd."),
-            (
-                "Walk beside our man, for he moves only in company.",
-                "wˈɔːk bɪsˈId ˌWə mˈan, fɔː hiː mˈuːvz ˈQnli ɪn kˈʌmpəni.",
-            ),
+            ("A lone lantern goes out in the wind.", "ə lˈQn lˈantən ɡˌQz ˈWt ɪn ðə wˈɪnd.", 0.82, 0.85),
+            ("Walk beside our man,", "wˈɔːk bɪsˈId ˌWə mˈan,", 0.92, 0.3),
+            ("for he moves only in company.", "fɔː hiː mˈuːvz ˈQnli ɪn kˈʌmpəni.", 0.88, 0),
         ]
     ],
     "zone": [
         [
-            ("An empty circle, and everyone wants to fill it.", "ˌan ˈɛmpti sˈɜːkᵊl, and ˈɛvɹiwˌʌn wˈɒnts tə fˈɪl ɪt."),
-            ("Stand in it alone, and time will be yours.", "stˈand ɪn ɪt əlˈQn, and tˈIm wɪl bi jˈɔːz."),
+            ("An empty circle,", "ˌan ˈɛmpti sˈɜːkᵊl,", 0.84, 0.35),
+            ("and everyone wants to fill it.", "and ˈɛvɹiwˌʌn wˈɒnts tə fˈɪl ɪt.", 0.93, 0.8),
+            ("Stand in it alone,", "stˈand ɪn ɪt əlˈQn,", 0.84, 0.35),
+            ("and time will be yours.", "and tˈIm wɪl bi jˈɔːz.", 0.82, 0),
         ]
     ],
     "offensive-hyoko": [
         [
+            ("The clan wins this one together,", "ðə klˈan wˈɪnz ðɪs wˌʌn təɡˈɛðə,", 0.88, 0.35),
+            ("not one blade alone.", "nˌɒt wˈʌn blˈAd əlˈQn.", 0.82, 0.8),
+            ("Choose your squads, take the points,", "ʧˈuːz jɔː skwˈɒdz, tˈAk ðə pˈYnts,", 0.94, 0.3),
             (
-                "The clan wins this one together, not one blade alone.",
-                "ðə klˈan wˈɪnz ðɪs wˌʌn təɡˈɛðə, nˌɒt wˈʌn blˈAd əlˈQn.",
-            ),
-            (
-                "Choose your squads, take the points, and walk among your warriors when they need you.",
-                "ʧˈuːz jɔː skwˈɒdz, tˈAk ðə pˈYnts, and wˈɔːk əmˌʌŋ jɔː wˈɒɹɪəz wˌɛn ðA nˈiːd juː.",
+                "and walk among your warriors when they need you.",
+                "and wˈɔːk əmˌʌŋ jɔː wˈɒɹɪəz wˌɛn ðA nˈiːd juː!",
+                0.88,
+                0,
             ),
         ]
     ],
     "streak-two": [
         [
-            ("Two wins, like two steps in fresh snow.", "tˈuː wˈɪnz, lˌIk tˈuː stˈɛps ɪn fɹˈɛʃ snˈQ."),
-            ("The third will show the path.", "ðə θˈɜːd wɪl ʃˈQ ðə pˈɑːθ."),
+            ("Two wins,", "tˈuː wˈɪnz,", 0.88, 0.3),
+            ("like two steps in fresh snow.", "lˌIk tˈuː stˈɛps ɪn fɹˈɛʃ snˈQ.", 0.84, 0.8),
+            ("The third will show the path.", "ðə θˈɜːd wɪl ʃˈQ ðə pˈɑːθ!", 0.84, 0),
         ]
     ],
     "streak-three": [
         [
-            ("Three in a row.", "θɹˈiː ɪn ə ɹˈQ."),
-            (
-                "The blade is warm, and the XP flows like meltwater.",
-                "ðə blˈAd ɪz wˈɔːm, and ði ˌɛkspˈiː flˈQz lˌIk mˈɛltwˌɔːtə.",
-            ),
+            ("Three in a row.", "θɹˈiː ɪn ə ɹˈQ.", 0.86, 0.7),
+            ("The blade is warm,", "ðə blˈAd ɪz wˈɔːm,", 0.86, 0.3),
+            ("and the XP flows like meltwater.", "and ði ˌɛkspˈiː flˈQz lˌIk mˈɛltwˌɔːtə!", 0.9, 0),
         ]
     ],
     "streak-five": [
         [
-            ("Five wins, and the planet whispers your name.", "fˈIv wˈɪnz, and ðə plˈanɪt wˈɪspəz jɔː nˈAm."),
-            ("The highest branch is the first to feel the wind.", "ðə hˈIɪst bɹˈɑːnʧ ɪz ðə fˈɜːst tə fˈiːl ðə wˈɪnd."),
+            ("Five wins,", "fˈIv wˈɪnz,", 0.86, 0.3),
+            ("and the planet whispers your name.", "and ðə plˈanɪt wˈɪspəz jɔː nˈAm!", 0.9, 0.85),
+            (
+                "The highest branch is the first to feel the wind.",
+                "ðə hˈIɪst bɹˈɑːnʧ, ɪz ðə fˈɜːst tə fˈiːl ðə wˈɪnd.",
+                0.8,
+                0,
+            ),
         ]
     ],
     "streak-broke": [
         [
-            ("The streak is broken, as every thread must be.", "ðə stɹˈiːk ɪz bɹˈQkən, az ˈɛvɹi θɹˈɛd mˌʌst bˈiː."),
-            ("The next win ties a new one.", "ðə nˈɛkst wˈɪn tˈIz ə njˈuː wˌʌn."),
+            ("The streak is broken,", "ðə stɹˈiːk ɪz bɹˈQkən,", 0.84, 0.35),
+            ("as every thread must be.", "az ˈɛvɹi θɹˈɛd mˌʌst bˈiː.", 0.82, 0.85),
+            ("The next win ties a new one.", "ðə nˈɛkst wˈɪn tˈIz ə njˈuː wˌʌn!", 0.92, 0),
         ]
     ],
     "palace-hyoko": [
@@ -169,10 +199,16 @@ BRIEFINGS = {
             (
                 "The old man has hidden behind his guards long enough.",
                 "ði ˈQld mˈan haz hˈɪdᵊn bɪhˈInd hɪz ɡˈɑːdz lˈɒŋ ɪnˈʌf.",
+                0.86,
+                0.85,
             ),
-            ("Cut through them, and he must face you himself.", "kˈʌt θɹˈuː ðəm, and hiː mˌʌst fˈAs juː hɪmsˈɛlf."),
+            ("Cut through them,", "kˈʌt θɹˈuː ðˌɛm,", 0.94, 0.3),
+            ("and he must face you himself.", "and hiː mˌʌst fˈAs juː hɪmsˈɛlf!", 0.84, 0),
         ]
     ],
+}
+# The Dictator's laugh, told by the narrator.
+LAUGH = {
     "laugh": [
         [
             (
@@ -184,6 +220,7 @@ BRIEFINGS = {
         ]
     ],
 }
+BRIEFINGS = ADVICE | LAUGH
 RATE = 24000
 # The readings' loudness (LUFS, ITU-R BS.1770), the same for every line.
 LOUDNESS = -20
@@ -237,6 +274,16 @@ def loudness(a):
     return level(e[level(e) > level(e.mean()) - 10].mean())
 
 
+def level(a, top):
+    """At the readings' loudness, its peaks bent under about `top`."""
+    for _ in range(4):
+        a = a * 10 ** ((LOUDNESS - loudness(a)) / 20)
+        if np.abs(a).max() > top:
+            over = np.maximum(np.abs(a) - (top - 0.3), 0)
+            a = np.sign(a) * (np.minimum(np.abs(a), top - 0.3) + 0.3 * np.tanh(over / 0.3))
+    return a
+
+
 def say(kokoro, phonemes, voice=VOICE, speed=SPEED, head=HEAD):
     unknown = [c for c in phonemes if c not in kokoro.tokenizer.vocab]
     assert not unknown, f"not in Kokoro's alphabet: {unknown}"
@@ -250,22 +297,31 @@ def say(kokoro, phonemes, voice=VOICE, speed=SPEED, head=HEAD):
     return a
 
 
+def advisor(kokoro):
+    """Her voice: Kokoro's style is 128 numbers of timbre, then 128 of prosody (pitch, length, energy)."""
+    melody = sum(kokoro.get_voice_style(name) * share for name, share in ADVISOR_MELODY.items())
+    return np.concatenate([kokoro.get_voice_style(VOICE)[..., :128], melody[..., 128:]], -1).astype(np.float32)
+
+
 def read(kokoro, paragraphs):
-    """The reading, and its cues: characters written by the phrase's end, its start and its end."""
+    """The reading, and its cues: characters written by the phrase's end, its start and its end. A
+    phrase with its own pace is the advisor's, the others the narrator's."""
     parts, cues, t, chars = [], [], 0, 0
     for p, phrases in enumerate(paragraphs):
-        for i, (text, phonemes) in enumerate(phrases):
+        for i, (text, phonemes, *pace) in enumerate(phrases):
             # The space or the line break before it.
             chars += len(text) + (1 if cues else 0)
-            a = say(kokoro, phonemes)
+            a = say(kokoro, phonemes, advisor(kokoro), pace[0] * ADVISOR_TEMPO) if pace else say(kokoro, phonemes)
             cues.append((chars, round(t / RATE + HEAD, 2), round((t + len(a)) / RATE - TAIL, 2)))
             last = i == len(phrases) - 1
-            rest = PARAGRAPH if last else BREATH if text[-1] == "," else STOP
+            rest = pace[1] if pace else PARAGRAPH if last else BREATH if text[-1] == "," else STOP
             pause = np.zeros(0 if last and p == len(paragraphs) - 1 else int(RATE * rest), np.float32)
             parts += [a, pause]
             t += len(a) + len(pause)
     a = np.concatenate(parts)
     a *= 10 ** ((LOUDNESS - loudness(a)) / 20)
+    if pace and np.abs(a).max() > 0.85:
+        a = level(a, 0.8)
     assert np.abs(a).max() < 0.95, "clips"
     return a, cues
 
@@ -337,7 +393,7 @@ def record(script, kind, lines, read, copies=None, only=None):
 
 def check(lines, written):
     """The words read must be the game's, line for line."""
-    said = {name: [" ".join(text for text, _ in p) for p in line] for name, line in lines.items()}
+    said = {name: [" ".join(phrase[0] for phrase in p) for p in line] for name, line in lines.items()}
     wrong = [name for name in said.keys() | written.keys() if said.get(name) != written.get(name)]
     assert not wrong, f"the words differ from the game's: {sorted(wrong)}"
 

@@ -8,7 +8,8 @@ planet that turns over it. The composition of the 480 x 180 portrait, coordinate
   capture (conquest-art/marine_advisor) gives the figure at full size: his head, shoulders, chest
   and left upper arm. The pinned arm once planted a fist beside the globe (the user, 2026-12-16);
   the traced fist read as a striped slab ("ugly", the user, 2026-12-21: "more human and natural"),
-  then both arms went on the table, the hands joined (the user, 2026-12-21). The model has
+  then both arms went on the table, the hands joined (the user, 2026-12-21), built as solids in the
+  table's view since 2026-12-23. The model has
   mittens, so his right arm from under the shoulder plate, both forearms and the hands are
   modelled and lit in adv_terran_arm.py over the trace; the pin is left as it was.
 - The key light is the hologram, cold, low on our left: it lights the side of his face and his
@@ -21,9 +22,13 @@ import math
 import random
 
 import numpy as np
+from PIL import Image
 
-from .advisor_hd import H, W, blendm, dot, eye, glow, lit_trace, noise, quantise_soft
+from .advisor_hd import H, W, blendm, dot, glow, lit_trace, noise, quantise_soft
 from .adv_terran_arm import arm
+from .adv_terran_eyes import brows, eyes, sockets
+from .adv_terran_hair import HAIR_LOOK, hair
+from .adv_terran_neck import collar, neck
 from .dictator_hd import ramp
 from .realism import Picture, blur, edge, grid, hexf, selout
 from .terran_hd import MATERIALS, marine_kinds
@@ -36,16 +41,26 @@ HOLO_LIGHT = np.array([0.45, 0.75, 1.0])
 DAWN = np.array([1.0, 0.66, 0.38])
 SCREEN = np.array([0.30, 0.42, 0.85])
 WALL = ['#04060c', '#0a0e1c', '#111a2e', '#1a2742', '#2a3e62']
-GREY = ('#1c1c22', '#46464e', '#7c7c84', '#b4b4ba', '#e4e4e8')  # his crew cut and brows
 SKIN = ('#2a1414', '#6e3e30', '#a8705a', '#d8a486', '#f4d0b4')
 LIPS = ('#2a0e10', '#6e3432', '#c46c62')
-IRIS = ('#1e2a26', '#4e6a5c', '#8aa894')
-CATCH = '#fff8f0'
 # The marines' materials (terran_hd.py), his skin warmer and lighter: a face seen close.
 OWN = dict(MATERIALS, skin=(('#2e1616', '#b07a5e', '#f6d6bc'), 1.5, 0.97))
 # His skin's steps, kept exact through the palette's cut, so the face's light runs smooth.
 SKIN_STEPS = ('#3a1e1c', '#4e2a24', '#64382c', '#7a4636', '#8e5644', '#a26a52', '#b87e64', '#cc9478', '#e0ac90',
               '#f0c4a8')
+# The finished picture's colours, taken as they are, so a retouch of the arms leaves every other pixel
+# (the user, 2026-12-23). Five near-blacks one step from a neighbour went to the eyes' own colours.
+LOOK = (
+    '#020204', '#030307', '#03030a', '#02030c', '#03040b', '#03050b', '#03040c', '#03050d',
+    '#04060c', '#04060f', '#06060e', '#06080e', '#060810', '#060911', '#050913', '#070a12', '#070a15', '#080b13',
+    '#080b16', '#080c16', '#090c18', '#0a0d19', '#0e0e15', '#0a0e1c', '#090d1f', '#0b0f1d', '#0b101c', '#0b1020',
+    '#0c1221', '#0d1323', '#0f1422', '#0e1424', '#2a0e10', '#0f1628', '#0f1728', '#0e152b', '#10172a', '#11192b', '#251819',
+    '#0c1338', '#111a30', '#121b30', '#131c31', '#10193d', '#141e34', '#162237', '#0c164e', '#3a1e1c', '#1c263a', '#0d1956',
+    '#392722', '#142159', '#362f35', '#4e2a24', '#15267f', '#1e2f6f', '#64382c', '#6e3432', '#46464e', '#684637', '#253d84',
+    '#7a4636', '#424b6b', '#2b4b93', '#8e5644', '#a26a52', '#4069ba', '#7c717e', '#7c7c84', '#c46c62', '#b87e64', '#3a8cff',
+    '#7b8cc1', '#cc9478', '#e0ac90', '#b4b4ba', '#7cc8ff', '#f0c4a8', '#a8b8ff', '#f0c0b0', '#abd5e7', '#d4f0ff', '#fff8f0')
+# The gloves' own steps, two of them new, all neutral: no brown, no blue specks in the black leather.
+LEATHER_LOOK = ('#030307', '#0e0e15', '#1f1b20', '#362f35', '#46464e', '#5c565e', '#7c717e')
 
 
 def bridge(rnd):
@@ -212,31 +227,12 @@ def cigar(c, body, back):
 
 
 def face(c, body):
-    """The officer's own traits over the capture's head: a grey crew cut in short strands with its
-    sheen, the eyes pushed (lids, irises, catchlights), grey brows, a closed mouth, the lines of his
-    years, the scar from his brow down his cheek."""
-    y, x = grid(H, W)
-    X, Y = x - FX, y - FY  # the capture's own pixels
-    lum = c @ np.array([0.3, 0.59, 0.11])
-    hairline = 22 + np.clip(X - 262, 0, None) * 0.30 + np.clip(X - 300, 0, None) * 0.35
-    hairline = np.where(X > 318, 50 - np.clip(X - 318, 0, None) * 0.1, hairline)
-    cap = body & (Y < hairline + noise(H, W, 11, 2) * 2.0) & (Y > -2) & (X > 240) & (X < 345)
-    stub = noise(H, W, 12, 1) * 0.5 + ((x * 7 + y * 13) % 5 == 0) * 0.25 - ((x * 3 + y * 11) % 7 == 0) * 0.3
-    s = np.clip(lum * 1.5, 0, 1) * 0.7 + 0.08 + 0.2 * stub
-    c[cap] = ramp(s, GREY)[cap]
-    blendm(c, cap & (Y < 8 + (X - 262) * 0.1) & (X < 300), DAWN * 0.9, 0.22)
-    blendm(c, cap & ~np.roll(cap, 1, 0) & (Y > 10), SKIN[2], 0.4)  # the hairline thinning into the skin
-    for ex, ey, fs in ((FX + 257, FY + 61, 0.8), (FX + 288, FY + 61, 1.0)):
-        eye(c, ex, ey, 14, 4.6, IRIS, look=-0.5, key=-1, lid=0.5, lash='#1a0c0c', lidcol=SKIN[3], white='#d6cbc0', fs=fs,
-            squint=0.15, iris_r=3.0)
-        ix = ex - 1.75 * fs  # the catchlight: the globe's light, high on the iris towards it
-        dot(c, ix - 1, ey - 1, CATCH)
-        dot(c, ix, ey - 1, CATCH, 0.7)
-        for i in range(-9, 10):  # the brow: grey hair, heavier at the inner end
-            bx = ex + i * fs
-            by = ey - 9 + abs(i + 3) * 0.12 + (0.9 if i > 4 else 0)
-            for j in range(2 if i < 3 else 1):
-                dot(c, bx, by - j, GREY[2] if (i + j) % 3 == 0 else GREY[1], 0.7)
+    """The officer's own traits over the capture's head: his crew cut (adv_terran_hair.py;
+    returned, where it hides the skin), grey brows (the eyes come last, adv_terran_eyes.py), a closed
+    mouth, the lines of his years, the scar from his brow down his cheek."""
+    cap = hair(c, body)
+    sockets(c)
+    brows(c)
     for dx, dy in ((10, -2), (11, -3), (12, -3), (10, 1), (11, 1), (12, 2), (11, 0), (13, 0)):  # crow's feet
         dot(c, FX + 288 + dx, FY + 61 + dy, SKIN[1], 0.5)
     for fy in (34, 39, 44):  # forehead lines
@@ -253,6 +249,7 @@ def face(c, body):
     dot(c, FX + 264, FY + 80, SKIN[4], 0.5)  # the tip's highlight
     mouth(c)
     scar(c)
+    return cap
 
 
 def mouth(c):
@@ -339,16 +336,25 @@ def advisor_terran():
     cigar(c, body, back)
     form_light(c, body)
     plates(c, body)
-    face(c, body)
-    body, gloves = arm(c, body, back, TOP)
+    cap = face(c, body)
+    body, gloves = arm(c, body, back)
     selout(c, body, 0.3)
     y, x = grid(H, W)
+    rim = y >= 344
+    body, gloves = body & ~rim, gloves & ~rim
+    c[rim] = back[rim]  # the table's front edge unbroken: his arms rest behind it (2026-12-23)
     d = np.hypot(x - GLOBE[0], y - GLOBE[1])
     spill = body & (d < 420)  # the globe's cold light on what faces it, fading with distance
     c[spill] += HOLO_LIGHT * 0.12 * np.exp(-d[spill] / 120)[..., None]
+    neck(c)
+    collar(c)
     hologram(c)
     head = body & (y < FY + 132) & (x > FX + 236)
     # The gloves dithered as softly as his face: their leather keeps to its own colours, not the
     # skin's (the user, 2026-12-21).
     head |= gloves
-    return Picture(quantise_soft(np.clip(c, 0, 1), head, keep=(CATCH, '#f0c0b0') + SKIN_STEPS + LIPS + GREY[1:4] + ('#a8b8ff',) + tuple(HOLO[2:])))
+    c = np.clip(c, 0, 1)
+    im = quantise_soft(c, head, palette=LOOK)
+    im.paste(quantise_soft(c, gloves, palette=LEATHER_LOOK), mask=Image.fromarray(gloves))
+    im.paste(quantise_soft(c, cap, palette=HAIR_LOOK), mask=Image.fromarray(cap))
+    return Picture(Image.fromarray(eyes(im)))

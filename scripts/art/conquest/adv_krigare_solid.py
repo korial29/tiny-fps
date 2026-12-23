@@ -1,16 +1,17 @@
-"""Solid modelling for the Krigare advisor's arms (adv_krigare_arm.py): rounded bones, lapped
-plates and fists as distances in the war table's own space (x as in the picture, v towards us,
-h up from the table, in pixels), seen from the table's view. The table is drawn 44 px deep; at
-his scale (his mask 130 px high) its strip is about 105 px, so depth is drawn at DEPTH of its size
+"""Solid modelling for the advisors' arms (adv_krigare_arm.py, adv_terran_arm.py): rounded bones,
+lapped plates and fists as distances in the war table's own space (x as in the picture, v towards
+us, h up from the table, in pixels), seen from the table's view. The table is drawn 44 px deep; at
+the Krigare's scale (his mask 130 px high) its strip is about 105 px, so depth is drawn at DEPTH of its size
 and the eye looks down 25 degrees. One view for both arms, so they are one build."""
 import numpy as np
 
 from .adv_hyoko_hand import melt
+from .realism import grid
 
 DEPTH = 0.42
 RISE = np.sqrt(1 - DEPTH ** 2)
 EYE = np.array([0, RISE, DEPTH])  # towards the eye
-EDGE_Y = 284.0  # where v 0, the table's far edge, is drawn
+EDGE_Y = 284.0  # where v 0, the table's far edge, is drawn on the Krigare's picture
 S = 3  # samples a pixel each way
 
 HIDE, PLATE, SKIN, GLOVE, STEEL = range(5)
@@ -21,9 +22,9 @@ def unit(v):
     return v / np.linalg.norm(v)
 
 
-def drawn(p):
-    """Where a point of the table's space falls on the picture."""
-    return p[0], EDGE_Y + DEPTH * p[1] - RISE * p[2]
+def drawn(p, edge=EDGE_Y):
+    """Where a point of the table's space falls on the picture, the table's far edge at `edge`."""
+    return p[0], edge + DEPTH * p[1] - RISE * p[2]
 
 
 def bone(P, a, b, ra, rb):
@@ -126,6 +127,15 @@ class Fist:
         """The steel cap on knuckle i."""
         s, q, d = self.FINGERS[i][0]
         return bone(P, self.pt((s + 1.5, q, d + 2.2)), self.pt((s + 1.5, q, d + 2.2)), r * self.k, r * self.k)
+
+
+def rays(box, edge=EDGE_Y):
+    """The samples of a window of the picture (x0, y0, x1, y1), S a pixel each way, as points before
+    the scene to march from along -EYE; and the samples' shape."""
+    x0, y0, x1, y1 = box
+    gy, gx = grid((y1 - y0) * S, (x1 - x0) * S)
+    x, y = x0 + (gx + 0.5) / S - 0.5, y0 + (gy + 0.5) / S - 0.5
+    return np.stack([x, DEPTH * (y - edge), -RISE * (y - edge)], -1).reshape(-1, 3) + EYE * 190, x.shape
 
 
 def march(P, D, far, scene, steps=60):

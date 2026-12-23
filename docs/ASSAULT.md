@@ -274,6 +274,9 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   inputs, so the client predicts it (`shared/assault/gun.ts` man(), `room/gun.ts`); a free gun
   cools by the room's ticks. The snapshot carries each gun's gunner and heat, 3 bytes
   (`protocol/assault.ts`).
+- Zoom (the user, 2026-12-23): the right button or G held on a gun narrows the view from 70° to 35°
+  (`GUN_FOV` in `play/constants.ts`, eased by `play/vision.ts`), the look at half its speed, no overlay.
+  The camera alone: the bolts and the arc are the same.
 - Open nests (`AssaultDef.nests`, 0 to 4; the user, 2026-12-22: "add 2 machine guns"): a nest's gun
   works exactly as a bunker's, and goes with the bunker `of`: its defenders' while that one holds,
   the attackers' once it fell. `gunsOf()` is the one list of guns the rules, the wire, the bots and the

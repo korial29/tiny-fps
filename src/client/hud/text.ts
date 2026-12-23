@@ -305,6 +305,7 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
       ['E', 'man the gun, leave it'],
       ['Mouse', 'aim, 100° across'],
       ['Left click', 'laser bolts, till it overheats'],
+      ['G|or|Right click', 'zoom, while held'],
     ],
   ],
   [

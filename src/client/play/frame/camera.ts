@@ -4,7 +4,6 @@ import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
 import { kindOf } from '../../survival/crawler/kin';
 import { killerOf, victimShot } from '../victim/victim';
-import { SCOPE_FOV } from '../constants';
 import { overview } from './overview';
 import { overhead } from '../../render/overhead';
 import { createCut, cutRound } from '../../render/cut/spots';
@@ -100,7 +99,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   // Watching a bot (B), the view is its eyes', and the own player is drawn as one of the others.
   const spy = botcam.id === undefined ? undefined : others.find(p => p.id == botcam.id);
   const third = k > 0 || !!spy;
-  vision.scoping(hunterMode, me, third, driving, dt, hunt.tracking);
+  vision.scoping(hunterMode, me, third, driving, dt, hunt.tracking, !!seat);
   // In the own eyes the head tilts to look down (body/head.ts): the camera alone, the shots and the
   // simulation keep the eye where it is. It fades with the share of a chase or kill camera.
   const tilt = body.head().map(v => v * (1 - k));
@@ -127,7 +126,8 @@ export const camera = (s: Match, fr: Frame, now: number) => {
       : {
           ...fx,
           roll,
-          fov: fx.fov + (SCOPE_FOV - fx.fov) * vision.scope * vision.scope * (3 - 2 * vision.scope),
+          fov:
+            fx.fov + (vision.fov - fx.fov) * vision.scope * vision.scope * (3 - 2 * vision.scope),
         };
   fr.cam = cam;
   fr.k = k;

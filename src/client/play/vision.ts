@@ -5,7 +5,7 @@ import type { PlayerState } from '../../shared/types';
 import type { Renderer } from '../render';
 import type { createAudio } from '../sfx/audio';
 import type { createHud } from '../hud/create';
-import { SCOPE_IN } from './constants';
+import { GUN_FOV, SCOPE_FOV, SCOPE_IN } from './constants';
 
 /** What the Hunter's visions need: the match's parts they read and drive. */
 export interface VisionDeps {
@@ -27,6 +27,8 @@ export interface VisionDeps {
 export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDeps) => {
   /** The zoom of the harpoon's scope or the yumi's sight, 0 out to 1 in. */
   let scope = 0;
+  /** Whose zoom it is, kept while it eases out: a bunker's gun's, with no overlay, or the scope's. */
+  let gun = false;
   /**
    * The Hunter's view of the last frame, for the flash of a switch; and, under a special view, the
    * heart and the failing radio (the user, 2026-11-23).
@@ -41,7 +43,11 @@ export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDep
     },
     /** The scope is far enough in to show its overlay and to draw the view without the body. */
     get scoped() {
-      return scope > 0.5;
+      return scope > 0.5 && !gun;
+    },
+    /** The field of view's change at full zoom, degrees. */
+    get fov() {
+      return gun ? GUN_FOV : SCOPE_FOV;
     },
     /** The Hunter's vision of this frame: 0 none, 1 thermal, 2 alien scan; the renderer shows it. */
     frame(rd: Renderer | undefined, others: PlayerState[], youTeam: number) {
@@ -70,7 +76,10 @@ export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDep
       driving: boolean,
       dt: number,
       tracking: boolean,
+      mounted = false,
     ) {
+      // On a bunker's gun the right button or G zooms, for every class (the user, 2026-12-23).
+      ctl.mounted = mounted && !!me && !me.down && !third;
       // The Hunter's harpoon and the ninja's yumi (the user, 2026-12-01): the gun's slot of their own arsenal.
       ctl.canScope =
         !!me &&
@@ -87,8 +96,11 @@ export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDep
         !me.railed &&
         !me.fists &&
         me.ammo >= 0;
-      if (!ctl.canScope) {
+      if (!ctl.canScope && !ctl.mounted) {
         ctl.scoped = false;
+      }
+      if (ctl.scoped) {
+        gun = ctl.mounted;
       }
       // The harpoon's scope eases in over SCOPE_IN s and out twice as fast; its overlay and the slower
       // look come with the zoom's second half.
@@ -96,7 +108,7 @@ export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDep
       const alive = !!me && !me.down;
       hud.hunterVision(
         ['', 'THERMAL', 'ALIEN SCAN'][hunterMode],
-        scope > 0.5,
+        scope > 0.5 && !gun,
         ctl.hunter && alive,
         !ctl.hunter,
       );

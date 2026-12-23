@@ -49,6 +49,7 @@ import type { State } from './state';
 import type { Foot } from './types';
 import { reach } from './reach';
 import { GUN_ALIVE, GUN_DROP, GUN_KNEE, GUN_LEAN } from './data/gun';
+import { braced, gunHead, gunHips, gunTrunk } from './gun';
 import { wallRow, wallTwist } from './wallrun';
 import { slideTwist } from './slide';
 import { leapPose, leapRow } from './leap';
@@ -178,9 +179,11 @@ export const build = (me: State) => {
     (st
       ? st.lean * rd * (1 - UPRIGHT[2] * ease((Math.abs(me.pitch) - UPRIGHT[0]) / UPRIGHT[1]))
       : 0);
-  const hipX = me.P.sw * g * side + shift + FIDGETS.hip * wt + poise.x;
+  // Braced at a bunker's gun, as others see him (gun.ts).
+  const post = braced(me);
+  const hipX = me.P.sw * g * side + shift + FIDGETS.hip * wt + poise.x + post.x;
   // The chest of a guard leans forward and the hips go back under it: the weight stays over the feet.
-  const sit = (st ? 0.3 * guard * (1 - rd) + st.sit * rd : 0.3 * guard) - poise.z;
+  const sit = (st ? 0.3 * guard * (1 - rd) + st.sit * rd : 0.3 * guard) - poise.z + post.back;
   /** The trunk's twist back onto the look, over hips that trail it. */
   const tw = me.sp[me.TRAIL] * me.loose;
   // Each footfall goes up the trunk a moment late: the chest nods and the shoulders drop after it.
@@ -196,6 +199,9 @@ export const build = (me: State) => {
   );
   if (st && rd) {
     readyHips(me, rot, footed, st);
+  }
+  if (post.w) {
+    gunHips(me, rot);
   }
   // A bump throws the hips first, before the legs are set under them (stagger.ts).
   staggerHips(me);
@@ -283,7 +289,7 @@ export const build = (me: State) => {
     0.7 * dip -
     (give * idle * (1 - rd) + (st ? st.give * footed : 0)) -
     0.03 * me.odd * g +
-    (air * BREATH[3] - FIDGETS.sink * Math.abs(wt) - poise.drop) / LEG;
+    (air * BREATH[3] - FIDGETS.sink * Math.abs(wt) - poise.drop - post.drop) / LEG;
   const flight =
     me.at[1] +
     0.05 +
@@ -294,8 +300,10 @@ export const build = (me: State) => {
     const [dx, dz] = [f.x - base[0] - off[n][0], f.z - base[2] - off[n][2]];
     const deficit = me.P.d0 + me.P.d1 * g * Math.sin(Math.PI * f.x0) + 1 - stand;
     const reach = Math.min(LEG * (1 - deficit), LEG * 0.99);
-    const hip = f.y + Math.sqrt(Math.max(reach * reach - dx * dx - dz * dz, 0.04));
-    return flight + (hip - off[n][1] - flight) * f.w;
+    // Stepping round a gun, the hips go as if both feet bore them: no drop as one lands (gun.ts).
+    const sole = post.w && !f.on ? f.y + (f.tg + SOLE - f.y) * post.w : f.y;
+    const hip = sole + Math.sqrt(Math.max(reach * reach - dx * dx - dz * dz, 0.04));
+    return flight + (hip - off[n][1] - flight) * (f.w + (1 - f.w) * post.w);
   });
   // A pelvis that must drop does at once; one that rises is held back a moment, so that a foot
   // set free does not throw it up.
@@ -385,9 +393,12 @@ export const build = (me: State) => {
       [J.SPINE, J.CHEST].forEach(j => (rot[j] = mul(rot[j], axis(Y, t))));
     }
   }
-  const gunned = me.gun ? me.mount : 0;
+  if (post.w) {
+    gunTrunk(me, rot);
+  }
+  const gunned = me.gun && me.own ? me.mount : 0;
   if (gunned > 0.002 && me.gun) {
-    // At a bunker's gun: leaned in over its grips, more as the barrels go down, the hips a little
+    // The eye's own body at a bunker's gun: leaned in over its grips, more as the barrels go down, the hips a little
     // back and down; a slow breath through the chest keeps the held aim alive. The hands go on
     // the grips in `reach`, the head keeps the look.
     const bend = (GUN_LEAN.bend - GUN_LEAN.down * me.gun.pitch) * gunned;
@@ -468,6 +479,9 @@ export const build = (me: State) => {
     readyNeck(me, rot, rd);
   }
   rot[J.HEAD] = mul(inv(rot[J.NECK]), rel);
+  if (post.w) {
+    gunHead(me, rot);
+  }
   staggerHead(me);
   // A wall jump's hand pushing off the wall (kick.ts).
   kickPush(me);

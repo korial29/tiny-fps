@@ -147,7 +147,8 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
       return bodies.map(p => {
         const k =
           p.id === you ? (held?.k ?? -1) : (a?.guns.findIndex(g => g.gunner === p.id) ?? -1);
-        return k < 0 || p.down ? p : mounted(p, k, guns[k].gun);
+        const warmth = (p.id === you ? held?.heat : a?.guns[k]?.heat) ?? 0;
+        return k < 0 || p.down ? p : mounted(p, k, guns[k].gun, warmth);
       });
     },
     shake(held, a, dt, zoom) {

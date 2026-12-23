@@ -16,7 +16,9 @@ import { ray } from '../../../shared/world';
 import type { World } from '../../../shared/world';
 import { stand } from '../../../shared/assault';
 import { norm } from '../../../shared/physics/maths';
+import { coldGun, man, sit } from '../../../shared/assault/gun';
 import type { AssaultDef } from '../../../shared/assault/types';
+import { mounted } from '../../assault/gun/rider';
 import { loadClasses } from '../../classes/kit';
 import { kindOf } from '../../gun/kinds';
 import { swapOf } from '../../gun/reload';
@@ -166,8 +168,12 @@ export const replay = (
   }
   const kit = KITS[role];
   // A barge's ride: the yard with that lane alone, which the runner reads his deck from.
-  const world: World = m.lane
-    ? { ...yard, def: { ...yard.def, assault: { barges: [m.lane] } as unknown as AssaultDef } }
+  // A gunner's: the yard with his gun alone, which the runner reads its grips from.
+  const landing = m.lane
+    ? { barges: [m.lane] }
+    : m.gunner && { barges: [], bunkers: [{ gun: m.gunner.seat }] };
+  const world: World = landing
+    ? { ...yard, def: { ...yard.def, assault: landing as unknown as AssaultDef } }
     : yard;
   const p = spawn(1, yard, 0, 0, kit);
   const [x, y, z] = m.at;
@@ -179,6 +185,10 @@ export const replay = (
     vx: Math.fround(-Math.sin(m.yaw) * m.speed),
     vz: Math.fround(-Math.cos(m.yaw) * m.speed),
   });
+  const gun = coldGun();
+  if (m.gunner) {
+    sit(p, m.gunner.seat, m.gunner.seat[3], 0);
+  }
   const table = role === ROLE.XENO ? XENO : HUMAN;
   const book = new Map<number, Runner>();
   const looks = new Map<number, Choice>([[1, { role, body: build, tone: 0, hair: 0 }]]);
@@ -202,6 +212,10 @@ export const replay = (
         // Carried, as the room carries him: his look alone, the body on its slot at the next tick.
         [p.yaw, p.pitch] = [norm(input.yaw), input.pitch];
         stand(p, m.lane, 0, tick + 1);
+      } else if (m.gunner) {
+        // At his gun: his look aims it, his FIRE heats it, as the room steps him (room/gun.ts).
+        const [dy, pitch] = m.gunner.aim(tick / TICK_HZ);
+        man(p, { ...input, yaw: m.gunner.seat[3] + dy, pitch }, m.gunner.seat, gun, true);
       } else {
         step(p, input, yard, 0, [], kit);
       }
@@ -211,7 +225,9 @@ export const replay = (
     p.ev = ev;
     // A barge's ride: the landing's clock at the body's tick (gait/deck.ts).
     setLanding(m.lane ? tick : undefined);
-    animate(book, [p], dt, world, undefined, undefined, builds, looks);
+    // On his gun he is drawn as gunpost.ts draws him.
+    const drawn = m.gunner ? mounted(p, 0, m.gunner.seat, gun.heat) : p;
+    animate(book, [drawn], dt, world, undefined, undefined, builds, looks);
     const r = book.get(1)!;
     const { s } = stance(r);
     visit({ i, p, r, s, role, table });

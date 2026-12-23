@@ -42,7 +42,8 @@ import type { World } from '../../shared/world';
 import type { State } from './state';
 import { rideDeck } from './deck';
 import { RIDE } from './data/deck';
-import { MOUNT_RATE } from './data/gun';
+import { BRACE, GUN_STEP, MOUNT_RATE } from './data/gun';
+import { gunHeel, gunOn } from './gun';
 import { AFTER_LOCK, EASE, LIVE } from '../ready/data';
 import { drift, paced } from '../ready/life';
 import { chopOf, seedOf } from '../ready/trunk';
@@ -194,6 +195,9 @@ export const update = (
   me.mount = me.fresh
     ? +!!post
     : me.mount + (+!!post - me.mount) * (1 - Math.exp(-dt * MOUNT_RATE));
+  if (post && !me.own) {
+    gunOn(me, p, dt, me.fresh || !me.gun);
+  }
   me.gun = post ? { seat: post, yaw: p.yaw, pitch: p.pitch } : me.mount > 0.01 ? me.gun : undefined;
   me.armed =
     !p.fists &&
@@ -239,7 +243,7 @@ export const update = (
   // The hips trail a turn of the look and catch up; the trunk twists to keep the chest on it.
   me.sp[me.TRAIL] =
     me.fresh || !me.bow ? 0 : clamp(me.sp[me.TRAIL] + arc(p.yaw, me.q.yaw), -0.9, 0.9);
-  set(me.TRAIL, 0, 10);
+  set(me.TRAIL, 0, post && !me.own ? BRACE.trail : 10);
   const sw = (k: number) => me.sp[W + 2 * k];
   const turned = clamp(sw(MOVE.DASH) + sw(MOVE.WALL_L) + sw(MOVE.WALL_R) + sw(MOVE.SLIDE));
   const face = p.yaw + arc(p.yaw, way) * turned;
@@ -322,7 +326,9 @@ export const update = (
   const idle = me.v <= 0.25 || (me.v < 2 && p.vx * p.vx + p.vz * p.vz < 0.01);
   // No gesture in a stumble or a lock (a saber lock, a glory kill): the count starts again after.
   me.stood =
-    me.fidgets && idle && walks && !p.down && !p.stun && !p.lock && !me.fresh ? me.stood + dt : 0;
+    me.fidgets && !post && idle && walks && !p.down && !p.stun && !p.lock && !me.fresh
+      ? me.stood + dt
+      : 0;
   // The class's stance: standing on his feet, not crouched, thrown, locked nor at a bunker's gun.
   me.tame = p.lock ? AFTER_LOCK : Math.max(me.tame - dt, 0);
   // A bump's stagger leaves it as it was: he is back in it as he stands again (stagger.ts).
@@ -334,6 +340,8 @@ export const update = (
     (me.stagger.t >= 0 ? me.braced : idle && !p.stun);
   me.braced = stands;
   const stance = stands ? me.stance : undefined;
+  // At a gun the feet stand in its brace (gun.ts), but the own body's.
+  const brace = post && !me.own ? BRACE : undefined;
   const taut = !!stance && !(stance.yields && p.reload);
   set(me.READY, +taut, EASE[+!taut]);
   me.fid = fidget(me.stood, p.id, checks(p));
@@ -343,8 +351,9 @@ export const update = (
   /** Where a foot stands at rest and on the move, and the way it points. */
   const home = (n: number) => {
     const s = n ? 1 : -1;
-    const [wide, fore] = stance
-      ? [stance.wide[n], stance.fore[n]]
+    const row = brace ?? stance;
+    const [wide, fore] = row
+      ? [row.wide[n], row.fore[n]]
       : idle
         ? [
             WIDE + LOW_GUARD[0] * me.sp[me.BARE],
@@ -354,11 +363,14 @@ export const update = (
     return [
       p.x + rx * s * wide - Math.sin(me.yaw) * fore,
       p.z + rz * s * wide - Math.cos(me.yaw) * fore,
-      me.yaw - s * (me.who[4] + (stance?.toe[n] ?? 0)),
+      me.yaw - s * (me.who[4] + (row?.toe[n] ?? 0)),
     ];
   };
   /** How far a heel is off the floor standing: the sword guard's left one, or the stance's, alive. */
   const heel = (n: number) => {
+    if (brace) {
+      return gunHeel(me, n) * me.mount;
+    }
     const guard = n ? 0 : KAMAE[1] * me.sp[me.KEN];
     const k = me.sp[me.READY];
     if (!me.stance || k < 0.002) {
@@ -381,7 +393,7 @@ export const update = (
     step = +(off[1] > off[0]);
     // Feet left far apart by a stop come in fast.
     hurry = off[step];
-    step = hurry > 0.1 ? step : -1;
+    step = hurry > (brace ? GUN_STEP[+settled] : 0.1) ? step : -1;
   } else if (both && me.still && me.gate < 0.2) {
     // Setting off, the foot behind leaves at once; sideways, the foot on that side steps out
     // first, so that the body does not go over the other and cross the legs.
@@ -460,7 +472,7 @@ export const update = (
     }
     f.u = u;
     if (f.on) {
-      if (idle && me.feet[0].on && me.feet[1].on && settled) {
+      if (idle && me.feet[0].on && me.feet[1].on && settled && !brace) {
         // The last centimetres, too little for a step: a guard that widens, not a body that turns.
         const k = 1 - Math.exp(-4 * dt);
         f.px += (hx - f.px) * k;
@@ -521,7 +533,8 @@ export const update = (
       f.tg = idle
         ? ground(hx, hz)
         : ground(p.x + vx * az + rx * s * me.P.lat, p.z + vz * az + rz * s * me.P.lat);
-      const [td, to] = [me.P.td * me.gate, me.P.to * me.gate];
+      // At a gun the foot lands with its heel already as high as it stands there.
+      const [td, to] = [brace ? -heel(n) : me.P.td * me.gate, me.P.to * me.gate];
       const e = ease((sw - 0.12) / 0.78);
       // ...and further apart halfway, where they pass.
       const by = BULGE * s * me.strafe * Math.sin(Math.PI * e);
@@ -530,7 +543,7 @@ export const update = (
       f.y =
         f.ly +
         (f.tg + SOLE + roll(td)[1] - f.ly) * ease(sw * 1.5) +
-        me.P.lift * (idle ? 0.6 : 1) * Math.sin(Math.PI * Math.pow(sw, 0.6));
+        me.P.lift * (brace ? BRACE.lift : idle ? 0.6 : 1) * Math.sin(Math.PI * Math.pow(sw, 0.6));
       f.fy = f.la + arc(f.la, hy) * e;
       // The toes push off from the pitch the foot left with: no jump as it leaves.
       const off = f.lt + (to - f.lt) * ease(sw * 6);

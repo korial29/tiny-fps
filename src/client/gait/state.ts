@@ -24,6 +24,8 @@ import { createVault } from './vault';
 import type { Vault } from './vault';
 import { createLedge } from './ledge';
 import type { Ledge } from './ledge';
+import { createGunnery } from './gun';
+import type { Gunnery } from './gun';
 import { createStagger } from './stagger';
 import type { Stagger } from './stagger';
 
@@ -96,6 +98,8 @@ export interface State {
    */
   gun: { seat: GunSeat; yaw: number; pitch: number } | undefined;
   mount: number;
+  /** At that gun: his brace and its recoil, as others see them (gun.ts). */
+  gunnery: Gunnery;
   armed: boolean;
   how: number;
   dead: number;
@@ -268,6 +272,7 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
     sat,
     gun,
     mount,
+    gunnery: createGunnery(),
     armed,
     how,
     dead,

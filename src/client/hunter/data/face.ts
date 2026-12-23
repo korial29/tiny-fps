@@ -38,9 +38,9 @@ export const RINGS: [number, number, number, number, number][] = [
   [1.82, 0.124, 0.163, 0.2, 8],
   [1.86, 0.121, 0.156, 0.2, 5],
   [1.9, 0.113, 0.139, 0.188, 4],
-  [1.93, 0.095, 0.12, 0.16, 3],
-  [1.95, 0.062, 0.08, 0.11, 3],
-  [1.958, 0, 0, 0, 3],
+  [1.931, 0.095, 0.116, 0.157, 3],
+  [1.957, 0.062, 0.077, 0.104, 3],
+  [1.97, 0, 0, 0, 3],
 ];
 /** The rings' roundness: a superellipse's exponent, 2 an ellipse, more a box. */
 export const ROUND = 2.25;
@@ -71,7 +71,7 @@ export const BROW: [number, number, number, number][] = [
 ];
 
 /** The nose: its bridge's and its tip's heights, its half width, how far out the tip stands. */
-export const NOSE = { top: 1.835, tip: 1.777, wide: 0.019, out: 0.038 };
+export const NOSE = { top: 1.835, tip: 1.777, wide: 0.021, out: 0.029 };
 /** Its two slits: the ends (x, y) and the half width. */
 export const SLIT: [number, number, number, number, number] = [0.006, 1.768, 0.017, 1.781, 0.0036];
 
@@ -120,8 +120,8 @@ export const STRIPES: [number, number, number, number, number][] = [
 export const BAND = {
   front: 1.898,
   temple: 1.85,
-  back: 1.812,
-  high: [0.032, 0.052],
+  back: 1.804,
+  high: [0.034, 0.064],
   off: 0.013,
   /** How far each plate's lower edge comes down to a point. */
   point: 0.014,
@@ -132,9 +132,9 @@ export const BAND = {
  * width along the band and across it, and how far they lean out from upright (0 up, 1 straight out).
  */
 export const SPIKES: [number, number, number, number, number, number][] = [
-  [0, 1.9, 0.15, 0.036, 0.017, 0.1],
-  [0.48, 1.9, 0.115, 0.031, 0.016, 0.22],
-  [0.94, 1.888, 0.088, 0.028, 0.015, 0.38],
+  [0, 1.912, 0.14, 0.036, 0.017, 0.1],
+  [0.48, 1.91, 0.108, 0.031, 0.016, 0.22],
+  [0.94, 1.896, 0.084, 0.028, 0.015, 0.38],
   [1.42, 1.872, 0.066, 0.026, 0.014, 0.5],
   [1.92, 1.866, 0.066, 0.026, 0.014, 0.6],
   [2.45, 1.862, 0.07, 0.028, 0.014, 0.75],
@@ -147,6 +147,9 @@ export const TOP_SPIKES: [number, number, number, number, number][] = [
   [0, 0.02, 0.095, 0.027, 1],
   [0.055, 0.045, 0.075, 0.024, 1.1],
   [0, 0.09, 0.085, 0.027, 1.4],
+  [0.084, 0, 0.055, 0.022, 0.9],
+  [0.085, 0.075, 0.055, 0.022, 1.2],
+  [0.042, 0.115, 0.06, 0.023, 1.5],
 ];
 
 /** The neck's rings: height, half width, half depth, how far back its middle is; its foot sinks in the yoke. */

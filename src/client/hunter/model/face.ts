@@ -106,7 +106,7 @@ const sculpt = ([px, y, pz]: Vec3, ahead: number, whole = false): Vec3 => {
   out +=
     NOSE.out *
     bell(x, NOSE.wide * (0.75 + 0.35 * down)) *
-    (0.25 * ease(down * 4) + 0.75 * down * down) *
+    (0.25 * ease(down * 4) + 0.75 * down ** 1.4) *
     under;
   if (!whole) {
     out -= HOLLOW.deep * hollow(x, y);

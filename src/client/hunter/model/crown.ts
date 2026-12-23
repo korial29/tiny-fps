@@ -25,7 +25,7 @@ const spike = (
   const path = Array.from({ length: steps + 1 }, (_, i): Vec3 => {
     const t = i / steps;
     // It sinks a little into the plates, and its tip curls up.
-    const d = long * t - 0.012 * (1 - t);
+    const d = long * t - 0.018 * (1 - t);
     return [root[0] + way[0] * d, root[1] + way[1] * d + long * 0.1 * t * t, root[2] + way[2] * d];
   });
   tube(
@@ -33,7 +33,8 @@ const spike = (
     path,
     i => {
       const t = i / steps;
-      const k = (1 - t) ** 0.85;
+      // Narrower at the foot, which closes in the plates.
+      const k = i ? (1 - t) ** 0.85 : 0.45;
       return [Math.max(thick * k, 1e-5), Math.max(wide * k, 1e-5)];
     },
     lod ? 10 : 6,
@@ -66,7 +67,8 @@ export function crown(out: number[], lod: 0 | 1) {
       const [v, u] = [i / rows, j / cols];
       const a = (u * 2 - 1) * Math.PI;
       const plate = (((u * BAND.plates + 0.5) % 1) + 1) % 1;
-      // Each plate a low roof with a groove either side, bevelled into the skull above and below.
+      // Each plate a scale: a low roof with a groove either side, thick at its pointed lower lip,
+      // sinking into the skull above.
       const roof = 1 - Math.abs(plate * 2 - 1);
       const high = BAND.high[0] + ((BAND.high[1] - BAND.high[0]) * (1 - Math.cos(a))) / 2;
       const y = edge(a) + v * high - BAND.point * (1 - v) * (roof - 0.5);
@@ -74,7 +76,9 @@ export function crown(out: number[], lod: 0 | 1) {
       const n = unit([p[0], 0, p[2]]);
       const lift =
         -0.004 +
-        (BAND.off + 0.004) * Math.sin(Math.PI * v) ** 0.45 * (0.35 + 0.65 * ease(roof * 2));
+        (BAND.off + 0.004) *
+          (v < 0.2 ? v * 5 : ((1 - v) / 0.8) ** 0.75) *
+          (0.35 + 0.65 * ease(roof * 2));
       colour[i].push(mix(HORN, HORN_LIGHT, roof < 0.2 ? 0 : 0.55 * bell(v - 0.75, 0.3) * roof));
       return [p[0] + n[0] * lift, y, p[2] + n[2] * lift];
     });
@@ -86,15 +90,15 @@ export function crown(out: number[], lod: 0 | 1) {
     for (const s of a > 0 && a < 3 ? [1, -1] : [1]) {
       const p = skullAt(y, s * a);
       const n = unit([p[0], 0, p[2]]);
-      const way = unit([n[0] * lean, 1 - 0.5 * lean, n[2] * lean + 0.18 * (1 - lean)]);
-      spike(out, [p[0] + n[0] * 0.002, y, p[2] + n[2] * 0.002], way, long, wide, thick, lod);
+      const way = unit([n[0] * lean, 1 - 0.5 * lean, n[2] * lean + 0.32 * (1 - lean)]);
+      spike(out, [p[0] - n[0] * 0.004, y, p[2] - n[2] * 0.004], way, long, wide, thick, lod);
     }
   }
   for (const [x, z, long, wide, back] of TOP_SPIKES) {
     for (const s of x ? [1, -1] : [1]) {
       spike(
         out,
-        [s * x, 1.945 - x * 0.2 - Math.abs(z) * 0.12, z],
+        [s * x, 1.955 - x * 0.27 - Math.abs(z) * 0.12, z],
         unit([s * x * 4, 1, back]),
         long,
         wide,

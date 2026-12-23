@@ -6,9 +6,10 @@ import { pits } from './pit';
 import { mast, dish } from './mast';
 import { cables, radio } from './radio';
 import { tools } from './tools';
+import type { Steps } from '../../../render/detail/steps';
 
 /** What stops a body. */
-export const solids = (o: number[]) => {
+export const solids = (o: Steps) => {
   pits(o);
   radio(o);
   mast(o);
@@ -17,7 +18,7 @@ export const solids = (o: number[]) => {
   aid(o);
 };
 /** What is over a man's head, underfoot or flat against a wall. */
-export const loose = (o: number[]) => {
+export const loose = (o: Steps) => {
   net(o);
   awning(o);
   drip(o);

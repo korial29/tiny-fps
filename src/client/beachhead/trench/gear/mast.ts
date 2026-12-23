@@ -4,12 +4,14 @@ import { gy } from '../../../../shared/beachhead/ground';
 import { basis, type Vec3 } from '../../../mesh';
 import { lathe } from '../../../shape/lathe';
 import { flat } from '../../paint';
+import { always } from '../kit';
 import { spoilAt } from '../field';
 import { MAST, PAINTS } from './data';
 import { block, cable, pole, stand, turned } from './kit';
+import type { Steps } from '../../../render/detail/steps';
 
 /** The telescopic mast on its tripod foot, its aerials, its guys to pins in the bank. */
-export const mast = (o: number[]) => {
+export const mast = (o: Steps) => {
   const at = stand(GEAR.mast);
   const { steel, drab, olive, dark } = PAINTS;
   const h = MAST.high;
@@ -76,7 +78,7 @@ export const mast = (o: number[]) => {
   }
 };
 
-export const dish = (o: number[]) => {
+export const dish = (o: Steps) => {
   const at = stand(GEAR.dish);
   const { steel, sand, dark, olive } = PAINTS;
   for (let k = 0; k < 3; k++) {
@@ -85,25 +87,27 @@ export const dish = (o: number[]) => {
   }
   block(o, at, [-0.09, 0.55, -0.09], [0.09, 0.78, 0.09], flat(olive), 0.02);
   // Open to the sky over the hill's back; seen from both sides.
-  lathe(
-    o,
-    [
-      [0, -0.03],
-      [0.2, 0.0],
-      [0.34, 0.07],
-      [0.42, 0.14],
-      [0.425, 0.16],
-      [0.34, 0.09],
-      [0.2, 0.02],
-      [0, -0.01],
-    ],
-    2,
-    at(0, 0.88, 0),
-    sand,
-    -1,
-    basis(-Math.PI / 2 - 0.5, 0.75),
-    1,
-    8,
+  always(o, at(0, 0, 0), v =>
+    lathe(
+      v,
+      [
+        [0, -0.03],
+        [0.2, 0.0],
+        [0.34, 0.07],
+        [0.42, 0.14],
+        [0.425, 0.16],
+        [0.34, 0.09],
+        [0.2, 0.02],
+        [0, -0.01],
+      ],
+      2,
+      at(0, 0.88, 0),
+      sand,
+      -1,
+      basis(-Math.PI / 2 - 0.5, 0.75),
+      1,
+      8,
+    ),
   );
   const [fx, fy, fz] = [0.24, 1.18, 0.12];
   pole(o, at(0.02, 0.8, 0.02), at(fx, fy, fz), 0.012, steel, 5);

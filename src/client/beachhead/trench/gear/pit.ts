@@ -5,7 +5,7 @@ import { hash } from '../../../../shared/maths/hash';
 import type { Vec3 } from '../../../mesh';
 import { section, skin } from '../../../shape/sweep';
 import { flat } from '../../paint';
-import { plank } from '../kit';
+import { always, plank } from '../kit';
 import { CRATE, PAINTS } from './data';
 import {
   block,
@@ -20,9 +20,10 @@ import {
   turned,
   type At,
 } from './kit';
+import type { Steps } from '../../../render/detail/steps';
 
 /** The 120 mm mortar: a ribbed baseplate, the tube leaning to the sea under its muzzle cover, a bipod with its spreader, the sight. */
-const mortar = (o: number[]) => {
+const mortar = (o: Steps) => {
   const at = stand(GEAR.mortar);
   const { olive, drab, steel, dark, canvas } = PAINTS;
   turned(
@@ -113,7 +114,7 @@ const mortar = (o: number[]) => {
 };
 
 /** A mortar round standing on its fins. */
-const bomb = (o: number[], at: At, x: number, y: number, z: number) => {
+const bomb = (o: Steps, at: At, x: number, y: number, z: number) => {
   const c = PAINTS;
   turned(
     o,
@@ -142,7 +143,7 @@ const bomb = (o: number[], at: At, x: number, y: number, z: number) => {
   );
 };
 /** The rounds' rack: a bench of timber, two rails that hold them, a round to a place. */
-const bombs = (o: number[]) => {
+const bombs = (o: Steps) => {
   const at = stand(GEAR.bombs);
   const [w, d] = GEAR.bombs.half;
   for (const x of [-w + 0.05, 0, w - 0.05]) {
@@ -175,14 +176,14 @@ const bombs = (o: number[]) => {
     }
   }
 };
-const mortarCrates = (o: number[]) => {
+const mortarCrates = (o: Steps) => {
   const at = stand(GEAR.mortarCrates);
   crate(o, at, [-0.5, -0.35, 0.5, 0.35], 0, 0.36, 11);
   crate(o, at, [-0.47, -0.33, 0.5, 0.31], 0.37, 0.34, 12);
   casing(o, at, [-0.4, -0.27, 0.3, 0.22], 0.72, 0.25, PAINTS.olive, -1);
 };
 /** The rounds' fibre tubes, capped, stood in a low crate and leaning on each other. */
-const tubes = (o: number[]) => {
+const tubes = (o: Steps) => {
   const at = stand(GEAR.tubes);
   crate(o, at, [-0.4, -0.4, 0.4, 0.4], 0, 0.3, 21);
   for (let i = 0; i < 4; i++) {
@@ -216,7 +217,7 @@ const tubes = (o: number[]) => {
 };
 
 /** The dump's stack on two pallets, four crates high at one end; the tarpaulin over the other. */
-const stack = (o: number[]) => {
+const stack = (o: Steps) => {
   const at = stand(GEAR.stack);
   pallet(o, at, [-1.42, -0.58, -0.03, 0.58], 31);
   pallet(o, at, [0.03, -0.58, 1.42, 0.58], 37);
@@ -241,7 +242,7 @@ const stack = (o: number[]) => {
   tarpaulin(o, moved(at, -0.71, 0, 0), 0.74, 0.62, 1.58);
 };
 /** A tarpaulin over a stack `w` by `d` m either side and `h` m high: its hem in folds, roped down. */
-const tarpaulin = (o: number[], at: At, w: number, d: number, h: number) => {
+const tarpaulin = (o: Steps, at: At, w: number, d: number, h: number) => {
   const n = 44;
   const ring = (y: number, k: number, fold: number): Vec3[] =>
     section(at(0, y, 0), [1, 0, 0], [0, 0, 1], w * k, d * k, n, 0.32).map((p, i) => {
@@ -256,32 +257,33 @@ const tarpaulin = (o: number[], at: At, w: number, d: number, h: number) => {
         p[2] + (p[2] - c[2]) * f,
       ];
     });
-  const from = o.length;
-  skin(
-    o,
-    [
-      ring(0.4, 1.0, 0.055),
-      ring(0.62, 0.99, 0.04),
-      ring(0.95, 0.965, 0.025),
-      ring(1.3, 0.96, 0.012),
-      ring(h - 0.12, 0.95, 0.006),
-      ring(h - 0.03, 0.89, 0),
-      ring(h, 0.7, 0),
-      ring(h - 0.03, 0.35, 0),
-      [at(0, h, 0)],
-    ],
-    flat(PAINTS.tarp),
-  );
-  // Darker in the folds' hollows, paler on the top where the dust lies.
-  for (let i = from; i < o.length; i += 10) {
-    const k =
-      0.72 +
-      0.4 * Math.max(o[i + 4], 0) +
-      0.14 * Math.sin(23 * o[i] + 9 * o[i + 1]) * Math.sin(17 * o[i + 2]);
-    for (const c of [6, 7, 9]) {
-      o[i + c] *= k;
+  always(o, at(0, 0, 0), v => {
+    skin(
+      v,
+      [
+        ring(0.4, 1.0, 0.055),
+        ring(0.62, 0.99, 0.04),
+        ring(0.95, 0.965, 0.025),
+        ring(1.3, 0.96, 0.012),
+        ring(h - 0.12, 0.95, 0.006),
+        ring(h - 0.03, 0.89, 0),
+        ring(h, 0.7, 0),
+        ring(h - 0.03, 0.35, 0),
+        [at(0, h, 0)],
+      ],
+      flat(PAINTS.tarp),
+    );
+    // Darker in the folds' hollows, paler on the top where the dust lies.
+    for (let i = 0; i < v.length; i += 10) {
+      const k =
+        0.72 +
+        0.4 * Math.max(v[i + 4], 0) +
+        0.14 * Math.sin(23 * v[i] + 9 * v[i + 1]) * Math.sin(17 * v[i + 2]);
+      for (const c of [6, 7, 9]) {
+        v[i + c] *= k;
+      }
     }
-  }
+  });
   for (const x of [-0.36, 0.34]) {
     const p: Vec3[] = (
       [
@@ -300,7 +302,7 @@ const tarpaulin = (o: number[], at: At, w: number, d: number, h: number) => {
   }
 };
 /** Shells of 155 mm standing on their pallet, strapped. */
-const shells = (o: number[]) => {
+const shells = (o: Steps) => {
   const at = stand(GEAR.shells);
   pallet(o, at, [-0.62, -0.55, 0.62, 0.55], 71);
   for (let i = 0; i < 6; i++) {
@@ -321,7 +323,7 @@ const shells = (o: number[]) => {
     cable(o, [...r, r[0]], 0.01, PAINTS.steel, 4);
   }
 };
-const crates = (o: number[]) => {
+const crates = (o: Steps) => {
   const at = stand(GEAR.crates);
   crate(o, at, [-0.52, -0.5, 0.5, 0], 0, 0.42, 81);
   crate(o, at, [-0.5, 0.02, 0.52, 0.5], 0, 0.42, 82);
@@ -329,14 +331,14 @@ const crates = (o: number[]) => {
   crate(o, at, [0.02, -0.5, 0.52, 0.46], 0.43, 0.42, 84);
   crate(o, at, [-0.46, -0.44, 0.5, 0.1], 0.86, 0.36, 85);
 };
-const longCrates = (o: number[]) => {
+const longCrates = (o: Steps) => {
   const at = stand(GEAR.longCrates);
   casing(o, at, [-0.95, -0.32, 0.93, 0.32], 0.02, 0.38, PAINTS.drab, -1);
   casing(o, at, [-0.9, -0.3, 0.95, 0.3], 0.41, 0.36, PAINTS.olive, -1);
 };
 
 /** Both rounds' large pieces. */
-export const pits = (o: number[]) => {
+export const pits = (o: Steps) => {
   for (const piece of [mortar, bombs, mortarCrates, tubes, stack, shells, crates, longCrates]) {
     piece(o);
   }

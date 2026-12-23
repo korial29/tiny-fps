@@ -25,6 +25,8 @@ import { cliffs } from './cliff';
 import { headlands } from './heads';
 import { boulder } from './scree';
 import { solids } from './trench/gear/index';
+import { LEVEL } from './trench/data';
+import { createSteps } from '../render/detail/steps';
 
 type V = [number, number, number];
 /** Metres the drawn rock may stand out of the solid, the solid out of the drawing (the worst are the notches between two of the headlands' rocks, narrower than a body), and the metres between two points of either. */
@@ -144,8 +146,9 @@ const bareBy = (p: V): number => {
 
 // The equipment of the trenches' rounds (the user, 2026-12-22): each large piece stops a body where it is drawn.
 describe("the rounds' equipment", () => {
-  const o: number[] = [];
-  solids(o);
+  const steps = createSteps(LEVEL.tile);
+  solids(steps);
+  const o = steps.all().flatMap(t => t.near);
   const all: V[] = [];
   points(o, p => all.push(p));
 

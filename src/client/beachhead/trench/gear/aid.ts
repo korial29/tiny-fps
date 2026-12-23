@@ -5,29 +5,33 @@ import { grid } from '../../../shape/grid';
 import { slopes } from '../../../shape/normal';
 import { unit, type Vec3 } from '../../../mesh';
 import { flat } from '../../paint';
+import { always } from '../kit';
 import { spoilAt } from '../field';
 import { AWNING, PAINTS } from './data';
 import { block, cable, casing, pole, stand, turned, type At } from './kit';
+import type { Steps } from '../../../render/detail/steps';
 
 /**
  * A sheet of cloth through `f` (u, v in 0 to 1), `n` by `m`: one face, its light the sky's from below too, as thin
- * cloth in the sun has it (the scenery is drawn from both sides).
+ * cloth in the sun has it (the scenery is drawn from both sides), at every distance.
  */
 const sheet = (
-  o: number[],
+  o: Steps,
   f: (u: number, v: number) => Vec3,
   n: number,
   m: number,
   rgb: (u: number, v: number) => number[],
 ) =>
-  grid(o, n, m, (i, j) => {
-    const [u, v] = [i / n, j / m];
-    const q = unit(slopes(f, u, v, 0.02, [0, 0], [1, 1]));
-    return [f(u, v), q[1] < 0 ? (q.map(c => -c) as Vec3) : q, rgb(u, v)];
-  });
+  always(o, f(0.5, 0.5), all =>
+    grid(all, n, m, (i, j) => {
+      const [u, v] = [i / n, j / m];
+      const q = unit(slopes(f, u, v, 0.02, [0, 0], [1, 1]));
+      return [f(u, v), q[1] < 0 ? (q.map(c => -c) as Vec3) : q, rgb(u, v)];
+    }),
+  );
 
 /** A stretcher on two folding trestles, its canvas sagging, a blanket folded at its foot, a pillow. */
-const stretcher = (o: number[], g: Piece, blanket: number[]) => {
+const stretcher = (o: Steps, g: Piece, blanket: number[]) => {
   const w = stand(g);
   const deep = g.half[1] > g.half[0];
   const at: At = (x, y, z) => (deep ? w(z, y, x) : w(x, y, z));
@@ -63,7 +67,7 @@ const stretcher = (o: number[], g: Piece, blanket: number[]) => {
   fold(-0.8, -0.5, 0.63, 0.085, 0.19, linen);
 };
 
-const chests = (o: number[]) => {
+const chests = (o: Steps) => {
   const at = stand(GEAR.chests);
   casing(o, at, [-0.5, -0.38, 0.5, 0.36], 0, 0.42, PAINTS.sand, -1);
   casing(o, at, [-0.46, -0.36, 0.46, 0.3], 0.43, 0.32, PAINTS.olive, -1);
@@ -89,7 +93,7 @@ const chests = (o: number[]) => {
   }
 };
 /** Four oxygen cylinders strapped in their frame. */
-const cylinders = (o: number[]) => {
+const cylinders = (o: Steps) => {
   const at = stand(GEAR.cylinders);
   const { steel, pale, dark, drab } = PAINTS;
   for (const [i, x] of [-0.3, -0.1, 0.1, 0.3].entries()) {
@@ -148,7 +152,7 @@ const cylinders = (o: number[]) => {
 };
 
 /** The awning over the stretchers: a cloth from the bank behind to two poles before them, in folds between its ropes. */
-export const awning = (o: number[]) => {
+export const awning = (o: Steps) => {
   const [x0, z0, x1, z1] = AWNING.over;
   const y0 = gearFloor(GEAR.stretcher);
   const f = (u: number, v: number): Vec3 => {
@@ -211,7 +215,7 @@ export const awning = (o: number[]) => {
 };
 
 /** A drip on its stand at the head of a stretcher, behind it by the wall. */
-export const drip = (o: number[]) => {
+export const drip = (o: Steps) => {
   const at = stand(GEAR.stretcher);
   const { steel, pale, dark } = PAINTS;
   const [x, z] = [-0.95, 0.42];
@@ -231,7 +235,7 @@ export const drip = (o: number[]) => {
 };
 
 /** The round's large pieces. */
-export const aid = (o: number[]) => {
+export const aid = (o: Steps) => {
   stretcher(o, GEAR.stretcher, PAINTS.blanket);
   stretcher(o, GEAR.stretcher2, PAINTS.tarp);
   chests(o);

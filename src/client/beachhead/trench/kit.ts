@@ -5,6 +5,8 @@ import { cross, dot, sub, unit, type Vec3 } from '../../mesh';
 import { quad } from '../../shape/emit';
 import type { Paint } from '../../shape/sweep';
 import { along } from '../../shape/vec';
+import { LEVEL } from './data';
+import type { Step, Steps } from '../../render/detail/steps';
 
 /** The quad of corners `p` in order round it, facing `n`, painted. */
 export const face = (o: number[], p: Vec3[], n: Vec3, paint: Paint) =>
@@ -18,7 +20,7 @@ export const face = (o: number[], p: Vec3[], n: Vec3, paint: Paint) =>
  * A straight bar from `a` to `b`, its section `w` m either side along the axis nearest `side` and `h` m the
  * other way, its long edges cut `cut` m (0: a plain box, for what is small or underfoot), each face flat.
  */
-export const bar = (
+const prism = (
   o: number[],
   a: Vec3,
   b: Vec3,
@@ -26,10 +28,11 @@ export const bar = (
   w: number,
   h: number,
   paint: Paint,
-  cut = 0.012,
-  /** Where it is seen from, against a wall: the faces turned away from it are left out, and the ends but `b`'s if `capped`. */
-  seen?: Vec3,
-  capped = true,
+  cut: number,
+  seen: Vec3 | undefined,
+  capped: boolean,
+  /** The faces narrower than this are left out. */
+  least = 0,
 ) => {
   const t = unit(sub(b, a));
   const x = unit(along(side, t, -dot(side, t)));
@@ -56,12 +59,15 @@ export const bar = (
   pts.forEach((p, k) => {
     const q = pts[(k + 1) % pts.length];
     const n = unit(along(along([0, 0, 0], x, q[1] - p[1]), y, p[0] - q[0]));
-    if (seen && dot(n, seen) < -0.01) {
+    if ((seen && dot(n, seen) < -0.01) || Math.hypot(q[0] - p[0], q[1] - p[1]) < least) {
       return;
     }
     const j = (k + 1) % pts.length;
     face(o, [ra[k], ra[j], rb[j], rb[k]], n, paint);
   });
+  if (2 * Math.min(w, h) < least) {
+    return;
+  }
   for (const [r, n] of [
     ...(seen ? [] : [[ra, [-t[0], -t[1], -t[2]]]]),
     ...(capped ? [[rb, t]] : []),
@@ -69,6 +75,48 @@ export const bar = (
     for (let k = 1; k < r.length - 2; k += 2) {
       face(o, [r[0], r[k], r[k + 1], r[k + 2]], n, paint);
     }
+  }
+};
+
+/** `p` without the steps `out`: what goes to those is dropped. */
+export const without = (p: Steps, ...out: (keyof Step)[]): Steps => ({
+  ...p,
+  at: (x, z) => ({ ...p.at(x, z), ...Object.fromEntries(out.map(k => [k, []])) }),
+});
+/** What `make` pushes, for the tile round `at`, the same at every distance, and casting. */
+export const always = (p: Steps, at: Vec3, make: (o: number[]) => void) => {
+  const v: number[] = [];
+  make(v);
+  const { near, far, rough } = p.at(at[0], at[2]);
+  for (const o of [near, far, rough]) {
+    v.forEach(c => o.push(c));
+  }
+};
+
+/** prism() at each step (LEVEL): past the first its edges uncut, its slivers left out. */
+export const bar = (
+  p: Steps,
+  a: Vec3,
+  b: Vec3,
+  side: Vec3,
+  w: number,
+  h: number,
+  paint: Paint,
+  cut = 0.012,
+  /** Where it is seen from, against a wall: the faces turned away from it are left out, and the ends but `b`'s if `capped`. */
+  seen?: Vec3,
+  capped = true,
+) => {
+  const { near, far, rough } = p.at((a[0] + b[0]) / 2, (a[2] + b[2]) / 2);
+  prism(near, a, b, side, w, h, paint, cut, seen, capped);
+  const wide = 2 * Math.max(w, h);
+  if (wide < LEVEL.face || Math.hypot(...sub(b, a)) < LEVEL.long) {
+    return;
+  }
+  prism(far, a, b, side, w, h, paint, 0, seen, capped, LEVEL.face);
+  // What is against a wall or underfoot is in the wall's own rough shape.
+  if (!seen && wide > LEVEL.thick) {
+    prism(rough, a, b, side, w, h, paint, 0, seen, capped, LEVEL.face);
   }
 };
 
@@ -91,7 +139,7 @@ export const timber = (a: Vec3, b: Vec3, light: number, s: number): Paint => {
 
 /** A bar of timber from `a` to `b`: bar(), its light wandering `wander` either way by `s`. */
 export const plank = (
-  o: number[],
+  o: Steps,
   a: Vec3,
   b: Vec3,
   side: Vec3,

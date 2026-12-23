@@ -161,7 +161,9 @@ const undergrowth = (def: WorldDef) => {
 export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined> {
   const land = cover();
   yield;
-  const works = seawall().concat(casemates(), trenches(), post(), wires(def.assault?.wires ?? []));
+  const works = seawall().concat(casemates(), post(), wires(def.assault?.wires ?? []));
+  yield;
+  const dressing = trenches(def.sun.dir);
   yield;
   const rocks = cliffs();
   yield;
@@ -172,6 +174,7 @@ export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined
   yield;
   return {
     land: land.concat(works, rocks),
+    dressing,
     sky: [],
     layers: drawnLayers(),
     glass: [],

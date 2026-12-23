@@ -8,6 +8,7 @@ import { flat } from '../../paint';
 import { bar } from '../kit';
 import { PAINTS } from './data';
 import { cable, pole, turned, type At } from './kit';
+import type { Steps } from '../../../render/detail/steps';
 
 /** On the wall of round `k` at the angle `a` (from +x toward +z): along it, up from its floor, out from it. */
 const wall = (k: number, a: number): At => {
@@ -20,7 +21,7 @@ const wall = (k: number, a: number): At => {
     at[1] + (r - 0.02 - z) * s + x * c,
   ];
 };
-const shovel = (o: number[], at: At, x: number) => {
+const shovel = (o: Steps, at: At, x: number) => {
   const t = (y: number, dx = 0): Vec3 => at(x + dx + 0.06 * y, y, 0.24 - 0.13 * y);
   pole(o, t(0.36), t(1.22), 0.017, PAINTS.sand, 6);
   pole(o, t(1.22, -0.07), t(1.22, 0.07), 0.016, PAINTS.dark, 6);
@@ -29,7 +30,7 @@ const shovel = (o: number[], at: At, x: number) => {
   const side: Vec3 = [-n[2], 0, n[0]];
   bar(o, a, b, side, 0.1, 0.008, flat(PAINTS.drab), 0);
 };
-const coil = (o: number[], at: At, x: number, y: number, r: number, rgb: number[]) => {
+const coil = (o: Steps, at: At, x: number, y: number, r: number, rgb: number[]) => {
   const [c, u, v] = [at(x, y, 0.09), at(1, 0, 0), at(0, 0, 0)];
   const X = u.map((q, k) => q - v[k]) as Vec3;
   for (const k of [0, 1, 2]) {
@@ -43,7 +44,7 @@ const coil = (o: number[], at: At, x: number, y: number, r: number, rgb: number[
   pole(o, at(x, y + r - 0.02, 0), at(x, y + r - 0.02, 0.15), 0.014, PAINTS.steel, 5);
 };
 /** A rolled stretcher stood on its poles' ends. */
-const roll = (o: number[], at: At, x: number) => {
+const roll = (o: Steps, at: At, x: number) => {
   for (const d of [-0.05, 0.05]) {
     pole(o, at(x + d, 0, 0.24), at(x + d + 0.05, 1.95, 0.09), 0.02, PAINTS.sand, 6);
   }
@@ -75,7 +76,7 @@ const roll = (o: number[], at: At, x: number) => {
   }
 };
 
-export const tools = (o: number[]) => {
+export const tools = (o: Steps) => {
   // The mortar pit, south-west and north-east of its middle.
   shovel(o, wall(0, 4.0), 0);
   shovel(o, wall(0, 4.0), 0.3);

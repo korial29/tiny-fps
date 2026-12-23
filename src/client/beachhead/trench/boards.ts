@@ -8,12 +8,13 @@ import { blend } from '../../shape/vec';
 import type { Vec3 } from '../../mesh';
 import { flat } from '../paint';
 import { DUCK, TIMBER } from './data';
-import { bar, plank } from './kit';
+import { bar, face, plank, timber, without } from './kit';
+import type { Steps } from '../../render/detail/steps';
 
 type P = [number, number];
 
 /** A panel from `a` to `b` on the floor: two bearers and the slats across them. */
-const panel = (o: number[], a: P, b: P, s: number) => {
+const panel = (o: Steps, a: P, b: P, s: number) => {
   const h = (k: number) => hash(s, k, 401);
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const turn = DUCK.yaw * (2 * h(0) - 1);
@@ -26,9 +27,19 @@ const panel = (o: number[], a: P, b: P, s: number) => {
     return [x, gy(x, z) + up, z];
   };
   const tone = 0.85 + 0.3 * h(2);
+  // Under the slats, seen up close alone.
+  const under = without(o, 'far', 'rough');
   for (const w of [-0.3, 0.3]) {
-    bar(o, at(-l / 2, w, 0.01), at(l / 2, w, 0.01), [0, 1, 0], 0.025, 0.03, flat(DUCK.mud), 0);
+    bar(under, at(-l / 2, w, 0.01), at(l / 2, w, 0.01), [0, 1, 0], 0.025, 0.03, flat(DUCK.mud), 0);
   }
+  // From far off, one board.
+  const all = [
+    [-l / 2, -DUCK.half],
+    [l / 2, -DUCK.half],
+    [l / 2, DUCK.half],
+    [-l / 2, DUCK.half],
+  ].map(([u, w]) => at(u, w, DUCK.high));
+  face(o.at(mx, mz).rough, all, [0, 1, 0], flat(DUCK.far.map(v => v * tone)));
   const n = Math.round(l / DUCK.pitch);
   for (let i = 0; i < n; i++) {
     const k = (c: number) => hash(s * 37 + i, c, 409);
@@ -58,7 +69,7 @@ const inRound = ([x, z]: P) =>
   ROUNDS.some(({ at, r }) => Math.hypot(x - at[0], z - at[1]) < r - 0.4);
 
 /** Down every trench and ramp: a panel at each corner, the others between. */
-export const duckboards = (o: number[]) => {
+export const duckboards = (o: Steps) => {
   const done = new Set<string>();
   let s = 0;
   const lay = (a: P, b: P) => {
@@ -93,8 +104,9 @@ export const duckboards = (o: number[]) => {
   }
 };
 
-/** The fire steps: three boards to stand on, a riser of three, a post at each end. */
-export const firesteps = (o: number[]) => {
+/** The fire steps: three boards to stand on, a riser of three, a post at each end; a plain block from far off. */
+export const firesteps = (steps: Steps) => {
+  const [o, far] = [without(steps, 'rough'), without(steps, 'near', 'far')];
   TREADS.forEach(({ min, max }, k) => {
     // The side toward the floor: the one the step's wall is not on.
     const step = STEPS.find(
@@ -106,6 +118,12 @@ export const firesteps = (o: number[]) => {
     const [top, wide] = [max[1], max[0] - min[0]];
     const floor = top - 0.6;
     const e = 0.012;
+    const [mx, my] = [front + (way * wide) / 2, (top + floor) / 2 - 0.01];
+    const [a, b]: Vec3[] = [
+      [mx, my, min[2] + e],
+      [mx, my, max[2] - e],
+    ];
+    bar(far, a, b, [1, 0, 0], wide / 2, 0.29, timber(a, b, TIMBER.step, k), 0);
     for (let i = 0; i < 3; i++) {
       const x = front + (way * wide * (i + 0.5)) / 3;
       const sag = 0.012 * hash(k, i, 419);

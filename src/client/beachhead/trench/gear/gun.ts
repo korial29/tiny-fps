@@ -4,12 +4,13 @@ import { GEAR, gearFloor } from '../../../../shared/beachhead/gear';
 import { hash } from '../../../../shared/maths/hash';
 import type { Vec3 } from '../../../mesh';
 import { flat } from '../../paint';
-import { bar, face, plank } from '../kit';
+import { always, bar, face, plank } from '../kit';
 import { spoilAt } from '../field';
 import { CRATE, GUN, NET, PAINTS } from './data';
 import { block, cable, casing, crate, pole, shell, stand, turned } from './kit';
+import type { Steps } from '../../../render/detail/steps';
 
-const howitzer = (o: number[]) => {
+const howitzer = (o: Steps) => {
   const at = stand(GEAR.howitzer);
   const { olive, drab, steel, dark, rubber, canvas } = PAINTS;
   const [c, s] = [Math.cos(GUN.up), Math.sin(GUN.up)];
@@ -206,7 +207,7 @@ const howitzer = (o: number[]) => {
 };
 
 /** Shells standing in a timber rack against the wall. */
-const gunShells = (o: number[]) => {
+const gunShells = (o: Steps) => {
   const at = stand(GEAR.gunShells);
   const [w, d] = GEAR.gunShells.half;
   for (const z of [-0.2, 0, 0.2]) {
@@ -235,7 +236,7 @@ const gunShells = (o: number[]) => {
     }
   }
 };
-const charges = (o: number[]) => {
+const charges = (o: Steps) => {
   const at = stand(GEAR.charges);
   const [w] = GEAR.charges.half;
   crate(o, at, [-w, -0.6, w, 0.05], 0, 0.4, 91);
@@ -277,7 +278,7 @@ const netAt = (u: number, v: number): number => {
   );
 };
 /** The camouflage net: cords, scraps of cloth on them with the light between, its poles and its ropes to the bank. */
-export const net = (o: number[]) => {
+export const net = (o: Steps) => {
   const [x0, z0, x1, z1] = NET.over;
   const y0 = gearFloor(GEAR.howitzer);
   const at = (u: number, v: number, up = 0): Vec3 => [
@@ -319,7 +320,7 @@ export const net = (o: number[]) => {
         });
         const rgb = NET.tones[Math.floor(4 * h(14 + q))].map(c => c * (0.85 + 0.3 * h(16)));
         // One face, lit from the sky: the sun comes through thin cloth (drawn from both sides).
-        face(o, p, [0, 1, 0], flat(rgb));
+        always(o, p[0], v => face(v, p, [0, 1, 0], flat(rgb)));
       }
     }
   }
@@ -359,7 +360,7 @@ export const net = (o: number[]) => {
 };
 
 /** The round's large pieces. */
-export const gun = (o: number[]) => {
+export const gun = (o: Steps) => {
   for (const piece of [howitzer, gunShells, charges]) {
     piece(o);
   }

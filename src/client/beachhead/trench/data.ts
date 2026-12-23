@@ -24,8 +24,26 @@ export const SPOIL = {
   mud: [0.34, 0.255, 0.17],
   trod: [0.68, 0.58, 0.45],
 };
-/** The clods and stones lying on the banks: one tried every `each` m each way, `empty` left out, `r` m across. */
-export const CLODS = { each: 1.1, empty: 0.45, r: [0.07, 0.2] };
+/**
+ * How the trenches are drawn by distance (render/detail/steps.ts, 2026-12-23), by tiles of `tile` m: the fine pieces
+ * within `reach` m of the eye, stand-ins past it to `end`, rough shapes further still, which cast for all three (both distances
+ * shorter in the pixel mode, whose pixels are larger: Session.reach). A stand-in has no face narrower than `face` m, no
+ * straight piece shorter than `long`, no rope shorter than `rope`, no curve nearer than `bend` to its chord; a rough
+ * shape nothing under `thick` m across: the sun's map has a texel of 0.09 m.
+ */
+export const LEVEL = {
+  tile: 5,
+  reach: 20,
+  end: 55,
+  face: 0.045,
+  long: 0.1,
+  rope: 0.7,
+  bend: 0.012,
+  thick: 0.05,
+};
+
+/** The clods and stones lying on the banks: one tried every `each` m each way, `empty` left out, `r` m across; past LEVEL.reach only those over `far`. */
+export const CLODS = { each: 1.1, empty: 0.45, r: [0.07, 0.2], far: 0.085 };
 
 /** The bare earth behind a revetment, seen in its gaps. */
 export const SOIL = [0.15, 0.1, 0.06];
@@ -46,6 +64,12 @@ export const REVET = {
   sheet: { wide: 1.05, rib: 0.15, deep: 0.024 },
   /** Geotextile behind mesh, held by pickets `each` m apart, bellying out `belly` m between them. */
   cloth: { each: 1.15, belly: 0.085 },
+  /** The bank behind a wall as it casts: `wide` m of it, `under` m lower than it is. */
+  lid: { wide: 1.6, under: 0.1 },
+  /** How far out and over the lip a revetment turned away from the sun casts from. */
+  proud: [0.03, 0.04],
+  /** The rough walls' light, for the gaps, folds and posts they go without; how rusty the sheets are there. */
+  rough: { wood: 0.62, rest: 0.8, rust: 0.35 },
 };
 /** Galvanised steel, its rust, a picket's paint, the geotextile and the mesh over it. */
 export const SHEET = {
@@ -73,4 +97,6 @@ export const DUCK = {
   yaw: 0.03,
   rgb: [0.4, 0.3, 0.19],
   mud: [0.24, 0.17, 0.1],
+  /** From far off: the slats' tone with the earth's between them. */
+  far: [0.4, 0.31, 0.205],
 };

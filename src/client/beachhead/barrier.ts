@@ -93,7 +93,8 @@ export const jersey = (
 
 /**
  * Gabion cells along the line through `pts`, `high` m high on the ground `gy`, seeded by `s`: as
- * many cells of about GABION.long as fit, side by side, a steel post at each joint.
+ * many cells of about GABION.long as fit, side by side, a steel post at each joint. `plain` for
+ * afar: fewer sides, straight, a post without its cap.
  */
 export const gabion = (
   o: number[],
@@ -101,6 +102,7 @@ export const gabion = (
   high: number,
   gy: Ground,
   s: number,
+  plain = false,
 ) => {
   const { total, point } = walk(pts);
   const n = Math.max(1, Math.round(total / GABION.long));
@@ -119,18 +121,20 @@ export const gabion = (
     const [a, w] = [l / 2 - 0.01, GABION.half];
     // Round from T toward X: T × X = -up, so the rings, climbing, face out; the posts' X × T = up, flipped.
     const at = (y: number, k2: number) =>
-      section([cx, y, cz], T, X, a * k2, w * k2, GABION.sides, GABION.e);
+      section([cx, y, cz], T, X, a * k2, w * k2, plain ? 8 : GABION.sides, GABION.e);
     const shade = 1 + GABION.wander * (h(2) - 0.5);
     const cloth = GABION.cloth.map(v => v * shade);
     const base = o.length;
     skin(
       o,
-      [
-        at(g - 0.25, 1),
-        at(g + (top - g) * 0.5, 1 + GABION.bulge),
-        at(top - 0.03, 1),
-        at(top, 0.97),
-      ],
+      plain
+        ? [at(g - 0.25, 1), at(top, 1)]
+        : [
+            at(g - 0.25, 1),
+            at(g + (top - g) * 0.5, 1 + GABION.bulge),
+            at(top - 0.03, 1),
+            at(top, 0.97),
+          ],
       flat(cloth),
     );
     // Darker at the foot, where the wet earth stains the liner.
@@ -144,7 +148,9 @@ export const gabion = (
     // The earth inside, a little under the rim, heaped at its middle.
     skin(
       o,
-      [at(top - 0.02, 0.95), at(top - 0.06, 0.6), [[cx, top - 0.03, cz]]],
+      plain
+        ? [at(top - 0.02, 0.97), [[cx, top - 0.03, cz]]]
+        : [at(top - 0.02, 0.95), at(top - 0.06, 0.6), [[cx, top - 0.03, cz]]],
       flat(GABION.earth.map(v => v * (0.9 + 0.2 * h(3)))),
     );
     // The steel post at the cell's first joint (and at the last one's end).
@@ -154,10 +160,11 @@ export const gabion = (
           [bx, bz],
         ]
       : [[ax, az]]) {
-      const ring2 = (y: number) => section([px, y, pz], X, T, GABION.post, GABION.post, 6, 1);
+      const ring2 = (y: number) =>
+        section([px, y, pz], X, T, GABION.post, GABION.post, plain ? 4 : 6, 1);
       skin(
         o,
-        [ring2(g - 0.25), ring2(top + 0.02), [[px, top + 0.04, pz]]],
+        [ring2(g - 0.25), ring2(top + 0.02), ...(plain ? [] : [[[px, top + 0.04, pz] as Vec3]])],
         flat(GABION.steel),
         true,
         true,

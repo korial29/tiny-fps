@@ -7,8 +7,9 @@ import { flat } from '../../paint';
 import { plank } from '../kit';
 import { CRATE, PAINTS } from './data';
 import { block, cable, casing, hung, moved, pole, stand, turned, type At } from './kit';
+import type { Steps } from '../../../render/detail/steps';
 
-const knob = (o: number[], at: At, x: number, y: number, z: number, r: number) =>
+const knob = (o: Steps, at: At, x: number, y: number, z: number, r: number) =>
   turned(
     o,
     at(x, y, z),
@@ -23,7 +24,7 @@ const knob = (o: number[], at: At, x: number, y: number, z: number, r: number) =
   );
 
 /** A radio set `w` m wide on the table: its case, the recessed face, dial, knobs, handles. */
-const set = (o: number[], at: At, w: number, h: number, rgb: number[]) => {
+const set = (o: Steps, at: At, w: number, h: number, rgb: number[]) => {
   block(o, at, [-w / 2, 0, -0.2], [w / 2, h, 0.15], flat(rgb), 0.02);
   block(
     o,
@@ -55,7 +56,7 @@ const set = (o: number[], at: At, w: number, h: number, rgb: number[]) => {
     );
   }
 };
-const radios = (o: number[]) => {
+const radios = (o: Steps) => {
   const at = stand(GEAR.radios);
   const [w, d] = GEAR.radios.half;
   for (let i = 0; i < 4; i++) {
@@ -110,7 +111,7 @@ const radios = (o: number[]) => {
   );
 };
 /** The computer's lid, leaning back: a panel with its dark screen. */
-const plate = (o: number[], at: At, w: number, h: number, back: number) => {
+const plate = (o: Steps, at: At, w: number, h: number, back: number) => {
   const p = (u: number, v: number, q: number): Vec3 => at(u, v * h + q * 0.3, -v * back + q);
   pane(o, p(-w, 0.5, 0), p(w, 0.5, 0), h / 2, 0.012, PAINTS.dark);
   pane(
@@ -123,7 +124,7 @@ const plate = (o: number[], at: At, w: number, h: number, back: number) => {
   );
 };
 /** A thin panel from `a` to `b`, `h` m up and down it, leaning as the lid does. */
-const pane = (o: number[], a: Vec3, b: Vec3, h: number, t: number, rgb: number[]) =>
+const pane = (o: Steps, a: Vec3, b: Vec3, h: number, t: number, rgb: number[]) =>
   block(
     o,
     (x, y, z) => [a[0] + (b[0] - a[0]) * x, a[1] + y - z * 0.3, a[2] + z - y * 0.33],
@@ -133,7 +134,7 @@ const pane = (o: number[], a: Vec3, b: Vec3, h: number, t: number, rgb: number[]
     0,
   );
 
-const generator = (o: number[]) => {
+const generator = (o: Steps) => {
   const at = stand(GEAR.generator);
   const [w, d] = GEAR.generator.half;
   const { olive, drab, steel, dark } = PAINTS;
@@ -202,7 +203,7 @@ const generator = (o: number[]) => {
 };
 
 /** Five jerrycans in a row, one lying across them. */
-const cans = (o: number[]) => {
+const cans = (o: Steps) => {
   const at = stand(GEAR.cans);
   for (let i = 0; i < 5; i++) {
     const c = moved(at, 0.01 * (i % 2), 0, -0.4 + 0.2 * i);
@@ -250,7 +251,7 @@ const cans = (o: number[]) => {
 };
 
 /** The cables on the ground: from the generator to the sets, from the sets to the mast and the dish. */
-export const cables = (o: number[]) => {
+export const cables = (o: Steps) => {
   const ground = (pts: [number, number][]) => pts.map(([x, z]): Vec3 => [x, gy(x, z) + 0.045, z]);
   const table = stand(GEAR.radios);
   const { mast: m, dish: d } = GEAR;
@@ -299,7 +300,7 @@ export const cables = (o: number[]) => {
 };
 
 /** The radio post's large pieces but its aerials (mast.ts). */
-export const radio = (o: number[]) => {
+export const radio = (o: Steps) => {
   for (const piece of [radios, generator, cans]) {
     piece(o);
   }

@@ -12,6 +12,16 @@ import { rock } from '../../jungle/rocks';
 import { blend } from '../../shape/vec';
 import { CLODS, SPOIL } from './data';
 import { cut, offFloor, spoilAt, type P } from './field';
+import type { Steps } from '../../render/detail/steps';
+
+/** A corner of the banks: its place, its normal, how much of a bank it is and how far from the wall. */
+interface Node {
+  p: Vec3;
+  n: Vec3;
+  share: number;
+  d: number;
+}
+const nameOf = (p: P) => `${p[0].toFixed(4)} ${p[1].toFixed(4)}`;
 
 /** The earth's colour at (x, z), `share` of a bank and `d` m from the wall: damp by the wall and in the hollows, dry on the crests and the edge. */
 const earth = (x: number, z: number, share: number, d: number): number[] => {
@@ -29,12 +39,16 @@ const trodden = (x: number, z: number): number[] => {
   return blend(SPOIL.mud, SPOIL.trod, Math.min(Math.max(0.45 * mid + 1.3 * (n - 0.3), 0), 1));
 };
 
-/** The banks and the floors' earth; `edge` is told each piece of the floors' outline. */
-export const spoil = (o: number[], edge: (a: P, b: P) => void) => {
-  const made = new Map<string, { p: Vec3; n: Vec3; share: number; d: number }>();
+/**
+ * The banks and the floors' earth, at every distance. They cast nothing: no bank is as steep as the sun is high,
+ * and the walls' own shapes (revet.ts) cast for what stands over the floors; `edge` is told each piece of the
+ * floors' outline.
+ */
+export const spoil = (o: Steps, edge: (a: P, b: P) => void) => {
+  const made = new Map<string, Node>();
   const T: string[] = [];
   const vert = (p: P): string => {
-    const k = `${p[0].toFixed(4)} ${p[1].toFixed(4)}`;
+    const k = nameOf(p);
     if (!made.has(k)) {
       const [y, share] = spoilAt(p[0], p[1]);
       made.set(k, { p: [p[0], y, p[1]], n: [0, 0, 0], share, d: offFloor(p[0], p[1]) });
@@ -45,9 +59,10 @@ export const spoil = (o: number[], edge: (a: P, b: P) => void) => {
   const floor = (t: P[]) => {
     const p = t.map(([x, z]): Vec3 => [x, gy(x, z) + SPOIL.tread, z]);
     const n = unit(cross(sub(p[2], p[0]), sub(p[1], p[0])));
+    const { bare } = o.at(t[0][0], t[0][1]);
     for (const i of [0, 2, 1]) {
       const [r, g, b] = trodden(...t[i]);
-      o.push(...p[i], ...n, r, g, SAND, b);
+      bare.push(...p[i], ...n, r, g, SAND, b);
     }
   };
   cut(
@@ -67,15 +82,19 @@ export const spoil = (o: number[], edge: (a: P, b: P) => void) => {
     floor,
     edge,
   );
-  for (const k of T) {
+  let { bare } = o.at(0, 0);
+  T.forEach((k, i) => {
     const { p, n, share, d } = made.get(k)!;
+    if (i % 3 === 0) {
+      ({ bare } = o.at(p[0], p[2]));
+    }
     const [r, g, b] = earth(p[0], p[2], share, d);
-    o.push(...p, ...unit(n), r, g, SAND, b);
-  }
+    bare.push(...p, ...unit(n), r, g, SAND, b);
+  });
 };
 
 /** Clods and stones on the banks, none by the wall's edge nor where the bank ends. */
-export const clods = (o: number[]) => {
+export const clods = (o: Steps) => {
   const { each, empty, r } = CLODS;
   for (let i = 0; i < 56 / each; i++) {
     for (let j = 0; j < 116 / each; j++) {
@@ -89,12 +108,36 @@ export const clods = (o: number[]) => {
       if (share < 0.25) {
         continue;
       }
+      const { near, far } = o.at(x, z);
       const R = r[0] + (r[1] - r[0]) * h(3) * h(4);
       if (h(5) < 0.07) {
-        rock(o, () => y, [x, z, 1.2 * R, 1.1 * R, 900 + i * 131 + j], 1);
+        rock(near, () => y, [x, z, 1.2 * R, 1.1 * R, 900 + i * 131 + j], 1);
+        heap(far, [x, y, z], 1.2 * R, h(6), STONE);
       } else {
-        clod(o, [x, y, z], R, h(6), blend(SPOIL.dug, SPOIL.dry, h(7)));
+        const rgb = blend(SPOIL.dug, SPOIL.dry, h(7));
+        clod(near, [x, y, z], R, h(6), rgb);
+        if (R > CLODS.far) {
+          heap(far, [x, y, z], R, h(6), rgb);
+        }
       }
+    }
+  }
+};
+
+/** The bare rock's tone from afar, among the clods. */
+const STONE = [0.3, 0.28, 0.25];
+/** A clod or a stone past LEVEL.reach: five sides up to a point. */
+const heap = (o: number[], [x, y, z]: Vec3, r: number, turned: number, rgb: number[]) => {
+  const at = (k: number): Vec3 => {
+    const a = ((k % 5) / 5 + turned) * 2 * Math.PI;
+    return [x + 0.95 * r * Math.cos(a), y - 0.03, z + 0.95 * r * Math.sin(a)];
+  };
+  const top: Vec3 = [x + 0.1 * r, y + 0.72 * r, z];
+  for (let k = 0; k < 5; k++) {
+    const [a, b] = [at(k + 1), at(k)];
+    const n = unit(cross(sub(b, a), sub(top, a)));
+    for (const p of [a, b, top]) {
+      o.push(...p, ...n, rgb[0], rgb[1], SAND, rgb[2]);
     }
   }
 };

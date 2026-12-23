@@ -7,7 +7,9 @@ import { cross, sub, unit, type Vec3 } from '../../../mesh';
 import { section, skin, tube, type Paint } from '../../../shape/sweep';
 import { along } from '../../../shape/vec';
 import { flat } from '../../paint';
+import { LEVEL } from '../data';
 import { bar, plank } from '../kit';
+import type { Steps } from '../../../render/detail/steps';
 import { CRATE, PAINTS } from './data';
 
 /** A point given right, up and out of a piece's middle on its floor, as it stands in the world. */
@@ -25,18 +27,30 @@ export const moved =
 
 /** Up to which share of a turned solid each of its colours goes, the last to its end. */
 export type Bands = [to: number, rgb: number[]][];
+/** A turned solid's radius `r` at each share `t` of its length. */
+type Profile = [t: number, r: number][];
+/** `prof` of a solid `l` m long without the points nearer than `off` m to the line through those kept. */
+const plainer = (prof: Profile, l: number, off: number): Profile => {
+  const last = prof.length - 1;
+  const [[t0, r0], [t1, r1]] = [prof[0], prof[last]];
+  let [far, at] = [off, 0];
+  for (let i = 1; i < last; i++) {
+    const [t, r] = prof[i];
+    const [du, dv] = [(t1 - t0) * l, r1 - r0];
+    const d = Math.abs((r - r0) * du - (t - t0) * l * dv) / (Math.hypot(du, dv) || 1);
+    if (d > far) {
+      [far, at] = [d, i];
+    }
+  }
+  return at
+    ? [...plainer(prof.slice(0, at + 1), l, off), ...plainer(prof.slice(at), l, off).slice(1)]
+    : [prof[0], prof[last]];
+};
 /**
  * A solid turned round the line from `a` to `b`: its radius `r` at each share `t` of the way, closed at both
  * ends, in one colour or in bands, cut sharp where one ends (a vertex's colour runs into the next one's).
  */
-export const turned = (
-  o: number[],
-  a: Vec3,
-  b: Vec3,
-  prof: [t: number, r: number][],
-  paint: Paint | Bands,
-  n = 10,
-) => {
+const lathed = (o: number[], a: Vec3, b: Vec3, prof: Profile, paint: Paint | Bands, n: number) => {
   const d = sub(b, a);
   const t = unit(d);
   const x = unit(cross(t, Math.abs(t[1]) > 0.8 ? [1, 0, 0] : [0, 1, 0]));
@@ -72,8 +86,36 @@ export const turned = (
     );
   });
 };
+/** The colour of the longest of `bands`. */
+const most = (bands: Bands): number[] => {
+  const long = bands.map(([to], i) => to - (i ? bands[i - 1][0] : 0));
+  return bands[long.indexOf(Math.max(...long))][1];
+};
+/** lathed() at each step (LEVEL): past the first with fewer sides and none of its small steps, then in one colour. */
+export const turned = (p: Steps, a: Vec3, b: Vec3, prof: Profile, paint: Paint | Bands, n = 10) => {
+  const { near, far, rough } = p.at((a[0] + b[0]) / 2, (a[2] + b[2]) / 2);
+  lathed(near, a, b, prof, paint, n);
+  const l = Math.hypot(...sub(b, a));
+  const r = Math.max(...prof.map(q => q[1]));
+  if (Math.max(l, 2 * r) < LEVEL.long || (2 * r < LEVEL.face && l < LEVEL.rope)) {
+    return;
+  }
+  const sides = r > 0.2 ? 12 : r > 0.06 ? 6 : r > 0.02 ? 4 : 3;
+  lathed(far, a, b, plainer(prof, l, LEVEL.bend), paint, Math.min(n, sides));
+  if (2 * r > LEVEL.thick) {
+    const plain = plainer(prof, l, 0.02);
+    lathed(
+      rough,
+      a,
+      b,
+      plain,
+      typeof paint === 'function' ? paint : flat(most(paint)),
+      Math.min(n, r > 0.2 ? 10 : 5),
+    );
+  }
+};
 /** A plain round bar. */
-export const pole = (o: number[], a: Vec3, b: Vec3, r: number, rgb: number[], n = 6) =>
+export const pole = (o: Steps, a: Vec3, b: Vec3, r: number, rgb: number[], n = 6) =>
   turned(
     o,
     a,
@@ -86,14 +128,25 @@ export const pole = (o: number[], a: Vec3, b: Vec3, r: number, rgb: number[], n 
     n,
   );
 /** A cable or a rope through `path`. */
-export const cable = (o: number[], path: Vec3[], r: number, rgb: number[], sides = 5) =>
-  tube(
-    o,
-    path,
-    () => [r],
-    sides,
-    () => rgb,
-  );
+export const cable = (p: Steps, path: Vec3[], r: number, rgb: number[], sides = 5) => {
+  const along = (o: number[], pts: Vec3[], n: number) =>
+    tube(
+      o,
+      pts,
+      () => [r],
+      n,
+      () => rgb,
+    );
+  const mid = path[path.length >> 1];
+  const { near, far } = p.at(mid[0], mid[2]);
+  along(near, path, sides);
+  const l = path.slice(1).reduce((s, q, i) => s + Math.hypot(...sub(q, path[i])), 0);
+  if (l > LEVEL.rope) {
+    // A coil's ring at every other point.
+    const pts = path.length > 10 ? path.filter((_, i) => !(i % 2)) : path;
+    along(far, pts, 3);
+  }
+};
 /** A line from `a` to `b` hanging `sag` m, in `n` pieces. */
 export const hung = (a: Vec3, b: Vec3, sag: number, n = 6): Vec3[] =>
   Array.from({ length: n + 1 }, (_, k) => {
@@ -107,7 +160,7 @@ export const hung = (a: Vec3, b: Vec3, sag: number, n = 6): Vec3[] =>
 
 /** A block between two corners given in `at`'s axes, its long edges (along x, or z when `deep`) cut `cut` m. */
 export const block = (
-  o: number[],
+  o: Steps,
   at: At,
   [x0, y0, z0]: Vec3,
   [x1, y1, z1]: Vec3,
@@ -135,7 +188,7 @@ const boarded =
 
 /** A wooden crate over [x0, z0, x1, z1] from `y` up `h` m: boarded, battens round it, rope handles at its ends. */
 export const crate = (
-  o: number[],
+  o: Steps,
   at: At,
   [x0, z0, x1, z1]: number[],
   y: number,
@@ -181,7 +234,7 @@ export const crate = (
 
 /** A moulded case in `rgb`: a lid proud of its body, ribs, latches toward `front` (1 or -1 along z, or x when deep). */
 export const casing = (
-  o: number[],
+  o: Steps,
   at: At,
   [x0, z0, x1, z1]: number[],
   y: number,
@@ -230,7 +283,7 @@ export const casing = (
 
 /** A shell on its base at (x, z), `h` m tall and `r` round: its copper band, its yellow one, a lifting plug. */
 export const shell = (
-  o: number[],
+  o: Steps,
   at: At,
   [x, y, z]: Vec3,
   r: number,
@@ -269,7 +322,7 @@ export const shell = (
 };
 
 /** A pallet over [x0, z0, x1, z1] on the floor, 0.13 m high: bearers along x, boards across. */
-export const pallet = (o: number[], at: At, [x0, z0, x1, z1]: number[], s: number) => {
+export const pallet = (o: Steps, at: At, [x0, z0, x1, z1]: number[], s: number) => {
   for (const k of [0.06, 0.5, 0.94]) {
     const z = z0 + (z1 - z0) * k;
     plank(o, at(x0, 0.045, z), at(x1, 0.045, z), [0, 0, 1], 0.045, 0.055, CRATE.batten, s, 0.006);

@@ -94,7 +94,7 @@ export const mapScreen = (
 const story = (stage: Stage, label: string, load: () => Promise<StoryArt>, motion: string) =>
   stage.own(showPicture(stage.frame, label, load, motion));
 
-/** The match waiting: its scene in the player's colours (and the rival's), the territory, the mode, the goal, the foe, and Fight (and Back for an attack), the advisor's portrait beside the words. At a big `moment` he speaks first, full screen: the briefing then does not say his words again. */
+/** The match waiting: its scene in the player's colours (and the rival's), the territory, the mode, the goal, the foe, and Fight (and Back for an attack), the advisor's portrait beside the words. At a big `moment` he speaks first, full screen: the briefing then goes on with his words if he is still saying them, and does not say them again if he is done. */
 export const briefingScreen = (
   stage: Stage,
   c: Conquest,
@@ -104,22 +104,22 @@ export const briefingScreen = (
 ) => {
   const b = briefingOf(c, standing(loadProfile().xp).rank);
   if (moment) {
-    advisorFirst(stage, narrator, c.role, b.read, [b.advice], () =>
-      briefing(stage, c, b, on, narrator, true),
+    advisorFirst(stage, narrator, c.role, b.read, [b.advice], speaking =>
+      briefing(stage, c, b, on, narrator, speaking ? 'speaking' : 'heard'),
     );
   } else {
-    briefing(stage, c, b, on, narrator, false);
+    briefing(stage, c, b, on, narrator);
   }
 };
 
-/** The briefing itself; `heard`: the advisor has said his words already. */
+/** The briefing itself; `said`: the advisor has said his words already, or is saying them. */
 const briefing = (
   stage: Stage,
   c: Conquest,
   b: Briefing,
   on: { fight(): void; back?(): void },
   narrator: Narrator,
-  heard: boolean,
+  said?: 'heard' | 'speaking',
 ) => {
   const p = c.pending!;
   const scene = sceneOf(p);
@@ -136,8 +136,8 @@ const briefing = (
     `<span class="mode">${esc(b.mode)}</span></div>` +
     `<dl class="facts"><div><dt>Region</dt><dd>${esc(b.region)}</dd></div><div><dt>Foe</dt><dd>${esc(b.foe)}</dd></div>` +
     `<div><dt>Bots</dt><dd>${esc(b.bots)}</dd></div></dl>`;
-  const cut = briefed(stage, narrator, heard ? [] : b.read, [
-    ...(heard ? [] : [b.advice]),
+  const cut = briefed(stage, narrator, said == 'speaking' ? undefined : said ? [] : b.read, [
+    ...(said == 'heard' ? [] : [b.advice]),
     ...(b.champion ? [b.champion] : []),
     ...(b.nemesis ? [b.nemesis] : []),
     `The challenge: ${b.objective}`,

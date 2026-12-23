@@ -26,8 +26,8 @@ export const palaceScreen = (
     return;
   }
   const [advice, ...rest] = b.lines;
-  advisorFirst(stage, narrator, c.role, b.read, [advice], () =>
-    palace(stage, c, b, on, narrator, [], rest),
+  advisorFirst(stage, narrator, c.role, b.read, [advice], speaking =>
+    palace(stage, c, b, on, narrator, speaking ? undefined : [], speaking ? b.lines : rest),
   );
 };
 
@@ -37,7 +37,7 @@ const palace = (
   b: PalaceBriefing,
   on: { fight(): void; quit(): void },
   narrator: Narrator,
-  read: readonly Reading[],
+  read: readonly Reading[] | undefined,
   lines: readonly string[],
 ) => {
   // No briefing scene of its own: the palace opening's picture (the-palace).

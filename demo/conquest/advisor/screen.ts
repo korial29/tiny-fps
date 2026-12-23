@@ -33,29 +33,25 @@ export const showPortrait = (stage: Stage, role: number) => {
     .catch(() => {});
 };
 
-/** The advisor full screen, saying `lines` (the narrator reads `ids`); a press more and `then` lays out the briefing. */
+/** The advisor full screen, saying `lines` (the narrator reads `ids`); a press more and `then` lays out the briefing, told whether he is still speaking: his voice then goes on there (the user, 2026-12-23: the first words of a briefing are always heard). */
 export const advisorFirst = (
   stage: Stage,
   narrator: Narrator,
   role: number,
   ids: readonly Reading[],
   lines: readonly string[],
-  then: () => void,
+  then: (speaking: boolean) => void,
 ) => {
   const { art, name, label } = ADVISORS[role];
   const stop = showPicture(stage.frame, label, () => loadStory(art), art);
   stage.own(stop);
   stage.head.innerHTML = `<div class="stage-head"><h3>${esc(name)}</h3></div>`;
-  const go = briefed(
-    stage,
-    narrator,
-    ids,
-    lines,
-  )(() => {
+  briefed(stage, narrator, ids, lines);
+  const go = () => {
     stop();
     stage.frame.replaceChildren();
-    then();
-  });
+    then(narrator.speaking());
+  };
   stage.actions.innerHTML = `<button type="button" class="primary" data-on>The briefing →</button>`;
   stage.next = go;
   stage.actions.querySelector('[data-on]')!.addEventListener('click', go);

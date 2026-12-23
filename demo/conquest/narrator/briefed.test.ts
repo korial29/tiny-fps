@@ -10,7 +10,7 @@ import { palaceScreen } from '../palace/screens';
 import { sample } from '../sample';
 import { briefingScreen } from '../screens';
 import { factionKey } from '../start';
-import type { ADVICE } from '../story';
+import type { AdviceKey } from '../story';
 import { clock, flush, frames, stand, stub, unstub } from './fake';
 import type { How } from './fake';
 import { sequence, spokenBy } from './reading';
@@ -28,7 +28,7 @@ const fightOf = (p: Partial<Pending>, role: number = ROLE.MARINE, over: Partial<
 
 describe('what is read in a briefing', () => {
   const enemy = ROLE.HUNTER;
-  it.each<[keyof typeof ADVICE, Partial<Pending>]>([
+  it.each<[AdviceKey, Partial<Pending>]>([
     ['neutral', { kind: 'attack' }],
     ['neutral', { kind: 'attack', mode: 'deathmatch' }],
     ['attack', { kind: 'attack', enemy }],

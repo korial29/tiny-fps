@@ -5,6 +5,7 @@ import { DEFAULT_LEVEL, DIFFICULTIES, levelStep } from './levels';
 import { FACTION_COLOURS, FACTION_NAMES, FACTIONS } from '../../src/client/conquest/data';
 import { TRAITS } from '../../src/client/hud/lobby';
 import { FACTION_INTRO } from './story';
+import type { FactionKey } from './story';
 import { esc } from './frame';
 import { showPicture } from './cinema/picture';
 import type { Stage } from './cinema/stage';
@@ -164,7 +165,7 @@ export const factionScreen = (stage: Stage, lock: (role: number) => void, narrat
 };
 
 /** A faction's picture key in the motion data (cinema/data.ts), by its class. */
-export const factionKey = (role: number): 'terran' | 'hyoko' | 'krigare' =>
+export const factionKey = (role: number): FactionKey =>
   (['terran', 'hyoko', 'krigare'] as const)[FACTIONS.indexOf(role)];
 
 /** The opening of the story, by faction, over its picture (scripts/art/conquest; each its own chunk, loaded on demand). */

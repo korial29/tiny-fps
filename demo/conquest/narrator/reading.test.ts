@@ -5,19 +5,27 @@ import { WORLDS } from '../origins/data';
 import { ADVICE, LAUGH_TEXT, OFFENSIVE_ADVICE, PALACE_ADVICE, STREAK_ADVICE } from '../story';
 import { CUES, REST, filesOf, sequence, shownAt, spokenBy, voiceOf } from './reading';
 import type { Reading } from './reading';
+import type { AdviceKey, FactionKey } from '../story';
 
 /** The lines each faction's advisor has a version of. */
 const SHARED = [
-  ...Object.entries(ADVICE),
-  ...Object.entries(STREAK_ADVICE).map(([k, text]) => [`streak-${k}`, text]),
-] as [Parameters<typeof spokenBy>[1], string][];
+  ...Object.keys(ADVICE.terran),
+  ...Object.keys(STREAK_ADVICE.terran).map(k => `streak-${k}`),
+] as Parameters<typeof spokenBy>[1][];
+const textOf = (faction: FactionKey, line: (typeof SHARED)[number]): string =>
+  ({
+    ...ADVICE[faction],
+    ...Object.fromEntries(
+      Object.entries(STREAK_ADVICE[faction]).map(([k, text]) => [`streak-${k}`, text]),
+    ),
+  })[line as AdviceKey];
 /** Every line to read, by its name. */
 const WRITTEN = Object.fromEntries([
   ...FACTIONS.flatMap(r => [
     [factionKey(r), WORLDS[r].lines.join('\n')],
     [`offensive-${factionKey(r)}`, OFFENSIVE_ADVICE[r]],
     [`palace-${factionKey(r)}`, PALACE_ADVICE[r]],
-    ...SHARED.map(([line, text]) => [spokenBy(factionKey(r), line), text]),
+    ...SHARED.map(line => [spokenBy(factionKey(r), line), textOf(factionKey(r), line)]),
   ]),
   ['laugh', LAUGH_TEXT],
 ]) as Record<Reading, string>;
@@ -38,7 +46,7 @@ describe('the text in step with the reading', () => {
     for (const faction of FACTIONS.map(factionKey)) {
       const voice = faction == 'hyoko' ? 'briefings' : faction;
       const own = [`offensive-${faction}`, `palace-${faction}`] as const;
-      for (const id of [...own, ...SHARED.map(([line]) => spokenBy(faction, line))]) {
+      for (const id of [...own, ...SHARED.map(line => spokenBy(faction, line))]) {
         expect(voiceOf(id), id).toBe(voice);
       }
       expect(voiceOf(faction)).toBe('origins');
@@ -61,8 +69,10 @@ describe('the text in step with the reading', () => {
     const { starts, cues } = sequence(['counter', 'streak-two']);
     expect(starts).toEqual([0, CUES.counter.at(-1)![2] + REST]);
     expect(cues.slice(0, CUES.counter.length)).toEqual(CUES.counter);
-    expect(shownAt(cues, starts[1])).toBe(ADVICE.counter.length);
-    expect(shownAt(cues, Infinity)).toBe(`${ADVICE.counter} ${STREAK_ADVICE.two}`.length);
+    expect(shownAt(cues, starts[1])).toBe(ADVICE.hyoko.counter.length);
+    expect(shownAt(cues, Infinity)).toBe(
+      `${ADVICE.hyoko.counter} ${STREAK_ADVICE.hyoko.two}`.length,
+    );
   });
 
   it('goes evenly through a phrase and waits in a silence', () => {

@@ -1,5 +1,5 @@
 // Where the bunkers' gunner is drawn (issue #963): his body goes round the pivot with the gun's
-// yaw, his hands on its grips, and the own eye rides with the cradle behind its sight slot. The
+// yaw, his hands on its grips, and the own eye rides with the cradle between its shield's cheeks. The
 // camera and the drawn bodies alone: the shared seat (gunSpot(), arc()) keeps where the simulation
 // and the shots have him. No DOM; the gait (third person), the own body and the camera read it.
 import { GUN_BACK, GUN_UP } from '../../../shared/assault/data';
@@ -29,7 +29,7 @@ export const gripsAt = (seat: Seat, yaw: number, pitch: number): [Vec3, Vec3] =>
   onGun(seat, yaw, pitch, HANDS[1]),
 ];
 
-/** The own gunner's eye as drawn, leaned in behind the slot and carried with the cradle. */
+/** The own gunner's eye as drawn, over the receiver between the cheeks, carried with the cradle. */
 export const gunEye = (seat: Seat, yaw: number, pitch: number): Vec3 =>
   onGun(seat, yaw, pitch, EYE_IN);
 

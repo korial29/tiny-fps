@@ -177,7 +177,7 @@ describe('the bunkers’ guns: the gunner as drawn', () => {
     expect(free[0]).toBe(other);
   });
 
-  it('leans the own eye in behind the slot and keeps the grips in an arm’s bent reach', () => {
+  it('rides the own eye with the cradle and keeps the grips in an arm’s bent reach', () => {
     const post = createGunPost(document.createElement('div'), build(BEACHHEAD));
     const held = { k: 0, heat: 0, hot: false };
     for (const [dy, p] of [
@@ -186,18 +186,54 @@ describe('the bunkers’ guns: the gunner as drawn', () => {
       [-GUN_YAW, GUN_PITCH],
     ]) {
       const yaw = SEAT[3] + dy;
-      const eye = post.eye(held, yaw, p)!;
-      const want = gunEye(SEAT, yaw, p);
-      expect(eye).toEqual(want);
-      // A shoulder 0.2 m out and 0.22 m under the eye (a man's), the grip 0.25 to 0.62 m from it (a man’s shoulder to fist is about 0.65).
+      expect(post.eye(held, yaw, p)).toEqual(gunEye(SEAT, yaw, p));
+      // His shoulders as he stands behind the gun, whatever the camera's eye: 0.19 m out, 0.11 m under
+      // the pivot, 0.75 m back; the grip 0.25 to 0.62 m off (a man’s shoulder to fist is about 0.65).
       for (const [i, grip] of gripsAt(SEAT, yaw, p).entries()) {
-        const out = i ? 1 : -1;
-        const shoulder = onGun(SEAT, yaw, 0, [out * 0.19, EYE_IN[1] - 0.22, EYE_IN[2] + 0.05]);
+        const shoulder = onGun(SEAT, yaw, 0, [i ? 0.19 : -0.19, -0.11, 0.75]);
         const d = Math.hypot(...[0, 1, 2].map(k => grip[k] - shoulder[k]));
         expect(d).toBeGreaterThan(0.25);
         expect(d).toBeLessThan(0.62);
       }
     }
     expect(post.eye(undefined, 0, 0)).toBeUndefined();
+  });
+
+  it('leaves the middle of his view clear: the muzzles low in it, a cheek at each edge', () => {
+    // The cradle carries the eye, so one look stands for the whole arc (the user, 2026-12-23).
+    for (const lod of [0, 2] as const) {
+      const { cradle, emitters, vents } = gunModel(lod);
+      const all = [...cradle, ...emitters, ...vents];
+      for (const fov of [70, 75]) {
+        const up = Math.tan((fov * Math.PI) / 360);
+        const across = (up * 16) / 9;
+        const [left, right] = [[], []] as number[][];
+        const low: number[] = [];
+        for (let i = 0; i < all.length; i += STRIDE) {
+          const ahead = EYE_IN[2] - all[i + 2];
+          // Nothing at the near plane's own distance in the view.
+          if (ahead < 0.02) {
+            continue;
+          }
+          const [x, y] = [all[i] / ahead / across, (all[i + 1] - EYE_IN[1]) / ahead];
+          if (Math.abs(x) > 1 || Math.abs(y) > up) {
+            continue;
+          }
+          if (Math.abs(x) < 0.55) {
+            low.push((Math.atan(-y) * 180) / Math.PI);
+          } else {
+            (x < 0 ? left : right).push(Math.abs(x));
+          }
+        }
+        expect(Math.min(...low)).toBeGreaterThan(8);
+        expect(Math.min(...low)).toBeLessThan(12);
+        // Each cheek's inner edge, as the share of the width it takes at its edge of the screen.
+        for (const side of [left, right]) {
+          const share = (1 - Math.min(...side)) / 2;
+          expect(share).toBeGreaterThan(0.12);
+          expect(share).toBeLessThan(0.2);
+        }
+      }
+    }
   });
 });

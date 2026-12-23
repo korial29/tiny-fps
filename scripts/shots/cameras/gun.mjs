@@ -37,6 +37,12 @@ export default {
     nestside: free([103.9, 30.6, 66.4], [103.8, 30, 69.6], 55, nested(3, [0, -20])),
     nestfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: nested(3, [0, -38]) },
     nest2: free([106.8, 31.6, 19.2], [103.6, 30, 23], 65, nested(2, [15, -15])),
+    // The view to aim (the user, 2026-12-23): his own eyes at the top of the arc, and at its low right
+    // corner; the shield's two cheeks from before the middle nest, and from behind his shoulder there.
+    upfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([0, 25]) },
+    cornerfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([-50, -45]) },
+    nestfront: free([100.6, 32.3, 68.3], [102.9, 30.6, 69.6], 28, nested(3, [0, -20])),
+    nestback: free([104.9, 32.2, 68.2], [102.9, 30.5, 69.9], 45, nested(3, [0, -20])),
   },
   defaults: ['gunfp', 'gunfpturn', 'gunslit', 'gunback', 'gunside', 'gunclose'],
 };

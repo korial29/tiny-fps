@@ -2,7 +2,7 @@
 // clouds, the sea's pixel and its chop, the sand's grain, the wet sand's mirror and the smoke's
 // pixel, compiled only into Landfall's program (glsl.ts). Their geometry is shore.ts' and
 // smoke.ts'. No DOM.
-import { FRAME, HULL, ZED } from '../../shared/beach';
+import { HULL, ZED } from '../../shared/beach';
 import { CAUSTIC_TINT, LIFT, REFRACT } from './data';
 import { PIXEL_DEPTH, PIXEL_PLUME, PIXEL_SEA, PIXEL_SMOKE } from '../render/shader/pieces';
 
@@ -148,10 +148,10 @@ bw=mix(bw,gl,a);}}`;
  * Each noise is worked out only where its weight is not 0: the finest grain shows within a few
  * metres of the eye, and nothing is wet from 0.42 m over the water on.
  */
-export const GRAIN = `{vec2 q=P.xz;float y=P.y-${FRAME.water}.,f1=1.-smoothstep(.3,1.,pw*9.),f2=1.-smoothstep(.3,1.,pw*2.5),wl=0.,dp=0.;
+export const GRAIN = `{vec2 q=P.xz;float y=P.y-BEACH_Y,f1=1.-smoothstep(.3,1.,pw*9.),f2=1.-smoothstep(.3,1.,pw*2.5),wl=0.,dp=0.;
 ${BENT}
 bw=y<.42?1.-smoothstep(.08,.3+.12*vn(q*.4),y):0.;
-float fo=smoothstep(${FRAME.trees + 4}.,${FRAME.trees + 10}.,q.x),rp=fo>=1.||f1<=0.?0.:sin((dot(q,vec2(.95,.3))+1.2*vn(q*.3))*18.)*smoothstep(.3,.7,vn(q*.07+5.))*f1*(1.-.6*bw)*(1.-fo);
+float fo=smoothstep(LITTER_X,LITTER_X+6.,q.x),rp=fo>=1.||f1<=0.?0.:sin((dot(q,vec2(.95,.3))+1.2*vn(q*.3))*18.)*smoothstep(.3,.7,vn(q*.07+5.))*f1*(1.-.6*bw)*(1.-fo);
 float dw=smoothstep(.4,1.6,y)*(1.-fo),gc=0.;
 if(dw>0.){float dr=dot(q,vec2(.27,.86))+2.5*vn(q*.04);h+=dw*(.24*(sin(dr)+.35*sin(2.*dr))*smoothstep(.2,.7,vn(q*.025+7.))+1.1*gn(mat2(.8,.6,-.6,.8)*q*.06));}
 h+=.018*rp;

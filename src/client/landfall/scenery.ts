@@ -5,7 +5,15 @@ import { landOf } from '../render/scenery/land';
 import type { MapScenery } from '../render/scenery/types';
 import { drive } from '../render/tasks';
 import { loadWeapons } from '../weapons/kit';
-import { DUNE_FAR, GRASS_FAR, GRASS_REACH, GRASS_TILE, GROVE_FAR, GROVE_NEAR } from './constants';
+import {
+  CLEARING_FAR,
+  DUNE_FAR,
+  GRASS_FAR,
+  GRASS_REACH,
+  GRASS_TILE,
+  GROVE_FAR,
+  GROVE_NEAR,
+} from './constants';
 
 export const BEACH_SCENERY: MapScenery = {
   of: def => def.scenery === 'beach',
@@ -13,7 +21,10 @@ export const BEACH_SCENERY: MapScenery = {
   // are runners built through `arms` (bunker/corpse.ts, hulk/pilot.ts), so they share its code
   // rather than pull the runners' code into this chunk too.
   load: (def: WorldDef) =>
-    Promise.all([import('./landfall'), loadWeapons()]).then(([m]) => drive(m.default(def))),
+    def.open
+      ? // An open tactics map (gen/open/beach/): a chunk of its own, no wreck nor bunker in it.
+        import('./open/clearing').then(m => drive(m.default(def)))
+      : Promise.all([import('./landfall'), loadWeapons()]).then(([m]) => drive(m.default(def))),
   // The sand and the wreck, then the layers drawn apart: the undergrowth, the canopy's glass, the
   // smoke and fires, and the sea last, after what stands in it.
   scenery: (world, d) => ({
@@ -39,7 +50,11 @@ export const BEACH_SCENERY: MapScenery = {
       ],
       d.dressing?.v,
     ),
-    // The palms, by instance (render/instanced/): the landing's to its dune's far crest from the sea.
-    instanced: { near: GROVE_NEAR, far: world.def.assault ? DUNE_FAR : GROVE_FAR },
+    // The palms, by instance (render/instanced/): the landing's to its dune's far crest from the sea,
+    // an open tactics map's across it from the commander's height.
+    instanced: {
+      near: GROVE_NEAR,
+      far: world.def.open ? CLEARING_FAR : world.def.assault ? DUNE_FAR : GROVE_FAR,
+    },
   }),
 };

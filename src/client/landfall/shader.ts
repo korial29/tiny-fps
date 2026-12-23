@@ -2,7 +2,8 @@
 // chunk (landfall.ts, Decor.shader): its define, its footprints, and its GLSL at each place of
 // frag.ts (glsl.ts).
 import type { Cove } from '../../shared/beach/cove';
-import type { SceneryShader } from '../render/scenery/types';
+
+import type { SceneryShader, ShaderDef } from '../render/scenery/types';
 import { glf } from './water';
 import {
   BEACH_HEAD,
@@ -22,10 +23,16 @@ const coveDefines = ({ sea: [near, deep, take], turf }: Cove) =>
   // Its grass on the sand, if it has some (turf.ts): the landing's dune.
   (turf ? `#define TURF\n#define TURF_RGB ${vec(turf.rgb)}\n` : '');
 
+/** An open tactics map's (WorldDef.open): its ground stands over its water (gen/open/beach/data.ts), and its jungle's litter is its sand's own paint. */
+const openDefines = (def: ShaderDef) =>
+  def.open?.water === undefined
+    ? ''
+    : `#define BEACH_Y ${glf(def.open.water)}\n#define LITTER_X 1e5\n#define PAVED\n`;
+
 export const BEACH_SHADER: SceneryShader = {
   defines: (def, land) =>
     def.scenery === 'beach' && land
-      ? '#define BEACH\n' + (def.cove ? coveDefines(def.cove) : '')
+      ? '#define BEACH\n' + openDefines(def) + (def.cove ? coveDefines(def.cove) : '')
       : '',
   prints: def => !!def.relief && def.scenery === 'beach',
   glsl: {

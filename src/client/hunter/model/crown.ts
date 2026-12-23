@@ -69,12 +69,12 @@ export function crown(out: number[], lod: 0 | 1) {
       // Each plate a low roof with a groove either side, bevelled into the skull above and below.
       const roof = 1 - Math.abs(plate * 2 - 1);
       const high = BAND.high[0] + ((BAND.high[1] - BAND.high[0]) * (1 - Math.cos(a))) / 2;
-      const y = edge(a) + v * high;
+      const y = edge(a) + v * high - BAND.point * (1 - v) * (roof - 0.5);
       const p = skullAt(y, a);
       const n = unit([p[0], 0, p[2]]);
       const lift =
         -0.004 +
-        (BAND.off + 0.004) * Math.sin(Math.PI * v) ** 0.45 * (0.55 + 0.45 * ease(roof * 2.5));
+        (BAND.off + 0.004) * Math.sin(Math.PI * v) ** 0.45 * (0.35 + 0.65 * ease(roof * 2));
       colour[i].push(mix(HORN, HORN_LIGHT, roof < 0.2 ? 0 : 0.55 * bell(v - 0.75, 0.3) * roof));
       return [p[0] + n[0] * lift, y, p[2] + n[2] * lift];
     });

@@ -4,9 +4,9 @@
 import type { Vec3 } from '../../mesh';
 
 /** Its colours: the hide, its shade, its light and its stripes; the plates and spikes, their lit edge. */
-export const SKIN: Vec3 = [0.4, 0.425, 0.465];
-export const SKIN_SHADE: Vec3 = [0.17, 0.185, 0.215];
-export const SKIN_LIGHT: Vec3 = [0.6, 0.62, 0.65];
+export const SKIN: Vec3 = [0.47, 0.495, 0.535];
+export const SKIN_SHADE: Vec3 = [0.22, 0.235, 0.27];
+export const SKIN_LIGHT: Vec3 = [0.7, 0.72, 0.75];
 export const STRIPE: Vec3 = [0.09, 0.1, 0.125];
 export const HORN: Vec3 = [0.075, 0.09, 0.12];
 export const HORN_LIGHT: Vec3 = [0.3, 0.35, 0.43];
@@ -36,8 +36,8 @@ export const RINGS: [number, number, number, number, number][] = [
   [1.72, 0.121, 0.168, 0.165, 7],
   [1.77, 0.124, 0.165, 0.188, 6],
   [1.82, 0.124, 0.163, 0.2, 8],
-  [1.86, 0.121, 0.158, 0.2, 5],
-  [1.9, 0.113, 0.145, 0.188, 4],
+  [1.86, 0.121, 0.156, 0.2, 5],
+  [1.9, 0.113, 0.139, 0.188, 4],
   [1.93, 0.095, 0.12, 0.16, 3],
   [1.95, 0.062, 0.08, 0.11, 3],
   [1.958, 0, 0, 0, 3],
@@ -47,8 +47,8 @@ export const ROUND = 2.25;
 /** The columns' turn from the front (radians): so many of this step, then of the next. */
 export const COLUMNS: [number, number][] = [
   [15, 0.04],
-  [10, 0.075],
-  [9, 0.2],
+  [15, 0.05],
+  [7, 0.26],
 ];
 
 /** The eyes: their inner and outer corners (x, y), how high they open, how far in the socket they sit and bulge. */
@@ -63,25 +63,25 @@ export const EYE = {
 export const HOLLOW = { long: 1.22, high: 1.75, deep: 0.021 };
 /** The brow ridge over each socket: its points (x, y), its half thickness there, how far it stands out. */
 export const BROW: [number, number, number, number][] = [
-  [0.006, 1.826, 0.009, 0.012],
-  [0.03, 1.829, 0.012, 0.014],
-  [0.06, 1.847, 0.0125, 0.012],
-  [0.092, 1.863, 0.011, 0.008],
-  [0.114, 1.866, 0.006, 0.002],
+  [0.004, 1.828, 0.01, 0.02],
+  [0.03, 1.831, 0.0145, 0.019],
+  [0.06, 1.849, 0.0155, 0.016],
+  [0.092, 1.866, 0.013, 0.01],
+  [0.116, 1.872, 0.007, 0.002],
 ];
 
 /** The nose: its bridge's and its tip's heights, its half width, how far out the tip stands. */
-export const NOSE = { top: 1.835, tip: 1.777, wide: 0.019, out: 0.026 };
+export const NOSE = { top: 1.835, tip: 1.777, wide: 0.019, out: 0.038 };
 /** Its two slits: the ends (x, y) and the half width. */
 export const SLIT: [number, number, number, number, number] = [0.006, 1.768, 0.017, 1.781, 0.0036];
 
 /** The muzzle round the mouth, the cheekbones, the hollows under them: middle (x, y), reach (x, y), how far out. */
 export const BUMPS: [number, number, number, number, number][] = [
-  [0, 1.69, 0.062, 0.05, 0.017],
-  [0.096, 1.768, 0.03, 0.024, 0.013],
+  [0, 1.695, 0.058, 0.045, 0.026],
+  [0.096, 1.768, 0.03, 0.024, 0.016],
   [0.098, 1.705, 0.024, 0.03, -0.009],
   [0, 1.655, 0.05, 0.012, 0.006],
-  [0, 1.605, 0.035, 0.018, 0.01],
+  [0, 1.607, 0.035, 0.02, 0.02],
   [0.05, 1.883, 0.035, 0.02, 0.004],
 ];
 
@@ -112,7 +112,8 @@ export const STRIPES: [number, number, number, number, number][] = [
   [0.119, 1.722, 0.084, 1.716, 0.0046],
   [0.112, 1.688, 0.088, 1.68, 0.004],
   [0.094, 1.64, 0.07, 1.648, 0.0036],
-  [0.006, 1.826, 0.006, 1.8, 0.0024],
+  [0, 1.814, 0.016, 1.82, 0.0026],
+  [0, 1.801, 0.015, 1.807, 0.0026],
 ];
 
 /** The crown's band of plates: its lower edge's height ahead, at the temples and behind, its width ahead and behind, how far it stands off the skull. */
@@ -121,7 +122,9 @@ export const BAND = {
   temple: 1.85,
   back: 1.812,
   high: [0.032, 0.052],
-  off: 0.011,
+  off: 0.013,
+  /** How far each plate's lower edge comes down to a point. */
+  point: 0.014,
   plates: 14,
 };
 /**

@@ -133,7 +133,7 @@ const striped = (x: number, y: number) => {
     const [dx, dy] = [bx - ax, by - ay];
     const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
     const d = Math.hypot(x - ax - t * dx, y - ay - t * dy);
-    s = Math.max(s, ease((w * (1.35 - 0.7 * t) - d) / w + 0.4));
+    s = Math.max(s, ease((w * (1.35 - 0.7 * t) - d) / (0.7 * w) + 0.5));
   }
   return s;
 };

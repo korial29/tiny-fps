@@ -31,6 +31,12 @@ composition, the poses, the light and the colours stay. It is not a reduction of
 - opening/heroes.py: the heroes, a short ramp a material, flat steps, a rim and an outline a pixel wide.
 - opening/touches.py: what that grid loses, placed by hand: faces, hands, weapons, teeth, seams.
 
+The fourth pass (the user, 2026-12-23: "essaie d'améliorer cette image en gardant l'esprit pixel art")
+keeps the grid, the places, the poses and the light, and redraws what read badly: opening/plates.py, the
+armour of the marine and of the trooper plate by plate, their boots and the xeno's limbs; in touches.py
+their hands, the marine's face, the Dictator's hair and beard, the rubble in facets, the blade's light on
+the ninja. opening/bust.py keeps the Dictator's first model, which the conquest no longer has.
+
 Only the sky is dithered, a checker where two of its bands meet. Do not change its composition, its poses
 or its colours without asking.
 
@@ -171,7 +177,7 @@ if __name__ == '__main__':
     elif len(sys.argv) > 1:
         title().save(sys.argv[1])
     else:
-        for name, scenery in (('title-v4', False), ('backdrop-v4', True)):
+        for name, scenery in (('title-v5', False), ('backdrop-v5', True)):
             out = os.path.join(REFS, 'title-art', name + '.png')
             title(scenery).save(out)
             print(out)

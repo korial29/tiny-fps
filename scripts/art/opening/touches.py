@@ -228,10 +228,11 @@ def ninja(im, m):
     y, x = np.mgrid[0:ROWS, 0:COLS]
     d = (x - 116) * 0.752 - (y - 151) * 0.660  # how far right of the blade
     lit = m & (d > 0) & (y > 108) & (y < 158) & ~among(im, RIM)
-    im[lit & (d < 17) & among(im, STEEL[4:]) & (x < 128) & (y < 150)] = hexf(BLADE[1])
-    im[lit & (d < 24) & (d >= 17) & among(im, STEEL[5:]) & (x < 124)] = hexf(BLADE[1])
-    im[lit & (d < 16) & among(im, STEEL[3:4]) & (y < 150)] = hexf(BLADE[0])
-    im[lit & (d < 6.5) & among(im, STEEL[1:3]) & (y < 150)] = hexf(BLADE[0])
+    im[lit & (d < 17) & among(im, STEEL[4:]) & (x < 124) & (y < 150)] = hexf(BLADE[1])
+    near = among(im, STEEL[5:]) & box(112, 114, 123, 127) & m
+    im[near & ~np.roll(near, 1, 1)] = hexf(BLADE[1])  # the breast's edge towards the blade
+    im[lit & (d < 16) & among(im, STEEL[3:4]) & (y < 150) & (x < 124)] = hexf(BLADE[0])
+    im[lit & (d < 4.6) & among(im, STEEL[1:3]) & (y < 150)] = hexf(BLADE[0])
     saber(im)
 
 
@@ -377,19 +378,22 @@ def astro(im, m):
                          'KKKcccccccccccK',
                          '.KbbbccccccbbK.',
                          '..KKKKKKKKKKK..'), glove)
-    stamp(im, 302, 134, ('...KKKKKK.....',
-                         '.KKbcddcK.....',
-                         'KbbcdeddcKKKK.',
-                         'KabcdeddKeddcK',
-                         'KKabcddcKKKKK.',
-                         '.KKabcdKedK...',
-                         '...KabcKccK...',
-                         '....KabKdcK...',
-                         '.....KKKKK....',
-                         '.....KssrK....',
-                         '.....KsrrK....',
-                         '.....KrqqK....',
-                         '......KKK.....'), glove)
+    im[box(311, 139, 320, 141)] = hexf(DARK[0])  # the shotgun's shade on his belt
+    stamp(im, 301, 133, ('.KKKKKK......',
+                         'KbcddccKKKK..',
+                         'KbcdeddcKeddK',
+                         'KbbcdedcKKKK.',
+                         '.KbccddKeddK.',
+                         '.KabccdKKKKK.',
+                         '..KabccKddcK.',
+                         '...KabcKKKK..',
+                         '....KabKccK..',
+                         '....KKKKKK...',
+                         '.....KtsrK...',
+                         '.....KssrK...',
+                         '.....KsrqK...',
+                         '......KKK....'), glove)
+    im[box(298, 129, 304, 132) & m & among(im, RIM)] = hexf(DARK[1])
     path(im, [(334, 121), (338, 127)], RED[1])  # the one red band of his rank, on the shoulder
 
 
@@ -444,27 +448,27 @@ def marine(im, m):
     plates.marine(im, m)
     # His face, in planes: the cropped scalp, a scowl, the cheekbone, the jaw's shade on the neck.
     stamp(im, 243, 97, ('...112222222211..',
-                        '..11222333332221.',
-                        '.1112233344333221',
-                        '11122233454443322',
-                        '11122333444443332',
-                        '11122333444433332',
-                        '11122233333333322',
-                        '1112222233322222.',
-                        '1122qqqq223322qq.',
-                        '11321qqqqq2qqqq2.',
-                        '113211WgK14KWgK1.',
-                        '1132233112411132.',
-                        '11223444323344432',
-                        '1122344432354432.',
-                        '.112234432254332.',
-                        '.11122332113132..',
+                        '..11222223332221.',
+                        '.1112223333333221',
+                        '11122233344433322',
+                        '11122233344433332',
+                        '11122333334333332',
+                        '11122333333333332',
+                        '1112222333322333.',
+                        '112q22333332332q.',
+                        '1132qqqq233qqqq2.',
+                        '113211WgK23WgK12.',
+                        '1132233212431232.',
+                        '11223444322443442',
+                        '1122344433244433.',
+                        '.112334433255333.',
+                        '.11223332311323..',
                         '.11122233222322..',
-                        '.1111221pppp12...',
-                        '.1111222lMl22....',
-                        '.1p1122233322....',
-                        '.11pp11234432....',
-                        '.111pppp2332p....',
+                        '.111222llllll2...',
+                        '.1112232MMM23....',
+                        '.1p1122222223....',
+                        '.11p11223443p....',
+                        '.111pp112222p....',
                         '..1111pppppp.....',
                         '...1122221111....'))
     # The rifle: a grey shell, its top edge in the light, the hot line along it and the one lamp under.
@@ -535,6 +539,9 @@ def rubble(im):
         facet(im, at((0.45, -0.85), (1, 0.1), (0.9, 1), (0.4, 1), (0.35 + ridge * 0.4, -0.15)), ROCK[3])
         facet(im, at((-0.3, 0.05), (0.35 + ridge * 0.4, -0.15), (0.4, 1), (-0.15, 1)), ROCK[2])
         facet(im, at((-1, 1), (-0.95, 0.65), (0.9, 0.75), (0.9, 1)), ROCK[0])
+        for x in range(round(cx - w), round(cx + w) + 1):  # its foot, broken into the gravel
+            for y in range(round(cy + h) - (x * 7 % 5 > 2) - (x * 3 % 7 == 1), round(cy + h) + 2):
+                dot(im, x, y, '#07050c')
         a, b, c, d = [(round(p), round(q)) for p, q in at((-0.95, -0.1), (-0.5, -0.75), (0.45, -0.85), (1, 0.1))]
         path(im, [a, b, c, d], ROCK[5])
 

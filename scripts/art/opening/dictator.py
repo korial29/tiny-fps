@@ -66,7 +66,8 @@ def dictator(c):
     lum = (b @ np.array([0.3, 0.59, 0.11]))[..., None]
     up = np.clip((y - 130) / 200, 0, 1)[..., None]
     b = np.where(body[..., None], (hexf('#1a0a1c') + lum * fire * (0.35 + 0.75 * up)), b)
-    body &= Y >= 25  # dictator_hd.py's own collar goes: flat at this size
+    body &= Y >= 25 + 0.045 * np.clip(np.abs(X) - 14, 0, 99) ** 2  # sloping shoulders, no square corner;
+    # dictator_hd.py's own collar goes: flat at this size
     body |= collar(b, X, Y)
     rx, ry = 11.4 * S, 12.9 * S
     hd = king.Head(x / U, y / U, CX / U, hy / U, rx / U, ry / U)

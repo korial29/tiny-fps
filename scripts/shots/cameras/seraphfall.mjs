@@ -8,10 +8,36 @@ const free = (eye, at, fov = 75) => ({ eye, at, fov });
 const red = free([40, 17.7, 188], [40, 14, 150]);
 const blue = free(mirror(red.eye), mirror(red.at));
 
+// Who holds each camp (client/seraph/crest/, 2026-12-23): the banner on the ruins' back wall (red's
+// at x 50.4, z 191.8, y 16.8 to 20.6) and the statue on its shrine behind the arch (x 41.7, z 201.3, y 21.4 to 31.9).
+const crests = {
+  // On the perch's front edge where the Ribs' lane and the Halo's come in, looking level over the camp.
+  crest_ribs: free([40, 17.7, 177], [43, 19.5, 192]),
+  crest_halo: free([55, 17.7, 177], [48, 19.5, 192]),
+  crest_banner: free([49.5, 17.7, 186], [50.6, 18.8, 192], 60),
+  crest_statue: free([42, 20.3, 192.9], [41.7, 23.5, 202.4], 80),
+  // On the perch, the flag (x 40, z 184) and its ring before the arch and the statue.
+  crest_flag: free([36, 17.7, 178], [42, 19, 190], 70),
+  // From the lanes over the void, halfway along the wing: what a runner sees of the camp ahead.
+  crest_lane: free([48, 23, 150], [43, 20, 192], 60),
+  // The camp and the shrine from high beside the wing's tip.
+  crest_side: free([86, 34, 176], [42, 18, 196], 65),
+  // Under the camp, on Hell's crust: the shrine's foot over the feathers.
+  crest_under: free([72, -12.3, 190], [44, 14, 200], 75),
+};
+const crestsBlue = Object.fromEntries(
+  Object.entries(crests).map(([k, { eye, at, fov }]) => [
+    `${k}_blue`,
+    free(mirror(eye), mirror(at), fov),
+  ]),
+);
+
 export default {
   kind: 'map',
   page: { map: 'seraphfall' },
   cams: {
+    ...crests,
+    ...crestsBlue,
     // The demo's map card (720x405, --pixel): the whole seraph from afar over hell's glow.
     card: free([-110, 80, -40], [40, 0, 100], 60),
     // On red's shoulder (y 12) at the rib arcade's start, looking along the first rib (x 35.5 to

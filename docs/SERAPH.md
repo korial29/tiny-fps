@@ -100,7 +100,9 @@ bot alone runs each route; a carrier comes home; a match of bots scores a captur
 Light falls gold from above; embers and a red glow rise from below; feathers drift down. Budget:
 at most 470 000 vertices for the map's own scenery (raised from 300 000 to 400 000 by the user,
 2026-12-01; 415 000 proposed with Hell, 2026-12-06; 470 000 agreed with the camps' ruins, 2026-12-15), match-frame JavaScript under 8 ms
-(docs/PERFORMANCE.md). The scenery is one lazy chunk with its own budget in `scripts/size.mjs`
+(docs/PERFORMANCE.md). With the camps' emblems the scenery is 469 890 vertices for Krigare and
+Terran; a pair with Hyōkō goes over the 470 000, 472 620 with Terran and 473 358 with Krigare,
+which the user accepted (2026-12-23). The scenery is one lazy chunk with its own budget in `scripts/size.mjs`
 (the user agreed to a new budget of about 45 KB gzip and a small rise of `local.js`, 2026-11-30).
 
 Continuous polish runs on a fixed harness of 12 cameras (three a route, the camps, the halo, a wide
@@ -544,6 +546,27 @@ simulated in the tab), two runs each:
 | Highline    | 7.7          | 1.29    | 488 517 to 726 864     | 180            |
 | Tranquility | 8.6          | 3.57    | 1 181 310 to 1 475 883 | 196 to 287     |
 | Seraphfall  | 8.9          | 2.99    | 955 521 to 1 342 656   | 188            |
+
+### The factions' emblems at the camps (the user, 2026-12-23)
+
+Each camp shows the emblem of the faction that holds it, one banner and one statue
+([whose](ARCHITECTURE.md#whose-emblems-the-bases-show)). Drawn only, in Seraphfall's chunk:
+`src/client/seraph/crest/`, its numbers in `crest/data.ts`; red's below, blue's is the mirror. Nothing
+is collided, so no route, rack nor bot changes. The camp is the same on every generated map, so
+the place is too, in the palette's tints; the tactics' open map has none.
+
+- **The banner** hangs flat on the ruins' back wall between the lancet and the arch: 1.95 by 3.7 m,
+  x 50.4, y 16.8 to 20.6, 0.2 m off the wall, past its loosest block (0.11 m) and short of a body
+  against it (0.4 m). It is as wide as the wall that stands high enough for both brackets.
+- **The statue** stands behind the arch, framed by its broken haunches, on a shrine: a fragment of
+  the sanctuary hung from Heaven by two chains that meet behind and over it, as the lanes hang. The
+  shrine is 11.2 by 6.6 m, its top at y 21.4, over the camp's flag as seen from the front edge; the statue is 10 m
+  wide and 10.5 m high, z 201.3. A tower up from Hell would have pierced the wing's drooping
+  feathers (up to 11 m high there); the shrine's foot is at 13.7 m, over them.
+- **Out of reach**: the shrine starts at z 199.5, past the map's edge (`WING.edge`, 198, a wall 60 m high
+  no rope holds on).
+- **The statue's light**: the sun is overhead and its front was near black, so its emblem glows at
+  0.45 of its colours (`STATUE.glow`).
 
 ### Harness
 

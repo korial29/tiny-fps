@@ -7,7 +7,10 @@ import { COUNT, sculpture } from './index';
  * The map's own scenery may have this many vertices at most (docs/SERAPH.md "Visuals"): 400 000
  * (the user, 2026-12-01), plus 15 000 proposed for Hell's crust, stair and islets (2026-12-06),
  * plus 55 000 for the sanctuary's ruins round the camps (the user agreed to about 470 000 in all,
- * 2026-12-15).
+ * 2026-12-15). The camps' emblems (crest/) come on top of what this test counts, the sculpture
+ * alone. With them the scenery (perf/vertices.data.ts) is 469 890 for Krigare and Terran; a pair
+ * with Hyōkō goes over, 472 620 with Terran and 473 358 with Krigare, which the user accepted
+ * (2026-12-23).
  */
 const BUDGET = 470_000;
 

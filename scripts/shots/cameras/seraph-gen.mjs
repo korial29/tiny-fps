@@ -7,10 +7,20 @@
 // flatter a result; add a camera under a new name instead.
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 
+// Who holds each camp (client/seraph/crest/, 2026-12-23), the hand-made map's cameras of the same
+// names: the camp's front edge, and the lanes over the void toward red's camp.
+const crests = {
+  crest_ribs: free([40, 17.7, 177], [43, 19.5, 192]),
+  crest_halo: free([55, 17.7, 177], [48, 19.5, 192]),
+  crest_lane: free([48, 24, 150], [43, 20, 192], 60),
+  crest_ribs_blue: free([40, 17.7, 23], [43, 19.5, 8]),
+};
+
 export default {
   kind: 'map',
   page: { map: 'seraphfall', seed: 1 },
   cams: {
+    ...crests,
     // The whole map from beyond the tail, high, looking along the centre line: both camps and the lanes.
     wide: free([-45, 55, 100], [45, 4, 100], 80),
     // From high behind blue's camp, down the length of the map toward red's.

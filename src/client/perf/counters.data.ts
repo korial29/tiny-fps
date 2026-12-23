@@ -50,16 +50,17 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
     'landfall.heavy': { draws: 1234, verts: 3144988, programs: 62, bytes: 8832856, textures: 0 },
     'landfall.close': { draws: 1596, verts: 8803284, programs: 60, bytes: 17993280, textures: 0 },
     'landfall.hot': { draws: 1501, verts: 5998822, programs: 61, bytes: 8864976, textures: 0 },
-    'seraphfall.base': { draws: 1340, verts: 5516016, programs: 48, bytes: 11765760, textures: 0 },
-    'seraphfall.busy': { draws: 1180, verts: 4409313, programs: 48, bytes: 9479400, textures: 0 },
-    'seraphfall.heavy': { draws: 1168, verts: 4245078, programs: 48, bytes: 9043680, textures: 0 },
+    // seraphfall.*: the banner and statue at each camp (seraph/crest/; up to +96,384 verts and +12 draws, 2026-12-23).
+    'seraphfall.base': { draws: 1348, verts: 5612400, programs: 48, bytes: 11765760, textures: 0 },
+    'seraphfall.busy': { draws: 1184, verts: 4456029, programs: 48, bytes: 9479400, textures: 0 },
+    'seraphfall.heavy': { draws: 1168, verts: 4341462, programs: 48, bytes: 9043680, textures: 0 },
     'seraphfall.close': {
-      draws: 1676,
-      verts: 10476960,
+      draws: 1684,
+      verts: 10573344,
       programs: 48,
       bytes: 21264000,
       textures: 0,
     },
-    'seraphfall.hot': { draws: 1444, verts: 7769406, programs: 48, bytes: 8692080, textures: 0 },
+    'seraphfall.hot': { draws: 1456, verts: 7836774, programs: 48, bytes: 8692080, textures: 0 },
   },
 };

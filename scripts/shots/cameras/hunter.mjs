@@ -26,6 +26,9 @@ export default {
     bareq: { orbit: { ...HEAD, deg: 38 }, ...BARE },
     bareside: { orbit: { ...HEAD, deg: 90 }, ...BARE },
     bareback: { orbit: { ...HEAD, deg: 160 }, ...BARE },
+    // Down on the scalp, from behind on his left and over the brow.
+    baretop: { orbit: { ...HEAD, deg: 150, eye: 3.7 }, ...BARE },
+    barebrow: { orbit: { ...HEAD, deg: 20, eye: 3.4 }, ...BARE },
     barefront: { orbit: { away: 7, fov: 15.5, deg: 0, ...VIEW }, ...BARE },
     bareleft: { orbit: { away: 7, fov: 15.5, deg: 90, ...VIEW }, ...BARE },
     barethreeq: { orbit: { away: 4, fov: 30, deg: 55, eye: 1.3, at: 1.1 }, ...BARE },

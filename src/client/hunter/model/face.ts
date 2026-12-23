@@ -20,6 +20,7 @@ import {
   NOSE,
   RINGS,
   ROUND,
+  SEAT,
   SKIN,
   SKIN_LIGHT,
   SKIN_SHADE,
@@ -43,6 +44,12 @@ const ringAt = (k: number, t: number) => {
           t * (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i] + t * (3 * (b[i] - c[i]) + d[i] - a[i]))),
   );
 };
+/** A point of the sculpture where it sits on the neck, in the build space (SEAT). */
+export const seated = ([x, y, z]: Vec3): Vec3 => [
+  x * SEAT.size[0],
+  SEAT.at + (y - SEAT.chin) * SEAT.size[1],
+  z * SEAT.size[2],
+];
 /** The first ring of the face proper, over the jaw's underside: heights rise from there. */
 const CHIN = 2;
 /** The ring at the height `y`, on the face. */
@@ -71,6 +78,22 @@ const round = ([y, w, front, back]: number[], a: number): Vec3 => [
 /** The skull's point at the height `y`, `a` radians from the front. */
 export const skullAt = (y: number, a: number) => round(ringOf(y), a);
 
+/** The scalp's height over (x, z), in the sculpture, down to its widest ring. */
+export const topAt = (x: number, z: number) => {
+  let [lo, hi] = [1.85, RINGS[RINGS.length - 1][0]];
+  for (let n = 0; n < 14; n++) {
+    const y = (lo + hi) / 2;
+    const [, w, front, back] = ringOf(y);
+    const d = z < 0 ? front : back;
+    if ((Math.abs(x) / w) ** ROUND + (Math.abs(z) / d) ** ROUND < 1) {
+      lo = y;
+    } else {
+      hi = y;
+    }
+  }
+  return lo;
+};
+
 /** Where (x, y) lies on the eye's slant: along it (-1 inner corner, 1 outer) and across, in its half sizes. */
 export const eyeAt = (x: number, y: number) => {
   const [[ax, ay], [bx, by]] = [EYE.inner, EYE.outer];
@@ -85,7 +108,7 @@ const hollow = (x: number, y: number) => {
   return ease((1.25 - Math.hypot(u / HOLLOW.long, v / HOLLOW.high)) / 0.5);
 };
 /** (x, y) from the mouth's middle, in its half sizes: under 1 inside. */
-const lips = (x: number, y: number) => {
+export const lips = (x: number, y: number) => {
   const u = Math.abs(x) / MOUTH.wide;
   return Math.hypot(u, (y - MOUTH.y + MOUTH.droop * u * u) / MOUTH.high);
 };
@@ -110,33 +133,48 @@ const sculpt = ([px, y, pz]: Vec3, ahead: number, whole = false): Vec3 => {
     under;
   if (!whole) {
     out -= HOLLOW.deep * hollow(x, y);
-    out -= MOUTH.deep * ease((1.02 - lips(x, y)) / 0.4);
+    out -= MOUTH.deep * ease((1.02 - lips(x, y)) / 0.3);
     // The lips curl back off the teeth: a lifted rim round the opening.
     out += 0.005 * bell(lips(x, y) - 1.25, 0.22);
   }
   const k = ease(ahead * 2.2);
   return [px + Math.sign(px) * side * 0.8 * k, y, pz - out * k];
 };
-/** The face's surface at (x, y) ahead, its mouth and sockets filled: where the eyes, brow and teeth sit. */
-export const faceAt = (x: number, y: number, out = 0): Vec3 => {
+/** The hide at the height `y`, `a` radians from the front, `out` off it, its mouth and sockets filled. */
+const hideAt = (a: number, y: number, out = 0): Vec3 => {
   const ring = ringOf(y);
-  const a = Math.asin(Math.min(1, Math.abs(x) / ring[1]) ** (ROUND / 2)) * Math.sign(x);
   const p = sculpt(round(ring, a), Math.cos(a), true);
   const n = unit([p[0] / ring[1] ** 2, 0, p[2] / ring[2] ** 2]);
   return [p[0] + out * n[0], y, p[2] + out * n[2]];
 };
+/** The face's surface at (x, y) ahead, its mouth and sockets filled: where the eyes, brow and teeth sit. */
+export const faceAt = (x: number, y: number, out = 0): Vec3 =>
+  hideAt(Math.asin(Math.min(1, Math.abs(x) / ringOf(y)[1]) ** (ROUND / 2)) * Math.sign(x), y, out);
 
-/** How near (x, y) is to one of the stripes: 1 on it, tapering to both ends. */
-const striped = (x: number, y: number) => {
-  let s = 0;
-  for (const [ax, ay, bx, by, w] of STRIPES) {
-    const [dx, dy] = [bx - ax, by - ay];
-    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
-    const d = Math.hypot(x - ax - t * dx, y - ay - t * dy);
-    s = Math.max(s, ease((w * (1.35 - 0.7 * t) - d) / (0.7 * w) + 0.5));
+/** The stripes into `out`: leaves a hair over the hide, sharp edged where its own vertices would blur them. */
+export function stripes(out: number[], lod: 0 | 1) {
+  const n = lod ? 10 : 4;
+  for (const [a0, y0, a1, y1, w] of STRIPES) {
+    for (const s of [1, -1]) {
+      const at = Array.from({ length: n + 1 }, (_, i) =>
+        [-1, 0, 1].map(v => {
+          const t = i / n;
+          const wide = w * v * (1 - t) ** 0.7 * (0.55 + 0.45 * ease(t * 5));
+          // Across the leaf: up on the cheeks, aside on the brow, whose stripes stand.
+          const up = Math.abs(a1 - a0) > 0.3 || !a0;
+          const a = a0 + (a1 - a0) * t + (up ? 0 : wide / 0.13);
+          return hideAt(
+            s * a,
+            y0 + (y1 - y0) * t + (up ? wide + 0.004 * Math.sin(3 * t) : 0),
+            0.0014,
+          );
+        }),
+      );
+      grid(out, n, 2, (i, j) => [at[i][j], unit([at[i][j][0], 0, at[i][j][2]]), STRIPE]);
+    }
   }
-  return s;
-};
+}
+
 /** The hide's colour at `p`, `ahead` the cosine of its turn from the front. */
 const paint = ([px, y, z]: Vec3, ahead: number): Vec3 => {
   const x = Math.abs(px);
@@ -147,12 +185,13 @@ const paint = ([px, y, z]: Vec3, ahead: number): Vec3 => {
     0.7 * bell(x, 0.012) * bell(y - 1.79, 0.025) + 0.5 * bell(x, 0.04) * bell(y - 1.61, 0.016),
   );
   c = mix(c, SKIN_SHADE, 0.7 * bell(x - 0.094, 0.028) * bell(y - 1.7, 0.03));
+  // Warmer toward the jaw and behind the cheeks, into the body's hide (the user, 2026-12-23).
+  c = mix(c, HIDE, 0.5 * ease((1.67 - y) / 0.09) + 0.15 * ease((0.6 - ahead) / 0.5));
   // The jaw's underside, and the scalp behind the temples up to the crown.
   c = mix(c, SKIN_SHADE, 0.85 * ease((1.604 - y) / 0.02));
-  c = mix(c, STRIPE, ease((0.35 - ahead) / 0.5) * 0.8);
+  c = mix(c, STRIPE, ease((0.05 - ahead) / 0.35) * 0.85);
   c = mix(c, STRIPE, ease((y - 1.905) / 0.012));
   if (ahead > 0) {
-    c = mix(c, STRIPE, 0.92 * striped(x, y));
     c = mix(c, SOCKET, ease(hollow(x, y) * 1.8));
     const q = lips(x, y);
     c = mix(c, SKIN_SHADE, 0.8 * ease((1.5 - q) / 0.3));
@@ -221,6 +260,10 @@ export function neck(out: number[], lod: 0 | 1) {
   grid(out, NECK.length - 1, sides, (i, j) => {
     const p = at[i][j];
     const band = Math.sin(p[1] * 190 + Math.abs(p[0]) * 40) > 0.55 ? 0.45 : 0;
-    return [p, normals[i][j], mix(mix(HIDE, SKIN_SHADE, ease((p[1] - 1.5) / 0.05)), STRIPE, band)];
+    return [
+      p,
+      normals[i][j],
+      mix(mix(HIDE, SKIN_SHADE, 0.45 * ease((p[1] - 1.52) / 0.1)), STRIPE, band),
+    ];
   });
 }

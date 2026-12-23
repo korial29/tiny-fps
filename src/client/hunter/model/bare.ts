@@ -1,8 +1,9 @@
 // The Hunter's bare head (the user, 2026-12-23: the conquest's Krigare shown without his helmet,
 // after his face on the HUD: blue eyes, fangs), in the parts hunterRig() swaps for the helmet's:
-// the hide and neck (face.ts), the crown (crown.ts), the brow, the glowing eyes and the teeth. Built
+// the hide and neck (face.ts), the crown (crown.ts), the dreadlocks (locks.ts), the brow, the glowing eyes and the teeth. Built
 // on the first picture that asks for it, never in a match.
-import { STRIDE, mix } from '../../mesh';
+import { STRIDE, mix, unit } from '../../mesh';
+import type { Vec3 } from '../../mesh';
 import { ease } from '../../shape/ease';
 import { grid } from '../../shape/grid';
 import { tube } from '../../shape/sweep';
@@ -16,13 +17,16 @@ import {
   HORN,
   HORN_LIGHT,
   ROOT,
+  SEAT,
   SLIT,
   SOCKET,
   TEETH,
 } from '../data/face';
 import { crown } from './crown';
-import { faceAt, neck, skull } from './face';
+import { faceAt, neck, seated, skull, stripes } from './face';
 import { HEAD_RISE } from './fit';
+import { locks } from './locks';
+import type { Model } from './types';
 
 /** The glow's layer: its colour as it is, whatever the light. */
 const GLOW = -2;
@@ -90,19 +94,15 @@ function slits(out: number[], lod: 0 | 1) {
   }
 }
 
-/** The fangs and teeth: pointed cones, curved in at the tip, darker at the root. */
+/** The fangs and teeth: pointed cones, darker at the root. */
 function teeth(out: number[], lod: 0 | 1) {
   const steps = lod ? 6 : 3;
-  for (const [x, root, tip, wide, inset, over] of TEETH) {
+  for (const [x, root, tip, wide, inset, end] of TEETH) {
     for (const s of [-1, 1]) {
       const path = Array.from({ length: steps + 1 }, (_, i) => {
         const t = i / steps;
         const y = root + (tip - root) * t;
-        return faceAt(
-          s * x * (1 - 0.06 * t),
-          y,
-          -inset + (over + inset) * Math.sin(t * Math.PI * 0.6),
-        );
+        return faceAt(s * x * (1 - 0.06 * t), y, -inset + (inset - end) * t);
       });
       tube(
         out,
@@ -112,7 +112,7 @@ function teeth(out: number[], lod: 0 | 1) {
           return [r, r];
         },
         lod ? 8 : 5,
-        (_, i) => mix(ROOT, BONE, ease(((i / steps) * 1.0) / 0.35)),
+        (_, i) => mix(ROOT, BONE, ease(i / steps / 0.35)),
         [0, 0, 1],
       );
     }
@@ -130,15 +130,33 @@ export const bareHead = (lod: 0 | 1 | 2): Record<string, number[]> => {
   const make = (...builds: ((out: number[], lod: 0 | 1) => void)[]) => {
     const out: number[] = [];
     builds.forEach(b => b(out, at));
-    for (let i = 1; i < out.length; i += STRIDE) {
-      out[i] += HEAD_RISE;
-    }
     return out;
   };
-  return (heads[at] = {
-    'Bare skull': make(neck, skull),
-    'Bare crown': make(crown, brow),
-    'Bare eyes': make(eyes),
-    'Bare fangs': make(teeth, slits),
-  });
+  /** The same at the head's own size, on the neck (SEAT): the places, and the normals the other way. */
+  const seat = (v: number[]) => {
+    for (let i = 0; i < v.length; i += STRIDE) {
+      const p = seated([v[i], v[i + 1], v[i + 2]]);
+      const n = unit(SEAT.size.map((k, c) => v[i + 3 + c] / k) as Vec3);
+      for (let c = 0; c < 3; c++) {
+        [v[i + c], v[i + 3 + c]] = [p[c], n[c]];
+      }
+    }
+    return v;
+  };
+  const m: Model = { lod: at, parts: {}, out: [] };
+  locks(m);
+  const head: Record<string, number[]> = {
+    ...m.parts,
+    'Bare neck': make(neck),
+    'Bare skull': seat(make(skull, stripes, slits)),
+    'Bare crown': seat(make(crown, brow)),
+    'Bare eyes': seat(make(eyes)),
+    'Bare fangs': seat(make(teeth)),
+  };
+  for (const v of Object.values(head)) {
+    for (let i = 1; i < v.length; i += STRIDE) {
+      v[i] += HEAD_RISE;
+    }
+  }
+  return (heads[at] = head);
 };

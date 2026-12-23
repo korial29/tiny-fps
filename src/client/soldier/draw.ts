@@ -200,8 +200,8 @@ export const soldier = (
   // climb, focus aiming, a grin; the eyes on his aim from where the head points.
   // The head on the runner he looks at, as far as it turns; the eyes on him, or on the aim.
   const [hx, hy, hz] = s.pos[J.HEAD];
-  const to =
-    r.watch && turn(inv(s.rot[J.HEAD]), [r.watch[0] - hx, r.watch[1] - hy, r.watch[2] - hz]);
+  const seen = r.viewer ?? r.watch;
+  const to = seen && turn(inv(s.rot[J.HEAD]), [seen[0] - hx, seen[1] - hy, seen[2] - hz]);
   const want = to
     ? [Math.atan2(to[0], -to[2]), Math.atan2(to[1], Math.hypot(to[0], to[2]))].map((a, i) =>
         Math.min(Math.max(a, -WATCH.turn[i]), WATCH.turn[i]),
@@ -217,7 +217,7 @@ export const soldier = (
   }
   const look = turn(
     inv(s.rot[J.HEAD]),
-    r.watch ? [r.watch[0] - hx, r.watch[1] - hy, r.watch[2] - hz] : basis(p.yaw, p.pitch)[2],
+    seen ? [seen[0] - hx, seen[1] - hy, seen[2] - hz] : basis(p.yaw, p.pitch)[2],
   );
   r.face.update(r.dt, {
     down: p.down > 0,

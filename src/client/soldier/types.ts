@@ -129,6 +129,8 @@ export interface Runner {
   seat?: Seat;
   /** The head of the runner he looks at (watched()), and how far his own is turned to it, eased: to his right and up, radians. */
   watch?: Vec3;
+  /** In the picture of a bare-headed Hunter (Look.bare), where it is seen from: he looks there, whoever is by. */
+  viewer?: Vec3;
   /** The id of the runner he looks at, kept while he can be followed. */
   watching?: number;
   gaze?: number[];

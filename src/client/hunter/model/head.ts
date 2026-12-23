@@ -15,6 +15,68 @@ export function maskLining(m: Model) {
   }
 }
 
+/** Where the knots of lock `j` of DREADS are on his side `s`: a cubic Bezier from its root under the rim. */
+export const knotsOf = (s: number, j: number): Vec3[] => {
+  const [degrees, length, reach, , chest] = DREADS[j];
+  const a = (degrees * Math.PI) / 180,
+    dx = s * Math.cos(a),
+    dz = Math.sin(a);
+  const root: Vec3 = [0.13 * HELM_WIDTH * dx, 1.795, 0.035 + 0.165 * dz];
+  // The left ones stay inside the shoulder cannon's post.
+  const out = s < 0 && degrees < 40 ? Math.min(reach, 0.045) : reach;
+  const sway = j % 2 ? 0.02 : -0.015;
+  // Out from under the rim, over, then straight down.
+  return chest
+    ? [
+        root,
+        [root[0] + out * dx, root[1] + 0.012, root[2] + out * dz - 0.03],
+        [s * (chest + 0.03), root[1] - 0.14, -0.2],
+        [s * chest, root[1] - length, -0.29],
+      ]
+    : [
+        root,
+        [root[0] + out * dx, root[1] + 0.012, root[2] + out * dz],
+        [root[0] + 1.25 * out * dx, root[1] - 0.35 * length, root[2] + 1.25 * out * dz],
+        [root[0] + 1.35 * out * dx, root[1] - length, root[2] + 1.35 * out * dz + sway],
+      ];
+};
+/** The point `t` of the way along the cubic Bezier `knots`. */
+export const bezier =
+  (knots: Vec3[]) =>
+  (t: number): Vec3 =>
+    knots[0].map(
+      (_, k) =>
+        (1 - t) ** 3 * knots[0][k] +
+        3 * (1 - t) ** 2 * t * knots[1][k] +
+        3 * (1 - t) * t ** 2 * knots[2][k] +
+        t ** 3 * knots[3][k],
+    ) as Vec3;
+/** One dreadlock along `at` (0 its root to 1), `length` long, with bronze rings at `bands`; the odd ones greyer. */
+export const lock = (
+  m: Model,
+  at: (t: number) => Vec3,
+  length: number,
+  bands: number[],
+  j: number,
+  steps: number,
+  sides: number,
+) => {
+  const thick = (t: number) => 0.022 - 0.008 * t - 0.009 * Math.max(0, (t - 0.85) / 0.15);
+  const ts = Array.from({ length: steps + 1 }, (_, i) => (i / steps) ** 0.8);
+  sweep(m, ts.map(at), ts.map(thick), sides, j % 2 ? graphite : leather);
+  for (const t of bands) {
+    const w = 0.012 / length;
+    sweep(
+      m,
+      [t - 2 * w, t - w, t + w, t + 2 * w].map(at),
+      [0, 0.005, 0.005, 0].map(r => thick(t) + r - (r ? 0 : 0.002)),
+      sides,
+      bronze,
+      SHINE,
+    );
+  }
+};
+
 export function dreads(m: Model) {
   const { lod } = m;
   // The dreadlocks (DREADS): separate locks, each falling on its own, with bronze rings.
@@ -22,51 +84,9 @@ export function dreads(m: Model) {
     part(m, 'Dreads' + s);
     const steps = lod === 2 ? 7 : 4,
       sides = lod === 2 ? 8 : 5;
-    DREADS.forEach(([degrees, length, reach, bands, chest], j) => {
-      const a = (degrees * Math.PI) / 180,
-        dx = s * Math.cos(a),
-        dz = Math.sin(a);
-      const root: Vec3 = [0.13 * HELM_WIDTH * dx, 1.795, 0.035 + 0.165 * dz];
-      // The left ones stay inside the shoulder cannon's post.
-      const out = s < 0 && degrees < 40 ? Math.min(reach, 0.045) : reach;
-      const sway = j % 2 ? 0.02 : -0.015;
-      // Out from under the rim, over, then straight down: a cubic Bezier.
-      const knots: Vec3[] = chest
-        ? [
-            root,
-            [root[0] + out * dx, root[1] + 0.012, root[2] + out * dz - 0.03],
-            [s * (chest + 0.03), root[1] - 0.14, -0.2],
-            [s * chest, root[1] - length, -0.29],
-          ]
-        : [
-            root,
-            [root[0] + out * dx, root[1] + 0.012, root[2] + out * dz],
-            [root[0] + 1.25 * out * dx, root[1] - 0.35 * length, root[2] + 1.25 * out * dz],
-            [root[0] + 1.35 * out * dx, root[1] - length, root[2] + 1.35 * out * dz + sway],
-          ];
-      const at = (t: number): Vec3 =>
-        knots[0].map(
-          (_, k) =>
-            (1 - t) ** 3 * knots[0][k] +
-            3 * (1 - t) ** 2 * t * knots[1][k] +
-            3 * (1 - t) * t ** 2 * knots[2][k] +
-            t ** 3 * knots[3][k],
-        ) as Vec3;
-      const thick = (t: number) => 0.022 - 0.008 * t - 0.009 * Math.max(0, (t - 0.85) / 0.15);
-      const ts = Array.from({ length: steps + 1 }, (_, i) => (i / steps) ** 0.8);
-      sweep(m, ts.map(at), ts.map(thick), sides, j % 2 ? graphite : leather);
-      for (const t of bands) {
-        const w = 0.012 / length;
-        sweep(
-          m,
-          [t - 2 * w, t - w, t + w, t + 2 * w].map(at),
-          [0, 0.005, 0.005, 0].map(r => thick(t) + r - (r ? 0 : 0.002)),
-          sides,
-          bronze,
-          SHINE,
-        );
-      }
-    });
+    DREADS.forEach(([, length, , bands], j) =>
+      lock(m, bezier(knotsOf(s, j)), length, bands, j, steps, sides),
+    );
   }
 }
 

@@ -107,6 +107,11 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
       shot.y + shot.eye,
       model.z - Math.cos(a) * d - Math.sin(a) * shot.side,
     ];
+    if (look?.bare) {
+      // His face to the viewer (the user, 2026-12-23), already turned on the first picture.
+      r.viewer = eye;
+      r.dt = again ? r.dt : 0.6;
+    }
     const lens = { fov: shot.fov - FOV_DEG, roll: 0, lines: 0 } as Effects;
     // A picture, not the view: never through the xeno's eyes.
     const shoot = () => {

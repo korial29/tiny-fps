@@ -306,12 +306,13 @@ export const GILT =
   /^(Rib guard|Shoulder plates|Shin plates|Shin seams|Patella|Blade cuff|Left bracer|Cranial shell|Visor grille|Mandible shell|Swept temple rail|Temple optics|Rangefinder)/;
 /** The rigs without the helmet come after all the others in `rigs`: 6 a set of pieces, 16 sets. */
 const BARE_RIGS = 6 * 17;
-/** His parts at `lod` with his bare head (model/face.ts) for the helmet and its lining; the dreadlocks stay. */
+/**
+ * His parts at `lod` with his bare head (model/bare.ts) for the helmet, its lining and the
+ * dreadlocks, which it roots in his skull.
+ */
 export const unmasked = (lod: 0 | 1 | 2, talon = false): Record<string, number[]> => ({
   ...Object.fromEntries(
-    Object.entries(kit.hunter.hunter(lod, talon)).filter(
-      ([name]) => !HEAD_PARTS.test(name) || name.startsWith('Dreads'),
-    ),
+    Object.entries(kit.hunter.hunter(lod, talon)).filter(([name]) => !HEAD_PARTS.test(name)),
   ),
   ...kit.hunter.bareHead(lod),
 });

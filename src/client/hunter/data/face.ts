@@ -209,7 +209,9 @@ export const JAW_GREY = [1.638, 0.03];
  */
 export const BUST = { from: 1.78, flat: 0.3, near: 0.17, fade: 0.08, stump: 1.86 };
 /**
- * The thin leather collar the net hangs from, at the collarbones: half its opening across and ahead,
- * its width as a share of it, how far it stands off the skin.
+ * The net's hem at the collarbones (the user, 2026-12-23: discreet, no black collar): half its opening
+ * across and ahead, its width as a share of it (3.5 mm, a cord's), how far it lies off the skin, and
+ * its colour, between the cords' and the hide's.
  */
-export const COLLAR = { wide: 0.2, deep: 0.145, band: 0.1, off: 0.0055 };
+export const COLLAR = { wide: 0.2, deep: 0.145, band: 0.02, off: 0.0012 };
+export const HEM: Vec3 = [0.2, 0.17, 0.12];

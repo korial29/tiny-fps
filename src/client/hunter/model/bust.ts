@@ -1,13 +1,13 @@
 // The Hunter's bust under his bare head (the user, 2026-12-23: a neck in keeping with the body): the
 // body's own skin and spots, its wide stump gone inside the neck (neck.ts), its net carried on over
-// the shoulders where the match's yoke covers them, up to a thin leather collar.
+// the shoulders where the match's yoke covers them, up to a thin hem.
 import { STRIDE, WEAVE, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { ease } from '../../shape/ease';
 import { grid } from '../../shape/grid';
 import { gridNormals } from '../../shape/normal';
 import { stature, strap } from '../constants';
-import { BUST, COLLAR } from '../data/face';
+import { BUST, COLLAR, HEM } from '../data/face';
 import { net, yokeLift, yokeLine } from './net';
 import { part, sweep } from './surface';
 import type { Model } from './types';
@@ -81,21 +81,20 @@ export function bust(
   ).filter(i => shoulders[i + 1] > BUST.from - 0.1);
   const m: Model = { lod, parts: {}, out: [] };
   const top = topOver([shoulders]);
-  // The collar: a rounded band on the skin, on the chest's bones as the yoke was.
+  // The net's hem: a cord's width flat on the skin, on the chest's bones as the yoke was.
   part(m, 'Yoke');
-  const [sides, rows] = [56, 4];
+  const [sides, rows] = [56, 1];
   const at = Array.from({ length: rows + 1 }, (_, i) =>
     Array.from({ length: sides + 1 }, (_, j): Vec3 => {
       const a = (j / sides) * 2 * Math.PI;
       const q = 1 + (COLLAR.band * i) / rows;
       const [x, z] = [COLLAR.wide * q * Math.sin(a), -COLLAR.deep * q * Math.cos(a)];
-      const off = COLLAR.off * Math.sin((Math.PI * i) / rows) - 0.001;
-      return [x, top(x, z) + off, z];
+      return [x, top(x, z) + COLLAR.off, z];
     }),
   );
   const up = gridNormals(at).map(row => row.map(n => (n[1] < 0 ? (n.map(v => -v) as Vec3) : n)));
   up.forEach(n => (n[sides] = n[0]));
-  grid(m.out, rows, sides, (i, j) => [at[i][j], up[i][j], strap], WEAVE);
+  grid(m.out, rows, sides, (i, j) => [at[i][j], up[i][j], HEM], WEAVE);
   // Its net, the chest's cords carried on over the shoulders; the arms' cords crowd at the top, under
   // the yoke, and stop at its edge.
   m.parts['Arm net'] = [];

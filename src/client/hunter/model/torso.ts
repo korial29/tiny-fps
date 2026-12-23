@@ -1,6 +1,7 @@
 import { SHINE, STRIDE, TWILL, WEAVE, mix, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { STRIP, graphite, leather, strap } from '../constants';
+import { GUARD_STEP } from '../data/marine';
 import { bell } from '../marine';
 import { FLARE, OVER_THIGH, alloy, rim } from './constants';
 import type { Model } from './types';
@@ -154,7 +155,7 @@ export function shoulderPlates(m: Model, chestFaces: number[]) {
               const bevel = base + (rise * (v.edge - lo)) / (hi - lo);
               const lift =
                 course > 3
-                  ? (bevel + 0.004 * (7 - course)) * (0.12 + 0.88 * v.tuck)
+                  ? (bevel + GUARD_STEP * (7 - course)) * (0.12 + 0.88 * v.tuck)
                   : course > 0
                     ? 0.002 + 0.55 * bevel + 0.0015 * (3 - course)
                     : bevel - course * 0.007;

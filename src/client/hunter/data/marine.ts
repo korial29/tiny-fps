@@ -73,3 +73,12 @@ export const ARM_RIGHT = 1.015;
 export const ARM_FREE = [0.02, 0.27];
 /** Heights on the marine's skin where the arm gets a ring more: his are too far apart for its muscles. */
 export const ARM_RINGS = [1.335, 1.287, 1.25, 1.092];
+
+/**
+ * The pectorals (the user, 2026-12-23: less prominent; 0.074 out, their middle at 0.129, 1.371 before):
+ * how far they stand out of the ribs, their middle across and up (higher to the outside) and their
+ * half sizes, the runner's metres; `under`, the same on the skin round them.
+ */
+export const PEC = { out: 0.05, x: 0.15, wide: 0.155, y: 1.378, high: 0.135, under: 0.044 };
+/** How far each plate of the side armour stands over the next one down. */
+export const GUARD_STEP = 0.002;

@@ -22,6 +22,7 @@ import {
   FOREARM_H,
   FOREARM_Y,
   LEFT_OPEN,
+  PEC,
   SHOULDER_LINE,
 } from './data/marine';
 import { hideAt } from './model/hide';
@@ -173,7 +174,8 @@ export function marineBuild(
     depth += z * 0.1 * deltoid;
     const front = clamp(-z / 0.074);
     // Broad paired pecs narrowing into the sternum, then three shorter abdominal pairs.
-    const pec = 0.067 * bell(((ax - 0.09) / 0.086) ** 2) * bell((y - 1.371 - 0.12 * ax) / 0.096);
+    const pec =
+      PEC.under * bell(((ax - 0.09) / 0.086) ** 2) * bell((y - PEC.y - 0.12 * ax) / 0.096);
     // The oblique slips fan up from the central abdominal tendon.
     let abs = 0;
     for (const height of ABS) {
@@ -214,7 +216,8 @@ export function marineBuild(
   const pecSurface = (x: number, y: number) => {
     const ax = Math.sqrt(x * x + 0.0004);
     const ribs = (0.172 - 0.2 * CHEST_THIN) * Math.sqrt(Math.max(0.02, 1 - (x / 0.365) ** 2));
-    const belly = 0.074 * bell((ax - 0.129) / 0.135) * bell((y - 1.371 - 0.12 * ax) / 0.1);
+    const belly =
+      PEC.out * bell((ax - PEC.x) / PEC.wide) * bell((y - PEC.y - 0.12 * ax) / PEC.high);
     const sternum = 0.004 * bell(x / 0.04) * bell((y - 1.4) / 0.097);
     return -ribs - belly + sternum + 0.023 * ((y - 1.398) / 0.143) ** 2;
   };

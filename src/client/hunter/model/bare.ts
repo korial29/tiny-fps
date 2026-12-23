@@ -1,6 +1,6 @@
 // The Hunter's bare head (the user, 2026-12-23: the conquest's Krigare shown without his helmet,
 // after his face on the HUD: blue eyes, fangs), in the parts hunterRig() swaps for the helmet's:
-// the hide and neck (face.ts), the crown (crown.ts), the dreadlocks (locks.ts), the brow, the glowing eyes and the teeth. Built
+// the hide (face.ts), the neck (neck.ts), the crown (crown.ts), the dreadlocks (locks.ts), the brow, the glowing eyes and the teeth. Built
 // on the first picture that asks for it, never in a match.
 import { STRIDE, mix, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
@@ -23,9 +23,10 @@ import {
   TEETH,
 } from '../data/face';
 import { crown } from './crown';
-import { faceAt, neck, seated, skull, stripes } from './face';
+import { faceAt, seated, skull, stripes } from './face';
 import { HEAD_RISE } from './fit';
 import { locks } from './locks';
+import { neck } from './neck';
 import type { Model } from './types';
 
 /** The glow's layer: its colour as it is, whatever the light. */
@@ -148,7 +149,7 @@ export const bareHead = (lod: 0 | 1 | 2): Record<string, number[]> => {
   const head: Record<string, number[]> = {
     ...m.parts,
     'Bare neck': make(neck),
-    'Bare skull': seat(make(skull, stripes, slits)),
+    'Bare skull': seat(make(skull, (o, l) => stripes(o, l), slits)),
     'Bare crown': seat(make(crown, brow)),
     'Bare eyes': seat(make(eyes)),
     'Bare fangs': seat(make(teeth)),

@@ -30,12 +30,16 @@ it('puts the bare head in place of every part of the helmet, its own dreadlocks 
 it('draws the bare head at every rank in the picture and never in the match', () => {
   const dreads = hunter(1)['Dreads1'].length + hunter(1)['Dreads-1'].length;
   const bare = Object.values(bareHead(1)).reduce((n, v) => n + v.length, 0);
+  const neck = bareHead(1)['Bare neck'].length;
   const match = hunterPieces(1);
   const keys = new Set(match.pieces.map(p => hunterKey(1, p)));
   for (let rank = 1; rank <= RANK_MAX; rank++) {
     const cover = rankedOf(rank)!.cover;
     const rig = hunterPieces(1, false, cover, true);
-    expect(floats(rig)).toBe(bare);
+    expect(floats(rig)).toBe(bare - neck);
+    // The neck twists between the chest and the head, whole.
+    const bands = rig.bands.filter(b => b.b === JOINT.HEAD || b.b === JOINT.NECK);
+    expect(bands.reduce((n, b) => n + b.vertices.length, 0)).toBe(neck);
     // The meshes are kept apart from the match's.
     expect(rig.pieces.filter(p => keys.has(hunterKey(1, p, cover, true)))).toEqual([]);
   }
@@ -70,6 +74,8 @@ const meets = (o: P, d: P, t: P[]) => {
   return near;
 };
 
+// The helmet is seated low, its chin on the chest: bare, the head is held SEAT.lift higher so his neck
+// shows. Its size is what must fit the shell, so the lift is taken off here.
 it('fits under the helmet, the dreadlocks apart (the user, 2026-12-23)', () => {
   const shell = ['Cranial shell', 'Visor grille', 'Mandible shell'].flatMap(n =>
     points(hunter(1)[n]),
@@ -80,9 +86,9 @@ it('fits under the helmet, the dreadlocks apart (the user, 2026-12-23)', () => {
   let [least, met] = [Infinity, 0];
   for (const [name, v] of Object.entries(bareHead(1))) {
     expect(v.every(Number.isFinite)).toBe(true);
-    for (const p of name.startsWith('Dreads') ? [] : points(v)) {
+    for (const p of /^Dreads|neck/.test(name) ? [] : points(v)) {
       const key = p.map(x => x.toFixed(3)).join();
-      // Under the chin is the neck, open below.
+      p[1] -= SEAT.lift;
       if (p[1] > chin && !seen.has(key)) {
         seen.add(key);
         const to = less(p, middle);
@@ -102,9 +108,27 @@ it('keeps the fangs behind the lips, the upper canines the longest', () => {
     expect(lips(x, tip)).toBeLessThan(0.9);
   }
   for (const [x, y, z] of points(bareHead(1)['Bare fangs'])) {
-    const [dx, dy] = [x / SEAT.size[0], SEAT.chin + (y - HEAD_RISE - SEAT.at) / SEAT.size[1]];
+    const [dx, dy] = [
+      x / SEAT.size[0],
+      SEAT.chin + (y - HEAD_RISE - SEAT.lift - SEAT.at) / SEAT.size[1],
+    ];
     expect(z / SEAT.size[2]).toBeGreaterThan(faceAt(dx, dy)[2] + 0.001);
   }
   const long = TEETH.map(([, root, tip]) => Math.abs(root - tip));
   expect(long[0]).toBeGreaterThan(1.6 * Math.max(...long.slice(1)));
+});
+
+it('shows his neck between the jaw and the collar (the user, 2026-12-23)', () => {
+  const parts = unmasked(1);
+  const ahead = (name: string) =>
+    points(parts[name]).filter(p => Math.abs(p[0]) < 0.03 && p[2] < 0);
+  const jaw = Math.min(...ahead('Bare skull').map(p => p[1]));
+  const collar = Math.max(...ahead('Yoke').map(p => p[1]));
+  expect(jaw - collar).toBeGreaterThan(0.08);
+  // As wide as his jaw at least, and in the shoulders' skin at its foot.
+  const neck = points(parts['Bare neck']);
+  const wide = neck.filter(p => p[1] < jaw && p[1] > jaw - 0.02).map(p => p[0]);
+  expect(Math.max(...wide)).toBeGreaterThan(0.1);
+  const skin = points(parts['Marine anatomy']).filter(p => Math.hypot(p[0], p[2]) < 0.2);
+  expect(Math.min(...neck.map(p => p[1]))).toBeLessThan(Math.max(...skin.map(p => p[1])) - 0.07);
 });

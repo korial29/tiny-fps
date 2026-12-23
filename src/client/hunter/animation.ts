@@ -308,14 +308,21 @@ export const GILT =
 const BARE_RIGS = 6 * 17;
 /**
  * His parts at `lod` with his bare head (model/bare.ts) for the helmet, its lining and the
- * dreadlocks, which it roots in his skull.
+ * dreadlocks, which it roots in his skull, and the yoke cut down under his neck.
  */
-export const unmasked = (lod: 0 | 1 | 2, talon = false): Record<string, number[]> => ({
-  ...Object.fromEntries(
-    Object.entries(kit.hunter.hunter(lod, talon)).filter(([name]) => !HEAD_PARTS.test(name)),
-  ),
-  ...kit.hunter.bareHead(lod),
-});
+export const unmasked = (lod: 0 | 1 | 2, talon = false): Record<string, number[]> => {
+  const parts = kit.hunter.hunter(lod, talon);
+  return {
+    ...Object.fromEntries(Object.entries(parts).filter(([name]) => !HEAD_PARTS.test(name))),
+    Yoke: kit.hunter.lowCollar(parts['Yoke']),
+    ...kit.hunter.bareHead(lod),
+  };
+};
+/** The bare neck's two bands (HunterBand), so it twists from the chest to the head without a seam. */
+const NECK_BONES = [
+  [J.CHEST, J.NECK],
+  [J.NECK, J.HEAD],
+];
 /** The rigs by level of detail, his zombie's three levels on. */
 export const rigs: Partial<Record<number, HunterRig>> = {};
 
@@ -339,6 +346,7 @@ export const hunterRig = (
     return rigs[at]!;
   }
   const pieces = new Map<number, HunterPiece>();
+  const nape = NECK_BONES.map(() => ({ vertices: [] as number[], w: [] as number[] }));
   // Two bands a bend, the suit's and the armour's (GILT): the same triangles, gilt apart.
   const bands = [...BENDS, ...BENDS].map(() => ({
     vertices: [] as number[],
@@ -358,6 +366,16 @@ export const hunterRig = (
     // Far, the strips are one with the belt, rigid on the pelvis.
     const strip =
       lod > 0 && name.startsWith(STRIP) ? hingeOf(+name.slice(STRIP.length), v) : undefined;
+    if (name === 'Bare neck') {
+      for (let i = 0; i < v.length; i += 3 * STRIDE) {
+        // The lower band up to the row where the upper starts (NECK_TURN).
+        const ys = [1, 1 + STRIDE, 1 + 2 * STRIDE].map(k => v[i + k]);
+        const k = +(kit.hunter.neckShare((ys[0] + ys[1] + ys[2]) / 3, 0) === 1);
+        nape[k].vertices.push(...v.slice(i, i + 3 * STRIDE));
+        nape[k].w.push(...ys.map(y => kit.hunter.neckShare(y, k)));
+      }
+      continue;
+    }
     for (let i = 0; i < v.length; i += 3 * STRIDE) {
       const corners = [0, 1, 2].map(
         k => [v[i + k * STRIDE], v[i + k * STRIDE + 1], v[i + k * STRIDE + 2]] as Vec3,
@@ -485,6 +503,15 @@ export const hunterRig = (
         painted: band.painted,
         ...(k >= BENDS.length && { gilt: true }),
       }))
+      .concat(
+        nape.map((band, k) => ({
+          a: NECK_BONES[k][0],
+          b: NECK_BONES[k][1],
+          vertices: Float32Array.from(band.vertices),
+          w: Float32Array.from(band.w),
+          painted: undefined,
+        })),
+      )
       .filter(band => band.w.length > 0),
   });
 };

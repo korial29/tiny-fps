@@ -7,9 +7,11 @@ import type { Vec3 } from '../../mesh';
 /**
  * How the sculpted head sits under the helmet (the user, 2026-12-23: too big, it must fit inside):
  * its size against the sculpture's across, up and ahead, and the height its chin (`chin` there)
- * comes to in the build space. The eyes come behind the visor's two slots.
+ * comes to in the build space, where the helmet closes on it, the eyes behind the visor's two slots.
+ * The helmet sits low, its chin on the chest: bare, the head is held `lift` higher, on a neck that
+ * shows (the user, 2026-12-23: no neck).
  */
-export const SEAT = { size: [0.78, 0.74, 0.78] as Vec3, chin: 1.586, at: 1.579 };
+export const SEAT = { size: [0.78, 0.74, 0.78] as Vec3, chin: 1.586, at: 1.579, lift: 0.05 };
 
 /** Its colours: the hide, its shade, its light and its stripes; the plates and spikes, their lit edge. */
 export const SKIN: Vec3 = [0.47, 0.495, 0.535];
@@ -94,20 +96,20 @@ export const BUMPS: [number, number, number, number, number][] = [
 ];
 
 /** The mouth: its middle's height, half width and half height, how deep it opens, its corners' droop. */
-export const MOUTH = { y: 1.686, wide: 0.066, high: 0.03, deep: 0.05, droop: 0.012 };
+export const MOUTH = { y: 1.686, wide: 0.054, high: 0.0246, deep: 0.045, droop: 0.01 };
 /**
  * Its teeth: x, the root's and the tip's heights, the half width, how far behind the lips' surface the
  * root and the tip are: rooted in the gums, inside the opening (the user, 2026-12-23: the fangs
  * stuck out past the lips). The canines first.
  */
 export const TEETH: [number, number, number, number, number, number][] = [
-  [0.031, 1.717, 1.667, 0.0105, 0.017, 0.012],
-  [0.0185, 1.655, 1.683, 0.0074, 0.02, 0.015],
-  [0.0068, 1.721, 1.702, 0.0066, 0.018, 0.015],
-  [0.0188, 1.719, 1.698, 0.0062, 0.018, 0.014],
-  [0.0475, 1.707, 1.688, 0.0062, 0.014, 0.01],
-  [0.0055, 1.654, 1.669, 0.0055, 0.022, 0.018],
-  [0.042, 1.658, 1.675, 0.0056, 0.016, 0.012],
+  [0.0254, 1.7114, 1.6704, 0.009, 0.017, 0.012],
+  [0.0152, 1.6606, 1.6835, 0.0064, 0.02, 0.015],
+  [0.0056, 1.7147, 1.6991, 0.0057, 0.018, 0.015],
+  [0.0154, 1.7131, 1.6958, 0.0053, 0.018, 0.014],
+  [0.0389, 1.7032, 1.6876, 0.0053, 0.014, 0.01],
+  [0.0045, 1.6598, 1.6721, 0.0047, 0.022, 0.018],
+  [0.0344, 1.663, 1.677, 0.0048, 0.016, 0.012],
 ];
 
 /**
@@ -173,12 +175,36 @@ export const TOP_LOCKS: [number, number, number, number, number, number[]][] = [
 export const LEAVE = 1.856;
 export const UNDER = 1.836;
 
-/** The neck's rings, in the build space: height, half width, half depth, how far back its middle is; its foot sinks in the yoke. */
+/**
+ * The neck's rings, from the shoulders up into the jaw, in the build space: height, half width, depth
+ * ahead and behind of the head's axis. Its foot comes out of the chest's skin, the trapezius
+ * sloping from the shoulders, inside where they move with the arms. They are apart at NECK_MID, where the neck's bone carries it whole.
+ */
 export const NECK: [number, number, number, number][] = [
-  [1.485, 0.112, 0.1, 0.012],
-  [1.515, 0.095, 0.089, 0.012],
-  [1.545, 0.081, 0.079, 0.012],
-  [1.59, 0.073, 0.075, 0.014],
-  [1.64, 0.072, 0.078, 0.016],
-  [1.68, 0.07, 0.08, 0.02],
+  [1.535, 0.205, 0.15, 0.156],
+  [1.562, 0.2, 0.124, 0.146],
+  [1.58, 0.186, 0.107, 0.137],
+  [1.597, 0.16, 0.098, 0.13],
+  [1.615, 0.133, 0.0945, 0.122],
+  [1.64, 0.109, 0.0935, 0.115],
+  [1.67, 0.098, 0.092, 0.11],
+  [1.7, 0.09, 0.088, 0.106],
+  [1.725, 0.084, 0.078, 0.102],
 ];
+/** The heights the neck turns between: with the chest up to the first, the neck's bone at the next, the head from the last. */
+export const NECK_TURN = [1.6, 1.655, 1.7];
+/**
+ * Its two cords (the sternomastoids) from the breastbone to behind the jaw: from (turn from the
+ * front, height) to, how far they stand out and their half width in radians; the hollow over the
+ * collarbone behind each, and the Adam's apple's height, size and how far out.
+ */
+export const CORD = { from: [0.16, 1.575], to: [1.5, 1.7], out: 0.012, wide: 0.23, hollow: 0.007 };
+export const APPLE = { y: 1.636, high: 0.012, turn: 0.13, out: 0.005 };
+/** The neck's stripes, as STRIPES, in the build space. */
+export const NECK_STRIPES: [number, number, number, number, number][] = [
+  [2, 1.672, 0.74, 1.652, 0.0056],
+  [2.05, 1.65, 0.86, 1.63, 0.006],
+  [2.1, 1.625, 1, 1.61, 0.0056],
+];
+/** How high the bare head's leather collar is over the yoke's lower edge, the runner's metres: the yoke's foot alone. */
+export const COLLAR = 0.026;

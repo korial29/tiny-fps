@@ -2,7 +2,7 @@
 // others, and the rows on the top of the head (TOP_LOCKS; the user, 2026-12-23) combed back over it.
 import { unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { LEAVE, TOP_LOCKS, UNDER } from '../data/face';
+import { LEAVE, SEAT, TOP_LOCKS, UNDER } from '../data/face';
 import { DREADS } from './constants';
 import { seated, skullAt, topAt } from './face';
 import { bezier, knotsOf, lock } from './head';
@@ -47,7 +47,7 @@ const over = (s: number, j: number): Vec3[] => {
     const [x, z] = [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t];
     const p = seated([x, topAt(x, z), z]);
     // It lies on the scalp, its root in it; the second row over the first.
-    const n = unit([p[0], p[1] - 1.74, p[2] - 0.02]);
+    const n = unit([p[0], p[1] - 1.74 - SEAT.lift, p[2] - 0.02]);
     const lift = t ? (rim < 0.8 ? 0.021 : 0.011) : -0.006;
     return [s * (p[0] + n[0] * lift), p[1] + n[1] * lift, p[2] + n[2] * lift];
   });

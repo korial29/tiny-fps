@@ -24,7 +24,7 @@ import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import { pouch } from './pouch';
-import { JOINT as J, axis, mul, turn } from '../rig';
+import { JOINT as J, axis, mul, slerp, turn } from '../rig';
 import type { Quat } from '../rig';
 import { REGION, beardOf, eyesOf, hairOf, palette, tressOf } from '../skin/head';
 import { beast, body, capOf, cut, skin, trunk } from '../skin/pose';
@@ -214,6 +214,10 @@ export const soldier = (
       s.rot[J.HEAD],
       mul(axis([0, 1, 0], -r.gaze[0]), axis([1, 0, 0], r.gaze[1])),
     );
+    if (r.viewer) {
+      // The bare neck takes half of the turn from the chest.
+      s.rot[J.NECK] = slerp(s.rot[J.CHEST], s.rot[J.HEAD], 0.5);
+    }
   }
   const look = turn(
     inv(s.rot[J.HEAD]),

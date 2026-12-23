@@ -1,6 +1,6 @@
 // The Hunter's bare head, its hide (the user, 2026-12-23, after his face on the HUD): one sculpted
 // skin from under the jaw to the crown, its sockets, nose, cheeks and open mouth pushed into it, the
-// brow's and the cheeks' stripes painted on it, and the neck.
+// brow's and the cheeks' stripes laid on it.
 import { mix, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { bell } from '../../shape/bell';
@@ -16,7 +16,6 @@ import {
   GUM,
   HOLLOW,
   MOUTH,
-  NECK,
   NOSE,
   RINGS,
   ROUND,
@@ -47,7 +46,7 @@ const ringAt = (k: number, t: number) => {
 /** A point of the sculpture where it sits on the neck, in the build space (SEAT). */
 export const seated = ([x, y, z]: Vec3): Vec3 => [
   x * SEAT.size[0],
-  SEAT.at + (y - SEAT.chin) * SEAT.size[1],
+  SEAT.at + SEAT.lift + (y - SEAT.chin) * SEAT.size[1],
   z * SEAT.size[2],
 ];
 /** The first ring of the face proper, over the jaw's underside: heights rise from there. */
@@ -151,10 +150,15 @@ const hideAt = (a: number, y: number, out = 0): Vec3 => {
 export const faceAt = (x: number, y: number, out = 0): Vec3 =>
   hideAt(Math.asin(Math.min(1, Math.abs(x) / ringOf(y)[1]) ** (ROUND / 2)) * Math.sign(x), y, out);
 
-/** The stripes into `out`: leaves a hair over the hide, sharp edged where its own vertices would blur them. */
-export function stripes(out: number[], lod: 0 | 1) {
+/** Stripes (STRIPES) laid on the hide `on` (turn, height, how far off it), their edges sharp where its own vertices would blur them. */
+export function stripes(
+  out: number[],
+  lod: 0 | 1,
+  list = STRIPES,
+  on: (a: number, y: number, off: number) => Vec3 = hideAt,
+) {
   const n = lod ? 10 : 4;
-  for (const [a0, y0, a1, y1, w] of STRIPES) {
+  for (const [a0, y0, a1, y1, w] of list) {
     for (const s of [1, -1]) {
       const at = Array.from({ length: n + 1 }, (_, i) =>
         [-1, 0, 1].map(v => {
@@ -163,11 +167,7 @@ export function stripes(out: number[], lod: 0 | 1) {
           // Across the leaf: up on the cheeks, aside on the brow, whose stripes stand.
           const up = Math.abs(a1 - a0) > 0.3 || !a0;
           const a = a0 + (a1 - a0) * t + (up ? 0 : wide / 0.13);
-          return hideAt(
-            s * a,
-            y0 + (y1 - y0) * t + (up ? wide + 0.004 * Math.sin(3 * t) : 0),
-            0.0014,
-          );
+          return on(s * a, y0 + (y1 - y0) * t + (up ? wide + 0.004 * Math.sin(3 * t) : 0), 0.0014);
         }),
       );
       grid(out, n, 2, (i, j) => [at[i][j], unit([at[i][j][0], 0, at[i][j][2]]), STRIPE]);
@@ -240,30 +240,4 @@ export function skull(out: number[], lod: 0 | 1) {
     normals[i][j],
     paint(at[i][j], Math.cos(cols[j])),
   ]);
-}
-
-/** The neck into `out`: from inside the jaw down into the yoke, grey turning to the body's hide. */
-export function neck(out: number[], lod: 0 | 1) {
-  const sides = lod ? 28 : 12;
-  const at = NECK.map(([y, w, d, back]) =>
-    Array.from({ length: sides + 1 }, (_, j): Vec3 => {
-      const a = (j / sides) * 2 * Math.PI - Math.PI;
-      // The two cords from behind the jaw to the collar.
-      const cord = 0.005 * bell(Math.abs(a) - 0.75, 0.22);
-      return [(w + cord) * Math.sin(a), y, back - (d + cord) * Math.cos(a)];
-    }),
-  );
-  const normals = gridNormals(at).map(row => row.map(neg));
-  normals.forEach(n => {
-    n[0] = n[sides] = unit([0, n[0][1] + n[sides][1], n[0][2] + n[sides][2]]);
-  });
-  grid(out, NECK.length - 1, sides, (i, j) => {
-    const p = at[i][j];
-    const band = Math.sin(p[1] * 190 + Math.abs(p[0]) * 40) > 0.55 ? 0.45 : 0;
-    return [
-      p,
-      normals[i][j],
-      mix(mix(HIDE, SKIN_SHADE, 0.45 * ease((p[1] - 1.52) / 0.1)), STRIPE, band),
-    ];
-  });
 }

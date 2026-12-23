@@ -17,6 +17,7 @@ import { outlined, SHAPES } from './cursors';
 import type { CursorKind } from './cursors';
 import { isCrew } from '../../src/shared/tactics/vehicles/fleet';
 import { drawVehicles } from './vehicles/marks';
+import { spanOf } from './span';
 import type { MarkedVehicle } from './vehicles/marks';
 
 /** 1 fill, 2 outline, by rows: the chevron points down at the runner, the diamond at the hero. */
@@ -163,7 +164,9 @@ export const createMarks = (
   /** A line of marker pixels from a to b. */
   const line = (a: [number, number], b: [number, number]) => {
     const n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))));
-    for (let k = 0; k <= n; k++) {
+    // Only the steps that can land on the canvas (span.ts): the same pixels, not millions off it.
+    const [k0, k1] = spanOf(a[0], a[1], b[0], b[1], n, canvas.width, canvas.height);
+    for (let k = k0; k <= k1; k++) {
       pen.fillRect(
         Math.round(a[0] + ((b[0] - a[0]) * k) / n),
         Math.round(a[1] + ((b[1] - a[1]) * k) / n),

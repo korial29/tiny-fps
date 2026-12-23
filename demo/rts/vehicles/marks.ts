@@ -5,6 +5,7 @@ import { TEAM_COLOR, VEHICLE } from '../../../src/shared/constants/core';
 import { PLANE } from '../../../src/shared/tactics/vehicles/data';
 import type { Vec3 } from '../../../src/shared/nav';
 import { MARK_PX, OUTLINE } from '../data';
+import { spanOf } from '../span';
 
 /** 1 fill, 2 outline, by rows: each points down at its vehicle. */
 const JEEP_MARK = [
@@ -72,7 +73,9 @@ export const drawVehicles = (
   /** A line of marker pixels, `dash` on and off. */
   const line = (a: Spot, b: Spot, dash = false) => {
     const n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))));
-    for (let k = 0; k <= n; k++) {
+    // Only the steps that can land on the canvas (../span.ts): the same pixels and dashes.
+    const [k0, k1] = spanOf(a[0], a[1], b[0], b[1], n, pen.canvas.width, pen.canvas.height);
+    for (let k = k0; k <= k1; k++) {
       if (!dash || Math.floor(k / DASH) % 2 === 0) {
         pen.fillRect(
           Math.round(a[0] + ((b[0] - a[0]) * k) / n),

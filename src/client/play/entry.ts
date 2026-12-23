@@ -221,11 +221,19 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         // Survival's crawlers and zombies too, before its first wave.
         withMode(() => {
           const def = defOf(key, played, drawn);
+          const steps = [
+            ...warmSteps(buildOf(picked ?? {}, def), false, def),
+            ...((played === 'survival' && brood.warmBrood?.(def)) || []),
+          ];
           stepwise(
-            [
-              ...warmSteps(buildOf(picked ?? {}, def), false, def),
-              ...((played === 'survival' && brood.warmBrood?.(def)) || []),
-            ],
+            // Each build done moves the bar.
+            steps.map((build, i) => () => {
+              const more = build();
+              if (!more) {
+                loader.part((i + 1) / steps.length);
+              }
+              return more;
+            }),
             () => {
               warm = true;
               ready();

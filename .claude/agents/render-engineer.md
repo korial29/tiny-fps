@@ -27,6 +27,11 @@ times, you hand that to the main session.
 - Match-frame JavaScript stays under 8 ms. Build and warm up at load; no
   allocation per frame or per vertex; write into the frame's `Verts` (rules 4,
   6, 9 and 10). A plain `number[]` through a `Verts` loop de-optimises for good.
+- The loading bar takes everything into account (the user, 2026-12-23): all a
+  match loads or builds is awaited behind it, never landing once the player is
+  in. A lazy chunk goes through `loads.wait()` (`src/client/play/loads.ts`), a
+  build ahead of the scene through `warmSteps()`, whose steps move the bar; a
+  wait that takes long gets its share in `STEPS` (`src/client/hud/loading.ts`).
 - A pure speed-up changes no pixel and no vertex: compare every float and
   pixel before and after (rule 11, the method is under "How to measure"). A
   level of detail is a visual change: show it from its distance, magnified.

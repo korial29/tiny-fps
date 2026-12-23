@@ -3,6 +3,7 @@ import { EXEC } from '../../shared/constants/health';
 import { INTERP_DELAY } from '../../shared/constants/core';
 import { FRAG, parseText, winnerOf } from '../../shared/protocol/text';
 import { decodeSnapshot } from '../../shared/protocol/decode';
+import type { Loads } from './loads';
 import type { ClientText, ServerText } from '../../shared/protocol/text';
 import { MODE } from '../../shared/types';
 import type { Choice, PlayerInfo, Snapshot, SocketLike } from '../../shared/types';
@@ -83,6 +84,8 @@ export interface NetState {
   seen: Set<number>;
   /** The own player's id and team, from the roster. */
   you: { id: number; team: number };
+  /** What the loading bar still waits for (loads.ts). */
+  loads: Pick<Loads, 'wait'>;
   roster: PlayerInfo[];
   /** The latest snapshot, for the flags and the match; the one before it tells what just happened. */
   match: Snapshot | undefined;
@@ -351,7 +354,7 @@ export const createNet = (
       st.roster = m.players;
       // A Hunter in the room: his lines decoded from now, well before a frag can call for one.
       if (m.players.some(p => roleOf(p.role, world.def) == ROLE.HUNTER)) {
-        audio.load(HUNTER_SPRITE);
+        st.loads.wait(audio.load(HUNTER_SPRITE));
       }
       setWave(m.wave ?? 0);
       setScoreLimit(m.scoreLimit);

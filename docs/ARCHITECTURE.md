@@ -457,6 +457,9 @@ The entry (`dist/index.js`, from `src/client/index.ts`) holds what the menu's
 first picture needs and what the simulation, the prediction and combat use.
 Code a player only needs later comes in a chunk of its own, loaded with
 `import()`; each chunk has its gzip budget in `LAZY` of `scripts/size.mjs`.
+The loading bar waits for every chunk a match uses (the user, 2026-12-23):
+what `play()` loads goes through `loads.wait()` (`play/loads.ts`), for
+`LOADS_MAX` (15 s) at most after the first frame drawn.
 
 - `classes` (`src/client/classes/classes.ts`): the ninja's, the xenomorph's
   and the Hunter's pieces built once and the code that poses them each frame

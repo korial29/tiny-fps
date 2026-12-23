@@ -30,7 +30,7 @@ export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
   const faces = new Map<string, HTMLCanvasElement>();
   /** Each class's tile, by ROLE, once its chunk is in (fetched as the match loads). */
   const tiles: (HTMLCanvasElement | undefined)[] = [];
-  import('../hud/cast-art').then(
+  const ready = import('../hud/cast-art').then(
     ({ ART, ART_KEYS }) =>
       ART.forEach((picture, role) => {
         const tile = document.createElement('canvas');
@@ -56,6 +56,8 @@ export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
     `${info.id}${color}${info.body}${JSON.stringify(lookOf(info))}`;
 
   return {
+    /** The tiles are in, or never will be. */
+    ready,
     /**
      * At load, before the match's first frame: the face of everyone in the roster but the own
      * player `me`, those not in `others` yet too (a portrait stands him elsewhere anyway).

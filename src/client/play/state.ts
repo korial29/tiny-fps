@@ -12,6 +12,7 @@ import type { Overture } from '../overture/overture';
 import type { createTargeting } from '../vehicle/targeting';
 import type { GunPost } from '../assault/gunpost';
 import type { Shells } from '../assault/shells';
+import type { Loads } from './loads';
 import type { BargeSound } from '../assault/barge/wake';
 import type { Renderer } from '../render';
 import type { createWatch } from './watch';
@@ -35,6 +36,8 @@ export interface Match extends NetState {
   ws: SocketLike;
   canvas: HTMLCanvasElement;
   progress: (step: number) => void;
+  /** What the loading bar still waits for (loads.ts). */
+  loads: Loads;
   overture: Overture | undefined;
   world: ReturnType<typeof build>;
   rd: Renderer | undefined;

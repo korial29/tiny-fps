@@ -84,7 +84,9 @@ export interface Audio {
    */
   radio(sprite: Sprite, clip: Clip): void;
   /** Decodes the lazy `sprite` ahead of its first line() (once), as the match loads; nothing with the voices off. */
-  load(sprite: Sprite): void;
+  load(sprite: Sprite): Promise<unknown> | void;
+  /** The announcer's and the players' voices are decoded, or cannot be. */
+  loaded: Promise<unknown>;
   /**
    * Says `clip` of the lazy `sprite` as speak() says one of the players' voices: placed with `at`,
    * centred without, or over the `radio`. False, and silent, until load() has it decoded.
@@ -527,11 +529,13 @@ export const createAudio = (
         !!emit(cast, at, db + LEVELS[0], mimic ? rate * MIMIC.rate : rate, CAST[id], radio, mimic)
       );
     },
+    loaded: castDecoded,
     load(sprite) {
       // No voices, no lines (TinyFpsOptions.voices false): nothing to fetch.
       if (voiced.length) {
-        void kept.load(sprite);
+        return kept.load(sprite);
       }
+      return undefined;
     },
     line(sprite, clip, at, db = 0, rate = 1, radio = false) {
       const b = started ? kept.get(sprite) : undefined;

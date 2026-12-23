@@ -58,6 +58,7 @@ const fake = () => {
     speak: () => false,
     radio: () => {},
     load: () => {},
+    loaded: Promise.resolve(),
     line: () => false,
     say: () => {},
     hush: () => {},

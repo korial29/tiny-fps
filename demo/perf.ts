@@ -416,6 +416,10 @@ const begin = async () => {
     },
     def,
   );
+  // `&defend=1` (--defend): the own team, red, defends the landing's first round, behind the bunkers.
+  if (room.ctf.assault && q.get('defend') === '1') {
+    Object.assign(room.ctf.assault, { first: 1, attack: 1 });
+  }
   // The host's tab socket as src/local/index.ts makes it: the room answers in a microtask.
   const deliver = (data: string | ArrayBuffer) => sock.onmessage?.({ data });
   me = { send: data => queueMicrotask(() => deliver(data)) };

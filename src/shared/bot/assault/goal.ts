@@ -17,6 +17,7 @@ import type { World } from '../../world';
 import { norm } from '../../physics';
 import { KEY, NOBODY } from '../../types';
 import { BotVip } from '../vip/goal';
+import { REPLAN } from '../constants';
 import { flat, toward, turn } from '../geometry';
 import type { Intent, Move, Sight } from '../types';
 import {
@@ -261,18 +262,28 @@ export class BotLand extends BotVip {
    * The way to gun `k` (gunsOf()): its door first (BunkerDef.door, NestDef.door), then, from the door
    * or past it (inside the bunker, on the way across the nest), straight to the gunner's place.
    */
-  private gunWay(
-    w: World,
-    a: AssaultSight,
-    p: { x: number; y: number; z: number },
-    k: number,
-  ): Vec3 {
+  private gunWay(w: World, a: AssaultSight, p: PlayerState, k: number): Vec3 {
     const b = gunsOf(a.def)[k];
     const atDoor =
       flat(p.x, p.z, b.door[0], b.door[2]) < DOOR_AT && Math.abs(p.y - b.door[1]) < DOOR_Y;
     const past = b.nest ? inNest(b, p) : insideOf(w, a.def, [p.x, p.y, p.z]) === k;
     this.indoors = atDoor || past;
-    return this.indoors ? gunAt(b.gun) : b.door;
+    if (!this.indoors) {
+      return b.door;
+    }
+    const to = gunAt(b.gun);
+    // Its way ended at the door. The gun is within DRIFT of it, and a way with a leg in it (out of a
+    // trench) is never looked for again: a new one here after REPLAN, as for any other way, or the bot
+    // stands at the nest's door for good.
+    if (
+      p.ground &&
+      this.goal &&
+      this.ticks - this.planned > REPLAN &&
+      flat(this.goal[0], this.goal[2], to[0], to[2]) > 0.1
+    ) {
+      this.goal = undefined;
+    }
+    return to;
   }
 
   /**

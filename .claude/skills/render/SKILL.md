@@ -51,11 +51,10 @@ The brief holds, and nothing else:
 ## 5. Measure, then ship
 
 One heavy check at a time:
-1. `perf` (sonnet) with the agent's brief and the base sha, on mains power
-   for the feature check only: about 5 minutes on the change's own target
-   (`--target <role>`, `--target <map> --at x,y,z` or the targeted pass on
-   one map, in Fine), to see it works with no major drop. Never `--maps all`
-   unless the user asks (2026-12-19). Any GLSL change gets the GPU time.
+1. `perf` (sonnet) with the agent's brief, on mains power: the monkey test
+   (`--monkey --maps <map>`, 10 minutes at most), on the branch alone
+   against 60 fps, no comparison with master. Never a fixed camera (the
+   user, 2026-12-23). It reads the GPU time any GLSL change needs.
    A regression is fixed in the same change; consult the user about what
    remains.
 2. `checker` (sonnet): `npm run lint` (GLSL loop bounds, cycles) and `npm run

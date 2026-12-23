@@ -55,8 +55,8 @@ export const happened = (log, t, before = 2, after = 0.5) =>
     .join(', ');
 
 /** The command that replays the seed's few seconds around game second `t`. */
-export const replayCmd = ({ map, seed, t, pixel, art, uncapped }) =>
-  `npm run perf -- --monkey --maps ${map} --seed ${seed} --from ${Math.max(0, Math.floor(t - 3))} --to ${Math.ceil(t + 2)}${pixel ? '' : ' --no-pixel'}${art === 1 ? '' : ` --art ${art}`}${uncapped ? ' --uncapped' : ''}`;
+export const replayCmd = ({ map, game = 'ctf', defend, seed, t, pixel, art, uncapped }) =>
+  `npm run perf -- --monkey --maps ${map}${game === 'ctf' ? '' : ` --game ${game}`}${defend ? ' --defend' : ''} --seed ${seed} --from ${Math.max(0, Math.floor(t - 3))} --to ${Math.ceil(t + 2)}${pixel ? '' : ' --no-pixel'}${art === 1 ? '' : ` --art ${art}`}${uncapped ? ' --uncapped' : ''}`;
 
 /** The worst `n` drops, by their worst frame. */
 export const worst = (drops, n = WORST) => [...drops].sort((a, b) => b.ms - a.ms).slice(0, n);
@@ -108,7 +108,7 @@ const where = w =>
 export const monkeyText = run => {
   const s = run.stats;
   const head = [
-    `monkey ${run.map}  seed ${run.seed}  ${run.window ? `window ${run.window[0]}-${run.window[1]} s` : `${(run.secs / 60).toFixed(1)} min`}  ${run.pixel ? `pixel art ${run.art}` : 'classic'}  ${run.uncapped ? 'uncapped' : 'vsync'}  ${run.plays} play(s)`,
+    `monkey ${run.map}  ${run.game ?? 'ctf'}  seed ${run.seed}  ${run.window ? `window ${run.window[0]}-${run.window[1]} s` : `${(run.secs / 60).toFixed(1)} min`}  ${run.pixel ? `pixel art ${run.art}` : 'classic'}  ${run.uncapped ? 'uncapped' : 'vsync'}  ${run.plays} play(s)`,
     `frames ${s.frames}  frame median ${f1(s.median)} ms  p99 ${f1(s.p99)}  long (>${LONG_MS} ms) ${s.long}  over ${BUDGET_MS} ms ${s.over}  CPU median ${f1(s.cpu)} p99 ${f1(s.cpu99)}  GPU median ${f1(s.gpu)}`,
   ];
   const rows = run.worst.map((d, n) =>

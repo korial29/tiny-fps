@@ -324,6 +324,39 @@ caught: both teams, every class. The figures are _defaults_.
 - The bots' mesh has no floor in a run (0.45 m round it too), so their ways go round: leave a way
   round. One caught walks out by the nearer side.
 
+## The trenches (the user, 2026-12-22)
+
+"Make trenches behind the bunkers, a network of connecting trenches with larger round zones holding military
+equipment (scenery)". Where they run is `src/shared/beachhead/trenches.ts`; `dig.ts` digs them in the
+relief, `parapet.ts` walls them.
+
+- **Front trench** along x 117 to 127, z 6 to 114, in bays of 4 to 12 m, joined to each bunker's back door by
+  its passage and to within 5 m of each nest by a sap. **Support line** in two halves: the mortar pit
+  (135, 22) and the ammunition dump (147, 33) in the south, the radio post (133, 83), the field gun
+  (136, 102) and the aid post (149, 91) in the north. No trench within 10 m of the summit's zone: the way
+  from one half to the other is the front trench.
+- **Shape.** Floors 1.5 m under the ground and 2 m wide, walls 1.9 m over the floor at least (a bank 0.4 m
+  over the ground), fire steps 0.6 m up, ten ramps; a way out within 16 m of anywhere. Every class
+  climbs any wall.
+- **Walls are boxes.** The relief's nodes are 2 m apart: alone it makes a ditch anybody walks out of. The
+  nodes of every square a floor touches are dug and boxes stand on the slope beyond. `surface()` is the ground
+  before the trenches: the cliffs, the nests and the wire stand on it.
+- **Drawn** by `src/client/beachhead/trench/` (tuned numbers in its `data.ts`), modern, no stacked sandbags:
+  turned earth over the banks and the floors on a 0.5 m lattice cut at the floors' edge (`spoil.ts`), clods,
+  revetments that change every few metres (`revet.ts`: boards, corrugated sheets, cloth under mesh, gabion
+  cells), duckboards and timber fire steps (`boards.ts`).
+- **The rounds' equipment** is scenery: nobody uses or picks up any of it. Its large pieces are `GEAR` in
+  `src/shared/beachhead/gear.ts`, solid where they are drawn (`solid.test.ts`), and leave a way 2 m wide
+  between any two mouths of a round (`trenches.test.ts`). `trench/gear/` draws them and the small pieces on
+  the walls: mortar, its rounds and tubes; crates under a tarpaulin and pallets of shells; radio sets, mast,
+  dish, generator and jerrycans; a towed howitzer under a camouflage net; stretchers, chests and oxygen under
+  an awning, with no white box nor cross that would read as a health pack.
+- **Balance.** The network helps the defence: the summit is taken in 32 of 67 complete rounds (48 %), 58 of 77
+  (75 %) before it, over 32 bot matches of 13 minutes each. The layout does it, not the equipment (28 of 68 with
+  bare walls). The user keeps it (2026-12-23).
+- Moved off the trenches: the rocket launcher (112, 50.3), the flak shotgun (134, 75), a pack, two
+  ammunition boxes.
+
 ## The summit
 
 The command post on the plateau: a zone (the `zone` mode's hold logic, `src/shared/zone/`),

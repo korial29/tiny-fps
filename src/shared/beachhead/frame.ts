@@ -95,23 +95,6 @@ export const SEAWALL = {
   ] as [number, number][],
 };
 
-/**
- * The zigzag trench under the crest: round x `x`, swinging `swing` m either way every `leg` m of z,
- * `deep` m deep, its floor `half` m either side of its line and its walls `wall` m wide; broken
- * where it meets a gully (it opens into its walls), from z `from` to `to`.
- */
-export const TRENCH = {
-  // 2 m further from the bunkers since 2026-12-22: room to walk between their wire and its parapet.
-  x: 123,
-  swing: 2.5,
-  leg: 8,
-  deep: 1.3,
-  half: 1,
-  wall: 1.4,
-  from: 6,
-  to: 114,
-};
-
 /** The relief's lattice: metres between two nodes (a gully's floor and the trench need it fine). */
 export const CELL = 2;
 

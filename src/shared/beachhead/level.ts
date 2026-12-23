@@ -78,8 +78,8 @@ const BLUE: TeamDef = {
   base: on(166, MID),
   spawns: REAR,
   blade: ledge(2, 1, 3, FRAME.wide - REST),
-  rocket: on(111.75, 60),
-  flak: on(133, 78),
+  rocket: on(112, 50.3),
+  flak: on(134, 75),
 };
 
 const PACKS = [
@@ -89,7 +89,7 @@ const PACKS = [
   on(18, 34),
   ledge(0, 2, 0.9, REST),
   ledge(2, 2, 0.9, FRAME.wide - REST),
-  on(127, 48),
+  on(130, 48),
   on(127, 72),
 ];
 const AMMO = [
@@ -98,8 +98,8 @@ const AMMO = [
   on(45, 94),
   on(72, 60),
   on(127, 60),
-  on(136, 30),
-  on(136, 90),
+  on(138, 26),
+  on(135, 95),
 ];
 const CELLS = [on(33, 72), on(158, MID)];
 const VESTS = [ledge(1, 0, 0.9, MID + 2)];

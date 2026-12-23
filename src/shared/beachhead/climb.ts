@@ -12,7 +12,7 @@ import { leap, type Leg, type P } from '../routes/legs';
 import type { Brush } from '../world';
 import { BAY, face, HORN_X, hornBack, JOINTS, LIP_Y, topOf, WALLS } from './cliff';
 import { BUNKERS, FRAME, type Vec3 } from './frame';
-import { gy } from './ground';
+import { surface } from './ground';
 
 /**
  * Metres along z of one of the walls' boxes at its narrowest and its widest, and the most the rock's
@@ -34,7 +34,7 @@ const snap = (v: number) => Math.round(v * GRID) / GRID;
 /** Where the ground behind the lip is up on the clifftop over the strip z0 to z1: the boxes run back to there. */
 const backOf = (z0: number, z1: number): number => {
   let x = face((z0 + z1) / 2, WALLS - 1) + 11;
-  while ([z0, (z0 + z1) / 2, z1].every(z => gy(x - 0.25, z) > LIP_Y - 0.2)) {
+  while ([z0, (z0 + z1) / 2, z1].every(z => surface(x - 0.25, z) > LIP_Y - 0.2)) {
     x -= 0.25;
   }
   return snap(x + 0.1);
@@ -93,7 +93,7 @@ export const ROWS: Row[] = strips().map(([z0, z1]) => {
   // The lip stands over the ground behind it, which it follows.
   let deck = LIP_Y;
   for (let u = lip; u <= back; u += 0.25) {
-    deck = Math.max(deck, gy(u, z0) + PROUD, gy(u, z1) + PROUD);
+    deck = Math.max(deck, surface(u, z0) + PROUD, surface(u, z1) + PROUD);
   }
   deck = Math.min(deck, LIP_Y + 0.35);
   const crest =
@@ -221,10 +221,10 @@ const climbOf = (rungs: Rung[], tops: number[], z: (u: number) => number): Climb
     l.k === 'leap' && jumps.push({ from: [l.at[0], y, l.at[1]], legs: [l] });
   const mid = ([p, q]: P) => z((p + q) / 2);
   const foot: Vec3 = [BAY.x[0] - 5, 0, mid(rungs[0].a)];
-  foot[1] = gy(foot[0], foot[2]);
+  foot[1] = surface(foot[0], foot[2]);
   rungs.forEach(({ a, b, tall }, k) => {
     const wall = BAY.x[k];
-    const under = k ? tops[k - 1] : gy(wall - DEEP - 1, mid(a));
+    const under = k ? tops[k - 1] : surface(wall - DEEP - 1, mid(a));
     const col = (p: P, down: number, t = false): Column => {
       const [z0, z1] = [z(p[0]), z(p[1])];
       const c = {
@@ -332,7 +332,7 @@ const EDGES: [z: number, k: number][] = [
 ];
 /** What a body falls on (it comes down about a metre past the point it steers for) in front of the face of wall `k` at (x, z): the ledge there, else the sand. */
 const under = (x: number, z: number, k: number): number =>
-  k > 0 && x > rowAt(z).x[0] ? ledgeAt(z, 0) : gy(x, z);
+  k > 0 && x > rowAt(z).x[0] ? ledgeAt(z, 0) : surface(x, z);
 export const WAYS_OFF: Climb['jumps'] = [
   ...ACROSS.map(([at, to]) => ({
     from: [at[0], ledgeAt(at[1], 2), at[1]] as Vec3,

@@ -918,13 +918,11 @@ npm run perf -- --maps highline --quick --champion            # the gold champio
 npm run perf -- --target marine --rank 5 --ref <base sha>     # a ranked room (Rules.ranked): player and bots rank 5 wear its armour (helmet from rank 2); rank kits replace racks; base cached apart; the ref's build gets the same page
 ```
 
-**A feature gets one feature check (the user, 2026-12-19):** about 5 minutes on the feature's own
-target (`--target <role>`, `--target <map> --at x,y,z`, or the targeted pass on one map), in Fine,
-to see it works in a real match with no major frame drop (CPU p99 above 16.7 ms, a burst of long
-frames, a drop that repeats). Not a millisecond comparison, never every map.
-
-**Three levels, run only when the user starts them**, when they notice a big frame loss in play
-(2026-12-18, the user: a trade between time and what a run tells).
+**Monkey testing only (the user, 2026-12-23):** [`--monkey`](#monkey-testing), 10 minutes at most, is
+the one measure to run, for a feature as for a hunt for lag. Never a fixed or staged camera again: dozens
+of runs in front of a wall or a tree never found the cause of a slowdown. No comparison with master: the
+feature's branch alone, against 60 fps (16.7 ms a frame). The modes below stay in the
+harness and are described for the record; do not run them.
 
 - **Quick**, to find where the lag is: `npm run perf -- --hot --pixel --art 1` (with `--maps tranquility` or
   `--ref <sha>` as needed). A tour of each map that has one: its `tour` cameras in turn
@@ -1019,6 +1017,7 @@ cameras: the drops a player meets, not the ones a camera was set up to find.
 
 ```bash
 npm run perf -- --monkey --maps tranquility --seed 1                    # 3 min, then 2 replays
+npm run perf -- --monkey --maps landfall --game assault --seed 1         # the landing: --game picks the mode (ctf without it), --defend plays behind the bunkers
 npm run perf -- --monkey --maps tranquility --seed 1 --from 38 --to 44  # one drop, 3 times
 ```
 

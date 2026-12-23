@@ -9,11 +9,11 @@ import { box, ghost } from '../beach/boxes';
 import { STONE } from '../beach/constants';
 import type { Brush } from '../world';
 import { rowAt } from './climb';
-import { gy } from './ground';
+import { surface } from './ground';
 import { along, GUN } from './works';
 
 /** The clifftop at (x, z): the rock's deck at its edge, the ground behind. */
-export const deckAt = (x: number, z: number): number => Math.max(rowAt(z).deck, gy(x, z));
+export const deckAt = (x: number, z: number): number => Math.max(rowAt(z).deck, surface(x, z));
 
 /** Each nest's gun, x and z, the bunker it goes with, and the sides its ring has (z). */
 const GUNS: { x: number; z: number; of: number; sides: number[] }[] = [

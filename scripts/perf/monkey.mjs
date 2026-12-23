@@ -15,6 +15,7 @@ import {
   splitOf,
   worst,
 } from './monkey-report.mjs';
+import { ARENA_MODES } from './args.mjs';
 import { CHROME_ARGS } from './run.mjs';
 
 /**
@@ -30,6 +31,10 @@ export const monkeyArgs = uncapped =>
 const MAX_SHOTS = 40;
 const SHOT_GAP_MS = 1000;
 
+/** The page of a play: its map in the mode `game`, the render, the seed of its inputs. */
+export const pageUrl = ({ url, map, game, defend, pixel, art, seed, uncapped, aa }) =>
+  `${url}/perf.html?map=${map}&bots=9&mode=${game}&pixel=${pixel ? 1 : 0}&art=${art}&seed=${seed}&pacing=${uncapped ? 0 : 1}&aa=${aa}${defend ? '&defend=1' : ''}`;
+
 /**
  * One play of `seed` on `map` for `secs` game seconds, recording from `from` to `to`: resolves the
  * drops (their split, events and screenshot filled), the event log, the run's figures and the plan.
@@ -37,6 +42,8 @@ const SHOT_GAP_MS = 1000;
 const play = async ({
   url,
   map,
+  game,
+  defend,
   seed,
   secs,
   from,
@@ -52,11 +59,12 @@ const play = async ({
 }) => {
   const b = new Browser(tmp, port, { headed: true, args: monkeyArgs(uncapped), restart: false });
   try {
-    await b.load(
-      `${url}/perf.html?map=${map}&bots=9&mode=ctf&pixel=${pixel ? 1 : 0}&art=${art}&seed=${seed}&pacing=${uncapped ? 0 : 1}&aa=${aa}`,
-      240_000,
-    );
+    await b.load(pageUrl({ url, map, game, defend, pixel, art, seed, uncapped, aa }), 240_000);
     await b.eval('perf.begin()', 240_000);
+    // What it plays, seen before it is trusted: every play once ran in 'ctf' whatever --game said (2026-12-23).
+    const start = await b.send('Page.captureScreenshot', { format: 'png' });
+    mkdirSync(shots, { recursive: true });
+    writeFileSync(join(shots, `${tag}-start.png`), Buffer.from(start.data, 'base64'));
     await b.eval(
       `perf.monkey(${JSON.stringify({ seed, secs, from, to, capped: !uncapped })})`,
       30_000,
@@ -101,6 +109,9 @@ export const monkeyRun = async (o, root, out, tmp) => {
       const base = {
         url: server.url,
         map,
+        // The mode asked for (--game): Landfall in 'assault' is another map, the landing.
+        game: ARENA_MODES[map] ?? o.game ?? 'ctf',
+        defend: o.defend,
         seed: o.seed,
         pixel: o.pixel,
         art: o.art,
@@ -111,7 +122,15 @@ export const monkeyRun = async (o, root, out, tmp) => {
       const at = { ...base, port: o.port + 10, tmp, shots };
       const window = o.from !== undefined;
       const secs = window ? o.to : Math.round(o.minutes * 60);
-      const run = { map, seed: o.seed, secs, pixel: o.pixel, art: o.art, uncapped: o.uncapped };
+      const run = {
+        map,
+        game: base.game,
+        seed: o.seed,
+        secs,
+        pixel: o.pixel,
+        art: o.art,
+        uncapped: o.uncapped,
+      };
       if (window) {
         // Isolate: the seed played up to `to`, `from`..`to` recorded, `tries` times.
         const plays = [];
@@ -131,7 +150,9 @@ export const monkeyRun = async (o, root, out, tmp) => {
           log: plays.map(p => p.log),
         });
       } else {
-        console.log(`monkey ${map}: seed ${o.seed}, ${(secs / 60).toFixed(1)} min...`);
+        console.log(
+          `monkey ${map} (${base.game}): seed ${o.seed}, ${(secs / 60).toFixed(1)} min...`,
+        );
         const first = await play({ ...at, secs, from: 0, to: secs, tag: 'drop' });
         const top = worst(first.drops);
         // The replays: the same seed again, up to the last of the worst drops, those seconds recorded.

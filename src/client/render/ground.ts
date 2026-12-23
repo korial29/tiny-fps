@@ -38,7 +38,7 @@ export interface Ground {
    * Draws the ground's opaque runs in the frustum of `m`, the matrix the pass draws with; then the
    * map's small detail, if it hands one (render/detail/): its fine pieces within the switch distance
    * of `at` (times `scale`, Session.reach) and their stand-ins past it, but in a `shadow` pass, and
-   * its simple program's pieces.
+   * its simple program's pieces; then its dressing's step for the distance (detail/steps.ts).
    */
   map: (m: Float32Array, at: ArrayLike<number>, shadow?: boolean, scale?: number) => void;
 }
@@ -46,7 +46,7 @@ export interface Ground {
 export const createGround = (
   gl: WebGL2RenderingContext,
   d: Decor,
-  { v: ground, detail: laid, layers = [] }: Scenery,
+  { v: ground, detail: laid, dressed = 0, layers = [] }: Scenery,
   P: Programs,
 ): Ground => {
   /** The vertices of the layer `role`, none when the scenery has no such layer. */
@@ -69,11 +69,13 @@ export const createGround = (
     end = 0,
   } = layers.find(l => l.role === 'grass')?.tiles ?? { size: 1, reach: 0, low: 0, far: 0 };
   /** Where the map's small detail starts (render/detail/), the opaque vertices' last. */
-  const fine = opaque - (laid?.n ?? 0);
+  const fine = opaque - dressed - (laid?.n ?? 0);
   /** Those cut into runs, each pass drawing those in its view (cells.ts), and the draws of the last one. */
   const runs = cells(ground, fine);
   const draws = new Int32Array(runs.n * 2);
   const detail = laid && d.city!.detail(gl, ground, fine, laid, P);
+  /** The dressing by distance (render/detail/steps.ts), after it. */
+  const dressing = dressed ? d.dressing!.drawer(gl, opaque - dressed) : undefined;
   const panes = cells(ground.slice(after * STRIDE, (after + glassN) * STRIDE), glassN, 1e9);
   /** The undergrowth's tiles, and the draws of the last pass. */
   const tufts = createTiles(gl, ground, opaque + distN + lowN, grassN - distN - lowN, tile);
@@ -116,6 +118,7 @@ export const createGround = (
       gl.drawArrays(gl.TRIANGLES, draws[i * 2], draws[i * 2 + 1]);
     }
     detail?.draw(m, at, shadow, scale);
+    dressing?.(m, at, shadow, scale);
   };
   const veils = cells(ground.slice(opaque * STRIDE, (opaque + veilN) * STRIDE), veilN);
   const veilDraws = new Int32Array(veils.n * 2);

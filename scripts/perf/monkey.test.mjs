@@ -2,7 +2,7 @@
 // its drop detector and its report. Apart from perf.test.mjs, which is past 600 lines.
 import { describe, expect, it } from 'vitest';
 import { parseArgs, settle } from './args.mjs';
-import { monkeyArgs } from './monkey.mjs';
+import { monkeyArgs, pageUrl } from './monkey.mjs';
 import {
   groupTries,
   happened,
@@ -166,6 +166,15 @@ describe('monkey report', () => {
     ).toMatch(/--from 0 --to 3 --no-pixel --art 2 --uncapped$/);
   });
 
+  it('plays the mode asked for, and replays it there (the landing is Landfall in assault)', () => {
+    const o = { url: '', map: 'landfall', game: 'assault', seed: 1, t: 10, pixel: true, art: 1 };
+    expect(pageUrl(o)).toContain('map=landfall&bots=9&mode=assault&');
+    expect(replayCmd(o)).toContain('--maps landfall --game assault --seed 1');
+    expect(pageUrl(o)).not.toContain('defend');
+    expect(pageUrl({ ...o, defend: true })).toMatch(/&defend=1$/);
+    expect(replayCmd({ ...o, defend: true })).toContain('--game assault --defend --seed 1');
+  });
+
   it('marks a drop that comes back in most replays as repeating, else once', () => {
     const drops = [
       { t: 20, ms: 40 },
@@ -224,7 +233,7 @@ describe('monkey report', () => {
       ],
     };
     const t = monkeyText(run);
-    expect(t).toContain('monkey tranquility  seed 1  3.0 min  pixel art 1  vsync');
+    expect(t).toContain('monkey tranquility  ctf  seed 1  3.0 min  pixel art 1  vsync');
     expect(t).toContain('frame median 10.0 ms  p99 50.0');
     expect(t).toMatch(/#1 62\.4 ms \(x6\.9, 2 long, spike\) \| CPU 41\.0 GPU 12\.0 \| t 33\.2 s/);
     expect(t).toContain('ship/climb | 3 near | boarded | 1,120,3 yaw 0.5 pitch 0.4 ship');

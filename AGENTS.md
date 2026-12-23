@@ -293,25 +293,30 @@ bot match with every class, headed Chrome for the GPU time, on mains power and
 under `caffeinate`, the base's numbers cached by sha. Never write scratch
 benchmark scripts for a frame-time question the harness answers.
 
-Two kinds of measure (the user, 2026-12-19):
+**Monkey testing only (the user, 2026-12-23).** Never measure from a fixed or
+staged camera again (`--at`, `--target`, `--spots`, `--hot`, `--maps` without
+`--monkey`: the former feature check, targeted pass and quick, targeted and
+full levels): "in front of a wall or a tree", dozens of them never found the
+cause of a slowdown. This rule replaces every earlier one on what to measure.
 
-- **A feature gets one feature check: about 5 minutes, aimed at the
-  feature alone.** It answers two questions: does the feature work in a real
-  match, and does it cause no major frame drop (a p99 above 16.7 ms, a burst
-  of long frames, a drop that repeats)? It is not a millisecond comparison.
-  Brief the `perf` agent with the change and a fixed base sha; it runs only
-  the feature's target (a character: `--target <role>`; a map detail:
-  `--target <map> --at x,y,z`; one map: the targeted pass on that map), in
-  Fine, never every map. A GLSL change gets the GPU time in that same run
-  (the user, 2026-12-04). The PR gives its numbers (frame median, CPU p99,
-  long frames, GPU, vertices) or says unmeasured where the brief skips it.
-- **The longer measures (quick `--hot` tour, targeted map, full every map)
-  run only when the user starts them**, when they notice a big frame loss in
-  play. Never start one on your own, not for shared render code, not before
-  a PR, not for a change of default: propose it in one line instead.
-
-Recover a drop the feature check finds in the same change and consult the
-user about any remaining increase.
+- **The one measure is `npm run perf -- --monkey --maps <map> --seed <n>`**
+  (with `--game <mode>` when the change lives in one mode): a real match
+  played by random inputs, vsync on, each frame drop kept and replayed.
+  10 minutes at most, replays included, for a feature as for a hunt for lag.
+- It answers: did the player meet the feature (one screenshot shows it, else
+  another seed), and does a drop repeat there? Only a drop that repeats is
+  worth a fix. The target is 60 fps, a frame every 16.7 ms.
+- **No comparison with master** (the user, 2026-12-23): test the feature
+  itself, on its branch alone, against the 60 fps.
+- When no drop repeats, stop and say so: no other measure to make sure.
+- The PR gives the monkey's numbers (seed, frame median, p99, long frames,
+  drops that repeat, vertices) and whether it holds 60 fps, or says
+  unmeasured.
+- One game tab at a time, never more: before each measure, check that
+  exactly one game page runs in the test Chrome, close each page after its
+  play or replay, and discard any number taken while another one ran.
+- A drop that repeats goes to the `render-engineer` with its replay command;
+  recover it in the same change and consult the user about what remains.
 
 Preload 3D pieces when it pays (the user, 2026-12-19). A mesh built on first
 sight (a cached builder: a helmet, an armour piece, a skin, a held prop)
@@ -322,30 +327,6 @@ up only what the room can show (its rules, roster and team colours). Warm
 up from the lazy chunk that owns the piece, never from the main entry.
 Time the first build before and after, and say it in the PR
 ([rule 5](docs/PERFORMANCE.md#rules-for-every-change)).
-
-What a measure the user starts looks at (the user, 2026-12-18):
-
-- Measure where the game lags, in the pixel mode's Fine grain (the default):
-  high viewpoints over the map and the crowded middle with fighters
-  attacking (the `hot` spots: Landfall's forest, Seraphfall's lava stairs
-  with a saber attack, Tranquility's ship at altitude; Highline is smooth).
-- Change scene often (about 5 s a scene, about 10 minutes a run), keep
-  movement in view, check one screenshot a scene, and never measure a camera
-  facing a static wall.
-- One game tab at a time, never more: before each measure, check that
-  exactly one game page runs in the test Chrome, close each page after its
-  play or replay, and discard any number taken while another one ran.
-- On a big frame drop, stop the sweep, replay the scene until it repeats,
-  then find the cause and fix it: the `perf` agent reports the replayable
-  scene, and the `render-engineer` finds the cause and fixes it.
-- To find where a map lags or check a fix there, start with the targeted
-  pass (about 5 minutes): the `--hot` tour of that map in Fine, then 3 short
-  rounds replaying its slowest scenes. Read the CPU p99 and the long frames,
-  not only the median: a good median can hide stutters
-  ([perf agent](.claude/agents/perf.md#the-targeted-pass-the-default-way-to-look-for-lag-the-user-2026-12-18)).
-- Three levels, all started by the user: quick (`--hot`, about 10 minutes),
-  targeted (one map, about 15 minutes), full (every map, about 40 minutes)
-  ([perf agent](.claude/agents/perf.md)).
 
 ## Git, PRs and releases
 

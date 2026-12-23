@@ -11,6 +11,7 @@ import { FRAME } from '../../shared/beachhead/frame';
 import { gy } from '../../shared/beachhead/ground';
 import { headZ } from '../../shared/beachhead/heads';
 import { BEACHHEAD } from '../../shared/beachhead/level';
+import { GEAR, gearBoxes, gearFloor } from '../../shared/beachhead/gear';
 import { FALLEN } from '../../shared/beachhead/scree';
 import { PLAYER_H, PLAYER_R } from '../../shared/constants/core';
 import { KITS } from '../../shared/kit';
@@ -23,6 +24,9 @@ import { STRIDE } from '../mesh';
 import { cliffs } from './cliff';
 import { headlands } from './heads';
 import { boulder } from './scree';
+import { solids } from './trench/gear/index';
+import { LEVEL } from './trench/data';
+import { createSteps } from '../render/detail/steps';
 
 type V = [number, number, number];
 /** Metres the drawn rock may stand out of the solid, the solid out of the drawing (the worst are the notches between two of the headlands' rocks, narrower than a body), and the metres between two points of either. */
@@ -139,6 +143,72 @@ const bareBy = (p: V): number => {
   }
   return out ? best : 0;
 };
+
+// The equipment of the trenches' rounds (the user, 2026-12-22): each large piece stops a body where it is drawn.
+describe("the rounds' equipment", () => {
+  const steps = createSteps(LEVEL.tile);
+  solids(steps);
+  const o = steps.all().flatMap(t => t.near);
+  const all: V[] = [];
+  points(o, p => all.push(p));
+
+  it('is drawn no further than 0.2 m out of its boxes, up to a man’s height', () => {
+    const boxes = Object.values(GEAR).flatMap(g => gearBoxes(g));
+    let [worst, at] = [0, ''];
+    for (const p of all) {
+      // Over the walls and over a man's head: the gun's barrel, the mast's aerials and their guys.
+      if (p[1] > gy(p[0], p[2]) + 2 || p[1] < gy(p[0], p[2])) {
+        continue;
+      }
+      const d = Math.min(
+        ...boxes.map(({ min, max }) =>
+          Math.hypot(...p.map((v, k) => Math.max(min[k] - v, 0, v - max[k]))),
+        ),
+      );
+      if (d > worst && d < 1) {
+        [worst, at] = [d, p.map(v => v.toFixed(2)).join(' ')];
+      }
+    }
+    expect(worst, at).toBeLessThan(0.2);
+  });
+
+  it('stops nobody where nothing of it is drawn', () => {
+    const bad: string[] = [];
+    for (const [name, g] of Object.entries(GEAR)) {
+      const boxes = gearBoxes(g);
+      const own = all.filter(
+        p =>
+          Math.abs(p[0] - g.at[0]) < g.half[0] + 0.5 && Math.abs(p[2] - g.at[1]) < g.half[1] + 0.5,
+      );
+      const y0 = gearFloor(g);
+      for (const { min, max } of boxes) {
+        const at = (k: number, u: number) => min[k] + (max[k] - min[k]) * u;
+        const lo = Math.max(min[1], y0);
+        for (const u of [0.1, 0.5, 0.9]) {
+          for (const v of [0.25, 0.5, 0.9]) {
+            const y = lo + (max[1] - lo) * v;
+            for (const p of [
+              [min[0], y, at(2, u)],
+              [max[0], y, at(2, u)],
+              [at(0, u), y, min[2]],
+              [at(0, u), y, max[2]],
+              [at(0, u), max[1], at(2, v)],
+            ]) {
+              const d = Math.min(
+                ...own.map(q => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])),
+              );
+              // A table's or a stretcher's open side, narrower than a body, at most.
+              if (d > BARE) {
+                bad.push(`${name} at ${p.map(w => w.toFixed(2))}: ${d.toFixed(2)}`);
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+});
 
 describe("the landing's rocks", () => {
   it('are drawn no further than 0.26 m out of what stops a body', () => {

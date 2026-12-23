@@ -1,12 +1,13 @@
 // The landing's ground (docs/ASSAULT.md "The blockout"): the seabed, the beach, the hill with its
-// three gullies, the bunkers' spurs and floors, the trench under the crest and the shell holes in
+// three gullies, the bunkers' spurs and floors, the trenches behind them (dig.ts) and the shell holes in
 // the sand. Only + - * /, Math.sqrt, Math.abs, Math.floor and the integer hash: the host, the
 // predictor and the drawing build the same lattice (relief.ts). No DOM, no Node API.
 import { noise } from '../maths/noise';
 import { ground, raise, type ReliefDef } from '../relief';
 import type { World } from '../world';
 import { backX, LIP_Y } from './cliff';
-import { BUNKERS, CASEMATE, CELL, FLOOR, FRAME, GULLIES, GULLY, HILL, MID, TRENCH } from './frame';
+import { floorOf } from './dig';
+import { BUNKERS, CASEMATE, CELL, FLOOR, FRAME, HILL, MID } from './frame';
 
 const c1 = (t: number) => Math.min(Math.max(t, 0), 1);
 const sm = (t: number) => c1(t) * c1(t) * (3 - 2 * c1(t));
@@ -135,23 +136,6 @@ export const natural = (x: number, z: number): number => {
 /** Each bunker's floor. */
 export const FLOORS = BUNKERS.map(() => FLOOR);
 
-/** The trench's line at z: its x, zigzagging TRENCH.swing either way every TRENCH.leg m. */
-export const trenchX = (z: number): number => {
-  const t = z / TRENCH.leg;
-  const m = t - 2 * Math.floor(t / 2);
-  return TRENCH.x + TRENCH.swing * (1 - 2 * Math.abs(m - 1));
-};
-/** How open the trench is at z: 1 along its run, 0 at its ends and where it meets a gully. */
-const trenchOpen = (z: number): number => {
-  let k = sm((z - TRENCH.from) / 2) * sm((TRENCH.to - z) / 2);
-  for (const g of GULLIES) {
-    k *= sm((Math.abs(z - g) - GULLY.half - GULLY.wall - 1) / 2);
-  }
-  return k;
-};
-/** The trench's slant: a distance across x divided by this is the distance to its line. */
-const SLANT = Math.sqrt(1 + ((2 * TRENCH.swing) / TRENCH.leg) * ((2 * TRENCH.swing) / TRENCH.leg));
-
 const [[LIP_X, LIP_Z], [LIP_X1, LIP_Z1]] = CASEMATE.wings;
 /** Metres over which a berm's flank rounds into its top, and into the ground at its foot (a concave toe). */
 const [BERM_ROUND, BERM_TOE] = [1.6, 4];
@@ -194,14 +178,12 @@ const bermAt = (lx: number, a: number, f: number, h: number): number => {
 export const LIP = { x: LIP_X, z: LIP_Z, d: LIP_D, n: LIP_N, long: LIP_LONG };
 
 /**
- * The height of the ground at a lattice node: the natural ground, the trench dug in it, the shell
+ * The height of the ground at a lattice node before the trenches are dug: the natural ground, the shell
  * holes in the sand, each bunker's floor level inside its walls (CASEMATE.flat), the earth heaped
- * over its walls and roof behind its wings, and the passage from its back door climbing to the trench.
+ * over its walls and roof behind its wings, and the passage from its back door, climbing out.
  */
-export const at = (x: number, z: number): number => {
+const undug = (x: number, z: number): number => {
   let h = natural(x, z);
-  const d = Math.abs(x - trenchX(z)) / SLANT;
-  h -= TRENCH.deep * (1 - sm((d - TRENCH.half) / TRENCH.wall)) * trenchOpen(z);
   for (const [hx, hz, r] of HOLES) {
     const [dx, dz] = [x - hx, z - hz];
     const e = Math.sqrt(dx * dx + dz * dz) / r;
@@ -227,6 +209,12 @@ export const at = (x: number, z: number): number => {
   return h;
 };
 
+/** The height of the ground at a lattice node: undug(), the trenches dug in it (dig.ts). */
+export const at = (x: number, z: number): number => {
+  const h = undug(x, z);
+  return x > FRAME.wall ? Math.min(h, floorOf(x, z, undug)) : h;
+};
+
 /** Where nobody goes: an ellipse round the play area, which the walls and the depth close first. */
 const BOUND: [number, number, number, number] = [23, MID, 192, 105];
 
@@ -241,3 +229,7 @@ export const RELIEF: ReliefDef = {
 const W = { relief: raise(RELIEF) } as World;
 /** The ground as it is walked on: the lattice in float32, as ground() in relief.ts reads it. */
 export const gy = (x: number, z: number): number => ground(W, x, z);
+
+const U = { relief: raise({ ...RELIEF, at: undug }) } as World;
+/** The ground before the trenches were dug, on the same lattice: what their banks and the wire stand on. */
+export const surface = (x: number, z: number): number => ground(U, x, z);

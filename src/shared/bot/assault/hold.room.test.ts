@@ -3,7 +3,9 @@
 // in the bench's matches (2026-12-22).
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../../constants/core';
+import { gunsOf } from '../../assault/gun';
 import { gy } from '../../beachhead/ground';
+import type { Leg } from '../../routes/legs';
 import { Room } from '../../room';
 import type { Player } from '../../room/shared';
 import { join } from '../../../../test/room';
@@ -64,6 +66,48 @@ describe('a defender at his post', () => {
     expect(spot).not.toEqual([110.9, 30.6, 37.4]);
     expect(bot['goal']).toBeUndefined();
   });
+
+  it("goes on from the nest's door to its gun when its way there took a leg out of a trench", () => {
+    const { room, all, a } = landing(11);
+    const nest = gunsOf(a.def).findIndex(g => g.nest);
+    const { door } = gunsOf(a.def)[nest];
+    const [on, off] = all().reduce<[Player[], Player[]]>(
+      ([u, v], p) => (p.info.team === a.attack ? [[...u, p], v] : [u, [...v, p]]),
+      [[], []],
+    );
+    // One attacker kept on the open beach, for the nests to be manned; the others down.
+    const beach = () =>
+      on.forEach((p, k) =>
+        Object.assign(
+          p.state,
+          k ? { down: 999 } : { x: 40, y: gy(40, 60) + 0.1, z: 60, down: 0, hp: 100 },
+        ),
+      );
+    let bot: Player | undefined;
+    for (let k = 0; k < 10 * TICK_HZ && !bot; k++) {
+      beach();
+      room.tick();
+      bot = off.find(p => p.bot?.['gunPost'] === nest && a.guns[nest].by !== p.info.id);
+    }
+    expect(bot).toBeDefined();
+    // In the sap's mouth, on its way to the door, the leg of that way behind it.
+    const [x, z] = [door[0] + 3.5, 21.4];
+    const y = gy(x, z);
+    Object.assign(bot!.state, { x, y, z, vx: 0, vy: 0, vz: 0, ground: true, mode: 0 });
+    beach();
+    room.tick();
+    const b = bot!.bot!;
+    const leg: Leg = { k: 'leap', at: [x, z], to: [x, z], y, sprint: false };
+    expect(b['goal']).toEqual([...door]);
+    [b['steps'], b['step']] = [[{ to: [x, y, z], leg }, { to: [...door] }], 1];
+    let took = 0;
+    while (took < 6 * TICK_HZ && a.guns[nest].by !== bot!.info.id) {
+      beach();
+      room.tick();
+      took++;
+    }
+    expect(a.guns[nest].by).toBe(bot!.info.id);
+  }, 60_000);
 
   it('leaves its strafe for its way when a wall holds it', () => {
     const { room, all } = landing(5);

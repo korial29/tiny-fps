@@ -2,10 +2,10 @@
 into the haze."""
 import numpy as np
 
-from conquest import dictator_hd as king
 from conquest.lost_hd import ramp
 from conquest.realism import blur, edge, hexf
 
+from . import bust as king
 from .grid import COLS, CX, ROWS, U, at
 from .place import HAZE
 
@@ -35,12 +35,15 @@ def collar(b, X, Y):
         light *= np.clip((30 - Y) / 5, 0.35, 1)  # the crease at its root, on the shoulders
         light -= 0.16 * np.exp(-((q - roll) / 0.05) ** 2) * (q < roll)
         inside = ramp(np.clip(light, 0, 1), ('#16081a', '#4e1628', '#9c3432', '#e06a44'))
-        back = ramp(np.clip(0.42 - 0.35 * (q - roll) / (1 - roll) - 0.15 * t, 0, 1), ('#200a1c', '#3a1428', '#742634'))
+        back = ramp(np.clip(0.42 - 0.35 * (q - roll) / (1 - roll) - 0.15 * t, 0, 1), ('#2a0f21', '#4a1828', '#7c2a36'))
         b[m] = np.where((q < roll)[..., None], inside, back)[m]
         fold = m & (np.abs((q - roll) * (outer - inner)) < 0.2)
         b[fold] = ramp(np.clip(0.9 - 0.4 * t, 0, 1), ('#6a2030', '#c04c38', '#ff9a66'))[fold]
         lip = m & (Y - brim < 0.9)  # the cloth's thickness along the top
-        b[lip] = ramp(np.clip(0.75 - 0.5 * (Y - brim) / 0.9 - 0.3 * (q > roll), 0, 1), ('#4e1628', '#a83c34', '#e87850'))[lip]
+        b[lip] = ramp(np.clip(0.75 - 0.5 * (Y - brim) / 0.9 - 0.1 * (q > roll), 0, 1), ('#4e1628', '#a83c34', '#e87850'))[lip]
+        # One line round its free end, dimmer up in the night: it ended in detached strokes.
+        rim = m & (edge(m, 0, -1) | edge(m, s, 0)) & (q > 0.3)
+        b[rim] = ramp(np.clip(1.1 - t, 0, 1), ('#8c3437', '#c04c38'))[rim]
         out |= m
         under = plates & (np.abs(s * X - 20) < 9) & (Y < 28)  # its shade on the plate it stands on
         b[under] *= 0.7
@@ -55,7 +58,7 @@ def dictator(c):
     S, hy = 4.9, 162  # his head's scale and centre
     B, sy = 5.9, 296  # his body's, wider than life, and his shoulders' line
     fire = np.array([1.0, 0.42, 0.22])
-    L = dict(king.LIGHTS['halo'], to=(-0.25, 0.75, 0.6), rim=np.array([1.0, 0.45, 0.28]), fill=np.array([1.0, 0.5, 0.42]), rim_k=0.55)
+    L = dict(king.HALO, to=(-0.25, 0.75, 0.6), rim=np.array([1.0, 0.45, 0.28]), fill=np.array([1.0, 0.5, 0.42]), rim_k=0.55)
     b = c.copy()
     X, Y = (x - CX) / B, (y - sy) / B + 27  # his own units: the shoulders at 27
     body = king.robe(b, X, Y, 0, 27, 90, L) | king.armour(b, X, Y, 0, 27, 90, L)
@@ -63,7 +66,8 @@ def dictator(c):
     lum = (b @ np.array([0.3, 0.59, 0.11]))[..., None]
     up = np.clip((y - 130) / 200, 0, 1)[..., None]
     b = np.where(body[..., None], (hexf('#1a0a1c') + lum * fire * (0.35 + 0.75 * up)), b)
-    body &= Y >= 25  # dictator_hd.py's own collar goes: flat at this size
+    body &= Y >= 25 + 0.045 * np.clip(np.abs(X) - 14, 0, 99) ** 2  # sloping shoulders, no square corner;
+    # dictator_hd.py's own collar goes: flat at this size
     body |= collar(b, X, Y)
     rx, ry = 11.4 * S, 12.9 * S
     hd = king.Head(x / U, y / U, CX / U, hy / U, rx / U, ry / U)
@@ -97,8 +101,6 @@ def dictator(c):
         by = -0.15 - 0.07 * u + 0.04 * u ** 2
         brow = (np.abs(HY - by) < 0.058 * (1.15 - 0.5 * np.abs(u))) & (np.abs(u) < 1.35)
         b[brow] = ramp(np.clip(0.52 + 0.14 * np.sin(F * 46 + s * HY * 60) * np.sin(F * 23) + 5 * (HY - by), 0, 1), silver)[brow]
-        hair = shape & (np.abs(F) > 0.86) & (s * F > 0) & (HY > -0.42) & (HY < 0.15)
-        b[hair] = ramp(0.28 + 0.16 * np.sin(F * 90 + HY * 7), silver)[hair]
         b[np.hypot((F - s * 0.10) / 0.045, (HY - 0.415) / 0.025) < 1] = hexf(flesh[0])
     beard = king.beard(b, x / U, y / U, hd, L, length=3.1)
     # The beard in its own steps of silver, dark in the middle behind the marine's head.
@@ -116,5 +118,12 @@ def dictator(c):
     sunk = np.clip(0.20 + 0.66 * np.clip((y - 250) / 170, 0, 1) ** 1.2, 0, 0.92)[..., None]
     low = np.clip((y - 90) / 200, 0, 1)[..., None]
     veil = c * 0.6 + (hexf('#3a1230') * (1 - low) + HAZE * low) * 0.4
-    c[fig] = (b * (1 - sunk) + veil * sunk)[fig]
+    # Past his chest nothing is left of him but the glow: his robe's straight edges showed between the
+    # heroes' legs (the user's fifth pass, 2026-12-23).
+    gone = np.clip((y - 290) / 70, 0, 1)[..., None]
+    c[fig] = ((b * (1 - sunk) + veil * sunk) * (1 - gone) + c * gone)[fig]
+    # The dusk behind the heroes' legs keeps the red it had through him.
+    dim = 0.42 * np.exp(-((x - CX) / 260) ** 2) * np.clip((y - 280) / 90, 0, 1) * (y < 440)
+    c[:] = c * (1 - dim[..., None]) + HAZE * dim[..., None]
+    fig &= y < 358
     return fig

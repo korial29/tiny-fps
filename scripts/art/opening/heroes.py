@@ -34,17 +34,17 @@ COLOURS = tuple(dict.fromkeys((INK, *STEEL, *DARK, *HIDE, *PLATE, *SKIN, *SHELL,
 # What each hero wears: the ramp, how dear it is to a pixel of another colour (a bias against stray
 # patches), and the rows it lives in (0 his crown, 1 his soles).
 WEAR = dict(
-    marine=((PLATE, 0, 0.12, 1), (SKIN, 0, 0, 0.14), (DARK, 0.012, 0.1, 0.4), (DARK, 0, 0.4, 0.46), (DARK, 0.03, 0.46, 0.72), (DARK, 0, 0.72, 1), (STEEL, 0.03, 0.14, 0.42)),
+    marineready=((PLATE, 0, 0.12, 1), (SKIN, 0, 0, 0.14), (DARK, 0.012, 0.1, 0.4), (DARK, 0, 0.4, 0.46), (DARK, 0.03, 0.46, 0.72), (DARK, 0, 0.72, 1), (STEEL, 0.03, 0.14, 0.42)),
     ninja=((STEEL, 0, 0, 1), (GOLD, 0, 0.3, 0.5), (SKIN, 0, 0.03, 0.1)),
     hunter=((HIDE, 0, 0, 1), (STEEL, 0, 0, 1)),
     astro=((SHELL, 0, 0, 1), (DARK, 0, 0, 1), (RED, 0.004, 0.1, 0.5)),
     xeno=((STEEL, 0, 0, 1),),
 )
 # How far a hero's own lights are pulled apart before the cut, and lifted.
-TONE = dict(marine=(1.1, 0.0), ninja=(1.25, 0.03), hunter=(1.25, 0.02), astro=(1.15, 0.0), xeno=(1.22, -0.005))
+TONE = dict(marineready=(1.1, 0.0), ninja=(1.25, 0.03), hunter=(1.25, 0.02), astro=(1.15, 0.0), xeno=(1.22, -0.005))
 
 # How much of the seams and the ridges is brought back.
-CRISP = dict(marine=0.7, ninja=0.5, hunter=0.6, astro=0.6, xeno=0.4)
+CRISP = dict(marineready=0.7, ninja=0.5, hunter=0.6, astro=0.6, xeno=0.4)
 
 
 def lin(a):
@@ -186,6 +186,15 @@ def hero(name, x, foot, scale, lights, lift=1.0, dye=None, glow=None):
     out[hot & (v < 0.6)] = hexf(RIM[1])
     out[hot & (v >= 0.6)] = hexf(RIM[0])
     return out, m
+
+
+def reach(out, m, x0, x1, y0, y1, by):
+    """A leg between the columns x0..x1 drawn out below y0, so its sole goes from y1 to y1 + by."""
+    a, b = out.copy(), m.copy()
+    m[y0:, x0:x1] = False
+    for y in range(y0, y1 + by + 1):
+        k = round(y0 + (y - y0) * (y1 - y0) / (y1 + by - y0))
+        out[y, x0:x1], m[y, x0:x1] = a[k, x0:x1], b[k, x0:x1]
 
 
 def put(im, out, m):

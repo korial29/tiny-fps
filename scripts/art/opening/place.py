@@ -66,6 +66,12 @@ def towers(c, rnd):
             side = (x > x0 + w * 0.72)[..., None]
             wall = wall * np.where(side, 1.35, 1.0)
             c[m | crown | mast] = wall[m | crown | mast]
+            # What stands on the roofs and runs down the walls, a step from the wall and no more.
+            tank = (np.abs(x - x0 - w * 0.86) < 3) & (y >= top - 7) & (y < top)
+            shed = (x >= x0 + 2) & (x < x0 + w * 0.18) & (y >= top - 4) & (y < top)
+            c[tank | shed] = wall[tank | shed] * 0.8
+            c[m & (((y - top) // U) % 16 == 13) & (x < x0 + w * 0.72)] *= 0.78  # a ledge every four floors
+            c[m & (np.abs(x - x0 - w * 0.72) < 1.1)] *= 0.72  # the corner
             rim = m & ((x >= x0 + w - 2) | (y < top + 2))
             c[rim] = c[rim] * 0.4 + hexf('#ff8c50') * 0.6
             for _ in range(len(range(top + 7, HORIZON + 10, 7)) * len(range(x0 + 5, x0 + w - 5, 5))):
@@ -75,6 +81,9 @@ def towers(c, rnd):
                 for wx in range(x0 // U + 2, (x0 + w) // U - 2, 3):
                     if own.random() < 0.26 and 0 <= wx < COLS:
                         c[wy:wy + 1 + depth, wx] = c[wy, wx] * (1 - lit * 0.75) + hexf('#ffc070') * lit * 0.75
+                        panes[wy:wy + 1 + depth, wx] = True
+                    elif 0 <= wx < COLS and (wx * 7 + wy * 5) % 11 < 4:  # some of the unlit ones
+                        c[wy:wy + 1 + depth, wx] *= 0.62
                         panes[wy:wy + 1 + depth, wx] = True
     return panes
 
@@ -213,7 +222,7 @@ def ledge(c, rnd):
     k = (glow * lit)[..., None]
     c[:] = c * (1 - k) + hexf('#ff9a60') * k
     for cx, cy, w, h, lean in ((36, 474, 26, 12, -9), (150, 487, 17, 8, 12), (356, 487, 15, 7, -8), (410, 495, 9, 5, 14), (566, 493, 11, 6, -12),
-                               (603, 488, 17, 8, 7), (866, 480, 22, 10, 8), (932, 468, 28, 13, -6), (822, 494, 10, 5, -10), (196, 492, 8, 4, -14),
+                               (603, 488, 17, 8, 7), (894, 486, 16, 8, 8), (932, 468, 28, 13, -6), (822, 494, 10, 5, -10), (196, 492, 8, 4, -14),
                                (462, 505, 15, 8, 9), (490, 510, 11, 6, -10), (541, 505, 16, 9, -7)):
         stone(c, cx, cy, w, h, lean, rnd)
     bar(c, ((170, 492), (176, 476), (188, 468), (198, 470)))

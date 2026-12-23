@@ -31,6 +31,19 @@ composition, the poses, the light and the colours stay. It is not a reduction of
 - opening/heroes.py: the heroes, a short ramp a material, flat steps, a rim and an outline a pixel wide.
 - opening/touches.py: what that grid loses, placed by hand: faces, hands, weapons, teeth, seams.
 
+The fourth pass (the user, 2026-12-23: "essaie d'améliorer cette image en gardant l'esprit pixel art")
+keeps the grid, the places, the poses and the light, and redraws what read badly: opening/plates.py, the
+armour of the marine and of the trooper plate by plate, their boots and the xeno's limbs; in touches.py
+their hands, the marine's face, the Dictator's hair and beard, the rubble in facets, the blade's light on
+the ninja. opening/bust.py keeps the Dictator's first model, which the conquest no longer has.
+
+The fifth pass (the user, the same day: "bien ! encore une passe alors") joins the xeno's near arm and
+gives the marine his combat-ready idle, legs apart, on the lookout, his right leg bent forward and his
+left one straight (plates.brace; camera posterlow, --speed 0 --frames 1 --fps 3 --warmup 120
+--set rifled:1,rifle:90,clip:30; cutready.py). The Hunter and the ninja stay as the fourth pass drew
+them. One eye for all, on the horizon: the camera is as low as it, the marine's feet are the lowest, on
+a slab in front of the roof's edge, and each hero has his contact shadow.
+
 Only the sky is dithered, a checker where two of its bands meet. Do not change its composition, its poses
 or its colours without asking.
 
@@ -46,10 +59,10 @@ import numpy as np
 from PIL import Image
 
 from conquest.realism import hexf
-from opening import touches
+from opening import plates, touches
 from opening.dictator import TONES, dictator
 from opening.grid import COLS, H, ROWS, U, W, at, nearest, tidy
-from opening.heroes import COOL, WARM, blue, dull, hero, put
+from opening.heroes import COOL, WARM, blue, dull, hero, put, reach
 from opening.place import cast, ground, ledge, moon, ruins, sky, towers, wreck
 from scene import REFS, coded
 
@@ -73,7 +86,7 @@ HEROES = (
                                       glow=lambda f: (f[..., 0] > 0.75) & (f[..., 0] > f[..., 1] * 1.3))),
     ('ninja', (256, 485, 0.350), dict(lights=mix(right=(WARM, 1.4), back=(WARM, 0.8), front=(COOL, 0.8), left=(COOL, 0.35)), lift=1.3)),
     ('xeno', (754, 495, 0.440), dict(lights=mix(left=(WARM, 0.7), back=(WARM, 0.7), right=(COOL, 0.35), front=(COOL, 0.3)), dye=dull)),
-    ('marine', (492, 562, 0.435), dict(lights=mix(left=(WARM, 0.35), right=(WARM, 0.45), back=(WARM + 0.2, 0.4), front=(COOL + 0.25, 0.42)), dye=blue)),
+    ('marineready', (530, 512, 0.400), dict(lights=mix(left=(WARM, 0.35), right=(WARM, 0.45), back=(WARM + 0.2, 0.4), front=(COOL + 0.25, 0.42)), dye=blue)),
 )
 
 
@@ -109,6 +122,8 @@ def title(scenery=False):
     air &= ~land
     # The figures are drawn for the scenery too: they hide its embers.
     figures = [(name, *hero(name, *place, **kw)) for name, place, kw in HEROES]
+    reach(*figures[1][1:], 322, 346, 205, 230, 3)
+    plates.brace(*figures[-1][1:])
     if not scenery:
         air &= ~tyrant
         cast(c, [(m, place[1]) for (_, _, m), (_, place, _) in zip(figures, HEROES)])
@@ -124,18 +139,32 @@ def title(scenery=False):
         a, _, _ = nearest(np.clip(c, 0, 1), TONES)
         im[his] = np.array([hexf(p) for p in TONES])[tidy(a, his)][his]
         touches.dictator(im)
-    for name, out, m in figures:
+        touches.feet(im)
+    bare = im.copy()
+    for name, out, m in figures[:-1]:
         if not scenery:
             put(im, out, m)
-            getattr(touches, name)(im)
+            getattr(touches, name)(im, m)
         cover |= m
+    drawn = (im != bare).any(-1)  # their outlines and what they hold, where no ember shows either
     y, _ = at()
     front *= (1 - 0.6 * np.clip((y - 500) / 26, 0, 1))[..., None]
     im[edge] = cut(np.clip(front, 0, 1), np.zeros_like(air), np.zeros_like(air))[edge]
+    touches.rubble(im)
+    # The marine stands in front of the roof's broken edge, not behind it.
+    touches.step(im)
+    _, out, m = figures[-1]
+    cover |= m
+    if not scenery:
+        touches.rest(im, 230, 253, 14)
+        touches.rest(im, 306, 255, 17)
+        put(im, out, m)
+        touches.marine(im, m)
     for _ in range(70):
         ex, ey = rnd.randrange(W) // U, rnd.randrange(200, 470) // U
         if not cover[ey, ex] and rnd.uniform(0.3, 0.9) > 0.5:
-            im[ey, ex] = hexf(EMBER)
+            if not drawn[ey, ex]:
+                im[ey, ex] = hexf(EMBER)
     return Image.fromarray((im * 255).round().astype(np.uint8))
 
 
@@ -170,7 +199,7 @@ if __name__ == '__main__':
     elif len(sys.argv) > 1:
         title().save(sys.argv[1])
     else:
-        for name, scenery in (('title-v4', False), ('backdrop-v4', True)):
+        for name, scenery in (('title-v7', False), ('backdrop-v7', True)):
             out = os.path.join(REFS, 'title-art', name + '.png')
             title(scenery).save(out)
             print(out)

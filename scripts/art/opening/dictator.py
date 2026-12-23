@@ -2,10 +2,10 @@
 into the haze."""
 import numpy as np
 
-from conquest import dictator_hd as king
 from conquest.lost_hd import ramp
 from conquest.realism import blur, edge, hexf
 
+from . import bust as king
 from .grid import COLS, CX, ROWS, U, at
 from .place import HAZE
 
@@ -55,7 +55,7 @@ def dictator(c):
     S, hy = 4.9, 162  # his head's scale and centre
     B, sy = 5.9, 296  # his body's, wider than life, and his shoulders' line
     fire = np.array([1.0, 0.42, 0.22])
-    L = dict(king.LIGHTS['halo'], to=(-0.25, 0.75, 0.6), rim=np.array([1.0, 0.45, 0.28]), fill=np.array([1.0, 0.5, 0.42]), rim_k=0.55)
+    L = dict(king.HALO, to=(-0.25, 0.75, 0.6), rim=np.array([1.0, 0.45, 0.28]), fill=np.array([1.0, 0.5, 0.42]), rim_k=0.55)
     b = c.copy()
     X, Y = (x - CX) / B, (y - sy) / B + 27  # his own units: the shoulders at 27
     body = king.robe(b, X, Y, 0, 27, 90, L) | king.armour(b, X, Y, 0, 27, 90, L)

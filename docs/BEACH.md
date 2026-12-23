@@ -624,8 +624,8 @@ the landing's.
   2026-12-23): `room()` follows each trunk's bend past `KEEP_OUT`'s boxes, and the pair moves along
   the edge until clear. The two homes are alike where both homes' trunks allow it; else each has its
   own places (about one forest in three), then a lower block, then a statue 2.9 m wide (seed 16's blue).
-- **The forest statue's light**: the crowns keep the sun off it, so its emblem glows at 0.3 of its
-  colours (`HOME_GLOW`, `statue()`'s `glow`; the user, 2026-12-23: too dark there); 0.6 looked like a lamp.
+- **The forest statue's light**: the crowns keep the sun off it, so its emblem glows at 0.4 of its
+  colours (`HOME_GLOW`, `statue()`'s `glow`; the user, 2026-12-23: too dark there); 0.3 was grey on a bright day, 0.6 looked like a lamp at dusk.
 - **Glow**: the banners' fronts at 0.7 of their colours (`CREST_LAMP`), chosen on renders of 0.5,
   0.7 and 0.9 in the noon's sun, against it and in the forest's shade.
 - **Vertices**: +11,712 on Landfall, 10,428 on a forest seed (the Krigare against the Terrans).

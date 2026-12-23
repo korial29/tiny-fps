@@ -237,8 +237,8 @@ export const KEEP_OUT = {
   ],
   banner: [1.5, 0.2, 0, 6.2],
 };
-/** The share of its colours that statue glows at: the crowns keep the sun off it (the user, 2026-12-23: too dark there, the Terran star above all), chosen on renders of 0.3, 0.45 and 0.6: past it, it reads as a lamp. */
-export const HOME_GLOW = 0.3;
+/** The share of its colours that statue glows at: the crowns keep the sun off it (the user, 2026-12-23: too dark there, the Terran star above all), chosen on renders of 0.3 to 0.6: 0.3 is grey on a bright day, 0.6 reads as a lamp at dusk. */
+export const HOME_GLOW = 0.4;
 /** The block of the ruins' stone under it: half its width and depth, its height and the least of it where the trees' solid is low, its rim course (its height and lip), its bevel, shade and moss. */
 export const ALTAR = {
   w: 1.05,

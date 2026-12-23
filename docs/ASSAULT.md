@@ -351,6 +351,9 @@ relief, `parapet.ts` walls them.
   the walls: mortar, its rounds and tubes; crates under a tarpaulin and pallets of shells; radio sets, mast,
   dish, generator and jerrycans; a towed howitzer under a camouflage net; stretchers, chests and oxygen under
   an awning, with no white box nor cross that would read as a health pack.
+- **Balance.** The network helps the defence: the summit is taken in 32 of 67 complete rounds (48 %), 58 of 77
+  (75 %) before it, over 32 bot matches of 13 minutes each. The layout does it, not the equipment (28 of 68 with
+  bare walls). The user keeps it (2026-12-23).
 - Moved off the trenches: the rocket launcher (112, 50.3), the flak shotgun (134, 75), a pack, two
   ammunition boxes.
 

@@ -24,8 +24,9 @@ import random
 import numpy as np
 from PIL import Image
 
-from .advisor_hd import H, W, blendm, dot, eye, glow, lit_trace, noise, quantise_soft
+from .advisor_hd import H, W, blendm, dot, glow, lit_trace, noise, quantise_soft
 from .adv_terran_arm import arm
+from .adv_terran_eyes import brows, eyes, sockets
 from .adv_terran_neck import collar, neck
 from .dictator_hd import ramp
 from .realism import Picture, blur, edge, grid, hexf, selout
@@ -42,19 +43,17 @@ WALL = ['#04060c', '#0a0e1c', '#111a2e', '#1a2742', '#2a3e62']
 GREY = ('#1c1c22', '#46464e', '#7c7c84', '#b4b4ba', '#e4e4e8')  # his crew cut and brows
 SKIN = ('#2a1414', '#6e3e30', '#a8705a', '#d8a486', '#f4d0b4')
 LIPS = ('#2a0e10', '#6e3432', '#c46c62')
-IRIS = ('#1e2a26', '#4e6a5c', '#8aa894')
-CATCH = '#fff8f0'
 # The marines' materials (terran_hd.py), his skin warmer and lighter: a face seen close.
 OWN = dict(MATERIALS, skin=(('#2e1616', '#b07a5e', '#f6d6bc'), 1.5, 0.97))
 # His skin's steps, kept exact through the palette's cut, so the face's light runs smooth.
 SKIN_STEPS = ('#3a1e1c', '#4e2a24', '#64382c', '#7a4636', '#8e5644', '#a26a52', '#b87e64', '#cc9478', '#e0ac90',
               '#f0c4a8')
 # The finished picture's colours, taken as they are, so a retouch of the arms leaves every other pixel
-# (the user, 2026-12-23).
+# (the user, 2026-12-23). Five near-blacks one step from a neighbour went to the eyes' own colours.
 LOOK = (
-    '#020204', '#030307', '#03030a', '#030409', '#03030b', '#02030c', '#03040b', '#03050b', '#03040c', '#04030c', '#03050d',
-    '#04060c', '#04060f', '#06060e', '#06080d', '#06080e', '#060810', '#060911', '#050913', '#070a12', '#070a15', '#080b13',
-    '#080b16', '#080c16', '#090c18', '#0a0d19', '#0e0e15', '#0a0e1c', '#090d1f', '#0b0f1d', '#0b101c', '#0b0f1e', '#0b1020',
+    '#020204', '#030307', '#03030a', '#02030c', '#03040b', '#03050b', '#03040c', '#03050d',
+    '#04060c', '#04060f', '#06060e', '#06080e', '#060810', '#060911', '#050913', '#070a12', '#070a15', '#080b13',
+    '#080b16', '#080c16', '#090c18', '#0a0d19', '#0e0e15', '#0a0e1c', '#090d1f', '#0b0f1d', '#0b101c', '#0b1020',
     '#0c1221', '#0d1323', '#0f1422', '#0e1424', '#2a0e10', '#0f1628', '#0f1728', '#0e152b', '#10172a', '#11192b', '#251819',
     '#0c1338', '#111a30', '#121b30', '#131c31', '#10193d', '#141e34', '#162237', '#0c164e', '#3a1e1c', '#1c263a', '#0d1956',
     '#392722', '#142159', '#362f35', '#4e2a24', '#15267f', '#1e2f6f', '#64382c', '#6e3432', '#46464e', '#684637', '#253d84',
@@ -229,7 +228,7 @@ def cigar(c, body, back):
 
 def face(c, body):
     """The officer's own traits over the capture's head: a grey crew cut in short strands with its
-    sheen, the eyes pushed (lids, irises, catchlights), grey brows, a closed mouth, the lines of his
+    sheen, grey brows (the eyes come last, adv_terran_eyes.py), a closed mouth, the lines of his
     years, the scar from his brow down his cheek."""
     y, x = grid(H, W)
     X, Y = x - FX, y - FY  # the capture's own pixels
@@ -242,17 +241,8 @@ def face(c, body):
     c[cap] = ramp(s, GREY)[cap]
     blendm(c, cap & (Y < 8 + (X - 262) * 0.1) & (X < 300), DAWN * 0.9, 0.22)
     blendm(c, cap & ~np.roll(cap, 1, 0) & (Y > 10), SKIN[2], 0.4)  # the hairline thinning into the skin
-    for ex, ey, fs in ((FX + 257, FY + 61, 0.8), (FX + 288, FY + 61, 1.0)):
-        eye(c, ex, ey, 14, 4.6, IRIS, look=-0.5, key=-1, lid=0.5, lash='#1a0c0c', lidcol=SKIN[3], white='#d6cbc0', fs=fs,
-            squint=0.15, iris_r=3.0)
-        ix = ex - 1.75 * fs  # the catchlight: the globe's light, high on the iris towards it
-        dot(c, ix - 1, ey - 1, CATCH)
-        dot(c, ix, ey - 1, CATCH, 0.7)
-        for i in range(-9, 10):  # the brow: grey hair, heavier at the inner end
-            bx = ex + i * fs
-            by = ey - 9 + abs(i + 3) * 0.12 + (0.9 if i > 4 else 0)
-            for j in range(2 if i < 3 else 1):
-                dot(c, bx, by - j, GREY[2] if (i + j) % 3 == 0 else GREY[1], 0.7)
+    sockets(c)
+    brows(c)
     for dx, dy in ((10, -2), (11, -3), (12, -3), (10, 1), (11, 1), (12, 2), (11, 0), (13, 0)):  # crow's feet
         dot(c, FX + 288 + dx, FY + 61 + dy, SKIN[1], 0.5)
     for fy in (34, 39, 44):  # forehead lines
@@ -375,4 +365,4 @@ def advisor_terran():
     c = np.clip(c, 0, 1)
     im = quantise_soft(c, head, palette=LOOK)
     im.paste(quantise_soft(c, gloves, palette=LEATHER_LOOK), mask=Image.fromarray(gloves))
-    return Picture(im)
+    return Picture(Image.fromarray(eyes(im)))

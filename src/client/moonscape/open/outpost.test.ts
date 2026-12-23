@@ -6,7 +6,7 @@ import { STACK } from '../../../shared/gen/open/types';
 import { STRIDE } from '../../mesh';
 import { drive } from '../../render/tasks';
 import { clump } from './clumps';
-import { fieldOf } from './field';
+import { fieldOf } from '../../open/field';
 import outpost from './outpost';
 
 /** Metres a drawing may pass its box by; the most vertices of a map. */

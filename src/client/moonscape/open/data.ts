@@ -3,11 +3,6 @@
 // the plain round it. Metres and linear RGB unless said.
 import type { Vec3 } from '../../mesh';
 
-// --- field.ts ---
-
-/** The cells kept round the map in the field, and how many times its distances are softened: the outline the banks follow. */
-export const FIELD = { pad: 40, soften: 5 };
-
 // --- ground.ts ---
 
 /** The ground's tiles, and how light it is: its mean, its slow swells, its mottle, the packed ways, the paler patches, what a crater threw out. */
@@ -38,8 +33,6 @@ export const BOWL = { from: 0.9, at: 0.35, steep: 1.35, crater: 7.5, plain: 12 }
 /** The light of a bowl's bottom, of the plain. */
 export const DEEP = 0.62;
 export const FAR = 0.8;
-/** The outline's points, one every so many metres. */
-export const STEP = 1.4;
 /** The tiles past the site: how far they go and their side, near, middle and far. */
 export const RINGS: [out: number, side: number][] = [
   [20, 2],
@@ -64,9 +57,7 @@ export const [WHITE, AMBER, ORANGE]: Vec3[] = [
 export const BEACON = { every: 7, half: 0.17, rgb: [1.5, 1.15, 0.6] as Vec3 };
 /** A square's kerb of steel round its plates. */
 export const KERB: Vec3 = [0.34, 0.35, 0.38];
-/** A plane's pad: its radius, its rings, its lamps; a jeep's bay: half its width and length, its lines. */
-export const PAD = { r: 7, sides: 40, rings: [6.3, 3.6], w: 0.28, lamps: 16 };
-export const BAY = { w: 1.8, l: 3, t: 0.16 };
+/** The ships' pads and the jeeps' bays: their ground (../../open/pads.ts). */
 export const DARK: Vec3 = [0.13, 0.135, 0.15];
 
 // --- edges.ts ---

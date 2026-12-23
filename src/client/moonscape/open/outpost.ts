@@ -16,7 +16,7 @@ import { heavens } from '../sky';
 import { around } from './around';
 import { clump, screen } from './clumps';
 import { edges, ramps } from './edges';
-import { fieldOf } from './field';
+import { fieldOf } from '../../open/field';
 import { banks, beyondEdge, level, regolith, stones } from './ground';
 import { marks, plates } from './plates';
 

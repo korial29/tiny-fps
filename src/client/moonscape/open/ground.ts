@@ -12,6 +12,7 @@ import { unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { ease } from '../../shape/ease';
 import { lerp } from '../../shape/vec';
+import { beyond, rings } from '../../open/rings';
 import { boulder } from '../rocks';
 import {
   BANK,
@@ -29,7 +30,7 @@ import {
   TONE,
   WEAVE,
 } from './data';
-import type { Field } from './field';
+import type { Field } from '../../open/field';
 
 /** A vertex of regolith: its light packed over `pal`, twice its tint's index (render/level.ts). */
 type Put = (o: number[], p: Vec3, n: Vec3, light: number) => void;
@@ -93,10 +94,6 @@ const fall = (d: number, deep: number) => {
   return BOWL.at - a * (1 - Math.exp((-BOWL.steep * (d - BOWL.from)) / a));
 };
 
-/** Metres past the site's rectangle. */
-const beyond = (f: Field, x: number, z: number) =>
-  Math.hypot(Math.max(-x, x - f.w, 0), Math.max(-z, z - f.l, 0));
-
 /** The great crater's floor round the site and its wall, over the plain's mean height. */
 const plain = (f: Field, x: number, z: number) => {
   const d = beyond(f, x, z);
@@ -139,78 +136,15 @@ export const under = (f: Field, x: number, z: number) => {
 
 /** What lies past the ground's edge into `o`: the bowls and the plain, in rings of tiles wider and wider. */
 export const beyondEdge = (o: number[], open: OpenDef, f: Field, put: Put) => {
-  const { ground } = open;
-  const cuts = (lo: number, hi: number, side: number) => {
-    const n = Math.round((hi - lo) / side);
-    return Array.from({ length: n + 1 }, (_, i) => lerp(lo, hi, i / n));
-  };
-  RINGS.forEach(([out, side], ring) => {
-    const [xs, zs] = [cuts(-out, f.w + out, side), cuts(-out, f.l + out, side)];
-    const had = ring ? RINGS[ring - 1][0] : 0;
-    const next = RINGS[ring + 1];
-    const seen = new Map<number, [Vec3, Vec3, number]>();
-    /** The height, on this ring's outer side read along the next one's tiles: no gap between the two. */
-    const height = (x: number, z: number): number => {
-      if (next) {
-        const [far, wide] = next;
-        const along = (v: number, size: number) => {
-          const n = Math.round((size + 2 * far) / wide);
-          const step = (size + 2 * far) / n;
-          const k = Math.floor((v + far) / step + 1e-6);
-          return [k * step - far, (k + 1) * step - far];
-        };
-        if (x === -out || x === f.w + out) {
-          const [a, b] = along(z, f.l);
-          return lerp(under(f, x, a), under(f, x, b), (z - a) / (b - a));
-        }
-        if (z === -out || z === f.l + out) {
-          const [a, b] = along(x, f.w);
-          return lerp(under(f, a, z), under(f, b, z), (x - a) / (b - a));
-        }
-      }
-      return under(f, x, z);
-    };
-    const vert = (i: number, j: number) => {
-      const key = i + j * 4096;
-      let v = seen.get(key);
-      if (!v) {
-        const [x, z] = [xs[i], zs[j]];
-        const e = Math.min(side / 2, 4);
-        const n = unit([
-          under(f, x - e, z) - under(f, x + e, z),
-          2 * e,
-          under(f, x, z - e) - under(f, x, z + e),
-        ]);
-        const y = height(x, z);
-        const inside = beyond(f, x, z) === 0;
-        const dark = inside
+  rings(f, RINGS, under, c => {
+    for (const k of [0, 1, 2, 0, 2, 3]) {
+      const [x, y, z] = c[k].p;
+      const dark =
+        beyond(f, x, z) === 0
           ? lerp(1, DEEP, clamp(-y / BOWL.crater))
           : lerp(1, FAR, clamp(-y / BOWL.plain));
-        const light = dark * (0.93 + 0.14 * noise(x * 0.03, z * 0.03, 13));
-        seen.set(key, (v = [[x, ground + y, z], n, light]));
-      }
-      return v;
-    };
-    // Where this ring starts: the tiles wholly within the last one's are its own.
-    const within = (a: number, b: number, size: number) =>
-      a >= -had - 1e-6 && b <= size + had + 1e-6;
-    for (let j = 0; j + 1 < zs.length; j++) {
-      for (let i = 0; i + 1 < xs.length; i++) {
-        if (ring) {
-          if (within(xs[i], xs[i + 1], f.w) && within(zs[j], zs[j + 1], f.l)) {
-            continue;
-          }
-        } else if (
-          // Not under the level ground.
-          [0, 1].every(a => [0, 1].every(b => f.past(xs[i + a], zs[j + b]) < 0.6))
-        ) {
-          continue;
-        }
-        const c = [vert(i, j), vert(i + 1, j), vert(i + 1, j + 1), vert(i, j + 1)];
-        for (const k of [0, 1, 2, 0, 2, 3]) {
-          put(o, ...c[k]);
-        }
-      }
+      const light = dark * (0.93 + 0.14 * noise(x * 0.03, z * 0.03, 13));
+      put(o, [x, open.ground + y, z], c[k].n, light);
     }
   });
 };

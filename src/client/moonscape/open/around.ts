@@ -13,7 +13,7 @@ import { DISH, mast } from '../props';
 import { ranges } from '../ranges';
 import { COPING, DOMES, HULL, LAMP, ORANGE, STEEL, WINDOW } from './data';
 import { under } from './ground';
-import type { Field } from './field';
+import type { Field } from '../../open/field';
 
 const TAU = 2 * Math.PI;
 

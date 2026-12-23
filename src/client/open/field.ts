@@ -1,9 +1,9 @@
-// Where the open Tranquility's ground ends, read off its floors (WorldDef.open): the distance to the
+// Where an open map's ground ends (Tranquility's, Landfall's), read off its floors (WorldDef.open): the distance to the
 // nearest edge at every metre, softened so that the banks and the bowls run round where the floor's
 // cells go by steps; the outlines themselves; how much of a surface lies about a point. Pure.
-import type { OpenDef } from '../../../shared/gen/open/types';
-import { SURF } from '../../../shared/gen/open/types';
-import { clamp } from '../../../shared/maths/clamp';
+import type { OpenDef } from '../../shared/gen/open/types';
+import { SURF } from '../../shared/gen/open/types';
+import { clamp } from '../../shared/maths/clamp';
 import { FIELD, STEP } from './data';
 
 /** The squared distance of each point of a row to the nearest of its zeros, `f` its squared distances so far (Felzenszwalb's parabolas). */
@@ -74,6 +74,8 @@ export interface Field {
   l: number;
   /** Metres past the ground's edge at (x, z): over 0 off it, under 0 on it. */
   past: (x: number, z: number) => number;
+  /** The same by the floor's own cells, not softened: where the walls stand. */
+  edge: (x: number, z: number) => number;
   /** The way the ground ends at (x, z), unit. */
   way: (x: number, z: number) => [number, number];
   /** Whether the ground there is bare, at the ground's level (true past the edge too where the nearest floor is). */
@@ -118,7 +120,8 @@ export const fieldOf = (open: OpenDef): Field => {
       L,
     ),
   ];
-  let s: Float64Array = off.map((v, i) => (v ? v - 0.5 : 0.5 - on[i]));
+  const hard: Float64Array = off.map((v, i) => (v ? v - 0.5 : 0.5 - on[i]));
+  let s = hard;
   for (let k = 0; k < FIELD.soften; k++) {
     s = soft(s, W, L);
   }
@@ -158,6 +161,7 @@ export const fieldOf = (open: OpenDef): Field => {
     w,
     l,
     past,
+    edge: (x, z) => read(hard, x, z),
     way,
     bare,
     share: (k, x, z) => (surfs.has(k) ? read(surfs.get(k)!, x, z) : 0),

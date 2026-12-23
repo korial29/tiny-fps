@@ -6,13 +6,23 @@ import { problems as pickupProblems } from '../../../test/pickups';
 import { POINT_R } from '../../../src/shared/tactics/data';
 import { boxes, tacticsOf } from '../../../src/shared/tactics/buildings/brushes';
 import { RELAY_AT, PAD_AT, PLANT_AT } from '../../../src/shared/tactics/buildings/data';
-import { fixedParts, ownerParts } from './mesh';
+import { buildingWarmups, fixedParts, ownerParts } from './mesh';
 
 const highline = MAPS.highline;
 const own = highline.brushes.length;
 const def = tacticsOf(highline);
 
 describe('the control points’ buildings', () => {
+  it('builds ahead every mesh the match can show, into the caches its frames read', () => {
+    // view.ts runs these in idle time: the frame's drawBuildings() then builds nothing.
+    const built = buildingWarmups().map(w => w());
+    expect(built).toHaveLength(10);
+    expect(built[0]).toBe(fixedParts());
+    [0, 1, 2].forEach(i =>
+      [-1, 0, 1].forEach((o, k) => expect(built[1 + i * 3 + k]).toBe(ownerParts(i, o))),
+    );
+  });
+
   it('adds ghost brushes alone, into no brush of the map’s', () => {
     const added = def.brushes.slice(own);
     expect(added).toHaveLength(boxes().length);

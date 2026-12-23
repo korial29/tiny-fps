@@ -73,6 +73,21 @@ describe('the bunkers’ guns: the prompt', () => {
     expect(gunAct(body(), LANDING, landing(), 1, true)).toBe('');
   });
 
+  it('shows its reticle on a gun alone, red while overheated, tighter zoomed', () => {
+    const screen = document.createElement('div');
+    const post = createGunPost(screen, build(BEACHHEAD));
+    const reticle = screen.children[1] as HTMLElement;
+    expect(reticle.hidden).toBe(true);
+    post.heat({ k: 0, heat: 0, hot: false });
+    expect(reticle.hidden).toBe(false);
+    const ready = reticle.style.color;
+    post.heat({ k: 0, heat: GUN_HEAT, hot: true }, 1);
+    expect(reticle.style.color).not.toBe(ready);
+    expect(reticle.style.transform).toBe('scale(0.75)');
+    post.heat(undefined);
+    expect(reticle.hidden).toBe(true);
+  });
+
   it('shows the way off for OUT_HINT seconds after mounting, then the heat bar alone', () => {
     const screen = document.createElement('div');
     const post = createGunPost(screen, build(BEACHHEAD));
@@ -82,9 +97,13 @@ describe('the bunkers’ guns: the prompt', () => {
     expect(post.act(body(), landing(), 1, held, 1000 + OUT_HINT * 1000)).toBe('');
     expect(post.act(body(), landing(), 1, undefined, 9000)).toBe(MAN_ACT);
     post.heat({ k: 0, heat: GUN_HEAT / 2, hot: false });
-    const bar = screen.lastElementChild as HTMLElement;
+    const bar = screen.children[0] as HTMLElement;
     expect(bar.hidden).toBe(false);
     expect(bar.textContent).toBe('HEAT');
+    // The match's own style makes every div a black box as high as the screen (play/shell.ts).
+    for (const el of [bar, bar.firstElementChild as HTMLElement]) {
+      expect([el.style.height, el.style.background]).toEqual(['auto', 'none']);
+    }
     post.heat({ k: 0, heat: GUN_HEAT, hot: true });
     expect(bar.textContent).toBe('OVERHEAT');
     post.heat(undefined);

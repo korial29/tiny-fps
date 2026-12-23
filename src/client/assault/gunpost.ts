@@ -24,6 +24,7 @@ import { redden } from './gun/redden';
 import { gunEye, mounted } from './gun/rider';
 import { createHeatBar } from './heat';
 import { LEAVE_ACT, gunAct } from './hint';
+import { createReticle } from './reticle';
 
 /** The predictor's view of the gun the own player holds (Predictor.gunning()). */
 type Held = { k: number; heat: number; hot: boolean } | undefined;
@@ -41,8 +42,8 @@ export interface GunPost {
     now: number,
     xeno?: boolean,
   ): string;
-  /** The held gun's heat bar; hidden off a gun. */
-  heat(held: Held): void;
+  /** The held gun's heat bar and its reticle, `zoom` (0 to 1) of the way in; hidden off a gun. */
+  heat(held: Held, zoom?: number): void;
   /**
    * `bodies` as drawn: each gunner (AssaultState.guns' `gunner`) round his gun's pivot, his
    * hands on its grips and nothing else in them (gun/rider.ts); the others as they are. The own
@@ -103,6 +104,7 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
       ? pieces.push({ m: stored(key, src), q: quatOf(axes), t: at, k: 1 })
       : place(o, src, at, axes, [0, 0, 0], 1);
   const bar = createHeatBar(screen);
+  const reticle = createReticle(screen);
   /** When the own player mounted the gun he holds, ms; -1 off a gun. */
   let since = -1;
   return {
@@ -114,7 +116,10 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
       since = -1;
       return gunAct(me, def, a, team, xeno);
     },
-    heat: held => bar.show(held),
+    heat(held, zoom) {
+      bar.show(held);
+      reticle.show(held, zoom);
+    },
     mount(bodies, a, you, held) {
       if (!held && !a?.guns.some(g => g.gunner !== NOBODY)) {
         return bodies;

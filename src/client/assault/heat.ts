@@ -14,8 +14,11 @@ export interface HeatBar {
 export const createHeatBar = (screen: HTMLElement): HeatBar => {
   const box = document.createElement('div');
   box.hidden = true;
-  box.style.cssText = `position:absolute;left:50%;bottom:15%;transform:translateX(-50%);width:${W}px;pointer-events:none;font:800 13px/1 system-ui,sans-serif;letter-spacing:.12em;text-align:center;color:#fff;text-shadow:0 1px 2px #000`;
+  // The match's style gives every div 100 % of the height on black (play/shell.ts): undone here.
+  box.style.cssText = `position:absolute;left:50%;bottom:15%;transform:translateX(-50%);width:${W}px;height:auto;overflow:visible;background:none;pointer-events:none;font:800 13px/1 system-ui,sans-serif;letter-spacing:.12em;text-align:center;color:#fff;text-shadow:0 1px 2px #000`;
   const label = document.createElement('div');
+  label.style.cssText =
+    'height:auto;overflow:visible;background:none;font:inherit;text-shadow:inherit';
   const track = document.createElement('div');
   track.style.cssText =
     'margin-top:4px;height:14px;border:2px solid #000c;border-radius:4px;background:#000a;overflow:hidden';

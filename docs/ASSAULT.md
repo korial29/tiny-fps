@@ -280,6 +280,8 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
 - Heat shown (the user, 2026-12-23): the muzzles go from metal through dull red to orange
   (`assault/gun/redden.ts`, `REDDEN`), seen by everybody, and the gunner has a yellow bar at the foot of the
   view, red and marked OVERHEAT until the gun is cold (`assault/heat.ts`).
+- Reticle (the user, 2026-12-23): a ring, four ticks and a dot, yellow edged in black, red while overheated,
+  tighter zoomed (`assault/reticle.ts`); the other weapons keep their dot.
 - Open nests (`AssaultDef.nests`, 0 to 4; the user, 2026-12-22: "add 2 machine guns"): a nest's gun
   works exactly as a bunker's, and goes with the bunker `of`: its defenders' while that one holds,
   the attackers' once it fell. `gunsOf()` is the one list of guns the rules, the wire, the bots and the

@@ -65,7 +65,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   // E at a bunker's gun of the landing, and the held one's heat (assault/gunpost.ts).
   const held = s.predictor.gunning();
   const gun = s.guns?.act(me, s.match?.assault, s.you.team, held, now, ctl.beast);
-  s.guns?.heat(held);
+  s.guns?.heat(held, s.vision.scope);
   // The landing's shells: the whistle, the burst, the shake and the ringing (assault/shells/).
   s.shells?.frame(s.match?.assault, me, now);
   // The landing barges' engines and ramps, at the clock they are drawn at (assault/barge/wake.ts).

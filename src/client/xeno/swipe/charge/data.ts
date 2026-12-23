@@ -143,6 +143,19 @@ export const HIP_MOST = 1.1;
 export const HEAD_LIFE = [0.18, 0.14, 0.14];
 /** The knees as the sunk hips bend them: how much of the hips' turn they follow, and how far out they point. */
 export const KNEES = [1, 0.3];
+/**
+ * How far in across the line from its hip to its ankle a knee may lean, metres: slowing from the first,
+ * never past the second. The hips turn away over planted feet, and with the weight wandered onto the
+ * other leg (the ready idle) the knee that follows them came in 4.7 cm.
+ */
+export const KNEE_IN = [0.004, 0.017];
+/**
+ * How far the striking elbow may bend off its upper arm's frame, radians: slowing from the first, never
+ * past the second; the upper arm and the forearm roll about themselves for the rest. The arm goes from a
+ * wandering guard to behind the head, and at some phases of it the elbow turned past square: it read as
+ * bent backwards, the forearm wrung.
+ */
+export const WRUNG = [1.15, 1.42];
 /** Seconds from the release of BODY_THRU, BODY_LAND and the end, at no charge and at a full one. */
 export const THRU_AT = [0.12, 0.16];
 export const LAND_AT = [0.24, 0.34];

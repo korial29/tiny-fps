@@ -9,7 +9,7 @@ import type { Frame } from '../pose/report/run';
 import { JOINT as J } from '../rig';
 import type { Vec3 } from '../mesh';
 import { createRunner } from '../soldier/runner';
-import { PACE } from './data';
+import { HUNTER, MARINE, NINJA, PACE, XENO } from './data';
 import { drift, dwell, paced, settling } from './life';
 import { stanceOf } from './stance';
 
@@ -207,6 +207,13 @@ describe('the idles pace', () => {
   it('runs their clocks slower than the match', () => {
     expect(PACE).toBeLessThan(1);
     expect(paced(10)).toBe(10 * PACE);
+  });
+
+  it('slows the Hunter, ninja and xeno more than the marine, itself slower than none', () => {
+    for (const st of [HUNTER, NINJA, XENO]) {
+      expect(paced(10, st)).toBeLessThan(paced(10, MARINE));
+    }
+    expect(paced(10, MARINE)).toBeLessThan(paced(10));
   });
 
   it('looks the same at match time t / PACE as the unpaced clock at t', () => {

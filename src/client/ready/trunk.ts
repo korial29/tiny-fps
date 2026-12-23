@@ -35,7 +35,7 @@ export const poised = (me: State): typeof POISE => {
     POISE.w = POISE.x = POISE.z = POISE.drop = POISE.air = POISE.turn = POISE.tilt = POISE.nod = 0;
     return POISE;
   }
-  const [t, s] = [paced(me.time), seedOf(me.q.id)];
+  const [t, s] = [paced(me.time, me.stance), seedOf(me.q.id)];
   nerve = st.nerve;
   const on = dwell(t, s + 1, st.dwell, st.go);
   const down = settling(t, s);
@@ -102,7 +102,7 @@ const following = (t: number, s: number, st: Stance): number =>
 
 /** The pelvis of the stance over the gait's, before a stagger throws it and the legs are set under it. */
 export const readyHips = (me: State, rot: Quat[], w: number, st: Stance): void => {
-  const [t, s] = [paced(me.time), seedOf(me.q.id)];
+  const [t, s] = [paced(me.time, me.stance), seedOf(me.q.id)];
   const on = dwell(t, s + 1, st.dwell, st.go);
   const yaw = st.turn + 0.2 * following(t, s, st) + live(t, s + 10, 'pelvis');
   // On a deck the pelvis goes with the swell's roll a little, and nods at the chop's jolts.
@@ -117,7 +117,7 @@ export const readyHips = (me: State, rot: Quat[], w: number, st: Stance): void =
 
 /** The trunk of the stance over the pose, once the gait has set it. */
 export const readyTrunk = (me: State, rot: Quat[], w: number, st: Stance): void => {
-  const [t, s] = [paced(me.time), seedOf(me.q.id)];
+  const [t, s] = [paced(me.time, me.stance), seedOf(me.q.id)];
   const late = dwell(t - LAG.chest, s + 1, st.dwell, st.go);
   const down = settling(t - LAG.chest, s);
   const follow = following(t, s, st);
@@ -166,7 +166,7 @@ const SQUARE = [0, 0] as const;
 
 /** The arms' life, each on its own waves; the guard of one with nothing, or a pistol, in his hands, as much as `free`. */
 export const readyArms = (me: State, rot: Quat[], w: number, st: Stance, free: number): void => {
-  const [t, id] = [paced(me.time), seedOf(me.q.id)];
+  const [t, id] = [paced(me.time, me.stance), seedOf(me.q.id)];
   const [back, hung] = st.blades ?? SQUARE;
   for (const n of [0, 1]) {
     const s = n ? 1 : -1;
@@ -207,7 +207,7 @@ export const readyArms = (me: State, rot: Quat[], w: number, st: Stance, free: n
 
 /** The neck's own life, which the head takes back: it carries the head, and does not turn as one piece with it. */
 export const readyNeck = (me: State, rot: Quat[], w: number): void => {
-  const [t, s] = [paced(me.time), seedOf(me.q.id)];
+  const [t, s] = [paced(me.time, me.stance), seedOf(me.q.id)];
   // On a deck the neck takes the trunk's roll back, late: the head stays nearly level.
   const level =
     me.aboard > 0.002

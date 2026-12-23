@@ -125,6 +125,7 @@ export const remoteSide = (o: {
       ),
     chances: () => frame?.chances ?? [],
     vehicles: () => frame?.vehicles ?? [],
+    loading: () => frame?.loading,
     heroStatus: (): HeroStatus => {
       const hero = o.hero();
       const me = hero === undefined ? undefined : states.get(hero);

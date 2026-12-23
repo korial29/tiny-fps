@@ -1,7 +1,8 @@
 // The vehicles in the sidebar (the user, 2026-12-22): a tile for each of ours,
-// that selects it, and one that buys a jeep from the bank. The plane has a tile only once it has
+// that selects it, and one that loads a jeep from the bank as a squad's card does (sidebar.ts). The plane has a tile only once it has
 // come, and no price: it is never for sale.
 import { VEHICLE } from '../../../src/shared/constants/core';
+import type { Training } from '../../../src/shared/tactics/loading';
 import { JEEP, MAX_VEHICLES, PLANE } from '../../../src/shared/tactics/vehicles/data';
 import type { VehicleState } from '../../../src/shared/tactics/vehicles/types';
 import { tip } from '../tip';
@@ -24,6 +25,8 @@ export interface Motor {
   rides: readonly Ride[];
   /** What a jeep costs now, Infinity with two on the field or on their way. */
   price: number;
+  /** The jeep being loaded. */
+  loading?: Training;
 }
 
 const nameOf = (r: { kind: number; slot: number }) =>
@@ -64,8 +67,17 @@ const buyHtml = (price: number, bank: number): string => {
   );
 };
 
+/** The buy tile while a jeep loads: the dial's share, --load, is set by the sidebar. */
+const loadHtml = ({ paused }: Training): string => {
+  const about = `${paused ? 'On hold. Click: go on.' : 'Loading. Click: hold.'} Right click: cancel, points back.`;
+  return (
+    `<div data-garage="${JEEP}" class="ride buy load${paused ? ' held' : ''}" data-tip="${tip('Buy a jeep', '', about)}">` +
+    `${iconOf(JEEP)}<i class="clock"></i><span>${paused ? 'On hold' : 'Loading'}</span></div>`
+  );
+};
+
 /** The sidebar's vehicles part, nothing on a map without motor pools. */
 export const motorHtml = (m: Motor | undefined, bank: number): string =>
   m
-    ? `<h2>Vehicles</h2><div class="motor">${m.rides.map(rideHtml).join('')}${buyHtml(m.price, bank)}</div>`
+    ? `<h2>Vehicles</h2><div class="motor">${m.rides.map(rideHtml).join('')}${m.loading ? loadHtml(m.loading) : buyHtml(m.price, bank)}</div>`
     : '';

@@ -43,6 +43,7 @@ export const createPanels = (o: {
     const chosen = new Set(o.control.vehicles().map(v => v.slot));
     const all = tactics.vehicles();
     return {
+      loading: tactics.loading(),
       price: jeepPrice(all, team, o.shop, holds(tactics.points(), team, 'generator')),
       rides: all
         .filter(v => v.team === team)

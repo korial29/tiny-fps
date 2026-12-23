@@ -1403,8 +1403,10 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   alone (`WorldDef.open`): elsewhere the shop has none (`shop.ts` `stocked()`)
   and nothing below runs.
   - **Jeeps**, two a side at most beside its squads. Bought at the requisition
-    from the squads' budget (`SeatPlan.vehicles`), or from the bank, arriving
-    `DROP_DELAY` later at the pool (`fleet.ts`). A lost one costs `REBUY_SHARE`
+    from the squads' budget (`SeatPlan.vehicles`), or from the bank, loaded as a
+    squad is (`tactics/loading.ts`: one at a time, held, cancelled, its place
+    kept) and at the pool `DROP_DELAY` after the click (`fleet.ts`). The AI's is
+    bought at once. A lost one costs `REBUY_SHARE`
     of its price. The prices are in `data.ts`.
   - **The last chance** (`chance.ts`), which no one buys: a plane and a squad,
     free, once a match, when the enemy holds the majority of the points and
@@ -1435,11 +1437,12 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
     shoots at one hull together. A harpoon or a disc counts for `Room.pierce` of
     them, and a blast goes through it for its `Room.blasted` share. All three
     change nothing in the other modes.
-  - Wire (`protocol/vehicles.ts`): `vehicle` and `garage` messages, `ready` with
-    `vehicles`, and a section at the end of the frame while there is any vehicle
-    to tell of, or once a last chance has come.
+  - Wire (`protocol/vehicles.ts`): `vehicle` and `garage` messages (`garage`
+    with `cancel`, as `recruit`), `ready` with `vehicles`, and a section at the
+    end of the frame while there is any vehicle to tell of, while the side loads
+    a jeep, or once a last chance has come.
   - The page (`demo/rts/`): the requisition picks the jeeps, the sidebar has a
-    tile for each of ours and one that buys a jeep (`vehicles/tiles.ts`; the
+    tile for each of ours and one that loads a jeep (`vehicles/tiles.ts`; the
     plane's tile only once it has come), and the controls select and order them
     with the squads, each its own order (`control/`: `aim.ts` the cursor's hit,
     `orders.ts` the selection; G then a right click sends the plane on patrol).

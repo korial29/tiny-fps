@@ -243,6 +243,8 @@ export const createCommander = (o: {
       }
     } else if (hit.kind === 'recruit' && button === 2) {
       o.send({ t: 'recruit', kind: hit.n, cancel: true });
+    } else if (hit.kind === 'garage' && button === 2) {
+      o.send({ t: 'garage', kind: hit.n, cancel: true });
     } else if (button !== 0) {
       return;
     } else if (hit.kind === 'recruit') {

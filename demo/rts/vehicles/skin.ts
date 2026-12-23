@@ -81,6 +81,21 @@ export const RIDE_SKIN = `
 .rts-page .ride.buy.off {
   color: #8b8d96;
 }
+/* Loading: the cards' dial (../skin.ts) over the tile, its word above it. */
+.rts-page .ride.load {
+  background: linear-gradient(#2f4a5c, #1a2833);
+  box-shadow: 0 0 0 1px #7cc4ec;
+  transition: --load 0.26s linear;
+}
+.rts-page .ride.load span {
+  position: relative;
+}
+.rts-page .ride.held {
+  color: #f2c94c;
+}
+.rts-page .ride.held .clock {
+  filter: saturate(0);
+}
 .rts-page .ride.hover {
   filter: brightness(1.3);
 }

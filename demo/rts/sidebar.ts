@@ -8,7 +8,7 @@
 // picture clear, a click holds it, another goes on, the right button gives it up (training.ts).
 // On a map with motor pools the vehicles come last (vehicles/tiles.ts).
 import { DROP_DELAY, MAX_SQUADS } from '../../src/shared/tactics/data';
-import type { Training } from '../../src/shared/tactics/training';
+import type { Training } from '../../src/shared/tactics/loading';
 import type { Squad } from '../../src/shared/tactics/squads';
 import { barHtml } from './commands';
 import { face, stripHtml } from './strip';
@@ -143,6 +143,8 @@ export const createSidebar = (
       shown.style.setProperty('--load', Math.min(1, share).toFixed(3));
     });
     put(motor, motorHtml(s.motor, s.bank));
+    // Set apart, as a card's: the dial glides.
+    motor.style.setProperty('--load', (s.motor?.loading?.share ?? 0).toFixed(3));
     el.root.classList.toggle('motored', !!s.motor);
     put(el.strip, stripHtml(s, art));
     if (!el.bar.hidden) {

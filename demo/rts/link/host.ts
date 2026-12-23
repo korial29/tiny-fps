@@ -35,6 +35,7 @@ export const hostLink = (opts: TacticsOptions = {}): TacticsLink => {
   const side: Side = {
     ...tactics,
     vehicles: () => vehiclesOf(tactics, tactics.team()),
+    loading: () => tactics.vehicleLoading(tactics.team()),
     strength: () =>
       [0, 1].map(t =>
         tactics

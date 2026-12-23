@@ -136,14 +136,15 @@ describe('a click on the sidebar', () => {
     const bar = document.querySelector<HTMLElement>('#rts-bar')!;
     const draw = createSidebar({ root, build, strip, bar }, () => undefined);
     // The command bar shows with a squad selected only.
-    draw(shown(90));
+    draw({ ...shown(90), motor: { rides: [], price: 50 } });
     expect(bar.hidden).toBe(true);
-    draw({ ...shown(90), selected: [held] });
+    draw({ ...shown(90), motor: { rides: [], price: 50 }, selected: [held] });
     expect(bar.hidden).toBe(false);
     rects({
       '#rts-side': [800, 0, 200, 700],
       '#rts-radar': [800, 0, 200, 100],
       '[data-recruit="1"]': [900, 200, 50, 50],
+      '[data-garage="0"]': [900, 300, 50, 50],
       '#rts-squads': [100, 480, 300, 110],
       '[data-squad="0"]': [110, 490, 67, 67],
       '[data-buy="0"]': [110, 560, 67, 20],
@@ -187,6 +188,13 @@ describe('a click on the sidebar', () => {
     // The right button gives the loading up.
     click(910, 210, false, 2);
     expect(sent.pop()).toEqual({ t: 'recruit', kind: 1, cancel: true });
+    // The jeep's tile as the cards.
+    click(910, 310);
+    click(910, 310, false, 2);
+    expect(sent.splice(-2)).toEqual([
+      { t: 'garage', kind: 0 },
+      { t: 'garage', kind: 0, cancel: true },
+    ]);
     // A portrait selects its squad and brings the camera over it, clear of the sidebar.
     click(120, 500);
     expect(control.selected()).toEqual([sq]);
@@ -246,6 +254,15 @@ describe('the sidebar’s vehicles', () => {
     expect(html).toContain('Plane');
     expect(html.match(/data-garage=/g)).toHaveLength(1);
     expect(html).toContain('data-garage="0"');
+  });
+
+  it('shows the jeep being loaded, held or not, in place of its price', () => {
+    const load = (paused: boolean) =>
+      motorHtml({ rides: [], price: 50, loading: { kind: 0, share: 0.5, paused } }, 90);
+    expect(load(false)).toContain('data-garage="0" class="ride buy load"');
+    expect(load(false)).toContain('clock');
+    expect(load(true)).toContain('ride buy load held');
+    expect(load(true)).toContain('On hold');
   });
 
   it('is absent without motor pools', () => {

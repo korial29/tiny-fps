@@ -76,7 +76,6 @@ export const monkey = (host: Host) => {
   let fresh: Kept[] = [];
   const kept: Kept[] = [];
   const log: Seen[] = [];
-  const quiets: [number, number][] = [];
   const held = new Set<string>();
   let fire = false;
   let spun = -1;
@@ -484,7 +483,7 @@ export const monkey = (host: Host) => {
       const ships = hacks().rovers.some(r => r.ship);
       steps = plan(o.seed, o.secs, ships);
       [k, seen, rec, fresh, det] = [0, 0, undefined, [], new Detector(!!o.capped)];
-      kept.length = log.length = quiets.length = 0;
+      kept.length = log.length = 0;
       from = o.from ?? 0;
       to = o.to ?? o.secs;
       t0 = host.room().ticks;
@@ -494,7 +493,7 @@ export const monkey = (host: Host) => {
     },
     /**
      * The drops opened since the last call, waiting up to 500 ms for one. When some come back the
-     * harness takes a screenshot: the next 600 ms are not judged.
+     * harness may take a screenshot: no frame is judged until it calls shot().
      */
     poll: async () => {
       const end = performance.now() + 500;
@@ -504,12 +503,12 @@ export const monkey = (host: Host) => {
       const out = fresh;
       fresh = [];
       if (out.length) {
-        const q = performance.now();
-        det.quiet(q + 600);
-        quiets.push([q, q + 600]);
+        det.hold(performance.now());
       }
       return { fresh: out.map(d => ({ id: d.id, t: d.t })), done: !timer, t: now() };
     },
+    /** The harness is done with the drops of the last poll, a screenshot taken or not: judge again. */
+    shot: (taken: boolean) => det.release(performance.now(), taken),
     /** The run's drops, events and frame columns, once it is over. */
     end: async () => {
       await new Promise<void>(r => (timer ? (done = r) : r()));
@@ -518,7 +517,7 @@ export const monkey = (host: Host) => {
       return {
         drops: kept,
         log,
-        quiets,
+        quiets: det.quiets,
         steps: steps.map(s => ({ t: +s.t.toFixed(2), act: s.act, goal: s.goal })),
         cols: { at: r.at, cpu: r.cpu, gpu: r.gpu, game: r.game ?? [], step: r.step ?? [] },
       };

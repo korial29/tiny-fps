@@ -77,11 +77,16 @@ const play = async ({
     let last = -Infinity;
     for (;;) {
       const r = await b.eval('perf.monkeyPoll()', 60_000);
-      if (r.fresh.length && taken < MAX_SHOTS && Date.now() - last >= SHOT_GAP_MS) {
-        const { data } = await b.send('Page.captureScreenshot', { format: 'png' });
+      const shoot = r.fresh.length > 0 && taken < MAX_SHOTS && Date.now() - last >= SHOT_GAP_MS;
+      const png = shoot && (await b.send('Page.captureScreenshot', { format: 'png' })).data;
+      if (r.fresh.length) {
+        // The page judges no frame between the poll and this call: the capture stalls it.
+        await b.eval(`perf.monkeyShot(${shoot})`, 60_000);
+      }
+      if (shoot) {
         mkdirSync(shots, { recursive: true });
         const file = join(shots, `${tag}-t${r.fresh[0].t.toFixed(1)}.png`);
-        writeFileSync(file, Buffer.from(data, 'base64'));
+        writeFileSync(file, Buffer.from(png, 'base64'));
         r.fresh.forEach(d => (paths[d.id] = file));
         taken++;
         last = Date.now();

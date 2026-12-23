@@ -178,18 +178,18 @@ export const UNDER = 1.836;
 /**
  * The neck's rings, from the shoulders up into the jaw, in the build space: height, half width, depth
  * ahead and behind of the head's axis. A column narrower than the jaw (the user, 2026-12-23: too
- * thick, a cone), the trapezius leaving it low; its foot goes into the bust's skin (BUST).
+ * thick, a cone), about as big round as his biceps, the trapezius leaving it low; its foot goes into the bust's skin (BUST).
  */
 export const NECK: [number, number, number, number][] = [
-  [1.56, 0.178, 0.113, 0.139],
-  [1.57, 0.157, 0.102, 0.128],
-  [1.577, 0.135, 0.095, 0.119],
-  [1.587, 0.105, 0.0865, 0.108],
-  [1.6, 0.08, 0.078, 0.097],
-  [1.615, 0.067, 0.073, 0.09],
-  [1.635, 0.0625, 0.07, 0.084],
-  [1.675, 0.061, 0.066, 0.08],
-  [1.725, 0.058, 0.058, 0.072],
+  [1.56, 0.178, 0.116, 0.143],
+  [1.57, 0.157, 0.106, 0.133],
+  [1.577, 0.135, 0.1, 0.125],
+  [1.587, 0.106, 0.092, 0.115],
+  [1.6, 0.082, 0.084, 0.104],
+  [1.615, 0.07, 0.079, 0.097],
+  [1.635, 0.0655, 0.076, 0.091],
+  [1.675, 0.0635, 0.071, 0.086],
+  [1.725, 0.059, 0.06, 0.074],
 ];
 /** The heights the neck turns between: with the chest up to the first, the neck's bone at the next, the head from the last. */
 export const NECK_TURN = [1.6, 1.65, 1.7];

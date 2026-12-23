@@ -33,6 +33,8 @@ export default {
   cams: {
     ...crests,
     ...crestsBlue,
+    // Blue's east banner, in full sun: how the emblem's colours stand in daylight.
+    banner_sun: free([84.4, 1.7, 71], [85.5, 2.9, 66], 50),
     // The demo's map card (720x405, --pixel): red's two ships on their pads, the dome to the right, the starry sky.
     card: free([8, 5, 200], [32, 2.5, 222], 70),
     // The whole crater from a high point over the west rim, looking along the field.

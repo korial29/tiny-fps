@@ -32,8 +32,12 @@ export interface Facet {
 }
 
 /** The ramp's colour on a facet looking along n, under the emblem's own light. */
-const shade = (ramp: Ramp, n: Vec3) => {
-  const t = clamp(TONE.dark + TONE.lit * Math.max(0, dot(n, LIGHT as Vec3)), TONE.least, TONE.most);
+const shade = (ramp: Ramp, n: Vec3, lift = 0) => {
+  const t = clamp(
+    TONE.dark + lift + TONE.lit * Math.max(0, dot(n, LIGHT as Vec3)),
+    TONE.least,
+    TONE.most,
+  );
   return t < 0.5 ? blend(ramp[0], ramp[1], t * 2) : blend(ramp[1], ramp[2], t * 2 - 1);
 };
 
@@ -179,7 +183,7 @@ export const relief = (role: number): readonly Facet[] => {
       out.push({
         at,
         n: f,
-        rgb: p.glow ? p.ramp[1] : shade(p.ramp, f),
+        rgb: p.glow ? p.ramp[1] : shade(p.ramp, f, p.lift),
         part,
         side,
         glow: !!p.glow,

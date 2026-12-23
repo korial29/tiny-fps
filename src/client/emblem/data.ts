@@ -16,6 +16,8 @@ interface Base {
   rise: number;
   /** Folded back from the emblem's middle line like a helm's face (KEEL). */
   keel?: boolean;
+  /** Lighter (or darker) than its relief's light makes it, on the ramp from 0 to 1: the strong colours stay near its middle, or the sun fades them. */
+  lift?: number;
   /** Lit from within: no shading, drawn as a light. */
   glow?: boolean;
 }
@@ -94,14 +96,21 @@ export const EMBLEMS: Readonly<Record<number, readonly Part[]>> = {
       rise: 0.05,
       inset: 0.06,
     },
-    { plates: [round(24, 0.64)], apex: [0, 0], ramp: COBALT, z: 0.07, rise: 0.12 },
+    { plates: [round(24, 0.64)], apex: [0, 0], ramp: COBALT, lift: -0.22, z: 0.07, rise: 0.12 },
     { band: [0.595, 0.725], sides: 32, ramp: STEEL, z: 0.1, rise: 0.05 },
-    { plates: [round(10, 0.93, 0.36)], apex: [0, 0], ramp: STEEL, z: 0.17, rise: 0.17 },
-    { plates: [round(10, 0.36, 0.14)], apex: [0, 0], ramp: COBALT, z: 0.32, rise: 0.09 },
+    { plates: [round(10, 0.93, 0.36)], apex: [0, 0], ramp: STEEL, lift: 0.08, z: 0.17, rise: 0.17 },
+    {
+      plates: [round(10, 0.36, 0.14)],
+      apex: [0, 0],
+      ramp: COBALT,
+      lift: -0.22,
+      z: 0.32,
+      rise: 0.09,
+    },
   ],
   // The Hyōkō crystal: six arms with their barbs, round a hexagon sunk in its middle.
   [ROLE.NINJA]: [
-    { band: [0.585, 0.655], sides: 36, ramp: DEEP_ICE, z: 0.03, rise: 0.03 },
+    { band: [0.585, 0.655], sides: 36, ramp: DEEP_ICE, lift: -0.08, z: 0.03, rise: 0.03 },
     {
       plates: [
         [
@@ -122,6 +131,7 @@ export const EMBLEMS: Readonly<Record<number, readonly Part[]>> = {
       turns: 6,
       mirror: true,
       ramp: DEEP_ICE,
+      lift: -0.08,
       z: 0.05,
       rise: 0.05,
       inset: 0.04,
@@ -139,12 +149,20 @@ export const EMBLEMS: Readonly<Record<number, readonly Part[]>> = {
       apex: [0, -0.56],
       turns: 6,
       ramp: ICE,
+      lift: 0.14,
       z: 0.1,
       rise: 0.12,
     },
     // A band of six sides, each facing an arm.
-    { band: [0.13 * HEX, 0.29 * HEX], sides: 6, ramp: ICE, z: 0.2, rise: 0.1 },
-    { plates: [round(12, 0.13, 0.13 * HEX)], apex: [0, 0], ramp: DEEP_ICE, z: 0.2, rise: 0.02 },
+    { band: [0.13 * HEX, 0.29 * HEX], sides: 6, ramp: ICE, lift: 0.14, z: 0.2, rise: 0.1 },
+    {
+      plates: [round(12, 0.13, 0.13 * HEX)],
+      apex: [0, 0],
+      ramp: DEEP_ICE,
+      lift: -0.08,
+      z: 0.2,
+      rise: 0.02,
+    },
   ],
   // The Krigare helm: bone horns raised, iron plates, the eyes lit, over two crossed blades.
   [ROLE.HUNTER]: [
@@ -161,6 +179,7 @@ export const EMBLEMS: Readonly<Record<number, readonly Part[]>> = {
       apex: [0.8, 0.86],
       mirror: true,
       ramp: IRON,
+      lift: -0.1,
       z: 0.04,
       rise: 0.07,
     },
@@ -194,6 +213,7 @@ export const EMBLEMS: Readonly<Record<number, readonly Part[]>> = {
       mirror: true,
       keel: true,
       ramp: IRON,
+      lift: -0.1,
       z: 0.08,
       rise: 0.09,
       inset: 0.09,
@@ -228,6 +248,7 @@ export const EMBLEMS: Readonly<Record<number, readonly Part[]>> = {
       mirror: true,
       keel: true,
       ramp: BLOOD,
+      lift: -0.26,
       z: 0.21,
       rise: 0.03,
       inset: 0.03,
@@ -244,9 +265,8 @@ export const EMBLEMS: Readonly<Record<number, readonly Part[]>> = {
       mirror: true,
       keel: true,
       ramp: BONE,
-      z: 0.27,
-      rise: 0.05,
-      inset: 0.045,
+      z: 0.31,
+      rise: 0,
     },
     {
       plates: [

@@ -11,9 +11,11 @@ import { TACTICS_MAPS } from '../../../src/shared/tactics/maps';
 import { MAP_LOST, OTHER_WORLD, printOf } from '../../../src/shared/tactics/open';
 import type { Conn, SocketLike } from '../../../src/shared/types';
 import { build } from '../../../src/shared/world';
+import type * as meet from './meet';
+import type * as remote from './remote';
 import { NO_SERVER } from './words';
 
-let page: typeof import('./meet') & typeof import('./remote');
+let page: typeof meet & typeof remote;
 beforeAll(async () => {
   vi.resetModules();
   page = { ...(await import('./meet')), ...(await import('./remote')) };

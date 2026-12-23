@@ -441,7 +441,7 @@ By default, two teams play capture the flag with parkour moves, and you stop a c
 
 ### Game modes
 
-The title page offers capture the flag, survival, deathmatch, tactics (offline only) and, on Landfall, the landing. The other modes come from a room's rules (`Rules.mode`) and are played in the conquest.
+The title page offers capture the flag, survival, deathmatch, tactics and, on Landfall, the landing. The other modes come from a room's rules (`Rules.mode`) and are played in the conquest.
 
 | Mode                                | Goal                                                                                        | A match ends                                                                                     |
 | ----------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -449,7 +449,7 @@ The title page offers capture the flag, survival, deathmatch, tactics (offline o
 | **Survival** (`survival`)           | The humans hold out together against waves of xeno bots.                                    | After 5 minutes, or when the humans are overrun.                                                 |
 | **Deathmatch** (`deathmatch`)       | Everyone for himself, the most frags.                                                       | At 20 frags or after 8 minutes.                                                                  |
 | **The landing** (`assault`)         | Land from the sea, take a bunker, then the summit.                                          | After two rounds of 6 minutes, sides swapped: the faster to the summit wins.                     |
-| **Tactics** (`tactics`)             | Command squads against a computer commander and hold most of the three control points.      | When one side has held most of them for 4 minutes in all or is wiped out, or when time runs out. |
+| **Tactics** (`tactics`)             | Command squads against the computer or another player, hold most of three control points.   | When one side has held most of them for 4 minutes in all or is wiped out, or when time runs out. |
 | **King of the hill** (`zone`)       | Hold the zone in the middle of the map alone.                                               | At 90 seconds held or after 5 minutes.                                                           |
 | **Assassination** (`assassination`) | Red hunts the blue officer, drawn in gold, who has half as much health again as his class.  | When he is down twice (red wins) or after 4 minutes (blue wins).                                 |
 | **Escort** (`escort`)               | Red walks its VIP to blue's flag stand. He moves only with a red player within 6 m.         | When he arrives (red wins), is down three times or after 5 minutes (blue wins).                  |
@@ -494,7 +494,7 @@ The demo's solo campaign: pick a faction (Terran with the marine, Hyōkō with t
 - **Region bonuses**: a region held whole gives an armour point, health, a shorter count down or an escort.
 - **Ranks**: frags, flags, stars and wins earn XP, through ten ranks from Recruit to General. A rank unlocks weapons and health, and you spawn with all you have unlocked: there are no racks.
 - **Armour**: a helmet at rank 2, a chest plate at 5, shoulder plates at 9.
-- **The offensive**: some battles are played as tactics, with squads of your own faction.
+- **The offensive**: some battles are played as tactics, with squads of your own faction, on an open generated map.
 - **The ending**: taking every territory opens the Dictator's palace ([`docs/PALACE.md`](docs/PALACE.md)).
 
 ### Maps

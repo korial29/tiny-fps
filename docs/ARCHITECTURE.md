@@ -1309,9 +1309,18 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   numbers are in `data.ts`. A map's own part is a `Setting`
   (`open/highline/`, drawn by `src/client/highline/open/`; `open/seraph/`,
   `open/moon/`, `open/beach/`). What their drawings share is in `src/client/open/`.
-  `TacticsOptions.open` plays one, `mapOf()` never does. The
-  solo Battle draws a seed each match; `rts.html?map=highline&open=<seed>` plays
-  a given one, and `npm run shots -- --target rts-open --seed <seed>` renders it.
+  `TacticsOptions.open` plays one, `mapOf()` never does. Every tactics match is
+  on one (the user, 2026-12-23): Battle and a server's room draw a seed each
+  match, the conquest's offensive takes it from the saved campaign
+  (`conquest/state.ts`), so a reload plays the same map.
+  `rts.html?map=highline&open=<seed>` plays a given one, and `npm run shots -- --target rts-open --seed <seed>` renders it.
+- **One world for all** (`tactics/open.ts`, the user, 2026-12-23). The page and
+  the server each draw the map from its seed, with maths that round alike
+  everywhere (`far()`, not `Math.hypot`), and compare its print (`printOf()`).
+  An open map that does not come is asked for once more (`shared/twice.ts`),
+  then the page says so and goes back (`MAP_LOST`); `tacticsDef()` throws, and
+  never plays the hand-made map in its place. A tactics room's map is locked
+  (`Rules.lockMap`).
 - **Open Seraphfall** (the user, 2026-12-22). The angel's sanctuary, whole and
   flat over a lake of lava: `src/shared/gen/open/seraph/` holds its colours,
   its cover and a sixth plan of its own, `isles` (`Setting.plans`), three
@@ -1319,10 +1328,7 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   ghosts; `src/client/seraph/open/` draws the floor, the edges, the ruins and
   the crater from `WorldDef.open`, in a chunk of its own (`sanctuary`). It takes
   a part (`HUE`) of the generated Seraphfall's palettes, so that the squads'
-  colours stay clear. The solo Battle offers Seraphfall on this map only
-  (`SOLO_MAPS` in `tactics/maps.ts`); without the generators' chunk it plays
-  Highline. A server's room does not draw open maps yet, so Multiplayer leaves
-  it out. `rts.html?map=seraphfall&open=<seed>` plays one,
+  colours stay clear. `rts.html?map=seraphfall&open=<seed>` plays one,
   `npm run shots -- --target rts-open-seraph --seed <seed>` renders it.
 - **Open Tranquility** (the user, 2026-12-22). A mining site levelled on a rise
   in the great crater: `src/shared/gen/open/moon/` holds its colours, its cover
@@ -1336,8 +1342,7 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   the bowls and the plain follow it. Its shaders are the hand-made map's but for the
   regolith up close (`moonscape/open/shader.ts`): the tile's grain calmed where a look grazes
   the ground, small stones traced in its place within 22 m. Nothing within 40 m of the site stands higher than
-  18 m over the ground: the planes fly from 20 m. The solo Battle draws one each match;
-  Multiplayer and a page without the generators' chunk play the hand-made map.
+  18 m over the ground: the planes fly from 20 m.
   `rts.html?map=tranquility&open=<seed>` plays one,
   `npm run shots -- --target rts-open-moon --seed <seed>` renders it.
 - **Open Landfall** (the user, 2026-12-22). A clearing between the sea and the
@@ -1350,7 +1355,7 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   `WorldDef.water`. `src/client/landfall/open/` draws it in a chunk of its own
   (`clearing`), with the hand-made map's shaders told that level (`WATERLINE`) and
   its flags of stone (`PAVED`). Its palms stand on groves, islets and past the
-  edge only, none over the fighters. The solo Battle draws one each match.
+  edge only, none over the fighters.
   `rts.html?map=landfall&open=<seed>` plays one,
   `npm run shots -- --target rts-open-beach --seed <seed>` renders it.
 - **Fighters under an order** (the user, 2026-12-22). Their jumps always
@@ -1375,14 +1380,20 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   MSG_TACTICS frame each `FRAME_EVERY` (0.5 s): points, bank, seen enemies, each
   side's hold, reinforcements and fighters, our squads (order, kind, fighters,
   formation, stance, high ground), those being loaded and the drops we may see; the roster's
-  `tactics: { seat, held, wait }`; and each match's end, `{ t: 'tactics', end }`.
+  `tactics: { seat, held, wait, open }`; and each match's end, `{ t: 'tactics', end }`.
+  A server's room speaks first: `{ t: 'world', map, open, print }` on connection
+  (`server/tactics.ts` `greet()`). The page draws that map and joins with
+  `world: print` (`demo/rts/link/meet.ts`); a join with no print or another is
+  refused (`OTHER_WORLD`), so a page or a server from before 2026-12-23 cannot
+  play with a newer one.
 - **Seats** (`seating.ts`). The first person to join takes red, the second blue,
   each in a bot's body of his team; a third is refused (`{ t: 'full', why }`).
   The match starts once both are ready, or `READY_WAIT` (60 s) after the first
   joined, an unready seat deploying the default force. A leaver's seat goes to
   the AI commander, his body to a bot, and the next person takes both back.
-  The lobby creates a room with `?mode=tactics&map=…` (`mapSeed`, `seed`
-  optional, `src/server/query.ts`).
+  The lobby creates a room with `?mode=tactics&map=…` (`open`, the map's seed,
+  and `seed` optional, `src/server/query.ts`). One match a room: a join after its
+  end is refused (`MATCH_OVER`), and a new room draws a new map.
 - **Fog** (`fog.ts`). A team sees an enemy in a line of sight of one of its
   fighters or under the radar of a flank it holds; the snapshot leaves the
   others out (bodies down stay in), the frame's `seen` names those it carries,

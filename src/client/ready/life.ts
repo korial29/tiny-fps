@@ -3,9 +3,10 @@
 // Integer hashes and a few sines at most: read for every runner standing in view, every frame.
 import { ease } from '../gait/maths';
 import { PACE, SETTLES } from './data';
+import type { Stance } from './data';
 
-/** The idle's own clock at the match's `t` seconds: slower than it (PACE). */
-export const paced = (t: number): number => t * PACE;
+/** The idle's own clock at the match's `t` seconds: slower than it (PACE), slower yet for a stance with its own pace. */
+export const paced = (t: number, st?: Stance): number => t * PACE * (st?.pace ?? 1);
 
 /** A hash of `i` and `seed`, 0 to 1. */
 const hash = (i: number, seed: number): number => {

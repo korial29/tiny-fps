@@ -20,7 +20,7 @@ export const readied = (r: Runner, claws: boolean): typeof HELD => {
     HELD.k = 0;
     return HELD;
   }
-  const [t, s] = [paced(r.t), seedOf(r.p.id)];
+  const [t, s] = [paced(r.t, r.gait.stance), seedOf(r.p.id)];
   if (claws) {
     // His blades flexed: the wrists cocked back and eased, each on its own.
     const { cock, every, go, live } = CLAWS_FLEX;

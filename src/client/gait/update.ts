@@ -364,7 +364,8 @@ export const update = (
     if (!me.stance || k < 0.002) {
       return guard;
     }
-    const own = 1 + LIVE.heel[0] * drift(paced(me.time), seedOf(p.id) + 50 + n, LIVE.heel[1]);
+    const own =
+      1 + LIVE.heel[0] * drift(paced(me.time, me.stance), seedOf(p.id) + 50 + n, LIVE.heel[1]);
     // On a deck a jolt of the chop lifts a heel a moment, the right one first.
     const jolt = RIDE.jolt.heel[n] * chopOf(me, seedOf(p.id), 0.04 * (1 - n));
     return guard + (me.stance.heel[n] * own + jolt - guard) * k;

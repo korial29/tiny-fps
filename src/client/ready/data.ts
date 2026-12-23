@@ -49,6 +49,8 @@ export interface Stance {
   blades?: readonly [number, number];
   /** Whether his guns ride on him, both his hands free of them (the Hunter's). */
   free?: boolean;
+  /** His own clock over the idles' common one (PACE): 1 if none. */
+  pace?: number;
 }
 
 /** Braced behind his long gun: the left foot ahead, as his left hand on it, the trunk into it. */
@@ -79,6 +81,8 @@ export const MARINE: Stance = {
     [0.85, 0.12, 0.45, 1.5],
     [0.45, 0.16, 0.5, 1.75],
   ],
+  // A little slower than PACE alone (the user, 2026-12-22).
+  pace: 0.75,
 };
 
 /** Low and bladed over a long stance, the right foot ahead as in kendo, stalking from leg to leg behind his sword. */
@@ -100,7 +104,8 @@ export const NINJA: Stance = {
   look: 2.7,
   tilt: 0.09,
   breath: 0.6,
-  hz: 0.23,
+  // A breath in about 11 s at his pace.
+  hz: 0.5,
   nerve: 1,
   settle: 0.055,
   shrug: 0.3,
@@ -108,6 +113,8 @@ export const NINJA: Stance = {
     [0.5, 0.2, 0.5, 1.7],
     [0.85, 0.12, 0.4, 1.45],
   ],
+  // As slow as the Hunter's (the user, 2026-12-22).
+  pace: 0.4,
 };
 
 /**
@@ -134,7 +141,8 @@ export const HUNTER: Stance = {
   look: 3.1,
   tilt: 0.2,
   breath: 1.1,
-  hz: 0.37,
+  // A breath in about 9 s at his pace.
+  hz: 0.6,
   nerve: 1.6,
   settle: 0.022,
   shrug: 1.2,
@@ -144,6 +152,8 @@ export const HUNTER: Stance = {
   ],
   blades: [0.14, 0.1],
   free: true,
+  // Much slower (the user, 2026-12-22): a heavy body that takes its time.
+  pace: 0.4,
 };
 
 /** Coiled to spring: low on its animal's legs (prowl()), the back hunched, the head searching (coil.ts). */
@@ -173,6 +183,8 @@ export const XENO: Stance = {
     [1.5, 0.1, -0.5, 1.2],
     [1.25, 0.15, -0.5, 1.4],
   ],
+  // As slow as the Hunter's (the user, 2026-12-22).
+  pace: 0.4,
 };
 
 /** How quickly the stance comes in once he stands, and goes, as a spring's rate per second. */

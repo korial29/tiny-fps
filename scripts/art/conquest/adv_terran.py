@@ -27,6 +27,7 @@ from PIL import Image
 from .advisor_hd import H, W, blendm, dot, glow, lit_trace, noise, quantise_soft
 from .adv_terran_arm import arm
 from .adv_terran_eyes import brows, eyes, sockets
+from .adv_terran_hair import HAIR_LOOK, hair
 from .adv_terran_neck import collar, neck
 from .dictator_hd import ramp
 from .realism import Picture, blur, edge, grid, hexf, selout
@@ -40,7 +41,6 @@ HOLO_LIGHT = np.array([0.45, 0.75, 1.0])
 DAWN = np.array([1.0, 0.66, 0.38])
 SCREEN = np.array([0.30, 0.42, 0.85])
 WALL = ['#04060c', '#0a0e1c', '#111a2e', '#1a2742', '#2a3e62']
-GREY = ('#1c1c22', '#46464e', '#7c7c84', '#b4b4ba', '#e4e4e8')  # his crew cut and brows
 SKIN = ('#2a1414', '#6e3e30', '#a8705a', '#d8a486', '#f4d0b4')
 LIPS = ('#2a0e10', '#6e3432', '#c46c62')
 # The marines' materials (terran_hd.py), his skin warmer and lighter: a face seen close.
@@ -227,20 +227,10 @@ def cigar(c, body, back):
 
 
 def face(c, body):
-    """The officer's own traits over the capture's head: a grey crew cut in short strands with its
-    sheen, grey brows (the eyes come last, adv_terran_eyes.py), a closed mouth, the lines of his
-    years, the scar from his brow down his cheek."""
-    y, x = grid(H, W)
-    X, Y = x - FX, y - FY  # the capture's own pixels
-    lum = c @ np.array([0.3, 0.59, 0.11])
-    hairline = 22 + np.clip(X - 262, 0, None) * 0.30 + np.clip(X - 300, 0, None) * 0.35
-    hairline = np.where(X > 318, 50 - np.clip(X - 318, 0, None) * 0.1, hairline)
-    cap = body & (Y < hairline + noise(H, W, 11, 2) * 2.0) & (Y > -2) & (X > 240) & (X < 345)
-    stub = noise(H, W, 12, 1) * 0.5 + ((x * 7 + y * 13) % 5 == 0) * 0.25 - ((x * 3 + y * 11) % 7 == 0) * 0.3
-    s = np.clip(lum * 1.5, 0, 1) * 0.7 + 0.08 + 0.2 * stub
-    c[cap] = ramp(s, GREY)[cap]
-    blendm(c, cap & (Y < 8 + (X - 262) * 0.1) & (X < 300), DAWN * 0.9, 0.22)
-    blendm(c, cap & ~np.roll(cap, 1, 0) & (Y > 10), SKIN[2], 0.4)  # the hairline thinning into the skin
+    """The officer's own traits over the capture's head: his crew cut (adv_terran_hair.py;
+    returned, where it hides the skin), grey brows (the eyes come last, adv_terran_eyes.py), a closed
+    mouth, the lines of his years, the scar from his brow down his cheek."""
+    cap = hair(c, body)
     sockets(c)
     brows(c)
     for dx, dy in ((10, -2), (11, -3), (12, -3), (10, 1), (11, 1), (12, 2), (11, 0), (13, 0)):  # crow's feet
@@ -259,6 +249,7 @@ def face(c, body):
     dot(c, FX + 264, FY + 80, SKIN[4], 0.5)  # the tip's highlight
     mouth(c)
     scar(c)
+    return cap
 
 
 def mouth(c):
@@ -345,7 +336,7 @@ def advisor_terran():
     cigar(c, body, back)
     form_light(c, body)
     plates(c, body)
-    face(c, body)
+    cap = face(c, body)
     body, gloves = arm(c, body, back)
     selout(c, body, 0.3)
     y, x = grid(H, W)
@@ -365,4 +356,5 @@ def advisor_terran():
     c = np.clip(c, 0, 1)
     im = quantise_soft(c, head, palette=LOOK)
     im.paste(quantise_soft(c, gloves, palette=LEATHER_LOOK), mask=Image.fromarray(gloves))
+    im.paste(quantise_soft(c, cap, palette=HAIR_LOOK), mask=Image.fromarray(cap))
     return Picture(Image.fromarray(eyes(im)))

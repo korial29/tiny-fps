@@ -38,6 +38,7 @@ import {
   SPOT_GROW,
   SPOT_R,
   SPOT_SEED,
+  SHOULDER_LINE,
   YOKE_DIP,
   YOKE_LINE,
   YOKE_SPAN,
@@ -222,7 +223,16 @@ export function marineBuild(
     const reach = Math.max(0, 1.46 - y) * armWeight;
     depth += armWeight * Math.max(0, z / 0.07) * 0.036 * bell((y - 1.336) / 0.098);
     const stance = 0.042 * clamp((0.955 - y) / 0.51) * legWeight;
-    return [sign * (wide + stance + 0.073 * reach), y - 0.115 * reach + 0.009 * deltoid, depth];
+    const line = SHOULDER_LINE;
+    const level =
+      fade((y - line.from) / 0.04) *
+      (line.rise * bell((ax - line.riseAt) / line.riseWide) -
+        line.sink * bell((ax - line.sinkAt) / line.sinkWide));
+    return [
+      sign * (wide + stance + 0.073 * reach),
+      y - 0.115 * reach + 0.009 * deltoid + level,
+      depth,
+    ];
   }
   const vertices = points.map((p, i) => shape(p, arm[i], leg[i]));
   // Both Marine rings at the armpit share a height. Fit the front of their

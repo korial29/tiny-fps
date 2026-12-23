@@ -25,3 +25,19 @@ export const YOKE_SPAN = 0.3;
 export const SPOT_SEED = 0x2f6e2b1;
 export const SPOT_R = 0.0035;
 export const SPOT_GROW = 0.0065;
+
+/**
+ * The shoulder line (the user, 2026-12-23: a man's anatomy; it ran down from the neck to the elbow in
+ * one slope): how far the trapezius' slope comes down and the collarbone's outer end rises, where
+ * across from the middle and over what width, above `from`; on
+ * the marine's skin, the runner's metres.
+ */
+export const SHOULDER_LINE = {
+  from: 1.47,
+  sink: 0.016,
+  sinkAt: 0.118,
+  sinkWide: 0.045,
+  rise: 0.012,
+  riseAt: 0.225,
+  riseWide: 0.03,
+};

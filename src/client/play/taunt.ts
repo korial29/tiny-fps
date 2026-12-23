@@ -4,11 +4,14 @@
 // his body's, by his id (a ninja's in Japanese), the same on every screen, and so are the lines he
 // picks.
 import { FRAG } from '../../shared/protocol/text';
-import { type Audio, MIMIC } from '../sfx/audio';
+import type { Audio, Clip } from '../sfx/audio';
+import { MIMIC } from '../sfx/mimic';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
 import { secondsOf } from '../sfx/render';
 import { CAST, KIND, LINES, NINJA, VOICES } from '../voice/cast';
+import { HUNTER } from '../voice/hunter';
+import { HUNTER_DB, HUNTER_SPRITE } from '../voice/hunter-play';
 
 /** Seconds from a frag to its taunt: the victim's cry first. */
 export const TAUNT_DELAY = 0.6;
@@ -40,12 +43,27 @@ export const tauntOf = (speaker: number, how: number, n: number): number =>
     speaker * 3 + n * 7,
   );
 
+/** A Hunter's calls that are not a sound of his (HUNTER_CALLS). */
+export const CALL = {
+  /** The victim's own voice mimicked: a taunt of his, said back as heard. */
+  MIMIC: -1,
+  /** A line of his own (voice/hunter.ts). */
+  LINE: -2,
+} as const;
+
 /**
- * What a Hunter says after his `n`th frag, in turn (the user, 2026-11-24: sounds and radio voices
- * of his own): -1 the victim's own voice mimicked (a taunt of his, as it says back what
- * he heard), else a sound of his. A victim with no voice (a xeno, a Hunter) gets the next.
+ * What a Hunter says after each frag, in turn from his first (the user, 2026-12-23: spoken taunts,
+ * in the voice of the conquest's mentor, between the calls of 2026-11-24): a CALL, else a sound of
+ * his. A victim with no voice (a xeno, a Hunter) gets the next call in place of the mimicry.
  */
-export const HUNTER_CALLS = [-1, SOUND.HUNTER_CLICKS, SOUND.HUNTER_TAUNT, -1, SOUND.HUNTER_GROWL];
+export const HUNTER_CALLS: readonly number[] = [
+  CALL.LINE,
+  CALL.MIMIC,
+  CALL.LINE,
+  SOUND.HUNTER_CLICKS,
+  CALL.LINE,
+  SOUND.HUNTER_GROWL,
+];
 
 /** The seconds a Hunter's mimicry of clip `clip` lasts at `pace` (audio.ts, speak()). */
 export const mimicSeconds = (clip: number, pace: number): number =>
@@ -78,14 +96,14 @@ export interface Taunts {
 }
 
 export const createTaunts = (
-  audio: Pick<Audio, 'speak'> & Partial<Pick<Audio, 'play'>>,
+  audio: Pick<Audio, 'speak'> & Partial<Pick<Audio, 'play' | 'line'>>,
   /** A player's voice from the roster (speakerOf()). */
   speaker: (id: number) => number,
   /** A player's team from the roster. */
   team: (id: number) => number | undefined = () => undefined,
   /** Whether a player is a xeno: it roars (ROAR), with no words, over the radio all the same. */
   beast: (id: number) => boolean = () => false,
-  /** Whether a player is a Hunter: its original click-call plays as a radio taunt. */
+  /** Whether a player is a Hunter: his calls (HUNTER_CALLS) in place of the players' taunts. */
   hunter: (id: number) => boolean = () => false,
 ): Taunts => {
   /**
@@ -98,6 +116,8 @@ export const createTaunts = (
     clip: number;
     /** The sound in place of a clip (clip -1): a xeno's roar, a Hunter's call. */
     sound: number;
+    /** A Hunter's line, in place of a clip and a sound. */
+    line?: Clip;
     /** The clip is a Hunter's mimicry of his victim's voice. */
     mimic: boolean;
     close: boolean;
@@ -105,6 +125,8 @@ export const createTaunts = (
   }[] = [];
   /** When each player last taunted. */
   const last = new Map<number, number>();
+  /** The Hunters' lines given so far: all of them share the turn, so none is said twice running. */
+  let lines = 0;
   return {
     frag(m, me, now, wait = TAUNT_DELAY) {
       if (now - (last.get(m.by) ?? -Infinity) < TAUNT_GAP) {
@@ -114,18 +136,21 @@ export const createTaunts = (
       let clip = beast(m.by) || hunter(m.by) ? -1 : tauntOf(speaker(m.by), m.how, m.n);
       let sound: number = SOUND.ROAR;
       let mimic = false;
+      let line: Clip | undefined;
       if (hunter(m.by)) {
         const voiced = !beast(m.who) && !hunter(m.who);
-        const n = m.n % HUNTER_CALLS.length;
-        const call = HUNTER_CALLS[n] < 0 && !voiced ? HUNTER_CALLS[n + 1] : HUNTER_CALLS[n];
-        mimic = call < 0;
+        const turn = (m.n - 1) % HUNTER_CALLS.length;
+        const skip = HUNTER_CALLS[turn] == CALL.MIMIC && !voiced;
+        const call = HUNTER_CALLS[turn + +skip];
+        mimic = call == CALL.MIMIC;
+        line = call == CALL.LINE ? HUNTER[lines++ % HUNTER.length] : undefined;
         clip = mimic ? tauntOf(speaker(m.who), FRAG.GUN, m.n) : -1;
         sound = call;
       }
       const close = m.by == me;
       const radio =
         !close && (m.who == me || (team(m.by) !== undefined && team(m.by) === team(me)));
-      due.push({ t: now + wait, by: m.by, clip, sound, mimic, close, radio });
+      due.push({ t: now + wait, by: m.by, clip, sound, line, mimic, close, radio });
     },
     frame(now, where) {
       const said: Said[] = [];
@@ -137,7 +162,17 @@ export const createTaunts = (
         due.splice(i, 1);
         const p = d.close || d.radio ? undefined : where(d.by);
         const pace = paceOf(d.by);
-        if (d.clip < 0) {
+        if (d.line) {
+          if (d.radio) {
+            const db = -3.1 + HUNTER_DB.radio;
+            if (audio.line?.(HUNTER_SPRITE, d.line, undefined, db, pace, true)) {
+              said.push({ by: d.by, s: d.line[1] / pace });
+            }
+          } else if (d.close || p) {
+            const at: Vec3 | undefined = p && [p[0], p[1] + MOUTH, p[2]];
+            audio.line?.(HUNTER_SPRITE, d.line, at, (p ? 0 : -2.5) + HUNTER_DB.air, pace);
+          }
+        } else if (d.clip < 0) {
           const sound = d.sound;
           if (d.radio && audio.play) {
             audio.play(sound, undefined, -3.1, paceOf(d.by), true);

@@ -306,10 +306,14 @@ weapons at each spawn (blades 1, pistol 1, harpoon 3, disc 5, wrist laser 6, sho
   and rail cells are not his (`Room.heal()`). Bots go to his racks as to the others
   (`harpoon rack`, `cannon rack`, `disc rack` in `src/shared/bot/goal.ts`).
 - **Radio.** After each frag the Hunter answers in turn (`HUNTER_CALLS`, `src/client/play/taunt.ts`):
-  his victim's own voice mimicked, `SOUND.HUNTER_CLICKS` (a trill of throat clicks over a gurgle),
-  `SOUND.HUNTER_TAUNT`, a mimicry again, `SOUND.HUNTER_GROWL`. The mimicry is one of the victim's
+  a spoken line, his victim's own voice mimicked, a line, `SOUND.HUNTER_CLICKS` (a trill of throat
+  clicks over a gurgle), a line, `SOUND.HUNTER_GROWL`. The eight lines (the user, 2026-12-23) are in
+  the voice of the conquest's Krigare advisor (`scripts/hunter.py`, on `scripts/advisors.py`'s
+  settings), in a sprite of their own that loads once a Hunter is in the roster
+  (`src/client/voice/hunter-play.ts`); all the Hunters share their turn, so none is said twice
+  running. The mimicry is one of the victim's
   taunts said back, as the Predator does: slower and deeper, half ring-modulated at 48 Hz, its
-  first 0.13 s stuttered twice (`MIMIC`, `speak()` in `src/client/sfx/audio.ts`). A victim with no
+  first 0.13 s stuttered twice (`MIMIC`, `src/client/sfx/mimic.ts`). A victim with no
   voice (a xenomorph, a Hunter) gets the next call instead.
 - **HUD.** His own glyphs over the counter, one for the weapon in hand (`dl.h0` to `dl.h3`):
   the blades in steel blue, the harpoon in bronze, the cannon in plasma red, the disc in silver.

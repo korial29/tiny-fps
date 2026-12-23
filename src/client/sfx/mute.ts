@@ -15,6 +15,8 @@ export const silent = (): Audio => {
     say: () => {},
     speak: () => false,
     radio: () => {},
+    load: () => {},
+    line: () => false,
     hush: () => {},
     menu: () => {},
     stage: () => {},

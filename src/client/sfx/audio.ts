@@ -3,7 +3,7 @@
 import type { Vec3 } from '../mesh';
 import { LAYERS } from './layers';
 import { BANKED, LOOPED, render } from './render';
-import { decode } from './decode';
+import { createSprites, decode } from './decode';
 import { createPace } from './pace';
 import { MUSIC_RATE, music } from './music';
 import { RATE } from './synth';
@@ -19,7 +19,8 @@ import { CAST } from '../voice/cast';
 import { CLIPS } from '../voice/clips';
 import { silent } from './mute';
 import { SPRITES, VOICED } from './sprites';
-import { RADIO, SQUELCH, banded } from './radio';
+import { RADIO, banded, squelched } from './radio';
+import { MIMIC, mimicked } from './mimic';
 import { panAt } from './pan';
 
 /** A sound that plays on and on, started on its first set. */
@@ -82,6 +83,13 @@ export interface Audio {
    * music lowered under both: a new radio line cuts the last and waits for his. None before unlock.
    */
   radio(sprite: Sprite, clip: Clip): void;
+  /** Decodes the lazy `sprite` ahead of its first line() (once), as the match loads; nothing with the voices off. */
+  load(sprite: Sprite): void;
+  /**
+   * Says `clip` of the lazy `sprite` as speak() says one of the players' voices: placed with `at`,
+   * centred without, or over the `radio`. False, and silent, until load() has it decoded.
+   */
+  line(sprite: Sprite, clip: Clip, at?: Vec3, db?: number, rate?: number, radio?: boolean): boolean;
   /** The sound `id` (one of LOOPED) as a loop, silent until its first set; the own player's, centred. */
   loop(id: number): Loop;
   /** Fades the music out (true) or back in (false), the other sounds untouched: the Hunter's visions. */
@@ -165,11 +173,6 @@ try {
 /** The announcer's volume (+6 dB on 2026-11-27, the user: heard over the match), and the music's share of its own under a line. */
 export const SPEECH = 1.8;
 export const DUCK = 0.35;
-/**
- * A Hunter's mimicry: the speed (and so the pitch) of the line, the ring modulator's Hz and its
- * share of the mix, and the stutter: the seconds of the line's start said before it, and how often.
- */
-export const MIMIC = { rate: 0.74, ring: 48, wet: 0.65, stutter: 0.13, times: 2 };
 
 export const createAudio = (
   layers: Voice[][] = LAYERS,
@@ -221,8 +224,9 @@ export const createAudio = (
   /** The players' voices once decoded, and the radio's noise, made on its first line. */
   let cast: AudioBuffer | undefined;
   let noise: AudioBuffer | undefined;
-  /** The radio's lines (radio()): their sprites as decoded, the newest waiting its turn, the one said. */
-  const relayed = new Map<Sprite, Promise<AudioBuffer | undefined>>();
+  /** The lazy sprites said by radio() and line(). */
+  const kept = createSprites(ctx);
+  /** The radio's lines (radio()): the newest waiting its turn, the one said. */
   let waiting: [AudioBuffer, Clip] | undefined;
   let relaying: AudioBufferSourceNode | undefined;
 
@@ -405,54 +409,17 @@ export const createAudio = (
     }
     const src = source(b);
     src.playbackRate.value = rate;
-    let head: AudioNode = src;
+    const said = mimic ? mimicked(ctx, src, clip) : undefined;
+    let head: AudioNode = said?.head ?? src;
     /** When the voice starts: after the squelch over the radio. */
     let at0 = 0;
     /** The seconds a mimic's stutter adds before the line. */
-    const lead = mimic && clip ? (MIMIC.times * MIMIC.stutter) / rate : 0;
-    /** The stuttered starts: sources of their own, into the same chain. */
-    const bits: AudioBufferSourceNode[] = [];
-    if (mimic) {
-      // Half dry, half ring-modulated: the voice times a sine, its sidebands a metallic, alien buzz.
-      const sum = ctx.createGain();
-      const ring = ctx.createGain();
-      ring.gain.value = 0;
-      const osc = ctx.createOscillator();
-      osc.frequency.value = MIMIC.ring;
-      osc.connect(ring.gain);
-      osc.start();
-      osc.stop(ctx.currentTime + 1 + lead + (clip?.[1] ?? b.duration) / rate);
-      const dry = out(sum, 1 - MIMIC.wet);
-      ring.connect(out(sum, 2 * MIMIC.wet));
-      for (let i = 0; i < (clip ? MIMIC.times : 0); i++) {
-        const s = source(b);
-        s.playbackRate.value = rate;
-        bits.push(s);
-      }
-      for (const s of [src, ...bits]) {
-        s.connect(dry);
-        s.connect(ring);
-      }
-      head = sum;
-    }
+    const lead = said?.lead ?? 0;
     if (radio) {
       const [shaper, end] = banded(ctx, head);
       head = end;
-      // The squelch and the hiss: white noise through the same amplifier, loud at the two ends.
-      const [pre, post, loud, low] = SQUELCH;
-      const t = ctx.currentTime;
-      const len = (clip?.[1] ?? b.duration) / rate + lead;
-      const n = source(
-        (noise ??= buffer(Float32Array.from({ length: RATE / 2 }, () => Math.random() * 2 - 1))),
-      );
-      n.loop = true;
-      const g = out(shaper, loud);
-      g.gain.setValueAtTime(low, t + pre);
-      g.gain.setValueAtTime(loud, t + pre + len);
-      n.connect(g);
-      n.start(t);
-      n.stop(t + pre + len + post);
-      at0 = t + pre;
+      noise ??= buffer(Float32Array.from({ length: RATE / 2 }, () => Math.random() * 2 - 1));
+      at0 = squelched(ctx, shaper, noise, (clip?.[1] ?? b.duration) / rate + lead);
     }
     const fader = out(master, loud);
     (p ? head.connect(p) : head).connect(fader);
@@ -461,7 +428,7 @@ export const createAudio = (
     src.onended = () => voices.delete(v);
     if (clip) {
       const t0 = mimic ? at0 || ctx.currentTime : at0;
-      bits.forEach((s, i) => s.start(t0 + (i * MIMIC.stutter) / rate, clip[0], MIMIC.stutter));
+      said?.stutter(t0);
       src.start(t0 + lead, ...clip);
     } else if (radio) {
       src.start(at0);
@@ -544,11 +511,7 @@ export const createAudio = (
       if (!started) {
         return;
       }
-      let d = relayed.get(sprite);
-      if (!d) {
-        relayed.set(sprite, (d = decode(ctx, sprite)));
-      }
-      void d.then(b => {
+      void kept.load(sprite).then(b => {
         if (b) {
           relaying?.stop();
           waiting = [b, clip];
@@ -563,6 +526,16 @@ export const createAudio = (
         !!cast &&
         !!emit(cast, at, db + LEVELS[0], mimic ? rate * MIMIC.rate : rate, CAST[id], radio, mimic)
       );
+    },
+    load(sprite) {
+      // No voices, no lines (TinyFpsOptions.voices false): nothing to fetch.
+      if (voiced.length) {
+        void kept.load(sprite);
+      }
+    },
+    line(sprite, clip, at, db = 0, rate = 1, radio = false) {
+      const b = started ? kept.get(sprite) : undefined;
+      return !!b && !!emit(b, at, db + LEVELS[0], rate, clip, radio);
     },
     loop: id =>
       looping(

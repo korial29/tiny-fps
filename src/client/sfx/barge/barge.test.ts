@@ -30,7 +30,7 @@ describe('a landing barge heard', () => {
   const ramp = bargeSamples(SOUND.BARGE_RAMP);
 
   it('has two banked sounds after the shells’, the engine a loop', () => {
-    expect([SOUND.BARGE_ENGINE, SOUND.BARGE_RAMP]).toEqual([159, 160]);
+    expect([SOUND.BARGE_ENGINE, SOUND.BARGE_RAMP]).toEqual([158, 159]);
     expect(BARGE_SOUNDS).toEqual([SOUND.BARGE_ENGINE, SOUND.BARGE_RAMP]);
     expect(LOOPED).toContain(SOUND.BARGE_ENGINE);
     expect(bargeSamples(SOUND.BARGE_RAMP)).toBe(ramp);

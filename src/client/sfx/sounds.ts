@@ -126,201 +126,200 @@ export const SOUND = {
   HER_GROAN: 73,
   /** A Hunter harpoon: a tight mechanical release, then a quick metallic flight zing. */
   HARPOON: 74,
-  /** Original Hunter voice: a pain rasp, a fatal throat shriek and the short radio click-call. */
+  /** Original Hunter voice: a pain rasp and a fatal throat shriek. */
   HUNTER_PAIN: 75,
   HUNTER_DEATH: 76,
-  HUNTER_TAUNT: 77,
   /** Original wrist-blade mechanisms: an upward deployment and a lower, locking retraction. */
-  HUNTER_BLADE_DRAW: 78,
-  HUNTER_BLADE_SHEATHE: 79,
+  HUNTER_BLADE_DRAW: 77,
+  HUNTER_BLADE_SHEATHE: 78,
   /** The Hunter's paired blades: a rasping sweep and a bright metal impact. */
-  HUNTER_BLADE_SWISH: 80,
-  HUNTER_BLADE_HIT: 81,
+  HUNTER_BLADE_SWISH: 79,
+  HUNTER_BLADE_HIT: 80,
   /** A spinning disc launch, its return whistle, and the catch against the wrist bracer. */
-  HUNTER_DISC_THROW: 82,
-  HUNTER_DISC_RETURN: 83,
-  HUNTER_DISC_CATCH: 84,
+  HUNTER_DISC_THROW: 81,
+  HUNTER_DISC_RETURN: 82,
+  HUNTER_DISC_CATCH: 83,
   /** A rising three-step target lock and a heavy shoulder-mounted laser discharge. */
-  HUNTER_LOCK: 85,
-  HUNTER_LASER: 86,
+  HUNTER_LOCK: 84,
+  HUNTER_LASER: 85,
   /** The harpoon's next bolt racked in from behind: steel sliding along steel, then the lock home. */
-  HARPOON_RELOAD: 87,
+  HARPOON_RELOAD: 86,
   /**
    * The Hunter's views (the user, 2026-11-23): the flash of a view switched with V, then, while a
    * special one is on, a heart beating and a radio that barely holds its station, both looped.
    */
-  HUNTER_FLASH: 88,
-  HEARTBEAT: 89,
-  STATIC: 90,
+  HUNTER_FLASH: 87,
+  HEARTBEAT: 88,
+  STATIC: 89,
   /**
    * The shoulder cannon taking a foe in its sight (the user, 2026-11-23; the
    * first 5 s of a reference recording, analysed): three dry clicks round
    * 700 Hz 75 ms apart and a breath of noise, then HUNTER_SEEK, looped until the lock: a steady
    * electronic hum at 1.5 kHz over a fainter 1.2 kHz, each buzzing at 65 Hz.
    */
-  HUNTER_TRACK: 91,
-  HUNTER_SEEK: 92,
+  HUNTER_TRACK: 90,
+  HUNTER_SEEK: 91,
   /** A harpoon bolt striking (the user, 2026-11-24: a shock, not a laser's splash). */
-  HARPOON_HIT: 93,
+  HARPOON_HIT: 92,
   /**
    * The harpoon unfolding as it comes to hand (HARPOON_DRAW, 1.1 s): a catch let go, the slide and
    * the stock grinding out, a ratchet over them, and a heavy lock as they reach their stops.
    */
-  HARPOON_OPEN: 94,
+  HARPOON_OPEN: 93,
   /**
    * The Hunter's radio (the user, 2026-11-24: sounds and radio voices of his own): CLICKS his
    * rattle, a trill of throat clicks over a low gurgle; GROWL a deep rolling roar.
    */
-  HUNTER_CLICKS: 95,
-  HUNTER_GROWL: 96,
+  HUNTER_CLICKS: 94,
+  HUNTER_GROWL: 95,
   /** A step in shallow water: a splash with spray and a bubble rising; also a body entering the water, lower. */
-  WADE: 97,
+  WADE: 96,
   /** A swimmer's stroke through the water, looped: a low wash with a rustle over it, louder with his speed. */
-  SWIM: 98,
+  SWIM: 97,
   /**
    * A melee hit's own sounds (the user, 2026-11-28: the most feedback): SLICE the katana through
    * flesh, a wet tearing hiss over a thump with the blade's crackle in it; REND the claws, three
    * quick tears; KILL the blow that puts him down, a deep boom with a ring; SEVER a limb taken off,
    * a wet crunch.
    */
-  SLICE: 99,
-  REND: 100,
-  KILL: 101,
-  SEVER: 102,
+  SLICE: 98,
+  REND: 99,
+  KILL: 100,
+  SEVER: 101,
   /**
    * A shot with a double damage running (the user, 2026-11-28: a sound over the shot's, as Quake 3's
    * quad damage has; ours is our own): a deep growl throbbing up, a fifth and a sub under it, and a
    * metallic ring over it.
    */
-  FURY: 103,
+  FURY: 102,
   /**
    * The power-ups taken (the user, 2026-11-28): FURY_TAKE a growl swelling up two octaves under a
    * dark chord, throbbing, and a strike at its top; PLATE_TAKE a heavy metal clang, a bright major
    * chord rising out of it and a shimmer: the armour's sound, bigger.
    */
-  FURY_TAKE: 104,
-  PLATE_TAKE: 105,
+  FURY_TAKE: 103,
+  PLATE_TAKE: 104,
   /**
    * The shoulder cannon's ball striking (the user, 2026-11-29: frightening and powerful): an
    * electric crack, a thunderclap's boom diving under it, a sizzle of arcing and a rumble rolling
    * off.
    */
-  HUNTER_SHOCK: 106,
+  HUNTER_SHOCK: 105,
   /**
    * The disc taken off the belt, then its blades snapping out once the arm is up (the user,
    * 2026-11-30: a slicing sound): the clip, then a catch let go, steel hissing out and a bright
    * ring as the six blades lock.
    */
-  HUNTER_DISC_OPEN: 107,
+  HUNTER_DISC_OPEN: 106,
   /**
    * The ninja's own weapons (the user, 2026-11-30): a shuriken whirring off, the yumi let go and
    * drawn, the kusarigama's chain thrown, a bomb thrown (the smoke bomb too), a smoke bomb breaking and steel biting
    * where one of them strikes.
    */
-  NINJA_SHURIKEN: 108,
-  NINJA_BOW: 109,
-  NINJA_BOW_DRAW: 110,
-  NINJA_CHAIN: 111,
-  NINJA_BOMB: 112,
-  NINJA_SMOKE: 113,
-  NINJA_HIT: 114,
+  NINJA_SHURIKEN: 107,
+  NINJA_BOW: 108,
+  NINJA_BOW_DRAW: 109,
+  NINJA_CHAIN: 110,
+  NINJA_BOMB: 111,
+  NINJA_SMOKE: 112,
+  NINJA_HIT: 113,
   /**
    * The flak shotgun (the user, 2026-12-01; layers/flak.ts): a barrel's blast, both barrels', a
    * shard's ping off a brush, and its reload: broken open, the shells pushed home, snapped shut.
    */
-  FLAK_SHOT: 115,
-  FLAK_BUCK: 116,
-  FLAK_PING: 117,
-  FLAK_BREAK: 118,
-  FLAK_SHELLS: 119,
-  FLAK_SNAP: 120,
+  FLAK_SHOT: 114,
+  FLAK_BUCK: 115,
+  FLAK_PING: 116,
+  FLAK_BREAK: 117,
+  FLAK_SHELLS: 118,
+  FLAK_SNAP: 119,
   /** The kusarigama (layers/kusarigama.ts): its weight whirled, its chain catching a foe, and reeled in, and a sweep of its sickle. */
-  NINJA_WHIRL: 121,
-  NINJA_HOOK: 122,
-  NINJA_RATTLE: 123,
-  NINJA_REAP: 124,
+  NINJA_WHIRL: 120,
+  NINJA_HOOK: 121,
+  NINJA_RATTLE: 122,
+  NINJA_REAP: 123,
   /**
    * A saber lock (layers/duel.ts; the user, 2026-12-04): the blades meet, grind on each other, are
    * heaved by a press; then one side breaks through, or both are thrown apart.
    */
-  DUEL_CLASH: 125,
-  DUEL_GRIND: 126,
-  DUEL_HEAVE: 127,
-  DUEL_BREAK: 128,
-  DUEL_BURST: 129,
+  DUEL_CLASH: 124,
+  DUEL_GRIND: 125,
+  DUEL_HEAVE: 126,
+  DUEL_BREAK: 127,
+  DUEL_BURST: 128,
   /**
    * The rocket launcher (layers/rocket.ts; the user, 2026-12-04): its drum turning, a rocket rammed
    * home, a volley leaving, a grenade's bounce, an explosion.
    */
-  ROCKET_TURN: 130,
-  ROCKET_LOAD: 131,
-  ROCKET_LAUNCH: 132,
-  ROCKET_BOUNCE: 133,
-  ROCKET_BLAST: 134,
+  ROCKET_TURN: 129,
+  ROCKET_LOAD: 130,
+  ROCKET_LAUNCH: 131,
+  ROCKET_BOUNCE: 132,
+  ROCKET_BLAST: 133,
   /**
    * A footstep on each surface but stone, which keeps STEP (layers/steps.ts; the user, 2026-12-09):
    * a plate's ringing clank, a plank's hollow knock, a pane's bright tick, cloth's muffled pat, a
    * crunch in sand and one in the moon's dust; then LAND_HEAVY, the layer under LAND after a big
    * drop: the body's thud, the kit's rattle and a grunt.
    */
-  STEP_METAL: 135,
-  STEP_WOOD: 136,
-  STEP_GLASS: 137,
-  STEP_SOFT: 138,
-  STEP_SAND: 139,
-  STEP_DUST: 140,
-  LAND_HEAVY: 141,
+  STEP_METAL: 134,
+  STEP_WOOD: 135,
+  STEP_GLASS: 136,
+  STEP_SOFT: 137,
+  STEP_SAND: 138,
+  STEP_DUST: 139,
+  LAND_HEAVY: 140,
   /**
    * A shot bursting on the world, by what it struck (layers/impacts.ts; the user, 2026-12-09):
    * stone's dry crack and grit, metal's bright ping and inharmonic ring, wood's hollow knock,
    * glass's short high tink, cloth's muffled thud, and sand's soft hiss-puff (the moon's dust plays
    * it pitched up).
    */
-  IMPACT_STONE: 142,
-  IMPACT_METAL: 143,
-  IMPACT_WOOD: 144,
-  IMPACT_GLASS: 145,
-  IMPACT_SOFT: 146,
-  IMPACT_SAND: 147,
+  IMPACT_STONE: 141,
+  IMPACT_METAL: 142,
+  IMPACT_WOOD: 143,
+  IMPACT_GLASS: 144,
+  IMPACT_SOFT: 145,
+  IMPACT_SAND: 146,
   /**
    * The Tesla gun as powerful lightning (layers/tesla.ts; the user, 2026-12-12): a thunder crack as
    * its bolt goes out, a snarl looped over the buzz as it grips and heats, a snap over them at
    * random, a clack as it grips a foe, and a hiss and a rumble as it is let go.
    */
-  TESLA_CRACK: 148,
-  TESLA_SNARL: 149,
-  TESLA_SNAP: 150,
-  TESLA_CLACK: 151,
-  TESLA_TAIL: 152,
+  TESLA_CRACK: 147,
+  TESLA_SNARL: 148,
+  TESLA_SNAP: 149,
+  TESLA_CLACK: 150,
+  TESLA_TAIL: 151,
   /** A survival crawler's cry as it leaps at a face (cry/; the user, 2026-12-13): one of three variants. */
-  CRAWLER_LEAP: 153,
+  CRAWLER_LEAP: 152,
   /** The plasma pistol cooling once a series of shots stops (layers/plasma.ts; the user, 2026-12-15). */
-  PLASMA_TAIL: 154,
+  PLASMA_TAIL: 153,
   /**
    * The own aimed shot that hit a foe's head (layers/head.ts; the user, 2026-12-09), over the HIT
    * the snapshot plays: a hard click and a bright ping that jumps up a fifth, short and apart from
    * HIT's single ping.
    */
-  HEAD_HIT: 155,
+  HEAD_HIT: 154,
   /**
    * The landing's shell fire (shell/; issue #964, the user, 2026-12-19): the whistle rising as a
    * shell comes down on its mark, its blast in the sand, and the ringing in the ears of who stood
    * near it. The landing's chunk banks them (Audio.bank()).
    */
-  SHELL_WHISTLE: 156,
-  SHELL_BLAST: 157,
-  SHELL_RING: 158,
+  SHELL_WHISTLE: 155,
+  SHELL_BLAST: 156,
+  SHELL_RING: 157,
   /**
    * A landing barge heard (sfx/barge/; the user, 2026-12-22): its diesel's drone, looped and
    * placed at its stern while it runs, and its bow ramp dropped open, the chains let go and the
    * steel crashing onto the sand and the surf. The landing's chunk banks them (Audio.bank()).
    */
-  BARGE_ENGINE: 159,
-  BARGE_RAMP: 160,
+  BARGE_ENGINE: 158,
+  BARGE_RAMP: 159,
   /**
    * The xeno's charged claws (layers/claws.ts; the user, 2026-12-22): the air stirred as its arm is
    * raised, and the whoosh of the charged blow, with CLAW.
    */
-  XENO_SWEEP: 161,
-  XENO_WHOOSH: 162,
+  XENO_SWEEP: 160,
+  XENO_WHOOSH: 161,
 } as const;

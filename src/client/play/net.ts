@@ -39,6 +39,7 @@ import type { Summary } from '../hud/types';
 import type { Renderer } from '../render';
 import type { createAnnouncer } from './announce';
 import type { createAudio } from '../sfx/audio';
+import { HUNTER_SPRITE } from '../voice/hunter-play';
 import type { createBalls } from '../combat/balls';
 import type { createBody } from '../body/create';
 import type { createDoors } from '../doors/doors';
@@ -348,6 +349,10 @@ export const createNet = (
     const m = parseText<ServerText>(data);
     if (m?.t == 'roster') {
       st.roster = m.players;
+      // A Hunter in the room: his lines decoded from now, well before a frag can call for one.
+      if (m.players.some(p => roleOf(p.role, world.def) == ROLE.HUNTER)) {
+        audio.load(HUNTER_SPRITE);
+      }
       setWave(m.wave ?? 0);
       setScoreLimit(m.scoreLimit);
       setZoneAt(m.zone);

@@ -4,7 +4,7 @@
 const face = (role, body = 0, more = {}) => ({ radio: true, as: { role, body }, ...more });
 
 export default {
-  kind: 'model',
+  kind: 'scene',
   page: { role: 'marine', body: 0 },
   cams: {
     marine: face('marine'),
@@ -26,7 +26,7 @@ export default {
 
 /** The astronauts', on their map, in their helmets. */
 export const radioAstro = {
-  kind: 'model',
+  kind: 'scene',
   page: { role: 'astro', body: 0, map: 'tranquility' },
   cams: { astro: face('astro'), astrof: face('astro', 1) },
   defaults: ['astro', 'astrof'],

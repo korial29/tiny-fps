@@ -43,6 +43,7 @@ export const [LEFT, COMES_IN] = [0.5, 5];
  * The most fighters of the free squad that comes with the plane (the user, 2026-12-23: the plane
  * alone turned round no more matches than without it): one of the side's own squads brought back
  * full (MAX_SIZE), by the usual drop, DROP_DELAY seconds on.
+ * Measured then: 6 lost matches of 34 won with it, 3 without; two squads brought back, 11 of 23.
  */
 export const FREE_MEN = 4;
 

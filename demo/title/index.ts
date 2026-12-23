@@ -5,7 +5,7 @@ import type { ModePicture } from '../mode-art';
 import { embers } from './embers';
 
 /** The pictures' size (scripts/art/title.py). */
-const [W, H] = [960, 540];
+const [W, H] = [480, 270];
 
 /** Draws a picture of the title on its canvas, which then fades in (title.css). */
 const draw = (canvas: HTMLCanvasElement, picture: ModePicture) => {

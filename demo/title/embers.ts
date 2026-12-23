@@ -3,7 +3,7 @@
 // alone, so nothing is kept from one frame to the next.
 
 /** The canvas, the key art's size: an ember's pixel is a pixel of the picture. */
-const [W, H] = [960, 540];
+const [W, H] = [480, 270];
 const COUNT = 80;
 /** Pictures a second: enough for ash, and light on a laptop. */
 const FPS = 24;
@@ -27,19 +27,19 @@ const rand = (i: number, k: number): number => {
 /** The ember `i` at `t` seconds, or none while it flickers out. */
 export const emberAt = (i: number, t: number): Ember | undefined => {
   const near = rand(i, 0);
-  const speed = 22 + near * 46;
+  const speed = 11 + near * 23;
   const run = (t * speed) / H + rand(i, 1);
   const fall = run % 1;
   // Each fall starts from another place, so that the rain never repeats in columns.
   const from = rand(i, 2 + (Math.floor(run) % 50));
-  const sway = Math.sin(t * (0.6 + rand(i, 60)) + i) * 9;
+  const sway = Math.sin(t * (0.6 + rand(i, 60)) + i) * 4.5;
   if (Math.sin(t * (5 + 6 * rand(i, 61)) + i * 2) > 0.86) {
     return undefined;
   }
   return {
     x: Math.floor((((from * W - fall * H * 0.35 + sway) % W) + W) % W),
     y: Math.floor(fall * H),
-    size: near > 0.75 ? 3 : near > 0.35 ? 2 : 1,
+    size: near > 0.7 ? 2 : 1,
     colour: HEAT[Math.min(HEAT.length - 1, Math.floor(fall * 4 + rand(i, 62) * 1.6))],
   };
 };

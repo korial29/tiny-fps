@@ -8,7 +8,8 @@ import { PERK_ARMOR, PERK_EARLY, PERK_HP } from '../../src/shared/perks/data';
 import type { Perk } from '../../src/shared/perks/data';
 import type { Pending } from '../../src/client/conquest/types';
 
-/** The opening, by faction (its class): the dictator's game, and what this faction wants of it. */
+/** The opening, by faction (its class): the dictator's game, and what this faction wants of it.
+ * Read by the narrator (the user, 2026-12-23): a change here goes to scripts/narrator.py too. */
 export const FACTION_INTRO: Readonly<Record<number, string[]>> = {
   [ROLE.MARINE]: [
     'The Terran fleet answered a distress call and found a planet ruled by a madman. His quantum teleporter took the fleet’s best soldiers before they landed, and set them down in his arena.',

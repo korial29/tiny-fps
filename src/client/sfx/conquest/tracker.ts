@@ -23,8 +23,6 @@ export interface Tone {
   vib?: number;
   /** Semitones below the note it starts at and slides up from in about 30 ms: a brass attack. */
   bend?: number;
-  /** A drum's drop: the note starts this share higher and falls to its pitch (a tom). */
-  drop?: number;
   /** Cents the channel is detuned by: beside its twin, a beating chorus. */
   cents?: number;
   /** The volume of each bar, a digit (9 full, 0 silent), read in a loop. */
@@ -114,13 +112,11 @@ const note = (
   const f = hz(midi) * 2 ** ((t.cents ?? 0) / 1200);
   const vib = t.vib ?? 0;
   const bend = t.bend ?? 0;
-  const drop = t.drop ?? 0;
   const glide = MUSIC_RATE / 32;
   const pitch = (j: number) =>
     f *
     (1 + vib * Math.sin(j / 700) * Math.min(1, j / step / 4)) *
-    2 ** ((-bend * Math.max(0, 1 - j / glide)) / 12) *
-    (1 + drop * 2 ** (-j / 500));
+    2 ** ((-bend * Math.max(0, 1 - j / glide)) / 12);
   const len = Math.max(1, (k - (t.gate ?? 0.3)) * step);
   const fall = (t.fall ?? k) * step;
   for (let e = 0; e <= (t.echo ?? 0); e++) {

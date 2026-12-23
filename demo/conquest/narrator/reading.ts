@@ -3,6 +3,7 @@
 import type { Sprite } from '../../../src/client/sfx/audio';
 import type { AdviceKey, FactionKey, StreakKey } from '../story';
 import { BRIEFINGS } from './voice/briefings/cues';
+import { INTROS } from './voice/intros/cues';
 import { KRIGARE } from './voice/krigare/cues';
 import { ORIGINS } from './voice/origins/cues';
 import { TERRAN } from './voice/terran/cues';
@@ -10,10 +11,16 @@ import { TERRAN } from './voice/terran/cues';
 /** Characters out by a phrase's end, its start and its end, seconds. */
 export type Cue = readonly [number, number, number];
 
-/** The voices' lines, by folder: the narrator's home worlds and briefings, then the two advisors'. */
-const SETS = { origins: ORIGINS, briefings: BRIEFINGS, terran: TERRAN, krigare: KRIGARE };
-/** When each phrase of a line is said: the home worlds' by faction, the advisors' words. */
-export const CUES = { ...ORIGINS, ...BRIEFINGS, ...TERRAN, ...KRIGARE };
+/** The voices' lines, by folder: the narrator's home worlds, openings and briefings, then the two advisors'. */
+const SETS = {
+  origins: ORIGINS,
+  intros: INTROS,
+  briefings: BRIEFINGS,
+  terran: TERRAN,
+  krigare: KRIGARE,
+};
+/** When each phrase of a line is said: the home worlds' by faction, the story's openings, the advisors' words. */
+export const CUES = { ...ORIGINS, ...INTROS, ...BRIEFINGS, ...TERRAN, ...KRIGARE };
 export type Reading = keyof typeof CUES;
 
 /** A line every faction's advisor has, as `faction`'s reads it (the user, 2026-12-21): the Hyoko's in the narrator's voice. */

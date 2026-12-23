@@ -1,5 +1,6 @@
 """The conquest's narrator (the user, 2026-12-21): one woman, Kokoro-82M's bf_emma (Apache-2.0; the
-announcer keeps af_heart), reads the home worlds at the faction pick (origins) and the Dictator's laugh.
+announcer keeps af_heart), reads the home worlds at the faction pick (origins), the story's opening (intros)
+and the Dictator's laugh, in a room so light it is hardly heard (room(); the user, 2026-12-23).
 She is the Hyoko advisor too (briefings, one file a line), there with a livelier melody and a pace of
 her own (ADVISOR_MELODY; the user, 2026-12-23). The Terran and Krigare advisors speak for themselves,
 each his own words: scripts/advisors.py, with this file's code.
@@ -9,7 +10,7 @@ Ogg Opus first, MP3 for the browsers that cannot decode it) and cues.ts (when ea
 the text typed in step). The words are those of demo/conquest/origins/data.ts and story.ts, checked
 here: change both, then make that set again, or only the lines whose words changed (--only).
 
-    ~/.venvs/kokoro/bin/python scripts/narrator.py origins|briefings ~/models/kokoro \
+    ~/.venvs/kokoro/bin/python scripts/narrator.py origins|intros|briefings ~/models/kokoro \
         [directory for .wav copies] [--only line,line]
 """
 import argparse, base64, os, re, subprocess, sys, tempfile
@@ -69,6 +70,78 @@ ORIGINS = {
                 "ə kɹˈiːɡɑːɹɛ ˈɜːnz ə nˈAm ðɛː bI bɹˈɪŋɪŋ bˈak ə skˈʌl.",
             ),
             ("Those without a name do not come back.", "ðˌQz wɪðˌWt ə nˈAm dˌuː nˈɒt kˌʌm bˈak."),
+        ],
+    ],
+}
+# The story's opening on the intro screen (the user, 2026-12-23), in place of its music.
+INTROS = {
+    "intro-terran": [
+        [
+            (
+                "The Terran fleet answered a distress call and found a planet ruled by a madman.",
+                "ðə tˈɛɹən flˈiːt ˈɑːnsəd ə dɪstɹˈɛs kˌɔːl, and fˈWnd ə plˈanɪt ɹˈuːld bI ə mˈadmən.",
+            ),
+            (
+                "His quantum teleporter took the fleet’s best soldiers before they landed,",
+                "hɪz kwˈɒntəm tˈɛlɪpˌɔːtə tˈʊk ðə flˈiːts bˈɛst sˈQlʤəz bɪfˈɔː ðA lˈandɪd,",
+            ),
+            ("and set them down in his arena.", "and sˈɛt ðəm dˈWn ɪn hɪz əɹˈiːnə."),
+        ],
+        [
+            (
+                "The Dictator offers a game: three factions, one planet, and his people watching every fight.",
+                "ðə dɪktˈAtəɹ ˈɒfəz ə ɡˈAm: θɹˈiː fˈakʃᵊnz, wˈʌn plˈanɪt, and hɪz pˈiːpᵊl wˈɒʧɪŋ ˈɛvɹi fˈIt.",
+            ),
+            ("Whoever holds it all is welcome in his palace.", "huːˈɛvə hˈQldz ɪt ˈɔːl ɪz wˈɛlkəm ɪn hɪz pˈalɪs."),
+        ],
+        [
+            ("The Terran do not take orders from tyrants.", "ðə tˈɛɹən dˌuː nˈɒt tˈAk ˈɔːdəz fɹɒm tˈIɹənts."),
+            ("They take territory.", "ðA tˈAk tˈɛɹɪtɹi."),
+        ],
+    ],
+    "intro-hyoko": [
+        [
+            (
+                "The Hyōkō clan keeps to the ruins of an old chapel,",
+                "ðə hjˈoːkˌɔː klˈan kˈiːps tə ðə ɹˈuːɪnz ɒv ən ˈQld ʧˈapᵊl,",
+            ),
+            (
+                "and had never heard of the Dictator until his light took their warriors.",
+                "and had nˈɛvə hˈɜːd ɒv ðə dɪktˈAtəɹ ʌntˈɪl hɪz lˈIt tˈʊk ðɛː wˈɒɹɪəz.",
+            ),
+            ("Now their blades are part of his show.", "nˈW ðɛː blˈAdz ɑː pˈɑːt ɒv hɪz ʃˈQ."),
+        ],
+        [
+            (
+                "He has divided his planet among three factions and told them to fight for it,",
+                "hiː haz dɪvˈIdɪd hɪz plˈanɪt əmˌʌŋ θɹˈiː fˈakʃᵊnz, and tˈQld ðəm tə fˈIt fɔːɹ ɪt,",
+            ),
+            ("while his people cheer from the stands.", "wˌIl hɪz pˈiːpᵊl ʧˈɪə fɹɒm ðə stˈandz."),
+        ],
+        [
+            ("The Hyōkō will play,", "ðə hjˈoːkˌɔː wɪl plˈA,"),
+            ("and they will win.", "and ðA wɪl wˈɪn."),
+            ("Then they will visit the palace.", "ðˈɛn ðA wɪl vˈɪzɪt ðə pˈalɪs."),
+        ],
+    ],
+    "intro-krigare": [
+        [
+            (
+                "The Krigare came for the hunt and were hunted instead: the Dictator’s teleporter snared the whole war band,",
+                "ðə kɹˈiːɡɑːɹɛ kˈAm fɔː ðə hˈʌnt, and wɜː hˈʌntɪd ɪnstˈɛd: ðə dɪktˈAtəz tˈɛlɪpˌɔːtə snˈɛːd ðə hˈQl wˈɔː bˌand,",
+            ),
+            ("trophies and all, and gave them a coast to hold.", "tɹˈQfiz and ˈɔːl, and ɡˈAv ðˌɛm ə kˈQst tə hˈQld."),
+        ],
+        [
+            ("Two other factions want the same planet.", "tˈuː ˈʌðə fˈakʃᵊnz wˈɒnt ðə sˈAm plˈanɪt."),
+            (
+                "The Dictator watches them all from his throne and calls it sport.",
+                "ðə dɪktˈAtə wˈɒʧɪz ðəm ˈɔːl fɹɒm hɪz θɹˈQn, and kˈɔːlz ɪt spˈɔːt.",
+            ),
+        ],
+        [
+            ("Every territory is a trophy.", "ˈɛvɹi tˈɛɹɪtɹi ɪz ə tɹˈQfi."),
+            ("The Krigare start collecting.", "ðə kɹˈiːɡɑːɹɛ stˈɑːt kəlˈɛktɪŋ."),
         ],
     ],
 }
@@ -224,6 +297,10 @@ BRIEFINGS = ADVICE | LAUGH
 RATE = 24000
 # The readings' loudness (LUFS, ITU-R BS.1770), the same for every line.
 LOUDNESS = -20
+# The touch of space round the narrator, never round an advisor (the user, 2026-12-23: a light reverb,
+# "très légé"): the room's gain, which puts it 14 dB under her voice, its decay (s), and the seed of its
+# noise, the same each time.
+AIR, DECAY, SEED = 0.1, 0.35, 7
 # Kept round a phrase's sound, seconds.
 HEAD, TAIL = 0.01, 0.05
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -235,6 +312,15 @@ def origins_written():
     code = open(os.path.join(DEMO, "origins", "data.ts"), encoding="utf8").read()
     blocks = re.findall(r"^    lines: \[(.*?)^    \]", code, re.S | re.M)
     return dict(zip(ORIGINS, (re.findall(r"'([^']*)'", block) for block in blocks), strict=True))
+
+
+def intros_written():
+    """The paragraphs of each faction's opening in story.ts, by file name."""
+    code = open(os.path.join(DEMO, "story.ts"), encoding="utf8").read()
+    block = re.search(r"^export const FACTION_INTRO\b[^=]*=(.*?);$", code, re.S | re.M)[1]
+    roles = re.findall(r"^  \[ROLE\.(\w+)\]: \[\n(.*?)^  \],$", block, re.S | re.M)
+    names = {"MARINE": "intro-terran", "NINJA": "intro-hyoko", "HUNTER": "intro-krigare"}
+    return {names[role]: re.findall(r"'([^']*)'", lines) for role, lines in roles}
 
 
 def briefings_written(faction):
@@ -256,7 +342,11 @@ def briefings_written(faction):
 
 
 # Each set's lines, and their words as the game writes them.
-SETS = {"origins": (ORIGINS, origins_written), "briefings": (BRIEFINGS, lambda: briefings_written("hyoko"))}
+SETS = {
+    "origins": (ORIGINS, origins_written),
+    "intros": (INTROS, intros_written),
+    "briefings": (BRIEFINGS, lambda: briefings_written("hyoko")),
+}
 
 
 def loudness(a):
@@ -284,6 +374,30 @@ def level(a, top):
     return a
 
 
+def eq(a, points):
+    """Gains in dB at (Hz) points."""
+    n = len(a) + 4800
+    x, y = zip(*points)
+    db = np.interp(np.log(np.fft.rfftfreq(n, 1 / RATE) + 1), np.log(x), y)
+    return np.fft.irfft(np.fft.rfft(a, n) * 10 ** (db / 20), n)[: len(a)]
+
+
+def room(a, rng, wet, decay=0.25):
+    """A short dark room: `decay` seconds to fall 60 dB, let ring 0.35 s past the end."""
+    n = int(0.75 * RATE)
+    ir = rng.standard_normal(n) * 10 ** (-3 * np.arange(n) / RATE / decay)
+    ir[: int(0.008 * RATE)] = 0
+    for t, g in ((0.011, 6), (0.019, -5), (0.031, 4)):
+        ir[int(t * RATE)] += g
+    ir = eq(ir, [(60, -18), (180, 0), (2500, 0), (5000, -24), (12000, -40)])
+    ir /= np.sqrt((ir**2).sum())
+    size = len(a) + int(0.35 * RATE)
+    out = np.pad(a, (0, size - len(a)))
+    out += wet * np.fft.irfft(np.fft.rfft(a, size + n) * np.fft.rfft(ir, size + n), size + n)[:size]
+    out[-RATE // 20 :] *= np.linspace(1, 0, RATE // 20)
+    return out
+
+
 def say(kokoro, phonemes, voice=VOICE, speed=SPEED, head=HEAD):
     unknown = [c for c in phonemes if c not in kokoro.tokenizer.vocab]
     assert not unknown, f"not in Kokoro's alphabet: {unknown}"
@@ -305,7 +419,8 @@ def advisor(kokoro):
 
 def read(kokoro, paragraphs):
     """The reading, and its cues: characters written by the phrase's end, its start and its end. A
-    phrase with its own pace is the advisor's, the others the narrator's."""
+    phrase with its own pace is the advisor's, the others the narrator's, in her room: its ring comes
+    after the last cue."""
     parts, cues, t, chars = [], [], 0, 0
     for p, phrases in enumerate(paragraphs):
         for i, (text, phonemes, *pace) in enumerate(phrases):
@@ -319,6 +434,8 @@ def read(kokoro, paragraphs):
             parts += [a, pause]
             t += len(a) + len(pause)
     a = np.concatenate(parts)
+    if not pace:
+        a = room(a.astype(float), np.random.default_rng(SEED), AIR, DECAY)
     a *= 10 ** ((LOUDNESS - loudness(a)) / 20)
     if pace and np.abs(a).max() > 0.85:
         a = level(a, 0.8)

@@ -161,6 +161,22 @@ describe('the conquest’s music (the user, 2026-12-16)', () => {
     expect(renders).toEqual([]);
   });
 
+  it('is silent in the intro, the map’s theme rendered meanwhile (2026-12-23)', async () => {
+    const { sources, cue } = setup();
+    await cue({ scene: 'map', faction: ROLE.NINJA });
+    await cue({ scene: 'intro', faction: ROLE.NINJA });
+    expect(sources[0].gain.value).toBe(0);
+    expect(sources).toHaveLength(1);
+
+    const fresh = setup();
+    await fresh.cue({ scene: 'intro', faction: ROLE.NINJA });
+    fresh.idle.forEach(f => f());
+    expect(fresh.renders).toEqual(['map']);
+    expect(fresh.sources).toEqual([]);
+    await fresh.cue({ scene: 'map', faction: ROLE.NINJA });
+    expect(fresh.sources.map(s => s.id)).toEqual(['map']);
+  });
+
   it('goes lower under the pause menu, and back', async () => {
     const { score, sources, cue, bus } = setup();
     await cue({ scene: 'map', faction: ROLE.MARINE });
@@ -190,11 +206,11 @@ describe('the conquest’s music (the user, 2026-12-16)', () => {
 
   it('renders each theme once, and the likely next one while idle', async () => {
     const { renders, idle, cue } = setup();
-    await cue({ scene: 'intro', faction: ROLE.NINJA });
-    expect(renders).toEqual(['intro-hyoko']);
-    idle.forEach(f => f());
     await cue({ scene: 'map', faction: ROLE.NINJA });
-    await cue({ scene: 'intro', faction: ROLE.NINJA });
-    expect(renders).toEqual(['intro-hyoko', 'map']);
+    expect(renders).toEqual(['map']);
+    idle.forEach(f => f());
+    await cue({ scene: 'briefing', faction: ROLE.NINJA });
+    await cue({ scene: 'map', faction: ROLE.NINJA });
+    expect(renders).toEqual(['map', 'briefing']);
   });
 });

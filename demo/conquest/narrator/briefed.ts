@@ -1,4 +1,4 @@
-// A briefing read aloud: its words typed in step with the voice, cut on the way out.
+// A briefing, or the story's opening, read aloud: its words typed in step with the voice, cut on the way out.
 import type { Stage } from '../cinema/stage';
 import type { Narrator } from './narrator';
 import type { Reading } from './reading';

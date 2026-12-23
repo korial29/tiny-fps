@@ -9,7 +9,7 @@ import { savedMute } from '../../../src/client/sfx/mute';
 import { MUSIC_RATE } from '../../../src/client/sfx/music';
 import type { ThemeId } from '../../../src/client/sfx/conquest/ids';
 import type { SceneCue } from './scene';
-import { NEXT, loopOf, stingOf } from './tracks';
+import { NEXT, aheadOf, loopOf, stingOf } from './tracks';
 
 /** The crossfade's time constant (s): a theme is gone, or in, after about three of them. */
 export const FADE = 0.3;
@@ -160,16 +160,20 @@ export const createScore = ({
     cue(cue) {
       want = loopOf(cue);
       const once = stingOf(cue);
+      const ahead = aheadOf(cue);
       if (!cue) {
         stingDue++;
         waiting = false;
         fade(sting);
         sting = undefined;
       }
-      if ((want || once) && !open()) {
+      if ((want || once || ahead) && !open()) {
         return;
       }
       mixed();
+      if (ahead) {
+        later(() => void get(ahead));
+      }
       if (once) {
         const due = ++stingDue;
         fade(sting);

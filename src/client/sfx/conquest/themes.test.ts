@@ -9,9 +9,6 @@ import { sixteenth, span } from './tracker';
 const IDS = Object.keys(SONGS) as ThemeId[];
 /** The seconds each theme lasts, as the user asked (2026-12-16), a sting with its silent tail. */
 const LENGTH: Record<ThemeId, [number, number]> = {
-  'intro-terran': [30, 45],
-  'intro-hyoko': [30, 45],
-  'intro-krigare': [30, 45],
   map: [60, 90],
   briefing: [25, 45],
   won: [5, 8],

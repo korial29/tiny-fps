@@ -448,7 +448,7 @@ it, capture the flag alone shows Krigare for red and Terran for blue; every
 other mode, tactics included (`TinyFpsOptions.goal`), shows none.
 `play/entry.ts` asks with the roster's mode and `decor()` hands the pair to
 `MapScenery.load`. A scenery that shows crests says so (`MapScenery.crests`,
-Tranquility alone for now): `decor()` keeps one build a map, the last pair's,
+Tranquility and Highline for now): `decor()` keeps one build a map, the last pair's,
 and builds it again for another; the others are built once whatever the pair.
 
 ## Lazy chunks

@@ -57,6 +57,24 @@ Step 1 is done: the client weighs 15.1 KB gzip and the local host 4.3 KB, down f
 - Step 9 rules, chosen by the agent that built them: the map is `HIGHLINE`, 212 brushes in a box 94 m wide and 240 m long, written as red's half (z 120 to 240) plus what stands on the centre line, and flipped across z = 120 in code, so the symmetry holds by construction and a test pins it (a red tint flips to blue, every other tint stays). Each base is a 26 m tower (40 by 28 m, glass) with the flag, eight spawns and two crates and a low wall for cover, 208 m from the other one. Three routes: the **Spine** (west, roofs at 26 m: an 11 m gap that takes a dash or a double jump, the **viaduct**, a 17 m gap along a wall that only a wall-run plus a dash crosses, and a 0.5 m beam over the plaza, about 25 s base to base), **Midtown** (centre, roofs at 19 and 21 m: gaps of 4 to 6 m and ledges to grab, a ladder of three platforms up the tower's face, about 36 s) and the **Lowline** (east, 14.5 m: a 24 m stair down the tower's east face, gaps of 4 m, a sign to slide under with a way round it, about 39 s, and walkable end to end with no sprint). They cross at the plaza (15 m, a dais, a glass canopy, cover) and at two shortcuts: a stair between the Lowline and Midtown's forecourt, and ledges from the forecourt up to the first Spine roof. A miss costs time: under the first gap and the viaduct a roof and a ladder of ledges lead back up, and the plaza under the beam has four platforms up to the Spine and Midtown's roofs have one to the plaza. Only a fall into the street (the kill floor at -25 m) sends a player back to his tower. The sun stands low in the east, along the short side, so the light is the same for both teams; the haze is thinner (0.0035) for the 200 m view.
 - A ledge the hands can catch must be at least 2 m above the floor it is caught from when the two touch, since the hanging body needs 2 m under the top: the ledges of the ladders are 2.2 m or more, or a metre away from the roof under them (the last step to a roof is a jump of 1 m).
 
+## Who holds Highline's bases
+
+The user, 2026-12-23: each base shows the emblem of the faction that holds it, one banner and one
+statue ([whose](ARCHITECTURE.md#whose-emblems-the-bases-show)). Drawn only, in Highline's chunk:
+`src/client/highline/crest.ts` finds the places from the map's brushes, its numbers are in
+`highline/data.ts`, and `crest.test.ts` checks them on Highline and on 60 seeds.
+
+- **Banner**: 2.4 m by 4.6 m on the painted slab down the Spire's face toward the other base (x 28 to
+  31, its top at 25.2 m), over Midtown's forecourt. Its front glows at 0.7 of its colours
+  (`CREST_LAMP`; the moon's 0.5 was dull here): the sun runs across the map, so this face is always in the shade.
+- **Statue**: 18 m wide, on a slim stepped building of its own across the road behind the tower, its
+  foot at 25 m, 71 m from the flag. The building's near face is 50 m past the map's end: the
+  longest leap off the tower, the xeno's, falls past the kill floor 47.5 m out, so nobody gets to it.
+- **Maps drawn from a seed**: the same rules. The banner takes a side's slab where a roof hides the
+  front one and the side is in clearer view; where every roof beside the tower is about as high as
+  its deck (about half the seeds) it is seen only from close by. The statue's building moves aside, alike at both bases, off the city's towers.
+- The test course and the tactics' open maps have none.
+
 ## Level design rules (every map)
 
 Moved from `AGENTS.md` (2026-12-17); the `level-designer` agent reads this section first.

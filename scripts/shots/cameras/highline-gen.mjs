@@ -19,6 +19,13 @@ export default {
     middle: free([8, 36, 135], [45, 17, 95], 70),
     // Close over red's first rows by the plaza, as from a high perch: the terraces' shapes (2026-12-18).
     perch: free([30, 31, 108], [48, 17, 128], 70),
+    // Seed 1's blue base and its faction's emblem (client/highline/crest.ts, 2026-12-23): the banner on
+    // the tower's slab (x 14 to 20, z 26.3) from 11 and 20 m, the statue behind from the flag (17, 24, 16),
+    // and the base whole.
+    crest_banner: free([20, 25, 37], [17, 21, 26.3], 60),
+    crest_banner_far: free([21, 25.5, 46], [17, 21, 26.3], 60),
+    crest_statue: free([17, 25.7, 16], [17, 28, -55], 75),
+    crest_base: free([50, 42, 72], [15, 20, 8], 70),
   },
   defaults: ['wide', 'along', 'camp_blue'],
 };

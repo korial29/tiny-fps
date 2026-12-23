@@ -274,3 +274,52 @@ export const BAND_RGB = [0.8, 0.78, 0.7];
 export const STRIPE_RGB = [1.07, 1.05, 0.96];
 /** The painted plates' rivets: a row each side of a seam, this far off it, this far apart, this radius (metres). */
 export const PLATE_RIVETS = [0.04, 0.12, 0.013];
+
+// --- Who holds a base (crest.ts, the user, 2026-12-23: one banner and one statue a base) ---
+
+/**
+ * The share of its colours a banner glows at here: more than on the moon (LAMPED, 0.5), whose sky is
+ * black. The sun runs across the map on every palette, so the faces toward the other base are in
+ * the shade of a bright day.
+ */
+export const CREST_LAMP = 0.7;
+/** The banners' cloth, red's and blue's (Tranquility's, moonbase/data.ts CLOTHS). */
+export const CREST_CLOTHS = [
+  [0.8, 0.08, 0.06],
+  [0.05, 0.12, 0.5],
+];
+/** A painted slab of the tower's face a banner may hang on: this high and no thicker than that, metres. */
+export const SLAB_FACE = { high: 5, thick: 1 };
+/**
+ * The banner on its slab: its width as a share of the slab's (the rod and its knobs stay on it),
+ * the widest, its height in widths, how far its top is under the slab's, and how far it stands off it.
+ */
+export const HANG = { share: 0.81, widest: 3, tall: 1.9, under: 0.3, off: 0.08 };
+/** How far in front of a slab a roof as high as it hides its banner, metres. */
+export const IN_FRONT = 12;
+/** How far under a slab's top the emblem's foot is, metres: a roof lower than that hides nothing of it. */
+export const EMBLEM_UNDER = 3.8;
+/** Half the statue's width, metres: it is read from the flag, some 70 m away. */
+export const COLOSSUS = 9;
+/**
+ * How far past the map's end the statue's building stands (its near face), metres: no body that
+ * leaps off the tower gets there before the kill floor (47.5 m, the xeno's; crest.test.ts).
+ * Then the steps by which it moves further, or aside of the tower's middle, off a building of the city.
+ */
+export const BEHIND = 50;
+export const BEHIND_STEPS = [0, 4, 8, 12];
+export const ASIDE_STEPS = [0, 4, -4, 8, -8, 12, -12, 16, -16, 20, -20, 24, -24, 28, -28, 32, -32];
+/** Metres kept between that building and the city's. */
+export const CREST_ROOM = 1;
+/** The statue's foot, metres under the tower's deck: its stand shows from the flag over the deck's edge. */
+export const FOOT_UNDER = 1;
+/**
+ * The statue's building, from the foot down: each block's half width and half depth, its height
+ * (the last one goes down to the street) and its material; a ledge `lip` proud and `high` over each.
+ */
+export const PEDESTAL = [
+  { w: 5.4, d: 3.3, h: 2.4 },
+  { w: 6.6, d: 4.3, h: 3.2 },
+  { w: 7.8, d: 5.3, h: Infinity },
+];
+export const PEDESTAL_LEDGE = { lip: 0.25, high: 0.4 };

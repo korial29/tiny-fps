@@ -28,11 +28,12 @@ export interface Counts {
 export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
   // Pinned 2026-12-18 from the Linux CI runner (#901), the page 800 x 450, at the Fine grain (?art=1),
   // the game's reference render.
+  // highline.*: the banner and statue at each base (highline/crest.ts; up to +32,808 verts and +4 draws, 2026-12-23).
   pixel: {
-    'highline.base': { draws: 2292, verts: 1762992, programs: 48, bytes: 7377600, textures: 0 },
-    'highline.busy': { draws: 2284, verts: 2798706, programs: 48, bytes: 8486640, textures: 0 },
-    'highline.heavy': { draws: 2556, verts: 2543886, programs: 48, bytes: 8360400, textures: 0 },
-    'highline.close': { draws: 2616, verts: 7769952, programs: 48, bytes: 16973760, textures: 0 },
+    'highline.base': { draws: 2292, verts: 1795800, programs: 48, bytes: 7377600, textures: 0 },
+    'highline.busy': { draws: 2288, verts: 2820726, programs: 48, bytes: 8486640, textures: 0 },
+    'highline.heavy': { draws: 2560, verts: 2565534, programs: 48, bytes: 8360400, textures: 0 },
+    'highline.close': { draws: 2616, verts: 7802760, programs: 48, bytes: 16973760, textures: 0 },
     'tranquility.base': { draws: 1298, verts: 4565292, programs: 46, bytes: 8771568, textures: 0 },
     'tranquility.busy': { draws: 1357, verts: 4059868, programs: 45, bytes: 10230256, textures: 0 },
     'tranquility.heavy': { draws: 1254, verts: 3644468, programs: 54, bytes: 9901472, textures: 0 },

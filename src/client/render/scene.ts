@@ -175,6 +175,8 @@ export interface City {
   street: (def: WorldDef) => number[];
   /** The parks' trees (city/skyline.ts trees()). */
   trees: (def: WorldDef) => number[];
+  /** The factions' banners and statues at the bases of the map it was loaded for (highline/crest.ts). */
+  crests: number[];
   /** Makes the next layer of the surfaces: true while there are more (a step of tasks.ts stepwise()). */
   surfacing: () => boolean;
   /** Uploads the surfaces to the texture unit 3 as an array (their uniform Ha), anisotropic as the GPU allows if `aniso`; unit 0 is active again after. */

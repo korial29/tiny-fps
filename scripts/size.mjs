@@ -565,7 +565,9 @@ const LAZY = {
   // 26,112 B: +3,840 B for the dress of the open maps' town (highline/open/, highline/town.ts; 25,601 B
   // measured locally over 21,913 B on master, room left for CI's 300 B; the user agreed, 2026-12-22).
   // Before 22,272 B.
-  highline: 26_112,
+  // 32,256 B: the factions' emblems at the bases, their code and placement (highline/crest.ts; +6,018 B,
+  // 25,822 -> 31,840 B measured locally; agreed by the user, 2026-12-23). Before 26,112 B.
+  highline: 32_256,
   // The Dictator's palace's scenery (palace/, render/scenery/decor.ts decor()): the bevelled
   // brushes, the hall's columns, throne and banners, the stands and their crowd, the volcano. 8,845 B
   // as first built, room left for CI's 300 B (the user, 2026-12-19: no budget limit for the boss);

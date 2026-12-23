@@ -152,7 +152,9 @@ describe("the landing's trenches", () => {
           const l = inside(on(x, z), on(...o)).length * GRID;
           return l > 0 && l <= 16;
         });
-      if (!near) bad.push(`far ${x} ${z}`);
+      if (!near) {
+        bad.push(`far ${x} ${z}`);
+      }
     }
     for (const [i, kit] of KITS.entries()) {
       for (const { x, way, z } of STEPS) {
@@ -162,7 +164,9 @@ describe("the landing's trenches", () => {
         for (let k = 0; k < 240 && (s.p.x - x) * way < 2.6; k++) {
           s.step(KEY.FORWARD | (k % 40 > 20 ? KEY.JUMP : 0), (-Math.PI / 2) * way);
         }
-        if ((s.p.x - x) * way < 2.6) bad.push(`class ${i} step ${x} ${m}: ${s.p.x.toFixed(2)}`);
+        if ((s.p.x - x) * way < 2.6) {
+          bad.push(`class ${i} step ${x} ${m}: ${s.p.x.toFixed(2)}`);
+        }
       }
     }
     expect(bad).toEqual([]);
@@ -174,7 +178,9 @@ describe("the landing's trenches", () => {
     pts.forEach((p, i) =>
       pts.slice(i).forEach(q => {
         const l = Math.hypot(p[0] - q[0], p[2] - q[2]);
-        if (l > 16 && !hidden(world, p, q)) bad.push(`${p[0]} ${p[2]} - ${q[0]} ${q[2]}`);
+        if (l > 16 && !hidden(world, p, q)) {
+          bad.push(`${p[0]} ${p[2]} - ${q[0]} ${q[2]}`);
+        }
       }),
     );
     expect(bad).toEqual([]);

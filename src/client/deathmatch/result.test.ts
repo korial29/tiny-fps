@@ -49,6 +49,11 @@ describe('the deathmatch result', () => {
     hud.ranking([{ id: 1, name: 'p1', color: playerColor(3), frags: 9, rank: 1, place: 1 }], 1);
     expect(screen.querySelectorAll('hgroup bdo')).toHaveLength(1);
     expect(screen.querySelector('nav span')!.textContent).toBe('1STYOU9');
+    // The recap's frame while he is down (the user, 2026-12-23), gone once he is up.
+    hud.down(1, 8);
+    expect(screen.classList.contains('dw')).toBe(true);
+    hud.down(0, 0);
+    expect(screen.classList.contains('dw')).toBe(false);
     setLook('ctf');
   });
 });

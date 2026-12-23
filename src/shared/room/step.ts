@@ -1,6 +1,5 @@
 import { RAIL_DRAIN } from '../constants/guns';
 import { shoreWorld } from '../assault/barge';
-import { isDeathmatch } from '../deathmatch';
 import { STRIKE, step } from '../gun';
 import { bruise, respawn } from '../physics';
 import { crowd } from '../physics/crowd';
@@ -13,6 +12,7 @@ import { leave, ride } from '../rover/seats';
 import { EV, KEY, MODE } from '../types';
 import type { Input, PlayerState, Rover } from '../types';
 import { rejoin } from './escort';
+import { isLong, lyingTicks } from '../respawn';
 import { comeBack } from './haven';
 import { settle } from './vip';
 import { reseat } from './boss';
@@ -77,8 +77,11 @@ export const stepping = {
           ],
           this.kit(p),
         );
-        if (lying && p.state.down === 1 && isDeathmatch(this.rules)) {
-          comeBack(this, p);
+        if (lying && p.state.down === 1 && isLong(this.rules, this.world.def)) {
+          // His count sits at 1 until his wait is over (respawn/).
+          if (this.ticks - (p.felled ?? -Infinity) >= lyingTicks(this.kit(p))) {
+            comeBack(this, p);
+          }
         } else if (lying && p.state.down === 1 && this.world.def.assault) {
           // The landing's: reland() below gives him his seat of the rear.
           respawn(p.state, this.world, p.info.team, this.kit(p));

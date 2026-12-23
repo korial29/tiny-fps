@@ -1,3 +1,4 @@
+import { RESPAWN_DOWN } from '../respawn/data';
 import { describe, expect, it } from 'vitest';
 import { GUN, SWORD, match, swing } from '../../../test/weapon';
 import { cutOf } from '../blade';
@@ -56,7 +57,7 @@ describe('a cut, down', () => {
     m.cut(m.cy, CUTS[CUT.THRUST].ticks, FORWARD);
     expect(m.state(m.cy).hits).toBe(1);
     // He is back at a spawn with neither weapon.
-    m.hold(m.bob, DOWN_TICKS, 0);
+    m.hold(m.bob, RESPAWN_DOWN * TICK_HZ, 0);
     expect(m.state(m.bob)).toMatchObject({ down: 0, hp: HP_MAX, ammo: -1, blade: false, swing: 0 });
   });
 
@@ -132,7 +133,7 @@ describe('a cut, the limb', () => {
     expect(m.state(m.bob).lost).toBe(LIMB.ARM_L);
     // Struck by a blade: on his knees, then over the way the cut throws (knock(): +z here).
     expect(m.state(m.bob).fell).toBe(felled(FALL.STRUCK, 0, 1));
-    m.hold(m.bob, DOWN_TICKS - 1, 0);
+    m.hold(m.bob, RESPAWN_DOWN * TICK_HZ - 1, 0);
     expect(m.state(m.bob)).toMatchObject({ down: 1, lost: LIMB.ARM_L });
     m.hold(m.bob, 1, 0);
     expect(m.state(m.bob)).toMatchObject({ down: 0, hp: HP_MAX, lost: LIMB.NONE });

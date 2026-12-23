@@ -146,7 +146,10 @@ export const race = (
 ) => {
   const n = steps.length;
   const map = def === ROOFTOPS ? world : build(def);
-  const room = new Room({}, def);
+  // Capture the flag's downed come back where the host alone draws (respawn/): the return the
+  // client predicts, at a spawn, is the other team modes'.
+  const zone = { mode: 'zone', scoreLimit: 1e6, timeLimit: 3600 } as const;
+  const room = new Room(downs.length ? zone : {}, def);
   const sent: ArrayBuffer[] = [];
   const conn: Conn & { bins: ArrayBuffer[] } = {
     bins: [],

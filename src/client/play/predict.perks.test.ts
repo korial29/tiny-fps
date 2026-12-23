@@ -21,12 +21,13 @@ const FIELDS = ['hp', 'armor', 'down', 'x', 'y', 'z', 'vx', 'vy', 'vz'] as const
 const pick = (p: PlayerState) => Object.fromEntries(FIELDS.map(f => [f, p[f]]));
 
 /**
- * A ranked room on ROOFTOPS: a rank-2 player with `perks` walks, is put down by the host after his
+ * A ranked room on ROOFTOPS, king of the hill (capture the flag's returns are the host's alone,
+ * respawn/): a rank-2 player with `perks` walks, is put down by the host after his
  * input `downAt` and comes back, his inputs `lag` ticks late. Each prediction made once the host's
  * snapshots told of the fall, against the host's state after the same input.
  */
 const run = (perks: Perk[], lag = 4, n = 240, downAt = 30) => {
-  const room = new Room({ ranked: true, bots: 0, mode: 'ctf' }, ROOFTOPS);
+  const room = new Room({ ranked: true, bots: 0, mode: 'zone' }, ROOFTOPS);
   const conn = peer();
   room.connect(conn);
   room.receive(conn, JSON.stringify({ t: 'join', name: 'me', rank: 2, perks }));

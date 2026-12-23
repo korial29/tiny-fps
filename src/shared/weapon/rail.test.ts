@@ -1,3 +1,4 @@
+import { RESPAWN_DOWN } from '../respawn/data';
 import { describe, expect, it } from 'vitest';
 import { GUN, RAILGUN, chest, match } from '../../../test/weapon';
 import type { Look, Peer } from '../../../test/weapon';
@@ -18,7 +19,7 @@ import {
   PLASMA_HP,
 } from '../constants/guns';
 import { HP_MAX } from '../constants/health';
-import { PLAYER_R, SNAP_EVERY } from '../constants/core';
+import { PLAYER_R, SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { SHOCK_TICKS } from '../constants/blade';
 import { LINK_GRACE } from '../tesla/link';
 import { KEY, TEX } from '../types';
@@ -192,7 +193,7 @@ describe('the rail gun', () => {
     m.ticks(SNAP_EVERY);
     expect(m.snap(m.ann).players.find(p => p.id === 1)).toMatchObject({ fried: true });
     // Back up, he is whole again.
-    m.hold(m.bob, DOWN_TICKS + 1, 0);
+    m.hold(m.bob, RESPAWN_DOWN * TICK_HZ + 1, 0);
     expect(m.state(m.bob)).toMatchObject({ down: 0, fried: false });
   });
 

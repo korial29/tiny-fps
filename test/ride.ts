@@ -84,7 +84,9 @@ export const drive = (
     each?: (pred: Predictor, now: number, k: number) => void;
   } = {},
 ) => {
-  const room = new Room({}, w.def);
+  // King of the hill: a downed player's return to a spawn is predicted there, and drawn by the host
+  // alone in capture the flag (src/shared/respawn/).
+  const room = new Room({ mode: 'zone', scoreLimit: 1e6, timeLimit: 3600 }, w.def);
   const conn: Conn & { bins: ArrayBuffer[] } = {
     bins: [],
     send: d => typeof d !== 'string' && conn.bins.push(d),

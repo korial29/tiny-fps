@@ -16,6 +16,7 @@ import { sideOf } from '../../shared/deathmatch';
 import { endLine } from '../deathmatch/result';
 import { rank } from '../deathmatch/ranking';
 import { classOf } from '../../shared/rank';
+import { isLong, lyingTicks } from '../../shared/respawn';
 import type { build as buildWorld } from '../../shared/world';
 import { TONES, toneOf } from '../face/features';
 import { styleOf } from '../hair/constants';
@@ -53,15 +54,16 @@ import {
   isAssassinationLook,
   isEscortLook,
   isFfa,
-  lookMode,
   officerId,
   setBoss,
   offered,
+  lookMode,
   scoreLimitOf,
   setOfficer,
   setScoreLimit,
   setWave,
   setZoneAt,
+  toldMode,
 } from '../survival/look';
 import { officerDown } from '../hud/scorebar/view';
 import type { createBossBar } from '../hud/boss/view';
@@ -102,9 +104,15 @@ export interface NetState {
   rackSet: RackSet;
   /** The own class's health at most (Kit.hp), for the face. */
   hpMax: number;
+  /** Ticks the own player lies once put down, in capture the flag and deathmatch (respawn/); undefined elsewhere. */
+  wait: number | undefined;
   defaultWeapon: number;
   /** The own last glory kill's victim, and until when (performance.now()) the kill camera stays on him. */
   kill: { who: number; until: number };
+  /** Who last put the own player down, until he is back: the camera of his wait follows him (victim/follow.ts). */
+  slayer: number | undefined;
+  /** Whether he was down at the last frame. */
+  lay: boolean;
   /** The result of the match that has just ended, while its end screen shows. */
   ended: Summary | undefined;
   /** Shown on the title screen instead of "Click to play". */
@@ -433,6 +441,11 @@ export const createNet = (
       hud.magazines([kit.mag, kit.cap, kit.clip]);
       hud.life(kit.hp);
       [st.hpMax, ctl.beast] = [kit.hp, kit.xeno];
+      // In tactics nobody comes back: no count.
+      st.wait =
+        toldMode() !== 'tactics' && isLong({ mode: lookMode() }, world.def)
+          ? lyingTicks(kit)
+          : undefined;
       ctl.hunter = !!kit.hunter;
       ctl.own = !!kit.hunter || !!kit.ninja;
       if (!ctl.hunter) {
@@ -455,6 +468,9 @@ export const createNet = (
         id => !!st.roster.find(p => p.id == id)?.nemesis,
         isAssassinationLook() ? officerId() : undefined,
       );
+      if (m.who == st.you.id) {
+        st.slayer = m.by;
+      }
       // The weapon that put him down throws his limp body its own way (ragdoll/blows.ts).
       tell(m.who, m.how, !!st.match?.players.find(q => q.id == m.by)?.rifled);
       // A glory kill: heard where the victim lies (the user, 2026-11-16).

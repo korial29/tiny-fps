@@ -31,3 +31,20 @@ export const EASES = { OUT: 2.6, AFTER: 5, ROUND: 1.6, CLEAR: 3 } as const;
 
 /** Where a camera goes round to when a wall cuts its line to the body under ROOM of its length: the nearest way with CLEAR of it, of TURNS either side. */
 export const WALLS = { ROOM: 0.75, CLEAR: 0.95, TURNS: 12 } as const;
+
+/**
+ * The view of his killer while he waits for his return (follow.ts; the user, 2026-12-23: "an external
+ * camera that follows the player who killed us"), figures the main session's: AFTER seconds on his
+ * own fall, a cut, then the pivot UP over the killer's feet, the camera BACK behind him and RISE over
+ * the pivot; MOVE and TURN the share (1 / s) of the way to his place and his look; past JUMP metres
+ * in a frame he was put elsewhere: a cut.
+ */
+export const FOLLOW = {
+  AFTER: 1,
+  UP: 1.6,
+  BACK: 3.4,
+  RISE: 0.7,
+  MOVE: 14,
+  TURN: 6,
+  JUMP: 5,
+} as const;

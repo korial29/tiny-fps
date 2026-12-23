@@ -8,6 +8,7 @@ import { SCOPE_FOV } from '../constants';
 import { overview } from './overview';
 import { overhead } from '../../render/overhead';
 import { createCut, cutRound } from '../../render/cut/spots';
+import { toldMode } from '../../survival/look';
 import type { Vec3 } from '../../mesh';
 import type { Frame, Match } from '../state';
 
@@ -23,7 +24,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     vision,
     botcam,
     hunt,
-    parts: { fx, chase, killcam, deathcam, crawl, body, beast },
+    parts: { fx, chase, killcam, followcam, deathcam, crawl, body, beast },
   } = s;
   const { eye, rovers, driving, dt, me, others } = fr;
   // The camera moves for the eye only: the inputs keep sending the real height and angles. A
@@ -68,7 +69,14 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   // latch has its own camera, from its first frame to his respawn (victim/death.ts).
   const killer = driving ? undefined : killerOf(me, others, id => beast(id) || !!kindOf(id));
   const suffered = victimShot(me, killer);
-  const death = deathcam()?.frame(me, others, rd, dt);
+  // Waiting for his return he follows his killer, in every mode but tactics, whose commander has his
+  // own view (victim/follow.ts, the user 2026-12-23). Up again, the next fall has its own.
+  if (me && !me.down && s.lay) {
+    s.slayer = undefined;
+  }
+  s.lay = !!me?.down;
+  const follow = followcam.frame(me, toldMode() === 'tactics' ? undefined : s.slayer, others, dt);
+  const death = deathcam()?.frame(me, others, rd, dt) ?? follow;
   fx.outside = !!death;
   const kill: [[Vec3, Vec3], number] | undefined = death
     ? undefined

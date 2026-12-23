@@ -1,5 +1,6 @@
 import { HP_MAX } from '../../shared/constants/health';
 import { createRot } from '../survival/rot';
+import { hasCamps } from '../../shared/respawn';
 import { bossId, lookMode, looked, toldMode } from '../survival/look';
 import { mapOf } from '../../shared/maps';
 import type { ClientText } from '../../shared/protocol/text';
@@ -122,6 +123,7 @@ export const play = (
   if (ranked) {
     world.ranked = true;
   }
+  world.camps = hasCamps({ mode: lookMode() }, world.def);
   if (world.def.rovers?.length || world.def.ships?.length) {
     import('../vehicle/targeting')
       .then(
@@ -330,8 +332,11 @@ export const play = (
     worn: picked,
     rackSet: 'gear',
     hpMax: HP_MAX,
+    wait: undefined,
     defaultWeapon: WEAPON.GUN,
     kill: { who: -1, until: 0 },
+    slayer: undefined,
+    lay: false,
     ended: undefined,
     msg: rd ? '' : 'WebGL2 is not available',
     won: false,

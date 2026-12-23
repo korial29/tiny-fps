@@ -35,6 +35,8 @@ export interface Player {
   by: number;
   /** The host tick of the last tackle this player made. */
   tackled: number;
+  /** The host tick he was put down at (harm()): his wait counts from it (respawn/). Unset, he has waited. */
+  felled?: number;
   /** The host tick a rover last ran him over. */
   run: number;
   /** Ticks drained by the rail gun's ring since its shock, while `slow` runs. */

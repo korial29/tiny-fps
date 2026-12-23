@@ -43,7 +43,7 @@ export const fight = (s: Match, fr: Frame, now: number) => {
     ctl.keys,
     dt,
     now,
-    back.left(s.match, s.you.id, !!me?.down, s.team),
+    back.left(s.match, s.you.id, !!me?.down, s.team, s.wait),
   );
   melee.frame(me, others, dt);
   if (me?.down && flashed(s.you.id)) {

@@ -212,6 +212,11 @@ export interface World {
    * Absent: every other room's, racks and all.
    */
   ranked?: boolean;
+  /**
+   * Capture the flag's (respawn/): a player put down stops at his last tick lying, and the host
+   * alone brings him back, at a point of his camp far from the flag. Absent: a spawn of his team.
+   */
+  camps?: boolean;
 }
 
 /** Metres per grid cell: about the size of the player's reach, so a query touches 1 to 4 cells. */

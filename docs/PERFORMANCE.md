@@ -920,7 +920,8 @@ npm run perf -- --target marine --rank 5 --ref <base sha>     # a ranked room (R
 
 **Monkey testing only (the user, 2026-12-23):** [`--monkey`](#monkey-testing), 10 minutes at most, is
 the one measure to run, for a feature as for a hunt for lag. Never a fixed or staged camera again: dozens
-of runs in front of a wall or a tree never found the cause of a slowdown. The modes below stay in the
+of runs in front of a wall or a tree never found the cause of a slowdown. No comparison with master: the
+feature's branch alone, against 60 fps (16.7 ms a frame). The modes below stay in the
 harness and are described for the record; do not run them.
 
 - **Quick**, to find where the lag is: `npm run perf -- --hot --pixel --art 1` (with `--maps tranquility` or

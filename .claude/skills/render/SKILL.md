@@ -52,7 +52,8 @@ The brief holds, and nothing else:
 
 One heavy check at a time:
 1. `perf` (sonnet) with the agent's brief, on mains power: the monkey test
-   (`--monkey --maps <map>`, 10 minutes at most). Never a fixed camera (the
+   (`--monkey --maps <map>`, 10 minutes at most), on the branch alone
+   against 60 fps, no comparison with master. Never a fixed camera (the
    user, 2026-12-23). It reads the GPU time any GLSL change needs.
    A regression is fixed in the same change; consult the user about what
    remains.

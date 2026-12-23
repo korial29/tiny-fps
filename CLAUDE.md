@@ -42,7 +42,8 @@ the file exclusions and quiet test output; these rules cover the rest.
   a Chrome window and needs the Mac on mains: never run it beside another
   heavy check. Monkey testing only
   (`--monkey`, 10 minutes at most; the user, 2026-12-23): never a fixed or
-  staged camera, never `--at`, `--target`, `--spots` or `--hot`.
+  staged camera, never `--at`, `--target`, `--spots` or `--hot`. No
+  comparison with master: the feature alone, against 60 fps.
 - When a test fails, read the failing assertion and the code under test. Don't
   rerun the whole file with more logging before you have a hypothesis.
 

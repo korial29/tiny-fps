@@ -38,8 +38,10 @@ and your report says so.
   10 minutes at most in all; shorten with `--minutes` to fit.
 - Look at the screenshots: the change must have been met in play. If it was
   not, take another seed inside the same 10 minutes, else say "not met".
-- Only a drop that repeats counts. To know whether it is new, replay its
-  window (`--from`/`--to`) in a worktree on the base sha, if time is left.
+- Only a drop that repeats counts. The target is 60 fps, a frame every
+  16.7 ms.
+- No comparison with master, no `--ref`, no run on a base (the user,
+  2026-12-23): test the feature itself, on its branch alone.
 - No drop repeats: stop and say so. No other measure to make sure.
 
 ## Monkey testing: is there real lag at all? (the user, 2026-12-18)
@@ -92,8 +94,9 @@ number from it was worthless.
 ## Report (under 200 words)
 
 - The command(s) run, the seed and the wall time.
-- Frame median, p99, long frames, CPU and GPU medians, vertices; then each
-  drop that repeats: size, place, what happened, screenshot, replay command.
+- Whether the match holds 60 fps: frame median, p99, frames over 16.7 ms,
+  long frames, CPU and GPU medians, vertices; then each drop that repeats:
+  size, place, what happened, screenshot, replay command.
 - Whether the change was met in play. No guess at a cause unless asked.
 - The path of the run's `report.json`.
 

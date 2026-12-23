@@ -111,6 +111,6 @@ Harness
   (map, `BOTMATCH` count, `BOTMATCH_MINUTES=8`; 6 first, 12 if unclear) when
   routes, racks or cover changed, and the `perf` monkey test
   (`--monkey --maps <map>`, `--game <mode>` when the change lives in one
-  mode, 10 minutes at most; never a fixed camera, the user, 2026-12-23) when scenery changed. Say "none
+  mode, 10 minutes at most, the branch alone against 60 fps; never a fixed camera, the user, 2026-12-23) when scenery changed. Say "none
   needed" when neither applies.
 - Any defect left, with why.

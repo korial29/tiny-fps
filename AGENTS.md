@@ -305,12 +305,13 @@ cause of a slowdown. This rule replaces every earlier one on what to measure.
   10 minutes at most, replays included, for a feature as for a hunt for lag.
 - It answers: did the player meet the feature (one screenshot shows it, else
   another seed), and does a drop repeat there? Only a drop that repeats is
-  worth a fix. The monkey plays the branch alone: to know whether a drop is
-  new, replay its window (`--from`, `--to`) in a worktree on the base, inside
-  the same 10 minutes.
+  worth a fix. The target is 60 fps, a frame every 16.7 ms.
+- **No comparison with master** (the user, 2026-12-23): test the feature
+  itself, on its branch alone, against the 60 fps.
 - When no drop repeats, stop and say so: no other measure to make sure.
 - The PR gives the monkey's numbers (seed, frame median, p99, long frames,
-  drops that repeat, vertices) or says unmeasured.
+  drops that repeat, vertices) and whether it holds 60 fps, or says
+  unmeasured.
 - One game tab at a time, never more: before each measure, check that
   exactly one game page runs in the test Chrome, close each page after its
   play or replay, and discard any number taken while another one ran.

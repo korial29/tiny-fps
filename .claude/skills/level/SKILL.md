@@ -58,7 +58,8 @@ On the user's OK, in this order, one heavy check at a time:
    racks or cover changed (`BOTMATCH_MINUTES=8`, 6 matches first, 12 if the
    gap is unclear), plus lint and size when it asks.
 2. `perf` (sonnet) when scenery changed: the monkey test (`--monkey --maps
-   <map>`, 10 minutes at most). Never a fixed camera (the user, 2026-12-23).
+   <map>`, 10 minutes at most), on the branch alone against 60 fps, no
+   comparison with master. Never a fixed camera (the user, 2026-12-23).
 3. The `pr` agent (sonnet) in the background: worktree, branch, what changed
    and why with the user's dated words, release label, regression test,
    the shots command base against branch, vertex counts. No screenshots in

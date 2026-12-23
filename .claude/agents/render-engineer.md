@@ -95,8 +95,9 @@ Paths under `src/client/`.
 - Vertex counts and whether `vertices.data.ts` moved; pixel or float identity
   result for a pure speed-up.
 - Absolute paths of `sheet.png` and any GIFs.
-- **The exact `perf` brief for the main session**: base sha (never `master`),
-  and the monkey test, 10 minutes at most (the user, 2026-12-23):
+- **The exact `perf` brief for the main session**: the monkey
+  test, 10 minutes at most, on the feature's branch alone against 60 fps, no
+  comparison with master (the user, 2026-12-23):
   `--monkey --maps <map>`, plus `--game <mode>` when the change lives in one
   mode. Never a fixed camera (`--at`, `--target`, `--hot`). Every GLSL change needs the GPU time (the user,
   2026-12-04). Also say whether `npm run lint` and `npm run build && npm run

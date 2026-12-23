@@ -155,7 +155,7 @@ export const hall = (o: Out) => {
     ];
     quad(o, [[CX, 16.2, CZ], rim(i), rim(i + 1), rim(i + 2)], LAMP);
   }
-  // The railings, the console, the eagles and the machine are props.ts's (statue.ts), the stairs
+  // The railings, the console, the plinths and the machine are props.ts's (statue.ts), the stairs
   // gangway.ts's.
   const dressed = new Set([CONSOLE_BOX, ...PARAPETS, ...CRATES, ...FLIGHT]);
   FIT.filter(b => !dressed.has(b)).forEach(b => block(o, b));

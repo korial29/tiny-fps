@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ROLE } from '../../shared/kit';
 import { MOON, ZED } from '../../shared/moon';
 import { TEAM_TINT } from '../../shared/map';
 import { BASE, FLIGHT, HALL, HEAD, KIT, MODULES, MOUTHS, TUBES } from '../../shared/moonbase';
@@ -6,12 +7,10 @@ import { TEX } from '../../shared/types';
 import { build } from '../../shared/world';
 import { PANE, STRIDE } from '../mesh';
 import { GAPS, INDOORS, LINTELS, furnishing, moonbase } from '.';
-import { eagles } from './eagle';
 import { C, HALL_GLASS } from './constants';
 import { walls } from './hall';
-import { rams } from './ram';
-import { eagleBanners, ramBanners } from './banner';
-import { TIP } from './data';
+import { crest } from './crest';
+import { CREST_ROLES, TIP } from './data';
 import { PORTHOLES, hull } from './moonhull';
 import { moonscape } from '../moonscape';
 import { decor, scenery } from '../render';
@@ -426,42 +425,58 @@ describe('furnishing', () => {
     f.slice(i * STRIDE, (i + 1) * STRIDE),
   );
 
+  /** What a team's statues and banners are, in red's frame, and which of them are its banners. */
+  const held = (roles: readonly number[], team: number) => {
+    const o: number[] = [];
+    crest(o, roles, team);
+    const all = Array.from({ length: o.length / STRIDE }, (_, i) =>
+      o.slice(i * STRIDE, (i + 1) * STRIDE),
+    );
+    return { all, flags: all.filter(p => !indoors(p)), statues: all.filter(indoors) };
+  };
+
   it('is all indoors but the banners, mirrored: as many in each half but the statues and banners', () => {
     expect(f.length % (3 * STRIDE)).toBe(0);
     expect(f.every(Number.isFinite)).toBe(true);
-    // Red's rams and banners and blue's eagles and banners differ; all else is red's half mirrored.
-    const [ram, eagle]: number[][] = [[], []];
-    rams(ram);
-    ramBanners(ram);
-    eagles(eagle);
-    eagleBanners(eagle);
-    const flags: number[][] = [[], []];
-    ramBanners(flags[0]);
-    eagleBanners(flags[1]);
+    const [red, blue] = CREST_ROLES.map(held);
     // The banners hang outdoors, with their true normals: everything else takes the indoor one.
-    const outdoors = (flags[0].length + flags[1].length) / STRIDE;
-    expect(pts.filter(indoors).length).toBe(pts.length - outdoors);
-    const red = pts.filter(p => p[2] > ZED / 2).length;
-    expect(red - ram.length / STRIDE).toBe(pts.length - red - eagle.length / STRIDE);
-    expect(red).toBeGreaterThan(3000);
+    expect(pts.filter(indoors).length).toBe(pts.length - red.flags.length - blue.flags.length);
+    const south = pts.filter(p => p[2] > ZED / 2).length;
+    expect(south - red.all.length).toBe(pts.length - south - blue.all.length);
+    expect(south).toBeGreaterThan(3000);
   });
 
   it('hangs a banner of each team either side of its main door, outside the dome, the team in its cloth', () => {
-    for (const [team, flag] of [ramBanners, eagleBanners].entries()) {
-      const o: number[] = [];
-      flag(o);
-      const vs = Array.from({ length: o.length / STRIDE }, (_, i) =>
-        o.slice(i * STRIDE, (i + 1) * STRIDE),
-      );
+    for (const team of [0, 1]) {
+      const { flags } = held([ROLE.NINJA], team);
       // Red's frame: before red's door, in front of the drum, 1 to 4.7 m up, both sides of the door.
-      expect(vs.every(p => p[2] < 236 - 21 && p[1] > 0.9 && p[1] < 4.8)).toBe(true);
-      expect(vs.some(p => p[0] < 76) && vs.some(p => p[0] > 84)).toBe(true);
+      expect(flags.every(p => p[2] < 236 - 21 && p[1] > 0.9 && p[1] < 4.8)).toBe(true);
+      expect(flags.some(p => p[0] < 76) && flags.some(p => p[0] > 84)).toBe(true);
       // The cloth: red's red, blue's blue.
       const [r, , b] = TEAM_TINT[team];
       expect(
-        vs.some(p => p[8] < 0 && (r > b ? p[6] > 0.5 && p[9] < 0.1 : p[9] > 0.4 && p[6] < 0.1)),
+        flags.some(p => p[8] < 0 && (r > b ? p[6] > 0.5 && p[9] < 0.1 : p[9] > 0.4 && p[6] < 0.1)),
       ).toBe(true);
     }
+  });
+
+  it('stands two factions side by side, the first west, and one on both sides', () => {
+    const west = (roles: number[], side: boolean) => {
+      const { flags, statues } = held(roles, 0);
+      return [flags, statues].map(v => v.filter(p => p[0] < 80 === side).length);
+    };
+    const { MARINE, HUNTER } = ROLE;
+    expect(west([HUNTER, MARINE], true)).toEqual(west([HUNTER], true));
+    expect(west([HUNTER, MARINE], false)).toEqual(west([MARINE], false));
+    expect(west([HUNTER], true)).toEqual(west([HUNTER], false));
+    expect(west([HUNTER], true)).not.toEqual(west([MARINE], true));
+  });
+
+  it('keeps all but the statues and banners whoever holds the bases, the plinths bare with nobody', () => {
+    const bare = furnishing(MOON, [[], []]);
+    expect(f.slice(0, bare.length)).toEqual(bare);
+    const [red, blue] = CREST_ROLES.map(held);
+    expect((f.length - bare.length) / STRIDE).toBe(red.all.length + blue.all.length);
   });
 
   it("draws each flag's dais white round the flag, its lights in its team's colour", () => {

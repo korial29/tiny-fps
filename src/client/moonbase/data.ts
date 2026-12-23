@@ -1,5 +1,6 @@
 // The moon base's dressing in numbers (docs/MOON.md): the colours, sizes and layouts its builders
 // read. Shared colours and the base's frame are in constants.ts. Metres unless said.
+import { ROLE } from '../../shared/kit';
 import type { Pen } from '../drawn/stroke';
 
 // --- console.ts ---
@@ -32,20 +33,28 @@ export const CIRCUIT = [
   [0.22, -0.05, 0.25, 0.05],
 ];
 
-// --- banner.ts ---
+// --- crest.ts ---
 
-/** The banners' gilt, their rods' iron and the emblem's eyes. */
-export const GILT = [0.72, 0.56, 0.22];
+/** The factions at red's base and at blue's when nobody says: a map with no conquest behind it. */
+export const CREST_ROLES: readonly [readonly number[], readonly number[]] = [
+  [ROLE.HUNTER],
+  [ROLE.MARINE],
+];
 
-export const BANNER_IRON = [0.16, 0.16, 0.18];
+/** Half a statue's width on its plinth. */
+export const STATUE = 0.92;
 
-export const EYES = [1, 0.12, 0.08];
+/** The banners' cloth, red's and blue's. */
+export const CLOTHS = [
+  [0.8, 0.08, 0.06],
+  [0.05, 0.12, 0.5],
+];
 
 /** How far along the drum from the door's middle each banner hangs, and how far off the drum. */
 export const [ASIDE, OFF] = [5.5, 0.25];
 
-/** The emblem's scale on the cloth, and the height of its foot. */
-export const [K, FOOT] = [0.85, 2.4];
+/** A banner's top over the ground, its width, and its height to the tip of its foot. */
+export const BANNER = { top: 4.6, width: 2, height: 3.6 };
 
 // --- corridor.ts ---
 

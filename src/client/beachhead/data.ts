@@ -1,5 +1,6 @@
 // The landing's scenery's tuned numbers (docs/ASSAULT.md, the user, 2026-12-19: no cubes or boxes on
 // this map, every piece round or bevelled). Colours are linear RGB.
+import { CREST_LAMP } from '../landfall/data';
 
 /**
  * The beach's steel (the user, 2026-12-21: modern, not WWII's rust): galvanised grey, each beam's
@@ -172,4 +173,24 @@ export const MARRAM_TUFT = {
   straw: [0.66, 0.6, 0.38],
   fan: 4,
   fanWide: 0.16,
+};
+
+/**
+ * The defenders' banner on each bunker's sea front (banners.ts; the user, 2026-12-23: "la bannière sur
+ * la façade des 2 bunkers au milieu de leur façade", "la bannière des défenseurs"), metres. On the
+ * rock's face right under the slit: the concrete there shows 0.4 m over the rock's lip, and the band
+ * over the slit is 1.35 m high, a banner 1 m wide that nobody reads from the beach. `x` the cloth's
+ * front from the bunker's middle, 0.1 m clear of the drawn rock; `top` over its floor, the rod under
+ * the lip (-1) and out of the gunner's sight; `height`: the emblem's foot shows over the ledge under
+ * it from the seawall; `reach` back into the rock for the brackets; `layer` between its parts, seen
+ * from 125 m; `lamp`: Landfall's daylight (landfall/data.ts CREST_LAMP).
+ */
+export const BUNKER_BANNER = {
+  x: -5.45,
+  top: -1.6,
+  width: 4.4,
+  height: 6.05,
+  reach: 0.55,
+  layer: 0.03,
+  lamp: CREST_LAMP,
 };

@@ -31,7 +31,7 @@ import { beachhead } from '../beachhead';
 
 /**
  * The beach's forest, then its wreck: a yield between the two (tasks.ts drive()); with the factions'
- * `crests` at its camps (crest.ts), none on the landing's map.
+ * `crests` at its camps (crest.ts), or on the landing's bunkers (beachhead/banners.ts).
  */
 export default function* (
   def: WorldDef,
@@ -39,7 +39,7 @@ export default function* (
 ): Generator<undefined, Decor, undefined> {
   // The landing's map (WorldDef.assault, docs/ASSAULT.md): its own pieces on Landfall's sand and sea.
   if (def.assault) {
-    return yield* beachhead(def);
+    return yield* beachhead(def, crests);
   }
   // The undergrowth apart (Decor.grass): drawn near the eye only, in no shadow map; the palms by instance (Decor.instances).
   const { brush, low, trees, ...rest } = parts(def);

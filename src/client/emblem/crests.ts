@@ -1,5 +1,6 @@
 // Whose emblems stand at each base (the user, 2026-12-23), for any map's statues and banners: in
-// the conquest, the faction that holds it; outside it, in capture the flag only. It reaches the
+// the conquest, the faction that holds it; outside it, in capture the flag and on the landing (its
+// bunkers' banners, beachhead/banners.ts) only. It reaches the
 // main entry, so it imports nothing of the emblems' shapes (data.ts), which stay with their map.
 import { ROLE } from '../../shared/kit';
 import type { GameMode } from '../../shared/mode';
@@ -19,7 +20,7 @@ export interface Factions {
   rival?: number;
 }
 
-/** Capture the flag outside the conquest, red's and blue's; also a map's when nobody says (the harnesses). */
+/** Capture the flag and the landing outside the conquest, red's and blue's; also a map's when nobody says (the harnesses). */
 export const CREST_ROLES: Crests = [[ROLE.HUNTER], [ROLE.MARINE]];
 
 /** Bare plinths and no banner: every other mode outside the conquest. */
@@ -32,7 +33,7 @@ export const NO_CRESTS: Crests = [[], []];
  */
 export const crestsOf = (mode: GameMode, factions?: Factions): Crests => {
   if (!factions) {
-    return mode == 'ctf' ? CREST_ROLES : NO_CRESTS;
+    return mode == 'ctf' || mode == 'assault' ? CREST_ROLES : NO_CRESTS;
   }
   const { player, rival } = factions;
   if (mode == 'survival') {

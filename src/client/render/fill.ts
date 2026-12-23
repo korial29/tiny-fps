@@ -218,6 +218,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       dust.draw(v);
       motes?.(v, eye, fwd, now);
       sail?.(v, eye, fwd, ctf?.landing, now, pieces, ctf?.lanes);
+      d.held?.(pieces, ctf?.holder);
       // A carried flag is strapped to its carrier's chest.
       const chests = new Map<number, [Vec3, Quat]>();
       const own = colors.get(body?.id ?? self?.id ?? -1);

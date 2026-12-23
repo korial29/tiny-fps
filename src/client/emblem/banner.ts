@@ -43,12 +43,14 @@ export interface BannerAt {
   reach: number;
   /** The share of its colours its front glows at: LAMPED unless the map's daylight asks for another. */
   lamp?: number;
+  /** Metres between two of its parts: LAYER unless it is seen from so far that the depth no longer parts them. */
+  layer?: number;
 }
 
 /** Adds a faction's banner to `out`. */
 export const banner = (
   out: number[],
-  { role, cloth, top, yaw, width, height, reach, lamp = LAMPED }: BannerAt,
+  { role, cloth, top, yaw, width, height, reach, lamp = LAMPED, layer = LAYER }: BannerAt,
 ) => {
   const axes = basis(yaw, 0);
   const [r, up, f] = axes;
@@ -87,15 +89,15 @@ export const banner = (
     f.map(v => -v) as Vec3,
     cloth.map(c => c * BACK),
   );
-  flat(inner, LAYER, cloth);
+  flat(inner, layer, cloth);
   const crest = (q: readonly (readonly number[])[]) =>
     q.map(([x, y]) => [x * CREST, y * CREST - CREST_AT]);
   for (const q of halo(role)) {
-    flat(crest(q), 2 * LAYER, HALO_RGB);
+    flat(crest(q), 2 * layer, HALO_RGB);
   }
   for (const { at: q, rgb, part, side, glow } of relief(role)) {
     if (!side) {
-      flat(crest(q), (3 + part) * LAYER, rgb, glow ? GLOW : lamp);
+      flat(crest(q), (3 + part) * layer, rgb, glow ? GLOW : lamp);
     }
   }
   const { up: over, half, r: thick, knob, bracket, out: aside } = ROD_AT;

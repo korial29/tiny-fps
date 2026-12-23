@@ -247,7 +247,10 @@ export const step = (cam: Cam & Fly) => {
     cfg.zap || burst ? st.tracer.lights() : [],
     first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
-    cam.landing === undefined ? undefined : { bases: [], flags: [], landing: landingOf(cam) },
+    // And who holds its bunkers (Fly.holder): no banner without it.
+    cam.landing === undefined && cam.holder === undefined
+      ? undefined
+      : { bases: [], flags: [], landing: landingOf(cam), holder: cam.holder },
     cam.fly && st.me ? (flying(cam.fly) as never) : cfg.zap || burst ? st.tracer : sparks,
     cfg.park ? park(world) : undefined,
     undefined,

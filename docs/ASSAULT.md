@@ -293,6 +293,12 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
   drawing go by, the bunkers' first. It is drawn on a tripod in place of the casemate's bracket.
 - A bunker falls when the attackers hold its zone (inside and round the bunker) alone for about
   15 s. It stays fallen for the round; its gun changes sides.
+- The defenders' banner (the user, 2026-12-23: "in the middle of the facade"; `client/beachhead/banners.ts`,
+  `BUNKER_BANNER`): their faction's emblem on their team's colour, 4.4 m by 6 m, on the rock's face right
+  under each slit, out of the gunner's sight, drawn only. The concrete under the slit shows 0.4 m and the band over it
+  is 1.35 m high: too small for a banner read from the beach. Both teams' are built at load; the frame
+  draws the holder's (`CtfScene.holder`, from the snapshot's `AssaultState.attack`), so they change with the sides.
+  Cameras `banner*` of the harness's target `beachhead` (`2` at the end: round two).
 
 ## Weapons, seats and wire (the user, 2026-12-22)
 

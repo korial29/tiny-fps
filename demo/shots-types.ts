@@ -57,6 +57,8 @@ export type Fly = {
   as?: { role?: string; body?: number };
   /** The landing's round tick the barges are drawn at (CtfScene.landing, assault/barge/): none when absent. */
   landing?: number;
+  /** The team that holds the landing's bunkers (CtfScene.holder, beachhead/banners.ts): no banner when absent. */
+  holder?: number;
   /** The barges' clock runs on from `landing` with the page's (a motion's frames); absent, it stands. */
   sail?: boolean;
   /** The camera rides barge [lane, slot]: `eye` and `at` as at `landing`, carried with the slot. */

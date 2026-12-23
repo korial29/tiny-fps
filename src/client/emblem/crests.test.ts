@@ -7,10 +7,11 @@ import { CREST_ROLES, NO_CRESTS, crestsOf } from './crests';
 const { MARINE, NINJA, HUNTER } = ROLE;
 
 describe('crestsOf', () => {
-  it('outside the conquest, has Krigare for red and Terran for blue in capture the flag only', () => {
+  it('outside the conquest, has Krigare for red and Terran for blue in capture the flag and on the landing only', () => {
     expect(crestsOf('ctf')).toEqual([[HUNTER], [MARINE]]);
     expect(crestsOf('ctf')).toBe(CREST_ROLES);
-    for (const mode of MODES.filter(m => m != 'ctf')) {
+    expect(crestsOf('assault')).toBe(CREST_ROLES);
+    for (const mode of MODES.filter(m => m != 'ctf' && m != 'assault')) {
       expect(crestsOf(mode), mode).toEqual(NO_CRESTS);
     }
     // Its room plays capture the flag, but the mode told is tactics (TinyFpsOptions.goal).

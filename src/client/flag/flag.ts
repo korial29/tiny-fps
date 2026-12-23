@@ -83,6 +83,8 @@ export interface CtfScene {
   plates?: readonly Vec3[];
   /** The landing's round tick the barges are drawn at (Predictor.landing()), fractional; none outside it. */
   landing?: number;
+  /** The team that holds the landing's ground this round (AssaultState.attack's other); none outside it. */
+  holder?: number;
   /** Each lane's times with it (AssaultState.lanes); none: the usual waves. */
   lanes?: readonly LaneState[];
 }

@@ -11,15 +11,11 @@ first, then from `docs/PERFORMANCE.md` the sections "Rules for every change",
 "Animations and one-off events", "The hard limits" and "Map scenery"
 (`grep -n '^#' docs/PERFORMANCE.md`, then read those only). Never launch subagents. Never run `npm run lint`, the full
 suite, bot matches or `npm run perf`: only the narrow `npx vitest run <files>`
-and `npm run shots`. When a brief asks you to diagnose frame time, follow the
-`perf` agent's "Scenes worth measuring" (`.claude/agents/perf.md`): moving,
-crowded or high scenes, changed often, a screenshot of each, never a static
-wall, and its "One game tab at a time": never two game pages open at once,
-each page closed after its play or replay, checked before every measure.
-Start with its targeted pass (the `--hot` tour of the map in Fine,
-then 3 short rounds on the slowest scenes, about 5 minutes), and read CPU p99
-and long frames as well as the median. On a big frame drop or a stutter,
-stop, replay the scene until it repeats, find the cause (pass by pass or a
+and `npm run shots`. When a brief asks you to diagnose frame time, start
+from the drops that repeat in a monkey test (`.claude/agents/perf.md`; 10
+minutes at most), never from a fixed or staged camera (the user, 2026-12-23),
+and keep to its "One game tab at a time". Replay the drop's window
+(`--monkey --seed <n> --from <s> --to <s>`), find the cause (pass by pass or a
 CPU profile of a long frame, then file:line) and fix it in the same task (the
 user, 2026-12-18). Never write a scratch benchmark; you never measure frame
 times, you hand that to the main session.

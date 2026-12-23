@@ -12,6 +12,8 @@ import type { Run } from './paint';
 import { HUNTER_REST } from './rest';
 import { hingeOf } from './strip';
 import type { HunterStrip } from './strip';
+import { PIT_BEND } from './data/animation';
+import { ease as fade } from '../shape/ease';
 import { kit } from '../classes/kit';
 
 /** The shoulder cannon's fold `k`, moved toward out (`out`) or stowed by `dt` seconds. */
@@ -197,6 +199,12 @@ export const shareOf = (p: Vec3, k: number) => {
   if (p[1] < armpit && Math.abs(p[0]) > 0.25) {
     return 1;
   }
+  // The arm's inside, clear of the flank, goes over to the arm by degrees down from the armpit.
+  const inside =
+    armpit > 0
+      ? fade((Math.abs(p[0]) - PIT_BEND.x) / PIT_BEND.wide) *
+        fade((PIT_BEND.y - p[1]) / PIT_BEND.high)
+      : 0;
   const [from, to] = child ? [b, PARENT.indexOf(b)] : [a, b];
   const u = unit(sub(HUNTER_REST[to], HUNTER_REST[from]));
   const d = sub(p, HUNTER_REST[b]);
@@ -204,12 +212,12 @@ export const shareOf = (p: Vec3, k: number) => {
     1,
     Math.max(0, (d[0] * u[0] + d[1] * u[1] + d[2] * u[2] - centre + half) / (2 * half)),
   );
-  return t * t * (3 - 2 * t);
+  return Math.max(inside, t * t * (3 - 2 * t));
 };
 
 /** Whether a part's skin bends at its joints: the anatomy and the soft leg kit, not the knee cap. */
 export const BENDY =
-  /^(Marine anatomy|Right arm|Chest net|Arm net|Yoke|Shoulder plates|Thigh net|Leg straps|Shin plates|Shin seams|Ankle cuff|Boot lames|Boot side)/;
+  /^(Marine anatomy|Right arm|Spots|Chest net|Arm net|Yoke|Shoulder plates|Thigh net|Leg straps|Shin plates|Shin seams|Ankle cuff|Boot lames|Boot side)/;
 /**
  * His armour and helmet (the user, 2026-12-19: a champion's "pièces d'armure et casque" alone in
  * gold): the plates, the bracers, the mask; his suit, skin, nets, belt, boots and weapons are not.
@@ -293,8 +301,8 @@ export const hunterRig = (
       const corners = [0, 1, 2].map(
         k => [v[i + k * STRIDE], v[i + k * STRIDE + 1], v[i + k * STRIDE + 2]] as Vec3,
       );
-      // A spot goes whole to one bone, by the corner its four triangles share: split between two,
-      // it would open as they part.
+      // A spot goes whole, by the corner its four triangles share: split, it would open as the
+      // bones part.
       const c: Vec3 =
         name === 'Spots'
           ? corners[0]
@@ -327,7 +335,7 @@ export const hunterRig = (
           ) {
             continue;
           }
-          const ws = corners.map(p => shareOf(p, e));
+          const ws = corners.map(p => shareOf(name === 'Spots' ? c : p, e));
           if (ws.some(w => w > 0 && w < 1) || ws.some(w => w != ws[0])) {
             band = e;
           } else {
@@ -343,7 +351,8 @@ export const hunterRig = (
           }
           for (let n = 0; n < 3; n++) {
             bands[band].vertices.push(...v.slice(i + n * STRIDE, i + (n + 1) * STRIDE));
-            bands[band].w.push(shareOf(corners[n], e));
+            // A spot turns whole, by the share of the skin it lies on.
+            bands[band].w.push(shareOf(name === 'Spots' ? c : corners[n], e));
           }
           continue;
         }

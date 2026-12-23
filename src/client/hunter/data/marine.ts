@@ -33,12 +33,12 @@ export const SPOT_GROW = 0.0065;
  * the marine's skin, the runner's metres.
  */
 export const SHOULDER_LINE = {
-  from: 1.47,
+  from: 1.425,
   sink: 0.016,
   sinkAt: 0.118,
   sinkWide: 0.045,
-  rise: 0.012,
-  riseAt: 0.225,
+  rise: 0.02,
+  riseAt: 0.23,
   riseWide: 0.03,
 };
 
@@ -50,13 +50,13 @@ export const SHOULDER_LINE = {
  * behind; the forearm is fullest in its upper third.
  */
 export const ARM_SECTIONS: [number, number, number, number, number][] = [
-  [0, 0.044, 0.05, 0.088, 0.084],
-  [0.15, 0.048, 0.053, 0.086, 0.083],
-  [0.29, 0.049, 0.057, 0.082, 0.081],
-  [0.42, 0.034, 0.064, 0.083, 0.083],
-  [0.58, 0.047, 0.07, 0.089, 0.085],
-  [0.72, 0.046, 0.064, 0.08, 0.079],
-  [0.86, 0.045, 0.054, 0.066, 0.067],
+  [0, 0.043, 0.05, 0.086, 0.082],
+  [0.14, 0.047, 0.054, 0.084, 0.081],
+  [0.28, 0.037, 0.06, 0.077, 0.076],
+  [0.41, 0.022, 0.073, 0.073, 0.074],
+  [0.57, 0.047, 0.09, 0.082, 0.078],
+  [0.7, 0.049, 0.08, 0.076, 0.073],
+  [0.85, 0.045, 0.058, 0.065, 0.066],
   [1, 0.05, 0.05, 0.056, 0.062],
   [1.1, 0.057, 0.055, 0.067, 0.062],
   [1.22, 0.061, 0.058, 0.073, 0.062],
@@ -72,4 +72,4 @@ export const ARM_RIGHT = 1.015;
 /** Where along the arm its inside leaves the chest wall (the armpit) and is its own. */
 export const ARM_FREE = [0.02, 0.27];
 /** Heights on the marine's skin where the arm gets a ring more: his are too far apart for its muscles. */
-export const ARM_RINGS = [1.287, 1.25, 1.092];
+export const ARM_RINGS = [1.335, 1.287, 1.25, 1.092];

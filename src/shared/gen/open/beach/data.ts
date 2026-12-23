@@ -26,6 +26,10 @@ export const FLOORS: Record<'plaza' | 'deck' | 'bridge', Vec3> = {
 export const LOOKS = ['caribbean', 'atoll', 'coral', 'caribbean', 'sunset', 'dawn'].flatMap(n =>
   PALETTES.filter(p => p.name === n),
 );
+/** The palest a clearing's sand is, the mean of its colour: over it the sand glared white from the commander's height, and hid the slabs, the pads and the fighters (the user, 2026-12-23). */
+export const PALEST = 0.46;
+/** The most blue in it, a share of its red: the atoll's, darker, read as concrete. */
+export const WARM = 0.78;
 /** The least height of the sun's way (its unit's y): under it the palms' shadows cover the squares seen from above. */
 export const SUN_LOW = 0.55;
 /** The most haze a metre: over it the far end is lost from the commander's height. */

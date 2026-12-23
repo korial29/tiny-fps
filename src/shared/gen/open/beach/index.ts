@@ -28,8 +28,10 @@ import {
   HAZE,
   KILL,
   LOOKS,
+  PALEST,
   SUN_LOW,
   TURF,
+  WARM,
   WATER,
 } from './data';
 import { carve, PLANS } from './plans';
@@ -71,11 +73,19 @@ const sunOf = ([x, y, z]: Vec3): Vec3 => {
   return [x * k, up, z * k];
 };
 
+/** The palette's sand, brought down to PALEST and WARM. */
+const sandOf = ([pale, litter]: [Vec3, Vec3]): [Vec3, Vec3] => {
+  const k = Math.min(1, (3 * PALEST) / (pale[0] + pale[1] + pale[2]));
+  const [r, g, b] = pale.map(v => v * k);
+  return [[r, g, Math.min(b, WARM * r)], litter];
+};
+
 /** No grass of the map's own: the client lays it by the plan. One function, so that two draws of a seed are equal. */
 const BARE = () => 0;
 
 const build = (plan: Laid, d: Draw): WorldDef => {
   const p = d.pick(LOOKS);
+  const sand = sandOf(p.sand);
   const walls = edges(plan.raster);
   const half = items(d, plan, GROUND);
   const ground = slabs(plan, GROUND, GROUND - FOOTING, DECK);
@@ -86,7 +96,7 @@ const build = (plan: Laid, d: Draw): WorldDef => {
     tag: `Clearing · ${plan.w} × ${plan.l} m`,
     lore: undefined,
     // The tints of what is drawn from the plan alone: no brush wears them.
-    tints: [p.sand[0], FLOORS.plaza, FLOORS.deck, FLOORS.bridge],
+    tints: [sand[0], FLOORS.plaza, FLOORS.deck, FLOORS.bridge],
     brushes: [
       ...ground,
       ...plan.ramps.flatMap(q => treads(q, plan.raise, GROUND, GROUND - FOOTING)),
@@ -104,7 +114,7 @@ const build = (plan: Laid, d: Draw): WorldDef => {
       isles: [],
       palms: [],
       smokes: [],
-      sand: p.sand,
+      sand,
       sea: p.sea,
       turf: { rgb: TURF, at: BARE },
     },
@@ -131,7 +141,7 @@ const build = (plan: Laid, d: Draw): WorldDef => {
       ramps: plan.ramps,
       clumps: plan.clumps,
       pools: poolsOf(plan, GROUND),
-      floors: floors(plan, p.sand[0]),
+      floors: floors(plan, sand[0]),
       slabs: ground.length,
       walls,
       marks: marksOf(plan),
@@ -139,7 +149,7 @@ const build = (plan: Laid, d: Draw): WorldDef => {
         trim: FLOORS.plaza,
         paint: FLOORS.bridge,
         deck: FLOORS.deck,
-        wall: p.sand[0],
+        wall: sand[0],
       },
       site: {
         placed: [placedOf(plan, 0, GROUND), placedOf(plan, 1, GROUND), placedOf(plan, 2, GROUND)],

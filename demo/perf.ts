@@ -11,7 +11,7 @@
 //   measure(secs)        a recording of the frames drawn in `secs`, as probe.ts's Rec
 //   events()             a recording of the one-off events: a weapon switch, a kill and a death; in a
 //                        survival room the creatures' (perf-horde.ts)
-//   monkey(o), monkeyPoll(), monkeyEnd()   the monkey test (perf-monkey.ts): seeded inputs, frame drops
+//   monkey(o), monkeyPoll(), monkeyShot(), monkeyEnd()   the monkey test (perf-monkey.ts): seeded inputs, frame drops
 //   count(frames)        with &counters=1 only: the GPU work of the next `frames` frames, summed
 // `&counters=1` freezes the page (perf-freeze.ts): a fixed seed, a clock that moves a frame per step,
 // the room ticked in step with it, so that a spot's draws, vertices, programs and uploads are the
@@ -581,9 +581,10 @@ const monkeyRun = monkey({ room: () => room, human, canvas: canvasOf });
 
 (window as unknown as { perf: unknown }).perf = {
   begin,
-  /** The monkey test (perf-monkey.ts): monkey({ seed, secs, from?, to? }), then poll() and end(). */
+  /** The monkey test (perf-monkey.ts): monkey({ seed, secs, from?, to? }), then poll(), shot() and end(). */
   monkey: monkeyRun.monkey,
   monkeyPoll: monkeyRun.poll,
+  monkeyShot: monkeyRun.shot,
   monkeyEnd: monkeyRun.end,
   pin: async (s: Spot) => {
     spot = s;

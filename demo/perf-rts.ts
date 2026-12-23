@@ -5,7 +5,7 @@
 // buttons and the wheel on the window, KeyboardEvent.code keys, as a player's hands give them.
 // The probe (perf-probe.ts, imported by mount.ts) counts the frames and the GPU time as on perf.html,
 // and the drops are found by the same Detector. The window.perf has the FPS page's monkey calls
-// (begin, monkey, monkeyPoll, monkeyEnd), so that monkey.mjs drives both alike.
+// (begin, monkey, monkeyPoll, monkeyShot, monkeyEnd), so that monkey.mjs drives both alike.
 import { newRec, probe, settled } from './perf-probe';
 import type { Rec } from './perf-probe';
 import { Detector, rngOf, stepAt } from './perf-monkey-plan';
@@ -67,12 +67,6 @@ interface Debug {
 }
 const rts = match.debug as unknown as Debug;
 
-/**
- * The frames not judged after a drop is handed to the harness for its screenshot, ms. The FPS page's
- * 600 ms is short here: a capture of this page's full window stalls the main thread about 600 ms
- * and landed after it, each drop breeding the next one 2 s later (2026-12-23).
- */
-const QUIET_MS = 1500;
 const TAU = 2 * Math.PI;
 /** Where a click may land (CSS pixels): clear of the sidebar, the squads' strip and the command bar. */
 const field = () => ({ x0: 40, y0: 50, x1: innerWidth - SIDEBAR_W - 40, y1: innerHeight - 200 });
@@ -107,7 +101,6 @@ const monkey = () => {
   let fresh: Kept[] = [];
   const kept: Kept[] = [];
   const log: Seen[] = [];
-  const quiets: [number, number][] = [];
   const held = new Set<string>();
   /** The mouse buttons held (bit 1 left, 2 right) and the step's own state, cleared when the step changes. */
   let buttons = 0;
@@ -469,7 +462,7 @@ const monkey = () => {
       tap('Enter');
       steps = rtsPlan(o.seed, o.secs);
       [k, seen, rec, fresh, det] = [0, 0, undefined, [], new Detector(!!o.capped)];
-      kept.length = log.length = quiets.length = 0;
+      kept.length = log.length = 0;
       from = o.from ?? 0;
       to = o.to ?? o.secs;
       t0 = performance.now();
@@ -486,12 +479,12 @@ const monkey = () => {
       const out = fresh;
       fresh = [];
       if (out.length) {
-        const q = performance.now();
-        det.quiet(q + QUIET_MS);
-        quiets.push([q, q + QUIET_MS]);
+        det.hold(performance.now());
       }
       return { fresh: out.map(d => ({ id: d.id, t: d.t })), done: !timer, t: now() };
     },
+    /** The harness is done with the drops of the last poll, a screenshot taken or not: judge again. */
+    shot: (taken: boolean) => det.release(performance.now(), taken),
     end: async () => {
       await new Promise<void>(r => (timer ? (done = r) : r()));
       await settled();
@@ -499,7 +492,7 @@ const monkey = () => {
       return {
         drops: kept,
         log,
-        quiets,
+        quiets: det.quiets,
         steps: steps.map(s => ({ t: +s.t.toFixed(2), act: s.act, goal: s.goal })),
         cols: { at: r.at, cpu: r.cpu, gpu: r.gpu, game: r.game ?? [], step: r.step ?? [] },
         paused: r.paused,
@@ -528,6 +521,7 @@ const run = monkey();
   }),
   monkey: run.monkey,
   monkeyPoll: run.poll,
+  monkeyShot: run.shot,
   monkeyEnd: run.end,
 };
 document.title = 'READY';

@@ -129,9 +129,20 @@ describe('monkey drop detector', () => {
 
   it('skips the frames of a quiet stretch (a screenshot being taken)', () => {
     const d = detect(steady(60));
-    d.quiet(1000);
-    detect([50, ...steady(60)], d);
+    d.hold(0);
+    detect([850, ...steady(10)], d);
     expect(d.drops).toEqual([]);
+    d.release(1000, true);
+    expect(d.quiets).toEqual([[0, 1300]]);
+    expect(d.push(1, 50, 1299, 0, 0)).toBeUndefined();
+    expect(d.push(2, 50, 1300, 0, 0)).toMatchObject({ kind: 'spike', ms: 50 });
+  });
+
+  it('judges again at once when no screenshot was taken', () => {
+    const d = detect(steady(60));
+    d.hold(1000);
+    d.release(1010, false);
+    expect(d.push(1, 50, 1010, 0, 0)).toMatchObject({ kind: 'spike', ms: 50 });
   });
 });
 

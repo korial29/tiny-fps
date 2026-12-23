@@ -174,6 +174,9 @@ export interface Drop {
   long: number;
 }
 
+/** The frames still skipped once a screenshot is back, ms: the page catches up. */
+const SHOT_SETTLE_MS = 300;
+
 /**
  * Flags frame drops as frames come. Under vsync (`capped`): a frame of two refresh intervals or
  * more (over CAPPED_RATIO times the median), a burst when BURST_N of them make one drop. Uncapped:
@@ -185,6 +188,8 @@ export interface Drop {
  */
 export class Detector {
   readonly drops: Drop[] = [];
+  /** The stretches not judged, [from, to] in performance.now(). */
+  readonly quiets: [number, number][] = [];
   #hist = new Uint16Array(DROP.BINS);
   #ring = new Int16Array(DROP.WINDOW);
   #n = 0;
@@ -200,9 +205,22 @@ export class Detector {
     this.#capped = capped;
   }
 
-  /** Skips the frames until performance.now() reaches `until`. */
-  quiet(until: number): void {
-    this.#quiet = Math.max(this.#quiet, until);
+  /** Skips the frames from `at` on, until release(): a drop goes to the harness for its screenshot. */
+  hold(at: number): void {
+    this.#quiet = Infinity;
+    this.quiets.push([at, Infinity]);
+  }
+
+  /**
+   * The harness is done at `at`: judges again, SHOT_SETTLE_MS later when it took a screenshot. The
+   * stall of a capture grows with the window (600 to 850 ms seen); a fixed delay fell short of it
+   * and each drop bred the next (2026-12-23).
+   */
+  release(at: number, shot: boolean): void {
+    const open = this.quiets.at(-1);
+    if (open?.[1] === Infinity) {
+      this.#quiet = open[1] = shot ? at + SHOT_SETTLE_MS : at;
+    }
   }
 
   /** The rolling median, ms (0 before any frame). */

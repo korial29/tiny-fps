@@ -1005,7 +1005,7 @@ cameras: the drops a player meets, not the ones a camera was set up to find.
   game second, the plan's step, the place, look and seat of the player, the runners within 30 m, what
   happened from 2 s before (downs and own kills, blasts and their distance, switches, boarding: the page
   wraps the room's `harm()` and `boom()`), a screenshot (`<out>/<stamp>-monkey/shots/<map>/`, at most 40,
-  a second apart; the 600 ms after each are not judged) and the CPU and GPU of its worst frame (the worse
+  a second apart; no frame is judged from the drop to 300 ms after its capture) and the CPU and GPU of its worst frame (the worse
   of the two callbacks around it, the worst GPU query of the three frames up to it).
 - **Isolate.** After the run, the seed is replayed `--tries` times (2) up to the last of the ten worst
   drops, their seconds recorded: a drop with one in the replays within 1.5 s, in at least half of them,

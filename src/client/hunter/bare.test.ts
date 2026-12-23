@@ -15,7 +15,9 @@ import { faceAt, lips } from './model/face';
 // The conquest's character picture (the user, 2026-12-23): the Krigare without his helmet.
 const HELMET = Object.keys(hunter(1)).filter(n => HEAD_PARTS.test(n) && !n.startsWith('Dreads'));
 const floats = (rig: ReturnType<typeof hunterPieces>) =>
-  rig.pieces.filter(p => p.joint === JOINT.HEAD).reduce((n, p) => n + p.vertices.length, 0);
+  rig.pieces.filter(p => p.joint === JOINT.HEAD).reduce((n, p) => n + p.vertices.length, 0) +
+  // The bare head's own that moves on it (life.test.ts): the dreadlocks and the eyes.
+  (rig.life ? rig.life.eyes.length + (rig.life.hair?.vertices.length ?? 0) : 0);
 
 it('puts the bare head in place of every part of the helmet, its own dreadlocks in', () => {
   expect(HELMET).toContain('Mask lining');

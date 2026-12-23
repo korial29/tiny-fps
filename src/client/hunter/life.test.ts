@@ -1,6 +1,5 @@
 // The bare-headed Hunter alive in the conquest's character picture (the user, 2026-12-23: "take the
 // Hunter's new head into account for the idle animation"): his dreadlocks, gaze and lids.
-import { appendFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
@@ -29,8 +28,6 @@ import { HUNTER_REST } from './rest';
 
 const rig = hunterRig(1, undefined, false, undefined, true);
 const { hair, eyes, shut } = rig.life!;
-const log = (...a: unknown[]) =>
-  appendFileSync('/private/tmp/claude-503/s/541893611382/scratchpad/r.txt', a.join(' ') + '\n');
 const far = (a: Vec3, b: Vec3) => Math.hypot(...sub(a, b));
 
 interface Frame {
@@ -105,7 +102,6 @@ describe('the dreadlocks', () => {
         const mean = (i: number) => nodes.reduce((a, at, n) => a + far(at[i], rest[n][i]), 0);
         expect(mean(2)).toBeLessThan(mean(TIP));
       }
-      log('lag', Math.min(...lag).toFixed(3), Math.max(...lag).toFixed(3));
       expect(Math.min(...lag)).toBeGreaterThan(0.02);
       expect(Math.max(...lag)).toBeLessThan(0.2);
       expect(new Set(lag.map(x => x.toFixed(4))).size).toBeGreaterThan(30);
@@ -144,12 +140,11 @@ describe('the dreadlocks', () => {
         );
       }
     }
-    log('skull', skull, 'neck', neck);
     expect(skull).toBeGreaterThan(-1e-3);
     expect(neck).toBeGreaterThan(-1e-3);
   });
 
-  it('bend like ropes: no corner sharper than sculpted by a tenth of a turn', () => {
+  it('bend like ropes: no corner much sharper than sculpted', () => {
     const corner = (at: Vec3[], i: number) => {
       const [a, b] = [unit(sub(at[i], at[i - 1])), unit(sub(at[i + 1], at[i]))];
       return Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
@@ -159,11 +154,7 @@ describe('the dreadlocks', () => {
       for (let f = 0; f < frames.length; f += 7) {
         frames[f].nodes.forEach((at, n) => {
           for (let i = 1; i < TIP; i++) {
-            const more = corner(at, i) - corner(rest[n], i);
-            if (more > most) {
-              most = more;
-              log('corner', n, i, more.toFixed(3));
-            }
+            most = Math.max(most, corner(at, i) - corner(rest[n], i));
           }
         });
       }
@@ -178,7 +169,6 @@ describe('the dreadlocks', () => {
       Math.abs(f.t - at.t) < Math.abs(a.t - at.t) ? f : a,
     );
     const gap = Math.max(...at.nodes.map((n, i) => far(n[TIP], same.nodes[i][TIP])));
-    log('pace', gap);
     expect(gap).toBeLessThan(0.02);
   });
 });
@@ -188,7 +178,6 @@ it('turns his head from the viewer and back, the neck after it, without a stiff 
     const turned = frames.map(f => yaw(mul(inv(f.rot[J.CHEST]), f.rot[J.HEAD])));
     const { curves, ranges } = signals(frames as never);
     const flags = analyse(curves, 60, ranges).filter(v => ['head', 'neck'].includes(v.joint));
-    log('turn', Math.min(...turned) * 57.3, Math.max(...turned) * 57.3, JSON.stringify(flags));
     expect(Math.max(...turned) - Math.min(...turned)).toBeGreaterThan(0.35);
     // A man's neck: well within what it turns, no jerk.
     expect(Math.max(...turned.map(Math.abs))).toBeLessThan(0.95);

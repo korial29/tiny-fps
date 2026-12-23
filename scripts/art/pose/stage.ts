@@ -20,6 +20,8 @@ import { lifted } from '../../../src/client/soldier/animate';
 import { soldier } from '../../../src/client/soldier/draw';
 import { createRunner } from '../../../src/client/soldier/runner';
 import { setBoss } from '../../../src/client/survival/look';
+import { archer } from '../../../src/client/ninja/pose';
+import { BEHIND } from '../../../src/client/katana/constants';
 import { STILL } from '../../../src/shared/physics';
 import { ROLE } from '../../../src/shared/kit';
 import type { PlayerState } from '../../../src/shared/types';
@@ -47,8 +49,8 @@ interface Fist {
 }
 
 export interface Stage {
-  /** The rank whose armour he wears (armor/rank/): 1 the uniform, 2 the combat helmet on. */
-  rank: number;
+  /** The rank whose armour he wears (armor/rank/): 1 the uniform, 2 the combat helmet on; none, his class's whole armour. */
+  rank?: number;
   hips: At;
   pelvis: Turned;
   spine: Turned;
@@ -61,8 +63,14 @@ export interface Stage {
   /** The rifle: its butt from the right shoulder's joint, the muzzle's way, its right side's, the right elbow's. */
   rifle?: { butt: At; way: At; side: At; elbow: At };
   /** The left hand: under the rifle's fore-end, the elbow that way, or a fist. */
-  left: { fore: At } | Fist;
+  left?: { fore: At } | Fist;
   right?: Fist;
+  /** The class he is, a marine by default (shared/kit.ts ROLE). */
+  role?: number;
+  /** The ninja's bow at full draw, the string at his cheek: the way it aims, degrees up. */
+  bow?: { up: number };
+  /** The katana in the right fist, its blade the way of that fist's thumb; `both`: the left fist behind it on the grip, its elbow that way. */
+  katana?: { both?: At };
   /** The Dictator (src/client/dictator/) in his robes, not a soldier. */
   boss?: boolean;
   /** Anger on his face (face/expression.ts). */
@@ -130,6 +138,15 @@ export const posed = (base: Pose, g: Stage): Pose => {
   if (g.right) {
     fist(J.ARM_R, g.right);
   }
+  const grip = g.right;
+  if (g.katana?.both && grip) {
+    const way = unit(v(grip.thumb));
+    const at = add(v(grip.at), way.map(x => -x * BEHIND) as Vec3);
+    wield(pose, solve(pose), J.ARM_L, at, way, v(g.katana.both));
+  }
+  if (!g.left) {
+    return pose;
+  }
   if ('fore' in g.left) {
     const s = solve(pose);
     const [at, along, up] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R], 3);
@@ -158,12 +175,31 @@ const body = (g: Stage, role: number, bare: boolean) => {
   const p = {
     ...STILL,
     ...{ id: 2, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vy: 0, vz: 0, ground: true },
-    ...(bare ? { ammo: -1, fists: true } : { ammo: 30, rifle: 120, clip: 20, rifled: true }),
+    ...(bare
+      ? { ammo: -1, fists: true }
+      : g.bow
+        ? { ammo: 9, mag: 1 }
+        : g.katana
+          ? { ammo: -1, wield: true }
+          : { ammo: 30, rifle: 120, clip: 20, rifled: true }),
   } as PlayerState;
+  if (role === ROLE.HUNTER) {
+    // His claws alone: no shoulder cannon, disc, harpoon or wrist laser.
+    Object.assign(p, { rail: -1, rifle: -1, flak: -1 });
+  }
   setBoss(g.boss ? p.id : undefined);
   // Shaved, on the skin tone of the picture's soldiers.
   const r = createRunner(p, undefined, 0, { role, body: 0, rank: g.rank, hair: 0, tone: 1 });
-  r.pin = pose => posed(pose, g);
+  r.pin = pose => {
+    const q = posed(pose, g);
+    if (!g.bow) {
+      return q;
+    }
+    // The game's own full draw over the staged legs and trunk (ninja/pose.ts).
+    const drawn = archer(q, solve(q), 0, g.bow.up * DEG, 1, 1, true);
+    r.hold = { ...drawn.hold, draw: 1 };
+    return drawn.pose;
+  };
   r.noCigar = true;
   r.curls = [1, 1];
   r.mad = g.anger ? 1e3 : 0;
@@ -182,10 +218,11 @@ const body = (g: Stage, role: number, bare: boolean) => {
 const HAND = 0.2;
 
 /** The staged soldier's vertices (mesh.ts STRIDE), his jacket pure red so the picture dyes it, and his joints. */
-export const drawn = async (g: Stage, role: number = ROLE.MARINE) => {
+export const drawn = async (g: Stage) => {
+  const role = g.role ?? ROLE.MARINE;
   await Promise.all([loadClasses(), loadWeapons()]);
-  const { out, joints } = body(g, role, !g.rifle);
-  if (!g.rifle || 'fore' in g.left) {
+  const { out, joints } = body(g, role, !(g.rifle || g.bow || g.katana));
+  if (!g.rifle || !g.left || 'fore' in g.left) {
     return { mesh: Float32Array.from(out), joints };
   }
   // A left fist off the rifle: the game lays its thumb up a handguard whenever he has one, so that

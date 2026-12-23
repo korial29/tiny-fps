@@ -117,16 +117,17 @@ def crumple(g, strength=0.5):
     return unit(n)
 
 
-def stand(c, cover, ref, at, scale, deg, dye, lamps, sky=SKY, eye=1.0, dark=0.72, touch=None, rim=0.55, gain=1.0):
+def stand(c, cover, ref, at, scale, deg, dye, lamps, sky=SKY, eye=1.0, dark=0.72, touch=None, rim=0.55, gain=1.0,
+          glowing=(1.0, 0.66, 0.25)):
     """The body `ref` (REFS) on the picture, its feet's origin at the pixel `at`, `scale` pixels a metre,
     seen from `deg`. `dye(view)` gives its albedo, its shine's strength and exponent, its cloth's share
-    and what glows; `lamps[0]` is the light his shadow falls away from. `touch(put, joint)` paints his
+    and what glows (of the colour `glowing`); `lamps[0]` is the light his shadow falls away from. `touch(put, joint)` paints his
     details over it. Returns his mask."""
     g = view(ref, scale, deg, eye)
     albedo, strength, power, cloth, glow = dye(g)
     n = unit(g.normal * (1 - cloth[..., None]) + crumple(g) * cloth[..., None])
     lit = shade(g, albedo, (strength, power), lamps, sky, n) * gain
-    lit = np.where(glow[..., None] > 0, glow[..., None] * np.array([1.0, 0.66, 0.25]), lit)
+    lit = np.where(glow[..., None] > 0, glow[..., None] * np.array(glowing), lit)
     lin, full = down(lit, g.on)
     col = np.clip(lin / (1 + 0.18 * lin), 0, 1) ** (1 / 2.2)
     m = full > 0.5

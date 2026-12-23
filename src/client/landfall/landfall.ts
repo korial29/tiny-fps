@@ -3,6 +3,7 @@
 // these meshes. Its buggies' look comes with it too.
 import type { WorldDef } from '../../shared/world';
 import type { Decor } from '../render';
+import type { Crests } from '../emblem/crests';
 import { BUGGY } from '../buggy';
 import { bunker } from '../bunker';
 import { GRANITE } from './granite';
@@ -23,12 +24,19 @@ import { lagoon, shore } from './shore';
 import { plumes } from './smoke';
 import { STATION } from '../station/draw';
 import { BEACH_SHADER } from './shader';
+import { crest } from './crest';
 import { ruins } from './ruins';
 import { drawnLayers } from './drawn';
 import { beachhead } from '../beachhead';
 
-/** The beach's forest, then its wreck: a yield between the two (tasks.ts drive()). */
-export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
+/**
+ * The beach's forest, then its wreck: a yield between the two (tasks.ts drive()); with the factions'
+ * `crests` at its camps (crest.ts), none on the landing's map.
+ */
+export default function* (
+  def: WorldDef,
+  crests: Crests = [[], []],
+): Generator<undefined, Decor, undefined> {
   // The landing's map (WorldDef.assault, docs/ASSAULT.md): its own pieces on Landfall's sand and sea.
   if (def.assault) {
     return yield* beachhead(def);
@@ -50,7 +58,14 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   // concat(), not push(...): a spread of a million numbers overflows the stack.
   return {
     // A forest seed's ruins (ruins.ts) in the land's program: large faces of granite.
-    land: land.concat(hulk(def), cove ? [] : volcano(), seabed(def), bunker(def), ruins(def.cove)),
+    land: land.concat(
+      hulk(def),
+      cove ? [] : volcano(),
+      seabed(def),
+      bunker(def),
+      ruins(def.cove),
+      crest(def, crests, trees),
+    ),
     sky: [],
     layers,
     glass: cove ? [] : canopy(),

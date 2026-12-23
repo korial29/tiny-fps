@@ -40,7 +40,7 @@ const ROPE = ink([0.42, 0.36, 0.25]);
 const seed = ({ min, max }: Piece) => min[0] * 7 + Math.abs((min[2] + max[2]) / 2 - MID) * 3;
 
 /** A round log from a to b of radius r, n sides, its ends cut. */
-const rod = (a: V, b: V, r: number, m: Mat, n = 7) => {
+export const rod = (a: V, b: V, r: number, m: Mat, n = 7) => {
   const d = unit(sub(b, a));
   const s = unit(cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]));
   const u = cross(s, d);

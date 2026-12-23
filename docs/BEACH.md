@@ -602,6 +602,34 @@ no collision, no rule.
   swimming level. The palms (`ROLLS` in `body/motion.ts`) turn down quickly once the hands join
   under the chin and shoot out, then a little outward at the end of the reach, before the pull.
 
+## The factions' emblems at the camps (the user, 2026-12-23)
+
+Each camp shows the emblem of the faction that holds it, one banner and one statue
+([whose](ARCHITECTURE.md#whose-emblems-the-bases-show)). Drawn only, in Landfall's chunk:
+`src/client/landfall/crest.ts` finds the places from the map, its numbers are in `landfall/data.ts`,
+and `crest*.test.ts` check them on Landfall and on 60 seeds. None on the tactics' open maps nor on
+the landing's.
+
+- **A camp on the sand** (the hand-made map, a seed's beach): it has no wall, so the banner, 2.2 m by
+  4.2 m, hangs from a mast lashed to the west tent's pole nearest the flag (x 51.5, z 219; blue's
+  mirrored), which is solid to 3.6 m over the sand: nobody walks through the mast. The cloth's foot is 4.3 m over the sand,
+  over the highest single jump of any class (the ninja's and the xeno's second jump brushes it).
+- **Its statue**: 10 m wide on a rock of its own at (52, 268), 8 m past the wall that closes the
+  beach (z 260, to 40 m high, from the sea to the forest), 57 m from the flag. The rocks nearer
+  the camp are all climbed.
+- **A forest seed's home clearing**: both stand at its far edge, inside the trees' solid (sheer: no
+  body gets into it nor over it). The banner, on two posts, is in line with the way in from the plaza; the
+  statue, 3.4 m wide, is on a block of the ruins' stone some 15 m from the flag, where the solid,
+  which stops the shots, is as high as it. No palm's trunk goes through either (the user,
+  2026-12-23): `room()` follows each trunk's bend past `KEEP_OUT`'s boxes, and the pair moves along
+  the edge until clear. The two homes are alike where both homes' trunks allow it; else each has its
+  own places (about one forest in three), then a lower block, then a statue 2.9 m wide (seed 16's blue).
+- **The forest statue's light**: the crowns keep the sun off it, so its emblem glows at 0.4 of its
+  colours (`HOME_GLOW`, `statue()`'s `glow`; the user, 2026-12-23: too dark there); 0.3 was grey on a bright day, 0.6 looked like a lamp at dusk.
+- **Glow**: the banners' fronts at 0.7 of their colours (`CREST_LAMP`), chosen on renders of 0.5,
+  0.7 and 0.9 in the noon's sun, against it and in the forest's shade.
+- **Vertices**: +11,712 on Landfall, 10,428 on a forest seed (the Krigare against the Terrans).
+
 ## The islets and climbing out of the water (the user, 2026-11-28)
 
 - **The islets** (`ISLETS`, `isletOf()` in `shared/beach/islets.ts`): 34 slabs of granite in red's

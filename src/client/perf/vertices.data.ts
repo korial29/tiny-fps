@@ -14,11 +14,12 @@
  * Landfall 2,031,261 -> 2,031,357 (+96, the bunker's roof in six pieces over its rooms, no longer two inside the solid; Tranquility 741,765 -> 741,759 (-6, the command room's west wall starts on the hangar's roof, not in it): map report overlaps closed, the user, 2026-12-17.
  * Tranquility 741,759 -> 727,659 (-14,100, the factions' emblems (emblem/) in place of the ram and falcon statues and banners, the user, 2026-12-23).
  * Highline 648,258 -> 660,006 (+11,748, a banner and a statue on its building at each base, the factions' emblems, highline/crest.ts, the user, 2026-12-23).
+ * Landfall 2,037,873 -> 2,049,585 (+11,712, a banner on a mast and a statue on a rock at each camp, the factions' emblems, landfall/crest.ts, the user, 2026-12-23).
  */
 export const SCENERY: Record<string, { all: number; detail: number }> = {
   highline: { all: 660006, detail: 418212 },
   tranquility: { all: 727659, detail: 0 },
-  landfall: { all: 2037873, detail: 0 },
+  landfall: { all: 2049585, detail: 0 },
   seraphfall: { all: 445794, detail: 0 },
   // The Dictator's palace, the boss mode's arena (the user, 2026-12-19: a new throne room, no
   // budget limit for the boss): first built 2026-12-19, the crowd on its stands the most of it;

@@ -18,10 +18,12 @@ export interface StatueAt {
   yaw: number;
   /** Half the emblem's width, metres; the statue is about 2.1 times as high. */
   scale: number;
+  /** For a spot the sun never reaches: the share of its colours the emblem glows at, in place of the map's light on it; without it, lit as any stone. */
+  glow?: number;
 }
 
 /** Adds a faction's statue to `out`. */
-export const statue = (out: number[], { role, foot, yaw, scale }: StatueAt) => {
+export const statue = (out: number[], { role, foot, yaw, scale, glow: lamp }: StatueAt) => {
   const [r, u, f] = basis(yaw, 0);
   /** From the statue's own frame (across, up from its foot, forward), in its units. */
   const P = (x: number, y: number, z: number) =>
@@ -43,8 +45,8 @@ export const statue = (out: number[], { role, foot, yaw, scale }: StatueAt) => {
         out,
         at.map(([x, y, z]) => P(x, MIDDLE + y, s * z)),
         along(along(along([0, 0, 0], r, n[0]), u, n[1]), f, s * n[2]),
-        glow ? rgb.map(c => c * GLOW) : rgb,
-        glow ? -2 : -1,
+        glow || lamp ? rgb.map(c => c * (glow ? GLOW : lamp!)) : rgb,
+        glow || lamp ? -2 : -1,
       );
     }
   }

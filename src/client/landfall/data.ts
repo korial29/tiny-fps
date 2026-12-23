@@ -162,3 +162,92 @@ export const KNOT_RINGS = [0.06, 0.095];
  * lies on the ground.
  */
 export const COURT = { inner: 4.4, outer: 8.8 };
+
+// --- Who holds a camp (crest.ts, the user, 2026-12-23: one banner and one statue a camp) ---
+
+/**
+ * The share of its colours a banner glows at here, chosen on renders of 0.5, 0.7 and 0.9 in the beach's
+ * noon (blue's front in the sun, red's against it) and in the forest's shade: 0.5 is dull beside the
+ * sand, 0.9 turns the red to orange.
+ */
+export const CREST_LAMP = 0.7;
+/** The banners' cloth, red's and blue's (Tranquility's, moonbase/data.ts CLOTHS). */
+export const CREST_CLOTHS = [
+  [0.8, 0.08, 0.06],
+  [0.05, 0.12, 0.5],
+];
+/**
+ * What a banner hangs from, metres: the radius of its mast and of its beam, how far over the cloth
+ * the beam is, how far the strut under it runs, and the lashings' heights on the tent's pole.
+ */
+export const GALLOWS = { mast: 0.085, beam: 0.06, over: 0.07, strut: 1.1, ties: [1.1, 2.7] };
+/** How far a home's two posts lean out at the top, metres. */
+export const RAKE = 0.12;
+/**
+ * The banner of a camp on the sand: its width, its height in widths, the tip of its foot over the
+ * camp's sand (over any class's head at the top of a jump, 4.25 m the xeno's, and the tent's ropes), how far it hangs before the beam
+ * and past the mast.
+ */
+export const CAMP_BANNER = { width: 2.2, tall: 1.9, foot: 4.3, reach: 0.2, gap: 0.45 };
+/**
+ * The statue of a camp on the sand, on a rock of its own past the headland's wall (EDGE.cape, a
+ * wall to 40 m from the sea's end to the forest): the rock's x, how far past the wall its middle
+ * is, its radius, height and seed; how deep the statue's foot is set in its top, half its width.
+ */
+export const OUTCROP = { x: 52, past: 8, R: 6.5, H: 6.2, seed: 7, sunk: 0.35, scale: 5 };
+/**
+ * The banner of a forest seed's home: as CAMP_BANNER, but low, for nobody gets to it: `inside` the
+ * trees' solid by more than a body's reach; `side`: how far from the clearing's corners.
+ */
+export const HOME_BANNER = {
+  width: 2.1,
+  tall: 1.9,
+  foot: 1.75,
+  reach: 0.18,
+  inside: 0.45,
+  side: 2.5,
+};
+/**
+ * The statue of a forest seed's home: half its width (the second where the
+ * trunks or a low solid leave no place for the first), its height in half widths, how far inside the
+ * solid its middle is (all of it in there, before the palms' first row), how far behind
+ * its middle, within its own thickness, the solid has to be as high as its head, how far from the banner and
+ * from the clearing's corners it stands.
+ */
+export const HOME_STATUE = {
+  scales: [1.7, 1.45],
+  tall: 2.1,
+  inside: 0.9,
+  stop: 0.3,
+  apart: 4.6,
+  side: 1.8,
+};
+/**
+ * The boxes the palms' trunks stay out of, `free` metres clear (no trunk may pierce the statue nor its
+ * block, the user, 2026-12-23): half the width and depth from a height to another. The statue's, any
+ * faction's, in its half widths from its foot; the banner's with its posts, in metres from the ground.
+ */
+export const KEEP_OUT = {
+  free: 0.06,
+  statue: [
+    [0.9, 0.41, 0, 0.55],
+    [0.75, 0.44, 0.55, 1.05],
+    [0.99, 0.41, 1.05, 2.1],
+    [0.1, 0.52, 1.05, 2.1],
+  ],
+  banner: [1.5, 0.2, 0, 6.2],
+};
+/** The share of its colours that statue glows at: the crowns keep the sun off it (the user, 2026-12-23: too dark there, the Terran star above all), chosen on renders of 0.3 to 0.6: 0.3 is grey on a bright day, 0.6 reads as a lamp at dusk. */
+export const HOME_GLOW = 0.4;
+/** The block of the ruins' stone under it: half its width and depth, its height and the least of it where the trees' solid is low, its rim course (its height and lip), its bevel, shade and moss. */
+export const ALTAR = {
+  w: 1.05,
+  d: 0.55,
+  h: 1.6,
+  least: 0.8,
+  rim: 0.3,
+  lip: 0.1,
+  bevel: 0.07,
+  shade: 0.95,
+  moss: 0.35,
+};

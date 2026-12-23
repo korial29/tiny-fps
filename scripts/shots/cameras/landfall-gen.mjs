@@ -37,6 +37,19 @@ export default {
     // Standing on the top tier of seed 3's terrace in the deeper clearing (its top 8.125 m at
     // x 145.75, z 175.6), looking down its tiers toward the plaza.
     tier: free([145.75, 9.83, 176.3], [145.75, 5, 158], 75),
+    // Who holds each home (client/landfall/crest.ts, 2026-12-23), on seed 3: on red's way in from the
+    // plaza at 20 m, at the flag, and the statue close; blue's home the same.
+    crest_link: free([112, 4.95, 184], [113, 6, 203], 70),
+    crest_flag: free([114, 4.96, 189], [117, 6, 203], 75),
+    crest_statue: free([117, 5, 196], [119, 6.2, 203.6], 60),
+    crest_link_blue: free([112, 4.95, 66], [113, 6, 47], 70),
+    crest_flag_blue: free([114, 4.96, 61], [117, 6, 47], 75),
+    // On seed 11, a home whose statue a trunk pierced (2026-12-23): red's and blue's from the flag, wide
+    // enough for any place along the edge.
+    crest_edge: free([113, 5, 186], [113, 6, 200], 85),
+    crest_edge_blue: free([113, 5, 64], [113, 6, 50], 85),
+    // A beach seed's camp (seed 1): the banner on its tent's mast and the statue past the headland.
+    crest_sand: free([60, 2.95, 206], [54, 6, 266], 75),
     // Red's camp on a beach seed from behind its tarpaulins, over the hearth, toward its buggy
     // parked by the east crate (79, 222; the user, 2026-12-19) and the field beyond.
     buggy_red: free([64, 3.4, 231], [79, 1.4, 220], 70),

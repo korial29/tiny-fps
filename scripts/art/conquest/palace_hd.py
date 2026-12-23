@@ -11,7 +11,7 @@ perspective (doubled):
   intros (dictator_hd.king) on his throne and dais, rendered at full size and brought down to the
   room's scale, his face (eyes, nose, beard) still readable, not a white blob;
 - outside, the facade is cold stone under the moon (high on our left), modelled: fluted columns,
-  a hooded guardian in each niche with his fists on a sword's pommel, relief panels, the lintel's
+  a knight in a great helm in each niche, both hands on his sword, relief panels, the lintel's
   frieze and carved halo; the gold spilling from the doorway warms the faces turned to it;
 - the bronze leaves, swung half in, catch that gold on their free edges; the light pours down the
   stair in a widening pool, its shafts in the dusty air, the treads lit and the risers in shade."""
@@ -24,7 +24,7 @@ from PIL import Image
 from scene import Scene, box, masks
 
 from .arena import rests, seat
-from .dictator_hd import KEEP as SKIN_KEEP, king, unit
+from .dictator_hd import KEEP as SKIN_KEEP, DRESS, king, unit
 from .realism import Picture, blur, grid, hexf, quantise, scale2x, selout
 
 W, H = 960, 360
@@ -353,96 +353,132 @@ def facade(c, rnd):
 
 
 def statue(u, y):
-    """A hooded guardian carved in his niche (at u = 188 in each half): his hood and the dark of
-    his cowl, the robe falling in folds, his forearms meeting at his chest, one fist over the
-    other on a sword's pommel, the blade down to the pedestal; the carved halo behind his head.
+    """A knight carved in his niche (at u = 188 in each half), standing guard: a flat-topped great
+    helm with its brow band, its slit and its cross, a mail collar, square pauldrons, a surcoat
+    belted over the breastplate, a cloak behind, both gauntlets round the grip of a sword that
+    stands point down before him; the carved halo behind his head. The user, 2026-12-23: the hooded
+    guardians before him looked like artillery shells. An adult's canon under the armour: 7.3 heads
+    of 28 px (the helm, over it, 36), the upper arm 1.35, the forearm 1.1 as it comes forward, the fist
+    0.65 wide, 3 heads across the pauldrons.
     Returns his normals, ambient shade and albedo, and his masks."""
     X = u - 188
-    out = {}
     niche = ((np.abs(X) < 56) & (y >= 60) & (y < 236)) | (np.hypot(X / 56, (y - 62) / 54) < 1)
-    nx = np.zeros(u.shape)
-    ny = np.zeros(u.shape)
-    ao = np.ones(u.shape)
-    alb = np.full(u.shape, 0.95)
-    gold = np.zeros(u.shape, bool)
-    ped = (np.abs(X) < 44) & (y >= 236) & (y < 276)
-    ny[ped & (y < 240)] = -0.9
-    ao[ped & (y >= 254) & (y < 257)] = 0.6
+    nx, ny = np.zeros(u.shape), np.zeros(u.shape)
+    ao, alb = np.ones(u.shape), np.full(u.shape, 0.95)
+    gold, m = np.zeros(u.shape, bool), np.zeros(u.shape, bool)
     halo = np.abs(np.hypot(X, y - 60) - 36) < 4
-    gold |= halo & niche
-    robe = (np.abs(X) < 36 + (y - 100) * 0.09) & (y >= 100) & (y < 236)
-    q = np.clip(X / (36 + (y - 100) * 0.09), -1, 1)
-    fold = np.sin(X * 0.38)
-    m = ped | robe
-    fold = np.sin(X * 0.32 + np.sin(y * 0.03) * 0.8)
-    nx = np.where(robe, q * 0.7 + 0.45 * fold, nx)
-    ao = np.where(robe, 0.7 + 0.3 * np.sqrt(1 - q ** 2) - 0.3 * np.clip(-fold - 0.5, 0, 1) * 2, ao)
-    # The hood: pointed at the crown, falling over his shoulders as a short cape.
-    hw_ = np.where(y < 70, 30 * np.clip((y - 26) / 44, 0, 1) ** 0.6, 30 + (y - 70) * 0.25)
-    hood = (np.abs(X) < hw_) & (y >= 26) & (y < 118)
-    hq = np.clip(X / np.maximum(hw_, 1), -1, 1)
-    nx = np.where(hood, hq * 0.85 + 0.12 * np.sin(X * 0.3) * (y > 80), nx)
-    ny = np.where(hood & (y < 60), -0.5, ny)
-    ao = np.where(hood, 0.75 + 0.25 * np.sqrt(1 - hq ** 2), ao)
-    m |= hood
-    cowl = np.hypot(X / 13, (y - 76) / 22) < 1
-    lip = (np.hypot(X / 16, (y - 76) / 25) < 1) & ~cowl & hood
-    ao = np.where(lip, 1.1, ao)  # the hood's lip round the opening
-    ao = np.where(cowl, 0.1 + 0.18 * np.clip((y - 70) / 28, 0, 1), ao)  # his face lost in the hood
-    nose = cowl & (np.abs(X) < 2) & (y > 76) & (y < 86)
-    ao = np.where(nose, 0.3, ao)
-    chin = cowl & (y > 92) & (np.abs(X) < 8)
-    ao = np.where(chin, 0.38, ao)
-    arms = np.zeros(u.shape, bool)
-    for s in (-1, 1):  # each arm: the upper arm down his side, the forearm in to the fists
-        for (ax0, ay0, ax1, ay1, r_, cuffs) in ((s * 34, 116, s * 38, 150, 10, False), (s * 38, 152, s * 12, 160, 8.5, True)):
-            dx, dy = ax1 - ax0, ay1 - ay0
-            ln = math.hypot(dx, dy)
-            t = np.clip(((X - ax0) * dx + (y - ay0) * dy) / ln ** 2, 0, 1)
-            dist = np.hypot(X - ax0 - dx * t, y - ay0 - dy * t)
-            a = dist < r_
-            nx = np.where(a, (X - ax0 - dx * t) / r_, nx)
-            ny = np.where(a, (y - ay0 - dy * t) / r_ * 0.8, ny)
-            ao = np.where(a, 0.95, ao)
-            arms |= a
-            if cuffs:
-                gold |= a & (t > 0.72) & (t < 0.82)
-    m |= arms
-    fists = (np.hypot(X / 13, (y - 156) / 8.5) < 1) | (np.hypot(X / 13, (y - 171) / 8.5) < 1)
-    fy = np.where(y < 163.5, y - 156, y - 171)
-    nx = np.where(fists, X / 14 * 0.8, nx)
-    ny = np.where(fists, fy / 9 * 0.8, ny)
-    knuckle = fists & (((np.abs(fy + 3) < 0.8) & ((X.astype(int) % 6) < 3)) | ((np.abs(np.abs(X) - 13) < 1) & (np.abs(fy) < 4)))
-    ao = np.where(fists, 1.05, ao)
-    ao = np.where(knuckle, 0.65, ao)
-    m |= fists
-    pommel = np.hypot(X, y - 143) < 6
-    gold |= pommel
-    nx = np.where(pommel, X / 6, nx)
-    ny = np.where(pommel, (y - 143) / 6, ny)
-    m |= pommel
-    guard = (np.abs(X) < 26) & (y >= 178) & (y < 183)
-    gold |= guard
-    ny = np.where(guard & (y < 180), -0.7, ny)
-    blade = (np.abs(X + 1) < 5 * np.clip((232 - y) / 10, 0, 1)) & (y >= 183) & (y < 232)
-    nx = np.where(blade, np.sign(X + 1) * 0.5, nx)
-    alb = np.where(blade, 1.05, alb)
-    m |= guard | blade
-    bl_ring = np.zeros(u.shape, bool)
-    for dy_, dx_ in ((0, 1), (0, -1)):
-        bl_ring |= np.roll(np.roll(blade, dy_, 0), dx_, 1) & ~blade
-    ao = np.where(bl_ring & robe, 0.35, ao)  # the blade stands off the robe
-    # The carving stands off the niche: its outline in deep shade.
-    ring = np.zeros(u.shape, bool)
-    for dy_, dx_ in ((0, 1), (0, -1), (-1, 0), (1, 0)):
-        ring |= np.roll(np.roll(m, dy_, 0), dx_, 1) & ~m
-    ao = np.where(ring & niche, 0.2, ao)
-    m = (m | ring) & ~(niche & ~(m | ring) & False)
-    m &= (np.abs(X) < 60)
-    body = hood | robe | arms | fists
-    gold = (gold & ~halo) | (halo & niche & ~body)  # the carved halo behind him, not over him
-    out.update(nx=nx, ny=ny, ao=ao, alb=alb, m=m | (halo & niche), niche=niche, gold=gold)
-    return out
+
+    def part(k, ax=0.0, ay=0.0, shade=1.0, stone=0.95, gilt=False, cut=0.22):
+        """Lay a piece k over what is carved so far, its normals (ax, ay), a dark cut round it."""
+        nonlocal nx, ny, ao, alb, gold, m
+        ring = (np.roll(k, 1, 0) | np.roll(k, -1, 0) | np.roll(k, 1, 1) | np.roll(k, -1, 1)) & ~k
+        ao = np.where(ring, cut, np.where(k, shade, ao))
+        nx, ny = np.where(k, ax, nx), np.where(k, ay, ny)
+        alb = np.where(k, stone, alb)
+        gold = np.where(k, gilt, gold & ~ring)
+        m = m | k | ring
+
+    def limb(x0, y0, x1, y1, r0, r1):
+        """A tapered round limb: its mask, its normals and how far along it."""
+        dx, dy = x1 - x0, y1 - y0
+        t = np.clip(((X - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy), 0, 1)
+        r = r0 + (r1 - r0) * t
+        ex, ey = (X - x0 - dx * t) / r, (y - y0 - dy * t) / r
+        return np.hypot(ex, ey) < 1, ex * 0.85, ey * 0.85, t
+
+    def ball(x0, y0, rx, ry):
+        ex, ey = (X - x0) / rx, (y - y0) / ry
+        return np.hypot(ex, ey) < 1, ex * 0.85, ey * 0.85
+
+    def slab(half, y0, y1, turn=0.8):
+        """A piece `half` wide on each side of his axis (a number or one a row), rounded across."""
+        return (np.abs(X) < half) & (y >= y0) & (y < y1), np.clip(X / half, -1, 1) * turn
+
+    ped = (np.abs(X) < 44) & (y >= 236) & (y < 276)
+    m |= ped
+    ny = np.where(ped & (y < 240), -0.9, ny)
+    ao = np.where(ped & (y >= 254) & (y < 257), 0.6, ao)
+    part(halo & niche, gilt=True, cut=0.5)
+    # The cloak, from the shoulders to the plinth, hanging in deep folds behind him.
+    k, q = slab(33 + (y - 80) * 0.07, 78, 233)
+    fold = np.sin(X * 0.62 + np.sin(y * 0.025))
+    part(k, q * 0.3 + 0.6 * fold, 0, 0.42 + 0.14 * fold, 0.8)
+    # The legs, a little apart, in plate: cuisse, knee, greave, the foot turned out on the plinth.
+    for s in (-1, 1):
+        k, ax, ay, _ = limb(s * 11, 150, s * 13, 186, 10, 8)
+        part(k, ax, ay)
+        k, ax, ay, t = limb(s * 13, 192, s * 14, 226, 8, 5.5)
+        part(k, np.where(np.abs(X - s * 13.5) < 1, 0, ax), ay)
+        k, ax, ay = ball(s * 13, 188, 8.5, 7)
+        part(k, ax, np.where(np.abs(y - 188) < 1, 0.8, ay), 1.05)
+        foot = (y >= 226) & (y < 236) & (s * X > 6) & (s * X < 18 + (y - 226) * 0.6)
+        part(foot, (X - s * 14) / 12, np.where(y < 230, -0.6, 0.1), np.where(y % 4 < 1, 0.6, 1.0))
+    # The surcoat's skirt, split before the thighs, in broad folds, a gilt hem.
+    k, q = slab(19 + (y - 126) * 0.13, 126, 178)
+    fold = np.sin(X * 0.5 + 0.6)
+    part(k, q * 0.5 + 0.4 * fold, 0, 0.78 + 0.18 * fold, 1.0)
+    gold |= k & (y >= 174) & (y < 176)
+    # The trunk: the breast broad under the pauldrons, the waist drawn in to the belt.
+    k, q = slab(np.interp(y, (76, 92, 122), (26, 25, 17.5)), 76, 124)
+    ridge = np.where(np.abs(X) < 2, np.sign(X) * 0.5, q)
+    part(k, ridge, np.interp(y, (76, 90, 122), (-0.35, 0, 0.35)), 1.0, 1.0)
+    k, q = slab(18.5, 121, 128)
+    part(k, q, 0, 0.8, 0.8)
+    part((np.abs(X) < 5) & (y >= 120) & (y < 129), 0, -0.2, gilt=True)
+    # The mail collar: rows of small rings between the helm and the shoulders.
+    k, q = slab(np.interp(y, (60, 68, 80), (11, 12, 20)), 60, 80)
+    part(k, q, -0.2, np.where((X.astype(int) + (y // 2).astype(int)) % 2 == 0, 0.8, 0.4), 0.9)
+    # The arms, down from the shoulders and in to the grip, over the trunk; a couter at each elbow.
+    for s in (-1, 1):
+        k, ax, ay, _ = limb(s * 31, 84, s * 36, 116, 8, 7)
+        part(k, ax, ay)
+        k, ax, ay, t = limb(s * 36, 119, s * 10, 132 + s * 6.5, 7, 5.5)
+        part(k, ax, ay, 1.0)
+        k, ax, ay = ball(s * 36.5, 117, 8.5, 7.5)
+        part(k, ax, ay, 1.05)
+        # The pauldron: square, wide of the arm, a lip and two lames under it.
+        for y0, y1, x1 in ((92, 98, 38), (86, 93, 40), (72, 88, 42)):
+            e = s * X
+            k = (e > 17 + (y0 > 80) * 4) & (e < x1 - 5 * np.clip((77 - y) / 5, 0, 1)) & (y >= y0) & (y < y1)
+            part(k, s * np.clip((e - 28) / 15, -0.4, 0.8), np.clip((y0 + 5 - y) / 5, 0, 1) * -0.8, 1.05, 1.0)
+            gold |= k & (y0 == 72) & (y >= 85) & (y < 87)
+    # The sword, point down on the plinth: blade with its fuller, guard, grip, pommel.
+    k = (np.abs(X) < 5 * np.clip((236 - y) / 12, 0, 1)) & (y >= 152) & (y < 236)
+    part(k, np.sign(X) * 0.6, 0, np.where(np.abs(X) < 1.1, 0.5, 1.0), 1.35, cut=0.12)
+    k = (np.abs(X) < 21) & (y >= 147) & (y < 152)
+    part(k | ((np.abs(np.abs(X) - 20) < 3) & (y >= 146) & (y < 154)), 0, np.where(y < 149, -0.7, 0.3), gilt=True, cut=0.12)
+    part((np.abs(X) < 3) & (y >= 118) & (y < 147), X / 3 * 0.8, 0, 0.7, 0.7)
+    k, ax, ay = ball(0, 114, 5.5, 5.5)
+    part(k, ax, ay, gilt=True, cut=0.12)
+    # The gauntlets, one over the other round the grip: four fingers each, folded across it from the
+    # back of the hand, which carries on its forearm; the thumbs are behind the grip.
+    for s, y0 in ((1, 132), (-1, 119)):
+        e, v = s * X, y - y0 - 6.5
+        cuff = (e > 9) & (e < 17) & (np.abs(v + (e - 9) * -s * 0.1) < 5 + (e - 9) * 0.35)  # the flared cuff
+        part(cuff, s * 0.2, v / 8, np.where(e > 15, 1.15, 0.85), 1.05)
+        finger = np.clip(((v + 6.5) // 3.25).astype(int), 0, 3)
+        reach = np.array([5.5, 7.5, 7.0, 5.0])[finger]  # how far each finger comes round the grip
+        k = (np.abs(v) < 6.5) & (e < 10 - (np.abs(v) > 5) * 1.5) & (e > -reach)
+        row = (v + 6.5) % 3.25
+        gap = (row < 1) & (finger > 0) & (e < 3)
+        round_ = np.clip(X / 9, -0.8, 0.8)
+        part(k, round_, v / 9, np.where(gap, 0.5, np.where(np.abs(e - 3.5) < 1, 1.25, 1.0)), 1.05, cut=0.15)
+    # The great helm: a barrel a head wide, its crown flat, the face plate keeled down the middle.
+    half = np.interp(y, (31, 35, 44, 58, 66), (10, 12.5, 13.5, 13, 10.5))
+    k, q = slab(half, 31, 67, 0.85)
+    keel = np.where(np.abs(X) < 6, np.sign(X) * 0.35, q)
+    part(k, keel, np.where(y < 34, -0.9, np.where(y > 58, 0.25, 0)), 1.1, 1.1, cut=0.12)
+    band = k & (y >= 39) & (y < 43)  # the brow band and its rivets
+    part(band, q, -0.35, np.where((np.abs(X).astype(int) % 5 == 2) & (y >= 40) & (y < 42), 0.45, 1.15), 1.15, cut=0.55)
+    slit = k & (np.abs(X) > 1.5) & (np.abs(X) < 11.5) & (y >= 46) & (y < 49)
+    ao = np.where(slit, 0.03, ao)
+    ny = np.where(k & (y >= 49) & (y < 50), -0.8, ny)  # the slit's lower lip takes the light
+    cross = k & ((np.abs(X) < 1.5) & (y >= 43) & (y < 64))
+    gold |= cross
+    for bx in (5, 8):  # the breaths, on both cheeks
+        for by in (53, 56, 59):
+            ao = np.where(k & (np.abs(np.abs(X) - bx) < 0.8) & (y == by), 0.1, ao)
+    return dict(nx=nx, ny=ny, ao=ao, alb=alb, m=m, niche=niche, gold=gold)
 
 
 def leaves(c):
@@ -573,4 +609,4 @@ def the_palace():
     yy, xx = grid(H, W)
     vig = 1 - 0.35 * (((xx - VX) / (W / 2)) ** 2 + ((yy - H * 0.5) / H) ** 2)
     c *= vig[..., None]
-    return Picture(quantise(np.clip(c, 0, 1), keep=SKIN_KEEP))
+    return Picture(quantise(np.clip(c, 0, 1), keep=SKIN_KEEP + DRESS))

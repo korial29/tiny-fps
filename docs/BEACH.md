@@ -607,7 +607,7 @@ no collision, no rule.
 Each camp shows the emblem of the faction that holds it, one banner and one statue
 ([whose](ARCHITECTURE.md#whose-emblems-the-bases-show)). Drawn only, in Landfall's chunk:
 `src/client/landfall/crest.ts` finds the places from the map, its numbers are in `landfall/data.ts`,
-and `crest.test.ts` checks them on Landfall and on 60 seeds. None on the tactics' open maps nor on
+and `crest*.test.ts` check them on Landfall and on 60 seeds. None on the tactics' open maps nor on
 the landing's.
 
 - **A camp on the sand** (the hand-made map, a seed's beach): it has no wall, so the banner, 2.2 m by

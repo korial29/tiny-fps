@@ -3,7 +3,7 @@ advisors redrawn like the intros; advisor_hd.py): the war band's old chief seen 
 behind the stone war table of his hall (the user, 2026-12-16: frontal and symmetrical, drawn anew
 after three rejected 3/4 versions). The composition of the 480 x 180 portrait, coordinates doubled.
 
-- The body is traced at full size from the game's hunter posed by the shots harness (`npm run
+- The body is traced at full size (all but the arms) from the game's hunter posed by the shots harness (`npm run
   shots -- --target hunter --scene wartable`, cut out in conquest-art/hunter_wartable): arms on the
   real skeleton, square to the camera (the user, 2026-12-16, after the freehand body read
   dislocated). Its materials are the Krigare intro's (krigare_hd.py): raspberry lacquer that
@@ -12,8 +12,9 @@ after three rejected 3/4 versions). The composition of the 480 x 180 portrait, c
   behind its slits dark and deep (the user, 2026-12-20: "supprimer les yeux rouges du hunter",
   replacing the glowing raspberry irises of the same day); his locks fall on both sides in strands ringed with bone.
 - One lacquered gauntlet is raised with its claw, three straight parallel blades from its knuckles
-  (krigare_hd.blades); the
-  other hand rests as a fist on the hide map pinned to the table (fists, not open hands).
+  (krigare_hd.blades); the other hand rests as a fist on the hide map pinned to the table (fists,
+  not open hands). Both arms are modelled, not traced (adv_krigare_arm.py; the user, 2026-12-23:
+  the right one too thin, the left one too thick, the hands badly drawn).
 - Two torches, one each side, light him from both flanks: warm rims down both his edges, his
   chest deep in shadow down the middle; the stone of the hall glows round each torch."""
 import math
@@ -21,10 +22,11 @@ import random
 
 import numpy as np
 
+from .adv_krigare_arm import arms, bare_body
 from .advisor_hd import H, W, blendm, dot, glow, lit_trace, noise, quantise_soft
 from .brief_kit import THEIRS
 from .dictator_hd import ramp
-from .krigare_hd import EYES, LACQUER_KEEP, MATERIALS, blades
+from .krigare_hd import MATERIALS
 from .realism import Picture, blur, edge, grid, hexf, selout
 
 EDGE = 284  # the table's far edge
@@ -173,17 +175,12 @@ def skull(c, sx, sy, beast):
 OWN = dict(MATERIALS, locks=(('#0a0808', '#3a2e24', '#94806a'), 1.9, 2.0), mask=(('#121218', '#6c6e7c', '#e8eaf4'), 1.25, 0.78))
 
 
-# The capture's white plates, outlined on it (its pixels at 330 high): the raised forearm's bracer,
-# the other forearm's over the table. The plate behind his left shoulder (BACK) is left in shade,
-# behind the painted pauldron.
-PLATES = (((26, 108), (64, 110), (54, 206), (0, 208), (2, 170)),
-          ((20, 50), (76, 50), (74, 112), (22, 112)),  # the raised fist: his lacquered gauntlet
-          ((276, 246), (336, 250), (338, 286), (282, 284)))
-
+# The plate behind his left shoulder on the capture (its pixels at 330 high), left in shade, behind the
+# painted pauldron.
 BACK = ((268, 92), (300, 98), (304, 172), (274, 168))
 
 
-def plates_of(shape, polys=PLATES):
+def plates_of(shape, polys):
     from PIL import Image, ImageDraw
     im = Image.new('L', (shape[1], shape[0]), 0)
     d = ImageDraw.Draw(im)
@@ -200,7 +197,6 @@ def chief_kinds(rgbf, luma, u, v):
     cx = (u - 0.6) * 341 / 330  # across from the head's middle, in heights
     kind = np.full(luma.shape, 'hide', dtype=object)
     kind[(b > r + 0.03) & (luma > 0.2)] = 'steel'  # the grey plates at his shoulders and belt
-    kind[plates_of(luma.shape)] = 'lacquer'
     kind[plates_of(luma.shape, (BACK,))] = 'cloth'
     kind[luma < 0.1] = 'cloth'
     head = (np.abs(cx) < 0.15) & (v < 0.4)
@@ -212,10 +208,10 @@ def chief_kinds(rgbf, luma, u, v):
 
 def chief(c, cover):
     """The hunter's capture as the chief, square on: lacquer, the steel mask, the netted hide, the
-    dark cloth; the table hides his belly but for the forearm laid on it. Both torches rim him."""
+    dark cloth; the table hides his belly. Both torches rim him."""
     body = lit_trace(c, cover, 'conquest-art/hunter_wartable', FX, FY, FH, chief_kinds, OWN, (480, 100), FIRE, FIRE,
                      rim=0.0, cool=0.0, front=0.92, falloff=400, smooth=0.3,
-                     clip=lambda X, Y: (Y < EDGE) | ((X > FX + 168) & (Y < 318)))
+                     clip=lambda X, Y: Y < EDGE)
     y, x = grid(H, W)
     # Down the middle, away from both torches: deep shadow; his flanks lit.
     mid = np.exp(-((x - 480) / 70) ** 2) * np.clip((y - 150) / 80, 0, 1)
@@ -274,13 +270,12 @@ def plate(c, m, light, base, rnd, seams=(), across=None, scratches=6):
                     c[qy + 1, qx] *= 0.6
 
 
-def pauldrons(c, body, locks):
+def pauldrons(c, locks):
     """His layered raspberry pauldrons, one a shoulder, square on: three lames each, the top one
     over the others, lit by the torch on its side, a steel trim along each lame's edge; his locks
-    fall in front of them, his raised arm passes in front of its own (the user, 2026-12-16)."""
+    fall in front of them, both arms come out from under them (the raised one passed in front of its
+    own until the arms were modelled, the user, 2026-12-23)."""
     y, x = grid(H, W)
-    arm = body & (x < 404) & (y > 150)  # the raised arm, drawn again over its pauldron
-    keep = c[arm].copy()
     every = np.zeros((H, W), bool)
     rnd = random.Random(41)
     for s in (-1, 1):
@@ -305,60 +300,7 @@ def pauldrons(c, body, locks):
                     dot(c, qx + 1, qy + 1, '#16161e')
             selout(c, lame, 0.3)
             every |= lame
-    c[arm] = keep
-    shade = every & ~arm & (np.roll(arm, -2, 1) | np.roll(arm, -3, 1))  # the arm's shadow on the plate beside it
-    c[shade] *= 0.45
     return every
-
-
-def on_canvas(poly_):
-    """A polygon of the capture (its pixels at FH high) as a mask on the canvas."""
-    from .realism import figure, place
-    _, _, m = figure('conquest-art/hunter_wartable', FH)
-    return place(plates_of(m.shape, (poly_,)), FX, FY, H, W)
-
-
-def arms(c, body):
-    """His forearms' armour drawn as plates over the capture's smooth bracers: the raised one in
-    three lapped segments down to the elbow, the gauntlet on the raised fist (a plated back of the
-    hand, a row of steel knuckle caps the blades leave from, the curled fingers over them); the
-    other bracer over the table in two. Returns the raised fist's knuckles' row (its top)."""
-    rnd = random.Random(43)
-    y, x = grid(H, W)
-    fore = body & on_canvas(PLATES[0])
-    fist = body & on_canvas(PLATES[1]) & ~fore
-    ys, xs = np.nonzero(fore)
-    y0, y1 = ys.min(), ys.max()
-    seams = [fore & (np.abs(y - (y0 + (y1 - y0) * f) - (x - 320) * 0.25) < 0.8) for f in (0.33, 0.66)]
-    left = np.array([np.nonzero(fore[r])[0].min() if fore[r].any() else W for r in range(H)])[:, None]
-    right = np.array([np.nonzero(fore[r])[0].max() if fore[r].any() else 0 for r in range(H)])[:, None]
-    u = np.clip((x - left) / np.maximum(right - left, 1), 0, 1)
-    plate(c, fore, (-1, -1), 0.36 - 0.1 * (y - y0) / max(1, y1 - y0), rnd, seams, across=0.12 * np.sin(u * math.pi) - 0.1 * u)
-    # The gauntlet: the back of the hand a plate, a steel cap on each knuckle along its top, the
-    # fingers curled over them in dark lacquer, a cuff seam at the wrist.
-    fy = np.nonzero(fist.any(1))[0]
-    top, bot = fy.min(), fy.max()
-    fx = np.nonzero(fist.any(0))[0]
-    l_, r_ = fx.min(), fx.max()
-    back = fist & (y > top + 15)
-    plate(c, back, (-1, -1), 0.4 - 0.12 * (y - top) / max(1, bot - top), rnd, [fist & (np.abs(y - bot + 8) < 0.8)], scratches=3)
-    fingers = fist & (y <= top + 15)
-    fu = (x - l_) / max(1, r_ - l_) * 4
-    f = fu - np.floor(fu)
-    fs = 0.2 + 0.2 * np.sin(np.clip(f, 0, 1) * math.pi) - 0.08 * ((y - top) > 7)
-    c[fingers] = ramp(fs, PLATE)[fingers]
-    c[fingers & (f < 0.12)] = hexf(PLATE[0])
-    for k in range(4):  # the knuckle caps
-        kx = l_ + (k + 0.5) * (r_ - l_) / 4
-        cap = fist & (np.hypot((x - kx) / 5.5, (y - top - 15) / 3.4) < 1)
-        c[cap] = ramp(0.7 - (y - top - 12) / 8 - (x - kx) / 14, ('#16161e', '#7c7e8c', '#e4e6f0'))[cap]
-    selout(c, fist | fore, 0.3)
-    # The bracer over the table, in two plates.
-    low = body & on_canvas(PLATES[2])
-    if low.any():
-        lx = np.nonzero(low.any(0))[0]
-        plate(c, low, (-1, -1), 0.34, rnd, [low & (np.abs(x - (lx.min() + lx.max()) / 2) < 0.8)], scratches=3)
-    return (l_ + r_) / 2, top + 13
 
 
 def chest(c):
@@ -453,41 +395,16 @@ def scratches(c):
             dot(c, sx, sy + 1, '#e4e6f0', 0.5)
 
 
-def held_fist(c, body, back):
-    """His left hand on the map, the capture's open claw closed into a fist: the four curled
-    fingers stacked on the hide, their knuckles lit by the torch on that side, the thumb over the
-    index; under the netted bracer."""
-    y, x = grid(H, W)
-    hand = body & (x > FX + 168) & (x < FX + 282) & (y > FY + 226) & (y < 334)
-    hand &= ~(((c[..., 0] > c[..., 1] * 1.8) & (x > FX + 250)) | (x > FX + 276))  # the bracer's raspberry lacquer stays
-    c[hand] = back[hand]
-    body &= ~hand
-    fx0, fy0, fw, fh = FX + 226, FY + 246, 52, 40  # the fist's box: knuckles to us, on the map
-    u = (x - fx0) / fw
-    v = (y - fy0) / fh
-    finger = np.floor(u * 4)
-    fu = u * 4 - finger
-    crown = 0.1 * (1 - np.sin(np.clip(fu, 0, 1) * math.pi) ** 0.5)  # each knuckle's round top
-    fist = (u >= 0) & (u <= 1) & (v >= crown) & (v <= 1) & ~(((u < 0.06) | (u > 0.94)) & (v > 0.85))
-    s = 0.22 + 0.35 * np.sin(np.clip(fu, 0, 1) * math.pi) ** 0.6 + 0.25 * np.exp(-((v - 0.3) / 0.16) ** 2) - 0.25 * v
-    s = s + 0.12 + 0.15 * (u < 0.3)  # the torch on our left
-    s = np.where((fu < 0.1) & (v > 0.28), 0.04, s)
-    s = np.where(np.abs(v - 0.62) < 0.03, s - 0.15, s)  # the fingers' middle joints
-    col = ramp(s, HIDE)
-    thumb = fist & (np.abs(v - 0.8) < 0.13) & (u < 0.62)
-    col[thumb] = ramp(s[thumb] + 0.15, HIDE)
-    c[fist] = col[fist]
-    # Claw-tipped: a dark nail at each finger's curl.
-    for k in range(4):
-        nx_ = fx0 + (k + 0.5) * fw / 4
-        dot(c, nx_, fy0 + fh * 0.7, '#1a120c')
-        dot(c, nx_, fy0 + fh * 0.7 + 1, '#ece2cc', 0.6)
-    sh = np.zeros((H, W))
-    sh[fist] = 1
-    sh = np.roll(blur(sh, 3), 5, 0)
-    c *= (1 - 0.5 * np.clip(sh, 0, 1) * ~fist)[..., None]
-    selout(c, fist, 0.3)
-    return body | fist
+# The picture's palette, as it was before the arms were redrawn (the user, 2026-12-23): kept, so the hall,
+# the mask, the locks and the map stay to the pixel.
+LOOK = (
+    '#050305 #050306 #060405 #080506 #0a0407 #0a0607 #0a0608 #0a0609 #0a070a #0b0709 #0c080a #0d080a #0d080b #0d090c '
+    '#0e080b #0e090a #0e090b #0e090f #0e0b10 #0f090b #0f090c #0f0a0c #10030a #100a0b #100a0c #110a0c #110b0d #120b0d '
+    '#130c0c #130c0e #140c0d #150d0f #160e10 #16121a #191012 #1b1111 #1b1214 #1e1312 #1f1414 #201617 #231614 #241817 '
+    '#261a19 #291a15 #2a040f #2a2a34 #2b1d19 #2f201a #33221a #332b2a #3b261b #3f2c1c #430c1b #452f1f #4a3c33 #4a4c58 '
+    '#4e4b4f #551722 #5a0a24 #61332b #674931 #6a0a28 #6c6e7c #776757 #7c5434 #9a9caa #9b704a #a3143d #a39179 #a8143e '
+    '#b8143c #b8400c #b8a888 #c41e50 #c8cad6 #ded6c0 #ece2cc #f08a1c #ff2f6e #ff4a64 #ff7fa2 #ffd060 #ffd0de #fff4f0 '
+).split()
 
 
 def advisor_krigare():
@@ -499,13 +416,11 @@ def advisor_krigare():
     hair = c[lk].copy()
     chest(c)
     c[lk] = hair  # his locks hang in front of the plate and the teeth
-    body |= pauldrons(c, body, lk)
-    knuckles = arms(c, body)
-    body = held_fist(c, body, back)
+    body, lk = bare_body(c, body, lk, back)
+    pads = pauldrons(c, lk)
+    body, limbs = arms(c, body | pads, pads, lk)
     eyes(c)
     scratches(c)
     selout(c, body, 0.3)
-    # The claw: three blades out of the knuckle caps, the gauntlet under them left to be seen.
-    blades(c, (knuckles[0], knuckles[1] - 8), (0.0, -1.0), length=100, gap=9)
-    return Picture(quantise_soft(np.clip(c, 0, 1), body & (np.abs(np.arange(W) - 480) < 60)[None, :] & (np.arange(H) < FY + 130)[:, None],
-                                 keep=EYES + LACQUER_KEEP + RASP[1:] + PLATE + BONE[2:] + ('#b8400c', '#f08a1c', '#ffd060', '#fff4f0', '#2a2a34', '#4a4c58', '#6c6e7c', '#9a9caa', '#c8cad6')))
+    face = body & (np.abs(np.arange(W) - 480) < 60)[None, :] & (np.arange(H) < FY + 130)[:, None]
+    return Picture(quantise_soft(np.clip(c, 0, 1), face | limbs, palette=LOOK))

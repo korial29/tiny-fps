@@ -29,8 +29,18 @@ export const smokes = (o: {
   down: boolean;
   /** The Dictator (dictator/): his beard, never a cigar. */
   dictator?: boolean;
+  /** A picture's runner without it (Runner.noCigar). */
+  noCigar?: boolean;
 }) =>
-  !!o.lod && !o.build && !o.helmets && !o.ninja && !o.xeno && !o.isHunter && !o.down && !o.dictator;
+  !!o.lod &&
+  !o.build &&
+  !o.helmets &&
+  !o.ninja &&
+  !o.xeno &&
+  !o.isHunter &&
+  !o.down &&
+  !o.dictator &&
+  !o.noCigar;
 const [LEAF, BAND, ASH] = [
   [0.24, 0.13, 0.06],
   [0.55, 0.12, 0.08],

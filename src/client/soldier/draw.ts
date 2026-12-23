@@ -228,7 +228,10 @@ export const soldier = (
     hurt: r.hurt / HURT,
     effort: Math.max(strain(p), r.clinch?.w ?? 0),
     focus: Math.max(r.aim, +!!p.charge),
-    bite: smokes({ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0, dictator }),
+    bite: smokes({
+      ...{ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0, dictator },
+      noCigar: r.noCigar,
+    }),
     shout: +(r.prog >= 0 || dashing(p) || !!r.mount),
     // On his throne he laughs, wider in each burst (dictator/laugh.ts).
     grin: dictator && throned(p.id) ? mirthOf(r.t) : +(r.grin > 0),

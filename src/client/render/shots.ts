@@ -34,28 +34,50 @@ export const HEAD: Shot = {
   ...{ eye: 1.6, away: 1.5, turn: -0.9, fov: 20, side: -0.12 },
   calm: true,
 };
-/** A picture's framing, and whether he grins in it. */
+/** A picture's framing. */
 export type Shot = typeof PORTRAIT & {
-  grin?: boolean;
   /**
    * At ease, the arms down: a picture of the head alone, which the class's combat-ready stance
    * (ready/, 2026-12-21) would take out of its frame. The others stand ready as in a match.
    */
   calm?: boolean;
+  /** The marine without his cigar: held in his teeth, it bared them in a smirk. */
+  noCigar?: boolean;
+  /** Framed for the Hunter already: HUNTER_FRAME is not laid over it. */
+  framed?: boolean;
   /** What he holds, over the empty hands of a picture (the character screen's weapon). */
   hold?: Partial<PlayerState>;
   /** Radians he is turned from his usual pose, towards his left: a weapon held ahead then shows across the picture. */
   spin?: number;
 };
-/** An ally's face on the radio screen: the head nearly from the front, grinning. */
+/**
+ * An ally's face on the radio screen: the head nearly from the front, a man's. His
+ * mouth closed, with no grin nor cigar: the smile looked dated (the user, 2026-12-23).
+ */
 export const FACE: Shot = {
   ...PORTRAIT,
-  eye: 1.64,
-  away: 1.4,
-  turn: -0.3,
-  fov: 14,
-  grin: true,
+  ...{ eye: 1.6, away: 1.4, turn: -0.3, fov: 14.5 },
   calm: true,
+  noCigar: true,
+};
+/**
+ * The classes whose head is not where a bare-faced man's is (the user, 2026-12-23: the xeno was cut
+ * by the frame, the Hunter's was not his own head). The xeno's skull runs long ahead of its
+ * shoulders: seen from further off its side, and wider. The Hunter's is from as far as his other
+ * pictures (HUNTER_FRAME), so his near pieces, already built, draw it.
+ */
+const FACES: Partial<Record<number, Partial<Shot>>> = {
+  [ROLE.ASTRONAUT]: { eye: 1.58, fov: 17 },
+  [ROLE.XENO]: { eye: 1.44, away: 3, fov: 13.5, turn: -0.7, side: -0.11 },
+  [ROLE.HUNTER]: { eye: 1.95, away: 4.6, fov: 7, turn: -0.3, framed: true },
+};
+/** How much lower a woman's head is, m. */
+const HER_DROP = 0.03;
+/** The radio screen's framing of a speaker of class `role` in `build`. */
+export const faceShot = (role: number, build = 0): Shot => {
+  const shot = { ...FACE, ...FACES[role] };
+  const her = build == 1 && role != ROLE.XENO && role != ROLE.HUNTER;
+  return her ? { ...shot, eye: shot.eye - HER_DROP } : shot;
 };
 
 /** Pixels drawn at most (1080p): every one is lit per light and shadow map, so a 4K screen at a pixel ratio of 2 would pay for 8 million. */

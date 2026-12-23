@@ -1843,9 +1843,12 @@ burst of squelch before and after and a hiss under it, `SQUELCH`; the user,
 heard only near it (`RANGE` 80 m); a xenomorph's roar goes the same ways
 (`Audio.play()`'s `radio`). A line over the radio opens the HUD's radio screen
 (`Hud.comm()`, a `<label>` under the own frags) for its length (`secondsOf()`
-for a roar) and `COMM_TAIL`: his face, grinning (`Renderer.portrait()` with
-`FACE`, drawn once per player and look and kept), his name and a level meter in
-his team's colour. The face comes scrambled, with bad reception (`hud/signal.ts`,
+for a roar) and `COMM_TAIL`: his face, unsmiling and framed per class
+(`Renderer.portrait()` with `faceShot()`; the user, 2026-12-23), his name and a
+level meter in his team's colour. The roster's faces are drawn at load
+(`radio.warm()`) and none once the match runs: whoever joins or changes class,
+look or team colour later shows his class's tile (`hud/cast/tile.ts`), and a
+player promoted mid-match keeps his load-time face. The face comes scrambled, with bad reception (`hud/signal.ts`,
 redrawn each frame while the screen is open): bands torn sideways, in the
 cipher's blocks or lost to static, the red off, grain and scanlines, as bad as
 the signal (`createSignal()`: it locks on from static, wavers, drops out now and

@@ -4,7 +4,6 @@ import { ROLE } from '../../shared/kit';
 import type { PlayerState } from '../../shared/types';
 import type { Effects } from '../play/effects';
 import type { Vec3 } from '../mesh';
-import { GRIN } from '../soldier/data/runner';
 import { HUNTER_GEAR } from '../soldier/data/hunter';
 import type { Look, Runner } from '../soldier/types';
 import type { Offscreen } from './targets';
@@ -49,7 +48,10 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
     if (look?.role === ROLE.HUNTER) {
       arms.warmHunterPicture(look);
     }
-    const shot = look?.role === ROLE.HUNTER ? { ...inputShot, ...HUNTER_FRAME } : inputShot;
+    const shot =
+      look?.role === ROLE.HUNTER && !inputShot.framed
+        ? { ...inputShot, ...HUNTER_FRAME }
+        : inputShot;
     // A runner of his own, with the player's id (his face and hair), standing still far above the map.
     const [crowd, worn, styled] = [S.runners, S.builds, S.looks];
     [S.runners, S.builds, S.looks] = [
@@ -93,12 +95,8 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
     const r = again ? kept.r : arms.createRunner(model, undefined, build, look ?? {}, !!shot.calm);
     posed.set(into, { key, r, model, at });
     if (!again) {
+      r.noCigar = shot.noCigar;
       r.menace = !!shot.calm && look?.role === ROLE.XENO;
-      if (shot.grin) {
-        // Eased in at once: a moment of the face's time, under its first blink's half second.
-        r.grin = GRIN;
-        r.dt = 0.35;
-      }
     }
     S.runners.set(p.id, r);
     const [a, d] = [face + shot.turn, shot.away];

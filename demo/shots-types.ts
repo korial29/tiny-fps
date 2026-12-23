@@ -30,7 +30,9 @@ export type Cam =
         bare?: boolean;
       };
     }
-  | { portrait: true };
+  | { portrait: true }
+  /** The speaker's face on the radio's screen (play/radio.ts), in this skin tone and haircut; `late`: come after the match's load. */
+  | { radio: true; late?: boolean; tone?: number; hair?: number };
 /**
  * A bomb in flight before the camera (Cam's `fly`), and PlayerState fields set `then[0]` seconds
  * after the reset (`then`). `see`: a vision on, the xeno's ('xeno') or the Hunter's mode (1, 2),

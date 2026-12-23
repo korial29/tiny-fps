@@ -26,6 +26,8 @@ export const pixelsOf = (face?: CanvasImageSource): Uint8ClampedArray => {
     if (!g) {
       return pixelsOf();
     }
+    // A class's tile (cast/tile.ts) is smaller than the screen: blown up in square blocks.
+    g.imageSmoothingEnabled = false;
     g.drawImage(face, 0, 0, COMM, COMM);
     px = g.getImageData(0, 0, COMM, COMM).data;
     read.set(face, px);

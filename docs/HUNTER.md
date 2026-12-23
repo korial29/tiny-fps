@@ -315,6 +315,8 @@ weapons at each spawn (blades 1, pistol 1, harpoon 3, disc 5, wrist laser 6, sho
   taunts said back, as the Predator does: slower and deeper, half ring-modulated at 48 Hz, its
   first 0.13 s stuttered twice (`MIMIC`, `src/client/sfx/mimic.ts`). A victim with no
   voice (a xenomorph, a Hunter) gets the next call instead.
+  The screen shows his own 3D model, helmet on (`faceShot()`, `src/client/render/shots.ts`),
+  not the HUD's 2D face sprite (the user, 2026-12-23).
 - **HUD.** His own glyphs over the counter, one for the weapon in hand (`dl.h0` to `dl.h3`):
   the blades in steel blue, the harpoon in bronze, the cannon in plasma red, the disc in silver.
 - **Blades out.** They slide out each time they are taken, not only the first: after the press

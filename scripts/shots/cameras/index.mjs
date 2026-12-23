@@ -41,6 +41,7 @@ import slashhit from './slashhit.mjs';
 import reload from './reload.mjs';
 import reloadRifle from './reload-rifle.mjs';
 import reloadHunter from './reload-hunter.mjs';
+import radio, { radioAstro } from './radio.mjs';
 import rifle from './rifle.mjs';
 import rocket from './rocket.mjs';
 import rts from './rts.mjs';
@@ -85,6 +86,9 @@ export const TARGETS = {
   marine,
   hunter,
   xeno,
+  // The radio's speakers, each class's face as its screen shows it (src/client/play/radio.ts).
+  radio,
+  'radio-astro': radioAstro,
   highline,
   // The tactics demo's buildings on Highline's control points (demo/rts/buildings/).
   rts,

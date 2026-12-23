@@ -55,6 +55,7 @@ import { canvas, rd, champion } from './scene';
 import { reset, dress } from './reset';
 import { step } from './step';
 import { MENU_SHOT, MENU_ARMS } from './menu';
+import { radioFace } from './radio';
 
 reset(cfg.set);
 setKin?.([
@@ -93,6 +94,9 @@ const shots = {
     } else if (cam.rank !== st.rank || cam.bare !== st.bare) {
       [st.rank, st.bare] = [cam.rank, cam.bare];
       dress();
+    }
+    if ('radio' in cam) {
+      return radioFace(cam);
     }
     if ('portrait' in cam) {
       // The character screen's picture (hud/lobby.ts), drawn as it draws it: its frame and weapon.

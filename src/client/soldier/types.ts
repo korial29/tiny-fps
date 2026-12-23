@@ -131,6 +131,8 @@ export interface Runner {
   watch?: Vec3;
   /** In the picture of a bare-headed Hunter (Look.bare), where it is seen from: he looks there, whoever is by. */
   viewer?: Vec3;
+  /** No cigar, the mouth closed: the radio's face (render/shots.ts Shot.noCigar). */
+  noCigar?: boolean;
   /** The id of the runner he looks at, kept while he can be followed. */
   watching?: number;
   gaze?: number[];

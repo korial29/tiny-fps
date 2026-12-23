@@ -79,6 +79,7 @@ add one under a new name. The `marine` cameras `fpturn` and `fpturnstill` play a
 script in first person, with and without the weapon sway; `fpturnbare` plays it without his own
 body, and `highline`'s `spineturn` plays it on the Spine's view. The cameras `tilel` and `tiler` frame a
 class's portrait from each side: the class tiles (`scripts/art/`) are traced from their captures.
+The targets `radio` and `radio-astro` show the radio screen's face of each class and body.
 
 ```
 npm run shots -- --target hunter --cams far,near,close --ref master      # sheet.png, master | branch

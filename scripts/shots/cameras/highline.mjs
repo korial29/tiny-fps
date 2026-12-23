@@ -9,10 +9,30 @@ const blue = free(mirror(red.eye), mirror(red.at));
 const spine = free([10, 27.7, 205], [10, 27, 135]);
 const midtown = free([55, 20.7, 206], [48, 19.5, 150]);
 
+// Who holds each base (client/highline/crest.ts, 2026-12-23): the banner on the Spire's slab (x 28 to
+// 31, z 211.4), close and from 20 m on Midtown's forecourt; the statue on its building behind the
+// base (32, 25, 295.3), close and from the flag (32, 26, 224); and the whole base from the air. Other
+// emblems: --sweep 'CREST_ROLES=[[4],[0]];[[0],[1]];[[1],[4]]' (ROLE indexes, red's then blue's).
+const crests = {
+  banner: free([33.5, 22, 203.5], [29.5, 22.6, 211.4], 50),
+  banner_far: free([38, 20.7, 193], [31, 22.5, 211.4], 60),
+  statue: free([24, 32, 262], [32, 33.5, 294.6], 50),
+  statue_flag: free([32, 27.7, 224], [32, 29, 294.6], 75),
+  base: free([62, 36, 172], [30, 24, 226], 70),
+};
+const crestsBlue = Object.fromEntries(
+  Object.entries(crests).map(([k, { eye, at, fov }]) => [
+    `${k}_blue`,
+    free(mirror(eye), mirror(at), fov),
+  ]),
+);
+
 export default {
   kind: 'map',
   page: { map: 'highline' },
   cams: {
+    ...crests,
+    ...crestsBlue,
     // The demo's map card (720x405, --pixel): red's flag pad from behind and above, the city haze beyond.
     card: free([32, 30, 236], [32, 25.5, 205], 70),
     // The whole map from a high point over the west edge, looking along the plaza.

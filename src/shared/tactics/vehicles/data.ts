@@ -35,8 +35,8 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
 
 /**
  * The last chance (chance.ts; the user, 2026-12-22): a side gets one free plane a match once the
- * enemy holds the majority of the points (all of them until 2026-12-23) and this share at most of the fighters it deployed is left, up or on
- * their way; it is on its pad COMES_IN seconds later.
+ * enemy holds the majority of the points (all of them until 2026-12-23) and this share at most of
+ * the fighters it deployed is left, up or on their way; it is on its pad COMES_IN seconds later.
  */
 export const [LEFT, COMES_IN] = [0.5, 5];
 
@@ -110,7 +110,10 @@ export const PLANE_FOG = 55;
  * between these, the reach in metres and the error (radians, side to side). Far below the trigger
  * held down, 7 salvos a second.
  * A plane's three times as often and a salvo longer (every 40, burst 3) wiped a Scouts squad in 16
- * fights of 16, once unhurt, and still turned round only 2 lost matches of 23 (2026-12-22).
+ * fights of 16, once unhurt, and still turned round only 2 lost matches of 23 (2026-12-22). With
+ * the majority's trigger the side given this one won 5 matches of 36, 7 without it; every 60, burst
+ * 3, spread 0.02, PLATING 8 and COMES_IN 2 won 6 of 24, 2 without, but a Scouts squad in 32 fell
+ * to it unhurt (2026-12-23).
  */
 export const GUNS: readonly {
   every: number;

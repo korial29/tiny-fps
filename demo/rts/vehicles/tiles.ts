@@ -1,15 +1,18 @@
-// The vehicles in the sidebar (the user, 2026-12-22): a tile for each of ours,
-// that selects it, and one that loads a jeep from the bank as a squad's card does (sidebar.ts). The plane has a tile only once it has
-// come, and no price: it is never for sale.
+// The vehicles on the consoles (the user, 2026-12-22, fitted to the squads' look 2026-12-23): a
+// portrait for each of ours in the squads' strip, that selects it, and the jeep's build card under
+// the squads' (sidebar.ts). The plane has a portrait only once it has come, and no card: it is
+// never for sale.
 import { VEHICLE } from '../../../src/shared/constants/core';
+import { DROP_DELAY } from '../../../src/shared/tactics/data';
 import type { Training } from '../../../src/shared/tactics/loading';
 import { JEEP, MAX_VEHICLES, PLANE } from '../../../src/shared/tactics/vehicles/data';
 import type { VehicleState } from '../../../src/shared/tactics/vehicles/types';
 import { tip } from '../tip';
-import { iconOf } from './icons';
+import { carFace } from './icons';
+import type { CarArt } from './pictures';
 
 export interface Ride {
-  /** The key of its orders, its tile's too. */
+  /** The key of its orders, its portrait's too. */
   slot: number;
   kind: number;
   state: VehicleState;
@@ -25,6 +28,8 @@ export interface Motor {
   rides: readonly Ride[];
   /** What a jeep costs now, Infinity with two on the field or on their way. */
   price: number;
+  /** Its price new, shown when no more can be had. */
+  cost: number;
   /** The jeep being loaded. */
   loading?: Training;
 }
@@ -32,52 +37,86 @@ export interface Motor {
 const nameOf = (r: { kind: number; slot: number }) =>
   r.kind === PLANE ? 'Plane' : `Jeep ${r.slot + 1}`;
 
-const hpBar = (hp: number): string =>
-  `<i class="bar hp"><i style="width:${Math.round((100 * Math.max(0, hp)) / VEHICLE.HP)}%"></i></i>`;
+const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
-/** A tile: the icon, its hp while in the field, its countdown while it comes. */
-const rideHtml = (r: Ride): string => {
-  const about =
-    r.state === 'up'
-      ? `${r.hp} of ${VEHICLE.HP} hp. ${r.doing.charAt(0).toUpperCase() + r.doing.slice(1)}. Shift+click: add to the selection.`
-      : r.state === 'due'
-        ? `On its way: there in ${Math.ceil(r.left)} s.`
-        : r.kind === PLANE
-          ? 'Shot down. It comes once a match.'
-          : 'Destroyed. Buy it again.';
+/** What a vehicle's portrait says on hover. */
+const aboutOf = (r: Ride): string =>
+  r.state === 'up'
+    ? `${r.hp} of ${VEHICLE.HP} hp. ${capital(r.doing)}. Click: select and go there. Shift+click: add to the selection.`
+    : r.state === 'due'
+      ? `On its way: there in ${Math.ceil(r.left)} s. Click: go where it comes.`
+      : r.kind === PLANE
+        ? 'Shot down. It comes once a match.'
+        : 'Destroyed. Load it again.';
+
+/**
+ * A vehicle's portrait in the squads' strip (strip.ts): its hp as pips while in the field, its
+ * arrival's countdown, dim once destroyed. `first` stands a little apart from the squads.
+ */
+export const rideFace = (r: Ride, art: CarArt, first: boolean): string => {
+  const up = r.state === 'up' ? Math.ceil(r.hp) : 0;
+  const pips = Array.from(
+    { length: VEHICLE.HP },
+    (_, i) => `<u class="${i < up ? 'up' : ''}"></u>`,
+  );
+  const left = r.state === 'due' ? Math.ceil(r.left) : undefined;
   return (
-    `<div data-vehicle="${r.slot}" class="ride ${r.state}${r.selected ? ' sel' : ''}" data-tip="${tip(nameOf(r), '', about)}">` +
-    `${iconOf(r.kind)}${hpBar(r.state === 'up' ? r.hp : 0)}` +
-    `<span>${r.state === 'due' ? `${Math.ceil(r.left)} s` : r.state === 'lost' ? 'lost' : nameOf(r)}</span></div>`
+    `<div class="ride${first ? ' first' : ''}"><div data-vehicle="${r.slot}" class="face${r.selected ? ' sel' : ''}${r.state === 'up' ? '' : ' down'}" data-tip="${tip(nameOf(r), '', aboutOf(r))}">` +
+    carFace(r.kind, art) +
+    (left === undefined
+      ? ''
+      : `<i class="clock" style="--load:${Math.max(0, 1 - r.left / DROP_DELAY).toFixed(2)}"></i><span class="drop">${left}</span>`) +
+    `<span class="pips">${pips.join('')}</span></div>` +
+    `<small>${r.state === 'lost' ? 'Lost' : nameOf(r)}</small></div>`
   );
 };
 
-/** The buy tile: the jeep's price now, dim with the reason on hover while it cannot be bought. */
-const buyHtml = (price: number, bank: number): string => {
-  const can = price <= bank;
-  const why =
-    price === Infinity
-      ? `${MAX_VEHICLES} jeeps at most.`
-      : can
-        ? 'Driver and gunner included. It arrives at your motor pool.'
-        : `${Math.ceil(price - bank)} points short.`;
+/** What the jeep's card is called in its state, as a squad's (sidebar.ts). */
+const stateOf = (m: Motor, bank: number) =>
+  m.loading
+    ? m.loading.paused
+      ? 'load held'
+      : 'load'
+    : m.price === Infinity
+      ? 'full'
+      : m.price <= bank
+        ? 'can'
+        : '';
+
+const ABOUT = {
+  load: 'Loading. Click: hold. Right click: cancel, points back.',
+  'load held': 'On hold. Click: go on. Right click: cancel, points back.',
+  full: `${MAX_VEHICLES} jeeps at most.`,
+  can: 'Click: load one. It arrives at your motor pool.',
+  '': 'Not enough points yet.',
+} as const;
+
+/** The jeep's build card, a squad's card's twin. Its dial (--load) is set by the sidebar. */
+const cardHtml = (m: Motor, bank: number, art: CarArt): string => {
+  const state = stateOf(m, bank);
+  // Full, or else what it costs now: the price always reads.
+  const price = m.price === Infinity ? m.cost : m.price;
+  const about = `Driver and gunner included, ${price} points. ${ABOUT[state]}`;
   return (
-    `<div data-garage="${JEEP}" class="ride buy${can ? ' can' : ' off'}" data-tip="${tip('Buy a jeep', '', why)}">` +
-    `${iconOf(JEEP)}<strong>${price === Infinity ? '—' : price}</strong><span>+ Jeep</span></div>`
+    `<div data-garage="${JEEP}" class="card${state && ` ${state}`}" data-tip="${tip('Jeep', '', about)}">` +
+    `<div class="pic">${carFace(JEEP, art)}${m.loading ? '<i class="clock"></i>' : ''}` +
+    `${m.loading?.paused ? '<span class="hold">On hold</span>' : ''}</div>` +
+    `<small>Jeep</small><strong>${price}</strong><i class="bar"><i></i></i></div>`
   );
 };
 
-/** The buy tile while a jeep loads: the dial's share, --load, is set by the sidebar. */
-const loadHtml = ({ paused }: Training): string => {
-  const about = `${paused ? 'On hold. Click: go on.' : 'Loading. Click: hold.'} Right click: cancel, points back.`;
+/** How far the jeep's card's dial and bar are. */
+export const motorShare = (m: Motor, bank: number): number =>
+  Math.min(1, m.loading ? m.loading.share : m.price === Infinity ? 0 : bank / m.price);
+
+/** The sidebar's vehicles part, the jeep's card: nothing on a map without motor pools. */
+export const motorHtml = (m: Motor | undefined, bank: number, art: CarArt): string => {
+  if (!m) {
+    return '';
+  }
+  const held = m.rides.filter(r => r.kind === JEEP && r.state !== 'lost').length;
   return (
-    `<div data-garage="${JEEP}" class="ride buy load${paused ? ' held' : ''}" data-tip="${tip('Buy a jeep', '', about)}">` +
-    `${iconOf(JEEP)}<i class="clock"></i><span>${paused ? 'On hold' : 'Loading'}</span></div>`
+    `<h2>Vehicles<span>${held + (m.loading ? 1 : 0)} / ${MAX_VEHICLES} jeeps</span></h2>` +
+    `<div class="cards motor">${cardHtml(m, bank, art)}</div>`
   );
 };
-
-/** The sidebar's vehicles part, nothing on a map without motor pools. */
-export const motorHtml = (m: Motor | undefined, bank: number): string =>
-  m
-    ? `<h2>Vehicles</h2><div class="motor">${m.rides.map(rideHtml).join('')}${m.loading ? loadHtml(m.loading) : buyHtml(m.price, bank)}</div>`
-    : '';

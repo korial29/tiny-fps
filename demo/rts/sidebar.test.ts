@@ -10,6 +10,7 @@ import { RADAR_H, RADAR_W, fitOf, fromRadar, toRadar } from './radar';
 import { cardHtml, createSidebar, slotsHtml } from './sidebar';
 import { jeepPrice } from './vehicles/garage';
 import { motorHtml } from './vehicles/tiles';
+import type { Motor } from './vehicles/tiles';
 import type { TacticsVehicle } from '../../src/shared/protocol/vehicles';
 import { SHOP } from '../../src/shared/tactics/force';
 import { VEHICLE_KINDS } from '../../src/shared/tactics/vehicles/data';
@@ -136,9 +137,9 @@ describe('a click on the sidebar', () => {
     const bar = document.querySelector<HTMLElement>('#rts-bar')!;
     const draw = createSidebar({ root, build, strip, bar }, () => undefined);
     // The command bar shows with a squad selected only.
-    draw({ ...shown(90), motor: { rides: [], price: 50 } });
+    draw({ ...shown(90), motor: { rides: [], price: 50, cost: 50 } });
     expect(bar.hidden).toBe(true);
-    draw({ ...shown(90), motor: { rides: [], price: 50 }, selected: [held] });
+    draw({ ...shown(90), motor: { rides: [], price: 50, cost: 50 }, selected: [held] });
     expect(bar.hidden).toBe(false);
     rects({
       '#rts-side': [800, 0, 200, 700],
@@ -236,37 +237,49 @@ describe('the sidebar’s vehicles', () => {
     selected: false,
   } as const;
 
-  it('tells each one’s state, and the jeep’s price with why it cannot be bought', () => {
-    const html = motorHtml({ rides: [ride], price: 50 }, 20);
-    expect(html).toContain('data-vehicle="0"');
-    expect(html).toContain('width:80%');
-    expect(html).toContain('ride buy off');
-    expect(html).toContain('30 points short.');
-    expect(motorHtml({ rides: [{ ...ride, state: 'due', left: 4.2 }], price: 50 }, 90)).toContain(
-      '<span>5 s</span>',
-    );
-    expect(motorHtml({ rides: [], price: Infinity }, 90)).toContain('2 jeeps at most.');
+  const none = () => undefined;
+  const side = (m: Partial<Motor>, bank = 90) =>
+    motorHtml({ rides: [], price: 50, cost: 50, ...m }, bank, none);
+  const strip = (rides: Motor['rides']) =>
+    stripHtml({ ...shown(90), squads: [], motor: { rides, price: 50, cost: 50 } }, none, none);
+
+  it('tells each one’s state in the strip: hp, countdown, destroyed', () => {
+    const up = strip([ride]);
+    expect(up).toContain('data-vehicle="0"');
+    expect(up.match(/class="up"/g)).toHaveLength(8);
+    expect(strip([{ ...ride, state: 'due', left: 4.2 }])).toContain('<span class="drop">5</span>');
+    expect(strip([{ ...ride, state: 'lost' }])).toContain('<small>Lost</small>');
+    expect(side({ rides: [ride] })).not.toContain('data-vehicle');
   });
 
-  it('has a tile for the plane only once it has come, and never sells one', () => {
-    expect(motorHtml({ rides: [ride], price: 50 }, 90)).not.toContain('Plane');
-    const html = motorHtml({ rides: [{ ...ride, slot: 2, kind: 1 }], price: 50 }, 90);
-    expect(html).toContain('Plane');
+  it('prices the jeep’s card, and says why it cannot be bought', () => {
+    expect(side({}, 20)).toContain('class="card"');
+    expect(side({}, 20)).toContain('Not enough points yet.');
+    expect(side({})).toContain('class="card can"');
+    const full = side({ price: Infinity });
+    expect(full).toContain('2 jeeps at most.');
+    expect(full).toContain('<strong>50</strong>');
+  });
+
+  it('has a portrait for the plane only once it has come, and never sells one', () => {
+    expect(strip([ride])).not.toContain('Plane');
+    expect(strip([{ ...ride, slot: 2, kind: 1 }])).toContain('<small>Plane</small>');
+    const html = side({ rides: [{ ...ride, slot: 2, kind: 1 }] });
     expect(html.match(/data-garage=/g)).toHaveLength(1);
     expect(html).toContain('data-garage="0"');
   });
 
-  it('shows the jeep being loaded, held or not, in place of its price', () => {
-    const load = (paused: boolean) =>
-      motorHtml({ rides: [], price: 50, loading: { kind: 0, share: 0.5, paused } }, 90);
-    expect(load(false)).toContain('data-garage="0" class="ride buy load"');
+  it('shows the jeep being loaded, held or not, as a squad’s card', () => {
+    const load = (paused: boolean) => side({ loading: { kind: 0, share: 0.5, paused } });
+    expect(load(false)).toContain('data-garage="0" class="card load"');
     expect(load(false)).toContain('clock');
-    expect(load(true)).toContain('ride buy load held');
+    expect(load(true)).toContain('card load held');
     expect(load(true)).toContain('On hold');
+    expect(load(true)).toContain('<strong>50</strong>');
   });
 
   it('is absent without motor pools', () => {
-    expect(motorHtml(undefined, 90)).toBe('');
+    expect(motorHtml(undefined, 90, () => undefined)).toBe('');
   });
 
   it('prices a jeep as the fleet does: again at its share, none with two', () => {

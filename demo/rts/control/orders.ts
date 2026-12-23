@@ -22,6 +22,7 @@ import type { Hit } from '../hits';
 import type { Side } from '../link/types';
 import { RADAR_H, RADAR_W, fitOf, fromRadar } from '../radar';
 import { SIDEBAR_W } from '../skin';
+import { spotOf } from '../vehicles/spot';
 import { ATTACK, MOVE, SELECT } from '../voice-lines';
 import type { OrderKind } from '../voice-lines';
 
@@ -136,6 +137,16 @@ export const createCommander = (o: {
       centreOf(sq, tactics.alive) ??
       tactics.drops().find(d => d.team === sq.team && d.n === sq.n)?.at;
     if (at) {
+      lookAt(at[0], at[2]);
+      pan(cam, (SIDEBAR_W / 2) * metresPx(cam), 0, box);
+    }
+  };
+
+  /** The camera over our vehicle in `slot`: its driver, or where it comes. */
+  const focusRide = (slot: number) => {
+    const v = tactics.vehicles().find(v => v.team === tactics.team() && v.slot === slot);
+    if (v && v.state !== 'lost') {
+      const at = spotOf(v, tactics.alive);
       lookAt(at[0], at[2]);
       pan(cam, (SIDEBAR_W / 2) * metresPx(cam), 0, box);
     }
@@ -265,6 +276,9 @@ export const createCommander = (o: {
       }
     } else if (hit.kind === 'vehicle') {
       pickRide(hit.n, shift);
+      if (!shift) {
+        focusRide(hit.n);
+      }
     } else if (hit.kind === 'cmd') {
       command(COMMANDS[hit.cmd].order);
     }

@@ -14,3 +14,9 @@ const PLANE_ICON = svg(
 );
 
 export const iconOf = (kind: number): string => (kind === PLANE ? PLANE_ICON : JEEP_ICON);
+
+/** Its picture (pictures.ts), the plain icon until it is in. */
+export const carFace = (kind: number, art: (kind: number) => string | undefined): string => {
+  const src = art(kind);
+  return src ? `<img class="car" src="${src}" alt="">` : iconOf(kind);
+};

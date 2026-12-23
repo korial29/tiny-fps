@@ -1441,9 +1441,11 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
     with `cancel`, as `recruit`), `ready` with `vehicles`, and a section at the
     end of the frame while there is any vehicle to tell of, while the side loads
     a jeep, or once a last chance has come.
-  - The page (`demo/rts/`): the requisition picks the jeeps, the sidebar has a
-    tile for each of ours and one that loads a jeep (`vehicles/tiles.ts`; the
-    plane's tile only once it has come), and the controls select and order them
+  - The page (`demo/rts/`): the requisition picks the jeeps, ours stand in
+    the squads' strip after them and the jeep loads from a card under theirs
+    (`vehicles/tiles.ts`; the plane's portrait only once it has come), with
+    pictures drawn at run time from the game's own models (`vehicles/pictures.ts`,
+    `raster.ts`), and the controls select and order them
     with the squads, each its own order (`control/`: `aim.ts` the cursor's hit,
     `orders.ts` the selection; G then a right click sends the plane on patrol).
     `vehicles/marks.ts` and `vehicles/radar.ts` draw them. A vehicle's place is

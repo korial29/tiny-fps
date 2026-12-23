@@ -1,9 +1,22 @@
-// The vehicles' tiles, in the consoles' look (skin.ts).
+// The vehicles' own touches to the consoles' and the requisition's looks (skin.ts,
+// requisition-skin.ts): their parts are the squads' own classes.
 export const RIDE_SKIN = `
-#rts-req .add svg {
-  grid-row: span 2;
+/* Its own backdrop, as the classes' tiles have theirs. */
+.rts-page img.car,
+#rts-req img.car {
+  background: radial-gradient(circle at 50% 40%, #7b879c, #262c38 75%);
+}
+#rts-req .add svg,
+#rts-req .slot svg {
   width: 72px;
   height: 72px;
+}
+#rts-req .add svg {
+  grid-row: span 2;
+}
+#rts-req .slot svg {
+  width: 52px;
+  height: 52px;
 }
 #rts-req .step [data-car] {
   background: #8fd16a;
@@ -11,102 +24,47 @@ export const RIDE_SKIN = `
 #rts-req .step [data-park] {
   background: #ff7a5c;
 }
-#rts-side .motor {
-  display: flex;
-  gap: 5px;
+/* The jeep's card is as wide as a squad's, a third of the row. */
+#rts-side .cards.motor > div {
+  flex: 0 0 calc((100% - 12px) / 3);
 }
-.rts-page .ride {
-  position: relative;
-  box-sizing: border-box;
-  width: 67px;
-  height: 62px;
-  padding: 3px 4px;
-  text-align: center;
-  color: #e8e4da;
-  background: linear-gradient(#3a3f4c, #262a33);
-  box-shadow: ${'inset 1px 1px 0 #7c8292, inset -1px -1px 0 #15171d'};
-}
-.rts-page .ride svg {
+#rts-side .card .pic > svg,
+.rts-page .face > svg {
   display: block;
-  width: 34px;
-  height: 34px;
-  margin: 0 auto;
-}
-.rts-page .ride span {
-  display: block;
-  font: 11px/13px monospace;
-  white-space: nowrap;
-}
-.rts-page .ride .bar {
-  display: block;
-  height: 4px;
-  margin: 1px 0;
-  background: #07080b;
-}
-.rts-page .ride .bar.hp i,
-#rts-side .ride .bar.hp i {
-  display: block;
+  width: 100%;
   height: 100%;
-  background: linear-gradient(#b4ec92, #5da33a);
 }
-.rts-page .ride.sel {
-  outline: 2px solid #fff;
+#rts-squads .ride.first {
+  margin-left: 4px;
+  padding-left: 11px;
+  border-left: 1px solid #15171d;
+  box-shadow: inset 1px 0 0 #596072;
 }
-.rts-page .ride.due {
-  color: #f2c94c;
-}
-.rts-page .ride.lost {
-  color: #c2665c;
-  opacity: 0.65;
-}
-.rts-page .ride.buy strong {
-  position: absolute;
-  top: 2px;
-  right: 3px;
-  font-size: 13px;
-  text-shadow: 0 1px 0 #000, 0 0 4px #000;
-}
-.rts-page .ride.buy svg {
-  margin-top: 6px;
-  width: 36px;
-  height: 36px;
-}
-.rts-page .ride.buy.can {
-  background: linear-gradient(#5d5127, #332d1a);
-  box-shadow: 0 0 0 1px #f2c94c;
-}
-.rts-page .ride.buy.can strong {
-  color: #f2c94c;
-}
-.rts-page .ride.buy.off {
-  color: #8b8d96;
-}
-/* Loading: the cards' dial (../skin.ts) over the tile, its word above it. */
-.rts-page .ride.load {
-  background: linear-gradient(#2f4a5c, #1a2833);
-  box-shadow: 0 0 0 1px #7cc4ec;
-  transition: --load 0.26s linear;
-}
-.rts-page .ride.load span {
-  position: relative;
-}
-.rts-page .ride.held {
-  color: #f2c94c;
-}
-.rts-page .ride.held .clock {
-  filter: saturate(0);
-}
-.rts-page .ride.hover {
-  filter: brightness(1.3);
-}
-/* A fourth part in the sidebar: in a low window the radar and the cards give way sooner. */
-@media (max-height: 819px) {
-  #rts-side.motored #rts-radar {
-    width: 205px;
-    height: 217px;
+/* The vehicles' row in a low window: the screen closes up, so that it shows whole. */
+@media (max-height: 719px) {
+  #rts-req .box:has(.row.motor) {
+    padding: 8px 20px;
   }
-  #rts-side.motored h2 {
-    margin: 7px 0 4px;
+  #rts-req .box:has(.row.motor) h1 {
+    margin: 0;
+  }
+  #rts-req .box:has(.row.motor) h2 {
+    margin: 6px 0 4px;
+  }
+  #rts-req .box:has(.row.motor) .add {
+    padding: 5px 9px;
+  }
+  #rts-req .box:has(.row.motor) .step,
+  #rts-req .box:has(.row.motor) .step span {
+    height: 26px;
+    line-height: 26px;
+  }
+  #rts-req .box:has(.row.motor) .slot {
+    height: 56px;
+    padding: 2px 6px;
+  }
+  #rts-req .box:has(.row.motor) :is(.foot, .keys) {
+    margin-top: 5px;
   }
 }
 `;

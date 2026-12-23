@@ -24,6 +24,7 @@ import {
 } from '../../src/shared/tactics/vehicles/shop';
 import { createPortraits } from './portraits';
 import { REQ_STYLE } from './requisition-skin';
+import type { CarArt } from './vehicles/pictures';
 import { carsHtml } from './vehicles/requisition';
 
 /** The last change made to the force: a squad of `kind`, or a vehicle (`car`), in (`by` 1) or out (-1). */
@@ -74,6 +75,7 @@ export const screenHtml = (
   last?: Change,
   art: Art = () => undefined,
   cars: readonly number[] = [],
+  carArt?: CarArt,
 ): string => {
   const rest = squadsShop(shop, cars);
   const img = (k: number) => `<img src="${art(shop.kinds[k].role) ?? ''}" alt="">`;
@@ -113,7 +115,7 @@ export const screenHtml = (
     `<div class="box"><h1>PREPARE YOUR FORCE</h1>` +
     `<h2>Available troops</h2><div class="row">${cards}</div>` +
     `<h2>Your force<span>${force.length} / ${MAX_SQUADS} squads · ${fighters} fighters</span></h2><div class="row">${slots}</div>` +
-    carsHtml(force, cars, shop) +
+    carsHtml(force, cars, shop, carArt, last?.by === 1 && !!last.car) +
     `<h2>Points<span>${costOfForce(force, shop.kinds) + costOfVehicles(cars, shop)} spent · ${left} left of ${shop.budget}</span></h2><div class="budget">${budget}</div>` +
     `<div class="foot"><div class="said">${saidOf(shop, last)}${adviceOf(force, rest)}</div>` +
     `<button class="go" data-go ${validWith(force, cars, shop) ? '' : 'disabled'}>Deploy</button></div>` +
@@ -127,6 +129,8 @@ export const createRequisition = (o: {
   /** The screen is shown or hidden: lets the pointer lock go and come back (mount.ts). */
   shown?: (open: boolean) => void;
   host?: HTMLElement;
+  /** The vehicles' pictures (vehicles/pictures.ts). */
+  cars?: { of: CarArt; ready: Promise<void> };
   /** The budget and the kinds picked from: the demo's (SHOP) by default. */
   shop?: Shop;
   /** Aborted, every listener goes (mount.ts destroy()). */
@@ -148,9 +152,10 @@ export const createRequisition = (o: {
   let open = false;
   let last: Change | undefined;
   const draw = () => {
-    el.innerHTML = screenHtml(force, shop, last, art, cars);
+    el.innerHTML = screenHtml(force, shop, last, art, cars, o.cars?.of);
   };
   const art = createPortraits(() => open && draw());
+  void o.cars?.ready.then(() => open && draw());
   /** The force `to`, a squad of `kind` in or out: drawn with its change, nothing when it is the same. */
   const change = (to: Force, kind: number, by: Change['by']) => {
     if (to.length !== force.length) {
@@ -242,10 +247,10 @@ export const createRequisition = (o: {
   );
   const partOf = (e: Event) =>
     (e.target as Element).closest<HTMLElement>(
-      '[data-add], [data-drop], [data-slot], [data-car], [data-park], [data-go]',
+      '[data-add], [data-drop], [data-slot], [data-car], [data-park], [data-unpark], [data-go]',
     )?.dataset;
   el.addEventListener('click', e => {
-    const { add: kind, drop, slot, car, park, go: deploy } = partOf(e) ?? {};
+    const { add: kind, drop, slot, car, park, unpark, go: deploy } = partOf(e) ?? {};
     if (kind !== undefined) {
       add(Number(kind));
     } else if (drop !== undefined) {
@@ -256,6 +261,8 @@ export const createRequisition = (o: {
       addCar(Number(car));
     } else if (park !== undefined) {
       removeCar(Number(park));
+    } else if (unpark !== undefined) {
+      removeCar(cars[Number(unpark)]);
     } else if (deploy !== undefined) {
       go();
     }

@@ -13,7 +13,8 @@ import type { Squad } from '../../src/shared/tactics/squads';
 import { barHtml } from './commands';
 import { face, stripHtml } from './strip';
 import { tip } from './tip';
-import { motorHtml } from './vehicles/tiles';
+import type { CarArt } from './vehicles/pictures';
+import { motorHtml, motorShare } from './vehicles/tiles';
 import type { Motor } from './vehicles/tiles';
 
 export interface Sidebar {
@@ -103,6 +104,7 @@ export const cardHtml = (s: Sidebar, n: number, art: (role: number) => string | 
 export const createSidebar = (
   el: { root: HTMLElement; build: HTMLElement; strip: HTMLElement; bar: HTMLElement },
   art: (role: number) => string | undefined,
+  cars: CarArt = () => undefined,
 ) => {
   const drawn = new Map<HTMLElement, string>();
   const put = (part: HTMLElement, html: string) => {
@@ -123,7 +125,7 @@ export const createSidebar = (
   const motor = part(el.build);
   return (s: Sidebar | undefined): void => {
     el.root.hidden = !s;
-    el.strip.hidden = !s?.squads.length;
+    el.strip.hidden = !s?.squads.length && !s?.motor?.rides.length;
     const rides = s?.motor?.rides.filter(r => r.selected) ?? [];
     // A menu of its own, there while squads or vehicles are selected.
     el.bar.hidden = !s?.selected.length && !rides.length;
@@ -142,11 +144,11 @@ export const createSidebar = (
       const shown = card.firstElementChild as HTMLElement;
       shown.style.setProperty('--load', Math.min(1, share).toFixed(3));
     });
-    put(motor, motorHtml(s.motor, s.bank));
+    put(motor, motorHtml(s.motor, s.bank, cars));
     // Set apart, as a card's: the dial glides.
-    motor.style.setProperty('--load', (s.motor?.loading?.share ?? 0).toFixed(3));
-    el.root.classList.toggle('motored', !!s.motor);
-    put(el.strip, stripHtml(s, art));
+    const jeep = motor.querySelector<HTMLElement>('.card');
+    jeep?.style.setProperty('--load', motorShare(s.motor!, s.bank).toFixed(3));
+    put(el.strip, stripHtml(s, art, cars));
     if (!el.bar.hidden) {
       put(el.bar, barHtml(s.selected, rides, s.patrolling));
     }

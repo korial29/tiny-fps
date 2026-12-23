@@ -4,6 +4,8 @@
 import { DROP_DELAY } from '../../src/shared/tactics/data';
 import type { Sidebar } from './sidebar';
 import { tip } from './tip';
+import type { CarArt } from './vehicles/pictures';
+import { rideFace } from './vehicles/tiles';
 
 type Art = (role: number) => string | undefined;
 
@@ -25,8 +27,8 @@ const portrait = (q: Sidebar['squads'][number], k: number, art: Art): string => 
   );
 };
 
-/** Our squads' portraits, each over its name and its reinforcement's price. */
-export const stripHtml = (s: Sidebar, art: Art): string =>
+/** Our squads' portraits, each over its name and its reinforcement's price, our vehicles' after. */
+export const stripHtml = (s: Sidebar, art: Art, cars: CarArt = () => undefined): string =>
   s.squads
     .map((q, k) => {
       const what = q.up ? 'Reinforce' : 'Buy back';
@@ -36,4 +38,4 @@ export const stripHtml = (s: Sidebar, art: Art): string =>
           : `<small>${q.name}</small>`;
       return `<div>${portrait(q, k, art)}${call}</div>`;
     })
-    .join('');
+    .join('') + (s.motor?.rides ?? []).map((r, k) => rideFace(r, cars, !k)).join('');

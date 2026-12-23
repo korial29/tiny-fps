@@ -10,7 +10,7 @@ export type Hit =
   | { kind: 'radar'; u: number; v: number }
   /** A kind of squad to buy, a squad's reinforcement, a squad's line: their number. */
   | { kind: 'recruit' | 'buy' | 'squad'; n: number }
-  /** A vehicle's tile, its slot; the jeep for sale, its kind. */
+  /** A vehicle's portrait, its slot; the jeep for sale, its kind. */
   | { kind: 'vehicle' | 'garage'; n: number }
   /** An order of the command bar (commands.ts COMMANDS). */
   | { kind: 'cmd'; cmd: string }

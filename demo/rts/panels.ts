@@ -16,6 +16,8 @@ import type { Page } from './page';
 import { createPortraits } from './portraits';
 import { createSidebar } from './sidebar';
 import { jeepPrice } from './vehicles/garage';
+import type { CarArt } from './vehicles/pictures';
+import { JEEP } from '../../src/shared/tactics/vehicles/data';
 
 export const createPanels = (o: {
   page: Page;
@@ -26,6 +28,8 @@ export const createPanels = (o: {
   /** Whether the tactics view is on, and whether the requisition screen is open. */
   on: () => boolean;
   requisition: () => boolean;
+  /** The vehicles' pictures (vehicles/pictures.ts). */
+  cars?: CarArt;
   /** What the end screen says follows it (board.ts endScreen()). */
   next?: string;
 }) => {
@@ -34,17 +38,19 @@ export const createPanels = (o: {
   const sidebar = createSidebar(
     { ...o.page.side, strip: o.page.strip, bar: o.page.bar },
     createPortraits(),
+    o.cars,
   );
   /** When the end screen came up (performance.now()), for its countdown. */
   let endSince = 0;
   const what = { move: 'move', attack: 'attack', hold: 'hold', follow: 'follow' } as const;
-  /** Our vehicles' tiles, and the jeep's price now. */
+  /** Our vehicles' portraits, and the jeep's price now. */
   const motor = (team: number) => {
     const chosen = new Set(o.control.vehicles().map(v => v.slot));
     const all = tactics.vehicles();
     return {
       loading: tactics.loading(),
       price: jeepPrice(all, team, o.shop, holds(tactics.points(), team, 'generator')),
+      cost: forSale![JEEP].cost,
       rides: all
         .filter(v => v.team === team)
         .map(v => ({

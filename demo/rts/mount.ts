@@ -13,6 +13,7 @@ import { installProbe, probe, realLock, removeProbe } from '../perf-probe';
 import { boxOf, startOf } from './camera';
 import type { Rts } from './camera';
 import { createControl } from './control/control';
+import { createCarPictures } from './vehicles/pictures';
 import { valid } from '../../src/shared/tactics/force';
 import type { Force } from '../../src/shared/tactics/force';
 import { tacticalHud } from './hud';
@@ -145,7 +146,10 @@ export const mountTactics = (
    * first. The pointer lock is let go while it is open and taken back on Deploy (a key or a click,
    * a user gesture), as control.ts takes it (the browser's own, perf-probe.ts realLock).
    */
+  /** Our vehicles' pictures, on a map that sells some. */
+  const cars = link.shop.vehicles ? createCarPictures(link.def, () => tactics.team()) : undefined;
   const req = createRequisition({
+    ...(cars ? { cars } : {}),
     host: page.root,
     shop: link.shop,
     signal,
@@ -209,6 +213,7 @@ export const mountTactics = (
     side: tactics,
     shop: link.shop,
     control,
+    ...(cars ? { cars: cars.of } : {}),
     on: () => view,
     // Nothing of the match before our seat is taken (a server's roster seats us before the game draws).
     requisition: () => req.isOpen() || !seated,

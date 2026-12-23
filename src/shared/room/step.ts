@@ -48,7 +48,7 @@ export const stepping = {
           this.crash(r, j),
         );
         this.ctf.moved(p.state);
-        if (p.state.down) {
+        if (p.state.down && p.state.mode !== MODE.RIDE) {
           // Capture the flag's: under the kill floor before the rover's own centre (sink()).
           this.plunge(p);
         }

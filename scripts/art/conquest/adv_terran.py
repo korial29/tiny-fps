@@ -8,7 +8,8 @@ planet that turns over it. The composition of the 480 x 180 portrait, coordinate
   capture (conquest-art/marine_advisor) gives the figure at full size: his head, shoulders, chest
   and left upper arm. The pinned arm once planted a fist beside the globe (the user, 2026-12-16);
   the traced fist read as a striped slab ("ugly", the user, 2026-12-21: "more human and natural"),
-  then both arms went on the table, the hands joined (the user, 2026-12-21). The model has
+  then both arms went on the table, the hands joined (the user, 2026-12-21), built as solids in the
+  table's view since 2026-12-23. The model has
   mittens, so his right arm from under the shoulder plate, both forearms and the hands are
   modelled and lit in adv_terran_arm.py over the trace; the pin is left as it was.
 - The key light is the hologram, cold, low on our left: it lights the side of his face and his
@@ -21,6 +22,7 @@ import math
 import random
 
 import numpy as np
+from PIL import Image
 
 from .advisor_hd import H, W, blendm, dot, eye, glow, lit_trace, noise, quantise_soft
 from .adv_terran_arm import arm
@@ -46,6 +48,19 @@ OWN = dict(MATERIALS, skin=(('#2e1616', '#b07a5e', '#f6d6bc'), 1.5, 0.97))
 # His skin's steps, kept exact through the palette's cut, so the face's light runs smooth.
 SKIN_STEPS = ('#3a1e1c', '#4e2a24', '#64382c', '#7a4636', '#8e5644', '#a26a52', '#b87e64', '#cc9478', '#e0ac90',
               '#f0c4a8')
+# The finished picture's colours, taken as they are, so a retouch of the arms leaves every other pixel
+# (the user, 2026-12-23).
+LOOK = (
+    '#020204', '#030307', '#03030a', '#030409', '#03030b', '#02030c', '#03040b', '#03050b', '#03040c', '#04030c', '#03050d',
+    '#04060c', '#04060f', '#06060e', '#06080d', '#06080e', '#060810', '#060911', '#050913', '#070a12', '#070a15', '#080b13',
+    '#080b16', '#080c16', '#090c18', '#0a0d19', '#0e0e15', '#0a0e1c', '#090d1f', '#0b0f1d', '#0b101c', '#0b0f1e', '#0b1020',
+    '#0c1221', '#0d1323', '#0f1422', '#0e1424', '#2a0e10', '#0f1628', '#0f1728', '#0e152b', '#10172a', '#11192b', '#251819',
+    '#0c1338', '#111a30', '#121b30', '#131c31', '#10193d', '#141e34', '#162237', '#0c164e', '#3a1e1c', '#1c263a', '#0d1956',
+    '#392722', '#142159', '#362f35', '#4e2a24', '#15267f', '#1e2f6f', '#64382c', '#6e3432', '#46464e', '#684637', '#253d84',
+    '#7a4636', '#424b6b', '#2b4b93', '#8e5644', '#a26a52', '#4069ba', '#7c717e', '#7c7c84', '#c46c62', '#b87e64', '#3a8cff',
+    '#7b8cc1', '#cc9478', '#e0ac90', '#b4b4ba', '#7cc8ff', '#f0c4a8', '#a8b8ff', '#f0c0b0', '#abd5e7', '#d4f0ff', '#fff8f0')
+# The gloves' own steps, two of them new, all neutral: no brown, no blue specks in the black leather.
+LEATHER_LOOK = ('#030307', '#0e0e15', '#1f1b20', '#362f35', '#46464e', '#5c565e', '#7c717e')
 
 
 def bridge(rnd):
@@ -340,7 +355,7 @@ def advisor_terran():
     form_light(c, body)
     plates(c, body)
     face(c, body)
-    body, gloves = arm(c, body, back, TOP)
+    body, gloves = arm(c, body, back)
     selout(c, body, 0.3)
     y, x = grid(H, W)
     d = np.hypot(x - GLOBE[0], y - GLOBE[1])
@@ -351,4 +366,7 @@ def advisor_terran():
     # The gloves dithered as softly as his face: their leather keeps to its own colours, not the
     # skin's (the user, 2026-12-21).
     head |= gloves
-    return Picture(quantise_soft(np.clip(c, 0, 1), head, keep=(CATCH, '#f0c0b0') + SKIN_STEPS + LIPS + GREY[1:4] + ('#a8b8ff',) + tuple(HOLO[2:])))
+    c = np.clip(c, 0, 1)
+    im = quantise_soft(c, head, palette=LOOK)
+    im.paste(quantise_soft(c, gloves, palette=LEATHER_LOOK), mask=Image.fromarray(gloves))
+    return Picture(im)

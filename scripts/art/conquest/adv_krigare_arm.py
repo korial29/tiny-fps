@@ -22,8 +22,8 @@ import random
 
 import numpy as np
 
-from .adv_krigare_solid import (DEPTH, EDGE_Y, EYE, GLOVE, HIDE, PLATE, RISE, S, SKIN, STEEL, Bracer, Fist, Frame, bone,
-                                clear, drawn, march, normal, shrink, unit)
+from .adv_krigare_solid import (DEPTH, EDGE_Y, EYE, GLOVE, HIDE, PLATE, SKIN, STEEL, Bracer, Fist, Frame, bone, clear,
+                                drawn, march, normal, rays, shrink, unit)
 from .advisor_hd import H, W, noise
 from .adv_hyoko_hand import melt
 from .brief_kit import THEIRS
@@ -119,10 +119,7 @@ def net(arm, Q):
 
 def shade(arm):
     """The arm seen from the table's view: its colours, its coverage and what it is made of."""
-    x0, y0, x1, y1 = arm.box
-    gy, gx = grid((y1 - y0) * S, (x1 - x0) * S)
-    x, y = x0 + (gx + 0.5) / S - 0.5, y0 + (gy + 0.5) / S - 0.5
-    P = np.stack([x, DEPTH * (y - EDGE_Y), -RISE * (y - EDGE_Y)], -1).reshape(-1, 3) + EYE * 190
+    P, shape = rays(arm.box)
     parts = arm.parts()
 
     def scene(p):
@@ -194,7 +191,6 @@ def shade(arm):
     col += (0.5 * fire)[:, None] * FIRE * np.where(np.isin(mats, (PLATE, GLOVE, STEEL)), 0.1, 0.5)[:, None]
     img = np.zeros((len(P), 3))
     img[hit] = col
-    shape = x.shape
     a = shrink(hit.reshape(shape).astype(float))
     img = shrink(img.reshape(shape + (3,))) / np.maximum(a, 1e-3)
     lacquer = np.zeros(len(P))

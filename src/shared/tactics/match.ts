@@ -2,7 +2,6 @@
 // one: the conquest's next lot): the room and its bots, the tactics layer run after each of its
 // ticks, the player's side, and the match's end told once. No DOM (match.test.ts); mount.ts puts
 // the view, the controls and the game round it.
-import { opener } from '../gen/registry';
 import { TEAM_COLOR } from '../constants/core';
 import { MAPS, mapKey, mapOf } from '../maps';
 import type { Perk } from '../perks/data';
@@ -19,6 +18,7 @@ import type { Result, TacticsResult } from './result';
 import type { ServerText } from '../protocol/text';
 import { createTactics } from './tactics';
 import { tacticsHook } from './hook';
+import { openMap } from './open';
 import { tacticsView } from './view';
 import { warmFlights } from './dropship/seraph';
 import { BODIES } from './vehicles/data';
@@ -61,7 +61,7 @@ export interface TacticsOptions {
   /**
    * The seed of an open map (gen/open/, the user, 2026-12-22: large spaces to walk, no parkour),
    * played in place of the map's own where its key has a setting; the generators' chunk must then
-   * be in (gen/load.ts), else the map's own is played. The game takes it by the link's definition.
+   * be in (gen/load.ts), else tacticsDef() throws. The game takes it by the link's definition.
    */
   open?: number;
   /** The enemy commander's draws (force.ts enemyForce()): random when unset. */
@@ -96,7 +96,9 @@ export interface TacticsOptions {
  * with its buildings where they stand: the room's and every page's, the host's or a remote one's.
  */
 export const tacticsDef = (map: string, mapSeed?: number, own?: WorldDef, open?: number) => {
-  const wide = open === undefined ? undefined : opener()?.(map, open);
+  // An open map asked is played or the match is not: never the hand-made one in its place, which
+  // was drawn without a word when the generators gave none (the user, 2026-12-23).
+  const wide = own || open === undefined ? undefined : openMap(map, open);
   const drawn = own ?? wide ?? (mapSeed === undefined ? MAPS[map] : mapOf(map, 'ctf', mapSeed));
   // Highline's control points are buildings on this page alone (buildings/, lot 2, 2026-12-20): a
   // definition of their own, handed to the room and to the game, so the host and the prediction
@@ -132,6 +134,9 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
       map,
       mode: 'ctf',
       bots: bodies,
+      // The host's pick of the next map (his pause menu) would load another world under the squads.
+      lockMap: true,
+      ...(o.open === undefined ? {} : { tactics: { map, open: o.open, seed } }),
       maxPlayers: bodies,
       botSkill: 4,
       scoreLimit: WIN_HOLD,

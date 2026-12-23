@@ -126,6 +126,7 @@ export const serve = (opts: ServeOptions): (() => Promise<void>) => {
       },
     };
     room.connect(conn);
+    tactics?.greet(conn);
 
     ws.on('message', (data, isBinary) => {
       const buf = data as Buffer;

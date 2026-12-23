@@ -2,43 +2,27 @@
 // commander against commander. The game plays through the socket as in any server room; this link
 // sits between them, keeps the frames meant for the tactics page (MSG_TACTICS, the match's end) and
 // reads the roster for our seat, the room's wait and the runners' teams. Our side is made of them
-// (side.ts); our orders go as the host tab's do (tactics/hook.ts reads them for our seat).
+// (side.ts); our orders go as the host tab's do (tactics/hook.ts reads them for our seat). The room
+// was met first (meet.ts): the map is the one it told, and our join says that we drew the same.
 import { END_SCREEN } from '../../../src/shared/constants/core';
 import { build } from '../../../src/shared/world';
-import { mapKey } from '../../../src/shared/maps';
 import { MSG_TACTICS } from '../../../src/shared/protocol/constants';
 import { decodeTactics } from '../../../src/shared/protocol/tactics';
 import type { TacticsText } from '../../../src/shared/protocol/tactics';
 import { parseText } from '../../../src/shared/protocol/text';
-import type { ServerText } from '../../../src/shared/protocol/text';
+import type { ClientText, ServerText } from '../../../src/shared/protocol/text';
 import { SHOP } from '../../../src/shared/tactics/force';
-import { tacticsDef } from '../../../src/shared/tactics/match';
+import { OTHER_WORLD } from '../../../src/shared/tactics/open';
 import { createEnd, endOf } from '../../../src/shared/tactics/result';
 import { stocked } from '../../../src/shared/tactics/vehicles/shop';
 import type { SocketLike } from '../../../src/shared/types';
+import type { Met } from './meet';
 import { remoteSide } from './side';
 import type { TacticsLink } from './types';
 
-export interface RemoteOptions {
-  /** The room's address (rooms.ts createUrl() or joinUrl()). */
-  url: string;
-  /** The room's map, as the server's list or the creator's choice tells it. */
-  map: string;
-  /** The seed of its generated variant, when it plays one. */
-  mapSeed?: number;
-  /** Opens the socket: a WebSocket by default (a stand-in in the tests). */
-  connect?: (url: string) => SocketLike;
-}
-
-const webSocket = (url: string): SocketLike => {
-  const ws = new WebSocket(url);
-  ws.binaryType = 'arraybuffer';
-  return ws as unknown as SocketLike;
-};
-
-export const socketLink = (o: RemoteOptions): TacticsLink => {
-  const map = mapKey(o.map);
-  const { def, buildings, site } = tacticsDef(map, o.mapSeed);
+/** The link to the room met (meet.ts): the page plays the map they agreed on. */
+export const socketLink = ({ ws, map, open: seed, print, played }: Met): TacticsLink => {
+  const { def, buildings, site } = played;
   const world = build(def);
   // The jeeps are for sale on a map with motor pools, as the server's room sells them.
   const shop = stocked(SHOP, def);
@@ -59,7 +43,10 @@ export const socketLink = (o: RemoteOptions): TacticsLink => {
   });
   const end = createEnd();
   let endTimer: ReturnType<typeof setTimeout> | undefined;
-  let ws: SocketLike | undefined;
+  /** The room went before the game listened (open()). */
+  let shut = false;
+  ws.onmessage = null;
+  ws.onclose = () => (shut = true);
 
   /** What the room says to us: the tactics page's own, then everything on to the game. */
   const hear = (data: string | ArrayBuffer) => {
@@ -88,6 +75,11 @@ export const socketLink = (o: RemoteOptions): TacticsLink => {
         for (const p of m.players) {
           teams.set(p.id, p.team);
         }
+        if (m.tactics?.open !== undefined && m.tactics.open !== seed) {
+          // The room plays another map than the one it told: we play no further on ours.
+          full = OTHER_WORLD;
+          return;
+        }
         seat = m.tactics?.seat;
         held = !!m.tactics?.held;
         wait =
@@ -99,19 +91,24 @@ export const socketLink = (o: RemoteOptions): TacticsLink => {
     socket.onmessage?.({ data });
   };
 
+  /** Our game's join with the print of the map we drew: the room takes no page that drew another. */
+  const signed = (data: string | ArrayBuffer) => {
+    const m = typeof data === 'string' ? parseText<ClientText>(data) : null;
+    return m?.t === 'join' ? JSON.stringify({ ...m, world: print } satisfies ClientText) : data;
+  };
+
   const socket: SocketLike = {
     binaryType: 'arraybuffer',
     onopen: null,
     onclose: null,
     onmessage: null,
-    send: data => ws?.send(data),
-    close: () => ws?.close(),
+    send: data => ws.send(signed(data)),
+    close: () => ws.close(),
   };
 
   return {
     map,
     def,
-    ...(o.mapSeed === undefined ? {} : { mapSeed: o.mapSeed }),
     world,
     buildings,
     site,
@@ -123,10 +120,10 @@ export const socketLink = (o: RemoteOptions): TacticsLink => {
     me: () => (you === undefined ? undefined : r.body(you)),
     look: r.look,
     open() {
-      ws = (o.connect ?? webSocket)(o.url);
-      ws.onopen = () => socket.onopen?.();
       ws.onclose = () => socket.onclose?.();
       ws.onmessage = e => hear(e.data);
+      // The game's join goes once it set its handlers, as the host's (host.ts).
+      setTimeout(() => (shut ? socket.onclose : socket.onopen)?.());
     },
     seated: () => seat !== undefined,
     seat: () => {},
@@ -139,10 +136,8 @@ export const socketLink = (o: RemoteOptions): TacticsLink => {
     onEnd: cb => end.on(cb),
     destroy() {
       clearTimeout(endTimer);
-      if (ws) {
-        ws.onmessage = ws.onclose = ws.onopen = null;
-        ws.close();
-      }
+      ws.onmessage = ws.onclose = ws.onopen = null;
+      ws.close();
     },
     debug: {
       /** Our seat, the room's hold and our team's last frame, for the checks. */

@@ -123,16 +123,20 @@ describe('queryRules', () => {
     expect(q('botSkill=').botSkill).toBeUndefined();
   });
 
-  it('sets a tactics match from its map, variant and seed (multiplayer lot 6)', () => {
-    expect(q('mode=tactics&map=landfall&mapSeed=12&seed=7').tactics).toEqual({
+  it('sets a tactics match from its map, open map and seed', () => {
+    expect(q('mode=tactics&map=landfall&open=12&seed=7').tactics).toEqual({
       map: 'landfall',
-      mapSeed: 12,
+      open: 12,
       seed: 7,
     });
     expect(q('mode=tactics&map=landfall').mode).toBe('tactics');
     const plain = q('mode=tactics&seed=x').tactics!;
     expect(plain.map).toBe('highline');
-    expect(plain.mapSeed).toBeUndefined();
+    expect(plain.open).toBeUndefined();
+    // A seed that is none is dropped: the room draws its own (tactics.ts).
+    for (const open of ['x', '-1', '1.5', '4294967296', '1e99', '', 'NaN']) {
+      expect(q(`mode=tactics&open=${open}`).tactics!.open, open).toBeUndefined();
+    }
     expect(Number.isInteger(plain.seed)).toBe(true);
     expect(q('mode=ctf&seed=7').tactics).toBeUndefined();
   });

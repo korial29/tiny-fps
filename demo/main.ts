@@ -91,12 +91,9 @@ let tactics: (() => void) | undefined;
 
 /** The hints and the summary under Play follow the choices, kept for the next visit. */
 const sync = () => {
-  // Tactics are offered on Seraphfall in the solo Battle alone, on its open map (the user,
-  // 2026-12-22): in Multiplayer its card goes (offersMap()), Highline's is taken.
-  const solo = kind != 'multi';
   const tactical = fields.game.value == 'tactics';
   if (tactical) {
-    fields.map.value = tacticsMap(fields.map.value, solo);
+    fields.map.value = tacticsMap(fields.map.value);
   }
   remember();
   const multi = kind == 'multi';
@@ -185,7 +182,7 @@ const start = (options: { url: string; room?: RoomRow } | { local: true }, text:
     status.textContent = 'url' in options ? text : 'Tactics';
     tactics = playTactics(
       $('game'),
-      tacticsMap(map, !('url' in options)),
+      tacticsMap(map),
       leave,
       'url' in options ? { url: options.url, name: fields.name.value.trim() } : { skill: botSkill },
     );
@@ -327,7 +324,7 @@ const step = (n: number, way: Kind) => {
   showMode(fields.game.value);
   for (const card of document.querySelectorAll<HTMLElement>('.map')) {
     const map = card.querySelector('input')!.value;
-    card.hidden = !offersMap(fields.game.value, map, kind != 'multi');
+    card.hidden = !offersMap(fields.game.value, map);
     // A map card's words are the world's own: the game's title screen tells the same.
     const def = cardDef(fields.game.value, map);
     [def.tag, def.name, def.lore].forEach(

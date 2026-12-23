@@ -3,8 +3,8 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
-import { generator } from '../shared/gen/registry';
 import { MAPS } from '../shared/maps';
+import { printOf } from '../shared/tactics/open';
 import { decodeSnapshot } from '../shared/protocol/decode';
 import type { ServerText } from '../shared/protocol/text';
 import { DEFAULT_FORCE } from '../shared/tactics/data';
@@ -42,7 +42,13 @@ describe('a tactics room on the server (multiplayer lot 6)', () => {
     ws.on('message', (data, isBinary) =>
       isBinary ? binaries.push(data as ArrayBuffer) : texts.push(JSON.parse(String(data))),
     );
-    ws.on('open', () => ws.send(JSON.stringify({ t: 'join', name })));
+    // The page's way in (demo/rts/link/meet.ts): it joins with the print of the map it was told.
+    ws.on('message', (data, isBinary) => {
+      const m = isBinary ? undefined : (JSON.parse(String(data)) as ServerText);
+      if (m?.t === 'world') {
+        ws.send(JSON.stringify({ t: 'join', name, world: m.print }));
+      }
+    });
     ws.on('error', () => {});
     const roster = () => {
       const r = texts.filter(m => m.t === 'roster').pop();
@@ -155,7 +161,7 @@ describe('the list of a server’s games', () => {
       for (const name of ['Ann', 'Bob']) {
         const conn: Conn = { send: () => {} };
         r.match.room.connect(conn);
-        r.receive(conn, JSON.stringify({ t: 'join', name }));
+        r.receive(conn, JSON.stringify({ t: 'join', name, world: printOf(r.match.def) }));
       }
       expect(roomList(new Map([['war', entry]]))).toMatchObject([
         { id: 'war', title: 'War', mode: 'tactics', players: 2, max: COMMANDERS },
@@ -168,23 +174,31 @@ describe('the list of a server’s games', () => {
 });
 
 describe('tacticsRoom', () => {
-  it.each(Object.keys(MAPS))('builds %s, and its variant from mapSeed', map => {
-    for (const mapSeed of [undefined, 4]) {
-      const r = tacticsRoom({ map, seed: 1, ...(mapSeed === undefined ? {} : { mapSeed }) });
+  it.each(Object.keys(MAPS))('builds an open %s, of the seed asked or one of its own', map => {
+    for (const open of [undefined, 4]) {
+      const r = tacticsRoom({ map, seed: 1, ...(open === undefined ? {} : { open }) });
       try {
         expect(r.match.map).toBe(map);
-        if (mapSeed !== undefined) {
-          // The variant drawn, not the hand-made map the generators' absence would give.
-          expect(generator()).toBeDefined();
-          expect(r.match.room.rules.seed).toBe(mapSeed);
-        }
+        expect(r.match.def.open).toBeDefined();
+        const drawn = r.match.room.rules.tactics!.open;
+        expect(drawn).toEqual(open ?? expect.any(Number));
         const texts: ServerText[] = [];
         const conn: Conn = { send: d => typeof d === 'string' && texts.push(JSON.parse(d)) };
         r.match.room.connect(conn);
-        r.receive(conn, JSON.stringify({ t: 'join', name: 'Ann' }));
-        const roster = texts.filter(x => x.t === 'roster').pop();
-        expect(roster).toMatchObject({ map, tactics: { seat: 0 } });
-        expect(roster?.t === 'roster' ? roster.seed : null).toBe(mapSeed);
+        r.greet(conn);
+        const world = printOf(r.match.def);
+        expect(texts).toEqual([{ t: 'world', map, open: drawn, print: world }]);
+        r.receive(conn, JSON.stringify({ t: 'join', name: 'Ann', world }));
+        expect(texts.filter(x => x.t === 'roster').pop()).toMatchObject({
+          map,
+          tactics: { seat: 0, open: drawn },
+        });
+        // The host's pick of a next map is ignored: it would change the world under the squads.
+        r.receive(
+          conn,
+          JSON.stringify({ t: 'map', map: map === 'landfall' ? 'highline' : 'landfall' }),
+        );
+        expect(r.match.room.next).toBeUndefined();
         r.leave(conn);
       } finally {
         r.stop();

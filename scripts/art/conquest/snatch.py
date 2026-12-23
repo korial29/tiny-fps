@@ -18,13 +18,14 @@ from .solid import Lamp, SS, down, shade, unit, view
 W, H = 960, 360
 GOLD = np.array([1.0, 0.80, 0.46])
 WHITE = np.array([1.0, 0.95, 0.82])
-FISTS = ((439, 77), (521, 77))  # under dictator_hd.king's fists on the armrests, at (480, 12)
-GEM = (480, 65)  # the sun on his breast, under his beard
+FISTS = ((431, 82), (529, 82))  # just past dictator_hd.king's fists on the armrests, at (480, 12)
+GEM = (480, 66)  # the sun on his breast, under his beard
 SKY = ((0.10, 0.10, 0.19), (0.11, 0.075, 0.06))  # the stands' cool dark above, the lit sand below
 
 
-def shaft(c, source, foot, w1, k=1.0, cover=None):
-    """A beam from `source` to `foot`, w1 wide there; `cover` keeps it off what stands before it."""
+def shaft(c, source, foot, w1, k=1.0, cover=None, bare=0.0):
+    """A beam from `source` to `foot`, w1 wide there; `cover` keeps it off what stands before it.
+    `bare`: the share of its length without the white core, where it passes over him."""
     y, x = grid(H, W)
     (sx, sy), (fx, fy) = source, foot
     L = np.hypot(fx - sx, fy - sy)
@@ -40,6 +41,9 @@ def shaft(c, source, foot, w1, k=1.0, cover=None):
     ray = 0.86 + 0.14 * np.sin(((x - sx) * -uy + (y - sy) * ux) / (2 + (w1 / 2 - 2) * np.clip(t, 0, 1)) * 11 + sx)
     body = (0.62 * np.exp(-(d ** 2) * 1.2) + 0.38 * np.exp(-((d - 0.9) / 0.12) ** 2)) * np.clip((1.12 - d) / 0.16, 0, 1) * ray
     core = np.exp(-(d / 0.3) ** 2) * np.exp(-t * 4.2) * np.clip(0.45 + t * 5, 0, 1)
+    if bare:
+        core = core * np.clip((t - bare) / 0.3, 0, 1)
+        fall = fall * np.clip(0.3 + 0.7 * (t - bare) / 0.05, 0.3, 1)
     add = GOLD * (fall * body * on)[..., None] + WHITE * (0.85 * core * on)[..., None]
     if cover is not None:
         add[cover] = 0
@@ -50,9 +54,13 @@ def beams(c, feet, k=1.0):
     """His three beams, `feet` (x, y, width) from left to right, and the light bursting where he holds them."""
     y, x = grid(H, W)
     for (sx, sy), (fx, fy, w1) in zip((FISTS[0], GEM, FISTS[1]), feet):
-        shaft(c, (sx, sy), (fx, fy), w1, k * (0.8 if sx == GEM[0] else 1))  # over his robe: his belt still shows
+        gem = sx == GEM[0]
+        shaft(c, (sx, sy), (fx, fy), w1, k, bare=0.12 if gem else 0.0)  # over his robe a veil, his belt whole
         r = np.hypot(x - sx, y - sy)
-        c += WHITE * (0.9 * np.exp(-(r / 2.0) ** 2))[..., None] + GOLD * (0.24 * np.exp(-(r / 7) ** 2))[..., None]
+        c += WHITE * (0.9 * np.exp(-(r / (1.3 if gem else 2.0)) ** 2))[..., None]
+        if gem:
+            continue
+        c += GOLD * (0.24 * np.exp(-(r / 7) ** 2))[..., None]
         ray = np.exp(-(np.minimum(np.abs(x - sx), np.abs(y - sy)) / 0.7) ** 2) * np.exp(-r / 6.0)
         c += WHITE * (0.6 * ray)[..., None]
 

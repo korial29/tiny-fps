@@ -55,6 +55,8 @@ KEEP = SKIN + BEARD[1:] + (PINPRICK, IRIS[1], IRIS[2])
 # His robe's plums and the shade of his collar, kept by the pictures he sits in: a cut by numbers gave
 # them the sand's browns (the user, 2026-12-23). Apart from KEEP, which the victories share.
 ROBES = ('#1c0a1c', '#34122f', '#542049', '#763361', '#9a5080')
+BRASS = ('#2a1c0c', '#4e3816', '#7c6024', '#c8a048')  # his plates: old gold, no pink in it
+DRESS = ROBES + BRASS
 
 # The light on him in each picture: the halo's rim behind (colour, strength), the fill in front
 # (colour, direction towards it, strength) and the ambient left in the shadows.
@@ -203,93 +205,169 @@ def rim(c, fig, y, top, L):
 
 
 REF = 'conquest-art/dictator-2026-12-23/'  # scripts/art/pose/dictator.ts, dumped under solid.REFS
-SCALE = 100  # pixels a metre: his crown under the frame, his knees at the throne's foot
-SEAT = 152  # his feet's line, hidden by the balcony, below `top` + 12
+SCALE = 110  # pixels a metre: his crown under the frame, his knees at the throne's foot
+SEAT = 152  # his feet's line, hidden by the balcony, below `top`
+
+# What he wears, each material shaded along its own few colours, exact through the palette's cut (the
+# review of 2026-12-23: lit in full colour then cut, his plates came out the pink of his skin and his
+# robe in patches of plum and brown). No skin hue but on his face and his hands.
+ROBE, PANEL, PLATE, GOLD_, INNER, FLESH, BELT = range(7)
+RAMPS = {
+    ROBE: ROBES[:4],
+    PANEL: ROBES[1:],
+    PLATE: BRASS,
+    GOLD_: (BRASS[1], '#a8842f', '#e2bc58', '#fff0b0'),
+    INNER: ('#12060f', '#1c0a1c', '#34122f'),
+    FLESH: SKIN,
+    BELT: ('#12060f', '#2a1808', BRASS[1]),
+}
 
 
-def robes(g):
-    """The model's materials in the picture's own colours: the coat plum, the plates pale and gilt, the
-    collar ivory outside and in its own shade within. Albedo, shine and its exponent, the cloth's share."""
+def materials(g):
+    """Which of the materials each sample of the model is, and where it lies along his trunk (metres
+    aside of its axis, down from the neck's foot)."""
     r, gr, b = (g.colour[..., i] for i in range(3))
     k = g.layer
     gold = (r > 0.4) & (gr > 0.55 * r) & (b < 0.4 * r)
-    ivory = (r > 0.5) & (b > 0.5 * r) & ~gold & (k < -1.05)
-    coat = (r > 5 * gr) & (r > 0.2)
     lining = (np.abs(r - 0.14) < 0.03) & (gr < 0.05)
+    ivory = (r > 0.5) & (b > 0.5 * r) & ~gold & (k < -1.05)
     plate = (k < -1.05) & (k > -1.2) & (r < 0.2) & ~lining
     skin = (r > 0.25) & (gr > 0.45 * r) & (b > 0.35 * r) & ~gold & ~ivory & (k > -1.05) & (k < -0.95)
-    legs = ~(gold | ivory | coat | lining | plate | skin) & (r > gr * 1.8)
-    # Pale armour on the breast and the shoulders only: the forearms' and the belly's plates are robe.
+    dark = ~(gold | lining | ivory | plate | skin) & (r < 0.07)
     y, x = np.mgrid[0:g.on.shape[0], 0:g.on.shape[1]] / SS
     j = g.joints
-    sleeve_ = np.zeros(g.on.shape, bool)
-    for e, h in ((7, 8), (11, 12)):
-        d = j[h] - j[e]
-        t = np.clip(((x - j[e][0]) * d[0] + (y - j[e][1]) * d[1]) / max(d @ d, 1e-6), 0, 1)
-        sleeve_ |= np.hypot(x - j[e][0] - t * d[0], y - j[e][1] - t * d[1]) < 0.085 * SCALE
-    for e, h in ((6, 7), (10, 11)):  # the upper arms below the shoulder's plate
-        d = j[h] - j[e]
-        t = ((x - j[e][0]) * d[0] + (y - j[e][1]) * d[1]) / max(d @ d, 1e-6)
-        sleeve_ |= (t > 0.5) & (t < 1.1) & (np.abs((x - j[e][0]) * d[1] - (y - j[e][1]) * d[0]) / np.sqrt(d @ d) < 0.085 * SCALE)
-    down_ = (y - j[3][1]) / SCALE  # metres under the neck's foot
-    trunk = np.abs(x - j[2][0]) < 0.17 * SCALE
-    robe_ = plate & ((sleeve_ & ((down_ > 0.1) | (y > j[6][1]))) | (trunk & (down_ > 0.27)))
-    plate &= ~robe_
-    lining_front = lining & trunk & (down_ > 0.02)  # the stole's second band: its cloth is the first's
-    a = np.clip(g.colour, 0, 1)
-    a[robe_ | lining_front] = [0.115, 0.017, 0.082]
-    a[coat] = np.array([0.125, 0.018, 0.088]) * (r[coat] / 0.34)[:, None]
-    a[lining & ~lining_front] = [0.23, 0.17, 0.13]
-    a[lining & (down_ > 0.35)] = [0.05, 0.014, 0.040]
-    a[legs] = [0.12, 0.022, 0.085]
-    a[plate] = [0.40, 0.33, 0.25]
-    a[ivory] = [0.62, 0.54, 0.42]
-    a[gold] = [0.66, 0.41, 0.10]
-    glove = ~(robe_ | gold | ivory | coat | lining | plate | skin | legs)
-    a[glove] = [0.10, 0.055, 0.055]
-    hand = glove & (np.minimum(np.hypot(x - j[8][0], y - j[8][1]), np.hypot(x - j[12][0], y - j[12][1])) < 0.17 * SCALE)
-    a[hand] = [0.42, 0.21, 0.13]
-    a[skin] = np.array([0.50, 0.26, 0.165])
-    shine = np.select([gold, plate, ivory, skin, glove], [0.55, 0.22, 0.10, 0.06, 0.08], 0.02)
-    power = np.select([gold, plate, ivory, skin], [14.0, 22.0, 12.0, 10.0], 8.0)
-    cloth = np.where(coat | legs | lining | robe_, 0.7, 0.0)
-    return a, shine, power, cloth
+    out = np.full(g.on.shape, ROBE)
+    out[lining | ivory] = INNER
+    # Along his trunk, from the neck's foot to the hips: how far down, how far aside.
+    ax = j[0] - j[3]
+    L = np.hypot(*ax)
+    down_ = ((x - j[3][0]) * ax[0] + (y - j[3][1]) * ax[1]) / L / SCALE
+    aside = ((x - j[3][0]) * ax[1] - (y - j[3][1]) * ax[0]) / L / SCALE
+    trunk = np.abs(aside) < 0.17
+    # The plates: the shoulders' and the breast's. The forearms' and the belly's are robe.
+    shoulder = np.minimum(*(np.hypot(x - j[a][0], y - j[a][1]) for a in (6, 10))) < 0.105 * SCALE
+    out[plate & (shoulder | (trunk & (down_ < 0.24)))] = PLATE
+    front = trunk & (down_ > 0.0) & (down_ < 0.47) & (g.place[..., 2] > -0.12)
+    out[front & (np.abs(aside) < 0.088)] = PANEL  # one panel down his front
+    out[gold & ~(front & (np.abs(aside) < 0.13))] = GOLD_
+    belt = dark & trunk & (down_ > 0.3)
+    out[belt] = BELT
+    hand = np.minimum(*(np.hypot(x - j[a][0], y - j[a][1]) for a in (8, 12))) < 0.17 * SCALE
+    beard_ = (r > 0.3) & (np.abs(r - b) < 0.12) & ~gold & ~ivory  # the model's short beard, under the drawn one
+    out[skin | beard_ | (dark & hand)] = FLESH
+    return out, aside, down_
 
 
-# The light on the seated body (solid.Lamp): the halo high behind him, the fill in front of him, the
-# glow of what he holds under his hands, and the sky all round (above, below).
+# The light on the seated body (solid.Lamp, in grey: the ramps carry the colours), the sky all round
+# (above, below), and how much of each ramp it reaches.
 SEATED = {
-    'halo': ([Lamp((-0.45, 0.55, 0.75), np.array([1.0, 0.88, 0.72]) * 1.2, 0.1, True),
-              Lamp((0.35, 0.85, -0.25), GOLD_RIM * 1.7, 0.1),
-              Lamp((-0.9, 0.35, -0.1), GOLD_RIM * 0.9, 0.0),
-              Lamp((0.2, -0.75, 0.6), GOLD_RIM * 0.45, 0.2)], ((0.15, 0.12, 0.15), (0.14, 0.09, 0.06))),
-    'ember': ([Lamp((0.6, 0.5, 0.7), np.array([0.62, 0.68, 0.95]) * 1.35, 0.1, True),
-               Lamp((-0.3, 0.85, -0.25), np.array([1.0, 0.66, 0.34]) * 1.2, 0.1)], ((0.10, 0.10, 0.16), (0.10, 0.07, 0.07))),
+    'halo': ([Lamp((-0.55, 0.6, 0.6), np.ones(3) * 1.0, 0.1, True), Lamp((0.5, 0.8, -0.2), np.ones(3) * 0.5, 0.1)], ((0.30,) * 3, (0.16,) * 3), 1.0),
+    'ember': ([Lamp((0.65, 0.55, 0.55), np.ones(3) * 0.85, 0.1, True), Lamp((-0.4, 0.85, -0.2), np.ones(3) * 0.4, 0.1)], ((0.24,) * 3, (0.14,) * 3), 0.85),
 }
 
 
 def seated(c, cx, top, pose, light, bottom):
-    """The staged body lit on the canvas over the throne it shades. Returns its mask, and where a joint shows."""
+    """The staged body lit on the canvas over the throne it shades. Returns its mask."""
     g = view(REF + pose, SCALE, 0, 0.0)
-    albedo, shine, power, cloth = robes(g)
-    n = unit3(g.normal * (1 - cloth[..., None]) + crumple(g, 0.45) * cloth[..., None])
-    lamps, sky = SEATED[light]
-    lin, full = down(shade(g, albedo, (shine, power), lamps, sky, n), g.on)
-    col = np.clip(lin / (1 + 0.18 * lin), 0, 1) ** (1 / 2.2)
+    kind, aside, down_ = materials(g)
+    cloth = np.isin(kind, (ROBE, PANEL)) * 0.8
+    n = unit3(g.normal * (1 - cloth[..., None]) + crumple(g, 0.35) * cloth[..., None])
+    lamps, sky, reach = SEATED[light]
+    shine = np.select([kind == GOLD_, kind == PLATE], [0.5, 0.55], 0.0)
+    lum, full = down(shade(g, np.ones(g.on.shape + (3,)) * 0.62, (shine, np.full(g.on.shape, 22.0)), lamps, sky, n), g.on)
+    lum = lum[..., 0] * reach
+    every = np.ones(g.on.shape, bool)
+    aside, down_ = (down(a[..., None] * np.ones(3), every)[0][..., 0] for a in (aside, down_))
+    share = np.stack([down(((kind == q) & g.on).astype(float)[..., None] * np.ones(3), np.ones(g.on.shape, bool))[0][..., 0]
+                      * (1.6 if q == GOLD_ else 1) for q in RAMPS], -1)  # the thin gold wins its pixel
+    kind = share.argmax(-1)
+    robe_ = kind == ROBE  # broad folds, no speckle
+    lum = np.where(robe_, blur(np.where(robe_, lum, 0), 1) / blur(robe_.astype(float), 1).clip(1e-3), lum)
+    # The panel hangs flat from the breast: lit from the fill's side, two long folds down it, corded in gold.
+    ls = 1 if lamps[0].to[0] > 0 else -1
+    hang = 0.50 + 1.6 * ls * aside + 0.12 * np.cos(aside * 95) - 0.25 * down_
+    lum = np.where(kind == PANEL, hang * reach, lum)
+    cord = (np.abs(np.abs(aside) - 0.094) < 0.5 / SCALE) & (down_ > 0.02) & (down_ < 0.45) & (kind != FLESH)
+    kind[cord] = GOLD_
+    lum[cord] = np.where(ls * aside > 0, 0.72, 0.4)[cord]
+    col = np.zeros(lum.shape + (3,))
+    for q, colours in RAMPS.items():
+        cols = np.array([hexf(k) for k in colours])
+        v = np.clip(lum * (1.05 if q == FLESH else 1.0), 0, 0.999)
+        if q == FLESH:
+            col[kind == q] = ramp(v, colours)[kind == q]
+        else:  # whole steps: folds and plates in clean flats, no mixed pixel
+            col[kind == q] = cols[(v ** 1.15 * len(cols)).astype(int)][kind == q]
     m = (full > 0.5) & (blur((full > 0.5).astype(float), 1) > 0.4)  # no stray thread of a hem
-    x, y = round(cx - g.box[0]), round(top + SEAT - 12 - g.box[1])
-    if pose == 'throne':  # the skull's crown round: at this size the model's temples squared it
-        (fx, fy), *_ = FACE[pose]
-        yy, xx = np.mgrid[0:m.shape[0], 0:m.shape[1]]
-        dx, dy = xx + x - cx - fx, yy + y - top - fy + 4
-        m &= ~((dy < 0) & (np.abs(dx) < 11) & (np.hypot(dx / 8.6, dy / 8.6) > 1))
+    # Each plate and the panel set off by a dark seam against what lies beside it.
+    for q in (PLATE,):
+        part = kind == q
+        seam = m & (kind != q) & (kind != GOLD_) & (kind != FLESH) & (np.roll(part, 1, 0) | np.roll(part, 1, 1) | np.roll(part, -1, 1))
+        col[seam] = hexf(RAMPS[INNER][0])
+        lip = part & ~np.roll(part, 1, 0) & m
+        col[lip] = hexf(BRASS[-1])
+    x, y = round(cx - g.box[0]), round(top + SEAT - g.box[1])
+    yy, xx = np.mgrid[0:m.shape[0], 0:m.shape[1]]
+    X, Y = xx + x - cx, yy + y - top
+    # The skull's crown round: at this size the model's temples squared it.
+    sx, sy, r = SKULL[pose]
+    m &= ~((Y < sy) & (np.abs(X - sx) < r + 4) & (np.hypot((X - sx) / r, (Y - sy) / (r + 0.6)) > 1))
+    m &= (np.abs(X) < 50) & ~((Y > 70) & (np.abs(X) > 36))  # his coat's tails stay within the seat
+    for q in (8, 12):  # his fists are drawn (FIST, PROP)
+        off = np.hypot(xx - g.joints[q][0], yy - g.joints[q][1])
+        m &= ~((kind == FLESH) & (off < 0.17 * SCALE) & (np.abs(X) > 17))
     H, W, _ = c.shape
     body = place(m, x, y, H, W)
     body[bottom + 1:] = False
     shadow = blur(np.roll(body, (3, 2), (0, 1)).astype(float), 3)  # what he keeps from the velvet behind him
     c *= (1 - 0.6 * np.clip(shadow, 0, 1) * ~body)[..., None]
     paste(c, np.zeros((H, W), bool), col[:bottom + 1 - y], m[:bottom + 1 - y], x, y)
-    return body, [(jx + x, jy + y) for jx, jy in g.joints]
+    return body
+
+
+# His right fist (at our left) closed over the armrest's end, seen from in front: the back of the hand,
+# the row of four knuckles, the fingers folded under it, the thumb across them on his own side.
+FIST = ("...dddddddd...",
+        "..dWWWWWWWWd..",
+        ".dWWPWWPWWPWd.",
+        ".dPPfPPfPPfPPd",
+        ".dWWfWWfWWfWWd",
+        ".dWsdGGdWsdPPWd",
+        ".dssdssdsdPWWsd",
+        "..dffdffddWssd.",
+        "...dddddddddd..")
+
+
+# The one he props his cheek on, its back to us, the four fingers folded against his jaw.
+PROP = ("...dddddd.",
+        "..dPWfPPPd",
+        ".dPWWfsssd",
+        ".dWWWfPPPd",
+        ".dWWsfsssd",
+        ".dWWsfPPPd",
+        ".dWssfsssd",
+        "..dWsfPPWd",
+        "..dWWsfssd",
+        "..dWWWddd.",
+        "..dsWWd...",
+        "..dsWWd...")
+# The sun on his breast and his buckle, from (cx, top), and their radius.
+SUNS = {'throne': ((0, 54, 4.3), (0, 77, 3.4)), 'bored': ((4, 58, 4.3), (7, 77, 3.4))}
+# The top of his skull in each pose, from (cx, top): its middle and its radius.
+SKULL = {'throne': (0, 11, 9.4), 'bored': (-7.5, 12, 9.8)}
+
+
+def closed(c, x, y, mirror, shape=FIST):
+    """The fist `shape` with its top left at (x, y), mirrored for his left hand. Returns its mask."""
+    tint = {'d': SKIN[0], 'f': FOLD, 's': SHADED, 'W': WARM, 'P': PALE, 'G': GILT[2]}
+    m = np.zeros(c.shape[:2], bool)
+    for r, row in enumerate(shape):
+        for i, k in enumerate(row):
+            if k != '.':
+                q = x + (14 - i if mirror else i)
+                c[y + r, q] = hexf(tint[k])
+                m[y + r, q] = True
+    return m
 
 
 DEEP, FOLD, SHADED, WARM, PALE = '#2e1618', '#7a4a3e', '#a86e58', '#c88e72', '#f0c8a8'
@@ -303,6 +381,7 @@ def visage(c, at, lean, turn, on, L, asleep=False):
     ls = 1 if L['to'][0] > 0 else -1
 
     def dot(fx, fy, col, k=1.0):
+        fy += fy > 3
         qx = at[0] + fx + turn * (1 - abs(fx) / 10) - round(lean * fy)
         qy = at[1] + fy + round(lean * fx)
         qx, qy = int(round(qx)), int(round(qy))
@@ -338,6 +417,7 @@ def visage(c, at, lean, turn, on, L, asleep=False):
         dot(ls, fy, PALE if fy > 1 else WARM, 0.5)
         dot(-ls, fy, FOLD, 0.45 + 0.05 * fy)
     dot(0, 4, '#f0c8a8', 0.9)
+    dot(0, 3.4, PALE, 0.6)
     for s_ in (-1, 1):
         dot(s_ * 2, 4, SHADED, 0.8)
         dot(s_, 5, DEEP, 0.85)
@@ -354,25 +434,27 @@ def silver(c, at, lean, turn, on, L, length, sway=0.0):
     v = y - at[1]
     fall = np.clip((v - 13) / length, 0, 1)
     u = x - at[0] - turn * np.clip(1 - v / 24, 0, 1) + lean * np.minimum(v, 13) - sway * length * fall ** 1.4
-    half = np.where(v < 11, 8.7, 8.7 * (1 - fall) ** 0.62 * (1 - 0.18 * np.exp(-((v - 14) / 3) ** 2)))
-    jaw = 6.2 - 0.075 * np.abs(u) ** 2 + 1.2 * (np.abs(u) < 3)  # its upper edge: high at the ears, under the nose in front
+    half = np.where(v < 12, 9.5, 9.5 * (1 - fall) ** 0.62 * (1 - 0.18 * np.exp(-((v - 14) / 3) ** 2)))
+    jaw = 7.0 - 0.068 * np.abs(u) ** 2 + 1.2 * (np.abs(u) < 3)  # its upper edge: high at the ears, under the nose in front
     wave = u + 0.8 * np.sin(v * 0.24 + u * 0.35) * np.clip(v / 14, 0, 1)
-    lock = wave / np.maximum(half, 0.6) * 3.5
+    lock = wave / np.maximum(half, 0.6) * 2.5
     n = np.floor(lock)
     part = lock - n
-    own = (np.sin(n * 12.9898 + 3.1) * 43758.5453) % 1
+    own = np.abs(np.sin(n * 2.3 + 0.7))
     m = (np.abs(u) < half) & (v > jaw) & (v < 13 + length * (1 - 0.3 * own * (np.abs(n + 0.5) > 1)))
     m &= (y < H - 1) & ((v > 7) | on)
     ls = 1 if L['to'][0] > 0 else -1
     across = u / np.maximum(half, 1)
-    tone = 0.50 + 0.30 * np.sin(np.clip(part, 0, 1) * math.pi) + 0.14 * ls * across - 0.30 * fall - 0.32 * np.exp(-((v - jaw) / 1.6) ** 2)
-    tone += 0.10 * np.sin(v * 0.55 + n * 2.1)
-    tone[(part < 0.16)] -= 0.30
+    # Five broad locks, in whole steps: the parting dark, the crown lit, a shade less down their length.
+    step = np.where(part < 0.2, 1, np.where((part > 0.42) & (part < 0.8) & (ls * across > -0.55) & (fall < 0.62), 3, 2))
+    step = np.where((v - jaw < 1.2) & (np.abs(u) > 3), 1, step)
+    step = np.where((fall > 0.75) & (step == 2) & (ls * across < 0), 1, step)
     under = np.roll(m, (3, 1), (0, 1)) & ~m & (v > 11)
     c[under] *= 0.5  # its shade on his breast
-    c[m] = ramp(np.clip(tone, 0.06, 0.98), BEARD)[m] * (0.80 + 0.20 * L['fill'])
+    c[m] = np.array([hexf(b) for b in BEARD])[step][m]
 
     def dot(fx, fy, col, k=1.0):
+        fy += 1
         px(c, at[0] + fx + turn * (1 - abs(fx) / 10) - round(lean * fy), at[1] + fy + round(lean * fx), col, k)
 
     for s_ in (-1, 1):  # the moustache, over the corners of the mouth
@@ -391,8 +473,8 @@ def silver(c, at, lean, turn, on, L, length, sway=0.0):
 # Where his face is in each pose, from (cx, top): between his eyes, the tip of his head, its turn, the
 # beard's length and its sway to one side.
 FACE = {'throne': ((0, 14), 0.0, 0, 22, 0.0), 'bored': ((-5, 18), 0.2, -1, 18, 0.12)}
-# The partings of the fingers closed on the armrests, from (cx, top): the first of each fist, and its ring.
-KNUCKLES = {'throne': ((-42, 60), (38, 60)), 'bored': ((41, 58),)}
+# His fists on the armrests' ends, from (cx, top): the top left of each, mirrored for his left.
+FISTS = {'throne': ((-51, 54, False), (36, 54, True)), 'bored': ((36, 54, True),)}
 
 
 def king(c, cx, top, pose='throne', light='halo'):
@@ -406,17 +488,22 @@ def king(c, cx, top, pose='throne', light='halo'):
     throne(c, cx, top, x, y)
     behind = robe(c, x, y, cx, top + 50, top + 82, L)  # his robe spread over the seat behind him, in his shade
     c[behind] *= 0.55
-    figure, joints = seated(c, cx, top, pose, light, top + 82)
+    figure = seated(c, cx, top, pose, light, top + 82)
     rim(c, figure, y, top, L)
+    for sx, sy, r in SUNS[pose]:  # a gilt boss: its rim dark, its face domed, lit from the fill's side
+        dx, dy = x - cx - sx, y - top - sy
+        d = np.hypot(dx, dy)
+        c[d < r + 1] = hexf(BRASS[0])
+        lit = 1 if L['to'][0] > 0 else -1
+        v = 0.92 - 0.42 * np.hypot(dx - lit * 0.35 * r, dy + 0.35 * r) / r
+        c[d < r] = np.array([hexf(k) for k in RAMPS[GOLD_]])[(np.clip(v, 0, 0.99) * 4).astype(int)][d < r]
     (fx, fy), lean, turn, length, sway = FACE[pose]
     at = (cx + fx, top + fy)
     figure |= silver(c, at, lean, turn, figure, L, length, sway)
     visage(c, at, lean, turn, figure, L, asleep=pose == 'bored')
-    for kx, ky in KNUCKLES[pose]:
-        for i in range(3):
-            for j in range(4):
-                px(c, cx + kx + 3 * i, top + ky + j, DEEP if j > 1 else FOLD, 0.8)
-        px(c, cx + kx + 1, top + ky + 1, GILT[3])
-        px(c, cx + kx + 2, top + ky + 1, GILT[2])
+    for kx, ky, mirror in FISTS[pose]:
+        figure |= closed(c, cx + kx, top + ky, mirror)
+    if pose == 'bored':
+        figure |= closed(c, cx - 26, top + 17, False, PROP)
     selout(c, figure, 0.3)
     return figure | behind

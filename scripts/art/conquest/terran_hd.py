@@ -21,7 +21,7 @@ import numpy as np
 
 from .arena import CX, rests, seat
 from .arena_hd import background, light, with_masks
-from .dictator_hd import KEEP as SKIN_KEEP, ROBES, king
+from .dictator_hd import KEEP as SKIN_KEEP, DRESS, king
 from .realism import Picture, hexf, quantise
 from .snatch import GOLD, arriving, beams, pool, sparks, stand, streaming
 from .solid import Lamp
@@ -199,5 +199,5 @@ def intro_terran():
         sparks(c, at, reach, rnd, cover)
     arriving(c, aim, -1, 108, 206)
     streaming(c, land, cover, (0.86, -0.5), rnd)
-    return Picture(quantise(np.clip(c, 0, 1), keep=(EYE_WHITE,) + tuple(SKIN_KEEP) + BLUES + STEELS + SKINS + SANDS + ROBES,
-                            calm=(cover | his, 0.4)))
+    return Picture(quantise(np.clip(c, 0, 1), keep=(EYE_WHITE,) + tuple(SKIN_KEEP) + BLUES + STEELS + SKINS + SANDS + DRESS,
+                            calm=(cover | his, np.where(his, 0, 0.4)[cover | his][:, None])))

@@ -24,7 +24,7 @@ from PIL import Image
 from scene import Scene, box, masks
 
 from .arena import rests, seat
-from .dictator_hd import KEEP as SKIN_KEEP, ROBES, king, unit
+from .dictator_hd import KEEP as SKIN_KEEP, DRESS, king, unit
 from .realism import Picture, blur, grid, hexf, quantise, scale2x, selout
 
 W, H = 960, 360
@@ -573,4 +573,4 @@ def the_palace():
     yy, xx = grid(H, W)
     vig = 1 - 0.35 * (((xx - VX) / (W / 2)) ** 2 + ((yy - H * 0.5) / H) ** 2)
     c *= vig[..., None]
-    return Picture(quantise(np.clip(c, 0, 1), keep=SKIN_KEEP + ROBES))
+    return Picture(quantise(np.clip(c, 0, 1), keep=SKIN_KEEP + DRESS))

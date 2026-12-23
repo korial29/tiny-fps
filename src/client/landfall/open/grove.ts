@@ -26,7 +26,7 @@ import { lerp } from '../../shape/vec';
 import { GRASS_TILE } from '../constants';
 import { BUSHES, CROWNS, EDGES, FOOT, PALMS } from './data';
 import { inland, under } from './ground';
-import type { Foot } from './ground';
+import type { Foot } from '../../open/feet';
 
 const TAU = 2 * Math.PI;
 

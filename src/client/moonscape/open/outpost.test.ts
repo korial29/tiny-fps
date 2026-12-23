@@ -6,7 +6,9 @@ import { STACK } from '../../../shared/gen/open/types';
 import { STRIDE } from '../../mesh';
 import { drive } from '../../render/tasks';
 import { clump } from './clumps';
+import { feet } from '../../open/feet';
 import { fieldOf } from '../../open/field';
+import { banks, beyondEdge, regolith, stones } from './ground';
 import outpost from './outpost';
 
 /** Metres a drawing may pass its box by; the most vertices of a map. */
@@ -42,6 +44,24 @@ describe.each([1, 2, 4, 7, 9, 14])('the open Tranquility of seed %i', seed => {
         expect(Math.abs(f.past(x, z))).toBeLessThan(0.3);
       });
     }
+  });
+
+  it('starts its banks at the walls, no boot sunk before them', () => {
+    const open = def.open!;
+    const f = fieldOf(open);
+    const lines = f.lines.map(l => feet(f, l));
+    const o: number[] = [];
+    banks(o, open, f, lines, regolith(0));
+    stones(o, open, lines);
+    beyondEdge(o, open, f, regolith(0));
+    let sunk = 0;
+    for (let k = 0; k < o.length; k += STRIDE) {
+      // Where a body's middle can stand, half a wall and a shoulder in from the floor's edge.
+      if (f.edge(o[k], o[k + 2]) < -0.75) {
+        sunk = Math.max(sunk, o[k + 1] - open.ground);
+      }
+    }
+    expect(sunk).toBeLessThan(0.08);
   });
 
   it('draws each cover within its box, and up to its top', () => {

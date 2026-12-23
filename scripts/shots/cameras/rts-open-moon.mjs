@@ -21,6 +21,8 @@ export default {
     'crater-mare': free([70, 13.7, 84], [46, 10.5, 69], 75),
     // At a spawn's eye before red's flag, looking back at its screen and the base behind it.
     'open-screen': free([70, 13.7, 176], [73, 14.5, 215], 75),
+    // At a bank's foot on the west edge, down along it: no boot sunk, no hard line (the user, 2026-12-23).
+    'bank-foot': free([6, 13.7, 95], [0.5, 11.6, 90], 60),
     // From the middle of the map at eye height, out over the west edge: the plain, the ranges.
     'open-out': free([40, 13.7, 95], [-20, 14, 80], 75),
   },

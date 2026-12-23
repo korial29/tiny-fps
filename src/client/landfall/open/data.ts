@@ -28,8 +28,6 @@ export const BANK: [out: number, up: number][] = [
 export const APRON = [-1.4, 0.4];
 /** What its points stray by, out and up. */
 export const STRAY = { out: 0.14, up: 0.14 };
-/** How far the search for the wall's face goes either side of the softened outline. */
-export const SEEK = 1.7;
 /** A water's bed off the bank: how fast it falls, how deep it goes. */
 export const BED = { run: 3.8, deep: 3.6 };
 /** The sea's side: the waterline past the map's edge and how far it wanders; the strand's width; the bed's fall a metre out, down to its floor; where the jungle's side starts past the waterline, over how many metres, and how ragged. */

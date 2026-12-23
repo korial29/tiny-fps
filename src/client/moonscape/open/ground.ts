@@ -23,13 +23,13 @@ import {
   GROUND_TILE,
   PLAINS,
   RINGS,
-  SKIRT,
   STONES,
   STRAY,
   THROWN,
   TONE,
   WEAVE,
 } from './data';
+import type { Foot } from '../../open/feet';
 import type { Field } from '../../open/field';
 
 /** A vertex of regolith: its light packed over `pal`, twice its tint's index (render/level.ts). */
@@ -149,33 +149,18 @@ export const beyondEdge = (o: number[], open: OpenDef, f: Field, put: Put) => {
   });
 };
 
-/** How much of the ground about (x, z) is plates. */
-const plated = (f: Field, x: number, z: number) =>
-  f.share(SURF.PLAZA, x, z) + f.share(SURF.DECK, x, z) + f.share(SURF.BRIDGE, x, z);
-
-/** The banks into `o`: along each outline a ridge of thrown regolith, over the wall; none along a plate, which has a guard. */
-export const banks = (o: number[], open: OpenDef, f: Field, put: Put) => {
-  f.lines.forEach((line, n) => {
-    // How much of its skirt the ridge keeps: none over a square's, a pad's or a bridge's plates.
-    const free = line.map(([x, z]) => {
-      const [u, v] = f.way(x, z);
-      const on = [2, 4].map(d => plated(f, x - u * d, z - v * d));
-      return 1 - ease(4 * Math.max(...on));
-    });
-    const ribs = line.map(([x, z], i) => {
-      const [u, v] = f.way(x, z);
-      const near = [-2, -1, 0, 1, 2].map(k => free[(i + k + line.length) % line.length]);
-      const keep = near.reduce((a, b) => a + b) / near.length;
+/** The banks into `o`: along each outline of `lines`, at the walls' faces, a ridge of thrown regolith over the wall; none along a plate, which has a guard. */
+export const banks = (o: number[], open: OpenDef, f: Field, lines: Foot[][], put: Put) => {
+  lines.forEach((line, n) => {
+    const ribs = line.map(({ x, z, u, v, on }, i) => {
       const up = 1 + STRAY.up * (2 * noise(x * 0.33, z * 0.33, 31) - 1);
+      // The ridge strays, its foot does not: it stands where the wall stops a body.
       const p = BANK.map(([d, y], k): Vec3 => {
-        // The skirt's foot strays far, the ridge little.
-        const far = k
-          ? d + (k < BANK.length - 1 ? STRAY.out * (2 * hash(i, k, 37 + n) - 1) : 0)
-          : d + STRAY.skirt * (2 * noise(x * 0.45, z * 0.45, 39) - 1);
-        const t = far < SKIRT ? lerp(SKIRT, far, keep) : far;
-        return [x + u * t, open.ground + (y > 0.4 ? y * up : y), z + v * t];
+        const far =
+          d + (k > 1 && k < BANK.length - 1 ? STRAY.out * (2 * hash(i, k, 37 + n) - 1) : 0);
+        return [x + u * far, open.ground + (y > 0.4 ? y * up : y), z + v * far];
       });
-      return { p, on: f.bare(x, z), u, v };
+      return { p, on, u, v };
     });
     const count = ribs.length;
     /** The slope's normal at a rib's point k, looking up and out of the ridge. */
@@ -191,7 +176,7 @@ export const banks = (o: number[], open: OpenDef, f: Field, put: Put) => {
       const lean = 0.3 * (hash(i, k, 41 + n) - 0.5);
       return unit([(-rise / m) * u - lean * v, run / m, (-rise / m) * v + lean * u]);
     };
-    // The skirt's foot takes the ground's own light: no line where it comes out of it.
+    // The bank's foot takes the ground's own light: no line where it comes out of it.
     const light = (i: number, k: number) => {
       const own = BANK_LIGHT[k] * (0.92 + 0.16 * hash(i, k, 43 + n));
       const [x, , z] = ribs[i].p[k];
@@ -219,16 +204,15 @@ export const banks = (o: number[], open: OpenDef, f: Field, put: Put) => {
 };
 
 /** Small stones along the banks into `o`, on their crests and down their outer side. */
-export const stones = (o: number[], open: OpenDef, f: Field) => {
-  f.lines.forEach((line, n) => {
-    line.forEach(([x, z], i) => {
-      if (hash(i, n, 51) > 1.4 / STONES.every || !f.bare(x, z)) {
+export const stones = (o: number[], open: OpenDef, lines: Foot[][]) => {
+  lines.forEach((line, n) => {
+    line.forEach(({ x, z, u, v, on }, i) => {
+      if (hash(i, n, 51) > 1.4 / STONES.every || !on) {
         return;
       }
-      const [u, v] = f.way(x, z);
-      const d = lerp(-0.45, 1.3, hash(i, n, 52));
+      const d = lerp(0.6, 1.9, hash(i, n, 52));
       const r = lerp(STONES.r[0], STONES.r[1], hash(i, n, 53) ** 2);
-      const up = d < 0.4 ? 1.05 : 1.05 - 1.1 * (d - 0.4);
+      const up = d < 1.1 ? 1.05 : 1.05 - 1.1 * (d - 1.1);
       const [cx, cz, y] = [x + u * d, z + v * d, open.ground + up];
       boulder(
         o,

@@ -10,13 +10,14 @@ import { noise } from '../../../shared/maths/noise';
 import { TEX } from '../../../shared/types';
 import { STRIDE, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
+import type { Foot } from '../../open/feet';
 import { climbOf, heightAt, off, sides } from '../../open/plan';
 import { lean, slope } from '../../open/slope';
 import { lerp } from '../../shape/vec';
 import { RUIN_MARK } from '../data';
 import { block } from '../ruins';
 import { GUARD, KERB, LINING, RIM, SLAB } from './data';
-import type { Foot } from './ground';
+
 
 /** The stone of a map: its warmth and its shade by the palette's sand (../ruins.ts tint()). */
 export interface Stone {

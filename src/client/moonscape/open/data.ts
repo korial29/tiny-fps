@@ -12,21 +12,19 @@ export const TONE = { mean: 0.98, swell: 0.16, mottle: 0.1, way: -0.36, patch: 0
 export const WEAVE = { scale: 0.62, turn: 0.45, pull: 3.4, slow: 0.11 };
 /** How far from a crater's lip its ejecta lie. */
 export const THROWN = 9;
-/** The bank round every opening and the site's edge: how far out over it from the wall's line, how high. The wall itself is a metre high and half a metre thick, inside that line (gen/open/walls.ts); before it a low skirt a boot sinks into, so that the ridge grows out of the ground. */
+/** The bank round every opening and the site's edge: out from the wall's face (../../open/feet.ts), up over the ground. The wall is a metre high (gen/open/walls.ts); a boot stops short of its face, so nothing rises before it (the user, 2026-12-23). */
 export const BANK: [out: number, up: number][] = [
-  [-3.1, -0.03],
-  [-2, 0.13],
-  [-1.2, 0.42],
-  [-0.66, 1],
-  [-0.15, 1.2],
-  [0.35, 1.04],
-  [1, 0.35],
-  [1.9, -0.9],
+  [-0.6, -0.04],
+  [0, 0.05],
+  [0.2, 0.5],
+  [0.5, 0.98],
+  [0.86, 1.18],
+  [1.3, 1.02],
+  [1.85, 0.32],
+  [2.5, -0.95],
 ];
-/** Where a bank without its skirt starts. */
-export const SKIRT = -0.72;
 /** What a bank's points stray by, up and out, and its light by point. */
-export const STRAY = { up: 0.12, out: 0.16, skirt: 0.8 };
+export const STRAY = { up: 0.12, out: 0.14 };
 export const BANK_LIGHT = [1, 1.02, 1.06, 1.14, 1.2, 1.1, 0.95, 0.8];
 /** The fall past the bank: how steep it starts, how deep a crater goes and the plain lies under the ground. */
 export const BOWL = { from: 0.9, at: 0.35, steep: 1.35, crater: 7.5, plain: 12 };

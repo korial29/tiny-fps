@@ -11,7 +11,8 @@ import { fieldOf } from '../../open/field';
 import { drive } from '../../render/tasks';
 import { clump } from './clumps';
 import clearing from './clearing';
-import { bank, feet } from './ground';
+import { feet } from '../../open/feet';
+import { bank } from './ground';
 
 /** Metres a drawing may pass its box by; the most vertices of a map, its undergrowth's too, a third of them (drawn within 20 m only). */
 const [SKIN, MOST] = [0.4, 460_000];

@@ -127,11 +127,12 @@ def title(scenery=False):
     for name, out, m in figures:
         if not scenery:
             put(im, out, m)
-            getattr(touches, name)(im)
+            getattr(touches, name)(im, m)
         cover |= m
     y, _ = at()
     front *= (1 - 0.6 * np.clip((y - 500) / 26, 0, 1))[..., None]
     im[edge] = cut(np.clip(front, 0, 1), np.zeros_like(air), np.zeros_like(air))[edge]
+    touches.rubble(im)
     for _ in range(70):
         ex, ey = rnd.randrange(W) // U, rnd.randrange(200, 470) // U
         if not cover[ey, ex] and rnd.uniform(0.3, 0.9) > 0.5:

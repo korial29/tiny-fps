@@ -118,7 +118,7 @@ export const plan = (seed: number, secs: number, ships: boolean): Step[] => {
 };
 
 /** The step under way at `t` seconds, from index `from` on (the steps are in time order). */
-export const stepAt = (steps: readonly Step[], t: number, from = 0): number => {
+export const stepAt = (steps: readonly { t: number }[], t: number, from = 0): number => {
   let i = Math.max(0, from);
   while (i + 1 < steps.length && steps[i + 1].t <= t) {
     i++;

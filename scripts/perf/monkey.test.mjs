@@ -13,6 +13,7 @@ import {
   splitOf,
   worst,
 } from './monkey-report.mjs';
+import { isRts, rtsUrl } from './monkey-rts.mjs';
 import { CHROME_ARGS } from './run.mjs';
 import {
   DROP,
@@ -23,6 +24,7 @@ import {
   rngOf,
   stepAt,
 } from '../../demo/perf-monkey-plan.ts';
+import { RTS_ACTS, requisitionKeys, rtsPlan } from '../../demo/perf-rts-plan.ts';
 
 /** Feeds `dts` (ms) to a detector, a frame each, from performance.now() 0 and game second 0. */
 const detect = (dts, d = new Detector()) => {
@@ -267,5 +269,47 @@ describe('monkey args', () => {
     expect(() => settle(parseArgs(['--monkey', '--from', '3']))).toThrow(/together/);
     expect(() => settle(parseArgs(['--monkey', '--from', '5', '--to', '3']))).toThrow(/after/);
     expect(() => settle(parseArgs(['--monkey', '--ref', 'abc']))).toThrow(/no --ref/);
+  });
+});
+
+describe("tactics monkey (the commander's view)", () => {
+  it('plans the same commander inputs from the same seed, others from another', () => {
+    const p = rtsPlan(5, 120);
+    expect(rtsPlan(5, 120)).toEqual(p);
+    expect(rtsPlan(6, 120)).not.toEqual(p);
+    expect(p[0].t).toBe(0);
+    for (let i = 1; i < p.length; i++) {
+      expect(p[i].t).toBeCloseTo(p[i - 1].t + p[i - 1].dur, 9);
+    }
+    expect(p.every(s => s.dur >= 1 && s.dur <= 3 && RTS_ACTS.includes(s.act))).toBe(true);
+    // Over a few minutes the plan pans, zooms, selects and orders.
+    const seen = new Set(rtsPlan(1, 900).map(s => s.act));
+    for (const a of ['pan', 'zoom', 'select', 'box', 'move', 'attack']) {
+      expect(seen.has(a)).toBe(true);
+    }
+  });
+
+  it('draws the requisition keys from the seed alone', () => {
+    expect(requisitionKeys(9)).toEqual(requisitionKeys(9));
+    expect(requisitionKeys(9).every(k => /^Digit[1-4]$/.test(k))).toBe(true);
+  });
+
+  it('opens the RTS page, not the first-person one, for --game tactics', () => {
+    const o = { url: 'http://x', map: 'highline', game: 'tactics', seed: 3, pixel: true, art: 1 };
+    expect(isRts('tactics')).toBe(true);
+    expect(isRts('ctf')).toBe(false);
+    expect(pageUrl(o)).toBe(rtsUrl(o));
+    expect(pageUrl(o)).toBe('http://x/perf-rts.html?map=highline&pixel=1&art=1&seed=3&pacing=1');
+    expect(pageUrl({ ...o, game: 'ctf' })).toContain('/perf.html?');
+  });
+
+  it('replays with --game tactics', () => {
+    const o = { map: 'landfall', game: 'tactics', seed: 4, t: 20, pixel: true, art: 1 };
+    expect(replayCmd(o)).toBe(
+      'npm run perf -- --monkey --maps landfall --game tactics --seed 4 --from 17 --to 22',
+    );
+    expect(settle(parseArgs(['--monkey', '--game', 'tactics', '--maps', 'landfall'])).game).toBe(
+      'tactics',
+    );
   });
 });

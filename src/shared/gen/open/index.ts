@@ -1,10 +1,11 @@
 // The open maps of the tactics mode (the user, 2026-12-22: large spaces to walk, no parkour), drawn
 // from a seed, the same for the room and every page: a plan (plan.ts) laid on cells (raster.ts),
-// its gardens and cover (gardens.ts, clumps.ts), built by its map key's setting (highline/, seraph/, moon/) and checked (check.ts). In the
+// its gardens and cover (gardens.ts, clumps.ts), built by its map key's setting (highline/, seraph/, moon/, beach/) and checked (check.ts). In the
 // generators' lazy chunk. No DOM, no Node API.
 import { tacticsFor } from '../../tactics/buildings/site/brushes';
 import type { WorldDef } from '../../world';
 import { draws } from '../random';
+import { BEACH_OPEN } from './beach';
 import { refuse } from './check';
 import { strew } from './clumps';
 import { KEPT, SEEDS } from './data';
@@ -19,6 +20,7 @@ import type { Kind, Laid, Setting } from './types';
 /** The setting of each map key that has one. */
 const SETTINGS: Record<string, Setting> = {
   highline: HIGHLINE_OPEN,
+  landfall: BEACH_OPEN,
   seraphfall: SERAPH_OPEN,
   tranquility: MOON_OPEN,
 };
@@ -30,6 +32,7 @@ export const drawn = (key: string, seed: number, kind?: Kind): { plan: Laid; def
   const shape = planOf(d, setting.plans, kind);
   const plan = lay(setting.carve?.(d, shape) ?? shape);
   plant(d, plan);
+  setting.sow?.(d, plan);
   strew(d, plan, setting.clumps, setting.gap);
   return { plan, def: setting.build(plan, d) };
 };

@@ -86,8 +86,8 @@ describe('the tactics on an open map', () => {
     m.destroy();
   });
 
-  it('plays the map’s own where there is no open one', () => {
-    expect(tacticsDef('landfall', undefined, undefined, 8).def.open).toBeUndefined();
+  it('plays the map’s own where no open one is asked', () => {
+    expect(tacticsDef('landfall').def.open).toBeUndefined();
   });
 
   it.each([1, 4, 6, 8, 12])('sets both sides’ dropships down before their flags, seed %i', open => {

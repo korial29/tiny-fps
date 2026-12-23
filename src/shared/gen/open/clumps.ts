@@ -9,7 +9,7 @@ import { SOLID } from './types';
 import type { Clump, ClumpKind, Laid, Rect } from './types';
 
 /** Whether a clump may stand on `q`: level floor, none of it kept, nothing solid nor void within `g`. */
-const room = ({ raster: r }: Laid, q: Rect, g: number): boolean => {
+export const room = ({ raster: r }: Laid, q: Rect, g: number): boolean => {
   if (q[0] < g || q[1] < g || q[2] > r.w - g || q[3] > r.l - g) {
     return false;
   }

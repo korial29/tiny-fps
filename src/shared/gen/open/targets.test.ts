@@ -21,14 +21,16 @@ import { refuse } from './check';
 import { drawn, openOf, openPlan } from './index';
 import { measure } from './measure';
 import { kindsOf } from './plan';
+import { PLANS as BAYS } from './beach/plans';
 import { PLANS as MARE } from './moon/plans';
 import { PLANS as ISLES } from './seraph/plans';
 
 const SEEDS = Array.from({ length: 24 }, (_, i) => i + 1);
-const KEYS = ['highline', 'seraphfall', 'tranquility'] as const;
-/** The plans a map draws: Seraphfall's and Tranquility's own beside the shared ones (2026-12-22). */
+const KEYS = ['highline', 'landfall', 'seraphfall', 'tranquility'] as const;
+/** The plans a map draws: Landfall's, Seraphfall's and Tranquility's own beside the shared ones (2026-12-22). */
 const KINDS = {
   highline: kindsOf(),
+  landfall: kindsOf(BAYS),
   seraphfall: kindsOf(ISLES),
   tranquility: kindsOf(MARE),
 };

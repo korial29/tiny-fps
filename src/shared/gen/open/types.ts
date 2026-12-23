@@ -17,8 +17,16 @@ export interface Ramp {
   way: Way;
 }
 
-/** The plans (plan.ts, and a setting's own, `isles` seraph/plans.ts, `mare` moon/plans.ts): how the lanes, the decks and the light wells lie. */
-export type Kind = 'boulevards' | 'crown' | 'diagonal' | 'canals' | 'courts' | 'isles' | 'mare';
+/** The plans (plan.ts, and a setting's own, `isles` seraph/plans.ts, `mare` moon/plans.ts, `bays` beach/plans.ts): how the lanes, the decks and the light wells lie. */
+export type Kind =
+  | 'boulevards'
+  | 'crown'
+  | 'diagonal'
+  | 'canals'
+  | 'courts'
+  | 'isles'
+  | 'mare'
+  | 'bays';
 
 /**
  * A plan before its raster, in metres from the map's middle, red's end at +z. Each list is written
@@ -114,6 +122,8 @@ export interface Setting {
   plans?: Partial<Record<Kind, Plan>>;
   /** What the setting makes of a drawn plan before it is laid: the moon's round openings (moon/plans.ts). */
   carve?(d: Draw, s: Shape): Shape;
+  /** Clumps with a place of their own, stood before the others are strewn: Landfall's groves at its edges (beach/clumps.ts). */
+  sow?(d: Draw, plan: Laid): void;
   build(plan: Laid, d: Draw): WorldDef;
 }
 
@@ -135,6 +145,8 @@ export interface OpenDef {
   /** The ground level's height, and the raised one's over it (0: flat). */
   ground: number;
   raise: number;
+  /** The height of the water drawn in its openings and round it, Landfall's: nobody reaches it. */
+  water?: number;
   ramps: Ramp[];
   clumps: Clump[];
   /** Red's motor pool, then blue's. */

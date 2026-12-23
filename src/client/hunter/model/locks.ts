@@ -78,7 +78,9 @@ export function locks(m: Model) {
         knots[i].map((v, c) => v + by[c] * (c === 1 && i ? 0.6 : k)),
       ) as Vec3[];
       if (chest) {
-        // Clear of the mouth, back beside the jaw.
+        // Down close by the cheek, clear of the mouth, back beside the jaw.
+        drawn[1][0] -= s * 0.028;
+        drawn[2][0] -= s * 0.02;
         drawn[1][1] -= 0.025;
         drawn[1][2] += 0.02;
         drawn[2][2] += 0.1;

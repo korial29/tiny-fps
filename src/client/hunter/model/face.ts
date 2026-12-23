@@ -186,7 +186,7 @@ const paint = ([px, y, z]: Vec3, ahead: number): Vec3 => {
   );
   c = mix(c, SKIN_SHADE, 0.7 * bell(x - 0.094, 0.028) * bell(y - 1.7, 0.03));
   // Warmer toward the jaw and behind the cheeks, into the body's hide (the user, 2026-12-23).
-  c = mix(c, HIDE, 0.5 * ease((1.67 - y) / 0.09) + 0.15 * ease((0.6 - ahead) / 0.5));
+  c = mix(c, HIDE, 0.7 * ease((1.68 - y) / 0.09) + 0.15 * ease((0.6 - ahead) / 0.5));
   // The jaw's underside, and the scalp behind the temples up to the crown.
   c = mix(c, SKIN_SHADE, 0.85 * ease((1.604 - y) / 0.02));
   c = mix(c, STRIPE, ease((0.05 - ahead) / 0.35) * 0.85);

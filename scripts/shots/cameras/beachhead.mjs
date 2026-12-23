@@ -6,6 +6,24 @@
 // never moved to flatter a result; add a camera under a new name instead. Eyes 1.6 m over the feet.
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
 
+/**
+ * The bunkers' banners at a runner's eye: the south facade from its own height 15 m off, from the sand
+ * before the seawall, the north one from there, from where the barges land; the whole hill with both;
+ * and from the south gunner's place out through the slit, level and at the gun's lowest aim.
+ */
+const banners = round =>
+  Object.fromEntries(
+    Object.entries({
+      banner15: free([85, 28, 32], [100.5, 27.5, 36], 60),
+      bannersand: free([58, 4, 44], [100, 28, 37], 50),
+      bannernorth: free([58, 4, 76], [100, 28, 83], 50),
+      bannerfar: free([-24, 1.9, 52], [100, 20, 58], 60),
+      bannerhill: free([20, 24, 60], [100, 24, 60], 70),
+      bannerslit: free([101.6, 31.6, 36], [40, 28, 36], 80),
+      bannerslitlow: free([101.6, 31.6, 36], [90, 21, 36], 80),
+    }).map(([name, cam]) => [name + round, { ...cam, holder: round ? 0 : 1 }]),
+  );
+
 export default {
   kind: 'map',
   page: { map: 'landfall', mode: 'assault' },
@@ -78,5 +96,9 @@ export default {
     // The five from above: the south two and the north three.
     roundsouth: free([137, 58, 27], [141, 35, 27.5], 50),
     roundnorth: free([136, 62, 93], [140.5, 35, 93], 55),
+    // The defenders' banners on the bunkers (the user, 2026-12-23), each view in round one (blue holds)
+    // and, under its name and '2', in round two (red does).
+    ...banners(''),
+    ...banners(2),
   },
 };

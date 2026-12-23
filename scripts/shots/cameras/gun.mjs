@@ -69,6 +69,9 @@ export default {
     }),
     upfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([0, 25]) },
     cornerfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([-50, -45]) },
+    // His own eyes at the lowest aim, over the defenders' banner under the slit (the user, 2026-12-23):
+    // nothing of it shows (beachhead/banners.ts; `holder`: blue's hangs there).
+    bannerfp: { fp: { pitch: 0, fov: 75, sway: false }, gun: manned([0, -45]), holder: 1 },
     nestfront: free([100.6, 32.3, 68.3], [102.9, 30.6, 69.6], 28, nested(3, [0, -20])),
     nestback: free([104.9, 32.2, 68.2], [102.9, 30.5, 69.9], 45, nested(3, [0, -20])),
     // His whole body as he fires (2026-12-23): in the bunker from his left, close, and in the nest from behind.

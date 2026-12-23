@@ -164,6 +164,12 @@ export type Decor = {
     pieces?: Pieces,
     lanes?: readonly LaneState[],
   ) => void;
+  /**
+   * What tells who holds the map's works (the landing's bunkers' banners, beachhead/banners.ts),
+   * which its chunk brings: each frame, the pieces of the store of the team `holder`
+   * (CtfScene.holder; none while nobody is known to).
+   */
+  held?: (pieces: Pieces, holder: number | undefined) => void;
 };
 /** What Highline's chunk brings to a map drawn as the city (townly()): see highline.ts. */
 export interface City {

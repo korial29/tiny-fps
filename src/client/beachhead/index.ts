@@ -29,6 +29,7 @@ import { STRIDE } from '../mesh';
 import { planter } from '../palms/build';
 import { BARK_PIXEL, FERN_BLADE, FERN_VEINS, PALM_INSTANCE } from '../palms/glsl';
 import { LEAVES } from '../palms/leaves';
+import type { Crests } from '../emblem/crests';
 import type { Decor } from '../render';
 import { drawnLayers } from '../landfall/drawn';
 import { GRANITE } from '../landfall/granite';
@@ -36,6 +37,7 @@ import { BEACH_SHADER } from '../landfall/shader';
 import { lagoon, shore } from '../landfall/shore';
 import { bargeDrawer, warmBarges } from '../assault/barge/draw';
 import { gabion, jersey } from './barrier';
+import { bannersOf } from './banners';
 import { casemates } from './casemate';
 import { cliffs } from './cliff';
 import { boulder, scree } from './scree';
@@ -158,7 +160,10 @@ const undergrowth = (def: WorldDef) => {
   };
 };
 
-export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined> {
+export function* beachhead(
+  def: WorldDef,
+  crests: Crests = [[], []],
+): Generator<undefined, Decor, undefined> {
   const land = cover();
   yield;
   const works = seawall().concat(casemates(), post(), wires(def.assault?.wires ?? []));
@@ -169,6 +174,8 @@ export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined
   yield;
   // The barges' kits, built while the match loads (the 2026-12-19 rule): drawn each frame after.
   warmBarges(def.assault?.barges.length ?? 0);
+  yield;
+  const held = bannersOf(crests);
   yield;
   const { grass, grassFar, grassDistant } = undergrowth(def);
   yield;
@@ -193,5 +200,6 @@ export function* beachhead(def: WorldDef): Generator<undefined, Decor, undefined
     smoke: [],
     shader: BEACH_SHADER,
     barges: bargeDrawer,
+    held,
   };
 }

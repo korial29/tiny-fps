@@ -197,11 +197,12 @@ def shadow(canvas, body, foot, light, ground, strength=0.62, length=0.34, soft=3
     canvas *= (1 - strength * s)[..., None]
 
 
-def quantise(canvas, n=PALETTE, dither=0.7, keep=(), look=None):
+def quantise(canvas, n=PALETTE, dither=0.7, keep=(), look=None, calm=None):
     """The float canvas as a PIL picture of at most n colours: a median cut palette (plus the
     `keep` colours, exact), each pixel the nearest after an ordered dither of `dither` of the
     palette's step. `look`: a dict that keeps the palette of the first picture cut with it for the
-    ones after, so another pose of a scene changes only its own pixels (actors.py)."""
+    ones after, so another pose of a scene changes only its own pixels (actors.py). `calm` (mask, share): a
+    lighter dither there, so faces and cloth stay clean (the intros' figures, 2026-12-23)."""
     rgb8 = np.clip(canvas * 255 + 0.5, 0, 255).astype(np.uint8)
     im = Image.fromarray(rgb8)
     q = im.quantize(colors=n - len(keep), method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
@@ -212,6 +213,8 @@ def quantise(canvas, n=PALETTE, dither=0.7, keep=(), look=None):
     H, W, _ = canvas.shape
     y, x = grid(H, W)
     off = B4[y.astype(int) & 3, x.astype(int) & 3][..., None] * dither * 22
+    if calm is not None:
+        off[calm[0]] *= calm[1]
     src = canvas * 255 + off
     best = np.zeros((H, W), int)
     bd = np.full((H, W), np.inf)

@@ -1,0 +1,196 @@
+// A body staged for a hand-drawn picture (the conquest intros, the user, 2026-12-23: "améliorer les
+// postures et réalisme"): the game's own model in a pose given by where its feet, its fists and its
+// rifle are, its limbs reaching them by the game's own maths (gait/maths.ts limb(), body/wield.ts), so
+// no joint leaves what the rig allows. dump.mjs writes the drawn mesh; scripts/art/conquest/solid.py
+// lights it by the scene's own lamps, which a screenshot under the game's sun could not be.
+// Numbers are metres and degrees in the body's frame: [to his right, up, ahead].
+import { loadClasses } from '../../../src/client/classes/kit';
+import { loadWeapons } from '../../../src/client/weapons/kit';
+import { inv } from '../../../src/client/body/constants';
+import { wield } from '../../../src/client/body/wield';
+import { limb } from '../../../src/client/gait/maths';
+import { RIFLE_HOLD } from '../../../src/client/gun/data/rifle';
+import { shouldered } from '../../../src/client/gun/held';
+import { foregrip } from '../../../src/client/gun/reload';
+import { STRIDE, add, unit } from '../../../src/client/mesh';
+import type { Vec3 } from '../../../src/client/mesh';
+import { JOINT as J, PARENT, axis, mul, solve } from '../../../src/client/rig';
+import type { Pose, Quat } from '../../../src/client/rig';
+import { lifted } from '../../../src/client/soldier/animate';
+import { soldier } from '../../../src/client/soldier/draw';
+import { createRunner } from '../../../src/client/soldier/runner';
+import { STILL } from '../../../src/shared/physics';
+import { ROLE } from '../../../src/shared/kit';
+import type { PlayerState } from '../../../src/shared/types';
+
+/** A part's turn in the body's frame, degrees: to his left, up (back for the trunk), over to his left. */
+type Turned = readonly [left: number, up: number, over: number];
+type At = readonly [right: number, up: number, ahead: number];
+
+interface Foot {
+  /** The ankle, its height 0.06 with the sole flat. */
+  at: At;
+  /** The foot's turn: to his left, toes up. */
+  turn: readonly [number, number];
+  /** The way the knee points. */
+  knee: At;
+  /** How far the toes bend up off the foot's line, the heel lifted. */
+  toes?: number;
+}
+
+/** A fist round an upright or a level handle: its middle, the handle's way (the thumb's side), the way the elbow goes. */
+interface Fist {
+  at: At;
+  thumb: At;
+  elbow: At;
+}
+
+export interface Stage {
+  /** The rank whose armour he wears (armor/rank/): 1 the uniform, 2 the combat helmet on. */
+  rank: number;
+  hips: At;
+  pelvis: Turned;
+  spine: Turned;
+  chest: Turned;
+  neck: Turned;
+  head: Turned;
+  /** The shoulder blades, left then right: lifted, drawn forward. */
+  blades?: readonly [readonly [number, number], readonly [number, number]];
+  feet: readonly [Foot, Foot];
+  /** The rifle: its butt from the right shoulder's joint, the muzzle's way, its right side's, the right elbow's. */
+  rifle?: { butt: At; way: At; side: At; elbow: At };
+  /** The left hand: under the rifle's fore-end, the elbow that way, or a fist. */
+  left: { fore: At } | Fist;
+  right?: Fist;
+  /** Anger on his face (face/expression.ts). */
+  anger?: number;
+}
+
+const DEG = Math.PI / 180;
+/** A place or a way of the body's frame in the model's own (-z ahead). */
+const v = ([x, y, z]: At): Vec3 => [x, y, -z];
+const turned = ([left, up, over]: Turned): Quat =>
+  mul(
+    mul(axis([0, 1, 0], left * DEG), axis([1, 0, 0], up * DEG)),
+    axis([0, 0, 1], over * DEG),
+  );
+
+/** `pose` with the joint `j` turned `q` in the world. */
+const set = (pose: Pose, j: number, q: Quat) => {
+  pose.rot[j] = PARENT[j] < 0 ? q : mul(inv(solve(pose).rot[PARENT[j]]), q);
+};
+
+export const posed = (base: Pose, g: Stage): Pose => {
+  let pose: Pose = {
+    ...base,
+    hips: [g.hips[0], g.hips[1] - 0.98, -g.hips[2]],
+    rot: base.rot.map((): Quat => [0, 0, 0, 1]),
+  };
+  set(pose, J.PELVIS, turned(g.pelvis));
+  set(pose, J.SPINE, turned(g.spine));
+  set(pose, J.CHEST, turned(g.chest));
+  set(pose, J.NECK, turned(g.neck));
+  set(pose, J.HEAD, turned(g.head));
+  g.blades?.forEach(([up, fore], i) => {
+    const s = i ? 1 : -1;
+    pose.rot[i ? J.CLAVICLE_R : J.CLAVICLE_L] = mul(
+      axis([0, 1, 0], s * fore * DEG),
+      axis([0, 0, 1], s * up * DEG),
+    );
+  });
+  g.feet.forEach((f, i) => {
+    const [thigh, shin, foot, toe] = i
+      ? [J.THIGH_R, J.SHIN_R, J.FOOT_R, J.TOE_R]
+      : [J.THIGH_L, J.SHIN_L, J.FOOT_L, J.TOE_L];
+    const [a, b] = limb(solve(pose).pos[thigh], v(f.at), v(f.knee));
+    set(pose, thigh, a);
+    set(pose, shin, b);
+    set(pose, foot, turned([f.turn[0], f.turn[1], 0]));
+    pose.rot[toe] = axis([1, 0, 0], (f.toes ?? 0) * DEG);
+  });
+  if (g.rifle) {
+    const s = solve(pose);
+    const butt = add(s.pos[J.ARM_R], v(g.rifle.butt));
+    const way = unit(v(g.rifle.way));
+    const side = unit(v(g.rifle.side));
+    // Its top square to both.
+    const top = unit([
+      side[1] * way[2] - side[2] * way[1],
+      side[2] * way[0] - side[0] * way[2],
+      side[0] * way[1] - side[1] * way[0],
+    ]);
+    const to = add(butt, way.map(x => x * 30) as Vec3);
+    pose = lifted(pose, s, shouldered(butt, to, side, top, 3), 1, 3, false, [
+      unit(v(g.rifle.elbow)),
+      1,
+    ]);
+  }
+  const fist = (j: number, f: Fist) =>
+    wield(pose, solve(pose), j, v(f.at), unit(v(f.thumb)), v(f.elbow));
+  if (g.right) {
+    fist(J.ARM_R, g.right);
+  }
+  if ('fore' in g.left) {
+    const s = solve(pose);
+    const [at, along, up] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R], 3);
+    wield(
+      pose, s, J.ARM_L, at, along, v(g.left.fore), up, RIFLE_HOLD,
+      [Math.sin(0.785), Math.cos(0.785)], false, true, 2,
+    );
+  } else {
+    fist(J.ARM_L, g.left);
+  }
+  return pose;
+};
+
+/** The body `g` drawn close, its hands round a rifle or, `bare`, closed on nothing: its vertices and its joints. */
+const body = (g: Stage, role: number, bare: boolean) => {
+  const p = {
+    ...STILL,
+    ...{ id: 2, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vy: 0, vz: 0, ground: true },
+    ...(bare ? { ammo: -1, fists: true } : { ammo: 30, rifle: 120, clip: 20, rifled: true }),
+  } as PlayerState;
+  // Shaved, on the skin tone of the picture's soldiers.
+  const r = createRunner(p, undefined, 0, { role, body: 0, rank: g.rank, hair: 0, tone: 1 });
+  r.pin = pose => posed(pose, g);
+  r.noCigar = true;
+  r.curls = [1, 1];
+  r.mad = g.anger ? 1e3 : 0;
+  let out: number[] = [];
+  let s: ReturnType<typeof soldier>;
+  // His face eased to its expression (Face.update()).
+  for (let i = 0; i < 40; i++) {
+    r.dt = 0.05;
+    out = [];
+    s = soldier(out, r, [1, 0, 0], 3, false, true);
+  }
+  return { out, joints: s!.pos };
+};
+
+/** How far round the wrist a hand's triangles lie, metres: past the cuff's own. */
+const HAND = 0.2;
+
+/** The staged soldier's vertices (mesh.ts STRIDE), his jacket pure red so the picture dyes it, and his joints. */
+export const drawn = async (g: Stage, role: number = ROLE.MARINE) => {
+  await Promise.all([loadClasses(), loadWeapons()]);
+  const { out, joints } = body(g, role, !g.rifle);
+  if (!g.rifle || 'fore' in g.left) {
+    return { mesh: Float32Array.from(out), joints };
+  }
+  // A left fist off the rifle: the game lays its thumb up a handguard whenever he has one, so that
+  // hand is the empty-handed body's.
+  const wrist = joints[J.HAND_L];
+  const near = (v: number[], i: number) =>
+    Math.hypot(v[i] - wrist[0], v[i + 1] - wrist[1], v[i + 2] - wrist[2]) < HAND;
+  const part = (v: number[], hand: boolean) => {
+    const kept: number[] = [];
+    for (let i = 0; i < v.length; i += 3 * STRIDE) {
+      if ([0, 1, 2].every(k => near(v, i + k * STRIDE)) === hand) {
+        kept.push(...v.slice(i, i + 3 * STRIDE));
+      }
+    }
+    return kept;
+  };
+  const mesh = [...part(out, false), ...part(body(g, role, true).out, true)];
+  return { mesh: Float32Array.from(mesh), joints };
+};

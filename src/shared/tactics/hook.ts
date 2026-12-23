@@ -131,7 +131,7 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
         return;
       }
       case 'recruit':
-        t.recruit(seat, m.kind, m.pad);
+        t.recruit(seat, m.kind, m.pad, m.cancel);
         return;
       case 'ready':
         ready(seat, m.force);

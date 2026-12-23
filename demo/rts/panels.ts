@@ -28,7 +28,10 @@ export const createPanels = (o: {
   next?: string;
 }) => {
   const tactics = o.side;
-  const sidebar = createSidebar({ ...o.page.side, bar: o.page.bar }, createPortraits());
+  const sidebar = createSidebar(
+    { ...o.page.side, strip: o.page.strip, bar: o.page.bar },
+    createPortraits(),
+  );
   /** When the end screen came up (performance.now()), for its countdown. */
   let endSince = 0;
   const what = { move: 'move', attack: 'attack', hold: 'hold', follow: 'follow' } as const;
@@ -45,12 +48,18 @@ export const createPanels = (o: {
     // The consoles' edges in our side's colour (skin.ts).
     o.page.root.style.setProperty('--team', TEAM_COLOR[team]);
     const squads = tactics.squads().filter(s => s.team === team);
+    const trainings = tactics.trainings();
+    const taken = squads.length + trainings.length;
     sidebar(
       on && o.on() && !result && !o.requisition()
         ? {
             bank: tactics.bank()[team],
             income: tactics.income(team),
-            kinds: o.kinds.map((k, t) => ({ ...k, price: recruitCost(squads.length, t, o.kinds) })),
+            kinds: o.kinds.map((k, t) => ({
+              ...k,
+              price: recruitCost(taken, t, o.kinds),
+              training: trainings.find(j => j.kind === t),
+            })),
             squads: squads.map(s => ({
               name: tactics.kindOf(s).name,
               role: s.role,

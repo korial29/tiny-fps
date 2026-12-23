@@ -1,5 +1,5 @@
 // What of the page's own a point of the window is on: the Tab button (tab.ts) or a part of the
-// consoles, the sidebar and the command bar (sidebar.ts, commands.ts). All let the mouse through (pointer-events: none), as the pointer lock may
+// consoles, the sidebar, the squads' strip and the command bar (sidebar.ts, strip.ts, commands.ts). All let the mouse through (pointer-events: none), as the pointer lock may
 // hold the system's cursor and ours is drawn, so the hit is found here. control.ts acts on it.
 
 import { showTip } from './tip';
@@ -30,7 +30,9 @@ const partAt = (x: number, y: number): [Hit, Element] | undefined => {
     return [{ kind: 'tab' }, tab];
   }
   const side = [
-    ...document.querySelectorAll('#rts-side:not([hidden]), #rts-bar:not([hidden])'),
+    ...document.querySelectorAll(
+      '#rts-side:not([hidden]), #rts-squads:not([hidden]), #rts-bar:not([hidden])',
+    ),
   ].find(e => inside(e, x, y));
   if (!side) {
     return undefined;

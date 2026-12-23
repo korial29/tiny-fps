@@ -101,6 +101,7 @@ export const remoteSide = (o: {
           ),
     landing: hit => landingAt(points, o.world, hit),
     drops: () => frame?.drops ?? [],
+    trainings: () => frame?.trainings ?? [],
     held: () => frame?.held ?? [0, 0],
     high: sq => high.has(sq),
     income: team => incomeOf(team, points),

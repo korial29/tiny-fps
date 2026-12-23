@@ -1,7 +1,13 @@
 import { ALL } from '../tactics/data';
 import { describe, expect, it } from 'vitest';
 import { MSG_INPUT, MSG_SNAPSHOT, MSG_TACTICS } from './constants';
-import { decodeTactics, encodeTactics, parseTacticsText, TACTICS_MAX_BYTES } from './tactics';
+import {
+  decodeTactics,
+  encodeTactics,
+  parseTacticsText,
+  TACTICS_HEAD,
+  TACTICS_MAX_BYTES,
+} from './tactics';
 import type { TacticsFrame } from './tactics';
 
 const frame: TacticsFrame = {
@@ -46,6 +52,16 @@ describe('the tactics frame', () => {
     expect(new Set([MSG_INPUT, MSG_SNAPSHOT, MSG_TACTICS]).size).toBe(3);
   });
 
+  it('carries the squads being loaded, held or not', () => {
+    const trainings = [
+      { kind: 2, share: 1, paused: true },
+      { kind: 0, share: 0, paused: false },
+    ];
+    const buf = encodeTactics({ ...frame, trainings });
+    expect(decodeTactics(buf)!.trainings).toEqual(trainings);
+    expect(decodeTactics(buf.slice(0, -1))).toBeNull();
+  });
+
   it('round-trips every field, to the wire quantum', () => {
     const buf = encodeTactics(frame);
     expect(new DataView(buf).getUint8(0)).toBe(MSG_TACTICS);
@@ -57,10 +73,10 @@ describe('the tactics frame', () => {
     expect(Math.abs(f.points[0].bar - 0.3333)).toBeLessThan(1 / 254);
   });
 
-  it('takes 78 bytes for 3 points and 4 squads, 11 a drop, and never more than the bound', () => {
-    expect(encodeTactics({ ...frame, drops: [] }).byteLength).toBe(78);
-    expect(encodeTactics(frame).byteLength).toBe(89);
-    expect(TACTICS_MAX_BYTES).toBe(20 + 16 + 52 + 88);
+  it('takes 79 bytes for 3 points and 4 squads, 11 a drop, and never more than the bound', () => {
+    expect(encodeTactics({ ...frame, drops: [] }).byteLength).toBe(79);
+    expect(encodeTactics(frame).byteLength).toBe(90);
+    expect(TACTICS_MAX_BYTES).toBe(21 + 16 + 52 + 88 + 8);
     expect(TACTICS_MAX_BYTES).toBeLessThanOrEqual(192);
     const big = {
       ...frame,
@@ -77,13 +93,13 @@ describe('the tactics frame', () => {
 
   it('rejects a frame of another type, a wrong length or an unknown order', () => {
     const buf = encodeTactics(frame);
-    expect(decodeTactics(buf.slice(0, 20))).toBeNull();
+    expect(decodeTactics(buf.slice(0, TACTICS_HEAD))).toBeNull();
     expect(decodeTactics(new ArrayBuffer(3))).toBeNull();
     const other = buf.slice(0);
     new DataView(other).setUint8(0, MSG_SNAPSHOT);
     expect(decodeTactics(other)).toBeNull();
     const bad = buf.slice(0);
-    new DataView(bad).setUint8(20 + 6, 99);
+    new DataView(bad).setUint8(TACTICS_HEAD + 6, 99);
     expect(decodeTactics(bad)).toBeNull();
   });
 });
@@ -110,6 +126,7 @@ describe('the tactics text messages', () => {
       { t: 'buy', kind: 2, pad: true },
       { t: 'buy', kind: 0 },
       { t: 'recruit', kind: 1 },
+      { t: 'recruit', kind: 1, cancel: true },
       { t: 'drop', at: [10, 0, -20] },
       { t: 'ready', force: [0, 1, 1] },
       { t: 'possess', on: true },
@@ -146,6 +163,7 @@ describe('the tactics text messages', () => {
       { t: 'order', squads: [0], kind: 'hold', arg: {} },
       { t: 'buy', kind: -1 },
       { t: 'recruit', kind: -1 },
+      { t: 'recruit', kind: 1, cancel: 1 },
       { t: 'buy', kind: 2, pad: 1 },
       { t: 'drop', at: [0, 0] },
       { t: 'drop', at: 'here' },

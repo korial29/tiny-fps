@@ -1,11 +1,16 @@
 // The tactics view's sidebar (the user, 2026-12-21, after Dune 2000: buying troops in the match went
 // unseen in a small panel): the right side's full height, from the top the radar (radar.ts), the
-// points, a card for each kind of squad to buy and our squads with their reinforcements; the
-// selected squads' orders are the command bar's, at the bottom (commands.ts). Both let the mouse through, as our cursor is drawn:
-// hits.ts finds what a click is on, control.ts does it.
+// points and a card for each kind of squad to load. Our squads stand in a strip of their own at the
+// bottom (strip.ts, the user, 2026-12-23), over the selected ones' orders (commands.ts). They let the
+// mouse through, as our cursor is drawn: hits.ts finds what a click is on, control.ts does it.
+//
+// A card loads as Dune 2000's icons do (the user, 2026-12-23): a click starts it, a dial sweeps its
+// picture clear, a click holds it, another goes on, the right button gives it up (training.ts).
 import { DROP_DELAY, MAX_SQUADS } from '../../src/shared/tactics/data';
+import type { Training } from '../../src/shared/tactics/training';
 import type { Squad } from '../../src/shared/tactics/squads';
 import { barHtml } from './commands';
+import { face, stripHtml } from './strip';
 import { tip } from './tip';
 
 export interface Sidebar {
@@ -20,6 +25,8 @@ export interface Sidebar {
     size: number;
     cost: number;
     price: number;
+    /** Its squad being loaded. */
+    training?: Training;
   }[];
   squads: readonly {
     name: string;
@@ -39,73 +46,55 @@ export interface Sidebar {
   selected: readonly Squad[];
 }
 
-/** A bar filled to `share`, 0 to 1. */
-const bar = (share: number): string =>
-  `<i class="bar"><i style="width:${Math.round(100 * Math.max(0, Math.min(1, share)))}%"></i></i>`;
+type Kind = Sidebar['kinds'][number];
 
-const face = (src: string | undefined) => `<img src="${src ?? ''}" alt="">`;
-
-/** The points and the cards: a card fills up as the bank nears its price, and lights once we can pay. */
-export const buildHtml = (s: Sidebar, art: (role: number) => string | undefined): string => {
-  const full = s.squads.length >= MAX_SQUADS;
-  const cards = s.kinds.map((k, n) => {
-    const can = k.price <= s.bank;
-    const about =
-      `${k.about} ${k.size} fighters, ${k.cost} points, there in ${DROP_DELAY} s. ` +
-      (full
-        ? 'Every squad slot is taken.'
-        : can
-          ? 'Shift+click: land on a flank you hold.'
-          : `${Math.ceil(k.cost - s.bank)} points short.`);
-    return (
-      `<div data-recruit="${n}" class="card${full ? ' full' : can ? ' can' : ''}" data-tip="${tip(`Buy ${k.name}`, `Shift+${n + 1}`, about)}">` +
-      `${face(art(k.role))}<strong>${k.cost}</strong>${bar(full ? 0 : s.bank / k.cost)}</div>`
-    );
-  });
-  return (
-    `<div class="points" data-tip="${tip('Points', '', 'They buy and reinforce squads. Each point you hold brings more.')}"><b>${Math.floor(s.bank)}</b><small>+${s.income}/s</small></div>` +
-    `<h2>Build</h2><div class="cards">${cards.join('')}</div>`
-  );
-};
-
-/** Squad `k`'s portrait: its number, its fighters up as pips, its drop's countdown over it. */
-const portrait = (
-  q: Sidebar['squads'][number],
-  k: number,
-  art: (role: number) => string | undefined,
-): string => {
-  const pips = Array.from({ length: q.of }, (_, i) => `<u class="${i < q.up ? 'up' : ''}"></u>`);
-  const about =
-    `${q.up} of ${q.of} fighters up. ${q.doing}, ${q.aggressive ? 'auto attack' : 'defend'}, ${q.formation}.` +
-    `${q.high ? ' On high ground.' : ''} Shift+click: add to the selection.`;
-  return (
-    `<div data-squad="${k}" class="face${q.selected ? ' sel' : ''}${q.up ? '' : ' down'}" data-tip="${tip(q.name, String(k + 1), about)}">` +
-    `${face(art(q.role))}<em>${k + 1}</em>${q.high ? '<i class="high">▲</i>' : ''}` +
-    `${q.coming === undefined ? '' : `<span class="drop">${Math.ceil(q.coming)}</span>`}` +
-    `<span class="pips">${pips.join('')}</span></div>`
-  );
-};
-
-/** Our squads' portraits, each over its reinforcement's price, and the free slots. */
-export const squadsHtml = (s: Sidebar, art: (role: number) => string | undefined): string =>
-  `<h2>Squads</h2><div class="squads">` +
-  Array.from({ length: MAX_SQUADS }, (_, k) => {
-    const q = s.squads[k];
-    if (!q) {
-      return '<div class="slot"></div>';
-    }
-    const what = q.up ? 'Reinforce' : 'Buy back';
-    const call =
-      q.cost < Infinity
-        ? `<b data-buy="${k}" class="${q.cost <= s.bank ? 'can' : ''}" data-tip="${tip(`${what} ${q.name}`, 'R', `Its fallen fighters come back for ${q.cost} points. Shift+click: land on a flank you hold.`)}">+${q.cost}</b>`
+/** What a card's state is called in its class: loading, held, every slot taken, affordable. */
+const stateOf = (s: Sidebar, k: Kind): 'load' | 'load held' | 'full' | 'can' | '' =>
+  k.training
+    ? k.training.paused
+      ? 'load held'
+      : 'load'
+    : k.price === Infinity
+      ? 'full'
+      : k.price <= s.bank
+        ? 'can'
         : '';
-    return `<div>${portrait(q, k, art)}${call}</div>`;
-  }).join('') +
-  '</div>';
 
-/** Draws the sidebar's parts, hidden with nothing to show; each touches the page only on a change. */
+/** What a click on the card does now. */
+const ABOUT = {
+  load: 'Loading. Click: hold. Right click: cancel, points back.',
+  'load held': 'On hold. Click: go on. Right click: cancel, points back.',
+  full: 'Every squad slot is taken.',
+  can: 'Click: load one. Shift+click: land it on a flank you hold.',
+  '': 'Not enough points yet.',
+} as const;
+
+/** The points and what they earn. */
+export const pointsHtml = (s: Sidebar): string =>
+  `<div class="points" data-tip="${tip('Points', '', 'They buy and reinforce squads. Each point you hold brings more.')}"><b>${Math.floor(s.bank)}</b><small>+${s.income}/s</small></div>`;
+
+/** The cards' title, with the squad slots taken, those being loaded with them. */
+export const slotsHtml = (s: Sidebar): string => {
+  const loading = s.kinds.filter(k => k.training).length;
+  return `<h2>Troops<span>${s.squads.length + loading} / ${MAX_SQUADS} squads</span></h2>`;
+};
+
+/** Kind `n`'s card. How far it is (--load, --bank) is set apart (createSidebar()), so that the dial glides. */
+export const cardHtml = (s: Sidebar, n: number, art: (role: number) => string | undefined) => {
+  const k = s.kinds[n];
+  const state = stateOf(s, k);
+  const about = `${k.about} ${k.size} fighters, ${k.cost} points, there in ${DROP_DELAY} s. ${ABOUT[state]}`;
+  return (
+    `<div data-recruit="${n}" class="card${state && ` ${state}`}" data-tip="${tip(k.name, `Shift+${n + 1}`, about)}">` +
+    `<div class="pic">${face(art(k.role))}${k.training ? '<i class="clock"></i>' : ''}` +
+    `${k.training?.paused ? '<span class="hold">On hold</span>' : ''}</div>` +
+    `<small>${k.name}</small><strong>${k.cost}</strong><i class="bar"><i></i></i></div>`
+  );
+};
+
+/** Draws the consoles' parts, hidden with nothing to show; each touches the page only on a change. */
 export const createSidebar = (
-  el: { root: HTMLElement; build: HTMLElement; squads: HTMLElement; bar: HTMLElement },
+  el: { root: HTMLElement; build: HTMLElement; strip: HTMLElement; bar: HTMLElement },
   art: (role: number) => string | undefined,
 ) => {
   const drawn = new Map<HTMLElement, string>();
@@ -115,22 +104,38 @@ export const createSidebar = (
       part.innerHTML = html;
     }
   };
+  const part = (parent: HTMLElement, className = '') => {
+    const e = document.createElement('div');
+    e.className = className;
+    parent.append(e);
+    return e;
+  };
+  const points = part(el.build);
+  const title = part(el.build);
+  const cards = part(el.build, 'cards');
   return (s: Sidebar | undefined): void => {
     el.root.hidden = !s;
+    el.strip.hidden = !s?.squads.length;
     // A menu of its own, there while squads are selected.
     el.bar.hidden = !s?.selected.length;
     // The boards centred over the view make room for it (skin.ts).
     el.root.parentElement?.classList.toggle('side', !!s);
     el.root.parentElement?.classList.toggle('orders', !el.bar.hidden);
-    if (s) {
-      put(el.build, buildHtml(s, art));
-      put(el.squads, squadsHtml(s, art));
-      if (s.selected.length) {
-        const faces = s.squads.map((q, k) =>
-          q.selected ? portrait({ ...q, selected: false }, k, art) : '',
-        );
-        put(el.bar, barHtml(s.selected, faces.join('')));
-      }
+    if (!s) {
+      return;
+    }
+    put(points, pointsHtml(s));
+    put(title, slotsHtml(s));
+    s.kinds.forEach((k, n) => {
+      const card = (cards.children[n] as HTMLElement | undefined) ?? part(cards);
+      put(card, cardHtml(s, n, art));
+      const share = k.training ? k.training.share : k.price === Infinity ? 0 : s.bank / k.cost;
+      const shown = card.firstElementChild as HTMLElement;
+      shown.style.setProperty('--load', Math.min(1, share).toFixed(3));
+    });
+    put(el.strip, stripHtml(s, art));
+    if (s.selected.length) {
+      put(el.bar, barHtml(s.selected));
     }
   };
 };

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { join } from '../../../test/bot';
 import { TICK_HZ } from '../constants/core';
 import type { Every } from '../types';
-import { DROP_DELAY, MAX_SQUADS, SQUAD_TYPES } from './data';
+import { DROP_DELAY, MAX_SQUADS, SQUAD_TYPES, TRAIN_TIME } from './data';
 import { createMatch } from './match';
 import { recruitCost } from './recruit';
 
@@ -18,7 +18,18 @@ const deployed = (force: number[]) => {
   const send = (msg: object) => m.room.receive(c, JSON.stringify(msg));
   send({ t: 'ready', force });
   m.room.tick();
-  return { room: m.room, t: m.tactics, send, mine: () => m.tactics.squads().filter(s => !s.team) };
+  const run = (seconds: number) => {
+    for (let k = 0; k < seconds * TICK_HZ; k++) {
+      m.room.tick();
+    }
+  };
+  return {
+    room: m.room,
+    run,
+    t: m.tactics,
+    send,
+    mine: () => m.tactics.squads().filter(s => !s.team),
+  };
 };
 
 describe('a new squad bought during the match', () => {
@@ -29,10 +40,13 @@ describe('a new squad bought during the match', () => {
   });
 
   it('lands by the dropship in its class, and takes orders', () => {
-    const { room, t, send, mine } = deployed([1]);
+    const { room, run, t, send, mine } = deployed([1]);
     const before = t.bank()[0];
     send({ t: 'recruit', kind: 2 });
     expect(before - t.bank()[0]).toBeCloseTo(SQUAD_TYPES[2].cost);
+    // Loaded first, then in flight.
+    expect(mine()).toHaveLength(1);
+    run(TRAIN_TIME);
     const sq = mine()[1];
     expect(sq).toMatchObject({ n: 1, type: 2, role: SQUAD_TYPES[2].role });
     expect(sq.ids).toHaveLength(SQUAD_TYPES[2].size);
@@ -40,7 +54,7 @@ describe('a new squad bought during the match', () => {
     expect(sq.ids.every(id => t.benched(id) && !t.alive(id))).toBe(true);
     expect(t.priceOf(sq)).toBe(Infinity);
     let up = 0;
-    for (let k = 0; k <= DROP_DELAY * TICK_HZ + 1 && !up; k++) {
+    for (let k = 0; k <= (DROP_DELAY - TRAIN_TIME) * TICK_HZ + 1 && !up; k++) {
       room.tick();
       up = t.up(sq);
     }
@@ -54,13 +68,14 @@ describe('a new squad bought during the match', () => {
   });
 
   it('is refused without the points, past the last slot, and to the AI’s seat', () => {
-    const { t, send, mine } = deployed([1]);
+    const { run, t, send, mine } = deployed([1]);
     t.bank()[0] = 10;
     send({ t: 'recruit', kind: 0 });
-    expect(mine()).toHaveLength(1);
+    expect(t.trainings(0)).toEqual([]);
     t.bank()[0] = 10_000;
     for (let k = 0; k < 5; k++) {
       send({ t: 'recruit', kind: 0 });
+      run(TRAIN_TIME);
     }
     expect(mine()).toHaveLength(MAX_SQUADS);
     expect(new Set(mine().flatMap(s => s.ids)).size).toBe(3 + 3 * 4);
@@ -82,5 +97,63 @@ describe('a new squad bought during the match', () => {
     }
     expect(t.up(mine()[1])).toBeGreaterThan(0);
     expect(t.result()).toBeUndefined();
+  });
+});
+
+describe('a squad being loaded', () => {
+  const cost = SQUAD_TYPES[0].cost;
+
+  it('is held by a second click, goes on with a third, and lands DROP_DELAY of loading after', () => {
+    const { run, t, send, mine } = deployed([1]);
+    send({ t: 'recruit', kind: 0 });
+    run(TRAIN_TIME / 2);
+    expect(t.trainings(0)).toEqual([{ kind: 0, share: expect.closeTo(0.5, 1), paused: false }]);
+    send({ t: 'recruit', kind: 0 });
+    const { share } = t.trainings(0)[0];
+    run(TRAIN_TIME * 2);
+    expect(t.trainings(0)).toEqual([{ kind: 0, share, paused: true }]);
+    expect(mine()).toHaveLength(1);
+    send({ t: 'recruit', kind: 0 });
+    run(TRAIN_TIME / 2);
+    expect(t.trainings(0)).toEqual([]);
+    expect(mine()).toHaveLength(2);
+    expect(t.up(mine()[1])).toBe(0);
+    run(DROP_DELAY - TRAIN_TIME + 0.1);
+    expect(t.up(mine()[1])).toBeGreaterThan(0);
+  });
+
+  it('gives its points back when cancelled, and brings nobody', () => {
+    const { run, t, send, mine } = deployed([1]);
+    const before = t.bank()[0];
+    send({ t: 'recruit', kind: 0 });
+    expect(before - t.bank()[0]).toBeCloseTo(cost);
+    send({ t: 'recruit', kind: 0, cancel: true });
+    expect(t.bank()[0]).toBeCloseTo(before);
+    // Nothing more to give back.
+    send({ t: 'recruit', kind: 0, cancel: true });
+    expect(t.bank()[0]).toBeCloseTo(before);
+    run(DROP_DELAY);
+    expect(mine()).toHaveLength(1);
+  });
+
+  it('keeps a slot, each kind its own', () => {
+    const { t, send } = deployed([1, 1]);
+    t.bank()[0] = 10_000;
+    for (const kind of [0, 1, 2]) {
+      send({ t: 'recruit', kind });
+    }
+    expect(t.trainings(0).map(j => j.kind)).toEqual([0, 1]);
+  });
+
+  it('held, saves no side wiped out', () => {
+    const { room, t, send, mine } = deployed([1]);
+    send({ t: 'recruit', kind: 0 });
+    send({ t: 'recruit', kind: 0 });
+    for (const id of mine()[0].ids) {
+      t.alive(id)!.down = 1;
+    }
+    room.tick();
+    room.tick();
+    expect(t.result()).toBeDefined();
   });
 });

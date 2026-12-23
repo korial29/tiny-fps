@@ -1,6 +1,6 @@
 // The command bar (the user, 2026-12-21: formations, cover and stances hid behind keys, there was no
 // retreat, and every RTS has them at the bottom): a menu of its own that shows while squads are
-// selected, their portraits then their orders, stance and formations as plain icons, the ones in
+// selected, their orders, stance and formations as plain icons, the ones in
 // force lit; what each does and its key come on hover (tip.ts). control.ts takes the clicks
 // (hits.ts) and sends the same messages as the keys.
 import { FORMATIONS, offsetOf } from '../../src/shared/tactics/formation';
@@ -131,19 +131,14 @@ const lit = (cmd: string, sq: Squad): boolean => {
   }
 };
 
-/** The bar for the selected `squads`; `faces` their portraits (sidebar.ts). */
-export const barHtml = (squads: readonly Squad[], faces: string): string => {
+/** The bar for the selected `squads`, those outlined in the strip over it (strip.ts). */
+export const barHtml = (squads: readonly Squad[]): string => {
   const button = (cmd: string) => {
     const { label, key, about, icon } = COMMANDS[cmd];
     const on = squads.every(s => lit(cmd, s));
     return `<b data-cmd="${cmd}" class="${on ? 'on' : ''}" data-tip="${tip(label, key, about)}">${icon}</b>`;
   };
-  return [
-    faces,
-    ...[['hold', 'stop', 'cover', 'retreat'], ['attack', 'defend'], FORMATIONS].map(cmds =>
-      cmds.map(button).join(''),
-    ),
-  ]
-    .map(group => `<div>${group}</div>`)
+  return [['hold', 'stop', 'cover', 'retreat'], ['attack', 'defend'], FORMATIONS]
+    .map(group => `<div>${group.map(button).join('')}</div>`)
     .join('');
 };

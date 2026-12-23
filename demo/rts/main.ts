@@ -12,7 +12,7 @@
 // Controls in the tactics view: the arrows or the window's edges pan, Q/E turn, the wheel zooms,
 // the right button dragged turns and tilts (a squad selected: sets its move's facing), the middle
 // one dragged pans. 1/2/3, a click on a marker or a box dragged with the left button select a
-// squad (Shift+1/2/3 buys one from the bank while a slot is free); a right click on the ground moves it there (on a point: the point), on an enemy sends it
+// squad (Shift+1/2/3 loads one from the bank while a slot is free, again: holds it); a right click on the ground moves it there (on a point: the point), on an enemy sends it
 // at him; H holds, S stops, C takes cover, F cycles the formation (lot 1d: wedge, line, column,
 // spread, circle, block), V switches aggressive and defensive, X falls back; 0 selects every squad,
 // Shift with a click adds one; the command bar at the bottom (commands.ts) has the same orders. The hero plays in his squad meanwhile, driven by

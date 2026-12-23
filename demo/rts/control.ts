@@ -23,6 +23,7 @@ import { hitAt, hoverAt } from './hits';
 import type { Hit } from './hits';
 import { groundHit, rayOf } from './pick';
 import { RADAR_H, RADAR_W, fitOf, fromRadar } from './radar';
+import { SIDEBAR_W } from './skin';
 import { ATTACK, MOVE, SELECT } from './voice-lines';
 import type { OrderKind } from './voice-lines';
 import { centreOf } from '../../src/shared/tactics/squads';
@@ -64,7 +65,7 @@ export const createControl = (o: {
   /** What the controls read of the match (the host's layer or a remote page's side). */
   tactics: Pick<
     Side,
-    'squads' | 'team' | 'alive' | 'sees' | 'bank' | 'priceOf' | 'landing' | 'points'
+    'squads' | 'team' | 'alive' | 'sees' | 'bank' | 'priceOf' | 'landing' | 'points' | 'drops'
   >;
   /**
    * Sends a tactics message to the room (multiplayer lot 5): the orders and buys go over the wire,
@@ -114,11 +115,14 @@ export const createControl = (o: {
       Promise.resolve(o.lock.request.call(document.body) as unknown).catch(() => {});
     }
   };
-  /** Asks the room for a new squad of `kind` (recruit.ts): it refuses what our side cannot buy. */
+  /**
+   * A click on a new squad of `kind` (training.ts): the room loads it, holds its loading or goes on
+   * with it, and refuses what our side cannot buy.
+   */
   const recruit = (kind: number, pad = false) => o.send({ t: 'recruit', kind, pad });
   /**
-   * A click on the page's own (hits.ts) with `button`: a squad bought or reinforced (`shift`: on a
-   * flank), a squad selected (`shift`: with the others), an order of the command bar; on the radar, the
+   * A click on the page's own (hits.ts) with `button`: a squad loaded (the right button: given up)
+   * or reinforced (`shift`: on a flank), a squad selected, the camera over it (`shift`: with the others), an order of the command bar; on the radar, the
    * camera goes there or, with the right button, the selected squads.
    */
   const act = (hit: Hit, button: number, shift: boolean) => {
@@ -129,6 +133,8 @@ export const createControl = (o: {
       } else if (button === 0) {
         lookAt(x, z);
       }
+    } else if (hit.kind === 'recruit' && button === 2) {
+      o.send({ t: 'recruit', kind: hit.n, cancel: true });
     } else if (button !== 0) {
       return;
     } else if (hit.kind === 'recruit') {
@@ -140,7 +146,11 @@ export const createControl = (o: {
         give(sq, { kind: 'buy', pad: shift });
       }
     } else if (hit.kind === 'squad') {
-      pick(mine()[hit.n], shift);
+      const sq = mine()[hit.n];
+      pick(sq, shift);
+      if (sq && !shift) {
+        focus(sq);
+      }
     } else if (hit.kind === 'cmd') {
       command(COMMANDS[hit.cmd].order);
     }
@@ -150,6 +160,18 @@ export const createControl = (o: {
     cam.x = Math.max(box.x0, Math.min(box.x1, x));
     cam.z = Math.max(box.z0, Math.min(box.z1, z));
   };
+  /** The camera over `sq`, or over where it lands, in the middle of the view the sidebar leaves. */
+  const focus = (sq: Squad) => {
+    const at =
+      centreOf(sq, tactics.alive) ??
+      tactics.drops().find(d => d.team === sq.team && d.n === sq.n)?.at;
+    if (at) {
+      lookAt(at[0], at[2]);
+      pan(cam, (SIDEBAR_W / 2) * metresPx(), 0, box);
+    }
+  };
+  /** Metres on the ground a CSS pixel covers, about. */
+  const metresPx = () => (cam.h * 1.6) / innerHeight;
   const clamp = (x: number, y: number): [number, number] => [
     Math.max(0, Math.min(innerWidth - 1, x)),
     Math.max(0, Math.min(innerHeight - 1, y)),
@@ -479,8 +501,8 @@ export const createControl = (o: {
         cam.yaw += e.movementX * DRAG_TURN;
         tilt(cam, e.movementY * DRAG_TURN);
       } else if (buttons & 4) {
-        // The ground follows the cursor, about: a pixel is the height over the window's height.
-        const k = (cam.h * 1.6) / innerHeight;
+        // The ground follows the cursor, about.
+        const k = metresPx();
         pan(cam, -e.movementX * k, e.movementY * k, box);
       } else if (buttons & 1 && press?.drag) {
         drag = [

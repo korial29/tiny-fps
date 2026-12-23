@@ -10,6 +10,7 @@ import type { HeroStatus } from '../../../src/shared/tactics/heroes';
 import type { Point } from '../../../src/shared/tactics/points';
 import type { Result, TacticsResult } from '../../../src/shared/tactics/result';
 import type { Squad } from '../../../src/shared/tactics/squads';
+import type { Training } from '../../../src/shared/tactics/training';
 import type { Site } from '../../../src/shared/tactics/buildings/site/place';
 import type { PlayerState, SocketLike } from '../../../src/shared/types';
 import type { World, WorldDef } from '../../../src/shared/world';
@@ -33,6 +34,8 @@ export interface Side {
   priceOf(sq: Squad): number;
   landing(hit: Vec3): Vec3;
   drops(): readonly DropView[];
+  /** Our squads being loaded. */
+  trainings(): readonly Training[];
   held(): readonly number[];
   high(sq: Squad): boolean;
   income(team: number): number;

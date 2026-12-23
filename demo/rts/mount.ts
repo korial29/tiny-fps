@@ -210,7 +210,9 @@ export const mountTactics = (
   /** Draws the boards, and reads where the consoles stand (once a draw: a layout read). */
   const show = () => {
     panels();
-    covered = [page.side.root, page.bar].filter(e => !e.hidden).map(e => e.getBoundingClientRect());
+    covered = [page.side.root, page.strip, page.bar]
+      .filter(e => !e.hidden)
+      .map(e => e.getBoundingClientRect());
     control.hover();
   };
   const radar = createRadar({

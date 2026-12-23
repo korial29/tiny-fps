@@ -4,8 +4,8 @@ import { paint } from '../art';
 
 const [W, H] = [64, 64];
 
-/** The tile of class `role` as a data URL, undefined until the art is in. */
-export const createPortraits = (): ((role: number) => string | undefined) => {
+/** The tile of class `role` as a data URL, undefined until the art is in (`ready` is told then). */
+export const createPortraits = (ready?: () => void): ((role: number) => string | undefined) => {
   let urls: string[] = [];
   import('../../src/client/hud/cast-art')
     .then(({ ART, ART_KEYS }) => {
@@ -15,6 +15,7 @@ export const createPortraits = (): ((role: number) => string | undefined) => {
         paint(c.getContext('2d')!, picture, W, H, ART_KEYS);
         return c.toDataURL();
       });
+      ready?.();
     })
     // The cards stay without a picture.
     .catch(() => {});

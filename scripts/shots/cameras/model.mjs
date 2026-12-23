@@ -30,6 +30,9 @@ export const modelCams = (view = {}, tile = {}) => {
     // his waist: the opening screen's heroes (scripts/art/title.py, 2026-12-21). Not moved by `view`.
     posterl: { orbit: { away: 6, fov: 27, deg: 25, eye: 1, at: 1.05 } },
     posterr: { orbit: { away: 6, fov: 27, deg: -25, eye: 1, at: 1.05 } },
+    // The posterr view from low down, the eye as high over his ground as the opening picture's horizon
+    // is: its marine in his combat-ready idle, legs apart (scripts/art/title.py, 2026-12-23).
+    posterlow: { orbit: { away: 6, fov: 27, deg: -25, eye: 0.45, at: 0.95 } },
     // The same head to soles from behind on his right, so the rifle he aims shows past his shoulder:
     // the defenders of the conquest's defence briefing, holding it (2026-12-21).
     backq150: { orbit: { away: 9, fov: 15.5, deg: -150, eye: 1.0, at: 0.92 } },

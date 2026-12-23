@@ -22,7 +22,7 @@ def collar(b, X, Y):
     out = np.zeros(X.shape, bool)
     for s in (-1, 1):
         t = np.clip((30 - Y) / 26, 0, 1)
-        inner, outer = 5 + 14 * t ** 2.8, 21 + 3 * t + 10 * t ** 2.2 + 0.5 * np.clip(4 - Y, 0, 4)
+        inner, outer = 5 + 14 * t ** 2.8, 21 + 3 * t + 10 * t ** 2.2
         p = (s * X - inner) / (outer - inner)  # 0 at the neck, 1 at the outer edge
         q = np.clip(p, 0, 1)
         brim = 5.5 - 5.5 * q ** 1.3 + 2.2 * np.sin(np.pi * q)  # the top, dipping, up to the point

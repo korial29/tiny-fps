@@ -49,7 +49,9 @@ export type CombatTracer = Pick<
   | 'electrify'
   | 'tesla'
 > &
-  Partial<Pick<Tracer, 'ricochet' | 'streak'>>;
+  Partial<Pick<Tracer, 'ricochet' | 'streak'>> &
+  // A test's stub has none.
+  Partial<Pick<Tracer, 'guns'>>;
 export type CombatBalls = Pick<Balls, 'fire' | 'frame'> &
   Partial<Pick<Balls, 'flak' | 'volley' | 'bounced' | 'free'>>;
 

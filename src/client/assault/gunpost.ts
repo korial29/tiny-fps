@@ -9,6 +9,7 @@ import { gunsOf } from '../../shared/assault/gun';
 import { NOBODY } from '../../shared/types';
 import type { AssaultState, PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
+import type { Tracer } from '../beams/types';
 import { glow } from '../flag/flag';
 import { basis, place } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -24,6 +25,8 @@ import { redden } from './gun/redden';
 import { gunEye, mounted } from './gun/rider';
 import { createHeatBar } from './heat';
 import { LEAVE_ACT, gunAct } from './hint';
+import { muzzles } from './muzzle';
+import type { Firing } from './muzzle';
 import { createReticle } from './reticle';
 import { createShake } from './shake';
 import type { Shake } from './shake';
@@ -62,6 +65,14 @@ export interface GunPost {
    * recoils them by it. Returns the held one's for the camera, `zoom` (0 to 1) in; undefined off a gun.
    */
   shake(held: Held, a: AssaultState | undefined, dt: number, zoom: number): Shake | undefined;
+  /** After shake(): the muzzles that fired flash, and the bolts leave them (muzzle.ts); `bodies` with the own one, `you`, on his live look. */
+  fire(
+    tracer: Pick<Tracer, 'flash' | 'guns'>,
+    bodies: readonly PlayerState[],
+    a: AssaultState | undefined,
+    you?: number,
+    held?: Held,
+  ): void;
   /** The own eye as drawn on the gun he holds (`held`), looking `yaw`, `pitch`; undefined off a gun. */
   eye(held: Held, yaw: number, pitch: number): Vec3 | undefined;
   /**
@@ -160,6 +171,19 @@ export const createGunPost = (screen: HTMLElement, world: World): GunPost => {
             : shake(g && g.gunner !== NOBODY ? g : undefined, dt, 0, SHAKE.far);
       });
       return held && kicks[held.k];
+    },
+    fire(tracer, bodies, a, you, held) {
+      const firing: Firing[] = [];
+      guns.forEach(({ gun: seat }, k) => {
+        const by = held?.k === k ? you : a?.guns[k]?.gunner;
+        const kick = kicks[k];
+        const p = by === undefined || by === NOBODY ? undefined : bodies.find(q => q.id === by);
+        // Off his gun as predicted, the own one is not the snapshot's gunner any more.
+        if (p && kick && (p.id !== you || held?.k === k)) {
+          firing.push({ seat, by: p.id, yaw: p.yaw, pitch: p.pitch, kick });
+        }
+      });
+      muzzles(tracer, firing);
     },
     eye: (held, yaw, pitch) => held && gunEye(guns[held.k].gun, yaw, pitch),
     draw(o, eye, bodies, a, pieces) {

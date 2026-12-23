@@ -8,6 +8,9 @@ import { SHAKE } from './data';
 export interface Shake {
   back: number;
   barrels: [number, number];
+  /** Whether a bolt left this frame, and the barrel the last one left by (0 left, 1 right). */
+  shot: boolean;
+  side: number;
   x: number;
   y: number;
   roll: number;
@@ -16,13 +19,14 @@ export interface Shake {
 
 /** The shake of the gun held, by its heat as predicted: it rises on the ticks that fire. */
 export const createShake = (random: () => number = Math.random) => {
-  const s: Shake = { back: 0, barrels: [0, 0], x: 0, y: 0, roll: 0, fov: 0 };
-  let [heat, live, beat, side] = [-1, 0, 0, 0];
+  const s: Shake = { shot: false, side: 1, back: 0, barrels: [0, 0], x: 0, y: 0, roll: 0, fov: 0 };
+  let [heat, live, beat] = [-1, 0, 0];
   /** One bolt: the barrels back, the rest thrown aside at random. */
   const bolt = (k: number) => {
     const aside = () => (random() * 2 - 1) * k;
-    s.barrels[side] = SHAKE.stroke;
-    side = 1 - side;
+    s.shot = true;
+    s.side = 1 - s.side;
+    s.barrels[s.side] = SHAKE.stroke;
     s.back = SHAKE.back * (0.75 + 0.25 * random());
     s.x += aside() * SHAKE.eye;
     s.y += (0.4 + 0.6 * random()) * k * SHAKE.eye;
@@ -36,6 +40,7 @@ export const createShake = (random: () => number = Math.random) => {
     zoom = 0,
     hold = SHAKE.hold,
   ): Shake => {
+    s.shot = false;
     if (!held) {
       [heat, live, beat] = [-1, 0, 0];
       return Object.assign(s, { back: 0, barrels: [0, 0], x: 0, y: 0, roll: 0, fov: 0 });

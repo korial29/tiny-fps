@@ -23,7 +23,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     vision,
     botcam,
     hunt,
-    parts: { fx, chase, killcam, followcam, deathcam, crawl, body, beast },
+    parts: { tracer, fx, chase, killcam, followcam, deathcam, crawl, body, beast },
   } = s;
   const { eye, rovers, driving, dt, me, others } = fr;
   // The camera moves for the eye only: the inputs keep sending the real height and angles. A
@@ -41,6 +41,9 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const rides = seat && s.guns?.eye(held, ctl.yaw, ctl.pitch);
   // Its kick as it fires (assault/shake.ts): the eye, the roll and the width, never the look.
   const jolt = s.guns?.shake(seat ? held : undefined, s.match?.assault, dt, vision.scope);
+  // Its flash and its bolts' muzzle, and the other gunners' (assault/muzzle.ts).
+  const own = me && { ...me, yaw: ctl.yaw, pitch: ctl.pitch };
+  s.guns?.fire(tracer, own ? [own, ...others] : others, s.match?.assault, s.you.id, held);
   const cam: [number, number, number] = rides
     ? [
         rides[0] + Math.cos(ctl.yaw) * (jolt?.x ?? 0),

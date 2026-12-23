@@ -2,7 +2,7 @@
 // bunker `k` turned `aim` degrees off its seat (yaw to the left, pitch up), `heat` of the way to
 // overheating, manned by the page's runner when `man` (round its pivot, his hands on its grips,
 // his own eye behind its slot in first person), else drooping in its seat.
-import { GUN_COOL, GUN_FIRE, GUN_HEAT } from '../src/shared/assault/data';
+import { GUN_COOL, GUN_FIRE, GUN_HEAT, GUN_RANGE } from '../src/shared/assault/data';
 import * as guns from '../src/shared/assault/gun';
 import type { AssaultDef } from '../src/shared/assault/types';
 import { NOBODY } from '../src/shared/types';
@@ -12,7 +12,11 @@ import type { Seat } from '../src/shared/assault/types';
 import { EYE } from '../src/shared/constants/core';
 import { createGunPost } from '../src/client/assault/gunpost';
 import type { Shake } from '../src/client/assault/shake';
+import type { Tracer } from '../src/client/beams/types';
+import { TRAIL } from '../src/client/combat/balls';
+import { basis } from '../src/client/mesh';
 import type { Vec3 } from '../src/client/mesh';
+import { BOLT, BOLT_SPEED } from '../src/shared/constants/guns';
 import type { Pieces } from '../src/client/render/store';
 import type { Out } from '../src/client/verts';
 import { st } from './shots/state';
@@ -92,18 +96,46 @@ export const createGunShots = (world: World) => {
   });
   /** The guns' kick at the page's clock (assault/shake.ts), once a frame; a tree from before has none. */
   let kicked = -1;
+  let bolts: { from: Vec3; d: Vec3; s: number }[] = [];
   let jolt: Shake | undefined;
-  const kick = (g: Gun, own: boolean, id: number) => {
+  const kick = (g: Gun, id: number) => {
+    if (st.now < kicked) {
+      bolts = [];
+    }
     if (post && kicked !== st.now) {
       kicked = st.now;
-      const held = own ? { k: g.k, heat: heatOf(g), hot: false } : undefined;
+      const held = { k: g.k, heat: heatOf(g), hot: false };
       jolt = (post as Partial<typeof post>).shake?.(held, stateOf(g, id), st.dt, 0);
     }
     return jolt;
   };
   return {
+    /** The burst's flashes and bolts on `tracer`, after kick() (assault/muzzle.ts): the bolts as the host flies them. */
+    fire(tracer: Tracer, g: Gun, me: PlayerState) {
+      const p = post as Partial<typeof post>;
+      if (!g.play || !p?.fire) {
+        return;
+      }
+      tracer.update(st.dt);
+      const [yaw, pitch] = lookOf(g);
+      p.fire(tracer, [{ ...me, yaw, pitch }], stateOf(g, me.id));
+      const [, , d] = basis(yaw, pitch);
+      const tip = tracer.guns.get(me.id);
+      if (tip && jolt?.shot) {
+        bolts.push({ from: tip, d, s: 0 });
+      }
+      bolts = bolts.filter(b => (b.s += BOLT_SPEED * st.dt) < GUN_RANGE);
+      tracer.orbs(
+        bolts.map(b => ({
+          p: b.from.map((v, i) => v + b.d[i] * b.s) as Vec3,
+          d: b.d,
+          tail: Math.min(b.s, TRAIL),
+          power: BOLT,
+        })),
+      );
+    },
     /** The own gun's kick, for his own eyes. */
-    kick: (g: Gun, id: number) => kick(g, true, id),
+    kick,
     /** The runner at the gun's place, his look on its aim (as the room's sit() puts him). */
     seat(me: PlayerState, g: Gun) {
       const [yaw, pitch] = lookOf(g);
@@ -120,7 +152,7 @@ export const createGunShots = (world: World) => {
     },
     /** The guns, the held one turned to its gunner: Renderer.frame()'s `more`. */
     more: (g: Gun, eye: () => Vec3, me: PlayerState | undefined) => (v: Out, pieces: Pieces) => {
-      kick(g, false, me?.id ?? NOBODY);
+      kick(g, me?.id ?? NOBODY);
       post?.draw(v, eye(), me && g.man ? [me] : [], stateOf(g, me?.id ?? NOBODY), pieces);
     },
   };

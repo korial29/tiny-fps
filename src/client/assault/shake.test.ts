@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { createShake } from './shake';
 import { SHAKE } from './data';
+import { muzzles } from './muzzle';
+import type { Vec3 } from '../mesh';
 
 const DT = 1 / 120;
 
@@ -57,6 +59,41 @@ describe('the mounted gun’s kick', () => {
     expect(peak(1)).toBeCloseTo(peak(0) * SHAKE.zoomed, 6);
     const shake = createShake();
     run(shake, 30, 0, true);
-    expect(shake(undefined, DT)).toEqual({ back: 0, x: 0, y: 0, roll: 0, fov: 0, barrels: [0, 0] });
+    expect(shake(undefined, DT)).toMatchObject({
+      shot: false,
+      back: 0,
+      x: 0,
+      y: 0,
+      roll: 0,
+      fov: 0,
+      barrels: [0, 0],
+    });
+  });
+});
+
+describe('the mounted gun’s muzzles', () => {
+  it('flashes green at the barrel that fires, left and right in turn, where his bolts leave', () => {
+    const shake = createShake();
+    const flashes: { p: Vec3; green?: boolean }[] = [];
+    const tracer = {
+      guns: new Map<number, Vec3>(),
+      flash: (p: Vec3, _o?: boolean, _h?: number, _g?: boolean, green?: boolean) =>
+        void flashes.push({ p, green }),
+    };
+    // Facing -z from the origin.
+    const seat: [number, number, number, number] = [0, 0, 0, 0];
+    for (let i = 0; i < 60; i++) {
+      const kick = shake({ heat: 3 * i, hot: false }, 1 / 60);
+      muzzles(tracer, [{ seat, by: 5, yaw: 0, pitch: 0, kick }]);
+      if (kick.shot) {
+        expect(tracer.guns.get(5)).toEqual(flashes.at(-1)!.p);
+      }
+    }
+    expect(flashes.length).toBeGreaterThanOrEqual(11);
+    expect(flashes.every(f => f.green && f.p[2] < -1)).toBe(true);
+    flashes.slice(1).forEach((f, i) => expect(f.p[0] * flashes[i].p[0]).toBeLessThan(0));
+    // Off the gun, none is left.
+    muzzles(tracer, []);
+    expect(tracer.guns.size).toBe(0);
   });
 });

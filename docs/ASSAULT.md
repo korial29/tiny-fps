@@ -285,6 +285,8 @@ ferns on the hill", "a vegetated dune: sand with ferns and patches of grass at i
 - Kick (the user, 2026-12-23): each bolt drives one barrel's muzzle 20 cm into its jacket, left and right in turn,
   on everybody's guns; its gunner's eye, roll (about 0.3°) and view width jolt with it, half as much zoomed
   (`assault/shake.ts`, `SHAKE`). The look never moves.
+- Shots seen (the user, 2026-12-23): a green flash and its light at the barrel that fires, and the green bolt drawn from
+  that muzzle, for every gunner (`assault/muzzle.ts`, `Tracer.guns`).
 - Open nests (`AssaultDef.nests`, 0 to 4; the user, 2026-12-22: "add 2 machine guns"): a nest's gun
   works exactly as a bunker's, and goes with the bunker `of`: its defenders' while that one holds,
   the attackers' once it fell. `gunsOf()` is the one list of guns the rules, the wire, the bots and the

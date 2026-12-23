@@ -64,6 +64,11 @@ export const flight = (
     now,
     id => {
       const p = id == me?.id ? me : others.find(q => q.id == id);
+      // On a bunker's gun, from its muzzle (assault/muzzle.ts).
+      const mounted = tracer.guns?.get(id);
+      if (mounted) {
+        return mounted;
+      }
       // Seated, his balls are his rover's bolts: they leave from its lasers, where they are.
       return !p || p.mode === MODE.RIDE ? undefined : p === me ? from : gun(p);
     },

@@ -225,6 +225,12 @@ export const step = (cam: Cam & Fly) => {
   }
   // The overhead view's cut-away round the fighters (Fly.cut): none on a camera without one.
   cutFor(squad, 'at' in cam ? cam.at : eye, cam.cut);
+  // A bunker gun's burst (Fly.gun.play): its flashes and bolts.
+  const burst = cam.gun?.play && guns && st.me ? cam.gun : undefined;
+  if (burst) {
+    guns!.kick(burst, st.me!.id);
+    guns!.fire(st.tracer, burst, st.me!);
+  }
   rd.frame(
     eye,
     look,
@@ -238,11 +244,11 @@ export const step = (cam: Cam & Fly) => {
     ],
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
-    cfg.zap ? st.tracer.lights() : [],
+    cfg.zap || burst ? st.tracer.lights() : [],
     first && !('fp' in cam && cam.fp.bare) ? st.own : undefined,
     // The landing's barges at the camera's round tick (Fly.landing): none without it.
     cam.landing === undefined ? undefined : { bases: [], flags: [], landing: landingOf(cam) },
-    cam.fly && st.me ? (flying(cam.fly) as never) : cfg.zap ? st.tracer : sparks,
+    cam.fly && st.me ? (flying(cam.fly) as never) : cfg.zap || burst ? st.tracer : sparks,
     cfg.park ? park(world) : undefined,
     undefined,
     cam.gun && guns

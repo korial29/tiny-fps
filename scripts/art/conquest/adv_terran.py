@@ -26,6 +26,7 @@ from PIL import Image
 
 from .advisor_hd import H, W, blendm, dot, eye, glow, lit_trace, noise, quantise_soft
 from .adv_terran_arm import arm
+from .adv_terran_neck import neck
 from .dictator_hd import ramp
 from .realism import Picture, blur, edge, grid, hexf, selout
 from .terran_hd import MATERIALS, marine_kinds
@@ -361,6 +362,7 @@ def advisor_terran():
     d = np.hypot(x - GLOBE[0], y - GLOBE[1])
     spill = body & (d < 420)  # the globe's cold light on what faces it, fading with distance
     c[spill] += HOLO_LIGHT * 0.12 * np.exp(-d[spill] / 120)[..., None]
+    neck(c)
     hologram(c)
     head = body & (y < FY + 132) & (x > FX + 236)
     # The gloves dithered as softly as his face: their leather keeps to its own colours, not the

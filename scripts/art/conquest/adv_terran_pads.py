@@ -117,9 +117,12 @@ def bare_shoulders(c, body, back):
     # The old plates' glare on the breastplate's ends, faded out to its middle.
     k = (0.85 * poly(*UPPER) * np.clip(np.maximum(668 - x, x - 716) / 24, 0, 1))[..., None]
     c[:] = c * (1 - k) + ramp(np.clip(0.30 + 0.30 * np.clip(lum, 0, 0.5) - 0.06 * (x > 700), 0, 1), PLATE) * k
-    for pts in CUTS:
-        stroke(c, pts, '#7b8cc1', 0.85)
-    stroke(c, SUIT_FAR[:3], '#684637', 0.7)  # the dawn along the shoulders, as on the trace
+    # The breastplate's lit top edge up to its far corner; its end there dark against the arm; the far
+    # shoulder's edge quiet, no dashed line (the user, 2026-12-23: a contour that is not logical).
+    stroke(c, CUTS[0], '#0c1338', 0.8)
+    stroke(c, ((627, 180), (636, 186), (647, 191)), '#7b8cc1', 0.85)
+    stroke(c, CUTS[1], '#7b8cc1', 0.85)
+    stroke(c, SUIT_FAR[:3], '#1c263a', 0.8)
     stroke(c, ((764, 176), (782, 182), (792, 187)), '#684637', 0.7)
     return (body & ~old) | suit
 

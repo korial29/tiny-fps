@@ -1,9 +1,10 @@
 """The two runners of the raid's trial (2026-12-24), read off the user's picture in its own pixels: where
 each is cut, its joints, and the three poses that follow the picture's own. A run in place in four
 poses: one leg stretched behind and the other reaching (0, the picture), the first swinging through under
-the body while the other carries it (1), the two exchanged (2), and back (3). The body is lowest over the
-carrying leg; no two poses share a height, a nod or a step of the tail."""
-from .raid_rig import Limb, Piece, Pose, Runner
+the body while the other carries it (1), the two exchanged (2), and back (3). No two poses share a height, a nod or a step of the tail."""
+from .raid_crawler import CRAWLER
+from .raid_rig import Horn, Limb, Piece, Pose, Runner, Shade
+from .raid_swarm import SWARM
 
 # The big one on the left.
 NEAR = Runner(
@@ -45,17 +46,22 @@ NEAR = Runner(
     order=('tail', 'reach', 'far', 'body', 'near', 'arm'),
     rim=((206, 76, 66), (150, 58, 58), (84, 42, 58), (78, 44, 64), (92, 74, 98), (146, 116, 130), (200, 132, 120), (240, 134, 96)),
     line=(6, 4, 12),
+    # Reworked (2026-12-24, the trial approved): it stands taller over the carrying leg, and the two crossings differ,
+    # the one with its leg folded low, the other with its knee driven high and its hands up.
     poses=(
-        Pose((0, 3), 1, {'near': ((108, 325), (76, 313), (61, 331)), 'far': ((129, 325), (100, 338), (109, 355)),
-                         'arm': ((85, 270), (130, 279)), 'reach': ((141, 276),)}, 0.27),
+        Pose((0, 1), 1, {'near': ((115, 318), (81, 324), (69, 343)), 'far': ((137, 310), (117, 343), (133, 356)),
+                         'arm': ((82, 267), (126, 283)), 'reach': ((143, 270),)}, 0.27),
         Pose((1, -1), 0, {'near': ((134, 301), (128, 335), (138, 355)), 'far': ((89, 331), (47, 331), (42, 352)),
                           'arm': ((79, 262), (124, 271)), 'reach': ((143, 268),)}, 0.52),
-        Pose((0, 4), -1, {'near': ((113, 325), (85, 335), (95, 355)), 'far': ((131, 327), (92, 314), (70, 324)),
-                          'arm': ((84, 269), (130, 283)), 'reach': ((141, 279),)}, 0.78)),
+        Pose((1, -4), -1, {'near': ((121, 306), (101, 337), (115, 356)), 'far': ((144, 294), (117, 320), (109, 341)),
+                           'arm': ((88, 262), (133, 262)), 'reach': ((139, 277),)}, 0.78)),
     sway=((3, 6), 0.55),
-    # The spurs of its knee and of its two heels.
-    spurs=(((145, 290), (148, 285), (152, 286), (158, 290), (158, 292), (150, 293)), ((26, 314), (30, 314), (36, 323), (32, 323)),
-           ((120, 351), (120, 348), (130, 342), (132, 346)), ((128, 340), (138, 340), (141, 355), (146, 359), (133, 359), (129, 350))))
+    # What the picture shows of its far foot, which the frame cuts.
+    spurs=(((120, 351), (120, 348), (130, 342), (132, 346)), ((128, 340), (138, 340), (141, 355), (146, 359), (133, 359), (129, 350))),
+    # The spurs of its knee and heels turn with the thigh and the foot; the far heel's is the near one's, like the foot.
+    horns=(Horn(((143, 290), (147, 285), (152, 286), (158, 290), (158, 292), (150, 294), (145, 297)), 'far', 0),
+           Horn(((27, 314), (30, 314), (36, 321), (39, 323), (36, 328), (33, 325)), 'near', 2),
+           Horn(((27, 314), (30, 314), (36, 321), (39, 323), (36, 328), (33, 325)), 'far', 2)))
 
 # The one below the rift.
 MID = Runner(
@@ -88,12 +94,17 @@ MID = Runner(
     rim=((214, 100, 84), (92, 37, 46), (24, 18, 30), (18, 14, 26), (24, 20, 36), (70, 46, 66), (214, 116, 98), (240, 134, 96)),
     line=(18, 5, 14),
     poses=(
-        Pose((0, 2), 1, {'near': ((283, 306), (272, 304), (262, 311)), 'far': ((290, 304), (279, 311), (289, 321)),
-                         'arm': ((269, 278), (279, 290)), 'reach': ((299, 288), (308, 294))}, 0.24),
+        Pose((0, 0), 1, {'near': ((282, 302), (270, 304), (264, 314)), 'far': ((291, 300), (283, 313), (294, 321)),
+                         'arm': ((268, 277), (278, 290)), 'reach': ((299, 288), (308, 294))}, 0.24),
         Pose((1, -1), 0, {'near': ((288, 298), (287, 311), (297, 319)), 'far': ((271, 303), (257, 301), (249, 311)),
                           'arm': ((275, 283), (289, 288)), 'reach': ((296, 288), (306, 289))}, 0.53),
-        Pose((0, 1), -1, {'near': ((285, 304), (274, 310), (284, 320)), 'far': ((291, 303), (278, 300), (268, 307)),
-                          'arm': ((270, 279), (282, 287)), 'reach': ((299, 286), (309, 288))}, 0.77)),
+        Pose((1, -2), -1, {'near': ((284, 299), (276, 311), (287, 320)), 'far': ((295, 293), (285, 304), (281, 315)),
+                           'arm': ((272, 281), (286, 283)), 'reach': ((299, 281), (308, 282))}, 0.77)),
     sway=((2.5, 3.5), 0.55), trim=1,
-    spurs=(((263, 266), (268, 268), (268, 276), (264, 277)),))  # the point of its elbow
-RUNNERS = {'near': NEAR, 'fourth': MID}
+    spurs=(((263, 266), (268, 268), (268, 276), (264, 277)),),  # the point of its elbow
+    # Its shadow goes with the foot that carries it.
+    shade=Shade(((291, 322), (304, 322), (304, 324), (300, 326), (295, 329), (293, 331), (284, 332), (283, 330), (288, 327)),
+                (-9, -6, -16)))
+
+# The fifteen, from the farthest: each is laid over those before it (actors.py).
+RUNNERS = {**{who: r for who, r in SWARM.items() if who != 'low'}, 'fourth': MID, 'low': SWARM['low'], 'crawler': CRAWLER, 'near': NEAR}

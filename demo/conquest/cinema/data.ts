@@ -213,11 +213,24 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
   ],
   // The xenos run (the user, 2026-12-21: "les xeno courent"), quick and none in step, the near
   // one a heavier stride; our flag waves and the two on the wall fire down into them. On the user's
-  // picture (2026-12-24) two run for now, the near one and the one below the rift, for them to judge.
+  // own picture (2026-12-24) all fifteen run, in the order they are laid, the farthest first.
   'briefing-raid': [
     { who: 'banner', run: { rate: 5.2, from: 0 } },
-    { who: 'near', run: { rate: 5.3, from: 0 } },
+    { who: 'last', run: { rate: 6.7, from: 1.9 } },
+    { who: 'far', run: { rate: 6.0, from: 0.2 } },
+    { who: 'third', run: { rate: 6.1, from: 3.3 } },
+    { who: 'first', run: { rate: 6.5, from: 2.4 } },
+    { who: 'rift', run: { rate: 5.5, from: 1.5 } },
+    { who: 'climber', run: { rate: 6.3, from: 0.4 } },
+    { who: 'front', run: { rate: 5.7, from: 3.6 } },
+    { who: 'sixth', run: { rate: 6.4, from: 0.9 } },
+    { who: 'second', run: { rate: 5.8, from: 2.1 } },
+    { who: 'fifth', run: { rate: 6.2, from: 2.7 } },
+    { who: 'west', run: { rate: 6.6, from: 3.0 } },
     { who: 'fourth', run: { rate: 5.9, from: 1.2 } },
+    { who: 'low', run: { rate: 5.6, from: 1.7 } },
+    { who: 'crawler', run: { rate: 5.4, from: 2.6 } },
+    { who: 'near', run: { rate: 5.3, from: 0 } },
     { who: 'left', fire: { slot: 23, shots: 3, gap: 3, seed: 21 } },
     { who: 'right', fire: { slot: 29, shots: 3, gap: 2, seed: 22 } },
   ],

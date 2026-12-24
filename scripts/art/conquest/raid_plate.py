@@ -9,12 +9,16 @@ from .realism import B4
 
 # The tracers in the air in the picture (from, to).
 TRACERS = (((643, 143), (687, 141)), ((574, 167), (632, 157)), ((494, 208), (543, 194)), ((616, 222), (683, 186)))
-# The figures that stand by the holes, and the moon's and the drone's light: no ground nor sky to copy.
-BARRED = ((236, 226, 266, 260), (318, 226, 352, 262), (350, 260, 415, 332), (390, 215, 416, 252), (505, 218, 575, 262),
-          (575, 60, 632, 95), (600, 222, 660, 280))
+# The drone and its light: no sky to copy.
+BARRED = ((575, 60, 632, 95),)
 # What the wall and its men cover, clear of the flashes' glow: it stays as painted.
 WALL = ((727, 136), (746, 136), (745, 126), (753, 126), (754, 135), (759, 138), (759, 158), (756, 168), (745, 168), (745, 164),
         (747, 150), (740, 150), (727, 142))
+# The cliff's edge, to the picture's corner: it stays as painted, and no ground is copied from it.
+ROCK = ((722, 212), (717, 228), (716, 250), (709, 257), (704, 262), (699, 278), (691, 290), (687, 305), (683, 315), (676, 319), (660, 340),
+        (655, 360), (960, 360), (960, 212))
+# Where the searchlight falls on the plain: a smooth light, carried across the holes and not patched.
+BEAM = ((536, 262), (560, 246), (610, 222), (730, 205), (730, 262), (700, 300), (690, 320), (640, 320), (536, 300))
 HALF = 4  # a patch's half width
 REACH = (150, 8)  # how far a patch may come from, across and down: the light falls with the height
 
@@ -95,16 +99,44 @@ def rebuilt(pic, hole, barred, reach=REACH, stray=1.0):
     return out.astype(np.uint8)
 
 
-def fade(out, hole, solid):
+def islands(m):
+    """The mask's separate pieces."""
+    left = m.copy()
+    while left.any():
+        one = np.zeros_like(m)
+        one[np.unravel_index(np.argmax(left), m.shape)] = True
+        while True:
+            grown = spread(one, 2) & m
+            if (grown == one).all():
+                break
+            one = grown
+        left &= ~one
+        yield one
+
+
+def patched(pic, hole, barred):
+    """rebuilt(), each piece of the hole by itself: the same, many times faster."""
+    out = pic.copy()
+    for one in islands(hole):
+        ys, xs = np.nonzero(one)
+        box = (slice(max(0, ys.min() - 4 * REACH[1]), ys.max() + 4 * REACH[1] + 1),
+               slice(max(0, xs.min() - 2 * REACH[0]), xs.max() + 2 * REACH[0] + 1))
+        new = rebuilt(pic[box], one[box], (barred | hole)[box])
+        out[one] = new[one[box]]
+    return out
+
+
+def fade(out, hole, solid, inks=(700, 100, 900, 150), turns=600):
     """The searchlight's soft edge behind the right gunner's fire: the light round the hole carried
-    smoothly across it, then dithered between the picture's cold colours. `solid`: throws no light on it."""
+    smoothly across it, then dithered between the picture's cold colours. `solid`: throws no light on it;
+    `inks`: where its colours are taken; `turns`: how long it spreads."""
     c, open_ = out.astype(float), (~solid).astype(float)[..., None]
-    turns = [(k, axis) for k in (1, -1) for axis in (0, 1)]
-    count = np.maximum(1, sum(np.roll(open_, k, axis) for k, axis in turns))
-    for _ in range(600):
-        mean = sum(np.roll(c * open_, k, axis) for k, axis in turns) / count
+    ways = [(k, axis) for k in (1, -1) for axis in (0, 1)]
+    count = np.maximum(1, sum(np.roll(open_, k, axis) for k, axis in ways))
+    for _ in range(turns):
+        mean = sum(np.roll(c * open_, k, axis) for k, axis in ways) / count
         c[hole] = mean[hole]
-    near = out[100:150, 700:900].reshape(-1, 3)
+    near = out[inks[1]:inks[3], inks[0]:inks[2]].reshape(-1, 3)
     inks = np.unique(near[(near[:, 2] > near[:, 0]) & (near[:, 2] < near[:, 1] * 2.2)], axis=0).astype(float)
     for y, x in zip(*np.nonzero(hole)):
         p, q = np.argsort(((inks - c[y, x]) ** 2).sum(-1))[:2]
@@ -118,10 +150,17 @@ def plate(pic, runners):
     flash, trail = lit(pic)
     y, x = np.mgrid[0:H, 0:W]
     cloth = within((FLAG[0], FLAG[1], FLAG[2], FLAG[3] + 2)) & ~within((896, 0, 910, 14)) & ~within((900, 51, 910, 60))  # the pole stays
-    hole = flash | trail | cloth | np.logical_or.reduce([spread(m, 3) for m in runners])
-    barred = np.logical_or.reduce([within(box) for box in BARRED]) | (x > 725) & (y > 124) | (x > 893) & (y < 80)
-    out = rebuilt(pic, hole, barred)
+    rock = poly(ROCK)
+    hole = flash | trail | cloth | np.logical_or.reduce([spread(m, 3) for m in runners]) & ~rock
+    barred = np.logical_or.reduce([within(box) for box in BARRED]) | (x > 725) & (y > 124) | (x > 893) & (y < 80) | rock
+    out = patched(pic, hole, barred)
     fade(out, flash & (x > 757) & (y - 152 > (x - 757) * -0.6 - 16), spread(upper(APART), 2) & ~flash | (y > 149) & (x > 754))
+    lit_ground = poly(BEAM) & np.logical_or.reduce([spread(m, 3) for m in runners]) & ~rock
+    box = (530, 196, 736, 326)
+    part = (slice(box[1], box[3]), slice(box[0], box[2]))
+    new = out[part].copy()
+    fade(new, lit_ground[part], rock[part], (0, 0, *new.shape[1::-1]), 2500)
+    out[part] = new
     # The barrels, warm from their fire, as cold as their middle.
     for px in (723, 775):
         for col in range(px, px + 11):

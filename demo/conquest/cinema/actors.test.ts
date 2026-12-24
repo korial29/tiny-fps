@@ -294,7 +294,8 @@ describe('the xenos of the raid', () => {
   const swarm = ACTING[NAME].filter(a => a.run && a.who != 'banner');
 
   it('run at about six poses a second, never two in step', () => {
-    expect(swarm).toHaveLength(13);
+    // Every xeno of the user's own picture runs, the crawler too (2026-12-24; the drawn one had 13).
+    expect(swarm).toHaveLength(15);
     const logs = swarm.map(a => Array.from({ length: MINUTE + 1 }, (_, n) => poseAt(a, n, 4)));
     for (const [i, a] of logs.entries()) {
       const steps = a.slice(1).map((p, n) => (p - a[n] + 4) % 4);

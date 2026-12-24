@@ -1,5 +1,5 @@
-"""The raid's runners cut out of the user's picture and jointed (2026-12-24: "les xeno courent", the trial on two
-of them). A figure is a body, a tail and limbs, each limb a few pieces cut along its bones. A pose says
+"""The raid's runners cut out of the user's picture and jointed (2026-12-24: "les xeno courent", two of them on
+trial, then all fifteen). A figure is a body, a tail and limbs, each limb a few pieces cut along its bones. A pose says
 where the joints are; every piece is laid along its new bone, enlarged eight times by Scale2x before
 it is turned, so its lines stay whole and no colour is mixed. What a turn would spoil, the rim of light and
 the dark line round a limb, is taken off the pieces and put back by the way each edge faces: the rift is on
@@ -13,16 +13,26 @@ from .raid_plate import rebuilt, spread
 
 # A limb's piece: its outline in the picture and its bone there, from joint to joint.
 Piece = namedtuple('Piece', 'outline a b')
+# A limb's piece on the small ones, too thin to be cut (2026-12-24): drawn from joint to joint, its half width at
+# each end, in the figure's own hide.
+Stick = namedtuple('Stick', 'a b w0 w1')
+# A spur, whole in every pose: its outline, the limb it grows from and which of its pieces it turns with.
+Horn = namedtuple('Horn', 'outline limb piece')
+# A shadow on the ground: its outline, and in each pose after the first how far right it goes with the foot.
+Shade = namedtuple('Shade', 'outline shifts')
 # A limb: its pieces from the root out, and how far from its root its edges stay unlit (where it joins the body).
 Limb = namedtuple('Limb', 'pieces root')
 # A runner. `body`: its outline; `tail`: its outline and its middle line from the root; `limbs` by name;
 # `order`: from the farthest; `rim`: eight colours of its lit edge, by the way it faces, from the right
 # clockwise; `line`: the dark one round it; `poses`: after the picture's own; `sway`: the tail's reach; `spurs`: what
-# else of it the picture shows; `trim`: pixels its limbs' outlines hold of that dark line.
-Runner = namedtuple('Runner', 'body tail limbs order rim line poses sway spurs trim', defaults=((), 0))
+# else of it the picture shows; `trim`: pixels its limbs' outlines hold of that dark line; `horns`; `shade`.
+# No `rim`: read off the figure itself (lights()). `hide`: its sticks' colours, dark, middle and lit.
+Runner = namedtuple('Runner', 'body tail limbs order rim line poses sway spurs trim horns shade hide',
+                    defaults=((), 0, (), None, None))
 # A pose: the body's place (dx, dy) and its nod (pixels down at the head for each up at the tail), the limbs'
-# joints after the root, which follows the body, and the tail's place in its wave (turns).
-Pose = namedtuple('Pose', 'move nod joints wave')
+# joints after the root, which follows the body, the tail's place in its wave (turns), and how far its back
+# arches (pixels up at its middle).
+Pose = namedtuple('Pose', 'move nod joints wave arch', defaults=(0,))
 UP = 3  # Scale2x, three times
 
 
@@ -87,6 +97,50 @@ def cut(pic, piece, figure, over):
     return c, k > 0, (box[1].start, box[0].start)
 
 
+def strip(points, w0, w1):
+    """The outline of a ribbon along the points, its half width from w0 to w1."""
+    p = np.array(points, float)
+    way = np.gradient(p, axis=0)
+    side = np.stack([-way[:, 1], way[:, 0]], -1) / np.hypot(*way.T)[:, None] * np.linspace(w0, w1, len(p))[:, None]
+    return [tuple(v) for v in (*(p + side), *(p - side)[::-1])]
+
+
+def across(a, b, w0, w1):
+    """How deep each pixel is in a stick from a to b (1 at its middle, 0 at its edge), and which side of it."""
+    (ax, ay), (bx, by) = a, b
+    y, x = np.mgrid[0:H, 0:W]
+    dx, dy = bx - ax, by - ay
+    long = max(1e-6, dx * dx + dy * dy)
+    t = np.clip(((x - ax) * dx + (y - ay) * dy) / long, 0, 1)
+    off = np.hypot(x - ax - t * dx, y - ay - t * dy)
+    return 1 - off / (w0 + (w1 - w0) * t), (x - ax) * dy - (y - ay) * dx
+
+
+def shape(piece):
+    """The pixels a limb's piece covers in the picture."""
+    return poly(piece.outline) if isinstance(piece, Piece) else across(*piece)[0] >= 0
+
+
+def lights(pic, figure):
+    """The light on a figure, read off its own edge: the colour met most for each way it faces."""
+    rim, way, ink = figure & ~deep(figure, 2), facing(figure), packed(pic)
+    luma = pic @ np.array([0.3, 0.59, 0.11])
+    rims = []
+    for k in range(8):
+        c, n = np.unique(ink[rim & (way == k) & (luma > 34) & (luma < 150)], return_counts=True)
+        rims.append(tuple(int(v) for v in opened(c[np.argmax(n)])) if len(c) and n.max() > 1 else None)
+    return [c or rims[k - 1] or rims[(k + 1) % 8] or (60, 40, 60) for k, c in enumerate(rims)]
+
+
+def drawn(canvas, on, piece, hide, a, b):
+    """Draws a stick along the bone a-b, lit down one side of its middle."""
+    depth, side = across(a, b, piece.w0, piece.w1)
+    dark, mid, lit = (packed(np.array(c)) for c in hide)
+    m = depth >= 0
+    canvas[m] = np.where(side <= 0, dark, np.where(depth > 0.65, lit, mid))[m]
+    return on | m
+
+
 def laid(canvas, on, stock, piece, a, b):
     """Lays the piece along the bone a-b."""
     c, k, (x0, y0) = stock
@@ -114,13 +168,22 @@ def facing(m):
     return (np.round(np.arctan2(gy, gx)[3:-3, 3:-3] / (np.pi / 4)).astype(int)) % 8
 
 
-def limb(out, pic, figure, over, runner, part, joints):
+def limb(out, pic, figure, over, runner, part, joints, horns=()):
     """Draws a limb with its joints there, its light and its line put back."""
     c, on = np.zeros((H, W), int), np.zeros((H, W), bool)
     for piece, a, b in reversed(list(zip(part.pieces, joints, joints[1:]))):
-        on = laid(c, on, cut(pic, piece, figure, over), piece, a, b)
+        if isinstance(piece, Stick):
+            on = drawn(c, on, piece, runner.hide, a, b)
+        else:
+            on = laid(c, on, cut(pic, piece, figure, over), piece, a, b)
     whole = deep(deep(spread(on, 1), 1) | on, runner.trim)  # the joints' notches closed
     c = flooded(c, on, whole)
+    for horn in horns:  # after the closing and the trim, which ate their points
+        bone = part.pieces[horn.piece]
+        grown, tip = np.zeros((H, W), int), np.zeros((H, W), bool)
+        tip = laid(grown, tip, cut(pic, bone._replace(outline=horn.outline), figure, tip), bone, *joints[horn.piece:horn.piece + 2])
+        c = np.where(tip & ~whole, grown, c)
+        whole |= tip
     m = np.pad(whole, 1, mode='edge')
     rim = whole & ~(m[:-2, 1:-1] & m[2:, 1:-1] & m[1:-1, :-2] & m[1:-1, 2:])
     y, x = np.mgrid[0:H, 0:W]
@@ -176,17 +239,25 @@ def tail(out, pic, runner, pose):
 
 
 def outlines(runner):
-    return [runner.body, runner.tail[0], *(p.outline for part in runner.limbs.values() for p in part.pieces), *runner.spurs]
+    return [runner.body, runner.tail[0], *(p.outline for part in runner.limbs.values() for p in part.pieces if isinstance(p, Piece)),
+            *runner.spurs, *(h.outline for h in runner.horns)]
 
 
 def silhouette(runner):
-    return np.logical_or.reduce([poly(o) for o in outlines(runner)])
+    sticks = [shape(p) for part in runner.limbs.values() for p in part.pieces if isinstance(p, Stick)]
+    return np.logical_or.reduce([poly(o) for o in outlines(runner)] + sticks)
+
+
+def covered(runner):
+    """What the figure and its shadow hide of the ground, for the plate."""
+    m = silhouette(runner)
+    return m | poly(runner.shade.outline) if runner.shade else m
 
 
 def bared(pic, runner):
     """The body alone, what its limbs hid of it rebuilt from its own hide; and its mask."""
     m = poly(runner.body)
-    over = np.logical_or.reduce([poly(p.outline) for part in runner.limbs.values() for p in part.pieces])
+    over = np.logical_or.reduce([shape(p) for part in runner.limbs.values() for p in part.pieces])
     hidden = m & spread(over, 1)
     seen = m & ~hidden
     ys, xs = np.nonzero(m)
@@ -205,24 +276,33 @@ def bared(pic, runner):
 def run(under, pic, runner, k):
     """`under` (the picture with nobody there) with the runner in its pose k >= 1."""
     pose, out, figure = runner.poses[k - 1], under.copy(), silhouette(runner)
+    if runner.rim is None:
+        runner = runner._replace(rim=lights(pic, figure))
+    if runner.shade:
+        m = poly(runner.shade.outline)
+        ys, xs = np.nonzero(m)
+        out[ys, xs + runner.shade.shifts[k - 1]] = pic[ys, xs]
     (mx, my), limbs = pose.move, runner.limbs
     for name in runner.order:
         if name == 'tail':
             tail(out, pic, runner, pose)
         elif name == 'body':
-            own, m = bared(pic, runner)
+            # The small ones keep their hips as painted, under the legs.
+            own, m = bared(pic, runner) if any(isinstance(p, Piece) for part in limbs.values() for p in part.pieces) else (pic, bared(pic, runner)[1])
             xs = np.nonzero(m)[1]
             mid, half = (xs.min() + xs.max()) / 2, (xs.max() - xs.min()) / 2
             for x in range(xs.min(), xs.max() + 1):  # a column at a time: the nod costs each line one step
-                dy = my + int(round(pose.nod * (x - mid) / half))
+                t = (x - mid) / half
+                dy = my + int(round(pose.nod * t - pose.arch * (1 - t * t)))
                 ys = np.nonzero(m[:, x])[0]
                 ys = ys[ys + dy < H]
                 out[ys + dy, x + mx] = own[ys, x]
         else:
             root = np.array(limbs[name].pieces[0].a) + pose.move
-            later = [poly(p.outline) for other in runner.order[runner.order.index(name) + 1:] if other in limbs
+            later = [shape(p) for other in runner.order[runner.order.index(name) + 1:] if other in limbs
                      for p in limbs[other].pieces]
             # An arm keeps all it shows: cut round the other one, the far hand had a dark hole.
             over = np.logical_or.reduce(later) if name in ('near', 'far') else np.zeros((H, W), bool)
-            limb(out, pic, figure, over, runner, limbs[name], [tuple(root), *pose.joints[name]])
+            limb(out, pic, figure, over, runner, limbs[name], [tuple(root), *pose.joints[name]],
+                 [h for h in runner.horns if h.limb == name])
     return out

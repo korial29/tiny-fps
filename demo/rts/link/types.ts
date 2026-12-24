@@ -70,7 +70,7 @@ export interface TacticsLink {
   world: World;
   buildings: boolean;
   site: Site | undefined;
-  /** Our requisition's budget and kinds. */
+  /** Our budget and kinds. */
   shop: Shop;
   side: Side;
   /** The game's socket: its inputs to the room and the room's frames back. */
@@ -85,13 +85,15 @@ export interface TacticsLink {
   look(all: readonly PlayerState[], me: PlayerState | undefined): void;
   /** Connects to the room, before the game mounts. */
   open(): void;
-  /** Whether our seat is known: the room has us, the requisition may show. */
+  /** Whether our seat is known: the room has us. */
   seated(): boolean;
   /** Takes our seat in the match (the host's setup), once the game draws. */
   seat(): void;
-  /** Whether the room is held at its requisition. */
+  /** Whether the room is held till its commanders are ready. */
   held(): boolean;
-  /** Seconds left of the requisition's wait, when the room tells it. */
+  /** Whether our commander is asked for his word before the match starts (a server's room). */
+  asks: boolean;
+  /** Seconds left of the wait for the commanders, when the room tells it. */
   wait(): number | undefined;
   /** Why the room refused us (both seats taken), else undefined. */
   full(): string | undefined;

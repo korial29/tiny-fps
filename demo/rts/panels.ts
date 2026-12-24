@@ -25,9 +25,9 @@ export const createPanels = (o: {
   /** What our side buys in: its squads' kinds, and the vehicles on a map with motor pools. */
   shop: Shop;
   control: ReturnType<typeof createControl>;
-  /** Whether the tactics view is on, and whether the requisition screen is open. */
+  /** Whether the tactics view is on, and whether our seat or our word is still awaited (mount.ts). */
   on: () => boolean;
-  requisition: () => boolean;
+  waiting: () => boolean;
   /** The vehicles' pictures (vehicles/pictures.ts). */
   cars?: CarArt;
   /** What the end screen says follows it (board.ts endScreen()). */
@@ -67,7 +67,6 @@ export const createPanels = (o: {
   return () => {
     const team = tactics.team();
     const sel = o.control.selected();
-    const on = tactics.hero() !== undefined;
     const result = tactics.result();
     if (!result) {
       endSince = 0;
@@ -81,7 +80,8 @@ export const createPanels = (o: {
     const cheaper = holds(tactics.points(), team, 'generator');
     const taken = squads.length + trainings.length;
     sidebar(
-      on && o.on() && !result && !o.requisition()
+      // With nobody of ours up too: he still buys (the user, 2026-12-24).
+      o.on() && !result && !o.waiting()
         ? {
             bank: tactics.bank()[team],
             income: tactics.income(team),
@@ -119,7 +119,7 @@ export const createPanels = (o: {
     );
     scoreBar(
       o.page.score,
-      on && !result && !o.requisition()
+      !result && !o.waiting()
         ? {
             owners: tactics.points().map(p => p.owner),
             held: tactics.held(),

@@ -78,12 +78,3 @@ export const rtsPlan = (seed: number, secs: number): RtsStep[] => {
   }
   return steps;
 };
-
-/**
- * The requisition screen's keys before Deploy: 0 to 3 squads added (the digits of the kinds), drawn
- * from the seed apart from the plan's, so that the plan does not change with it.
- */
-export const requisitionKeys = (seed: number): string[] => {
-  const rnd = rngOf(seed ^ 0xb017);
-  return Array.from({ length: Math.floor(rnd() * 4) }, () => `Digit${1 + Math.floor(rnd() * 4)}`);
-};

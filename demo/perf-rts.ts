@@ -9,7 +9,7 @@
 import { newRec, probe, settled } from './perf-probe';
 import type { Rec } from './perf-probe';
 import { Detector, rngOf, stepAt } from './perf-monkey-plan';
-import { requisitionKeys, rtsPlan } from './perf-rts-plan';
+import { rtsPlan } from './perf-rts-plan';
 import type { RtsStep } from './perf-rts-plan';
 import { mountTactics } from './rts/mount';
 import { SIDEBAR_W } from './rts/skin';
@@ -448,12 +448,8 @@ const monkey = () => {
   };
 
   return {
-    /** Deploys the force (the requisition's keys, then Enter), then plays `seed` for `secs` s, recording from `from` to `to`. */
+    /** Plays `seed` for `secs` s, recording from `from` to `to`. */
     monkey: (o: { seed: number; secs: number; from?: number; to?: number; capped?: boolean }) => {
-      for (const code of requisitionKeys(o.seed)) {
-        tap(code);
-      }
-      tap('Enter');
       steps = rtsPlan(o.seed, o.secs);
       [k, seen, rec, fresh, det] = [0, 0, undefined, [], new Detector(!!o.capped)];
       kept.length = log.length = 0;
@@ -497,7 +493,7 @@ const monkey = () => {
 
 const run = monkey();
 (window as unknown as { perf: unknown }).perf = {
-  /** The match is up and draws: the requisition screen shows, the monkey deploys it. */
+  /** The match is up and draws. */
   begin: async () => {
     await match.ready;
     while (probe.drawn < 100) {

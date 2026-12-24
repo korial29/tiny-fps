@@ -55,7 +55,6 @@ import rtsBeach from './rts-beach.mjs';
 import { rtsMoon, rtsMoonDrop, rtsMoonGen } from './rts-moon.mjs';
 import { rtsLandfall, rtsLandfallGen, rtsSeraph, rtsSeraphGen } from './rts-cut.mjs';
 import { rtsSeraphSite, rtsSeraphSiteBare, rtsSeraphSiteGen } from './rts-seraph.mjs';
-import rtsReq, { rtsReqFull, rtsReqOne } from './rts-req.mjs';
 import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
 import tranquility from './tranquility.mjs';
@@ -107,10 +106,6 @@ export const TARGETS = {
   // The dropship that brings the tactics demo's reinforcements (demo/rts/dropship/).
   'rts-drop': rtsDrop,
   'rts-drop-flight': rtsDropFlight,
-  // The tactics demo's requisition screen (demo/rts/requisition.ts).
-  'rts-req': rtsReq,
-  'rts-req-full': rtsReqFull,
-  'rts-req-one': rtsReqOne,
   // The tactics view's cut-away over the fighters (render/cut/): Landfall's forest, Seraphfall's chains.
   'rts-landfall': rtsLandfall,
   'rts-landfall-gen': rtsLandfallGen,

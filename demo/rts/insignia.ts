@@ -1,7 +1,7 @@
 // The squads' insignia by type (the user, 2026-12-24: Assault, Scouts and Heavy could not be told
 // apart on the field): Assault a double chevron, Scouts a lightning bolt, Heavy a shield. Over each
-// fighter (marks.ts) and in a corner of the pictures of the panel's cards, the squads' strip and
-// the requisition (badge()). By a type's index in its side's kinds (tactics/data.ts SQUAD_TYPES),
+// fighter (marks.ts) and in a corner of the pictures of the panel's cards and of the squads'
+// strip (badge()). By a type's index in its side's kinds (tactics/data.ts SQUAD_TYPES),
 // the same in each faction's shop.
 import { OUTLINE } from './data';
 import { outlined } from './cursors';

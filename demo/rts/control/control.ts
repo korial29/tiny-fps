@@ -40,12 +40,6 @@ export const createControl = (o: {
   lock?: { request: () => void; element: () => Element | null };
   /** Aborted, every listener and the pan's frame loop stop (mount.ts destroy()). */
   signal?: AbortSignal;
-  /**
-   * Whether a screen over the view owns the event's target (the requisition's, requisition.ts
-   * owns()): its clicks are its own, neither an order nor swallowed (its Deploy button took no
-   * click until 2026-12-21).
-   */
-  owns?: (target: EventTarget | null) => boolean;
 }) => {
   const { cam, box, tactics, signal } = o;
   const on = () => !!o.view();

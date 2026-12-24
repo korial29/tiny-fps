@@ -1,4 +1,4 @@
-// The pictures of the squads' cards, strip and requisition: a tile for each squad type of each class
+// The pictures of the squads' cards and strip: a tile for each squad type of each class
 // (src/client/hud/squad-art.ts; the user, 2026-12-24: the class's tile alone showed the same picture
 // for the three types of a faction's army). Loaded once the page is up, painted once each.
 import { paint } from '../art';

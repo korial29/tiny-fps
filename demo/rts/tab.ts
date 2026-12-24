@@ -2,7 +2,7 @@
 // de mode"): bottom centre, it names what Tab does, the tactics view's "FPS — <squad>" or the hero's
 // "Tactics". It pulses (a CSS animation, page.ts) until the player has switched once, and again
 // TAKEOVER_BLINK seconds after each takeover (takeover.ts); greyed with no fighter of his army up;
-// hidden under the requisition screen. A click on it switches as Tab does (control.ts tabAt()); in
+// hidden till the match is on. A click on it switches as Tab does (control.ts tabAt()); in
 // the hero's eyes the lock keeps the mouse, so it is a hint there. tabState() is pure (tab.test.ts).
 import { TAKEOVER_BLINK } from './data';
 
@@ -17,7 +17,7 @@ export interface TabState {
 }
 
 export const tabState = (o: {
-  /** The match is mounted and the requisition screen closed. */
+  /** The match is mounted, our word given. */
   shown: boolean;
   /** The tactics view is on (else the hero's eyes). */
   tactics: boolean;

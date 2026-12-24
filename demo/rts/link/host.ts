@@ -68,11 +68,12 @@ export const hostLink = (opts: TacticsOptions = {}): TacticsLink => {
     },
     seated: () => !!m.human(),
     seat() {
-      // The squads of today's force stand held under the screen; Deploy starts the match.
+      // Held till our page says it is ready, at once.
       m.seat();
       tactics.setup(m.human()!.info.id);
     },
     held: () => m.held(),
+    asks: false,
     wait: () => undefined,
     full: () => undefined,
     onEnd: cb => m.on('end', cb),

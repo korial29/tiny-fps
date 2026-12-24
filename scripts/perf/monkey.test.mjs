@@ -24,7 +24,7 @@ import {
   rngOf,
   stepAt,
 } from '../../demo/perf-monkey-plan.ts';
-import { RTS_ACTS, requisitionKeys, rtsPlan } from '../../demo/perf-rts-plan.ts';
+import { RTS_ACTS, rtsPlan } from '../../demo/perf-rts-plan.ts';
 
 /** Feeds `dts` (ms) to a detector, a frame each, from performance.now() 0 and game second 0. */
 const detect = (dts, d = new Detector()) => {
@@ -298,11 +298,6 @@ describe("tactics monkey (the commander's view)", () => {
     for (const a of ['pan', 'zoom', 'select', 'box', 'move', 'attack']) {
       expect(seen.has(a)).toBe(true);
     }
-  });
-
-  it('draws the requisition keys from the seed alone', () => {
-    expect(requisitionKeys(9)).toEqual(requisitionKeys(9));
-    expect(requisitionKeys(9).every(k => /^Digit[1-4]$/.test(k))).toBe(true);
   });
 
   it('opens the RTS page, not the first-person one, for --game tactics', () => {

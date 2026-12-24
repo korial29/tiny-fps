@@ -197,7 +197,7 @@ export const VICTORY_TEXT: Readonly<Record<number, string[]>> = {
 /** What each victory picture shows, for its label. */
 export const VICTORY_LABELS: Readonly<Record<number, string>> = {
   [ROLE.MARINE]:
-    'The Dictator kneels below his empty throne as a marine raises the Terran banner and the crowd rises',
+    'The Dictator kneels below his empty throne as marines raise the Terran banner and the crowd rises',
   [ROLE.NINJA]:
     'The Hyōkō master raises his blade before the empty throne, the Dictator on his knees behind him',
   [ROLE.HUNTER]:

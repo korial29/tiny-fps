@@ -447,31 +447,37 @@ describe('the Krigare chief on the throne', () => {
 
 describe('the Terran triumph', () => {
   const NAME = 'victory-terran';
-  const act = (who: string) => ACTING[NAME].find(a => a.who == who)!;
 
-  it('pumps the fist a pose at a time, with uneven holds, and lets the king breathe', () => {
-    for (const [who, count] of [
-      ['fist', 4],
-      ['king', 3],
-    ] as const) {
-      const { poses: order, frames } = act(who).play!;
-      expect(frames).toHaveLength(order.length);
-      const seen = Array.from({ length: MINUTE }, (_, n) => poseAt(act(who), n, count));
-      const steps = seen.slice(1).map((p, n) => Math.abs(p - seen[n]));
-      expect(Math.max(...steps)).toBe(1);
-      expect(new Set(seen).size).toBe(count);
-      const tops = frames.filter((_, k) => order[k] == 0);
-      expect(new Set(tops).size).toBe(tops.length);
+  it('waves the banner and breathes the Dictator and the marine who aims, never in step', () => {
+    expect(ACTING[NAME].map(a => a.who)).toEqual(['banner', 'king', 'aim']);
+    const [king, aim] = ACTING[NAME]
+      .slice(1)
+      .map(a => Array.from({ length: MINUTE }, (_, n) => poseAt(a, n, 2)));
+    for (const seen of [king, aim]) {
+      const breaths = seen.slice(1).filter((p, n) => p > seen[n]).length;
+      expect(60 / breaths).toBeGreaterThan(2);
+      expect(60 / breaths).toBeLessThan(6);
     }
+    const apart = king.filter((p, n) => p != aim[n]).length / MINUTE;
+    expect(apart).toBeGreaterThan(0.25);
+    expect(apart).toBeLessThan(0.75);
   });
 
-  it('keeps the rifle, the pole and the hand on it still', async () => {
+  it('keeps the pole, the belt and the waist still', async () => {
     const { figures } = (await load(ROLE.MARINE, undefined, NAME)).cels;
-    for (const [, y, , h] of figures.guard.poses) {
-      expect(y + h).toBeLessThanOrEqual(116 + 38); // his head and collar alone
+    expect(figures.banner.poses).toHaveLength(6);
+    for (const [x, y, w, h] of figures.banner.poses.slice(1)) {
+      expect(w).toBeGreaterThan(40);
+      expect(x + w).toBeLessThanOrEqual(684);
+      expect(y + h).toBeLessThan(160);
     }
-    for (const [x, , w] of figures.bearer.poses) {
-      expect(w ? x : 999).toBeGreaterThan(640); // right of the pole and his raised arm
+    for (const [who, floor] of [
+      ['king', 240],
+      ['aim', 204],
+    ] as const) {
+      const [, y, , h] = figures[who].poses[1];
+      expect(h).toBeGreaterThan(0);
+      expect(y + h).toBeLessThanOrEqual(floor);
     }
   });
 });

@@ -1,4 +1,4 @@
-"""The kit of the battlefield briefings rendered in light at 960 x 360 (assault, frontier;
+"""The kit of the battlefield briefings rendered in light at 960 x 360 (the assault's;
 the user, 2026-12-20: every picture like the intros, not the 480 drawing enlarged): the
 soldiers traced again at full size from the game's captures with their materials lit by the scene's
 key light, a warm rim on its side and a cool bounce on the other; flags whose cloth waves in the
@@ -55,8 +55,8 @@ BELT = 0.455  # troop()'s belt on a marine's capture, down his height
 BOOTS = 0.7  # and his boots' tops
 
 
-def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.6), dark=0.0, far=0.0, haze=(0.5, 0.4, 0.4),
-          face=True, rim_k=0.75, silhouette=False, grow=0, kick=0, sway=None):
+def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, dark=0.0, far=0.0, haze=(0.5, 0.4, 0.4),
+          face=True, silhouette=False, grow=0, kick=0):
     """A marine traced from its capture (mode-art/`ref`) at h pixels high, its top left at (x, y):
     plates along `plates` (OURS or THEIRS as exact steps, else a blend), the black suit, steel, skin,
     the rifle's glow; lit from `key` (a point on the canvas): brighter on that side and on top, a rim
@@ -70,11 +70,9 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
     belt), not a bare patch that would blink as he runs.
     `kick`: his recoil, everything over his belt that many pixels back from where he aims.
     (The assault's two men on the wall fire without it, as approved.)
-    `sway`: his upper body moved, for a capture cut close (realism.swayed).
     Returns his mask on the canvas."""
     posed = grow > 0
-    grow = 6 if sway else grow
-    rgbf, luma, m = figure(ref if '/' in ref else 'mode-art/' + ref, h, flip, grow, sway)  # a bare name: a mode picture's capture
+    rgbf, luma, m = figure(ref if '/' in ref else 'mode-art/' + ref, h, flip, grow)  # a bare name: a mode picture's capture
     if kick:
         belt = grow + round(h * BELT)
         for part in (rgbf, luma, m):
@@ -118,11 +116,11 @@ def troop(c, fixed, ref, x, y, h, flip, plates, key, rim, bounce=(0.32, 0.36, 0.
     side = 1 if dx >= 0 else -1
     up = -1 if dy < 0 else 0
     rimm = (edge(m, side, 0, 1) | edge(m, side, up, 1) if abs(dx) > abs(dy) * 0.3 else edge(m, 0, -1 if dy < 0 else 1, 2)) & m
-    a = rim_k * (1 - 0.4 * dark)
+    a = 0.75 * (1 - 0.4 * dark)
     col[rimm] = col[rimm] * (1 - a) + np.array(hexf(rim) if isinstance(rim, str) else rim) * a
     fix[rimm] = -1
     cool = edge(m, -side, 0, 1) & m & ~rimm
-    col[cool] = col[cool] * 0.65 + np.array(bounce) * 0.3
+    col[cool] = col[cool] * 0.65 + np.array((0.32, 0.36, 0.6)) * 0.3
     fix[cool] = -1
     if far:
         free = fix < 0
@@ -172,8 +170,8 @@ def heads(col, fix, m, kind, flip, hh, grow=0):
             fix[py, px] = -1
 
 
-def flag(c, fixed, x, foot, h, w, cloth, side=1, phase=0.0, wave=1.0, key=None, pole=('#2a2a34', '#8a8c98', '#e0e2ea'),
-         emblem=True, torn=0.0, finial='#efd68c', blown=0.0, clear=0):
+def flag(c, fixed, x, foot, h, w, cloth, side=1, phase=0.0, wave=1.0, key=None,
+         torn=0.0, finial='#efd68c', blown=0.0, clear=0):
     """A flag on its pole planted at (x, foot), h tall: its cloth (w long, two thirds as high)
     flying to `side`, in waves whose faces turn to the light and away from it; an emblem in its
     lightest step. Exact steps when `cloth` is a FIXED ramp. `blown`: how much of a wave has run down
@@ -183,7 +181,7 @@ def flag(c, fixed, x, foot, h, w, cloth, side=1, phase=0.0, wave=1.0, key=None, 
     y, X = grid(H, W)
     top = foot - h
     poles = (np.abs(X - x) < 1.6) & (y >= top - 2) & (y < foot)
-    c[poles] = ramp3(np.clip(0.5 + 0.5 * np.sign(X - x)[poles] * (-side), 0, 1), pole)
+    c[poles] = ramp3(np.clip(0.5 + 0.5 * np.sign(X - x)[poles] * (-side), 0, 1), ('#2a2a34', '#8a8c98', '#e0e2ea'))
     fixed[poles] = -1
     fin = np.hypot(X - x, y - top + 3) < 2.2
     c[fin] = hexf(finial)
@@ -201,12 +199,12 @@ def flag(c, fixed, x, foot, h, w, cloth, side=1, phase=0.0, wave=1.0, key=None, 
     t = 0.55 + 0.32 * face_ - 0.12 * v
     if key:
         t += 0.12 * np.sign(key[0] - x) * side
-    if emblem:  # a chevron
-        cv = np.abs(v * hc - (hc * 0.3 + np.abs((u - 0.55) * w) * 0.55))
-        if clear:
-            off = np.hypot(cv, np.maximum(np.abs(u - 0.55) - 0.3, 0) * w)
-            t = np.minimum(t, 0.48 + 0.19 * np.clip((off - clear) / (2 * clear), 0, 1))
-        t = np.where((cv < 1.6) & (np.abs(u - 0.55) < 0.3), 0.99, t)
+    # A chevron.
+    cv = np.abs(v * hc - (hc * 0.3 + np.abs((u - 0.55) * w) * 0.55))
+    if clear:
+        off = np.hypot(cv, np.maximum(np.abs(u - 0.55) - 0.3, 0) * w)
+        t = np.minimum(t, 0.48 + 0.19 * np.clip((off - clear) / (2 * clear), 0, 1))
+    t = np.where((cv < 1.6) & (np.abs(u - 0.55) < 0.3), 0.99, t)
     if cloth[0] in FIXED:
         idx = steps(t, cloth, y, X)
         fixed[m] = idx[m]

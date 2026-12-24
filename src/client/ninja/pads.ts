@@ -391,7 +391,9 @@ export const padAt = (
     // 0 with the arm down, 1 from square to the body on: one less the swing's cosine.
     const up = Math.min(1, 2 * Math.max(0, 1 - cos * cos));
     const half = (EASED.roll * up * side) / 2;
-    const d = turn(b, [EASED.out * up * side, EASED.up * up, EASED.back * up]);
+    // Her bell is smaller, and so is its way off her shoulder.
+    const k = build ? up * BELL.fem : up;
+    const d = turn(b, [EASED.out * k * side, EASED.up * k, EASED.back * k]);
     return [
       [o[0] + d[0], o[1] + d[1], o[2] + d[2]],
       mul(b, [0, Math.sin(half), 0, Math.cos(half)]),

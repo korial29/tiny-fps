@@ -126,6 +126,35 @@ describe('the pictures’ motion', () => {
     expect(Math.min(...reds())).toBeLessThan(190);
   });
 
+  it('reddens an ember flicker as it dims, never olive (the uprising, 2026-12-24)', () => {
+    const w = 12;
+    const d = new Uint8ClampedArray(w * w * 4);
+    for (let i = 0; i < w * w; i++) {
+      d.set([245, 190, 100, 255], i * 4);
+    }
+    // The least red against green in a minute, and how far the green swings.
+    const seen = (ember?: boolean) => {
+      const m = createMotion(d, w, [{ kind: 'flicker', x: 0, y: 0, w, h: w, ember }]);
+      let red = Infinity;
+      let dim = 255;
+      for (let n = 0; n < 720; n++) {
+        const out = d.slice();
+        m.step(n / 12, out);
+        for (let i = 0; i < w * w; i++) {
+          if (out[i * 4 + 1] < 170) {
+            red = Math.min(red, out[i * 4] - out[i * 4 + 1]);
+          }
+          dim = Math.min(dim, out[i * 4 + 1]);
+        }
+      }
+      return { red, dim };
+    };
+    expect(seen(true).red).toBeGreaterThan(55);
+    expect(seen().red).toBeLessThan(45);
+    // It flickers as much.
+    expect(seen(true).dim).toBe(seen().dim);
+  });
+
   it('drops ash slowly, a pixel a fleck, and cleans up behind it', () => {
     const w = 60;
     const d = new Uint8ClampedArray(w * w * 4).fill(20);

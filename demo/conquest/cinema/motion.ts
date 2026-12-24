@@ -2,7 +2,7 @@
 // no image of its own. Each region picks its pixels by colour once, then each frame rewrites
 // only those: bright warm light that glows, pulses or flickers, a holo-globe's scan line, a
 // crowd whose heads bob a pixel, and ash that falls. Pure: picture.ts puts the frames on the canvas.
-import { ASH, CROWD, PALE, PERIOD, SCAN, SWING } from './data';
+import { ASH, CROWD, EMBER, PALE, PERIOD, SCAN, SWING } from './data';
 
 export interface Rect {
   x: number;
@@ -26,6 +26,9 @@ export interface Region extends Rect {
   /** A round pulse's: it pales towards white, for a yellow sky whose red is already full: brighter, only its
    * green rose (the frontier's sun on the user's picture, 2026-12-24). */
   pale?: boolean;
+  /** A flicker's: it reddens as it dims and hardly yellows as it brightens, for a large yellow fire: dimmed
+   * evenly, it turned olive (the uprising on the user's picture, 2026-12-24). */
+  ember?: boolean;
 }
 
 /** A round pulse's strength at a pixel: 1 at the region's centre, 0 from its ellipse out. */
@@ -177,7 +180,13 @@ export const createMotion = (
             // The flame's tip flickers most; a few pixels go out a frame.
             const up = 1 - (Math.floor(i / w) - r.y) / r.h;
             const grain = hash(i, tick) % 9 == 0 ? -0.25 : 0;
-            shade(out, i, 1 + SWING.flicker * n * (0.4 + up) + grain * up);
+            const f = 1 + SWING.flicker * n * (0.4 + up) + grain * up;
+            shade(out, i, f);
+            if (r.ember) {
+              // The red keeps most of its light when it dims, the green gains little when it brightens.
+              const [channel, share] = f < 1 ? [0, EMBER.red] : [1, EMBER.green];
+              out[i * 4 + channel] = base[i * 4 + channel] * (1 + (f - 1) * share);
+            }
           }
         } else {
           const span = r.h + SCAN.half * 4;

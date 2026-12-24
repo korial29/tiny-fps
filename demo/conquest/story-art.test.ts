@@ -184,6 +184,13 @@ describe("the conquest's story pictures", () => {
     expect(hash).toBe('8ae1ecfc5bec20eee94bb470cc42d9bcc836be08c63581d38569a4aea8df0e29');
   });
 
+  it('pin the uprising the user made (the user, 2026-12-24)', async () => {
+    const [palette, pixels] = (await loadStory('briefing-uprising')).pick;
+    expect(palette.length / 6).toBe(90);
+    const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
+    expect(hash).toBe('32eb3e5755bf8eba37c9ad2f4f16be8188db44a6ec6459873e3d0b593d96d3e3');
+  });
+
   it('give each faction its own advisor', async () => {
     const all = await Promise.all(
       (['advisor-terran', 'advisor-hyoko', 'advisor-krigare'] as const).map(

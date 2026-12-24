@@ -26,6 +26,8 @@ export const PAST = 1.6;
  */
 export const FAIL_NOVICE = 0.65;
 export const FAIL_GODLIKE = 0.35;
+/** The same against a ninja, at skill 0 and at 7: as before (the user, 2026-12-24: ninjas must get hurt). */
+export const FAIL_NINJA = [0.6, 0.25] as const;
 /**
  * The share of its shots a bot aims at the head (HEADSHOT, the user 2026-12-09), at skill 0 and at 7:
  * straight between, about 0.35 at the default SKILL (Persona.head). The rest go at the chest. Modest,

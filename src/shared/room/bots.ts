@@ -58,6 +58,7 @@ export const thinking = {
       ...(q.bot && !isEscort(q) ? { bot: true } : {}),
       ...(byHand(q) ? { byHand: true } : {}),
       ...(this.kit(q).xeno ? { xeno: true } : {}),
+      ...(this.kit(q).ninja ? { ninja: true } : {}),
     }));
     const { packs = [], ammo = [], cells = [], furies = [], plates = [] } = this.world.def;
     const vests = vestsOf(this.world);

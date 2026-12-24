@@ -54,7 +54,7 @@ describe('the ninja’s parry', () => {
     const m = match();
     m.room.receive(m.bob, JSON.stringify({ t: 'body', body: 0, role: ROLE.NINJA }));
     const turns: number[] = [];
-    for (let k = 0; k < 350; k++) {
+    for (let k = 0; k < 700; k++) {
       m.put(m.cy, 0, 0, { ...GUN, shots: m.state(m.cy).shots });
       m.put(m.bob, 10, 0, { ...SWORD, wield: true, yaw: WEST, shots: m.state(m.bob).shots });
       m.ticks(SNAP_EVERY);
@@ -88,13 +88,13 @@ describe('the ninja’s parry', () => {
     expect(volley(20, ROLE.MARINE).parried).toBe(0);
   });
 
-  it('parries on the run as well as standing', () => {
+  it('parries nothing at a sprint, its speed over PARRY_PACE', () => {
     const m = match();
     m.room.receive(m.bob, JSON.stringify({ t: 'body', body: 0, role: ROLE.NINJA }));
     let parried = 0;
     for (let k = 0; k < 30; k++) {
       m.put(m.cy, 0, 0, { ...GUN, shots: m.state(m.cy).shots });
-      m.put(m.bob, 12, 0, { ...SWORD, yaw: WEST, shots: m.state(m.bob).shots });
+      m.put(m.bob, 12, 0, { ...SWORD, yaw: WEST, vx: -10, shots: m.state(m.bob).shots });
       const to = (m.state(m.cy).shots + 1) & 255;
       for (let t = 0; t < 40; t++) {
         m.send(m.bob, FORWARD | SPRINT, { yaw: WEST });
@@ -106,8 +106,8 @@ describe('the ninja’s parry', () => {
       parried += m.state(m.bob).hp === HP_MAX ? 1 : 0;
       m.land();
     }
-    expect(parried / 30).toBeGreaterThan(PARRY - 0.2);
-    expect(parried / 30).toBeLessThan(PARRY + 0.2);
+    // None at a sprint (the user, 2026-12-24).
+    expect(parried).toBe(0);
   });
 
   it('meets nothing while he cuts or charges a cut', () => {
@@ -119,7 +119,7 @@ describe('the ninja’s parry', () => {
     const m = match();
     m.room.receive(m.bob, JSON.stringify({ t: 'body', body: 0, role: ROLE.NINJA }));
     const seen = new Set<number>();
-    for (let k = 0; k < 20; k++) {
+    for (let k = 0; k < 40; k++) {
       m.put(m.cy, 0, 0, { ...GUN, shots: m.state(m.cy).shots });
       // 25 m off: at PLASMA_SPEED a ball sent straight back flies two ticks, a snapshot's.
       m.put(m.bob, 25, 0, { ...SWORD, wield: true, yaw: WEST, shots: m.state(m.bob).shots });

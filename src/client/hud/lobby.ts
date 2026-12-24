@@ -61,7 +61,12 @@ export const TRAITS: { name: string; tag: string; pros: string[]; cons: string[]
       'Shuriken, a yumi bow, a chain sickle that hooks',
       'Explosive bombs and smoke bombs',
     ],
-    cons: ['None of the marine’s guns', 'No fists', 'Drawing the bow slows him'],
+    cons: [
+      'Takes 25 % more damage',
+      'None of the marine’s guns',
+      'No fists',
+      'Drawing the bow slows him',
+    ],
   },
   {
     name: 'Astronaut',

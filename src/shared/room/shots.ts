@@ -289,7 +289,9 @@ export const shooting = {
       // The ninja's (the user, 2026-11-30): each kind its own hit; the kusarigama's hooks him.
       // An arrow's points are the ones it takes, whatever its archer's share (the user, 2026-12-24).
       gun(
-        b.power === HOOK ? gripHp(foe.state, by?.state) : pierceHp(b.power!, this.wounds),
+        b.power === HOOK
+          ? gripHp(foe.state, by?.state, this.kit(foe).frail, foe.halves)
+          : pierceHp(b.power!, this.wounds),
         b.back || arrowKind(b.power),
       );
       if (b.power === HOOK) {

@@ -920,7 +920,7 @@ rifle's cooldown × 2, half the damage of his guns (`Room.shot()`, the host's:
 half points banked on the victim, `halves`; the rail gun's drain by its
 `railer`), and his running speeds × `slow` (0.55) while a gun is in hand
 (`move()`'s `pace`, predicted). With the katana in hand and passive (no swing,
-no charge; moving is fine) he parries `PARRY` (0.4) of the balls, rifle rounds
+no charge; no faster than `PARRY_PACE`) he parries `PARRY` (0.2) of the balls, rifle rounds
 and bolts that come at him within `PARRY_ARC` of his facing (`fends()` in
 `blade.ts`, the host's `roll()`): the ball bursts on the blade and
 `Room.deflect()` sends one as strong from his eye along his look (`PARRY_WIDE`,

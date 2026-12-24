@@ -375,7 +375,8 @@ export class BotCombat extends BotMove {
     // Persona.fail of the shots meant to hit go past him all the same (the user, 2026-12-01): a hash
     // of its id and the shot, not a draw, so its other draws stay as they were. The aim stays on
     // him and only the shot flinches aside (`flinch`), or turning off and back would hold its fire.
-    const failing = hit && fails(this.id, p.shots, this.persona.fail);
+    const failing =
+      hit && fails(this.id, p.shots, foe.ninja ? this.persona.failNinja : this.persona.fail);
     const aside = this.past * Math.atan2(PAST, Math.max(d, 1));
     // A shot meant to miss leaves the wander out: on the wrong side it would put it on him.
     const off = hit ? this.err : aside;

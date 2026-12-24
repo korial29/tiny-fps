@@ -5,7 +5,9 @@ import { SWORD, match, swing } from '../../../test/weapon';
 import { CUTS, NINJA_BLADE } from '../constants/blade';
 import { NADE_HP } from '../constants/guns';
 import { HP_MAX } from '../constants/health';
-import { ROLE } from '../kit';
+import { personaOf } from '../bot/persona';
+import { NINJA_FRAIL, ROLE } from '../kit';
+import { gripHp } from '../room/hook';
 import { CUT, KEY } from '../types';
 import { ARROW_HP, BOMB_HP, HOOK_CUT, HOOK_HP } from './constants';
 
@@ -34,5 +36,37 @@ describe('the ninja’s weapons', () => {
     expect(HOOK_HP + HOOK_CUT.hp).toBeLessThanOrEqual(HP_MAX / 2);
     expect(BOMB_HP).toBeLessThan(NADE_HP);
     expect(ARROW_HP).toEqual([2, 4, Infinity]);
+  });
+});
+
+describe('a ninja hit by an enemy', () => {
+  it('loses NINJA_FRAIL times the hp, the fraction kept toward the next; his own blast as it is', () => {
+    const m = match();
+    m.room.receive(m.bob, JSON.stringify({ t: 'body', body: 0, role: ROLE.NINJA }));
+    m.put(m.bob, 2);
+    const [bob, cy] = [m.bob, m.cy].map(c => m.room['peers'].get(c)!);
+    const lost = [1, 2, 3, 4].map(() => {
+      m.room.harm(bob, 1, cy);
+      return HP_MAX - m.state(m.bob).hp;
+    });
+    expect(lost).toEqual([1, 2, 3, 4].map(k => Math.floor(k * NINJA_FRAIL)));
+    m.room.harm(bob, 1, bob);
+    expect(HP_MAX - m.state(m.bob).hp).toBe(6);
+  });
+
+  it('is hooked for no more than leaves him his last point', () => {
+    const m = match();
+    const q = (hp: number) => ({ ...m.state(m.bob), hp, armor: 0 });
+    expect([1, 2, 3].map(hp => gripHp(q(hp), undefined, NINJA_FRAIL))).toEqual([0, 1, 1]);
+    // 0.9 of a point already on him: the hook's 1.25 would take his last two.
+    expect(gripHp(q(2), undefined, NINJA_FRAIL, 1.8)).toBe(0);
+  });
+
+  it('is missed less by the bots than another class', () => {
+    for (const skill of [0, 4, 7]) {
+      const { fail, failNinja } = personaOf(0, skill);
+      expect(failNinja).toBeLessThan(fail);
+    }
+    expect(personaOf(0, 4).failNinja).toBeCloseTo(0.4, 9);
   });
 });

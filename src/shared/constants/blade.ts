@@ -84,10 +84,12 @@ export const SHOCK_KNOCK = 4;
 /**
  * The ninja's parry (the user, 2026-11-16): with the katana in hand, a ball (not a grenade or an arc)
  * that comes at him within PARRY_ARC radians of his facing is struck back PARRY of the time (Kit.parry),
- * along his look (0.7 before the user, 2026-12-24: fewer parries); PARRY_WIDE of those (the user, 2026-11-16: so the foe in front is not killed too
+ * along his look (0.7 before the user, 2026-12-24: the katana must not
+ * parry everything), at PARRY_PACE m/s at most: his run (7.2), not his sprint nor a dash; PARRY_WIDE of those (the user, 2026-11-16: so the foe in front is not killed too
  * easily) go off to his left or right instead, PARRY_SIDE radians off the look.
  */
-export const PARRY = 0.4;
+export const PARRY = 0.2;
+export const PARRY_PACE = 7.5;
 export const PARRY_ARC = 1.2;
 export const PARRY_WIDE = 0.3;
 export const PARRY_SIDE = 1.2;

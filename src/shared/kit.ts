@@ -78,6 +78,8 @@ export interface Kit {
   blade: number;
   /** The chance his katana in hand strikes back a ball that comes at him from in front (room.ts). */
   parry: number;
+  /** What an enemy's hit takes from him, of its damage (the host's: harm(), room/harm.ts). */
+  frail: number;
   /** Health at a spawn, and what the packs heal up to; in a ranked room plus its rank's (rank/). */
   hp: number;
   /**
@@ -151,10 +153,14 @@ const MARINE: Kit = {
   stroke: SWIM_ACCEL,
   blade: 1,
   parry: 0,
+  frail: 1,
   hp: HP_MAX,
   gear: true,
   xeno: false,
 };
+
+/** A ninja takes a quarter more from every enemy's hit (the user, 2026-12-24: they must get hurt). */
+export const NINJA_FRAIL = 1.25;
 
 /**
  * Faster, higher, twice as long on a wall, three dashes in a row and twice as quick with the blade.
@@ -189,6 +195,7 @@ const NINJA: Kit = {
   stroke: SWIM_ACCEL,
   blade: NINJA_BLADE,
   parry: PARRY,
+  frail: NINJA_FRAIL,
   katana: true,
   ninja: true,
   hp: HP_MAX,

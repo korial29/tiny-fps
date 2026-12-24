@@ -1,5 +1,5 @@
 """The frontier briefing (deathmatch against mercenaries): the picture the user made and gave to replace the drawn one
-(2026-12-24, frontier_hd.py). Two of our scouts on the rocks under our flag size up a camp walled with scrap sheets,
+(2026-12-24). Two of our scouts on the rocks under our flag size up a camp walled with scrap sheets,
 its watchtower against the low sun.
 
 Unlike the raid's and the defence's, this drawing has two grids. The figures, the camp, the buttes and the ground are

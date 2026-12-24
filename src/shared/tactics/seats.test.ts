@@ -49,7 +49,11 @@ describe('two AI seats', () => {
       const sent = new Set<number>();
       for (; k < (CLOCK + 5) * TICK_HZ && !t.result(); k++) {
         room.tick();
-        for (const s of t.squads()) if (s.command.kind === 'move') sent.add(s.team);
+        for (const s of t.squads()) {
+          if (s.command.kind === 'move') {
+            sent.add(s.team);
+          }
+        }
         taken ||= t.points().some(p => p.owner >= 0);
       }
       const r = t.result();

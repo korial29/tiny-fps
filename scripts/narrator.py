@@ -299,9 +299,10 @@ RATE = 24000
 LOUDNESS = -20
 # The space round the narrator, never round an advisor (the user, 2026-12-24: "comme une voix venant de
 # l'espace", a reverb of 2 s, but quiet, picked from samples; it replaces the light room, "très légé", of
-# 2026-12-23). The reverb's loudness against her voice (dB), its decay (seconds to fall 60 dB, at 1 kHz),
-# the silence before it, which keeps the words clear (s), and the seed of its noise, the same each time.
-WET, DECAY, DELAY, SEED = -16, 2.0, 0.045, 7
+# 2026-12-23; at -16 dB first, then at -20, the same day). The reverb's loudness against her voice (dB),
+# its decay (seconds to fall 60 dB, at 1 kHz), the silence before it, which keeps the words clear (s), and
+# the seed of its noise, the same each time.
+WET, DECAY, DELAY, SEED = -20, 2.0, 0.045, 7
 # How long each band of it rings (Hz, times DECAY): the highs die first, as over a great distance.
 BANDS = ((125, 1.1), (250, 1.15), (500, 1.1), (1000, 1), (2000, 0.8), (4000, 0.5), (8000, 0.3))
 # Its swell after DELAY (s): no first echo to hear. The octave above her in it (dB under the rest), which

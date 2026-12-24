@@ -2,6 +2,7 @@
 import { CUT } from '../../shared/types';
 import { STRIDE, cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { room } from '../verts';
 import type { Out } from '../verts';
 import { DISC_BANK } from './constants';
 import { kit } from '../classes/kit';
@@ -10,8 +11,25 @@ import { floored } from './floor';
 /** A disc's least radius in the pixel mode, as a share of FLOOR's half width: one wider than a pixel has one's middle in it wherever it falls. */
 const DISC_FLOOR = 1.5;
 
-export const vert = (out: Out, p: Vec3, [r, g, b]: number[]) =>
-  out.push(...p, 0, 1, 0, r, g, -2, b);
+/**
+ * One bright vertex at `p`, of colour `rgb`, written by index: `push(...)` spread built an array a
+ * vertex, most of a Landfall defence's glow garbage (2026-12-24). The same ten numbers as before.
+ */
+export const vert = (out: Out, p: Vec3, rgb: number[]) => {
+  const a = room(out, STRIDE);
+  let j = out.length;
+  a[j++] = p[0];
+  a[j++] = p[1];
+  a[j++] = p[2];
+  a[j++] = 0;
+  a[j++] = 1;
+  a[j++] = 0;
+  a[j++] = rgb[0];
+  a[j++] = rgb[1];
+  a[j++] = -2;
+  a[j++] = rgb[2];
+  out.length = j;
+};
 /**
  * The armour's disc (discVertices()) at `p` flying along `d`: its face up, banked DISC_BANK toward
  * its right, turned `spin` radians about its face. Lit like the bodies: it is metal, not light.
@@ -44,7 +62,7 @@ export const spun = (out: Out, p: Vec3, d: Vec3, spin: number) => {
  * flash at the own muzzle does not fill the view.
  */
 export const far = (eye: Vec3, c: Vec3, lo: number) =>
-  Math.min(Math.max(Math.hypot(...sub(eye, c)) / 5, lo), 2.5);
+  Math.min(Math.max(Math.hypot(eye[0] - c[0], eye[1] - c[1], eye[2] - c[2]) / 5, lo), 2.5);
 
 /**
  * A flat ribbon along a to b, of half width w at a and wb at b, its width turned across the view
@@ -98,22 +116,58 @@ export const disc = (
   lo = 0.1,
   least = DISC_FLOOR,
 ) => {
-  const to = sub(c, eye);
-  const s = unit(cross(to, [0, 1, 0]));
-  const u = unit(cross(s, to));
+  // Scalar maths into module scratch, each rim point once: it runs many times a frame (paint.ts),
+  // and its arrays were a sixth of a Landfall defence's garbage (2026-12-24). The same operations in
+  // the same order as sub(), cross() with [0, 1, 0], unit() and the maps it replaced: the vertices
+  // are bit-identical (geometry.test.ts).
+  const t0 = c[0] - eye[0];
+  const t1 = c[1] - eye[1];
+  const t2 = c[2] - eye[2];
+  // s = unit(cross(to, [0, 1, 0])), u = unit(cross(s, to)).
+  let x = t1 * 0 - t2 * 1;
+  let y = t2 * 0 - t0 * 0;
+  let z = t0 * 1 - t1 * 0;
+  let h = Math.hypot(x, y, z) || 1;
+  const s0 = x / h;
+  const s1 = y / h;
+  const s2 = z / h;
+  x = s1 * t2 - s2 * t1;
+  y = s2 * t0 - s0 * t2;
+  z = s0 * t1 - s1 * t0;
+  h = Math.hypot(x, y, z) || 1;
+  const u0 = x / h;
+  const u1 = y / h;
+  const u2 = z / h;
   // In the pixel mode at least DISC_FLOOR of its pixels across (floor.ts): a spark or a ball far off.
   const k = floored(r * far(eye, c, lo), eye, c, least);
-  const l = unit(to).map((v, i) => c[i] - v * lift) as Vec3;
-  const rim = (i: number): Vec3 => {
-    const [x, y] = [Math.cos((i * 2 * Math.PI) / n) * k, Math.sin((i * 2 * Math.PI) / n) * k];
-    return [0, 1, 2].map(j => l[j] + s[j] * x + u[j] * y) as Vec3;
-  };
-  for (let i = 0; i < n; i++) {
-    for (const v of [l, rim(i), rim(i + 1)]) {
-      vert(out, v, rgb);
+  h = Math.hypot(t0, t1, t2) || 1;
+  const l = DISC_L;
+  l[0] = c[0] - (t0 / h) * lift;
+  l[1] = c[1] - (t1 / h) * lift;
+  l[2] = c[2] - (t2 / h) * lift;
+  // The rim points i and i + 1, swapped each triangle so that each is worked out once.
+  let a = DISC_A;
+  let b = DISC_B;
+  for (let i = 0; i < n + 1; i++) {
+    x = Math.cos((i * 2 * Math.PI) / n) * k;
+    y = Math.sin((i * 2 * Math.PI) / n) * k;
+    b[0] = l[0] + s0 * x + u0 * y;
+    b[1] = l[1] + s1 * x + u1 * y;
+    b[2] = l[2] + s2 * x + u2 * y;
+    if (i > 0) {
+      vert(out, l, rgb);
+      vert(out, a, rgb);
+      vert(out, b, rgb);
     }
+    const p = a;
+    a = b;
+    b = p;
   }
 };
+/** disc()'s scratch: its middle and two rim points, copied out by vert() before the next write. */
+const DISC_L: Vec3 = [0, 0, 0];
+const DISC_A: Vec3 = [0, 0, 0];
+const DISC_B: Vec3 = [0, 0, 0];
 
 /** The arc of energy's crescent: its half span (m), the radians it bends round, its tilt off level, and its glow and core. */
 export const [CRESCENT, BOW, TILT] = [0.8, 1.2, 0.6];

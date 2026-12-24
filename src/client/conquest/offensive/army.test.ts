@@ -2,7 +2,7 @@
 // (2026-12-20), Tranquility's territories alone, since lot 5 Landfall's but its capital's,
 // never twice in a row, saved, and its armies, budgets and stars.
 import { describe, expect, it } from 'vitest';
-import { ROLE } from '../../../shared/kit';
+import { ROLE, kitOf } from '../../../shared/kit';
 import { openOf } from '../../../shared/gen/open';
 import { UNLOCKS } from '../../../shared/rank/data';
 import { DROP_RANK, FOG_R, SIGHT_R, SQUAD_TYPES } from '../../../shared/tactics/data';
@@ -135,10 +135,11 @@ describe('conquest offensive', () => {
       const [assault, scouts, heavy] = armyOf(role, 7);
       expect(assault).toMatchObject({ capture: 1.5 });
       expect([assault.trait, assault.eyes]).toEqual([undefined, undefined]);
-      expect(scouts.trait).toEqual({ pace: 1.2, health: 0.75 });
+      expect(scouts.trait).toEqual({ pace: 1.2, health: 0.875 });
       expect(scouts.eyes!.near).toBeGreaterThan(FOG_R);
       expect(scouts.eyes!.far).toBeGreaterThan(SIGHT_R);
-      expect(heavy.trait).toEqual({ pace: 0.85, armor: 3 });
+      expect(kitOf(role, {}, undefined, undefined, scouts.trait).hp).toBe(7);
+      expect(heavy.trait).toEqual({ pace: 0.85, armor: 2 });
       expect([scouts.capture, heavy.capture, heavy.eyes]).toEqual([
         undefined,
         undefined,

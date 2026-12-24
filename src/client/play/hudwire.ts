@@ -1,6 +1,7 @@
 import { gap2 } from '../../shared/rover/seats';
 import { vacant } from '../../shared/rover/vacant';
 
+import { flung } from '../../shared/boss';
 import { ACT } from '../../shared/boss/data';
 import { SHIP } from '../../shared/ship/constants';
 import { altitude, limits } from '../../shared/ship/pilot';
@@ -20,6 +21,12 @@ import { NEAR_HULL } from './constants';
 type World = ReturnType<typeof build>;
 type Hud = ReturnType<typeof createHud>;
 type Seat = { rover: number; seat: 0 | 1 } | undefined;
+
+/** Whether the Dictator may be executed: stunned, and not still flying out of his bunker. */
+const broken = (): boolean => {
+  const { act, left } = actOf();
+  return act === ACT.BROKEN && !flung(act, left);
+};
 
 /** The prompt that goes with the rovers (a glory kill, a seat, the way out), the speed, and the ship's gauges. */
 export const rideHud = (
@@ -44,9 +51,7 @@ export const rideHud = (
       ? glory(
           me,
           // The Dictator only while he is stunned (shared/room/boss/execute.ts), the xeno's bite too.
-          others.filter(
-            p => team(p.id) !== youTeam && (!isDictator(p.id) || actOf().act === ACT.BROKEN),
-          ),
+          others.filter(p => team(p.id) !== youTeam && (!isDictator(p.id) || broken())),
           ctl.beast ? world : undefined,
         )
       : undefined;

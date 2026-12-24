@@ -2,9 +2,22 @@
 // segment for each phase's bar, shielded and blue while nothing hurts him, and the line on what he
 // does under it. While he hunts this player his name turns to a red warning and the screen's edges
 // glow. Its own style, in the HUD's shadow root; written only when it changes.
+import { flung } from '../../../shared/boss';
 import type { BossState } from '../../../shared/types';
 import { set } from '../dom';
-import { ALARM, BARRED, BAR_TOP, BAR_W, BOSS_NAME, GOLD, HUNTED } from './data';
+import {
+  ALARM,
+  ALARM_INK,
+  ALARM_STRIP,
+  BANNER_TOP,
+  BARRED,
+  BAR_TOP,
+  BAR_W,
+  BOSS_NAME,
+  FRAG_TOP,
+  GOLD,
+  HUNTED,
+} from './data';
 import { bossLine } from './logic';
 
 // The match's shell styles every div, i and b (play/shell.ts: the screen, the crosshair, the tags):
@@ -17,8 +30,12 @@ const CSS =
   `div.bb i{position:relative;left:auto;top:auto;display:block;flex:1;width:auto;height:10px;margin:0;border-radius:2px;background:linear-gradient(90deg,${GOLD} calc(var(--f) * 100%),#0000 0),#000b;box-shadow:inset 0 0 0 1px #fff5,0 0 10px #000a}` +
   `div.bb.sh i{background:linear-gradient(90deg,#9fd8ff calc(var(--f) * 100%),#0000 0),#000b;box-shadow:inset 0 0 0 1px #bfe6ff,0 0 12px #6cc4ff}` +
   `div.bb.br small{color:${GOLD};font-size:clamp(12px,3vw,16px)}` +
-  `div.bb.hu b,div.bb.hu small{color:${ALARM}}` +
-  `div.bb.hu b{animation:bbh .5s ease-in-out infinite alternate}` +
+  // On a strip as tall as its line and its gaps: the bar takes no more room.
+  `div.bb.hu b,div.bb.hu small{justify-self:center;margin:-2px 0;padding:2px 10px;border-radius:3px;background:${ALARM_STRIP};color:${ALARM_INK};opacity:1}` +
+  `div.bb.hu b{animation:bbn .5s ease-in-out infinite alternate}@keyframes bbn{to{color:${ALARM}}}` +
+  // The match's own banner and frag (hud/css.ts) go under the bar's line; no higher than they were.
+  `div.duel>output{top:max(18%,${BANNER_TOP}px);padding-block:4px}` +
+  `div.duel>h2{top:max(29%,${FRAG_TOP}px)}` +
   // His warning on the screen's edges: seen without a look at the bar.
   `div.bh{pointer-events:none;position:absolute;inset:0;width:auto;height:auto;transform:none;background:none;box-shadow:inset 0 0 90px 10px ${ALARM}88;animation:bbh .5s ease-in-out infinite alternate}` +
   `div.bh[hidden]{display:none}` +
@@ -51,12 +68,15 @@ export const createBossBar = (screen: HTMLElement) => {
     edge,
     /** The fight as the last snapshot told it, read by the player `you`; undefined hides the bar. */
     show(b: BossState | undefined, you?: number) {
-      const key = b ? `${b.phase},${b.wave},${b.left},${b.hp},${b.act},${b.foe === you}` : '';
+      const key = b
+        ? `${b.phase},${b.wave},${b.left},${b.hp},${b.act},${flung(b.act, b.t)},${b.foe === you}`
+        : '';
       if (key === shown) {
         return;
       }
       shown = key;
       box.hidden = !b;
+      screen.classList.toggle('duel', !!b);
       const l = b && bossLine(b, you);
       edge.hidden = !l?.hunted;
       if (!l) {

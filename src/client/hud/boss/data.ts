@@ -45,14 +45,26 @@ export const HUNT_LINE = 'HE HUNTS YOU · BREAK HIS SIGHT';
 /** Stunned: anyone may execute him with the glory kill's key. */
 export const BROKEN_LINE = 'BROKEN · E TO EXECUTE';
 
+/** His last bar empty, while he flies out of his bunker. */
+export const FLUNG_LINE = 'BLOWN OUT OF HIS BUNKER';
+
 /** The champions' gold (survival/look.ts gilds them): the bar's fill and the name. */
 export const GOLD = '#ffc93c';
 
 /** The warning's red: his name and the screen's edges while he hunts this player. */
 export const ALARM = '#ff4a3d';
 
+/** The warning's words, lighter than ALARM, on their dark strip: ALARM alone is lost on the palace's red sky (2026-12-25). */
+export const [ALARM_INK, ALARM_STRIP] = ['#ffc2b8', '#1a0000d9'];
+
 /** The bar's width, in px at most and in vw on a narrow screen. */
 export const BAR_W = 360;
 
 /** Pixels from the top of the screen to the bar: under the score bar. */
 export const BAR_TOP = 62;
+
+/**
+ * Pixels from the top of the screen to the event's banner, and to the own frag under it, while the
+ * bar shows, at least: under the bar's line, which they hid on a low screen (2026-12-25).
+ */
+export const [BANNER_TOP, FRAG_TOP] = [BAR_TOP + 50, BAR_TOP + 94];

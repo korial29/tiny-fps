@@ -6,6 +6,8 @@ import { ACT, BARS, PHASE } from '../../../shared/boss/data';
 import type { BossState } from '../../../shared/types';
 import { bossLine } from './logic';
 import { createBossBar } from './view';
+import { BROKEN_LAST } from '../../../shared/boss/acts';
+import { BANNER_TOP, BAR_TOP } from './data';
 
 const him = (over: Partial<BossState> = {}): BossState => ({
   phase: PHASE.SABER,
@@ -51,6 +53,10 @@ describe('the Dictator’s bar', () => {
       broken: true,
       text: 'BROKEN · E TO EXECUTE',
     });
+    // Still flying out of his bunker, nobody takes him.
+    expect(
+      bossLine(him({ phase: PHASE.BUNKER, act: ACT.BROKEN, hp: 0, t: BROKEN_LAST + 4 })),
+    ).toMatchObject({ broken: false, text: 'BLOWN OUT OF HIS BUNKER' });
     // Each blow's own tell, the charge's (AIM) and the heavy blow's (WINDUP).
     expect(bossLine(him({ act: ACT.AIM })).text).toContain('CHARGE');
     expect(bossLine(him({ act: ACT.WINDUP })).text).not.toContain('CHARGE');
@@ -94,5 +100,23 @@ describe('the Dictator’s bar', () => {
     expect(bar.edge.hidden).toBe(false);
     bar.show(undefined, 4);
     expect([bar.box.hidden, bar.edge.hidden]).toEqual([true, true]);
+  });
+
+  it('puts the match’s banner under its line while it shows, and nowhere else', () => {
+    const screen = document.createElement('div');
+    screen.innerHTML = '<output style="color:#fff"></output>';
+    document.body.append(screen);
+    const bar = createBossBar(screen);
+    const duel = () => screen.matches('div.duel');
+    expect(duel()).toBe(false);
+    bar.show(him(), 4);
+    expect(duel()).toBe(true);
+    const css = screen.querySelector('style')!.textContent!;
+    expect(css).toContain(`div.duel>output{top:max(18%,${BANNER_TOP}px)`);
+    // The name, the bar, its line at its largest, and their gaps.
+    expect(BANNER_TOP).toBeGreaterThanOrEqual(BAR_TOP + 15 + 4 + 10 + 4 + 16);
+    bar.show(undefined, 4);
+    expect(duel()).toBe(false);
+    screen.remove();
   });
 });

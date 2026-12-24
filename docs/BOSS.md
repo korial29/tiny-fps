@@ -22,8 +22,11 @@ next bar at 85 %. Nobody came: he rises alone with his next bar whole. Either wa
 untouchable; 4 s to his bunker, a leap over the hall and down its hatch), a shock wave throwing back whoever stands within 5 m (a stumble, no damage), and goes
 to his next phase. From THRONE to SABER he comes down with that RISE. He starts each phase's
 RISE with its weapon in hand: the katana, none in STORM, the launcher. The last bar's execution is
-his death and the win, with the head taken as on anyone; there he stays BROKEN with no end, the
-person alone may take him for 12 s, then he dies by himself.
+his death and the win, with the head taken as on anyone. That bar empties in the bunker's dark, so he
+is first blown out of it: up through the hatch, over the slab and down on the carpet at the arena's
+middle (`tossAt()`, `room/boss/flight.ts`), 1.2 s (`FLUNG`) in which nobody hurts or takes him. The act
+is BROKEN from the start, its ticks over `BROKEN_LAST` telling the flight (`flung()`). There the
+person alone may take him, for 12 s from the landing, then he dies by himself.
 
 **His knee.** Hits in a row fill his posture: each point of damage counts 1 from a person, 0.4 from a
 bot; it drains after 1.5 s without a hit. Full (30), he KNEELs 2.5 s: he does nothing, takes 1.5
@@ -98,4 +101,6 @@ player he starts to hunt hears two soft notes, centred. No line, no crowd (the u
 
 The bar shows three segments, one a bar: past ones empty, the current one draining, the next ones
 full. Under it, one line by ACT: "BROKEN · E TO EXECUTE", "ON HIS KNEE · STRIKE", "HE HUNTS YOU ·
-BREAK HIS SIGHT" and so on.
+BREAK HIS SIGHT" and so on. The hunt's warning is light red on a dark strip, readable on the red sky.
+While the bar shows, the match's own banner and the own frag's line stay under it (`BANNER_TOP`,
+`FRAG_TOP`, `src/client/hud/boss/data.ts`): only a low screen moves them.

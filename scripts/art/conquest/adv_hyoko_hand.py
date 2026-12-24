@@ -1,7 +1,7 @@
 """The Hyoko advisor's bare right hand on the scroll's near roller, modelled instead of traced. The
 traced fist was "très moche" (the user, 2026-12-21): the game's ninja has a mitten for a hand, and
 shrunk and striped it read as a flat block of parallel bands stuck on the cuff. Built here as the
-Terran's arms are (adv_terran_arm.py), as rounded volumes, melted together so it is one skin.
+Krigare's arms are (adv_krigare_arm.py), as rounded volumes, melted together so it is one skin.
 
 - Flat on the table, in its perspective (the user, 2026-12-21: "la main doit être moins de face et
   plus à plat sur la table, respecter la perspective"; the first redraw closed the hand round the

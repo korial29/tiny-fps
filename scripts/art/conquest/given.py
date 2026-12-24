@@ -62,15 +62,16 @@ def fitted(rgb8, n, area=0.5, hue=1.0):
     return np.unique(np.round(out).astype(np.uint8), axis=0)
 
 
-def given(ref, whole=False, hue=1.0):
+def given(ref, whole=False, hue=1.0, area=None):
     """The picture REFS/<ref>.png, 8:3 at any size, as the game shows it. `whole`: at its own size, for a
     source whose drawn blocks do not sit on the pixels of SIZE. Averaged down, each edge took a half tone and
     the picture looked blurred (the user, 2026-12-24); kept whole, without dither, it is as sharp as given. `hue`: how much more a
-    shift of hue counts than one of lightness, for a picture of many hues."""
+    shift of hue counts than one of lightness, for a picture of many hues. `area`: fitted()'s, lower for small
+    parts to keep their colour."""
     src = Image.open(os.path.join(REFS, ref + '.png')).convert('RGB')
     assert src.width * SIZE[1] == src.height * SIZE[0], '%s is not 8:3' % ref
     a = np.asarray(src) if whole else np.asarray(src.resize(SIZE, Image.LANCZOS))
-    pal = fitted(a, len(KEYS), 0.4 if whole else 0.5, hue)
+    pal = fitted(a, len(KEYS), area or (0.4 if whole else 0.5), hue)
     lab = oklab(a, hue)
     if not whole:
         y, x = np.mgrid[0:SIZE[1], 0:SIZE[0]]
@@ -93,3 +94,9 @@ def intro_krigare():
     """The Krigare intro, the user's own too (2026-12-24), its fine lines kept at its own size, its cyan sparks
     and grey helmets by the hue."""
     return given('conquest-art/intro-krigare-2026-12-24/intro', whole=True, hue=2.2)
+
+
+def advisor_terran():
+    """The Terran advisor, the user's own too (2026-12-24): its blocks sit on SIZE. By the hue, and the small
+    parts more, or his green eyes and grey hair turn blue."""
+    return given('conquest-art/advisor-terran-2026-12-24/advisor', hue=2.5, area=0.35)

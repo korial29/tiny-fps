@@ -48,6 +48,41 @@ export const BREAST = {
 };
 
 /**
+ * The helmet's locks in the match and the picture (the user, 2026-12-24: they did not follow the
+ * shoulders and the chest). `free`: how much of each stays under the shell's rim. `lie`: how near its
+ * middle comes to what it lies on, its own 14 to 22 mm sunk a little in it, as weight does: at least, however it was sculpted, and at most. `drag`:
+ * radians the ends trail for each metre a second he goes, `lift`: they rise for each he falls, `gust`:
+ * how much more restless each makes them; `most`: how far all that goes. `over`: how upright the head is (the
+ * height of its top, 1 upright) as they go rigid on it and as they hang free. `skull`: the helmet as the
+ * locks meet it (hair.ts OVAL): from what height, its half width, front and back.
+ */
+export const HELMED = {
+  free: 0.08,
+  lie: [0.013, 0.016],
+  ...{ drag: 0.032, lift: 0.045, gust: 0.35, most: 0.34 },
+  over: [0.1, 0.5],
+  skull: { from: 1.82, wide: 0.135, front: 0.18, back: 0.2 },
+};
+
+/**
+ * The trunk they lie on, as a grid of distances (drape.ts) about his shoulders in the finished
+ * model: its cell, its corners, how many cells about the skin are measured, and what a place out of
+ * all that reads. `lid`: the neck's opening, its height and half width. `arm`: how far from the middle the
+ * shoulder starts to go with the arm, and over what width. `times`: how often a node is moved out and
+ * back to its length from the last. `near`: how near him one is for the middle of that length to be kept
+ * out of him too. `rate`: how fast (a second) one goes from where it lay to where it
+ * hangs, `ease` how fast it takes the place found for it and `cling` the least move there it takes at all.
+ */
+export const DRAPE = {
+  cell: 0.025,
+  ...{ low: [-0.42, 1.2, -0.32], high: [0.42, 1.98, 0.32] },
+  ...{ reach: 3, far: 0.09, times: 3 },
+  arm: { inside: 0.21, over: 0.14 },
+  ...{ near: 0.06, rate: 16, ease: 40, cling: 0.003 },
+  lid: { at: 1.84, wide: 0.09 },
+};
+
+/**
  * His look in the picture: at the viewer, then away at something else and back, a look in each span of
  * `every` seconds at no set moment of it. How far aside at most and down or up, and how long the
  * head takes to go.

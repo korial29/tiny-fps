@@ -1,7 +1,9 @@
 import { GLOSS, SHINE, STRIDE, TWILL, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { HELM_WIDTH, bronze, graphite, leather, light } from '../constants';
+import { HEAD_RISE, HELM_WIDTH, bronze, graphite, leather, light } from '../constants';
 import { DREADS, alloy, rim } from './constants';
+import { HELMED } from '../data/hair';
+import type { Strand } from './locks';
 import type { Model, Surface } from './types';
 import { limb, panel, part, sweep } from './surface';
 
@@ -77,18 +79,34 @@ export const lock = (
   }
 };
 
-export function dreads(m: Model) {
+/** The helmet's dreadlocks into `m`, a part a side; each of them (hair.ts hangs it), its places as sculpted. */
+export function dreads(m: Model): Strand[] {
   const { lod } = m;
+  const strands: Strand[] = [];
   // The dreadlocks (DREADS): separate locks, each falling on its own, with bronze rings.
   for (const s of [-1, 1]) {
     part(m, 'Dreads' + s);
     const steps = lod === 2 ? 7 : 4,
       sides = lod === 2 ? 8 : 5;
-    DREADS.forEach(([, length, , bands], j) =>
-      lock(m, bezier(knotsOf(s, j)), length, bands, j, steps, sides),
-    );
+    DREADS.forEach(([, length, , bands, chest], j) => {
+      const from = m.out.length;
+      const at = bezier(knotsOf(s, j));
+      lock(m, at, length, bands, j, steps, sides);
+      strands.push({
+        ...{ part: 'Dreads' + s, from, to: m.out.length, at },
+        ...{ free: HELMED.free, chest: !!chest },
+      });
+    });
   }
+  return strands;
 }
+
+/** The helmet's locks at `lod` where the finished model has them (fit()). */
+export const helmetStrands = (lod: 0 | 1 | 2): Strand[] =>
+  dreads({ lod, parts: {}, out: [] }).map(k => ({
+    ...k,
+    at: t => k.at(t).map((v, c) => v + (c === 1 ? HEAD_RISE : 0)) as Vec3,
+  }));
 
 /** The helmet: its shell, the visor, the jaw, the temple rails, the optics and the rangefinder. */
 export function helmet(m: Model) {

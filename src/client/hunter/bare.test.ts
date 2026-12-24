@@ -16,8 +16,9 @@ import { faceAt, lips } from './model/face';
 const HELMET = Object.keys(hunter(1)).filter(n => HEAD_PARTS.test(n) && !n.startsWith('Dreads'));
 const floats = (rig: ReturnType<typeof hunterPieces>) =>
   rig.pieces.filter(p => p.joint === JOINT.HEAD).reduce((n, p) => n + p.vertices.length, 0) +
-  // The bare head's own that moves on it (life.test.ts): the dreadlocks and the eyes.
-  (rig.life ? rig.life.eyes.length + (rig.life.hair?.vertices.length ?? 0) : 0);
+  // What moves on it (life.test.ts, drape.test.ts): the dreadlocks and the bare head's eyes.
+  (rig.life?.eyes?.length ?? 0) +
+  (rig.life?.hair?.vertices.length ?? 0);
 
 it('puts the bare head in place of every part of the helmet, its own dreadlocks in', () => {
   expect(HELMET).toContain('Mask lining');

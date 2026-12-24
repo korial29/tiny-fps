@@ -27,7 +27,8 @@ import { lids } from './regard';
 import { HUNTER_REST } from './rest';
 
 const rig = hunterRig(1, undefined, false, undefined, true);
-const { hair, eyes, shut } = rig.life!;
+const { hair } = rig.life!;
+const [eyes, shut] = [rig.life!.eyes!, rig.life!.shut!];
 const far = (a: Vec3, b: Vec3) => Math.hypot(...sub(a, b));
 
 interface Frame {
@@ -202,9 +203,10 @@ it('blinks now and then, both eyes, slowly', () => {
   expect(high(shut)).toBeLessThan(high(eyes));
 });
 
-it('leaves the helmeted Hunter of a match as he was: his locks rigid on the head, nothing alive', () => {
+it('gives the helmeted Hunter of a match locks that hang (drape.test.ts), and no eyes nor neck of the picture', () => {
   const match = hunterRig(1);
-  expect(match.life).toBeUndefined();
+  expect(match.life!.hair).toBeDefined();
+  expect([match.life!.eyes, match.life!.shut]).toEqual([undefined, undefined]);
   const p = { ...MAN, id: 3 } as unknown as PlayerState;
   const looks = new Map([[3, { role: ROLE.HUNTER }]]) as never;
   const book = new Map<number, Runner>();
@@ -213,5 +215,6 @@ it('leaves the helmeted Hunter of a match as he was: his locks rigid on the head
   }
   const r = book.get(3)!;
   soldier([], r, [1, 0, 0], 1);
-  expect([r.hair, r.nape]).toEqual([undefined, undefined]);
+  expect(r.hair).toBeDefined();
+  expect(r.nape).toBeUndefined();
 });

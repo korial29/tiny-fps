@@ -162,8 +162,8 @@ export interface HunterBand {
 export interface HunterRig {
   pieces: HunterPiece[];
   bands: HunterBand[];
-  /** What of the bare head moves on it: the dreadlocks (hair.ts), and the eyes open and shut, in the head's frame. */
-  life?: { hair?: Hair; eyes: number[]; shut: number[] };
+  /** What of the head moves on it: the dreadlocks (hair.ts), and the bare head's eyes open and shut, in the head's frame. */
+  life?: { hair?: Hair; eyes?: number[]; shut?: number[] };
 }
 
 /**
@@ -290,8 +290,12 @@ export const hunterRig = (
       shut: onHead(kit.hunter.bareLife(lod).shut),
     };
   }
+  if (!bare && lod && !skip('Dreads1')) {
+    // The helmet's own hang and lie on his shoulders; far they are left out, or rigid on the head.
+    life = { hair: hairOf(lod, parts, true) };
+  }
   for (const [name, v] of Object.entries(parts)) {
-    if (skip(name) || (bare && (name === 'Bare eyes' || name.startsWith('Dreads')))) {
+    if (skip(name) || name === 'Bare eyes' || (life?.hair && name.startsWith('Dreads'))) {
       continue;
     }
     const stub = name === 'Talons' ? kit.hunter.stubs[lod] : undefined;

@@ -10,8 +10,7 @@ import { DISC_BANK } from './constants';
 import { BOW, CRESCENT, TILT, WAVE, crescent, disc, far, ribbon, spun, vert } from './geometry';
 
 /** vert(), disc(), far(), ribbon(), spun() and crescent() as they were at 396b6092, before they stopped allocating (2026-12-24): frozen, never edit. */
-const oldVert = (out: Out, p: Vec3, [r, g, b]: number[]) =>
-  out.push(...p, 0, 1, 0, r, g, -2, b);
+const oldVert = (out: Out, p: Vec3, [r, g, b]: number[]) => out.push(...p, 0, 1, 0, r, g, -2, b);
 const oldFar = (eye: Vec3, c: Vec3, lo: number) =>
   Math.min(Math.max(Math.hypot(...sub(eye, c)) / 5, lo), 2.5);
 const oldDisc = (
@@ -155,7 +154,11 @@ describe('vert() and disc() without garbage', () => {
     FLOOR.k = 0;
   });
   const random = rng(7);
-  const v3 = (m: number): Vec3 => [(random() - 0.5) * m, (random() - 0.5) * m, (random() - 0.5) * m];
+  const v3 = (m: number): Vec3 => [
+    (random() - 0.5) * m,
+    (random() - 0.5) * m,
+    (random() - 0.5) * m,
+  ];
   type Case = [Vec3, number, number[], Vec3, number?, number?, number?, number?];
   const cases: Case[] = [
     // The eye straight above or below, on the disc, and at its middle: the degenerate crosses.

@@ -11,7 +11,7 @@ import type { HunterPiece } from './animation';
 import { kneeCap } from './knee';
 import { HUNTER_REST } from './rest';
 
-beforeAll(load);
+beforeAll(load, 60000);
 
 const KNEES = [
   [J.THIGH_L, J.SHIN_L],

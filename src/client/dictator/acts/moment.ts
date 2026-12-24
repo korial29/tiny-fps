@@ -1,0 +1,53 @@
+// What the Dictator's acts are posed from, and the fine life they all have.
+import { plus } from './body';
+import type { Body } from './body';
+import { drift } from './life';
+
+/** What an act is posed from. */
+export interface Moment {
+  /** Seconds since it started, and until it ends (Infinity: nobody said). */
+  t: number;
+  left: number;
+  /** He stands so: the gait's feet and hips, before it and after it. */
+  stand: Body;
+  /** His katana in his hand. */
+  blade: boolean;
+  /** Any other weapon in it. */
+  armed: boolean;
+  /** RISE out of an execution: thrown down first. */
+  felled: boolean;
+  /** The execution's ticks (EXEC.TICKS at its end), and whether by the fists. */
+  e: number;
+  fist: boolean;
+}
+
+/** The execution's scene, beside the acts' (ACT). */
+export const EXECUTION = -1;
+
+/** The fine life every stance has: each joint's own slow drift, `k` of it. */
+export const alive = (b: Body, t: number, k = 1): Body => {
+  const n = (c: number, by: number, rate?: number) => k * by * drift(t, c, rate);
+  return plus(b, {
+    hips: [n(1, 0.008), 0, n(2, 0.008)],
+    pelvis: [n(3, 0.02), n(4, 0.03), n(5, 0.015)],
+    spine: [n(6, 0.02), n(7, 0.025), n(8, 0.02)],
+    chest: [n(9, 0.02), n(10, 0.03), n(11, 0.02)],
+    neck: [n(12, 0.03, 1.7), n(13, 0.04, 1.5), n(14, 0.03, 1.6)],
+    head: [n(15, 0.035, 2.1), n(16, 0.05, 1.8), n(17, 0.03, 2)],
+    clavL: [n(18, 0.03), n(19, 0.03)],
+    clavR: [n(20, 0.03), n(21, 0.03)],
+    legL: [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      n(22, 0.02, 1.9) * (b.legL[7] > 0.5 ? 1 : 0),
+      0,
+      n(23, 0.02),
+      n(24, 0.05, 1.1),
+    ],
+    legR: [0, 0, 0, 0, 0, 0, n(25, 0.03, 1.4), 0, n(26, 0.03), n(27, 0.06, 1.3)],
+  });
+};

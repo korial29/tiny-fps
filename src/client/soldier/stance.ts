@@ -64,7 +64,7 @@ import { coil } from '../ready/coil';
 import { tightness } from '../ready/gun';
 import { throned } from '../dictator/state';
 import { laughing } from '../dictator/laugh';
-import { acting } from '../dictator/acts';
+import { acting, lowered } from '../dictator/acts';
 import { RISE } from '../dictator/acts/data';
 import { flinched } from './flinched';
 
@@ -302,7 +302,11 @@ export const stance = (r: Runner) => {
     pose = r.exe === undefined ? pose : kit.xeno.lunge(pose, r.exe, r.fate);
     pose = brandish(
       pose,
-      up < 0 ? p : { ...p, cut: CUT.SLASH },
+      up < 0
+        ? r.stooped && r.exe !== undefined
+          ? lowered(p, r.exe)
+          : p
+        : { ...p, cut: CUT.SLASH },
       up < 0 ? r.prog : up,
       r.gait.phase,
       r.t,

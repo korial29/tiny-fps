@@ -9,7 +9,8 @@ import { PARENT, RESTS, axis, mul, turn } from '../../rig';
 import type { Pose, Quat, solve } from '../../rig';
 import { actOf } from '../state';
 import { BLEND, BROKEN, IN, OUT } from './data';
-import { EXECUTION, SCENES } from './scenes';
+import { EXECUTION } from './moment';
+import { SCENES } from './scenes';
 
 /** The scene he is in, or is just out of. */
 export interface Deed {
@@ -25,6 +26,8 @@ export interface Deed {
   over: number;
   /** Out of an execution: thrown down first, still turned to his killer by `yaw`. */
   felled: boolean;
+  /** The execution was by the fists. */
+  fist: boolean;
   yaw: number;
 }
 
@@ -89,6 +92,7 @@ export const deedOn = (
     from: s && drawn(s, p),
     over: felled ? 0.07 : SCENES[scene] ? (BLEND[scene] ?? IN) : OUT,
     felled,
+    fist: felled && d!.fist,
     yaw: felled ? d!.yaw : 0,
   };
 };

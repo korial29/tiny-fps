@@ -14,7 +14,8 @@ import type { Body } from './body';
 import { EXECUTED, RISE, STAND } from './data';
 import { kneels } from './deed';
 import type { Deed } from './deed';
-import { EXECUTION, SCENES } from './scenes';
+import { EXECUTION } from './moment';
+import { SCENES } from './scenes';
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -57,6 +58,7 @@ interface With {
 /** The pose of the deed `d` over his plain one, `live`: `p` as drawn. */
 export const acting = (live: Pose, d: Deed, p: PlayerState, w: With): Pose => {
   const scene = SCENES[d.scene];
+  d.fist = d.scene === EXECUTION ? !!w.fist : d.fist;
   let to = live;
   if (scene) {
     const e = w.doom ?? EXEC.TICKS - (p.lock ?? EXEC.TICKS);
@@ -74,7 +76,7 @@ export const acting = (live: Pose, d: Deed, p: PlayerState, w: With): Pose => {
       scene({
         ...{ t: d.t, left: d.left, stand: standing(live), blade, felled: d.felled, e },
         armed: !blade && !!(p.rocketed || p.railed || p.rifled || p.flaked),
-        fist: !!w.fist,
+        fist: d.fist,
       }),
       yaw,
     );
@@ -122,4 +124,10 @@ export const faceOf = (d: Deed): [pain: number, shout: number] => {
     return [d.felled ? 1 - span(d.t, 0.6, 1) : 0, span(u, RISE.coil[1], RISE.open[0])];
   }
   return kneels(d) ? [d.scene === ACT.KNEEL ? 0.75 : 1, 0] : [0, 0];
+};
+
+/** The killer of him on his knees, `e` ticks in: his first cut aimed down at him (EXECUTED.aim). */
+export const lowered = (p: PlayerState, e: number): PlayerState => {
+  const [by, a, b, c, d] = EXECUTED.aim;
+  return { ...p, pitch: p.pitch - by * ease(span(e, a, b)) * (1 - ease(span(e, c, d))) };
 };

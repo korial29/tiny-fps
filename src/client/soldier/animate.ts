@@ -365,6 +365,7 @@ export const animate = (
       if (p.exec === EXEC.KILLER && p.lock && p.wield && !p.down) {
         const e = EXEC.TICKS - p.lock;
         const was = r.exe ?? -Infinity;
+        r.stooped = !!book.get(p.foe ?? -1)?.deed;
         r.exe = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
       } else if (r.exe !== undefined) {
         const off = r.exe < EXEC.TICKS - 3 || p.down || r.exe > EXEC.TICKS + 40;

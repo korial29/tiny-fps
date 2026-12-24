@@ -195,6 +195,8 @@ export interface Runner {
   prey?: Prey;
   /** The katana's execution (feast.ts lunge()): its swordsman's ticks into the lock, smoothed as `pum`, running on past it for his recovery. */
   exe?: number;
+  /** The one he executes is on his knees already (dictator/acts/): his first cut goes lower. */
+  stooped?: boolean;
   /** An execution's victim: his ticks into the lock, smoothed as `pum`. */
   doom?: number;
   /** The Dictator's act he is in, or is just out of (dictator/acts/): none for anyone else. */

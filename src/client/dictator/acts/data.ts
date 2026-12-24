@@ -117,6 +117,9 @@ export const COILED: Body = {
   armR: [-0.08, -0.33, -0.24, 1, 1, -0.2, 0.55, -0.7, -0.4, -0.55, 0.5, 0.35, -0.8],
 };
 
+/** The coiled right arm with his katana in it: beside him, the point still on the floor, not across his face. */
+export const TRAILED = [0.17, -0.45, 0.04, 1, 0.7, 0, 1, 0.05, -1, -0.15, 1, 0, -0.4];
+
 /** Up, the arms thrown wide, the chest open, the head up: the shock wave goes out (ACT.RISE's end). */
 export const OPEN: Body = {
   ...STAND,
@@ -128,8 +131,8 @@ export const OPEN: Body = {
   head: [-0.12, 0.04, -0.03],
   clavL: [0.16, -0.22],
   clavR: [0.2, -0.24],
-  armL: [-0.47, -0.02, -0.02, 1, -0.2, -1, 0.25, -1, 0.12, -0.25, 0.1, 0.35, 1],
-  armR: [0.46, 0.05, 0.0, 1, 0.2, -1, 0.2, 1, 0.22, -0.2, 0.1, 0.35, 1],
+  armL: [-0.52, 0.02, 0.0, 1, -0.2, -1, 0.25, -1, 0.12, -0.25, 0.1, 0.35, 1],
+  armR: [0.51, 0.09, 0.01, 1, 0.2, -1, 0.2, 1, 0.22, -0.2, 0.1, 0.35, 1],
 };
 
 /**
@@ -164,7 +167,7 @@ export const PUSHED: Body = {
   head: [0.1, 0, 0],
   legL: [-0.2, 0.11, 0.3, -0.2, 0.088, -0.1, 1.75, 0, 0.14, 0.11],
   legR: [0.05, 0.125, 0.34, 0.01, 0.15, -0.07, 1.7, 0, -0.03, 0.15],
-  armL: [-0.69, 0.109, -0.421, 0, -0.85, 0.2, 0.705, -0.099, -0.347, -0.892, -0.14, 0.949, -0.384],
+  armL: [-0.65, 0.109, -0.421, 0, -0.85, 0.2, 0.705, -0.099, -0.347, -0.892, -0.14, 0.949, -0.384],
   armR: [-0.36, 0.33, -0.46, 0, 0.804, 0.4, 0.498, -0.032, -0.6, -0.8, 0.004, 0.8, -0.6],
 };
 
@@ -207,6 +210,8 @@ export const RISE = {
   drive: [0.74, 1.36],
   back: [1.08, 1.4],
   open: [1.42, 1.72],
+  /** The katana's point leaves the floor. */
+  off: [1.06, 1.44],
   /** After an execution: the seconds the blow takes to put him on the floor, he lies, he pushes himself up until. */
   floored: [0.19, 0.42, 0.92],
   /** His rise then, held back while he lies and all the quicker after: [his clock, RISE's]. */
@@ -225,6 +230,8 @@ export const RISE = {
 
 /** The execution's victim, in ticks round its two blows (EXECUTE.KNEEL, EXEC.TICKS). */
 export const EXECUTED = {
+  /** His killer's katana aims so much lower (radians) for the first cut, at a man on his knees: ticks in from, to, out from, to. */
+  aim: [0.36, 10, 24, 46, 58],
   /** He turns to his killer over so many ticks, and lifts his head to him. */
   turn: 14,
 };

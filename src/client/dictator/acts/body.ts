@@ -66,6 +66,26 @@ export const plus = (b: Body, d: Partial<Body>): Body => {
   return o;
 };
 
+/** `b` seen in a mirror: his left for his right. The katana stays in his right hand (`drag`, `plant`). */
+export const mirrored = (b: Body): Body => {
+  const flip = (a: number[], ...at: number[]) => a.map((v, i) => (at.includes(i) ? -v : v));
+  return {
+    ...b,
+    hips: flip(b.hips, 0),
+    pelvis: flip(b.pelvis, 1, 2),
+    spine: flip(b.spine, 1, 2),
+    chest: flip(b.chest, 1, 2),
+    neck: flip(b.neck, 1, 2),
+    head: flip(b.head, 1, 2),
+    clavL: b.clavR,
+    clavR: b.clavL,
+    legL: flip(b.legR, 0, 3, 8),
+    legR: flip(b.legL, 0, 3, 8),
+    armL: flip(b.armR, 0, 4, 7, 10),
+    armR: flip(b.armL, 0, 4, 7, 10),
+  };
+};
+
 /** The heel, the ball and the tip of the shoe in the foot's frame: what stays over the floor. */
 const SOLE: Vec3[] = [
   [0, -0.06, 0.07],

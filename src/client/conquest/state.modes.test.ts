@@ -13,7 +13,7 @@ import {
   TERRITORIES,
   ZONE_HOLD,
 } from './data';
-import { attack, begin, record, rulesOf, targets, tierOf } from './state';
+import { attack, begin, record, rulesOf, targets } from './state';
 import { load, parse, save } from './store';
 import type { Conquest } from './types';
 
@@ -124,7 +124,7 @@ describe('conquest modes', () => {
     const rules = rulesOf(c!)!;
     expect(rules).toMatchObject({
       mode: 'assassination',
-      bots: BOTS.assassination[tierOf(c!)],
+      bots: BOTS.assassination,
       scoreLimit: OFFICER_DOWNS,
       timeLimit: ASSASSINATION_TIME,
       ranked: true,
@@ -198,7 +198,7 @@ describe('conquest modes', () => {
     const rules = rulesOf(c!)!;
     expect(rules).toMatchObject({
       mode: 'zone',
-      bots: 4,
+      bots: BOTS.zone,
       scoreLimit: ZONE_HOLD,
       timeLimit: MATCH_TIME,
       ranked: true,

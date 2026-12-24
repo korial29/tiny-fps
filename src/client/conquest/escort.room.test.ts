@@ -21,7 +21,7 @@ const escortRules = (bots: number) => {
 };
 
 describe('conquest escort in the room', () => {
-  for (const bots of new Set(BOTS.escort)) {
+  for (const bots of [4, BOTS.escort]) {
     it(`puts the human on team 0 with the VIP, a bot of his, at ${bots} bots`, () => {
       const room = new Room(escortRules(bots), MAPS.highline);
       const human = join(room, 'me');

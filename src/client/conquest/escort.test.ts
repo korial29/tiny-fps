@@ -9,7 +9,7 @@ import { ROLE } from '../../shared/kit';
 import { ESCORT_TIME, VIP_DOWNS } from '../../shared/vip/data';
 import { lose, withTaken } from '../../../test/conquest';
 import { BOTS, FACTIONS, POOLS } from './data';
-import { record, rulesOf, tierOf } from './state';
+import { record, rulesOf } from './state';
 import { load, parse, save } from './store';
 import type { Conquest } from './types';
 
@@ -68,7 +68,7 @@ describe('the escort uprising’s rules', () => {
     const c = escort();
     expect(rulesOf(c)).toMatchObject({
       mode: 'escort',
-      bots: BOTS.escort[tierOf(c)],
+      bots: BOTS.escort,
       scoreLimit: VIP_DOWNS,
       timeLimit: ESCORT_TIME,
       ranked: true,

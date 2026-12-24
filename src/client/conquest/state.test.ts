@@ -95,7 +95,7 @@ describe('conquest attack', () => {
         map: 'tranquility',
         lockMap: true,
         mode: 'deathmatch',
-        bots: 4,
+        bots: 16,
         botSkill: 5,
         // Mercenaries: the two rivals' classes.
         botRoles: { mates: ROLE.MARINE, foes: [ROLE.NINJA, ROLE.HUNTER] },
@@ -111,7 +111,7 @@ describe('conquest attack', () => {
       expect(f.pending).toMatchObject({ kind: 'attack', mode: 'ctf', enemy: r!.owners[rival] });
       expect(rulesOf(f)).toMatchObject({
         mode: 'ctf',
-        bots: 4,
+        bots: 16,
         botRoles: { mates: ROLE.MARINE, foes: [r!.owners[rival]] },
         scoreLimit: 2,
         timeLimit: 300,
@@ -284,12 +284,12 @@ describe('conquest end', () => {
 });
 
 describe('conquest escalation', () => {
-  it('grows the bots with the territories held: ctf and deathmatch 4, 6, 8, survival 8', () => {
+  it('fills the room whatever the territories held, the side of 4 in survival aside', () => {
     const c = begin(ROLE.MARINE, 3, 1);
     const rules = (
       held: number,
       kind: 'attack' | 'raid',
-      mode: 'ctf' | 'deathmatch' | 'survival',
+      mode: 'ctf' | 'deathmatch' | 'survival' | 'assault',
     ) => {
       const d = structuredClone(c);
       TERRITORIES.forEach((t, i) => (d.owners[t.id] = i < held ? ROLE.MARINE : ROLE.NINJA));
@@ -302,15 +302,12 @@ describe('conquest escalation', () => {
       };
       return { tier: tierOf(d), bots: rulesOf(d)!.bots };
     };
-    expect([3, 5, 6, 8, 9, 12].map(n => rules(n, 'attack', 'ctf'))).toEqual([
-      { tier: 0, bots: 4 },
-      { tier: 0, bots: 4 },
-      { tier: 1, bots: 6 },
-      { tier: 1, bots: 6 },
-      { tier: 2, bots: 8 },
-      { tier: 2, bots: 8 },
+    expect([3, 5, 6, 8, 9, 12].map(n => rules(n, 'attack', 'ctf').tier)).toEqual([
+      0, 0, 1, 1, 2, 2,
     ]);
-    expect([3, 6, 9].map(n => rules(n, 'attack', 'deathmatch').bots)).toEqual([4, 6, 8]);
+    for (const mode of ['ctf', 'deathmatch', 'assault'] as const) {
+      expect([3, 6, 9].map(n => rules(n, 'attack', mode).bots)).toEqual([16, 16, 16]);
+    }
     expect([3, 6, 9].map(n => rules(n, 'raid', 'survival').bots)).toEqual([8, 8, 8]);
     expect(count(c, ROLE.MARINE)).toBe(3);
   });

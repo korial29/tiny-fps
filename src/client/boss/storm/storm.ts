@@ -5,6 +5,7 @@ import { bossId } from '../../survival/look';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import { drawFall } from './bolt';
+import { tellStorm } from './ear';
 import { drawMark } from './mark';
 import { createTrack, ran } from './track';
 import type { Told } from './track';
@@ -14,7 +15,10 @@ import { drawWave } from './wave';
 export const createStorm = () => {
   const track = createTrack();
   return (out: Out, eye: Vec3, now: number, s: Told | undefined): void => {
-    track.see(s, bossId(), now);
+    const news = track.see(s, bossId(), now);
+    if (news) {
+      tellStorm(news, eye);
+    }
     for (const f of track.falls) {
       drawFall(out, f, eye, now);
     }

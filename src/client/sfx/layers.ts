@@ -51,4 +51,13 @@ export const LAYERS: Voice[][] = [
   // MOUNTED_SHOT, MOUNTED_TAIL: the landing's mounted gun (gunshot/), which the guns' chunk brings.
   [],
   [],
+  // BOSS_WARN to BOSS_MARK: the Dictator's fight (boss/blows/), which his chunk brings.
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
 ];

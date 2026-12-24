@@ -403,7 +403,7 @@ export const play = (
     beast,
     xp,
     bossBar,
-    // The Dictator's fight's music, silent in every other mode (sfx/boss/).
+    // The Dictator's fight's music and his acts' sounds, silent in every other mode (sfx/boss/).
     bossMusic: createBossMusic(audio, undefined, loads.wait),
     excite,
     send: m => ws.send(JSON.stringify(m)),

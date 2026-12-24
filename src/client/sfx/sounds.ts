@@ -329,4 +329,17 @@ export const SOUND = {
    */
   MOUNTED_SHOT: 162,
   MOUNTED_TAIL: 163,
+  /**
+   * The Dictator's fight (boss/blows/; the user, 2026-12-24): a bolt of his storm told then fallen,
+   * his heavy blow and his charge told ahead, his knee on the stone, the toll of his empty bar, the
+   * shock wave of his rise, and this player become his mark. His chunk banks them (Audio.bank()).
+   */
+  BOSS_WARN: 164,
+  BOSS_BOLT: 165,
+  BOSS_WIND: 166,
+  BOSS_RUN: 167,
+  BOSS_KNEE: 168,
+  BOSS_TOLL: 169,
+  BOSS_SHOCK: 170,
+  BOSS_MARK: 171,
 } as const;

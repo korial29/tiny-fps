@@ -225,7 +225,10 @@ const LAZY = {
   // measured locally, rounded up to the next 256 B with room left for CI's 300 B (the user's rule
   // of 2026-12-19: no budget limit for the boss work). Back from 3,072 B once the crowd's sounds
   // left it (the user, 2026-12-19: too much parasitic noise).
-  dictator: 2_560,
+  // 4,864 B: the storm's variation and its fill, his acts' and his lightning's sounds (sfx/boss/blows/;
+  // the user, 2026-12-24); 4,504 B measured locally over 2,132 B before, room left for CI's 300 B;
+  // raised under 3 KB without asking, the user's rule of 2026-12-10.
+  dictator: 4_864,
   // The landing's mounted-gun model (client/assault/gunpost.ts, placeholder; 2,057 B measured; 2026-12-19).
   // The landing's laser machine gun (client/assault/gunpost.ts; 6,349 B measured locally; raised +4,096 B, over 3 KB, the user's delegation for the landing project to the main session, 2026-12-19/20).
   // 6,912 B: the nests' guns on their tripod (6,606 B measured locally over 6,344 B before, room left

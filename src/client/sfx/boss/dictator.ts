@@ -1,9 +1,12 @@
-// The Dictator's fight's music, the lazy chunk's root (boss/cue.ts loads it on the fight's first
-// snapshot): the scores (songs.ts) and the conquest's tracker that plays them, out of the entry.
+// The Dictator's fight heard, the lazy chunk's root (boss/cue.ts loads it on the fight's first
+// snapshot): the scores (songs.ts), the conquest's tracker that plays them, and his acts' and his
+// lightning's sounds (blows/), out of the entry.
 import { perform } from '../conquest/tracker';
 import type { Song } from '../conquest/tracker';
 import type { PieceId } from './data';
 import { BUNKER, BUNKER_IN, SABER, SABER_IN, STORM, STORM_IN, THRONE } from './songs';
+
+export { createFight } from './blows/fight';
 
 export const SCORES: Readonly<Record<PieceId, Song>> = {
   throne: THRONE,

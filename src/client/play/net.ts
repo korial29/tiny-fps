@@ -207,7 +207,7 @@ export const createNet = (
         // His model sits on his throne in phase 1 and plays his acts (dictator/).
         setPhase(s.boss?.phase ?? 0);
         setAct(s.boss?.act ?? 0, s.boss?.t ?? 0);
-        bossMusic?.(s.boss);
+        bossMusic?.(s, st.you.id);
         excite?.see(
           seenOf(s, id => st.roster.find(p => p.id === id)?.team),
           performance.now() / 1000,

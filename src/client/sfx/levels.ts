@@ -26,6 +26,12 @@ export const LOUD: Record<number, number> = {
   // death and a kill stand out of the fight (the user, 2026-12-16).
   [SOUND.DOWN]: 3,
   [SOUND.KILL]: 3,
+  // The Dictator's (the user, 2026-12-24): a bolt about to fall and his blows told must be heard over
+  // the fight, his thunder is about the Tesla gun's crack, the toll of his empty bar over the guns.
+  [SOUND.BOSS_WARN]: 2,
+  [SOUND.BOSS_BOLT]: 2,
+  [SOUND.BOSS_WIND]: 3,
+  [SOUND.BOSS_TOLL]: 2,
 };
 export const GROUP =
   '11111111115555202222552222222222222222223334433333333300553300220012012000200' +
@@ -71,4 +77,7 @@ export const GROUP =
   // XENO_SWEEP, XENO_WHOOSH: the charged claws', with CLAW, with the weapons.
   '22' +
   // MOUNTED_SHOT, MOUNTED_TAIL: the landing's mounted laser gun, with the weapons.
-  '22';
+  '22' +
+  // BOSS_WARN to BOSS_SHOCK: the Dictator's fight, with the weapons; BOSS_MARK with the events.
+  '2222222' +
+  '5';

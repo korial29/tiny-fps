@@ -77,6 +77,16 @@ His rockets as before, but in volleys: 3 volleys, then REST 3 s, the launcher to
 open to the doors and the hatch. Once at half his bar he calls a last wave of 3 guards. A rusher
 inside with him gets a shove (a stumble out, no damage, told 0.6 s ahead), once every 8 s.
 
+## Heard
+
+In his music's chunk (`src/client/sfx/boss/`, loaded on the fight's first snapshot). Each phase has its
+variation of the one theme; the storm's hangs, its drums counting half as fast. His acts
+(`blows/fight.ts`) sound once each, where he stands: the wind-up of the heavy blow and of the charge,
+told apart; his knee, as it meets the floor; the toll of his empty bar; the shock wave of his rise. A
+bolt crackles for its warning, then cracks: of a volley the nearest three alone, four of a kind at
+most. The drawn storm tells which (`src/client/boss/storm/ear.ts`): nothing works them out twice. The
+player he starts to hunt hears two soft notes, centred. No line, no crowd (the user, 2026-12-19).
+
 ## Telling the player
 
 The bar shows three segments, one a bar: past ones empty, the current one draining, the next ones

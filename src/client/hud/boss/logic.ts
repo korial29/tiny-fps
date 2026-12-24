@@ -21,7 +21,7 @@ export interface BossLine {
 }
 
 /** Whether he is after the player `you` now: his mark, while he is on the hunt with saber or lightning. */
-const hunts = (b: BossState, you: number): boolean =>
+export const hunts = (b: BossState, you: number): boolean =>
   b.foe >= 0 &&
   b.foe === you &&
   (b.phase === PHASE.SABER || b.phase === PHASE.STORM) &&
@@ -53,11 +53,7 @@ export const bossLine = (b: BossState, you = -1): BossLine => {
   const hunted = hunts(b, you);
   return {
     fills: BARRED.map(phase =>
-      b.phase > phase
-        ? 0
-        : b.phase < phase
-          ? 1
-          : Math.max(0, Math.min(1, b.hp / barOf(phase))),
+      b.phase > phase ? 0 : b.phase < phase ? 1 : Math.max(0, Math.min(1, b.hp / barOf(phase))),
     ),
     shield: b.phase === PHASE.THRONE || b.act === ACT.RISE,
     broken: b.act === ACT.BROKEN,

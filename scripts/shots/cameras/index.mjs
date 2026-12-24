@@ -55,6 +55,7 @@ import rtsBeach from './rts-beach.mjs';
 import { rtsMoon, rtsMoonDrop, rtsMoonGen } from './rts-moon.mjs';
 import { rtsLandfall, rtsLandfallGen, rtsSeraph, rtsSeraphGen } from './rts-cut.mjs';
 import { rtsSeraphSite, rtsSeraphSiteBare, rtsSeraphSiteGen } from './rts-seraph.mjs';
+import storm from './storm.mjs';
 import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
 import tranquility from './tranquility.mjs';
@@ -145,6 +146,8 @@ export const TARGETS = {
   seraphfall,
   // The Dictator's palace, the boss mode's arena.
   palace,
+  // His lightning and his rise's shock wave there (src/client/boss/storm/).
+  storm,
   tesla,
   effects,
   pistol,

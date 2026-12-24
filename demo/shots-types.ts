@@ -59,6 +59,11 @@ export type Fly = {
   landing?: number;
   /** The team that holds the landing's bunkers (CtfScene.holder, beachhead/banners.ts): no banner when absent. */
   holder?: number;
+  /**
+   * The Dictator's storm (shots-storm.ts): the page's first fighter is he, at `him`; each bolt [x, z,
+   * the seconds after the reset it falls at]; `rise`, when the shock wave of his rise leaves.
+   */
+  storm?: { him: Vec3; falls: [number, number, number][]; rise?: number };
   /** The barges' clock runs on from `landing` with the page's (a motion's frames); absent, it stands. */
   sail?: boolean;
   /** The camera rides barge [lane, slot]: `eye` and `at` as at `landing`, carried with the slot. */

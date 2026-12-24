@@ -10,9 +10,9 @@
 // - A commander who leaves leaves his body on the field, a bot of his squad, and his seat to the
 //   AI commander, who plays on mid-match. Whoever joins next takes that seat back, in the body the
 //   last commander left when it is still a bot there: there are no accounts to tell who it was.
-// - While the requisition holds the room, the match starts once every human seat is ready (an AI
-//   seat is at once: hook.ts), or `wait` seconds after the first seat was taken (READY_WAIT), a
-//   seat not ready by then deploying DEFAULT_FORCE.
+// - While the room is held, the match starts once every human seat is ready (an AI
+//   seat is at once: hook.ts), or `wait` seconds after the first seat was taken (READY_WAIT), with
+//   or without the word of a seat not ready by then.
 import { Bot } from '../bot/index';
 import { INPUT_BURST } from '../constants/core';
 import type { ClientText } from '../protocol/text';
@@ -39,7 +39,7 @@ export const createSeating = (m: Match, wait = READY_WAIT) => {
   /** Seat `seat` given to `hero`, or (undefined) to the AI commander. */
   const give = (seat: number, hero: number | undefined) => {
     if (room.held) {
-      // Before the drop: the seats set up afresh, the requisition of this one forgotten.
+      // Before the drop: the seats set up afresh, this one's ready forgotten.
       const plans = t
         .seats()
         .map((s, k): SeatPlan =>
@@ -147,7 +147,7 @@ export const createSeating = (m: Match, wait = READY_WAIT) => {
         give(seat, undefined);
       }
     },
-    /** The requisition's timer stopped (the room is going). */
+    /** The wait's timer stopped (the room is going). */
     stop(): void {
       clearTimeout(timer);
     },

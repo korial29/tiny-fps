@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '../nav';
-import { buying, command, owed } from './commander';
+import { buying, command } from './commander';
 import type { Point, Runner } from './points';
 
 const pt = (z: number, owner = -1): Point => ({ at: [0, 0, z], owner, bar: 0 });
@@ -54,29 +54,22 @@ describe('the enemy commander', () => {
 describe('the commander’s buys', () => {
   const prices = [80, 60, 110];
 
-  it('owes each kind lost, the first lost first, less the squads come since', () => {
-    expect(owed([], [])).toEqual([]);
-    expect(owed([2, 1], [])).toEqual([2, 1]);
-    expect(owed([2, 1], [1])).toEqual([2]);
-    // Another kind in its place (its last squad's hurry) pays for the first lost.
-    expect(owed([2, 1], [0])).toEqual([1]);
-    expect(owed([1], [1, 1])).toEqual([]);
+  it('takes one of each kind first, the dearest it can pay for', () => {
+    expect(buying([0, 1, 0], prices, 190)).toBe(2);
+    expect(buying([0, 1, 0], prices, 90)).toBe(0);
+    // Not a second Scouts while one of the others is missing: it saves up.
+    expect(buying([0, 1, 0], prices, 79)).toBeUndefined();
+    expect(buying([0, 1, 1], prices, 500)).toBe(0);
   });
 
-  it('saves up for the kind it lost while it has squads', () => {
-    expect(buying([2], 3, prices, 109)).toBeUndefined();
-    expect(buying([2], 3, prices, 110)).toBe(2);
-    expect(buying([], 3, prices, 500)).toBeUndefined();
-    // Loading already, or no slot.
-    expect(buying([2], 3, [80, 60, Infinity], 500)).toBeUndefined();
+  it('then the kind it has fewest of', () => {
+    expect(buying([1, 1, 1], prices, 500)).toBe(2);
+    expect(buying([1, 1, 2], prices, 500)).toBe(0);
+    expect(buying([2, 1, 2], prices, 500)).toBe(1);
   });
 
-  it('takes the dearest it can pay for with one squad left or none', () => {
-    expect(buying([2], 1, prices, 59)).toBeUndefined();
-    expect(buying([2], 1, prices, 60)).toBe(1);
-    expect(buying([1], 1, prices, 500)).toBe(2);
-    expect(buying([1], 0, prices, 90)).toBe(0);
-    // It replaces: it never outgrows what it deployed.
-    expect(buying([], 1, prices, 500)).toBeUndefined();
+  it('passes over a kind it cannot load now, and buys nothing with no slot', () => {
+    expect(buying([0, 1, 1], [Infinity, 60, 110], 500)).toBe(2);
+    expect(buying([1, 1, 1], [Infinity, Infinity, Infinity], 500)).toBeUndefined();
   });
 });

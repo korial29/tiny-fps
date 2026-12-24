@@ -12,7 +12,7 @@ import { DROP_DELAY, TRAIN_TIME } from '../data';
 import { createMatch } from '../match';
 import { neediest } from '../reinforce';
 import { cornered } from './chance';
-import { COMES_IN, FREE_MEN, JEEP, LAST, LEFT, PLANE, SLOTS } from './data';
+import { COMES_IN, FREE_MEN, JEEP, LAST, LEFT, PLANE, RAISED, SLOTS } from './data';
 
 const every: Every = () => () => {};
 
@@ -50,6 +50,8 @@ const start = (red: number[] = [], force: number[] = [0, 0]) => {
       );
     }
   };
+  // Everyone counted once: the most the side has had.
+  tick(1);
   return {
     m,
     t,
@@ -69,7 +71,7 @@ describe('the last chance’s rule', () => {
 
   it('asks for the majority of the points the enemy’s and half the troops lost', () => {
     expect(LEFT).toBe(0.5);
-    const due = (points: { owner: number }[], left: number) => cornered(points, 0, () => left, 8);
+    const due = (points: { owner: number }[], left: number) => cornered(points, 0, left, 8);
     expect(due(held(1, 1, 1), 4)).toBe(true);
     expect(due(held(1, 1, 1), 5)).toBe(false);
     expect(due(held(1, 1, -1), 4)).toBe(true);
@@ -81,6 +83,15 @@ describe('the last chance’s rule', () => {
     expect(due(held(1, 1, 0, 0), 1)).toBe(false);
     expect(due(held(0, 0, 0), 1)).toBe(false);
     expect(due([], 1)).toBe(false);
+  });
+
+  it('is measured against the most it has had, and waits for RAISED of them', () => {
+    expect(RAISED).toBe(8);
+    const taken = held(1, 1, 1);
+    expect(cornered(taken, 0, 1, 3)).toBe(false);
+    expect(cornered(taken, 0, 0, RAISED - 1)).toBe(false);
+    expect(cornered(taken, 0, 5, 11)).toBe(true);
+    expect(cornered(taken, 0, 6, 11)).toBe(false);
   });
 });
 
@@ -120,6 +131,27 @@ describe('the last chance’s plane', () => {
     expect(plane(0).state).toBe('none');
   });
 
+  it('counts what the side built since its start, not what it started with', () => {
+    const { t, tick, hold, fell, plane } = start([], [1]);
+    hold(1);
+    fell(0, 2);
+    tick(5);
+    // One left of three: no army to lose yet.
+    expect(plane(0).state).toBe('none');
+    (t.bank() as number[])[0] = 500;
+    for (const kind of [0, 2]) {
+      expect(t.recruit(0, kind)).toBe(true);
+    }
+    tick(DROP_DELAY * TICK_HZ + 1, () => hold(-1));
+    hold(1);
+    tick(2);
+    expect([t.sides()[0], plane(0).state]).toEqual([9, 'none']);
+    // Nine at once were its most: four left are under half of them.
+    fell(0, 5);
+    tick(1);
+    expect(plane(0).state).toBe('due');
+  });
+
   it('comes once a match, and beside two jeeps', () => {
     const { f, m, tick, hold, fell, plane } = start([JEEP, JEEP]);
     hold(1);
@@ -139,9 +171,9 @@ describe('the last chance’s plane', () => {
     m.hook.text(id, JSON.stringify({ t: 'garage', kind: PLANE }));
     expect([plane(0).state, t.bank()[0], t.buyVehicle(0, PLANE)]).toEqual(['none', 5000, false]);
     m.room.held = true;
-    m.hook.text(id, JSON.stringify({ t: 'ready', force: [0], vehicles: [PLANE] }));
+    m.hook.text(id, JSON.stringify({ t: 'ready', vehicles: [PLANE] }));
     m.hook.lapse();
-    expect(t.garages()[0]).toEqual([]);
+    expect(t.garages()[0]).toEqual([JEEP]);
   });
 
   it('fires its lasers, never a missile, and carries none', () => {

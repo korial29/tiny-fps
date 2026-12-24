@@ -1,7 +1,7 @@
 // The two commander seats of a tactics match (multiplayer lot 2, 2026-12-21): seat t commands team
 // t. A human seat takes its orders from its page (or, next lots, from the room's messages); the AI
 // commander (commander.ts) plays every 'ai' seat. Solo is the player's team's seat human, the
-// other AI. Each side's bank, requisition and shop stay tactics.ts's arrays, by the same index.
+// other AI. Each side's bank, start and shop stay tactics.ts's arrays, by the same index.
 // Types and pure helpers only, no DOM.
 import type { Bot } from '../bot/index';
 import type { Vec3 } from '../nav';
@@ -31,9 +31,9 @@ export type SeatPlan =
       kind: 'human';
       /** His player's id in the room, undefined to command without a body on the field. */
       hero?: number;
-      /** His requisition: DEFAULT_FORCE when unset. */
+      /** The squads he starts with, for the tests (vehicles/shop.ts startOf() when unset). */
       force?: Force;
-      /** The vehicles he requisitions beside it, by kind (vehicles/data.ts VEHICLE_KINDS): none when unset. */
+      /** The vehicles beside a `force` given, by kind (vehicles/data.ts VEHICLE_KINDS): none when unset. */
       vehicles?: readonly number[];
     }
   | { kind: 'ai' };

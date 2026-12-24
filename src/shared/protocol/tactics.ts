@@ -29,7 +29,7 @@
 //     the majority, in tenths; bought: the squads each side bought; up and of: each side's fighters
 //     up, and in its squads.
 import { ALL, MAX_SQUADS } from '../tactics/data';
-import { BODIES, MAX_VEHICLES, SLOTS } from '../tactics/vehicles/data';
+import { BODIES, SLOTS } from '../tactics/vehicles/data';
 import type { Training } from '../tactics/loading';
 import { MSG_TACTICS } from './constants';
 import { getLoading, LOADING_BYTES, putLoading } from './loading';
@@ -76,7 +76,7 @@ export const ORDER_KIND = {
 export type OrderKind = keyof typeof ORDER_KIND;
 const KIND_NAMES = Object.keys(ORDER_KIND) as OrderKind[];
 const BAR = 127;
-/** The most squad types a side picks from (an index bound, a new squad's kind and a force's entries). */
+/** The most squad types a side picks from (an index bound, a new squad's kind). */
 const MAX_TYPES = 16;
 /** Tenths of a second, the hold's and a drop's quantum. */
 const TENTH = 10;
@@ -358,8 +358,8 @@ export type TacticsText =
   | { t: 'recruit'; kind: number; pad?: boolean; cancel?: boolean }
   /** The drop's spot, metres. */
   | { t: 'drop'; at: [number, number, number] }
-  /** The requisition's force (the types of its squads), its vehicles (kinds) and the commander ready. */
-  | { t: 'ready'; force: number[]; vehicles?: number[] }
+  /** The commander is ready: the match may start (no force with it since the user's 2026-12-24). */
+  | { t: 'ready' }
   | VehicleText
   /** Tab: the hero played by hand, or back to the tactics view. */
   | { t: 'possess'; on: boolean };
@@ -427,15 +427,7 @@ export const parseTacticsText = (raw: string): TacticsText | null => {
     case 'drop':
       return spot(m.at) ? { t: 'drop', at: m.at } : null;
     case 'ready':
-      return list(m.force, MAX_SQUADS_WIRE, MAX_TYPES) &&
-        m.force.length > 0 &&
-        (m.vehicles === undefined || list(m.vehicles, MAX_VEHICLES, MAX_TYPES))
-        ? {
-            t: 'ready',
-            force: m.force,
-            ...(m.vehicles !== undefined ? { vehicles: m.vehicles as number[] } : {}),
-          }
-        : null;
+      return { t: 'ready' };
     case 'vehicle': {
       const kind = VEHICLE_ORDERS.find(k => k === m.kind);
       const goes = kind === 'move' || kind === 'patrol';

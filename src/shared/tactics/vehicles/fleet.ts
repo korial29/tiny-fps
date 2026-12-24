@@ -1,5 +1,5 @@
-// The tactics' vehicles in the match (the user, 2026-12-22): each side's two jeeps, bought
-// at the requisition or from the bank, and its last chance's plane (chance.ts), their crews (spare bodies of the room, ids ALL and up, benched
+// The tactics' vehicles in the match (the user, 2026-12-22): each side's two jeeps, one
+// from the start and the rest from the bank, and its last chance's plane (chance.ts), their crews (spare bodies of the room, ids ALL and up, benched
 // until then), their arrival at the motor pool, their orders, and their end. A vehicle keeps one
 // slot of Room.rovers by its side, place and kind, so that none ever shifts another's index for
 // the pages (Room.slots: an empty slot is undrawn and unhittable). No DOM (fleet.test.ts).
@@ -280,7 +280,7 @@ export const createFleet = (o: {
         }
       }
     },
-    /** A new match with each side's requisitioned jeeps (their kinds, shop.ts validWith()), on their spots from the start. */
+    /** A new match with the jeeps each side starts with (their kinds, shop.ts startOf()), on their spots from the start. */
     reset(kinds: readonly (readonly number[])[]) {
       minds = new Map();
       kept.clear();

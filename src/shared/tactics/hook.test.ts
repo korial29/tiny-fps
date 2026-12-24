@@ -1,3 +1,4 @@
+import { FULL } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import type { Every } from '../types';
 import type { TacticsText } from '../protocol/tactics';
@@ -14,9 +15,9 @@ import type { SeatOrder } from './seats';
 
 const every: Every = () => () => {};
 
-/** A solo match on Highline held at the requisition, the hero's page `c` (red, seat 0). */
+/** A solo match on Highline held until he is ready, the hero's page `c` (red, seat 0). */
 const setUp = () => {
-  const m = createMatch({ seed: 3, side: 0 }, every);
+  const m = createMatch({ ...FULL, seed: 3, side: 0 }, every);
   const c = join(m.room, 'hero');
   m.seat();
   m.start();
@@ -28,23 +29,26 @@ const setUp = () => {
   return { m, c, send, squad, room: m.room, t: m.tactics };
 };
 
-/** The match deployed by its page's ready, as the requisition's Deploy sends it. */
+/** The match deployed by its page's ready, as the page sends it. */
 const deployed = () => {
   const s = setUp();
-  s.send({ t: 'ready', force: [...s.t.forces()[0]] });
+  s.send({ t: 'ready' });
   return s;
 };
 
 describe('the room reads a commander’s messages (tactics/hook.ts)', () => {
-  it('starts the match on the ready of the human seat, with its force', () => {
+  it('starts the match on the ready of the human seat', () => {
     const { send, room, t } = setUp();
     expect(room.held).toBe(true);
+    // An older page's, a force with it: read as the word alone.
     send({ t: 'ready', force: [0] });
     expect(room.held).toBe(false);
-    expect(t.forces()[0]).toEqual([0]);
+    expect(t.forces()[0]).toEqual(FULL.player.force);
     // Once on, a second ready does not restart it.
-    send({ t: 'ready', force: [0, 0] });
-    expect(t.forces()[0]).toEqual([0]);
+    room.tick();
+    const seconds = t.seconds();
+    send({ t: 'ready' });
+    expect(t.seconds()).toBe(seconds);
   });
 
   it('applies an order to the sender’s own squad', () => {

@@ -1,8 +1,9 @@
+import { FULL_FORCE, FULL_FORCES } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { Room } from '../room';
 import { spawn } from '../physics';
 import type { PlayerState } from '../types';
-import { DEFAULT_FORCE, FORMATION_GAP, SQUAD_TYPES } from './data';
+import { FORMATION_GAP, SQUAD_TYPES } from './data';
 import { centreOf, ordersOf, slot, squadsOf, staged } from './squads';
 import type { Member } from './squads';
 
@@ -17,7 +18,7 @@ const alive = (id: number): PlayerState | undefined => players[id]?.state;
 
 describe('squads', () => {
   it('splits each side into Assault 4, Scouts 3, Heavy 4, one class each, the hero first in squad 1', () => {
-    const squads = squadsOf(players, 7);
+    const squads = squadsOf(players, 7, FULL_FORCES.forces);
     expect(squads.map(s => [s.team, s.n, s.ids.length])).toEqual([
       [0, 0, 4],
       [0, 1, 3],
@@ -28,7 +29,7 @@ describe('squads', () => {
     ]);
     expect(squads[3].ids[0]).toBe(7);
     expect(squads.map(s => s.role)).toEqual(
-      [...DEFAULT_FORCE, ...DEFAULT_FORCE].map(t => SQUAD_TYPES[t].role),
+      [...FULL_FORCE, ...FULL_FORCE].map(t => SQUAD_TYPES[t].role),
     );
     expect(new Set(squads.flatMap(s => s.ids)).size).toBe(22);
   });
@@ -46,7 +47,7 @@ describe('squads', () => {
   });
 
   it('holds each fighter where he stood until told otherwise', () => {
-    const [sq] = squadsOf(players, undefined);
+    const [sq] = squadsOf(players, undefined, FULL_FORCES.forces);
     const o = ordersOf(world, sq, alive);
     for (const id of sq.ids) {
       expect(o.get(id)!.to).toEqual([alive(id)!.x, alive(id)!.y, alive(id)!.z]);
@@ -54,7 +55,7 @@ describe('squads', () => {
   });
 
   it('lays a move in the squad’s formation on the floor, with the stance and the target', () => {
-    const [sq] = squadsOf(players, undefined);
+    const [sq] = squadsOf(players, undefined, FULL_FORCES.forces);
     sq.command = { kind: 'move', at: DAIS };
     const places = [...ordersOf(world, sq, alive).values()].map(o => o.to);
     expect(places[0]).toEqual(DAIS);
@@ -83,7 +84,7 @@ describe('squads', () => {
   });
 
   it('follows the hero round him, the hero himself left out, and gives none for the dead', () => {
-    const [sq] = squadsOf(players, 0);
+    const [sq] = squadsOf(players, 0, FULL_FORCES.forces);
     sq.command = { kind: 'follow', lead: 0 };
     const o = ordersOf(world, sq, id => (id === sq.ids[3] ? undefined : alive(id)), 0);
     expect([...o.keys()]).toEqual(sq.ids.slice(1, 3));
@@ -96,7 +97,7 @@ describe('regroup', () => {
   const at = (x: number, z: number) => ({ ...spawn(0, world, 0), x, y: 17.2, z });
 
   it('stops a squad STAGE short of a point it does not hold until it stands together, then lets it go in', () => {
-    const [sq] = squadsOf(players, undefined);
+    const [sq] = squadsOf(players, undefined, FULL_FORCES.forces);
     sq.command = { kind: 'move', at: [45, 17.2, 121] };
     const points = [{ at: B, owner: 1 }];
     const grouped = new WeakSet<object>();
@@ -117,7 +118,7 @@ describe('regroup', () => {
   });
 
   it('never stops for a point of its own, nor far from it', () => {
-    const [sq] = squadsOf(players, undefined);
+    const [sq] = squadsOf(players, undefined, FULL_FORCES.forces);
     sq.command = { kind: 'move', at: B };
     const far = (id: number) => (id === sq.ids[0] ? at(44, 140) : at(44, 200));
     expect(staged(sq, far, [{ at: B, owner: 0 }], new WeakSet())).toBe(sq.command);
@@ -129,7 +130,7 @@ describe('regroup', () => {
 
 describe('a hold in cover or stopped', () => {
   it('never chases, aggressive as the squad may be', () => {
-    const [sq] = squadsOf(players, undefined);
+    const [sq] = squadsOf(players, undefined, FULL_FORCES.forces);
     const spots = new Map(
       sq.ids.map(id => [
         id,

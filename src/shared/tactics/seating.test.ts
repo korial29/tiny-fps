@@ -2,13 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { peer, roster } from '../../../test/bot';
 import type { Peer } from '../../../test/bot';
 import type { Every } from '../types';
-import { ALL, DEFAULT_FORCE, READY_WAIT, WIN_HOLD } from './data';
+import { ALL, READY_WAIT, WIN_HOLD } from './data';
 import { createMatch } from './match';
 import { SEATS_TAKEN, createSeating } from './seating';
 
 const every: Every = () => () => {};
 
-/** A server's match on Highline, held at its requisition, its ticks by hand. */
+/** A server's match on Highline, held till both are ready, its ticks by hand. */
 const setUp = (wait?: number) => {
   const m = createMatch({ seed: 3 }, every);
   const seating = createSeating(m, wait);
@@ -19,8 +19,7 @@ const setUp = (wait?: number) => {
     seating.join(c, { t: 'join', name });
     return c;
   };
-  const ready = (c: Peer) =>
-    m.room.receive(c, JSON.stringify({ t: 'ready', force: [...DEFAULT_FORCE] }));
+  const ready = (c: Peer) => m.room.receive(c, JSON.stringify({ t: 'ready' }));
   const me = (c: Peer) => m.room.players().find(p => p.conn === c)!;
   return { m, seating, join, ready, me, t: m.tactics, room: m.room };
 };
@@ -43,7 +42,7 @@ describe('a server’s commander seats (tactics/seating.ts)', () => {
     ]);
     expect(me(b).bot).toBeUndefined();
     expect(me(b).info.bot).toBeUndefined();
-    // Held at the requisition: the roster tells the wait (READY_WAIT) left.
+    // Held: the roster tells the wait (READY_WAIT) left.
     expect(roster(a).tactics).toEqual({ seat: 0, held: true, wait: READY_WAIT });
     expect(roster(b).tactics).toEqual({ seat: 1, held: true, wait: READY_WAIT });
   });
@@ -58,13 +57,16 @@ describe('a server’s commander seats (tactics/seating.ts)', () => {
   });
 
   it('starts once both seats are ready, not on one', () => {
-    const { join, ready, room } = setUp();
+    const { join, ready, room, t } = setUp();
     const a = join('Ann');
     const b = join('Bob');
     ready(a);
     expect(room.held).toBe(true);
     ready(b);
     expect(room.held).toBe(false);
+    // No force with the word: each starts with its Scouts, the rest banked.
+    expect(t.forces()).toEqual([[1], [1]]);
+    expect(t.bank()).toEqual([240, 240]);
     // The roster tells each page the match is on (lot 7).
     expect(roster(a).tactics).toEqual({ seat: 0 });
     expect(roster(b).tactics).toEqual({ seat: 1 });
@@ -100,7 +102,7 @@ describe('a server’s commander seats (tactics/seating.ts)', () => {
     }
   });
 
-  it('deploys the unready seats’ default force once the wait is over', () => {
+  it('starts without the word of an unready seat once the wait is over', () => {
     vi.useFakeTimers();
     const { join, ready, room, t } = setUp(60);
     const a = join('Ann');
@@ -110,7 +112,7 @@ describe('a server’s commander seats (tactics/seating.ts)', () => {
     expect(room.held).toBe(true);
     vi.advanceTimersByTime(1_000);
     expect(room.held).toBe(false);
-    expect(t.forces()[1]).toEqual(DEFAULT_FORCE);
+    expect(t.forces()).toEqual([[1], [1]]);
   });
 
   it('gives a leaver’s seat to the AI mid-match, his body to a bot, and back to the next person', () => {
@@ -139,7 +141,7 @@ describe('a server’s commander seats (tactics/seating.ts)', () => {
     expect(roster(a).players.find(p => p.id === id)?.name).toBe('Cid');
   });
 
-  it('hands the seat of one who leaves the requisition to the AI, and starts on the other’s ready', () => {
+  it('hands the seat of one who leaves before the start to the AI, and starts on the other’s ready', () => {
     const { join, ready, room, t, seating } = setUp();
     const a = join('Ann');
     const b = join('Bob');

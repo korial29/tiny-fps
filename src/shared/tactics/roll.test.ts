@@ -16,14 +16,14 @@ const every: Every = () => () => {};
 
 /** A solo match on Highline, the hero red with `force`, blue the AI's with `foe`. */
 const deployed = (force: number[], foe: number[] = [0, 1]) => {
-  const m = createMatch({ seed: 3, side: 0, enemy: { force: foe } }, every);
+  const m = createMatch({ seed: 3, side: 0, player: { force }, enemy: { force: foe } }, every);
   const c = join(m.room, 'hero');
   m.seat();
   m.start();
   m.tactics.setup(m.human()!.info.id);
   const t = m.tactics;
   const send = (msg: object) => m.room.receive(c, JSON.stringify(msg));
-  send({ t: 'ready', force });
+  send({ t: 'ready' });
   m.room.tick();
   const run = (seconds: number, each?: () => void) => {
     for (let k = 0; k < seconds * TICK_HZ; k++) {
@@ -131,44 +131,6 @@ describe('a squad lost', () => {
       { up: 4, of: 4, kills: tallied(of(0)[2].ids) - before },
     ]);
     expect([won, squadsLost]).toEqual([true, 1]);
-  });
-});
-
-describe('the AI commander', () => {
-  it('buys the kind it lost anew, at a person’s price and delay, once it has saved up', () => {
-    const { t, run, of, wipe, safe } = deployed([1], [0, 1, 1]);
-    const foe = t.bank();
-    foe[1] = 0;
-    wipe(1, 0);
-    expect(of(1).map(s => s.n)).toEqual([1, 2]);
-    foe[1] = SQUAD_TYPES[0].cost - 1;
-    const still = () => {
-      safe();
-      t.points().forEach(p => Object.assign(p, { owner: -1, bar: 0 }));
-    };
-    run(0.5, still);
-    expect(t.trainings(1)).toEqual([]);
-    run(1, still);
-    expect(t.trainings(1)).toMatchObject([{ kind: 0, paused: false }]);
-    expect(foe[1]).toBeLessThan(5);
-    run(DROP_DELAY, still);
-    expect(of(1).map(s => [s.n, s.type, t.up(s)])).toEqual([
-      [0, 0, 4],
-      [1, 1, 3],
-      [2, 1, 3],
-    ]);
-    // Whole again: it buys no more than it deployed.
-    foe[1] = 1000;
-    run(1, still);
-    expect(t.trainings(1)).toEqual([]);
-  });
-
-  it('takes the dearest it can pay for with one squad left', () => {
-    const { t, run, wipe, safe } = deployed([1], [1, 2]);
-    t.bank()[1] = 90;
-    wipe(1, 1);
-    run(0.1, safe);
-    expect(t.trainings(1).map(j => j.kind)).toEqual([0]);
   });
 });
 

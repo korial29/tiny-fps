@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import { Room } from '../room';
 import { join } from '../../../test/bot';
+import { FULL_FORCE, FULL_FORCES } from '../../../test/tactics';
 import { BUDGET, RADAR_R } from './data';
 import type { Force } from './force';
-import { costOfForce, enemyForce } from './force';
+import { costOfForce } from './force';
 import { createTactics } from './tactics';
 
 const setUp = () => {
   const room = new Room({ map: 'highline', bots: 24, maxPlayers: 24, botSkill: 4 });
   join(room, 'hero');
-  const t = createTactics(room, 'highline');
+  const t = createTactics(room, 'highline', 0, FULL_FORCES);
   const tick = room.tick.bind(room);
   room.tick = () => {
     tick();
@@ -90,12 +91,12 @@ describe('the buildings’ bonuses', () => {
   });
 });
 
-describe('the requisition’s forces', () => {
-  /** A room with the room's full 32, the hero's force `mine`, the enemy's from seed `seed`. */
-  const deployed = (mine: Force, seed: number) => {
+describe('the forces given', () => {
+  /** A room with the room's full 32, the hero's force `mine`, the enemy's FULL_FORCE. */
+  const deployed = (mine: Force) => {
     const room = new Room({ map: 'highline', bots: 32, maxPlayers: 32, botSkill: 4 });
     join(room, 'hero');
-    const t = createTactics(room, 'highline', seed);
+    const t = createTactics(room, 'highline', 3, { forces: [undefined, FULL_FORCE] });
     const tick = room.tick.bind(room);
     room.tick = () => {
       tick();
@@ -109,13 +110,13 @@ describe('the requisition’s forces', () => {
     ['four Scouts', [1, 1, 1, 1]],
     ['one Heavy', [2]],
     ['Assault, Heavy, Assault', [0, 2, 0]],
-  ])('runs a few hundred ticks with %s against the enemy’s pick, no error', (_, mine) => {
-    const { room, t } = deployed(mine, 3);
-    const foes = enemyForce(3);
+  ])('runs a few hundred ticks with %s against a full force, no error', (_, mine) => {
+    const { room, t } = deployed(mine);
+    const foes = FULL_FORCE;
     const side = (team: number) => t.squads().filter(s => s.team === team);
     expect(side(t.team()).map(s => s.type)).toEqual(mine);
     expect(side(1 - t.team()).map(s => s.type)).toEqual(foes);
-    // Each side's bank starts at what its requisition left unspent.
+    // Each side's bank starts at what its force left unspent.
     expect(t.bank()[t.team()]).toBe(BUDGET - costOfForce(mine));
     expect(t.bank()[1 - t.team()]).toBe(BUDGET - costOfForce(foes));
     for (let k = 0; k < 400; k++) {
@@ -127,17 +128,5 @@ describe('the requisition’s forces', () => {
     expect(benched.length).toBe(32 - fielded);
     expect(benched.every(p => !t.alive(p.info.id))).toBe(true);
     expect(t.sides()[t.team()]).toBeGreaterThan(0);
-  });
-
-  it('gives the enemy the same force for a seed, whatever the hero picks', () => {
-    const foes = (mine: Force) => {
-      const { t } = deployed(mine, 5);
-      return t
-        .squads()
-        .filter(s => s.team !== t.team())
-        .map(s => s.type);
-    };
-    expect(foes([0])).toEqual(enemyForce(5));
-    expect(foes([1, 1, 1, 1])).toEqual(enemyForce(5));
   });
 });

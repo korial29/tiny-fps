@@ -156,7 +156,7 @@ describe('the tactics text messages', () => {
       { t: 'recruit', kind: 1 },
       { t: 'recruit', kind: 1, cancel: true },
       { t: 'drop', at: [10, 0, -20] },
-      { t: 'ready', force: [0, 1, 1] },
+      { t: 'ready' },
       { t: 'possess', on: true },
     ];
     for (const m of msgs) {
@@ -196,9 +196,6 @@ describe('the tactics text messages', () => {
       { t: 'recruit', kind: 2, pad: 1 },
       { t: 'drop', at: [0, 0] },
       { t: 'drop', at: 'here' },
-      { t: 'ready', force: [] },
-      { t: 'ready', force: [0, 0, 0, 0, 0] },
-      { t: 'ready', force: [99] },
       { t: 'possess', on: 1 },
     ];
     for (const m of bad) {

@@ -16,8 +16,6 @@ export const createRoll = (o: {
   frags: () => ReadonlyMap<number, number>;
 }) => {
   let lost: Loss[] = [];
-  /** The kinds of the squads that joined each side since the drop, by team. */
-  let came: number[][] = [[], []];
   /** The kills of each body that are not his present squad's: made in a squad lost since. */
   const before = new Map<number, number>();
   const own = (id: number) => (o.frags().get(id) ?? 0) - (before.get(id) ?? 0);
@@ -26,7 +24,6 @@ export const createRoll = (o: {
   return {
     reset() {
       lost = [];
-      came = [[], []];
       before.clear();
     },
     /** Takes the squads `there` says nobody is left of off the field. Whether any was. */
@@ -59,10 +56,7 @@ export const createRoll = (o: {
     join(sq: Squad): void {
       o.squads().push(sq);
       o.squads().sort((a, b) => a.team - b.team || a.n - b.n);
-      came[sq.team].push(sq.type);
     },
-    /** The kinds of the squads that joined `team` since the drop. */
-    came: (team: number): readonly number[] => came[team],
     /** Fighters `a` and `b` changed places (takeover.ts): each squad keeps the kills it made. */
     swap(a: number, b: number): void {
       const [x, y] = [own(a), own(b)];

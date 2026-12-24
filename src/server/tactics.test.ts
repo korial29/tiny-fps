@@ -7,7 +7,6 @@ import { MAPS } from '../shared/maps';
 import { printOf } from '../shared/tactics/open';
 import { decodeSnapshot } from '../shared/protocol/decode';
 import type { ServerText } from '../shared/protocol/text';
-import { DEFAULT_FORCE } from '../shared/tactics/data';
 import type { Match } from '../shared/tactics/match';
 import { SEATS_TAKEN } from '../shared/tactics/seating';
 import type { Conn } from '../shared/types';
@@ -93,10 +92,10 @@ describe('a tactics room on the server (multiplayer lot 6)', () => {
     await until(() => c.texts.some(x => x.t === 'full'));
     expect(c.texts).toContainEqual({ t: 'full', why: SEATS_TAKEN });
 
-    a.send({ t: 'ready', force: [...DEFAULT_FORCE] });
+    a.send({ t: 'ready' });
     await new Promise(r => setTimeout(r, 50));
     expect(room.held).toBe(true);
-    b.send({ t: 'ready', force: [...DEFAULT_FORCE] });
+    b.send({ t: 'ready' });
     await until(() => !room.held);
 
     // A's order moves his squad, never Bob's.
@@ -140,7 +139,7 @@ describe('a tactics room on the server (multiplayer lot 6)', () => {
     const { room, tactics: t } = matches.get('war')!;
     expect(t.seats()[1].kind).toBe('ai');
     await until(() => !room.held);
-    expect(t.forces()[0]).toEqual(DEFAULT_FORCE);
+    expect(t.forces()[0]).toEqual([1]);
     // The AI commander gives blue's squads their orders.
     await until(
       () =>

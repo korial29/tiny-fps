@@ -31,7 +31,7 @@ export interface ServeOptions {
    */
   rules?: Partial<Rules> | ((room: string, url: URL) => Partial<Rules>);
   /**
-   * Rules with `tactics` make a tactics room (tactics.ts): its requisition waits this many seconds
+   * Rules with `tactics` make a tactics room (tactics.ts): it waits this many seconds
    * for its commanders (READY_WAIT when unset), and `onTactics` is told each match made.
    */
   tacticsWait?: number;

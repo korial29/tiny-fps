@@ -1,5 +1,6 @@
 // Whom the racks and the packs serve in a tactics match, and the troops' endless reserve (the user,
 // 2026-12-24): supply.ts, room/supply.ts.
+import { FULL } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { join, ticks } from '../../../test/bot';
 import { PACK_BACK, PACK_HP } from '../constants/guns';
@@ -17,12 +18,12 @@ const every: Every = () => () => {};
 
 /** A solo match on Highline deployed, the enemy out of the way. */
 const deployed = () => {
-  const m = createMatch({ map: 'highline', seed: 3, side: 0 }, every);
+  const m = createMatch({ ...FULL, map: 'highline', seed: 3, side: 0 }, every);
   const c = join(m.room, 'hero');
   m.seat();
   m.start();
   m.tactics.setup(m.human()!.info.id);
-  m.room.receive(c, JSON.stringify({ t: 'ready', force: [...m.tactics.forces()[0]] }));
+  m.room.receive(c, JSON.stringify({ t: 'ready' }));
   const hero = m.human()!;
   const possess = (on: boolean) => m.room.receive(c, JSON.stringify({ t: 'possess', on }));
   const troop = m.room.players().find(p => p.bot && p.info.team === 0 && p !== hero)!;

@@ -1,47 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { openOf } from '../../gen/open';
 import { MAPS } from '../../maps';
-import { SHOP, enemyForce } from '../force';
+import { SQUAD_TYPES } from '../data';
+import { SHOP } from '../force';
 import { JEEP, PLANE } from './data';
-import {
-  canAddVehicle,
-  costOfVehicles,
-  enemyPick,
-  leftWith,
-  stocked,
-  validWith,
-  vehicleCost,
-} from './shop';
+import { leftWith, startOf, stocked, vehicleCost } from './shop';
 
 const shop = stocked(SHOP, openOf('highline', 1)!);
 
 describe('the vehicles’ shop', () => {
-  it('sells them on a map with motor pools alone', () => {
+  it('sells them on a map with motor pools alone, and no plane', () => {
     expect(shop.vehicles).toHaveLength(1);
     expect(stocked(SHOP, MAPS.highline)).toBe(SHOP);
-    expect(validWith([0, 1], [JEEP], SHOP)).toBe(false);
-    expect(canAddVehicle([0], [], JEEP, SHOP)).toBe(false);
-  });
-
-  it('takes them from the squads’ budget, two a side at most', () => {
-    expect(costOfVehicles([JEEP, JEEP], shop)).toBe(100);
-    expect(leftWith([0, 1], [JEEP], shop)).toBe(110);
-    expect(validWith([0, 1], [JEEP, JEEP], shop)).toBe(true);
-    expect(validWith([0, 1, 2], [JEEP], shop)).toBe(true);
-    expect(validWith([0, 1, 2], [JEEP, JEEP], shop)).toBe(false);
-    expect(validWith([1], [JEEP, JEEP, JEEP], shop)).toBe(false);
-    expect(validWith([], [JEEP], shop)).toBe(false);
-    expect(validWith([0], [7], shop)).toBe(false);
-    expect(canAddVehicle([0, 1], [JEEP], JEEP, shop)).toBe(true);
-    expect(canAddVehicle([0, 1, 1], [], JEEP, { ...shop, budget: 240 })).toBe(false);
-  });
-
-  it('sells no plane, whatever the budget (the user, 2026-12-22)', () => {
-    const rich = { ...shop, budget: 9999 };
-    expect(validWith([0], [PLANE], rich)).toBe(false);
-    expect(validWith([0], [JEEP, PLANE], rich)).toBe(false);
-    expect(canAddVehicle([0], [], PLANE, rich)).toBe(false);
-    expect(vehicleCost(PLANE, rich, true, true)).toBe(Infinity);
+    expect(vehicleCost(PLANE, { ...shop, budget: 9999 }, true, true)).toBe(Infinity);
   });
 
   it('sells a lost one again at the squads’ share, a quarter off with the generator', () => {
@@ -49,19 +20,20 @@ describe('the vehicles’ shop', () => {
     expect(vehicleCost(JEEP, shop, true, false)).toBe(25);
     expect(vehicleCost(JEEP, shop, true, true)).toBe(19);
   });
+});
 
-  it('gives the enemy commander a jeep some of the time, within its budget, the same each time', () => {
-    const picks = Array.from({ length: 200 }, (_, s) => enemyPick(s, shop));
-    expect(picks.every(p => validWith(p.force, p.vehicles, shop))).toBe(true);
-    expect(picks.filter(p => p.vehicles.includes(JEEP)).length).toBeGreaterThan(60);
-    expect(picks.every(p => !p.vehicles.includes(PLANE))).toBe(true);
-    expect(picks.filter(p => !p.vehicles.length).length).toBeGreaterThan(50);
-    expect(enemyPick(9, shop)).toEqual(picks[9]);
+describe('a side’s start (the user, 2026-12-24)', () => {
+  it('is a squad of Scouts, with a jeep where there are motor pools, the rest banked', () => {
+    expect(startOf(SHOP)).toEqual({ force: [1], vehicles: [] });
+    expect(leftWith(startOf(SHOP), SHOP)).toBe(300 - 60);
+    expect(startOf(shop)).toEqual({ force: [1], vehicles: [JEEP] });
+    expect(leftWith(startOf(shop), shop)).toBe(300 - 60 - 50);
   });
 
-  it('leaves its force as it was where none are sold', () => {
-    for (let s = 0; s < 50; s++) {
-      expect(enemyPick(s, SHOP)).toEqual({ force: enemyForce(s), vehicles: [] });
-    }
+  it('is of its own kind of that name, or its cheapest without one', () => {
+    const [assault, scouts, heavy] = SQUAD_TYPES;
+    const of = (kinds: typeof SQUAD_TYPES) => startOf({ budget: 200, kinds }).force;
+    expect(of([heavy, { ...scouts, cost: 200 }, assault])).toEqual([1]);
+    expect(of([heavy, assault])).toEqual([1]);
   });
 });

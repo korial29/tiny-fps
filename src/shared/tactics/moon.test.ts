@@ -1,6 +1,7 @@
 // The tactics on Tranquility (lot 4, 2026-12-20): a mounted match on the hand-made crater and on
 // a generated one lands both sides and plays under the moon's half gravity, its squads going
 // for the points, nobody lost into the rille on the way.
+import { FULL } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import type { Every } from '../types';
@@ -12,7 +13,7 @@ const every: Every = () => () => {};
 
 describe.each([undefined, 1])('a tactics match on Tranquility (seed %s)', mapSeed => {
   it('drops both sides by their buildings and sends their squads off', () => {
-    const m = createMatch({ map: 'tranquility', seed: 5, mapSeed }, every);
+    const m = createMatch({ ...FULL, map: 'tranquility', seed: 5, mapSeed }, every);
     expect(m.buildings).toBe(true);
     expect(siteIn(m.def)).toBeDefined();
     expect(m.room.world.def).toBe(m.def);

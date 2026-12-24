@@ -5,6 +5,7 @@ import { createMatch } from '../src/shared/tactics/match';
 import { EV } from '../src/shared/types';
 import type { Every } from '../src/shared/types';
 import { join } from './bot';
+import { FULL } from './tactics';
 
 export const every: Every = () => () => {};
 /** Seconds a trip runs at most; metres round its goal that count as there. */
@@ -17,7 +18,7 @@ export type Goal = (m: ReturnType<typeof createMatch>) => readonly number[];
 
 /** Red's squads sent to `goal` with no foe on the ground: who got there, who left the ground, who fell. */
 export const trip = (map: string, open: number, goal: Goal) => {
-  const m = createMatch({ map, seed: 5, open }, every);
+  const m = createMatch({ ...FULL, map, seed: 5, open }, every);
   join(m.room, 'hero');
   m.seat();
   m.start();

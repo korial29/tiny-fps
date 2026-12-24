@@ -28,7 +28,7 @@ const cm = (v: number): number => Math.round(v * 100) / 100;
 const seatOf = (seat: number | undefined) => (seat === undefined ? {} : { seat });
 /**
  * The roster's word of a tactics room to player `id` (multiplayer lot 7): his seat, and while the
- * requisition holds the room, that it does and the seconds its wait has left.
+ * room is held, that it is and the seconds its wait has left.
  */
 const tacticsOf = (room: Room, id: number) => {
   const wait = room.tactics?.wait?.();

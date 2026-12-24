@@ -75,7 +75,7 @@ export const createGarage = (o: Deps) => {
   return {
     fleet,
     pilots,
-    /** A new match with each side's requisitioned jeeps, once the squads are made. */
+    /** A new match with each side's jeeps from the start, once the squads are made. */
     reset(kinds: Parameters<Fleet['reset']>[0]): void {
       fleet?.reset(kinds);
       loading?.reset();

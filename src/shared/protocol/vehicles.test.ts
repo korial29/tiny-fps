@@ -110,7 +110,6 @@ describe('a commander’s vehicle messages', () => {
       { t: 'vehicle', slots: [0], kind: 'retreat' },
       { t: 'garage', kind: 1 },
       { t: 'garage', kind: 0, cancel: true },
-      { t: 'ready', force: [0], vehicles: [0, 1] },
     ]) {
       expect(text(m)).toEqual(m);
     }
@@ -131,8 +130,6 @@ describe('a commander’s vehicle messages', () => {
     { t: 'garage', kind: -1 },
     { t: 'garage' },
     { t: 'garage', kind: 0, cancel: 1 },
-    { t: 'ready', force: [0], vehicles: [0, 0, 0] },
-    { t: 'ready', force: [0], vehicles: 1 },
   ])('refuses %j', m => {
     expect(text(m)).toBeNull();
   });

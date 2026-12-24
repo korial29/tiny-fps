@@ -1,3 +1,4 @@
+import { FULL } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { END_SCREEN, TICK_HZ } from '../constants/core';
 import type { Every } from '../types';
@@ -21,7 +22,7 @@ const manual = () => {
 
 const setUp = (o: TacticsOptions = {}) => {
   const { timer, every } = manual();
-  const m = createMatch({ seed: 3, ...o }, every);
+  const m = createMatch({ ...FULL, seed: 3, ...o }, every);
   join(m.room, 'hero');
   m.seat();
   m.start();
@@ -106,7 +107,7 @@ describe('a mounted match', () => {
     }
   };
 
-  it('ends at once on a side wiped out, whatever its bank, a draw when both are', () => {
+  it('ends at once on a side wiped out with nothing to buy a squad with, a draw when both are', () => {
     for (const [out, winner] of [
       [[0], 1],
       [[1], 0],
@@ -116,7 +117,7 @@ describe('a mounted match', () => {
       const ends: TacticsResult[] = [];
       m.on('end', r => ends.push(r));
       m.room.tick();
-      m.tactics.bank().fill(1000);
+      m.tactics.bank().fill(20);
       wipe(m, ...out);
       for (let k = 0; k < 3; k++) {
         m.room.tick();

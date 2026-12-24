@@ -2,6 +2,7 @@
 // he is played by hand (Tab); while his squad's bot plays him the host drives him (Player.driven)
 // and the page draws him from the snapshots (follow()). Each Tab in starts the prediction afresh
 // from the snapshots, and it then agrees exactly with the host.
+import { FULL } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { ROOFTOPS } from '../../shared/map';
 import { decodeSnapshot } from '../../shared/protocol/decode';
@@ -186,12 +187,12 @@ describe('the hero followed while his bot plays him, predicted while possessed',
 
   it('agrees exactly on a tactics map, his squad’s bot driving him between', () => {
     const every: Every = () => () => {};
-    const m = createMatch({ map: 'highline', seed: 3, side: 0 }, every);
+    const m = createMatch({ ...FULL, map: 'highline', seed: 3, side: 0 }, every);
     const c = join(m.room, 'hero');
     m.seat();
     m.start();
     m.tactics.setup(m.human()!.info.id);
-    m.room.receive(c, JSON.stringify({ t: 'ready', force: [...m.tactics.forces()[0]] }));
+    m.room.receive(c, JSON.stringify({ t: 'ready' }));
     expect(m.room.held).toBe(false);
     // Nobody else up: no shot, no crowd to bump him.
     for (const p of m.room.players()) {

@@ -10,13 +10,13 @@ const every: Every = () => () => {};
 
 /** A solo match on Highline deployed with `force`, the hero red. */
 const deployed = (force: number[]) => {
-  const m = createMatch({ seed: 3, side: 0 }, every);
+  const m = createMatch({ seed: 3, side: 0, player: { force }, enemy: { force: [0, 1] } }, every);
   const c = join(m.room, 'hero');
   m.seat();
   m.start();
   m.tactics.setup(m.human()!.info.id);
   const send = (msg: object) => m.room.receive(c, JSON.stringify(msg));
-  send({ t: 'ready', force });
+  send({ t: 'ready' });
   m.room.tick();
   const run = (seconds: number) => {
     for (let k = 0; k < seconds * TICK_HZ; k++) {
@@ -161,15 +161,22 @@ describe('a squad being loaded', () => {
     expect(t.trainings(0).map(j => j.kind)).toEqual([0, 1]);
   });
 
-  it('held, saves no side wiped out', () => {
+  it('held, still keeps its side in the match (the user, 2026-12-24)', () => {
     const { room, t, send, mine } = deployed([1]);
     send({ t: 'recruit', kind: 0 });
     send({ t: 'recruit', kind: 0 });
     for (const id of mine()[0].ids) {
       t.alive(id)!.down = 1;
     }
+    t.bank()[0] = 0;
     room.tick();
     room.tick();
-    expect(t.result()).toBeDefined();
+    expect(t.result()).toBeUndefined();
+    // Cancelled with nothing to buy with, it is out.
+    send({ t: 'recruit', kind: 0, cancel: true });
+    t.bank()[0] = 0;
+    room.tick();
+    room.tick();
+    expect(t.result()).toMatchObject({ winner: 1, reason: 'wipe' });
   });
 });

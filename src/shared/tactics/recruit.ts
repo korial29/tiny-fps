@@ -1,6 +1,6 @@
 // A new squad bought during the match (the user, 2026-12-21: a side deployed with one squad of
 // Scouts stayed at 3 fighters against 14, its bank of no use): while a side has fewer than
-// MAX_SQUADS, its bank pays for one more at the requisition's price. The one way to add troops since
+// MAX_SQUADS, its bank pays for one more at its kind's price. The one way to add troops since
 // 2026-12-24 (the user, as in Dune 2000), a person's as the AI commander's. Its fighters are bodies
 // of the room in no squad, loaded first (training.ts), then flown in by the dropship. No DOM
 // (recruit.test.ts).

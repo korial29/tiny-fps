@@ -89,7 +89,7 @@ export const createLoading = (o: {
         }
       }
     },
-    /** The loadings that run: like a drop under way, they keep a side with nobody up in the match. */
+    /** The loadings that run: a jeep's keeps a side with nobody up in the match (vehicles/garage.ts living()). */
     running: (): readonly { team: number }[] => jobs.filter(j => !j.paused),
     list: (team: number): Training[] =>
       jobs

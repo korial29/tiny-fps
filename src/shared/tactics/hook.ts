@@ -8,12 +8,9 @@ import type { TacticsText } from '../protocol/tactics';
 import type { VehicleText } from '../protocol/vehicles';
 import type { Room } from '../room';
 import type { TacticsHook } from '../room/view';
-import { DEFAULT_FORCE } from './data';
-import type { Force } from './force';
 import { FORMATIONS } from './formation';
 import type { SeatOrder, SeatPlan } from './seats';
 import type { Tactics } from './tactics';
-import { validWith } from './vehicles/shop';
 import type { VehicleOrder } from './vehicles/types';
 
 type Order = Extract<TacticsText, { t: 'order' }>;
@@ -86,49 +83,41 @@ const seatOrder = (m: Order): SeatOrder => {
 /**
  * The hook of match `t` on `room`: seat t is team t's, so a page commands its own team's squads,
  * and only while that seat is a human's (the AI commander plays the others). `start` is called
- * once every human seat is ready (its requisition sent while the room is held): the match is on.
+ * once every human seat is ready (told so while the room is held): the match is on.
  */
 export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}) => {
-  /** Each human seat's force once its commander is ready, by team; cleared at each start. */
-  let forces: (Force | undefined)[] = [];
-  /** The vehicles requisitioned with it, by team. */
-  let vehicles: (readonly number[] | undefined)[] = [];
-  /** When the requisition's wait runs out (Date.now(), a server's seats: countdown()), while held. */
+  /** The human seats whose commander is ready, by team; cleared at each start. */
+  const set = new Set<number>();
+  /** When the wait runs out (Date.now(), a server's seats: countdown()), while held. */
   let due: number | undefined;
 
-  /** The match on, once every human seat is ready (one at least), its force each: false while held otherwise. */
+  /** The match on, once every human seat is ready (one at least): false while held otherwise. */
   const settle = (): boolean => {
     const seats = t.seats();
     if (
       !room.held ||
       !seats.some(s => s.kind === 'human') ||
-      seats.some((s, k) => s.kind === 'human' && !forces[k])
+      seats.some((s, k) => s.kind === 'human' && !set.has(k))
     ) {
       return false;
     }
-    const plans = seats.map((s, k): SeatPlan =>
+    const plans = seats.map((s): SeatPlan =>
       s.kind === 'ai'
         ? { kind: 'ai' }
-        : {
-            kind: 'human',
-            ...(s.hero === undefined ? {} : { hero: s.hero }),
-            force: forces[k],
-            vehicles: vehicles[k] ?? [],
-          },
+        : { kind: 'human', ...(s.hero === undefined ? {} : { hero: s.hero }) },
     ) as [SeatPlan, SeatPlan];
-    [forces, vehicles] = [[], []];
+    set.clear();
     due = undefined;
     t.setupSeats(plans, t.team());
     start();
     return true;
   };
 
-  const ready = (seat: number, force: Force, cars: readonly number[] = []) => {
-    if (!room.held || !validWith(force, cars, t.shops()[seat])) {
-      return;
+  const ready = (seat: number) => {
+    if (room.held) {
+      set.add(seat);
+      settle();
     }
-    [forces[seat], vehicles[seat]] = [force, cars];
-    settle();
   };
 
   const apply = (id: number, seat: number, m: TacticsText) => {
@@ -144,7 +133,7 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
         t.recruit(seat, m.kind, m.pad, m.cancel);
         return;
       case 'ready':
-        ready(seat, m.force, m.vehicles);
+        ready(seat);
         return;
       case 'vehicle':
         for (const slot of m.slots) {
@@ -194,15 +183,14 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
       return seat < 0 ? undefined : seat;
     },
     /**
-     * Seat `seat`'s requisition forgotten (its commander left, or another took his place while
+     * Seat `seat`'s ready forgotten (its commander left, or another took his place while
      * held), then the match on if every human seat left is ready (a server's seats, lot 6).
      */
     unready(seat: number): boolean {
-      forces[seat] = undefined;
-      vehicles[seat] = undefined;
+      set.delete(seat);
       return settle();
     },
-    /** The requisition's wait, `seconds` from now: the roster tells it each commander (wait()). */
+    /** The wait for the commanders, `seconds` from now: the roster tells it each commander (wait()). */
     countdown(seconds: number): void {
       due = Date.now() + seconds * 1000;
     },
@@ -210,11 +198,11 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
       due === undefined || !room.held
         ? undefined
         : Math.max(0, Math.ceil((due - Date.now()) / 1000)),
-    /** The requisition's time out: each human seat not ready yet deploys DEFAULT_FORCE, and the match is on. */
+    /** The wait is over: the match is on without the word of a human seat not ready yet. */
     lapse(): boolean {
       t.seats().forEach((s, k) => {
-        if (s.kind === 'human' && !forces[k]) {
-          forces[k] = DEFAULT_FORCE;
+        if (s.kind === 'human') {
+          set.add(k);
         }
       });
       return settle();

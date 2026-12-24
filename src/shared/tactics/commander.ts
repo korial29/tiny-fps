@@ -67,38 +67,19 @@ export const command = (
 };
 
 /**
- * The kinds a side still has to replace (the user, 2026-12-24), the first lost first: those it
- * `lost`, less one for each squad that `came` since the drop, its own kind when it lost one, else
- * the first.
- */
-export const owed = (lost: readonly number[], came: readonly number[]): number[] => {
-  const out = [...lost];
-  for (const kind of came) {
-    out.splice(Math.max(0, out.indexOf(kind)), 1);
-  }
-  return out;
-};
-
-/**
- * The kind the commander buys now, undefined while it saves up or has nothing to replace: the first
- * of `want` (owed()), and with one squad or none left (`squads`, those loading with them) the
- * dearest its `bank` pays for. `prices` by kind, Infinity for one it cannot load now.
+ * The kind the commander buys now, undefined while it saves up or can load none (the user, 2026-12-24:
+ * it builds an army from the first tick, as a person does): of the kinds it has the fewest squads of
+ * (`counts`, those loading with them), the dearest its `bank` pays for. So one of each kind first,
+ * then even numbers. `prices` by kind, Infinity for one it cannot load now.
  */
 export const buying = (
-  want: readonly number[],
-  squads: number,
+  counts: readonly number[],
   prices: readonly number[],
   bank: number,
 ): number | undefined => {
-  if (!want.length) {
-    return undefined;
-  }
-  const pays = (k: number) => prices[k] <= bank;
-  if (squads > 1) {
-    return pays(want[0]) ? want[0] : undefined;
-  }
-  return prices
-    .map((_, k) => k)
-    .filter(pays)
+  const open = prices.flatMap((p, k) => (p < Infinity ? [k] : []));
+  const least = Math.min(...open.map(k => counts[k]));
+  return open
+    .filter(k => counts[k] === least && prices[k] <= bank)
     .sort((a, b) => prices[b] - prices[a])[0];
 };

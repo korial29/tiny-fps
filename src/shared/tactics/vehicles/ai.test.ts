@@ -56,20 +56,28 @@ it('uses what it has, and buys another once its bank allows', () => {
   expect(t.vehicleOrder(0, 0, { kind: 'stop' })).toBe(false);
 }, 60_000);
 
-it('buys jeeps alone, as many for both sides', () => {
+it('buys jeeps alone, with three squads on the field, as many for both sides', () => {
   const kinds: number[][] = [[], []];
+  let squads = [0, 0, 1, 1].map(team => ({ team }));
   const pilots = createPilots({
     fleet: {
       priceOf: () => 50,
       buy: (team: number, kind: number) => kinds[team].push(kind) > 0,
     },
+    squads: () => squads,
     bank: [500, 500],
     reserve: () => 0,
   } as unknown as Parameters<typeof createPilots>[0]);
-  for (let k = 0; k < (4 * REST) / COMMAND_EVERY; k++) {
-    pilots.spend(0);
-    pilots.spend(1);
-  }
+  const look = () => {
+    for (let k = 0; k < (4 * REST) / COMMAND_EVERY; k++) {
+      pilots.spend(0);
+      pilots.spend(1);
+    }
+  };
+  look();
+  expect(kinds).toEqual([[], []]);
+  squads = [0, 0, 0, 1, 1, 1].map(team => ({ team }));
+  look();
   expect(kinds[0].slice(0, 3)).toEqual([JEEP, JEEP, JEEP]);
   expect(kinds[1]).toEqual(kinds[0]);
 });

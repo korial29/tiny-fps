@@ -1,5 +1,6 @@
 // The sure jumps of a bot under a commander's order (the user, 2026-12-22): it never falls, unless an
 // enemy throws it.
+import { FULL } from '../../../../test/tactics';
 import { describe, expect, it, vi } from 'vitest';
 import type { Assault } from '../../assault/match';
 import { navOf } from '../../nav';
@@ -214,7 +215,7 @@ describe('the sure jumps', () => {
   });
 
   it('run for ordered fighters alone, the hero while his bot plays him, never by hand', () => {
-    const m = createMatch({ map: 'highline', seed: 5 }, () => () => {});
+    const m = createMatch({ ...FULL, map: 'highline', seed: 5 }, () => () => {});
     join(m.room, 'hero');
     m.seat();
     m.start();

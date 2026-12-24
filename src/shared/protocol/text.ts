@@ -106,9 +106,9 @@ export type ServerText =
         seat?: number;
         /** The seed of the open map played (Rules.tactics.open), which the page was told before it joined (`world`). */
         open?: number;
-        /** The requisition holds the room: the match starts once both commanders are ready (lot 7). */
+        /** The room is held: the match starts once both commanders are ready (lot 7). */
         held?: true;
-        /** Seconds left before it starts anyway, each seat not ready deploying the default force. */
+        /** Seconds left before it starts anyway, whoever is not ready. */
         wait?: number;
       };
     }

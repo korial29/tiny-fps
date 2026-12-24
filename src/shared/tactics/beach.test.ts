@@ -2,6 +2,7 @@
 // seed and a forest seed with their buildings, and a forest seed without, lands both sides and
 // sends their squads for the points, red's by the player's orders, blue's by its commander's;
 // nobody swims out to sea on the way (an inlet is waded), nobody is left standing in the trees.
+import { FULL } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import type { Every } from '../types';
@@ -21,7 +22,7 @@ describe.each([
   [5, false],
 ])('a tactics match on Landfall (seed %s)', (mapSeed, sited) => {
   it('drops both sides and sends their squads to the points, nobody out at sea', () => {
-    const m = createMatch({ map: 'landfall', seed: 5, mapSeed }, every);
+    const m = createMatch({ ...FULL, map: 'landfall', seed: 5, mapSeed }, every);
     expect(!!siteIn(m.def)).toBe(sited);
     expect(m.room.world.def).toBe(m.def);
     join(m.room, 'hero');

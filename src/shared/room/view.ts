@@ -36,6 +36,6 @@ export interface TacticsHook {
   pilot?(id: number): Bot | undefined;
   /** The commander seat of player `id`, which the roster tells him (`tactics.seat`), else undefined. */
   seat(id: number): number | undefined;
-  /** Seconds left of the requisition's wait while the room is held (a server's seats), else undefined. */
+  /** Seconds left of the wait for the commanders while the room is held (a server's seats), else undefined. */
   wait?(): number | undefined;
 }

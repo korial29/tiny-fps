@@ -1,3 +1,4 @@
+import { FULL_FORCES } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import { Room } from '../room';
@@ -8,7 +9,7 @@ import { createTactics } from './tactics';
 const setUp = () => {
   const room = new Room({ map: 'highline', bots: 32, maxPlayers: 32, botSkill: 4 });
   join(room, 'hero');
-  const t = createTactics(room, 'highline', 3);
+  const t = createTactics(room, 'highline', 3, FULL_FORCES);
   const tick = room.tick.bind(room);
   room.tick = () => {
     tick();

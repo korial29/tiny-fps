@@ -44,7 +44,11 @@ describe('what a match is played with', () => {
 
   it('gives each side its budget, and the enemy the force it is told', () => {
     const { t } = setUp(
-      { mine: { budget: 500, kinds: TERRAN }, foe: { budget: 200, kinds: TERRAN }, foeForce: [1] },
+      {
+        mine: { budget: 500, kinds: TERRAN },
+        foe: { budget: 200, kinds: TERRAN },
+        forces: [undefined, [1]],
+      },
       [2],
     );
     const foe = 1 - t.team();

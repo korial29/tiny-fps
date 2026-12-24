@@ -46,7 +46,6 @@ describe("the conquest's story pictures", () => {
       'the-palace',
       'briefing-uprising',
       'briefing-assault',
-      'briefing-frontier',
       'briefing-defence',
       'briefing-raid',
       'victory-terran',
@@ -58,6 +57,8 @@ describe("the conquest's story pictures", () => {
     // The user's own pictures, at their own size: halved, they looked blurred (the user, 2026-12-24).
     expect((await loadStory('intro-hyoko')).size).toEqual([1920, 720]);
     expect((await loadStory('intro-krigare')).size).toEqual([1920, 720]);
+    // Its figures are 640 wide and its sky 960: the size both fall whole on.
+    expect((await loadStory('briefing-frontier')).size).toEqual([1920, 720]);
   });
 
   it.each(STORY_NAMES)('%s fills its size, every pixel in its palette', async name => {
@@ -111,6 +112,13 @@ describe("the conquest's story pictures", () => {
     expect(palette.length / 6).toBe(90);
     const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
     expect(hash).toBe('190379e91867101fb272ac5e315fd2795474ecd116a304725d31f836634e29cd');
+  });
+
+  it('pin the frontier the user made, on its own two grids (the user, 2026-12-24)', async () => {
+    const [palette, pixels] = (await loadStory('briefing-frontier')).pick;
+    expect(palette.length / 6).toBe(90);
+    const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
+    expect(hash).toBe('a9ef5cb330a9b17c3e57a506da183fc2d514199c7ca9c58e7fc49af4fb16b59d');
   });
 
   it('pin the Terran advisor the user made (the user, 2026-12-24)', async () => {

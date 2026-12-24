@@ -277,10 +277,11 @@ describe('the watch on the frontier', () => {
   it('keeps everybody’s legs still', async () => {
     const { figures } = (await load(ROLE.MARINE, undefined, NAME)).cels;
     for (const [who, hips] of [
-      ['scout', 136 + 0.51 * 124],
-      ['second', 154 + 0.51 * 118],
-      ['west', 182 + 0.51 * 50],
-      ['east', 186 + 0.51 * 48],
+      // The belts of the user's own picture, 1920 x 720 (2026-12-24).
+      ['scout', 369],
+      ['second', 402],
+      ['west', 405],
+      ['east', 411],
     ] as const) {
       for (const [, y, , h] of figures[who].poses) {
         expect(y + h).toBeLessThanOrEqual(Math.ceil(hips));

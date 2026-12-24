@@ -28,6 +28,7 @@ import { createRoll } from './roll';
 import { createScore } from './score';
 import { createSettle } from './settle';
 import type { TacticsSetup } from './setup';
+import { twin } from './twins';
 import { createWatch } from './watch';
 import { createAi } from './ai';
 import { SKILL, createHeroes, reins } from './heroes';
@@ -173,13 +174,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     shops = [0, 1].map(t =>
       stocked(t === side ? (o.mine ?? SHOP) : (o.foe ?? SHOP), room.world.def),
     );
-    if (o.foeSkill !== undefined) {
-      for (const p of room.players()) {
-        if (p.bot && p.info.team !== side) {
-          p.bot = new Bot(p.info.id, o.foeSkill);
-        }
-      }
-    }
+    twin(room, team => (team === side ? undefined : o.foeSkill) ?? room.rules.botSkill, seed);
     plans.forEach((p, t) => {
       const { force, vehicles } = startWith(p, t);
       [forces[t], garages[t]] = [force, shops[t].vehicles ? vehicles : []];

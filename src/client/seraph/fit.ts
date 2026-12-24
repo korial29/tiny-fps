@@ -77,7 +77,11 @@ export const touched = (p: Piece): Face[] => {
         { a: 2, s: p.min[2] + p.max[2] > 2 * MID ? -1 : 1, band: LEDGE },
       ];
     case 'crag':
-      // A block of rock down to the crust: its tread and its two flanks, which a runner on the crust walks along.
+      // A nave's cover stands free: all but its foot. A step is
+      if (!p.down) {
+        return WALL;
+      }
+      // a block of rock down to the crust: its tread and its two flanks, which a runner on the crust walks along.
       return [{ a: 1, s: 1 }, ...flanks(p.along == 'x' ? 2 : 0)];
     case 'ruin':
       return ruinFaces(p);

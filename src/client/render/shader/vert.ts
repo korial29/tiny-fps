@@ -1,3 +1,4 @@
+import { BEND_GLSL } from '../../armor/bell/bend';
 import {
   CARD_BASE,
   CARD_STEP,
@@ -40,6 +41,7 @@ import { CHITIN_X } from '../../xeno/data/common';
 // (R[1].y vertebrae); their dual
 // quaternions blended as k() blends two joints'. That z is in its red, all CHITIN_X's,
 // put back here, and a fin's chord in its green and blue, stretched by R[0].x as the tail is; a red under 0 is the first ring's, which goes with Sq's first frame alone.
+// Sm 7 is the marine's shoulder bell, bent between the trunk and the arm (armor/bell/bend.ts).
 // Sm 6 is a placed piece in Sc[0], as dark as its own colour is under the Hunter's alloy (hunter/paint.ts).
 // The scalp's hair (Sm 1): a triangle with any hair on a corner takes the hair layer, whole from
 // the crown down (TOP), and Wa from -0.47 at a corner with no hair to -0.04 at one all hair: frag.ts
@@ -100,6 +102,8 @@ if(c.x<0.){i=0;l=0.;}l=clamp(l,0.,1.);int u=i*2,v=u+2;float s=dot(Sq[u],Sq[v])<0
 vec4 E=(1.-l)*Sq[u]+s*Sq[v],F=(1.-l)*Sq[u+1]+s*Sq[v+1];float L=length(E);E/=L;F/=L;
 vec3 q=p+vec3(0,c.y,c.w)*(R[0].x-1.),t=cross(E.xyz,q);P=q+2.*(E.w*t+cross(E.xyz,t)+E.w*F.xyz-F.w*E.xyz-cross(F.xyz,E.xyz));t=cross(E.xyz,n);N=n+2.*(E.w*t+cross(E.xyz,t));
 Rp=p;Wa=Ak;C=vec4(${CHITIN_X[0]},${CHITIN_X[1]},c.z,${CHITIN_X[2]});fz();gl_Position=m*vec4(P,1);return;}
+if(Sm==7){${BEND_GLSL}
+P=R[1].xyz+r(P*R[1].w);N=r(N);Rp=p*R[1].w;Wa=Ak;C=c;fz();gl_Position=m*vec4(P,1);return;}
 ${INST_VERT}P=R[1].xyz+r(p*R[1].w);Rp=p*R[1].w;Wa=Ak;N=r(n);C=c;
 #ifdef CROWD
 crowd();

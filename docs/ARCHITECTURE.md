@@ -762,8 +762,9 @@ A moulded plate is cut on pieces finer than the skin's at every level (its
 outline went in steps on the near skin), and a skin triangle wholly `REACH` past
 a plate's sides is never cut for it: at the middle of the back the angle is +180
 or -180 by a hair, and slivers stood off there. The marine's shoulders have a
-bell each (`pads.ts`, `BELL`: a round shell carried at the arm's joint), hers at
-four fifths of his. The astronaut is the one drawn with no plate colour
+bell each (`armor/bell/`, `BELL`: a round shell at the arm's joint, meshed in
+`pads.ts`), hers at four fifths of his, bent by the shader (`Sm` 7, `bend()` its
+mirror) from the trunk at its inner edge to the arm's swing at its rim (`HANG`). The astronaut is the one drawn with no plate colour
 (`armor()`'s `plate` absent, not the ninja): his plates are a shade under full
 white (`WHITE`, they burnt out in the moon's sun), with details of his own
 (`ASTRO_DETAILS`, a triangle's `ASTRO` bit): rank bars on the left of the chest,

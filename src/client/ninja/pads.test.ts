@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { SASH } from '../armor/regions/colours';
 import { FORGED, GLOSS, STRIDE } from '../mesh';
-import { AFT, BAND, BELL, CROWN, FORE, LAME_QUADS, LAMES, pads } from './pads';
+import { BELL } from '../armor/bell/data';
+import { BAND } from '../armor/bell/shape';
+import { AFT, CROWN, FORE, LAME_QUADS, LAMES, pads } from './pads';
 import { COLLAR_CLOTH } from './collar';
 import { JOINT as J, rest, solve } from '../rig';
 import { body, skin } from '../skin/pose';
@@ -184,7 +186,10 @@ describe("the marine's shoulder bells (the user, 2026-11-13, on a picture of a t
         }
       }
       // Over the joint, down the arm by BELL.len, out past the arm.
-      expect(Math.max(...mine.map(p => p[1]))).toBeCloseTo(BELL.top, 3);
+      // (its back swells over the shoulder blade: within 5 % of its length).
+      const top = Math.max(...mine.map(p => p[1]));
+      expect(top).toBeGreaterThanOrEqual(BELL.top - 1e-6);
+      expect(top).toBeLessThan(BELL.top + 0.05 * BELL.len);
       expect(Math.min(...mine.map(p => p[1]))).toBeCloseTo(BELL.top - BELL.len, 3);
       expect(Math.max(...mine.map(p => p[0] * side))).toBeGreaterThan(0.08);
       // No skin of the arm comes through its outer half.

@@ -200,7 +200,8 @@ the other part's thickness through reads outside: the measure catches a collisio
 The marine's shoulder bells are no part of the skin and have pairs of their own (`bells.ts`):
 `--clearance bell_r:sleeve_r,bell_l:sleeve_l` prints the least depth of the upper arm (its skin and
 the biceps' plate) under the bell's outer face, negative where it has come out through it, and the
-most the lower rim stands off the arm on its outer side (4 cm with the arm down).
+most the lower rim stands off the arm on its outer side (4 cm with the arm down) and the inner edge
+off the trunk (0 where it is sunk in it).
 
 What it checks (`src/client/pose/report/`): each joint's angle against a man's active range
 (`data.ts`, `HUMAN`; the xenomorph has its own table, `XENO`) as `angles.ts` reads it (trunk,

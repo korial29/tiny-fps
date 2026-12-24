@@ -275,6 +275,8 @@ export interface Clearance extends Pair {
   ok: boolean;
   /** How far a bell's rim stands off the arm at most, metres (bells.ts). */
   gap?: number;
+  /** And how far its inner edge stood off the body (metres). */
+  edge?: number;
 }
 
 /** The pairs `a:b,c:d` of a command line, each held to `min`; an unknown part throws. */
@@ -328,5 +330,5 @@ export const clearance = (
 export const clearanceLines = (cs: Clearance[]): string[] =>
   cs.map(
     c =>
-      `clearance ${`${c.a}:${c.b}`.padEnd(20)} ${c.least.toFixed(4).padStart(8)} m  frame ${String(c.frame).padStart(3)}   min ${c.min}  ${c.ok ? 'OK' : 'FAIL'}${c.gap === undefined ? '' : `  rim gap ${c.gap.toFixed(4)} m`}`,
+      `clearance ${`${c.a}:${c.b}`.padEnd(20)} ${c.least.toFixed(4).padStart(8)} m  frame ${String(c.frame).padStart(3)}   min ${c.min}  ${c.ok ? 'OK' : 'FAIL'}${c.gap === undefined ? '' : `  rim gap ${c.gap.toFixed(4)} m`}${c.edge === undefined ? '' : `  inner edge ${c.edge.toFixed(4)} m`}`,
   );

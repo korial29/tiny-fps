@@ -2,16 +2,20 @@
 // a bell is a shell of its own (ninja/pads.ts), no part of the skin, and what it covers is meant to
 // be inside it. So its pairs read the other way round: the least depth of the part under the bell's
 // outer face, negative where the part has come out through it; and how far the bell's lower rim
-// stands off the arm at most, the flap a bell that does not follow the arm leaves.
+// stands off the arm at most, the flap a bell that does not follow the arm leaves; and how far its
+// inner edge stands off the trunk, the loose corner a bell that only follows the arm leaves.
 import { nearest } from '../../../shared/maths/triangle';
 import { LIMB } from '../../../shared/types';
 import { armor, wornOf } from '../../armor/wear';
 import { CORNER, TRI } from '../../armor/types';
 import { BICEPS } from '../../armor/regions/arm';
 import { REGIONS } from '../../armor/regions/table';
-import { STRIDE } from '../../mesh';
+import { STRIDE, cross, dot } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { BELL, bell, bellN, padAt } from '../../ninja/pads';
+import { bend } from '../../armor/bell/bend';
+import { BELL } from '../../armor/bell/data';
+import { bellAt } from '../../armor/bell/pose';
+import { bell, bellN } from '../../armor/bell/shape';
 import { JOINT as J, turn } from '../../rig';
 import type { Skin } from '../../skin/lofts';
 import { SWING_L, SWING_R } from '../../skin/lofts';
@@ -62,10 +66,14 @@ const REST: [Vec3, Vec3][] = Array.from({ length: VERTS }, (_, i) => {
   return [p, [n[0] * out, n[1] * out, n[2] * out]];
 });
 
-/** A frame's reading: the least depth under the bell's outer face, and the rim's most gap to the arm (metres). */
+/**
+ * A frame's reading (metres): the least depth under the bell's outer face, the rim's most gap to the
+ * arm, and its inner edge's (its two ends, up to where they meet over the shoulder) to the body.
+ */
 export interface Reading {
   depth: number;
   gap: number;
+  edge: number;
 }
 
 /** Farther out of a bell's face than this, a point is the rest of the body beside it, not come through it (metres). */
@@ -117,12 +125,10 @@ export const bells = (side: number, build = 0, lod = 1) => {
     armor(drawn, 0, s, false);
     // The bell's grid, then a slot for each vertex measured.
     const P = new Float64Array((VERTS + 1) * 6);
-    const [o, q] = padAt(pose, side, true, build);
+    const { t: o, q, e } = bellAt(pose, side, build);
     REST.forEach(([p, n], i) => {
-      const [a, b] = [
-        turn(q, [p[0] * k * side, p[1] * k, p[2] * k]),
-        turn(q, [n[0] * side, n[1], n[2]]),
-      ];
+      const [x, y] = bend([p[0] * side, p[1], p[2]], [n[0] * side, n[1], n[2]], e);
+      const [a, b] = [turn(q, [x[0] * k, x[1] * k, x[2] * k]), turn(q, y)];
       P.set([a[0] + o[0], a[1] + o[1], a[2] + o[2], ...b], i * 6);
     });
     const spheres = spheresOf(P, GRID);
@@ -158,7 +164,28 @@ export const bells = (side: number, build = 0, lod = 1) => {
       }
       gap = Math.max(gap, least);
     }
-    return { depth, gap };
+    let edge = 0;
+    for (const c of [0, COLS]) {
+      for (let r = 0; r <= ROWS; r++) {
+        const p = at(c, r) * 6;
+        const [x, y, z] = [P[p], P[p + 1], P[p + 2]];
+        let least = Infinity;
+        for (let t = 0; t < drawn.length / STRIDE; t += 3) {
+          const a = t * STRIDE;
+          // Too far for a triangle of a body to come any nearer.
+          if (
+            Math.abs(drawn[a] - x) + Math.abs(drawn[a + 1] - y) + Math.abs(drawn[a + 2] - z) >
+            0.4
+          ) {
+            continue;
+          }
+          least = Math.min(least, toTri(P, p, a, a + STRIDE, a + 2 * STRIDE));
+        }
+        // In the body: seated.
+        edge = Math.max(edge, inside(P, p, s.t.length / 3) ? 0 : least);
+      }
+    }
+    return { depth, gap, edge };
   };
 };
 
@@ -176,24 +203,42 @@ const toTri = (P: ArrayLike<number>, p: number, a: number, b: number, c: number)
   );
 };
 
+/** Whether the point `p` is inside the skin, its first `n` triangles drawn: they turn all the way round it (their solid angles' sum). */
+const inside = (P: ArrayLike<number>, p: number, n: number) => {
+  let sum = 0;
+  const v = (i: number): Vec3 => [
+    drawn[i] - P[p],
+    drawn[i + 1] - P[p + 1],
+    drawn[i + 2] - P[p + 2],
+  ];
+  for (let t = 0; t < n; t++) {
+    const [a, b, c] = [v(t * 3 * STRIDE), v((t * 3 + 1) * STRIDE), v((t * 3 + 2) * STRIDE)];
+    const [la, lb, lc] = [Math.hypot(...a), Math.hypot(...b), Math.hypot(...c)];
+    const w = la * lb * lc + dot(a, b) * lc + dot(b, c) * la + dot(c, a) * lb;
+    sum += 2 * Math.atan2(dot(a, cross(b, c)), w);
+  }
+  return Math.abs(sum) > 2 * Math.PI;
+};
+
 /** The pairs `--clearance` takes here, and the shoulder each is on (1 the right). */
 export const BELL_PAIRS: Record<string, number> = { 'bell_r:sleeve_r': 1, 'bell_l:sleeve_l': -1 };
 
-/** The least depth of each of `pairs` (BELL_PAIRS) over the move `o`, as clearance() gives a skin pair's, and the rim's most gap. load() must have run. */
+/** The least depth of each of `pairs` (BELL_PAIRS) over the move `o`, as clearance() gives a skin pair's, and the rim's and the inner edge's most gaps. load() must have run. */
 export const bellClearance = (
   o: Options,
   pairs: Pair[],
   lod: number = CLEARANCE.lod,
-): (Clearance & { gap: number })[] => {
+): (Clearance & { gap: number; edge: number })[] => {
   const read = pairs.map(p => bells(BELL_PAIRS[`${p.a}:${p.b}`], o.build, lod));
-  const out = pairs.map(p => ({ ...p, least: Infinity, frame: -1, ok: true, gap: 0 }));
+  const out = pairs.map(p => ({ ...p, least: Infinity, frame: -1, ok: true, gap: 0, edge: 0 }));
   replay(o, ({ i, s }) =>
     read.forEach((f, k) => {
-      const { depth, gap } = f(s);
+      const { depth, gap, edge } = f(s);
       if (depth < out[k].least) {
         [out[k].least, out[k].frame] = [depth, i];
       }
       out[k].gap = Math.max(out[k].gap, gap);
+      out[k].edge = Math.max(out[k].edge, edge);
     }),
   );
   for (const c of out) {

@@ -19,7 +19,7 @@ export const placePieces = (
 ) => {
   let [gp, fu, au] = [0, 0, 0];
   for (let i = 0; i < pieces.length; i++) {
-    const { m, q, t, k, f, w, h, s, z, b, c } = pieces[i];
+    const { m, q, t, k, f, w, h, s, z, b, c, e } = pieces[i];
     const [g, r, a] = glowPieces[i] ?? NO_GLOW;
     if (!depth && (g !== gp || r !== fu || a !== au)) {
       [gp, fu, au] = [g, r, a];
@@ -64,6 +64,11 @@ export const placePieces = (
         uni('uniform3fv', 'Hc', h.rgb);
         uni('uniform4f', 'Hs', ...h.sw, h.t);
       }
+      if (e) {
+        // The marine's shoulder bell, bent between the trunk and the arm (mode 7).
+        uni('uniform1i', 'Sm', 7);
+        uni('uniform4fv', 'Sq', [...e.axis, e.angle, e.side, ...e.lag]);
+      }
       if (c && !depth) {
         // The painted run in mode 6, between what comes before it and after it.
         const [from, to] = c.run;
@@ -80,7 +85,7 @@ export const placePieces = (
       } else {
         gl.drawArrays(gl.TRIANGLES, m.first, m.count);
       }
-      if (h || b) {
+      if (h || b || e) {
         uni('uniform1i', 'Sm', 0);
       }
     }

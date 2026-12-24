@@ -4,6 +4,8 @@
 import { CARD_BASE, CARD_STEP, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
+import { bend } from '../armor/bell/bend';
+import type { Bend } from '../armor/bell/bend';
 import { Verts, room } from '../verts';
 import type { Out } from '../verts';
 
@@ -47,6 +49,8 @@ export interface Draw {
    * other vertebra's end; `k` how much longer than at rest the tail is, its fins' chords with it.
    */
   b?: { d: Float32Array; z: number; n: number; s: number; k: number };
+  /** The marine's shoulder bell, bent toward the arm by the shader (Sm 7, armor/bell/bend.ts) before it is turned. */
+  e?: Bend;
 }
 
 /**
@@ -152,18 +156,25 @@ export const swayOf = (v: ArrayLike<number>, i: number, t: number, sw: ArrayLike
   return SWAY;
 };
 
-export const expand = (out: Out, { m, q, t, k, h: hair }: Draw) => {
+export const expand = (out: Out, { m, q, t, k, h: hair, e }: Draw) => {
   const a = room(out, m.count * STRIDE);
   let w = out.length;
   const [qx, qy, qz, qw] = q;
   for (let i = m.first * STRIDE; i < (m.first + m.count) * STRIDE; i += STRIDE, w += STRIDE) {
     // Hair (mode 3) sways in the head's frame before the turn, as the shader does.
     const sway = hair ? swayOf(stored, i, hair.t, hair.sw) : NONE;
+    const at = e
+      ? bend(
+          [stored[i], stored[i + 1], stored[i + 2]],
+          [stored[i + 3], stored[i + 4], stored[i + 5]],
+          e,
+        ).flat()
+      : stored.subarray(i, i + 6);
     for (let h = 0; h < 6; h += 3) {
       const s = h ? 1 : k;
-      const x = stored[i + h] * s + (h ? 0 : sway[0]);
-      const y = stored[i + h + 1] * s + (h ? 0 : sway[1]);
-      const z = stored[i + h + 2] * s + (h ? 0 : sway[2]);
+      const x = at[h] * s + (h ? 0 : sway[0]);
+      const y = at[h + 1] * s + (h ? 0 : sway[1]);
+      const z = at[h + 2] * s + (h ? 0 : sway[2]);
       const tx = 2 * (qy * z - qz * y);
       const ty = 2 * (qz * x - qx * z);
       const tz = 2 * (qx * y - qy * x);

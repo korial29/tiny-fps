@@ -14,7 +14,8 @@
 // parts. A --targets file's "clearance": {"a:b": min} runs the same over --move (idle by default).
 //
 // The marine's shoulder bells have pairs of their own, bell_r:sleeve_r and bell_l:sleeve_l: how deep
-// the upper arm stays under the bell (negative: out through it), and the rim's gap to it.
+// the upper arm stays under the bell (negative: out through it), the rim's gap to it
+// and the inner edge's to the trunk.
 //
 // --role and --move take a comma list or `all`. Exits 1 when something is out of range.
 // --known prints known.ts afresh from the test's runs (matrix.ts), for when a fix or an accepted

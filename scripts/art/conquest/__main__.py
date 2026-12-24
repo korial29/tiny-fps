@@ -16,7 +16,7 @@ from scene import KEYS, coded
 from .actors import cels
 from .assault_hd import ACTORS as ASSAULT_ACTORS
 from .assault_hd import briefing_assault
-from .defence_hd import ACTORS as DEFENCE_ACTORS, briefing_defence
+from .defence_moves import ACTORS as DEFENCE_ACTORS, briefing_defence
 from .dictator import dictator
 from .frontier_hd import ACTORS as FRONTIER_ACTORS, briefing_frontier
 from .given import advisor_hyoko, advisor_krigare, advisor_terran, intro_hyoko, intro_krigare, intro_terran

@@ -65,11 +65,12 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
     { kind: 'flicker', x: 246, y: 92, w: 32, h: 30 },
   ],
   'briefing-frontier': [{ kind: 'pulse', x: 380, y: 32, w: 48, h: 48, round: true }],
+  // The flare, the two fires and the explosion's, on the user's picture (2026-12-24).
   'briefing-defence': [
-    { kind: 'flicker', x: 294, y: 2, w: 48, h: 48 },
-    { kind: 'flicker', x: 198, y: 88, w: 26, h: 20 },
-    { kind: 'flicker', x: 454, y: 92, w: 26, h: 20 },
-    { kind: 'flicker', x: 124, y: 104, w: 32, h: 30 },
+    { kind: 'pulse', x: 292, y: 0, w: 52, h: 52, round: true },
+    { kind: 'flicker', x: 207, y: 92, w: 15, h: 13 },
+    { kind: 'flicker', x: 466, y: 97, w: 14, h: 13 },
+    { kind: 'flicker', x: 127, y: 105, w: 23, h: 21 },
   ],
   // The burning banner on the hall, the torches and the fires on the barricade.
   'briefing-uprising': [
@@ -136,8 +137,10 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
     { who: 'point', run: { rate: 5.6, from: 2.7 }, fire: { slot: 26, shots: 3, gap: 2, seed: 6 } },
   ],
   'briefing-defence': [
-    // Their wave running at us, the near man a longer stride. Three only run: two far
-    // back, and the first, whose flash would light the head of our man in front of him.
+    // Their wave running at us, on the user's picture (2026-12-24). Three only run: two far
+    // back, and the first, whose flash would light the head of our man in front of him. The last is
+    // drawn first: he runs behind the fourth.
+    { who: 'last', run: { rate: 5.3, from: 2.2 } },
     { who: 'first', run: { rate: 5.1, from: 0 } },
     {
       who: 'second',
@@ -152,7 +155,6 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
     },
     { who: 'fifth', run: { rate: 5.4, from: 3.2 }, fire: { slot: 47, shots: 2, gap: 4, seed: 15 } },
     { who: 'sixth', run: { rate: 5.7, from: 1.9 } },
-    { who: 'last', run: { rate: 5.3, from: 2.2 } },
     // The two flags, theirs small and quick, ours big and slower.
     { who: 'colours', run: { rate: 6, from: 1.1 } },
     { who: 'banner', run: { rate: 4.8, from: 0 } },

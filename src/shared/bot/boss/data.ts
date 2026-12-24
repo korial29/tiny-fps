@@ -38,21 +38,29 @@ export const [NEMESIS, NEMESIS_SHARE, NEMESIS_TICKS] = [12, 0.4, 8 * 60];
 export const [SURROUND, CROWD_R, RETREAT, RETREAT_TICKS, RETREAT_GAP] = [3, 3.5, 4, 40, 120];
 
 /**
- * His katana in the duel. In reach (under REACH) a combo of COMBO cuts (blade.ts cutOf(): across
- * from the left, from the right, then down), a pause of COMBO_REST after. LUNGE_FROM to LUNGE_TO
- * off, the lunge (SPECIAL with FIRE and FORWARD: CUT.LUNGE, thrown forward at LUNGE_SPEED), one
- * each LUNGE_GAP. CLOSE_TO to CLOSE_FAR off, a dash at him, one each CLOSE_GAP. ARC_FROM to
- * ARC_TO off, now and then (ARC_SHARE a tick in that band), an arc of energy (SPECIAL alone), one
- * each ARC_GAP: his reach on the ranged.
+ * His katana in the duel (docs/BOSS.md): in reach (under REACH) light cuts across, from the left, from the
+ * right, CUT_GAP ticks at least between two (no two blows within 0.6 s); the room counts them, then
+ * tells his heavy blow (room/boss/saber.ts). ARC_FROM to ARC_TO off, now and then (ARC_SHARE a tick in
+ * that band), an arc of energy (SPECIAL alone), one each ARC_GAP: his reach on the ranged, up to
+ * ARC_UP metres over him (a gallery). No lunge, no dash at his mark any more (the user, 2026-12-24:
+ * to be his target was a sure death): only the charge is fast, and it is told.
  */
 export const REACH = 2.5;
 /** In reach he cuts with his look within CUT_CONE radians of his foe: the across cuts' arc is 1.4. */
 export const CUT_CONE = 0.9;
-export const COMBO = 3;
-export const COMBO_REST = 20;
-export const [LUNGE_FROM, LUNGE_TO, LUNGE_GAP] = [3, 5.5, 75];
-export const [CLOSE_TO, CLOSE_FAR, CLOSE_GAP] = [5.5, 12, 100];
-export const [ARC_FROM, ARC_TO, ARC_SHARE, ARC_GAP] = [5, 13, 0.04, 150];
+export const CUT_GAP = 38;
+export const [ARC_FROM, ARC_TO, ARC_SHARE, ARC_GAP, ARC_UP] = [5, 13, 0.04, 150, 4];
+
+/**
+ * Red against his told blows: a bot sees a bolt's mark on the floor its Persona's reaction after it
+ * shows, and leaves it for DODGE_WAY metres off, BOLT_CLEAR past the bolt's edge; it weighs each
+ * heavy blow and charge once, and steps out of its line DODGE_SHARE of the time and its Persona's
+ * `duck` more, when within DODGE_NEAR (a heavy) or DODGE_LANE metres of the charge's line.
+ */
+export const [DODGE_WAY, BOLT_CLEAR] = [2.6, 0.5];
+export const [DODGE_SHARE, DODGE_NEAR, DODGE_LANE] = [0.3, 4.5, 1.8];
+/** Red's blades wait that far from the storm's middle, on red's side, till he sinks. */
+export const STORM_WAIT = 8;
 
 /**
  * His rockets in the bunker: he leads his target by the whole of its flight (BUNKER_LEAD of it, a

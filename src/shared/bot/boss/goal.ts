@@ -1,18 +1,21 @@
 // The Dictator's fight's goals (mode 'boss', bot/boss/): over escort's (vip/goal.ts), by its phase.
 // Phase 1, his guards hold their lane's posts up the rostrums and galleries and behind the cover,
 // then push south at red, while red's bots hunt them (he, on his throne, is no target: room/boss.ts
-// aloof()). Phase 2, he duels the red he picks (duelFoe()), steps back when surrounded, and red's
-// bots spread round him, blades behind him, guns at 6 to 15 m. Phase 3, he holds his bunker and
+// aloof()). With the saber he walks at his mark (Throne.foe), steps back when surrounded, and red's
+// bots spread round him, blades behind him, guns at 6 to 15 m; in the storm its blades wait for him
+// to sink. They step out of his told blows and his lightning, and execute him. At the last, he holds his bunker and
 // leads his rockets at the reds bunched or in sight; red's guns flank it (a door, the roof by the
 // hatch, the slit's angles last) and take cover when hit, its blades go in by the doors.
-import { ATTACKERS, DICTATOR, OFF_SEAT, PHASE } from '../../boss/data';
+import { ACT, ATTACKERS, DICTATOR, OFF_SEAT, PHASE } from '../../boss/data';
 import type { Seat } from '../../boss/data';
 import type { Vec3 } from '../../nav';
+import { glory } from '../../tackle';
+import { KEY } from '../../types';
 import { launcher } from '../arsenal';
 import type { Arm } from '../arsenal';
 import { leaderOf } from '../follow';
-import { FORWARD } from '../constants';
-import { at, flat, toward, turn } from '../geometry';
+import { ASIDE, FORWARD, SPRINT } from '../constants';
+import { at, flat, keysFor, toward, turn } from '../geometry';
 import type { Intent, Seen, Sight } from '../types';
 import { BotLand } from '../assault/goal';
 import {
@@ -20,17 +23,15 @@ import {
   closeIn,
   clusterPull,
   coverOf,
-  duelFoe,
   duelKeys,
-  duelPull,
   flanksOf,
-  nemesisOn,
   postOf,
   retreatOf,
   ringSpot,
   standoff,
   stormOf,
   strikeIn,
+  waitSpot,
 } from '.';
 import type { BossSight } from '.';
 import {
@@ -42,12 +43,14 @@ import {
   HOLD_MIN,
   POST_AT,
   CUT_CONE,
+  DODGE_SHARE,
   REACH,
   RETREAT_GAP,
   RETREAT_TICKS,
   STANDOFF,
   VOLLEY,
 } from './data';
+import { boltDodge, lineDodge } from './dodge';
 
 const seat = ([x, y, z]: Seat): Vec3 => [x, y, z];
 
@@ -69,6 +72,9 @@ export class BotBoss extends BotLand {
   private coverTill = 0;
 
   private hpWas = -1;
+
+  /** Red: whether it steps out of the blow he tells now, weighed once as he winds it up (-1: not yet). */
+  private wary = -1;
 
   /** Red at its bunker spot: ticks it has seen nobody to fight there. */
   private blind = 0;
@@ -110,9 +116,18 @@ export class BotBoss extends BotLand {
       return this.cull(s, b);
     }
     const reds = this.reds(s);
-    if (b.phase === PHASE.SABER) {
+    if (b.act === ACT.BROKEN && b.take) {
+      this.why = 'execute';
+      return at(him.state);
+    }
+    if (b.phase !== PHASE.BUNKER) {
       this.why = 'duel';
-      return ringSpot(me, reds, him, home.base);
+      // Round the floor under him: in the storm he hangs over it, out of the blades' reach till he sinks.
+      const under = { ...him, state: { ...him.state, y: b.lair.arena[1] } };
+      const high = him.state.y - b.lair.arena[1] > 1.2;
+      return high && closeIn(p)
+        ? waitSpot(me, reds, seat(b.lair.arena), home.base)
+        : ringSpot(me, reds, b.phase === PHASE.STORM ? under : him, home.base);
     }
     // The bunker: its blades go in by the doors, its guns flank him.
     if (closeIn(p)) {
@@ -140,11 +155,59 @@ export class BotBoss extends BotLand {
   }
 
   /**
+   * Red's reflexes, before any goal: out of his lightning, out of the line of a blow he tells, his
+   * execution when he is stunned before it, and the climber's drop down his hatch.
+   */
+  protected reflex(s: Sight): Intent | undefined {
+    const b = s.boss;
+    if (!b || s.me.team !== ATTACKERS || b.phase === PHASE.THRONE) {
+      return undefined;
+    }
+    const p = s.me.state;
+    if (p.lock || p.stun) {
+      return undefined;
+    }
+    const him = s.others.find(o => o.id === b.boss && !o.state.down)?.state;
+    const way =
+      boltDodge(p, b.strikes, this.persona.react, yaw => !!this.open(s.world, p, yaw, ASIDE)) ??
+      (him && this.wards(s, b, him));
+    if (way !== undefined && p.ground) {
+      const keys = keysFor(this.aim, way);
+      return { keys: keys | (keys === FORWARD ? SPRINT : 0), yaw: this.aim, pitch: this.pitch };
+    }
+    if (him && b.take && glory({ ...p, yaw: toward(p.x, p.z, him.x, him.z) }, [him])) {
+      this.look = this.aim = toward(p.x, p.z, him.x, him.z);
+      // A press of E, then up: the room wants a fresh one.
+      return { keys: p.held & KEY.USE ? 0 : KEY.USE, yaw: this.aim, pitch: 0 };
+    }
+    return this.hatch(s);
+  }
+
+  /** The way out of the blow he tells, when it saw it coming (weighed once a wind-up). */
+  private wards(s: Sight, b: BossSight, him: Seen['state']): number | undefined {
+    const told = b.act === ACT.WINDUP || b.act === ACT.CHARGE;
+    if (!told || b.next === ACT.REST) {
+      this.wary = -1;
+      return undefined;
+    }
+    if (this.wary < 0) {
+      this.wary = this.rnd() < DODGE_SHARE + this.persona.duck ? 1 : 0;
+    }
+    const p = s.me.state;
+    const way = this.wary ? lineDodge(p, him, b.aim, b.next === ACT.CHARGE) : undefined;
+    return way === undefined || this.open(s.world, p, way, ASIDE)
+      ? way
+      : this.open(s.world, p, way + Math.PI, ASIDE)
+        ? way + Math.PI
+        : undefined;
+  }
+
+  /**
    * A climber storming the bunker, on its roof within HATCH_IN of the hatch over his seat, walks
    * straight into it: its mesh has no way down there, and leads it round by a door, whose lintel
    * it hangs from.
    */
-  protected hatch(s: Sight): Intent | undefined {
+  private hatch(s: Sight): Intent | undefined {
     const b = s.boss;
     const p = s.me.state;
     if (!b || b.phase !== PHASE.BUNKER || this.why !== 'storm' || !this.climbs || !p.ground) {
@@ -177,7 +240,7 @@ export class BotBoss extends BotLand {
     return why === 'storm' || super.urgent(why);
   }
 
-  /** In the duel he counts the red he picks nearer, in the bunker the bunched; red counts him nearest. */
+  /** In the duel he fights his mark alone (Throne.foe), in the bunker the bunched first; red counts him nearest. */
   protected favour(s: Sight, o: Seen, _d: number, range: number): number {
     const b = s.boss;
     if (!b || b.phase === PHASE.THRONE) {
@@ -185,7 +248,9 @@ export class BotBoss extends BotLand {
     }
     if (s.me.id === b.boss) {
       return b.phase === PHASE.SABER
-        ? -duelPull(s.me, o, nemesisOn(b.seed, this.ticks))
+        ? o.id === b.foe
+          ? 0
+          : Infinity
         : -clusterPull(o, this.reds(s));
     }
     return s.me.team === ATTACKERS && o.id === b.boss ? -range : 0;
@@ -214,7 +279,7 @@ export class BotBoss extends BotLand {
       : super.leadOf(s);
   }
 
-  /** His katana in the duel: combos, lunges, dashes and arcs (duelKeys()). */
+  /** His katana in the duel: light cuts and arcs (duelKeys()). */
   protected duel(s: Sight, foe: Seen, d: number, ready: boolean): number | undefined {
     if (s.boss?.boss !== s.me.id || s.boss.phase !== PHASE.SABER) {
       return undefined;
@@ -253,9 +318,10 @@ export class BotBoss extends BotLand {
       this.why = 'retreat';
       return this.away;
     }
-    const foe = duelFoe(s.me, reds, nemesisOn(b.seed, this.ticks));
+    // His mark is the room's choice (room/boss/saber.ts): none, he stands and looks round.
+    const foe = reds.find(o => o.id === b.foe && !o.state.down);
     this.why = 'duel';
-    return foe ? at(foe.state) : seat(b.lair.arena);
+    return at((foe ?? s.me).state);
   }
 
   /** The red nearest `me`, up. */

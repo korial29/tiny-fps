@@ -262,10 +262,10 @@ export class Bot extends BotBoss {
     if (vip) {
       return vip;
     }
-    // The xeno on the Dictator's bunker drops down its hatch at him (bot/boss/).
-    const drop = this.hatch(s);
-    if (drop) {
-      return drop;
+    // Against the Dictator: out of his told blows, his execution, the hatch (bot/boss/).
+    const reflex = this.reflex(s);
+    if (reflex) {
+      return reflex;
     }
     const lead = leaderOf(s)?.state;
     this.held = !!lead && holds(p, lead, this.held);

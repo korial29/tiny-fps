@@ -1,4 +1,6 @@
-"""The raid briefing (survival against xenos) at 960 x 360, rendered in light like the intros (the
+"""Replaced by the user's own picture (raid_given.py, raid_moves.py, 2026-12-24); kept until they approve it.
+
+The raid briefing (survival against xenos) at 960 x 360, rendered in light like the intros (the
 user, 2026-12-20: every picture like intro-krigare and intro-terran, not the 480 drawing enlarged;
 field_hd.py). raid.py's composition, coordinates doubled: night on the edge of our land. A rift has
 torn the plain open, burning violet and orange like the one at Seraphfall, and the xenos pour out

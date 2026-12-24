@@ -317,12 +317,20 @@ describe('the xenos of the raid', () => {
 
   it('leave no tracer hanging in the quiet picture', async () => {
     const { still, actors, w } = await load(ROLE.MARINE, undefined, NAME);
-    // Where the still picture shows its two tracers, between the hills and the wall.
+    // Where the still picture shows its four tracers: in the sky, over the hills and the plain.
+    const TRACERS = [
+      [643, 139, 690, 146],
+      [574, 156, 634, 169],
+      [494, 193, 545, 210],
+      [616, 186, 684, 223],
+    ];
     const bright = (d: Uint8ClampedArray) => {
       let n = 0;
-      for (let y = 190; y < 230; y++) {
-        for (let x = 605; x < 670; x++) {
-          n += d[(y * w + x) * 4] > 230 ? 1 : 0;
+      for (const [x0, y0, x1, y1] of TRACERS) {
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            n += d[(y * w + x) * 4] > 230 ? 1 : 0;
+          }
         }
       }
       return n;

@@ -1,8 +1,9 @@
+import { FULL_FORCE, FULL_FORCES } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import { Room } from '../room';
 import { join } from '../../../test/bot';
-import { DEFAULT_FORCE, WIN_HOLD } from './data';
+import { WIN_HOLD } from './data';
 import { createTactics } from './tactics';
 
 /** The match's clock, seconds: short, so that the AI-only match ends within the test's time. */
@@ -20,7 +21,7 @@ const roomOn = (map: string, timeLimit = CLOCK) => {
     scoreLimit: WIN_HOLD,
     timeLimit,
   });
-  const t = createTactics(room, map, 3, { foeForce: DEFAULT_FORCE });
+  const t = createTactics(room, map, 3, FULL_FORCES);
   const tick = room.tick.bind(room);
   room.tick = () => {
     tick();
@@ -39,8 +40,8 @@ describe('two AI seats', () => {
       room.fill();
       t.setupSeats([{ kind: 'ai' }, { kind: 'ai' }]);
       expect(t.seats().map(s => s.kind)).toEqual(['ai', 'ai']);
-      expect(t.squads().filter(s => s.team === 0)).toHaveLength(DEFAULT_FORCE.length);
-      expect(t.squads().filter(s => s.team === 1)).toHaveLength(DEFAULT_FORCE.length);
+      expect(t.squads().filter(s => s.team === 0)).toHaveLength(FULL_FORCE.length);
+      expect(t.squads().filter(s => s.team === 1)).toHaveLength(FULL_FORCE.length);
       let k = 0;
       for (; k < (CLOCK + 5) * TICK_HZ && !t.result(); k++) {
         room.tick();

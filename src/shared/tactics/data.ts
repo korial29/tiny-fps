@@ -8,26 +8,28 @@ import { PAD_AT, PLANT_AT, RELAY_AT } from './buildings/data';
 type Vec3 = [number, number, number];
 
 /**
- * The requisition (Claude's design, 2026-12-20, after Ground Control): before the first drop each
- * side picks 1 to MAX_SQUADS squads of the types below on a budget of BUDGET points. `role` is the
- * class (ROLE in shared/kit.ts: marine 0, ninja 1, hunter 4), `size` the fighters a squad has,
- * `cost` its price in points, `about` the line the requisition screen shows. What is not spent goes
- * to the bank at the drop; a wiped squad is bought back for REBUY_SHARE of its type's price.
+ * What a side buys with (the user, 2026-12-24, as in Dune 2000: no troops picked before the match):
+ * a budget of BUDGET points, of which it starts with a squad of FIRST and, where there are motor
+ * pools, a jeep (vehicles/shop.ts startOf()); the rest is its bank, for up to MAX_SQUADS squads of
+ * the types below at once. `role` is the class (ROLE in shared/kit.ts: marine 0, ninja 1, hunter 4),
+ * `size` the fighters a squad has, `cost` its price in points, `about` a line on it.
  */
-export const [BUDGET, MAX_SQUADS, MAX_SIZE, REBUY_SHARE] = [300, 4, 4, 0.5];
+export const [BUDGET, MAX_SQUADS, MAX_SIZE] = [300, 4, 4];
+/** The name of the kind every side starts with a squad of, its own of that name. */
+export const FIRST = 'Scouts';
 
-/** Everyone: room for the biggest force a side may requisition, MAX_SQUADS squads of MAX_SIZE. */
+/** Everyone: room for the biggest army a side may field, MAX_SQUADS squads of MAX_SIZE. */
 export const ALL = 2 * MAX_SQUADS * MAX_SIZE;
 
 /**
- * Seconds a server's requisition waits for its commanders (multiplayer lot 6, 2026-12-21, chosen by
- * the lot's agent): from the first seat taken, a human seat not ready by then deploys
- * DEFAULT_FORCE, so that a page left open never holds the other side for good.
+ * Seconds a server's match waits for its commanders to say they are ready (multiplayer lot 6,
+ * 2026-12-21, chosen by the lot's agent): from the first seat taken, it then starts without the word
+ * of a human seat, so that a page left open never holds the other side for good.
  */
 export const READY_WAIT = 60;
 
 /**
- * A kind of squad a side may requisition. `rank` and `weapons` are its loadout (2026-12-20, so that
+ * A kind of squad a side may buy. `rank` and `weapons` are its loadout (2026-12-20, so that
  * one class may field several kinds, e.g. three marine squads): the rank whose kit its fighters drop
  * with (DROP_RANK when unset) and, of that rank's weapons (rank/data.ts UNLOCKS), the ones they
  * carry (all when unset).
@@ -56,25 +58,6 @@ export const SQUAD_TYPES: Kinds = [
   { name: 'Scouts', role: 1, size: 3, cost: 60, about: 'Three ninjas: fast, bows and bombs.' },
   { name: 'Heavy', role: 4, size: 4, cost: 110, about: 'Four hunters: harpoons and discs, tough.' },
 ];
-/** Today's force (Assault, Scouts, Heavy: 250 points), the screen's first pick: Deploy keeps the old match. */
-export const DEFAULT_FORCE: readonly number[] = [0, 1, 2];
-/**
- * The forces the enemy commander picks from, by index into SQUAD_TYPES, each within BUDGET
- * (force.test.ts): today's, 2 Assault and a Heavy (270), 2 Assault and 2 Scouts (280), a Heavy and
- * 2 Scouts (230).
- */
-export const ENEMY_FORCES: readonly (readonly number[])[] = [
-  [0, 1, 2],
-  [0, 0, 2],
-  [0, 1, 1, 0],
-  [2, 1, 1],
-];
-/** The forces it picks from when its budget pays for none of those (a low level's, FOE_BUDGET). */
-export const SMALL_FORCES: readonly (readonly number[])[] = [
-  [0, 1, 1],
-  [0, 0],
-  [2, 1],
-];
 /**
  * The enemy's share of its budget by the level played (Rules.botSkill, 0 to 7; the user, 2026-12-21:
  * the mode was hard to win, and played its bots at 4 whatever the level): 30 % less at 0
@@ -93,14 +76,17 @@ export const CAPTURE = 8;
 export const WIN_HOLD = 240;
 /**
  * Reinforcements (lot 2, 2026-12-20, after Ground Control): each side's points come in at
- * INCOME_BASE a second and INCOME_POINT more for each control point it holds. A squad with
- * TOP_UP_AT fighters up or fewer is topped up for TOP_UP; one wiped out is bought back whole for
- * REBUY_SHARE of its type's cost (force.ts rebuyOf()); they land DROP_DELAY seconds later at its side's landing zone, LANDING metres from its
- * base toward the middle. The generator (B) cuts the price by GENERATOR_CUT.
+ * INCOME_BASE a second and INCOME_POINT more for each control point it holds. They buy new squads
+ * alone, at their kind's price (recruit.ts): a squad's fallen do not come back (the user,
+ * 2026-12-24, as in Dune 2000; until then a squad was topped up for 20 and a wiped one bought back
+ * at half price). A squad lands DROP_DELAY seconds after the click at its side's landing zone,
+ * LANDING metres from its base toward the middle. The generator (B) cuts the price by GENERATOR_CUT.
  */
-export const [INCOME_BASE, INCOME_POINT] = [1, 1];
-// TOP_UP_AT 3 (the main session, 2026-12-20; 2 at first): a squad one short may be topped up.
-export const [TOP_UP_AT, TOP_UP, DROP_DELAY] = [3, 20, 15];
+// 2 and 2 (the user, 2026-12-24, for matches of 6 to 10 min; 1 and 1 until then): squads come at full
+// price alone, and at 1 and 1 matches fell from 610 s to 202 s, all wipes. Two AI on Highline: 525 s in
+// the median over 13 matches, all won on the points.
+export const [INCOME_BASE, INCOME_POINT] = [2, 2];
+export const DROP_DELAY = 15;
 export const [GENERATOR_CUT, LANDING] = [0.25, 6];
 /**
  * A new squad's DROP_DELAY in two (training.ts, the user, 2026-12-23): the dropship's flight in
@@ -115,14 +101,6 @@ export const TRAIN_TIME = DROP_DELAY - FLIGHT_TIME;
  * for at.
  */
 export const [ZONE_R, ZONE_LEVEL, ZONE_ROOF, ZONE_FAR, ZONE_STEP] = [6, 0.05, 2.5, 60, 1];
-/**
- * The enemy commander spends its bank as soon as it covers a buy (lot 4, 2026-12-20: buying at
- * most every COMMAND_EVERY seconds, it banked up to ~588 points): a wiped squad first, then the
- * weakest. A top-up keeps RESERVE (the dearest rebuy, Heavy's) in the bank while another squad is down to NEAR_WIPE
- * fighters or fewer, close to wiping, so that its buy-back is not starved.
- */
-export const NEAR_WIPE = 1;
-export const RESERVE = Math.max(...SQUAD_TYPES.map(t => Math.round(t.cost * REBUY_SHARE)));
 /**
  * The fog over the enemy's markers (lot 2): an enemy shows within FOG_R metres of a fighter of
  * ours, or in his line of sight up to SIGHT_R. Seconds between two looks.

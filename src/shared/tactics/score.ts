@@ -12,8 +12,8 @@ export const createScore = (o: {
   room: Room;
   points: () => Point[];
   bank: number[];
-  /** What keeps a side with nobody up in the match: its drops, its loadings and its vehicles (points.ts wipedOf()). */
-  coming: () => readonly { team: number }[];
+  /** Whether `team`, nobody of its up, stays in the match (points.ts wipedOf()). */
+  stays: (team: number) => boolean;
 }) => {
   const { room, bank } = o;
   const held = [0, 0];
@@ -54,7 +54,7 @@ export const createScore = (o: {
       const up = foot().filter(p => !p.state.down);
       upNow = [0, 1].map(t => up.filter(p => p.info.team === t).length);
       winner = winnerOf(held);
-      const out = winner < 0 ? wipedOf(upNow, o.coming()) : [];
+      const out = winner < 0 ? wipedOf(upNow, o.stays) : [];
       wiped = out.length > 0;
       if (out.length === 1) {
         winner = 1 - out[0];

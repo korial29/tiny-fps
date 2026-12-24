@@ -1,5 +1,6 @@
 // The tactics on an open map (gen/open/, the user, 2026-12-22): the match, the page and the room
 // share one definition, and a squad sent anywhere walks there without a jump or a fall.
+import { FULL } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { join } from '../../../test/bot';
 import { TICK_HZ } from '../constants/core';
@@ -19,7 +20,7 @@ const LEAPS = EV.JUMP | EV.DOUBLE | EV.WALLRUN_START | EV.GRAB | EV.CLIMB | EV.V
 
 /** Red's squads sent to `goal` with no foe on the ground: who got there, who left the ground, who fell. */
 const trip = (open: number, goal: (m: ReturnType<typeof createMatch>) => readonly number[]) => {
-  const m = createMatch({ map: 'highline', seed: 5, open }, every);
+  const m = createMatch({ ...FULL, map: 'highline', seed: 5, open }, every);
   join(m.room, 'hero');
   m.seat();
   m.start();
@@ -91,7 +92,7 @@ describe('the tactics on an open map', () => {
   });
 
   it.each([1, 4, 6, 8, 12])('sets both sides’ dropships down before their flags, seed %i', open => {
-    const m = createMatch({ map: 'highline', seed: 5, open }, every);
+    const m = createMatch({ ...FULL, map: 'highline', seed: 5, open }, every);
     for (const team of [0, 1] as const) {
       const [x, , z] = m.def.teams[team].base;
       const spot = dropLanding(m.room.world, landingOf(m.room.world, team), team).at;

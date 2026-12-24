@@ -77,16 +77,6 @@ const [rtsShips] = Object.values(
     ) => void;
   }>('../rts/dropship/draw.ts', { eager: true }),
 );
-/** The tactics demo's requisition screen over the picture (cfg.req), where the tree has it. */
-const [rtsReq] = Object.values(
-  import.meta.glob<{
-    createRequisition: (o: { deploy: () => void }) => { show: (force: number[]) => void };
-  }>('../rts/requisition.ts', { eager: true }),
-);
-export const reqShown = cfg.rts && cfg.req && rtsReq;
-if (reqShown) {
-  rtsReq.createRequisition({ deploy: () => {} }).show(cfg.req!);
-}
 export const rtsDraw =
   cfg.rts && rtsMesh
     ? (v: Out) => {

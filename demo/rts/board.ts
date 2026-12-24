@@ -13,10 +13,10 @@ const SIDE = ['Red', 'Blue'];
  * Each point's building and the bonus it lends its holder (reinforce.ts ROLES), A to C: the two
  * flanks the same (the user's identical flanks, 2026-12-21, data.ts RADAR_R).
  */
-const FLANK = `reinforcements land here; radar shows enemies within ${RADAR_R} m`;
+const FLANK = `new squads land here with Shift+click; radar shows enemies within ${RADAR_R} m`;
 const BONUS_TAGS = [
   ['drop', `radio relay: ${FLANK}`],
-  ['-25%', 'generator: reinforcements 25 % cheaper'],
+  ['-25%', 'generator: new squads 25 % cheaper'],
   ['drop', `landing pad: ${FLANK}`],
 ];
 const WHY = {
@@ -97,7 +97,7 @@ export const endScreen = (
   const left = Math.max(0, Math.ceil(END_SCREEN - (performance.now() - since) / 1000));
   el.innerHTML =
     `<h1 style="color:${r.winner < 0 ? NEUTRAL : COLOURS[r.winner]}">${verdict}</h1>` +
-    `<p>${why} Match ${m}:${sec}. Reinforcements: red ${r.bought[0]}, blue ${r.bought[1]}.</p>` +
+    `<p>${why} Match ${m}:${sec}. Squads bought: red ${r.bought[0]}, blue ${r.bought[1]}.</p>` +
     `<table><tr><th>Squad</th><th>Survivors</th><th>Kills</th></tr>${rows.join('')}</table>` +
     `<p class="next">${next} ${left}</p>`;
 };

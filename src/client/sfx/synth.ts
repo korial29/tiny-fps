@@ -43,7 +43,12 @@ export const synth = (
   const rand = mulberry(seed);
   for (let i = 0; i < out.length; i++) {
     const t = i / rate;
-    phase += (hz * 2 ** (slide * t) * (t > jt ? jm : 1) * (1 + vib * Math.sin(t * 44))) / rate;
+    // A voice with no slide or no vibrato skips its power or sine, 1 to the bit without it.
+    phase +=
+      ((slide ? hz * 2 ** (slide * t) : hz) *
+        (t > jt ? jm : 1) *
+        (vib ? 1 + vib * Math.sin(t * 44) : 1)) /
+      rate;
     if (phase >= 1) {
       phase %= 1;
       noise = rand();

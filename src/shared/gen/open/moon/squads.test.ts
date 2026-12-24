@@ -1,5 +1,6 @@
 // The tactics' squads on the open Tranquility (the user, 2026-12-22): sent anywhere, over its rilles'
 // bridges and its raised pads, half gravity, they walk there without a jump or a fall in a crater.
+import { FULL } from '../../../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { every, goals, trip } from '../../../../../test/trip';
 import { dropLanding } from '../../../tactics/dropship/land';
@@ -8,7 +9,7 @@ import { landingOf } from '../../../tactics/reinforce';
 
 describe('the tactics on the open Tranquility', () => {
   it.each([1, 2, 4, 7, 9, 14])('sets both dropships down before their flags, seed %i', open => {
-    const m = createMatch({ map: 'tranquility', seed: 5, open }, every);
+    const m = createMatch({ ...FULL, map: 'tranquility', seed: 5, open }, every);
     expect(m.def.open).toBeDefined();
     for (const team of [0, 1] as const) {
       const [x, , z] = m.def.teams[team].base;

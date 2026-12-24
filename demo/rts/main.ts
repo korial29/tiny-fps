@@ -6,8 +6,8 @@
 //
 // ?map=highline|landfall|tranquility|seraphfall (Highline has its own points, the others get
 // points between the bases) ?look=pixel|classic and ?art= as the game reads them (options/pixel.ts);
-// P switches in play. ?seed= draws the enemy commander's requisition (random by default),
-// ?force=0,1,2 skips the requisition screen (the squad types' indexes), ?view=hero starts in the
+// P switches in play. ?seed= sets the match's draws (random by default),
+// ?force=0,1,2 starts us with these squads (the squad types' indexes; for the pictures), ?view=hero starts in the
 // hero's eyes.
 // ?open=<seed> plays the open map of that seed (gen/open/, the user, 2026-12-22).
 // Controls in the tactics view: the arrows or the window's edges pan, Q/E turn, the wheel zooms,

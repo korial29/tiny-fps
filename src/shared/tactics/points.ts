@@ -161,13 +161,13 @@ export const winnerOf = (held: readonly number[]): number =>
   [0, 1].find(team => held[team] >= WIN_HOLD) ?? -1;
 
 /**
- * The teams wiped out: nobody up (`up`, by team) and no drop under way (`drops`). Such a side loses
- * at once, whatever its bank (the user, 2026-12-21: no waiting for the enemy's count to run);
- * from lot 2 (2026-12-20) until then a wipe ended nothing, the side could buy its squads back.
- * A vehicle on the field or on its way counts as a drop (`drops`; 2026-12-22): its side fights on.
+ * The teams wiped out: nobody up (`up`, by team) and nothing that keeps them in (`stays`: a drop or a
+ * vehicle, and since the user's 2026-12-24 a squad loading, held or not, or the points and the slot
+ * for one now). Such a side loses at once (the user, 2026-12-21: no waiting for the enemy's count to
+ * run). From 2026-12-21 to 24 its bank did not save it; a side now starts with one squad.
  */
-export const wipedOf = (up: readonly number[], drops: readonly { team: number }[]): number[] =>
-  [0, 1].filter(team => up[team] === 0 && !drops.some(d => d.team === team));
+export const wipedOf = (up: readonly number[], stays: (team: number) => boolean): number[] =>
+  [0, 1].filter(team => up[team] === 0 && !stays(team));
 
 /**
  * Where an order at `hit` lands (the host's layer and a remote commander's page): a control point

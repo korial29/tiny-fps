@@ -111,6 +111,12 @@ export const monkeyText = run => {
     `monkey ${run.map}  ${run.game ?? 'ctf'}  seed ${run.seed}  ${run.window ? `window ${run.window[0]}-${run.window[1]} s` : `${(run.secs / 60).toFixed(1)} min`}  ${run.pixel ? `pixel art ${run.art}` : 'classic'}  ${run.uncapped ? 'uncapped' : 'vsync'}  ${run.plays} play(s)`,
     `frames ${s.frames}  frame median ${f1(s.median)} ms  p99 ${f1(s.p99)}  long (>${LONG_MS} ms) ${s.long}  over ${BUDGET_MS} ms ${s.over}  CPU median ${f1(s.cpu)} p99 ${f1(s.cpu99)}  GPU median ${f1(s.gpu)}`,
   ];
+  // The tactics' switches of view (demo/perf-rts.ts), each with the longest frame of the second after it.
+  if (run.tabs?.length) {
+    head.push(
+      `Tab, longest frame: ${run.tabs.map(b => `t ${f1(b.t)} ${b.hero ? 'hero' : 'back'} ${f1(b.ms)} ms`).join(', ')}`,
+    );
+  }
   const rows = run.worst.map((d, n) =>
     [
       `#${n + 1} ${f1(d.ms)} ms (x${f1(d.ms / d.median)}, ${d.long} long, ${d.kind})`,

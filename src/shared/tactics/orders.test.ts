@@ -1,3 +1,4 @@
+import { FULL } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { join } from '../../../test/bot';
 import { decodeTactics, encodeTactics } from '../protocol/tactics';
@@ -11,13 +12,13 @@ import { frameOf } from './view';
 const every: Every = () => () => {};
 
 const deployed = () => {
-  const m = createMatch({ seed: 3, side: 0 }, every);
+  const m = createMatch({ ...FULL, seed: 3, side: 0 }, every);
   const c = join(m.room, 'hero');
   m.seat();
   m.start();
   m.tactics.setup(m.human()!.info.id);
   const send = (msg: object) => m.room.receive(c, JSON.stringify(msg));
-  send({ t: 'ready', force: [0, 1, 2] });
+  send({ t: 'ready' });
   m.room.tick();
   const sq = m.tactics.squads().find(s => s.team === 0 && s.n === 0)!;
   return { room: m.room, t: m.tactics, send, sq };

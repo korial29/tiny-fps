@@ -4,9 +4,9 @@
 // tactics.ts's, handed in. No DOM.
 import type { Room } from '../room';
 import type { PlayerState } from '../types';
-import { command, reinforcing } from './commander';
-import { reserveOf } from './force';
+import { buying, command } from './commander';
 import type { Shop } from './force';
+import type { Loading } from './loading';
 import type { Point } from './points';
 import { centreOf } from './squads';
 import type { Squad } from './squads';
@@ -21,26 +21,29 @@ export const createAi = (o: {
   bank: readonly number[];
   /** Each AI squad's point, so that the commander's orders do not start a march afresh. */
   goingTo: Map<Squad, number | undefined>;
-  missing: (sq: Squad) => number[];
-  priceOf: (sq: Squad) => number;
-  buy: (sq: Squad, pad?: boolean) => boolean;
+  /** The squads being loaded (training.ts). */
+  training: Loading;
 }) => {
-  const { room, alive, bank, goingTo, missing, priceOf, buy } = o;
+  const { room, alive, goingTo } = o;
+  /** Whether each side has had two squads on the field at once this match, by team. */
+  const joined = [false, false];
 
   /** The commander of `team`'s look at the field: each of its squads toward its point. */
   const commandEnemy = (team: number) => {
     const points = o.points();
     const mine = o.squads().filter(s => s.team === team);
+    const centres = mine.map(s => centreOf(s, alive));
+    // The squad it starts with waits at the base for the first one bought (2026-12-24): sent out alone,
+    // it met the other side's army by itself.
+    joined[team] ||= centres.filter(c => c).length > 1;
+    if (!joined[team]) {
+      return;
+    }
     const runners = room
       .players()
       .filter(p => !isCrew(p.info.id))
       .map(p => ({ team: p.info.team, ...p.state }));
-    const to = command(
-      team,
-      points,
-      runners,
-      mine.map(s => centreOf(s, alive)),
-    );
+    const to = command(team, points, runners, centres);
     mine.forEach((sq, k) => {
       const i = to[k];
       if (i !== undefined && goingTo.get(sq) !== i) {
@@ -50,25 +53,36 @@ export const createAi = (o: {
     });
   };
 
-  const pick = (mine: readonly Squad[], team: number) =>
-    reinforcing(
-      mine.map(sq => ({ up: sq.ids.length - missing(sq).length, cost: priceOf(sq) })),
-      bank[team],
-      reserveOf(o.shops()[team].kinds),
-    );
-
   /**
-   * The commander of `team`'s buys, every tick (lot 4, 2026-12-20): a wiped squad, then its
-   * weakest, reinforced as soon as it can pay (commander.ts reinforcing()), on a flank (A or C)
-   * when it holds one, the one nearer the squad's goal (reinforce.ts landsAt()); as many as the
-   * bank covers.
+   * The commander of `team`'s buys, every tick (the user, 2026-12-24): squads while it has a slot
+   * and the points, at the same prices and loading as a person's (commander.ts buying()), landed on
+   * a flank it holds, if any (reinforce.ts landsAt()).
    */
   const spendEnemy = (team: number) => {
-    const mine = o.squads().filter(s => s.team === team);
-    for (let k = pick(mine, team); k !== undefined && buy(mine[k], true); k = pick(mine, team)) {
-      // Bought: the next one, if the bank still covers it.
+    const { training } = o;
+    const jobs = training.list(team);
+    // A loading a person held before he left his seat to it goes on.
+    for (const j of jobs.filter(j => j.paused)) {
+      training.click(team, j.kind);
+    }
+    const { kinds } = o.shops()[team];
+    const loading = jobs.map(j => j.kind);
+    const has = [...o.squads().flatMap(s => (s.team === team ? [s.type] : [])), ...loading];
+    const kind = buying(
+      kinds.map((_, k) => has.filter(t => t === k).length),
+      // One loading a kind: a second click would hold it.
+      kinds.map((_, k) => (loading.includes(k) ? Infinity : training.price(team, k))),
+      o.bank[team],
+    );
+    if (kind !== undefined) {
+      training.click(team, kind, true);
     }
   };
 
-  return { commandEnemy, spendEnemy };
+  return {
+    commandEnemy,
+    spendEnemy,
+    /** A new match. */
+    fresh: () => joined.fill(false),
+  };
 };

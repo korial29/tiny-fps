@@ -7,7 +7,6 @@ import { createControl } from './control';
 import { GROUP_GAP, groupSpots } from '../group';
 import type { View } from '../marks';
 import { POINT_R } from '../../../src/shared/tactics/data';
-import { PAD } from '../../../src/shared/tactics/hook';
 import type { TacticsText } from '../../../src/shared/protocol/tactics';
 import type { Side } from '../link/types';
 import type { World } from '../../../src/shared/world';
@@ -67,7 +66,7 @@ describe('the tactics controls over the wire', () => {
     }
   });
 
-  it('send the selected squad’s orders and buys as messages', () => {
+  it('send the selected squad’s orders and new squads as messages, R nothing', () => {
     vi.stubGlobal('requestAnimationFrame', () => 0);
     const sent: TacticsText[] = [];
     const sq = { team: 0, n: 1, ids: [], role: 0, aggressive: true };
@@ -80,8 +79,6 @@ describe('the tactics controls over the wire', () => {
       tactics: {
         squads: () => [{ team: 0, n: 0, ids: [], role: 0 }, sq],
         team: () => 0,
-        priceOf: () => 50,
-        bank: () => [40, 0],
         order,
         vehicles: () => [],
       } as unknown as Side,
@@ -100,10 +97,41 @@ describe('the tactics controls over the wire', () => {
     expect(sent).toEqual([
       { t: 'order', squads: [1], kind: 'hold' },
       { t: 'order', squads: [1], kind: 'stance', arg: 0 },
-      { t: 'order', squads: [1], kind: 'buy', arg: PAD },
       { t: 'recruit', kind: 2, pad: false },
     ]);
     expect(order).not.toHaveBeenCalled();
+    local.abort();
+  });
+});
+
+describe('the selection', () => {
+  it('picks a squad by its number, and lets go of one lost, not of its number’s next', () => {
+    vi.stubGlobal('requestAnimationFrame', () => 0);
+    const sq = (n: number) => ({ team: 0, n, ids: [], role: 0, aggressive: true });
+    let squads = [sq(0), sq(2)];
+    const sent: TacticsText[] = [];
+    const local = new AbortController();
+    const control = createControl({
+      cam: {} as Rts,
+      box: {} as Box,
+      world: {} as World,
+      tactics: { squads: () => squads, team: () => 0, vehicles: () => [] } as unknown as Side,
+      view: () => ({}) as View,
+      toggle: () => {},
+      send: m => sent.push(m),
+      signal: local.signal,
+    });
+    const key = (code: string) => window.dispatchEvent(new KeyboardEvent('keydown', { code }));
+    key('Digit3');
+    expect(control.selected()).toEqual([squads[1]]);
+    key('Digit0');
+    squads = [squads[0], sq(2)];
+    expect(control.selected()).toEqual([squads[0]]);
+    key('KeyH');
+    expect(sent).toEqual([{ t: 'order', squads: [0], kind: 'hold' }]);
+    // None has the number: nothing is selected.
+    key('Digit2');
+    expect(control.selected()).toEqual([]);
     local.abort();
   });
 });

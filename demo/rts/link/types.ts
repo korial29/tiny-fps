@@ -29,11 +29,12 @@ export interface Side {
   hero(): number | undefined;
   /** Our squads, and the enemy's as far as our page knows them. */
   squads(): readonly Squad[];
+  /** The type of the squad of each fighter up our page may tell: ours, and the enemies in sight. */
+  types(): ReadonlyMap<number, number>;
   alive(id: number): PlayerState | undefined;
   sees(team: number, id: number): boolean;
   /** Each side's reinforcement points (NaN: not known to our page). */
   bank(): readonly number[];
-  priceOf(sq: Squad): number;
   landing(hit: Vec3): Vec3;
   drops(): readonly DropView[];
   /** Our squads being loaded. */
@@ -69,7 +70,7 @@ export interface TacticsLink {
   world: World;
   buildings: boolean;
   site: Site | undefined;
-  /** Our requisition's budget and kinds. */
+  /** Our budget and kinds. */
   shop: Shop;
   side: Side;
   /** The game's socket: its inputs to the room and the room's frames back. */
@@ -84,13 +85,15 @@ export interface TacticsLink {
   look(all: readonly PlayerState[], me: PlayerState | undefined): void;
   /** Connects to the room, before the game mounts. */
   open(): void;
-  /** Whether our seat is known: the room has us, the requisition may show. */
+  /** Whether our seat is known: the room has us. */
   seated(): boolean;
   /** Takes our seat in the match (the host's setup), once the game draws. */
   seat(): void;
-  /** Whether the room is held at its requisition. */
+  /** Whether the room is held till its commanders are ready. */
   held(): boolean;
-  /** Seconds left of the requisition's wait, when the room tells it. */
+  /** Whether our commander is asked for his word before the match starts (a server's room). */
+  asks: boolean;
+  /** Seconds left of the wait for the commanders, when the room tells it. */
   wait(): number | undefined;
   /** Why the room refused us (both seats taken), else undefined. */
   full(): string | undefined;

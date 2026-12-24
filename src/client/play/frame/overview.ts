@@ -34,6 +34,12 @@ export const overview: {
    * player: a remote commander's page reads the fighters' places from them (demo/rts/link/, lot 7).
    */
   runners?: (all: readonly PlayerState[], me: PlayerState | undefined) => void;
+  /**
+   * Whether the view leaves the map's racks and pick-ups out of the frame (the tactics view, where
+   * nobody takes them; the user, 2026-12-24). They stay loaded: only their draws are skipped.
+   * Absent or false: drawn.
+   */
+  bare?: () => boolean;
   /** Called while a view is on, after the camera, with the runners the frame draws and the own player (the page's markers). */
   seen?: (others: readonly PlayerState[], me: PlayerState | undefined) => void;
   /**

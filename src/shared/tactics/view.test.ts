@@ -1,3 +1,4 @@
+import { FULL_FORCES } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import { MSG_TACTICS } from '../protocol/constants';
@@ -6,7 +7,7 @@ import { decodeTactics } from '../protocol/tactics';
 import { Room } from '../room';
 import { join } from '../../../test/bot';
 import type { Peer } from '../../../test/room';
-import { DEFAULT_FORCE, FRAME_EVERY, WIN_HOLD } from './data';
+import { FRAME_EVERY, WIN_HOLD } from './data';
 import { createTactics } from './tactics';
 import { tacticsView } from './view';
 
@@ -23,7 +24,7 @@ const twoHumans = () => {
     scoreLimit: WIN_HOLD,
     timeLimit: 1800,
   });
-  const t = createTactics(room, 'highline', 3, { foeForce: DEFAULT_FORCE });
+  const t = createTactics(room, 'highline', 3, FULL_FORCES);
   const tick = room.tick.bind(room);
   room.tick = () => {
     tick();

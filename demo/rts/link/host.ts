@@ -4,6 +4,7 @@
 // MSG_TACTICS frame stops here (the layer itself is our side), kept for the checks.
 import { createMatch } from '../../../src/shared/tactics/match';
 import type { TacticsOptions } from '../../../src/shared/tactics/match';
+import { typesOf } from '../../../src/shared/tactics/squads';
 import { vehiclesOf } from '../../../src/shared/tactics/view';
 import type { Conn, SocketLike } from '../../../src/shared/types';
 import { MSG_TACTICS } from '../../../src/shared/protocol/constants';
@@ -34,6 +35,7 @@ export const hostLink = (opts: TacticsOptions = {}): TacticsLink => {
   /** The layer, with each side's fighters in its squads (the score bar's). */
   const side: Side = {
     ...tactics,
+    types: () => typesOf(tactics.squads()),
     vehicles: () => vehiclesOf(tactics, tactics.team()),
     loading: () => tactics.vehicleLoading(tactics.team()),
     strength: () =>
@@ -66,11 +68,12 @@ export const hostLink = (opts: TacticsOptions = {}): TacticsLink => {
     },
     seated: () => !!m.human(),
     seat() {
-      // The squads of today's force stand held under the screen; Deploy starts the match.
+      // Held till our page says it is ready, at once.
       m.seat();
       tactics.setup(m.human()!.info.id);
     },
     held: () => m.held(),
+    asks: false,
     wait: () => undefined,
     full: () => undefined,
     onEnd: cb => m.on('end', cb),

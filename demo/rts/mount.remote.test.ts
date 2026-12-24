@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The tactics page on a server's room (multiplayer lot 7, 2026-12-21): mountTactics() through
 // socketLink() over a stand-in socket, the game a stand-in too. The roster seats us, the
-// requisition shows, our ready goes over the socket, the page waits for the other commander with
+// page asks for our ready, sent over the socket by Enter; the page waits for the other commander with
 // the room's countdown, and our team's MSG_TACTICS frames fill the boards; a room whose seats are
 // taken sends us back to the lobby.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,7 @@ import { encodeTactics } from '../../src/shared/protocol/tactics';
 import type { TacticsFrame } from '../../src/shared/protocol/tactics';
 import type { ServerText } from '../../src/shared/protocol/text';
 import type { PlayerInfo, SocketLike } from '../../src/shared/types';
+import type { Match } from '../../src/shared/tactics/match';
 import { SEATS_TAKEN } from '../../src/shared/tactics/seating';
 
 const games = vi.hoisted(() => ({
@@ -85,6 +86,8 @@ const frame: TacticsFrame = {
   ],
   squads: [
     {
+      n: 0,
+      wave: 0,
       order: 'move',
       aggressive: true,
       formation: 0,
@@ -93,11 +96,21 @@ const frame: TacticsFrame = {
       ids: [16, 17, 18, 19],
       at: [5, 0, 5],
     },
-    { order: 'stop', aggressive: false, formation: 1, high: true, type: 1, ids: [20, 21, 22] },
+    {
+      n: 1,
+      wave: 0,
+      order: 'stop',
+      aggressive: false,
+      formation: 1,
+      high: true,
+      type: 1,
+      ids: [20, 21, 22],
+    },
   ],
   drops: [],
   bank: 77,
   seen: [3],
+  seenTypes: [1],
   held: [0, 42.5],
   bought: [0, 1],
   up: [12, 7],
@@ -123,12 +136,15 @@ describe('the tactics page on a server’s room', () => {
     expect(JSON.parse(s.sent[0])).toEqual({ t: 'join', name: 'Ann', world: 7 });
     s.say(rosterOf({ seat: 1, held: true, wait: 60 }));
     await match.ready;
-    const req = host.querySelector<HTMLElement>('#rts-req')!;
-    expect(req.hidden).toBe(false);
-    host.querySelector<HTMLButtonElement>('[data-go]')!.click();
-    expect(req.hidden).toBe(true);
-    expect(s.sent.map(m => JSON.parse(m))).toContainEqual({ t: 'ready', force: expect.any(Array) });
     const note = host.querySelector<HTMLElement>('#rts-note')!;
+    expect(note.textContent).toMatch(/READY\?.*Enter.* · (60|59) s/);
+    const readies = () => s.sent.filter(m => JSON.parse(m).t === 'ready').map(m => JSON.parse(m));
+    expect(readies()).toEqual([]);
+    const enter = () =>
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));
+    enter();
+    enter();
+    expect(readies()).toEqual([{ t: 'ready' }]);
     await vi.waitFor(() => expect(note.hidden).toBe(false));
     expect(note.textContent).toMatch(/WAITING.*other commander · (60|59) s/);
     // The other commander is ready: the room no longer waits.
@@ -173,7 +189,6 @@ describe('the tactics page on a server’s room', () => {
       const note = host.querySelector<HTMLElement>('#rts-note')!;
       expect(note.hidden).toBe(false);
       expect(note.textContent).toContain(SEATS_TAKEN);
-      expect(host.querySelector<HTMLElement>('#rts-req')!.hidden).toBe(true);
       await vi.advanceTimersByTimeAsync(4000);
       expect(quit).toHaveBeenCalledTimes(1);
       match.destroy();
@@ -206,4 +221,30 @@ describe('the tactics page on a server’s room', () => {
       vi.useRealTimers();
     }
   });
+});
+
+describe('the tactics page in its own tab', () => {
+  it('starts at once, and keeps the panel with nobody of ours up', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const match = mountTactics(host, { map: 'highline', seed: 3, side: 0 });
+    await match.ready;
+    const { layer, room } = match.debug as {
+      layer: Match['tactics'];
+      room: Match['room'];
+    };
+    expect(room.held).toBe(false);
+    expect(host.querySelector<HTMLElement>('#rts-note')!.textContent).not.toContain('READY');
+    const side = host.querySelector<HTMLElement>('#rts-side')!;
+    expect(side.hidden).toBe(false);
+    for (const p of room.players().filter(q => layer.alive(q.info.id) && !q.info.team)) {
+      Object.assign(p.state, { hp: 0, down: 600 });
+    }
+    await vi.waitFor(() => expect(layer.heroStatus()).toBe('none'), { timeout: 8000 });
+    expect([layer.sides()[0], layer.result()]).toEqual([0, undefined]);
+    await new Promise(r => setTimeout(r, 300));
+    expect(side.hidden).toBe(false);
+    expect(host.querySelector<HTMLElement>('#rts-score')!.hidden).toBe(false);
+    match.destroy();
+  }, 15_000);
 });

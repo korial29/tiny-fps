@@ -36,7 +36,7 @@ export type Ack = ({ kind: 'move'; at: Vec3 } | { kind: 'attack'; id: number }) 
 
 export type OrderTactics = Pick<
   Side,
-  'squads' | 'team' | 'alive' | 'bank' | 'priceOf' | 'landing' | 'points' | 'vehicles' | 'drops'
+  'squads' | 'team' | 'alive' | 'landing' | 'points' | 'vehicles' | 'drops'
 >;
 
 export const createCommander = (o: {
@@ -50,13 +50,23 @@ export const createCommander = (o: {
 }) => {
   const { cam, box, tactics } = o;
   /** The squads under orders, in the panel's order, and the vehicles' slots. */
-  let selected: readonly Squad[] = [];
+  let picked: readonly Squad[] = [];
   const slots = new Set<number>();
   /** The plane's patrol asked for, its spot clicked next. */
   let patrolling = false;
   let ack: Ack | undefined;
 
   const mine = () => tactics.squads().filter(s => s.team === tactics.team());
+  /** The selected squads: one lost goes out of the selection for good, whoever takes its number. */
+  const selected = (): readonly Squad[] => {
+    if (picked.length) {
+      const all = mine();
+      if (!picked.every(s => all.includes(s))) {
+        picked = picked.filter(s => all.includes(s));
+      }
+    }
+    return picked;
+  };
   /** Our vehicle in `slot` when it is on the field: only such a one takes orders. */
   const up = (slot: number) =>
     tactics.vehicles().find(v => v.team === tactics.team() && v.slot === slot && v.state === 'up');
@@ -72,32 +82,25 @@ export const createCommander = (o: {
         return v ?? [];
       });
   const planes = () => rides().filter(v => v.kind === PLANE);
-  const any = () => selected.length > 0 || rides().length > 0;
+  const any = () => selected().length > 0 || rides().length > 0;
 
   /**
    * A click on a new squad of `kind` (training.ts): the room loads it, holds its loading or goes on
    * with it, and refuses what our side cannot buy.
    */
   const recruit = (kind: number, pad = false) => o.send({ t: 'recruit', kind, pad });
-  /**
-   * Our seat's order to its squad `sq`, sent to the room (tactics/hook.ts orderText()): whether it
-   * goes. A buy goes when our bank pays for it (drops.ts buy()), read before it is sent.
-   */
-  const give = (sq: Squad, order: SeatOrder) => {
-    const paid = order.kind !== 'buy' || tactics.priceOf(sq) <= tactics.bank()[sq.team];
-    o.send(orderText(sq.n, order));
-    return paid;
-  };
+  /** Our seat's order to its squad `sq`, sent to the room (tactics/hook.ts orderText()). */
+  const give = (sq: Squad, order: SeatOrder) => o.send(orderText(sq.n, order));
   const drive = (v: TacticsVehicle, order: VehicleOrder) => o.send(vehicleText(v.slot, order));
 
   /** The first selected squad says a line of `kind`, for them all. */
   const acknowledge = (kind: OrderKind) => {
-    if (selected.length) {
-      o.say?.(selected[0].n, selected[0].role, kind);
+    if (selected().length) {
+      o.say?.(selected()[0].n, selected()[0].role, kind);
     }
   };
   const select = (squads: readonly Squad[], cars: readonly number[] = []) => {
-    selected = squads.filter(s => s.team === tactics.team()).sort((a, b) => a.n - b.n);
+    picked = squads.filter(s => s.team === tactics.team()).sort((a, b) => a.n - b.n);
     slots.clear();
     cars.filter(slot => up(slot)).forEach(slot => slots.add(slot));
     patrolling = false;
@@ -107,7 +110,7 @@ export const createCommander = (o: {
   /** Selects `sq` alone or, with `add`, with the others (one already in goes out); none clears. */
   const pick = (sq: Squad | undefined, add = false) => {
     if (add && sq) {
-      select(selected.includes(sq) ? selected.filter(s => s !== sq) : [...selected, sq], [
+      select(selected().includes(sq) ? selected().filter(s => s !== sq) : [...selected(), sq], [
         ...slots,
       ]);
     } else if (!add) {
@@ -122,7 +125,7 @@ export const createCommander = (o: {
     if (!add) {
       select([], [slot]);
     } else {
-      select(selected, slots.has(slot) ? [...slots].filter(s => s !== slot) : [...slots, slot]);
+      select(selected(), slots.has(slot) ? [...slots].filter(s => s !== slot) : [...slots, slot]);
     }
   };
   /** The camera over (x, z), kept in its box. */
@@ -160,7 +163,7 @@ export const createCommander = (o: {
    * their formations laid over one another otherwise. Those on a march keep it.
    */
   const sideBySide = () => {
-    const middle = selected.length > 1 ? middleOf(selected) : undefined;
+    const middle = selected().length > 1 ? middleOf(selected()) : undefined;
     const stands = (sq: Squad) => {
       const c = sq.command;
       const at = centreOf(sq, tactics.alive);
@@ -169,16 +172,18 @@ export const createCommander = (o: {
         (c.kind === 'move' && !!at && Math.hypot(at[0] - c.at[0], at[2] - c.at[2]) < STANDS)
       );
     };
-    const lead = selected.flatMap(s => s.ids).flatMap(id => tactics.alive(id) ?? [])[0];
-    if (middle && lead && selected.every(stands)) {
+    const lead = selected()
+      .flatMap(s => s.ids)
+      .flatMap(id => tactics.alive(id) ?? [])[0];
+    if (middle && lead && selected().every(stands)) {
       place(middle, lead.yaw);
     }
   };
   /** Each selected squad to its spot round `at` (group.ts), on its floor, all facing `yaw`. */
   const place = (at: Vec3, yaw: number) => {
-    const spots = groupSpots(at, yaw, selected.length, tactics.points());
+    const spots = groupSpots(at, yaw, selected().length, tactics.points());
     // On the spot's own floor: a place past a roof's edge comes back toward it.
-    selected.forEach((sq, k) =>
+    selected().forEach((sq, k) =>
       give(sq, { kind: 'move', at: floorNear(o.world, at, spots[k]), facing: yaw }),
     );
   };
@@ -190,7 +195,7 @@ export const createCommander = (o: {
       return;
     }
     patrolling = false;
-    for (const sq of selected) {
+    for (const sq of selected()) {
       give(sq, order);
     }
     if (order.kind === 'hold' || order.kind === 'stop' || order.kind === 'retreat') {
@@ -211,10 +216,10 @@ export const createCommander = (o: {
    */
   const march = (hit: Vec3, facing?: number) => {
     const at = tactics.landing(hit);
-    if (selected.length === 1) {
-      give(selected[0], { kind: 'move', at, ...(facing === undefined ? {} : { facing }) });
-    } else if (selected.length) {
-      const from = middleOf(selected) ?? at;
+    if (selected().length === 1) {
+      give(selected()[0], { kind: 'move', at, ...(facing === undefined ? {} : { facing }) });
+    } else if (selected().length) {
+      const from = middleOf(selected()) ?? at;
       place(at, facing ?? Math.atan2(-(at[0] - from[0]), -(at[2] - from[2])));
     }
     const cars = rides().filter(v => v.kind !== PLANE);
@@ -231,7 +236,7 @@ export const createCommander = (o: {
   /** The selection at enemy `foe`, a fighter or a vehicle's driver. */
   const attack = (foe: number) => {
     patrolling = false;
-    for (const sq of selected) {
+    for (const sq of selected()) {
       give(sq, { kind: 'attack', foe });
     }
     rides().forEach(v => drive(v, { kind: 'attack', foe }));
@@ -240,7 +245,7 @@ export const createCommander = (o: {
   };
   /**
    * A click on the page's own (hits.ts) with `button`: a squad loaded (the right button:
-   * given up), a jeep bought, a squad reinforced (`shift`: on a flank), a squad selected, the camera
+   * given up; `shift`: landed on a flank), a jeep bought, a squad selected, the camera
    * over it, or a vehicle (`shift`: with the others), an order of the command bar; on the radar, the camera goes there or, with the right button, the
    * selection.
    */
@@ -262,14 +267,8 @@ export const createCommander = (o: {
       recruit(hit.n, shift);
     } else if (hit.kind === 'garage') {
       o.send({ t: 'garage', kind: hit.n });
-    } else if (hit.kind === 'buy') {
-      const sq = mine()[hit.n];
-      if (sq) {
-        select([sq]);
-        give(sq, { kind: 'buy', pad: shift });
-      }
     } else if (hit.kind === 'squad') {
-      const sq = mine()[hit.n];
+      const sq = mine().find(s => s.n === hit.n);
       pick(sq, shift);
       if (sq && !shift) {
         focus(sq);
@@ -287,7 +286,7 @@ export const createCommander = (o: {
   return {
     mine,
     any,
-    selected: () => selected,
+    selected,
     rides,
     planes,
     patrolling: () => patrolling && planes().length > 0,

@@ -9,6 +9,7 @@ import { SOUND } from '../../sfx/sounds';
 import { STEP } from '../constants';
 import { ctfOf } from '../ctf';
 import type { Frame, Match } from '../state';
+import { overview } from './overview';
 
 /** Milliseconds between two sounds of the station's klaxon while a strike counts down, in it. */
 const KLAXON = 1500;
@@ -95,7 +96,7 @@ export const ride = (s: Match, fr: Frame, now: number) => {
   const landing = predictor.landing(now);
   // The landing's clock, which tells the bodies riding a barge before they are posed (gait/deck.ts).
   setLanding(landing, s.match?.assault?.lanes);
-  const ctf = s.match && ctfOf(world, s.match, who, lists, s.rackSet, landing);
+  const ctf = s.match && ctfOf(world, s.match, who, lists, s.rackSet, landing, overview.bare?.());
   // What the live steps did, once: the camera and the sounds read it, the inputs sent do not.
   const hit = predictor.events();
   s.thud = hit.ev & EV.LAND && bruise(hit.fall) ? now : s.thud;

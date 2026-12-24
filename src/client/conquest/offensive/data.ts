@@ -19,7 +19,7 @@ export const OFFENSIVE_REGIONS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The player's requisition budget (the user, 2026-12-20): BASE, RANK more for each rank of his
+ * The player's budget (the user, 2026-12-20): BASE, RANK more for each rank of his
  * profile, HELD more for each territory he holds, MAX at most.
  */
 export const PLAYER_BUDGET = { base: 240, rank: 15, held: 10, max: 400 } as const;
@@ -73,7 +73,7 @@ export const LOADOUTS: Readonly<Record<number, readonly (readonly string[])[]>> 
   ],
 };
 
-/** A class's fighters in the requisition's lines. */
+/** A class's fighters in its kinds' lines. */
 export const FIGHTERS: Readonly<Record<number, string>> = {
   [ROLE.MARINE]: 'marines',
   [ROLE.NINJA]: 'ninjas',

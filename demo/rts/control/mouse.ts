@@ -22,7 +22,6 @@ export const listenMouse = (o: {
   on: () => boolean;
   toggle: () => void;
   lock?: { request: () => void; element: () => Element | null };
-  owns?: (target: EventTarget | null) => boolean;
   signal?: AbortSignal;
 }) => {
   const { cam, box, orders, signal, on } = o;
@@ -88,9 +87,6 @@ export const listenMouse = (o: {
     window.addEventListener(
       type,
       e => {
-        if (o.owns?.(e.target)) {
-          return;
-        }
         const m = e as MouseEvent;
         if (type === 'mousedown' || type === 'mouseup') {
           buttons = m.buttons;

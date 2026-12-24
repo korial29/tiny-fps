@@ -2,6 +2,7 @@
 // squad's bot sees to play him, as the room's bots see (src/shared/bot). No DOM.
 import type { Seen, Sight } from '../bot/index';
 import type { Room } from '../room';
+import { kitted } from '../room/supply';
 
 type Player = ReturnType<Room['players']>[number];
 
@@ -23,7 +24,7 @@ export const heroSight = (room: Room, me: Player, everyone: Iterable<Player>): S
     world: room.world,
     balls: room.balls,
     clouds: room.clouds,
-    kit: room.kit(me),
+    kit: kitted(room, me),
     squad: room.squads[me.info.team],
     ...(order ? { order } : {}),
   };

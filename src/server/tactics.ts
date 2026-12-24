@@ -34,7 +34,7 @@ export interface TacticsRoom {
   stop(): void;
 }
 
-/** The match of `rules` started, held at its requisition; `wait` the seconds it waits for its commanders. */
+/** The match of `rules` started, held till its commanders are ready; `wait` the seconds it waits for its commanders. */
 export const tacticsRoom = (rules: NonNullable<Rules['tactics']>, wait?: number): TacticsRoom => {
   const open = drawSeed(rules.map, rules.open);
   const match = createMatch({ map: rules.map, seed: rules.seed, open });

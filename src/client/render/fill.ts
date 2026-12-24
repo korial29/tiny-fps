@@ -1,4 +1,3 @@
-import { fury, plate } from '../boons';
 import { setLanding } from '../gait/deck';
 import { GLORY_HP } from '../../shared/constants/health';
 import type { PlayerState, Rover } from '../../shared/types';
@@ -15,7 +14,7 @@ import type { CtfScene } from '../flag/flag';
 import type { Vec3 } from '../mesh';
 import { hookIn } from '../ninja/wind';
 import type { Prints } from './prints';
-import { battery, cell, kit, racks, vest } from './props';
+import { pickups } from './pickups';
 import { JOINT, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Pieces } from './store';
@@ -156,24 +155,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       if (ctf?.extract) {
         zoneRing(v, ctf.extract, ESCORTS, teamRgb, now, EXTRACT_R);
       }
-      racks(
-        v,
-        ctf?.racks,
-        ctf?.blades,
-        now,
-        ctf?.rails,
-        ctf?.rifles,
-        pieces,
-        ctf?.rackSet,
-        ctf?.flaks,
-        ctf?.rockets,
-      );
-      ctf?.packs?.forEach(at => kit(v, at, now));
-      ctf?.ammo?.forEach(at => cell(v, at, now, ctf.rackSet));
-      ctf?.cells?.forEach(at => battery(v, at, now, ctf.rackSet));
-      ctf?.vests?.forEach(at => vest(v, at, now, pieces));
-      ctf?.furies?.forEach(at => fury(v, at, now));
-      ctf?.plates?.forEach(at => plate(v, at, now, pieces));
+      pickups(v, ctf, now, pieces);
       more?.(v, pieces);
       // The rovers, then the ships: of each kind the first half of the map's are red's, the others
       // blue's. The wheels turn by the way the rover went along its nose since the last frame.

@@ -4,6 +4,7 @@
 // (FALL_SAFE); the way to B is the capture the flag's routes, whose leaps a squad's fighters miss
 // at times, jostled in a group (measured 2026-12-20 with no foe on the map: 0 hurt on the trips to
 // A and C, 1 or 2 of 11 to B).
+import { FULL } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import { bruise } from '../physics/state';
@@ -18,7 +19,7 @@ const [TRIP, THERE] = [45, 6];
 
 /** The hero's side's squads sent to point `goal` with no foe up: per fighter, fall hp lost, and who got there. */
 const trip = (mapSeed: number | undefined, goal: number) => {
-  const m = createMatch({ map: 'seraphfall', seed: 5, mapSeed }, every);
+  const m = createMatch({ ...FULL, map: 'seraphfall', seed: 5, mapSeed }, every);
   join(m.room, 'hero');
   m.seat();
   m.start();

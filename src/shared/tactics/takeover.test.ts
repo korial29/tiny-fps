@@ -1,14 +1,15 @@
+import { FULL_FORCES } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import { Room } from '../room';
 import { join } from '../../../test/bot';
-import { DEATH_VIEW } from './data';
+import { DEATH_VIEW, TRAIN_TIME } from './data';
 import { createTactics } from './tactics';
 
 const setUp = () => {
-  const room = new Room({ map: 'highline', bots: 24, maxPlayers: 24, botSkill: 4 });
+  const room = new Room({ map: 'highline', bots: 32, maxPlayers: 32, botSkill: 4 });
   join(room, 'hero');
-  const t = createTactics(room, 'highline', 3);
+  const t = createTactics(room, 'highline', 3, FULL_FORCES);
   const tick = room.tick.bind(room);
   room.tick = () => {
     tick();
@@ -63,13 +64,10 @@ describe('the hero’s takeover', () => {
   it('leaves him without a body while none of his army is up, until a drop lands', () => {
     const { room, t, id, fell, ticks } = setUp();
     const mine = t.squads().filter(s => s.team === t.team());
-    // A reinforcement bought before the last of them falls keeps the match on.
-    const other = mine.find(s => !s.ids.includes(id))!;
-    for (const k of other.ids) {
-      fell(k);
-    }
+    // A squad bought before the last of them falls keeps the match on.
     t.bank()[t.team()] = 1000;
-    expect(t.buy(other)).toBe(true);
+    expect(t.recruit(t.team(), 0)).toBe(true);
+    ticks(TRAIN_TIME);
     for (const k of mine.flatMap(s => s.ids)) {
       fell(k);
     }
@@ -83,5 +81,19 @@ describe('the hero’s takeover', () => {
       t.squads().find(s => s.ids.includes(id))!.role,
     );
     expect(t.heroDowns()).toBe(1);
+  });
+
+  it('takes the nearest fighter of another squad once his own is lost', () => {
+    const { room, t, id, fell, ticks } = setUp();
+    const own = t.squads().find(s => s.ids.includes(id))!;
+    own.ids.forEach(fell);
+    room.tick();
+    expect(t.squads()).not.toContain(own);
+    ticks(DEATH_VIEW + 0.2);
+    expect(t.heroStatus()).toBe('up');
+    const now = t.squads().find(s => s.ids.includes(id))!;
+    expect(now.team).toBe(t.team());
+    expect(t.benched(id)).toBe(false);
+    expect(t.lost().map(l => l.squad)).toEqual([own]);
   });
 });

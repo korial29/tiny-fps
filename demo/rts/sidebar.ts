@@ -11,6 +11,8 @@ import { DROP_DELAY, MAX_SQUADS } from '../../src/shared/tactics/data';
 import type { Training } from '../../src/shared/tactics/loading';
 import type { Squad } from '../../src/shared/tactics/squads';
 import { barHtml } from './commands';
+import { badge } from './insignia';
+import type { Art } from './portraits';
 import { face, stripHtml } from './strip';
 import { tip } from './tip';
 import type { CarArt } from './vehicles/pictures';
@@ -21,7 +23,7 @@ export interface Sidebar {
   /** Our side's reinforcement points, and what it earns a second. */
   bank: number;
   income: number;
-  /** The kinds sold, `price` Infinity with every slot taken (recruit.ts recruitCost()). */
+  /** The kinds sold at `cost`, `price` the same or Infinity with every slot taken (recruit.ts recruitCost()). */
   kinds: readonly {
     name: string;
     about: string;
@@ -33,6 +35,10 @@ export interface Sidebar {
     training?: Training;
   }[];
   squads: readonly {
+    /** Its number, its own till it is lost (Squad.n). */
+    n: number;
+    /** Its type, for its insignia. */
+    type: number;
     name: string;
     role: number;
     up: number;
@@ -41,8 +47,7 @@ export interface Sidebar {
     aggressive: boolean;
     formation: string;
     selected: boolean;
-    /** What reinforcing it costs now (Infinity: nothing to buy), and its drop's seconds to land. */
-    cost: number;
+    /** Its drop's seconds to land. */
     coming?: number;
     /** Most of its fighters up hold the high ground over their enemy (height.ts). */
     high?: boolean;
@@ -79,7 +84,7 @@ const ABOUT = {
 
 /** The points and what they earn. */
 export const pointsHtml = (s: Sidebar): string =>
-  `<div class="points" data-tip="${tip('Points', '', 'They buy and reinforce squads. Each point you hold brings more.')}"><b>${Math.floor(s.bank)}</b><small>+${s.income}/s</small></div>`;
+  `<div class="points" data-tip="${tip('Points', '', 'They buy new squads. Each point you hold brings more.')}"><b>${Math.floor(s.bank)}</b><small>+${s.income}/s</small></div>`;
 
 /** The cards' title, with the squad slots taken, those being loaded with them. */
 export const slotsHtml = (s: Sidebar): string => {
@@ -88,13 +93,13 @@ export const slotsHtml = (s: Sidebar): string => {
 };
 
 /** Kind `n`'s card. How far it is (--load, --bank) is set apart (createSidebar()), so that the dial glides. */
-export const cardHtml = (s: Sidebar, n: number, art: (role: number) => string | undefined) => {
+export const cardHtml = (s: Sidebar, n: number, art: Art) => {
   const k = s.kinds[n];
   const state = stateOf(s, k);
   const about = `${k.about} ${k.size} fighters, ${k.cost} points, there in ${DROP_DELAY} s. ${ABOUT[state]}`;
   return (
     `<div data-recruit="${n}" class="card${state && ` ${state}`}" data-tip="${tip(k.name, `Shift+${n + 1}`, about)}">` +
-    `<div class="pic">${face(art(k.role))}${k.training ? '<i class="clock"></i>' : ''}` +
+    `<div class="pic">${face(art(k.role, n))}${k.training ? '<i class="clock"></i>' : ''}${badge(n)}` +
     `${k.training?.paused ? '<span class="hold">On hold</span>' : ''}</div>` +
     `<small>${k.name}</small><strong>${k.cost}</strong><i class="bar"><i></i></i></div>`
   );
@@ -103,7 +108,7 @@ export const cardHtml = (s: Sidebar, n: number, art: (role: number) => string | 
 /** Draws the consoles' parts, hidden with nothing to show; each touches the page only on a change. */
 export const createSidebar = (
   el: { root: HTMLElement; build: HTMLElement; strip: HTMLElement; bar: HTMLElement },
-  art: (role: number) => string | undefined,
+  art: Art,
   cars: CarArt = () => undefined,
 ) => {
   const drawn = new Map<HTMLElement, string>();

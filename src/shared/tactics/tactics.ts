@@ -4,14 +4,16 @@
 // after each room tick (match.ts wraps Room.tick); no DOM.
 //
 // Two commander seats (multiplayer lot 2, 2026-12-21, seats.ts): seat t commands team t, its hero,
-// requisition, bank and fog held by that index; the AI commander (ai.ts) plays each 'ai' seat. A
+// start, bank and fog held by that index; the AI commander (ai.ts) plays each 'ai' seat. A
 // room drives a seat through order() and possess(); solo is setup(), the player's seat human.
 import { Bot } from '../bot/index';
 import { TICK_HZ } from '../constants/core';
 import type { Room } from '../room';
+import { served } from '../room/supply';
+import { supply } from './supply';
 import { EV } from '../types';
 import type { PlayerState } from '../types';
-import { COMMAND_EVERY, COVER_EVERY, DEFAULT_FORCE, FOG_EVERY, HELD_DOWN } from './data';
+import { COMMAND_EVERY, COVER_EVERY, FOG_EVERY, HELD_DOWN, MAX_SQUADS } from './data';
 import type { Kinds } from './data';
 import { SHOP } from './force';
 import type { Force, Shop } from './force';
@@ -21,6 +23,7 @@ import { endOf, resultOf } from './result';
 import type { Result, TacticsResult } from './result';
 import { createMuster } from './muster';
 import { createRefresh } from './refresh';
+import { createRoll } from './roll';
 import { createScore } from './score';
 import { createSettle } from './settle';
 import type { TacticsSetup } from './setup';
@@ -37,7 +40,8 @@ import { holds, incomeOf, landingOf } from './reinforce';
 import type { Bonus } from './reinforce';
 import type { Squad } from './squads';
 import { createGarage } from './vehicles/garage';
-import { enemyPick, leftWith, stocked } from './vehicles/shop';
+import { leftWith, startOf, stocked } from './vehicles/shop';
+import type { Start } from './vehicles/shop';
 
 /** Ticks between two refreshes of the fighters' orders (a follower's ring moves with the hero). */
 const REFRESH = 15;
@@ -45,8 +49,8 @@ const REFRESH = 15;
 type Player = ReturnType<Room['players']>[number];
 
 /**
- * `seed` picks the enemy commander's force for the match (force.ts enemyForce()); each match
- * after the first, on the same page, draws the next.
+ * `seed` draws which side's plane flies the lower for the match (garage's `low`); each match after
+ * the first, on the same page, takes the other.
  */
 export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup = {}) => {
   /** Each side's shop, by team: the hero's side's and the foe's once setup() knows his team. */
@@ -56,11 +60,11 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   let seats: Seat[] = [seatOf({ kind: 'ai' }), seatOf({ kind: 'ai' })];
   /** The player's seat: the setup's `mine` shop and `defend` are its; the default seat of the API. */
   let side = 0;
-  /** Each side's requisition, by team, and the matches begun on the page (the enemy's pick moves on with them). */
-  const forces: Force[] = [DEFAULT_FORCE, DEFAULT_FORCE];
+  /** The squads each side starts with, by team, and the matches begun on the page. */
+  const forces: Force[] = [[], []];
   let matches = 0;
   let points: Point[] = pointsOf(map, room.world);
-  /** Each side's vehicles requisitioned (kinds), by team; none on a map without motor pools (vehicles/). */
+  /** The vehicles each side starts with (kinds), by team; none on a map without motor pools (vehicles/). */
   const garages: (readonly number[])[] = [[], []];
   const dead = new Set<number>();
   let ticks = 0;
@@ -70,7 +74,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   let played = 0;
   /** The match's end, from its last tick, while the end screen shows. */
   let result: Result | undefined;
-  /** Each side's reinforcement points and the reinforcements each bought (the drops: drops.ts). */
+  /** Each side's reinforcement points and the squads each bought (recruit.ts). */
   const bank = [0, 0];
   const bought = [0, 0];
   /** The fighters landed this tick: their EV.RESPAWN (the spawn's effect) is no death. */
@@ -98,6 +102,8 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     ...(o.heroRank === undefined ? {} : { heroRank: o.heroRank }),
   });
   const { squads, benched, armOne } = muster;
+  const frags = () => new Map(room.ctf.tally().map(t => [t.id, t.frags]));
+  const roll = createRoll({ squads, frags });
   const { look, sees, onRadar } = createWatch({
     room,
     points: () => points,
@@ -117,16 +123,18 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
       s.downs = 0;
       s.tookAt = undefined;
     }
-    // The points the requisition left unspent are the bank at the drop.
-    forces.forEach((force, t) => (bank[t] = leftWith(force, garages[t], shops[t])));
+    // What its start leaves of its budget is a side's bank from the first tick.
+    forces.forEach((force, t) => (bank[t] = leftWith({ force, vehicles: garages[t] }, shops[t])));
     bought.fill(0);
     reinforce.reset();
     training.reset();
+    fresh();
     played = 0;
     result = undefined;
     dead.clear();
     goingTo.clear();
     muster.enroll();
+    roll.reset();
     muster.arm();
     muster.bench();
     garage.reset(garages);
@@ -141,7 +149,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   };
 
   /**
-   * The match restarted with seats `plans`, by team (a human's force, the AI's drawn: foeForce()),
+   * The match restarted with seats `plans`, by team,
    * the squads made from the room's players, each fighter given his squad's class. `mine`, the
    * player's seat, gets the setup's `mine` shop (the other `foe`) and its `defend`: the first human
    * seat's when unset, else 0.
@@ -165,12 +173,8 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
       }
     }
     plans.forEach((p, t) => {
-      if (p.kind === 'human') {
-        forces[t] = p.force ?? DEFAULT_FORCE;
-        garages[t] = shops[t].vehicles ? (p.vehicles ?? []) : [];
-      } else {
-        requisition(t);
-      }
+      const { force, vehicles } = startWith(p, t);
+      [forces[t], garages[t]] = [force, shops[t].vehicles ? vehicles : []];
     });
     matches++;
     dress();
@@ -180,20 +184,19 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     ready = true;
   };
 
-  /** The solo match: `heroId`'s seat human with `force`, the other the AI's. */
-  const setup = (heroId: number, force: Force = DEFAULT_FORCE) => {
+  /** The solo match: `heroId`'s seat human, with `force` when given, the other the AI's. */
+  const setup = (heroId: number, force?: Force) => {
     const team = room.players().find(p => p.info.id === heroId)?.info.team === 1 ? 1 : 0;
-    const me: SeatPlan = { kind: 'human', hero: heroId, force };
+    const me: SeatPlan = { kind: 'human', hero: heroId, ...(force ? { force } : {}) };
     const ai: SeatPlan = { kind: 'ai' };
     setupSeats(team === 0 ? [me, ai] : [ai, me], team);
   };
 
-  /** An AI commander's force and vehicles for the next match: the setup's force, else drawn from the seed. */
-  const requisition = (team: number) => {
-    const { force, vehicles } = o.foeForce
-      ? { force: o.foeForce, vehicles: [] }
-      : enemyPick(seed + matches, shops[team], team);
-    [forces[team], garages[team]] = [force, vehicles];
+  /** What `team` starts with: the force given for a test or a picture, its plan's or the setup's, else startOf()'s. */
+  const startWith = (p: SeatPlan, team: number): Start => {
+    const given = (p.kind === 'human' ? p.force : undefined) ?? o.forces?.[+(team !== side)];
+    const vehicles = p.kind === 'human' ? p.vehicles : undefined;
+    return given ? { force: given, vehicles: vehicles ?? [] } : startOf(shops[team]);
   };
 
   /** After each room tick. */
@@ -211,12 +214,6 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     if (over) {
       // The end screen is over: the room put everyone back at a spawn for a new match.
       over = false;
-      // Each AI commander requisitions afresh for the new match.
-      seats.forEach((st, t) => {
-        if (st.kind === 'ai') {
-          requisition(t);
-        }
-      });
       matches++;
       dress();
       room.roster();
@@ -250,10 +247,17 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
         room.roster();
       }
     }
+    for (const p of players) {
+      if (!p.state.down && !served(room, p)) {
+        supply(p.state, room.kit(p));
+      }
+    }
     score.earn();
     landed.clear();
     training.step();
-    land();
+    reinforce.land();
+    // Before a last chance is judged: a squad lost this tick leaves its slot to the free one.
+    roll.strike(sq => sq.ids.some(id => alive(id)) || reinforce.coming(sq));
     garage.tick();
     score.judge();
     if (ticks % Math.round(FOG_EVERY * TICK_HZ) === 0) {
@@ -280,21 +284,45 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     room,
     squads,
     points: () => points,
-    shops: () => shops,
     alive,
     byId: () => byId,
     dead,
     benched,
     landed,
-    bank,
     bought,
     ticks: () => ticks,
     armOne,
     refresh,
   });
-  const { missing, priceOf, buy, land } = reinforce;
-  const field = { room, squads, shops: () => shops, bank, send: reinforce.send };
-  const training = createTraining({ ...field, ...createRecruits(field) });
+  const generator = (team: number) => holds(points, team, 'generator');
+  const field = { room, squads, shops: () => shops, bank, generator, roll, benched, heroes };
+  const { raise, enlist } = createRecruits({ ...field, send: reinforce.send });
+  const training = createTraining({ ...field, enlist });
+  /**
+   * The free squad of `team`'s last chance, `men` fighters at most (vehicles/chance.ts): a new one
+   * of the kind it lost last while a slot is free, else its neediest one's fallen (the user,
+   * 2026-12-24), as when it has lost none yet. Which, or none short of anyone.
+   */
+  const rally = (team: number, men: number): Squad | undefined => {
+    const kind = roll.lostKinds(team).at(-1);
+    const taken = squads().filter(s => s.team === team).length + training.list(team).length;
+    const sq = kind !== undefined && taken < MAX_SQUADS ? raise(team, kind) : undefined;
+    if (sq) {
+      reinforce.fly(sq, false);
+    }
+    return sq ?? reinforce.rally(team, men);
+  };
+  /** Fighters `a` and `b` changed bodies (takeover.ts): and places in the drops, on the bench and in the kills. */
+  const swap = (a: number, b: number) => {
+    reinforce.swap(a, b);
+    roll.swap(a, b);
+    const bench = benched();
+    const [x, y] = [a, b].filter(id => bench.has(id));
+    if (x !== undefined && y === undefined) {
+      bench.delete(x);
+      bench.add(x === a ? b : a);
+    }
+  };
 
   /** The vehicles (vehicles/, the user, 2026-12-22), on a map with motor pools alone. */
   const garage = createGarage({
@@ -312,7 +340,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     landed,
     ticks: () => ticks,
     flying: () => reinforce.list().flatMap(d => d.ids),
-    rally: reinforce.rally,
+    rally,
     low: () => (seed + matches) & 1,
     armOne,
   });
@@ -326,7 +354,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     byId: () => byId,
     ticks: () => ticks,
     dead,
-    swap: reinforce.swap,
+    swap,
     refresh,
     ready: () => ready,
   });
@@ -345,10 +373,15 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     room,
     points: () => points,
     bank,
-    coming: () => [...reinforce.list(), ...training.running(), ...garage.living()],
+    // The user, 2026-12-24: it may still build, a loading (held too) or its cheapest squad's price
+    // in the bank with a slot free. A crew in its vehicle fights on.
+    stays: team =>
+      [...reinforce.list(), ...garage.living()].some(d => d.team === team) ||
+      training.list(team).length > 0 ||
+      shops[team].kinds.some((_, k) => training.price(team, k) <= bank[team]),
   });
 
-  const { commandEnemy, spendEnemy } = createAi({
+  const { commandEnemy, spendEnemy, fresh } = createAi({
     room,
     squads,
     points: () => points,
@@ -356,9 +389,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     alive,
     bank,
     goingTo,
-    missing,
-    priceOf,
-    buy,
+    training,
   });
 
   const { takeCover, settle } = createSettle({
@@ -380,7 +411,8 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
       squads: squads().filter(sq => !sq.ids.every(id => benched().has(id))),
       kinds: kinds(),
       up: id => !dead.has(id) && !byId.get(id)?.state.down,
-      frags: new Map(room.ctf.tally().map(t => [t.id, t.frags])),
+      kills: roll.kills,
+      lost: roll.lost(),
       bought,
       vehicles: garage.account(),
     });
@@ -400,7 +432,6 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     byId: () => byId,
     sees,
     alive,
-    buy,
   });
 
   /** Seat `seat`'s hero played by hand (Tab, `on`) or by his squad's bot: his squad follows him. */
@@ -441,12 +472,14 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     attack,
     hold,
     stance,
-    /** Reinforces `sq` (R; `pad`: Shift with R, on a flank its side holds, A or C). */
-    buy: (sq: Squad, pad = false) => buy(sq, pad),
     /** Seat `seat`'s click on a new squad of `type`, or its loading's `cancel` (training.ts): refused to the AI's. */
     recruit: (seat: number, type: number, pad = false, cancel = false) =>
       seats[seat]?.kind === 'human' &&
       (cancel ? training.cancel(seat, type) : training.click(seat, type, pad)),
+    /** The squads lost this match, the first first (roll.ts). */
+    lost: roll.lost,
+    /** What a squad of `type` more costs `team` now (Infinity: no slot left). */
+    squadPrice: training.price,
     /** `team`'s squads being loaded. */
     trainings: (team = side) => training.list(team),
     /** The vehicles, both sides' (vehicles/fleet.ts), or none on a map without motor pools. */
@@ -457,12 +490,10 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     buyVehicle: garage.click,
     /** `team`'s jeep being loaded. */
     vehicleLoading: (team = side) => garage.loading(team),
-    /** Each side's vehicles requisitioned (kinds), by team. */
+    /** The vehicles each side started with (kinds), by team. */
     garages: () => garages,
     /** The sides' last chances come this match, plane and squad, whatever the fog (vehicles/chance.ts). */
     chances: garage.chances,
-    /** What reinforcing `sq` costs now (Infinity: nothing to buy, or a drop under way). */
-    priceOf,
     /** Each side's reinforcement points and what they earn a second. */
     bank: () => bank,
     income: (team: number) => incomeOf(team, points),
@@ -483,7 +514,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     squads,
     /** Whether fighter `id` is in no squad: out of the match, to be left undrawn. */
     benched: (id: number) => benched().has(id),
-    /** Each side's requisition, by team. */
+    /** The squads each side started with (kinds), by team. */
     forces: () => forces,
     /** Each side's budget and kinds, by team. */
     shops: () => shops,

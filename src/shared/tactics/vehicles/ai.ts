@@ -1,7 +1,7 @@
 // The AI commander's vehicles (the user, 2026-12-22: it buys and uses them too): its plane, its
 // last chance's, circles the point its squads fight for next and goes at the enemies it uncovers;
-// its jeep drives with its strongest squad and leaves it for an enemy close by. It buys a jeep when
-// no squad of its needs the points. Run at each look at the field (ai.ts). No DOM.
+// its jeep drives with its strongest squad and leaves it for an enemy close by. It buys a jeep once
+// it has ARMY squads and the points left over. Run at each look at the field (ai.ts). No DOM.
 import { COMMAND_EVERY } from '../data';
 import type { Vec3 } from '../../nav';
 import type { Room } from '../../room';
@@ -9,7 +9,7 @@ import type { PlayerState } from '../../types';
 import type { Point } from '../points';
 import { centreOf } from '../squads';
 import type { Squad } from '../squads';
-import { AHEAD, FORAY, JEEP, PLANE, REST } from './data';
+import { AHEAD, ARMY, FORAY, JEEP, PLANE, REST } from './data';
 import { isCrew } from './fleet';
 import type { Fleet } from './fleet';
 import type { Vehicle, VehicleOrder } from './types';
@@ -24,7 +24,7 @@ export const createPilots = (o: {
   alive: (id: number) => PlayerState | undefined;
   sees: (team: number, id: number) => boolean;
   bank: readonly number[];
-  /** What it keeps in the bank beside a vehicle's price: its dearest rebuy (force.ts reserveOf()). */
+  /** What it keeps in the bank beside a vehicle's price: its dearest squad's (force.ts reserveOf()). */
   reserve: (team: number) => number;
 }) => {
   const { fleet, alive } = o;
@@ -116,10 +116,11 @@ export const createPilots = (o: {
         }
       }
     },
-    /** A jeep for `team` when the bank pays it and its reserve, REST seconds after the last. */
+    /** A jeep for `team` with ARMY squads, when the bank pays it and its reserve, REST seconds after the last. */
     spend(team: number): void {
       looks[team]++;
-      if (looks[team] * COMMAND_EVERY < REST) {
+      const army = o.squads().filter(s => s.team === team).length;
+      if (looks[team] * COMMAND_EVERY < REST || army < ARMY) {
         return;
       }
       if (fleet.priceOf(team, JEEP) + o.reserve(team) <= o.bank[team] && fleet.buy(team, JEEP)) {

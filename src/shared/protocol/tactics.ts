@@ -3,29 +3,33 @@
 // frame the room sends each team about twice a second. Encode and decode only.
 //
 // Frame (lot 7, 2026-12-21: what a remote commander's boards need, the hold, the counts, the
-// squads' fighters and the drops in sight), 21 + 2 × points + 13 × squads + 11 × drops
-// + 2 × trainings bytes (79 for 3 points and 4 squads; TACTICS_MAX_BYTES caps it):
+// squads' fighters and the drops in sight), 21 + 2 × points + 14 × squads + 11 × drops
+// + 2 × trainings + 1 × enemies seen bytes (83 for 3 points and 4 squads; TACTICS_MAX_BYTES caps it):
 //   [type u8 = MSG_TACTICS][points u8][squads u8][drops u8][bank u16][seen u32]
 //   [held u16 × 2][bought u8 × 2][up u8 × 2][of u8 × 2][trainings u8]
 //   points × [owner u8][progress u8]: owner is the holding team, NO_OWNER (255) for none; progress is
 //     the capture bar (+1 red's full, -1 blue's) in 254ths from 0 (blue's full) to 254 (red's), 127 neutral.
-//   squads × [order u8][flags u8][x i16][y i16][z i16][type u8][ids u32], in squad order (n): order
+//   squads × [order u8][flags u8][x i16][y i16][z i16][type u8][ids u32][key u8], in squad order (n): order
 //     is an ORDER_KIND; flags bit 0 aggressive, bits 1-2 and 4 the formation (FORMATIONS' index, bit 4 its third), bit 3
 //     on the high ground; the target is the move's or the attack's spot in 1/16 m (POS), 0 for the
-//     other orders; type its kind's index; ids bit k set for fighter k in it.
+//     other orders; type its kind's index; ids bit k set for fighter k in it; key its
+//     number (n) in bits 0-1, which a lost squad leaves free, and how many had it before it, modulo
+//     64, over them (Squad.wave; the user, 2026-12-24).
 //   drops × [team u8][n u8][left u8][due u16][x i16][y i16][z i16]: a drop under way the team may
 //     see (its own, the enemy's under its radar), its squad, its seconds left in tenths, the tick
 //     it lands (its key, modulo 65536) and its spot in 1/16 m.
 //   trainings × [kind u8][state u8]: its squads being loaded (loading.ts), bit 7 held, the
 //     others how far it is, 0 to 127.
+//   enemies seen × [type u8]: the kind of each one's squad, by id, for the marker over him
+//     (demo/rts/insignia.ts; the user, 2026-12-24), NO_TYPE (255) for one in none.
 //   then, while there is any it may know of, the vehicles, the last chances come and the jeep
 //     being loaded (vehicles.ts): [head u8], a byte a chance, 2 the loading and 13 a vehicle.
 //   bank: the team's points, rounded, to 65535. seen: bit n set when fighter n (ids go below ALL,
 //     up to ALL, 32) is an enemy this team sees through the fog. held: each side's seconds holding
-//     the majority, in tenths; bought: each side's reinforcements; up and of: each side's fighters
+//     the majority, in tenths; bought: the squads each side bought; up and of: each side's fighters
 //     up, and in its squads.
 import { ALL, MAX_SQUADS } from '../tactics/data';
-import { BODIES, MAX_VEHICLES, SLOTS } from '../tactics/vehicles/data';
+import { BODIES, SLOTS } from '../tactics/vehicles/data';
 import type { Training } from '../tactics/loading';
 import { MSG_TACTICS } from './constants';
 import { getLoading, LOADING_BYTES, putLoading } from './loading';
@@ -40,11 +44,11 @@ import type { TacticsVehicle, VehicleText } from './vehicles';
 import type { LastChance } from '../tactics/vehicles/types';
 import { clamp16, POS } from './wire';
 
-export const [TACTICS_HEAD, TACTICS_POINT, TACTICS_SQUAD, TACTICS_DROP] = [21, 2, 13, 11];
+export const [TACTICS_HEAD, TACTICS_POINT, TACTICS_SQUAD, TACTICS_DROP] = [21, 2, 14, 11];
 /** The most points, squads and drops a frame carries (MAX_SQUADS is 4; maps have three points). */
 export const [MAX_POINTS, MAX_SQUADS_WIRE, MAX_DROPS] = [8, MAX_SQUADS, 2 * MAX_SQUADS];
 /**
- * The biggest frame: 8 points, 4 squads, 8 drops, a loading a slot, and 6 vehicles with
+ * The biggest frame: 8 points, 4 squads, 8 drops, a loading a slot, a side's fighters all seen, and 6 vehicles with
  * both last chances and a jeep loading.
  */
 export const TACTICS_MAX_BYTES =
@@ -53,8 +57,12 @@ export const TACTICS_MAX_BYTES =
   TACTICS_SQUAD * MAX_SQUADS_WIRE +
   TACTICS_DROP * MAX_DROPS +
   LOADING_BYTES * MAX_SQUADS_WIRE +
+  ALL / 2 +
   vehiclesSize(MAX_VEHICLES_WIRE, 2, true);
 export const NO_OWNER = 255;
+export const NO_TYPE = 255;
+/** The squads that had a number before, told modulo this (the key's six bits). */
+const WAVES = 64;
 /** A squad's order on the wire. */
 export const ORDER_KIND = {
   move: 0,
@@ -68,7 +76,7 @@ export const ORDER_KIND = {
 export type OrderKind = keyof typeof ORDER_KIND;
 const KIND_NAMES = Object.keys(ORDER_KIND) as OrderKind[];
 const BAR = 127;
-/** The most squad types a side picks from (an index bound, a buy's kind and a force's entries). */
+/** The most squad types a side picks from (an index bound, a new squad's kind). */
 const MAX_TYPES = 16;
 /** Tenths of a second, the hold's and a drop's quantum. */
 const TENTH = 10;
@@ -80,6 +88,9 @@ export interface TacticsPoint {
   bar: number;
 }
 export interface TacticsSquad {
+  /** Its number and which squad to have it (Squad.n, Squad.wave modulo 64): together, its key. */
+  n: number;
+  wave: number;
   order: OrderKind;
   aggressive: boolean;
   /** FORMATIONS' index, 0 to 7. */
@@ -112,9 +123,11 @@ export interface TacticsFrame {
   bank: number;
   /** Ids of the enemies this team sees. */
   seen: number[];
+  /** The kind of each one's squad (its index in its side's kinds), beside `seen`: -1 for one in none. */
+  seenTypes: number[];
   /** Each side's seconds holding the majority. */
   held: number[];
-  /** Each side's reinforcements bought. */
+  /** The squads each side bought. */
   bought: number[];
   /** Each side's fighters up, and in its squads. */
   up: number[];
@@ -147,12 +160,15 @@ export const encodeTactics = (f: TacticsFrame): ArrayBuffer => {
   const nd = Math.min(f.drops.length, MAX_DROPS);
   const trainings = (f.trainings ?? []).slice(0, MAX_SQUADS_WIRE);
   const { vehicles = [], chances = [], loading } = f;
+  const seen = maskOf(f.seen);
+  const enemies = idsOf(seen);
   const buf = new ArrayBuffer(
     TACTICS_HEAD +
       TACTICS_POINT * np +
       TACTICS_SQUAD * ns +
       TACTICS_DROP * nd +
       LOADING_BYTES * trainings.length +
+      enemies.length +
       vehiclesSize(vehicles.length, chances.length, !!loading),
   );
   const v = new DataView(buf);
@@ -162,7 +178,7 @@ export const encodeTactics = (f: TacticsFrame): ArrayBuffer => {
   v.setUint8(3, nd);
   v.setUint8(20, trainings.length);
   v.setUint16(4, u16(f.bank));
-  v.setUint32(6, maskOf(f.seen));
+  v.setUint32(6, seen);
   [0, 1].forEach(t => {
     v.setUint16(10 + 2 * t, u16((f.held[t] ?? 0) * TENTH));
     v.setUint8(14 + t, u8(f.bought[t] ?? 0));
@@ -189,6 +205,7 @@ export const encodeTactics = (f: TacticsFrame): ArrayBuffer => {
     }
     v.setUint8(o + 8, q.type & 0xff);
     v.setUint32(o + 9, maskOf(q.ids));
+    v.setUint8(o + 13, (q.n & 3) | ((q.wave % WAVES) << 2));
     o += TACTICS_SQUAD;
   }
   for (const d of f.drops.slice(0, nd)) {
@@ -203,6 +220,10 @@ export const encodeTactics = (f: TacticsFrame): ArrayBuffer => {
     putLoading(v, o, t);
     o += LOADING_BYTES;
   }
+  for (const id of enemies) {
+    const type = f.seenTypes[f.seen.indexOf(id)] ?? -1;
+    v.setUint8(o++, type < 0 ? NO_TYPE : type);
+  }
   putVehicles(v, o, vehicles, chances, loading);
   return buf;
 };
@@ -214,8 +235,14 @@ export const decodeTactics = (buf: ArrayBuffer): TacticsFrame | null => {
   }
   const v = new DataView(buf);
   const [np, ns, nd, nt] = [1, 2, 3, 20].map(at => v.getUint8(at));
+  const seen = idsOf(v.getUint32(6));
   const base =
-    TACTICS_HEAD + TACTICS_POINT * np + TACTICS_SQUAD * ns + TACTICS_DROP * nd + LOADING_BYTES * nt;
+    TACTICS_HEAD +
+    TACTICS_POINT * np +
+    TACTICS_SQUAD * ns +
+    TACTICS_DROP * nd +
+    LOADING_BYTES * nt +
+    seen.length;
   if (
     v.getUint8(0) !== MSG_TACTICS ||
     np > MAX_POINTS ||
@@ -246,7 +273,10 @@ export const decodeTactics = (buf: ArrayBuffer): TacticsFrame | null => {
       return null;
     }
     const flags = v.getUint8(o + 1);
+    const key = v.getUint8(o + 13);
     squads.push({
+      n: key & 3,
+      wave: key >> 2,
       order,
       aggressive: (flags & 1) === 1,
       formation: ((flags >> 1) & 3) | ((flags >> 2) & 4),
@@ -269,13 +299,19 @@ export const decodeTactics = (buf: ArrayBuffer): TacticsFrame | null => {
     });
   }
   const trainings = Array.from({ length: nt }, (_, i) => getLoading(v, o + i * LOADING_BYTES));
+  o += LOADING_BYTES * nt;
+  const seenTypes = seen.map((_, i) => {
+    const type = v.getUint8(o + i);
+    return type === NO_TYPE ? -1 : type;
+  });
   const both = (read: (t: number) => number) => [read(0), read(1)];
   return {
     points,
     squads,
     drops,
     bank: v.getUint16(4),
-    seen: idsOf(v.getUint32(6)),
+    seen,
+    seenTypes,
     held: both(t => v.getUint16(10 + 2 * t) / TENTH),
     bought: both(t => v.getUint8(14 + t)),
     up: both(t => v.getUint8(16 + t)),
@@ -287,7 +323,7 @@ export const decodeTactics = (buf: ArrayBuffer): TacticsFrame | null => {
   };
 };
 
-/** The orders a commander's page sends as text: SeatOrder's kinds (a buy has its own message). */
+/** The orders a commander's page sends as text: SeatOrder's kinds. */
 export const TEXT_ORDERS = [
   'move',
   'attack',
@@ -297,7 +333,6 @@ export const TEXT_ORDERS = [
   'retreat',
   'formation',
   'stance',
-  'buy',
 ] as const;
 export type TextOrder = (typeof TEXT_ORDERS)[number];
 /** Metres a spot may be from the origin on any axis: well past every map. */
@@ -316,17 +351,15 @@ export type TacticsText =
       foe?: number;
       arg?: string | number;
     }
-  /** Reinforce squad type `kind` (an index into the side's kinds), on the landing pad when `pad`. */
-  | { t: 'buy'; kind: number; pad?: boolean }
   /**
-   * A click on a new squad of type `kind` (tactics/training.ts): loaded while a slot is free, held,
+   * A click on a new squad of type `kind` (an index into the side's kinds; tactics/training.ts): loaded while a slot is free, held,
    * gone on with; its loading given up with `cancel`. Landed on a flank held when `pad`.
    */
   | { t: 'recruit'; kind: number; pad?: boolean; cancel?: boolean }
   /** The drop's spot, metres. */
   | { t: 'drop'; at: [number, number, number] }
-  /** The requisition's force (the types of its squads), its vehicles (kinds) and the commander ready. */
-  | { t: 'ready'; force: number[]; vehicles?: number[] }
+  /** The commander is ready: the match may start (no force with it since the user's 2026-12-24). */
+  | { t: 'ready' }
   | VehicleText
   /** Tab: the hero played by hand, or back to the tactics view. */
   | { t: 'possess'; on: boolean };
@@ -377,7 +410,6 @@ export const parseTacticsText = (raw: string): TacticsText | null => {
         ...(arg !== undefined ? { arg: arg as string | number } : {}),
       };
     }
-    case 'buy':
     case 'recruit': {
       const flag = (x: unknown): x is boolean | undefined =>
         x === undefined || typeof x === 'boolean';
@@ -386,24 +418,16 @@ export const parseTacticsText = (raw: string): TacticsText | null => {
         return null;
       }
       return {
-        t: m.t,
+        t: 'recruit',
         kind: m.kind,
         ...(pad !== undefined ? { pad } : {}),
-        ...(m.t === 'recruit' && cancel !== undefined ? { cancel } : {}),
+        ...(cancel !== undefined ? { cancel } : {}),
       };
     }
     case 'drop':
       return spot(m.at) ? { t: 'drop', at: m.at } : null;
     case 'ready':
-      return list(m.force, MAX_SQUADS_WIRE, MAX_TYPES) &&
-        m.force.length > 0 &&
-        (m.vehicles === undefined || list(m.vehicles, MAX_VEHICLES, MAX_TYPES))
-        ? {
-            t: 'ready',
-            force: m.force,
-            ...(m.vehicles !== undefined ? { vehicles: m.vehicles as number[] } : {}),
-          }
-        : null;
+      return { t: 'ready' };
     case 'vehicle': {
       const kind = VEHICLE_ORDERS.find(k => k === m.kind);
       const goes = kind === 'move' || kind === 'patrol';
@@ -436,7 +460,7 @@ export const parseTacticsText = (raw: string): TacticsText | null => {
   }
 };
 
-// The seen mask is a u32: ALL must fit it.
-if (ALL > 32) {
-  throw new Error('protocol/tactics: ALL ids no longer fit the u32 seen mask');
+// The seen mask is a u32: ALL must fit it, and a squad's number the key's two bits.
+if (ALL > 32 || MAX_SQUADS > 4) {
+  throw new Error('protocol/tactics: ALL ids or MAX_SQUADS numbers no longer fit the frame');
 }

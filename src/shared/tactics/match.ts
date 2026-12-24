@@ -31,7 +31,7 @@ export const DEFEND_BONUS = 0.3;
 export interface Army {
   kinds?: Kinds;
   budget?: number;
-  /** The player's: deployed at once, no requisition screen; the enemy's: drawn from `seed` when unset. */
+  /** The squads it starts with, for the tests and the camera harness (TacticsSetup.forces). */
   force?: Force;
 }
 
@@ -64,7 +64,7 @@ export interface TacticsOptions {
    * be in (gen/load.ts), else tacticsDef() throws. The game takes it by the link's definition.
    */
   open?: number;
-  /** The enemy commander's draws (force.ts enemyForce()): random when unset. */
+  /** The match's draws (tactics.ts createTactics()): random when unset. */
   seed?: number;
   /** The player's team, 0 (red) or 1: where the room seats him (red, about always) when unset. */
   side?: number;
@@ -155,7 +155,9 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
       (o.defend ? 1 + DEFEND_BONUS : 1) * (o.foeSkill === undefined ? 1 : FOE_BUDGET[o.foeSkill]),
     ),
     ...(o.foeSkill === undefined ? {} : { foeSkill: o.foeSkill }),
-    ...(o.enemy?.force ? { foeForce: o.enemy.force } : {}),
+    ...(o.player?.force || o.enemy?.force
+      ? { forces: [o.player?.force, o.enemy?.force] as const }
+      : {}),
     ...(o.defend ? { defend: true } : {}),
     ...(o.heroRank === undefined ? {} : { heroRank: o.heroRank }),
   });
@@ -171,7 +173,7 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
   room.tactics = hook;
   const end = createEnd();
   /**
-   * The room is held while the requisition screen is open (Room.held): it ticks and sends its
+   * The room is held until its commanders are ready (Room.held): it ticks and sends its
    * snapshots, so the game joins and draws, but no bot moves, no shot flies, no clock runs; the
    * tactics wait too. Until #998's fix (2026-12-20) the room did not tick at all, and the page
    * never left "Joining the room".
@@ -213,7 +215,7 @@ export const createMatch = (o: TacticsOptions = {}, every?: Every) => {
     player,
     room,
     tactics,
-    /** The room's side of the commanders' pages (hook.ts): its seats' requisition, for a server's seats. */
+    /** The room's side of the commanders' pages (hook.ts): its seats' ready, for a server's seats. */
     hook,
     human: () => room.players().find(p => !p.bot),
     /**

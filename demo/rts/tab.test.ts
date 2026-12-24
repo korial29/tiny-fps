@@ -40,10 +40,10 @@ describe('the Tab button', () => {
     });
   });
 
-  it('is greyed with no fighter up, and hidden under the requisition', () => {
+  it('is greyed with no fighter up, and hidden till the match is on', () => {
     expect(tabState({ ...base, status: 'none' })).toEqual({
       hidden: false,
-      label: 'No fighter left — reinforce (R)',
+      label: 'No fighter left — buy a squad',
       blink: false,
       off: true,
       aside: false,

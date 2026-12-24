@@ -1,4 +1,4 @@
-// The squads (lot 1, 2026-12-19; 1 to 4 a side of 3 or 4 fighters, one class each, by the requisition since 2026-12-20), and the orders a
+// The squads (lot 1, 2026-12-19; 1 to 4 a side of 3 or 4 fighters, one class each), and the orders a
 // commander gives them, turned into each fighter's Order (src/shared/bot/order.ts) round a loose
 // ring. Pure, no DOM (squads.test.ts).
 import { ashore, navOf } from '../nav';
@@ -8,16 +8,7 @@ import type { PlayerState } from '../types';
 import type { World } from '../world';
 import { FORMATIONS, formationSlots } from './formation';
 import type { Formation } from './formation';
-import {
-  POINT_R,
-  REGROUP,
-  RUSH,
-  RUSH_REPLAN,
-  SLOT_R,
-  STAGE,
-  DEFAULT_FORCE,
-  SQUAD_TYPES,
-} from './data';
+import { POINT_R, REGROUP, RUSH, RUSH_REPLAN, SLOT_R, STAGE, SQUAD_TYPES } from './data';
 import type { Kinds } from './data';
 import type { Force } from './force';
 
@@ -46,8 +37,13 @@ export type Command =
 
 export interface Squad {
   team: number;
-  /** 0 to MAX_SQUADS - 1: its place in its side's force and its key (1 to 4). */
+  /**
+   * 0 to MAX_SQUADS - 1: its number and its key (1 to 4), its own till it is lost; a new squad takes
+   * the lowest one free (roll.ts).
+   */
   n: number;
+  /** How many squads of its side had its number before it this match: with `n`, which squad it is. */
+  wave: number;
   /** Its type (index into its side's Kinds, SQUAD_TYPES by default) and the class that type's fighters have. */
   type: number;
   role: number;
@@ -60,6 +56,10 @@ export interface Squad {
   formation: Formation;
 }
 
+/** Each fighter's squad's type, by id. */
+export const typesOf = (squads: readonly Squad[]): Map<number, number> =>
+  new Map(squads.flatMap(sq => sq.ids.map((id): [number, number] => [id, sq.type])));
+
 /** A player as the squads see him. */
 export interface Member {
   id: number;
@@ -70,13 +70,13 @@ export interface Member {
 /**
  * Each team's squads from its players in id order (the hero first on his side; `hero` may list
  * each seat's, multiplayer lot 2): squad n takes the
- * next of its type's size ids, by the side's `forces` entry (the requisition's); players past the
+ * next of its type's size ids, by the side's `forces` entry; players past the
  * force are in no squad. Each holds where it stands until told otherwise.
  */
 export const squadsOf = (
   players: readonly Member[],
   hero: number | readonly (number | undefined)[] | undefined,
-  forces: readonly Force[] = [DEFAULT_FORCE, DEFAULT_FORCE],
+  forces: readonly Force[],
   kinds: readonly Kinds[] = [SQUAD_TYPES, SQUAD_TYPES],
 ): Squad[] =>
   [0, 1].flatMap(team => {
@@ -96,6 +96,7 @@ export const squadsOf = (
       return {
         team,
         n,
+        wave: 0,
         type,
         role,
         ids,

@@ -770,7 +770,7 @@ export interface Rules {
    * A tactics match on the server (multiplayer lot 6, 2026-12-21, src/server/tactics.ts): the
    * server builds it (tactics/match.ts createMatch()) in place of a plain room, two commander
    * seats. `map` a MAPS key, `open` the seed of its open map (tactics/open.ts; absent, the room
-   * draws one), `seed` the AI commanders' draws (force.ts enemyForce()).
+   * draws one), `seed` the match's draws (tactics/tactics.ts createTactics()).
    */
   tactics?: { map: string; open?: number; seed: number };
 }

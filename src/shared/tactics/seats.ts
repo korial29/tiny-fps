@@ -1,7 +1,7 @@
 // The two commander seats of a tactics match (multiplayer lot 2, 2026-12-21): seat t commands team
 // t. A human seat takes its orders from its page (or, next lots, from the room's messages); the AI
 // commander (commander.ts) plays every 'ai' seat. Solo is the player's team's seat human, the
-// other AI. Each side's bank, requisition and shop stay tactics.ts's arrays, by the same index.
+// other AI. Each side's bank, start and shop stay tactics.ts's arrays, by the same index.
 // Types and pure helpers only, no DOM.
 import type { Bot } from '../bot/index';
 import type { Vec3 } from '../nav';
@@ -31,9 +31,9 @@ export type SeatPlan =
       kind: 'human';
       /** His player's id in the room, undefined to command without a body on the field. */
       hero?: number;
-      /** His requisition: DEFAULT_FORCE when unset. */
+      /** The squads he starts with, for the tests (vehicles/shop.ts startOf() when unset). */
       force?: Force;
-      /** The vehicles he requisitions beside it, by kind (vehicles/data.ts VEHICLE_KINDS): none when unset. */
+      /** The vehicles beside a `force` given, by kind (vehicles/data.ts VEHICLE_KINDS): none when unset. */
       vehicles?: readonly number[];
     }
   | { kind: 'ai' };
@@ -49,9 +49,7 @@ export type SeatOrder =
   /** The formation `to`, or the next one (F). */
   | { kind: 'formation'; to?: Formation }
   /** Aggressive or not, or the other stance (V). */
-  | { kind: 'stance'; aggressive?: boolean }
-  /** Reinforce (R; `pad`: Shift with R, on a flank, A or C, this side holds: reinforce.ts landsAt()). */
-  | { kind: 'buy'; pad?: boolean };
+  | { kind: 'stance'; aggressive?: boolean };
 
 /** A seat as `plan` sets it up, its hero not yet down. */
 export const seatOf = (plan: SeatPlan): Seat => ({

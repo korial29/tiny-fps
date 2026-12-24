@@ -5,7 +5,6 @@
 import type { Vec3 } from '../nav';
 import type { Point, Runner } from './points';
 import { crowd } from './points';
-import { NEAR_WIPE, RESERVE } from './data';
 
 const dist = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 
@@ -68,29 +67,19 @@ export const command = (
 };
 
 /**
- * The squad the commander reinforces (lot 2, 2026-12-20; spends at once since lot 4), by its place
- * in `squads`: of those with a reinforcement to buy, a wiped squad first, then the weakest (fewest
- * up), once `bank` pays for it; undefined while it saves up for that one, so that a wiped squad's
- * buy-back is not put off by cheaper top-ups. A top-up leaves RESERVE in the bank while another
- * squad stands at NEAR_WIPE or fewer, so that its buy-back follows at once (`reserve`: its kinds'
- * dearest rebuy, force.ts reserveOf()).
+ * The kind the commander buys now, undefined while it saves up or can load none (the user, 2026-12-24:
+ * it builds an army from the first tick, as a person does): of the kinds it has the fewest squads of
+ * (`counts`, those loading with them), the dearest its `bank` pays for. So one of each kind first,
+ * then even numbers. `prices` by kind, Infinity for one it cannot load now.
  */
-export const reinforcing = (
-  squads: readonly { up: number; cost: number }[],
+export const buying = (
+  counts: readonly number[],
+  prices: readonly number[],
   bank: number,
-  reserve = RESERVE,
 ): number | undefined => {
-  let first: number | undefined;
-  squads.forEach((s, k) => {
-    if (s.cost < Infinity && (first === undefined || s.up < squads[first].up)) {
-      first = k;
-    }
-  });
-  if (first === undefined) {
-    return undefined;
-  }
-  const s = squads[first];
-  const close = squads.some((q, k) => k !== first && q.up > 0 && q.up <= NEAR_WIPE);
-  const keep = s.up > 0 && close ? reserve : 0;
-  return s.cost + keep <= bank ? first : undefined;
+  const open = prices.flatMap((p, k) => (p < Infinity ? [k] : []));
+  const least = Math.min(...open.map(k => counts[k]));
+  return open
+    .filter(k => counts[k] === least && prices[k] <= bank)
+    .sort((a, b) => prices[b] - prices[a])[0];
 };

@@ -111,7 +111,7 @@ const sync = () => {
         ? FFA_BOTS[input.value][0]
         : VERSUS[input.value];
   }
-  // Tactics field their own squads (the requisition screen): no bots to count,
+  // Tactics field their own squads (bought in play): no bots to count,
   const squads = tactical;
   // but the AI commander's level in solo.
   $('bots').hidden = squads && multi;

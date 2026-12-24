@@ -1,3 +1,4 @@
+import { FULL_FORCES } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import { MAPS, mapOf } from '../maps';
@@ -17,7 +18,7 @@ describe.each([1, 2, 3])('the tactics on generated Highline %i', seed => {
     expect(def).not.toBe(MAPS.highline);
     const room = new Room({ map: 'highline', seed, bots: 24, maxPlayers: 24, botSkill: 4 }, def);
     join(room, 'hero');
-    const t = createTactics(room, 'highline', seed);
+    const t = createTactics(room, 'highline', seed, FULL_FORCES);
     const tick = room.tick.bind(room);
     room.tick = () => {
       tick();

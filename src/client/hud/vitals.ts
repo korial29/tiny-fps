@@ -14,6 +14,12 @@ import { set } from './dom';
 import type { createMenu } from './menu';
 import type { Hud } from './types';
 
+/**
+ * The counter's glyphs the system's font lacks: magazines whole and open, rounds and spent ones, no
+ * end. The first layout of them looks for a font that has them, some 60 to 90 ms on an M2.
+ */
+export const GLYPHS = '▮▯●○∞';
+
 /** The vitals of `screen` (its <ul> and <dl>); `picked`: the choice of the Game panel, for the class. */
 export const createVitals = (
   screen: HTMLElement,
@@ -40,6 +46,14 @@ export const createVitals = (
   };
   const [life, ammo] = [one('ul'), one('dl')];
   const [count, spare, slots] = [one('data'), one('dl span'), one('dl small')];
+  // Laid out once now, unseen, behind the loading screen: a page that hides the HUD (the tactics
+  // view) stalled the frame that first showed it, its first Tab (2026-12-24).
+  [ammo.hidden, ammo.style.visibility] = [false, 'hidden'];
+  count.textContent = GLYPHS;
+  spare.textContent = `${GLYPHS}\n${GLYPHS}`;
+  ammo.getBoundingClientRect();
+  [ammo.hidden, ammo.style.visibility] = [true, ''];
+  count.textContent = spare.textContent = '';
   return {
     magazines(sizes) {
       mags = sizes;

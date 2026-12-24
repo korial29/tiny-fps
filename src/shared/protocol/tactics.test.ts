@@ -19,6 +19,8 @@ const frame: TacticsFrame = {
   ],
   squads: [
     {
+      n: 0,
+      wave: 0,
       order: 'move',
       aggressive: true,
       formation: 2,
@@ -28,6 +30,8 @@ const frame: TacticsFrame = {
       at: [-12.5, 3, 40.0625],
     },
     {
+      n: 1,
+      wave: 63,
       order: 'attack',
       aggressive: false,
       formation: 3,
@@ -36,12 +40,21 @@ const frame: TacticsFrame = {
       ids: [3, 4, 5, 6],
       at: [100, 0, -100],
     },
-    { order: 'hold', aggressive: false, formation: 0, high: false, type: 1, ids: [7, 8, 9] },
-    { order: 'follow', aggressive: true, formation: 1, high: true, type: 1, ids: [] },
+    {
+      n: 3,
+      wave: 2,
+      order: 'hold',
+      aggressive: false,
+      formation: 0,
+      high: false,
+      type: 1,
+      ids: [7, 8, 9],
+    },
   ],
   drops: [{ team: 1, n: 3, left: 12.5, due: 4321, at: [8, 2.5, -30] }],
   bank: 123.6,
   seen: [16, 21, 31],
+  seenTypes: [2, -1, 0],
   held: [12.3, 240],
   bought: [2, 0],
   up: [11, 9],
@@ -74,14 +87,16 @@ describe('the tactics frame', () => {
     expect(Math.abs(f.points[0].bar - 0.3333)).toBeLessThan(1 / 254);
   });
 
-  it('takes 79 bytes for 3 points and 4 squads, 11 a drop, and never more than the bound', () => {
-    expect(encodeTactics({ ...frame, drops: [] }).byteLength).toBe(79);
-    expect(encodeTactics(frame).byteLength).toBe(90);
-    expect(TACTICS_MAX_BYTES).toBe(21 + 16 + 52 + 88 + 8 + 83);
-    expect(TACTICS_MAX_BYTES).toBeLessThanOrEqual(272);
+  it('takes 83 bytes for 3 points and 4 squads, 11 a drop, one an enemy seen, and never more than the bound', () => {
+    const four = { ...frame, squads: Array(4).fill(frame.squads[0]) };
+    expect(encodeTactics({ ...four, drops: [], seen: [] }).byteLength).toBe(83);
+    expect(encodeTactics({ ...four, seen: [] }).byteLength).toBe(94);
+    expect(encodeTactics(four).byteLength).toBe(97);
+    expect(TACTICS_MAX_BYTES).toBe(21 + 16 + 56 + 88 + 8 + 16 + 83);
     const big = {
       ...frame,
       points: Array(20).fill(frame.points[0]),
+      seen: Array.from({ length: ALL / 2 }, (_, k) => k),
       drops: Array(20).fill(frame.drops[0]),
     };
     expect(encodeTactics(big).byteLength).toBeLessThanOrEqual(TACTICS_MAX_BYTES);
@@ -90,6 +105,19 @@ describe('the tactics frame', () => {
   it('clamps the bank and drops ids that are not a player', () => {
     const f = decodeTactics(encodeTactics({ ...frame, bank: 1e9, seen: [-1, ALL, 3] }))!;
     expect([f.bank, f.seen]).toEqual([65535, [3]]);
+  });
+
+  it('keeps each squad’s number past a lost one, and each enemy’s type by his id', () => {
+    const f = decodeTactics(encodeTactics({ ...frame, seen: [21, 16], seenTypes: [1, 2] }))!;
+    expect(f.squads.map(q => [q.n, q.wave])).toEqual([
+      [0, 0],
+      [1, 63],
+      [3, 2],
+    ]);
+    expect([f.seen, f.seenTypes]).toEqual([
+      [16, 21],
+      [2, 1],
+    ]);
   });
 
   it('rejects a frame of another type, a wrong length or an unknown order', () => {
@@ -124,12 +152,11 @@ describe('the tactics text messages', () => {
       { t: 'order', squads: [0, 2], kind: 'move', to: [1, 2, 3], arg: 1.5 },
       { t: 'order', squads: [1], kind: 'attack', foe: 7 },
       { t: 'order', squads: [3], kind: 'formation' },
-      { t: 'buy', kind: 2, pad: true },
-      { t: 'buy', kind: 0 },
+      { t: 'recruit', kind: 2, pad: true },
       { t: 'recruit', kind: 1 },
       { t: 'recruit', kind: 1, cancel: true },
       { t: 'drop', at: [10, 0, -20] },
-      { t: 'ready', force: [0, 1, 1] },
+      { t: 'ready' },
       { t: 'possess', on: true },
     ];
     for (const m of msgs) {
@@ -138,7 +165,7 @@ describe('the tactics text messages', () => {
   });
 
   it('accepts every order kind', () => {
-    for (const kind of ['hold', 'stop', 'cover', 'formation', 'stance', 'buy']) {
+    for (const kind of ['hold', 'stop', 'cover', 'formation', 'stance']) {
       expect(p({ t: 'order', squads: [0], kind })).not.toBeNull();
     }
   });
@@ -162,15 +189,13 @@ describe('the tactics text messages', () => {
       { t: 'order', squads: [0], kind: 'attack', foe: BODIES },
       { t: 'order', squads: [0], kind: 'hold', arg: 'x'.repeat(17) },
       { t: 'order', squads: [0], kind: 'hold', arg: {} },
-      { t: 'buy', kind: -1 },
+      { t: 'buy', kind: 0 },
+      { t: 'order', squads: [0], kind: 'buy' },
       { t: 'recruit', kind: -1 },
       { t: 'recruit', kind: 1, cancel: 1 },
-      { t: 'buy', kind: 2, pad: 1 },
+      { t: 'recruit', kind: 2, pad: 1 },
       { t: 'drop', at: [0, 0] },
       { t: 'drop', at: 'here' },
-      { t: 'ready', force: [] },
-      { t: 'ready', force: [0, 0, 0, 0, 0] },
-      { t: 'ready', force: [99] },
       { t: 'possess', on: 1 },
     ];
     for (const m of bad) {

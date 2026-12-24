@@ -23,4 +23,29 @@ describe('ctfOf', () => {
     const w = build(BEACH);
     expect(ctfOf(w, snap, () => undefined, lists(w), 'gear').bases).toHaveLength(2);
   });
+  it('leaves the racks and the packs out of a bare view, the flags and bases kept', () => {
+    const w = build(BEACH);
+    const full = { ...snap, packs: 2 ** 40 } as Snapshot;
+    const all = { ...lists(w), racks: [[1, 0, 2] as [number, number, number]] };
+    const seen = ctfOf(w, full, () => undefined, all, 'gear', undefined, false);
+    expect('racks' in seen && seen.racks).toHaveLength(1);
+    const bare = ctfOf(w, full, () => undefined, all, 'gear', undefined, true);
+    expect(Object.keys(bare)).toEqual(expect.arrayContaining(['bases', 'flags']));
+    for (const key of [
+      'racks',
+      'blades',
+      'rails',
+      'rifles',
+      'flaks',
+      'rockets',
+      'packs',
+      'ammo',
+      'cells',
+      'vests',
+      'furies',
+      'plates',
+    ]) {
+      expect(bare, key).not.toHaveProperty(key);
+    }
+  });
 });

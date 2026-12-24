@@ -1,14 +1,13 @@
-// The reinforcements under way (moved out of tactics.ts, 2026-12-20): what a squad's reinforcement
-// brings and costs, its purchase, and the drops that land, each fighter back on his feet by the
-// dropship. The bank and the counts are tactics.ts's, handed in. No DOM.
+// The drops under way (moved out of tactics.ts, 2026-12-20): the new squads bought and the last
+// chance's free one, on their way and landed, each fighter on his feet by the dropship. Nobody buys
+// a squad's fallen back (the user, 2026-12-24). The counts are tactics.ts's, handed in. No DOM.
 import { TICK_HZ } from '../constants/core';
 import { respawn } from '../physics';
 import type { Room } from '../room';
 import type { PlayerState } from '../types';
 import { dropLanding } from './dropship/land';
-import type { Shop } from './force';
 import type { Point } from './points';
-import { costOf, dropOf, holds, landsAt, neediest } from './reinforce';
+import { dropOf, landsAt, neediest } from './reinforce';
 import type { Drop } from './reinforce';
 import { centreOf } from './squads';
 import type { Squad } from './squads';
@@ -19,7 +18,6 @@ export const createDrops = (o: {
   room: Room;
   squads: () => readonly Squad[];
   points: () => readonly Point[];
-  shops: () => readonly Shop[];
   alive: (id: number) => PlayerState | undefined;
   byId: () => ReadonlyMap<number, Player>;
   /** The fighters out of the match, and those landed this tick (their EV.RESPAWN is no death). */
@@ -27,7 +25,6 @@ export const createDrops = (o: {
   /** The fighters in no squad yet, or in a new one not landed (recruit.ts): undrawn. */
   benched: () => Set<number>;
   landed: Set<number>;
-  bank: number[];
   bought: number[];
   ticks: () => number;
   armOne: (p: Player) => void;
@@ -35,31 +32,19 @@ export const createDrops = (o: {
 }) => {
   const { alive } = o;
   let drops: Drop[] = [];
-  /**
-   * A squad's fighters down and not already in a drop: what a reinforcement brings. A second drop
-   * may follow one under way, so that a squad never counts more than its fighters, those in
-   * flight with them (the main session, 2026-12-20).
-   */
   const flying = (sq: Squad) =>
     new Set(drops.filter(d => d.team === sq.team && d.n === sq.n).flatMap(d => d.ids));
+  /** A squad's fighters down and not already in a drop. */
   const missing = (sq: Squad) => {
     const on = flying(sq);
     return sq.ids.filter(id => !alive(id) && !on.has(id));
   };
-  /** What reinforcing `sq` costs now, its fighters in flight counted up: Infinity, nothing to buy. */
-  const priceOf = (sq: Squad): number =>
-    costOf(
-      sq.ids.length - missing(sq).length,
-      holds(o.points(), sq.team, 'generator'),
-      sq.type,
-      o.shops()[sq.team].kinds,
-    );
   /**
    * `sq`'s fighters down on their way: they land `delay` seconds on (DROP_DELAY), at a flank its side holds
    * (A or C) with `pad` or when nearer its goal, else at the side's landing zone (reinforce.ts
    * landsAt()).
    */
-  const fly = (sq: Squad, pad: boolean, ids: number[], delay?: number): void => {
+  const fly = (sq: Squad, pad: boolean, ids: number[] = missing(sq), delay?: number): void => {
     const c = sq.command;
     const goal = c.kind === 'move' || c.kind === 'attack' ? c.at : centreOf(sq, alive);
     drops.push(
@@ -80,8 +65,8 @@ export const createDrops = (o: {
     fly(sq, pad, missing(sq), delay);
   };
   /**
-   * The free squad of `team`'s last chance on its way (vehicles/chance.ts): its neediest one
-   * (reinforce.ts neediest()), `men` fighters at most, no purchase. The squad, or none short of anyone.
+   * The fallen of `team`'s neediest squad (reinforce.ts neediest()) on their way for its last
+   * chance (vehicles/chance.ts), `men` at most, no purchase. The squad, or none short of anyone.
    */
   const rally = (team: number, men: number): Squad | undefined => {
     const mine = o.squads().filter(s => s.team === team);
@@ -97,16 +82,6 @@ export const createDrops = (o: {
     }
     fly(mine[k], false, missing(mine[k]).slice(0, men));
     return mine[k];
-  };
-  /** Buys `sq` its reinforcement when its side can pay (send()). Whether it was bought. */
-  const buy = (sq: Squad, pad = false): boolean => {
-    const cost = priceOf(sq);
-    if (!(cost <= o.bank[sq.team])) {
-      return false;
-    }
-    o.bank[sq.team] -= cost;
-    send(sq, pad);
-    return true;
   };
   /**
    * The drops due this tick: each fighter back on his feet in a spread round the landing spot, his
@@ -151,11 +126,11 @@ export const createDrops = (o: {
   };
 
   return {
-    missing,
-    priceOf,
-    buy,
     send,
+    fly,
     rally,
+    /** Whether anyone of `sq` is on his way in a drop. */
+    coming: (sq: Squad) => flying(sq).size > 0,
     land,
     /** The drops under way. */
     list: (): readonly Drop[] => drops,

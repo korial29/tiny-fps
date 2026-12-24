@@ -1,65 +1,43 @@
-// The vehicles' part of the requisition's maths (the user, 2026-12-22): what a side's vehicles cost
-// from the same budget as its squads, and the enemy commander's seeded pick. Only a map with motor
-// pools (WorldDef.open) sells any: elsewhere Shop.vehicles is unset. Pure, no DOM (shop.test.ts).
-import { GENERATOR_CUT, REBUY_SHARE } from '../data';
-import { enemyForce, leftOf, valid } from '../force';
+// What a side starts a match with, and what its vehicles cost (the user, 2026-12-22 and 24). Only a
+// map with motor pools (WorldDef.open) sells any: elsewhere Shop.vehicles is unset. Pure, no DOM
+// (shop.test.ts).
+import { FIRST, GENERATOR_CUT } from '../data';
+import { costOfForce } from '../force';
 import type { Force, Shop } from '../force';
 import type { WorldDef } from '../../world';
-import { JEEP, MAX_VEHICLES, TAKES, VEHICLE_KINDS } from './data';
+import { AGAIN_SHARE, JEEP, VEHICLE_KINDS } from './data';
 
 /** `shop` with the vehicles for sale on `def`: none without motor pools. */
 export const stocked = (shop: Shop, def: WorldDef): Shop =>
   def.open?.pools ? { ...shop, vehicles: VEHICLE_KINDS } : shop;
 
-/** Points the vehicles `list` (kinds) cost. */
-export const costOfVehicles = (list: readonly number[], shop: Shop): number =>
-  list.reduce((sum, k) => sum + (shop.vehicles?.[k]?.cost ?? Infinity), 0);
+/** What a side starts with: its squads and its vehicles, by kind. */
+export interface Start {
+  force: Force;
+  vehicles: readonly number[];
+}
 
-/** Points of the budget `force` and `vehicles` leave unspent: the bank at the drop. */
-export const leftWith = (force: Force, vehicles: readonly number[], shop: Shop): number =>
-  leftOf(force, shop) - costOfVehicles(vehicles, shop);
+/**
+ * Every side's start, a person's or the AI's (the user, 2026-12-24, as in Dune 2000: no troops picked
+ * before the match, they are bought during it): a squad of its kind named FIRST, its cheapest without
+ * one, and a jeep where the map has motor pools.
+ */
+export const startOf = (shop: Shop): Start => {
+  const named = shop.kinds.findIndex(k => k.name === FIRST);
+  const cheapest = shop.kinds.reduce((k, t, i) => (t.cost < shop.kinds[k].cost ? i : k), 0);
+  return { force: [named < 0 ? cheapest : named], vehicles: shop.vehicles ? [JEEP] : [] };
+};
 
-/** Whether a vehicle of `kind` may join them: a free place and the points for it. */
-export const canAddVehicle = (
-  force: Force,
-  vehicles: readonly number[],
-  kind: number,
-  shop: Shop,
-): boolean =>
-  vehicles.length < MAX_VEHICLES &&
-  (shop.vehicles?.[kind]?.cost ?? Infinity) <= leftWith(force, vehicles, shop);
+/** Points of the budget a start leaves at list price: the bank from the first tick. */
+export const leftWith = ({ force, vehicles }: Start, shop: Shop): number =>
+  shop.budget -
+  costOfForce(force, shop.kinds) -
+  vehicles.reduce((sum, k) => sum + (shop.vehicles?.[k]?.cost ?? 0), 0);
 
-/** Whether `force` with `vehicles` may be deployed: valid() squads, 2 vehicles at most, within the budget. */
-export const validWith = (force: Force, vehicles: readonly number[], shop: Shop): boolean =>
-  valid(force, shop) && vehicles.length <= MAX_VEHICLES && leftWith(force, vehicles, shop) >= 0;
-
-/** What a vehicle of `kind` costs during the match: a lost one bought `again` at the squads' share, the generator's cut off. */
+/** What a vehicle of `kind` costs during the match: a lost one bought `again` at AGAIN_SHARE, the generator's cut off. */
 export const vehicleCost = (kind: number, shop: Shop, again: boolean, generator: boolean): number =>
   Math.round(
     (shop.vehicles?.[kind]?.cost ?? Infinity) *
-      (again ? REBUY_SHARE : 1) *
+      (again ? AGAIN_SHARE : 1) *
       (generator ? 1 - GENERATOR_CUT : 1),
   );
-
-/**
- * The enemy commander's requisition for match `seed`: TAKES of the time a jeep (two AIs draw
- * apart, `team`), with the force the rest of the budget pays (two squads at least), else no vehicle.
- */
-export const enemyPick = (
-  seed: number,
-  shop: Shop,
-  team = 0,
-): { force: Force; vehicles: number[] } => {
-  // A draw of a multiplicative hash of the seed, apart from enemyForce()'s.
-  const z = Math.imul((seed + 1 + 7 * team) ^ 0x9e3779b9, 0x85ebca6b);
-  const drawn = (Math.imul(z ^ (z >>> 13), 0xc2b2ae35) >>> 8) / 2 ** 24;
-  const jeep = shop.vehicles?.[JEEP];
-  if (jeep && drawn < TAKES) {
-    const rest = { ...shop, budget: shop.budget - jeep.cost };
-    const force = enemyForce(seed, rest);
-    if (force.length > 1 && validWith(force, [JEEP], shop)) {
-      return { force, vehicles: [JEEP] };
-    }
-  }
-  return { force: enemyForce(seed, shop), vehicles: [] };
-};

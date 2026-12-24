@@ -255,6 +255,19 @@ export const SKIN = `
   height: 100%;
   background: linear-gradient(#ffe08a, #c99a1e);
 }
+/* A type's insignia (insignia.ts), two CSS pixels a pixel, in a picture's lower left corner. */
+.rts-page .badge {
+  box-sizing: content-box;
+  padding: 2px;
+  background: #14161ce6;
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  fill: var(--team, #f2c94c);
+}
+.rts-page .face .badge {
+  bottom: 12px;
+}
 /* A squad's portrait. */
 .rts-page .face {
   position: relative;
@@ -320,18 +333,6 @@ export const SKIN = `
 .rts-page .face .pips u.up {
   background: linear-gradient(#b4ec92, #5da33a);
 }
-#rts-squads [data-buy] {
-  display: block;
-  margin-top: 4px;
-  line-height: 18px;
-  color: #b4b0a4;
-  background: #1b1e26;
-  box-shadow: ${RAISED};
-}
-#rts-squads [data-buy].can {
-  color: #14161c;
-  background: linear-gradient(#ffe08a, #d9ab33);
-}
 #rts-bar > div {
   display: flex;
   gap: 4px;
@@ -393,7 +394,6 @@ export const SKIN = `
   display: none;
 }
 #rts-side .card.hover,
-#rts-squads [data-buy].hover,
 .rts-page .face.hover,
 #rts-bar b.hover {
   filter: brightness(1.3);

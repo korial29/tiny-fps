@@ -9,8 +9,11 @@ export interface TacticsSetup {
   /** Each side's budget and kinds (SHOP: BUDGET over SQUAD_TYPES). */
   mine?: Shop;
   foe?: Shop;
-  /** The enemy's force, by index into its kinds: drawn from `seed` in its shop when unset. */
-  foeForce?: Force;
+  /**
+   * The squads the player's side, then the enemy's, starts with, by index into its kinds, no vehicle
+   * with them: for the tests and the camera harness alone (vehicles/shop.ts startOf() when unset).
+   */
+  forces?: readonly [Force | undefined, Force | undefined];
   /** The hero's side starts each match holding the point nearest its landing zone. */
   defend?: boolean;
   /**

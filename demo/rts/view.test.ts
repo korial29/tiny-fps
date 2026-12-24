@@ -3,10 +3,16 @@ import { overview } from '../../src/client/play/frame/overview';
 import { installView } from './view';
 
 /** installView with stubs for only what it touches while installing and in `overview.seen`. */
-const setup = (paused: boolean) => {
+const setup = (paused: boolean, on = () => true) => {
   const marks = { draw: vi.fn(), clear: vi.fn() };
   const none = (): never[] => [];
-  const side = { squads: none, points: none, vehicles: none, team: () => 0 };
+  const side = {
+    squads: none,
+    points: none,
+    vehicles: none,
+    team: () => 0,
+    types: () => new Map(),
+  };
   const control = {
     selected: none,
     vehicles: none,
@@ -18,7 +24,7 @@ const setup = (paused: boolean) => {
   const view = installView({
     link: { world: { def: {} }, side, look: undefined } as never,
     cam: {} as never,
-    on: () => true,
+    on,
     control: control as never,
     marks: marks as never,
     covered: () => undefined as never,
@@ -43,5 +49,19 @@ describe('tactics markers under the pause menu', () => {
     expect(marks.draw).toHaveBeenCalledTimes(1);
     expect(marks.clear).not.toHaveBeenCalled();
     view.uninstall();
+  });
+});
+
+describe('the racks and the pick-ups', () => {
+  it('are left out of the tactics view, drawn in first person and once the page is gone', () => {
+    let up = true;
+    const { view } = setup(false, () => up);
+    expect(overview.bare?.()).toBe(true);
+    up = false;
+    expect(overview.bare?.()).toBe(false);
+    up = true;
+    expect(overview.bare?.()).toBe(true);
+    view.uninstall();
+    expect(overview.bare).toBeUndefined();
   });
 });

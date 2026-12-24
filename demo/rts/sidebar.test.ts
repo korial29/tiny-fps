@@ -30,7 +30,8 @@ const squad: Sidebar['squads'][number] = {
   aggressive: true,
   formation: 'wedge',
   selected: false,
-  cost: 40,
+  n: 0,
+  type: 1,
 };
 const shown = (bank: number, squads = 1): Sidebar => ({
   bank,
@@ -39,7 +40,7 @@ const shown = (bank: number, squads = 1): Sidebar => ({
     { name: 'Assault', about: '', role: 0, size: 4, cost: 80, price: squads < 4 ? 80 : Infinity },
     { name: 'Heavy', about: '', role: 4, size: 4, cost: 110, price: squads < 4 ? 110 : Infinity },
   ],
-  squads: Array.from({ length: squads }, () => squad),
+  squads: Array.from({ length: squads }, (_, n) => ({ ...squad, n })),
   selected: [],
 });
 
@@ -71,14 +72,17 @@ describe('the sidebar', () => {
     expect(slotsHtml(loading(false))).toContain('4 / 4');
   });
 
-  it('tells a squad’s fighters, its reinforcement and its drop', () => {
+  it('tells a squad’s name, fighters and drop, its number its own, and sells nothing', () => {
     const s = shown(50);
     const html = (v: Sidebar) => stripHtml(v, () => undefined);
-    expect(html(s)).toContain('>+1 · 40</b>');
+    expect(html(s)).toContain('<small>Scouts</small>');
+    expect(html(s)).not.toContain('<b');
+    const third = html({ ...s, squads: [{ ...squad, n: 2 }] });
+    expect(third).toContain('data-squad="2"');
+    expect(third).toContain('<em>3</em>');
     expect(html(s).match(/class="up"/g)).toHaveLength(2);
-    const coming = { ...s, squads: [{ ...squad, up: 0, cost: Infinity, coming: 7.2 }] };
+    const coming = { ...s, squads: [{ ...squad, up: 0, coming: 7.2 }] };
     expect(html(coming)).toContain('<span class="drop">8</span>');
-    expect(html(coming)).not.toContain('data-buy');
   });
 });
 
@@ -109,7 +113,7 @@ describe('a click on the sidebar', () => {
     }
   };
 
-  it('buys, reinforces, selects and moves the camera, and never reaches the ground behind', () => {
+  it('buys, selects and moves the camera, and never reaches the ground behind', () => {
     vi.stubGlobal('requestAnimationFrame', () => 0);
     if (!('DOMRect' in globalThis)) {
       vi.stubGlobal(
@@ -148,7 +152,6 @@ describe('a click on the sidebar', () => {
       '[data-garage="0"]': [900, 300, 50, 50],
       '#rts-squads': [100, 480, 300, 110],
       '[data-squad="0"]': [110, 490, 67, 67],
-      '[data-buy="0"]': [110, 560, 67, 20],
       '#rts-bar': [0, 600, 800, 100],
       '[data-cmd="circle"]': [300, 620, 50, 50],
     });
@@ -164,8 +167,6 @@ describe('a click on the sidebar', () => {
       tactics: {
         squads: () => [sq],
         team: () => 0,
-        priceOf: () => 40,
-        bank: () => [90, 0],
         sees: () => false,
         vehicles: () => [],
         alive: (id: number) => (id === 7 ? { id, x: 30, y: 0, z: 60 } : undefined),
@@ -202,13 +203,13 @@ describe('a click on the sidebar', () => {
     expect(cam.z).toBeCloseTo(60);
     expect(cam.x).toBeGreaterThan(30);
     expect(cam.x).toBeLessThan(50);
+    // Under it, its name: nothing.
     click(120, 565);
-    expect(sent.at(-1)).toMatchObject({ t: 'order', kind: 'buy', squads: [0] });
     // On its bare ground: nothing given, nothing unselected.
     click(850, 600);
     expect(hitAt(850, 600)).toEqual({ kind: 'bar' });
     expect(control.selected()).toEqual([sq]);
-    expect(sent).toHaveLength(3);
+    expect(sent).toHaveLength(2);
     // What a part is comes on hover.
     hoverAt(310, 630);
     expect(document.querySelector<HTMLElement>('#rts-tip')!.hidden).toBe(false);

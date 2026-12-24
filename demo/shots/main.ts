@@ -50,7 +50,6 @@ import type { Cam, Fly } from '../shots-types';
 import { KIND, setKin } from '../shots-survival';
 import { cfg, ROLES, color, w, h } from './config';
 import { st, id, RISER, LEECH } from './state';
-import { reqShown } from './map';
 import { canvas, rd, champion } from './scene';
 import { reset, dress } from './reset';
 import { step } from './step';
@@ -127,7 +126,7 @@ const shots = {
     for (let i = 0; i < steps; i++) {
       step(cam);
     }
-    return champion || reqShown ? DOM_SHOT : canvas.toDataURL('image/png');
+    return champion ? DOM_SHOT : canvas.toDataURL('image/png');
   },
 };
 (window as unknown as { shots: typeof shots }).shots = shots;

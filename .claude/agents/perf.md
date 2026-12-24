@@ -67,11 +67,12 @@ Tactics is not the FPS view, and `--monkey --game tactics` loads the RTS page,
 match the title page's Battle opens, bots on both sides, played by the seeded
 plan of `demo/perf-rts-plan.ts` through the window's mouse and keys (camera pan
 by arrows and edges, zoom, turn, selection by click, box and digits, move and
-attack orders, the order keys, recruit and buy; the requisition is deployed at
-the start). It shares the FPS monkey's probe, drop detector, replays
+attack orders, the order keys, recruit and buy, and Tab into the hero's eyes and
+back, twice at least in 90 s, each switch's longest frame reported; the match starts by itself with
+a squad of Scouts a side). It shares the FPS monkey's probe, drop detector, replays
 (`--tries`, `--from`/`--to`), screenshots and report, and its replay command
 carries `--game tactics`. Same seed, same inputs. Look at the start picture
-(`drop-start.png`, the requisition) and one drop's picture: they must show the
+(`drop-start.png`, the overhead view) and one drop's picture: they must show the
 overhead view. `--defend` and `--generated` do not apply. `--target` and the
 sweeps stay on the FPS page: never measure the FPS view in place of the RTS.
 

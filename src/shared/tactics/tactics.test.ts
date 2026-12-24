@@ -2,25 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import { Room } from '../room';
 import { join } from '../../../test/bot';
-import { BUDGET, DROP_DELAY, GENERATOR_CUT, RADAR_R, TOP_UP } from './data';
+import { FULL_FORCE, FULL_FORCES } from '../../../test/tactics';
+import { BUDGET, RADAR_R } from './data';
 import type { Force } from './force';
-import { costOfForce, enemyForce, rebuyOf } from './force';
-import { landingOf } from './reinforce';
+import { costOfForce } from './force';
 import { createTactics } from './tactics';
 
 const setUp = () => {
   const room = new Room({ map: 'highline', bots: 24, maxPlayers: 24, botSkill: 4 });
   join(room, 'hero');
-  const t = createTactics(room, 'highline');
+  const t = createTactics(room, 'highline', 0, FULL_FORCES);
   const tick = room.tick.bind(room);
   room.tick = () => {
     tick();
     t.after();
   };
   t.setup(room.players().find(p => !p.bot)!.info.id);
-  // The bank starts at the requisition's leftover: these tests count from nothing. The squad is
-  // the Heavy's, four fighters, so that a top-up and a rebuy are the whole of its price list.
-  t.bank().fill(0);
   const sq = t.squads().filter(s => s.team === t.team())[2];
   return { room, t, sq };
 };
@@ -59,77 +56,6 @@ describe('the squads’ commands', () => {
   });
 });
 
-describe('the reinforcements', () => {
-  const down = (room: Room, ids: number[]) => {
-    for (const p of room.players().filter(q => ids.includes(q.info.id))) {
-      p.state.hp = 0;
-      p.state.down = 120;
-    }
-    room.tick();
-  };
-
-  it('earns each second, tops up a squad 15 s after the call, and the newcomers take its order', () => {
-    const { room, t, sq } = setUp();
-    for (let k = 0; k < TICK_HZ; k++) {
-      room.tick();
-    }
-    expect(t.bank()[sq.team]).toBeCloseTo(t.income(sq.team), 1);
-    const lost = sq.ids.slice(0, 2);
-    down(room, lost);
-    expect(t.priceOf(sq)).toBe(TOP_UP);
-    expect(t.buy(sq)).toBe(false);
-    t.bank()[sq.team] = TOP_UP + 1;
-    expect(t.buy(sq)).toBe(true);
-    expect(t.bank()[sq.team]).toBeCloseTo(1, 3);
-    expect(t.priceOf(sq)).toBe(Infinity);
-    for (let k = 0; k < DROP_DELAY * TICK_HZ - 2; k++) {
-      room.tick();
-    }
-    expect(lost.some(id => t.alive(id))).toBe(false);
-    room.tick();
-    room.tick();
-    const zone = landingOf(room.world, sq.team);
-    for (const id of lost) {
-      const p = t.alive(id)!;
-      expect(Math.hypot(p.x - zone[0], p.z - zone[2])).toBeLessThan(8);
-      expect(room.orders.get(id)).toBeDefined();
-    }
-    expect(t.bought()[sq.team]).toBe(1);
-    // Back up, and no death counted for the landing: they stay up on the next ticks.
-    room.tick();
-    expect(lost.every(id => t.alive(id))).toBe(true);
-  });
-
-  it('queues a second drop behind one under way, never more than the squad', () => {
-    const { room, t, sq } = setUp();
-    down(room, sq.ids.slice(0, 2));
-    t.bank()[sq.team] = 100;
-    expect(t.buy(sq)).toBe(true);
-    expect(t.priceOf(sq)).toBe(Infinity);
-    down(room, sq.ids.slice(2, 3));
-    expect(t.priceOf(sq)).toBe(TOP_UP);
-    expect(t.buy(sq)).toBe(true);
-    expect(t.drops().map(d => d.ids.length)).toEqual([2, 1]);
-    expect(t.buy(sq)).toBe(false);
-    for (let k = 0; k < DROP_DELAY * TICK_HZ + 2; k++) {
-      room.tick();
-    }
-    expect(sq.ids.filter(id => t.alive(id)).length).toBe(4);
-  });
-
-  it('buys a wiped squad back whole', () => {
-    const { room, t, sq } = setUp();
-    down(room, sq.ids);
-    expect(t.priceOf(sq)).toBe(rebuyOf(sq.type));
-    t.bank()[sq.team] = rebuyOf(sq.type);
-    expect(t.buy(sq)).toBe(true);
-    for (let k = 0; k < DROP_DELAY * TICK_HZ + 1; k++) {
-      room.tick();
-    }
-    expect(sq.ids.every(id => t.alive(id))).toBe(true);
-  });
-});
-
 describe('the buildings’ bonuses', () => {
   const own = (t: ReturnType<typeof setUp>['t'], k: number, team: number) => {
     Object.assign(t.points()[k], { owner: team, bar: team ? -1 : 1 });
@@ -163,51 +89,14 @@ describe('the buildings’ bonuses', () => {
       expect(t.onRadar(1 - team, at)).toBe(false);
     }
   });
-
-  it.each([0, 2])('cuts the price with the generator (B), and lands on flank %i with Shift', k => {
-    const { room, t, sq } = setUp();
-    for (const p of room.players().filter(q => sq.ids.slice(0, 2).includes(q.info.id))) {
-      p.state.down = 120;
-    }
-    room.tick();
-    expect(t.priceOf(sq)).toBe(TOP_UP);
-    own(t, 1, sq.team);
-    own(t, k, sq.team);
-    expect(t.priceOf(sq)).toBe(TOP_UP * (1 - GENERATOR_CUT));
-    t.bank()[sq.team] = TOP_UP;
-    expect(t.buy(sq, true)).toBe(true);
-    expect(t.bank()[sq.team]).toBeCloseTo(TOP_UP * GENERATOR_CUT, 3);
-    expect(t.drops()[0].at).toEqual(t.points()[k].at);
-  });
 });
 
-describe('the enemy commander’s reinforcements', () => {
-  it.each([0, 2])(
-    'buys its weakest squad back when it can pay, on flank %i when it holds it',
-    k => {
-      const { room, t } = setUp();
-      const foe = t.squads().filter(s => s.team !== t.team());
-      for (const p of room.players().filter(q => foe[2].ids.includes(q.info.id))) {
-        p.state.down = 120;
-      }
-      Object.assign(t.points()[k], { owner: foe[2].team, bar: foe[2].team ? -1 : 1 });
-      t.bank()[foe[2].team] = rebuyOf(foe[2].type) + 5;
-      for (let k = 0; k < 5 * TICK_HZ; k++) {
-        room.tick();
-      }
-      expect(t.bought()[foe[2].team]).toBe(1);
-      expect(t.bank()[foe[2].team]).toBeLessThan(rebuyOf(foe[2].type));
-      expect(t.drops()[0]).toMatchObject({ n: foe[2].n, at: t.points()[k].at });
-    },
-  );
-});
-
-describe('the requisition’s forces', () => {
-  /** A room with the room's full 32, the hero's force `mine`, the enemy's from seed `seed`. */
-  const deployed = (mine: Force, seed: number) => {
+describe('the forces given', () => {
+  /** A room with the room's full 32, the hero's force `mine`, the enemy's FULL_FORCE. */
+  const deployed = (mine: Force) => {
     const room = new Room({ map: 'highline', bots: 32, maxPlayers: 32, botSkill: 4 });
     join(room, 'hero');
-    const t = createTactics(room, 'highline', seed);
+    const t = createTactics(room, 'highline', 3, { forces: [undefined, FULL_FORCE] });
     const tick = room.tick.bind(room);
     room.tick = () => {
       tick();
@@ -221,13 +110,13 @@ describe('the requisition’s forces', () => {
     ['four Scouts', [1, 1, 1, 1]],
     ['one Heavy', [2]],
     ['Assault, Heavy, Assault', [0, 2, 0]],
-  ])('runs a few hundred ticks with %s against the enemy’s pick, no error', (_, mine) => {
-    const { room, t } = deployed(mine, 3);
-    const foes = enemyForce(3);
+  ])('runs a few hundred ticks with %s against a full force, no error', (_, mine) => {
+    const { room, t } = deployed(mine);
+    const foes = FULL_FORCE;
     const side = (team: number) => t.squads().filter(s => s.team === team);
     expect(side(t.team()).map(s => s.type)).toEqual(mine);
     expect(side(1 - t.team()).map(s => s.type)).toEqual(foes);
-    // Each side's bank starts at what its requisition left unspent.
+    // Each side's bank starts at what its force left unspent.
     expect(t.bank()[t.team()]).toBe(BUDGET - costOfForce(mine));
     expect(t.bank()[1 - t.team()]).toBe(BUDGET - costOfForce(foes));
     for (let k = 0; k < 400; k++) {
@@ -239,17 +128,5 @@ describe('the requisition’s forces', () => {
     expect(benched.length).toBe(32 - fielded);
     expect(benched.every(p => !t.alive(p.info.id))).toBe(true);
     expect(t.sides()[t.team()]).toBeGreaterThan(0);
-  });
-
-  it('gives the enemy the same force for a seed, whatever the hero picks', () => {
-    const foes = (mine: Force) => {
-      const { t } = deployed(mine, 5);
-      return t
-        .squads()
-        .filter(s => s.team !== t.team())
-        .map(s => s.type);
-    };
-    expect(foes([0])).toEqual(enemyForce(5));
-    expect(foes([1, 1, 1, 1])).toEqual(enemyForce(5));
   });
 });

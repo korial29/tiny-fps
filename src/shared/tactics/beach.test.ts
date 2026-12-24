@@ -2,6 +2,7 @@
 // seed and a forest seed with their buildings, and a forest seed without, lands both sides and
 // sends their squads for the points, red's by the player's orders, blue's by its commander's;
 // nobody swims out to sea on the way (an inlet is waded), nobody is left standing in the trees.
+import { FULL } from '../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import type { Every } from '../types';
@@ -21,7 +22,7 @@ describe.each([
   [5, false],
 ])('a tactics match on Landfall (seed %s)', (mapSeed, sited) => {
   it('drops both sides and sends their squads to the points, nobody out at sea', () => {
-    const m = createMatch({ map: 'landfall', seed: 5, mapSeed }, every);
+    const m = createMatch({ ...FULL, map: 'landfall', seed: 5, mapSeed }, every);
     expect(!!siteIn(m.def)).toBe(sited);
     expect(m.room.world.def).toBe(m.def);
     join(m.room, 'hero');
@@ -73,11 +74,10 @@ describe.each([
     }
     expect(deep, 'fighter-ticks swimming').toBe(0);
     for (const team of [0, 1]) {
-      const ids = m.tactics
-        .squads()
-        .filter(s => s.team === team)
-        .flatMap(s => s.ids)
-        .filter(id => from.has(id));
+      // Those who landed, their squads lost since or not.
+      const ids = m.room
+        .players()
+        .flatMap(p => (p.info.team === team && from.has(p.info.id) ? [p.info.id] : []));
       const moved = ids.filter(id => far.get(id)! > 10);
       expect(moved.length, `team ${team}'s fighters on the move`).toBeGreaterThan(0.8 * ids.length);
     }

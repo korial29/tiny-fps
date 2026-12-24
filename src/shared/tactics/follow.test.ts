@@ -29,6 +29,7 @@ const catchUp = (from: Vec3, moves?: Vec3, limit = 90): number => {
   const sq: Squad = {
     team: hero.info.team,
     n: 0,
+    wave: 0,
     type: 0,
     role: 0,
     ids: [hero.info.id, ...mates.map(p => p.info.id)],

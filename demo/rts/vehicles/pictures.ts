@@ -1,4 +1,4 @@
-// The vehicles' pictures for the consoles and the requisition (the user, 2026-12-23: beside the
+// The vehicles' pictures for the consoles (the user, 2026-12-23: beside the
 // classes' build icons): each drawn once from the game's own model, in our side's colour, the jeep
 // in the map's own look, at the classes' tiles' size (cast-art.ts). No picture file. Its models
 // come with their chunks, loaded once the page is up.

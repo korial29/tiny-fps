@@ -128,6 +128,7 @@ export const socketLink = ({ ws, map, open: seed, print, played }: Met): Tactics
     seated: () => seat !== undefined,
     seat: () => {},
     held: () => held,
+    asks: true,
     wait: () =>
       wait === undefined
         ? undefined

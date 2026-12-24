@@ -13,7 +13,7 @@ export const SLOTS = MAX_VEHICLES + 1;
 export const CREW = 2 * (MAX_VEHICLES * SEATS_OF + 1);
 export const BODIES = ALL + CREW;
 
-/** What a side may buy: `cost` in points, `crew` included in it, `about` the requisition's line. */
+/** What a side may buy: `cost` in points, `crew` included in it, `about` a line on it. */
 export interface VehicleKind {
   name: string;
   cost: number;
@@ -34,15 +34,28 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
 ];
 
 /**
+ * The share of its price a lost jeep is bought again at. The squads had the same until the user's
+ * 2026-12-24 (a lost squad is bought anew, at full price); the jeep keeps it.
+ */
+export const AGAIN_SHARE = 0.5;
+
+/**
  * The last chance (chance.ts; the user, 2026-12-22): a side gets one free plane a match once the
  * enemy holds the majority of the points (all of them until 2026-12-23) and this share at most of
- * the fighters it deployed is left, up or on their way; it is on its pad COMES_IN seconds later.
+ * the most fighters it has had at once is left, up or on their way; it is on its pad COMES_IN
+ * seconds later.
  */
 export const [LEFT, COMES_IN] = [0.5, 5];
 /**
+ * The fighters a side must have had at once for that share to count (the user, 2026-12-24): a side
+ * starts with one squad, and half of it lost in the first minute is no last stand. About two squads.
+ */
+export const RAISED = 8;
+/**
  * The most fighters of the free squad that comes with the plane (the user, 2026-12-23: the plane
- * alone turned round no more matches than without it): one of the side's own squads brought back
- * full (MAX_SIZE), by the usual drop, DROP_DELAY seconds on.
+ * alone turned round no more matches than without it), by the usual drop, DROP_DELAY seconds on:
+ * a new squad of the kind lost last while a slot is free, else the fallen of the neediest one (the
+ * user, 2026-12-24).
  * Measured then: 6 lost matches of 34 won with it, 3 without; two squads brought back, 11 of 23.
  */
 export const FREE_MEN = 4;
@@ -159,8 +172,8 @@ export const FAR_OFF: readonly [number, number] = [28, 38];
 
 // ---- The AI commander (ai.ts).
 
-/** The share of its matches it requisitions a vehicle in. */
-export const TAKES = 0.6;
+/** The squads it wants on the field before it buys a jeep (the user, 2026-12-24). */
+export const ARMY = 3;
 /** Seconds between two jeeps it buys during the match, and the points it leaves in the bank beside its reserve. */
 export const REST = 45;
 /**

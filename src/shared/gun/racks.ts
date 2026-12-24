@@ -17,9 +17,10 @@ import { within } from './maths';
 export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   // The rack fills the gun on arrival, not on every step spent in its circle.
   // Every rack serves both teams (the user, 2026-11-24): red takes from blue's and blue from
-  // red's. The xeno (no gear) takes nothing from them. A ranked room has none (racksOf()).
+  // red's. The xeno (no gear) takes nothing from them. A ranked room has none (racksOf());
+  // a tactics fighter not played by hand takes nothing (Kit.racks).
   const near = (key: 'rack' | 'blade' | 'rail' | 'rifle' | 'flak' | 'rocket') =>
-    racksOf(w).some(t => !!t[key] && within(p, t[key], RACK_R));
+    kit.racks !== false && racksOf(w).some(t => !!t[key] && within(p, t[key], RACK_R));
   // A class with no gear takes nothing from the racks, and carries nothing.
   const gear = kit.gear;
   if (!gear) {

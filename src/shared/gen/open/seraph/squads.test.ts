@@ -1,6 +1,7 @@
 // The tactics' squads on the open Seraphfall (the user, 2026-12-22): sent anywhere, over its bridges and
 // its choirs, they walk there without a jump or a fall in the lava. Highline's are in
 // tactics/open.test.ts.
+import { FULL } from '../../../../../test/tactics';
 import { describe, expect, it } from 'vitest';
 import { every, goals, trip } from '../../../../../test/trip';
 import { dropLanding } from '../../../tactics/dropship/land';
@@ -9,7 +10,7 @@ import { landingOf } from '../../../tactics/reinforce';
 
 describe('the tactics on the open Seraphfall', () => {
   it.each([1, 2, 4, 8, 12, 14])('sets both dropships down before their flags, seed %i', open => {
-    const m = createMatch({ map: 'seraphfall', seed: 5, open }, every);
+    const m = createMatch({ ...FULL, map: 'seraphfall', seed: 5, open }, every);
     expect(m.def.open).toBeDefined();
     for (const team of [0, 1] as const) {
       const [x, , z] = m.def.teams[team].base;

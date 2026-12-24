@@ -10,19 +10,17 @@ import type { Squad } from './squads';
 type Player = ReturnType<Room['players']>[number];
 
 /**
- * The fighter the hero `hero`, down where he lies (`at`), takes over: of his team's squads, a
- * fighter up of his own squad first, else of the others; the nearest each time. Undefined: none up.
+ * The fighter the hero `hero` of `team`, down where he lies (`at`), takes over: of his team's squads,
+ * a fighter up of his own squad first while it has any (it is off the field once lost, roll.ts), else of the others; the nearest each time. Undefined: none up.
  */
 export const heirOf = (
   squads: readonly Squad[],
   hero: number,
+  team: number,
   alive: (id: number) => PlayerState | undefined,
   at: { x: number; z: number },
 ): number | undefined => {
   const mine = squads.find(s => s.ids.includes(hero));
-  if (!mine) {
-    return undefined;
-  }
   const nearest = (ids: readonly number[]) => {
     let best: { id: number; d: number } | undefined;
     for (const id of ids) {
@@ -35,8 +33,8 @@ export const heirOf = (
     return best?.id;
   };
   return (
-    nearest(mine.ids) ??
-    nearest(squads.filter(s => s.team === mine.team && s !== mine).flatMap(s => s.ids))
+    nearest(mine?.ids ?? []) ??
+    nearest(squads.filter(s => s.team === team && s !== mine).flatMap(s => s.ids))
   );
 };
 

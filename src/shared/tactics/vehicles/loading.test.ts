@@ -116,7 +116,7 @@ describe('a jeep being loaded', () => {
 
   it('keeps its side in the match while it runs, not while it is held', () => {
     for (const held of [false, true]) {
-      const { t, room, send, ticks } = start();
+      const { bank, t, room, send, ticks } = start();
       send({});
       if (held) {
         send({});
@@ -126,6 +126,8 @@ describe('a jeep being loaded', () => {
           p.state.down = 1;
         }
       }
+      // Nothing left to buy a squad with.
+      bank()[0] = 0;
       ticks(2);
       expect(!!t.result()).toBe(held);
     }

@@ -70,11 +70,15 @@ describe('control points', () => {
     expect(winnerOf([0, WIN_HOLD])).toBe(1);
   });
 
-  it('wipes out a side with nobody up and no drop under way', () => {
-    expect(wipedOf([3, 1], [])).toEqual([]);
-    expect(wipedOf([0, 1], [])).toEqual([0]);
-    expect(wipedOf([0, 1], [{ team: 1 }])).toEqual([0]);
-    expect(wipedOf([0, 1], [{ team: 0 }])).toEqual([]);
-    expect(wipedOf([0, 0], [])).toEqual([0, 1]);
+  it('wipes out a side with nobody up and nothing that keeps it in', () => {
+    const only =
+      (...teams: number[]) =>
+      (team: number) =>
+        teams.includes(team);
+    expect(wipedOf([3, 1], only())).toEqual([]);
+    expect(wipedOf([0, 1], only())).toEqual([0]);
+    expect(wipedOf([0, 1], only(1))).toEqual([0]);
+    expect(wipedOf([0, 1], only(0))).toEqual([]);
+    expect(wipedOf([0, 0], only())).toEqual([0, 1]);
   });
 });

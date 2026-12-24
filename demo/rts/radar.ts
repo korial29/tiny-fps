@@ -128,7 +128,7 @@ export const createRadar = (o: {
     pen!.stroke();
   };
 
-  // Painted in idle time, under the requisition, not when the match starts.
+  // Painted in idle time, not in the first frame it shows.
   const paint = () => (ground ??= terrain(o.world, fit, level));
   if (pen) {
     (globalThis.requestIdleCallback ?? setTimeout)(paint);

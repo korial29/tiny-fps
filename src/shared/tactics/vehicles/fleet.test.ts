@@ -69,7 +69,7 @@ describe('a map without motor pools', () => {
   });
 });
 
-describe('the requisition’s vehicles', () => {
+describe('the vehicles of the start', () => {
   it('stand on their spots from the start, crews seated, paid from the budget', () => {
     const { t, f, room, of, tick } = start([JEEP, JEEP], []);
     expect(room.players()).toHaveLength(BODIES);
@@ -175,6 +175,8 @@ describe('a vehicle lost', () => {
 
   it('keeps its side in the match while it lives, and ends it when it goes', () => {
     const { t, f, of, tick, room } = start([JEEP], []);
+    // Nothing to buy a squad with.
+    const broke = () => (t.bank()[0] = 0);
     const kill = () => {
       for (const p of room.players()) {
         if (p.info.team === 0 && !isCrew(p.info.id)) {
@@ -183,10 +185,11 @@ describe('a vehicle lost', () => {
         }
       }
     };
+    broke();
     tick(5, kill);
     expect([t.sides()[0], t.result()]).toEqual([0, undefined]);
     room.wreck(f.rover(of(0)), NOBODY, 1);
-    tick(5);
+    tick(5, broke);
     expect(t.result()).toMatchObject({ winner: 1, reason: 'wipe' });
     expect(t.result()!.vehicles![0]).toEqual({ bought: 1, lost: 1, kills: 0 });
   });

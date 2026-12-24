@@ -1,5 +1,5 @@
 // The tactics mounted in a page (2026-12-20; main.ts's body until then): the match (match.ts), the
-// game in the hero's eyes, the tactics view's camera and controls, the requisition screen, the
+// game in the hero's eyes, the tactics view's camera and controls, the
 // boards and the squads' voices. destroy() takes it all down, so that a page may mount it again.
 // The match comes through a link (link/, lot 7, 2026-12-21): the room in this tab (hostLink(), by
 // default) or a server's tactics room (socketLink()), commander against commander; one code path.
@@ -14,8 +14,6 @@ import { boxOf, startOf } from './camera';
 import type { Rts } from './camera';
 import { createControl } from './control/control';
 import { createCarPictures } from './vehicles/pictures';
-import { valid } from '../../src/shared/tactics/force';
-import type { Force } from '../../src/shared/tactics/force';
 import { tacticalHud } from './hud';
 import { createMarks, projector } from './marks';
 import { createRadar } from './radar';
@@ -26,7 +24,6 @@ import type { TacticsLink } from './link/types';
 import { createNews } from './news';
 import { createPage } from './page';
 import { createPanels, createReadout } from './panels';
-import { createRequisition } from './requisition';
 import type { TacticsResult } from '../../src/shared/tactics/result';
 import { drawTab, tabState } from './tab';
 import { installView } from './view';
@@ -55,7 +52,7 @@ export interface TacticsMatch {
   on(ev: 'quit', cb: () => void): void;
   /** `cb` is told the match could not start: its map or its models did not load. No defeat, no result. */
   on(ev: 'fail', cb: () => void): void;
-  /** Resolves once the game draws and the requisition screen (or the match) is up. */
+  /** Resolves once the game draws and the match is up (a server's: held till its commanders are ready). */
   ready: Promise<void>;
   /** Takes everything down: the room's ticks, the listeners, the lock, the elements, the game. */
   destroy(): void;
@@ -88,8 +85,8 @@ export const mountTactics = (
   const cam: Rts = startOf(link.def);
   let view = !opts.hero;
   const timers: ReturnType<typeof setInterval>[] = [];
-  /** Whether our requisition went: the word waits for the other commander while the room is held. */
-  let deployed = false;
+  /** Whether the room has our ready: the word then waits for the other commander while it is held. */
+  let told = false;
   /** Whether our seat is taken (begin()): the boards and the Tab button wait for it. */
   let seated = false;
 
@@ -142,39 +139,34 @@ export const mountTactics = (
     }
     show();
   };
-  /**
-   * The requisition (requisition.ts), made before the controls so that its capture listeners come
-   * first. The pointer lock is let go while it is open and taken back on Deploy (a key or a click,
-   * a user gesture), as control.ts takes it (the browser's own, perf-probe.ts realLock).
-   */
   /** Our vehicles' pictures, on a map that sells some. */
   const cars = link.shop.vehicles ? createCarPictures(link.def, () => tactics.team()) : undefined;
-  const req = createRequisition({
-    ...(cars ? { cars } : {}),
-    host: page.root,
-    shop: link.shop,
-    signal,
-    deploy: (force: Force, vehicles: number[]) => {
-      // The room starts the match on our ready (tactics/hook.ts), on the other commander's too over
-      // a server, then plays the hero by hand if we look through his eyes.
-      deployed = true;
-      send({ t: 'ready', force: [...force], ...(vehicles.length ? { vehicles } : {}) });
-      send({ t: 'possess', on: !view });
-      onHero();
-      show();
-    },
-    shown: open => {
-      if (open) {
-        if (realLock.element() === document.body) {
-          realLock.exit();
-        }
-        document.body.style.cursor = '';
-      } else {
-        document.body.style.cursor = view ? 'none' : '';
-        Promise.resolve(realLock.request.call(document.body) as unknown).catch(() => {});
+  /** Tells the room our commander is ready (tactics/hook.ts): it starts once every one is. */
+  const begun = () => {
+    told = true;
+    send({ t: 'ready' });
+    // The start gave the hero to his squad's bot: ours again if we look through his eyes.
+    send({ t: 'possess', on: !view });
+    document.body.style.cursor = view ? 'none' : '';
+    note();
+    show();
+  };
+  /** A server's room waits for our word: the page asks for it (note()). */
+  const asking = () => seated && !told && link.held() && !link.full();
+  // Said by a click, Enter or Space. Made before the controls, so that these listeners come first; the
+  // click goes on to them, whose pointer lock it takes (control/mouse.ts).
+  window.addEventListener(
+    'keydown',
+    e => {
+      if (asking() && (e.code === 'Enter' || e.code === 'Space')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        begun();
       }
     },
-  });
+    { capture: true, signal },
+  );
+  window.addEventListener('mousedown', () => asking() && begun(), { capture: true, signal });
   /** The game, once begin() mounts it: the squads speak through its sound (voices.ts). */
   let game: TinyFps | undefined;
   const voices = createVoices(() => game);
@@ -192,7 +184,6 @@ export const mountTactics = (
     toggle,
     lock: realLock,
     signal,
-    owns: req.owns,
   });
   const hooks = installView({
     link: {
@@ -217,7 +208,7 @@ export const mountTactics = (
     ...(cars ? { cars: cars.of } : {}),
     on: () => view,
     // Nothing of the match before our seat is taken (a server's roster seats us before the game draws).
-    requisition: () => req.isOpen() || !seated,
+    waiting: () => asking() || !seated,
     ...(opts.next === undefined ? {} : { next: opts.next }),
   });
   /** Draws the boards, and reads where the consoles stand (once a draw: a layout read). */
@@ -234,7 +225,7 @@ export const mountTactics = (
     box,
     cam,
     side: tactics,
-    // Not under the requisition: the sidebar waits for the match.
+    // The sidebar waits for the match.
     view: () => (page.side.root.hidden ? undefined : overview.at?.()),
     selected: control.selected,
     motor: control.vehicles,
@@ -253,9 +244,9 @@ export const mountTactics = (
    */
   const tick = () => {
     note();
-    // The system's cursor over the game's pause menu, ours in the tactics view (control.ts).
-    if (!req.isOpen() && game) {
-      document.body.style.cursor = view && probe.lock ? 'none' : '';
+    // The system's cursor over the game's pause menu and while the page asks for our word, ours in the tactics view (control.ts).
+    if (game) {
+      document.body.style.cursor = view && probe.lock && !asking() ? 'none' : '';
     }
     const status = tactics.heroStatus();
     if (!view && (status === 'down' || status === 'none')) {
@@ -266,7 +257,7 @@ export const mountTactics = (
     drawTab(
       page.tab,
       tabState({
-        shown: seated && tactics.hero() !== undefined && !req.isOpen() && !tactics.result(),
+        shown: seated && tactics.hero() !== undefined && !asking() && !tactics.result(),
         tactics: view,
         switched,
         status,
@@ -279,17 +270,20 @@ export const mountTactics = (
   /** Leaves once, the room refused us (both seats taken). */
   let refused = false;
   const news = createNews();
-  /** The word over the view: the seats taken, our requisition sent and the room still held, or a plane just come. */
+  /** The word over the view: the seats taken, our ready asked for or sent and the room still held, or a plane just come. */
   const note = () => {
     const why = lost ?? link.full();
-    const wait = link.wait();
+    const left = link.wait();
+    const wait = left === undefined ? '' : ` · ${left} s`;
     const text = why
       ? `<h1>${why === SEATS_TAKEN ? 'NO SEAT' : 'NO MATCH'}</h1>${why}.`
-      : deployed && link.held()
-        ? `<h1>WAITING</h1>for the other commander${wait === undefined ? '' : ` · ${wait} s`}`
-        : tactics.result()
-          ? ''
-          : news(tactics.chances(), tactics.team(), link.shop.kinds);
+      : asking()
+        ? `<h1>READY?</h1>Click or press Enter to start${wait}`
+        : told && link.held()
+          ? `<h1>WAITING</h1>for the other commander${wait}`
+          : tactics.result()
+            ? ''
+            : news(tactics.chances(), tactics.team(), link.shop.kinds);
     if (page.note.innerHTML !== text) {
       page.note.innerHTML = text;
     }
@@ -352,24 +346,18 @@ export const mountTactics = (
         return;
       }
     }
-    // The squads of today's force stand held under the screen; Deploy starts the match with the
-    // force picked (the player's `force` skips the screen). A seat taken back mid-match (its
-    // commander left) has no requisition: the match is on.
+    // The match in this tab starts at once (the user, 2026-12-24: no troops picked before it); a
+    // server's room waits for its commanders' word. A seat taken back mid-match needs none.
     link.seat();
     seated = true;
     send({ t: 'possess', on: !view });
     onHero();
     tacticalHud(page.game, view);
     document.body.style.cursor = view ? 'none' : '';
-    const asked = opts.player?.force;
-    if (!link.held()) {
-      deployed = true;
-    } else if (asked && valid(asked, link.shop)) {
-      req.show(asked);
-      req.deploy();
-    } else {
-      req.show();
+    if (!link.asks && link.held()) {
+      begun();
     }
+    note();
     show();
   };
 
@@ -378,6 +366,8 @@ export const mountTactics = (
     box,
     set: (c: Partial<Rts>) => Object.assign(cam, c),
     tactics: (on: boolean) => on !== view && flip(),
+    /** Whether the tactics view shows, not the hero's eyes. */
+    overhead: () => view,
     /** The match as our seat sees it and the commander's input, for the picture script. */
     side: tactics,
     control,

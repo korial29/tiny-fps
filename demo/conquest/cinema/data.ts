@@ -97,15 +97,14 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
   ],
   // The light through the gates, and the throne room beyond.
   palace: [{ kind: 'pulse', x: 150, y: 0, w: 180, h: 180 }],
-  // The victories (scripts/art/conquest/victory_*.py, 2026-12-20). The Terran's: the crowd on its
-  // feet in both stands, the pylons' flames and the gold of the empty throne.
+  // The victories (scripts/art/conquest/victory_*.py). The Terran's, on the user's picture (2026-12-24): the
+  // crowd in both stands, the fireworks over them and the gold sun over the throne.
   'victory-terran': [
-    { kind: 'crowd', x: 0, y: 70, w: 74, h: 64, sample: { x: 2, y: 80, w: 30, h: 40 } },
-    // From the rifleman's back: his dark suit has the crowd's colours and crawled with it (2026-12-21).
-    { kind: 'crowd', x: 434, y: 76, w: 46, h: 62, sample: { x: 448, y: 84, w: 30, h: 40 } },
-    { kind: 'flicker', x: 94, y: 0, w: 22, h: 22 },
-    { kind: 'flicker', x: 364, y: 0, w: 22, h: 22 },
-    { kind: 'glow', x: 190, y: 0, w: 100, h: 120 },
+    { kind: 'crowd', x: 0, y: 74, w: 84, h: 46, sample: { x: 0, y: 80, w: 50, h: 32 } },
+    { kind: 'crowd', x: 419, y: 78, w: 61, h: 56, sample: { x: 440, y: 90, w: 38, h: 32 } },
+    { kind: 'flicker', x: 50, y: 14, w: 36, h: 56 },
+    { kind: 'flicker', x: 425, y: 46, w: 25, h: 30 },
+    { kind: 'pulse', x: 212, y: 0, w: 62, h: 40 },
   ],
   // The Hyoko's, on the user's picture (2026-12-24): the stands on the left, the fireworks on either
   // side, the gold sun over the throne, and a light that runs along the raised blade.
@@ -268,26 +267,12 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
       },
     },
   ],
-  // The triumph (the user, 2026-12-21): the left marine pumps his fist (pose 0 the top, 3 the lowest)
-  // with uneven lifts and holds, as the Krigare chief does; the king kneels, breathing heavily.
+  // On the user's picture (2026-12-24): the banner waves as the marines raise it; the Dictator breathes
+  // heavily, and the marine who aims at him slowly, never with him.
   'victory-terran': [
     { who: 'banner', run: { rate: 4.4, from: 0 } },
-    {
-      who: 'king',
-      play: {
-        poses: [0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0],
-        frames: [7, 4, 9, 3, 11, 3, 12, 4, 8, 5, 10, 3, 5],
-      },
-    },
-    { who: 'guard', run: { rate: 0.59, from: 0.4 } },
-    { who: 'bearer', run: { rate: 0.67, from: 0 } },
-    {
-      who: 'fist',
-      play: {
-        poses: [0, 1, 2, 3, 2, 1, 0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0],
-        frames: [11, 2, 3, 6, 2, 2, 5, 2, 4, 2, 24, 3, 3, 8, 2, 1, 15, 2, 2, 4, 2, 2, 9],
-      },
-    },
+    { who: 'king', play: { poses: [0, 1, 0, 1, 0, 1], frames: [17, 12, 21, 14, 15, 10] } },
+    { who: 'aim', play: { poses: [0, 1, 0, 1], frames: [27, 19, 32, 23] } },
   ],
   // On the user's picture (2026-12-24): the master breathes, his blade held high; the Dictator on his
   // knees breathes too, slower and never with him.

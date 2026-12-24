@@ -3,9 +3,9 @@
 // (room/assault.ts, room/barges.ts) and the client counts down by them (client/play/back.ts).
 import { TICK_HZ } from '../constants/core';
 import type { AssaultState, PlayerState } from '../types';
-import { RUN_TICKS, WAVE_TICKS } from '.';
+import { RUN_TICKS, WAVE_TICKS, roundTicks, roundsOf } from '.';
 import { aboardAt } from './barge';
-import { DEFEND_DOWN, DEFEND_LATE, ROUND, ROUNDS, SLOTS } from './data';
+import { DEFEND_DOWN, DEFEND_LATE, SLOTS } from './data';
 import { offAfter, runOf } from './lanes';
 import type { LaneState } from './lanes';
 import type { AssaultDef } from './types';
@@ -115,7 +115,7 @@ export const backIn = (
   players: readonly PlayerState[],
   attacks: (id: number) => boolean,
 ): number => {
-  const end = ROUND * TICK_HZ;
+  const end = roundTicks(a.only);
   const at = attacks(id) ? boardsAt(def, a, id, players, attacks) : fell + restTicks(locked);
-  return at >= end ? (a.round < ROUNDS ? end - a.t : Infinity) : at - a.t;
+  return at >= end ? (a.round < roundsOf(a.only) ? end - a.t : Infinity) : at - a.t;
 };

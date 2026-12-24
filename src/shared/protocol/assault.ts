@@ -1,5 +1,6 @@
 // The landing's bytes in a snapshot (assault/), after the Dictator's in every frame, a field of their
-// own. One byte, 0 for a room with no landing (every other mode), else bits 0-1 the round (1 or 2),
+// own. One byte, 0 for a room with no landing (every other mode), else bits 0-1 the round (1 or 2, or
+// ONLY: the one round of its match),
 // bit 2 the attacking team, bit 3 the summit locked, bits 4-7 the bunkers' count (15 at most); then,
 // with a landing, as u16: the round's ticks, the summit's ticks held, the first round's ticks to the
 // summit (0xffff: none); a byte, bits 0-2 the lanes' count, bits 3-5 the guns', bits 6-7 the
@@ -17,6 +18,9 @@ import type { AssaultState } from '../types';
 
 /** Snapshot.assault's bytes with no landing: its byte, 0. */
 export const SNAP_ASSAULT = 1;
+
+/** The round's bits of a match of one round (AssaultState.only). */
+const ONLY = 3;
 
 /** The bytes of a shell: its hit's tick, its spot's x, y and z. */
 const SHELL = 8;
@@ -77,7 +81,13 @@ export const writeAssault = (v: DataView, o: number, a: AssaultState | undefined
     return;
   }
   const bunkers = a.bunkers.slice(0, 15);
-  v.setUint8(o, (a.round & 3) | ((a.attack & 1) << 2) | (a.locked ? 8 : 0) | (bunkers.length << 4));
+  v.setUint8(
+    o,
+    (a.only ? ONLY : a.round & 3) |
+      ((a.attack & 1) << 2) |
+      (a.locked ? 8 : 0) |
+      (bunkers.length << 4),
+  );
   v.setUint16(o + 1, u16(a.t));
   v.setUint16(o + 3, u16(a.summit));
   v.setUint16(o + 5, a.first === NONE ? 0xffff : u16(a.first));
@@ -137,7 +147,7 @@ export const readAssault = (
   const first = v.getUint16(o + 5);
   return [
     {
-      round: b & 3,
+      ...((b & 3) === ONLY ? { round: 1, only: true as const } : { round: b & 3 }),
       attack: (b >> 2) & 1,
       t: v.getUint16(o + 1),
       bunkers: Array.from({ length: n }, (_, k) => {

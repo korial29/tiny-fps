@@ -656,6 +656,8 @@ export interface Snapshot {
 export interface AssaultState {
   /** The round, 1 or 2. */
   round: number;
+  /** The match has this round alone, of ONLY_ROUND seconds (Rules.landOnce). Absent: two rounds. */
+  only?: true;
   /** The team that lands this round, 0 red or 1 blue. */
   attack: number;
   /** Ticks into the round (0 at its first tick). */
@@ -758,6 +760,11 @@ export interface Rules {
    * the player defends. Absent: team 0, the first human's.
    */
   landFirst?: number;
+  /**
+   * The landing is one round of ONLY_ROUND seconds: the attackers win with the summit, else the
+   * defenders do (the user, 2026-12-24, for the conquest alone). Absent: two rounds, sides swapped.
+   */
+  landOnce?: true;
   /**
    * A conquest's nemesis (the user's delegation, 2026-12-18): the bot that downed the human most in
    * his last lost match comes back, with this name, class (ROLE) and rank, as the first foe bot of

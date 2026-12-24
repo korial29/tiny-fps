@@ -8,17 +8,28 @@ import { DOWN_TICKS } from '../constants/guns';
 import { Room } from '../room';
 import type { Player } from '../room/shared';
 import { KEY } from '../types';
+import type { Rules } from '../types';
 import { BEACHHEAD, LANDING } from '../../../test/assault';
 import { join, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { encodeInput } from '../protocol/input';
 import { RUN_TICKS, WAVE_TICKS, bargeSpot } from '.';
-import { ASSAULT_TIME, DEFEND_DOWN, DEFEND_LATE, HOLD, NONE, ROUND, TAKE } from './data';
+import {
+  ASSAULT_TIME,
+  DEFEND_DOWN,
+  DEFEND_LATE,
+  HOLD,
+  NONE,
+  ONLY_ROUND,
+  ROUND,
+  TAKE,
+} from './data';
+import { Assault } from './match';
 import type { HoldZone } from './types';
 
 /** A red attacker and a blue defender in the arena's landing, after the round's first tick. */
-const setup = () => {
-  const room = new Room({ mode: 'assault', bots: 0 }, BEACHHEAD);
+const setup = (rules: Partial<Rules> = {}) => {
+  const room = new Room({ mode: 'assault', bots: 0, ...rules }, BEACHHEAD);
   const rc = join(room, 'red');
   const bc = join(room, 'blue');
   room.tick();
@@ -214,6 +225,43 @@ describe('the landing: the bunkers and the summit', () => {
     expect(a.aboard.get(blue.info.id)).toEqual([0, 0]);
     expect(REAR).toContainEqual(feet(red));
     expect(room.ctf.score).toEqual([2, 0]);
+  });
+});
+
+describe('the landing of one round (Rules.landOnce)', () => {
+  it.each([0, 1])(
+    'is won by the attackers, team %i, with the summit, else by the defenders',
+    first => {
+      const def = setup().a.def;
+      const a = new Assault(def, 0, first, true);
+      const [x, y, z] = def.summit.at;
+      const up = [{ team: first, state: { x, y, z } }];
+      a.tick([]);
+      a.fallen[0] = true;
+      a.summit = HOLD * TICK_HZ - 1;
+      expect(a.tick(up)).toBe('done');
+      expect(a.winner()).toBe(first);
+      a.reset();
+      a.tick([]);
+      // Both bunkers taken, not the summit: lost all the same.
+      a.fallen.fill(true);
+      for (let k = 1; k < ONLY_ROUND * TICK_HZ; k++) {
+        expect(a.tick([])).toBeUndefined();
+      }
+      expect(a.tick([])).toBe('done');
+      expect(a.winner()).toBe(1 - first);
+    },
+  );
+
+  it('ends the room at 5 minutes, its clock told from there', () => {
+    const { a, room, rc } = setup({ landOnce: true });
+    expect(room.ctf.wire()).toMatchObject({ clock: ONLY_ROUND, assault: { round: 1, only: true } });
+    a.t = ONLY_ROUND * TICK_HZ - 2;
+    ticks(room, 1);
+    expect(room.ctf.over).toBe(false);
+    ticks(room, 1);
+    expect(room.ctf.over).toBe(true);
+    expect(rc.texts.find(m => m.t === 'end')).toMatchObject({ win: 1 });
   });
 });
 

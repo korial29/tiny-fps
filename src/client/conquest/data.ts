@@ -270,7 +270,7 @@ export const BOTS: Readonly<Record<GameMode, number>> = {
   // the Dictator and his guards come on top, in waves tuned against 4 (the main session on the
   // user's delegation, 2026-12-20).
   boss: 8,
-  assault: FIELD, // the landing (assault/): two teams, the sides swapped
+  assault: FIELD, // the landing (assault/): two teams, one round (Rules.landOnce)
   // Tactics (the title page's Battle, 2026-12-21): the conquest plays it as its offensive
   // (offensive/), never as a match of its own; listed for the Record alone.
   tactics: FIELD,

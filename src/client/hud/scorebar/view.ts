@@ -67,13 +67,13 @@ const percent = (ticks: number, whole: number): number =>
   Math.min(100, Math.floor((ticks * 100) / whole));
 
 /**
- * The landing's lines (assault/): the round and the team landing, the summit locked or the share of
+ * The landing's lines (assault/): the round (none told when it is the only one) and the team landing, the summit locked or the share of
  * its hold, and each bunker's share taken or FALLEN.
  */
 export const assaultLines = (
   a: AssaultState,
 ): { round: string; summit: string; bunkers: string[] } => ({
-  round: `ROUND ${a.round} · ${TEAM_NAME[a.attack].toUpperCase()} LANDS`,
+  round: `${a.only ? '' : `ROUND ${a.round} · `}${TEAM_NAME[a.attack].toUpperCase()} LANDS`,
   summit: a.locked ? 'SUMMIT LOCKED' : `SUMMIT ${percent(a.summit, SUMMIT_HOLD * TICK_HZ)}%`,
   bunkers: a.bunkers.map((b, k) =>
     b.fallen ? `BUNKER ${k + 1} FALLEN` : `BUNKER ${k + 1} ${percent(b.held, TAKE * TICK_HZ)}%`,

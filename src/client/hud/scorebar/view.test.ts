@@ -276,6 +276,10 @@ describe('the landing’s score bar', () => {
     expect(nav.classList.contains('ct')).toBe(false);
   });
 
+  it('tells no round when it is the only one (the conquest)', () => {
+    expect(assaultLines(landing({ only: true })).round).toBe('RED LANDS');
+  });
+
   it('says the summit locked while every bunker holds, and blue landing in round 2', () => {
     const lines = assaultLines(
       landing({ round: 2, attack: 1, locked: true, summit: 0, bunkers: [] }),

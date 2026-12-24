@@ -6,7 +6,7 @@ import { DEATHMATCH_TIME, FRAG_LIMIT } from '../../shared/deathmatch';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
 import { ESCORT_R, ESCORT_TIME, VIP_DOWNS } from '../../shared/vip/data';
 import { BOSS_TIME, WAVES } from '../../shared/boss/data';
-import { HOLD, ROUND, TAKE, WAVE } from '../../shared/assault/data';
+import { HOLD, ONLY_ROUND, ROUND, TAKE, WAVE } from '../../shared/assault/data';
 import type { GameMode } from '../../shared/mode';
 import { ZONE_SCORE, ZONE_TIME } from '../../shared/zone/data';
 import { XENO_HP } from '../../shared/constants/health';
@@ -154,11 +154,13 @@ export const BOSS_GOAL = [
   `Bring his health to nothing within ${BOSS_TIME / 60} minutes. His guards and he never come back.`,
 ];
 
-/** The title screen's words on the landing (assault/), in place of GOAL's. */
-export const ASSAULT_GOAL = [
+/** The title screen's words on the landing (assault/), in place of GOAL's; `ranked`, the conquest's one round (Rules.landOnce). */
+export const assaultGoal = (ranked: boolean): string[] => [
   `The attackers land from the sea in barges, a wave every ${WAVE} s, and climb the hill.`,
   `Hold a bunker's zone alone for ${TAKE} s to take it: that unlocks the summit, and the next waves come back there. Hold the summit ${HOLD} s to win the round.`,
-  `Two rounds of ${ROUND / 60} minutes, the sides swapped: the faster to the summit wins.`,
+  ranked
+    ? `One round of ${ONLY_ROUND / 60} minutes: the attackers win with the summit, the defenders if they hold it.`
+    : `Two rounds of ${ROUND / 60} minutes, the sides swapped: the faster to the summit wins.`,
 ];
 
 /** The title screen's words on tactics (the title page's Battle, 2026-12-21), in place of GOAL's. */
@@ -186,7 +188,7 @@ export const modeGoal = (
       assassination: ['ASN', 'Assassination', ASSASSINATION_GOAL],
       escort: ['ESC', 'Escort', ESCORT_GOAL],
       boss: ['DIC', 'The Dictator', BOSS_GOAL],
-      assault: ['LND', 'The landing', ASSAULT_GOAL],
+      assault: ['LND', 'The landing', assaultGoal(ranked)],
       tactics: ['TAC', 'Tactics', TACTICS_GOAL],
     } satisfies Record<GameMode, [string, string, string[]]>
   )[mode];

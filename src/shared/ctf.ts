@@ -122,7 +122,7 @@ export class Ctf {
       this.boss = new Throne(rules.seed);
     }
     if (isAssault(rules) && world.def.assault) {
-      this.assault = new Assault(world.def.assault, rules.seed, rules.landFirst);
+      this.assault = new Assault(world.def.assault, rules.seed, rules.landFirst, rules.landOnce);
     }
   }
 
@@ -224,7 +224,8 @@ export class Ctf {
    * king of the hill, the longer holder in whole seconds; in assassination, red with the officer
    * downed Rules.scoreLimit times, else blue (no draw); in escort, red with the VIP out, else blue
    * (no draw); against the Dictator, red with him beaten, else blue (no draw); in the landing, the
-   * faster to the summit, else the more bunkers (Assault.winner()).
+   * faster to the summit, else the more bunkers, or in one round the attackers with the summit, else
+   * the defenders (Assault.winner()).
    */
   public winner(): number {
     if (this.assault) {

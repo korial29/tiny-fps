@@ -20,7 +20,8 @@ flash, its prompt, E, its prediction) takes him with no new rule; the xeno's bit
 before the last bar: it throws him down, gives its author full health and ammunition, and starts the
 next bar at 85 %. Nobody came: he rises alone with his next bar whole. Either way he **RISE**s (2 s,
 untouchable; 4 s to his bunker, a leap over the hall and down its hatch), a shock wave throwing back whoever stands within 5 m (a stumble, no damage), and goes
-to his next phase. From THRONE to SABER he comes down with that RISE. The last bar's execution is
+to his next phase. From THRONE to SABER he comes down with that RISE. He starts each phase's
+RISE with its weapon in hand: the katana, none in STORM, the launcher. The last bar's execution is
 his death and the win, with the head taken as on anyone; there he stays BROKEN with no end, the
 person alone may take him for 12 s, then he dies by himself.
 

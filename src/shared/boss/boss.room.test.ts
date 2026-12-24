@@ -17,7 +17,7 @@ import { build } from '../world';
 import { input, join, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { lairOf } from '.';
-import { BROKEN, BROKEN_LAST, EXECUTED, RISE } from './acts';
+import { BROKEN, BROKEN_LAST, EXECUTED, RISE, RISE_FAR } from './acts';
 import {
   ACT,
   ATTACKERS,
@@ -215,6 +215,47 @@ describe('the Dictator: his bars', () => {
     // No frag: he is not dead.
     expect(c.texts.filter(m => m.t === 'frag').length).toBe(kills);
     expect(me.state.hp).toBeGreaterThan(1);
+  });
+
+  it('starts each phase with its own weapon in hand, executed or risen alone', () => {
+    const arms = {
+      [PHASE.STORM]: { blade: false, wield: false, rocketed: false, rockets: -1 },
+      [PHASE.BUNKER]: { blade: false, wield: false, rocketed: true, rockets: 24 },
+    };
+    for (const executed of [true, false]) {
+      const { room, throne, boss, empty } = saber();
+      expect(boss().state).toMatchObject({ blade: true, wield: true });
+      for (const phase of [PHASE.STORM, PHASE.BUNKER] as const) {
+        empty();
+        room.tick();
+        if (executed) {
+          throne.execute();
+        } else {
+          throne.t = 1;
+        }
+        room.tick();
+        expect(throne).toMatchObject({ phase, act: ACT.RISE });
+        expect(boss().state).toMatchObject(arms[phase]);
+        ticks(room, RISE_FAR + 2);
+        expect(boss().state).toMatchObject(arms[phase]);
+      }
+    }
+  });
+
+  it('has his katana back when his execution is cut short', () => {
+    const { room, throne, boss, me, c, empty } = saber();
+    empty();
+    room.tick();
+    const p = boss().state;
+    Object.assign(me.state, { x: p.x, y: p.y, z: p.z + 1.4, yaw: 0, stun: 0 });
+    room.receive(c, input(1000, KEY.USE));
+    ticks(room, 5);
+    expect(boss().state).toMatchObject({ wield: false });
+    expect(boss().state.lock).toBeGreaterThan(0);
+    room.harm(me, Infinity);
+    ticks(room, 3);
+    expect(throne).toMatchObject({ phase: PHASE.SABER, act: ACT.BROKEN });
+    expect(boss().state).toMatchObject({ lock: 0, blade: true, wield: true });
   });
 
   it('is taken by a xeno’s bite too, which holds his clock and skips no phase', () => {

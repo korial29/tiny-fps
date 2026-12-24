@@ -48,14 +48,14 @@ const UNARMED: Partial<PlayerState> = {
 
 /**
  * What he holds in each phase, nothing else: no weapon on his throne, the katana alone in the arena
- * (the user's saber), his hands alone in the storm, the rocket launcher alone in his bunker. One weapon is the one in hand (gun.ts
- * step()), whatever his bot asks for.
+ * (the user's saber), his hands alone in the storm, the rocket launcher alone in his
+ * bunker. One weapon is the one in hand (gun.ts step()), whatever his bot asks for.
  */
 const ARMS: Record<number, Partial<PlayerState>> = {
   [PHASE.THRONE]: UNARMED,
   [PHASE.SABER]: { ...UNARMED, blade: true, wield: true },
   [PHASE.STORM]: UNARMED,
-  [PHASE.BUNKER]: { ...UNARMED, rockets: BUNKER_ROCKETS },
+  [PHASE.BUNKER]: { ...UNARMED, rockets: BUNKER_ROCKETS, rocketed: true },
 };
 
 /** One bot in on `side`, its name and picks given; the player it made. */
@@ -193,7 +193,8 @@ const play = (room: Room, throne: Throne, p: Player, players: readonly Player[])
     }
     return;
   }
-  if (throne.armed !== throne.phase) {
+  // An execution takes the katana out of his hand (gun/melee.ts): cut short, he has it back.
+  if (throne.armed !== throne.phase || (!q.lock && !!q.wield !== !!ARMS[throne.phase].wield)) {
     arm(throne, p);
   }
   rising(throne, p, reds);

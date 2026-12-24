@@ -41,7 +41,7 @@ export default {
   // arms leave the frame (rendered 2026-12-11: elbows bent beside the head).
   scenes: {
     ...modelScenes({ fp: '', climbs: false }),
-    // The conquest's Krigare advisor (scripts/art/conquest/adv_krigare.py): pinned square to the
+    // The conquest's Krigare advisor (a given picture since 2026-12-24, given.py): pinned square to the
     // camera, a forearm laid on a table and the claw raised beside his head (demo/shots-pins.ts).
     wartable: { cams: 'wartable', pin: 'wartable' },
   },

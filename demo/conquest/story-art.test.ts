@@ -113,6 +113,13 @@ describe("the conquest's story pictures", () => {
     expect(hash).toBe('081b6bcf8c09e52dea2f9587373f8f5f33b9d07f65dfebcddddfba656dd69732');
   });
 
+  it('pin the Krigare advisor the user made (the user, 2026-12-24)', async () => {
+    const [palette, pixels] = (await loadStory('advisor-krigare')).pick;
+    expect(palette.length / 6).toBe(90);
+    const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
+    expect(hash).toBe('85a9164900e2c894930526f15e907c58e2e3604042e10ed33dae4af294198643');
+  });
+
   it('give each faction its own advisor', async () => {
     const all = await Promise.all(
       (['advisor-terran', 'advisor-hyoko', 'advisor-krigare'] as const).map(

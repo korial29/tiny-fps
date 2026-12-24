@@ -7,10 +7,17 @@ import type { ModePicture } from './mode-art';
 /** The picture's pixels, four bytes each (RGBA); `keys` give each character's place in the palette. */
 export const decode = ([palette, pixels]: ModePicture, keys = MODE_KEYS) => {
   const data = new Uint8ClampedArray(pixels.length * 4);
+  // Each character's colour read once: a picture 1920 wide has 1.4 million pixels.
+  const colours = new Map<string, number>();
+  for (let k = 0; k * 6 < palette.length; k++) {
+    colours.set(keys[k], parseInt(palette.slice(k * 6, k * 6 + 6), 16));
+  }
   for (let k = 0; k < pixels.length; k++) {
-    const at = keys.indexOf(pixels[k]) * 6;
-    const n = parseInt(palette.slice(at, at + 6), 16);
-    data.set([n >> 16, (n >> 8) & 255, n & 255, 255], k * 4);
+    const n = colours.get(pixels[k])!;
+    data[k * 4] = n >> 16;
+    data[k * 4 + 1] = (n >> 8) & 255;
+    data[k * 4 + 2] = n & 255;
+    data[k * 4 + 3] = 255;
   }
   return data;
 };

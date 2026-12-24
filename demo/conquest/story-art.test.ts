@@ -39,7 +39,6 @@ describe("the conquest's story pictures", () => {
     }
     for (const name of [
       'intro-terran',
-      'intro-hyoko',
       'intro-krigare',
       'advisor-terran',
       'advisor-hyoko',
@@ -57,6 +56,8 @@ describe("the conquest's story pictures", () => {
     ] as const) {
       expect((await loadStory(name)).size).toEqual([960, 360]);
     }
+    // The user's own picture, at its own size: halved, it looked blurred (the user, 2026-12-24).
+    expect((await loadStory('intro-hyoko')).size).toEqual([1920, 720]);
   });
 
   it.each(STORY_NAMES)('%s fills its size, every pixel in its palette', async name => {

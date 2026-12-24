@@ -22,11 +22,11 @@ TO_LAB = np.array([[0.2104542553, 0.793617785, -0.0040720468], [1.9779984951, -2
                    [0.0259040371, 0.7827717662, -0.808675766]])
 
 
-def oklab(rgb8):
-    """sRGB bytes (... x 3) in Oklab."""
+def oklab(rgb8, hue=1.0):
+    """sRGB bytes (... x 3) in Oklab, its two colour axes `hue` times as long."""
     c = rgb8.astype(float) / 255
     c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
-    return np.cbrt(c @ TO_LMS.T) @ TO_LAB.T
+    return np.cbrt(c @ TO_LMS.T) @ TO_LAB.T * [1, hue, hue]
 
 
 def nearest(points, pal):
@@ -39,13 +39,13 @@ def nearest(points, pal):
     return best, bd
 
 
-def fitted(rgb8, n, area=0.5):
+def fitted(rgb8, n, area=0.5, hue=1.0):
     """The n colours (bytes) that fit the pixels best, the same at each run, a colour weighing its
     area to the power `area`: k-means over the picture's
     colours, started from the farthest, weighted ones."""
     bins, back, count = np.unique(rgb8.reshape(-1, 3) >> 2, axis=0, return_inverse=True, return_counts=True)
     mean = np.stack([np.bincount(back.ravel(), rgb8[..., k].ravel()) for k in range(3)], -1) / count[:, None]
-    lab, weight = oklab(mean), count ** area
+    lab, weight = oklab(mean, hue), count ** area
     pal = [lab[np.argmax(count)]]
     far = ((lab - pal[0]) ** 2).sum(-1)
     while len(pal) < n:
@@ -62,19 +62,20 @@ def fitted(rgb8, n, area=0.5):
     return np.unique(np.round(out).astype(np.uint8), axis=0)
 
 
-def given(ref, whole=False):
+def given(ref, whole=False, hue=1.0):
     """The picture REFS/<ref>.png, 8:3 at any size, as the game shows it. `whole`: at its own size, for a
     source whose drawn blocks do not sit on the pixels of SIZE. Averaged down, each edge took a half tone and
-    the picture looked blurred (the user, 2026-12-24); kept whole, without dither, it is as sharp as given."""
+    the picture looked blurred (the user, 2026-12-24); kept whole, without dither, it is as sharp as given. `hue`: how much more a
+    shift of hue counts than one of lightness, for a picture of many hues."""
     src = Image.open(os.path.join(REFS, ref + '.png')).convert('RGB')
     assert src.width * SIZE[1] == src.height * SIZE[0], '%s is not 8:3' % ref
     a = np.asarray(src) if whole else np.asarray(src.resize(SIZE, Image.LANCZOS))
-    pal = fitted(a, len(KEYS), 0.4 if whole else 0.5)
-    lab = oklab(a)
+    pal = fitted(a, len(KEYS), 0.4 if whole else 0.5, hue)
+    lab = oklab(a, hue)
     if not whole:
         y, x = np.mgrid[0:SIZE[1], 0:SIZE[0]]
         lab[..., 0] += B4[y & 3, x & 3] * DITHER
-    own, _d = nearest(lab.reshape(-1, 3), oklab(pal))
+    own, _d = nearest(lab.reshape(-1, 3), oklab(pal, hue))
     return Picture(Image.fromarray(pal[own].reshape(a.shape)))
 
 
@@ -86,3 +87,9 @@ def intro_terran():
 def intro_hyoko():
     """The Hyoko intro, the user's own too (2026-12-24)."""
     return given('conquest-art/intro-hyoko-2026-12-24/intro', whole=True)
+
+
+def intro_krigare():
+    """The Krigare intro, the user's own too (2026-12-24), its fine lines kept at its own size, its cyan sparks
+    and grey helmets by the hue."""
+    return given('conquest-art/intro-krigare-2026-12-24/intro', whole=True, hue=2.2)

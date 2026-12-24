@@ -159,3 +159,17 @@ def down(a, on):
     cover = k.mean((1, 3))
     a = a[:h * SS, :w * SS].reshape(h, SS, w, SS, -1) * k[..., None]
     return a.sum((1, 3)) / (k.sum((1, 3))[..., None]).clip(1e-9), cover
+
+
+def crumple(g, strength=0.5):
+    """The normals of cloth creased across the limbs: fine folds in three sizes, laid in the body's own space."""
+    p = g.place
+    f = (np.sin(p[..., 1] * 95 + 2.2 * np.sin(p[..., 0] * 27) + 1.7 * np.sin(p[..., 2] * 31))
+         + 0.7 * np.sin(p[..., 1] * 43 + p[..., 0] * 38 + 2 * np.sin(p[..., 2] * 17))
+         + 0.5 * np.sin(p[..., 0] * 80 - p[..., 1] * 60 + 3 * np.sin(p[..., 1] * 21)))
+    swell = 0.5 + 0.5 * np.sin(p[..., 1] * 13 + p[..., 0] * 9 + 1.3)
+    f = f * swell
+    n = g.normal.copy()
+    n[..., 0] -= strength * 0.25 * f
+    n[..., 1] += strength * 0.85 * f
+    return unit(n)

@@ -36,8 +36,7 @@ import math
 import numpy as np
 
 from .realism import blur, grid, hexf, paste, place, selout
-from .snatch import crumple
-from .solid import Lamp, SS, down, shade, unit as unit3, view
+from .solid import Lamp, SS, crumple, down, shade, unit as unit3, view
 
 GOLD_RIM = np.array([1.0, 0.82, 0.5])
 FILL = np.array([1.0, 0.86, 0.72])  # the fires' warm light in front of him

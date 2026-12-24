@@ -1,4 +1,4 @@
-// Writes the staged bodies of a picture (krigare.ts) where its script traces them from:
+// Writes the staged bodies of a picture (dictator.ts) where its script traces them from:
 //   node scripts/art/pose/dump.mjs <set> <folder>
 // each `<folder>/<name>.f32` its triangles (mesh.ts STRIDE floats a vertex), `<name>.json` its joints.
 import { mkdirSync, writeFileSync } from 'node:fs';

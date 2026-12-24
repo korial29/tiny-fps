@@ -124,9 +124,10 @@ it('opens a feed tube at the back of the harpoon for the next bolt (the user, 20
 });
 
 it('cuts the Hunter into joint pieces that rebuild his model at rest', () => {
-  const { pieces, bands } = hunterRig(1);
+  const { pieces, bands, life } = hunterRig(1);
   const total = Object.values(hunter(1)).reduce((n, part) => n + part.length, 0);
-  const drawn = [...pieces, ...bands].reduce((n, piece) => n + piece.vertices.length, 0);
+  // The locks hang from the helmet apart (hair.ts).
+  const drawn = [...pieces, ...bands, life!.hair!].reduce((n, { vertices: v }) => n + v.length, 0);
   expect(drawn).toBe(total);
   // The spine, the shoulders, hips, knees, ankles, balls of the feet and elbows bend smoothly.
   // Six of them twice: the suit's and the armour's (GILT), gilt apart on a champion.

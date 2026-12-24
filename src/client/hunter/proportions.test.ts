@@ -56,7 +56,7 @@ for (const talon of [false, true]) {
       (2 * Math.max(...cutAt(skin, [0, y, 0], UP, 9).map(p => Math.abs(p[0])))) / tall;
     // Level with the shoulder joint, where the arms do not hang out yet.
     expect(across(HUNTER_REST[J.ARM_L][1])).toBeGreaterThan(0.28);
-    expect(across(HUNTER_REST[J.ARM_L][1])).toBeLessThan(0.31);
+    expect(across(HUNTER_REST[J.ARM_L][1])).toBeLessThan(0.335);
     // The shoulder line stays level to its outer end: no slope from the neck to the elbow.
     expect(across(1.79)).toBeGreaterThan(0.25);
   });

@@ -18,6 +18,7 @@ import {
   BICEP,
   BICEP_H,
   BICEP_Y,
+  DELTOID,
   FOREARM,
   FOREARM_H,
   FOREARM_Y,
@@ -153,14 +154,14 @@ export function marineBuild(
     const legMass = 0.26 * bell((y - 0.745) / 0.15) + 0.22 * bell((y - 0.35) / 0.095);
     const shoulder = 0.036 + 0.17 * Math.max(0, 1.45 - y) - 0.024 * bell((y - 1.37) / 0.14);
     const armX = 0.205;
-    const deltoid = bell((y - 1.446) / 0.072) * bell((ax - 0.222) / 0.057);
+    const deltoid = bell((y - DELTOID.y) / DELTOID.high) * bell((ax - 0.222) / 0.057);
     // Fill the lower rib cage and waist progressively; the shoulder cap tapers separately.
     // Under the armpit the flank draws in, so the arm stands clear of it up to the shoulder.
     const ribWidth =
       1.09 + 0.13 * chest + 0.11 * bell((y - 1.178) / 0.16) - PIT * bell((y - 1.33) / 0.075);
     const wide =
       ax * ribWidth * torso +
-      0.008 * deltoid +
+      DELTOID.out * deltoid +
       // The inside of the upper arm is flatter than its outside: it does not sink into the chest.
       (armX +
         shoulder +
@@ -171,7 +172,7 @@ export function marineBuild(
         armWeight +
       (0.125 + (ax - 0.1) * (1.1 + legMass)) * legWeight;
     let depth = z * (1.18 - CHEST_THIN * chest * torso + armMass * armWeight + legMass * legWeight);
-    depth += z * 0.1 * deltoid;
+    depth += z * DELTOID.deep * deltoid;
     const front = clamp(-z / 0.074);
     // Broad paired pecs narrowing into the sternum, then three shorter abdominal pairs.
     const pec =
@@ -201,9 +202,7 @@ export function marineBuild(
     const stance = 0.042 * clamp((0.955 - y) / 0.51) * legWeight;
     const line = SHOULDER_LINE;
     const level =
-      fade((y - line.from) / 0.04) *
-      (line.rise * bell((ax - line.riseAt) / line.riseWide) -
-        line.sink * bell((ax - line.sinkAt) / line.sinkWide));
+      -line.sink * fade((y - line.from) / 0.04) * bell((ax - line.sinkAt) / line.sinkWide);
     return [
       sign * (wide + stance + 0.073 * reach),
       y - 0.115 * reach + 0.009 * deltoid + level,

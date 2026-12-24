@@ -14,7 +14,7 @@ import { hairOf } from './hair';
 import type { Hair } from './hair';
 import { hingeOf } from './strip';
 import type { HunterStrip } from './strip';
-import { PIT_BEND } from './data/animation';
+import { CAP_BEND, PIT_BEND } from './data/animation';
 import { ease as fade } from '../shape/ease';
 import { kit } from '../classes/kit';
 
@@ -215,9 +215,11 @@ export const shareOf = (p: Vec3, k: number) => {
   const [from, to] = child ? [b, PARENT.indexOf(b)] : [a, b];
   const u = unit(sub(HUNTER_REST[to], HUNTER_REST[from]));
   const d = sub(p, HUNTER_REST[b]);
+  // Over the joint the cap of the shoulder is the chest's, the deltoid under it shared.
+  const cap = armpit > 0 ? CAP_BEND * Math.max(0, d[1]) : 0;
   const t = Math.min(
     1,
-    Math.max(0, (d[0] * u[0] + d[1] * u[1] + d[2] * u[2] - centre + half) / (2 * half)),
+    Math.max(0, (d[0] * u[0] + d[1] * u[1] + d[2] * u[2] - centre - cap + half) / (2 * half)),
   );
   return Math.max(inside, t * t * (3 - 2 * t));
 };

@@ -1,4 +1,4 @@
-import { SHINE, STRIDE, TWILL, WEAVE, mix, unit } from '../../mesh';
+import { SHINE, STRIDE, TWILL, WEAVE, add, mix, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { STRIP, graphite, leather, strap } from '../constants';
 import { GUARD_STEP, GUARD_THIN } from '../data/marine';
@@ -79,7 +79,17 @@ export function shoulderPlates(m: Model, chestFaces: number[]) {
           n:
             course > 0
               ? pn
-              : unit([Math.sign(px) * Math.max(0.015, x - 0.205), (y - 1.325) * 0.72, z * 1.35]),
+              : // Half the skin's own: off the round of the deltoid alone it left the net through.
+                unit(
+                  add(
+                    unit([
+                      Math.sign(px) * Math.max(0.015, x - 0.205),
+                      (y - 1.325) * 0.72,
+                      z * 1.35,
+                    ]),
+                    pn,
+                  ),
+                ),
           edge:
             course > 3
               ? plateEdge
@@ -115,9 +125,17 @@ export function shoulderPlates(m: Model, chestFaces: number[]) {
         skin.slice(k, k + 3) as Vec3,
         skin.slice(k + 3, k + 6) as Vec3,
       ]);
-      const triangles = (course > 3 && lod ? quarter(quarter([whole])) : [whole]).map(face =>
-        face.map(([at, normal]) => corner(at, normal)),
-      );
+      const shaped = (faces: Sample[][]) =>
+        faces.map(face => face.map(([at, normal]) => corner(at, normal)));
+      let triangles = shaped(course > 3 && lod ? quarter(quarter([whole])) : [whole]);
+      // A shoulder plate's too, where its edge crosses: straight over a whole face it ran ragged
+      // (the near level's faces are a quarter of the size).
+      if (lod === 1 && course <= 0) {
+        const edges = triangles[0].map(v => v.edge);
+        if (Math.min(...edges) < 0.014 && Math.max(...edges) > 0) {
+          triangles = shaped(quarter([whole]));
+        }
+      }
       // Bevel the cut edge into a dark welt under the brushed metal face.
       const bevels = [
         [0, 0.005, 0.003, 0.005, graphite],

@@ -28,19 +28,18 @@ export const SPOT_GROW = 0.0065;
 
 /**
  * The shoulder line (the user, 2026-12-23: a man's anatomy; it ran down from the neck to the elbow in
- * one slope): how far the trapezius' slope comes down and the collarbone's outer end rises, where
- * across from the middle and over what width, above `from`; on
- * the marine's skin, the runner's metres.
+ * one slope): how far the trapezius' slope comes down, where across from the middle and over what
+ * width, above `from`; on the marine's skin, the runner's metres. The collarbone's outer end is no
+ * higher than his (2026-12-24: 0.02 up it made a square corner).
  */
-export const SHOULDER_LINE = {
-  from: 1.425,
-  sink: 0.016,
-  sinkAt: 0.118,
-  sinkWide: 0.045,
-  rise: 0.02,
-  riseAt: 0.23,
-  riseWide: 0.03,
-};
+export const SHOULDER_LINE = { from: 1.425, sink: 0.016, sinkAt: 0.118, sinkWide: 0.045 };
+
+/**
+ * The deltoid's round over the shoulder joint (the user, 2026-12-24: the bare shoulders fell straight
+ * into the arms; 0.008 out and a tenth deeper before): how far out it stands, how much deeper it is
+ * from front to back, its middle's height and half height, the runner's metres.
+ */
+export const DELTOID = { out: 0.046, deep: 0.16, y: 1.41, high: 0.07 };
 
 /**
  * The arm's sections (the user, 2026-12-23: a man's anatomy) round the bone's line, the hunter's fitted
@@ -50,9 +49,9 @@ export const SHOULDER_LINE = {
  * behind; the forearm is fullest in its upper third.
  */
 export const ARM_SECTIONS: [number, number, number, number, number][] = [
-  [0, 0.043, 0.05, 0.086, 0.082],
-  [0.14, 0.047, 0.054, 0.084, 0.081],
-  [0.28, 0.037, 0.06, 0.077, 0.076],
+  [0, 0.064, 0.05, 0.09, 0.087],
+  [0.14, 0.067, 0.054, 0.088, 0.086],
+  [0.28, 0.052, 0.06, 0.079, 0.079],
   [0.41, 0.022, 0.073, 0.073, 0.074],
   [0.57, 0.047, 0.09, 0.082, 0.078],
   [0.7, 0.049, 0.08, 0.076, 0.073],

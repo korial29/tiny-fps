@@ -17,6 +17,8 @@ export const PIECES: readonly PieceId[] = ['throne', 'saber-in', 'saber', 'bunke
 export const TUNE_OF: Readonly<Record<number, TuneId>> = {
   [PHASE.THRONE]: 'throne',
   [PHASE.SABER]: 'saber',
+  // The storm keeps the saber's until it has its own.
+  [PHASE.STORM]: 'saber',
   [PHASE.BUNKER]: 'bunker',
 };
 

@@ -150,8 +150,9 @@ export const ESCORT_GOAL = [
 /** The title screen's words on the Dictator's fight (boss/), in place of GOAL's. */
 export const BOSS_GOAL = [
   `The Dictator watches from his throne while his guards attack in ${WAVES.length} waves.`,
-  'Then he comes down to fight with the saber, and falls back to his bunker to fire rockets.',
-  `Bring his health to nothing within ${BOSS_TIME / 60} minutes. His guards and he never come back.`,
+  'Then he hunts you with the saber, calls lightning from the air, and fires rockets from his bunker.',
+  'Break his sight to escape him. Hits in a row bring him to one knee; execute him when a bar is empty.',
+  `Beat his three bars within ${BOSS_TIME / 60} minutes. His guards and he never come back.`,
 ];
 
 /** The title screen's words on the landing (assault/), in place of GOAL's; `ranked`, the conquest's one round (Rules.landOnce). */

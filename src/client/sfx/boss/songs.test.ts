@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PHASE } from '../../../shared/boss/data';
 import { peak, rms } from '../../../../test/sfx';
 import { key, music, MUSIC_RATE } from '../music';
 import { PALACE } from '../conquest/ends';
@@ -110,7 +111,7 @@ it('opens every variation on the palace’s leitmotif, in D minor: its third fla
 });
 
 it('rises in tempo phase by phase: the bunker the fastest', () => {
-  const [a, b, c] = [1, 2, 3].map(p => BPM[TUNE_OF[p]]);
+  const [a, b, c] = [PHASE.THRONE, PHASE.SABER, PHASE.BUNKER].map(p => BPM[TUNE_OF[p]]);
   expect(a).toBeLessThan(b);
   expect(b).toBeLessThan(c);
 });

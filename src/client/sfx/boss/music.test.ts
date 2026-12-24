@@ -70,7 +70,16 @@ class FakeContext {
 const samples = (id: PieceId) => new Float32Array(PIECES.indexOf(id) + 1);
 const nameOf = (n: Node) => PIECES[n.buffer!.length - 1];
 const fake = () => new FakeContext() as unknown as BaseAudioContext & FakeContext;
-const boss = (phase: number): BossState => ({ phase, wave: 1, left: 3, hp: 100 });
+const boss = (phase: number): BossState => ({
+  phase,
+  wave: 1,
+  left: 3,
+  hp: 100,
+  act: 0,
+  t: 0,
+  foe: -1,
+  strikes: [],
+});
 
 afterEach(() => vi.unstubAllGlobals());
 

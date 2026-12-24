@@ -12,7 +12,7 @@ const model = Object.values(
   }),
 )[0];
 
-/** Makes the runner `id` the Dictator in the phase `phase` (1 the throne, 2 the saber, 3 the bunker). */
+/** Makes the runner `id` the Dictator in the phase `phase` (1 the throne, 2 the saber, 3 the storm, 4 the bunker). */
 export const crown = (rd: Renderer, id: number, phase: number) => {
   setBoss(id);
   if (model) {

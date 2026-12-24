@@ -203,8 +203,8 @@ export const createNet = (
         // The body hits meet on a crawler (shared/survival/crawler/body.ts) is not on the wire.
         s.players.forEach(p => (p.crawler = kindOf(p.id) === KIND.CRAWLER || undefined));
         predictor.snapshot(s, performance.now());
-        bossBar?.show(s.boss);
-        // His model sits on his throne in phase 1 (dictator/).
+        bossBar?.show(s.boss, st.you.id);
+        // His model sits on his throne in phase 1 and plays his acts (dictator/).
         setPhase(s.boss?.phase ?? 0);
         setAct(s.boss?.act ?? 0, s.boss?.t ?? 0);
         bossMusic?.(s.boss);

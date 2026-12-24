@@ -1,5 +1,5 @@
 """The raid briefing (survival against xenos): the picture the user made and gave to replace the drawn one
-(2026-12-24, raid_hd.py), night over the plain, the rift torn open, the xenos racing for our wall.
+(2026-12-24), night over the plain, the rift torn open, the xenos racing for our wall.
 
 It is a 960 x 360 drawing enlarged 3.467 times: the edges of its blocks fall on that grid within half a
 pixel everywhere. So each block gives its middle pixel and nothing is averaged: the picture is the user's

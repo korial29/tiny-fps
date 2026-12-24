@@ -7,6 +7,7 @@ import {
   BOLTS_GAP,
   DISC_AT,
   DISC_N,
+  LEAD,
   MID,
   OUTER_AT,
   OUTER_N,
@@ -20,12 +21,13 @@ import {
   WARN,
 } from './acts';
 
-/** A bolt to come: told `at` ticks into the cast, on the floor under (x, z), or at the feet of red `id` then. */
+/** A bolt to come: told `at` ticks into the cast, on the floor under (x, z), or at red `id` then, `lead` ticks ahead of his run. */
 export interface Bolt {
   at: number;
   x: number;
   z: number;
   id?: number;
+  lead?: number;
 }
 
 /** What he keeps of his casts: how many, the pattern before, the bolts not yet told, the ticks into this one. */
@@ -59,19 +61,36 @@ const circle = ([x, z]: Point, r: number, n: number, at: number, a0 = 0): Bolt[]
     return { at, x: x + r * Math.cos(a), z: z + r * Math.sin(a) };
   });
 
-/** BOLTS at the mark's feet, BOLTS_GAP apart, then one at each other red's. */
+/** BOLTS at the mark, BOLTS_GAP apart, by turns at his feet and ahead of his run; so two at each other red. */
 const hunting = (mark: number, others: readonly number[]): Bolt[] => [
-  ...Array.from({ length: BOLTS }, (_, k) => ({ at: k * BOLTS_GAP, x: 0, z: 0, id: mark })),
-  ...others.map(id => ({ at: BOLTS * BOLTS_GAP, x: 0, z: 0, id })),
+  ...Array.from({ length: BOLTS }, (_, k) => ({
+    at: k * BOLTS_GAP,
+    x: 0,
+    z: 0,
+    id: mark,
+    lead: k % 2 ? LEAD : 0,
+  })),
+  ...others.flatMap((id, k) =>
+    [0, LEAD].map((lead, n) => ({
+      at: (2 * k + 1 + 3 * n) * BOLTS_GAP,
+      x: 0,
+      z: 0,
+      id,
+      lead,
+    })),
+  ),
 ];
 
-/** The ring round `mid`, then as it falls the disc inside it or the ring outside (`r` a draw). */
-const ringing = (mid: Point, r: number): Bolt[] => [
-  ...circle(mid, RING_AT, RING_N, 0),
-  ...(r < 0.5
-    ? [{ at: WARN, x: mid[0], z: mid[1] }, ...circle(mid, DISC_AT, DISC_N, WARN)]
-    : circle(mid, OUTER_AT, OUTER_N, WARN)),
-];
+/** The ring round `mid`, then as it falls the disc inside it and the ring outside, in the order of the draw `r`. */
+const ringing = (mid: Point, r: number): Bolt[] => {
+  const [disc, outer] = r < 0.5 ? [WARN, 2 * WARN] : [2 * WARN, WARN];
+  return [
+    ...circle(mid, RING_AT, RING_N, 0),
+    { at: disc, x: mid[0], z: mid[1] },
+    ...circle(mid, DISC_AT, DISC_N, disc),
+    ...circle(mid, OUTER_AT, OUTER_N, outer),
+  ];
+};
 
 /** Rows across the hall one after the other over `mid`, from the north or the south, two slots of each open. */
 const raking = ([x, z]: Point, r: number, r2: number): Bolt[] => {
@@ -120,20 +139,20 @@ export const centreOf = (arena: Point, foe: Point | undefined): Point => {
 };
 
 /**
- * The next cast: one pattern, or two one after the other (`two`), at the red `mark` (none up: the
+ * The next cast: `n` patterns one after the other, at the red `mark` (none up: the
  * others' list is empty too, and the hunting bolts give way to the ring). `s` keeps the draw.
  */
 export const cast = (
   s: Spell,
   seed: number,
-  two: boolean,
+  n: number,
   mid: Point,
   mark: number,
   others: readonly number[],
 ): number => {
   [s.bolts, s.t] = [[], 0];
   let end = 0;
-  for (let k = 0; k < (two ? 2 : 1); k++) {
+  for (let k = 0; k < n; k++) {
     const drawn = patternOf(seed, s.casts, s.last);
     const pattern = mark < 0 && drawn === PATTERN.HUNT ? PATTERN.RING : drawn;
     const bolts = boltsOf(pattern, seed, s.casts, mid, mark, others);

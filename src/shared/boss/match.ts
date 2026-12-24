@@ -161,10 +161,7 @@ export class Throne {
   /** Nothing hurts him: on his throne, stunned, rising, beaten. */
   public untouchable(): boolean {
     return (
-      this.phase === PHASE.THRONE ||
-      this.act === ACT.BROKEN ||
-      this.act === ACT.RISE ||
-      this.fallen
+      this.phase === PHASE.THRONE || this.act === ACT.BROKEN || this.act === ACT.RISE || this.fallen
     );
   }
 
@@ -295,10 +292,10 @@ export class Throne {
     return was;
   }
 
-  /** Whether his blow on red `id` lands, noted then: no two within SPARE with the saber or the storm. */
+  /** Whether his blow on red `id` lands, noted then: no two within SPARE. */
   public lands(id: number): boolean {
     const since = this.now - (this.landed.get(id) ?? -Infinity);
-    if (since < SPARE && (this.phase === PHASE.SABER || this.phase === PHASE.STORM)) {
+    if (since < SPARE) {
       return false;
     }
     this.landed.set(id, this.now);

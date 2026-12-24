@@ -107,7 +107,12 @@ describe('the Dictator: phase 1, the throne', () => {
         true,
       );
       ticks(room, SNAP_EVERY);
-      expect(snap(c).boss).toMatchObject({ phase: PHASE.THRONE, wave: k + 1, left: size, hp: BARS[PHASE.SABER] });
+      expect(snap(c).boss).toMatchObject({
+        phase: PHASE.THRONE,
+        wave: k + 1,
+        left: size,
+        hp: BARS[PHASE.SABER],
+      });
       // One down lies there, the wave goes on.
       const [first, ...rest] = guards();
       room.harm(first, 100);

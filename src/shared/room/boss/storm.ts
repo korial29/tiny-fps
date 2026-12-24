@@ -2,11 +2,11 @@
 // (boss/storm.ts), sinks spent; each bolt told on the floor WARN ahead, then fallen on whoever still
 // stands there. His flight is flight.ts's.
 import { lairOf } from '../../boss';
-import { BOLT_H, BOLT_HIT, BOLT_R, BOLT_STUN, SINK, WARN } from '../../boss/acts';
+import { BOLT_H, BOLT_HIT, BOLT_R, BOLT_STUN, CHAIN, CHAIN_LOW, SINK, WARN } from '../../boss/acts';
 import { ACT } from '../../boss/data';
 import type { Throne } from '../../boss/match';
 import { cast, centreOf } from '../../boss/storm';
-import { STEP_H } from '../../constants/core';
+import { STEP_H, TICK_HZ } from '../../constants/core';
 import { STUMBLE_SPEED } from '../../constants/movement';
 import { floorAt } from '../../physics';
 import { ARM } from '../../protocol/arm';
@@ -20,12 +20,7 @@ import { choose, take, throwOff, wound } from './body';
 const TOP = 3;
 
 /** One tick of the bolts told: the ones due fall, whatever he does by then. */
-export const fall = (
-  room: Room,
-  throne: Throne,
-  boss: Player,
-  reds: readonly Player[],
-): void => {
+export const fall = (room: Room, throne: Throne, boss: Player, reds: readonly Player[]): void => {
   if (!throne.strikes.length) {
     return;
   }
@@ -61,7 +56,8 @@ const tell = (room: Room, throne: Throne, up: readonly Player[]): void => {
     if (b.id !== undefined && !q) {
       continue;
     }
-    const [x, z] = q ? [q.x, q.z] : [b.x, b.z];
+    const ahead = (b.lead ?? 0) / TICK_HZ;
+    const [x, z] = q ? [q.x + q.vx * ahead, q.z + q.vz * ahead] : [b.x, b.z];
     const y = floorAt(room.world, x, z, q ? q.y + STEP_H : y0 + TOP);
     // Off the map: no floor to strike.
     if (Number.isFinite(y)) {
@@ -87,7 +83,8 @@ export const storm = (
     const [ax, , az] = lairOf(room.mapName, room.world.def).arena;
     const mid = centreOf([ax, az], foe && [foe.state.x, foe.state.z]);
     const others = up.filter(r => r !== foe).map(r => r.info.id);
-    const ticks = cast(throne.spell, throne.seed, throne.enraged(), mid, throne.foe, others);
+    const chain = throne.enraged() ? CHAIN_LOW : CHAIN;
+    const ticks = cast(throne.spell, throne.seed, chain, mid, throne.foe, others);
     throne.go(ACT.CAST, ticks);
   } else if (ended === ACT.CAST) {
     take(throne, -1);

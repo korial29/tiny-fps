@@ -7,7 +7,8 @@ import { boltsOf, cast, centreOf, lengthOf, PATTERN, patternOf, spell } from './
 import type { Bolt } from './storm';
 
 /** The bolts told and not fallen yet at the tick `t`, those at a red's feet put at the middle. */
-const pending = (bolts: readonly Bolt[], t: number) => bolts.filter(b => b.at <= t && t < b.at + WARN);
+const pending = (bolts: readonly Bolt[], t: number) =>
+  bolts.filter(b => b.at <= t && t < b.at + WARN);
 
 /** The share of the arena's floor (22 by 22 m, between the aisles) no bolt of `bolts` covers. */
 const clear = (bolts: readonly Bolt[]): number => {
@@ -41,7 +42,7 @@ describe('the storm’s patterns', () => {
     const draws = (seed: number) => {
       const s = spell();
       return Array.from({ length: 30 }, () => {
-        cast(s, seed, false, [0, 0], 2, []);
+        cast(s, seed, 1, [0, 0], 2, []);
         return s.last;
       });
     };
@@ -52,10 +53,10 @@ describe('the storm’s patterns', () => {
     expect(patternOf(1, 0, -1)).toBeGreaterThanOrEqual(0);
   });
 
-  it('chain by two when he is hurt, the second once the first has fallen', () => {
+  it('chain in one cast, each once the one before has fallen', () => {
     const [one, two] = [spell(), spell()];
-    const first = cast(one, 3, false, [0, 0], 2, [3]);
-    const both = cast(two, 3, true, [0, 0], 2, [3]);
+    const first = cast(one, 3, 1, [0, 0], 2, [3]);
+    const both = cast(two, 3, 2, [0, 0], 2, [3]);
     expect(two.casts).toBe(2);
     expect(both).toBeGreaterThan(first);
     expect(two.bolts.slice(one.bolts.length).every(b => b.at >= first)).toBe(true);
@@ -64,7 +65,7 @@ describe('the storm’s patterns', () => {
   it('give up the hunting bolts with nobody up, and centre near the arena’s middle', () => {
     for (let seed = 0; seed < 12; seed++) {
       const s = spell();
-      cast(s, seed, false, [0, 0], -1, []);
+      cast(s, seed, 1, [0, 0], -1, []);
       expect(s.last).not.toBe(PATTERN.HUNT);
     }
     expect(centreOf([0, -3], undefined)).toEqual([0, -3]);

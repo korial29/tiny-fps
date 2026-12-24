@@ -140,12 +140,15 @@ describe('an empty bar', () => {
   });
 });
 
-it('lands no two blows on one red within SPARE, with the saber', () => {
-  const t = at(PHASE.SABER);
-  expect(t.lands(3)).toBe(true);
-  run(t, SPARE - 1);
-  expect(t.lands(3)).toBe(false);
-  expect(t.lands(4)).toBe(true);
-  run(t, 1);
-  expect(t.lands(3)).toBe(true);
-});
+it.each([PHASE.SABER, PHASE.STORM, PHASE.BUNKER])(
+  'lands no two blows on one red within SPARE, phase %i',
+  phase => {
+    const t = at(phase);
+    expect(t.lands(3)).toBe(true);
+    run(t, SPARE - 1);
+    expect(t.lands(3)).toBe(false);
+    expect(t.lands(4)).toBe(true);
+    run(t, 1);
+    expect(t.lands(3)).toBe(true);
+  },
+);

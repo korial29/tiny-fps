@@ -11,7 +11,7 @@ is the main session's proposal, tuned by bot matches then by the user's play. Th
 ## The shape
 
 `PHASE` THRONE (three guard waves, as before) > SABER > STORM > BUNKER. The last three have a bar each
-(`BARS`, 360 / 250 / 280 health, against 1,760 for one bar before): the fight aims at 4
+(`BARS`, 360 / 250 / 230 health, against 1,760 for one bar before): the fight aims at 4
 to 6 minutes, waves included.
 
 An empty bar never changes the phase by itself: he falls **BROKEN** (`ACT`), on his knees, stunned,
@@ -47,24 +47,26 @@ falls from the air to his knee.
   wind-up's start, 3 health and a stumble. Side-step it; when it meets a column, the cover or a wall,
   he KNEELs at once.
 - Under half his bar: a third light cut, and the arcs of energy in a fan of three.
-- No single blow takes a full-health marine or ninja down, and two blows never land within 0.6 s.
+- No single blow takes a full-health marine or ninja down, and two blows never land within 0.6 s,
+  in any phase: the two rockets of a volley took 10 from a marine's 8.
 
 ## STORM
 
-He rises over the arena's middle, 5 m up, blade put away, out of a blade's reach. The cycle, about
-12 s: HOVER 2 s; CAST one pattern; SINK 4 s, spent, 0.6 m over the floor and slow to answer, when the
+He rises over the arena's middle, 5 m up, blade put away, out of a blade's reach. The cycle, 11
+to 16 s: HOVER 1.2 s; CAST two patterns, one after the other; SINK 4 s, spent, 0.6 m over the floor and slow to answer, when the
 blades and the claws reach him too. The guns hit him throughout.
 
 Lightning always warns: a `Strike` is on the floor 1.1 s before it falls (radius 1.8 m, 3 health and
 a short shock), so a moving player is never hit by one aimed at where he stood. Patterns, drawn from
 the seed, never the same twice running:
 
-- **Hunting bolts**: 5 at his mark's feet, 0.5 s apart, then 1 at each other red.
-- **The ring**: 10 bolts round the arena at a radius, then the disc inside it or the ring outside:
-  get in or out.
+- **Hunting bolts**: 7 at his mark, 0.35 s apart, by turns at his feet and where a straight run would
+  take him 1 s on (turn or stop, and it misses), and so 2 at each other red.
+- **The ring**: 10 bolts round the arena at a radius, then the disc inside it and the ring outside, one
+  after the other in either order: get in, then out.
 - **The rake**: rows of bolts crossing the hall one after the other, with a gap to run through.
 
-Under half his bar two patterns chain in one CAST. No bolt falls on the last safe spot: at any time
+Under half his bar three patterns chain in one CAST. No bolt falls on the last safe spot: at any time
 at least half the floor is clear.
 
 Drawn by `src/client/boss/storm/`, which the palace's chunk brings (`Decor.storm`), from the latest

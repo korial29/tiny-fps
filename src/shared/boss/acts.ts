@@ -96,7 +96,10 @@ export const CHARGE_R = 1.3;
 export const CHARGE_FEEL = 0.9;
 export const CHARGE_KNEE = 0.7;
 
-/** No two of his blows land on one red within SPARE (SABER and STORM). */
+/**
+ * No two of his blows land on one red within SPARE, his rockets too: the two of a volley took 10 from
+ * a marine's 8, a full-health kill in one blow (2026-12-24).
+ */
 export const SPARE = secs(0.6);
 /** Radians between the arcs of energy he throws in a fan of three, under half his bar. */
 export const FAN = 0.3;
@@ -109,18 +112,23 @@ export const [SWAY_R, SWAY] = [2.5, secs(12)];
 /** In the air: his top speed, m/s, how fast he changes it, m/s², and the fall to his knee, m/s². */
 export const [FLY, FLY_ACCEL, FALL_ACCEL] = [4, 12, 20];
 /** He hangs, casts a pattern (as long as it takes), sinks spent. */
-export const HOVER = secs(2);
+export const HOVER = secs(1.2);
 export const SINK = secs(4);
 /** A bolt is on the floor WARN ahead; it takes BOLT_HIT and shocks for BOLT_STUN within BOLT_R. */
 export const WARN = secs(1.1);
 export const [BOLT_R, BOLT_HIT, BOLT_STUN] = [1.8, 3, 24];
 /** Metres over or under its floor a body still takes the bolt. */
 export const BOLT_H = 2.5;
-/** The hunting bolts: at his mark's feet, BOLTS_GAP apart. */
-export const [BOLTS, BOLTS_GAP] = [5, secs(0.5)];
+/**
+ * The hunting bolts: BOLTS at his mark, BOLTS_GAP apart, every other one LEAD ticks ahead of his run
+ * (one who runs straight on meets it, one who turns or stops does not); two at each other red.
+ */
+export const [BOLTS, BOLTS_GAP, LEAD] = [7, 21, secs(1)];
+/** Patterns one after the other in a cast, and under half his bar. */
+export const [CHAIN, CHAIN_LOW] = [2, 3];
 /** The ring: RING_N bolts RING_AT from its middle, which is the mark's spot within MID of the arena's. */
 export const [RING_N, RING_AT, MID] = [10, 7.5, 8];
-/** Then the disc inside it (6 bolts round one at DISC_AT, the wire's STRIKES_MAX over), or the ring outside. */
+/** Then the disc inside it (6 bolts round one at DISC_AT) and the ring outside, one after the other. */
 export const [DISC_N, DISC_AT] = [6, 3.4];
 export const [OUTER_N, OUTER_AT] = [12, 11];
 /** The rake: RAKE_ROWS rows RAKE_STEP apart, one each RAKE_GAP; RAKE_SLOTS bolts' width, two of them left open. */

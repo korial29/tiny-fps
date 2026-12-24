@@ -60,7 +60,7 @@ export const ACT = {
 export const BARS: Readonly<Record<number, number>> = {
   [PHASE.SABER]: 360,
   [PHASE.STORM]: 250,
-  [PHASE.BUNKER]: 280,
+  [PHASE.BUNKER]: 230,
 };
 
 /** The guards of each wave of phase 1, in order: the next comes once the last is all down. */

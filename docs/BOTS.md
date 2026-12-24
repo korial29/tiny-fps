@@ -448,7 +448,8 @@ past the throne), `leadOf()` (his rockets lead by the whole flight) and
   `DUEL_SPREAD` apart (`ringSpot()`), round the floor under him in the storm,
   its blades waiting `STORM_WAIT` off till he sinks (`waitSpot()`).
 - **Red's reflexes** (`reflex()`, before any goal; `dodge.ts`): off a bolt's
-  mark once its Persona's reaction has passed (`boltDodge()`); out of the line
+  mark once its Persona's reaction has passed (`boltDodge()`), each mark
+  weighed once, `MARK_SHARE` of the time and its Persona's `duck` more; out of the line
   of a heavy blow or a charge he winds up, weighed once each, `DODGE_SHARE` of
   the time and its Persona's `duck` more (`lineDodge()`); at him when he is
   stunned and it may execute him (`BossSight.take`): not in the first 5 s
@@ -481,17 +482,20 @@ one red with no 2 s without one, seconds), `redDowns` (`downs1` to `downs4`
 by phase) and `idle` (a bot standing within a metre 10 s without a shot or a
 swing, the phases he hardly walks in left out; `idlers` names them). With his
 last bar empty he dies by himself 12 s later there: the lying player executes
-nobody. Two benches of 6 matches (2026-12-24), the first before a fix to the
+nobody. Four benches of 6 matches (2026-12-24), the first before a fix to the
 xenomorph's bite (it could not execute him, and once skipped the storm):
 
 | `BARS` | red wins | `endAt` | storm | bunker | kneels | `struck` | downs by phase |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 420 / 300 / 380 | 4 of 6 | 258 to 600 s, mean 422 | 2 to 140 s | 108 to 265 s | 3 to 5 | 1.3 to 3.5 s | 8, 6.3, 0.2, 12 |
 | 360 / 250 / 280 | 6 of 6 | 226 to 455 s, mean 366 | 34 to 114 s | 103 to 215 s | 3 to 5 | 1.3 to 3.5 s | 8, 4.7, 0.2, 12.2 |
+| 360 / 250 / 230, denser storm | 6 of 6 | 206 to 513 s, mean 345 | 55 to 130 s | 66 to 167 s | 3 to 5 | 1.2 to 3.5 s | 8, 4.7, 0.2, 8.5 |
+| the same, marks weighed | 6 of 6 | 248 to 468 s, mean 350 | 55 to 122 s | 88 to 159 s | 2 to 6 | 1.2 to 3.5 s | 8, 4.7, 2.5, 7.2 |
 
 Red loses to the clock alone (its players come back without end), so a
-shorter fight is also one it wins more. The storm hardly takes a bot down:
-they leave its marks.
+shorter fight is also one it wins more. The bunker's downs fell with its bar
+and with `SPARE` on his rockets. A denser storm alone took no bot more: they
+left every mark, until they weighed each (`MARK_SHARE`).
 
 ## Under a commander's order (the user, 2026-12-22)
 

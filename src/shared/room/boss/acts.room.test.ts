@@ -14,6 +14,7 @@ import {
   HIGH,
   HUNT,
   HUNT_REST,
+  LEAD,
   LOOK,
   LOST,
   LOW,
@@ -213,6 +214,23 @@ describe('the storm', () => {
     expect(throne.strikes).toEqual([]);
   });
 
+  it('leads its bolt to where a straight run ends, told WARN ahead', () => {
+    const { room, throne, reds, put } = setup(PHASE.STORM);
+    const [p] = reds;
+    put(p, 0, 8);
+    const id = p.info.id;
+    throne.go(ACT.CAST, 200);
+    throne.spell.t = 0;
+    throne.spell.bolts = [{ at: 0, x: 0, z: 0, id, lead: LEAD }];
+    p.state.vx = 6;
+    room.tick();
+    expect(throne.strikes).toHaveLength(1);
+    expect(throne.strikes[0].t).toBe(WARN);
+    // His run slows a little in the tick, no key held.
+    expect(throne.strikes[0].x).toBeGreaterThan(4);
+    expect(throne.strikes[0].x).toBeLessThan(6.5);
+  });
+
   it('drops to the floor on his knee, his cast cut', () => {
     const { room, throne, boss } = setup(PHASE.STORM);
     ticks(room, 180);
@@ -256,7 +274,9 @@ describe('the bunker', () => {
     throne.hp = barOf(PHASE.BUNKER) / 2;
     ticks(room, 120);
     expect(throne.guards).toHaveLength(3);
-    throne.guards.map(id => room.players().find(q => q.info.id === id)!).forEach(g => room.harm(g, 100));
+    throne.guards
+      .map(id => room.players().find(q => q.info.id === id)!)
+      .forEach(g => room.harm(g, 100));
     ticks(room, 120);
     expect(throne.left).toBe(0);
   });

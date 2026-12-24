@@ -23,9 +23,8 @@ import random
 import numpy as np
 
 from .adv_krigare_solid import (DEPTH, EDGE_Y, EYE, GLOVE, HIDE, PLATE, SKIN, STEEL, Bracer, Fist, Frame, bone, clear,
-                                drawn, march, normal, rays, shrink, unit)
+                                drawn, march, melt, normal, rays, shrink, unit)
 from .advisor_hd import H, W, noise
-from .adv_hyoko_hand import melt
 from .brief_kit import THEIRS
 from .dictator_hd import ramp
 from .krigare_hd import blades

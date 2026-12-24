@@ -49,6 +49,7 @@ const LABEL = {
   station: 'Station ',
   post: 'Command post ',
   zone: 'Zone ',
+  point: '',
   officer: 'Officer ',
   vip: 'VIP ',
   extract: 'Extraction ',
@@ -152,15 +153,20 @@ export const createHud = (
                 ? '#ffb347'
                 : teamColor(m.team);
         const [arrow, text] = [el.children[0] as HTMLElement, el.children[1] as HTMLElement];
+        // A landing's point is a badge, ringed by the share of its hold done.
+        el.classList.toggle('pt', !!m.badge);
+        el.style.setProperty('--c', el.style.color);
+        el.style.setProperty('--p', `${Math.round((m.badge?.share ?? 0) * 100)}%`);
         // Over its target a mark points down at it; at the edge it points the way to turn.
         arrow.style.transform = m.arrow === undefined ? '' : `rotate(${m.arrow}rad)`;
-        set(arrow, m.arrow === undefined ? '▼' : '▲');
+        set(arrow, m.arrow === undefined ? (m.badge?.sign ?? '▼') : '▲');
         set(text, `${LABEL[m.kind]}${m.text}`);
       });
     },
-    mission(text = '', hot = false) {
+    mission(text = '', hot = false, share = 0) {
       mission.toggleAttribute('hidden', !text);
       mission.classList.toggle('hot', hot);
+      mission.style.setProperty('--p', `${Math.round(share * 100)}%`);
       set(mission, text);
     },
     hunterVision(text = '', scoped = false, hint = false, bow = false) {

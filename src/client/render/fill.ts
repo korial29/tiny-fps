@@ -8,6 +8,7 @@ import type { Body } from '../body/types';
 import type { Tracer } from '../beams';
 import type { Effects } from '../play/effects';
 import { base, flag, teamRgb, zoneRing } from '../flag/flag';
+import { pointRings } from '../assault/objective/rings';
 import { ESCORTS, EXTRACT_R } from '../../shared/vip/data';
 import { hasFlags, isFfa } from '../survival/look';
 import type { CtfScene } from '../flag/flag';
@@ -151,6 +152,9 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       (isFfa() ? [] : (ctf?.bases ?? [])).forEach((at, team) => base(v, at, teamRgb(team), now));
       if (ctf?.zone) {
         zoneRing(v, ctf.zone.at, ctf.zone.holder, teamRgb, now);
+      }
+      if (ctf?.points?.length) {
+        pointRings(v, world, ctf.points, teamRgb, now);
       }
       if (ctf?.extract) {
         zoneRing(v, ctf.extract, ESCORTS, teamRgb, now, EXTRACT_R);

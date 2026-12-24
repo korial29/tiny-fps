@@ -389,6 +389,17 @@ The command post on the plateau: a zone (the `zone` mode's hold logic, `src/shar
 locked while both bunkers hold. Unlocked, the attackers win by holding it alone for 10 s in total
 (`HOLD`; 20 s before 2026-12-22).
 
+## The objective on screen (the user, 2026-12-24)
+
+"The objective is not clear at all": the points to take are told as in the control mode, in every
+landing (`src/client/assault/objective/`, read from the snapshot alone, no rule changed). A round
+badge marks each bunker while the summit is locked, then the summit alone: its holder's colour, amber
+when contested, the hold done round it, an arrow when it is off screen. The summit's zone is ringed
+on the ground. A line under the score says what to do and fills with the hold.
+
+The score bar (`src/client/hud/scorebar/landing.ts`) gives each team its part, ATTACK or DEFEND,
+round the clock, and under them the way to the hill: a chip per bunker, then the summit's.
+
 ## Bots
 
 Attackers move from cover to cover, wait out the gun's bursts, avoid marked shell spots, push the

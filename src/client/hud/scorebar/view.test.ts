@@ -7,7 +7,8 @@ import { createHud } from '../create';
 import type { Hud } from '../types';
 import { SCOREBAR_CSS } from './css';
 import { scoreLimitOf, setLook, setScoreLimit, setZoneAt, zoneHeld } from '../../survival/look';
-import { assaultLines, officerDown, officerLine, zoneLine } from './view';
+import { captionOf } from './landing';
+import { officerDown, officerLine, zoneLine } from './view';
 import { NONE, TAKE } from '../../../shared/assault/data';
 import { TICK_HZ } from '../../../shared/constants/core';
 import type { AssaultState } from '../../../shared/types';
@@ -261,29 +262,45 @@ describe('the landing’s score bar', () => {
     ...over,
   });
 
-  it('writes the round and the team landing, the summit’s hold and each bunker, round the clock', () => {
-    hud.match({ ...IDLE, clock: 350, assault: landing() }, id => `P${id}`);
-    const nav = screen.querySelector('nav')!;
-    expect([...nav.querySelectorAll('span')].map(s => s.textContent)).toEqual([
-      'ROUND 1 · RED LANDS',
-      'SUMMIT 50%',
-    ]);
-    expect([...nav.querySelectorAll('small')].map(s => s.textContent)).toEqual([
-      'BUNKER 1 40%',
-      'BUNKER 2 FALLEN',
-    ]);
-    expect(nav.querySelector('time')!.textContent).toBe('5:50');
-    expect(nav.classList.contains('ct')).toBe(false);
+  const nav = () => screen.querySelector<HTMLElement>('nav')!;
+  const show = (a: AssaultState) => hud.match({ ...IDLE, clock: 350, assault: a }, id => `P${id}`);
+  const parts = () => [...nav().querySelectorAll(':scope > span')].map(s => s.textContent);
+  const chips = () => [...nav().querySelectorAll<HTMLElement>(':scope > div > div')];
+
+  it('gives each team its part round the clock, whichever attacks', () => {
+    show(landing());
+    expect(parts()).toEqual(['REDATTACK', 'BLUEDEFEND']);
+    expect(nav().querySelector('time')!.textContent).toBe('5:50');
+    expect(nav().className).toBe('ld');
+    show(landing({ attack: 1, round: 2 }));
+    expect(parts()).toEqual(['REDDEFEND', 'BLUEATTACK']);
   });
 
-  it('tells no round when it is the only one (the conquest)', () => {
-    expect(assaultLines(landing({ only: true })).round).toBe('RED LANDS');
-  });
-
-  it('says the summit locked while every bunker holds, and blue landing in round 2', () => {
-    const lines = assaultLines(
-      landing({ round: 2, attack: 1, locked: true, summit: 0, bunkers: [] }),
+  it('fills a chip per bunker, then the summit’s, with the hold done', () => {
+    show(landing());
+    expect(chips().map(c => [c.textContent, c.style.getPropertyValue('--p'), c.className])).toEqual(
+      [
+        ['1BUNKER 40%', '40%', ''],
+        ['2BUNKER TAKEN', '100%', 'done'],
+        ['★SUMMIT 50%', '50%', ''],
+      ],
     );
-    expect(lines).toEqual({ round: 'ROUND 2 · BLUE LANDS', summit: 'SUMMIT LOCKED', bunkers: [] });
+    show(landing({ locked: true, summit: 0 }));
+    expect(chips()[2].textContent).toBe('★SUMMIT LOCKED');
+    expect(chips()[2].className).toBe('shut');
+  });
+
+  it('captions the clock with the round, or the hill when it is the only one (the conquest)', () => {
+    expect(captionOf(landing({ round: 2 }))).toBe('ROUND 2/2');
+    expect(captionOf(landing({ only: true }))).toBe('TO TAKE THE HILL');
+  });
+
+  it('leaves nothing on the next mode’s bar', () => {
+    show(landing());
+    setLook('ctf');
+    hud.match(IDLE, id => `P${id}`);
+    expect(chips()).toEqual([]);
+    expect(nav().classList.contains('ld')).toBe(false);
+    expect(nav().querySelectorAll('code').length).toBe(2);
   });
 });

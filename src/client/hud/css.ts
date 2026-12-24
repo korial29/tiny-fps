@@ -112,8 +112,8 @@ export const HUD_CSS =
   `nav.dm data{min-width:1ch;font:900 clamp(16px,4.6vw,24px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--c)}` +
   `nav.dm time::after{content:"FRAGS";display:block;margin-top:3px;font:800 9px/1 system-ui,sans-serif;letter-spacing:.24em;opacity:.7}` +
   // The orbital station's mission under the score, in amber; urgent, red and blinking.
-  `var{top:66px;left:50%;transform:translateX(-50%);padding:5px 14px;border:1px solid #ffb34780;border-radius:4px;background:#000b;color:#ffb347;font:800 normal clamp(11px,2.6vw,14px)/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}` +
-  `var.hot{color:#ff5a3c;border-color:#ff5a3c;animation:hot 1s steps(2) infinite}@keyframes hot{50%{border-color:#ff5a3c00}}` +
+  `var{top:66px;left:50%;transform:translateX(-50%);padding:5px 14px;border:1px solid #ffb34780;border-radius:4px;background:linear-gradient(90deg,#ffb34766 var(--p,0%),#0000 0),#000b;color:#ffb347;font:800 normal clamp(11px,2.6vw,14px)/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}` +
+  `var.hot{color:#ff8a70;border-color:#ff5a3c;animation:hot 1s steps(2) infinite}@keyframes hot{50%{border-color:#ff5a3c00}}` +
   `i.hv{pointer-events:none;top:auto;bottom:12px;left:auto;right:calc(50% + 176px);width:auto;height:auto;margin:0;white-space:nowrap;padding:8px 14px 8px 8px;border:1px solid #8fffc080;border-radius:6px;background:#00130dcc;color:#a4ffcf;font:800 16px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}` +
   // The Hunter's V: a key cap before the view's name; blinking while the view is the plain one, to
   // tell the player the view can change (the user, 2026-11-23).
@@ -155,6 +155,9 @@ export const HUD_CSS =
   `.dw hgroup::before{content:"SCORE";display:block;font:800 9px/1.6 system-ui,sans-serif;letter-spacing:.24em;color:#fff;opacity:.7}.dw:has(hgroup:not([hidden])) dl{visibility:hidden}` +
   `h1{left:12px;top:8px;font:900 13px/1 system-ui,sans-serif;letter-spacing:.1em}h1 span{margin-left:6px;font-size:24px;font-variant-numeric:tabular-nums}` +
   `em{font-style:normal;font-size:13px;font-weight:800;line-height:1.1;text-align:center;transform:translate(-50%,-50%)}em span{display:block;font-size:20px;line-height:1}` +
+  // A landing's point (assault/objective/): a badge in its holder's colour, the hold done round it.
+  `em.pt span{width:44px;height:44px;box-sizing:border-box;margin:0 auto 4px;border-radius:50%;font:900 22px/44px system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000;background:radial-gradient(circle,var(--c) 58%,#0000 60%),conic-gradient(#fff var(--p,0%),#000a 0);box-shadow:0 0 0 2px #000a}` +
+  `em.pt small{padding:3px 7px;border-radius:4px;background:#000b;color:#fff;font:800 12px/1 system-ui,sans-serif;white-space:nowrap}` +
   `section{inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 12px;text-align:center;background:#000c}` +
   `section h6{font:900 clamp(30px,9vw,72px)/1 system-ui,sans-serif;letter-spacing:.04em}section strong{font-size:34px}` +
   `section td:first-child{text-align:left;opacity:1}section td+td{text-align:center}section th{padding:2px 10px;font-size:12px;opacity:.7;font-weight:600}` +

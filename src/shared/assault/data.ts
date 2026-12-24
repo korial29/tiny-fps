@@ -128,10 +128,11 @@ export const GUN_BACK = 0.7;
  * bolts' travel and the arc leave a runner between cover a chance. 2 since 2026-12-22 (the user:
  * "raise their damage"; the figure is the main session's): four hits down a bare runner. 3, three
  * hits, since later that day (the user allowed it if the bunkers are taken too fast; the main
- * session's figure): with the defenders 10 s down the attack won every round.
+ * session's figure): with the defenders 10 s down the attack won every round. 2, four hits, since
+ * 2026-12-24 (the user: the bolts as fast as bullets, "but reduce the damage a little").
  */
 export const GUN_RATE = 12;
-export const GUN_HP = 3;
+export const GUN_HP = 2;
 
 /**
  * Metres from the pivot to the muzzles, along the aim, and a bolt's range: 130 since 2026-12-22 (90

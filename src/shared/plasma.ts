@@ -29,6 +29,8 @@ import {
   RIFLE_SPEED,
   BOLT,
   BOLT_SPEED,
+  GUN_BOLT,
+  GUN_BOLT_SPEED,
 } from './constants/guns';
 import { TICK_HZ } from './constants/core';
 import {
@@ -148,9 +150,11 @@ export const speedOf = (b: Pick<Ball, 'arc' | 'power'>): number =>
                 ? HARPOON_SPEED
                 : b.power === BOLT
                   ? BOLT_SPEED
-                  : b.power === 0
-                    ? RIFLE_SPEED
-                    : PLASMA_SPEED;
+                  : b.power === GUN_BOLT
+                    ? GUN_BOLT_SPEED
+                    : b.power === 0
+                      ? RIFLE_SPEED
+                      : PLASMA_SPEED;
 
 /** Metres the flight `b` goes in a tick. */
 export const stepOf = (b: Ball): number => speedOf(b) / TICK_HZ;

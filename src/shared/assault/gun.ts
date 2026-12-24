@@ -3,7 +3,7 @@
 // weapon; FIRE heats the gun until it overheats, and it cools when it does not fire. The heat goes
 // by the gunner's inputs alone while he holds it, so that the client replays it from the snapshot
 // exactly as the host ran it. The mount, the bolts and the release are the room's (room/gun.ts).
-import { BOLT } from '../constants/guns';
+import { GUN_BOLT } from '../constants/guns';
 import { forward, norm } from '../physics/maths';
 import type { Flying } from '../plasma';
 import { KEY, MODE, NOBODY } from '../types';
@@ -131,8 +131,8 @@ export const man = (
 
 /**
  * A bolt of the gun on `seat` by `by` of `team`, its look `yaw`, `pitch` (in the arc): from the
- * muzzles, GUN_MUZZLE ahead of the pivot along the look, flying as a vehicle's bolt (BOLT, at
- * BOLT_SPEED) GUN_RANGE metres, and taking GUN_HP. `id` names it.
+ * muzzles, GUN_MUZZLE ahead of the pivot along the look, a laser bolt (GUN_BOLT, at
+ * GUN_BOLT_SPEED) flying GUN_RANGE metres, and taking GUN_HP. `id` names it.
  */
 export const gunBolt = (
   seat: Seat,
@@ -156,7 +156,7 @@ export const gunBolt = (
     dz: d[2],
     left: GUN_RANGE,
     burst: false,
-    power: BOLT,
+    power: GUN_BOLT,
     hp: GUN_HP,
   };
 };

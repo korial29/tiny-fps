@@ -3,7 +3,7 @@
 // the bolts and sparks of the katana's shock, the katana's arcs of energy, and the rail gun's lightning, a new shape each frame. Everything turns to face the camera and is
 // unlit and above 1, so that the bloom makes it glow, but the blood of a glory kill, dark. No DOM, no GL.
 import {
-  BOLT as LASER,
+  boltKind,
   DISK,
   DISK_RETURN,
   HARPOON,
@@ -421,7 +421,7 @@ export const createTracer = (): Tracer => {
                 ? point(o.p, 5, 1.4, [1.4, 0.7, 0.25])
                 : o.power === FLAK_SHARD || o.power === FLAK_PELLET
                   ? point(o.p, 2.5, 0.8, [1.5, 0.6, 0.2])
-                  : o.power === LASER
+                  : boltKind(o.power)
                     ? // A vehicle's or a bunker gun's bolt: green as its streak, not a charged ball's orange.
                       point(o.p, 5, 0.25, GUN_LIGHT)
                     : (o.power ?? 1) > 1

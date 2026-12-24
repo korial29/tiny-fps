@@ -15,11 +15,25 @@ import {
   DISK_R,
   DISK_RANGE,
   DISK_REACH,
+  BOLT,
+  GUN_BOLT,
 } from './constants/guns';
 import { LOW_EYE, LOW_H } from './constants/movement';
 import { MOON } from './moon';
 import { spawn } from './physics';
-import { PLASMA_STEP, blast, cylinder, disk, fly, launch, lob, stepOf, toss, wave } from './plasma';
+import {
+  PLASMA_STEP,
+  blast,
+  cylinder,
+  disk,
+  fly,
+  launch,
+  lob,
+  speedOf,
+  stepOf,
+  toss,
+  wave,
+} from './plasma';
 import { MODE, TEX } from './types';
 import type { PlayerState } from './types';
 import { build } from './world';
@@ -206,6 +220,13 @@ describe('a plasma ball', () => {
   it('reaches GUN_RANGE and no further', () => {
     expect(shoot(flat, shooter(), [foe(GUN_RANGE - 1)])).toBeDefined();
     expect(shoot(flat, shooter(), [foe(GUN_RANGE + 1)])).toBeUndefined();
+  });
+});
+
+describe("a mounted gun's bolt", () => {
+  it("flies as fast as a rifle round, a vehicle's bolt as before", () => {
+    expect(speedOf({ power: GUN_BOLT })).toBe(400);
+    expect(speedOf({ power: BOLT })).toBe(120);
   });
 });
 

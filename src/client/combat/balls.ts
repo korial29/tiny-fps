@@ -11,7 +11,7 @@
 // a bounce is where one turned. No DOM.
 import { ARC_R } from '../../shared/constants/blade';
 import {
-  BOLT,
+  boltKind,
   DISK,
   DISK_RETURN,
   DISK_REACH,
@@ -184,7 +184,7 @@ const at = (b: { x: number; y: number; z: number }): Vec3 => [b.x, b.y, b.z];
  * own gun: one of those, in flight or spent, would hide it.
  */
 export const keyOf = (b: Ball): number =>
-  ((b.by << 8) | b.id) + (b.power === BOLT || b.missile ? 1 << 16 : 0);
+  ((b.by << 8) | b.id) + (boltKind(b.power) || b.missile ? 1 << 16 : 0);
 
 export const createBalls = (world: World): Balls => {
   const live = new Map<number, Flight>();

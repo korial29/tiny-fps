@@ -1,7 +1,7 @@
 // The weapon a projectile in flight was fired from (protocol/arm.ts), from its kind and its owner's
 // class, which a player keeps all match: a ball credits what fired it, whatever its owner holds when
 // it lands. No DOM, no Node API.
-import { BOLT, DISK, DISK_RETURN, HARPOON, NADE } from '../constants/guns';
+import { DISK, DISK_RETURN, HARPOON, NADE, boltKind } from '../constants/guns';
 import { flakOf } from '../flak/shells';
 import type { Kit } from '../kit';
 import { SHURIKEN, arrowKind, chainKind } from '../ninja/constants';
@@ -25,7 +25,7 @@ export const armOfBall = (b: Flying, kit?: Pick<Kit, 'hunter' | 'ninja'>): numbe
   if (flakOf(b)) {
     return ARM.FLAK;
   }
-  if (b.power === BOLT) {
+  if (boltKind(b.power)) {
     return ARM.TURRET;
   }
   if (b.power === HARPOON) {

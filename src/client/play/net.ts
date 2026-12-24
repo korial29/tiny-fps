@@ -1,4 +1,4 @@
-import { BOLT, NADE } from '../../shared/constants/guns';
+import { BOLT, GUN_BOLT, NADE } from '../../shared/constants/guns';
 import { EXEC } from '../../shared/constants/health';
 import { INTERP_DELAY } from '../../shared/constants/core';
 import { FRAG, parseText, winnerOf } from '../../shared/protocol/text';
@@ -224,6 +224,10 @@ export const createNet = (
           const p = s.players.find(q => q.id === b.by);
           const at: [number, number, number] | undefined =
             b.by === st.you.id ? undefined : [b.x, b.y, b.z];
+          if (b.power === GUN_BOLT) {
+            // A mounted gun's is heard with its kick (assault/report.ts), whatever its gunner had in hand.
+            continue;
+          }
           if (p?.wield && p.mode !== MODE.RIDE && !b.arc && b.power !== NADE && !rocketOf(b)) {
             audio.play(SOUND.SHING, at, -1.9, 1.6);
             audio.play(SOUND.ZAP, at, -8, 1.3);

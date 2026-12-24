@@ -7,7 +7,7 @@ import {
   NADE,
   NADE_R,
   RIFLE_SPEED,
-  BOLT as ROVER_BOLT,
+  boltKind,
 } from '../../shared/constants/guns';
 import { rocketOf } from '../../shared/rocket/shells';
 import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
@@ -222,11 +222,11 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
       DISC_GLOW.forEach(([w, rgb], i) => ribbon(out, p, back, w, rgb, eye, 0.02 * i, 0, 0.1));
       continue;
     }
-    // A rover's bolt is a streak: four times the trail.
-    const end = p.map((v, i) => v - d[i] * tail * (power === ROVER_BOLT ? 4 : 1)) as Vec3;
+    // A laser bolt is a streak: four times the trail.
+    const bolt = boltKind(power);
+    const end = p.map((v, i) => v - d[i] * tail * (bolt ? 4 : 1)) as Vec3;
     // A charged ball swells, up to twice the size at the full charge, and turns orange; the
     // laser rifle's (power 0) is red and smaller.
-    const bolt = power === ROVER_BOLT;
     const big = bolt ? 0.8 : power ? 1 + 0.25 * (power - 1) : 0.7;
     BALL.forEach(([r, c, lift], i) => {
       const rgb = bolt

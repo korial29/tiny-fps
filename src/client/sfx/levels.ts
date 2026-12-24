@@ -69,4 +69,6 @@ export const GROUP =
   // BARGE_ENGINE, BARGE_RAMP: the landing's barges, with the vehicles.
   '33' +
   // XENO_SWEEP, XENO_WHOOSH: the charged claws', with CLAW, with the weapons.
+  '22' +
+  // MOUNTED_SHOT, MOUNTED_TAIL: the landing's mounted laser gun, with the weapons.
   '22';

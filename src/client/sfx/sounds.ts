@@ -322,4 +322,11 @@ export const SOUND = {
    */
   XENO_SWEEP: 160,
   XENO_WHOOSH: 161,
+  /**
+   * The landing's mounted laser gun (gunshot/; the user, 2026-12-24: "the sound is not punchy
+   * enough"): a shot, heavy, 12 a second, and the boom rolling off as a burst ends. The guns' chunk
+   * banks them (Audio.bank()).
+   */
+  MOUNTED_SHOT: 162,
+  MOUNTED_TAIL: 163,
 } as const;

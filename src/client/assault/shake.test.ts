@@ -31,8 +31,8 @@ describe('the mounted gun’s kick', () => {
     for (const s of on) {
       expect(s.back).toBeLessThanOrEqual(SHAKE.back);
       expect(Math.abs(s.roll)).toBeLessThan(2 * SHAKE.roll);
-      expect(Math.hypot(s.x, s.y)).toBeLessThan(0.015);
-      expect(s.fov).toBeLessThan(1);
+      expect(Math.hypot(s.x, s.y)).toBeLessThan(0.04);
+      expect(s.fov).toBeLessThan(2);
     }
     // One barrel then the other, never both on a bolt.
     const sides = on.flatMap((s, i) =>

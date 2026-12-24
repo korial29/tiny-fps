@@ -2,8 +2,8 @@
 
 /** Seconds a muzzle flash, a splash and a spark last. */
 export const FLASH = 0.06;
-/** A bunker's gun's flash, times a pistol's size, and its light on what is round it (the user, 2026-12-23: a green flash at each shot). */
-export const GUN_FLASH = 1.8;
+/** A bunker's gun's flash, times a pistol's size, and its light on what is round it (the user, 2026-12-23: a green flash at each shot; 2026-12-24: more feedback, 1.8 before). */
+export const GUN_FLASH = 2.6;
 export const GUN_LIGHT: [number, number, number] = [0.3, 1.8, 0.45];
 /** The flash's share of that light: at 12 a second, all of it strobed the casemate's ceiling green. */
 export const GUN_GLIMMER = 0.12;

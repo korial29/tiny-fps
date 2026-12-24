@@ -1,6 +1,6 @@
 // How a bot lays a mounted gun (bot/assault/goal.ts gunning()): the foe it stays on, his speed as it
 // makes it out, the point ahead of him a bolt takes its flight to reach, and its aim's slow wander.
-import { BOLT_SPEED } from '../../constants/guns';
+import { GUN_BOLT_SPEED } from '../../constants/guns';
 import { TICK_HZ } from '../../constants/core';
 import type { Vec3 } from '../../nav';
 import type { Seat } from '../../assault/types';
@@ -89,7 +89,7 @@ export class Lay {
       v[i] += ((at[i] - last[i]) * TICK_HZ - v[i]) * GUN_TRACK;
       last[i] = at[i];
     }
-    const flight = (dist(seat, foe) / BOLT_SPEED) * (1 - (1 - persona.lead) * GUN_LEAD);
+    const flight = (dist(seat, foe) / GUN_BOLT_SPEED) * (1 - (1 - persona.lead) * GUN_LEAD);
     const [yaw, pitch] = aimAt(seat, [
       x + v[0] * flight,
       y + chestOf(foe.state) + v[1] * flight,

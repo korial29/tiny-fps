@@ -16,7 +16,7 @@ import type { Tracer } from '../src/client/beams/types';
 import { TRAIL } from '../src/client/combat/balls';
 import { basis } from '../src/client/mesh';
 import type { Vec3 } from '../src/client/mesh';
-import { BOLT, BOLT_SPEED } from '../src/shared/constants/guns';
+import * as arms from '../src/shared/constants/guns';
 import type { Pieces } from '../src/client/render/store';
 import type { Out } from '../src/client/verts';
 import { st } from './shots/state';
@@ -28,6 +28,10 @@ const gunsOf = (def: AssaultDef) =>
   'gunsOf' in guns
     ? guns.gunsOf(def)
     : def.bunkers.map(({ gun, door }, of) => ({ of, gun, door, nest: false }));
+
+/** The guns' bolt and its speed: a ref from before 2026-12-24 has the vehicles'. */
+const [KIND, SPEED] =
+  'GUN_BOLT' in arms ? [arms.GUN_BOLT, arms.GUN_BOLT_SPEED] : [arms['BOLT'], arms['BOLT_SPEED']];
 
 type Gun = NonNullable<Fly['gun']>;
 
@@ -124,13 +128,13 @@ export const createGunShots = (world: World) => {
       if (tip && jolt?.shot) {
         bolts.push({ from: tip, d, s: 0 });
       }
-      bolts = bolts.filter(b => (b.s += BOLT_SPEED * st.dt) < GUN_RANGE);
+      bolts = bolts.filter(b => (b.s += SPEED * st.dt) < GUN_RANGE);
       tracer.orbs(
         bolts.map(b => ({
           p: b.from.map((v, i) => v + b.d[i] * b.s) as Vec3,
           d: b.d,
           tail: Math.min(b.s, TRAIL),
-          power: BOLT,
+          power: KIND,
         })),
       );
     },

@@ -1,6 +1,6 @@
 // The balls that burst this frame (Balls.frame()), seen and heard: a grenade's fireball, a harpoon
 // bolt's impact, a plasma or laser ball's splash. No DOM.
-import { HARPOON, NADE, NADE_R } from '../../shared/constants/guns';
+import { HARPOON, NADE, NADE_R, boltKind } from '../../shared/constants/guns';
 import { ninjaKind } from '../../shared/ninja/constants';
 import { rocketOf } from '../../shared/rocket/shells';
 import type { PlayerState } from '../../shared/types';
@@ -71,7 +71,7 @@ export const burstAll = (
     }
     // The pistol's on a body (the user, 2026-12-12): its splash and a spray of sparks, a thud under the
     // pop, and the body jolted the way the ball flew.
-    const on = d && (!k || plasma(b)) ? bodyAt(at, others) : undefined;
+    const on = d && (!k || plasma(b) || boltKind(k)) ? bodyAt(at, others) : undefined;
     if (on && d && !k) {
       // The laser rifle's: the same, lighter, its thuds kept apart.
       tracer.burst(at, true);

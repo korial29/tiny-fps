@@ -4,7 +4,7 @@
 // gunner off it when he goes down. The arena with the landing's places (test/assault.ts).
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
-import { BOLT } from '../constants/guns';
+import { GUN_BOLT } from '../constants/guns';
 import { ROLE } from '../kit';
 import { Room } from '../room';
 import type { Player } from '../room/shared';
@@ -152,7 +152,7 @@ describe('the landing: the bunkers’ guns', () => {
     expect(bolts(blue)).toBe(GUN_RATE);
     // A vehicle's bolt that takes GUN_HP, flying from the muzzles along the look.
     const last = room['balls'].at(-1)!;
-    expect(last).toMatchObject({ by: blue.info.id, team: 1, power: BOLT, hp: GUN_HP });
+    expect(last).toMatchObject({ by: blue.info.id, team: 1, power: GUN_BOLT, hp: GUN_HP });
     expect(last.dx).toBeCloseTo(-1, 4);
     // A bolt on an attacker who is up takes GUN_HP, through his armour first.
     a.aboard.delete(red.info.id);

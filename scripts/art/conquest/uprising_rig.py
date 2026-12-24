@@ -11,9 +11,10 @@ from .uprising_given import channels, lumas
 
 # An arm: its outline; the box of its flame, taken by its colours (None: none); its joints' rows, top to bottom, the last its
 # root, which stays; and in each pose after the picture's, how far each joint but the root goes (right, down) and how the
-# flame licks. All above the first joint goes with it.
+# flame licks. All above the first joint goes with it. `stick`: a straight stick runs between the first two joints, turned in one
+# piece (the user, 2026-12-24: the red baton's bent): its painted axis there, given in the picture by its column at each joint.
 Arm = namedtuple('Arm', 'outline flame joints poses')
-Pose = namedtuple('Pose', 'by lick', defaults=(0,))
+Pose = namedtuple('Pose', 'by lick stick', defaults=(0, None))
 ARMS = {
     # The armoured man's fist on the left, and the visored man's on the right: they pump, the elbow out.
     'pump': Arm(((353, 254), (363, 254), (363, 265), (365, 268), (366, 274), (366, 288), (365, 296), (361, 301), (351, 301), (352, 291), (356, 288),
@@ -28,7 +29,7 @@ ARMS = {
                 (Pose(((-3, 1), (-1, 0), (0, 0)), 1), Pose(((2, 2), (1, 1), (0, 1)), -1), Pose(((0, 0),) * 3, 2), Pose(((0, 0),) * 3, -2))),
     # The red baton beside it.
     'brand': Arm(((560, 221), (565, 219), (570, 224), (572, 230), (576, 238), (581, 246), (585, 251), (585, 255), (580, 255), (574, 243), (568, 233),
-                  (561, 227)), None, (231, 250, 257), (Pose(((-3, 1), (0, 0))), Pose(((4, 0), (1, 1))))),
+                  (561, 227)), None, (231, 250, 257), (Pose(((-3, 1), (0, 0))), Pose(((4, 0), (1, 1)), stick=(569.0, 580.5)))),
     # The torches of the middle rows, tipped from the hand.
     'back': Arm(((201, 247), (205, 247), (205, 260), (207, 262), (207, 266), (206, 272), (201, 272), (200, 263), (201, 260)), (195, 231, 208, 250),
                 (249, 262, 267, 272), (Pose(((2, -1), (0, -1), (0, -1)), 1), Pose(((-3, 2), (-1, 2), (0, 2)), -1))),
@@ -96,6 +97,13 @@ def raised(pic, who, k):
     sy = np.clip(np.round(np.interp(y, y + down, y)).astype(int), 0, H - 1)  # the row each one shows
     sy[y >= rows[-1]] = y[y >= rows[-1]]
     right = np.interp(sy, rows, by[:, 0])
+    if pose.stick:
+        # Each row's painted middle goes to the turned axis: rounded once, not the axis and the bend each by itself.
+        (top, foot), ends = rows[:2], np.array(pose.stick)
+        on = (sy >= top) & (sy <= foot)
+        turned = np.interp(y, (top + pose.by[0][1], foot + pose.by[1][1]), ends + [pose.by[0][0], pose.by[1][0]])
+        painted = np.floor(np.interp(sy, rows[:2], ends) + 0.5)
+        right = np.where(on, np.floor(turned + 0.5) - painted, right)
     if arm.flame:
         up = np.clip((rows[0] - 4 - sy) / (rows[0] - arm.flame[1]), 0, 1)  # its foot stays on the torch
         right = right + pose.lick * up * (1 + np.sin(sy * 0.55))

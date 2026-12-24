@@ -167,7 +167,7 @@ describe("the conquest's story pictures", () => {
     const [palette, pixels] = (await loadStory('victory-terran')).pick;
     expect(palette.length / 6).toBe(90);
     const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
-    expect(hash).toBe('8fb9686cf8bde78bd6bc2c56bb7eee1d8962026603087485c08bfd2aed8eadee');
+    expect(hash).toBe('e445e019a811572805b4f0aae643c6c53d61d802936114413962be6a6e267cae');
   });
 
   it('pin the Krigare victory the user made (the user, 2026-12-24)', async () => {

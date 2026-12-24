@@ -29,6 +29,12 @@ def oklab(rgb8, hue=1.0):
     return np.cbrt(c @ TO_LMS.T) @ TO_LAB.T * [1, hue, hue]
 
 
+def srgb(lab):
+    """oklab() undone, for a hue of 1: bytes."""
+    c = np.clip((lab @ np.linalg.inv(TO_LAB).T) ** 3 @ np.linalg.inv(TO_LMS).T, 0, 1)
+    return np.round(np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055) * 255).astype(np.uint8)
+
+
 def nearest(points, pal):
     """For each point the place of its nearest colour of `pal`, and the squared distance to it."""
     best, bd = np.zeros(len(points), int), np.full(len(points), np.inf)

@@ -78,6 +78,11 @@ export class BotState {
   /** Radians the shot it fires this tick goes aside of its aim: one of Persona.fail (fight()). */
   protected flinch = 0;
 
+  /** The cuts of its katana so far, and whether the one under way goes wide (a ninja's, NINJA_STRAY). */
+  protected cuts = 0;
+
+  protected stray = false;
+
   /** Whether it pulled the trigger last tick: the pistol's shot leaves as it lets go. */
   protected pulled = false;
 

@@ -29,6 +29,14 @@ export const FAIL_GODLIKE = 0.35;
 /** The same against a ninja, at skill 0 and at 7: as before (the user, 2026-12-24: ninjas must get hurt). */
 export const FAIL_NINJA = [0.6, 0.25] as const;
 /**
+ * A ninja bot is less precise still (the user, 2026-12-24: next to impossible to beat): the share of
+ * its shots that go past on top of the above, the share of its katana's cuts that go wide at any
+ * skill, and the radians aside they go, past the arc of every cut it makes (CUTS).
+ */
+export const NINJA_FAIL = 0.1;
+export const NINJA_STRAY = 0.2;
+export const STRAY_YAW = 1.1;
+/**
  * The share of its shots a bot aims at the head (HEADSHOT, the user 2026-12-09), at skill 0 and at 7:
  * straight between, about 0.35 at the default SKILL (Persona.head). The rest go at the chest. Modest,
  * so that a bot's double damage stays rarer than a player's who aims for it.

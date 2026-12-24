@@ -1,11 +1,10 @@
-"""Solid modelling for the advisors' arms (adv_krigare_arm.py, adv_hyoko_arm.py): rounded bones,
+"""Solid modelling for the Krigare advisor's arms (adv_krigare_arm.py): rounded bones,
 lapped plates and fists as distances in the war table's own space (x as in the picture, v towards
 us, h up from the table, in pixels), seen from the table's view. The table is drawn 44 px deep; at
 the Krigare's scale (his mask 130 px high) its strip is about 105 px, so depth is drawn at DEPTH of its size
 and the eye looks down 25 degrees. One view for both arms, so they are one build."""
 import numpy as np
 
-from .adv_hyoko_hand import melt
 from .realism import grid
 
 DEPTH = 0.42
@@ -25,6 +24,12 @@ def unit(v):
 def drawn(p, edge=EDGE_Y):
     """Where a point of the table's space falls on the picture, the table's far edge at `edge`."""
     return p[0], edge + DEPTH * p[1] - RISE * p[2]
+
+
+def melt(a, b, k):
+    """The union of two volumes, their meeting filled over about k pixels, as skin does."""
+    h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
+    return b * (1 - h) + a * h - k * h * (1 - h)
 
 
 def bone(P, a, b, ra, rb):

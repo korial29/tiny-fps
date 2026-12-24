@@ -56,8 +56,8 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
   ],
   // The holo-globe on the desk and its beam.
   'advisor-terran': [{ kind: 'scan', x: 163, y: 90, w: 62, h: 80 }],
-  // The candle by the scroll.
-  'advisor-hyoko': [{ kind: 'flicker', x: 196, y: 100, w: 16, h: 30 }],
+  // The candle's flame by the scroll, clear of its wax (the user's picture, 2026-12-24).
+  'advisor-hyoko': [{ kind: 'flicker', x: 199, y: 101, w: 11, h: 13 }],
   // The briefings' scenes (scripts/art/conquest/assault.py and the others): their fires, the low
   // sun, the flare, the rift.
   'briefing-assault': [

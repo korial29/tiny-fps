@@ -2,20 +2,22 @@
 // page's clock, so that the match's own path draws it (Decor.storm, src/client/boss/storm/). The
 // page's first fighter (Config.squad) is the Dictator, put where the camera has him.
 import { TICK_HZ } from '../src/shared/constants/core';
+import type * as Acts from '../src/shared/boss/acts';
+import type * as Fight from '../src/shared/boss/data';
+import type * as Model from '../src/client/dictator/state';
 import type { PlayerState } from '../src/shared/types';
 import { setBoss } from '../src/client/survival/look';
 import type { Fly } from './shots-types';
 
-type Acts = typeof import('../src/shared/boss/acts');
-type Fight = typeof import('../src/shared/boss/data');
-type Model = typeof import('../src/client/dictator/state');
 // A tree from before the storm (a --ref) has none of these: its picture is the empty hall.
-const [acts] = Object.values(import.meta.glob<Acts>('../src/shared/boss/acts.ts', { eager: true }));
+const [acts] = Object.values(
+  import.meta.glob<typeof Acts>('../src/shared/boss/acts.ts', { eager: true }),
+);
 const [fight] = Object.values(
-  import.meta.glob<Fight>('../src/shared/boss/data.ts', { eager: true }),
+  import.meta.glob<typeof Fight>('../src/shared/boss/data.ts', { eager: true }),
 );
 const [model] = Object.values(
-  import.meta.glob<Model>('../src/client/dictator/state.ts', { eager: true }),
+  import.meta.glob<typeof Model>('../src/client/dictator/state.ts', { eager: true }),
 );
 
 /** The snapshot of the fight at `now` ms, `elapsed` s after the reset, as CtfScene.duel; none without `storm`. */

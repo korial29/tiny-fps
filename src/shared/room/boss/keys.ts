@@ -67,10 +67,7 @@ export const bossKeys = (room: Room, p: Player, keys: number): number => {
 };
 
 /** The look his act holds: a told blow's aim, or as he fell; undefined when his bot turns him. */
-export const bossLook = (
-  room: Room,
-  p: Player,
-): { yaw: number; pitch: number } | undefined => {
+export const bossLook = (room: Room, p: Player): { yaw: number; pitch: number } | undefined => {
   const throne = throneOf(room, p);
   if (!throne || !braced(throne)) {
     return undefined;

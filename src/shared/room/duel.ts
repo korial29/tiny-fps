@@ -184,7 +184,9 @@ export const duelling = {
           !o.state.down &&
           served(this, o) &&
           // Nothing gives the Dictator health nor armour.
-          o.info.id !== this.ctf.boss?.boss && within(o.state, at, PACK_R) && wants(o),
+          o.info.id !== this.ctf.boss?.boss &&
+          within(o.state, at, PACK_R) &&
+          wants(o),
       );
       if (p) {
         const q = p.state;

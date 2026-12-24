@@ -198,9 +198,7 @@ export const thinking = {
         // Escort's VIP never fights, and stops unescorted (room/vip.ts).
         // The Dictator plays the keys his act leaves him, his look held by it (room/boss/keys.ts).
         const keys = bossKeys(this, p, vipKeys(this, p, crawlerKeys(this, p, i.keys)));
-        const still = p.state.rise
-          ? { yaw: p.state.yaw, pitch: p.state.pitch }
-          : bossLook(this, p);
+        const still = p.state.rise ? { yaw: p.state.yaw, pitch: p.state.pitch } : bossLook(this, p);
         this.apply(p, onWire({ ...i, ...still, keys, seq: p.seq, view: this.ticks & 0xffff }));
         this.surely(p, p.bot, !!order);
       }

@@ -62,7 +62,10 @@ export const follow = (h: Hunt, d: number, seen: boolean): Turn => {
  * Whom he may take next, of the reds up `ids`: not the mark he had, unless there is no other (so the
  * person is never hunted twice in a row while a mate stands).
  */
-export const candidates = <T extends { id: number }>(up: readonly T[], last: number): readonly T[] => {
+export const candidates = <T extends { id: number }>(
+  up: readonly T[],
+  last: number,
+): readonly T[] => {
   const others = up.filter(o => o.id !== last);
   return others.length ? others : up;
 };

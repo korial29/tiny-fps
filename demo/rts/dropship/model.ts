@@ -44,3 +44,7 @@ export const shipOf = (lod: number, team: number): Ship => {
   }
   return s;
 };
+
+/** Each ship the match can show (both levels of detail, both teams), a build to run ahead (view.ts, in idle time). */
+export const shipWarmups = (): (() => Ship)[] =>
+  [0, 2].flatMap(lod => [0, 1].map(team => () => shipOf(lod, team)));

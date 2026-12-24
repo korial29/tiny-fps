@@ -5,18 +5,33 @@
 import { SUN_AREA } from '../../src/client/render/constants';
 import type { Vec3 } from '../../src/client/mesh';
 import { overview } from '../../src/client/play/frame/overview';
-import { drawBuildings } from './buildings/mesh';
+import { buildingWarmups, drawBuildings } from './buildings/mesh';
 import { eyeOf } from './camera';
 import type { Rts } from './camera';
 import type { createControl } from './control/control';
 import { CUTAWAY, FOG, FOV_ADD, SHADOW_SPAN } from './data';
 import { createDropships } from './dropship/draw';
+import { shipWarmups } from './dropship/model';
 import { shipLanding } from '../../src/shared/tactics/dropship/land';
 import type { Overlay, createMarks } from './marks';
 import type { TacticsLink } from './link/types';
 import { floorAt } from '../../src/shared/physics';
 import { spotOf } from './vehicles/spot';
 import type { MarkedVehicle } from './vehicles/marks';
+
+/** Runs `builds` one after the other, each in an idle time of its own (a timeout where none). */
+const warmEach = (builds: (() => unknown)[]) => {
+  const later: (f: () => void) => unknown = globalThis.requestIdleCallback ?? setTimeout;
+  const next = () => {
+    builds.shift()?.();
+    if (builds.length) {
+      later(next);
+    }
+  };
+  if (builds.length) {
+    later(next);
+  }
+};
 
 export const installView = (o: {
   link: TacticsLink;
@@ -51,6 +66,9 @@ export const installView = (o: {
   // The buildings in either view, each point's lights in its holder's colour; and the dropships of
   // the drops we see: ours always, the enemy's landing under a flank's radar of ours.
   const ships = createDropships((spot, team) => shipLanding(world, spot, team));
+  // Their meshes built ahead, one an idle time, rather than in the frame each first shows (the
+  // user, 2026-12-19: preload 3D pieces): what the match can show alone.
+  warmEach([...(link.buildings ? buildingWarmups(link.site) : []), ...shipWarmups()]);
   overview.draw = v => {
     if (link.buildings) {
       drawBuildings(

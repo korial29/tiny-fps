@@ -62,7 +62,7 @@ export const createUpscale = (gl: WebGL2RenderingContext, epoch: () => number) =
    * way `mode`, inked from its alpha when `ink` (the edges pass drew it), INK_WIDE CSS pixels wide
    * at the most.
    */
-  return (from: Target, [x0, y0, x1, y1]: number[], mode: number, ink: boolean) => {
+  const pass = (from: Target, [x0, y0, x1, y1]: number[], mode: number, ink: boolean) => {
     const u = use();
     gl.uniform2f(u.Z, from.w, from.h);
     gl.uniform1f(u.K, (x1 - x0) / from.w);
@@ -80,4 +80,6 @@ export const createUpscale = (gl: WebGL2RenderingContext, epoch: () => number) =
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.bindTexture(gl.TEXTURE_2D, null);
   };
+  /** Its program linked now (keptProgram's warm()): as the mode comes on, not in its first frame. */
+  return Object.assign(pass, { warm: use.warm });
 };

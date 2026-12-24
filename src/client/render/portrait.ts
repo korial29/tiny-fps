@@ -23,6 +23,45 @@ export interface PortraitEnv {
   frame: Renderer['frame'];
 }
 
+/** The pictures to fence (fenceNext()), and each fenced picture's test of its fence. */
+const toFence = new WeakSet<HTMLCanvasElement>();
+const fences = new WeakMap<HTMLCanvasElement, () => boolean>();
+
+/**
+ * The next picture into `into` gets a fence after its draws: settled() tells, without waiting,
+ * when the GPU has drawn it, so that its pixels are read back with no stall (play/radio.ts).
+ */
+export const fenceNext = (into: HTMLCanvasElement) => toFence.add(into);
+
+/** Whether the GPU has drawn the last fenced picture into `into` (true with no fence). */
+export const settled = (into: HTMLCanvasElement) => {
+  const done = fences.get(into)?.() ?? true;
+  if (done) {
+    fences.delete(into);
+  }
+  return done;
+};
+
+/** A fence on what `gl` was given so far: a test, true once the GPU is through it (or the context is lost). */
+const fenceOf = (gl: WebGL2RenderingContext | null) => {
+  const sync = gl?.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!gl || !sync) {
+    return () => true;
+  }
+  gl.flush();
+  let done = false;
+  return () => {
+    if (
+      !done &&
+      (gl.isContextLost() || gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED)
+    ) {
+      done = true;
+      gl.deleteSync(sync);
+    }
+    return done;
+  };
+};
+
 export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: PortraitEnv) => {
   /**
    * The runner each picture last showed, its look (`key`), where he stands and when it was drawn
@@ -163,6 +202,9 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
     // Its blocks kept square: no smoothing where the screen held less than the card.
     card.imageSmoothingEnabled = !art;
     card.drawImage(canvas, 0, canvas.height - ph, pw, ph, 0, 0, into.width, into.height);
+    if (toFence.delete(into)) {
+      fences.set(into, fenceOf(canvas.getContext('webgl2')));
+    }
     return true;
   };
 };

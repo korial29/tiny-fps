@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { STRIDE } from '../../../src/client/mesh';
 import { FLIGHT } from '../../../src/shared/tactics/dropship/data';
 import { poseAt } from '../../../src/shared/tactics/dropship/flight';
-import { shipOf } from './model';
+import { shipOf, shipWarmups } from './model';
 
 const tris = (lod: number) => {
   const s = shipOf(lod, 0);
@@ -11,6 +11,13 @@ const tris = (lod: number) => {
 };
 
 describe('the dropship', () => {
+  it('builds ahead each ship the match can show, both levels and both teams, into shipOf()’s cache', () => {
+    const built = shipWarmups().map(w => w());
+    const shown = [0, 2].flatMap(lod => [0, 1].map(team => shipOf(lod, team)));
+    expect(built).toHaveLength(4);
+    built.forEach((ship, k) => expect(ship).toBe(shown[k]));
+  });
+
   it('stays near 3,000 triangles (9,000 vertices) near and 400 far', () => {
     process.stderr.write(`near ${tris(2)} tris, far ${tris(0)} tris\n`);
     expect(tris(2) * 3).toBeLessThanOrEqual(9000);

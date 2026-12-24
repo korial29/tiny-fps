@@ -6,8 +6,12 @@ import { pixelsOf } from '../hud/comm';
 import { COMM } from '../hud/format';
 import type { createHud } from '../hud/create';
 import { faceShot } from '../render';
+import { fenceNext, settled } from '../render/portrait';
 import type { Renderer } from '../render';
 import type { createTaunts } from './taunt';
+
+/** The frames a face drawn at load waits for the GPU before its pixels are read all the same. */
+const WAIT_MAX = 30;
 
 /** What the radio needs: the match's parts it reads and drives. */
 export interface RadioDeps {
@@ -35,7 +39,8 @@ export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
       ART.forEach((picture, role) => {
         const tile = document.createElement('canvas');
         tile.width = tile.height = ART_SIZE;
-        const g = tile.getContext('2d');
+        // In memory, as pixelsOf()'s: nothing to read back from the GPU.
+        const g = tile.getContext('2d', { willReadFrequently: true });
         if (g) {
           paintTile(g, picture, ART_KEYS);
           pixelsOf(tile);
@@ -55,13 +60,87 @@ export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
   const keyOf = (info: PlayerInfo, color: string) =>
     `${info.id}${color}${info.body}${JSON.stringify(lookOf(info))}`;
 
+  /** The faces still to draw at load (step()), taken from the roster on its first call. */
+  let queue: (() => [HTMLCanvasElement, string] | undefined)[] | undefined;
+  /** The face drawn last, its pixels read once the GPU is done with it, and the frames waited. */
+  let pending: { face: HTMLCanvasElement; key: string; waited: number } | undefined;
+  /** The faces of `roster` to draw, each a portrait into its own canvas when called. */
+  const facesOf = (
+    me: PlayerState,
+    others: PlayerState[],
+    roster: PlayerInfo[],
+    colors: Map<number, string>,
+    rd: Renderer,
+  ) =>
+    roster.flatMap(info => {
+      const color = colors.get(info.id);
+      if (info.id == me.id || !color) {
+        return [];
+      }
+      const p = others.find(o => o.id == info.id) ?? { ...me, id: info.id };
+      // Armoured, helmet or not, as the match draws him (play/net.ts).
+      const look = { ...lookOf(info), ...(world.ranked && { rank: info.rank ?? 1 }) };
+      return [
+        () => {
+          const face = document.createElement('canvas');
+          face.width = face.height = COMM;
+          // A fence after it (render/portrait.ts settled()): its pixels read once it is drawn.
+          fenceNext(face);
+          return rd.portrait(face, p, info.body ?? 0, color, look, faceShot(look.role, info.body))
+            ? ([face, keyOf(info, color)] as [HTMLCanvasElement, string])
+            : undefined;
+        },
+      ];
+    });
+
+  /**
+   * One step of the faces drawn at load: the pixels of the last face read once the GPU has drawn
+   * it (or WAIT_MAX frames on), else the next face drawn. True once all are in. Drawn all in one
+   * frame, each face's pixels read back at once, the Highline tactics match's load froze 1.25 s in
+   * that frame (Chromium, seed 457, 2026-12-23): the read waited on the GPU each time.
+   */
+  const step = (
+    me: PlayerState,
+    others: PlayerState[],
+    roster: PlayerInfo[],
+    colors: Map<number, string>,
+    rd: Renderer,
+    wait = true,
+  ) => {
+    queue ??= facesOf(me, others, roster, colors, rd);
+    // As many faces a frame as the GPU keeps up with: a fence never reads signalled in the frame
+    // it was set, so a browser draws one a frame; where it does (the frozen perf page,
+    // demo/perf-freeze.ts), all of them in this one, as before.
+    for (;;) {
+      if (pending) {
+        if (wait && !settled(pending.face) && ++pending.waited < WAIT_MAX) {
+          return false;
+        }
+        // Its pixels for the screen read now, not in the frame its first line begins.
+        pixelsOf(pending.face);
+        faces.set(pending.key, pending.face);
+        pending = undefined;
+      }
+      const next = queue.shift();
+      if (!next) {
+        return true;
+      }
+      const drawn = next();
+      if (drawn) {
+        pending = { face: drawn[0], key: drawn[1], waited: 0 };
+      }
+    }
+  };
+
   return {
     /** The tiles are in, or never will be. */
     ready,
     /**
      * At load, before the match's first frame: the face of everyone in the roster but the own
-     * player `me`, those not in `others` yet too (a portrait stands him elsewhere anyway).
+     * player `me`, those not in `others` yet too (a portrait stands him elsewhere anyway). step()
+     * draws one a frame, warm() all at once.
      */
+    step,
     warm(
       me: PlayerState,
       others: PlayerState[],
@@ -69,21 +148,9 @@ export const createRadio = ({ world, hud, taunts }: RadioDeps) => {
       colors: Map<number, string>,
       rd: Renderer,
     ) {
-      for (const info of roster) {
-        const color = colors.get(info.id);
-        if (info.id == me.id || !color) {
-          continue;
-        }
-        const p = others.find(o => o.id == info.id) ?? { ...me, id: info.id };
-        // Armoured, helmet or not, as the match draws him (play/net.ts).
-        const look = { ...lookOf(info), ...(world.ranked && { rank: info.rank ?? 1 }) };
-        const face = document.createElement('canvas');
-        face.width = face.height = COMM;
-        if (rd.portrait(face, p, info.body ?? 0, color, look, faceShot(look.role, info.body))) {
-          faces.set(keyOf(info, color), face);
-          // Its pixels for the screen read now, not in the frame its first line begins.
-          pixelsOf(face);
-        }
+      queue = undefined;
+      while (!step(me, others, roster, colors, rd, false)) {
+        // Each face drawn, then its pixels read at once.
       }
     },
     /** Says the lines that begin, each with its speaker's face. */

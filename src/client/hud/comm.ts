@@ -22,7 +22,9 @@ export const pixelsOf = (face?: CanvasImageSource): Uint8ClampedArray => {
     // The same canvas and the same draw as the screen's: the same pixels.
     const c = document.createElement('canvas');
     c.width = c.height = COMM;
-    const g = c.getContext('2d');
+    // Kept in memory (willReadFrequently): read back from the GPU, its getImageData waited on all
+    // the GPU process had in hand: 1.2 s of it at a tactics match's load (Chromium, 2026-12-23).
+    const g = c.getContext('2d', { willReadFrequently: true });
     if (!g) {
       return pixelsOf();
     }

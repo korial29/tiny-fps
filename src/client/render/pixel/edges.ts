@@ -158,7 +158,7 @@ export const createEdges = (gl: WebGL2RenderingContext, epoch: () => number, fra
    * The picture `from` with its lines, from the G-buffer `gb`, into `to` (the same size); `teams`:
    * the foes' colours, `axes`: the camera's right and up, `view`: its view rays (marks.ts).
    */
-  return (
+  const lines = (
     from: Target,
     gb: WebGLTexture,
     to: Target,
@@ -181,4 +181,6 @@ export const createEdges = (gl: WebGL2RenderingContext, epoch: () => number, fra
     gl.bindTexture(gl.TEXTURE_2D, null);
     gl.activeTexture(gl.TEXTURE0);
   };
+  /** Its program linked now (keptProgram's warm()): as the mode comes on, not in its first frame. */
+  return Object.assign(lines, { warm: use.warm });
 };

@@ -142,33 +142,6 @@ def selout(canvas, m, dark=0.3):
     return out
 
 
-def shadow(canvas, body, foot, light, ground, strength=0.62, length=0.34, soft=3, cast=None):
-    """The soft shadow a figure (mask `body`, its feet at row `foot`) throws on the ground (rows
-    below `ground`) from a light at `light`, high behind it: towards us and away from the light.
-    `cast`: the mask that throws it when it is not the body's own, whose feet alone then touch the
-    ground (another pose of a figure: its long faint shadow would twinkle, actors.py)."""
-    H, W = body.shape
-    lx, ly = light
-    ys, xs = np.nonzero(body if cast is None else cast)
-    hgt = foot - ys
-    keep = hgt >= 0
-    xs, ys, hgt = xs[keep], ys[keep], hgt[keep]
-    sx = np.round(xs + (xs - lx) * hgt / (foot - ly) * 0.8).astype(int)
-    sy = np.round(foot + hgt * length).astype(int)
-    ok = (sx >= 0) & (sx < W) & (sy >= 0) & (sy < H)
-    s = np.zeros((H, W))
-    tall = max(1, hgt.max())
-    np.maximum.at(s, (sy[ok], sx[ok]), 1 - 0.55 * hgt[ok] / tall)
-    s = np.clip(blur(s, soft) * 2.2, 0, 1)
-    contact = np.zeros((H, W))  # the dark where the soles meet the ground
-    feet = body & (np.arange(H)[:, None] >= foot - 4)
-    contact[np.clip(np.nonzero(feet)[0] + 4, 0, H - 1), np.nonzero(feet)[1]] = 1
-    s = np.maximum(s, np.clip(blur(contact, 2) * 3, 0, 1))
-    s[:ground] = 0
-    s[body] = 0
-    canvas *= (1 - strength * s)[..., None]
-
-
 def quantise(canvas, n=PALETTE, dither=0.7, keep=(), look=None, calm=None):
     """The float canvas as a PIL picture of at most n colours: a median cut palette (plus the
     `keep` colours, exact), each pixel the nearest after an ordered dither of `dither` of the

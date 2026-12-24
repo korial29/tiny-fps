@@ -62,6 +62,7 @@ interface Debug {
   cam: Rts;
   side: Side;
   control: Control;
+  overhead(): boolean;
   screen(x: number, y: number, z: number): [number, number] | undefined;
   crowd(): { x: number; z: number; n: number };
 }
@@ -70,6 +71,18 @@ const rts = match.debug as unknown as Debug;
 const TAU = 2 * Math.PI;
 /** Where a click may land (CSS pixels): clear of the sidebar, the squads' strip and the command bar. */
 const field = () => ({ x0: 40, y0: 50, x1: innerWidth - SIDEBAR_W - 40, y1: innerHeight - 200 });
+/** The hero's keys, a set at a time: the way he goes, a jump, a slide. */
+const HERO_KEYS = [
+  ['KeyW'],
+  ['KeyW', 'KeyD'],
+  ['KeyW', 'Space'],
+  ['KeyW', 'KeyA'],
+  ['KeyW', 'ShiftLeft'],
+  ['KeyS'],
+];
+/** Seconds between two tries of Tab while the hero is down, and those a switch's longest frame is looked for in. */
+const TAB_RETRY = 0.5;
+const TAB_SECS = 1;
 const ORDER_KEYS = ['KeyH', 'KeyS', 'KeyC', 'KeyX', 'KeyF', 'KeyV', 'KeyG'];
 
 interface Seen {
@@ -101,6 +114,8 @@ const monkey = () => {
   let fresh: Kept[] = [];
   const kept: Kept[] = [];
   const log: Seen[] = [];
+  /** The switches of view: when, and into the hero's eyes or back. */
+  const tabs: { t: number; hero: boolean }[] = [];
   const held = new Set<string>();
   /** The mouse buttons held (bit 1 left, 2 right) and the step's own state, cleared when the step changes. */
   let buttons = 0;
@@ -120,7 +135,8 @@ const monkey = () => {
     } else {
       held.delete(code);
     }
-    window.dispatchEvent(
+    // On the document: the hero's own keys are heard there (input.ts), the commander's on the window.
+    document.dispatchEvent(
       new KeyboardEvent(down ? 'keydown' : 'keyup', { code, shiftKey: shift, bubbles: true }),
     );
   };
@@ -128,6 +144,25 @@ const monkey = () => {
     key(code, true, shift);
     key(code, false, shift);
   };
+  /** Tab, noted when the view did switch (not into a hero who is down). */
+  const tab = () => {
+    const was = rts.overhead();
+    tap('Tab');
+    if (rts.overhead() !== was) {
+      tabs.push({ t: now(), hero: was });
+      note(was ? 'Tab to hero' : 'Tab back');
+    }
+  };
+  /** The hero's trigger and look, as his player's mouse gives them. */
+  const trigger = (down: boolean) => {
+    if (down !== firing) {
+      firing = down;
+      document.dispatchEvent(
+        new MouseEvent(down ? 'mousedown' : 'mouseup', { button: 0, bubbles: true }),
+      );
+    }
+  };
+  let firing = false;
   /** A mouse event at (x, y); a move carries the cursor's travel, as the locked pointer gives it. */
   const mouse = (type: string, x: number, y: number, button = 0) => {
     const [cx, cy] = rts.control.cursor().at;
@@ -219,6 +254,11 @@ const monkey = () => {
       if (buttons) {
         const [cx, cy] = rts.control.cursor().at;
         release(cx, cy, buttons === 2 ? 2 : 0);
+      }
+      trigger(false);
+      // Out of the hero's eyes at the end of his step (his death may have left them already).
+      if (!rts.overhead()) {
+        tab();
       }
       mem = { i: st.i, phase: 0 };
     }
@@ -358,11 +398,34 @@ const monkey = () => {
           note('recruit');
         }
         break;
+      case 'hero': {
+        // Tab, again while the hero is down; then he runs, looks round and fires in bursts.
+        if (rts.overhead()) {
+          trigger(false);
+          if (!tabs.some(s => s.hero && s.t >= st.t) && u >= mem.phase * TAB_RETRY) {
+            mem.phase++;
+            tab();
+          }
+          break;
+        }
+        const beat = Math.floor(u / 0.8);
+        HERO_KEYS[Math.floor(((r0 + beat * 0.37) % 1) * HERO_KEYS.length)].forEach(c =>
+          want.add(c),
+        );
+        document.dispatchEvent(
+          new MouseEvent('mousemove', {
+            movementX: 14 * Math.sin(u * (1 + r1) + r2 * TAU),
+            movementY: 2 * Math.sin(u * 2.3 + st.r[3] * TAU),
+            bubbles: true,
+          }),
+        );
+        trigger(u % 1.2 < 0.7);
+        break;
+      }
     }
     for (const c of [...held]) {
-      if (!want.has(c) && c.startsWith('Arrow')) {
-        key(c, false);
-      } else if (!want.has(c) && (c === 'KeyQ' || c === 'KeyE')) {
+      // tap() lets go of its own: what is held here is a step's.
+      if (!want.has(c)) {
         key(c, false);
       }
     }
@@ -442,6 +505,7 @@ const monkey = () => {
     for (const c of [...held]) {
       key(c, false);
     }
+    trigger(false);
     recording = undefined;
     probe.clock = undefined;
     done?.();
@@ -452,7 +516,7 @@ const monkey = () => {
     monkey: (o: { seed: number; secs: number; from?: number; to?: number; capped?: boolean }) => {
       steps = rtsPlan(o.seed, o.secs);
       [k, seen, rec, fresh, det] = [0, 0, undefined, [], new Detector(!!o.capped)];
-      kept.length = log.length = 0;
+      kept.length = log.length = tabs.length = 0;
       from = o.from ?? 0;
       to = o.to ?? o.secs;
       t0 = performance.now();
@@ -482,6 +546,22 @@ const monkey = () => {
       return {
         drops: kept,
         log,
+        // Each switch recorded, and the longest frame of the second after it.
+        tabs: tabs
+          .filter(s => s.t >= from)
+          .map(s => ({
+            t: +s.t.toFixed(2),
+            hero: s.hero,
+            ms: +r.at
+              .reduce(
+                (m, at, i) =>
+                  i && (r.game?.[i] ?? 0) >= s.t && (r.game?.[i] ?? 0) < s.t + TAB_SECS
+                    ? Math.max(m, at - r.at[i - 1])
+                    : m,
+                0,
+              )
+              .toFixed(1),
+          })),
         quiets: det.quiets,
         steps: steps.map(s => ({ t: +s.t.toFixed(2), act: s.act, goal: s.goal })),
         cols: { at: r.at, cpu: r.cpu, gpu: r.gpu, game: r.game ?? [], step: r.step ?? [] },

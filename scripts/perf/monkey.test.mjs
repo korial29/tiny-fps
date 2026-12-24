@@ -24,7 +24,7 @@ import {
   rngOf,
   stepAt,
 } from '../../demo/perf-monkey-plan.ts';
-import { RTS_ACTS, rtsPlan } from '../../demo/perf-rts-plan.ts';
+import { HERO_SECS, RTS_ACTS, rtsPlan } from '../../demo/perf-rts-plan.ts';
 
 /** Feeds `dts` (ms) to a detector, a frame each, from performance.now() 0 and game second 0. */
 const detect = (dts, d = new Detector()) => {
@@ -292,11 +292,25 @@ describe("tactics monkey (the commander's view)", () => {
     for (let i = 1; i < p.length; i++) {
       expect(p[i].t).toBeCloseTo(p[i - 1].t + p[i - 1].dur, 9);
     }
-    expect(p.every(s => s.dur >= 1 && s.dur <= 3 && RTS_ACTS.includes(s.act))).toBe(true);
+    const orders = p.filter(s => s.act !== 'hero');
+    expect(orders.every(s => s.dur >= 1 && s.dur <= 3 && RTS_ACTS.includes(s.act))).toBe(true);
     // Over a few minutes the plan pans, zooms, selects and orders.
     const seen = new Set(rtsPlan(1, 900).map(s => s.act));
     for (const a of ['pan', 'zoom', 'select', 'box', 'move', 'attack']) {
       expect(seen.has(a)).toBe(true);
+    }
+  });
+
+  it("goes into the hero's eyes twice at least in 90 s, whatever the seed, at the same times in a replay", () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const heroes = rtsPlan(seed, 90).filter(s => s.act === 'hero');
+      expect(heroes.length).toBeGreaterThanOrEqual(2);
+      expect(heroes.every(s => s.dur >= HERO_SECS[0] && s.dur <= HERO_SECS[1])).toBe(true);
+      // Troops bought all along, so there is a hero to look through.
+      expect(rtsPlan(seed, 90).filter(s => s.act === 'buy').length).toBeGreaterThanOrEqual(3);
+      const whole = rtsPlan(seed, 180);
+      const part = rtsPlan(seed, 60);
+      expect(whole.slice(0, part.length)).toEqual(part);
     }
   });
 

@@ -102,7 +102,13 @@ const play = async ({
       what: happened(end.log, d.t),
       shot: paths[d.id],
     }));
-    return { drops, log: end.log, stats: runStats(end.cols, end.quiets), steps: end.steps };
+    return {
+      drops,
+      log: end.log,
+      stats: runStats(end.cols, end.quiets),
+      steps: end.steps,
+      tabs: end.tabs,
+    };
   } finally {
     await b.close();
   }
@@ -154,6 +160,7 @@ export const monkeyRun = async (o, root, out, tmp) => {
           plays: plays.length,
           stats: plays[0].stats,
           allStats: plays.map(p => p.stats),
+          tabs: plays[0].tabs,
           worst: worst(list).map(d => ({ ...d, replay: replayCmd({ ...base, t: d.t }) })),
           log: plays.map(p => p.log),
         });
@@ -183,6 +190,7 @@ export const monkeyRun = async (o, root, out, tmp) => {
             ...d,
             replay: replayCmd({ ...base, t: d.t }),
           })),
+          tabs: first.tabs,
           drops: first.drops.length,
           log: first.log,
           steps: first.steps,

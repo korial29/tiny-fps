@@ -366,6 +366,8 @@ export const mountTactics = (
     box,
     set: (c: Partial<Rts>) => Object.assign(cam, c),
     tactics: (on: boolean) => on !== view && flip(),
+    /** Whether the tactics view shows, not the hero's eyes. */
+    overhead: () => view,
     /** The match as our seat sees it and the commander's input, for the picture script. */
     side: tactics,
     control,

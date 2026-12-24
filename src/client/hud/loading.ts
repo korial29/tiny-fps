@@ -14,6 +14,9 @@ export const STEPS: readonly (readonly [string, number, number])[] = [
   ['Loading the last pieces', 1, 1500],
 ];
 
+/** Said when a chunk does not load: most often a page open since before a deploy (scripts/keep-assets.mjs). */
+export const LOST = 'The map could not be loaded. The game may have been updated: reload the page.';
+
 /** How far the bar creeps into a step before it is done: it never reaches a step's end early. */
 const CREEP = 0.9;
 
@@ -45,7 +48,8 @@ const CSS =
   `i,b{position:absolute;inset:0;transform-origin:0 0}i{background:linear-gradient(90deg,#ff9a4a,#e8590c);transform:scaleX(0)}` +
   `b{background:linear-gradient(90deg,#0000,#fff6,#0000);width:30%;animation:k 1.1s linear infinite}` +
   `@keyframes k{from{transform:translateX(-100%)}to{transform:translateX(340%)}}` +
-  `p{margin:0;color:#8d9aa7;font-size:13px}`;
+  `p{margin:0;color:#8d9aa7;font-size:13px}` +
+  `button{justify-self:center;margin-top:14px;padding:12px 32px;border:0;border-radius:8px;background:#e8590c;color:#fff;font:inherit;cursor:pointer}`;
 
 export interface Loader {
   /** The screen, last in the container so that it lies over the game. */
@@ -54,6 +58,8 @@ export interface Loader {
   step(i: number): void;
   /** The share `k` (0 to 1) of the running step is done: the bar is there at least. */
   part(k: number): void;
+  /** A piece of the game did not load: the word on it and a button that reloads the page, in the bar's place. */
+  lost(reload?: () => void): void;
   /** Removed at once. */
   destroy(): void;
 }
@@ -108,6 +114,16 @@ export const createLoader = (container: HTMLElement, def: WorldDef): Loader => {
       if (at < STEPS.length && done > fillAt(run, performance.now())) {
         creep(done, to, Math.max(1, ms * (1 - k)));
       }
+    },
+    lost(reload = () => location.reload()) {
+      at = STEPS.length;
+      root.querySelector('s')!.remove();
+      label.setAttribute('role', 'alert');
+      label.textContent = LOST;
+      const again = document.createElement('button');
+      again.textContent = 'Reload';
+      again.onclick = () => reload();
+      label.after(again);
     },
     destroy() {
       host.remove();

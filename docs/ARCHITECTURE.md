@@ -461,6 +461,13 @@ The loading bar waits for every chunk a match uses (the user, 2026-12-23):
 what `play()` loads goes through `loads.wait()` (`play/loads.ts`), for
 `LOADS_MAX` (15 s) at most after the first frame drawn.
 
+A deploy gives the chunks new names, and a page open since before it still asks
+for the old ones. `scripts/keep-assets.mjs` (`deploy-pages.yml`) keeps the
+replaced files online for two days, 300 MB at most, listed in the site's
+`kept.json`. A map's, the classes' or the weapons' chunk that still does not
+load stops the match: the loading screen says so and offers to reload
+(`Loader.lost()`, 2026-12-24).
+
 - `classes` (`src/client/classes/classes.ts`): the ninja's, the xenomorph's
   and the Hunter's pieces built once and the code that poses them each frame
   (the user, 2026-12-07). `classes/kit.ts` holds `kit`, an object typed from

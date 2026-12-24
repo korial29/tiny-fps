@@ -23,11 +23,11 @@ export const loadWeapons = (): Promise<void> =>
 /** Whether `arms` is filled. */
 export const weaponsReady = () => 'createMelee' in arms;
 
-/** Runs `then` with the weapons' code in: at once when it is, else once its chunk is. */
-export const withWeapons = (then: () => void) => {
+/** Runs `then` with the weapons' code in: at once when it is, else once its chunk is; `lost` when it does not load. */
+export const withWeapons = (then: () => void, lost?: () => void) => {
   if (weaponsReady()) {
     then();
   } else {
-    void loadWeapons().then(then);
+    void loadWeapons().then(then, lost);
   }
 };

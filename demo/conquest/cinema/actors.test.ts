@@ -476,27 +476,33 @@ describe('the Terran triumph', () => {
   });
 });
 
-describe('the Hyoko silence', () => {
+describe('the Hyoko triumph', () => {
   const NAME = 'victory-hyoko';
 
-  it('breathes slowly and moves the blade now and then, nothing else', () => {
-    const [master, blade] = ACTING[NAME].map(a =>
-      Array.from({ length: MINUTE }, (_, n) => poseAt(a, n, 3)),
+  it('breathes the master and the Dictator, never in step', () => {
+    expect(ACTING[NAME].map(a => a.who)).toEqual(['master', 'king']);
+    const [master, king] = ACTING[NAME].map(a =>
+      Array.from({ length: MINUTE }, (_, n) => poseAt(a, n, 2)),
     );
-    expect(ACTING[NAME].map(a => a.who)).toEqual(['master', 'blade']);
-    const breaths = master.slice(1).filter((p, n) => p > master[n]).length;
-    expect(60 / breaths).toBeGreaterThan(4.5);
-    expect(blade.filter(p => p == 0).length / MINUTE).toBeGreaterThan(0.6);
-    expect(MOTION[NAME].some(r => r.kind == 'crowd')).toBe(false);
+    for (const seen of [master, king]) {
+      const breaths = seen.slice(1).filter((p, n) => p > seen[n]).length;
+      expect(60 / breaths).toBeGreaterThan(2);
+      expect(60 / breaths).toBeLessThan(6);
+    }
+    const apart = master.filter((p, n) => p != king[n]).length / MINUTE;
+    expect(apart).toBeGreaterThan(0.25);
+    expect(apart).toBeLessThan(0.75);
   });
 
-  it('keeps the breath above the belt and the blade’s swing off his other leg', async () => {
-    const { cels } = await load(ROLE.MARINE, undefined, NAME);
-    for (const [, y, , h] of cels.figures.master.poses) {
-      expect(y + h).toBeLessThanOrEqual(150);
-    }
-    for (const [x, , w] of cels.figures.blade.poses) {
-      expect(x + w).toBeLessThan(675); // his other leg stands still
+  it('keeps the breaths above the belt and the waist', async () => {
+    const { figures } = (await load(ROLE.MARINE, undefined, NAME)).cels;
+    for (const [who, floor] of [
+      ['master', 194],
+      ['king', 240],
+    ] as const) {
+      const [, y, , h] = figures[who].poses[1];
+      expect(h).toBeGreaterThan(0);
+      expect(y + h).toBeLessThanOrEqual(floor);
     }
   });
 });

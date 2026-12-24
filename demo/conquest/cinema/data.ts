@@ -79,11 +79,11 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
   // The rift on the user's picture (2026-12-24), in patches clear of the two xenos inside it and of the
   // one running below.
   'briefing-raid': [
-    { kind: 'pulse', x: 92, y: 92, w: 26, h: 36 },
-    { kind: 'pulse', x: 118, y: 92, w: 15, h: 22 },
-    { kind: 'pulse', x: 133, y: 92, w: 25, h: 33 },
-    { kind: 'pulse', x: 158, y: 92, w: 18, h: 22 },
-    { kind: 'pulse', x: 176, y: 92, w: 18, h: 38 },
+    { kind: 'pulse', x: 92, y: 92, w: 26, h: 36, lift: true },
+    { kind: 'pulse', x: 118, y: 92, w: 15, h: 22, lift: true },
+    { kind: 'pulse', x: 133, y: 92, w: 25, h: 33, lift: true },
+    { kind: 'pulse', x: 158, y: 92, w: 18, h: 22, lift: true },
+    { kind: 'pulse', x: 176, y: 92, w: 18, h: 38, lift: true },
   ],
   lost: [STANDS],
   // The light through the gates, and the throne room beyond.

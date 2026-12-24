@@ -88,6 +88,25 @@ describe('the pictures’ motion', () => {
     expect(edge).toBeLessThanOrEqual(1);
   });
 
+  it('only brightens with a lifted pulse, so a yellow fire never turns green', () => {
+    const w = 12;
+    const d = new Uint8ClampedArray(w * w * 4);
+    for (let i = 0; i < w * w; i++) {
+      d.set([200, 160, 80, 255], i * 4);
+    }
+    const reds = (lift?: boolean) => {
+      const m = createMotion(d, w, [{ kind: 'pulse', x: 0, y: 0, w, h: w, lift }]);
+      return Array.from({ length: 80 }, (_, n) => {
+        const out = d.slice();
+        m.step(n / 10, out);
+        return out[(6 * w + 6) * 4];
+      });
+    };
+    expect(Math.min(...reds(true))).toBeGreaterThanOrEqual(200);
+    expect(Math.max(...reds(true))).toBeGreaterThan(210);
+    expect(Math.min(...reds())).toBeLessThan(190);
+  });
+
   it('drops ash slowly, a pixel a fleck, and cleans up behind it', () => {
     const w = 60;
     const d = new Uint8ClampedArray(w * w * 4).fill(20);

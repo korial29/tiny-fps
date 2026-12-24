@@ -20,6 +20,9 @@ export interface Region extends Rect {
   /** A pulse's: it fades out to the region's inscribed ellipse, for a light in an open sky, whose
    * region would show as a square (the frontier's sun, 2026-12-21). */
   round?: boolean;
+  /** A pulse's: it only brightens, for a fire whose yellow heart turns green when dimmed (the raid's
+   * rift on the user's picture, 2026-12-24). */
+  lift?: boolean;
 }
 
 /** A round pulse's strength at a pixel: 1 at the region's centre, 0 from its ellipse out. */
@@ -153,7 +156,9 @@ export const createMotion = (
             // A round one only brightens: dimmed, a yellow sky turns to a green ring round its sun.
             const swing = r.round
               ? roundness(r, i % w, Math.floor(i / w)) * (0.5 + wave / 2)
-              : wave;
+              : r.lift
+                ? 0.5 + wave / 2
+                : wave;
             shade(out, i, 1 + SWING[r.kind] * swing);
           }
         } else if (r.kind == 'flicker') {

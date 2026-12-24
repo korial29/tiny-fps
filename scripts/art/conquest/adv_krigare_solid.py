@@ -1,4 +1,4 @@
-"""Solid modelling for the advisors' arms (adv_krigare_arm.py, adv_terran_arm.py): rounded bones,
+"""Solid modelling for the advisors' arms (adv_krigare_arm.py, adv_hyoko_arm.py): rounded bones,
 lapped plates and fists as distances in the war table's own space (x as in the picture, v towards
 us, h up from the table, in pixels), seen from the table's view. The table is drawn 44 px deep; at
 the Krigare's scale (his mask 130 px high) its strip is about 105 px, so depth is drawn at DEPTH of its size

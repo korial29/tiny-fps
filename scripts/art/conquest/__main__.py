@@ -16,13 +16,12 @@ from scene import KEYS, coded
 from .actors import cels
 from .adv_hyoko import advisor_hyoko
 from .adv_krigare import advisor_krigare
-from .adv_terran import advisor_terran
 from .assault_hd import ACTORS as ASSAULT_ACTORS
 from .assault_hd import briefing_assault
 from .defence_hd import ACTORS as DEFENCE_ACTORS, briefing_defence
 from .dictator import dictator
 from .frontier_hd import ACTORS as FRONTIER_ACTORS, briefing_frontier
-from .given import intro_hyoko, intro_krigare, intro_terran
+from .given import advisor_terran, intro_hyoko, intro_krigare, intro_terran
 from .lost_hd import conquest_lost
 from .palace_hd import the_palace
 from .raid_hd import ACTORS as RAID_ACTORS, briefing_raid

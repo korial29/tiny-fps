@@ -29,7 +29,7 @@ const PINS: Record<string, Partial<Record<number, Quat>>> = {
     [J.FOREARM_L]: turns(['x', 85], ['y', 90]),
     [J.HAND_L]: turns(),
   },
-  // The Terran advisor (scripts/art/conquest/adv_terran.py, 2026-12-16): the gait's bust, but the
+  // The Terran advisor (drawn 2026-12-16, a given picture since 2026-12-24, given.py): the gait's bust, but the
   // right arm out from his side, the elbow bent above the table's edge, the forearm down at a
   // slant to a vertical fist planted on the table, little finger down, thumb on top, its
   // knuckles out to the globe and the curled fingers in to his body (the user, 2026-12-16).

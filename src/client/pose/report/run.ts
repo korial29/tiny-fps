@@ -239,7 +239,16 @@ export const replay = (
     setLanding(m.lane ? tick : undefined);
     // On his gun he is drawn as gunpost.ts draws him.
     const drawn = m.gunner ? mounted(p, 0, m.gunner.seat, gun.heat) : p;
-    animate(book, other ? [drawn, other.me] : [drawn], dt, world, undefined, undefined, builds, looks);
+    animate(
+      book,
+      other ? [drawn, other.me] : [drawn],
+      dt,
+      world,
+      undefined,
+      undefined,
+      builds,
+      looks,
+    );
     const r = book.get(1)!;
     const { s } = stance(r);
     const kr = other && book.get(KILLER)!;

@@ -7,11 +7,14 @@ import { BLOW, EXEC, PUNCHES } from '../../../shared/constants/health';
 import { step as arm } from '../../../shared/gun';
 import { KITS, ROLE } from '../../../shared/kit';
 import { stumble } from '../../../shared/physics';
-import { KEY } from '../../../shared/types';
+import { enter } from '../../../shared/physics/state';
+import { KEY, MODE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { GUN_UP } from '../../../shared/assault/data';
 import type { BargeLane, Seat } from '../../../shared/assault/types';
-import { ACT } from '../../../shared/boss/data';
+import { CHARGE_PACE, WARN } from '../../../shared/boss/acts';
+import { ACT, PHASE } from '../../../shared/boss/data';
+import { volley } from '../../dictator/state';
 import { clamp, ease } from '../../gait/maths';
 import { yard } from './yard';
 
@@ -64,6 +67,43 @@ const acting =
     }
     return [ACT.FIGHT, 0];
   };
+
+/**
+ * The storm's flight in place of the host's (room/boss/flight.ts): his height by `keys` of [tick,
+ * metres], eased between two, the floor at 0; and a volley told WARN before each of `falls` (ticks).
+ */
+const flown =
+  (keys: [number, number][], falls: number[] = []) =>
+  (k: number, p: PlayerState): void => {
+    const i = Math.max(
+      1,
+      keys.findIndex(([at]) => at > k),
+    );
+    const [[a, from], [b, to]] =
+      k >= keys[keys.length - 1][0] ? keys.slice(-2) : keys.slice(i - 1, i + 1);
+    // Down at a fall's own speed, else eased.
+    const u = Math.min(1, (k - a) / (b - a));
+    const y = from + (to - from) * (b - a < FALL_MAX && to === 0 ? u * u : ease(u));
+    [p.vx, p.vy, p.vz] = [0, 0, 0];
+    [p.y, p.ground] = [Math.fround(y), y < 0.001];
+    enter(p, p.ground ? MODE.GROUND : MODE.AIR);
+    volley(falls.includes(k + WARN), falls.includes(k));
+  };
+/** A way down shorter than that many ticks is a fall. */
+const FALL_MAX = 40;
+
+/** His charge in place of the host's: along `p`'s look at CHARGE_PACE from tick `a` to `b`, run up to over a few ticks. */
+const charged = (...runs: [number, number][]) => {
+  let at: number | undefined;
+  return (k: number, p: PlayerState): void => {
+    at = k && at !== undefined ? at : p.x;
+    const on = runs.some(([a, b]) => k >= a && k < b);
+    const since = Math.min(...runs.filter(([a]) => k >= a).map(([a]) => k - a), 8);
+    const v = on ? CHARGE_PACE * Math.min(1, (since + 1) / 8) : 0;
+    at += v / TICK_HZ;
+    [p.x, p.vx, p.vz] = [Math.fround(at), v, 0];
+  };
+};
 
 /** An execution's ticks: he is broken, the lock starts, and he rises from it (docs/BOSS.md). */
 const [BROKEN_FOR, RISE_FOR] = [100, 120];
@@ -206,6 +246,84 @@ export const MOVES: Record<string, Move> = {
       [ACT.BROKEN, 72, true],
       [ACT.RISE, 120],
     ),
+  },
+  // In the storm: up off the floor, hanging, calling the lightning, spent, and round again; and
+  // beaten out of the air, onto his knee from 5 m, then from low over the floor, then broken.
+  bossstorm: {
+    ...{ secs: 12.2, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0), boss: PHASE.STORM },
+    acts: acting(
+      [ACT.HOVER, 120],
+      [ACT.CAST, 192],
+      [ACT.SINK, 240],
+      [ACT.HOVER, 120],
+      [ACT.CAST, 80],
+    ),
+    host: flown(
+      [
+        [0, 0],
+        [95, 2],
+        [312, 2],
+        [400, 0.6],
+        [552, 0.6],
+        [640, 2],
+        [760, 2],
+      ],
+      [178, 212, 247, 310, 738],
+    ),
+  },
+  bossdrop: {
+    ...{ secs: 11, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0), boss: PHASE.STORM },
+    acts: acting(
+      [ACT.HOVER, 40],
+      [ACT.KNEEL, 150],
+      [ACT.HOVER, 110],
+      [ACT.SINK, 60],
+      [ACT.KNEEL, 150],
+      [ACT.HOVER, 60],
+      [ACT.BROKEN, 90],
+    ),
+    host: flown([
+      [0, 2.2],
+      [40, 2.2],
+      [68, 0],
+      [190, 0],
+      [270, 2.2],
+      [350, 0.6],
+      [360, 0.6],
+      [375, 0],
+      [510, 0],
+      [570, 2],
+      [597, 0],
+      [660, 0],
+    ]),
+  },
+  // His heavy blow told, struck and paid for, twice; his charge told, run and paid for, twice.
+  bossheavy: {
+    ...{ secs: 7.4, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    acts: acting(
+      [ACT.FIGHT, 30],
+      [ACT.WINDUP, 42],
+      [ACT.HEAVY, 20],
+      [ACT.REST, 120],
+      [ACT.FIGHT, 47],
+      [ACT.WINDUP, 42],
+      [ACT.HEAVY, 20],
+      [ACT.REST, 72],
+    ),
+  },
+  bosscharge: {
+    ...{ secs: 7.6, at: [-20, 0, 40], yaw: EAST, speed: 0, keys: hold(0) },
+    acts: acting(
+      [ACT.FIGHT, 30],
+      [ACT.AIM, 48],
+      [ACT.CHARGE, 52],
+      [ACT.REST, 72],
+      [ACT.FIGHT, 53],
+      [ACT.AIM, 48],
+      [ACT.CHARGE, 40],
+      [ACT.REST, 72],
+    ),
+    host: charged([78, 130], [303, 343]),
   },
   bosskatana: executed(true),
   bossfists: executed(false),
@@ -385,6 +503,10 @@ export const ONLY: Record<string, string[]> = {
   bosskneel: ['dictator'],
   bossbroken: ['dictator'],
   bossrise: ['dictator'],
+  bossstorm: ['dictator'],
+  bossdrop: ['dictator'],
+  bossheavy: ['dictator'],
+  bosscharge: ['dictator'],
   bosskatana: ['dictator'],
   bossfists: ['dictator'],
 };

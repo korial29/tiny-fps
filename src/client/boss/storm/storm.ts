@@ -1,6 +1,7 @@
 // The Dictator's storm as it is drawn (docs/BOSS.md "STORM"): the bolts told on the floor, those that
 // fall, and the shock wave of his RISE. The palace's chunk brings it (Decor.storm, palace/palace.ts):
 // no other map loads it or runs a line of it. No mesh to warm up: a few circles made with the chunk.
+import { volley } from '../../dictator/state';
 import { bossId } from '../../survival/look';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
@@ -18,6 +19,7 @@ export const createStorm = () => {
     const news = track.see(s, bossId(), now);
     if (news) {
       tellStorm(news, eye);
+      volley(!!news.told.length, !!news.fell.length);
     }
     for (const f of track.falls) {
       drawFall(out, f, eye, now);

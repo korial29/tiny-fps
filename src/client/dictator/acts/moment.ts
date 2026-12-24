@@ -19,6 +19,13 @@ export interface Moment {
   /** The execution's ticks (EXEC.TICKS at its end), and whether by the fists. */
   e: number;
   fist: boolean;
+  /** Seconds he has fallen out of the air since it started (up to `t` while he still does), 0 on the floor. */
+  fell: number;
+  /** The act before it (ACT). */
+  after: number;
+  /** When volleys were told and when some fell, on `t`'s clock: the last few of each (CAST). */
+  told: readonly number[];
+  bolts: readonly number[];
 }
 
 /** The execution's scene, beside the acts' (ACT). */

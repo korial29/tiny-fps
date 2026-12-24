@@ -29,7 +29,7 @@ export const kneel = ({ t, left, stand, blade, armed }: Moment): Body => {
     head: trunk(eased(t, KNEEL.bow, 0.15, 10), 0),
     legL: eased(t, [0.02, 0.25]) * (1 - eased(go, [0.55, 1])),
     legR: Math.max(0, falling(t, KNEEL.fall, 1.5) - eased(go, [0.4, 0.92])),
-    armL: eased(t, [0.2, 0.7], 0, 4) * (1 - eased(go, [0.5, 1])),
+    armL: eased(t, [0.32, 0.98], 0, 6) * (1 - eased(go, [0.3, 0.85])),
     armR: prop * (1 - eased(go, [0.55, 1])),
     clavR: eased(t, KNEEL.prop, 0.09, 6) * (1 - eased(go, [0.3, 0.86])),
     plant: prop * (1 - eased(go, [0.5, 0.92])),
@@ -56,7 +56,11 @@ export const kneel = ({ t, left, stand, blade, armed }: Moment): Body => {
   const up = look * (1 - eased(go, [0.5, 1]));
   const strain = bump(go, 0, 1);
   // The foot ahead lands on its ball, the heel after; it lifts again as he leans over it to push.
-  const heels = 0.36 * bump(t, 0.06, 0.62) + 0.16 * bump(go, 0.02, 0.6);
+  // Then it works on the floor with his weight.
+  const heels =
+    0.07 * (1 + drift(t, 23, 1.6)) * tired +
+    0.42 * bump(t, 0.12, 0.95) +
+    0.34 * bump(go, 0.2, 0.95);
   const sink = bump(t, KNEEL.sink[0], KNEEL.sink[1]);
   b = plus(b, {
     hips: [0.012 * drift(t, 30, 0.8) * tired, 0, -0.05 * lead + KNEEL.sink[2] * sink],
@@ -97,6 +101,8 @@ export const kneel = ({ t, left, stand, blade, armed }: Moment): Body => {
       0,
       0.12 * drift(t, 38),
     ],
+    // His wrist gives on the hilt he leans on.
+    blade: [0, 0, 0, 0, 0, prop * (0.22 * bump(t, 0.3, 1.2) + 0.16 * drift(t, 29, 1.2) + 2 * late)],
     armR: [
       0.006 * shake(t, 2) * strain,
       0.25 * pant,

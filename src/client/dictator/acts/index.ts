@@ -14,8 +14,10 @@ import type { Body } from './body';
 import { EXECUTED, RISE, STAND } from './data';
 import { kneels } from './deed';
 import type { Deed } from './deed';
+import { bump } from './life';
 import { EXECUTION } from './moment';
 import { SCENES } from './scenes';
+import { CASTS } from './timings';
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -76,7 +78,7 @@ export const acting = (live: Pose, d: Deed, p: PlayerState, w: With): Pose => {
       scene({
         ...{ t: d.t, left: d.left, stand: standing(live), blade, felled: d.felled, e },
         armed: !blade && !!(p.rocketed || p.railed || p.rifled || p.flaked),
-        fist: d.fist,
+        ...{ fist: d.fist, fell: d.fell, after: d.after, told: d.told, bolts: d.bolts },
       }),
       yaw,
     );
@@ -101,9 +103,32 @@ export const fistsOf = (d: Deed, p: PlayerState): [number, number] | undefined =
   return hand && [hand[0], held ? 0.9 : hand[1]];
 };
 
+/** A hand calling the lightning: shut as he gathers a volley, thrown open as it falls. */
+const clawed = (d: Deed, late: number): number =>
+  Math.max(
+    0.08,
+    0.3 +
+      0.4 *
+        Math.max(
+          0,
+          ...d.told.map(at => bump(d.t - late, at + CASTS.gather[0], at + CASTS.gather[1])),
+        ) -
+      0.3 * Math.max(0, ...d.bolts.map(at => bump(d.t - late, at, at + 0.45))),
+  );
+
 /** How closed the hands are, by scene: slack when stunned, clutching at the blow, fists then open wide in fury. */
 const HANDS: Record<number, (d: Deed) => [number, number]> = {
   [ACT.KNEEL]: () => [0.3, 0.55],
+  // In the air: open, half shut as he calls, all but slack when he is spent.
+  [ACT.HOVER]: d => [0.16 + 0.08 * Math.sin(1.9 * d.t), 0.2 + 0.09 * Math.sin(1.4 * d.t + 2)],
+  [ACT.CAST]: d => [clawed(d, 0.02), clawed(d, 0)],
+  [ACT.SINK]: d => [0.34 + 0.06 * Math.sin(1.3 * d.t), 0.38 + 0.06 * Math.sin(1.7 * d.t + 1)],
+  // Both hands on the hilt; along the blade the left one is open; swinging in the run, a fist.
+  [ACT.WINDUP]: () => [0.9, 0.9],
+  [ACT.HEAVY]: () => [0.9, 0.9],
+  [ACT.REST]: d => [0.5 + 0.08 * Math.sin(1.6 * d.t), 0.6],
+  [ACT.AIM]: d => [0.12 + 0.05 * Math.sin(2.1 * d.t), 0.9],
+  [ACT.CHARGE]: () => [0.85, 0.9],
   [ACT.BROKEN]: d => [0.24 + 0.08 * Math.sin(2.3 * d.t), 0.33 + 0.07 * Math.sin(1.7 * d.t + 1)],
   [ACT.RISE]: d => {
     const u = Number.isFinite(d.left) ? RISE.length - d.left : d.t;
@@ -123,7 +148,23 @@ export const faceOf = (d: Deed): [pain: number, shout: number] => {
     const u = Number.isFinite(d.left) ? RISE.length - d.left : d.t;
     return [d.felled ? 1 - span(d.t, 0.6, 1) : 0, span(u, RISE.coil[1], RISE.open[0])];
   }
+  const [pain, shout] = FACES[d.scene]?.(d) ?? [0, 0];
+  if (pain || shout) {
+    return [pain, shout];
+  }
   return kneels(d) ? [d.scene === ACT.KNEEL ? 0.75 : 1, 0] : [0, 0];
+};
+
+/** His face in the storm and with the blade, by scene. */
+const FACES: Record<number, (d: Deed) => [number, number]> = {
+  [ACT.CAST]: d => [
+    0,
+    0.35 + 0.65 * Math.max(0, ...d.bolts.map(at => bump(d.t, at - 0.1, at + 0.5))),
+  ],
+  [ACT.SINK]: () => [0.7, 0],
+  [ACT.HEAVY]: d => [0, 1 - span(d.t, 0.18, 0.33)],
+  [ACT.REST]: () => [0.45, 0],
+  [ACT.CHARGE]: d => [0, span(d.t, 0, 0.15)],
 };
 
 /** The killer of him on his knees, `e` ticks in: his first cut aimed down at him (EXECUTED.aim). */

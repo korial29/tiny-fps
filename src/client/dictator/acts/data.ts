@@ -15,6 +15,12 @@ export const LEG = {
   fore: 0.26,
   point: 0.012,
   over: 0,
+  /** How far behind the right hand the left one holds the hilt. */
+  behind: 0.09,
+  /** How far his forearms turn, supinated and pronated, radians. */
+  roll: [-1.38, 1.36],
+  /** How far his feet bend, toes down and up, radians. */
+  ankle: [-0.86, 0.77],
   /** How far his wrists go to the thumb's side and to the little finger's, radians. */
   wrist: [-0.3, 0.54],
 };
@@ -43,41 +49,44 @@ export const STAND: Body = {
   armR: [0.05, -0.42, -0.22, 1, 0.6, -0.4, 1, -0.1, -0.7, -0.7, 1, 0, -0.2],
   drag: [0, 0],
   plant: [0, 0.14, -0.8, 0],
+  blade: [0, 0, 0, -1, 0, 0],
 };
 
 /**
  * On one knee (ACT.KNEEL): the right one down under him, its toes tucked, the left foot planted
- * ahead; bowed over his katana stood on its point ahead on his right, the left forearm on his raised
+ * ahead and out, so that it reads as a knee down from in front (the main session, 2026-12-25);
+ * sunk back on his heel, bowed over his katana stood on its point ahead on his right, the left forearm on his raised
  * thigh, the hand hanging over the knee.
  */
 export const KNELT: Body = {
-  hips: [0.015, 0.57, 0.05],
-  pelvis: [0.3, 0.06, 0.04],
-  spine: [0.24, 0, 0.05],
-  chest: [0.2, -0.05, 0.02],
-  neck: [0.28, 0, 0.03],
-  head: [0.32, 0, 0.05],
+  hips: [0.02, 0.5, 0.2],
+  pelvis: [0.42, 0.08, 0.04],
+  spine: [0.32, 0, 0.05],
+  chest: [0.26, -0.05, 0.02],
+  neck: [0.12, 0, 0.03],
+  head: [0.2, 0, 0.05],
   clavL: [0.06, 0.12],
   clavR: [0.22, 0.2],
-  legL: [-0.17, 0.06, -0.4, -0.22, 0.6, -0.7, 0, 0, 0.2, 0],
-  legR: [0.14, 0.15, 0.42, 0.13, 0.09, 0.0, 1.2, 1, -0.08, 0.75],
-  armL: [-0.12, 0.56, -0.48, 0, -1, 0.1, 0.3, 0.35, -0.5, -0.8, -0.3, 0.85, -0.4],
-  armR: [0.36, 0.95, -0.36, 0, 1, -0.2, 0.3, 0.2, -0.6, -0.7, 0.2, 0.8, -0.3],
+  legL: [-0.3, 0.06, -0.3, -0.42, 0.6, -0.6, 0, 0, 0.42, 0],
+  legR: [0.2, 0.15, 0.42, 0.21, 0.09, 0.0, 1.2, 1, -0.12, 0.75],
+  armL: [-0.16, 0.54, -0.44, 0, -1, 0.1, 0.3, 0.35, -0.5, -0.8, -0.3, 0.85, -0.4],
+  armR: [0.39, 0.95, -0.44, 0, 0.66, 0.32, 0.07, 0.26, -0.59, -0.67, 0.15, 0.8, -0.3],
   drag: [0, 0],
-  plant: [1, -0.05, -0.85, 0],
+  plant: [1, -0.05, -0.93, 0],
+  blade: [0, 0, 0, -1, 0, 0],
 };
 
 /** The same with nothing in his right hand: bowed lower and over it, his knuckles on the floor. */
 export const PROPPED: Body = {
   ...KNELT,
-  hips: [0.03, 0.55, 0.1],
-  pelvis: [0.55, 0.06, -0.08],
-  spine: [0.36, -0.05, -0.12],
-  chest: [0.28, -0.12, -0.12],
+  hips: [0.03, 0.5, 0.13],
+  pelvis: [0.52, 0.06, -0.14],
+  spine: [0.42, -0.05, -0.26],
+  chest: [0.34, -0.12, -0.2],
   neck: [0.1, 0, 0.1],
   head: [0.2, 0, 0.1],
-  clavR: [-0.08, 0.3],
-  armR: [0.27, 0.115, -0.5, 0, 0.9, 0.2, 0.6, -0.05, -1, -0.1, 0.75, 0.05, -0.65],
+  clavR: [-0.16, 0.3],
+  armR: [0.27, 0.115, -0.34, 0, 0.9, 0.2, 0.6, -0.05, -1, -0.1, 0.75, 0.05, -0.65],
   plant: [0, 0.14, -0.8, 0],
 };
 
@@ -100,6 +109,7 @@ export const SPENT: Body = {
   armR: hung(1, 0.1, 0.03, 0.525),
   drag: [0, 0.45],
   plant: [0, 0.14, -0.8, 0],
+  blade: [0, 0, 0, -1, 0, 0],
 };
 
 /** Gathering his fury, still on his knees: coiled over his fists, drawn in before his belly. */
@@ -154,6 +164,7 @@ export const FLOORED: Body = {
   armR: [-0.802, 0.075, -0.446, 0, 0.728, 0.823, 0.213, -0.3, -0.152, -0.935, -0.244, 1.05, -0.072],
   drag: [0, 0],
   plant: [0, 0.14, -0.8, 0],
+  blade: [0, 0, 0, -1, 0, 0],
 };
 
 /** Half way up from there, propped on his left hand: his arm pushes him off the floor. */
@@ -241,6 +252,14 @@ export const BLEND: Record<number, number> = {
   [ACT.KNEEL]: 0.13,
   [ACT.BROKEN]: 0.16,
   [ACT.RISE]: 0.18,
+  [ACT.HOVER]: 0.55,
+  [ACT.CAST]: 0.2,
+  [ACT.SINK]: 0.14,
+  [ACT.WINDUP]: 0.06,
+  [ACT.HEAVY]: 0.03,
+  [ACT.REST]: 0.06,
+  [ACT.AIM]: 0.06,
+  [ACT.CHARGE]: 0.12,
 };
 export const [IN, OUT] = [0.16, 0.32];
 

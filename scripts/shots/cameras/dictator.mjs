@@ -29,6 +29,16 @@ export const dictator = {
     downfar: { orbit: { away: 10, fov: 60, deg: 30, eye: 1.6, at: 0.8 }, ...KATANA },
     // The same with nothing in his hands.
     downbare: { orbit: { away: 4.5, fov: 40, deg: 38, eye: 1.6, at: 0.8 } },
+    // In the storm (--move bossstorm, bossdrop), his hands empty, 2 m up: from a player's eyes 6 m off
+    // on his left, and across the hall (10 m); the camera stays on the floor as he goes up and down.
+    storm: { orbit: { away: 6, fov: 42, deg: 32, eye: 1.6, at: 1.95, level: true } },
+    stormfar: { orbit: { away: 10, fov: 60, deg: -25, eye: 1.6, at: 2.2, level: true } },
+    // His heavy blow and his charge (--move bossheavy, bosscharge), the katana in hand: as his mark
+    // sees them, 5 m ahead and a little aside, then from his right.
+    mark: { orbit: { away: 5, fov: 45, deg: 14, eye: 1.6, at: 0.95 }, ...KATANA },
+    markright: { orbit: { away: 5, fov: 45, deg: -65, eye: 1.4, at: 0.9 }, ...KATANA },
+    // On his knee, square ahead of him at 4 m.
+    kneefront: { orbit: { away: 4, fov: 40, deg: 4, eye: 1.6, at: 0.8 }, ...KATANA },
     launchergrip: { orbit: { away: 1.4, fov: 36, deg: 40, eye: 1.5, at: 1.25 }, ...LAUNCHER },
   },
   scenes: {

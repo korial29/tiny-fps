@@ -18,6 +18,18 @@ export const setAct = (a: number, t: number): void => {
   [act, left] = [a, t];
 };
 
+/** The bolts told on the floor and those that fell, by volleys (boss/storm/): one count each, on through the match. */
+const volleys = [0, 0];
+
+/** A volley told and another fallen, or one of the two, as the storm's drawing reads them. */
+export const volley = (told: boolean, fell: boolean): void => {
+  volleys[0] += +told;
+  volleys[1] += +fell;
+};
+
+/** How many volleys were told and how many fell so far: he calls one, and jerks as the other leaves him. */
+export const volleysOf = (): readonly number[] => volleys;
+
 /** His fight's phase, his act and its ticks left, for his poses (the animator's). */
 export const actOf = (): { phase: number; act: number; left: number } => ({ phase, act, left });
 

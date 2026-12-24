@@ -74,6 +74,10 @@ snapshot (`CtfScene.duel`): a disc of `BOLT_R` filling as the time runs out, wit
 for who sees it from across the hall; the bolt once the snapshots no longer list a strike whose ticks
 ran out; and the wave of a RISE out to `SHOCK_R`. Cameras: `npm run shots -- --target storm --pixel`.
 
+His poses are in `src/client/dictator/acts/storm.ts`: the host moves him, the bob, the trailing legs and
+the jerk at each volley are drawn. The drawn storm tells him of the volleys (`volley()`,
+`src/client/dictator/state.ts`). Beaten in the air he falls first (`dropped.ts`).
+
 ## BUNKER
 
 His rockets as before, but in volleys: 3 volleys, then REST 3 s, the launcher too hot, when he is

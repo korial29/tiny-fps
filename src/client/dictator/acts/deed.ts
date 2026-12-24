@@ -1,13 +1,13 @@
 // The Dictator's act as his runner plays it (acts/): which scene he is in, its clock run on between
 // two snapshots, and the pose it took him from. Moved on by soldier/animate.ts, for him alone.
-import { ACT } from '../../../shared/boss/data';
+import { ACT, PHASE } from '../../../shared/boss/data';
 import { EXEC } from '../../../shared/constants/health';
 import { TICK_HZ } from '../../../shared/constants/core';
 import type { PlayerState } from '../../../shared/types';
 import { inv } from '../../body/constants';
 import { PARENT, RESTS, axis, mul, turn } from '../../rig';
 import type { Pose, Quat, solve } from '../../rig';
-import { actOf } from '../state';
+import { actOf, volleysOf } from '../state';
 import { BLEND, BROKEN, IN, OUT } from './data';
 import { EXECUTION } from './moment';
 import { SCENES } from './scenes';
@@ -29,7 +29,33 @@ export interface Deed {
   /** The execution was by the fists. */
   fist: boolean;
   yaw: number;
+  /** Falling out of the air since it started, and the seconds that took or takes. */
+  falls: boolean;
+  fell: number;
+  /** The act before it. */
+  after: number;
+  /** The volleys counted, and when the last few were told and fell (`t`). */
+  seen: readonly number[];
+  told: number[];
+  bolts: number[];
 }
+
+/** How many of the last volleys he still moves with. */
+const FELT = 4;
+
+/** The volleys told and fallen since `d` last looked, noted at its `t`. */
+const feel = (d: Deed): void => {
+  const now = volleysOf();
+  [d.told, d.bolts].forEach((at, i) => {
+    if (now[i] !== d.seen[i]) {
+      at.push(d.t);
+      at.splice(0, at.length - FELT);
+    }
+  });
+  if (now.some((n, i) => n !== d.seen[i])) {
+    d.seen = [...now];
+  }
+};
 
 /** The pose drawn as `s` for a runner whose feet are at `p`: its turns joint by joint. */
 const drawn = (s: ReturnType<typeof solve>, p: PlayerState, rest = RESTS[0]): Pose => {
@@ -46,6 +72,9 @@ const drawn = (s: ReturnType<typeof solve>, p: PlayerState, rest = RESTS[0]): Po
 /** The scenes that hold him on his knees: what follows one does not throw him to them again. */
 const DOWN: number[] = [ACT.KNEEL, ACT.BROKEN, EXECUTION];
 
+/** The acts told with the saber alone: in his bunker, the launcher on his shoulder, his plain stance has them. */
+const BLADED: number[] = [ACT.REST, ACT.WINDUP];
+
 /** Whether he is on his knees in `d`: he dies from there. */
 export const kneels = (d: Deed | undefined): boolean => !!d && DOWN.includes(d.scene);
 
@@ -59,40 +88,54 @@ export const deedOn = (
   if (p.down) {
     return undefined;
   }
-  const { act, left } = actOf();
+  const told = actOf();
+  const { left } = told;
+  const act = told.phase === PHASE.BUNKER && BLADED.includes(told.act) ? ACT.FIGHT : told.act;
   // Others are drawn a little in the past (their snapshots eased), his act is told at once: an
   // execution under way is played to its end whatever the act says by then.
   const doomed = p.exec === EXEC.VICTIM && !!p.lock;
   const taken = doomed && (act === ACT.BROKEN || d?.scene === EXECUTION || d?.scene === ACT.BROKEN);
   const scene = taken ? EXECUTION : act;
-  const told = left > 0 ? left / TICK_HZ : Infinity;
+  const ends = left > 0 ? left / TICK_HZ : Infinity;
   if (d?.scene === scene) {
     d.t += dt;
+    d.falls &&= !p.ground;
+    d.fell = d.falls ? d.t : d.fell;
+    if (scene === ACT.CAST) {
+      feel(d);
+    }
     // Run on with the time, never far from the last told, which comes in steps.
     const on = d.left - dt;
     d.left =
-      told === Infinity
+      ends === Infinity
         ? Number.isFinite(on)
           ? Math.max(0, on)
           : on
-        : Math.abs(on - told) > 0.25
-          ? told
-          : Math.min(Math.max(on, told - 0.13), told + 0.02);
+        : Math.abs(on - ends) > 0.25
+          ? ends
+          : Math.min(Math.max(on, ends - 0.13), ends + 0.02);
     return SCENES[scene] || d.t < d.over ? d : undefined;
   }
   if (!SCENES[scene] && !(d && SCENES[d.scene])) {
     return undefined;
   }
+  const falls = !p.ground && (scene === ACT.KNEEL || scene === ACT.BROKEN);
   const felled = scene === ACT.RISE && d?.scene === EXECUTION;
   return {
     scene,
     on: !!SCENES[scene],
-    t: scene === ACT.BROKEN && kneels(d) ? BROKEN.fall[1] + 0.1 : 0,
-    left: told,
+    t: scene === ACT.BROKEN && kneels(d) && !falls ? BROKEN.fall[1] + 0.1 : 0,
+    left: ends,
     from: s && drawn(s, p),
-    over: felled ? 0.07 : SCENES[scene] ? (BLEND[scene] ?? IN) : OUT,
+    over: felled ? 0.07 : falls ? 0.2 : SCENES[scene] ? (BLEND[scene] ?? IN) : OUT,
     felled,
     fist: felled && d!.fist,
     yaw: felled ? d!.yaw : 0,
+    falls,
+    fell: 0,
+    after: d?.scene ?? ACT.FIGHT,
+    seen: [...volleysOf()],
+    told: [],
+    bolts: [],
   };
 };

@@ -7,8 +7,10 @@ import numpy as np
 from PIL import Image
 
 from .actors import STILL, Actor
+from .given import oklab, srgb
 from .realism import Picture
-from .victory_given import H, KING, W, WAIST, breathed, poly, still
+from .victory_given import breathed, spread, still
+from .victory_king import H, W, WAIST, breast, poly, replaced
 
 WAVES = 6  # the banner's poses, one wave down its cloth
 CLOTH = (597, 66, 684, 152)  # its box (x0, y0, x1, y1), the tie on the pole left out
@@ -22,17 +24,22 @@ BELT = 204
 ACTORS = (Actor('banner', WAVES, False), Actor('king', 2, False), Actor('aim', 2, False))
 
 
+def calmed(a):
+    """The picture's reds and oranges brought to the other two victories' (the user, 2026-12-24: "celle des marines est
+    plus saturée"): measured on the walls and the carpet they share, a fifth less colour, a little less light.
+    Its sky, its gold, its blues and the faces were theirs already."""
+    lab = oklab(a)
+    chroma, hue = np.hypot(lab[..., 1], lab[..., 2]), np.degrees(np.arctan2(lab[..., 2], lab[..., 1]))
+    w = np.clip((chroma - 0.1) / 0.03, 0, 1) * np.clip((66 - hue) / 14, 0, 1) * (hue > 0)
+    lab[..., 1:] *= (1 - 0.18 * w)[..., None]
+    lab[..., 0] *= 1 - 0.06 * w * np.clip((40 - hue) / 8, 0, 1)
+    return srgb(lab)
+
+
 def cold(pic):
     """The cobalt and its dark line, on a wall all red."""
     a = pic.astype(int)
     return a[..., 2] > a[..., 0] * 0.6
-
-
-def spread(m, by):
-    """`m` grown by `by` pixels, up, down and sideways."""
-    for _ in range(by):
-        m = m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)
-    return m
 
 
 def waved(out, pic, k):
@@ -61,12 +68,12 @@ def waved(out, pic, k):
 
 def victory_terran(act=STILL):
     """The picture; `act`: another moment of it (actors.py)."""
-    pic = still(act, 'victory-terran')
+    pic = still(act, 'victory-terran', lambda a: replaced(calmed(a)))
     out = pic.copy()
     if act.pose('banner'):
         waved(out, pic, act.pose('banner'))
     if act.pose('king'):
-        breathed(out, pic, poly(KING), WAIST)
+        breathed(out, pic, breast(), WAIST)
     if act.pose('aim'):
         breathed(out, pic, poly(AIM), BELT, 1)
     return Picture(Image.fromarray(out))

@@ -189,7 +189,7 @@ export const VICTORY_TEXT: Readonly<Record<number, string[]>> = {
     '“I chose my fighters well,” the old man whispers. The first fireworks open over the stands.',
   ],
   [ROLE.HUNTER]: [
-    'The chief takes the throne, the Dictator’s coat thrown over it like a pelt, his claw raised to the stands.',
+    'The chief takes the throne, the Dictator’s coat thrown over it like a pelt, both claws raised to the stands.',
     '“Good hunting,” the old man says, almost smiling. Every territory was a trophy; this one is the last.',
   ],
 };
@@ -201,7 +201,7 @@ export const VICTORY_LABELS: Readonly<Record<number, string>> = {
   [ROLE.NINJA]:
     'The Hyōkō master raises his blade before the empty throne, the Dictator on his knees behind him',
   [ROLE.HUNTER]:
-    'The Krigare chief sits on the throne under the Dictator’s coat, his claw raised, his band on guard',
+    'The Krigare chief sits on the throne under the Dictator’s coat, his claws raised, the old man on his knees before him',
 };
 
 /**

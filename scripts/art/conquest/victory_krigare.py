@@ -1,149 +1,56 @@
-"""The Krigare victory (Claude on the user's delegation, 2026-12-20): the war band takes the throne
-as a trophy. One idea: the chief sits on the Dictator's throne, his claw raised, the Dictator's coat
-spread on the throne's back behind him like a pelt.
+"""The Krigare victory: the picture the user made (2026-12-24), in place of the drawn one. The chief on the
+Dictator's throne, his coat spread behind him, both claws raised; the Dictator on his knees at his feet, a
+hunter cheering on either side.
 
-- the backdrop is the throne close, under its canopy between the gilded columns (harness camera
-  victorythrone), graded dark and red, the columns' gold left burning;
-- the chief is traced from the hunter's model seated, his right fist raised (pin seated): straight
-  claw blades from his gauntlet (the user: straight, not hooked; krigare_hd.blades);
-- the coat, red lacquered cloth with its gold edging, is spread on the backrest, its sleeves hung
-  over the armrests: a trophy;
-- two of the band stand guard at the front corners, near and big, their masks' eye slits dark
-  (the intro's captures, conquest-art/hunter_front and hunter_side).
+In motion (actors.py): the chief pumps his claws, his head and chest with them, his legs still; the two
+hunters and the Dictator breathe. The rest is cinema/data.ts: the stands and the fireworks."""
+from PIL import Image
 
-In motion (the user, 2026-12-21: "le hunter bouge son bras avec sa griffe en signe de triomphe";
-actors.py): the chief pumps his claw, PUMP's poses, the picture's own the top one, his
-chest and head rising with it, all below the belt still; the two guards only breathe, so he keeps
-the eye."""
-import math
-import random
+from .actors import STILL, Actor
+from .realism import Picture
+from .victory_given import breathed, spread, still
+from .victory_king import OUTLINE, poly
 
-import numpy as np
-
-from .actors import STILL, Actor, cut_first
-from .dictator_hd import ramp
-from .krigare_hd import EYE, EYES, LACQUER_KEEP, MATERIALS, blades, hunter_kinds
-from .realism import Picture, grid, hexf, quantise
-from .victory_kit import H, W, backdrop, cast, grade, outline, specks, trace
-
-LIGHT = (480, 0)  # the dusk over the canopy, behind the throne
-COAT = ('#14040a', '#3e0a14', '#7a1622', '#b4323a')  # the Dictator's red coat (dictator/data.ts's)
-GILT = ('#3a2810', '#8a6424', '#d4a64a', '#ffe8a8')
-LIT = dict(front=0.62, tint=(1.0, 0.86, 0.84), rim=0.6)
-SHADE = dict(front=0.5, tint=(0.78, 0.62, 0.64), rim=0.5)
-SEAT = 'victory-art/hunter_seat'
-# The chief's raised arm and its way down, a pose a row, the first the picture's own
-# (victory-art/tools/pump.py: the seated model's own arm on SEAT's body): how far the wrist blades'
-# roots stand from SEAT's (x, y), how far the forearm turns from its lean there, in degrees, and how far
-# the head sinks, all read off the captures. The blades keep their place on the gauntlet and turn
-# with it, straight. SEAT's own arm is not shown any more: turned over at the shoulder without its
-# blade, it left the body at the ribs (the user, 2026-12-21: "le bras est trop bas").
-PUMP = (((-27, 1), 0, 0), ((-23, 6), 2, 1), ((-18, 14), 8, 1.5), ((-12, 24), 14, 2))
-BELT, SEAM = 182, 461  # below the one and, in the picture's own pose, right of the other he is SEAT's
-ROOM = 40  # figure()'s room round an arm that leaves the seated box
-BREATH = (102, 110)  # the row of each guard's capture, under the ribs, over which a breath moves him
-
-ACTORS = (Actor('chief', len(PUMP), False), Actor('left', 2, False), Actor('right', 2, False))
-
-
-def coat(c, cover):
-    """The Dictator's coat thrown over the throne's backrest: its shoulders over the top, its
-    standing collar flared over them with his gold sun at the throat, the body hanging in folds
-    down the backrest behind the chief, one sleeve hung over the armrest on the right, a gold cuff
-    at its end; gold edging on every hem."""
-    y, x = grid(H, W)
-    cx = 480
-    u = (x - cx) / 62
-    top = 50 + 16 * u ** 2  # the shoulders' line, falling to the sides
-    flare = 1.0 + 0.12 * np.clip((y - 60) / 150, 0, 1)
-    body = (np.abs(u) < flare) & (y > top) & (y < 214 + 4 * np.sin(x * 0.25))
-    k = np.clip((y - 70) / 150, 0, 1)
-    sx = cx + 58 + 34 * np.sin(k * 1.6)  # the sleeve: off the shoulder, over the armrest, down its outside
-    sleeve = (np.abs(x - sx) < 12 - 3 * k) & (y > 70) & (y < 238)
-    cuff = (np.abs(x - sx) < 11) & (y >= 238) & (y < 247)
-    every = (body | sleeve | cuff) & ~cover
-    folds = np.sin((x - cx) * 0.36 + np.sin(y * 0.05) * 1.5) * 0.5 + np.sin((x - cx) * 0.12) * 0.25
-    folds = np.where(sleeve, np.sin((x - sx) * 0.5 + y * 0.08) * 0.5, folds)
-    shade = 0.45 + 0.35 * folds - 0.28 * k + 0.18 * np.clip(1 - (y - top) / 30, 0, 1)
-    c[every] = ramp(shade[every], COAT)
-    hem = every & ~(np.roll(every, 3, 0) & np.roll(every, -3, 0) & np.roll(every, 3, 1) & np.roll(every, -3, 1))
-    c[hem] = ramp(0.45 + 0.4 * folds[hem], GILT)
-    cf = cuff & ~cover
-    c[cf] = ramp(0.5 + 0.4 * np.sin(x[cf] * 0.7), GILT)
-    # The collar: a flared fan standing over the shoulders, dark inside, gold rimmed.
-    r = np.hypot((x - cx) / 1.25, y - 58)
-    a = np.arctan2(y - 58, x - cx)
-    fan = (r < 40) & (r > 6) & (a < -0.35) & (a > -np.pi + 0.35) & ~cover
-    c[fan] = ramp(0.18 + 0.25 * (r[fan] / 40) + 0.1 * np.sin(a[fan] * 10), COAT)
-    c[fan & (r > 35.5)] = hexf(GILT[2])
-    every |= fan
-    outline(c, every, 0.3)
-    return every
-
-
-def claw(c, seat, pose):
-    """The chief's wrist blades: from over the raised fist of SEAT (his mask there,
-    `seat`), moved and turned with the forearm."""
-    ys, xs = np.nonzero(seat)
-    top = ys.min()
-    (mx, my), turn, _ = ((0, 0), 0, 0) if pose is None else PUMP[pose]
-    cos, sin = math.cos(math.radians(turn)), math.sin(math.radians(turn))
-    turned = lambda x, y: (x * cos - y * sin, x * sin + y * cos)
-    tip = xs[ys <= top + 8].mean() + 2
-    along = turned(-0.3, -0.954)
-    root = turned(0, 8)
-    fist = (tip + mx + root[0], top + my + root[1])
-    blades(c, (fist[0] + along[0] * 2, fist[1] + along[1] * 2), along, length=56, gap=6)
+PUMP = (0, 1, 2, 4)  # how far each pose of the chief sinks, in pixels; the first is the picture's
+# Each figure above his belt, clockwise, and the row of that belt.
+CHIEF = ((377, 14), (384, 11), (390, 7), (393, 9), (397, 22), (401, 36), (405, 50), (406, 57), (410, 57), (416, 64), (416, 74),
+         (414, 81), (417, 87), (421, 96), (423, 104), (431, 111), (441, 114), (450, 114), (453, 104), (457, 92), (463, 84),
+         (463, 78), (468, 73), (476, 70), (492, 70), (500, 74), (504, 80), (505, 86), (510, 93), (514, 92), (521, 96), (521, 106),
+         (519, 111), (526, 111), (533, 107), (537, 103), (538, 98), (543, 88), (546, 81), (543, 72), (543, 66), (549, 58),
+         (553, 56), (557, 42), (561, 28), (566, 10), (568, 6), (570, 9), (575, 11), (582, 14), (583, 22), (579, 40), (575, 55),
+         (572, 66), (567, 75), (563, 83), (562, 95), (562, 108), (556, 115), (548, 123), (537, 133), (528, 141), (520, 146),
+         (514, 158), (513, 168), (510, 180), (460, 180), (459, 170), (455, 160), (451, 150), (443, 143), (433, 141), (420, 133),
+         (408, 122), (400, 112), (398, 100), (396, 85), (393, 77), (390, 66), (387, 55), (382, 38), (377, 22))
+SPEAR = ((280, 9), (262, 20), (256, 24), (256, 28), (240, 43), (236, 43), (228, 48), (226, 54), (230, 57), (214, 74), (192, 88),
+         (172, 118), (150, 141), (145, 138), (138, 143), (134, 149), (140, 153), (118, 172), (112, 171), (106, 180), (100, 195),
+         (103, 197), (124, 184), (124, 180), (140, 163), (150, 163), (158, 152), (152, 148), (178, 121), (190, 110), (212, 84),
+         (232, 64), (238, 68), (248, 58), (246, 54), (264, 36), (270, 38), (278, 24), (282, 12))
+LEFT = ((183, 92), (192, 88), (205, 92), (206, 104), (205, 112), (212, 120), (216, 133), (222, 137), (228, 137), (229, 124),
+        (233, 112), (240, 104), (250, 102), (262, 102), (272, 104), (280, 111), (282, 121), (288, 122), (302, 122), (303, 128),
+        (297, 134), (294, 138), (304, 138), (308, 140), (316, 138), (319, 130), (326, 123), (334, 119), (338, 115), (332, 107),
+        (331, 101), (337, 101), (341, 107), (345, 107), (345, 95), (350, 92), (359, 95), (361, 102), (364, 104), (363, 114),
+        (354, 120), (346, 126), (342, 135), (335, 145), (326, 151), (314, 160), (300, 167), (298, 175), (295, 188), (293, 206),
+        (245, 206), (245, 195), (241, 186), (238, 180), (232, 184), (228, 181), (226, 171), (210, 172), (214, 163), (208, 155),
+        (200, 145), (192, 137), (188, 126), (187, 113), (182, 106))
+RIGHT = ((599, 55), (603, 48), (606, 47), (610, 50), (612, 45), (614, 46), (614, 63), (618, 68), (623, 76), (622, 83), (620, 92),
+         (623, 100), (627, 108), (629, 118), (636, 121), (646, 123), (649, 112), (654, 105), (654, 99), (660, 93), (670, 89),
+         (680, 89), (692, 91), (696, 98), (702, 107), (706, 120), (707, 127), (716, 122), (718, 115), (724, 106), (728, 97),
+         (724, 88), (724, 82), (730, 76), (736, 75), (738, 70), (737, 52), (740, 51), (743, 56), (746, 53), (750, 57), (751, 64),
+         (751, 80), (748, 92), (746, 104), (744, 114), (739, 124), (731, 133), (722, 140), (712, 148), (713, 155), (718, 163),
+         (717, 166), (711, 163), (706, 172), (702, 170), (698, 172), (692, 182), (687, 186), (688, 196), (645, 196), (644, 182),
+         (641, 165), (641, 153), (632, 146), (622, 137), (613, 126), (605, 118), (602, 108), (600, 92), (598, 80))
+BELTS = {'chief': 181, 'left': 207, 'right': 197, 'king': 289}
+ACTORS = (Actor('chief', len(PUMP), False), Actor('left', 2, False), Actor('right', 2, False), Actor('king', 2, False))
 
 
 def victory_krigare(act=STILL):
-    """The picture; `act`: another moment of it (actors.py). Its palette is cut from the scene with the
-    chief's arm as first painted, so the raised shoulder (the user, 2026-12-21) moves no other pixel."""
-    return cut_first(scene, act, lambda first: scene(first, raised=False))
-
-
-def scene(act, raised=True):
-    """The picture at the moment `act`; `raised`: the chief's arm from its shoulder, not SEAT's."""
-    rnd = random.Random(53)
-    bg = backdrop('bg_throne', 2)
-    c = grade(bg, sat=1.0, tint=(1.0, 0.82, 0.80), gamma=1.25, vignette=0.6, centre=(480, 120))
-    cover = np.zeros((H, W), bool)
-    coat(c, cover)
-    # The chief on the throne, his right fist raised.
-    ch = 252
-    at = 480 - round(295 * ch / 509) // 2 + 4, 300 - ch
-    pose = act.pose('chief')
-
-    def chief(c, cover, ref, sunk, grow):
-        eyes = 0.225 + sunk / ch
-        body = trace(c, cover, ref, *at, ch, False, hunter_kinds((0.37, 0.08, 0.72, 0.3)), MATERIALS, light=LIGHT,
-                     marks=((0.48, eyes, EYE), (0.62, eyes, EYE)), grow=grow, **LIT)
-        outline(c, body, 0.25)
-        return body
-
-    bare = c.copy()
-    seat = chief(bare, cover.copy(), SEAT, 0, 0)
-    if raised:
-        chief(c, cover, 'victory-art/pump%d' % pose, PUMP[pose][2], ROOM)
-        y, x = grid(H, W)
-        own = (y >= BELT) | ((pose == 0) & (x >= SEAM))
-        c[own] = bare[own]
-        claw(c, seat, pose)
-    else:
-        c[:] = bare
-        cover |= seat
-        claw(c, seat, None)
-    cast(c, seat, 300, strength=0.45, length=0.12)  # the raised arm's shadow falls behind him: it stays
-    # The band at the front corners, near, cut by the frame.
-    # In the shade of the canopy's edge, darker than the chief so he stays the one lit; the right
-    # one turned in to the throne.
-    left = trace(c, cover, 'conquest-art/hunter_front', 18, 112, 330, False, hunter_kinds((0.22, 0.0, 0.62, 0.2)), MATERIALS,
-                 light=LIGHT, marks=((0.37, 0.142, EYE), (0.52, 0.142, EYE)),
-                 breath=BREATH[0] if act.pose('left') else None, **SHADE)
-    right = trace(c, cover, 'conquest-art/hunter_side', 800, 104, 330, False, hunter_kinds((0.4, 0.0, 0.85, 0.2)), MATERIALS,
-                  light=LIGHT, marks=((0.74, 0.1, EYE),),
-                  breath=BREATH[1] if act.pose('right') else None, **SHADE)
-    outline(c, left | right, 0.25)
-    # Embers drifting up from the volcano past the columns.
-    specks(c, cover, rnd, 90, (1.0, 0.55, 0.25), (0, 0, W, H), fall=(0.2, 1.0), length=3, glow=0.3)
-    return Picture(quantise(np.clip(c, 0, 1), keep=EYES + LACQUER_KEEP + ('#fff8e0',), look=act.look))
+    """The picture; `act`: another moment of it (actors.py)."""
+    pic = still(act, 'victory-krigare')
+    out = pic.copy()
+    for who, own in (('chief', (CHIEF,)), ('left', (SPEAR, LEFT)), ('right', (RIGHT,)), ('king', (OUTLINE,))):
+        k = act.pose(who)
+        if k:
+            m = spread(poly(own[0]) | poly(own[-1]), 2 if who == 'chief' else 1)  # his dark line whole
+            m[BELTS[who]:] = False
+            breathed(out, pic, m, BELTS[who], PUMP[k] if who == 'chief' else 2)
+    return Picture(Image.fromarray(out))

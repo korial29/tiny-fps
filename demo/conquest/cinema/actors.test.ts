@@ -452,7 +452,7 @@ describe('the Krigare chief on the throne', () => {
     expect(out).toEqual(still);
   });
 
-  it('pumps his claw a pose at a time, with uneven holds and a double pump', () => {
+  it('pumps his claws a pose at a time, with uneven holds and a double pump', () => {
     const { poses: order, frames } = act('chief').play!;
     expect(frames).toHaveLength(order.length);
     const seen = poses('chief', 4);
@@ -465,11 +465,18 @@ describe('the Krigare chief on the throne', () => {
     expect(Math.min(...tops)).toBeLessThan(MOTION_FPS / 2); // the double pump
   });
 
-  it('leaves the throne, his legs and his left fist where they are', async () => {
+  it('keeps every belt, and all below it, where it is', async () => {
     const { cels } = await scene();
-    for (const [, y, cw, , pixels] of cels.figures.chief.poses) {
-      const low = [...pixels].filter((ch, i) => ch != ' ' && y + Math.floor(i / cw) > 185);
-      expect(low.length).toBeLessThan(15); // the odd dot where the capture's rounding differs
+    for (const [who, floor] of [
+      ['chief', 181],
+      ['left', 207],
+      ['right', 197],
+      ['king', 289],
+    ] as const) {
+      for (const [, y, , h] of cels.figures[who].poses.slice(1)) {
+        expect(h).toBeGreaterThan(0);
+        expect(y + h).toBeLessThanOrEqual(floor);
+      }
     }
   });
 

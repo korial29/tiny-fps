@@ -8,7 +8,8 @@ from PIL import Image
 
 from .actors import STILL, Actor
 from .realism import Picture
-from .victory_given import KING, WAIST, breathed, poly, still
+from .victory_given import breathed, still
+from .victory_king import WAIST, breast, replaced
 
 BELT = 194  # the row the master breathes above
 ACTORS = (Actor('master', 2, False), Actor('king', 2, False))
@@ -27,10 +28,10 @@ def master(pic):
 
 def victory_hyoko(act=STILL):
     """The picture; `act`: another moment of it (actors.py)."""
-    pic = still(act, 'victory-hyoko')
+    pic = still(act, 'victory-hyoko', replaced)
     out = pic.copy()
     if act.pose('master'):
         breathed(out, pic, master(pic), BELT)
     if act.pose('king'):
-        breathed(out, pic, poly(KING), WAIST)
+        breathed(out, pic, breast(), WAIST)
     return Picture(Image.fromarray(out))

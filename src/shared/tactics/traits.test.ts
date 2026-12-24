@@ -8,7 +8,7 @@ import { TICK_HZ } from '../constants/core';
 import { KITS } from '../kit';
 import { grant } from '../rank';
 import { Room } from '../room';
-import { BUDGET, DEATH_VIEW, FLIGHT_TIME, SQUAD_TYPES, TRAIN_TIME } from './data';
+import { BUDGET, CAPTURE, DEATH_VIEW, FLIGHT_TIME, SIGHT_R, SQUAD_TYPES, TRAIN_TIME } from './data';
 import type { Kinds } from './data';
 import { createTactics } from './tactics';
 import type { TacticsSetup } from './setup';
@@ -19,8 +19,16 @@ const [FAST, STURDY] = [
   { pace: 0.85, armor: 3 },
 ];
 const ARMY: Kinds = [
-  { name: 'Assault', role: 0, size: 4, cost: 80, about: '' },
-  { name: 'Scouts', role: 0, size: 3, cost: 60, about: '', trait: FAST },
+  { name: 'Assault', role: 0, size: 4, cost: 80, about: '', capture: 1.5 },
+  {
+    name: 'Scouts',
+    role: 0,
+    size: 3,
+    cost: 60,
+    about: '',
+    trait: FAST,
+    eyes: { near: 55, far: 160 },
+  },
   { name: 'Heavy', role: 0, size: 4, cost: 110, about: '', trait: STURDY },
 ];
 const shop = { budget: BUDGET, kinds: ARMY };
@@ -108,6 +116,42 @@ describe('the traits of an army’s squads', () => {
     expect(byId(id).info.trait).toBe(STURDY);
     room.tick();
     expect(byId(id).info).toMatchObject({ role: 0, trait: STURDY });
+  });
+
+  it('give the point and the fog their kinds’ rate and sight', () => {
+    const { room, t, id, byId } = setUp({ mine: shop, foe: shop, forces: [[0, 1], [0]] });
+    const [p] = t.points();
+    const [quick, scouts, foes] = t.squads();
+    /** Everyone but `k` far under the map, `k` on the point: a tick's gain of its bar, in ticks at the usual rate. */
+    const gain = (k: number) => {
+      for (const q of room.players()) {
+        Object.assign(q.state, { x: 500, y: 300, z: 500, vx: 0, vy: 0, vz: 0 });
+      }
+      const [x, y, z] = p.at;
+      Object.assign(byId(k).state, { x, y, z });
+      const was = p.bar;
+      room.tick();
+      return Math.abs(p.bar - was) * CAPTURE * TICK_HZ;
+    };
+    expect(byId(id).info.team).toBe(quick.team);
+    expect(gain(quick.ids[1])).toBeCloseTo(1.5);
+    expect(gain(scouts.ids[1])).toBeCloseTo(1);
+    // High over the map, SIGHT_R + 20 from the enemy: in the Scouts' sight alone.
+    const seen = (k: number) => {
+      for (let n = 0; n < TICK_HZ; n++) {
+        for (const q of room.players()) {
+          Object.assign(q.state, { x: 0, y: 900, z: 0, vx: 0, vy: 0, vz: 0 });
+        }
+        for (const e of foes.ids) {
+          byId(e).state.z = 900;
+        }
+        byId(k).state.z = 900 - SIGHT_R - 20;
+        room.tick();
+      }
+      return t.sees(quick.team, foes.ids[1]);
+    };
+    expect(seen(quick.ids[1])).toBe(false);
+    expect(seen(scouts.ids[1])).toBe(true);
   });
 
   it('are none of the default kinds’', () => {

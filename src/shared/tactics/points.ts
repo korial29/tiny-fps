@@ -24,6 +24,8 @@ export interface Point {
 
 /** A runner as the points see him. */
 export interface Runner {
+  /** Whose `rate` it is (capture()). */
+  id?: number;
   team: number;
   x: number;
   y: number;
@@ -124,16 +126,28 @@ export const crowd = (p: Point, runners: readonly Runner[]): [number, number] =>
 /**
  * `dt` seconds of capture: a side alone in a point runs its bar toward its end (CAPTURE seconds from
  * neutral); the owner loses it once the bar crosses the middle, and the side takes it at its end.
- * Both sides in it, or nobody: the bar stands.
+ * Both sides in it, or nobody: the bar stands. It runs at the fastest `rate` of the fighters in it
+ * (a conquest army's Assault, the user, 2026-12-24), never their sum, taking a point back as well.
  */
-export const capture = (points: Point[], runners: readonly Runner[], dt: number): void => {
+export const capture = (
+  points: Point[],
+  runners: readonly Runner[],
+  dt: number,
+  rate: (q: Runner) => number = () => 1,
+): void => {
   for (const p of points) {
     const [red, blue] = crowd(p, runners);
     if (!red === !blue) {
       continue;
     }
     const dir = red ? 1 : -1;
-    p.bar = Math.max(-1, Math.min(1, p.bar + (dir * dt) / CAPTURE));
+    let fastest = 0;
+    for (const q of runners) {
+      if (inside(p, q) && (q.team === 0 || q.team === 1)) {
+        fastest = Math.max(fastest, rate(q));
+      }
+    }
+    p.bar = Math.max(-1, Math.min(1, p.bar + (dir * dt * fastest) / CAPTURE));
     if (p.owner >= 0 && Math.sign(p.bar) !== (p.owner === 0 ? 1 : -1)) {
       p.owner = -1;
     }

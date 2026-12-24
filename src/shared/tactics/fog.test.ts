@@ -36,6 +36,33 @@ describe('the fog of war', () => {
     expect(seenBy(w, 0, [high, open], []).has(open.id)).toBe(true);
   });
 
+  it('is lifted further by a fighter with his own sight, through walls near him and in sight far off', () => {
+    const w = world();
+    const eyes = { near: 55, far: 160 };
+    // High over the roofs: nothing in the way.
+    const [ours, open] = [at(1, 0, 0, 500, 0), at(2, 1, 0, 500, SIGHT_R + 20)];
+    expect([...seenBy(w, 0, [ours, open], [])]).toEqual([]);
+    expect([...seenBy(w, 0, [{ ...ours, eyes }, open], [])]).toEqual([2]);
+    expect([
+      ...seenBy(
+        w,
+        0,
+        [
+          { ...ours, eyes },
+          { ...open, z: eyes.far + 1 },
+        ],
+        [],
+      ),
+    ]).toEqual([]);
+    const b = w.def.brushes.reduce((a, q) => (q.max[1] > a.max[1] ? q : a));
+    const [y, z] = [b.min[1] + 1, (b.min[2] + b.max[2]) / 2];
+    const mid = (b.min[0] + b.max[0]) / 2;
+    const scout = at(3, 0, mid - FOG_R / 2 - 5, y, z);
+    const walled = at(4, 1, mid + FOG_R / 2 + 5, y, z);
+    expect([...seenBy(w, 0, [scout, walled], [])]).toEqual([]);
+    expect([...seenBy(w, 0, [{ ...scout, eyes }, walled], [])]).toEqual([4]);
+  });
+
   it('shows the enemies up within RADAR_R of a flank held, across walls, none down', () => {
     const w = world();
     const flank: [number, number, number] = [32, 26, 40];

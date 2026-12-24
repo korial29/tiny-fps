@@ -105,12 +105,18 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   });
   const { squads, benched, armOne } = muster;
   const frags = () => new Map(room.ctf.tally().map(t => [t.id, t.frags]));
+  /** The kind of fighter `id`'s squad. */
+  const kindOfId = (id: number) => {
+    const sq = squads().find(s => s.ids.includes(id));
+    return sq && kindOf(sq);
+  };
   const roll = createRoll({ squads, frags });
   const { look, sees, onRadar } = createWatch({
     room,
     points: () => points,
     byId: () => byId,
     over: id => garage.over(id),
+    kindOf: kindOfId,
   });
 
   /** Everyone up and placed afresh, the points neutral, the count at 0, every squad holding. */
@@ -373,6 +379,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   });
   const { high } = orderly;
   const score = createScore({
+    kindOf: kindOfId,
     room,
     points: () => points,
     bank,

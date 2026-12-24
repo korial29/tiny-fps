@@ -46,6 +46,15 @@ export interface SquadKind {
   weapons?: readonly string[];
   /** What sets its fighters' bodies apart from their class's (the user, 2026-12-24). */
   trait?: Trait;
+  /** Times CAPTURE's speed at which one of its fighters takes a point (points.ts capture()); 1 when unset. */
+  capture?: number;
+  /** How far its fighters lift the fog: FOG_R and SIGHT_R when unset. */
+  eyes?: Eyes;
+}
+/** How far a fighter lifts the fog: `near` whatever stands between, `far` in his line of sight, metres. */
+export interface Eyes {
+  near: number;
+  far: number;
 }
 /** The kinds a side picks from, by index (a Force's entries). */
 export type Kinds = readonly SquadKind[];

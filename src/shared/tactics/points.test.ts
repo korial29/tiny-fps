@@ -44,6 +44,23 @@ describe('control points', () => {
     }
   });
 
+  it('runs at the fastest rate of the fighters in it, never their sum, taken or taken back', () => {
+    const [p] = pointsOf('highline', world);
+    const rate = (q: Runner) => (q.id === 9 ? 1.5 : 1);
+    const quick = { ...at(0, p), id: 9 };
+    const bar = (runners: Runner[]) => {
+      const was = p.bar;
+      capture([p], runners, 1, rate);
+      return (p.bar - was) * CAPTURE;
+    };
+    expect(bar([at(0, p), at(0, p)])).toBeCloseTo(1);
+    expect(bar([at(0, p), quick, quick])).toBeCloseTo(1.5);
+    // Down, or out of the point, he hastens nothing.
+    expect(bar([at(0, p), { ...quick, down: 5 }, { ...quick, x: p.at[0] + 50 }])).toBeCloseTo(1);
+    expect(bar([{ ...quick, team: 1 }, at(1, p)])).toBeCloseTo(-1.5);
+    expect(bar([at(0, p), quick, at(1, p)])).toBe(0);
+  });
+
   it('is taken in CAPTURE seconds by one side alone, stands while contested, and is lost past the middle', () => {
     const [p] = pointsOf('highline', world);
     run([p], [at(0, p)], CAPTURE - 0.5);

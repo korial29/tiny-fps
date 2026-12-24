@@ -117,12 +117,12 @@ export const [ZONE_R, ZONE_LEVEL, ZONE_ROOF, ZONE_FAR, ZONE_STEP] = [6, 0.05, 2.
 /**
  * No weapon kills a fresh fighter in one hit (the user, 2026-12-24: the ninjas' bows and the Hunters'
  * harpoon, which put anyone down through any armour in the other modes, decided the matches). An
- * arrow takes 3, 4 or 5 by its draw and a harpoon 5, the armour first; one hit from an enemy takes 6
+ * arrow takes 2, 4 or 5 by its draw and a harpoon 5, the armour first; one hit from an enemy takes 6
  * at most, the head's and a double damage counted: the frailest, a conquest's Scouts, have 7 health.
  * Each pellet, shuriken or rocket of a volley is a hit. Falls, being run over, a crew's vehicle blown
  * up and a finishing move kill as before (room/wounds.ts).
  */
-export const WOUNDS: Wounds = { arrow: [3, 4, 5], harpoon: 5, most: 6 };
+export const WOUNDS: Wounds = { arrow: [2, 4, 5], harpoon: 5, most: 6 };
 /**
  * The fog over the enemy's markers (lot 2): an enemy shows within FOG_R metres of a fighter of
  * ours, or in his line of sight up to SIGHT_R. Seconds between two looks.

@@ -1,5 +1,5 @@
 // No weapon kills a fresh fighter in one hit in a tactics match (the user, 2026-12-24), and the bow
-// and the harpoon still do everywhere else.
+// fully drawn and the harpoon still do everywhere else.
 import { describe, expect, it } from 'vitest';
 import { match } from '../../../test/weapon';
 import { FULL_FORCES } from '../../../test/tactics';
@@ -20,8 +20,10 @@ const [BODY, HEAD] = [1.9, 2.6];
 type Hurt = Partial<Pick<PlayerState, 'hp' | 'armor'>>;
 
 /** Bob, `hurt`, 10 m east of Cy, met by Cy's ball `power` at height `y`, in a tactics room or not. */
-const hit = (power: number, hurt: Hurt = {}, y = BODY, tactics = true, fury = 0) => {
+const hit = (power: number, hurt: Hurt = {}, y = BODY, tactics = true, fury = 0, share = 1) => {
   const m = match();
+  const kit = m.room.kit.bind(m.room);
+  m.room.kit = p => ({ ...kit(p), damage: share });
   if (tactics) {
     m.room.wounds = WOUNDS;
   }
@@ -37,7 +39,7 @@ const hit = (power: number, hurt: Hurt = {}, y = BODY, tactics = true, fury = 0)
 
 const KINDS: [string, number, number, number][] = [
   // Its hp, and how much higher it leaves to strike the same place: an arrow falls on its way.
-  ['a tapped arrow', ARROW, 3, 0.3],
+  ['a tapped arrow', ARROW, 2, 0.3],
   ['a half-drawn arrow', ARROW + 1, 4, 0.1],
   ['a full arrow', ARROW + 2, 5, 0.05],
   ['a harpoon', HARPOON, 5, 0],
@@ -58,12 +60,25 @@ describe.each(KINDS)('%s in a tactics match', (_, power, hp, up) => {
   });
 
   it('takes 6 at most, on the head and with a double damage', () => {
-    expect(hit(power, { hp: 7 }, HEAD + up)).toMatchObject({ hp: 1, down: false });
+    expect(hit(power, { hp: 7 }, HEAD + up)).toMatchObject({
+      hp: 7 - Math.min(6, 2 * hp),
+      down: false,
+    });
     expect(hit(power, { hp: 7 }, HEAD + up, true, 600)).toMatchObject({ hp: 1, down: false });
   });
 
-  it('still kills through any armour in capture the flag', () => {
-    expect(hit(power, { armor: 8 }, BODY + up, false).down).toBe(true);
+  it('takes its points whatever the share of his class (Kit.damage)', () => {
+    expect(hit(power, {}, BODY + up, true, 0, 0.5)).toMatchObject({ hp: 8 - hp });
+  });
+
+  it('keeps its own number in capture the flag', () => {
+    const fresh = hit(power, { armor: 8 }, BODY + up, false);
+    if (power === ARROW || power === ARROW + 1) {
+      expect(fresh).toMatchObject({ hp: 8, armor: 8 - hp, down: false });
+      expect(hit(power, {}, BODY + up, false, 0, 0.5)).toMatchObject({ hp: 8 - hp });
+    } else {
+      expect(fresh.down).toBe(true);
+    }
   });
 });
 

@@ -11,7 +11,7 @@ const bowing = (p: PlayerState): boolean =>
   !(p.fists || p.wield || p.railed || p.rifled || p.sided || p.flaked || p.rocketed);
 
 /**
- * The gauge under the crosshair for the own player: how far his throw or his bow is charged, 0 to 1
+ * The gauge by the crosshair for the own player: how far his throw or his bow is charged, 0 to 1
  * (0 hides it), and the bow's draw (drawOf(): 0 a tap, 1 half, 2 full), unset for a throw. An
  * arrow's damage goes by its draw, so the player must see it (the user, 2026-12-24).
  */

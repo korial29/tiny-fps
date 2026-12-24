@@ -24,7 +24,7 @@ describe('the gun on the HUD', () => {
     expect(tag.hidden).toBe(true);
   });
 
-  it("shows the bow's draw on the gauge under the crosshair, green once full", () => {
+  it("shows the bow's draw on the gauge by the crosshair, green once full", () => {
     const gauge = screen.querySelector<HTMLElement>('i.fg')!;
     const seen = () => [gauge.hidden, gauge.className];
     hud.fling!(0.5, 1);

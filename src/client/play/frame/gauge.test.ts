@@ -30,6 +30,6 @@ describe("the gauge of the bow's draw", () => {
   });
 
   it('has its notch where the half draw starts', () => {
-    expect(HUD_CSS).toContain(`left:${(100 * HALF_DRAW).toFixed(1)}%`);
+    expect(HUD_CSS).toContain(`bottom:${(100 * HALF_DRAW).toFixed(1)}%`);
   });
 });

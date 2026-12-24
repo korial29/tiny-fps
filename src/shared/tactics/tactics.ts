@@ -13,8 +13,9 @@ import { served } from '../room/supply';
 import { supply } from './supply';
 import { EV } from '../types';
 import type { PlayerState } from '../types';
-import { COMMAND_EVERY, COVER_EVERY, FOG_EVERY, HELD_DOWN, MAX_SQUADS } from './data';
+import { COMMAND_EVERY, COVER_EVERY, FOG_EVERY, HELD_DOWN, MAX_SQUADS, WOUNDS } from './data';
 import type { Kinds } from './data';
+import { dressed } from './dress';
 import { SHOP } from './force';
 import type { Force, Shop } from './force';
 import { defended, pointsOf } from './points';
@@ -27,6 +28,7 @@ import { createRoll } from './roll';
 import { createScore } from './score';
 import { createSettle } from './settle';
 import type { TacticsSetup } from './setup';
+import { twin } from './twins';
 import { createWatch } from './watch';
 import { createAi } from './ai';
 import { SKILL, createHeroes, reins } from './heroes';
@@ -53,9 +55,11 @@ type Player = ReturnType<Room['players']>[number];
  * the first, on the same page, takes the other.
  */
 export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup = {}) => {
+  room.wounds = WOUNDS;
   /** Each side's shop, by team: the hero's side's and the foe's once setup() knows his team. */
   let shops: Shop[] = [SHOP, SHOP];
   const kinds = (): Kinds[] => shops.map(sh => sh.kinds);
+  const kindOf = (sq: Squad) => shops[sq.team].kinds[sq.type];
   /** The commander seats, by team (seats.ts): both the AI's until setup(). */
   let seats: Seat[] = [seatOf({ kind: 'ai' }), seatOf({ kind: 'ai' })];
   /** The player's seat: the setup's `mine` shop and `defend` are its; the default seat of the API. */
@@ -103,12 +107,18 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   });
   const { squads, benched, armOne } = muster;
   const frags = () => new Map(room.ctf.tally().map(t => [t.id, t.frags]));
+  /** The kind of fighter `id`'s squad. */
+  const kindOfId = (id: number) => {
+    const sq = squads().find(s => s.ids.includes(id));
+    return sq && kindOf(sq);
+  };
   const roll = createRoll({ squads, frags });
   const { look, sees, onRadar } = createWatch({
     room,
     points: () => points,
     byId: () => byId,
     over: id => garage.over(id),
+    kindOf: kindOfId,
   });
 
   /** Everyone up and placed afresh, the points neutral, the count at 0, every squad holding. */
@@ -165,13 +175,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     shops = [0, 1].map(t =>
       stocked(t === side ? (o.mine ?? SHOP) : (o.foe ?? SHOP), room.world.def),
     );
-    if (o.foeSkill !== undefined) {
-      for (const p of room.players()) {
-        if (p.bot && p.info.team !== side) {
-          p.bot = new Bot(p.info.id, o.foeSkill);
-        }
-      }
-    }
+    twin(room, team => (team === side ? undefined : o.foeSkill) ?? room.rules.botSkill, seed);
     plans.forEach((p, t) => {
       const { force, vehicles } = startWith(p, t);
       [forces[t], garages[t]] = [force, shops[t].vehicles ? vehicles : []];
@@ -238,12 +242,13 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
         takeOver(st);
       }
     }
-    // Each hero's class, should his page's profile send another one (or a takeover give him one).
+    // Each hero's class and trait, should his page's profile send another one (or a takeover give him one).
     for (const { hero } of seats) {
       const me = hero === undefined ? undefined : byId.get(hero);
-      const role = squads().find(s => s.ids.includes(hero!))?.role;
-      if (me && role !== undefined && me.info.role !== role) {
-        me.info = { ...me.info, role };
+      const sq = squads().find(s => s.ids.includes(hero!));
+      const trait = sq && kindOf(sq).trait;
+      if (me && sq && (me.info.role !== sq.role || me.info.trait !== trait)) {
+        me.info = dressed(me.info, sq.role, trait);
         room.roster();
       }
     }
@@ -370,6 +375,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   });
   const { high } = orderly;
   const score = createScore({
+    kindOf: kindOfId,
     room,
     points: () => points,
     bank,
@@ -519,7 +525,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     /** Each side's budget and kinds, by team. */
     shops: () => shops,
     /** The kind of squad `sq` (data.ts SquadKind). */
-    kindOf: (sq: Squad) => shops[sq.team].kinds[sq.type],
+    kindOf,
     /** The times seat `seat`'s hero went down this match. */
     heroDowns: (seat = side) => seats[seat]?.downs ?? 0,
     /** Where seat `seat`'s hero stands (heroes.ts). */

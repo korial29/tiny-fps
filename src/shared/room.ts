@@ -56,6 +56,7 @@ import { waving } from './room/waves';
 import { receiving } from './room/receive';
 import { broadcasting } from './room/broadcast';
 import type { TacticsHook, TeamView } from './room/view';
+import type { Wounds } from './room/wounds';
 export { chosen } from './room/shared';
 
 /**
@@ -143,6 +144,9 @@ export class Room {
    * hull whatever hits it, and a ship loads no missile. False in every other mode.
    */
   slots = false;
+
+  /** What an arrow and a harpoon take, and the most one hit takes (room/wounds.ts): the tactics' alone, unset in every other mode. */
+  wounds?: Wounds;
 
   /**
    * Who a mode plays in place of his bot, by id (the tactics' drivers, pilots and gunners): his input

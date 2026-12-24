@@ -15,6 +15,7 @@ import { officerKit } from '../assassination';
 import { vipKit } from '../vip';
 import { bossBlow } from './boss';
 import type { Player } from './shared';
+import { mostOf } from './wounds';
 import type { Room } from '../room';
 
 /** The way a charger goes: his speed on the floor plane, or the way he faces when he has none. */
@@ -221,6 +222,9 @@ export const harming = {
     const quiet = !!by && !!this.kit(by).crawler;
     // A double damage running doubles whatever its holder deals to another.
     hp = quiet ? hp : this.bite(by, hp) * (by && by !== foe && by.state.fury ? 2 : 1);
+    if (this.wounds) {
+      hp = Math.min(hp, mostOf(this.wounds, foe, by, how));
+    }
     const armor = foe.state.armor ?? 0;
     foe.state.armor = Math.max(0, armor - hp);
     // The victim alone is told where the hit came from, for the damage arcs of his HUD. A fall, a

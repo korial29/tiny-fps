@@ -23,7 +23,7 @@ import { DT, len } from './maths';
 import { heightOf, enter } from './state';
 import { canStand } from './collision';
 import { landingSoon } from './probe';
-import { cap, unwalled, steer, leap } from './control';
+import { cap, unwalled, steer, leap, takeOff } from './control';
 import type { Ctl } from './control';
 
 /** On the floor: jump, crouch, slide, stand up, and the speed. */
@@ -36,7 +36,7 @@ export const onGround = (p: PlayerState, w: World, c: Ctl, burst: boolean): void
   if (p.buffer > 0 && (p.mode === MODE.GROUND || canStand(p, w))) {
     p.ev |= p.mode === MODE.SLIDE ? EV.SLIDE_END : 0;
     enter(p, MODE.AIR);
-    leap(p, c.kit.jump);
+    takeOff(p, c.kit);
     return;
   }
   const speed = len(p.vx, p.vz);
@@ -87,7 +87,7 @@ export const onGround = (p: PlayerState, w: World, c: Ctl, burst: boolean): void
 export const air = (p: PlayerState, w: World, c: Ctl, burst: boolean): void => {
   if (p.buffer > 0) {
     if (p.coyote > 0) {
-      leap(p, c.kit.jump);
+      takeOff(p, c.kit);
     } else if (p.jumps > 0 && !landingSoon(p, w)) {
       p.jumps--;
       leap(p, c.kit.double);
@@ -112,7 +112,7 @@ const land = (p: PlayerState, w: World, c: Ctl, low: boolean): void => {
   const roll = p.mode === MODE.ROLL;
   if (roll && p.t >= ROLL_LOCK && p.buffer > 0 && canStand(p, w)) {
     enter(p, MODE.AIR);
-    leap(p, c.kit.jump);
+    takeOff(p, c.kit);
     return;
   }
   if (!roll) {

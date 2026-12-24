@@ -2,10 +2,10 @@
 // (2026-12-20), Tranquility's territories alone, since lot 5 Landfall's but its capital's,
 // never twice in a row, saved, and its armies, budgets and stars.
 import { describe, expect, it } from 'vitest';
-import { ROLE } from '../../../shared/kit';
+import { ROLE, kitOf } from '../../../shared/kit';
 import { openOf } from '../../../shared/gen/open';
 import { UNLOCKS } from '../../../shared/rank/data';
-import { DROP_RANK, SQUAD_TYPES } from '../../../shared/tactics/data';
+import { DROP_RANK, FOG_R, SIGHT_R, SQUAD_TYPES } from '../../../shared/tactics/data';
 import { CAPITAL, FACTIONS, NEUTRAL, POOLS, TERRITORIES } from '../data';
 import { modeFrom, offensiveOn } from '../enemy';
 import { attack, begin, record } from '../state';
@@ -128,6 +128,31 @@ describe('conquest offensive', () => {
     expect(armyOf(ROLE.HUNTER, 1)[0].weapons).toContain('harpoon');
     // The heavy guns once unlocked: the marine's flak and rocket at rank 7.
     expect(armyOf(ROLE.MARINE, 7)[2].weapons).toEqual(['flak', 'rocket', 'rifle']);
+  });
+
+  it('gives each kind its role, and says so on its card (the user, 2026-12-24)', () => {
+    for (const role of FACTIONS) {
+      const [assault, scouts, heavy] = armyOf(role, 7);
+      expect(assault).toMatchObject({ capture: 1.5 });
+      expect([assault.trait, assault.eyes]).toEqual([undefined, undefined]);
+      expect(scouts.trait).toEqual({ pace: 1.2, health: 0.875 });
+      expect(scouts.eyes!.near).toBeGreaterThan(FOG_R);
+      expect(scouts.eyes!.far).toBeGreaterThan(SIGHT_R);
+      expect(kitOf(role, {}, undefined, undefined, scouts.trait).hp).toBe(7);
+      expect(heavy.trait).toEqual({ pace: 0.85, armor: 2 });
+      expect([scouts.capture, heavy.capture, heavy.eyes]).toEqual([
+        undefined,
+        undefined,
+        undefined,
+      ]);
+    }
+    expect(armyOf(ROLE.MARINE, 7).map(k => k.about)).toEqual([
+      'Four marines, quick to take a point: rifle, pistol, katana.',
+      'Three marines, fast and far-sighted, but frail: pistol, katana, rail.',
+      'Four marines, slow and well armoured: flak, rocket, rifle.',
+    ]);
+    // The default kinds, the demo's and the multiplayer's, are their classes as they are.
+    expect(SQUAD_TYPES.some(k => k.trait || k.capture || k.eyes)).toBe(false);
   });
 
   it("drops the troops at the tactics page's DROP_RANK at least", () => {

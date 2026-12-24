@@ -10,10 +10,10 @@ import { encodeInput } from '../../shared/protocol/input';
 import { Room } from '../../shared/room';
 import { createMatch } from '../../shared/tactics/match';
 import { KEY } from '../../shared/types';
-import type { Every, PlayerState } from '../../shared/types';
+import type { Every, PlayerState, Trait } from '../../shared/types';
 import { build } from '../../shared/world';
 import type { World } from '../../shared/world';
-import { join } from '../../../test/bot';
+import { join, roster } from '../../../test/bot';
 import type { Peer } from '../../../test/bot';
 import { createPredictor } from './predict';
 import { STEP } from '../../../test/predict';
@@ -50,12 +50,10 @@ const SETTLE = 2 * LAG + 4;
 const race = (room: Room, c: Peer, world: World, each?: (k: number) => void) => {
   const p = room.players().find(q => q.conn === c)!;
   const pred = createPredictor(world, { fog: true });
-  pred.you(
-    p.info.id,
-    p.info.team,
-    undefined,
-    new Map(room.players().map(q => [q.info.id, q.info.team])),
-  );
+  // His class and his trait as the roster gives them to his page.
+  const own = roster(c).players.find(q => q.id === p.info.id)!;
+  const teams = new Map(room.players().map(q => [q.info.id, q.info.team]));
+  pred.you(own.id, own.team, own.role, teams, undefined, undefined, false, own.trait);
   const host = new Map<number, unknown[]>();
   const predicted = new Map<number, { k: number; at: unknown[] }>();
   const wire: { at: number; data: string | ArrayBuffer }[] = [];
@@ -185,15 +183,27 @@ describe('the hero followed while his bot plays him, predicted while possessed',
     expect(r.compared).toBeGreaterThan(N - TABS[1] - 3 * SETTLE - (TABS[3] - TABS[2]));
   });
 
-  it('agrees exactly on a tactics map, his squad’s bot driving him between', () => {
+  it.each<[string, Trait | undefined]>([
+    ['his class’s own body', undefined],
+    ['a Scout, faster and frailer', { pace: 1.2, health: 0.75 }],
+    ['a Heavy, slower and armoured', { pace: 0.85, armor: 3 }],
+  ])('agrees exactly on a tactics map, his squad’s bot driving him between: %s', (_, trait) => {
+    const player = {
+      force: [0],
+      kinds: [
+        { name: 'Squad', role: 0, size: 3, cost: 60, about: '', ...(trait ? { trait } : {}) },
+      ],
+    };
     const every: Every = () => () => {};
-    const m = createMatch({ ...FULL, map: 'highline', seed: 3, side: 0 }, every);
+    const m = createMatch({ enemy: FULL.enemy, player, map: 'highline', seed: 3, side: 0 }, every);
     const c = join(m.room, 'hero');
     m.seat();
     m.start();
     m.tactics.setup(m.human()!.info.id);
     m.room.receive(c, JSON.stringify({ t: 'ready' }));
     expect(m.room.held).toBe(false);
+    const { hp, armor = 0 } = m.human()!.state;
+    expect([hp, armor]).toEqual([trait?.health ? 6 : 8, 2 + (trait?.armor ?? 0)]);
     // Nobody else up: no shot, no crowd to bump him.
     for (const p of m.room.players()) {
       if (p !== m.human()) {

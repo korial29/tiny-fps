@@ -267,7 +267,7 @@ Every bot uses all the weapons it has found: hand to hand close by, what it thro
 | Class             | Close by                     | Farther                                                                                                                                             |
 | ----------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Marine, astronaut | katana (2.5 m), flak shotgun | flak to 20 m, rail gun to 30 m (its discharge when two are round it), pistol with bursts to 35 m, laser rifle from 15 m with a grenade now and then |
-| Ninja             | katana, kusarigama (5 m)     | hook to 11 m, shuriken to 20 m, bombs from 10 to 25 m (a smoke bomb when low), bow from 15 m                                                        |
+| Ninja             | katana, kusarigama (5 m)     | hook to 11 m, shuriken to 20 m, bombs from 10 to 25 m (a smoke bomb when low), bow from 15 m, drawn fully but on a foe a half draw puts down        |
 | Hunter            | blades (5 m)                 | pistol to 18 m, disc from 7 m, shoulder cannon from 12 m, harpoon from 18 m                                                                         |
 
 - **Racks.** The ninja fetches his four weapons, the Hunter his pistol too, and both fill an empty one again, only where the rack is on the way (`onWay()`). The Hunter's harpoon, cannon and disc keep the plain detour when he has not found them.

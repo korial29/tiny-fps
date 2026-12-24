@@ -24,6 +24,19 @@ describe('the gun on the HUD', () => {
     expect(tag.hidden).toBe(true);
   });
 
+  it("shows the bow's draw on the gauge by the crosshair, green once full", () => {
+    const gauge = screen.querySelector<HTMLElement>('i.fg')!;
+    const seen = () => [gauge.hidden, gauge.className];
+    hud.fling!(0.5, 1);
+    expect(seen()).toEqual([false, 'fg bow']);
+    hud.fling!(1, 2);
+    expect(seen()).toEqual([false, 'fg bow full']);
+    hud.fling!(0);
+    expect(seen()).toEqual([true, 'fg']);
+    hud.fling!(1);
+    expect(seen()).toEqual([false, 'fg']);
+  });
+
   it('shows a kill marker longer than a hit, which a plain hit does not cut short', () => {
     const marker = screen.querySelector<HTMLElement>('s')!;
     hud.hit(true);

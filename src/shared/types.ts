@@ -8,6 +8,15 @@ export const TEAM = { RED: 0, BLUE: 1 } as const;
 /** Where a team's flag is: at its base, on a carrier's back, or on the ground where it was dropped. */
 export const FLAG = { HOME: 0, CARRIED: 1, DROPPED: 2 } as const;
 
+export interface Trait {
+  /** His running and sprinting speeds, a multiple of his class's; under 1 his jumps keep their reach (takeOff()). */
+  pace?: number;
+  /** His health at most, a share of his class's. */
+  health?: number;
+  /** Armour points past his rank's at a spawn, SUPER_ARMOR at most in all. */
+  armor?: number;
+}
+
 export interface PlayerInfo {
   id: number;
   name: string;
@@ -38,6 +47,11 @@ export interface PlayerInfo {
    * escort (owed()); every client reads them from the roster (the user, 2026-12-18).
    */
   perks?: Perk[];
+  /**
+   * What sets his body apart from his class's (the user, 2026-12-24): his squad's in a conquest
+   * army. In the roster, so that his page's kit is the host's (kitOf()). Absent everywhere else.
+   */
+  trait?: Trait;
   /** Played by the host (bot.ts). Absent for a human. */
   bot?: boolean;
   /** The capital's champion (Rules.champion): drawn in gold with his health over his head. */

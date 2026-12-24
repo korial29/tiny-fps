@@ -24,6 +24,7 @@ import { ARROWS, BOMBS, BOMB_HAND, HOOK_COOL, SHURIKEN_FAN } from './ninja/const
 import { hpBonus } from './rank/ladder';
 import { PERK_ARMOR, PERK_EARLY, PERK_HP } from './perks/data';
 import { hasPerk } from './perks';
+import type { Trait } from './types';
 import type { WorldDef } from './world';
 
 export const ROLE = { MARINE: 0, NINJA: 1, ASTRONAUT: 2, XENO: 3, HUNTER: 4 } as const;
@@ -85,6 +86,10 @@ export interface Kit {
   rank?: number;
   /** Armour points his region bonus adds to his rank's at each spawn (grant(); perks/data.ts). Absent reads 0. */
   armor?: number;
+  /** Armour points of his trait past his rank's, over ARMOR_MAX too (grant(); Trait.armor). Absent reads 0. */
+  plate?: number;
+  /** His trait's multiple of the class's speeds, already in `run` and `sprint` (Trait.pace). Absent reads 1. */
+  pace?: number;
   /** Ticks his count down (DOWN_TICKS) ends sooner, from his region bonus (gun.ts step(); perks/data.ts). Absent reads 0. */
   early?: number;
   /** Whether the racks give him their weapons and he wears the armour pickups. */
@@ -274,19 +279,8 @@ export const buildOf = (
 /** The ranked kits, built once each: by ROLE, then by rank and region bonuses. */
 const RANKED: Map<string, Kit>[] = KITS.map(() => new Map());
 
-/**
- * The kit of the class a player plays on the map; in a ranked room (conquest), at his `rank`, its
- * health and the weapons each spawn gives (rank/), with his region bonuses (`perks`, perks/data.ts:
- * landfall's health, highline's armour, seraphfall's sooner respawn). Without a rank, the class's
- * own (KITS), bonuses ignored.
- */
-export const kitOf = (
-  role: number | undefined,
-  def: Pick<WorldDef, 'helmets'>,
-  rank?: number,
-  perks?: readonly string[],
-): Kit => {
-  const r = roleOf(role, def);
+/** The kit of class `r` at `rank` with the region bonuses `perks`; the class's own without a rank. */
+const rankedKit = (r: number, rank?: number, perks?: readonly string[]): Kit => {
   if (rank === undefined) {
     return KITS[r];
   }
@@ -303,4 +297,46 @@ export const kitOf = (
     RANKED[r].set(key, kit);
   }
   return kit;
+};
+
+/** The kits of the traits (the user, 2026-12-24), built once for each kit and trait object: the host asks every tick. */
+const SHAPED = new WeakMap<Trait, Map<Kit, Kit>>();
+
+/** `kit` with a trait's speeds, health and armour. */
+const shaped = (kit: Kit, trait: Trait): Kit => {
+  let made = SHAPED.get(trait);
+  if (!made) {
+    SHAPED.set(trait, (made = new Map()));
+  }
+  let out = made.get(kit);
+  if (!out) {
+    const { pace = 1, health = 1, armor = 0 } = trait;
+    out = {
+      ...kit,
+      run: kit.run * pace,
+      sprint: kit.sprint * pace,
+      hp: Math.round(kit.hp * health),
+      pace,
+      plate: armor,
+    };
+    made.set(kit, out);
+  }
+  return out;
+};
+
+/**
+ * The kit of the class a player plays on the map; in a ranked room (conquest), at his `rank`, its
+ * health and the weapons each spawn gives (rank/), with his region bonuses (`perks`, perks/data.ts:
+ * landfall's health, highline's armour, seraphfall's sooner respawn). Without a rank, the class's
+ * own (KITS), bonuses ignored. With a `trait` (PlayerInfo.trait), that kit shaped by it.
+ */
+export const kitOf = (
+  role: number | undefined,
+  def: Pick<WorldDef, 'helmets'>,
+  rank?: number,
+  perks?: readonly string[],
+  trait?: Trait,
+): Kit => {
+  const kit = rankedKit(roleOf(role, def), rank, perks);
+  return trait ? shaped(kit, trait) : kit;
 };

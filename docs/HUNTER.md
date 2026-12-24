@@ -214,8 +214,9 @@ rockets, `KEY.RAIL` with `KEY.RIFLE` its choice. Its numbers are in `src/shared/
   `FLARE_LIGHT`, `src/client/beams/`). Each strike is heard there (`Tracer.landed()`):
   `SOUND.HUNTER_SHOCK`, an electric crack, a thunderclap diving under it, arcing and a rumble. The
   shot itself, `SOUND.HUNTER_LASER`, is a charge that whips into a heavy discharge.
-- **Shredding kills (the user, 2026-11-29).** A harpoon bolt is a one-shot: `HARPOON_HP` (99) puts
-  anyone down through any armour. A Hunter's harpoon, pistol or cannon that puts a foe down takes
+- **Shredding kills (the user, 2026-11-29).** A harpoon bolt is a one-shot: `HARPOON_HP` puts
+  anyone down through any armour, but in a tactics match, where it takes 5
+  ([marksman weapons](WEAPON.md#marksman-weapons-the-slow-pistol-the-one-shot-bow-and-harpoon-the-user-2026-12-10)). A Hunter's harpoon, pistol or cannon that puts a foe down takes
   his head and all four limbs (`shred()` in `src/shared/survival/limbs.ts`, `PlayerState.shred`,
   bit 7 of the fall's byte on the wire): the harpoon throws them as pieces in sparks (`lost` HEAD),
   the pistol and the cannon burst them in blood, acid on a xenomorph (`lost` BURST). A shot a

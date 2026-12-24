@@ -1,6 +1,8 @@
 // The tactics simulation's numbers (moved from demo/rts/data.ts, which keeps the view's: camera,
 // markers, clicks, cut-away). No DOM.
 import { PAD_AT, PLANT_AT, RELAY_AT } from './buildings/data';
+import type { Wounds } from '../room/wounds';
+import type { Trait } from '../types';
 
 // ---- The tactics layer (lot 1, 2026-12-19, decided by the main session after Ground Control):
 // squads, orders, control points, an enemy commander; no base building, no respawn.
@@ -43,6 +45,17 @@ export interface SquadKind {
   about: string;
   rank?: number;
   weapons?: readonly string[];
+  /** What sets its fighters' bodies apart from their class's (the user, 2026-12-24). */
+  trait?: Trait;
+  /** Times CAPTURE's speed at which one of its fighters takes a point (points.ts capture()); 1 when unset. */
+  capture?: number;
+  /** How far its fighters lift the fog: FOG_R and SIGHT_R when unset. */
+  eyes?: Eyes;
+}
+/** How far a fighter lifts the fog: `near` whatever stands between, `far` in his line of sight, metres. */
+export interface Eyes {
+  near: number;
+  far: number;
 }
 /** The kinds a side picks from, by index (a Force's entries). */
 export type Kinds = readonly SquadKind[];
@@ -101,6 +114,15 @@ export const TRAIN_TIME = DROP_DELAY - FLIGHT_TIME;
  * for at.
  */
 export const [ZONE_R, ZONE_LEVEL, ZONE_ROOF, ZONE_FAR, ZONE_STEP] = [6, 0.05, 2.5, 60, 1];
+/**
+ * No weapon kills a fresh fighter in one hit (the user, 2026-12-24: the ninjas' bows and the Hunters'
+ * harpoon, which put anyone down through any armour in the other modes, decided the matches). An
+ * arrow takes 2, 4 or 5 by its draw and a harpoon 5, the armour first; one hit from an enemy takes 6
+ * at most, the head's and a double damage counted: the frailest, a conquest's Scouts, have 7 health.
+ * Each pellet, shuriken or rocket of a volley is a hit. Falls, being run over, a crew's vehicle blown
+ * up and a finishing move kill as before (room/wounds.ts).
+ */
+export const WOUNDS: Wounds = { arrow: [2, 4, 5], harpoon: 5, most: 6 };
 /**
  * The fog over the enemy's markers (lot 2): an enemy shows within FOG_R metres of a fighter of
  * ours, or in his line of sight up to SIGHT_R. Seconds between two looks.

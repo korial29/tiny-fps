@@ -22,6 +22,7 @@ import { anchor } from '../ninja/grapple';
 import { reaping } from '../ninja/hook';
 import {
   ARROW_FALL,
+  ARROW_HP,
   ARROW_SPEED,
   FLIGHT,
   HOOK_AWAY,
@@ -45,13 +46,17 @@ const KNIFE = 2.5;
 const OUT = 2;
 /** Ticks it keeps a weapon before it may take another for the same distance: at least, and the spread. */
 export const KEEP = 120;
-/** Metres past which the bow is fully drawn, and at most for the hook (HOOK_RANGE less a step back). */
-const FULL_DRAW = 22;
+/**
+ * Metres past which the bow is fully drawn (15 since only a full draw kills, 2026-12-24; 22 before),
+ * and at most for the hook (HOOK_RANGE less a step back).
+ */
+const FULL_DRAW = 15;
 const HOOKS = 11;
 
 /** What a weapon's trigger knows: the bot, its enemy's distance, where the look is, if it is on him. */
 export interface Aimed {
   p: PlayerState;
+  foe: PlayerState;
   d: number;
   yaw: number;
   pitch: number;
@@ -73,8 +78,8 @@ export interface Arm {
   far: number;
   /** Its flight's speed, m/s, for the lead; 0 for what strikes at once. */
   speed: number;
-  /** Its speed at `d` metres, when it depends on it (the bow's draw). */
-  paceAt?: (d: number) => number;
+  /** Its speed at `foe`, `d` metres off, when it depends on it (the bow's draw). */
+  paceAt?: (d: number, foe: PlayerState) => number;
   /** How hard what it shoots falls, a share of the map's gravity: the look goes up by it all along. */
   falls?: number;
   /** Whether it has been found and has something to fire at `d` metres. */
@@ -111,17 +116,24 @@ const walled = (a: Aimed): boolean => {
   return p.tow === TOW_OUT;
 };
 
+/**
+ * Whether the bow is let go at half draw on `foe`: close by, no time for more, or when he is wounded
+ * enough for that arrow to put him down. A full draw's else, the only one that kills him fresh.
+ */
+const early = (d: number, foe: PlayerState): boolean =>
+  d <= FULL_DRAW || foe.hp + (foe.armor ?? 0) <= ARROW_HP[1];
+
 const BOW: Arm = {
   keys: 0,
   near: 15,
   far: 35,
   speed: ARROW_SPEED[1],
-  paceAt: d => ARROW_SPEED[d > FULL_DRAW ? 2 : 1],
+  paceAt: (d, foe) => ARROW_SPEED[early(d, foe) ? 1 : 2],
   falls: ARROW_FALL,
   has: p => p.ammo > 0,
   // Drawn while it aims, let go once it is on him.
-  pull: ({ p, d, ready }) =>
-    ready && (p.charge ?? 0) >= (d > FULL_DRAW ? CHARGE_TICKS : CHARGE_TAP) ? 0 : FIRE,
+  pull: ({ p, foe, d, ready }) =>
+    ready && (p.charge ?? 0) >= (early(d, foe) ? CHARGE_TAP : CHARGE_TICKS) ? 0 : FIRE,
 };
 
 const NINJA: readonly Arm[] = [

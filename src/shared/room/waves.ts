@@ -195,6 +195,7 @@ export const waving = {
       this.world.def,
       this.rules.ranked ? (p.info.rank ?? 1) : undefined,
       p.info.perks,
+      p.info.trait,
     );
     if (!p.bot || p.info.team !== XENOS || !isSurvival(this.rules)) {
       return kit;

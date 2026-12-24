@@ -1,6 +1,12 @@
 // The conquest's offensive (the user, 2026-12-20): a mission played on the tactics layer
 // (demo/rts/), the player's squads against a rival's. Its tuned numbers; army.ts reads them.
 import { ROLE } from '../../../shared/kit';
+import type { SquadKind } from '../../../shared/tactics/data';
+
+/** A kind of squad of an army, as the tactics take it. */
+export interface ArmyKind extends SquadKind {
+  rank: number;
+}
 
 /**
  * The regions whose territories may draw the offensive (data.ts POOLS): Highline, the map the
@@ -44,12 +50,32 @@ export const ENEMY_RANKS: readonly number[] = [5, 6, 7];
 /**
  * The three kinds of squad of an army, the faction's class alone (the user, 2026-12-20): sizes and
  * costs as the tactics page's (src/shared/tactics/data.ts SQUAD_TYPES, army.test.ts holds them equal).
+ *
+ * Each has a role of its own (the user, 2026-12-24): "Scouts fast, fragile, see further; Assault
+ * normal, captures faster; Heavy slow, well armoured, big fire power" (its LOADOUTS); `about` says
+ * what they do. The Scouts have 7 health of 8 and lift the fog at 55 m and in sight at 160 m, where
+ * the others do at 35 and 120 (tactics/data.ts FOG_R, SIGHT_R). Tuned the same day on 54 AI matches:
+ * at 6 health and 3 armour points more, kills a death were Assault 0.87, Scouts 0.63, Heavy 1.36
+ * (0.98, 0.83, 1.07 without the roles), so the Scouts went to 7 health and the Heavy to 2 points more.
  */
-export const KINDS = [
-  { name: 'Assault', size: 4, cost: 80, about: 'the line' },
-  { name: 'Scouts', size: 3, cost: 60, about: 'light and fast' },
-  { name: 'Heavy', size: 4, cost: 110, about: 'the heavy guns' },
-] as const;
+export const KINDS: readonly Omit<ArmyKind, 'role' | 'rank' | 'weapons'>[] = [
+  { name: 'Assault', size: 4, cost: 80, about: 'quick to take a point', capture: 1.5 },
+  {
+    name: 'Scouts',
+    size: 3,
+    cost: 60,
+    about: 'fast and far-sighted, but frail',
+    trait: { pace: 1.2, health: 0.875 },
+    eyes: { near: 55, far: 160 },
+  },
+  {
+    name: 'Heavy',
+    size: 4,
+    cost: 110,
+    about: 'slow and well armoured',
+    trait: { pace: 0.85, armor: 2 },
+  },
+];
 
 /**
  * Each class's weapons by kind, as rank/data.ts UNLOCKS names them, in the order of preference: a

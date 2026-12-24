@@ -372,10 +372,10 @@ export const createPredictor = (world: World, { fog = false } = {}): Predictor =
   };
 
   return {
-    you: (n, t = 0, role, all = new Map(), rank, perks, officer = false) => {
+    you: (n, t = 0, role, all = new Map(), rank, perks, officer = false, trait) => {
       // In a ranked room the kit at his rank and bonuses, as the host's: his health, the weapons and
       // armour of a respawn, and its time. The officer's has more health (assassination/).
-      const own = kitOf(role, world.def, ranked(rank), perks);
+      const own = kitOf(role, world.def, ranked(rank), perks, trait);
       [id, team, kit, teams] = [n, t, officer ? officerKit(own) : own, all];
     },
 

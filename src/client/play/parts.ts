@@ -108,6 +108,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
     back,
     beast,
     hunter,
+    ninja,
     foley,
     speaker,
     body,

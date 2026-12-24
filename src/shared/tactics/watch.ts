@@ -2,6 +2,7 @@
 // every FOG_EVERY seconds. No DOM.
 import type { Vec3 } from '../nav';
 import type { Room } from '../room';
+import type { SquadKind } from './data';
 import { onRadar, seenBy } from './fog';
 import type { Point } from './points';
 import { flanksOf } from './reinforce';
@@ -14,6 +15,8 @@ export const createWatch = (o: {
   byId: () => ReadonlyMap<number, Player>;
   /** Whether body `id` flies, and how far round it he lifts the fog (vehicles/garage.ts). */
   over: (id: number) => { over?: number };
+  /** The kind of fighter `id`'s squad, whose sight he has (SquadKind.eyes); none in no squad. */
+  kindOf: (id: number) => SquadKind | undefined;
 }) => {
   const { room } = o;
   /** The enemies each side sees through the fog (fog.ts), looked at every FOG_EVERY seconds. */
@@ -23,11 +26,15 @@ export const createWatch = (o: {
 
   return {
     look() {
-      const fighters = room.players().map(p => ({
-        team: p.info.team,
-        ...p.state,
-        ...o.over(p.info.id),
-      }));
+      const fighters = room.players().map(p => {
+        const eyes = o.kindOf(p.info.id)?.eyes;
+        return {
+          team: p.info.team,
+          ...p.state,
+          ...o.over(p.info.id),
+          ...(eyes ? { eyes } : {}),
+        };
+      });
       fog = [0, 1].map(t => seenBy(room.world, t, fighters, radarsOf(t)));
     },
     /** Whether `team` sees fighter `id`: its own, or an enemy out of the fog (fog.ts). */

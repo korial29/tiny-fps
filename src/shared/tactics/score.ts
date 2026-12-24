@@ -3,8 +3,9 @@
 import { TICK_HZ } from '../constants/core';
 import type { Room } from '../room';
 import { WIN_HOLD } from './data';
+import type { SquadKind } from './data';
 import { capture, majority, winnerOf, wipedOf } from './points';
-import type { Point } from './points';
+import type { Point, Runner } from './points';
 import { incomeOf } from './reinforce';
 import { isCrew } from './vehicles/fleet';
 
@@ -14,8 +15,11 @@ export const createScore = (o: {
   bank: number[];
   /** Whether `team`, nobody of its up, stays in the match (points.ts wipedOf()). */
   stays: (team: number) => boolean;
+  /** The kind of fighter `id`'s squad, whose capture rate he has (SquadKind.capture); none in no squad. */
+  kindOf: (id: number) => SquadKind | undefined;
 }) => {
   const { room, bank } = o;
+  const rate = (q: Runner) => o.kindOf(q.id!)?.capture ?? 1;
   const held = [0, 0];
   let winner = -1;
   /** Whether the match ends on a side wiped out (points.ts wipedOf()). */
@@ -40,7 +44,7 @@ export const createScore = (o: {
     earn() {
       const points = o.points();
       const runners = foot().map(p => ({ team: p.info.team, ...p.state }));
-      capture(points, runners, 1 / TICK_HZ);
+      capture(points, runners, 1 / TICK_HZ, rate);
       const m = majority(points);
       if (m >= 0) {
         held[m] = Math.min(WIN_HOLD, held[m] + 1 / TICK_HZ);

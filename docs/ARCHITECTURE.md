@@ -1424,6 +1424,18 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   `commander.ts` `buying()`), from the first tick, one loading a kind: of the kinds it
   has fewest of, the dearest it can pay for, so one of each first. The Scouts it starts
   with wait at the base until a second squad is up.
+- **Specialities** (the user, 2026-12-24), in the conquest's armies alone: the default
+  kinds set none. `SquadKind.trait` (speed, health, armour), `capture` and `eyes`, tuned
+  in `src/client/conquest/offensive/data.ts` `KINDS`: Scouts fast, frail and far-sighted,
+  Assault quick to take a point, Heavy slow and armoured. The trait goes in the roster
+  (`PlayerInfo.trait`), so host and predictor both derive the same kit from it
+  (`kitOf()`, built once for each trait object); it follows the body in a takeover. A
+  slowed body jumps at its class's own speed (`physics/control.ts` `takeOff()`): its
+  jumps keep their reach. A side alone in a point takes it at the fastest rate of its
+  fighters there, never their sum.
+- **Wounds** (the user, 2026-12-24). No weapon kills a fresh fighter in one hit:
+  `createTactics()` sets `Room.wounds` (`WOUNDS`, `tactics/data.ts`), which `room/shots.ts`
+  and `Room.harm()` read (`room/wounds.ts`). Unset in every other mode.
 - **Racks and pick-ups in tactics** (the user, 2026-12-24). They serve a hero played by
   hand alone (`Player.driven`, `room/supply.ts` `served()`), with the times of the
   other modes. The troops, an AI's side and a hero his squad's bot plays take nothing

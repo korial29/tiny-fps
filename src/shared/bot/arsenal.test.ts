@@ -7,6 +7,7 @@ import { step, STRIKE } from '../gun';
 import { KITS, ROLE } from '../kit';
 import { HIGHLINE } from '../map';
 import { spawn } from '../physics';
+import { ARROW, ARROW_FULL } from '../ninja/constants';
 import { FLAG, KEY, TEX } from '../types';
 import type { FlagState, PlayerState } from '../types';
 import { build } from '../world';
@@ -90,6 +91,35 @@ describe('Bot: the arsenals', () => {
     [ROLE.HUNTER, 30, ['gun', 'rail']],
   ])('class %i at %i m fights with %j', (role, d, want) => {
     expect(struck(role, d)).toEqual(want);
+  });
+
+  // Only a full draw kills a fresh foe (the user, 2026-12-24): early close by or on a wounded one alone.
+  it.each([
+    [30, {}, ARROW_FULL],
+    [18, {}, ARROW_FULL],
+    [18, { hp: 4 }, ARROW + 1],
+    [18, { hp: 4, armor: 2 }, ARROW_FULL],
+    [12, {}, ARROW + 1],
+  ])('draws the bow fully at %i m on a foe %j, or lets go early (%i)', (d, hurt, want) => {
+    const kit = KITS[ROLE.NINJA];
+    const state = { ...spawn(0, world, 0, 0), blade: true, ammo: kit.ammo, mag: kit.mag };
+    const me: Seen = { id: 0, team: 0, state };
+    const foe: Seen = {
+      id: 9,
+      team: 1,
+      state: { ...spawn(1, world, 0, 1), armor: 0, x: 0, z: 10 - d, ...hurt },
+    };
+    const bot = new Bot(0, 7);
+    const powers: number[] = [];
+    for (let seq = 0; seq < 1200; seq++) {
+      const i = bot.think({ me, others: [foe], flags: [home, home], world, kit });
+      const keys = i.keys & (KEY.FIRE | KEY.SPECIAL | KEY.BLADE);
+      if (step(state, { ...i, keys, seq }, world, 0, true, [], kit) === STRIKE.SHOT) {
+        powers.push(state.power!);
+      }
+    }
+    expect(powers.length).toBeGreaterThan(4);
+    expect(new Set(powers)).toEqual(new Set([want]));
   });
 
   it('discharges the rail gun when they are round him', () => {

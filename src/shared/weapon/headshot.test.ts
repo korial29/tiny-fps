@@ -65,11 +65,16 @@ describe('a headshot', () => {
     expect(head.texts).toContain(HEAD_TEXT);
   });
 
-  it('puts him down with a tapped arrow either way (Infinity), and tells the shooter of the head', () => {
-    expect(ARROW_HP[0]).toBe(Infinity);
+  // An arrow by its draw (the user, 2026-12-24): only a full draw's kills on the body.
+  it.each([
+    ['a tapped', 0, 55, 0.3, 2, 4],
+    ['a half-drawn', 1, 90, 0.1, 4, HP_MAX],
+    ['a fully drawn', 2, 130, 0.05, HP_MAX, HP_MAX],
+  ])('doubles %s arrow, and tells the shooter of the head', (_, draw, v, up, onBody, onHead) => {
+    expect(ARROW_HP).toEqual([2, 4, Infinity]);
     // The arrow falls along its way (loft()): it flies a tick at a time, and leaves a little higher.
-    const [body, head] = [hit(ARROW, BODY + 0.3, { v: 55 }), hit(ARROW, HEAD + 0.3, { v: 55 })];
-    expect([body.lost, head.lost]).toEqual([HP_MAX, HP_MAX]);
+    const [body, head] = [BODY, HEAD].map(y => hit(ARROW + draw, y + up, { v }));
+    expect([body.lost, head.lost]).toEqual([onBody, onHead]);
     expect([body.texts.includes(HEAD_TEXT), head.texts.includes(HEAD_TEXT)]).toEqual([false, true]);
   });
 

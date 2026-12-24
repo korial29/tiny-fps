@@ -348,7 +348,7 @@ export class BotCombat extends BotMove {
       v[1] + (q.vy - v[1]) * k,
       v[2] + (q.vz - v[2]) * k,
     ];
-    const pace = arm.paceAt?.(Math.hypot(d, q.y - p.y)) ?? arm.speed;
+    const pace = arm.paceAt?.(Math.hypot(d, q.y - p.y), q) ?? arm.speed;
     const lead = blade || !pace ? 0 : (this.leadOf(s) * d) / pace;
     // At his chest, or Persona.head of its shots at his head (the user, 2026-12-09).
     const up =
@@ -407,6 +407,7 @@ export class BotCombat extends BotMove {
       o.team !== me.team && !o.state.down && flat(p.x, p.z, o.state.x, o.state.z) < RING_R;
     const keys = arm.pull({
       p,
+      foe: q,
       d: Math.hypot(d, ty - eye[1]) / edge.range,
       yaw: norm(this.aim + (failing ? aside : 0)),
       pitch: this.pitch,

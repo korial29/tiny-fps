@@ -41,7 +41,7 @@ export const receiving = {
         // one is taken on the end screen alone, and ignored while a match is on; the looks (body,
         // tone, hair) change at any time. The next match's start puts everyone back at a spawn
         // with the new class's weapons (restart()).
-        const { id, name, team, color, perks } = p.info;
+        const { id, name, team, color, perks, trait } = p.info;
         let rank = p.info.rank;
         const pick = chosen(msg);
         if (this.ctf.over) {
@@ -56,7 +56,16 @@ export const receiving = {
           }
         }
         // The region bonuses are the join's, for the whole stay.
-        const info = { id, name, team, color, ...pick, rank, ...(perks ? { perks } : {}) };
+        const info = {
+          id,
+          name,
+          team,
+          color,
+          ...pick,
+          rank,
+          ...(perks ? { perks } : {}),
+          ...(trait ? { trait } : {}),
+        };
         if (isSurvival(this.rules)) {
           info.role = p.bot ? ROLE.XENO : humanRole(info.role);
         }

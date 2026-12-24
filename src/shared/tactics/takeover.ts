@@ -5,6 +5,7 @@
 // fighter's id lies where the hero fell, each in the other's squad. No DOM (takeover.test.ts).
 import type { Room } from '../room';
 import type { PlayerState } from '../types';
+import { dressed } from './dress';
 import type { Squad } from './squads';
 
 type Player = ReturnType<Room['players']>[number];
@@ -38,14 +39,14 @@ export const heirOf = (
   );
 };
 
-/** `a` and `b` change bodies (every state field but the id) and classes, and squads. */
+/** `a` and `b` change bodies (every state field but the id), classes and traits, and squads. */
 export const swapBodies = (a: Player, b: Player, squads: readonly Squad[]): void => {
   const was = { ...a.state };
   Object.assign(a.state, b.state, { id: a.state.id });
   Object.assign(b.state, was, { id: b.state.id });
   [a.info, b.info] = [
-    { ...a.info, role: b.info.role },
-    { ...b.info, role: a.info.role },
+    dressed(a.info, b.info.role, b.info.trait),
+    dressed(b.info, a.info.role, a.info.trait),
   ];
   for (const sq of squads) {
     sq.ids = sq.ids.map(id => (id === a.info.id ? b.info.id : id === b.info.id ? a.info.id : id));

@@ -8,6 +8,7 @@ import { classOf, weaponsOf } from '../../../shared/rank';
 import { held } from '../enemy';
 import { rulesOf, tierOf } from '../state';
 import type { Conquest } from '../types';
+import type { ArmyKind } from './data';
 import {
   ENEMY_BUDGETS,
   ENEMY_RANKS,
@@ -17,17 +18,6 @@ import {
   PLAYER_BUDGET,
   SQUAD_RANK,
 } from './data';
-
-/** A kind of squad, as the tactics take it (src/shared/tactics/data.ts SquadKind). */
-export interface ArmyKind {
-  name: string;
-  role: number;
-  size: number;
-  cost: number;
-  about: string;
-  rank: number;
-  weapons?: readonly string[];
-}
 
 const NUMBERS = ['', 'One', 'Two', 'Three', 'Four'];
 
@@ -43,10 +33,8 @@ export const armyOf = (role: number, rank: number): ArmyKind[] => {
     const carried = LOADOUTS[role][i].filter(w => unlocked.includes(w));
     const weapons = carried.length ? carried : unlocked;
     return {
-      name: k.name,
+      ...k,
       role,
-      size: k.size,
-      cost: k.cost,
       about: `${NUMBERS[k.size]} ${FIGHTERS[role]}, ${k.about}: ${weapons.join(', ')}.`,
       rank: r,
       weapons,

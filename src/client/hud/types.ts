@@ -101,9 +101,10 @@ export interface Hud {
   dry?(): boolean;
   /**
    * How far the ninja's bomb throw held is charged (the user, 2026-12-10), 0 to 1: a small gauge
-   * under the crosshair, hidden at 0. Absent in a stub.
+   * under the crosshair, hidden at 0. `draw` is the bow's (0 a tap, 1 half, 2 full: drawOf()), its
+   * gauge upright on the right of the crosshair, notched at the half draw, green at the full one. Absent in a stub.
    */
-  fling?(level: number): void;
+  fling?(level: number, draw?: number): void;
   /**
    * How far off the look the next shot may leave on each axis (the user, 2026-12-12), radians: four
    * ticks round the crosshair's dot, as far as it, hidden at 0. Absent in a stub.

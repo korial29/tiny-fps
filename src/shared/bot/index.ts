@@ -235,7 +235,7 @@ export class Bot extends BotBoss {
     this.hunting = -1;
     this.world = s.world;
     this.bidden = !!s.order;
-    this.steer = !!s.kit && s.kit.jump !== JUMP_SPEED;
+    this.steer = !!s.kit && (s.kit.jump !== JUMP_SPEED || (s.kit.pace ?? 1) > 1);
     this.climbs = !!s.kit?.xeno;
     if (p.down) {
       this.goal = this.rackTarget = this.sought = undefined;

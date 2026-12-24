@@ -13,7 +13,7 @@ import { served } from '../room/supply';
 import { supply } from './supply';
 import { EV } from '../types';
 import type { PlayerState } from '../types';
-import { COMMAND_EVERY, COVER_EVERY, FOG_EVERY, HELD_DOWN, MAX_SQUADS } from './data';
+import { COMMAND_EVERY, COVER_EVERY, FOG_EVERY, HELD_DOWN, MAX_SQUADS, WOUNDS } from './data';
 import type { Kinds } from './data';
 import { dressed } from './dress';
 import { SHOP } from './force';
@@ -55,6 +55,7 @@ type Player = ReturnType<Room['players']>[number];
  * the first, on the same page, takes the other.
  */
 export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup = {}) => {
+  room.wounds = WOUNDS;
   /** Each side's shop, by team: the hero's side's and the foe's once setup() knows his team. */
   let shops: Shop[] = [SHOP, SHOP];
   const kinds = (): Kinds[] => shops.map(sh => sh.kinds);

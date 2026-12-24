@@ -1460,6 +1460,10 @@ bow and the Hunter's harpoon one-shot kills that sever what they hit.
   At full draw it is 0.7 m lower at 50 m and 2.9 m at 100 m. The bots aim above by as much.
   `ARROW_RANGE` 300 m since the same day (250 before, 120 until 2026-12-10).
 - Harpoon: `HARPOON_HP` `Infinity` (99 before), `HARPOON_RANGE` 250 m (90 before).
+- In a tactics match alone (the user, 2026-12-24) neither kills a fresh fighter: an arrow takes 3, 4
+  or 5 by its draw, a harpoon 5, armour first, and one hit from an enemy takes 6 at most, headshot
+  and double damage counted (`WOUNDS` in `src/shared/tactics/data.ts`, `Room.wounds`,
+  `src/shared/room/wounds.ts`). A piece comes off on the hit that kills.
 - Severing (`pieceOf()` in `src/shared/survival/limbs.ts`, called from `room/shots.ts`): an arrow
   or a harpoon that puts a foe down sets `PlayerState.lost` to the head or the limb it hit, as a
   katana cut does, or `LIMB.NONE` for a hit on the torso (the chest band within `ARM_SIDE` of the

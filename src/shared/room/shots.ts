@@ -1,7 +1,6 @@
 import { ARC_KNOCK, CUTS, FLOOR_TICKS, PARRY_SIDE, PARRY_WIDE } from '../constants/blade';
 import {
   HARPOON,
-  HARPOON_HP,
   DISK,
   DISK_RETURN,
   DISK_HP,
@@ -34,19 +33,12 @@ import { eyeHeight, heightOf, stumble } from '../physics';
 import { PLASMA_LAG, fly, launch, loft, radiusOf, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
 import { FRAG, HEAD_TEXT } from '../protocol/text';
-import {
-  arrowKind,
-  HOOK,
-  HOOKED,
-  HOOK_BACK,
-  SMOKE_TICKS,
-  hpOf,
-  ninjaKind,
-} from '../ninja/constants';
+import { arrowKind, HOOK, HOOKED, HOOK_BACK, SMOKE_TICKS, ninjaKind } from '../ninja/constants';
 import { burstOf, pieceOf, shred } from '../survival/limbs';
 import { headOn } from '../headshot/line';
 import { FALL, LIMB, MODE } from '../types';
 import { armOfBall } from './arm';
+import { pierceHp } from './wounds';
 import { flyOn, gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -285,12 +277,12 @@ export const shooting = {
       gun(b.hp ?? BOLT_HP, false);
     } else if (ninjaKind(b.power)) {
       // The ninja's (the user, 2026-11-30): each kind its own hit; the kusarigama's hooks him.
-      gun(b.power === HOOK ? gripHp(foe.state, by?.state) : hpOf(b.power!));
+      gun(b.power === HOOK ? gripHp(foe.state, by?.state) : pierceHp(b.power!, this.wounds));
       if (b.power === HOOK) {
         turnBack(this, b, foe);
       }
     } else if (b.power === HARPOON || b.power === DISK) {
-      gun(b.power === HARPOON ? HARPOON_HP : DISK_HP, b.back);
+      gun(b.power === HARPOON ? pierceHp(HARPOON, this.wounds) : DISK_HP, b.back);
     } else if (b.power === 0) {
       // The laser rifle's: every RIFLE_HITS on him (from anyone, until he goes down) take 1 hp.
       // A head hit counts HEADSHOT of them, not more than one hp.

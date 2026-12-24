@@ -1433,6 +1433,9 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   slowed body jumps at its class's own speed (`physics/control.ts` `takeOff()`): its
   jumps keep their reach. A side alone in a point takes it at the fastest rate of its
   fighters there, never their sum.
+- **Wounds** (the user, 2026-12-24). No weapon kills a fresh fighter in one hit:
+  `createTactics()` sets `Room.wounds` (`WOUNDS`, `tactics/data.ts`), which `room/shots.ts`
+  and `Room.harm()` read (`room/wounds.ts`). Unset in every other mode.
 - **Racks and pick-ups in tactics** (the user, 2026-12-24). They serve a hero played by
   hand alone (`Player.driven`, `room/supply.ts` `served()`), with the times of the
   other modes. The troops, an AI's side and a hero his squad's bot plays take nothing

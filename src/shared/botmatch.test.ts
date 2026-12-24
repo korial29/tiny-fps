@@ -32,6 +32,8 @@ const STUCK = 10 * TICK_HZ;
 /** The Dictator's fight (mode `boss`): ticks a bot stands within a metre that make it idle (10 s). */
 const IDLE = 600;
 const BOSS = MODE === 'boss';
+/** Ticks without a blow of his that end a stretch of them on one red (2 s). */
+const STRETCH = 120;
 
 interface Tally {
   captures: number;
@@ -79,20 +81,27 @@ interface Tally {
   summitSeconds: number;
   stuck: number;
   /**
-   * The Dictator's fight: the seconds the saber (phase 2) and the bunker (phase 3) began and the
-   * fight ended (-1: never), red's win (1) or not, his health at the end, red's downs, and the
-   * bots that stood idle IDLE ticks or more (his seated phases left out), as `id@seconds`.
+   * The Dictator's fight: the seconds the saber, the storm and the bunker (phases 2 to 4) began
+   * and the fight ended (-1: never), red's win (1) or not, the health left of his bar at the end,
+   * red's downs, his knees and his executions, the longest stretch in which his blows fell on one
+   * red with no gap over STRETCH, seconds, and the bots that stood idle IDLE ticks or more (the
+   * phases he hardly walks in left out), as `id@seconds`.
    */
   saberAt: number;
+  stormAt: number;
   bunkerAt: number;
   endAt: number;
   redWon: number;
   bossHp: number;
   redDowns: number;
-  /** Red's downs on the throne's phase, in the duel and at the bunker. */
+  kneels: number;
+  executions: number;
+  struck: number;
+  /** Red's downs on the throne's phase, in the duel, under the storm and at the bunker. */
   downs1: number;
   downs2: number;
   downs3: number;
+  downs4: number;
   idle: number;
 }
 
@@ -189,17 +198,24 @@ const play = (
     summitSeconds: 0,
     stuck: 0,
     saberAt: -1,
+    stormAt: -1,
     bunkerAt: -1,
     endAt: -1,
     redWon: 0,
     bossHp: -1,
     redDowns: 0,
+    kneels: 0,
+    executions: 0,
+    struck: 0,
     downs1: 0,
     downs2: 0,
     downs3: 0,
+    downs4: 0,
     idle: 0,
   };
   const idlers: string[] = [];
+  /** Each red's run of the Dictator's blows: its first and last tick (Throne.landed's own clock). */
+  const runs = new Map<number, [from: number, to: number]>();
   const landing = landingStats(room);
   // The landing's rounds counted so far in this match (a new match starts again at 0).
   let counted = 0;
@@ -250,8 +266,18 @@ const play = (
       if (throne.phase >= PHASE.SABER && t.saberAt < 0) {
         t.saberAt = sec;
       }
+      if (throne.phase >= PHASE.STORM && t.stormAt < 0) {
+        t.stormAt = sec;
+      }
       if (throne.phase >= PHASE.BUNKER && t.bunkerAt < 0) {
         t.bunkerAt = sec;
+      }
+      [t.kneels, t.executions] = [throne.kneels, throne.executions];
+      for (const [id, at] of throne.landed) {
+        const run = runs.get(id);
+        const [from] = run && at - run[1] < STRETCH ? run : [at];
+        runs.set(id, [from, at]);
+        t.struck = Math.max(t.struck, Math.round((10 * (at - from)) / TICK_HZ) / 10);
       }
       if (room.ctf.over) {
         [t.endAt, t.redWon, t.bossHp] = [sec, throne.slain() ? 1 : 0, throne.hp];
@@ -293,7 +319,7 @@ const play = (
         t.deaths++;
         if (BOSS && throne && p.info.team !== DICTATOR) {
           t.redDowns++;
-          t[(['downs1', 'downs2', 'downs3'] as const)[throne.phase - 1]]++;
+          t[(['downs1', 'downs2', 'downs3', 'downs4'] as const)[throne.phase - 1]]++;
         }
       }
       // Put back at a spawn up: a fall under the kill floor (a respawn after going down is no fall).
@@ -314,7 +340,7 @@ const play = (
         t.stuck++;
         landing?.stuck(p as Player);
       }
-      // The Dictator stands seated on his throne and in his bunker.
+      // The Dictator stands seated on his throne and in his bunker, and hangs in his storm.
       const seated = throne?.boss === p.info.id && throne?.phase !== PHASE.SABER;
       // Nor is one that shoots or swings.
       if (s.down || distance2 > 1 || seated || s.shots !== o.shots || s.swing) {

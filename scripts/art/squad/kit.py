@@ -9,7 +9,7 @@ import os
 from PIL import Image
 
 from art import ALL, N, Pic, box, depth, ell, poly, stroke  # noqa: F401
-from trace import REFS, clean, light, trace, where  # noqa: F401
+from trace import REFS, light, trace, where  # noqa: F401
 
 
 def shot(name, x, y, side, lean=0):
@@ -41,6 +41,18 @@ def mend(cap, most=6):
             for x, y in sorted(part):
                 out[(x, y)] = next(out[q] for q in ((x - 1, y), (x, y - 1), (x + 1, y), (x, y + 1)) if q in out)
     return out
+
+
+def clean(p, region, passes=1):
+    """trace.py's clean(), its ties settled in one order: a set's own changes from run to run."""
+    for _ in range(passes):
+        was = dict(p.g)
+        for x, y in region:
+            near = [was.get((x + dx, y + dy)) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            if was.get((x, y)) not in near:
+                best = max(near, key=near.count)
+                if best and near.count(best) > 1:
+                    p.g[(x, y)] = best
 
 
 def coat(p, cap, region, ramp, lo=0.0, hi=1.0, gamma=1.0, passes=1):

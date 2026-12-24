@@ -6,11 +6,12 @@ the class tile's own backdrop; Scouts leaning into a run, the body down to the k
 Heavy close and wide, his weapon at us, a blast behind him. squad/ draws them.
 
 Usage: python squads.py <out.png> [scale] draws the grid; --sheet <out.png> the review sheet beside the class
-tiles; --export writes src/client/hud/squad-art.ts. Needs the venv and the captures trace.py names.
+tiles; --export [hunter.assault ...] writes src/client/hud/squad-art.ts, whole or those tiles alone. Needs the venv and the captures trace.py names.
 """
 import gzip
 import importlib
 import os
+import re
 import sys
 
 from PIL import Image
@@ -18,6 +19,7 @@ from PIL import Image
 from squad import hunter, marine, ninja
 
 TILES = [(c, m, t) for c, m in ((0, marine), (1, ninja), (4, hunter)) for t in ('assault', 'scouts', 'heavy')]
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'client', 'hud', 'squad-art.ts')
 CH = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
 
@@ -36,7 +38,7 @@ def grid(ims, scale=1, gap=4):
 def sheet(path):
     """The review sheet: the class tiles as they are beside the grid at 4x, the grid at real size below."""
     now = [importlib.import_module(n).draw().im.convert('RGB') for n in ('marine', 'ninja', 'hunter')]
-    ims = tiles()
+    ims = shipped()
     out = Image.new('RGB', (24 + 256 + 40 + 776 + 24, 24 + 776 + 24 + 200 + 24), (15, 22, 30))
     for i, im in enumerate(now):
         out.paste(im.resize((256, 256), Image.NEAREST), (24, 24 + i * 260))
@@ -50,9 +52,30 @@ def sheet(path):
     out.save(path)
 
 
-def export(path):
+def shipped():
+    """The nine tiles as the game has them, read back from the data file."""
+    rows = re.findall(r"^      '(.*)',$", open(DATA).read(), re.M)
+    out = []
+    for pal, px in zip(rows[::2], rows[1::2]):
+        im = Image.new('RGB', (64, 64))
+        im.putdata([tuple(bytes.fromhex(pal[6 * CH.index(k):6 * CH.index(k) + 6])) for k in px])
+        out.append(im)
+    return out
+
+
+def export(path, only=()):
+    """Write the data; with `only` (as hunter.assault), those tiles alone, the others kept to the pixel.
+
+    The user approved the tiles on 2026-12-24 from a run whose ties clean() settled at random: drawing
+    one of them again moves 5 to 15 of its pixels, so name the tile you change.
+    """
     rows = {c: [] for c in range(5)}  # ROLE's order: marine, ninja, astro, xeno, hunter
-    for (c, _, t), im in zip(TILES, tiles()):
+    ims = tiles()
+    if only:
+        names = ['%s.%s' % (m.__name__.split('.')[-1], t) for _, m, t in TILES]
+        assert set(only) <= set(names), names
+        ims = [new if n in only else old for n, new, old in zip(names, ims, shipped())]
+    for (c, _, t), im in zip(TILES, ims):
         cols = []
         px = ''
         for y in range(64):
@@ -83,7 +106,7 @@ export const SQUAD_ART: readonly (readonly (readonly [palette: string, pixels: s
 
 if __name__ == '__main__':
     if sys.argv[1] == '--export':
-        export(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'client', 'hud', 'squad-art.ts'))
+        export(DATA, sys.argv[2:])
     elif sys.argv[1] == '--sheet':
         sheet(sys.argv[2])
     else:

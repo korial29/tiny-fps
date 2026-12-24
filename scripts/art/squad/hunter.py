@@ -96,19 +96,24 @@ def assault():
     p.line([(24, 41), (44, 47)], 'b5', 3)
     p.line([(24, 41), (44, 47)], 'b6')
     p.line([(24, 44), (44, 50)], 'b1')
-    for x, y in ((46, 45), (51, 46), (56, 48)):
-        thorn = poly([(x - 1, y), (x - 3, y - 7), (x + 3, y + 1)])
+    # The head whole in the frame, foreshortened (the coordinator, 2026-12-24): the thorned bulb, then
+    # the barrel with its pale slot, down to a square muzzle.
+    for x, y in ((44, 44), (48, 45), (52, 47)):
+        thorn = poly([(x - 1, y), (x - 3, y - 6), (x + 2, y + 1)])
         p.edge(thorn, 'o')
         p.fill(thorn, 'b3')
-        p.line([(x - 1, y), (x - 3, y - 7)], 'b5')
-    head = poly([(42, 46), (46, 44), (54, 46), (60, 49), (63, 51), (63, 60), (55, 58), (47, 55), (42, 52)])
-    p.edge(head, 'o')
-    p.grad(head, 'k5 k4 x2 x1 x1 x0', (53, 45), (50, 58))
-    for x, y in ((45, 45), (49, 46), (53, 47)):
-        p.line([(x, y), (x + 3, y + 5), (x + 1, y + 10)], 'x0')
-        p.line([(x + 1, y), (x + 4, y + 5)], 'k5')
-    p.fill(poly([(58, 54), (63, 55), (63, 57), (58, 55)]), 'o')
-    p.line([(57, 51), (63, 53)], 'b6')
+        p.line([(x - 1, y), (x - 3, y - 6)], 'b5')
+    barrel = poly([(50, 47), (60, 50), (59, 56), (49, 54)])
+    head = poly([(41, 46), (43, 44), (49, 45), (53, 48), (52, 54), (47, 55), (42, 52)])
+    p.edge(barrel | head, 'o')
+    p.grad(barrel, 'k4 x2 x1 x0', (55, 48), (53, 56))
+    p.grad(head, 'k5 k4 x2 x1 x0', (49, 44), (46, 55))
+    for x, y in ((44, 45), (48, 46)):
+        p.line([(x, y), (x + 2, y + 5), (x, y + 9)], 'x0')
+        p.line([(x + 1, y), (x + 3, y + 5)], 'k5')
+    p.line([(52, 50), (58, 52)], 'b6', 2)
+    p.line([(60, 50), (59, 56)], 'b5')
+    p.line([(59, 50), (58, 56)], 'o')
     # His hands: the right at the stock, the left under the shaft, four fingers each over its near
     # side, the weapon seen above them.
     for x, y in ((16, 42), (31, 46)):

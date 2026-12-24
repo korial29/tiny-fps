@@ -47,6 +47,29 @@ describe('the narrator at the faction pick', () => {
     expect(stage.typed).toBe(true);
   });
 
+  it('lets the last line and the music go on at the last word, under the reverb (2026-12-24)', async () => {
+    const { sources, voices, shown, duck, stage, hold } = await setup();
+    const end = cues.at(-1)![2];
+    expect(voices[0].until - sources[0].at).toBeCloseTo(end);
+    // After a pause, the same word.
+    frames(2);
+    hold(true);
+    expect(voices[0].onended).toBeNull();
+    hold(false);
+    expect(voices[1].until - sources[1].at).toBeCloseTo(end - 2);
+    frames(end - 2 + 0.05);
+    expect(shown()).toBe(text);
+    voices[1].onended!();
+    expect(duck.mock.calls).toEqual([[true], [false]]);
+    frames(1);
+    expect(shown().length).toBeGreaterThan(text.length + 5);
+    // The reverb rings on, until the way out.
+    expect(sources[1].stopped).toBe(false);
+    stage.destroy();
+    expect(sources[1].stopped).toBe(true);
+    expect(duck.mock.calls).toEqual([[true], [false]]);
+  });
+
   it.each([
     ['muted', { level: 0 }],
     ['missing', { missing: () => true }],

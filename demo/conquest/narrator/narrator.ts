@@ -42,7 +42,7 @@ export interface Narrator {
   read(...ids: Reading[]): void;
   /** Where the reading asks the text to be (stage.ts say()). */
   pace(): Pace;
-  /** A reading is under way, or its lines are still coming in. */
+  /** A reading is under way, up to its last word, or its lines are still coming in. */
   speaking(): boolean;
   /** The pause menu: silent (true), then on from the same word (false). */
   hold(on: boolean): void;
@@ -72,7 +72,10 @@ export const createNarrator = ({
   let loading = new Map<Reading, Promise<void>>();
   let ready = new Map<Reading, AudioBuffer>();
   let now: Told | undefined;
-  let playing: { sources: AudioBufferSourceNode[]; g: GainNode } | undefined;
+  /** What sounds: the reading, then only its last clip's reverb, once `now` is over. */
+  let playing:
+    | { sources: AudioBufferSourceNode[]; voice: ConstantSourceNode; g: GainNode }
+    | undefined;
   /** The characters a reading said to its end leaves on screen. */
   let told = 0;
   let held = false;
@@ -90,8 +93,16 @@ export const createNarrator = ({
   const elapsed = () =>
     now!.from + (playing ? Math.max(0, ctx!.currentTime - now!.at - (ctx!.outputLatency || 0)) : 0);
 
+  /** The last word is said: the text and the music go on, under what is left of the reverb. */
+  const said = () => {
+    if (now) {
+      told = now.along ? 0 : shownAt(now.cues, Infinity);
+      now = undefined;
+      duck(false);
+    }
+  };
   const play = () => {
-    const { clips, cues, from, along } = now!;
+    const { clips, cues, from } = now!;
     const at = (now!.at = ctx!.currentTime);
     const g = ctx!.createGain();
     // From its first word as recorded; from the middle, faded in.
@@ -112,18 +123,24 @@ export const createNarrator = ({
       src.start(at + Math.max(0, start - from), Math.max(0, from - start));
       sources.push(src);
     });
+    // The clip rings on after the voice (the user, 2026-12-24): a silent source ends with the last cue.
+    const voice = ctx!.createConstantSource();
+    voice.offset.value = 0;
+    voice.connect(g);
+    voice.start(at);
+    voice.stop(at + Math.max(0, cues.at(-1)![2] - from));
+    voice.onended = said;
     sources.at(-1)!.onended = () => {
-      told = along ? 0 : shownAt(cues, Infinity);
-      now = playing = undefined;
-      duck(false);
+      said();
+      playing = undefined;
     };
-    playing = { sources, g };
+    playing = { sources, voice, g };
     seen = -1;
   };
   const silence = () => {
     if (playing) {
-      const { sources, g } = playing;
-      sources.at(-1)!.onended = null;
+      const { sources, voice, g } = playing;
+      sources.at(-1)!.onended = voice.onended = null;
       g.gain.setTargetAtTime(0, ctx!.currentTime, CUT);
       sources.forEach(s => s.stop(ctx!.currentTime + 5 * CUT));
       playing = undefined;
@@ -237,8 +254,11 @@ export const createNarrator = ({
       if (on == held) {
         return;
       }
-      if (on && now) {
-        now.from = elapsed();
+      if (on) {
+        if (now) {
+          now.from = elapsed();
+        }
+        // The reverb after the last word too, which does not come back.
         silence();
       }
       held = on;

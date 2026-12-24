@@ -53,13 +53,13 @@ export const ACT = {
  * The Dictator's health by PHASE, a bar each (the user, 2026-12-24: at each phase its bar must be
  * emptied). One pool of 1,760 before (the user, 2026-12-19: "an enormous lot of health"), which made
  * a long and repetitive fight. It is his own pool (Throne.hp), sent in its own snapshot field (16
- * bits): a PlayerState's 5 bits of health hold no more than 31. Tuned on `npm run botmatch`
- * (docs/BOTS.md) toward 4 to 6 minutes, waves included.
+ * bits): a PlayerState's 5 bits of health hold no more than 31. Cut from
+ * 420 / 300 / 380 on `npm run botmatch` (docs/BOTS.md): 7 minutes a fight before, 6 now, waves included.
  */
 export const BARS: Readonly<Record<number, number>> = {
-  [PHASE.SABER]: 420,
-  [PHASE.STORM]: 300,
-  [PHASE.BUNKER]: 380,
+  [PHASE.SABER]: 360,
+  [PHASE.STORM]: 250,
+  [PHASE.BUNKER]: 280,
 };
 
 /** The guards of each wave of phase 1, in order: the next comes once the last is all down. */

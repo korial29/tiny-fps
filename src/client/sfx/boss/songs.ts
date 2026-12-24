@@ -134,7 +134,7 @@ export const SABER: Song = {
 };
 
 /**
- * His bunker (phase 3): the climax, the most intense and frightening. A half step up, in E flat
+ * His bunker (phase 4): the climax, the most intense and frightening. A half step up, in E flat
  * minor (every line shifted a semitone: a shock), at 175 bpm: the leitmotif hammered in octaves,
  * an air-raid siren wailing across the tritone, a growling low pulse on every beat, a bass in
  * running octaves, an arpeggio of five over the bar's four, the organ, the beat at full tilt and

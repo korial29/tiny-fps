@@ -22,7 +22,7 @@ the south door and faces north (yaw 0) toward the throne. Everything is mirrored
 - **The galleries** east and west, 2.2 m up against the bounding walls, from z -26 to 21: a ledge
   from the floor, stairs at their south ends, a parapet with gaps along their inner edge.
 - **The guards' rostrums** north, 2.6 m up between the galleries' ends and the bunker.
-- **The bunker** (phase 3) against the tower, x ±8, z -30 to -22: a squat block of dark concrete,
+- **The bunker** (phase 4) against the tower, x ±8, z -30 to -22: a squat block of dark concrete,
   walls 3.2 m under a slab to 4.4 m that stops 1.5 m short of the tower (a low step and a dark
   joint there break it from the tower), a firing slit across its front from 1.2 to 2 m, a door in
   each side wall at z -29 to -27, a 3 m hatch in its slab over the Dictator, a darker 45° glacis to

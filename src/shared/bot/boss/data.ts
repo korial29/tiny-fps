@@ -97,7 +97,7 @@ export interface Ground {
   /** The guards' lanes (phase 1), each from north to south: a guard takes the lane of its id. */
   lanes: Vec3[][];
   /**
-   * The spots from which red's ranged bots shoot into the bunker (phase 3), each with what it
+   * The spots from which red's ranged bots shoot into the bunker (phase 4), each with what it
    * costs over its distance: a flank (a door, the roof by the hatch) none, the slit's angles SLIT.
    */
   flanks: { at: Vec3; cost: number }[];

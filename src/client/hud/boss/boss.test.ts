@@ -80,7 +80,7 @@ describe('the Dictator’s bar', () => {
     expect(bar.box.classList.contains('sh')).toBe(true);
     expect(bar.box.querySelector('small')?.textContent).toContain('WAVE 1/3');
     expect(bar.edge.hidden).toBe(true);
-    bar.show(him({ hp: 210, foe: 4 }), 4);
+    bar.show(him({ hp: BARS[PHASE.SABER] / 2, foe: 4 }), 4);
     expect(bar.box.classList.contains('sh')).toBe(false);
     expect([...bar.box.querySelectorAll('i')].map(i => i.style.getPropertyValue('--f'))).toEqual([
       '0.5',

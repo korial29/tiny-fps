@@ -11,15 +11,15 @@ is the main session's proposal, tuned by bot matches then by the user's play. Th
 ## The shape
 
 `PHASE` THRONE (three guard waves, as before) > SABER > STORM > BUNKER. The last three have a bar each
-(`BARS`, 420 / 300 / 380 health to start with, against 1,760 for one bar before): the fight aims at 4
+(`BARS`, 360 / 250 / 280 health, against 1,760 for one bar before): the fight aims at 4
 to 6 minutes, waves included.
 
 An empty bar never changes the phase by itself: he falls **BROKEN** (`ACT`), on his knees, stunned,
 taking no damage, for 7 s. His body's health is set to `GLORY_HP`, so the game's own glory kill (its
-flash, its prompt, E, its prediction) takes him with no new rule. The execution does not kill him
+flash, its prompt, E, its prediction) takes him with no new rule; the xeno's bite, which takes anyone healthy, takes him only then. The execution does not kill him
 before the last bar: it throws him down, gives its author full health and ammunition, and starts the
 next bar at 85 %. Nobody came: he rises alone with his next bar whole. Either way he **RISE**s (2 s,
-untouchable), a shock wave throwing back whoever stands within 5 m (a stumble, no damage), and goes
+untouchable; 4 s to his bunker, a leap over the hall and down its hatch), a shock wave throwing back whoever stands within 5 m (a stumble, no damage), and goes
 to his next phase. From THRONE to SABER he comes down with that RISE. The last bar's execution is
 his death and the win, with the head taken as on anyone; there he stays BROKEN with no end, the
 person alone may take him for 12 s, then he dies by himself.

@@ -3,6 +3,7 @@
 // Nothing is bought here: the right side's cards alone add troops (the user, 2026-12-24, as in Dune
 // 2000). A click selects the squad and brings the camera over it (control.ts).
 import { DROP_DELAY } from '../../src/shared/tactics/data';
+import { badge } from './insignia';
 import type { Sidebar } from './sidebar';
 import { tip } from './tip';
 import type { CarArt } from './vehicles/pictures';
@@ -23,7 +24,7 @@ const portrait = (q: Sidebar['squads'][number], art: Art): string => {
     `<div data-squad="${q.n}" class="face${q.selected ? ' sel' : ''}${q.up ? '' : ' down'}" data-tip="${tip(q.name, String(q.n + 1), about)}">` +
     `${face(art(q.role))}` +
     `${left === undefined ? '' : `<i class="clock" style="--load:${(1 - left / DROP_DELAY).toFixed(2)}"></i><span class="drop">${left}</span>`}` +
-    `<em>${q.n + 1}</em>${q.high ? '<i class="high">▲</i>' : ''}` +
+    `<em>${q.n + 1}</em>${badge(q.type)}${q.high ? '<i class="high">▲</i>' : ''}` +
     `<span class="pips">${pips.join('')}</span></div>`
   );
 };

@@ -1,4 +1,5 @@
-// The tactics view's markers: a chevron in the team's colour over each runner, a gold diamond over
+// The tactics view's markers: his squad's insignia (insignia.ts; a chevron before 2026-12-24) in
+// the team's colour over each runner, a gold diamond over
 // the hero, in screen pixels (MARK_PX CSS pixels a pixel of theirs), so that a fighter reads at 70 m
 // as at 15. Drawn on a canvas of their own over the game's, nearest-neighbour: crisp in either render.
 // Lot 1 (2026-12-19) adds the selected squad's white outline, the squads' numbers, the control
@@ -15,12 +16,13 @@ import { POINT_R } from '../../src/shared/tactics/data';
 import type { Point } from '../../src/shared/tactics/points';
 import { outlined, SHAPES } from './cursors';
 import type { CursorKind } from './cursors';
+import { INSIGNIA } from './insignia';
 import { isCrew } from '../../src/shared/tactics/vehicles/fleet';
 import { drawVehicles } from './vehicles/marks';
 import { spanOf } from './span';
 import type { MarkedVehicle } from './vehicles/marks';
 
-/** 1 fill, 2 outline, by rows: the chevron points down at the runner, the diamond at the hero. */
+/** 1 fill, 2 outline, by rows: the chevron, for a runner whose squad's type is not known, points down at the runner, the diamond at the hero. */
 const CHEVRON = ['2222222', '2111112', '.21112.', '..212..', '...2...'];
 const DIAMOND = [
   '....2....',
@@ -43,6 +45,8 @@ const GLYPHS: Record<string, string[]> = {
   '3': ['11.', '..1', '.1.', '..1', '11.'],
   '4': ['1.1', '1.1', '111', '..1', '..1'],
 };
+/** Marker pixels from a mark's top to its number's. */
+const LABEL_UP = 7;
 /** Metres over the feet the mark stands on: over the head. */
 const HEAD = 2.3;
 /** Metres over a point its bar stands, its width and height in marker pixels, the ring's segments. */
@@ -84,6 +88,8 @@ export interface Overlay {
   selected: ReadonlySet<number>;
   /** A number over a fighter: his squad's key, over the first one up of each of the hero's squads. */
   labels: ReadonlyMap<number, number>;
+  /** The type of the squad of each fighter we may tell: its insignia over him. */
+  types: ReadonlyMap<number, number>;
   /** The last order's acknowledgement, `t` 0 to 1 through it: a ring at the spot, the target flashing. */
   ack?: { kind: 'move' | 'attack'; at: Vec3; t: number };
   /** The facing arrow of a right drag, CSS pixels: from the move's spot the way it is to face. */
@@ -279,15 +285,16 @@ export const createMarks = (
         const s = !p.down && team !== undefined ? at(p) : undefined;
         if (s) {
           const edge = overlay?.selected.has(p.id) ? SELECTED : OUTLINE;
-          sprite(CHEVRON, s[0], s[1], TEAM_COLOR[team!], edge);
-          label(p, s, 12);
+          const rows = INSIGNIA[overlay?.types.get(p.id) ?? -1] ?? CHEVRON;
+          sprite(rows, s[0], s[1], TEAM_COLOR[team!], edge);
+          label(p, s, rows.length + LABEL_UP);
         }
       }
       const s = me && !me.down ? at(me) : undefined;
       if (s) {
         const edge = overlay?.selected.has(me!.id) ? SELECTED : OUTLINE;
         sprite(DIAMOND, s[0], s[1], HERO_COLOR, edge);
-        label(me!, s, 16);
+        label(me!, s, DIAMOND.length + LABEL_UP);
       }
       drawVehicles(overlay?.vehicles ?? [], { pen, to, sprite });
       // The attack's target: the red reticle over him, flashing.

@@ -94,6 +94,7 @@ export const createPanels = (o: {
             })),
             squads: squads.map(s => ({
               n: s.n,
+              type: s.type,
               name: tactics.kindOf(s).name,
               role: s.role,
               up: tactics.up(s),

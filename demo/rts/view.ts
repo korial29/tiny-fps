@@ -135,6 +135,7 @@ export const installView = (o: {
       vehicles: vehicles(),
       selected: new Set(ids),
       labels,
+      types: tactics.types(),
       ack: ackOf(),
       box: control.drag(),
       face: control.face(),

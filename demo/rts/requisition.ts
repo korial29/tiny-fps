@@ -22,6 +22,7 @@ import {
   leftWith,
   validWith,
 } from '../../src/shared/tactics/vehicles/shop';
+import { badge } from './insignia';
 import { createPortraits } from './portraits';
 import { REQ_STYLE } from './requisition-skin';
 import type { CarArt } from './vehicles/pictures';
@@ -78,7 +79,7 @@ export const screenHtml = (
   carArt?: CarArt,
 ): string => {
   const rest = squadsShop(shop, cars);
-  const img = (k: number) => `<img src="${art(shop.kinds[k].role) ?? ''}" alt="">`;
+  const img = (k: number) => `<img src="${art(shop.kinds[k].role) ?? ''}" alt="">${badge(k)}`;
   const cards = shop.kinds
     .map((t, k) => {
       const n = force.filter(f => f === k).length;

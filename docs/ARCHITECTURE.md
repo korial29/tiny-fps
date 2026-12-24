@@ -1414,6 +1414,10 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   is on a new squad's price. The AI commander buys as a person does (`ai.ts`,
   `commander.ts` `buying()`): the kinds it lost, saving up for them, or with one
   squad or none left the dearest it can pay for; never more squads than it deployed.
+- **Insignia** (`demo/rts/insignia.ts`, the user, 2026-12-24). Assault a double
+  chevron, Scouts a lightning bolt, Heavy a shield: over each fighter (`marks.ts`)
+  and on the pictures of the cards, the strip and the requisition. The frame tells
+  the types of the enemies seen, of no other.
 - **Seats** (`seating.ts`). The first person to join takes red, the second blue,
   each in a bot's body of his team; a third is refused (`{ t: 'full', why }`).
   The match starts once both are ready, or `READY_WAIT` (60 s) after the first

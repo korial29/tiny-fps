@@ -255,6 +255,16 @@ export const SKIN = `
   height: 100%;
   background: linear-gradient(#ffe08a, #c99a1e);
 }
+/* A type's insignia (insignia.ts), two CSS pixels a pixel, in a picture's lower left corner. */
+.rts-page .badge {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  fill: var(--team, #f2c94c);
+}
+.rts-page .face .badge {
+  bottom: 12px;
+}
 /* A squad's portrait. */
 .rts-page .face {
   position: relative;

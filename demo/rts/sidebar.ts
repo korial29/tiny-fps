@@ -11,6 +11,7 @@ import { DROP_DELAY, MAX_SQUADS } from '../../src/shared/tactics/data';
 import type { Training } from '../../src/shared/tactics/loading';
 import type { Squad } from '../../src/shared/tactics/squads';
 import { barHtml } from './commands';
+import { badge } from './insignia';
 import { face, stripHtml } from './strip';
 import { tip } from './tip';
 import type { CarArt } from './vehicles/pictures';
@@ -35,6 +36,8 @@ export interface Sidebar {
   squads: readonly {
     /** Its number, its own till it is lost (Squad.n). */
     n: number;
+    /** Its type, for its insignia. */
+    type: number;
     name: string;
     role: number;
     up: number;
@@ -95,7 +98,7 @@ export const cardHtml = (s: Sidebar, n: number, art: (role: number) => string | 
   const about = `${k.about} ${k.size} fighters, ${k.cost} points, there in ${DROP_DELAY} s. ${ABOUT[state]}`;
   return (
     `<div data-recruit="${n}" class="card${state && ` ${state}`}" data-tip="${tip(k.name, `Shift+${n + 1}`, about)}">` +
-    `<div class="pic">${face(art(k.role))}${k.training ? '<i class="clock"></i>' : ''}` +
+    `<div class="pic">${face(art(k.role))}${k.training ? '<i class="clock"></i>' : ''}${badge(n)}` +
     `${k.training?.paused ? '<span class="hold">On hold</span>' : ''}</div>` +
     `<small>${k.name}</small><strong>${k.cost}</strong><i class="bar"><i></i></i></div>`
   );

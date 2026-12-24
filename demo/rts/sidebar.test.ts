@@ -31,6 +31,7 @@ const squad: Sidebar['squads'][number] = {
   formation: 'wedge',
   selected: false,
   n: 0,
+  type: 1,
 };
 const shown = (bank: number, squads = 1): Sidebar => ({
   bank,

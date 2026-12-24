@@ -253,7 +253,7 @@ export const FILL_BANDS = 3;
  * artefacts"): the sun's bands, the fill's, the ambient's and the wrap's steps each cut a face
  * along their own edges, whose crossings read as dirt; one set of planes takes the place of all
  * four. Lit where the sun's cosine passes SKIN_LIT, low, so a cheek's hollow stays with its side;
- * an underside where the true normal's height, less twice the sun's cosine, is under -SKIN_UNDER:
+ * an underside where the true normal's height, plus twice the sun's cosine, is under -SKIN_UNDER:
  * the jaw, the brows and the nose, not a cheek that leans a little; its ambient times SKIN_DIM.
  */
 export const SKIN_PLANES = [0, 0.25, 0.8];

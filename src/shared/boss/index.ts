@@ -7,13 +7,17 @@
 import { modeOf } from '../mode';
 import type { Rules } from '../types';
 import type { WorldDef } from '../world';
-import { BARS, LAIRS, PHASE } from './data';
+import { BROKEN_LAST } from './acts';
+import { ACT, BARS, LAIRS, PHASE } from './data';
 import type { Lair, Seat } from './data';
 
 export const isBoss = (rules: Pick<Rules, 'mode'>): boolean => modeOf(rules.mode) === 'boss';
 
 /** The whole of the bar of `phase` (BARS): on his throne, the saber's, still untouched. */
 export const barOf = (phase: number): number => BARS[phase] ?? BARS[PHASE.SABER];
+
+/** Whether an act and its ticks left say he flies out of his bunker, his last bar empty: nobody takes him yet. */
+export const flung = (act: number, t: number): boolean => act === ACT.BROKEN && t > BROKEN_LAST;
 
 /**
  * The Dictator's places on the map `key` (LAIRS), else, on a map with none yet, his team's own

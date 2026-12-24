@@ -6,6 +6,7 @@ import {
   BROKEN,
   BROKEN_FIRST,
   BROKEN_LAST,
+  FLUNG,
   EXECUTED,
   HOVER,
   KNEEL,
@@ -126,7 +127,10 @@ describe('an empty bar', () => {
   it('on the last one is the person’s alone and his death, or he dies of it', () => {
     const t = at(PHASE.BUNKER);
     t.hurt(9999);
-    expect(t.t).toBe(BROKEN_LAST);
+    expect(t.t).toBe(BROKEN_LAST + FLUNG);
+    // Still flying out of his bunker: nobody takes him, nothing hurts him.
+    expect([t.takeable(false, true), t.untouchable()]).toEqual([false, true]);
+    run(t, FLUNG);
     run(t, BROKEN_LAST - 1);
     expect(t.takeable(true, false)).toBe(false);
     expect(t.takeable(false, true)).toBe(true);

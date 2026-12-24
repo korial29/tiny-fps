@@ -1,6 +1,6 @@
 // The Dictator in the storm and with the blade told (docs/BOSS.md): played as pose-report plays them.
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { HEAVY_AT, HEAVY_WIND } from '../../../shared/boss/acts';
+import { BROKEN_LAST, FLUNG, HEAVY_AT, HEAVY_WIND } from '../../../shared/boss/acts';
 import { ACT, PHASE } from '../../../shared/boss/data';
 import { STILL } from '../../../shared/physics';
 import type { PlayerState } from '../../../shared/types';
@@ -105,5 +105,24 @@ describe('the Dictator in the storm and with his blade', () => {
         expect(!!deedOn(undefined, p, 1 / 60)?.on).toBe(on);
       }
     }
+  });
+
+  it('falls through the air when thrown out of his bunker, though his act is told before he is off its floor', () => {
+    const p = { ...STILL, id: 2, ground: true } as PlayerState;
+    setPhase(PHASE.BUNKER);
+    setAct(ACT.BROKEN, BROKEN_LAST + FLUNG);
+    let d = deedOn(undefined, p, 1 / 60);
+    const on = (ground: boolean, n: number) => {
+      for (let k = 0; k < n; k++) {
+        d = deedOn(d, { ...p, ground }, 1 / 60);
+      }
+      return d!;
+    };
+    expect(on(true, 6).falls).toBe(false);
+    expect(on(false, 72)).toMatchObject({ falls: true, scene: ACT.BROKEN });
+    // Landed: down on his knees from there, and no fall again if he is nudged off the floor.
+    const { fell } = on(true, 1);
+    expect(fell).toBeGreaterThan(1);
+    expect(on(false, 5)).toMatchObject({ falls: false, fell });
   });
 });

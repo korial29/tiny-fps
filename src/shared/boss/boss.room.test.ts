@@ -17,7 +17,7 @@ import { build } from '../world';
 import { input, join, roster, snap, ticks } from '../../../test/room';
 import type { Peer } from '../../../test/room';
 import { lairOf } from '.';
-import { BROKEN, BROKEN_LAST, EXECUTED, RISE, RISE_FAR } from './acts';
+import { BROKEN, BROKEN_LAST, FLUNG, EXECUTED, RISE, RISE_FAR } from './acts';
 import {
   ACT,
   ATTACKERS,
@@ -290,7 +290,7 @@ describe('the Dictator: his bars', () => {
     room.tick();
     expect(boss().state).toMatchObject({ blade: false, wield: false, rockets: 24 });
     empty();
-    ticks(room, BROKEN_LAST - 1);
+    ticks(room, FLUNG + BROKEN_LAST - 1);
     expect(boss().state.down).toBe(0);
     ticks(room, 1 + SNAP_EVERY);
     expect(boss().state.down).toBeGreaterThan(0);

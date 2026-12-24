@@ -7,7 +7,7 @@ import { DOWN_TICKS } from '../constants/guns';
 import { GLORY_HP } from '../constants/health';
 import { STUMBLE_TICKS } from '../constants/movement';
 import { lairOf } from '../boss';
-import { LEAP, RISE_SHOCK, SHOCK_PUSH, SHOCK_R } from '../boss/acts';
+import { BROKEN_LAST, LEAP, RISE_SHOCK, SHOCK_PUSH, SHOCK_R } from '../boss/acts';
 import { ACT, ATTACKERS, BOSS_ROLE, BUNKER_ROCKETS, DICTATOR, PHASE } from '../boss/data';
 import { struck } from '../boss/hunt';
 import type { Throne } from '../boss/match';
@@ -141,10 +141,15 @@ const arm = (throne: Throne, p: Player): void => {
 /** Puts the Dictator where his phase wants him, still, facing its way, with its weapon alone. */
 const seat = (room: Room, throne: Throne, p: Player): void => {
   const lair = lairOf(room.mapName, room.world.def);
+  // Stunned on his last bar he is out of his bunker, landed.
+  const ends = throne.phase === PHASE.BUNKER && throne.act === ACT.BROKEN;
+  if (ends) {
+    [throne.t, throne.air] = [Math.min(throne.t, BROKEN_LAST), false];
+  }
   const [x, y, z, yaw] =
     throne.phase === PHASE.THRONE
       ? lair.throne
-      : throne.phase === PHASE.BUNKER
+      : throne.phase === PHASE.BUNKER && !ends
         ? lair.bunker
         : lair.arena;
   Object.assign(p.state, {
@@ -161,16 +166,16 @@ const seat = (room: Room, throne: Throne, p: Player): void => {
   room.ctf.place(p.info.id, p.state);
 };
 
-/** The end of a RISE: the shock that throws back whoever stands near, and the leap to his next place. */
+/** His leap to his next place, or out of his bunker; and the end of a RISE: the shock that throws back whoever stands near. */
 const rising = (throne: Throne, p: Player, reds: readonly Player[]): void => {
-  if (throne.act !== ACT.RISE) {
-    return;
-  }
   if (leaping(throne) && !throne.leapt && throne.t > RISE_SHOCK) {
     throne.leapt = [p.state.x, p.state.y, p.state.z];
     throne.air = true;
   }
-  if (throne.t === RISE_SHOCK + (throne.phase === PHASE.BUNKER ? LEAP : 0)) {
+  if (
+    throne.act === ACT.RISE &&
+    throne.t === RISE_SHOCK + (throne.phase === PHASE.BUNKER ? LEAP : 0)
+  ) {
     reds
       .filter(r => apart(p.state, r.state) <= SHOCK_R && Math.abs(r.state.y - p.state.y) < SHOCK_R)
       .forEach(r => throwOff(p.state, r.state, STUMBLE_TICKS, SHOCK_PUSH));

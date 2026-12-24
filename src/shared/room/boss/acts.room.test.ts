@@ -5,9 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { barOf } from '../../boss';
 import {
   BOLT_HIT,
+  BROKEN_LAST,
   CHARGE_HIT,
   CHARGE_WIND,
   COOL,
+  FLUNG,
   HEAVY,
   HEAVY_HIT,
   HEAVY_WIND,
@@ -26,12 +28,13 @@ import {
 import { ACT, ATTACKERS, LAIRS, PHASE, WAVES } from '../../boss/data';
 import { hunt } from '../../boss/hunt';
 import { HP_MAX } from '../../constants/health';
-import { PALACE_KEY } from '../../palace/data';
+import { BUNKER, PALACE_KEY } from '../../palace/data';
 import { PALACE } from '../../palace/level';
 import { toward } from '../../bot/geometry';
 import { Room } from '../../room';
 import type { Player } from '../shared';
-import { join, ticks } from '../../../../test/room';
+import { input, join, ticks } from '../../../../test/room';
+import { KEY } from '../../types';
 
 const [ax, ay, az] = LAIRS[PALACE_KEY].arena;
 
@@ -279,5 +282,76 @@ describe('the bunker', () => {
       .forEach(g => room.harm(g, 100));
     ticks(room, 120);
     expect(throne.left).toBe(0);
+  });
+});
+
+describe('the end of his last bar', () => {
+  /** The bar emptied by a person's blow, `off` metres east of his seat. */
+  const ended = (off = 0) => {
+    const s = setup(PHASE.BUNKER);
+    s.boss.state.x += off;
+    s.room.harm(s.boss, 9999, s.reds[0]);
+    return s;
+  };
+  const gap = (p: Player) => Math.hypot(p.state.x - ax, p.state.y - ay, p.state.z - az);
+
+  it('throws him over the slab to the arena, smoothly, untouchable', () => {
+    for (const off of [0, 0.7]) {
+      const { room, throne, reds, boss } = ended(off);
+      for (let k = 0; k < FLUNG; k++) {
+        const { x, y, z } = boss.state;
+        room.tick();
+        const q = boss.state;
+        expect(Math.hypot(q.x - x, q.y - y, q.z - z)).toBeLessThan(1);
+        // Through the hatch, then over the roof till he is past the front.
+        if (q.y < BUNKER.roof && q.z < BUNKER.front) {
+          expect(Math.hypot(q.x, q.z - LAIRS[PALACE_KEY].bunker[2])).toBeLessThan(
+            BUNKER.hatch[0] - 0.4,
+          );
+        }
+        room.harm(boss, 50, reds[0]);
+        expect(throne.act).toBe(ACT.BROKEN);
+        expect(throne.takeable(false, true)).toBe(k === FLUNG - 1);
+      }
+      // The bodies move before his clock: down at the tick after.
+      room.tick();
+      expect(gap(boss)).toBeLessThan(0.01);
+      expect(boss.state.ground).toBe(true);
+      expect(throne).toMatchObject({ air: false, t: BROKEN_LAST - 1 });
+    }
+  });
+
+  it('leaves him there, even put back at a spawn, then he dies 12 s on: red wins', () => {
+    const { room, throne, boss } = ended();
+    ticks(room, FLUNG + 100);
+    expect(gap(boss)).toBeLessThan(0.05);
+    room.harm(boss, Infinity);
+    ticks(room, 2);
+    expect(gap(boss)).toBeLessThan(0.05);
+    ticks(room, BROKEN_LAST - 103);
+    expect(boss.state.down).toBe(0);
+    expect(throne.act).toBe(ACT.BROKEN);
+    ticks(room, 2);
+    expect(boss.state.down).toBeGreaterThan(0);
+    expect(room.ctf.over).toBeTruthy();
+    expect(throne.winner()).toBe(ATTACKERS);
+  });
+
+  it('is the person’s to end, walking up to him: red wins', () => {
+    const { room, throne, reds, boss, put } = ended();
+    put(reds[0], 0, 8);
+    Object.assign(reds[0].state, { yaw: 0, pitch: 0 });
+    ticks(room, FLUNG);
+    let seq = 1000;
+    for (let k = 0; k < 240 && !reds[0].state.exec; k++) {
+      const near = reds[0].state.z - boss.state.z < 1.6;
+      room.receive(reds[0].conn, input(seq++, near ? KEY.USE : KEY.FORWARD));
+      room.tick();
+    }
+    expect(reds[0].state.exec).toBeTruthy();
+    ticks(room, 140);
+    expect(throne).toMatchObject({ executions: 1, fallen: true });
+    expect(room.ctf.over).toBeTruthy();
+    expect(throne.winner()).toBe(ATTACKERS);
   });
 });

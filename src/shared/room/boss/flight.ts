@@ -3,7 +3,9 @@
 // knee, and leaps from one of his places to the next.
 import { lairOf } from '../../boss';
 import {
+  BROKEN_LAST,
   FALL_ACCEL,
+  FLUNG,
   FLY,
   FLY_ACCEL,
   HIGH,
@@ -37,6 +39,11 @@ const [ARCH, OVER] = [3, 7];
 const LANDED = 6;
 /** The share of the leap to his bunker spent over the hall, the rest down the hatch. */
 const ACROSS = 0.65;
+/**
+ * Thrown out of his bunker: TOSS metres up in the first TOSS_UP of the time, then falling all the
+ * way; he goes across from TOSS_OUT on, once over the slab (4.4 m), by the hatch when he stood within UNDER of it.
+ */
+const [TOSS, TOSS_UP, TOSS_OUT, UNDER] = [7, 0.3, 0.15, 3];
 
 const smooth = (u: number): number => u * u * (3 - 2 * u);
 const mix = (a: Vec3, b: Vec3, u: number): Vec3 => [
@@ -61,16 +68,31 @@ export const leapAt = (a: Vec3, b: Vec3, down: boolean, u: number): Vec3 => {
   return [x, a[1] + (over[1] - a[1]) * smooth(Math.min(1, v * 1.8)), z];
 };
 
-/** The share of his leap done, in a RISE: down to the arena till the shock, to his bunker after it. */
-const leapt = (throne: Throne): number =>
-  throne.phase === PHASE.BUNKER
-    ? Math.min(1, (LEAP - throne.t) / (LEAP - LANDED))
-    : Math.min(1, (RISE - throne.t) / (RISE - RISE_SHOCK));
+/** Where he is at `u` of his flight out of his bunker, from `a` to `b`, its hatch over `seat`. */
+export const tossAt = (a: Vec3, b: Vec3, seat: Vec3, u: number): Vec3 => {
+  const out: Vec3 = Math.hypot(a[0] - seat[0], a[2] - seat[2]) < UNDER ? seat : a;
+  const top = a[1] + TOSS;
+  const up = Math.min(1, u / TOSS_UP);
+  const down = Math.max(0, (u - TOSS_UP) / (1 - TOSS_UP));
+  const y = down ? b[1] + (top - b[1]) * (1 - down * down) : a[1] + TOSS * up * (2 - up);
+  const [x, , z] =
+    u < TOSS_OUT ? mix(a, out, u / TOSS_OUT) : mix(out, b, (u - TOSS_OUT) / (1 - TOSS_OUT));
+  return [x, y, z];
+};
 
-/** Whether his RISE takes him to another place now. */
+/** The share of his leap done, in a RISE: down to the arena till the shock, to his bunker after it; or of his flight out of it. */
+const leapt = (throne: Throne): number =>
+  throne.act === ACT.BROKEN
+    ? Math.min(1, (BROKEN_LAST + FLUNG - throne.t) / FLUNG)
+    : throne.phase === PHASE.BUNKER
+      ? Math.min(1, (LEAP - throne.t) / (LEAP - LANDED))
+      : Math.min(1, (RISE - throne.t) / (RISE - RISE_SHOCK));
+
+/** Whether his RISE, or the end of his last bar, takes him to another place now. */
 export const leaping = (throne: Throne): boolean =>
-  throne.act === ACT.RISE &&
-  (throne.phase === PHASE.SABER || (throne.phase === PHASE.BUNKER && throne.t <= LEAP));
+  throne.flung() ||
+  (throne.act === ACT.RISE &&
+    (throne.phase === PHASE.SABER || (throne.phase === PHASE.BUNKER && throne.t <= LEAP)));
 
 /** Down on the floor at `y`, on his feet. */
 const land = (throne: Throne, p: PlayerState, y: number): void => {
@@ -105,10 +127,15 @@ export const aloft = (room: Room, p: Player): boolean => {
     enter(q, MODE.AIR);
   }
   q.ground = false;
-  if (throne.act === ACT.RISE && throne.leapt) {
-    const [x, y, z, yaw] = throne.phase === PHASE.BUNKER ? lair.bunker : lair.arena;
+  if ((throne.act === ACT.RISE || throne.act === ACT.BROKEN) && throne.leapt) {
+    const tossed = throne.act === ACT.BROKEN;
+    const down = throne.phase === PHASE.BUNKER && !tossed;
+    const [x, y, z, yaw] = down ? lair.bunker : lair.arena;
     const u = leapt(throne);
-    const at = leapAt(throne.leapt, [x, y, z], throne.phase === PHASE.BUNKER, u);
+    const [bx, by, bz] = lair.bunker;
+    const at = tossed
+      ? tossAt(throne.leapt, [x, y, z], [bx, by, bz], u)
+      : leapAt(throne.leapt, [x, y, z], down, u);
     [q.vx, q.vy, q.vz] = [at[0] - q.x, at[1] - q.y, at[2] - q.z].map(v => Math.fround(v / DT));
     [q.x, q.y, q.z] = at.map(Math.fround);
     [q.yaw, q.pitch] = [Math.fround(norm(yaw)), 0];

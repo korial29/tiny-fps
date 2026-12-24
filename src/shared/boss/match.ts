@@ -4,12 +4,13 @@
 // says, room/boss/ plays each phase's own acts.
 import { hash } from '../maths/hash';
 import type { BossState, Strike } from '../types';
-import { barOf } from '.';
+import { barOf, flung } from '.';
 import {
   BROKEN,
   BROKEN_FIRST,
   BROKEN_LAST,
   EXECUTED,
+  FLUNG,
   HOVER,
   KNEEL,
   KNEEL_GAP,
@@ -184,7 +185,7 @@ export class Throne {
     this.hp = Math.max(0, this.hp - Math.floor(points));
     this.calm = 0;
     if (!this.hp) {
-      this.go(ACT.BROKEN, this.last() ? BROKEN_LAST : BROKEN);
+      this.go(ACT.BROKEN, this.last() ? BROKEN_LAST + FLUNG : BROKEN);
       this.quiet();
     } else if (!knee) {
       this.strain(n * (person ? 1 : POSTURE_BOT));
@@ -210,6 +211,11 @@ export class Throne {
     this.quiet();
   }
 
+  /** His last bar just emptied: thrown out of his bunker, stunned once he lands (room/boss/flight.ts). */
+  public flung(): boolean {
+    return flung(this.act, this.t);
+  }
+
   /** His last bar: the execution is his death. */
   public last(): boolean {
     return this.phase === PHASE.BUNKER;
@@ -222,6 +228,7 @@ export class Throne {
   public takeable(bot: boolean, person: boolean): boolean {
     return (
       this.act === ACT.BROKEN &&
+      !this.flung() &&
       !this.fallen &&
       (!bot || (!this.last() && (!person || this.t <= BROKEN - BROKEN_FIRST)))
     );

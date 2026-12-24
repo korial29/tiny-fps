@@ -26,6 +26,11 @@ export const KNEEL_HURT = 1.5;
 export const BROKEN = secs(7);
 /** On the last bar the person alone takes him (the user's kill), for that long; then he dies by himself. */
 export const BROKEN_LAST = secs(12);
+/**
+ * Before that he is thrown out of his bunker, over its slab, to the arena, where everyone sees his end
+ * (2026-12-25: it played in the bunker's dark): his stun's clock then starts at BROKEN_LAST + FLUNG.
+ */
+export const FLUNG = secs(1.2);
 /** While a person is up, a bot leaves him the execution for that long. */
 export const BROKEN_FIRST = secs(5);
 /** The share of the next bar an execution leaves him; nobody came, he has it whole. */

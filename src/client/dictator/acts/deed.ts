@@ -43,6 +43,9 @@ export interface Deed {
 /** How many of the last volleys he still moves with. */
 const FELT = 4;
 
+/** Seconds his act may be told before his body, drawn a little in the past, follows it. */
+const TOLD = 0.4;
+
 /** The volleys told and fallen since `d` last looked, noted at its `t`. */
 const feel = (d: Deed): void => {
   const now = volleysOf();
@@ -72,6 +75,10 @@ const drawn = (s: ReturnType<typeof solve>, p: PlayerState, rest = RESTS[0]): Po
 /** The scenes that hold him on his knees: what follows one does not throw him to them again. */
 const DOWN: number[] = [ACT.KNEEL, ACT.BROKEN, EXECUTION];
 
+/** Whether `d`, started on the floor, leaves it now: thrown out of his bunker (docs/BOSS.md), told before he is drawn off it. */
+const tossed = (d: Deed, p: PlayerState): boolean =>
+  d.scene === ACT.BROKEN && !p.ground && !d.falls && !d.fell && d.t < TOLD;
+
 /** The acts told with the saber alone: in his bunker, the launcher on his shoulder, his plain stance has them. */
 const BLADED: number[] = [ACT.REST, ACT.WINDUP];
 
@@ -97,7 +104,8 @@ export const deedOn = (
   const taken = doomed && (act === ACT.BROKEN || d?.scene === EXECUTION || d?.scene === ACT.BROKEN);
   const scene = taken ? EXECUTION : act;
   const ends = left > 0 ? left / TICK_HZ : Infinity;
-  if (d?.scene === scene) {
+  const off = !!d && d.scene === scene && tossed(d, p);
+  if (d?.scene === scene && !off) {
     d.t += dt;
     d.falls &&= !p.ground;
     d.fell = d.falls ? d.t : d.fell;
@@ -133,7 +141,7 @@ export const deedOn = (
     yaw: felled ? d!.yaw : 0,
     falls,
     fell: 0,
-    after: d?.scene ?? ACT.FIGHT,
+    after: (off ? d?.after : d?.scene) ?? ACT.FIGHT,
     seen: [...volleysOf()],
     told: [],
     bolts: [],

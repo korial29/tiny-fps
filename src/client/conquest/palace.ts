@@ -4,7 +4,7 @@
 // completes the conquest. Pure, as state.ts: every move returns a new Conquest.
 import { BOSS_DOWNS, BOSS_MAP, BOSS_TIME } from '../../shared/boss/data';
 import type { Rules } from '../../shared/types';
-import { BOTS } from './data';
+import { BOTS, FIELD } from './data';
 import { done, spreadOf } from './state';
 import { STAR_MAX } from './stars';
 import type { Conquest } from './types';
@@ -59,6 +59,7 @@ export const palaceRules = (c: Conquest): Partial<Rules> | undefined =>
         lockMap: true,
         mode: 'boss',
         bots: BOTS.boss,
+        maxPlayers: FIELD,
         botSkill: c.skill,
         botRoles: { mates: c.role },
         ranked: true,

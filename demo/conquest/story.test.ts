@@ -88,7 +88,7 @@ describe('the briefing', () => {
     const b = briefingOf(
       on({ territory: 'salt-flats', kind: 'attack', mode: 'ctf', enemy: ROLE.HUNTER }),
     );
-    expect([b.foe, b.mode, b.bots]).toEqual(['Krigare troops', 'Capture the flag', '8 against 8']);
+    expect([b.foe, b.mode, b.bots]).toEqual(['Krigare troops', 'Capture the flag', '6 against 6']);
     expect(b.region).toBe('Landfall');
   });
 
@@ -183,7 +183,7 @@ describe('the briefing', () => {
       'Escort the VIP to their base. He only moves with one of you beside him; three downs or the clock and the uprising wins.',
     );
     const b = briefingOf(on({ territory: 'dust-basin', kind: 'uprising', mode: 'escort' }));
-    expect([b.foe, b.mode, b.bots]).toEqual(['Rebels', 'Escort', '8 against 8']);
+    expect([b.foe, b.mode, b.bots]).toEqual(['Rebels', 'Escort', '6 against 6']);
     expect(b.advice).toContain('stay at his side');
   });
 

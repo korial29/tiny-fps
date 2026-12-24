@@ -95,7 +95,8 @@ describe('conquest attack', () => {
         map: 'tranquility',
         lockMap: true,
         mode: 'deathmatch',
-        bots: 16,
+        bots: 12,
+        maxPlayers: 12,
         botSkill: 5,
         // Mercenaries: the two rivals' classes.
         botRoles: { mates: ROLE.MARINE, foes: [ROLE.NINJA, ROLE.HUNTER] },
@@ -111,7 +112,8 @@ describe('conquest attack', () => {
       expect(f.pending).toMatchObject({ kind: 'attack', mode: 'ctf', enemy: r!.owners[rival] });
       expect(rulesOf(f)).toMatchObject({
         mode: 'ctf',
-        bots: 16,
+        bots: 12,
+        maxPlayers: 12,
         botRoles: { mates: ROLE.MARINE, foes: [r!.owners[rival]] },
         scoreLimit: 2,
         timeLimit: 300,
@@ -306,7 +308,7 @@ describe('conquest escalation', () => {
       0, 0, 1, 1, 2, 2,
     ]);
     for (const mode of ['ctf', 'deathmatch', 'assault'] as const) {
-      expect([3, 6, 9].map(n => rules(n, 'attack', mode).bots)).toEqual([16, 16, 16]);
+      expect([3, 6, 9].map(n => rules(n, 'attack', mode).bots)).toEqual([12, 12, 12]);
     }
     expect([3, 6, 9].map(n => rules(n, 'raid', 'survival').bots)).toEqual([8, 8, 8]);
     expect(count(c, ROLE.MARINE)).toBe(3);

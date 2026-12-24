@@ -18,6 +18,7 @@ import {
   CAPTURES,
   CHAMPION_RANKS,
   FACTIONS,
+  FIELD,
   LOOK_STRIDE,
   LOOK_TRIES,
   FRAGS,
@@ -370,6 +371,7 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       lockMap: true,
       mode,
       bots: BOTS[mode],
+      maxPlayers: FIELD,
       botSkill: c.skill,
       botRoles: botRolesOf(c, p),
       // The progression's rules, the officer's escort among them, in every conquest match: ranks, XP

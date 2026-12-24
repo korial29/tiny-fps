@@ -82,7 +82,10 @@ export const WIN_HOLD = 240;
  * at half price). A squad lands DROP_DELAY seconds after the click at its side's landing zone,
  * LANDING metres from its base toward the middle. The generator (B) cuts the price by GENERATOR_CUT.
  */
-export const [INCOME_BASE, INCOME_POINT] = [1, 1];
+// 2 and 2 (the user, 2026-12-24, for matches of 6 to 10 min; 1 and 1 until then): squads come at full
+// price alone, and at 1 and 1 matches fell from 610 s to 202 s, all wipes. Two AI on Highline: 525 s in
+// the median over 13 matches, all won on the points.
+export const [INCOME_BASE, INCOME_POINT] = [2, 2];
 export const DROP_DELAY = 15;
 export const [GENERATOR_CUT, LANDING] = [0.25, 6];
 /**

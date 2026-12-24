@@ -22,12 +22,12 @@ from .assault_hd import briefing_assault
 from .defence_hd import ACTORS as DEFENCE_ACTORS, briefing_defence
 from .dictator import dictator
 from .frontier_hd import ACTORS as FRONTIER_ACTORS, briefing_frontier
+from .given import intro_terran
 from .hyoko_hd import intro_hyoko
 from .krigare_hd import intro_krigare
 from .lost_hd import conquest_lost
 from .palace_hd import the_palace
 from .raid_hd import ACTORS as RAID_ACTORS, briefing_raid
-from .terran_hd import intro_terran
 from .uprising_hd import ACTORS as UPRISING_ACTORS, briefing_uprising
 from .victory_hyoko import ACTORS as HYOKO_ACTORS, victory_hyoko
 from .victory_krigare import ACTORS as KRIGARE_ACTORS, victory_krigare

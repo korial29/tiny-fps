@@ -1,0 +1,79 @@
+"""A story picture the user gives finished, brought to the game's format: 960 x 360, at most scene.KEYS'
+90 colours. The picture itself stays outside the repo (REFS), as the captures do.
+
+quantise()'s median cut shares the palette by area: on a mostly dark arena it left the throne's plum brown
+and the beam's cyan plain blue. Here the colours are clustered in Oklab, where a distance is what the eye
+sees, and a colour weighs the square root of its area, so the small vivid parts keep theirs."""
+import os
+
+import numpy as np
+from PIL import Image
+
+from scene import KEYS, REFS
+
+from .realism import B4, Picture
+
+SIZE = (960, 360)
+ROUNDS = 40  # of k-means: the palette no longer moves after about 30
+DITHER = 0.012  # the ordered dither's reach, in Oklab lightness: gradients stay soft, faces clean
+TO_LMS = np.array([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566],
+                   [0.0883024619, 0.2817188376, 0.6299787005]])
+TO_LAB = np.array([[0.2104542553, 0.793617785, -0.0040720468], [1.9779984951, -2.428592205, 0.4505937099],
+                   [0.0259040371, 0.7827717662, -0.808675766]])
+
+
+def oklab(rgb8):
+    """sRGB bytes (... x 3) in Oklab."""
+    c = rgb8.astype(float) / 255
+    c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return np.cbrt(c @ TO_LMS.T) @ TO_LAB.T
+
+
+def nearest(points, pal):
+    """For each point the place of its nearest colour of `pal`, and the squared distance to it."""
+    best, bd = np.zeros(len(points), int), np.full(len(points), np.inf)
+    for k, c in enumerate(pal):
+        d = ((points - c) ** 2).sum(-1)
+        closer = d < bd
+        best[closer], bd[closer] = k, d[closer]
+    return best, bd
+
+
+def fitted(rgb8, n):
+    """The n colours (bytes) that fit the pixels best, the same at each run: k-means over the picture's
+    colours, started from the farthest, weighted ones."""
+    bins, back, count = np.unique(rgb8.reshape(-1, 3) >> 2, axis=0, return_inverse=True, return_counts=True)
+    mean = np.stack([np.bincount(back.ravel(), rgb8[..., k].ravel()) for k in range(3)], -1) / count[:, None]
+    lab, weight = oklab(mean), np.sqrt(count)
+    pal = [lab[np.argmax(count)]]
+    far = ((lab - pal[0]) ** 2).sum(-1)
+    while len(pal) < n:
+        pal.append(lab[np.argmax(far * weight)])
+        far = np.minimum(far, ((lab - pal[-1]) ** 2).sum(-1))
+    pal = np.array(pal)
+    for _ in range(ROUNDS):
+        own, _d = nearest(lab, pal)
+        for k in range(n):
+            if (own == k).any():
+                pal[k] = np.average(lab[own == k], axis=0, weights=weight[own == k])
+    own, _d = nearest(lab, pal)
+    out = [np.average(mean[own == k], axis=0, weights=weight[own == k]) for k in range(n) if (own == k).any()]
+    return np.unique(np.round(out).astype(np.uint8), axis=0)
+
+
+def given(ref):
+    """The picture REFS/<ref>.png, 8:3 at any size, as the game shows it."""
+    src = Image.open(os.path.join(REFS, ref + '.png')).convert('RGB')
+    assert src.width * SIZE[1] == src.height * SIZE[0], '%s is not 8:3' % ref
+    a = np.asarray(src.resize(SIZE, Image.LANCZOS))
+    pal = fitted(a, len(KEYS))
+    lab = oklab(a)
+    y, x = np.mgrid[0:SIZE[1], 0:SIZE[0]]
+    lab[..., 0] += B4[y & 3, x & 3] * DITHER
+    own, _d = nearest(lab.reshape(-1, 3), oklab(pal))
+    return Picture(Image.fromarray(pal[own].reshape(a.shape)))
+
+
+def intro_terran():
+    """The Terran intro, a picture the user made and gave to replace the drawn one (2026-12-24)."""
+    return given('conquest-art/intro-terran-2026-12-24/intro')

@@ -6,6 +6,8 @@ import { FLAG } from '../../shared/types';
 import { HOLD } from '../../shared/zone/data';
 import { ESCORTS } from '../../shared/vip/data';
 import type { FlagState } from '../../shared/types';
+import { MARK_UP } from '../assault/objective/data';
+import type { Point } from '../assault/objective';
 import type { Vec3 } from '../mesh';
 
 export interface Mark {
@@ -15,7 +17,7 @@ export interface Mark {
    * assassination's officer, in his gold; red (ESCORTS) for escort's VIP and extraction.
    */
   team: number;
-  kind: 'flag' | 'base' | 'station' | 'post' | 'zone' | 'officer' | 'vip' | 'extract';
+  kind: 'flag' | 'base' | 'station' | 'post' | 'zone' | 'point' | 'officer' | 'vip' | 'extract';
   /** Where it is on the screen, in [0, 1] from the top left. */
   x: number;
   y: number;
@@ -23,6 +25,8 @@ export interface Mark {
   arrow?: number;
   /** The label: the distance in metres. */
   text: string;
+  /** A landing's point: its badge's sign and the share of its hold done, 0 to 1. */
+  badge?: { sign: string; share: number };
 }
 
 /** Mark.team of a zone nobody holds. */
@@ -79,6 +83,8 @@ export interface MarkScene {
   goal?: { kind: 'station' | 'post'; at: Vec3 };
   /** King of the hill's zone: its foot (zoneOf()) and who holds it (Snapshot.zone, HOLD). */
   zone?: { at: Vec3; holder: number };
+  /** The landing's points at stake (assault/objective/): each told by its name, and the share taken. */
+  points?: readonly Point[];
   /** Assassination: the officer's feet, to the attackers alone while he is up (mission.ts). */
   officer?: Vec3;
   /** Escort: the VIP's feet, to his team alone while he is up, and the extraction, to all (mission.ts). */
@@ -95,17 +101,24 @@ const TIP = 2.6;
  */
 export const marks = (s: MarkScene): Mark[] => {
   const out: Mark[] = [];
-  const one = (team: number, kind: Mark['kind'], [x, y, z]: Vec3, tip = TIP) => {
+  const one = (
+    team: number,
+    kind: Mark['kind'],
+    [x, y, z]: Vec3,
+    tip = TIP,
+    name = '',
+    badge?: Mark['badge'],
+  ) => {
     const d = Math.round(Math.hypot(x - s.eye[0], y + tip - s.eye[1], z - s.eye[2]));
     const on = s.project(x, y + tip, z);
     const ok = on && on[0] >= BOX.x0 && on[0] <= BOX.x1 && on[1] >= BOX.y0 && on[1] <= BOX.y1;
-    const text = `${d} m`;
+    const text = `${name}${d} m`;
     if (ok) {
-      out.push({ team, kind, x: on[0], y: on[1], text });
+      out.push({ team, kind, x: on[0], y: on[1], text, ...(badge ? { badge } : {}) });
     } else {
       const a = bearing(s.eye[0], s.eye[2], s.yaw, x, z);
       const [px, py] = edge(a);
-      out.push({ team, kind, x: px, y: py, arrow: a, text });
+      out.push({ team, kind, x: px, y: py, arrow: a, text, ...(badge ? { badge } : {}) });
     }
   };
   const carrying = s.flags.some(f => f.state === FLAG.CARRIED && f.by === s.id);
@@ -136,6 +149,13 @@ export const marks = (s: MarkScene): Mark[] => {
     const { at, holder } = s.zone;
     const team = holder === HOLD.CONTESTED ? -1 : holder === HOLD.EMPTY ? EMPTY_MARK : holder;
     one(team, 'zone', at, 0.4);
+  }
+  for (const { name, sign, zone, holder, share } of s.points ?? []) {
+    const taken = share > 0 ? ` ${Math.floor(share * 100)}%` : '';
+    one(holder === HOLD.CONTESTED ? -1 : holder, 'point', zone.at, MARK_UP, `${name}${taken} · `, {
+      sign,
+      share,
+    });
   }
   if (s.officer) {
     one(OFFICER_MARK, 'officer', s.officer, HEAD);

@@ -34,4 +34,20 @@ export const SCOREBAR_CSS =
   `nav.zn time+span code{background:linear-gradient(270deg,currentColor calc(var(--f,0) * 100%),#fff3 0)}` +
   `nav.zn data::after{content:"s";font-size:.55em;opacity:.8}` +
   `nav.zn time::after{content:"HOLD " attr(data-to) "S"}` +
-  `nav.zn small:empty{visibility:hidden}`;
+  `nav.zn small:empty{visibility:hidden}` +
+  // The landing (nav.ld, landing.ts): the same slanted panels, a team's name and its part; the
+  // clock's caption; a chip per bunker and the summit's, filled in the attackers' colour (--a).
+  `nav.ld{grid-template-columns:1fr auto 1fr;gap:4px 0;align-items:stretch}nav.ld small{display:none}` +
+  `nav.ld>span{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:132px;padding:4px 4px 4px ${SLANT + 10}px;background:linear-gradient(90deg,#0004,#000b 45%);clip-path:polygon(${SLANT}px 0,100% 0,100% 100%,0 100%)}` +
+  `nav.ld time+span{flex-direction:row-reverse;padding:4px ${SLANT + 10}px 4px 4px;background:linear-gradient(270deg,#0004,#000b 45%);clip-path:polygon(0 0,calc(100% - ${SLANT}px) 0,100% 100%,0 100%)}` +
+  `nav.ld b{position:static;transform:none;font:800 clamp(10px,2.4vw,12px)/1 system-ui,sans-serif;letter-spacing:.2em}` +
+  `nav.ld data{padding:7px 9px;border-radius:3px;font:900 clamp(11px,2.8vw,14px)/1 system-ui,sans-serif;letter-spacing:.08em;color:#fff;background:var(--c);box-shadow:inset 0 -3px #0004;text-shadow:0 1px 2px #0008}` +
+  `nav.ld time{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:4px 14px;background:#000d;border-bottom:2px solid #fff4;font-size:clamp(16px,4.2vw,22px)}` +
+  `nav.ld time::after{content:attr(data-cap);font:800 8px/1 system-ui,sans-serif;letter-spacing:.16em;opacity:.7;color:#fff}` +
+  `nav.ld time.late{color:#ff4d4d;animation:sb 1s ease-in-out infinite}` +
+  // The HUD's own div is the game's box: position, size and ground are reset here.
+  `nav.ld div{position:static;width:auto;height:auto;overflow:visible;background:none}nav.ld>div{grid-column:1/-1;justify-self:center;display:flex;gap:6px}nav.ld~var{top:84px}` +
+  `nav.ld>div>div{display:flex;align-items:center;gap:6px;padding:2px 9px 2px 2px;border-radius:11px;background:linear-gradient(90deg,var(--a) var(--p,0%),#0000 0),#000b;color:#fff}` +
+  `nav.ld>div b{width:18px;border-radius:50%;font:900 11px/18px system-ui,sans-serif;letter-spacing:0;background:var(--d);box-shadow:0 0 0 1px #0008}` +
+  `nav.ld>div span{font:800 clamp(9px,2.2vw,10px)/1 system-ui,sans-serif;letter-spacing:.1em;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}` +
+  `nav.ld .done b{background:#fff;color:var(--a);text-shadow:none}nav.ld .shut{opacity:.6}`;

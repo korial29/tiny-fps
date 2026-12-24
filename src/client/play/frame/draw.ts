@@ -158,6 +158,7 @@ export const overlay = (s: Match, fr: Frame) => {
     who,
     s.names,
     s.ended,
+    fr.ctf?.points,
   );
   drawTags(
     me,

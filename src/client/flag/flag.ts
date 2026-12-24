@@ -2,6 +2,7 @@
 // a cloth that waves), as triangles in the renderer's vertex format (mesh.ts). Pure functions of the
 // state and the clock, no state, no DOM, no GL. Everything is lit and casts a shadow, but the rings
 // and the pole tips (layer -2), which glow.
+import type { Point } from '../assault/objective';
 import type { LaneState } from '../../shared/assault/lanes';
 import { FLAG_REACH } from '../../shared/constants/core';
 import { teamColor } from '../survival/look';
@@ -55,6 +56,8 @@ export interface CtfScene {
   flags: readonly FlagDraw[];
   /** King of the hill's zone, when the room plays it: its foot and who holds it (HOLD, Snapshot.zone). */
   zone?: { at: Vec3; holder: number };
+  /** The landing's points at stake (assault/objective/), the summit's ringed on the ground. */
+  points?: readonly Point[];
   /** Escort's extraction, when the room plays it: its foot (blue's flag stand), ringed in red. */
   extract?: Vec3;
   /** Each team's gun rack, where it has one, and the health packs that are there to take. */
@@ -199,7 +202,7 @@ export const base = (out: Out, at: Vec3, rgb: number[], t: number) => {
 };
 
 /** The ring's colour of a contested zone: amber. */
-const CONTESTED = [1, 0.7, 0.15];
+export const CONTESTED = [1, 0.7, 0.15];
 
 /** The zone ring's vertices, built once for a place and a colour (zoneRing()). */
 let zoneMesh: { key: string; v: Float64Array } | undefined;
@@ -229,7 +232,12 @@ export const zoneRing = (
     zoneMesh = { key, v: Float64Array.from(made) };
   }
   const { v } = zoneMesh;
-  const k = GLOW * (0.75 + 0.25 * Math.sin(t * (holder === HOLD.CONTESTED ? 8 : 3)));
+  pulse(out, v, t, holder === HOLD.CONTESTED);
+};
+
+/** Copies a ring's built vertices `v` into `out`, glowing and pulsing with the clock `t`, faster when `fast`. */
+export const pulse = (out: Out, v: Float64Array, t: number, fast: boolean) => {
+  const k = GLOW * (0.75 + 0.25 * Math.sin(t * (fast ? 8 : 3)));
   const from = out.length;
   const a = room(out, v.length);
   for (let i = 0; i < v.length; i++) {

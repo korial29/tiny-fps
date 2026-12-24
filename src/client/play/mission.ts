@@ -1,3 +1,5 @@
+import { orderOf } from '../assault/objective';
+import type { Point } from '../assault/objective';
 import { inside } from '../../shared/station';
 import type { PlayerState, Snapshot } from '../../shared/types';
 import type { build } from '../../shared/world';
@@ -36,6 +38,8 @@ export const matchHud = (
   who: (id: number) => PlayerState | undefined,
   names: Map<number, string>,
   ended: Summary | undefined,
+  /** The landing's points at stake (assault/objective/). */
+  points: readonly Point[] = [],
 ) => {
   const st = match?.station;
   // The orbital mission: to a pilot, to who is in the station, to everyone while a strike is armed;
@@ -72,13 +76,15 @@ export const matchHud = (
             project: rd.project,
             goal: aim?.to && { kind: aim.to, at: goal(world.def.station!, aim.to) },
             zone: zoneHeld(match.zone),
+            points,
             ...(officer && !officer.down ? { officer: [officer.x, officer.y, officer.z] } : {}),
             ...(vip && !vip.down ? { vip: [vip.x, vip.y, vip.z] } : {}),
             ...(extract ? { extract } : {}),
           })
         : [],
     );
-    hud.mission(aim?.text, aim?.hot);
+    const order = aim ? undefined : orderOf(points, match.assault?.attack === you.team, me);
+    hud.mission((aim ?? order)?.text, (aim ?? order)?.hot, order?.share);
     // A match that is over shows its result until the next one; its text arrives with the snapshot that says so.
     hud.end(match.over ? ended : undefined, match.clock);
   }

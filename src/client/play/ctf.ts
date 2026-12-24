@@ -1,4 +1,5 @@
 import type { PlayerState, Snapshot } from '../../shared/types';
+import type { Point } from '../assault/objective';
 import { zoneHeld } from '../survival/look';
 import { extractAt } from '../vip/state';
 import { platesOf, vestsOf } from '../../shared/world';
@@ -78,7 +79,10 @@ export const ctfOf = (
    * warmSteps()), so the flag turns either way at no cost (the user, 2026-12-24).
    */
   bare = false,
+  /** The landing's points at stake (assault/objective/). */
+  points: readonly Point[] = [],
 ) => ({
+  points,
   landing,
   lanes: match.assault?.lanes,
   // From the snapshot, so it is right after the swap, for who joins late and whoever landed first.

@@ -60,8 +60,11 @@ export interface Hud {
   ): void;
   /** The markers of this frame (see marks.ts), in the order given; the ones before are removed. */
   marks(list: Mark[]): void;
-  /** The orbital station's mission line (mission.ts), `hot` when urgent; none hides it. */
-  mission(text?: string, hot?: boolean): void;
+  /**
+   * The orbital station's mission line (mission.ts), `hot` when urgent; none hides it. The landing's
+   * objective too (assault/objective/), its frame filled by `share`, 0 to 1, of the hold done.
+   */
+  mission(text?: string, hot?: boolean, share?: number): void;
   /**
    * The Hunter's current local vision mode, `text` empty for the plain view; with `hint`, the V key
    * is shown with it, blinking in the plain view.

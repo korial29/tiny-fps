@@ -233,7 +233,10 @@ const LAZY = {
   // 8,448 B: the guns' aim and feel (ring sight and cheeks, round barrels, reddening muzzles, reticle,
   // muzzle flash, kick; +1,425 B over master's 6,644 B (6308d577), 8,069 B measured locally, room left for
   // CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-23).
-  gunpost: 8_448,
+  // 8,704 B: the bunker guns' punch (their shot played with the drawn kick, assault/report.ts, its sounds
+  // banked here, harder kick; 8,601 B measured locally and on CI; raised under 3 KB without asking, the
+  // user's rule of 2026-12-10, 2026-12-24).
+  gunpost: 8_704,
   // The landing's shell fire (client/assault/shells/; 2,605 B measured; raised under 3 KB, 2026-12-20).
   // 3,328 B: several shells at once, the oldest crater shrinking away (2,948 B measured locally over 2,663 B before, room left
   // for CI's 300 B; raised under 3 KB, the user's rule of 2026-12-10, 2026-12-22).

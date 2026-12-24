@@ -8,8 +8,11 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-# A figure: its name, its poses (the first is the picture's), whether it fires and whether it carries a flame.
-Actor = namedtuple('Actor', 'name poses fires flame', defaults=(False,))
+# A figure: its name, its poses (the first is the picture's), whether it fires, whether it carries a flame, and
+# whether it stands apart: left out of the quiet picture and laid whole in every pose, the first too, over those
+# before it. Figures that cross need it (the raid's swarm, 2026-12-24): a pose that is only what it changes
+# would leave its neighbour's first pose behind. Its scene gives each render the figure's own pixels (`mask`).
+Actor = namedtuple('Actor', 'name poses fires flame apart', defaults=(False, False))
 KICK = 2  # a shot's recoil, in pixels
 # A shot's light flips the palette's dither far round it: a change this small on every channel does not
 # show in the tenth of a second it lasts, and would cost most of the data.
@@ -18,9 +21,9 @@ FAINT = 40
 
 class Act:
     """A moment of a scene: `poses` {name: pose}, `firing` the names whose muzzle flashes (None: all
-    of them and none thrown back, the picture as it is shown still). `look` keeps its palette."""
-    def __init__(self, poses=None, firing=None, look=None):
-        self.poses, self.firing, self.look = poses or {}, firing, look
+    of them and none thrown back, the picture as it is shown still). `look` keeps its palette; `gone`: the figures left out."""
+    def __init__(self, poses=None, firing=None, look=None, gone=()):
+        self.poses, self.firing, self.look, self.gone = poses or {}, firing, look, gone
 
     def pose(self, who):
         return self.poses.get(who, 0)
@@ -71,9 +74,11 @@ def whole_flame(diff, over):
 
 
 def shown(job):
-    """The pixels of the moment (paint, poses, firing, look): a job of its own for the processes of cels()."""
-    paint, poses, firing, look = job
-    return np.asarray(paint(Act(poses, firing, look)).im)
+    """The pixels of the moment (paint, poses, firing, gone, look), and those of the figure that stands apart
+    in it: a job of its own for the processes of cels()."""
+    paint, poses, firing, gone, look = job
+    pic = paint(Act(poses, firing, look, gone))
+    return np.asarray(pic.im), getattr(pic, 'mask', None)
 
 
 def cels(paint, actors, code):
@@ -84,17 +89,23 @@ def cels(paint, actors, code):
     look = {}
     still = np.asarray(paint(Act(look=look)).im)
     # Every moment is a render of the whole scene, some seconds each: all of them side by side.
-    moments = [({}, ())] + [({a.name: k}, ()) for a in actors for k in range(1, a.poses)]
-    moments += [({a.name: k}, (a.name,)) for a in actors if a.fires for k in range(a.poses)]
+    apart = tuple(a.name for a in actors if a.apart)
+    moments = [({}, (), apart)] + [({a.name: k}, (), tuple(n for n in apart if n != a.name))
+                                   for a in actors for k in range(0 if a.apart else 1, a.poses)]
+    moments += [({a.name: k}, (a.name,), apart) for a in actors if a.fires for k in range(a.poses)]
     with ProcessPoolExecutor() as pool:
         renders = list(pool.map(shown, [(paint, *m, look) for m in moments]))
-    render = {(*poses.items(), firing): r for (poses, firing), r in zip(moments, renders)}
-    drawn = render[((),)]
+    render = {(*poses.items(), firing): r for (poses, firing, _), r in zip(moments, renders)}
+    drawn = render[((),)][0]
     dark = changed(still, drawn)  # on show all along: nothing of the still picture's flashes may linger
     quiet = np.where(dark[..., None], drawn, still)
     out = {'quiet': cel(dark, drawn, code)}
     for a in actors:
-        poses = [drawn if k == 0 else render[(a.name, k), ()] for k in range(a.poses)]
+        if a.apart:
+            out[a.name] = [cel(m, p, code) for p, m in (render[(a.name, k), ()] for k in range(a.poses))], cel(
+                np.zeros(dark.shape, bool), still, code), []
+            continue
+        poses = [drawn if k == 0 else render[(a.name, k), ()][0] for k in range(a.poses)]
         # A pose is what it changes on the picture as drawn: laid on the quiet one, its own pixels whole.
         moved = [changed(drawn, p) for p in poses]
         if a.flame:
@@ -102,7 +113,7 @@ def cels(paint, actors, code):
         after = [np.where(d[..., None], p, quiet) for d, p in zip(moved, poses)]
         tracer, shots = cel(np.zeros(dark.shape, bool), still, code), []
         if a.fires:
-            fired = [render[(a.name, k), (a.name,)] for k in range(a.poses)]
+            fired = [render[(a.name, k), (a.name,)][0] for k in range(a.poses)]
             lit = [changed(p, f, FAINT) for p, f in zip(after, fired)]
             same = np.logical_and.reduce([l & (f == fired[0]).all(-1) for l, f in zip(lit, fired)])
             if a.poses > 1:

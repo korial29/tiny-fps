@@ -111,3 +111,14 @@ def advisor_hyoko():
 def advisor_krigare():
     """The Krigare advisor, the user's own too (2026-12-24), its blocks on SIZE."""
     return given('conquest-art/advisor-krigare-2026-12-24/advisor')
+
+
+def the_palace():
+    """The gates open on the Dictator on his throne, the user's own too (2026-12-24), its blocks on SIZE."""
+    return given('conquest-art/palace-2026-12-24/palace')
+
+
+def conquest_lost():
+    """The conquest lost, the user's own too (2026-12-24), its blocks on SIZE: by the hue, or his face and
+    his fist turn olive."""
+    return given('conquest-art/lost-2026-12-24/lost', hue=1.8, area=0.35)

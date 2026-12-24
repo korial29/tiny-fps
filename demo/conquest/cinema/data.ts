@@ -86,7 +86,14 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
     { kind: 'pulse', x: 158, y: 92, w: 18, h: 22, lift: true },
     { kind: 'pulse', x: 176, y: 92, w: 18, h: 38, lift: true },
   ],
-  lost: [STANDS],
+  // On the user's picture (2026-12-24): the stands clear of the Dictator and his balcony, and the torches.
+  lost: [
+    ...[
+      { x: 0, y: 18, w: 178, h: 78 },
+      { x: 303, y: 18, w: 177, h: 78 },
+    ].map(r => ({ ...STANDS, ...r })),
+    ...[74, 162, 308, 396].map(x => ({ kind: 'flicker', x, y: 3, w: 10, h: 9 }) as const),
+  ],
   // The light through the gates, and the throne room beyond.
   palace: [{ kind: 'pulse', x: 150, y: 0, w: 180, h: 180 }],
   // The victories (scripts/art/conquest/victory_*.py, 2026-12-20). The Terran's: the crowd on its

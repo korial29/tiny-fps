@@ -19,9 +19,8 @@ from .assault_hd import briefing_assault
 from .defence_moves import ACTORS as DEFENCE_ACTORS, briefing_defence
 from .dictator import dictator
 from .frontier_hd import ACTORS as FRONTIER_ACTORS, briefing_frontier
-from .given import advisor_hyoko, advisor_krigare, advisor_terran, intro_hyoko, intro_krigare, intro_terran
-from .lost_hd import conquest_lost
-from .palace_hd import the_palace
+from .given import (advisor_hyoko, advisor_krigare, advisor_terran, conquest_lost, intro_hyoko,
+                    intro_krigare, intro_terran, the_palace)
 from .raid_moves import ACTORS as RAID_ACTORS, briefing_raid
 from .uprising_hd import ACTORS as UPRISING_ACTORS, briefing_uprising
 from .victory_hyoko import ACTORS as HYOKO_ACTORS, victory_hyoko

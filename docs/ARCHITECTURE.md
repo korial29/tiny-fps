@@ -1302,7 +1302,7 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   `score.ts`), `seats.ts` (two commander seats, a human's or the AI's), `hook.ts` (the
   pages' messages), `view.ts` (what each team is sent), `seating.ts` (a
   server's seats). The page: `demo/rts/mount.ts` (game, view, controls,
-  requisition, boards) over a link, `demo/rts/link/`: `host.ts` (the room in
+  boards) over a link, `demo/rts/link/`: `host.ts` (the room in
   the tab: solo, the conquest's offensive) or `remote.ts` (a server's room over
   a WebSocket), both a `TacticsLink` (`link/types.ts`) whose `Side` the view,
   controls and boards read. The host's side is the layer itself; a remote
@@ -1388,13 +1388,12 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   snapshot, without the enemies in its fog, and its MSG_TACTICS frame;
   `Room.tactics` (`TacticsHook`) reads the commanders' text messages, drives a
   hero his squad's bot plays and gives the roster each page's seat and the
-  requisition's wait; `Room.held` freezes the room while the requisition is
-  open; `Player.driven` false lets the room play the hero (the page follows him
+  wait for the commanders; `Room.held` freezes the room till they are ready; `Player.driven` false lets the room play the hero (the page follows him
   from the snapshots, `predict.ts`).
 - **Protocol** (`protocol/tactics.ts`). Page to room, JSON: `order`,
   `recruit` (a click on a new squad while a side has fewer than 4: paid, loaded
   for `TRAIN_TIME`, held by another click, refunded with `cancel`,
-  `tactics/training.ts`, then flown in, `tactics/recruit.ts`), `ready` (the requisition's force), `possess` (Tab). Room to page: the binary
+  `tactics/training.ts`, then flown in, `tactics/recruit.ts`), `ready` (the commander's word, no force with it since 2026-12-24), `possess` (Tab). Room to page: the binary
   MSG_TACTICS frame each `FRAME_EVERY` (0.5 s): points, bank, seen enemies, each
   side's hold, squads bought and fighters, our squads (number, order, kind, fighters,
   formation, stance, high ground), the kind of the squad of each enemy seen, those being loaded and the drops we may see; the roster's
@@ -1404,6 +1403,16 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   `world: print` (`demo/rts/link/meet.ts`); a join with no print or another is
   refused (`OTHER_WORLD`), so a page or a server from before 2026-12-23 cannot
   play with a newer one.
+- **The start** (the user, 2026-12-24, as in Dune 2000: no troops picked before the
+  match). Each side, a person's or the AI's, starts with one squad of its kind named
+  Scouts and, on a map with motor pools, a jeep (`vehicles/shop.ts` `startOf()`); the
+  rest of its budget is its bank from the first tick. A match in the page's tab starts
+  once loaded; a server's once every commander has said he is ready (a click or Enter),
+  or after `READY_WAIT`. A `force` given is for the tests and the pictures alone.
+- **Wipe** (the user, 2026-12-24). A side with nobody up or in flight loses at once,
+  unless a squad is loading (held too) or its bank pays now for its cheapest kind with
+  a slot free (`tactics.ts` `stays`, `points.ts` `wipedOf()`). Meanwhile its commander
+  keeps the view and the panel, and his hero comes back in the first squad that lands.
 - **Troops** (the user, 2026-12-24, strictly as in Dune 2000). New squads, bought
   from the right panel's cards, are the one way to add fighters during a match: a
   squad's fallen never come back. A squad with nobody up and nobody in flight is
@@ -1411,9 +1420,10 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   match's account. The others keep their numbers (`Squad.n`) and a new one takes the
   lowest free; `Squad.wave` tells it from those that had the number before it, over
   the wire too. Its bodies are used again by `recruit.ts`. The generator's cut
-  is on a new squad's price. The AI commander buys as a person does (`ai.ts`,
-  `commander.ts` `buying()`): the kinds it lost, saving up for them, or with one
-  squad or none left the dearest it can pay for; never more squads than it deployed.
+  is on a new squad's price. The AI commander builds as a person does (`ai.ts`,
+  `commander.ts` `buying()`), from the first tick, one loading a kind: of the kinds it
+  has fewest of, the dearest it can pay for, so one of each first. The Scouts it starts
+  with wait at the base until a second squad is up.
 - **Racks and pick-ups in tactics** (the user, 2026-12-24). They serve a hero played by
   hand alone (`Player.driven`, `room/supply.ts` `served()`), with the times of the
   other modes. The troops, an AI's side and a hero his squad's bot plays take nothing
@@ -1424,12 +1434,12 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   and sent at the load whatever the view (`warmSteps()`); Tab builds none of them.
 - **Insignia** (`demo/rts/insignia.ts`, the user, 2026-12-24). Assault a double
   chevron, Scouts a lightning bolt, Heavy a shield: over each fighter (`marks.ts`)
-  and on the pictures of the cards, the strip and the requisition. The frame tells
+  and on the pictures of the cards and the strip. The frame tells
   the types of the enemies seen, of no other.
 - **Seats** (`seating.ts`). The first person to join takes red, the second blue,
   each in a bot's body of his team; a third is refused (`{ t: 'full', why }`).
   The match starts once both are ready, or `READY_WAIT` (60 s) after the first
-  joined, an unready seat deploying the default force. A leaver's seat goes to
+  joined, whoever is not ready. A leaver's seat goes to
   the AI commander, his body to a bot, and the next person takes both back.
   The lobby creates a room with `?mode=tactics&map=…` (`open`, the map's seed,
   and `seed` optional, `src/server/query.ts`). One match a room: a join after its
@@ -1442,16 +1452,16 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
 - **Vehicles** (`vehicles/`, the user, 2026-12-22), on a map with motor pools
   alone (`WorldDef.open`): elsewhere the shop has none (`shop.ts` `stocked()`)
   and nothing below runs.
-  - **Jeeps**, two a side at most beside its squads. Bought at the requisition
-    from the squads' budget (`SeatPlan.vehicles`), or from the bank, loaded as a
+  - **Jeeps**, two a side at most beside its squads: one from the start, the
+    others bought from the bank, loaded as a
     squad is (`tactics/loading.ts`: one at a time, held, cancelled, its place
     kept) and at the pool `DROP_DELAY` after the click (`fleet.ts`). The AI's is
     bought at once. A lost one costs `AGAIN_SHARE`
     of its price. The prices are in `data.ts`.
   - **The last chance** (`chance.ts`), which no one buys: a plane and a squad,
     free, once a match, when the enemy holds the majority of the points and
-    `LEFT` (half) at most of the fighters a side deployed is left, up or on their
-    way in a drop. The plane comes `COMES_IN` seconds later whatever the side's
+    `LEFT` (half) at most of the most fighters the side has had at once is left, up
+    or on their way in a drop; never before it has had `RAISED` (8). The plane comes `COMES_IN` seconds later whatever the side's
     jeeps (`Fleet.grant()`) and circles the point nearest its base until told
     otherwise. The squad is a new one of the kind the side lost last, in a free slot;
     with none free or none lost, the side's neediest (`reinforce.ts` `neediest()`)
@@ -1478,10 +1488,10 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
     them, and a blast goes through it for its `Room.blasted` share. All three
     change nothing in the other modes.
   - Wire (`protocol/vehicles.ts`): `vehicle` and `garage` messages (`garage`
-    with `cancel`, as `recruit`), `ready` with `vehicles`, and a section at the
+    with `cancel`, as `recruit`), and a section at the
     end of the frame while there is any vehicle to tell of, while the side loads
     a jeep, or once a last chance has come.
-  - The page (`demo/rts/`): the requisition picks the jeeps, ours stand in
+  - The page (`demo/rts/`): ours stand in
     the squads' strip after them and the jeep loads from a card under theirs
     (`vehicles/tiles.ts`; the plane's portrait only once it has come), with
     pictures drawn at run time from the game's own models (`vehicles/pictures.ts`,
@@ -1491,9 +1501,8 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
     `vehicles/marks.ts` and `vehicles/radar.ts` draw them. A vehicle's place is
     read from its driver's body (`vehicles/spot.ts`): the frame's `at` is where
     its order takes it.
-  - The AI (`ai.ts`) requisitions a jeep in `TAKES` of its matches, keeps its
-    vehicles just ahead of its strongest squad, and buys a jeep when no squad
-    needs the points.
+  - The AI (`ai.ts`) keeps its vehicles just ahead of its strongest squad, and buys
+    a jeep once it has `ARMY` (3) squads and the points left over.
 
 ### Movement
 

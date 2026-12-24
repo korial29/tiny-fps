@@ -27,9 +27,7 @@ import {
   FILL_BANDS,
   FOG_STEPS,
   PUFF_STEPS,
-  SKIN_FLOOR,
-  SKIN_SHADE,
-  SKIN_SHADE_STEPS,
+  SKIN_PLANES,
   SKY_STEPS,
   SMOKE_BODY,
 } from './data';
@@ -44,7 +42,7 @@ import {
   glowStep,
   hue,
   puffStep,
-  skinShade,
+  skinPlane,
   smokeGrey,
   smokeShows,
   skyOf,
@@ -106,19 +104,29 @@ describe('the bands', () => {
     expect(fill(1, band(0.5))).toBeLessThan(fill(1, 0));
   });
 
-  it("keeps skin's own light in the shadow band, in flat steps, never black", () => {
-    // The user, 2026-12-21: black shadows under the marine's jaw, brows and nose.
-    const seen = new Set<number>();
-    for (let d = -1; d < 0.09; d += 0.01) {
-      const s = skinShade(d);
-      expect(s).toBeGreaterThanOrEqual(SKIN_SHADE * SKIN_FLOOR);
-      seen.add(s);
-    }
-    expect(seen.size).toBe(SKIN_SHADE_STEPS + 1);
-    expect(Math.max(...seen)).toBeCloseTo(SKIN_SHADE, 9);
-    // The lit bands have the sun's own term; a cast shadow none of it, as in the classic picture.
-    expect(skinShade(0.2)).toBe(0);
-    expect(skinShade(0.5, 0)).toBe(0);
+  it('cuts a face into a lit side, a shadow side and undersides, each in one piece', () => {
+    // The user, 2026-12-24: the marine's face had shadow artefacts, the crossings of four sets of steps.
+    // A high sun; the planes met going down a head's outline, from the crown to under the chin.
+    const O = [0.6, 0.8];
+    const down = (side: number, sv = 1) => {
+      const met: number[] = [];
+      for (let a = 90; a >= -90; a--) {
+        const [x, y] = [side * Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)];
+        const k = skinPlane(x * O[0] + y * O[1], y, sv);
+        if (k !== met.at(-1)) {
+          met.push(k);
+        }
+      }
+      return met;
+    };
+    // On the sun's side the terminator is the underside's edge already.
+    expect(down(1)).toEqual([2, 0]);
+    expect(down(-1)).toEqual([2, 1, 0]);
+    expect(down(1, 0)).toEqual([1, 0]);
+    // A cheek's hollow leaning a little down stays with its side, the jaw's underside does not.
+    expect(skinPlane(-0.3, -0.3)).toBe(1);
+    expect(skinPlane(-0.8, -0.8)).toBe(0);
+    expect(SKIN_PLANES).toEqual([...SKIN_PLANES].sort((a, b) => a - b));
   });
 
   it('steps the haze and the sky', () => {
@@ -180,13 +188,17 @@ describe('the bands in the twins', () => {
     expect(bands(LEAVES, MAPS.highline)).toContain('#ifdef FLESH\n{vec3 fd');
   });
 
-  it("puts the skin's shadow on skin alone, in the bodies' program, before the light is applied", () => {
+  it("puts the skin's planes on skin alone, in the bodies' program, in place of the other steps", () => {
     const b = bands(sources[0], MAPS.highline);
-    const at = b.search(/#ifdef FLESH\nif\(kb>0\.&&pt<=0\.\)lq\+=y\*X\*sv\*kb\*/);
-    expect(at).toBeGreaterThan(b.indexOf('pt=pxb(pn)'));
+    const at = b.search(/#ifdef FLESH\nfloat ks=max\(kb,sc\);if\(ks>0\.\)/);
+    // After the bands, the ambient's steps and the fill, which it replaces, before the light is applied.
+    expect(at).toBeGreaterThan(b.indexOf('vec3 fd=normalize(V'));
     expect(at).toBeLessThan(b.indexOf('c*=mix((e(lq)'));
+    const code = b.slice(at, b.indexOf('#endif', at));
+    expect(code).toContain('lq=mix(lq,(l-su)*');
+    expect(code).toContain('+wr)/(1.+wr),ks)');
+    expect(code).not.toMatch(/pxa\(|texture/);
     // The wrap it takes is the classic skin's, declared before.
-    expect(b.slice(at, b.indexOf('#endif', at))).toContain('wr/(1.+wr)');
     expect(b.indexOf('vec3 wr=vec3(')).toBeLessThan(at);
     expect(b.indexOf('vec3 wr=vec3(')).toBeGreaterThan(-1);
   });

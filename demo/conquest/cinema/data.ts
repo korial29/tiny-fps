@@ -60,9 +60,12 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
   'advisor-hyoko': [{ kind: 'flicker', x: 199, y: 101, w: 11, h: 13 }],
   // The briefings' scenes (scripts/art/conquest/assault.py and the others): their fires, the low
   // sun, the flare, the rift.
+  // The low sun behind our flag, the camp fire and the explosion's on the slope, on the user's
+  // picture (2026-12-24).
   'briefing-assault': [
-    { kind: 'flicker', x: 336, y: 130, w: 30, h: 24 },
-    { kind: 'flicker', x: 246, y: 92, w: 32, h: 30 },
+    { kind: 'pulse', x: 30, y: 52, w: 68, h: 68, round: true },
+    { kind: 'flicker', x: 342, y: 133, w: 19, h: 18 },
+    { kind: 'flicker', x: 252, y: 94, w: 23, h: 24 },
   ],
   // The sun of the user's picture (2026-12-24), its glow alone: the disc is white already.
   'briefing-frontier': [{ kind: 'pulse', x: 376, y: 28, w: 56, h: 56, round: true, pale: true }],
@@ -140,6 +143,20 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
     { who: 'port', fire: { slot: 43, shots: 2, gap: 4, seed: 2 } },
     { who: 'gunner', fire: { slot: 22, shots: 3, gap: 3, seed: 3 } },
     { who: 'sentry', fire: { slot: 27, shots: 2, gap: 3, seed: 4 } },
+    // Ours on watch behind the sandbags (2026-12-24, new in the user's picture): a breath, the rifle
+    // lifted or lowered, long uneven holds, no shot.
+    {
+      who: 'west',
+      play: { poses: [0, 1, 0, 1, 2, 1, 0, 3, 0], frames: [16, 19, 23, 6, 17, 13, 27, 22, 9] },
+    },
+    {
+      who: 'mid',
+      play: { poses: [0, 3, 0, 1, 0, 1, 2, 1, 0], frames: [27, 15, 18, 24, 14, 5, 21, 11, 8] },
+    },
+    {
+      who: 'east',
+      play: { poses: [0, 1, 0, 3, 0, 1, 2, 1, 0], frames: [8, 26, 17, 25, 31, 9, 14, 7, 21] },
+    },
     // Ours, running up the slope: the one behind does not fire, the leader fires most.
     { who: 'rear', run: { rate: 4.7, from: 1.4 } },
     { who: 'lead', run: { rate: 5.2, from: 0 }, fire: { slot: 19, shots: 3, gap: 3, seed: 5 } },

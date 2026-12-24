@@ -24,14 +24,20 @@ BELT = {'left': 258, 'middle': 262, 'right': 256}  # the first row a shot leaves
 
 
 def cloth(who, pic):
-    """The flag's pixels, its chevron's, and the smooth tone of its cloth in steps, its dither taken out."""
-    base = FLAGS[who].base
+    """The flag's pixels, its chevron's, and the smooth tone of its cloth."""
+    zone, mark = (poly(FLAG), (303, 92, 384, 132)) if who == 'banner' else (within(COLOURS), (816, 166, 842, 180))
+    return toned(pic, FLAGS[who].base, zone, mark)
+
+
+def toned(pic, base, zone, mark, top=2):
+    """The pixels of a cloth on the ramp from `base` in `zone`, its chevron's in `mark`, and the smooth tone of its cloth in
+    steps, its dither taken out; `top`: the lightest step of its folds."""
     step = np.full((H, W), -1)
     for k in range(5):
         step[(pic == RAMPS[base + k]).all(-1)] = k
-    on = (step >= 0) & (poly(FLAG) if who == 'banner' else within(COLOURS))
-    sign = on & (step >= 3) & within((303, 92, 384, 132) if who == 'banner' else (816, 166, 842, 180))
-    tone = flooded(np.minimum(step, 2) * 1000, on & ~sign, spread(on, 9)) / 1000
+    on = (step >= 0) & zone
+    sign = on & (step > top) & within(mark)
+    tone = flooded(np.minimum(step, top) * 1000, on & ~sign, spread(on, 9)) / 1000
     for axis in (0, 1):
         tone = sum(np.roll(tone, k, axis) for k in (-1, 0, 1, 2)) / 4
     return on, sign, step, tone
@@ -44,8 +50,13 @@ def even(line, r=3):
 
 def flag(out, pic, who, k):
     """The flag in pose k >= 1, on `out`, where there is none."""
-    f = FLAGS[who]
-    on, sign, step, tone = cloth(who, pic)
+    unfurl(out, FLAGS[who], cloth(who, pic), LINE[who], k)
+
+
+def unfurl(out, f, parts, dark, k, most=2, notched=False):
+    """The cloth `f` in pose k >= 1, on `out`; `parts`: toned(); `dark`: its edge; `most`: the lightest step of its
+    folds; `notched`: its loose end keeps its own curve, not a straight edge."""
+    on, sign, step, tone = parts
     y, x = np.mgrid[0:H, 0:W]
     d = (x - f.pole) * f.way
     grip = np.clip(d / f.free, 0, 1)
@@ -66,13 +77,15 @@ def flag(out, pic, who, k):
             top, low = a, b
         rows = np.arange(int(round(top - up)), int(round(low - up)) + 1)
         m[rows, c], sy[rows, c] = True, np.clip(np.round(rows + up), a, b)
+    if notched:
+        m &= on[sy, x] | (np.abs(d) < np.abs(xs - f.pole).max() - 12)
     mark = m & sign[sy, x]
     slant = d + (sy - mid) * f.slant
     t = tone[sy, x] + f.light * grip * (wave(slant, turn + 0.2) - wave(slant, 0.2))
-    s = np.clip(np.floor(t + B4[y & 3, x & 3] * 0.9 + 0.5), 0, 2).astype(int)
+    s = np.clip(np.floor(t + B4[y & 3, x & 3] * 0.9 + 0.5), 0, most).astype(int)
     s = np.where(mark, step[sy, x], s)
     edge = spread(m) & ~m & (d > 0)
-    out[edge] = LINE[who]
+    out[edge] = dark
     out[m] = RAMPS[f.base + s][m]
 
 

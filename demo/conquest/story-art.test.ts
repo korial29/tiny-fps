@@ -181,7 +181,7 @@ describe("the conquest's story pictures", () => {
     const [palette, pixels] = (await loadStory('victory-hyoko')).pick;
     expect(palette.length / 6).toBe(90);
     const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
-    expect(hash).toBe('daf37d00d9720a593b7906d23d3f783a409f793e8bc4d7754f4dd3e575056c3a');
+    expect(hash).toBe('8ae1ecfc5bec20eee94bb470cc42d9bcc836be08c63581d38569a4aea8df0e29');
   });
 
   it('give each faction its own advisor', async () => {

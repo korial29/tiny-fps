@@ -1,7 +1,6 @@
 import { LOCK_LEAD } from '../../../shared/constants/blade';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { SMOKE_R } from '../../../shared/ninja/constants';
-import { drawnOf } from '../../../shared/ninja/throw';
 import { sabering } from '../../../shared/gun';
 import { strayOf } from '../../../shared/gun/spread';
 import { FLAG } from '../../../shared/types';
@@ -10,6 +9,7 @@ import { rideHud } from '../hudwire';
 import type { Frame, Match } from '../state';
 import { arms } from '../../weapons/kit';
 import { crawled } from '../../survival/crawler/kin';
+import { gaugeOf } from './gauge';
 
 /** The foe the own player is in a saber lock with: not a crawler latched on him. */
 const rival = ({ me, who }: Frame) =>
@@ -24,7 +24,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
     rd,
     mind,
     team,
-    parts: { fx, body, tracer },
+    parts: { fx, body, tracer, ninja },
   } = s;
   const { me, others, seat, dt, hit, eye, driving, rovers } = fr;
   // The bob goes with the legs as last drawn.
@@ -52,10 +52,9 @@ export const feel = (s: Match, fr: Frame, now: number) => {
       0,
     );
   hud.haze(smoke);
-  // A ninja's bomb throw held: how far it is charged (the user, 2026-12-10); only his bombs wind
-  // up with the rifle's slot.
   hud.spread?.(me && !me.down ? strayOf(me) : 0);
-  hud.fling?.(me?.rifled && !me.down ? drawnOf(me.charge ?? 0, me.burst ?? 0) : 0);
+  // A ninja's bomb throw held (the user, 2026-12-10) or his bow drawn: how far it is charged.
+  hud.fling?.(...gaugeOf(me, !!me && ninja(me.id)));
   const carrying = !!s.match?.flags.some(f => f.state === FLAG.CARRIED && f.by == s.you.id);
   const car = driving ? rovers[s.wheel] : undefined;
   // Anyone but the xeno sees the foes weak enough for an execution flash, the katana's or

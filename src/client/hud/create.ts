@@ -203,12 +203,14 @@ export const createHud = (
         light.style.setProperty('--w', v && `${(100 * k).toFixed(1)}%`);
       }
     },
-    fling(level) {
+    fling(level, draw) {
       const v = Math.round(Math.min(1, level) * 100);
       if (v != flung) {
         flung = v;
         gauge.toggleAttribute('hidden', !v);
         gauge.style.setProperty('--a', `${v}%`);
+        gauge.classList.toggle('bow', draw !== undefined);
+        gauge.classList.toggle('full', draw == 2);
       }
     },
     spread(by) {

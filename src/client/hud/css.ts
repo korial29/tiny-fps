@@ -298,7 +298,10 @@ export const HUD_CSS =
   `tt{right:12px;bottom:62px;width:148px;height:10px;background:linear-gradient(90deg,var(--c,#5fd28a) var(--a,100%),#fff3 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 13px,#0000 13px 15px);mask:repeating-linear-gradient(90deg,#000 0 13px,#0000 13px 15px);filter:drop-shadow(0 1px 1px #000)}` +
   `tt+tt{right:auto;bottom:auto;transform:translate(-50%,-50%) scale(.5)}` +
   // A ninja's bomb throw held to charge (the user, 2026-12-10): a thin gauge under the crosshair.
-  `i.fg{left:50%;top:calc(50% + 28px);width:64px;height:5px;transform:translateX(-50%);border-radius:3px;background:linear-gradient(90deg,#ffb347 var(--a,0%),#fff3 0);box-shadow:0 0 0 1px #0009}` +
+  `i.fg{left:50%;top:calc(50% + 28px);width:64px;height:5px;transform:translateX(-50%);border-radius:3px;background:linear-gradient(90deg,var(--f,#ffb347) var(--a,0%),#fff3 0);box-shadow:0 0 0 1px #0009}` +
+  // His bow's draw (the user, 2026-12-24): a notch where the half draw starts (HALF_DRAW), green at the full one.
+  `i.fg.full{--f:#7dff6a}` +
+  `i.fg.bow:after{content:'';position:absolute;left:16.7%;top:-2px;width:2px;height:9px;background:#fff;box-shadow:0 0 0 1px #0009}` +
   // The aim open from shots fired fast (the user, 2026-12-12): four ticks as far from the dot as the next shot may stray.
   `i.sp{width:calc(2*var(--g) + 18px);height:calc(2*var(--g) + 18px);margin:0;transform:translate(-50%,-50%);border-radius:0;box-shadow:none;filter:drop-shadow(0 0 1px #000);background:linear-gradient(#fff,#fff) top/2px 6px no-repeat,linear-gradient(#fff,#fff) bottom/2px 6px no-repeat,linear-gradient(#fff,#fff) left/6px 2px no-repeat,linear-gradient(#fff,#fff) right/6px 2px no-repeat}` +
   // The ship: its missiles and its height, bottom left; the limit's warning, flashing, under the banner.

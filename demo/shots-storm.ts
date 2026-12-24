@@ -1,13 +1,22 @@
 // The Dictator's storm on the shots page (Fly.storm): the snapshots a room would send, played on the
 // page's clock, so that the match's own path draws it (Decor.storm, src/client/boss/storm/). The
 // page's first fighter (Config.squad) is the Dictator, put where the camera has him.
-import { RISE, RISE_SHOCK, WARN } from '../src/shared/boss/acts';
-import { ACT, PHASE } from '../src/shared/boss/data';
 import { TICK_HZ } from '../src/shared/constants/core';
 import type { PlayerState } from '../src/shared/types';
-import { setAct, setPhase } from '../src/client/dictator/state';
 import { setBoss } from '../src/client/survival/look';
 import type { Fly } from './shots-types';
+
+type Acts = typeof import('../src/shared/boss/acts');
+type Fight = typeof import('../src/shared/boss/data');
+type Model = typeof import('../src/client/dictator/state');
+// A tree from before the storm (a --ref) has none of these: its picture is the empty hall.
+const [acts] = Object.values(import.meta.glob<Acts>('../src/shared/boss/acts.ts', { eager: true }));
+const [fight] = Object.values(
+  import.meta.glob<Fight>('../src/shared/boss/data.ts', { eager: true }),
+);
+const [model] = Object.values(
+  import.meta.glob<Model>('../src/client/dictator/state.ts', { eager: true }),
+);
 
 /** The snapshot of the fight at `now` ms, `elapsed` s after the reset, as CtfScene.duel; none without `storm`. */
 export const duelOf = (
@@ -16,9 +25,11 @@ export const duelOf = (
   now: number,
   elapsed: number,
 ): object | undefined => {
-  if (!storm || !squad.length) {
+  if (!storm || !squad.length || !acts || !fight || !model) {
     return undefined;
   }
+  const { RISE, RISE_SHOCK, WARN } = acts;
+  const { ACT, PHASE } = fight;
   const him = squad[0];
   const [x, y, z] = storm.him;
   Object.assign(him, { x, y, z, ground: y === 0 });
@@ -33,8 +44,8 @@ export const duelOf = (
   const left = storm.rise === undefined ? -1 : Math.round((storm.rise - at) * TICK_HZ) + RISE_SHOCK;
   const rising = left > 0 && left <= RISE;
   const [act, t] = rising ? [ACT.RISE, 4 * Math.ceil(left / 4)] : [ACT.CAST, 0];
-  setPhase(PHASE.STORM);
-  setAct(act, t);
+  model.setPhase(PHASE.STORM);
+  model.setAct(act, t);
   return {
     tick: tick & 0xffff,
     over: false,

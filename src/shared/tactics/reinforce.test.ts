@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Room } from '../room';
-import { DROP_DELAY, INCOME_BASE, INCOME_POINT } from './data';
+import { DROP_DELAY, FIRST, INCOME_BASE, INCOME_POINT, SQUAD_TYPES } from './data';
 import { pointsOf } from './points';
 import { ROLES, dropOf, flanksOf, holds, incomeOf, landingOf, landsAt } from './reinforce';
 
@@ -15,6 +15,13 @@ describe('reinforcements', () => {
     points[1].owner = 1;
     expect(incomeOf(0, points)).toBe(INCOME_BASE + 2 * INCOME_POINT);
     expect(incomeOf(1, points)).toBe(INCOME_BASE + INCOME_POINT);
+  });
+
+  // The user, 2026-12-24: at 30 s, a side behind was often wiped out before its next squad.
+  it('pays for a squad of Scouts in 15 s to a side that holds no point', () => {
+    const scouts = SQUAD_TYPES.find(k => k.name === FIRST)!;
+    const income = incomeOf(0, pointsOf('highline', world()));
+    expect(scouts.cost / income).toBeLessThanOrEqual(15);
   });
 
   it('lends the generator to whoever holds B', () => {

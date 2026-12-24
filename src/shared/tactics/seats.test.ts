@@ -46,16 +46,22 @@ describe('two AI seats', () => {
       expect(t.squads().filter(s => s.team === 1)).toHaveLength(FULL_FORCE.length);
       let k = 0;
       let taken = false;
+      const sent = new Set<number>();
       for (; k < (CLOCK + 5) * TICK_HZ && !t.result(); k++) {
         room.tick();
+        for (const s of t.squads()) {
+          if (s.command.kind === 'move') {
+            sent.add(s.team);
+          }
+        }
         taken ||= t.points().some(p => p.owner >= 0);
       }
       const r = t.result();
       expect(r).toBeDefined();
       expect(k).toBeLessThanOrEqual((CLOCK + 1) * TICK_HZ);
       // Both commanders sent their squads out: each side took a point, or fought for one.
-      const moved = t.squads().filter(s => s.command.kind === 'move');
-      expect(new Set(moved.map(s => s.team))).toEqual(new Set([0, 1]));
+      // Seen over the match: at its end a side may have no squad up, its next one not landed.
+      expect(sent).toEqual(new Set([0, 1]));
       // Not by held(), a majority's seconds: a point each all match gives none.
       expect(taken).toBe(true);
       // Each side's view of the same end: a win for one is a loss for the other.

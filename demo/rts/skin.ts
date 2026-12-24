@@ -257,6 +257,9 @@ export const SKIN = `
 }
 /* A type's insignia (insignia.ts), two CSS pixels a pixel, in a picture's lower left corner. */
 .rts-page .badge {
+  box-sizing: content-box;
+  padding: 2px;
+  background: #14161ce6;
   position: absolute;
   left: 2px;
   bottom: 2px;

@@ -19,8 +19,8 @@ export const REQ_STYLE = `
 #rts-req .card { display: flex; flex-direction: column; background: #262a33; box-shadow: inset 1px 1px 0 #596072, 0 0 0 1px #07080b; }
 #rts-req .add { flex: 1; display: grid; grid-template-columns: 72px 1fr; gap: 0 10px; padding: 9px; cursor: pointer; }
 #rts-req .add img { grid-row: span 2; width: 72px; height: 72px; }
-#rts-req .badge { position: absolute; left: 11px; top: 59px; fill: var(--team, #f2c94c); }
-#rts-req .slot .badge { left: 8px; top: 36px; }
+#rts-req .badge { position: absolute; left: 11px; top: 55px; box-sizing: content-box; padding: 2px; background: #14161ce6; fill: var(--team, #f2c94c); }
+#rts-req .slot .badge { left: 8px; top: 32px; }
 #rts-req .add b { font-size: 15px; color: #fff; }
 #rts-req .add small { color: #b4b0a4; font-size: 11px; line-height: 1.35; }
 #rts-req .add:hover { background: #343949; }

@@ -24,7 +24,7 @@ type Deps = Omit<Parameters<typeof createFleet>[0], 'generator' | 'post'> &
   Omit<Parameters<typeof createPilots>[0], 'fleet' | 'reserve'> & {
     /** The fighters on their way in a drop. */
     flying: () => readonly number[];
-    /** Sends `team` a free squad of `men` at most (drops.ts rally()): which. */
+    /** Sends `team` a free squad of `men` at most (tactics.ts rally()): which. */
     rally: (team: number, men: number) => Squad | undefined;
     seats: () => readonly Seat[];
   };

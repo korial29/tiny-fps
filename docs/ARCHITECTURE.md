@@ -1391,20 +1391,29 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
   requisition's wait; `Room.held` freezes the room while the requisition is
   open; `Player.driven` false lets the room play the hero (the page follows him
   from the snapshots, `predict.ts`).
-- **Protocol** (`protocol/tactics.ts`). Page to room, JSON: `order`, `buy`,
+- **Protocol** (`protocol/tactics.ts`). Page to room, JSON: `order`,
   `recruit` (a click on a new squad while a side has fewer than 4: paid, loaded
   for `TRAIN_TIME`, held by another click, refunded with `cancel`,
-  `tactics/training.ts`, then flown in, `tactics/recruit.ts`; the AI commander
-  buys none), `ready` (the requisition's force), `possess` (Tab). Room to page: the binary
+  `tactics/training.ts`, then flown in, `tactics/recruit.ts`), `ready` (the requisition's force), `possess` (Tab). Room to page: the binary
   MSG_TACTICS frame each `FRAME_EVERY` (0.5 s): points, bank, seen enemies, each
-  side's hold, reinforcements and fighters, our squads (order, kind, fighters,
-  formation, stance, high ground), those being loaded and the drops we may see; the roster's
+  side's hold, squads bought and fighters, our squads (number, order, kind, fighters,
+  formation, stance, high ground), the kind of the squad of each enemy seen, those being loaded and the drops we may see; the roster's
   `tactics: { seat, held, wait, open }`; and each match's end, `{ t: 'tactics', end }`.
   A server's room speaks first: `{ t: 'world', map, open, print }` on connection
   (`server/tactics.ts` `greet()`). The page draws that map and joins with
   `world: print` (`demo/rts/link/meet.ts`); a join with no print or another is
   refused (`OTHER_WORLD`), so a page or a server from before 2026-12-23 cannot
   play with a newer one.
+- **Troops** (the user, 2026-12-24, strictly as in Dune 2000). New squads, bought
+  from the right panel's cards, are the one way to add fighters during a match: a
+  squad's fallen never come back. A squad with nobody up and nobody in flight is
+  lost (`tactics/roll.ts`): off the field and its slot free at once, still in the
+  match's account. The others keep their numbers (`Squad.n`) and a new one takes the
+  lowest free; `Squad.wave` tells it from those that had the number before it, over
+  the wire too. Its bodies are used again by `recruit.ts`. The generator's cut
+  is on a new squad's price. The AI commander buys as a person does (`ai.ts`,
+  `commander.ts` `buying()`): the kinds it lost, saving up for them, or with one
+  squad or none left the dearest it can pay for; never more squads than it deployed.
 - **Seats** (`seating.ts`). The first person to join takes red, the second blue,
   each in a bot's body of his team; a third is refused (`{ t: 'full', why }`).
   The match starts once both are ready, or `READY_WAIT` (60 s) after the first
@@ -1425,16 +1434,16 @@ the flag under a layer of its own; nothing of it is in the main bundle (the
     from the squads' budget (`SeatPlan.vehicles`), or from the bank, loaded as a
     squad is (`tactics/loading.ts`: one at a time, held, cancelled, its place
     kept) and at the pool `DROP_DELAY` after the click (`fleet.ts`). The AI's is
-    bought at once. A lost one costs `REBUY_SHARE`
+    bought at once. A lost one costs `AGAIN_SHARE`
     of its price. The prices are in `data.ts`.
   - **The last chance** (`chance.ts`), which no one buys: a plane and a squad,
     free, once a match, when the enemy holds the majority of the points and
     `LEFT` (half) at most of the fighters a side deployed is left, up or on their
     way in a drop. The plane comes `COMES_IN` seconds later whatever the side's
     jeeps (`Fleet.grant()`) and circles the point nearest its base until told
-    otherwise. The squad is the side's neediest (`reinforce.ts` `neediest()`: a
-    wiped one first, one with a drop on its way last), brought back to
-    `FREE_MEN` fighters by the usual drop (`drops.ts` `rally()`). Both sides are
+    otherwise. The squad is a new one of the kind the side lost last, in a free slot;
+    with none free or none lost, the side's neediest (`reinforce.ts` `neediest()`)
+    has its fallen brought back, `FREE_MEN` at most (`tactics.ts` `rally()`). Both sides are
     told (the frame's `chances`, the page's `news.ts`), in the fog too.
   - Each has a fixed slot of `Room.rovers` by side, place and kind
     (`indexOf()`). `Room.slots` keeps the unused ones empty

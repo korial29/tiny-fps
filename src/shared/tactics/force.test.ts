@@ -1,20 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import {
-  BUDGET,
-  DEFAULT_FORCE,
-  ENEMY_FORCES,
-  MAX_SQUADS,
-  RESERVE,
-  SMALL_FORCES,
-  SQUAD_TYPES,
-} from './data';
+import { BUDGET, DEFAULT_FORCE, ENEMY_FORCES, MAX_SQUADS, SMALL_FORCES, SQUAD_TYPES } from './data';
 import {
   SHOP,
   canAdd,
   costOfForce,
   enemyForce,
   leftOf,
-  rebuyOf,
+  reserveOf,
   valid,
   withType,
   without,
@@ -39,9 +31,8 @@ describe('the requisition’s maths', () => {
     expect(without([0, 1, 2], 1)).toEqual([0, 2]);
   });
 
-  it('buys a wiped squad back for half its type’s price, rounded, and RESERVE is the dearest', () => {
-    expect(SQUAD_TYPES.map((_, t) => rebuyOf(t))).toEqual([40, 30, 55]);
-    expect(RESERVE).toBe(Math.max(...SQUAD_TYPES.map((_, t) => rebuyOf(t))));
+  it('keeps the dearest kind’s price in reserve', () => {
+    expect(reserveOf(SQUAD_TYPES)).toBe(110);
   });
 
   it('rejects an empty force, a fifth squad, an unknown type and an overspend', () => {

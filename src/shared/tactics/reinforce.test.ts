@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Room } from '../room';
-import { DROP_DELAY, GENERATOR_CUT, INCOME_BASE, INCOME_POINT, TOP_UP } from './data';
-import { rebuyOf } from './force';
+import { DROP_DELAY, INCOME_BASE, INCOME_POINT } from './data';
 import { pointsOf } from './points';
-import { ROLES, costOf, dropOf, flanksOf, holds, incomeOf, landingOf, landsAt } from './reinforce';
+import { ROLES, dropOf, flanksOf, holds, incomeOf, landingOf, landsAt } from './reinforce';
 
 const world = () => new Room({ map: 'highline' }).world;
 
@@ -18,17 +17,7 @@ describe('reinforcements', () => {
     expect(incomeOf(1, points)).toBe(INCOME_BASE + INCOME_POINT);
   });
 
-  it('tops up a squad with 3 up or fewer, buys a wiped one back, and the generator cuts both', () => {
-    expect(costOf(4, false, 0)).toBe(Infinity);
-    expect(costOf(3, false, 0)).toBe(TOP_UP);
-    expect(costOf(2, false, 0)).toBe(TOP_UP);
-    expect(costOf(1, false, 0)).toBe(TOP_UP);
-    expect(costOf(0, false, 0)).toBe(40);
-    expect(costOf(0, false, 1)).toBe(30);
-    expect(costOf(0, false, 2)).toBe(rebuyOf(2));
-    expect(costOf(2, true, 0)).toBe(TOP_UP * (1 - GENERATOR_CUT));
-    expect(costOf(0, true, 0)).toBe(40 * (1 - GENERATOR_CUT));
-    expect(costOf(3, true, 0)).toBe(TOP_UP * (1 - GENERATOR_CUT));
+  it('lends the generator to whoever holds B', () => {
     const points = pointsOf('highline', world());
     points[1].owner = 1;
     expect(holds(points, 1, 'generator')).toBe(true);

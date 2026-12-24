@@ -12,9 +12,9 @@ type Vec3 = [number, number, number];
  * side picks 1 to MAX_SQUADS squads of the types below on a budget of BUDGET points. `role` is the
  * class (ROLE in shared/kit.ts: marine 0, ninja 1, hunter 4), `size` the fighters a squad has,
  * `cost` its price in points, `about` the line the requisition screen shows. What is not spent goes
- * to the bank at the drop; a wiped squad is bought back for REBUY_SHARE of its type's price.
+ * to the bank at the drop.
  */
-export const [BUDGET, MAX_SQUADS, MAX_SIZE, REBUY_SHARE] = [300, 4, 4, 0.5];
+export const [BUDGET, MAX_SQUADS, MAX_SIZE] = [300, 4, 4];
 
 /** Everyone: room for the biggest force a side may requisition, MAX_SQUADS squads of MAX_SIZE. */
 export const ALL = 2 * MAX_SQUADS * MAX_SIZE;
@@ -93,14 +93,14 @@ export const CAPTURE = 8;
 export const WIN_HOLD = 240;
 /**
  * Reinforcements (lot 2, 2026-12-20, after Ground Control): each side's points come in at
- * INCOME_BASE a second and INCOME_POINT more for each control point it holds. A squad with
- * TOP_UP_AT fighters up or fewer is topped up for TOP_UP; one wiped out is bought back whole for
- * REBUY_SHARE of its type's cost (force.ts rebuyOf()); they land DROP_DELAY seconds later at its side's landing zone, LANDING metres from its
- * base toward the middle. The generator (B) cuts the price by GENERATOR_CUT.
+ * INCOME_BASE a second and INCOME_POINT more for each control point it holds. They buy new squads
+ * alone, at the requisition's price (recruit.ts): a squad's fallen do not come back (the user,
+ * 2026-12-24, as in Dune 2000; until then a squad was topped up for 20 and a wiped one bought back
+ * at half price). A squad lands DROP_DELAY seconds after the click at its side's landing zone,
+ * LANDING metres from its base toward the middle. The generator (B) cuts the price by GENERATOR_CUT.
  */
 export const [INCOME_BASE, INCOME_POINT] = [1, 1];
-// TOP_UP_AT 3 (the main session, 2026-12-20; 2 at first): a squad one short may be topped up.
-export const [TOP_UP_AT, TOP_UP, DROP_DELAY] = [3, 20, 15];
+export const DROP_DELAY = 15;
 export const [GENERATOR_CUT, LANDING] = [0.25, 6];
 /**
  * A new squad's DROP_DELAY in two (training.ts, the user, 2026-12-23): the dropship's flight in
@@ -115,14 +115,6 @@ export const TRAIN_TIME = DROP_DELAY - FLIGHT_TIME;
  * for at.
  */
 export const [ZONE_R, ZONE_LEVEL, ZONE_ROOF, ZONE_FAR, ZONE_STEP] = [6, 0.05, 2.5, 60, 1];
-/**
- * The enemy commander spends its bank as soon as it covers a buy (lot 4, 2026-12-20: buying at
- * most every COMMAND_EVERY seconds, it banked up to ~588 points): a wiped squad first, then the
- * weakest. A top-up keeps RESERVE (the dearest rebuy, Heavy's) in the bank while another squad is down to NEAR_WIPE
- * fighters or fewer, close to wiping, so that its buy-back is not starved.
- */
-export const NEAR_WIPE = 1;
-export const RESERVE = Math.max(...SQUAD_TYPES.map(t => Math.round(t.cost * REBUY_SHARE)));
 /**
  * The fog over the enemy's markers (lot 2): an enemy shows within FOG_R metres of a fighter of
  * ours, or in his line of sight up to SIGHT_R. Seconds between two looks.

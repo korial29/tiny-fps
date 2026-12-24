@@ -11,6 +11,7 @@ import type { Room } from '../room';
 import type { TeamView } from '../room/view';
 import { FORMATIONS } from './formation';
 import { FRAME_EVERY } from './data';
+import { typesOf } from './squads';
 import type { Command } from './squads';
 import type { Tactics } from './tactics';
 import { isCrew } from './vehicles/fleet';
@@ -60,8 +61,8 @@ export const vehiclesOf = (t: Tactics, team: number): TacticsVehicle[] => {
     });
 };
 
-/** The frame without its vehicles. */
-const bare = (room: Room, t: Tactics, team: number): TacticsFrame => ({
+/** The frame without its vehicles nor whom it sees. */
+const bare = (t: Tactics, team: number): Omit<TacticsFrame, 'seen' | 'seenTypes'> => ({
   points: t.points().map(p => ({ owner: p.owner, bar: p.bar })),
   squads: t
     .squads()
@@ -70,6 +71,8 @@ const bare = (room: Room, t: Tactics, team: number): TacticsFrame => ({
     .map(sq => {
       const c = sq.command;
       return {
+        n: sq.n,
+        wave: sq.wave,
         order: orderOf(c),
         aggressive: sq.aggressive,
         formation: FORMATIONS.indexOf(sq.formation),
@@ -86,7 +89,6 @@ const bare = (room: Room, t: Tactics, team: number): TacticsFrame => ({
     .map(d => ({ team: d.team, n: d.n, left: d.left, due: d.due & 0xffff, at: d.at })),
   trainings: t.trainings(team),
   bank: t.bank()[team] ?? 0,
-  seen: seenOf(room, t, team),
   held: t.held(),
   bought: t.bought(),
   up: t.sides(),
@@ -101,10 +103,15 @@ const bare = (room: Room, t: Tactics, team: number): TacticsFrame => ({
 /** Team `team`'s MSG_TACTICS frame as the match stands, its vehicles the last chances come and its jeep being loaded with it when there are any. */
 export const frameOf = (room: Room, t: Tactics, team: number): TacticsFrame => {
   const vehicles = vehiclesOf(t, team);
+  // The enemies in sight and their squads' kinds: nothing of the others.
+  const seen = seenOf(room, t, team);
+  const types = typesOf(t.squads());
   const chances = t.chances();
   const loading = t.vehicleLoading(team);
   return {
-    ...bare(room, t, team),
+    ...bare(t, team),
+    seen,
+    seenTypes: seen.map(id => types.get(id) ?? -1),
     ...(vehicles.length ? { vehicles } : {}),
     ...(chances.length ? { chances } : {}),
     ...(loading ? { loading } : {}),

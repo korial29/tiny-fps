@@ -101,13 +101,12 @@ export const createSeatOrders = (o: {
   byId: () => ReadonlyMap<number, { info: { team: number } }>;
   sees: (team: number, id: number) => boolean;
   alive: (id: number) => PlayerState | undefined;
-  buy: (sq: Squad, pad?: boolean) => boolean;
 }) => {
   const { move, formation, hold, stop, cover, retreat, attack, stance } = o.orders;
   /**
    * Seat `seat`'s order `c` to its squad `n` (Squad.n), as a room receives it: refused (false) for
    * a squad of another side, a seat the AI plays, or an attack on a fighter of its own side or in
-   * its fog. Whether it was given (a buy: bought).
+   * its fog. Whether it was given.
    */
   return (seat: number, n: number, c: SeatOrder): boolean => {
     const sq = o.squads().find(q => q.team === seat && q.n === n);
@@ -124,8 +123,6 @@ export const createSeatOrders = (o: {
         }
         attack(sq, c.foe);
         return true;
-      case 'buy':
-        return o.buy(sq, c.pad ?? false);
       case 'formation':
         formation(sq, c.to);
         return true;

@@ -49,9 +49,7 @@ export type SeatOrder =
   /** The formation `to`, or the next one (F). */
   | { kind: 'formation'; to?: Formation }
   /** Aggressive or not, or the other stance (V). */
-  | { kind: 'stance'; aggressive?: boolean }
-  /** Reinforce (R; `pad`: Shift with R, on a flank, A or C, this side holds: reinforce.ts landsAt()). */
-  | { kind: 'buy'; pad?: boolean };
+  | { kind: 'stance'; aggressive?: boolean };
 
 /** A seat as `plan` sets it up, its hero not yet down. */
 export const seatOf = (plan: SeatPlan): Seat => ({

@@ -6,7 +6,9 @@ import type { Peer } from '../../../test/bot';
 import { input } from '../../../test/room';
 import { KEY } from '../types';
 import { createMatch } from './match';
-import { PAD, orderText } from './hook';
+import { TICK_HZ } from '../constants/core';
+import { TRAIN_TIME } from './data';
+import { orderText } from './hook';
 import { parseTacticsText } from '../protocol/tactics';
 import type { SeatOrder } from './seats';
 
@@ -87,33 +89,34 @@ describe('the room reads a commander’s messages (tactics/hook.ts)', () => {
     expect(room.tactics!.text(0, JSON.stringify({ t: 'join', name: 'x' }))).toBe(false);
   });
 
-  it('buys a squad by order (Shift: on the pad) and by type', () => {
+  it('buys no squad’s fallen back (the user, 2026-12-24)', () => {
     const { send, room, t } = deployed();
     room.tick();
     t.bank()[0] = 10_000;
     const sq = t.squads().find(s => s.team === 0)!;
     t.alive(sq.ids[1])!.down = 1;
     room.tick();
-    send({ t: 'order', squads: [sq.n], kind: 'buy', arg: PAD });
-    expect(t.bought()[0]).toBe(1);
-    expect(t.drops().some(d => d.team === 0 && d.n === sq.n)).toBe(true);
+    send({ t: 'order', squads: [sq.n], kind: 'buy' });
+    send({ t: 'buy', kind: sq.type });
+    expect(t.bought()[0]).toBe(0);
+    expect(t.drops()).toEqual([]);
   });
 
   for (const [flank, i] of [
     ['A', 0],
     ['C', 2],
   ] as const) {
-    it(`lands a Shift+R buy on flank ${flank} when its side holds only that one`, () => {
+    it(`lands a new squad bought with Shift on flank ${flank} when its side holds only that one`, () => {
       const { send, room, t } = deployed();
       room.tick();
       t.bank()[0] = 10_000;
-      const pad = t.points()[i];
-      pad.owner = 0;
-      const sq = t.squads().find(s => s.team === 0)!;
-      t.alive(sq.ids[1])!.down = 1;
-      room.tick();
-      send({ t: 'order', squads: [sq.n], kind: 'buy', arg: PAD });
-      expect(t.drops().find(d => d.team === 0 && d.n === sq.n)?.at).toEqual(pad.at);
+      const at = t.points()[i];
+      send({ t: 'recruit', kind: 0, pad: true });
+      for (let k = 0; k < TRAIN_TIME * TICK_HZ; k++) {
+        Object.assign(at, { owner: 0, bar: 1 });
+        room.tick();
+      }
+      expect(t.drops().find(d => d.team === 0)?.at).toEqual(at.at);
     });
   }
 });
@@ -129,8 +132,6 @@ describe('orderText(): a seat order as its page sends it', () => {
       { kind: 'cover' },
       { kind: 'formation' },
       { kind: 'stance' },
-      { kind: 'buy' },
-      { kind: 'buy', pad: true },
     ];
     for (const o of orders) {
       const m = orderText(2, o);

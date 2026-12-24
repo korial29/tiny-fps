@@ -1,11 +1,11 @@
 // The vehicles' part of the requisition's maths (the user, 2026-12-22): what a side's vehicles cost
 // from the same budget as its squads, and the enemy commander's seeded pick. Only a map with motor
 // pools (WorldDef.open) sells any: elsewhere Shop.vehicles is unset. Pure, no DOM (shop.test.ts).
-import { GENERATOR_CUT, REBUY_SHARE } from '../data';
+import { GENERATOR_CUT } from '../data';
 import { enemyForce, leftOf, valid } from '../force';
 import type { Force, Shop } from '../force';
 import type { WorldDef } from '../../world';
-import { JEEP, MAX_VEHICLES, TAKES, VEHICLE_KINDS } from './data';
+import { AGAIN_SHARE, JEEP, MAX_VEHICLES, TAKES, VEHICLE_KINDS } from './data';
 
 /** `shop` with the vehicles for sale on `def`: none without motor pools. */
 export const stocked = (shop: Shop, def: WorldDef): Shop =>
@@ -33,11 +33,11 @@ export const canAddVehicle = (
 export const validWith = (force: Force, vehicles: readonly number[], shop: Shop): boolean =>
   valid(force, shop) && vehicles.length <= MAX_VEHICLES && leftWith(force, vehicles, shop) >= 0;
 
-/** What a vehicle of `kind` costs during the match: a lost one bought `again` at the squads' share, the generator's cut off. */
+/** What a vehicle of `kind` costs during the match: a lost one bought `again` at AGAIN_SHARE, the generator's cut off. */
 export const vehicleCost = (kind: number, shop: Shop, again: boolean, generator: boolean): number =>
   Math.round(
     (shop.vehicles?.[kind]?.cost ?? Infinity) *
-      (again ? REBUY_SHARE : 1) *
+      (again ? AGAIN_SHARE : 1) *
       (generator ? 1 - GENERATOR_CUT : 1),
   );
 

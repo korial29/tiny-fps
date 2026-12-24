@@ -1,28 +1,16 @@
-// Reinforcements (lot 2, 2026-12-20, after Ground Control): each side's points, what a squad's
-// reinforcement costs, and where it lands. The buildings on the points lend their holder a bonus:
+// Reinforcements (lot 2, 2026-12-20, after Ground Control; new squads alone since the user's
+// 2026-12-24): each side's points, and where a drop lands. The buildings on the points lend their holder a bonus:
 // since the user's identical flanks (2026-12-21, data.ts RADAR_R) each flank, A (the relay mast)
 // and C (the landing pad) alike, takes its holder's drops forward in place of the side's landing
-// zone and shows the enemies round it (fog.ts); the centre, B's generator, makes reinforcements
-// cheaper. Lot 2 (2026-12-20) gave A the fog over the whole map and C alone the drops: the point
+// zone and shows the enemies round it (fog.ts); the centre, B's generator, makes new
+// squads cheaper. Lot 2 (2026-12-20) gave A the fog over the whole map and C alone the drops: the point
 // near blue lent the stronger bonus.
 // Pure, no DOM (reinforce.test.ts); tactics.ts keeps the bank and the drops under way.
 import { ashore, navOf } from '../nav';
 import type { Vec3 } from '../nav';
 import type { World } from '../world';
-import {
-  DROP_DELAY,
-  GENERATOR_CUT,
-  INCOME_BASE,
-  INCOME_POINT,
-  LANDING,
-  MAX_SIZE,
-  SQUAD_TYPES,
-  TOP_UP,
-  TOP_UP_AT,
-} from './data';
-import type { Kinds } from './data';
+import { DROP_DELAY, INCOME_BASE, INCOME_POINT, LANDING, MAX_SIZE } from './data';
 import { openAt, openZone } from './zone';
-import { rebuyOf } from './force';
 import type { Point } from './points';
 
 /** The role of each point's building, A to C: a flank (drop and radar) or the centre (generator). */
@@ -47,30 +35,8 @@ export const incomeOf = (team: number, points: readonly Point[]): number =>
   INCOME_BASE + INCOME_POINT * points.filter(p => p.owner === team).length;
 
 /**
- * What a squad with `up` fighters standing or in flight costs to reinforce: topped up with
- * TOP_UP_AT or fewer (and short of its type's size), bought back whole (at half its `type`'s price, rebuyOf()) when wiped out with none in flight, nothing to buy otherwise (Infinity); the generator's cut
- * off with `cheaper`. `type` indexes `kinds`.
- */
-export const costOf = (
-  up: number,
-  cheaper: boolean,
-  type: number,
-  kinds: Kinds = SQUAD_TYPES,
-): number => {
-  const full =
-    up >= kinds[type].size
-      ? Infinity
-      : up === 0
-        ? rebuyOf(type, kinds)
-        : up <= TOP_UP_AT
-          ? TOP_UP
-          : Infinity;
-  return cheaper ? Math.round(full * (1 - GENERATOR_CUT)) : full;
-};
-
-/**
- * The squad a side's last chance brings back (the user, 2026-12-23), by its place in `squads`: a
- * wiped one first, then the one short of the most fighters (`lost`), the first of two alike. One
+ * The squad whose fallen a side's last chance brings back when it can have no new one (the user,
+ * 2026-12-23 and 24), by its place in `squads`: one with nobody up first, then the one short of the most fighters (`lost`), the first of two alike. One
  * with a drop already on its way (`coming`) comes after the others, so that what was paid for is
  * not lost; undefined when none is short of anyone.
  */
@@ -153,10 +119,10 @@ export const landingOf = (w: World, team: number): Vec3 => {
 };
 
 /**
- * Where a reinforcement of `team` lands: with `pad` (Shift with R; the AI commander always asks),
+ * Where a reinforcement of `team` lands: with `pad` (Shift with the click; the AI commander always asks),
  * the flank it holds nearest the squad's goal, the fight it is sent to (either flank alike, the
  * user's identical flanks, 2026-12-21), the one nearer home on a tie; without, the nearer to that
- * goal of its landing zone and the flanks it holds. A goal unknown (a squad wiped out holding): the
+ * goal of its landing zone and the flanks it holds. A goal unknown (a new squad): the
  * flank nearest the enemy's zone with `pad`, else the landing zone.
  */
 export const landsAt = (

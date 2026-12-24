@@ -16,9 +16,6 @@ import type { Tactics } from './tactics';
 import { validWith } from './vehicles/shop';
 import type { VehicleOrder } from './vehicles/types';
 
-/** The `arg` of a buy order that lands it on the landing pad (Shift with R). */
-export const PAD = 'pad';
-
 type Order = Extract<TacticsText, { t: 'order' }>;
 
 /** The message of seat order `o` to squad `n`, as a commander's page sends it (control.ts). */
@@ -34,8 +31,6 @@ export const orderText = (n: number, o: SeatOrder): Order => {
       };
     case 'attack':
       return { ...order, kind: 'attack', foe: o.foe };
-    case 'buy':
-      return { ...order, kind: 'buy', ...(o.pad ? { arg: PAD } : {}) };
     case 'formation':
       return { ...order, kind: 'formation', ...(o.to ? { arg: o.to } : {}) };
     case 'stance':
@@ -75,8 +70,6 @@ const seatOrder = (m: Order): SeatOrder => {
         : { kind: 'move', at: m.to! };
     case 'attack':
       return { kind: 'attack', foe: m.foe! };
-    case 'buy':
-      return m.arg === PAD ? { kind: 'buy', pad: true } : { kind: 'buy' };
     case 'formation': {
       const to = FORMATIONS.find(f => f === m.arg);
       return to ? { kind: 'formation', to } : { kind: 'formation' };
@@ -147,15 +140,6 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
         }
         return;
       }
-      case 'buy': {
-        // The first squad of that type its side can buy for.
-        const pad = m.pad ? { pad: true } : {};
-        t.squads().some(
-          sq =>
-            sq.team === seat && sq.type === m.kind && t.order(seat, sq.n, { kind: 'buy', ...pad }),
-        );
-        return;
-      }
       case 'recruit':
         t.recruit(seat, m.kind, m.pad, m.cancel);
         return;
@@ -177,8 +161,8 @@ export const tacticsHook = (room: Room, t: Tactics, start: () => void = () => {}
         }
         return;
       case 'drop':
-        // No page sends it (2026-12-21): a drop lands at the side's zone or, Shift+R, on the pad
-        // (C), a buy's `arg` PAD; no spot is chosen in a match yet.
+        // No page sends it (2026-12-21): a drop lands at the side's zone or, with Shift, on a
+        // flank held (`pad`); no spot is chosen in a match yet.
         return;
     }
   };

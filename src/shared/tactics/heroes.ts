@@ -42,7 +42,7 @@ export const createHeroes = (o: {
   ticks: () => number;
   /** The fighters out of the match: a takeover moves the hero's place in it to his heir's. */
   dead: Set<number>;
-  /** The drops under way told of a takeover (drops.ts swap()). */
+  /** The drops, the bench and the roll told of a takeover (tactics.ts). */
   swap: (a: number, b: number) => void;
   refresh: () => void;
   /** Whether the match is under way (setup() done). */
@@ -88,14 +88,14 @@ export const createHeroes = (o: {
     if (o.ticks() - seat.downAt < DEATH_VIEW * TICK_HZ) {
       return 'dying';
     }
-    return heirOf(o.squads(), hero, alive, me.state) === undefined ? 'none' : 'down';
+    return heirOf(o.squads(), hero, me.info.team, alive, me.state) === undefined ? 'none' : 'down';
   };
 
   /** Seat `seat`'s hero takes over his heir's body (takeover.ts); the fighter lies where he fell. */
   const takeOver = (seat: Seat) => {
     const hero = seat.hero!;
     const me = o.byId().get(hero)!;
-    const heir = heirOf(o.squads(), hero, alive, me.state);
+    const heir = heirOf(o.squads(), hero, me.info.team, alive, me.state);
     const p = heir === undefined ? undefined : o.byId().get(heir);
     if (!p) {
       return;

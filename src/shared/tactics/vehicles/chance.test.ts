@@ -8,7 +8,7 @@ import { MSG_TACTICS } from '../../protocol/constants';
 import { decodeTactics } from '../../protocol/tactics';
 import { NOBODY } from '../../types';
 import type { Every } from '../../types';
-import { DROP_DELAY } from '../data';
+import { DROP_DELAY, TRAIN_TIME } from '../data';
 import { createMatch } from '../match';
 import { neediest } from '../reinforce';
 import { cornered } from './chance';
@@ -17,13 +17,13 @@ import { COMES_IN, FREE_MEN, JEEP, LAST, LEFT, PLANE, SLOTS } from './data';
 const every: Every = () => () => {};
 
 /** Two human seats, two Assault squads each: nothing moves unless told; red's commander at `peer`. */
-const start = (red: number[] = []) => {
+const start = (red: number[] = [], force: number[] = [0, 0]) => {
   const m = createMatch({ map: 'highline', seed: 5, open: 1 }, every);
   const peer = join(m.room, 'hero');
   m.start();
   const t = m.tactics;
   t.setupSeats([
-    { kind: 'human', hero: m.human()!.info.id, force: [0, 0], vehicles: red },
+    { kind: 'human', hero: m.human()!.info.id, force, vehicles: red },
     { kind: 'human', force: [0, 0] },
   ]);
   m.go();
@@ -113,7 +113,8 @@ describe('the last chance’s plane', () => {
     fell(0, 4);
     tick(1);
     (t.bank() as number[])[0] = 500;
-    expect(t.buy(t.squads().find(s => s.team === 0 && s.n === 1)!)).toBe(true);
+    expect(t.recruit(0, 0)).toBe(true);
+    tick(TRAIN_TIME * TICK_HZ);
     hold(1);
     tick(5);
     expect(plane(0).state).toBe('none');
@@ -191,7 +192,7 @@ describe('the last chance’s free squad', () => {
   const squad = (t: ReturnType<typeof start>['t'], n: number) =>
     t.squads().find(s => s.team === 0 && s.n === n)!;
 
-  it('is the side’s most depleted one, brought back full by a drop, for free, once', () => {
+  it('is a new one of the kind lost last in a free slot, flown in for free, once', () => {
     const { t, tick, hold, fell } = start();
     hold(1);
     // Squad 2 wiped, squad 1 whole.
@@ -211,20 +212,32 @@ describe('the last chance’s free squad', () => {
     expect(t.drops()).toEqual([]);
   });
 
-  it('leaves a squad whose bought drop is on its way and takes the next', () => {
-    const { t, tick, hold, fell } = start();
+  it('is of the last kind lost, whatever the first', () => {
+    const { t, tick, hold, fell } = start([], [2, 1, 0]);
     fell(0, 4);
     tick(1);
-    (t.bank() as number[])[0] = 500;
-    t.buy(squad(t, 1));
-    // The drop's four count as left: squad 1 wiped too makes it half.
-    fell(0, 4);
+    fell(0, 3);
     hold(1);
     tick(1);
-    expect(t.drops().map(d => [d.n, d.ids.length])).toEqual([
-      [1, 4],
-      [0, 4],
-    ]);
+    expect(t.lost().map(l => l.squad.type)).toEqual([0, 1]);
+    expect(t.drops()).toMatchObject([{ team: 0, n: 1 }]);
+    expect(squad(t, 1)).toMatchObject({ type: 1, wave: 1 });
+  });
+
+  it('is the neediest one’s fallen with no slot free, a loading’s counted', () => {
+    const { t, m, tick, hold } = start([], [1, 1, 1]);
+    (t.bank() as number[])[0] = 500;
+    expect(t.recruit(0, 1)).toBe(true);
+    const down = [0, 1, 1, 2, 2].map((n, k) => squad(t, n).ids[k ? 1 + (k % 2) : 1]);
+    for (const p of m.room.players().filter(q => down.includes(q.info.id))) {
+      p.state.down = 60;
+    }
+    hold(1);
+    tick(1);
+    const short = [1, 2].map(n => squad(t, n)).find(q => t.up(q) === 1)!;
+    expect(t.drops()).toMatchObject([{ team: 0, n: short.n }]);
+    expect(t.drops()[0].ids).toHaveLength(2);
+    expect(t.squads().filter(q => q.team === 0)).toHaveLength(3);
   });
 
   it('is the wiped one first, then the one short of the most, then any with a drop coming', () => {

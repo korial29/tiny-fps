@@ -2,6 +2,7 @@
 // (board.ts), and what a page that mounts the tactics (mount.ts) is told of it, for its side. Pure,
 // no DOM (result.test.ts).
 import type { Kinds } from './data';
+import type { Loss } from './roll';
 import type { Squad } from './squads';
 
 /** How a match ended (the end screen, board.ts). */
@@ -24,7 +25,7 @@ export interface Result {
     of: number;
     kills: number;
   }[];
-  /** The reinforcements each side bought. */
+  /** The squads each side bought during the match. */
   bought: number[];
   /** Each side's vehicles, where the map has any: jeeps bought, vehicles lost (its last chance's plane too), and their crews' kills. */
   vehicles?: { bought: number; lost: number; kills: number }[];
@@ -33,7 +34,7 @@ export interface Result {
 /**
  * The match's end as it stands at its last tick: `winner` the side that held the points or, with
  * `wiped`, the one left standing (-1: a draw on a wipe, else the clock ran out and `byTime`
- * decides), each squad's survivors (`up`) and kills.
+ * decides), each squad's survivors (`up`) and kills, those `lost` on the way too.
  */
 export const resultOf = (o: {
   winner: number;
@@ -43,22 +44,33 @@ export const resultOf = (o: {
   squads: readonly Squad[];
   kinds: readonly Kinds[];
   up: (id: number) => boolean;
-  frags: ReadonlyMap<number, number>;
+  kills: (sq: Squad) => number;
+  lost: readonly Loss[];
   bought: readonly number[];
   vehicles?: Result['vehicles'];
 }): Result => ({
   winner: o.winner >= 0 ? o.winner : o.byTime,
   reason: o.wiped ? 'wipe' : o.winner < 0 ? 'time' : 'points',
   seconds: o.seconds,
-  squads: o.squads.map(sq => ({
-    team: sq.team,
-    n: sq.n,
-    type: sq.type,
-    name: o.kinds[sq.team][sq.type].name,
-    up: sq.ids.filter(o.up).length,
-    of: sq.ids.length,
-    kills: sq.ids.reduce((k, id) => k + (o.frags.get(id) ?? 0), 0),
-  })),
+  // A lost squad's bodies may be another's since: nobody of it is up.
+  squads: [
+    ...o.lost.map(l => ({ ...l, up: 0 })),
+    ...o.squads.map(squad => ({
+      squad,
+      kills: o.kills(squad),
+      up: squad.ids.filter(o.up).length,
+    })),
+  ]
+    .sort((a, b) => a.squad.n - b.squad.n || a.squad.wave - b.squad.wave)
+    .map(({ squad: sq, kills, up }) => ({
+      team: sq.team,
+      n: sq.n,
+      type: sq.type,
+      name: o.kinds[sq.team][sq.type].name,
+      up,
+      of: sq.ids.length,
+      kills,
+    })),
   bought: [...o.bought],
   ...(o.vehicles ? { vehicles: o.vehicles } : {}),
 });
@@ -70,7 +82,7 @@ export interface TacticsResult {
   /** The winning team, or -1 for a draw. */
   winner: number;
   reason: Result['reason'];
-  /** The player's squads with nobody up at the end. */
+  /** The player's squads lost on the way, or with nobody up at the end. */
   squadsLost: number;
   /** The times the hero went down. */
   heroDowns: number;

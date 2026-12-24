@@ -4,7 +4,7 @@ import type { Every } from '../types';
 import { join } from '../../../test/bot';
 import { personaOf } from '../bot/persona';
 import type { Persona } from '../bot/types';
-import { WIN_HOLD } from './data';
+import { TRAIN_TIME, WIN_HOLD } from './data';
 import { createMatch } from './match';
 import type { TacticsOptions } from './match';
 import type { TacticsResult } from './result';
@@ -127,14 +127,11 @@ describe('a mounted match', () => {
 
   it('goes on while a drop bought before the last man fell is under way', () => {
     const { m } = setUp({ side: 0 });
-    const sq = m.tactics.squads().find(s => s.team === 0)!;
-    for (const p of m.room.players().filter(q => sq.ids.includes(q.info.id))) {
-      p.state.hp = 0;
-      p.state.down = 120;
-    }
-    m.room.tick();
     m.tactics.bank()[0] = 1000;
-    expect(m.tactics.buy(sq)).toBe(true);
+    expect(m.tactics.recruit(0, 0)).toBe(true);
+    for (let k = 0; k < TRAIN_TIME * TICK_HZ; k++) {
+      m.room.tick();
+    }
     wipe(m, 0);
     for (let k = 0; k < 5 * TICK_HZ; k++) {
       m.room.tick();

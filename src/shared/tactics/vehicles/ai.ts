@@ -24,7 +24,7 @@ export const createPilots = (o: {
   alive: (id: number) => PlayerState | undefined;
   sees: (team: number, id: number) => boolean;
   bank: readonly number[];
-  /** What it keeps in the bank beside a vehicle's price: its dearest rebuy (force.ts reserveOf()). */
+  /** What it keeps in the bank beside a vehicle's price: its dearest squad's (force.ts reserveOf()). */
   reserve: (team: number) => number;
 }) => {
   const { fleet, alive } = o;

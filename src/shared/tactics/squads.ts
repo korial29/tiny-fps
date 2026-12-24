@@ -46,8 +46,13 @@ export type Command =
 
 export interface Squad {
   team: number;
-  /** 0 to MAX_SQUADS - 1: its place in its side's force and its key (1 to 4). */
+  /**
+   * 0 to MAX_SQUADS - 1: its number and its key (1 to 4), its own till it is lost; a new squad takes
+   * the lowest one free (roll.ts).
+   */
   n: number;
+  /** How many squads of its side had its number before it this match: with `n`, which squad it is. */
+  wave: number;
   /** Its type (index into its side's Kinds, SQUAD_TYPES by default) and the class that type's fighters have. */
   type: number;
   role: number;
@@ -59,6 +64,10 @@ export interface Squad {
   /** How it stands at the spot it is sent to (formation.ts, key F). */
   formation: Formation;
 }
+
+/** Each fighter's squad's type, by id. */
+export const typesOf = (squads: readonly Squad[]): Map<number, number> =>
+  new Map(squads.flatMap(sq => sq.ids.map((id): [number, number] => [id, sq.type])));
 
 /** A player as the squads see him. */
 export interface Member {
@@ -96,6 +105,7 @@ export const squadsOf = (
       return {
         team,
         n,
+        wave: 0,
         type,
         role,
         ids,

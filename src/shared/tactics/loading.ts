@@ -66,6 +66,8 @@ export const createLoading = (o: {
       o.begin?.(job);
       return true;
     },
+    /** What a loading of `kind` started now costs `team`: Infinity when it can have none. */
+    price: (team: number, kind: number): number => o.price(team, kind, jobs),
     /** The loading of `kind` given up, its points back. Whether there was one. */
     cancel(team: number, kind: number): boolean {
       const job = find(team, kind);
@@ -98,3 +100,5 @@ export const createLoading = (o: {
     },
   };
 };
+
+export type Loading = ReturnType<typeof createLoading>;

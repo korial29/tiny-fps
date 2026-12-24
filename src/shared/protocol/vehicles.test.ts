@@ -11,6 +11,7 @@ const frame: TacticsFrame = {
   drops: [],
   bank: 5,
   seen: [],
+  seenTypes: [],
   held: [0, 0],
   bought: [0, 0],
   up: [4, 4],

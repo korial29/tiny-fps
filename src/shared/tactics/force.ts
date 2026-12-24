@@ -1,7 +1,7 @@
 // The requisition's maths (Claude's design, 2026-12-20): what a force costs, what may be added to
-// it, what a type is bought back for, and the enemy commander's seeded pick. Pure, no DOM
+// it, and the enemy commander's seeded pick. Pure, no DOM
 // (force.test.ts); requisition.ts draws the screen on it.
-import { BUDGET, ENEMY_FORCES, MAX_SQUADS, REBUY_SHARE, SMALL_FORCES, SQUAD_TYPES } from './data';
+import { BUDGET, ENEMY_FORCES, MAX_SQUADS, SMALL_FORCES, SQUAD_TYPES } from './data';
 import type { Kinds } from './data';
 import type { VehicleKind } from './vehicles/data';
 
@@ -37,13 +37,8 @@ export const withType = (force: Force, type: number, shop: Shop = SHOP): Force =
 /** The force without the squad in slot `k`. */
 export const without = (force: Force, k: number): Force => force.filter((_, i) => i !== k);
 
-/** What buying a wiped squad of `type` back costs: REBUY_SHARE of its price, rounded. */
-export const rebuyOf = (type: number, kinds: Kinds = SQUAD_TYPES): number =>
-  Math.round(kinds[type].cost * REBUY_SHARE);
-
-/** The dearest rebuy of `kinds`: what a top-up keeps in the bank (commander.ts, data.ts RESERVE). */
-export const reserveOf = (kinds: Kinds): number =>
-  Math.max(...kinds.map((_, t) => rebuyOf(t, kinds)));
+/** The dearest of `kinds`: what the AI commander keeps in the bank beside a jeep's price (vehicles/ai.ts), for a squad to replace. */
+export const reserveOf = (kinds: Kinds): number => Math.max(...kinds.map(t => t.cost));
 
 /** Whether `force` may be deployed: 1 to MAX_SQUADS squads of known kinds within the budget. */
 export const valid = (force: Force, shop: Shop = SHOP): boolean =>

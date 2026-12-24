@@ -73,11 +73,10 @@ describe.each([
     }
     expect(deep, 'fighter-ticks swimming').toBe(0);
     for (const team of [0, 1]) {
-      const ids = m.tactics
-        .squads()
-        .filter(s => s.team === team)
-        .flatMap(s => s.ids)
-        .filter(id => from.has(id));
+      // Those who landed, their squads lost since or not.
+      const ids = m.room
+        .players()
+        .flatMap(p => (p.info.team === team && from.has(p.info.id) ? [p.info.id] : []));
       const moved = ids.filter(id => far.get(id)! > 10);
       expect(moved.length, `team ${team}'s fighters on the move`).toBeGreaterThan(0.8 * ids.length);
     }

@@ -138,8 +138,8 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
     // rival's on the tower, higher in the wind, and ours by the trench.
     { who: 'colours', run: { rate: 6, from: 2.2 } },
     { who: 'banner', run: { rate: 5, from: 0 } },
-    // The fort's: two gun slits, then the two men on the wall walk.
-    { who: 'slit', fire: { slot: 31, shots: 3, gap: 3, seed: 1 } },
+    // The fort's: its right gun slit, then the two men on the wall walk. The left slit no longer
+    // fires (the user, 2026-12-24): the smoke hides it, its flash seemed to come from bare wall.
     { who: 'port', fire: { slot: 43, shots: 2, gap: 4, seed: 2 } },
     { who: 'gunner', fire: { slot: 22, shots: 3, gap: 3, seed: 3 } },
     { who: 'sentry', fire: { slot: 27, shots: 2, gap: 3, seed: 4 } },

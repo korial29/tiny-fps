@@ -29,6 +29,7 @@ RUNNERS = ('rear', 'lead', 'point')
 WATCH = ('west', 'mid', 'east')
 GUNNERS = ('gunner', 'sentry')
 # The tracers in the air (from, to, how far their light goes), and who fires each: the picture's lines run back to these muzzles.
+# The left slit's is only taken off the plate: nobody fires it (the user, 2026-12-24).
 TRAILS = {'point': ((446, 205), (516, 188), 4), 'lead': ((558, 176), (643, 150), 4), 'slit': ((497, 191), (586, 172), 4),
           'sentry': ((588, 172), (682, 151), 4), 'gunner': ((496, 151), (573, 127), 4), 'port': ((536, 204), (596, 186), 4)}
 # The flashes: the centre and the reach of their light, and the box of their ray. The right slit's lights the wall.

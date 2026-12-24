@@ -1,5 +1,5 @@
 """The assault briefing in motion, over the user's own picture (2026-12-24, assault_given.py): actors.py renders it
-moment by moment. Our three run up at the fort (assault_rig.py), its two men and its two slits fire, the two flags fly and
+moment by moment. Our three run up at the fort (assault_rig.py), its two men and its right gun slit fire, the two flags fly and
 our three behind the sandbags keep watch (assault_line.py), over a plate with none of them (assault_plate.py). The
 explosion on the slope and the camp fire stay painted and flicker (cinema/data.ts), as in the scene this one replaces."""
 import numpy as np
@@ -17,8 +17,8 @@ from .raid_given import H, W
 from .raid_plate import spread
 from .realism import Picture
 
-SLITS = ('slit', 'port')
-ACTORS = (Actor('colours', WAVES, False), Actor('banner', WAVES, False), *(Actor(who, 1, True) for who in (*SLITS, *GUNNERS)),
+# No shot from the left slit (the user, 2026-12-24): the smoke hides it, and its flash came out of a bare wall.
+ACTORS = (Actor('colours', WAVES, False), Actor('banner', WAVES, False), *(Actor(who, 1, True) for who in ('port', *GUNNERS)),
           *(Actor(who, 4, False) for who in WATCH), *(Actor(who, 4, who != 'rear') for who in RUNNERS))
 
 

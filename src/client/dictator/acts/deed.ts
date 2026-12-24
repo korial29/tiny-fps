@@ -1,0 +1,94 @@
+// The Dictator's act as his runner plays it (acts/): which scene he is in, its clock run on between
+// two snapshots, and the pose it took him from. Moved on by soldier/animate.ts, for him alone.
+import { ACT } from '../../../shared/boss/data';
+import { EXEC } from '../../../shared/constants/health';
+import { TICK_HZ } from '../../../shared/constants/core';
+import type { PlayerState } from '../../../shared/types';
+import { inv } from '../../body/constants';
+import { PARENT, RESTS, axis, mul, turn } from '../../rig';
+import type { Pose, Quat, solve } from '../../rig';
+import { actOf } from '../state';
+import { BLEND, BROKEN, IN, OUT } from './data';
+import { EXECUTION, SCENES } from './scenes';
+
+/** The scene he is in, or is just out of. */
+export interface Deed {
+  /** ACT, or EXECUTION; an act with no scene is his plain stance, which the last one's pose fades to. */
+  scene: number;
+  /** Whether it has a scene: the whole body is then its own. */
+  on: boolean;
+  /** Seconds in it, and until its end as told (Infinity: nobody said). */
+  t: number;
+  left: number;
+  /** The pose it took him from, and the seconds that takes. */
+  from?: Pose;
+  over: number;
+  /** Out of an execution: thrown down first, still turned to his killer by `yaw`. */
+  felled: boolean;
+  yaw: number;
+}
+
+/** The pose drawn as `s` for a runner whose feet are at `p`: its turns joint by joint. */
+const drawn = (s: ReturnType<typeof solve>, p: PlayerState, rest = RESTS[0]): Pose => {
+  const back = inv(axis([0, 1, 0], p.yaw));
+  const o = turn(back, [s.pos[0][0] - p.x, s.pos[0][1] - p.y, s.pos[0][2] - p.z]);
+  return {
+    at: [p.x, p.y, p.z],
+    yaw: p.yaw,
+    hips: [o[0] - rest[0][0], o[1] - rest[0][1], o[2] - rest[0][2]],
+    rot: s.rot.map((q, j) => mul(PARENT[j] < 0 ? back : inv(s.rot[PARENT[j]]), q)) as Quat[],
+  };
+};
+
+/** The scenes that hold him on his knees: what follows one does not throw him to them again. */
+const DOWN: number[] = [ACT.KNEEL, ACT.BROKEN, EXECUTION];
+
+/** Whether he is on his knees in `d`: he dies from there. */
+export const kneels = (d: Deed | undefined): boolean => !!d && DOWN.includes(d.scene);
+
+/** His deed `dt` seconds on, as `p` and his act say, his last skeleton drawn `s`: none in his plain stance. */
+export const deedOn = (
+  d: Deed | undefined,
+  p: PlayerState,
+  dt: number,
+  s?: ReturnType<typeof solve>,
+): Deed | undefined => {
+  if (p.down) {
+    return undefined;
+  }
+  const { act, left } = actOf();
+  // Others are drawn a little in the past (their snapshots eased), his act is told at once: an
+  // execution under way is played to its end whatever the act says by then.
+  const doomed = p.exec === EXEC.VICTIM && !!p.lock;
+  const taken = doomed && (act === ACT.BROKEN || d?.scene === EXECUTION || d?.scene === ACT.BROKEN);
+  const scene = taken ? EXECUTION : act;
+  const told = left > 0 ? left / TICK_HZ : Infinity;
+  if (d?.scene === scene) {
+    d.t += dt;
+    // Run on with the time, never far from the last told, which comes in steps.
+    const on = d.left - dt;
+    d.left =
+      told === Infinity
+        ? Number.isFinite(on)
+          ? Math.max(0, on)
+          : on
+        : Math.abs(on - told) > 0.25
+          ? told
+          : Math.min(Math.max(on, told - 0.13), told + 0.02);
+    return SCENES[scene] || d.t < d.over ? d : undefined;
+  }
+  if (!SCENES[scene] && !(d && SCENES[d.scene])) {
+    return undefined;
+  }
+  const felled = scene === ACT.RISE && d?.scene === EXECUTION;
+  return {
+    scene,
+    on: !!SCENES[scene],
+    t: scene === ACT.BROKEN && kneels(d) ? BROKEN.fall[1] + 0.1 : 0,
+    left: told,
+    from: s && drawn(s, p),
+    over: felled ? 0.07 : SCENES[scene] ? (BLEND[scene] ?? IN) : OUT,
+    felled,
+    yaw: felled ? d!.yaw : 0,
+  };
+};

@@ -3,7 +3,7 @@
 import { RUN_SPEED, TICK_HZ } from '../../../shared/constants/core';
 import { SPRINT_SPEED } from '../../../shared/constants/movement';
 import { HEAT_MAX } from '../../../shared/constants/guns';
-import { BLOW, PUNCHES } from '../../../shared/constants/health';
+import { BLOW, EXEC, PUNCHES } from '../../../shared/constants/health';
 import { step as arm } from '../../../shared/gun';
 import { KITS, ROLE } from '../../../shared/kit';
 import { stumble } from '../../../shared/physics';
@@ -11,6 +11,7 @@ import { KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { GUN_UP } from '../../../shared/assault/data';
 import type { BargeLane, Seat } from '../../../shared/assault/types';
+import { ACT } from '../../../shared/boss/data';
 import { clamp, ease } from '../../gait/maths';
 import { yard } from './yard';
 
@@ -43,7 +44,34 @@ export interface Move {
   gunner?: { seat: Seat; aim: (t: number) => [yaw: number, pitch: number] };
   /** The Dictator's fight's phase he plays it in (shared/boss/data.ts PHASE): the throne's seats him. */
   boss?: number;
+  /** His act (ACT) and the ticks left in it at the physics tick `k`, as his snapshots tell them: his plain fight when absent. */
+  acts?: (k: number) => [act: number, left: number];
+  /** He is executed (execution.ts): by the katana, or by the fists, and the tick the lock starts at. */
+  killer?: { blade: boolean; from: number };
 }
+
+/** Acts one after another: each [ACT, the ticks it lasts, whether its end is told], then his plain fight. */
+const acting =
+  (...acts: [number, number, boolean?][]) =>
+  (k: number): [number, number] => {
+    let at = 0;
+    for (const [act, ticks, untold] of acts) {
+      if (k < at + ticks) {
+        // In steps of 4 ticks, up, as the wire has it (shared/protocol/boss.ts).
+        return [act, act === ACT.FIGHT || untold ? 0 : 4 * Math.ceil((at + ticks - k) / 4)];
+      }
+      at += ticks;
+    }
+    return [ACT.FIGHT, 0];
+  };
+
+/** An execution's ticks: he is broken, the lock starts, and he rises from it (docs/BOSS.md). */
+const [BROKEN_FOR, RISE_FOR] = [100, 120];
+const executed = (blade: boolean): Move => ({
+  ...{ secs: 6, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+  acts: acting([ACT.BROKEN, BROKEN_FOR + EXEC.TICKS, true], [ACT.RISE, RISE_FOR]),
+  killer: { blade, from: BROKEN_FOR },
+});
 
 /**
  * The host's bump (room/harm.ts bump()) at tick `at`: the stumble thrown along (dx, dz), his hands
@@ -143,6 +171,44 @@ export const MOVES: Record<string, Move> = {
   },
   // The Dictator on his throne (dictator/laugh.ts): one loop of his laugh.
   throne: { secs: 9.2, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0), boss: 1 },
+  // The Dictator beaten down (dictator/acts/, docs/BOSS.md): on one knee and up again; broken on
+  // both, stunned; up in fury from there; executed and thrown down, then up in fury.
+  bosskneel: {
+    // Three times over, at uneven intervals: once alone, any going down and up again is one slow
+    // swing, which motion-report takes for a sine whatever the joints do. The first is 0.4 to 2.9 s.
+    ...{ secs: 9.6, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    acts: acting(
+      [ACT.FIGHT, 24],
+      [ACT.KNEEL, 150],
+      [ACT.FIGHT, 42],
+      [ACT.KNEEL, 150],
+      [ACT.FIGHT, 25],
+      [ACT.KNEEL, 150],
+    ),
+  },
+  bossbroken: {
+    ...{ secs: 12.8, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    acts: acting(
+      [ACT.FIGHT, 24],
+      [ACT.BROKEN, 420],
+      [ACT.RISE, 120],
+      [ACT.FIGHT, 30],
+      [ACT.BROKEN, 180],
+    ),
+  },
+  bossrise: {
+    // Twice, for the same reason.
+    ...{ secs: 7.6, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
+    acts: acting(
+      [ACT.BROKEN, 84, true],
+      [ACT.RISE, 120],
+      [ACT.FIGHT, 36],
+      [ACT.BROKEN, 72, true],
+      [ACT.RISE, 120],
+    ),
+  },
+  bosskatana: executed(true),
+  bossfists: executed(false),
   idle: { secs: 4, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
   walk: { secs: 1, at: [-20, 0, 40], yaw: EAST, speed: 0, keys: hold(FORWARD) },
   run: { secs: 2, at: [-20, 0, 40], yaw: EAST, speed: RUN_SPEED, keys: hold(FORWARD) },
@@ -316,4 +382,9 @@ export const ONLY: Record<string, string[]> = {
   clawsprint: ['xeno'],
   claw: ['xeno'],
   throne: ['dictator'],
+  bosskneel: ['dictator'],
+  bossbroken: ['dictator'],
+  bossrise: ['dictator'],
+  bosskatana: ['dictator'],
+  bossfists: ['dictator'],
 };

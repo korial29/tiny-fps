@@ -41,8 +41,7 @@ import { fetched, handling, pouchAt, seatAt } from './pouch';
 import { FED, HANDLED, OWN_PASSES } from './data/pouch';
 import { JOINT as J, RESTS, axis, mul, rest, skeletonOf, slerp, solve } from '../rig';
 import type { Pose, Quat } from '../rig';
-import { FLINCH, lifted } from './animate';
-import { JOLT, thrownBack } from './data/animate';
+import { lifted } from './animate';
 import { recoil } from './halt';
 import { convulse } from '../tesla/convulse';
 import { brandish, carried, ease } from './carry';
@@ -65,6 +64,9 @@ import { coil } from '../ready/coil';
 import { tightness } from '../ready/gun';
 import { throned } from '../dictator/state';
 import { laughing } from '../dictator/laugh';
+import { acting } from '../dictator/acts';
+import { RISE } from '../dictator/acts/data';
+import { flinched } from './flinched';
 
 /**
  * Appends a runner at level of detail `lod` (see body(): 0 far, 1 near, 3 close; its weapon is near
@@ -97,8 +99,16 @@ export const stance = (r: Runner) => {
   const mate = (r.mount ?? 0) > 0 ? r.with : undefined;
   // A crawler on his face from the latch's first tick, before a xeno's leap would be on him.
   const crawler = !lying && crawled(p) && r.maul !== undefined;
+  // The Dictator beaten down or up again (dictator/acts/): the whole body is the act's.
+  const deed = lying ? undefined : r.deed;
+  const played = !!deed?.on;
   const busy =
-    lying || !!mate || crawler || (p.exec === EXEC.VICTIM && !!p.lock) || r.pum !== undefined;
+    lying ||
+    !!mate ||
+    played ||
+    crawler ||
+    (p.exec === EXEC.VICTIM && !!p.lock) ||
+    r.pum !== undefined;
   // All on fours (fours.ts) the gait's pose is wholly laid over: it is not built.
   const fours = !lying && (r.fours?.weight ?? 0) > 0.998;
   let pose = fours
@@ -158,24 +168,7 @@ export const stance = (r: Runner) => {
     pose = { ...pose, rot };
   }
   if (r.flinch > 0 && !lying) {
-    // Hit by a fist: the head snapped back and the chest after it, springing back.
-    const rot = pose.rot.slice();
-    const k = thrownBack(r.flinch);
-    if (r.jolt) {
-      // By a pistol's ball: back or forward, and round with the shoulder it struck.
-      const [back, side] = r.jolt;
-      const turn = -JOLT.turn * side * back * k;
-      const at = (j: number, by: number, round: number) => {
-        rot[j] = mul(rot[j], mul(axis([0, 1, 0], round), axis([1, 0, 0], by * back * k)));
-      };
-      const { head, chest } = JOLT;
-      at(J.CHEST, chest, turn);
-      at(J.HEAD, head, -turn / 2);
-    } else {
-      rot[J.HEAD] = mul(rot[J.HEAD], axis([1, 0, 0], FLINCH[1] * k));
-      rot[J.CHEST] = mul(rot[J.CHEST], axis([1, 0, 0], FLINCH[2] * k));
-    }
-    pose = { ...pose, rot };
+    pose = flinched(pose, r);
   }
   if (r.smote && !lying) {
     pose = recoil(pose, r.smote);
@@ -255,7 +248,7 @@ export const stance = (r: Runner) => {
       kit.xeno.strength(e),
     );
     pose = r.knelt = kit.xeno.throes(pose, e, v, p.lock ? 1 : r.mount!);
-  } else if (p.exec === EXEC.VICTIM && p.lock && r.with && !lying) {
+  } else if (p.exec === EXEC.VICTIM && p.lock && r.with && !lying && !played) {
     const e = r.doom ?? EXEC.TICKS - p.lock;
     pose = r.knelt = kit.xeno.kneel(
       pose,
@@ -597,6 +590,18 @@ export const stance = (r: Runner) => {
         : arm;
     for (const k of [J.ARM_L - 1, J.ARM_L, J.FOREARM_L, J.HAND_L]) {
       pose.rot[k] = slerp(pose.rot[k], slerp(arm.rot[k], slap.rot[k], flat), w);
+    }
+    s = solve(pose);
+  }
+  if (deed) {
+    pose = acting(pose, deed, p, { killer: r.with, doom: r.doom, fist: r.fist });
+    if (played) {
+      // Not as he lies thrown down: the blow is that fall, and the floor is in the way.
+      const free = !deed.felled || deed.t > RISE.floored[2];
+      pose = r.flinch > 0 && free ? flinched(pose, r) : pose;
+      pose = r.smote && free ? recoil(pose, r.smote) : pose;
+      // Killed on his knees, he tips over from there (topple()).
+      r.knelt = pose;
     }
     s = solve(pose);
   }

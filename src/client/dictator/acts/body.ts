@@ -1,0 +1,215 @@
+// The Dictator's body as his acts pose it (acts/): a list of numbers a part, in his own frame (x to
+// his right, y up from the floor, -z ahead), so that two stances blend part by part, each at its own
+// time, and the pose built from it (embody()): the knees that are down stay on their spots of the
+// floor, the feet and the hands go where they are told, a katana drags or stands on its point.
+import { FIST, ik, reach } from '../../body/reach';
+import { hinged } from '../../body/wield';
+import { frame } from '../../gait/maths';
+import { C, S, TIP } from '../../katana/constants';
+import { cross, dot, sub, unit } from '../../mesh';
+import type { Vec3 } from '../../mesh';
+import { IDENTITY, JOINT as J, RESTS, axis, mul, solve, turn } from '../../rig';
+import type { Pose, Quat } from '../../rig';
+import { inv } from '../../body/constants';
+import { along } from '../../shape/vec';
+import { LEG } from './data';
+
+const [X, Y, Z]: Vec3[] = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+];
+
+/**
+ * A stance, radians and metres. `hips`: the pelvis's place. `pelvis` to `head`: bowed forward,
+ * turned to his left, leaned to his left, each on the one under it. `clavL`, `clavR`: the shoulder
+ * up, forward. `legL`, `legR`: the ankle's place, the knee's (its spot on the floor when it is
+ * down, else the way it points), the sole tipped toes down, how much the knee is down (0 to 1).
+ * `armL`, `armR`: the wrist's place, how much of it is told from the shoulder (1) rather than from
+ * his feet (0), the way the elbow, the fingers and the back of the hand point. `drag`: the katana in
+ * his hanging right hand, its point left on the floor. `plant`: the katana stood on its point (0
+ * to 1) and that point's place (x, z).
+ */
+export interface Body {
+  hips: number[];
+  pelvis: number[];
+  spine: number[];
+  chest: number[];
+  neck: number[];
+  head: number[];
+  clavL: number[];
+  clavR: number[];
+  legL: number[];
+  legR: number[];
+  armL: number[];
+  armR: number[];
+  drag: number[];
+  plant: number[];
+}
+export type Part = keyof Body;
+
+/** The stance `b` laid over `a`, `w` of the way, or as `by` says for a part. */
+export const mixed = (a: Body, b: Body, w: number, by: Partial<Record<Part, number>> = {}): Body =>
+  Object.fromEntries(
+    (Object.keys(a) as Part[]).map(k => {
+      const u = by[k] ?? w;
+      return [k, a[k].map((v, i) => v + (b[k][i] - v) * u)];
+    }),
+  ) as unknown as Body;
+
+/** `b` with the numbers of `d` added to its parts'. */
+export const plus = (b: Body, d: Partial<Body>): Body => {
+  const o = { ...b };
+  for (const k of Object.keys(d) as Part[]) {
+    o[k] = b[k].map((v, i) => v + (d[k]![i] ?? 0));
+  }
+  return o;
+};
+
+/** The heel, the ball and the tip of the shoe in the foot's frame: what stays over the floor. */
+const SOLE: Vec3[] = [
+  [0, -0.06, 0.07],
+  [0, -0.06, -0.13],
+  [0, -0.04, -0.17],
+];
+const v3 = (a: number[], i = 0): Vec3 => [a[i], a[i + 1], a[i + 2]];
+const euler = ([bow, turned, lean]: number[]): Quat =>
+  mul(axis(Y, turned), mul(axis(Z, lean), axis(X, -bow)));
+
+/** The hand's turn holding a katana along `g`, its fingers as near to `f` as the grip lets them. */
+const held = (g: Vec3, f: Vec3): Quat => {
+  const side = unit(along(f, g, -dot(f, g)));
+  const fing = unit(along(along([0, 0, 0], g, S), side, C));
+  const thumb = along(along([0, 0, 0], g, C), side, -S);
+  return frame(unit(cross(fing, thumb)), fing);
+};
+
+/** From the wrist to the middle of the grip of a hand turned by `q` (FIST). */
+const palmOf = (q: Quat): Vec3 => turn(q, [-FIST[1], -FIST[0], 0]);
+
+/** The pose of `b` where `live` stands and as it faces, turned `yaw` more. */
+export const embody = (live: Pose, b: Body, yaw = 0): Pose => {
+  const q: Pose = {
+    ...live,
+    at: [0, 0, 0],
+    yaw: 0,
+    hips: [0, 0, 0],
+    rot: live.rot.map(() => IDENTITY),
+  };
+  const rest = (live.rest ?? RESTS[0])[0];
+  const pelvis = [...b.pelvis];
+  const down = [b.legL[7], b.legR[7]];
+  let y = b.hips[1];
+  // The knees that are down on their spots: the pelvis's height, and its lean when both are.
+  const spots = [v3(b.legL, 3), v3(b.legR, 3)];
+  for (let i = 0; i < 6 && down[0] + down[1] > 0; i++) {
+    const r = euler(pelvis);
+    const off = [-1, 1].map(sd => turn(r, [sd * LEG.hip[0], LEG.hip[1], 0]));
+    /** How much too high each hip is for its thigh to reach the floor. */
+    const over = off.map((o, k) => {
+      const [dx, dz] = [b.hips[0] + o[0] - spots[k][0], b.hips[2] + o[2] - spots[k][2]];
+      const tall = Math.sqrt(Math.max(LEG.thigh ** 2 - dx * dx - dz * dz, 0.0025));
+      return y + o[1] - spots[k][1] - tall;
+    });
+    const both = Math.min(...down);
+    const all = Math.max(...down);
+    y -= (all * (over[0] * down[0] + over[1] * down[1])) / (down[0] + down[1]);
+    pelvis[2] +=
+      (both * (over[0] - over[1])) / (2 * LEG.hip[0] * Math.max(Math.cos(pelvis[2]), 0.4));
+  }
+  q.hips = [b.hips[0] - rest[0], y - rest[1], b.hips[2] - rest[2]];
+  // What the pelvis leaned to keep its knees down, the trunk over it takes back.
+  const tilt = pelvis[2] - b.pelvis[2];
+  q.rot[J.PELVIS] = euler(pelvis);
+  q.rot[J.SPINE] = euler([b.spine[0], b.spine[1], b.spine[2] - 0.6 * tilt]);
+  q.rot[J.CHEST] = euler([b.chest[0], b.chest[1], b.chest[2] - 0.4 * tilt]);
+  q.rot[J.NECK] = euler(b.neck);
+  q.rot[J.HEAD] = euler(b.head);
+  q.rot[J.CLAVICLE_L] = mul(axis(Y, -b.clavL[1]), axis(Z, -b.clavL[0]));
+  q.rot[J.CLAVICLE_R] = mul(axis(Y, b.clavR[1]), axis(Z, b.clavR[0]));
+  let s = solve(q);
+  for (const [k, thigh, leg] of [
+    [0, J.THIGH_L, b.legL],
+    [1, J.THIGH_R, b.legR],
+  ] as const) {
+    const hip = s.pos[thigh];
+    const [spot, w] = [spots[k], down[k]];
+    const sole = mul(axis(Y, leg[8]), axis(X, -leg[6]));
+    // No lower than its sole lets it, whichever way that is turned.
+    const clear = Math.max(...SOLE.map(p => -turn(sole, p)[1])) + LEG.over;
+    const told: Vec3 = [leg[0], Math.max(leg[1], clear), leg[2]];
+    // Down, the ankle is a shin from the knee's spot, the way it was told.
+    const laid = along(spot, unit(sub(told, spot)), LEG.shin);
+    const to = told.map((v, i) => v + (laid[i] - v) * w) as Vec3;
+    to[1] = Math.max(to[1], clear);
+    const [knee, ankle] = ik(hip, to, sub(spot, hip), LEG.thigh, LEG.shin);
+    const [u, v] = [unit(sub(knee, hip)), unit(sub(ankle, knee))];
+    const across = turn(q.rot[J.PELVIS], X);
+    const bend = cross(v, u);
+    const x = unit(Math.hypot(...bend) > 0.02 ? bend : along(across, u, -dot(across, u)));
+    const [r1, r2] = [frame(x, u), frame(x, v)];
+    q.rot[thigh] = mul(inv(s.rot[J.PELVIS]), r1);
+    q.rot[thigh + 1] = mul(inv(r1), r2);
+    q.rot[thigh + 2] = mul(inv(r2), sole);
+    q.rot[thigh + 3] = axis(X, leg[9]);
+  }
+  for (const [sd, arm, a] of [
+    [-1, J.ARM_L, b.armL],
+    [1, J.ARM_R, b.armR],
+  ] as const) {
+    const root = s.pos[arm];
+    let to = v3(a).map((v, i) => v + a[3] * root[i]) as Vec3;
+    const fing = unit(v3(a, 7));
+    const back = v3(a, 10);
+    const free = frame(unit(along(back, fing, -dot(back, fing)).map(v => sd * v) as Vec3), fing);
+    let hand = free;
+    const [drag, stood] = sd > 0 ? [b.drag[0], b.plant[0]] : [0, 0];
+    if (drag + stood > 0.001) {
+      // The katana: the point on the floor, ahead of the hanging hand or on its own spot.
+      let g: Vec3 = [0, 0, -1];
+      for (let i = 0; i < 3; i++) {
+        const o = palmOf(hand);
+        const grip = [0, 1, 2].map(n => to[n] + o[n]) as Vec3;
+        if (stood >= drag) {
+          const tip: Vec3 = [b.plant[1], b.plant[3], b.plant[2]];
+          g = unit(sub(tip, grip));
+          hand = held(g, unit(sub(grip, elbowOf(root, to, v3(a, 4)))));
+          const at = along(tip, g, -TIP);
+          const p = palmOf(hand);
+          to = at.map((v, n) => v - p[n]) as Vec3;
+        } else {
+          const low = Math.asin(Math.max(-1, Math.min(1, (grip[1] - LEG.point) / TIP)));
+          const h = b.drag[1];
+          g = [Math.sin(h) * Math.cos(low), -Math.sin(low), -Math.cos(h) * Math.cos(low)];
+          hand = held(g, unit(sub(grip, elbowOf(root, to, v3(a, 4)))));
+        }
+      }
+      const w = Math.max(drag, stood);
+      if (w < 1) {
+        const o = v3(a).map((v, i) => v + a[3] * root[i]);
+        to = o.map((v, i) => v + (to[i] - v) * w) as Vec3;
+        // The wrist turns to it after the arm has brought it there.
+        hand = nlerp(free, hand, w * w);
+      }
+    }
+    reach(q, s, arm, to, v3(a, 4));
+    s = solve(q);
+    // No further to the thumb's or the little finger's side than a wrist goes.
+    const from = turn(inv(hand), sub(s.pos[arm + 1], s.pos[arm + 2]));
+    const ulnar = Math.atan2(from[2], from[1]);
+    hand = mul(hand, axis(X, ulnar - Math.max(LEG.wrist[0], Math.min(LEG.wrist[1], ulnar))));
+    q.rot[arm + 2] = mul(inv(s.rot[arm + 1]), hand);
+    hinged(q, arm, v3(a, 4));
+    s = solve(q);
+  }
+  return { ...q, at: live.at, yaw: live.yaw + yaw };
+};
+
+const elbowOf = (root: Vec3, to: Vec3, pole: Vec3) => ik(root, to, pole, LEG.upper, LEG.fore)[0];
+
+const nlerp = (a: Quat, b: Quat, w: number): Quat => {
+  const d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1;
+  const q = a.map((v, i) => v + (d * b[i] - v) * w) as Quat;
+  const n = Math.hypot(...q);
+  return q.map(v => v / n) as Quat;
+};

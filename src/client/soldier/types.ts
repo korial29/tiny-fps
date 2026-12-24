@@ -9,6 +9,7 @@ import type { Choice, PlayerState } from '../../shared/types';
 import type { Livery } from '../deathmatch/livery';
 import type { Face } from '../face/expression';
 import type { Prey } from '../xeno/feast/pummel';
+import type { Deed } from '../dictator/acts/deed';
 import type { Fours } from '../xeno/fours';
 import type { Swim } from '../xeno/swim/swim';
 import type { Swiping } from '../xeno/swipe/swipe';
@@ -196,6 +197,8 @@ export interface Runner {
   exe?: number;
   /** An execution's victim: his ticks into the lock, smoothed as `pum`. */
   doom?: number;
+  /** The Dictator's act he is in, or is just out of (dictator/acts/): none for anyone else. */
+  deed?: Deed;
   /** Where the small motions of the execution he is in, or was last in, start (feast/flex.ts fateOf()). */
   fate?: number;
   fist?: boolean;

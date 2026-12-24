@@ -22,9 +22,17 @@ export const dictator = {
     katanagrip: { orbit: { away: 1.4, fov: 36, deg: 40, eye: 1.4, at: 1.1 }, ...KATANA },
     // The rocket launcher on his shoulder: the same two.
     launcher: { orbit: { away: 4.5, fov: 32, deg: 35, eye: 1.4, at: 1.0 }, ...LAUNCHER },
+    // Beaten down (--move bosskneel, bossbroken, bossrise, bosskatana, bossfists), his katana in
+    // hand: at a player's eyes 4.5 m off on his left, off his right, and as seen across a hall (10 m).
+    down: { orbit: { away: 4.5, fov: 40, deg: 38, eye: 1.6, at: 0.8 }, ...KATANA },
+    downright: { orbit: { away: 4.5, fov: 40, deg: -70, eye: 1.6, at: 0.8 }, ...KATANA },
+    downfar: { orbit: { away: 10, fov: 60, deg: 30, eye: 1.6, at: 0.8 }, ...KATANA },
+    // The same with nothing in his hands.
+    downbare: { orbit: { away: 4.5, fov: 40, deg: 38, eye: 1.6, at: 0.8 } },
     launchergrip: { orbit: { away: 1.4, fov: 36, deg: 40, eye: 1.5, at: 1.25 }, ...LAUNCHER },
   },
   scenes: {
+    down: { cams: 'down' },
     idle: { cams: 'front,side,back' },
     look: { cams: 'front,threeq,side,player,head' },
     arms: { cams: 'katana,katanagrip,launcher,launchergrip' },

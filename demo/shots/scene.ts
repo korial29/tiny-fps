@@ -9,7 +9,7 @@ import { withKit } from '../shots-kit';
 import { SQUAD_COLORS, squadOf } from '../shots-squad';
 import { createChampion } from '../shots-champion';
 import { pinOf } from '../shots-pins';
-import { crown } from '../shots-boss';
+import { KILLER, crown } from '../shots-boss';
 import { createGunShots } from '../shots-gun';
 import { createTracer } from '../../src/client/beams';
 import { createKillCam } from '../../src/client/play/killcam';
@@ -68,5 +68,6 @@ export const colors = new Map([
   [foeId, '#3b6be2'],
   [RISER, color],
   [LEECH, '#ff3d4f'],
+  [KILLER, '#ff3d4f'],
   ...squad.map((p, i): [number, string] => [p.id, SQUAD_COLORS[cfg.squad![i][3]]]),
 ]);

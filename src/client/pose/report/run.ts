@@ -36,11 +36,12 @@ import { HUMAN, XENO } from './data';
 import type { Limits } from './data';
 import { anatomy } from './limits';
 import type { Violation } from './limits';
+import { KILLER, executioner } from './execution';
 import { MOVES } from './moves';
 import { yard } from './yard';
 import { setBoss } from '../../survival/look';
-import { setPhase } from '../../dictator/state';
-import { PHASE } from '../../../shared/boss/data';
+import { setAct, setPhase } from '../../dictator/state';
+import { ACT, PHASE } from '../../../shared/boss/data';
 
 /** The classes by the names the command line takes. */
 export const ROLES: Record<string, number> = {
@@ -153,6 +154,8 @@ export interface Frame {
   s: Solved;
   role: number;
   table: Limits;
+  /** The other one of an execution (Move.killer), as the runner sees him. */
+  killer?: { p: PlayerState; r: Runner; s: Solved };
 }
 
 /** Plays the move, handing each frame to `visit` (the physics and the runner as in a match). */
@@ -203,6 +206,11 @@ export const replay = (
   const boss = name === 'dictator';
   setBoss(boss ? 1 : undefined);
   setPhase(boss ? (m.boss ?? PHASE.SABER) : 0);
+  const other = m.killer && executioner(p, m.killer.blade, m.killer.from, yard);
+  if (other) {
+    looks.set(KILLER, { role: ROLE.MARINE, body: 0, tone: 0, hair: 0 });
+    builds.set(KILLER, 0);
+  }
   for (let i = 0; i < n; i++) {
     // The physics' ticks up to the frame's time; the events of all of them seen by the frame.
     let ev = 0;
@@ -220,6 +228,10 @@ export const replay = (
         step(p, input, yard, 0, [], kit);
       }
       m.host?.(tick, p);
+      other?.step(tick);
+      if (boss) {
+        setAct(...(m.acts?.(tick) ?? ([ACT.FIGHT, 0] as const)));
+      }
       ev |= p.ev;
     }
     p.ev = ev;
@@ -227,13 +239,16 @@ export const replay = (
     setLanding(m.lane ? tick : undefined);
     // On his gun he is drawn as gunpost.ts draws him.
     const drawn = m.gunner ? mounted(p, 0, m.gunner.seat, gun.heat) : p;
-    animate(book, [drawn], dt, world, undefined, undefined, builds, looks);
+    animate(book, other ? [drawn, other.me] : [drawn], dt, world, undefined, undefined, builds, looks);
     const r = book.get(1)!;
     const { s } = stance(r);
-    visit({ i, p, r, s, role, table });
+    const kr = other && book.get(KILLER)!;
+    const killer = kr && { p: other.me, r: kr, s: stance(kr).s };
+    visit({ i, p, r, s, role, table, killer });
   }
   setBoss(undefined);
   setPhase(0);
+  setAct(ACT.FIGHT, 0);
   setLanding(undefined);
 };
 

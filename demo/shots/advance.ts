@@ -51,6 +51,7 @@ export const advance = () => {
     const keys = played.keys(st.tick);
     physics(st.me, onWire({ keys, yaw: played.yaw, pitch: 0, seq: 0 }), world, 0, [], kitOf());
     played.host?.(st.tick, st.me);
+    st.fight?.step(st.tick);
     ev |= st.me.ev;
   }
   st.me.ev = ev;

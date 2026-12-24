@@ -240,6 +240,7 @@ export const step = (cam: Cam & Fly) => {
       ...squad,
       ...(st.me && !first ? [cam.gun?.man && guns ? guns.drawn(st.me, cam.gun) : st.me] : []),
       ...(st.foe ? [st.foe] : []),
+      ...(st.fight?.others ?? []),
       ...leech(),
       ...riser(),
     ],

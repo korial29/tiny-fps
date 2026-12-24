@@ -18,13 +18,17 @@ from .realism import B4
 # A man. `parts`: outlines of what is not pink on him, his rifle and his head; `waist`: the last row of him kept in a stride;
 # `hip`: the joint; `ground`: his boots' lowest row; `leg`: its length; `girth`: the radii of hip, knee and ankle;
 # `stride`: where the leg nearer to us is in its stride in the picture; `pace`: how long his stride is; `lean`: his shoulders' drift
-# (pixels, a pose each after the first).
-Man = namedtuple('Man', 'parts waist hip ground leg girth stride pace lean')
+# (pixels, a pose each after the first); `gait`: his own thigh and knee curves; `bow`: the rows above his waist that go only half
+# as far as his shoulders, so that he leans.
+Man = namedtuple('Man', 'parts waist hip ground leg girth stride pace lean gait bow', defaults=(None, 0))
 # A stride: the thigh's angle, forward of straight down, and the knee's bend, in degrees, against the share of the stride
 # since the foot came down.
 STRIDE = (0, 0.15, 0.3, 0.45, 0.6, 0.8, 0.92)
 THIGH = (30, 13, -27, -20, 14, 50, 44)
 KNEE = (14, 38, 12, 74, 104, 74, 30)
+# The near one's own (softened, 2026-12-24): where his legs pass, the one that carries him gives at the knee and the other's
+# thigh is already coming forward, its shin hanging, not level.
+NEAR = ((34, 23, -27, -8, 25, 50, 44), (36, 48, 12, 58, 88, 74, 30))
 LINE = (38, 14, 24)  # the dark line round them; defence_moves.py gives it the palette's nearest
 RIM = (226, 132, 118)  # the flare on their front edges
 
@@ -45,7 +49,7 @@ MEN = {
                 205, (929, 205), 218, 13, (2.0, 1.5, 1.1), 0.1, 0.8, (0, -1, 0)),
     'fourth': Man((((890, 209), (900, 206), (908, 205), (912, 208), (912, 211), (906, 213), (904, 217), (899, 215), (890, 213)),
                    ((909, 198), (914, 195), (919, 198), (919, 206), (914, 211), (909, 206))),
-                  224, (918.5, 225), 252, 28.5, (3.8, 2.5, 1.9), 0.3, 1.0, (-1, -1, 0)),
+                  224, (918.5, 225), 252, 28.5, (3.8, 2.5, 1.9), 0.3, 1.0, (-2, -1, -2), NEAR, 8),
 }
 
 
@@ -66,17 +70,18 @@ def silhouette(who, pic):
     return whole | closed & (lumas(pic) < 200) & (r - b < 90)
 
 
-def bend(phase, pace):
+def bend(phase, man):
     """The thigh's angle and the shin's, in radians forward of straight down."""
     p = phase % 1
     at = (*STRIDE, 1.0)
-    t = np.interp(p, at, (*THIGH, THIGH[0])) * pace
-    return np.radians(t), np.radians(t - np.interp(p, at, (*KNEE, KNEE[0])) * min(1, pace))
+    thigh, knee = man.gait or (THIGH, KNEE)
+    t = np.interp(p, at, (*thigh, thigh[0])) * man.pace
+    return np.radians(t), np.radians(t - np.interp(p, at, (*knee, knee[0])) * min(1, man.pace))
 
 
 def reach(hip, phase, man):
     """A leg's joints from the hip: knee, ankle, toe. They run to the left."""
-    t, s = bend(phase, man.pace)
+    t, s = bend(phase, man)
     knee = hip + man.leg * 0.47 * np.array([-np.sin(t), np.cos(t)])
     ankle = knee + man.leg * 0.45 * np.array([-np.sin(s), np.cos(s)])
     toe = s + np.radians(78 if s > -0.7 else 60)
@@ -113,7 +118,7 @@ def leg(out, hip, phase, man, far):
         if not far and k:
             out[m & (light > (1.05 if big else 0.9))] = RIM
     if big:  # the thigh plate's end, the kneecap and its shine, as in the picture's pose
-        t, _s = bend(phase, man.pace)
+        t, _s = bend(phase, man)
         along_ = np.array([-np.sin(t), np.cos(t)])
         gap = bone(knee - along_ * 4 + [-5 * np.cos(t), -5 * np.sin(t)], knee - along_ * 4 + [5 * np.cos(t), 5 * np.sin(t)], 0.6, 0.6)[0]
         out[gap & thigh[0]] = LINE
@@ -153,4 +158,5 @@ def stand(out, pic, sil, who, k, kick=0, redrawn=False):
         dx, dy = 0, 0
         out[sil & ~top] = pic[sil & ~top]
     ys, xs = np.nonzero(top)
-    out[ys + dy, xs + dx + np.where(ys < man.waist - 3, kick, 0)] = pic[ys, xs]
+    lean = np.where(ys > man.waist - man.bow, round(dx / 2), dx)
+    out[ys + dy, xs + lean + np.where(ys < man.waist - 3, kick, 0)] = pic[ys, xs]

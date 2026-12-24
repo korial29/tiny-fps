@@ -1,4 +1,4 @@
-"""A story picture the user gives finished, brought to the game's format: 960 x 360, at most scene.KEYS'
+"""A story picture the user gives finished, brought to the game's format: 960 x 360 or its own size, at most scene.KEYS'
 90 colours. The picture itself stays outside the repo (REFS), as the captures do.
 
 quantise()'s median cut shares the palette by area: on a mostly dark arena it left the throne's plum brown
@@ -39,12 +39,13 @@ def nearest(points, pal):
     return best, bd
 
 
-def fitted(rgb8, n):
-    """The n colours (bytes) that fit the pixels best, the same at each run: k-means over the picture's
+def fitted(rgb8, n, area=0.5):
+    """The n colours (bytes) that fit the pixels best, the same at each run, a colour weighing its
+    area to the power `area`: k-means over the picture's
     colours, started from the farthest, weighted ones."""
     bins, back, count = np.unique(rgb8.reshape(-1, 3) >> 2, axis=0, return_inverse=True, return_counts=True)
     mean = np.stack([np.bincount(back.ravel(), rgb8[..., k].ravel()) for k in range(3)], -1) / count[:, None]
-    lab, weight = oklab(mean), np.sqrt(count)
+    lab, weight = oklab(mean), count ** area
     pal = [lab[np.argmax(count)]]
     far = ((lab - pal[0]) ** 2).sum(-1)
     while len(pal) < n:
@@ -61,15 +62,18 @@ def fitted(rgb8, n):
     return np.unique(np.round(out).astype(np.uint8), axis=0)
 
 
-def given(ref):
-    """The picture REFS/<ref>.png, 8:3 at any size, as the game shows it."""
+def given(ref, whole=False):
+    """The picture REFS/<ref>.png, 8:3 at any size, as the game shows it. `whole`: at its own size, for a
+    source whose drawn blocks do not sit on the pixels of SIZE. Averaged down, each edge took a half tone and
+    the picture looked blurred (the user, 2026-12-24); kept whole, without dither, it is as sharp as given."""
     src = Image.open(os.path.join(REFS, ref + '.png')).convert('RGB')
     assert src.width * SIZE[1] == src.height * SIZE[0], '%s is not 8:3' % ref
-    a = np.asarray(src.resize(SIZE, Image.LANCZOS))
-    pal = fitted(a, len(KEYS))
+    a = np.asarray(src) if whole else np.asarray(src.resize(SIZE, Image.LANCZOS))
+    pal = fitted(a, len(KEYS), 0.4 if whole else 0.5)
     lab = oklab(a)
-    y, x = np.mgrid[0:SIZE[1], 0:SIZE[0]]
-    lab[..., 0] += B4[y & 3, x & 3] * DITHER
+    if not whole:
+        y, x = np.mgrid[0:SIZE[1], 0:SIZE[0]]
+        lab[..., 0] += B4[y & 3, x & 3] * DITHER
     own, _d = nearest(lab.reshape(-1, 3), oklab(pal))
     return Picture(Image.fromarray(pal[own].reshape(a.shape)))
 
@@ -77,3 +81,8 @@ def given(ref):
 def intro_terran():
     """The Terran intro, a picture the user made and gave to replace the drawn one (2026-12-24)."""
     return given('conquest-art/intro-terran-2026-12-24/intro')
+
+
+def intro_hyoko():
+    """The Hyoko intro, the user's own too (2026-12-24)."""
+    return given('conquest-art/intro-hyoko-2026-12-24/intro', whole=True)

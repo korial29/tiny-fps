@@ -64,6 +64,8 @@ export const createMotion = (
   regions: readonly Region[],
 ): Motion => {
   const h = base.length / 4 / w;
+  // The crowd's and the glow's steps are tuned at 960 wide: a picture given wider takes them as much larger.
+  const grain = Math.max(1, Math.round(w / 960));
   const layers: Layer[] = regions.map(region => {
     const crowd = new Set<number>();
     if (region.sample) {
@@ -76,7 +78,8 @@ export const createMotion = (
     }
     const pick =
       region.kind == 'crowd'
-        ? (i: number) => crowd.has(rgb(base, i)) && i >= w && crowd.has(rgb(base, i - w))
+        ? (i: number) =>
+            crowd.has(rgb(base, i)) && i >= w * grain && crowd.has(rgb(base, i - w * grain))
         : region.kind == 'scan'
           ? (i: number) => holo(base, i)
           : (i: number) => warm(base, i);
@@ -111,14 +114,23 @@ export const createMotion = (
       for (const { region: r, at } of layers) {
         if (r.kind == 'crowd') {
           const tick = Math.floor(t * CROWD.rate);
+          // One draw a block and tick, kept from pixel to pixel along a row.
+          let key = -1;
+          let up = 0;
           for (const i of at) {
             const x = i % w;
-            const col = Math.floor(x / CROWD.block);
-            const row = Math.floor((i / w - r.y) / CROWD.row);
-            const key = col * 131 + row;
-            // A head a pixel down: the pixel above's colour.
-            const src = hash(key, tick + (hash(key, 7) & 3)) % CROWD.odds == 0 ? i - w : i;
-            out.set(base.subarray(src * 4, src * 4 + 3), i * 4);
+            const col = Math.floor(x / (CROWD.block * grain));
+            const row = Math.floor((i / w - r.y) / (CROWD.row * grain));
+            const own = col * 131 + row;
+            if (own != key) {
+              key = own;
+              // A head a step down: the colour a step above.
+              up = hash(key, tick + (hash(key, 7) & 3)) % CROWD.odds == 0 ? w * grain * 4 : 0;
+            }
+            const to = i * 4;
+            out[to] = base[to - up];
+            out[to + 1] = base[to - up + 1];
+            out[to + 2] = base[to - up + 2];
           }
         } else if (r.kind == 'fall') {
           for (const i of at) {
@@ -136,7 +148,7 @@ export const createMotion = (
           const k = (2 * Math.PI) / PERIOD[r.kind];
           for (const i of at) {
             // A glow's wave runs along the beams; a pulse breathes as one, rising up the gate.
-            const phase = r.kind == 'glow' ? ((i % w) + i / w) * 0.06 : (i / w) * 0.012;
+            const phase = r.kind == 'glow' ? (((i % w) + i / w) * 0.06) / grain : (i / w) * 0.012;
             const wave = Math.sin(t * k - phase);
             // A round one only brightens: dimmed, a yellow sky turns to a green ring round its sun.
             const swing = r.round

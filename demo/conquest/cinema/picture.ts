@@ -13,7 +13,7 @@ import type { Rect, Region } from './motion';
 export interface StoryArt {
   STORY_KEYS: string;
   pick: ModePicture | undefined;
-  /** The picture's width and height (its file's SIZE: 480 x 180, or 960 x 360 redrawn). */
+  /** The picture's width and height (its file's SIZE: 480 x 180, 960 x 360 redrawn, or a given one's own). */
   size: readonly [number, number];
   /** Loads the poses of its figures, a picture whose figures move (ACTING). */
   actors?: () => Promise<ActorCels>;

@@ -1,9 +1,32 @@
-// The Dictator's fight on the host (boss/): who he is, his phase, his guards' waves and his health.
-// No room here: room/boss.ts moves the bots and the bodies as this state says.
+// The Dictator's fight on the host (boss/): who he is, his phase, his guards' waves, his bars, and
+// what he does (ACT): his posture and his knee, the stun of an empty bar, the execution and the
+// rise into the next phase. No room here: room/boss.ts moves the bots and the bodies as this state
+// says, room/boss/ plays each phase's own acts.
 import { hash } from '../maths/hash';
 import type { BossState, Strike } from '../types';
-import { BUNKER_HP } from '.';
-import { ACT, ATTACKERS, BOSS_HP, DICTATOR, GUARD_ROLES, PHASE, WAVES } from './data';
+import { barOf } from '.';
+import {
+  BROKEN,
+  BROKEN_FIRST,
+  BROKEN_LAST,
+  EXECUTED,
+  HOVER,
+  KNEEL,
+  KNEEL_GAP,
+  KNEEL_HURT,
+  POSTURE,
+  POSTURE_BOT,
+  POSTURE_CALM,
+  POSTURE_DRAIN,
+  RISE,
+  RISE_FAR,
+  SPARE,
+} from './acts';
+import { ACT, ATTACKERS, DICTATOR, GUARD_ROLES, PHASE, WAVES } from './data';
+import { hunt } from './hunt';
+import type { Hunt } from './hunt';
+import { spell } from './storm';
+import type { Spell } from './storm';
 
 /** A player as the choice of the Dictator sees him: his team, whether a bot plays him, his join order. */
 export interface Candidate {
@@ -16,16 +39,16 @@ export interface Candidate {
 
 /** The Dictator's fight, one match long. */
 export class Throne {
-  /** The match's seed, which draws the guards' classes (Rules.seed, 0 without one). */
+  /** The match's seed, which draws the guards' classes and his patterns (Rules.seed, 0 without one). */
   public readonly seed: number;
   /** The Dictator's id: blue's first bot in; -1 before he is chosen. */
   public boss = -1;
-  /** PHASE: the throne, the saber, the bunker. */
+  /** PHASE: the throne, the saber, the storm, the bunker. */
   public phase: number = PHASE.THRONE;
   /** Phase 1's wave, from 1 to WAVES.length; 0 before the first. */
   public wave = 0;
-  /** His health, BOSS_HP to 0: the fight is won at 0. Nothing gives it back. */
-  public hp = BOSS_HP;
+  /** The health left of his phase's bar (barOf()). */
+  public hp = barOf(PHASE.THRONE);
   /** The ids of this wave's guards in the room; a guard down stays down. */
   public guards: number[] = [];
   /** This wave's guards still to come in (room/boss.ts levy()). */
@@ -40,6 +63,39 @@ export class Throne {
   public strikes: Strike[] = [];
   /** He stands where his phase puts him: false sends him there at the next tick. */
   public seated = false;
+  /** The act a WINDUP tells: HEAVY, CHARGE, or REST for the bunker's shove. */
+  public next: number = ACT.HEAVY;
+  /** His look, fixed at a WINDUP's start until the blow is over, radians. */
+  public aim = 0;
+  /** He is off the floor, moved by room/boss/flight.ts, not by the physics. */
+  public air = false;
+  /** Red killed him: the fight is won. */
+  public fallen = false;
+  /** His posture (POSTURE breaks it), the ticks since the last hit, and those it does not fill for. */
+  public posture = 0;
+  public calm = 0;
+  public steady = 0;
+  /** What each phase's own acts keep (room/boss/): his hunt, his lightning, his bunker's counts. */
+  public hunt: Hunt = hunt();
+  public spell: Spell = spell();
+  public volleys = 0;
+  public shoved = 0;
+  public called = false;
+  /** His shots at the last tick (a volley is a change), and the phase whose weapon he holds. */
+  public shots = -1;
+  public armed = 0;
+  /** Where his leap to his next place starts (room/boss/flight.ts). */
+  public leapt: [x: number, y: number, z: number] | undefined;
+  /** Ticks of the fight, never put back. */
+  public now = 0;
+  /** The tick his last blow landed on each red, by id (spares()). */
+  public landed = new Map<number, number>();
+  /** Counts for the bench (botmatch.test.ts). */
+  public kneels = 0;
+  public executions = 0;
+
+  /** The half points of a knee's damage kept toward the next. */
+  private bank = 0;
 
   public constructor(seed = 0) {
     this.seed = seed;
@@ -66,8 +122,8 @@ export class Throne {
 
   /**
    * One tick of phase 1, with `up` telling whether a guard stands: the first wave at the start, the
-   * next one once this one is all in and all down, the saber once the last is. The guards who must
-   * leave the room then (the wave beaten), else none.
+   * next one once this one is all in and all down; once the last is, he rises and comes down. The
+   * guards who must leave the room then (the wave beaten), else none.
    */
   public march(up: (id: number) => boolean): number[] {
     if (this.phase !== PHASE.THRONE || (this.wave && (this.owed || this.guards.some(up)))) {
@@ -76,7 +132,7 @@ export class Throne {
     const out = this.guards;
     this.guards = [];
     if (this.wave >= WAVES.length) {
-      [this.phase, this.seated] = [PHASE.SABER, false];
+      this.rise(1);
     } else {
       this.owed = WAVES[this.wave++];
     }
@@ -89,24 +145,165 @@ export class Throne {
     this.owed = Math.max(0, this.owed - 1);
   }
 
-  /**
-   * `n` points of damage to the Dictator, after his armour: none on his throne. Under BUNKER_HP he
-   * falls back to his bunker. True when his health has run out.
-   */
-  public hurt(n: number): boolean {
-    if (this.phase === PHASE.THRONE || this.hp <= 0) {
-      return false;
-    }
-    this.hp = Math.max(0, this.hp - n);
-    if (this.phase === PHASE.SABER && this.hp <= BUNKER_HP) {
-      [this.phase, this.seated] = [PHASE.BUNKER, false];
-    }
-    return this.hp === 0;
+  /** Does `act` for `t` ticks (0: no end). */
+  public go(act: number, t = 0): void {
+    [this.act, this.t] = [act, t];
   }
 
-  /** He is beaten: his health ran out. */
+  /** Back to his phase's plain play. */
+  public resume(): void {
+    if (this.phase === PHASE.STORM) {
+      this.go(ACT.HOVER, HOVER);
+      this.air = true;
+    } else {
+      this.go(ACT.FIGHT);
+    }
+  }
+
+  /** Nothing hurts him: on his throne, stunned, rising, beaten. */
+  public untouchable(): boolean {
+    return (
+      this.phase === PHASE.THRONE ||
+      this.act === ACT.BROKEN ||
+      this.act === ACT.RISE ||
+      this.fallen
+    );
+  }
+
+  /** Under half his bar: his strings and his patterns are longer. */
+  public enraged(): boolean {
+    return this.hp <= barOf(this.phase) / 2;
+  }
+
+  /**
+   * `n` points of damage to the Dictator, after his armour, from a person or a bot: his bar (KNEEL_HURT
+   * times on his knee) and his posture, which breaks him at 0, or puts him on his knee.
+   */
+  public hurt(n: number, person = false): void {
+    if (this.untouchable() || n <= 0) {
+      return;
+    }
+    const knee = this.act === ACT.KNEEL;
+    const points = n * (knee ? KNEEL_HURT : 1) + this.bank;
+    this.bank = points % 1;
+    this.hp = Math.max(0, this.hp - Math.floor(points));
+    this.calm = 0;
+    if (!this.hp) {
+      this.go(ACT.BROKEN, this.last() ? BROKEN_LAST : BROKEN);
+      this.quiet();
+    } else if (!knee) {
+      this.strain(n * (person ? 1 : POSTURE_BOT));
+    }
+  }
+
+  /** `n` points of posture; full, he kneels. None while he is steady after his knee. */
+  public strain(n: number): void {
+    if (this.steady || this.act === ACT.KNEEL || this.untouchable()) {
+      return;
+    }
+    this.posture += n;
+    if (this.posture >= POSTURE) {
+      this.kneel();
+    }
+  }
+
+  /** One knee down, his string and his cast cut short. */
+  public kneel(): void {
+    this.kneels++;
+    this.steady = KNEEL + KNEEL_GAP;
+    this.go(ACT.KNEEL, KNEEL);
+    this.quiet();
+  }
+
+  /** His last bar: the execution is his death. */
+  public last(): boolean {
+    return this.phase === PHASE.BUNKER;
+  }
+
+  /**
+   * Whether he may be executed now, by a person or a bot, `person` telling whether one is up: only
+   * stunned; before the last bar a bot waits BROKEN_FIRST while a person could; on it, never.
+   */
+  public takeable(bot: boolean, person: boolean): boolean {
+    return (
+      this.act === ACT.BROKEN &&
+      !this.fallen &&
+      (!bot || (!this.last() && (!person || this.t <= BROKEN - BROKEN_FIRST)))
+    );
+  }
+
+  /** The execution's end: true when it kills him, else he is thrown into his next phase, its bar cut. */
+  public execute(): boolean {
+    this.executions++;
+    if (this.last()) {
+      this.fallen = true;
+      return true;
+    }
+    this.rise(EXECUTED);
+    return false;
+  }
+
+  /** Up into the next phase, untouchable, `share` of its bar left. */
+  private rise(share: number): void {
+    this.phase++;
+    this.hp = Math.round(barOf(this.phase) * share);
+    [this.steady, this.foe] = [0, -1];
+    this.hunt = hunt();
+    this.go(ACT.RISE, this.last() ? RISE_FAR : RISE);
+    this.quiet();
+  }
+
+  /** His posture whole, his string, his spell not yet told and his volleys dropped. */
+  private quiet(): void {
+    [this.posture, this.bank, this.volleys, this.hunt.cuts] = [0, 0, 0, 0];
+    this.spell.bolts = [];
+  }
+
+  /**
+   * One tick of his act and his posture, `held` while an execution runs, which stops his clock. The
+   * act that ran out (room/boss/ says what follows its phase's own), after the common ones: up from
+   * his knee and his rise into his phase's play, up from his stun into the next phase, dead by
+   * himself at the end of the last.
+   */
+  public tick(held = false): number | undefined {
+    this.now++;
+    if (this.fallen) {
+      return undefined;
+    }
+    this.steady = Math.max(0, this.steady - 1);
+    this.shoved = Math.max(0, this.shoved - 1);
+    if (++this.calm > POSTURE_CALM) {
+      this.posture = Math.max(0, this.posture - POSTURE_DRAIN);
+    }
+    if (held || !this.t || --this.t) {
+      return undefined;
+    }
+    const was = this.act;
+    if (was === ACT.KNEEL || was === ACT.RISE) {
+      this.resume();
+    } else if (was === ACT.BROKEN) {
+      if (this.last()) {
+        this.fallen = true;
+      } else {
+        this.rise(1);
+      }
+    }
+    return was;
+  }
+
+  /** Whether his blow on red `id` lands, noted then: no two within SPARE with the saber or the storm. */
+  public lands(id: number): boolean {
+    const since = this.now - (this.landed.get(id) ?? -Infinity);
+    if (since < SPARE && (this.phase === PHASE.SABER || this.phase === PHASE.STORM)) {
+      return false;
+    }
+    this.landed.set(id, this.now);
+    return true;
+  }
+
+  /** He is beaten: executed on his last bar, or dead of it. */
   public slain(): boolean {
-    return this.hp <= 0;
+    return this.fallen;
   }
 
   /** The winner of a fight that is over: red with the Dictator beaten, else blue. */
@@ -124,16 +321,26 @@ export class Throne {
       act: this.act,
       t: this.t,
       foe: this.foe,
-      strikes: this.strikes,
+      strikes: this.strikes.map(s => ({ ...s })),
     };
   }
 
   /**
-   * A new match: the throne again, no wave yet, his health whole. The last match's guards stay
+   * A new match: the throne again, no wave yet, his first bar whole. The last match's guards stay
    * listed, for the first wave's march() to send them out.
    */
   public reset(): void {
-    [this.phase, this.wave, this.hp, this.owed, this.left] = [PHASE.THRONE, 0, BOSS_HP, 0, 0];
+    [this.phase, this.wave, this.owed, this.left] = [PHASE.THRONE, 0, 0, 0];
+    this.hp = barOf(PHASE.THRONE);
+    this.go(ACT.FIGHT);
+    [this.foe, this.strikes, this.fallen, this.air] = [-1, [], false, false];
+    [this.steady, this.calm, this.shoved, this.called] = [0, 0, 0, false];
+    [this.kneels, this.executions, this.armed] = [0, 0, 0];
+    this.leapt = undefined;
+    this.hunt = hunt();
+    this.spell = spell();
+    this.landed.clear();
+    this.quiet();
     this.seated = false;
   }
 }

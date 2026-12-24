@@ -1,8 +1,7 @@
-// The Dictator's numbers (boss/, the conquest's final fight; the three phases by the user,
-// 2026-12-19: he watches from his throne while his guards attack in waves, comes down to fight with
-// the saber, then falls back to his bunker and fires rockets). The figures are the main session's
-// proposals, to tune once his AI plays them (step 2).
-import { HP_MAX } from '../constants/health';
+// The Dictator's numbers (boss/, the conquest's final fight; the phases by the user, 2026-12-19: he
+// watches from his throne while his guards attack in waves, comes down to fight with the saber, then
+// falls back to his bunker and fires rockets; the storm between the two, 2026-12-24). Those of what
+// he does in each (his acts, his hunt, his lightning) are in acts.ts.
 import { ROLE } from '../kit';
 import { PALACE_KEY, SPOTS } from '../palace/data';
 
@@ -51,17 +50,17 @@ export const ACT = {
 } as const;
 
 /**
- * The Dictator's health: 220 times a fighter's (HP_MAX), "an enormous lot of health" (the user,
- * 2026-12-19). It is his own pool (Throne.hp), sent in its own snapshot field (16 bits): a
- * PlayerState's 5 bits of health hold no more than 31. 15 times at first (the main session's
- * proposal): red's four bots then beat him in 77 to 120 s, the duel over in 10 to 25 s. 220 (the
- * boss bots' step, 2026-12-20, `npm run botmatch` on the palace, 6 matches): red wins 4 of 6 in
- * 324 to 556 s, the bunker reached in every match, his health left 26 and 256 in the two lost.
+ * The Dictator's health by PHASE, a bar each (the user, 2026-12-24: at each phase its bar must be
+ * emptied). One pool of 1,760 before (the user, 2026-12-19: "an enormous lot of health"), which made
+ * a long and repetitive fight. It is his own pool (Throne.hp), sent in its own snapshot field (16
+ * bits): a PlayerState's 5 bits of health hold no more than 31. Tuned on `npm run botmatch`
+ * (docs/BOTS.md) toward 4 to 6 minutes, waves included.
  */
-export const BOSS_HP = 220 * HP_MAX;
-
-/** The share of BOSS_HP at or under which he falls back to his bunker (phase 3). */
-export const BUNKER_AT = 0.3;
+export const BARS: Readonly<Record<number, number>> = {
+  [PHASE.SABER]: 420,
+  [PHASE.STORM]: 300,
+  [PHASE.BUNKER]: 380,
+};
 
 /** The guards of each wave of phase 1, in order: the next comes once the last is all down. */
 export const WAVES = [3, 4, 5] as const;
@@ -77,8 +76,8 @@ export const BOSS_DOWNS = 1;
 
 /**
  * Seconds a fight lasts (Rules.timeLimit in this mode): at the end the Dictator wins. 600, not
- * 480: twelve guards, then 120 points of health with the saber and in the bunker take longer than
- * a capture the flag match (the main session's estimate, 2026-12-19).
+ * 480: twelve guards, then his bars take longer than a capture the flag match (the main session's
+ * estimate, 2026-12-19).
  */
 export const BOSS_TIME = 600;
 
@@ -98,9 +97,9 @@ export type Seat = [x: number, y: number, z: number, yaw: number];
 export interface Lair {
   /** Phase 1: his throne, raised, where he watches the fight. */
   throne: Seat;
-  /** Phase 2: the floor of the arena, where he comes down to fight. */
+  /** Phase 2: the floor of the arena, where he comes down to fight; the storm hangs over it. */
   arena: Seat;
-  /** Phase 3: his bunker, where he falls back and fires rockets. */
+  /** The last phase: his bunker, where he falls back and fires rockets. */
   bunker: Seat;
 }
 

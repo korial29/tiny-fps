@@ -93,6 +93,21 @@ export default {
         },
       },
     },
+    // The same, the trigger held through the whole shot (2026-12-24: a stronger kick, bolts as fast as bullets).
+    firefphold: {
+      fp: { pitch: 0, fov: 70, sway: false },
+      gun: {
+        k: 0,
+        man: true,
+        play: {
+          aim: [
+            [0, 0, -10],
+            [9, 0, -10],
+          ],
+          burst: [0.2, 4],
+        },
+      },
+    },
     // Each class braced there; and aiming up, and fully down.
     bracemarine: braced('marine'),
     bracehunter: braced('hunter'),

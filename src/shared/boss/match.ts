@@ -232,8 +232,14 @@ export class Throne {
     );
   }
 
-  /** The execution's end: true when it kills him, else he is thrown into his next phase, its bar cut. */
+  /**
+   * The execution's end: true when it kills him, else he is thrown into his next phase, its bar cut.
+   * Nothing once he is up again: a glory kill that outlasted his stun must not skip a phase.
+   */
   public execute(): boolean {
+    if (this.act !== ACT.BROKEN) {
+      return false;
+    }
     this.executions++;
     if (this.last()) {
       this.fallen = true;

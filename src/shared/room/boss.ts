@@ -181,7 +181,10 @@ const rising = (throne: Throne, p: Player, reds: readonly Player[]): void => {
 const play = (room: Room, throne: Throne, p: Player, players: readonly Player[]): void => {
   const reds = players.filter(r => r.info.team === ATTACKERS);
   const q = p.state;
-  const ended = throne.tick(!!q.lock && !!q.exec);
+  const other = q.lock ? players.find(r => r.info.id === q.foe) : undefined;
+  // A glory kill of him runs: an execution (`exec`), or a xeno's bite, which has none.
+  const taken = !!q.lock && (!!q.exec || !!(other && room.kit(other).xeno));
+  const ended = throne.tick(taken);
   fall(room, throne, p, reds);
   if (throne.fallen) {
     // Nobody took him on his last bar: he dies of it.
@@ -204,8 +207,7 @@ const play = (room: Room, throne: Throne, p: Player, players: readonly Player[])
     q.rockets = BUNKER_ROCKETS;
   }
   // A knee or a stun ends the saber lock he was in; an execution holds him to its end.
-  if (q.lock && !q.exec && (throne.act === ACT.KNEEL || throne.act === ACT.BROKEN)) {
-    const other = players.find(r => r.info.id === q.foe);
+  if (q.lock && !taken && (throne.act === ACT.KNEEL || throne.act === ACT.BROKEN)) {
     [q, ...(other?.state.foe === p.info.id ? [other.state] : [])].forEach(b =>
       Object.assign(b, FREE),
     );

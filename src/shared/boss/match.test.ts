@@ -95,6 +95,9 @@ describe('an empty bar', () => {
     expect(t.hp).toBe(Math.round(BARS[PHASE.STORM] * EXECUTED));
     run(t, RISE);
     expect(t.act).toBe(ACT.HOVER);
+    // One that ends once he is up skips no phase.
+    expect(t.execute()).toBe(false);
+    expect([t.phase, t.executions]).toEqual([PHASE.STORM, 1]);
   });
 
   it('left alone, he rises with the next bar whole; an execution stops his clock', () => {

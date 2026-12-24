@@ -217,6 +217,25 @@ describe('the Dictator: his bars', () => {
     expect(me.state.hp).toBeGreaterThan(1);
   });
 
+  it('is taken by a xeno’s bite too, which holds his clock and skips no phase', () => {
+    const { room, throne, boss, me, c, empty } = saber();
+    me.info.role = ROLE.XENO;
+    empty();
+    room.tick();
+    // The bite comes as his stun ends.
+    throne.t = 6;
+    const p = boss().state;
+    Object.assign(me.state, { x: p.x, y: p.y, z: p.z + 1.4, yaw: 0, stun: 0, wield: false });
+    room.receive(c, input(1000, KEY.USE));
+    ticks(room, 5);
+    expect(boss().state.lock).toBeGreaterThan(0);
+    ticks(room, 10);
+    expect(throne).toMatchObject({ phase: PHASE.SABER, act: ACT.BROKEN });
+    ticks(room, 180);
+    expect(throne).toMatchObject({ phase: PHASE.STORM, executions: 1 });
+    expect(boss().state.down).toBe(0);
+  });
+
   it('dies of his last bar: red wins at once', () => {
     const { room, throne, boss, c, end, empty } = saber();
     throne.phase = PHASE.BUNKER;

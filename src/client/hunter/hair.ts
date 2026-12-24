@@ -19,7 +19,7 @@ import { sinHash } from '../shape/sinhash';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { CANNON_HINGE, CANNON_POST, HEAD_RISE } from './constants';
-import { BREAST, GIVE, HANG, HELMED, RODS } from './data/hair';
+import { BREAST, DRAPE, GIVE, HANG, HELMED, RODS } from './data/hair';
 import { SEAT } from './data/face';
 import { clearOf, drape, shouldersOf, trunkOf } from './drape';
 import type { Shoulders, Trunk } from './drape';
@@ -421,7 +421,12 @@ const laid = (
     const c = turn(chest, sub(PLACES[i], at));
     [FREE[3 * i], FREE[3 * i + 1], FREE[3 * i + 2]] = c;
   }
-  drape(trunk, arms, FREE, lock.lie, count, LAID, swing.aside!, FREE.length * n, swing.due![n]);
+  const due = swing.due![n];
+  drape(trunk, arms, FREE, lock.lie, count, LAID, swing.aside!, FREE.length * n, Math.min(due, 1));
+  // Not seen for a while, it has already come to rest there.
+  for (let i = 0; due > 1 && i < DRAPE.settle; i++) {
+    drape(trunk, arms, FREE, lock.lie, count, LAID, swing.aside!, FREE.length * n, 1 / 60);
+  }
   swing.due![n] = 0;
   const back = inv(chest);
   for (let i = 1; i < count; i++) {

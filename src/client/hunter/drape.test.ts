@@ -87,6 +87,18 @@ describe("the helmet's dreadlocks", () => {
     expect(new Set(lag.map(x => x.toFixed(3))).size).toBeGreaterThan(10);
   });
 
+  it('lie still on him, without a shiver, while he keeps low', () => {
+    const frames = played('crouch', 60);
+    const trips = frames.map(({ nodes }) => nodes.map(at => at[TIP]));
+    for (let i = 30; i < 60; i++) {
+      trips[i].forEach((p, n) => {
+        // There and back again in two frames.
+        const [out, back] = [far(p, trips[i - 1][n]), far(p, trips[i - 2][n])];
+        expect(Math.min(out, out - back)).toBeLessThan(2e-3);
+      });
+    }
+  });
+
   it('hang the same at any pace of the frames, and through a long one', () => {
     const [slow, fast] = [played('run', 40, 30), played('run', 80, 60)];
     const gap = slow[39].nodes.map((n, i) => far(n[TIP], fast[79].nodes[i][TIP]));

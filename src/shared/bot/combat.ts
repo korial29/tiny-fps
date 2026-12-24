@@ -42,6 +42,9 @@ import {
   TOKENS,
   VIEW,
   WARN,
+  NINJA_FAIL,
+  NINJA_STRAY,
+  STRAY_YAW,
 } from './constants';
 import type { Arm } from './arsenal';
 import { calm, chained, fitting, KEEP, sightOf } from './arsenal';
@@ -375,7 +378,9 @@ export class BotCombat extends BotMove {
     // Persona.fail of the shots meant to hit go past him all the same (the user, 2026-12-01): a hash
     // of its id and the shot, not a draw, so its other draws stay as they were. The aim stays on
     // him and only the shot flinches aside (`flinch`), or turning off and back would hold its fire.
-    const failing = hit && fails(this.id, p.shots, this.persona.fail);
+    const fail =
+      (foe.ninja ? this.persona.failNinja : this.persona.fail) + (s.kit?.ninja ? NINJA_FAIL : 0);
+    const failing = hit && fails(this.id, p.shots, fail);
     const aside = this.past * Math.atan2(PAST, Math.max(d, 1));
     // A shot meant to miss leaves the wander out: on the wrong side it would put it on him.
     const off = hit ? this.err : aside;
@@ -398,7 +403,13 @@ export class BotCombat extends BotMove {
         return own ? { keys: own, alone: true } : { keys: 0 };
       }
       const inReach = d < CUTS[CUT.SLASH].reach && Math.abs(q.y - p.y) < HUNT_Y;
-      return { keys: ready && inReach && !p.swing ? (this.rnd() < 0.25 ? SPECIAL : FIRE) : 0 };
+      const keys = ready && inReach && !p.swing ? (this.rnd() < 0.25 ? SPECIAL : FIRE) : 0;
+      // A ninja's cut that goes wide does so from its press to its strike and on to its end.
+      if (keys) {
+        this.stray = !!s.kit?.ninja && fails(this.id, this.cuts++, NINJA_STRAY);
+      }
+      this.flinch = this.stray && (keys || p.swing) ? this.past * STRAY_YAW : 0;
+      return { keys };
     }
     // Its gun put away for a parkour move or not yet drawn back (gun/stow.ts): it keeps its aim
     // on him but pulls no trigger and holds no token, so the shot comes as the draw ends.

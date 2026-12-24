@@ -1080,9 +1080,9 @@ With the katana in hand the ninja meets the shots that come at him and strikes t
   vehicle's bolt; not a grenade, a missile or the katana's arc. It must come at
   him within `PARRY_ARC` (1.2 rad) of his facing, while he is passive and on his
   feet: not in a cut, a punch or charging one (the user: only when passive), not
-  hanging, climbing, seated or stumbling (`fends()`, blade.ts). Walking,
-  running, sprinting or in the air, he parries.
-- How often: `Kit.parry`, `PARRY` (0.7) for the ninja, 0 for the others. The
+  hanging, climbing, seated or stumbling (`fends()`, blade.ts). He parries up to
+  `PARRY_PACE` (7.5 m/s: at a run, not at a sprint or in a dash, the user, 2026-12-24).
+- How often: `Kit.parry`, `PARRY` (0.2, 0.7 before 2026-12-24) for the ninja, 0 for the others. The
   host rolls it (`roll()`, a hash of the tick, the ball and the ninja: the same
   match plays the same).
 - What: the ball ends on his blade (its burst, no hit for its shooter), and one

@@ -91,7 +91,7 @@ describe('Bot: a fair fight', () => {
     // 60 % for a novice, 40 % at the default skill, 25 % for a godlike one.
     expect([0, 4, 7].map(k => personaOf(0, k).fail)).toEqual([
       FAIL_NOVICE,
-      expect.closeTo(0.4, 9),
+      expect.closeTo(FAIL_NOVICE + ((FAIL_GODLIKE - FAIL_NOVICE) * 4) / 7, 9),
       FAIL_GODLIKE,
     ]);
     for (const fail of [FAIL_NOVICE, 0.4, FAIL_GODLIKE]) {

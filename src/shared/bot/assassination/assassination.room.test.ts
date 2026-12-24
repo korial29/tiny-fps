@@ -9,9 +9,9 @@ import { Room } from '../../room';
 import type { PlayerState } from '../../types';
 import { join } from '../../../../test/room';
 
-/** The first round of 8 bots at `skill`: its winner and the officer's downs. */
+/** The first round of 6 bots at `skill`: its winner and the officer's downs. */
 const round = (skill: number): { win: number; downs: number } => {
-  const room = new Room({ mode: 'assassination', bots: 9, botSkill: skill }, HIGHLINE);
+  const room = new Room({ mode: 'assassination', bots: 7, botSkill: skill }, HIGHLINE);
   const c = join(room, 'me');
   const peers = [...room['peers'].values()] as { bot?: unknown; state: PlayerState }[];
   const me = peers.find(p => !p.bot)!;
@@ -29,7 +29,7 @@ const round = (skill: number): { win: number; downs: number } => {
 describe('Room: bots in assassination', () => {
   it('end rounds both ways: two downs of the officer, or the clock', () => {
     const seen = new Map<number, number>();
-    // Skill by skill till both sides have won a round: skills 0 and 1 do it today.
+    // Skill by skill till both sides have won a round: skills 0 to 2 do it today.
     for (let skill = 0; skill < 8 && seen.size < 2; skill++) {
       const { win, downs } = round(skill);
       // Red wins on its second down; blue at the clock, with one at most.

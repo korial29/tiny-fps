@@ -21,10 +21,21 @@ export const PAST = 1.6;
 /**
  * The share of the shots a bot means to hit that it sends past instead, at skill 0 and at 7 (the
  * user, 2026-12-01: they were too precise, 40 % should miss, by the difficulty): straight between,
- * 0.4 at the default SKILL (Persona.fail).
+ * 0.48 at the default SKILL (Persona.fail). 0.6 and 0.25, so 0.4, before the user, 2026-12-24: a
+ * little less precise.
  */
-export const FAIL_NOVICE = 0.6;
-export const FAIL_GODLIKE = 0.25;
+export const FAIL_NOVICE = 0.65;
+export const FAIL_GODLIKE = 0.35;
+/** The same against a ninja, at skill 0 and at 7: as before (the user, 2026-12-24: ninjas must get hurt). */
+export const FAIL_NINJA = [0.6, 0.25] as const;
+/**
+ * A ninja bot is less precise still (the user, 2026-12-24: next to impossible to beat): the share of
+ * its shots that go past on top of the above, the share of its katana's cuts that go wide at any
+ * skill, and the radians aside they go, past the arc of every cut it makes (CUTS).
+ */
+export const NINJA_FAIL = 0.1;
+export const NINJA_STRAY = 0.2;
+export const STRAY_YAW = 1.1;
 /**
  * The share of its shots a bot aims at the head (HEADSHOT, the user 2026-12-09), at skill 0 and at 7:
  * straight between, about 0.35 at the default SKILL (Persona.head). The rest go at the chest. Modest,

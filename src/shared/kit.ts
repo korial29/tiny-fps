@@ -19,7 +19,7 @@ import { REPEATER_ROUNDS } from './repeater/constants';
 import { ROCKET_MAX } from './rocket/constants';
 import { HP_MAX, XENO_DASH, XENO_HP, XENO_PACE, XENO_STROKE, XENO_SWIM } from './constants/health';
 import { JUMP_SPEED, RUN_SPEED, SWIM_ACCEL, SWIM_SPEED } from './constants/core';
-import { PARRY } from './constants/blade';
+import { NINJA_BLADE, PARRY } from './constants/blade';
 import { ARROWS, BOMBS, BOMB_HAND, HOOK_COOL, SHURIKEN_FAN } from './ninja/constants';
 import { hpBonus } from './rank/ladder';
 import { PERK_ARMOR, PERK_EARLY, PERK_HP } from './perks/data';
@@ -74,8 +74,12 @@ export interface Kit {
   /** In the water: the top speed (m/s) and the rate (1/s) the speed follows the wished one (swim()). */
   swim: number;
   stroke: number;
+  /** What his katana's cuts and arcs take, of their hp (the host's: room/melee.ts, room/shots.ts). */
+  blade: number;
   /** The chance his katana in hand strikes back a ball that comes at him from in front (room.ts). */
   parry: number;
+  /** What an enemy's hit takes from him, of its damage (the host's: harm(), room/harm.ts). */
+  frail: number;
   /** Health at a spawn, and what the packs heal up to; in a ranked room plus its rank's (rank/). */
   hp: number;
   /**
@@ -147,11 +151,16 @@ const MARINE: Kit = {
   accel: 1,
   swim: SWIM_SPEED,
   stroke: SWIM_ACCEL,
+  blade: 1,
   parry: 0,
+  frail: 1,
   hp: HP_MAX,
   gear: true,
   xeno: false,
 };
+
+/** A ninja takes a tenth more from every enemy's hit (the user, 2026-12-24: they must get hurt). */
+export const NINJA_FRAIL = 1.1;
 
 /**
  * Faster, higher, twice as long on a wall, three dashes in a row and twice as quick with the blade.
@@ -184,7 +193,9 @@ const NINJA: Kit = {
   accel: 1,
   swim: SWIM_SPEED,
   stroke: SWIM_ACCEL,
+  blade: NINJA_BLADE,
   parry: PARRY,
+  frail: NINJA_FRAIL,
   katana: true,
   ninja: true,
   hp: HP_MAX,

@@ -28,9 +28,11 @@ import { behead } from './sickle';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
-/** What the chain of `p` takes from `q` as it hooks him: HOOK_HP, but never his last point, which is the sickle's (a double damage running counted). */
-export const gripHp = (q: PlayerState, p?: PlayerState): number =>
-  Math.min(HOOK_HP, Math.floor((q.hp + (q.armor ?? 0) - 1) / (p?.fury ? 2 : 1)));
+/** What the chain of `p` takes from `q` as it hooks him: HOOK_HP, but never his last point, which is the sickle's (a double damage running counted, his class's `frail` and the `halves` on him too). */
+export const gripHp = (q: PlayerState, p?: PlayerState, frail = 1, halves = 0): number => {
+  const left = q.hp + (q.armor ?? 0) - halves / 2;
+  return Math.max(0, Math.min(HOOK_HP, Math.ceil(left / (frail * (p?.fury ? 2 : 1))) - 1));
+};
 
 /** The chain `b` has reached no one in its range: it flies on to the point its ninja's throw catches, if any (ninja/grapple.ts), else turns back. */
 export const flyOn = (room: Room, b: Flying, by?: Player) => {

@@ -42,6 +42,12 @@ export const CUTS = [
 export const [HEAVY, HEAVY_TAP, HEAVY_MAX] = [1.8, 15, 60];
 export const [HEAVY_HP, HEAVY_REACH, HEAVY_ARC] = [2, 0.5, 1.4];
 /**
+ * The share of a cut's hp a ninja's katana takes (Kit.blade), its heavy cuts and energy arcs too
+ * (the user, 2026-12-24: the ninjas were too strong): he cuts twice as fast as the marine (Kit.haste), whose katana takes it all. A fresh
+ * foe takes five plain cuts, four before. A saber lock and an execution are as they were.
+ */
+export const NINJA_BLADE = 0.9;
+/**
  * The arc of energy an ARC cut throws: it leaves the eye along the look at ARC_SPEED m/s, flies
  * ARC_RANGE metres at most, stops on the first brush, and meets a body ARC_R metres off its line
  * (it is about 1.5 m wide). The foe it meets is floored: a stumble of FLOOR_TICKS (a second on the
@@ -78,10 +84,12 @@ export const SHOCK_KNOCK = 4;
 /**
  * The ninja's parry (the user, 2026-11-16): with the katana in hand, a ball (not a grenade or an arc)
  * that comes at him within PARRY_ARC radians of his facing is struck back PARRY of the time (Kit.parry),
- * along his look; PARRY_WIDE of those (the user, 2026-11-16: so the foe in front is not killed too
+ * along his look (0.7 before the user, 2026-12-24: the katana must not
+ * parry everything), at PARRY_PACE m/s at most: his run (7.2), not his sprint nor a dash; PARRY_WIDE of those (the user, 2026-11-16: so the foe in front is not killed too
  * easily) go off to his left or right instead, PARRY_SIDE radians off the look.
  */
-export const PARRY = 0.7;
+export const PARRY = 0.2;
+export const PARRY_PACE = 7.5;
 export const PARRY_ARC = 1.2;
 export const PARRY_WIDE = 0.3;
 export const PARRY_SIDE = 1.2;

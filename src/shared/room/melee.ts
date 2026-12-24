@@ -122,9 +122,8 @@ export const striking = {
     for (const foe of foes) {
       this.acid(foe, p);
       const drawn = seen.find(s => s.id === foe.info.id)!;
-      if (
-        this.harm(foe, swingOf(p.state).hp, p, FRAG.BLADE, felled(FALL.STRUCK, ...knock(p.state)))
-      ) {
+      const hp = this.tally(foe, swingOf(p.state).hp * this.kit(p).blade);
+      if (this.harm(foe, hp, p, FRAG.BLADE, felled(FALL.STRUCK, ...knock(p.state)))) {
         foe.state.lost = limbOf(p.state, drawn);
       } else {
         const [dx, dz] = knock(p.state);

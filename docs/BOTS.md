@@ -58,8 +58,9 @@ does, and tells a player he is under fire before it hits him. `fight()` in `bot/
   leads him by a share of the ball's flight (`lead`); a shot meant to miss leaves the wander out.
 - **Slower.** The reaction is longer and the turn rate lower than before, and it dodges a ball less.
 - **Misses by skill (the user, 2026-12-01: still too precise).** A share of the shots meant to hit
-  fails, `Persona.fail`: 0.6 (Novice, `FAIL_NOVICE`) to 0.25 (Godlike, `FAIL_GODLIKE`), 0.4 at the
-  default skill 4. The draw is a hash of the bot id and its shot count (`fails()`), so `rnd()` and
+  fails, `Persona.fail`: 0.65 (Novice, `FAIL_NOVICE`) to 0.35 (Godlike, `FAIL_GODLIKE`), 0.48 at the
+  default skill 4; against a ninja 0.6 to 0.25, 0.4 at the default (`FAIL_NINJA`). A ninja bot misses 0.1 more (`NINJA_FAIL`), and 0.2 of
+  its katana's cuts go wide (`NINJA_STRAY`). The draw is a hash of the bot id and its shot count (`fails()`), so `rnd()` and
   every other decision stay as they were. A failing shot keeps the aim on the target and offsets only
   the output yaw (`flinch`, `PAST` aside); the pistol holds it through its release tick. The sideways
   dash is a chance too, `duck` = 0.1 + 0.4 of the skill share, and `evade()` weighs one ball per

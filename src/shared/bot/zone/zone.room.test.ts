@@ -16,7 +16,7 @@ describe('Room: bots in king of the hill', () => {
     const me = peers.find(p => !p.bot)!;
     const held = [0, 0, 0, 0];
     let ended: [number, number] | undefined;
-    for (let k = 0; k < 4 * 60 * TICK_HZ && !ended; k++) {
+    for (let k = 0; k < 6 * 60 * TICK_HZ && !ended; k++) {
       me.state.down = 999;
       room.tick();
       held[room.ctf.zone!.holder]++;

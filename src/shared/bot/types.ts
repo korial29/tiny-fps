@@ -24,6 +24,8 @@ export interface Seen {
   byHand?: boolean;
   /** A xeno: the landing's guns are not for it (bot/assault/). */
   xeno?: boolean;
+  /** A ninja: a bot misses him less (Persona.failNinja). */
+  ninja?: boolean;
 }
 
 /** What a bot knows each tick. */
@@ -124,6 +126,8 @@ export interface Persona {
   ride: number;
   /** The share of the shots it means to hit that it sends past (FAIL_NOVICE to FAIL_GODLIKE by skill). */
   fail: number;
+  /** The same against a ninja (FAIL_NINJA by skill). */
+  failNinja: number;
   /** The share of its shots it aims at the head (HEAD_NOVICE to HEAD_GODLIKE by skill). */
   head: number;
 }

@@ -29,8 +29,10 @@ from .adv_hyoko_face import COOL_SKIN, LIP, SKIN as FACE_SKIN, WHITE
 from .adv_hyoko_hair import GREY, HAIR
 from .adv_hyoko_neck import whole
 from .dictator_hd import ramp
-from .hyoko_hd import ICE_KEEP
 from .realism import Picture, grid, hexf, selout
+
+# The clan's ice takes few pixels, and a palette cut by counts would swallow it into the slate: kept as it is.
+ICE_KEEP = ('#0a4f60', '#1a8ca4', '#4fe6ff', '#c8f8ff')
 
 CANDLE = (408, 222)  # the flame
 WARM = np.array([1.0, 0.72, 0.42])

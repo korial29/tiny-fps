@@ -3,8 +3,8 @@ like the Krigare pilot): arena.py's layout at 480 x 180 (rail, balcony, banners,
 throne's seat) enlarged by Scale2x, its stands left empty there and filled here at full size with
 their crowd, every spectator modelled (a lit head, hair, shoulders, some cheering with a fist up);
 then the scene's light: the Dictator's halo and his beams, their pools on the sand, haze up the
-stands. Shared by the Hyoko and Krigare intros (hyoko_hd, krigare_hd); the Terran one is a given
-picture (given.py)."""
+stands. Shared by the Krigare intro (krigare_hd), the lost conquest, the uprising and the victories;
+the Terran and Hyoko intros are given pictures (given.py)."""
 import math
 
 import numpy as np

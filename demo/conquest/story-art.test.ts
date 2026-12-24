@@ -85,6 +85,13 @@ describe("the conquest's story pictures", () => {
     expect(hash).toBe('150ef6c54f65ec1f9750d75168680d7efda50fbc1adbc43500f7b21df9d123f4');
   });
 
+  it('pin the Hyoko intro the user made (the user, 2026-12-24)', async () => {
+    const [palette, pixels] = (await loadStory('intro-hyoko')).pick;
+    expect(palette.length / 6).toBe(90);
+    const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
+    expect(hash).toBe('49308897d0affa5ae1a6e8d4912cd9b792976c39dc0ecea22750a6ce5015bbcd');
+  });
+
   it('pin the Terran advisor with both forearms on the table, hands joined (the user, 2026-12-23)', async () => {
     const [palette, pixels] = (await loadStory('advisor-terran')).pick;
     expect(palette.length / 6).toBe(90);

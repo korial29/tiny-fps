@@ -57,12 +57,13 @@ export const SHURIKEN_HP = 2;
 export const ARROWS = 12;
 export const NOCK_TICKS = 30;
 /**
- * Every arrow, at any draw, puts any foe down, through any armour, super armour, class share or
- * double damage (the user, 2026-12-10: Infinity goes through all of them in harm(); it was 2, 4 and
- * HP_MAX), and takes off the head or the limb it hits, nothing for the chest (pieceOf()). The draw
- * still sets how fast it flies.
+ * An arrow hurts less when the bow is not fully drawn (the user, 2026-12-24, in every mode; any draw
+ * killed since 2026-12-10): a tap's and a half draw's take these points, whatever the class's share
+ * (Kit.damage), the armour first, twice as much on the head. A full draw's still puts any foe down,
+ * through any armour (Infinity, harm()); a tactics match holds it to WOUNDS (tactics/data.ts). The
+ * arrow that kills takes off the head or the limb it hits, nothing for the chest (pieceOf()).
  */
-export const ARROW_HP: readonly number[] = [Infinity, Infinity, Infinity];
+export const ARROW_HP: readonly number[] = [2, 4, Infinity];
 /**
  * About twice a real war bow's 60 m/s at full draw: this is a game (the user, 2026-12-14; 70, 110
  * and 160 before, flying straight).

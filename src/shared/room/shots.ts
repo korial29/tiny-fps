@@ -277,12 +277,18 @@ export const shooting = {
       gun(b.hp ?? BOLT_HP, false);
     } else if (ninjaKind(b.power)) {
       // The ninja's (the user, 2026-11-30): each kind its own hit; the kusarigama's hooks him.
-      gun(b.power === HOOK ? gripHp(foe.state, by?.state) : pierceHp(b.power!, this.wounds));
+      // An arrow's points are the ones it takes, whatever its archer's share (the user, 2026-12-24).
+      gun(
+        b.power === HOOK ? gripHp(foe.state, by?.state) : pierceHp(b.power!, this.wounds),
+        b.back || arrowKind(b.power),
+      );
       if (b.power === HOOK) {
         turnBack(this, b, foe);
       }
     } else if (b.power === HARPOON || b.power === DISK) {
-      gun(b.power === HARPOON ? pierceHp(HARPOON, this.wounds) : DISK_HP, b.back);
+      // The harpoon's points are the ones it takes, as an arrow's.
+      const bolt = b.power === HARPOON;
+      gun(bolt ? pierceHp(HARPOON, this.wounds) : DISK_HP, b.back || bolt);
     } else if (b.power === 0) {
       // The laser rifle's: every RIFLE_HITS on him (from anyone, until he goes down) take 1 hp.
       // A head hit counts HEADSHOT of them, not more than one hp.

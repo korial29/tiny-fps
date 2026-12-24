@@ -1409,7 +1409,8 @@ Rule / Detail
 ## Marksman weapons: the slow pistol, the one-shot bow and harpoon (the user, 2026-12-10)
 
 The plasma pistol (every class's) became a slow, very precise, long-range weapon, and the ninja's
-bow and the Hunter's harpoon one-shot kills that sever what they hit.
+bow (at full draw alone since 2026-12-24) and the Hunter's harpoon one-shot kills that sever what
+they hit.
 
 - Pistol (`src/shared/constants/guns.ts`): `GUN_COOLDOWN` 15 ticks, 4 shots a second (7 before).
   `cool` has 4 bits on the wire, so 15 is the most; the wire format is unchanged. A plain shot
@@ -1452,15 +1453,16 @@ bow and the Hunter's harpoon one-shot kills that sever what they hit.
 - The burst (G): still `BURST` shots half the cooldown apart (8 ticks), then
   `min(15, 2 * cool)`: 15 ticks, the wire's most. Held on G it fires about 5.8 shots a second,
   more than the 4 of held FIRE (before: 8.2 and 8.6).
-- Bow (`src/shared/ninja/constants.ts`): every arrow, tap, half or full draw, takes `Infinity`
-  (`ARROW_HP`): harm() lets it through any armour, super armour, double damage or class share,
-  so any foe goes down. The draw still sets the arrow's speed
-  (`ARROW_SPEED`): 55, 90 and 130 m/s since 2026-12-14 (70, 110 and 160 before). It falls on the
+- Bow (`src/shared/ninja/constants.ts`): a tap's arrow takes 2, a half draw's 4, twice that on the
+  head and the armour first; a full draw's (1 s) puts any foe down through any armour (`ARROW_HP`
+  `[2, 4, Infinity]`, the user, 2026-12-24: any draw killed since 2026-12-10). The bots draw it
+  fully past 15 m, and let go at half draw closer or on a foe that arrow would put down (`early()`,
+  `src/shared/bot/arsenal.ts`). The draw also sets the arrow's speed (`ARROW_SPEED`): 55, 90 and 130 m/s since 2026-12-14 (70, 110 and 160 before). It falls on the
   way (`loft()`, `plasma.ts`): `ARROW_FALL` of the map's gravity, 9.8 m/s², half that on the moon.
   At full draw it is 0.7 m lower at 50 m and 2.9 m at 100 m. The bots aim above by as much.
   `ARROW_RANGE` 300 m since the same day (250 before, 120 until 2026-12-10).
 - Harpoon: `HARPOON_HP` `Infinity` (99 before), `HARPOON_RANGE` 250 m (90 before).
-- In a tactics match alone (the user, 2026-12-24) neither kills a fresh fighter: an arrow takes 3, 4
+- In a tactics match alone (the user, 2026-12-24) neither kills a fresh fighter: an arrow takes 2, 4
   or 5 by its draw, a harpoon 5, armour first, and one hit from an enemy takes 6 at most, headshot
   and double damage counted (`WOUNDS` in `src/shared/tactics/data.ts`, `Room.wounds`,
   `src/shared/room/wounds.ts`). A piece comes off on the hit that kills.

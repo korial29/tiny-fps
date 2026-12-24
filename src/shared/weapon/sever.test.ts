@@ -1,6 +1,6 @@
-// The bow's arrows and the harpoon (the user, 2026-12-10): any of them puts any foe down in one
-// hit, through super armour and whatever the shooter's damage, and severs the head or the limb it
-// hit, nothing at the torso.
+// The bow's arrows and the harpoon: a full draw's (the user, 2026-12-24; any draw's since
+// 2026-12-10) and a bolt put any foe down in one hit, through super armour, and the hit that kills
+// severs the head or the limb it struck, nothing at the torso.
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
 import { CHARGE_TAP, CHARGE_TICKS, HARPOON_RANGE } from '../constants/guns';
@@ -117,12 +117,36 @@ const harpoon = (m: ReturnType<typeof duel>, look = aim(m.foe, 0.65)) => {
 
 describe('the bow and the harpoon put any foe down in one hit (the user, 2026-12-10)', () => {
   it.each([
-    ['a tap', 1],
-    ['a half draw', CHARGE_TAP + 1],
-    ['a full draw', CHARGE_TICKS + 1],
-  ])('with %s’s arrow, through full super armour', (_, draw) => {
+    ['a tap', 1, 2],
+    ['a half draw', CHARGE_TAP + 1, 4],
+  ])('but not with %s’s arrow, which takes its points, the armour first', (_, draw, hp) => {
+    for (const armor of [0, 1, SUPER_ARMOR]) {
+      const m = duel(ROLE.NINJA);
+      m.me.fury = 0;
+      m.foe.armor = armor;
+      loose(m, draw);
+      const left = Math.max(0, armor - hp);
+      const lost = Math.max(0, hp - armor);
+      expect(m.foe, `armour ${armor}`).toMatchObject({ armor: left, hp: 8 - lost, down: 0 });
+      expect(m.foe.lost ?? LIMB.NONE).toBe(LIMB.NONE);
+    }
+  });
+
+  it('takes no limb off with an arrow that does not kill, and does with the one that does', () => {
+    const at = (hp: number) => {
+      const m = duel(ROLE.NINJA);
+      Object.assign(m.me, { fury: 0 });
+      Object.assign(m.foe, { armor: 0, hp });
+      loose(m, CHARGE_TAP + 1, aim(m.foe, 0.3, 0.35));
+      return [m.foe.down > 0, m.foe.lost ?? LIMB.NONE];
+    };
+    expect(at(8)).toEqual([false, LIMB.NONE]);
+    expect(at(4)).toEqual([true, LIMB.LEG_R]);
+  });
+
+  it('with a full draw’s arrow, through full super armour', () => {
     const m = duel(ROLE.NINJA);
-    loose(m, draw);
+    loose(m, CHARGE_TICKS + 1);
     expect(m.me.shots).toBe(1);
     expect(m.foe.down).toBeGreaterThan(0);
     expect(m.foe).toMatchObject({ hp: 0, armor: 0 });
@@ -164,7 +188,7 @@ describe('the bow and the harpoon sever what they hit (the user, 2026-12-10)', (
       harpoon(m, aim(m.foe, 0.95));
       expect(m.foe, `role ${role}`).toMatchObject({ lost: LIMB.HEAD, shred: false });
       const n = duel(ROLE.NINJA, role);
-      loose(n, 1, aim(n.foe, 0.3, 0.35));
+      loose(n, CHARGE_TICKS + 1, aim(n.foe, 0.3, 0.35));
       expect(n.foe, `role ${role}`).toMatchObject({ lost: LIMB.LEG_R, shred: false });
     }
   });

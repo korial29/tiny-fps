@@ -27,7 +27,7 @@ describe('the ninja’s weapons', () => {
   it('cut for NINJA_BLADE of the hp, the half points kept; the marine’s katana takes it all', () => {
     const { hp } = CUTS[CUT.THRUST];
     const share = [1, 2, 3].map(k => Math.floor(k * hp * NINJA_BLADE));
-    expect(share).toEqual([1, 3, 4]);
+    expect(share).toEqual([1, 3, 5]);
     expect(thrusts(ROLE.NINJA, 3)).toEqual(share);
     expect(thrusts(ROLE.MARINE, 3)).toEqual([hp, 2 * hp, 3 * hp]);
   });
@@ -51,14 +51,14 @@ describe('a ninja hit by an enemy', () => {
     });
     expect(lost).toEqual([1, 2, 3, 4].map(k => Math.floor(k * NINJA_FRAIL)));
     m.room.harm(bob, 1, bob);
-    expect(HP_MAX - m.state(m.bob).hp).toBe(6);
+    expect(HP_MAX - m.state(m.bob).hp).toBe(5);
   });
 
   it('is hooked for no more than leaves him his last point', () => {
     const m = match();
     const q = (hp: number) => ({ ...m.state(m.bob), hp, armor: 0 });
     expect([1, 2, 3].map(hp => gripHp(q(hp), undefined, NINJA_FRAIL))).toEqual([0, 1, 1]);
-    // 0.9 of a point already on him: the hook's 1.25 would take his last two.
+    // 0.9 of a point already on him: the hook's 1.1 would take his last two.
     expect(gripHp(q(2), undefined, NINJA_FRAIL, 1.8)).toBe(0);
   });
 

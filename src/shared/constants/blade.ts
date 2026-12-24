@@ -44,9 +44,9 @@ export const [HEAVY_HP, HEAVY_REACH, HEAVY_ARC] = [2, 0.5, 1.4];
 /**
  * The share of a cut's hp a ninja's katana takes (Kit.blade), its heavy cuts and energy arcs too
  * (the user, 2026-12-24: the ninjas were too strong): he cuts twice as fast as the marine (Kit.haste), whose katana takes it all. A fresh
- * foe takes six plain cuts, four before. A saber lock and an execution are as they were.
+ * foe takes five plain cuts, four before. A saber lock and an execution are as they were.
  */
-export const NINJA_BLADE = 0.75;
+export const NINJA_BLADE = 0.9;
 /**
  * The arc of energy an ARC cut throws: it leaves the eye along the look at ARC_SPEED m/s, flies
  * ARC_RANGE metres at most, stops on the first brush, and meets a body ARC_R metres off its line

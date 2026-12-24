@@ -9,7 +9,7 @@ import { PARRY } from '../../shared/constants/blade';
 import { RIFLE_CLIP } from '../../shared/constants/guns';
 import { XENO_HP } from '../../shared/constants/health';
 import { offered, teamColor } from '../survival/look';
-import { ROLE, buildOf } from '../../shared/kit';
+import { NINJA_FRAIL, ROLE, buildOf } from '../../shared/kit';
 import { HUNTER_GEAR } from '../soldier/data/hunter';
 import { STILL, spawn } from '../../shared/physics';
 import type { Choice, PlayerState } from '../../shared/types';
@@ -62,7 +62,7 @@ export const TRAITS: { name: string; tag: string; pros: string[]; cons: string[]
       'Explosive bombs and smoke bombs',
     ],
     cons: [
-      'Takes 25 % more damage',
+      `Takes ${Math.round((NINJA_FRAIL - 1) * 100)} % more damage`,
       'None of the marine’s guns',
       'No fists',
       'Drawing the bow slows him',

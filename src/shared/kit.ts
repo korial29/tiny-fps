@@ -159,8 +159,8 @@ const MARINE: Kit = {
   xeno: false,
 };
 
-/** A ninja takes a quarter more from every enemy's hit (the user, 2026-12-24: they must get hurt). */
-export const NINJA_FRAIL = 1.25;
+/** A ninja takes a tenth more from every enemy's hit (the user, 2026-12-24: they must get hurt). */
+export const NINJA_FRAIL = 1.1;
 
 /**
  * Faster, higher, twice as long on a wall, three dashes in a row and twice as quick with the blade.

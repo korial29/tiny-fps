@@ -45,11 +45,12 @@ describe('the bots against the Dictator: the room', () => {
     WAVES.forEach(() => beat());
     expect(throne.phase).toBe(PHASE.SABER);
     ticks(room, 600);
-    // Each red bot up fights him or makes for its spot round him.
+    // Each red bot up fights him or makes for its spot round him, health or a rack.
     const up = reds().filter(r => !r.state.down);
     expect(up.length).toBeGreaterThan(0);
     expect(up.some(r => r.bot!.view().foe === throne.boss)).toBe(true);
-    expect(up.every(r => ['duel', 'health', 'gun rack'].includes(r.bot!.view().why))).toBe(true);
+    // 'gun rack', 'disc rack'… each class goes for its own.
+    expect(up.every(r => /^(duel|health)$| rack$/.test(r.bot!.view().why))).toBe(true);
     // He has come off his arena spot to duel.
     expect(off(boss(), LAIRS[PALACE_KEY].arena)).toBeGreaterThan(1);
   });

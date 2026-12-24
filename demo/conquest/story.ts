@@ -185,8 +185,8 @@ export const VICTORY_TEXT: Readonly<Record<number, string[]>> = {
     'The crowd rises to its feet, and the Terran banner goes up over the palace.',
   ],
   [ROLE.NINJA]: [
-    'The hall falls silent. The master lowers his blade before the empty throne, the Dictator’s broken collar at his feet.',
-    '“I chose my fighters well,” the old man whispers. Ash falls like snow on the steps.',
+    'The master raises his blade before the empty throne. Around him the last champions fall; at his feet the Dictator kneels.',
+    '“I chose my fighters well,” the old man whispers. The first fireworks open over the stands.',
   ],
   [ROLE.HUNTER]: [
     'The chief takes the throne, the Dictator’s coat thrown over it like a pelt, his claw raised to the stands.',
@@ -199,7 +199,7 @@ export const VICTORY_LABELS: Readonly<Record<number, string>> = {
   [ROLE.MARINE]:
     'The Dictator kneels below his empty throne as a marine raises the Terran banner and the crowd rises',
   [ROLE.NINJA]:
-    'The Hyōkō master stands before the empty throne, blade lowered, ash falling on the broken collar',
+    'The Hyōkō master raises his blade before the empty throne, the Dictator on his knees behind him',
   [ROLE.HUNTER]:
     'The Krigare chief sits on the throne under the Dictator’s coat, his claw raised, his band on guard',
 };

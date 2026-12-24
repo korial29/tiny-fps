@@ -107,12 +107,14 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
     { kind: 'flicker', x: 364, y: 0, w: 22, h: 22 },
     { kind: 'glow', x: 190, y: 0, w: 100, h: 120 },
   ],
-  // The Hyoko's: the light of the great column breathing, slow, in the silence.
-  // Ash falls on either side of the master and the column, never over them (2026-12-21).
+  // The Hyoko's, on the user's picture (2026-12-24): the stands on the left, the fireworks on either
+  // side, the gold sun over the throne, and a light that runs along the raised blade.
   'victory-hyoko': [
-    { kind: 'fall', x: 0, y: 0, w: 306, h: 180 },
-    { kind: 'fall', x: 434, y: 0, w: 46, h: 180 },
-    { kind: 'pulse', x: 360, y: 0, w: 70, h: 180 },
+    { kind: 'crowd', x: 0, y: 68, w: 40, h: 44, sample: { x: 0, y: 76, w: 40, h: 34 } },
+    { kind: 'flicker', x: 50, y: 14, w: 36, h: 66 },
+    { kind: 'flicker', x: 425, y: 54, w: 22, h: 44 },
+    { kind: 'pulse', x: 206, y: 0, w: 70, h: 40 },
+    { kind: 'scan', x: 308, y: 0, w: 56, h: 39 },
   ],
   // The Krigare's: the gilded columns flickering in the fires on either side of the throne.
   'victory-krigare': [
@@ -287,11 +289,11 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
       },
     },
   ],
-  // The silence (the user, 2026-12-21): the master breathes a pixel, very slowly, and once in a
-  // while lets his blade swing out a little. The crowd stays still: that is the scene.
+  // On the user's picture (2026-12-24): the master breathes, his blade held high; the Dictator on his
+  // knees breathes too, slower and never with him.
   'victory-hyoko': [
-    { who: 'master', play: { poses: [0, 1, 0, 1, 0, 1], frames: [38, 25, 44, 21, 41, 28] } },
-    { who: 'blade', play: { poses: [0, 1, 2, 1, 0], frames: [57, 5, 34, 7, 66] } },
+    { who: 'master', play: { poses: [0, 1, 0, 1, 0, 1], frames: [19, 14, 23, 12, 20, 16] } },
+    { who: 'king', play: { poses: [0, 1, 0, 1], frames: [33, 21, 40, 25] } },
   ],
   'victory-krigare': [
     // The chief pumps his claw (the user, 2026-12-21): pose 0 is the top, 3 the lowest. Six

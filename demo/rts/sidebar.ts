@@ -12,6 +12,7 @@ import type { Training } from '../../src/shared/tactics/loading';
 import type { Squad } from '../../src/shared/tactics/squads';
 import { barHtml } from './commands';
 import { badge } from './insignia';
+import type { Art } from './portraits';
 import { face, stripHtml } from './strip';
 import { tip } from './tip';
 import type { CarArt } from './vehicles/pictures';
@@ -92,13 +93,13 @@ export const slotsHtml = (s: Sidebar): string => {
 };
 
 /** Kind `n`'s card. How far it is (--load, --bank) is set apart (createSidebar()), so that the dial glides. */
-export const cardHtml = (s: Sidebar, n: number, art: (role: number) => string | undefined) => {
+export const cardHtml = (s: Sidebar, n: number, art: Art) => {
   const k = s.kinds[n];
   const state = stateOf(s, k);
   const about = `${k.about} ${k.size} fighters, ${k.cost} points, there in ${DROP_DELAY} s. ${ABOUT[state]}`;
   return (
     `<div data-recruit="${n}" class="card${state && ` ${state}`}" data-tip="${tip(k.name, `Shift+${n + 1}`, about)}">` +
-    `<div class="pic">${face(art(k.role))}${k.training ? '<i class="clock"></i>' : ''}${badge(n)}` +
+    `<div class="pic">${face(art(k.role, n))}${k.training ? '<i class="clock"></i>' : ''}${badge(n)}` +
     `${k.training?.paused ? '<span class="hold">On hold</span>' : ''}</div>` +
     `<small>${k.name}</small><strong>${k.cost}</strong><i class="bar"><i></i></i></div>`
   );
@@ -107,7 +108,7 @@ export const cardHtml = (s: Sidebar, n: number, art: (role: number) => string | 
 /** Draws the consoles' parts, hidden with nothing to show; each touches the page only on a change. */
 export const createSidebar = (
   el: { root: HTMLElement; build: HTMLElement; strip: HTMLElement; bar: HTMLElement },
-  art: (role: number) => string | undefined,
+  art: Art,
   cars: CarArt = () => undefined,
 ) => {
   const drawn = new Map<HTMLElement, string>();

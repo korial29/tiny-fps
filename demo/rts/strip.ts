@@ -4,12 +4,11 @@
 // 2000). A click selects the squad and brings the camera over it (control.ts).
 import { DROP_DELAY } from '../../src/shared/tactics/data';
 import { badge } from './insignia';
+import type { Art } from './portraits';
 import type { Sidebar } from './sidebar';
 import { tip } from './tip';
 import type { CarArt } from './vehicles/pictures';
 import { rideFace } from './vehicles/tiles';
-
-type Art = (role: number) => string | undefined;
 
 export const face = (src: string | undefined) => `<img src="${src ?? ''}" alt="">`;
 
@@ -22,7 +21,7 @@ const portrait = (q: Sidebar['squads'][number], art: Art): string => {
   const left = q.coming === undefined ? undefined : Math.max(0, Math.ceil(q.coming));
   return (
     `<div data-squad="${q.n}" class="face${q.selected ? ' sel' : ''}${q.up ? '' : ' down'}" data-tip="${tip(q.name, String(q.n + 1), about)}">` +
-    `${face(art(q.role))}` +
+    `${face(art(q.role, q.type))}` +
     `${left === undefined ? '' : `<i class="clock" style="--load:${(1 - left / DROP_DELAY).toFixed(2)}"></i><span class="drop">${left}</span>`}` +
     `<em>${q.n + 1}</em>${badge(q.type)}${q.high ? '<i class="high">▲</i>' : ''}` +
     `<span class="pips">${pips.join('')}</span></div>`

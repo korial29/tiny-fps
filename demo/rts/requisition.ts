@@ -24,6 +24,7 @@ import {
 } from '../../src/shared/tactics/vehicles/shop';
 import { badge } from './insignia';
 import { createPortraits } from './portraits';
+import type { Art } from './portraits';
 import { REQ_STYLE } from './requisition-skin';
 import type { CarArt } from './vehicles/pictures';
 import { carsHtml } from './vehicles/requisition';
@@ -34,8 +35,6 @@ export interface Change {
   by: 1 | -1;
   car?: boolean;
 }
-
-type Art = (role: number) => string | undefined;
 
 /** `shop` with what `cars` cost already taken off its budget: the squads' picking goes by it. */
 const squadsShop = (shop: Shop, cars: readonly number[]): Shop =>
@@ -79,7 +78,7 @@ export const screenHtml = (
   carArt?: CarArt,
 ): string => {
   const rest = squadsShop(shop, cars);
-  const img = (k: number) => `<img src="${art(shop.kinds[k].role) ?? ''}" alt="">${badge(k)}`;
+  const img = (k: number) => `<img src="${art(shop.kinds[k].role, k) ?? ''}" alt="">${badge(k)}`;
   const cards = shop.kinds
     .map((t, k) => {
       const n = force.filter(f => f === k).length;

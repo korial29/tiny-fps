@@ -2,16 +2,14 @@
 // the inverse law), their levels in dB, the music loop and a map's ambience.
 import type { Vec3 } from '../mesh';
 import { LAYERS } from './layers';
-import { BANKED, LOOPED, render } from './render';
 import { createSprites, decode } from './decode';
-import { createPace } from './pace';
+import { createAhead } from './ahead';
 import { MUSIC_RATE, music } from './music';
 import { RATE } from './synth';
 import { GROUP, LOUD } from './levels';
 import { anthem } from './anthem';
 import { limiter } from './limiter';
 import { admit, carry } from './presence';
-import { seam } from './voices';
 import type { Air } from './air';
 import type { Playing } from './presence';
 import type { Voice } from './synth';
@@ -40,6 +38,8 @@ export interface Audio {
    * call also renders the sound buffers and starts the menus' theme. Later calls do nothing.
    */
   unlock(): void;
+  /** What unlock() would render, a piece a step: the match runs them behind its loading bar. */
+  ahead(): (() => void)[];
   /** Adds the sound `id` whose code comes after the layers', rendered as `samples` (survival's chunk). */
   bank(id: number, samples: Float32Array): void;
   /** Where the listener is and looks, each frame (yaw as a player's: 0 looks toward -z). */
@@ -232,43 +232,22 @@ export const createAudio = (
   let waiting: [AudioBuffer, Clip] | undefined;
   let relaying: AudioBufferSourceNode | undefined;
 
-  /** The music rendered ahead (idle()), until sing() takes it. */
-  const tunes = new Map<() => Float32Array, Float32Array>();
-  /** The layers rendered ahead, given to `bufs` on unlock(). */
-  const ready: AudioBuffer[] = [];
-  /** The layers rendered so far, in order: in the page's idle time from the start, the rest on unlock(). */
-  let rendered = 0;
-  const pace = createPace(layers);
-  const renderNext = () => {
-    const id = rendered++;
-    // bank() brings it, and may have already.
-    if (!BANKED.includes(id)) {
-      const s = pace.time(id, () => render(id, layers));
-      ready[id] = buffer(LOOPED.includes(id) ? seam(s) : s);
-    }
+  const buffer = (samples: Float32Array, rate = RATE) => {
+    const b = ctx.createBuffer(1, samples.length, rate);
+    b.getChannelData(0).set(samples);
+    return b;
   };
-  /**
-   * A layer at a time while the page idles (most of a sound's work, before its first gesture):
-   * the first click of a match rendered them all in its event, a long task (the user, 2026-12-18).
-   */
-  const idle = (d: IdleDeadline) => {
-    while (!started && rendered < layers.length && pace.fits(d, rendered)) {
-      renderNext();
-    }
-    // Then the theme and the map's music (sing()), a piece at a time, in a period with no frame due.
-    // Not the map's music once another plays instead (stage()): the boss fight's never plays it.
-    const music = staged ? [theme] : [theme, song];
-    const tune = music.find(t => !tunes.has(t));
-    if (!started && rendered == layers.length && tune && pace.fits(d)) {
-      tunes.set(tune, tune());
-    }
-    if (!started && (rendered < layers.length || music.some(t => !tunes.has(t)))) {
-      requestIdleCallback(idle);
-    }
-  };
-  if (typeof requestIdleCallback == 'function') {
-    requestIdleCallback(idle);
-  }
+  /** What is rendered before the first gesture (ahead.ts). */
+  const early = createAhead(
+    layers,
+    theme,
+    song,
+    air,
+    buffer,
+    () => started,
+    () => !!staged,
+  );
+  const { tunes, airs } = early;
   /**
    * The announcer's sprite and the players' voices, decoded from the start, before the first
    * gesture unlocks the sound: not in the match's frames after it (the user, 2026-12-18).
@@ -304,11 +283,6 @@ export const createAudio = (
     }
   };
 
-  const buffer = (samples: Float32Array, rate = RATE) => {
-    const b = ctx.createBuffer(1, samples.length, rate);
-    b.getChannelData(0).set(samples);
-    return b;
-  };
   /** Renders `s` and loops it into `bus`; the map's music once only. */
   const sing = (s: () => Float32Array, bus: GainNode) => {
     if (s == song) {
@@ -369,7 +343,6 @@ export const createAudio = (
    * volume each was last set to (set again only once it has moved by a hundredth: listen() runs
    * every frame); when the next cry is due.
    */
-  const airs: AudioBuffer[] = [];
   const beds = (air?.beds ?? []).map((_, i) =>
     looping(
       () => airs[i],
@@ -452,18 +425,10 @@ export const createAudio = (
       if (!started) {
         started = true;
         // What the idle time before it left (rendered()).
-        while (rendered < layers.length) {
-          renderNext();
-        }
+        early.finish();
         // Heard from now on, as before the sounds were rendered ahead: none plays, nor queues on
         // the suspended context, before the gesture.
-        ready.forEach((b, id) => (bufs[id] = b));
-        if (air) {
-          airs.push(
-            ...air.beds.map(make => buffer(make(), MUSIC_RATE)),
-            buffer(render(0, [air.cry])),
-          );
-        }
+        early.ready.forEach((b, id) => (bufs[id] = b));
         sing(theme, title);
         if (!menu) {
           sing(song, bed);
@@ -475,6 +440,7 @@ export const createAudio = (
           .then(b => (cast = b));
       }
     },
+    ahead: early.steps,
     listen(at, y) {
       [eye, yaw] = [at, y];
       if (air && started) {

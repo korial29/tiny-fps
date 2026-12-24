@@ -256,8 +256,10 @@ export const radio = (): Float32Array => {
  */
 export const seam = (s: Float32Array, x = RATE / 10): Float32Array => {
   const n = s.length - x;
+  const out = s.slice(0, n);
   // Equal power: the two parts are not correlated.
-  return Float32Array.from({ length: n }, (_, i) =>
-    i < x ? s[i] * Math.sqrt(i / x) + s[n + i] * Math.sqrt(1 - i / x) : s[i],
-  );
+  for (let i = 0; i < x && i < n; i++) {
+    out[i] = s[i] * Math.sqrt(i / x) + s[n + i] * Math.sqrt(1 - i / x);
+  }
+  return out;
 };

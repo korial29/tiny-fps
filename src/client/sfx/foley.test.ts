@@ -48,6 +48,7 @@ const fake = () => {
   let muted = false;
   const audio: Audio = {
     unlock: () => {},
+    ahead: () => [],
     bank: () => {},
     menu: () => {},
     stage: () => {},

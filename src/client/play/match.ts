@@ -19,6 +19,7 @@ import { createWatch } from './watch';
 import { createInput, WEAPON } from './input';
 import { createPredictor } from './predict';
 import { createLoads } from './loads';
+import { stepwise } from '../render/tasks';
 import { createPacing } from './pacing';
 import { BARE, createRenderer } from '../render';
 import { STEPS } from '../hud/loading';
@@ -200,6 +201,9 @@ export const play = (
   });
   const { fx, announcer, beast, body, balls, doors, tracer, taunts } = parts;
   loads.wait(audio.loaded);
+  // The sounds and the music, else rendered whole by the first gesture or line on the radio: a
+  // match with no menu before it (the tactics) froze 670 ms at its first order (2026-12-24).
+  loads.wait(new Promise<void>(r => stepwise(audio.ahead(), r, () => !s.dead)));
   loads.wait(parts.radio.ready);
   /** The killers of executions seen under way, and whether with the fists (no katana in hand): its kill is heard so. */
   const fisted = new Map<number, boolean>();

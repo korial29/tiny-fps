@@ -56,8 +56,17 @@ export const render = (id: number, layers: Voice[][] = LAYERS): Float32Array => 
   const voices = layers[id].map(
     (v, i) => [synth(v, seed + i), Math.round((v[11] ?? 0) * RATE)] as const,
   );
+  // Summed in doubles, voice by voice in plain loops: a closure per sample cost as much as the synthesis.
+  const sum = new Float64Array(Math.max(0, ...voices.map(([v, d]) => d + v.length)));
+  for (const [v, d] of voices) {
+    for (let i = 0; i < v.length; i++) {
+      sum[d + i] += v[i];
+    }
+  }
   // tanh keeps the sum of the voices within [-1, 1].
-  return Float32Array.from({ length: Math.max(...voices.map(([v, d]) => d + v.length)) }, (_, i) =>
-    Math.tanh(voices.reduce((sum, [v, d]) => sum + (v[i - d] ?? 0), 0)),
-  );
+  const out = new Float32Array(sum.length);
+  for (let i = 0; i < out.length; i++) {
+    out[i] = Math.tanh(sum[i]);
+  }
+  return out;
 };

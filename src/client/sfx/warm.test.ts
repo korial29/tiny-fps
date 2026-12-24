@@ -109,4 +109,28 @@ describe('the sound before its first gesture (createAudio())', () => {
     a.unlock();
     expect(seen.buffers).toBeGreaterThanOrEqual(2);
   });
+
+  it('leaves unlock() nothing to render once the loading ran its steps (670 ms at a tactics match\u2019s first order, 2026-12-24)', () => {
+    const { seen, Ctx } = fake();
+    vi.stubGlobal('AudioContext', Ctx);
+    const [song, theme] = [vi.fn(() => new Float32Array(3)), vi.fn(() => new Float32Array(2))];
+    const bed = vi.fn(() => new Float32Array(4));
+    const a = createAudio([[], [], []], [], song, [], theme, {
+      beds: [bed],
+      cry: [],
+      mix: () => {},
+      from: () => [0, 0, 0],
+    });
+    a.ahead().forEach(step => step());
+    // The three layers, the bed and the cry.
+    expect(seen.buffers).toBe(5);
+    expect([theme, song, bed].map(f => f.mock.calls.length)).toEqual([1, 1, 1]);
+    // Run twice, nothing is rendered again.
+    a.ahead().forEach(step => step());
+    a.unlock();
+    a.menu(false);
+    // The two songs' own buffers, from the samples rendered ahead.
+    expect(seen.buffers).toBe(7);
+    expect([theme, song, bed].map(f => f.mock.calls.length)).toEqual([1, 1, 1]);
+  });
 });

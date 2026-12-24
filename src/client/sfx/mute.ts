@@ -8,6 +8,7 @@ export const silent = (): Audio => {
   let muted = false;
   return {
     unlock: () => {},
+    ahead: () => [],
     bank: () => {},
     listen: () => {},
     play: () => {},

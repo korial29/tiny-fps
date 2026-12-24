@@ -26,6 +26,7 @@ vi.mock('../render', async importOriginal => ({
 
 const spies = vi.hoisted(() => ({
   play: vi.fn(),
+  ahead: vi.fn(),
   jolt: vi.fn(),
   punch: vi.fn(),
 }));
@@ -33,6 +34,7 @@ const spies = vi.hoisted(() => ({
 vi.mock('../sfx/audio', () => ({
   createAudio: () => ({
     unlock: () => {},
+    ahead: () => [spies.ahead],
     listen: () => {},
     play: spies.play,
     loop: () => ({ set: () => {} }),
@@ -149,6 +151,12 @@ describe('the tackle through the socket, from each side', () => {
     host.remove();
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it('renders the sounds as the match loads, not at the first gesture (2026-12-24)', () => {
+    spies.ahead.mockClear();
+    join(0);
+    expect(spies.ahead).toHaveBeenCalledTimes(1);
   });
 
   it('the tackled player, once: a jolt, the vignette, an impact and a grunt, no banner of his own', () => {

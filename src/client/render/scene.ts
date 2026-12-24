@@ -11,6 +11,7 @@ import type { Programs } from './programs';
 import type { CityGlsl } from './shader/variants';
 import type { Out } from '../verts';
 import type { Pieces } from './store';
+import type { CtfScene } from '../flag/flag';
 import type { StationLook } from '../station/draw';
 import type { SceneryShader } from './scenery/types';
 
@@ -170,6 +171,12 @@ export type Decor = {
    * (CtfScene.holder; none while nobody is known to).
    */
   held?: (pieces: Pieces, holder: number | undefined) => void;
+  /**
+   * The drawer of the Dictator's lightning and shock wave (boss/storm/), which the palace's chunk
+   * brings, made with the renderer: each frame at the time `now` (s), from the latest snapshot
+   * (CtfScene.duel). What it draws glows and casts no shadow.
+   */
+  storm?: () => (out: Out, eye: Vec3, now: number, duel: CtfScene['duel']) => void;
 };
 /** What Highline's chunk brings to a map drawn as the city (townly()): see highline.ts. */
 export interface City {

@@ -66,6 +66,11 @@ the seed, never the same twice running:
 Under half his bar two patterns chain in one CAST. No bolt falls on the last safe spot: at any time
 at least half the floor is clear.
 
+Drawn by `src/client/boss/storm/`, which the palace's chunk brings (`Decor.storm`), from the latest
+snapshot (`CtfScene.duel`): a disc of `BOLT_R` filling as the time runs out, with tongues on its rim
+for who sees it from across the hall; the bolt once the snapshots no longer list a strike whose ticks
+ran out; and the wave of a RISE out to `SHOCK_R`. Cameras: `npm run shots -- --target storm --pixel`.
+
 ## BUNKER
 
 His rockets as before, but in volleys: 3 volleys, then REST 3 s, the launcher too hot, when he is

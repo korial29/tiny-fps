@@ -168,7 +168,9 @@ describe('the figures of a story picture', () => {
       const h = still.length / 4 / w;
       for (const act of ACTING[scene]) {
         const f = cels.figures[act.who];
-        expect(f.poses).toHaveLength(FLAGS.includes(act.who) ? 6 : act.run ? 4 : 1);
+        // The assault's watch (2026-12-24) plays its poses: as many cels as it names, no more.
+        const still = act.play ? Math.max(...act.play.poses) + 1 : 1;
+        expect(f.poses).toHaveLength(FLAGS.includes(act.who) ? 6 : act.run ? 4 : still);
         expect(f.shots).toHaveLength(act.fire ? f.poses.length : 0);
         for (const [x, y, cw, ch, pixels] of [...f.poses, f.tracer, ...f.shots]) {
           expect(pixels).toHaveLength(cw * ch);
@@ -237,6 +239,45 @@ describe('the figures of a story picture', () => {
 function cel([x, y, w, h]: Cel) {
   return { x, y, w, h };
 }
+
+describe('the watch behind the assault', () => {
+  const WATCH = ['west', 'mid', 'east'];
+  const act = (who: string) => acts.find(a => a.who == who)!;
+
+  it('fires no shot, starts and ends on the picture’s own pose', () => {
+    for (const who of WATCH) {
+      const { fire, play } = act(who);
+      expect(fire).toBeUndefined();
+      expect(play!.frames).toHaveLength(play!.poses.length);
+      expect([play!.poses[0], play!.poses.at(-1)]).toEqual([0, 0]);
+      expect(new Set(play!.frames).size).toBe(play!.frames.length); // long holds, all uneven
+    }
+  });
+
+  it('never moves two together for long', () => {
+    const moves = WATCH.map(who =>
+      Array.from(
+        { length: MINUTE },
+        (_, n) => poseAt(act(who), n + 1, 4) != poseAt(act(who), n, 4),
+      ),
+    );
+    for (const [i, a] of moves.entries()) {
+      expect(a.filter(Boolean).length).toBeGreaterThan(20);
+      for (const b of moves.slice(i + 1)) {
+        expect(a.filter((v, n) => v && b[n]).length).toBeLessThan(a.filter(Boolean).length * 0.2);
+      }
+    }
+  });
+
+  it('keeps its hips and its legs still', async () => {
+    const { figures } = (await load()).cels;
+    for (const who of WATCH) {
+      for (const [, y, , h] of figures[who].poses) {
+        expect(y + h).toBeLessThanOrEqual(who == 'east' ? 275 : 273);
+      }
+    }
+  });
+});
 
 describe('the defenders behind the sandbags', () => {
   it('keep their legs and the sandbags still when they fire', async () => {

@@ -7,7 +7,7 @@ import { ease } from '../../shape/ease';
 import { grid } from '../../shape/grid';
 import { gridNormals } from '../../shape/normal';
 import { neg } from '../../shape/vec';
-import { APPLE, CORD, NECK, NECK_TURN } from '../data/face';
+import { APPLE, CORD, NECK, NECK_SPOTS, NECK_TURN } from '../data/face';
 import { headHide, spots } from './hide';
 import { HEAD_RISE } from '../constants';
 
@@ -75,7 +75,10 @@ export function neck(out: number[], lod: 0 | 1) {
   if (lod) {
     const faces: [number, number][] = [];
     for (let i = 0; i < skin.length; i += 3 * STRIDE) {
-      faces.push([i, headHide(skin.slice(i, i + 3) as Vec3, skin.slice(i + 3, i + 6) as Vec3)[1]]);
+      faces.push([
+        i,
+        NECK_SPOTS * headHide(skin.slice(i, i + 3) as Vec3, skin.slice(i + 3, i + 6) as Vec3)[1],
+      ]);
     }
     out.push(...spots(skin, faces));
   }

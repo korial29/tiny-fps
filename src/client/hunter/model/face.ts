@@ -10,9 +10,11 @@ import { gridNormals } from '../../shape/normal';
 import { neg, pow } from '../../shape/vec';
 import { HIDE_LIGHT, HIDE_SPOT } from '../constants';
 import {
+  BLOTCH,
   BUMPS,
   COLUMNS,
   EYE,
+  FURROWS,
   GUM,
   HOLLOW,
   MOUTH,
@@ -46,7 +48,7 @@ const ringAt = (k: number, t: number) => {
 export const seated = ([x, y, z]: Vec3): Vec3 => [
   x * SEAT.size[0],
   SEAT.at + SEAT.lift + (y - SEAT.chin) * SEAT.size[1],
-  z * SEAT.size[2],
+  SEAT.back + z * SEAT.size[2],
 ];
 /** The first ring of the face proper, over the jaw's underside: heights rise from there. */
 const CHIN = 2;
@@ -111,6 +113,15 @@ export const lips = (x: number, y: number) => {
   return Math.hypot(u, (y - MOUTH.y + MOUTH.droop * u * u) / MOUTH.high);
 };
 
+/** How deep (x, y) lies in the FURROWS, metres: fading out at their ends. */
+const furrow = (x: number, y: number) =>
+  FURROWS.reduce((most, [ax, ay, bx, by, w, deep]) => {
+    const [dx, dy] = [bx - ax, by - ay];
+    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+    const off = Math.hypot(x - ax - t * dx, y - ay - t * dy);
+    return Math.max(most, deep * bell(off, w) * (0.35 + 0.65 * Math.sin(Math.PI * t)));
+  }, 0);
+
 /** A point of the skull pushed into the face's features; `whole` leaves out the mouth and the sockets. */
 const sculpt = ([px, y, pz]: Vec3, ahead: number, whole = false): Vec3 => {
   const x = Math.abs(px);
@@ -129,6 +140,7 @@ const sculpt = ([px, y, pz]: Vec3, ahead: number, whole = false): Vec3 => {
     bell(x, NOSE.wide * (0.75 + 0.35 * down)) *
     (0.25 * ease(down * 4) + 0.75 * down ** 1.4) *
     under;
+  out -= furrow(x, y);
   if (!whole) {
     out -= HOLLOW.deep * hollow(x, y);
     out -= MOUTH.deep * ease((1.02 - lips(x, y)) / 0.3);
@@ -177,7 +189,7 @@ export function stripes(out: number[], lod: 0 | 1) {
 const paint = (p: Vec3, n: Vec3, ahead: number): Vec3 => {
   const [px, y, z] = p;
   const x = Math.abs(px);
-  let c = headHide(seated(p), n)[0] as Vec3;
+  let c = headHide(seated(p), n, BLOTCH)[0] as Vec3;
   /** Darker by `k`, down to SHADE. */
   const shade = (k: number) => (c = c.map(v => v * (1 - k * (1 - SHADE))) as Vec3);
   // Lighter on the cheekbones, the bridge of the nose and the chin, as on the pecs.
@@ -193,6 +205,7 @@ const paint = (p: Vec3, n: Vec3, ahead: number): Vec3 => {
   c = mix(c, SCALP, ease((0.05 - ahead) / 0.35) * 0.85);
   c = mix(c, SCALP, ease((y - 1.905) / 0.012));
   if (ahead > 0) {
+    shade(110 * furrow(x, y));
     c = mix(c, SOCKET, ease(hollow(x, y) * 1.8));
     const q = lips(x, y);
     shade(ease((1.5 - q) / 0.3));
@@ -202,10 +215,10 @@ const paint = (p: Vec3, n: Vec3, ahead: number): Vec3 => {
   return z > 0 ? mix(c, SCALP, 0.5) : c;
 };
 
-/** Whether the triangle round `p` of the sculpted hide takes the body's round spots: the jaw and the temples. */
+/** Whether the triangle round `p` of the sculpted hide takes the body's round spots: all but the eyes, the nose, the lips and the scalp. */
 export const spotted = ([x, y, z]: Vec3) => {
   const turn = Math.atan2(Math.abs(x), -z);
-  return y < 1.86 && turn < 1.75 && turn > (y < 1.65 ? 0.35 : 0.85) && lips(x, y) > 1.6;
+  return y < 1.9 && turn < 1.75 && turn > 0.3 && hollow(x, y) < 0.05 && lips(x, y) > 1.5;
 };
 
 /** The head's hide into `out`: finer round the front than behind. */

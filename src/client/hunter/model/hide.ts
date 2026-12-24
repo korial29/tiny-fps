@@ -48,13 +48,13 @@ export function hideAt([px, py, pz]: Vec3, nz: number, arm = 0, leg = 0): [numbe
 
 /**
  * The hide of the bare head and its neck at `p` in their build space, `n` its normal: the body's own, its
- * sides broken by the spots as the flanks and the arms are.
+ * sides broken by the spots as the flanks and the arms are, and by `more` of them everywhere.
  */
-export const headHide = ([x, y, z]: Vec3, n: Vec3) =>
+export const headHide = ([x, y, z]: Vec3, n: Vec3, more = 0) =>
   hideAt(
     [x / (0.9 * stature), (y + HEAD_RISE) / stature, z / (0.92 * stature)],
     n[2],
-    0.7 * Math.abs(n[0]),
+    Math.min(1, more + 0.7 * Math.abs(n[0])),
   );
 
 // The hide's spots (the user, 2026-11-24, after a reference picture): small round dark green dots,

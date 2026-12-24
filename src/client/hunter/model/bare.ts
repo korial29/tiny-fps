@@ -15,10 +15,9 @@ import {
   EYE_CORE,
   EYE_RIM,
   FACE_SPOTS,
-  HORN,
-  HORN_LIGHT,
   ROOT,
   SEAT,
+  SHADE,
   SLIT,
   SOCKET,
   TEETH,
@@ -64,7 +63,7 @@ function eyes(out: number[], lod: 0 | 1, shut = 0) {
   }
 }
 
-/** The heavy brow over each socket, dark as the crown, lit along its top. */
+/** The heavy brow over each socket, a fold of the hide, dark over the eye. */
 function brow(out: number[], lod: 0 | 1) {
   for (const s of [-1, 1]) {
     const path = BROW.map(([x, y, , o]) => faceAt(s * x, y, o));
@@ -73,12 +72,11 @@ function brow(out: number[], lod: 0 | 1) {
       path,
       i => [BROW[i][2], BROW[i][2] * 1.15],
       lod ? 10 : 6,
-      (_, i, a) =>
-        mix(
-          HORN,
-          HORN_LIGHT,
-          i < BROW.length - 1 ? 0.8 * Math.max(0, Math.cos(2 * Math.PI * a)) : 0,
-        ),
+      (p, _, a) => {
+        const up = Math.cos(2 * Math.PI * a);
+        const c = headHide(seated(p), [0, up, -Math.sqrt(1 - up * up)])[0] as Vec3;
+        return mix(c, c.map(v => v * SHADE * 0.6) as Vec3, ease(0.45 - up));
+      },
     );
   }
 }

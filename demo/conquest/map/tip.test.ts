@@ -46,7 +46,7 @@ describe('the target tip', () => {
     expect(targetLines({ ...c, lastMode: 'offensive' }, land!, 4)[0]).toBe(
       `${who} capture the flag or assassination`,
     );
-    expect(targetLines(c, land!, 4)[1]).toMatch(/^2 foes/);
+    expect(targetLines(c, land!, 4)[1]).toMatch(/^8 foes/);
   });
 
   it('names the mode of each rival capital: the landing on Landfall, else capture the flag', () => {
@@ -65,7 +65,7 @@ describe('the target tip', () => {
   it('names a rival capital and its faction, counts the team foes', () => {
     const l = targetLines(c, capital, 4);
     expect(l[0]).toBe(`${FACTION_NAMES[rival]} capture the flag`);
-    expect(l[1]).toMatch(/^2 foes/);
+    expect(l[1]).toMatch(/^8 foes/);
     expect(l).toContain('Capital: their faction surrenders');
   });
 

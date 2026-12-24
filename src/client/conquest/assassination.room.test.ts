@@ -24,7 +24,7 @@ const assassinationRules = (bots: number) => {
 };
 
 describe('conquest assassination in the room', () => {
-  for (const bots of new Set(BOTS.assassination)) {
+  for (const bots of [4, BOTS.assassination]) {
     it(`puts the human on the attackers and the officer among the bots at ${bots} bots`, () => {
       const room = new Room({ ...assassinationRules(bots), map: undefined }, ROOFTOPS);
       const human = join(room, 'me');

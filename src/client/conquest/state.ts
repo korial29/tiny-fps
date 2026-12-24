@@ -224,7 +224,7 @@ export const record = (c0: Conquest, win: boolean, stars = 0): Conquest => {
 export const lastLog = (c: Conquest): Change[] =>
   (c.phase == 'pick' ? c.log[c.turn - 1] : c.log[c.turn]) ?? [];
 
-/** The tier of bots: 0 to TIER_AT.length - 1 by the territories the player holds. */
+/** The tier of the offensive's rival: 0 to TIER_AT.length - 1 by the territories the player holds. */
 export const tierOf = (c: Conquest): number => {
   const n = held(c, c.role).length;
   return TIER_AT.reduce((t, at, i) => (n >= at ? i : t), 0);
@@ -357,7 +357,7 @@ const TIMES: Partial<Record<GameMode, number>> = {
   assault: ASSAULT_TIME,
 };
 
-/** The room's rules for the pending match: the territory's region held, its mode, bots by tier, the level, the waves of a raid. */
+/** The room's rules for the pending match: the territory's region held, its mode, its bots, the level, the waves of a raid. */
 export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
   const p = c.phase == 'fight' ? c.pending : undefined;
   // The offensive's room plays capture the flag (src/shared/tactics/match.ts): its map and its open map's seed
@@ -369,7 +369,7 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       ...(seeded(p) ? { seed: seedOf(c, p) } : {}),
       lockMap: true,
       mode,
-      bots: BOTS[mode][tierOf(c)],
+      bots: BOTS[mode],
       botSkill: c.skill,
       botRoles: botRolesOf(c, p),
       // The progression's rules, the officer's escort among them, in every conquest match: ranks, XP

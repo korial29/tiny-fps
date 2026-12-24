@@ -80,6 +80,12 @@ export interface Player {
   grave?: Grave;
 }
 
+/**
+ * Whether a person's hand plays `p` now: not a bot, nor a tactics hero his squad's bot plays. What a
+ * bot sees of it (Seen.byHand) stays on the host.
+ */
+export const byHand = (p: Pick<Player, 'bot' | 'driven'>): boolean => !p.bot && p.driven !== false;
+
 /** Where a crawler's victim fell and what he looked like: the zombie it rises as (zombie.ts). */
 export interface Grave {
   ticks: number;

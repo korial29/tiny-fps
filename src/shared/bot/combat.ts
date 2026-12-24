@@ -48,6 +48,7 @@ import { calm, chained, fitting, KEEP, sightOf } from './arsenal';
 import { flat, keysFor, toward, turn } from './geometry';
 import { edgeOf } from './height';
 import { BotMove } from './movement';
+import { TROOP_BLADES, hunterTroop, unwarned } from './troop';
 import type { Intent, Seen, Sight } from './types';
 import { VIP_FIRST, VIP_GUARD } from './vip/data';
 
@@ -87,7 +88,8 @@ export class BotCombat extends BotMove {
     }
     // From the high ground under orders, its weapons reach farther (bot/height/: a factor of 1 else).
     const d = flat(p.x, p.z, foe.x, foe.z) / edgeOf(s.order, p.y, foe.y).range;
-    const fit = fitting(s.kit, p, d, foe.y - p.y, this.arm?.keys === BLADE);
+    const blades = hunterTroop(s) ? TROOP_BLADES : undefined;
+    const fit = fitting(s.kit, p, d, foe.y - p.y, this.arm?.keys === BLADE, blades);
     if (!this.arm || !fit.includes(this.arm) || this.ticks >= this.armed) {
       // No draw for a single one: its other draws stay as they were.
       this.arm = fit.length > 1 ? fit[Math.floor(this.rnd() * fit.length)] : fit[0];
@@ -325,11 +327,12 @@ export class BotCombat extends BotMove {
       const miss = this.persona.miss;
       this.aim = norm(p.yaw + (this.rnd() < 0.5 ? miss : -miss));
       this.speed = [0, 0, 0];
-      // One it has just fought knows it is there: no warning again.
+      // One it has just fought knows it is there: no warning again. Settled as it takes the target:
+      // a hero who passes from a hand to his bot, or back, meanwhile changes nothing.
       const known = this.ticks - (this.met.get(foe.id) ?? -MEMORY) < MEMORY;
       [this.shot, this.warned, this.past, this.railWarnings] = [
         p.shots,
-        known ? 0 : this.persona.warn,
+        known || unwarned(s, foe) ? 0 : this.persona.warn,
         1,
         0,
       ];

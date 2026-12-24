@@ -46,6 +46,8 @@ does, and tells a player he is under fire before it hits him. `fight()` in `bot/
   never through a wall (`hidden()`).
 - **Warning shots.** Its first `warn` shots at a new enemy (1 to 4, fewer the higher the skill)
   pass `PAST` (1.6 m) beside him. An enemy it fought within `MEMORY` (3 s) gets none again.
+  A Hunter of a commander's squad (the tactics) gives none to another bot either (the user,
+  2026-12-24), only to a hero played by hand (`unwarned()` in `bot/troop.ts`, `Seen.byHand`).
 - **Attack tokens.** At most `TOKENS` (2) bots shoot to hit the same enemy; the others shoot past
   him (`Bot.hunting`, `Sight.hunters`, built by the room from the last tick). Only a bot that
   fires holds a token: not one with an empty gun, still reacting or still turning onto him. The
@@ -271,6 +273,7 @@ Every bot uses all the weapons it has found: hand to hand close by, what it thro
 | Hunter            | blades (5 m)                 | pistol to 18 m, disc from 7 m, shoulder cannon from 12 m, harpoon from 18 m                                                                         |
 
 - **Racks.** The ninja fetches his four weapons, the Hunter his pistol too, and both fill an empty one again, only where the rack is on the way (`onWay()`). The Hunter's harpoon, cannon and disc keep the plain detour when he has not found them.
+- **The tactics' Hunters** (`bot/troop.ts`, the user, 2026-12-24) take the blades within 2.5 m (`TROOP_BLADES`), not 5: a cut reaches 2.6 m, and between the two they dealt 7 damage a squad fight to a marine's 30. With no warning shots between bots either, on 8 matches of Highline each, they went from 1-7 to 7-1 against marines and from 0-8 to 4-4 against ninjas (12-4 and 9-7 over 16). Out, the blades stay so 2 m farther, as in every mode. Every other class, and the Hunter elsewhere, choose as before.
 - **The hook** is not thrown where a miss would catch a wall and pull the bot there (`walled()`).
 - **Blocks.** A marine who fights with his katana locks blades for 5 s (2 s since #715), which the bench counted as a block: 44 a match on Highline (master 21).
 - **Measured** on 24 matches of Highline, before the bombs and the last katana distance: 6.1 captures a match with the new detours, 8.1 without (master 8.9). Whether the walk or the better armed defenders cost them was not settled: the user called off the comparison.

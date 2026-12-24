@@ -342,7 +342,8 @@ export const drawing = (p: PlayerState, arm: Arm | undefined): boolean => arm ==
 /**
  * The weapons to fight an enemy with, `d` metres off and `up` above or below: hand to hand within
  * the blades' distance (OUT more when `close`, already so), else those whose distances are the
- * nearest to his. The blades or the bare hands when nothing else is found or loaded.
+ * nearest to his. The blades or the bare hands when nothing else is found or loaded. `blades`: the
+ * distance of the blades when it is not their own (troop.ts).
  */
 export const fitting = (
   kit: Kit | undefined,
@@ -350,11 +351,12 @@ export const fitting = (
   d: number,
   up: number,
   close: boolean,
+  blades?: number,
 ): Arm[] => {
   const held = armsOf(kit).filter(a => a.has(p, d));
   if (
     held[0]?.keys === BLADE &&
-    d < held[0].far + (close && kit?.katana ? OUT : 0) &&
+    d < (blades ?? held[0].far) + (close && kit?.katana ? OUT : 0) &&
     Math.abs(up) < HUNT_Y
   ) {
     return held.filter(a => !a.near);

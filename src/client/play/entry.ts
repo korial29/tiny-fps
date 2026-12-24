@@ -10,7 +10,7 @@ import type { ClientText, ServerText } from '../../shared/protocol/text';
 import type { Choice, PlayerInfo, SocketLike } from '../../shared/types';
 import { buildOf } from '../../shared/kit';
 import { crestsOf } from '../emblem/crests';
-import { BARE, decor, warmSteps } from '../render';
+import { decor, warmSteps } from '../render';
 import type { Decor } from '../render';
 import { stepwise } from '../render/tasks';
 import { loadClasses, withClasses } from '../classes/kit';
@@ -188,8 +188,24 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     let asked: [number | undefined] | undefined;
     /** Highline's own surfaces are made (City.surfacing()), a layer a task: some 30 ms each, 250 ms in all. */
     let surfaced = false;
+    /**
+     * A chunk of the scene did not load: said, never a match without its map (Seraphfall drew
+     * nothing at all, 2026-12-24). The room is left, or a conquest match would be lost meanwhile.
+     */
+    let lost = false;
+    const lose = () => {
+      if (live || lost || n !== mounts || dead) {
+        return;
+      }
+      lost = true;
+      ws.onopen = ws.onclose = ws.onmessage = null;
+      ws.close();
+      overture?.stop();
+      document.exitPointerLock?.();
+      loader.lost();
+    };
     const ready = () => {
-      if (asked && look && warm && surfaced && classed && armed) {
+      if (!lost && asked && look && warm && surfaced && classed && armed) {
         start(...asked);
       }
     };
@@ -208,7 +224,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     const crests = crestsOf(opts.goal ?? played, opts.factions);
     const came = decor(defOf(key, played, drawn), crests);
     if (came instanceof Promise) {
-      void came.then(got, () => got(BARE));
+      void came.then(got, lose);
     } else {
       got(came);
     }
@@ -241,13 +257,13 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
             () => !live,
           );
         });
-      });
-    });
+      }, lose);
+    }, lose);
     const start = (period?: number) => {
       if (live) {
         return;
       }
-      if (!look || !warm || !surfaced || !classed || !armed) {
+      if (lost || !look || !warm || !surfaced || !classed || !armed) {
         asked = [period ?? asked?.[0]];
         return;
       }

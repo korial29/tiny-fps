@@ -23,11 +23,11 @@ export const loadClasses = (): Promise<void> =>
 /** Whether `kit` is filled. */
 export const classesReady = () => 'ninja' in kit;
 
-/** Runs `then` with the classes' models in: at once when they are, else once their chunk is. */
-export const withClasses = (then: () => void) => {
+/** Runs `then` with the classes' models in: at once when they are, else once their chunk is; `lost` when it does not load. */
+export const withClasses = (then: () => void, lost?: () => void) => {
   if (classesReady()) {
     then();
   } else {
-    void loadClasses().then(then);
+    void loadClasses().then(then, lost);
   }
 };

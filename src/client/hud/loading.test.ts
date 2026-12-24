@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HIGHLINE } from '../../shared/map';
-import { STEPS, createLoader, fillAt, goal } from './loading';
+import { LOST, STEPS, createLoader, fillAt, goal } from './loading';
 
 describe('loading', () => {
   afterEach(() => {
@@ -28,6 +28,18 @@ describe('loading', () => {
     expect(fillAt(run, 1200)).toBeGreaterThan(0.3);
     expect(fillAt(run, 1200)).toBeLessThan(0.5);
     expect(fillAt(run, 5000)).toBe(0.5);
+  });
+
+  it('says a piece did not load, with a button that reloads, and steps no further', () => {
+    const box = document.createElement('div');
+    const loader = createLoader(box, HIGHLINE);
+    const root = box.firstElementChild!.shadowRoot!;
+    const reload = vi.fn();
+    loader.lost(reload);
+    loader.step(STEPS.length);
+    expect(root.querySelector('p')!.textContent).toBe(LOST);
+    root.querySelector('button')!.click();
+    expect(reload).toHaveBeenCalledOnce();
   });
 
   it('shows the map and the step, and goes once everything is done', () => {

@@ -22,7 +22,7 @@ from .frontier_moves import ACTORS as FRONTIER_ACTORS, briefing_frontier
 from .given import (advisor_hyoko, advisor_krigare, advisor_terran, conquest_lost, intro_hyoko,
                     intro_krigare, intro_terran, the_palace)
 from .raid_moves import ACTORS as RAID_ACTORS, briefing_raid
-from .uprising_hd import ACTORS as UPRISING_ACTORS, briefing_uprising
+from .uprising_moves import ACTORS as UPRISING_ACTORS, briefing_uprising
 from .victory_hyoko import ACTORS as HYOKO_ACTORS, victory_hyoko
 from .victory_krigare import ACTORS as KRIGARE_ACTORS, victory_krigare
 from .victory_terran import ACTORS as TERRAN_ACTORS, victory_terran

@@ -76,11 +76,34 @@ export const MOTION: Readonly<Record<string, readonly Region[]>> = {
     { kind: 'flicker', x: 466, y: 97, w: 14, h: 13 },
     { kind: 'flicker', x: 127, y: 105, w: 23, h: 21 },
   ],
-  // The burning banner on the hall, the torches and the fires on the barricade.
-  'briefing-uprising': [
-    { kind: 'flicker', x: 244, y: 58, w: 24, h: 34 },
-    { kind: 'flicker', x: 0, y: 100, w: 480, h: 80 },
-  ],
+  // On the user's picture (2026-12-24): the barrel, the four fires on the barricade and the larger torches,
+  // in patches clear of the lit faces, the windows and the neon. The torch under the banner licks by itself.
+  'briefing-uprising': (
+    [
+      [20, 127, 21, 32],
+      [133, 132, 16, 20],
+      [139, 125, 4, 7],
+      [222, 143, 14, 16],
+      [294, 135, 12, 18],
+      [301, 127, 4, 8],
+      [306, 140, 5, 10],
+      [417, 141, 13, 17],
+      [423, 135, 5, 6],
+      [51, 117, 7, 8],
+      [98, 116, 5, 9],
+      [115, 114, 9, 13],
+      [154, 115, 4, 6],
+      [220, 115, 5, 6],
+      [240, 117, 10, 11],
+      [252, 107, 5, 11],
+      [328, 113, 7, 8],
+      [355, 113, 4, 7],
+      [393, 115, 5, 6],
+      [400, 116, 7, 11],
+      [431, 113, 6, 7],
+      [454, 115, 11, 12],
+    ] as const
+  ).map(([x, y, w, h]) => ({ kind: 'flicker', x, y, w, h, ember: true })),
   // The rift on the user's picture (2026-12-24), in patches clear of the two xenos inside it and of the
   // one running below.
   'briefing-raid': [
@@ -193,8 +216,9 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
     { who: 'middle', fire: { slot: 21, shots: 2, gap: 3, seed: 17 } },
     { who: 'right', fire: { slot: 25, shots: 3, gap: 2, seed: 18 } },
   ],
-  // The crowd (the user, 2026-12-21). The burning banner leads, with the two near torches and the
-  // dark fist right of it; the others lift an arm now and then, so the crowd is angry and not a blur.
+  // The crowd (the user, 2026-12-21), on the user's own picture since 2026-12-24. The torch under the
+  // burning banner leads, with the red baton beside it and the armoured man's fist; the others lift an arm
+  // now and then, so the crowd is angry and not a blur.
   'briefing-uprising': [
     // Ours sways from its fixing, four seconds there and back; the rebels' rag flaps.
     { who: 'banner', run: { rate: 1.5, from: 0 } },
@@ -203,32 +227,26 @@ export const ACTING: Readonly<Record<string, readonly Act[]>> = {
     { who: 'west', run: { rate: 1.3, from: 0 } },
     { who: 'middle', run: { rate: 1.1, from: 0.6 } },
     { who: 'east', run: { rate: 1.5, from: 0.3 } },
-    // The arms, the back ones first. Pose 0 is the picture's. A fist is highest in it and drops to
-    // 2 before it goes up again; a torch is highest in 1 and lowest, tipped outwards, in 2.
-    {
-      who: 'back',
-      play: { poses: [0, 1, 2, 1, 0, 1, 0], frames: [31, 2, 3, 1, 26, 3, 15] },
-    },
-    {
-      who: 'deep',
-      play: { poses: [0, 1, 2, 1, 0, 1, 2, 1], frames: [44, 2, 2, 1, 5, 2, 4, 2] },
-    },
-    {
-      who: 'near',
-      play: { poses: [0, 1, 2, 1, 0, 1, 2, 1, 0], frames: [14, 2, 4, 2, 6, 2, 3, 1, 37] },
-    },
+    // The front row's: they breathe or look round, with long rests.
+    { who: 'cap', play: { poses: [0, 1, 0, 2, 0], frames: [33, 14, 41, 19, 24] } },
+    { who: 'hood', play: { poses: [0, 2, 0, 1, 0], frames: [21, 26, 38, 11, 47] } },
+    { who: 'goggles', play: { poses: [0, 1, 0, 1, 0], frames: [46, 12, 29, 17, 23] } },
+    { who: 'mask', play: { poses: [0, 2, 0, 1, 0], frames: [58, 22, 35, 13, 31] } },
+    // The arms. Pose 0 is the picture's. A fist is highest in it and drops to 2 before it goes up
+    // again; a torch tips one way in 1 and the other, lower, in 2.
+    { who: 'back', play: { poses: [0, 1, 0, 2, 0], frames: [31, 5, 2, 7, 37] } },
+    { who: 'deep', play: { poses: [0, 2, 0, 1, 0, 2, 0], frames: [44, 6, 3, 4, 29, 5, 11] } },
+    { who: 'near', play: { poses: [0, 1, 0, 2, 0, 1, 0], frames: [14, 4, 3, 8, 37, 5, 18] } },
     { who: 'tall', play: { poses: [0, 1, 2, 1, 0], frames: [38, 3, 4, 2, 20] } },
-    {
-      who: 'under',
-      play: { poses: [0, 1, 0, 1, 2, 1, 0], frames: [9, 3, 34, 2, 4, 2, 29] },
-    },
-    { who: 'edge', play: { poses: [0, 1, 0, 2, 0], frames: [27, 7, 5, 8, 24] } },
+    { who: 'under', play: { poses: [0, 1, 0, 2, 0], frames: [43, 6, 4, 5, 33] } },
+    { who: 'edge', play: { poses: [0, 1, 2, 1, 0, 1, 0], frames: [27, 2, 5, 2, 32, 4, 9] } },
     { who: 'right', play: { poses: [0, 2, 0, 1, 0], frames: [12, 9, 32, 6, 14] } },
+    // In 3 and 4 the torch is still and its flame licks, for no flicker reaches it over the banner.
     {
       who: 'sway',
       play: {
-        poses: [0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0],
-        frames: [5, 6, 2, 5, 3, 8, 3, 7, 2, 5, 17],
+        poses: [0, 1, 0, 3, 0, 2, 0, 4, 0, 1, 0, 3, 0, 2, 0, 4, 0],
+        frames: [5, 6, 2, 3, 4, 7, 2, 3, 5, 8, 3, 2, 4, 5, 3, 4, 6],
       },
     },
     {
@@ -340,6 +358,8 @@ export const KEEP: Readonly<Record<string, number>> = { 'briefing-assault': 330 
  */
 export const CORNER: ReadonlySet<string> = new Set(['briefing-raid']);
 
+/** How much of a flicker's swing an ember fire's red takes as it dims, and its green as it brightens. */
+export const EMBER = { red: 0.3, green: 0.35 } as const;
 /** How strong each kind moves: a brightness swing of this share either way. */
 export const SWING = { glow: 0.12, pulse: 0.14, flicker: 0.2, scan: 0.35 } as const;
 /** How far a pale pulse goes towards white at its height. */

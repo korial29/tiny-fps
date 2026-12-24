@@ -12,7 +12,6 @@ HALO = (CX, 20)  # where the beams leave his halo
 RAIL = 97  # the top of the front rail; the sand starts at SANDY
 SANDY = 120
 FOOT = 160  # where the beams strike the sand
-EMPTY = '#ff00fe'  # where the stands are, when a realistic picture draws them itself
 
 
 def wedge(top, foot, w0, w1):
@@ -179,23 +178,17 @@ def crowd(p, rnd, lit_at, glow=0.0):
             x += step * rnd.uniform(0.85, 1.15)
 
 
-def arena(p, rnd, feet, banners=(144, 320), sitter=throne, glow=0.0, beams_drawn=True, stands=True):
+def arena(p, rnd, feet, banners=(144, 320), sitter=throne, glow=0.0):
     """The arena every intro shares, its beams falling to `feet`, [(x, width at the foot)] (none: a
-    dark arena), `sitter` drawing the Dictator on his throne, `glow` a light on all the crowd.
-    `beams_drawn` False leaves the beams to a realistic picture's light (realism.py), the crowd
-    still lit by them; `stands` False leaves the stands and their crowd empty, in EMPTY, for
-    arena_hd.py to fill at full size."""
+    dark arena), `sitter` drawing the Dictator on his throne, `glow` a light on all the crowd."""
     every = box(0, 0, IW - 1, IH - 1)
     beams = [wedge(HALO, (x, FOOT), 7, w) for x, w in feet]
-    if stands:
-        p.tone(every, NIGHT, lambda x, y: 0.9 - y / 140, 0.6)
-        lit_at = {}
-        for at in beams:
-            for q, u in at.items():
-                lit_at[q] = max(lit_at.get(q, 0), u)
-        crowd(p, rnd, lit_at, glow)
-    else:  # left to a realistic picture's crowd at full size (arena_hd.py), where this colour shows
-        p.fill(every, EMPTY)
+    p.tone(every, NIGHT, lambda x, y: 0.9 - y / 140, 0.6)
+    lit_at = {}
+    for at in beams:
+        for q, u in at.items():
+            lit_at[q] = max(lit_at.get(q, 0), u)
+    crowd(p, rnd, lit_at, glow)
     # The front rail: a gilt cap on turned balusters, a plinth of bevelled panels, banners over it.
     p.fill(box(0, RAIL, IW, SANDY - 1), STONE[0])
     for x in range(1, IW, 7):
@@ -249,7 +242,7 @@ def arena(p, rnd, feet, banners=(144, 320), sitter=throne, glow=0.0, beams_drawn
     p.fill(box(CX - 52, 55, CX + 51, 57), IVORY[2])
     p.fill(box(CX - 52, 55, CX + 51, 55), IVORY[4])
     outline(p, bal)
-    for at in beams if beams_drawn else ():
+    for at in beams:
         beam(p, at)
     sitter(p, CX, 6)
     return beams

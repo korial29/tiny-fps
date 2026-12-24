@@ -56,19 +56,6 @@ def grid(h, w):
     return np.mgrid[0:h, 0:w].astype(float)
 
 
-def beam_field(h, w, top, foot, w0, w1):
-    """For a beam from `top` (w0 wide) to `foot` (w1 wide): each pixel's distance from its axis in
-    half widths, and its place along it (0 at the top, 1 at the foot; outside 0..1 off the beam)."""
-    y, x = grid(h, w)
-    (tx, ty), (fx, fy) = top, foot
-    t = (y - ty) / (fy - ty)
-    cx = tx + (fx - tx) * t
-    hw = (w0 + (w1 - w0) * np.clip(t, 0, 1)) / 2
-    # The axis leans: measure across it, not along the row.
-    lean = np.hypot(fx - tx, fy - ty) / (fy - ty)
-    return np.abs(x - cx) / hw / lean, t
-
-
 GROW = 160  # figure()'s room round a pose's capture, in its pixels (conquest-art/run/cut.py's PAD)
 
 

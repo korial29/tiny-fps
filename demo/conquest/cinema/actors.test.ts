@@ -402,7 +402,7 @@ describe('the crowd of the uprising', () => {
     const moves = arms.map(a =>
       Array.from({ length: 2 * MINUTE }, (_, n) => poseAt(a, n + 1, 3) != poseAt(a, n, 3)),
     );
-    // Three lead: at most five of the ten change in one frame, and most frames move two or fewer.
+    // Three lead: at most five of the fourteen change in one frame, and most frames move two or fewer.
     const busy = moves[0].map((_, n) => moves.filter(m => m[n]).length);
     expect(Math.max(...busy)).toBeLessThanOrEqual(5);
     expect(busy.filter(b => b <= 2).length / busy.length).toBeGreaterThan(0.7);
@@ -415,10 +415,29 @@ describe('the crowd of the uprising', () => {
 
   it('keeps the far rows still under the banner', async () => {
     const { cels } = await load(ROLE.MARINE, undefined, 'briefing-uprising');
-    // A fist, however high, stays under the far rows' heads (rows 232 to 250).
-    for (const who of ['back', 'deep', 'near', 'tall', 'under', 'pump', 'west', 'middle', 'east']) {
+    // A head or a fist, however high, stays under the far rows' heads (rows 234 to 250).
+    const low = [
+      'pump',
+      'tall',
+      'edge',
+      'west',
+      'middle',
+      'east',
+      'cap',
+      'hood',
+      'goggles',
+      'mask',
+    ];
+    for (const who of low) {
       for (const [, y, w] of cels.figures[who].poses) {
         expect(w ? y : 999).toBeGreaterThan(245);
+      }
+    }
+    // On the user's picture (2026-12-24) the torches stand up over them: each moves only its own few columns.
+    for (const who of ['back', 'deep', 'near', 'under', 'right', 'sway', 'brand']) {
+      for (const [, y, w] of cels.figures[who].poses) {
+        expect(w ? y : 999).toBeGreaterThan(180);
+        expect(w).toBeLessThan(32);
       }
     }
   });

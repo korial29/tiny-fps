@@ -11,6 +11,7 @@ import type { Seat } from '../../boss/data';
 import type { Vec3 } from '../../nav';
 import { glory } from '../../tackle';
 import { KEY } from '../../types';
+import type { Strike } from '../../types';
 import { launcher } from '../arsenal';
 import type { Arm } from '../arsenal';
 import { leaderOf } from '../follow';
@@ -44,6 +45,7 @@ import {
   POST_AT,
   CUT_CONE,
   DODGE_SHARE,
+  MARK_SHARE,
   REACH,
   RETREAT_GAP,
   RETREAT_TICKS,
@@ -75,6 +77,9 @@ export class BotBoss extends BotLand {
 
   /** Red: whether it steps out of the blow he tells now, weighed once as he winds it up (-1: not yet). */
   private wary = -1;
+
+  /** Red: the bolts told now, by their place, and whether it leaves each one's mark. */
+  private marks = new Map<string, boolean>();
 
   /** Red at its bunker spot: ticks it has seen nobody to fight there. */
   private blind = 0;
@@ -169,7 +174,12 @@ export class BotBoss extends BotLand {
     }
     const him = s.others.find(o => o.id === b.boss && !o.state.down)?.state;
     const way =
-      boltDodge(p, b.strikes, this.persona.react, yaw => !!this.open(s.world, p, yaw, ASIDE)) ??
+      boltDodge(
+        p,
+        this.heeded(b),
+        this.persona.react,
+        yaw => !!this.open(s.world, p, yaw, ASIDE),
+      ) ??
       (him && this.wards(s, b, him));
     if (way !== undefined && p.ground) {
       const keys = keysFor(this.aim, way);
@@ -181,6 +191,18 @@ export class BotBoss extends BotLand {
       return { keys: p.held & KEY.USE ? 0 : KEY.USE, yaw: this.aim, pitch: 0 };
     }
     return this.hatch(s);
+  }
+
+  /** The bolts told whose marks it leaves, each weighed once (MARK_SHARE). */
+  private heeded(b: BossSight): Strike[] {
+    const was = this.marks;
+    this.marks = new Map(
+      b.strikes.map(k => {
+        const key = `${k.x},${k.z}`;
+        return [key, was.get(key) ?? this.rnd() < MARK_SHARE + this.persona.duck];
+      }),
+    );
+    return b.strikes.filter(k => this.marks.get(`${k.x},${k.z}`));
   }
 
   /** The way out of the blow he tells, when it saw it coming (weighed once a wind-up). */

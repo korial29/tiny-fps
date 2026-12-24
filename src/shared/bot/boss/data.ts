@@ -58,6 +58,11 @@ export const [ARC_FROM, ARC_TO, ARC_SHARE, ARC_GAP, ARC_UP] = [5, 13, 0.04, 150,
  * `duck` more, when within DODGE_NEAR (a heavy) or DODGE_LANE metres of the charge's line.
  */
 export const [DODGE_WAY, BOLT_CLEAR] = [2.6, 0.5];
+/**
+ * It weighs each mark once too, and leaves it MARK_SHARE of the time and its Persona's `duck` more:
+ * bots that left every one took 4 hits a minute of 130 bolts, all four together (2026-12-24).
+ */
+export const MARK_SHARE = 0.25;
 export const [DODGE_SHARE, DODGE_NEAR, DODGE_LANE] = [0.3, 4.5, 1.8];
 /** Red's blades wait that far from the storm's middle, on red's side, till he sinks. */
 export const STORM_WAIT = 8;

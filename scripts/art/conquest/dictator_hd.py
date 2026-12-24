@@ -23,7 +23,7 @@ crowns, dark at their roots and between them; his fists gripping the armrests, k
 ring; gold embroidery down the robe's edges and folds that take their own light; the velvet
 tufted into lit cushions round gilt buttons, the frame beaded and polished. The same function draws
 him in every picture: on the throne for the intros, slumped and bored for the conquest lost
-(pose 'bored'), and far down the throne room in the palace (palace_hd.py).
+(pose 'bored'), and far down the throne room in the palace.
 
 A man on a seat (the user, 2026-12-23: "en profiter pour rendre le dictateur plus réaliste, réduire un
 peu son col aussi"): he read as a bust set on the throne. His body is now the game's own Dictator,

@@ -134,6 +134,20 @@ describe("the conquest's story pictures", () => {
     expect(hash).toBe('85a9164900e2c894930526f15e907c58e2e3604042e10ed33dae4af294198643');
   });
 
+  it('pin the palace opening the user made (the user, 2026-12-24)', async () => {
+    const [palette, pixels] = (await loadStory('the-palace')).pick;
+    expect(palette.length / 6).toBe(90);
+    const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
+    expect(hash).toBe('8c37245ecf0a65f9bdad50acb32d76f20cab976064f4e95e5c0473a4efe16704');
+  });
+
+  it('pin the lost conquest the user made (the user, 2026-12-24)', async () => {
+    const [palette, pixels] = (await loadStory('conquest-lost')).pick;
+    expect(palette.length / 6).toBe(90);
+    const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
+    expect(hash).toBe('21716e164968cebfbbb82d53340fbb9bd661474ddc3802dacd6f914ab7c3338f');
+  });
+
   it('give each faction its own advisor', async () => {
     const all = await Promise.all(
       (['advisor-terran', 'advisor-hyoko', 'advisor-krigare'] as const).map(

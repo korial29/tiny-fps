@@ -21,6 +21,9 @@ import { RADIO, banded, squelched } from './radio';
 import { MIMIC, mimicked } from './mimic';
 import { panAt } from './pan';
 
+/** A loop set to silence is inaudible after this long, s: over 12 time constants of its 0.08 s ease. */
+const FADED = 1;
+
 /** A sound that plays on and on, started on its first set. */
 export interface Loop {
   /**
@@ -311,6 +314,11 @@ export const createAudio = (
     let src: AudioBufferSourceNode | undefined;
     let g: GainNode;
     let p: PannerNode | undefined;
+    // The gain and speed last asked for, and when that gain was: the same again would ease along the
+    // same curve, at the cost of an event in the audio thread's list each frame.
+    let level = NaN;
+    let speed = NaN;
+    let since = 0;
     return {
       set(volume, rate, at) {
         const b = !src && get();
@@ -327,12 +335,21 @@ export const createAudio = (
           }
           src.start();
         }
-        if (p && at) {
-          panAt(p, at, eye, yaw);
+        if (!src) {
+          return;
         }
-        if (src) {
-          g.gain.setTargetAtTime(volume * gain(db()), ctx.currentTime, 0.08);
-          src.playbackRate.setTargetAtTime(rate, ctx.currentTime, 0.08);
+        const now = ctx.currentTime;
+        const v = volume * gain(db());
+        if (v != level) {
+          g.gain.setTargetAtTime((level = v), now, 0.08);
+          since = now;
+        }
+        if (rate != speed) {
+          src.playbackRate.setTargetAtTime((speed = rate), now, 0.08);
+        }
+        // Silent and faded out: nothing to place until it is heard again.
+        if (p && at && (v || now - since < FADED)) {
+          panAt(p, at, eye, yaw);
         }
       },
     };

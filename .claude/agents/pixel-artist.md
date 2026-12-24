@@ -87,8 +87,7 @@ Conquest story pictures:
   (`scripts/art/conquest/realism.py`). One key light a scene (the
   Dictator's halo in the arena), a warm rim on the lit side, a cool edge on
   the other, cast shadows on the ground, depth haze, and distinct materials
-  (lacquer, steel, hide, cloth, skin). The arena is shared
-  (`arena_hd.py`), with a full-size crowd. Each data file exports `SIZES`.
+  (lacquer, steel, hide, cloth, skin). Each data file exports `SIZES`.
 - **Figures traced at full size from captures**, readable faces (eyes, nose,
   mouth) and hands that hold what they hold. Pick the camera that shows
   the pose (`backfull`, `fullq` were added for this).

@@ -1,9 +1,11 @@
 import { FULL_FORCE, FULL_FORCES } from '../../../test/tactics';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { Sight } from '../bot';
 import { TICK_HZ } from '../constants/core';
 import { Room } from '../room';
 import { join } from '../../../test/bot';
 import { WIN_HOLD } from './data';
+import { heroSight } from './hero';
 import { createTactics } from './tactics';
 
 /** The match's clock, seconds: short, so that the AI-only match ends within the test's time. */
@@ -131,5 +133,24 @@ describe('a seat’s orders', () => {
     expect(room.orders.has(hero(0))).toBe(true);
     t.possess(false, 1);
     expect(room.orders.has(hero(1))).toBe(true);
+  });
+
+  it('tells the bots which hero a hand plays: his own bot’s is a bot to them (2026-12-24)', () => {
+    const { room, t, hero } = twoHumans();
+    const bot = room.players().find(p => p.bot)!;
+    const think = vi.spyOn(bot.bot!, 'think');
+    /** Whether the room's bot, then seat 0's hero's own, sees seat 1's hero as played by hand. */
+    const seen = () => {
+      room.tick();
+      const him = (s: Sight) => !!s.others.find(o => o.id === hero(1))!.byHand;
+      const me = room.players().find(p => p.info.id === hero(0))!;
+      return [him(think.mock.lastCall![0]), him(heroSight(room, me, room.players()))];
+    };
+    room.held = false;
+    expect(seen()).toEqual([false, false]);
+    t.possess(true, 1);
+    expect(seen()).toEqual([true, true]);
+    t.possess(false, 1);
+    expect(seen()).toEqual([false, false]);
   });
 });

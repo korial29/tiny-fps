@@ -2,6 +2,7 @@
 // squad's bot sees to play him, as the room's bots see (src/shared/bot). No DOM.
 import type { Seen, Sight } from '../bot/index';
 import type { Room } from '../room';
+import { byHand } from '../room/shared';
 import { kitted } from '../room/supply';
 
 type Player = ReturnType<Room['players']>[number];
@@ -12,6 +13,7 @@ const seen = (q: Player): Seen => ({
   team: q.info.team,
   state: q.state,
   ...(q.bot ? { bot: true } : {}),
+  ...(byHand(q) ? { byHand: true } : {}),
 });
 
 /** What `me` sees of the room, `everyone` the room's players, his squad's order with it. */

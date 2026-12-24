@@ -36,7 +36,7 @@ import { isZone } from '../zone';
 import { zoneOf } from '../zone/place';
 import type { Conn, Rover } from '../types';
 import { vestsOf } from '../world';
-import { SORTIE_AFTER, WATCH, BOT_NAMES, BOT_ROLES, evenRole, smallerTeam } from './shared';
+import { SORTIE_AFTER, WATCH, BOT_NAMES, BOT_ROLES, byHand, evenRole, smallerTeam } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -56,6 +56,7 @@ export const thinking = {
       state: q.state,
       // An escort takes none of its team's roles (squad()): it follows its owner.
       ...(q.bot && !isEscort(q) ? { bot: true } : {}),
+      ...(byHand(q) ? { byHand: true } : {}),
       ...(this.kit(q).xeno ? { xeno: true } : {}),
     }));
     const { packs = [], ammo = [], cells = [], furies = [], plates = [] } = this.world.def;

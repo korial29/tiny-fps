@@ -20,6 +20,8 @@ export interface Seen {
   state: PlayerState;
   /** A bot: one the team's roles are handed out to (squad()). */
   bot?: boolean;
+  /** Played by a person's hand now (room/shared.ts byHand()): not a bot, nor a tactics hero his squad's bot plays. */
+  byHand?: boolean;
   /** A xeno: the landing's guns are not for it (bot/assault/). */
   xeno?: boolean;
 }

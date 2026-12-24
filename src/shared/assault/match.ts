@@ -3,8 +3,8 @@
 // here: room/assault.ts moves the bodies (barges, the rear) by this state.
 import { TICK_HZ } from '../constants/core';
 import type { AssaultState, PlayerState } from '../types';
-import { inHold } from '.';
-import { FIRST_ATTACK, HOLD, NONE, ROUND, ROUNDS, TAKE } from './data';
+import { inHold, roundTicks, roundsOf } from '.';
+import { FIRST_ATTACK, HOLD, NONE, ROUNDS, TAKE } from './data';
 import { coldGun, gunsOf } from './gun';
 import { freshLane } from './lanes';
 import type { LaneState } from './lanes';
@@ -23,9 +23,11 @@ export interface Lander {
 /** What a tick ended: a round (the next starts at once, the sides swapped), or the match. */
 export type Landing = 'round' | 'done';
 
-/** The landing, one match of ROUNDS rounds. */
+/** The landing, one match of ROUNDS rounds, or of one (Rules.landOnce). */
 export class Assault {
   public readonly def: AssaultDef;
+  /** The match has one round (Rules.landOnce). */
+  public readonly only: boolean;
   /** The round, 1 to ROUNDS. */
   public round = 1;
   /** The team that lands this round. */
@@ -71,9 +73,10 @@ export class Assault {
   public shots = 0;
   public last = 0;
 
-  public constructor(def: AssaultDef, seed = 0, first = FIRST_ATTACK) {
+  public constructor(def: AssaultDef, seed = 0, first = FIRST_ATTACK, only = false) {
     this.def = def;
     this.first = first;
+    this.only = only;
     this.attack = first;
     this.seed = seed;
     this.held = def.bunkers.map(() => 0);
@@ -106,7 +109,7 @@ export class Assault {
 
   /**
    * One host tick over the living players: the clock, the bunkers' zones, then the summit's. A round
-   * ends at the summit held HOLD seconds or at ROUND seconds; the next one starts at once (its tick
+   * ends at the summit held HOLD seconds or at roundTicks(); the next one starts at once (its tick
    * 0, the sides swapped), or the match ends after the last.
    */
   public tick(players: readonly Lander[]): Landing | undefined {
@@ -127,11 +130,11 @@ export class Assault {
       this.summit++;
     }
     const taken = this.summit >= HOLD * TICK_HZ;
-    if (!taken && this.t < ROUND * TICK_HZ) {
+    if (!taken && this.t < roundTicks(this.only)) {
       return undefined;
     }
     this.took[this.round - 1] = taken ? this.t : NONE;
-    if (this.round >= ROUNDS) {
+    if (this.round >= roundsOf(this.only)) {
       this.done = true;
       return 'done';
     }
@@ -173,9 +176,13 @@ export class Assault {
 
   /**
    * The winner of a match that is over, or -1 for a draw: the team that took the summit faster; if
-   * only one did, it; if neither, the one that took more bunkers; else a draw.
+   * only one did, it; if neither, the one that took more bunkers; else a draw. In a match of one
+   * round, the attackers with the summit taken, else the defenders: no draw.
    */
   public winner(): number {
+    if (this.only) {
+      return this.took[0] === NONE ? 1 - this.first : this.first;
+    }
     const time = [NONE, NONE];
     const fell = [0, 0];
     for (let k = 0; k < ROUNDS; k++) {
@@ -194,7 +201,7 @@ export class Assault {
 
   /** Whole seconds left in the round, for the score bar's clock. */
   public left(): number {
-    return Math.ceil((ROUND * TICK_HZ - Math.max(0, this.t)) / TICK_HZ);
+    return Math.ceil((roundTicks(this.only) - Math.max(0, this.t)) / TICK_HZ);
   }
 
   /** The shells announced: their hit WARN_TICKS away or less. */
@@ -206,6 +213,7 @@ export class Assault {
   public wire(): AssaultState {
     return {
       round: this.round,
+      ...(this.only ? { only: true as const } : {}),
       attack: this.attack,
       t: Math.max(0, this.t),
       bunkers: this.held.map((held, k) => ({ held, fallen: this.fallen[k] })),

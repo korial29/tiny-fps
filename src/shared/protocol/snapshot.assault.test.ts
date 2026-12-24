@@ -74,6 +74,7 @@ describe('snapshot: the landing', () => {
       }),
       state({ locked: false, summit: 1199, firstFell: 1, owed: true }),
       state({ t: 300, shells: [{ x: 47.23, y: 1.07, z: -3.5, hit: 390 }] }),
+      state({ only: true, attack: 1, t: 17999 }),
       state({ round: 2, attack: 1, t: 21600, first: 13579, firstFell: 2, bunkers: [], guns: [] }),
     ]) {
       const back = decodeSnapshot(encodeSnapshot(frame({ assault, balls: [], doors: [0.5] })))!;

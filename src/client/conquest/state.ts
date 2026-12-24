@@ -7,7 +7,7 @@ import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/da
 import { VIP_DOWNS } from '../../shared/vip/data';
 import { ESCORT_TIME } from '../../shared/vip/data';
 import { BOSS_DOWNS, BOSS_TIME } from '../../shared/boss/data';
-import { ASSAULT_TIME } from '../../shared/assault/data';
+import { ONLY_TIME } from '../../shared/assault/data';
 import type { GameMode } from '../../shared/mode';
 import type { Rules } from '../../shared/types';
 import { won } from './outcome';
@@ -344,7 +344,7 @@ const LIMITS: Record<GameMode, number> = {
   assassination: OFFICER_DOWNS,
   escort: VIP_DOWNS,
   boss: BOSS_DOWNS,
-  // The landing ends on its rounds, not on a score (assault/).
+  // The landing ends on its round, not on a score (assault/).
   assault: 0,
   // Tactics end on their points, and the conquest plays them as its offensive (offensive/).
   tactics: 0,
@@ -355,7 +355,7 @@ const TIMES: Partial<Record<GameMode, number>> = {
   assassination: ASSASSINATION_TIME,
   escort: ESCORT_TIME,
   boss: BOSS_TIME,
-  assault: ASSAULT_TIME,
+  assault: ONLY_TIME,
 };
 
 /** The room's rules for the pending match: the territory's region held, its mode, its bots, the level, the waves of a raid. */
@@ -382,6 +382,8 @@ export const rulesOf = (c: Conquest): Partial<Rules> | undefined => {
       ...(isCapital(p) ? { champion: CHAMPION_RANKS } : {}),
       // A counter-attack on Landfall's capital: the rival lands first, the player defends.
       ...(p.kind == 'counter' && p.mode == 'assault' ? { landFirst: 1 } : {}),
+      // One round of 5 minutes, won or lost (the user, 2026-12-24); Battle and multiplayer keep two.
+      ...(mode == 'assault' ? { landOnce: true as const } : {}),
       // The foe that downed him most comes back when his class can be among the bots (nemesis.ts).
       ...nemesisRules(c, botRolesOf(c, p)?.foes),
       ...(mode == 'survival'

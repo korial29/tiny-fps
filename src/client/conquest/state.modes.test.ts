@@ -2,6 +2,7 @@
 // the draw's save and replay.
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
+import { ONLY_TIME } from '../../shared/assault/data';
 import { ASSASSINATION_TIME, OFFICER_DOWNS } from '../../shared/assassination/data';
 import {
   BOTS,
@@ -91,7 +92,13 @@ describe('conquest modes', () => {
       offered: [],
       pending: { territory: id, kind: 'counter', mode: 'assault', enemy: ROLE.MARINE },
     };
-    expect(rulesOf(counter)).toMatchObject({ mode: 'assault', map: 'landfall', landFirst: 1 });
+    expect(rulesOf(counter)).toMatchObject({
+      mode: 'assault',
+      map: 'landfall',
+      landFirst: 1,
+      landOnce: true,
+      timeLimit: ONLY_TIME,
+    });
     expect(
       rulesOf({ ...counter, pending: { ...counter.pending!, kind: 'attack' } })!.landFirst,
     ).toBeUndefined();

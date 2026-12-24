@@ -13,6 +13,13 @@ export const ROUNDS = 2;
 /** Seconds a round lasts at most: it ends sooner when the attackers take the summit. */
 export const ROUND = 360;
 
+/**
+ * Seconds the one round of the conquest's landing lasts at most (Rules.landOnce; the user,
+ * 2026-12-24: "one round only, it is too long; the attackers take the hill in 5 minutes and win, or
+ * lose"). Battle and multiplayer keep ROUNDS rounds of ROUND seconds (the user, the same day).
+ */
+export const ONLY_ROUND = 300;
+
 /** Seconds between two barge waves: a wave sets out on each lane every WAVE seconds of the round. */
 export const WAVE = 10;
 
@@ -97,6 +104,9 @@ export const HOLD_BELOW = 2;
  * themselves (Assault.done), never this clock.
  */
 export const ASSAULT_TIME = ROUNDS * ROUND + 2;
+
+/** Rules.timeLimit of a landing of one round (Rules.landOnce), a second to spare as ASSAULT_TIME. */
+export const ONLY_TIME = ONLY_ROUND + 2;
 
 /** No summit taken: the round's time on the wire (AssaultState.first) and in Assault.took. */
 export const NONE = -1;

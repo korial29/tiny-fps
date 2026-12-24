@@ -13,7 +13,7 @@ import { isBoss } from './boss';
 import { BOSS_DOWNS, BOSS_MAP, BOSS_TIME } from './boss/data';
 import { reign } from './room/boss';
 import { isAssault } from './assault';
-import { ASSAULT_TIME } from './assault/data';
+import { ASSAULT_TIME, ONLY_TIME } from './assault/data';
 import { land } from './room/assault';
 import { swing } from './doors';
 import { mapKey, mapOf } from './maps';
@@ -242,7 +242,7 @@ export class Room {
         : {}),
       ...(isEscortMode(rules) ? { scoreLimit: VIP_DOWNS, timeLimit: ESCORT_TIME } : {}),
       ...(isBoss(rules) ? { scoreLimit: BOSS_DOWNS, timeLimit: BOSS_TIME, map: BOSS_MAP } : {}),
-      ...(isAssault(rules) ? { timeLimit: ASSAULT_TIME } : {}),
+      ...(isAssault(rules) ? { timeLimit: rules.landOnce ? ONLY_TIME : ASSAULT_TIME } : {}),
       ...rules,
     };
     this.mapName = mapKey(this.rules.map);

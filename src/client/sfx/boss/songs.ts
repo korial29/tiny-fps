@@ -1,5 +1,5 @@
-// The Dictator's fight's three variations and their fills (boss/data.ts), scored as the conquest's
-// themes (sfx/conquest/tracker.ts: a letter a note from C4 at a, '.' holds, '-' rests). All three
+// The Dictator's fight's four variations and their fills (boss/data.ts), scored as the conquest's
+// themes (sfx/conquest/tracker.ts: a letter a note from C4 at a, '.' holds, '-' rests). All
 // turn the palace's leitmotif (PALACE in sfx/conquest/ends.ts: D D F# A, D' C#' A) to D minor,
 // with its wrong chords made worse: the flat second (E flat), the tritone (G against C sharp, A
 // against E flat) and the diminished chord on G sharp. A final boss's, important, epic and
@@ -7,7 +7,7 @@
 import type { Comp, Song } from '../conquest/tracker';
 import { BPM } from './data';
 
-/** The chords the three share: the root first, then the notes the comps read. */
+/** The chords they share: the root first, then the notes the comps read. */
 const CHORDS: Readonly<Record<string, readonly number[]>> = {
   // D minor.
   d: [38, 62, 65, 69, 74],
@@ -133,6 +133,100 @@ export const SABER: Song = {
   ],
 };
 
+/** The storm's sections, eight bars each: the hover, the bolts, the eye of the storm, the last volley. */
+const [HOVER, BOLTS, EYE, VOLLEY] = [0, 1, 2, 3].map(n =>
+  [0, 1, 2, 3].map(k => (k === n ? '9' : '0').repeat(8)).join(''),
+);
+
+/**
+ * His storm (phase 3; the user, 2026-12-24: he levitates and sends intermittent lightning): suspended,
+ * electric, menacing, between the saber and the bunker. In D minor at 157.5 bpm, but the drums count
+ * half as fast: it hangs. The hover stretches the leitmotif over a pulse in threes, echoing; the bolts
+ * run it up and down the diminished chord, a crack of low noise every other bar; the eye of the storm
+ * holds one note a bar over the organ and the timpani while the arpeggio swells back; the last volley
+ * is the motif in full on the hammered bass. An arpeggio that jumps like a spark runs through it all,
+ * with a short metallic tick of the noise channel. Thirty-two bars, 49 s.
+ */
+export const STORM: Song = {
+  bpm: BPM.storm,
+  steps: 512,
+  changes: 'ddooEEAA' + 'dogAdEoA' + 'ooEEggAA' + 'dEdoEgoA',
+  table: CHORDS,
+  parts: BLADE.map((t, i) => ({
+    ...t,
+    score:
+      'o..o..r..v......{.......z...v...u...........r...u..x..{.........' +
+      '|......{|..{|...w..t..p.........n..n..q..t......w.......v...----' +
+      'o.r.v.{.z...v...u.x.{.~.{...x...t.w.{.|.{...w...n.q.t.w.v...n...' +
+      '{.{.z.{.|...{...|.{.w.t.p.t.w.|.{.x.u.r.o.r.u.x.z...}...z...----' +
+      'o...............u...............p...............w.......v.......' +
+      't...............n.......o.......q...............w.......v.......' +
+      'o.o.r.v.{...z.v.|...{.w.t...p...{.{.z.{.~...{...{.x.u.x.{...u...' +
+      '|.|.{.|.w...t...w.t.{.w.n...t...o.r.u.x.{.x.{.~.}...z...v...----',
+    vib: 0.005,
+    gate: 0.4,
+    fall: 8,
+    rest: 0.55,
+    ...(i ? {} : { echo: 2, decay: 0.35 }),
+  })),
+  comps: [
+    // The spark: the chord's notes in no order, thin in the hover, swelling back out of the eye.
+    {
+      pattern: '0314203413042143',
+      wave: 0,
+      duty: 0.125,
+      vol: 0.045,
+      gate: 0.3,
+      fall: 1,
+      bars: '66666666' + '99999999' + '23344567' + '99999999',
+    },
+    // The tick of the current: the noise channel's metallic ring, dry and low in the mix.
+    {
+      pattern: '..R..R....R.....',
+      wave: 2,
+      duty: 6,
+      vol: 0.03,
+      shift: 82,
+      gate: 0.5,
+      fall: 1,
+      bars: '99999999' + '99999999' + '00000000' + '99999999',
+    },
+    { pattern: 'R.....R.....R...', wave: 1, vol: 0.36, gate: 0.4, fall: 5, rest: 0.4, bars: HOVER },
+    { pattern: 'R.rR..R.R.rR..r.', wave: 1, vol: 0.37, gate: 0.3, fall: 2, rest: 0.4, bars: BOLTS },
+    { pattern: 'R'.padEnd(16, '.'), wave: 1, vol: 0.34, gate: 0.4, fall: 14, rest: 0.5, bars: EYE },
+    {
+      pattern: 'R.rRR.rRR.rRR.r.',
+      wave: 1,
+      vol: 0.38,
+      gate: 0.3,
+      fall: 2,
+      rest: 0.4,
+      bars: VOLLEY,
+    },
+    { pattern: 'o.......o.......', wave: 0, duty: 0.5, vol: 0.035, fall: 6, rest: 0.4 },
+    // The thunder: the noise clocked low, every other bar of the volleys.
+    ...[BOLTS, VOLLEY].map(bars => ({
+      pattern: 'R'.padEnd(32, '.'),
+      wave: 2,
+      duty: 1,
+      vol: 0.2,
+      shift: 30,
+      gate: 0,
+      fall: 8,
+      bars,
+    })),
+    ...[HOVER, EYE].flatMap(bars => organ('013', 0.032).map(c => ({ ...c, bars }))),
+  ],
+  kits: [
+    { score: 'k.......h.h.....', vol: 0.55, bars: HOVER },
+    { score: 'k.h.h.k.s.h.k.hh', vol: 0.6, bars: BOLTS },
+    { score: 't.......t.....t.', vol: 0.6, bars: EYE },
+    { score: 'k.hks.hkk.hks.hh', vol: 0.62, bars: VOLLEY },
+    { score: '........zzzzzzzz', vol: 0.5, bars: '00000009' },
+    { score: 't'.padEnd(64, '.'), vol: 0.7 },
+  ],
+};
+
 /**
  * His bunker (phase 4): the climax, the most intense and frightening. A half step up, in E flat
  * minor (every line shifted a semitone: a shock), at 175 bpm: the leitmotif hammered in octaves,
@@ -206,6 +300,34 @@ export const SABER_IN: Song = {
   kits: [
     { score: 'zzzzzzzzzzzzzzzz', vol: 0.6 },
     { score: 't...t...t.t.t...', vol: 0.75 },
+  ],
+};
+
+/**
+ * Into the storm: thunder on the bar line, then a spark run up the diminished chord faster and
+ * faster to its top, he leaves the ground, over a roll. As the others, it sounds to its bar line and
+ * nothing in it outlasts its bar.
+ */
+export const STORM_IN: Song = {
+  bpm: BPM['storm-in'],
+  steps: 16,
+  changes: 'o',
+  table: CHORDS,
+  parts: [
+    { score: 'a...............', shift: -5, wave: 2, duty: 1, vol: 0.12, gate: 0, fall: 6 },
+    ...BLADE.map(t => ({
+      ...t,
+      vol: 1.5 * t.vol,
+      score: 'o...r..u..x.{.~.',
+      gate: 0.3,
+      fall: 4,
+      rest: 0.6,
+    })),
+  ],
+  comps: [{ pattern: '0314203413042143', wave: 0, duty: 0.125, vol: 0.05, gate: 0.2, fall: 1 }],
+  kits: [
+    { score: 'k...ssssszzzzzzz', vol: 0.65 },
+    { score: 't.....t...t.t...', vol: 0.6 },
   ],
 };
 

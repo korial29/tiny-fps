@@ -30,6 +30,7 @@ const throneOf = (room: Room, p: Player): Throne | undefined => {
 /** Whether `throne`'s act holds him still. */
 const held = (throne: Throne): boolean =>
   throne.act === ACT.WINDUP ||
+  throne.act === ACT.AIM ||
   throne.act === ACT.HEAVY ||
   throne.act === ACT.KNEEL ||
   throne.act === ACT.BROKEN ||
@@ -75,7 +76,10 @@ export const bossLook = (
     return undefined;
   }
   const aimed =
-    throne.act === ACT.WINDUP || throne.act === ACT.HEAVY || throne.act === ACT.CHARGE;
+    throne.act === ACT.WINDUP ||
+    throne.act === ACT.AIM ||
+    throne.act === ACT.HEAVY ||
+    throne.act === ACT.CHARGE;
   return { yaw: aimed ? throne.aim : p.state.yaw, pitch: 0 };
 };
 

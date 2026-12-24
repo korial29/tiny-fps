@@ -50,14 +50,13 @@ import type { Ground } from './data';
 
 /**
  * What a bot knows of the fight: its phase and what he does (boss/data.ts PHASE, ACT, `t` its ticks left,
- * `next` and `aim` the blow a WINDUP tells and its way), his mark, his lightning on the floor, who he
+ * `aim` the way of the blow he tells), his mark, his lightning on the floor, who he
  * is, his places and the map's spots.
  */
 export interface BossSight {
   phase: number;
   act: number;
   t: number;
-  next: number;
   aim: number;
   foe: number;
   strikes: readonly Strike[];

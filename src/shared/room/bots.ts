@@ -128,7 +128,6 @@ export const thinking = {
         phase: throne.phase,
         act: throne.act,
         t: throne.t,
-        next: throne.next,
         aim: throne.aim,
         foe: throne.foe,
         strikes: throne.strikes,

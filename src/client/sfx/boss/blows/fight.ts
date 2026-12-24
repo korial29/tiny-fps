@@ -1,8 +1,7 @@
 // The Dictator's fight heard, from the snapshots (docs/BOSS.md): each act he takes once, where he
 // stands; the storm's bolts and his shock wave as they are drawn (boss/storm/ear.ts); the own player
 // becoming his mark. In his chunk (dictator.ts), handed each snapshot by cue.ts.
-import { HEAVY_WIND } from '../../../../shared/boss/acts';
-import { ACT, PHASE } from '../../../../shared/boss/data';
+import { ACT } from '../../../../shared/boss/data';
 import type { BossState, Snapshot } from '../../../../shared/types';
 import { hearStorm } from '../../../boss/storm/ear';
 import { hunts } from '../../../hud/boss/logic';
@@ -22,8 +21,6 @@ export interface Told {
 
 /** Metres over his feet his blows are heard from. */
 const CHEST = 1.2;
-/** Ticks the wire rounds his act's time up by, at most (protocol/boss.ts): a longer wind-up is the charge's. */
-const SLACK = 3;
 
 export interface Fight {
   /** Renders and banks one more of the sounds: false once all are in. */
@@ -87,7 +84,7 @@ export const createFight = (
         return;
       }
       const at: Vec3 = [him.x, him.y + CHEST, him.z];
-      const { act, t } = boss;
+      const { act } = boss;
       if (act !== was.act) {
         falling = act === ACT.KNEEL;
         // A knee or a stun takes the blow from him: no tell of a blow that does not come.
@@ -95,9 +92,9 @@ export const createFight = (
           cut?.();
         }
         cut = undefined;
-        if (act === ACT.WINDUP) {
-          const runs = boss.phase === PHASE.SABER && t > HEAVY_WIND + SLACK;
-          cut = audio.play(runs ? SOUND.BOSS_RUN : SOUND.BOSS_WIND, at) ?? undefined;
+        if (act === ACT.WINDUP || act === ACT.AIM) {
+          const told = act === ACT.AIM ? SOUND.BOSS_RUN : SOUND.BOSS_WIND;
+          cut = audio.play(told, at) ?? undefined;
         } else if (act === ACT.BROKEN) {
           audio.play(SOUND.BOSS_TOLL, at);
         }

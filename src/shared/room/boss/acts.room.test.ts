@@ -116,7 +116,7 @@ describe('the saber', () => {
       throne.hunt.cuts = 2;
       boss.state.swing = 0;
       room.tick();
-      expect(throne).toMatchObject({ act: ACT.WINDUP, next: ACT.HEAVY, t: HEAVY_WIND });
+      expect(throne).toMatchObject({ act: ACT.WINDUP, t: HEAVY_WIND });
       const { aim } = throne;
       if (!stays) {
         put(p, 3, 1);
@@ -137,8 +137,7 @@ describe('the saber', () => {
       put(boss, x, z);
       throne.foe = wall.reds[0].info.id;
       throne.aim = toward(x, z, tx, z);
-      throne.next = ACT.CHARGE;
-      throne.go(ACT.WINDUP, CHARGE_WIND);
+      throne.go(ACT.AIM, CHARGE_WIND);
     };
     charge(wall, 0, -10, 9);
     let knee = 0;
@@ -157,6 +156,16 @@ describe('the saber', () => {
     expect(p.state.hp).toBe(HP_MAX - CHARGE_HIT);
     expect(open.throne.act).toBe(ACT.REST);
   });
+});
+
+it('tells his charge by AIM, a mark off his blade’s reach in sight', () => {
+  const { room, throne, reds, boss, put } = setup(PHASE.SABER);
+  put(boss, 0, 0);
+  put(reds[0], 0, 10);
+  ticks(room, 2);
+  expect(throne.act).toBe(ACT.AIM);
+  ticks(room, CHARGE_WIND);
+  expect(throne.act).toBe(ACT.CHARGE);
 });
 
 describe('the storm', () => {

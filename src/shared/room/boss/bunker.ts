@@ -57,7 +57,7 @@ export const bunker = (
     throne.go(ACT.REST, COOL);
   } else if (near && !throne.shoved) {
     throne.aim = toward(p.x, p.z, near.x, near.z);
-    [throne.next, throne.shoved] = [ACT.REST, SHOVE_GAP];
+    throne.shoved = SHOVE_GAP;
     throne.go(ACT.WINDUP, SHOVE_WIND);
   }
 };

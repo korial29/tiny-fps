@@ -23,6 +23,7 @@ export const BARRED: readonly number[] = [PHASE.SABER, PHASE.STORM, PHASE.BUNKER
 export const ACT_LINES: Readonly<Record<number, string>> = {
   [ACT.REST]: 'OUT OF BREATH · STRIKE',
   [ACT.WINDUP]: 'HE WINDS UP · STEP ASIDE',
+  [ACT.AIM]: 'HE LINES UP A CHARGE · STEP ASIDE',
   [ACT.HEAVY]: 'HEAVY BLOW',
   [ACT.CHARGE]: 'HE CHARGES · STEP ASIDE',
   [ACT.KNEEL]: 'ON HIS KNEE · STRIKE',

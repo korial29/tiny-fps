@@ -95,7 +95,7 @@ describe('his acts heard', () => {
     see({ act: ACT.HEAVY, t: 20 });
     see({ act: ACT.REST, t: 72 });
     for (let t = CHARGE_WIND; t > 0; t -= 2) {
-      see({ act: ACT.WINDUP, t: 4 * Math.ceil(t / 4) });
+      see({ act: ACT.AIM, t: 4 * Math.ceil(t / 4) });
     }
     see({ act: ACT.CHARGE, t: 60 });
     expect(heard).toEqual(['BOSS_WIND', 'BOSS_RUN']);

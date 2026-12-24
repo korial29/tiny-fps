@@ -26,8 +26,8 @@ export const PHASE = { THRONE: 1, SABER: 2, STORM: 3, BUNKER: 4 } as const;
  *
  * - FIGHT: his phase's plain play. REST: out of breath after an attack, slow, no blow.
  * - WINDUP: his heavy blow told ahead, his aim held at its start; HEAVY: the blow. Dodged, it leaves
- *   him in a long REST.
- * - CHARGE: a straight run at his mark, told by a WINDUP; a column or a wall in the way stops it
+ *   him in a long REST. In his bunker, WINDUP tells the shove.
+ * - AIM: his charge told ahead, its way fixed at its start; CHARGE: the straight run; a column or a wall in the way stops it
  *   and puts him on his knee.
  * - KNEEL: one knee down, after hits in a row (his posture broken): he takes more, does nothing.
  * - BROKEN: his phase's bar is empty: on his knees, stunned, flashing: E executes him.
@@ -47,6 +47,7 @@ export const ACT = {
   HOVER: 8,
   CAST: 9,
   SINK: 10,
+  AIM: 11,
 } as const;
 
 /**

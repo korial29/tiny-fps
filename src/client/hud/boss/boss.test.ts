@@ -51,6 +51,9 @@ describe('the Dictator’s bar', () => {
       broken: true,
       text: 'BROKEN · E TO EXECUTE',
     });
+    // Each blow's own tell, the charge's (AIM) and the heavy blow's (WINDUP).
+    expect(bossLine(him({ act: ACT.AIM })).text).toContain('CHARGE');
+    expect(bossLine(him({ act: ACT.WINDUP })).text).not.toContain('CHARGE');
     expect(bossLine(him({ act: ACT.RISE })).shield).toBe(true);
     const [duel, bunker] = [PHASE.SABER, PHASE.BUNKER].map(
       phase => bossLine(him({ phase, act: ACT.REST })).text,

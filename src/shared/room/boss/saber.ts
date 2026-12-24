@@ -44,14 +44,13 @@ import { apart, choose, sees, take, wound } from './body';
 /** Metres over or under his feet his blows still meet a body. */
 const LEVEL = 1.5;
 
-/** `next` told `ticks` ahead, his aim fixed on `foe` now; the mark's daze goes, so that he can step aside. */
-const wind = (throne: Throne, boss: Player, foe: Player, next: number, ticks: number): void => {
+/** A blow told by `act` for `ticks`, his aim fixed on `foe` now; the mark's daze goes, so that he can step aside. */
+const wind = (throne: Throne, boss: Player, foe: Player, act: number, ticks: number): void => {
   const [p, q] = [boss.state, foe.state];
   throne.aim = toward(p.x, p.z, q.x, q.z);
-  throne.next = next;
   throne.hunt.cuts = 0;
   q.daze = 0;
-  throne.go(ACT.WINDUP, ticks);
+  throne.go(act, ticks);
 };
 
 /** The heavy blow falls: whoever is before him within its reach and its narrow arc. */
@@ -151,12 +150,15 @@ export const saber = (
   const step = foe && follow(h, apart(p, foe.state), sees(room, p, foe.state));
   count(throne, boss);
   switch (throne.act) {
-    case ACT.WINDUP:
-      if (ended === ACT.WINDUP && throne.next === ACT.CHARGE) {
+    case ACT.AIM:
+      if (ended === ACT.AIM) {
         const run = (foe ? apart(p, foe.state) : CHARGE_TO) + CHARGE_PAST;
         [h.charged, h.from] = [throne.now, [p.x, p.z, run]];
         throne.go(ACT.CHARGE, Math.ceil((run / CHARGE_PACE) * TICK_HZ) + TICK_HZ / 2);
-      } else if (ended === ACT.WINDUP) {
+      }
+      return;
+    case ACT.WINDUP:
+      if (ended === ACT.WINDUP) {
         h.hit = false;
         throne.go(ACT.HEAVY, HEAVY);
       }
@@ -198,7 +200,7 @@ export const saber = (
     letGo(throne, alone);
   } else if (h.cuts >= STRING + +throne.enraged()) {
     if (!p.swing) {
-      wind(throne, boss, foe, ACT.HEAVY, HEAVY_WIND);
+      wind(throne, boss, foe, ACT.WINDUP, HEAVY_WIND);
     }
   } else if (step === 'over' && !h.cuts) {
     if (alone) {
@@ -217,7 +219,7 @@ export const saber = (
       Math.abs(foe.state.y - p.y) < LEVEL &&
       throne.now - h.charged >= CHARGE_GAP
     ) {
-      wind(throne, boss, foe, ACT.CHARGE, CHARGE_WIND);
+      wind(throne, boss, foe, ACT.AIM, CHARGE_WIND);
     }
   }
 };

@@ -42,7 +42,7 @@ falls from the air to his knee.
 - **Another red pulls him off**: 25 damage in 3 s from one who is not the mark.
 - **Every string ends and rests**: two light cuts, then WINDUP (0.7 s, his aim fixed at its start) and
   HEAVY (4 health, 3.2 m, a narrow arc). Hit or missed, REST 1.2 s; missed, 2 s and 10 posture.
-- **CHARGE** from 7 to 16 m: WINDUP 0.8 s, a straight run at 15 m/s in the direction fixed at the
+- **CHARGE** from 7 to 16 m: AIM 0.8 s (WINDUP tells the heavy blow, and the shove in his bunker), a straight run at 15 m/s in the direction fixed at the
   wind-up's start, 3 health and a stumble. Side-step it; when it meets a column, the cover or a wall,
   he KNEELs at once.
 - Under half his bar: a third light cut, and the arcs of energy in a fan of three.

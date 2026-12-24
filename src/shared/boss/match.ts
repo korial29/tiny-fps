@@ -63,9 +63,7 @@ export class Throne {
   public strikes: Strike[] = [];
   /** He stands where his phase puts him: false sends him there at the next tick. */
   public seated = false;
-  /** The act a WINDUP tells: HEAVY, CHARGE, or REST for the bunker's shove. */
-  public next: number = ACT.HEAVY;
-  /** His look, fixed at a WINDUP's start until the blow is over, radians. */
+  /** His look, fixed as a WINDUP or an AIM starts until the blow is over, radians. */
   public aim = 0;
   /** He is off the floor, moved by room/boss/flight.ts, not by the physics. */
   public air = false;

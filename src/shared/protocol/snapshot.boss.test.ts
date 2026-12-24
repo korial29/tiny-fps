@@ -42,6 +42,7 @@ describe('snapshot: the Dictator', () => {
       him({ wave: 0, left: 0, hp: BARS[PHASE.SABER] }),
       him({ wave: 3, left: 5 }),
       him({ phase: PHASE.SABER, wave: 3, left: 0, hp: 77, act: ACT.WINDUP, t: 44, foe: 6 }),
+      him({ phase: PHASE.SABER, wave: 3, left: 0, act: ACT.AIM, t: 48, foe: 2 }),
       him({ phase: PHASE.STORM, wave: 3, act: ACT.SINK, t: 240, foe: 0 }),
       him({ phase: PHASE.BUNKER, wave: 3, left: 0, hp: 0, act: ACT.BROKEN, t: 720 }),
     ]) {

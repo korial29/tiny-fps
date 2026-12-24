@@ -185,8 +185,8 @@ export class BotBoss extends BotLand {
 
   /** The way out of the blow he tells, when it saw it coming (weighed once a wind-up). */
   private wards(s: Sight, b: BossSight, him: Seen['state']): number | undefined {
-    const told = b.act === ACT.WINDUP || b.act === ACT.CHARGE;
-    if (!told || b.next === ACT.REST) {
+    const runs = b.act === ACT.AIM || b.act === ACT.CHARGE;
+    if (b.phase !== PHASE.SABER || !(runs || b.act === ACT.WINDUP)) {
       this.wary = -1;
       return undefined;
     }
@@ -194,7 +194,7 @@ export class BotBoss extends BotLand {
       this.wary = this.rnd() < DODGE_SHARE + this.persona.duck ? 1 : 0;
     }
     const p = s.me.state;
-    const way = this.wary ? lineDodge(p, him, b.aim, b.next === ACT.CHARGE) : undefined;
+    const way = this.wary ? lineDodge(p, him, b.aim, runs) : undefined;
     return way === undefined || this.open(s.world, p, way, ASIDE)
       ? way
       : this.open(s.world, p, way + Math.PI, ASIDE)

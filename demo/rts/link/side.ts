@@ -5,16 +5,17 @@
 // team; the snapshots, through the frames the game draws, where each fighter stands. No DOM.
 //
 // What our page cannot know stays out: the enemy's squads (one stand-in holds every enemy our
-// snapshots carry, so that a click may pick him), his bank (NaN), and the high ground's or a
-// drop's exact fighters (a squad with a drop under way buys nothing more, as the host's says).
+// snapshots carry, so that a click may pick him; the frame tells the kind of those in sight), and his
+// bank (NaN).
 import { DEATH_VIEW } from '../../../src/shared/tactics/data';
 import { FORMATIONS } from '../../../src/shared/tactics/formation';
 import type { Shop } from '../../../src/shared/tactics/force';
 import type { HeroStatus } from '../../../src/shared/tactics/heroes';
 import { landingAt, pointsOf } from '../../../src/shared/tactics/points';
 import type { Point } from '../../../src/shared/tactics/points';
-import { costOf, flanksOf, holds, incomeOf } from '../../../src/shared/tactics/reinforce';
+import { flanksOf, incomeOf } from '../../../src/shared/tactics/reinforce';
 import type { Result } from '../../../src/shared/tactics/result';
+import { typesOf } from '../../../src/shared/tactics/squads';
 import type { Command, Squad } from '../../../src/shared/tactics/squads';
 import { heirOf } from '../../../src/shared/tactics/takeover';
 import { onRadar } from '../../../src/shared/tactics/fog';
@@ -59,6 +60,7 @@ export const remoteSide = (o: {
   const foe: Squad = {
     team: 1,
     n: 0,
+    wave: 0,
     type: 0,
     role: 0,
     ids: [],
@@ -68,7 +70,10 @@ export const remoteSide = (o: {
   };
   const high = new Set<Squad>();
   let frame: TacticsFrame | undefined;
-  /** The fighters seen up once: one of a squad bought and still in flight (recruit.ts) is not drawn. */
+  /**
+   * The fighters seen up since their squad came: one of a squad still in flight (recruit.ts), his
+   * body one benched or fallen before, is not drawn; one fallen lies there, his squad lost or not.
+   */
   const landed = new Set<number>();
   let states = new Map<number, PlayerState>();
   let result: Result | undefined;
@@ -91,15 +96,16 @@ export const remoteSide = (o: {
     alive,
     sees: (team, id) => o.teamOf(id) === team || !!frame?.seen.includes(id),
     bank: () => [0, 1].map(t => (t === o.team() ? (frame?.bank ?? 0) : NaN)),
-    priceOf: sq =>
-      side.drops().some(d => d.team === sq.team && d.n === sq.n)
-        ? Infinity
-        : costOf(
-            sq.ids.filter(id => alive(id)).length,
-            holds(points, sq.team, 'generator'),
-            sq.type,
-            o.shop.kinds,
-          ),
+    types: () => {
+      const all = typesOf(mine());
+      frame?.seen.forEach((id, k) => {
+        const type = frame!.seenTypes[k];
+        if (type >= 0) {
+          all.set(id, type);
+        }
+      });
+      return all;
+    },
     landing: hit => landingAt(points, o.world, hit),
     drops: () => frame?.drops ?? [],
     trainings: () => frame?.trainings ?? [],
@@ -113,11 +119,7 @@ export const remoteSide = (o: {
     kindOf: sq => o.shop.kinds[sq.type],
     up: sq => sq.ids.filter(id => alive(id)).length,
     // A vehicle's crew is in no squad: the snapshot carries it only while it is aboard.
-    benched: id =>
-      !isCrew(id) &&
-      o.teamOf(id) === o.team() &&
-      !!frame &&
-      !(landed.has(id) && mine().some(s => s.ids.includes(id))),
+    benched: id => !isCrew(id) && o.teamOf(id) === o.team() && !!frame && !landed.has(id),
     onRadar: (team, at) =>
       onRadar(
         flanksOf(points, team).map(p => p.at),
@@ -135,7 +137,7 @@ export const remoteSide = (o: {
       if (now() - downAt < DEATH_VIEW) {
         return 'dying';
       }
-      return heirOf(mine(), hero, alive, me) === undefined ? 'none' : 'down';
+      return heirOf(mine(), hero, o.team(), alive, me) === undefined ? 'none' : 'down';
     },
     sinceTakeover: () => (tookAt === undefined ? undefined : now() - tookAt),
   };
@@ -153,10 +155,16 @@ export const remoteSide = (o: {
       });
       const team = o.team();
       const hero = o.hero();
-      ours.length = Math.min(ours.length, f.squads.length);
+      const had = ours.splice(0);
       high.clear();
-      f.squads.forEach((q, n) => {
-        const sq = (ours[n] ??= { ...foe, ids: [] });
+      for (const q of f.squads) {
+        // The same object while it is the same squad; another took a lost one's number (roll.ts).
+        const same = had.find(s => s.n === q.n && s.wave === q.wave);
+        const sq = same ?? { ...foe, ids: [] };
+        ours.push(sq);
+        if (!same) {
+          q.ids.forEach(id => landed.delete(id));
+        }
         // The hero first in his squad, as the host's squads have him (squads.ts squadsOf()).
         const ids =
           hero !== undefined && q.ids.includes(hero)
@@ -164,7 +172,8 @@ export const remoteSide = (o: {
             : q.ids;
         Object.assign(sq, {
           team,
-          n,
+          n: q.n,
+          wave: q.wave,
           type: q.type,
           role: o.shop.kinds[q.type]?.role ?? 0,
           ids,
@@ -175,7 +184,7 @@ export const remoteSide = (o: {
         if (q.high) {
           high.add(sq);
         }
-      });
+      }
       foe.team = 1 - team;
     },
     /** The runners of the frame the game drew, and our own body: who stands where, and our hero's falls. */

@@ -21,7 +21,7 @@ export interface Sidebar {
   /** Our side's reinforcement points, and what it earns a second. */
   bank: number;
   income: number;
-  /** The kinds sold, `price` Infinity with every slot taken (recruit.ts recruitCost()). */
+  /** The kinds sold at `cost`, `price` the same or Infinity with every slot taken (recruit.ts recruitCost()). */
   kinds: readonly {
     name: string;
     about: string;
@@ -33,6 +33,8 @@ export interface Sidebar {
     training?: Training;
   }[];
   squads: readonly {
+    /** Its number, its own till it is lost (Squad.n). */
+    n: number;
     name: string;
     role: number;
     up: number;
@@ -41,8 +43,7 @@ export interface Sidebar {
     aggressive: boolean;
     formation: string;
     selected: boolean;
-    /** What reinforcing it costs now (Infinity: nothing to buy), and its drop's seconds to land. */
-    cost: number;
+    /** Its drop's seconds to land. */
     coming?: number;
     /** Most of its fighters up hold the high ground over their enemy (height.ts). */
     high?: boolean;
@@ -79,7 +80,7 @@ const ABOUT = {
 
 /** The points and what they earn. */
 export const pointsHtml = (s: Sidebar): string =>
-  `<div class="points" data-tip="${tip('Points', '', 'They buy and reinforce squads. Each point you hold brings more.')}"><b>${Math.floor(s.bank)}</b><small>+${s.income}/s</small></div>`;
+  `<div class="points" data-tip="${tip('Points', '', 'They buy new squads. Each point you hold brings more.')}"><b>${Math.floor(s.bank)}</b><small>+${s.income}/s</small></div>`;
 
 /** The cards' title, with the squad slots taken, those being loaded with them. */
 export const slotsHtml = (s: Sidebar): string => {

@@ -29,11 +29,12 @@ export interface Side {
   hero(): number | undefined;
   /** Our squads, and the enemy's as far as our page knows them. */
   squads(): readonly Squad[];
+  /** The type of the squad of each fighter up our page may tell: ours, and the enemies in sight. */
+  types(): ReadonlyMap<number, number>;
   alive(id: number): PlayerState | undefined;
   sees(team: number, id: number): boolean;
   /** Each side's reinforcement points (NaN: not known to our page). */
   bank(): readonly number[];
-  priceOf(sq: Squad): number;
   landing(hit: Vec3): Vec3;
   drops(): readonly DropView[];
   /** Our squads being loaded. */

@@ -354,14 +354,8 @@ const monkey = () => {
       case 'buy':
         if (!mem.phase) {
           mem.phase = 1;
-          if (r0 < 0.5) {
-            tap(`Digit${1 + Math.floor(r1 * 3)}`, true);
-            note('recruit');
-          } else {
-            tap('Digit0');
-            tap('KeyR', r1 < 0.2);
-            note('buy');
-          }
+          tap(`Digit${1 + Math.floor(r1 * 3)}`, true);
+          note('recruit');
         }
         break;
     }

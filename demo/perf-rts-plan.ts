@@ -10,7 +10,7 @@ export type RtsGoal = 'fight' | 'high' | 'roam';
  * The commander's acts: `pan` (the arrows toward the goal), `edge` (the cursor held on a window
  * edge), `zoom` (the wheel), `turn` (Q or E, or a right drag), `select` (a click on a squad, a digit
  * key), `box` (a left drag over the fight), `move` and `attack` (a right click), `order` (H, S, C,
- * F, V, X, G), `buy` (R, Shift with a digit: the sidebar's loading up).
+ * F, V, X, G), `buy` (Shift with a digit: the sidebar's loading up).
  */
 export const RTS_ACTS = [
   'pan',

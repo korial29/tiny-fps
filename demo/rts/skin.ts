@@ -320,18 +320,6 @@ export const SKIN = `
 .rts-page .face .pips u.up {
   background: linear-gradient(#b4ec92, #5da33a);
 }
-#rts-squads [data-buy] {
-  display: block;
-  margin-top: 4px;
-  line-height: 18px;
-  color: #b4b0a4;
-  background: #1b1e26;
-  box-shadow: ${RAISED};
-}
-#rts-squads [data-buy].can {
-  color: #14161c;
-  background: linear-gradient(#ffe08a, #d9ab33);
-}
 #rts-bar > div {
   display: flex;
   gap: 4px;
@@ -393,7 +381,6 @@ export const SKIN = `
   display: none;
 }
 #rts-side .card.hover,
-#rts-squads [data-buy].hover,
 .rts-page .face.hover,
 #rts-bar b.hover {
   filter: brightness(1.3);

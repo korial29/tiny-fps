@@ -8,8 +8,8 @@ export type Hit =
   | { kind: 'tab' }
   /** The radar, from its top left corner, 0 to 1 each way. */
   | { kind: 'radar'; u: number; v: number }
-  /** A kind of squad to buy, a squad's reinforcement, a squad's line: their number. */
-  | { kind: 'recruit' | 'buy' | 'squad'; n: number }
+  /** A kind of squad to buy, its index, or a squad's portrait, its number (Squad.n). */
+  | { kind: 'recruit' | 'squad'; n: number }
   /** A vehicle's portrait, its slot; the jeep for sale, its kind. */
   | { kind: 'vehicle' | 'garage'; n: number }
   /** An order of the command bar (commands.ts COMMANDS). */
@@ -17,8 +17,8 @@ export type Hit =
   /** A console's own ground. */
   | { kind: 'bar' };
 
-/** What answers a click, the innermost first: a squad's reinforcement lies on its line. */
-const PARTS = ['recruit', 'buy', 'squad', 'vehicle', 'garage', 'cmd'] as const;
+/** What answers a click. */
+const PARTS = ['recruit', 'squad', 'vehicle', 'garage', 'cmd'] as const;
 
 const inside = (el: Element, x: number, y: number): DOMRect | undefined => {
   const r = el.getBoundingClientRect();

@@ -4,7 +4,6 @@ import { nextFormation } from '../../../src/shared/tactics/formation';
 import { pan } from '../camera';
 import type { Box, Rts } from '../camera';
 import { EDGE, PAN, SWITCH, TURN } from '../data';
-import { MOVE } from '../voice-lines';
 import type { Commander } from './orders';
 
 /** Keys the game keeps in the tactics view: mute and the render switch. */
@@ -62,7 +61,7 @@ export const listenKeys = (o: {
           orders.recruit(n);
         }
       } else if (n >= 0) {
-        orders.pick(orders.mine()[n]);
+        orders.pick(orders.mine().find(sq => sq.n === n));
       } else if (e.code === 'Digit0') {
         orders.select(orders.mine());
       } else if (e.repeat || !orders.any()) {
@@ -76,11 +75,6 @@ export const listenKeys = (o: {
         orders.command({ kind: 'formation', to: nextFormation(squads[0].formation) });
       } else if (e.code === 'KeyV') {
         orders.command({ kind: 'stance', aggressive: !squads[0].aggressive });
-      } else if (e.code === 'KeyR') {
-        // Shift with R: on the landing pad (C), when our side holds it.
-        if (squads.map(sq => orders.give(sq, { kind: 'buy', pad: e.shiftKey })).some(Boolean)) {
-          orders.acknowledge(MOVE);
-        }
       }
     },
     { capture: true, signal },

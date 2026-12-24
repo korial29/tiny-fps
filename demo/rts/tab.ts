@@ -34,7 +34,7 @@ export const tabState = (o: {
   }
   const aside = !o.tactics;
   if (o.status === 'none') {
-    const label = 'No fighter left — reinforce (R)';
+    const label = 'No fighter left — buy a squad';
     return { hidden: false, label, blink: false, off: true, aside };
   }
   if (o.status !== 'up') {

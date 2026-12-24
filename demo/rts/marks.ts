@@ -41,6 +41,7 @@ const GLYPHS: Record<string, string[]> = {
   '1': ['.1.', '11.', '.1.', '.1.', '111'],
   '2': ['11.', '..1', '.1.', '1..', '111'],
   '3': ['11.', '..1', '.1.', '..1', '11.'],
+  '4': ['1.1', '1.1', '111', '..1', '..1'],
 };
 /** Metres over the feet the mark stands on: over the head. */
 const HEAD = 2.3;

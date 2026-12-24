@@ -9,9 +9,11 @@ import type { PlayerState } from '../../../src/shared/types';
 import { build } from '../../../src/shared/world';
 import { remoteSide } from './side';
 
-const frame = (ids: number[][]): TacticsFrame => ({
+const frame = (ids: number[][], keys: [number, number][] = []): TacticsFrame => ({
   points: [],
-  squads: ids.map(f => ({
+  squads: ids.map((f, k) => ({
+    n: keys[k]?.[0] ?? k,
+    wave: keys[k]?.[1] ?? 0,
     order: 'hold',
     aggressive: true,
     formation: 0,
@@ -22,6 +24,7 @@ const frame = (ids: number[][]): TacticsFrame => ({
   drops: [],
   bank: 0,
   seen: [],
+  seenTypes: [],
   held: [0, 0],
   bought: [0, 0],
   up: [0, 0],
@@ -84,5 +87,51 @@ describe('a remote commander’s side', () => {
     r.look([at(1), at(7, 1)], at(5));
     expect(r.side.heroStatus()).toBe('up');
     expect(r.side.sinceTakeover()).toBe(0);
+  });
+
+  it('keeps a squad’s number once another is lost, and takes a new one’s for another squad', () => {
+    r.frame(frame([[1, 5], [2], [3]]));
+    const [first, second, third] = r.side.squads();
+    r.look([at(1), at(2), at(3)], at(5));
+    r.look([at(1), at(2, 1), at(3)], at(5));
+    r.frame(
+      frame(
+        [[1, 5], [3]],
+        [
+          [0, 0],
+          [2, 0],
+        ],
+      ),
+    );
+    expect(r.side.squads().slice(0, 2)).toEqual([first, third]);
+    expect(third.n).toBe(2);
+    // The lost one's fallen still lie there; its body in a new squad's dropship is not drawn.
+    expect(r.side.benched(2)).toBe(false);
+    r.frame(
+      frame(
+        [[1, 5], [2, 4], [3]],
+        [
+          [0, 0],
+          [1, 1],
+          [2, 0],
+        ],
+      ),
+    );
+    const fresh = r.side.squads()[1];
+    expect(fresh).toMatchObject({ n: 1, wave: 1 });
+    expect(fresh).not.toBe(second);
+    expect(r.side.benched(2)).toBe(true);
+    r.look([at(1), at(2), at(3)], at(5));
+    expect(r.side.benched(2)).toBe(false);
+  });
+
+  it('tells the types of ours and of the enemies in sight alone', () => {
+    r.frame({ ...frame([[1, 5]]), seen: [20, 21], seenTypes: [2, -1] });
+    r.look([at(1), at(20), at(21), at(22)], at(5));
+    expect([...r.side.types()].sort(([a], [b]) => a - b)).toEqual([
+      [1, 0],
+      [5, 0],
+      [20, 2],
+    ]);
   });
 });

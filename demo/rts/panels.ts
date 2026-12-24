@@ -78,6 +78,7 @@ export const createPanels = (o: {
     o.page.root.style.setProperty('--team', TEAM_COLOR[team]);
     const squads = tactics.squads().filter(s => s.team === team);
     const trainings = tactics.trainings();
+    const cheaper = holds(tactics.points(), team, 'generator');
     const taken = squads.length + trainings.length;
     sidebar(
       on && o.on() && !result && !o.requisition()
@@ -86,10 +87,13 @@ export const createPanels = (o: {
             income: tactics.income(team),
             kinds: kinds.map((k, t) => ({
               ...k,
-              price: recruitCost(taken, t, kinds),
+              // The generator's cut off, on the card as in the room (training.ts).
+              cost: recruitCost(0, t, kinds, cheaper),
+              price: recruitCost(taken, t, kinds, cheaper),
               training: trainings.find(j => j.kind === t),
             })),
             squads: squads.map(s => ({
+              n: s.n,
               name: tactics.kindOf(s).name,
               role: s.role,
               up: tactics.up(s),
@@ -103,7 +107,6 @@ export const createPanels = (o: {
               formation: s.formation,
               aggressive: s.aggressive,
               selected: sel.includes(s),
-              cost: tactics.priceOf(s),
               coming: tactics.drops().find(d => d.team === team && d.n === s.n)?.left,
               high: tactics.high(s),
             })),

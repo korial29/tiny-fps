@@ -9,6 +9,8 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const isBuildingDemo = process.env.BUILD_DEMO === 'true';
 const isBuildingServer = process.env.BUILD_SERVER === 'true';
 const isBuildingLocal = process.env.BUILD_LOCAL === 'true';
+// `vitest bench`: its Vite mode is `test`, like the tests'.
+const isBenching = process.argv[2] === 'bench';
 
 // Four builds share this file:
 // - default: the browser client (dist/index.js)
@@ -56,6 +58,33 @@ const demoBuild = {
   target: 'es2022',
 };
 
+const projects = [
+  {
+    extends: true as const,
+    test: {
+      name: 'drawn',
+      include: ['src/client/**/*.test.ts', 'demo/**/*.test.ts'],
+      setupFiles: ['test/drawn.ts', 'test/gen.ts'],
+    },
+  },
+  {
+    extends: true as const,
+    test: {
+      name: 'plain',
+      include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs', 'scripts/**/*.test.ts'],
+      exclude: [...configDefaults.exclude, 'src/client/**'],
+      setupFiles: ['test/gen.ts'],
+    },
+  },
+];
+
+// `vitest bench` runs without projects: CodSpeed's plugin does not reach a project's workers, which
+// then time the benchmarks with Vitest's own runner and send CodSpeed an empty report (2026-12-23).
+const bench = {
+  setupFiles: ['test/drawn.ts', 'test/gen.ts'],
+  benchmark: { include: ['bench/**/*.bench.ts'] },
+};
+
 export default defineConfig({
   // The demo's local rooms are per build (demo/main.ts).
   define: { __BUILD__: JSON.stringify(Date.now().toString(36)) },
@@ -73,27 +102,7 @@ export default defineConfig({
     // tests': with one setup for all, a pull request on any character ran every file (2026-12-23).
     // So the simulation's and the scripts' tests, which draw nothing, load the generators alone; the
     // few of them that reach the renderer import test/drawn.ts.
-    projects: [
-      {
-        extends: true,
-        test: {
-          name: 'drawn',
-          include: ['src/client/**/*.test.ts', 'demo/**/*.test.ts'],
-          setupFiles: ['test/drawn.ts', 'test/gen.ts'],
-          benchmark: { include: ['bench/**/*.bench.ts'] },
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'plain',
-          include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs', 'scripts/**/*.test.ts'],
-          exclude: [...configDefaults.exclude, 'src/client/**'],
-          setupFiles: ['test/gen.ts'],
-          benchmark: { include: [] },
-        },
-      },
-    ],
+    ...(isBenching ? bench : { projects }),
     // The moon's scenery is built whole in several tests: seconds each on a CI runner, past the default 5 s.
     // A runner's four workers share its four vCPUs: a 20 s test there took 32 s on a busy run.
     testTimeout: 60_000,

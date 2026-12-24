@@ -34,13 +34,22 @@ jobs:
         run: |
           short="${SHA:0:8}"
           title="perf: CodSpeed regression on $short"
+          what="CodSpeed reports a performance loss on master commit $SHA."
+          goal="The regressed benchmarks are back within CodSpeed's threshold of the base on a master run, or the cost is justified in this issue and the user accepts it."
+          # An empty report also fails the check: the bench setup is broken, no code got slower.
+          # One title for every commit, so one issue stays open (34 false regressions, 2026-12-23).
+          if [[ "$SUMMARY$TEXT" == *"No benchmarks were detected"* ]]; then
+            title="ci: CodSpeed receives no benchmarks"
+            what="CodSpeed detected no benchmark on master commit $SHA or its base: the bench setup is broken, this is not a regression."
+            goal="A CodSpeed run on master logs \"[CodSpeed] Measured\" for every benchmark of bench/."
+          fi
           if [ -n "$(gh issue list -R "$REPO" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')" ]; then
-            echo "Issue for $short already open."
+            echo "Issue \"$title\" already open."
             exit 0
           fi
           pulls="$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[] | "#\(.number) \(.title)"')"
           {
-            echo "CodSpeed reports a performance loss on master commit $SHA."
+            echo "$what"
             echo
             echo "- Pull request: ${pulls:-none found}"
             echo "- CodSpeed report: $URL"
@@ -53,7 +62,7 @@ jobs:
             echo
             echo "## Done when"
             echo
-            echo "- [ ] The regressed benchmarks are back within CodSpeed's threshold of the base on a master run, or the cost is justified in this issue and the user accepts it."
+            echo "- [ ] $goal"
           } > body.md
           gh issue create -R "$REPO" --title "$title" --body-file body.md \
             --label priority:high --label factory --label bug

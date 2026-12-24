@@ -115,5 +115,20 @@ export const leap = (p: PlayerState, up: number): void => {
   p.ev |= EV.JUMP;
 };
 
+/**
+ * A jump off the floor, a roll or an edge just left. A slowed body (Kit.pace under 1, a Heavy's)
+ * takes off at its class's own speed: its ground speed alone drops, so it clears every gap its
+ * class does (the user, 2026-12-24). Faster already (a dash), it gains nothing.
+ */
+export const takeOff = (p: PlayerState, kit: Kit): void => {
+  const v = len(p.vx, p.vz);
+  if (kit.pace !== undefined && kit.pace < 1 && v > 0) {
+    const k = Math.min(v / kit.pace, Math.max(v, kit.sprint / kit.pace)) / v;
+    p.vx *= k;
+    p.vz *= k;
+  }
+  leap(p, kit.jump);
+};
+
 /** The feet level of a swimmer: SWIM_DEPTH under the water. */
 export const surface = (w: World): number => (w.def.water ?? 0) - SWIM_DEPTH;

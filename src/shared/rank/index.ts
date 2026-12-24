@@ -2,7 +2,7 @@
 // armour at a spawn. spawn() (physics/state.ts) arms every spawn with grant(), with the kit of the
 // player's class at his rank (kitOf(), kit.ts), so the host and the predictor arm alike.
 import { AMMO_MAX, GUN_MAG, NADE_MAX } from '../constants/guns';
-import { ARMOR_MAX } from '../constants/health';
+import { ARMOR_MAX, SUPER_ARMOR } from '../constants/health';
 import { FLAK_LOAD } from '../flak/constants';
 import { KITS } from '../kit';
 import type { Kit } from '../kit';
@@ -133,7 +133,10 @@ export const grant = (p: PlayerState, kit: Kit, only?: readonly string[]): void 
     weaponsOf(classOf(kit), rank).filter(w => !only || only.includes(w)),
   );
   // Full at every spawn and respawn (the user, 2026-12-17), with highline's bonus point (kit.armor).
-  p.armor = Math.min(ARMOR_MAX, armorOf(rank) + (kit.armor ?? 0));
+  p.armor = Math.min(
+    SUPER_ARMOR,
+    Math.min(ARMOR_MAX, armorOf(rank) + (kit.armor ?? 0)) + (kit.plate ?? 0),
+  );
 };
 
 /**

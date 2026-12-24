@@ -7,6 +7,7 @@
 import type { Room } from '../room';
 import { FLIGHT_TIME, GENERATOR_CUT, MAX_SQUADS } from './data';
 import type { Kinds } from './data';
+import { dressed } from './dress';
 import type { Shop } from './force';
 import { FORMATIONS } from './formation';
 import type { Roll } from './roll';
@@ -40,7 +41,7 @@ export const createRecruits = (o: {
    * first, then of those fallen with a lost squad, a hero's last. Undefined: too few.
    */
   const raise = (team: number, type: number): Squad | undefined => {
-    const { size, role } = o.shops()[team].kinds[type];
+    const { size, role, trait } = o.shops()[team].kinds[type];
     const taken = new Set(o.squads().flatMap(s => s.ids));
     const rank = (id: number) => (o.heroes().includes(id) ? 2 : o.benched().has(id) ? 0 : 1);
     const bodies = o.room
@@ -52,7 +53,7 @@ export const createRecruits = (o: {
       return undefined;
     }
     for (const p of bodies) {
-      p.info = { ...p.info, role };
+      p.info = dressed(p.info, role, trait);
       // Undrawn till it lands, where it fell too.
       o.benched().add(p.info.id);
     }

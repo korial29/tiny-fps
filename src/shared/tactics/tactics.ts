@@ -15,6 +15,7 @@ import { EV } from '../types';
 import type { PlayerState } from '../types';
 import { COMMAND_EVERY, COVER_EVERY, FOG_EVERY, HELD_DOWN, MAX_SQUADS } from './data';
 import type { Kinds } from './data';
+import { dressed } from './dress';
 import { SHOP } from './force';
 import type { Force, Shop } from './force';
 import { defended, pointsOf } from './points';
@@ -56,6 +57,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
   /** Each side's shop, by team: the hero's side's and the foe's once setup() knows his team. */
   let shops: Shop[] = [SHOP, SHOP];
   const kinds = (): Kinds[] => shops.map(sh => sh.kinds);
+  const kindOf = (sq: Squad) => shops[sq.team].kinds[sq.type];
   /** The commander seats, by team (seats.ts): both the AI's until setup(). */
   let seats: Seat[] = [seatOf({ kind: 'ai' }), seatOf({ kind: 'ai' })];
   /** The player's seat: the setup's `mine` shop and `defend` are its; the default seat of the API. */
@@ -238,12 +240,13 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
         takeOver(st);
       }
     }
-    // Each hero's class, should his page's profile send another one (or a takeover give him one).
+    // Each hero's class and trait, should his page's profile send another one (or a takeover give him one).
     for (const { hero } of seats) {
       const me = hero === undefined ? undefined : byId.get(hero);
-      const role = squads().find(s => s.ids.includes(hero!))?.role;
-      if (me && role !== undefined && me.info.role !== role) {
-        me.info = { ...me.info, role };
+      const sq = squads().find(s => s.ids.includes(hero!));
+      const trait = sq && kindOf(sq).trait;
+      if (me && sq && (me.info.role !== sq.role || me.info.trait !== trait)) {
+        me.info = dressed(me.info, sq.role, trait);
         room.roster();
       }
     }
@@ -519,7 +522,7 @@ export const createTactics = (room: Room, map: string, seed = 0, o: TacticsSetup
     /** Each side's budget and kinds, by team. */
     shops: () => shops,
     /** The kind of squad `sq` (data.ts SquadKind). */
-    kindOf: (sq: Squad) => shops[sq.team].kinds[sq.type],
+    kindOf,
     /** The times seat `seat`'s hero went down this match. */
     heroDowns: (seat = side) => seats[seat]?.downs ?? 0,
     /** Where seat `seat`'s hero stands (heroes.ts). */

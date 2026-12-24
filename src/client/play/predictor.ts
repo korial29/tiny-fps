@@ -1,5 +1,5 @@
 // What the client's prediction offers the match (predict.ts makes it).
-import type { Input, PlayerState, Rover, Snapshot } from '../../shared/types';
+import type { Input, PlayerState, Rover, Snapshot, Trait } from '../../shared/types';
 
 export interface Predictor {
   /**
@@ -8,7 +8,7 @@ export interface Predictor {
    * and in a ranked room (World.ranked, conquest) the rank too (1 when not given, as the host reads
    * a join without one) and his region bonuses (`perks`, PlayerInfo.perks); elsewhere both are
    * ignored, as the host ignores them. `officer`: he is assassination's officer, whose kit has
-   * more health (officerKit()), as the host's Room.kit().
+   * more health (officerKit()), as the host's Room.kit(). `trait`: his squad's in a conquest army (PlayerInfo.trait).
    */
   you(
     id: number,
@@ -18,6 +18,7 @@ export interface Predictor {
     rank?: number,
     perks?: readonly string[],
     officer?: boolean,
+    trait?: Trait,
   ): void;
   /**
    * One local step: gives the input the next seq, rounds its yaw and pitch to the wire, moves the

@@ -431,8 +431,17 @@ export const createNet = (
       // and his weapons (rank/). Elsewhere the class's own kit, as the host's.
       const grade = world.ranked ? (own?.rank ?? 1) : undefined;
       const officer = m.officer === st.you.id;
-      predictor.you(st.you.id, st.you.team, own?.role, st.teams, grade, own?.perks, officer);
-      const base = kitOf(own?.role, world.def, grade, own?.perks);
+      predictor.you(
+        st.you.id,
+        st.you.team,
+        own?.role,
+        st.teams,
+        grade,
+        own?.perks,
+        officer,
+        own?.trait,
+      );
+      const base = kitOf(own?.role, world.def, grade, own?.perks, own?.trait);
       const kit = officer ? officerKit(base) : base;
       st.rackSet = rackSetOf(kit);
       // The landing's marine comes in with his rifle in hand (assault/arms.ts).

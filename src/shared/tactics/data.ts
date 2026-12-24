@@ -1,6 +1,7 @@
 // The tactics simulation's numbers (moved from demo/rts/data.ts, which keeps the view's: camera,
 // markers, clicks, cut-away). No DOM.
 import { PAD_AT, PLANT_AT, RELAY_AT } from './buildings/data';
+import type { Trait } from '../types';
 
 // ---- The tactics layer (lot 1, 2026-12-19, decided by the main session after Ground Control):
 // squads, orders, control points, an enemy commander; no base building, no respawn.
@@ -43,6 +44,8 @@ export interface SquadKind {
   about: string;
   rank?: number;
   weapons?: readonly string[];
+  /** What sets its fighters' bodies apart from their class's (the user, 2026-12-24). */
+  trait?: Trait;
 }
 /** The kinds a side picks from, by index (a Force's entries). */
 export type Kinds = readonly SquadKind[];

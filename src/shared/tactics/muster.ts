@@ -4,6 +4,7 @@ import { grant } from '../rank/index';
 import type { Room } from '../room';
 import { DROP_RANK } from './data';
 import type { Kinds } from './data';
+import { dressed } from './dress';
 import type { Force, Shop } from './force';
 import { squadsOf } from './squads';
 import type { Squad } from './squads';
@@ -37,17 +38,21 @@ export const createMuster = (o: {
     );
   };
 
+  const kindOf = (sq: Squad) => o.shops()[sq.team].kinds[sq.type];
+
   /**
    * Fighter `p` armed with his squad's kind's loadout (its rank, DROP_RANK by default, and its
-   * weapons), as dropped in (rank/index.ts grant()); one in no squad with his class's at DROP_RANK.
+   * weapons), as dropped in (rank/index.ts grant()), his health his kit's: a match started afresh put him up
+   * before he was dressed; one in no squad with his class's at DROP_RANK.
    */
   const armOne = (p: Player) => {
+    p.state.hp = room.kit(p).hp;
     if (!p.bot && o.heroRank !== undefined) {
       grant(p.state, { ...room.kit(p), rank: o.heroRank });
       return;
     }
     const sq = squads.find(q => q.ids.includes(p.info.id));
-    const kind = sq && o.shops()[sq.team].kinds[sq.type];
+    const kind = sq && kindOf(sq);
     grant(p.state, { ...room.kit(p), rank: kind?.rank ?? DROP_RANK }, kind?.weapons);
   };
 
@@ -69,13 +74,13 @@ export const createMuster = (o: {
         dead.add(id);
       }
     },
-    /** The squads of the forces, each fighter given his squad's class. */
+    /** The squads of the forces, each fighter given his squad's class and trait; one in none has no trait. */
     dress() {
       enroll();
-      for (const sq of squads) {
-        for (const id of sq.ids) {
-          const p = room.players().find(q => q.info.id === id)!;
-          p.info = { ...p.info, role: sq.role };
+      for (const p of room.players()) {
+        const sq = squads.find(q => q.ids.includes(p.info.id));
+        if (sq || p.info.trait) {
+          p.info = dressed(p.info, sq?.role ?? p.info.role, sq && kindOf(sq).trait);
         }
       }
     },

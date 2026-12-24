@@ -88,16 +88,16 @@ export const TREAD = [
 /**
  * A free block of basalt (a generated nave's cover): its edges' round, the spans of its flats, how
  * far its foot is sunk in the floor, how deep its flanks are hewn in (under SKIN) and at how many
- * cells a metre, how much paler its edges are worn, its heat.
+ * cells a metre, how much paler its edges are worn, its heat on top and at its foot.
  */
 export const BLOCK = {
   round: 0.12,
   seg: [3, 2, 3],
   sunk: 0.3,
-  hewn: 0.1,
+  hewn: 0.13,
   grain: 1.3,
   worn: 0.35,
-  heat: 0.1,
+  heat: [0.08, 0.55] as [number, number],
 };
 /** How far the plateau runs on past the walls: toward the tail, toward the head (short of the hand that hangs there), past the wing's edge. */
 export const PAST = { tail: 22, head: 5, wide: 18, far: 22 };

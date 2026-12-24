@@ -14,6 +14,7 @@ import { basalt, BASALT, MOLTEN } from './matter';
 import { noise, rbox, rnd, soften, tone } from './mesh';
 import { blend, lerp } from '../shape/vec';
 import { grid } from '../shape/grid';
+import { clamp } from '../../shared/maths/clamp';
 import { TAU } from '../../shared/physics';
 import type { Vert } from './types';
 import {
@@ -172,12 +173,12 @@ const boulder = (o: number[], p: Piece) => {
   const s = sideOf(p);
   const { min: lo, max: hi } = p;
   const mid = lo.map((v, i) => (v + hi[i]) / 2);
+  const from = o.length;
   /** A place's distance from the centre line: blue's block takes red's noise. */
   const far = (q: Vec3) => s * (q[2] - MID);
   rbox(o, [lo[0], lo[1] - BLOCK.sunk, lo[2]], hi, {
     r: BLOCK.round,
     seg: BLOCK.seg,
-    layer: basalt(BLOCK.heat),
     paint: (q, edge, d) =>
       tone(mottle(d[1] > 0 ? ASH : ROCK, q[0], q[1], far(q)), 1 + BLOCK.worn * edge),
     warp: ([x, y, z]): Vec3 => {
@@ -185,6 +186,10 @@ const boulder = (o: number[], p: Piece) => {
       return [x - Math.sign(x - mid[0]) * cut(0), y, z - Math.sign(z - mid[2]) * cut(40)];
     },
   });
+  // Cool on top, hotter down to the floor, as a step's flanks.
+  for (let i = from; i < o.length; i += STRIDE) {
+    o[i + 8] = basalt(lerp(...BLOCK.heat, clamp((hi[1] - o[i + 1]) / (hi[1] - lo[1]))));
+  }
 };
 
 /** A step of `CRAG.rise` over the box of `p` (along x), a block down to the crust: its tread with a worn nosing, its riser, its flanks. One with no way down is no step: a block standing free. */

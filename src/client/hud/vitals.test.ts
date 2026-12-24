@@ -7,6 +7,7 @@ import { HP_MAX, SUPER_ARMOR, XENO_HP } from '../../shared/constants/health';
 import { HUD_CSS } from './css';
 import { createHud } from './create';
 import type { Hud } from './types';
+import { GLYPHS } from './vitals';
 
 describe('the vitals on the HUD', () => {
   let screen: HTMLElement;
@@ -21,6 +22,28 @@ describe('the vitals on the HUD', () => {
     [...screen.querySelectorAll('li:not(.a)')].map(li => !li.classList.contains('e'));
   const ammo = () => screen.querySelector<HTMLElement>('dl')!;
   const count = () => screen.querySelector<HTMLElement>('data')!;
+
+  // 2026-12-24: the first layout of these glyphs, some 60 to 90 ms, was the tactics' first Tab's.
+  it('lays every glyph of the counter out as it is made, unseen, and leaves it hidden and empty', () => {
+    const laid: [string, boolean, string][] = [];
+    const rect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        laid.push([this.textContent ?? '', !!this.hidden, this.style.visibility]);
+        return {} as DOMRect;
+      });
+    hud = createHud((screen = document.createElement('div')));
+    rect.mockRestore();
+    const [text, hidden, visibility] = laid.find(([t]) => t.includes(GLYPHS))!;
+    expect([hidden, visibility]).toEqual([false, 'hidden']);
+    expect([ammo().hidden, ammo().style.visibility, count().textContent]).toEqual([true, '', '']);
+    // Every weapon's counts, whole and spent: no glyph out of ASCII that was not laid out.
+    hud.vitals(HP_MAX, 40, false, false, -1, false, 7);
+    hud.vitals(HP_MAX, 40, false, false, -1, false, RIFLE_CLIP, false, RIFLE_CLIP + 30, true, 2);
+    for (const c of ammo().textContent!.replace(/[\x00-\x7f]/g, '')) {
+      expect(text).toContain(c);
+    }
+  });
 
   it('pulses the count and clicks dry once per shot when the magazine is low', () => {
     const low = Math.floor(GUN_MAG / 4);

@@ -177,6 +177,27 @@ const shared = (c: number[], t: number[], list: Int32Array): Shared => {
   };
 };
 
+/** The distinct corners of what a wearer has of the recipe `r` (wornOf()), made on his first frame or at load (dressing()). */
+const cornersOf = (r: Recipe, list: Int32Array, wearer: number): Shared =>
+  ((r.s ??= [])[wearer] ??= shared(r.c, r.t, list));
+
+/**
+ * What armor() keeps of a wearer besides the recipe: his triangles and their distinct corners. The
+ * own body's close ones took some 40 ms of the first frame in his eyes (the tactics' first Tab,
+ * 2026-12-24): a step of the renderer's warm-up (render/shots.ts warmSteps()).
+ */
+export const dressing = (
+  s: Skin,
+  fine: boolean,
+  ninja: boolean,
+  astro: boolean,
+  bare: boolean,
+  cover: number = COVER.ALL,
+) => {
+  const [r, list] = wornOf(s, fine, ninja, astro, bare, cover);
+  cornersOf(r, list, wearerOf(ninja, astro, bare, cover));
+};
+
 /** The colours of the triangles `list` into `S.tint`: nothing to do while the wearer keeps his. */
 const paint = (
   S: Shared,
@@ -310,7 +331,7 @@ export const armor = (
   cover: number = COVER.ALL,
 ) => {
   const [r, list] = wornOf(s, fine, ninja, astro, bare, cover);
-  const S = ((r.s ??= [])[wearerOf(ninja, astro, bare, cover)] ??= shared(r.c, r.t, list));
+  const S = cornersOf(r, list, wearerOf(ninja, astro, bare, cover));
   paint(S, r.t, list, plate, accent, breast);
   const { o: first, g, x, wall, tint } = S;
   if (Q.length < first.length * 6) {

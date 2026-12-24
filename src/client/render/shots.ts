@@ -7,7 +7,7 @@ import { rackWeapon, vestMesh } from './props';
 import { beast, body, cut } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
 import { isSurvival } from '../survival/look';
-import { preparing } from '../armor/wear';
+import { dressing, preparing } from '../armor/wear';
 import { plate } from '../boons';
 import { skinOf } from './flesh';
 import { STYLES } from '../hair/constants';
@@ -162,6 +162,15 @@ export const warmSteps = (
         kit.ninja.mask(new Verts(), ORIGIN, ID, 0, undefined, far, undefined, fine),
   ),
   ...(own === undefined ? [] : [() => preparing(body(2, own), true)]),
+  // What the own body wears of it, as its marine (or astronaut) and as its ninja (body/draw.ts): a
+  // page that starts out of his eyes (the tactics) made it on its first frame in them.
+  ...(own === undefined || !def
+    ? []
+    : [false, true]
+        .filter(ninja => (ninja ? !def.helmets : def.armor))
+        .map(
+          ninja => () => dressing(body(2, own), true, ninja, !!def.helmets && !ninja, !def.armor),
+        )),
   ...Array.from({ length: STYLES }, (_, s) => () => void closeMesh(s)),
   () => [0, 1, 2, 3].forEach(lod => beast(lod)),
   // Its skins down without a limb (gash()) or all of them (husk()): built on its first kill, they

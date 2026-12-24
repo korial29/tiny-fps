@@ -1,10 +1,9 @@
-"""Colour ramps, noise and polygon masks shared by the 960 x 360 briefings and the opening. The lost conquest
+"""Colour ramps and noise, the opening's. The lost conquest
 that was drawn here is a given picture since 2026-12-24 (given.py)."""
 import numpy as np
 from PIL import Image
 
-from .arena_hd import H, W
-from .realism import grid, hexf
+from .realism import hexf
 
 
 def ramp(s, cols):
@@ -27,13 +26,3 @@ def noise(h, w, cells, rnd, octaves=3):
         out += amp * np.asarray(im)[:h, :w]
         amp *= 0.5
     return out
-
-
-def poly(pts):
-    """Any polygon pts as a mask (even-odd)."""
-    y, x = grid(H, W)
-    m = np.zeros((H, W), bool)
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
-        cross = ((y0 > y) != (y1 > y)) & (x < (x1 - x0) * (y - y0) / ((y1 - y0) or 1e-9) + x0)
-        m ^= cross
-    return m

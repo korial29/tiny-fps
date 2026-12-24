@@ -30,13 +30,25 @@ const HYOKO_STANDS: readonly Region[] = [
   { x: 300, y: 66, w: 46, h: 30 },
   { x: 426, y: 8, w: 54, h: 88 },
 ].map(r => ({ ...STANDS, ...r }));
+/** The Krigare intro's, on the user's picture (2026-12-24): under the rail, clear of the hunters, the
+ * poles, the banners and the braziers. */
+const KRIGARE_STANDS: readonly Region[] = [
+  { x: 0, y: 52, w: 56, h: 44 },
+  { x: 112, y: 52, w: 28, h: 14 },
+  { x: 140, y: 52, w: 38, h: 44 },
+  { x: 196, y: 62, w: 16, h: 34 },
+  { x: 301, y: 48, w: 30, h: 18 },
+  { x: 301, y: 66, w: 11, h: 30 },
+  { x: 416, y: 52, w: 28, h: 44 },
+  { x: 457, y: 52, w: 23, h: 44 },
+].map(r => ({ ...STANDS, ...r }));
 /** The Dictator's beams down to the three fighters, the halo of his throne and the rings. */
 const BEAMS: Region = { kind: 'glow', x: 0, y: 0, w: 480, h: 180 };
 
 export const MOTION: Readonly<Record<string, readonly Region[]>> = {
   'intro-terran': [STANDS, BEAMS],
   'intro-hyoko': [...HYOKO_STANDS, BEAMS],
-  'intro-krigare': [STANDS, BEAMS],
+  'intro-krigare': [...KRIGARE_STANDS, BEAMS],
   // The two torches on the walls.
   'advisor-krigare': [
     { kind: 'flicker', x: 40, y: 18, w: 20, h: 26 },

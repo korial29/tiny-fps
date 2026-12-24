@@ -49,7 +49,7 @@ describe('his bare shoulders as he stands', () => {
     const { skin, joints } = posed('idle', 60);
     const top = (x: number) =>
       Math.max(...cutAt(skin, [side * x, 0, 0], [1, 0, 0], 9).map(p => p[1]));
-    // From the neck's foot to over the shoulder's point: 41 to 49 degrees before.
+    // From the neck's foot to over the shoulder's point: 38 to 49 degrees before, as he breathes.
     const slope = (Math.atan2(top(0.1) - top(0.3), 0.2) * 180) / Math.PI;
     expect(slope).toBeGreaterThan(14);
     expect(slope).toBeLessThan(23);

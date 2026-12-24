@@ -14,6 +14,6 @@ export const PIT_BEND = { x: 0.215, wide: 0.03, y: 1.63, high: 0.1, ribs: 1.3, f
 /**
  * How far out the bend at the shoulder moves for each metre over the joint (the user, 2026-12-24: the
  * bare shoulders drooped): the cap over it stays on the chest, as the collarbone's end does. All the
- * arm's, it turned in and down as he held his arms out: 45 degrees from the neck's foot to the arm.
+ * arm's, it turned in and down as he held his arms out: about 45 degrees from the neck's foot to the arm.
  */
 export const CAP_BEND = 0.8;

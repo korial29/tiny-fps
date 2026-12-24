@@ -37,9 +37,9 @@ STEEL_INKS = 11  # the cold steel of the xenos' hide and of the beam, fitted apa
 HALOS = ((712, 139, 34), (770, 138, 28))  # the muzzles' glow (x, y, radius): undithered, it broke into flat discs
 
 
-def sampled():
+def sampled(source=SOURCE):
     """The drawing at its own size: the middle pixel of each of its blocks."""
-    a = np.asarray(Image.open(SOURCE).convert('RGB'))
+    a = np.asarray(Image.open(source).convert('RGB'))
     h, w = a.shape[:2]
     assert w * H == h * W, 'not 8:3'
     return a[((np.arange(H) + 0.5) * h / H).astype(int)][:, ((np.arange(W) + 0.5) * w / W).astype(int)]

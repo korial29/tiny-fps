@@ -106,6 +106,13 @@ describe("the conquest's story pictures", () => {
     expect(hash).toBe('68b40cad2906ece4698592c817037c6fa38e3b710dfde91bd852561a262a2281');
   });
 
+  it('pin the defence the user made, on its own 960 x 360 grid (the user, 2026-12-24)', async () => {
+    const [palette, pixels] = (await loadStory('briefing-defence')).pick;
+    expect(palette.length / 6).toBe(90);
+    const hash = createHash('sha256').update(palette).update(pixels).digest('hex');
+    expect(hash).toBe('190379e91867101fb272ac5e315fd2795474ecd116a304725d31f836634e29cd');
+  });
+
   it('pin the Terran advisor the user made (the user, 2026-12-24)', async () => {
     const [palette, pixels] = (await loadStory('advisor-terran')).pick;
     expect(palette.length / 6).toBe(90);

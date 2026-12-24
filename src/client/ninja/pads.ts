@@ -7,13 +7,14 @@
 // on the chest at the neck's foot (collar.ts).
 import { FORGED, GLOSS, STRIDE, cross, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINT as J } from '../rig';
+import { JOINT as J, mul, turn } from '../rig';
 import type { Quat } from '../rig';
+import { swing } from '../skin/pose';
 import { room } from '../verts';
 import { slopes } from '../shape/normal';
 import { COLLAR_CLOTH, collar } from './collar';
 import { lacing } from './lacing';
-import { BEVEL, RIM } from './data/pads';
+import { BEVEL, EASED, RIM } from './data/pads';
 import { ID, ORIGIN, mesh } from '../render/store';
 import type { Pieces } from '../render/store';
 import type { Out } from '../verts';
@@ -203,7 +204,7 @@ export const BELL = {
 const DOME = 0.55;
 
 /** The bell at `u` round it (-1 its front end, 1 its back) and `v` down it, `d` inside its outer face. */
-const bell = (u: number, v: number, d = 0): Vec3 => {
+export const bell = (u: number, v: number, d = 0): Vec3 => {
   const { x, r, top, a, len, cut, flare } = BELL;
   const [l, t] = [len - cut * u * u, (Math.min(v / DOME, 1) * Math.PI) / 2];
   // Round as a ball down to its widest, then straight, flaring a little.
@@ -216,7 +217,7 @@ const bell = (u: number, v: number, d = 0): Vec3 => {
   ];
 };
 /** Its outer face's normal there, off its slopes: smooth shading, no facets. */
-const bellN = (u: number, v: number): Vec3 => {
+export const bellN = (u: number, v: number): Vec3 => {
   const n = slopes(bell, u, v, 1e-3, [-Infinity, 1e-4], [Infinity, 1]);
   const k = Math.hypot(...n);
   // At its top the slopes round it are nil: up.
@@ -369,6 +370,40 @@ const make = (far: boolean) => {
 };
 
 /**
+ * Where a pad on the shoulder `side` (1 the right) of the solved pose is, and how it is turned. The
+ * ninja's lames: on the arm's joint, turned as the collarbone and LIFT of the way to the arm. The
+ * marine's bell: turned as the arm swings, without the arm's turn about itself, as the shoulder's
+ * skin is (swing() in skin/pose.ts), and moved by EASED as the arm rises. It took LIFT of the
+ * arm's turn too: an arm raised to a weapon came out through its front, its back edge hanging behind
+ * as an empty flap (the user, 2026-12-24).
+ */
+export const padAt = (
+  { pos, rot }: { pos: Vec3[]; rot: Quat[] },
+  side: number,
+  marine: boolean,
+  build = 0,
+): [Vec3, Quat] => {
+  const [arm, clavicle] = side > 0 ? [J.ARM_R, J.CLAVICLE_R] : [J.ARM_L, J.CLAVICLE_L];
+  const [o, a] = [pos[arm], rot[clavicle]];
+  const b = marine ? swing(rot, arm, build) : rot[arm];
+  const cos = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+  if (marine) {
+    // 0 with the arm down, 1 from square to the body on: one less the swing's cosine.
+    const up = Math.min(1, 2 * Math.max(0, 1 - cos * cos));
+    const half = (EASED.roll * up * side) / 2;
+    const d = turn(b, [EASED.out * up * side, EASED.up * up, EASED.back * up]);
+    return [
+      [o[0] + d[0], o[1] + d[1], o[2] + d[2]],
+      mul(b, [0, Math.sin(half), 0, Math.cos(half)]),
+    ];
+  }
+  const f = (cos < 0 ? -1 : 1) * LIFT;
+  const q = a.map((c, i) => c * (1 - LIFT) + b[i] * f);
+  const n = Math.hypot(...q) || 1;
+  return [o, q.map(c => c / n) as Quat];
+};
+
+/**
  * Appends the ninja's shoulder pads and his collar on the solved pose `s`, the pads in `color` (the
  * sash's grey for him, brushed metal), the collar in COLLAR_CLOTH;
  * smaller on the woman (`build`). Or the `marine`'s shoulder bells, and no collar, with a band
@@ -459,12 +494,8 @@ export const pads = (
         })
       : place(out, m, o, rot, side, k, cloth);
   for (const side of [1, -1]) {
-    const [arm, clavicle] = side > 0 ? [J.ARM_R, J.CLAVICLE_R] : [J.ARM_L, J.CLAVICLE_L];
-    const [a, b] = [s.rot[clavicle], s.rot[arm]];
-    const f = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1) * LIFT;
-    const q = a.map((c, i) => c * (1 - LIFT) + b[i] * f);
-    const n = Math.hypot(...q) || 1;
-    lay('pad', pad, s.pos[arm], q.map(c => c / n) as Quat, side);
+    const [o, q] = padAt(s, side, marine, build);
+    lay('pad', pad, o, q, side);
   }
   if (!marine && !shouldersOnly) {
     const level = far ? 0 : fine ? 2 : 1;
